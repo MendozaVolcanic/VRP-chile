@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" /> <link rel="stylesheet" href="vista_volcan.css" /><!-- S180: tarjeta mínima y pestañas por sensor; en la misma línea para no correr las citas archivo:línea (guard G8) -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="periodo.js"></script><!-- S153: período (noche o rango) común a las tres vistas --> <script src="diurno.js"></script><!-- S193: qué pasada nuestra es diurna (MODIS de día) y su sol; misma línea por G8 -->
-<script src="cambio_detector.js"></script><!-- S153: marca de la fecha de adopción del detector K (aviso y línea vertical) --> <script>if (typeof CambioDetector === "undefined") console.error("VRP Chile: no cargó cambio_detector.js; los filtros de cirrus y campo difuso ocultan también los records de la vía «código MIROVA» (regla anterior a S173)");</script><!-- S173 S1 (VPR944-02): la exención de la vía cae a la regla anterior si el módulo no carga; esto lo dice en consola. Misma línea por el guard G8 --> <script src="cese_plataformas.js"></script><!-- S159: aviso del cese de Suomi NPP (NASA, 2026-11-02 13:00 UTC) y línea vertical; en la misma línea para no correr las citas archivo:línea del CLAUDE.md (guard G8) --> <script src="agua.js"></script><!-- S193: capa de cuerpos de agua y marca «pico sobre agua» (sólo display); misma línea por G8 --> <script src="cumbre.js"></script><!-- S194: marca «también hay calor en la cumbre» (sólo display); misma línea por G8 --> <script src="crater_no_medido.js"></script><!-- S194: marca «cráter no medido» (MIR perdida o saturada sobre el cráter; sólo display); misma línea por G8 --> <script src="miniaturas.js"></script><!-- S184: panel «Últimas 10 pasadas» (miniaturas por pasada); misma línea por el guard G8 --> <script src="cobertura.js"></script><!-- S199 (F6-112): pasadas no medidas (data/cobertura/; sólo display); misma línea por G8 --> <script src="descargas.js"></script><!-- S205: botones de descarga CSV de las tablas tal como se ven (sólo display); misma línea por G8 -->
+<script src="cambio_detector.js"></script><!-- S153: marca de la fecha de adopción del detector K (aviso y línea vertical) --> <script>if (typeof CambioDetector === "undefined") console.error("VRP Chile: no cargó cambio_detector.js; los filtros de cirrus y campo difuso ocultan también los records de la vía «código MIROVA» (regla anterior a S173)");</script><!-- S173 S1 (VPR944-02): la exención de la vía cae a la regla anterior si el módulo no carga; esto lo dice en consola. Misma línea por el guard G8 --> <script src="cese_plataformas.js"></script><!-- S159: aviso del cese de Suomi NPP (NASA, 2026-11-02 13:00 UTC) y línea vertical; en la misma línea para no correr las citas archivo:línea del CLAUDE.md (guard G8) --> <script src="agua.js"></script><!-- S193: capa de cuerpos de agua y marca «pico sobre agua» (sólo display); misma línea por G8 --> <script src="cumbre.js"></script><!-- S194: marca «también hay calor en la cumbre» (sólo display); misma línea por G8 --> <script src="crater_no_medido.js"></script><!-- S194: marca «cráter no medido» (MIR perdida o saturada sobre el cráter; sólo display); misma línea por G8 --> <script src="miniaturas.js"></script><!-- S184: panel «Últimas 10 pasadas» (miniaturas por pasada); misma línea por el guard G8 --> <script src="cobertura.js"></script><!-- S199 (F6-112): pasadas no medidas (data/cobertura/; sólo display); misma línea por G8 --> <script src="descargas.js"></script><!-- S205: botones de descarga CSV de las tablas tal como se ven (sólo display); misma línea por G8 --> <script src="vista_grafico.js"></script><!-- S205: un solo panel de evolución con selector de ventana y «Ampliar» (sólo display); misma línea por G8 -->
   <style>
     .rango-ctl { display:inline-flex; gap:4px; align-items:center; }
     .rango-ctl[hidden] { display:none; }
@@ -3572,6 +3572,9 @@ function renderDetail() {
   chartsGrid.appendChild(secPanel);
 
   dp.appendChild(chartsGrid);
+  // S205 POR QUÉ: la evolución y el gráfico del período mostraban la misma serie dos veces; vista_grafico.js los junta en un
+  // panel con un selector de ventana (uno a la vez) y «Ampliar». Sólo mueve nodos: los gráficos se dibujan igual que antes.
+  if (typeof VistaGrafico !== "undefined") VistaGrafico.montar(dp, { evolHost, tabs, chartsGrid, notaBarras: mirovaNota, evol: ventanasEvol(detailSensor), rotuloPeriodo: Periodo.rotuloCorto(currentPeriodo) });
 
   // S180: el mapa de píxeles va antes de la tabla, como en MIROVA (gráfico, mapa, últimas pasadas); se arma más abajo.
   const mapaHost = el("div");
@@ -5049,7 +5052,7 @@ function historiaEvol(v, innerKm) {
   return h;
 }
 
-let evolCenitAbierto = false;
+let evolCenitAbierto = false; let evolLeerAbierto = false;   // S205: «¿Cómo leer este gráfico?» abierto o no, a través de los redibujos
 let evolModo = (() => { try { return sessionStorage.getItem("vrp_evol_modo") || "log"; } catch (e) { return "log"; } })();
 const EVOL_MODOS = [["log", "Log VRP"], ["lin", "VRP"], ["dist", "Distancia"]];
 const _evolOcultas = new Set();   // series apagadas en la leyenda: sobreviven a la llegada de la historia y al cambio de modo
@@ -5146,7 +5149,7 @@ function armarEvolucion(host, v, d, innerKm, plugExtra) {
   nota.textContent = "Un palito por pasada con anomalía, en su hora real. En color: el cúmulo está en el cráter (centroide a " +
     innerKm + " km o menos), lo que se publica. En gris: fuera del cráter, " +
     (includeFarDistance ? "contada porque está prendido «Incluir lejanas»." : "no publicada (con «Solo cráter»).") +
-    " Fijos: no cambian con el período elegido; el gráfico del período sigue más abajo. Las fechas del eje van en la hora" +
+    " Fijos: no cambian con el período elegido; el gráfico del período es la opción «(barras)» del selector. Las fechas del eje van en la hora" +
     " de tu computador; el detalle de cada pasada, en UTC.";
   // S184 tanda 2: qué dicen las formas, el relleno y las marcas de arriba, y por qué importa el cenit.
   const claves = el("div", "evol-nota");
@@ -5176,7 +5179,10 @@ function armarEvolucion(host, v, d, innerKm, plugExtra) {
   const ultima = ultimaPasadaEvol(datos.pasadas, includeFarDistance);
   const ult = textoUltimaPasadaEvol(ultima, ahora, includeFarDistance, ultimaConCalorEvol(datos.pasadas, includeFarDistance));
   const caja = el("div", "evol-ultima evol-ultima-" + ult.clave); caja.textContent = ult.texto;
-  host.append(hdr, caja, nota, claves, cenitInfo, grid);
+  // S205 POR QUÉ: las dos notas y el cenit son para leer una vez, no en cada turno; van plegados bajo el gráfico.
+  const leer = el("details", "evol-leer"); leer.open = evolLeerAbierto; leer.addEventListener("toggle", () => { evolLeerAbierto = leer.open; });
+  const leerSum = el("summary"); leerSum.textContent = "¿Cómo leer este gráfico?"; leer.append(leerSum, nota, claves, cenitInfo);
+  host.append(hdr, caja, grid, leer);
   const dist = evolModo === "dist";
   const ventanas = ventanasEvol(detailSensor);
   // El mismo eje Y en los dos paneles (el largo contiene al corto): se comparan de un vistazo, como en MIROVA.
@@ -5185,7 +5191,7 @@ function armarEvolucion(host, v, d, innerKm, plugExtra) {
              : evolModo === "log" ? ejeLogEvol(largo.map(p => p.y).concat(enVentanaEvol(datos.mirovaNoche.concat(datos.mirovaDia), ahora, ventanas[1].dias).map(p => p.y)))
              : null;
   ventanas.forEach((w, i) => {
-    const panel = el("div", "chart-panel evol-panel");
+    const panel = el("div", "chart-panel evol-panel evol-panel-" + (i === 0 ? "corto" : "largo"));   // S205: el selector de vista_grafico.js muestra uno (CSS)
     const t = el("h5");
     const sinDatosHasta = inicioDatosEvol(inicio, ahora, w.dias);
     const sinMirovaHasta = dist ? null : inicioDatosEvol(inicioMirova, ahora, w.dias);

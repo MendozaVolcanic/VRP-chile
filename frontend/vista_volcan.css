@@ -89,3 +89,37 @@
 .cobertura-detalle .cobertura-hdr { font-weight: 600; cursor: help; }
 .cobertura-detalle .cobertura-lista { margin: 4px 0 4px 18px; padding: 0; }
 .cobertura-detalle .cobertura-nota { font-size: 0.74rem; opacity: 0.85; }
+/* S205: un solo panel de evolución (frontend/vista_grafico.js). POR QUÉ: la misma serie se veía dos veces (evolución
+   y período); el selector deja una a la vez y lo demás se oculta aquí, por CSS, para que un gráfico que se redibuja
+   caiga solo en su lugar. Sólo presentación. */
+.vista-grafico { margin: 12px 0 16px; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; background: var(--surface); min-width: 0; }
+.vg-cab { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 6px; }
+.vg-titulo { font-size: 0.85rem; font-weight: 600; margin: 0; color: var(--text); }
+.vg-ventanas { display: flex; flex-wrap: wrap; gap: 6px; }
+.vg-ampliar { margin-left: auto; }
+.vista-grafico .evol { margin: 0; }
+.vista-grafico .evol-hdr h4 { display: none; }   /* el título lo pone el panel */
+.vista-grafico .evol-panel .chart-wrapper { height: 300px; }
+.vista-grafico[data-ventana="corto"] .evol-panel-largo,
+.vista-grafico[data-ventana="largo"] .evol-panel-corto { display: none; }
+.vista-grafico[data-ventana="barras"] .evol-hdr,
+.vista-grafico[data-ventana="barras"] .evol-grid,
+.vista-grafico[data-ventana="barras"] .evol-leer { display: none; }
+.vista-grafico:not([data-ventana="barras"]) > .chart-tabs,
+.vista-grafico:not([data-ventana="barras"]) > .charts-grid,
+.vista-grafico:not([data-ventana="barras"]) > .vg-leer-barras { display: none; }
+.vista-grafico > .chart-tabs { margin-top: 6px; }
+.evol-leer, .vg-leer { margin: 8px 0 0; font-size: 0.75rem; color: #9aa; }
+.evol-leer > summary, .vg-leer > summary { cursor: pointer; color: var(--text); font-size: 0.76rem; }
+.evol-leer[open], .vg-leer[open] { padding-bottom: 4px; }
+/* «Ampliar»: el panel entero a pantalla completa (selector y pestañas incluidos); Esc o «Cerrar» vuelve. */
+.vista-grafico.vg-ampliado { position: fixed; inset: 0; z-index: 3000; margin: 0; border-radius: 0; overflow: auto;
+  background: var(--bg); padding: 14px 16px; }
+.vista-grafico.vg-ampliado .chart-wrapper { height: calc(100vh - 220px) !important; min-height: 260px; }
+.vista-grafico.vg-ampliado .charts-grid.dual .chart-wrapper { height: calc(100vh - 260px) !important; }
+body.vg-sin-scroll { overflow: hidden; }
+@media (max-width: 600px) {
+  .vista-grafico { padding: 8px; }
+  .vista-grafico .evol-panel .chart-wrapper { height: 240px; }
+  .vg-ampliar { margin-left: 0; }
+}
