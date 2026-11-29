@@ -1301,7 +1301,7 @@ def _un_intento_cmr(product_key: str, short_name: str, ver: str, bbox: tuple, da
     except Exception as e:
         # S123: acá llega el rechazo de credencial (earthaccess lo
         # envuelve en RuntimeError, así que no cae en el except de
-        # arriba — y está bien que no caiga: no debe tripear el breaker
+        # arriba, y está bien que no caiga: no debe tripear el breaker
         # de red). Si es la credencial, aborta; cualquier otra cosa
         # sigue propagando como antes.
         _raise_if_credential_dead(e, f"search:{product_key}")
