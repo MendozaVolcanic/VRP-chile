@@ -190,3 +190,14 @@ def test_sin_guiones_largos_ni_voseo():
 def test_control_extraccion_muerta():
     with pytest.raises(AssertionError):
         _fuente("function otra() { return 1; }", "renderDetail")
+
+
+def test_miniaturas_justo_bajo_el_grafico():
+    """S205, punto 2: «Últimas 10 pasadas» va justo debajo del panel del gráfico, antes del mapa y de la tabla (antes iba
+    al final, después de la tabla). Miniaturas.montar agrega su panel al final de `dp` en el momento de la llamada, así
+    que el orden de las llamadas es el orden en la página (comprobado en el navegador: vista-grafico, mini-panel, mapa)."""
+    rd = _fuente((FRONT / "index.html").read_text(encoding="utf-8"), "renderDetail")
+    i_vista = rd.index("VistaGrafico.montar(dp,")
+    i_mini = rd.index("Miniaturas.montar(dp, v.name,")
+    assert i_vista < i_mini < rd.index("dp.appendChild(mapaHost);") < rd.index("dp.appendChild(tblScroll);")
+    assert rd.count("Miniaturas.montar(") == 1

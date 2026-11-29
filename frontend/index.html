@@ -3575,6 +3575,7 @@ function renderDetail() {
   // S205 POR QUÉ: la evolución y el gráfico del período mostraban la misma serie dos veces; vista_grafico.js los junta en un
   // panel con un selector de ventana (uno a la vez) y «Ampliar». Sólo mueve nodos: los gráficos se dibujan igual que antes.
   if (typeof VistaGrafico !== "undefined") VistaGrafico.montar(dp, { evolHost, tabs, chartsGrid, notaBarras: mirovaNota, evol: ventanasEvol(detailSensor), rotuloPeriodo: Periodo.rotuloCorto(currentPeriodo) });
+  if (typeof Miniaturas !== "undefined") Miniaturas.montar(dp, v.name, { sensor: detailSensor, getLevel, fmtHora: fmtLocalCL, radioKm: innerKm, recordDe: (e) => d.records.find(x => x.datetime_utc === e.datetime_utc && x.sensor === e.sensor) || null, vrpDe: (e, r) => r ? eqVrp(r) : null });   // S184: «Últimas 10 pasadas» (frontend/miniaturas.js); S205: justo bajo el gráfico, antes del mapa y la tabla (es lo primero que el turno mira después de la curva); una sola línea por el guard G8. R4FB-V202 (S199): sin record no se cae a e.vrp_mw (suma de todos los alertados, lejanas incluidas): la tarjeta dice «Sin dato del tablero»
 
   // S180: el mapa de píxeles va antes de la tabla, como en MIROVA (gráfico, mapa, últimas pasadas); se arma más abajo.
   const mapaHost = el("div");
@@ -3873,7 +3874,6 @@ function renderDetail() {
   }
   // S180: los 34 no tienen imágenes de MIROVA; la galería decía «(0)» y era ruido.
   if (v.hasMirova) { propias.appendChild(galleryHost); renderGallery(v.name, galleryHost); }
-  if (typeof Miniaturas !== "undefined") Miniaturas.montar(dp, v.name, { sensor: detailSensor, getLevel, fmtHora: fmtLocalCL, radioKm: innerKm, recordDe: (e) => d.records.find(x => x.datetime_utc === e.datetime_utc && x.sensor === e.sensor) || null, vrpDe: (e, r) => r ? eqVrp(r) : null });   // S184: «Últimas 10 pasadas» (frontend/miniaturas.js), antes de lo plegado; una sola línea por el guard G8. R4FB-V202 (S199): sin record no se cae a e.vrp_mw (suma de todos los alertados, lejanas incluidas): la tarjeta dice «Sin dato del tablero»
   dp.appendChild(propias);
 
   panel.appendChild(dp);
