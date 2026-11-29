@@ -7,7 +7,7 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
 <script src="periodo.js"></script><!-- S153: período (noche o rango) común a las tres vistas --> <script src="diurno.js"></script><!-- S193: qué pasada nuestra es diurna (MODIS de día) y su sol; misma línea por G8 -->
-<script src="cambio_detector.js"></script><!-- S153: marca de la fecha de adopción del detector K (aviso y línea vertical) --> <script>if (typeof CambioDetector === "undefined") console.error("VRP Chile: no cargó cambio_detector.js; los filtros de cirrus y campo difuso ocultan también los records de la vía «código MIROVA» (regla anterior a S173)");</script><!-- S173 S1 (VPR944-02): la exención de la vía cae a la regla anterior si el módulo no carga; esto lo dice en consola. Misma línea por el guard G8 --> <script src="cese_plataformas.js"></script><!-- S159: aviso del cese de Suomi NPP (NASA, 2026-11-02 13:00 UTC) y línea vertical; en la misma línea para no correr las citas archivo:línea del CLAUDE.md (guard G8) --> <script src="agua.js"></script><!-- S193: marca «pico sobre agua» (sólo display); misma línea por G8 --> <script src="cumbre.js"></script><!-- S194: marca «también hay calor en la cumbre» (sólo display); misma línea por G8 --> <script src="crater_no_medido.js"></script><!-- S194: marca «cráter no medido» (MIR perdida o saturada sobre el cráter; sólo display); misma línea por G8 --> <script src="cobertura.js"></script><!-- S199 (F6-112): pasadas no medidas (data/cobertura/; sólo display); misma línea por G8 -->
+<script src="cambio_detector.js"></script><!-- S153: marca de la fecha de adopción del detector K (aviso y línea vertical) --> <script>if (typeof CambioDetector === "undefined") console.error("VRP Chile: no cargó cambio_detector.js; los filtros de cirrus y campo difuso ocultan también los records de la vía «código MIROVA» (regla anterior a S173)");</script><!-- S173 S1 (VPR944-02): la exención de la vía cae a la regla anterior si el módulo no carga; esto lo dice en consola. Misma línea por el guard G8 --> <script src="cese_plataformas.js"></script><!-- S159: aviso del cese de Suomi NPP (NASA, 2026-11-02 13:00 UTC) y línea vertical; en la misma línea para no correr las citas archivo:línea del CLAUDE.md (guard G8) --> <script src="agua.js"></script><!-- S193: marca «pico sobre agua» (sólo display); misma línea por G8 --> <script src="cumbre.js"></script><!-- S194: marca «también hay calor en la cumbre» (sólo display); misma línea por G8 --> <script src="crater_no_medido.js"></script><!-- S194: marca «cráter no medido» (MIR perdida o saturada sobre el cráter; sólo display); misma línea por G8 --> <script src="cobertura.js"></script><!-- S199 (F6-112): pasadas no medidas (data/cobertura/; sólo display); misma línea por G8 --> <script src="leyenda_comun.js"></script><!-- S205: una sola leyenda para los 11 gráficos (sólo display); misma línea por G8 -->
 <style>
 :root {
   --bg: #0a1628; --panel: #0f1a2a; --border: #1a3a5c;
@@ -40,6 +40,12 @@ header .ts-note { color: #6e7681; margin-top: 8px; font-size: 0.75em; font-style
           flex-wrap: wrap; padding: 8px 16px; border-bottom: 1px solid var(--border); }
 .legend-item { display: inline-flex; align-items: center; gap: 5px; }
 .legend-box { width: 14px; height: 14px; border-radius: 2px; border: 1px solid var(--border); }
+/* S205: la leyenda común es de botones (clic oculta o muestra la serie en los 11 gráficos); cuadrito con la forma del de Chart.js */
+.legend-btn { background: transparent; color: var(--muted); border: 1px solid transparent; border-radius: 4px; padding: 2px 6px; font: inherit; cursor: pointer; }
+.legend-btn:hover, .legend-btn:focus-visible { border-color: var(--border); color: var(--text); }
+.legend-box-serie { width: 28px; height: 10px; border-radius: 0; }
+.legend-oculta .legend-txt { text-decoration: line-through; } .legend-oculta { opacity: 0.55; }
+.legend-espera { color: var(--muted); }
 
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr));
         gap: 8px; padding: 8px; max-width: 100%; margin: 0 auto; }
@@ -122,11 +128,11 @@ footer a:hover { text-decoration: underline; }
   <div class="ts-note">⏰ Todas las horas en UTC · botón ⛶ para ampliar una tarjeta</div>
 </header>
 
-<div class="legend">
-  <div class="legend-item"><span class="legend-box" style="background: #ff8c00;"></span> MODIS (1 km)</div>
-  <div class="legend-item"><span class="legend-box" style="background: #00bcd4;"></span> VIIRS 750m (M13)</div>
-  <div class="legend-item"><span class="legend-box" style="background: #e91e63;"></span> VIIRS 375m (I04)</div>
-  <div class="legend-item"><span class="legend-box" style="background: transparent; border: 1px dashed #7a8fa6;"></span> ▲ MIROVA NRT (línea discontinua, mismo color por sensor)</div>
+<!-- S205: UNA leyenda para los 11 gráficos, armada desde sus series (frontend/leyenda_comun.js). POR QUÉ: la de cada
+     gráfico se repetía 11 veces y en pantalla chica empujaba el gráfico hacia abajo. Clic en una serie la oculta o la
+     muestra en todos, como hacía el clic en la leyenda de cada uno. Los símbolos ▲ ◇ ✕ ☀ se explican en el subtítulo. -->
+<div class="legend" id="leyenda-comun" role="group" aria-label="Leyenda de los 11 gráficos: clic en una serie para ocultarla o mostrarla en todos">
+  <span class="legend-espera">La leyenda aparece al cargar los gráficos.</span>
 </div>
 
 <div id="grid" class="grid"></div>
@@ -528,6 +534,7 @@ async function loadMirovaRef(volc) {
 // README.md: 40 de 94 pasadas protegidas diurnas con magnitud desproporcionada). Mismo dibujo que index.html:
 // rayos dorados, disco del color del sensor (lleno = tabla, hueco = OCR), X dentro = distancia desconocida.
 const MIROVA_DIA_TXT = "pasada diurna: puede incluir reflejo solar";
+const MIROVA_DIA_LABEL = "☀ MIROVA pasada diurna (ref.)";   // S205: también lo usa el orden de la leyenda común
 const MIROVA_DIA_RAYOS = "#ffc400";
 const _iconosSol = new Map();
 function mirovaIconoSol(color, hueco, sinGeo) {
@@ -648,7 +655,7 @@ function buildDatasets(jsonData, mirovaForVolc, volcanoName) {
   const diaPts = mirovaDiaPoints(mDia);
   if (diaPts.length) {
     ds.push({
-      label: "☀ MIROVA pasada diurna (ref.)", type: "line", data: diaPts, showLine: false, order: 0,
+      label: MIROVA_DIA_LABEL, type: "line", data: diaPts, showLine: false, order: 0,
       borderColor: MIROVA_DIA_RAYOS, backgroundColor: MIROVA_DIA_RAYOS,
       pointRadius: 8, pointHoverRadius: 9, pointStyle: mirovaSolStyle, mirovaDia: true,
     });
@@ -678,7 +685,28 @@ function marcasCnmDiario(jsonData) {
   return [...porDia.values()];
 }
 
-function chartConfig(datasets, marcasCnm) {
+// S205: la leyenda de cada gráfico se apaga y la reemplaza la leyenda común de arriba (frontend/leyenda_comun.js). POR
+// QUÉ: once copias de la misma leyenda empujaban los gráficos hacia abajo en pantalla chica. El gráfico ampliado
+// (conLeyenda) la conserva, porque ahí sobra espacio y se lee sin subir. Si el módulo no cargó, cada gráfico vuelve a
+// mostrar la suya: la explicación de los colores nunca se pierde.
+const ORDEN_LEYENDA = ["MODIS", "VIIRS750", "VIIRS375"].map(b => SENSOR_LABEL[b])
+  .concat(["MODIS", "VIIRS750", "VIIRS375"].map(b => `MIROVA ${MIROVA_SENSOR_LABEL[b]} (ref.)`))
+  .concat([MIROVA_DIA_LABEL, (typeof DiurnoTablero !== "undefined" ? DiurnoTablero.SIMBOLO : "☀") + " VRP Chile pasada diurna"]);
+let ocultasLeyenda = new Set();
+function refrescarLeyendaComun() {
+  if (typeof LeyendaComun === "undefined") return;
+  const graficos = Object.values(charts).filter(Boolean);
+  const lista = LeyendaComun.entradas(graficos.map(ch => ch.data.datasets), ORDEN_LEYENDA);
+  LeyendaComun.pintar(document.getElementById("leyenda-comun"), lista, ocultasLeyenda, graficos.length, alternarLeyendaComun, document);
+}
+function alternarLeyendaComun(label) {
+  ocultasLeyenda = LeyendaComun.alternar(ocultasLeyenda, label);
+  for (const ch of Object.values(charts)) if (ch) LeyendaComun.aplicar(ch, ocultasLeyenda);
+  if (modalChart) LeyendaComun.aplicar(modalChart, ocultasLeyenda);
+  refrescarLeyendaComun();
+}
+
+function chartConfig(datasets, marcasCnm, conLeyenda) {
   return {
     type: "bar",
     data: { datasets },
@@ -688,7 +716,7 @@ function chartConfig(datasets, marcasCnm) {
       interaction: { mode: "indexMasSol", intersect: false },  // S151: "index" + el sol bajo el cursor
       plugins: {
         craterNoMedido: { marcas: marcasCnm || [] },   // R3F5-101
-        legend: { labels: { color: "#7a8fa6", font: { size: 10 } } },
+        legend: { display: !!conLeyenda || typeof LeyendaComun === "undefined", labels: { color: "#7a8fa6", font: { size: 10 } } },   // S205
         tooltip: { callbacks: {
           title: (items) => items[0].parsed.x ?
             new Date(items[0].parsed.x).toISOString().slice(0,10) : "",
@@ -1025,6 +1053,10 @@ function renderCard(volc, jsonData, mirovaForVolc) {
   }
   const ctx = canvas.getContext("2d");
   charts[volc.name] = new Chart(ctx, chartConfig(datasets, marcasCnm));
+  if (typeof LeyendaComun !== "undefined") {   // S205: el gráfico nuevo respeta lo ya oculto y suma sus series a la leyenda común
+    if (ocultasLeyenda.size) LeyendaComun.aplicar(charts[volc.name], ocultasLeyenda);
+    refrescarLeyendaComun();
+  }
 }
 
 function openModal(volcName) {
@@ -1041,7 +1073,8 @@ function openModal(volcName) {
   const copia = JSON.parse(JSON.stringify(original.data.datasets));
   // S151: la copia JSON pierde las funciones de estilo; sin esto el sol saldria como un circulo en el modal.
   for (const d of copia) if (d.mirovaDia) d.pointStyle = mirovaSolStyle;
-  modalChart = new Chart(ctx, chartConfig(copia, original.options.plugins.craterNoMedido && original.options.plugins.craterNoMedido.marcas));   // R3F5-101
+  modalChart = new Chart(ctx, chartConfig(copia, original.options.plugins.craterNoMedido && original.options.plugins.craterNoMedido.marcas, true));   // R3F5-101; S205: el ampliado lleva su leyenda
+  if (typeof LeyendaComun !== "undefined" && ocultasLeyenda.size) LeyendaComun.aplicar(modalChart, ocultasLeyenda);   // S205: misma selección que la grilla
 }
 function closeModal() {
   document.getElementById("modal").style.display = "none";
