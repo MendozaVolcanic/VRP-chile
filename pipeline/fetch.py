@@ -695,6 +695,44 @@ def _intentos(product_key: str) -> list[tuple[str, str]]:
     return out
 
 
+# ── S205 (issue #1146): un Standard publicado a medias no tapa al NRT ────────────────────────────────────────────
+# POR QUÉ: la regla de S12 (Standard primero; NRT sólo si el Standard del día viene vacío) supone que el Standard de un
+# día llega entero. No es así: NASA lo publica por partes durante varios días, y cuando además el catálogo de CMR se
+# congeló (26-nov), el NRT no alcanzó a procesar la pasada antes de que apareciera el Standard parcial. El 26-nov la caja
+# de Chillán tenía en Standard sólo la pasada 02:10 y la 13:10 (MIROVA 26,87 MW) existía sólo como NRT: nunca se bajó.
+# Medido en S205: 12 pasadas MODIS de los 11 Tier A del 25 y 26-nov. Ahora, para los días recientes, las pasadas NRT
+# cuyo minuto el Standard no tiene se suman; en los minutos que sí tiene manda el Standard (nada de lo que trajo se
+# quita). Sólo los últimos LANCE_DIAS días: el NRT de CMR dura unos 7 días y los reprocesos de historia no cambian.
+# Plan: docs/superpowers/plans/2026-11-29-standard-parcial-complemento-nrt.md. Pruebas: tests/test_standard_parcial_nrt_s205.py.
+def _intentos_por_tipo(product_key: str) -> tuple[list, list]:
+    """(intentos Standard, intentos NRT) en el orden de _intentos."""
+    p = PRODUCTS[product_key]
+    n_std = len(p["versions"]) if isinstance(p.get("versions"), list) else 1
+    todos = _intentos(product_key)
+    return todos[:n_std], todos[n_std:]
+
+
+def _complementa_nrt(dia: str) -> bool:
+    """True si el día ('YYYY-MM-DD') está entre los LANCE_DIAS más recientes (hoy UTC incluido)."""
+    hoy = datetime.utcnow().date()
+    return 0 <= (hoy - datetime.strptime(dia, "%Y-%m-%d").date()).days <= LANCE_DIAS
+
+
+def _unir_por_minuto(standard: list, nrt: list, product_key: str, dia: str) -> list:
+    """El Standard entero más las pasadas NRT cuyo minuto de inicio el Standard no tiene."""
+    ya = {_minuto_granulo(g) for g in standard}
+    extra = []
+    for g in nrt:   # sin duplicar minutos, tampoco dentro del NRT (verificador limpio S205, H5)
+        m = _minuto_granulo(g)
+        if m not in ya:
+            ya.add(m)
+            extra.append(g)
+    if extra:
+        _diag(f"SEARCH_STD_PARCIAL [{product_key} {dia}] +{len(extra)} pasada(s) NRT que el Standard aún no publica "
+              f"({', '.join(str(_minuto_granulo(g))[11:] for g in extra)})")
+    return list(standard) + extra
+
+
 def _parse_cmr(s: str) -> datetime:
     return datetime.fromisoformat(str(s).replace("Z", "+00:00")).replace(tzinfo=None)
 
@@ -757,8 +795,17 @@ def _buscar_ventana(product_key: str, bbox: tuple, dias: list[str]) -> dict:
     """{día: lista | None} para toda la ventana, con la regla standard → NRT por día."""
     pendientes = list(dias)
     resultado: dict = {}
-    for short_name, version in _intentos(product_key):
+    intentos_std, intentos_nrt = _intentos_por_tipo(product_key)
+    for k, (short_name, version) in enumerate(intentos_std + intentos_nrt):
+        if k == len(intentos_std):
+            # S205: los días recientes que el Standard resolvió buscan su complemento en las mismas consultas NRT que
+            # los días sin Standard (mismo resultado que _buscar_en_cmr). `pendientes` = días sin Standard.
+            con_std = [d for d in dias if d not in pendientes and resultado.get(d) and _complementa_nrt(d)]
+            sin_std = list(pendientes)
+            pendientes = sorted(set(pendientes) | set(con_std))
         if not pendientes:
+            if k < len(intentos_std):
+                continue   # sin pendientes en el Standard igual se llega a la etapa NRT (complemento)
             break
         res = _consultar_ventana(product_key, short_name, version, bbox,
                                  pendientes[0], pendientes[-1])
@@ -768,13 +815,20 @@ def _buscar_ventana(product_key: str, bbox: tuple, dias: list[str]) -> dict:
         por_dia = _repartir_por_dia(res, pendientes)
         siguen = []
         for d in pendientes:
-            if por_dia[d] is None or por_dia[d]:
+            if k >= len(intentos_std) and d not in sin_std:   # día con Standard: complemento por minuto
+                if por_dia[d] is None:
+                    resultado[d] = None                          # no se puede repartir: ese día va por día
+                elif por_dia[d]:
+                    resultado[d] = _unir_por_minuto(resultado[d], por_dia[d], product_key, d)
+                else:
+                    siguen.append(d)                             # se prueba la versión NRT siguiente
+            elif por_dia[d] is None or por_dia[d]:
                 resultado[d] = por_dia[d]
             else:
                 siguen.append(d)
         pendientes = siguen
     for d in pendientes:
-        resultado[d] = []
+        resultado.setdefault(d, [])
     return resultado
 
 
@@ -1127,7 +1181,12 @@ def _completar_con_lance(product_key, lat, lon, radius_km, date, nrt, res, fallo
         return ref.get("ShortName"), ref.get("Version")
 
     if any(coleccion(g) not in colecciones_nrt for g in res):
-        return [], None   # CMR dio el producto estándar: ese día ya está definitivo
+        # CMR dio el producto estándar. S205: el Standard puede estar publicado a medias, pero sus huecos ya los completa
+        # el NRT de CMR en _buscar_en_cmr (_unir_por_minuto); LANCE sigue sin consultarse cuando hay Standard.
+        # LÍMITE CONOCIDO (verificador limpio S205, H2): si el Standard está a medias Y el NRT de CMR tampoco tiene la
+        # pasada (catálogo congelado), LANCE no la recupera. Cambiarlo revierte una decisión sellada de S203
+        # (tests/test_fetch_respaldo_lance_s203.py::test_estandar_de_cmr_no_consulta_lance): queda para decidir aparte.
+        return [], None
     from pipeline import lance_respaldo
     fecha = date.strftime("%Y-%m-%d")
     congelado = lance_respaldo.catalogo_congelado()
@@ -1197,31 +1256,67 @@ def _buscar_en_cmr(product_key: str, lat: float, lon: float,
     # latency but only kept ~7-14 days). This closes the 3-5 day gap we
     # previously had whenever the standard product hadn't been published yet.
     # S157: el orden vive en _intentos(), que comparte la búsqueda por ventana.
-    for short_name, ver in _intentos(product_key):
-        try:
-            results = _buscar_dia_con_reintento(product_key, short_name, ver, bbox, date_str)
-        except _CMR_SEARCH_ERRORS as e:
-            # S116: CMR caído/lento → tripear el breaker para la corrida y
-            # degradar a [] (no reintentar versiones ni quemar 60s × sensores).
-            if ENABLE_CMR_SEARCH_BREAKER:
-                _CMR_SEARCH_DOWN = True
-                _diag(f"SEARCH_CMR_TIMEOUT host=cmr.earthdata.nasa.gov -> breaker ON "
-                      f"esta corrida [{product_key}] err={type(e).__name__}: {str(e)[:90]}")
-                _registrar_falla(product_key, date_str,
-                                 f"SEARCH_CMR_TIMEOUT: {type(e).__name__}: {str(e)[:120]}")
-                return []
-            raise  # breaker OFF → comportamiento previo (propaga)
-        except Exception as e:
-            # S123: acá llega el rechazo de credencial (earthaccess lo
-            # envuelve en RuntimeError, así que no cae en el except de
-            # arriba — y está bien que no caiga: no debe tripear el breaker
-            # de red). Si es la credencial, aborta; cualquier otra cosa
-            # sigue propagando como antes.
-            _raise_if_credential_dead(e, f"search:{product_key}")
-            raise
-        if results:
-            return results
-    return []
+    # S205: Standard primero (S12); en los días recientes, el NRT completa los minutos que el Standard no tiene.
+    intentos_std, intentos_nrt = _intentos_por_tipo(product_key)
+    standard = []
+    for short_name, ver in intentos_std:
+        res = _un_intento_cmr(product_key, short_name, ver, bbox, date_str)
+        if res is None:
+            return []
+        if res:
+            standard = res
+            break
+    if standard and not (intentos_nrt and _complementa_nrt(date_str)):
+        return standard
+    for short_name, ver in intentos_nrt:
+        if standard:
+            # Un error del complemento (timeout, o un 503 que llega como RuntimeError) no puede botar lo que el Standard
+            # ya trajo: se anota en la cobertura y se devuelve el Standard. Tampoco enciende el cortacircuito de CMR: el
+            # complemento es opcional y encenderlo dejaría en [] hoy, ayer y los demás sensores de la corrida
+            # (verificador limpio S205, H1). La credencial muerta sí aborta.
+            try:
+                res = _buscar_dia_con_reintento(product_key, short_name, ver, bbox, date_str)
+            except EarthdataCredentialError:
+                raise
+            except Exception as e:   # noqa: BLE001
+                _raise_if_credential_dead(e, f"search:{product_key}")
+                _diag(f"SEARCH_STD_PARCIAL_ERROR [{product_key} {date_str}] {type(e).__name__}: {str(e)[:90]}")
+                _registrar_falla(product_key, date_str, f"complemento NRT: {type(e).__name__}: {str(e)[:120]}")
+                return standard
+        else:
+            res = _un_intento_cmr(product_key, short_name, ver, bbox, date_str)
+        if res is None:
+            return standard   # CMR cayó buscando el complemento: lo del Standard vale igual (la falla ya quedó anotada)
+        if res:
+            return _unir_por_minuto(standard, res, product_key, date_str) if standard else res
+    return standard
+
+
+def _un_intento_cmr(product_key: str, short_name: str, ver: str, bbox: tuple, date_str: str):
+    """Una colección (short_name, versión) en CMR para un día. None si CMR cayó y se encendió el cortacircuito (la
+    falla queda registrada); si no, la lista (vacía o no). Credencial muerta y errores no de red se propagan."""
+    global _CMR_SEARCH_DOWN
+    try:
+        return _buscar_dia_con_reintento(product_key, short_name, ver, bbox, date_str)
+    except _CMR_SEARCH_ERRORS as e:
+        # S116: CMR caído/lento → tripear el breaker para la corrida y
+        # degradar a [] (no reintentar versiones ni quemar 60s × sensores).
+        if ENABLE_CMR_SEARCH_BREAKER:
+            _CMR_SEARCH_DOWN = True
+            _diag(f"SEARCH_CMR_TIMEOUT host=cmr.earthdata.nasa.gov -> breaker ON "
+                  f"esta corrida [{product_key}] err={type(e).__name__}: {str(e)[:90]}")
+            _registrar_falla(product_key, date_str,
+                             f"SEARCH_CMR_TIMEOUT: {type(e).__name__}: {str(e)[:120]}")
+            return None
+        raise  # breaker OFF → comportamiento previo (propaga)
+    except Exception as e:
+        # S123: acá llega el rechazo de credencial (earthaccess lo
+        # envuelve en RuntimeError, así que no cae en el except de
+        # arriba, y está bien que no caiga: no debe tripear el breaker
+        # de red). Si es la credencial, aborta; cualquier otra cosa
+        # sigue propagando como antes.
+        _raise_if_credential_dead(e, f"search:{product_key}")
+        raise
 
 
 def _diag(msg: str) -> None:
