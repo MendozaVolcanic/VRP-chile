@@ -120,7 +120,8 @@
 body.vg-sin-scroll { overflow: hidden; }
 @media (max-width: 600px) {
   .vista-grafico { padding: 8px; }
-  .vista-grafico .evol-panel .chart-wrapper { height: 240px; }
+  .vista-grafico .evol-panel .chart-wrapper { height: 320px; }   /* un gráfico a la vez: la leyenda ya no se come el alto */
+  .pasadas-hdr .descargas { white-space: normal !important; margin-left: 0 !important; }   /* en celular los botones de descarga bajan de línea en vez de ensanchar la página (descargas.js los fija en línea) */
   .vg-ampliar { margin-left: 0; }
 }
 /* S205: pie de «Últimas pasadas» (frontend/tabla_pasadas.js): cuántas se ven y «Mostrar 20 más». */
