@@ -721,7 +721,12 @@ def _complementa_nrt(dia: str) -> bool:
 def _unir_por_minuto(standard: list, nrt: list, product_key: str, dia: str) -> list:
     """El Standard entero más las pasadas NRT cuyo minuto de inicio el Standard no tiene."""
     ya = {_minuto_granulo(g) for g in standard}
-    extra = [g for g in nrt if _minuto_granulo(g) not in ya]
+    extra = []
+    for g in nrt:   # sin duplicar minutos, tampoco dentro del NRT (verificador limpio S205, H5)
+        m = _minuto_granulo(g)
+        if m not in ya:
+            ya.add(m)
+            extra.append(g)
     if extra:
         _diag(f"SEARCH_STD_PARCIAL [{product_key} {dia}] +{len(extra)} pasada(s) NRT que el Standard aún no publica "
               f"({', '.join(str(_minuto_granulo(g))[11:] for g in extra)})")
@@ -1178,6 +1183,9 @@ def _completar_con_lance(product_key, lat, lon, radius_km, date, nrt, res, fallo
     if any(coleccion(g) not in colecciones_nrt for g in res):
         # CMR dio el producto estándar. S205: el Standard puede estar publicado a medias, pero sus huecos ya los completa
         # el NRT de CMR en _buscar_en_cmr (_unir_por_minuto); LANCE sigue sin consultarse cuando hay Standard.
+        # LÍMITE CONOCIDO (verificador limpio S205, H2): si el Standard está a medias Y el NRT de CMR tampoco tiene la
+        # pasada (catálogo congelado), LANCE no la recupera. Cambiarlo revierte una decisión sellada de S203
+        # (tests/test_fetch_respaldo_lance_s203.py::test_estandar_de_cmr_no_consulta_lance): queda para decidir aparte.
         return [], None
     from pipeline import lance_respaldo
     fecha = date.strftime("%Y-%m-%d")
@@ -1262,13 +1270,16 @@ def _buscar_en_cmr(product_key: str, lat: float, lon: float,
         return standard
     for short_name, ver in intentos_nrt:
         if standard:
-            # Un error del complemento (un 503 llega como RuntimeError, no como error de red) no puede botar lo que el
-            # Standard ya trajo: se anota en la cobertura y se devuelve el Standard. La credencial muerta sí aborta.
+            # Un error del complemento (timeout, o un 503 que llega como RuntimeError) no puede botar lo que el Standard
+            # ya trajo: se anota en la cobertura y se devuelve el Standard. Tampoco enciende el cortacircuito de CMR: el
+            # complemento es opcional y encenderlo dejaría en [] hoy, ayer y los demás sensores de la corrida
+            # (verificador limpio S205, H1). La credencial muerta sí aborta.
             try:
-                res = _un_intento_cmr(product_key, short_name, ver, bbox, date_str)
+                res = _buscar_dia_con_reintento(product_key, short_name, ver, bbox, date_str)
             except EarthdataCredentialError:
                 raise
             except Exception as e:   # noqa: BLE001
+                _raise_if_credential_dead(e, f"search:{product_key}")
                 _diag(f"SEARCH_STD_PARCIAL_ERROR [{product_key} {date_str}] {type(e).__name__}: {str(e)[:90]}")
                 _registrar_falla(product_key, date_str, f"complemento NRT: {type(e).__name__}: {str(e)[:120]}")
                 return standard

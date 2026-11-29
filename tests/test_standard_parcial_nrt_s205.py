@@ -26,7 +26,9 @@ from requests.exceptions import ReadTimeout
 import pipeline.fetch as fetch
 
 LAT, LON, R = -36.86, -71.38, 25.0
-HOY = datetime.utcnow().replace(hour=0, minute=0, second=0, microsecond=0)
+def _hoy():
+    """Hoy UTC a las 00:00, leído en cada prueba (una constante del módulo fallaría al cruzar la medianoche, H6)."""
+    return datetime.utcnow().replace(hour=0, minute=0, second=0, microsecond=0)
 
 
 def _fmt(dt):
@@ -117,7 +119,7 @@ def _buscar(fake, monkeypatch, producto, dia):
 # ---------------------------------------------------------------- búsqueda por día
 
 def test_dia_reciente_con_standard_parcial_suma_la_pasada_nrt(monkeypatch):
-    dia = HOY - timedelta(days=3)
+    dia = _hoy() - timedelta(days=3)
     out = _buscar(FakeCMR(_caso_chillan(dia)), monkeypatch, "MODIS_TERRA_L1B", dia)
     assert len(out) == 2, out
     assert out[0].endswith(".std." + f"{dia:%Y%j}.0210"), out      # en el minuto que tiene, manda el Standard
@@ -126,7 +128,7 @@ def test_dia_reciente_con_standard_parcial_suma_la_pasada_nrt(monkeypatch):
 
 def test_dia_viejo_no_cambia(monkeypatch):
     # Reproceso de historia: fuera de los días que LANCE retiene, la búsqueda es la de antes (sólo el Standard).
-    dia = HOY - timedelta(days=fetch.LANCE_DIAS + 20)
+    dia = _hoy() - timedelta(days=fetch.LANCE_DIAS + 20)
     fake = FakeCMR(_caso_chillan(dia))
     out = _buscar(fake, monkeypatch, "MODIS_TERRA_L1B", dia)
     assert out == [f"MOD021KM.std.{dia:%Y%j}.0210"]
@@ -134,13 +136,13 @@ def test_dia_viejo_no_cambia(monkeypatch):
 
 
 def test_limite_de_dias_incluye_el_ultimo(monkeypatch):
-    dia = HOY - timedelta(days=fetch.LANCE_DIAS)
+    dia = _hoy() - timedelta(days=fetch.LANCE_DIAS)
     out = _buscar(FakeCMR(_caso_chillan(dia)), monkeypatch, "MODIS_TERRA_L1B", dia)
     assert len(out) == 2, out
 
 
 def test_standard_completo_da_la_misma_lista(monkeypatch):
-    dia = HOY - timedelta(days=3)
+    dia = _hoy() - timedelta(days=3)
     cat = {("MOD021KM", "6.1"): _pasadas("MOD021KM", dia, ["02:10", "13:10"], ".std"),
            ("MOD021KM", "6.1NRT"): _pasadas("MOD021KM", dia, ["02:10", "13:10"], ".nrt")}
     out = _buscar(FakeCMR(cat), monkeypatch, "MODIS_TERRA_L1B", dia)
@@ -148,7 +150,7 @@ def test_standard_completo_da_la_misma_lista(monkeypatch):
 
 
 def test_sin_standard_da_el_nrt_entero(monkeypatch):
-    dia = HOY - timedelta(days=1)
+    dia = _hoy() - timedelta(days=1)
     cat = {("MOD021KM", "6.1NRT"): _pasadas("MOD021KM", dia, ["02:10", "13:10"], ".nrt")}
     out = _buscar(FakeCMR(cat), monkeypatch, "MODIS_TERRA_L1B", dia)
     assert out == [f"MOD021KM.nrt.{dia:%Y%j}.0210", f"MOD021KM.nrt.{dia:%Y%j}.1310"]
@@ -156,7 +158,7 @@ def test_sin_standard_da_el_nrt_entero(monkeypatch):
 
 def test_geolocalizacion_standard_parea_con_l1b_nrt(monkeypatch):
     # El caso real: el L1B de las 13:10 sólo como NRT y su MOD03 sólo como Standard; el pareo es por hora de inicio.
-    dia = HOY - timedelta(days=3)
+    dia = _hoy() - timedelta(days=3)
     cat = _caso_chillan(dia)
     cat[("MOD03", "6.1")] = _pasadas("MOD03", dia, ["02:10", "13:10"], ".std")
     cat[("MOD03", "6.1NRT")] = _pasadas("MOD03", dia, ["02:10"], ".nrt")
@@ -170,7 +172,7 @@ def test_geolocalizacion_standard_parea_con_l1b_nrt(monkeypatch):
 
 def test_versiones_nrt_en_orden(monkeypatch):
     # NOAA-20: el NRT se busca en 2.1 y, si viene vacío, en 2 (como el camino sin Standard).
-    dia = HOY - timedelta(days=3)
+    dia = _hoy() - timedelta(days=3)
     cat = {("VJ102IMG", "2.1"): _pasadas("VJ102IMG", dia, ["05:00"], ".std"),
            ("VJ102IMG_NRT", "2"): _pasadas("VJ102IMG_NRT", dia, ["05:00", "06:42"], ".v2")}
     fake = FakeCMR(cat)
@@ -181,7 +183,7 @@ def test_versiones_nrt_en_orden(monkeypatch):
 
 
 def test_falla_de_cmr_en_el_complemento_devuelve_el_standard(monkeypatch):
-    dia = HOY - timedelta(days=3)
+    dia = _hoy() - timedelta(days=3)
 
     def falla_nrt(sn, ver, temporal):
         if ver == "6.1NRT":
@@ -196,7 +198,7 @@ def test_falla_de_cmr_en_el_complemento_devuelve_el_standard(monkeypatch):
 # ---------------------------------------------------------------- búsqueda por ventana (S157): misma lista que por día
 
 def test_ventana_da_la_misma_lista_que_por_dia(monkeypatch):
-    dias = [HOY - timedelta(days=k) for k in (6, 5, 4, 3, 2)]
+    dias = [_hoy() - timedelta(days=k) for k in (6, 5, 4, 3, 2)]
     cat = {("MOD021KM", "6.1"): [], ("MOD021KM", "6.1NRT"): []}
     for k, d in enumerate(dias):
         cat[("MOD021KM", "6.1NRT")] += _pasadas("MOD021KM", d, ["02:10", "13:10"], ".nrt")
@@ -209,7 +211,7 @@ def test_ventana_da_la_misma_lista_que_por_dia(monkeypatch):
     fetch.reiniciar_ventana()
     fake = FakeCMR(cat)
     monkeypatch.setattr(fetch.earthaccess, "search_data", fake)
-    assert fetch.configurar_ventana(dias, ahora=HOY + timedelta(hours=6))
+    assert fetch.configurar_ventana(dias, ahora=_hoy() + timedelta(hours=6))
     ventana = {d.strftime("%Y-%m-%d"): _urs(fetch.search_granules("MODIS_TERRA_L1B", LAT, LON, R, d)) for d in dias}
     assert ventana == por_dia
     d3 = dias[2]
@@ -219,7 +221,7 @@ def test_ventana_da_la_misma_lista_que_por_dia(monkeypatch):
 
 def test_error_503_en_el_complemento_devuelve_el_standard(monkeypatch):
     # Un 503 de CMR sale de earthaccess como RuntimeError, no como error de red (verificador S203, R-4).
-    dia = HOY - timedelta(days=3)
+    dia = _hoy() - timedelta(days=3)
 
     def falla_nrt(sn, ver, temporal):
         if ver == "6.1NRT":
@@ -233,7 +235,7 @@ def test_error_503_en_el_complemento_devuelve_el_standard(monkeypatch):
 
 def test_ventana_con_dos_versiones_standard_llega_al_complemento(monkeypatch):
     # NOAA-20: si la primera versión Standard resuelve todos los días, la etapa NRT igual corre en los recientes.
-    dias = [HOY - timedelta(days=k) for k in (4, 3, 2)]
+    dias = [_hoy() - timedelta(days=k) for k in (4, 3, 2)]
     cat = {("VJ102IMG", "2.1"): [], ("VJ102IMG_NRT", "2.1"): []}
     for d in dias:
         cat[("VJ102IMG", "2.1")] += _pasadas("VJ102IMG", d, ["05:00"], ".std")
@@ -244,7 +246,7 @@ def test_ventana_con_dos_versiones_standard_llega_al_complemento(monkeypatch):
         por_dia[d.strftime("%Y-%m-%d")] = _buscar(FakeCMR(cat), monkeypatch, "VIIRS_NOAA20_L1B", d)
     fetch.reiniciar_ventana()
     monkeypatch.setattr(fetch.earthaccess, "search_data", FakeCMR(cat))
-    assert fetch.configurar_ventana(dias, ahora=HOY + timedelta(hours=6))
+    assert fetch.configurar_ventana(dias, ahora=_hoy() + timedelta(hours=6))
     ventana = {d.strftime("%Y-%m-%d"): _urs(fetch.search_granules("VIIRS_NOAA20_L1B", LAT, LON, R, d)) for d in dias}
     assert ventana == por_dia
     assert all(len(v) == 2 for v in ventana.values()), ventana
@@ -252,12 +254,95 @@ def test_ventana_con_dos_versiones_standard_llega_al_complemento(monkeypatch):
 
 def test_ventana_de_historia_no_consulta_el_nrt(monkeypatch):
     # Reproceso de un mes viejo con Standard completo: una sola consulta, como antes de S205.
-    dias = [HOY - timedelta(days=k) for k in range(60, 50, -1)]
+    dias = [_hoy() - timedelta(days=k) for k in range(60, 50, -1)]
     cat = {("MOD021KM", "6.1"): [g for d in dias for g in _pasadas("MOD021KM", d, ["02:10"], ".std")],
            ("MOD021KM", "6.1NRT"): [g for d in dias for g in _pasadas("MOD021KM", d, ["02:10", "13:10"], ".nrt")]}
     fake = FakeCMR(cat)
     monkeypatch.setattr(fetch.earthaccess, "search_data", fake)
-    assert fetch.configurar_ventana(dias, ahora=HOY)
+    assert fetch.configurar_ventana(dias, ahora=_hoy())
     for d in dias:
         assert len(fetch.search_granules("MODIS_TERRA_L1B", LAT, LON, R, d)) == 1
     assert [(c[0], c[1]) for c in fake.llamadas] == [("MOD021KM", "6.1")]
+
+
+# ---------------------------------------------------------------- hallazgos del verificador limpio S205 (H1, H4, H5)
+
+def test_timeout_del_complemento_no_enciende_el_cortacircuito(monkeypatch):
+    # H1: el complemento es opcional; si encendiera el cortacircuito, la búsqueda siguiente (hoy, otro sensor) daría [].
+    dia = _hoy() - timedelta(days=3)
+
+    def falla_nrt(sn, ver, temporal):
+        if (sn, ver) == ("MOD021KM", "6.1NRT"):
+            raise ReadTimeout("CMR lento")
+
+    cat = _caso_chillan(dia)
+    cat[("MYD021KM", "6.1NRT")] = _pasadas("MYD021KM", _hoy(), ["07:20"], ".nrt")
+    monkeypatch.setattr(fetch.earthaccess, "search_data", FakeCMR(cat, fallar=falla_nrt))
+    assert _urs(fetch.search_granules("MODIS_TERRA_L1B", LAT, LON, R, dia)) == [f"MOD021KM.std.{dia:%Y%j}.0210"]
+    assert fetch._CMR_SEARCH_DOWN is False
+    assert _urs(fetch.search_granules("MODIS_AQUA_L1B", LAT, LON, R, _hoy())) == [f"MYD021KM.nrt.{_hoy():%Y%j}.0720"]
+
+
+@pytest.mark.parametrize("ventana", [False, True])
+def test_credencial_muerta_en_el_complemento_aborta(monkeypatch, ventana):
+    # H4 (a): un 401 en la consulta NRT, con el Standard ya en mano, aborta la corrida (no se esconde como falla).
+    dias = [_hoy() - timedelta(days=k) for k in (4, 3, 2)]
+    cat = {("MOD021KM", "6.1"): [g for d in dias for g in _pasadas("MOD021KM", d, ["02:10"], ".std")],
+           ("MOD021KM", "6.1NRT"): [g for d in dias for g in _pasadas("MOD021KM", d, ["02:10", "13:10"], ".nrt")]}
+
+    def rechazo(sn, ver, temporal):
+        if ver == "6.1NRT":
+            raise RuntimeError("401 Client Error: Unauthorized for url: https://cmr.earthdata.nasa.gov/search")
+
+    monkeypatch.setattr(fetch.earthaccess, "search_data", FakeCMR(cat, fallar=rechazo))
+    if ventana:
+        assert fetch.configurar_ventana(dias, ahora=_hoy() + timedelta(hours=6))
+    estado = "ok"
+    try:
+        fetch.search_granules("MODIS_TERRA_L1B", LAT, LON, R, dias[1])
+    except fetch.EarthdataCredentialError:
+        estado = "aborta"
+    except Exception as e:   # noqa: BLE001
+        estado = "otro: " + type(e).__name__
+    assert estado == "aborta"
+
+
+def _ventana_igual_a_por_dia(monkeypatch, cat, producto, dias):
+    por_dia = {}
+    for d in dias:
+        fetch.reiniciar_ventana()
+        por_dia[d.strftime("%Y-%m-%d")] = _buscar(FakeCMR(cat), monkeypatch, producto, d)
+    fetch.reiniciar_ventana()
+    monkeypatch.setattr(fetch.earthaccess, "search_data", FakeCMR(cat))
+    assert fetch.configurar_ventana(dias, ahora=_hoy() + timedelta(hours=6))
+    ventana = {d.strftime("%Y-%m-%d"): _urs(fetch.search_granules(producto, LAT, LON, R, d)) for d in dias}
+    assert ventana == por_dia
+    return ventana
+
+
+def test_ventana_dia_con_standard_y_nrt_vacio_conserva_el_standard(monkeypatch):
+    # H4 (b): un día reciente con Standard y sin nada en el NRT queda con su Standard (no vacío).
+    dias = [_hoy() - timedelta(days=k) for k in (4, 3, 2)]
+    cat = {("MOD021KM", "6.1"): [g for d in dias for g in _pasadas("MOD021KM", d, ["02:10"], ".std")],
+           ("MOD021KM", "6.1NRT"): _pasadas("MOD021KM", dias[0], ["02:10", "13:10"], ".nrt")}
+    v = _ventana_igual_a_por_dia(monkeypatch, cat, "MODIS_TERRA_L1B", dias)
+    assert v[dias[1].strftime("%Y-%m-%d")] == [f"MOD021KM.std.{dias[1]:%Y%j}.0210"]
+    assert len(v[dias[0].strftime("%Y-%m-%d")]) == 2
+
+
+def test_ventana_pasada_nrt_a_medianoche_en_dia_con_standard(monkeypatch):
+    # H4 (c): un gránulo NRT que termina a las 00:00 no se puede repartir: ese día va por día y da lo mismo.
+    dias = [_hoy() - timedelta(days=k) for k in (4, 3, 2)]
+    cat = {("MOD021KM", "6.1"): [g for d in dias for g in _pasadas("MOD021KM", d, ["02:10"], ".std")],
+           ("MOD021KM", "6.1NRT"): [g for d in dias for g in _pasadas("MOD021KM", d, ["02:10", "23:55"], ".nrt")]}
+    v = _ventana_igual_a_por_dia(monkeypatch, cat, "MODIS_TERRA_L1B", dias)
+    assert any(u.endswith(".2355") for u in v[dias[1].strftime("%Y-%m-%d")]), v
+
+
+def test_nrt_con_minuto_repetido_no_duplica(monkeypatch):
+    # H5: dos gránulos NRT del mismo minuto (reprocesado de LANCE) entran una vez.
+    dia = _hoy() - timedelta(days=3)
+    cat = _caso_chillan(dia)
+    cat[("MOD021KM", "6.1NRT")] += _pasadas("MOD021KM", dia, ["13:10"], ".nrt2")
+    out = _buscar(FakeCMR(cat), monkeypatch, "MODIS_TERRA_L1B", dia)
+    assert len(out) == 2, out
