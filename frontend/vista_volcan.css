@@ -126,3 +126,19 @@ body.vg-sin-scroll { overflow: hidden; }
 /* S205: pie de «Últimas pasadas» (frontend/tabla_pasadas.js): cuántas se ven y «Mostrar 20 más». */
 .tabla-pie { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 8px 0 4px; font-size: 0.74rem; color: var(--muted); }
 .tabla-pie:empty { display: none; }
+/* S205: los 32 preliminares en un bloque plegable (frontend/grilla_preliminares.js), con tarjetas compactas: nombre,
+   nivel y barras. POR QUÉ: cada tarjeta repetía 4 o 5 líneas iguales; el rótulo va una vez en el título del bloque.
+   Los avisos de una pasada concreta (falla de carga, cumbre, de día, agua, cráter no medido) siguen visibles. */
+.grilla-34 { margin: -12px 0 24px; border: 1px solid var(--border); border-radius: 8px; padding: 0 12px; }
+.grilla-34[hidden] { display: none; }
+.grilla-34 > summary { cursor: pointer; padding: 10px 0; font-size: 0.82rem; font-weight: 600; color: var(--text); }
+.grilla-34 > summary .g34-detalle { display: block; font-weight: 400; font-size: 0.7rem; color: var(--yellow); margin-top: 2px; }
+.grilla-34[open] { padding-bottom: 12px; }
+.volcano-grid-34 { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 6px; margin-bottom: 0; }
+.volcano-card.vc-compacta { padding: 8px 10px; }
+.vc-compacta .vc-region, .vc-compacta .vc-sombra, .vc-compacta .vc-vrp-sub, .vc-compacta .vc-actual,
+.vc-compacta .vc-monitor, .vc-compacta .vc-spark-lbl { display: none; }
+.vc-compacta:not(.vc-con-valor) .vc-vrp { display: none; }
+.vc-compacta .vc-vrp { font-size: 1rem; margin-top: 2px; }
+.vc-compacta .vc-spark { height: 28px; margin-top: 6px; }
+.vc-compacta .vc-spark canvas { height: 28px !important; }

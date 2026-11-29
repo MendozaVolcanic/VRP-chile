@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" /> <link rel="stylesheet" href="vista_volcan.css" /><!-- S180: tarjeta mínima y pestañas por sensor; en la misma línea para no correr las citas archivo:línea (guard G8) -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="periodo.js"></script><!-- S153: período (noche o rango) común a las tres vistas --> <script src="diurno.js"></script><!-- S193: qué pasada nuestra es diurna (MODIS de día) y su sol; misma línea por G8 -->
-<script src="cambio_detector.js"></script><!-- S153: marca de la fecha de adopción del detector K (aviso y línea vertical) --> <script>if (typeof CambioDetector === "undefined") console.error("VRP Chile: no cargó cambio_detector.js; los filtros de cirrus y campo difuso ocultan también los records de la vía «código MIROVA» (regla anterior a S173)");</script><!-- S173 S1 (VPR944-02): la exención de la vía cae a la regla anterior si el módulo no carga; esto lo dice en consola. Misma línea por el guard G8 --> <script src="cese_plataformas.js"></script><!-- S159: aviso del cese de Suomi NPP (NASA, 2026-11-02 13:00 UTC) y línea vertical; en la misma línea para no correr las citas archivo:línea del CLAUDE.md (guard G8) --> <script src="agua.js"></script><!-- S193: capa de cuerpos de agua y marca «pico sobre agua» (sólo display); misma línea por G8 --> <script src="cumbre.js"></script><!-- S194: marca «también hay calor en la cumbre» (sólo display); misma línea por G8 --> <script src="crater_no_medido.js"></script><!-- S194: marca «cráter no medido» (MIR perdida o saturada sobre el cráter; sólo display); misma línea por G8 --> <script src="miniaturas.js"></script><!-- S184: panel «Últimas 10 pasadas» (miniaturas por pasada); misma línea por el guard G8 --> <script src="cobertura.js"></script><!-- S199 (F6-112): pasadas no medidas (data/cobertura/; sólo display); misma línea por G8 --> <script src="descargas.js"></script><!-- S205: botones de descarga CSV de las tablas tal como se ven (sólo display); misma línea por G8 --> <script src="vista_grafico.js"></script><!-- S205: un solo panel de evolución con selector de ventana y «Ampliar» (sólo display); misma línea por G8 --> <script src="tabla_pasadas.js"></script><!-- S205: «Mostrar 20 más» al pie de «Últimas pasadas» (sólo display); misma línea por G8 -->
+<script src="cambio_detector.js"></script><!-- S153: marca de la fecha de adopción del detector K (aviso y línea vertical) --> <script>if (typeof CambioDetector === "undefined") console.error("VRP Chile: no cargó cambio_detector.js; los filtros de cirrus y campo difuso ocultan también los records de la vía «código MIROVA» (regla anterior a S173)");</script><!-- S173 S1 (VPR944-02): la exención de la vía cae a la regla anterior si el módulo no carga; esto lo dice en consola. Misma línea por el guard G8 --> <script src="cese_plataformas.js"></script><!-- S159: aviso del cese de Suomi NPP (NASA, 2026-11-02 13:00 UTC) y línea vertical; en la misma línea para no correr las citas archivo:línea del CLAUDE.md (guard G8) --> <script src="agua.js"></script><!-- S193: capa de cuerpos de agua y marca «pico sobre agua» (sólo display); misma línea por G8 --> <script src="cumbre.js"></script><!-- S194: marca «también hay calor en la cumbre» (sólo display); misma línea por G8 --> <script src="crater_no_medido.js"></script><!-- S194: marca «cráter no medido» (MIR perdida o saturada sobre el cráter; sólo display); misma línea por G8 --> <script src="miniaturas.js"></script><!-- S184: panel «Últimas 10 pasadas» (miniaturas por pasada); misma línea por el guard G8 --> <script src="cobertura.js"></script><!-- S199 (F6-112): pasadas no medidas (data/cobertura/; sólo display); misma línea por G8 --> <script src="descargas.js"></script><!-- S205: botones de descarga CSV de las tablas tal como se ven (sólo display); misma línea por G8 --> <script src="vista_grafico.js"></script><!-- S205: un solo panel de evolución con selector de ventana y «Ampliar» (sólo display); misma línea por G8 --> <script src="tabla_pasadas.js"></script><!-- S205: «Mostrar 20 más» al pie de «Últimas pasadas» (sólo display); misma línea por G8 --> <script src="grilla_preliminares.js"></script><!-- S205: los 32 preliminares en un bloque plegable con tarjetas compactas (sólo display); misma línea por G8 -->
   <style>
     .rango-ctl { display:inline-flex; gap:4px; align-items:center; }
     .rango-ctl[hidden] { display:none; }
@@ -811,7 +811,7 @@
       </table>
     </div>
   </div>
-  <div class="orden-tarjetas"><label for="orden-tarjetas">Ordenar volcanes</label> <select id="orden-tarjetas"><option value="ns">Norte a sur</option><option value="sn">Sur a norte</option><option value="mirova">Comparables con MIROVA primero</option><option value="vrp">Mayor VRP ahora</option><option value="solo34">Sólo los 32 sin MIROVA</option><option value="solo11">Sólo los 11 con MIROVA</option></select> <span class="orden-nota">Los 11 con referencia de MIROVA se actualizan cada 2 h; los otros 34, una vez al día y sin MIROVA con qué comparar.</span></div><div class="volcano-grid" id="volcano-grid"></div><!-- S180: selector en la misma línea (guard G8) -->
+  <div class="orden-tarjetas"><label for="orden-tarjetas">Ordenar volcanes</label> <select id="orden-tarjetas"><option value="ns">Norte a sur</option><option value="sn">Sur a norte</option><option value="mirova">Comparables con MIROVA primero</option><option value="vrp">Mayor VRP ahora</option><option value="solo34">Sólo los 32 sin MIROVA</option><option value="solo11">Sólo los 11 con MIROVA</option></select> <span class="orden-nota">Los 11 con referencia de MIROVA se actualizan cada 2 h; los otros 34, una vez al día y sin MIROVA con qué comparar.</span></div><div class="volcano-grid" id="volcano-grid"></div><!-- S180: selector en la misma línea (guard G8) --><details class="grilla-34" id="grilla-34"><summary>Otros volcanes (preliminares, sin referencia de MIROVA)</summary><div class="volcano-grid volcano-grid-34" id="volcano-grid-34"></div></details><!-- S205: los 32 preliminares, plegados (frontend/grilla_preliminares.js); misma línea por G8 -->
   <div id="detail"></div>
 </main>
 
@@ -2938,6 +2938,12 @@ function buildCards() {
   _miniGraficos = [];
   const grid = document.getElementById("volcano-grid");
   while (grid.firstChild) grid.removeChild(grid.firstChild);
+  // S205 POR QUÉ: primero los 11 con referencia de MIROVA; los 32 preliminares van aparte, en un bloque plegable con
+  // tarjetas compactas (frontend/grilla_preliminares.js). Sin el módulo o sin el bloque, todos en la grilla de siempre.
+  const grid34 = typeof GrillaPreliminares !== "undefined" ? document.getElementById("volcano-grid-34") : null;
+  if (grid34) while (grid34.firstChild) grid34.removeChild(grid34.firstChild);
+  let n34Anom = 0;
+  const gridDe = v => (grid34 && esPreliminar(v) ? grid34 : grid);
 
   const vrpAhora = v => { const det0 = latestDetection((allData[v.name] || {}).records || [], includeFarDistance, v.inner_radius_km ?? 10); return det0 ? det0.vrp : 0; };
   ordenarVolcanes(VOLCANOES, ordenTarjetas, vrpAhora).forEach(v => {
@@ -2954,6 +2960,7 @@ function buildCards() {
 
     const card = el("div", "volcano-card" + (v === currentVolcano ? " active" : "") +
                     (level.cardCls ? " " + level.cardCls : ""));
+    if (grid34 && esPreliminar(v)) { if (vrp > 0) n34Anom++; GrillaPreliminares.compactar(card, vrp > 0); }   // S205: misma cuenta que «Estado actual»
     card.title = "Abrir " + v.display + ": cada sensor con sus gráficos, mapa y últimas pasadas";
     card.addEventListener("click", () => {
       currentVolcano = v;
@@ -3111,7 +3118,7 @@ function buildCards() {
       if (!puntos.length) {   // sin barras que dibujar: decirlo en vez de dejar un recuadro vacío
         lbl.textContent = "sin detecciones · " + Periodo.rotuloCorto(currentPeriodo);
         card.appendChild(lbl);
-        grid.appendChild(card);
+        gridDe(v).appendChild(card);
         return;
       }
       const wrap = el("div", "vc-spark");
@@ -3124,8 +3131,9 @@ function buildCards() {
         _miniGraficos.push(dibujarMiniGrafico(canvas, puntos, level));
       });
     }
-    grid.appendChild(card);
+    gridDe(v).appendChild(card);
   });
+  if (grid34) GrillaPreliminares.ajustar(document.getElementById("grilla-34"), { n: VOLCANOES.filter(esPreliminar).length, conAnomalia: n34Anom, orden: ordenTarjetas, rotulo: ROTULO_PRELIMINAR, ayuda: TXT_PRELIMINAR });
   avisoFallasEncabezado();   // R4FEF-109: el encabezado no dice «Sistema Operativo» si faltó un archivo
 }
 
