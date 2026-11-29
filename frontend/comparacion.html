@@ -96,11 +96,11 @@
   pregunta es un día-satélite; las ventanas de arriba no se aplican aquí.</div>
   <div class="stat" id="vk-dia-nota"></div>
   <div class="vk-cards" id="vk-dia-cards"></div>
-  <div class="vk-scroll"><table class="vk-disc" id="vk-dia"></table></div>
+  <div class="vk-scroll"><table class="vk-disc" id="vk-dia" data-descarga="MODIS_de_dia"></table></div>
   <h2 class="vk-h2">Volcán por volcán (noche)</h2>
   <div class="explain">Verde: vía. Naranjo: K. En cada celda, alertas de MIROVA publicadas (de cuántas) y, después del
   punto, falsas alarmas.</div>
-  <div class="vk-scroll"><table class="vk-grid" id="vk-grid"></table></div>
+  <div class="vk-scroll"><table class="vk-grid" id="vk-grid" data-descarga="volcan_por_volcan"></table></div>
   <h2 class="vk-h2">Noche a noche</h2>
   <div class="explain">Una fila por fuente. Arriba, MIROVA: punto rojo = alerta (grande si es protegida), círculo gris =
   miró y no vio nada. Abajo, cada detector: punto = publicó; cruz roja = calló una alerta de MIROVA. Sólo se dibujan las
@@ -114,7 +114,7 @@
   ese foco lejano.</div>
   <div class="controls"><label><input type="checkbox" id="vk-solo-prot"> Sólo alertas protegidas</label></div>
   <div class="stat" id="vk-disc-nota"></div>
-  <div class="vk-scroll"><table class="vk-disc" id="vk-disc"></table></div>
+  <div class="vk-scroll"><table class="vk-disc" id="vk-disc" data-descarga="noches_via_vs_K"></table></div>
 </section>
 
 <!-- TAB 1 — distance histogram -->
@@ -477,6 +477,6 @@ populateSelectors();
 renderDist("PuyehueCordonCaulle");
 renderScatter("Villarrica");
 </script>
-<script src="comparacion_via_k.js"></script>
+<script src="comparacion_via_k.js"></script> <script src="descargas.js"></script><!-- S205: botones de descarga CSV de las tablas (sólo display) -->
 </body>
 </html>
