@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" /> <link rel="stylesheet" href="vista_volcan.css" /><!-- S180: tarjeta mínima y pestañas por sensor; en la misma línea para no correr las citas archivo:línea (guard G8) -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="periodo.js"></script><!-- S153: período (noche o rango) común a las tres vistas --> <script src="diurno.js"></script><!-- S193: qué pasada nuestra es diurna (MODIS de día) y su sol; misma línea por G8 -->
-<script src="cambio_detector.js"></script><!-- S153: marca de la fecha de adopción del detector K (aviso y línea vertical) --> <script>if (typeof CambioDetector === "undefined") console.error("VRP Chile: no cargó cambio_detector.js; los filtros de cirrus y campo difuso ocultan también los records de la vía «código MIROVA» (regla anterior a S173)");</script><!-- S173 S1 (VPR944-02): la exención de la vía cae a la regla anterior si el módulo no carga; esto lo dice en consola. Misma línea por el guard G8 --> <script src="cese_plataformas.js"></script><!-- S159: aviso del cese de Suomi NPP (NASA, 2026-11-02 13:00 UTC) y línea vertical; en la misma línea para no correr las citas archivo:línea del CLAUDE.md (guard G8) --> <script src="agua.js"></script><!-- S193: capa de cuerpos de agua y marca «pico sobre agua» (sólo display); misma línea por G8 --> <script src="cumbre.js"></script><!-- S194: marca «también hay calor en la cumbre» (sólo display); misma línea por G8 --> <script src="crater_no_medido.js"></script><!-- S194: marca «cráter no medido» (MIR perdida o saturada sobre el cráter; sólo display); misma línea por G8 --> <script src="miniaturas.js"></script><!-- S184: panel «Últimas 10 pasadas» (miniaturas por pasada); misma línea por el guard G8 --> <script src="cobertura.js"></script><!-- S199 (F6-112): pasadas no medidas (data/cobertura/; sólo display); misma línea por G8 --> <script src="descargas.js"></script><!-- S205: botones de descarga CSV de las tablas tal como se ven (sólo display); misma línea por G8 --> <script src="vista_grafico.js"></script><!-- S205: un solo panel de evolución con selector de ventana y «Ampliar» (sólo display); misma línea por G8 -->
+<script src="cambio_detector.js"></script><!-- S153: marca de la fecha de adopción del detector K (aviso y línea vertical) --> <script>if (typeof CambioDetector === "undefined") console.error("VRP Chile: no cargó cambio_detector.js; los filtros de cirrus y campo difuso ocultan también los records de la vía «código MIROVA» (regla anterior a S173)");</script><!-- S173 S1 (VPR944-02): la exención de la vía cae a la regla anterior si el módulo no carga; esto lo dice en consola. Misma línea por el guard G8 --> <script src="cese_plataformas.js"></script><!-- S159: aviso del cese de Suomi NPP (NASA, 2026-11-02 13:00 UTC) y línea vertical; en la misma línea para no correr las citas archivo:línea del CLAUDE.md (guard G8) --> <script src="agua.js"></script><!-- S193: capa de cuerpos de agua y marca «pico sobre agua» (sólo display); misma línea por G8 --> <script src="cumbre.js"></script><!-- S194: marca «también hay calor en la cumbre» (sólo display); misma línea por G8 --> <script src="crater_no_medido.js"></script><!-- S194: marca «cráter no medido» (MIR perdida o saturada sobre el cráter; sólo display); misma línea por G8 --> <script src="miniaturas.js"></script><!-- S184: panel «Últimas 10 pasadas» (miniaturas por pasada); misma línea por el guard G8 --> <script src="cobertura.js"></script><!-- S199 (F6-112): pasadas no medidas (data/cobertura/; sólo display); misma línea por G8 --> <script src="descargas.js"></script><!-- S205: botones de descarga CSV de las tablas tal como se ven (sólo display); misma línea por G8 --> <script src="vista_grafico.js"></script><!-- S205: un solo panel de evolución con selector de ventana y «Ampliar» (sólo display); misma línea por G8 --> <script src="tabla_pasadas.js"></script><!-- S205: «Mostrar 20 más» al pie de «Últimas pasadas» (sólo display); misma línea por G8 -->
   <style>
     .rango-ctl { display:inline-flex; gap:4px; align-items:center; }
     .rango-ctl[hidden] { display:none; }
@@ -3653,10 +3653,14 @@ function renderDetail() {
   // getDisplayVrp sigue usándose para el VALOR mostrado por row (cluster pref).
   // S180: con «Todas las pasadas» entran también las sin anomalía (se pintan aparte, abajo); el filtro de antes
   // (eqVrp > 0) sigue siendo el de «Sólo con anomalía».
-  const recent = filtered
+  // S205 POR QUÉ: la tabla cortaba en 20 filas y una pasada de hace una semana no se podía ver sin achicar el período.
+  // Se abre con 20, como siempre; «Mostrar 20 más» (frontend/tabla_pasadas.js) agrega de a 20 con la misma pintarFila.
+  const ordenadas = filtered
     .filter(r => tablaTodasPasadas || eqVrp(r) > 0)
-    .sort((a,b) => b.datetime_utc.localeCompare(a.datetime_utc))
-    .slice(0, 20);
+    .sort((a,b) => b.datetime_utc.localeCompare(a.datetime_utc));
+  const claveTabla = [v.name, detailSensor, JSON.stringify(currentPeriodo), tablaTodasPasadas].join("|");
+  const recent = ordenadas.slice(0, typeof TablaPasadas !== "undefined" ? TablaPasadas.cuantas(claveTabla, ordenadas.length) : 20);
+  const pieTabla = el("div", "tabla-pie");
 
   if (recent.length === 0) {
     const row = el("tr"); const td = el("td"); td.colSpan = 9;
@@ -3669,7 +3673,7 @@ function renderDetail() {
     // popup, hace zoom, y resalta visualmente la fila.
     // S183: en los 34, el mismo foco visto desde un vecino, sobre allData ya cargado (necesita los records del vecino).
     const compartidos34 = v.fuente === "sombra_34" ? focosCompartidosSombra(VOLCANOES, allData) : null;
-    recent.forEach(r => {
+    const pintarFila = r => {
       const marca34 = marcaSombra34(r, v, compartidos34);   // S183: rótulos de los 34, dentro de la celda «Zona»
       // S180: pasada procesada sin anomalía publicada (S183: o escena sin datos). Se lista para que se vea qué pasó; no tiene
       // posición ni magnitud que mostrar, así que no lleva marcador ni clic al mapa.
@@ -3820,12 +3824,15 @@ function renderDetail() {
       });
       const tdZ = el("td"); celdaCenit(tdZ, r); row.appendChild(tdZ);
       tbody.appendChild(row);
-    });
+    };
+    recent.forEach(pintarFila);
+    if (typeof TablaPasadas !== "undefined") TablaPasadas.montarPie(pieTabla, { clave: claveTabla, total: ordenadas.length, mostradas: recent.length, alPedir: (a, b) => ordenadas.slice(a, b).forEach(pintarFila) });
   }
   tbl.appendChild(tbody);
   const tblScroll = el("div", "tabla-scroll");   // S180: en celular la tabla se desliza sin ensanchar la página
   tblScroll.appendChild(tbl);
   dp.appendChild(tblScroll);
+  dp.appendChild(pieTabla);   // S205: «Se ven N de M» y «Mostrar 20 más», al pie de la tabla
   dp.appendChild(actionRow);   // S180: exportar, bajo la tabla
 
   // ── Hotspot Map ──────────────────────────────────────────────────────────
