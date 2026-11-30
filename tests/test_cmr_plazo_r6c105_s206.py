@@ -214,14 +214,18 @@ def test_ventana_gasta_de_la_bolsa_antigua_y_al_agotarse_no_sale_a_la_red(monkey
 
 def test_ventana_que_cruza_lance_dias_gasta_de_su_dia_mas_reciente(monkeypatch):
     """Un reproceso cuya ventana empieza antes de LANCE_DIAS y termina en los días recientes: la consulta de la ventana
-    (una sola, de lo a hi) gasta de la bolsa de su día más reciente; con esa bolsa agotada no sale a la red."""
+    (una sola, de lo a hi) gasta de la bolsa de su día más reciente; con esa bolsa agotada esa consulta no sale a la red.
+    S207 (R7VS-101): los días sin plazo (más viejos que LANCE_DIAS) siguen por ventana, en una consulta que termina en
+    el más reciente de ellos; antes la ventana se apagaba y se buscaban uno por uno."""
     _reloj, cmr = _reloj_y_cmr(monkeypatch, 60.0)
     fetch._CMR_GASTADO["antiguo"] = fetch.CMR_PLAZO_S["antiguo"]
     fechas = [_hoy() - timedelta(days=k) for k in range(fetch.LANCE_DIAS + 5, 1, -1)]
     assert fetch.configurar_ventana(fechas)
     _buscar("MODIS_TERRA_L1B", fechas[0])
-    assert [c for c in cmr.llamadas if c[2][0] != c[2][1]] == []   # ninguna consulta de ventana salió a la red
-    assert len(cmr.llamadas) >= 1   # control: el día viejo sí se buscó, por día y sin plazo
+    ultimo_viejo = (_hoy() - timedelta(days=fetch.LANCE_DIAS + 1)).strftime("%Y-%m-%d")
+    # ninguna consulta que incluya un día con plazo salió a la red
+    assert all(c[2][1] <= ultimo_viejo for c in cmr.llamadas), cmr.llamadas
+    assert len(cmr.llamadas) >= 1   # control: el día viejo sí se buscó, sin plazo
 
 
 def test_complemento_nrt_sin_plazo_devuelve_el_standard(monkeypatch):

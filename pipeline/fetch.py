@@ -569,6 +569,7 @@ def _raise_if_credential_dead(exc: BaseException, where: str) -> None:
 # ---------------------------------------------------------------------------
 _VENTANA: dict | None = None
 _VENTANA_CACHE: dict = {}
+_VENTANA_SIN_COMPLEMENTO: dict = {}   # S207 (R7FS-101): {clave de ventana: días con Standard sin complemento NRT}
 _VENTANA_APAGADA: bool = False
 _VENTANA_COUNT = 2000          # una página de CMR; si se llena, la ventana no se usa
 _VENTANA_ESPERAS_S = [0, 20]   # un intento y un reintento
@@ -644,6 +645,7 @@ def reiniciar_ventana() -> None:
     global _VENTANA, _VENTANA_APAGADA
     _VENTANA = None
     _VENTANA_CACHE.clear()
+    _VENTANA_SIN_COMPLEMENTO.clear()
     _VENTANA_APAGADA = False
 
 
@@ -798,11 +800,44 @@ def _consultar_ventana(product_key, short_name, version, bbox, lo, hi) -> list:
     raise ultimo
 
 
-def _buscar_ventana(product_key: str, bbox: tuple, dias: list[str]) -> dict:
-    """{día: lista | None} para toda la ventana, con la regla standard → NRT por día."""
+# ── S207 (auditoría de Codex, ronda 7, R7FS-101 y R7VS-101; CONFIRMADOS por el verificador limpio del frente S) ─────
+# POR QUÉ: la ventana pide a CMR todos sus días de una vez, colección por colección (Standard y después el NRT que
+# completa lo que el Standard aún no publica). Antes, cualquier error de una consulta botaba la ventana entera, también
+# lo que las consultas anteriores ya habían traído: (R7FS-101) si el plazo de CMR se agotaba entre la consulta Standard
+# y la del complemento NRT, el Standard ya recibido se perdía y esos días quedaban en [] con SEARCH_SIN_PLAZO; (R7VS-101)
+# en el barrido de huecos (días 30 a 9) la consulta gasta de la bolsa de su día más reciente, y al agotarse la ventana se
+# apagaba y los días 11 a 30, que no tienen plazo, se buscaban uno por uno (53 min contra 16 a 30 s por consulta). Ahora
+# una consulta que falla suelta sólo los días que no resolvió: los que ya tienen Standard lo conservan y piden su
+# complemento día por día en _buscar_en_cmr (con su falla de cobertura si tampoco sale); los demás van por día como
+# antes. Si lo que falta es el plazo, la ventana sigue para los días sin plazo (más viejos que LANCE_DIAS). Pruebas:
+# tests/test_ventana_plazo_r7fs_s207.py.
+class _VentanaParcial(Exception):
+    """Una consulta de la ventana falló. `resultado`: {día: lista | None} con lo ya resuelto (None = va por día);
+    `sin_complemento`: días con Standard a los que les falta buscar el complemento NRT."""
+
+    def __init__(self, causa: BaseException, resultado: dict, sin_complemento: set):
+        super().__init__(f"{type(causa).__name__}: {str(causa)[:90]}")
+        self.causa, self.resultado, self.sin_complemento = causa, resultado, sin_complemento
+
+
+def _buscar_ventana(product_key: str, bbox: tuple, dias: list[str]) -> tuple[dict, set, bool]:
+    """({día: lista | None}, días sin complemento NRT, completa) para toda la ventana, con la regla standard → NRT por
+    día. `completa` es False si el plazo dejó días fuera (no se guarda en la caché de disco)."""
     pendientes = list(dias)
     resultado: dict = {}
+    sin_complemento: set = set()
+    completa = True
     intentos_std, intentos_nrt = _intentos_por_tipo(product_key)
+    sin_std: list = []
+
+    def soltar(ds, en_nrt):
+        # S207: los días que esta consulta no resolvió. Con Standard (etapa NRT): lo conservan y falta el complemento.
+        for d in ds:
+            if en_nrt and d not in sin_std:
+                sin_complemento.add(d)
+            else:
+                resultado[d] = None
+
     for k, (short_name, version) in enumerate(intentos_std + intentos_nrt):
         if k == len(intentos_std):
             # S205: los días recientes que el Standard resolvió buscan su complemento en las mismas consultas NRT que
@@ -814,11 +849,33 @@ def _buscar_ventana(product_key: str, bbox: tuple, dias: list[str]) -> dict:
             if k < len(intentos_std):
                 continue   # sin pendientes en el Standard igual se llega a la etapa NRT (complemento)
             break
-        res = _consultar_ventana(product_key, short_name, version, bbox,
-                                 pendientes[0], pendientes[-1])
+        en_nrt = k >= len(intentos_std)
+        try:
+            try:
+                res = _consultar_ventana(product_key, short_name, version, bbox,
+                                         pendientes[0], pendientes[-1])
+            except CMRSinPlazo as e:
+                # R7VS-101: sin plazo sólo quedan fuera los días que tienen plazo; los más viejos siguen por ventana
+                # (su consulta, de lo a hi sin plazo, no gasta de ninguna bolsa).
+                viejos = [d for d in pendientes if _bolsa_cmr(d) is None]
+                soltar([d for d in pendientes if d not in viejos], en_nrt)
+                completa = False
+                _diag(f"SEARCH_VENTANA_SIN_PLAZO [{product_key}] {short_name} v{version}: "
+                      f"{len(pendientes) - len(viejos)} día(s) por día, {len(viejos)} siguen por ventana ({str(e)[:80]})")
+                pendientes = viejos
+                if not pendientes:
+                    continue
+                res = _consultar_ventana(product_key, short_name, version, bbox,
+                                         pendientes[0], pendientes[-1])
+        except EarthdataCredentialError:
+            raise
+        except Exception as e:
+            # R7FS-101: lo ya resuelto se conserva; lo pendiente va por día.
+            soltar(pendientes, en_nrt)
+            raise _VentanaParcial(e, {d: resultado.get(d) for d in dias}, sin_complemento) from e
         if len(res) >= _VENTANA_COUNT:  # truncada: no se puede repartir con certeza
             _diag(f"SEARCH_VENTANA_TRUNCADA [{product_key}] -> por día")
-            return {d: None for d in dias}
+            return {d: None for d in dias}, set(), True   # como antes: se guarda (todo por día)
         por_dia = _repartir_por_dia(res, pendientes)
         siguen = []
         for d in pendientes:
@@ -836,7 +893,7 @@ def _buscar_ventana(product_key: str, bbox: tuple, dias: list[str]) -> dict:
         pendientes = siguen
     for d in pendientes:
         resultado.setdefault(d, [])
-    return resultado
+    return resultado, sin_complemento, completa and not sin_complemento
 
 
 def _archivo_cache(key) -> Path | None:
@@ -893,20 +950,37 @@ def _desde_ventana(product_key: str, bbox: tuple, dia: str):
         except (OSError, ValueError, KeyError, TypeError) as e:
             _diag(f"SEARCH_VENTANA_CACHE_ILEGIBLE [{product_key}] {type(e).__name__}: {str(e)[:80]} -> se consulta")
             por_dia = None
+        faltan: set = set()
         if por_dia is None:
             try:
-                por_dia = _buscar_ventana(product_key, bbox, _VENTANA["dias"])
+                por_dia, faltan, completa = _buscar_ventana(product_key, bbox, _VENTANA["dias"])
             except EarthdataCredentialError:
                 raise
+            except _VentanaParcial as e:
+                # S207 (R7FS-101): apagada para las consultas nuevas, como antes, pero lo ya resuelto se sirve.
+                _VENTANA_APAGADA = True
+                por_dia, faltan, completa = e.resultado, e.sin_complemento, False
+                _diag(f"SEARCH_VENTANA_OFF [{product_key}] -> búsqueda por día el resto del proceso; se conservan "
+                      f"{sum(1 for v in por_dia.values() if v is not None)} día(s) ya resueltos err={e}")
             except Exception as e:
                 _VENTANA_APAGADA = True
                 _diag(f"SEARCH_VENTANA_OFF [{product_key}] -> búsqueda por día el resto del "
                       f"proceso err={type(e).__name__}: {str(e)[:90]}")
                 return None
-            _guardar_cache(key, por_dia)
+            if completa:
+                _guardar_cache(key, por_dia)
         _VENTANA_CACHE[key] = por_dia
+        _VENTANA_SIN_COMPLEMENTO[key] = faltan
     lista = _VENTANA_CACHE[key].get(dia)
     return None if lista is None else list(lista)
+
+
+def _ventana_sin_complemento(product_key: str, bbox: tuple, dia: str) -> bool:
+    """S207 (R7FS-101): True si la ventana sirvió el Standard de este día pero su complemento NRT no se pudo buscar."""
+    if _VENTANA is None:
+        return False
+    key = (product_key, bbox, _VENTANA["ini"], _VENTANA["fin"])
+    return dia in _VENTANA_SIN_COMPLEMENTO.get(key, ())
 
 
 def _registrar_falla(producto, fecha, motivo, etapa="busqueda", plataforma=None, pasada=None) -> None:
@@ -1271,6 +1345,13 @@ def _completar_con_lance(product_key, lat, lon, radius_km, date, nrt, res, fallo
         items = lance_respaldo.consultar(clave_nrt[0], bbox, fecha)
     except lance_respaldo.LanceNoResponde as e:
         _diag(f"LANCE_RESPALDO_SIN_RESPUESTA [{product_key} {fecha}] {str(e)[:120]}")
+        if not fallo:
+            # S207 (auditoría de Codex, ronda 7, R7FS-102): LANCE se consultó porque CMR respondió sin error pero no era
+            # de fiar (congelado o con archivos de menos). Sin LANCE, lo de CMR no prueba que el día esté medido: sin
+            # esta falla la búsqueda quedaba «ok» y scripts/cobertura_publicada.py cerraba el día como medido. Con
+            # `fallo` la falla de CMR ya está anotada. Prueba: tests/test_ventana_plazo_r7fs_s207.py.
+            _registrar_falla(product_key, fecha, f"LANCE sin respuesta con CMR "
+                             f"{'congelado' if congelado else 'incompleto'}: {str(e)[:120]}")
         return [], congelado
     ya = {_minuto_granulo(g) for g in res}
     nuevos = []
@@ -1313,7 +1394,14 @@ def _buscar_en_cmr(product_key: str, lat: float, lon: float,
 
     desde_ventana = _desde_ventana(product_key, bbox, date_str)
     if desde_ventana is not None:
-        return desde_ventana
+        if not _ventana_sin_complemento(product_key, bbox, date_str):
+            return desde_ventana
+        # S207 (R7FS-101): la ventana trajo el Standard pero no pudo buscar el complemento NRT: se busca por día.
+        if ENABLE_CMR_SEARCH_BREAKER and _CMR_SEARCH_DOWN:
+            _diag(f"SEARCH_SKIP complemento NRT, CMR degradada esta corrida [{product_key} {date_str}]")
+            _registrar_falla(product_key, date_str, "complemento NRT: SEARCH_SKIP: CMR degradada esta corrida")
+            return desde_ventana
+        return _complementar_por_dia(product_key, bbox, date_str, desde_ventana)
 
     # Breaker CMR-search: si ya tripeó en esta corrida, fast-fail (degrada a []).
     if ENABLE_CMR_SEARCH_BREAKER and _CMR_SEARCH_DOWN:
@@ -1335,29 +1423,38 @@ def _buscar_en_cmr(product_key: str, lat: float, lon: float,
         if res:
             standard = res
             break
-    if standard and not (intentos_nrt and _complementa_nrt(date_str)):
-        return standard
+    if standard:
+        return _complementar_por_dia(product_key, bbox, date_str, standard) \
+            if (intentos_nrt and _complementa_nrt(date_str)) else standard
     for short_name, ver in intentos_nrt:
-        if standard:
-            # Un error del complemento (timeout, o un 503 que llega como RuntimeError) no puede botar lo que el Standard
-            # ya trajo: se anota en la cobertura y se devuelve el Standard. Tampoco enciende el cortacircuito de CMR: el
-            # complemento es opcional y encenderlo dejaría en [] hoy, ayer y los demás sensores de la corrida
-            # (verificador limpio S205, H1). La credencial muerta sí aborta.
-            try:
-                res = _buscar_dia_con_reintento(product_key, short_name, ver, bbox, date_str)
-            except EarthdataCredentialError:
-                raise
-            except Exception as e:   # noqa: BLE001
-                _raise_if_credential_dead(e, f"search:{product_key}")
-                _diag(f"SEARCH_STD_PARCIAL_ERROR [{product_key} {date_str}] {type(e).__name__}: {str(e)[:90]}")
-                _registrar_falla(product_key, date_str, f"complemento NRT: {type(e).__name__}: {str(e)[:120]}")
-                return standard
-        else:
-            res = _un_intento_cmr(product_key, short_name, ver, bbox, date_str)
+        res = _un_intento_cmr(product_key, short_name, ver, bbox, date_str)
         if res is None:
-            return standard   # CMR cayó buscando el complemento: lo del Standard vale igual (la falla ya quedó anotada)
+            return []   # CMR cayó (la falla ya quedó anotada)
         if res:
-            return _unir_por_minuto(standard, res, product_key, date_str) if standard else res
+            return res
+    return []
+
+
+def _complementar_por_dia(product_key: str, bbox: tuple, date_str: str, standard: list) -> list:
+    """S205: el Standard del día más las pasadas NRT cuyo minuto no tiene (S207: también para un día servido por la
+    ventana cuyo complemento no se pudo buscar ahí)."""
+    _, intentos_nrt = _intentos_por_tipo(product_key)
+    for short_name, ver in intentos_nrt:
+        # Un error del complemento (timeout, o un 503 que llega como RuntimeError) no puede botar lo que el Standard
+        # ya trajo: se anota en la cobertura y se devuelve el Standard. Tampoco enciende el cortacircuito de CMR: el
+        # complemento es opcional y encenderlo dejaría en [] hoy, ayer y los demás sensores de la corrida
+        # (verificador limpio S205, H1). La credencial muerta sí aborta.
+        try:
+            res = _buscar_dia_con_reintento(product_key, short_name, ver, bbox, date_str)
+        except EarthdataCredentialError:
+            raise
+        except Exception as e:   # noqa: BLE001
+            _raise_if_credential_dead(e, f"search:{product_key}")
+            _diag(f"SEARCH_STD_PARCIAL_ERROR [{product_key} {date_str}] {type(e).__name__}: {str(e)[:90]}")
+            _registrar_falla(product_key, date_str, f"complemento NRT: {type(e).__name__}: {str(e)[:120]}")
+            return standard
+        if res:
+            return _unir_por_minuto(standard, res, product_key, date_str)
     return standard
 
 
