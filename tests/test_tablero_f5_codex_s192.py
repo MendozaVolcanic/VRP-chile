@@ -157,7 +157,9 @@ def test_rotulo_nivel_sin_anomalia_solo_con_pasada_medida(tmp_path, pagina):
     cuerpo = ("const ND = " + json.dumps(ND) + ", BAJO = " + json.dumps(BAJO) + ";\n"
               "process.stdout.write(JSON.stringify([rotuloNivel(ND, '2026-11-19 05:00'), rotuloNivel(ND, null), "
               "rotuloNivel(BAJO, '2026-11-19 05:00'), rotuloNivel(BAJO, null)]));")
-    out = _node(tmp_path, pagina, ["rotuloNivel"], cuerpo)
+    # S207 (R7FT-110): «Sin anomalía» exige además que la pasada tenga menos de 48 h; el reloj se fija un día después.
+    out = _node(tmp_path, pagina, ["parseUtcMs", "rotuloNivel"], cuerpo,
+                previo="Date.now = () => Date.parse('2026-11-20T05:00:00Z');")
     assert out == ["Sin anomalía", "Sin datos", "Bajo", "Bajo"], out
 
 
@@ -200,7 +202,9 @@ const inval = { datetime_utc: "2026-11-19 05:00", vrp: 0, diag_codigo_mirova: { 
 process.stdout.write(JSON.stringify([nivelEstado([ok], false, 5), nivelEstado([], false, 5),
   nivelEstado([inval], false, 5), nivelEstado([det], false, 5)]));
 """
-    out = _node(tmp_path, "index.html", ["escenaSinDato", "lastEventTime", "nivelEstado"], cuerpo, previo)
+    # S207 (R7FT-110): nivelEstado pasa por rotuloNivel (pasada de 48 h); reloj fijo un día después.
+    previo += "Date.now = () => Date.parse('2026-11-19T05:00:00Z');"
+    out = _node(tmp_path, "index.html", ["escenaSinDato", "lastEventTime", "parseUtcMs", "rotuloNivel", "nivelEstado"], cuerpo, previo)
     assert out == ["na", "nd", "nd", "low"], out
 
 

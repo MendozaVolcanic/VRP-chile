@@ -260,7 +260,7 @@ function getLevel(vrp) {
 // «Sin datos» queda para cuando no hay ninguna pasada medida (una escena con motivo_vacio no lo es, S183). Mismo nivel y
 // color: sólo cambia el rótulo. Guard: tests/test_tablero_f5_codex_s192.py
 function rotuloNivel(level, ultimaPasada) {
-  return level.key === "nd" && ultimaPasada ? "Sin anomalía" : level.label;
+  return level.key === "nd" && ultimaPasada && Date.now() - parseUtcMs(ultimaPasada) <= 48 * 3600000 ? "Sin anomalía" : level.label;   // S207 (R7FT-110): pasada de las últimas 48 h, espejo de index.html
 }
 // Última pasada medida: espejo de lastEventTime de index.html (S183: una escena sin datos no es pasada).
 function lastEventTime(records) {

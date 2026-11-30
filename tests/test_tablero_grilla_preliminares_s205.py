@@ -130,7 +130,7 @@ def test_la_pagina_cablea_el_bloque():
     # misma cuenta que «Estado actual»: el vrp de la última detección nocturna de 48 h (latestDetection)
     assert "const det = latestDetection(d.records, includeFarDistance, innerKm);" in bc
     assert "if (grid34 && esPreliminar(v)) { if (vrp > 0) n34Anom++; GrillaPreliminares.compactar(card, vrp > 0); }" in bc
-    assert "GrillaPreliminares.ajustar(document.getElementById(\"grilla-34\"), { n: VOLCANOES.filter(esPreliminar).length, conAnomalia: n34Anom, orden: ordenTarjetas, rotulo: ROTULO_PRELIMINAR" in bc
+    assert "GrillaPreliminares.ajustar(document.getElementById(\"grilla-34\"), { n: VOLCANOES.filter(esPreliminar).length, conAnomalia: n34Anom, atrasados: n34Atraso, orden: ordenTarjetas, rotulo: ROTULO_PRELIMINAR" in bc   # S207: R7FT-110
     css = (FRONT / "vista_volcan.css").read_text(encoding="utf-8")
     regla = re.search(r"\.vc-compacta \.vc-region, \.vc-compacta \.vc-sombra,(.*?)\{ display: none; \}", css, re.S)
     assert regla, "falta la regla que oculta las líneas repetidas"

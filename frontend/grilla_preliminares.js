@@ -18,11 +18,14 @@
   let eleccionUsuario = null;
 
   // ¿Abrir el bloque? «solo34» es pedir ver sólo los 32: se abre siempre. Si no, manda lo que eligió el usuario y,
-  // sin elección, se abre sólo si alguno tuvo anomalía en las últimas 48 h.
-  function debeAbrir(conAnomalia, orden, eleccion) {
+  // sin elección, se abre si alguno tuvo anomalía en las últimas 48 h o si alguno tiene los datos atrasados.
+  // S207 (auditoría de Codex, ronda 7, R7FT-110): con la sombra diaria detenida el bloque quedaba cerrado y nada a la
+  // vista decía que los 32 no se estaban vigilando. Un volcán sin pasadas recientes no está tranquilo: no se sabe.
+  // Guard: tests/test_tablero_sombra_detenida_r7ft110_s207.py
+  function debeAbrir(conAnomalia, orden, eleccion, atrasados) {
     if (orden === "solo34") return true;
     if (eleccion === true || eleccion === false) return eleccion;
-    return conAnomalia > 0;
+    return conAnomalia > 0 || atrasados > 0;
   }
 
   // «solo11» es pedir no verlos: el bloque entero se esconde.
@@ -32,11 +35,12 @@
     return "Otros " + n + " volcanes (preliminares, sin referencia de MIROVA)";
   }
 
-  function detalleTitulo(rotulo, conAnomalia) {
+  function detalleTitulo(rotulo, conAnomalia, atrasados) {
     const anom = conAnomalia > 0
       ? conAnomalia + " con anomalía en las últimas 48 h"
       : "ninguno con anomalía en las últimas 48 h";
-    return rotulo + " · se actualizan una vez al día · " + anom;
+    const atr = atrasados > 0 ? " · " + atrasados + " sin pasadas recientes (la sombra diaria puede estar detenida)" : "";
+    return rotulo + " · se actualizan una vez al día · " + anom + atr;
   }
 
   // ── Desde aquí, sólo navegador ──────────────────────────────────────────────────────────────────────────────────
@@ -57,13 +61,13 @@
       t.className = "g34-titulo";
       t.textContent = titulo(o.n);
       const s = document.createElement("small");
-      s.className = "g34-detalle";
-      s.textContent = detalleTitulo(o.rotulo || "Preliminar", o.conAnomalia);
+      s.className = "g34-detalle" + (o.atrasados > 0 ? " g34-atraso" : "");
+      s.textContent = detalleTitulo(o.rotulo || "Preliminar", o.conAnomalia, o.atrasados);
       if (o.ayuda) s.title = o.ayuda;
       sum.append(t, s);
     }
     bloque.hidden = debeOcultar(o.orden, o.n);
-    const abrir = debeAbrir(o.conAnomalia, o.orden, eleccionUsuario);
+    const abrir = debeAbrir(o.conAnomalia, o.orden, eleccionUsuario, o.atrasados);
     if (bloque.open !== abrir) { bloque._abriendo = abrir; bloque.open = abrir; }
     if (!bloque._oyente && bloque.addEventListener) {
       bloque._oyente = true;
