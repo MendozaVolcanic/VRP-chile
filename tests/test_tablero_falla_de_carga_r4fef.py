@@ -95,8 +95,8 @@ function crearDocumento() {
 
 // ---------- datos sintéticos y fallas ----------
 const hace = h => new Date(AHORA - h * 3600000).toISOString().slice(0, 16).replace('T', ' ');
-function record(sensor) {
-  return { datetime_utc: hace(6), sensor, vrp_mw: 0, n_anomalous_pixels: 0, distance_class: null, granule: 'g',
+function record(sensor, edadH) {
+  return { datetime_utc: hace(edadH == null ? 6 : edadH), sensor, vrp_mw: 0, n_anomalous_pixels: 0, distance_class: null, granule: 'g',
            product_version: 'nrt', t_bg_k: 250 };
 }
 function cuerpo(u, estado) {
@@ -105,7 +105,9 @@ function cuerpo(u, estado) {
     return JSON.stringify({ no_medidas: (estado.cobertura[v] || []) });
   }
   if (/mirova_equivalent\/[^/?]+\.json|sombra_34\/[^/?]+\.json/.test(u))
-    return JSON.stringify({ updated: hace(1).replace(' ', 'T') + ':00Z', records: [record('VIIRS_NOAA20')] });
+    // S207 (R7FT-110): `edadSombraH` envejece las pasadas de la sombra de los 32 (sombra detenida); sin él, 6 h.
+    return JSON.stringify({ updated: hace(1).replace(' ', 'T') + ':00Z',
+      records: [record('VIIRS_NOAA20', /sombra_34\//.test(u) ? estado.edadSombraH : null)] });
   if (/data\/mirova\/[^/?]+\.json/.test(u)) return JSON.stringify({ records: [] });
   return null;
 }
@@ -182,7 +184,8 @@ function buscar(e, pred, out = []) { if (!e) return out; if (pred(e)) out.push(e
 const clase = cls => e => typeof e.className === 'string' && (' ' + e.className + ' ').includes(' ' + cls + ' ');
 
 async function pagina(caso) {
-  const estado = { fallas: caso.fallas || [], cobertura: caso.cobertura || {}, peticiones: [], ahora: AHORA };
+  const estado = { fallas: caso.fallas || [], cobertura: caso.cobertura || {}, peticiones: [], ahora: AHORA,
+                  edadSombraH: caso.edadSombraH };
   const P = cargarPagina(caso.pagina, estado);
   let rechazo = null;
   try { await P.ev('init()'); } catch (e) { rechazo = String(e).slice(0, 160); }
@@ -204,6 +207,7 @@ async function pagina(caso) {
     out.conFalla = tarjetas.filter(t => buscar(t, x => /falla-carga/.test(x.className || '')).length > 0 ||
                                         /no cargó/.test(t.textContent)).length;
     out.semaforo = P.doc.getElementById('status-text').textContent;
+    out.abierto34 = P.doc.getElementById('grilla-34').open === true;   // S207 (R7FT-110)
     out.cabecera = P.doc.getElementById('updated-label').textContent;
   };
   leer();
