@@ -89,3 +89,60 @@
 .cobertura-detalle .cobertura-hdr { font-weight: 600; cursor: help; }
 .cobertura-detalle .cobertura-lista { margin: 4px 0 4px 18px; padding: 0; }
 .cobertura-detalle .cobertura-nota { font-size: 0.74rem; opacity: 0.85; }
+/* S205: un solo panel de evolución (frontend/vista_grafico.js). POR QUÉ: la misma serie se veía dos veces (evolución
+   y período); el selector deja una a la vez y lo demás se oculta aquí, por CSS, para que un gráfico que se redibuja
+   caiga solo en su lugar. Sólo presentación. */
+.vista-grafico { margin: 12px 0 16px; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; background: var(--surface); min-width: 0; }
+.vg-cab { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 6px; }
+.vg-titulo { font-size: 0.85rem; font-weight: 600; margin: 0; color: var(--text); }
+.vg-ventanas { display: flex; flex-wrap: wrap; gap: 6px; }
+.vg-ampliar { margin-left: auto; }
+.vista-grafico .evol { margin: 0; }
+.vista-grafico .evol-hdr h4 { display: none; }   /* el título lo pone el panel */
+.vista-grafico .evol-panel .chart-wrapper { height: 300px; }
+.vista-grafico[data-ventana="corto"] .evol-panel-largo,
+.vista-grafico[data-ventana="largo"] .evol-panel-corto { display: none; }
+.vista-grafico[data-ventana="barras"] .evol-hdr,
+.vista-grafico[data-ventana="barras"] .evol-grid,
+.vista-grafico[data-ventana="barras"] .evol-leer { display: none; }
+.vista-grafico:not([data-ventana="barras"]) > .chart-tabs,
+.vista-grafico:not([data-ventana="barras"]) > .charts-grid,
+.vista-grafico:not([data-ventana="barras"]) > .vg-leer-barras { display: none; }
+.vista-grafico > .chart-tabs { margin-top: 6px; }
+.evol-leer, .vg-leer { margin: 8px 0 0; font-size: 0.75rem; color: #9aa; }
+.evol-leer > summary, .vg-leer > summary { cursor: pointer; color: var(--text); font-size: 0.76rem; }
+.evol-leer[open], .vg-leer[open] { padding-bottom: 4px; }
+/* «Ampliar»: el panel entero a pantalla completa (selector y pestañas incluidos); Esc o «Cerrar» vuelve. */
+.vista-grafico.vg-ampliado { position: fixed; inset: 0; z-index: 3000; margin: 0; border-radius: 0; overflow: auto;
+  background: var(--bg); padding: 14px 16px; }
+.vista-grafico.vg-ampliado .chart-wrapper { height: calc(100vh - 220px) !important; min-height: 260px; }
+.vista-grafico.vg-ampliado .charts-grid.dual .chart-wrapper { height: calc(100vh - 260px) !important; }
+body.vg-sin-scroll { overflow: hidden; }
+@media (max-width: 600px) {
+  .vista-grafico { padding: 8px; }
+  .vista-grafico .evol-panel .chart-wrapper { height: 320px; }   /* un gráfico a la vez: la leyenda ya no se come el alto */
+  .pasadas-hdr .descargas { white-space: normal !important; margin-left: 0 !important; }   /* en celular los botones de descarga bajan de línea en vez de ensanchar la página (descargas.js los fija en línea) */
+  .vg-ampliar { margin-left: 0; }
+}
+/* S205: pie de «Últimas pasadas» (frontend/tabla_pasadas.js): cuántas se ven y «Mostrar 20 más». */
+.tabla-pie { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 8px 0 4px; font-size: 0.74rem; color: var(--muted); }
+.tabla-pie:empty { display: none; }
+/* S205: los 32 preliminares en un bloque plegable (frontend/grilla_preliminares.js), con tarjetas compactas: nombre,
+   nivel y barras. POR QUÉ: cada tarjeta repetía 4 o 5 líneas iguales; el rótulo va una vez en el título del bloque.
+   Los avisos de una pasada concreta (falla de carga, cumbre, de día, agua, cráter no medido) siguen visibles. */
+.grilla-34 { margin: -12px 0 24px; border: 1px solid var(--border); border-radius: 8px; padding: 0 12px; }
+.grilla-34[hidden] { display: none; }
+.grilla-34 > summary { cursor: pointer; padding: 10px 0; font-size: 0.82rem; font-weight: 600; color: var(--text); }
+.grilla-34 > summary .g34-detalle { display: block; font-weight: 400; font-size: 0.7rem; color: var(--yellow); margin-top: 2px; }
+.grilla-34[open] { padding-bottom: 12px; }
+.volcano-grid-34 { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 6px; margin-bottom: 0; }
+.volcano-card.vc-compacta { padding: 8px 10px; }
+.vc-compacta .vc-region, .vc-compacta .vc-sombra, .vc-compacta .vc-vrp-sub, .vc-compacta .vc-actual,
+.vc-compacta .vc-monitor, .vc-compacta .vc-spark-lbl { display: none; }
+.vc-compacta:not(.vc-con-valor) .vc-vrp { display: none; }
+.vc-compacta .vc-vrp { font-size: 1rem; margin-top: 2px; }
+.vc-compacta .vc-spark { height: 28px; margin-top: 6px; }
+.vc-compacta .vc-spark canvas { height: 28px !important; }
+/* S205: estado de la historia de los 32 (frontend/historia_34.js): «cargando historia…» o la falla, bajo el nombre. */
+.historia-34-estado { font-size: 0.72rem; color: var(--yellow); margin-top: 2px; }
+.historia-34-estado:empty { display: none; }

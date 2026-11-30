@@ -121,8 +121,9 @@
       if (!tabla) continue;
       const v = volcanActual();
       const g = grupo();
-      // La tabla muestra a lo más las 20 pasadas más nuevas (index.html, renderDetail): este botón baja esas filas.
-      g.appendChild(boton("⭳ CSV de lo que se ve", "Las filas de esta tabla (a lo más las 20 más nuevas), con sus mismas columnas y valores", () =>
+      // La tabla abre con las 20 pasadas más nuevas y «Mostrar 20 más» agrega de a 20 (frontend/tabla_pasadas.js, S205):
+      // este botón baja las filas que estén a la vista en el momento del clic, porque lee la tabla, no los datos.
+      g.appendChild(boton("⭳ CSV de lo que se ve", "Las filas que se ven en esta tabla (20 al abrir; «Mostrar 20 más» agrega), con sus mismas columnas y valores", () =>
         bajar(filasACsv(filasDeTabla(tabla)), nombreArchivo([v && v.name, "pasadas"], hoyUtc()))));
       const tecnico = [...panel.querySelectorAll(".action-row button")].find(b => /Exportar CSV \(per/.test(b.textContent));
       if (tecnico) {
