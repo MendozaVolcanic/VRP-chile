@@ -759,6 +759,9 @@ def main():
 
     for volcano in volcanoes:
         fetch.reiniciar_ventana()
+        # S206 (R6C-105): el plazo de red de CMR es por volcán (en el NRT, un volcán por proceso); no se reinicia por
+        # fecha, porque una caída lenta de CMR volvería a gastarlo entero en cada uno de los días.
+        fetch.reiniciar_plazo_cmr()
         fetch.configurar_ventana(dates, cache_dir=os.environ.get("VRP_CACHE_BUSQUEDA_DIR") or None,
                                  ventana=ventana_env)
         # S198 (F6-114): se arma por volcán antes de sus días; sin la bandera queda en None (no filtra).

@@ -13,6 +13,9 @@
 #                 S203: si CMR da vacio, falla o dice estar congelado, las pasadas NRT de los ultimos 10 dias
 #                 que CMR no lista se completan con el buscador propio de LANCE (lance_respaldo.py): mismo
 #                 archivo y mismo enlace; el procesador decide, como siempre, si la escena cubre el volcan.
+#                 S206 (R6C-105): las busquedas en CMR de los ultimos 10 dias tienen un plazo de red por
+#                 volcan (10 min para hoy y ayer, 10 min para los dias anteriores); si CMR responde tan lento
+#                 que se agota, esas busquedas quedan como falla de cobertura en vez de cortar la corrida.
 # Modelo/método : Reglas deterministicas de busqueda y descarga. Sin aprendizaje automatico.
 # Datos entrada : Catalogo CMR (y, de respaldo, la API de LANCE) y granulos MOD021KM/MYD021KM, MOD03/MYD03, VNP02IMG/VJ102IMG/VJ202IMG,
 #                 VNP02MOD/VJ102MOD/VJ202MOD y sus geolocalizaciones; scripts/ceses_esperados.json. SIN datos
@@ -41,6 +44,7 @@ import math
 import os
 import re
 import socket
+import time
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -773,21 +777,24 @@ def _consultar_ventana(product_key, short_name, version, bbox, lo, hi) -> list:
     import time
     ultimo = None
     for k, espera in enumerate(_VENTANA_ESPERAS_S):
-        if espera:
-            time.sleep(espera)
-        t0 = time.time()
-        try:
-            res = earthaccess.search_data(short_name=short_name, version=version,
-                                          bounding_box=bbox, temporal=(lo, hi),
-                                          count=_VENTANA_COUNT)
-            _diag(f"SEARCH_VENTANA [{product_key}] {short_name} v{version} {lo}..{hi} "
-                  f"n={len(res)} elapsed={time.time()-t0:.1f}s")
-            return res
-        except Exception as e:
-            _raise_if_credential_dead(e, f"search-ventana:{product_key}")
-            ultimo = e
-            _diag(f"SEARCH_VENTANA_ERR intento={k} [{product_key}] "
-                  f"err={type(e).__name__}: {str(e)[:90]}")
+        # S206 (R6C-105): la consulta de la ventana gasta del plazo de CMR de su día más reciente; sin plazo, CMRSinPlazo
+        # sale de aquí y _desde_ventana pasa a la búsqueda por día, que tampoco sale a la red.
+        with _PlazoCMR(hi):
+            if espera:
+                time.sleep(espera)
+            t0 = time.time()
+            try:
+                res = earthaccess.search_data(short_name=short_name, version=version,
+                                              bounding_box=bbox, temporal=(lo, hi),
+                                              count=_VENTANA_COUNT)
+                _diag(f"SEARCH_VENTANA [{product_key}] {short_name} v{version} {lo}..{hi} "
+                      f"n={len(res)} elapsed={time.time()-t0:.1f}s")
+                return res
+            except Exception as e:
+                _raise_if_credential_dead(e, f"search-ventana:{product_key}")
+                ultimo = e
+                _diag(f"SEARCH_VENTANA_ERR intento={k} [{product_key}] "
+                      f"err={type(e).__name__}: {str(e)[:90]}")
     raise ultimo
 
 
@@ -1057,25 +1064,87 @@ def cese_cumplido(platform: str, date: datetime) -> datetime | None:
 _CMR_DIA_ESPERAS_S = list(_VENTANA_ESPERAS_S)   # [0, 20]: la misma espera que la búsqueda por ventana
 
 
+# ── S206 (R6C-105, ronda 6 de Codex; opción (a) aprobada por Nicolás el 2026-11-30): plazo de red para CMR ──────────
+# POR QUÉ: el cortacircuito de arriba (S116) salta con un tiempo de espera o un error de conexión, pero un 503 de CMR
+# sale de earthaccess como RuntimeError y no lo enciende: cada búsqueda paga la respuesta lenta completa. La ronda 6 lo
+# simuló con 503 a los 60 s: 66 búsquedas y 81,6 min para un volcán, más que el paso de 50 min del NRT y que el job de
+# 80. El paso se corta y el volcán pierde la corrida entera, también lo que ya había buscado y bajado. Aquí cada
+# consulta a CMR (por día o por ventana, intentos y esperas del reintento incluidos) gasta de un plazo por volcán y
+# proceso; al agotarse, las búsquedas de esos días no salen a la red, quedan como falla de cobertura (SEARCH_SIN_PLAZO)
+# y, en los productos NRT, el respaldo LANCE puede completarlas con su propio plazo (#1147). Dos bolsas, como LANCE: el
+# NRT busca de lo más viejo a hoy, y una caída larga no puede gastar en los días viejos el tiempo de hoy y ayer. Un
+# reproceso de historia (días más viejos que LANCE_DIAS) no tiene plazo: su búsqueda es la de antes. 600 s por bolsa:
+# en 176 procesos del NRT del 26 al 30-nov un volcán gastó buscando a lo más 29 s en los días viejos y 49 s en hoy y
+# ayer (LANCE incluido), y el paso entero duró a lo más 718 s (experiments/_s206_cmr_plazo/salida_medir.txt). Peor caso
+# con CMR y LANCE caídos y lentos: unos 38 min de búsqueda de los 50 del paso. COSTO CONOCIDO (verificador limpio de
+# S206, gravedad 2): es un plazo de tiempo, no un detector de fallas; con CMR lento pero que sí responde, la bolsa de hoy
+# y ayer (unas 88 consultas por volcán) se agota desde unos 7 s por consulta, y sin la ventana (sus días se buscan uno a
+# uno) la de los días anteriores desde unos 5 s; lo cortado queda en la cobertura y LANCE completa lo NRT. Plan:
+# docs/superpowers/plans/2026-11-30-plazo-red-cmr.md. Pruebas: tests/test_cmr_plazo_r6c105_s206.py.
+CMR_PLAZO_S = {"reciente": 600.0, "antiguo": 600.0}
+_CMR_GASTADO = {"reciente": 0.0, "antiguo": 0.0}
+_reloj_cmr = time.monotonic
+
+
+class CMRSinPlazo(RuntimeError):
+    """El plazo de red de CMR de esta bolsa ya se gastó en este volcán y proceso: la búsqueda no sale a la red."""
+
+
+def reiniciar_plazo_cmr() -> None:
+    """Devuelve el plazo entero (run_pipeline lo llama al empezar cada volcán)."""
+    _CMR_GASTADO.update({b: 0.0 for b in _CMR_GASTADO})
+
+
+def _bolsa_cmr(dia: str) -> str | None:
+    """«reciente» para hoy y ayer (y fechas futuras), «antiguo» hasta LANCE_DIAS, None (sin plazo) para lo anterior."""
+    edad = (datetime.utcnow().date() - datetime.strptime(dia, "%Y-%m-%d").date()).days
+    if edad > LANCE_DIAS:
+        return None
+    return "reciente" if edad <= 1 else "antiguo"
+
+
+class _PlazoCMR:
+    """Bloque que gasta del plazo de la bolsa del día todo lo que dure (también si termina en error). Si la bolsa ya se
+    agotó, lanza CMRSinPlazo sin salir a la red. Una sola llamada puede pasar el tope por lo que dure esa llamada."""
+
+    def __init__(self, dia: str):
+        self.bolsa = _bolsa_cmr(dia)
+        self.dia = dia
+
+    def __enter__(self):
+        if self.bolsa is not None:
+            if _CMR_GASTADO[self.bolsa] >= CMR_PLAZO_S[self.bolsa]:
+                raise CMRSinPlazo(f"SEARCH_SIN_PLAZO: plazo de {CMR_PLAZO_S[self.bolsa]:.0f} s de CMR ({self.bolsa}) "
+                                  f"agotado en este volcán y proceso [{self.dia}]")
+            self.t0 = _reloj_cmr()
+        return self
+
+    def __exit__(self, *exc):
+        if self.bolsa is not None:
+            _CMR_GASTADO[self.bolsa] += _reloj_cmr() - self.t0
+        return False
+
+
 def _buscar_dia_con_reintento(product_key, short_name, ver, bbox, date_str):
     import time
     for k, espera in enumerate(_CMR_DIA_ESPERAS_S):
-        if espera:
-            time.sleep(espera)
-        try:
-            return earthaccess.search_data(
-                short_name=short_name,
-                version=ver,
-                bounding_box=bbox,
-                temporal=(date_str, date_str),
-                count=_COUNT_POR_DIA,
-            )
-        except _CMR_SEARCH_ERRORS as e:
-            reintentable = (ENABLE_CMR_SEARCH_BREAKER and _ReadTimeout and isinstance(e, _ReadTimeout)
-                            and k < len(_CMR_DIA_ESPERAS_S) - 1)
-            if not reintentable:
-                raise
-            _diag(f"SEARCH_DIA_REINTENTO intento={k} [{product_key}] err={type(e).__name__}: {str(e)[:90]}")
+        with _PlazoCMR(date_str):   # S206: el intento y su espera gastan del plazo de CMR
+            if espera:
+                time.sleep(espera)
+            try:
+                return earthaccess.search_data(
+                    short_name=short_name,
+                    version=ver,
+                    bounding_box=bbox,
+                    temporal=(date_str, date_str),
+                    count=_COUNT_POR_DIA,
+                )
+            except _CMR_SEARCH_ERRORS as e:
+                reintentable = (ENABLE_CMR_SEARCH_BREAKER and _ReadTimeout and isinstance(e, _ReadTimeout)
+                                and k < len(_CMR_DIA_ESPERAS_S) - 1)
+                if not reintentable:
+                    raise
+                _diag(f"SEARCH_DIA_REINTENTO intento={k} [{product_key}] err={type(e).__name__}: {str(e)[:90]}")
 
 
 # ── S203: respaldo de búsqueda por LANCE (plan docs/superpowers/plans/2026-11-27-respaldo-lance.md) ──
@@ -1298,6 +1367,12 @@ def _un_intento_cmr(product_key: str, short_name: str, ver: str, bbox: tuple, da
     global _CMR_SEARCH_DOWN
     try:
         return _buscar_dia_con_reintento(product_key, short_name, ver, bbox, date_str)
+    except CMRSinPlazo as e:
+        # S206 (R6C-105): sin plazo no se sale a la red. Es falla de cobertura, como el cortacircuito, pero no lo
+        # enciende: el cortacircuito dejaría en [] también la otra bolsa (hoy y ayer) y sólo se reinicia por fecha.
+        _diag(f"SEARCH_SIN_PLAZO [{product_key} {date_str}] {str(e)[:140]}")
+        _registrar_falla(product_key, date_str, str(e)[:160])
+        return None
     except _CMR_SEARCH_ERRORS as e:
         # S116: CMR caído/lento → tripear el breaker para la corrida y
         # degradar a [] (no reintentar versiones ni quemar 60s × sensores).
