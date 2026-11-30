@@ -7,6 +7,8 @@ POR QUÉ. Son cosas que el operador lee mal sin que nada falle:
   * F5-V202: el primer día del minigráfico salía en cero aunque esa noche hubo detección, porque el día empieza a
     medianoche UTC y los records se cortaban en «ahora menos 30 días» (las pasadas nocturnas caen entre 00 y 09 UTC).
   * F5-106: comparacion.html rotulaba «ratio mediano geométrico» a una media geométrica (Láscar 1,24 contra mediana 1,00).
+    ⚠️ S205: su prueba se retiró junto con la pestaña «2 · Scatter de acuerdo 1:1», que S205 sacó de la página pública
+    (preview de S115, de antes de la vía, sin decisión abierta); el arreglo y su prueba quedan en el historial de git.
 
 Las funciones se ejecutan con node desde la página, nunca portadas. El recuadro de index (F5-V301) se prueba en
 tests/test_tablero_evolucion_como_mirova_s184.py y la firma del predicado (F5-112, F5-V302) en
@@ -23,7 +25,6 @@ import pytest
 
 RAIZ = Path(__file__).resolve().parents[1]
 MOSAICO = RAIZ / "frontend" / "mosaico.html"
-COMPARACION = RAIZ / "frontend" / "comparacion.html"
 PERIODO_JS = RAIZ / "frontend" / "periodo.js"
 
 pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="node no disponible")
@@ -139,18 +140,3 @@ def test_control_el_instrumento_ve_el_corte_viejo(tmp_path):
     o = _sparkline(tmp_path, [{"datetime_utc": "2026-10-18 05:00", "v": 3.0}],
                    src=src.replace(viejo, "if (!Number.isFinite(t) || t < t0 || t > now) continue;"))
     assert _dia(o, "2026-10-18")["v"] != 3.0, o
-
-
-# ── Comparación: cociente mediano ──────────────────────────────────────────────────────────────────────────────────
-
-def test_f5_106_comparacion_muestra_la_mediana_del_cociente(tmp_path):
-    src = COMPARACION.read_text(encoding="utf-8")
-    f = _fuente(src, "renderScatter")
-    assert "const medRatio = median(cocientes);" in f, "el cociente mostrado tiene que ser la mediana"
-    rotulo = f[f.index('el("scatter-stat").innerHTML'):]
-    rotulo = rotulo[:rotulo.index(";")]
-    assert not re.search(r"\bgeom[eé]tric", rotulo), "el rótulo no puede decir geométrico: el número es una mediana"
-    assert "ratio mediano nuestro/MIROVA" in rotulo
-    # la mediana de la página, ejecutada: tres días con cocientes 0,5, 0,5 y 8 dan 0,5 (la media geométrica daría 1,26)
-    o = _node(tmp_path, _fuente(src, "median") + "\nconsole.log(JSON.stringify(median([0.5, 8, 0.5])));\n")
-    assert o == 0.5

@@ -446,7 +446,7 @@ console.log(JSON.stringify({
 ARNES = """
 const AHORA = Date.parse("2026-11-14T12:00:00Z");
 Date.now = () => AHORA;
-let charts = {}, allData = {}, includeFarDistance = false, detailSensor = "COMB", evolModo = "log", evolCenitAbierto = false;
+let charts = {}, allData = {}, includeFarDistance = false, detailSensor = "COMB", evolModo = "log", evolCenitAbierto = false, evolLeerAbierto = false;
 let _fullHistoryLoaded = false; const BASE_PATH = "";
 const sensorVisible = { MODIS: true, VIIRS375: true, VIIRS750: true, MIROVA: true };
 const sessionStorage = { setItem() {} };

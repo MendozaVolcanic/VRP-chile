@@ -190,8 +190,12 @@ async function pagina(caso) {
   const out = { rechazo, errores: P.errores.filter(x => !/console\.error/.test(x)), sueltos: RECHAZOS.splice(0) };
   const leer = () => {
     const grid = P.doc.getElementById(caso.grid);
-    const tarjetas = grid.children.filter(c => c.tagName !== '#TEXT');
+    // S205: en index.html los 32 preliminares van en su propio bloque plegable (volcano-grid-34); se cuentan las dos
+    // grillas, así «43 tarjetas» sigue diciendo lo mismo. En las otras páginas ese id no existe (aquí sale vacío).
+    const grid34 = P.doc.getElementById('volcano-grid-34');
+    const tarjetas = grid.children.concat(grid34.children).filter(c => c.tagName !== '#TEXT');
     out.tarjetas = tarjetas.length;
+    out.porGrilla = [grid.children.length, grid34.children.length];
     out.porVolcan = {};
     for (const n of caso.mirar || []) {
       const t = tarjetas.find(c => c.textContent.includes(n));
@@ -266,6 +270,7 @@ def test_index_control_sin_fallas(index):
     c = index["control"]
     assert c["rechazo"] is None and not c["errores"], (c["rechazo"], c["errores"])
     assert c["tarjetas"] == 43
+    assert c["porGrilla"] == [11, 32], c["porGrilla"]   # S205: primero los 11; los 32 en su bloque
     assert c["conFalla"] == 0
     assert c["semaforo"] == "Sistema Operativo"
 
