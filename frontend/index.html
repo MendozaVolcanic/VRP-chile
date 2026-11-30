@@ -933,14 +933,14 @@ function getLevel(vrp) {
 // 43,5 %, del 2026-10-01 al 11-17, medido por el verificador de la auditoría). La tarjeta de index ya decía «Sin
 // anomalía» desde S180; esta función es ese mismo criterio, compartido por la tarjeta y la barra de index y por mosaico.
 // «Sin datos» queda para cuando no hay ninguna pasada medida (una escena con motivo_vacio no lo es, S183). Mismo nivel y
-// color: sólo cambia el rótulo. Guard: tests/test_tablero_f5_codex_s192.py
+// color: sólo cambia el rótulo. S207 (R7FT-110): la pasada tiene que ser de las últimas 48 h; una más vieja no midió esa ventana. Guards: test_tablero_f5_codex_s192.py, test_tablero_sombra_detenida_r7ft110_s207.py
 function rotuloNivel(level, ultimaPasada) {
-  return level.key === "nd" && ultimaPasada ? "Sin anomalía" : level.label;
+  return level.key === "nd" && ultimaPasada && Date.now() - parseUtcMs(ultimaPasada) <= 48 * 3600000 ? "Sin anomalía" : level.label;
 }
-// Clave de la barra «Estado actual»: el nivel, o "na" (sin anomalía) cuando el nivel es cero pero hay pasada medida.
+// Clave de la barra «Estado actual»: el nivel, o "na" (sin anomalía) cuando el nivel es cero pero hay pasada medida en 48 h.
 function nivelEstado(records, includeFar, innerKm) {
   const k = getLevel(latestVRP(records, includeFar, innerKm)).key;
-  return k === "nd" && lastEventTime(records) ? "na" : k;
+  return k === "nd" && rotuloNivel({ key: "nd" }, lastEventTime(records)) === "Sin anomalía" ? "na" : k;
 }
 
 // F2/S78 — Mirova-v1 parity plugin: sombreado horizontal por bandas
@@ -2754,7 +2754,7 @@ function fmtLocalCL(s) {
 // (y con los 11 sin datos quedaba el texto fijo del HTML). En la tarjeta sigue gris: ahí lo dice el texto de la tarjeta.
 // Prueba: tests/test_semaforo_tier_a_sin_datos_s190.py.
 const _FRESH_RANK = { "mon-fresh": 0, "mon-lagging": 1, "mon-stale": 2, "mon-none": 3 };
-let _headerWorst = null;
+let _headerWorst = null, _atraso34 = 0;   // S207 (R7FT-110): cuántos de los 32 preliminares tienen los datos atrasados (buildCards)
 function trackHeaderFreshness(fresh) {
   if (!(fresh.cls in _FRESH_RANK)) return;
   if (_headerWorst == null || _FRESH_RANK[fresh.cls] > _FRESH_RANK[_headerWorst.cls]) _headerWorst = fresh;
@@ -2788,7 +2788,7 @@ function avisoFallasEncabezado() {
               : _headerWorst.cls === "mon-none" ? "Volcán principal sin datos"
               : "Sin pasadas recientes";
   if (!txt) return;
-  txt.textContent = label; txt.title = "Peor frescura entre los volcanes Tier A: " + _headerWorst.txt;
+  txt.textContent = label; txt.title = "Peor frescura entre los volcanes Tier A: " + _headerWorst.txt; if (_atraso34 > 0) { txt.title += "\nPreliminares sin pasadas recientes: " + _atraso34 + " (la sombra diaria puede estar detenida)"; if (_headerWorst.cls === "mon-fresh") { dot.className = "status-dot mon-lagging"; txt.textContent = "Preliminares sin pasadas recientes: " + _atraso34; } }   // S207 (R7FT-110): la sombra detenida no deja «Sistema Operativo»
   const vols = typeof VOLCANOES !== "undefined" ? VOLCANOES : [], datos = typeof allData !== "undefined" ? allData : {};
   const nombre = n => (vols.find(v => v.name === n) || { display: n }).display;
   const lineas = [], conFalla = new Set();
@@ -2933,7 +2933,7 @@ function dibujarMiniGrafico(canvas, puntos, level) {
 }
 
 function buildCards() {
-  _headerWorst = null;
+  _headerWorst = null; _atraso34 = 0;
   for (const c of _miniGraficos) { try { c.destroy(); } catch (e) {} }
   _miniGraficos = [];
   const grid = document.getElementById("volcano-grid");
@@ -2942,7 +2942,7 @@ function buildCards() {
   // tarjetas compactas (frontend/grilla_preliminares.js). Sin el módulo o sin el bloque, todos en la grilla de siempre.
   const grid34 = typeof GrillaPreliminares !== "undefined" ? document.getElementById("volcano-grid-34") : null;
   if (grid34) while (grid34.firstChild) grid34.removeChild(grid34.firstChild);
-  let n34Anom = 0;
+  let n34Anom = 0, n34Atraso = 0;   // S207 (R7FT-110): los 32 con la frescura distinta de «al día»
   const gridDe = v => (grid34 && esPreliminar(v) ? grid34 : grid);
 
   const vrpAhora = v => { const det0 = latestDetection((allData[v.name] || {}).records || [], includeFarDistance, v.inner_radius_km ?? 10); return det0 ? det0.vrp : 0; };
@@ -3048,7 +3048,7 @@ function buildCards() {
     const fresh = monitoringFreshness(lastTime, v.fuente === "sombra_34" ? 40 : 30);
     // S131 A1: el semáforo del encabezado era HTML fijo (verde pulsante aunque las 11
     // tarjetas dijeran «datos atrasados»). Ahora consume la PEOR frescura de los Tier A.
-    if (v.hasMirova) trackHeaderFreshness(fresh);
+    if (v.hasMirova) trackHeaderFreshness(fresh); else if (grid34 && esPreliminar(v) && fresh.cls !== "mon-fresh") n34Atraso++;   // S207 (R7FT-110)
     const mon = el("div", "vc-monitor " + fresh.cls);
     const mdot = el("span", "vc-mon-dot"); mdot.textContent = "●";
     const mtxt = el("span", "vc-mon-txt"); mtxt.textContent = " " + fresh.txt;
@@ -3133,8 +3133,8 @@ function buildCards() {
     }
     gridDe(v).appendChild(card);
   });
-  if (grid34) GrillaPreliminares.ajustar(document.getElementById("grilla-34"), { n: VOLCANOES.filter(esPreliminar).length, conAnomalia: n34Anom, orden: ordenTarjetas, rotulo: ROTULO_PRELIMINAR, ayuda: TXT_PRELIMINAR });
-  avisoFallasEncabezado();   // R4FEF-109: el encabezado no dice «Sistema Operativo» si faltó un archivo
+  if (grid34) GrillaPreliminares.ajustar(document.getElementById("grilla-34"), { n: VOLCANOES.filter(esPreliminar).length, conAnomalia: n34Anom, atrasados: n34Atraso, orden: ordenTarjetas, rotulo: ROTULO_PRELIMINAR, ayuda: TXT_PRELIMINAR });
+  _atraso34 = n34Atraso; avisoFallasEncabezado();   // R4FEF-109: el encabezado no dice «Sistema Operativo» si faltó un archivo
 }
 
 // S180: lo que la tarjeta mostraba además (S97 distancia y px, S132 R5 contraste térmico, S132 R3 MIROVA en la misma

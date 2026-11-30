@@ -134,11 +134,12 @@ body.vg-sin-scroll { overflow: hidden; }
 .grilla-34[hidden] { display: none; }
 .grilla-34 > summary { cursor: pointer; padding: 10px 0; font-size: 0.82rem; font-weight: 600; color: var(--text); }
 .grilla-34 > summary .g34-detalle { display: block; font-weight: 400; font-size: 0.7rem; color: var(--yellow); margin-top: 2px; }
+.grilla-34 > summary .g34-detalle.g34-atraso { color: var(--red); }   /* S207 (R7FT-110): sombra diaria atrasada */
 .grilla-34[open] { padding-bottom: 12px; }
 .volcano-grid-34 { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 6px; margin-bottom: 0; }
 .volcano-card.vc-compacta { padding: 8px 10px; }
 .vc-compacta .vc-region, .vc-compacta .vc-sombra, .vc-compacta .vc-vrp-sub, .vc-compacta .vc-actual,
-.vc-compacta .vc-monitor, .vc-compacta .vc-spark-lbl { display: none; }
+.vc-compacta .vc-monitor.mon-fresh, .vc-compacta .vc-spark-lbl { display: none; }   /* S207 (R7FT-110): la frescura atrasada se ve */
 .vc-compacta:not(.vc-con-valor) .vc-vrp { display: none; }
 .vc-compacta .vc-vrp { font-size: 1rem; margin-top: 2px; }
 .vc-compacta .vc-spark { height: 28px; margin-top: 6px; }
