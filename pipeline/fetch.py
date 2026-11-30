@@ -1076,7 +1076,10 @@ _CMR_DIA_ESPERAS_S = list(_VENTANA_ESPERAS_S)   # [0, 20]: la misma espera que l
 # reproceso de historia (días más viejos que LANCE_DIAS) no tiene plazo: su búsqueda es la de antes. 600 s por bolsa:
 # en 176 procesos del NRT del 26 al 30-nov un volcán gastó buscando a lo más 29 s en los días viejos y 49 s en hoy y
 # ayer (LANCE incluido), y el paso entero duró a lo más 718 s (experiments/_s206_cmr_plazo/salida_medir.txt). Peor caso
-# con CMR y LANCE caídos y lentos: unos 38 min de búsqueda de los 50 del paso. Plan:
+# con CMR y LANCE caídos y lentos: unos 38 min de búsqueda de los 50 del paso. COSTO CONOCIDO (verificador limpio de
+# S206, gravedad 2): es un plazo de tiempo, no un detector de fallas; con CMR lento pero que sí responde, la bolsa de hoy
+# y ayer (unas 88 consultas por volcán) se agota desde unos 7 s por consulta, y sin la ventana (sus días se buscan uno a
+# uno) la de los días anteriores desde unos 5 s; lo cortado queda en la cobertura y LANCE completa lo NRT. Plan:
 # docs/superpowers/plans/2026-11-30-plazo-red-cmr.md. Pruebas: tests/test_cmr_plazo_r6c105_s206.py.
 CMR_PLAZO_S = {"reciente": 600.0, "antiguo": 600.0}
 _CMR_GASTADO = {"reciente": 0.0, "antiguo": 0.0}

@@ -21,5 +21,8 @@ más que el paso de 50 min del NRT. Cortado el paso, el volcán pierde todo lo d
 ## Límites
 
 - El régimen de 503 lentos sigue siendo simulado: no hay un incidente real registrado con esa forma.
+- Costo conocido (verificador limpio, gravedad 2): es un plazo de tiempo, no un detector de fallas. Con CMR lento pero
+  que responde, la bolsa de hoy y ayer se agota desde unos 7 s por consulta, y sin la ventana la de los días anteriores
+  desde unos 5 s (en operación normal, unos 0,5 s). Lo cortado queda en la cobertura y LANCE completa lo NRT.
 - El plazo no acota las descargas (R6C-110, otro hallazgo de la ronda 6): una descarga lenta puede seguir gastando el
   paso.

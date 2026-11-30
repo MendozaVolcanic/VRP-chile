@@ -48,6 +48,12 @@ ventana. El respaldo LANCE lo agrava un poco: dobla las búsquedas lentas.
 7. **Tamaño:** 600 s por bolsa. Peor caso de búsqueda de un volcán: CMR 1.200 s más una llamada de sobrepaso por
    bolsa (60 s de tiempo de espera más 20 s de espera del reintento) y LANCE 900 s: unos 38 min de los 50 del paso. En
    operación normal el tiempo de búsqueda queda muy por debajo (medido en la Task 1).
+8. **Costo conocido** (verificador limpio, gravedad 2, `D:\vrp-trabajo\temporales\s206\r6c105\verif\INFORME_VERIFICADOR.md`,
+   scripts `esc1.py` y `esc2.py`): es un plazo de tiempo, no un detector de fallas. Con CMR lento pero que sí responde,
+   la bolsa de hoy y ayer (unas 88 consultas por volcán) se agota desde unos 7 s por consulta, y sin la ventana (días
+   viejos buscados uno a uno, 352 consultas) la de los días anteriores desde unos 5 s; main terminaba esos casos dentro
+   del paso. Lo cortado queda en la cobertura y LANCE completa lo NRT. Margen normal: 12 a 27 veces con la ventana,
+   4,5 veces sin ella.
 
 ## Archivos
 
