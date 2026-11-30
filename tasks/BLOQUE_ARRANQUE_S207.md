@@ -118,6 +118,20 @@ Nicolás autorizó seguir sin preguntar cada paso, hasta 900 mil tokens por sesi
       se repone el 2026-11-30 ~17:43 UTC), verificador del cierre, acta (docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA7_*.md,
       PR en borrador hasta que Nicolás apruebe) y resumen para Nicolás.
    f. Lleva a Nicolás las decisiones del bloque S207 §b.
+   g. Cómo obtenemos los datos (pedido de Nicolás, 2026-11-30, después del cierre de S206): medido en S206
+      (D:\vrp-trabajo\temporales\s206\latencia\salida_latencia.txt, 255 pasadas nocturnas con alerta desde 12-nov):
+      mediana nuestra 1,9 a 2,7 h contra MIROVA 2,0 a 3,0 h, pero p90 nuestro 5,3 a 9,6 h contra 2,7 a 3,4 h. Analiza
+      y propone con números: (1) NRT cada hora las 24 h (hoy cron-job.org sólo 01:10 a 12:10 UTC; confirma la causa
+      de la cola antes de culparlo); (2) LANCE primero para hoy y ayer, como MIROVA, y CMR de segunda; (3) procesar
+      sólo las pasadas nuevas en los días viejos (mecanismo del barrido, --solo-sin-record). Cambiar el cron externo
+      o el orden de búsqueda en producción espera el sí de Nicolás.
+   h. Vigilancia de los 87 volcanes (pedido de Nicolás, 2026-11-30): analiza si se puede subir de 43 (11 Tier A + 32)
+      a 87. Antes de nada: de dónde sale la lista de 87 (¿RNVV de SERNAGEOMIN?) y cuáles faltan en volcanoes.yaml;
+      costo en minutos de Actions por volcán y por día (medido en los logs del NRT y de sombra-34), cupo de Actions,
+      peso de data/ en el repo, límites de LANCE y CMR, y qué rótulo llevarían (preliminar, sin MIROVA). Entrega un
+      informe con recomendación; no agregues volcanes sin el sí de Nicolás.
+   Lista de fechas sospechosas de los 32 para que Nicolás busque en otras fuentes: D:\vrp-trabajo\temporales\s206\
+   lista32\lista_sospechosas_32.md (46 filas, 20 volcanes).
 3. Reglas duras: A45; merges con D:\vrp-trabajo\temporales\s195\merge\uno.sh en serie (fila_<N>.txt antes; versión
    siguiente a la de main; fecha UTC del merge; --match-head-commit); nada de git stash; git add por archivo; nunca
    experiments/_s176_codex/; temporales y worktrees en D:; números sólo de scripts; .md con newline=""; nada de python
