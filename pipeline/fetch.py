@@ -872,6 +872,10 @@ def _buscar_ventana(product_key: str, bbox: tuple, dias: list[str]) -> tuple[dic
         except Exception as e:
             # R7FS-101: lo ya resuelto se conserva; lo pendiente va por día.
             soltar(pendientes, en_nrt)
+            if not en_nrt:
+                # V1 del verificador limpio de S207: si falla una versión Standard posterior (NOAA-20 tiene tres), la
+                # etapa NRT no llega a correr; los días que una versión anterior ya resolvió piden su complemento por día.
+                sin_complemento.update(d for d in dias if resultado.get(d) and _complementa_nrt(d))
             raise _VentanaParcial(e, {d: resultado.get(d) for d in dias}, sin_complemento) from e
         if len(res) >= _VENTANA_COUNT:  # truncada: no se puede repartir con certeza
             _diag(f"SEARCH_VENTANA_TRUNCADA [{product_key}] -> por día")

@@ -150,6 +150,29 @@ def test_503_en_la_etapa_nrt_da_la_misma_lista_que_por_dia(monkeypatch, _limpio)
     assert fetch.fallas_de_cobertura() == []
 
 
+def test_503_en_una_version_standard_posterior_no_pierde_el_complemento(monkeypatch, _limpio):
+    """Hallazgo V1 del verificador limpio de S207: NOAA-20 tiene tres versiones Standard. Si la ventana de la versión 2
+    falla, los días que la 2.1 ya resolvió no llegan a la etapa NRT: tienen que pedir su complemento por día (en main
+    lo hacían porque toda la ventana caía a la búsqueda por día). Control: los días sin Standard van por día."""
+    dias = [_hoy() - timedelta(days=k) for k in (6, 5, 4, 3, 2)]
+    d0 = dias[0]
+    cat = {("VJ102IMG", "2.1"): _pasadas("VJ102IMG", d0, ["02:10"], ".std"),
+           ("VJ102IMG", "2"): [], ("VJ102IMG", "1"): [],
+           ("VJ102IMG_NRT", "2.1"): [g for d in dias for g in _pasadas("VJ102IMG_NRT", d, ["02:10", "13:10"], ".nrt")],
+           ("VJ102IMG_NRT", "2"): []}
+
+    def falla_v2(sn, v, t):
+        if sn == "VJ102IMG" and v == "2" and t[0] != t[1]:
+            raise RuntimeError("HTTP 503 Service Unavailable (CMR simulado)")
+
+    cmr = CMRConCosto(cat, _limpio, lambda sn, v, t: 1.0, fallar=falla_v2)
+    out = _por_ventana(monkeypatch, cmr, "VIIRS_NOAA20_L1B", dias)
+    assert out[_s(d0)] == [f"VJ102IMG.std.{d0:%Y%j}.0210", f"VJ102IMG_NRT.nrt.{d0:%Y%j}.1310"], out
+    for d in dias[1:]:
+        assert out[_s(d)] == [f"VJ102IMG_NRT.nrt.{d:%Y%j}.0210", f"VJ102IMG_NRT.nrt.{d:%Y%j}.1310"], out
+    assert fetch.fallas_de_cobertura() == []
+
+
 # ---------------------------------------------------------------- R7VS-101
 
 def _catalogo_barrido(dias, sin_std):
