@@ -45,7 +45,8 @@ sistemas caen a lados distintos en las dos direcciones, como en VIIRS 750 (S190)
 
 ## Recomendación
 
-Anotar las tres pasadas como **alertas marginales de MIROVA no reproducibles** (como las de #1158 y Chaitén del 19-nov),
+Anotar la del 30-nov 20:50 como **alerta marginal de MIROVA no reproducible**, igual que las otras dos (13-nov y 29-nov,
+juzgadas desde la ficha v1.133) y Chaitén del 19-nov,
 sin cambiar el detector, la grilla ni la geolocalización. No hay palanca que las recupere sin dañar más de lo que arregla.
 Seguimiento sugerido: registrar en `docs/MIROVA_DIVERGENCES.md` (D36) que en MODIS de día la decisión en la franja de
 margen 0,75 a 1,35 depende de la posición sub-píxel del foco (medido aquí), y medir en la ronda 8 cuántas alertas
