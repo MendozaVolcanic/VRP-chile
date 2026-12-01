@@ -112,7 +112,7 @@ function cuerpo(u, estado) {
   return null;
 }
 function crearFetch(estado) {
-  return async function fetch(url) {
+  return async function fetch(url, opciones) {
     const u = String(url);
     estado.peticiones.push(u.split('?')[0]);
     const r = (status, txt) => ({ ok: status >= 200 && status < 300, status, headers: { get: () => null },
@@ -120,6 +120,14 @@ function crearFetch(estado) {
     for (const f of estado.fallas) {
       if (!new RegExp(f.patron).test(u)) continue;
       if (f.modo === 'red') throw new TypeError('Failed to fetch');
+      // S208 (R7C-105): la red no responde ni falla. Como el fetch del navegador, sólo la señal de aborto lo corta, y
+      // rechaza con su motivo (TimeoutError con AbortSignal.timeout, AbortError con AbortController.abort()).
+      if (f.modo === 'cuelga') return new Promise((resolver, rechazar) => {
+        const s = opciones && opciones.signal;
+        if (!s) return;   // sin señal cuelga para siempre: el defecto
+        const cortar = () => rechazar(s.reason !== undefined ? s.reason : new DOMException('aborted', 'AbortError'));
+        if (s.aborted) cortar(); else s.addEventListener('abort', cortar);
+      });
       if (f.modo === '404') return r(404, 'Not Found');
       if (f.modo === 'cortado') { const c = cuerpo(u, estado) || '{"records": ['; return r(200, c.slice(0, Math.floor(c.length / 2))); }
     }
@@ -137,6 +145,8 @@ function cargarPagina(pagina, estado) {
   Chart.defaults = new Proxy({}, { get: (t, k) => (t[k] = t[k] || {}), set: () => true });
   const L = new Proxy(function () {}, { get: (t, k) => (k === 'then' ? undefined : L), apply: () => L, construct: () => L });
   const intervalos = [];
+  const temporizadores = new Map();   // S208 (R7C-105): setTimeout no dispara solo; el caso `colgado` adelanta el reloj
+  let idTemporizador = 0;
   const DateReal = Date;
   class DateFijo extends DateReal {
     constructor(...a) { if (a.length === 0) super(estado.ahora); else super(...a); }
@@ -152,7 +162,8 @@ function cargarPagina(pagina, estado) {
     sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} },
     fetch: crearFetch(estado), Chart, L,
     requestAnimationFrame: f => { try { f(); } catch (e) {} return 1; }, cancelAnimationFrame() {},
-    setTimeout: () => 1, clearTimeout() {},
+    setTimeout: (f, ms) => { temporizadores.set(++idTemporizador, { f, ms: ms || 0 }); return idTemporizador; },
+    clearTimeout: id => { temporizadores.delete(id); },
     setInterval: (f, ms) => { intervalos.push({ f, ms }); return intervalos.length; }, clearInterval() {},
     getComputedStyle: () => ({ getPropertyValue: () => '' }),
     matchMedia: () => ({ matches: false, addEventListener() {}, addListener() {} }),
@@ -165,6 +176,15 @@ function cargarPagina(pagina, estado) {
   ctx.addEventListener = (t, f) => { (oyentes[t] = oyentes[t] || []).push(f); };
   ctx.dispatchEvent = e => { for (const f of oyentes[e.type] || []) f(e); return true; };
   ctx.window = ctx; ctx.self = ctx; ctx.globalThis = ctx;
+  // S208 (R7C-105): `nativo` da AbortSignal.timeout (navegador actual); `respaldo`, sólo AbortController (navegador sin
+  // AbortSignal.timeout). Los dos cortan con el setTimeout de arriba, así el reloj lo controla el caso.
+  ctx.AbortController = AbortController;
+  ctx.AbortSignal = estado.abort === 'respaldo' ? {} : { timeout: ms => { const c = new AbortController();
+    ctx.setTimeout(() => c.abort(new DOMException('signal timed out', 'TimeoutError')), ms); return c.signal; } };
+  // El encabezado arranca con lo que trae el HTML fijo (lo que el turno ve mientras la página carga).
+  const textoFijo = /<span id="status-text">([^<]*)<\/span>/.exec(html), puntoFijo = /<div class="(status-dot[^"]*)"/.exec(html);
+  if (textoFijo) doc.getElementById('status-text').textContent = textoFijo[1];
+  if (puntoFijo) doc.getElementById('__status_dot').className = puntoFijo[1];
   vm.createContext(ctx);
   const re = /<script(\s[^>]*)?>([\s\S]*?)<\/script>/g;
   let m;
@@ -177,7 +197,7 @@ function cargarPagina(pagina, estado) {
     const sinArranque = codigo.replace(/document\.addEventListener\("DOMContentLoaded", init\);/, '').replace(/^init\(\);$/m, '');
     try { vm.runInContext(sinArranque, ctx, { filename: nombre }); } catch (e) { errores.push(nombre + ': ' + String(e)); }
   }
-  return { ctx, doc, intervalos, errores, ev: c => vm.runInContext(c, ctx) };
+  return { ctx, doc, intervalos, temporizadores, errores, ev: c => vm.runInContext(c, ctx) };
 }
 const flush = async (n = 80) => { for (let i = 0; i < n; i++) await new Promise(r => setImmediate(r)); };
 function buscar(e, pred, out = []) { if (!e) return out; if (pred(e)) out.push(e); for (const c of e.children || []) buscar(c, pred, out); return out; }
@@ -185,12 +205,25 @@ const clase = cls => e => typeof e.className === 'string' && (' ' + e.className 
 
 async function pagina(caso) {
   const estado = { fallas: caso.fallas || [], cobertura: caso.cobertura || {}, peticiones: [], ahora: AHORA,
-                  edadSombraH: caso.edadSombraH };
+                  edadSombraH: caso.edadSombraH, abort: caso.abort };
   const P = cargarPagina(caso.pagina, estado);
-  let rechazo = null;
-  try { await P.ev('init()'); } catch (e) { rechazo = String(e).slice(0, 160); }
+  let rechazo = null, termino = false, durante = null;
+  const pInit = Promise.resolve().then(() => P.ev('init()'))
+    .then(() => { termino = true; }, e => { termino = true; rechazo = String(e).slice(0, 160); });
   await flush();
-  const out = { rechazo, errores: P.errores.filter(x => !/console\.error/.test(x)), sueltos: RECHAZOS.splice(0) };
+  if (caso.colgado) {
+    // S208 (R7C-105): con un archivo colgado, mirar la página antes del plazo y después de adelantar el reloj. Sólo se
+    // disparan los temporizadores de exactamente 60 s (el plazo de lectura); con el código sin plazo no hay ninguno, la
+    // carga no termina y la página queda como la ve el turno.
+    durante = { termino, semaforo: P.doc.getElementById('status-text').textContent,
+                punto: P.doc.getElementById('__status_dot').className };
+    for (let i = 0; i < 6 && !termino; i++) {
+      const vencidos = [...P.temporizadores].filter(([, t]) => t.ms === 60000);
+      for (const [id, t] of vencidos) { P.temporizadores.delete(id); try { t.f(); } catch (e) {} }
+      await flush();
+    }
+  } else await pInit;
+  const out = { rechazo, termino, durante, errores: P.errores.filter(x => !/console\.error/.test(x)), sueltos: RECHAZOS.splice(0) };
   const leer = () => {
     const grid = P.doc.getElementById(caso.grid);
     // S205: en index.html los 32 preliminares van en su propio bloque plegable (volcano-grid-34); se cuentan las dos
@@ -207,6 +240,7 @@ async function pagina(caso) {
     out.conFalla = tarjetas.filter(t => buscar(t, x => /falla-carga/.test(x.className || '')).length > 0 ||
                                         /no cargó/.test(t.textContent)).length;
     out.semaforo = P.doc.getElementById('status-text').textContent;
+    out.punto = P.doc.getElementById('__status_dot').className;   // S208 (R7C-V203)
     out.abierto34 = P.doc.getElementById('grilla-34').open === true;   // S207 (R7FT-110)
     out.cabecera = P.doc.getElementById('updated-label').textContent;
   };

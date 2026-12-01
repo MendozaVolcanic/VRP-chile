@@ -195,6 +195,18 @@ const BASE_PATH = (() => {
   return '';
 })();
 
+// R7C-105 (Codex ronda 7, S208, como leerJSON de index.html). POR QUÉ: sin plazo, un archivo colgado (la red no responde
+// ni falla) detenía init(), que carga los volcanes en orden: diario montaba sólo las tarjetas de antes del colgado. Cada
+// lectura se corta a los 60 s; el corte cae en el catch de siempre y la tarjeta de ese volcán dice «no cargó».
+// AbortSignal.timeout si el navegador lo tiene; si no, AbortController con setTimeout. La señal corta también el cuerpo.
+// Prueba: tests/test_tablero_carga_colgada_r7c105_s208.py
+const PLAZO_LECTURA_MS = 60000;
+function senalPlazo() {
+  if (typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function") return AbortSignal.timeout(PLAZO_LECTURA_MS);
+  if (typeof AbortController === "undefined") return undefined;
+  const c = new AbortController(); setTimeout(() => c.abort(), PLAZO_LECTURA_MS); return c.signal;   // abortar ya leído no hace nada
+}
+
 async function loadVolcanoData(volc) {
   // S120: diario usa ventana 90d → el JSON liviano _recent (100d) la cubre. Evita bajar
   // el completo por volcán (13-17 MB post-backfill) que timeoutea en red real. Fallback
@@ -202,8 +214,8 @@ async function loadVolcanoData(volc) {
   const name = encodeURIComponent(volc.name);
   try {
     // S153: un período fuera de la ventana liviana pide el JSON completo.
-    let r = Periodo.necesitaHistoria(PERIODO) ? { ok: false } : await fetch(`${BASE_PATH}data/mirova_equivalent/${name}_recent.json`);
-    if (!r.ok) r = await fetch(`${BASE_PATH}data/mirova_equivalent/${name}.json`);
+    let r = Periodo.necesitaHistoria(PERIODO) ? { ok: false } : await fetch(`${BASE_PATH}data/mirova_equivalent/${name}_recent.json`, { signal: senalPlazo() });
+    if (!r.ok) r = await fetch(`${BASE_PATH}data/mirova_equivalent/${name}.json`, { signal: senalPlazo() });
     if (!r.ok) return null;
     const j = await r.json();
     // S193: `_diurna` en cada record (frontend/diurno.js), como en index.html y mosaico.html.
@@ -218,9 +230,9 @@ async function loadMirovaCsv() {
   try {
     // S73: usa latest_consolidado.csv (copia del CSV más reciente del scraper
     // Mirova-v1). Fallback al snapshot fechado si latest no existe.
-    let r = await fetch(`${BASE_PATH}latest_consolidado.csv`);
+    let r = await fetch(`${BASE_PATH}latest_consolidado.csv`, { signal: senalPlazo() });
     if (!r.ok) {
-      r = await fetch(`${BASE_PATH}01_05_2026_registro_vrp_consolidado.csv`);
+      r = await fetch(`${BASE_PATH}01_05_2026_registro_vrp_consolidado.csv`, { signal: senalPlazo() });
     }
     if (!r.ok) return [];
     const text = await r.text();
@@ -509,7 +521,7 @@ function aggregateDailyMax(records, getter) {
 // Nevados de Chillan perdia las dos pasadas mas fuertes del 2026-10-01.
 async function loadMirovaRef(volc) {
   try {
-    const r = await fetch(`${BASE_PATH}data/mirova/${encodeURIComponent(volc.name)}.json`);
+    const r = await fetch(`${BASE_PATH}data/mirova/${encodeURIComponent(volc.name)}.json`, { signal: senalPlazo() });
     if (!r.ok) return null;
     const d = await r.json();
     const mapear = m => ({

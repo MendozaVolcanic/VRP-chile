@@ -39,7 +39,7 @@
     .header-right { margin-left: auto; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }  /* S131 A11: en celular los enlaces se salían de pantalla */
     .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); animation: pulse 2s infinite; }
     .status-dot.mon-lagging { background: var(--yellow); box-shadow: 0 0 8px var(--yellow); }  /* S131 A1 */
-    .status-dot.mon-stale, .status-dot.mon-none { background: var(--red); box-shadow: 0 0 8px var(--red); animation: none; }  /* S190 F6-113: mon-none en la misma línea para no correr las citas archivo:línea (G8) */
+    .status-dot.mon-stale, .status-dot.mon-none { background: var(--red); box-shadow: 0 0 8px var(--red); animation: none; }  /* S190 F6-113: mon-none en la misma línea para no correr las citas archivo:línea (G8) */ .status-dot.mon-cargando { background: var(--muted); box-shadow: none; animation: none; } .status-dot.mon-cargando + #status-text { color: var(--muted); }  /* S208 (R7C-V203): encabezado neutro, sin verde, hasta que la carga lo pinte; misma línea por G8 */
     @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
     .status-label { font-size: 0.75rem; color: var(--green); display: flex; align-items: center; gap: 6px; }
     #updated-label { font-size: 0.72rem; color: var(--muted); }
@@ -412,8 +412,8 @@
   </div>
   <div class="header-right">
     <div class="status-label">
-      <div class="status-dot"></div>
-      <span id="status-text">Sistema Operativo</span>
+      <div class="status-dot mon-cargando"></div><!-- R7C-V203 (Codex ronda 7, S208). POR QUÉ: el texto fijo era «Sistema Operativo» con el punto verde pulsante, y el turno lo veía sobre una página vacía mientras cargaba (o si un archivo se colgaba). Arranca neutro; avisoFallasEncabezado lo pinta al terminar la carga. Prueba: tests/test_tablero_carga_colgada_r7c105_s208.py -->
+      <span id="status-text">Cargando datos</span>
     </div>
     <span id="utc-clock"></span>
     <span id="updated-label"></span>
@@ -643,7 +643,7 @@
     let a = null;
     try {
       const base = (typeof BASE_PATH === "string") ? BASE_PATH : "";
-      const r = await fetch(base + "data/audit_continuous/latest.json");
+      const r = await fetch(base + "data/audit_continuous/latest.json", { signal: typeof senalPlazo === "function" ? senalPlazo() : undefined });   // R7C-105: con plazo, para que el cuadro no quede en «Cargando…» si la red no responde
       a = r.ok ? await r.json() : null;
     } catch (e) { a = null; }
     if (!a || !a.recall) {
@@ -1096,12 +1096,24 @@ async function fetchJSON(url) {
 // tablero quedaba con 0 de 43 tarjetas por un solo archivo (de un volcán, de MIROVA o de la sombra). Ahora el JSON se lee
 // dentro del try y se dice por qué no se pudo: {datos, falla}, con falla null si se leyó. Prueba:
 // tests/test_tablero_falla_de_carga_r4fef.py
+// R7C-105 (auditoría externa con Codex, ronda 7, S208). POR QUÉ: `fetch` no tenía plazo. Si un archivo quedaba colgado
+// (la red no responde ni falla), el Promise.all de la carga no se resolvía nunca y el tablero quedaba sin ninguna
+// tarjeta. Ahora cada lectura se corta a los 60 s (los JSON de historia pesan varios MB) y el corte es una falla más de
+// R4FEF-109: la tarjeta de ese volcán dice «sin respuesta en 60 s» y el resto monta. AbortSignal.timeout si el navegador
+// lo tiene; si no, AbortController con setTimeout. Sólo display. Prueba: tests/test_tablero_carga_colgada_r7c105_s208.py
+const PLAZO_LECTURA_MS = 60000, FALLA_PLAZO = "sin respuesta en 60 s";
+function senalPlazo() {
+  if (typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function") return AbortSignal.timeout(PLAZO_LECTURA_MS);
+  if (typeof AbortController === "undefined") return undefined;
+  const c = new AbortController(); setTimeout(() => c.abort(), PLAZO_LECTURA_MS); return c.signal;   // abortar ya leído no hace nada
+}
 async function leerJSON(url) {
   try {
-    const r = await fetch(url);
+    const r = await fetch(url, { signal: senalPlazo() });   // R7C-105: la señal corta también la lectura del cuerpo
     if (!r.ok) return { datos: null, falla: "HTTP " + r.status };
     return { datos: await r.json(), falla: null };
-  } catch (e) { return { datos: null, falla: e && e.name === "SyntaxError" ? "JSON ilegible" : "falla de red" }; }
+  } catch (e) { return { datos: null, falla: e && e.name === "SyntaxError" ? "JSON ilegible"
+                                            : e && (e.name === "TimeoutError" || e.name === "AbortError") ? FALLA_PLAZO : "falla de red" }; }
 }
 
 // S77 F30 P3 — Galería imágenes MIROVA: índice global, cargado una vez.
@@ -1144,7 +1156,7 @@ async function loadVolcano(v, opts = {}) {
   ]);
   // Fallback robusto: deploy viejo sin `_recent` → usar el completo (nunca romper). La sombra no cae ahí: en
   // data/mirova_equivalent quedó de los 34 una semana de abril de 2026 (2.843 records del detector de entonces, sin marca de régimen, 476 con VRP > 0; F8-V201), que no es su estado.
-  if (!lp.datos && !full && !sombra) {
+  if (!lp.datos && !full && !sombra && lp.falla !== FALLA_PLAZO) {   // R7C-105: si el liviano no respondió, no esperar otros 60 s por el completo, de 5 a 10 veces más pesado
     const lc = await leerJSON(BASE_PATH + "data/mirova_equivalent/" + v.name + ".json");
     if (lc.datos) lp = lc;
   }
@@ -2773,7 +2785,7 @@ function textoFallaCarga(f) {
     (f.mirovaConservado ? ": se usa la lectura anterior" : ": la comparación con MIROVA queda sin dato"));
   return p.join("; ");
 }
-const TXT_FALLA_CARGA = "El tablero no pudo leer un archivo de este volcán (falta, llegó cortado o la red falló). No es " +
+const TXT_FALLA_CARGA = "El tablero no pudo leer un archivo de este volcán (falta, llegó cortado, no respondió en 60 s o la red falló). No es " +
   "«sin anomalía»: lo que no se leyó no se sabe. Se vuelve a intentar en la próxima consulta (cada 5 min); el resto de " +
   "los volcanes no se afecta. Sólo display: no cambia ninguna detección.";
 // Pinta el semáforo: la peor frescura de los Tier A (S131, S190) y, si faltó algún archivo (datos, MIROVA, sombra,

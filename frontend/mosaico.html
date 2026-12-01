@@ -505,12 +505,22 @@ function latestVRP(records, innerKm, diurnas = false) {
 // ─── Fetch JSON con cache-bust (sync con index.html L732) ────────────────────
 // R4FEF-109 (Codex ronda 4, S199): el JSON se lee dentro del try (antes `r.json()` sin await rechazaba fuera y un solo
 // archivo cortado dejaba el mosaico entero en «Cargando…»). Devuelve {datos, falla}; falla null si se leyó.
+// R7C-105 (Codex ronda 7, S208, como leerJSON de index.html). POR QUÉ: sin plazo, un archivo colgado (la red no responde
+// ni falla) retenía el Promise.all y el mosaico quedaba en «Cargando…» sin tarjetas. Cada lectura se corta a los 60 s y
+// el corte es una falla de R4FEF-109 («sin respuesta en 60 s»). Prueba: tests/test_tablero_carga_colgada_r7c105_s208.py
+const PLAZO_LECTURA_MS = 60000, FALLA_PLAZO = "sin respuesta en 60 s";
+function senalPlazo() {
+  if (typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function") return AbortSignal.timeout(PLAZO_LECTURA_MS);
+  if (typeof AbortController === "undefined") return undefined;
+  const c = new AbortController(); setTimeout(() => c.abort(), PLAZO_LECTURA_MS); return c.signal;   // abortar ya leído no hace nada
+}
 async function leerJSON(url) {
   try {
-    const r = await fetch(url + "?_=" + Date.now());
+    const r = await fetch(url + "?_=" + Date.now(), { signal: senalPlazo() });   // R7C-105: la señal corta también la lectura del cuerpo
     if (!r.ok) return { datos: null, falla: "HTTP " + r.status };
     return { datos: await r.json(), falla: null };
-  } catch (e) { return { datos: null, falla: e && e.name === "SyntaxError" ? "JSON ilegible" : "falla de red" }; }
+  } catch (e) { return { datos: null, falla: e && e.name === "SyntaxError" ? "JSON ilegible"
+                                            : e && (e.name === "TimeoutError" || e.name === "AbortError") ? FALLA_PLAZO : "falla de red" }; }
 }
 async function fetchJSON(url) { return (await leerJSON(url)).datos; }
 
@@ -577,7 +587,7 @@ async function loadVolcano(v) {
     Periodo.necesitaHistoria(PERIODO) ? { datos: null, falla: null } : leerJSON(BASE_PATH + "data/mirova_equivalent/" + v.name + "_recent.json"),
     leerJSON(BASE_PATH + "data/mirova/" + v.name + ".json"),
   ]);
-  if (!lp.datos) { const lc = await leerJSON(BASE_PATH + "data/mirova_equivalent/" + v.name + ".json"); if (lc.datos || !lp.falla) lp = lc; }
+  if (!lp.datos && lp.falla !== FALLA_PLAZO) { const lc = await leerJSON(BASE_PATH + "data/mirova_equivalent/" + v.name + ".json"); if (lc.datos || !lp.falla) lp = lc; }   // R7C-105: si el liviano no respondió, no esperar otros 60 s por el completo
   const data = lp.datos, mirova = lm.datos;
   const hora = new Date().toISOString().slice(11, 16);
   const fallaPropio = data ? null : lp.falla, fallaMirova = mirova ? null : lm.falla;
