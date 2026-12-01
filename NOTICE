@@ -1,0 +1,51 @@
+VRP Chile
+Copyright 2025-2026 [TITULAR POR CONFIRMAR: Servicio Nacional de Geología y Minería (SERNAGEOMIN) o Nicolás Mendoza]
+
+Desarrollado por Nicolás Mendoza (Observatorio Volcanológico de los Andes del Sur, SERNAGEOMIN).
+Repositorio: https://github.com/MendozaVolcanic/VRP-chile
+
+El código de este repositorio se distribuye bajo la Licencia Apache, versión 2.0 (archivo LICENSE). Los datos y
+documentos que produce el proyecto (salvo lo indicado abajo como de terceros) se distribuyen bajo Creative Commons
+Atribución 4.0 Internacional (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/). Si usa este trabajo, cítelo
+como indica CITATION.cff.
+
+-------------------------------------------------------------------------------------------------------------------
+Trabajo de terceros incluido o del que este proyecto deriva
+-------------------------------------------------------------------------------------------------------------------
+
+1. Código operacional de MIROVA (VIIRS 750 m): detección de anomalías térmicas y cálculo de VRP.
+   Autor: Diego Coppola. Publicado en OSF, https://doi.org/10.17605/OSF.IO/ZM62W (versión 1.0.0, 2026-07-23).
+   Licencia: MIT. Copia del código y de su licencia en experiments/_s158_d17_diseno/osf_codigo_mirova/
+   (LICENSE.txt, CITATION.txt) y en las demás carpetas de experiments/ que lo copian. pipeline/mirova_v750_codigo.py
+   es una traducción a Python de ese código y conserva su aviso:
+
+     MIT License
+     Copyright (c) 2026 Diego Coppola
+     Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+     documentation files (the "Software"), to deal in the Software without restriction, including without limitation
+     the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and
+     to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+     The above copyright notice and this permission notice shall be included in all copies or substantial portions of
+     the Software.
+     THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
+     THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+     AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF
+     CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
+     IN THE SOFTWARE.
+
+2. Método MIROVA (Middle InfraRed Observation of Volcanic Activity), del grupo de Diego Coppola (Universidad de
+   Turín) y colaboradores. Este proyecto replica el método publicado en Coppola et al. (2016a), Geological Society,
+   London, Special Publications 426, y en los demás trabajos citados en README.md y docs/MIROVA_DETAILED_CITATIONS.md.
+   Los coeficientes de VRP se calibraron con el conjunto de datos MIROVA v2.5 publicado en OSF.
+
+3. Datos y productos de MIROVA republicados como referencia de comparación (data/mirova/, data/mirova_reference/,
+   data/clasificacion_referencia/, kmz/, latest_consolidado.csv, 01_05_2026_registro_vrp_consolidado.csv y
+   archivos derivados). Son de MIROVA (https://www.mirovaweb.it) y de sus autores; NO quedan cubiertos por las
+   licencias de este proyecto y se rigen por las condiciones de su fuente.
+
+4. Datos satelitales: MODIS (Terra y Aqua) y VIIRS (Suomi NPP, NOAA-20 y NOAA-21), de NASA (LANCE, LAADS DAAC y
+   Earthdata). Este repositorio publica valores derivados, no los archivos originales. Se agradece a NASA el acceso
+   abierto a sus datos.
+
+5. Bibliotecas usadas en tiempo de ejecución y no copiadas en el repositorio (numpy, scipy, earthaccess, pyhdf,
+   netCDF4, pyproj, Chart.js, Leaflet y otras): cada una con su propia licencia.
