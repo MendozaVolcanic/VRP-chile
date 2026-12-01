@@ -159,7 +159,9 @@ CITAS_CLAUDE_MD = [
     # S180: 1595 -> 1600, +5 por la exención de la vía en f5CoreMagnitude (tests/test_f5_no_recorta_via_s180.py).
     # S186: 1600 -> 1714, +114 por el desempeño en vivo del modal «Acerca de» (b.4, lee data/audit_continuous/latest.json).
     # S199 (R4FEF-109): 1788 -> 1817, +29 por leerJSON (falla de carga por archivo) y la falla en loadVolcano.
-    ("frontend/index.html", 1817, "isValidDetection"),
+    # S208 (R7C-105): 1817 -> 1829, +12 por el plazo de lectura de leerJSON (fetchConPlazo y su comentario POR QUÉ).
+    # S208 (H1 del verificador del PR #1171): 1829 -> 1834, +5 por el comentario y el plazo de 300 s de la historia completa.
+    ("frontend/index.html", 1834, "isValidDetection"),
     # S151: predicado del tope D9, citado en la marca S151 de A23.
     # S164: 1056 -> 1094, +1 por el import de ENABLE_MODIS_CODIGO_MIROVA y +37 por el bloque de la vía «código MIROVA».
     # S165: 1094 -> 1185 (+91): imports y cabecera FICHA de los flags MxD03, sus funciones nuevas y su cableado.
