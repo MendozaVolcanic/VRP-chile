@@ -569,6 +569,15 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
 
 ## 6. Bitácora (la más nueva arriba; una entrada por vuelta)
 
+### 2026-12-01 20:40 UTC (S207): main v1.136 (#1160 R7FT-110, #1161 R7FS-101/R7VS-101/R7FS-102, #1163 juzgadas al audit); #1106, #1162, #1164, #1165 cerrados; #1166 abierto; licencia en PR borrador #1167; cierre de la ronda 7 corriendo en Codex
+- **Merges (uno.sh):** #1160 (v1.134, tablero: «Sin anomalía» sólo con pasada de 48 h; la sombra detenida se ve en las 32 tarjetas, el bloque y el encabezado), #1161 (v1.135, búsqueda: la ventana conserva lo recibido, el plazo no apaga el barrido, LANCE sin respuesta deja falla; verificador limpio APROBAR CON CAMBIOS, V1 NOAA-20 arreglado), #1163 (v1.136, dos pasadas MODIS diurnas de Chillán a PERDIDAS_ACEPTADAS, «Sí, mergéalo»).
+- **Issues:** #1106 cerrado (audit del 30-nov: recall MODIS 97,6 %); #1162 cerrado con #1163; #1164 y #1165 cerrados (atraso del cron de GitHub, sombras verdes el 1-dic); #1166 abierto (Chillán MODIS día 30-nov 20:50, 8,17 MW, vía al 77 %; 3 de 3 pérdidas diurnas son de Chillán), espera a Nicolás.
+- **Frentes g y h:** `docs/INFORME_DATOS_Y_87_VOLCANES_S207.md`. La cola de demora era CMR caído (24, 26, 27-nov), no el cron; desde el 28-nov p90 igual a MIROVA; MODIS de día pierde horas (propuesta: 3 disparos de tarde en cron-job.org). El 87 es el Ranking 2023 de SERNAGEOMIN: 42 vigilados, faltan 45. Repo 13,7 GB.
+- **Ronda 7:** registro consolidado (535 filas); copia de Codex refrescada a `1d4cb57a4`; cierre informado lanzado 20:08 UTC del 1-dic, en curso al cerrar.
+- **Licencia:** PR borrador #1167 (Apache 2.0, CC BY 4.0, NOTICE con el MIT de Coppola, CITATION.cff); espera titularidad y decisión sobre un PDF de Springer en `documentacion/`.
+- **Aprendido:** cruzar cada atraso con las corridas del tramo antes de culpar al cron; un worktree en D: con temporales en C: rompe `relpath` en dos pruebas (entorno); convertir un epoch con `fromtimestamp(..., timezone.utc)` antes de citarlo; una juzgada de la guardia no llega sola al audit.
+- **Siguiente:** bloque `tasks/BLOQUE_ARRANQUE_S208.md`.
+
 ### 2026-11-30 16:00 UTC (S206): main v1.133 (#1152 acta ronda 6, #1157 plazo de red CMR, #1159 juzgadas de #1158); #1146 y #1158 cerrados; ronda 7 de Codex hecha y verificada, sin cierre ni acta
 - **Merges (uno.sh):** #1152 (v1.131, acta de la ronda 6 aprobada por Nicolás el 2026-11-30), #1157 (v1.132, R6C-105 opción (a): plazo de red por volcán para CMR, dos bolsas de 600 s, `CMRSinPlazo`, `experiments/_s206_cmr_plazo/`), #1159 (v1.133, dos pasadas MODIS diurnas de Chillán juzgadas, `experiments/_s206_modis_dia_1158/`).
 - **#1146 cerrado:** la NRT 46330213117 agregó la pasada Terra 13:10 del 26-nov (record 21,9 MW); pasadas tapadas de 12 a 4, y las 4 son descarte de borde (log de 46333273626).
