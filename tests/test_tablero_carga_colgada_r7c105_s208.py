@@ -12,12 +12,17 @@ D:\\codex-vrp\\_salida\\ronda7\\cierre_verificacion\\VEREDICTO.md (R7C-105, R7C-
 QUÉ FIJA, con el arnés de tests/test_tablero_falla_de_carga_r4fef.py (node ejecuta el JavaScript real de las páginas)
 y un fetch que no responde nunca para los archivos de Llaima, salvo que la señal de aborto lo corte:
 (1) index.html: mientras carga, el encabezado no dice «Sistema Operativo» ni tiene el punto verde (lo que trae el HTML
-    fijo); al vencer el plazo de 60 s monta las 43 tarjetas, la de Llaima dice que no se pudo leer («sin respuesta en
-    60 s») y el encabezado sigue sin decir «Sistema Operativo». Con AbortSignal.timeout y con el respaldo de
-    AbortController más setTimeout (navegador sin AbortSignal.timeout).
+    fijo); si las cabeceras no llegan en 60 s monta las 43 tarjetas, la de Llaima dice que no se pudo leer («sin
+    respuesta en 60 s») y el encabezado sigue sin decir «Sistema Operativo». Con y sin AbortSignal.timeout en el
+    navegador (el arreglo usa AbortController más setTimeout, que se suelta al llegar la respuesta).
 (2) mosaico.html: monta las 11 tarjetas y la cabecera dice que faltó un archivo.
 (3) diario.html: monta las 11 tarjetas y la de Llaima dice «no cargó».
 (4) Control: sin fallas, 43 tarjetas, «Sistema Operativo» y punto verde (mon-fresh) al terminar; mosaico y diario con 11.
+(5) Bajada lenta pero viva (ajuste de la coordinadora S208): cabeceras al instante y cuerpo de Llaima que tarda 120 s de
+    reloj simulado. POR QUÉ: un JSON de historia completa pesa 16 a 18 MB (181 MB los 11 Tier A, bajados en paralelo) y a
+    ~10 Mbit/s pasa de 60 s sin que nada esté colgado. El plazo cubre sólo la espera de las cabeceras: las tres páginas
+    montan Llaima con datos y sin aviso de falla. Con un plazo total (AbortSignal.timeout, la primera versión de esta
+    rama, 63d3bddf5) este caso cae.
 
 LAS DOS PREGUNTAS DEL INSTRUMENTO. (1) ¿Fallaría con el código de antes? Sí: con frontend/ de origin/main 1d4cb57a4,
 index.html y mosaico.html quedan con 0 tarjetas, diario.html con 6 y el encabezado dice «Sistema Operativo» antes y
@@ -31,6 +36,7 @@ from test_tablero_falla_de_carga_r4fef import _correr, _index  # noqa: E402
 
 LLAIMA_PROPIO = r"mirova_equivalent/Llaima(_recent)?\.json"
 CUELGA = [{"patron": LLAIMA_PROPIO, "modo": "cuelga"}]
+LENTO = [{"patron": LLAIMA_PROPIO, "modo": "cuerpo_lento"}]
 
 
 @pytest.fixture(scope="module")
@@ -45,6 +51,9 @@ def r():
         "diario_respaldo": dict(pagina="diario.html", grid="grid", mirar=["Llaima"], fallas=CUELGA, colgado=True,
                                 abort="respaldo"),
         "diario_control": dict(pagina="diario.html", grid="grid", mirar=["Llaima"], colgado=True),
+        "index_lento": _index(LENTO, colgado=True),
+        "mosaico_lento": dict(pagina="mosaico.html", grid="mosaico", mirar=["Llaima"], fallas=LENTO, colgado=True),
+        "diario_lento": dict(pagina="diario.html", grid="grid", mirar=["Llaima"], fallas=LENTO, colgado=True),
     })
 
 
@@ -102,3 +111,15 @@ def test_diario_un_archivo_colgado_vence(r, caso):
         assert "no cargó" not in d["porVolcan"]["Villarrica"]
     c = r["diario_control"]
     assert c["termino"] and c["tarjetas"] == 11 and c["conFalla"] == 0, c
+
+
+@pytest.mark.parametrize("caso,tarjetas", [("index_lento", 43), ("mosaico_lento", 11), ("diario_lento", 11)])
+def test_bajada_lenta_pero_viva_no_se_corta(r, caso, tarjetas):
+    """Cabeceras al instante y cuerpo de 120 s: la tarjeta de Llaima monta con sus datos, sin aviso de falla."""
+    c = r[caso]
+    assert c["termino"] and c["rechazo"] is None, c
+    assert c["tarjetas"] == tarjetas and c["conFalla"] == 0, (c["tarjetas"], c["conFalla"], c["porVolcan"]["Llaima"])
+    llaima = c["porVolcan"]["Llaima"]
+    assert "no se pudo" not in llaima and "no cargó" not in llaima and "sin datos en este tablero" not in llaima, llaima
+    if caso == "index_lento":
+        assert c["semaforo"] == "Sistema Operativo", c["semaforo"]

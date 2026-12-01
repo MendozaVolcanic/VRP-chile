@@ -196,15 +196,15 @@ const BASE_PATH = (() => {
 })();
 
 // R7C-105 (Codex ronda 7, S208, como leerJSON de index.html). POR QUÉ: sin plazo, un archivo colgado (la red no responde
-// ni falla) detenía init(), que carga los volcanes en orden: diario montaba sólo las tarjetas de antes del colgado. Cada
-// lectura se corta a los 60 s; el corte cae en el catch de siempre y la tarjeta de ese volcán dice «no cargó».
-// AbortSignal.timeout si el navegador lo tiene; si no, AbortController con setTimeout. La señal corta también el cuerpo.
+// ni falla) detenía init(), que carga los volcanes en orden: diario montaba sólo las tarjetas de antes del colgado. Si el
+// servidor no entrega las cabeceras en 60 s, se corta; cae en el catch de siempre y la tarjeta dice «no cargó». El cuerpo
+// no tiene plazo: un JSON completo pesa 16 a 18 MB y una bajada lenta pero viva no debe cortarse.
 // Prueba: tests/test_tablero_carga_colgada_r7c105_s208.py
-const PLAZO_LECTURA_MS = 60000;
-function senalPlazo() {
-  if (typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function") return AbortSignal.timeout(PLAZO_LECTURA_MS);
-  if (typeof AbortController === "undefined") return undefined;
-  const c = new AbortController(); setTimeout(() => c.abort(), PLAZO_LECTURA_MS); return c.signal;   // abortar ya leído no hace nada
+const PLAZO_RESPUESTA_MS = 60000;
+async function fetchConPlazo(url) {   // R7C-105: plazo sólo hasta las cabeceras; la bajada del cuerpo sigue sin plazo
+  if (typeof AbortController === "undefined") return fetch(url);
+  const c = new AbortController(), t = setTimeout(() => c.abort(), PLAZO_RESPUESTA_MS);   // no AbortSignal.timeout: no se puede soltar
+  try { return await fetch(url, { signal: c.signal }); } finally { clearTimeout(t); }
 }
 
 async function loadVolcanoData(volc) {
@@ -214,8 +214,8 @@ async function loadVolcanoData(volc) {
   const name = encodeURIComponent(volc.name);
   try {
     // S153: un período fuera de la ventana liviana pide el JSON completo.
-    let r = Periodo.necesitaHistoria(PERIODO) ? { ok: false } : await fetch(`${BASE_PATH}data/mirova_equivalent/${name}_recent.json`, { signal: senalPlazo() });
-    if (!r.ok) r = await fetch(`${BASE_PATH}data/mirova_equivalent/${name}.json`, { signal: senalPlazo() });
+    let r = Periodo.necesitaHistoria(PERIODO) ? { ok: false } : await fetchConPlazo(`${BASE_PATH}data/mirova_equivalent/${name}_recent.json`);
+    if (!r.ok) r = await fetchConPlazo(`${BASE_PATH}data/mirova_equivalent/${name}.json`);
     if (!r.ok) return null;
     const j = await r.json();
     // S193: `_diurna` en cada record (frontend/diurno.js), como en index.html y mosaico.html.
@@ -230,9 +230,9 @@ async function loadMirovaCsv() {
   try {
     // S73: usa latest_consolidado.csv (copia del CSV más reciente del scraper
     // Mirova-v1). Fallback al snapshot fechado si latest no existe.
-    let r = await fetch(`${BASE_PATH}latest_consolidado.csv`, { signal: senalPlazo() });
+    let r = await fetchConPlazo(`${BASE_PATH}latest_consolidado.csv`);
     if (!r.ok) {
-      r = await fetch(`${BASE_PATH}01_05_2026_registro_vrp_consolidado.csv`, { signal: senalPlazo() });
+      r = await fetchConPlazo(`${BASE_PATH}01_05_2026_registro_vrp_consolidado.csv`);
     }
     if (!r.ok) return [];
     const text = await r.text();
@@ -521,7 +521,7 @@ function aggregateDailyMax(records, getter) {
 // Nevados de Chillan perdia las dos pasadas mas fuertes del 2026-10-01.
 async function loadMirovaRef(volc) {
   try {
-    const r = await fetch(`${BASE_PATH}data/mirova/${encodeURIComponent(volc.name)}.json`, { signal: senalPlazo() });
+    const r = await fetchConPlazo(`${BASE_PATH}data/mirova/${encodeURIComponent(volc.name)}.json`);
     if (!r.ok) return null;
     const d = await r.json();
     const mapear = m => ({

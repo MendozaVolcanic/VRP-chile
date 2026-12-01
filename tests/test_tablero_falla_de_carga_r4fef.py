@@ -122,6 +122,15 @@ function crearFetch(estado) {
       if (f.modo === 'red') throw new TypeError('Failed to fetch');
       // S208 (R7C-105): la red no responde ni falla. Como el fetch del navegador, sólo la señal de aborto lo corta, y
       // rechaza con su motivo (TimeoutError con AbortSignal.timeout, AbortError con AbortController.abort()).
+      // S208 (ajuste R7C-105): cabeceras al instante y cuerpo que tarda 120 s de reloj simulado (dos vueltas de 60 s), como
+      // un JSON de historia completa de 16 a 18 MB en una conexión lenta pero viva. Si la señal se aborta, el cuerpo rechaza.
+      if (f.modo === 'cuerpo_lento') {
+        const s = opciones && opciones.signal, txt = cuerpo(u, estado);
+        return { ok: true, status: 200, headers: { get: () => null }, json: () => new Promise((resolver, rechazar) => {
+          if (s) { if (s.aborted) return rechazar(s.reason); s.addEventListener('abort', () => rechazar(s.reason)); }
+          estado.setTimeout(() => estado.setTimeout(() => resolver(JSON.parse(txt)), 60000), 60000);
+        }) };
+      }
       if (f.modo === 'cuelga') return new Promise((resolver, rechazar) => {
         const s = opciones && opciones.signal;
         if (!s) return;   // sin señal cuelga para siempre: el defecto
@@ -176,6 +185,7 @@ function cargarPagina(pagina, estado) {
   ctx.addEventListener = (t, f) => { (oyentes[t] = oyentes[t] || []).push(f); };
   ctx.dispatchEvent = e => { for (const f of oyentes[e.type] || []) f(e); return true; };
   ctx.window = ctx; ctx.self = ctx; ctx.globalThis = ctx;
+  estado.setTimeout = ctx.setTimeout;   // S208: el modo `cuerpo_lento` del fetch usa el mismo reloj
   // S208 (R7C-105): `nativo` da AbortSignal.timeout (navegador actual); `respaldo`, sólo AbortController (navegador sin
   // AbortSignal.timeout). Los dos cortan con el setTimeout de arriba, así el reloj lo controla el caso.
   ctx.AbortController = AbortController;
