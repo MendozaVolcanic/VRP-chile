@@ -1,12 +1,12 @@
 {
- "generated_utc": "2026-11-30T03:42:34Z",
+ "generated_utc": "2026-12-01T08:18:42Z",
  "regla": "experiments/_s171_modd_adopcion/REGLA_REVERSION_MODD_BORRADOR.md §4 (en main desde el PR B #934; hasta S173, borrador en la rama loop/activo)",
  "encendido_modis_utc": "2026-11-02 20:11:43",
  "primera_observacion_via": "2025-02-15 01:40",
  "flag_produccion": true,
  "ventana": [
   "2026-10-19",
-  "2026-11-30"
+  "2026-12-01"
  ],
  "fase": "plazo_cumplido",
  "veredicto": "VERDE",
@@ -16,9 +16,9 @@
  ],
  "solo_caidas_a_k": false,
  "guardia_desde": "2026-10-26",
- "guardia_hasta": "2026-11-29",
- "n_pasadas_alerta": 72,
- "n_pasadas_alerta_con_guardia": 56,
+ "guardia_hasta": "2026-11-30",
+ "n_pasadas_alerta": 75,
+ "n_pasadas_alerta_con_guardia": 58,
  "reversion": [],
  "fuera_de_plazo": [],
  "muy_bajo": {
@@ -35,23 +35,9 @@
   {
    "volcano": "NevadosDeChillan",
    "sensor": "MODIS",
-   "fecha_utc": "2026-11-13 12:55",
-   "instante_utc": "2026-11-13 12:55:00",
-   "vrp_mirova_mw": 10.26,
-   "protegida": true,
-   "minima": false,
-   "referencia_sospechosa": false,
-   "prod_pub": false,
-   "guardia_pub": null,
-   "prod_via": true,
-   "prod_caida_k": null
-  },
-  {
-   "volcano": "NevadosDeChillan",
-   "sensor": "MODIS",
-   "fecha_utc": "2026-11-29 21:50",
-   "instante_utc": "2026-11-29 21:50:00",
-   "vrp_mirova_mw": 3.46,
+   "fecha_utc": "2026-11-30 20:50",
+   "instante_utc": "2026-11-30 20:50:00",
+   "vrp_mirova_mw": 8.17,
    "protegida": true,
    "minima": false,
    "referencia_sospechosa": false,
@@ -63,7 +49,7 @@
  ],
  "sobrepublicacion": {
   "k": 1,
-  "n": 562,
+  "n": 583,
   "cota": 3,
   "dispara": false,
   "pasadas": [
@@ -78,9 +64,10 @@
    "2026-W45": 1,
    "2026-W46": 6,
    "2026-W47": 4,
-   "2026-W48": 10
+   "2026-W48": 10,
+   "2026-W49": 3
   },
-  "total": 21,
+  "total": 24,
   "pasadas": [
    {
     "volcano": "Lascar",
@@ -106,6 +93,11 @@
     "volcano": "Lastarria",
     "sensor": "MODIS_AQUA",
     "fecha_utc": "2026-11-25 08:55"
+   },
+   {
+    "volcano": "Isluga",
+    "sensor": "MODIS_TERRA",
+    "fecha_utc": "2026-11-30 01:35"
    },
    {
     "volcano": "Tupungatito",
@@ -168,9 +160,19 @@
     "fecha_utc": "2026-11-13 01:50"
    },
    {
+    "volcano": "Copahue",
+    "sensor": "MODIS_TERRA",
+    "fecha_utc": "2026-11-30 01:25"
+   },
+   {
     "volcano": "PuyehueCordonCaulle",
     "sensor": "MODIS_TERRA",
     "fecha_utc": "2026-11-24 00:50"
+   },
+   {
+    "volcano": "PuyehueCordonCaulle",
+    "sensor": "MODIS_AQUA",
+    "fecha_utc": "2026-11-30 07:10"
    },
    {
     "volcano": "Chaiten",
@@ -214,7 +216,7 @@
  },
  "borde_del_encendido": [],
  "duracion": {
-  "protegidas_vistas_en_guardia": 42,
+  "protegidas_vistas_en_guardia": 44,
   "objetivo": 29,
   "encendido": "2026-11-02 20:11:43",
   "vence": "2027-03-02",
@@ -248,6 +250,52 @@
     "quien": "Nicolás Mendoza (S193, «Sí, las dos», 2026-11-21)",
     "fecha_decision": "2026-11-21",
     "evidencia": "D:\\vrp-trabajo\\temporales\\s193\\chaiten\\INFORME.md (sesión S193 de Chaitén): fila de la tabla latest.php 1,07 MW a 3,61 km, celda tibia en el anillo conservador de la caja MODIS al 36 % de su umbral, sin repetición en las 4 pasadas siguientes; ninguna variante la recupera en lugar y magnitud"
+   }
+  },
+  {
+   "volcano": "NevadosDeChillan",
+   "sensor": "MODIS",
+   "fecha_utc": "2026-11-13 12:55",
+   "instante_utc": "2026-11-13 12:55:00",
+   "vrp_mirova_mw": 10.26,
+   "protegida": true,
+   "minima": false,
+   "referencia_sospechosa": false,
+   "prod_pub": false,
+   "guardia_pub": null,
+   "prod_via": true,
+   "prod_caida_k": null,
+   "juicio": {
+    "volcano": "NevadosDeChillan",
+    "sensor": "MODIS",
+    "fecha_utc": "2026-11-13 12:55",
+    "decision": "alerta marginal de MIROVA no reproducible (pasada diurna): no revertir ni cambiar el detector",
+    "quien": "Nicolás Mendoza (S206, «Sí, anótalas», 2026-11-30)",
+    "fecha_decision": "2026-11-30",
+    "evidencia": "issue #1158 y experiments/_s206_modis_dia_1158/INFORME.md: fila de la tabla latest.php 10,26 MW a 1,0 km; Terra de día (09:55 en Chile), celda decisiva al 97 % del umbral contextual diurno; ni el K1 diurno ni la regla «o» del paper la explican sin falsas alarmas"
+   }
+  },
+  {
+   "volcano": "NevadosDeChillan",
+   "sensor": "MODIS",
+   "fecha_utc": "2026-11-29 21:50",
+   "instante_utc": "2026-11-29 21:50:00",
+   "vrp_mirova_mw": 3.46,
+   "protegida": true,
+   "minima": false,
+   "referencia_sospechosa": false,
+   "prod_pub": false,
+   "guardia_pub": null,
+   "prod_via": true,
+   "prod_caida_k": null,
+   "juicio": {
+    "volcano": "NevadosDeChillan",
+    "sensor": "MODIS",
+    "fecha_utc": "2026-11-29 21:50",
+    "decision": "alerta marginal de MIROVA no reproducible (pasada diurna): no revertir ni cambiar el detector",
+    "quien": "Nicolás Mendoza (S206, «Sí, anótalas», 2026-11-30)",
+    "fecha_decision": "2026-11-30",
+    "evidencia": "issue #1158 y experiments/_s206_modis_dia_1158/INFORME.md: fila de la tabla latest.php 3,46 MW a 2,24 km; Aqua de día (18:50 en Chile, cenit del sensor 62°), celda decisiva al 88 % del umbral contextual diurno"
    }
   }
  ],
@@ -287,6 +335,20 @@
    "fecha_utc": "2026-11-29 21:50",
    "instante_utc": "2026-11-29 21:50:00",
    "vrp_mirova_mw": 3.46,
+   "protegida": true,
+   "minima": false,
+   "referencia_sospechosa": false,
+   "prod_pub": false,
+   "guardia_pub": null,
+   "prod_via": true,
+   "prod_caida_k": null
+  },
+  {
+   "volcano": "NevadosDeChillan",
+   "sensor": "MODIS",
+   "fecha_utc": "2026-11-30 20:50",
+   "instante_utc": "2026-11-30 20:50:00",
+   "vrp_mirova_mw": 8.17,
    "protegida": true,
    "minima": false,
    "referencia_sospechosa": false,
