@@ -41,7 +41,7 @@ el Standard a medias. Si la consulta NRT que lo complementa falla (plazo agotado
 Standard pero ya no consultaba LANCE: las pasadas que sólo estaban en NRT se perdían en esa corrida. Antes de #1161,
 LANCE las traía. El verificador lo reprodujo con el código real anterior y actual (10 pares contra 5). En 176 procesos de
 producción del 26 al 30-nov el gatillo no ocurrió, y el daño habría sido un atraso de una corrida (el día queda con
-falla de cobertura y no se cierra). **Arreglo: PR #1169** (`if not fallo and ...` en `_completar_con_lance`; prueba
+falla de cobertura y no se cierra). **Arreglo: PR #1169, mergeado el 2026-12-01 22:09 UTC (ficha v1.137)** (`if not fallo and ...` en `_completar_con_lance`; prueba
 `tests/test_r7c101_lance_tras_complemento_fallido_s208.py`, que cae con main y corre con LANCE encendido, lo que responde
 también a R7C-V201). Con CMR sano nada cambia: siguen la decisión de S203 y el límite H2 aceptado el 2026-11-30.
 
@@ -50,17 +50,17 @@ también a R7C-V201). Con CMR sano nada cambia: siguen la decisión de S203 y el
 | ID | Qué | Estado | Dónde |
 |---|---|---|---|
 | R7FT-110 (g3) | tarjetas compactas escondían el aviso de atraso y conservaban «Sin anomalía» | CORREGIDA | #1160 (v1.134); `tests/test_tablero_sombra_detenida_r7ft110_s207.py`; reversión de 4 archivos: 6 fallas (cierre) |
-| R7FS-101 | la ventana perdía el Standard ya recibido | CORREGIDA, con la regresión R7C-101 | #1161 (v1.135) y #1169 |
+| R7FS-101 | la ventana perdía el Standard ya recibido | CORREGIDA | #1161 (v1.135); su regresión R7C-101, en #1169 (v1.137) |
 | R7FS-102 | LANCE sin presupuesto fuera del registro de fallas | CORREGIDA | #1161 |
 | R7VS-101 | barrido de huecos: el plazo apagaba la ventana | CORREGIDA | #1161; verificar en el barrido del 6-dic |
-| R7C-101 | regresión de #1161 | CORREGIDA si se mergea #1169 | arriba |
+| R7C-101 | regresión de #1161 | CORREGIDA | #1169 (v1.137); verificador limpio APROBAR |
 | R7FS-103 = R7C-110 | el plazo corta un CMR sano que responde lento | ABIERTA, costo declarado | `pipeline/fetch.py` (bloque del plazo, aprobado como opción (a) de R6C-105) |
 | R7FS-104 = R7C-109 | Standard a medias sin falla: LANCE no se consulta | ABIERTA, límite H2 aceptado el 2026-11-30 | comentario en `_completar_con_lance` |
 | R7FS-109 = R7C-108 | el plazo no interrumpe una consulta en curso ni cubre auth y descarga | ABIERTA, límite declarado | veredicto del frente S |
 | R7FT-102 = R7C-103 | la historia de los 32 promete reintento al minuto sin programarlo | ABIERTA sin dueño | `frontend/historia_34.js` |
 | R7FT-105 = R7C-104 | tres alteraciones de datos visibles sobreviven las pruebas de sus módulos | ABIERTA sin dueño (brecha de pruebas, no dato malo) | `frontend/descargas.js`, `grilla_preliminares.js`, `historia_34.js` |
-| R7FT-106 = R7C-105 | un archivo que no responde bloquea el montaje de las tarjetas | ABIERTA sin dueño, anterior a la ronda 7 | `frontend/index.html` `await Promise.all` |
-| R7C-V203 | con esa carga pendiente el encabezado dice «Sistema Operativo» en verde sobre cero tarjetas | ABIERTA sin dueño | agrava R7C-105 |
+| R7FT-106 = R7C-105 | un archivo que no responde bloquea el montaje de las tarjetas | CORREGIDA | #1171 (v1.138): plazo de 60 s hasta la respuesta (300 s en la historia completa); verificador limpio APROBAR CON CAMBIOS, H1 y H2 arreglados; verificado en vivo (43 tarjetas) |
+| R7C-V203 | con esa carga pendiente el encabezado dice «Sistema Operativo» en verde sobre cero tarjetas | CORREGIDA | #1171: «Cargando datos» con punto gris; si la carga falla, «No se pudo cargar el tablero» |
 | R7VT-101 = R7C-106 | el gráfico inicial no contiene un período antiguo pedido | ABIERTA sin dueño, cosmética | `frontend/vista_grafico.js` |
 | R7C-V201 | las pruebas de #1161 apagaban LANCE | CORREGIDA en la lectura por la prueba de #1169 | |
 
@@ -68,11 +68,11 @@ también a R7C-V201). Con CMR sano nada cambia: siguen la decisión de S203 y el
 
 | # | Decisión | Propuesta | Responsable, costo, límite y revisión |
 |---|---|---|---|
-| 1 | R7C-101 | mergear #1169 con su verificador limpio | sesión del loop; revisar en el primer log de NRT con `LANCE_RESPALDO` y Standard a medias |
+| 1 | R7C-101 | hecho: #1169 mergeado con su verificador limpio | sesión del loop; revisar en el primer log de NRT con `LANCE_RESPALDO` y Standard a medias |
 | 2 | R7FS-103, R7FS-104, R7FS-109 (búsqueda) | aceptarlos como límites declarados: ninguno quita lo que CMR entrega; los tres dejan falla de cobertura y la corrida siguiente recupera | revisar si un log muestra un paso cortado por tiempo o `SEARCH_SIN_PLAZO` con CMR sano |
-| 3 | R7C-105 y R7C-V203 (tablero bloqueado y verde) | arreglarlos en un PR: plazo a cada carga del tablero y encabezado que no diga «Sistema Operativo» sin tarjetas | sesión del loop; un PR con pruebas y verificador limpio; mientras tanto, un archivo de datos que no responde deja el tablero en blanco con encabezado verde |
+| 3 | R7C-105 y R7C-V203 (tablero bloqueado y verde) | hecho: #1171 mergeado; quedan sin plazo `frontend/agua.js` y `historia_34.js` (H4 del verificador, límite declarado) | sesión del loop; un PR con pruebas y verificador limpio; mientras tanto, un archivo de datos que no responde deja el tablero en blanco con encabezado verde |
 | 4 | R7C-103, R7C-104, R7C-106 | aceptarlos como deuda menor del tablero; R7C-103 se arregla con el PR de la decisión 3 si cabe | revisar en la próxima ronda que toque el tablero |
-| 5 | Ronda 7 | **terminada** con #1169 mergeado y estas decisiones aprobadas | Nicolás aprueba |
+| 5 | Ronda 7 | **terminada** al aprobar estas decisiones (#1169 y #1171 ya están en main) | Nicolás aprueba |
 
 ## Qué obliga a repetir parte de esta ronda
 
