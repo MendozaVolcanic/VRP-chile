@@ -1456,6 +1456,17 @@ PERDIDAS_ACEPTADAS = {
     ("Chaiten", "MODIS", "2026-11-19 02:30"):
         "borde de la caja sensible y del ETI en MODIS, sin atribuir; diagnóstico en #1107, "
         "A/B de la caja sin cambios en #1108; aceptada en el issue #1106",
+    # S207 (issue #1162): las dos pasadas MODIS diurnas de Chillán diagnosticadas en #1158. La vía las midió al 97 y al
+    # 88 % de su umbral de contraste diurno; ni el umbral absoluto de NTI ni la regla «o» del paper sirven (34 falsas
+    # alarmas o más). Nicolás las dio por alertas marginales no reproducibles el 2026-11-30 (#1159, ficha v1.133);
+    # aquí se lleva esa decisión al audit, que tiene su propio registro. Test:
+    # tests/test_auto_audit_perdida_chillan_dia_s207.py.
+    ("NevadosDeChillan", "MODIS", "2026-11-13 12:55"):
+        "alerta marginal diurna de MIROVA (10,26 MW), la vía al 97 % de su umbral de contraste diurno; "
+        "diagnóstico en #1158, juzgada en #1159; aceptada en el issue #1162",
+    ("NevadosDeChillan", "MODIS", "2026-11-29 21:50"):
+        "alerta marginal diurna de MIROVA (3,46 MW), la vía al 88 % de su umbral de contraste diurno; "
+        "diagnóstico en #1158, juzgada en #1159; aceptada en el issue #1162",
 }
 
 
