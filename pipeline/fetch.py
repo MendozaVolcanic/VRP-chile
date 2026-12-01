@@ -1327,7 +1327,15 @@ def _completar_con_lance(product_key, lat, lon, radius_km, date, nrt, res, fallo
         ref = (g.get("umm") or {}).get("CollectionReference") or {}
         return ref.get("ShortName"), ref.get("Version")
 
-    if any(coleccion(g) not in colecciones_nrt for g in res):
+    # S208 (auditoría de Codex, ronda 7, cierre, R7C-101; verificador limpio: CONFIRMADO, gravedad 2, regresión de
+    # #1161). POR QUÉ `not fallo`: con Standard en `res`, una falla de CMR de esta búsqueda sólo puede venir del
+    # complemento NRT que no se pudo buscar (plazo agotado, 503 o ReadTimeout; _complementar_por_dia o el SEARCH_SKIP del
+    # complemento la anotan). Antes de #1161 ese día se buscaba desde cero, CMR daba [] y LANCE traía las pasadas; con
+    # #1161 el Standard a medias se conserva y LANCE no se consultaba, así que las pasadas sólo NRT se perdían en esa
+    # corrida. Ahora LANCE completa los minutos que el Standard no tiene (nada de lo de CMR se quita). Con CMR sano no
+    # cambia nada: siguen la decisión de S203 y el límite H2 de abajo. Prueba:
+    # tests/test_r7c101_lance_tras_complemento_fallido_s208.py.
+    if not fallo and any(coleccion(g) not in colecciones_nrt for g in res):
         # CMR dio el producto estándar. S205: el Standard puede estar publicado a medias, pero sus huecos ya los completa
         # el NRT de CMR en _buscar_en_cmr (_unir_por_minuto); LANCE sigue sin consultarse cuando hay Standard.
         # LÍMITE CONOCIDO (verificador limpio S205, H2): si el Standard está a medias Y el NRT de CMR tampoco tiene la
