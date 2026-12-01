@@ -1101,19 +1101,23 @@ async function fetchJSON(url) {
 // entrega las cabeceras en 60 s, se corta y es una falla más de R4FEF-109 («sin respuesta en 60 s»; el resto monta). La
 // bajada del cuerpo NO tiene plazo: cada JSON de historia completa pesa 16 a 18 MB (181 MB los 11 Tier A, en paralelo) y
 // a ~10 Mbit/s una bajada viva pasa de 60 s. Sólo display. Prueba: tests/test_tablero_carga_colgada_r7c105_s208.py
-const PLAZO_RESPUESTA_MS = 60000, FALLA_PLAZO = "sin respuesta en 60 s";
-async function fetchConPlazo(url) {   // R7C-105: plazo sólo hasta las cabeceras; la bajada del cuerpo sigue sin plazo
+// H1 del verificador del PR #1171 (S208): el reloj parte al llamar a fetch y cuenta también la espera en la cola del
+// navegador. Con HTTP/1.1 (6 conexiones por host, posible tras un proxy) la carga de historia completa deja lecturas en
+// cola detrás de cuerpos de 16 a 18 MB y 60 s las cortaba aunque iban a llegar. Por eso las lecturas de una carga de
+// historia completa (`full`) esperan las cabeceras hasta 300 s; las livianas (_recent, MIROVA, sombra, sondeo), 60 s.
+const PLAZO_RESPUESTA_MS = 60000, PLAZO_HISTORIA_MS = 300000, FALLA_PLAZO = "sin respuesta en 60 s";
+async function fetchConPlazo(url, ms = PLAZO_RESPUESTA_MS) {   // R7C-105: plazo sólo hasta las cabeceras; la bajada del cuerpo sigue sin plazo
   if (typeof AbortController === "undefined") return fetch(url);
-  const c = new AbortController(), t = setTimeout(() => c.abort(), PLAZO_RESPUESTA_MS);   // no AbortSignal.timeout: no se puede soltar
+  const c = new AbortController(), t = setTimeout(() => c.abort(), ms);   // no AbortSignal.timeout: no se puede soltar
   try { return await fetch(url, { signal: c.signal }); } finally { clearTimeout(t); }
 }
-async function leerJSON(url) {
+async function leerJSON(url, ms = PLAZO_RESPUESTA_MS) {
   try {
-    const r = await fetchConPlazo(url);   // R7C-105: plazo de 60 s hasta las cabeceras; r.json() sin plazo
+    const r = await fetchConPlazo(url, ms);   // R7C-105: plazo de 60 s hasta las cabeceras; r.json() sin plazo
     if (!r.ok) return { datos: null, falla: "HTTP " + r.status };
     return { datos: await r.json(), falla: null };
   } catch (e) { return { datos: null, falla: e && e.name === "SyntaxError" ? "JSON ilegible"
-                                            : e && e.name === "AbortError" ? FALLA_PLAZO : "falla de red" }; }
+                                            : e && e.name === "AbortError" ? "sin respuesta en " + Math.round(ms / 1000) + " s" : "falla de red" }; }
 }
 
 // S77 F30 P3 — Galería imágenes MIROVA: índice global, cargado una vez.
@@ -1144,15 +1148,16 @@ async function loadVolcano(v, opts = {}) {
   // pages-deploy.yml saca las sombras del sitio (techo de 1 GB). No tienen refs de MIROVA ni ventana `_recent`.
   const sombra = v.fuente === "sombra_34";
   const suffix = full ? "" : "_recent";
+  const plazo = full ? PLAZO_HISTORIA_MS : PLAZO_RESPUESTA_MS;   // H1 del verificador del PR #1171: en historia completa todo va en cola
   // R4FEF-109: un archivo que no se lee afecta sólo a su volcán y a su capa (datos propios o MIROVA), y queda dicho en
   // `falla`. Si ya había una lectura buena (sondeo de 5 min), se conserva y la tarjeta avisa que no se pudo releer; si
   // no, el volcán queda sin datos y la tarjeta dice «no se pudo leer» (no «sin anomalía»). Nada de esto rechaza.
   const anterior = allData[v.name] || null;
   let [lp, lm] = sombra
-    ? [await leerJSON(SOMBRA_34_BASE + v.name + ".json"), { datos: null, falla: null }]
+    ? [await leerJSON(SOMBRA_34_BASE + v.name + ".json", plazo), { datos: null, falla: null }]
     : await Promise.all([
-    leerJSON(BASE_PATH + "data/mirova_equivalent/" + v.name + suffix + ".json"),
-    leerJSON(BASE_PATH + "data/mirova/" + v.name + ".json"),
+    leerJSON(BASE_PATH + "data/mirova_equivalent/" + v.name + suffix + ".json", plazo),
+    leerJSON(BASE_PATH + "data/mirova/" + v.name + ".json", plazo),
   ]);
   // Fallback robusto: deploy viejo sin `_recent` → usar el completo (nunca romper). La sombra no cae ahí: en
   // data/mirova_equivalent quedó de los 34 una semana de abril de 2026 (2.843 records del detector de entonces, sin marca de régimen, 476 con VRP > 0; F8-V201), que no es su estado.
@@ -5842,7 +5847,21 @@ async function aplicarPeriodo(p) {
 }
 
 // ── Init ──────────────────────────────────────────────────────────────────────
+// H2 del verificador del PR #1171 (S208). POR QUÉ: el encabezado arranca en «Cargando datos» (R7C-V203) y sólo la carga
+// lo pinta; si init() lanza antes (CDN de Chart.js o Leaflet bloqueado, una excepción al armar las tarjetas), quedaba
+// «Cargando datos» para siempre y el turno creía que seguía cargando. Ahora dice que la carga falló, en rojo. Si el
+// encabezado ya se pintó, no se toca: muestra el estado de los datos. Prueba: tests/test_tablero_carga_colgada_r7c105_s208.py
 async function init() {
+  try { await iniciarTablero(); } catch (e) {
+    const dot = document.querySelector(".status-dot"), txt = document.getElementById("status-text");
+    if (dot && txt && /\bmon-cargando\b/.test(dot.className)) {
+      dot.className = "status-dot mon-stale"; txt.textContent = "No se pudo cargar el tablero";
+      txt.title = "La carga se interrumpió por un error (" + (e && e.message || e) + "). Recarga la página; si sigue, avisa.";
+    }
+    throw e;
+  }
+}
+async function iniciarTablero() {
   buildLegend();
   updateClock();
   setInterval(updateClock, 1000);

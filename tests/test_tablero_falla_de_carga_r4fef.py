@@ -131,6 +131,13 @@ function crearFetch(estado) {
           estado.setTimeout(() => estado.setTimeout(() => resolver(JSON.parse(txt)), 60000), 60000);
         }) };
       }
+      // S208 (H1 del verificador del PR #1171): cola del navegador. Las cabeceras llegan recién a los 90 s de reloj
+      // simulado (como una lectura de historia completa esperando una de 6 conexiones HTTP/1.1); después, cuerpo normal.
+      if (f.modo === 'cabeceras_tarde') return new Promise((resolver, rechazar) => {
+        const s = opciones && opciones.signal, c = cuerpo(u, estado);
+        if (s) { if (s.aborted) return rechazar(s.reason); s.addEventListener('abort', () => rechazar(s.reason)); }
+        estado.setTimeout(() => resolver(c == null ? r(404, 'Not Found') : r(200, c)), 90000);
+      });
       if (f.modo === 'cuelga') return new Promise((resolver, rechazar) => {
         const s = opciones && opciones.signal;
         if (!s) return;   // sin señal cuelga para siempre: el defecto
@@ -155,6 +162,7 @@ function cargarPagina(pagina, estado) {
   const L = new Proxy(function () {}, { get: (t, k) => (k === 'then' ? undefined : L), apply: () => L, construct: () => L });
   const intervalos = [];
   const temporizadores = new Map();   // S208 (R7C-105): setTimeout no dispara solo; el caso `colgado` adelanta el reloj
+  estado.reloj = 0;                    // S208: reloj virtual en ms desde la carga (lo adelanta el caso `colgado`)
   let idTemporizador = 0;
   const DateReal = Date;
   class DateFijo extends DateReal {
@@ -165,13 +173,13 @@ function cargarPagina(pagina, estado) {
   const errores = [];
   const ctx = {
     console: { log() {}, warn() {}, info() {}, debug() {}, error: (...a) => errores.push('console.error ' + a.map(String).join(' ')) },
-    document: doc, location: { search: '', pathname: '/frontend/' + pagina, hash: '', href: 'http://localhost/frontend/' + pagina },
+    document: doc, location: { search: estado.search || '', pathname: '/frontend/' + pagina, hash: '', href: 'http://localhost/frontend/' + pagina },
     history: { replaceState() {}, pushState() {} }, navigator: { userAgent: 'node', clipboard: { writeText: async () => {} } },
     localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
     sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} },
     fetch: crearFetch(estado), Chart, L,
     requestAnimationFrame: f => { try { f(); } catch (e) {} return 1; }, cancelAnimationFrame() {},
-    setTimeout: (f, ms) => { temporizadores.set(++idTemporizador, { f, ms: ms || 0 }); return idTemporizador; },
+    setTimeout: (f, ms) => { temporizadores.set(++idTemporizador, { f, ms: ms || 0, vence: estado.reloj + (ms || 0) }); return idTemporizador; },
     clearTimeout: id => { temporizadores.delete(id); },
     setInterval: (f, ms) => { intervalos.push({ f, ms }); return intervalos.length; }, clearInterval() {},
     getComputedStyle: () => ({ getPropertyValue: () => '' }),
@@ -215,25 +223,32 @@ const clase = cls => e => typeof e.className === 'string' && (' ' + e.className 
 
 async function pagina(caso) {
   const estado = { fallas: caso.fallas || [], cobertura: caso.cobertura || {}, peticiones: [], ahora: AHORA,
-                  edadSombraH: caso.edadSombraH, abort: caso.abort };
+                  edadSombraH: caso.edadSombraH, abort: caso.abort, search: caso.search };
   const P = cargarPagina(caso.pagina, estado);
+  // S208 (H2 del verificador del PR #1171): `romper` reemplaza una función de la página por una que lanza, para ver qué
+  // queda en el encabezado si la carga muere antes de pintarlo.
+  if (caso.romper) P.ev(caso.romper + ' = function () { throw new Error("roto a propósito por la prueba"); };');
   let rechazo = null, termino = false, durante = null;
   const pInit = Promise.resolve().then(() => P.ev('init()'))
     .then(() => { termino = true; }, e => { termino = true; rechazo = String(e).slice(0, 160); });
   await flush();
   if (caso.colgado) {
-    // S208 (R7C-105): con un archivo colgado, mirar la página antes del plazo y después de adelantar el reloj. Sólo se
-    // disparan los temporizadores de exactamente 60 s (el plazo de lectura); con el código sin plazo no hay ninguno, la
-    // carga no termina y la página queda como la ve el turno.
+    // S208 (R7C-105): con un archivo colgado, mirar la página antes del plazo y después adelantar un reloj virtual: se
+    // dispara, en orden de vencimiento, el temporizador más próximo de 30 s o más (los plazos de lectura y los del fetch
+    // simulado; los cortos de la página no). Con el código sin plazo no hay ninguno: la carga no termina y la página
+    // queda como la ve el turno. `tFin` es el reloj virtual al terminar la carga (dice qué plazo actuó).
     durante = { termino, semaforo: P.doc.getElementById('status-text').textContent,
                 punto: P.doc.getElementById('__status_dot').className };
-    for (let i = 0; i < 6 && !termino; i++) {
-      const vencidos = [...P.temporizadores].filter(([, t]) => t.ms === 60000);
-      for (const [id, t] of vencidos) { P.temporizadores.delete(id); try { t.f(); } catch (e) {} }
+    for (let i = 0; i < 400 && !termino; i++) {
+      const largos = [...P.temporizadores].filter(([, t]) => t.ms >= 30000).sort((a, b) => a[1].vence - b[1].vence);
+      if (!largos.length || largos[0][1].vence > 900000) break;
+      const [id, t] = largos[0];
+      P.temporizadores.delete(id); estado.reloj = t.vence;
+      try { t.f(); } catch (e) {}
       await flush();
     }
   } else await pInit;
-  const out = { rechazo, termino, durante, errores: P.errores.filter(x => !/console\.error/.test(x)), sueltos: RECHAZOS.splice(0) };
+  const out = { rechazo, termino, durante, tFin: termino ? estado.reloj : null, errores: P.errores.filter(x => !/console\.error/.test(x)), sueltos: RECHAZOS.splice(0) };
   const leer = () => {
     const grid = P.doc.getElementById(caso.grid);
     // S205: en index.html los 32 preliminares van en su propio bloque plegable (volcano-grid-34); se cuentan las dos

@@ -23,6 +23,13 @@ y un fetch que no responde nunca para los archivos de Llaima, salvo que la seña
     ~10 Mbit/s pasa de 60 s sin que nada esté colgado. El plazo cubre sólo la espera de las cabeceras: las tres páginas
     montan Llaima con datos y sin aviso de falla. Con un plazo total (AbortSignal.timeout, la primera versión de esta
     rama, 63d3bddf5) este caso cae.
+(6) Cola del navegador (H1 del verificador del PR #1171): con período largo (?dias=365) index.html y mosaico.html bajan
+    la historia completa en paralelo; si todas las lecturas reciben cabeceras recién a los 90 s, montan con datos (plazo
+    de 300 s para la historia completa). Un archivo colgado en esa carga se corta a los 300 s; uno liviano, a los 60 s
+    (`tFin`, reloj virtual al terminar la carga). Con 7933f7755 (60 s para todo) el caso de la cola cae.
+(7) H2 del mismo verificador: si init() lanza antes de pintar el encabezado (se fuerza reemplazando buildCards o
+    renderMosaico por una función que lanza), index.html dice «No se pudo cargar el tablero» con el punto rojo y
+    mosaico.html deja de decir «Cargando…». Con 7933f7755 quedaban en «Cargando datos» y «Cargando…».
 
 LAS DOS PREGUNTAS DEL INSTRUMENTO. (1) ¿Fallaría con el código de antes? Sí: con frontend/ de origin/main 1d4cb57a4,
 index.html y mosaico.html quedan con 0 tarjetas, diario.html con 6 y el encabezado dice «Sistema Operativo» antes y
@@ -123,3 +130,62 @@ def test_bajada_lenta_pero_viva_no_se_corta(r, caso, tarjetas):
     assert "no se pudo" not in llaima and "no cargó" not in llaima and "sin datos en este tablero" not in llaima, llaima
     if caso == "index_lento":
         assert c["semaforo"] == "Sistema Operativo", c["semaforo"]
+
+
+# ── Ajuste tras el verificador del PR #1171 (S208): H1 (cola del navegador) y H2 (init que lanza) ───────────────────
+# H1 (gravedad 3): el reloj parte al llamar a fetch y cuenta la espera en la cola del navegador. Con HTTP/1.1 (6
+# conexiones por host) la historia completa (16 a 18 MB por archivo, en paralelo) deja lecturas en cola y 60 s las
+# cortaba aunque iban a llegar. Las cargas de historia completa esperan las cabeceras hasta 300 s. H2 (gravedad 2): si
+# init() lanza antes de pintar el encabezado, quedaba «Cargando datos» para siempre.
+
+COLA = [{"patron": r"(mirova_equivalent|data/mirova|sombra_34)/[^/?]+\.json", "modo": "cabeceras_tarde"}]
+HISTORIA = "?dias=365"   # fuera de la ventana liviana de 100 días: index y mosaico bajan la historia completa
+
+
+@pytest.fixture(scope="module")
+def h():
+    return _correr({
+        "index_cola": _index(COLA, colgado=True, search=HISTORIA),
+        "mosaico_cola": dict(pagina="mosaico.html", grid="mosaico", mirar=["Llaima"], fallas=COLA, colgado=True,
+                             search=HISTORIA),
+        "index_historia_cuelga": _index(CUELGA, colgado=True, search=HISTORIA),
+        "index_roto": _index(romper="buildCards"),
+        "mosaico_roto": dict(pagina="mosaico.html", grid="mosaico", mirar=["Llaima"], romper="renderMosaico"),
+    })
+
+
+def test_liviano_colgado_se_corta_a_los_60_s(r):
+    assert r["index_nativo"]["tFin"] == 60000, r["index_nativo"]["tFin"]
+    assert r["mosaico"]["tFin"] == 60000, r["mosaico"]["tFin"]
+
+
+@pytest.mark.parametrize("caso,tarjetas,t_fin", [("index_cola", 43, 90000), ("mosaico_cola", 11, 180000)])
+def test_historia_completa_en_cola_90_s_monta_con_datos(h, caso, tarjetas, t_fin):
+    """Todas las lecturas de la carga de historia completa reciben cabeceras a los 90 s: montan con datos, sin falla.
+    mosaico.html con período largo lee MIROVA y después el JSON completo (dos esperas seguidas de 90 s)."""
+    c = h[caso]
+    assert c["termino"] and c["rechazo"] is None, c
+    assert c["tFin"] == t_fin, c["tFin"]
+    assert c["tarjetas"] == tarjetas and c["conFalla"] == 0, (c["tarjetas"], c["conFalla"], c["porVolcan"]["Llaima"])
+    assert "no se pudo" not in c["porVolcan"]["Llaima"] and "sin datos en este tablero" not in c["porVolcan"]["Llaima"]
+
+
+def test_historia_completa_colgada_se_corta_a_los_300_s(h):
+    c = h["index_historia_cuelga"]
+    assert c["termino"] and c["tFin"] == 300000, (c["termino"], c["tFin"])
+    assert c["tarjetas"] == 43 and c["conFalla"] == 1
+    assert "sin datos: no se pudo leer su archivo (sin respuesta en 300 s" in c["porVolcan"]["Llaima"], c["porVolcan"]["Llaima"]
+    assert c["semaforo"] != "Sistema Operativo"
+
+
+def test_index_init_que_lanza_dice_que_la_carga_fallo(h):
+    c = h["index_roto"]
+    assert c["rechazo"] and "roto a propósito" in c["rechazo"], c["rechazo"]
+    assert c["semaforo"] == "No se pudo cargar el tablero", c["semaforo"]
+    assert c["punto"] == "status-dot mon-stale", c["punto"]
+
+
+def test_mosaico_init_que_lanza_dice_que_la_carga_fallo(h):
+    c = h["mosaico_roto"]
+    assert c["rechazo"] and "roto a propósito" in c["rechazo"], c["rechazo"]
+    assert "Cargando" not in c["cabecera"] and "No se pudo cargar el mosaico" in c["cabecera"], c["cabecera"]
