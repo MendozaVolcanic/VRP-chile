@@ -38,10 +38,12 @@ sistemas caen a lados distintos en las dos direcciones, como en VIIRS 750 (S190)
 - **B21 primaria es peor** (la banda 21 es más ruidosa: sube el umbral y apaga 9 alertas), lo que respalda la banda 22
   primaria de producción (D21).
 - **NRT contra Standard** (X): sólo 5 pasadas tienen todavía las dos versiones en CMR (el NRT dura ~7 días), sin
-  veredicto. Cambia poco en mediana (0,033), pero en una pasada «sólo vía» (2026-11-28 21:10) el margen baja de 1,21 a
-  0,95: cuando llegue el Standard, esa alerta puede desaparecer del tablero (efecto del reemplazo automático NRT por
-  Standard, ver el frente U de la ronda 8). En la pérdida del 30-nov 20:50 el Standard sube el margen de 0,77 a 0,88:
-  tampoco alcanza.
+  veredicto. Cambia poco en mediana (0,033), pero en una pasada «sólo vía» (2026-11-28 21:10) decide la alerta: lo
+  publicado es el Standard (margen 1,21, 16,45 MW) y con el NRT, que es lo que lee MIROVA, el margen es 0,95 y no
+  alerta, igual que MIROVA (RUTINA). Esa alerta «sólo vía» nació del reemplazo automático NRT por Standard del
+  2026-12-01 (insumo del frente U de la ronda 8, `reemplazos_tier_a.csv`), no del detector. [Corregido en S208: la
+  primera versión decía al revés, que el Standard bajaría el margen.] En la pérdida del 30-nov 20:50 (publicada con NRT)
+  el Standard sube el margen de 0,77 a 0,88: tampoco alcanza.
 
 ## Recomendación
 
