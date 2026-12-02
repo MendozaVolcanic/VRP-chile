@@ -21,14 +21,14 @@ Esta sección manda sobre lo de abajo, que queda como el cierre de la noche del 
 | Tokens | `CLAUDE.md` 39,9 a 24,5 mil caracteres (las 105 reglas A siguen; la historia en `docs/CLAUDE_HISTORIA.md`, sección S208) y copiado a `loop/activo`; `MEMORY.md` 18,5 a 8,7 mil (archivo `MEMORY_ARCHIVE_FEEDBACK_S124_S201.md`) | #1172; respaldo `D:\vrp-trabajo\temporales\s208\MEMORY_antes_recorte.md` |
 | Worktrees | sólo el canónico; quitados s207-licencia, s208-acta-r7, s208-l1b, s208-claude | `git worktree list` |
 | Ramas | 155 ramas locales integradas borradas con `-d`; quedan 382 (no integradas en `loop/activo`) | `D:\vrp-trabajo\temporales\s208\ramas_borradas.txt` |
-| Temporales en D: | inventario: **12,55 GB borrables** en 849 rutas (pytest y mutaciones 8,44; copias de git que están en el remoto 4,11), 1 enlace de directorio adentro; **sin borrar, espera el sí de Nicolás** | `D:\vrp-trabajo\temporales\s208\INVENTARIO_TEMPORALES.md`, `rutas_borrables.txt`, script `borrar_temporales.py --si` |
+| Temporales en D: | **borrados** con el sí de Nicolás tras una segunda revisión: 849 rutas (pytest, mutaciones y copias de git que están en el remoto); antes se rescataron 67 archivos útiles (260 KB, verificados por sha256) en `D:\vrp-trabajo\temporales\s208\rescatados\`. D: de 8,3 a 21 GB libres | `D:\vrp-trabajo\temporales\s208\revision2\INFORME.md` |
 | Disco | C: 14 GB, D: 8,5 GB | `df -h` |
 
 **Decisiones que esperan a Nicolás (reemplazan la §b de abajo donde se toquen):**
 
 | # | Pregunta | Recomendación |
 |---|---|---|
-| 1 | Borrar los 12,55 GB de temporales regenerables | **Sí**: correr `python D:\vrp-trabajo\temporales\s208\borrar_temporales.py --si` (quita primero el enlace de directorio, después las 849 rutas). Los 3,11 GB DUDOSOS no entran. |
+| 1 | Temporales | **Hecho** (2-dic ~17:30 UTC). Quedan 3,11 GB DUDOSOS sin tocar (`D:\vrp-trabajo\temporales\s208\rutas_dudosas_regenerables.txt`). |
 | 2 | Arreglo mínimo de `pipeline/store.py` para R8FU-101 y R8FU-114: rehusar el reemplazo NRT por Standard si borra una alerta medida con una escena no medida o si baja de la vía a K | **Sí, con A45** (tag defensivo, prueba que falle antes, verificador limpio). No cambia ninguna de las 1.391 transiciones reales de noviembre. Código propuesto en el VEREDICTO del frente U. |
 | 3 | Política R8FU-103: ¿el Standard debe reemplazar al NRT cuando MIROVA publica desde el NRT? | Decidir aparte; dos alertas aparecieron así en noviembre (Láscar 0,246 MW, Chillán 16,45 MW contra RUTINA). Opción conservadora: mantener lo publicado del NRT y guardar el Standard como versión alternativa. |
 | 4 | Desactivar plugins de cuenta sin uso (ventas, finanzas, legal, marketing, RR. HH., operaciones, producto) | Sí; se hace en claude.ai, Configuración, Plugins (Claude no puede). |
