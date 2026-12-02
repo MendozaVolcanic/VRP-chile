@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" /> <link rel="stylesheet" href="vista_volcan.css" /><!-- S180: tarjeta mínima y pestañas por sensor; en la misma línea para no correr las citas archivo:línea (guard G8) -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="periodo.js"></script><!-- S153: período (noche o rango) común a las tres vistas --> <script src="diurno.js"></script><!-- S193: qué pasada nuestra es diurna (MODIS de día) y su sol; misma línea por G8 -->
-<script src="cambio_detector.js"></script><!-- S153: marca de la fecha de adopción del detector K (aviso y línea vertical) --> <script>if (typeof CambioDetector === "undefined") console.error("VRP Chile: no cargó cambio_detector.js; los filtros de cirrus y campo difuso ocultan también los records de la vía «código MIROVA» (regla anterior a S173)");</script><!-- S173 S1 (VPR944-02): la exención de la vía cae a la regla anterior si el módulo no carga; esto lo dice en consola. Misma línea por el guard G8 --> <script src="cese_plataformas.js"></script><!-- S159: aviso del cese de Suomi NPP (NASA, 2026-11-02 13:00 UTC) y línea vertical; en la misma línea para no correr las citas archivo:línea del CLAUDE.md (guard G8) --> <script src="agua.js"></script><!-- S193: capa de cuerpos de agua y marca «pico sobre agua» (sólo display); misma línea por G8 --> <script src="cumbre.js"></script><!-- S194: marca «también hay calor en la cumbre» (sólo display); misma línea por G8 --> <script src="crater_no_medido.js"></script><!-- S194: marca «cráter no medido» (MIR perdida o saturada sobre el cráter; sólo display); misma línea por G8 --> <script src="miniaturas.js"></script><!-- S184: panel «Últimas 10 pasadas» (miniaturas por pasada); misma línea por el guard G8 --> <script src="cobertura.js"></script><!-- S199 (F6-112): pasadas no medidas (data/cobertura/; sólo display); misma línea por G8 --> <script src="descargas.js"></script><!-- S205: botones de descarga CSV de las tablas tal como se ven (sólo display); misma línea por G8 --> <script src="vista_grafico.js"></script><!-- S205: un solo panel de evolución con selector de ventana y «Ampliar» (sólo display); misma línea por G8 --> <script src="tabla_pasadas.js"></script><!-- S205: «Mostrar 20 más» al pie de «Últimas pasadas» (sólo display); misma línea por G8 --> <script src="grilla_preliminares.js"></script><!-- S205: los 32 preliminares en un bloque plegable con tarjetas compactas (sólo display); misma línea por G8 --> <script src="historia_34.js"></script><!-- S205: historia de los 32 a pedido (data/historia_34/, sólo display); misma línea por G8 -->
+<script src="cambio_detector.js"></script><!-- S153: marca de la fecha de adopción del detector K (aviso y línea vertical) --> <script>if (typeof CambioDetector === "undefined") console.error("VRP Chile: no cargó cambio_detector.js; los filtros de cirrus y campo difuso ocultan también los records de la vía «código MIROVA» (regla anterior a S173)");</script><!-- S173 S1 (VPR944-02): la exención de la vía cae a la regla anterior si el módulo no carga; esto lo dice en consola. Misma línea por el guard G8 --> <script src="cese_plataformas.js"></script><!-- S159: aviso del cese de Suomi NPP (NASA, 2026-11-02 13:00 UTC) y línea vertical; en la misma línea para no correr las citas archivo:línea del CLAUDE.md (guard G8) --> <script src="agua.js"></script><!-- S193: capa de cuerpos de agua y marca «pico sobre agua» (sólo display); misma línea por G8 --> <script src="cumbre.js"></script><!-- S194: marca «también hay calor en la cumbre» (sólo display); misma línea por G8 --> <script src="crater_no_medido.js"></script><!-- S194: marca «cráter no medido» (MIR perdida o saturada sobre el cráter; sólo display); misma línea por G8 --> <script src="miniaturas.js"></script><!-- S184: panel «Últimas 10 pasadas» (miniaturas por pasada); misma línea por el guard G8 --> <script src="cobertura.js"></script><!-- S199 (F6-112): pasadas no medidas (data/cobertura/; sólo display); misma línea por G8 --> <script src="descargas.js"></script><!-- S205: botones de descarga CSV de las tablas tal como se ven (sólo display); misma línea por G8 --> <script src="kmz_pixeles.js"></script><!-- S209: KMZ de los píxeles alertados para Google Earth (sólo display); misma línea por G8 --> <script src="vista_grafico.js"></script><!-- S205: un solo panel de evolución con selector de ventana y «Ampliar» (sólo display); misma línea por G8 --> <script src="tabla_pasadas.js"></script><!-- S205: «Mostrar 20 más» al pie de «Últimas pasadas» (sólo display); misma línea por G8 --> <script src="grilla_preliminares.js"></script><!-- S205: los 32 preliminares en un bloque plegable con tarjetas compactas (sólo display); misma línea por G8 --> <script src="historia_34.js"></script><!-- S205: historia de los 32 a pedido (data/historia_34/, sólo display); misma línea por G8 -->
   <style>
     .rango-ctl { display:inline-flex; gap:4px; align-items:center; }
     .rango-ctl[hidden] { display:none; }
@@ -3902,6 +3902,9 @@ function renderDetail() {
   const notaMed = el("div", "pixeles-nota");
   notaMed.id = "pixeles-medidos-nota";
   mapaHost.appendChild(notaMed);
+  const kmzHost = el("div", "pixeles-kmz");   // S209: botones del KMZ de los píxeles (los arma el mapa al dibujarse)
+  kmzHost.id = "pixeles-kmz";
+  mapaHost.appendChild(kmzHost);
 
   const mapDiv = el("div", "map-container");
   mapDiv.id = "hotspot-map";
@@ -4280,8 +4283,11 @@ function renderDetail() {
         Math.round(m.fraccion * 100) + " % de su celda): de noche un lago queda más tibio que la roca, así que revisa si es el " +
         "lago o un foco; no es un descarte, una erupción también puede empezar en el agua." : "");
     };
+    let pasadaMedida = null, botonKmzPasada = null;   // S209: la pasada que muestra la capa, para «KMZ de esta pasada»
     const medir = (r) => {
       medidosLayer.clearLayers();
+      pasadaMedida = r || null;
+      if (botonKmzPasada) botonKmzPasada.disabled = !(r && (r.anomaly_pixels || []).length);
       const nota = document.getElementById("pixeles-medidos-nota");
       if (!r) { if (nota) nota.textContent = "Píxeles medidos: no hay pasadas con detección en este período y sensor."; return null; }
       const pm = pixelesMedidos(r);
@@ -4321,6 +4327,41 @@ function renderDetail() {
       return caja.length ? L.latLngBounds(caja) : null;
     };
     window._mapRefs.medir = medir;   // devuelve el recuadro de los píxeles, para encuadrarlos al tocar una fila
+    // S209 (Nicolás, 2026-12-02: «necesitamos tener kmz para descargar de los pixeles de las anomalias»). POR QUÉ: el turno
+    // de OVDAS abre en Google Earth, sobre la topografía, los píxeles que alertaron. «Esta pasada» es la que muestra la capa
+    // «Píxeles medidos»; «el período», las pasadas con detección que dibuja este mapa (período y sensor elegidos), con el
+    // mismo tope de píxeles por pasada que la capa y un tope total para que el archivo se abra. Sólo display: el VRP es el
+    // de la tabla (eqVrp) y la geometría la arma frontend/kmz_pixeles.js. Guard: tests/test_tablero_kmz_pixeles_s209.py
+    const kmzHost = document.getElementById("pixeles-kmz");
+    if (kmzHost && typeof KmzPixeles !== "undefined") {
+      const TOPE_KMZ_PIXELES = 30000;
+      const aPasada = (r) => { const pm = pixelesMedidos(r); return { record: r, pixeles: pm.pixeles, vrpMw: eqVrp(r), via: pm.via, ladoKm: pm.ladoKm }; };
+      const opcionesKmz = () => ({ volcan: { name: v.name, label: v.display || v.name, lat: v.lat, lon: v.lon },
+                                   generado: new Date().toISOString().slice(0, 16).replace("T", " ") + " UTC" });
+      const botonKmz = (texto, titulo, alClic) => {
+        const b = el("button", "btn-kmz"); b.type = "button"; b.textContent = texto; b.title = titulo;
+        b.addEventListener("click", alClic); kmzHost.appendChild(b); return b;
+      };
+      const conPixeles = hotspots.filter(r => (r.anomaly_pixels || []).length).reverse();   // la más reciente primero
+      const delPeriodo = [];
+      let nPix = 0;
+      for (const r of conPixeles) {
+        const n = Math.min((r.anomaly_pixels || []).length, TOPE_PIXELES_MEDIDOS);
+        if (delPeriodo.length && nPix + n > TOPE_KMZ_PIXELES) break;
+        delPeriodo.push(r); nPix += n;
+      }
+      botonKmzPasada = botonKmz("⭳ KMZ de esta pasada",
+        "Bajar para Google Earth los píxeles alertados de la pasada que muestra la capa «Píxeles medidos»: un polígono por píxel, con su hora, sensor, temperatura de brillo, distancia al cráter y el VRP de la pasada.",
+        () => { if (pasadaMedida) KmzPixeles.bajar(KmzPixeles.kmz([aPasada(pasadaMedida)], opcionesKmz()),
+                                                    KmzPixeles.nombreArchivo(v.display || v.name, "pasada", pasadaMedida.datetime_utc)); });
+      botonKmzPasada.disabled = !(pasadaMedida && (pasadaMedida.anomaly_pixels || []).length);
+      const bPeriodo = botonKmz("⭳ KMZ del período (" + delPeriodo.length + " pasada" + (delPeriodo.length === 1 ? "" : "s") +
+                                (delPeriodo.length < conPixeles.length ? " más recientes de " + conPixeles.length : "") + ")",
+        "Bajar para Google Earth los píxeles alertados de todas las pasadas con detección que dibuja este mapa (período y sensor elegidos), una carpeta por pasada con su hora: la barra de tiempo de Google Earth las recorre.",
+        () => KmzPixeles.bajar(KmzPixeles.kmz(delPeriodo.map(aPasada), opcionesKmz()),
+                               KmzPixeles.nombreArchivo(v.display || v.name, "periodo", new Date().toISOString())));
+      bPeriodo.disabled = !delPeriodo.length;
+    }
     medir(hotspots.length ? hotspots[hotspots.length - 1] : null);
 
     // Fit bounds to show all hotspots + volcano

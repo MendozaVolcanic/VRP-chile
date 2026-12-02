@@ -1,0 +1,263 @@
+// FICHA (Resolución CPLT N°372): módulo de presentación del tablero de VRP Chile. No detecta, no clasifica ni cambia
+// ningún valor publicado: arma un KMZ con los píxeles que el mapa del volcán ya dibuja (capa «Píxeles medidos»).
+//
+// POR QUÉ (pedido de Nicolás, 2026-12-02, S209: «necesitamos tener kmz para descargar de los pixeles de las anomalias»).
+// El turno de OVDAS quiere ver en Google Earth, sobre la topografía, qué terreno cubrió cada píxel que alertó: un flujo,
+// una fumarola, un lago tibio, un incendio en la ladera. MIROVA publica un KMZ por volcán; el nuestro lleva un polígono
+// por píxel alertado de cada pasada, con su hora, sensor, temperatura de brillo, distancia al cráter y el VRP de la
+// pasada que muestra el tablero.
+//
+// QUÉ ES UN PÍXEL AQUÍ. La vía «código MIROVA» no mide en la geometría de barrido del satélite: interpola cada gránulo a
+// la grilla UTM fija de MIROVA del volcán (pipeline/grillas_mirova.yaml; celdas de 1000 m en MODIS, 750 m en VIIRS 750
+// y 375 m en VIIRS 375) y guarda en `anomaly_pixels` el centro de cada celda alertada. La celda es un cuadrado de la
+// grilla UTM, y la grilla UTM está girada respecto del norte geográfico por la convergencia de meridianos (1 a 2 grados
+// en Chile, más lejos del meridiano central de la zona): sin ese giro una esquina de 1 km se corre unos 15 m. Aquí el
+// cuadrado se arma con esa convergencia, el factor de escala de UTM y los radios del elipsoide WGS84; reproduce a menos
+// de 0,5 m las esquinas que da pyproj (tests/test_tablero_kmz_pixeles_s209.py). En los records del detector anterior
+// (K, sin la vía), el píxel es el de barrido: se dibuja el tamaño nominal en el nadir, sin girar, y el KMZ lo dice.
+//
+// LO QUE EL RECORD NO TRAE: el VRP de cada píxel. El VRP de una pasada es la suma sobre los alertados; el KMZ da esa
+// suma (la que muestra el tablero) en cada polígono, y el VRP del píxel sólo si algún record lo trae (`vrp_mw`).
+
+(function (raiz) {
+  "use strict";
+
+  const A_WGS84 = 6378137.0, E2_WGS84 = 6.69437999014e-3, K0_UTM = 0.9996;
+  const RAD = Math.PI / 180;
+
+  // Zona UTM estándar por longitud. La grilla de cada volcán usa la zona de su punto de referencia (prueba en los 45);
+  // se pide con la longitud del volcán, no la del píxel, porque una grilla puede cruzar el borde de zona (-72°).
+  function zonaUtm(lon) { return Math.floor((lon + 180) / 6) + 1; }
+  function meridianoCentral(zona) { return zona * 6 - 183; }
+
+  // Convergencia de meridianos (radianes): ángulo entre el norte de la grilla UTM y el norte geográfico.
+  function convergenciaRad(lat, lon, lon0) {
+    return Math.atan(Math.tan((lon - lon0) * RAD) * Math.sin(lat * RAD));
+  }
+
+  // Anillo cerrado [[lon, lat] x 5] del cuadrado de lado `ladoM` centrado en (lat, lon). Con `girar`, los lados siguen la
+  // grilla UTM de meridiano central lon0 (celda de la vía); sin él, norte-sur y este-oeste (píxel nominal).
+  function esquinasCelda(lat, lon, ladoM, lon0, girar) {
+    const h = ladoM / 2;
+    const s2 = Math.sin(lat * RAD) ** 2;
+    const m = A_WGS84 * (1 - E2_WGS84) / Math.pow(1 - E2_WGS84 * s2, 1.5);   // radio meridiano
+    const n = A_WGS84 / Math.sqrt(1 - E2_WGS84 * s2);                         // radio del primer vertical
+    const cosLat = Math.cos(lat * RAD);
+    let g = 0, k = 1;
+    if (girar) {
+      g = convergenciaRad(lat, lon, lon0);
+      const dl = (lon - lon0) * RAD * cosLat;
+      k = K0_UTM * (1 + dl * dl / 2);   // metros de grilla por metro verdadero
+    }
+    const cg = Math.cos(g), sg = Math.sin(g);
+    const anillo = [[-h, -h], [h, -h], [h, h], [-h, h]].map(([gx, gy]) => {
+      // El norte de la grilla queda girado en +g respecto del geográfico (signo fijado contra pyproj en la prueba).
+      const e = (gx * cg + gy * sg) / k, nn = (-gx * sg + gy * cg) / k;
+      return [lon + (e / (n * cosLat)) / RAD, lat + (nn / m) / RAD];
+    });
+    anillo.push(anillo[0]);
+    return anillo;
+  }
+
+  // Color por temperatura de brillo: los mismos cortes y colores que colorPorBT de index.html (escala de lectura, no
+  // un umbral del detector). KML escribe aabbggrr; relleno con la opacidad de la capa del mapa (0,55).
+  const CLASES_BT = [
+    { id: "bt-bajo-300", hasta: 300, rgb: "fff176", texto: "bajo 27 °C" },
+    { id: "bt-bajo-330", hasta: 330, rgb: "ffb74d", texto: "27 a 57 °C" },
+    { id: "bt-bajo-360", hasta: 360, rgb: "ff7043", texto: "57 a 87 °C" },
+    { id: "bt-sobre-360", hasta: Infinity, rgb: "d50000", texto: "sobre 87 °C" },
+  ];
+  const CLASE_SIN_BT = { id: "bt-sin-dato", rgb: "9e9e9e", texto: "sin dato" };
+  function claseBt(btK) {
+    if (!Number.isFinite(btK)) return CLASE_SIN_BT;
+    return CLASES_BT.find(c => btK < c.hasta);
+  }
+  function colorKml(rgb, alfa) { return alfa + rgb.slice(4, 6) + rgb.slice(2, 4) + rgb.slice(0, 2); }
+
+  function xml(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+  }
+  const num = (v, d) => Number.isFinite(v) ? v.toFixed(d) : "";
+
+  function satelite(sensor) {
+    const s = String(sensor || "").toUpperCase();
+    if (s.includes("TERRA")) return "Terra";
+    if (s.includes("AQUA")) return "Aqua";
+    if (s.includes("NOAA20")) return "NOAA-20";
+    if (s.includes("NOAA21")) return "NOAA-21";
+    if (s.includes("SNPP")) return "Suomi NPP";
+    return "";
+  }
+  function instrumento(sensor, ladoKm) {
+    if (String(sensor || "").toUpperCase().includes("MODIS")) return "MODIS (1 km)";
+    return ladoKm >= 0.7 ? "VIIRS banda M (750 m)" : "VIIRS banda I (375 m)";
+  }
+  function cuandoKml(datetimeUtc) {   // "2026-12-02 08:25" -> "2026-12-02T08:25:00Z"
+    const t = String(datetimeUtc || "").trim().replace(" ", "T");
+    return /T\d\d:\d\d$/.test(t) ? t + ":00Z" : (/T\d\d:\d\d:\d\d$/.test(t) ? t + "Z" : t);
+  }
+
+  // pasadas: [{record, vrpMw (el VRP que muestra el tablero), via (celda de la grilla de MIROVA), ladoKm}]
+  // opciones: {volcan: {name, label, lat, lon}, generado: texto con la hora en que se bajó}
+  function kml(pasadas, opciones) {
+    const v = (opciones && opciones.volcan) || {};
+    const nombreV = v.label || v.name || "volcán";
+    const lon0 = meridianoCentral(zonaUtm(Number(v.lon)));
+    const out = [];
+    out.push('<?xml version="1.0" encoding="UTF-8"?>');
+    out.push('<kml xmlns="http://www.opengis.net/kml/2.2">');
+    out.push("<Document>");
+    out.push("<name>" + xml("VRP Chile, " + nombreV + ", píxeles alertados") + "</name>");
+    out.push("<description>" + xml(
+      "Un polígono por píxel alertado de cada pasada, los mismos que dibuja la capa «Píxeles medidos» del tablero de VRP " +
+      "Chile. Cada píxel de la vía «código MIROVA» es una celda de la grilla UTM fija de MIROVA del volcán (1000 m MODIS, " +
+      "750 m VIIRS banda M, 375 m VIIRS banda I). El VRP es el de la pasada que muestra el tablero (en la vía, la suma de " +
+      "sus píxeles alertados); el registro " +
+      "no guarda el VRP de cada píxel. La distancia es al centro de la celda del cráter. Color: temperatura de brillo " +
+      "en el infrarrojo medio. Generado " + ((opciones && opciones.generado) || "") + ".") + "</description>");
+    for (const c of CLASES_BT.concat([CLASE_SIN_BT])) {
+      out.push('<Style id="' + c.id + '"><LineStyle><color>ffffffff</color><width>1</width></LineStyle>' +
+               "<PolyStyle><color>" + colorKml(c.rgb, "8c") + "</color></PolyStyle></Style>");
+    }
+    out.push('<Style id="crater"><IconStyle><scale>1.1</scale><Icon><href>' +
+             "http://maps.google.com/mapfiles/kml/shapes/volcano.png</href></Icon></IconStyle></Style>");
+    if (Number.isFinite(Number(v.lat)) && Number.isFinite(Number(v.lon))) {
+      out.push('<Placemark><name>' + xml(nombreV) + "</name><styleUrl>#crater</styleUrl>" +
+               "<description>" + xml("Centro de referencia del volcán en el tablero.") + "</description>" +
+               "<Point><coordinates>" + Number(v.lon) + "," + Number(v.lat) + ",0</coordinates></Point></Placemark>");
+    }
+    for (const p of pasadas || []) {
+      const r = p.record || {};
+      const valido = x => x && Number.isFinite(x.lat) && Number.isFinite(x.lon);
+      const todos = (r.anomaly_pixels || []).filter(valido);
+      // Los que dibuja la capa (con su tope de píxeles por pasada); el total de la pasada se informa aparte.
+      const pix = Array.isArray(p.pixeles) ? p.pixeles.filter(valido) : todos;
+      const nTotal = todos.length;
+      const ladoKm = Number.isFinite(p.ladoKm) ? p.ladoKm : 1;
+      const ladoM = Math.round(ladoKm * 1000);
+      const via = !!p.via;
+      const sat = satelite(r.sensor);
+      const vrp = Number.isFinite(p.vrpMw) ? p.vrpMw : r.vrp_mw;
+      const tituloPasada = (r.datetime_utc || "") + " UTC, " + instrumento(r.sensor, ladoKm) + (sat ? ", " + sat : "") +
+        ", " + num(vrp, 3) + " MW, " + nTotal + " píxel" + (nTotal === 1 ? "" : "es") +
+        (pix.length < nTotal ? " (se incluyen " + pix.length + ")" : "");
+      out.push("<Folder><name>" + xml(tituloPasada) + "</name>");
+      out.push("<TimeStamp><when>" + xml(cuandoKml(r.datetime_utc)) + "</when></TimeStamp>");
+      pix.forEach((px, i) => {
+        const cl = claseBt(px.bt_k);
+        const anillo = esquinasCelda(px.lat, px.lon, ladoM, lon0, via);
+        const datos = [
+          ["volcan", nombreV],
+          ["fecha_utc", r.datetime_utc],
+          ["sensor", r.sensor],
+          ["satelite", sat],
+          ["vrp_pasada_mw", num(vrp, 3)],
+          ["vrp_registro_mw", num(r.vrp_mw, 3)],
+          ["n_pixeles_pasada", String(nTotal)],
+          ["vrp_pixel_mw", num(px.vrp_mw, 3)],
+          ["bt_k", num(px.bt_k, 2)],
+          ["bt_c", num(Number.isFinite(px.bt_k) ? px.bt_k - 273.15 : NaN, 1)],
+          ["fondo_k", num(r.t_bg_k, 2)],
+          ["dist_crater_km", num(px.dist_km, 2)],
+          ["lat_centro", num(px.lat, 5)],
+          ["lon_centro", num(px.lon, 5)],
+          ["lado_celda_m", String(ladoM)],
+          ["celda", via ? "grilla UTM fija de MIROVA" : "píxel de barrido, tamaño nominal en el nadir"],
+          ["version_producto", r.product_version],
+          ["granulo", r.granule],
+          ["detector", via ? "vía código MIROVA" : "detector anterior (K)"],
+        ];
+        const descr = "Píxel alertado " + (i + 1) + " de " + nTotal + ". " + (r.datetime_utc || "") + " UTC, " +
+          (r.sensor || "") + ". Temperatura de brillo " + (Number.isFinite(px.bt_k) ? num(px.bt_k - 273.15, 1) + " °C" : "sin dato") +
+          ", a " + (Number.isFinite(px.dist_km) ? num(px.dist_km, 2) + " km" : "distancia sin dato") +
+          " del cráter. VRP de la pasada en el tablero: " + num(vrp, 3) + " MW; la pasada tiene " + nTotal +
+          " píxel" + (nTotal === 1 ? "" : "es") + " alertado" + (nTotal === 1 ? "" : "s") + "." +
+          (via ? "" : " Detector anterior (K): cuadro de tamaño nominal, no la celda real.");
+        out.push("<Placemark><name>" + xml((Number.isFinite(px.bt_k) ? num(px.bt_k - 273.15, 1) + " °C" : "sin BT") +
+                 ", " + num(px.dist_km, 2) + " km") + "</name>");
+        out.push("<description>" + xml(descr) + "</description>");
+        out.push("<TimeStamp><when>" + xml(cuandoKml(r.datetime_utc)) + "</when></TimeStamp>");
+        out.push("<styleUrl>#" + cl.id + "</styleUrl>");
+        out.push("<ExtendedData>" + datos.map(([k, val]) => '<Data name="' + k + '"><value>' + xml(val) +
+                 "</value></Data>").join("") + "</ExtendedData>");
+        out.push("<Polygon><tessellate>1</tessellate><outerBoundaryIs><LinearRing><coordinates>" +
+                 anillo.map(([lo, la]) => lo.toFixed(7) + "," + la.toFixed(7) + ",0").join(" ") +
+                 "</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>");
+      });
+      out.push("</Folder>");
+    }
+    out.push("</Document>");
+    out.push("</kml>");
+    return out.join("\n");
+  }
+
+  // ── KMZ: un zip sin compresión (método 0) con doc.kml, que Google Earth abre igual que uno comprimido ──────────────
+  let tablaCrc = null;
+  function crc32(bytes) {
+    if (!tablaCrc) {
+      tablaCrc = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+        tablaCrc[i] = c >>> 0;
+      }
+    }
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < bytes.length; i++) c = tablaCrc[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function utf8(texto) {
+    if (typeof TextEncoder !== "undefined") return new TextEncoder().encode(texto);
+    return Uint8Array.from(Buffer.from(texto, "utf8"));
+  }
+
+  function zipUnArchivo(nombre, datos) {
+    const nom = utf8(nombre), crc = crc32(datos), n = datos.length;
+    const local = new Uint8Array(30 + nom.length), central = new Uint8Array(46 + nom.length), fin = new Uint8Array(22);
+    const dl = new DataView(local.buffer), dc = new DataView(central.buffer), df = new DataView(fin.buffer);
+    // cabecera local: versión 2.0, bit 11 (nombre en UTF-8), método 0, fecha DOS 1980-01-01
+    dl.setUint32(0, 0x04034b50, true); dl.setUint16(4, 20, true); dl.setUint16(6, 0x0800, true); dl.setUint16(8, 0, true);
+    dl.setUint16(10, 0, true); dl.setUint16(12, 0x21, true); dl.setUint32(14, crc, true); dl.setUint32(18, n, true);
+    dl.setUint32(22, n, true); dl.setUint16(26, nom.length, true); dl.setUint16(28, 0, true); local.set(nom, 30);
+    dc.setUint32(0, 0x02014b50, true); dc.setUint16(4, 20, true); dc.setUint16(6, 20, true); dc.setUint16(8, 0x0800, true);
+    dc.setUint16(10, 0, true); dc.setUint16(12, 0, true); dc.setUint16(14, 0x21, true); dc.setUint32(16, crc, true);
+    dc.setUint32(20, n, true); dc.setUint32(24, n, true); dc.setUint16(28, nom.length, true); dc.setUint16(30, 0, true);
+    dc.setUint16(32, 0, true); dc.setUint16(34, 0, true); dc.setUint16(36, 0, true); dc.setUint32(38, 0, true);
+    dc.setUint32(42, 0, true); central.set(nom, 46);
+    const desdeCentral = local.length + n;
+    df.setUint32(0, 0x06054b50, true); df.setUint16(4, 0, true); df.setUint16(6, 0, true); df.setUint16(8, 1, true);
+    df.setUint16(10, 1, true); df.setUint32(12, central.length, true); df.setUint32(16, desdeCentral, true); df.setUint16(20, 0, true);
+    const zip = new Uint8Array(desdeCentral + central.length + fin.length);
+    zip.set(local, 0); zip.set(datos, local.length); zip.set(central, desdeCentral); zip.set(fin, desdeCentral + central.length);
+    return zip;
+  }
+
+  function kmz(pasadas, opciones) { return zipUnArchivo("doc.kml", utf8(kml(pasadas, opciones))); }
+
+  // VRP_<volcán>_<alcance>_<AAAAMMDD>_<HHMM>.kmz, sin tildes ni espacios (mismo criterio que descargas.js).
+  function nombreArchivo(volcan, alcance, fechaUtc) {
+    const limpio = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^A-Za-z0-9-]+/g, "_").replace(/^_+|_+$/g, "");
+    const m = String(fechaUtc || "").match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+    const sello = m ? m[1] + m[2] + m[3] + "_" + m[4] + m[5] : limpio(fechaUtc);
+    return ["VRP", limpio(volcan), limpio(alcance), sello].filter(Boolean).join("_") + ".kmz";
+  }
+
+  // ── Desde aquí, sólo navegador ──────────────────────────────────────────────────────────────────────────────────
+  function bajar(bytes, nombre) {
+    const blob = new Blob([bytes], { type: "application/vnd.google-earth.kmz" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = nombre;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+
+  const api = { zonaUtm, meridianoCentral, convergenciaRad, esquinasCelda, claseBt, kml, crc32, zipUnArchivo, kmz,
+                nombreArchivo };
+  if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
+  raiz.KmzPixeles = Object.assign(api, { bajar });
+})(typeof window !== "undefined" ? window : this);

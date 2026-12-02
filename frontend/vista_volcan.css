@@ -147,3 +147,9 @@ body.vg-sin-scroll { overflow: hidden; }
 /* S205: estado de la historia de los 32 (frontend/historia_34.js): «cargando historia…» o la falla, bajo el nombre. */
 .historia-34-estado { font-size: 0.72rem; color: var(--yellow); margin-top: 2px; }
 .historia-34-estado:empty { display: none; }
+/* S209: botones del KMZ de los píxeles, bajo la nota de «Píxeles medidos» */
+.pixeles-kmz { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 8px; }
+.pixeles-kmz .btn-kmz { background: #0f1a2a; color: #e0e7f0; border: 1px solid #1a3a5c; border-radius: 4px; padding: 4px 10px;
+  font-size: 0.78rem; cursor: pointer; }
+.pixeles-kmz .btn-kmz:hover:not(:disabled) { border-color: #58a6ff; }
+.pixeles-kmz .btn-kmz:disabled { opacity: 0.45; cursor: default; }
