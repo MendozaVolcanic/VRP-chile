@@ -64,6 +64,7 @@ def _node(tmp_path, pagina, nombres, cuerpo, previo=""):
 def test_diario_una_falla_de_carga_de_mirova_no_es_un_arreglo_vacio(tmp_path):
     previo = """
 const BASE_PATH = "";
+const PLAZO_RESPUESTA_MS = 60000;   // S208 (R7C-105): loadMirovaRef pide con fetchConPlazo(), que suelta su temporizador al llegar la respuesta
 let MODO = "ok";
 global.fetch = async (u) => {
   if (MODO === "red") throw new Error("sin red");
@@ -84,7 +85,7 @@ global.fetch = async (u) => {
   process.stdout.write(JSON.stringify(out));
 })();
 """
-    out = _node(tmp_path, "diario.html", ["loadMirovaRef"], cuerpo, previo)
+    out = _node(tmp_path, "diario.html", ["fetchConPlazo", "loadMirovaRef"], cuerpo, previo)
     # control: una carga buena da arreglo (con o sin alertas); la falla, null
     assert out == {"ok": 1, "vacio": 0, "404": None, "red": None, "roto": None}, out
 

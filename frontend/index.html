@@ -39,7 +39,7 @@
     .header-right { margin-left: auto; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }  /* S131 A11: en celular los enlaces se salían de pantalla */
     .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); animation: pulse 2s infinite; }
     .status-dot.mon-lagging { background: var(--yellow); box-shadow: 0 0 8px var(--yellow); }  /* S131 A1 */
-    .status-dot.mon-stale, .status-dot.mon-none { background: var(--red); box-shadow: 0 0 8px var(--red); animation: none; }  /* S190 F6-113: mon-none en la misma línea para no correr las citas archivo:línea (G8) */
+    .status-dot.mon-stale, .status-dot.mon-none { background: var(--red); box-shadow: 0 0 8px var(--red); animation: none; }  /* S190 F6-113: mon-none en la misma línea para no correr las citas archivo:línea (G8) */ .status-dot.mon-cargando { background: var(--muted); box-shadow: none; animation: none; } .status-dot.mon-cargando + #status-text { color: var(--muted); }  /* S208 (R7C-V203): encabezado neutro, sin verde, hasta que la carga lo pinte; misma línea por G8 */
     @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
     .status-label { font-size: 0.75rem; color: var(--green); display: flex; align-items: center; gap: 6px; }
     #updated-label { font-size: 0.72rem; color: var(--muted); }
@@ -412,8 +412,8 @@
   </div>
   <div class="header-right">
     <div class="status-label">
-      <div class="status-dot"></div>
-      <span id="status-text">Sistema Operativo</span>
+      <div class="status-dot mon-cargando"></div><!-- R7C-V203 (Codex ronda 7, S208). POR QUÉ: el texto fijo era «Sistema Operativo» con el punto verde pulsante, y el turno lo veía sobre una página vacía mientras cargaba (o si un archivo se colgaba). Arranca neutro; avisoFallasEncabezado lo pinta al terminar la carga. Prueba: tests/test_tablero_carga_colgada_r7c105_s208.py -->
+      <span id="status-text">Cargando datos</span>
     </div>
     <span id="utc-clock"></span>
     <span id="updated-label"></span>
@@ -643,7 +643,7 @@
     let a = null;
     try {
       const base = (typeof BASE_PATH === "string") ? BASE_PATH : "";
-      const r = await fetch(base + "data/audit_continuous/latest.json");
+      const r = await (typeof fetchConPlazo === "function" ? fetchConPlazo : fetch)(base + "data/audit_continuous/latest.json");   // R7C-105: con plazo, para que el cuadro no quede en «Cargando…» si la red no responde
       a = r.ok ? await r.json() : null;
     } catch (e) { a = null; }
     if (!a || !a.recall) {
@@ -1096,12 +1096,28 @@ async function fetchJSON(url) {
 // tablero quedaba con 0 de 43 tarjetas por un solo archivo (de un volcán, de MIROVA o de la sombra). Ahora el JSON se lee
 // dentro del try y se dice por qué no se pudo: {datos, falla}, con falla null si se leyó. Prueba:
 // tests/test_tablero_falla_de_carga_r4fef.py
-async function leerJSON(url) {
+// R7C-105 (auditoría externa con Codex, ronda 7, S208). POR QUÉ: `fetch` no tenía plazo; un archivo colgado (la red no
+// responde ni falla) retenía el Promise.all de la carga y el tablero quedaba sin ninguna tarjeta. Si el servidor no
+// entrega las cabeceras en 60 s, se corta y es una falla más de R4FEF-109 («sin respuesta en 60 s»; el resto monta). La
+// bajada del cuerpo NO tiene plazo: cada JSON de historia completa pesa 16 a 18 MB (181 MB los 11 Tier A, en paralelo) y
+// a ~10 Mbit/s una bajada viva pasa de 60 s. Sólo display. Prueba: tests/test_tablero_carga_colgada_r7c105_s208.py
+// H1 del verificador del PR #1171 (S208): el reloj parte al llamar a fetch y cuenta también la espera en la cola del
+// navegador. Con HTTP/1.1 (6 conexiones por host, posible tras un proxy) la carga de historia completa deja lecturas en
+// cola detrás de cuerpos de 16 a 18 MB y 60 s las cortaba aunque iban a llegar. Por eso las lecturas de una carga de
+// historia completa (`full`) esperan las cabeceras hasta 300 s; las livianas (_recent, MIROVA, sombra, sondeo), 60 s.
+const PLAZO_RESPUESTA_MS = 60000, PLAZO_HISTORIA_MS = 300000, FALLA_PLAZO = "sin respuesta en 60 s";
+async function fetchConPlazo(url, ms = PLAZO_RESPUESTA_MS) {   // R7C-105: plazo sólo hasta las cabeceras; la bajada del cuerpo sigue sin plazo
+  if (typeof AbortController === "undefined") return fetch(url);
+  const c = new AbortController(), t = setTimeout(() => c.abort(), ms);   // no AbortSignal.timeout: no se puede soltar
+  try { return await fetch(url, { signal: c.signal }); } finally { clearTimeout(t); }
+}
+async function leerJSON(url, ms = PLAZO_RESPUESTA_MS) {
   try {
-    const r = await fetch(url);
+    const r = await fetchConPlazo(url, ms);   // R7C-105: plazo de 60 s hasta las cabeceras; r.json() sin plazo
     if (!r.ok) return { datos: null, falla: "HTTP " + r.status };
     return { datos: await r.json(), falla: null };
-  } catch (e) { return { datos: null, falla: e && e.name === "SyntaxError" ? "JSON ilegible" : "falla de red" }; }
+  } catch (e) { return { datos: null, falla: e && e.name === "SyntaxError" ? "JSON ilegible"
+                                            : e && e.name === "AbortError" ? "sin respuesta en " + Math.round(ms / 1000) + " s" : "falla de red" }; }
 }
 
 // S77 F30 P3 — Galería imágenes MIROVA: índice global, cargado una vez.
@@ -1132,19 +1148,20 @@ async function loadVolcano(v, opts = {}) {
   // pages-deploy.yml saca las sombras del sitio (techo de 1 GB). No tienen refs de MIROVA ni ventana `_recent`.
   const sombra = v.fuente === "sombra_34";
   const suffix = full ? "" : "_recent";
+  const plazo = full ? PLAZO_HISTORIA_MS : PLAZO_RESPUESTA_MS;   // H1 del verificador del PR #1171: en historia completa todo va en cola
   // R4FEF-109: un archivo que no se lee afecta sólo a su volcán y a su capa (datos propios o MIROVA), y queda dicho en
   // `falla`. Si ya había una lectura buena (sondeo de 5 min), se conserva y la tarjeta avisa que no se pudo releer; si
   // no, el volcán queda sin datos y la tarjeta dice «no se pudo leer» (no «sin anomalía»). Nada de esto rechaza.
   const anterior = allData[v.name] || null;
   let [lp, lm] = sombra
-    ? [await leerJSON(SOMBRA_34_BASE + v.name + ".json"), { datos: null, falla: null }]
+    ? [await leerJSON(SOMBRA_34_BASE + v.name + ".json", plazo), { datos: null, falla: null }]
     : await Promise.all([
-    leerJSON(BASE_PATH + "data/mirova_equivalent/" + v.name + suffix + ".json"),
-    leerJSON(BASE_PATH + "data/mirova/" + v.name + ".json"),
+    leerJSON(BASE_PATH + "data/mirova_equivalent/" + v.name + suffix + ".json", plazo),
+    leerJSON(BASE_PATH + "data/mirova/" + v.name + ".json", plazo),
   ]);
   // Fallback robusto: deploy viejo sin `_recent` → usar el completo (nunca romper). La sombra no cae ahí: en
   // data/mirova_equivalent quedó de los 34 una semana de abril de 2026 (2.843 records del detector de entonces, sin marca de régimen, 476 con VRP > 0; F8-V201), que no es su estado.
-  if (!lp.datos && !full && !sombra) {
+  if (!lp.datos && !full && !sombra && lp.falla !== FALLA_PLAZO) {   // R7C-105: si el liviano no respondió, no esperar otros 60 s por el completo, de 5 a 10 veces más pesado
     const lc = await leerJSON(BASE_PATH + "data/mirova_equivalent/" + v.name + ".json");
     if (lc.datos) lp = lc;
   }
@@ -2773,7 +2790,7 @@ function textoFallaCarga(f) {
     (f.mirovaConservado ? ": se usa la lectura anterior" : ": la comparación con MIROVA queda sin dato"));
   return p.join("; ");
 }
-const TXT_FALLA_CARGA = "El tablero no pudo leer un archivo de este volcán (falta, llegó cortado o la red falló). No es " +
+const TXT_FALLA_CARGA = "El tablero no pudo leer un archivo de este volcán (falta, llegó cortado, no respondió en 60 s o la red falló). No es " +
   "«sin anomalía»: lo que no se leyó no se sabe. Se vuelve a intentar en la próxima consulta (cada 5 min); el resto de " +
   "los volcanes no se afecta. Sólo display: no cambia ninguna detección.";
 // Pinta el semáforo: la peor frescura de los Tier A (S131, S190) y, si faltó algún archivo (datos, MIROVA, sombra,
@@ -5830,7 +5847,21 @@ async function aplicarPeriodo(p) {
 }
 
 // ── Init ──────────────────────────────────────────────────────────────────────
+// H2 del verificador del PR #1171 (S208). POR QUÉ: el encabezado arranca en «Cargando datos» (R7C-V203) y sólo la carga
+// lo pinta; si init() lanza antes (CDN de Chart.js o Leaflet bloqueado, una excepción al armar las tarjetas), quedaba
+// «Cargando datos» para siempre y el turno creía que seguía cargando. Ahora dice que la carga falló, en rojo. Si el
+// encabezado ya se pintó, no se toca: muestra el estado de los datos. Prueba: tests/test_tablero_carga_colgada_r7c105_s208.py
 async function init() {
+  try { await iniciarTablero(); } catch (e) {
+    const dot = document.querySelector(".status-dot"), txt = document.getElementById("status-text");
+    if (dot && txt && /\bmon-cargando\b/.test(dot.className)) {
+      dot.className = "status-dot mon-stale"; txt.textContent = "No se pudo cargar el tablero";
+      txt.title = "La carga se interrumpió por un error (" + (e && e.message || e) + "). Recarga la página; si sigue, avisa.";
+    }
+    throw e;
+  }
+}
+async function iniciarTablero() {
   buildLegend();
   updateClock();
   setInterval(updateClock, 1000);

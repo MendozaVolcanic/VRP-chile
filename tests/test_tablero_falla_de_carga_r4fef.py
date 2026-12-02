@@ -112,7 +112,7 @@ function cuerpo(u, estado) {
   return null;
 }
 function crearFetch(estado) {
-  return async function fetch(url) {
+  return async function fetch(url, opciones) {
     const u = String(url);
     estado.peticiones.push(u.split('?')[0]);
     const r = (status, txt) => ({ ok: status >= 200 && status < 300, status, headers: { get: () => null },
@@ -120,6 +120,30 @@ function crearFetch(estado) {
     for (const f of estado.fallas) {
       if (!new RegExp(f.patron).test(u)) continue;
       if (f.modo === 'red') throw new TypeError('Failed to fetch');
+      // S208 (R7C-105): la red no responde ni falla. Como el fetch del navegador, sólo la señal de aborto lo corta, y
+      // rechaza con su motivo (TimeoutError con AbortSignal.timeout, AbortError con AbortController.abort()).
+      // S208 (ajuste R7C-105): cabeceras al instante y cuerpo que tarda 120 s de reloj simulado (dos vueltas de 60 s), como
+      // un JSON de historia completa de 16 a 18 MB en una conexión lenta pero viva. Si la señal se aborta, el cuerpo rechaza.
+      if (f.modo === 'cuerpo_lento') {
+        const s = opciones && opciones.signal, txt = cuerpo(u, estado);
+        return { ok: true, status: 200, headers: { get: () => null }, json: () => new Promise((resolver, rechazar) => {
+          if (s) { if (s.aborted) return rechazar(s.reason); s.addEventListener('abort', () => rechazar(s.reason)); }
+          estado.setTimeout(() => estado.setTimeout(() => resolver(JSON.parse(txt)), 60000), 60000);
+        }) };
+      }
+      // S208 (H1 del verificador del PR #1171): cola del navegador. Las cabeceras llegan recién a los 90 s de reloj
+      // simulado (como una lectura de historia completa esperando una de 6 conexiones HTTP/1.1); después, cuerpo normal.
+      if (f.modo === 'cabeceras_tarde') return new Promise((resolver, rechazar) => {
+        const s = opciones && opciones.signal, c = cuerpo(u, estado);
+        if (s) { if (s.aborted) return rechazar(s.reason); s.addEventListener('abort', () => rechazar(s.reason)); }
+        estado.setTimeout(() => resolver(c == null ? r(404, 'Not Found') : r(200, c)), 90000);
+      });
+      if (f.modo === 'cuelga') return new Promise((resolver, rechazar) => {
+        const s = opciones && opciones.signal;
+        if (!s) return;   // sin señal cuelga para siempre: el defecto
+        const cortar = () => rechazar(s.reason !== undefined ? s.reason : new DOMException('aborted', 'AbortError'));
+        if (s.aborted) cortar(); else s.addEventListener('abort', cortar);
+      });
       if (f.modo === '404') return r(404, 'Not Found');
       if (f.modo === 'cortado') { const c = cuerpo(u, estado) || '{"records": ['; return r(200, c.slice(0, Math.floor(c.length / 2))); }
     }
@@ -137,6 +161,9 @@ function cargarPagina(pagina, estado) {
   Chart.defaults = new Proxy({}, { get: (t, k) => (t[k] = t[k] || {}), set: () => true });
   const L = new Proxy(function () {}, { get: (t, k) => (k === 'then' ? undefined : L), apply: () => L, construct: () => L });
   const intervalos = [];
+  const temporizadores = new Map();   // S208 (R7C-105): setTimeout no dispara solo; el caso `colgado` adelanta el reloj
+  estado.reloj = 0;                    // S208: reloj virtual en ms desde la carga (lo adelanta el caso `colgado`)
+  let idTemporizador = 0;
   const DateReal = Date;
   class DateFijo extends DateReal {
     constructor(...a) { if (a.length === 0) super(estado.ahora); else super(...a); }
@@ -146,13 +173,14 @@ function cargarPagina(pagina, estado) {
   const errores = [];
   const ctx = {
     console: { log() {}, warn() {}, info() {}, debug() {}, error: (...a) => errores.push('console.error ' + a.map(String).join(' ')) },
-    document: doc, location: { search: '', pathname: '/frontend/' + pagina, hash: '', href: 'http://localhost/frontend/' + pagina },
+    document: doc, location: { search: estado.search || '', pathname: '/frontend/' + pagina, hash: '', href: 'http://localhost/frontend/' + pagina },
     history: { replaceState() {}, pushState() {} }, navigator: { userAgent: 'node', clipboard: { writeText: async () => {} } },
     localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
     sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} },
     fetch: crearFetch(estado), Chart, L,
     requestAnimationFrame: f => { try { f(); } catch (e) {} return 1; }, cancelAnimationFrame() {},
-    setTimeout: () => 1, clearTimeout() {},
+    setTimeout: (f, ms) => { temporizadores.set(++idTemporizador, { f, ms: ms || 0, vence: estado.reloj + (ms || 0) }); return idTemporizador; },
+    clearTimeout: id => { temporizadores.delete(id); },
     setInterval: (f, ms) => { intervalos.push({ f, ms }); return intervalos.length; }, clearInterval() {},
     getComputedStyle: () => ({ getPropertyValue: () => '' }),
     matchMedia: () => ({ matches: false, addEventListener() {}, addListener() {} }),
@@ -165,6 +193,16 @@ function cargarPagina(pagina, estado) {
   ctx.addEventListener = (t, f) => { (oyentes[t] = oyentes[t] || []).push(f); };
   ctx.dispatchEvent = e => { for (const f of oyentes[e.type] || []) f(e); return true; };
   ctx.window = ctx; ctx.self = ctx; ctx.globalThis = ctx;
+  estado.setTimeout = ctx.setTimeout;   // S208: el modo `cuerpo_lento` del fetch usa el mismo reloj
+  // S208 (R7C-105): `nativo` da AbortSignal.timeout (navegador actual); `respaldo`, sólo AbortController (navegador sin
+  // AbortSignal.timeout). Los dos cortan con el setTimeout de arriba, así el reloj lo controla el caso.
+  ctx.AbortController = AbortController;
+  ctx.AbortSignal = estado.abort === 'respaldo' ? {} : { timeout: ms => { const c = new AbortController();
+    ctx.setTimeout(() => c.abort(new DOMException('signal timed out', 'TimeoutError')), ms); return c.signal; } };
+  // El encabezado arranca con lo que trae el HTML fijo (lo que el turno ve mientras la página carga).
+  const textoFijo = /<span id="status-text">([^<]*)<\/span>/.exec(html), puntoFijo = /<div class="(status-dot[^"]*)"/.exec(html);
+  if (textoFijo) doc.getElementById('status-text').textContent = textoFijo[1];
+  if (puntoFijo) doc.getElementById('__status_dot').className = puntoFijo[1];
   vm.createContext(ctx);
   const re = /<script(\s[^>]*)?>([\s\S]*?)<\/script>/g;
   let m;
@@ -177,7 +215,7 @@ function cargarPagina(pagina, estado) {
     const sinArranque = codigo.replace(/document\.addEventListener\("DOMContentLoaded", init\);/, '').replace(/^init\(\);$/m, '');
     try { vm.runInContext(sinArranque, ctx, { filename: nombre }); } catch (e) { errores.push(nombre + ': ' + String(e)); }
   }
-  return { ctx, doc, intervalos, errores, ev: c => vm.runInContext(c, ctx) };
+  return { ctx, doc, intervalos, temporizadores, errores, ev: c => vm.runInContext(c, ctx) };
 }
 const flush = async (n = 80) => { for (let i = 0; i < n; i++) await new Promise(r => setImmediate(r)); };
 function buscar(e, pred, out = []) { if (!e) return out; if (pred(e)) out.push(e); for (const c of e.children || []) buscar(c, pred, out); return out; }
@@ -185,12 +223,32 @@ const clase = cls => e => typeof e.className === 'string' && (' ' + e.className 
 
 async function pagina(caso) {
   const estado = { fallas: caso.fallas || [], cobertura: caso.cobertura || {}, peticiones: [], ahora: AHORA,
-                  edadSombraH: caso.edadSombraH };
+                  edadSombraH: caso.edadSombraH, abort: caso.abort, search: caso.search };
   const P = cargarPagina(caso.pagina, estado);
-  let rechazo = null;
-  try { await P.ev('init()'); } catch (e) { rechazo = String(e).slice(0, 160); }
+  // S208 (H2 del verificador del PR #1171): `romper` reemplaza una función de la página por una que lanza, para ver qué
+  // queda en el encabezado si la carga muere antes de pintarlo.
+  if (caso.romper) P.ev(caso.romper + ' = function () { throw new Error("roto a propósito por la prueba"); };');
+  let rechazo = null, termino = false, durante = null;
+  const pInit = Promise.resolve().then(() => P.ev('init()'))
+    .then(() => { termino = true; }, e => { termino = true; rechazo = String(e).slice(0, 160); });
   await flush();
-  const out = { rechazo, errores: P.errores.filter(x => !/console\.error/.test(x)), sueltos: RECHAZOS.splice(0) };
+  if (caso.colgado) {
+    // S208 (R7C-105): con un archivo colgado, mirar la página antes del plazo y después adelantar un reloj virtual: se
+    // dispara, en orden de vencimiento, el temporizador más próximo de 30 s o más (los plazos de lectura y los del fetch
+    // simulado; los cortos de la página no). Con el código sin plazo no hay ninguno: la carga no termina y la página
+    // queda como la ve el turno. `tFin` es el reloj virtual al terminar la carga (dice qué plazo actuó).
+    durante = { termino, semaforo: P.doc.getElementById('status-text').textContent,
+                punto: P.doc.getElementById('__status_dot').className };
+    for (let i = 0; i < 400 && !termino; i++) {
+      const largos = [...P.temporizadores].filter(([, t]) => t.ms >= 30000).sort((a, b) => a[1].vence - b[1].vence);
+      if (!largos.length || largos[0][1].vence > 900000) break;
+      const [id, t] = largos[0];
+      P.temporizadores.delete(id); estado.reloj = t.vence;
+      try { t.f(); } catch (e) {}
+      await flush();
+    }
+  } else await pInit;
+  const out = { rechazo, termino, durante, tFin: termino ? estado.reloj : null, errores: P.errores.filter(x => !/console\.error/.test(x)), sueltos: RECHAZOS.splice(0) };
   const leer = () => {
     const grid = P.doc.getElementById(caso.grid);
     // S205: en index.html los 32 preliminares van en su propio bloque plegable (volcano-grid-34); se cuentan las dos
@@ -207,6 +265,7 @@ async function pagina(caso) {
     out.conFalla = tarjetas.filter(t => buscar(t, x => /falla-carga/.test(x.className || '')).length > 0 ||
                                         /no cargó/.test(t.textContent)).length;
     out.semaforo = P.doc.getElementById('status-text').textContent;
+    out.punto = P.doc.getElementById('__status_dot').className;   // S208 (R7C-V203)
     out.abierto34 = P.doc.getElementById('grilla-34').open === true;   // S207 (R7FT-110)
     out.cabecera = P.doc.getElementById('updated-label').textContent;
   };

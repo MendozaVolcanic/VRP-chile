@@ -505,12 +505,24 @@ function latestVRP(records, innerKm, diurnas = false) {
 // ─── Fetch JSON con cache-bust (sync con index.html L732) ────────────────────
 // R4FEF-109 (Codex ronda 4, S199): el JSON se lee dentro del try (antes `r.json()` sin await rechazaba fuera y un solo
 // archivo cortado dejaba el mosaico entero en «Cargando…»). Devuelve {datos, falla}; falla null si se leyó.
-async function leerJSON(url) {
+// R7C-105 (Codex ronda 7, S208, como leerJSON de index.html). POR QUÉ: sin plazo, un archivo colgado (la red no responde
+// ni falla) retenía el Promise.all y el mosaico quedaba en «Cargando…». Sin cabeceras en 60 s se corta (falla de R4FEF-109);
+// el cuerpo no tiene plazo (16 a 18 MB por JSON completo). Prueba: tests/test_tablero_carga_colgada_r7c105_s208.py
+// H1 del verificador del PR #1171: el reloj cuenta también la cola del navegador (6 conexiones con HTTP/1.1); con período
+// largo las 22 lecturas van en paralelo detrás de cuerpos de 16 a 18 MB, así que esperan las cabeceras hasta 300 s.
+const PLAZO_RESPUESTA_MS = 60000, PLAZO_HISTORIA_MS = 300000, FALLA_PLAZO = "sin respuesta en 60 s";
+async function fetchConPlazo(url, ms = PLAZO_RESPUESTA_MS) {   // R7C-105: plazo sólo hasta las cabeceras; la bajada del cuerpo sigue sin plazo
+  if (typeof AbortController === "undefined") return fetch(url);
+  const c = new AbortController(), t = setTimeout(() => c.abort(), ms);   // no AbortSignal.timeout: no se puede soltar
+  try { return await fetch(url, { signal: c.signal }); } finally { clearTimeout(t); }
+}
+async function leerJSON(url, ms = PLAZO_RESPUESTA_MS) {
   try {
-    const r = await fetch(url + "?_=" + Date.now());
+    const r = await fetchConPlazo(url + "?_=" + Date.now(), ms);   // R7C-105: plazo de 60 s hasta las cabeceras; r.json() sin plazo
     if (!r.ok) return { datos: null, falla: "HTTP " + r.status };
     return { datos: await r.json(), falla: null };
-  } catch (e) { return { datos: null, falla: e && e.name === "SyntaxError" ? "JSON ilegible" : "falla de red" }; }
+  } catch (e) { return { datos: null, falla: e && e.name === "SyntaxError" ? "JSON ilegible"
+                                            : e && e.name === "AbortError" ? "sin respuesta en " + Math.round(ms / 1000) + " s" : "falla de red" }; }
 }
 async function fetchJSON(url) { return (await leerJSON(url)).datos; }
 
@@ -572,12 +584,13 @@ async function loadVolcano(v) {
   // R4FEF-109 (como loadVolcano de index.html): un archivo que no se lee afecta sólo a su volcán y queda en `falla`; si
   // había una lectura buena (refresco de 15 min) se conserva y la tarjeta avisa. Nada de esto rechaza.
   const anterior = allData[v.name] || null;
+  const plazo = Periodo.necesitaHistoria(PERIODO) ? PLAZO_HISTORIA_MS : PLAZO_RESPUESTA_MS;   // H1 del verificador del PR #1171
   let [lp, lm] = await Promise.all([
     // S153: un período fuera de la ventana liviana pide el JSON completo.
     Periodo.necesitaHistoria(PERIODO) ? { datos: null, falla: null } : leerJSON(BASE_PATH + "data/mirova_equivalent/" + v.name + "_recent.json"),
-    leerJSON(BASE_PATH + "data/mirova/" + v.name + ".json"),
+    leerJSON(BASE_PATH + "data/mirova/" + v.name + ".json", plazo),
   ]);
-  if (!lp.datos) { const lc = await leerJSON(BASE_PATH + "data/mirova_equivalent/" + v.name + ".json"); if (lc.datos || !lp.falla) lp = lc; }
+  if (!lp.datos && lp.falla !== FALLA_PLAZO) { const lc = await leerJSON(BASE_PATH + "data/mirova_equivalent/" + v.name + ".json", plazo); if (lc.datos || !lp.falla) lp = lc; }   // R7C-105: si el liviano no respondió, no esperar otros 60 s por el completo
   const data = lp.datos, mirova = lm.datos;
   const hora = new Date().toISOString().slice(11, 16);
   const fallaPropio = data ? null : lp.falla, fallaMirova = mirova ? null : lm.falla;
@@ -612,7 +625,7 @@ function textoFallaCarga(f) {
     (f.mirovaConservado ? ": se usa la lectura anterior" : ": la comparación con MIROVA queda sin dato"));
   return p.join("; ");
 }
-const TXT_FALLA_CARGA = "El tablero no pudo leer un archivo de este volcán (falta, llegó cortado o la red falló). No es " +
+const TXT_FALLA_CARGA = "El tablero no pudo leer un archivo de este volcán (falta, llegó cortado, no respondió a tiempo o la red falló). No es " +
   "«sin anomalía»: lo que no se leyó no se sabe. Se vuelve a intentar en el próximo refresco (cada 15 min); el resto de " +
   "los volcanes no se afecta. Sólo display: no cambia ninguna detección.";
 
@@ -1018,7 +1031,16 @@ function renderMosaico() {
 }
 
 // ─── Init ─────────────────────────────────────────────────────────────────────
+// H2 del verificador del PR #1171 (S208, como init de index.html): si la carga lanza, la cabecera no queda en «Cargando…»
+// para siempre; dice que falló. Prueba: tests/test_tablero_carga_colgada_r7c105_s208.py
 async function init() {
+  try { await iniciarMosaico(); } catch (e) {
+    const et = document.getElementById("updated-label");
+    if (et && /Cargando/.test(et.textContent)) et.textContent = "No se pudo cargar el mosaico (" + (e && e.message || e) + "); recarga la página";
+    throw e;
+  }
+}
+async function iniciarMosaico() {
   document.getElementById("updated-label").textContent = "Cargando…";
   initPeriodo();   // S153
   await Promise.all(TIER_A.map(v => loadVolcano(v)));
