@@ -4336,7 +4336,7 @@ function renderDetail() {
     if (kmzHost && typeof KmzPixeles !== "undefined") {
       const TOPE_KMZ_PIXELES = 30000;
       const aPasada = (r) => { const pm = pixelesMedidos(r); return { record: r, pixeles: pm.pixeles, vrpMw: eqVrp(r), via: pm.via, ladoKm: pm.ladoKm }; };
-      const opcionesKmz = () => ({ volcan: { name: v.name, label: v.display || v.name, lat: v.lat, lon: v.lon },
+      const opcionesKmz = () => ({ volcan: { name: v.name, label: v.display || v.name, lat: v.lat, lon: v.lon, vent_lat: v.vent_lat, vent_lon: v.vent_lon },
                                    generado: new Date().toISOString().slice(0, 16).replace("T", " ") + " UTC" });
       const botonKmz = (texto, titulo, alClic) => {
         const b = el("button", "btn-kmz"); b.type = "button"; b.textContent = texto; b.title = titulo;
@@ -4353,7 +4353,7 @@ function renderDetail() {
       botonKmzPasada = botonKmz("⭳ KMZ de esta pasada",
         "Bajar para Google Earth los píxeles alertados de la pasada que muestra la capa «Píxeles medidos»: un polígono por píxel, con su hora, sensor, temperatura de brillo, distancia al cráter y el VRP de la pasada.",
         () => { if (pasadaMedida) KmzPixeles.bajar(KmzPixeles.kmz([aPasada(pasadaMedida)], opcionesKmz()),
-                                                    KmzPixeles.nombreArchivo(v.display || v.name, "pasada", pasadaMedida.datetime_utc)); });
+                                                    KmzPixeles.nombreArchivo(v.display || v.name, "pasada_" + pasadaMedida.sensor, pasadaMedida.datetime_utc)); });
       botonKmzPasada.disabled = !(pasadaMedida && (pasadaMedida.anomaly_pixels || []).length);
       const bPeriodo = botonKmz("⭳ KMZ del período (" + delPeriodo.length + " pasada" + (delPeriodo.length === 1 ? "" : "s") +
                                 (delPeriodo.length < conPixeles.length ? " más recientes de " + conPixeles.length : "") + ")",

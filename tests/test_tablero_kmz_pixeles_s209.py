@@ -149,6 +149,80 @@ def test_kml_un_poligono_por_pixel_con_sus_datos(tmp_path):
     assert len(anillo) == 5 and anillo[0] == anillo[-1]
 
 
+def _datos(marca):
+    return {d.get("name"): d.find(KML_NS + "value").text for d in marca.iter(KML_NS + "Data")}
+
+
+def _poligonos(texto):
+    raiz = ET.fromstring(texto)
+    return [p for p in raiz.iter(KML_NS + "Placemark") if p.find(KML_NS + "Polygon") is not None]
+
+
+@necesita_node
+@pytest.mark.parametrize("sensor,paso", [("MODIS_AQUA", 1000), ("VIIRS_NOAA21_750", 750), ("VIIRS_NOAA21", 375)])
+def test_el_archivo_trae_las_celdas_exactas_de_la_grilla(tmp_path, sensor, paso):
+    """S209 (verificador limpio, hallazgo 2): lo que se prueba es el KML que baja el turno, no sólo la función de
+    geometría. Cada esquina escrita, en orden lon,lat, a menos de 1,5 m de la esquina exacta de su celda (fila, col)
+    de la grilla de MIROVA (el centro del record viene redondeado a 1e-5°, ~1 m). Mata: lat,lon al revés, kml() sin
+    giro (17 m en MODIS), meridiano central de la zona vecina, lado equivocado."""
+    ruta = RAIZ / "data" / "mirova_equivalent" / "NevadosDeChillan.json"
+    if not ruta.exists():
+        pytest.skip("sin el JSON de Chillán en este checkout")
+    recs = json.loads(ruta.read_text(encoding="utf-8"))["records"]
+    r = [x for x in recs if x["sensor"] == sensor and x.get("anomaly_pixels") and x.get("via_codigo_mirova")][-1]
+    volcan = {"name": "NevadosDeChillan", "label": "Nevados de Chillán", "lat": -36.863, "lon": -71.377}
+    texto = _kml_de(tmp_path, [{"record": r, "vrpMw": r["vrp_mw"], "via": True, "ladoKm": paso / 1000}], volcan)
+    marcas = _poligonos(texto)
+    assert len(marcas) == len(r["anomaly_pixels"])
+    for marca, px in zip(marcas, r["anomaly_pixels"]):
+        _, centro, exactas = _celda_exacta("NevadosDeChillan", paso, px["fila"], px["col"])
+        assert _dist_m(centro, (px["lon"], px["lat"])) < 1.5, "la fila y columna del record no son su celda"
+        escritas = [tuple(map(float, s.split(",")[:2])) for s in marca.find(f".//{KML_NS}coordinates").text.split()]
+        assert len(escritas) == 5 and escritas[0] == escritas[-1]
+        assert max(min(_dist_m(e, c) for c in escritas[:4]) for e in exactas) < 1.5
+        d = _datos(marca)
+        assert d["bt_k"] == f"{px['bt_k']:.2f}" and d["bt_c"] == f"{px['bt_k'] - 273.15:.1f}"
+        assert d["dist_crater_km"] == f"{px['dist_km']:.2f}"
+        assert d["n_pixeles_pasada"] == str(len(r["anomaly_pixels"])) and d["lado_celda_m"] == str(paso)
+
+
+@necesita_node
+def test_la_distancia_se_mide_desde_el_vent_y_el_kmz_lo_marca(tmp_path):
+    """S209 (verificador limpio, hallazgo 1): el pipeline mide dist_km desde el vent de volcanoes.yaml
+    (pipeline/mirova_v750_codigo.py, posicion_de con vent_lat/vent_lon), que en Puyehue-Cordón Caulle está a 7,6 km del
+    centro del tablero. El KMZ marca ese punto y dice desde dónde mide; sin vent distinto, un solo punto."""
+    r = _ultima_con_pixeles()
+    pcc = {"name": "PuyehueCordonCaulle", "label": "PCC", "lat": -40.590, "lon": -72.117,
+           "vent_lat": -40.525499, "vent_lon": -72.146137}
+    texto = _kml_de(tmp_path, [{"record": r, "vrpMw": 1.0, "via": True, "ladoKm": 1.0}], pcc)
+    raiz = ET.fromstring(texto)
+    puntos = [p for p in raiz.iter(KML_NS + "Placemark") if p.find(KML_NS + "Point") is not None]
+    coords = [p.find(f".//{KML_NS}coordinates").text.strip() for p in puntos]
+    assert any(c.startswith("-72.146137,-40.525499") for c in coords), "falta el punto desde el que se mide"
+    assert any(c.startswith("-72.117,-40.59") for c in coords)
+    assert "desde el cráter de referencia" in texto
+    # control: sin vent, un solo punto (el centro), que es también el de la distancia
+    sin_vent = _kml_de(tmp_path, [{"record": r, "vrpMw": 1.0, "via": True, "ladoKm": 1.0}],
+                       {"name": "X", "label": "X", "lat": -36.863, "lon": -71.377})
+    assert len([p for p in ET.fromstring(sin_vent).iter(KML_NS + "Placemark") if p.find(KML_NS + "Point") is not None]) == 1
+
+
+@necesita_node
+def test_dia_y_fondo_sin_estimar(tmp_path):
+    """S209 (verificador, gravedad 2): una pasada de día lo dice (reflejo solar) y un fondo 0 K o nulo sale vacío, como
+    «sin fondo» en el tablero (fondoMedidoK), no como 0,00 K. Control: un fondo real se escribe."""
+    r = dict(_ultima_con_pixeles())
+    volcan = {"name": "X", "label": "X", "lat": -36.863, "lon": -71.377}
+    dia = dict(r, _diurna=True, t_bg_k=0.0)
+    d = _datos(_poligonos(_kml_de(tmp_path, [{"record": dia, "vrpMw": 1.0, "via": True, "ladoKm": 1.0}], volcan))[0])
+    assert d["pasada_de_dia"] == "sí" and d["fondo_k"] in ("", None)
+    noche = dict(r, _diurna=False, t_bg_k=250.5)
+    texto = _kml_de(tmp_path, [{"record": noche, "vrpMw": 1.0, "via": True, "ladoKm": 1.0}], volcan)
+    d2 = _datos(_poligonos(texto)[0])
+    assert d2["pasada_de_dia"] == "no" and d2["fondo_k"] == "250.50"
+    assert "reflejo solar" not in texto
+
+
 @necesita_node
 def test_kml_escapa_el_texto(tmp_path):
     r = _ultima_con_pixeles()

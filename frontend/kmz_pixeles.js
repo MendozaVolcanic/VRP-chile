@@ -102,7 +102,7 @@
   // opciones: {volcan: {name, label, lat, lon}, generado: texto con la hora en que se bajó}
   function kml(pasadas, opciones) {
     const v = (opciones && opciones.volcan) || {};
-    const nombreV = v.label || v.name || "volcán";
+    const nombreV = String(v.label || v.name || "volcán").replace(/[–—]/g, "-");   // sin guiones medios ni largos
     const lon0 = meridianoCentral(zonaUtm(Number(v.lon)));
     const out = [];
     out.push('<?xml version="1.0" encoding="UTF-8"?>');
@@ -114,7 +114,8 @@
       "Chile. Cada píxel de la vía «código MIROVA» es una celda de la grilla UTM fija de MIROVA del volcán (1000 m MODIS, " +
       "750 m VIIRS banda M, 375 m VIIRS banda I). El VRP es el de la pasada que muestra el tablero (en la vía, la suma de " +
       "sus píxeles alertados); el registro " +
-      "no guarda el VRP de cada píxel. La distancia es al centro de la celda del cráter. Color: temperatura de brillo " +
+      "no guarda el VRP de cada píxel. La distancia de cada píxel se mide desde el cráter de referencia (el vent del " +
+      "volcán, marcado), que puede no coincidir con el centro del volcán en el tablero. Color: temperatura de brillo " +
       "en el infrarrojo medio. Generado " + ((opciones && opciones.generado) || "") + ".") + "</description>");
     for (const c of CLASES_BT.concat([CLASE_SIN_BT])) {
       out.push('<Style id="' + c.id + '"><LineStyle><color>ffffffff</color><width>1</width></LineStyle>' +
@@ -122,10 +123,22 @@
     }
     out.push('<Style id="crater"><IconStyle><scale>1.1</scale><Icon><href>' +
              "http://maps.google.com/mapfiles/kml/shapes/volcano.png</href></Icon></IconStyle></Style>");
-    if (Number.isFinite(Number(v.lat)) && Number.isFinite(Number(v.lon))) {
-      out.push('<Placemark><name>' + xml(nombreV) + "</name><styleUrl>#crater</styleUrl>" +
-               "<description>" + xml("Centro de referencia del volcán en el tablero.") + "</description>" +
-               "<Point><coordinates>" + Number(v.lon) + "," + Number(v.lat) + ",0</coordinates></Point></Placemark>");
+    // POR QUÉ dos puntos: el pipeline mide dist_km desde el vent de volcanoes.yaml (mirova_v750_codigo.calcular_vrp_granulo,
+    // posicion_de con vent_lat/vent_lon), que en Puyehue-Cordón Caulle queda a 7,6 km del centro que usa el tablero. Sin
+    // marcar el vent, un píxel «a 0,8 km» se vería a 8 km del ícono. Sin vent propio, el centro es también el de la distancia.
+    const punto = (nombre, descr, lat, lon) => out.push('<Placemark><name>' + xml(nombre) + "</name><styleUrl>#crater</styleUrl>" +
+      "<description>" + xml(descr) + "</description><Point><coordinates>" + lon + "," + lat + ",0</coordinates></Point></Placemark>");
+    const hayCentro = Number.isFinite(Number(v.lat)) && Number.isFinite(Number(v.lon));
+    const hayVent = Number.isFinite(Number(v.vent_lat)) && Number.isFinite(Number(v.vent_lon)) &&
+      (!hayCentro || Math.abs(Number(v.vent_lat) - Number(v.lat)) > 1e-4 || Math.abs(Number(v.vent_lon) - Number(v.lon)) > 1e-4);
+    if (hayCentro) {
+      punto(nombreV, hayVent ? "Centro del volcán en el tablero. La distancia de los píxeles NO se mide desde aquí, sino desde el cráter de referencia."
+                             : "Centro del volcán en el tablero; la distancia de los píxeles se mide desde el cráter de referencia, que es este punto.",
+            Number(v.lat), Number(v.lon));
+    }
+    if (hayVent) {
+      punto(nombreV + ", cráter de referencia", "Punto desde el que se mide la distancia de cada píxel (vent del volcán en el pipeline).",
+            Number(v.vent_lat), Number(v.vent_lon));
     }
     for (const p of pasadas || []) {
       const r = p.record || {};
@@ -158,7 +171,8 @@
           ["vrp_pixel_mw", num(px.vrp_mw, 3)],
           ["bt_k", num(px.bt_k, 2)],
           ["bt_c", num(Number.isFinite(px.bt_k) ? px.bt_k - 273.15 : NaN, 1)],
-          ["fondo_k", num(r.t_bg_k, 2)],
+          ["fondo_k", Number.isFinite(r.t_bg_k) && r.t_bg_k > 0 ? num(r.t_bg_k, 2) : ""],   // 0 o nulo: «sin fondo», como fondoMedidoK
+          ["pasada_de_dia", r._diurna === true ? "sí" : "no"],
           ["dist_crater_km", num(px.dist_km, 2)],
           ["lat_centro", num(px.lat, 5)],
           ["lon_centro", num(px.lon, 5)],
@@ -171,7 +185,8 @@
         const descr = "Píxel alertado " + (i + 1) + " de " + nTotal + ". " + (r.datetime_utc || "") + " UTC, " +
           (r.sensor || "") + ". Temperatura de brillo " + (Number.isFinite(px.bt_k) ? num(px.bt_k - 273.15, 1) + " °C" : "sin dato") +
           ", a " + (Number.isFinite(px.dist_km) ? num(px.dist_km, 2) + " km" : "distancia sin dato") +
-          " del cráter. VRP de la pasada en el tablero: " + num(vrp, 3) + " MW; la pasada tiene " + nTotal +
+          " del cráter de referencia." + (r._diurna === true ? " Pasada de día: puede incluir reflejo solar." : "") +
+          " VRP de la pasada en el tablero: " + num(vrp, 3) + " MW; la pasada tiene " + nTotal +
           " píxel" + (nTotal === 1 ? "" : "es") + " alertado" + (nTotal === 1 ? "" : "s") + "." +
           (via ? "" : " Detector anterior (K): cuadro de tamaño nominal, no la celda real.");
         out.push("<Placemark><name>" + xml((Number.isFinite(px.bt_k) ? num(px.bt_k - 273.15, 1) + " °C" : "sin BT") +
