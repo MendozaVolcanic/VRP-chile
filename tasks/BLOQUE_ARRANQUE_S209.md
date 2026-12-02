@@ -8,7 +8,42 @@
 > frente U (`fub`) hacia las 01:10 UTC del 2-dic. Registro: `D:\vrp-trabajo\temporales\s208_r8\corridas\cadena.log`;
 > al terminar escribe «cadena ronda 8 terminada» o `corridas\cadena.parada`. Hora del servidor al cerrar: 23:09 UTC.
 
-## a. Todo en una pantalla
+## 0. Actualización del 2026-12-02 ~16:40 UTC (S208 siguió por pedido de Nicolás: «SI, hace todo lo que recomiendes ademas revisa si hay working trees o cosas que ya no necesitemos»)
+
+Esta sección manda sobre lo de abajo, que queda como el cierre de la noche del 1-dic.
+
+| Qué | Estado | Evidencia |
+|---|---|---|
+| `main` | ficha **v1.141** | #1170 acta r7 aprobada (v1.139), #1168 juzgada de #1166 + D36 (v1.140), #1172 `CLAUDE.md` corto (v1.141) |
+| #1166 | **cerrado**: la del 30-nov 20:50 juzgada en la guardia y en el audit | PR #1168, verificador limpio APROBAR (`D:\vrp-trabajo\temporales\s208\v1168\INFORME.md`) |
+| Ronda 7 | **terminada** (acta aprobada y mergeada) | `docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA7_2026-12-01.md` |
+| Ronda 8 | frentes V y U **terminados y verificados**; falta el cierre informado en Codex, su verificador y el acta | `D:\codex-vrp\_salida\ronda8\RESUMEN_R8_PARA_NICOLAS.md`; U: `fu_r8_verificacion\VEREDICTO.md` |
+| Tokens | `CLAUDE.md` 39,9 a 24,5 mil caracteres (las 105 reglas A siguen; la historia en `docs/CLAUDE_HISTORIA.md`, sección S208) y copiado a `loop/activo`; `MEMORY.md` 18,5 a 8,7 mil (archivo `MEMORY_ARCHIVE_FEEDBACK_S124_S201.md`) | #1172; respaldo `D:\vrp-trabajo\temporales\s208\MEMORY_antes_recorte.md` |
+| Worktrees | sólo el canónico; quitados s207-licencia, s208-acta-r7, s208-l1b, s208-claude | `git worktree list` |
+| Ramas | 155 ramas locales integradas borradas con `-d`; quedan 382 (no integradas en `loop/activo`) | `D:\vrp-trabajo\temporales\s208\ramas_borradas.txt` |
+| Temporales en D: | inventario: **12,55 GB borrables** en 849 rutas (pytest y mutaciones 8,44; copias de git que están en el remoto 4,11), 1 enlace de directorio adentro; **sin borrar, espera el sí de Nicolás** | `D:\vrp-trabajo\temporales\s208\INVENTARIO_TEMPORALES.md`, `rutas_borrables.txt`, script `borrar_temporales.py --si` |
+| Disco | C: 14 GB, D: 8,5 GB | `df -h` |
+
+**Decisiones que esperan a Nicolás (reemplazan la §b de abajo donde se toquen):**
+
+| # | Pregunta | Recomendación |
+|---|---|---|
+| 1 | Borrar los 12,55 GB de temporales regenerables | **Sí**: correr `python D:\vrp-trabajo\temporales\s208\borrar_temporales.py --si` (quita primero el enlace de directorio, después las 849 rutas). Los 3,11 GB DUDOSOS no entran. |
+| 2 | Arreglo mínimo de `pipeline/store.py` para R8FU-101 y R8FU-114: rehusar el reemplazo NRT por Standard si borra una alerta medida con una escena no medida o si baja de la vía a K | **Sí, con A45** (tag defensivo, prueba que falle antes, verificador limpio). No cambia ninguna de las 1.391 transiciones reales de noviembre. Código propuesto en el VEREDICTO del frente U. |
+| 3 | Política R8FU-103: ¿el Standard debe reemplazar al NRT cuando MIROVA publica desde el NRT? | Decidir aparte; dos alertas aparecieron así en noviembre (Láscar 0,246 MW, Chillán 16,45 MW contra RUTINA). Opción conservadora: mantener lo publicado del NRT y guardar el Standard como versión alternativa. |
+| 4 | Desactivar plugins de cuenta sin uso (ventas, finanzas, legal, marketing, RR. HH., operaciones, producto) | Sí; se hace en claude.ai, Configuración, Plugins (Claude no puede). |
+| 5 | Tres disparos de tarde en cron-job.org para MODIS Aqua de día; 87 volcanes por etapas; peso del repo; licencia #1167 | como en la §b de abajo. |
+
+**Prompt para S209:** el de la §f de abajo, cambiando el punto 2 por: (a) cierre informado de la ronda 8 en Codex
+(plantilla `D:\vrp-trabajo\temporales\s207\r7\cierre_r7.txt` adaptada a los frentes V y U, perfiles `vrp_r8`), su
+verificador limpio y el acta en PR borrador; (b) lo que Nicolás decida de las decisiones 1 a 3 de arriba; (c) verificar
+#1161 en el barrido de huecos del domingo 6-dic 20:43 UTC.
+
+**Lección nueva (REGLA GENERAL):** un proceso lanzado con `nohup ... &` desde la sesión muere con ella en Windows (la
+cadena de la ronda 8 se cortó en una espera de 2,3 h); un paso largo que debe sobrevivir al cierre va a una tarea
+programada o se relanza al retomar.
+
+## a-prev. Todo en una pantalla (cierre del 1-dic, histórico)
 
 | Qué | Estado | Evidencia |
 |---|---|---|
