@@ -719,10 +719,32 @@ def append_record(volcano_name: str, record: dict,
         # historical archive to Standard once NASA publishes the L1B,
         # typically 3-5 days after the overpass. No separate weekly cron
         # needed, no records lost, no bias accumulated.
-        is_upgrade = (
+        es_nrt_a_standard = (
             existing.get("product_version") == "nrt"
             and record.get("product_version") == "standard"
         )
+        # S209 (auditoría Codex ronda 8, R8FU-101 y R8FU-114; A45 aprobado por Nicolás el 2026-12-02).
+        # POR QUÉ: el reemplazo automático miraba sólo la etiqueta de versión. Una escena Standard NO MEDIDA
+        # (diag_codigo_mirova.motivo_vacio: reflejo solar, sin ángulo, sin radiancia, fondo no estimado, cráter no
+        # evaluado) no dice que no haya calor, así que no borra una alerta NRT medida (R8FU-101: 5 MW pasaban a 0).
+        # Y un Standard que cayó a K no reemplaza un record de la vía «código MIROVA», que es el detector de
+        # producción (R8FU-114). Un Standard medido de la vía sigue reemplazando (corrige o retira la alerta) y
+        # overwrite sigue mandando. En las 1.391 transiciones de noviembre (11 Tier A) no habría cambiado ninguna.
+        # Costo aceptado (R8C-122): un NRT de la vía sin medir seguido sólo de un Standard K queda como NRT hasta que
+        # llegue un Standard de la vía o un overwrite. Igual, una alerta NRT (aunque fuera falsa) seguida sólo de un
+        # Standard no medido queda publicada hasta un Standard medido o un overwrite, y el aviso REHUSADO se repite en
+        # cada corrida mientras la fecha siga en la ventana: es el lado prudente (callar una alerta es lo más grave).
+        # Guard: tests/test_store_reemplazo_r8fu101_s209.py
+        _motivo_nuevo = (record.get("diag_codigo_mirova") or {}).get("motivo_vacio")
+        _borra_alerta_medida = (bool(existing.get("n_anomalous_pixels")) and (existing.get("vrp_mw") or 0) > 0
+                                and bool(_motivo_nuevo))
+        _baja_de_via = (existing.get("via_codigo_mirova") is True
+                        and record.get("via_codigo_mirova") is not True)
+        is_upgrade = es_nrt_a_standard and not _borra_alerta_medida and not _baja_de_via
+        if es_nrt_a_standard and not is_upgrade and not overwrite:
+            causa = ("escena no medida (%s) sobre una alerta medida" % _motivo_nuevo if _borra_alerta_medida
+                     else "bajaría de la vía a K (via_codigo_mirova=%r)" % record.get("via_codigo_mirova"))
+            print(f"  STORE upgrade NRT->standard REHUSADO, {causa}: {key[0]} {key[1]}")
         if overwrite or is_upgrade:
             store["records"][existing_idx[key]] = record
             store["records"].sort(key=lambda r: r.get("datetime_utc", ""))
