@@ -1,5 +1,7 @@
 # Bloque de arranque S209 (escrito por S208, 2026-12-01 ~23:15 UTC)
 
+> **HISTÓRICO desde S209 (2026-12-02 21:40 UTC):** el vigente es `tasks/BLOQUE_ARRANQUE_S210.md`.
+
 > El bloque anterior (S208, escrito por S207) queda como histórico en `tasks/BLOQUE_ARRANQUE_S208.md`. Detalle de S208
 > en la bitácora `tasks/LOOP_OBJETIVOS.md` §6 (entrada S208, arriba) y en la nota viva
 > `D:\vrp-trabajo\temporales\s208\s208_nota_viva.md`. S208 cerró por dos hitos grandes y contexto (~480 mil).
@@ -8,7 +10,7 @@
 > frente U (`fub`) hacia las 01:10 UTC del 2-dic. Registro: `D:\vrp-trabajo\temporales\s208_r8\corridas\cadena.log`;
 > al terminar escribe «cadena ronda 8 terminada» o `corridas\cadena.parada`. Hora del servidor al cerrar: 23:09 UTC.
 
-## 0. Actualización del 2026-12-02 ~16:40 UTC (S208 siguió por pedido de Nicolás: «SI, hace todo lo que recomiendes ademas revisa si hay working trees o cosas que ya no necesitemos»)
+## 0-prev. Actualización del 2026-12-02 ~16:40 UTC (S208 siguió por pedido de Nicolás: «SI, hace todo lo que recomiendes ademas revisa si hay working trees o cosas que ya no necesitemos»)
 
 Esta sección manda sobre lo de abajo, que queda como el cierre de la noche del 1-dic.
 

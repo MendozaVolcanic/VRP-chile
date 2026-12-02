@@ -569,6 +569,13 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
 
 ## 6. Bitácora (la más nueva arriba; una entrada por vuelta)
 
+### 2026-12-02 21:40 UTC (S209): main v1.144 (#1174 Terra, #1175 KMZ, #1177 store.py); #1173 recuperado; rondas 8 y 9 de Codex con actas en PR #1176
+- **#1173:** el cese de Terra a las 00:00 UTC del 1-dic saltaba el día entero; CMR tenía Terra hasta las 15:50. #1174 (v1.142, sí de Nicolás) lo pasa a las 16:00; NRT manual: Chillán 2026-12-01 02:05 publicada con 32,27 MW (MIROVA 29,42). Issue cerrado.
+- **KMZ (pedido de Nicolás):** #1175 (v1.143), `frontend/kmz_pixeles.js`, celda de la grilla de MIROVA girada por convergencia (3 cm contra pyproj), vent marcado; verificador limpio APROBAR CON CAMBIOS arreglados; Pages en vivo verificado.
+- **store.py:** #1177 (v1.144, A45 con tag `pre-s209-store-r8fu101` y sí de Nicolás): R8FU-101 y R8FU-114; verificador APROBAR, H1 y H2 arreglados.
+- **Ronda 8:** cierre de Codex y verificador: ninguna g3 en pie. **Ronda 9** (frente W, pasadas perdidas en silencio, insumo de 6.312 gránulos CMR): ninguna alerta perdida hoy; R9FW-102 g3 espera a Nicolás. Actas en PR borrador #1176. #1178 (prueba del umbral del sol, R9FW-110) en uno.sh al cerrar.
+- **Lecciones:** un cese a medianoche salta el día; mirar CMR antes de fijar la hora; Actions caído = PR sin checks; sed rompe escapes \u.
+
 ### 2026-12-01 23:15 UTC (S208): main v1.138 (#1169 R7C-101, #1171 tablero R7C-105/V203); #1166 diagnosticado con L1B (PR #1168), acta r7 en PR #1170, ronda 8 lanzada (V verificado, U en curso), informe de tokens
 - **#1166:** sonda L1B pre-registrada (tag `s208-prereg-l1b`, run 46748389633): A reproduce 26 de 26; ningún brazo (otra versión, grilla N/E, geolocalización 5 km, banda 21) explica las pérdidas; las 15 alertas diurnas de MIROVA son de Chillán (efecto de selección). Corregido el sentido NRT/Standard del 28-nov 21:10 (la alerta nació del Standard). Espera a Nicolás.
 - **Ronda 7:** verificador limpio del cierre: R7C-101 regresión real de #1161, gravedad 2; arreglado en #1169 (v1.137, verificador APROBAR). R7C-105 y V203 arreglados en #1171 (v1.138, verificador APROBAR CON CAMBIOS; Pages en vivo). Acta en PR borrador #1170.
