@@ -15,6 +15,12 @@ LAS DOS PREGUNTAS DEL INSTRUMENTO. (1) ¿Fallaría antes del cambio? Sí: sin la
 lista, el NRT, la auditoría y la vigilancia no la ven; el módulo del tablero no tiene lista de ceses). (2) ¿Podría pasar
 sin mirar nada? Cada una tiene su control: Aqua sigue buscándose y vigilándose, el día anterior al cese Terra se busca,
 y sin la entrada la vigilancia da ALARMA por Terra (el instrumento puede alarmar).
+
+S209 (issue #1173). La pasada nocturna del 1-dic SÍ existió y alertó: MIROVA publicó Nevados de Chillán MODIS
+2026-12-01 02:05 UTC con 29,42 MW, y producción no la tenía porque el cese a las 00:00 saltaba el día entero. CMR trae
+MOD021KM de Terra hasta el 1-dic 15:50 UTC (NRT) y 13:45 (Standard), consulta del 2026-12-02 18:40 UTC. El cese pasa a
+las 16:00 UTC del 1-dic: ese día se busca entero (como el de Suomi NPP, que cesó a las 13:00) y el primer día sin Terra
+es el 2-dic. test_el_1_dic_se_busca_terra falla con la fecha anterior.
 """
 import json
 import os
@@ -31,7 +37,7 @@ sys.path.insert(0, str(RAIZ))
 LISTA = RAIZ / "scripts" / "ceses_esperados.json"
 MODULO = RAIZ / "frontend" / "cese_plataformas.js"
 FUENTE = "https://www.earthdata.nasa.gov/data/alerts-outages/new-terra-observations-cease-december-1-2026"
-CESE = "2026-12-01T00:00:00Z"
+CESE = "2026-12-01T16:00:00Z"
 
 
 def _terra():
@@ -48,22 +54,29 @@ def test_terra_en_la_lista_con_la_fecha_y_la_fuente_de_nasa():
     assert t["fuente"] == FUENTE
 
 
-def test_el_nrt_deja_de_buscar_terra_desde_el_1_dic_y_sigue_con_aqua():
+def test_el_1_dic_se_busca_terra():
+    """S209 (#1173): el día del cese todavía trae pasadas de Terra (02:05 y 13:10 UTC sobre Chillán)."""
+    fetch = pytest.importorskip("pipeline.fetch")
+    assert fetch.cese_cumplido("MODIS_TERRA", datetime(2026, 12, 1)) is None
+
+
+def test_el_nrt_deja_de_buscar_terra_desde_el_2_dic_y_sigue_con_aqua():
     fetch = pytest.importorskip("pipeline.fetch")
     assert fetch.cese_cumplido("MODIS_TERRA", datetime(2026, 11, 30)) is None
-    assert fetch.cese_cumplido("MODIS_TERRA", datetime(2026, 12, 1)) is not None
+    assert fetch.cese_cumplido("MODIS_TERRA", datetime(2026, 12, 2)) is not None
     assert fetch.cese_cumplido("MODIS_AQUA", datetime(2026, 12, 5)) is None
 
 
-def test_la_auditoria_semanal_juzga_modis_desde_el_1_dic():
+def test_la_auditoria_semanal_juzga_modis_desde_el_2_dic():
     import scripts.auto_audit_weekly as aa
     ceses, error = aa.leer_ceses()
     assert error is None
     terra = [c for c in ceses if c["plataforma"] == "Terra"]
-    assert terra and terra[0]["sensores"] == ["MODIS"] and terra[0]["primer_dia_sin"] == "2026-12-01"
+    assert terra and terra[0]["sensores"] == ["MODIS"] and terra[0]["primer_dia_sin"] == "2026-12-02"
     from datetime import date
     assert aa.juzga_desde(ceses, date(2026, 11, 30)).get("MODIS") is None
-    assert aa.juzga_desde(ceses, date(2026, 12, 3)).get("MODIS") == "2026-12-01"
+    assert aa.juzga_desde(ceses, date(2026, 12, 1)).get("MODIS") is None
+    assert aa.juzga_desde(ceses, date(2026, 12, 3)).get("MODIS") == "2026-12-02"
 
 
 def _registros(hasta_terra):
@@ -81,7 +94,7 @@ def _registros(hasta_terra):
 def test_la_vigilancia_informa_el_cese_de_terra_y_no_alarma():
     import scripts.vigilar_plataformas as vp
     ahora = datetime(2026, 12, 5, 12, tzinfo=timezone.utc)
-    regs = _registros(datetime(2026, 12, 1, tzinfo=timezone.utc))
+    regs = _registros(datetime(2026, 12, 1, 16, tzinfo=timezone.utc))
     v = vp.evaluar(regs, ahora, vp.cargar_ceses())
     assert "Terra" not in [a["plataforma"] for a in v["alarmas"]]
     assert "Terra" in [c["plataforma"] for c in v["ceses_confirmados"]]
