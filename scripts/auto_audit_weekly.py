@@ -1467,6 +1467,12 @@ PERDIDAS_ACEPTADAS = {
     ("NevadosDeChillan", "MODIS", "2026-11-29 21:50"):
         "alerta marginal diurna de MIROVA (3,46 MW), la vía al 88 % de su umbral de contraste diurno; "
         "diagnóstico en #1158, juzgada en #1159; aceptada en el issue #1162",
+    # S208 (issue #1166): tercera pérdida MODIS diurna de Chillán. La sonda L1B pre-registrada (experiments/_s208_l1b_chillan/)
+    # reprodujo la vía en 26 de 26 pasadas y ninguna variante de insumo la recupera sin apagar alertas que MIROVA también
+    # ve. Nicolás la aceptó el 2026-12-02 en el chat de S208. Test: tests/test_auto_audit_perdida_chillan_dia_s208.py.
+    ("NevadosDeChillan", "MODIS", "2026-11-30 20:50"):
+        "alerta marginal diurna de MIROVA (8,17 MW), la vía al 77 % de su umbral de contraste diurno; "
+        "diagnóstico con L1B en #1166 y #1168; aceptada en el issue #1166",
 }
 
 

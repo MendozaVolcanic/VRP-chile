@@ -3740,6 +3740,16 @@ el efecto no se ha medido.
 - **Día o noche.** La vía decide `dayflag` con el cenit solar del píxel más cercano al centro de la grilla y el almacén
   rechaza el día con otra fórmula (`pipeline/store.py`): 5 pasadas MODIS de crepúsculo (cenit 89,0 a 89,96°) se
   procesaron con los umbrales diurnos, ninguna con alerta. CONFIRMADO; efecto observado nulo.
+- **MODIS de día: K1 y corte de reflejo.** ⚠️ **S208 (auditoría Codex ronda 8, frente V, R8FV-109, R8FV-V201 y
+  R8FV-V202, verificadas por el verificador limpio; `D:\codex-vrp\_salida\ronda8\fv_r8_verificacion\VEREDICTO.md`):**
+  (1) de día MODIS usa el K1 del `.m` de VIIRS 750 (-0,5) y no el -0,6 de la Tabla 1 de Coppola et al. 2016a para
+  MODIS. En las pasadas de hoy el test absoluto no dispara nunca (S206, `experiments/_s206_modis_dia_1158/INFORME.md`),
+  pero en un caso sintético un flujo de lava extenso (4 × 4 km o más) con NTI entre -0,6 y -0,5 no alerta en ninguna
+  celda: sus bordes inflan la σ de la escena y sólo el test absoluto lo rescataría, con -0,6 y no con -0,5. Hoy sin
+  casos; cambiarlo es A45 y pide A/B. (2) La vía aplica a MODIS el corte de reflejo bajo 12° del `.m` de VIIRS 750. En
+  6 de las 72 pasadas diurnas que anula por reflejo desde el 31-oct, MIROVA publica calor (filas FALSO_POSITIVO,
+  clasificación NULO, 3,7 a 36 MW, casi todas lejos del cráter) con reflejo de 2,7 a 6,8°: SOSPECHA de que el MODIS de
+  MIROVA no aplica ese corte. Ninguna de esas filas es una alerta (lectura A), así que hoy no cuesta alertas.
 - **MODIS, píxel sin dato en las bandas 21 y 22.** La interpolación lo rellena con los vecinos; no queda el agujero que
   describe D24 para K. SIN MEDIR.
 - **Almacén.** Un VRP negativo queda en 0 en `vrp_mw` (en `primary_cluster.vrp_mw` sigue negativo), y el tope de
