@@ -1,7 +1,8 @@
 # Acta de cierre de la auditoría externa con Codex, ronda 7
 
-**PROPUESTA, sin aprobar.** Escrita por la sesión S208 el 2026-12-01 a partir del cierre informado de Codex y de su
-verificador Claude de contexto limpio. Las decisiones de la tabla «Acta» son propuestas hasta que Nicolás la apruebe.
+Aprobada por Nicolás Mendoza el 2026-12-02, en el chat de la sesión S208 («SI, hace todo lo que recomiendes»). Escrita
+por S208 el 2026-12-01 a partir del cierre informado de Codex y de su verificador Claude de contexto limpio; las
+decisiones de la tabla «Acta», que eran propuestas, quedan aprobadas con ella. La ronda 7 queda terminada.
 
 ## Por qué existe este documento
 
@@ -64,7 +65,7 @@ también a R7C-V201). Con CMR sano nada cambia: siguen la decisión de S203 y el
 | R7VT-101 = R7C-106 | el gráfico inicial no contiene un período antiguo pedido | ABIERTA sin dueño, cosmética | `frontend/vista_grafico.js` |
 | R7C-V201 | las pruebas de #1161 apagaban LANCE | CORREGIDA en la lectura por la prueba de #1169 | |
 
-## Acta (propuesta)
+## Acta (aprobada el 2026-12-02)
 
 | # | Decisión | Propuesta | Responsable, costo, límite y revisión |
 |---|---|---|---|
