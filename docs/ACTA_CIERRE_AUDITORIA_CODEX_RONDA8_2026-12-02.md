@@ -72,8 +72,8 @@ y llevar sus pruebas a `tests/`. Tocar `store.py` es A45.
 
 | ID | Qué | Estado | Dónde |
 |---|---|---|---|
-| R8FU-101 = R8C-111 | un Standard no medido borra una alerta NRT | ABIERTA, arreglo listo que espera a Nicolás (A45) | `pipeline/store.py:722-727`; `cierre\store_propuesto.diff` |
-| R8FU-114 = R8C-118 | el reemplazo pasa un record de la vía a K | ABIERTA, mismo arreglo | idem |
+| R8FU-101 = R8C-111 | un Standard no medido borra una alerta NRT | CORREGIDA: #1177 (A45, sí de Nicolás del 2026-12-02, tag `pre-s209-store-r8fu101`) | `pipeline/store.py`, `append_record`; `tests/test_store_reemplazo_r8fu101_s209.py` (12 de 24 fallan con el store anterior; 7 de 7 mutaciones mueren) |
+| R8FU-114 = R8C-118 | el reemplazo pasa un record de la vía a K | CORREGIDA: #1177 | idem |
 | R8FU-102 = R8C-112 | el Standard que anuló una alerta queda fijo | ABIERTA, misma raíz; se repara con overwrite | idem |
 | R8FU-103 = R8C-113 | alertas que nacen con el Standard donde MIROVA dice RUTINA | ABIERTA, decisión de política de Nicolás | acta, decisión 3 |
 | R8FU-105 = R8C-114 | el JSON no guarda la versión sustituida | ABIERTA, límite: git la conserva | acta, decisión 4 |
@@ -97,8 +97,8 @@ Hallazgos nuevos del verificador del cierre, todos de gravedad 1:
 
 | # | Decisión | Propuesta | Responsable, costo, límite y revisión |
 |---|---|---|---|
-| 1 | Arreglo mínimo de `store.py` (R8FU-101 y 114) | **aplicarlo** con los dos cambios del verificador, con tag defensivo y prueba que falle antes (A45) | sesión del loop tras el sí de Nicolás; verificador limpio del PR; revisar en el primer reemplazo NRT por Standard con escena sin medir |
-| 2 | R8C-122 | **aceptar** como expectativa aprobada: un NRT de la vía sin medir, seguido sólo de un Standard K, queda hasta que llegue un Standard de la vía o un overwrite | 0 casos en noviembre; revisar si aparece un record K en `data/mirova_equivalent` |
+| 1 | Arreglo mínimo de `store.py` (R8FU-101 y 114) | **hecho**: #1177, aprobado por Nicolás el 2026-12-02 («Sí, aplícalo»), con los dos cambios del verificador, tag defensivo y verificador limpio APROBAR (sus H1 y H2 arreglados) | revisar en el primer log con `REHUSADO` |
+| 2 | R8C-122 y su gemelo | **aceptar** como expectativa aprobada: un NRT de la vía sin medir seguido sólo de un Standard K, y una alerta NRT (aunque fuera falsa) seguida sólo de un Standard no medido, quedan hasta un Standard medido de la vía o un overwrite; el aviso `REHUSADO` se repite en cada corrida mientras la fecha siga en la ventana | 0 casos en noviembre; revisar si aparece un record K en `data/mirova_equivalent` o un `REHUSADO` en el log |
 | 3 | R8FU-103 (el Standard cambia la alerta que MIROVA vio en el NRT) | decidir aparte. Opción conservadora: mantener lo publicado del NRT y guardar el Standard como versión alternativa | Nicolás; 2 casos de 1.391 en noviembre |
 | 4 | R8FU-105 (versión sustituida) | aceptar como límite: la historia de git conserva cada versión | revisar si se decide la opción conservadora de la decisión 3 |
 | 5 | R8FU-106, 111, 118 | 111 se cierra con las pruebas de la decisión 1; 118 se corrige en `tasks/lessons.md` en el mismo PR; 106 queda como deuda de la guardia (juzgar por versión) | sesión del loop |
