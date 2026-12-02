@@ -731,7 +731,10 @@ def append_record(volcano_name: str, record: dict,
         # producción (R8FU-114). Un Standard medido de la vía sigue reemplazando (corrige o retira la alerta) y
         # overwrite sigue mandando. En las 1.391 transiciones de noviembre (11 Tier A) no habría cambiado ninguna.
         # Costo aceptado (R8C-122): un NRT de la vía sin medir seguido sólo de un Standard K queda como NRT hasta que
-        # llegue un Standard de la vía o un overwrite. Guard: tests/test_store_reemplazo_r8fu101_s209.py
+        # llegue un Standard de la vía o un overwrite. Igual, una alerta NRT (aunque fuera falsa) seguida sólo de un
+        # Standard no medido queda publicada hasta un Standard medido o un overwrite, y el aviso REHUSADO se repite en
+        # cada corrida mientras la fecha siga en la ventana: es el lado prudente (callar una alerta es lo más grave).
+        # Guard: tests/test_store_reemplazo_r8fu101_s209.py
         _motivo_nuevo = (record.get("diag_codigo_mirova") or {}).get("motivo_vacio")
         _borra_alerta_medida = (bool(existing.get("n_anomalous_pixels")) and (existing.get("vrp_mw") or 0) > 0
                                 and bool(_motivo_nuevo))

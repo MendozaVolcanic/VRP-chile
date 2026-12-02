@@ -107,6 +107,24 @@ def test_nrt_no_medido_queda_si_solo_llega_k(app):
     assert got["product_version"] == "nrt" and got["vrp_mw"] == 0
 
 
+def test_k_sobre_k_sigue_reemplazando(app):
+    """Verificador de #1177, H1: la defensa de la vía sólo protege records de la vía. Un NRT que ya había caído a K
+    (sin grilla) se reemplaza por su Standard aunque éste también caiga a K, como antes."""
+    app(r(via="sin_grilla"))
+    got = app(r("standard", 2, via="geo_distinta"))[0]
+    assert got["product_version"] == "standard" and got["vrp_mw"] == 2
+
+
+@pytest.mark.parametrize("n_px,vrp", [(0, 5.0), (3, 0)])
+def test_sin_alerta_completa_la_no_medida_reemplaza(app, n_px, vrp):
+    """Verificador de #1177, H1: «alerta medida» exige píxeles alertados Y VRP mayor que 0; si falta uno, una escena no
+    medida reemplaza como antes (no hay alerta que proteger)."""
+    viejo = r()
+    viejo["n_anomalous_pixels"], viejo["vrp_mw"] = n_px, vrp
+    app(viejo)
+    assert app(r("standard", 0, motivo="escena_invalida"))[0]["product_version"] == "standard"
+
+
 def test_el_rechazo_dice_la_causa(app, capsys):
     app(r())
     app(r("standard", 0, motivo="sunglint"))
