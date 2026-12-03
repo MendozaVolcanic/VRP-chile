@@ -227,8 +227,34 @@ def leer_juzgadas(path=JUZGADAS):
                 or not re.fullmatch(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}", p.get("fecha_utc") or "")):
             raise ValueError(f"entrada inválida en {path}: {p!r}; se espera volcano de {aa.VOLS}, sensor de "
                              f"{aa.SENSORS} y fecha_utc 'YYYY-MM-DD HH:MM'")
+        # S210 (R8FU-106, acta de la ronda 10, decisión 1): lo que se juzgó, para saber si MIROVA cambió después.
+        if (isinstance(p.get("vrp_mirova_mw"), bool) or not isinstance(p.get("vrp_mirova_mw"), (int, float))
+                or not isinstance(p.get("protegida"), bool)):
+            raise ValueError(f"entrada inválida en {path}: {p!r}; desde S210 cada juzgada lleva vrp_mirova_mw (el VRP "
+                             "de MIROVA juzgado, número) y protegida (true o false)")
         out[(p["volcano"], p["sensor"], p["fecha_utc"])] = p
     return out
+
+
+def juzgada(p, juzgadas) -> bool:
+    """¿La pasada `p` sigue cubierta por su juzgada? S210 (R8FU-106 y R10FX-101/105; acta de la ronda 10, decisión 1).
+
+    POR QUÉ no basta la clave (volcán, sensor, minuto): MIROVA relee sus pasadas (latest.php y el OCR se corrigen) y una
+    alerta marginal juzgada con 1 MW puede volver con 50 MW; eso ya no es lo que se juzgó y la vigilancia debe avisar.
+    La juzgada deja de valer si hoy MIROVA dice más VRP que el juzgado (el de la decisión, que cubre el máximo de sus
+    filas; con una pasada sólo OCR, no el piso truncado que calcula la vigilancia, ver el esquema de los JSON) o si la
+    pasada pasó a protegida. Una juzgada sin esos campos (armada a mano en una prueba antigua; los
+    archivos los exigen, ver leer_juzgadas) vale por clave, como antes. Prueba: tests/test_r8fu106_juzgadas_caducan_s210.py.
+    """
+    j = (juzgadas or {}).get(_clave(p))
+    if j is None:
+        return False
+    vrp_juzgado, vrp_hoy = j.get("vrp_mirova_mw"), p.get("vrp_mirova_mw")
+    if vrp_juzgado is not None and vrp_hoy is not None and vrp_hoy > vrp_juzgado + 1e-6:
+        return False
+    if j.get("protegida") is False and p.get("protegida") is True:
+        return False
+    return True
 
 
 def leer_rachas_juzgadas(path=JUZGADAS):
@@ -289,7 +315,7 @@ def disparadores(pasadas, negs_prod, hoy, adopcion=None, juzgadas=None, rachas_j
                 and p["instante_utc"] < vence_utc)
 
     calla = _sombra_si_produccion_no(pros)
-    candidatas = [p for p in calla if p["protegida"] and _clave(p) not in juzgadas]
+    candidatas = [p for p in calla if p["protegida"] and not juzgada(p, juzgadas)]
     reversion = [p for p in candidatas if dentro_de_plazo(p)]
     fuera_de_plazo = [p for p in candidatas if not dentro_de_plazo(p)]
 
@@ -358,7 +384,7 @@ def disparadores(pasadas, negs_prod, hoy, adopcion=None, juzgadas=None, rachas_j
             "persistencia": persistencia, "persistencia_juzgada": persistencia_juzgada,
             "negativos_VIIRS375": negativos, "duracion": duracion,
             "retrospectivo": retrospectivo,
-            "juzgadas": [dict(p, juicio=juzgadas[_clave(p)]) for p in pasadas if _clave(p) in juzgadas]}
+            "juzgadas": [dict(p, juicio=juzgadas[_clave(p)]) for p in pasadas if juzgada(p, juzgadas)]}
 
 
 def _avisos_frescura(recs, hoy, nombre, revisar, vols=None, sensores=None):
