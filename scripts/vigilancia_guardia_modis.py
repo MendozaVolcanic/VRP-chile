@@ -432,7 +432,9 @@ def avisos_referencia_modis(filas, hoy, sensor=SENSOR):
     if dias > aa.MAX_GT_STALE_DAYS:
         return [f"la referencia de MIROVA no registra {e} hace {dias} días (última fila {e} {max(fechas)}): es el "
                 "scraper de Mirova-v1 o la tabla de MIROVA, no los volcanes"]
-    return []
+    # S211 (R10FX-108, acta r10 decisión 2): con el sensor fresco, un volcán que el scraper dejó de leer quedaba sin
+    # referencia y la guardia salía VERDE. Por volcán, sólo en este sensor (un hueco de otro sensor no ciega a esta).
+    return vs.avisos_referencia_por_volcan(filas, hoy, sensores=[sensor])
 
 
 def leer_nulo_sellado():
