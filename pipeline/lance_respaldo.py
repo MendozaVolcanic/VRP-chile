@@ -69,7 +69,15 @@ _ERRORES_RED = (OSError, ValueError, http.client.HTTPException)   # URLError y H
 # caída entera: 15 min de los 50 del job.
 PRESUPUESTO_S = 600
 PRESUPUESTO_ANTIGUO_S = 300
-_GASTADO = {"reciente": 0.0, "antiguo": 0.0}
+# S210 (R9FW-102; verificador limpio de S210, hallazgo de la bolsa antigua). POR QUÉ una tercera bolsa: con el catálogo
+# congelado, fetch consulta también los días que ya tienen Standard (a medias o entero, no lo sabe) para completar las
+# pasadas sólo NRT. Esos son los días 2 a 7 con Standard, que el NRT recorre antes que los más nuevos; con la bolsa
+# «antigua» la gastaban y los días sin Standard, los únicos donde LANCE trae todo, quedaban sin respaldo (simulado: desde
+# ~5 s por consulta). Con bolsa propia el peor caso del job sube 5 min (de 15 a 20 de los 50). fetch la elige con
+# `con_bolsa("estandar")`; sin ese contexto, la bolsa sale de la fecha como antes.
+PRESUPUESTO_ESTANDAR_S = 300
+_GASTADO = {"reciente": 0.0, "antiguo": 0.0, "estandar": 0.0}
+_BOLSA_FORZADA = None
 _reloj = time.monotonic
 # POR QUÉ se salta el host que se colgó (R6FL-V201): con nrt3 colgado y nrt4 sano el cortacircuito no salta y cada
 # consulta pagaba 30 s en nrt3 antes de ir a nrt4 (48 min). Sólo un tiempo de espera vencido manda el host al final del
@@ -92,7 +100,7 @@ def _con_presupuesto(url, timeout, bolsa="reciente"):
     """Abre `url` gastando de la bolsa todo lo que dure el bloque (apertura, lectura del cuerpo y errores); si la bolsa
     ya se agotó, no sale a la red. El tope se mira antes de abrir: una sola llamada puede pasarlo por a lo más lo que
     permitan los tiempos de espera del socket."""
-    tope = PRESUPUESTO_S if bolsa == "reciente" else PRESUPUESTO_ANTIGUO_S
+    tope = {"reciente": PRESUPUESTO_S, "estandar": PRESUPUESTO_ESTANDAR_S}.get(bolsa, PRESUPUESTO_ANTIGUO_S)
     if _GASTADO[bolsa] >= tope:
         raise LanceNoResponde("presupuesto de %d s del respaldo (%s) agotado en este proceso" % (tope, bolsa))
     t0 = _reloj()
@@ -101,6 +109,17 @@ def _con_presupuesto(url, timeout, bolsa="reciente"):
             yield r
     finally:
         _GASTADO[bolsa] += _reloj() - t0
+
+
+@contextlib.contextmanager
+def con_bolsa(bolsa):
+    """Las consultas a LANCE dentro del bloque gastan de `bolsa` en vez de la que diga su fecha (S210, ver arriba)."""
+    global _BOLSA_FORZADA
+    previa, _BOLSA_FORZADA = _BOLSA_FORZADA, bolsa
+    try:
+        yield
+    finally:
+        _BOLSA_FORZADA = previa
 
 
 def _se_colgo(ex) -> bool:
@@ -153,7 +172,7 @@ def consultar(short_name: str, bbox: tuple, fecha: str) -> list:
         short_name, dia.year, dia.timetuple().tm_yday, urllib.parse.quote(region))
     errores = []
     vacio = None
-    bolsa = _bolsa(fecha)
+    bolsa = _BOLSA_FORZADA or _bolsa(fecha)
     for host in list(_ORDEN):
         url = "https://%s/api/v2/content/details?%s" % (host, query)
         try:
@@ -268,7 +287,7 @@ def reiniciar() -> None:
     global _CONGELADO, _CAIDO
     _CONGELADO = None
     _CAIDO = False
-    _GASTADO.update({"reciente": 0.0, "antiguo": 0.0})
+    _GASTADO.update({"reciente": 0.0, "antiguo": 0.0, "estandar": 0.0})
     _ORDEN[:] = list(HOSTS)
     _INCOMPLETO.clear()
 

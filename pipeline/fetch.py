@@ -40,6 +40,7 @@ For each volcano, downloads:
 Granules are saved to a temp directory, processed, then deleted.
 """
 
+import contextlib
 import math
 import os
 import re
@@ -1335,14 +1336,26 @@ def _completar_con_lance(product_key, lat, lon, radius_km, date, nrt, res, fallo
     # corrida. Ahora LANCE completa los minutos que el Standard no tiene (nada de lo de CMR se quita). Con CMR sano no
     # cambia nada: siguen la decisión de S203 y el límite H2 de abajo. Prueba:
     # tests/test_r7c101_lance_tras_complemento_fallido_s208.py.
-    if not fallo and any(coleccion(g) not in colecciones_nrt for g in res):
+    from pipeline import lance_respaldo
+    # S210 (auditoría de Codex, ronda 9, R9FW-102; verificador limpio: CONFIRMADO, gravedad 3; autorizado por Nicolás con
+    # el acta de la ronda 9, decisión 1). POR QUÉ `catalogo_congelado()` también aquí: con el catálogo CMR congelado el
+    # NRT de CMR no lista las pasadas nuevas, así que un Standard a medias deja fuera las que sólo están en LANCE, sin
+    # falla y con el día cerrado como medido. Con el catálogo congelado, LANCE completa los minutos que el Standard no
+    # tiene (nada de lo de CMR se quita) o, si no responde, queda falla. Con CMR sano no cambia nada (la salud de CMR ya
+    # se consultaba una vez por proceso). Costo durante un congelamiento (verificador limpio de S210, simulado sin red con
+    # 11 volcanes, 8 días y 10 productos): unas 4 veces más consultas a LANCE por corrida (880 contra 220), y con LANCE
+    # caído, falla de cobertura también en días cuyo Standard estaba entero (en el tablero sólo pesa si el día no estaba
+    # cerrado). Esas consultas gastan de su propia bolsa (`con_bolsa("estandar")`, lance_respaldo): con la «antigua»
+    # dejaban sin respaldo a los días sin Standard. Prueba: tests/test_r9fw102_estandar_congelado_s210.py.
+    con_estandar = any(coleccion(g) not in colecciones_nrt for g in res)
+    if not fallo and con_estandar and not lance_respaldo.catalogo_congelado():
         # CMR dio el producto estándar. S205: el Standard puede estar publicado a medias, pero sus huecos ya los completa
         # el NRT de CMR en _buscar_en_cmr (_unir_por_minuto); LANCE sigue sin consultarse cuando hay Standard.
-        # LÍMITE CONOCIDO (verificador limpio S205, H2): si el Standard está a medias Y el NRT de CMR tampoco tiene la
-        # pasada (catálogo congelado), LANCE no la recupera. Cambiarlo revierte una decisión sellada de S203
+        # [SUPERADO en S210 por R9FW-102, texto conservado:] LÍMITE CONOCIDO (verificador limpio S205, H2): si el
+        # Standard está a medias Y el NRT de CMR tampoco tiene la pasada (catálogo congelado), LANCE no la recupera.
+        # Cambiarlo revierte una decisión sellada de S203
         # (tests/test_fetch_respaldo_lance_s203.py::test_estandar_de_cmr_no_consulta_lance): queda para decidir aparte.
         return [], None
-    from pipeline import lance_respaldo
     fecha = date.strftime("%Y-%m-%d")
     congelado = lance_respaldo.catalogo_congelado()
     # El hueco se mide sólo para hoy y ayer (LANCE_DIAS_HUECO): desde el tercer día el producto estándar ya cubre el día
@@ -1354,7 +1367,8 @@ def _completar_con_lance(product_key, lat, lon, radius_km, date, nrt, res, fallo
     delta = radius_km / 111.0
     bbox = (lon - delta, lat - delta, lon + delta, lat + delta)
     try:
-        items = lance_respaldo.consultar(clave_nrt[0], bbox, fecha)
+        with lance_respaldo.con_bolsa("estandar") if con_estandar else contextlib.nullcontext():
+            items = lance_respaldo.consultar(clave_nrt[0], bbox, fecha)
     except lance_respaldo.LanceNoResponde as e:
         _diag(f"LANCE_RESPALDO_SIN_RESPUESTA [{product_key} {fecha}] {str(e)[:120]}")
         if not fallo:
