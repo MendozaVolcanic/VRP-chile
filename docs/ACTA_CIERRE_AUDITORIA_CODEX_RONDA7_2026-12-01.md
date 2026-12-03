@@ -82,8 +82,12 @@ la búsqueda quedaba «ok» y `scripts/cobertura_publicada.py` cerraba el día c
 hasta 7 días (el 2-dic hubo 118 minutos de los días 25 a 27-nov sólo en NRT). Lo confirmó el verificador limpio de la
 ronda 9 (R9FW-102, gravedad 3). Desde el PR de S210 que arregla R9FW-102, con el catálogo congelado LANCE completa los
 minutos que el Standard no tiene, o queda falla si LANCE no responde
-(`tests/test_r9fw102_estandar_congelado_s210.py`). Con CMR sano y el NRT de CMR sin la pasada sigue sin falla, pero ahí
-CMR lista lo que hay. Lo dicho de R7FS-103 y R7FS-109 no cambia. El texto de la decisión 2 se conserva tal cual arriba.
+(`tests/test_r9fw102_estandar_congelado_s210.py`), con su propia bolsa de tiempo para no quitársela a los días sin
+Standard. Queda un resto declarado: cuando el catálogo vuelve a estar sano, los huecos del congelamiento no vuelven a CMR
+(`pipeline/lance_respaldo.py`, comentario del segundo disparador); para hoy y ayer lo cubre la comparación de LANCE con
+CMR (`catalogo_incompleto`), pero en los días 2 a 7 con Standard a medias LANCE no se consulta ni queda falla. Las
+corridas del NRT hechas durante el congelamiento sí buscaron esas pasadas en LANCE. Lo dicho de R7FS-103 y R7FS-109 no
+cambia. El texto de la decisión 2 se conserva tal cual arriba.
 
 ## Qué obliga a repetir parte de esta ronda
 

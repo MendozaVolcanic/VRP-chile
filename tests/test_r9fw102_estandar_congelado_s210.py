@@ -136,3 +136,54 @@ def test_control_estandar_completo_con_catalogo_congelado_no_agrega_nada(entorno
     entorno["lance"] = [item("VJ102IMG_NRT", "05:06", 1), item("VJ102IMG_NRT", "06:48", 2)]
     assert _urs(_buscar()) == ["VJ102IMG.A.0506.std", "VJ102IMG.A.0648.std"]
     assert fetch.respaldos_lance() == [] and list(fetch._FALLAS) == []
+
+
+# ── Verificador limpio de S210 (D:\vrp-trabajo\temporales\s210\v102\INFORME.md), hallazgo de la bolsa antigua ──────────
+# Durante un congelamiento, las consultas nuevas de los días 4 a 7 con Standard gastaban la bolsa «antigua» (5 min) y
+# dejaban sin respaldo a los días 2 y 3 sin Standard, donde LANCE más aporta. Se consultan con una bolsa propia.
+import io
+import json
+
+
+class _Resp(io.BytesIO):
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+
+def test_con_estandar_lance_se_consulta_con_la_bolsa_propia(entorno, monkeypatch):
+    bolsas = []
+    monkeypatch.setattr(L, "consultar", lambda s, b, f: bolsas.append(L._BOLSA_FORZADA) or [])
+    entorno["congelado"] = True
+    entorno["cmr"] = [gran_cmr(*STD_0506)]
+    _buscar()
+    entorno["cmr"] = []
+    _buscar()
+    assert bolsas == ["estandar", None], bolsas
+    assert L._BOLSA_FORZADA is None
+
+
+def test_la_bolsa_propia_no_gasta_la_antigua(monkeypatch):
+    L.reiniciar()
+    try:
+        monkeypatch.setattr(L, "_abrir", lambda url, timeout=None: _Resp(json.dumps({"content": []}).encode()))
+        L._GASTADO["antiguo"] = L.PRESUPUESTO_ANTIGUO_S          # días 2 y 3 ya sin presupuesto
+        with L.con_bolsa("estandar"):
+            assert L.consultar("VJ102IMG_NRT", (-72, -37, -71, -36), DIA) == []
+        assert L._GASTADO["antiguo"] == L.PRESUPUESTO_ANTIGUO_S
+        L._GASTADO["antiguo"] = 0.0
+        L._GASTADO["estandar"] = L.PRESUPUESTO_ESTANDAR_S         # bolsa propia agotada
+        with pytest.raises(L.LanceNoResponde):
+            with L.con_bolsa("estandar"):
+                L.consultar("VJ102IMG_NRT", (-72, -37, -71, -36), DIA)
+        assert L.consultar("VJ102IMG_NRT", (-72, -37, -71, -36), DIA) == []   # la antigua sigue disponible
+    finally:
+        L.reiniciar()
+
+
+def test_reiniciar_limpia_la_bolsa_propia():
+    L._GASTADO["estandar"] = L.PRESUPUESTO_ESTANDAR_S
+    L.reiniciar()
+    assert L._GASTADO["estandar"] == 0.0 and L._BOLSA_FORZADA is None
