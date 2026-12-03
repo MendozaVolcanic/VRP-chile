@@ -756,7 +756,8 @@ def append_record(volcano_name: str, record: dict,
         if es_nrt_a_standard and not is_upgrade and not overwrite:
             causa = ("escena no medida (%s) sobre una alerta medida" % _motivo_nuevo if _borra_alerta_medida
                      else "bajaría de la vía a K (via_codigo_mirova=%r)" % record.get("via_codigo_mirova")
-                     if _baja_de_via else "daría vuelta la alerta que MIROVA vio en el NRT; queda en standard_alternativo")
+                     if _baja_de_via else ("daría vuelta la alerta del NRT, que es lo que MIROVA publica; queda en "
+                                           "standard_alternativo"))
             print(f"  STORE upgrade NRT->standard REHUSADO, {causa}: {key[0]} {key[1]}")
             if _voltea_alerta and not _borra_alerta_medida and not _baja_de_via:
                 # Sin processed_utc: cambia en cada corrida y reescribiría el JSON (un commit de datos) cada 2 h.

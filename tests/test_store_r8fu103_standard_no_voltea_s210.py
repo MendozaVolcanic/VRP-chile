@@ -83,3 +83,25 @@ def test_control_overwrite_manda(app):
     app(r(vrp=0))
     g = app(r("standard", 0.246), overwrite=True)[0]
     assert g["product_version"] == "standard" and g["vrp_mw"] == 0.246
+
+
+def test_el_volteo_repetido_no_reescribe_el_archivo(app, tmp_path, monkeypatch):
+    """Verificador limpio de S210: cada corrida NRT (cada 2 h) vuelve a ofrecer el Standard; si el alternativo guardara
+    algo que cambia por corrida (processed_utc), el JSON se reescribiría y habría un commit de datos cada 2 h. El reloj
+    del store avanza 2 h entre corridas (si no, dos llamadas en el mismo segundo esconderían el cambio)."""
+    from datetime import datetime as _dt, timedelta, timezone
+    reloj = {"t": _dt(2026, 12, 3, 8, 0, tzinfo=timezone.utc)}
+
+    class Reloj(_dt):
+        @classmethod
+        def now(cls, tz=None):
+            reloj["t"] += timedelta(hours=2)
+            return reloj["t"]
+
+    monkeypatch.setattr(store, "datetime", Reloj)
+    app(r(vrp=0))
+    app(r("standard", 0.246))
+    archivo = next(tmp_path.glob("*.json"))
+    antes = archivo.read_bytes()
+    app(r("standard", 0.246))
+    assert archivo.read_bytes() == antes
