@@ -241,8 +241,9 @@ def juzgada(p, juzgadas) -> bool:
 
     POR QUÉ no basta la clave (volcán, sensor, minuto): MIROVA relee sus pasadas (latest.php y el OCR se corrigen) y una
     alerta marginal juzgada con 1 MW puede volver con 50 MW; eso ya no es lo que se juzgó y la vigilancia debe avisar.
-    La juzgada deja de valer si hoy MIROVA dice más VRP que el juzgado (el máximo de sus filas, como `vrp_mirova_mw` de
-    la pasada) o si la pasada pasó a protegida. Una juzgada sin esos campos (armada a mano en una prueba antigua; los
+    La juzgada deja de valer si hoy MIROVA dice más VRP que el juzgado (el de la decisión, que cubre el máximo de sus
+    filas; con una pasada sólo OCR, no el piso truncado que calcula la vigilancia, ver el esquema de los JSON) o si la
+    pasada pasó a protegida. Una juzgada sin esos campos (armada a mano en una prueba antigua; los
     archivos los exigen, ver leer_juzgadas) vale por clave, como antes. Prueba: tests/test_r8fu106_juzgadas_caducan_s210.py.
     """
     j = (juzgadas or {}).get(_clave(p))

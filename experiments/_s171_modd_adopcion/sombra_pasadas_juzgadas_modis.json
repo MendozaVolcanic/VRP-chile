@@ -4,7 +4,7 @@
   "volcano": "uno de los 11 Tier A, con el nombre de volcanoes.yaml (p. ej. NevadosDeChillan)",
   "sensor": "MODIS",
   "fecha_utc": "'YYYY-MM-DD HH:MM', el minuto de la pasada tal como lo informa la vigilancia",
-  "vrp_mirova_mw": "S210 (R8FU-106): VRP de MIROVA juzgado, en MW, el máximo de las filas de la pasada como lo calcula la vigilancia; si MIROVA relee la pasada con más VRP, la juzgada deja de valer y la vigilancia vuelve a avisar",
+  "vrp_mirova_mw": "S210 (R8FU-106): VRP de MIROVA juzgado, en MW: el de la decisión (la fila de la tabla latest.php), que cubre el máximo de las filas de la pasada. Si la pasada sólo tiene fila OCR, el valor de la vigilancia es un piso truncado (la tabla lo supera casi siempre): guardar el de la decisión, no el piso, o la llegada de la tabla la reabriría sin cambio real (Chillán 2026-11-30 20:50: 8,17 y no 8,0). Si MIROVA relee la pasada con más VRP, la juzgada deja de valer",
   "protegida": "S210 (R8FU-106): true si al juzgarla era protegida (1 MW o más); si era false y pasa a protegida, la juzgada deja de valer",
   "decision": "qué se decidió (p. ej. 'no revertir; investigar')",
   "quien": "quién decidió",

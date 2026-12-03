@@ -111,3 +111,91 @@ def test_audit_semanal_perdida_aceptada_caduca_con_mas_vrp():
     assert aw.perdida_aceptada_vigente(k, 1.07) and aw.perdida_aceptada_vigente(k, 1.0)
     assert not aw.perdida_aceptada_vigente(k, 5.0)
     assert not aw.perdida_aceptada_vigente(("Lascar", "MODIS", "2026-11-19 02:30"), 1.0)
+
+
+# ── Verificador limpio de S210 (D:\vrp-trabajo\temporales\s210\vjuz\INFORME.md): cada camino de aviso, el alza chica y el
+# cableado del audit. Las 4 juzgadas reales de MODIS sólo saldrían por el aviso «protegida sin publicar» (M15).
+ENC_G = "2026-11-05 22:10:00"
+AHORA_G = "2026-11-20 12:00:00"
+
+
+def _p(fecha, vrp, protegida, prod_pub, guardia_pub, prod_via=True, minima=False):
+    return {"volcano": "NevadosDeChillan", "sensor": "MODIS", "fecha_utc": fecha, "instante_utc": fecha + ":00",
+            "vrp_mirova_mw": vrp, "protegida": protegida, "minima": minima, "referencia_sospechosa": False,
+            "prod_pub": prod_pub, "guardia_pub": guardia_pub, "prod_via": prod_via}
+
+
+# (nombre del camino, cómo se arma la pasada, cómo se lee la lista de salida)
+CAMINOS = [
+    ("calladas_por_k", dict(protegida=True, prod_pub=False, guardia_pub=True, prod_via=False),
+     lambda d: d["protegidas_calladas_por_k_de_produccion"]),
+    ("sin_record", dict(protegida=True, prod_pub=None, guardia_pub=True, prod_via=None),
+     lambda d: d["protegidas_sin_record_produccion"]),
+    ("sin_aviso", dict(protegida=True, prod_pub=False, guardia_pub=False),
+     lambda d: d["protegidas_sin_publicar_sin_aviso"]),
+    ("muy_bajo", dict(protegida=False, prod_pub=False, guardia_pub=True),
+     lambda d: d["muy_bajo"]["pasadas"]),
+]
+
+
+@pytest.mark.parametrize("nombre,armado,lista", CAMINOS, ids=[c[0] for c in CAMINOS])
+def test_cada_camino_de_la_guardia_reabre_con_un_alza_chica(nombre, armado, lista):
+    vrp = 0.40 if not armado["protegida"] else 10.26
+    fecha = "2026-11-13 12:55"
+    clave = ("NevadosDeChillan", "MODIS", fecha)
+    juicio = {"decision": "x", "vrp_mirova_mw": vrp, "protegida": armado["protegida"]}
+    igual = vg.disparadores([_p(fecha, vrp, **armado)], [], [], hoy="2026-11-20", encendido=ENC_G,
+                            juzgadas={clave: juicio}, ahora=AHORA_G)
+    assert lista(igual) == [], (nombre, lista(igual))
+    alza = vg.disparadores([_p(fecha, round(vrp + 0.01, 2), **armado)], [], [], hoy="2026-11-20", encendido=ENC_G,
+                           juzgadas={clave: juicio}, ahora=AHORA_G)
+    assert [p["fecha_utc"] for p in lista(alza)] == [fecha], (nombre, alza["veredicto"])
+
+
+def test_borde_del_encendido_reabre_con_un_alza_chica():
+    fecha = "2026-11-04 06:30"   # antes del encendido: retrospectivo
+    clave = ("NevadosDeChillan", "MODIS", fecha)
+    juicio = {"decision": "x", "vrp_mirova_mw": 10.26, "protegida": True}
+    p = _p(fecha, 10.26, True, False, True)
+    assert vg.disparadores([p], [], [], hoy="2026-11-20", encendido=ENC_G, juzgadas={clave: juicio},
+                           ahora=AHORA_G)["borde_del_encendido"] == []
+    d = vg.disparadores([dict(p, vrp_mirova_mw=10.27)], [], [], hoy="2026-11-20", encendido=ENC_G,
+                        juzgadas={clave: juicio}, ahora=AHORA_G)
+    assert [x["fecha_utc"] for x in d["borde_del_encendido"]] == [fecha]
+
+
+def test_sombra_candidata_y_lista_de_juzgadas_usan_la_regla():
+    fecha = "2026-11-13 12:55"
+    clave = ("NevadosDeChillan", "VIIRS750", fecha)
+    juicio = {"decision": "x", "vrp_mirova_mw": 1.19, "protegida": True}
+    base = {"volcano": "NevadosDeChillan", "sensor": "VIIRS750", "fecha_utc": fecha, "instante_utc": fecha + ":00",
+            "protegida": True, "minima": False, "sombra_pub": True, "prod_pub": False}
+    igual = vs.disparadores([dict(base, vrp_mirova_mw=1.19)], [], "2026-11-20", adopcion="2026-11-01 00:00:00",
+                            juzgadas={clave: juicio}, rachas_juzgadas={})
+    assert igual["reversion"] + igual["fuera_de_plazo"] == [] and len(igual["juzgadas"]) == 1
+    alza = vs.disparadores([dict(base, vrp_mirova_mw=1.20)], [], "2026-11-20", adopcion="2026-11-01 00:00:00",
+                           juzgadas={clave: juicio}, rachas_juzgadas={})
+    assert [p["fecha_utc"] for p in alza["reversion"] + alza["fuera_de_plazo"]] == [fecha]
+    assert alza["juzgadas"] == []
+
+
+def test_el_audit_semanal_usa_el_vrp_aceptado():
+    """M19: alertas_protegidas (la que arma latest.json) tiene que mirar el VRP, no sólo la clave."""
+    import scripts.auto_audit_weekly as aw
+    fila = {"volcano": "NevadosDeChillan", "sensor_bucket": "MODIS", "fecha_utc": "2026-11-13 12:55", "vrp_mw": 10.26,
+            "tipo": "ALERTA_TERMICA", "source": "CONS", "dist_km": None}
+    win, frontera = ("2026-11-01", "2026-11-30"), "2026-09-18"
+    igual = aw.alertas_protegidas([fila], [], win, frontera, diurna=lambda *a: False)
+    assert [p["perdida_aceptada"] for p in igual] == [True]
+    alza = aw.alertas_protegidas([dict(fila, vrp_mw=10.27)], [], win, frontera, diurna=lambda *a: False)
+    assert [p["perdida_aceptada"] for p in alza] == [False]
+
+
+def test_el_audit_compara_el_vrp_y_no_el_techo_del_ocr():
+    """Chillán MODIS 2026-11-30 20:50 sólo tiene fila OCR (8,0, un piso truncado: su techo es 9,0) y se aceptó con 8,17.
+    Comparar el techo la reabriría sin que MIROVA cambie nada."""
+    import scripts.auto_audit_weekly as aw
+    fila = {"volcano": "NevadosDeChillan", "sensor_bucket": "MODIS", "fecha_utc": "2026-11-30 20:50", "vrp_mw": 8.0,
+            "tipo": "ALERTA_TERMICA_OCR", "source": "OCR", "dist_km": None}
+    lista = aw.alertas_protegidas([fila], [], ("2026-11-01", "2026-12-31"), "2026-09-18", diurna=lambda *a: False)
+    assert [(p["vrp_mirova_mw"], p["perdida_aceptada"]) for p in lista] == [(8.0, True)], lista
