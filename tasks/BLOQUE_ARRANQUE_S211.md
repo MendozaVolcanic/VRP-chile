@@ -126,3 +126,4 @@ Nicolás autorizó seguir sin preguntar cada paso (cierre preferido a los 550 mi
 ```
 
 CADENA (12:33 UTC, al commitear): #1183 empujado 61503bdcb esperando CI; #1185 y #1184 en espera detrás. Estado fijado con trabajo en curso.
+CADENA (13:32 UTC, final): #1183 MERGED 12:40 (v1.151), #1185 MERGED 13:06 (v1.152), #1184 MERGED 13:31 (v1.153). main en v1.153. Falta quitar los worktrees D:rp-trabajo\wt\s210-regla401, s210-r8fu103 y s210-juzgadas (tarea de S211).
