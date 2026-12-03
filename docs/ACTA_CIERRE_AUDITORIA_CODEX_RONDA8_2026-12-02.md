@@ -1,0 +1,117 @@
+# Acta de cierre de la auditoría externa con Codex, ronda 8
+
+Aprobada por Nicolás Mendoza el 2026-12-02, en el chat de la sesión S209 («Sí, apruébalas»). Escrita por S209 el
+2026-12-02 a partir del cierre informado de Codex y de su verificador Claude de contexto limpio; las decisiones de la
+tabla «Acta», que eran propuestas, quedan aprobadas con ella. La ronda 8 queda terminada. La decisión 3 (política
+R8FU-103) sigue abierta: el acta la deja para decidir aparte.
+
+## Por qué existe este documento
+
+La ronda 8 (2026-12-01 y 2026-12-02) revisó dos frentes que el acta de la ronda 7
+(`docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA7_2026-12-01.md`) no cubría:
+
+- **V**, la vía «código MIROVA» en MODIS de día: K1, 15 sigma, pisos, corte de reflejo bajo 12°, fusión de las bandas
+  22 y 21. Nació de #1166: de día, MODIS perdía alertas de Chillán que MIROVA publicaba.
+- **U**, qué le pasa a una pasada ya publicada cuando llega la versión definitiva de su gránulo. NASA entrega primero el
+  NRT y días después el Standard, y `pipeline/store.py` (`append_record`) reemplaza el record sin que nadie lo pida.
+
+Cada frente tuvo pase ciego de Codex, confrontación con las rondas anteriores y un verificador Claude de contexto
+limpio; el cierre informado de Codex tuvo el suyo. Como las actas anteriores: **cerrada con límites explícitos**, no
+«todo está bien».
+
+## Qué se cerró y sobre qué
+
+| Qué | Valor |
+|---|---|
+| Copias auditadas | main `1d4cb57a4` (v1.136) para los frentes; `d72cb2867` (v1.141) para el cierre |
+| Registro de hallazgos verificados | 599 filas (64 de la ronda 8: 19 del frente V, 20 del U y 25 del cierre), `D:\codex-vrp\_salida\ronda8\hallazgos_verificados.csv` (fuera del repo) |
+| Veredictos | `D:\codex-vrp\_salida\ronda8\fv_r8_verificacion\`, `fu_r8_verificacion\`, `cierre_verificacion\` (`VEREDICTO.md`) |
+| Cierre de Codex | `D:\codex-vrp\_salida\ronda8\cierre\INFORME.md` (terminado 2026-12-02 18:56 UTC) |
+| Decisión de lanzarla | Nicolás, 2026-12-01: usar el cupo de Codex para seguir auditando |
+
+Los archivos de `D:\codex-vrp\` están fuera del repo a propósito. Si se pierden, esta acta y la ficha conservan lo
+decidido, no la evidencia.
+
+## Conteo del registro (gravedad del verificador)
+
+| Frente | Gravedad 3 | Gravedad 2 | Gravedad 1 |
+|---|---|---|---|
+| V, MODIS de día | 0 | 10 | 9 |
+| U, reemplazo NRT por Standard | 3 (101, 103, 105) | 8 | 9 |
+| Cierre (R8C-101 a 125) | 0 | 20 | 5 |
+
+El verificador del cierre rebajó las tres de gravedad 3 del frente U a 2. R8FU-101 es latente y no ocurrió en lo
+visible. R8FU-103 es una decisión de política: 2 casos de 1.391. Para R8FU-105, la versión sustituida queda en la
+historia de git, commit por commit. **Ninguna afirmación de gravedad 3 o más queda en pie.**
+
+## Lo que decide el cierre
+
+**Frente V: el código de día de la vía es el del `.m` de MIROVA.** Con la lectura A (alerta de MIROVA = fila
+ALERTA_TERMICA con VRP mayor que 0), MODIS de día desde el 31-oct da 12 coincidencias, 3 pérdidas y 3 publicaciones de
+más, todas en Chillán y al borde del umbral. Las tres pérdidas ya están juzgadas por Nicolás: la del 30-nov 20:50 con
+#1168, y las del 13-nov y 29-nov con #1163. Las «diez» del ciego eran tres, porque contaba filas FALSO_POSITIVO.
+Ningún defecto de código calla o inventa una alerta de hoy. El K1 diurno (-0,5 del `.m` de VIIRS 750 contra -0,6 de la
+Tabla 1 de MODIS) y el corte de reflejo de 12° quedaron declarados en D36 con #1168.
+
+**Frente U: el reemplazo automático cambia lo publicado mirando sólo la etiqueta de versión.** El verificador del
+cierre lo reprodujo con el `append_record` real. Una alerta NRT de la vía se borra cuando llega un Standard sin medir
+(R8FU-101), y un NRT de la vía baja a un Standard calculado con K (R8FU-114). En las 1.391 transiciones de noviembre
+ninguna de las dos ocurrió. El punto ciego del insumo (reescrituras del mismo día) quedó acotado en 19 escenas sin
+medir: ninguna es alerta de MIROVA (R8C-V201). Lo que sí ocurrió (R8FU-103): con el Standard aparecieron dos alertas
+donde MIROVA dice RUTINA, Láscar con 0,246 MW y Chillán con 16,45 MW de día.
+
+**El arreglo mínimo de `store.py`.** Rehúsa el reemplazo cuando borraría una alerta medida con una escena no medida o
+cuando bajaría de la vía a K. Codex y el verificador lo escribieron por separado y salió lógicamente idéntico. Sus
+pruebas fallan hoy y pasan con él, las 476 pruebas de las 34 rutas que llaman `append_record` pasan con los dos stores,
+y ninguna de las 1.391 transiciones reales habría cambiado. Lo que cuesta (R8C-122, gravedad 1): un NRT de la vía sin
+medir, seguido sólo de un Standard K, queda pegado hasta que llegue un Standard de la vía o un reproceso con overwrite.
+En noviembre ocurrió 0 veces, porque no hay ningún record K en `data/mirova_equivalent`. Sin el arreglo es peor: el
+Standard K entra y bloquea al Standard de la vía que llegue después. El verificador pide dos cambios: aplicarlo desde el
+diff (el archivo de Codex trae CRLF y reescribiría las 751 líneas) con un mensaje que diga la causa en vez de «(...)»,
+y llevar sus pruebas a `tests/`. Tocar `store.py` es A45.
+
+## Las gravedades 2 o más y su estado
+
+| ID | Qué | Estado | Dónde |
+|---|---|---|---|
+| R8FU-101 = R8C-111 | un Standard no medido borra una alerta NRT | CORREGIDA: #1177 (A45, sí de Nicolás del 2026-12-02, tag `pre-s209-store-r8fu101`) | `pipeline/store.py`, `append_record`; `tests/test_store_reemplazo_r8fu101_s209.py` (12 de 24 fallan con el store anterior; 7 de 7 mutaciones mueren) |
+| R8FU-114 = R8C-118 | el reemplazo pasa un record de la vía a K | CORREGIDA: #1177 | idem |
+| R8FU-102 = R8C-112 | el Standard que anuló una alerta queda fijo | ABIERTA, misma raíz; se repara con overwrite | idem |
+| R8FU-103 = R8C-113 | alertas que nacen con el Standard donde MIROVA dice RUTINA | ABIERTA, decisión de política de Nicolás | acta, decisión 3 |
+| R8FU-105 = R8C-114 | el JSON no guarda la versión sustituida | ABIERTA, límite: git la conserva | acta, decisión 4 |
+| R8FU-106 = R8C-115 | una juzgada queda pegada aunque cambie la versión | ABIERTA sin dueño (3 de 4 juzgadas cambiaron de versión después del juicio) | `scripts/vigilancia_guardia_modis.py:284-289` |
+| R8FU-109 = R8C-116 | la primera aparición del record antecede a la primera alerta | ABIERTA, semántica declarada | `pipeline/store.py` |
+| R8FU-111 = R8C-117 | dos mutaciones de identidad sobreviven las pruebas | ABIERTA, se cierra con las pruebas del arreglo | `tests/` |
+| R8FU-117 = R8C-119 | la aparición de 16,45 MW no cuenta como publicación falsa | ABIERTA, métrica por noche declarada | `scripts/banco_paridad.py:349` |
+| R8FU-118 = R8C-120 | la lección S12 minimiza el cambio de producto | ABIERTA, documental | `tasks/lessons.md:426-428` |
+| R8FV-103 = R8C-101 | «diez» pérdidas diurnas | CORREGIDA EN LA LECTURA: son tres, juzgadas | #1163, #1168 |
+| R8FV-109, V201 = R8C-104, 109 | K1 diurno -0,5 contra -0,6 | DECLARADA | D36 (`docs/MIROVA_DIVERGENCES.md`), #1168 |
+| R8FV-V202 = R8C-110 | MIROVA publica calor que la vía anula por reflejo | DECLARADA, hoy sin alertas perdidas | D36 |
+| R8FV-104, 108, 110, 112, 113, 115 = R8C-102, 103, 105, 106, 107, 108 | saturación no localizable, fusión de bandas, MIR perdida, referencia 0 MW, mutantes diurnos, magnitud 5,88 veces | ABIERTAS sin dueño, gravedad 2, sin alerta perdida hoy | veredicto del frente V |
+
+Hallazgos nuevos del verificador del cierre, todos de gravedad 1:
+- **R8C-V201:** acota el punto ciego del insumo diario.
+- **R8C-V202:** quedar pegado ya ocurre hoy sin el arreglo. 20 NRT MODIS Aqua del 2026-11-23 quedaron fuera de la
+  ventana del cron sin su Standard.
+- **R8C-V203:** el CRLF del parche y su mensaje literal «(...)».
+
+## Acta (aprobada el 2026-12-02)
+
+| # | Decisión | Propuesta | Responsable, costo, límite y revisión |
+|---|---|---|---|
+| 1 | Arreglo mínimo de `store.py` (R8FU-101 y 114) | **hecho**: #1177, aprobado por Nicolás el 2026-12-02 («Sí, aplícalo»), con los dos cambios del verificador, tag defensivo y verificador limpio APROBAR (sus H1 y H2 arreglados) | revisar en el primer log con `REHUSADO` |
+| 2 | R8C-122 y su gemelo | **aceptar** como expectativa aprobada: un NRT de la vía sin medir seguido sólo de un Standard K, y una alerta NRT (aunque fuera falsa) seguida sólo de un Standard no medido, quedan hasta un Standard medido de la vía o un overwrite; el aviso `REHUSADO` se repite en cada corrida mientras la fecha siga en la ventana | 0 casos en noviembre; revisar si aparece un record K en `data/mirova_equivalent` o un `REHUSADO` en el log |
+| 3 | R8FU-103 (el Standard cambia la alerta que MIROVA vio en el NRT) | decidir aparte. Opción conservadora: mantener lo publicado del NRT y guardar el Standard como versión alternativa | Nicolás; 2 casos de 1.391 en noviembre |
+| 4 | R8FU-105 (versión sustituida) | aceptar como límite: la historia de git conserva cada versión | revisar si se decide la opción conservadora de la decisión 3 |
+| 5 | R8FU-106, 111, 118 | 111 se cierra con las pruebas de la decisión 1; 118 se corrige en `tasks/lessons.md` en el mismo PR; 106 queda como deuda de la guardia (juzgar por versión) | sesión del loop |
+| 6 | Frente V (gravedad 2) | aceptarlas como deuda declarada: ninguna calla o inventa una alerta de hoy; un cambio de K1 diurno sólo con A/B (A45) | revisar con la próxima pérdida diurna |
+| 7 | R8C-V202 (20 NRT del 23-nov sin Standard) | aceptar: lo publicado es el NRT, que es lo que leyó MIROVA | revisar con la decisión 3 |
+| 8 | Ronda 8 | **terminada** al aprobar estas decisiones | Nicolás aprueba |
+
+## Qué obliga a repetir parte de esta ronda
+
+| Cambio futuro | Repetir |
+|---|---|
+| Aplicar el arreglo de `store.py` o cambiar `append_record` | frente U: las 35 rutas que llaman `append_record`, los sintéticos de 101, 102 y 114 y el cruce con las transiciones reales |
+| Cambiar K1, pisos, sigma o el corte de reflejo de MODIS de día | frente V: las pasadas diurnas desde el 31-oct contra la lectura A de MIROVA |
+| Decidir la opción conservadora de R8FU-103 | frente U, preguntas 1, 4 y 5 (qué se publica, quién se entera, primera aparición) |
