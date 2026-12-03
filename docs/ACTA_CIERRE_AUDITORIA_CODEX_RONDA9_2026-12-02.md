@@ -1,9 +1,11 @@
 # Acta de la auditoría externa con Codex, ronda 9
 
-**Borrador para aprobación de Nicolás.** Escrita por S209 el 2026-12-02 a partir del pase ciego y la confrontación
-de Codex del frente W y de su verificador Claude de contexto limpio. La ronda 9 tuvo un solo frente y no hizo cierre
-informado aparte: esta acta lo reemplaza. Las decisiones de la tabla «Acta» son propuestas hasta que Nicolás las
-apruebe.
+Aprobada por Nicolás Mendoza el 2026-12-02, en el chat de la sesión S209 («Sí, apruébalas»). Escrita por S209 el
+2026-12-02 a partir del pase ciego y la confrontación de Codex del frente W y de su verificador Claude de contexto
+limpio. La ronda 9 tuvo un solo frente y no hizo cierre informado aparte: esta acta lo reemplaza. Las decisiones de la
+tabla «Acta», que eran propuestas, quedan aprobadas con ella; en particular la decisión 1 (aplicar la línea de
+R9FW-102 en `pipeline/fetch.py`, que revierte en parte H2 de S203) queda autorizada para la próxima sesión. La
+decisión 3 ya está hecha: #1178 (ficha v1.145).
 
 ## Por qué existe este documento
 
@@ -67,13 +69,13 @@ en `pipeline/fetch.py` (bloque de `_completar_con_lance`, hoy l. 1338): no devol
 Las de gravedad 1 (R9FW-104, 105, 106, 112 y V201) quedan en el registro. R9FW-112: el monitor dice que Terra sigue
 entregando porque cuenta records anteriores al cese.
 
-## Acta (propuesta)
+## Acta (aprobada el 2026-12-02)
 
 | # | Decisión | Propuesta | Responsable, costo, límite y revisión |
 |---|---|---|---|
 | 1 | R9FW-102 | **aplicar la línea**: con el catálogo congelado, un Standard a medias no bloquea LANCE | sesión del loop tras el sí de Nicolás; prueba que falle antes y verificador limpio; costo: una consulta de salud de CMR más por día con Standard a medias |
 | 2 | R9FW-113 | corregir la decisión 2 del acta de la ronda 7 con una nota fechada (el texto viejo se conserva) | sesión del loop, junto con la decisión 1 |
-| 3 | R9FW-110 | una prueba que fije el umbral del sol (falla con -6° y -12°) | sesión del loop; sólo pruebas |
+| 3 | R9FW-110 | **hecho**: #1178 (v1.145), la prueba falla con -6° y -12° | sesión del loop; sólo pruebas |
 | 4 | R9FW-103 | aplicar el arreglo de `cobertura_publicada.py` con prueba | sesión del loop; verificador limpio |
 | 5 | R9FW-107, 108, 109, 111 y las de gravedad 1 | deuda declarada; R9FW-109 se revisa si la sombra salta un día | próxima ronda que toque la búsqueda |
 | 6 | Ronda 9 | terminada al aprobar estas decisiones | Nicolás aprueba |
