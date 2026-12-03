@@ -56,7 +56,7 @@ también a R7C-V201). Con CMR sano nada cambia: siguen la decisión de S203 y el
 | R7VS-101 | barrido de huecos: el plazo apagaba la ventana | CORREGIDA | #1161; verificar en el barrido del 6-dic |
 | R7C-101 | regresión de #1161 | CORREGIDA | #1169 (v1.137); verificador limpio APROBAR |
 | R7FS-103 = R7C-110 | el plazo corta un CMR sano que responde lento | ABIERTA, costo declarado | `pipeline/fetch.py` (bloque del plazo, aprobado como opción (a) de R6C-105) |
-| R7FS-104 = R7C-109 | Standard a medias sin falla: LANCE no se consulta | ABIERTA, límite H2 aceptado el 2026-11-30 | comentario en `_completar_con_lance` |
+| R7FS-104 = R7C-109 | Standard a medias sin falla: LANCE no se consulta | [2026-12-03: CORREGIDA con catálogo congelado por R9FW-102, ver la nota bajo el acta] ABIERTA, límite H2 aceptado el 2026-11-30 | comentario en `_completar_con_lance` |
 | R7FS-109 = R7C-108 | el plazo no interrumpe una consulta en curso ni cubre auth y descarga | ABIERTA, límite declarado | veredicto del frente S |
 | R7FT-102 = R7C-103 | la historia de los 32 promete reintento al minuto sin programarlo | ABIERTA sin dueño | `frontend/historia_34.js` |
 | R7FT-105 = R7C-104 | tres alteraciones de datos visibles sobreviven las pruebas de sus módulos | ABIERTA sin dueño (brecha de pruebas, no dato malo) | `frontend/descargas.js`, `grilla_preliminares.js`, `historia_34.js` |
@@ -74,6 +74,16 @@ también a R7C-V201). Con CMR sano nada cambia: siguen la decisión de S203 y el
 | 3 | R7C-105 y R7C-V203 (tablero bloqueado y verde) | hecho: #1171 mergeado; quedan sin plazo `frontend/agua.js` y `historia_34.js` (H4 del verificador, límite declarado) | sesión del loop; un PR con pruebas y verificador limpio; mientras tanto, un archivo de datos que no responde deja el tablero en blanco con encabezado verde |
 | 4 | R7C-103, R7C-104, R7C-106 | aceptarlos como deuda menor del tablero; R7C-103 se arregla con el PR de la decisión 3 si cabe | revisar en la próxima ronda que toque el tablero |
 | 5 | Ronda 7 | **terminada** al aprobar estas decisiones (#1169 y #1171 ya están en main) | Nicolás aprueba |
+
+**Nota del 2026-12-03 (S210; R9FW-113 de la ronda 9, acta de la ronda 9 aprobada el 2026-12-02, decisión 2).** La
+decisión 2 dice mal una parte: R7FS-104 (límite H2) **no** dejaba falla de cobertura ni la corrida siguiente lo
+recuperaba. Con el Standard a medias y el catálogo CMR congelado, `_completar_con_lance` devolvía antes de consultar LANCE,
+la búsqueda quedaba «ok» y `scripts/cobertura_publicada.py` cerraba el día como medido; el Standard puede seguir a medias
+hasta 7 días (el 2-dic hubo 118 minutos de los días 25 a 27-nov sólo en NRT). Lo confirmó el verificador limpio de la
+ronda 9 (R9FW-102, gravedad 3). Desde el PR de S210 que arregla R9FW-102, con el catálogo congelado LANCE completa los
+minutos que el Standard no tiene, o queda falla si LANCE no responde
+(`tests/test_r9fw102_estandar_congelado_s210.py`). Con CMR sano y el NRT de CMR sin la pasada sigue sin falla, pero ahí
+CMR lista lo que hay. Lo dicho de R7FS-103 y R7FS-109 no cambia. El texto de la decisión 2 se conserva tal cual arriba.
 
 ## Qué obliga a repetir parte de esta ronda
 

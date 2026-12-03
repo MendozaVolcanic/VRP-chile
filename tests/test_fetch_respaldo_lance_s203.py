@@ -447,8 +447,12 @@ def test_fecha_con_zona_horaria(entorno):
 
 
 def test_estandar_de_cmr_no_consulta_lance(entorno):
+    # S210 (R9FW-102, acta de la ronda 9, decisión 1, aprobada por Nicolás el 2026-12-02): la decisión de S203 vale con
+    # el catálogo CMR sano. Antes esta prueba ponía `entorno["congelado"] = True` y exigía 0 consultas a LANCE; con el
+    # catálogo congelado un Standard a medias ahora sí consulta LANCE (tests/test_r9fw102_estandar_congelado_s210.py).
     entorno["cmr"] = [gran_cmr("VJ102IMG", "2.1", DIA + "T05:06:00.000Z", "VJ102IMG.A.0506")]
-    entorno["congelado"] = True
+    entorno["congelado"] = False
+    entorno["lance"] = [item("VJ102IMG_NRT", "06:48", 2, dia=DIA)]
     assert len(_buscar()) == 1
     assert entorno["consultas"] == []
 

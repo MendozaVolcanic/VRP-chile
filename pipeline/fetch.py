@@ -1335,14 +1335,23 @@ def _completar_con_lance(product_key, lat, lon, radius_km, date, nrt, res, fallo
     # corrida. Ahora LANCE completa los minutos que el Standard no tiene (nada de lo de CMR se quita). Con CMR sano no
     # cambia nada: siguen la decisión de S203 y el límite H2 de abajo. Prueba:
     # tests/test_r7c101_lance_tras_complemento_fallido_s208.py.
-    if not fallo and any(coleccion(g) not in colecciones_nrt for g in res):
+    from pipeline import lance_respaldo
+    # S210 (auditoría de Codex, ronda 9, R9FW-102; verificador limpio: CONFIRMADO, gravedad 3; autorizado por Nicolás con
+    # el acta de la ronda 9, decisión 1). POR QUÉ `catalogo_congelado()` también aquí: con el catálogo CMR congelado el
+    # NRT de CMR no lista las pasadas nuevas, así que un Standard a medias deja fuera las que sólo están en LANCE, sin
+    # falla y con el día cerrado como medido. Con el catálogo congelado, LANCE completa los minutos que el Standard no
+    # tiene (nada de lo de CMR se quita) o, si no responde, queda falla. Con CMR sano no cambia nada. Costo: la consulta
+    # de salud de CMR, una por proceso (`catalogo_congelado` la guarda). Prueba:
+    # tests/test_r9fw102_estandar_congelado_s210.py.
+    if not fallo and any(coleccion(g) not in colecciones_nrt for g in res) \
+            and not lance_respaldo.catalogo_congelado():
         # CMR dio el producto estándar. S205: el Standard puede estar publicado a medias, pero sus huecos ya los completa
         # el NRT de CMR en _buscar_en_cmr (_unir_por_minuto); LANCE sigue sin consultarse cuando hay Standard.
-        # LÍMITE CONOCIDO (verificador limpio S205, H2): si el Standard está a medias Y el NRT de CMR tampoco tiene la
-        # pasada (catálogo congelado), LANCE no la recupera. Cambiarlo revierte una decisión sellada de S203
+        # [SUPERADO en S210 por R9FW-102, texto conservado:] LÍMITE CONOCIDO (verificador limpio S205, H2): si el
+        # Standard está a medias Y el NRT de CMR tampoco tiene la pasada (catálogo congelado), LANCE no la recupera.
+        # Cambiarlo revierte una decisión sellada de S203
         # (tests/test_fetch_respaldo_lance_s203.py::test_estandar_de_cmr_no_consulta_lance): queda para decidir aparte.
         return [], None
-    from pipeline import lance_respaldo
     fecha = date.strftime("%Y-%m-%d")
     congelado = lance_respaldo.catalogo_congelado()
     # El hueco se mide sólo para hoy y ayer (LANCE_DIAS_HUECO): desde el tercer día el producto estándar ya cubre el día
