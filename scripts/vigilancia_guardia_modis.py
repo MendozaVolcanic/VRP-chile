@@ -282,17 +282,17 @@ def disparadores(pasadas, prod, guardia, hoy, encendido=None, juzgadas=None, aho
     # 151 (S175): la regla pre-autoriza revertir cuando «producción (la vía) tiene record y no publica». Si el record es
     # una caída a K, la diferencia es entre dos corridas de K, no de la vía: investigar, nunca revertir (mutación M6).
     candidatas = [p for p in pros if p["protegida"] and calla(p) and p.get("prod_via") is True
-                  and vs._clave(p) not in juzgadas]
+                  and not vs.juzgada(p, juzgadas)]
     reversion = [p for p in candidatas if dentro_de_plazo(p)]
     fuera_de_plazo = [p for p in candidatas if not dentro_de_plazo(p)]
     calladas_por_k = [p for p in pros if p["protegida"] and calla(p) and p.get("prod_via") is not True
-                      and vs._clave(p) not in juzgadas]
+                      and not vs.juzgada(p, juzgadas)]
 
     # (i) Muy Bajo: sobre 0,05 MW, bajo 1 MW, que la guardia publica y producción calla, en el plazo.
     mb_base = [p for p in pros if not p["protegida"] and not p["minima"] and en_plazo_instante(p)
                and (p["vrp_mirova_mw"] or 0) > UMBRAL_MINIMO_MW
                and p["prod_pub"] is not None and p["guardia_pub"] is not None and p.get("prod_via") is True]
-    mb = [p for p in mb_base if calla(p) and vs._clave(p) not in juzgadas]
+    mb = [p for p in mb_base if calla(p) and not vs.juzgada(p, juzgadas)]
     muy_bajo = {"k": len(mb), "n": len(mb_base), "cota": cotas["muy_bajo"],
                 "dispara": cotas["muy_bajo"] is not None and len(mb) > cotas["muy_bajo"], "pasadas": mb}
 
@@ -357,11 +357,11 @@ def disparadores(pasadas, prod, guardia, hoy, encendido=None, juzgadas=None, aho
     # la espera del NRT. Para el operador es silencio; la regla pre-autoriza revertir sólo «calla», así que investiga.
     limite_espera = (_dt(ahora) - timedelta(hours=ESPERA_SIN_RECORD_H)).strftime("%Y-%m-%d %H:%M:%S")
     sin_record = [p for p in pros if p["protegida"] and p["guardia_pub"] is True and p["prod_pub"] is None
-                  and p["instante_utc"] <= limite_espera and vs._clave(p) not in juzgadas]
+                  and p["instante_utc"] <= limite_espera and not vs.juzgada(p, juzgadas)]
 
     # Protegida anterior al encendido cuyo record de producción ya es de la vía (re-escrito del NRT): investigar.
     borde_enc = [p for p in retro if p["protegida"] and calla(p) and p.get("prod_via") is True
-                 and vs._clave(p) not in juzgadas]
+                 and not vs.juzgada(p, juzgadas)]
 
     duracion = {"protegidas_vistas_en_guardia": len(vistas), "objetivo": PROTEGIDAS_OBJETIVO,
                 "encendido": encendido, "vence": vence, "vence_utc": vence_utc,
@@ -392,7 +392,7 @@ def disparadores(pasadas, prod, guardia, hoy, encendido=None, juzgadas=None, aho
     con_issue = {vs._clave(p) for p in candidatas + calladas_por_k + borde_enc + sin_record}
     sin_aviso = [p for p in pasadas if p["protegida"]
                  and (p["prod_pub"] is False or (p["prod_pub"] is None and p["instante_utc"] <= limite_espera))
-                 and vs._clave(p) not in con_issue and vs._clave(p) not in juzgadas]
+                 and vs._clave(p) not in con_issue and not vs.juzgada(p, juzgadas)]
 
     if reversion:
         veredicto = "REVERSION_CANDIDATA"
@@ -408,7 +408,7 @@ def disparadores(pasadas, prod, guardia, hoy, encendido=None, juzgadas=None, aho
             "protegidas_sin_publicar_sin_aviso": sin_aviso,
             "sobrepublicacion": sobrepublicacion, "borde_171_01": borde, "nulo": nulo,
             "borde_del_encendido": borde_enc, "duracion": duracion, "retrospectivo": retrospectivo,
-            "juzgadas": [dict(p, juicio=juzgadas[vs._clave(p)]) for p in pasadas if vs._clave(p) in juzgadas]}
+            "juzgadas": [dict(p, juicio=juzgadas[vs._clave(p)]) for p in pasadas if vs.juzgada(p, juzgadas)]}
 
 
 def avisos_guardia(guardia, hoy):

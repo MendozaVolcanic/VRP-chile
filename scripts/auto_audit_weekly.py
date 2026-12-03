@@ -1409,7 +1409,7 @@ def alertas_protegidas(filas, recs_banco, win, frontera, diurna=None, via_modis=
                       "noche_publicada_otra_pasada": any(r["pub"] for r in otras),
                       "referencia_sospechosa": (fuentes[k] == {"OCR"} and minuto[:10] < HITO_OCR_SUOMI_NPP
                                                 and any("VIIRS" in (r.get("sensor") or "") for r in cand)),
-                      "perdida_aceptada": k in PERDIDAS_ACEPTADAS,
+                      "perdida_aceptada": perdida_aceptada_vigente(k, prot[k]),
                       **({"vrp_mirova_hasta_mw": round(techo[k], 3)} if techo[k] > prot[k] + 1e-9 else {})})
     return lista
 
@@ -1474,6 +1474,27 @@ PERDIDAS_ACEPTADAS = {
         "alerta marginal diurna de MIROVA (8,17 MW), la vía al 77 % de su umbral de contraste diurno; "
         "diagnóstico con L1B en #1166 y #1168; aceptada en el issue #1166",
 }
+# S210 (auditoría de Codex, R8FU-106 y R10FX-105; acta de la ronda 10, decisión 1). POR QUÉ el VRP aceptado: MIROVA
+# relee sus pasadas, y una pérdida aceptada con 1 MW que vuelve con 50 MW ya no es lo que se aceptó; con la clave sola
+# seguía «aparte» para siempre. Cada pérdida aceptada guarda el VRP de MIROVA que se aceptó (el de su decisión, que
+# cubre el máximo de sus filas en la referencia del 2026-12-03, medido por el verificador limpio de la ronda 10) y deja
+# de ser aparte si hoy supera ese valor. Una pérdida aceptada nueva sin su VRP hace fallar la prueba
+# tests/test_r8fu106_juzgadas_caducan_s210.py.
+PERDIDAS_ACEPTADAS_VRP = {
+    ("PuyehueCordonCaulle", "VIIRS750", "2026-10-10 05:54"): 1.19,
+    ("Chaiten", "MODIS", "2026-11-19 02:30"): 1.07,
+    ("NevadosDeChillan", "MODIS", "2026-11-13 12:55"): 10.26,
+    ("NevadosDeChillan", "MODIS", "2026-11-29 21:50"): 3.46,
+    ("NevadosDeChillan", "MODIS", "2026-11-30 20:50"): 8.17,
+}
+
+
+def perdida_aceptada_vigente(k, vrp_hoy) -> bool:
+    """¿La pasada `k` (volcán, sensor, minuto) sigue siendo una pérdida aceptada con el VRP de MIROVA de hoy?"""
+    if k not in PERDIDAS_ACEPTADAS:
+        return False
+    aceptado = PERDIDAS_ACEPTADAS_VRP.get(k)
+    return aceptado is None or vrp_hoy is None or vrp_hoy <= aceptado + 1e-6
 
 
 def _de_vigente(p, vigente, via_modis=None):
