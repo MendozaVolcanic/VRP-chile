@@ -4,9 +4,12 @@
 > en la bitácora `tasks/LOOP_OBJETIVOS.md` §6 (entrada S209, arriba) y en la nota viva
 > `D:\vrp-trabajo\temporales\s209\s209_nota_viva.md`. S209 cerró por tres hitos grandes (Terra, KMZ, store.py) y dos
 > rondas de Codex. Hora del servidor al cerrar: ~21:40 UTC.
-> **Estado fijado CON TRABAJO EN CURSO:** `uno.sh 1178` (PR #1178, sólo una prueba, ficha v1.145) esperaba el CI al
-> cerrar (`D:\vrp-trabajo\temporales\s195\merge\uno_1178.log`). Si al retomar #1178 no está MERGED, mirar el log y
-> relanzar `uno.sh` con los mismos argumentos (fila en `fila_1178.txt`).
+> **Actualización tras el cierre (~22:00 UTC, pedido de Nicolás):** #1178 MERGEADO a las 21:49 UTC (ficha v1.145).
+> Nicolás aprobó las actas de las rondas 8 y 9 («Sí, apruébalas»): quedaron marcadas como aprobadas en la rama
+> `s209-acta-r8` (75c39ebef) y `uno.sh 1176` (v1.146) quedó esperando el CI. **Trabajo en curso:** si al retomar #1176
+> no está MERGED, mirar `D:\vrp-trabajo\temporales\s195\merge\uno_1176.log` y relanzar con los mismos argumentos
+> (`fila_1176.txt`); luego quitar los worktrees `D:\vrp-trabajo\wt\s209-acta-r8` y `s209-sol`. Con el acta r9 aprobada,
+> **R9FW-102 está autorizado** (decisión 1): ya no es pregunta, es trabajo de S210 (§b.2 y prompt, punto c).
 
 ## a. Todo en una pantalla
 
@@ -29,8 +32,8 @@
 
 | # | Pregunta | Opciones | Recomendación |
 |---|---|---|---|
-| 1 | Actas de las rondas 8 y 9 (#1176) | aprobar / cambiar | **Aprobar.** Ronda 8: arreglo de store hecho (#1177), R8C-122 y su gemelo como costo aceptado, R8FU-103 aparte. Ronda 9: decisiones 1 a 6. Al aprobar, mergear con uno.sh. |
-| 2 | R9FW-102 (g3): con el Standard a medias y CMR congelado, LANCE no se consulta y no queda falla | aplicar la línea / dejar H2 | **Aplicar**: en `pipeline/fetch.py::_completar_con_lance`, no devolver antes de consultar LANCE si `lance_respaldo.catalogo_congelado()`. Revierte en parte H2 de S203 (por eso es suya). El 2-dic hubo 118 minutos de los días 25 a 27-nov sólo en NRT. Prueba que falle antes + verificador limpio. |
+| 1 | Actas de las rondas 8 y 9 (#1176) | **APROBADAS por Nicolás el 2026-12-02**; uno.sh 1176 en curso al cerrar | Ronda 8: arreglo de store hecho (#1177), R8C-122 y su gemelo como costo aceptado, R8FU-103 aparte. Ronda 9: decisiones 1 a 6. Al aprobar, mergear con uno.sh. |
+| 2 | R9FW-102 (g3): con el Standard a medias y CMR congelado, LANCE no se consulta y no queda falla | **AUTORIZADO con el acta r9** (ya no preguntar) | Aplicar: en `pipeline/fetch.py::_completar_con_lance`, no devolver antes de consultar LANCE si `lance_respaldo.catalogo_congelado()`. Revierte en parte H2 de S203 (por eso es suya). El 2-dic hubo 118 minutos de los días 25 a 27-nov sólo en NRT. Prueba que falle antes + verificador limpio. |
 | 3 | R8FU-103: ¿el Standard reemplaza al NRT cuando MIROVA publicó desde el NRT? | mantener / conservadora | Opción conservadora: mantener lo publicado del NRT y guardar el Standard como versión alternativa. 2 de 1.391 casos en noviembre. |
 | 4 | Tres disparos de tarde en cron-job.org (22:10, 23:10, 00:10 UTC) | sí / no | Sí (en su cuenta). El cron de GitHub sigue poco fiable. |
 | 5 | 87 volcanes del Ranking 2023 | por etapas / todavía no | Por etapas, ~10 primero. |
@@ -92,14 +95,15 @@ Retomas VRP Chile como sesión dueña del loop (S210). Español de Chile, sin gu
 Si te abrió otra sesión, mcp__ccd_session_mgmt__detach_session("self"). S209 cerró y no trabaja más.
 Nicolás autorizó seguir sin preguntar cada paso, hasta 900 mil tokens por sesión (cierre preferido a los 550 mil).
 
-1. Verifica antes de creer: git fetch --prune; ficha de main (esperado v1.145 si #1178 entró, si no v1.144 y mira
-   D:\vrp-trabajo\temporales\s195\merge\uno_1178.log); gh pr list; gh issue list; df de C: y D:; hora del servidor
+1. Verifica antes de creer: git fetch --prune; ficha de main (esperado v1.146 si #1176 entró, si no v1.145 y mira
+   D:\vrp-trabajo\temporales\s195\merge\uno_1176.log); gh pr list; gh issue list; df de C: y D:; hora del servidor
    (gh api -i repos/MendozaVolcanic/VRP-chile | grep Date). Lee tasks/BLOQUE_ARRANQUE_S210.md (rama loop/activo) y la
    entrada S209 de tasks/LOOP_OBJETIVOS.md §6; nota viva D:\vrp-trabajo\temporales\s209\s209_nota_viva.md.
 2. Trabajo, en orden:
-   a. #1178: si no entró, relanzar uno.sh 1178 (fila_1178.txt); luego quitar D:\vrp-trabajo\wt\s209-sol.
-   b. Actas r8 y r9 (#1176): mergear con uno.sh sólo con la aprobación de Nicolás (§b.1).
-   c. R9FW-102 (§b.2): si Nicolás dice que sí, una línea en pipeline/fetch.py::_completar_con_lance con prueba que
+   a. #1178 ya entró (v1.145). #1176 (actas aprobadas por Nicolás): si no entró, relanzar uno.sh 1176
+      (fila_1176.txt, v1.146); luego quitar D:\vrp-trabajo\wt\s209-sol y D:\vrp-trabajo\wt\s209-acta-r8.
+   b. Actas r8 y r9: aprobadas el 2026-12-02 (no volver a preguntar).
+   c. R9FW-102 (§b.2, AUTORIZADO por el acta r9): una línea en pipeline/fetch.py::_completar_con_lance con prueba que
       falle antes y verificador limpio; junto, la nota fechada de R9FW-113 en el acta r7.
    d. R9FW-103 (scripts/cobertura_publicada.py): arreglo con prueba y verificador limpio (no es A45).
    e. Verificar #1161 en el barrido de huecos del domingo 6-dic 20:43 UTC.
