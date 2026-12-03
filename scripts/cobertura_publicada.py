@@ -133,9 +133,15 @@ def actualizar(estado: dict | None, cobertura: dict, volcan: str, ahora: datetim
         # tapar una pasada que una corrida posterior (el barrido de las pasadas sin record, o una pasada que NASA publicó
         # tarde) intentó bajar y no pudo. Esa pasada se publica; una corrida limpia o su record la borran. Prueba:
         # tests/test_r9fw103_dia_cerrado_s210.py.
+        # Sólo pasadas con minuto (verificador limpio de S210, V103-1): una sin minuto (la incidencia agregada
+        # `sin_geolocalizacion` de pipeline/fetch.py, «N de M L1B») no dice cuál pasada es ni la puede borrar su record,
+        # y sobre un día ya medido entero era una falsa alarma real (MODIS Terra del 25-nov en los 11, 2-dic 19:30 UTC).
         cerrado = plat in cerrados.get(fecha, set())
+        limpia = o["busqueda_ok"] and not o["pasadas"]
+        if cerrado:
+            o = {**o, "pasadas": [p for p in o["pasadas"] if p.get("minuto")]}
         if cerrado and not o["pasadas"]:
-            if o["busqueda_ok"]:
+            if limpia:                                 # (una corrida con una pasada sin minuto no cuenta como limpia)
                 pendientes.pop((fecha, plat), None)    # una corrida limpia midió la pasada pendiente
             continue                                   # medido entero antes: una caída de CMR no lo reabre
         if o["busqueda_ok"] and not o["pasadas"]:

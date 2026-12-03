@@ -101,3 +101,44 @@ def test_control_una_caida_de_cmr_no_borra_la_pasada_pendiente():
     e = _act(_cerrado(), _cob([_b(True, "2026-11-29T20:43:00Z")], [_fd()]))
     e = _act(e, _cob([_b(False, "2026-11-29T22:43:00Z")], [_fb()]))
     assert _resumen(e) == [(F, P, "pasadas_no_medidas", [MIN])], _resumen(e)
+
+
+# Verificador limpio de S210 (D:\vrp-trabajo\temporales\s210\v103\INFORME.md): V103-1 y V103-3.
+MIN2 = "2026-11-20 10:45"
+
+
+def _fg_sin_minuto():
+    """La incidencia agregada de pipeline/fetch.py («N de M L1B sin su geolocalización»), sin minuto."""
+    return {"volcan": "Lascar", "fecha": F, "plataforma": P, "etapa": "geolocalizacion", "producto": "X",
+            "motivo": "1 de 2 L1B sin su geolocalización"}
+
+
+def test_pasada_sin_minuto_sobre_dia_cerrado_no_se_publica():
+    """V103-1: sin minuto no se sabe cuál pasada es ni su record la puede borrar; el día ya se midió entero."""
+    e = _act(_cerrado(), _cob([_b(True, "2026-11-29T20:43:00Z")], [_fg_sin_minuto()]))
+    assert e["no_medidas"] == [] and e["dias_cerrados"] == {F: [P]}, e
+
+
+def test_pasada_sin_minuto_no_cuenta_como_corrida_limpia():
+    e = _act(_cerrado(), _cob([_b(True, "2026-11-29T20:43:00Z")], [_fd()]))
+    e = _act(e, _cob([_b(True, "2026-11-29T22:43:00Z")], [_fg_sin_minuto()]))
+    assert _resumen(e) == [(F, P, "pasadas_no_medidas", [MIN])], _resumen(e)
+
+
+def test_dos_pasadas_fallidas_se_publican_las_dos_sin_duplicar():
+    e = _act(_cerrado(), _cob([_b(True, "2026-11-29T20:43:00Z")], [_fd(MIN2), _fd(), _fd()]))
+    assert _resumen(e) == [(F, P, "pasadas_no_medidas", [MIN, MIN2])], _resumen(e)
+
+
+def test_la_corrida_siguiente_deja_sola_la_pasada_que_sigue_sin_medirse_y_conserva_desde_utc():
+    e = _act(_cerrado(), _cob([_b(True, "2026-11-29T20:43:00Z")], [_fd(), _fd(MIN2)]))
+    e = _act(e, _cob([_b(True, "2026-11-29T22:43:00Z")], [_fd(MIN2)]))
+    assert _resumen(e) == [(F, P, "pasadas_no_medidas", [MIN2])], _resumen(e)
+    assert e["no_medidas"][0]["desde_utc"] == "2026-11-29T20:43:00Z", e["no_medidas"][0]
+
+
+def test_control_en_dia_abierto_la_pasada_sin_minuto_si_se_publica():
+    """El filtro de minuto es sólo para el día cerrado: en uno abierto la incidencia sin minuto sigue publicándose (S199)."""
+    e = _act(None, _cob([_b(True, "2026-11-20T10:00:00Z")], [_fg_sin_minuto()]))
+    assert _resumen(e) == [(F, P, "pasadas_no_medidas", [None])], _resumen(e)
+    assert e["dias_cerrados"] == {}
