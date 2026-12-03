@@ -34,7 +34,8 @@ plataforma retirada por cese anunciado (el tablero ya lo dice con frontend/cese_
 CÓMO SE RESUELVE. Cada corrida deja, por día y plataforma que intentó, una observación. Una observación sin fallas
 borra lo pendiente de ese día y plataforma (lo midió). Si además se hizo después de terminado el día más la latencia
 mínima de LANCE (3 h), el día-plataforma queda CERRADO: una falla posterior ya no lo reabre, porque lo que había se midió
-entero (si no, cada caída de CMR volvería a marcar los 8 días de la ventana del NRT, ya medidos). Una pasada pendiente
+entero (si no, cada caída de CMR volvería a marcar los 8 días de la ventana del NRT, ya medidos). S210 (R9FW-103): el
+cierre no tapa una pasada que una corrida posterior intentó bajar y no pudo; esa sí se publica. Una pasada pendiente
 también se borra si su record aparece en los datos (un reproceso la rellenó). Se guardan 30 días, los mismos que mira el
 barrido semanal de huecos (días 9 a 30).
 
@@ -127,8 +128,16 @@ def actualizar(estado: dict | None, cobertura: dict, volcan: str, ahora: datetim
     cerrados = {f: set(ps) for f, ps in (estado.get("dias_cerrados") or {}).items()}
 
     for (fecha, plat), o in sorted(observaciones(cobertura, volcan).items()):
-        if plat in cerrados.get(fecha, set()):
-            continue                                   # medido entero antes: una falla posterior no lo reabre
+        # S210 (auditoría de Codex, ronda 9, R9FW-103; acta de la ronda 9, decisión 4). POR QUÉ un día cerrado deja
+        # pasar las pasadas: el cierre existe para que una caída de CMR no vuelva a marcar los días ya medidos, no para
+        # tapar una pasada que una corrida posterior (el barrido de las pasadas sin record, o una pasada que NASA publicó
+        # tarde) intentó bajar y no pudo. Esa pasada se publica; una corrida limpia o su record la borran. Prueba:
+        # tests/test_r9fw103_dia_cerrado_s210.py.
+        cerrado = plat in cerrados.get(fecha, set())
+        if cerrado and not o["pasadas"]:
+            if o["busqueda_ok"]:
+                pendientes.pop((fecha, plat), None)    # una corrida limpia midió la pasada pendiente
+            continue                                   # medido entero antes: una caída de CMR no lo reabre
         if o["busqueda_ok"] and not o["pasadas"]:
             pendientes.pop((fecha, plat), None)        # esta corrida lo midió
             t = _utc(o["utc"])
@@ -139,7 +148,8 @@ def actualizar(estado: dict | None, cobertura: dict, volcan: str, ahora: datetim
         pasadas = sorted({_clave_pasada(p): p for p in o["pasadas"]}.values(), key=_clave_pasada)
         pendientes[(fecha, plat)] = {
             "fecha": fecha, "plataforma": plat,
-            "motivo": "busqueda_fallida" if not o["busqueda_ok"] else "pasadas_no_medidas",
+            # En un día cerrado lo que falta es la pasada, no la búsqueda: el día ya se había buscado entero.
+            "motivo": "busqueda_fallida" if not o["busqueda_ok"] and not cerrado else "pasadas_no_medidas",
             "pasadas": [{"minuto": p.get("minuto"), "etapa": p.get("etapa")} for p in pasadas],
             "desde_utc": previo.get("desde_utc") or o["utc"],
         }
