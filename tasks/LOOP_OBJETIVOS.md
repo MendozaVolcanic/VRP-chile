@@ -569,6 +569,14 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
 
 ## 6. Bitácora (la más nueva arriba; una entrada por vuelta)
 
+### 2026-12-03 12:40 UTC (S210): main v1.150 (#1179 R9FW-102, #1180 R9FW-103, #1181 acta r10, #1182 R10FX-110); #1183 regla del 401, #1185 R8FU-103 (A45) y #1184 R8FU-106 en cadena de uno.sh al cerrar; ronda 10 de Codex terminada
+- **Merges (uno.sh):** #1180 (v1.147, día cerrado no tapa una pasada no medida; sin minuto no se publica en día cerrado), #1179 (v1.148, con CMR congelado un Standard a medias no bloquea LANCE; bolsa propia `estandar`; nota R9FW-113 en el acta r7), #1182 (v1.149, prueba de la ventana de 48 h de la sombra), #1181 (v1.150, acta r10 aprobada). Cada uno con verificador limpio y mutaciones.
+- **Ronda 10 de Codex** (frente X, vigilancias que callan): ciego (3 g5 del auditor), confrontación y verificador limpio dejan todo en g2 o menos; ninguna vigilancia calló una alerta de MIROVA ni un día de la sombra. Registro 625 filas.
+- **Decisiones de Nicolás (2026-12-03):** acta r10 sí; regla del 401 sí; R8FU-103 conservadora (A45, tag `pre-s210-store-r8fu103`); cron-job.org de tarde: pasos escritos para él.
+- **401 de las 08:10 UTC** (Chaitén): pasajero de LANCE con el token sano, no causado por #1179; arreglo #1183 con tolerancia por servidor (el verificador encontró que «por corrida» dejaba verde un LANCE que rechazara siempre).
+- **Lecciones:** un nohup no despierta a la sesión (loop detenido ~4 h); bolsas de tiempo en el respaldo LANCE; pasadas sin minuto; tolerancia de credencial por servidor; VRP juzgado de pasadas sólo OCR.
+- **Siguiente:** bloque `tasks/BLOQUE_ARRANQUE_S211.md`.
+
 ### 2026-12-02 21:40 UTC (S209): main v1.144 (#1174 Terra, #1175 KMZ, #1177 store.py); #1173 recuperado; rondas 8 y 9 de Codex con actas en PR #1176
 - **#1173:** el cese de Terra a las 00:00 UTC del 1-dic saltaba el día entero; CMR tenía Terra hasta las 15:50. #1174 (v1.142, sí de Nicolás) lo pasa a las 16:00; NRT manual: Chillán 2026-12-01 02:05 publicada con 32,27 MW (MIROVA 29,42). Issue cerrado.
 - **KMZ (pedido de Nicolás):** #1175 (v1.143), `frontend/kmz_pixeles.js`, celda de la grilla de MIROVA girada por convergencia (3 cm contra pyproj), vent marcado; verificador limpio APROBAR CON CAMBIOS arreglados; Pages en vivo verificado.
