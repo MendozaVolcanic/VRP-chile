@@ -57,8 +57,13 @@ def _timeout_lectura(request):
     return ReadTimeout("read timed out", request=request)
 
 
+# S210: el servidor de cada producto (por defecto LAADS); una prueba de la regla del 401 pone uno en LANCE (nrt3).
+HOST_POR_PRODUCTO: dict = {}
+
+
 def _granulo(producto: str) -> dict:
-    url = (f"https://ladsweb.modaps.eosdis.nasa.gov/archive/allData/61/{producto}/2026/307/"
+    host = HOST_POR_PRODUCTO.get(producto, "ladsweb.modaps.eosdis.nasa.gov")
+    url = (f"https://{host}/archive/allData/61/{producto}/2026/307/"
            f"{producto}.A2026307.0500.061.NRT.hdf")
     return {
         "meta": {"concept-id": f"G-{producto}-S175", "provider-id": "LAADS", "native-id": producto},
@@ -121,7 +126,7 @@ class RedFalsa:
             cuerpo = json.dumps({"hits": 1, "items": [_granulo(_producto_de(url))]}).encode()
             return self._respuesta(request, 200, cuerpo,
                                    {"CMR-Hits": "1", "Content-Type": "application/json"})
-        if "ladsweb" in url:
+        if "ladsweb" in url or "nrt3.modaps" in url:
             return self._resolver(request, self.descarga_por_producto.get(_producto_de(url), self.descarga))
         # Metadatos de nube y otros hosts que earthaccess consulta al iniciarse.
         return self._respuesta(request, 404, b"")
@@ -257,10 +262,52 @@ def test_una_corrida_nueva_olvida_las_descargas_de_la_anterior(red, tmp_path):
     assert ETIQUETA in str(ei.value)
 
 
-def test_control_401_tras_dias_ya_bajados_sigue_en_rojo(red, tmp_path):
-    """Control: un 401 es un rechazo explícito y un token puede vencer a mitad de corrida."""
+def test_401_tras_dias_ya_bajados_queda_como_falla_y_la_corrida_siguiente_sale_roja(red, tmp_path):
+    """S210 (regla del 401, decidida por Nicolás el 2026-12-03, «Sí, cámbiala»). Antes esta prueba se llamaba
+    test_control_401_tras_dias_ya_bajados_sigue_en_rojo y exigía que un 401 tras días ya bajados abortara la corrida
+    («un 401 es un rechazo explícito y un token puede vencer a mitad de corrida»). El 2026-12-03 a las 08:10 UTC un 401
+    pasajero de LANCE, con el token sano (el mismo archivo bajó a las 07:14 y todo volvió a verde a las 09:10), botó la
+    corrida entera de Chaitén. Ahora el 401 cuenta como falla de esa pasada si el MISMO servidor ya entregó una descarga
+    buena en la corrida (parecido al 403 de S176, pero por servidor y decidido en el momento). Un token que vence a mitad
+    de corrida deja esa corrida verde con fallas y la siguiente, que no baja nada, roja (costo declarado)."""
     _bajar_dia(tmp_path, "ayer")
+    n_antes = red.n_descargas
     red.descarga = (401, b"Unauthorized")
+    resultado = _archivos(_bajar_dia(tmp_path, "hoy"))
+    assert red.n_descargas > n_antes, "el 401 tiene que haber ocurrido; si no, la prueba no mide nada"
+    assert resultado == {"MODIS_TERRA": [], "MODIS_AQUA": []}
+    fallas = fetch.fallas_de_cobertura()
+    assert {f["plataforma"] for f in fallas} == {"MODIS_TERRA", "MODIS_AQUA"}
+    assert all("401" in f["motivo"] and f.get("pasada") for f in fallas), fallas
+    # La corrida siguiente (limpiar_fallas marca su inicio) no baja nada: el token muerto sale en rojo.
+    fetch.limpiar_fallas()
+    with pytest.raises(fetch.EarthdataCredentialError) as ei:
+        _bajar_dia(tmp_path, "corrida_siguiente")
+    assert ETIQUETA in str(ei.value) and "401" in str(ei.value)
+
+
+def test_401_de_una_sola_plataforma_con_otra_bajada_no_aborta(red, tmp_path):
+    """S210: el caso del 2026-12-03 en Chaitén, un archivo con 401 después de otras descargas buenas de la corrida
+    (Terra se baja antes que Aqua)."""
+    red.descarga_por_producto = {"MYD021KM": (401, b"HTTP Basic: Access denied.\n")}
+    resultado = _archivos(_bajar(tmp_path))
+    assert len(resultado["MODIS_TERRA"]) == 2 and resultado["MODIS_AQUA"] == [], resultado
+    fallas = fetch.fallas_de_cobertura()
+    assert [f["plataforma"] for f in fallas] == ["MODIS_AQUA"] and "401" in fallas[0]["motivo"], fallas
+
+
+def test_control_401_antes_de_cualquier_descarga_buena_sigue_abortando(red, tmp_path):
+    """Control: sin ninguna descarga buena antes, nada dice que el token sirva; aborta al primer 401 (S175)."""
+    red.descarga_por_producto = {"MOD021KM": (401, b"HTTP Basic: Access denied.\n")}
+    with pytest.raises(fetch.EarthdataCredentialError) as ei:
+        _bajar(tmp_path)
+    assert ETIQUETA in str(ei.value) and "401" in str(ei.value)
+
+
+def test_control_401_en_un_cmr_sano_sigue_en_rojo_aunque_haya_descargas(red, tmp_path):
+    """Control: la regla nueva es sólo de la descarga; un 401 de la búsqueda (CMR) sigue abortando."""
+    _bajar_dia(tmp_path, "ayer")
+    red.cmr = (401, b'{"errors":["Token does not exist"]}')
     with pytest.raises(fetch.EarthdataCredentialError) as ei:
         _bajar_dia(tmp_path, "hoy")
     assert ETIQUETA in str(ei.value)
@@ -419,3 +466,25 @@ def test_process_date_no_se_traga_el_rechazo(red, tmp_path, monkeypatch):
     red.cmr = (401, b"")
     with pytest.raises(fetch.EarthdataCredentialError):
         run_pipeline.process_date({**VOLCAN, "display_name": "Lascar"}, FECHA)
+
+
+def test_401_de_un_servidor_sin_descargas_buenas_aborta_aunque_otro_baje(red, tmp_path, monkeypatch):
+    """S210, verificador limpio (gravedad 3): si LANCE (nrt3) rechazara siempre y LAADS aceptara, las descargas de LAADS
+    no deben esconder el rechazo de LANCE corrida tras corrida. El 401 se tolera sólo si el mismo servidor ya entregó."""
+    monkeypatch.setitem(HOST_POR_PRODUCTO, "MYD021KM", "nrt3.modaps.eosdis.nasa.gov")
+    monkeypatch.setitem(HOST_POR_PRODUCTO, "MYD03", "nrt3.modaps.eosdis.nasa.gov")
+    red.descarga_por_producto = {"MYD021KM": (401, b"HTTP Basic: Access denied.\n"),
+                                 "MYD03": (401, b"HTTP Basic: Access denied.\n")}
+    with pytest.raises(fetch.EarthdataCredentialError) as ei:
+        _bajar(tmp_path)   # Terra baja de LAADS, Aqua da 401 en nrt3, que nunca entregó nada
+    assert ETIQUETA in str(ei.value) and "401" in str(ei.value)
+
+
+def test_401_en_par_mixto_aborta_si_un_servidor_del_par_nunca_entrego(red, tmp_path, monkeypatch):
+    """S210: el L1B de Aqua en LAADS (que ya entregó Terra) y su geolocalización en nrt3 (que nunca entregó): el 401 no
+    se tolera; todos los servidores del par tienen que haber entregado antes."""
+    monkeypatch.setitem(HOST_POR_PRODUCTO, "MYD03", "nrt3.modaps.eosdis.nasa.gov")
+    red.descarga_por_producto = {"MYD03": (401, b"HTTP Basic: Access denied.\n")}
+    with pytest.raises(fetch.EarthdataCredentialError) as ei:
+        _bajar(tmp_path)
+    assert ETIQUETA in str(ei.value)
