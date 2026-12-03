@@ -257,10 +257,51 @@ def test_una_corrida_nueva_olvida_las_descargas_de_la_anterior(red, tmp_path):
     assert ETIQUETA in str(ei.value)
 
 
-def test_control_401_tras_dias_ya_bajados_sigue_en_rojo(red, tmp_path):
-    """Control: un 401 es un rechazo explícito y un token puede vencer a mitad de corrida."""
+def test_401_tras_dias_ya_bajados_queda_como_falla_y_la_corrida_siguiente_sale_roja(red, tmp_path):
+    """S210 (regla del 401, decidida por Nicolás el 2026-12-03, «Sí, cámbiala»). Antes esta prueba se llamaba
+    test_control_401_tras_dias_ya_bajados_sigue_en_rojo y exigía que un 401 tras días ya bajados abortara la corrida
+    («un 401 es un rechazo explícito y un token puede vencer a mitad de corrida»). El 2026-12-03 a las 08:10 UTC un 401
+    pasajero de LANCE, con el token sano (el mismo archivo bajó a las 07:14 y todo volvió a verde a las 09:10), botó la
+    corrida entera de Chaitén. Ahora el 401 con alguna descarga buena en la corrida cuenta como falla de esa pasada,
+    igual que el 403 desde S176; un token que vence de verdad deja roja la corrida siguiente, que no baja nada."""
     _bajar_dia(tmp_path, "ayer")
+    n_antes = red.n_descargas
     red.descarga = (401, b"Unauthorized")
+    resultado = _archivos(_bajar_dia(tmp_path, "hoy"))
+    assert red.n_descargas > n_antes, "el 401 tiene que haber ocurrido; si no, la prueba no mide nada"
+    assert resultado == {"MODIS_TERRA": [], "MODIS_AQUA": []}
+    fallas = fetch.fallas_de_cobertura()
+    assert {f["plataforma"] for f in fallas} == {"MODIS_TERRA", "MODIS_AQUA"}
+    assert all("401" in f["motivo"] and f.get("pasada") for f in fallas), fallas
+    # La corrida siguiente (limpiar_fallas marca su inicio) no baja nada: el token muerto sale en rojo.
+    fetch.limpiar_fallas()
+    with pytest.raises(fetch.EarthdataCredentialError) as ei:
+        _bajar_dia(tmp_path, "corrida_siguiente")
+    assert ETIQUETA in str(ei.value) and "401" in str(ei.value)
+
+
+def test_401_de_una_sola_plataforma_con_otra_bajada_no_aborta(red, tmp_path):
+    """S210: el caso del 2026-12-03 en Chaitén, un archivo con 401 después de otras descargas buenas de la corrida
+    (Terra se baja antes que Aqua)."""
+    red.descarga_por_producto = {"MYD021KM": (401, b"HTTP Basic: Access denied.\n")}
+    resultado = _archivos(_bajar(tmp_path))
+    assert len(resultado["MODIS_TERRA"]) == 2 and resultado["MODIS_AQUA"] == [], resultado
+    fallas = fetch.fallas_de_cobertura()
+    assert [f["plataforma"] for f in fallas] == ["MODIS_AQUA"] and "401" in fallas[0]["motivo"], fallas
+
+
+def test_control_401_antes_de_cualquier_descarga_buena_sigue_abortando(red, tmp_path):
+    """Control: sin ninguna descarga buena antes, nada dice que el token sirva; aborta al primer 401 (S175)."""
+    red.descarga_por_producto = {"MOD021KM": (401, b"HTTP Basic: Access denied.\n")}
+    with pytest.raises(fetch.EarthdataCredentialError) as ei:
+        _bajar(tmp_path)
+    assert ETIQUETA in str(ei.value) and "401" in str(ei.value)
+
+
+def test_control_401_en_un_cmr_sano_sigue_en_rojo_aunque_haya_descargas(red, tmp_path):
+    """Control: la regla nueva es sólo de la descarga; un 401 de la búsqueda (CMR) sigue abortando."""
+    _bajar_dia(tmp_path, "ayer")
+    red.cmr = (401, b'{"errors":["Token does not exist"]}')
     with pytest.raises(fetch.EarthdataCredentialError) as ei:
         _bajar_dia(tmp_path, "hoy")
     assert ETIQUETA in str(ei.value)

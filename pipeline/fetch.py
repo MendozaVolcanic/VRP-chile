@@ -533,12 +533,14 @@ def _raise_if_credential_dead(exc: BaseException, where: str) -> None:
     dead, code = _is_credential_dead(exc)
     if not dead:
         return
-    raise EarthdataCredentialError(
+    err = EarthdataCredentialError(
         f"EARTHDATA_CREDENTIAL_INVALID [{where}]: NASA rechazó la credencial "
         f"(HTTP {code if code is not None else '?'}). Hay que **rotar** el "
         f"secret EARTHDATA (ver docs/EARTHDATA_TOKEN_SETUP.md) — no es un "
         f"outage y reintentar no lo cura. Detalle: {str(exc)[:200]}"
-    ) from exc
+    )
+    err.donde, err.codigo = where, code   # S210: fetch_for_volcano separa el 401 de una descarga (regla del 401)
+    raise err from exc
 
 
 # ---------------------------------------------------------------------------
@@ -1902,14 +1904,27 @@ def fetch_for_volcano(volcano: dict, date: datetime,
             # entero, así que la primera pasada que fallaba al bajar botaba las ya bajadas de la plataforma y ni se
             # intentaban las siguientes. Cada par (L1B y su geolocalización) es una pasada independiente: su falla
             # se registra sola y el resto sigue. Un 403 cuenta una vez por plataforma, como antes; la credencial
-            # muerta (401) sigue abortando la corrida entera.
+            # muerta (401) sigue abortando la corrida entera [S210: salvo con una descarga buena antes, ver abajo].
             rechazo_403_plataforma = False
             for l1b_g, geo_g in matched:
                 try:
                     paths += download_granules([l1b_g, geo_g], platform_dir)
                     _DESCARGA_BUENA = True
-                except EarthdataCredentialError:
-                    raise
+                except EarthdataCredentialError as e_cred:
+                    # S210 (regla del 401, Nicolás, 2026-12-03): el 401 de una descarga, con otra descarga buena ya
+                    # hecha en esta corrida, es de ese archivo y no del token (2026-12-03 08:10 UTC: un 401 pasajero
+                    # de LANCE botó la corrida entera de Chaitén; el mismo archivo bajó a las 07:14). Cuenta como
+                    # falla de esa pasada, como el 403 desde S176. Sin ninguna descarga buena antes sigue abortando,
+                    # y un token que vence de verdad deja roja la corrida siguiente, que no baja nada.
+                    # Prueba: tests/test_fetch_token_rechazado_s175.py (pruebas S210).
+                    if not (_DESCARGA_BUENA and getattr(e_cred, "donde", None) == "download"
+                            and getattr(e_cred, "codigo", None) == 401):
+                        raise
+                    print(f"  WARN: HTTP 401 en una pasada de {platform} con descargas buenas en esta corrida: "
+                          f"se registra como falla de esa pasada")
+                    _registrar_falla(producto, fecha_str, f"HTTP 401 en la descarga con el token sano en esta "
+                                     f"corrida: {str(e_cred.__cause__ or e_cred)[:120]}",
+                                     etapa=etapa, pasada=_minuto_granulo(l1b_g))
                 except Exception as e_par:
                     if _is_credential_dead(e_par)[1] == 403:
                         rechazo_403_plataforma = True
