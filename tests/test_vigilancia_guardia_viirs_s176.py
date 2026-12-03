@@ -297,8 +297,19 @@ def _disco_base(plat, via=True):
 ALERTA = "2026-11-10 06:00"
 
 
+# S211 (R10FX-108): la referencia real trae los 11 volcanes en los 3 sensores todos los días; desde R10FX-108 la
+# vigilancia avisa por volcán y sensor, así que la referencia «viva» de estas pruebas trae una fila RUTINA de cada uno.
+VOLS_REF = list(vg.aa.VOLS)   # los 11 reales, leídos antes de que el fixture parchee aa.VOLS
+
+
+def _ref_completa(fecha, sensores, hhmm="04:44"):
+    """Una fila RUTINA (0 MW, sin alerta) por volcán y sensor, a un minuto que ninguna prueba usa."""
+    return [_fila(v, f"{fecha} {hhmm}:00", 0.0, tipo="RUTINA", b=b) for b in sensores for v in VOLS_REF]
+
+
 def _ref(b):
-    return [_fila("Lascar", "2026-11-19 06:00:00", 0.0, tipo="RUTINA", b=b)]
+    # S211 (R10FX-108): la referencia real trae los 11 volcanes; la fila de Láscar sola deja a Chillán sin referencia
+    return [_fila("Lascar", "2026-11-19 06:00:00", 0.0, tipo="RUTINA", b=b)] + _ref_completa("2026-11-19", (b,))
 
 
 @pytest.fixture

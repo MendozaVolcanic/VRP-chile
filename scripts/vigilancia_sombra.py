@@ -437,6 +437,51 @@ def avisos_referencia(filas, hoy):
     return []
 
 
+def avisos_referencia_por_volcan(filas, hoy, sensores=None, vols=None):
+    """S211, R10FX-108 (acta r10, decisión 2). POR QUÉ: MIROVA anota una fila por pasada de cada volcán, haya o no
+    anomalía; si el scraper deja de leer UN volcán, la fecha global y la de su sensor siguen frescas con los otros
+    diez y la vigilancia salía VERDE con ese volcán sin referencia. La misma regla de `MAX_GT_STALE_DAYS`, por volcán
+    y sensor. Medido en la referencia viva (2026-12-03): desde enero de 2026 ningún par pasó más de 2 días sin fila,
+    así que no da falsas alarmas. Si TODOS los volcanes de un sensor están atrasados se da un solo aviso de sensor
+    (el motivo es el sensor, no once volcanes). Guard: tests/test_r10fx108_referencia_por_volcan_s211.py"""
+    vols = aa.VOLS if vols is None else vols
+    sensores = aa.SENSORS if sensores is None else sensores
+    ultima = {}
+    for f in filas:
+        d = (f.get("fecha_utc") or "")[:10]
+        if d[:4].isdigit():
+            k = (f.get("volcano"), f.get("sensor_bucket"))
+            ultima[k] = max(ultima.get(k, ""), d)
+    av = []
+    for s in sensores:
+        del_sensor = []
+        for v in vols:
+            u = ultima.get((v, s))
+            if not u:
+                del_sensor.append(f"la referencia de MIROVA no trae ninguna fila de {v} en {s}: ese volcán y sensor "
+                                  "no tienen contra qué vigilarse (¿el scraper de Mirova-v1 dejó de leerlo?)")
+                continue
+            dias = (date.fromisoformat(hoy) - date.fromisoformat(u)).days
+            if dias > aa.MAX_GT_STALE_DAYS:
+                del_sensor.append(f"la referencia de MIROVA no registra {v} en {s} hace {dias} días (última fila {u}) "
+                                  "aunque el resto sigue llegando: es el scraper de Mirova-v1 o la tabla de MIROVA, "
+                                  "no el volcán")
+        if vols and len(del_sensor) == len(vols):
+            av.append(f"la referencia de MIROVA no registra ningún volcán en {s} hace más de {aa.MAX_GT_STALE_DAYS} "
+                      "días: es el scraper de Mirova-v1 o la tabla de MIROVA, no los volcanes")
+        else:
+            av.extend(del_sensor)
+    return av
+
+
+def avisos_de_referencia(filas, hoy):
+    """S211 (R10FX-108): frescura de la referencia global y, si la global está bien, por volcán y sensor. Con la
+    global fresca, un volcán sin filas pasaba; con la global ya detenida, su aviso dice el motivo y los de cada par
+    sólo lo repetirían."""
+    ref_global = avisos_referencia(filas, hoy)
+    return ref_global or avisos_referencia_por_volcan(filas, hoy)
+
+
 def avisos_perfiles(prod, sombra):
     """Una «sombra» que trae records de producción, o al revés, hace que las dos digan lo mismo: la vigilancia
     da VERDE sin mirar nada (mutación del verificador de S156). La marca de régimen dice el perfil cuando
@@ -509,7 +554,8 @@ def evaluar(hoy):
     # S172: desde el encendido de la vía, MODIS de producción ya no es K y su frescura de K no se exige (si no, esta
     # vigilancia quedaría ciega para siempre tres días después del encendido). Sin records de la vía, lo de siempre.
     sensores_k = sensores_de_k(via)
-    avisos = (avisos_referencia(filas, hoy) + avisos_sombra(sombra, hoy)
+    # S211 (R10FX-108): la referencia también por volcán y sensor (avisos_de_referencia).
+    avisos = (avisos_de_referencia(filas, hoy) + avisos_sombra(sombra, hoy)
               + avisos_produccion(prod, hoy, sensores=sensores_k) + avisos_perfiles(prod, sombra))
     # Un aviso no tapa una reversión ni una investigación: sólo impide que la falta de disparos se lea como VERDE.
     veredicto = d["veredicto"]

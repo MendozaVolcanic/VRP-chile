@@ -477,6 +477,73 @@ def _csv_ultima_fecha(path):
         return None
 
 
+def _csv_ultimas_por_par(path):
+    """S211 (R10FX-108): fecha más reciente del CSV MIROVA por (volcán, sensor), cualquier Tipo_Registro.
+
+    Nombres y sensores normalizados con el mismo lector de la referencia unificada. Devuelve `(por_par, cruda)`:
+    `por_par` = {(vol, bucket): 'YYYY-MM-DD'} de las filas reconocidas y `cruda` = la fecha más nueva de TODAS las
+    filas del mismo archivo, reconocidas o no; o None si no se puede leer. La cruda se lee aquí y no con
+    `_csv_ultima_fecha` para que el rezago de cada par se mida contra el mismo archivo aunque una prueba fije la fecha
+    global (verificador S211, D1: si MIROVA renombra los volcanes, las filas siguen llegando pero ninguna se reconoce,
+    y medir contra la reconocida más nueva escondía el atraso).
+    """
+    try:
+        import csv as _csv
+        from pathlib import Path as _Path
+        from referencia_mirova_unificada import leer_pasadas  # noqa: E402
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            crudas = [(r.get("Fecha_Satelite_UTC") or "")[:10] for r in _csv.DictReader(fh)]
+        crudas = [d for d in crudas if d[:4].isdigit()]
+        ultima = {}
+        for f in leer_pasadas(_Path(path), "CONS", "principal"):
+            k = (f["volcano"], f["sensor_bucket"])
+            ultima[k] = max(ultima.get(k, ""), f["fecha_utc"][:10])
+        return ultima, (max(crudas) if crudas else None)
+    except (OSError, KeyError, ValueError):
+        return None
+
+
+def avisos_referencia_por_par(por_par, gt_stale_dias, mas_nueva=None, vols=None, sensores=None):
+    """S211 (R10FX-108, acta r10 decisión 2). POR QUÉ: la frescura global del CSV no ve a un volcán que el scraper
+    dejó de leer mientras los otros siguen llegando (Codex quitó todas las filas de Láscar y el semanal salió sin
+    aviso). Se aplica la misma regla (`MAX_GT_STALE_DAYS`) a cada par.
+
+    Edad del par = `gt_stale_dias` (hoy menos la fila más nueva del CSV) + rezago del par tras `mas_nueva` (la fila
+    más nueva del MISMO archivo, reconocida o no; sin ella, la reconocida más nueva). En producción es exactamente hoy
+    menos la última fila del par; medirla así deja que las pruebas que fijan la fecha global (`_csv_ultima_fecha`) no
+    dependan del CSV real del checkout. Si todos los volcanes de un sensor están atrasados, un solo aviso de sensor
+    (verificador S211, D5). Medido en la referencia viva (2026-12-03): desde enero de 2026 ningún par pasó más de 2
+    días sin fila. Guard: tests/test_r10fx108_referencia_por_volcan_s211.py
+    """
+    if por_par is None:
+        return ["no se pudo leer el CSV MIROVA por volcán y sensor: un volcán sin referencia no se vería"]
+    vols = VOLS if vols is None else vols
+    sensores = SENSORS if sensores is None else sensores
+    fechas = [d for d in por_par.values() if d] + ([mas_nueva] if mas_nueva else [])
+    if not fechas:
+        return []  # CSV vacío: lo dice el aviso global (fecha ilegible)
+    ref = datetime.fromisoformat(mas_nueva or max(fechas)).date()
+    av = []
+    for s in sensores:
+        del_sensor = []
+        for v in vols:
+            u = por_par.get((v, s))
+            if not u:
+                del_sensor.append(f"ground truth sin filas de {v} en {s}: ese volcán y sensor no tienen referencia "
+                                  "(¿el scraper de Mirova-v1 dejó de leerlo?)")
+                continue
+            edad = (gt_stale_dias or 0) + (ref - datetime.fromisoformat(u).date()).days
+            if edad > MAX_GT_STALE_DAYS:
+                del_sensor.append(f"ground truth stale en {v} {s}: sin filas hace {edad} días (> {MAX_GT_STALE_DAYS}, "
+                                  f"última {u}) aunque el resto del CSV sigue llegando: es el scraper, no el volcán")
+        if vols and len(del_sensor) == len(vols):
+            av.append(f"ground truth stale en {s}: ningún volcán con filas recientes (> {MAX_GT_STALE_DAYS} días) "
+                      "aunque el CSV sigue llegando: el scraper o la tabla de MIROVA dejaron de dar ese sensor")
+        else:
+            av.extend(del_sensor)
+    return av
+
+
 # --- S150 (auditoria S150, D-02): apagon no es falla de deteccion ---
 # El 2026-10-05 este audit abrio #757 ("recall VIIRS 375 bajo la banda") cuando 11 de sus 14 fallos eran
 # noches del apagon del NRT (token vencido) sin NINGUN record nuestro. Dos defectos: el denominador del
@@ -1714,6 +1781,11 @@ def main():
         cobertura_avisos.append(
             f"ground truth stale: el CSV MIROVA no registra nada hace "
             f"{gt_stale_dias} días (> {MAX_GT_STALE_DAYS}) — es el scraper, no los volcanes")
+    else:
+        # S211 (R10FX-108): con el CSV fresco, un volcán que el scraper dejó de leer no se veía en la fecha global.
+        lectura = _csv_ultimas_por_par(CONS)
+        cobertura_avisos.extend(avisos_referencia_por_par(lectura[0] if lectura else None, gt_stale_dias,
+                                                          lectura[1] if lectura else None))
     if error_banco:
         cobertura_avisos.append(f"no se pudieron evaluar las alertas protegidas (banco de paridad): {error_banco}")
     if error_ceses:

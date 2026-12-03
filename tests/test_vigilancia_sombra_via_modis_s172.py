@@ -24,6 +24,15 @@ import scripts.vigilancia_sombra as vs  # noqa: E402
 
 DT = datetime(2026, 11, 10, 7, 20, tzinfo=timezone.utc)
 VIA = {("NevadosDeChillan", "MODIS_AQUA", "2026-11-10 07:20")}
+# S211 (R10FX-108): la referencia real trae los 11 volcanes en los 3 sensores todos los días; desde R10FX-108 la
+# vigilancia avisa por volcán y sensor, así que la referencia «viva» de estas pruebas trae una fila RUTINA de cada uno.
+VOLS_REF = list(vs.aa.VOLS)   # los 11 reales, leídos antes de que el fixture parchee aa.VOLS
+
+
+def _ref_completa(fecha, hhmm="04:44"):
+    """Una fila RUTINA (0 MW, sin alerta) por volcán en los 3 sensores, a un minuto que ninguna prueba usa."""
+    return [{"volcano": v, "sensor_bucket": b, "fecha_utc": f"{fecha} {hhmm}:00", "vrp_mw": 0.0, "tipo": "RUTINA",
+             "source": "CONS"} for b in vs.aa.SENSORS for v in VOLS_REF]
 
 
 def _banco(monkeypatch, prod):
@@ -69,6 +78,7 @@ def insumos(monkeypatch):
         prod = [r for r in rel if not (sin_modis and r["b"] == "MODIS")]   # con la vía, producción no tiene K en MODIS
         filas = [{"volcano": "Lascar", "sensor_bucket": "MODIS", "fecha_utc": "2026-11-19 06:00:00", "vrp_mw": 0.0,
                   "tipo": "RUTINA", "source": "CONS"}]
+        filas += _ref_completa("2026-11-19")   # S211 (R10FX-108): la referencia real trae los 11 volcanes
         monkeypatch.setattr(vs, "cargar_insumos", lambda win, via=None: (filas, prod, rel))
         monkeypatch.setattr(vs, "claves_via", lambda: via)
         monkeypatch.setattr(vs.aa, "leer_frontera_k", lambda *a: "2026-09-18")

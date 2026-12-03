@@ -33,6 +33,17 @@ def _fila(vol, b, fecha, vrp, tipo="ALERTA_TERMICA", source="CONS"):
     return {"volcano": vol, "sensor_bucket": b, "fecha_utc": fecha, "vrp_mw": vrp, "tipo": tipo, "source": source}
 
 
+# S211 (R10FX-108): la referencia real trae los 11 volcanes en los 3 sensores todos los días; desde R10FX-108 la
+# vigilancia avisa por volcán y sensor, así que la referencia «viva» de estas pruebas trae una fila RUTINA de cada uno.
+VOLS_REF = list(vs.aa.VOLS)   # los 11 reales, leídos antes de que el fixture parchee aa.VOLS
+
+
+def _ref_completa(fecha, sensores=None, hhmm="04:44"):
+    """Una fila RUTINA (0 MW, sin alerta) por volcán y sensor (los 3 si no se dicen), a un minuto que nadie usa."""
+    return [_fila(v, b, f"{fecha} {hhmm}:00", 0.0, tipo="RUTINA")
+            for b in (vs.aa.SENSORS if sensores is None else sensores) for v in VOLS_REF]
+
+
 def _rec(vol, b, hhmm, fecha, pub, sensor="VIIRS_NOAA21", perfil=None, lab="sin_info"):
     dt = datetime.strptime(f"{fecha} {hhmm}", "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc)
     return {"vol": vol, "b": b, "dt": dt, "noche": fecha, "pub": pub, "sensor": sensor, "perfil": perfil,
@@ -401,6 +412,7 @@ def _caso_pcc():
     filas = [_fila("PuyehueCordonCaulle", "VIIRS750", "2026-10-10 05:54:02", 1.19),
              _fila("NevadosDeChillan", "MODIS", "2026-10-22 07:20:00", 2.18),
              _fila("Lascar", "MODIS", "2026-10-22 06:00:00", 0.0, tipo="RUTINA")]     # la referencia está viva
+    filas += _ref_completa("2026-10-22")   # S211 (R10FX-108): la referencia real trae los 11 volcanes en los 3 sensores
     prod = [_rec("PuyehueCordonCaulle", "VIIRS750", "05:54", "2026-10-10", False, perfil="mirova_equivalent"),
             _rec("NevadosDeChillan", "MODIS", "07:20", "2026-10-22", True, perfil="mirova_equivalent")]
     prod += _relleno("mirova_equivalent")

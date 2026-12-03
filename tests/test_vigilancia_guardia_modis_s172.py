@@ -31,6 +31,16 @@ def _fila(vol, fecha, vrp, tipo="ALERTA_TERMICA", b="MODIS", source="CONS"):
     return {"volcano": vol, "sensor_bucket": b, "fecha_utc": fecha, "vrp_mw": vrp, "tipo": tipo, "source": source}
 
 
+# S211 (R10FX-108): la referencia real trae los 11 volcanes en los 3 sensores todos los días; desde R10FX-108 la
+# vigilancia avisa por volcán y sensor, así que la referencia «viva» de estas pruebas trae una fila RUTINA de cada uno.
+VOLS_REF = list(vg.aa.VOLS)   # los 11 reales, leídos antes de que el fixture parchee aa.VOLS
+
+
+def _ref_completa(fecha, sensores=("MODIS",), hhmm="04:44"):
+    """Una fila RUTINA (0 MW, sin alerta) por volcán y sensor, a un minuto que ninguna prueba usa."""
+    return [_fila(v, f"{fecha} {hhmm}:00", 0.0, tipo="RUTINA", b=b) for b in sensores for v in VOLS_REF]
+
+
 def _rec(vol, fecha, hhmm, pub, via=None, perfil=None, b="MODIS", sensor="MODIS_AQUA", lab="sin_info"):
     dt = datetime.strptime(f"{fecha} {hhmm}", "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc)
     return {"vol": vol, "b": b, "dt": dt, "noche": fecha, "pub": pub, "sensor": sensor, "perfil": perfil,
@@ -143,8 +153,10 @@ def test_la_frescura_de_la_referencia_se_mide_en_las_filas_de_modis():
     av = vg.avisos_referencia_modis(viirs + modis_viejo, "2026-11-20")
     assert av and "MODIS" in av[0]
     assert vg.avisos_referencia_modis(viirs, "2026-11-20"), "sin ninguna fila MODIS también es aviso"
-    assert vg.avisos_referencia_modis(viirs + [_fila("Lascar", "2026-11-19 06:00:00", 0.0, tipo="RUTINA")],
-                                      "2026-11-20") == []
+    # S211 (R10FX-108): el control (== []) necesita los 11 volcanes frescos en MODIS; con sólo Láscar los otros diez
+    # avisan por volcán, que es justamente lo que agrega R10FX-108.
+    assert vg.avisos_referencia_modis(viirs + [_fila("Lascar", "2026-11-19 06:00:00", 0.0, tipo="RUTINA")]
+                                      + _ref_completa("2026-11-19"), "2026-11-20") == []
 
 
 def test_lo_anterior_al_encendido_es_retrospectivo_salvo_que_la_via_haya_escrito_el_record():
@@ -243,6 +255,7 @@ def _relleno(fecha="2026-11-19", via=None):
 def _caso():
     filas = [_fila("NevadosDeChillan", "2026-11-10 07:20:00", 2.18),
              _fila("Lascar", "2026-11-19 06:00:00", 0.0, tipo="RUTINA")]            # la referencia está viva
+    filas += _ref_completa("2026-11-19")   # S211 (R10FX-108): la referencia real trae los 11 volcanes; viva en cada uno
     prod = [_rec("NevadosDeChillan", "2026-11-10", "07:20", True, via=True)] + _relleno(via=True)
     guardia = [_rec("NevadosDeChillan", "2026-11-10", "07:20", True)] + _relleno()
     # S172 ronda 2 (MA172-208): pasadas anteriores al encendido en que guardia y producción (las dos K) coinciden, para
