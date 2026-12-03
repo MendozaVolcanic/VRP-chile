@@ -474,6 +474,14 @@ def avisos_referencia_por_volcan(filas, hoy, sensores=None, vols=None):
     return av
 
 
+def avisos_de_referencia(filas, hoy):
+    """S211 (R10FX-108): frescura de la referencia global y, si la global está bien, por volcán y sensor. Con la
+    global fresca, un volcán sin filas pasaba; con la global ya detenida, su aviso dice el motivo y los de cada par
+    sólo lo repetirían."""
+    ref_global = avisos_referencia(filas, hoy)
+    return ref_global or avisos_referencia_por_volcan(filas, hoy)
+
+
 def avisos_perfiles(prod, sombra):
     """Una «sombra» que trae records de producción, o al revés, hace que las dos digan lo mismo: la vigilancia
     da VERDE sin mirar nada (mutación del verificador de S156). La marca de régimen dice el perfil cuando
@@ -546,11 +554,8 @@ def evaluar(hoy):
     # S172: desde el encendido de la vía, MODIS de producción ya no es K y su frescura de K no se exige (si no, esta
     # vigilancia quedaría ciega para siempre tres días después del encendido). Sin records de la vía, lo de siempre.
     sensores_k = sensores_de_k(via)
-    # S211 (R10FX-108): la referencia también por volcán y sensor; con la global fresca, un volcán sin filas pasaba.
-    # Con la global ya detenida, el aviso global dice el motivo y los de cada par sólo lo repetirían.
-    ref_global = avisos_referencia(filas, hoy)
-    avisos = (ref_global + (avisos_referencia_por_volcan(filas, hoy) if not ref_global else [])
-              + avisos_sombra(sombra, hoy)
+    # S211 (R10FX-108): la referencia también por volcán y sensor (avisos_de_referencia).
+    avisos = (avisos_de_referencia(filas, hoy) + avisos_sombra(sombra, hoy)
               + avisos_produccion(prod, hoy, sensores=sensores_k) + avisos_perfiles(prod, sombra))
     # Un aviso no tapa una reversión ni una investigación: sólo impide que la falta de disparos se lea como VERDE.
     veredicto = d["veredicto"]

@@ -92,7 +92,33 @@ def test_sombra_avisa_por_volcan_y_sensor():
 def test_sombra_principal_suma_el_aviso_por_volcan():
     """El aviso tiene que llegar a la lista de la que sale VIGILANCIA_CIEGA, no sólo existir como función."""
     import inspect
-    assert "avisos_referencia_por_volcan(filas, hoy)" in inspect.getsource(vs.evaluar)
+    assert "avisos_de_referencia(filas, hoy)" in inspect.getsource(vs.evaluar)
+
+
+def test_sombra_combina_global_y_por_volcan():
+    """Con la global fresca manda el aviso por volcán; con la global detenida, sólo el global (dice el motivo)."""
+    filas = _referencia_al_dia(viejo={("Copahue", "MODIS")})
+    av = vs.avisos_de_referencia(filas, HOY)
+    assert len(av) == 1 and "Copahue" in av[0], av
+    assert vs.avisos_de_referencia(_referencia_al_dia(), HOY) == []
+    detenida = [dict(f, fecha_utc="2026-10-01 06:00:00") for f in _referencia_al_dia()]
+    av = vs.avisos_de_referencia(detenida, HOY)
+    assert av == vs.avisos_referencia(detenida, HOY) and len(av) == 1, av
+
+
+def test_borde_de_siete_dias_por_volcan():
+    """La misma regla que la global: 7 días justos no avisa, 8 sí."""
+    def con(fecha):
+        return [f if (f["volcano"], f["sensor_bucket"]) != ("Llaima", "VIIRS750") else dict(f, fecha_utc=fecha)
+                for f in _referencia_al_dia()]
+    assert vs.avisos_referencia_por_volcan(con("2026-11-13 06:00:00"), HOY) == []
+    assert any("Llaima" in a for a in vs.avisos_referencia_por_volcan(con("2026-11-12 06:00:00"), HOY))
+
+
+def test_sombra_sensor_entero_detenido_colapsa_en_un_aviso():
+    filas = _referencia_al_dia(viejo={(v, "VIIRS375") for v in aa.VOLS})
+    av = vs.avisos_referencia_por_volcan(filas, HOY)
+    assert len(av) == 1 and "VIIRS375" in av[0] and "ningún volcán" in av[0], av
 
 
 # --- semanal ---
@@ -110,16 +136,36 @@ def _csv(tmp_path, filas):
     return p
 
 
-SENSOR_CRUDO = {"MODIS": "MODIS", "VIIRS750": "VIIRS_750", "VIIRS375": "VIIRS"}
+# Convención del CSV de Mirova-v1 (pipeline/mirova_csv_loader.normalize_sensor): «VIIRS» a secas es la banda M de
+# 750 m y la de 375 m viene rotulada «VIIRS375».
+SENSOR_CRUDO = {"MODIS": "MODIS", "VIIRS750": "VIIRS", "VIIRS375": "VIIRS375"}
 
 
 def test_semanal_lee_la_ultima_fecha_por_volcan_y_sensor(tmp_path):
     filas = [(v, SENSOR_CRUDO[s], "2026-11-19 06:00:00") for v in aa.VOLS for s in aa.SENSORS
              if (v, s) != ("Lascar", "MODIS")]
     filas.append(("Lascar", "MODIS", "2026-10-30 06:00:00"))
-    por_par = aa._csv_ultimas_por_par(_csv(tmp_path, filas))
+    filas.append(("VolcanRenombrado", "MODIS", "2026-11-20 06:00:00"))   # fila que no se reconoce
+    por_par, cruda = aa._csv_ultimas_por_par(_csv(tmp_path, filas))
     assert por_par[("Lascar", "MODIS")] == "2026-10-30"
     assert por_par[("Villarrica", "VIIRS750")] == "2026-11-19"
+    assert por_par[("Villarrica", "VIIRS375")] == "2026-11-19"
+    assert cruda == "2026-11-20", "la fecha cruda cuenta también las filas que no se reconocen"
+
+
+def test_semanal_filas_que_llegan_sin_reconocerse_no_esconden_el_atraso():
+    """Verificador S211, D1: MIROVA renombra los volcanes; el CSV sigue creciendo (global fresca) pero desde el 21-nov
+    ninguna fila se reconoce. Medido contra la reconocida más nueva, nadie parecía atrasado."""
+    por_par = {(v, s): "2026-11-21" for v in aa.VOLS for s in aa.SENSORS}
+    av = aa.avisos_referencia_por_par(por_par, gt_stale_dias=0, mas_nueva="2026-12-03")
+    assert len(av) == 3 and all("ningún volcán" in a for a in av), av
+    assert aa.avisos_referencia_por_par(por_par, gt_stale_dias=0, mas_nueva="2026-11-21") == []
+
+
+def test_semanal_sensor_entero_atrasado_colapsa_en_un_aviso():
+    por_par = {(v, s): ("2026-11-01" if s == "MODIS" else "2026-11-19") for v in aa.VOLS for s in aa.SENSORS}
+    av = aa.avisos_referencia_por_par(por_par, gt_stale_dias=0)
+    assert len(av) == 1 and "MODIS" in av[0], av
 
 
 def test_semanal_avisa_el_par_atrasado_y_no_el_resto():
@@ -148,3 +194,26 @@ def test_semanal_la_edad_del_par_suma_el_atraso_global():
 
 def test_semanal_lectura_fallida_avisa():
     assert aa.avisos_referencia_por_par(None, gt_stale_dias=0)
+
+
+# --- semanal, de punta a punta (verificador S211, D2: sin esto, quitar la llamada en `main` no rompía nada) ---
+
+from test_auto_audit_main_s156 import HOY as HOY_S156, correr  # noqa: E402,F401  (fixture del escenario s156)
+
+
+def test_semanal_main_lleva_el_aviso_por_par_a_la_cobertura(correr, monkeypatch):  # noqa: F811
+    hoy = HOY_S156.isoformat()
+    por_par = {(v, s): hoy for v in aa.VOLS for s in aa.SENSORS}
+    por_par[("Lascar", "MODIS")] = "2026-01-01"
+    monkeypatch.setattr(aa, "_csv_ultimas_por_par", lambda p: (por_par, hoy))
+    out, _ = correr()
+    assert any("Lascar" in a and "MODIS" in a for a in out["cobertura"]["avisos"]), out["cobertura"]["avisos"]
+    assert out["verdict"] == "DEGRADADO"
+
+
+def test_semanal_main_control_todo_al_dia_no_agrega_aviso(correr, monkeypatch):  # noqa: F811
+    hoy = HOY_S156.isoformat()
+    monkeypatch.setattr(aa, "_csv_ultimas_por_par",
+                        lambda p: ({(v, s): hoy for v in aa.VOLS for s in aa.SENSORS}, hoy))
+    out, _ = correr()
+    assert not any("ground truth" in a for a in out["cobertura"]["avisos"]), out["cobertura"]["avisos"]
