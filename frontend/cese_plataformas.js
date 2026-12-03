@@ -31,11 +31,12 @@
   const FUENTE_URL = "https://www.earthdata.nasa.gov/data/alerts-outages/reminder-suomi-npp-observations-cease-november-2-2026";
   const DIAS_AVISO_DESPUES = 90;
   // S202: todos los ceses de scripts/ceses_esperados.json, con la misma fecha y fuente (la prueba
-  // tests/test_cese_terra_s202.py exige que coincidan). Terra: NASA anuncia el fin de sus observaciones el 2026-12-01
-  // sin hora; se toma el inicio del día (decisión de Nicolás del 2026-11-26). Desde entonces MODIS sigue sólo con Aqua.
+  // tests/test_cese_terra_s202.py exige que coincidan). Terra: NASA anunció el fin de sus observaciones el 2026-12-01
+  // sin hora; S202 tomó las 00:00, pero ese día Terra observó hasta las 15:50 UTC (CMR) y MIROVA publicó con ella
+  // (issue #1173): desde S209, las 16:00 UTC del 1-dic. Desde entonces MODIS sigue sólo con Aqua.
   const CESES = [
     { plataforma: PLATAFORMA, utc: CESE_UTC, fuente: FUENTE_URL },
-    { plataforma: "Terra", utc: "2026-12-01T00:00:00Z",
+    { plataforma: "Terra", utc: "2026-12-01T16:00:00Z",
       fuente: "https://www.earthdata.nasa.gov/data/alerts-outages/new-terra-observations-cease-december-1-2026" },
   ];
 

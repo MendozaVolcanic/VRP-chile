@@ -11,9 +11,9 @@
     {
       "plataforma": "Terra",
       "sensores": ["MODIS_TERRA"],
-      "desde_utc": "2026-12-01T00:00:00Z",
+      "desde_utc": "2026-12-01T16:00:00Z",
       "fuente": "https://www.earthdata.nasa.gov/data/alerts-outages/new-terra-observations-cease-december-1-2026",
-      "nota": "NASA: Terra deja de tomar observaciones nuevas el 2026-12-01 (dia 335) y ese dia LANCE detiene todo el NRT de MODIS Terra (aviso del 2026-11-17, actualizado el 19-nov; blog de LANCE del 25-nov). NASA no da hora: se toma el inicio del dia por decision de Nicolas del 2026-11-26 (S202). MODIS sigue con Aqua: una pasada MODIS menos por noche. Si NASA mueve la fecha, cambiarla aqui y en frontend/cese_plataformas.js."
+      "nota": "NASA: Terra deja de tomar observaciones nuevas el 2026-12-01 (dia 335) y ese dia LANCE detiene todo el NRT de MODIS Terra (aviso del 2026-11-17, actualizado el 19-nov; blog de LANCE del 25-nov). NASA no dio hora; S202 tomo el inicio del dia (decision de Nicolas del 2026-11-26), pero ese dia Terra si observo: CMR trae MOD021KM hasta el 1-dic 15:50 UTC (NRT) y MIROVA publico Nevados de Chillan 02:05 UTC con 29,42 MW (issue #1173, S209). Desde S209 el cese es a las 16:00 UTC del 1-dic: ese dia se busca entero y el primero sin Terra es el 2-dic. MODIS sigue con Aqua: una pasada MODIS menos por noche. Si NASA mueve la fecha, cambiarla aqui y en frontend/cese_plataformas.js."
     }
   ]
 }
