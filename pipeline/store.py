@@ -728,7 +728,8 @@ def append_record(volcano_name: str, record: dict,
         # (diag_codigo_mirova.motivo_vacio: reflejo solar, sin ángulo, sin radiancia, fondo no estimado, cráter no
         # evaluado) no dice que no haya calor, así que no borra una alerta NRT medida (R8FU-101: 5 MW pasaban a 0).
         # Y un Standard que cayó a K no reemplaza un record de la vía «código MIROVA», que es el detector de
-        # producción (R8FU-114). Un Standard medido de la vía sigue reemplazando (corrige o retira la alerta) y
+        # producción (R8FU-114). Un Standard medido de la vía sigue reemplazando (corrige o retira la alerta [S210:
+        # retirarla o hacerla nacer ya no, ver R8FU-103 abajo]) y
         # overwrite sigue mandando. En las 1.391 transiciones de noviembre (11 Tier A) no habría cambiado ninguna.
         # Costo aceptado (R8C-122): un NRT de la vía sin medir seguido sólo de un Standard K queda como NRT hasta que
         # llegue un Standard de la vía o un overwrite. Igual, una alerta NRT (aunque fuera falsa) seguida sólo de un
@@ -740,11 +741,32 @@ def append_record(volcano_name: str, record: dict,
                                 and bool(_motivo_nuevo))
         _baja_de_via = (existing.get("via_codigo_mirova") is True
                         and record.get("via_codigo_mirova") is not True)
-        is_upgrade = es_nrt_a_standard and not _borra_alerta_medida and not _baja_de_via
+        # S210 (auditoría Codex ronda 8, R8FU-103; decisión de Nicolás del 2026-12-03, «Conservadora»; A45 con tag
+        # pre-s210-store-r8fu103). POR QUÉ: MIROVA publica cada pasada desde el NRT y no la recalcula con el Standard.
+        # Si el Standard medido da vuelta la alerta del NRT medido (aparece o desaparece), publicarlo es mostrar algo que
+        # MIROVA no vio: en noviembre, 2 de 1.391 transiciones, las dos alertas nacidas con el Standard donde MIROVA dijo
+        # RUTINA (Láscar 0,246 MW; Chillán 16,45 MW de día). Se mantiene el NRT y el Standard queda en
+        # `standard_alternativo`. Corregir el valor sin dar vuelta la alerta sigue reemplazando; un NRT sin medir lo
+        # sigue reemplazando un Standard medido; overwrite manda. Guard: tests/test_store_r8fu103_standard_no_voltea_s210.py
+        def _es_alerta(x):
+            return bool(x.get("n_anomalous_pixels")) and (x.get("vrp_mw") or 0) > 0
+        _nrt_medido = not (existing.get("diag_codigo_mirova") or {}).get("motivo_vacio")
+        _voltea_alerta = (_nrt_medido and not _motivo_nuevo and _es_alerta(existing) != _es_alerta(record))
+        is_upgrade = es_nrt_a_standard and not _borra_alerta_medida and not _baja_de_via and not _voltea_alerta
         if es_nrt_a_standard and not is_upgrade and not overwrite:
             causa = ("escena no medida (%s) sobre una alerta medida" % _motivo_nuevo if _borra_alerta_medida
-                     else "bajaría de la vía a K (via_codigo_mirova=%r)" % record.get("via_codigo_mirova"))
+                     else "bajaría de la vía a K (via_codigo_mirova=%r)" % record.get("via_codigo_mirova")
+                     if _baja_de_via else ("daría vuelta la alerta del NRT, que es lo que MIROVA publica; queda en "
+                                           "standard_alternativo"))
             print(f"  STORE upgrade NRT->standard REHUSADO, {causa}: {key[0]} {key[1]}")
+            if _voltea_alerta and not _borra_alerta_medida and not _baja_de_via:
+                # Sin processed_utc: cambia en cada corrida y reescribiría el JSON (un commit de datos) cada 2 h.
+                alternativo = {k: record.get(k) for k in ("product_version", "granule", "vrp_mw", "n_anomalous_pixels",
+                                                         "via_codigo_mirova")}
+                alternativo["vrp_tablero_mw"] = (record.get("primary_cluster") or {}).get("vrp_mw")
+                if existing.get("standard_alternativo") != alternativo:
+                    existing["standard_alternativo"] = alternativo
+                    _save(volcano_name, store)
         if overwrite or is_upgrade:
             store["records"][existing_idx[key]] = record
             store["records"].sort(key=lambda r: r.get("datetime_utc", ""))
