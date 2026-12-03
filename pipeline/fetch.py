@@ -462,7 +462,8 @@ class EarthdataCredentialError(RuntimeError):
     """Credencial NASA inválida/expirada: permanente, requiere intervención."""
 
 
-# Un 401 ya es inequívoco. Un 403 NO alcanza: NASA lo usa también para
+# Un 401 ya es inequívoco [S210: en la descarga, salvo que el mismo servidor ya haya entregado una descarga buena en la
+# corrida; ver la regla del 401 en fetch_for_volcano]. Un 403 NO alcanza: NASA lo usa también para
 # colecciones sin EULA aceptada y para throttling, y abortar por eso mataría el
 # NRT entero por un solo sensor. Para 403 (o status ausente) exigimos que el
 # cuerpo hable explícitamente de la credencial.
@@ -533,12 +534,14 @@ def _raise_if_credential_dead(exc: BaseException, where: str) -> None:
     dead, code = _is_credential_dead(exc)
     if not dead:
         return
-    raise EarthdataCredentialError(
+    err = EarthdataCredentialError(
         f"EARTHDATA_CREDENTIAL_INVALID [{where}]: NASA rechazó la credencial "
         f"(HTTP {code if code is not None else '?'}). Hay que **rotar** el "
         f"secret EARTHDATA (ver docs/EARTHDATA_TOKEN_SETUP.md) — no es un "
         f"outage y reintentar no lo cura. Detalle: {str(exc)[:200]}"
-    ) from exc
+    )
+    err.donde, err.codigo = where, code   # S210: fetch_for_volcano separa el 401 de una descarga (regla del 401)
+    raise err from exc
 
 
 # ---------------------------------------------------------------------------
@@ -592,6 +595,10 @@ _PLATAFORMAS: dict = {}
 # rotar un token que acababa de bajar días enteros. Se reinicia con limpiar_fallas(), no con
 # reset_transient_breakers(), que corre por fecha.
 _DESCARGA_BUENA: bool = False
+# S210 (regla del 401; verificador limpio de S210, gravedad 3): los servidores (netloc) que entregaron una descarga
+# buena en esta corrida. Un 401 se tolera sólo si el servidor del archivo ya entregó algo: si LANCE rechazara siempre y
+# LAADS aceptara, las descargas de LAADS no deben esconder el rechazo de LANCE. Se reinicia con limpiar_fallas().
+_HOSTS_DESCARGA_BUENA: set = set()
 
 # S198 (auditoría de Codex, ronda 2, F6-114; opción (a) aprobada por Nicolás el 2026-11-24): pasadas que ya tienen
 # record, como pares (plataforma, «AAAA-MM-DD HH:MM»), la misma clave (sensor, datetime_utc) con que store.py
@@ -1028,6 +1035,7 @@ def limpiar_fallas() -> None:
     corrida)."""
     global _DESCARGA_BUENA
     _DESCARGA_BUENA = False
+    _HOSTS_DESCARGA_BUENA.clear()
     _FALLAS.clear()
     _PLATAFORMAS.clear()
     _INCIDENCIAS.clear()
@@ -1734,7 +1742,8 @@ def download_granules(granules: list, dest_dir: Path) -> list[Path]:
             # publica. El guard S123 (#507) habia quedado solo en search_granules,
             # o sea en el camino que NO necesita credencial: una credencial muerta
             # seguia degradando en silencio por aca. Mismo criterio que alla: 401
-            # siempre aborta; 403/sin-status solo si el cuerpo habla de la credencial
+            # siempre aborta [S210: aquí sí; fetch_for_volcano lo tolera si el mismo
+            # servidor ya entregó una descarga buena]; 403/sin-status solo si el cuerpo habla de la credencial
             # (un 403 de EULA o un throttling NO deben matar el NRT entero).
             _raise_if_credential_dead(e, "download")
             _diag(f"DOWNLOAD_ERR attempt={attempt} elapsed={time.time()-t0:.1f}s err={type(e).__name__}: {str(e)[:120]}")
@@ -1902,14 +1911,31 @@ def fetch_for_volcano(volcano: dict, date: datetime,
             # entero, así que la primera pasada que fallaba al bajar botaba las ya bajadas de la plataforma y ni se
             # intentaban las siguientes. Cada par (L1B y su geolocalización) es una pasada independiente: su falla
             # se registra sola y el resto sigue. Un 403 cuenta una vez por plataforma, como antes; la credencial
-            # muerta (401) sigue abortando la corrida entera.
+            # muerta (401) sigue abortando la corrida entera [S210: salvo con una descarga buena antes, ver abajo].
             rechazo_403_plataforma = False
             for l1b_g, geo_g in matched:
                 try:
                     paths += download_granules([l1b_g, geo_g], platform_dir)
                     _DESCARGA_BUENA = True
-                except EarthdataCredentialError:
-                    raise
+                    _HOSTS_DESCARGA_BUENA.update(_granule_hosts([l1b_g, geo_g]))
+                except EarthdataCredentialError as e_cred:
+                    # S210 (regla del 401, Nicolás, 2026-12-03): el 401 de una descarga, cuando el MISMO servidor ya
+                    # entregó una descarga buena en esta corrida, es de ese archivo y no del token (2026-12-03 08:10
+                    # UTC: un 401 pasajero de LANCE botó la corrida entera de Chaitén después de que LANCE le hubiera
+                    # entregado otros archivos; el mismo archivo bajó a las 07:14). Cuenta como falla de esa pasada y
+                    # la corrida sigue. Sin una descarga buena previa de ese servidor sigue abortando (verificador
+                    # limpio de S210: con un LANCE que rechazara siempre, las descargas de LAADS no deben esconderlo).
+                    # Costo declarado: si el token vence a mitad de corrida, esa corrida sale verde con fallas y la
+                    # siguiente, que no baja nada, sale roja. Prueba: tests/test_fetch_token_rechazado_s175.py (S210).
+                    hosts_par = _granule_hosts([l1b_g, geo_g])
+                    if not (getattr(e_cred, "donde", None) == "download" and getattr(e_cred, "codigo", None) == 401
+                            and hosts_par and hosts_par <= _HOSTS_DESCARGA_BUENA):
+                        raise
+                    print(f"  WARN: HTTP 401 en una pasada de {platform}; {sorted(hosts_par)} ya entregó descargas "
+                          f"buenas en esta corrida: se registra como falla de esa pasada")
+                    _registrar_falla(producto, fecha_str, f"HTTP 401 en la descarga, con descargas buenas del mismo "
+                                     f"servidor en esta corrida: {str(e_cred.__cause__ or e_cred)[:120]}",
+                                     etapa=etapa, pasada=_minuto_granulo(l1b_g))
                 except Exception as e_par:
                     if _is_credential_dead(e_par)[1] == 403:
                         rechazo_403_plataforma = True
