@@ -512,6 +512,16 @@ def claves_con_record(records: list) -> set:
             if r.get("sensor") and r.get("datetime_utc")}
 
 
+def archivos_con_record(records: list) -> set:
+    """S211: los archivos L1B que ya se procesaron en este volcán, con el nombre con que los lista NASA. Incluye el
+    definitivo que store.py guardó como `standard_alternativo` (R8FU-103): ese archivo también ya se procesó."""
+    vistos = set()
+    for r in records:
+        vistos.add(r.get("granule"))
+        vistos.add((r.get("standard_alternativo") or {}).get("granule"))
+    return vistos - {None, ""}
+
+
 def informar_cobertura(fallas: list, ruta_json=None, estricto: bool = False,
                        plataformas: dict | None = None, incidencias: list | None = None,
                        busquedas: list | None = None) -> int:
@@ -690,6 +700,9 @@ def main():
     parser.add_argument("--estricto-cobertura", action="store_true",
                         help="S157: sale con código 3 si hubo búsquedas o descargas fallidas "
                              "(reprocesos; el NRT no lo usa)")
+    parser.add_argument("--omitir-repetidos", action="store_true",
+                        help="S211: no volver a bajar un archivo que ya dejó su record (anteayer hacia atrás). "
+                             "Lo usa el NRT; no se combina con --overwrite")
     parser.add_argument("--solo-sin-record", action="store_true",
                         help="S198 (F6-114): baja y procesa sólo las pasadas que todavía no tienen record en el "
                              "JSON del volcán (barrido semanal de huecos, .github/workflows/barrido-huecos.yml)")
@@ -700,6 +713,8 @@ def main():
     if bool(args.start) != bool(args.end):
         parser.error("--start y --end deben usarse juntos (rango de fechas)")
     # S198: --overwrite reemplaza lo que ya existe y --solo-sin-record no lo baja; juntos se contradicen.
+    if args.omitir_repetidos and args.overwrite:
+        parser.error("--omitir-repetidos no se combina con --overwrite: reprocesar pide volver a bajar")
     if args.solo_sin_record and args.overwrite:
         parser.error("--solo-sin-record no se combina con --overwrite")
 
@@ -771,6 +786,8 @@ def main():
             fetch.configurar_pasadas_existentes(claves)
         else:
             fetch.configurar_pasadas_existentes(None)
+        fetch.configurar_archivos_vistos(
+            archivos_con_record(store.get_records(volcano["name"])) if args.omitir_repetidos else None)   # S211
         for date in dates:
             # S120 (cacería): los breakers de fetch son per-día; sin reset, un
             # timeout transitorio del día 1 silenciaba todos los días restantes

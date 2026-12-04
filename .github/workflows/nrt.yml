@@ -77,7 +77,10 @@ jobs:
       # max-parallel: cap concurrent jobs to avoid pushing commits masivos
       # simultaneously y colapsar el rebase logic. 8 at a time balances
       # runtime vs commit contention. 11 Tier A / 8 = 2 batches.
-      max-parallel: 8
+      # S211: los 11 a la vez (eran 8). POR QUE: Pages publica cuando termina la corrida ENTERA (pages-deploy.yml,
+      # workflow_run), y los 3 volcanes de la segunda tanda atrasaban ~10 min la publicacion de los 11. Cada job sube solo
+      # los archivos de su volcan y reintenta el push 5 veces. Test: tests/test_nrt_omitir_repetidos_s211.py.
+      max-parallel: 11
       matrix:
         # S101 2026-06-05: matriz reducida a los 11 Tier A (con refs MIROVA).
         # Los 34 de exploración se quitaron (decisión Nicolás: experimentales no
@@ -209,6 +212,8 @@ jobs:
           # código de salida (sin modo estricto: el NRT no se pone rojo por cobertura).
           # S184: --miniaturas escribe data/miniaturas/<volcan>/ (las 10 pasadas mas nuevas de cada sensor, para el
           # tablero; docs/DISENO_MINIATURAS_POR_PASADA.md). Solo aqui: tests/test_miniaturas_por_pasada.py lo vigila.
+          # S211: no volver a bajar lo que ya dejo record (sin overwrite, store.py lo descarta). Con overwrite no va.
+          if [ "$VRP_OVERWRITE" != "true" ]; then ARGS+=(--omitir-repetidos); fi
           python scripts/run_pipeline.py --profile mirova_equivalent \
             --volcano ${{ matrix.volcano }} --miniaturas \
             --cobertura-json "cobertura_nrt/${{ matrix.volcano }}.json" \
