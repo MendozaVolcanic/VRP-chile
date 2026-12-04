@@ -2,20 +2,20 @@
 
 > El bloque anterior (S211, escrito por S210) queda como histórico en `tasks/BLOQUE_ARRANQUE_S211.md`. Detalle de S211
 > en la bitácora `tasks/LOOP_OBJETIVOS.md` §6 (entrada S211, arriba) y en la nota viva
-> `D:\vrp-trabajo\temporales\s211\s211_nota_viva.md`. S211 cerró por contexto (~550 mil tokens). **Estado fijado con
-> trabajo en curso:** la corrida de comprobación de la sombra (run 47367058690) tenía 24 de 32 trabajos verdes; ver la
-> línea `SOMBRA:` al pie.
+> `D:\vrp-trabajo\temporales\s211\s211_nota_viva.md`. S211 cerró por contexto (~600 mil tokens), sin nada en
+> vuelo. Resultado de la sombra en la línea `SOMBRA` al pie.
 
 ## a. Todo en una pantalla
 
 | Qué | Estado | Evidencia |
 |---|---|---|
-| `main` | ficha **v1.156** | `git show origin/main:docs/FICHA_SDA_VRP_CHILE.md` |
+| `main` | ficha **v1.157** | `git show origin/main:docs/FICHA_SDA_VRP_CHILE.md` |
 | Cadena de S210 (#1183, #1185, #1184) | **mergeada** v1.151 a v1.153; worktrees quitados | `git log origin/main --merges` |
 | #1186 R10FX-108 (frescura de la referencia por volcán y sensor) | **mergeado** v1.154 | `avisos_referencia_por_volcan` en `scripts/vigilancia_sombra.py`; desde enero ningún par pasó más de 2 días sin fila; las tres guardias VERDE con el código nuevo |
 | #1188 noche de borde de Aqua | **mergeado** v1.155 | causa del issue #1187; `scripts/revisar_sombra.py::_bordes_de_franja`; 8 de 8 mutaciones |
+| #1190 noche vecina sin datos de NASA | **mergeado** v1.157 | complemento de #1188; Parinacota y Guallatiri verdes en producción |
 | #1189 NRT acelerado | **mergeado** v1.156 | primera corrida en producción (run 47372226838): 7,5 min de punta a punta (antes 20 a 24), 11 de 11 verdes, 0 gránulos con error, 455 saltos de descarga |
-| Issue #1187 (sombra de los 34 sin corrida verde) | **abierto**; lo cierra `nrt-monitor` con la próxima corrida PROGRAMADA verde | run 47367058690 (despachada a mano) |
+| Issue #1187 (sombra de los 34 sin corrida verde) | **abierto**; lo cierra `nrt-monitor` con la próxima corrida PROGRAMADA verde | ver la línea `SOMBRA` al pie |
 | Ronda 11 de Codex (frente Y, arreglos del 1 al 3-dic) | **terminada**: ciego, confrontación y verificador limpio; **acta sin escribir** | `D:\codex-vrp\_salida\ronda11\`; 9 hallazgos más 2 del verificador; ninguna alerta real perdida |
 | Latencia | **medida por etapa** | `D:\vrp-trabajo\temporales\s211\latencia_etapas.txt` |
 | cron-job.org de tarde | **sin cargar** (ninguna corrida el 3-dic entre 14:31 y 01:10 UTC) | pasos en `D:\vrp-trabajo\temporales\s210\CRON_JOB_ORG_TARDE.md` |
@@ -63,6 +63,8 @@ pendiente» se respondieron con la tabla de latencia, los cambios y la lista).
 - **CONFIRMADO (sintético):** R11FY-103 y R11FY-V201: en `scripts/cobertura_publicada.py` el aviso «pasada no medida» se
   borra sin que la pasada se haya medido (una corrida parcial, o una limpia cuyo catálogo no la lista). Gravedad 2, sin A45.
 - **CONFIRMADO:** con 11 trabajos a la vez hubo hasta 3 reintentos de subida en 3 volcanes; todos subieron (tope 8).
+- **CONFIRMADO:** con Terra cesado, un hueco de Aqua deja a TODOS los volcanes sin MODIS (4-dic, de noche). No es pérdida
+  nuestra; si NASA repone esos archivos, el NRT los toma solo durante 7 días.
 - **CONFIRMADO, costo declarado:** si la vía MODIS empezara a descartar todo, la sombra sale verde la primera noche.
 - **SOSPECHA:** con el arreglo de Aqua, en 4 volcanes del extremo norte habrá una ventana roja muy de vez en cuando (3
   noches de borde en 8 días, visto en ventanas contadas de 626 días).
@@ -87,7 +89,7 @@ Retomas VRP Chile como sesión dueña del loop (S212). Español de Chile, sin gu
 Si te abrió otra sesión, mcp__ccd_session_mgmt__detach_session("self"). S211 cerró y no trabaja más.
 Nicolás autorizó seguir sin preguntar cada paso (cierre preferido a los 550 mil tokens; tope 700 mil).
 
-1. Verifica antes de creer: git fetch --prune; ficha de main (esperado v1.156 o más); gh pr list; gh issue list; df de C: y
+1. Verifica antes de creer: git fetch --prune; ficha de main (esperado v1.157 o más); gh pr list; gh issue list; df de C: y
    D:; hora del servidor. Lee tasks/BLOQUE_ARRANQUE_S212.md (rama loop/activo) y la entrada S211 de
    tasks/LOOP_OBJETIVOS.md §6; nota viva D:\vrp-trabajo\temporales\s211\s211_nota_viva.md.
 2. Trabajo, en orden:
@@ -112,4 +114,7 @@ Nicolás autorizó seguir sin preguntar cada paso (cierre preferido a los 550 mi
 4. Si la sesión no alcanza: deja en la nota viva qué quedó a medias y cierra con /cierre al umbral con el prompt de S213.
 ```
 
-SOMBRA (16:30 UTC, al commitear): run 47367058690 con 24 de 32 trabajos verdes y 8 corriendo (Parinacota y Guallatiri entre ellos).
+SOMBRA (17:43 UTC, final): la corrida 47367058690 terminó roja en Parinacota y Guallatiri: a NASA le faltó Aqua el 4-dic de
+07:30 a 09:20 UTC (23 archivos seguidos, ausentes en CMR y en LANCE; MIROVA tampoco publicó MODIS ese día) y la regla de
+#1188 exigía la noche vecina medida. Corregido en #1190 (v1.157); los dos volcanes corrieron verdes en producción (runs
+47386237296 y 47388257460). El issue #1187 sigue abierto hasta la próxima corrida PROGRAMADA verde.

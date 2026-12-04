@@ -569,7 +569,7 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
 
 ## 6. Bitácora (la más nueva arriba; una entrada por vuelta)
 
-### 2026-12-04 16:40 UTC (S211): main v1.156 (#1186 R10FX-108, #1188 noche de borde de Aqua, #1189 NRT acelerado); ronda 11 de Codex terminada, acta por escribir
+### 2026-12-04 17:45 UTC (S211): main v1.157 (#1186 R10FX-108, #1188 y #1190 noche de borde de Aqua, #1189 NRT acelerado); ronda 11 de Codex terminada, acta por escribir
 - **Merges (uno.sh):** la cadena de S210 (#1183, #1185, #1184, v1.151 a v1.153) y los tres propios: #1186 (v1.154, la frescura de la referencia de MIROVA también por volcán y sensor), #1188 (v1.155, sin Terra, Aqua deja a 6 volcanes de 18 a 22° S en el borde cada 5 a 8 noches y la sombra quedaba roja; causa de #1187), #1189 (v1.156, los 11 volcanes en una tanda y sin repetir descargas: 7,5 min de punta a punta contra 20 a 24). Cada uno con verificador limpio y mutaciones; en los tres el verificador halló un defecto de diseño.
 - **Latencia (pedido de Nicolás):** de noche igual a MIROVA (2,66 h contra 2,85; NASA pone 2,07). De día se pierden 2,4 h por falta de disparos de tarde: cron-job.org, en espera de Nicolás.
 - **Ronda 11 de Codex** (frente Y, arreglos del 1 al 3-dic): 9 hallazgos, ninguna alerta real perdida. R11FY-102 (el definitivo puede sacar el foco del radio del cráter) es latente: 0 de 263 alertas. Quedan el acta, R11FY-103 y V201.
