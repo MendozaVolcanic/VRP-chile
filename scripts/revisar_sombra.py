@@ -223,14 +223,17 @@ def _bordes_de_franja(cobertura, log_txt, solo_de_dia, hay, dias, sensor="MODIS"
     Costo declarado: si la vía empezara a descartar todo, la primera noche sale verde y la segunda roja.
     Guard: tests/test_revisar_sombra_borde_aqua_s211.py"""
     de_noche, out = _granulos_de_noche(log_txt), {}
+
+    def fallidas(d):
+        return [f for f in cobertura.get("fallas") or []
+                if str(f.get("fecha") or d) == d and familia(f.get("plataforma") or f.get("producto")) == sensor]
+
     for i, dia in enumerate(dias):
         if (dia, sensor) in hay:
             continue
         del_dia = [x for x in cobertura.get("incidencias") or []
                    if x.get("fecha") == dia and familia(x.get("plataforma")) == sensor]
-        fallidas = [f for f in cobertura.get("fallas") or []
-                    if str(f.get("fecha") or dia) == dia and familia(f.get("plataforma") or f.get("producto")) == sensor]
-        if fallidas or any(x.get("tipo") in ("error_procesamiento", "sin_geolocalizacion") for x in del_dia):
+        if fallidas(dia) or any(x.get("tipo") in ("error_procesamiento", "sin_geolocalizacion") for x in del_dia):
             continue
         sin_record = {}
         for x in del_dia:
@@ -241,8 +244,11 @@ def _bordes_de_franja(cobertura, log_txt, solo_de_dia, hay, dias, sensor="MODIS"
         if not _sin_pasada(sensor, cobertura, dia, set(solo_de_dia) | {(dia, p) for p in sin_record}):
             continue
         vecinas = dias[max(0, i - 1):i] + dias[i + 1:i + 2]
+        if i == 0:   # la noche anterior a la ventana también está en el JSON (si no está, no cuenta)
+            vecinas += [v for v in [(date.fromisoformat(dia) - timedelta(days=1)).isoformat()] if (v, sensor) in hay]
         medidas = [v for v in vecinas if (v, sensor) in hay]
-        if medidas and all(v in medidas or _sin_pasada(sensor, cobertura, v, solo_de_dia) for v in vecinas):
+        if medidas and all(v in medidas or (_sin_pasada(sensor, cobertura, v, solo_de_dia) and not fallidas(v))
+                           for v in vecinas):
             out[dia] = sorted(sin_record)
     return out if len(out) <= MAX_NOCHES_DE_BORDE else {}
 
@@ -337,7 +343,10 @@ def revisar(registros, log_txt, ini, fin, desde_utc, cobertura, sha=None, sensor
     if todos and not dias:
         fallas.append("ningún día de la ventana tenía la noche cerrada al inicio de la corrida: no hay nada que juzgar")
     solo_de_dia = _solo_de_dia(log_txt)
-    bordes = _bordes_de_franja(cobertura or {}, log_txt, solo_de_dia, hay, dias)   # S211: noches MODIS de borde
+    # S211: noches MODIS de borde. Con TODOS los records, no sólo los de la ventana: su primera noche tiene vecina anterior.
+    hay_todo = {(str(r.get("datetime_utc") or "")[:10], familia(r.get("sensor"))) for r in registros or []
+                if isinstance(r, dict) and r.get("via_codigo_mirova") is True}
+    bordes = _bordes_de_franja(cobertura or {}, log_txt, solo_de_dia, hay_todo, dias)
     if json_ok and desde is not None and via_nuevos == 0:
         # S178: escribir 0 es corrida muerta sólo si quedaba una noche cerrada que nadie había escrito antes ni
         # probado sin pasada (escrito_antes, POR QUÉ arriba); si no, no había nada que escribir.

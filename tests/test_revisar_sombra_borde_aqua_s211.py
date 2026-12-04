@@ -171,3 +171,22 @@ def test_si_ninguna_vecina_esta_medida_no_se_excusa(tmp_path):
     cob = _sin_granulos(_sin_granulos(_cob(8, 6), 5), 7)
     rc, out = juzgar(tmp_path, 8, regs, cob=cob)
     assert rc != 0 and "MODIS 2026-11-06: ningún record" in out, out
+
+
+def test_la_primera_noche_de_la_ventana_usa_la_anterior_del_json(tmp_path):
+    """Caería el 2026-12-10: la noche de borde queda primera, la siguiente no tuvo pasada y la anterior ya salió."""
+    regs = _sin(_sin(historial(3, 11), 4, "MODIS"), 5, "MODIS")
+    cob = _sin_granulos(_cob(11, 4), 5)
+    rc, out = juzgar(tmp_path, 11, regs, cob=cob, ini="2026-11-04")
+    assert rc == 0 and "NOTA MODIS 2026-11-04" in out, out
+    rc, out = juzgar(tmp_path, 11, _sin(regs, 3, "MODIS"), cob=cob, ini="2026-11-04")
+    assert rc != 0, "control: sin la anterior medida sigue rojo " + out
+
+
+def test_una_vecina_sin_pasada_con_busqueda_fallida_no_cuenta(tmp_path):
+    regs = _sin(_sin(historial(3, 8), 5, "MODIS"), 6, "MODIS")
+    cob = _sin_granulos(_cob(8, 5), 6)
+    cob["fallas"].append({"volcan": VOLCAN, "fecha": "2026-11-06", "plataforma": "MODIS_AQUA", "etapa": "busqueda",
+                          "producto": "MODIS_AQUA_L1B", "motivo": "SEARCH_CMR_TIMEOUT"})
+    rc, out = juzgar(tmp_path, 8, regs, cob=cob)
+    assert rc != 0 and "MODIS 2026-11-05: ningún record" in out, out
