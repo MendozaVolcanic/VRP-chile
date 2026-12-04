@@ -17,7 +17,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tests"))
 
-from test_revisar_sombra_corrida_s169 import CESE_SNPP, VOLCAN, _sin, cobertura, historial, juzgar  # noqa: E402
+from test_revisar_sombra_corrida_s169 import (CESE_SNPP, VOLCAN, _sin, cobertura, historial,  # noqa: E402
+                                              juzgar as _juzgar, log_noche)
+
+
+def juzgar(tmp_path, dia, registros, cob, aqua=1, **kw):
+    """Como el de S169, con el log de una corrida real: `aqua` gránulos nocturnos de Aqua cada noche."""
+    log = log_noche(*[(d, [("MODIS_AQUA", aqua, aqua)]) for d in range(3, dia + 1)])
+    return _juzgar(tmp_path, dia, registros, log=log, cob=cob, **kw)
 
 
 def _cob(dia, *sin_record, terra_viva=False, plataforma="MODIS_AQUA", tipo="sin_record"):
@@ -95,3 +102,48 @@ def test_segunda_corrida_del_dia_que_no_escribe_nada_tambien_sale_verde(tmp_path
     assert rc == 0, out
     rc, out = juzgar(tmp_path, 8, regs, cob=_cob(8), inicio="2026-11-08T19:00:00Z")
     assert rc != 0, out
+
+
+# --- verificador S211 ---
+
+def test_si_hubo_otra_pasada_esa_noche_no_se_excusa(tmp_path):
+    """D1: Aqua pasó dos veces, una quedó en el borde y la buena no dejó record: eso es una pasada perdida (Huequi,
+    2026-12-03, «kept 2 of 2» y un solo `sin_record`)."""
+    regs = _sin(historial(3, 8), 8, "MODIS")
+    rc, out = juzgar(tmp_path, 8, regs, cob=_cob(8, 8), aqua=2)
+    assert rc != 0 and "FALLA" in out and "MODIS 2026-11-08: ningún record" in out, out
+    rc, out = juzgar(tmp_path, 8, regs, cob=_cob(8, 8, 8), aqua=2)
+    assert rc == 0, "control: las dos en el borde " + out
+
+
+def test_una_descarga_modis_fallida_esa_noche_no_se_excusa(tmp_path):
+    cob = _cob(8, 5)
+    cob["fallas"].append({"volcan": VOLCAN, "fecha": "2026-11-05", "plataforma": "MODIS_AQUA", "etapa": "descarga",
+                          "producto": "MODIS_AQUA_L1B", "motivo": "ReadTimeout"})
+    rc, out = juzgar(tmp_path, 8, _sin(historial(3, 8), 5, "MODIS"), cob=cob)
+    assert rc != 0 and "MODIS 2026-11-05: ningún record" in out, out
+
+
+def test_dos_noches_seguidas_a_mitad_de_la_ventana_son_falla(tmp_path):
+    """M7: cada una tiene una vecina medida y otra no; las dos vecinas tienen que estar."""
+    regs = _sin(_sin(historial(3, 8), 5, "MODIS"), 6, "MODIS")
+    rc, out = juzgar(tmp_path, 8, regs, cob=_cob(8, 5, 6))
+    assert rc != 0 and "MODIS 2026-11-05: ningún record" in out and "MODIS 2026-11-06: ningún record" in out, out
+
+
+def test_mas_noches_de_borde_que_la_orbita_son_falla(tmp_path):
+    """D2: noche por medio (3 en la ventana) no es la órbita; dos sí caben."""
+    regs = historial(3, 10)
+    for d in (4, 6):
+        regs = _sin(regs, d, "MODIS")
+    rc, out = juzgar(tmp_path, 10, regs, cob=_cob(10, 4, 6))
+    assert rc == 0, out
+    rc, out = juzgar(tmp_path, 10, _sin(regs, 8, "MODIS"), cob=_cob(10, 4, 6, 8))
+    assert rc != 0 and "MODIS 2026-11-08: ningún record" in out, out
+
+
+def test_el_borde_de_modis_no_tapa_un_viirs_perdido_la_misma_noche(tmp_path):
+    regs = _sin(_sin(historial(3, 8), 5, "MODIS"), 5, "VIIRS375")
+    rc, out = juzgar(tmp_path, 8, regs, cob=_cob(8, 5))
+    assert rc != 0 and "VIIRS375 2026-11-05: ningún record" in out, out
+    assert "MODIS 2026-11-05: ningún record" not in out, out
