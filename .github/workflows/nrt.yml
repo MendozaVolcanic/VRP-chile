@@ -422,14 +422,15 @@ jobs:
           git add "data/cobertura/${{ matrix.volcano }}.json" 2>/dev/null
           git diff --staged --quiet && { echo "No changes to commit for ${{ matrix.volcano }}"; exit 0; }
           git commit -m "NRT update ${{ matrix.volcano }} $(date -u '+%Y-%m-%d %H:%M UTC')"
-          for attempt in 1 2 3 4 5; do
+          # S211: con 11 trabajos que terminan casi juntos los choques crecen: 8 intentos y espera con azar (eran 5 y fija).
+          for attempt in 1 2 3 4 5 6 7 8; do
             # -X theirs: en caso de conflict, aceptar el remoto (otros jobs)
             # y aplicar nuestro cambio del volcán encima.
             git pull --rebase -X theirs origin main && git push && exit 0
-            echo "push attempt $attempt failed, sleeping $((attempt * 10))s"
+            echo "push attempt $attempt failed, sleeping $((attempt * 5))s a $((attempt * 5 + 15))s"
             # Si rebase falla a mitad, abortarlo antes del próximo intento
             git rebase --abort 2>/dev/null
-            sleep $((attempt * 10))
+            sleep $((attempt * 5 + RANDOM % 16))
           done
           echo "all push attempts failed"; exit 1
 

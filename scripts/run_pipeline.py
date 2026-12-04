@@ -701,7 +701,7 @@ def main():
                         help="S157: sale con código 3 si hubo búsquedas o descargas fallidas "
                              "(reprocesos; el NRT no lo usa)")
     parser.add_argument("--omitir-repetidos", action="store_true",
-                        help="S211: no volver a bajar un archivo que ya dejó su record (anteayer hacia atrás). "
+                        help="S211: no volver a bajar un archivo que ya dejó su record (ver fetch._ARCHIVOS_VISTOS). "
                              "Lo usa el NRT; no se combina con --overwrite")
     parser.add_argument("--solo-sin-record", action="store_true",
                         help="S198 (F6-114): baja y procesa sólo las pasadas que todavía no tienen record en el "

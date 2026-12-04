@@ -7,15 +7,16 @@ el tablero espera a que terminen los 11 volcanes, que iban en dos tandas. Buena 
 los 7 días anteriores, archivo por archivo, para que pipeline/store.py los descarte por repetidos: sin `overwrite` un
 record sólo cambia cuando llega el definitivo sobre el provisorio, que es OTRO archivo.
 
-QUÉ EXIGE. Con `--omitir-repetidos`, un archivo L1B cuyo nombre exacto ya está en un record del volcán no se baja, sólo en
-los días de anteayer hacia atrás. Ayer y hoy se bajan completos: son los que prueban que el token y los servidores
-funcionan (`_DESCARGA_BUENA`, S176; `_HOSTS_DESCARGA_BUENA`, S210). Un nombre que no se puede leer se baja igual.
+QUÉ EXIGE. Con `--omitir-repetidos`, un archivo L1B cuyo nombre exacto ya está en un record del volcán no se baja, pero
+sólo si su servidor ya entregó algo en esta corrida: el primer archivo de cada servidor se baja siempre y prueba el token.
+La corrida va del día más viejo al más nuevo; sin ese control, un 401 o un 403 pasajero en el primer archivo nuevo botaba
+el trabajo y se perdía también lo de hoy (verificador limpio de S211, D1). Un nombre que no se puede leer se baja igual.
 """
 from __future__ import annotations
 
 import sys
 import time
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -34,12 +35,18 @@ AQUA_NRT = "MYD021KM.A2026325.0600.061.2026325090000.NRT.hdf"
 AQUA_DEF = "MYD021KM.A2026325.0600.061.2026325190000.hdf"
 
 
-def _granulo(nombre, dia="2026-11-21", hhmm="0600", ur=None):
-    """Como responde CMR: en LANCE el GranuleUR es un número y el nombre del archivo viene en ProducerGranuleId."""
-    return {"umm": {"GranuleUR": ur or "LANCEMODIS:3117603138",
-                    "DataGranule": {"Identifiers": [{"Identifier": nombre, "IdentifierType": "ProducerGranuleId"}]},
-                    "TemporalExtent": {"RangeDateTime": {
-                        "BeginningDateTime": f"{dia}T{hhmm[:2]}:{hhmm[2:]}:00.000Z"}}}}
+class Granulo(dict):
+    """Como un DataGranule de earthaccess: un dict con `data_links()`."""
+
+    def __init__(self, nombre, dia, servidor):
+        super().__init__(umm={"GranuleUR": "LANCEMODIS:3117603138",
+                              "DataGranule": {"Identifiers": [{"Identifier": nombre,
+                                                               "IdentifierType": "ProducerGranuleId"}]},
+                              "TemporalExtent": {"RangeDateTime": {"BeginningDateTime": f"{dia}T06:00:00.000Z"}}})
+        self._url = f"https://{servidor}/{nombre}"
+
+    def data_links(self):
+        return [self._url]
 
 
 @pytest.fixture(autouse=True)
@@ -52,62 +59,82 @@ def _aislado(monkeypatch):
     fetch.configurar_archivos_vistos(None)
 
 
-def _bajados(monkeypatch, tmp_path, nombre, fecha, **kw):
-    """Nombres de L1B que se pidieron a earthaccess para Aqua en `fecha`."""
-    dia = fecha.strftime("%Y-%m-%d")
-    l1b, geo = _granulo(nombre, dia, **kw), _granulo("MYD03.A2026325.0600.061.x.hdf", dia)
-    monkeypatch.setattr(fetch, "search_granules", lambda clave, *a: {"MODIS_AQUA_L1B": [l1b],
-                                                                    "MODIS_AQUA_GEO": [geo]}.get(clave, []))
+def _bajar(monkeypatch, tmp_path, pares, fecha=datetime(2026, 11, 21), falla_en=()):
+    """Corre fetch_for_volcano para cada (L1B, servidor) de `pares`, un día por par, y da los L1B pedidos.
+    `falla_en`: nombres cuya descarga responde 401."""
     pedidos = []
 
     def descarga(granulos, local_path):
-        pedidos.extend(g["umm"]["DataGranule"]["Identifiers"][0]["Identifier"] for g in granulos)
+        nombre = granulos[0]["umm"]["DataGranule"]["Identifiers"][0]["Identifier"]
+        pedidos.append(nombre)
+        if nombre in falla_en:
+            raise RuntimeError("401 Client Error: Unauthorized for url: https://%s" % nombre)
         rutas = []
         for i, _g in enumerate(granulos):
-            p = Path(local_path) / f"{i}.x"
+            p = Path(local_path) / f"{len(pedidos)}_{i}.x"
             p.write_bytes(b"FALSO")
             rutas.append(str(p))
         return rutas
 
     monkeypatch.setattr(fetch.earthaccess, "download", descarga)
-    fetch.fetch_for_volcano(VOLCAN, fecha, tmp_path, nighttime_only=False, ahora=AHORA)
-    return [p for p in pedidos if "021KM" in p]
+    for k, (l1b, servidor) in enumerate(pares):
+        dia = (fecha + timedelta(days=k)).strftime("%Y-%m-%d")
+        monkeypatch.setattr(fetch, "search_granules", lambda clave, *a, l=l1b, d=dia, s=servidor: {
+            "MODIS_AQUA_L1B": [Granulo(l, d, s)],
+            "MODIS_AQUA_GEO": [Granulo("MYD03.A.x.hdf", d, s)]}.get(clave, []))
+        fetch.fetch_for_volcano(VOLCAN, fecha + timedelta(days=k), tmp_path, nighttime_only=False, ahora=AHORA)
+    return pedidos
 
 
-def test_control_sin_configurar_se_baja(monkeypatch, tmp_path):
-    assert _bajados(monkeypatch, tmp_path, AQUA_NRT, datetime(2026, 11, 21)) == [AQUA_NRT]
+LAADS, LANCE = "ladsweb.modaps.eosdis.nasa.gov", "nrt3.modaps.eosdis.nasa.gov"
+VIEJO, NUEVO = "MYD021KM.A2026325.0600.061.2026325190000.hdf", "MYD021KM.A2026326.0600.061.2026326190000.hdf"
 
 
-def test_el_mismo_archivo_de_un_dia_viejo_no_se_baja(monkeypatch, tmp_path):
-    fetch.configurar_archivos_vistos({AQUA_NRT})
-    assert _bajados(monkeypatch, tmp_path, AQUA_NRT, datetime(2026, 11, 21)) == []
+def test_control_sin_configurar_se_bajan_los_repetidos(monkeypatch, tmp_path):
+    assert _bajar(monkeypatch, tmp_path, [(VIEJO, LAADS), (NUEVO, LAADS)]) == [VIEJO, NUEVO]
+
+
+def test_el_primero_se_baja_de_control_y_los_demas_repetidos_no(monkeypatch, tmp_path):
+    fetch.configurar_archivos_vistos({VIEJO, NUEVO})
+    assert _bajar(monkeypatch, tmp_path, [(VIEJO, LAADS), (NUEVO, LAADS)]) == [VIEJO]
     assert fetch.fallas_de_cobertura() == []
-    assert not [i for i in fetch.incidencias_de_cobertura() if i["tipo"] != "sin_granulos"], "no es un hueco"
+    assert not [i for i in fetch.incidencias_de_cobertura() if i["tipo"] not in ("sin_granulos", "dia_parcial")]
 
 
-def test_el_definitivo_de_una_pasada_que_sólo_tiene_provisorio_se_baja(monkeypatch, tmp_path):
-    """El paso de provisorio a definitivo (store.py, NRT->standard) tiene que seguir ocurriendo."""
-    fetch.configurar_archivos_vistos({AQUA_NRT})
-    assert _bajados(monkeypatch, tmp_path, AQUA_DEF, datetime(2026, 11, 21)) == [AQUA_DEF]
+def test_cada_servidor_necesita_su_control(monkeypatch, tmp_path):
+    """LAADS sano no dice nada de LANCE (regla de S210): el primero de LANCE también se baja."""
+    fetch.configurar_archivos_vistos({VIEJO, NUEVO})
+    assert _bajar(monkeypatch, tmp_path, [(VIEJO, LAADS), (NUEVO, LANCE)]) == [VIEJO, NUEVO]
 
 
-@pytest.mark.parametrize("fecha,baja", [(datetime(2026, 11, 24), True), (datetime(2026, 11, 23), True),
-                                        (datetime(2026, 11, 22), False)])
-def test_hoy_y_ayer_se_bajan_siempre(monkeypatch, tmp_path, fecha, baja):
-    fetch.configurar_archivos_vistos({AQUA_NRT})
-    assert bool(_bajados(monkeypatch, tmp_path, AQUA_NRT, fecha)) is baja
+def test_un_archivo_nuevo_del_mismo_servidor_si_se_baja(monkeypatch, tmp_path):
+    """El definitivo de una pasada que sólo tiene provisorio es otro archivo: store.py lo necesita."""
+    fetch.configurar_archivos_vistos({VIEJO})
+    assert _bajar(monkeypatch, tmp_path, [(VIEJO, LAADS), (NUEVO, LAADS)]) == [VIEJO, NUEVO]
 
 
-def test_un_nombre_ilegible_se_baja_igual():
-    g = {"umm": {"GranuleUR": "LAADS:1"}}
-    fetch.configurar_archivos_vistos({AQUA_NRT})
-    assert fetch._quitar_archivos_vistos("MODIS_AQUA", datetime(2026, 11, 21), [g], AHORA) == [g]
+def test_sin_descarga_buena_no_se_salta_nada(monkeypatch, tmp_path):
+    """Verificador, D1: si el primer archivo responde 401 (sin ninguna descarga buena), sigue abortando como antes."""
+    fetch.configurar_archivos_vistos({VIEJO, NUEVO})
+    with pytest.raises(fetch.EarthdataCredentialError):
+        _bajar(monkeypatch, tmp_path, [(VIEJO, LAADS)], falla_en={VIEJO})
 
 
-def test_el_nombre_sale_del_ur_si_no_hay_identificador():
-    g = {"umm": {"GranuleUR": AQUA_DEF}}
-    fetch.configurar_archivos_vistos({AQUA_DEF})
-    assert fetch._quitar_archivos_vistos("MODIS_AQUA", datetime(2026, 11, 21), [g], AHORA) == []
+def test_nombre_ilegible_o_gránulo_mal_formado_se_baja_igual():
+    fetch.configurar_archivos_vistos({VIEJO, ""})
+    fetch._HOSTS_DESCARGA_BUENA.add("x")
+    sin_servidor = {"umm": {"GranuleUR": VIEJO}}   # repetido, pero no se sabe de qué servidor viene
+    for g in ({"umm": {"GranuleUR": ""}}, {"umm": {}}, {}, sin_servidor):
+        assert fetch._quitar_archivos_vistos("MODIS_AQUA", [g]) == [g]
+
+
+def test_el_nombre_es_el_del_archivo_y_no_cualquier_identificador():
+    g = Granulo(VIEJO, "2026-11-21", LAADS)
+    g["umm"]["DataGranule"]["Identifiers"] = [{"Identifier": "otro", "IdentifierType": "LocalVersionId"},
+                                              {"Identifier": VIEJO, "IdentifierType": "ProducerGranuleId"}]
+    assert fetch._nombre_archivo(g) == VIEJO
+    assert fetch._nombre_archivo({"umm": {"GranuleUR": NUEVO}}) == NUEVO
+    assert fetch._nombre_archivo({"umm": {"DataGranule": {"Identifiers": ["roto"]}}}) is None
 
 
 def test_archivos_con_record_incluye_el_definitivo_alternativo():
@@ -143,11 +170,12 @@ def _nrt():
 
 
 def test_el_nrt_usa_la_bandera_salvo_en_un_reproceso():
+    """La línea real se evalúa en bash: con overwrite no va, sin él sí (un comentario no cuenta)."""
     paso = next(s for s in _nrt()["steps"] if s.get("id") == "pipeline_mireq")
-    run = paso["run"]
-    assert "--omitir-repetidos" in run
-    i = run.index("--omitir-repetidos")
-    assert 'VRP_OVERWRITE' in run[:i], "con overwrite no va"
+    lineas = [ln for ln in paso["run"].splitlines() if "--omitir-repetidos" in ln and not ln.strip().startswith("#")]
+    assert len(lineas) == 1, lineas
+    assert lineas[0].strip() == 'if [ "$VRP_OVERWRITE" != "true" ]; then ARGS+=(--omitir-repetidos); fi'
+    assert '"${ARGS[@]}"' in paso["run"][paso["run"].index(lineas[0]):], "ARGS se pasa después de armarlo"
 
 
 def test_los_once_volcanes_corren_en_una_sola_tanda():
