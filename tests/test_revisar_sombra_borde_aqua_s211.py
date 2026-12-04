@@ -147,3 +147,27 @@ def test_el_borde_de_modis_no_tapa_un_viirs_perdido_la_misma_noche(tmp_path):
     rc, out = juzgar(tmp_path, 8, regs, cob=_cob(8, 5))
     assert rc != 0 and "VIIRS375 2026-11-05: ningún record" in out, out
     assert "MODIS 2026-11-05: ningún record" not in out, out
+
+
+def _sin_granulos(cob, dia):
+    cob["incidencias"].append({"tipo": "sin_granulos", "cuenta_estricto": False, "volcan": VOLCAN,
+                               "fecha": "2026-11-%02d" % dia, "plataforma": "MODIS_AQUA",
+                               "motivo": "la búsqueda respondió sin gránulos"})
+    return cob
+
+
+def test_la_noche_vecina_puede_estar_probada_sin_pasada(tmp_path):
+    """2026-12-04: a NASA le faltó Aqua de 07:30 a 09:20 UTC; la noche de borde del 3 quedaba roja (run 47367058690)."""
+    regs = _sin(_sin(historial(3, 8), 7, "MODIS"), 8, "MODIS")
+    rc, out = juzgar(tmp_path, 8, regs, cob=_sin_granulos(_cob(8, 7), 8))
+    assert rc == 0 and "NOTA MODIS 2026-11-07" in out, out
+
+
+def test_si_ninguna_vecina_esta_medida_no_se_excusa(tmp_path):
+    """Borde entre dos noches sin pasada: puede ser un catálogo que dejó de listar Aqua."""
+    regs = historial(3, 8)
+    for d in (5, 6, 7):
+        regs = _sin(regs, d, "MODIS")
+    cob = _sin_granulos(_sin_granulos(_cob(8, 6), 5), 7)
+    rc, out = juzgar(tmp_path, 8, regs, cob=cob)
+    assert rc != 0 and "MODIS 2026-11-06: ningún record" in out, out
