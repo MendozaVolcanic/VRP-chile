@@ -641,6 +641,54 @@ def _quitar_pasadas_existentes(platform: str, granules: list) -> list:
               f"no se bajan (sólo sin record)")
     return quedan
 
+
+# S211: nombres de archivo L1B que ya dejaron su record en el volcán. POR QUÉ: el NRT vuelve cada hora a los 7 días
+# anteriores para recoger pasadas atrasadas y cambiar el provisorio por el definitivo, y de paso bajaba otra vez, archivo
+# por archivo, todo lo ya procesado; store.py lo descarta por repetido (sin `overwrite` sólo cambia un record cuando llega
+# el definitivo, que es OTRO archivo). Eran unos 6 de los 10 minutos de cada trabajo, y el tablero espera a que terminen
+# todos. Se compara el nombre exacto (lleva la hora de producción de NASA), así que un archivo nuevo de la misma pasada se
+# baja. None: no se filtra nada (reprocesos, sombras, barrido). Lo configura scripts/run_pipeline.py con
+# --omitir-repetidos. Prueba: tests/test_nrt_omitir_repetidos_s211.py.
+# Un archivo repetido sólo se salta si su servidor YA entregó algo en esta corrida (_HOSTS_DESCARGA_BUENA, S210): el
+# primero de cada servidor se baja siempre y sirve de control del token. Sin ese control, un 401 o un 403 pasajero de la
+# primera pasada nueva botaría el trabajo entero (verificador limpio de S211, D1: la corrida va del día más viejo al más
+# nuevo y lo de hoy queda al final).
+_ARCHIVOS_VISTOS: set | None = None
+
+
+def configurar_archivos_vistos(nombres) -> None:
+    """Fija los nombres de archivo que ya dejaron record; None apaga el filtro."""
+    global _ARCHIVOS_VISTOS
+    _ARCHIVOS_VISTOS = set(nombres) if nombres is not None else None
+
+
+def _nombre_archivo(g) -> str | None:
+    """Nombre del archivo L1B. En LANCE el GranuleUR es un número y el nombre viene en ProducerGranuleId."""
+    try:
+        for i in (g["umm"].get("DataGranule") or {}).get("Identifiers") or []:
+            if i.get("IdentifierType") == "ProducerGranuleId" and i.get("Identifier"):
+                return str(i["Identifier"])
+        return str(g["umm"].get("GranuleUR") or "") or None
+    except (KeyError, TypeError, AttributeError, IndexError):
+        return None
+
+
+def _quitar_archivos_vistos(platform: str, granules: list) -> list:
+    """Quita los gránulos cuyo archivo exacto ya dejó record y cuyo servidor ya entregó algo en esta corrida."""
+    if _ARCHIVOS_VISTOS is None:
+        return granules
+
+    def repetido(g):
+        hosts = _granule_hosts([g])
+        return _nombre_archivo(g) in _ARCHIVOS_VISTOS and bool(hosts) and hosts <= _HOSTS_DESCARGA_BUENA
+
+    quedan = [g for g in granules if not repetido(g)]
+    if len(quedan) < len(granules):
+        print(f"  {platform}: {len(granules) - len(quedan)} de {len(granules)} archivos ya tienen su record, "
+              f"no se bajan de nuevo")
+    return quedan
+
+
 # S161: ceses anunciados por el operador de cada satélite. POR QUÉ esta lista y no una fecha aquí: es la
 # misma que lee la vigilancia por plataforma de #892 y que el tablero exige por prueba, así que si NASA
 # mueve la fecha se edita un solo archivo. Se lee una vez por proceso.
@@ -1893,6 +1941,10 @@ def fetch_for_volcano(volcano: dict, date: datetime,
                 l1b_granules = _quitar_pasadas_existentes(platform, l1b_granules)
                 if not l1b_granules:
                     continue
+            # S211: en el NRT, los archivos que ya dejaron record (ver _ARCHIVOS_VISTOS).
+            l1b_granules = _quitar_archivos_vistos(platform, l1b_granules)
+            if not l1b_granules:
+                continue
 
             producto = geo_key
             geo_granules = search_granules(geo_key, lat, lon, radius, date)

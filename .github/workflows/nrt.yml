@@ -77,7 +77,10 @@ jobs:
       # max-parallel: cap concurrent jobs to avoid pushing commits masivos
       # simultaneously y colapsar el rebase logic. 8 at a time balances
       # runtime vs commit contention. 11 Tier A / 8 = 2 batches.
-      max-parallel: 8
+      # S211: los 11 a la vez (eran 8). POR QUE: Pages publica cuando termina la corrida ENTERA (pages-deploy.yml,
+      # workflow_run), y los 3 volcanes de la segunda tanda atrasaban ~10 min la publicacion de los 11. Cada job sube solo
+      # los archivos de su volcan y reintenta el push 5 veces. Test: tests/test_nrt_omitir_repetidos_s211.py.
+      max-parallel: 11
       matrix:
         # S101 2026-06-05: matriz reducida a los 11 Tier A (con refs MIROVA).
         # Los 34 de exploración se quitaron (decisión Nicolás: experimentales no
@@ -209,6 +212,8 @@ jobs:
           # código de salida (sin modo estricto: el NRT no se pone rojo por cobertura).
           # S184: --miniaturas escribe data/miniaturas/<volcan>/ (las 10 pasadas mas nuevas de cada sensor, para el
           # tablero; docs/DISENO_MINIATURAS_POR_PASADA.md). Solo aqui: tests/test_miniaturas_por_pasada.py lo vigila.
+          # S211: no volver a bajar lo que ya dejo record (sin overwrite, store.py lo descarta). Con overwrite no va.
+          if [ "$VRP_OVERWRITE" != "true" ]; then ARGS+=(--omitir-repetidos); fi
           python scripts/run_pipeline.py --profile mirova_equivalent \
             --volcano ${{ matrix.volcano }} --miniaturas \
             --cobertura-json "cobertura_nrt/${{ matrix.volcano }}.json" \
@@ -417,14 +422,15 @@ jobs:
           git add "data/cobertura/${{ matrix.volcano }}.json" 2>/dev/null
           git diff --staged --quiet && { echo "No changes to commit for ${{ matrix.volcano }}"; exit 0; }
           git commit -m "NRT update ${{ matrix.volcano }} $(date -u '+%Y-%m-%d %H:%M UTC')"
-          for attempt in 1 2 3 4 5; do
+          # S211: con 11 trabajos que terminan casi juntos los choques crecen: 8 intentos y espera con azar (eran 5 y fija).
+          for attempt in 1 2 3 4 5 6 7 8; do
             # -X theirs: en caso de conflict, aceptar el remoto (otros jobs)
             # y aplicar nuestro cambio del volcán encima.
             git pull --rebase -X theirs origin main && git push && exit 0
-            echo "push attempt $attempt failed, sleeping $((attempt * 10))s"
+            echo "push attempt $attempt failed, sleeping $((attempt * 5))s a $((attempt * 5 + 15))s"
             # Si rebase falla a mitad, abortarlo antes del próximo intento
             git rebase --abort 2>/dev/null
-            sleep $((attempt * 10))
+            sleep $((attempt * 5 + RANDOM % 16))
           done
           echo "all push attempts failed"; exit 1
 
