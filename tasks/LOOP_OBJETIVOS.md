@@ -569,6 +569,13 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
 
 ## 6. Bitácora (la más nueva arriba; una entrada por vuelta)
 
+### 2026-12-04 16:40 UTC (S211): main v1.156 (#1186 R10FX-108, #1188 noche de borde de Aqua, #1189 NRT acelerado); ronda 11 de Codex terminada, acta por escribir
+- **Merges (uno.sh):** la cadena de S210 (#1183, #1185, #1184, v1.151 a v1.153) y los tres propios: #1186 (v1.154, la frescura de la referencia de MIROVA también por volcán y sensor), #1188 (v1.155, sin Terra, Aqua deja a 6 volcanes de 18 a 22° S en el borde cada 5 a 8 noches y la sombra quedaba roja; causa de #1187), #1189 (v1.156, los 11 volcanes en una tanda y sin repetir descargas: 7,5 min de punta a punta contra 20 a 24). Cada uno con verificador limpio y mutaciones; en los tres el verificador halló un defecto de diseño.
+- **Latencia (pedido de Nicolás):** de noche igual a MIROVA (2,66 h contra 2,85; NASA pone 2,07). De día se pierden 2,4 h por falta de disparos de tarde: cron-job.org, en espera de Nicolás.
+- **Ronda 11 de Codex** (frente Y, arreglos del 1 al 3-dic): 9 hallazgos, ninguna alerta real perdida. R11FY-102 (el definitivo puede sacar el foco del radio del cráter) es latente: 0 de 263 alertas. Quedan el acta, R11FY-103 y V201.
+- **Disco:** C: llegó a 2,5 GB por la paginación de Windows (22,7 GB con la memoria en 89 %); hoy 17 GB.
+- Retomar con `tasks/BLOQUE_ARRANQUE_S212.md`.
+
 ### 2026-12-03 12:40 UTC (S210): main v1.150 (#1179 R9FW-102, #1180 R9FW-103, #1181 acta r10, #1182 R10FX-110); #1183 regla del 401, #1185 R8FU-103 (A45) y #1184 R8FU-106 en cadena de uno.sh al cerrar; ronda 10 de Codex terminada
 - **Merges (uno.sh):** #1180 (v1.147, día cerrado no tapa una pasada no medida; sin minuto no se publica en día cerrado), #1179 (v1.148, con CMR congelado un Standard a medias no bloquea LANCE; bolsa propia `estandar`; nota R9FW-113 en el acta r7), #1182 (v1.149, prueba de la ventana de 48 h de la sombra), #1181 (v1.150, acta r10 aprobada). Cada uno con verificador limpio y mutaciones.
 - **Ronda 10 de Codex** (frente X, vigilancias que callan): ciego (3 g5 del auditor), confrontación y verificador limpio dejan todo en g2 o menos; ninguna vigilancia calló una alerta de MIROVA ni un día de la sombra. Registro 625 filas.
