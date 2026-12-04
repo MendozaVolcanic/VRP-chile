@@ -217,19 +217,23 @@ def _bordes_de_franja(cobertura, log_txt, solo_de_dia, hay, dias, sensor="MODIS"
       - TODOS los gránulos nocturnos de esa noche quedaron `sin_record` (el log dice cuántos eran): si Aqua pasó dos
         veces y se perdió la pasada buena, sigue rojo (verificador S211, D1);
       - ninguna búsqueda ni descarga fallida, error ni geolocalización ausente de MODIS esa noche;
-      - las dos noches vecinas (las que la ventana juzga) con record de la vía;
+      - las dos noches vecinas (las que la ventana juzga) con record de la vía o probadas sin pasada, y al menos una con
+        record. Lo segundo por el 2026-12-04: a NASA le faltó Aqua de 07:30 a 09:20 UTC y la noche del 3 quedaba roja;
       - a lo más MAX_NOCHES_DE_BORDE en la ventana (verificador S211, D2).
     Costo declarado: si la vía empezara a descartar todo, la primera noche sale verde y la segunda roja.
     Guard: tests/test_revisar_sombra_borde_aqua_s211.py"""
     de_noche, out = _granulos_de_noche(log_txt), {}
+
+    def fallidas(d):
+        return [f for f in cobertura.get("fallas") or []
+                if str(f.get("fecha") or d) == d and familia(f.get("plataforma") or f.get("producto")) == sensor]
+
     for i, dia in enumerate(dias):
         if (dia, sensor) in hay:
             continue
         del_dia = [x for x in cobertura.get("incidencias") or []
                    if x.get("fecha") == dia and familia(x.get("plataforma")) == sensor]
-        fallidas = [f for f in cobertura.get("fallas") or []
-                    if str(f.get("fecha") or dia) == dia and familia(f.get("plataforma") or f.get("producto")) == sensor]
-        if fallidas or any(x.get("tipo") in ("error_procesamiento", "sin_geolocalizacion") for x in del_dia):
+        if fallidas(dia) or any(x.get("tipo") in ("error_procesamiento", "sin_geolocalizacion") for x in del_dia):
             continue
         sin_record = {}
         for x in del_dia:
@@ -240,7 +244,11 @@ def _bordes_de_franja(cobertura, log_txt, solo_de_dia, hay, dias, sensor="MODIS"
         if not _sin_pasada(sensor, cobertura, dia, set(solo_de_dia) | {(dia, p) for p in sin_record}):
             continue
         vecinas = dias[max(0, i - 1):i] + dias[i + 1:i + 2]
-        if vecinas and all((v, sensor) in hay for v in vecinas):
+        if i == 0:   # la noche anterior a la ventana también está en el JSON (si no está, no cuenta)
+            vecinas += [v for v in [(date.fromisoformat(dia) - timedelta(days=1)).isoformat()] if (v, sensor) in hay]
+        medidas = [v for v in vecinas if (v, sensor) in hay]
+        if medidas and all(v in medidas or (_sin_pasada(sensor, cobertura, v, solo_de_dia) and not fallidas(v))
+                           for v in vecinas):
             out[dia] = sorted(sin_record)
     return out if len(out) <= MAX_NOCHES_DE_BORDE else {}
 
@@ -335,7 +343,10 @@ def revisar(registros, log_txt, ini, fin, desde_utc, cobertura, sha=None, sensor
     if todos and not dias:
         fallas.append("ningún día de la ventana tenía la noche cerrada al inicio de la corrida: no hay nada que juzgar")
     solo_de_dia = _solo_de_dia(log_txt)
-    bordes = _bordes_de_franja(cobertura or {}, log_txt, solo_de_dia, hay, dias)   # S211: noches MODIS de borde
+    # S211: noches MODIS de borde. Con TODOS los records, no sólo los de la ventana: su primera noche tiene vecina anterior.
+    hay_todo = {(str(r.get("datetime_utc") or "")[:10], familia(r.get("sensor"))) for r in registros or []
+                if isinstance(r, dict) and r.get("via_codigo_mirova") is True}
+    bordes = _bordes_de_franja(cobertura or {}, log_txt, solo_de_dia, hay_todo, dias)
     if json_ok and desde is not None and via_nuevos == 0:
         # S178: escribir 0 es corrida muerta sólo si quedaba una noche cerrada que nadie había escrito antes ni
         # probado sin pasada (escrito_antes, POR QUÉ arriba); si no, no había nada que escribir.
@@ -377,7 +388,7 @@ def revisar(registros, log_txt, ini, fin, desde_utc, cobertura, sha=None, sensor
                 elif s == "MODIS" and d in bordes:
                     notas.append(f"{s} {d}: sin records de la vía; el volcán quedó en el borde de la franja de "
                                  f"{', '.join(bordes[d])} (todos sus gránulos procesados sin record y noches vecinas "
-                                 "medidas)")
+                                 "medidas o sin pasada)")
                 else:
                     fallas.append(f"{s} {d}: ningún record de la vía y ninguna prueba de que no hubo pasada")
             # VV169-02: ningún sensor, o ningún VIIRS, con pasada el mismo día es un catálogo vacío, no la órbita
