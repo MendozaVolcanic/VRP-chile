@@ -10,7 +10,7 @@
 #                 (2) MIROVA_VIIRS750_hotspot_detection.m: NTI absoluto (K1 -0,7) + dos pasadas contextuales
 #                 de NTI y ETI con umbral max(mu + s*sd, piso) por región; (3) MIROVA_VIIRS750_VRP.m: fondo por
 #                 interpolación lineal bajo un halo dilatado, sin recorte, sumado sobre TODOS los alertados.
-# Modelo/método : Port literal del código operacional de MIROVA (Coppola, OSF zm62w, MIT). Reglas físicas
+# Modelo/método : Port literal del código operacional de MIROVA (Coppola, OSF zm62w, MIT; aviso en NOTICE). Reglas físicas
 #                 deterministicas, sin ML (punto 5.5 Res.372).
 # Datos entrada : Radiancia VIIRS M13 (4,05 um) y M15 (10,76 um) del L1B y geolocalización del L1B GEO; en MODIS,
 #                 radiancia B22 (3,959 um, con B21 donde B22 satura) y B31 (11,03 um) del MxD021KM y geolocalización
