@@ -569,6 +569,30 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
 
 ## 6. Bitácora (la más nueva arriba; una entrada por vuelta)
 
+### 2026-12-06 06:15 UTC (S212): main v1.159 (#1194 R11FY-103 y V201, #1195 etapa 1 de los 87); acta r11 en #1193 para aprobación; #1196 falsa alarma por Aqua
+
+- Retomar: HEAD = origin; #1187 cerrado solo (sombra programada verde 12-04 21:26). NRT acelerado: 3,3 a 4,7 min por corrida.
+  cron-job.org sigue sin la tarde (01:10 a 12:10 UTC). Latencia 5-dic (`D:\vrp-trabajo\temporales\s212\latencia_05dic.txt`):
+  noche espera nuestra 0,78 h; MODIS Aqua de día espera 3,41 h por falta de disparo de tarde.
+- **Aqua sin noche en NASA el 4 y el 5-dic** (LANCE MYD021KM días 338 y 339: 07:30-09:20 y 06:30-10:00 UTC). MIROVA tampoco
+  publicó MODIS nocturno. Sombra programada del 5-dic verde igual (la excusa de #1190 funciona).
+- **Acta r11** escrita: PR #1193 (rama `s212-acta-r11`), con los 2 casos publicados de R8FU-103 comprobados hoy
+  (Standard con alerta; MIROVA RUTINA 0 MW). Espera aprobación.
+- **#1194 mergeado (v1.158)**: `fetch.py` anota `ofrecidas`; `cobertura_publicada.py` conserva una pendiente que la
+  corrida no vio. Verificador limpio APROBAR CON CAMBIOS: D1 (falla sin minuto se tragaba una pendiente) arreglado,
+  pruebas para M04, M10, M15, M16; 5 de 5 mutaciones mueren. El CI cayó en `test_tablero_kmz_pixeles_s209` por redondeo
+  JS contra Python (287,40 K); prueba con tolerancia, mutación 273,15 a 273 sigue cayendo.
+- **#1195 mergeado (v1.159)**: etapa 1 de los 87 (10 volcanes del ranking SERNAGEOMIN 2023). Tablero en la misma línea
+  (G8). 13 archivos de prueba con conteos fijos y uno más que encontró el CI (`test_reproc_historia_via_s180`).
+  Verificador limpio APROBAR CON CAMBIOS: textos «los 32», `tests/test_etapa1_87_s212.py` (mata las 2 mutaciones vivas).
+  Sombra despachada al mergear: run 47611113142, 42 de 42 verdes; vigilancia OK 42.
+- **#1196** (guardia K MODIS ciega en Isluga): falsa alarma por Aqua (borde el 3, huecos de NASA el 4 y 5). Comentado;
+  arreglo del aviso para S213.
+- Nicolás preguntó «cómo podemos mejorar todo? algo más con el experimental?»: respondido (cron-job.org tarde, A45 de
+  R11FY-102, vigilancia de huecos de Aqua, etapa 2 tras 2 o 3 días; experimental congelado por D-B, bloqueado por los
+  radios del visor D-H, que tiene 0 guardados).
+- C: 6,2 GB al cierre: pagefile 21,4 GB por procesos de otras sesiones. Traspaso: `tasks/BLOQUE_ARRANQUE_S213.md`.
+
 ### 2026-12-04 17:45 UTC (S211): main v1.157 (#1186 R10FX-108, #1188 y #1190 noche de borde de Aqua, #1189 NRT acelerado); ronda 11 de Codex terminada, acta por escribir
 - **Merges (uno.sh):** la cadena de S210 (#1183, #1185, #1184, v1.151 a v1.153) y los tres propios: #1186 (v1.154, la frescura de la referencia de MIROVA también por volcán y sensor), #1188 (v1.155, sin Terra, Aqua deja a 6 volcanes de 18 a 22° S en el borde cada 5 a 8 noches y la sombra quedaba roja; causa de #1187), #1189 (v1.156, los 11 volcanes en una tanda y sin repetir descargas: 7,5 min de punta a punta contra 20 a 24). Cada uno con verificador limpio y mutaciones; en los tres el verificador halló un defecto de diseño.
 - **Latencia (pedido de Nicolás):** de noche igual a MIROVA (2,66 h contra 2,85; NASA pone 2,07). De día se pierden 2,4 h por falta de disparos de tarde: cron-job.org, en espera de Nicolás.
