@@ -1,0 +1,197 @@
+# -*- coding: utf-8 -*-
+"""S214 (auditoría integral S213, C-508, CONFIRMADO por el verificador limpio: experiments/_s213_audit/vc/VEREDICTO.md
+en loop/activo, veredicto 508, y experiments/_s213_audit/c/INFORME.md).
+
+EL FENÓMENO. El NRT de los 11 Tier A lo despacha un disparador externo (cron-job.org, `workflow_dispatch` de nrt.yml
+cada hora a las hh:10 UTC, de 01:10 a 12:10): 12 por día, todos los días desde el 2026-11-01 (439 despachos de un
+usuario contados en D:/vrp-trabajo/temporales/s214-vigilancia/c508/cadencia_despachos_salida.txt). Sin él, el NRT
+vuelve al cron de GitHub, que en la ventana de la auditoría dio 2,5 corridas al día (21 % de lo esperado): las pasadas
+nocturnas se procesan horas tarde, y el NRT sigue VERDE. Ningún vigilante lo veía: nrt-monitor sólo alerta con 3 fallas
+seguidas, medir_cadencia_cron.py sólo cuenta `schedule`, el healthcheck mira datos de 48 h.
+
+EL ARREGLO. `decidirDisparador` (scripts/nrt_monitor_decision.js) toma las 3 horas de despacho más recientes ya
+vencidas (hh:10 más 20 min de tolerancia) y alerta si en ese tramo no hubo NINGÚN `workflow_dispatch` del NRT de un
+usuario (los de un bot, como nrt-retry.yml, no cuentan: no prueban que el disparador externo viva). nrt-monitor.yml
+(cada 6 h) abre o refresca el issue, y lo cierra cuando vuelve un despacho.
+
+LAS DOS PREGUNTAS DEL INSTRUMENTO. (1) ¿Fallaría con el código mal? Contra origin/main `decidirDisparador` no existe y
+el paso no está: las pruebas caen; las mutaciones están en D:/vrp-trabajo/temporales/s214-vigilancia/c508/.
+(2) ¿Y si no hubiera nada que encontrar? Con la cadencia real (12 por día, a las hh:10:27) evaluada cada 10 min durante
+tres días no alerta nunca (nulo, A110); en 36 días reales el mayor hueco dentro de la ventana fue 2 h, y la regla pide
+3 horas seguidas sin despacho.
+"""
+import json
+import shutil
+import subprocess
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import pytest
+import yaml
+
+RAIZ = Path(__file__).resolve().parents[1]
+JS = RAIZ / "scripts" / "nrt_monitor_decision.js"
+MONITOR = RAIZ / ".github" / "workflows" / "nrt-monitor.yml"
+FMT = "%Y-%m-%dT%H:%M:%SZ"
+
+if shutil.which("node") is None:
+    pytest.skip("sin node", allow_module_level=True)
+
+
+def decidir(runs, ahora):
+    codigo = ("const {decidirDisparador} = require(%s); "
+              "console.log(JSON.stringify(decidirDisparador(%s, Date.parse(%s))));") % (
+        json.dumps(str(JS)), json.dumps(runs), json.dumps(ahora))
+    out = subprocess.run(["node", "-e", codigo], capture_output=True, text=True, check=True).stdout
+    return json.loads(out)
+
+
+def corrida(creada, evento="workflow_dispatch", login="MendozaVolcanic", tipo="User"):
+    return {"created_at": creada, "event": evento, "status": "completed", "conclusion": "success",
+            "triggering_actor": {"login": login, "type": tipo}, "actor": {"login": login, "type": tipo},
+            "html_url": "https://x/" + creada}
+
+
+def dia_normal(fecha):
+    """Los 12 despachos de un día como los reales: hh:10:27 UTC, de 01 a 12."""
+    return [corrida(f"{fecha}T{h:02d}:10:27Z") for h in range(1, 13)]
+
+
+def test_caso_real_cero_despachos_externos_alerta():
+    """El disparador dejó de despachar el 5-dic: el 6-dic a las 12:40 sólo hay corridas del cron de GitHub y un
+    despacho de nrt-retry (bot). Tiene que alertar."""
+    runs = dia_normal("2026-12-04") + [
+        corrida("2026-12-06T03:41:00Z", evento="schedule", login="MendozaVolcanic"),
+        corrida("2026-12-06T09:02:00Z", evento="schedule", login="MendozaVolcanic"),
+        corrida("2026-12-06T11:00:00Z", login="github-actions[bot]", tipo="Bot"),
+    ]
+    d = decidir(runs, "2026-12-06T12:40:00Z")
+    assert d["accion"] == "alerta", d
+    assert d["ultimo"] == "2026-12-04T12:10:27Z", d          # el issue dice desde cuándo calla
+
+
+def test_nulo_cadencia_real_tres_dias_no_alerta_nunca():
+    """Cada 10 min durante tres días, viendo sólo los despachos ya creados a esa hora (una sola llamada a node)."""
+    runs = dia_normal("2026-12-03") + dia_normal("2026-12-04") + dia_normal("2026-12-05") + dia_normal("2026-12-06")
+    t, instantes = datetime(2026, 12, 4, 0, 0, tzinfo=timezone.utc), []
+    while t < datetime(2026, 12, 7, 0, 0, tzinfo=timezone.utc):
+        instantes.append(t.strftime(FMT))
+        t += timedelta(minutes=10)
+    codigo = ("const {decidirDisparador} = require(%s); const runs = %s; "
+              "console.log(JSON.stringify(%s.map((a) => [a, decidirDisparador("
+              "runs.filter((r) => r.created_at <= a), Date.parse(a))])));") % (
+        json.dumps(str(JS)), json.dumps(runs), json.dumps(instantes))
+    res = json.loads(subprocess.run(["node", "-e", codigo], capture_output=True, text=True, check=True).stdout)
+    assert len(res) == 432
+    malas = [(a, d["motivo"]) for a, d in res if d["accion"] != "ok"]
+    assert malas == [], malas[:5]
+
+
+def test_un_hueco_de_dos_horas_no_alerta_y_tres_horas_si():
+    """El peor hueco real (2 h, 2026-11-01) no alerta; tres despachos seguidos perdidos sí."""
+    base = [r for r in dia_normal("2026-12-06") if r["created_at"][11:13] not in ("06", "07")]
+    assert decidir(base, "2026-12-06T08:40:00Z")["accion"] == "ok"
+    sin3 = [r for r in dia_normal("2026-12-06") if r["created_at"][11:13] not in ("06", "07", "08")]
+    assert decidir([r for r in sin3 if r["created_at"] <= "2026-12-06T08:40:00Z"],
+                   "2026-12-06T08:40:00Z")["accion"] == "alerta"
+    # borde de la tolerancia: la ranura de las 08:10 vence a las 08:30
+    assert decidir([r for r in sin3 if r["created_at"] <= "2026-12-06T08:29:00Z"],
+                   "2026-12-06T08:29:00Z")["accion"] == "ok"
+
+
+def test_fuera_de_la_ventana_mira_los_ultimos_despachos_del_dia():
+    """De noche en Chile (tarde UTC) las 3 ranuras más recientes son 10:10, 11:10 y 12:10."""
+    hoy = dia_normal("2026-12-06")
+    for ahora in ("2026-12-06T18:30:00Z", "2026-12-07T00:30:00Z", "2026-12-07T01:20:00Z"):
+        assert decidir(hoy, ahora)["accion"] == "ok", ahora
+    sin_tarde = [r for r in hoy if r["created_at"] < "2026-12-06T10:00:00Z"]
+    assert decidir(sin_tarde, "2026-12-06T18:30:00Z")["accion"] == "alerta"
+
+
+def test_un_despacho_de_bot_no_prueba_que_el_disparador_viva():
+    runs = [corrida(f"2026-12-06T{h:02d}:10:27Z", login="github-actions[bot]", tipo="Bot") for h in range(1, 13)]
+    assert decidir(runs, "2026-12-06T12:40:00Z")["accion"] == "alerta"
+
+
+# ── el paso real de nrt-monitor.yml, con un `github` falso ───────────────────────────────────────────────────────
+
+def _paso():
+    d = yaml.safe_load(MONITOR.read_text(encoding="utf-8"))
+    assert "on" in d and True not in d, "'on' entre comillas (A43)"
+    pasos = [s for s in d["jobs"]["check"]["steps"] if "decidirDisparador" in str((s.get("with") or {}).get("script"))]
+    assert len(pasos) == 1, "nrt-monitor no tiene el paso que vigila el disparador externo"
+    return pasos[0]
+
+
+_ARNES = r"""
+const fs = require('fs');
+const entrada = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+const llamadas = [];
+Date.now = () => Date.parse(entrada.ahora);
+const github = { rest: {
+  actions: { listWorkflowRuns: async (q) => { llamadas.push(['listWorkflowRuns', q]);
+    if (entrada.error) throw new Error('api caida'); return { data: { workflow_runs: entrada.runs } }; } },
+  issues: {
+    listForRepo: async (q) => { llamadas.push(['listForRepo', q]); return { data: entrada.issues }; },
+    create: async (q) => { llamadas.push(['create', q]); return { data: { number: 999 } }; },
+    update: async (q) => { llamadas.push(['update', q]); return { data: {} }; },
+    createComment: async (q) => { llamadas.push(['createComment', q]); return { data: {} }; },
+  } } };
+const core = { setFailed: (m) => llamadas.push(['setFailed', m]) };
+const context = { repo: { owner: 'o', repo: 'r' } };
+process.env.GITHUB_WORKSPACE = entrada.raiz;
+const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
+new AsyncFunction('github', 'context', 'core', 'require', entrada.script)(github, context, core, require)
+  .then(() => console.log(JSON.stringify(llamadas)))
+  .catch((e) => { console.log(JSON.stringify(llamadas.concat([['excepcion', String(e)]]))); });
+"""
+
+
+def _correr_paso(tmp_path, runs, ahora, issues=(), error=False):
+    ent = tmp_path / "entrada.json"
+    ent.write_text(json.dumps({"runs": runs, "ahora": ahora, "issues": list(issues), "error": error,
+                               "raiz": str(RAIZ), "script": _paso()["with"]["script"]}), encoding="utf-8")
+    arnes = tmp_path / "arnes.js"
+    arnes.write_text(_ARNES, encoding="utf-8")
+    out = subprocess.run(["node", str(arnes), str(ent)], capture_output=True, text=True, encoding="utf-8", check=True)
+    return json.loads(out.stdout.strip().splitlines()[-1])     # antes, lo que el paso imprime con console.log
+
+
+TITULO = "NRT: el disparador externo no despacha"
+
+
+def test_paso_real_sin_despachos_abre_issue(tmp_path):
+    ll = _correr_paso(tmp_path, dia_normal("2026-12-04"), "2026-12-06T12:40:00Z")
+    pedido = next(q for n, q in ll if n == "listWorkflowRuns")
+    assert pedido["workflow_id"] == "nrt.yml" and pedido.get("event") == "workflow_dispatch", pedido
+    creados = [q for n, q in ll if n == "create"]
+    assert len(creados) == 1 and creados[0]["title"].startswith(TITULO), ll
+    assert "nrt-alert" in creados[0]["labels"] and "2026-12-04T12:10:27Z" in creados[0]["body"], creados
+
+
+def test_paso_real_con_issue_abierto_refresca_sin_notificar(tmp_path):
+    abierto = [{"number": 7, "title": TITULO}]
+    ll = _correr_paso(tmp_path, dia_normal("2026-12-04"), "2026-12-06T12:40:00Z", issues=abierto)
+    assert [n for n, _ in ll if n in ("create", "createComment")] == [], ll
+    assert any(n == "update" and q["issue_number"] == 7 and "body" in q for n, q in ll), ll
+
+
+def test_paso_real_nulo_sano_no_abre_nada(tmp_path):
+    ll = _correr_paso(tmp_path, dia_normal("2026-12-06"), "2026-12-06T12:40:00Z")
+    assert [n for n, _ in ll if n in ("create", "update", "createComment", "setFailed", "excepcion")] == [], ll
+
+
+def test_paso_real_recuperado_cierra_el_issue(tmp_path):
+    abierto = [{"number": 7, "title": TITULO}]
+    ll = _correr_paso(tmp_path, dia_normal("2026-12-06"), "2026-12-06T12:40:00Z", issues=abierto)
+    assert any(n == "update" and q.get("state") == "closed" and q["issue_number"] == 7 for n, q in ll), ll
+
+
+def test_paso_real_sin_dato_no_es_verde(tmp_path):
+    ll = _correr_paso(tmp_path, [], "2026-12-06T12:40:00Z", error=True)
+    assert [n for n, _ in ll if n in ("create", "update", "createComment")] == [], ll
+    assert any(n == "setFailed" for n, _ in ll), ll
+
+
+def test_el_paso_corre_aunque_otro_falle():
+    assert str(_paso().get("if", "")).startswith("always()")
