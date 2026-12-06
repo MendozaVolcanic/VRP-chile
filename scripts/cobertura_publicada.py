@@ -141,12 +141,16 @@ def _siguen_sin_medir(previo: dict, o: dict) -> list:
     una búsqueda que respondió bien vale como antes. Las pasadas pendientes sin minuto siguen la regla de siempre.
     Prueba: tests/test_r11fy103_pendiente_no_medida_s212.py."""
     nuevas = {p.get("minuto") for p in o["pasadas"]}
+    # Verificador limpio de S212 (D1): una falla sin minuto (la incidencia agregada `sin_geolocalizacion` de
+    # pipeline/fetch.py, «N de M L1B») no dice qué pasada falló; puede ser la pendiente. Ninguna se da por medida.
+    alguna_sin_minuto = any(not p.get("minuto") for p in o["pasadas"])
     quedan = []
     for p in previo.get("pasadas") or []:
         m = p.get("minuto")
         if not m or m in nuevas:
             continue
-        vista = o["busqueda_ok"] and (o.get("ofrecidas") is None or m in o["ofrecidas"])
+        vista = (o["busqueda_ok"] and not alguna_sin_minuto
+                 and (o.get("ofrecidas") is None or m in o["ofrecidas"]))
         if not vista:
             quedan.append({"minuto": m, "etapa": p.get("etapa")})
     return quedan

@@ -230,3 +230,66 @@ def test_fetch_busqueda_caida_no_dice_que_ofrecio(_fetch_limpio, monkeypatch, ca
     cob = _correr(monkeypatch, capsys, tmp_path, caido)
     assert cob["busquedas"] and all(not b["ok"] and b.get("ofrecidas") is None for b in cob["busquedas"]), \
         cob["busquedas"]
+
+
+# ── Verificador limpio de S212 (D1 y D4): lo que las primeras pruebas dejaban pasar ───────────────────────────────
+
+def _inc_sin_minuto():
+    # La incidencia agregada `sin_geolocalizacion` de pipeline/fetch.py («N de M L1B») no dice qué pasada es.
+    return {"volcan": "Lascar", "fecha": F, "plataforma": P, "tipo": "sin_geolocalizacion", "pasada": None,
+            "detalle": "1 de 1 L1B"}
+
+
+def test_d1_una_falla_sin_minuto_no_da_por_vista_la_pendiente():
+    # R1: 06:50 no se bajó. R2: el catálogo la ofrece, pero falta su geolocalización y la incidencia no dice cuál:
+    # no se sabe si la que falló fue 06:50, así que 06:50 no se da por medida. R3: una corrida limpia cuyo catálogo ya
+    # no la lista tampoco la borra.
+    e = _pendiente_m1()
+    cob = _cob([_b(True, "2026-11-21T02:00:00Z", [M1])])
+    cob["incidencias"] = [_inc_sin_minuto()]
+    e = _act(e, cob)
+    assert M1 in _minutos(e), e["no_medidas"]
+    e = _act(e, _cob([_b(True, TRAS_EL_CIERRE, [M2])]))
+    assert _minutos(e) == [M1] and e["dias_cerrados"] == {}, e
+
+
+def test_dos_busquedas_del_mismo_dia_suman_lo_ofrecido_en_cualquier_orden():
+    e = _act(_pendiente_m1(), _cob([_b(True, TRAS_EL_CIERRE, [M1]), _b(True, TRAS_EL_CIERRE, [M2])]))
+    assert e["no_medidas"] == [], e
+
+
+def test_una_pendiente_sin_minuto_se_borra_con_la_corrida_limpia_como_siempre():
+    # Regla de antes, sin cambio: una pendiente sin minuto no se puede buscar en `ofrecidas` y la borra una corrida
+    # que respondió limpia.
+    cob = _cob([_b(True, ANTES_DEL_CIERRE, [M1])])
+    cob["incidencias"] = [_inc_sin_minuto()]
+    e = _act(None, cob)
+    assert [p["minuto"] for it in e["no_medidas"] for p in it["pasadas"]] == [None], e["no_medidas"]
+    e = _act(e, _cob([_b(True, TRAS_EL_CIERRE, [])]))
+    assert e["no_medidas"] == [] and e["dias_cerrados"] == {F: [P]}, e
+
+
+def test_fetch_ofrecidas_es_lo_del_catalogo_antes_del_filtro_nocturno(_fetch_limpio, monkeypatch, capsys, tmp_path):
+    # El filtro nocturno saca la pasada de las 15:10, pero el catálogo la ofreció. El filtro se fuerza en todas las
+    # plataformas (pipeline.diurno decide cuáles lo usan; MODIS de día se abrió con D-10).
+    import pipeline.diurno as diurno
+    monkeypatch.setattr(diurno, "aplica_filtro_nocturno", lambda *a, **k: True)
+    monkeypatch.setattr(fetch, "_filter_nighttime_granules",
+                        lambda g, lat, lon, **k: [x for x in g if ".1510." not in x["umm"]["GranuleUR"]])
+    cob = _correr(monkeypatch, capsys, tmp_path,
+                  lambda **kw: [_gran(PASADO + "T05:35:00Z"), _gran(PASADO + "T15:10:00Z")])
+    modis = [b for b in cob["busquedas"] if b["plataforma"].startswith("MODIS")]
+    assert modis and all(b.get("ofrecidas") == [PASADO + " 05:35", PASADO + " 15:10"] for b in modis), modis
+
+
+def test_fetch_ofrecidas_incluye_la_pasada_sin_geolocalizacion(_fetch_limpio, monkeypatch, capsys, tmp_path):
+    # La búsqueda de geolocalización (MOD03/MYD03/VNP03...) sólo devuelve la de las 05:35: la de las 07:10 se ofreció
+    # igual y queda en `ofrecidas` (la incidencia sin geolocalización la deja pendiente por D1).
+    def buscador(**kw):
+        nombre = str(kw.get("short_name", ""))
+        if "03" in nombre and "021" not in nombre:
+            return [_gran(PASADO + "T05:35:00Z")]
+        return [_gran(PASADO + "T05:35:00Z"), _gran(PASADO + "T07:10:00Z")]
+    cob = _correr(monkeypatch, capsys, tmp_path, buscador)
+    modis = [b for b in cob["busquedas"] if b["plataforma"].startswith("MODIS")]
+    assert modis and all(b.get("ofrecidas") == [PASADO + " 05:35", PASADO + " 07:10"] for b in modis), modis
