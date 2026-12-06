@@ -286,8 +286,16 @@ orientación de la matriz, cajas por volcán, umbrales de VIIRS 750 en MODIS, po
 
 ---
 
-## License
+## Licencia y cita
 
-Research and educational purposes. Satellite data: NASA LANCE/Earthdata.
-Developed for volcanic surveillance support (SERNAGEOMIN/OVDAS context) — not an
-official monitoring product.
+- **Código:** Licencia Apache 2.0 (`LICENSE`). Exige conservar el aviso de autoría y el archivo `NOTICE` en cada copia.
+- **Datos y documentos que produce el proyecto** (records de `data/mirova_equivalent/`, `data/sombra_34/`,
+  `data/historia_34/`, figuras, informes de `docs/`): Creative Commons Atribución 4.0 Internacional (CC BY 4.0,
+  https://creativecommons.org/licenses/by/4.0/).
+- **De terceros, fuera de estas licencias:** el código de MIROVA (MIT, Diego Coppola, OSF zm62w), los datos y productos
+  de MIROVA republicados como referencia (`data/mirova/`, `data/mirova_reference/`, `kmz/` y los CSV de MIROVA) y los
+  datos satelitales de NASA. Detalle en `NOTICE`.
+- **Cómo citar:** `CITATION.cff` (GitHub lo muestra en «Cite this repository»). Cite también el método y el código de
+  MIROVA en que se basa.
+
+Developed for volcanic surveillance support (SERNAGEOMIN/OVDAS context); not an official monitoring product.

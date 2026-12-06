@@ -11,7 +11,7 @@
 ## Subítem 1 — Sistemas de decisiones (CPLT 6.5)
 - **Canal de consulta/reclamación:** `<completar: sí/no; vía OVDAS u otra>`
 - **¿Permite oposición a decisión automatizada?:** No aplica — el SDA no decide sobre personas (no perfila individuos).
-- **Titularidad:** Organismo / Estado (desarrollo propio, código en repositorio MendozaVolcanic/VRP-chile). `<confirmar titularidad institucional>`
+- **Titularidad:** Organismo / Estado (desarrollo propio, código en repositorio MendozaVolcanic/VRP-chile). `<confirmar titularidad institucional>` **Licencia:** código bajo Apache 2.0 (`LICENSE`, `NOTICE`); datos y documentos propios bajo CC BY 4.0; el código y los datos de MIROVA y los datos de NASA quedan con sus propias condiciones (`NOTICE`); cita en `CITATION.cff`.
 - **Proveedor:** No aplica (desarrollo propio).
 - **Más información:** `<enlace institucional>`
 
