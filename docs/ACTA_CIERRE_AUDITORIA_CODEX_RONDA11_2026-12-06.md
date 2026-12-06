@@ -1,9 +1,10 @@
 # Acta de la auditoría externa con Codex, ronda 11
 
-**Propuesta, pendiente de la aprobación de Nicolás Mendoza.** Escrita por S212 el 2026-12-06 a partir del pase ciego y
-la confrontación de Codex del frente Y y de su verificador Claude de contexto limpio. Como la ronda 10, la ronda 11 tuvo
-un solo frente y no hizo cierre informado aparte: esta acta lo reemplaza. Las decisiones de la tabla «Acta» son
-propuestas hasta que Nicolás la apruebe.
+Aprobada por Nicolás Mendoza el 2026-12-06, en el chat de la sesión S212 («Sí, apruébala»). Escrita por S212 el
+2026-12-06 a partir del pase ciego y la confrontación de Codex del frente Y y de su verificador Claude de contexto
+limpio. Como la ronda 10, la ronda 11 tuvo un solo frente y no hizo cierre informado aparte: esta acta lo reemplaza.
+Las decisiones de la tabla «Acta», que eran propuestas, quedan aprobadas con ella; la decisión 2 la hizo #1194
+(v1.158) y la 1 espera el sí de Nicolás a A45.
 
 ## Por qué existe este documento
 
@@ -93,7 +94,7 @@ pasada pasa de «medida, sin anomalía» a «escena sin datos»; SIN DATO).
 | 2 | R11FY-103 y V201 | si la búsqueda de la corrida no respondió bien, sumar las pasadas pendientes anteriores en vez de reemplazarlas; y no borrar una pasada pendiente que el catálogo de la corrida no ofreció | sesión del loop; prueba que falle antes, verificador limpio con mutaciones; sin A45. **Hecho en #1194 (v1.158)**: cada búsqueda anota lo que ofreció el catálogo; el verificador limpio encontró además que una falla sin minuto (geolocalización ausente de toda la plataforma) se tragaba una pendiente, y eso también quedó cerrado |
 | 3 | Los dos casos de R8FU-103 | se dejan publicados y quedan declarados en esta acta | ya decidido por Nicolás (S211) |
 | 4 | Gravedad 1 | deuda declarada | próxima ronda que toque `store.py`, la descarga o la cobertura |
-| 5 | Ronda 11 | terminada al aprobar estas decisiones | Nicolás aprueba |
+| 5 | Ronda 11 | terminada al aprobar estas decisiones | aprobada por Nicolás el 2026-12-06 |
 
 ## Qué obliga a repetir parte de esta ronda
 
