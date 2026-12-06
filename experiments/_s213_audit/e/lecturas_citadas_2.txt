@@ -1,0 +1,91 @@
+== MEMORY.md l. 57, 77, 83 (memoria del proyecto, leída hoy)
+- [Duración de sesión y reglas de proceso acordadas (S154, cambiada S167)](feedback_s154_duracion_sesion.md): cerrar al 50 % del contexto, tras dos hitos o al cambiar de día (intercambios sólo aviso); ningún número sin script; auditoría post-K 5+5 aprobada. REGLA GENERAL
+- [Plan para que GPT Codex audite el código (S175; plan y prueba ciega armados en S176)](project_plan_gpt_codex_auditoria.md): pedido de Nicolás; aún no hay plan
+- `MIROVA_DIVERGENCES.md` — catálogo vivo (abiertas D2, D3, cara-posición D11, D12 congelada)
+== CLAUDE.md l. 214 y 295 (main)
+- **A119.** Antes de usar los CSV de MIROVA, mirar desde cuándo sirve cada canal (`scripts/calidad_referencia_mirova.py`). S151: el «86 % en enero» era Tupungatito en el denominador; «0 alertas MODIS dependen del OCR» es falso, son 5 hoy.
+estado de cada D en su encabezado (D9 no está cerrada; D11 y D12 los decide Nicolás). 5.
+== MIROVA_DIVERGENCES l. 3430-3437 (D32)
+## D32: MIROVA publica la SUMA del VRP de todos los píxeles alertados de la pasada; nosotros publicamos un recorte (el cúmulo, y en banda I su núcleo). **ABIERTA (registrada S147, verificada con contexto limpio, gravedad 4; prioridad MEDIA, no es la palanca del 0,7)** S146/S147
+
+> ⚠️ **S190 (A113; auditoría Codex ronda 2, F4-114, verificada):** la igualdad de los dos campos de la marca S186
+> que sigue no vale con suma negativa: `pipeline/store.py` lleva `vrp_mw` a 0 y deja negativo `primary_cluster.vrp_mw`
+> (1 de 10.625 records de la vía con cúmulo; ver D36 «Almacén»). Evidencia: `D:\codex-vrp\_salida\ronda2\f4b_verificacion\VEREDICTO.md`.
+
+> ⚠️ **S186 (A113): RESUELTA en producción en los tres sensores.** La vía «código MIROVA» guarda en `vrp_mw` y en
+> `primary_cluster.vrp_mw` la potencia de la unión de todos los alertados de la pasada, como MIROVA
+== l. 3563-3570 (D34)
+## D34: El código operacional de MIROVA para VIIRS 750 está publicado y difiere de producción en 10 de 13 puntos. **ABIERTA (registrada S158)** S158
+
+> ⚠️ **S186 (A113): desde el merge de #983 (2026-11-11 13:22:13 UTC) VIIRS 750 de producción ES el port de este
+> código** (`pipeline/mirova_v750_codigo.py`, `enable_v750_codigo_mirova: true`), validado contra Octave y MATLAB; MODIS
+> (S172) y VIIRS 375 (#974) corren el mismo port cambiando sólo longitudes de onda, coeficiente, paso de grilla y caja.
+> El «difiere de producción en 10 de 13 puntos» del título y del texto describe K, que hoy es sólo la guardia. Lo que la
+> vía decide fuera del código (descartes de cobertura, recorte de 45 km, orientación de la matriz, cajas por volcán,
+> números de VIIRS 750 usados en MODIS, posición) está en D36. Título y texto conservados.
+== l. 3523-3528 (D33)
+## D33: Con K, la magnitud MODIS vuelve a radiancia con la longitud de onda de B21 aunque la temperatura venga de B22. **ABIERTA, arreglo listo detrás de flag apagado (registrada S157)** S157
+
+> ⚠️ **S172 (A113)**: D33 es una propiedad de la magnitud de K en MODIS. Desde el PR B la magnitud de MODIS de
+> producción la calcula la vía «código MIROVA» (marca S172 al inicio del catálogo); si D33 aplica a la vía no está
+> medido aquí (SIN VERIFICAR). Lo que sigue vale para la guardia K de MODIS. Texto conservado.
+
+== mirova_v750_codigo.py l. 170-175
+    "VIIRS750": {"paso_m": PASO_V750_M, "lam_mir": LAMBDA_M13, "lam_tir": LAMBDA_M15, "coef": COEF_VRP_V750,
+                 "lado_sensible": 7, "lado_anillo": 21, "bandas": ("M13", "M15"), "clave_roi": "roi_v750",
+                 "dist_max_centro_km": None},
+    "MODIS": {"paso_m": PASO_MODIS_M, "lam_mir": LAMBDA_MODIS_B22, "lam_tir": LAMBDA_MODIS_B31, "coef": COEF_VRP_MODIS,
+              "lado_sensible": 5, "lado_anillo": 15, "bandas": ("MIR", "TIR"), "clave_roi": "roi_modis",
+              "dist_max_centro_km": 5.0},
+== MIROVA_DIVERGENCES l. 1898-1902 (nota S105)
+## S105 — Nota de decisión pendiente: gates intra-radio S84/S85 (A55)
+
+AUDIT_S86 §C6 los declaró anti-patrón emergente (redundantes con la supresión
+`mirovaEqVrp` del frontend desde S33). ~~Siguen ON en `mirova_equivalent.yaml`~~ → **OFF desde S118** (flip PR #474, verificado S119 y S131; ver bloque «RESUELTO S118» más abajo).
+**Decisión de Nicolás (S105): decidir con más datos al cerrar el frente Test1/
+== ACTA R9 l. 61 y R8 l. 81,84,105,106
+| R9FW-103 | un día cerrado por `--solo-sin-record` oculta fallas posteriores | ABIERTA, arreglo propuesto | `scripts/cobertura_publicada.py` (saltar el día cerrado sólo si la corrida nueva no trae fallas) |
+| R8FU-105 = R8C-114 | el JSON no guarda la versión sustituida | ABIERTA, límite: git la conserva | acta, decisión 4 |
+| R8FU-111 = R8C-117 | dos mutaciones de identidad sobreviven las pruebas | ABIERTA, se cierra con las pruebas del arreglo | `tests/` |
+| 4 | R8FU-105 (versión sustituida) | aceptar como límite: la historia de git conserva cada versión | revisar si se decide la opción conservadora de la decisión 3 |
+| 5 | R8FU-106, 111, 118 | 111 se cierra con las pruebas de la decisión 1; 118 se corrige en `tasks/lessons.md` en el mismo PR; 106 queda como deuda de la guardia (juzgar por versión) | sesión del loop |
+== store.py l. 744-768
+        # S210 (auditoría Codex ronda 8, R8FU-103; decisión de Nicolás del 2026-12-03, «Conservadora»; A45 con tag
+        # pre-s210-store-r8fu103). POR QUÉ: MIROVA publica cada pasada desde el NRT y no la recalcula con el Standard.
+        # Si el Standard medido da vuelta la alerta del NRT medido (aparece o desaparece), publicarlo es mostrar algo que
+        # MIROVA no vio: en noviembre, 2 de 1.391 transiciones, las dos alertas nacidas con el Standard donde MIROVA dijo
+        # RUTINA (Láscar 0,246 MW; Chillán 16,45 MW de día). Se mantiene el NRT y el Standard queda en
+        # `standard_alternativo`. Corregir el valor sin dar vuelta la alerta sigue reemplazando; un NRT sin medir lo
+        # sigue reemplazando un Standard medido; overwrite manda. Guard: tests/test_store_r8fu103_standard_no_voltea_s210.py
+        def _es_alerta(x):
+            return bool(x.get("n_anomalous_pixels")) and (x.get("vrp_mw") or 0) > 0
+        _nrt_medido = not (existing.get("diag_codigo_mirova") or {}).get("motivo_vacio")
+        _voltea_alerta = (_nrt_medido and not _motivo_nuevo and _es_alerta(existing) != _es_alerta(record))
+        is_upgrade = es_nrt_a_standard and not _borra_alerta_medida and not _baja_de_via and not _voltea_alerta
+        if es_nrt_a_standard and not is_upgrade and not overwrite:
+            causa = ("escena no medida (%s) sobre una alerta medida" % _motivo_nuevo if _borra_alerta_medida
+                     else "bajaría de la vía a K (via_codigo_mirova=%r)" % record.get("via_codigo_mirova")
+                     if _baja_de_via else ("daría vuelta la alerta del NRT, que es lo que MIROVA publica; queda en "
+                                           "standard_alternativo"))
+            print(f"  STORE upgrade NRT->standard REHUSADO, {causa}: {key[0]} {key[1]}")
+            if _voltea_alerta and not _borra_alerta_medida and not _baja_de_via:
+                # Sin processed_utc: cambia en cada corrida y reescribiría el JSON (un commit de datos) cada 2 h.
+                alternativo = {k: record.get(k) for k in ("product_version", "granule", "vrp_mw", "n_anomalous_pixels",
+                                                         "via_codigo_mirova")}
+                alternativo["vrp_tablero_mw"] = (record.get("primary_cluster") or {}).get("vrp_mw")
+                if existing.get("standard_alternativo") != alternativo:
+                    existing["standard_alternativo"] = alternativo
+== ACTA R5 l. 100
+| R5C-106 (unión de tandas) | La unión no liga los trabajos del último intento al commit de la rama que lee; medido sin efecto en t3 y t4 (verificador de #1133, pasada 2) | Aceptar declarado; repetir la medición en t8, que tuvo relanzamientos | Sesión del loop, al agregar t8 al manifiesto |
+== LOOP_OBJETIVOS (fcca5106e) l. 688, 1484, 1522-1523, 963, 1389
+- **Piso:** t8, t9 y t10 en verde; falta t9 y t10 en el manifiesto, la unión completa y calibrar.
+  - No hay records VIIRS de día en ningún conjunto (el día está cerrado, #813).
+  - era FALSO que los 34 volcanes de la vista preliminar siguieran con K: `data/sombra_34/` son 2.713 records, todos de la vía, desde el 2026-11-03;
+- Nicolás (2026-11-11 ~13:05 UTC), ante «¿Enciendo ya VIIRS 375 sin esperar las dos noches de guardia que faltan?»: «si pero publiquemos todo con la via nueva, y cuando este el reproceso tambien se agrega, k puede seguir corriedo pero en el dashboard debe quedar la mas correcta, ademas procede con el resto de los cambios». **Excepción explícita a la regla sellada §5**: se enciende con 1 de 3 noches verdes de la guardia K de VIIRS (run 42929475700); la guardia sigue corriendo y su lectura de esta noche y la del 11-12 se anota igual.
+### 2026-11-11 06:09 UTC (S179): Nicolás decide «Deja el plazo» (decisión 2)
+- Sin enmienda: las reglas de reversión de MODIS y VIIRS siguen con 29 protegidas o 120 días. MODIS cerrará su plazo hacia el 11-19 o 11-20 con 29 de Chillán; desde ahí una candidata se informa como CANDIDATA_FUERA_DE_PLAZO y decide Nicolás. Al leer ese cierre: fin de la pre-autorización, no prueba general de la vía (`experiments/_s179_enmienda_plazo/ENMIENDA_PLAZO.md`).
+== FICHA l. 125-128,132 (mojibake)
+| v1.85 | 2026-11-23 | Sin cambio de la lÃ³gica de detecciÃ³n ni de ningÃºn valor publicado. Se agrega un visor de laboratorio para que el geÃ³logo fije el radio del edificio volcÃ¡nico (bor
+| v1.78 | 2026-11-23 | Sin cambio de la lÃ³gica de detecciÃ³n ni de ningÃºn valor publicado: producciÃ³n y los 34 volcanes fuera del NRT dan el mismo resultado byte a byte que antes en una pas
+- R5C-106 en t8: la rama del run viene del intento bueno (commit 12:33 UTC, parcial borrada a las 11:21).
+- **CONFIRMADO (código, sintético):** R8FU-101, R8FU-114, R8FU-106, R8FU-105 del ciego U; ocurrencia real de R8FU-101 en

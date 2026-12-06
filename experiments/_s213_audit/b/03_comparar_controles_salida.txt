@@ -1,0 +1,24 @@
+
+#### ctl_33927d5d8: afirmaciones=800 NO CUMPLE=72 | sólo en control=15 | sólo en base=15
+  CTL  CLAUDE.md RUTA experiments/_s190_d36/INFORME.md || no existe en el árbol del commit de código
+  CTL  CLAUDE.md RUTA tests/test_guard_regla_posicion_radiante_s186.py || no existe en el árbol del commit de código
+  CTL  CLAUDE.md EXP E03: los otros 34 (32 activos || no Tier A=34, activos=34
+  CTL  CLAUDE.md EXP E17: A37 MODIS SI=65533, VIIRS bit 2 || 65533 en process_modis=True; BIT_SATURACION_VIIRS=0b100 en la vía=False
+  CTL  CLAUDE.md EXP E20: roi_v750: def; crater en Cordón Caulle; sens en Tupungatito || PCC=['sens'], Tupungatito=['sens'], conteo={'def': 43, 'sens': 2}
+  (RUTA/CITA sólo en control, por documento): {'CLAUDE.md': 2, 'docs/FICHA_SDA_VRP_CHILE.md': 1, 'docs/MIROVA_DIVERGENCES.md': 7, 'docs/MISSION.md': 1, 'pipeline/process_viirs_mod.py': 1}
+  BASE docs/MIROVA_DIVERGENCES.md FLAG ENABLE_MODIS_B22_PRIMARY = False [mirova_equivalent] || pipeline/profile.py:636 = bool(_cfg.get("enable_modis_b22_primary", _p.get("enable_modis_b22_primary", False))) | efectivo pipeline.profile[mirova_equivalent].ENABLE_MODI
+  BASE docs/MIROVA_DIVERGENCES.md FLAG ENABLE_DAYTIME_MODIS = False [mirova_equivalent] || pipeline/profile.py:208 = bool(_p.get("enable_daytime_modis", False)) | efectivo pipeline.profile[mirova_equivalent].ENABLE_DAYTIME_MODIS = True
+  BASE docs/MIROVA_DIVERGENCES.md FLAG ENABLE_TEST1_PATH = True [mirova_equivalent] || pipeline/profile.py:175 = bool(_p.get("enable_test1_path", False)) | efectivo pipeline.profile[mirova_equivalent].ENABLE_TEST1_PATH = False
+  BASE CLAUDE.md EXP E07: max-parallel=8 || nrt.yml jobs.process.strategy.max-parallel=11
+
+#### ctl_a66b53942: afirmaciones=1038 NO CUMPLE=69 | sólo en control=0 | sólo en base=3
+  (RUTA/CITA sólo en control, por documento): {}
+  BASE docs/MIROVA_DIVERGENCES.md FLAG ENABLE_MODIS_B22_PRIMARY = False [mirova_equivalent] || pipeline/profile.py:636 = bool(_cfg.get("enable_modis_b22_primary", _p.get("enable_modis_b22_primary", False))) | efectivo pipeline.profile[mirova_equivalent].ENABLE_MODI
+  BASE docs/MIROVA_DIVERGENCES.md FLAG ENABLE_DAYTIME_MODIS = False [mirova_equivalent] || pipeline/profile.py:208 = bool(_p.get("enable_daytime_modis", False)) | efectivo pipeline.profile[mirova_equivalent].ENABLE_DAYTIME_MODIS = True
+  BASE docs/MIROVA_DIVERGENCES.md FLAG ENABLE_TEST1_PATH = True [mirova_equivalent] || pipeline/profile.py:175 = bool(_p.get("enable_test1_path", False)) | efectivo pipeline.profile[mirova_equivalent].ENABLE_TEST1_PATH = False
+
+#### ctl_loopdoc_basecode: afirmaciones=855 NO CUMPLE=71 | sólo en control=9 | sólo en base=10
+  CTL  CLAUDE.md EXP E01: {25: 11, 5: 34} || volcanoes.yaml radius_km: {25: 11, 5: 44}
+  CTL  CLAUDE.md EXP E02: `volcanoes.yaml`: 45 volcanes || len(volcanoes)=55
+  CTL  CLAUDE.md EXP E03: los otros 34 (32 activos || no Tier A=44, activos=42
+  (RUTA/CITA sólo en control, por documento): {'CLAUDE.md': 0, 'docs/MIROVA_DIVERGENCES.md': 6}

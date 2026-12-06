@@ -1,0 +1,172 @@
+[VRP profile=mirova_equivalent] anomaly_K=5.0 nsigma_mir=3.0 vent_K=1.0 nti_k1=-0.8 nti_rel=off vent_path=off sensors=MODIS:True V375:True V750:True data_subdir=mirova_equivalent
+{
+ "commit": "e956bd92364a2f460b7097304c1cad1003b9fc8d",
+ "carpeta": "data/mirova_equivalent",
+ "n_archivos": 45,
+ "ventana_records": [
+  "2025-02-15 01:40",
+  "2026-12-06 06:30"
+ ],
+ "por_sensor": {
+  "MODIS": {
+   "records_via": 15964,
+   "con_alertados": 511,
+   "U2_evaluados": 511,
+   "motivo_fondo_no_estimado": 6,
+   "pc_vrp_negativo": 1,
+   "U1_n": 511,
+   "U1_razon_mediana": 0.999995,
+   "U1_razon_p1_p99": [
+    0.998539,
+    1.00135
+   ],
+   "U1_control_positivo_otra_familia_mediana": 7.4666,
+   "U1_control_positivo_fuera_1pct": 511,
+   "U4_vrp_pos": {
+    "n": 510,
+    "min": 0.114,
+    "p10": 0.3929,
+    "p50": 1.776,
+    "p90": 19.213,
+    "max": 248.32
+   },
+   "t_max_k_max": 330.31,
+   "techo_almacen_k": 500.0,
+   "npix_p50_p99_max": [
+    2,
+    11,
+    16
+   ],
+   "npix_mayor_30_halo_7": 0,
+   "npix_mayor_4_halo_5": 92
+  },
+  "VIIRS375": {
+   "records_via": 29388,
+   "con_alertados": 8029,
+   "U2_evaluados": 8029,
+   "vrp_0_a_0.05": 414,
+   "vrp_0_a_0.05_summit": 414,
+   "U1_fuera_1pct": 105,
+   "U1_n": 8025,
+   "U1_razon_mediana": 1.000005,
+   "U1_razon_p1_p99": [
+    0.991331,
+    1.008463
+   ],
+   "U1_control_positivo_otra_familia_mediana": 0.2284,
+   "U1_control_positivo_fuera_1pct": 8025,
+   "U4_vrp_pos": {
+    "n": 8029,
+    "min": 0.006,
+    "p10": 0.069,
+    "p50": 0.28,
+    "p90": 1.87,
+    "max": 109.75
+   },
+   "t_max_k_max": 355.03,
+   "techo_almacen_k": 500.0,
+   "npix_p50_p99_max": [
+    3,
+    16,
+    49
+   ],
+   "npix_mayor_30_halo_7": 7,
+   "npix_mayor_4_halo_5": 1740
+  },
+  "VIIRS750": {
+   "records_via": 30726,
+   "con_alertados": 2086,
+   "U2_evaluados": 2086,
+   "U1_fuera_1pct": 3,
+   "vrp_0_a_0.05": 6,
+   "vrp_0_a_0.05_summit": 6,
+   "U1_n": 2086,
+   "U1_razon_mediana": 1.000001,
+   "U1_razon_p1_p99": [
+    0.997941,
+    1.002195
+   ],
+   "U1_control_positivo_otra_familia_mediana": 0.5863,
+   "U1_control_positivo_fuera_1pct": 2086,
+   "U4_vrp_pos": {
+    "n": 2086,
+    "min": 0.016,
+    "p10": 0.235,
+    "p50": 1.001,
+    "p90": 4.999,
+    "max": 203.48
+   },
+   "t_max_k_max": 358.72,
+   "techo_almacen_k": 683.0,
+   "npix_p50_p99_max": [
+    2,
+    13,
+    20
+   ],
+   "npix_mayor_30_halo_7": 0,
+   "npix_mayor_4_halo_5": 313
+  }
+ },
+ "ejemplos": {
+  "U1_VIIRS375": [
+   [
+    "Chaiten",
+    "2025-05-21 06:54",
+    0.023,
+    0.0227
+   ],
+   [
+    "Chaiten",
+    "2026-09-30 04:42",
+    0.016,
+    0.0162
+   ],
+   [
+    "Isluga",
+    "2025-05-26 06:00",
+    0.034,
+    0.0336
+   ],
+   [
+    "Isluga",
+    "2025-08-15 04:54",
+    0.045,
+    0.0455
+   ],
+   [
+    "Isluga",
+    "2025-12-02 05:30",
+    0.026,
+    0.0256
+   ]
+  ],
+  "U1_VIIRS750": [
+   [
+    "Isluga",
+    "2025-05-14 05:36",
+    0.036,
+    0.0364
+   ],
+   [
+    "Isluga",
+    "2025-08-12 05:24",
+    0.046,
+    0.0455
+   ],
+   [
+    "Tupungatito",
+    "2025-06-16 06:42",
+    0.016,
+    0.0157
+   ]
+  ],
+  "pcneg_MODIS": [
+   [
+    "NevadosDeChillan",
+    "2025-11-18 03:00",
+    -0.032,
+    0
+   ]
+  ]
+ }
+}

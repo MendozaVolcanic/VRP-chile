@@ -1,0 +1,2313 @@
+[
+ {
+  "archivo": "aplicar-reemplazo.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "workflow_dispatch"
+  ],
+  "crons": [],
+  "concurrency_wf": {
+   "group": "aplicar-reemplazo",
+   "cancel-in-progress": false
+  },
+  "jobs": {
+   "aplicar": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 90,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": null
+   }
+  },
+  "acciones": [
+   "actions/checkout@v5",
+   "actions/setup-python@v6"
+  ],
+  "secrets": [],
+  "hace_push": true,
+  "usa_par_vencido": false
+ },
+ {
+  "archivo": "audit-weekly.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "schedule",
+   "workflow_dispatch"
+  ],
+  "crons": [
+   "0 9 * * 1"
+  ],
+  "concurrency_wf": {
+   "group": "audit-weekly",
+   "cancel-in-progress": false
+  },
+  "jobs": {
+   "audit": {
+    "runs_on": "ubuntu-latest",
+    "timeout": 45,
+    "timeout_pasos": [
+     25
+    ],
+    "concurrency": null,
+    "max_parallel": null
+   }
+  },
+  "acciones": [
+   "actions/checkout@v5",
+   "actions/setup-python@v6"
+  ],
+  "secrets": [],
+  "hace_push": true,
+  "usa_par_vencido": false
+ },
+ {
+  "archivo": "backfill-geometry.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "workflow_dispatch"
+  ],
+  "crons": [],
+  "concurrency_wf": {
+   "group": "push-main",
+   "cancel-in-progress": false
+  },
+  "jobs": {
+   "geometry": {
+    "runs_on": "ubuntu-latest",
+    "timeout": 340,
+    "timeout_pasos": [
+     330
+    ],
+    "concurrency": null,
+    "max_parallel": 6
+   }
+  },
+  "acciones": [
+   "actions/checkout@v5",
+   "actions/setup-python@v6"
+  ],
+  "secrets": [
+   "EARTHDATA_PASSWORD",
+   "EARTHDATA_TOKEN",
+   "EARTHDATA_USERNAME"
+  ],
+  "hace_push": true,
+  "usa_par_vencido": true
+ },
+ {
+  "archivo": "backfill-tier-a.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "workflow_dispatch"
+  ],
+  "crons": [],
+  "concurrency_wf": {
+   "group": "push-main",
+   "cancel-in-progress": false
+  },
+  "jobs": {
+   "backfill": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 340,
+    "timeout_pasos": [
+     330
+    ],
+    "concurrency": null,
+    "max_parallel": 8
+   }
+  },
+  "acciones": [
+   "actions/checkout@v5",
+   "actions/setup-python@v6"
+  ],
+  "secrets": [
+   "EARTHDATA_PASSWORD",
+   "EARTHDATA_TOKEN",
+   "EARTHDATA_USERNAME"
+  ],
+  "hace_push": true,
+  "usa_par_vencido": true
+ },
+ {
+  "archivo": "barrido-huecos.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "schedule",
+   "workflow_dispatch"
+  ],
+  "crons": [
+   "43 20 * * 0"
+  ],
+  "concurrency_wf": {
+   "group": "barrido-huecos",
+   "cancel-in-progress": false
+  },
+  "jobs": {
+   "process": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 80,
+    "timeout_pasos": [
+     60
+    ],
+    "concurrency": null,
+    "max_parallel": 8
+   }
+  },
+  "acciones": [
+   "actions/checkout@v5",
+   "actions/setup-python@v6"
+  ],
+  "secrets": [
+   "EARTHDATA_TOKEN"
+  ],
+  "hace_push": true,
+  "usa_par_vencido": false
+ },
+ {
+  "archivo": "comparacion-via-k.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "schedule",
+   "workflow_dispatch",
+   "workflow_run"
+  ],
+  "crons": [
+   "25 23 * * *"
+  ],
+  "concurrency_wf": {
+   "group": "comparacion-via-k",
+   "cancel-in-progress": false
+  },
+  "jobs": {
+   "comparar": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 30,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": null
+   }
+  },
+  "acciones": [
+   "actions/checkout@v5",
+   "actions/setup-python@v6"
+  ],
+  "secrets": [],
+  "hace_push": true,
+  "usa_par_vencido": false
+ },
+ {
+  "archivo": "experimental-diario.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "workflow_dispatch"
+  ],
+  "crons": [],
+  "concurrency_wf": {
+   "group": "experimental-diario",
+   "cancel-in-progress": false
+  },
+  "jobs": {
+   "process": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 80,
+    "timeout_pasos": [
+     60
+    ],
+    "concurrency": null,
+    "max_parallel": 4
+   }
+  },
+  "acciones": [
+   "actions/checkout@v5",
+   "actions/setup-python@v6"
+  ],
+  "secrets": [
+   "EARTHDATA_TOKEN"
+  ],
+  "hace_push": true,
+  "usa_par_vencido": false
+ },
+ {
+  "archivo": "guardia-k-modis.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "schedule",
+   "workflow_dispatch"
+  ],
+  "crons": [
+   "40 17 * * *"
+  ],
+  "concurrency_wf": {
+   "group": "guardia-k-modis",
+   "cancel-in-progress": false
+  },
+  "jobs": {
+   "process": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 100,
+    "timeout_pasos": [
+     75
+    ],
+    "concurrency": null,
+    "max_parallel": 4
+   }
+  },
+  "acciones": [
+   "actions/checkout@v5",
+   "actions/setup-python@v6",
+   "actions/upload-artifact@v4"
+  ],
+  "secrets": [
+   "EARTHDATA_TOKEN"
+  ],
+  "hace_push": true,
+  "usa_par_vencido": false
+ },
+ {
+  "archivo": "guardia-k-viirs.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "schedule",
+   "workflow_dispatch"
+  ],
+  "crons": [
+   "35 19 * * *"
+  ],
+  "concurrency_wf": {
+   "group": "guardia-k-viirs",
+   "cancel-in-progress": false
+  },
+  "jobs": {
+   "process": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 100,
+    "timeout_pasos": [
+     75
+    ],
+    "concurrency": null,
+    "max_parallel": 4
+   }
+  },
+  "acciones": [
+   "actions/checkout@v5",
+   "actions/setup-python@v6",
+   "actions/upload-artifact@v4"
+  ],
+  "secrets": [
+   "EARTHDATA_TOKEN"
+  ],
+  "hace_push": true,
+  "usa_par_vencido": false
+ },
+ {
+  "archivo": "nrt-healthcheck.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "schedule",
+   "workflow_dispatch"
+  ],
+  "crons": [
+   "0 12 * * *"
+  ],
+  "concurrency_wf": null,
+  "jobs": {
+   "healthcheck": {
+    "runs_on": "ubuntu-latest",
+    "timeout": 10,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": null
+   }
+  },
+  "acciones": [
+   "actions/checkout@v5",
+   "actions/setup-python@v6"
+  ],
+  "secrets": [
+   "EARTHDATA_TOKEN",
+   "GITHUB_TOKEN"
+  ],
+  "hace_push": false,
+  "usa_par_vencido": false
+ },
+ {
+  "archivo": "nrt-monitor.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "schedule",
+   "workflow_dispatch"
+  ],
+  "crons": [
+   "30 */6 * * *"
+  ],
+  "concurrency_wf": null,
+  "jobs": {
+   "check": {
+    "runs_on": "ubuntu-latest",
+    "timeout": 5,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": null
+   }
+  },
+  "acciones": [
+   "actions/checkout@v4",
+   "actions/github-script@v7"
+  ],
+  "secrets": [],
+  "hace_push": false,
+  "usa_par_vencido": false
+ },
+ {
+  "archivo": "nrt-retry.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "schedule",
+   "workflow_dispatch"
+  ],
+  "crons": [
+   "30 1-23/2 * * *"
+  ],
+  "concurrency_wf": null,
+  "jobs": {
+   "check-and-retry": {
+    "runs_on": "ubuntu-latest",
+    "timeout": 15,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": null
+   }
+  },
+  "acciones": [
+   "actions/checkout@v4"
+  ],
+  "secrets": [
+   "GITHUB_TOKEN"
+  ],
+  "hace_push": false,
+  "usa_par_vencido": false
+ },
+ {
+  "archivo": "nrt.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "schedule",
+   "workflow_dispatch"
+  ],
+  "crons": [
+   "0 */2 * * *"
+  ],
+  "concurrency_wf": {
+   "group": "push-main",
+   "cancel-in-progress": false
+  },
+  "jobs": {
+   "process": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 80,
+    "timeout_pasos": [
+     50,
+     50
+    ],
+    "concurrency": null,
+    "max_parallel": 11
+   }
+  },
+  "acciones": [
+   "actions/checkout@v5",
+   "actions/setup-python@v6",
+   "actions/upload-artifact@v4"
+  ],
+  "secrets": [
+   "EARTHDATA_PASSWORD",
+   "EARTHDATA_TOKEN",
+   "EARTHDATA_USERNAME"
+  ],
+  "hace_push": true,
+  "usa_par_vencido": true
+ },
+ {
+  "archivo": "pages-deploy.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "push",
+   "schedule",
+   "workflow_dispatch",
+   "workflow_run"
+  ],
+  "crons": [
+   "50 */2 * * *"
+  ],
+  "concurrency_wf": {
+   "group": "pages",
+   "cancel-in-progress": true
+  },
+  "jobs": {
+   "build": {
+    "runs_on": "ubuntu-latest",
+    "timeout": null,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": null
+   },
+   "deploy": {
+    "runs_on": "ubuntu-latest",
+    "timeout": null,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": null
+   }
+  },
+  "acciones": [
+   "actions/checkout@v5",
+   "actions/deploy-pages@v4",
+   "actions/upload-pages-artifact@v3"
+  ],
+  "secrets": [],
+  "hace_push": false,
+  "usa_par_vencido": false
+ },
+ {
+  "archivo": "probe-mxd03-equivalencia.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "workflow_dispatch"
+  ],
+  "crons": [],
+  "concurrency_wf": {
+   "group": "probe-s165-mxd03-equivalencia",
+   "cancel-in-progress": false
+  },
+  "jobs": {
+   "equivalencia": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 90,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": null
+   }
+  },
+  "acciones": [
+   "actions/checkout@v5",
+   "actions/setup-python@v6",
+   "actions/upload-artifact@v4"
+  ],
+  "secrets": [
+   "EARTHDATA_TOKEN"
+  ],
+  "hace_push": false,
+  "usa_par_vencido": false
+ },
+ {
+  "archivo": "probe-s136-3brazos.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "workflow_dispatch"
+  ],
+  "crons": [],
+  "concurrency_wf": null,
+  "jobs": {
+   "probe": {
+    "runs_on": "ubuntu-latest",
+    "timeout": 180,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": null
+   }
+  },
+  "acciones": [
+   "actions/checkout@v4",
+   "actions/setup-python@v5",
+   "actions/upload-artifact@v4"
+  ],
+  "secrets": [
+   "EARTHDATA_PASSWORD",
+   "EARTHDATA_TOKEN",
+   "EARTHDATA_USERNAME"
+  ],
+  "hace_push": false,
+  "usa_par_vencido": true
+ },
+ {
+  "archivo": "probe-s136-conformidad-a6.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "workflow_dispatch"
+  ],
+  "crons": [],
+  "concurrency_wf": null,
+  "jobs": {
+   "conformidad": {
+    "runs_on": "ubuntu-latest",
+    "timeout": 60,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": null
+   }
+  },
+  "acciones": [
+   "actions/checkout@v4",
+   "actions/setup-python@v5",
+   "actions/upload-artifact@v4"
+  ],
+  "secrets": [
+   "EARTHDATA_PASSWORD",
+   "EARTHDATA_TOKEN",
+   "EARTHDATA_USERNAME"
+  ],
+  "hace_push": false,
+  "usa_par_vencido": true
+ },
+ {
+  "archivo": "probe-s136-conformidad-apendice.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "workflow_dispatch"
+  ],
+  "crons": [],
+  "concurrency_wf": null,
+  "jobs": {
+   "apendice": {
+    "runs_on": "ubuntu-latest",
+    "timeout": 180,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": null
+   }
+  },
+  "acciones": [
+   "actions/checkout@v4",
+   "actions/setup-python@v5",
+   "actions/upload-artifact@v4"
+  ],
+  "secrets": [
+   "EARTHDATA_PASSWORD",
+   "EARTHDATA_TOKEN",
+   "EARTHDATA_USERNAME"
+  ],
+  "hace_push": false,
+  "usa_par_vencido": true
+ },
+ {
+  "archivo": "probe-s137-etapa-apendice.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "workflow_dispatch"
+  ],
+  "crons": [],
+  "concurrency_wf": null,
+  "jobs": {
+   "etapa": {
+    "runs_on": "ubuntu-latest",
+    "timeout": 120,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": null
+   }
+  },
+  "acciones": [
+   "actions/checkout@v4",
+   "actions/setup-python@v5",
+   "actions/upload-artifact@v4"
+  ],
+  "secrets": [
+   "EARTHDATA_PASSWORD",
+   "EARTHDATA_TOKEN",
+   "EARTHDATA_USERNAME"
+  ],
+  "hace_push": false,
+  "usa_par_vencido": true
+ },
+ {
+  "archivo": "probe-s137-sigma-dnti.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "workflow_dispatch"
+  ],
+  "crons": [],
+  "concurrency_wf": null,
+  "jobs": {
+   "sigma": {
+    "runs_on": "ubuntu-latest",
+    "timeout": 300,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": null
+   }
+  },
+  "acciones": [
+   "actions/checkout@v4",
+   "actions/setup-python@v5",
+   "actions/upload-artifact@v4"
+  ],
+  "secrets": [
+   "EARTHDATA_PASSWORD",
+   "EARTHDATA_TOKEN",
+   "EARTHDATA_USERNAME"
+  ],
+  "hace_push": false,
+  "usa_par_vencido": true
+ },
+ {
+  "archivo": "probe-s141-vecinos-v2.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "workflow_dispatch"
+  ],
+  "crons": [],
+  "concurrency_wf": null,
+  "jobs": {
+   "probe": {
+    "runs_on": "ubuntu-latest",
+    "timeout": 120,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": 3
+   }
+  },
+  "acciones": [
+   "actions/checkout@v4",
+   "actions/setup-python@v5",
+   "actions/upload-artifact@v4"
+  ],
+  "secrets": [
+   "EARTHDATA_PASSWORD",
+   "EARTHDATA_TOKEN",
+   "EARTHDATA_USERNAME"
+  ],
+  "hace_push": false,
+  "usa_par_vencido": true
+ },
+ {
+  "archivo": "probe-s141-vecinos.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "workflow_dispatch"
+  ],
+  "crons": [],
+  "concurrency_wf": null,
+  "jobs": {
+   "probe": {
+    "runs_on": "ubuntu-latest",
+    "timeout": 120,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": 4
+   }
+  },
+  "acciones": [
+   "actions/checkout@v4",
+   "actions/setup-python@v5",
+   "actions/upload-artifact@v4"
+  ],
+  "secrets": [
+   "EARTHDATA_PASSWORD",
+   "EARTHDATA_TOKEN",
+   "EARTHDATA_USERNAME"
+  ],
+  "hace_push": false,
+  "usa_par_vencido": true
+ },
+ {
+  "archivo": "probe-s143-12-noches.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "workflow_dispatch"
+  ],
+  "crons": [],
+  "concurrency_wf": null,
+  "jobs": {
+   "probe": {
+    "runs_on": "ubuntu-latest",
+    "timeout": 350,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": 4
+   }
+  },
+  "acciones": [
+   "actions/checkout@v4",
+   "actions/setup-python@v5",
+   "actions/upload-artifact@v4"
+  ],
+  "secrets": [
+   "EARTHDATA_PASSWORD",
+   "EARTHDATA_TOKEN",
+   "EARTHDATA_USERNAME"
+  ],
+  "hace_push": false,
+  "usa_par_vencido": true
+ },
+ {
+  "archivo": "probe-s146-bateria-apendice.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "workflow_dispatch"
+  ],
+  "crons": [],
+  "concurrency_wf": null,
+  "jobs": {
+   "preparar": {
+    "runs_on": "ubuntu-latest",
+    "timeout": 15,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": null
+   },
+   "brazos": {
+    "runs_on": "ubuntu-latest",
+    "timeout": 45,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": 3
+   },
+   "evaluar": {
+    "runs_on": "ubuntu-latest",
+    "timeout": 15,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": null
+   }
+  },
+  "acciones": [
+   "actions/checkout@v4",
+   "actions/download-artifact@v4",
+   "actions/setup-python@v5",
+   "actions/upload-artifact@v4"
+  ],
+  "secrets": [
+   "EARTHDATA_TOKEN"
+  ],
+  "hace_push": true,
+  "usa_par_vencido": false
+ },
+ {
+  "archivo": "probe-s151-d25-v750.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "workflow_dispatch"
+  ],
+  "crons": [],
+  "concurrency_wf": null,
+  "jobs": {
+   "probe": {
+    "runs_on": "ubuntu-latest",
+    "timeout": 350,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": 4
+   }
+  },
+  "acciones": [
+   "actions/checkout@v4",
+   "actions/setup-python@v5",
+   "actions/upload-artifact@v4"
+  ],
+  "secrets": [
+   "EARTHDATA_TOKEN"
+  ],
+  "hace_push": false,
+  "usa_par_vencido": false
+ },
+ {
+  "archivo": "probe-s151-mod03.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "workflow_dispatch"
+  ],
+  "crons": [],
+  "concurrency_wf": {
+   "group": "probe-s151-mod03",
+   "cancel-in-progress": false
+  },
+  "jobs": {
+   "probe": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 40,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": null
+   }
+  },
+  "acciones": [
+   "actions/checkout@v5",
+   "actions/setup-python@v6",
+   "actions/upload-artifact@v4"
+  ],
+  "secrets": [
+   "EARTHDATA_TOKEN"
+  ],
+  "hace_push": false,
+  "usa_par_vencido": false
+ },
+ {
+  "archivo": "probe-s151-mxd03-cumulo-121.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "workflow_dispatch"
+  ],
+  "crons": [],
+  "concurrency_wf": {
+   "group": "probe-s151-mxd03-cumulo-121",
+   "cancel-in-progress": false
+  },
+  "jobs": {
+   "plan": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 5,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": null
+   },
+   "probe": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 95,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": 4
+   },
+   "agregar": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 15,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": null
+   }
+  },
+  "acciones": [
+   "actions/checkout@v5",
+   "actions/download-artifact@v4",
+   "actions/setup-python@v6",
+   "actions/upload-artifact@v4"
+  ],
+  "secrets": [
+   "EARTHDATA_TOKEN"
+  ],
+  "hace_push": false,
+  "usa_par_vencido": false
+ },
+ {
+  "archivo": "probe-s151-mxd03-etiquetas.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "workflow_dispatch"
+  ],
+  "crons": [],
+  "concurrency_wf": {
+   "group": "probe-s151-mxd03-etiquetas",
+   "cancel-in-progress": false
+  },
+  "jobs": {
+   "plan": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 5,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": null
+   },
+   "probe": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 90,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": 4
+   },
+   "agregar": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 15,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": null
+   }
+  },
+  "acciones": [
+   "actions/checkout@v5",
+   "actions/download-artifact@v4",
+   "actions/setup-python@v6",
+   "actions/upload-artifact@v4"
+  ],
+  "secrets": [
+   "EARTHDATA_TOKEN"
+  ],
+  "hace_push": false,
+  "usa_par_vencido": false
+ },
+ {
+  "archivo": "probe-s151-mxd03-sola-123.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "workflow_dispatch"
+  ],
+  "crons": [],
+  "concurrency_wf": {
+   "group": "probe-s151-mxd03-sola-123",
+   "cancel-in-progress": false
+  },
+  "jobs": {
+   "plan": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 5,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": null
+   },
+   "probe": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 75,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": 4
+   },
+   "agregar": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 15,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": null
+   }
+  },
+  "acciones": [
+   "actions/checkout@v5",
+   "actions/download-artifact@v4",
+   "actions/setup-python@v6",
+   "actions/upload-artifact@v4"
+  ],
+  "secrets": [
+   "EARTHDATA_TOKEN"
+  ],
+  "hace_push": false,
+  "usa_par_vencido": false
+ },
+ {
+  "archivo": "probe-s151-saturacion-chillan.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "workflow_dispatch"
+  ],
+  "crons": [],
+  "concurrency_wf": {
+   "group": "probe-s151-saturacion-chillan",
+   "cancel-in-progress": false
+  },
+  "jobs": {
+   "probe": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 80,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": 6
+   },
+   "agregar": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 15,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": null
+   }
+  },
+  "acciones": [
+   "actions/checkout@v5",
+   "actions/download-artifact@v4",
+   "actions/setup-python@v6",
+   "actions/upload-artifact@v4"
+  ],
+  "secrets": [
+   "EARTHDATA_TOKEN"
+  ],
+  "hace_push": false,
+  "usa_par_vencido": false
+ },
+ {
+  "archivo": "probe-s157-busqueda-ventana.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "push",
+   "workflow_dispatch"
+  ],
+  "crons": [],
+  "concurrency_wf": {
+   "group": "probe-s157-busqueda-ventana",
+   "cancel-in-progress": false
+  },
+  "jobs": {
+   "correr": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 150,
+    "timeout_pasos": [
+     140
+    ],
+    "concurrency": null,
+    "max_parallel": 4
+   }
+  },
+  "acciones": [
+   "actions/checkout@v4",
+   "actions/setup-python@v5",
+   "actions/upload-artifact@v4"
+  ],
+  "secrets": [
+   "EARTHDATA_TOKEN"
+  ],
+  "hace_push": false,
+  "usa_par_vencido": false
+ },
+ {
+  "archivo": "probe-s157-d25-chillan.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "push",
+   "workflow_dispatch"
+  ],
+  "crons": [],
+  "concurrency_wf": {
+   "group": "probe-s157-d25-chillan",
+   "cancel-in-progress": false
+  },
+  "jobs": {
+   "probe": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 60,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": 2
+   }
+  },
+  "acciones": [
+   "actions/checkout@v5",
+   "actions/setup-python@v6",
+   "actions/upload-artifact@v4"
+  ],
+  "secrets": [
+   "EARTHDATA_TOKEN"
+  ],
+  "hace_push": false,
+  "usa_par_vencido": false
+ },
+ {
+  "archivo": "probe-s166-bitabit-nrt.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "workflow_dispatch"
+  ],
+  "crons": [],
+  "concurrency_wf": null,
+  "jobs": {
+   "bitabit": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 120,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": 4
+   }
+  },
+  "acciones": [
+   "actions/checkout@v5",
+   "actions/setup-python@v6",
+   "actions/upload-artifact@v4"
+  ],
+  "secrets": [
+   "EARTHDATA_TOKEN"
+  ],
+  "hace_push": false,
+  "usa_par_vencido": false
+ },
+ {
+  "archivo": "probe-s168-modd-f4.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "workflow_dispatch"
+  ],
+  "crons": [],
+  "concurrency_wf": {
+   "group": "probe-s168-modd-f4",
+   "cancel-in-progress": false
+  },
+  "jobs": {
+   "plan": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": null,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": null
+   },
+   "head_e": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 30,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": null
+   },
+   "prueba": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 45,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": null
+   },
+   "probe": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 240,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": 8
+   }
+  },
+  "acciones": [
+   "actions/checkout@v5",
+   "actions/setup-python@v6",
+   "actions/upload-artifact@v4"
+  ],
+  "secrets": [
+   "EARTHDATA_TOKEN"
+  ],
+  "hace_push": false,
+  "usa_par_vencido": true
+ },
+ {
+  "archivo": "probe-s185-l1b.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "workflow_dispatch"
+  ],
+  "crons": [],
+  "concurrency_wf": {
+   "group": "probe-s185-l1b",
+   "cancel-in-progress": false
+  },
+  "jobs": {
+   "probe": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 60,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": 2
+   },
+   "ab_s190": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 60,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": 3
+   },
+   "ab_s190_reintento": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 40,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": null
+   },
+   "s208": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 60,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": null
+   }
+  },
+  "acciones": [
+   "actions/checkout@v5",
+   "actions/setup-python@v6",
+   "actions/upload-artifact@v4"
+  ],
+  "secrets": [
+   "EARTHDATA_TOKEN"
+  ],
+  "hace_push": false,
+  "usa_par_vencido": false
+ },
+ {
+  "archivo": "reproc-chunked.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "workflow_dispatch"
+  ],
+  "crons": [],
+  "concurrency_wf": {
+   "group": "reproc-chunked-${{ github.event.inputs.profile }}",
+   "cancel-in-progress": false
+  },
+  "jobs": {
+   "plan": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": null,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": null
+   },
+   "reproc": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 180,
+    "timeout_pasos": [
+     170
+    ],
+    "concurrency": null,
+    "max_parallel": 8
+   },
+   "merge": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": null,
+    "timeout_pasos": [],
+    "concurrency": {
+     "group": "reproc-merge-${{ github.event.inputs.profile }}",
+     "cancel-in-progress": false
+    },
+    "max_parallel": null
+   }
+  },
+  "acciones": [
+   "actions/checkout@v5",
+   "actions/download-artifact@v4",
+   "actions/setup-python@v6",
+   "actions/upload-artifact@v4"
+  ],
+  "secrets": [
+   "EARTHDATA_PASSWORD",
+   "EARTHDATA_TOKEN",
+   "EARTHDATA_USERNAME"
+  ],
+  "hace_push": true,
+  "usa_par_vencido": true
+ },
+ {
+  "archivo": "reproc-historia-via.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "workflow_dispatch"
+  ],
+  "crons": [],
+  "concurrency_wf": {
+   "group": "reproc-historia-via-${{ github.event.inputs.profile }}",
+   "cancel-in-progress": false
+  },
+  "jobs": {
+   "plan": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": null,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": null
+   },
+   "reproc": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 180,
+    "timeout_pasos": [
+     170
+    ],
+    "concurrency": null,
+    "max_parallel": 6
+   }
+  },
+  "acciones": [
+   "actions/checkout@v5",
+   "actions/setup-python@v6",
+   "actions/upload-artifact@v4"
+  ],
+  "secrets": [
+   "EARTHDATA_TOKEN"
+  ],
+  "hace_push": false,
+  "usa_par_vencido": false
+ },
+ {
+  "archivo": "reproc-retro-paquete.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "workflow_dispatch"
+  ],
+  "crons": [],
+  "concurrency_wf": {
+   "group": "reproc-retro-paquete-${{ github.event.inputs.profile }}",
+   "cancel-in-progress": false
+  },
+  "jobs": {
+   "plan": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": null,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": null
+   },
+   "reproc": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 180,
+    "timeout_pasos": [
+     170
+    ],
+    "concurrency": null,
+    "max_parallel": 6
+   }
+  },
+  "acciones": [
+   "actions/checkout@v5",
+   "actions/setup-python@v6",
+   "actions/upload-artifact@v4"
+  ],
+  "secrets": [
+   "EARTHDATA_TOKEN"
+  ],
+  "hace_push": false,
+  "usa_par_vencido": false
+ },
+ {
+  "archivo": "reproc-s120-eq16-villarrica.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "workflow_dispatch"
+  ],
+  "crons": [],
+  "concurrency_wf": {
+   "group": "push-main",
+   "cancel-in-progress": false
+  },
+  "jobs": {
+   "reproc": {
+    "runs_on": "ubuntu-latest",
+    "timeout": 340,
+    "timeout_pasos": [
+     330
+    ],
+    "concurrency": null,
+    "max_parallel": null
+   }
+  },
+  "acciones": [
+   "actions/checkout@v5",
+   "actions/setup-python@v6"
+  ],
+  "secrets": [
+   "EARTHDATA_PASSWORD",
+   "EARTHDATA_TOKEN",
+   "EARTHDATA_USERNAME"
+  ],
+  "hace_push": true,
+  "usa_par_vencido": true
+ },
+ {
+  "archivo": "reproc-s121-d12-modis-ab.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "workflow_dispatch"
+  ],
+  "crons": [],
+  "concurrency_wf": null,
+  "jobs": {
+   "reproc": {
+    "runs_on": "ubuntu-latest",
+    "timeout": 340,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": 4
+   }
+  },
+  "acciones": [
+   "actions/checkout@v5",
+   "actions/setup-python@v6",
+   "actions/upload-artifact@v4"
+  ],
+  "secrets": [
+   "EARTHDATA_PASSWORD",
+   "EARTHDATA_TOKEN",
+   "EARTHDATA_USERNAME"
+  ],
+  "hace_push": false,
+  "usa_par_vencido": true
+ },
+ {
+  "archivo": "reproc-s124-ndc-focus.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "workflow_dispatch"
+  ],
+  "crons": [],
+  "concurrency_wf": {
+   "group": "reproc-ndc-focus",
+   "cancel-in-progress": false
+  },
+  "jobs": {
+   "reproc": {
+    "runs_on": "ubuntu-latest",
+    "timeout": 340,
+    "timeout_pasos": [
+     330
+    ],
+    "concurrency": null,
+    "max_parallel": null
+   }
+  },
+  "acciones": [
+   "actions/checkout@v5",
+   "actions/setup-python@v6"
+  ],
+  "secrets": [
+   "EARTHDATA_PASSWORD",
+   "EARTHDATA_TOKEN",
+   "EARTHDATA_USERNAME"
+  ],
+  "hace_push": true,
+  "usa_par_vencido": true
+ },
+ {
+  "archivo": "reproc-s124-villarrica-op-ab.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "workflow_dispatch"
+  ],
+  "crons": [],
+  "concurrency_wf": {
+   "group": "reproc-villarrica-op-ab",
+   "cancel-in-progress": false
+  },
+  "jobs": {
+   "plan": {
+    "runs_on": "ubuntu-latest",
+    "timeout": null,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": null
+   },
+   "reproc": {
+    "runs_on": "ubuntu-latest",
+    "timeout": 355,
+    "timeout_pasos": [
+     350
+    ],
+    "concurrency": null,
+    "max_parallel": 8
+   },
+   "merge": {
+    "runs_on": "ubuntu-latest",
+    "timeout": null,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": null
+   }
+  },
+  "acciones": [
+   "actions/checkout@v5",
+   "actions/download-artifact@v4",
+   "actions/setup-python@v6",
+   "actions/upload-artifact@v4"
+  ],
+  "secrets": [
+   "EARTHDATA_PASSWORD",
+   "EARTHDATA_TOKEN",
+   "EARTHDATA_USERNAME"
+  ],
+  "hace_push": true,
+  "usa_par_vencido": true
+ },
+ {
+  "archivo": "reproc-s129-ab-fondos.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "workflow_dispatch"
+  ],
+  "crons": [],
+  "concurrency_wf": null,
+  "jobs": {
+   "reproc": {
+    "runs_on": "ubuntu-latest",
+    "timeout": 350,
+    "timeout_pasos": [
+     330
+    ],
+    "concurrency": null,
+    "max_parallel": 8
+   }
+  },
+  "acciones": [
+   "actions/checkout@v4",
+   "actions/setup-python@v5",
+   "actions/upload-artifact@v4"
+  ],
+  "secrets": [
+   "EARTHDATA_PASSWORD",
+   "EARTHDATA_TOKEN",
+   "EARTHDATA_USERNAME"
+  ],
+  "hace_push": false,
+  "usa_par_vencido": true
+ },
+ {
+  "archivo": "reproc-s130-d18-roi1.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "workflow_dispatch"
+  ],
+  "crons": [],
+  "concurrency_wf": null,
+  "jobs": {
+   "reproc": {
+    "runs_on": "ubuntu-latest",
+    "timeout": 350,
+    "timeout_pasos": [
+     330
+    ],
+    "concurrency": null,
+    "max_parallel": 8
+   }
+  },
+  "acciones": [
+   "actions/checkout@v4",
+   "actions/setup-python@v5",
+   "actions/upload-artifact@v4"
+  ],
+  "secrets": [
+   "EARTHDATA_PASSWORD",
+   "EARTHDATA_TOKEN",
+   "EARTHDATA_USERNAME"
+  ],
+  "hace_push": false,
+  "usa_par_vencido": true
+ },
+ {
+  "archivo": "reproc-s133-area-ab.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "workflow_dispatch"
+  ],
+  "crons": [],
+  "concurrency_wf": null,
+  "jobs": {
+   "reproc": {
+    "runs_on": "ubuntu-latest",
+    "timeout": 320,
+    "timeout_pasos": [
+     300
+    ],
+    "concurrency": null,
+    "max_parallel": 8
+   }
+  },
+  "acciones": [
+   "actions/checkout@v4",
+   "actions/setup-python@v5",
+   "actions/upload-artifact@v4"
+  ],
+  "secrets": [
+   "EARTHDATA_PASSWORD",
+   "EARTHDATA_TOKEN",
+   "EARTHDATA_USERNAME"
+  ],
+  "hace_push": false,
+  "usa_par_vencido": true
+ },
+ {
+  "archivo": "reproc-s133-b22-ab.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "workflow_dispatch"
+  ],
+  "crons": [],
+  "concurrency_wf": null,
+  "jobs": {
+   "reproc": {
+    "runs_on": "ubuntu-latest",
+    "timeout": 130,
+    "timeout_pasos": [
+     120
+    ],
+    "concurrency": null,
+    "max_parallel": 1
+   }
+  },
+  "acciones": [
+   "actions/checkout@v4",
+   "actions/setup-python@v5",
+   "actions/upload-artifact@v4"
+  ],
+  "secrets": [
+   "EARTHDATA_PASSWORD",
+   "EARTHDATA_TOKEN",
+   "EARTHDATA_USERNAME"
+  ],
+  "hace_push": false,
+  "usa_par_vencido": true
+ },
+ {
+  "archivo": "reproc-s135-ab-d1d2.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "workflow_dispatch"
+  ],
+  "crons": [],
+  "concurrency_wf": null,
+  "jobs": {
+   "reproc": {
+    "runs_on": "ubuntu-latest",
+    "timeout": 350,
+    "timeout_pasos": [
+     330
+    ],
+    "concurrency": null,
+    "max_parallel": 6
+   }
+  },
+  "acciones": [
+   "actions/checkout@v4",
+   "actions/setup-python@v5",
+   "actions/upload-artifact@v4"
+  ],
+  "secrets": [
+   "EARTHDATA_PASSWORD",
+   "EARTHDATA_TOKEN",
+   "EARTHDATA_USERNAME"
+  ],
+  "hace_push": false,
+  "usa_par_vencido": true
+ },
+ {
+  "archivo": "reproc-s143-ab-d22d25.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "workflow_dispatch"
+  ],
+  "crons": [],
+  "concurrency_wf": null,
+  "jobs": {
+   "reproc": {
+    "runs_on": "ubuntu-latest",
+    "timeout": 350,
+    "timeout_pasos": [
+     330
+    ],
+    "concurrency": null,
+    "max_parallel": 6
+   }
+  },
+  "acciones": [
+   "actions/checkout@v4",
+   "actions/setup-python@v5",
+   "actions/upload-artifact@v4"
+  ],
+  "secrets": [
+   "EARTHDATA_PASSWORD",
+   "EARTHDATA_TOKEN",
+   "EARTHDATA_USERNAME"
+  ],
+  "hace_push": false,
+  "usa_par_vencido": true
+ },
+ {
+  "archivo": "reproc-s146-ab-sin-test1.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "workflow_dispatch"
+  ],
+  "crons": [],
+  "concurrency_wf": {
+   "group": "s146-ab-sin-test1",
+   "cancel-in-progress": false
+  },
+  "jobs": {
+   "plan": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": null,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": null
+   },
+   "reproc": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 200,
+    "timeout_pasos": [
+     170
+    ],
+    "concurrency": null,
+    "max_parallel": 6
+   },
+   "recolectar": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 30,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": null
+   }
+  },
+  "acciones": [
+   "actions/checkout@v4",
+   "actions/download-artifact@v4",
+   "actions/setup-python@v5",
+   "actions/upload-artifact@v4"
+  ],
+  "secrets": [
+   "EARTHDATA_TOKEN"
+  ],
+  "hace_push": true,
+  "usa_par_vencido": true
+ },
+ {
+  "archivo": "reproc-s151-ab-caja.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "workflow_dispatch"
+  ],
+  "crons": [],
+  "concurrency_wf": {
+   "group": "s151-ab-caja",
+   "cancel-in-progress": false
+  },
+  "jobs": {
+   "reproc": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 330,
+    "timeout_pasos": [
+     300
+    ],
+    "concurrency": null,
+    "max_parallel": 6
+   },
+   "recolectar": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 30,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": null
+   }
+  },
+  "acciones": [
+   "actions/checkout@v4",
+   "actions/download-artifact@v4",
+   "actions/setup-python@v5",
+   "actions/upload-artifact@v4"
+  ],
+  "secrets": [
+   "EARTHDATA_TOKEN"
+  ],
+  "hace_push": true,
+  "usa_par_vencido": true
+ },
+ {
+  "archivo": "reproc-s151-ab-diurno.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "workflow_dispatch"
+  ],
+  "crons": [],
+  "concurrency_wf": {
+   "group": "s151-ab-diurno",
+   "cancel-in-progress": false
+  },
+  "jobs": {
+   "reproc": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 330,
+    "timeout_pasos": [
+     300
+    ],
+    "concurrency": null,
+    "max_parallel": 3
+   },
+   "recolectar": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 30,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": null
+   }
+  },
+  "acciones": [
+   "actions/checkout@v4",
+   "actions/download-artifact@v4",
+   "actions/setup-python@v5",
+   "actions/upload-artifact@v4"
+  ],
+  "secrets": [
+   "EARTHDATA_TOKEN"
+  ],
+  "hace_push": true,
+  "usa_par_vencido": true
+ },
+ {
+  "archivo": "reproc-s190-ab-diurno-via.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "workflow_dispatch"
+  ],
+  "crons": [],
+  "concurrency_wf": {
+   "group": "s190-ab-diurno-via",
+   "cancel-in-progress": false
+  },
+  "jobs": {
+   "reproc": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 330,
+    "timeout_pasos": [
+     300
+    ],
+    "concurrency": null,
+    "max_parallel": 3
+   },
+   "recolectar": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 30,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": null
+   }
+  },
+  "acciones": [
+   "actions/checkout@v4",
+   "actions/download-artifact@v4",
+   "actions/setup-python@v5",
+   "actions/upload-artifact@v4"
+  ],
+  "secrets": [
+   "EARTHDATA_TOKEN"
+  ],
+  "hace_push": true,
+  "usa_par_vencido": true
+ },
+ {
+  "archivo": "reproc-s195-lab-barrido.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "workflow_dispatch"
+  ],
+  "crons": [],
+  "concurrency_wf": {
+   "group": "s195-lab-barrido",
+   "cancel-in-progress": false
+  },
+  "jobs": {
+   "plan": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": null,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": null
+   },
+   "reproc": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 200,
+    "timeout_pasos": [
+     170
+    ],
+    "concurrency": null,
+    "max_parallel": 6
+   },
+   "recolectar": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 30,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": null
+   }
+  },
+  "acciones": [
+   "actions/checkout@v4",
+   "actions/download-artifact@v4",
+   "actions/setup-python@v5",
+   "actions/upload-artifact@v4"
+  ],
+  "secrets": [
+   "EARTHDATA_TOKEN"
+  ],
+  "hace_push": true,
+  "usa_par_vencido": false
+ },
+ {
+  "archivo": "reproc-s196-lab-piso.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "workflow_dispatch"
+  ],
+  "crons": [],
+  "concurrency_wf": {
+   "group": "s196-lab-piso",
+   "cancel-in-progress": false
+  },
+  "jobs": {
+   "plan": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": null,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": null
+   },
+   "reproc": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 200,
+    "timeout_pasos": [
+     170
+    ],
+    "concurrency": null,
+    "max_parallel": 6
+   },
+   "recolectar": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 30,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": null
+   }
+  },
+  "acciones": [
+   "actions/checkout@v4",
+   "actions/download-artifact@v4",
+   "actions/setup-python@v5",
+   "actions/upload-artifact@v4"
+  ],
+  "secrets": [
+   "EARTHDATA_TOKEN"
+  ],
+  "hace_push": true,
+  "usa_par_vencido": false
+ },
+ {
+  "archivo": "reproc-watchdog.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "schedule",
+   "workflow_dispatch"
+  ],
+  "crons": [
+   "20 * * * *"
+  ],
+  "concurrency_wf": {
+   "group": "reproc-watchdog",
+   "cancel-in-progress": false
+  },
+  "jobs": {
+   "vigilar": {
+    "runs_on": "ubuntu-latest",
+    "timeout": 10,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": null
+   }
+  },
+  "acciones": [
+   "actions/github-script@v7"
+  ],
+  "secrets": [],
+  "hace_push": false,
+  "usa_par_vencido": false
+ },
+ {
+  "archivo": "s173-cenit-modis.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "workflow_dispatch"
+  ],
+  "crons": [],
+  "concurrency_wf": {
+   "group": "s173-cenit-modis",
+   "cancel-in-progress": false
+  },
+  "jobs": {
+   "ablacion": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 90,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": null
+   }
+  },
+  "acciones": [
+   "actions/checkout@v5",
+   "actions/setup-python@v6",
+   "actions/upload-artifact@v4"
+  ],
+  "secrets": [
+   "EARTHDATA_TOKEN"
+  ],
+  "hace_push": false,
+  "usa_par_vencido": false
+ },
+ {
+  "archivo": "sombra-34.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "schedule",
+   "workflow_dispatch"
+  ],
+  "crons": [
+   "7 13 * * *"
+  ],
+  "concurrency_wf": {
+   "group": "sombra-34",
+   "cancel-in-progress": false
+  },
+  "jobs": {
+   "process": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 100,
+    "timeout_pasos": [
+     75
+    ],
+    "concurrency": null,
+    "max_parallel": 8
+   }
+  },
+  "acciones": [
+   "actions/checkout@v5",
+   "actions/setup-python@v6",
+   "actions/upload-artifact@v4"
+  ],
+  "secrets": [
+   "EARTHDATA_TOKEN"
+  ],
+  "hace_push": true,
+  "usa_par_vencido": false
+ },
+ {
+  "archivo": "sombra-codigo-mirova.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "schedule",
+   "workflow_dispatch"
+  ],
+  "crons": [
+   "0 15 * * *"
+  ],
+  "concurrency_wf": {
+   "group": "sombra-codigo-mirova",
+   "cancel-in-progress": false
+  },
+  "jobs": {
+   "process": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 100,
+    "timeout_pasos": [
+     75
+    ],
+    "concurrency": null,
+    "max_parallel": 4
+   }
+  },
+  "acciones": [
+   "actions/checkout@v5",
+   "actions/setup-python@v6",
+   "actions/upload-artifact@v4"
+  ],
+  "secrets": [
+   "EARTHDATA_TOKEN"
+  ],
+  "hace_push": true,
+  "usa_par_vencido": false
+ },
+ {
+  "archivo": "sync-mirova-csv.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "schedule",
+   "workflow_dispatch"
+  ],
+  "crons": [
+   "12 * * * *"
+  ],
+  "concurrency_wf": {
+   "group": "push-main",
+   "cancel-in-progress": false
+  },
+  "jobs": {
+   "sync": {
+    "runs_on": "ubuntu-latest",
+    "timeout": null,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": null
+   }
+  },
+  "acciones": [
+   "actions/checkout@v5",
+   "actions/setup-python@v6"
+  ],
+  "secrets": [],
+  "hace_push": true,
+  "usa_par_vencido": false
+ },
+ {
+  "archivo": "tests.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "pull_request",
+   "push",
+   "workflow_dispatch"
+  ],
+  "crons": [],
+  "concurrency_wf": {
+   "group": "tests-${{ github.ref }}",
+   "cancel-in-progress": true
+  },
+  "jobs": {
+   "pytest": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 30,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": null
+   },
+   "bateria-v750a": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 40,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": null
+   }
+  },
+  "acciones": [
+   "actions/checkout@v5",
+   "actions/setup-python@v6"
+  ],
+  "secrets": [],
+  "hace_push": false,
+  "usa_par_vencido": false
+ },
+ {
+  "archivo": "vigilancia-guardia-modis.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "schedule",
+   "workflow_dispatch",
+   "workflow_run"
+  ],
+  "crons": [
+   "45 22 * * *"
+  ],
+  "concurrency_wf": {
+   "group": "vigilancia-guardia-modis",
+   "cancel-in-progress": false
+  },
+  "jobs": {
+   "vigilar": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 30,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": null
+   }
+  },
+  "acciones": [
+   "actions/checkout@v5",
+   "actions/setup-python@v6"
+  ],
+  "secrets": [],
+  "hace_push": true,
+  "usa_par_vencido": false
+ },
+ {
+  "archivo": "vigilancia-guardia-viirs.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "schedule",
+   "workflow_dispatch",
+   "workflow_run"
+  ],
+  "crons": [
+   "55 22 * * *"
+  ],
+  "concurrency_wf": {
+   "group": "vigilancia-guardia-viirs",
+   "cancel-in-progress": false
+  },
+  "jobs": {
+   "vigilar": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 30,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": 1
+   }
+  },
+  "acciones": [
+   "actions/checkout@v5",
+   "actions/setup-python@v6"
+  ],
+  "secrets": [],
+  "hace_push": true,
+  "usa_par_vencido": false
+ },
+ {
+  "archivo": "vigilancia-sombra-34.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "schedule",
+   "workflow_dispatch"
+  ],
+  "crons": [
+   "27 23 * * *"
+  ],
+  "concurrency_wf": {
+   "group": "vigilancia-sombra-34",
+   "cancel-in-progress": false
+  },
+  "jobs": {
+   "vigilar": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 15,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": null
+   }
+  },
+  "acciones": [
+   "actions/checkout@v5",
+   "actions/setup-python@v6"
+  ],
+  "secrets": [],
+  "hace_push": false,
+  "usa_par_vencido": false
+ },
+ {
+  "archivo": "vigilancia-sombra.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "workflow_dispatch"
+  ],
+  "crons": [],
+  "concurrency_wf": {
+   "group": "vigilancia-sombra",
+   "cancel-in-progress": false
+  },
+  "jobs": {
+   "vigilar": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 30,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": null
+   }
+  },
+  "acciones": [
+   "actions/checkout@v5",
+   "actions/setup-python@v6"
+  ],
+  "secrets": [],
+  "hace_push": true,
+  "usa_par_vencido": false
+ },
+ {
+  "archivo": "vigilar-osf-mirova.yml",
+  "on_sin_comillas": false,
+  "disparadores": [
+   "schedule",
+   "workflow_dispatch"
+  ],
+  "crons": [
+   "15 10 * * 3"
+  ],
+  "concurrency_wf": {
+   "group": "vigilar-osf-mirova",
+   "cancel-in-progress": false
+  },
+  "jobs": {
+   "vigilar": {
+    "runs_on": "ubuntu-24.04",
+    "timeout": 15,
+    "timeout_pasos": [],
+    "concurrency": null,
+    "max_parallel": null
+   }
+  },
+  "acciones": [
+   "actions/checkout@v5",
+   "actions/setup-python@v6"
+  ],
+  "secrets": [],
+  "hace_push": false,
+  "usa_par_vencido": false
+ }
+]

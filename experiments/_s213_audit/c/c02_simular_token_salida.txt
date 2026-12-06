@@ -1,0 +1,12 @@
+hoy (2026-12-06 11:00)                                  -> {'estado': 'ok', 'vence_utc': '2027-01-22T23:03+00:00', 'dias_restantes': 47.5}
+2027-01-12 23:04 (10 días antes)                        -> {'estado': 'renovar', 'vence_utc': '2027-01-22T23:03+00:00', 'dias_restantes': 10.0}
+2027-01-12 22:00 (10,04 días antes)                     -> {'estado': 'ok', 'vence_utc': '2027-01-22T23:03+00:00', 'dias_restantes': 10.0}
+2027-01-23 00:00 (día después)                          -> {'estado': 'vencido', 'vence_utc': '2027-01-22T23:03+00:00', 'dias_restantes': -0.0}
+secret ausente                                          -> {'estado': 'desconocido', 'vence_utc': None, 'dias_restantes': None}
+token opaco (no JWT, p. ej. si NASA cambia el formato)  -> {'estado': 'desconocido', 'vence_utc': None, 'dias_restantes': None}
+JWT sin campo exp                                       -> {'estado': 'desconocido', 'vence_utc': None, 'dias_restantes': None}
+control positivo exp a 30 días                          -> {'estado': 'ok', 'vence_utc': '2027-01-05T00:00+00:00', 'dias_restantes': 30.0}
+control positivo exp hace 1 día                         -> {'estado': 'vencido', 'vence_utc': '2026-12-05T00:00+00:00', 'dias_restantes': -1.0}
+
+Qué hace el paso del issue con cada estado (nrt-healthcheck.yml l. 389-391 en la base):
+  desconocido -> 'sin issue', exit 0 (sólo una línea en el resumen del job)

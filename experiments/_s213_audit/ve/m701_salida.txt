@@ -1,0 +1,138 @@
+# m701: simulación de git revert -m 1 sobre main e956bd923 con git merge-tree (sin tocar árbol ni índice; objetos nuevos a D:/vrp-trabajo/temporales/s213-audit/ve/objs)
+# Q1: si el revert chocara, merge-tree lo vería (control positivo abajo: revert de un PR al que se le toca la misma línea)
+# Q2: instrumento muerto devolvería código 0 sin lista; se imprime exit code y cuenta de archivos
+== MODIS_934 merge=499935c37 rc=1
+CLAUDE.md
+docs/FICHA_SDA_VRP_CHILE.md
+docs/MIROVA_DIVERGENCES.md
+docs/MISSION.md
+experiments/_s171_modd_adopcion/REGLA_REVERSION_MODD_BORRADOR.md
+scripts/revisar_errores_modis_nrt.py
+tests/arnes_sintetico_s142.py
+tests/produccion_pre_k.py
+tests/test_experimental_congelado_s150.py
+tests/test_guard_adopcion_k_s153.py
+tests/test_guard_modis_codigo_mirova_encendido_s172.py
+tests/test_revisar_errores_modis_nrt_s173.py
+tests/test_sombra_codigo_mirova_s167.py
+Auto-merging .github/workflows/nrt.yml
+CONFLICT (content): Merge conflict in .github/workflows/nrt.yml
+Auto-merging .github/workflows/vigilancia-guardia-modis.yml
+Auto-merging CLAUDE.md
+CONFLICT (content): Merge conflict in CLAUDE.md
+Auto-merging docs/FICHA_SDA_VRP_CHILE.md
+CONFLICT (content): Merge conflict in docs/FICHA_SDA_VRP_CHILE.md
+Auto-merging docs/MIROVA_DIVERGENCES.md
+CONFLICT (content): Merge conflict in docs/MIROVA_DIVERGENCES.md
+Auto-merging docs/MISSION.md
+CONFLICT (content): Merge conflict in docs/MISSION.md
+CONFLICT (modify/delete): experiments/_s171_modd_adopcion/REGLA_REVERSION_MODD_BORRADOR.md deleted in 499935c37^1 and modified in e956bd92364a2f460b7097304c1cad1003b9fc8d.  Version e956bd92364a2f460b7097304c1cad1003b9fc8d of experiments/_s171_modd_adopcion/REGLA_REVERSION_MODD_BORRADOR.md left in tree.
+Auto-merging experiments/_s171_modd_adopcion/sombra_pasadas_juzgadas_modis.json
+Auto-merging pipeline/process_modis.py
+Auto-merging pipeline/profiles/mirova_equivalent.yaml
+CONFLICT (modify/delete): scripts/revisar_errores_modis_nrt.py deleted in 499935c37^1 and modified in e956bd92364a2f460b7097304c1cad1003b9fc8d.  Version e956bd92364a2f460b7097304c1cad1003b9fc8d of scripts/revisar_errores_modis_nrt.py left in tree.
+Auto-merging scripts/revisar_guardia_modis.py
+Auto-merging scripts/vigilancia_guardia_modis.py
+Auto-merging tests/arnes_sintetico_s142.py
+CONFLICT (content): Merge conflict in tests/arnes_sintetico_s142.py
+Auto-merging tests/produccion_pre_k.py
+CONFLICT (content): Merge conflict in tests/produccion_pre_k.py
+Auto-merging tests/test_experimental_congelado_s150.py
+CONFLICT (content): Merge conflict in tests/test_experimental_congelado_s150.py
+Auto-merging tests/test_guard_adopcion_k_s153.py
+CONFLICT (content): Merge conflict in tests/test_guard_adopcion_k_s153.py
+CONFLICT (modify/delete): tests/test_guard_modis_codigo_mirova_encendido_s172.py deleted in 499935c37^1 and modified in e956bd92364a2f460b7097304c1cad1003b9fc8d.  Version e956bd92364a2f460b7097304c1cad1003b9fc8d of tests/test_guard_modis_codigo_mirova_encendido_s172.py left in tree.
+conflictos_archivos=0
+== V375_974 merge=e23054dcb rc=1
+docs/FICHA_SDA_VRP_CHILE.md
+docs/MIROVA_DIVERGENCES.md
+docs/MISSION.md
+tests/produccion_pre_k.py
+tests/test_experimental_congelado_s150.py
+tests/test_guard_adopcion_k_s153.py
+tests/test_guard_modis_codigo_mirova_encendido_s172.py
+tests/test_guard_v375_codigo_mirova_encendido_s177.py
+tests/test_guardia_k_modis_s172.py
+tests/test_guardia_k_viirs_s176.py
+tests/test_sombra_codigo_mirova_s167.py
+tests/test_vigilancia_guardia_viirs_s176.py
+Auto-merging CLAUDE.md
+CONFLICT (content): Merge conflict in CLAUDE.md
+Auto-merging docs/FICHA_SDA_VRP_CHILE.md
+CONFLICT (content): Merge conflict in docs/FICHA_SDA_VRP_CHILE.md
+Auto-merging docs/MIROVA_DIVERGENCES.md
+CONFLICT (content): Merge conflict in docs/MIROVA_DIVERGENCES.md
+Auto-merging docs/MISSION.md
+CONFLICT (content): Merge conflict in docs/MISSION.md
+Auto-merging pipeline/process_viirs.py
+Auto-merging pipeline/profiles/_s146_ab_control.yaml
+Auto-merging pipeline/profiles/experimental.yaml
+Auto-merging pipeline/profiles/experimental_ndc_focus.yaml
+Auto-merging pipeline/profiles/guardia_k_modis.yaml
+Auto-merging pipeline/profiles/mirova_equivalent.yaml
+Auto-merging tests/arnes_sintetico_s142.py
+Auto-merging tests/produccion_pre_k.py
+CONFLICT (content): Merge conflict in tests/produccion_pre_k.py
+Auto-merging tests/test_experimental_congelado_s150.py
+CONFLICT (content): Merge conflict in tests/test_experimental_congelado_s150.py
+Auto-merging tests/test_guard_adopcion_k_s153.py
+CONFLICT (content): Merge conflict in tests/test_guard_adopcion_k_s153.py
+Auto-merging tests/test_guard_modis_codigo_mirova_encendido_s172.py
+CONFLICT (content): Merge conflict in tests/test_guard_modis_codigo_mirova_encendido_s172.py
+CONFLICT (modify/delete): tests/test_guard_v375_codigo_mirova_encendido_s177.py deleted in e23054dcb^1 and modified in e956bd92364a2f460b7097304c1cad1003b9fc8d.  Version e956bd92364a2f460b7097304c1cad1003b9fc8d of tests/test_guard_v375_codigo_mirova_encendido_s177.py left in tree.
+Auto-merging tests/test_guardia_k_modis_s172.py
+CONFLICT (content): Merge conflict in tests/test_guardia_k_modis_s172.py
+Auto-merging tests/test_guardia_k_viirs_s176.py
+CONFLICT (content): Merge conflict in tests/test_guardia_k_viirs_s176.py
+conflictos_archivos=0
+== V750_983 merge=9a6cf976d rc=1
+docs/FICHA_SDA_VRP_CHILE.md
+docs/MIROVA_DIVERGENCES.md
+docs/MISSION.md
+tests/produccion_pre_k.py
+tests/test_experimental_congelado_s150.py
+tests/test_guard_adopcion_k_s153.py
+tests/test_guard_v750_codigo_mirova_encendido_s177.py
+tests/test_guardia_k_modis_s172.py
+tests/test_sombra_codigo_mirova_s167.py
+Auto-merging CLAUDE.md
+CONFLICT (content): Merge conflict in CLAUDE.md
+Auto-merging docs/FICHA_SDA_VRP_CHILE.md
+CONFLICT (content): Merge conflict in docs/FICHA_SDA_VRP_CHILE.md
+Auto-merging docs/MIROVA_DIVERGENCES.md
+CONFLICT (content): Merge conflict in docs/MIROVA_DIVERGENCES.md
+Auto-merging docs/MISSION.md
+CONFLICT (content): Merge conflict in docs/MISSION.md
+Auto-merging pipeline/process_viirs_mod.py
+Auto-merging pipeline/profiles/_s146_ab_control.yaml
+Auto-merging pipeline/profiles/experimental.yaml
+Auto-merging pipeline/profiles/experimental_ndc_focus.yaml
+Auto-merging pipeline/profiles/guardia_k_modis.yaml
+Auto-merging pipeline/profiles/mirova_equivalent.yaml
+Auto-merging tests/produccion_pre_k.py
+CONFLICT (content): Merge conflict in tests/produccion_pre_k.py
+Auto-merging tests/test_experimental_congelado_s150.py
+CONFLICT (content): Merge conflict in tests/test_experimental_congelado_s150.py
+Auto-merging tests/test_guard_adopcion_k_s153.py
+CONFLICT (content): Merge conflict in tests/test_guard_adopcion_k_s153.py
+Auto-merging tests/test_guard_modis_codigo_mirova_encendido_s172.py
+CONFLICT (modify/delete): tests/test_guard_v750_codigo_mirova_encendido_s177.py deleted in 9a6cf976d^1 and modified in e956bd92364a2f460b7097304c1cad1003b9fc8d.  Version e956bd92364a2f460b7097304c1cad1003b9fc8d of tests/test_guard_v750_codigo_mirova_encendido_s177.py left in tree.
+Auto-merging tests/test_guardia_k_modis_s172.py
+CONFLICT (content): Merge conflict in tests/test_guardia_k_modis_s172.py
+Auto-merging tests/test_guardia_k_viirs_s176.py
+Auto-merging tests/test_sombra_codigo_mirova_s167.py
+CONFLICT (content): Merge conflict in tests/test_sombra_codigo_mirova_s167.py
+Auto-merging tests/test_vigilancia_guardia_viirs_s176.py
+conflictos_archivos=0
+MODIS_934: 14 lineas CONFLICT; archivos distintos: 11
+V375_974: 13 lineas CONFLICT; archivos distintos: 13
+V750_983: 10 lineas CONFLICT; archivos distintos: 10
+MODIS tree=0d82444580a89e82989987229aa2d3708acfac37 -> flag tras revert (con conflictos en otros archivos):
+   antes (e956bd923):
+38:  enable_modis_codigo_mirova: true
+V375 tree=bf4429199e5593b688836c08775fd1e646932a91 -> flag tras revert (con conflictos en otros archivos):
+   antes (e956bd923):
+58:  enable_v375_codigo_mirova: true
+V750 tree=cdc3252f46bace6b448409dc5030a35b95b272ea -> flag tras revert (con conflictos en otros archivos):
+   antes (e956bd923):
+88:  enable_v750_codigo_mirova: true

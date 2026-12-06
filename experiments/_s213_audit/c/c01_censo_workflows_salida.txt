@@ -1,0 +1,56 @@
+workflows: 65  con error de YAML: 0
+con schedule: 18
+on sin comillas (Norway): []
+
+== crons
+audit-weekly.yml: ['0 9 * * 1'] conc={'group': 'audit-weekly', 'cancel-in-progress': False} push=True jobs={'audit': (45, [25], 'ubuntu-latest')}
+barrido-huecos.yml: ['43 20 * * 0'] conc={'group': 'barrido-huecos', 'cancel-in-progress': False} push=True jobs={'process': (80, [60], 'ubuntu-24.04')}
+comparacion-via-k.yml: ['25 23 * * *'] conc={'group': 'comparacion-via-k', 'cancel-in-progress': False} push=True jobs={'comparar': (30, [], 'ubuntu-24.04')}
+guardia-k-modis.yml: ['40 17 * * *'] conc={'group': 'guardia-k-modis', 'cancel-in-progress': False} push=True jobs={'process': (100, [75], 'ubuntu-24.04')}
+guardia-k-viirs.yml: ['35 19 * * *'] conc={'group': 'guardia-k-viirs', 'cancel-in-progress': False} push=True jobs={'process': (100, [75], 'ubuntu-24.04')}
+nrt-healthcheck.yml: ['0 12 * * *'] conc=None push=False jobs={'healthcheck': (10, [], 'ubuntu-latest')}
+nrt-monitor.yml: ['30 */6 * * *'] conc=None push=False jobs={'check': (5, [], 'ubuntu-latest')}
+nrt-retry.yml: ['30 1-23/2 * * *'] conc=None push=False jobs={'check-and-retry': (15, [], 'ubuntu-latest')}
+nrt.yml: ['0 */2 * * *'] conc={'group': 'push-main', 'cancel-in-progress': False} push=True jobs={'process': (80, [50, 50], 'ubuntu-24.04')}
+pages-deploy.yml: ['50 */2 * * *'] conc={'group': 'pages', 'cancel-in-progress': True} push=False jobs={'build': (None, [], 'ubuntu-latest'), 'deploy': (None, [], 'ubuntu-latest')}
+reproc-watchdog.yml: ['20 * * * *'] conc={'group': 'reproc-watchdog', 'cancel-in-progress': False} push=False jobs={'vigilar': (10, [], 'ubuntu-latest')}
+sombra-34.yml: ['7 13 * * *'] conc={'group': 'sombra-34', 'cancel-in-progress': False} push=True jobs={'process': (100, [75], 'ubuntu-24.04')}
+sombra-codigo-mirova.yml: ['0 15 * * *'] conc={'group': 'sombra-codigo-mirova', 'cancel-in-progress': False} push=True jobs={'process': (100, [75], 'ubuntu-24.04')}
+sync-mirova-csv.yml: ['12 * * * *'] conc={'group': 'push-main', 'cancel-in-progress': False} push=True jobs={'sync': (None, [], 'ubuntu-latest')}
+vigilancia-guardia-modis.yml: ['45 22 * * *'] conc={'group': 'vigilancia-guardia-modis', 'cancel-in-progress': False} push=True jobs={'vigilar': (30, [], 'ubuntu-24.04')}
+vigilancia-guardia-viirs.yml: ['55 22 * * *'] conc={'group': 'vigilancia-guardia-viirs', 'cancel-in-progress': False} push=True jobs={'vigilar': (30, [], 'ubuntu-24.04')}
+vigilancia-sombra-34.yml: ['27 23 * * *'] conc={'group': 'vigilancia-sombra-34', 'cancel-in-progress': False} push=False jobs={'vigilar': (15, [], 'ubuntu-24.04')}
+vigilar-osf-mirova.yml: ['15 10 * * 3'] conc={'group': 'vigilar-osf-mirova', 'cancel-in-progress': False} push=False jobs={'vigilar': (15, [], 'ubuntu-24.04')}
+
+== acciones (versión) y cuántos workflows las usan
+ 25 actions/checkout@v4
+ 39 actions/checkout@v5
+  1 actions/deploy-pages@v4
+ 13 actions/download-artifact@v4
+  2 actions/github-script@v7
+ 23 actions/setup-python@v5
+ 38 actions/setup-python@v6
+ 44 actions/upload-artifact@v4
+  1 actions/upload-pages-artifact@v3
+
+== runners
+ 64 ubuntu-24.04
+ 33 ubuntu-latest
+
+== jobs sin timeout-minutes (default de GitHub: 360 min)
+  pages-deploy.yml::build crons=['50 */2 * * *']
+  pages-deploy.yml::deploy crons=['50 */2 * * *']
+  probe-s168-modd-f4.yml::plan crons=[]
+  reproc-chunked.yml::plan crons=[]
+  reproc-chunked.yml::merge crons=[]
+  reproc-historia-via.yml::plan crons=[]
+  reproc-retro-paquete.yml::plan crons=[]
+  reproc-s124-villarrica-op-ab.yml::plan crons=[]
+  reproc-s124-villarrica-op-ab.yml::merge crons=[]
+  reproc-s146-ab-sin-test1.yml::plan crons=[]
+  reproc-s195-lab-barrido.yml::plan crons=[]
+  reproc-s196-lab-piso.yml::plan crons=[]
+  sync-mirova-csv.yml::sync crons=['12 * * * *']
+
+== workflows que pasan el par usuario/clave vencido
+['backfill-geometry.yml', 'backfill-tier-a.yml', 'nrt.yml', 'probe-s136-3brazos.yml', 'probe-s136-conformidad-a6.yml', 'probe-s136-conformidad-apendice.yml', 'probe-s137-etapa-apendice.yml', 'probe-s137-sigma-dnti.yml', 'probe-s141-vecinos-v2.yml', 'probe-s141-vecinos.yml', 'probe-s143-12-noches.yml', 'probe-s168-modd-f4.yml', 'reproc-chunked.yml', 'reproc-s120-eq16-villarrica.yml', 'reproc-s121-d12-modis-ab.yml', 'reproc-s124-ndc-focus.yml', 'reproc-s124-villarrica-op-ab.yml', 'reproc-s129-ab-fondos.yml', 'reproc-s130-d18-roi1.yml', 'reproc-s133-area-ab.yml', 'reproc-s133-b22-ab.yml', 'reproc-s135-ab-d1d2.yml', 'reproc-s143-ab-d22d25.yml', 'reproc-s146-ab-sin-test1.yml', 'reproc-s151-ab-caja.yml', 'reproc-s151-ab-diurno.yml', 'reproc-s190-ab-diurno-via.yml']

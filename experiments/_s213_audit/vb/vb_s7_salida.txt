@@ -1,0 +1,78 @@
+## A. flag efectivo ENABLE_DAYTIME_MODIS por perfil (carga real de pipeline.profile, control: perfiles guardia/sombra deben dar False)
+mirova_equivalent DAY_MODIS= True DAY_VIIRS= False
+guardia_k_modis DAY_MODIS= False DAY_VIIRS= False
+guardia_k_viirs DAY_MODIS= False DAY_VIIRS= False
+experimental DAY_MODIS= False DAY_VIIRS= False
+sombra_34 DAY_MODIS= False DAY_VIIRS= False
+sombra_codigo_mirova DAY_MODIS= False DAY_VIIRS= False
+## B. nrt.yml corre --profile mirova_equivalent
+217:          python scripts/run_pipeline.py --profile mirova_equivalent \
+## C. yaml l.539
+539:  enable_daytime_modis: true
+## D. CLAUDE.md l.76
+- MIR sólo nocturno. Bandas: MODIS 21/22 + 31; VIIRS I04/I0
+## E. D27 titulo y l.3176
+## D27: El día no existe: la Tabla 1 diurna (K1 = -0,6, C1 = 0,02, C2 = 15) está escrita y nunca se ejecuta. **DELIBER
+`_select_thresholds` (`process_modis.py:357-380`), `ENABLE_DAYTIME_MODIS = False`, `run_pipeline.py:185-195`, 
+## F. D27: menciones de S193 dentro de D27 (l.3102-3178)
+0
+## G. D23 l.2970-2972
+## D23: El Test 1 (NTI > K1) del paper no es un camino de detección en producción; sus píxeles sólo cuentan si además pasan los Tests 2
+> ⚠️ **S158, código de MIROVA** (`docs/S158_CODIGO_MIROVA_VS_VRP_CHILE.md` §3 punto 1): en VIIRS 750 los píxeles con NTI sobre K1 (-0
+## H. via: l.519, 561-564, 571, 577
+    POR QUÉ las piezas: el Test 1 (NTI > -0,7 de noche) es una alerta directa y además saca esas celdas del fondo
+        u_abs, s1, s2, n1, n2, e1, e2 = -0.7, 10, 5, 0.02, 0.003, 0.01, 0.003
+        u_abs, s1, s2, n1, n2, e1, e2 = -0.5, 15, 15, 0.02, 0.02, 0.02, 0.02
+        absol = nti_roi > u_abs                                      # l. 206
+    mask = ctx1 | absol | p2[0] | p2[1] | p2[2]                      # l. 241-248 (unión de las siete listas)
+## I. ficha l.12,16,21,29(datos personales),37 y encabezado l.4-5
+l.4: > generado por el equipo; los campos legales/institucionales marcados `<completar>` los
+l.5: > debe validar SERNAGEOMIN antes de cualquier publicación. Plantilla: `GUIA_MAESTRA_TRANSPARENCIA_ALGORITMICA.md`.
+l.12: - **Canal de consulta/reclamación:** `<completar: sí/no; vía OVDAS u otra>`
+l.16: - **Más información:** `<enlace institucional>`
+l.21: - **Acto que lo estableció:** `<tipo, número, fecha, enlace>` — Información no disponible.
+l.37: - **Política de privacidad:** No aplica (sin datos personales).
+l.29 contiene "Datos personales": True | ... ?Datos personales?:** **No.**  ?  **?Sens
+## J. cabeceras FICHA en pipeline/*.py (primeras 30 lineas, sin distinguir mayusculas) n=36
+SIN: pipeline/__init__.py (0 lineas)
+SIN: pipeline/anomaly_pixels.py (76 lineas)
+SIN: pipeline/audit_metrics.py (115 lineas)
+SIN: pipeline/clustering.py (247 lineas)
+SIN: pipeline/constants.py (26 lineas)
+SIN: pipeline/detect_tirvolch.py (318 lineas)
+SIN: pipeline/diag_fondo.py (37 lineas)
+SIN: pipeline/geo_utils.py (87 lineas)
+SIN: pipeline/mirova_csv_loader.py (207 lineas)
+SIN: pipeline/product_version.py (43 lineas)
+SIN: pipeline/profile.py (1024 lineas)
+SIN: pipeline/scan_geometry.py (463 lineas)
+SIN: pipeline/vrptir.py (177 lineas)
+## K. cabecera banderas_viirs_l1b l.1
+# FICHA (SDA, CPLT 372): lectura de radiancias del L1B de VIIRS, parte común de la vía «código M
+## L. tests que exigen la cabecera (grep FICHA SDA en tests)
+tests/test_area_geolocalizada_cableada_s133.py
+tests/test_nrt_short_names_modis_s133.py
+## M. via l.3-8
+# Objetivo      : Vía de proceso «código MIROVA» para VIIRS 750 m (M13/M15) y para MODIS (B22 con B21 donde satura,
+#                 B31; S164, MOD-D fase 3): ver el volcán como lo ve MIROVA, interpolado a su grilla fija, con su
+#                 detector, su fondo y su suma. APAGADA por flag en cada sensor (enable_v750_codigo_mirova, S162;
+#                 enable_modis_codigo_mirova, S164); con los flags apagados no corre nada de este archivo.
+#                 ⚠️ S190 (F1M-113): APAGADA es el valor por defecto de profile.py; producción (mirova_equivalent)
+#                 la ENCIENDE en los tres sensores: MODIS desde S172, VIIRS 375 y 750 desde S186 (ficha v1.18 y v1.23 a v1.25).
+## N. guiones largos/medios (regla de Nicolas: 0)
+CLAUDE.md largos=0 medios=0
+docs/FICHA_SDA_VRP_CHILE.md largos=16 medios=1
+docs/MIROVA_DIVERGENCES.md largos=292 medios=14
+## O. store/process_modis importan ENABLE_DAYTIME_MODIS por valor; diurno.py lo lee vivo
+    ENABLE_DAYTIME_MODIS,
+    ENABLE_DAYTIME_MODIS,
+def modis_diurno_habilitado(nombre: str) -> bool:
+    """True si el perfil abre el día para esta plataforma MODIS (ENABLE_DAYTIME_MODIS, valor vivo)."""
+    from pipeline import profile as _perfil
+    return str(nombre).upper().startswith("MODIS") and bool(_perfil.ENABLE_DAYTIME_MODIS)
+## P. docs del loop (fcca5106e) vs main: lineas
+  3821 docs/MIROVA_DIVERGENCES.md
+   211 docs/FICHA_SDA_VRP_CHILE.md
+  3502 ../loop/docs/MIROVA_DIVERGENCES.md
+    69 ../loop/docs/FICHA_SDA_VRP_CHILE.md
+  7603 total

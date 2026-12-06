@@ -1,0 +1,16 @@
+Salidas del navegador interno (https://mendozavolcanic.github.io/VRP-chile/), transcritas de los resultados de javascript_tool de esta sesion, 2026-12-06 12:17 a 12:33 UTC.
+(Transcritas a mano desde el resultado de la herramienta: no las produjo un script guardado; los comandos JS estan descritos abajo y se reproducen pegandolos en la consola.)
+
+[301] status-text="Sistema Operativo", dot "status-dot mon-fresh", title "Peor frescura entre los volcanes Tier A: monitoreado · última pasada hace 6 h". #aviso-cese-plataformas ausente. Tabla de Isluga: ultimas filas MODIS_AQUA 2026-12-05 20:45 y 2026-12-03 21:10, ambas de dia (sol).
+  JS: ({t:document.getElementById('status-text').textContent, aviso: !!document.getElementById('aviso-cese-plataformas')})
+
+[303] Copahue: tarjeta "Sin anomalía"; detalle badge "Sin datos · máx 30 d"; mapa general popup "Copahue  Sin datos  Biobío 🎯 0 · 📍 1 (7d)".
+  Copahue allData.records en 30 d = 295 (284 sin escenaSinDato, 231 nocturnas); lastEventTime=2026-12-06 06:24.
+  Volcanes con nivel 'nd' (popup "Sin datos") y una pasada en las ultimas 48 h: 47 de 53 en VOLCANOES (5 de los 11 Tier A: PlanchonPeteroa, Copahue, Llaima, Villarrica, PuyehueCordonCaulle; 42 preliminares), con includeFarDistance=false.
+  JS: for(const v of VOLCANOES){const d=allData[v.name];const lv=getLevel(latestVRP(d.records,includeFarDistance,v.inner_radius_km??10));const lt=lastEventTime(d.records); ...}
+
+[302] Detecciones de las tarjetas Tier A a las 12:28 UTC (latestDetection): Isluga 05:36 VIIRS_NOAA20 0.39 mirova=false; Lascar 12-05 06:00 VIIRS_NOAA20_750 0.29 mirova=true; Lastarria 06:24 VIIRS_NOAA21 0.05 false; Tupungatito 06:24 VIIRS_NOAA21 0.09 false; NevadosDeChillan 06:24 VIIRS_NOAA21 2.04 false; Chaiten 12-05 06:06 VIIRS_NOAA20 0.05 false.
+  data/mirova/Isluga.json en el sitio: generated_at=2026-12-06T07:27:56Z (visto a las 12:28 UTC), Last-Modified del archivo 12:14:56 GMT.
+  Tarjeta de Nevados de Chillan en vivo 12:32 UTC: "BAJO 2.04 MW VIIRS 375 06-dic 03:24 (Chile)" y debajo ".vc-mirova": "sin publicación de MIROVA en esta pasada".
+
+[304] Simulacion en el sitio: fetch reemplazado para que data/cobertura/VolcanColgado.json nunca resuelva. Resultado: host display="none", texto vacio, CoberturaTablero.fallas()={} (sin aviso de falla), y tras repintar() no hay una segunda peticion (log con una sola llamada "colgado"). Control: VolcanControl (404 real) -> host visible con "⊗ cobertura no disponible", fallas={"VolcanControl":"HTTP 404"}, dos peticiones (reintenta).

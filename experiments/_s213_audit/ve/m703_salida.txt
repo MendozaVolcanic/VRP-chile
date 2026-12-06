@@ -1,0 +1,29 @@
+### BASE
+[VRP profile=mirova_equivalent] anomaly_K=5.0 nsigma_mir=3.0 vent_K=1.0 nti_k1=-0.8 nti_rel=off vent_path=off sensors=MODIS:True V375:True V750:True data_subdir=mirova_equivalent
+........................................................................ [ 69%]
+...............................                                          [100%]
+MUTANTE BASE pytest_exit 0 modulo_mutado D:\vrp-trabajo\temporales\s213-audit\main\pipeline\store.py
+### M_CTRL_baja_de_via_apagado
+FAILED tests/test_store_reemplazo_r8fu101_s209.py::test_standard_k_no_baja_via[geo_distinta]
+FAILED tests/test_store_reemplazo_r8fu101_s209.py::test_standard_k_no_baja_via[sin_mxd03]
+FAILED tests/test_store_reemplazo_r8fu101_s209.py::test_standard_k_no_baja_via[False]
+FAILED tests/test_store_reemplazo_r8fu101_s209.py::test_nrt_no_medido_queda_si_solo_llega_k
+FAILED tests/test_store_reemplazo_r8fu101_s209.py::test_el_rechazo_dice_la_causa
+MUTANTE M_CTRL_baja_de_via_apagado pytest_exit 1 modulo_mutado D:\vrp-trabajo\temporales\s213-audit\main\pipeline\store.py
+### M1_clave_sin_sensor
+FAILED tests/test_store_reemplazo_r8fu101_s209.py::test_sin_alerta_completa_la_no_medida_reemplaza[3-0]
+FAILED tests/test_store_reemplazo_r8fu101_s209.py::test_el_rechazo_dice_la_causa
+FAILED tests/test_first_processed_utc_s150.py::test_el_upgrade_nrt_a_estandar_conserva_la_primera_aparicion
+FAILED tests/test_marca_regimen_s151.py::test_un_reproceso_reescribe_la_marca
+MUTANTE M1_clave_sin_sensor pytest_exit 1 modulo_mutado D:\vrp-trabajo\temporales\s213-audit\main\pipeline\store.py
+### M4_nrt_sobre_nrt
+[VRP profile=mirova_equivalent] anomaly_K=5.0 nsigma_mir=3.0 vent_K=1.0 nti_k1=-0.8 nti_rel=off vent_path=off sensors=MODIS:True V375:True V750:True data_subdir=mirova_equivalent
+........................................................................ [ 69%]
+...............................                                          [100%]
+MUTANTE M4_nrt_sobre_nrt pytest_exit 0 modulo_mutado D:\vrp-trabajo\temporales\s213-audit\main\pipeline\store.py
+### M5_standard_sobre_standard
+  STORE upgrade NRT->standard: 2026-04-10 05:00 VIIRS_NOAA20
+D:\vrp-trabajo\temporales\s213-audit\main\tests\test_store_append_record.py:57: AssertionError: assert ((0.99)) == 0.5
+=========================== short test summary info ===========================
+FAILED tests/test_store_append_record.py::test_append_record_no_duplicate_key
+MUTANTE M5_standard_sobre_standard pytest_exit 1 modulo_mutado D:\vrp-trabajo\temporales\s213-audit\main\pipeline\store.py

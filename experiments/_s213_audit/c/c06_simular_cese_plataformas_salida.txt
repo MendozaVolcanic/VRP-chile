@@ -1,0 +1,35 @@
+records leídos: 76078; último datetime_utc: 2026-12-06 06:30:00+00:00; ventana 72 h
+records por sensor en los últimos 7 días: {'MODIS_AQUA': 134, 'MODIS_TERRA': 55, 'VIIRS_NOAA21': 115, 'VIIRS_NOAA21_750': 121, 'VIIRS_NOAA20': 100, 'VIIRS_NOAA20_750': 103}
+último record por sensor: {'MODIS_AQUA': '2026-12-05 20:45', 'MODIS_TERRA': '2026-12-01 13:10', 'VIIRS_NOAA20': '2026-12-06 05:42', 'VIIRS_NOAA20_750': '2026-12-06 05:42', 'VIIRS_NOAA21': '2026-12-06 06:30', 'VIIRS_NOAA21_750': '2026-12-06 06:30', 'VIIRS_SNPP': '2026-11-01 06:24', 'VIIRS_SNPP_750': '2026-11-01 06:24'}
+
+[base real] ahora=2026-12-06 09:00 -> estado=ok alarmas=[] ceses_confirmados=['Suomi NPP', 'Terra'] pendientes=[]
+   conteo en ventana: {'VIIRS_SNPP': 0, 'VIIRS_SNPP_750': 0, 'VIIRS_NOAA20': 41, 'VIIRS_NOAA20_750': 43, 'VIIRS_NOAA21': 51, 'VIIRS_NOAA21_750': 53, 'MODIS_TERRA': 0, 'MODIS_AQUA': 31}
+
+[Aqua muere el 2026-12-05 00:00, +24 h] ahora=2026-12-06 00:00 -> estado=ok alarmas=[] ceses_confirmados=['Suomi NPP', 'Terra'] pendientes=[]
+   conteo en ventana: {'VIIRS_SNPP': 0, 'VIIRS_SNPP_750': 0, 'VIIRS_NOAA20': 52, 'VIIRS_NOAA20_750': 53, 'VIIRS_NOAA21': 41, 'VIIRS_NOAA21_750': 42, 'MODIS_TERRA': 0, 'MODIS_AQUA': 30}
+
+[Aqua muere el 2026-12-05 00:00, +48 h] ahora=2026-12-07 00:00 -> estado=ok alarmas=[] ceses_confirmados=['Suomi NPP', 'Terra'] pendientes=[]
+   conteo en ventana: {'VIIRS_SNPP': 0, 'VIIRS_SNPP_750': 0, 'VIIRS_NOAA20': 41, 'VIIRS_NOAA20_750': 43, 'VIIRS_NOAA21': 51, 'VIIRS_NOAA21_750': 53, 'MODIS_TERRA': 0, 'MODIS_AQUA': 8}
+
+[Aqua muere el 2026-12-05 00:00, +71 h] ahora=2026-12-07 23:00 -> estado=alarma alarmas=[{'plataforma': 'Aqua', 'sensores': ['MODIS_AQUA']}] ceses_confirmados=['Suomi NPP', 'Terra'] pendientes=[]
+   conteo en ventana: {'VIIRS_SNPP': 0, 'VIIRS_SNPP_750': 0, 'VIIRS_NOAA20': 22, 'VIIRS_NOAA20_750': 23, 'VIIRS_NOAA21': 40, 'VIIRS_NOAA21_750': 42, 'MODIS_TERRA': 0, 'MODIS_AQUA': 0}
+
+[Aqua muere el 2026-12-05 00:00, +73 h] ahora=2026-12-08 01:00 -> estado=alarma alarmas=[{'plataforma': 'Aqua', 'sensores': ['MODIS_AQUA']}] ceses_confirmados=['Suomi NPP', 'Terra'] pendientes=[]
+   conteo en ventana: {'VIIRS_SNPP': 0, 'VIIRS_SNPP_750': 0, 'VIIRS_NOAA20': 22, 'VIIRS_NOAA20_750': 23, 'VIIRS_NOAA21': 40, 'VIIRS_NOAA21_750': 42, 'MODIS_TERRA': 0, 'MODIS_AQUA': 0}
+
+[Aqua pierde sólo las pasadas nocturnas desde el 2026-12-03] ahora=2026-12-06 09:00 -> estado=ok alarmas=[] ceses_confirmados=['Suomi NPP', 'Terra'] pendientes=[]
+   conteo en ventana: {'VIIRS_SNPP': 0, 'VIIRS_SNPP_750': 0, 'VIIRS_NOAA20': 41, 'VIIRS_NOAA20_750': 43, 'VIIRS_NOAA21': 51, 'VIIRS_NOAA21_750': 53, 'MODIS_TERRA': 0, 'MODIS_AQUA': 30}
+
+[NOAA-21 muere el 2026-12-05 00:00, +73 h] ahora=2026-12-08 01:00 -> estado=alarma alarmas=[{'plataforma': 'NOAA-21', 'sensores': ['VIIRS_NOAA21', 'VIIRS_NOAA21_750']}] ceses_confirmados=['Suomi NPP', 'Terra'] pendientes=[]
+   conteo en ventana: {'VIIRS_SNPP': 0, 'VIIRS_SNPP_750': 0, 'VIIRS_NOAA20': 22, 'VIIRS_NOAA20_750': 23, 'VIIRS_NOAA21': 0, 'VIIRS_NOAA21_750': 0, 'MODIS_TERRA': 0, 'MODIS_AQUA': 11}
+
+[Aqua sigue pero con un nombre de sensor desconocido (+73 h)] ahora=2026-12-08 01:00 -> estado=alarma alarmas=[{'plataforma': 'Aqua', 'sensores': ['MODIS_AQUA']}] ceses_confirmados=['Suomi NPP', 'Terra'] pendientes=[]
+   conteo en ventana: {'VIIRS_SNPP': 0, 'VIIRS_SNPP_750': 0, 'VIIRS_NOAA20': 22, 'VIIRS_NOAA20_750': 23, 'VIIRS_NOAA21': 40, 'VIIRS_NOAA21_750': 42, 'MODIS_TERRA': 0, 'MODIS_AQUA': 0}
+
+[todo calla desde el 2026-12-05 (token vencido o NASA caída), +73 h] ahora=2026-12-08 01:00 -> estado=caida_general alarmas=[] ceses_confirmados=[] pendientes=[]
+   conteo en ventana: {'VIIRS_SNPP': 0, 'VIIRS_SNPP_750': 0, 'VIIRS_NOAA20': 0, 'VIIRS_NOAA20_750': 0, 'VIIRS_NOAA21': 0, 'VIIRS_NOAA21_750': 0, 'MODIS_TERRA': 0, 'MODIS_AQUA': 0}
+
+[MODIS entero sin records (Aqua muere), +73 h] ahora=2026-12-08 01:00 -> estado=alarma alarmas=[{'plataforma': 'Aqua', 'sensores': ['MODIS_AQUA']}] ceses_confirmados=['Suomi NPP', 'Terra'] pendientes=[]
+   conteo en ventana: {'VIIRS_SNPP': 0, 'VIIRS_SNPP_750': 0, 'VIIRS_NOAA20': 22, 'VIIRS_NOAA20_750': 23, 'VIIRS_NOAA21': 40, 'VIIRS_NOAA21_750': 42, 'MODIS_TERRA': 0, 'MODIS_AQUA': 0}
+
+CONTROL POSITIVO: OK

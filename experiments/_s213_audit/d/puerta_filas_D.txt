@@ -1,0 +1,308 @@
+### fila 2 [SECUNDARIA] S179:S179-2.1 | AUDIT_S179 | fcca5106e906655bef75194ce1f3429c4a8586dd:docs/AUDIT_S179.md:36
+  texto: Qué posición publica la vía en VIIRS 375 al encender B1: «radiante» (lo que hace hoy el código) o «cercano» (lo que juzgó la retrospectiva) (recomendacion: Antes de «mergea #974», mirar en las imág...
+  estado: con resolucion posterior: Decisión 1, resuelta después de la auditoría (2026-11-11). Se miraron las imágenes de MIROVA de las 5 pasadas, con una lectura ciega de un verifica...
+  asign: C / primero C[\bmerge] (orden EACFGBD); tambien D[mirova,posicion]; §2 tabla de decisiones
+### fila 3 [SECUNDARIA] S179:S179-2.2 | AUDIT_S179 | fcca5106e906655bef75194ce1f3429c4a8586dd:docs/AUDIT_S179.md:37
+  texto: Cambiar el plazo de la reversión pre-autorizada (MODIS §4.6 y VIIRS D3), sellado (recomendacion: Exigir protegidas de al menos dos volcanes, o contar Chillán con tope, además de las 29; es enmienda...
+  estado: con resolucion posterior: Decisión 2, borrador de enmienda (2026-11-11). Medido con verificador: las 29 se juntan con un solo volcán activo también fuera de la erupción (Lás...
+  asign: E / primero E[sellad] (orden EACFGBD); tambien A[rotulo] C[\bplazo\b] D[protegida]; §2 tabla de decisiones
+### fila 4 [SECUNDARIA] S179:S179-2.3 | AUDIT_S179 | fcca5106e906655bef75194ce1f3429c4a8586dd:docs/AUDIT_S179.md:38
+  texto: Hacer antes del merge las cinco condiciones de la regla de VIIRS §5 (prueba en navegador, paso de `nrt.yml`, tiempo del NRT, excepción §12.6, aviso a consumidores) o cambiar la regla (recomendacion...
+  estado: decision de Nicolas al cierre de S179: sin hacer
+  asign: E / primero E[sellad] (orden EACFGBD); tambien C[\.yml\b,\bnrt\b] D[\bvia\b]; §2 tabla de decisiones
+### fila 6 [SIN_FRENTE] S179:S179-2.5 | AUDIT_S179 | fcca5106e906655bef75194ce1f3429c4a8586dd:docs/AUDIT_S179.md:40
+  texto: Mecanismo de reversión (recomendacion: Declarar el apagado del flag como camino principal: el `git revert` del PR B ya choca en 6 archivos sobre main y en 11 con VIIRS adentro, y la regla de MODIS...
+  estado: decision de Nicolas al cierre de S179: sin hacer
+  asign: SIN_FRENTE / ninguna palabra clave calza; §2 tabla de decisiones
+### fila 7 [PRIMARIA] S179:S179-2.6 | AUDIT_S179 | fcca5106e906655bef75194ce1f3429c4a8586dd:docs/AUDIT_S179.md:41
+  texto: Reescribir el plan de reemplazo (#981) antes de ejecutarlo (recomendacion: Fijar el encendido por fecha explícita y no por el mínimo de `processed_utc`, y conservar el nulo de las guardias (o decla...
+  estado: decision de Nicolas al cierre de S179: sin hacer
+  asign: D / primero D[guardia] (orden EACFGBD); §2 tabla de decisiones
+### fila 8 [SECUNDARIA] S179:S179-2.7 | AUDIT_S179 | fcca5106e906655bef75194ce1f3429c4a8586dd:docs/AUDIT_S179.md:42
+  texto: Vigilancia del caso «la vía calla y K también» (recomendacion: Agregar al vigilante diario la comparación directa de cada protegida de MIROVA contra la vía; hoy sólo la ve el audit semanal, hasta 7...
+  estado: decision de Nicolas al cierre de S179: sin hacer
+  asign: C / primero C[vigilancia] (orden EACFGBD); tambien D[mirova,protegida]; §2 tabla de decisiones
+### fila 12 [SECUNDARIA] S179:S179-5.3 | AUDIT_S179 | fcca5106e906655bef75194ce1f3429c4a8586dd:docs/AUDIT_S179.md:139
+  texto: PR #974 y #983: rebasar, re-correr CI y verificador; cuerpo con la regla de posición (VD-03) y con el salto de magnitud esperado por volcán (456).
+  estado: plan por hacer (sobrevive a verificacion)
+  asign: C / primero C[\bci\b,rebasar] (orden EACFGBD); tambien G[magnitud] D[posicion]; §5 para los planes
+### fila 13 [SECUNDARIA] S179:S179-5.4 | AUDIT_S179 | fcca5106e906655bef75194ce1f3429c4a8586dd:docs/AUDIT_S179.md:141
+  texto: Vigilante diario: protegida de MIROVA contra la vía sin pasar por K (402); aviso de MODIS muerto también fuera de la vigilancia de la guardia (410).
+  estado: plan por hacer (sobrevive a verificacion)
+  asign: C / primero C[vigilancia] (orden EACFGBD); tambien D[mirova,protegida]; §5 para los planes
+### fila 14 [PRIMARIA] S179:S179-5.5 | AUDIT_S179 | fcca5106e906655bef75194ce1f3429c4a8586dd:docs/AUDIT_S179.md:143
+  texto: #981: encendido por fecha explícita (553, VD-01); qué pasa con el nulo de las guardias (405, 552); lectura fuera de muestra de los meses reemplazados (554).
+  estado: plan por hacer (sobrevive a verificacion)
+  asign: D / primero D[guardia] (orden EACFGBD); §5 para los planes
+### fila 15 [PRIMARIA] S179:S179-5.6 | AUDIT_S179 | fcca5106e906655bef75194ce1f3429c4a8586dd:docs/AUDIT_S179.md:145
+  texto: Lector de la retrospectiva (para una próxima lectura, no cambia la actual): informar pérdidas sólo OCR de los dos brazos (VD-02, VC-01); correr el sorteo con la vía (503); candado contra un manifie...
+  estado: plan por hacer (sobrevive a verificacion)
+  asign: D / primero D[perdida,\bocr\b,\bvia\b] (orden EACFGBD); §5 para los planes
+### fila 16 [SECUNDARIA] S179:S179-3.sin_verificar | AUDIT_S179 | fcca5106e906655bef75194ce1f3429c4a8586dd:docs/AUDIT_S179.md:112
+  texto: Sin verificar (gravedad 2 o menos fuera del corte del plan §3; se publican con su conteo): A 404, 406 a 409, 411, 413 a 416; B 459, 462, 464 a 466; D 555 a 564. Entre ellos, para leer antes de deci...
+  estado: sin verificar (gravedad 2 o menos, fuera del corte del plan)
+  asign: A / primero A[tablero] (orden EACFGBD); tambien C[\bpages\b] F[\b34\b] D[\bvia\b]; §3 parrafo 'Sin verificar' (no esta en §2 ni §5, pero es lo que quedo sin verificar)
+### fila 17 [SECUNDARIA] R3:F6-104, F6-112, F6-114 (NRT verde sin medir; pasada fallida  | ACTA_R3 | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/ACTA_CIERRE_AUDITORIA_CODEX_2026-11-24.md:41
+  texto: Una caída de NASA dejaba noches sin medir que se veían como noches tranquilas
+  estado: Corregida en main (#1114); falta verla funcionar en Actions y la fila «no medida» por pasada fallida (F6-112)
+  asign: C / primero C[actions,\bnrt\b] (orden EACFGBD); tambien D[perdida]; tabla de acta (grupo abierto)
+### fila 18 [PRIMARIA] R3:F7-318 (D-9 sólo en una lectura) | ACTA_R3 | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/ACTA_CIERRE_AUDITORIA_CODEX_2026-11-24.md:42
+  texto: El conteo de falsas alarmas débiles depende de cómo se lea la regla; las protegidas no cambian
+  estado: Corregida en el banco (#1115) y extendida a la auditoría semanal, la comparación vía/K y la clasificación de la referencia (#1116)
+  asign: D / primero D[protegida,\bvia\b,\bd-9\b] (orden EACFGBD); tabla de acta (grupo abierto)
+### fila 19 [PRIMARIA] R3:F8-107 y F3-102 (escena sin ángulo solar) | ACTA_R3 | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/ACTA_CIERRE_AUDITORIA_CODEX_2026-11-24.md:43
+  texto: Si falta el ángulo del sol, la escena se trata como de día con brillo solar y queda en 0
+  estado: Aceptar con marca: hoy 0 records en ese caso; marcar «sin ángulo» como escena no medida cuando aparezca (toca la vía: A45)
+  asign: D / primero D[\bvia\b] (orden EACFGBD); tabla de acta (grupo abierto)
+### fila 20 [SECUNDARIA] R3:F1V-115 (garantía histórica de saturación sin cierre documen | ACTA_R3 | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/ACTA_CIERRE_AUDITORIA_CODEX_2026-11-24.md:44
+  texto: Que descartar píxeles saturados no pierde alertas está afirmado sin prueba citable
+  estado: Aceptar como límite declarado en la ficha y medirlo cuando haya L1B saturados
+  asign: E / primero E[cierre] (orden EACFGBD); tambien G[saturad|saturacion] B[\bficha\b,documental] D[alerta]; tabla de acta (grupo abierto)
+### fila 21 [SECUNDARIA] R3:R3F3-104 y C2-V201 (23 escenas históricas sin marca «no medi | ACTA_R3 | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/ACTA_CIERRE_AUDITORIA_CODEX_2026-11-24.md:45
+  texto: 23 noches viejas se ven tranquilas aunque el cráter no se pudo mirar; ninguna es protegida
+  estado: Declarar en la ficha y en D36; reprocesar sólo si Nicolás lo pide (A45)
+  asign: B / primero B[\bficha\b] (orden EACFGBD); tambien D[protegida]; tabla de acta (grupo abierto)
+### fila 22 [PRIMARIA] R3:Tres protegidas sin record (corpus) | ACTA_R3 | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/ACTA_CIERRE_AUDITORIA_CODEX_2026-11-24.md:46
+  texto: Tres alertas de MIROVA de las que no tenemos pasada (dos de Láscar 2026-03-11)
+  estado: Aceptar como hueco de gránulos ya documentado; revisar si el barrido de huecos las recupera
+  asign: D / primero D[mirova,protegida,alerta] (orden EACFGBD); tabla de acta (grupo abierto)
+### fila 24 [SECUNDARIA] R3:perdidas aceptadas (linea 31) | ACTA_R3 | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/ACTA_CIERRE_AUDITORIA_CODEX_2026-11-24.md:31
+  texto: En el corpus de 517 protegidas nocturnas, las 24 que no se publican están todas nombradas: 12 por la regla de posición «radiante» (el grupo más radiante está lejos del cráter), 8 por la distancia q...
+  estado: perdidas declaradas y aceptadas
+  asign: G / primero G[\bmw\b] (orden EACFGBD); tambien D[mirova,posicion]; prosa del acta (seccion de perdidas que quedan)
+### fila 25 [SECUNDARIA] R10:R10FX-101 = R10FX-105 (R8FU-106) | ACTA_R10 | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA10_2026-12-03.md:60
+  texto: una juzgada o una pérdida aceptada no caduca si cambia la fila de MIROVA, la versión o el detector
+  estado: ABIERTA; arreglo propuesto (decisión 1)
+  asign: C / primero C[vigilancia] (orden EACFGBD); tambien F[sombra] D[mirova,perdida]; tabla de estado
+### fila 27 [SECUNDARIA] R10:R10FX-106 | ACTA_R10 | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA10_2026-12-03.md:62
+  texto: la sobrepublicación compartida con K no alarma
+  estado: ABIERTA, regla diferencial declarada
+  asign: C / primero C[vigilancia] (orden EACFGBD); tambien D[sobrepublic,guardia]; tabla de estado
+### fila 28 [SECUNDARIA] R10:R10FX-107 | ACTA_R10 | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA10_2026-12-03.md:63
+  texto: la guardia puede quedar verde sin un par posterior al encendido
+  estado: ABIERTA, latente (hay pares reales en los tres sensores)
+  asign: C / primero C[vigilancia] (orden EACFGBD); tambien D[guardia]; tabla de estado
+### fila 29 [SECUNDARIA] R10:R10FX-108 | ACTA_R10 | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA10_2026-12-03.md:64
+  texto: una referencia parcial por volcán pasa las guardas de frescura
+  estado: ABIERTA, latente; arreglo: frescura por volcán y sensor
+  asign: C / primero C[vigilancia] (orden EACFGBD); tambien D[mirova]; tabla de estado
+### fila 30 [SECUNDARIA] R10:decision 1: R10FX-101 y 105 (R8FU-106) | ACTA_R10 | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA10_2026-12-03.md:75
+  texto: R10FX-101 y 105 (R8FU-106): guardar en cada juzgada y pérdida aceptada el VRP y el tipo de MIROVA juzgados, y reabrirla si la fila de hoy los supera (o cambia de tipo)
+  estado: guardar en cada juzgada y pérdida aceptada el VRP y el tipo de MIROVA juzgados, y reabrirla si la fila de hoy los supera (o cambia de tipo)
+  asign: G / primero G[\bvrp\b] (orden EACFGBD); tambien D[mirova,perdida]; fila de decision del acta (puede repetir IDs de la tabla de estado)
+### fila 31 [SIN_FRENTE] R10:decision 2: R10FX-108 | ACTA_R10 | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA10_2026-12-03.md:76
+  texto: R10FX-108: frescura de la referencia por volcán y sensor, no global
+  estado: frescura de la referencia por volcán y sensor, no global
+  asign: SIN_FRENTE / ninguna palabra clave calza; fila de decision del acta (puede repetir IDs de la tabla de estado)
+### fila 34 [SECUNDARIA] R10:g1 R10FX-104 | ACTA_R10 | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA10_2026-12-03.md:66
+  texto: R10FX-104 (OSF sin logs se lee sin novedades; vigilancia científica, no de alertas)
+  estado: gravedad 1, queda en el registro sin accion (deuda declarada)
+  asign: C / primero C[vigilancia] (orden EACFGBD); tambien D[alerta]; prosa del acta (gravedad 1)
+### fila 35 [PRIMARIA] R10:g1 R10FX-109 | ACTA_R10 | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA10_2026-12-03.md:66
+  texto: R10FX-109 (guardia y semanal resuelven distinto tabla contra OCR; la guardia es la más sensible, el riesgo es una alarma de más, F7-305)
+  estado: gravedad 1, queda en el registro sin accion (deuda declarada)
+  asign: D / primero D[\bocr\b,guardia] (orden EACFGBD); prosa del acta (gravedad 1)
+### fila 36 [SIN_FRENTE] R10:g1 R10FX-110 | ACTA_R10 | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA10_2026-12-03.md:66
+  texto: R10FX-110 (las pruebas dejan pasar 11 a 59 h de frescura; decisión 3)
+  estado: gravedad 1, queda en el registro sin accion (deuda declarada)
+  asign: SIN_FRENTE / ninguna palabra clave calza; prosa del acta (gravedad 1)
+### fila 37 [SIN_FRENTE] R10:g1 R10FX-111 | ACTA_R10 | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA10_2026-12-03.md:66
+  texto: R10FX-111 y R10FX-V201 (aciertos con lectura A).
+  estado: gravedad 1, queda en el registro sin accion (deuda declarada)
+  asign: SIN_FRENTE / ninguna palabra clave calza; prosa del acta (gravedad 1)
+### fila 38 [SECUNDARIA] R11:R11FY-102 | ACTA_R11 | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA11_2026-12-06.md:76
+  texto: el Standard puede dar vuelta lo visible (foco dentro o fuera del radio) sin activar `standard_alternativo`
+  estado: ABIERTA, latente (0 de 263); arreglo propuesto de una condición (decisión 1, A45)
+  asign: C / primero C[\bstandard\b,store\.py] (orden EACFGBD); tambien D[alerta]; tabla de estado
+### fila 39 [SECUNDARIA] R11:decision 1: R11FY-102 | ACTA_R11 | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA11_2026-12-06.md:93
+  texto: R11FY-102: comparar también si la alerta es de cráter (`distance_class == "summit"`): si el Standard cambia lo visible, se mantiene el NRT y el Standard queda en `standard_alternativo`, guardando a...
+  estado: comparar también si la alerta es de cráter (`distance_class == "summit"`): si el Standard cambia lo visible, se mantiene el NRT y el Standard queda en `standard_alternativo`, guardando además su cl...
+  asign: C / primero C[\bstandard\b,\bnrt\b,store\.py] (orden EACFGBD); tambien D[alerta]; fila de decision del acta (puede repetir IDs de la tabla de estado)
+### fila 48 [SIN_FRENTE] R11:g1 R11FY-108 | ACTA_R11 | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA11_2026-12-06.md:80
+  texto: R11FY-108 (las pruebas dejan renombrar la clave diagnóstica del alternativo)
+  estado: gravedad 1, queda en el registro sin accion (deuda declarada)
+  asign: SIN_FRENTE / ninguna palabra clave calza; prosa del acta (gravedad 1)
+### fila 49 [PRIMARIA] R11:g1 R11FY-109 | ACTA_R11 | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA11_2026-12-06.md:80
+  texto: R11FY-109 (el insumo histórico no guarda la posición; se regenera desde git)
+  estado: gravedad 1, queda en el registro sin accion (deuda declarada)
+  asign: D / primero D[posicion] (orden EACFGBD); prosa del acta (gravedad 1)
+### fila 50 [SECUNDARIA] R11:g1 R11FY-V202 | ACTA_R11 | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA11_2026-12-06.md:80
+  texto: R11FY-V202 (un NRT medido sin alerta se reemplaza por un Standard no medido: la pasada pasa de «medida, sin anomalía» a «escena sin datos»; SIN DATO).
+  estado: gravedad 1, queda en el registro sin accion (deuda declarada)
+  asign: C / primero C[\bstandard\b,\bnrt\b] (orden EACFGBD); tambien D[alerta]; prosa del acta (gravedad 1)
+### fila 52 [SECUNDARIA] R4:R4FA-109 (NRT) | ACTA_R4 | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA4_2026-11-25.md:84
+  texto: Cuando NASA publica el producto estándar, el record NRT se reemplaza entero y podría perder una alerta o una anotación del NRT
+  estado: Medir, sólo lectura: cuántos reemplazos cambiaron la alerta o la marca de una pasada
+  asign: C / primero C[\bnrt\b] (orden EACFGBD); tambien D[alerta]; tabla de acta (grupo abierto)
+### fila 55 [SECUNDARIA] R4:R4FC-101, 102 (D-9) | ACTA_R4 | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA4_2026-11-25.md:87
+  texto: Fallan sólo si ocurre una excepción que hoy no ocurre; ninguno calla (uno abre issue y el otro deja la corrida en rojo)
+  estado: Aceptar declarados
+  asign: C / primero C[corrida] (orden EACFGBD); tambien D[\bd-9\b]; tabla de acta (grupo abierto)
+### fila 56 [SECUNDARIA] R4:R4FEF-V201 (sombra de los 34) | ACTA_R4 | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA4_2026-11-25.md:88
+  texto: Una noche sin pasadas en la sombra se muestra como «datos atrasados», sin la marca «no medida» de los 11, porque `data/cobertura/` cubre sólo los 11 (la noche perdida del 24-nov fue un corte del ca...
+  estado: Aceptar mientras los 34 sean preliminares; extender la cobertura a la sombra antes de publicarlos
+  asign: A / primero A[preliminar] (orden EACFGBD); tambien F[sombra,\b34\b] D[perdida]; tabla de acta (grupo abierto)
+### fila 61 [SIN_FRENTE] R4:R4FD-110 (SIN DATO) | ACTA_R4 | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA4_2026-11-25.md:93
+  texto: La resubida de artefactos al relanzar podría fallar; depende del servicio de GitHub
+  estado: Vigilar en el barrido
+  asign: SIN_FRENTE / ninguna palabra clave calza; tabla de acta (grupo abierto)
+### fila 62 [SIN_FRENTE] R4:R4C-V201 | ACTA_R4 | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA4_2026-11-25.md:94
+  texto: La copia de Codex no traía todos los `experiments\` que citan dos pruebas; los dos instrumentos sí están en main
+  estado: Sin acción: no afecta ningún veredicto
+  asign: SIN_FRENTE / ninguna palabra clave calza; tabla de acta (grupo abierto)
+### fila 65 [SIN_FRENTE] R5:R5C-106 (unión de tandas) | ACTA_R5 | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA5_2026-11-26.md:100
+  texto: La unión no liga los trabajos del último intento al commit de la rama que lee; medido sin efecto en t3 y t4 (verificador de #1133, pasada 2)
+  estado: Aceptar declarado; repetir la medición en t8, que tuvo relanzamientos
+  asign: SIN_FRENTE / ninguna palabra clave calza; tabla de acta (grupo abierto)
+### fila 66 [PRIMARIA] R5:R5FA-106, 107, 109, 110 (controles del evaluador) | ACTA_R5 | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA5_2026-11-26.md:101
+  texto: Las cuentas agregadas no ven a producción alertar en otra noche con las mismas cuentas; la muestra queda identificada pero no fijada; sobreviven mutaciones de coordenadas y de dos clases de fuga; e...
+  estado: R5FA-110 corregido para el re-sello S202 (el contador exige fallas por aserción y tiene un control de caída en ejecución); los demás, aceptar declarados: exigen un archivo armado a mano o un error...
+  asign: D / primero D[alerta] (orden EACFGBD); tabla de acta (grupo abierto)
+### fila 67 [SECUNDARIA] R5:R5FB-101 (historia de los 32) | ACTA_R5 | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA5_2026-11-26.md:102
+  texto: El tablero no carga la historia de los 32 volcanes fuera de MIROVA, ni pidiendo la historia completa; la serie empieza el 3-nov. No muestra calma falsa (el panel lo rotula)
+  estado: Tarea propia si se van a publicar los 34
+  asign: A / primero A[tablero] (orden EACFGBD); tambien F[\b34\b] D[mirova]; tabla de acta (grupo abierto)
+### fila 71 [PRIMARIA] R5:R5FCD-101 (pareo a 120 s) | ACTA_R5 | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA5_2026-11-26.md:106
+  texto: El pareo de pasadas a 120 s podría tapar una protegida callada o fabricar una candidata a volver a K; con las plataformas de hoy no ocurre (0 pares a 120 s o menos en 74.694 records; gránulos a 5 o...
+  estado: Aceptar declarado; reabrir si entra una plataforma o un duplicado de la misma pasada
+  asign: D / primero D[protegida] (orden EACFGBD); tabla de acta (grupo abierto)
+### fila 72 [SECUNDARIA] R5:R5FCD-102, 104, 107, V202 (vigilancias y auditoría semanal) | ACTA_R5 | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA5_2026-11-26.md:107
+  texto: La vigilancia tolera tres días sin guardia; MODIS mezcla día y noche en una razón de magnitud; una excepción histórica de subbanda quedó obsoleta y taparía una caída futura; si se revierte MODIS a...
+  estado: Aceptar declarados; R5FCD-107: quitar la excepción cuando se toque la auditoría semanal
+  asign: C / primero C[vigilancia] (orden EACFGBD); tambien G[magnitud,banda] D[protegida,guardia]; tabla de acta (grupo abierto)
+### fila 73 [SIN_FRENTE] R5:g1 registro (linea 95) | ACTA_R5 | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA5_2026-11-26.md:95
+  texto: Los de gravedad 1 quedan en el registro sin acción.
+  estado: gravedad 1, queda en el registro sin accion (deuda declarada)
+  asign: SIN_FRENTE / ninguna palabra clave calza; prosa del acta (gravedad 1)
+### fila 87 [SECUNDARIA] R8:R8FU-102 = R8C-112 | ACTA_R8 | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA8_2026-12-02.md:79
+  texto: el Standard que anuló una alerta queda fijo
+  estado: ABIERTA, misma raíz; se repara con overwrite
+  asign: C / primero C[\bstandard\b] (orden EACFGBD); tambien D[alerta]; tabla de estado
+### fila 88 [SECUNDARIA] R8:R8FU-103 = R8C-113 | ACTA_R8 | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA8_2026-12-02.md:80
+  texto: alertas que nacen con el Standard donde MIROVA dice RUTINA
+  estado: ABIERTA, decisión de política de Nicolás
+  asign: C / primero C[\bstandard\b] (orden EACFGBD); tambien B[\bacta\b] D[mirova,alerta]; tabla de estado
+### fila 90 [SECUNDARIA] R8:R8FU-106 = R8C-115 | ACTA_R8 | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA8_2026-12-02.md:82
+  texto: una juzgada queda pegada aunque cambie la versión
+  estado: ABIERTA sin dueño (3 de 4 juzgadas cambiaron de versión después del juicio)
+  asign: C / primero C[vigilancia] (orden EACFGBD); tambien D[guardia,juzgada]; tabla de estado
+### fila 91 [SECUNDARIA] R8:R8FU-109 = R8C-116 | ACTA_R8 | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA8_2026-12-02.md:83
+  texto: la primera aparición del record antecede a la primera alerta
+  estado: ABIERTA, semántica declarada
+  asign: C / primero C[store\.py] (orden EACFGBD); tambien B[semantica] D[alerta]; tabla de estado
+### fila 92 [SIN_FRENTE] R8:R8FU-111 = R8C-117 | ACTA_R8 | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA8_2026-12-02.md:84
+  texto: dos mutaciones de identidad sobreviven las pruebas
+  estado: ABIERTA, se cierra con las pruebas del arreglo
+  asign: SIN_FRENTE / ninguna palabra clave calza; tabla de estado
+### fila 93 [SECUNDARIA] R8:R8FU-117 = R8C-119 | ACTA_R8 | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA8_2026-12-02.md:85
+  texto: la aparición de 16,45 MW no cuenta como publicación falsa
+  estado: ABIERTA, métrica por noche declarada
+  asign: G / primero G[\bmw\b] (orden EACFGBD); tambien D[paridad]; tabla de estado
+### fila 95 [SECUNDARIA] R8:R8FV-109, V201 = R8C-104, 109 | ACTA_R8 | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA8_2026-12-02.md:88
+  texto: K1 diurno -0,5 contra -0,6
+  estado: DECLARADA
+  asign: G / primero G[\bk1\b] (orden EACFGBD); tambien B[divergences] D[mirova]; tabla de estado
+### fila 96 [PRIMARIA] R8:R8FV-V202 = R8C-110 | ACTA_R8 | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA8_2026-12-02.md:89
+  texto: MIROVA publica calor que la vía anula por reflejo
+  estado: DECLARADA, hoy sin alertas perdidas
+  asign: D / primero D[mirova,perdida,\bvia\b] (orden EACFGBD); tabla de estado
+### fila 97 [SECUNDARIA] R8:R8FV-104, 108, 110, 112, 113, 115 = R8C-102, 103, 105, 106,  | ACTA_R8 | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA8_2026-12-02.md:90
+  texto: saturación no localizable, fusión de bandas, MIR perdida, referencia 0 MW, mutantes diurnos, magnitud 5,88 veces
+  estado: ABIERTAS sin dueño, gravedad 2, sin alerta perdida hoy
+  asign: G / primero G[\bmw\b,magnitud,saturad|saturacion] (orden EACFGBD); tambien D[perdida,alerta]; tabla de estado
+### fila 98 [SECUNDARIA] R8:decision 2: R8C-122 y su gemelo | ACTA_R8 | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA8_2026-12-02.md:103
+  texto: R8C-122 y su gemelo: aceptar como expectativa aprobada: un NRT de la vía sin medir seguido sólo de un Standard K, y una alerta NRT (aunque fuera falsa) seguida sólo de un Standard no medido, quedan...
+  estado: aceptar como expectativa aprobada: un NRT de la vía sin medir seguido sólo de un Standard K, y una alerta NRT (aunque fuera falsa) seguida sólo de un Standard no medido, quedan hasta un Standard me...
+  asign: C / primero C[\bstandard\b,\bnrt\b,corrida] (orden EACFGBD); tambien D[mirova,\bvia\b]; fila de decision del acta (puede repetir IDs de la tabla de estado)
+### fila 99 [SECUNDARIA] R8:decision 3: R8FU-103 (el Standard cambia la alerta que MIROV | ACTA_R8 | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA8_2026-12-02.md:104
+  texto: R8FU-103 (el Standard cambia la alerta que MIROVA vio en el NRT): decidir aparte. Opción conservadora: mantener lo publicado del NRT y guardar el Standard como versión alternativa
+  estado: decidir aparte. Opción conservadora: mantener lo publicado del NRT y guardar el Standard como versión alternativa
+  asign: C / primero C[\bstandard\b,\bnrt\b] (orden EACFGBD); tambien D[mirova,alerta]; fila de decision del acta (puede repetir IDs de la tabla de estado)
+### fila 100 [SIN_FRENTE] R8:decision 4: R8FU-105 (versión sustituida) | ACTA_R8 | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA8_2026-12-02.md:105
+  texto: R8FU-105 (versión sustituida): aceptar como límite: la historia de git conserva cada versión
+  estado: aceptar como límite: la historia de git conserva cada versión
+  asign: SIN_FRENTE / ninguna palabra clave calza; fila de decision del acta (puede repetir IDs de la tabla de estado)
+### fila 101 [SECUNDARIA] R8:decision 5: R8FU-106, 111, 118 | ACTA_R8 | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA8_2026-12-02.md:106
+  texto: R8FU-106, 111, 118: 111 se cierra con las pruebas de la decisión 1; 118 se corrige en `tasks/lessons.md` en el mismo PR; 106 queda como deuda de la guardia (juzgar por versión)
+  estado: 111 se cierra con las pruebas de la decisión 1; 118 se corrige en `tasks/lessons.md` en el mismo PR; 106 queda como deuda de la guardia (juzgar por versión)
+  asign: B / primero B[lessons\.md] (orden EACFGBD); tambien D[guardia]; fila de decision del acta (puede repetir IDs de la tabla de estado)
+### fila 102 [SECUNDARIA] R8:decision 6: Frente V (gravedad 2) | ACTA_R8 | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA8_2026-12-02.md:107
+  texto: Frente V (gravedad 2): aceptarlas como deuda declarada: ninguna calla o inventa una alerta de hoy; un cambio de K1 diurno sólo con A/B (A45)
+  estado: aceptarlas como deuda declarada: ninguna calla o inventa una alerta de hoy; un cambio de K1 diurno sólo con A/B (A45)
+  asign: G / primero G[\bk1\b] (orden EACFGBD); tambien D[perdida,alerta]; fila de decision del acta (puede repetir IDs de la tabla de estado)
+### fila 103 [SECUNDARIA] R8:decision 7: R8C-V202 (20 NRT del 23-nov sin Standard) | ACTA_R8 | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA8_2026-12-02.md:108
+  texto: R8C-V202 (20 NRT del 23-nov sin Standard): aceptar: lo publicado es el NRT, que es lo que leyó MIROVA
+  estado: aceptar: lo publicado es el NRT, que es lo que leyó MIROVA
+  asign: C / primero C[\bstandard\b,\bnrt\b] (orden EACFGBD); tambien D[mirova]; fila de decision del acta (puede repetir IDs de la tabla de estado)
+### fila 104 [SIN_FRENTE] R8:g1 R8C-V201 | ACTA_R8 | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA8_2026-12-02.md:93
+  texto: R8C-V201: acota el punto ciego del insumo diario.
+  estado: gravedad 1, hallazgo del verificador del cierre
+  asign: SIN_FRENTE / ninguna palabra clave calza; lista de gravedad 1 del acta
+### fila 106 [SIN_FRENTE] R8:g1 R8C-V203 | ACTA_R8 | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA8_2026-12-02.md:96
+  texto: R8C-V203: el CRLF del parche y su mensaje literal «(...)».
+  estado: gravedad 1, hallazgo del verificador del cierre
+  asign: SIN_FRENTE / ninguna palabra clave calza; lista de gravedad 1 del acta
+### fila 110 [SECUNDARIA] R9:R9FW-110 | ACTA_R9 | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA9_2026-12-02.md:62
+  texto: el umbral del sol que separa noche y crepúsculo sobrevive 316 pruebas
+  estado: ABIERTA, brecha de pruebas
+  asign: C / primero C[\baqua\b] (orden EACFGBD); tambien G[umbral] D[mirova,alerta]; tabla de estado
+### fila 112 [SECUNDARIA] R9:R9FW-108 | ACTA_R9 | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA9_2026-12-02.md:64
+  texto: la vigilancia por plataforma no ve una pérdida parcial por volcán
+  estado: ABIERTA, límite de alcance
+  asign: C / primero C[vigilancia] (orden EACFGBD); tambien D[perdida]; tabla de estado
+### fila 118 [SECUNDARIA] MD:D11 | MIROVA_DIVERGENCES | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/MIROVA_DIVERGENCES.md:1677
+  texto: D11: Sesgo topográfico de los paths MIR-absolutos (A69)
+  estado: ABIERTA en el encabezado: [ENCABEZADO MIXTO: dice abierta y tambien resuelta/adoptada/cerrada] S157: la condición del cierre (banda 21 primaria) ya no rige en producción desde K (#850); ver la marc...
+  asign: E / primero E[cerrad,agotad,\bfiel\b] (orden EACFGBD); tambien G[banda,compuerta] D[\bvia\b]; encabezado de divergencia
+### fila 119 [PRIMARIA] MD:D12 | MIROVA_DIVERGENCES | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/MIROVA_DIVERGENCES.md:1855
+  texto: D12: MODIS Láscar pierde ~70/79 alertas por `distance_class` del píxel Salar (AUDIT_S106 P1.1)
+  estado: no cerrada, sin la palabra abierta en el encabezado: SECCIÓN CONGELADA EN S106/S108; leer primero la nota S125
+  asign: D / primero D[alerta] (orden EACFGBD); encabezado de divergencia (criterio secundario)
+### fila 120 [SIN_FRENTE] MD:S105-nota-pendiente | MIROVA_DIVERGENCES | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/MIROVA_DIVERGENCES.md:1898
+  texto: S105-nota-pendiente: Nota de decisión pendiente: gates intra-radio S84/S85 (A55)
+  estado: no cerrada, sin la palabra abierta en el encabezado: S105 : Nota de decisión pendiente: gates intra-radio S84/S85 (A55)
+  asign: SIN_FRENTE / ninguna palabra clave calza; encabezado de divergencia (criterio secundario)
+### fila 122 [SECUNDARIA] MD:D15 | MIROVA_DIVERGENCES | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/MIROVA_DIVERGENCES.md:2271
+  texto: D15: `Distancia_km` de MIROVA está CUANTIZADO a celdas de su grilla
+  estado: no cerrada, sin la palabra abierta en el encabezado: HALLAZGO
+  asign: G / primero G[grilla] (orden EACFGBD); tambien D[mirova]; encabezado de divergencia (criterio secundario)
+### fila 123 [SECUNDARIA] MD:D17 | MIROVA_DIVERGENCES | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/MIROVA_DIVERGENCES.md:2436
+  texto: D17: Nuestra grilla F70 se centró en el punto equivocado
+  estado: ABIERTA en el encabezado: ABIERTA (premisa probada, consecuencia NO) | S157 (A113, tarea 1.34): el «mecanismo geométrico SÍ quedó probado» del bloque S130 de abajo NO atribuye la caída con el ángul...
+  asign: C / primero C[presupuesto] (orden EACFGBD); tambien F[\b34\b] G[magnitud,\bfondo\b] D[mirova]; encabezado de divergencia
+### fila 127 [SECUNDARIA] MD:D21 | MIROVA_DIVERGENCES | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/MIROVA_DIVERGENCES.md:2885
+  texto: D21: La banda MIR de MODIS: usamos la 21 como primaria; Coppola 2016a usa la 22 y la 21 sólo donde la 22 satura
+  estado: ABIERTA en el encabezado: [ENCABEZADO MIXTO: dice abierta y tambien resuelta/adoptada/cerrada] S157: ADOPTADA en producción con K (#850, squash `34cea39e`, 2026-10-18; marca S153 debajo); el «usamo...
+  asign: F / primero F[\bvara\b] (orden EACFGBD); tambien G[magnitud,banda] D[posicion]; encabezado de divergencia
+### fila 137 [SECUNDARIA] MD:D32 | MIROVA_DIVERGENCES | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/MIROVA_DIVERGENCES.md:3430
+  texto: D32: MIROVA publica la SUMA del VRP de todos los píxeles alertados de la pasada; nosotros publicamos un recorte (el cúmulo, y en banda I su núcleo)
+  estado: ABIERTA en el encabezado: ABIERTA (registrada S147, verificada con contexto limpio, gravedad 4; prioridad MEDIA, no es la palanca del 0,7)
+  asign: G / primero G[\bvrp\b,banda] (orden EACFGBD); tambien D[mirova,alerta]; encabezado de divergencia
+### fila 139 [PRIMARIA] MD:D34 | MIROVA_DIVERGENCES | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/MIROVA_DIVERGENCES.md:3563
+  texto: D34: El código operacional de MIROVA para VIIRS 750 está publicado y difiere de producción en 10 de 13 puntos
+  estado: ABIERTA en el encabezado: ABIERTA (registrada S158)
+  asign: D / primero D[mirova] (orden EACFGBD); encabezado de divergencia
+### fila 140 [SECUNDARIA] MD:D35 | MIROVA_DIVERGENCES | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/MIROVA_DIVERGENCES.md:3606
+  texto: D35: La geolocalización MODIS: interpolamos la grilla de 5 km del propio L1B (`_interp_geo`); MIROVA declara MOD03 y MYD03 con corrección de terreno
+  estado: ABIERTA en el encabezado: ABIERTA (registrada S162; el A/B sobre K dio CUMPLE SIN DAÑO, verificado con contexto limpio; adopción pendiente dentro del paquete MODIS, con el sí de Nicolás, A45)
+  asign: G / primero G[grilla,geolocaliz] (orden EACFGBD); tambien D[mirova]; encabezado de divergencia
+### fila 141 [SECUNDARIA] MD:D36 | MIROVA_DIVERGENCES | e956bd92364a2f460b7097304c1cad1003b9fc8d:docs/MIROVA_DIVERGENCES.md:3695
+  texto: D36: La vía «código MIROVA» toma decisiones que no vienen del código de MIROVA ni del paper
+  estado: ABIERTA en el encabezado: ABIERTA, documental (registrada S186 con la auditoría de fidelidad de S185; nada cambia en el código)
+  asign: B / primero B[documental] (orden EACFGBD); tambien D[mirova,\bvia\b]; encabezado de divergencia
+### fila 142 [SECUNDARIA] S213:S213-d.1 | BLOQUE_S213_d | fcca5106e906655bef75194ce1f3429c4a8586dd:tasks/BLOQUE_ARRANQUE_S213.md:72
+  texto: Aqua sin datos de noche en NASA dos días seguidos: LANCE MYD021KM día 338 huecos 07:30-09:20 y 18:15-20:25; día 339 huecos 06:30-10:00 y 17:55-19:20 (días 336 y 337 completos). MIROVA tampoco publi...
+  estado: CONFIRMADO
+  asign: C / primero C[\blance\b,\baqua\b] (orden EACFGBD); tambien D[mirova]; §d bullet
+### fila 143 [SECUNDARIA] S213:S213-d.2 | BLOQUE_S213_d | fcca5106e906655bef75194ce1f3429c4a8586dd:tasks/BLOQUE_ARRANQUE_S213.md:75
+  texto: el aviso «la guardia no produce hace N días» (`vigilancia-guardia-modis.yml`) no distingue un hueco de Aqua de una guardia caída (#1196). Arreglo propuesto: exigir que producción tenga una pasada n...
+  estado: CONFIRMADO
+  asign: C / primero C[\baqua\b,\.yml\b,vigilancia] (orden EACFGBD); tambien D[guardia]; §d bullet
+### fila 144 [SIN_FRENTE] S213:S213-d.3 | BLOQUE_S213_d | fcca5106e906655bef75194ce1f3429c4a8586dd:tasks/BLOQUE_ARRANQUE_S213.md:78
+  texto: R11FY-102 (ver §b.2).
+  estado: CONFIRMADO, latente
+  asign: SIN_FRENTE / ninguna palabra clave calza; §d bullet
+### fila 149 [SIN_FRENTE] S213:S213-d.8 | BLOQUE_S213_d | fcca5106e906655bef75194ce1f3429c4a8586dd:tasks/BLOQUE_ARRANQUE_S213.md:87
+  texto: Pendiente de fecha: #1161 en el barrido de huecos del domingo 6-dic 20:43 UTC.
+  estado: sin etiqueta
+  asign: SIN_FRENTE / ninguna palabra clave calza; §d bullet
