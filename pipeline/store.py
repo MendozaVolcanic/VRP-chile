@@ -5,7 +5,7 @@
 # Lógica        : Ensambla el hotspot final (cascada de posicion), deriva distance_class='summit'/'far'
 #                 segun inner_radius_km por volcan, y aplica el guard de coherencia (la etiqueta 'summit'
 #                 debe ser consistente con la ubicacion del cluster reportado). Escribe un JSON por volcan,
-#                 con auto-upgrade NRT->Standard.
+#                 con auto-upgrade NRT->Standard salvo que cambie la alerta o su publicacion (R8FU-103, R11FY-102).
 # Modelo/método : Reglas deterministicas geometricas/de coherencia. NO es caja negra (punto 5.5 Res.372).
 # Datos entrada : Records de VRP de los process_*.py (radiancia derivada). SIN datos personales.
 # Variables     : distance_class, inner_radius_km (dato oficial KML MIROVA por volcan),
@@ -748,21 +748,30 @@ def append_record(volcano_name: str, record: dict,
         # RUTINA (Láscar 0,246 MW; Chillán 16,45 MW de día). Se mantiene el NRT y el Standard queda en
         # `standard_alternativo`. Corregir el valor sin dar vuelta la alerta sigue reemplazando; un NRT sin medir lo
         # sigue reemplazando un Standard medido; overwrite manda. Guard: tests/test_store_r8fu103_standard_no_voltea_s210.py
+        # S213 (R11FY-102; A45, tag pre-s212-store-r11fy102). POR QUÉ: «dar vuelta la alerta» miraba si hay alerta, no
+        # dónde. El tablero publica sólo la alerta de cráter; si el Standard saca el foco del radio (o lo mete), lo visible
+        # cambia igual. Ahora cuenta también si cambia `_publica_en_crater` (el predicado del tablero, abajo). Latente: en
+        # S211 0 de 263 pares con alerta en las dos versiones cruzaron el radio. El alternativo guarda además la clase y la
+        # distancia, porque si sólo cambió la posición sus otros números salen iguales a los del NRT.
+        # Guard: tests/test_store_r11fy102_foco_crater_s213.py
         def _es_alerta(x):
             return bool(x.get("n_anomalous_pixels")) and (x.get("vrp_mw") or 0) > 0
         _nrt_medido = not (existing.get("diag_codigo_mirova") or {}).get("motivo_vacio")
-        _voltea_alerta = (_nrt_medido and not _motivo_nuevo and _es_alerta(existing) != _es_alerta(record))
+        _voltea_alerta = (_nrt_medido and not _motivo_nuevo
+                          and (_es_alerta(existing), _publica_en_crater(existing, inner_radius_km))
+                          != (_es_alerta(record), _publica_en_crater(record, inner_radius_km)))
         is_upgrade = es_nrt_a_standard and not _borra_alerta_medida and not _baja_de_via and not _voltea_alerta
         if es_nrt_a_standard and not is_upgrade and not overwrite:
             causa = ("escena no medida (%s) sobre una alerta medida" % _motivo_nuevo if _borra_alerta_medida
                      else "bajaría de la vía a K (via_codigo_mirova=%r)" % record.get("via_codigo_mirova")
-                     if _baja_de_via else ("daría vuelta la alerta del NRT, que es lo que MIROVA publica; queda en "
-                                           "standard_alternativo"))
+                     if _baja_de_via else ("daría vuelta la alerta del NRT o su publicación en el cráter, y el NRT es "
+                                           "lo que MIROVA publica; queda en standard_alternativo"))
             print(f"  STORE upgrade NRT->standard REHUSADO, {causa}: {key[0]} {key[1]}")
             if _voltea_alerta and not _borra_alerta_medida and not _baja_de_via:
                 # Sin processed_utc: cambia en cada corrida y reescribiría el JSON (un commit de datos) cada 2 h.
                 alternativo = {k: record.get(k) for k in ("product_version", "granule", "vrp_mw", "n_anomalous_pixels",
-                                                         "via_codigo_mirova")}
+                                                         "via_codigo_mirova", "distance_class",
+                                                         "final_hotspot_dist_km")}
                 alternativo["vrp_tablero_mw"] = (record.get("primary_cluster") or {}).get("vrp_mw")
                 if existing.get("standard_alternativo") != alternativo:
                     existing["standard_alternativo"] = alternativo
@@ -777,6 +786,38 @@ def append_record(volcano_name: str, record: dict,
         store["records"].append(record)
         store["records"].sort(key=lambda r: r.get("datetime_utc", ""))
         _save(volcano_name, store)
+
+
+# S213 (auditoría Codex ronda 11, R11FY-102; decisión 1 del acta docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA11_2026-12-06.md;
+# A45 aprobado por Nicolás, tag pre-s212-store-r11fy102).
+# POR QUÉ: el tablero, en su vista por defecto («Solo cráter»), publica una alerta sólo si es de cráter. El predicado
+# es `mirovaEqVrp` (frontend/index.html): da 0 si `distance_class` existe y no es "summit" (index.html:1368) o si el
+# centroide del cúmulo `primary_cluster.centroid_dist_km` pasa el radio del cráter del volcán (index.html:1372); la
+# tarjeta suma `isSummitDetection` (index.html:1848). No es sólo la clase: en los volcanes de la sombra (sin
+# inner_radius_km en volcanoes.yaml) la clase viene vacía y decide el centroide contra 5 km, el radio que el tablero les
+# asigna (mapa VOLCANOES, index.html:906, igual a RADIO_CUMBRE_SOMBRA_KM, index.html:2178). En los 11 principales el
+# guard A46 de append_record ya garantiza que "summit" con cúmulo tiene el centroide dentro del radio, así que ahí la clase
+# alcanza. Esta función repite ese predicado para que la regla R8FU-103 de append_record compare lo que se ve.
+# Si cambia qué publica el tablero, esta función cambia con él (lo dice la tabla de vínculos del acta).
+# Guard: tests/test_store_r11fy102_foco_crater_s213.py (también compara este radio con los dos del tablero)
+RADIO_CUMBRE_SOMBRA_KM = 5.0
+
+
+def _publica_en_crater(x: dict, inner_radius_km) -> bool:
+    """¿El tablero publica esta alerta en la vista «Solo cráter»? Alerta (píxeles y vrp_mw, la de R8FU-103), clase
+    "summit" o sin clase, y centroide del cúmulo dentro del radio (inner_radius_km, o 5 km en la sombra).
+    Diferencias conocidas con el tablero, sin casos hoy (verificador de #1197, 2026-12-06): el tablero publica
+    `primary_cluster.vrp_mw` y aquí se juzga la alerta con `vrp_mw` del record (V1197-02, xfail estricta en
+    tests/test_store_r11fy102_v1197_s213.py); sin `primary_cluster`, index.html y mosaico.html ignoran la clase y
+    diario.html la mira: aquí se sigue a diario.html (V1197-03)."""
+    if not (bool(x.get("n_anomalous_pixels")) and (x.get("vrp_mw") or 0) > 0):
+        return False
+    clase = x.get("distance_class")
+    if clase and clase != "summit":
+        return False
+    radio = inner_radius_km if inner_radius_km is not None else RADIO_CUMBRE_SOMBRA_KM
+    cdist = (x.get("primary_cluster") or {}).get("centroid_dist_km")
+    return cdist is None or cdist <= radio
 
 
 def get_records(volcano_name: str, last_n: int = None) -> list:

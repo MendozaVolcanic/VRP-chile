@@ -19,8 +19,14 @@ set -eu
 
 salida() { echo "$1" >> "${GITHUB_OUTPUT:-/dev/null}"; }
 
+# S213 (C-510 de la auditoría integral): cada curl lleva tope. Sin él, un servidor que acepta la conexión y no
+# responde cuelga el job, y como el workflow comparte `group: push-main` con el NRT, el push del NRT queda en cola
+# hasta el tope de 6 h de GitHub. Los dos CSV pesan 10 MB y 0,7 MB y bajan en segundos; 90 s es holgura, no
+# expectativa. Sin `--retry`: el bucle de push del workflow ya vuelve a correr este script hasta 4 veces.
+# Test: tests/test_sync_mirova_disparo_s213.py.
+
 # --- Consolidado (antes: pasos "Download fresh CSV" y "Check if changed") ---
-curl -fsSL \
+curl -fsSL --connect-timeout 20 --max-time 90 \
   "https://raw.githubusercontent.com/MendozaVolcanic/Mirova-v1/main/monitoreo_satelital/registro_vrp_consolidado.csv" \
   -o latest_consolidado.csv.new || { echo "::error::no se pudo bajar el consolidado desde Mirova-v1"; exit 1; }
 
@@ -51,7 +57,7 @@ salida "changed=$changed"
 OCR=data/mirova_reference/mirova_v1_snapshot/registro_vrp_ocr.csv
 URL=https://raw.githubusercontent.com/MendozaVolcanic/Mirova-v1/main/monitoreo_satelital/registro_vrp_ocr.csv
 ocr_changed=false; bad=false
-if ! curl -fsSL "$URL" -o "$OCR.new"; then
+if ! curl -fsSL --connect-timeout 20 --max-time 90 "$URL" -o "$OCR.new"; then
   echo "::error::no se pudo bajar el OCR desde Mirova-v1"
   bad=true
 else
