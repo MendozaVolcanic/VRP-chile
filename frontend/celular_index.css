@@ -80,6 +80,7 @@
   .events-table th:first-child, .events-table td:first-child { white-space: nowrap; position: sticky; left: 0;
     z-index: 1; background: var(--surface); box-shadow: 1px 0 0 var(--border); }
   .events-table tr.row-selected td:first-child { background: #2a2350; }
+  .events-table tr:hover td:first-child { background: var(--surface); }   /* el hover de index.html dejaba la fecha fija casi transparente */
   /* las filas atenuadas (escena sin datos, cirrus) bajan la opacidad de cada celda: la fija quedaba transparente y
      dejaba ver lo que corre por debajo; se atenúa con el color en vez de la opacidad */
   .events-table tr.escena-sin-dato td:first-child, .events-table tr.row-cirrus-artifact td:first-child {
@@ -111,4 +112,7 @@
 
   .header-right > a, .header-right > button { min-height: 40px; display: inline-flex; align-items: center; }
   .gallery-list-row a { min-height: 40px; display: inline-flex; align-items: center; justify-content: center; }
+  /* tablet horizontal (1024 px): la leyenda del mapa del volcán también corría la página a 1031 px */
+  .map-legend { flex-wrap: wrap; margin-left: 0; row-gap: 4px; }
+  .map-header { flex-wrap: wrap; }
 }
