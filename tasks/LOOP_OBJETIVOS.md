@@ -569,6 +569,26 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
 
 ## 6. Bitácora (la más nueva arriba; una entrada por vuelta)
 
+### 2026-12-06 14:50 UTC (S213): main v1.162 (#1197 R11FY-102, #1201 sync de MIROVA tras el NRT); auditoría integral terminada, acta con 16 decisiones
+
+- Retomar: ya de primer nivel; #1193 mergeado v1.160. C: en 3,9 GB y memoria comprometida al 97 % (58 procesos de Claude):
+  Nicolás archivó (con S213) S211 y S212 y C: subió a 14,2 GB; por su pedido, mensaje a 7 coordinadoras de otros
+  proyectos para archivar lo respaldado y usar D:.
+- R11FY-102 (A45 aprobado, tag `pre-s212-store-r11fy102`): #1197, criterio del tablero (`_publica_en_crater`), 0 casos
+  movidos; verificador limpio con cambios (pruebas V1197); v1.161.
+- Auditoría integral (plan `docs/PLAN_AUDITORIA_S213.md`): base `e956bd923`; siete frentes en sesiones de primer nivel
+  (Opus 5.5 high; Fable no se aplica desde Opus), G iniciado por Nicolás desde la tarjeta; verificadores Sonnet 5.5 con
+  contexto limpio como subagentes. 84 hallazgos, 55 verificados, 29 sin verificar, 18 propios. Síntesis
+  `docs/AUDIT_S213.md`, acta `docs/ACTA_AUDITORIA_S213_2026-12-06.md`. Gravedad 3 confirmados: rótulo «sin publicación
+  de MIROVA» falso por el cron saltado del sync (mitigado a mano, corrida 47650784768) y MODIS diurno que pierde 3
+  protegidas de Chillán.
+- #1201: el sync de la referencia corre tras cada NRT; verificador con cambios (concurrencia y bucle en la prueba); v1.162.
+- Nicolás pidió el tablero en celular como tarea aparte: sesión propia, PR #1198, #1199, #1200 abiertos y verificados.
+- Nicolás preguntó por qué los agentes dicen esfuerzo «bajo» en todos los proyectos: el modelo no ve su nivel y lo
+  adivina; sólo baja de verdad en un subagente de otro modelo sin `effort`. Guía de auditorías §5 corregida
+  (`dd15e56f` del workspace) y memoria `feedback_s213_esfuerzo_declarado.md`.
+- Traspaso: `tasks/BLOQUE_ARRANQUE_S214.md`.
+
 ### 2026-12-06 06:15 UTC (S212): main v1.159 (#1194 R11FY-103 y V201, #1195 etapa 1 de los 87); acta r11 en #1193 para aprobación; #1196 falsa alarma por Aqua
 
 - Retomar: HEAD = origin; #1187 cerrado solo (sombra programada verde 12-04 21:26). NRT acelerado: 3,3 a 4,7 min por corrida.
