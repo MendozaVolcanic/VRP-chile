@@ -1,0 +1,42 @@
+/* S213 (pedido de Nicolás, 2026-12-06): la vista diaria en celular. Sólo presentación: no cambia qué se publica ni
+   ninguna cifra, y no oculta nada; reacomoda.
+   POR QUÉ: a 375, 390 y 430 px la grilla pedía tarjetas de al menos 440 px y la página se corría de lado a 448 px
+   (el gráfico y el botón «Ampliar» quedaban cortados), y la barra de arriba era fija (sticky) con 183 px de alto:
+   tapaba la cuarta parte de la pantalla mientras se recorren los 11 gráficos. Los botones medían 25 a 29 px de alto.
+   POR QUÉ un archivo aparte y todo dentro de @media: el <link> entra en una línea existente de diario.html (no se corre
+   ninguna línea). Sobre 600 px sólo aplica el bloque de tamaños táctiles, y sólo en pantallas táctiles (pointer:
+   coarse) de hasta 1100 px; un escritorio con mouse no recibe ninguna regla y queda idéntico.
+   Medición antes y después: D:\vrp-trabajo\temporales\s213-celular\INFORME.md */
+
+@media (max-width: 600px) {
+  /* Barra de arriba: deja de ser fija y se ordena en filas; botones de 40 px */
+  #audit-bar { position: static; flex-direction: column; align-items: stretch; gap: 8px; padding: 8px 10px; }
+  #audit-bar > div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  #audit-bar .btn-ui { margin-left: 0; }
+  #audit-bar #periodo-rango:not([hidden]) { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+  header { padding: 10px 12px; }
+  header h1 { font-size: 1.25em; }
+  header .sub { font-size: 0.82em; }
+  .legend { gap: 4px 10px; padding: 6px 10px; }
+
+  /* Grilla a una columna del ancho de la pantalla (antes, mínimo 440 px) */
+  .grid { grid-template-columns: minmax(0, 1fr); padding: 6px; gap: 8px; }
+  /* Los botones de la tarjeta dejaban de estar encima del título: van en su propia fila, a la derecha */
+  .card-controls { position: static; justify-content: flex-end; padding: 6px 8px 0; }
+  .mini-btn { padding: 4px 10px; font-size: 12px; }
+  .card-header { padding: 4px 10px 6px; }
+  .chart-wrap { height: 260px; padding: 4px; }
+
+  /* Tarjeta ampliada: casi toda la pantalla, sin el margen de 30 px */
+  #modal { padding: 6px; }
+  #modal-content { padding: 8px; }
+  .close-modal { width: 40px; height: 40px; }
+}
+
+/* Pantallas táctiles hasta 1100 px (celular y tablet): botones de al menos 40 px de alto (medían 25 a 29 px) */
+@media (max-width: 1100px) and (pointer: coarse) {
+  .btn-ui { min-height: 40px; }
+  .legend-btn { min-height: 36px; }
+  .mini-btn { min-height: 36px; display: inline-flex; align-items: center; }
+}
