@@ -73,8 +73,8 @@ cuentan como sobrepublicación en cualquier comparación con MIROVA de esas fech
 | ID | Qué | Estado | Dónde |
 |---|---|---|---|
 | R11FY-102 | el Standard puede dar vuelta lo visible (foco dentro o fuera del radio) sin activar `standard_alternativo` | ABIERTA, latente (0 de 263); arreglo propuesto de una condición (decisión 1, A45) | `pipeline/store.py`, comparación de alerta en `append_record` |
-| R11FY-103 | una segunda corrida parcial borra una pasada pendiente que no midió | ABIERTA; arreglo propuesto (decisión 2) | `scripts/cobertura_publicada.py` |
-| R11FY-V201 | una corrida limpia cuyo catálogo no lista la pasada pendiente la borra y cierra el día | ABIERTA; arreglo junto con 103 (decisión 2) | `scripts/cobertura_publicada.py` |
+| R11FY-103 | una segunda corrida parcial borra una pasada pendiente que no midió | CERRADA en #1194 (v1.158, 2026-12-06) | `scripts/cobertura_publicada.py`, `pipeline/fetch.py` |
+| R11FY-V201 | una corrida limpia cuyo catálogo no lista la pasada pendiente la borra y cierra el día | CERRADA en #1194 (v1.158) | `scripts/cobertura_publicada.py` |
 
 Gravedad 1, sin acción propuesta: R11FY-101 (el 401 avalado por caché, no alcanzable en el NRT), R11FY-104 (un record
 inválido salda la deuda de cobertura, pero el tablero rotula aparte la escena sin datos), R11FY-105
@@ -90,7 +90,7 @@ pasada pasa de «medida, sin anomalía» a «escena sin datos»; SIN DATO).
 | # | Decisión | Propuesta | Responsable, costo, límite y revisión |
 |---|---|---|---|
 | 1 | R11FY-102 | comparar también si la alerta es de cráter (`distance_class == "summit"`): si el Standard cambia lo visible, se mantiene el NRT y el Standard queda en `standard_alternativo`, guardando además su clase y su distancia | Nicolás da el sí (A45, tag defensivo `pre-s212-store-r11fy102`); la sesión del loop lo hace con prueba que falle antes y verificador limpio; costo: una condición en `store.py`; si sale R11FY-V202 en el mismo cambio, mejor |
-| 2 | R11FY-103 y V201 | si la búsqueda de la corrida no respondió bien, sumar las pasadas pendientes anteriores en vez de reemplazarlas; y no borrar una pasada pendiente que el catálogo de la corrida no ofreció | sesión del loop; prueba que falle antes, verificador limpio con mutaciones; sin A45 |
+| 2 | R11FY-103 y V201 | si la búsqueda de la corrida no respondió bien, sumar las pasadas pendientes anteriores en vez de reemplazarlas; y no borrar una pasada pendiente que el catálogo de la corrida no ofreció | sesión del loop; prueba que falle antes, verificador limpio con mutaciones; sin A45. **Hecho en #1194 (v1.158)**: cada búsqueda anota lo que ofreció el catálogo; el verificador limpio encontró además que una falla sin minuto (geolocalización ausente de toda la plataforma) se tragaba una pendiente, y eso también quedó cerrado |
 | 3 | Los dos casos de R8FU-103 | se dejan publicados y quedan declarados en esta acta | ya decidido por Nicolás (S211) |
 | 4 | Gravedad 1 | deuda declarada | próxima ronda que toque `store.py`, la descarga o la cobertura |
 | 5 | Ronda 11 | terminada al aprobar estas decisiones | Nicolás aprueba |
