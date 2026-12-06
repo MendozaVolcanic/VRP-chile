@@ -1,5 +1,8 @@
 # -*- coding: utf-8 -*-
-"""Auditoría externa con Codex, ronda 7 (S208): un archivo que no responde no deja el tablero vacío ni en verde.
+"""
+# S212: con la etapa 1 de los 87 el tablero tiene 53 tarjetas (11 Tier A y 42 preliminares) y la grilla 44 volcanes
+# fuera de los 11; antes 43 (11 y 32) y 34.
+Auditoría externa con Codex, ronda 7 (S208): un archivo que no responde no deja el tablero vacío ni en verde.
 
 POR QUÉ. R7C-105 (gravedad 2): el tablero carga los volcanes con `await Promise.all(...)` y `leerJSON` hacía `fetch`
 sin plazo. Si un solo archivo quedaba colgado (la red no responde ni falla), el Promise.all no se resolvía nunca:
@@ -83,7 +86,7 @@ def test_index_un_archivo_colgado_vence_y_afecta_solo_a_su_volcan(r, caso):
     c = r[caso]
     assert c["termino"], "la carga no terminó: el archivo colgado retiene el Promise.all"
     assert c["rechazo"] is None and not c["errores"] and not c["sueltos"], (c["rechazo"], c["errores"], c["sueltos"])
-    assert c["tarjetas"] == 43 and c["porGrilla"] == [11, 32], (c["tarjetas"], c["porGrilla"])
+    assert c["tarjetas"] == 53 and c["porGrilla"] == [11, 42], (c["tarjetas"], c["porGrilla"])
     assert c["conFalla"] == 1
     assert "sin datos: no se pudo leer su archivo (sin respuesta en 60 s" in c["porVolcan"]["Llaima"], c["porVolcan"]["Llaima"]
     assert "no se pudo" not in c["porVolcan"]["Villarrica"]
@@ -93,7 +96,7 @@ def test_index_un_archivo_colgado_vence_y_afecta_solo_a_su_volcan(r, caso):
 def test_index_control_sin_fallas_termina_en_sistema_operativo(r):
     c = r["index_control"]
     assert c["termino"] and c["rechazo"] is None and not c["errores"], c
-    assert c["tarjetas"] == 43 and c["conFalla"] == 0
+    assert c["tarjetas"] == 53 and c["conFalla"] == 0
     assert c["semaforo"] == "Sistema Operativo" and c["punto"] == "status-dot mon-fresh", (c["semaforo"], c["punto"])
 
 
@@ -120,7 +123,7 @@ def test_diario_un_archivo_colgado_vence(r, caso):
     assert c["termino"] and c["tarjetas"] == 11 and c["conFalla"] == 0, c
 
 
-@pytest.mark.parametrize("caso,tarjetas", [("index_lento", 43), ("mosaico_lento", 11), ("diario_lento", 11)])
+@pytest.mark.parametrize("caso,tarjetas", [("index_lento", 53), ("mosaico_lento", 11), ("diario_lento", 11)])
 def test_bajada_lenta_pero_viva_no_se_corta(r, caso, tarjetas):
     """Cabeceras al instante y cuerpo de 120 s: la tarjeta de Llaima monta con sus datos, sin aviso de falla."""
     c = r[caso]
@@ -159,7 +162,7 @@ def test_liviano_colgado_se_corta_a_los_60_s(r):
     assert r["mosaico"]["tFin"] == 60000, r["mosaico"]["tFin"]
 
 
-@pytest.mark.parametrize("caso,tarjetas,t_fin", [("index_cola", 43, 90000), ("mosaico_cola", 11, 180000)])
+@pytest.mark.parametrize("caso,tarjetas,t_fin", [("index_cola", 53, 90000), ("mosaico_cola", 11, 180000)])
 def test_historia_completa_en_cola_90_s_monta_con_datos(h, caso, tarjetas, t_fin):
     """Todas las lecturas de la carga de historia completa reciben cabeceras a los 90 s: montan con datos, sin falla.
     mosaico.html con período largo lee MIROVA y después el JSON completo (dos esperas seguidas de 90 s)."""
@@ -173,7 +176,7 @@ def test_historia_completa_en_cola_90_s_monta_con_datos(h, caso, tarjetas, t_fin
 def test_historia_completa_colgada_se_corta_a_los_300_s(h):
     c = h["index_historia_cuelga"]
     assert c["termino"] and c["tFin"] == 300000, (c["termino"], c["tFin"])
-    assert c["tarjetas"] == 43 and c["conFalla"] == 1
+    assert c["tarjetas"] == 53 and c["conFalla"] == 1
     assert "sin datos: no se pudo leer su archivo (sin respuesta en 300 s" in c["porVolcan"]["Llaima"], c["porVolcan"]["Llaima"]
     assert c["semaforo"] != "Sistema Operativo"
 

@@ -461,7 +461,7 @@
         diluye en el promedio del píxel. Para eso el canal correcto es el SWIR de alta
         resolución (Sentinel-2 a 20 m, Landsat a 30 m), que este sistema no usa.</li>
         <li><b>El día.</b> De día el canal MIR suma reflejo solar (nubes, nieve, salares), así
-        que VIIRS se procesa sólo de noche. MODIS se procesa también de día en los 11 volcanes con MIROVA (en los 32 preliminares, sólo de noche): esas pasadas se
+        que VIIRS se procesa sólo de noche. MODIS se procesa también de día en los 11 volcanes con MIROVA (en los 42 preliminares, sólo de noche): esas pasadas se
         marcan con ☀ y van aparte de la serie nocturna, porque una detección diurna puede ser
         reflejo y no calor. Fuera de esas pasadas diurnas de MODIS, entre la última pasada de una
         noche y la primera de la siguiente no hay observación, y la frescura del monitoreo se
@@ -560,7 +560,7 @@
       2026 y VIIRS 375 y 750 desde el 11 de noviembre. El 12 de noviembre de 2026 se reemplazó la serie de los 11
       volcanes con MIROVA, desde el 15 de febrero de 2025, por su reproceso con esa misma vía: la serie completa
       viene de un solo detector, sin escalón por cambio de método, y por eso el gráfico ya no marca una fecha de
-      cambio de detector. Los 32 volcanes activos sin MIROVA (de los 34 de la lista, Olca-Paruma y Putana salieron de la red) se procesan una vez al
+      cambio de detector. Los 42 volcanes activos sin MIROVA (32 de la lista original, Olca-Paruma y Putana salieron de la red, más 10 del ranking de riesgo 2023 de SERNAGEOMIN desde diciembre de 2026) se procesan una vez al
       día con la misma vía desde el 3 de noviembre y aparecen en el tablero como preliminares, marcados «Preliminar ·
       paridad no medida»: MIROVA no los publica, así que no hay con qué medir su paridad, y la barra
       «Estado actual» los cuenta aparte de los 11.</p>
@@ -811,7 +811,7 @@
       </table>
     </div>
   </div>
-  <div class="orden-tarjetas"><label for="orden-tarjetas">Ordenar volcanes</label> <select id="orden-tarjetas"><option value="ns">Norte a sur</option><option value="sn">Sur a norte</option><option value="mirova">Comparables con MIROVA primero</option><option value="vrp">Mayor VRP ahora</option><option value="solo34">Sólo los 32 sin MIROVA</option><option value="solo11">Sólo los 11 con MIROVA</option></select> <span class="orden-nota">Los 11 con referencia de MIROVA se actualizan cada 2 h; los otros 34, una vez al día y sin MIROVA con qué comparar.</span></div><div class="volcano-grid" id="volcano-grid"></div><!-- S180: selector en la misma línea (guard G8) --><details class="grilla-34" id="grilla-34"><summary>Otros volcanes (preliminares, sin referencia de MIROVA)</summary><div class="volcano-grid volcano-grid-34" id="volcano-grid-34"></div></details><!-- S205: los 32 preliminares, plegados (frontend/grilla_preliminares.js); misma línea por G8 -->
+  <div class="orden-tarjetas"><label for="orden-tarjetas">Ordenar volcanes</label> <select id="orden-tarjetas"><option value="ns">Norte a sur</option><option value="sn">Sur a norte</option><option value="mirova">Comparables con MIROVA primero</option><option value="vrp">Mayor VRP ahora</option><option value="solo34">Sólo los preliminares sin MIROVA</option><option value="solo11">Sólo los 11 con MIROVA</option></select> <span class="orden-nota">Los 11 con referencia de MIROVA se actualizan cada 2 h; los otros 34, una vez al día y sin MIROVA con qué comparar.</span></div><div class="volcano-grid" id="volcano-grid"></div><!-- S180: selector en la misma línea (guard G8) --><details class="grilla-34" id="grilla-34"><summary>Otros volcanes (preliminares, sin referencia de MIROVA)</summary><div class="volcano-grid volcano-grid-34" id="volcano-grid-34"></div></details><!-- S205: los 32 preliminares, plegados (frontend/grilla_preliminares.js); misma línea por G8 -->
   <div id="detail"></div>
 </main>
 
@@ -855,14 +855,14 @@ const VOLCANOES_ALL = [
   { name: "Ollague",              display: "Ollagüe",                region: "Antofagasta",   lat: -21.300, lon: -68.180, radius_km: 10 },
   { name: "SanPedro",             display: "San Pedro",              region: "Antofagasta",   lat: -21.890, lon: -68.390, radius_km: 10 },
   { name: "Putana",               display: "Putana",                 region: "Antofagasta",   lat: -22.557, lon: -67.853, radius_km: 10 },
-  { name: "Lascar",               display: "Láscar",                 region: "Antofagasta",   lat: -23.369, lon: -67.732, radius_km: 25, inner_radius_km: 5, vent_radius_km: 3, hasMirova: true,  vent_lat: -23.362930, vent_lon: -67.731416 },
+  { name: "Lascar",               display: "Láscar",                 region: "Antofagasta",   lat: -23.369, lon: -67.732, radius_km: 25, inner_radius_km: 5, vent_radius_km: 3, hasMirova: true,  vent_lat: -23.362930, vent_lon: -67.731416 },  { name: "Socompa", display: "Socompa", region: "Antofagasta", lat: -24.396, lon: -68.246, radius_km: 10 },  // S212: etapa 1 de los 87 (ranking SERNAGEOMIN 2023) en la misma línea por G8
   { name: "Lastarria",            display: "Lastarria",              region: "Antofagasta",      lat: -25.168, lon: -68.507, radius_km: 25, inner_radius_km: 3, vent_radius_km: 3, hasMirova: true,  vent_lat: -25.168, vent_lon: -68.507 },
   // === Zona Central SVZ ===
   { name: "Tupungatito",          display: "Tupungatito",            region: "Metropolitana", lat: -33.400, lon: -69.800, radius_km: 25, inner_radius_km: 7, vent_radius_km: 5, hasMirova: true,  vent_lat: -33.389044, vent_lon: -69.826374 },
   // S29: POI hardcoded "Hotspot NE recurrente" S19 M2 eliminado — ya cumplió su
   // función de identificar Nevado El Plomo / planta solar / ruta minera como
   // FPs. El pipeline ahora descarta esos hotspots correctamente como "far".
-  { name: "SanJose",              display: "San José",               region: "Metropolitana",  lat: -33.789, lon: -69.897, radius_km: 10 },
+  { name: "SanJose",              display: "San José",               region: "Metropolitana",  lat: -33.789, lon: -69.897, radius_km: 10 },  { name: "Maipo", display: "Maipo", region: "Metropolitana", lat: -34.166, lon: -69.828, radius_km: 10 },  // S212: etapa 1 de los 87 (ranking SERNAGEOMIN 2023) en la misma línea por G8
   { name: "Tinguiririca",         display: "Tinguiririca",           region: "O'Higgins",     lat: -34.814, lon: -70.352, radius_km: 10 },
   { name: "PlanchonPeteroa",      display: "Planchón-Peteroa",       region: "Maule",         lat: -35.240, lon: -70.568, radius_km: 25, inner_radius_km: 3, vent_radius_km: 3, hasMirova: true,  vent_lat: -35.241099, vent_lon: -70.573345, mirova_center_lat: -35.2232, mirova_center_lon: -70.5695 },
   { name: "DescabezadoGrande",    display: "Descabezado Grande",     region: "Maule",         lat: -35.580, lon: -70.750, radius_km: 10 },
@@ -880,23 +880,23 @@ const VOLCANOES_ALL = [
   { name: "Sollipulli",           display: "Sollipulli",             region: "Araucanía",     lat: -38.970, lon: -71.520, radius_km: 10 },
   { name: "Villarrica",           display: "Villarrica",             region: "Araucanía",     lat: -39.420292, lon: -71.939908, radius_km: 25, inner_radius_km: 5, vent_radius_km: 2, hasMirova: true,  vent_lat: -39.420227, vent_lon: -71.939876 },  // S51 fix coord visualización: lat/lon = cráter Google Maps real (Nicolás 2026-05-17)
   { name: "Quetrupillan",         display: "Quetrupillán",           region: "Araucanía",     lat: -39.496, lon: -71.722, radius_km: 10 },
-  { name: "Lanin",                display: "Lanín",                  region: "Araucanía",     lat: -39.633, lon: -71.503, radius_km: 10 },
+  { name: "Lanin",                display: "Lanín",                  region: "Araucanía",     lat: -39.633, lon: -71.503, radius_km: 10 },  { name: "Fui", display: "Fui", region: "Los Ríos", lat: -39.901, lon: -71.928, radius_km: 10 },  // S212: etapa 1 de los 87 (ranking SERNAGEOMIN 2023) en la misma línea por G8
   { name: "MochoChoshuenco",      display: "Mocho-Choshuenco",       region: "Los Ríos",      lat: -39.927, lon: -72.027, radius_km: 10 },
   { name: "CarranLosVenados",     display: "Carrán-Los Venados",     region: "Los Ríos",      lat: -40.350, lon: -72.070, radius_km: 10 },
   { name: "PuyehueCordonCaulle",  display: "Puyehue–Cordón Caulle",  region: "Los Ríos",      lat: -40.590, lon: -72.117, radius_km: 25, inner_radius_km: 20, vent_radius_km: 3, hasMirova: true,  vent_lat: -40.525499, vent_lon: -72.146137, mirova_center_lat: -40.5903, mirova_center_lon: -72.1187 },  // S89: sync mirova_center al KMZ oficial MIROVA (= volcanoes.yaml S81). Antes -40.582/-72.131 = centroide térmico empírico S48 (stale, 1.39 km off); ese punto es la *feature* lacolito, no el centro de grilla.
-  { name: "AntillancaCasablanca", display: "Antillanca-Casablanca",  region: "Los Lagos",     lat: -40.780, lon: -72.160, radius_km: 10 },
+  { name: "AntillancaCasablanca", display: "Antillanca-Casablanca",  region: "Los Lagos",     lat: -40.780, lon: -72.160, radius_km: 10 },  { name: "PuntiagudoCordonCenizos", display: "Puntiagudo-Cordón Cenizos", region: "Los Lagos", lat: -40.973, lon: -72.269, radius_km: 10 },  // S212: etapa 1 de los 87 (ranking SERNAGEOMIN 2023) en la misma línea por G8
   { name: "Osorno",               display: "Osorno",                 region: "Los Lagos",     lat: -41.100, lon: -72.493, radius_km: 10 },
   { name: "Calbuco",              display: "Calbuco",                region: "Los Lagos",     lat: -41.330, lon: -72.614, radius_km: 10 },
-  { name: "YateHornopiren",       display: "Yate-Hornopirén",        region: "Los Lagos",     lat: -41.760, lon: -72.390, radius_km: 10 },
+  { name: "YateHornopiren",       display: "Yate-Hornopirén",        region: "Los Lagos",     lat: -41.760, lon: -72.390, radius_km: 10 },  { name: "Hornopiren", display: "Hornopirén", region: "Los Lagos", lat: -41.876, lon: -72.431, radius_km: 10 },  { name: "ApagadoHualaihue", display: "Apagado o Hualaihué", region: "Los Lagos", lat: -41.884, lon: -72.589, radius_km: 10 },  // S212: etapa 1 de los 87 (ranking SERNAGEOMIN 2023) en la misma línea por G8
   { name: "Huequi",               display: "Huequi",                 region: "Los Lagos",     lat: -42.377, lon: -72.578, radius_km: 10 },
   { name: "Michinmahuida",        display: "Michinmahuida",          region: "Los Lagos",     lat: -42.800, lon: -72.450, radius_km: 10 },
   { name: "Chaiten",              display: "Chaitén",                region: "Los Lagos",     lat: -42.833, lon: -72.646, radius_km: 25, inner_radius_km: 5, vent_radius_km: 3, hasMirova: true,  vent_lat: -42.8344815, vent_lon: -72.6528875 },
   // === Zona Austral ===
-  { name: "CorcovadoYanteles",    display: "Corcovado-Yanteles",     region: "Los Lagos",     lat: -43.190, lon: -72.790, radius_km: 10 },
+  { name: "CorcovadoYanteles",    display: "Corcovado-Yanteles",     region: "Los Lagos",     lat: -43.190, lon: -72.790, radius_km: 10 },  { name: "Yanteles", display: "Yanteles", region: "Los Lagos", lat: -43.5, lon: -72.814, radius_km: 10 },  // S212: etapa 1 de los 87 (ranking SERNAGEOMIN 2023) en la misma línea por G8
   { name: "Melimoyu",             display: "Melimoyu",               region: "Aysén",         lat: -44.080, lon: -72.880, radius_km: 10 },
   { name: "Mentolat",             display: "Mentolat",               region: "Aysén",         lat: -44.700, lon: -73.080, radius_km: 10 },
   { name: "MacaCay",              display: "Macá-Cay",               region: "Aysén",         lat: -45.10501, lon: -73.169326, radius_km: 10 },
-  { name: "Hudson",               display: "Hudson",                 region: "Aysén",         lat: -45.900, lon: -72.970, radius_km: 15 },
+  { name: "Hudson",               display: "Hudson",                 region: "Aysén",         lat: -45.900, lon: -72.970, radius_km: 15 },  { name: "Lautaro", display: "Lautaro", region: "Magallanes", lat: -49.02, lon: -73.506, radius_km: 10 },  { name: "Reclus", display: "Reclus", region: "Magallanes", lat: -50.96, lon: -73.58, radius_km: 10 },  { name: "MonteBurney", display: "Monte Burney", region: "Magallanes", lat: -52.326, lon: -73.379, radius_km: 10 },  // S212: etapa 1 de los 87 (ranking SERNAGEOMIN 2023) en la misma línea por G8
 ];
 
 // S180 (Nicolás, 2026-11-12: «todos deben tener la misma funcionalidad»): las tarjetas con datos. Los 11 Tier A leen

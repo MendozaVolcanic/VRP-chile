@@ -110,7 +110,7 @@ def test_zona_utm_igual_a_la_de_la_grilla_en_los_45():
     lons = {k: v["centro_lon"] for k, v in g.items()}
     zonas = _node("console.log(JSON.stringify(Object.fromEntries(Object.entries(%s).map(([k, l]) => [k, K.zonaUtm(l)]))))"
                   % json.dumps(lons))
-    assert len(zonas) == 45
+    assert len(zonas) == 55   # S212: más los 10 de la etapa 1 de los 87
     assert {k: z for k, z in zonas.items() if z != g[k]["epsg"] - 32700} == {}
 
 

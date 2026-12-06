@@ -134,7 +134,7 @@ def test_caja_de_375_es_la_del_brazo_c13_en_los_volcanes_con_grilla():
     # OJO (VS34-06): «tiene inner_radius_km» hace de sustituto de «es Tier A». El día que Nicolás decida el inner de
     # alguno de los 34 (decisión D5 del plan de los 34) y se escriba en volcanoes.yaml, la cuenta pasa a 12 y esta
     # prueba cae con «assert 12 == 11»: no es una regresión de la caja, hay que filtrar por la matriz de nrt.yml.
-    assert sum(MV.grilla_del_volcan(n, paso_m=375.0) is not None for n in V) == 45
+    assert sum(MV.grilla_del_volcan(n, paso_m=375.0) is not None for n in V) == 55   # S212: más los 10 de la etapa 1 de los 87
     con_grilla = [n for n in V if MV.grilla_del_volcan(n, paso_m=375.0) is not None
                   and V[n].get("inner_radius_km") is not None]
     assert len(con_grilla) == 11

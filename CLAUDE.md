@@ -78,8 +78,8 @@ PDFs en `documentacion/` (el Vault tiene notas, no PDFs: A35); source of truth
 
 ## Reglas geométricas S14 (MIROVA-equivalent) (historia: Reglas geométricas)
 
-- `radius_km = 25 km` en los 11 Tier A (grilla MIROVA UTM 51×51 km); los 34 restantes en 5 km
-  (`volcanoes.yaml`: `{25: 11, 5: 34}`, S131).
+- `radius_km = 25 km` en los 11 Tier A (grilla MIROVA UTM 51×51 km); los 44 restantes en 5 km
+  (`volcanoes.yaml`: `{25: 11, 5: 44}`, S131; 44 desde S212).
 - `inner_radius_km` por volcán (KML MIROVA):
 
   | Volcán | inner | Volcán | inner |
@@ -224,7 +224,7 @@ necesarios; nombrar el trade-off FP vs FN. Nunca adivinar un valor físico o ins
 - `frontend/`: `index.html`, `diario.html`, `mosaico.html`, cada una con su copia de `mirovaEqVrp`: un cambio de
   display se replica en las 3; `comparacion.html` no la usa. Verificar en navegador real; GitHub Pages despliega en
   push a `frontend/**`.
-- `volcanoes.yaml`: 45 volcanes; 11 Tier A en el NRT; los otros 34 (32 activos) corren a diario con la vía
+- `volcanoes.yaml`: 55 volcanes; 11 Tier A en el NRT; los otros 44 (42 activos; 10 de la etapa 1 de los 87, S212) corren a diario con la vía
   (`sombra-34.yml`, `data/sombra_34/`) y se ven en el tablero.
 - `nrt.yml`: cron 2 h, matrix por volcán, timeout 50 min. Reprocesos de historia en la máquina de Nicolás
   (`scripts/run_pipeline.py --profile X --volcano Y --start ... --end ...`), nunca full-history en Actions.

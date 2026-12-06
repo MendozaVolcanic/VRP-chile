@@ -1,5 +1,8 @@
 # -*- coding: utf-8 -*-
-"""S169: las seis variantes de la ROI de VIIRS 750 (una por brazo de V750-B) que `scripts/roi_v750b_a_grillas.py`
+"""
+# S212: con la etapa 1 de los 87 el tablero tiene 53 tarjetas (11 Tier A y 42 preliminares) y la grilla 44 volcanes
+# fuera de los 11; antes 43 (11 y 32) y 34.
+S169: las seis variantes de la ROI de VIIRS 750 (una por brazo de V750-B) que `scripts/roi_v750b_a_grillas.py`
 escribe en pipeline/grillas_mirova.yaml.
 
 POR QUÉ. El día de la lectura de V750-B el cambio de la ROI tiene que ser uno solo y ya probado, y no puede tocar nada
@@ -64,7 +67,7 @@ def test_hoy_rige_b4c():
     assert {v: vol[v]["roi_v750"] for v in R.VOLCANES} == ESPERADO["B4c"]
     assert "Puesto por la lectura de V750-B: brazo B4c (scripts/roi_v750b_a_grillas.py)." in _texto()
     otros = _otros(vol)
-    assert len(otros) == 34 and all(vol[v]["roi_v750"] == "def" for v in otros)
+    assert len(otros) == 44 and all(vol[v]["roi_v750"] == "def" for v in otros)
 
 
 @pytest.mark.parametrize("brazo", BRAZOS)

@@ -1,5 +1,8 @@
 # -*- coding: utf-8 -*-
-"""Auditoría externa con Codex, ronda 4, frente E+F (S199): un archivo que no se lee afecta sólo a su volcán y lo dice.
+"""
+# S212: con la etapa 1 de los 87 el tablero tiene 53 tarjetas (11 Tier A y 42 preliminares) y la grilla 44 volcanes
+# fuera de los 11; antes 43 (11 y 32) y 34.
+Auditoría externa con Codex, ronda 4, frente E+F (S199): un archivo que no se lee afecta sólo a su volcán y lo dice.
 
 POR QUÉ. R4FEF-109 (gravedad 3): `fetchJSON` devolvía `r.json()` sin esperarlo, así que un JSON cortado o inválido
 rechazaba fuera del try; el Promise.all de la carga caía entero y bastaba UN archivo (de un volcán, de MIROVA o de la
@@ -332,8 +335,8 @@ def index():
 def test_index_control_sin_fallas(index):
     c = index["control"]
     assert c["rechazo"] is None and not c["errores"], (c["rechazo"], c["errores"])
-    assert c["tarjetas"] == 43
-    assert c["porGrilla"] == [11, 32], c["porGrilla"]   # S205: primero los 11; los 32 en su bloque
+    assert c["tarjetas"] == 53
+    assert c["porGrilla"] == [11, 42], c["porGrilla"]   # S205: primero los 11; los preliminares en su bloque (42 desde S212)
     assert c["conFalla"] == 0
     assert c["semaforo"] == "Sistema Operativo"
 
@@ -346,7 +349,7 @@ def test_index_control_sin_fallas(index):
 def test_index_un_json_cortado_afecta_solo_a_su_volcan(index, caso, volcan, texto):
     r = index[caso]
     assert r["rechazo"] is None and not r["sueltos"], (r["rechazo"], r["sueltos"])
-    assert r["tarjetas"] == 43, "un archivo cortado no puede apagar las otras tarjetas"
+    assert r["tarjetas"] == 53, "un archivo cortado no puede apagar las otras tarjetas"
     assert r["conFalla"] == 1
     assert texto in r["porVolcan"][volcan], r["porVolcan"][volcan]
     otro = "Villarrica" if volcan != "Villarrica" else "Llaima"
@@ -356,7 +359,7 @@ def test_index_un_json_cortado_afecta_solo_a_su_volcan(index, caso, volcan, text
 
 def test_index_cobertura_ilegible_lo_dice_la_tarjeta_y_el_encabezado(index):
     r = index["cobertura"]
-    assert r["rechazo"] is None and r["tarjetas"] == 43
+    assert r["rechazo"] is None and r["tarjetas"] == 53
     assert "cobertura no disponible" in r["porVolcan"]["Villarrica"], r["porVolcan"]["Villarrica"]
     assert "cobertura no disponible" not in r["porVolcan"]["Llaima"]
     assert r["semaforo"] == "Archivos sin leer: 1 volcán", r["semaforo"]
@@ -365,7 +368,7 @@ def test_index_cobertura_ilegible_lo_dice_la_tarjeta_y_el_encabezado(index):
 
 def test_index_miniaturas_ilegibles_lo_dicen_y_no_apagan_el_panel_del_volcan(index):
     r = index["miniaturas"]
-    assert r["rechazo"] is None and r["tarjetas"] == 43
+    assert r["rechazo"] is None and r["tarjetas"] == 53
     assert "No se pudo leer el índice de miniaturas (JSON ilegible)" in r["detalle"], r["detalle"][:300]
     assert "Llaima" in r["detalle"]
     assert "índice de miniaturas" not in index["control"]["detalle"], "control: sin índice (404) no se avisa nada"
@@ -377,7 +380,7 @@ def test_index_falla_en_el_sondeo_conserva_lo_leido_y_lo_avisa(index):
     assert r["antes"]["conFalla"] == 0
     f = r["tras_falla"]
     assert f["rechazo"] is None, f["rechazo"]
-    assert f["tarjetas"] == 43
+    assert f["tarjetas"] == 53
     assert "no se pudo releer sus datos (JSON ilegible" in f["porVolcan"]["Llaima"], f["porVolcan"]["Llaima"]
     assert "lectura anterior" in f["porVolcan"]["Llaima"]
     assert f["records"] == 1, "los datos ya leídos se conservan"

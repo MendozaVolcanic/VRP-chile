@@ -1,5 +1,8 @@
 # -*- coding: utf-8 -*-
-"""S207 (auditoría de Codex, ronda 7, R7FT-110, CONFIRMADO gravedad 3 por el verificador Claude del frente T,
+"""
+# S212: con la etapa 1 de los 87 el tablero tiene 53 tarjetas (11 Tier A y 42 preliminares) y la grilla 44 volcanes
+# fuera de los 11; antes 43 (11 y 32) y 34.
+S207 (auditoría de Codex, ronda 7, R7FT-110, CONFIRMADO gravedad 3 por el verificador Claude del frente T,
 D:\\codex-vrp\\_salida\\ronda7\\ft_r7_verificacion\\VEREDICTO.md): regresión de #1156 (S205).
 
 QUÉ PASABA. Si la sombra diaria de los 32 preliminares dejaba de producir, el tablero seguía diciendo que todo estaba
@@ -132,7 +135,7 @@ def pagina():
 def test_control_sombra_al_dia(pagina):
     c = pagina["al_dia"]
     assert c["rechazo"] is None and not c["errores"], (c["rechazo"], c["errores"])
-    assert c["tarjetas"] == 43 and c["porGrilla"] == [11, 32]
+    assert c["tarjetas"] == 53 and c["porGrilla"] == [11, 42]
     assert "Sin anomalía" in c["porVolcan"]["Antuco"], c["porVolcan"]["Antuco"]
     assert c["abierto34"] is False
     assert c["semaforo"] == "Sistema Operativo"
@@ -141,12 +144,12 @@ def test_control_sombra_al_dia(pagina):
 def test_sombra_detenida_se_ve_sin_abrir_nada(pagina):
     c = pagina["detenida"]
     assert c["rechazo"] is None and not c["errores"], (c["rechazo"], c["errores"])
-    assert c["tarjetas"] == 43 and c["porGrilla"] == [11, 32]
+    assert c["tarjetas"] == 53 and c["porGrilla"] == [11, 42]
     antuco = c["porVolcan"]["Antuco"]
     assert "Sin anomalía" not in antuco and "Sin datos" in antuco, antuco
     assert "sin pasadas hace 6 d" in antuco, antuco
     assert c["abierto34"] is True
     assert c["semaforo"] != "Sistema Operativo", c["semaforo"]
-    assert "32" in c["semaforo"], c["semaforo"]
+    assert "42" in c["semaforo"], c["semaforo"]   # S212: 42 preliminares con la etapa 1 de los 87
     # Los 11 siguen al día: su tarjeta no cambia.
     assert "Sin anomalía" in c["porVolcan"]["Llaima"], c["porVolcan"]["Llaima"]
