@@ -15,7 +15,9 @@ LAS DOS PREGUNTAS DEL INSTRUMENTO. (1) ¿Fallaría si volviera una instalación 
 arreglo fallan las de instalación (no hay archivo de restricciones ni `-c`). (2) ¿Podría pasar sin mirar nada? No: se
 exige encontrar al menos una línea `pip install` en cada workflow de la lista y que la lista cubra todo workflow
 programado que corre `scripts/run_pipeline.py`; los controles negativos de abajo prueban que el detector ve una línea
-sin `-c`, una restricción con `>=` y una acción `@main`.
+sin `-c` (también `python -m pip`, tras `&&` o con el `-c` en un comentario), una restricción con `>=` y una acción
+`@main`. Además el archivo se compara con lo que el NRT instaló en esa corrida (tests/datos_c507/), así que una versión
+exacta equivocada también se ve.
 """
 import re
 from pathlib import Path
@@ -46,8 +48,23 @@ def _runs(doc):
                 yield paso["run"]
 
 
+# Cualquier forma de instalar con pip: `pip install`, `pip3 install`, `python -m pip install`, `python3.11 -m pip
+# install`, también después de `&&` o `;` en la misma línea. Se ignoran los comentarios de bash (`#` al inicio de la
+# línea o tras un espacio), para que un `-c` escrito en un comentario no cuente.
+PIP_INSTALL = re.compile(r"(?:\bpython[0-9.]*\s+-m\s+)?\bpip[0-9.]*\s+install\b")
+
+
 def _lineas_pip(texto):
-    return [l.strip() for l in texto.splitlines() if re.match(r"\s*pip3? install\b", l)]
+    """Cada orden de instalación con pip, normalizada a `pip install <argumentos>` y cortada en `&&`, `||`, `;`, `|`."""
+    fuera = []
+    for l in texto.splitlines():
+        if l.lstrip().startswith("#"):
+            continue
+        l = re.split(r"\s#", l)[0]
+        for m in PIP_INSTALL.finditer(l):
+            resto = re.split(r"&&|\|\||;|\|", l[m.end():])[0]
+            fuera.append(("pip install" + resto).strip())
+    return fuera
 
 
 def _sin_fijar(linea):
@@ -79,6 +96,13 @@ def _restricciones():
     return [l for l in lineas if l]
 
 
+REFERENCIA = RAIZ / "tests" / "datos_c507" / "instalado_nrt_47705027961.txt"
+
+
+def _norm(nombre):
+    return nombre.lower().replace("_", "-")
+
+
 def _malas_restricciones(lineas):
     return [l for l in lineas if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*==[A-Za-z0-9.+!-]+", l)]
 
@@ -100,6 +124,22 @@ def test_restricciones_son_versiones_exactas_y_cubren_lo_instalado():
             for l in _lineas_pip(r):
                 faltan = [p for p in _paquetes(l) if p not in fijados]
                 assert not faltan, f"{nombre}: instala {faltan} sin versión en {RESTRICCIONES}"
+
+
+def test_restricciones_coinciden_con_lo_que_instalo_el_nrt():
+    """Una versión exacta equivocada (un error al copiar o una subida sin corrida que la respalde) también se ve.
+    Referencia: tests/datos_c507/instalado_nrt_47705027961.txt, lo que pip imprimió en esa corrida; pip va aparte porque
+    ya venía instalado (26.3). Subir una versión es cambiar los dos archivos citando la corrida que la instaló."""
+    ref = {}
+    for l in REFERENCIA.read_text(encoding="utf-8").splitlines():
+        l = l.split("#")[0].strip()
+        if l:
+            nombre, version = l.rsplit("-", 1)
+            ref[_norm(nombre)] = version
+    ref["pip"] = "26.3"
+    fijado = {_norm(l.split("==")[0]): l.split("==")[1] for l in _restricciones()}
+    assert len(ref) == 39
+    assert fijado == ref, {k: (fijado.get(k), ref.get(k)) for k in set(fijado) | set(ref) if fijado.get(k) != ref.get(k)}
 
 
 def test_todo_workflow_programado_que_corre_el_pipeline_esta_en_la_lista():
@@ -139,6 +179,13 @@ def test_control_detector_ve_lineas_malas():
     assert not _sin_fijar(f"pip install numpy -c {RESTRICCIONES}")
     assert _malas_restricciones(["numpy>=2.0", "scipy", "pyyaml==6.0.4"]) == ["numpy>=2.0", "scipy"]
     assert _paquetes(f"pip install --quiet earthaccess numpy==2.4.6 -c {RESTRICCIONES}") == ["earthaccess", "numpy"]
+    # Otras formas de llamar a pip y el `-c` escondido en un comentario (mutantes P1 y P2 del verificador de #1208).
+    assert _lineas_pip("python -m pip install requests\n") == ["pip install requests"]
+    assert _lineas_pip("python3.11 -m pip install a -c x\n  pip3 install b && pip install c; echo") == [
+        "pip install a -c x", "pip install b", "pip install c"]
+    assert _lineas_pip(f"pip install a # -c {RESTRICCIONES}\n# pip install b\n") == ["pip install a"]
+    assert all(_sin_fijar(l) for l in _lineas_pip("python -m pip install requests\npip install a # -c " + RESTRICCIONES))
+    assert not _sin_fijar(_lineas_pip(f"python -m pip install numpy -c {RESTRICCIONES}")[0])
     assert _acciones_sin_fijar("      - uses: actions/checkout@main\n      - uses: foo/bar\n"
                                "      - uses: actions/setup-python@v6\n      - uses: ./local") == [
         "actions/checkout@main", "foo/bar"]
