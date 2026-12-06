@@ -20,6 +20,9 @@ Leaflet se cambia por uno que guarda el HTML de cada popup):
 (2) Antuco (preliminar) con la sombra detenida hace 6 días: el detalle y el popup siguen en «Sin datos» (sin pasada en
     48 h el sistema no sabe si hay anomalía, R7FT-110). Es el control de que el arreglo no pinta «Sin anomalía» siempre.
 (3) La tarjeta, el detalle y el popup de un mismo volcán dicen lo mismo (el caso que vio el verificador en Copahue).
+(4) Verificador limpio del PR #1203 (mutantes M7 y M9 sobrevivían): Llaima con una detección de 0,5 MW conserva «Muy
+    Bajo» y su potencia en el popup y el detalle; con su única pasada reciente como escena sin datos sigue en «Sin
+    datos» (la pasada que cuenta es la de `lastEventTime`, no la última fila cruda).
 Sólo cambia el rótulo: nivel, color, tamaño del marcador y valores quedan igual.
 
 LAS DOS PREGUNTAS DEL INSTRUMENTO. (1) ¿Fallaría con el código mal? Contra origin/main previo (420146b57) (1) y (3)
@@ -43,13 +46,21 @@ L_CON_POPUPS = ("estado.popups = [];\n  const L = new Proxy(function () {}, { ge
                 "k === 'bindPopup' ? (h => { estado.popups.push(String(h)); return L; }) : L), apply: () => L, construct: () => L });")
 ANTES_DE_LEER = "  leer();\n  if (caso.detalle) {"
 CON_POPUPS = "  leer();\n  out.popups = estado.popups;\n  if (caso.detalle) {"
+# El caso puede cambiarle campos al record de Llaima (`llaima`): una detección con potencia o una escena sin datos.
+REC_ORIGINAL = "records: [record('VIIRS_NOAA20', /sombra_34\\//.test(u) ? estado.edadSombraH : null)] });"
+REC_LLAIMA = ("records: [Object.assign(record('VIIRS_NOAA20', /sombra_34\\//.test(u) ? estado.edadSombraH : null), "
+              "(/mirova_equivalent\\/Llaima/.test(u) && estado.llaima) || {})] });")
+ESTADO_ORIGINAL = "search: caso.search };"
+ESTADO_LLAIMA = "search: caso.search, llaima: caso.llaima };"
 
 
 def _correr(casos):
     h = arnes.HARNESS
-    assert h.count(L_ORIGINAL) == 1, "el arnés de test_tablero_falla_de_carga_r4fef cambió su talón de Leaflet"
-    assert h.count(ANTES_DE_LEER) == 1, "el arnés de test_tablero_falla_de_carga_r4fef cambió su lectura"
-    h = h.replace(L_ORIGINAL, L_CON_POPUPS).replace(ANTES_DE_LEER, CON_POPUPS)
+    for viejo, que in ((L_ORIGINAL, "su talón de Leaflet"), (ANTES_DE_LEER, "su lectura"),
+                       (REC_ORIGINAL, "su record sintético"), (ESTADO_ORIGINAL, "su estado")):
+        assert h.count(viejo) == 1, "el arnés de test_tablero_falla_de_carga_r4fef cambió " + que
+    h = (h.replace(L_ORIGINAL, L_CON_POPUPS).replace(ANTES_DE_LEER, CON_POPUPS).replace(REC_ORIGINAL, REC_LLAIMA)
+         .replace(ESTADO_ORIGINAL, ESTADO_LLAIMA))
     datos = {"front": str(arnes.FRONT), "ahora": "2026-11-25T07:00:00Z", "casos": casos}
     r = subprocess.run(["node", "-e", h], input=json.dumps(datos), capture_output=True, text=True,
                        encoding="utf-8", timeout=600)
@@ -71,11 +82,21 @@ def _encabezado(detalle):
     return detalle[max(0, i - 40):i + 12]
 
 
+# Llaima con una detección de 0,5 MW en el cráter (nivel «Muy Bajo»): el rótulo del nivel no se toca.
+DETECCION = {"vrp_mw": 0.5, "n_anomalous_pixels": 2, "distance_class": "summit", "t_max_k": 330.0,
+             "primary_cluster": {"vrp_mw": 0.5, "centroid_dist_km": 1.0, "n_pixels": 2,
+                                 "centroid_lat": -38.69, "centroid_lon": -71.73}}
+# Llaima con su única pasada reciente como escena sin datos (S183): no es pasada medida.
+ESCENA_SIN_DATOS = {"diag_codigo_mirova": {"motivo_vacio": "escena_invalida"}}
+
+
 @pytest.fixture(scope="module")
 def pagina():
     return _correr({
         "llaima": arnes._index(detalle="Llaima"),
         "antuco_detenida": arnes._index(detalle="Antuco", edadSombraH=6 * 24),
+        "llaima_deteccion": arnes._index(detalle="Llaima", llaima=DETECCION),
+        "llaima_escena_sin_datos": arnes._index(detalle="Llaima", llaima=ESCENA_SIN_DATOS),
     })
 
 
@@ -115,3 +136,25 @@ def test_tarjeta_detalle_y_popup_dicen_lo_mismo(pagina):
     assert "Sin anomalía" in tarjeta, tarjeta
     assert "Sin anomalía" in _encabezado(c["detalle"])
     assert "Sin anomalía" in _popup(c, "Llaima")
+
+
+def test_con_deteccion_popup_y_detalle_conservan_el_nivel(pagina):
+    """Verificador limpio de #1203, M7: ningún caso tenía nivel mayor que cero. Un popup que dijera «Sin anomalía» a un
+    volcán con 0,5 MW esconde una anomalía publicada; tiene que seguir diciendo el nivel y la potencia."""
+    c = pagina["llaima_deteccion"]
+    assert "Muy Bajo" in c["porVolcan"]["Llaima"], c["porVolcan"]["Llaima"]   # control: la tarjeta ve la detección
+    p = _popup(c, "Llaima")
+    assert "Muy Bajo" in p and "0.50 MW" in p and "Sin anomalía" not in p, p
+    enc = _encabezado(c["detalle"])
+    assert "Muy Bajo · máx" in enc and "Sin anomalía" not in enc, enc
+
+
+def test_escena_sin_datos_no_cuenta_como_pasada(pagina):
+    """Verificador limpio de #1203, M9: la pasada que cuenta es la de `lastEventTime` (sin escenas sin datos ni pasadas
+    de día), no la última fila cruda. Con su única pasada reciente sin datos, Llaima sigue en «Sin datos»."""
+    c = pagina["llaima_escena_sin_datos"]
+    assert "Sin datos" in c["porVolcan"]["Llaima"], c["porVolcan"]["Llaima"]   # control: la tarjeta tampoco la cuenta
+    p = _popup(c, "Llaima")
+    assert "Sin datos" in p and "Sin anomalía" not in p, p
+    enc = _encabezado(c["detalle"])
+    assert "Sin datos · máx" in enc, enc
