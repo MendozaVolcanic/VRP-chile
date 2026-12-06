@@ -30,7 +30,11 @@
 
   /* Tarjeta ampliada: casi toda la pantalla, sin el margen de 30 px */
   #modal { padding: 6px; }
-  #modal-content { padding: 8px; }
+  #modal-content { padding: 8px; display: flex; flex-direction: column; }
+  /* el título, luego el gráfico en el alto que queda: con alto fijo (100 % menos 40 px más 32 de margen) el gráfico
+     se pasaba 19 px del borde de la pantalla y cortaba las fechas del eje; el título deja libre la esquina del botón */
+  #modal-title { padding-right: 48px; font-size: 1.1em; }
+  #modal-chart-wrap { flex: 1 1 auto; min-height: 0; height: auto; margin-top: 8px; }
   .close-modal { width: 40px; height: 40px; }
 }
 
