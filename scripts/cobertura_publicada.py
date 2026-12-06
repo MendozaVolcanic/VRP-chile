@@ -9,12 +9,14 @@
 # Modelo/método : Reglas deterministicas (registro de cobertura). Sin aprendizaje automatico.
 # Datos entrada : JSON de cobertura de run_pipeline.py; data/cobertura/<volcan>.json previo; records del volcan
 #                 (data/mirova_equivalent/<volcan>.json, solo sensor y fecha). SIN datos personales.
-# Variables     : fecha, plataforma, busqueda ok o fallida, pasadas no medidas (minuto y etapa), ventana de 30 dias.
+# Variables     : fecha, plataforma, busqueda ok o fallida, pasadas no medidas (minuto y etapa), ventana de 30 dias;
+#                 S214: dia-plataforma cerrado sin pasada nocturna (cenit solar del record > 90 grados).
 # Limitaciones  : No cambia ninguna deteccion ni ningun valor publicado: solo dice que no se midio. Una busqueda
 #                 fallida no dice si habia pasada (el catalogo no respondio). Si la corrida muere antes de escribir
 #                 su cobertura, no deja nada (el healthcheck y la corrida roja lo avisan por su lado).
 # Refs/datos    : Auditoria externa (Codex, ronda 2), hallazgo F6-112; #1114 (F6-104 y F6-114). Ronda 11, R11FY-103
 #                 y V201: una pasada pendiente solo se da por medida si la busqueda respondio y el catalogo la ofrecio.
+#                 Auditoria integral S213, VC-03: el dia cerrado sin pasada nocturna queda marcado como dato.
 #                 Entrenamiento: No aplica (sin ML). Ficha: docs/FICHA_SDA_VRP_CHILE.md
 # ════════════════════════════════════════════════════════════════════
 """S199 (auditoría externa con Codex, ronda 2, F6-112): pasadas no medidas, escritas en data/ para el tablero.
@@ -39,6 +41,18 @@ entero (si no, cada caída de CMR volvería a marcar los 8 días de la ventana d
 cierre no tapa una pasada que una corrida posterior intentó bajar y no pudo; esa sí se publica. Una pasada pendiente
 también se borra si su record aparece en los datos (un reproceso la rellenó). Se guardan 30 días, los mismos que mira el
 barrido semanal de huecos (días 9 a 30).
+
+DÍA CERRADO SIN PASADA NOCTURNA (S214, auditoría integral S213, VC-03). POR QUÉ: cerrar un día dice que se buscó
+entero, no que hubo pasada. El 4 y 5-dic-2026 CMR no ofreció la pasada nocturna de Aqua (que pasa sobre Chile todas las
+noches, entre las ~07:25 y las 09:05 UTC) en ninguno de los 11 Tier A; la búsqueda respondió «ok», el día quedó cerrado
+y `no_medidas` vacío, igual que una noche tranquila. Ahora `sin_pasada_nocturna` ({fecha: [plataformas]}) dice qué
+día-plataforma cerrado no tiene ningún record de esa plataforma con el sol bajo el horizonte (`solar_zenith_deg` > 90,
+el mismo corte que la reproducción v501 de la auditoría). Se recalcula en cada corrida desde los records: un reproceso
+que trae la pasada lo apaga solo. Sin records legibles no se juzga y queda lo que había. Es un DATO: no entra en
+`no_medidas` y el tablero no lo muestra; el aviso al operador es la decisión 3 del acta de la auditoría S213
+(docs/ACTA_AUDITORIA_S213_2026-12-06.md) y espera a Nicolás. Puede marcar también noches legítimas sin pasada (un
+volcán en el borde de la franja de Aqua, S211): el dato dice que no hubo noche medida, no por qué.
+Prueba: tests/test_cobertura_sin_noche_s214.py.
 
 Sólo biblioteca estándar. Uso (nrt.yml y barrido-huecos.yml):
 
@@ -218,9 +232,32 @@ def actualizar(estado: dict | None, cobertura: dict, volcan: str, ahora: datetim
     desde = (ahora.astimezone(timezone.utc) - timedelta(days=VENTANA_DIAS)).strftime("%Y-%m-%d")
     no_medidas = sorted((it for it in pendientes.values() if it["fecha"] >= desde),
                         key=lambda it: (it["fecha"], it["plataforma"]), reverse=True)
+    dias_cerrados = {f: sorted(ps) for f, ps in sorted(cerrados.items()) if f >= desde and ps}
+    # S214 (VC-03): sin records legibles no se juzga; queda lo que había (dentro de la ventana).
+    sin_noche = (sin_pasada_nocturna(dias_cerrados, records) if records is not None
+                 else {f: ps for f, ps in (estado.get("sin_pasada_nocturna") or {}).items() if f >= desde and ps})
     return {"volcan": volcan, "esquema": ESQUEMA, "ventana_dias": VENTANA_DIAS,
             "no_medidas": no_medidas,
-            "dias_cerrados": {f: sorted(ps) for f, ps in sorted(cerrados.items()) if f >= desde and ps}}
+            "dias_cerrados": dias_cerrados,
+            "sin_pasada_nocturna": dict(sorted(sin_noche.items()))}
+
+
+def sin_pasada_nocturna(cerrados: dict, records: list) -> dict:
+    """{fecha: [plataformas]} de los días-plataforma cerrados sin ningún record nocturno de esa plataforma (VC-03)."""
+    con_noche = set()
+    for r in records:
+        try:
+            noche = float(r.get("solar_zenith_deg")) > 90.0
+        except (TypeError, ValueError):
+            continue
+        if noche:
+            con_noche.add((str(r.get("datetime_utc") or "")[:10], r.get("sensor")))
+    out = {}
+    for fecha, plats in cerrados.items():
+        faltan = sorted(p for p in plats if (fecha, p) not in con_noche)
+        if faltan:
+            out[fecha] = faltan
+    return out
 
 
 def _sin_hora(estado: dict | None) -> dict:
