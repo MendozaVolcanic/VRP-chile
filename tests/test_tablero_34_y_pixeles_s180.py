@@ -159,7 +159,8 @@ process.stdout.write(JSON.stringify({
     f.write_text(m.group(0) + "\n" + cuerpo, encoding="utf-8")
     r = subprocess.run(["node", str(f)], capture_output=True, text=True, encoding="utf-8", timeout=60)
     assert r.returncode == 0, r.stderr
-    assert json.loads(r.stdout) == {"n": 43, "once": 11, "mismos": True, "resto": 32, "marcados": True,
+    # S212: 53 volcanes en el tablero (11 Tier A y 42 preliminares, con los 10 de la etapa 1 de los 87)
+    assert json.loads(r.stdout) == {"n": 53, "once": 11, "mismos": True, "resto": 42, "marcados": True,
                                     "fuera": ["OlcaParuma", "Putana"]}
 
 

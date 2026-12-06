@@ -211,7 +211,7 @@ def test_los_34_de_la_pagina_estan_donde_los_pone_el_pipeline(tmp_path):
 def test_datos_reales_carran_y_focos_compartidos(tmp_path):
     datos = _sombra_real()
     vs = [v for v in _volcanes_de_la_pagina(tmp_path) if v.get("fuente") == "sombra_34"]
-    assert len(vs) == 32   # S190, D1 1a: 34 menos Putana y OlcaParuma
+    assert len(vs) == 42   # S190, D1 1a: 34 menos Putana y OlcaParuma; S212: más los 10 de la etapa 1 de los 87
     cuerpo = """
 const { vs, datos } = DATOS;
 const carran = vs.find(v => v.name === "CarranLosVenados");

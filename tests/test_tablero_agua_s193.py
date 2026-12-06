@@ -181,7 +181,12 @@ def test_una_capa_liviana_por_volcan_activo():
         assert "JRC" in p["fuente"] and p["umbral_ocurrencia_pct"] == 50
         assert p["media_ventana_km"] >= 26   # grilla de la vía de 51 km más media celda de 1 km
         assert gj["type"] == "FeatureCollection"
-    assert total < 3 * 1024 * 1024, total
+        # S212: tope por archivo. frontend/agua.js baja la capa de un volcán sólo cuando la necesita (una por volcán),
+        # así que lo que pesa en el navegador es el archivo, no el total.
+        assert f.stat().st_size < 1.5 * 1024 * 1024, (nombre, f.stat().st_size)
+    # S212 (etapa 1 de los 87): de 3 a 5 MB. Los 43 pesaban 1,97 MB; los 10 nuevos suman 2,3 MB, casi todo fiordos y
+    # lagos glaciares de Magallanes (Monte Burney 1,3 MB, Reclus 0,5 MB), con el mismo criterio JRC sin simplificar más.
+    assert total < 5 * 1024 * 1024, total
 
 
 def test_las_tres_vistas_cargan_y_usan_el_modulo():
