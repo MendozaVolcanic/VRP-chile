@@ -68,3 +68,67 @@ def test_main_no_se_cae_con_exp_en_milisegundos(tmp_path, monkeypatch, capsys):
     escrito = salida.read_text(encoding="utf-8")
     assert "estado=renovar" in escrito
     assert _jwt_exp(ms) not in capsys.readouterr().out + escrito  # el token nunca se imprime
+
+
+# S214, tras el verificador limpio de #1205. POR QUÉ: un `exp` que no se puede leer queda `desconocido`, y el
+# healthcheck no abre issue por `desconocido` (nrt-healthcheck.yml, decisión escrita). Antes un `exp` fuera de rango
+# dejaba el paso rojo; con el arreglo terminaba verde y mudo. Ahora, si hay token y no se puede leer, el paso emite
+# `::warning::` con la causa (anotación visible en la corrida) y la línea queda en el resumen, porque el workflow pasa
+# la salida por `tee -a "$GITHUB_STEP_SUMMARY"`. El issue por `desconocido` sigue siendo de C-506 (otro archivo).
+def _main_con(token, tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("EARTHDATA_TOKEN", token)
+    monkeypatch.setenv("GITHUB_OUTPUT", str(tmp_path / "github_output"))
+    assert token_edad.main() == 0
+    return capsys.readouterr().out
+
+
+MICROSEGUNDOS = int((AHORA + timedelta(days=5)).timestamp()) * 1_000_000
+
+
+@pytest.mark.parametrize("exp,causa", [(10 ** 20, "fuera de rango"), (MICROSEGUNDOS, "fuera de rango"),
+                                       (None, "no es un número"), ("abc", "no es un número")])
+def test_main_avisa_con_warning_si_el_exp_no_se_lee(exp, causa, tmp_path, monkeypatch, capsys):
+    tok = _jwt_exp(exp)
+    out = _main_con(tok, tmp_path, monkeypatch, capsys)
+    avisos = [l for l in out.splitlines() if l.startswith("::warning")]
+    assert len(avisos) == 1 and causa in avisos[0], out
+    assert "estado=desconocido" in out
+    assert tok not in out
+
+
+def test_main_sin_campo_exp_avisa(tmp_path, monkeypatch, capsys):
+    b = lambda d: base64.urlsafe_b64encode(json.dumps(d).encode()).decode().rstrip("=")
+    out = _main_con(f"{b({'alg': 'x'})}.{b({'sub': 'u'})}.firma", tmp_path, monkeypatch, capsys)
+    assert any(l.startswith("::warning") and "exp" in l for l in out.splitlines()), out
+
+
+@pytest.mark.parametrize("token", ["", "token-opaco-sin-puntos"])
+def test_main_sin_token_o_no_jwt(token, tmp_path, monkeypatch, capsys):
+    """Sin secreto no hay nada que leer (C-506 decide qué hacer); un token opaco sí se avisa."""
+    out = _main_con(token, tmp_path, monkeypatch, capsys)
+    avisos = [l for l in out.splitlines() if l.startswith("::warning")]
+    assert (len(avisos) == 0) if token == "" else (len(avisos) == 1 and "JWT" in avisos[0]), out
+
+
+def test_control_main_no_avisa_con_token_sano(tmp_path, monkeypatch, capsys):
+    ok = int((datetime.now(timezone.utc) + timedelta(days=30)).timestamp())
+    assert "::warning" not in _main_con(_jwt_exp(ok), tmp_path, monkeypatch, capsys)
+
+
+# Mutantes «sin TypeError» y «sin int()» del verificador: `exp` nulo, lista o carga que no es objeto lanzan TypeError;
+# un `exp` numérico escrito como texto tiene que leerse como número (en segundos y en milisegundos).
+@pytest.mark.parametrize("exp", [None, [1, 2], {"a": 1}])
+def test_exp_de_tipo_raro_es_desconocido_sin_excepcion(exp):
+    assert estado_token(_jwt_exp(exp), AHORA)["estado"] == "desconocido"
+
+
+def test_carga_que_no_es_objeto_es_desconocido_sin_excepcion():
+    b = lambda d: base64.urlsafe_b64encode(json.dumps(d).encode()).decode().rstrip("=")
+    assert estado_token(f"{b({'alg': 'x'})}.{b([1, 2, 3])}.firma", AHORA)["estado"] == "desconocido"
+
+
+@pytest.mark.parametrize("factor", [1, 1000])
+def test_exp_numerico_como_texto_se_lee(factor):
+    vence = AHORA + timedelta(days=5)
+    r = estado_token(_jwt_exp(str(int(vence.timestamp()) * factor)), AHORA)
+    assert r["estado"] == "renovar" and r["dias_restantes"] == 5.0
