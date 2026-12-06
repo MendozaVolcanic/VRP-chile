@@ -805,7 +805,11 @@ RADIO_CUMBRE_SOMBRA_KM = 5.0
 
 def _publica_en_crater(x: dict, inner_radius_km) -> bool:
     """¿El tablero publica esta alerta en la vista «Solo cráter»? Alerta (píxeles y vrp_mw, la de R8FU-103), clase
-    "summit" o sin clase, y centroide del cúmulo dentro del radio (inner_radius_km, o 5 km en la sombra)."""
+    "summit" o sin clase, y centroide del cúmulo dentro del radio (inner_radius_km, o 5 km en la sombra).
+    Diferencias conocidas con el tablero, sin casos hoy (verificador de #1197, 2026-12-06): el tablero publica
+    `primary_cluster.vrp_mw` y aquí se juzga la alerta con `vrp_mw` del record (V1197-02, xfail estricta en
+    tests/test_store_r11fy102_v1197_s213.py); sin `primary_cluster`, index.html y mosaico.html ignoran la clase y
+    diario.html la mira: aquí se sigue a diario.html (V1197-03)."""
     if not (bool(x.get("n_anomalous_pixels")) and (x.get("vrp_mw") or 0) > 0):
         return False
     clase = x.get("distance_class")
