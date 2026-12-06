@@ -1,0 +1,21 @@
+/* S213 (pedido de Nicolás, 2026-12-06): el mosaico en celular. Sólo presentación: no cambia qué se publica ni
+   ninguna cifra, y no oculta nada.
+   POR QUÉ: a 375 y 390 px la fila de enlaces (Detallado, Diario, período, Mosaico) no envolvía y la página se corría
+   de lado a 422 px, con el enlace del mosaico cortado; los enlaces del pie medían 16 px de alto.
+   POR QUÉ un archivo aparte y todo dentro de @media: el <link> entra en una línea existente de mosaico.html. Sobre
+   600 px sólo aplica el tamaño táctil de los enlaces, y sólo en pantallas táctiles (pointer: coarse) de hasta 1100 px;
+   un escritorio con mouse no recibe ninguna regla y queda idéntico.
+   Medición antes y después: D:\vrp-trabajo\temporales\s213-celular\INFORME.md */
+
+@media (max-width: 600px) {
+  header { padding: 10px 12px; }
+  .nav-links { flex-wrap: wrap; }
+  #periodo-rango:not([hidden]) { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .intro { padding-left: 12px; padding-right: 12px; }
+  footer a { display: inline-block; padding: 8px 2px; }
+}
+
+/* Pantallas táctiles hasta 1100 px: enlaces de navegación de al menos 40 px de alto (medían 29 px) */
+@media (max-width: 1100px) and (pointer: coarse) {
+  .nav-link { min-height: 40px; }
+}
