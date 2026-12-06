@@ -125,8 +125,14 @@ function decidirAusencia(runs, ahoraMs, fijo, altaIso, maxHoras = 26, margenAlta
 // `toleranciaMin`); si desde la primera de ellas no hubo NINGUN workflow_dispatch del NRT de un usuario, alerta. Un
 // despacho de un bot (nrt-retry.yml, con el token del workflow) no cuenta: no prueba que el disparador externo viva.
 // Con 3 ranuras el nulo aguanta el peor hueco real (2 h en 36 dias, cadencia_despachos_salida.txt de S214) y la alerta
-// llega en el primer chequeo despues de la tercera hora perdida. Un despacho a mano de Nicolas en ese tramo tapa la
-// alerta hasta que salga del tramo (a lo mas unas 3 h de la ventana).
+// llega en el primer chequeo despues de la tercera hora perdida.
+// Verificador limpio de #1209: un despacho a mano de Nicolas sale con el MISMO usuario que el disparador, asi que el
+// actor no los separa; un manual a las 15:00 daba ok unas 10,5 h y cerraba el issue como «Recuperado» con el
+// disparador muerto. Los separa el minuto: los 432 despachos automaticos desde el 1-nov cayeron en el minuto 10
+// (segundos 10 a 39) y los manuales en los minutos 06, 19, 22, 27, 30, 39, 40, 52, 55 y 58 (minuto_real_salida.txt
+// de S214). Solo cuenta como despacho del disparador el que cae en una hora de despacho (01 a 12 UTC) entre el minuto
+// 10 y el 14 (`minutosDespacho` = 5: hasta 4 min de atraso de cron-job.org, sin tocar los manuales medidos); la
+// recuperacion exige lo mismo. Si Nicolas cambia el minuto en cron-job.org, hay que cambiar DISPARADOR_MINUTO.
 const DISPARADOR_HORAS_UTC = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 const DISPARADOR_MINUTO = 10;
 
@@ -135,7 +141,14 @@ function esBot(r) {
   return a.type === 'Bot' || String(a.login || '').endsWith('[bot]');
 }
 
-function decidirDisparador(runs, ahoraMs, ranuras = 3, toleranciaMin = 20) {
+function esDeRanura(ms, minutosDespacho) {
+  const d = new Date(ms);
+  const m = d.getUTCMinutes();
+  return DISPARADOR_HORAS_UTC.includes(d.getUTCHours()) && m >= DISPARADOR_MINUTO &&
+    m < DISPARADOR_MINUTO + minutosDespacho;
+}
+
+function decidirDisparador(runs, ahoraMs, ranuras = 3, toleranciaMin = 20, minutosDespacho = 5) {
   const tol = toleranciaMin * 6e4;
   const vencidas = [];
   const hoy = new Date(ahoraMs);
@@ -149,12 +162,13 @@ function decidirDisparador(runs, ahoraMs, ranuras = 3, toleranciaMin = 20) {
   const desde = Math.min(...vencidas) - tol;
   const externos = (runs || [])
     .filter((r) => r && r.event === 'workflow_dispatch' && r.created_at && !esBot(r) &&
-      Date.parse(r.created_at) <= ahoraMs)
+      Date.parse(r.created_at) <= ahoraMs && esDeRanura(Date.parse(r.created_at), minutosDespacho))
     .slice()
     .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
   const ultimo = externos.length ? externos[0].created_at : null;
   const enTramo = externos.filter((r) => Date.parse(r.created_at) >= desde);
-  const tramo = `desde ${new Date(desde).toISOString()} (${ranuras} despachos esperados a las hh:${DISPARADOR_MINUTO} UTC)`;
+  const tramo = `desde ${new Date(desde).toISOString()} (${ranuras} despachos esperados a las hh:${DISPARADOR_MINUTO} UTC; ` +
+    'un despacho a mano fuera de ese minuto no cuenta)';
   if (enTramo.length) {
     return { accion: 'ok', motivo: `${enTramo.length} despacho(s) externo(s) ${tramo}`, ultimo, desde };
   }

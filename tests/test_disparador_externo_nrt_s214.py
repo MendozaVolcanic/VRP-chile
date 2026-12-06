@@ -195,3 +195,59 @@ def test_paso_real_sin_dato_no_es_verde(tmp_path):
 
 def test_el_paso_corre_aunque_otro_falle():
     assert str(_paso().get("if", "")).startswith("always()")
+
+
+# ── verificador limpio de #1209 ─────────────────────────────────────────────────────────────────────────────────
+# Un despacho a mano de Nicolás sale con el mismo usuario que el disparador: no se distingue por el actor sino por el
+# minuto. Los 432 despachos automáticos desde el 1-nov cayeron en el minuto 10 (segundos 10 a 39); los manuales, en los
+# minutos 06, 19, 22, 27, 30, 39, 40, 52, 55 y 58 (D:/vrp-trabajo/temporales/s214-vigilancia/c508/minuto_real_salida.txt).
+
+def test_un_despacho_manual_fuera_de_la_ventana_no_tapa_la_alerta():
+    """Disparador muerto desde el 5-dic y un despacho a mano a las 15:00: antes daba ok ~10,5 h y cerraba el issue."""
+    runs = dia_normal("2026-12-04") + [corrida("2026-12-06T15:00:12Z")]
+    for ahora in ("2026-12-06T15:30:00Z", "2026-12-06T20:30:00Z", "2026-12-07T00:30:00Z"):
+        assert decidir(runs, ahora)["accion"] == "alerta", ahora
+
+
+def test_un_despacho_manual_dentro_de_la_ventana_tampoco():
+    runs = dia_normal("2026-12-04") + [corrida("2026-12-06T04:22:40Z"), corrida("2026-12-06T05:15:00Z")]
+    assert decidir(runs, "2026-12-06T05:40:00Z")["accion"] == "alerta"
+
+
+def test_tolerancia_del_minuto_de_despacho():
+    """Del minuto 10 al 14 cuenta (cron-job.org con hasta 4 min de atraso); desde el 15, no."""
+    base = dia_normal("2026-12-04")
+    assert decidir(base + [corrida("2026-12-06T05:14:59Z")], "2026-12-06T05:40:00Z")["accion"] == "ok"
+    assert decidir(base + [corrida("2026-12-06T05:09:59Z")], "2026-12-06T05:40:00Z")["accion"] == "alerta"
+
+
+def test_paso_real_un_manual_no_cierra_el_issue_como_recuperado(tmp_path):
+    abierto = [{"number": 7, "title": TITULO}]
+    ll = _correr_paso(tmp_path, dia_normal("2026-12-04") + [corrida("2026-12-06T15:00:12Z")], "2026-12-06T18:30:00Z",
+                      issues=abierto)
+    assert not any(n == "update" and q.get("state") == "closed" for n, q in ll), ll
+
+
+def test_paso_real_busca_issues_abiertos_y_pide_bastantes_despachos(tmp_path):
+    """Mutante M16 (`state: 'all'`): refrescaría un issue cerrado y nunca abriría uno nuevo. M15: con per_page chico,
+    los despachos de hoy podrían no venir."""
+    ll = _correr_paso(tmp_path, dia_normal("2026-12-04"), "2026-12-06T12:40:00Z")
+    q = next(q for n, q in ll if n == "listForRepo")
+    assert q["state"] == "open" and q["labels"] == "nrt-alert", q
+    assert next(q for n, q in ll if n == "listWorkflowRuns")["per_page"] >= 36   # tres días de despachos
+
+
+def test_nrt_monitor_puede_escribir_issues_y_leer_actions():
+    """Mutante M23 (`issues: read`): el paso fallaría con 403 justo al alertar."""
+    d = yaml.safe_load(MONITOR.read_text(encoding="utf-8"))
+    permisos = dict(d.get("permissions") or {})
+    permisos.update(d["jobs"]["check"].get("permissions") or {})
+    assert permisos.get("issues") == "write" and permisos.get("actions") in ("read", "write"), permisos
+
+
+def test_ni_el_cron_de_github_ni_el_minuto_10_fuera_de_hora_cuentan():
+    """Mutantes M5 y M11 del rearmado: una corrida `schedule` que GitHub atrasa hasta el minuto 10, o un despacho a
+    mano a las 15:12 (minuto 10 a 14, pero fuera de las horas de despacho), no prueban que el disparador viva."""
+    base = dia_normal("2026-12-04")
+    assert decidir(base + [corrida("2026-12-06T05:10:30Z", evento="schedule")], "2026-12-06T05:40:00Z")["accion"] == "alerta"
+    assert decidir(base + [corrida("2026-12-06T15:12:00Z")], "2026-12-06T15:40:00Z")["accion"] == "alerta"

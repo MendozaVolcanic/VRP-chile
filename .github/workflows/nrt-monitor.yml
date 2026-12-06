@@ -262,8 +262,9 @@ jobs:
       # a las hh:10 UTC de 01:10 a 12:10) no lo vigilaba nadie. Si deja de despachar, el NRT sigue verde con el cron de
       # GitHub (2,5 corridas al dia medidas) y las pasadas nocturnas llegan horas tarde. La decision es
       # decidirDisparador (scripts/nrt_monitor_decision.js, probada en tests/test_disparador_externo_nrt_s214.py): sin
-      # ningun despacho de un usuario en las 3 ultimas horas de despacho vencidas, se abre (o se refresca) un issue; con
-      # uno, se cierra. `if: always()`: un paso previo en rojo no debe apagar esta vigilancia.
+      # ningun despacho del disparador (de un usuario, en el minuto 10 a 14 de una hora de despacho: un despacho a mano
+      # no cuenta) en las 3 ultimas horas de despacho vencidas, se abre (o se refresca) un issue; con uno, se cierra.
+      # `if: always()`: un paso previo en rojo no debe apagar esta vigilancia.
       - name: Vigilar el disparador externo del NRT
         if: always()
         uses: actions/github-script@v7
