@@ -27,13 +27,39 @@
 # - Bug arquitectural detectado F49 (PR #186). Fix: cron 1h que copia el
 #   CSV remoto, hace diff, y si cambió, commitea + push.
 #
-# Cadencia 1h elegida como trade-off:
+# Cadencia 1h elegida como trade-off (F49):
 # - Mirova-v1 commitea cada 5 min → cron 5 min sería noise excesivo.
 # - MIROVA NRT mismo tiene ~3h latencia → cron 1h da freshness útil.
 # - Si el dashboard ve refs <3h stale en máximo, el banner F49 stale
 #   (PR #184, threshold 14d) nunca dispara.
 #
-# Trigger workflow_run a pages-deploy para que GH Pages publique inmediato.
+# S213 (VA-02 y C-510 de la auditoría integral), por qué el cron solo no basta:
+# - GitHub se salta los disparos programados. Medido el 2026-12-06 con
+#   `gh run list --workflow sync-mirova-csv.yml --limit 100`: 98 corridas por
+#   schedule en 32,3 días (3,0 al día contra las 24 que promete el cron), huecos
+#   de mediana 7,8 h y máximo 26,5 h. El verificador VA de S213 vio 7 corridas en
+#   47 h, con huecos de 6 a 9 h. No es nuestro: S133 ya midió la misma caída sobre
+#   todos los crones del repo (scripts/medir_cadencia_cron.py).
+# - Lo que se ve: con la copia atrasada, el tablero dice «sin publicación de
+#   MIROVA» en pasadas que MIROVA ya publicó (3 de 5 tarjetas el 2026-12-06,
+#   Chillán 2,04 MW).
+# - Arreglo: además del cron, el sync corre cada vez que termina el NRT
+#   (`workflow_run`). El NRT sí llega a tiempo porque lo despacha un servicio
+#   externo (cron-job.org, cada hora de 01:10 a 12:10 UTC), que es justo la
+#   ventana de las pasadas nocturnas. Corre con cualquier resultado del NRT: la
+#   referencia de MIROVA no depende de que nuestro NRT haya andado. El cron queda
+#   como red de seguridad fuera de esa ventana.
+# - Publicación: `pages-deploy.yml` arranca al terminar el MISMO NRT, antes de que
+#   este sync empuje, así que la copia nueva esperaría al deploy siguiente (hasta
+#   2 h, o más si GitHub también se salta su cron). Por eso, si este sync empujó,
+#   despacha él el deploy (`gh workflow run`; el GITHUB_TOKEN sí puede disparar
+#   workflow_dispatch, no `push`). Esta cabecera decía antes «Trigger workflow_run
+#   a pages-deploy»: era falso, pages-deploy sólo escucha al NRT.
+# - C-510: este workflow comparte `group: push-main` con el NRT y no tenía tope.
+#   Un curl colgado retenía el grupo hasta las 6 h por defecto de GitHub y dejaba
+#   en cola el push del NRT. Ahora el job tiene `timeout-minutes` y cada curl de
+#   scripts/sync_mirova_csv.sh tiene `--max-time`.
+# Test: tests/test_sync_mirova_disparo_s213.py.
 
 # NOTE: yaml "on:" parsea como booleano True (Norway problem, A43 CLAUDE.md)
 # → usar "on:" con comillas para forzar string. PYAML/GH Actions ambos lo aceptan.
@@ -41,9 +67,16 @@
   schedule:
     - cron: "12 * * * *"   # cada hora minuto 12 (offset random vs otros workflows)
   workflow_dispatch: {}   # permitir trigger manual
+  # S213 (VA-02): tras cada NRT, con cualquier resultado. El nombre tiene que ser EXACTAMENTE el `name:` de
+  # nrt.yml; si alguien lo cambia, este disparo muere en silencio (lo vigila tests/test_sync_mirova_disparo_s213.py).
+  workflow_run:
+    workflows: ["NRT VRP Pipeline (both profiles)"]
+    types: [completed]
+    branches: [main]
 
 permissions:
   contents: write
+  actions: write   # S213: despachar pages-deploy.yml tras un push (paso «Publicar la copia nueva»)
 
 concurrency:
   # S123: grupo COMPARTIDO por los 6 workflows que hacen `git push` a main.
@@ -52,12 +85,19 @@ concurrency:
   # Colision concreta que motiva esto: nrt.yml (cron :00 cada 2h) vs
   # sync-mirova-csv.yml (cron :12 de cada hora) cuando nrt tarda >12 min.
   # cancel-in-progress: false -> nunca abortamos un push a medias; se encola.
+  # S213 (C-510): por compartir el grupo, este job no puede colgarse; de ahí el timeout-minutes del job y el
+  # --max-time de cada curl. Lleva además su propio bucle de reintento (sin rebase, S160), que cubre la carrera con
+  # los pushes que no pasan por el grupo (por ejemplo, el merge de un PR).
   group: push-main
   cancel-in-progress: false
 
 jobs:
   sync:
     runs-on: ubuntu-latest
+    # S213 (C-510): medido en las 20 corridas verdes previas, el job dura de 73 a 128 s (mediana 84 s); el peor caso
+    # legítimo, cuatro reintentos del push con sus esperas (140 s) y sus re-descargas, ronda 6 min. 15 min es 1,3
+    # veces eso con holgura (A15) y suelta push-main mucho antes del NRT siguiente.
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -110,10 +150,21 @@ jobs:
             git diff --staged --quiet && { echo "nada que commitear"; exit 0; }
             python scripts/guarda_llaves_consolidado.py latest_consolidado.csv || exit 1
             git commit -m "data(mirova): sync CSV consolidado + OCR y JSONs por volcan (auto, F54/S146)"
-            git push && exit 0
+            # S213: pushed=true sólo cuando el push entró; de eso depende el paso que publica.
+            git push && { echo "pushed=true" >> "$GITHUB_OUTPUT"; exit 0; }
             echo "push attempt $attempt failed"
           done
           echo "all push attempts failed"; exit 1
+
+      - name: Publicar la copia nueva (despachar pages-deploy)
+        # S213 (VA-02): pages-deploy.yml escucha al NRT, no a este workflow, y arranca al terminar el mismo NRT que
+        # dispara este sync, o sea antes de este push; sin este paso la copia nueva espera al deploy siguiente. El
+        # GITHUB_TOKEN puede disparar workflow_dispatch (no `push`). Sólo si se empujó algo: un sync sin cambios no
+        # republica. Si el despacho falla, la corrida queda en rojo; los datos ya están en main.
+        if: steps.push.outputs.pushed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages-deploy.yml --ref main --repo "$GITHUB_REPOSITORY"
 
       - name: Fallar si el consolidado perdió llaves
         # S160 (hallazgo 245 de docs/AUDIT_S160.md): la copia nueva ya se commiteó (avisa, no rechaza:
