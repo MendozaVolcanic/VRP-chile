@@ -110,7 +110,7 @@ def test_zona_utm_igual_a_la_de_la_grilla_en_los_45():
     lons = {k: v["centro_lon"] for k, v in g.items()}
     zonas = _node("console.log(JSON.stringify(Object.fromEntries(Object.entries(%s).map(([k, l]) => [k, K.zonaUtm(l)]))))"
                   % json.dumps(lons))
-    assert len(zonas) == 45
+    assert len(zonas) == 55   # S212: más los 10 de la etapa 1 de los 87
     assert {k: z for k, z in zonas.items() if z != g[k]["epsg"] - 32700} == {}
 
 
@@ -181,7 +181,11 @@ def test_el_archivo_trae_las_celdas_exactas_de_la_grilla(tmp_path, sensor, paso)
         assert len(escritas) == 5 and escritas[0] == escritas[-1]
         assert max(min(_dist_m(e, c) for c in escritas[:4]) for e in exactas) < 1.5
         d = _datos(marca)
-        assert d["bt_k"] == f"{px['bt_k']:.2f}" and d["bt_c"] == f"{px['bt_k'] - 273.15:.1f}"
+        # S212: bt_c se compara con tolerancia de medio decimal. El tablero redondea con toFixed de JS y la prueba con
+        # Python; en el borde (287,40 K = 14,25 °C, Chillán VIIRS NOAA-21 del 2026-12-05) uno da 14,3 y el otro 14,2.
+        # Una fórmula equivocada (sin restar, o con 273 en vez de 273,15) sigue cayendo.
+        assert d["bt_k"] == f"{px['bt_k']:.2f}"
+        assert abs(float(d["bt_c"]) - (px["bt_k"] - 273.15)) <= 0.05 + 1e-9, (d["bt_c"], px["bt_k"])
         assert d["dist_crater_km"] == f"{px['dist_km']:.2f}"
         assert d["n_pixeles_pasada"] == str(len(r["anomaly_pixels"])) and d["lado_celda_m"] == str(paso)
 

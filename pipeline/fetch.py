@@ -1066,11 +1066,16 @@ def fallas_de_cobertura() -> list[dict]:
 _BUSQUEDAS: list = []
 
 
-def _registrar_busqueda(volcan, fecha, plataforma, n_fallas_antes: int) -> None:
-    """Anota la búsqueda de una plataforma: `ok` si ninguna falla de esta plataforma fue de búsqueda."""
+def _registrar_busqueda(volcan, fecha, plataforma, n_fallas_antes: int, ofrecidas=None) -> None:
+    """Anota la búsqueda de una plataforma: `ok` si ninguna falla de esta plataforma fue de búsqueda.
+
+    S212 (auditoría de Codex, ronda 11, R11FY-103 y R11FY-V201) POR QUÉ `ofrecidas`: los minutos de las pasadas que el
+    catálogo devolvió. scripts/cobertura_publicada.py sólo da por medida una pasada pendiente si la búsqueda la ofreció;
+    una corrida que no la vio (CMR con huecos) no la midió. None si la búsqueda no respondió."""
     ok = not any(f.get("etapa") == "busqueda" for f in _FALLAS[n_fallas_antes:])
     _BUSQUEDAS.append({"volcan": volcan, "fecha": fecha, "plataforma": plataforma, "ok": ok,
-                       "utc": datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")})
+                       "utc": datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
+                       "ofrecidas": sorted(set(ofrecidas)) if ok and ofrecidas is not None else None})
 
 
 def busquedas_de_cobertura() -> list[dict]:
@@ -1902,9 +1907,11 @@ def fetch_for_volcano(volcano: dict, date: datetime,
         # día y plataforma (antes era un WARN y el job salía verde, MEDICION.md §3).
         n_fallas_antes = len(_FALLAS)
         etapa, producto = "busqueda", l1b_key
+        ofrecidas = None                   # S212 (R11FY-103): lo que el catálogo devolvió, antes de todo filtro
         try:
             _diag(f"SEARCH_START {platform}")
             l1b_granules = search_granules(l1b_key, lat, lon, radius, date)
+            ofrecidas = [m for m in (_minuto_granulo(g) for g in l1b_granules) if m]
             _diag(f"SEARCH_DONE {platform} n_l1b={len(l1b_granules)}")
             # S161: sólo cuenta una búsqueda que no falló; una falla ya va a la cobertura como falla.
             if len(_FALLAS) == n_fallas_antes:
@@ -2018,7 +2025,7 @@ def fetch_for_volcano(volcano: dict, date: datetime,
                 f["volcan"] = volcano.get("name", "?")
                 f["plataforma"] = f["plataforma"] or platform
             # S199 (F6-112): en el finally por la misma razón, los `continue` de una búsqueda vacía o filtrada.
-            _registrar_busqueda(volcano.get("name", "?"), fecha_str, platform, n_fallas_antes)
+            _registrar_busqueda(volcano.get("name", "?"), fecha_str, platform, n_fallas_antes, ofrecidas)
 
     # S175 POR QUÉ: un 403 de LAADS puede ser una colección con permiso propio o un throttling
     # (S123: eso no debe matar el NRT), o un token que CMR acepta y LAADS no. earthaccess descarta

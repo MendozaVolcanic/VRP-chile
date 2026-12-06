@@ -94,7 +94,8 @@ def test_on_entre_comillas_solo_dispatch_permisos_de_lectura_y_grupo_propio():
 # al final de tests/test_reproc_historia_via_s180.py
 def test_los_34_salen_de_la_grilla_menos_los_11():
     PH = _ph()
-    assert len(PH.LOS_34) == 34 and not set(PH.LOS_34) & set(PT.TIER_A)
+    # S212: 44 con los 10 de la etapa 1 de los 87 (la lista sale de la grilla, así que el planificador de historia ya los incluye)
+    assert len(PH.LOS_34) == 44 and not set(PH.LOS_34) & set(PT.TIER_A)
     assert "Calbuco" in PH.LOS_34 and "Lascar" not in PH.LOS_34
 
 

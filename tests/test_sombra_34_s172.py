@@ -72,8 +72,9 @@ def _los_34():
 def test_los_34_son_volcanoes_yaml_menos_el_nrt():
     # S190, D1 opción 1a (Nicolás, 2026-11-17): la lista del sistema son los 43 de la RNVV; Putana y OlcaParuma no
     # están en ella y quedan con `active: false` en volcanoes.yaml. Los «34» del nombre son desde entonces 32.
+    # S212: más los 10 de la etapa 1 de los 87 (ranking SERNAGEOMIN 2023, plan aprobado en S211): 42.
     nombres = [v["name"] for v in _los_34()]
-    assert len(nombres) == 32 and len(set(nombres)) == 32
+    assert len(nombres) == 42 and len(set(nombres)) == 42
     assert sorted(_matriz(WF)) == sorted(nombres)
     assert not set(_matriz(WF)) & set(_matriz(NRT))
 
@@ -85,7 +86,7 @@ def test_d1_putana_y_olcaparuma_fuera_de_la_sombra():
     inactivos = {v["name"] for v in _volcanes() if not v.get("active", True)}
     assert inactivos == {"Putana", "OlcaParuma"}
     assert not inactivos & (set(_matriz(WF)) | set(_matriz(NRT)))
-    assert len(_volcanes()) == 45   # 43 de la RNVV más los dos inactivos
+    assert len(_volcanes()) == 55   # 43 de la RNVV más los dos inactivos, más los 10 de la etapa 1 de los 87 (S212)
 
 
 # --------------------------------------------------------------------------------------------- 2. la grilla
@@ -131,8 +132,9 @@ def test_vecinos_dentro_de_la_grilla_son_los_de_vecinos_yaml():
     calc = VE.vecinos()
     assert calc == fijado["volcanes"]
     # S190, D1 1a: OlcaParuma (inactivo) deja de tener entrada propia; sigue como vecino de Irruputuncu, porque su
-    # calor entra igual en la grilla de Irruputuncu aunque ya no se vigile. 13 antes de S190.
-    assert len(calc) == 12
+    # calor entra igual en la grilla de Irruputuncu aunque ya no se vigile. 13 antes de S190. S212: 18 con la etapa 1
+    # de los 87 (Fui y Mocho-Choshuenco; Hornopirén, Apagado y Yate-Hornopirén; Puntiagudo, Antillanca y Osorno).
+    assert len(calc) == 18
     assert "OlcaParuma" not in calc and [e["vecino"] for e in calc["Irruputuncu"]] == ["OlcaParuma"]
     con_tier_a = sorted(n for n, lista in calc.items() if any(e["tier_a"] for e in lista))
     assert con_tier_a == ["AntillancaCasablanca", "Callaqui", "Michinmahuida", "Quetrupillan"]
@@ -141,7 +143,9 @@ def test_vecinos_dentro_de_la_grilla_son_los_de_vecinos_yaml():
             if e["tier_a"]:
                 assert set(e["caja"].values()) == {0}, (n, e)
     # control positivo del instrumento: Calbuco cae en el borde de la grilla V750 de Osorno (VS34-07)
-    assert calc["Osorno"][0]["vecino"] == "Calbuco" and calc["Osorno"][0]["caja"]["VIIRS750"] == "borde"
+    # S212: Osorno tiene además a Puntiagudo-Cordón Cenizos (23,5 km); la lista va por distancia, así que se busca por nombre
+    calbuco = [e for e in calc["Osorno"] if e["vecino"] == "Calbuco"]
+    assert len(calbuco) == 1 and calbuco[0]["caja"]["VIIRS750"] == "borde"
 
 
 @pytest.mark.parametrize("familia", ["VIIRS750", "VIIRS375", "MODIS"])

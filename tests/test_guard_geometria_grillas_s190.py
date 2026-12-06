@@ -104,7 +104,7 @@ def test_universo_45_11_y_34(datos):
     grillas, vol = datos
     tier_a = _tier_a()
     assert len(tier_a) == 11 and set(tier_a) <= set(grillas)
-    assert set(grillas) == set(vol) and len(vol) == 45
+    assert set(grillas) == set(vol) and len(vol) == 55   # S212: más los 10 de la etapa 1 de los 87
     for nombre, v in vol.items():
         assert MV.volcan_por_coordenadas(v["lat"], v["lon"]) == nombre, nombre
 
@@ -128,7 +128,7 @@ def test_los_34_tienen_x0_y0_igual_al_utm_de_volcanoes_yaml(datos):
         if (abs(float(r["centro_lat"]) - float(v["lat"])) > TOL_34_GRADOS
                 or abs(float(r["centro_lon"]) - float(v["lon"])) > TOL_34_GRADOS):
             malos.append((nombre, "centro", r["centro_lat"], r["centro_lon"], v["lat"], v["lon"]))
-    assert n == 34
+    assert n == 44   # S212: los 34 más los 10 de la etapa 1 de los 87 (misma regla)
     assert malos == [], ("grillas_mirova.yaml no sigue a volcanoes.yaml (regenerar con "
                          "experiments/_s172_sombra34/generar_grillas_34.py::entrada)", malos)
 
