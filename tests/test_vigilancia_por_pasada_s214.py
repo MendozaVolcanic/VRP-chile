@@ -127,3 +127,22 @@ def test_familia_es_la_de_revisar_sombra():
     for s in ("MODIS_AQUA", "MODIS_TERRA", "VIIRS_NOAA20", "VIIRS_NOAA21", "VIIRS_SNPP", "VIIRS_NOAA20_750",
               "VIIRS_NOAA21_750", "OTRO", None, ""):
         assert VG.familia(s) == RS.familia(s), s
+
+
+def test_con_varias_pasadas_por_familia_manda_la_mas_reciente(tmp_path):
+    """Verificador limpio de #1204 (mutante M1, «tomar la más vieja»): los JSON reales tienen cientos de pasadas por
+    familia; con la más vieja los 42 darían CIEGA. Pasadas viejas y nuevas, desordenadas, en las tres familias."""
+    viejo, nuevo = AHORA - timedelta(days=20), VIIRS_5DIC
+    regs = []
+    for s in ("VIIRS_NOAA21_750", "MODIS_AQUA", "VIIRS_NOAA20", "VIIRS_NOAA21", "VIIRS_NOAA20_750"):
+        regs += [_rec(s, viejo + timedelta(hours=7)), _rec(s, nuevo), _rec(s, viejo)]
+    (tmp_path / "Antuco.json").write_text(json.dumps({"records": regs}), encoding="utf-8")
+    d = VG.vigilar(tmp_path, ["Antuco"], AHORA)
+    assert d["veredicto"] == "OK" and d["ciegos"] == [] and d["avisos"] == [], d
+
+
+def test_un_volcan_sin_archivo_sale_una_sola_vez(tmp_path):
+    """Verificador limpio de #1204 (mutante M4): sin archivo es un solo ciego, no uno por familia."""
+    d = VG.vigilar(tmp_path, ["NoExiste"], AHORA)
+    assert [(c["volcano"], c["familia"], c["motivo"]) for c in d["ciegos"]] == [("NoExiste", None, "sin archivo")], d
+    assert d["avisos"] == []
