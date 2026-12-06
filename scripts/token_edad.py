@@ -25,6 +25,11 @@ import sys
 from datetime import datetime, timezone
 
 DIAS_AVISO = 10   # vida 60 días, rotar a los 50 (REGISTRO_CREDENCIALES.md, docs/EARTHDATA_TOKEN_SETUP.md:42)
+# S214 (auditoría S213, VC-04). POR QUÉ: el JWT pone `exp` en segundos (RFC 7519), pero si llegara en milisegundos
+# `fromtimestamp` fallaba (OSError en Windows; en Linux, donde corre el healthcheck, un año fuera de rango que quedaba
+# como `desconocido`, sin issue) y el aviso no llegaba. 1e11 s es el año 5138: un token de 60 días no vence ahí, así que
+# un `exp` mayor se lee como milisegundos. Guard: tests/test_token_edad_exp_raro_vc04_s214.py
+EXP_MAX_SEGUNDOS = 10 ** 11
 
 
 def vencimiento_jwt(token: str) -> datetime | None:
@@ -34,9 +39,12 @@ def vencimiento_jwt(token: str) -> datetime | None:
         return None
     carga = partes[1] + "=" * (-len(partes[1]) % 4)
     try:
-        exp = json.loads(base64.urlsafe_b64decode(carga.encode("ascii")))["exp"]
-        return datetime.fromtimestamp(int(exp), tz=timezone.utc)
-    except (ValueError, KeyError, TypeError):
+        exp = int(json.loads(base64.urlsafe_b64decode(carga.encode("ascii")))["exp"])
+        if exp > EXP_MAX_SEGUNDOS:
+            exp //= 1000
+        return datetime.fromtimestamp(exp, tz=timezone.utc)
+    # OSError y OverflowError: un `exp` que la plataforma no puede convertir queda `desconocido`, no tumba el paso.
+    except (ValueError, KeyError, TypeError, OSError, OverflowError):
         return None
 
 
