@@ -70,10 +70,10 @@ jobs:
 
       - name: Install dependencies
         run: |
-          pip install --upgrade pip
+          pip install --upgrade pip -c constraints-produccion.txt
           sudo apt-get install -y libhdf4-dev
-          pip install pyhdf
-          pip install earthaccess numpy h5py scipy pyyaml pyproj
+          pip install pyhdf -c constraints-produccion.txt
+          pip install earthaccess numpy h5py scipy pyyaml pyproj -c constraints-produccion.txt
 
       # Como el NRT (S172): sin pyproj la vía «código MIROVA» falla en cada gránulo y el job saldría verde sin records.
       - name: Comprobar pyproj
