@@ -13,7 +13,8 @@
 # Limitaciones  : No cambia ninguna deteccion ni ningun valor publicado: solo dice que no se midio. Una busqueda
 #                 fallida no dice si habia pasada (el catalogo no respondio). Si la corrida muere antes de escribir
 #                 su cobertura, no deja nada (el healthcheck y la corrida roja lo avisan por su lado).
-# Refs/datos    : Auditoria externa (Codex, ronda 2), hallazgo F6-112; #1114 (F6-104 y F6-114).
+# Refs/datos    : Auditoria externa (Codex, ronda 2), hallazgo F6-112; #1114 (F6-104 y F6-114). Ronda 11, R11FY-103
+#                 y V201: una pasada pendiente solo se da por medida si la busqueda respondio y el catalogo la ofrecio.
 #                 Entrenamiento: No aplica (sin ML). Ficha: docs/FICHA_SDA_VRP_CHILE.md
 # ════════════════════════════════════════════════════════════════════
 """S199 (auditoría externa con Codex, ronda 2, F6-112): pasadas no medidas, escritas en data/ para el tablero.
@@ -92,13 +93,22 @@ def observaciones(cobertura: dict, volcan: str) -> dict:
     obs: dict = {}
 
     def nueva(fecha, plataforma, utc):
-        return obs.setdefault((fecha, plataforma), {"busqueda_ok": True, "utc": utc or generado, "pasadas": []})
+        # "ofrecidas": set de minutos que el catálogo devolvió, o None si alguna búsqueda no lo dice (S212).
+        return obs.setdefault((fecha, plataforma), {"busqueda_ok": True, "utc": utc or generado, "pasadas": [],
+                                                    "ofrecidas": None, "_con_busqueda": False})
 
     for b in cobertura.get("busquedas") or []:
         if b.get("volcan") != volcan or not b.get("fecha") or not b.get("plataforma"):
             continue
         o = nueva(b["fecha"], b["plataforma"], b.get("utc"))
         o["busqueda_ok"] = o["busqueda_ok"] and bool(b.get("ok"))
+        # S212 (R11FY-103, V201): lo ofrecido es la unión de las búsquedas del día; si una no lo dice (cobertura de
+        # antes de S212), no se sabe y vale como antes.
+        if not o["_con_busqueda"]:
+            o["_con_busqueda"] = True
+            o["ofrecidas"] = set(b["ofrecidas"]) if isinstance(b.get("ofrecidas"), list) else None
+        elif o["ofrecidas"] is not None:
+            o["ofrecidas"] = o["ofrecidas"] | set(b["ofrecidas"]) if isinstance(b.get("ofrecidas"), list) else None
     for f in cobertura.get("fallas") or []:
         if f.get("volcan") != volcan or not f.get("fecha") or not f.get("plataforma"):
             continue
@@ -117,6 +127,33 @@ def observaciones(cobertura: dict, volcan: str) -> dict:
 
 def _clave_pasada(p: dict):
     return (str(p.get("minuto") or ""), str(p.get("etapa") or ""))
+
+
+def _siguen_sin_medir(previo: dict, o: dict) -> list:
+    """S212 (auditoría de Codex, ronda 11, R11FY-103 y R11FY-V201; acta de la ronda 11, decisión 2). Las pasadas
+    pendientes de antes (con minuto) que esta corrida NO midió.
+
+    POR QUÉ. Una corrida sólo mide lo que ve. Antes, cualquier corrida con la búsqueda bien reemplazaba la lista de
+    pendientes por la suya, y una con la búsqueda caída en parte también: una pasada que la corrida ni siquiera vio
+    (CMR con huecos, o el complemento NRT caído) desaparecía del aviso y, si la corrida era limpia, el día se cerraba
+    como medido entero. Ahora una pasada pendiente sólo se da por medida si la búsqueda respondió bien y la ofreció (y
+    no volvió a fallar: en ese caso viene en las pasadas de la corrida). Sin `ofrecidas` (cobertura de antes de S212),
+    una búsqueda que respondió bien vale como antes. Las pasadas pendientes sin minuto siguen la regla de siempre.
+    Prueba: tests/test_r11fy103_pendiente_no_medida_s212.py."""
+    nuevas = {p.get("minuto") for p in o["pasadas"]}
+    # Verificador limpio de S212 (D1): una falla sin minuto (la incidencia agregada `sin_geolocalizacion` de
+    # pipeline/fetch.py, «N de M L1B») no dice qué pasada falló; puede ser la pendiente. Ninguna se da por medida.
+    alguna_sin_minuto = any(not p.get("minuto") for p in o["pasadas"])
+    quedan = []
+    for p in previo.get("pasadas") or []:
+        m = p.get("minuto")
+        if not m or m in nuevas:
+            continue
+        vista = (o["busqueda_ok"] and not alguna_sin_minuto
+                 and (o.get("ofrecidas") is None or m in o["ofrecidas"]))
+        if not vista:
+            quedan.append({"minuto": m, "etapa": p.get("etapa")})
+    return quedan
 
 
 def actualizar(estado: dict | None, cobertura: dict, volcan: str, ahora: datetime,
@@ -140,18 +177,25 @@ def actualizar(estado: dict | None, cobertura: dict, volcan: str, ahora: datetim
         limpia = o["busqueda_ok"] and not o["pasadas"]
         if cerrado:
             o = {**o, "pasadas": [p for p in o["pasadas"] if p.get("minuto")]}
+        previo = pendientes.get((fecha, plat)) or {}
+        quedan = _siguen_sin_medir(previo, o)          # S212 (R11FY-103, V201): lo que la corrida no vio sigue
         if cerrado and not o["pasadas"]:
             if limpia:                                 # (una corrida con una pasada sin minuto no cuenta como limpia)
-                pendientes.pop((fecha, plat), None)    # una corrida limpia midió la pasada pendiente
+                if quedan:
+                    pendientes[(fecha, plat)] = {**previo, "pasadas": quedan}
+                else:
+                    pendientes.pop((fecha, plat), None)    # una corrida limpia midió la pasada pendiente
             continue                                   # medido entero antes: una caída de CMR no lo reabre
         if o["busqueda_ok"] and not o["pasadas"]:
+            if quedan:                                 # no las vio: siguen pendientes y el día no se cierra
+                pendientes[(fecha, plat)] = {**previo, "motivo": "pasadas_no_medidas", "pasadas": quedan}
+                continue
             pendientes.pop((fecha, plat), None)        # esta corrida lo midió
             t = _utc(o["utc"])
             if t is not None and t >= cierre_del_dia(fecha):
                 cerrados.setdefault(fecha, set()).add(plat)
             continue
-        previo = pendientes.get((fecha, plat)) or {}
-        pasadas = sorted({_clave_pasada(p): p for p in o["pasadas"]}.values(), key=_clave_pasada)
+        pasadas = sorted({_clave_pasada(p): p for p in quedan + o["pasadas"]}.values(), key=_clave_pasada)
         pendientes[(fecha, plat)] = {
             "fecha": fecha, "plataforma": plat,
             # En un día cerrado lo que falta es la pasada, no la búsqueda: el día ya se había buscado entero.
