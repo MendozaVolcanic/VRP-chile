@@ -461,7 +461,7 @@
         diluye en el promedio del píxel. Para eso el canal correcto es el SWIR de alta
         resolución (Sentinel-2 a 20 m, Landsat a 30 m), que este sistema no usa.</li>
         <li><b>El día.</b> De día el canal MIR suma reflejo solar (nubes, nieve, salares), así
-        que VIIRS se procesa sólo de noche. MODIS se procesa también de día en los 11 volcanes con MIROVA (en los 32 preliminares, sólo de noche): esas pasadas se
+        que VIIRS se procesa sólo de noche. MODIS se procesa también de día en los 11 volcanes con MIROVA (en los 42 preliminares, sólo de noche): esas pasadas se
         marcan con ☀ y van aparte de la serie nocturna, porque una detección diurna puede ser
         reflejo y no calor. Fuera de esas pasadas diurnas de MODIS, entre la última pasada de una
         noche y la primera de la siguiente no hay observación, y la frescura del monitoreo se
@@ -560,7 +560,7 @@
       2026 y VIIRS 375 y 750 desde el 11 de noviembre. El 12 de noviembre de 2026 se reemplazó la serie de los 11
       volcanes con MIROVA, desde el 15 de febrero de 2025, por su reproceso con esa misma vía: la serie completa
       viene de un solo detector, sin escalón por cambio de método, y por eso el gráfico ya no marca una fecha de
-      cambio de detector. Los 32 volcanes activos sin MIROVA (de los 34 de la lista, Olca-Paruma y Putana salieron de la red) se procesan una vez al
+      cambio de detector. Los 42 volcanes activos sin MIROVA (32 de la lista original, Olca-Paruma y Putana salieron de la red, más 10 del ranking de riesgo 2023 de SERNAGEOMIN desde diciembre de 2026) se procesan una vez al
       día con la misma vía desde el 3 de noviembre y aparecen en el tablero como preliminares, marcados «Preliminar ·
       paridad no medida»: MIROVA no los publica, así que no hay con qué medir su paridad, y la barra
       «Estado actual» los cuenta aparte de los 11.</p>
@@ -811,7 +811,7 @@
       </table>
     </div>
   </div>
-  <div class="orden-tarjetas"><label for="orden-tarjetas">Ordenar volcanes</label> <select id="orden-tarjetas"><option value="ns">Norte a sur</option><option value="sn">Sur a norte</option><option value="mirova">Comparables con MIROVA primero</option><option value="vrp">Mayor VRP ahora</option><option value="solo34">Sólo los 32 sin MIROVA</option><option value="solo11">Sólo los 11 con MIROVA</option></select> <span class="orden-nota">Los 11 con referencia de MIROVA se actualizan cada 2 h; los otros 34, una vez al día y sin MIROVA con qué comparar.</span></div><div class="volcano-grid" id="volcano-grid"></div><!-- S180: selector en la misma línea (guard G8) --><details class="grilla-34" id="grilla-34"><summary>Otros volcanes (preliminares, sin referencia de MIROVA)</summary><div class="volcano-grid volcano-grid-34" id="volcano-grid-34"></div></details><!-- S205: los 32 preliminares, plegados (frontend/grilla_preliminares.js); misma línea por G8 -->
+  <div class="orden-tarjetas"><label for="orden-tarjetas">Ordenar volcanes</label> <select id="orden-tarjetas"><option value="ns">Norte a sur</option><option value="sn">Sur a norte</option><option value="mirova">Comparables con MIROVA primero</option><option value="vrp">Mayor VRP ahora</option><option value="solo34">Sólo los preliminares sin MIROVA</option><option value="solo11">Sólo los 11 con MIROVA</option></select> <span class="orden-nota">Los 11 con referencia de MIROVA se actualizan cada 2 h; los otros 34, una vez al día y sin MIROVA con qué comparar.</span></div><div class="volcano-grid" id="volcano-grid"></div><!-- S180: selector en la misma línea (guard G8) --><details class="grilla-34" id="grilla-34"><summary>Otros volcanes (preliminares, sin referencia de MIROVA)</summary><div class="volcano-grid volcano-grid-34" id="volcano-grid-34"></div></details><!-- S205: los 32 preliminares, plegados (frontend/grilla_preliminares.js); misma línea por G8 -->
   <div id="detail"></div>
 </main>
 
