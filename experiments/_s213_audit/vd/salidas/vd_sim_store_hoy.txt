@@ -1,0 +1,19 @@
+store cargado desde: D:\vrp-trabajo/temporales/s213-audit/vd/sim_hoy\pipeline\store.py | DATA_DIR: D:\vrp-trabajo\temporales\s213-audit\vd\sim_hoy\data\mirova_equivalent
+
+== caso A PCC 2026-11-07 06:30 NOAA20 (records reales de git) (hoy): NRT pv=nrt vrp=0.339 dc=summit -> entrega Standard pv=standard vrp=0 dc=None
+  STORE upgrade NRT->standard REHUSADO, daría vuelta la alerta del NRT o su publicación en el cráter, y el NRT es lo que MIROVA publica; queda en standard_alternativo: 2026-11-07 06:30 VIIRS_NOAA20
+   guardado: pv=nrt vrp_mw=0.339 dc=summit granule=VJ102IMG_NRT.A2026311.0630.021 alt={'product_version': 'standard', 'granule': 'VJ102IMG.A2026311.0630.021.2026311130202.nc', 'vrp_mw': 0, 'n_anomalous_pixels': 0, 'via_codigo_mirova': True, 'distance_class': None, 'final_hotspot_dist_km': None, 'vrp_tablero_mw': None}
+
+== caso B Lascar 2026-11-08 08:00 Aqua (records reales) (hoy): NRT pv=nrt vrp=0 dc=None -> entrega Standard pv=standard vrp=0.246 dc=summit
+  STORE upgrade NRT->standard REHUSADO, daría vuelta la alerta del NRT o su publicación en el cráter, y el NRT es lo que MIROVA publica; queda en standard_alternativo: 2026-11-08 08:00 MODIS_AQUA
+   guardado: pv=nrt vrp_mw=0 dc=None granule=MYD021KM.A2026312.0800.061.202 alt={'product_version': 'standard', 'granule': 'MYD021KM.A2026312.0800.061.2026313031157.hdf', 'vrp_mw': 0.246, 'n_anomalous_pixels': 1, 'via_codigo_mirova': True, 'distance_class': 'summit', 'final_hotspot_dist_km': 0.255, 'vrp_tablero_mw': 0.246}
+
+== caso C SINTETICO (NRT real con alerta summit -> Standard con la misma alerta en 'far') (hoy): NRT pv=nrt vrp=0.339 dc=summit -> entrega Standard pv=standard vrp=0.339 dc=far
+  STORE upgrade NRT->standard REHUSADO, daría vuelta la alerta del NRT o su publicación en el cráter, y el NRT es lo que MIROVA publica; queda en standard_alternativo: 2026-11-07 06:30 VIIRS_NOAA20
+   guardado: pv=nrt vrp_mw=0.339 dc=summit granule=VJ102IMG_NRT.A2026311.0630.021 alt={'product_version': 'standard', 'granule': 'VJ102IMG.A2026311.0630.021.2026311082424.nc', 'vrp_mw': 0.196, 'n_anomalous_pixels': 4, 'via_codigo_mirova': None, 'distance_class': 'far', 'final_hotspot_dist_km': 0.583, 'vrp_tablero_mw': 0.196}
+
+== caso D CONTROL (misma alerta summit, valor +1 %) (hoy): NRT pv=nrt vrp=0.339 dc=summit -> entrega Standard pv=standard vrp=0.3424 dc=summit
+  STORE upgrade NRT->standard: 2026-11-07 06:30 VIIRS_NOAA20
+   guardado: pv=standard vrp_mw=0.196 dc=summit granule=VJ102IMG.A2026311.0630.021.202 alt=None
+
+RESUMEN hoy {"A_PCC_1107_alerta_NRT_vs_Standard_sin_alerta(real)": "nrt", "B_Lascar_1108_NRT_sin_alerta_vs_Standard_0.246(real)": "nrt", "C_sintetico_foco_sale_del_radio": "nrt", "D_control_positivo_misma_alerta": "standard"}

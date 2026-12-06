@@ -1,0 +1,8 @@
+JWT a +5 dias (control +)          -> {'estado': 'renovar', 'vence_utc': '2026-12-11T13:23+00:00', 'dias_restantes': 5.0}
+JWT a +30 dias                     -> {'estado': 'ok', 'vence_utc': '2027-01-05T13:23+00:00', 'dias_restantes': 30.0}
+JWT vencido hace 1 dia             -> {'estado': 'vencido', 'vence_utc': '2026-12-05T13:23+00:00', 'dias_restantes': -1.0}
+secreto ausente (vacio)            -> {'estado': 'desconocido', 'vence_utc': None, 'dias_restantes': None}
+token opaco (no JWT)               -> {'estado': 'desconocido', 'vence_utc': None, 'dias_restantes': None}
+JWT con exp en milisegundos        -> EXCEPCION OSError: [Errno 22] Invalid argument
+JWT sin exp                        -> {'estado': 'desconocido', 'vence_utc': None, 'dias_restantes': None}
+JWT con exp como texto ISO         -> {'estado': 'desconocido', 'vence_utc': None, 'dias_restantes': None}
