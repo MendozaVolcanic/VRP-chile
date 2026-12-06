@@ -15,7 +15,7 @@
 | #1195 etapa 1 de los 87 | **mergeado** v1.159 (05:02 UTC) | Socompa, Maipo, Fui, PuntiagudoCordonCenizos, Hornopiren, ApagadoHualaihue, Yanteles, Lautaro, Reclus, MonteBurney; `tests/test_etapa1_87_s212.py`; verificador limpio APROBAR CON CAMBIOS, cambios hechos |
 | Primera sombra con los 42 | **verde** | run 47611113142: 42 de 42 trabajos; los 10 con 40 a 63 records de la vía (8 días) |
 | Vigilancia de la sombra | **OK, 42 volcanes** | run 47615460466 (despachada a mano) |
-| Acta ronda 11 de Codex | **PR #1193, espera aprobación de Nicolás** | `docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA11_2026-12-06.md` en la rama `s212-acta-r11`; decisión 2 marcada hecha en #1194 |
+| Acta ronda 11 de Codex | **APROBADA por Nicolás** («Sí, apruébala», 2026-12-06 ~06:30 UTC); #1193 en `uno.sh` como v1.160 al cerrar (log `D:\vrp-trabajo\temporales\s195\merge\uno_1193.log`) | `docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA11_2026-12-06.md` en la rama `s212-acta-r11`; decisión 2 marcada hecha en #1194 |
 | Issue #1187 | **cerrado** por nrt-monitor 2026-12-05 08:15 | sombra programada verde |
 | Issue #1196 (guardia K MODIS «ciega» en Isluga) | **abierto, FALSA ALARMA diagnosticada** | comentario S212: Aqua no tomó a Isluga de noche desde el 2-dic (borde el 3, huecos de NASA el 4 y 5) |
 | NRT acelerado (#1189) | **verde** | corridas de 3,3 a 4,7 min el 5-dic |
@@ -30,13 +30,19 @@
 | # | Pregunta | Opciones | Recomendación |
 |---|---|---|---|
 | 1 | Cargar los tres disparos de tarde en cron-job.org (preguntado tres veces) | lo carga él / lo cargo yo en su Chrome con su sí | **Hacerlo**: MODIS Aqua de día espera 3,4 h nuestras (5-dic: la 20:40 publicada 21:48, procesada 01:13). Expresión `10 0-12,22,23 * * *` UTC; pasos en `D:\vrp-trabajo\temporales\s210\CRON_JOB_ORG_TARDE.md` |
-| 2 | R11FY-102 en `pipeline/store.py` (A45) | sí / no por ahora | **Sí**, con tag `pre-s212-store-r11fy102`: comparar también `distance_class == "summit"`; latente (0 de 263) |
-| 3 | Aprobar el acta de la ronda 11 (#1193) | | Aprobarla; la decisión 2 ya está hecha |
+| 2 | R11FY-102 en `pipeline/store.py` (A45) | **DECIDIDO: sí.** Nicolás, 2026-12-06, textual: «Sí, aplica R11FY-102 con tag defensivo» | lo hace S213 (ver §f) |
+| 3 | Acta de la ronda 11 (#1193) | **DECIDIDO: aprobada** | verificar que `uno.sh` la mergeó |
 | 4 | Nombres que chocan con los volcanes nuevos (verificador #1195, gravedad 2) | dejar «Yate-Hornopirén» y «Corcovado-Yanteles» / mostrar «Yate» y «Corcovado» | **«Yate» y «Corcovado»**: sus coordenadas son las de Yate y Corcovado, y Hornopirén (13 km) y Yanteles (34 km) ahora tienen tarjeta propia |
 | 5 | Radios del edificio en el visor (D-H, S196) | | **Fijarlos**: destraba el P0 del experimental. Visor https://claude.ai/artifact/YaZuZ3pWuxfAZQG2UJY7PL; al 2026-12-06 tiene **0 radios guardados** (`db_list radios` vacío) |
 | 6 | D-A (Laguna del Maule), D-C (vara de Lastarria), D-D (zona A de Cordón Caulle) del plan del experimental | ver `docs/PLAN_EXPERIMENTAL_MEJORAS_S196.md` §14 | las recomendaciones de esa tabla |
 | 7 | Reiniciar el computador | ahora / cuando pueda | **Pronto**: C: 6,2 GB; el reinicio achica el pagefile |
 | 8 | #1167 licencia, #813 día, #913 plan del paper | | Sin cambio |
+
+**Pedido de Nicolás tras el cierre (2026-12-06, textual):** «revisa si podemos generar una auditoria de todo el proyecto
+piensa tu que es todo, para que no falte nada, codigos, visor, reglas etc, que busque posibles errores, formas de mejorar,
+cosas faltantes y otras cosas que tu recomiendes generar un plan con skills, tenemos tokens de sobra para todo,
+necesitamos hacerlo en paralelo si es posible, puedes iniciar sesiones nueva tu mismo, y que no estan anidadas, genera la
+nueva sesion luego de cerrar esta». Plan escrito: `docs/PLAN_AUDITORIA_S213.md` (rama `loop/activo`). S213 lo ejecuta.
 
 **Preguntas de Nicolás de S212:** «como podemos mejorar todo? algo mas que hacer con el experimental?» (2026-12-06
 ~05:10 UTC). Respondida en el chat: lo de arriba (1, 2, 5, 6), más la vigilancia de huecos de Aqua y la etapa 2 tras
@@ -101,21 +107,24 @@ Nicolás autorizó seguir sin preguntar cada paso (cierre preferido a los 550 mi
    D: (C: estaba en 6,2 GB; bajo 3 GB, parar y avisar); hora del servidor. Lee tasks/BLOQUE_ARRANQUE_S213.md (rama
    loop/activo) y la entrada S212 de tasks/LOOP_OBJETIVOS.md §6; nota viva D:\vrp-trabajo\temporales\s212\s212_nota_viva.md.
 2. Trabajo, en orden:
-   a. #1161 en el barrido de huecos del domingo 6-dic 20:43 UTC, si ya pasó.
-   b. #1196: arreglar el aviso de la guardia MODIS para que exija una pasada nocturna de producción que la guardia no
-      tenga (prueba que falle antes con el caso de Isluga del 3 al 5-dic, verificador limpio con mutaciones). Cerrar #1196
-      cuando Aqua vuelva a dar noche sobre Isluga.
-   c. Aqua: mirar LANCE (https://nrt3.modaps.eosdis.nasa.gov/api/v2/content/details/allData/61/MYD021KM/2026/<día>)
-      desde el día 340; si los huecos nocturnos siguen, proponer una vigilancia de huecos de Aqua de noche.
-   d. Si Nicolás aprobó el acta r11 (#1193): mergearla con D:\vrp-trabajo\temporales\s195\merge\uno.sh (unir main antes).
-   e. Con el sí de Nicolás (A45, tag pre-s212-store-r11fy102): R11FY-102 en pipeline/store.py.
-   f. Si Nicolás eligió los nombres «Yate» y «Corcovado»: cambiar display_name en volcanoes.yaml y el tablero (misma línea, G8).
-   g. Si Nicolás guardó radios en el visor (db_list radios del artifact YaZuZ3pWuxfAZQG2UJY7PL): partir el P0 del
-      experimental (docs/PLAN_EXPERIMENTAL_MEJORAS_S196.md §2b).
-   h. Etapa 2 de los 87, sólo después de ver 2 o 3 días de la etapa 1 sin problemas: plan en
-      docs/INFORME_DATOS_Y_87_VOLCANES_S207.md §h; coordenadas en D:\vrp-trabajo\temporales\s207\v87\ranking2023.json;
-      molde: PR #1195 (yaml, grillas, matriz, tablero en la misma línea, capa de agua, vecinos, pruebas con conteo y
-      tests/test_etapa1_87_s212.py); despachar sombra-34 apenas se mergee.
+   a. Verificar que #1193 (acta r11, aprobada) quedó mergeado como v1.160; si no, mergearlo con uno.sh.
+   b. AUDITORÍA INTEGRAL (pedido de Nicolás, textual en §b): ejecutar docs/PLAN_AUDITORIA_S213.md. Leer antes
+      C:\Users\nmend\OneDrive\Escritorio\claude\GUIA_MAESTRA_AUDITORIAS.md y docs/_prompts/PREAMBULO-AUDITOR.md.
+      Siete frentes (A a G) en dos olas, cada uno en una sesión NUEVA de primer nivel: start_session y enseguida
+      mcp__ccd_session_mgmt__detach_session con su id. Tú orquestas y verificas; no auditas.
+   c. R11FY-102 (A45 APROBADO por Nicolás: «Sí, aplica R11FY-102 con tag defensivo»): tag pre-s212-store-r11fy102 en
+      origin/main y push del tag ANTES de tocar pipeline/store.py; comparar también si la alerta es de cráter
+      (distance_class == "summit") y guardar clase y distancia en standard_alternativo; propuesta del verificador en
+      D:\codex-vrp\_salida\ronda11\fy_r11_verificacion\propuestas\R11FY-102_store.diff; prueba que falle antes,
+      verificador limpio con mutaciones, uno.sh. Va en paralelo a la auditoría (rotularlo como posterior a la BASE).
+   d. #1161 en el barrido de huecos del domingo 6-dic 20:43 UTC, si ya pasó.
+   e. #1196: arreglar el aviso de la guardia MODIS para que exija una pasada nocturna de producción que la guardia no
+      tenga (prueba con el caso de Isluga del 3 al 5-dic, verificador limpio). Si el frente C o F de la auditoría lo toma,
+      no duplicar.
+   f. Aqua: mirar LANCE (https://nrt3.modaps.eosdis.nasa.gov/api/v2/content/details/allData/61/MYD021KM/2026/<día>)
+      desde el día 340; si siguen los huecos nocturnos, proponer una vigilancia (o dejarlo al frente C).
+   g. Si Nicolás eligió «Yate» y «Corcovado», o guardó radios en el visor: aplicarlo (ver §b).
+   h. Etapa 2 de los 87, después de la auditoría y de 2 o 3 días de la etapa 1 sin problemas (molde: PR #1195).
 3. Reglas duras: A45; merges con uno.sh en serie y SIEMPRE como tarea de la sesión (run_in_background), nunca con
    nohup; nada de git stash; git add por archivo; nunca experiments/_s176_codex/; temporales y worktrees en D: (crear uno
    tarda más de 2 min: en segundo plano); números sólo de scripts; verificador limpio con mutaciones en todo PR propio
