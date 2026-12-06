@@ -792,7 +792,7 @@ def append_record(volcano_name: str, record: dict,
 # A45 aprobado por Nicolás, tag pre-s212-store-r11fy102).
 # POR QUÉ: el tablero, en su vista por defecto («Solo cráter»), publica una alerta sólo si es de cráter. El predicado
 # es `mirovaEqVrp` (frontend/index.html): da 0 si `distance_class` existe y no es "summit" (index.html:1368) o si el
-# centroide del cúmulo `primary_cluster.centroid_dist_km` pasa el radio del cráter del volcán (index.html:1371); la
+# centroide del cúmulo `primary_cluster.centroid_dist_km` pasa el radio del cráter del volcán (index.html:1372); la
 # tarjeta suma `isSummitDetection` (index.html:1848). No es sólo la clase: en los volcanes de la sombra (sin
 # inner_radius_km en volcanoes.yaml) la clase viene vacía y decide el centroide contra 5 km, el radio que el tablero les
 # asigna (mapa VOLCANOES, index.html:906, igual a RADIO_CUMBRE_SOMBRA_KM, index.html:2178). En los 11 principales el
