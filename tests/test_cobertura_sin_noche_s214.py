@@ -116,3 +116,36 @@ def test_la_cli_lo_escribe_en_data_cobertura(tmp_path):
     assert d["sin_pasada_nocturna"] == {"2026-12-04": ["MODIS_AQUA"], "2026-12-05": ["MODIS_AQUA"]}
     assert d["no_medidas"] == []
 
+
+
+# ── verificador limpio de #1206: sólo se juzga lo que los records permiten (mutantes E, F y G) ───────────────────
+
+def test_records_vacios_no_marcan_nada_y_conservan_lo_anterior():
+    """Mutante F: con records=[] (archivo legible pero vacío) Láscar quedaba marcado en todos sus días cerrados."""
+    assert _act(_estado_cerrado(), []).get("sin_pasada_nocturna") == {}
+    e = _act(_estado_cerrado(), _records_caso_real())
+    assert _act(e, [])["sin_pasada_nocturna"] == e["sin_pasada_nocturna"]
+
+
+def test_sin_cenit_solar_no_se_juzga():
+    """Mutante G: un record sin `solar_zenith_deg` (o no numérico) pudo ser la pasada nocturna: no se marca."""
+    sin_campo = [{k: v for k, v in r.items() if k != "solar_zenith_deg"} for r in _records_caso_real()]
+    assert _act(_estado_cerrado(), sin_campo)["sin_pasada_nocturna"] == {}
+    regs = _records_caso_real() + [{"sensor": "MODIS_AQUA", "datetime_utc": "2026-12-04 08:10", "solar_zenith_deg": None},
+                                   {"sensor": "MODIS_AQUA", "datetime_utc": "2026-12-05 08:10", "solar_zenith_deg": "x"}]
+    assert _act(_estado_cerrado(), regs)["sin_pasada_nocturna"] == {}
+
+
+def test_dia_cerrado_sin_ningun_record_de_la_plataforma_se_marca():
+    """La plataforma tiene cenit en otros días: un día cerrado sin ningún record suyo es noche no medida."""
+    regs = [r for r in _records_caso_real() if not (r["sensor"] == "VIIRS_NOAA20" and r["datetime_utc"] < "2026-12-04")]
+    assert _act(_estado_cerrado(), regs)["sin_pasada_nocturna"]["2026-12-03"] == ["VIIRS_NOAA20"]
+
+
+def test_marcas_anteriores_fuera_de_la_ventana_se_podan():
+    """Mutante E: lo que se conserva sin records también respeta la ventana de 30 días."""
+    estado = _estado_cerrado()
+    estado["dias_cerrados"]["2026-10-01"] = ["MODIS_AQUA"]
+    estado["sin_pasada_nocturna"] = {"2026-10-01": ["MODIS_AQUA"], "2026-12-04": ["MODIS_AQUA"]}
+    for regs in (None, []):
+        assert _act(estado, regs)["sin_pasada_nocturna"] == {"2026-12-04": ["MODIS_AQUA"]}, regs

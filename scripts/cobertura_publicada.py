@@ -48,7 +48,8 @@ noches, entre las ~07:25 y las 09:05 UTC) en ninguno de los 11 Tier A; la búsqu
 y `no_medidas` vacío, igual que una noche tranquila. Ahora `sin_pasada_nocturna` ({fecha: [plataformas]}) dice qué
 día-plataforma cerrado no tiene ningún record de esa plataforma con el sol bajo el horizonte (`solar_zenith_deg` > 90,
 el mismo corte que la reproducción v501 de la auditoría). Se recalcula en cada corrida desde los records: un reproceso
-que trae la pasada lo apaga solo. Sin records legibles no se juzga y queda lo que había. Es un DATO: no entra en
+que trae la pasada lo apaga solo. Sólo se juzga una plataforma cuyos records traen cenit solar numérico; si no (records
+ilegibles, vacíos o sin ese campo) queda lo que había, y un día con un record sin cenit tampoco se marca. Es un DATO: no entra en
 `no_medidas` y el tablero no lo muestra; el aviso al operador es la decisión 3 del acta de la auditoría S213
 (docs/ACTA_AUDITORIA_S213_2026-12-06.md) y espera a Nicolás. Puede marcar también noches legítimas sin pasada (un
 volcán en el borde de la franja de Aqua, S211): el dato dice que no hubo noche medida, no por qué.
@@ -233,28 +234,50 @@ def actualizar(estado: dict | None, cobertura: dict, volcan: str, ahora: datetim
     no_medidas = sorted((it for it in pendientes.values() if it["fecha"] >= desde),
                         key=lambda it: (it["fecha"], it["plataforma"]), reverse=True)
     dias_cerrados = {f: sorted(ps) for f, ps in sorted(cerrados.items()) if f >= desde and ps}
-    # S214 (VC-03): sin records legibles no se juzga; queda lo que había (dentro de la ventana).
-    sin_noche = (sin_pasada_nocturna(dias_cerrados, records) if records is not None
-                 else {f: ps for f, ps in (estado.get("sin_pasada_nocturna") or {}).items() if f >= desde and ps})
+    # S214 (VC-03): se juzga sólo lo que los records permiten; lo demás conserva su marca anterior dentro de la ventana
+    # y de los días cerrados (ver sin_pasada_nocturna).
+    sin_noche = sin_pasada_nocturna(dias_cerrados, records, estado.get("sin_pasada_nocturna"))
     return {"volcan": volcan, "esquema": ESQUEMA, "ventana_dias": VENTANA_DIAS,
             "no_medidas": no_medidas,
             "dias_cerrados": dias_cerrados,
             "sin_pasada_nocturna": dict(sorted(sin_noche.items()))}
 
 
-def sin_pasada_nocturna(cerrados: dict, records: list) -> dict:
-    """{fecha: [plataformas]} de los días-plataforma cerrados sin ningún record nocturno de esa plataforma (VC-03)."""
-    con_noche = set()
-    for r in records:
-        try:
-            noche = float(r.get("solar_zenith_deg")) > 90.0
-        except (TypeError, ValueError):
+def _sza(r):
+    try:
+        v = float(r.get("solar_zenith_deg"))
+    except (TypeError, ValueError):
+        return None
+    return v if v == v else None                       # NaN no es un ángulo
+
+
+def sin_pasada_nocturna(cerrados: dict, records: list | None, previo: dict | None = None) -> dict:
+    """{fecha: [plataformas]} de los días-plataforma cerrados sin ningún record nocturno de esa plataforma (VC-03).
+
+    Verificador limpio de #1206: sólo se juzga lo que los records permiten juzgar.
+      - Una plataforma se juzga si sus records traen cenit solar: al menos uno con `solar_zenith_deg` numérico en la
+        ventana. Si no (records vacíos, sin ese campo, o `records` None porque el archivo no se pudo leer), no se sabe
+        nada de sus noches: quedan sus marcas anteriores, sin inventar ni borrar. Sin esto, `records=[]` marcaba los 176
+        días-plataforma cerrados de Láscar.
+      - En una plataforma juzgable, un día con algún record sin cenit numérico y ninguno nocturno no se marca: ese
+        record pudo ser la pasada nocturna.
+      - Un día cerrado de una plataforma juzgable sin ningún record de ella sí se marca: el día se buscó entero y no
+        quedó ninguna pasada medida, que es justamente lo que la marca dice (el catálogo no ofreció nada)."""
+    previo = previo or {}
+    juzgables, con_noche, dudosos = set(), set(), set()
+    for r in records or []:
+        clave = (str(r.get("datetime_utc") or "")[:10], r.get("sensor"))
+        v = _sza(r)
+        if v is None:
+            dudosos.add(clave)
             continue
-        if noche:
-            con_noche.add((str(r.get("datetime_utc") or "")[:10], r.get("sensor")))
+        juzgables.add(r.get("sensor"))
+        if v > 90.0:
+            con_noche.add(clave)
     out = {}
     for fecha, plats in cerrados.items():
-        faltan = sorted(p for p in plats if (fecha, p) not in con_noche)
+        faltan = sorted(p for p in plats if (p in juzgables and (fecha, p) not in con_noche and (fecha, p) not in dudosos)
+                        or (p not in juzgables and p in (previo.get(fecha) or [])))
         if faltan:
             out[fecha] = faltan
     return out
