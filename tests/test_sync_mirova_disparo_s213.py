@@ -122,3 +122,54 @@ def test_despacha_el_deploy_si_empujo(wf):
     cond = str(deploy[0].get("if") or "")
     assert "steps.push.outputs.pushed" in cond and "'true'" in cond, f"el deploy sólo si empujó: if={cond!r}"
     assert pasos.index(deploy[0]) > pasos.index(push), "el deploy va después del push"
+
+
+# S213, verificador limpio de #1201 (V1201-01): la prueba no vigilaba la concurrencia ni lo que el despacho necesita;
+# sobrevivían M06, M08, M09, M11, M12, M13 y M16 (D:\vrp-trabajo\temporales\s213\verif_1201\VEREDICTO.md).
+PAGES = os.path.join(ROOT, ".github", "workflows", "pages-deploy.yml")
+
+
+def test_concurrencia_compartida_con_el_nrt_sin_cancelar(wf):
+    """Mata M11 y M12. El sync y el NRT empujan a main: un grupo propio los haría pelear el push, y cancelar en curso
+    abortaría un push a medias (del sync o del NRT)."""
+    conc = wf.get("concurrency") or {}
+    nrt_conc = yaml.safe_load(_leer(NRT)).get("concurrency") or {}
+    assert conc.get("group") == "push-main" == nrt_conc.get("group"), (conc, nrt_conc)
+    assert conc.get("cancel-in-progress") is False, conc
+
+
+def test_ningun_permiso_de_job_pisa_actions_write(wf):
+    """Mata M06: un `permissions` a nivel de job reemplaza entero al del workflow y dejaría al despacho sin permiso."""
+    for nombre, job in wf["jobs"].items():
+        perm = job.get("permissions")
+        if perm is not None:
+            assert isinstance(perm, dict) and perm.get("actions") == "write", (nombre, perm)
+
+
+def test_el_despacho_usa_el_token_y_la_rama_principal(wf):
+    """Mata M08 y M09: sin GH_TOKEN, `gh` no autentica; con otra rama, Pages publicaría lo que no está en main."""
+    paso = next(p for p in wf["jobs"]["sync"]["steps"]
+                if re.search(r"gh workflow run\s+pages-deploy\.yml", p.get("run") or ""))
+    assert "github.token" in str((paso.get("env") or {}).get("GH_TOKEN") or ""), paso.get("env")
+    assert re.search(r"--ref\s+main\b", paso["run"]), paso["run"]
+
+
+def test_pages_acepta_el_despacho():
+    """Mata M13: el GITHUB_TOKEN sólo dispara otro workflow por workflow_dispatch; sin él, el despacho falla."""
+    on = yaml.safe_load(_leer(PAGES)).get("on")
+    assert isinstance(on, dict) and "workflow_dispatch" in on, on
+
+
+def test_sin_bucle_el_sync_solo_escucha_al_nrt(wf):
+    """Mata M16: si el sync escuchara a Pages (que él mismo despacha) o a sí mismo, se dispararía en bucle."""
+    nombre_nrt = yaml.safe_load(_leer(NRT))["name"]
+    assert (_disparos(wf).get("workflow_run") or {}).get("workflows") == [nombre_nrt]
+    # sin `name`, GitHub lo nombra por su ruta (así aparece en `gh run list`)
+    nombre_sync = wf.get("name") or ".github/workflows/sync-mirova-csv.yml"
+    carpeta = os.path.dirname(WF)
+    for f in sorted(os.listdir(carpeta)):
+        if not f.endswith((".yml", ".yaml")):
+            continue
+        on = yaml.safe_load(_leer(os.path.join(carpeta, f))).get("on")
+        escucha = ((on or {}).get("workflow_run") or {}).get("workflows") or [] if isinstance(on, dict) else []
+        assert nombre_sync not in escucha, f"{f} escucha al sync por workflow_run: bucle posible"
