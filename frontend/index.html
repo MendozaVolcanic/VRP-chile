@@ -1361,7 +1361,7 @@ function mirovaEqVrp(r, innerKm = 10, includeFar = false) {
     // de tag). Pipeline ya tiene SANITY_CAP_VRP_MW=50000 en store.py; esto
     // es defensa-en-profundidad si un JSON viejo se cuela al frontend.
     // POR QUÉ (S190, H01): misma excepción que el camino del cúmulo; ver el comentario de abajo.
-    return vfb > 50000 && r.vrp_exceeds_sanity_cap !== true ? 0 : vfb;
+    return vfb > 50000 && r.vrp_exceeds_sanity_cap !== true ? 0 : Math.max(0, vfb);   // S214 (G-910): ver abajo
   }
   // Records modernos: si dist_class no es summit, MIROVA no reportaría → 0 (⚠️ S191, F2-111: no es MIROVA, es la vista por defecto del tablero; MIROVA publica también las lejanas)
   // (a menos que el toggle "incluir lejanas" esté activo).
@@ -1376,7 +1376,7 @@ function mirovaEqVrp(r, innerKm = 10, includeFar = false) {
   // `vrp_exceeds_sanity_cap`, para no borrar una erupción grande (récord de MIROVA ~70 GW). Sin leer la marca,
   // el tope la mostraba como cero. Sin marca (fósil o basura de saturación) sigue en 0. Guard:
   // tests/test_tope_publicacion_s190.py
-  return vmw > 50000 && r.vrp_exceeds_sanity_cap !== true ? 0 : vmw;
+  return vmw > 50000 && r.vrp_exceeds_sanity_cap !== true ? 0 : Math.max(0, vmw);   // S214 (auditoría S213, G-910): recorte a 0. POR QUÉ: un cúmulo cuyo fondo supera a la señal guarda una potencia negativa (Nevados de Chillán MODIS_TERRA 2025-11-18 03:00, -0,032 MW); no hay exceso y vale 0, como `vrp_mw` del mismo record (D36). Sin el recorte entraba con signo en el máximo diario y en la VRE. Mismo cuerpo en index, diario y mosaico (A102); en la misma línea para no correr las citas archivo:línea (guarda G8). Guard: tests/test_predicado_diario_y_negativo_s214.py
 }
 
 // ============================================================================
