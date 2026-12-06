@@ -1,0 +1,114 @@
+/* S213 (pedido de Nicolás, 2026-12-06): el tablero principal en celular y tablet. Sólo presentación: no cambia qué
+   se publica ni ninguna cifra, y no oculta nada; reacomoda.
+   POR QUÉ: el operador lo abre en el celular, a veces de noche, para ver si un volcán cambió. A 375 px la cabecera se
+   comía 354 de 812 px, los botones medían 22 a 29 px de alto (el dedo pide unos 44), el gráfico usaba 250 de 375 px
+   por cuatro márgenes anidados y en la tabla de pasadas la fecha se partía en tres renglones con la columna VRP fuera
+   de vista. En tablet (768 px) la leyenda del mapa del volcán corría la página entera a 1031 px.
+   POR QUÉ un archivo aparte y todo dentro de @media: el <link> entra en una línea existente de index.html (las citas
+   archivo:línea del guard G8 no se corren). Sobre 900 px de ancho sólo aplica el bloque de tamaños táctiles, y sólo en
+   pantallas táctiles (pointer: coarse) de hasta 1100 px; un escritorio con mouse no recibe ninguna regla y queda
+   idéntico. Medición antes y después: D:\vrp-trabajo\temporales\s213-celular\INFORME.md */
+
+/* ── Tablet y celular (hasta 900 px) ───────────────────────────────────────── */
+@media (max-width: 900px) {
+  /* C05: la leyenda del mapa del volcán envolvía sólo bajo 600 px; entre 600 y 900 corría la página de lado */
+  .map-legend { flex-wrap: wrap; margin-left: 0; row-gap: 4px; }
+  .map-header { flex-wrap: wrap; }
+}
+
+/* ── Celular (hasta 600 px) ────────────────────────────────────────────────── */
+@media (max-width: 600px) {
+  /* C01: cabecera. Logo arriba; estado y horas en dos renglones; los cinco enlaces en dos filas parejas. */
+  header { flex-direction: column; align-items: stretch; gap: 6px; padding: 10px 12px; }
+  header .logo { font-size: 1.2rem; }
+  header .header-sub { font-size: 0.72rem; }
+  .header-right { margin-left: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px 6px;
+    align-items: center; }
+  .header-right > .status-label { grid-column: span 3; }
+  .header-right > #utc-clock { grid-column: span 3; text-align: right; }
+  .header-right > #updated-label { grid-column: span 4; }
+  .header-right > #last-refresh-ts { grid-column: span 2; text-align: right; margin-left: 0 !important; }
+  .header-right > a, .header-right > button { grid-column: span 2; display: inline-flex; align-items: center;
+    justify-content: center; text-align: center; min-height: 40px; padding: 4px 4px !important;
+    font-size: 0.8rem !important; white-space: nowrap; overflow: hidden; }
+  .header-right > a:nth-of-type(4), .header-right > #btn-about { grid-column: span 3; }
+
+  /* Resumen de niveles: tres por fila; los preliminares, que son otro universo, en su propia fila */
+  .alert-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 8px 12px; gap: 6px; }
+  .alert-summary .summary-label { grid-column: 1 / -1; }
+  .alert-box { min-width: 0; padding: 4px 8px; gap: 5px; }
+  .alert-box.ab-prelim { margin-left: 0; grid-column: 1 / -1; }
+  .controls { padding: 8px 12px; gap: 8px 12px; }
+  .sensor-legend { margin-left: 0; gap: 6px 14px; }
+
+  /* Orden en celular: las tarjetas de los volcanes primero (lo que el operador busca: ¿cambió alguno?), después el
+     mapa general con la tabla de últimas detecciones y al final la página del volcán abierto. Nada se oculta. */
+  main { display: flex; flex-direction: column; }
+  main > * { min-width: 0; }
+  main > .orden-tarjetas { order: 1; margin-top: 0; }
+  main > #volcano-grid { order: 2; }
+  main > #grilla-34 { order: 3; margin-top: -12px; }
+  main > #overview-section { order: 4; }
+  main > #detail { order: 5; }
+
+  /* C03: márgenes anidados (main 24, panel 20, vista 8 y panel de evolución 8 por lado) */
+  main { padding: 12px 8px; }
+  .detail-panel { padding: 12px 10px; border-radius: 10px; }
+  .vista-grafico { padding: 8px 6px; }
+  .vista-grafico .evol-panel { padding: 4px; }
+  .nrt-table-container { padding: 10px; }
+
+  /* Mapa general: el mapa y la tabla de últimas detecciones juntos llenaban más de una pantalla */
+  .overview-map-header { flex-wrap: wrap; gap: 6px; }
+  .overview-map-container { height: 300px; }
+  .nrt-table-container { max-height: 360px; }
+
+  /* C09: tarjetas. La insignia baja bajo el nombre en vez de cortarse a la derecha */
+  .volcano-card { padding: 10px 10px; }
+  .volcano-card .vc-header { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .volcano-card .alert-badge { max-width: 100%; white-space: normal; }
+
+  /* C10: letra mínima legible en lo que se lee (rótulos de 9 px o menos) */
+  .vc-spark-lbl { font-size: 0.62rem; }
+  .alert-badge { font-size: 0.64rem; }
+  .vc-region, .vc-vrp-sub, .alert-box .ab-label { font-size: 0.68rem; }
+
+  /* C11: cabecera del mapa del volcán: el título arriba, la leyenda debajo a lo ancho */
+  .map-header { flex-direction: column; align-items: flex-start; gap: 6px; }
+
+  /* C04: tabla de pasadas. La fecha no se corta y queda fija a la izquierda al correr la tabla de lado */
+  .events-table th:first-child, .events-table td:first-child { white-space: nowrap; position: sticky; left: 0;
+    z-index: 1; background: var(--surface); box-shadow: 1px 0 0 var(--border); }
+  .events-table tr.row-selected td:first-child { background: #2a2350; }
+  /* las filas atenuadas (escena sin datos, cirrus) bajan la opacidad de cada celda: la fija quedaba transparente y
+     dejaba ver lo que corre por debajo; se atenúa con el color en vez de la opacidad */
+  .events-table tr.escena-sin-dato td:first-child, .events-table tr.row-cirrus-artifact td:first-child {
+    opacity: 1; color: rgba(224, 230, 240, 0.5); }
+  .events-table th, .events-table td { padding: 6px 8px; }
+  .nrt-table td:first-child { white-space: nowrap; }
+
+  /* Lista de imágenes de MIROVA: cuatro columnas fijas (90, 80 y 110 px) no caben; dos por renglón */
+  .gallery-list-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+}
+
+/* ── Pantallas táctiles hasta 1100 px (celular y tablet) ─────────────────────── */
+/* C02: objetivos táctiles de al menos 40 px de alto en lo que el operador toca (medían 22 a 29 px). Con
+   (pointer: coarse) no llega a un escritorio con mouse aunque la ventana sea angosta. */
+@media (max-width: 1100px) and (pointer: coarse) {
+  .controls select, .controls .scale-btn, .overview-map-header select, .overview-map-header .scale-btn,
+  .orden-tarjetas select, .sensor-tab, .chart-tab, .vista-grafico .scale-btn, .pasadas-hdr .scale-btn,
+  .tabla-pie .scale-btn, .action-btn, .pixeles-kmz .btn-kmz, .detail-links a, .mini-panel button,
+  .descarga-btn, .gallery-subtab {
+    min-height: 40px; }
+  a.descarga-btn { display: inline-flex; align-items: center; }
+  .leaflet-touch .leaflet-bar a { width: 40px; height: 40px; line-height: 40px; }   /* zoom del mapa: 30 px de fábrica */
+  .controls .scale-btn, .chart-tab, .pasadas-hdr .scale-btn { padding-left: 12px; padding-right: 12px; }
+  .detail-links a { display: inline-flex; align-items: center; }
+  .grilla-34 > summary, .propias > summary, .evol-leer > summary, .vg-leer > summary, .evol-cenit summary {
+    min-height: 40px; display: flex; align-items: center; flex-wrap: wrap; }
+  .grilla-34 > summary .g34-detalle { flex-basis: 100%; }
+  .legend-item { min-height: 32px; }
+
+  .header-right > a, .header-right > button { min-height: 40px; display: inline-flex; align-items: center; }
+  .gallery-list-row a { min-height: 40px; display: inline-flex; align-items: center; justify-content: center; }
+}
