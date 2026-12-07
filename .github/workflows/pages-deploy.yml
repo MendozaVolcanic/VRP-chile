@@ -33,6 +33,9 @@ name: Deploy GitHub Pages
       # La historia de los 34 con la via (plan docs/superpowers/plans/2026-11-13-historia-34-volcanos-via.md) tampoco:
       # el tablero la lee desde el repo y pesa entre 340 y 475 MB (revisor de S185 sobre el PR #1012).
       - "!data/historia_34/**"
+      # S214 (decisión 11 del acta S213): los experimentos data/_*/ tampoco van al sitio (scripts/podar_sitio_pages.py);
+      # un commit que sólo toca uno no dispara el deploy. Prueba: tests/test_pages_sin_experimentos_s214.py.
+      - "!data/_*/**"
       - "imagenes/**"
       - "01_05_2026_registro_vrp_consolidado.csv"
       - "latest_consolidado.csv"
@@ -84,6 +87,11 @@ jobs:
           rm -rf _site/data/sombra_34 _site/data/sombra_codigo_mirova _site/data/guardia_k_modis _site/data/guardia_k_viirs
           # La historia de los 34 con la via tampoco: se lee desde el repo y pesa entre 340 y 475 MB (S185, PR #1012).
           rm -rf _site/data/historia_34
+          # S214 (decisión 11 del acta S213, C-504, aprobada por Nicolás el 2026-12-07): los experimentos data/_*/ (A/B de
+          # sesiones cerradas, ~520 MB) no van al sitio; se conservan sólo los que una página del sitio nombra (hoy
+          # data/_s99_test1_eq16/, que lee experimental/beyond-mirova.html). Una carpeta data/_sNNN_* nueva ya no se
+          # publica sola. Imprime el tamaño del sitio antes y después (volver a medir en 3 meses).
+          python scripts/podar_sitio_pages.py _site
           # S120: generar los JSON "recientes" livianos (100 días) que el dashboard
           # carga por defecto. El backfill histórico llevó los completos a 13-17 MB
           # c/u (~171 MB los 11 Tier A) → en red real el navegador timeoutea y el
