@@ -55,6 +55,13 @@ INNER_DEFECTO = 5.0
 # (derivarClaseSombra de frontend/index.html, para los 34 y su historia). En data/mirova_equivalent no la calcula.
 CARPETAS_CLASE_DERIVADA = {"data/historia_34", "data/sombra_34"}
 
+
+def normalizar_carpeta(c):
+    """«./data/sombra_34/», «data\\sombra_34» y «data/sombra_34» son la misma carpeta: si no, la de los 34 escrita de
+    otra forma no derivaría la clase y el inventario daría 0 pérdidas sin mirar (verificador limpio S215)."""
+    import posixpath
+    return posixpath.normpath(str(c).replace("\\", "/"))
+
 # POR QUÉ se ejecuta la función del tablero y no una copia (A102): la clase que decide si una alerta de los 34 se
 # publica es la que calcula derivarClaseSombra en el navegador; una copia en Python se separaría de ella sin aviso.
 _JS_CLASE = r"""
@@ -283,11 +290,12 @@ def pares(carpetas, antes_ref=None, antes_dir=None, despues_dir=ROOT, repo=ROOT)
 
 def inventario(carpetas, explicaciones, antes_ref=None, antes_dir=None, despues_dir=ROOT, repo=ROOT, correr=None):
     inner = radios_inner()
+    carpetas = [normalizar_carpeta(c) for c in carpetas]
     perdidas, nuevas, archivos = [], [], 0
     for carpeta, volcan, antes, despues in pares(carpetas, antes_ref, antes_dir, despues_dir, repo):
         archivos += 1
         p, n = comparar_archivo(volcan, antes, despues, inner.get(volcan, INNER_DEFECTO), correr,
-                                carpeta.rstrip("/") in CARPETAS_CLASE_DERIVADA)
+                                carpeta in CARPETAS_CLASE_DERIVADA)
         perdidas += p
         nuevas += n
     for p in perdidas:

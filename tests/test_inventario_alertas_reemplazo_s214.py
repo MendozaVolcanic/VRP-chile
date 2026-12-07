@@ -328,3 +328,40 @@ def test_la_clase_de_los_11_no_se_deriva(tmp_path):
     """En data/mirova_equivalent el tablero no deriva la clase: un record sin clase no publica ahí."""
     rc, d = _correr_34(tmp_path, "data/mirova_equivalent", [QUIETO, _sin_clase(ANTES, 0.583)], [QUIETO])
     assert rc == 0 and d["perdidas"] == [], d
+
+
+# S215, verificador limpio de d574fff7a (s215/verif_1218c/VEREDICTO.md): la alerta de los 34 que sigue publicada
+# después del reemplazo (con otro campo cambiado) no es pérdida: el lado «después» también deriva la clase.
+@node
+@pytest.mark.parametrize("carpeta", ["data/historia_34", "data/sombra_34"])
+def test_los_34_alerta_conservada_con_otro_campo_cambiado_no_es_perdida(tmp_path, carpeta):
+    a = _sin_clase(ANTES, 0.583)
+    d = json.loads(json.dumps(a))
+    d["t_max_k"] = (d.get("t_max_k") or 300) + 1.0
+    rc, res = _correr_34(tmp_path, carpeta, [QUIETO, a], [QUIETO, d])
+    assert rc == 0 and res["perdidas"] == [], res
+
+
+# La grafía de la carpeta no apaga la derivación (antes «./data/sombra_34» daba 0 pérdidas sin mirar).
+@node
+@pytest.mark.parametrize("carpeta", ["data/sombra_34/", "./data/sombra_34", r"data\sombra_34", "./data/historia_34/"])
+def test_la_grafia_de_la_carpeta_no_apaga_la_clase_derivada(tmp_path, carpeta):
+    norm = inv.normalizar_carpeta(carpeta)
+    for lado, recs in (("antes", [QUIETO, _sin_clase(ANTES, 0.583)]), ("despues", [QUIETO])):
+        p = tmp_path / lado / norm / "SanPedro.json"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps({"volcano": "SanPedro", "records": recs}), encoding="utf-8")
+    salida = tmp_path / "inventario.json"
+    rc = inv.main(["--antes-dir", str(tmp_path / "antes"), "--despues-dir", str(tmp_path / "despues"),
+                   "--carpeta", carpeta, "--explicaciones", _explicaciones(tmp_path, []), "--salida", str(salida)])
+    res = json.loads(salida.read_text(encoding="utf-8"))
+    assert rc == 1 and len(res["sin_explicar"]) == 1, (rc, res)
+    assert inv.normalizar_carpeta(carpeta) in inv.CARPETAS_CLASE_DERIVADA
+
+
+def test_el_inner_por_defecto_es_el_del_tablero_para_los_34():
+    import re
+    src = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+    m = re.search(r'fuente:\s*"sombra_34",\s*inner_radius_km:\s*([\d.]+)', src)
+    assert m, "no encontré el inner de los 34 en frontend/index.html"
+    assert float(m.group(1)) == inv.INNER_DEFECTO
