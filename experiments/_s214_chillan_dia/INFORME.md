@@ -14,9 +14,11 @@
 Descartado, medido en cada pasada: elección de pasada o gránulo, reflejo solar, escena sin dato, NTI absoluto (K1),
 pisos mínimos de contraste (dNTI y dETI 0,02), constantes diurnas, saturación de la banda 22, versión NRT contra
 Standard. Descartado antes en S208 con el mismo L1B: fase de la grilla, geolocalización de 5 km y banda 21 primaria.
+Descartado por el verificador de #1212 sobre las mismas grillas: otro interpolador, otro tamaño de ventana y la regla
+«o» literal del paper (ver «Alternativas medidas por el verificador de #1212»).
 
-**Recomendación: no tocar `pipeline/`.** No hay ninguna diferencia entre la vía y el `.m` de MIROVA, ni entre la vía y la
-Tabla 1 del paper de MODIS, que explique las pérdidas. Lo único que las recuperaría es cambiar cómo se calcula la σ
+**Recomendación: no tocar `pipeline/`.** No hay ninguna diferencia entre la vía y el `.m` de MIROVA (el publicado, que
+es el de VIIRS 750), ni entre la vía y la Tabla 1 del paper para MODIS, que explique las pérdidas. Lo único que las recuperaría es cambiar cómo se calcula la σ
 de la escena (fuera del `.m`: falla la pregunta 1 de `docs/MISSION.md`), y aun así mete tantas falsas alarmas como
 alertas recupera. Las tres siguen bien juzgadas como «alertas marginales de MIROVA no reproducibles» (ficha v1.133 y
 v1.140, `PERDIDAS_ACEPTADAS` del audit). No se pide nada a Nicolás bajo A45 porque no hay propuesta.
@@ -40,9 +42,12 @@ Sonda: `experiments/_s214_chillan_dia/bajar_grillas.py`, run de Actions
 28 pasadas del manifiesto S208 en Standard y, donde CMR aún lo tenía, NRT (2 pasadas). Guarda la grilla remuestreada; el
 resto es local (`analizar_grillas.py`, salida `D:\vrp-trabajo\temporales\s214-chillan\salida_analisis.txt`).
 
-0. **Control del instrumento (V1).** `procesar_grilla` sobre la grilla guardada da la misma celda decisiva y margen
-   (a 1e-3) que la vía en Actions en 30 de 30 corridas y que el record publicado en 29 de 30; la que difiere es la del
-   30-nov 20:50, porque S208 midió el NRT (0,774) y hoy está publicado el Standard (0,883), y ambos se reproducen.
+0. **Control del instrumento (V1).** El control independiente es contra el record publicado, que escribió producción
+   por su propio camino: `procesar_grilla` sobre la grilla guardada da la misma celda decisiva y margen (a 1e-3) en 29
+   de 30 corridas. La que difiere es la del 30-nov 20:50: el manifiesto guarda el record NRT (0,774) y la corrida
+   Standard da 0,883, que es lo publicado hoy; la corrida NRT reproduce 0,774418 exacto. La igualdad con la vía en
+   Actions (30 de 30) es en parte circular (el mismo código sobre la misma grilla): sólo prueba que guardar y releer la
+   grilla no cambia nada.
 1. **Elección de pasada.** El cenit de vista de nuestros records iguala al «ZEN» que MIROVA imprime en su imagen en 20 de
    20 pasadas de las dos imágenes leídas, a menos de 1° (`angulos_vs_mirova.py`, `salida_angulos_vs_mirova.txt`;
    13-nov 12:55: 3,01° contra 3°). MIROVA tiene una sola fila por pasada en esas horas. Mismo gránulo.
@@ -55,10 +60,12 @@ resto es local (`analizar_grillas.py`, salida `D:\vrp-trabajo\temporales\s214-ch
    las 28 pasadas manda siempre μ + 15σ y nunca el piso 0,02. Cociente contraste/umbral:
    13-nov NTI 0,972 (ETI 1,154); 29-nov NTI 0,913 (ETI 1,002); 30-nov NTI 0,883 y ETI 0,923 (NRT 0,774 y 0,809).
    Manda el NTI en las tres.
-6. **Constantes diurnas.** Tabla 1 de Coppola 2016a leída en la imagen del PDF (A95,
-   `D:\vrp-trabajo\temporales\s214-chillan\tabla1_coppola2016.png`): de día C1 = 0,02 y C2 = 15 en las dos regiones,
-   iguales al `.m` (`MIROVA_VIIRS750_hotspot_detection.m` l. 177-199) y al port (`pipeline/mirova_v750_codigo.py`
-   l. 561-564). Sólo K1 difiere (−0,6 contra −0,5), sin efecto (paso 4).
+6. **Constantes diurnas.** El `.m` leído es el de VIIRS 750 (`MIROVA_VIIRS750_hotspot_detection.m` l. 177-199), el
+   único código de MIROVA publicado; el de MODIS no es público. Para MODIS la igualdad se apoya en la Tabla 1 de
+   Coppola 2016a, leída en la imagen del PDF (A95; recorte con los nombres de fila en
+   `D:\vrp-trabajo\temporales\s214-chillan\tabla1_coppola2016_completa.png`), y en D36, que declara que la vía MODIS
+   hereda el detector de 750. De día la Tabla 1 da C1 = 0,02 y C2 = 15 en las dos regiones, iguales al `.m` y al port
+   (`pipeline/mirova_v750_codigo.py` l. 561-564). Sólo K1 difiere (−0,6 contra −0,5), sin efecto (paso 4).
 7. **Saturación:** temperatura MIR de la celda decisiva 301,3, 308,7 y 304,3 K; máximo nativo en 30 km 314,2 K
    (`bt_celda.py`). Lejos de la saturación de la banda 22.
 8. **NRT contra Standard:** MIROVA lee el NRT de LANCE. Con el NRT el margen es peor que con el Standard en las dos
@@ -88,12 +95,33 @@ para las tres. Por eso no corrí el A/B de toda la historia: no hay propuesta qu
 (fase de grilla, geolocalización de 5 km, banda 21 primaria) ya las midió S208 con el mismo resultado: recuperan 2 y
 apagan 3 a 9 alertas que MIROVA también ve.
 
+## Alternativas medidas por el verificador de #1212
+
+Sobre las mismas 28 grillas, con referencia MIROVA (alerta = `ambos` y `solo_mirova`; 27 pasadas con tabla). La vía de
+producción da 12 aciertos, 3 falsas alarmas y 3 pérdidas. Scripts y salidas del verificador en `verificador_1212/`
+(copia de `D:\vrp-trabajo\temporales\s214-chillan\verif_1212\`); la regla «o» la rehice con un script propio,
+`regla_min_paper.py`, que da su misma cifra:
+
+| Alternativa | Resultado | Lectura |
+|---|---|---|
+| Interpolador vecino más cercano (`verificador_1212/alt_remuestreo_salida.txt`) | recupera 13-nov (1,532) y 30-nov (1,243), empeora la 29-nov (0,599); 12 aciertos, 6 falsas alarmas, 3 pérdidas | recupera 2 y duplica las falsas alarmas (3 a 6) |
+| Promedio por celda (misma salida) | 14 aciertos, 7 falsas alarmas, 1 pérdida | gana 2 y mete 4 falsas alarmas más |
+| Regla «o» literal del texto del paper, umbral min(C1, μ + C2σ) (`salidas/salida_regla_min_paper.txt`) | alerta en las 27 pasadas: 15 aciertos y 12 falsas alarmas, 0 negativos correctos | MIROVA no publica así |
+| Ventana de 61 celdas (`verificador_1212/alt_ventana_grande_salida.txt`) | márgenes de las pérdidas 1,000, 0,931 y 0,910 (suben 3 a 4 %); 13 aciertos, 5 falsas alarmas, 2 pérdidas | no resuelve |
+| Ventanas de 41 y 31 (`verificador_1212/alt_ventana_salida.txt`) | las pérdidas bajan (29-nov 0,777 y 0,629); 8 y 5 aciertos | peor |
+
+Lectura: el margen de una celda cambia de 30 a 60 % según el interpolador, mucho más que lo que falta, y ninguna
+variante reproduce a MIROVA sin sumar falsas alarmas. No medible con lo que hay: la geolocalización NRT de LANCE con
+otra versión del MxD03 y el orden de pases de MIROVA.
+
 ## SIN DATO
 
-- Por qué el umbral de MIROVA queda bajo el contraste y el nuestro no en esas tres pasadas. Su código MODIS no es
-  público (lo publicado es el de VIIRS 750; D36). Tendría que tener una σ de escena 3, 9 y 12 a 23 % menor que la
-  nuestra, o una celda con más contraste; S208 mostró que medio píxel de fase cambia el margen en una mediana de 17 a
-  23 %, así que cabe en ese ruido, pero no se puede atribuir.
+- Por qué MIROVA cae del otro lado del umbral en esas tres pasadas. Su código MODIS no es público (lo publicado es el
+  de VIIRS 750; D36). No es un umbral global más bajo: en las mismas 28 pasadas hay 3 que sólo publica la vía, con
+  margen 1,18 a 1,32 (MIROVA no alerta), y 3 que sólo publica MIROVA, con 0,88 a 0,97. Un cambio escalar de la σ no
+  explica las dos direcciones a la vez. La diferencia está en el valor de la celda (remuestreo, fase y geolocalización):
+  medio píxel de fase cambia el margen en una mediana de 17 a 23 % (S208) y el interpolador de 30 a 60 % (verificador).
+  Cabe en ese ruido, pero no se puede atribuir a una pieza.
 - Margen NRT del 13-nov 12:55: la pasada nunca tuvo NRT en el store (entró con el barrido del 30-nov) y CMR ya no lo
   tiene.
 
@@ -107,7 +135,8 @@ apagan 3 a 9 alertas que MIROVA también ve.
 ## Archivos
 
 Scripts (rama `s214-chillan-dia`, `experiments/_s214_chillan_dia/`): `bajar_grillas.py`, `analizar_grillas.py`,
-`angulos_vs_mirova.py`, `margen_nrt_git.py`, `distancia_control.py`, `bt_celda.py`. Salidas en
+`angulos_vs_mirova.py`, `margen_nrt_git.py`, `distancia_control.py`, `bt_celda.py`, `regla_min_paper.py`; los del
+verificador en `verificador_1212/`. Salidas en
 `D:\vrp-trabajo\temporales\s214-chillan\`: `salida_analisis.txt`, `salida_resumen_anatomia.txt`,
 `salida_angulos_vs_mirova.txt`, `salida_margen_nrt_git.txt`, `salida_distancia_control.txt`, `salida_bt_celda.txt`,
 artefacto de la sonda en `art\` (JSON, log y 30 grillas npz) e imágenes de MIROVA en `mirova_img\`.
