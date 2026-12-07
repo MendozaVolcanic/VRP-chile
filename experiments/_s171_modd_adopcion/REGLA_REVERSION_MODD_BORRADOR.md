@@ -241,7 +241,17 @@ del veto las protegidas sólo del OCR de Suomi NPP anteriores al 2026-10-09 (`ex
   del squash con `git revert <sha>`, sin `-m` (el git 2.53 de hoy ignora el `-m` en un commit que no es merge; uno
   anterior falla con «mainline was specified but commit is not a merge»). En los dos casos la comprobación A89 es la
   misma.
-- **Si el revert choca**: hoy es limpio (simulado el 2026-11-02 sobre `47cdc446f` por dos caminos, 0 conflictos,
+- **Si el revert choca**: (⚠️ S214 (A113, 2026-12-06; auditoría integral S213, hallazgo E-701, confirmado por el
+  verificador del frente E por otro camino): «hoy es limpio» ya no es cierto. Simulado con `git merge-tree` sin tocar
+  el árbol, el `git revert -m 1` del merge de #934 (`499935c37`) choca en 14 archivos sobre main `e956bd923`, y en los
+  mismos 14 sobre main `49bc22106` del 2026-12-06 (los de #974 y #983, VIIRS 375 y 750, en 13 y 10). Chocan
+  documentos (`CLAUDE.md`, la ficha, el catálogo de divergencias, `docs/MISSION.md` y esta regla), pruebas,
+  `scripts/revisar_errores_modis_nrt.py` y `.github/workflows/nrt.yml`; `pipeline/` y el perfil se fusionan solos y
+  la clave del flag sale del perfil, o sea vuelve al valor por defecto, apagado, que es lo que mira la comprobación
+  A89. Los choques se resuelven a mano, como ya preveía la Ronda 4 (VB3-02) de abajo, y la reversión sigue SUSPENDIDA
+  (marca S192 de la cabecera). Fuente: `experiments/_s213_audit/e/revert_simulado.sh` y
+  `experiments/_s213_audit/ve/m701_salida.txt`, rama `loop/activo`; la repetición sobre `49bc22106` está en el PR de
+  S214 que agrega esta marca. Texto sellado conservado:) hoy es limpio (simulado el 2026-11-02 sobre `47cdc446f` por dos caminos, 0 conflictos,
   VR-05). Choca si otro PR toca las líneas vecinas del flag en `mirova_equivalent.yaml` (las tres claves de MxD03 están
   justo antes; V2 sobre 208 lo provocó y vio el conflicto). **Ronda 3**: el PR B pone el flag en un bloque propio,
   separado de las claves de MxD03 por líneas que B no toca, y deja una prueba con `git merge-file` que comprueba que un

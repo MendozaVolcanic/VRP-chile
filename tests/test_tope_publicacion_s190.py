@@ -132,8 +132,9 @@ LEGACY_SIN_MARCA = [("legacy_fosil_60gw", _legacy(60000.0, marca=None), 0.0, 0.0
 
 
 def _casos_vista(vista):
-    # diario no capea el fallback sin cúmulo (divergencia previa, S126 punto 2 y 3): ahí sólo va el marcado.
-    return CASOS + LEGACY + ([] if vista == "diario.html" else LEGACY_SIN_MARCA)
+    # S214 (A-309): diario ya capea el fallback sin cúmulo como index y mosaico (antes no: divergencia de S126 punto 2 y
+    # 3, y aquí sólo iba el marcado). Las tres vistas reciben los mismos casos.
+    return CASOS + LEGACY + LEGACY_SIN_MARCA
 
 
 node = pytest.mark.skipif(shutil.which("node") is None, reason="node no disponible")
