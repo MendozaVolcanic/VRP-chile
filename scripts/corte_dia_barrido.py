@@ -16,13 +16,15 @@ MODIS diurnas del 31-oct al 14-nov, con 11 alertas, sin que ninguna fila de la f
 conservarlas y poner un corte para que no vuelva a pasar: si un día se enciende el día de VIIRS (D-10, #813), el
 barrido rellenaría 22 días de VIIRS diurno sin avisar.
 
-REGLA. Una pasada diurna se barre sólo si su sensor tiene fecha de encendido del día registrada en DIA_DESDE y la
-pasada es de esa fecha o posterior (fecha UTC). Un sensor sin fecha registrada no rellena día en el barrido aunque el
-perfil lo tenga encendido: lo seguro por defecto es no publicar historia nueva. Quien encienda el día de un sensor
+REGLA. Una pasada diurna se barre sólo si el perfil y el sensor tienen fecha de encendido del día registrada en
+DIA_DESDE y la pasada es de esa fecha o posterior (fecha UTC). La fecha es por perfil y sensor, no sólo por sensor
+(verificador de #1217): si alguien enciende el día MODIS en sombra_34, el barrido de la sombra no rellena desde la fecha
+de producción. Un perfil y sensor sin fecha registrada no rellena día en el barrido aunque el perfil lo tenga
+encendido: lo seguro por defecto es no publicar historia nueva. Quien encienda el día de un sensor
 registra aquí su fecha; tests/test_corte_dia_barrido_s214.py falla mientras un perfil del barrido tenga el día
 encendido sin fecha registrada, para que el encendido no pase en silencio.
 
-MODIS: 2026-11-21 (D27, decisión de Nicolás en S193; el NRT procesa MODIS de día desde entonces).
+mirova_equivalent y MODIS: 2026-11-21 (D27, decisión de Nicolás en S193; el NRT procesa MODIS de día desde entonces).
 
 DÓNDE ACTÚA. En el filtro previo a la descarga de pipeline/fetch.py, que pregunta a
 pipeline.diurno.aplica_filtro_nocturno si descarta el gránulo diurno. Mientras el barrido procesa una fecha, ese
@@ -34,10 +36,15 @@ from __future__ import annotations
 import contextlib
 from datetime import date, datetime
 
-# Fecha UTC desde la que cada sensor procesa de día en producción. Sin entrada = el barrido no rellena su día.
+# Fecha UTC desde la que cada perfil procesa de día cada sensor. Sin entrada = el barrido no rellena ese día.
 DIA_DESDE = {
-    "MODIS": date(2026, 11, 21),   # D27, S193
+    ("mirova_equivalent", "MODIS"): date(2026, 11, 21),   # D27, S193
 }
+
+
+def _perfil_vivo() -> str:
+    from pipeline import profile
+    return profile.PROFILE_NAME
 
 
 def sensor_de(plataforma: str) -> str | None:
@@ -50,19 +57,22 @@ def sensor_de(plataforma: str) -> str | None:
     return None
 
 
-def dia_permitido(plataforma: str, fecha) -> bool:
-    """True si el barrido puede bajar una pasada diurna de esta plataforma en esta fecha UTC."""
+def dia_permitido(plataforma: str, fecha, perfil: str | None = None) -> bool:
+    """True si el barrido puede bajar una pasada diurna de esta plataforma en esta fecha UTC con este perfil (por
+    defecto, el perfil cargado)."""
     if isinstance(fecha, datetime):
         fecha = fecha.date()
-    desde = DIA_DESDE.get(sensor_de(plataforma))
+    desde = DIA_DESDE.get((perfil or _perfil_vivo(), sensor_de(plataforma)))
     return desde is not None and fecha >= desde
 
 
-def filtro_con_corte(original, fecha):
+def filtro_con_corte(original, fecha, perfil: str | None = None):
     """Envuelve aplica_filtro_nocturno: descarta además el día de un sensor antes de su fecha de encendido."""
+    perfil = perfil or _perfil_vivo()
+
     def aplica(nighttime_only, plataforma):
         return bool(original(nighttime_only, plataforma)) or (
-            bool(nighttime_only) and not dia_permitido(plataforma, fecha))
+            bool(nighttime_only) and not dia_permitido(plataforma, fecha, perfil))
     aplica.corte_dia_barrido = True
     return aplica
 
@@ -79,6 +89,8 @@ def aplicar(fecha):
         diurno.aplica_filtro_nocturno = original
 
 
-def avisos_sin_fecha(flags: dict) -> list:
-    """Sensores con el día encendido en el perfil y sin fecha registrada: el barrido no rellenará su día."""
-    return [s for s, on in sorted(flags.items()) if on and s not in DIA_DESDE]
+def avisos_sin_fecha(flags: dict, perfil: str | None = None) -> list:
+    """Sensores con el día encendido en el perfil y sin fecha registrada para ese perfil: el barrido no rellenará su
+    día."""
+    perfil = perfil or _perfil_vivo()
+    return [s for s, on in sorted(flags.items()) if on and (perfil, s) not in DIA_DESDE]

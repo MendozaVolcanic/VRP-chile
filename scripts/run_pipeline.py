@@ -722,9 +722,10 @@ def main():
         # Se importa aquí, sólo en el barrido, para que el NRT y los arneses que copian run_pipeline.py no dependan de él.
         from scripts import corte_dia_barrido
         for sensor in corte_dia_barrido.avisos_sin_fecha({"MODIS": vrp_profile.ENABLE_DAYTIME_MODIS,
-                                                          "VIIRS": vrp_profile.ENABLE_DAYTIME_VIIRS}):
-            print(f"::warning::el perfil procesa {sensor} de día, pero el barrido no rellena su día: falta su fecha "
-                  f"de encendido en scripts/corte_dia_barrido.py (DIA_DESDE)")
+                                                          "VIIRS": vrp_profile.ENABLE_DAYTIME_VIIRS},
+                                                         vrp_profile.PROFILE_NAME):
+            print(f"::warning::el perfil {vrp_profile.PROFILE_NAME} procesa {sensor} de día, pero el barrido no rellena "
+                  f"su día: falta su fecha de encendido en scripts/corte_dia_barrido.py (DIA_DESDE)")
 
     print(f"=== {vrp_profile.describe()} ===")
 

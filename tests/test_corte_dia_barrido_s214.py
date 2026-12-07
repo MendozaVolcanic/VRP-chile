@@ -50,23 +50,23 @@ BARRIDO = ROOT / ".github" / "workflows" / "barrido-huecos.yml"
     ("OTRA", date(2026, 12, 1), False),
 ])
 def test_dia_permitido(plataforma, fecha, esperado):
-    assert corte.dia_permitido(plataforma, fecha) is esperado
+    assert corte.dia_permitido(plataforma, fecha, "mirova_equivalent") is esperado
 
 
 def test_fecha_de_modis_es_la_de_d27():
-    assert corte.DIA_DESDE["MODIS"] == date(2026, 11, 21)
+    assert corte.DIA_DESDE[("mirova_equivalent", "MODIS")] == date(2026, 11, 21)
 
 
 def test_el_envoltorio_descarta_el_dia_antes_del_encendido_y_deja_la_noche():
     abierto = lambda nighttime_only, plataforma: False          # el perfil abre el día (como MODIS en producción)
     cerrado = lambda nighttime_only, plataforma: bool(nighttime_only)
-    antes = corte.filtro_con_corte(abierto, date(2026, 11, 14))
-    despues = corte.filtro_con_corte(abierto, date(2026, 11, 22))
+    antes = corte.filtro_con_corte(abierto, date(2026, 11, 14), "mirova_equivalent")
+    despues = corte.filtro_con_corte(abierto, date(2026, 11, 22), "mirova_equivalent")
     assert antes(True, "MODIS_AQUA") is True                    # se filtra el día: no se baja
     assert despues(True, "MODIS_AQUA") is False                 # desde el encendido, el día se baja
     assert antes(False, "MODIS_AQUA") is False                  # sin filtro nocturno pedido, no inventa uno
     # Control: si el perfil ya cerraba el día, el corte no lo abre.
-    assert corte.filtro_con_corte(cerrado, date(2026, 12, 1))(True, "VIIRS_NOAA20") is True
+    assert corte.filtro_con_corte(cerrado, date(2026, 12, 1), "mirova_equivalent")(True, "VIIRS_NOAA20") is True
 
 
 def test_aplicar_pone_y_saca_el_corte_aunque_haya_error():
@@ -151,8 +151,44 @@ def test_control_produccion_tiene_el_dia_modis_encendido():
 
 
 def test_todo_sensor_con_dia_encendido_en_el_barrido_tiene_fecha_registrada():
-    sin_fecha = {p: corte.avisos_sin_fecha(_flags_dia(p)) for p in _perfiles_del_barrido()}
+    sin_fecha = {p: corte.avisos_sin_fecha(_flags_dia(p), p) for p in _perfiles_del_barrido()}
     sin_fecha = {p: s for p, s in sin_fecha.items() if s}
     assert not sin_fecha, (
         f"perfiles del barrido con el día encendido sin fecha en scripts/corte_dia_barrido.py DIA_DESDE: {sin_fecha}. "
         "Registra la fecha en que el sensor empezó a procesar de día (decisión 1 del acta S213).")
+
+
+# ── verificador de #1217: la fecha es por perfil y por sensor, y el aviso tiene que poder sonar ───────────────────
+
+def test_la_fecha_es_por_perfil_y_sensor():
+    """Si alguien enciende el día MODIS en sombra_34, el barrido de la sombra no rellena desde el 21-nov de producción:
+    ese perfil no tiene fecha propia (verificador de #1217, reproducido con un perfil de prueba)."""
+    assert corte.dia_permitido("MODIS_AQUA", date(2026, 11, 25), "mirova_equivalent") is True
+    assert corte.dia_permitido("MODIS_AQUA", date(2026, 11, 25), "sombra_34") is False
+
+
+def test_control_negativo_avisos_sin_fecha():
+    """Debe avisar cuando un perfil enciende el día de un sensor sin fecha propia (mata «avisos siempre vacío»)."""
+    assert corte.avisos_sin_fecha({"MODIS": True, "VIIRS": True}, "mirova_equivalent") == ["VIIRS"]
+    assert corte.avisos_sin_fecha({"MODIS": True, "VIIRS": False}, "sombra_34") == ["MODIS"]
+    assert corte.avisos_sin_fecha({"MODIS": False, "VIIRS": False}, "sombra_34") == []
+    assert corte.avisos_sin_fecha({"MODIS": True, "VIIRS": False}, "mirova_equivalent") == []
+
+
+def test_el_barrido_avisa_en_el_log_y_no_rellena(monkeypatch, capsys):
+    """Perfil del barrido con el día MODIS encendido y sin fecha propia: aviso en el log y el día no se baja."""
+    monkeypatch.setattr(vrp_profile, "PROFILE_NAME", "sombra_34")
+    monkeypatch.setattr(vrp_profile, "ENABLE_DAYTIME_MODIS", True)
+    codigo, vistos = _main(monkeypatch, ["--volcano", "Lascar", "--date", "2026-11-25", "--solo-sin-record"])
+    assert codigo == 0
+    assert vistos == [("2026-11-25", True, True)]                          # el día MODIS se filtra
+    out = capsys.readouterr().out
+    assert "::warning::" in out and "MODIS" in out
+
+
+def test_control_sin_aviso_en_produccion(monkeypatch, capsys):
+    monkeypatch.setattr(vrp_profile, "PROFILE_NAME", "mirova_equivalent")
+    monkeypatch.setattr(vrp_profile, "ENABLE_DAYTIME_MODIS", True)
+    monkeypatch.setattr(vrp_profile, "ENABLE_DAYTIME_VIIRS", False)
+    _main(monkeypatch, ["--volcano", "Lascar", "--date", "2026-11-25", "--solo-sin-record"])
+    assert "::warning::" not in capsys.readouterr().out
