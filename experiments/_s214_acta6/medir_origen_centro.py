@@ -196,15 +196,16 @@ for v in VOLS:
                       "dmax_mc": None if dmax_m is None else round(dmax_m, 3),
                       "pc_vrp": pc.get("vrp_mw"), "n_px": r.get("n_anomalous_pixels"),
                       "granule": r.get("granule")})
+        assert dmc is not None, f"{v} sin mirova_center_*"
         casos += [[s, inn], [con_origen(s, dv, inn), inn], [con_origen(s, dcn, inn), inn],
-                  [con_origen(s, dds, inn), inn]]
+                  [con_origen(s, dds, inn), inn], [con_origen(s, dmc, inn), inn]]
 print("records con distance_class y centroide:", len(filas),
       "| max |d_vent recalculado - centroid_dist_km guardado| =", round(max_dif_nulo, 4), "km")
 pred = bp.correr_node(casos)
 for i, f in enumerate(filas):
-    p0, pn, pc_, pd = pred[4 * i: 4 * i + 4]
+    p0, pn, pc_, pd, pm = pred[5 * i: 5 * i + 5]
     f.update({"pub": p0[4], "disp": p0[3], "pub_nulo": pn[4], "disp_nulo": pn[3], "pub_centro": pc_[4],
-              "disp_centro": pc_[3], "pub_despl": pd[4]})
+              "disp_centro": pc_[3], "pub_despl": pd[4], "pub_mc": pm[4], "disp_mc": pm[3]})
 
 # ------------------------------------------------------------------ referencia MIROVA (D-9 modo SN)
 # La pasada diurna tambien se etiqueta (el tablero la muestra): se apaga el filtro diurno del indexador solo aqui.
@@ -223,7 +224,7 @@ for f in filas:
 
 # ------------------------------------------------------------------ salida por pasada
 cols = ["vol", "b", "sensor", "fecha", "elev_sol", "dia", "dc", "cdk_guardado", "d_vent", "d_centro", "d_mc", "inner",
-        "c_nulo", "c_centro", "c_mc", "c_despl", "dmax_centro", "dmax_mc", "pub", "disp", "pub_nulo", "pub_centro", "disp_centro", "pub_despl",
+        "c_nulo", "c_centro", "c_mc", "c_despl", "dmax_centro", "dmax_mc", "pub", "disp", "pub_nulo", "pub_centro", "disp_centro", "pub_despl", "pub_mc", "disp_mc",
         "pc_vrp", "n_px", "lab", "dist_ref_tabla", "dist_ref", "c_mirova_lab", "c_mirova_tabla", "granule"]
 with open(OUT / "pasadas_con_clase.csv", "w", newline="", encoding="utf-8") as fh:
     w = csv.writer(fh)
@@ -235,13 +236,33 @@ with open(OUT / "pasadas_que_cambian.csv", "w", newline="", encoding="utf-8") as
     w = csv.writer(fh)
     w.writerow(cols)
     for f in sorted(filas, key=lambda f: (f["fecha"], f["vol"], f["sensor"])):
-        if f["c_centro"] != f["dc"] or f["pub_centro"] != f["pub"] or (f["c_mc"] is not None and f["c_mc"] != f["dc"]):
+        if f["c_centro"] != f["dc"] or f["pub_centro"] != f["pub"] or f["c_mc"] != f["dc"] or f["pub_mc"] != f["pub"]:
             w.writerow([f.get(c) for c in cols])
 
 
 # ------------------------------------------------------------------ resumen
 def en(f, ventana):
     return ventana[0] <= f["noche"] <= ventana[1]
+
+
+# Dos brazos de centro (S214, verificador de #1213): no esta resuelto cual de los dos usa MIROVA.
+#   grilla: (X0, Y0) de pipeline/grillas_mirova.yaml (esquina de los GeoTIFF de 375 m), distancia plana UTM;
+#   mc    : mirova_center_* de volcanoes.yaml (del KMZ), haversine (el origen de d_mc del banco y del verificador VD).
+BRAZOS = {"grilla": ("c_centro", "pub_centro", "disp_centro", "d_centro"), "mc": ("c_mc", "pub_mc", "disp_mc", "d_mc")}
+DOS_COL = collections.defaultdict(dict)
+
+
+def acierto(f, pub, solo_tabla):
+    """Acierta quien publica una alerta de MIROVA y calla un negativo limpio o un calor lejano. solo_tabla: una `pos`
+    o `far_ref` cuenta solo si la TABLA trae su distancia (las alertas solo OCR no son vara de posicion: A119, y el
+    trato tiene que ser el mismo para todas, gane quien gane). El negativo limpio es una fila RUTINA de la tabla."""
+    if f["lab"] in ("pos", "far_ref") and solo_tabla and f["dist_ref_tabla"] is None:
+        return None
+    if f["lab"] == "pos":
+        return pub == 1
+    if f["lab"] in ("neg_limpio", "far_ref"):
+        return pub == 0
+    return None
 
 
 def resumen(nombre, ventana):
@@ -252,68 +273,101 @@ def resumen(nombre, ventana):
           sum(f["pub_nulo"] != f["pub"] for f in sel), "(esperado 0 y 0)")
     print("P2 origen desplazado (vent + inner al este): cambios de clase", sum(f["c_despl"] != f["dc"] for f in sel),
           "| cambios de publicacion", sum(f["pub_despl"] != f["pub"] for f in sel), "(esperado >> 0)")
-    print("sensibilidad, origen mirova_center_* de volcanoes.yaml (el del verificador):",
-          sum(f["c_mc"] is not None and f["c_mc"] != f["dc"] for f in sel), "cambian de clase")
-    cam = [f for f in sel if f["c_centro"] != f["dc"]]
-    print(f"(a) cambian de clase con el centro de la grilla: {len(cam)} de {len(sel)}")
-    for clave in (("vol",), ("b",), ("dia",)):
-        c = collections.Counter((tuple(f[k] for k in clave), f["dc"] + "->" + f["c_centro"]) for f in cam)
-        agr = collections.defaultdict(dict)
-        for (kk, dirn), n in sorted(c.items(), key=lambda x: str(x)):
-            agr[kk[0]][dirn] = n
-        print("    por", clave[0], ":", {("dia" if k is True else "noche" if k is False else k): v
-                                         for k, v in agr.items()})
-    pc_ = [f for f in sel if f["pub_centro"] != f["pub"]]
-    ap = [f for f in pc_ if f["pub_centro"] == 1]
-    de = [f for f in pc_ if f["pub"] == 1]
-    print(f"(b) cambian lo que el tablero publica: {len(pc_)} (aparecen {len(ap)}, desaparecen {len(de)})")
-    print("    aparecen, MW:", sorted(round(f["disp_centro"], 3) for f in ap))
-    print("    desaparecen, MW:", sorted(round(f["disp"], 3) for f in de))
-    print("    cambian de clase sin cambiar publicacion:", len(cam) - len([f for f in cam if f["pub_centro"] != f["pub"]]),
-          "| cambian publicacion sin cambiar clase:", len([f for f in pc_ if f["c_centro"] == f["dc"]]))
-    # (c) contra MIROVA
-    print(f"(c) contra MIROVA (solo pasadas desde {REF_DESDE}, A119):")
-    camr = [f for f in cam if f["noche"] >= REF_DESDE]
-    print("    pasadas que cambian de clase en ese tramo:", len(camr), "etiquetas:",
-          dict(collections.Counter(f["lab"] for f in camr)))
-    con = [f for f in camr if f["c_mirova_lab"]]
-    print(f"    con lado de MIROVA (pos o far_ref): {len(con)}; coincide el centro en "
-          f"{sum(f['c_centro'] == f['c_mirova_lab'] for f in con)}, el vent en {sum(f['dc'] == f['c_mirova_lab'] for f in con)}")
-    cont = [f for f in camr if f["c_mirova_tabla"]]
-    print(f"    con distancia de la TABLA (CONS): {len(cont)}; coincide el centro en "
-          f"{sum(f['c_centro'] == f['c_mirova_tabla'] for f in cont)}, el vent en {sum(f['dc'] == f['c_mirova_tabla'] for f in cont)}")
-    pcr = [f for f in pc_ if f["noche"] >= REF_DESDE]
-
-    def acierto(f, pub):
-        if f["lab"] == "pos":
-            return pub == 1
-        if f["lab"] in ("neg_limpio", "far_ref"):
-            return pub == 0
-        return None
-    juz = [f for f in pcr if acierto(f, f["pub"]) is not None]
-    print(f"    pasadas cuya publicacion cambia, con veredicto de MIROVA (pos, neg_limpio o far_ref): {len(juz)} de {len(pcr)}; "
-          f"acierta el vent en {sum(acierto(f, f['pub']) for f in juz)}, el centro en {sum(acierto(f, f['pub_centro']) for f in juz)}")
-    print("      etiquetas de las que cambian publicacion:", dict(collections.Counter(f["lab"] for f in pcr)))
-    # negativos limpios y recall, ambos brazos, sobre todo el tramo (A98)
     selr = [f for f in sel if f["noche"] >= REF_DESDE]
     neg = [f for f in selr if f["lab"] == "neg_limpio"]
     pos = [f for f in selr if f["lab"] == "pos"]
     far = [f for f in selr if f["lab"] == "far_ref"]
-    for brazo, k in (("vent", "pub"), ("centro", "pub_centro")):
-        print(f"    brazo {brazo:6s}: publica en negativos limpios {sum(f[k] for f in neg)} de {len(neg)} | "
-              f"en pos {sum(f[k] for f in pos)} de {len(pos)} | en far_ref {sum(f[k] for f in far)} de {len(far)}"
-              "  (solo pasadas con clase: las sin cumulo no publican en ningun brazo)")
-    print("    detalle de las que cambian (clase o publicacion):")
-    cambia = [x for x in sel if x["c_centro"] != x["dc"] or x["pub_centro"] != x["pub"]]
-    for f in sorted(cambia, key=lambda x: x["fecha"]):
-        print(f'      {f["fecha"]} {f["vol"]:20s} {f["sensor"]:17s} {"dia " if f["dia"] else "noche"} '
-              f'vent {f["d_vent"]:6.2f} km {f["dc"]:6s} pub {f["pub"]} ({f["disp"]:.3f}) | centro {f["d_centro"]:6.2f} km '
-              f'{f["c_centro"]:6s} pub {f["pub_centro"]} ({f["disp_centro"]:.3f}) | inner {f["inner"]:4.1f} | '
-              f'MIROVA {f["lab"]:13s} tabla {f["dist_ref_tabla"] if f["dist_ref_tabla"] is not None else "-"}')
+    print(f"    brazo vent  : publica en negativos limpios {sum(f['pub'] for f in neg)} de {len(neg)} | en pos "
+          f"{sum(f['pub'] for f in pos)} de {len(pos)} | en far_ref {sum(f['pub'] for f in far)} de {len(far)} (desde {REF_DESDE})")
+    for brazo, (kc, kp, kd, kdist) in BRAZOS.items():
+        dc_ = DOS_COL[(nombre, brazo)]
+        print(f"\n  ---- BRAZO {brazo}")
+        cam = [f for f in sel if f[kc] != f["dc"]]
+        pc_ = [f for f in sel if f[kp] != f["pub"]]
+        ap = [f for f in pc_ if f[kp] == 1]
+        de = [f for f in pc_ if f["pub"] == 1]
+        dc_.update(cambian=len(cam), aparecen=len(ap), desaparecen=len(de))
+        print(f"  (a) cambian de clase: {len(cam)} de {len(sel)}")
+        for clave in ("vol", "b", "dia"):
+            c = collections.Counter((f[clave], f["dc"] + "->" + f[kc]) for f in cam)
+            agr = collections.defaultdict(dict)
+            for (kk, dirn), n in sorted(c.items(), key=lambda x: str(x)):
+                agr[kk][dirn] = n
+            print("      por", clave, ":", {("dia" if k is True else "noche" if k is False else k): v for k, v in agr.items()})
+        print(f"  (b) cambian lo que el tablero publica: {len(pc_)} (aparecen {len(ap)}, desaparecen {len(de)})")
+        print("      aparecen, MW:", sorted(round(f[kd], 3) for f in ap))
+        print("      desaparecen, MW:", sorted(round(f["disp"], 3) for f in de))
+        print("      cambian de clase sin cambiar publicacion:", len([f for f in cam if f[kp] == f["pub"]]),
+              "| cambian publicacion sin cambiar clase:", len([f for f in pc_ if f[kc] == f["dc"]]))
+        camr = [f for f in cam if f["noche"] >= REF_DESDE]
+        print(f"  (c) contra MIROVA (desde {REF_DESDE}, A119): cambian de clase {len(camr)}, etiquetas",
+              dict(collections.Counter(f["lab"] for f in camr)))
+        cont = [f for f in camr if f["c_mirova_tabla"]]
+        dc_.update(tabla_n=len(cont), tabla_centro=sum(f[kc] == f["c_mirova_tabla"] for f in cont),
+                   tabla_vent=sum(f["dc"] == f["c_mirova_tabla"] for f in cont))
+        print(f"      lado con distancia de la TABLA: {len(cont)}; coincide este centro en {dc_['tabla_centro']}, "
+              f"el vent en {dc_['tabla_vent']}")
+        con = [f for f in camr if f["c_mirova_lab"]]
+        print(f"      lado con tabla u OCR (pos o far_ref): {len(con)}; este centro {sum(f[kc] == f['c_mirova_lab'] for f in con)}, "
+              f"el vent {sum(f['dc'] == f['c_mirova_lab'] for f in con)}")
+        pcr = [f for f in pc_ if f["noche"] >= REF_DESDE]
+        for solo_tabla, rot in ((True, "solo TABLA (pos y far_ref con distancia de tabla; neg_limpio)"),
+                                (False, "tabla u OCR")):
+            juz = [f for f in pcr if acierto(f, f["pub"], solo_tabla) is not None]
+            ac_c = sum(acierto(f, f[kp], solo_tabla) for f in juz)
+            ac_v = sum(acierto(f, f["pub"], solo_tabla) for f in juz)
+            if solo_tabla:
+                dc_.update(pub_n=len(juz), pub_centro=ac_c, pub_vent=ac_v)
+            print(f"      publicacion, {rot}: {len(juz)} juzgadas de {len(pcr)} que cambian; acierta este centro en {ac_c}, "
+                  f"el vent en {ac_v}")
+            for f in juz:
+                if not acierto(f, f[kp], solo_tabla):
+                    print(f"        falla este centro: {f['fecha']} {f['vol']} {f['sensor']} {f['lab']} a {f[kdist]:.3f} km, "
+                          f"radio {f['inner']}, publica {f[kp]}")
+        dc_.update(neg=sum(f[kp] for f in neg), neg_n=len(neg), farr=sum(f[kp] for f in far), far_n=len(far),
+                   pos=sum(f[kp] for f in pos), pos_n=len(pos))
+        print(f"      brazo {brazo}: publica en negativos limpios {dc_['neg']} de {len(neg)} | en pos {dc_['pos']} de "
+              f"{len(pos)} | en far_ref {dc_['farr']} de {len(far)}")
+        print("      detalle de las que cambian (clase o publicacion):")
+        for f in sorted([x for x in sel if x[kc] != x["dc"] or x[kp] != x["pub"]], key=lambda x: x["fecha"]):
+            print(f'        {f["fecha"]} {f["vol"]:20s} {f["sensor"]:17s} {"dia " if f["dia"] else "noche"} '
+                  f'vent {f["d_vent"]:6.2f} km {f["dc"]:6s} pub {f["pub"]} ({f["disp"]:.3f}) | {brazo} {f[kdist]:6.2f} km '
+                  f'{f[kc]:6s} pub {f[kp]} ({f[kd]:.3f}) | inner {f["inner"]:4.1f} | '
+                  f'MIROVA {f["lab"]:13s} tabla {f["dist_ref_tabla"] if f["dist_ref_tabla"] is not None else "-"}')
 
 
 for nombre, ventana in VENTANAS.items():
     resumen(nombre, ventana)
+
+print("\nTABLA DE DOS COLUMNAS (centro de la grilla X0,Y0 | mirova_center_*):")
+for etiqueta, fn in (
+        ("historia: cambian (desaparecen / aparecen)",
+         lambda d: f"{d['cambian']} ({d['desaparecen']} / {d['aparecen']})"),):
+    print(f"  {etiqueta:58s} | {fn(DOS_COL[('historia', 'grilla')]):>22s} | {fn(DOS_COL[('historia', 'mc')]):>22s}")
+for nv_, rot in (("mar_dic_vd", "marzo a diciembre: cambian"), ("30d", "30 dias: cambian")):
+    print(f"  {rot:58s} | {DOS_COL[(nv_, 'grilla')]['cambian']:>22d} | {DOS_COL[(nv_, 'mc')]['cambian']:>22d}")
+g, m = DOS_COL[("mar_dic_vd", "grilla")], DOS_COL[("mar_dic_vd", "mc")]
+print(f"  {'lado con distancia de tabla: centro / vent':58s} | {str(g['tabla_centro']) + '/' + str(g['tabla_n']) + ' contra ' + str(g['tabla_vent']):>22s} | "
+      f"{str(m['tabla_centro']) + '/' + str(m['tabla_n']) + ' contra ' + str(m['tabla_vent']):>22s}")
+print(f"  {'publicacion, solo tabla: centro / vent':58s} | {str(g['pub_centro']) + '/' + str(g['pub_n']) + ' contra ' + str(g['pub_vent']):>22s} | "
+      f"{str(m['pub_centro']) + '/' + str(m['pub_n']) + ' contra ' + str(m['pub_vent']):>22s}")
+# Mismo denominador para los tres: la union de las pasadas (desde REF_DESDE) cuya publicacion cambia con cualquiera de
+# los dos centros, juzgadas solo con la tabla. Por brazo, una pasada que un centro no cambia no entra en su cuenta y
+# su error (si publica lo mismo que el vent) quedaria escondido.
+uni = [f for f in filas if en(f, VENTANAS["mar_dic_vd"]) and f["noche"] >= REF_DESDE
+       and (f["pub_centro"] != f["pub"] or f["pub_mc"] != f["pub"]) and acierto(f, f["pub"], True) is not None]
+ac = {k: sum(acierto(f, f[k], True) for f in uni) for k in ("pub_centro", "pub_mc", "pub")}
+print(f"  {'publicacion, solo tabla, union de ambos centros: centro / vent':58s} | "
+      f"{str(ac['pub_centro']) + '/' + str(len(uni)) + ' contra ' + str(ac['pub']):>22s} | "
+      f"{str(ac['pub_mc']) + '/' + str(len(uni)) + ' contra ' + str(ac['pub']):>22s}")
+for f in uni:
+    for k, rot in (("pub_centro", "grilla"), ("pub_mc", "mc")):
+        if not acierto(f, f[k], True):
+            print(f"    falla {rot}: {f['fecha']} {f['vol']} {f['lab']} a {f['d_centro' if rot == 'grilla' else 'd_mc']:.3f} km "
+                  f"de ese centro, radio {f['inner']}, publica {f[k]}")
+print(f"  {'negativos limpios publicados (vent: ver arriba)':58s} | {str(g['neg']) + ' de ' + str(g['neg_n']):>22s} | {str(m['neg']) + ' de ' + str(m['neg_n']):>22s}")
+print(f"  {'far_ref publicados':58s} | {str(g['farr']) + ' de ' + str(g['far_n']):>22s} | {str(m['farr']) + ' de ' + str(m['far_n']):>22s}")
+print(f"  {'pos publicados':58s} | {str(g['pos']) + ' de ' + str(g['pos_n']):>22s} | {str(m['pos']) + ' de ' + str(m['pos_n']):>22s}")
 
 
 # ------------------------------------------------------------------ ¿cual centro usa MIROVA? (sub-pregunta del PR)
