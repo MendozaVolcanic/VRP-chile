@@ -96,6 +96,14 @@ jobs:
             --start "$VRP_START" \
             --end "$VRP_END" \
             $OVERWRITE_FLAG
+      # S214 (decisión 5 del acta S213, D-601): con overwrite este workflow reemplaza historia publicada. Antes de
+      # commitear, el inventario compara lo publicado en HEAD con el JSON nuevo del volcán (predicado del tablero con
+      # node) y deja el job en rojo, sin commit, si se pierde una alerta sin explicación en
+      # docs/alertas_perdidas_explicadas.json. Sin overwrite sólo se agregan records y no corre.
+      - name: Inventario de alertas perdidas (sólo con overwrite)
+        if: ${{ github.event.inputs.overwrite == 'true' }}
+        run: |
+          python scripts/inventario_alertas_reemplazo.py --antes HEAD --carpeta data/mirova_equivalent --salida "$RUNNER_TEMP/inventario_alertas.json"
       - name: Commit result (solo el archivo de este volcán — anti-race S22)
         env:
           VRP_START: ${{ github.event.inputs.start }}

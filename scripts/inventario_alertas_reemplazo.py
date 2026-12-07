@@ -1,0 +1,280 @@
+# -*- coding: utf-8 -*-
+# FICHA SDA (Resolución CPLT N°372). Nombre: inventario de alertas perdidas en un reemplazo de historia.
+# Propósito      : que ningún reemplazo de la historia publicada borre una alerta sin que quede escrito por qué.
+# Lógica         : compara los records publicados antes del reemplazo (una referencia de git o una carpeta) con los
+#                  que deja el reemplazo en el árbol de trabajo. Una alerta es un record que el tablero publica: el
+#                  predicado del tablero (isValidDetection, isSummitDetection, filtros de artefacto y magnitud mostrada)
+#                  ejecutado con node desde frontend/index.html, el mismo que usa scripts/banco_paridad.py. Si un
+#                  record publicado antes queda sin publicar o desaparece, y no está en la lista de explicaciones,
+#                  el reemplazo se bloquea (salida 1) y se lista la pérdida al operador.
+# Datos entrada  : los JSON de data/mirova_equivalent/, data/historia_34/ y data/sombra_34/ (o las carpetas pedidas),
+#                  antes y después; docs/alertas_perdidas_explicadas.json.
+# Salida         : inventario en pantalla, en el resumen del job de GitHub y, si se pide, en un JSON. No escribe datos.
+# Responsable    : Nicolás Mendoza (SERNAGEOMIN). Decisión 5 del acta de la auditoría S213 (D-601), 2026-12-07.
+"""Inventario de alertas perdidas antes de un reemplazo de historia (S214, decisión 5 del acta S213, D-601).
+
+POR QUÉ. El 2026-11-12 a las 21:37 UTC el reemplazo de la serie de los 11 volcanes con la vía «código MIROVA» borró
+la alerta de Cordón Caulle de VIIRS 375 NOAA-20 del 2026-11-07 06:30 (0,339 MW, cráter, 4 píxeles), que MIROVA
+también publicó (0,36 MW). No la borró el paso de NRT a Standard (ese conservó los 0,339 MW), sino el reemplazo:
+la vía, sobre el mismo gránulo, no alertó la celda decisiva por 4 % (experiments/_s213_audit/vd/VEREDICTO.md, 601).
+El camino de reemplazo de historia no pasa por las protecciones de store.py (R8FU-103), así que nada avisó.
+
+QUÉ HACE. Para cada JSON de las carpetas pedidas que el reemplazo cambió, toma los records (clave: datetime_utc y
+sensor) que el tablero publicaba antes. Los que siguen iguales no se recalculan. Los que cambiaron o desaparecieron se
+pasan otra vez por el predicado del tablero; si ya no se publican, son alertas perdidas. Cada pérdida necesita una
+entrada en docs/alertas_perdidas_explicadas.json (volcán, sensor, datetime_utc y una explicación no vacía); si falta
+alguna, sale con 1 y el workflow no empuja. Una alerta nueva (antes no y ahora sí) se lista, pero no bloquea.
+
+PREFILTRO. El tablero no publica un record sin magnitud: sólo pasan por node los records con algún VRP positivo
+(vrp_mw, primary_cluster.vrp_mw, f5_core_vrp_mw o la suma de anomaly_pixels). Un record sin magnitud cuenta como no
+publicado sin llamar a node.
+
+Uso:
+  python scripts/inventario_alertas_reemplazo.py --antes origin/main [--carpeta data/mirova_equivalent ...]
+  python scripts/inventario_alertas_reemplazo.py --antes-dir RUTA_DE_UNA_COPIA [--carpeta ...]
+Salida: 0 sin pérdidas sin explicar; 1 con pérdidas sin explicar; 2 error de uso o de lectura.
+Prueba: tests/test_inventario_alertas_reemplazo_s214.py (caso real de Cordón Caulle del 2026-11-07 06:30).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "scripts"))
+
+CARPETAS_DEFECTO = ["data/mirova_equivalent", "data/historia_34", "data/sombra_34"]
+EXPLICACIONES_DEFECTO = ROOT / "docs" / "alertas_perdidas_explicadas.json"
+INNER_DEFECTO = 5.0
+
+
+def _clave(r):
+    return (r.get("datetime_utc"), r.get("sensor"))
+
+
+def _tiene_magnitud(r):
+    pc = r.get("primary_cluster") or {}
+    vals = [r.get("vrp_mw"), pc.get("vrp_mw"), r.get("f5_core_vrp_mw")]
+    vals.append(sum((p.get("vrp_mw") or 0) for p in (r.get("anomaly_pixels") or []) if isinstance(p, dict)))
+    return any(isinstance(v, (int, float)) and v > 0 for v in vals)
+
+
+def radios_inner():
+    """inner_radius_km por volcán: el del tablero (frontend/index.html) para los 11 y el de volcanoes.yaml para el
+    resto, que es de donde lo toma el tablero de los preliminares."""
+    import yaml
+    out = {}
+    with open(ROOT / "volcanoes.yaml", encoding="utf-8") as fh:
+        y = yaml.safe_load(fh)
+    for v in (y.get("volcanoes") if isinstance(y, dict) else y) or []:
+        if isinstance(v, dict) and v.get("name") and v.get("inner_radius_km") is not None:
+            out[v["name"]] = float(v["inner_radius_km"])
+    from banco_paridad import inner_desde_html
+    out.update(inner_desde_html())
+    return out
+
+
+def publicados(records, inner, correr=None):
+    """Lista de 0/1 (publica el tablero) para cada record, en orden. `correr` permite sustituir node en pruebas."""
+    from banco_paridad import CAMPOS_JS, correr_node
+    correr = correr or correr_node
+    idx, casos = [], []
+    for i, r in enumerate(records):
+        if not _tiene_magnitud(r):
+            continue
+        slim = {k: r.get(k) for k in CAMPOS_JS if k != "anomaly_pixels"}
+        if r.get("f5_core_vrp_mw") is None:
+            slim["anomaly_pixels"] = [{k: p.get(k) for k in ("lat", "lon", "vrp_mw", "bt_k")}
+                                      for p in (r.get("anomaly_pixels") or []) if isinstance(p, dict)]
+        idx.append(i)
+        casos.append([slim, inner])
+    out = [0] * len(records)
+    if casos:
+        for i, p in zip(idx, correr(casos)):
+            out[i] = int(p[4])
+    return out
+
+
+def comparar_archivo(volcan, antes, despues, inner, correr=None):
+    """(perdidas, nuevas): listas de dicts con volcán, sensor, datetime_utc y la magnitud antes y después."""
+    a = {_clave(r): r for r in (antes or {}).get("records", [])}
+    d = {_clave(r): r for r in (despues or {}).get("records", [])}
+    # Sólo importa lo que el reemplazo tocó: un record idéntico publica igual antes y después.
+    cambiados = [k for k in a if d.get(k) != a[k]]
+    pub_a = publicados([a[k] for k in cambiados], inner, correr)
+    antes_pub = [k for k, p in zip(cambiados, pub_a) if p]
+    seguidos = [k for k in antes_pub if k in d]
+    pub_d = dict(zip(seguidos, publicados([d[k] for k in seguidos], inner, correr)))
+    perdidas = []
+    for k in antes_pub:
+        if pub_d.get(k, 0):
+            continue
+        ra, rd = a[k], d.get(k)
+        perdidas.append({"volcan": volcan, "datetime_utc": k[0], "sensor": k[1],
+                         "vrp_antes": ra.get("vrp_mw"), "vrp_despues": None if rd is None else rd.get("vrp_mw"),
+                         "despues": "ausente" if rd is None else "sin publicar"})
+    nuevos = [k for k in d if a.get(k) != d[k]]
+    pub_n = publicados([d[k] for k in nuevos], inner, correr)
+    pub_previo = set(antes_pub)
+    nuevas = [{"volcan": volcan, "datetime_utc": k[0], "sensor": k[1], "vrp_despues": d[k].get("vrp_mw")}
+              for k, p in zip(nuevos, pub_n) if p and k not in pub_previo]
+    return perdidas, nuevas
+
+
+def cargar_explicaciones(ruta):
+    """Lista de reglas con explicación no vacía. Una regla nombra el volcán y el sensor ("*" = todos) y, o bien una
+    pasada (`datetime_utc`), o bien un tramo (`desde` y `hasta`, inclusive, en el mismo formato AAAA-MM-DD HH:MM).
+
+    POR QUÉ el tramo: un cambio de detector aprobado borra muchas alertas a la vez (el reemplazo de Cordón Caulle del
+    2026-11-12 habría listado 695); la explicación se registra una vez por tramo, pero el inventario las lista todas."""
+    ruta = Path(ruta)
+    if not ruta.exists():
+        return []
+    data = json.loads(ruta.read_text(encoding="utf-8"))
+    out = []
+    for e in data.get("alertas", []):
+        texto = str(e.get("explicacion") or "").strip()
+        if not (texto and e.get("volcan") and e.get("sensor")):
+            continue
+        if e.get("datetime_utc"):
+            out.append((e["volcan"], e["sensor"], e["datetime_utc"], e["datetime_utc"], texto))
+        elif e.get("desde") and e.get("hasta"):
+            out.append((e["volcan"], e["sensor"], e["desde"], e["hasta"], texto))
+    return out
+
+
+def explicacion_de(perdida, reglas):
+    """La explicación registrada para una alerta perdida, o None."""
+    for volcan, sensor, desde, hasta, texto in reglas:
+        if (volcan == perdida["volcan"] and sensor in ("*", perdida["sensor"])
+                and desde <= str(perdida["datetime_utc"]) <= hasta):
+            return texto
+    return None
+
+
+def _git_show(repo, ref, ruta):
+    o = subprocess.run(["git", "-C", str(repo), "show", f"{ref}:{ruta}"], capture_output=True)
+    return o.stdout if o.returncode == 0 else None
+
+
+def _git_ls(repo, ref, carpeta):
+    o = subprocess.run(["git", "-C", str(repo), "ls-tree", "--name-only", f"{ref}:{carpeta}"],
+                       capture_output=True, text=True)
+    if o.returncode != 0:
+        # Una carpeta que no existía antes es válida (todo es nuevo); una referencia que no existe, no.
+        v = subprocess.run(["git", "-C", str(repo), "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}"],
+                           capture_output=True)
+        if v.returncode != 0:
+            raise ValueError(f"la referencia de git {ref!r} no existe en {repo}")
+        return []
+    return [n for n in o.stdout.split() if n.endswith(".json")]
+
+
+def _leer(b):
+    if b is None:
+        return None
+    d = json.loads(b if isinstance(b, str) else b.decode("utf-8"))
+    return d if isinstance(d, dict) and isinstance(d.get("records"), list) else None
+
+
+def pares(carpetas, antes_ref=None, antes_dir=None, despues_dir=ROOT, repo=ROOT):
+    """(volcán, antes, después) de cada JSON de records que cambió en las carpetas. Antes: la referencia de git
+    `antes_ref` del repositorio `repo`, o la carpeta `antes_dir`. Después: el árbol `despues_dir`."""
+    for carpeta in carpetas:
+        nombres = set()
+        if antes_ref:
+            nombres |= set(_git_ls(repo, antes_ref, carpeta))
+        else:
+            base = Path(antes_dir) / carpeta
+            nombres |= {p.name for p in base.glob("*.json")} if base.is_dir() else set()
+        actual = Path(despues_dir) / carpeta
+        nombres |= {p.name for p in actual.glob("*.json")} if actual.is_dir() else set()
+        for n in sorted(nombres):
+            if n.endswith("_recent.json"):
+                continue
+            ruta = f"{carpeta}/{n}"
+            if antes_ref:
+                b_antes = _git_show(repo, antes_ref, ruta)
+            else:
+                p = Path(antes_dir) / ruta
+                b_antes = p.read_bytes() if p.exists() else None
+            p_desp = Path(despues_dir) / ruta
+            b_desp = p_desp.read_bytes() if p_desp.exists() else None
+            if b_antes == b_desp:
+                continue
+            antes, despues = _leer(b_antes), _leer(b_desp)
+            if antes is None and despues is None:
+                continue
+            yield n[:-5], antes, despues
+
+
+def inventario(carpetas, explicaciones, antes_ref=None, antes_dir=None, despues_dir=ROOT, repo=ROOT, correr=None):
+    inner = radios_inner()
+    perdidas, nuevas, archivos = [], [], 0
+    for volcan, antes, despues in pares(carpetas, antes_ref, antes_dir, despues_dir, repo):
+        archivos += 1
+        p, n = comparar_archivo(volcan, antes, despues, inner.get(volcan, INNER_DEFECTO), correr)
+        perdidas += p
+        nuevas += n
+    for p in perdidas:
+        p["explicacion"] = explicacion_de(p, explicaciones)
+    sin_explicar = [p for p in perdidas if not p["explicacion"]]
+    return {"archivos_cambiados": archivos, "perdidas": perdidas, "sin_explicar": sin_explicar, "nuevas": nuevas}
+
+
+def _texto(inv):
+    lin = [f"Inventario de alertas del reemplazo: {inv['archivos_cambiados']} archivos cambiados, "
+           f"{len(inv['perdidas'])} alertas perdidas ({len(inv['sin_explicar'])} sin explicar), "
+           f"{len(inv['nuevas'])} alertas nuevas."]
+    for p in inv["perdidas"]:
+        estado = "EXPLICADA: " + p["explicacion"] if p["explicacion"] else "SIN EXPLICAR"
+        lin.append(f"- perdida {p['volcan']} {p['sensor']} {p['datetime_utc']}: {p['vrp_antes']} MW, después "
+                   f"{p['despues']} ({estado})")
+    for n in inv["nuevas"][:50]:
+        lin.append(f"- nueva {n['volcan']} {n['sensor']} {n['datetime_utc']}: {n['vrp_despues']} MW")
+    if len(inv["nuevas"]) > 50:
+        lin.append(f"- ... y {len(inv['nuevas']) - 50} nuevas más (en el JSON de salida)")
+    return "\n".join(lin)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    g = ap.add_mutually_exclusive_group(required=True)
+    g.add_argument("--antes", help="referencia de git con la historia antes del reemplazo (p. ej. origin/main)")
+    g.add_argument("--antes-dir", help="carpeta raíz con una copia de la historia antes del reemplazo")
+    ap.add_argument("--carpeta", action="append", help="carpeta de JSON a comparar (repetible); "
+                    f"por defecto {', '.join(CARPETAS_DEFECTO)}")
+    ap.add_argument("--despues-dir", default=str(ROOT), help="árbol con la historia después del reemplazo "
+                    "(por defecto, el árbol de trabajo del repositorio)")
+    ap.add_argument("--repo", default=str(ROOT), help="repositorio de git donde se lee --antes")
+    ap.add_argument("--explicaciones", default=str(EXPLICACIONES_DEFECTO))
+    ap.add_argument("--salida", help="escribe el inventario completo en este JSON")
+    a = ap.parse_args(argv)
+    try:
+        inv = inventario(a.carpeta or CARPETAS_DEFECTO, cargar_explicaciones(a.explicaciones),
+                         antes_ref=a.antes, antes_dir=a.antes_dir, despues_dir=a.despues_dir, repo=a.repo)
+    except (OSError, ValueError, RuntimeError) as e:
+        print(f"::error::el inventario de alertas no se pudo hacer: {e}")
+        return 2
+    texto = _texto(inv)
+    print(texto)
+    if a.salida:
+        Path(a.salida).write_text(json.dumps(inv, ensure_ascii=False, indent=1), encoding="utf-8")
+    resumen = os.environ.get("GITHUB_STEP_SUMMARY")
+    if resumen:
+        with open(resumen, "a", encoding="utf-8") as fh:
+            fh.write("## Inventario de alertas del reemplazo\n\n" + texto + "\n")
+    if inv["sin_explicar"]:
+        print("::error::el reemplazo borra alertas publicadas sin explicación registrada en "
+              f"{a.explicaciones}. Explícalas ahí (con el sí de Nicolás) o corrige el reemplazo.")
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

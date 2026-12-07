@@ -1,0 +1,204 @@
+# -*- coding: utf-8 -*-
+"""S214, decisión 5 del acta de la auditoría S213 (D-601), aprobada por Nicolás el 2026-12-07: inventario de alertas
+perdidas antes de cada reemplazo de historia.
+
+POR QUÉ: el reemplazo de la serie de los 11 con la vía (2026-11-12 21:37 UTC) borró la alerta de Cordón Caulle de
+VIIRS 375 NOAA-20 del 2026-11-07 06:30 (0,339 MW, cráter, 4 píxeles; MIROVA publicó 0,36 MW) y nada avisó
+(experiments/_s213_audit/vd/VEREDICTO.md, 601). El caso real va como dato de prueba: las dos versiones del record,
+sacadas tal cual de git (commit 60ae3ce93, antes, y 21ea8166b, el reemplazo) a
+tests/datos_s214_inventario/caso_pcc_20261107_0630.json.
+
+LAS DOS PREGUNTAS DEL INSTRUMENTO. ¿Puede dar rojo? Sí: con el caso real sale 1 y lista la pérdida. ¿Puede dar verde
+sin mirar? Los controles: sin cambios no compara nada; si el reemplazo conserva la alerta (aunque cambie otro campo)
+no hay pérdida; el predicado del tablero publica el record de antes y no el de después (si node no corriera, ese
+control cae).
+"""
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import inventario_alertas_reemplazo as inv  # noqa: E402
+
+CASO = json.loads((ROOT / "tests" / "datos_s214_inventario" / "caso_pcc_20261107_0630.json")
+                  .read_text(encoding="utf-8"))
+ANTES, DESPUES = CASO["antes_60ae3ce93"], CASO["despues_21ea8166b"]
+CARPETA = "data/mirova_equivalent"
+VOL = "PuyehueCordonCaulle"
+node = pytest.mark.skipif(shutil.which("node") is None, reason="node no disponible")
+
+# Un record que no cambia, para que el archivo no sea sólo el caso.
+QUIETO = {"datetime_utc": "2026-11-06 06:10", "sensor": "VIIRS_NOAA20", "vrp_mw": 0}
+
+
+def _arbol(raiz, records):
+    p = Path(raiz) / CARPETA / f"{VOL}.json"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps({"volcano": VOL, "updated": "x", "records": records}), encoding="utf-8")
+    return raiz
+
+
+def _explicaciones(tmp_path, alertas):
+    p = tmp_path / "explicaciones.json"
+    p.write_text(json.dumps({"alertas": alertas}), encoding="utf-8")
+    return str(p)
+
+
+def _correr(tmp_path, despues, explicaciones=None, extra=()):
+    antes = _arbol(tmp_path / "antes", [QUIETO, ANTES])
+    desp = _arbol(tmp_path / "despues", despues)
+    salida = tmp_path / "inventario.json"
+    argv = ["--antes-dir", str(antes), "--despues-dir", str(desp), "--carpeta", CARPETA,
+            "--explicaciones", explicaciones or _explicaciones(tmp_path, []), "--salida", str(salida), *extra]
+    return inv.main(argv), json.loads(salida.read_text(encoding="utf-8")) if salida.exists() else None
+
+
+@node
+def test_control_el_tablero_publica_el_record_de_antes_y_no_el_de_despues():
+    inner = inv.radios_inner()[VOL]
+    assert inner == 20.0
+    assert inv.publicados([ANTES, DESPUES], inner) == [1, 0]
+
+
+@node
+def test_caso_real_cordon_caulle_bloquea_el_reemplazo(tmp_path, capsys):
+    codigo, res = _correr(tmp_path, [QUIETO, DESPUES])
+    assert codigo == 1
+    assert [(p["volcan"], p["sensor"], p["datetime_utc"], p["despues"]) for p in res["sin_explicar"]] == \
+        [(VOL, "VIIRS_NOAA20", "2026-11-07 06:30", "sin publicar")]
+    assert res["perdidas"][0]["vrp_antes"] == 0.339
+    assert "SIN EXPLICAR" in capsys.readouterr().out
+
+
+@node
+def test_con_explicacion_registrada_el_reemplazo_sigue(tmp_path):
+    exp = _explicaciones(tmp_path, [{"volcan": VOL, "sensor": "VIIRS_NOAA20", "datetime_utc": "2026-11-07 06:30",
+                                     "explicacion": "la vía no alerta la celda decisiva (ETI 0,958 del umbral)",
+                                     "aprobado_por": "prueba"}])
+    codigo, res = _correr(tmp_path, [QUIETO, DESPUES], exp)
+    assert codigo == 0
+    assert len(res["perdidas"]) == 1 and res["sin_explicar"] == []
+
+
+@node
+def test_una_explicacion_vacia_no_vale(tmp_path):
+    exp = _explicaciones(tmp_path, [{"volcan": VOL, "sensor": "VIIRS_NOAA20", "datetime_utc": "2026-11-07 06:30",
+                                     "explicacion": "  "}])
+    assert _correr(tmp_path, [QUIETO, DESPUES], exp)[0] == 1
+
+
+@node
+def test_el_record_que_desaparece_tambien_es_perdida(tmp_path):
+    codigo, res = _correr(tmp_path, [QUIETO])
+    assert codigo == 1 and res["sin_explicar"][0]["despues"] == "ausente"
+
+
+@node
+def test_control_si_la_alerta_sigue_no_hay_perdida(tmp_path):
+    otra = dict(ANTES, processed_utc="2026-12-07T00:00:00Z")      # cambió, pero sigue publicada
+    codigo, res = _correr(tmp_path, [QUIETO, otra])
+    assert codigo == 0 and res["perdidas"] == [] and res["archivos_cambiados"] == 1
+
+
+def test_control_sin_cambios_no_compara_nada(tmp_path):
+    codigo, res = _correr(tmp_path, [QUIETO, ANTES])
+    assert codigo == 0 and res["archivos_cambiados"] == 0 and res["perdidas"] == []
+
+
+@node
+def test_lee_la_historia_de_antes_desde_git(tmp_path):
+    """Como en aplicar-reemplazo.yml: antes = una referencia de git, después = el árbol de trabajo."""
+    repo = tmp_path / "repo"
+    _arbol(repo, [QUIETO, ANTES])
+    g = lambda *a: subprocess.run(["git", "-C", str(repo), *a], check=True, capture_output=True)
+    g("init", "-q")
+    g("add", "-A")
+    g("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "antes")
+    _arbol(repo, [QUIETO, DESPUES])
+    codigo = inv.main(["--antes", "HEAD", "--repo", str(repo), "--despues-dir", str(repo), "--carpeta", CARPETA,
+                       "--explicaciones", _explicaciones(tmp_path, [])])
+    assert codigo == 1
+
+
+def test_una_referencia_que_no_existe_es_error_y_no_verde(tmp_path):
+    repo = tmp_path / "repo"
+    _arbol(repo, [QUIETO])
+    subprocess.run(["git", "-C", str(repo), "init", "-q"], check=True)
+    assert inv.main(["--antes", "no-existe", "--repo", str(repo), "--despues-dir", str(repo),
+                     "--carpeta", CARPETA, "--explicaciones", _explicaciones(tmp_path, [])]) == 2
+
+
+def test_el_registro_de_explicaciones_del_repo_se_lee():
+    data = json.loads(inv.EXPLICACIONES_DEFECTO.read_text(encoding="utf-8"))
+    assert isinstance(data["alertas"], list)
+    for e in data["alertas"]:
+        assert {"volcan", "sensor", "explicacion", "aprobado_por"} <= set(e)
+        assert "datetime_utc" in e or {"desde", "hasta"} <= set(e)
+        assert str(e["explicacion"]).strip()
+
+
+# ── enchufe en los workflows que reemplazan historia ────────────────────────────────────────────
+
+def _run(wf, contiene):
+    y = yaml.safe_load((ROOT / ".github" / "workflows" / wf).read_text(encoding="utf-8"))
+    for j in y["jobs"].values():
+        for s in j.get("steps") or []:
+            if contiene in (s.get("run") or ""):
+                return s["run"]
+    raise AssertionError(f"{wf}: no hay paso con {contiene!r}")
+
+
+def test_aplicar_reemplazo_inventaria_antes_de_commitear():
+    run = _run("aplicar-reemplazo.yml", 'bash "$SCRIPT"')
+    i_script, i_inv = run.index('bash "$SCRIPT"'), run.index("inventario_alertas_reemplazo.py")
+    assert i_script < i_inv < run.index("git commit")
+    linea = next(l for l in run.splitlines() if "inventario_alertas_reemplazo.py" in l)
+    assert "--antes origin/main" in linea
+    assert "|| true" not in linea and "set +e" not in run[:i_inv]
+    assert "set -euo pipefail" in run
+
+
+def test_backfill_con_overwrite_inventaria_antes_de_commitear():
+    run = _run("backfill-tier-a.yml", "inventario_alertas_reemplazo.py")
+    linea = next(l for l in run.splitlines() if "inventario_alertas_reemplazo.py" in l)
+    assert "--antes HEAD" in linea and "data/mirova_equivalent" in linea
+    y = yaml.safe_load((ROOT / ".github" / "workflows" / "backfill-tier-a.yml").read_text(encoding="utf-8"))
+    pasos = next(iter(y["jobs"].values()))["steps"]
+    nombres = [s.get("name", "") for s in pasos]
+    i_inv = next(i for i, s in enumerate(pasos) if "inventario_alertas_reemplazo.py" in (s.get("run") or ""))
+    i_commit = next(i for i, s in enumerate(pasos) if "git push" in (s.get("run") or ""))
+    assert i_inv < i_commit, nombres
+
+
+# ── explicación por tramo (un cambio de detector aprobado borra muchas alertas a la vez) ─────────
+
+@node
+def test_un_tramo_explicado_cubre_la_perdida(tmp_path):
+    exp = _explicaciones(tmp_path, [{"volcan": VOL, "sensor": "*", "desde": "2026-11-01 00:00",
+                                     "hasta": "2026-11-12 23:59", "explicacion": "reemplazo K a vía aprobado",
+                                     "aprobado_por": "prueba"}])
+    assert _correr(tmp_path, [QUIETO, DESPUES], exp)[0] == 0
+
+
+@node
+def test_un_tramo_que_no_alcanza_no_cubre(tmp_path):
+    exp = _explicaciones(tmp_path, [{"volcan": VOL, "sensor": "*", "desde": "2026-11-08 00:00",
+                                     "hasta": "2026-11-12 23:59", "explicacion": "otro tramo"}])
+    assert _correr(tmp_path, [QUIETO, DESPUES], exp)[0] == 1
+
+
+@node
+def test_otro_sensor_u_otro_volcan_no_cubren(tmp_path):
+    exp = _explicaciones(tmp_path, [
+        {"volcan": VOL, "sensor": "VIIRS_NOAA21", "datetime_utc": "2026-11-07 06:30", "explicacion": "x"},
+        {"volcan": "Lascar", "sensor": "*", "desde": "2026-01-01 00:00", "hasta": "2026-12-31 23:59",
+         "explicacion": "x"}])
+    assert _correr(tmp_path, [QUIETO, DESPUES], exp)[0] == 1
