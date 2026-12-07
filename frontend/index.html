@@ -461,7 +461,7 @@
         diluye en el promedio del píxel. Para eso el canal correcto es el SWIR de alta
         resolución (Sentinel-2 a 20 m, Landsat a 30 m), que este sistema no usa.</li>
         <li><b>El día.</b> De día el canal MIR suma reflejo solar (nubes, nieve, salares), así
-        que VIIRS se procesa sólo de noche. MODIS se procesa también de día en los 11 volcanes con MIROVA (en los 42 preliminares, sólo de noche): esas pasadas se
+        que VIIRS se procesa sólo de noche. MODIS se procesa también de día en los 11 volcanes con MIROVA (en los <span class="n-preliminares">42</span> preliminares, sólo de noche): esas pasadas se
         marcan con ☀ y van aparte de la serie nocturna, porque una detección diurna puede ser
         reflejo y no calor. Fuera de esas pasadas diurnas de MODIS, entre la última pasada de una
         noche y la primera de la siguiente no hay observación, y la frescura del monitoreo se
@@ -560,7 +560,7 @@
       2026 y VIIRS 375 y 750 desde el 11 de noviembre. El 12 de noviembre de 2026 se reemplazó la serie de los 11
       volcanes con MIROVA, desde el 15 de febrero de 2025, por su reproceso con esa misma vía: la serie completa
       viene de un solo detector, sin escalón por cambio de método, y por eso el gráfico ya no marca una fecha de
-      cambio de detector. Los 42 volcanes activos sin MIROVA (32 de la lista original, Olca-Paruma y Putana salieron de la red, más 10 del ranking de riesgo 2023 de SERNAGEOMIN desde diciembre de 2026) se procesan una vez al
+      cambio de detector. Los <span class="n-preliminares">42</span> volcanes activos sin MIROVA (32 de la lista original, Olca-Paruma y Putana salieron de la red, más 10 del ranking de riesgo 2023 de SERNAGEOMIN desde diciembre de 2026) se procesan una vez al
       día con la misma vía desde el 3 de noviembre y aparecen en el tablero como preliminares, marcados «Preliminar ·
       paridad no medida»: MIROVA no los publica, así que no hay con qué medir su paridad, y la barra
       «Estado actual» los cuenta aparte de los 11.</p>
@@ -811,7 +811,7 @@
       </table>
     </div>
   </div>
-  <div class="orden-tarjetas"><label for="orden-tarjetas">Ordenar volcanes</label> <select id="orden-tarjetas"><option value="ns">Norte a sur</option><option value="sn">Sur a norte</option><option value="mirova">Comparables con MIROVA primero</option><option value="vrp">Mayor VRP ahora</option><option value="solo34">Sólo los preliminares sin MIROVA</option><option value="solo11">Sólo los 11 con MIROVA</option></select> <span class="orden-nota">Los 11 con referencia de MIROVA se actualizan cada 2 h; los otros 34, una vez al día y sin MIROVA con qué comparar.</span></div><div class="volcano-grid" id="volcano-grid"></div><!-- S180: selector en la misma línea (guard G8) --><details class="grilla-34" id="grilla-34"><summary>Otros volcanes (preliminares, sin referencia de MIROVA)</summary><div class="volcano-grid volcano-grid-34" id="volcano-grid-34"></div></details><!-- S205: los 32 preliminares, plegados (frontend/grilla_preliminares.js); misma línea por G8 -->
+  <div class="orden-tarjetas"><label for="orden-tarjetas">Ordenar volcanes</label> <select id="orden-tarjetas"><option value="ns">Norte a sur</option><option value="sn">Sur a norte</option><option value="mirova">Comparables con MIROVA primero</option><option value="vrp">Mayor VRP ahora</option><option value="solo34">Sólo los preliminares sin MIROVA</option><option value="solo11">Sólo los 11 con MIROVA</option></select> <span class="orden-nota">Los 11 con referencia de MIROVA se actualizan cada 2 h; los otros <span class="n-preliminares">42</span>, una vez al día y sin MIROVA con qué comparar.</span></div><div class="volcano-grid" id="volcano-grid"></div><!-- S180: selector en la misma línea (guard G8) --><details class="grilla-34" id="grilla-34"><summary>Otros volcanes (preliminares, sin referencia de MIROVA)</summary><div class="volcano-grid volcano-grid-34" id="volcano-grid-34"></div></details><!-- S205: los 32 preliminares, plegados (frontend/grilla_preliminares.js); misma línea por G8 -->
   <div id="detail"></div>
 </main>
 
@@ -2274,12 +2274,12 @@ const RADIO_CUMBRE_SOMBRA_KM = 5;   // D5: el de la antigua preliminar_34.js; la
 // contados aparte de los 11 en la barra «Estado actual», para que un punto en un volcán nuevo no se lea con el mismo
 // peso que en Láscar. Sólo presentación: ningún record, valor ni detección cambia.
 // Guard: tests/test_tablero_preliminares_s191.py
-const ROTULO_PRELIMINAR = "Preliminar · paridad no medida";
-const TXT_PRELIMINAR = "Volcán fuera del NRT de 2 h: lo procesa una vez al día la sombra de los 34 con la misma vía " +
+const ROTULO_PRELIMINAR = "Preliminar · paridad no medida"; const N_PRELIMINARES = VOLCANOES.filter(esPreliminar).length;   // S215 (A-305, F-810): la cifra de preliminares se cuenta, no se escribe a mano (eran 34 en el texto y 42 en VOLCANOES)
+const TXT_PRELIMINAR = "Volcán fuera del NRT de 2 h: lo procesa una vez al día la sombra de los " + N_PRELIMINARES + " preliminares con la misma vía " +
   "«código MIROVA» que los 11. MIROVA no publica este volcán, así que su paridad no está medida, y su calor todavía " +
   "no tiene revisión experta (puede ser fumarola, lago tibio o campo geotermal). Cumbre: 5 km desde las coordenadas " +
   "del volcán. Por eso se cuenta aparte de los 11 en la barra «Estado actual».";
-function esPreliminar(v) { return !!v && v.fuente === "sombra_34"; }
+function esPreliminar(v) { return !!v && v.fuente === "sombra_34"; } function pintarConteoPreliminares(raiz, n) { for (const e of raiz.querySelectorAll(".n-preliminares")) e.textContent = String(n); }   // S215: cada span .n-preliminares (nota de orden, «Qué no ve», «Acerca de») muestra la cuenta de VOLCANOES
 // Cuenta los niveles de la barra «Estado actual»: los 11 en sus casillas y los 34 aparte (cuántos con anomalía, de
 // cuántos). nivelDe(v) devuelve la clave de getLevel ("nd", "vlow", "low", "mod", "high", "vhigh").
 function contarEstadoTablero(volcanes, nivelDe) {
@@ -5987,7 +5987,7 @@ async function init() {
   }
 }
 async function iniciarTablero() {
-  buildLegend();
+  buildLegend(); pintarConteoPreliminares(document, N_PRELIMINARES);   // S215 (A-305): cifra de preliminares
   updateClock();
   setInterval(updateClock, 1000);
 
