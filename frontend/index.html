@@ -3155,6 +3155,10 @@ function buildCards() {
   });
   if (grid34) GrillaPreliminares.ajustar(document.getElementById("grilla-34"), { n: VOLCANOES.filter(esPreliminar).length, conAnomalia: n34Anom, atrasados: n34Atraso, orden: ordenTarjetas, rotulo: ROTULO_PRELIMINAR, ayuda: TXT_PRELIMINAR });
   _atraso34 = n34Atraso; avisoFallasEncabezado();   // R4FEF-109: el encabezado no dice «Sistema Operativo» si faltó un archivo
+  // S215 (acta S213, decisión 3, A-301): «MODIS: sin pasadas nocturnas desde ...» bajo el encabezado mientras una plataforma
+  // no da noche en más de la mitad de los Tier A (frontend/cobertura.js, pintarSinNoche; el sondeo lo rejuzga con
+  // CoberturaTablero.repintar). Sólo los Tier A: los preliminares no traen el dato. Sólo display.
+  if (typeof CoberturaTablero !== "undefined" && CoberturaTablero.pintarSinNoche) CoberturaTablero.pintarSinNoche(document, () => VOLCANOES.filter(v => !esPreliminar(v)).map(v => ({ volcan: v.name, nombre: v.display, records: (allData[v.name] || {}).records || [] })));
 }
 
 // S180: lo que la tarjeta mostraba además (S97 distancia y px, S132 R5 contraste térmico, S132 R3 MIROVA en la misma

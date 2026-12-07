@@ -227,15 +227,165 @@
     return items;
   }
 
+  // ── S215: aviso por sensor «sin pasadas nocturnas» (acta de la auditoría S213, decisión 3: A-301 y C-501) ──────────
+  //
+  // POR QUÉ. Los Tier A se vigilan de noche con MODIS (desde el cese de Terra, sólo Aqua) y con VIIRS (NOAA-20 y
+  // NOAA-21). El 4, 5 y 6-dic-2026 no llegó ninguna pasada nocturna de Aqua a ninguno de los 11 (la de tarde sí) y el
+  // tablero siguió en «Sistema Operativo»: la frescura mira la última pasada nocturna de cualquier sensor, y VIIRS llegaba
+  // cada noche. Una anomalía débil que a veces sólo ve MODIS (foco sub-píxel, A77) tenía una mirada menos por noche y el
+  // turno no se enteraba. Ni `no_medidas` lo decía: la búsqueda en NASA respondió bien, sólo que sin la pasada.
+  //
+  // EL DATO. `sin_pasada_nocturna` de data/cobertura/<volcán>.json (scripts/cobertura_publicada.py, S214, VC-03):
+  // {fecha: [plataformas]} de los días-plataforma CERRADOS (buscados enteros: después del fin del día UTC más las 3 h de
+  // latencia de LANCE) sin ningún record de esa plataforma con `solar_zenith_deg` > 90. Es por plataforma, sólo de días
+  // cerrados (el día en curso nunca está) y se recalcula en cada corrida del NRT.
+  //
+  // LA REGLA. Por volcán, se juzga cada plataforma que cerró el último día cerrado del volcán (una que dejó de cerrar
+  // días, por cese o por búsqueda caída, no se juzga: lo segundo ya lo dice `no_medidas`) y que no cesó según
+  // cese_plataformas.js (Terra desde el 1-dic 16:00 UTC, Suomi NPP desde el 2-nov). Falta su noche si ese último día está
+  // en `sin_pasada_nocturna` y ningún record suyo nocturno (mismo corte: cenit > 90) es de ese día o posterior: así el
+  // aviso se apaga solo apenas llega una pasada nocturna, aunque su día no haya cerrado. El aviso de una plataforma sale
+  // cuando le falta la noche a MÁS DE LA MITAD de los volcanes juzgados. Umbral medido (A115) en los 30 días de
+  // data/cobertura de origin/main 17c6b1897: las noches legítimas sin pasada (volcán en el borde de la franja de Aqua)
+  // marcaron 1 o 2 de 11 (6 casos) y la caída de Aqua 11 de 11 (3 noches)
+  // (D:/vrp-trabajo/temporales/s215/s215-tablero/m01_racimos_sin_noche_salida.txt). Se agrupa por sensor: «MODIS: sin
+  // pasadas nocturnas desde ...» si faltan todas sus plataformas activas; si falta una, se nombra y se dice cuál sigue.
+  //
+  // NO es el aviso de cese que se quitó en S178 (#984, pedido de Nicolás: los textos fijos de la vía, del detector K y
+  // del cese de Suomi NPP). Éste sale de los datos, sólo mientras falta la noche, y no se muestra para un cese anunciado.
+  // Sólo display: no cambia ninguna potencia, nivel, clase ni frescura. Prueba: tests/test_aviso_sin_noche_s215.py.
+  const SENSORES = [["MODIS", ["MODIS_AQUA", "MODIS_TERRA"]],
+                    ["VIIRS 375", ["VIIRS_SNPP", "VIIRS_NOAA20", "VIIRS_NOAA21"]],
+                    ["VIIRS 750", ["VIIRS_SNPP_750", "VIIRS_NOAA20_750", "VIIRS_NOAA21_750"]]];
+  const SATELITE = { MODIS_AQUA: "Aqua", MODIS_TERRA: "Terra", VIIRS_SNPP: "Suomi NPP", VIIRS_SNPP_750: "Suomi NPP",
+                     VIIRS_NOAA20: "NOAA-20", VIIRS_NOAA20_750: "NOAA-20", VIIRS_NOAA21: "NOAA-21", VIIRS_NOAA21_750: "NOAA-21" };
+  const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+  function fechaCorta(t) { const d = new Date(t); return d.getUTCDate() + " " + MESES[d.getUTCMonth()]; }
+  function horaUtc(t) { const d = new Date(t); return String(d.getUTCHours()).padStart(2, "0") + ":" + String(d.getUTCMinutes()).padStart(2, "0") + " UTC"; }
+  function nocturno(r) { const v = r ? Number(r.solar_zenith_deg) : NaN; return r != null && r.solar_zenith_deg != null && isFinite(v) && v > 90; }
+  function cesada(p, ahoraMs, ceses) {
+    return (ceses || []).some(c => c && c.plataforma === SATELITE[p] && Date.parse(c.utc) <= ahoraMs);
+  }
+
+  // entradas: [{volcan, nombre, cobertura (data/cobertura/<volcán>.json o null si no se leyó), records}]; opciones:
+  // {ahoraMs, ceses}. Devuelve un aviso por sensor: {sensor, plataformas (las que faltan), siguen, afectados, juzgados,
+  // desdeMs (última pasada nocturna más reciente entre los afectados, o null), desdeDia (primer día cerrado sin noche, si
+  // no hay pasada conocida), volcanes: [{nombre, plataforma, ultimaMs}]}.
+  function sinNoche(entradas, opciones) {
+    const o = opciones || {};
+    const ahora = o.ahoraMs != null ? o.ahoraMs : Date.now();
+    const porPlat = {};    // plataforma -> {juzgados, afectados: [{nombre, ultimaMs, inicio}]}
+    for (const e of entradas || []) {
+      const cob = e && e.cobertura;
+      const sin = cob && cob.sin_pasada_nocturna, cer = cob && cob.dias_cerrados;
+      if (!sin || typeof sin !== "object" || Array.isArray(sin) || !cer || typeof cer !== "object") continue;
+      const fechas = Object.keys(cer).filter(f => Array.isArray(cer[f]) && cer[f].length).sort();
+      if (!fechas.length) continue;
+      const ultimo = fechas[fechas.length - 1];
+      for (const p of cer[ultimo]) {
+        if (!SATELITE[p] || cesada(p, ahora, o.ceses)) continue;
+        const acc = porPlat[p] || (porPlat[p] = { juzgados: 0, afectados: [] });
+        acc.juzgados += 1;
+        if (!(sin[ultimo] || []).includes(p)) continue;
+        let ultimaMs = null, despues = false;
+        for (const r of e.records || []) {
+          if (!r || r.sensor !== p || !nocturno(r)) continue;
+          const f = String(r.datetime_utc || "");
+          if (f.slice(0, 10) >= ultimo) { despues = true; break; }
+          const t = msMinuto(f);
+          if (isFinite(t) && (ultimaMs == null || t > ultimaMs)) ultimaMs = t;
+        }
+        if (despues) continue;
+        let inicio = ultimo;           // primer día de la racha de días cerrados sin noche que termina en el último
+        for (let i = fechas.length - 2; i >= 0 && (cer[fechas[i]] || []).includes(p) && (sin[fechas[i]] || []).includes(p); i--) inicio = fechas[i];
+        acc.afectados.push({ nombre: e.nombre || e.volcan, plataforma: p, ultimaMs, inicio });
+      }
+    }
+    const out = [];
+    for (const [sensor, plats] of SENSORES) {
+      const activas = plats.filter(p => porPlat[p] && porPlat[p].juzgados > 0);
+      const faltan = activas.filter(p => porPlat[p].afectados.length * 2 > porPlat[p].juzgados);
+      if (!faltan.length) continue;
+      const vols = [].concat(...faltan.map(p => porPlat[p].afectados));
+      const conocidas = vols.map(v => v.ultimaMs).filter(t => t != null);
+      out.push({ sensor, plataformas: faltan, siguen: activas.filter(p => !faltan.includes(p)),
+                 afectados: Math.max(...faltan.map(p => porPlat[p].afectados.length)),
+                 juzgados: Math.max(...faltan.map(p => porPlat[p].juzgados)),
+                 desdeMs: conocidas.length ? Math.max(...conocidas) : null,
+                 desdeDia: vols.map(v => v.inicio).sort().pop() || null, volcanes: vols });
+    }
+    return out;
+  }
+
+  // «MODIS: sin pasadas nocturnas desde 3 dic 07:25 UTC (11 de 11 volcanes Tier A)».
+  function textoSinNoche(a) {
+    const todas = !a.siguen.length;
+    const desde = a.desdeMs != null ? fechaCorta(a.desdeMs) + " " + horaUtc(a.desdeMs)
+                                    : "el " + fechaCorta(msDia(a.desdeDia));
+    const sat = [...new Set(a.plataformas.map(p => SATELITE[p]))].join(" y ");
+    const sigue = [...new Set(a.siguen.map(p => SATELITE[p]))].join(" y ");
+    return a.sensor + ": sin pasadas nocturnas " + (todas ? "" : "de " + sat + " ") + "desde " + desde + " (" +
+      (todas ? "" : "sigue " + sigue + "; ") + a.afectados + " de " + a.juzgados + " volcanes Tier A)";
+  }
+
+  function tituloSinNoche(a) {
+    const t = ["Ninguna pasada nocturna de " + a.plataformas.map(nombrePlataforma).join(" ni ") + " en los días ya " +
+      "cerrados (buscados enteros en NASA) ni después, en " + a.afectados + " de " + a.juzgados + " volcanes Tier A:"];
+    for (const v of a.volcanes.slice(0, 12)) {
+      t.push("· " + v.nombre + ": última pasada nocturna " + (v.ultimaMs != null ? fechaCorta(v.ultimaMs) + " " +
+        horaUtc(v.ultimaMs) : "sin dato en los datos cargados") + " (" + SATELITE[v.plataforma] + ")");
+    }
+    t.push("No es un volcán tranquilo: esa mirada de noche falta (NASA no publicó la pasada o el satélite no la tomó; " +
+      "la causa no se sabe desde aquí). Se apaga solo cuando vuelve una pasada nocturna. Una noche suelta sin pasada en " +
+      "uno o dos volcanes (borde de la franja del satélite) no lo enciende: hace falta más de la mitad. Un cese " +
+      "anunciado (Terra, Suomi NPP) no se avisa aquí. Sólo avisa: no cambia ninguna potencia, nivel ni clase.");
+    return t.join("\n");
+  }
+
+  // Pinta (o apaga) la línea #aviso-sin-noche bajo el <header> de `doc`. `fuente()` devuelve [{volcan, nombre,
+  // records}] en el momento de pintar (los records del sondeo más reciente); la cobertura se lee con cargar() (misma
+  // caché que las tarjetas). repintar() la vuelve a llamar. Devuelve los avisos (para pruebas).
+  let sinNocheFuente = null;
+  async function pintarSinNoche(doc, fuente, opciones) {
+    if (!doc || typeof fuente !== "function") return [];
+    sinNocheFuente = { doc, fuente, opciones: opciones || {} };
+    const o = opciones || {};
+    const vols = fuente() || [];
+    const cobs = await Promise.all(vols.map(v => cargar(v.volcan, o.base)));
+    const entradas = vols.map((v, i) => Object.assign({}, v, { cobertura: cobs[i].estado === "ok" ? cobs[i].datos : null }));
+    const ceses = o.ceses || (typeof raiz.CesePlataformas !== "undefined" ? raiz.CesePlataformas.CESES : []);
+    const avisos = sinNoche(entradas, { ahoraMs: o.ahoraMs, ceses });
+    let div = doc.getElementById ? doc.getElementById("aviso-sin-noche") : null;
+    if (!avisos.length) { if (div) { div.style.display = "none"; div.textContent = ""; div.title = ""; } return avisos; }
+    if (!div) {
+      div = doc.createElement("div");
+      div.id = "aviso-sin-noche";
+      div.setAttribute("role", "note");
+      div.style.cssText = "margin:6px 16px;padding:4px 10px;border:1px solid " + COLOR + ";border-radius:4px;color:" + COLOR +
+        ";background:rgba(206,147,216,0.08);font-size:0.82rem;line-height:1.4;overflow-wrap:anywhere;cursor:help;";
+      const ancla = doc.querySelector ? doc.querySelector("header") : null;
+      if (ancla && ancla.parentNode) ancla.parentNode.insertBefore(div, ancla.nextSibling);
+      else if (doc.body) doc.body.insertBefore(div, doc.body.firstChild);
+    }
+    div.style.display = "";
+    div.textContent = avisos.map(a => SIMBOLO + " " + textoSinNoche(a)).join(" · ");
+    div.title = avisos.map(tituloSinNoche).join("\n\n");
+    return avisos;
+  }
+
   // R4FEF-106: vuelve a pintar los avisos que siguen en la página (relee los archivos cuya lectura venció). Para el
-  // sondeo de index.html cuando ningún volcán cambió y no se redibujan las tarjetas.
+  // sondeo de index.html cuando ningún volcán cambió y no se redibujan las tarjetas. S215: también vuelve a juzgar el
+  // aviso por sensor con los records del momento (sinNocheFuente).
   function repintar() {
     pintados = pintados.filter(x => x.host.isConnected !== false);
-    return Promise.all(pintados.slice().map(x => pintar(x.host, x.volcan, x.opciones)));
+    const p = pintados.slice().map(x => pintar(x.host, x.volcan, x.opciones));
+    if (sinNocheFuente) p.push(pintarSinNoche(sinNocheFuente.doc, sinNocheFuente.fuente, sinNocheFuente.opciones));
+    return Promise.all(p);
   }
 
   const api = { COLOR, SIMBOLO, VIGENCIA_MS, TXT_NO_DISPONIBLE, REINTENTO_NRT, REINTENTO_SOMBRA, cargar, pendientes, conteo, textoCorto, lineaItem, titulo,
-                pintar, repintar, nombrePlataforma, fallas: () => Object.assign({}, fallas) };
+                pintar, repintar, nombrePlataforma, fallas: () => Object.assign({}, fallas),
+                sinNoche, textoSinNoche, tituloSinNoche, pintarSinNoche };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else raiz.CoberturaTablero = api;
 })(typeof window !== "undefined" ? window : this);

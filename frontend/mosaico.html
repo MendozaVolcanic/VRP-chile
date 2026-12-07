@@ -1030,6 +1030,15 @@ function renderMosaico() {
   }
 }
 
+// S215 (acta de la auditoría S213, decisión 3, A-301): la misma línea que index.html bajo el encabezado, «MODIS: sin
+// pasadas nocturnas desde ...», mientras una plataforma no da noche en más de la mitad de los Tier A. La lógica vive en
+// frontend/cobertura.js (pintarSinNoche, un solo lugar para las vistas); diario.html no la lleva porque no tiene
+// encabezado global (es de un volcán). Sólo display. Prueba: tests/test_aviso_sin_noche_s215.py.
+function _avisoSinNoche() {
+  if (typeof CoberturaTablero === "undefined" || !CoberturaTablero.pintarSinNoche) return;
+  CoberturaTablero.pintarSinNoche(document, () => TIER_A.map(v => ({ volcan: v.name, nombre: v.display, records: (allData[v.name] || {}).records || [] })));
+}
+
 // ─── Init ─────────────────────────────────────────────────────────────────────
 // H2 del verificador del PR #1171 (S208, como init de index.html): si la carga lanza, la cabecera no queda en «Cargando…»
 // para siempre; dice que falló. Prueba: tests/test_tablero_carga_colgada_r7c105_s208.py
@@ -1047,6 +1056,7 @@ async function iniciarMosaico() {
   renderMirovaFreshness();
   renderMosaico();
   _etiquetaActualizado();
+  _avisoSinNoche();   // S215
 
   // Auto-refresh 15 min (sync con index.html L2853).
   setInterval(async () => {
@@ -1054,6 +1064,7 @@ async function iniciarMosaico() {
     renderMirovaFreshness();
     renderMosaico();
     _etiquetaActualizado();
+    _avisoSinNoche();   // S215
   }, 15 * 60 * 1000);
 }
 
