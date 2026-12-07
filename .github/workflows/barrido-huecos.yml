@@ -218,6 +218,21 @@ jobs:
             --start "$INI" --end "$FIN" --solo-sin-record \
             --cobertura-json "cobertura_barrido/${{ matrix.volcano }}.json" 2>&1 | tee -a pipeline.log
 
+      # Verificador de #1215 (H1): como en el job de los 11 (S199, F6-112). Una entrada `busqueda_fallida` de
+      # data/cobertura/<volcán>.json sólo se borra con una observación posterior sin fallas de ese día y plataforma; la
+      # sombra diaria (cobertura-sombra-34.yml, #1207) no vuelve a los días 9 a 30, así que sin este paso un día que el
+      # barrido recupera seguiría «no medido» en el tablero de los preliminares. Mismo script y argumentos que
+      # cobertura-sombra-34.yml, con los records de la sombra. Ese workflow escribe el mismo archivo: los dos usan el
+      # bucle de reintento `pull --rebase` + `push` (G4). continue-on-error: si falla, el commit de los datos sigue.
+      - name: Publicar pasadas no medidas
+        if: ${{ !cancelled() && (steps.barrido.outcome == 'success' || steps.barrido.outcome == 'failure') }}
+        continue-on-error: true
+        run: |
+          python scripts/cobertura_publicada.py \
+            --entrada "cobertura_barrido/${{ matrix.volcano }}.json" --volcan "${{ matrix.volcano }}" \
+            --archivo "data/cobertura/${{ matrix.volcano }}.json" \
+            --records "data/sombra_34/${{ matrix.volcano }}.json"
+
       - name: Commit updated data files
         if: ${{ !cancelled() && (steps.barrido.outcome == 'success' || steps.barrido.outcome == 'failure') }}
         run: |
@@ -227,8 +242,9 @@ jobs:
           F="data/sombra_34/${{ matrix.volcano }}.json"
           [ -f "$F" ] || { echo "Sin archivo de sombra para ${{ matrix.volcano }}"; exit 0; }
           python -c "import json,sys; json.load(open(sys.argv[1], encoding='utf-8'))" "$F" || { echo "::error::$F no es JSON válido; no se sube"; exit 1; }
-          # Sólo el archivo de este volcán en data/sombra_34/: nunca data/mirova_equivalent/ ni la sombra de los 11.
+          # Sólo los archivos de este volcán: su sombra y su cobertura. Nunca data/mirova_equivalent/ ni la sombra de los 11.
           git add "data/sombra_34/${{ matrix.volcano }}.json" 2>/dev/null
+          git add "data/cobertura/${{ matrix.volcano }}.json" 2>/dev/null   # H1 del verificador de #1215
           git diff --staged --quiet && { echo "Sin pasadas nuevas para ${{ matrix.volcano }}"; exit 0; }
           git commit -m "Barrido de huecos sombra ${{ matrix.volcano }} $(date -u '+%Y-%m-%d %H:%M UTC')"
           for attempt in 1 2 3 4 5; do

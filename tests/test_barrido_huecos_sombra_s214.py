@@ -32,8 +32,24 @@ def _job():
     return _y(WF)["jobs"]["sombra"]
 
 
+def _sin_comentarios(texto):
+    """Quita líneas de comentario y comentarios al final de línea: un flag que sólo vive en un comentario del `run` no
+    cuenta (verificador de #1215, H2)."""
+    lineas = []
+    for linea in (texto or "").splitlines():
+        if linea.lstrip().startswith("#"):
+            continue
+        lineas.append(re.sub(r"\s+#.*$", "", linea))
+    return "\n".join(lineas)
+
+
+def _pasos():
+    """Los pasos del job `sombra` con el `run` ya sin comentarios."""
+    return [dict(s, run=_sin_comentarios(s.get("run"))) for s in _job()["steps"]]
+
+
 def _paso(nombre_contiene):
-    return next(s for s in _job()["steps"] if nombre_contiene in (s.get("run") or ""))
+    return next(s for s in _pasos() if nombre_contiene in s["run"])
 
 
 def test_barre_los_mismos_volcanes_que_la_sombra_diaria():
@@ -95,9 +111,34 @@ def test_corre_despues_de_los_11_y_aunque_alguno_falle():
     assert job["if"].replace(" ", "") == "${{!cancelled()}}"
 
 
-def test_commitea_solo_el_json_de_la_sombra_con_reintento_y_sin_push_main():
-    commit = next(s for s in _job()["steps"] if "git push" in (s.get("run") or ""))
-    assert re.findall(r'git add "([^"]+)"', commit["run"]) == ["data/sombra_34/${{ matrix.volcano }}.json"]
+def test_control_un_flag_comentado_no_cuenta():
+    assert "--solo-sin-record" not in _sin_comentarios("  # --solo-sin-record\n  python x.py  # --solo-sin-record")
+    assert "--solo-sin-record" in _sin_comentarios("  python x.py --solo-sin-record")
+
+
+def test_publica_las_pasadas_no_medidas_como_los_11():
+    """H1 del verificador de #1215: un día con búsqueda fallida que el barrido recupera debe dejar de verse «no medido».
+    Mismo script y mismos argumentos que el job de los 11 (y que cobertura-sombra-34.yml), con los records de la
+    sombra; no tumba el commit de los datos si falla."""
+    pub = _paso("cobertura_publicada.py")
+    run = pub["run"]
+    for arg in ('--entrada "cobertura_barrido/${{ matrix.volcano }}.json"', '--volcan "${{ matrix.volcano }}"',
+                '--archivo "data/cobertura/${{ matrix.volcano }}.json"',
+                '--records "data/sombra_34/${{ matrix.volcano }}.json"'):
+        assert arg in run, arg
+    assert pub.get("continue-on-error") is True
+    assert "!cancelled()" in pub["if"]
+    nombres = [s.get("name") for s in _job()["steps"]]
+    assert nombres.index(pub["name"]) < next(i for i, s in enumerate(_pasos()) if "git push" in s["run"])
+    # el mismo paso que el job de los 11
+    once = next(s for s in _y(WF)["jobs"]["process"]["steps"] if "cobertura_publicada.py" in (s.get("run") or ""))
+    assert once["name"] == pub["name"]
+
+
+def test_commitea_solo_los_json_del_volcan_con_reintento_y_sin_push_main():
+    commit = next(s for s in _pasos() if "git push" in s["run"])
+    assert re.findall(r'git add "([^"]+)"', commit["run"]) == ["data/sombra_34/${{ matrix.volcano }}.json",
+                                                              "data/cobertura/${{ matrix.volcano }}.json"]
     assert "pull --rebase" in commit["run"] and "for attempt in" in commit["run"]
     assert "!cancelled()" in commit["if"]
     d = _y(WF)
