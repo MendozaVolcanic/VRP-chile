@@ -50,8 +50,8 @@ día-plataforma cerrado no tiene ningún record de esa plataforma con el sol baj
 el mismo corte que la reproducción v501 de la auditoría). Se recalcula en cada corrida desde los records: un reproceso
 que trae la pasada lo apaga solo. Sólo se juzga una plataforma cuyos records traen cenit solar numérico; si no (records
 ilegibles, vacíos o sin ese campo) queda lo que había, y un día con un record sin cenit tampoco se marca. Es un DATO: no entra en
-`no_medidas` y el tablero no lo muestra; el aviso al operador es la decisión 3 del acta de la auditoría S213
-(docs/ACTA_AUDITORIA_S213_2026-12-06.md) y espera a Nicolás. Puede marcar también noches legítimas sin pasada (un
+`no_medidas`. Desde S215 (decisión 3 del acta de la auditoría S213, aprobada por Nicolás el 2026-12-07) el tablero lo
+muestra como aviso por sensor bajo el encabezado (frontend/cobertura.js, sinNoche; tests/test_aviso_sin_noche_s215.py). Puede marcar también noches legítimas sin pasada (un
 volcán en el borde de la franja de Aqua, S211): el dato dice que no hubo noche medida, no por qué.
 Prueba: tests/test_cobertura_sin_noche_s214.py.
 

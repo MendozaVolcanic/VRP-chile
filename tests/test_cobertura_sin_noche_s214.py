@@ -11,7 +11,8 @@ EL ARREGLO (dato, no aviso). data/cobertura/<volcán>.json gana la clave `sin_pa
 el día-plataforma CERRADO (buscado entero) sin ningún record de esa plataforma con el sol bajo el horizonte
 (`solar_zenith_deg` > 90) ese día UTC. Se recalcula en cada corrida desde los records, así que se apaga solo cuando un
 reproceso trae la pasada. `no_medidas` no cambia y el tablero (frontend/cobertura.js, que sólo lee `no_medidas`) no
-muestra nada nuevo: el aviso al operador es la decisión 3 del acta de la auditoría S213 y espera a Nicolás.
+muestra nada nuevo con eso. (S215: el aviso al operador, decisión 3 del acta de la auditoría S213, ya lo lee
+frontend/cobertura.js; lo prueba tests/test_aviso_sin_noche_s215.py.)
 
 LAS DOS PREGUNTAS DEL INSTRUMENTO. (1) ¿Fallaría con el código mal? Contra origin/main el caso real no deja marca y la
 prueba cae; las mutaciones están en D:/vrp-trabajo/temporales/s214-vigilancia/vc03/. (2) ¿Y si no hubiera nada que
