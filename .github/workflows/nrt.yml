@@ -146,10 +146,10 @@ jobs:
       - name: Install dependencies
         if: steps.filter.outputs.skip != 'true'
         run: |
-          pip install --upgrade pip
+          pip install --upgrade pip -c constraints-produccion.txt
           sudo apt-get install -y libhdf4-dev
-          pip install pyhdf
-          pip install earthaccess numpy h5py scipy pyyaml pyproj
+          pip install pyhdf -c constraints-produccion.txt
+          pip install earthaccess numpy h5py scipy pyyaml pyproj -c constraints-produccion.txt
 
       # S172 (mini auditoria MA172-201): la via «codigo MIROVA» importa pyproj en cada granulo; sin el, run_pipeline
       # atrapa el error por granulo, no escribe record y el job sale verde (MODIS mudo). Aqui el job queda rojo.
