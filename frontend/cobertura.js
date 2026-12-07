@@ -3,7 +3,8 @@
 // POR QUÉ. Cuando el catálogo de NASA (CMR) no responde, o una pasada no se puede bajar o leer, el sistema no escribe
 // ningún record de esa pasada. En los datos, una pasada que no se midió y una noche en que el satélite no pasó se veían
 // igual (no hay fila), y el tablero las mostraba como «sin anomalía». Para el operador, una caída de NASA se leía como
-// un volcán tranquilo. Desde S199 el NRT y el barrido semanal de huecos escriben data/cobertura/<volcán>.json
+// un volcán tranquilo. Desde S199 el NRT y el barrido semanal de huecos (y desde S214 la sombra de los preliminares,
+// con cobertura-sombra-34.yml) escriben data/cobertura/<volcán>.json
 // (scripts/cobertura_publicada.py) con lo que no pudieron medir en los últimos 30 días, por día UTC y plataforma:
 //   - busqueda_fallida: la búsqueda en el catálogo no respondió. No se sabe si hubo pasada: puede haber una anomalía
 //     que no se vio.
@@ -20,8 +21,8 @@
 // sabe si hubo pasadas sin medir) y la falla no se guarda, se reintenta en la consulta siguiente; (2) una lectura buena
 // vale VIGENCIA_MS, la cadencia con que index.html vuelve a consultar los datos (5 min), y después se relee; (3)
 // `repintar()` vuelve a pintar los avisos que siguen en la página, para el sondeo de index.html que no redibuja si no
-// cambió ningún volcán. Las tres vistas llaman este módulo sólo para los volcanes del NRT, que tienen su archivo desde
-// S199, así que un 404 también es «no se pudo leer».
+// cambió ningún volcán. Todo volcán que las vistas llaman tiene su archivo: los del NRT desde S199 y los preliminares de
+// la sombra desde S214 (F-805, .github/workflows/cobertura-sombra-34.yml), así que un 404 también es «no se pudo leer».
 //
 // UN SOLO LUGAR para las tres vistas (A102), como crater_no_medido.js. Pruebas: tests/test_cobertura_publicada_s199.py y
 // tests/test_tablero_falla_de_carga_r4fef.py
@@ -137,15 +138,21 @@
     return f + " · " + quien + ": " + (pas.length ? pas.join("; ") : "pasada no medida");
   }
 
-  // Explicación para el operador (title).
-  function titulo(items) {
+  // Cómo se recupera lo no medido. S214 (F-805): los preliminares no tienen el NRT ni el barrido; su sombra corre una vez
+  // al día con una ventana de 8 días (scripts/ventana_sombra.py), y el tooltip no puede prometerles otra cosa.
+  const REINTENTO_NRT = "El NRT vuelve a intentar cada 2 h durante 8 días y el barrido de los domingos, hasta 30 días " +
+    "atrás; lo que se mida desaparece de aquí.";
+  const REINTENTO_SOMBRA = "La sombra de los preliminares vuelve a intentar una vez al día durante 8 días (no tienen " +
+    "barrido de huecos); lo que se mida desaparece de aquí.";
+
+  // Explicación para el operador (title). `reintento`: el texto de cómo se recupera (por defecto, el del NRT).
+  function titulo(items, reintento) {
     const t = ["Partes del período que el sistema no pudo medir (no son noches tranquilas):"];
     for (const it of (items || []).slice(0, 12)) t.push("· " + lineaItem(it));
     if ((items || []).length > 12) t.push("· y " + ((items || []).length - 12) + " más (en la página del volcán)");
     t.push("Cuando la búsqueda falla no se sabe si el satélite pasó, y una pasada que no se bajó o no se pudo leer no " +
-      "deja fila: en ambos casos la falta de anomalía no está confirmada. El NRT vuelve a intentar cada 2 h durante 8 " +
-      "días y el barrido de los domingos, hasta 30 días atrás; lo que se mida desaparece de aquí. Sólo avisa: no cambia " +
-      "ninguna potencia, nivel ni clase.");
+      "deja fila: en ambos casos la falta de anomalía no está confirmada. " + (reintento || REINTENTO_NRT) + " Sólo " +
+      "avisa: no cambia ninguna potencia, nivel ni clase.");
     return t.join("\n");
   }
 
@@ -197,7 +204,7 @@
       const h = document.createElement("div");
       h.className = "cobertura-hdr";
       h.textContent = SIMBOLO + " " + (o.prefijo || "No medido en el período") + ": " + textoCorto(items).replace(/^no medido: /, "");
-      h.title = titulo(items);
+      h.title = titulo(items, o.reintento);
       host.appendChild(h);
       const ul = document.createElement("ul");
       ul.className = "cobertura-lista";
@@ -214,7 +221,7 @@
       host.appendChild(p);
     } else {
       host.textContent = (o.antes || "") + SIMBOLO + " " + (o.prefijo ? o.prefijo + " " : "") + textoCorto(items) + (o.despues || "");
-      host.title = titulo(items);
+      host.title = titulo(items, o.reintento);
       host.style.cursor = "help";
     }
     return items;
@@ -227,7 +234,7 @@
     return Promise.all(pintados.slice().map(x => pintar(x.host, x.volcan, x.opciones)));
   }
 
-  const api = { COLOR, SIMBOLO, VIGENCIA_MS, TXT_NO_DISPONIBLE, cargar, pendientes, conteo, textoCorto, lineaItem, titulo,
+  const api = { COLOR, SIMBOLO, VIGENCIA_MS, TXT_NO_DISPONIBLE, REINTENTO_NRT, REINTENTO_SOMBRA, cargar, pendientes, conteo, textoCorto, lineaItem, titulo,
                 pintar, repintar, nombrePlataforma, fallas: () => Object.assign({}, fallas) };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else raiz.CoberturaTablero = api;
