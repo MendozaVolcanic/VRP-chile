@@ -28,8 +28,11 @@ AHORA = datetime(2026, 11, 20, 23, 30, tzinfo=timezone.utc)
 
 
 def _escribir(tmp_path, nombre, t):
-    reg = {"via_codigo_mirova": True, "regimen": {"perfil": "sombra_34"}, "processed_utc": t.strftime("%Y-%m-%dT%H:%M:%SZ")}
-    (tmp_path / f"{nombre}.json").write_text(json.dumps({"records": [reg]}), encoding="utf-8")
+    # S214 (F-801): la ventana se mide sobre la hora de la PASADA y por familia VIIRS (375 y 750)
+    regs = [{"via_codigo_mirova": True, "regimen": {"perfil": "sombra_34"}, "sensor": s,
+             "datetime_utc": t.strftime("%Y-%m-%d %H:%M:%S"), "processed_utc": t.strftime("%Y-%m-%dT%H:%M:%SZ")}
+            for s in ("VIIRS_NOAA21", "VIIRS_NOAA21_750")]
+    (tmp_path / f"{nombre}.json").write_text(json.dumps({"records": regs}), encoding="utf-8")
 
 
 def test_borde_de_48_horas_en_la_funcion(tmp_path):
@@ -37,7 +40,9 @@ def test_borde_de_48_horas_en_la_funcion(tmp_path):
     _escribir(tmp_path, "Fuera", AHORA - timedelta(hours=48, minutes=1))
     assert VG.vigilar(tmp_path, ["Dentro"], AHORA)["veredicto"] == "OK"
     d = VG.vigilar(tmp_path, ["Dentro", "Fuera"], AHORA)
-    assert d["veredicto"] == "CIEGA" and [c["volcano"] for c in d["ciegos"]] == ["Fuera"], d
+    # S214: un record por familia VIIRS, así que el volcán atrasado sale una vez por familia
+    assert d["veredicto"] == "CIEGA" and sorted((c["volcano"], c["familia"]) for c in d["ciegos"]) == [
+        ("Fuera", "VIIRS375"), ("Fuera", "VIIRS750")], d
     assert d["horas"] == 48
 
 

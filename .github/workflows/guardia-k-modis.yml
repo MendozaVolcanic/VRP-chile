@@ -84,11 +84,11 @@ jobs:
       - name: Install dependencies
         if: steps.plan.outputs.correr == 'true'
         run: |
-          pip install --upgrade pip
+          pip install --upgrade pip -c constraints-produccion.txt
           sudo apt-get install -y libhdf4-dev
-          pip install pyhdf
+          pip install pyhdf -c constraints-produccion.txt
           # la guardia es K: no corre la via, asi que no necesita pyproj (las mismas dependencias que el NRT)
-          pip install earthaccess numpy h5py scipy pyyaml
+          pip install earthaccess numpy h5py scipy pyyaml -c constraints-produccion.txt
 
       - name: Run VRP pipeline, perfil guardia_k_modis
         id: correr
