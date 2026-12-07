@@ -20,6 +20,10 @@ name: Barrido semanal de huecos (dias 9 a 30)
 # No se pone rojo por cobertura (sin --estricto-cobertura) ni corre el revisor de errores de MODIS del NRT: una pasada
 # que da error se reintentaría y daría rojo cada semana sin aportar nada que el NRT no haya avisado ya en sus 8 días.
 # Prueba: tests/test_barrido_huecos_s198.py.
+#
+# S214 (decisión 8 del acta de la auditoría S213, aprobada por Nicolás el 2026-12-07): el job `sombra` hace lo mismo con
+# los 42 volcanes de la sombra (perfil sombra_34, data/sombra_34/), después de los 11. Prueba:
+# tests/test_barrido_huecos_sombra_s214.py.
 
 # A43: "on" entre comillas (Norway problem).
 "on":
@@ -126,6 +130,107 @@ jobs:
           git add "data/cobertura/${{ matrix.volcano }}.json" 2>/dev/null   # S199 (F6-112)
           git diff --staged --quiet && { echo "Sin pasadas nuevas para ${{ matrix.volcano }}"; exit 0; }
           git commit -m "Barrido de huecos ${{ matrix.volcano }} $(date -u '+%Y-%m-%d %H:%M UTC')"
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase -X theirs origin main && git push && exit 0
+            echo "push attempt $attempt failed, sleeping $((attempt * 10))s"
+            git rebase --abort 2>/dev/null
+            sleep $((attempt * 10))
+          done
+          echo "all push attempts failed"; exit 1
+
+  # S214, decisión 8 del acta de la auditoría S213 (F-806, VF-02), aprobada por Nicolás el 2026-12-07.
+  # POR QUÉ: la sombra diaria (sombra-34.yml) mira sólo hoy y los 7 días anteriores; una pasada que no pudo buscar ni
+  # bajar (CMR caído, corte de red, corrida roja: el verificador VC contó 10 de 31 corridas programadas en rojo) no
+  # vuelve nunca, y en el tablero de los preliminares esa noche se lee como «sin anomalía». Este job hace con los 42 de
+  # la sombra lo mismo que `process` con los 11: días 9 a 30 hacia atrás, sólo pasadas sin record, sin reemplazar nada.
+  # - Perfil sombra_34 y su carpeta data/sombra_34/, como sombra-34.yml; la ventana sale de scripts/ventana_sombra.py
+  #   --barrido, que la recorta en el 2026-11-03 (la sombra no escribe antes: otro régimen tras el cese de Suomi NPP).
+  # - `needs: process`: corre después de los 11, nunca a la vez, para no sumar 16 runners simultáneos a los del NRT.
+  #   `!cancelled()`: un volcán rojo de los 11 no deja a los 42 sin barrer.
+  # - Push: la sombra diaria escribe los mismos archivos, pero en los días 0 a 7 y éste en los 9 a 30; el mismo bucle
+  #   `pull --rebase` + `push` que usa sombra-34.yml (guard G4), grupo propio y no `push-main`.
+  # - Tiempo (gh run view, corridas programadas del 2026-12-04 al 2026-12-06): el paso de la sombra diaria tarda 7,0 a
+  #   7,5 min de mediana y 10,2 de máximo con 8 días; el barrido de los 11 del 2026-11-30, 3,6 de mediana y 5,2 de
+  #   máximo con 22 días sólo sin record. Los 10 volcanes que entraron a la sombra en S212 no tienen record en los
+  #   días 9 a 30 y la primera vez bajan las 22 jornadas completas, 22/8 = 2,75 veces el trabajo de la sombra diaria
+  #   (estimación sin medir: unos 20 a 30 min). El paso tiene techo de 60 min y el job de 80, como `process`; la
+  #   corrida de los 42 con 8 a la vez son 6 tandas.
+  # Prueba: tests/test_barrido_huecos_sombra_s214.py.
+  sombra:
+    needs: process
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04  # el mismo runner fijado del NRT y de la sombra
+    timeout-minutes: 80
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        # Los mismos de sombra-34.yml; la prueba exige que sean iguales.
+        volcano: [Antuco, DescabezadoGrande, CerroAzulQuizapu, LagunaDelMaule, NevadoDeLongavi, Callaqui,
+                  Lonquimay, Tolhuaca, Sollipulli, Quetrupillan, Lanin, MochoChoshuenco, CarranLosVenados,
+                  AntillancaCasablanca, Osorno, Calbuco, YateHornopiren, Huequi, Michinmahuida, CorcovadoYanteles,
+                  Melimoyu, Mentolat, MacaCay, Hudson, Tinguiririca, Taapaca, Parinacota, Guallatiri, Irruputuncu,
+                  Ollague, SanPedro, SanJose,
+                  Socompa, Maipo, Fui, PuntiagudoCordonCenizos, Hornopiren, ApagadoHualaihue, Yanteles,
+                  Lautaro, Reclus, MonteBurney]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip -c constraints-produccion.txt
+          sudo apt-get install -y libhdf4-dev
+          pip install pyhdf -c constraints-produccion.txt
+          pip install earthaccess numpy h5py scipy pyyaml pyproj -c constraints-produccion.txt
+
+      - name: Comprobar pyproj
+        run: python -c "import pyproj; print('pyproj', pyproj.__version__)"
+
+      - name: Barrer dias 9 a 30 de la sombra, solo pasadas sin record
+        id: barrido
+        env:
+          EARTHDATA_TOKEN: ${{ secrets.EARTHDATA_TOKEN }}
+        timeout-minutes: 60
+        run: |
+          set -o pipefail
+          if [ -z "$EARTHDATA_TOKEN" ]; then
+            echo "::error::EARTHDATA_TOKEN vacío. Sin token no se procesa nada, y el login por usuario y clave vencido bloquea la cuenta (A71)."
+            exit 1
+          fi
+          VENTANA=$(python scripts/ventana_sombra.py --barrido) || { echo "::error::ventana del barrido inválida"; exit 2; }
+          if [ -z "$VENTANA" ]; then echo "Todavía no toca: la sombra parte el 2026-11-03."; exit 0; fi
+          read -r INI FIN <<< "$VENTANA"
+          echo "Barrido de la sombra ${{ matrix.volcano }}: $INI a $FIN, sólo pasadas sin record"
+          python scripts/run_pipeline.py --profile sombra_34 \
+            --volcano "${{ matrix.volcano }}" \
+            --start "$INI" --end "$FIN" --solo-sin-record \
+            --cobertura-json "cobertura_barrido/${{ matrix.volcano }}.json" 2>&1 | tee -a pipeline.log
+
+      - name: Commit updated data files
+        if: ${{ !cancelled() && (steps.barrido.outcome == 'success' || steps.barrido.outcome == 'failure') }}
+        run: |
+          set +e
+          git config user.name  "vrp-bot"
+          git config user.email "vrp-bot@github-actions"
+          F="data/sombra_34/${{ matrix.volcano }}.json"
+          [ -f "$F" ] || { echo "Sin archivo de sombra para ${{ matrix.volcano }}"; exit 0; }
+          python -c "import json,sys; json.load(open(sys.argv[1], encoding='utf-8'))" "$F" || { echo "::error::$F no es JSON válido; no se sube"; exit 1; }
+          # Sólo el archivo de este volcán en data/sombra_34/: nunca data/mirova_equivalent/ ni la sombra de los 11.
+          git add "data/sombra_34/${{ matrix.volcano }}.json" 2>/dev/null
+          git diff --staged --quiet && { echo "Sin pasadas nuevas para ${{ matrix.volcano }}"; exit 0; }
+          git commit -m "Barrido de huecos sombra ${{ matrix.volcano }} $(date -u '+%Y-%m-%d %H:%M UTC')"
           for attempt in 1 2 3 4 5; do
             git pull --rebase -X theirs origin main && git push && exit 0
             echo "push attempt $attempt failed, sleeping $((attempt * 10))s"
