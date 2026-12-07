@@ -184,10 +184,8 @@ jobs:
           # S72 EARTHDATA_TOKEN: si está seteado en GH Secrets, earthaccess lo
           # prefiere automáticamente y bypassea el endpoint /api/users/find_or_create_token
           # que NASA throttle desde IPs Azure (ver docs/EARTHDATA_TOKEN_SETUP.md).
-          # Si no está, fallback a USERNAME/PASSWORD legacy (sujeto a throttling).
+          # Sin token no hay respaldo: el par usuario y clave está vencido y se quitó (S214, A71).
           EARTHDATA_TOKEN: ${{ secrets.EARTHDATA_TOKEN }}
-          EARTHDATA_USERNAME: ${{ secrets.EARTHDATA_USERNAME }}
-          EARTHDATA_PASSWORD: ${{ secrets.EARTHDATA_PASSWORD }}
           VRP_DATE: ${{ github.event.inputs.date }}
           VRP_START: ${{ github.event.inputs.start }}
           VRP_END: ${{ github.event.inputs.end }}
@@ -232,10 +230,8 @@ jobs:
           # S72 EARTHDATA_TOKEN: si está seteado en GH Secrets, earthaccess lo
           # prefiere automáticamente y bypassea el endpoint /api/users/find_or_create_token
           # que NASA throttle desde IPs Azure (ver docs/EARTHDATA_TOKEN_SETUP.md).
-          # Si no está, fallback a USERNAME/PASSWORD legacy (sujeto a throttling).
+          # Sin token no hay respaldo: el par usuario y clave está vencido y se quitó (S214, A71).
           EARTHDATA_TOKEN: ${{ secrets.EARTHDATA_TOKEN }}
-          EARTHDATA_USERNAME: ${{ secrets.EARTHDATA_USERNAME }}
-          EARTHDATA_PASSWORD: ${{ secrets.EARTHDATA_PASSWORD }}
           VRP_DATE: ${{ github.event.inputs.date }}
           VRP_START: ${{ github.event.inputs.start }}
           VRP_END: ${{ github.event.inputs.end }}
