@@ -1,0 +1,246 @@
+# V1: reproducción local contra la sonda en Actions y contra lo publicado (margen a 1e-3)
+2026-10-31 12:40 6.1     ninguno    local=0.941539 actions=0.941539 pub_s208=0.941539 | igual_actions=True igual_pub=True
+2026-11-02 12:20 6.1     ninguno    local=0.608414 actions=0.608414 pub_s208=0.608414 | igual_actions=True igual_pub=True
+2026-11-02 21:05 6.1     ambos      local=1.178761 actions=1.178761 pub_s208=1.178761 | igual_actions=True igual_pub=True
+2026-11-04 13:35 6.1     solo_via   local=1.182924 actions=1.182924 pub_s208=1.182924 | igual_actions=True igual_pub=True
+2026-11-04 20:45 6.1     ninguno    local=0.7032 actions=0.7032 pub_s208=0.7032 | igual_actions=True igual_pub=True
+2026-11-05 12:35 6.1     ninguno    local=0.804627 actions=0.804627 pub_s208=0.804627 | igual_actions=True igual_pub=True
+2026-11-06 13:15 6.1     ambos      local=1.015642 actions=1.015642 pub_s208=1.015642 | igual_actions=True igual_pub=True
+2026-11-07 12:15 6.1     ambos      local=1.085409 actions=1.085409 pub_s208=1.085409 | igual_actions=True igual_pub=True
+2026-11-07 21:00 6.1     ninguno    local=0.635417 actions=0.635417 pub_s208=0.635417 | igual_actions=True igual_pub=True
+2026-11-08 12:55 6.1     ninguno    local=0.991891 actions=0.991891 pub_s208=0.991891 | igual_actions=True igual_pub=True
+2026-11-08 21:40 6.1     ambos      local=1.348563 actions=1.348563 pub_s208=1.348563 | igual_actions=True igual_pub=True
+2026-11-09 20:40 6.1     ambos      local=1.164508 actions=1.164508 pub_s208=1.164508 | igual_actions=True igual_pub=True
+2026-11-10 12:35 6.1     ninguno    local=0.839918 actions=0.839918 pub_s208=0.839918 | igual_actions=True igual_pub=True
+2026-11-10 21:15 6.1     ambos      local=1.504981 actions=1.504981 pub_s208=1.504981 | igual_actions=True igual_pub=True
+2026-11-11 13:15 6.1     ambos      local=1.276231 actions=1.276231 pub_s208=1.276231 | igual_actions=True igual_pub=True
+2026-11-12 12:15 6.1     ninguno    local=0.890562 actions=0.890562 pub_s208=0.890562 | igual_actions=True igual_pub=True
+2026-11-13 12:55 6.1     solo_mirova local=0.971624 actions=0.971624 pub_s208=0.971624 | igual_actions=True igual_pub=True
+2026-11-13 21:30 6.1     ambos      local=1.079938 actions=1.079938 pub_s208=1.079938 | igual_actions=True igual_pub=True
+2026-11-14 13:35 6.1     ambos      local=1.107707 actions=1.107707 pub_s208=1.107707 | igual_actions=True igual_pub=True
+2026-11-22 20:40 6.1     ambos      local=1.192316 actions=1.192316 pub_s208=1.192316 | igual_actions=True igual_pub=True
+2026-11-24 13:30 6.1     ambos      local=1.622603 actions=1.622603 pub_s208=1.622603 | igual_actions=True igual_pub=True
+2026-11-25 20:55 6.1     solo_via   local=1.316501 actions=1.316501 pub_s208=1.316501 | igual_actions=True igual_pub=True
+2026-11-26 13:10 6.1     ambos      local=1.451726 actions=1.451726 pub_s208=1.451726 | igual_actions=True igual_pub=True
+2026-11-26 21:35 6.1     sin_tabla  local=1.056398 actions=1.056398 pub_s208=1.056398 | igual_actions=True igual_pub=True
+2026-11-28 21:10 6.1     solo_via   local=1.211112 actions=1.211112 pub_s208=1.211112 | igual_actions=True igual_pub=True
+2026-11-29 21:50 6.1     solo_mirova local=0.91293 actions=0.91293 pub_s208=0.91293 | igual_actions=True igual_pub=True
+2026-11-30 12:30 6.1     ninguno    local=0.837801 actions=0.837801 pub_s208=0.837801 | igual_actions=True igual_pub=True
+2026-11-30 12:30 6.1NRT  ninguno    local=0.837631 actions=0.837631 pub_s208=0.837801 | igual_actions=True igual_pub=True
+2026-11-30 20:50 6.1     solo_mirova local=0.883128 actions=0.883128 pub_s208=0.774418 | igual_actions=True igual_pub=False
+2026-11-30 20:50 6.1NRT  solo_mirova local=0.774418 actions=0.774418 pub_s208=0.774418 | igual_actions=True igual_pub=True
+
+# Etapas del .m por pasada (todas las versiones con grilla)
+dt | ver | cat | MIROVA MW | n_alert | reflejo | sin_dato | NTI max sensible (K1 .m / paper) | pase decisivo: c_nti/u_nti, c_eti/u_eti, umbral=piso? | margen
+2026-10-31 12:40 | 6.1 | ninguno | 0.0 | 0 | 82.3 | 0 | -0.829 (-0.5/-0.6) | pase 1: NTI 0.972, ETI 0.942, manda ETI, piso=ninguno | 0.942
+2026-11-02 12:20 | 6.1 | ninguno | 0.0 | 0 | 109.1 | 0 | -0.876 (-0.5/-0.6) | pase 1: NTI 0.645, ETI 0.608, manda ETI, piso=ninguno | 0.608
+2026-11-02 21:05 | 6.1 | ambos | 10.12 | 2 | 86.2 | 0 | -0.853 (-0.5/-0.6) | pase 1: NTI 1.179, ETI 1.240, manda NTI, piso=ninguno | 1.179
+2026-11-04 13:35 | 6.1 | solo_via | 0.0 | 2 | 23.1 | 0 | -0.850 (-0.5/-0.6) | pase 1: NTI 1.183, ETI 1.282, manda NTI, piso=ninguno | 1.183
+2026-11-04 20:45 | 6.1 | ninguno | 0.0 | 0 | 39.3 | 0 | -0.826 (-0.5/-0.6) | pase 1: NTI 0.777, ETI 0.703, manda ETI, piso=ninguno | 0.703
+2026-11-05 12:35 | 6.1 | ninguno | 0.0 | 0 | 83.5 | 0 | -0.797 (-0.5/-0.6) | pase 1: NTI 0.805, ETI 0.822, manda NTI, piso=ninguno | 0.805
+2026-11-06 13:15 | 6.1 | ambos | 9.98 | 1 | 15.5 | 0 | -0.820 (-0.5/-0.6) | pase 1: NTI 1.016, ETI 1.031, manda NTI, piso=ninguno | 1.016
+2026-11-07 12:15 | 6.1 | ambos | 2.78 | 2 | 109.8 | 0 | -0.853 (-0.5/-0.6) | pase 2: NTI 1.085, ETI 1.375, manda NTI, piso=ninguno | 1.085
+2026-11-07 21:00 | 6.1 | ninguno | 0.0 | 0 | 70.2 | 0 | -0.826 (-0.5/-0.6) | pase 1: NTI 0.635, ETI 1.055, manda NTI, piso=ninguno | 0.635
+2026-11-08 12:55 | 6.1 | ninguno | 0.0 | 0 | 45.8 | 0 | -0.795 (-0.5/-0.6) | pase 1: NTI 0.992, ETI 1.452, manda NTI, piso=ninguno | 0.992
+2026-11-08 21:40 | 6.1 | ambos | 23.97 | 3 | 126.8 | 0 | -0.769 (-0.5/-0.6) | pase 1: NTI 1.349, ETI 1.578, manda NTI, piso=ninguno | 1.349
+2026-11-09 20:40 | 6.1 | ambos | 5.57 | 2 | 25.2 | 0 | -0.821 (-0.5/-0.6) | pase 1: NTI 1.165, ETI 1.271, manda NTI, piso=ninguno | 1.165
+2026-11-10 12:35 | 6.1 | ninguno | 0.0 | 0 | 84.6 | 0 | -0.795 (-0.5/-0.6) | pase 1: NTI 1.081, ETI 0.840, manda ETI, piso=ninguno | 0.840
+2026-11-10 21:15 | 6.1 | ambos | 28.79 | 2 | 98.6 | 0 | -0.708 (-0.5/-0.6) | pase 1: NTI 1.505, ETI 1.595, manda NTI, piso=ninguno | 1.505
+2026-11-11 13:15 | 6.1 | ambos | 10.0 | 1 | 14.8 | 0 | -0.754 (-0.5/-0.6) | pase 1: NTI 1.285, ETI 1.276, manda ETI, piso=ninguno | 1.276
+2026-11-12 12:15 | 6.1 | ninguno | 0.0 | 0 | 110.5 | 0 | -0.810 (-0.5/-0.6) | pase 1: NTI 0.891, ETI 1.185, manda NTI, piso=ninguno | 0.891
+2026-11-13 12:55 | 6.1 | solo_mirova | 10.26 | 0 | 47.3 | 0 | -0.780 (-0.5/-0.6) | pase 1: NTI 0.972, ETI 1.154, manda NTI, piso=ninguno | 0.972
+2026-11-13 21:30 | 6.1 | ambos | 12.34 | 1 | 118.5 | 0 | -0.793 (-0.5/-0.6) | pase 1: NTI 1.080, ETI 1.453, manda NTI, piso=ninguno | 1.080
+2026-11-14 13:35 | 6.1 | ambos | 3.42 | 4 | 20.1 | 0 | -0.814 (-0.5/-0.6) | pase 1: NTI 1.108, ETI 1.109, manda NTI, piso=ninguno | 1.108
+2026-11-22 20:40 | 6.1 | ambos | 6.07 | 1 | 22.1 | 0 | -0.802 (-0.5/-0.6) | pase 1: NTI 1.192, ETI 1.222, manda NTI, piso=ninguno | 1.192
+2026-11-24 13:30 | 6.1 | ambos | 3.99 | 1 | 17.4 | 0 | -0.828 (-0.5/-0.6) | pase 1: NTI 1.623, ETI 1.797, manda NTI, piso=ninguno | 1.623
+2026-11-25 20:55 | 6.1 | solo_via | 0.0 | 1 | 50.1 | 0 | -0.729 (-0.5/-0.6) | pase 1: NTI 1.317, ETI 1.936, manda NTI, piso=ninguno | 1.317
+2026-11-26 13:10 | 6.1 | ambos | 26.87 | 2 | 15.6 | 0 | -0.746 (-0.5/-0.6) | pase 1: NTI 1.452, ETI 1.746, manda NTI, piso=ninguno | 1.452
+2026-11-26 21:35 | 6.1 | sin_tabla | None | 2 | 116.5 | 0 | -0.782 (-0.5/-0.6) | pase 2: NTI 1.056, ETI 1.265, manda NTI, piso=ninguno | 1.056
+2026-11-28 21:10 | 6.1 | solo_via | 0.0 | 1 | 81.5 | 0 | -0.702 (-0.5/-0.6) | pase 1: NTI 1.211, ETI 1.673, manda NTI, piso=ninguno | 1.211
+2026-11-29 21:50 | 6.1 | solo_mirova | 3.46 | 0 | 130.3 | 0 | -0.794 (-0.5/-0.6) | pase 1: NTI 0.913, ETI 1.002, manda NTI, piso=ninguno | 0.913
+2026-11-30 12:30 | 6.1 | ninguno | 0.0 | 0 | 91.0 | 0 | -0.876 (-0.5/-0.6) | pase 1: NTI 0.838, ETI 1.095, manda NTI, piso=ninguno | 0.838
+2026-11-30 12:30 | 6.1NRT | ninguno | 0.0 | 0 | 91.0 | 0 | -0.876 (-0.5/-0.6) | pase 1: NTI 0.838, ETI 1.095, manda NTI, piso=ninguno | 0.838
+2026-11-30 20:50 | 6.1 | solo_mirova | 8.17 | 0 | 33.7 | 0 | -0.788 (-0.5/-0.6) | pase 1: NTI 0.883, ETI 0.923, manda NTI, piso=ninguno | 0.883
+2026-11-30 20:50 | 6.1NRT | solo_mirova | 8.17 | 0 | 33.7 | 0 | -0.795 (-0.5/-0.6) | pase 1: NTI 0.774, ETI 0.809, manda NTI, piso=ninguno | 0.774
+
+# Anatomía de la sigma y VRP de la celda decisiva (pase de la celda decisiva)
+2026-10-31 12:40 6.1 ninguno: celda (26, 25) a 1.00 km del cráter; VRP si se alertara sola 6.58 MW (sin fondo 0); MIROVA 0.0 MW publicado 0 MW; BT11 mediana 280.1 K, frac <265 K 0.10
+   poblacion 2401 celdas; varianza NTI que aporta el 5x5 del foco 0.153
+   produccion         sd_nti 0.00490 u_nti 0.0735 u_eti 0.0735 margen 0.942
+   sin_3x3_del_foco   sd_nti 0.00455 u_nti 0.0682 u_eti 0.0686 margen 1.009
+   sin_5x5_del_foco   sd_nti 0.00454 u_nti 0.0681 u_eti 0.0685 margen 1.011
+   sin_1pct_extremo   sd_nti 0.00434 u_nti 0.0651 u_eti 0.0657 margen 1.054
+2026-11-02 12:20 6.1 ninguno: celda (25, 24) a 1.00 km del cráter; VRP si se alertara sola 2.67 MW (sin fondo 0); MIROVA 0.0 MW publicado 0 MW; BT11 mediana 280.4 K, frac <265 K 0.00
+   poblacion 2401 celdas; varianza NTI que aporta el 5x5 del foco 0.200
+   produccion         sd_nti 0.00266 u_nti 0.0399 u_eti 0.0411 margen 0.608
+   sin_3x3_del_foco   sd_nti 0.00247 u_nti 0.0370 u_eti 0.0383 margen 0.652
+   sin_5x5_del_foco   sd_nti 0.00239 u_nti 0.0359 u_eti 0.0376 margen 0.665
+   sin_1pct_extremo   sd_nti 0.00229 u_nti 0.0343 u_eti 0.0360 margen 0.694
+2026-11-02 21:05 6.1 ambos: celda (26, 25) a 1.00 km del cráter; VRP si se alertara sola 4.30 MW (sin fondo 0); MIROVA 10.12 MW publicado 7.97 MW; BT11 mediana 264.0 K, frac <265 K 0.56
+   poblacion 2401 celdas; varianza NTI que aporta el 5x5 del foco 0.339
+   produccion         sd_nti 0.00287 u_nti 0.0431 u_eti 0.0402 margen 1.179
+   sin_3x3_del_foco   sd_nti 0.00238 u_nti 0.0357 u_eti 0.0326 margen 1.423
+   sin_5x5_del_foco   sd_nti 0.00235 u_nti 0.0352 u_eti 0.0321 margen 1.442
+   sin_1pct_extremo   sd_nti 0.00226 u_nti 0.0338 u_eti 0.0303 margen 1.502
+2026-11-04 13:35 6.1 solo_via: celda (26, 24) a 1.41 km del cráter; VRP si se alertara sola 2.57 MW (sin fondo 0); MIROVA 0.0 MW publicado 4.784 MW; BT11 mediana 278.8 K, frac <265 K 0.00
+   poblacion 2401 celdas; varianza NTI que aporta el 5x5 del foco 0.375
+   produccion         sd_nti 0.00187 u_nti 0.0280 u_eti 0.0260 margen 1.183
+   sin_3x3_del_foco   sd_nti 0.00167 u_nti 0.0251 u_eti 0.0227 margen 1.324
+   sin_5x5_del_foco   sd_nti 0.00149 u_nti 0.0223 u_eti 0.0200 margen 1.489
+   sin_1pct_extremo   sd_nti 0.00114 u_nti 0.0200 u_eti 0.0200 margen 1.659
+2026-11-04 20:45 6.1 ninguno: celda (26, 24) a 1.41 km del cráter; VRP si se alertara sola 6.93 MW (sin fondo 0); MIROVA 0.0 MW publicado 0 MW; BT11 mediana 282.5 K, frac <265 K 0.00
+   poblacion 2401 celdas; varianza NTI que aporta el 5x5 del foco 0.173
+   produccion         sd_nti 0.00496 u_nti 0.0744 u_eti 0.0754 margen 0.703
+   sin_3x3_del_foco   sd_nti 0.00460 u_nti 0.0689 u_eti 0.0708 margen 0.749
+   sin_5x5_del_foco   sd_nti 0.00454 u_nti 0.0681 u_eti 0.0702 margen 0.755
+   sin_1pct_extremo   sd_nti 0.00436 u_nti 0.0653 u_eti 0.0665 margen 0.797
+2026-11-05 12:35 6.1 ninguno: celda (26, 25) a 1.00 km del cráter; VRP si se alertara sola 6.10 MW (sin fondo 0); MIROVA 0.0 MW publicado 0 MW; BT11 mediana 278.1 K, frac <265 K 0.01
+   poblacion 2401 celdas; varianza NTI que aporta el 5x5 del foco 0.163
+   produccion         sd_nti 0.00539 u_nti 0.0809 u_eti 0.0760 margen 0.805
+   sin_3x3_del_foco   sd_nti 0.00500 u_nti 0.0750 u_eti 0.0702 margen 0.868
+   sin_5x5_del_foco   sd_nti 0.00496 u_nti 0.0744 u_eti 0.0698 margen 0.875
+   sin_1pct_extremo   sd_nti 0.00478 u_nti 0.0716 u_eti 0.0675 margen 0.909
+2026-11-06 13:15 6.1 ambos: celda (25, 25) a 0.00 km del cráter; VRP si se alertara sola 6.65 MW (sin fondo 0); MIROVA 9.98 MW publicado 6.655 MW; BT11 mediana 274.5 K, frac <265 K 0.00
+   poblacion 2401 celdas; varianza NTI que aporta el 5x5 del foco 0.302
+   produccion         sd_nti 0.00423 u_nti 0.0634 u_eti 0.0617 margen 1.016
+   sin_3x3_del_foco   sd_nti 0.00365 u_nti 0.0547 u_eti 0.0529 margen 1.178
+   sin_5x5_del_foco   sd_nti 0.00355 u_nti 0.0533 u_eti 0.0515 margen 1.210
+   sin_1pct_extremo   sd_nti 0.00339 u_nti 0.0508 u_eti 0.0492 margen 1.269
+2026-11-07 12:15 6.1 ambos: celda (25, 24) a 1.00 km del cráter; VRP si se alertara sola 3.66 MW (sin fondo 0); MIROVA 2.78 MW publicado 8.778 MW; BT11 mediana 285.6 K, frac <265 K 0.00
+   poblacion 2400 celdas; varianza NTI que aporta el 5x5 del foco 0.232
+   produccion         sd_nti 0.00249 u_nti 0.0374 u_eti 0.0278 margen 1.085
+   sin_3x3_del_foco   sd_nti 0.00228 u_nti 0.0342 u_eti 0.0239 margen 1.188
+   sin_5x5_del_foco   sd_nti 0.00220 u_nti 0.0329 u_eti 0.0223 margen 1.233
+   sin_1pct_extremo   sd_nti 0.00206 u_nti 0.0309 u_eti 0.0218 margen 1.314
+2026-11-07 21:00 6.1 ninguno: celda (26, 25) a 1.00 km del cráter; VRP si se alertara sola 6.21 MW (sin fondo 0); MIROVA 0.0 MW publicado 0 MW; BT11 mediana 292.3 K, frac <265 K 0.00
+   poblacion 2401 celdas; varianza NTI que aporta el 5x5 del foco 0.091
+   produccion         sd_nti 0.00596 u_nti 0.0894 u_eti 0.0495 margen 0.635
+   sin_3x3_del_foco   sd_nti 0.00573 u_nti 0.0860 u_eti 0.0435 margen 0.661
+   sin_5x5_del_foco   sd_nti 0.00571 u_nti 0.0857 u_eti 0.0427 margen 0.663
+   sin_1pct_extremo   sd_nti 0.00545 u_nti 0.0816 u_eti 0.0424 margen 0.696
+2026-11-08 12:55 6.1 ninguno: celda (26, 25) a 1.00 km del cráter; VRP si se alertara sola 9.27 MW (sin fondo 0); MIROVA 0.0 MW publicado 0 MW; BT11 mediana 289.0 K, frac <265 K 0.00
+   poblacion 2401 celdas; varianza NTI que aporta el 5x5 del foco 0.183
+   produccion         sd_nti 0.00570 u_nti 0.0855 u_eti 0.0544 margen 0.992
+   sin_3x3_del_foco   sd_nti 0.00523 u_nti 0.0785 u_eti 0.0440 margen 1.081
+   sin_5x5_del_foco   sd_nti 0.00518 u_nti 0.0777 u_eti 0.0427 margen 1.092
+   sin_1pct_extremo   sd_nti 0.00497 u_nti 0.0744 u_eti 0.0421 margen 1.140
+2026-11-08 21:40 6.1 ambos: celda (26, 25) a 1.00 km del cráter; VRP si se alertara sola 7.61 MW (sin fondo 0); MIROVA 23.97 MW publicado 28.908 MW; BT11 mediana 295.2 K, frac <265 K 0.00
+   poblacion 2401 celdas; varianza NTI que aporta el 5x5 del foco 0.535
+   produccion         sd_nti 0.00305 u_nti 0.0458 u_eti 0.0357 margen 1.349
+   sin_3x3_del_foco   sd_nti 0.00242 u_nti 0.0363 u_eti 0.0251 margen 1.704
+   sin_5x5_del_foco   sd_nti 0.00209 u_nti 0.0314 u_eti 0.0200 margen 1.969
+   sin_1pct_extremo   sd_nti 0.00204 u_nti 0.0305 u_eti 0.0200 margen 2.025
+2026-11-09 20:40 6.1 ambos: celda (26, 24) a 1.41 km del cráter; VRP si se alertara sola 5.47 MW (sin fondo 0); MIROVA 5.57 MW publicado 10.993 MW; BT11 mediana 271.5 K, frac <265 K 0.37
+   poblacion 2401 celdas; varianza NTI que aporta el 5x5 del foco 0.225
+   produccion         sd_nti 0.00426 u_nti 0.0639 u_eti 0.0573 margen 1.165
+   sin_3x3_del_foco   sd_nti 0.00379 u_nti 0.0568 u_eti 0.0497 margen 1.309
+   sin_5x5_del_foco   sd_nti 0.00377 u_nti 0.0565 u_eti 0.0494 margen 1.315
+   sin_1pct_extremo   sd_nti 0.00360 u_nti 0.0539 u_eti 0.0467 margen 1.380
+2026-11-10 12:35 6.1 ninguno: celda (25, 25) a 0.00 km del cráter; VRP si se alertara sola 7.59 MW (sin fondo 0); MIROVA 0.0 MW publicado 0 MW; BT11 mediana 276.3 K, frac <265 K 0.00
+   poblacion 2401 celdas; varianza NTI que aporta el 5x5 del foco 0.288
+   produccion         sd_nti 0.00504 u_nti 0.0756 u_eti 0.0854 margen 0.840
+   sin_3x3_del_foco   sd_nti 0.00438 u_nti 0.0657 u_eti 0.0785 margen 0.914
+   sin_5x5_del_foco   sd_nti 0.00428 u_nti 0.0642 u_eti 0.0776 margen 0.924
+   sin_1pct_extremo   sd_nti 0.00405 u_nti 0.0608 u_eti 0.0745 margen 0.963
+2026-11-10 21:15 6.1 ambos: celda (26, 25) a 1.00 km del cráter; VRP si se alertara sola 17.93 MW (sin fondo 0); MIROVA 28.79 MW publicado 34.856 MW; BT11 mediana 286.2 K, frac <265 K 0.02
+   poblacion 2401 celdas; varianza NTI que aporta el 5x5 del foco 0.418
+   produccion         sd_nti 0.00581 u_nti 0.0872 u_eti 0.0775 margen 1.505
+   sin_3x3_del_foco   sd_nti 0.00455 u_nti 0.0682 u_eti 0.0579 margen 1.924
+   sin_5x5_del_foco   sd_nti 0.00446 u_nti 0.0669 u_eti 0.0564 margen 1.962
+   sin_1pct_extremo   sd_nti 0.00428 u_nti 0.0641 u_eti 0.0549 margen 2.047
+2026-11-11 13:15 6.1 ambos: celda (26, 25) a 1.00 km del cráter; VRP si se alertara sola 11.16 MW (sin fondo 0); MIROVA 10.0 MW publicado 11.16 MW; BT11 mediana 280.8 K, frac <265 K 0.16
+   poblacion 2401 celdas; varianza NTI que aporta el 5x5 del foco 0.242
+   produccion         sd_nti 0.00543 u_nti 0.0814 u_eti 0.0827 margen 1.276
+   sin_3x3_del_foco   sd_nti 0.00481 u_nti 0.0721 u_eti 0.0734 margen 1.437
+   sin_5x5_del_foco   sd_nti 0.00475 u_nti 0.0712 u_eti 0.0726 margen 1.454
+   sin_1pct_extremo   sd_nti 0.00441 u_nti 0.0660 u_eti 0.0670 margen 1.575
+2026-11-12 12:15 6.1 ninguno: celda (26, 25) a 1.00 km del cráter; VRP si se alertara sola 5.90 MW (sin fondo 0); MIROVA 0.0 MW publicado 0 MW; BT11 mediana 291.8 K, frac <265 K 0.00
+   poblacion 2401 celdas; varianza NTI que aporta el 5x5 del foco 0.274
+   produccion         sd_nti 0.00343 u_nti 0.0514 u_eti 0.0378 margen 0.891
+   sin_3x3_del_foco   sd_nti 0.00309 u_nti 0.0463 u_eti 0.0306 margen 0.989
+   sin_5x5_del_foco   sd_nti 0.00293 u_nti 0.0440 u_eti 0.0277 margen 1.040
+   sin_1pct_extremo   sd_nti 0.00282 u_nti 0.0423 u_eti 0.0276 margen 1.083
+2026-11-13 12:55 6.1 solo_mirova: celda (26, 25) a 1.00 km del cráter; VRP si se alertara sola 7.81 MW (sin fondo 0); MIROVA 10.26 MW publicado 0 MW; BT11 mediana 286.5 K, frac <265 K 0.03
+   poblacion 2401 celdas; varianza NTI que aporta el 5x5 del foco 0.191
+   produccion         sd_nti 0.00599 u_nti 0.0898 u_eti 0.0725 margen 0.972
+   sin_3x3_del_foco   sd_nti 0.00546 u_nti 0.0818 u_eti 0.0628 margen 1.067
+   sin_5x5_del_foco   sd_nti 0.00541 u_nti 0.0812 u_eti 0.0621 margen 1.075
+   sin_1pct_extremo   sd_nti 0.00518 u_nti 0.0775 u_eti 0.0601 margen 1.126
+2026-11-13 21:30 6.1 ambos: celda (26, 25) a 1.00 km del cráter; VRP si se alertara sola 8.13 MW (sin fondo 0); MIROVA 12.34 MW publicado 8.126 MW; BT11 mediana 298.4 K, frac <265 K 0.00
+   poblacion 2401 celdas; varianza NTI que aporta el 5x5 del foco 0.264
+   produccion         sd_nti 0.00369 u_nti 0.0554 u_eti 0.0359 margen 1.080
+   sin_3x3_del_foco   sd_nti 0.00324 u_nti 0.0485 u_eti 0.0276 margen 1.233
+   sin_5x5_del_foco   sd_nti 0.00318 u_nti 0.0478 u_eti 0.0267 margen 1.252
+   sin_1pct_extremo   sd_nti 0.00301 u_nti 0.0451 u_eti 0.0262 margen 1.326
+2026-11-14 13:35 6.1 ambos: celda (26, 26) a 1.41 km del cráter; VRP si se alertara sola 2.94 MW (sin fondo 0); MIROVA 3.42 MW publicado 20.116 MW; BT11 mediana 269.4 K, frac <265 K 0.37
+   poblacion 2401 celdas; varianza NTI que aporta el 5x5 del foco 0.583
+   produccion         sd_nti 0.00215 u_nti 0.0323 u_eti 0.0321 margen 1.108
+   sin_3x3_del_foco   sd_nti 0.00171 u_nti 0.0256 u_eti 0.0253 margen 1.399
+   sin_5x5_del_foco   sd_nti 0.00140 u_nti 0.0210 u_eti 0.0208 margen 1.708
+   sin_1pct_extremo   sd_nti 0.00132 u_nti 0.0200 u_eti 0.0200 margen 1.778
+2026-11-22 20:40 6.1 ambos: celda (25, 25) a 0.00 km del cráter; VRP si se alertara sola 6.65 MW (sin fondo 0); MIROVA 6.07 MW publicado 6.647 MW; BT11 mediana 285.9 K, frac <265 K 0.00
+   poblacion 2401 celdas; varianza NTI que aporta el 5x5 del foco 0.259
+   produccion         sd_nti 0.00406 u_nti 0.0608 u_eti 0.0600 margen 1.192
+   sin_3x3_del_foco   sd_nti 0.00355 u_nti 0.0533 u_eti 0.0520 margen 1.361
+   sin_5x5_del_foco   sd_nti 0.00351 u_nti 0.0526 u_eti 0.0513 margen 1.378
+   sin_1pct_extremo   sd_nti 0.00336 u_nti 0.0504 u_eti 0.0491 margen 1.438
+2026-11-24 13:30 6.1 ambos: celda (25, 26) a 1.00 km del cráter; VRP si se alertara sola 5.33 MW (sin fondo 0); MIROVA 3.99 MW publicado 5.326 MW; BT11 mediana 283.9 K, frac <265 K 0.00
+   poblacion 2401 celdas; varianza NTI que aporta el 5x5 del foco 0.455
+   produccion         sd_nti 0.00195 u_nti 0.0293 u_eti 0.0255 margen 1.623
+   sin_3x3_del_foco   sd_nti 0.00153 u_nti 0.0229 u_eti 0.0200 margen 2.080
+   sin_5x5_del_foco   sd_nti 0.00145 u_nti 0.0217 u_eti 0.0200 margen 2.186
+   sin_1pct_extremo   sd_nti 0.00138 u_nti 0.0207 u_eti 0.0200 margen 2.293
+2026-11-25 20:55 6.1 solo_via: celda (26, 25) a 1.00 km del cráter; VRP si se alertara sola 14.87 MW (sin fondo 0); MIROVA 0.0 MW publicado 14.867 MW; BT11 mediana 293.9 K, frac <265 K 0.00
+   poblacion 2401 celdas; varianza NTI que aporta el 5x5 del foco 0.266
+   produccion         sd_nti 0.00650 u_nti 0.0974 u_eti 0.0623 margen 1.317
+   sin_3x3_del_foco   sd_nti 0.00563 u_nti 0.0845 u_eti 0.0427 margen 1.519
+   sin_5x5_del_foco   sd_nti 0.00559 u_nti 0.0839 u_eti 0.0419 margen 1.528
+   sin_1pct_extremo   sd_nti 0.00536 u_nti 0.0802 u_eti 0.0416 margen 1.599
+2026-11-26 13:10 6.1 ambos: celda (26, 25) a 1.00 km del cráter; VRP si se alertara sola 12.32 MW (sin fondo 0); MIROVA 26.87 MW publicado 21.881 MW; BT11 mediana 291.3 K, frac <265 K 0.00
+   poblacion 2401 celdas; varianza NTI que aporta el 5x5 del foco 0.417
+   produccion         sd_nti 0.00474 u_nti 0.0711 u_eti 0.0560 margen 1.452
+   sin_3x3_del_foco   sd_nti 0.00377 u_nti 0.0566 u_eti 0.0389 margen 1.824
+   sin_5x5_del_foco   sd_nti 0.00364 u_nti 0.0546 u_eti 0.0366 margen 1.891
+   sin_1pct_extremo   sd_nti 0.00349 u_nti 0.0523 u_eti 0.0354 margen 1.972
+2026-11-26 21:35 6.1 sin_tabla: celda (26, 25) a 1.00 km del cráter; VRP si se alertara sola 4.21 MW (sin fondo 0); MIROVA None MW publicado 19.53 MW; BT11 mediana 296.8 K, frac <265 K 0.00
+   poblacion 2400 celdas; varianza NTI que aporta el 5x5 del foco 0.334
+   produccion         sd_nti 0.00327 u_nti 0.0491 u_eti 0.0362 margen 1.056
+   sin_3x3_del_foco   sd_nti 0.00299 u_nti 0.0449 u_eti 0.0314 margen 1.155
+   sin_5x5_del_foco   sd_nti 0.00268 u_nti 0.0402 u_eti 0.0259 margen 1.289
+   sin_1pct_extremo   sd_nti 0.00261 u_nti 0.0391 u_eti 0.0253 margen 1.325
+2026-11-28 21:10 6.1 solo_via: celda (26, 24) a 1.41 km del cráter; VRP si se alertara sola 16.45 MW (sin fondo 0); MIROVA 0.0 MW publicado 16.45 MW; BT11 mediana 296.5 K, frac <265 K 0.00
+   poblacion 2401 celdas; varianza NTI que aporta el 5x5 del foco 0.272
+   produccion         sd_nti 0.00675 u_nti 0.1012 u_eti 0.0649 margen 1.211
+   sin_3x3_del_foco   sd_nti 0.00597 u_nti 0.0895 u_eti 0.0481 margen 1.370
+   sin_5x5_del_foco   sd_nti 0.00579 u_nti 0.0868 u_eti 0.0432 margen 1.412
+   sin_1pct_extremo   sd_nti 0.00559 u_nti 0.0836 u_eti 0.0438 margen 1.466
+2026-11-29 21:50 6.1 solo_mirova: celda (27, 24) a 2.24 km del cráter; VRP si se alertara sola 4.38 MW (sin fondo 0); MIROVA 3.46 MW publicado 0 MW; BT11 mediana 290.2 K, frac <265 K 0.00
+   poblacion 2401 celdas; varianza NTI que aporta el 5x5 del foco 0.326
+   produccion         sd_nti 0.00191 u_nti 0.0287 u_eti 0.0247 margen 0.913
+   sin_3x3_del_foco   sd_nti 0.00171 u_nti 0.0256 u_eti 0.0215 margen 1.023
+   sin_5x5_del_foco   sd_nti 0.00158 u_nti 0.0237 u_eti 0.0200 margen 1.107
+   sin_1pct_extremo   sd_nti 0.00147 u_nti 0.0221 u_eti 0.0200 margen 1.186
+2026-11-30 12:30 6.1 ninguno: celda (25, 24) a 1.00 km del cráter; VRP si se alertara sola 2.06 MW (sin fondo 0); MIROVA 0.0 MW publicado 0 MW; BT11 mediana 260.9 K, frac <265 K 0.62
+   poblacion 2401 celdas; varianza NTI que aporta el 5x5 del foco 0.189
+   produccion         sd_nti 0.00287 u_nti 0.0431 u_eti 0.0312 margen 0.838
+   sin_3x3_del_foco   sd_nti 0.00262 u_nti 0.0393 u_eti 0.0260 margen 0.919
+   sin_5x5_del_foco   sd_nti 0.00260 u_nti 0.0390 u_eti 0.0257 margen 0.925
+   sin_1pct_extremo   sd_nti 0.00237 u_nti 0.0356 u_eti 0.0253 margen 1.015
+2026-11-30 12:30 6.1NRT ninguno: celda (25, 24) a 1.00 km del cráter; VRP si se alertara sola 2.06 MW (sin fondo 0); MIROVA 0.0 MW publicado 0 MW; BT11 mediana 260.9 K, frac <265 K 0.62
+   poblacion 2401 celdas; varianza NTI que aporta el 5x5 del foco 0.189
+   produccion         sd_nti 0.00287 u_nti 0.0431 u_eti 0.0312 margen 0.838
+   sin_3x3_del_foco   sd_nti 0.00262 u_nti 0.0393 u_eti 0.0261 margen 0.919
+   sin_5x5_del_foco   sd_nti 0.00260 u_nti 0.0390 u_eti 0.0257 margen 0.925
+   sin_1pct_extremo   sd_nti 0.00237 u_nti 0.0356 u_eti 0.0253 margen 1.015
+2026-11-30 20:50 6.1 solo_mirova: celda (26, 24) a 1.41 km del cráter; VRP si se alertara sola 6.67 MW (sin fondo 0); MIROVA 8.17 MW publicado 0 MW; BT11 mediana 284.8 K, frac <265 K 0.01
+   poblacion 2401 celdas; varianza NTI que aporta el 5x5 del foco 0.185
+   produccion         sd_nti 0.00442 u_nti 0.0663 u_eti 0.0606 margen 0.883
+   sin_3x3_del_foco   sd_nti 0.00408 u_nti 0.0612 u_eti 0.0555 margen 0.957
+   sin_5x5_del_foco   sd_nti 0.00401 u_nti 0.0602 u_eti 0.0546 margen 0.973
+   sin_1pct_extremo   sd_nti 0.00382 u_nti 0.0572 u_eti 0.0522 margen 1.024
+2026-11-30 20:50 6.1NRT solo_mirova: celda (26, 24) a 1.41 km del cráter; VRP si se alertara sola 6.03 MW (sin fondo 0); MIROVA 8.17 MW publicado 0 MW; BT11 mediana 284.8 K, frac <265 K 0.01
+   poblacion 2401 celdas; varianza NTI que aporta el 5x5 del foco 0.175
+   produccion         sd_nti 0.00439 u_nti 0.0658 u_eti 0.0602 margen 0.774
+   sin_3x3_del_foco   sd_nti 0.00408 u_nti 0.0612 u_eti 0.0556 margen 0.833
+   sin_5x5_del_foco   sd_nti 0.00401 u_nti 0.0601 u_eti 0.0546 margen 0.848
+   sin_1pct_extremo   sd_nti 0.00382 u_nti 0.0573 u_eti 0.0522 margen 0.890

@@ -1,0 +1,89 @@
+name: Cobertura de la sombra de los 34 (pasadas no medidas al tablero)
+
+# S214 (auditoría integral S213, hallazgo F-805, CONFIRMADO por el verificador VF).
+# POR QUE: desde S199 el tablero dice «no medido» cuando NASA no respondio o una pasada no se pudo bajar o leer, para que
+# una caida de NASA no se lea como un volcan tranquilo. Los 42 preliminares no lo tenian: sombra-34.yml guardaba su
+# cobertura.json solo como artefacto y nadie escribia data/cobertura/<volcan>.json. S180 (Nicolas): todos los volcanes
+# del tablero tienen la misma funcionalidad.
+# QUE HACE: al terminar cada corrida de sombra-34.yml baja el cobertura.json de cada volcan (artefacto
+# sombra34-<volcan>-intento-<n>, con el token ya tachado), lo pasa por scripts/cobertura_publicada.py (el mismo del NRT)
+# con los records de data/sombra_34/ y sube data/cobertura/<volcan>.json de los volcanes que cambiaron, en un solo
+# commit. Solo publica los volcanes cuyo paso «Commit sombra data» termino bien (scripts/cobertura_sombra_34.py): una
+# corrida `medir` no publica.
+# POR QUE APARTE: sombra-34.yml se prueba paso a paso contra el molde de la sombra de los 11 (tests/test_sombra_34_s172.py).
+# No baja nada de NASA: no usa EARTHDATA_TOKEN (A71). A43: "on" entre comillas.
+# CONCURRENCIA: grupo propio; el push se protege con el bucle de reintentos pull --rebase (guard G4).
+# A mano (workflow_dispatch): run_id de una corrida de sombra-34.yml; vacio = la ultima terminada.
+# Prueba: tests/test_cobertura_preliminares_s214.py.
+"on":
+  workflow_run:
+    workflows: ["Sombra de los 34 (vias codigo MIROVA, volcanes fuera del NRT)"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Corrida de sombra-34.yml (vacio = la ultima terminada)"
+        required: false
+        default: ""
+
+concurrency:
+  group: cobertura-sombra-34
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Bajar la cobertura de la corrida
+        id: bajar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_EVENTO: ${{ github.event.workflow_run.id }}
+          RUN_PEDIDO: ${{ github.event.inputs.run_id }}
+        run: |
+          set -euo pipefail
+          RID="${RUN_PEDIDO:-$RUN_EVENTO}"
+          if [ -z "$RID" ]; then
+            RID=$(gh run list -R "${{ github.repository }}" --workflow sombra-34.yml --status completed --limit 1 --json databaseId -q '.[0].databaseId')
+          fi
+          case "$RID" in ''|*[!0-9]*) echo "::error::run_id invalido: '$RID'"; exit 1;; esac
+          echo "Corrida de la sombra: $RID"
+          gh api --paginate "repos/${{ github.repository }}/actions/runs/$RID/jobs?per_page=100" \
+            --jq '.jobs[] | {name, steps: [.steps[] | {name, conclusion}]}' > jobs.jsonl
+          mkdir -p artefactos
+          gh run download "$RID" -R "${{ github.repository }}" --pattern 'sombra34-*' --dir artefactos || echo "::warning::la corrida $RID no dejo artefactos"
+
+      - name: Publicar pasadas no medidas
+        run: python scripts/cobertura_sombra_34.py --jobs jobs.jsonl --artefactos artefactos --lista publicados.txt
+
+      - name: Commit de la cobertura
+        if: ${{ !cancelled() && steps.bajar.outcome == 'success' }}
+        run: |
+          set +e
+          git config user.name  "vrp-bot"
+          git config user.email "vrp-bot@github-actions"
+          # Un add por archivo (S120: un pathspec que falta no stagea nada) y solo data/cobertura/ de los publicados.
+          while read -r V; do
+            [ -n "$V" ] && git add "data/cobertura/$V.json" 2>/dev/null
+          done < publicados.txt
+          git diff --staged --quiet && { echo "Sin cambios en la cobertura de la sombra"; exit 0; }
+          git commit -m "Cobertura sombra 34 $(date -u '+%Y-%m-%d %H:%M UTC')"
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase -X theirs origin main && git push && exit 0
+            echo "push attempt $attempt failed, sleeping $((attempt * 10))s"
+            git rebase --abort 2>/dev/null
+            sleep $((attempt * 10))
+          done
+          echo "all push attempts failed"; exit 1

@@ -113,5 +113,71 @@ function decidirAusencia(runs, ahoraMs, fijo, altaIso, maxHoras = 26, margenAlta
   return decidirSombra(runs, ahoraMs, desdeConAlta(fijo, altaIso, margenAltaHoras), maxHoras);
 }
 
+// S214 (auditoria integral S213, C-508; experiments/_s213_audit/vc/VEREDICTO.md en loop/activo). Vigilancia del
+// disparador externo del NRT (cron-job.org), probada en tests/test_disparador_externo_nrt_s214.py y llamada desde
+// nrt-monitor.yml.
+//
+// POR QUE: el NRT de los 11 lo despacha cron-job.org (workflow_dispatch de nrt.yml a las hh:10 UTC, de 01:10 a 12:10:
+// 12 por dia, todos los dias desde el 2026-11-01). Si deja de despachar (cuenta, token o trabajo apagado), el NRT
+// vuelve al cron de GitHub, que en la ventana de la auditoria dio 2,5 corridas al dia: las pasadas nocturnas se
+// procesan horas tarde y el NRT sigue VERDE. `decidir` solo mira fallas y la cadencia del cron solo cuenta `schedule`,
+// asi que nadie lo veia. Regla: se toman las `ranuras` horas de despacho mas recientes ya vencidas (hh:10 mas
+// `toleranciaMin`); si desde la primera de ellas no hubo NINGUN workflow_dispatch del NRT de un usuario, alerta. Un
+// despacho de un bot (nrt-retry.yml, con el token del workflow) no cuenta: no prueba que el disparador externo viva.
+// Con 3 ranuras el nulo aguanta el peor hueco real (2 h en 36 dias, cadencia_despachos_salida.txt de S214) y la alerta
+// llega en el primer chequeo despues de la tercera hora perdida.
+// Verificador limpio de #1209: un despacho a mano de Nicolas sale con el MISMO usuario que el disparador, asi que el
+// actor no los separa; un manual a las 15:00 daba ok unas 10,5 h y cerraba el issue como «Recuperado» con el
+// disparador muerto. Los separa el minuto: los 432 despachos automaticos desde el 1-nov cayeron en el minuto 10
+// (segundos 10 a 39) y los manuales en los minutos 06, 19, 22, 27, 30, 39, 40, 52, 55 y 58 (minuto_real_salida.txt
+// de S214). Solo cuenta como despacho del disparador el que cae en una hora de despacho (01 a 12 UTC) entre el minuto
+// 10 y el 14 (`minutosDespacho` = 5: hasta 4 min de atraso de cron-job.org, sin tocar los manuales medidos); la
+// recuperacion exige lo mismo. Si Nicolas cambia el minuto en cron-job.org, hay que cambiar DISPARADOR_MINUTO.
+const DISPARADOR_HORAS_UTC = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+const DISPARADOR_MINUTO = 10;
+
+function esBot(r) {
+  const a = (r && (r.triggering_actor || r.actor)) || {};
+  return a.type === 'Bot' || String(a.login || '').endsWith('[bot]');
+}
+
+function esDeRanura(ms, minutosDespacho) {
+  const d = new Date(ms);
+  const m = d.getUTCMinutes();
+  return DISPARADOR_HORAS_UTC.includes(d.getUTCHours()) && m >= DISPARADOR_MINUTO &&
+    m < DISPARADOR_MINUTO + minutosDespacho;
+}
+
+function decidirDisparador(runs, ahoraMs, ranuras = 3, toleranciaMin = 20, minutosDespacho = 5) {
+  const tol = toleranciaMin * 6e4;
+  const vencidas = [];
+  const hoy = new Date(ahoraMs);
+  for (let dia = 0; dia < 3 && vencidas.length < ranuras; dia++) {
+    const base = Date.UTC(hoy.getUTCFullYear(), hoy.getUTCMonth(), hoy.getUTCDate() - dia);
+    for (const h of DISPARADOR_HORAS_UTC.slice().reverse()) {
+      const t = base + h * 3.6e6 + DISPARADOR_MINUTO * 6e4;
+      if (t + tol <= ahoraMs && vencidas.length < ranuras) vencidas.push(t);
+    }
+  }
+  const desde = Math.min(...vencidas) - tol;
+  const externos = (runs || [])
+    .filter((r) => r && r.event === 'workflow_dispatch' && r.created_at && !esBot(r) &&
+      Date.parse(r.created_at) <= ahoraMs && esDeRanura(Date.parse(r.created_at), minutosDespacho))
+    .slice()
+    .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
+  const ultimo = externos.length ? externos[0].created_at : null;
+  const enTramo = externos.filter((r) => Date.parse(r.created_at) >= desde);
+  const tramo = `desde ${new Date(desde).toISOString()} (${ranuras} despachos esperados a las hh:${DISPARADOR_MINUTO} UTC; ` +
+    'un despacho a mano fuera de ese minuto no cuenta)';
+  if (enTramo.length) {
+    return { accion: 'ok', motivo: `${enTramo.length} despacho(s) externo(s) ${tramo}`, ultimo, desde };
+  }
+  return {
+    accion: 'alerta',
+    motivo: `ningun despacho externo del NRT ${tramo}; ultimo despacho externo: ${ultimo || 'ninguno en lo que entrego la API'}`,
+    ultimo, desde,
+  };
+}
+
 module.exports = { decidir, decidirSombra, SOMBRA_DESDE, decidirAusencia, desdeConAlta, SOMBRA_34_DESDE,
-  VIGILANCIA_34_DESDE };
+  VIGILANCIA_34_DESDE, decidirDisparador };
