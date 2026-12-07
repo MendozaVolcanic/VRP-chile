@@ -56,12 +56,17 @@ jobs:
       - name: Backfill geometria ${{ matrix.volcano }}
         env:
           EARTHDATA_TOKEN: ${{ secrets.EARTHDATA_TOKEN }}
-          EARTHDATA_USERNAME: ${{ secrets.EARTHDATA_USERNAME }}
-          EARTHDATA_PASSWORD: ${{ secrets.EARTHDATA_PASSWORD }}
           VRP_START: ${{ github.event.inputs.start }}
           VRP_END: ${{ github.event.inputs.end }}
         timeout-minutes: 330
         run: |
+          # S214 (decisión 10 del acta S213, C-505, A71): sólo token. Un secreto ausente llega vacío, no como error,
+          # y sin token earthaccess intentaría el par usuario y clave vencido, que bloquea la cuenta. Cortar antes.
+          # Prueba: tests/test_par_earthdata_retirado_s214.py.
+          if [ -z "$EARTHDATA_TOKEN" ]; then
+            echo "::error::EARTHDATA_TOKEN vacío. Sin token no se procesa nada, y el login por usuario y clave vencido bloquea la cuenta (A71)."
+            exit 1
+          fi
           python scripts/backfill_geometry.py \
             --volcano ${{ matrix.volcano }} \
             --start "$VRP_START" \
