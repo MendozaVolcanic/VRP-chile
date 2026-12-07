@@ -89,7 +89,8 @@ jobs:
           rm -rf _site/data/historia_34
           # S214 (decisión 11 del acta S213, C-504, aprobada por Nicolás el 2026-12-07): los experimentos data/_*/ (A/B de
           # sesiones cerradas, ~520 MB) no van al sitio; se conservan sólo los que una página del sitio nombra (hoy
-          # data/_s99_test1_eq16/, que lee experimental/beyond-mirova.html). Una carpeta data/_sNNN_* nueva ya no se
+          # la del A/B del Test 1 de S99, que lee experimental/beyond-mirova.html; no se nombra aquí porque las guardias
+          # de la vía leen todo nombre de perfil en un workflow programado como perfil vivo). Una carpeta data/_sNNN_* nueva ya no se
           # publica sola. Imprime el tamaño del sitio antes y después (volver a medir en 3 meses).
           python scripts/podar_sitio_pages.py _site
           # S120: generar los JSON "recientes" livianos (100 días) que el dashboard
