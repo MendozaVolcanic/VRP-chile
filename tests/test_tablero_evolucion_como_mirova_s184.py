@@ -451,6 +451,7 @@ let _fullHistoryLoaded = false; const BASE_PATH = "";
 const sensorVisible = { MODIS: true, VIIRS375: true, VIIRS750: true, MIROVA: true };
 const sessionStorage = { setItem() {} };
 function enrichWithMirovaConfirmation() {}
+function marcarReferenciaPendiente() {}   // S215 (A-302): la historia completa también marca la referencia pendiente
 const PEDIDOS = []; let FETCH = () => Promise.resolve(null);
 async function fetchJSON(url) { PEDIDOS.push(url); return FETCH(url); }
 function mk(tag) { return { tag, children: [], className: "", textContent: "", isConnected: true, oyentes: {},

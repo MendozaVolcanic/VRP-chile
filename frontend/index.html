@@ -1177,7 +1177,7 @@ async function loadVolcano(v, opts = {}) {
     // S151: alertas diurnas del OCR de MIROVA, SOLO para dibujar (con un sol). Van aparte de mirovaRecords
     // para que ninguna metrica, confirmacion ni tarjeta cambie (ver toMirovaDiaPoints).
     mirovaDiaOcr:  conservaMirova ? anterior.mirovaDiaOcr : (mirova?.records_dia_ocr || []),
-    mirovaPasadas: conservaMirova ? anterior.mirovaPasadas : (mirova?.pasadas_tabla || null),   // F7-301: pasadas sin alerta de la tabla (null = JSON viejo)
+    mirovaPasadas: conservaMirova ? anterior.mirovaPasadas : (mirova?.pasadas_tabla || null), mirovaGenerado: conservaMirova ? anterior.mirovaGenerado : (mirova?.generated_at || null),   // S215 (A-302): hora de la copia de la referencia;   // F7-301: pasadas sin alerta de la tabla (null = JSON viejo)
     updated:       conservaPropio ? anterior.updated : (data?.updated || null),
     falla: (fallaPropio || fallaMirova) ? { propio: fallaPropio, propioConservado: conservaPropio, mirova: fallaMirova,
                                             mirovaConservado: conservaMirova, hora } : null,
@@ -1186,7 +1186,7 @@ async function loadVolcano(v, opts = {}) {
     if (sombra) derivarClaseSombra(allData[v.name].records);  // S180: la sombra de los 34 no trae distance_class (ver la función)
     // S89 #3: etiquetar mirova_confirmed por-record (cruce con CSV MIROVA, capa
     // de presentación). Idempotente; campos transitorios "_" no persistidos.
-    enrichWithMirovaConfirmation(allData[v.name].records, allData[v.name].mirovaRecords); if (window.CambioDetector) CambioDetector.notarRecords(allData[v.name].records); // S172: marca de la vía de MODIS desde los datos
+    enrichWithMirovaConfirmation(allData[v.name].records, allData[v.name].mirovaRecords); marcarReferenciaPendiente(allData[v.name].records, allData[v.name].mirovaRecords, allData[v.name].mirovaPasadas, allData[v.name].mirovaGenerado); if (window.CambioDetector) CambioDetector.notarRecords(allData[v.name].records); // S172: marca de la vía de MODIS desde los datos
     // S193: `_diurna` en cada record (frontend/diurno.js: Sol sobre el horizonte del volcán, la regla de store.py). La
     // frescura, las series nocturnas y las cifras del período la leen para no mezclar MODIS de día con la noche.
     if (window.DiurnoTablero) DiurnoTablero.marcar(allData[v.name].records, v.lat, v.lon); if (sombra && window.Historia34) Historia34.unirEnDatos(v.name, data && data.records, allData[v.name]);   // S205: la historia de los 32, si ya se bajó (frontend/historia_34.js), después de notarRecords; misma línea por G8
@@ -1845,6 +1845,56 @@ function isValidDetection(r) {
   return false;
 }
 
+// S215 (acta de la auditoría integral S213, decisión 4, A-302). Marca `_mirova_pendiente` en una pasada nuestra que la
+// copia de la referencia de MIROVA todavía no cubre.
+// POR QUÉ: MIROVA publica cada pasada con unas 3 h de atraso (mediana 3,00 h en VIIRS y 1,94 h en MODIS, medida por la
+// auditoría S213 en experiments/_s213_audit/va/s302_latencia_referencia_salida.txt) y nuestra copia de su tabla
+// (data/mirova/<volcán>.json) se refresca cuando corre sync-mirova-csv.yml. Una pasada nuestra posterior a lo que esa
+// copia alcanza salía como «sin publicación de MIROVA en esta pasada», que el turno lee «MIROVA la miró y no publicó».
+// El 2026-12-06 a las 12:32 UTC 3 de 5 tarjetas Tier A lo decían sobre pasadas que MIROVA ya había publicado
+// (Chillán 2,04 MW; la copia del sitio era de las 07:27). Ahora esas dicen «la referencia de MIROVA aún no llega a
+// esta pasada».
+// EL HORIZONTE de la copia, por sensor: la pasada más reciente que la copia lista para este volcán, con alerta
+// (`records`) o sin ella (`pasadas_tabla`, F7-301: rutina y fuera de radio). `generated_at` (hora de la copia) solo no
+// basta: la copia de las 07:27 aún no traía las pasadas de las 05:42 y 06:24, que MIROVA procesó entre las 08:50 y
+// las 09:16. Una pasada más de 2 min (MIROVA_PASADA_MS, la vara del banco) posterior al horizonte de su sensor queda
+// pendiente. Sin `pasadas_tabla` (JSON de antes de F7-301) el horizonte es `generated_at`; sin ninguno de los dos, o
+// sin ninguna fila de ese sensor, no se marca (queda el texto de siempre). Una confirmada nunca es pendiente.
+// Sólo display: no cambia ninguna detección, nivel ni métrica. Prueba: tests/test_referencia_pendiente_s215.py.
+function marcarReferenciaPendiente(ourRecords, mirovaRecords, pasadasTabla, generadoUtc) {
+  const horizonte = { MODIS: null, VIIRS375: null, VIIRS750: null };
+  const subir = (b, t) => { if (b && Number.isFinite(t) && (horizonte[b] == null || t > horizonte[b])) horizonte[b] = t; };
+  const conTabla = !!pasadasTabla && typeof pasadasTabla === "object";
+  if (conTabla) {
+    for (const m of mirovaRecords || []) subir(mirovaSensorBucket(m.sensor || m.Sensor), parseUtcMs(m.datetime_utc));
+    for (const grupo of Object.values(pasadasTabla)) {
+      for (const [s, lista] of Object.entries(grupo || {})) for (const f of lista || []) subir(mirovaSensorBucket(s), parseUtcMs(f));
+    }
+  } else {
+    const tCopia = parseUtcMs(generadoUtc);
+    if (Number.isFinite(tCopia)) for (const b of Object.keys(horizonte)) horizonte[b] = tCopia;
+  }
+  for (const r of ourRecords || []) {
+    r._mirova_pendiente = false;
+    r._mirova_horizonte_ms = null;
+    if (r._mirova_confirmed) continue;
+    const b = ourSensorBucket(r.sensor), t = parseUtcMs(r.datetime_utc);
+    if (!b || !Number.isFinite(t) || horizonte[b] == null) continue;
+    if (t > horizonte[b] + MIROVA_PASADA_MS) { r._mirova_pendiente = true; r._mirova_horizonte_ms = horizonte[b]; }
+  }
+}
+
+// S215 (A-302): explicación de «la referencia de MIROVA aún no llega a esta pasada» (tarjeta y columna MIROVA de la
+// tabla NRT). `horizonteMs`: la pasada más reciente de ese sensor que lista nuestra copia de la referencia.
+function textoReferenciaPendiente(horizonteMs) {
+  const h = Number.isFinite(horizonteMs) ? new Date(horizonteMs).toISOString().slice(0, 16).replace("T", " ") + " UTC" : null;
+  return "La referencia de MIROVA aún no llega a esta pasada: nuestra copia de su tabla" +
+    (h ? " lista pasadas de este sensor hasta el " + h : " es anterior a esta pasada") + ". MIROVA publica con unas " +
+    "3 h de atraso y la copia se renueva tras cada corrida del NRT; cuando la copia la incluya, esta marca pasa a " +
+    "«MIROVA publicó» o a «sin publicación» (al recargar la página o con la próxima actualización de los datos). No " +
+    "dice nada de la detección.";
+}
+
 function isSummitDetection(r) {
   // S29 fix bug 8: si el record fue descartado por el pipeline (vrp_mw=0 y
   // discarded_reason no nulo), NO contar como detección summit aunque el
@@ -1950,7 +2000,9 @@ function latestDetection(records, includeFar = false, innerKm = 10, diurnas = fa
                // R3F5-V101: 0 K es «sin fondo» (la regla de CraterNoMedido.fondoK, en línea: esta función se prueba sola)
                tMax: r.t_max_k ?? null, tBg: (typeof r.t_bg_k === "number" && r.t_bg_k > 0) ? r.t_bg_k : null, sinFondo: r.t_bg_k === 0,
                // S132 R3 — si MIROVA publicó algo en esa pasada (CONS ∪ OCR, A11).
-               mirova: !!r._mirova_confirmed };
+               mirova: !!r._mirova_confirmed,
+               // S215 (A-302): la copia de la referencia de MIROVA todavía no llega a esta pasada (marcarReferenciaPendiente).
+               mirovaPendiente: !!r._mirova_pendiente, mirovaHorizonteMs: r._mirova_horizonte_ms ?? null };
     }
   }
   return best;
@@ -3210,11 +3262,15 @@ function filasUltimaLectura(v, d) {
   // S132 R3: ¿MIROVA publicó algo en esa misma pasada? Que NO coincida no la invalida: el 95 % de nuestras
   // detecciones sin MIROVA son anomalías físicamente reales que ellos no publican (A54).
   if (det) {
+    // S215 (acta de la auditoría S213, decisión 4, A-302): tercer estado. Si nuestra copia de la referencia todavía no
+    // llega a esta pasada (marcarReferenciaPendiente), no se puede decir que MIROVA no publicó: aún no se sabe.
     const mrow = el("div", "vc-mirova " + (det.mirova ? "is-conf" : "is-solo"));
     mrow.textContent = det.mirova ? "▲ MIROVA publicó en esta pasada"
+                     : det.mirovaPendiente ? "la referencia de MIROVA aún no llega a esta pasada"
                                   : "sin publicación de MIROVA en esta pasada";
     mrow.title = det.mirova
       ? "MIROVA publicó una alerta térmica para este volcán en la misma pasada (universo CONS ∪ OCR)."
+      : det.mirovaPendiente ? textoReferenciaPendiente(det.mirovaHorizonteMs)
       : "Sin alerta de MIROVA a ±2 min de este gránulo, o sólo una de 0,05 MW o menos (su banner la llama NONE). La misma pasada pudo salir en el gránulo vecino: si hay otra fila del mismo satélite a 5 o 6 min, mírala. No significa que la detección sea falsa: "
       + "la mayoría de estos casos son anomalías térmicas reales por debajo del umbral que "
       + "MIROVA publica (regla A54). Sí conviene mirarlos con el ΔT a la vista.";
@@ -5141,6 +5197,7 @@ function historiaEvol(v, innerKm) {
       if (!recs) { h.estado = "fallo"; h.reintentarMs = Date.now() + 60000; return; }
       // mismo enriquecimiento que loadVolcano: _mirova_confirmed exime de los filtros de artefacto
       enrichWithMirovaConfirmation(recs, (allData[v.name] || {}).mirovaRecords || []);
+      marcarReferenciaPendiente(recs, (allData[v.name] || {}).mirovaRecords || [], (allData[v.name] || {}).mirovaPasadas || null, (allData[v.name] || {}).mirovaGenerado || null);   // S215 (A-302)
       if (typeof DiurnoTablero !== "undefined") DiurnoTablero.marcar(recs, v.lat, v.lon);   // S193: y la marca de día, también como loadVolcano
       h.todas = todasPasadasEvol(recs, innerKm); h.t0 = tMinRecords(recs); h.estado = "lista";
     }).catch(() => { h.estado = "fallo"; h.reintentarMs = Date.now() + 60000; });   // red de seguridad: desde #1126 fetchJSON lee el JSON dentro de su try y da null si falla (R4C-106)
@@ -5771,13 +5828,16 @@ function buildNRTTable() {
     // universo CONS ∪ OCR) y no se mostraba en ningún lado.
     const tdMir = el("td");
     const conf = !!det.record._mirova_confirmed;
+    const pendRef = !conf && !!det.record._mirova_pendiente;   // S215 (A-302): la copia de MIROVA aún no llega a esta pasada
     tdMir.textContent = conf ? "▲" : "—";
+    if (pendRef) tdMir.textContent = "…";
     tdMir.style.color = conf ? "#6fd08c" : "var(--muted)";
     tdMir.style.textAlign = "center";
     tdMir.title = conf
       ? ("MIROVA publicó alerta térmica en esta pasada"
          + (det.record._mirova_dist_km != null
             ? " (a " + textoDistanciaMirova(det.record, 1) + " según ellos)" : " (" + textoDistanciaMirova(det.record, 1) + ": MIROVA no la informó)") + ".")
+      : pendRef ? textoReferenciaPendiente(det.record._mirova_horizonte_ms)
       : "Sin alerta de MIROVA a ±2 min de este gránulo, o sólo una de 0,05 MW o menos (su banner la llama NONE). La misma pasada pudo salir en el gránulo vecino: si hay otra fila del mismo satélite a 5 o 6 min, mírala. No la invalida: la mayoría de estos casos son "
         + "anomalías térmicas reales bajo el umbral que MIROVA publica (A54).";
     row.append(tdDate, tdVolc, tdVrp, tdMir, tdSensor);
