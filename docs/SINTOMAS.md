@@ -70,7 +70,7 @@ atrás cuando se aplique el reproceso histórico con K (marca S157 de `docs/MISS
 - En M-band el efecto dominante de D25 cae del lado de la sobre-publicación (`experiments/_s145_d25_v750/sustrato.py`,
   sección S145 de D25).
 - Saturación en Chillán: 0 píxeles saturados en 385 gránulos (tarea 1.18; citado en
-  `experiments/_s155_audit/frente_5/INFORME.md`). D24 (MODIS DN 65533 se elimina) sigue abierta.
+  `experiments/_s155_audit/frente_5/INFORME.md`). D24 (MODIS DN 65533 se elimina) sigue abierta (⚠️ S214: también en la vía MODIS, que se publica; marca S214 de D24).
 
 - S158 (`docs/DISENO_D17_REMUESTREO_UTM.md` §3.6): MIROVA no es plano con el cenit (normalizado por volcán en el tiempo,
   VIIRS 375 de 1,09 a 0,79; Láscar 1,41 a 0,37), y con K nuestra razón contra MIROVA en VIIRS 375 va de 0,79 a 0,58
@@ -175,7 +175,8 @@ operador es la **noche** (A94).
 **Abierto**: issue #865 (PCC V750, K pierde lo que la sombra publica); reversión pre-autorizada de K si se pierde
 una protegida A que MIROVA y la sombra publican y producción calla, confirmada en la cabecera de la imagen (tarea
 1.28, rama `loop/activo`); la reversión ya no es un `git revert` limpio (choca en 3 archivos y no toca los datos
-reescritos, marca S157 de `docs/MISSION.md`); D12 (leer su marca S157); D27 diurno (rama cableada y apagada, A/B
+reescritos, marca S157 de `docs/MISSION.md`); D12 (leer su marca S157); D27 diurno (⚠️ S214: superada en MODIS, que procesa de día desde la decisión de Nicolás del 2026-11-21, S193; sigue
+abierta sólo en VIIRS; marca S214 de D27. Texto anterior: rama cableada y apagada, A/B
 sobre K en tarea 1.32, rama `loop/activo`); D13 (la cerca `far` del frontend apaga 70,7 % de la magnitud, no 31 %).
 
 **No reabrir / leer antes**: A82 está rebajada (su 90 % no tiene tasa base); A83, A84 y A85 la heredan. Foco

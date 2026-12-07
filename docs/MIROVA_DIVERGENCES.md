@@ -21,6 +21,20 @@
 > 120 días siguen corriendo igual. Lo que este documento diga de revertir «el mismo día», «sin esperar a nadie» o
 > «pre-autorizada» queda en suspenso y se conserva por historia.
 
+> ⚠️ **S214 (A113, 2026-12-06): la frase de la marca S186 que sigue, «toda divergencia de este catálogo que describa
+> K describe hoy la guardia K», es falsa para D20 y D24.** Hallazgo VE-01 del verificador del frente E de la
+> auditoría integral S213 (CONFIRMADO, gravedad 2; `experiments/_s213_audit/ve/VEREDICTO.md` en la rama
+> `loop/activo`; síntesis en `docs/AUDIT_S213.md` §3 de esa rama). Por qué: la vía MODIS no tiene lector propio.
+> `leer_radiancia_modis` (`pipeline/mirova_v750_codigo.py`) llama a `read_modis_l1b` y `merge_mir_bands` de
+> `pipeline/process_modis.py`, los mismos de K, que dejan vacío todo valor crudo sobre 32767 (D24); y la vía calcula
+> el NTI con la banda 31 (comentario de `LAMBDA_MODIS_B31`: «divergencia D20 que la vía hereda»). D20 y D24
+> describen también lo que se publica en MODIS, y cada una lleva ahora su marca S214 en el encabezado. D23 y D27
+> llevan marca S214 propia por otros dos hallazgos de la misma auditoría (B-403 y B-404). Para otras divergencias
+> cuyo código la vía podría compartir (D28, D29, D35) el verificador lo dejó en SOSPECHA: no se marcan sin revisarlas.
+> **Regla desde esta marca:** el encabezado de cada D dice el mismo estado que su marca más reciente; quien agregue
+> una marca que cambie el estado actualiza también el encabezado, conservando el texto viejo detrás de la marca. El
+> resto de la marca S186 sigue vigente.
+
 > ⚠️ **S186 (A113, 2026-11-15): los tres sensores de producción corren la vía «código MIROVA»; K queda sólo en las
 > guardias.** MODIS desde la primera corrida del NRT del 2026-11-02 (#934, marca S172), VIIRS 375 desde el merge de
 > #974 (2026-11-11 13:09:21 UTC, marca S177 B1) y VIIRS 750 desde el merge de #983 (2026-11-11 13:22:13 UTC, marca
@@ -2827,7 +2841,7 @@ D11) y A82 quedó rebajada también **por la vía espectral**: el «irreducible�
 agotados» valen sólo bajo banda 21 primaria y compuerta de 3 K (D21 y D22, abiertas). La frase de
 arriba no se tocó entonces; se conserva y se marca ahora.
 
-## D20 — El NTI de MODIS se calcula con la banda 31 (11,03 µm); Coppola 2016a y Wright 2002 usan la banda 32 (12,02 µm) — **HALLAZGO, despreciable (cuantificado S128), registrado S135** ⚠️ **«despreciable» rebajado S146 a «chico y no medido»**
+## D20: ⚠️ **S214 (A113, VE-01 de la auditoría S213): vigente también en producción. La vía MODIS calcula el NTI con la banda 31 (la hereda; ver la marca S214 del inicio del catálogo); estado: HALLAZGO chico y no medido (marca S146). El cálculo de S128 y S146 se hizo contra los umbrales de K (C1 = 0,003, marca S146); contra los umbrales de la vía es SIN DATO: la auditoría S213 no lo midió** · El NTI de MODIS se calcula con la banda 31 (11,03 µm); Coppola 2016a y Wright 2002 usan la banda 32 (12,02 µm): **HALLAZGO, despreciable (cuantificado S128), registrado S135** ⚠️ **«despreciable» rebajado S146 a «chico y no medido»**
 
 > ⚠️ **S146** (`docs/AUDIT_S146.md` §3, verificador **V-11**, cálculo de Planck propio e
 > independiente). El cálculo de S128 se reproduce exacto (el corrimiento del NTI entre las dos
@@ -2967,7 +2981,19 @@ los Tier A. Hay que medirlo antes de proponer nada.
 
 ---
 
-## D23: El Test 1 (NTI > K1) del paper no es un camino de detección en producción; sus píxeles sólo cuentan si además pasan los Tests 2 y 3. **ABIERTA (registrada S138, AUDIT_S138 H-S138-04)** S138
+## D23: ⚠️ **S214 (A113, B-403 de la auditoría S213): describe la guardia K, no la producción. En la vía, los tres sensores, el Test 1 es alerta directa; ABIERTA sólo en la guardia K** · El Test 1 (NTI > K1) del paper no es un camino de detección en producción; sus píxeles sólo cuentan si además pasan los Tests 2 y 3. **ABIERTA (registrada S138, AUDIT_S138 H-S138-04)** S138
+
+> ⚠️ **S214 (A113, 2026-12-06; hallazgo B-403 de la auditoría integral S213, CONFIRMADO EN PARTE por el verificador
+> del frente B, gravedad 1; `experiments/_s213_audit/vb/VEREDICTO.md` §3, rama `loop/activo`).** La marca S158 de
+> abajo dice lo de la vía sólo para VIIRS 750, pero el código es uno: `procesar_grilla` llama a `detectar_mirova`
+> (`pipeline/mirova_v750_codigo.py`) en MODIS, VIIRS 375 y VIIRS 750, y ahí `absol = nti_roi > u_abs` entra a la
+> máscara junto a los contextuales (`u_abs` -0,7 de noche y -0,5 de día). Por eso el título y «Lo nuestro» describen
+> hoy la guardia K. Las frecuencias de «Fenómeno» (0,09 / 1,34 / 0,12 %) son de records K. En la vía, records con
+> `diag_codigo_mirova.n_abs > 0`: MODIS 3 de 15.964 (0,02 %), VIIRS 375 177 de 29.388 (0,60 %) y VIIRS 750 45 de
+> 30.726 (0,15 %), todos con VRP > 0; en ninguno el Test 1 es el único disparador (0 records con `n_abs > 0` y
+> `n_p1 = n_p2 = 0`); 211, 241 y 1.594 records de la vía no traen el campo (SIN DATO). Medido sobre main `e956bd923`
+> con el script `vb_s5_test1_via.py` (salida `vb_s5_salida.txt`) de `experiments/_s213_audit/vb/`, rama
+> `loop/activo`. Texto conservado por historia.
 
 > ⚠️ **S158, código de MIROVA** (`docs/S158_CODIGO_MIROVA_VS_VRP_CHILE.md` §3 punto 1): en VIIRS 750 los píxeles con NTI sobre K1 (-0,7) son alerta directa y salen del fondo de los tests contextuales. Confirma D23 y el GAP #A.
 
@@ -2979,7 +3005,24 @@ los Tier A. Hay que medirlo antes de proponer nada.
 
 ---
 
-## D24: Los píxeles saturados de MODIS (DN 65533) se eliminan; el paper los conserva explícitamente. **ABIERTA (registrada S138, H-S138-09)** S138
+## D24: ⚠️ **S214 (A113, VE-01 y E-702 de la auditoría S213): ABIERTA también en producción. La vía MODIS lee con el mismo lector que K y pierde el píxel donde las bandas 21 y 22 llegan sin dato; 0 casos medidos en 1.146 records MODIS de la vía. Conservar el 65533 como el paper es la decisión 12 del acta S213** · Los píxeles saturados de MODIS (DN 65533) se eliminan; el paper los conserva explícitamente. **ABIERTA (registrada S138, H-S138-09)** S138
+
+> ⚠️ **S214 (A113, 2026-12-06; E-702 de la auditoría integral S213, CONFIRMADO EN PARTE por el verificador del
+> frente E, gravedad 2, y su hallazgo propio VE-01; `experiments/_s213_audit/ve/VEREDICTO.md`, rama `loop/activo`).**
+> Lo de abajo no es sólo de K. La vía MODIS lee con `leer_radiancia_modis` (`pipeline/mirova_v750_codigo.py`), que
+> llama a `read_modis_l1b` (todo valor crudo sobre `INVALID_SI_THRESHOLD = 32767` queda vacío) y a
+> `merge_mir_bands` con la banda 22 primaria: donde la 22 viene vacía cae a la 21, y donde las dos vienen vacías el
+> píxel queda sin dato. La vía interpola sólo píxeles con radiancia finita, y el docstring de `dato_faltante_crater`
+> dice que ese píxel «se pierde antes de interpolar» y la interpolación rellena el hueco con los vecinos. El tablero
+> lo marca como «cráter no medido» (`frontend/crater_no_medido.js`, campo `px_mir_hueco_crater`). Medido: de 16.482
+> records MODIS de `data/mirova_equivalent/` en main `e956bd923`, 1.146 traen el diagnóstico (pasadas del 2026-10-31
+> 12:35 al 2026-12-05 20:45 UTC) y 0 tienen `px_mir_invalido_crater > 0` o `px_mir_hueco_crater > 0`
+> (script `m702_hueco_modis.py` y salida `m702_salida.txt` de `experiments/_s213_audit/ve/`, rama `loop/activo`). No hay control positivo: el 0
+> dice que no ocurrió en esa ventana, no que no pierda alertas. Qué hace MIROVA con un píxel MODIS con las dos
+> bandas saturadas no lo dice el paper (SIN DATO). En VIIRS la vía no enmascara el píxel saturado (comentario de
+> `pipeline/mirova_v750_codigo.py`: «la vía no enmascara el píxel saturado»). Conservar el 65533 como cota inferior,
+> como el paper, toca `pipeline/` (A45): es la decisión 12 del acta `docs/ACTA_AUDITORIA_S213_2026-12-06.md`
+> (rama `loop/activo`), con recomendación «no por ahora».
 
 **El paper** (p. 3): descarta los DN inválidos "with the exception of the pixels with DN = 65 533" (saturación), que se conservan marcados.
 
@@ -3099,7 +3142,23 @@ su sustrato son 11 pasadas de rescate con 0 alertas de MIROVA, así que no hay n
 
 ---
 
-## D27: El día no existe: la Tabla 1 diurna (K1 = -0,6, C1 = 0,02, C2 = 15) está escrita y nunca se ejecuta. **DELIBERADA (MISSION: sólo noche), registrada S138 para que conste como divergencia literal** S138
+## D27: ⚠️ **S214 (A113, B-404 de la auditoría S213): SUPERADA en MODIS, vigente sólo en VIIRS. Producción procesa MODIS de día desde la decisión de Nicolás del 2026-11-21 (S193, `enable_daytime_modis: true`, ficha v1.71) con la rama diurna de la vía; VIIRS sigue sólo de noche (`enable_daytime_viirs: false`, D-10, issue #813)** · El día no existe: la Tabla 1 diurna (K1 = -0,6, C1 = 0,02, C2 = 15) está escrita y nunca se ejecuta. **DELIBERADA (MISSION: sólo noche), registrada S138 para que conste como divergencia literal** S138
+
+> ⚠️ **S214 (A113, 2026-12-06; hallazgo B-404 de la auditoría integral S213, CONFIRMADO por el verificador del
+> frente B, gravedad 2; `experiments/_s213_audit/vb/VEREDICTO.md` §3, rama `loop/activo`).** Ninguna de las marcas
+> de abajo registra el encendido del día en MODIS. `pipeline/profiles/mirova_equivalent.yaml` dice
+> `enable_daytime_modis: true`, con el comentario S193 que fecha la decisión de Nicolás el 2026-11-21 (A/B diurno
+> del PR #1084); cargado de verdad, `pipeline.profile` da `True` en `mirova_equivalent` y `False` en los otros cinco
+> perfiles (`vb_s7_salida.txt` de `experiments/_s213_audit/vb/`, rama `loop/activo`, bloque A). En los JSON de main `e956bd923` hay 776
+> pasadas MODIS con el Sol sobre el horizonte (cenit bajo 90°, todas con `dayflag` 1), 19 de ellas con VRP > 0: 11
+> que publicó el barrido de huecos del 2026-11-30 sobre pasadas del 2026-10-31 al 2026-11-14 (decisión 1 del acta
+> `docs/ACTA_AUDITORIA_S213_2026-12-06.md`, rama `loop/activo`) y 8 que llegaron por el NRT desde el 2026-11-22
+> (`vb_s1_salida.txt` y `vb_s2_salida.txt`). La rama diurna que corre es la del código de MIROVA (`dayflag` por el
+> cenit solar; lo que la vía decide fuera de ese código, en D36), no la Tabla 1 del título. La cita
+> `ENABLE_DAYTIME_MODIS = False` del final describe el estado anterior. Las dos caras latentes de la marca S151
+> (C2 diurno, compuertas previas) las da por cerradas el docstring de `pipeline/diurno.py` (S190, adenda V); el
+> verificador no las volvió a medir (SIN DATO). Para VIIRS D27 sigue vigente: `enable_daytime_viirs` en `false` en
+> los seis perfiles y 0 pasadas VIIRS de día en los datos.
 
 > ⚠️ **S158 R2** (docs/AUDIT_S158_R2.md, marca A113; `experiments/_s158_audit_r2/a113/INFORME.md` n 6): la rama diurna
 > de VIIRS 750 cableada en S151 (`pipeline/diurno.py`, una sola tabla para VIIRS 375 y 750) usa K1 = -0,6, que es la
