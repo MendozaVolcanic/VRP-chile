@@ -51,7 +51,10 @@ def test_c_claude_md_marca_las_dos_cifras_de_a119():
     i = src.index("**A119.")
     bloque = src[i:src.index("\n- **", i + 10)]
     assert "S151" in bloque and "Tupungatito en el denominador" in bloque
-    assert "dependen del OCR" in bloque and "5 hoy" in bloque
+    # S214 (auditoría integral S213, E-706): «5 hoy» no tenía fecha y el verificador midió 2 con la referencia del
+    # 2026-12-06; la regla dice ahora cada cifra con su fecha (el texto viejo está en docs/CLAUDE_HISTORIA.md, S214).
+    assert "dependen del OCR" in bloque and "5 al 2026-10-09" in bloque and "2 al 2026-12-06" in bloque
+    assert "5 hoy" not in bloque
 
 
 def perfiles_que_encienden(clave: str, perfiles_dir: Path = ROOT / "pipeline" / "profiles") -> list[str]:
