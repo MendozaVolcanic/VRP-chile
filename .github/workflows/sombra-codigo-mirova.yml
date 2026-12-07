@@ -84,11 +84,11 @@ jobs:
       - name: Install dependencies
         if: steps.plan.outputs.correr == 'true'
         run: |
-          pip install --upgrade pip
+          pip install --upgrade pip -c constraints-produccion.txt
           sudo apt-get install -y libhdf4-dev
-          pip install pyhdf
+          pip install pyhdf -c constraints-produccion.txt
           # pyproj: la via lo usa para pasar el granulo a la grilla UTM de MIROVA (remuestrear_grilla); el NRT no lo instala
-          pip install earthaccess numpy h5py scipy pyyaml pyproj
+          pip install earthaccess numpy h5py scipy pyyaml pyproj -c constraints-produccion.txt
 
       - name: Run VRP pipeline, perfil sombra_codigo_mirova
         id: correr
