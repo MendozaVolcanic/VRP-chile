@@ -569,6 +569,17 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
 
 ## 6. Bitácora (la más nueva arriba; una entrada por vuelta)
 
+### 2026-12-07 07:40 UTC (S214): main v1.179 (19 PR: celular, cola S213 §6, decisiones 2, 6, 8 y 10 del acta); acta S213 aprobada; #1217 a medias
+
+- Celular #1198 a #1200 (v1.163 a 1.165) mirados a 375 px en el sitio. Cola §6 completa: #1202, #1205, #1208, #1204,
+  #1206, #1209, #1203, #1207, #1210, #1211, cada uno con verificador limpio Sonnet effort high explícito.
+- Nicolás aprobó el acta S213 completa («Sí, apruébala», 2026-12-07). Hechas: 2 (#1212, Chillán diurno: no tocar
+  pipeline), 6 medida (#1213, espera a Nicolás), 8 (#1215), 10 (#1214 y secretos del par borrados). Abiertos y
+  verificados: #1217 (decisión 1, empujado con ficha v1.180, sin merge), #1219 (11), #1218 (5).
+- Verificado: #1161 (barrido 47733134738 por ventana), V1201-04, #1208 en producción (NRT 47727252699).
+- Limpieza de D: A y B (5,4 GB) con el sí de Nicolás; 5 sesiones archivadas. Dos reinicios del proceso sin pérdida.
+- Lecciones: `feedback_s214_lecciones.md`. Traspaso: `tasks/BLOQUE_ARRANQUE_S215.md`.
+
 ### 2026-12-06 14:50 UTC (S213): main v1.162 (#1197 R11FY-102, #1201 sync de MIROVA tras el NRT); auditoría integral terminada, acta con 16 decisiones
 
 - Retomar: ya de primer nivel; #1193 mergeado v1.160. C: en 3,9 GB y memoria comprometida al 97 % (58 procesos de Claude):
