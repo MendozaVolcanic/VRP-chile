@@ -2841,7 +2841,7 @@ D11) y A82 quedó rebajada también **por la vía espectral**: el «irreducible�
 agotados» valen sólo bajo banda 21 primaria y compuerta de 3 K (D21 y D22, abiertas). La frase de
 arriba no se tocó entonces; se conserva y se marca ahora.
 
-## D20: ⚠️ **S214 (A113, VE-01 de la auditoría S213): vigente también en producción. La vía MODIS calcula el NTI con la banda 31 (la hereda; ver la marca S214 del inicio del catálogo); estado: HALLAZGO chico y no medido (marca S146). El cálculo de S128 y S146 se hizo contra los umbrales de K; contra los de la vía no está medido** · El NTI de MODIS se calcula con la banda 31 (11,03 µm); Coppola 2016a y Wright 2002 usan la banda 32 (12,02 µm): **HALLAZGO, despreciable (cuantificado S128), registrado S135** ⚠️ **«despreciable» rebajado S146 a «chico y no medido»**
+## D20: ⚠️ **S214 (A113, VE-01 de la auditoría S213): vigente también en producción. La vía MODIS calcula el NTI con la banda 31 (la hereda; ver la marca S214 del inicio del catálogo); estado: HALLAZGO chico y no medido (marca S146). El cálculo de S128 y S146 se hizo contra los umbrales de K (C1 = 0,003, marca S146); contra los umbrales de la vía es SIN DATO: la auditoría S213 no lo midió** · El NTI de MODIS se calcula con la banda 31 (11,03 µm); Coppola 2016a y Wright 2002 usan la banda 32 (12,02 µm): **HALLAZGO, despreciable (cuantificado S128), registrado S135** ⚠️ **«despreciable» rebajado S146 a «chico y no medido»**
 
 > ⚠️ **S146** (`docs/AUDIT_S146.md` §3, verificador **V-11**, cálculo de Planck propio e
 > independiente). El cálculo de S128 se reproduce exacto (el corrimiento del NTI entre las dos

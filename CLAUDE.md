@@ -211,7 +211,7 @@ método: ese camino no corre desde #850 (D30). (historia: Reglas operacionales)
 - **A116.** Medir cuántos casos mueve un cambio, y que el instrumento puede dar ≠ 0.
 - **A117.** Perfil derivado vigilado por dirección (sólo pisos); el laboratorio ve menos en MODIS.
 - **A118.** Un flag de umbral o geometría llega a todos sus consumidores; la caja ROI1 NO CUMPLE (veto).
-- **A119.** Antes de usar los CSV de MIROVA, mirar desde cuándo sirve cada canal (`scripts/calidad_referencia_mirova.py`). S151: el «86 % en enero» era Tupungatito en el denominador; «0 alertas MODIS dependen del OCR» es falso: eran 5 al 2026-10-14 (`docs/audit_s150/meta/VERIFICADOR_DATOS.md` D5) y 2 al 2026-12-06 con la copia de `e956bd923` (auditoría S213, E-706); el número varía con el consolidado (A90).
+- **A119.** Antes de usar los CSV de MIROVA, mirar desde cuándo sirve cada canal (`scripts/calidad_referencia_mirova.py`). S151: el «86 % en enero» era Tupungatito en el denominador; «0 alertas MODIS dependen del OCR» es falso: eran 5 al 2026-10-09 (medición de S150, `docs/audit_s150/meta/VERIFICADOR_DATOS.md` D5, escrita aquí el 2026-10-14) y 2 al 2026-12-06 con la copia de `e956bd923` (auditoría S213, E-706); el número varía con el consolidado (A90).
 
 ## Explicar como geólogo, no como programador
 
