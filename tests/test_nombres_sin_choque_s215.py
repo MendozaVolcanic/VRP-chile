@@ -88,7 +88,9 @@ def test_la_serie_sigue_llegando_a_la_tarjeta_con_el_nombre_nuevo(clave, nombre)
     claves = [k for k, d in vista.items() if d == nombre]
     assert claves == [clave]
     for carpeta in ("sombra_34", "historia_34"):
-        datos = json.loads((REPO / "data" / carpeta / f"{clave}.json").read_text(encoding="utf-8"))
+        ruta = REPO / "data" / carpeta / f"{clave}.json"
+        assert ruta.is_file(), ruta
+        datos = json.loads(ruta.read_text(encoding="utf-8"))
         assert len(datos["records"]) > 100, (carpeta, clave)
     for wf in ("sombra-34.yml", "barrido-huecos.yml"):
         assert re.search(r"\b%s\b" % clave, (REPO / ".github" / "workflows" / wf).read_text(encoding="utf-8")), wf
