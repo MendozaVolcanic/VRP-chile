@@ -73,8 +73,9 @@ PDFs en `documentacion/` (el Vault tiene notas, no PDFs: A35); source of truth
 - **Divergencias**: D21 (banda 22 primaria y 21 donde la 22 satura; en la guardia, `enable_modis_b22_primary: true`),
   D22 (compuerta `bt > t_bg + 3 K`, encendida), GAP #A (guard `tests/test_guard_gap_a_pool_musigma_s128.py`;
   `ENABLE_TEST1_K1_RETIRE_FROM_HOT_MASK` en `False`). «No quedan gaps de fidelidad literal» es FALSO.
-- MIR sólo nocturno. Bandas: MODIS 21/22 + 31; VIIRS I04/I05; M13/M15. Constantes exactas del paper y cita en
-  todo cambio metodológico. Si dudas de un método, dilo; nunca adivines.
+- MIR nocturno en VIIRS; MODIS también de día desde el 2026-11-21 (D27), con las constantes diurnas del .m. Bandas:
+  MODIS 21/22 + 31; VIIRS I04/I05; M13/M15. Constantes exactas del paper y cita en todo cambio metodológico. Si
+  dudas de un método, dilo; nunca adivines.
 
 ## Reglas geométricas S14 (MIROVA-equivalent) (historia: Reglas geométricas)
 
