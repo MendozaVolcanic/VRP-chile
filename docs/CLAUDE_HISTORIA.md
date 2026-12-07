@@ -2504,3 +2504,16 @@ Estado entre sesiones → memoria. No re-leer archivos sin cambios.
 5. `docs/SESSION_INDEX_CONSOLIDATED_S80.md`: ancla histórica S1-S80.
 
 6. `docs/SINTOMAS.md` (S157): antes de proponer una palanca, leer el síntoma.
+
+## S214, 2026-12-06: texto que salió del CLAUDE.md por la auditoría integral S213
+
+> **Qué es.** Hallazgo E-706 de la auditoría integral S213 (CONFIRMADO por el verificador del frente E, gravedad 1;
+> `experiments/_s213_audit/ve/VEREDICTO.md`, rama `loop/activo`): la regla A119 decía «son 5 hoy» sobre una medición
+> de S150 y S151, sin fecha ni ventana. El verificador midió 2 con la copia de la referencia de main `e956bd923`
+> (script `m706_ocr_modis.py` y salida `m706_salida.txt` de `experiments/_s213_audit/ve/`, rama `loop/activo`: Láscar 2026-05-05 19:30 y Nevados de
+> Chillán 2026-10-30 07:15). El `CLAUDE.md` dice ahora las dos cifras con su fecha; este es su texto anterior, al
+> commit `49bc22106` de main.
+
+### Reglas operacionales A1 a A119 (estado vigente)
+
+- **A119.** Antes de usar los CSV de MIROVA, mirar desde cuándo sirve cada canal (`scripts/calidad_referencia_mirova.py`). S151: el «86 % en enero» era Tupungatito en el denominador; «0 alertas MODIS dependen del OCR» es falso, son 5 hoy.

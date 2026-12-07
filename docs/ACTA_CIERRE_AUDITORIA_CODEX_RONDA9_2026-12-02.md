@@ -5,7 +5,10 @@ Aprobada por Nicolás Mendoza el 2026-12-02, en el chat de la sesión S209 («S�
 limpio. La ronda 9 tuvo un solo frente y no hizo cierre informado aparte: esta acta lo reemplaza. Las decisiones de la
 tabla «Acta», que eran propuestas, quedan aprobadas con ella; en particular la decisión 1 (aplicar la línea de
 R9FW-102 en `pipeline/fetch.py`, que revierte en parte H2 de S203) queda autorizada para la próxima sesión. La
-decisión 3 ya está hecha: #1178 (ficha v1.145).
+decisión 3 ya está hecha: #1178 (ficha v1.145). [Nota del 2026-12-06 (S214; auditoría integral S213, hallazgo E-708
+confirmado y VE-02 de su verificador): las decisiones 1, 2 y 4 se hicieron el 2026-12-03 (#1179 y #1180) y las
+filas de R9FW-102, R9FW-113 y R9FW-103 decían ABIERTA; se marcan en su lugar, con el texto viejo conservado, como se
+hizo en el acta de la ronda 8 con #1177.]
 
 ## Por qué existe este documento
 
@@ -56,9 +59,9 @@ en `pipeline/fetch.py` (bloque de `_completar_con_lance`, hoy l. 1338): no devol
 
 | ID | Qué | Estado | Dónde |
 |---|---|---|---|
-| R9FW-102 (g3) | Standard parcial bloquea LANCE con CMR congelado, sin falla | ABIERTA, arreglo de una línea que espera a Nicolás | `pipeline/fetch.py`, `_completar_con_lance` |
-| R9FW-113 | el acta de la ronda 7 promete falla y recuperación para H2 | ABIERTA, documental | acta r7, decisión 2 |
-| R9FW-103 | un día cerrado por `--solo-sin-record` oculta fallas posteriores | ABIERTA, arreglo propuesto | `scripts/cobertura_publicada.py` (saltar el día cerrado sólo si la corrida nueva no trae fallas) |
+| R9FW-102 (g3) | Standard parcial bloquea LANCE con CMR congelado, sin falla | [2026-12-03: CORREGIDA, #1179 (S210), comentario R9FW-102 en `_completar_con_lance` y `tests/test_r9fw102_estandar_congelado_s210.py`] ABIERTA, arreglo de una línea que espera a Nicolás | `pipeline/fetch.py`, `_completar_con_lance` |
+| R9FW-113 | el acta de la ronda 7 promete falla y recuperación para H2 | [2026-12-03: CORREGIDA, nota fechada bajo el acta de la ronda 7 (`docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA7_2026-12-01.md`), en el PR de R9FW-102] ABIERTA, documental | acta r7, decisión 2 |
+| R9FW-103 | un día cerrado por `--solo-sin-record` oculta fallas posteriores | [2026-12-03: CORREGIDA, #1180 (S210), comentario R9FW-103 en `scripts/cobertura_publicada.py` y `tests/test_r9fw103_dia_cerrado_s210.py`] ABIERTA, arreglo propuesto | `scripts/cobertura_publicada.py` (saltar el día cerrado sólo si la corrida nueva no trae fallas) |
 | R9FW-110 | el umbral del sol que separa noche y crepúsculo sobrevive 316 pruebas | ABIERTA, brecha de pruebas | a -12° se perderían 99 pasadas del mes y 5 alertas de MIROVA (Aqua en Chillán, 08:25 a 08:55 UTC) |
 | R9FW-107 | un ítem ilegible de LANCE queda como catálogo vacío sin falla | ABIERTA sin dueño | `pipeline/lance_respaldo.py` |
 | R9FW-108 | la vigilancia por plataforma no ve una pérdida parcial por volcán | ABIERTA, límite de alcance | `scripts/vigilar_plataformas.py` |
@@ -73,10 +76,10 @@ entregando porque cuenta records anteriores al cese.
 
 | # | Decisión | Propuesta | Responsable, costo, límite y revisión |
 |---|---|---|---|
-| 1 | R9FW-102 | **aplicar la línea**: con el catálogo congelado, un Standard a medias no bloquea LANCE | sesión del loop tras el sí de Nicolás; prueba que falle antes y verificador limpio; costo: una consulta de salud de CMR más por día con Standard a medias |
-| 2 | R9FW-113 | corregir la decisión 2 del acta de la ronda 7 con una nota fechada (el texto viejo se conserva) | sesión del loop, junto con la decisión 1 |
+| 1 | R9FW-102 | [2026-12-03: **hecho**, #1179] **aplicar la línea**: con el catálogo congelado, un Standard a medias no bloquea LANCE | sesión del loop tras el sí de Nicolás; prueba que falle antes y verificador limpio; costo: una consulta de salud de CMR más por día con Standard a medias |
+| 2 | R9FW-113 | [2026-12-03: **hecho**, nota en el acta de la ronda 7, en el PR de #1179] corregir la decisión 2 del acta de la ronda 7 con una nota fechada (el texto viejo se conserva) | sesión del loop, junto con la decisión 1 |
 | 3 | R9FW-110 | **hecho**: #1178 (v1.145), la prueba falla con -6° y -12° | sesión del loop; sólo pruebas |
-| 4 | R9FW-103 | aplicar el arreglo de `cobertura_publicada.py` con prueba | sesión del loop; verificador limpio |
+| 4 | R9FW-103 | [2026-12-03: **hecho**, #1180] aplicar el arreglo de `cobertura_publicada.py` con prueba | sesión del loop; verificador limpio |
 | 5 | R9FW-107, 108, 109, 111 y las de gravedad 1 | deuda declarada; R9FW-109 se revisa si la sombra salta un día | próxima ronda que toque la búsqueda |
 | 6 | Ronda 9 | terminada al aprobar estas decisiones | Nicolás aprueba |
 
