@@ -23,7 +23,9 @@ tests/test_mirova_confirmo_misma_pasada_s175.py):
 3. una RUTINA de `pasadas_tabla` cuenta como cubierta (MIROVA la miró: «sin publicación» es cierto);
 4. una pasada confirmada nunca es pendiente;
 5. sin `pasadas_tabla`: corte en `generated_at`; sin nada: texto de siempre;
-6. la tarjeta y la columna MIROVA de la tabla NRT usan los tres estados; loadVolcano y la historia completa marcan.
+6. la tarjeta y la columna MIROVA de la tabla NRT usan los tres estados (filaMirovaTarjeta y celdaMirovaTabla, corridas
+   en node); loadVolcano y la historia completa marcan;
+7. el sondeo de 5 min redibuja cuando sólo cambió la copia de MIROVA (mirovaGenerado en la firma).
 
 LAS DOS PREGUNTAS DEL INSTRUMENTO. (1) Contra origin/main la función no existe y la tarjeta sólo tiene dos estados:
 todas caen (salida roja en D:/vrp-trabajo/temporales/s215/s215-tablero/). (2) Nulo: con la referencia cubriendo cada
@@ -152,16 +154,12 @@ def test_sin_pasadas_tabla_corta_en_generated_at_y_sin_nada_no_marca():
 
 
 def test_la_tarjeta_y_la_tabla_tienen_tres_estados():
+    """Los textos existen y latestDetection pasa el estado; la conducta de los tres estados la vigila
+    test_tres_estados_en_la_tarjeta_y_en_la_tabla_conducta (más abajo), que corre las funciones."""
     src = open(HTML, encoding="utf-8").read()
     assert '"la referencia de MIROVA aún no llega a esta pasada"' in src
     assert '"sin publicación de MIROVA en esta pasada"' in src          # el texto de siempre se queda
-    i = src.index('"la referencia de MIROVA aún no llega a esta pasada"')
-    assert "det.mirovaPendiente" in src[i - 400:i + 200], "la tarjeta no mira el estado pendiente"
     assert re.search(r"mirovaPendiente:\s*!!r\._mirova_pendiente", src), "latestDetection no pasa el estado a la tarjeta"
-    j = src.index("const tdMir = el(\"td\");")
-    tramo = src[j:j + 1800]
-    assert "const pendRef = !conf && !!det.record._mirova_pendiente;" in tramo, "la columna MIROVA no mira el estado"
-    assert 'if (pendRef) tdMir.textContent = "…";' in tramo and "pendRef ? textoReferenciaPendiente(" in tramo
 
 
 def test_se_marca_al_cargar_y_en_la_historia_completa():
@@ -176,3 +174,139 @@ def test_no_corre_las_lineas_citadas_por_g8():
     """index.html:1834 (isValidDetection) lo vigila tests/test_guard_declarado_vs_efectivo_s131.py: lo de arriba no
     cambió de número de línea."""
     assert "isValidDetection" in open(HTML, encoding="utf-8").read().splitlines()[1833]
+
+
+# ── S215, cambios del verificador (s215-tablero2) ───────────────────────────────────────────────────────────────────
+# POR QUÉ. El verificador limpio del PR #1224 mostró que `test_la_tarjeta_y_la_tabla_tienen_tres_estados` buscaba
+# subcadenas: invertir la condición en la tarjeta (`!det.mirovaPendiente ? ...`, mutante R8) o en la tabla (`!pendRef ?
+# ...`, R9) dejaba todo verde, y el texto de la hora del horizonte no tenía prueba (R13). La fila de la tarjeta y la celda
+# de la tabla viven ahora en dos funciones (filaMirovaTarjeta, celdaMirovaTabla) que estas pruebas corren con un `el` de
+# mentira y miran el texto y el title de los tres estados. Además, el sondeo de 5 min redibuja cuando sólo cambió la
+# copia de MIROVA (mirovaGenerado en la firma): antes, «aún no llega» quedaba hasta el próximo NRT o hasta recargar.
+
+def _funcion(src, cabecera):
+    """El texto de la función (o flecha) que empieza en `cabecera` hasta su llave de cierre; salta cadenas y
+    comentarios de línea."""
+    i = src.index(cabecera)
+    k, n, prof = src.index("{", i), len(src), 0
+    while k < n:
+        c = src[k]
+        if c in "\"'`":
+            k += 1
+            while k < n and src[k] != c:
+                k += 2 if src[k] == "\\" else 1
+        elif src.startswith("//", k):
+            k = src.index("\n", k)
+            continue
+        elif c == "{":
+            prof += 1
+        elif c == "}":
+            prof -= 1
+            if prof == 0:
+                return src[i:k + 1]
+        k += 1
+    raise AssertionError("no cierra: " + cabecera)
+
+
+_EL = r"""
+function el(tag, cls) { return { tag, className: cls || '', textContent: '', title: '', style: {} }; }
+"""
+
+
+def _estados(casos):
+    src = open(HTML, encoding="utf-8").read()
+    fns = "\n".join(_funcion(src, "function " + f + "(") for f in
+                    ("textoReferenciaPendiente", "filaMirovaTarjeta", "celdaMirovaTabla"))
+    js = ("'use strict';\n" + _EL + "function textoDistanciaMirova(r, d) { return 'a 1,0 km'; }\n" + fns + "\n"
+          "const casos = JSON.parse(require('fs').readFileSync(0, 'utf8'));\n"
+          "console.log(JSON.stringify(casos.map(c => { const f = filaMirovaTarjeta(c.det), t = celdaMirovaTabla(c.rec);"
+          " return { tarjeta: f.textContent, tarjetaTitle: f.title, clase: f.className, celda: t.textContent, celdaTitle: t.title }; })));")
+    r = subprocess.run(["node", "-e", js], input=json.dumps(casos), capture_output=True, text=True, encoding="utf-8",
+                       timeout=120)
+    assert r.returncode == 0, r.stderr
+    return json.loads(r.stdout)
+
+
+H0524 = _ms("2026-12-07 05:24")
+
+
+def test_tres_estados_en_la_tarjeta_y_en_la_tabla_conducta():
+    conf, pend, sin = _estados([
+        {"det": {"mirova": True, "mirovaPendiente": False}, "rec": {"_mirova_confirmed": True, "_mirova_dist_km": 1.0}},
+        {"det": {"mirova": False, "mirovaPendiente": True, "mirovaHorizonteMs": H0524},
+         "rec": {"_mirova_confirmed": False, "_mirova_pendiente": True, "_mirova_horizonte_ms": H0524}},
+        {"det": {"mirova": False, "mirovaPendiente": False}, "rec": {"_mirova_confirmed": False, "_mirova_pendiente": False}},
+    ])
+    assert conf["tarjeta"] == "▲ MIROVA publicó en esta pasada" and conf["celda"] == "▲", conf
+    assert "MIROVA publicó" in conf["tarjetaTitle"] and "MIROVA publicó alerta" in conf["celdaTitle"], conf
+    assert pend["tarjeta"] == "la referencia de MIROVA aún no llega a esta pasada" and pend["celda"] == "…", pend
+    assert pend["tarjetaTitle"].startswith("La referencia de MIROVA aún no llega") and pend["celdaTitle"] == pend["tarjetaTitle"]
+    assert sin["tarjeta"] == "sin publicación de MIROVA en esta pasada" and sin["celda"] == "—", sin
+    assert sin["tarjetaTitle"].startswith("Sin alerta de MIROVA") and sin["celdaTitle"].startswith("Sin alerta de MIROVA")
+    assert [x["clase"] for x in (conf, pend, sin)] == ["vc-mirova is-conf", "vc-mirova is-solo", "vc-mirova is-solo"]
+
+
+def test_una_confirmada_con_marca_pendiente_vieja_dice_publico():
+    """Si un record trae las dos marcas (no debería: marcarReferenciaPendiente salta las confirmadas), manda la
+    confirmación en las dos vistas."""
+    r = _estados([{"det": {"mirova": True, "mirovaPendiente": True, "mirovaHorizonteMs": H0524},
+                   "rec": {"_mirova_confirmed": True, "_mirova_pendiente": True, "_mirova_horizonte_ms": H0524}}])[0]
+    assert r["tarjeta"] == "▲ MIROVA publicó en esta pasada" and r["celda"] == "▲", r
+
+
+def test_texto_del_horizonte_da_la_hora_y_no_promete_3_h():
+    """R13: el title dice hasta qué pasada llega la copia, al minuto UTC. Y la latencia: el 7-dic a las 09:15 la copia
+    no traía la pasada Aqua del 6-dic 21:20 de Puyehue (12 h); la mediana medida es 1,94 h MODIS y 3,00 h VIIRS, con
+    máximos de 12 y 13 h (experiments/_s213_audit/va/s302_latencia_referencia_salida.txt). El texto no puede
+    insinuar que a las 3 h ya debería estar."""
+    src = open(HTML, encoding="utf-8").read()
+    js = ("'use strict';\n" + _funcion(src, "function textoReferenciaPendiente(") +
+          "\nconsole.log(JSON.stringify([textoReferenciaPendiente(" + str(H0524) + "), textoReferenciaPendiente(null)]));")
+    r = subprocess.run(["node", "-e", js], capture_output=True, text=True, encoding="utf-8", timeout=60)
+    assert r.returncode == 0, r.stderr
+    con, sin = json.loads(r.stdout)
+    assert "lista pasadas de este sensor hasta el 2026-12-07 05:24 UTC" in con, con
+    assert "es anterior a esta pasada" in sin and "UTC" not in sin.split(".")[0], sin
+    for t in (con, sin):
+        assert "no se sabe si MIROVA" in t, t
+        assert "13 h" in t, "debe decir que a veces tarda mucho más que la mediana"
+        assert "unas 3 h de atraso" not in t, t
+
+
+def test_la_tarjeta_y_la_tabla_usan_esas_funciones():
+    src = open(HTML, encoding="utf-8").read()
+    assert "if (det) box.appendChild(filaMirovaTarjeta(det));" in _funcion(src, "function filasUltimaLectura(")
+    assert re.search(r"row\.append\(tdDate, tdVolc, tdVrp, celdaMirovaTabla\(det\.record\), tdSensor\)",
+                     _funcion(src, "function buildNRTTable(")), "la tabla NRT no usa celdaMirovaTabla"
+
+
+# El sondeo de 5 min (setInterval de init en index.html), corrido de verdad: entre dos lecturas sólo cambia la copia de
+# MIROVA (generated_at); debe redibujar las tarjetas y la tabla. Control: si no cambia nada, no redibuja (repinta la
+# cobertura, como antes).
+def _sondeo(cambia_copia):
+    src = open(HTML, encoding="utf-8").read()
+    i = src.index("const firma = v =>")
+    j = src.rindex("setInterval(async () => {", 0, i)
+    k = src.index("async () => {", j)
+    cuerpo = _funcion(src[k:], "async () => {")
+    js = ("'use strict';\n"
+          "const VOLCANOES = [{ name: 'Chillan' }, { name: 'Lascar' }];\n"
+          "const allData = { Chillan: { updated: 'u1', mirovaGenerado: '2026-12-07T07:27:56Z', falla: null },"
+          " Lascar: { updated: 'u1', mirovaGenerado: '2026-12-07T07:27:56Z', falla: null } };\n"
+          "const CAMBIA = " + ("true" if cambia_copia else "false") + ";\n"
+          "async function loadVolcano(v) { if (CAMBIA && v.name === 'Chillan') allData[v.name] = Object.assign({}, allData[v.name], { mirovaGenerado: '2026-12-07T12:43:00Z' }); }\n"
+          "let _fullHistoryLoaded = false; const llamadas = [];\n"
+          "function textoFallaCarga() { return ''; } function _updateRefreshTimestamp() {}\n"
+          "for (const f of ['buildAlertSummary', 'buildCards', 'buildOverviewMap', 'buildNRTTable', 'renderDetail']) global[f] = () => llamadas.push(f);\n"
+          "global.CoberturaTablero = { repintar: () => llamadas.push('repintar') };\n"
+          "global.document = { getElementById: () => null };\n"
+          "const tic = " + cuerpo + ";\n"
+          "tic().then(() => console.log(JSON.stringify(llamadas)));")
+    r = subprocess.run(["node", "-e", js], capture_output=True, text=True, encoding="utf-8", timeout=60)
+    assert r.returncode == 0, r.stderr
+    return json.loads(r.stdout)
+
+
+def test_el_sondeo_redibuja_cuando_solo_cambio_la_copia_de_mirova():
+    assert "buildCards" in _sondeo(True) and "buildNRTTable" in _sondeo(True)
+    assert _sondeo(False) == ["repintar"]
