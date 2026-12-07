@@ -15,7 +15,7 @@
 """F50/S77 — Helper compartida para el cap D9 sobre vrp_mw scene-wide.
 
 Bug F50 (PR #185): el cap `PATH_D_ONLY_CAP_MW` se aplicaba SOLO al
-`primary_cluster.vrp_mw` en los 3 procesadores (process_modis.py:802+:1017,
+`primary_cluster.vrp_mw` en los 3 procesadores (process_modis.py:1360+:1613,
 simétricos VIIRS) pero NO al `vrp_mw = sum(per_pixel_vrp_mw)` scene-wide.
 En condiciones de cirrus extendido (`_path_d_cap_active=True`) la suma
 scene-wide alcanzaba 80-510 MW mientras el cluster summit era 0.6-5 MW.
