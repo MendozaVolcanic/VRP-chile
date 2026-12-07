@@ -3125,7 +3125,10 @@ function buildCards() {
     if (craterEl) card.appendChild(craterEl);
     const fondoEl = det ? marcaFondoNoEstimado("vc-crater-no-medido", det.rec) : null;   // R3F3-V101: la detección de la tarjeta suma alertados sin fondo
     if (fondoEl) card.appendChild(fondoEl);
-    if (typeof CoberturaTablero !== "undefined" && !esPreliminar(v)) { const cobEl = el("div", "vc-no-medido"); card.appendChild(cobEl); CoberturaTablero.pintar(cobEl, v.name, { ventanaMs: 48 * 3600000, prefijo: "En 48 h," }); }   // S199 (F6-112): pasadas no medidas (NASA caída, descarga o lectura fallida); sólo display
+    // S214 (auditoría S213, F-805): también los preliminares. POR QUÉ: con `!esPreliminar(v)` una pasada no medida de los
+    // 42 se veía como noche sin anomalía; S180 pidió la misma funcionalidad para todos. Su archivo lo escribe
+    // .github/workflows/cobertura-sombra-34.yml al terminar cada corrida de la sombra.
+    if (typeof CoberturaTablero !== "undefined") { const cobEl = el("div", "vc-no-medido"); card.appendChild(cobEl); CoberturaTablero.pintar(cobEl, v.name, { ventanaMs: 48 * 3600000, prefijo: "En 48 h,", reintento: esPreliminar(v) ? CoberturaTablero.REINTENTO_SOMBRA : null }); }   // S199 (F6-112): pasadas no medidas (NASA caída, descarga o lectura fallida); sólo display
     card.appendChild(mon);
 
     // S180: minigráfico del período (como mosaico.html), sólo si el volcán tiene datos en este tablero.
@@ -3335,7 +3338,10 @@ function renderDetail() {
   const dt = el("div", "detail-title"); dt.textContent = v.display;
   const badge = el("span", "alert-badge " + level.cls);
   // S131 A2: rótulo de la ventana; S153: sale del período elegido (antes decía «30 d» con cualquier período)
-  badge.textContent = level.label + " · máx " + Periodo.rotuloCorto(currentPeriodo);
+  // S214 (auditoría S213, A-303 y VA-01): mismo rótulo que la tarjeta (rotuloNivel). POR QUÉ: con el nivel cero el
+  // encabezado decía «Sin datos» a un volcán con pasadas medidas, y la tarjeta de al lado «Sin anomalía». La pasada que
+  // cuenta es la del sensor y el período que se miran: «Sin anomalía» sólo si ESA vista tiene una pasada de las últimas 48 h.
+  badge.textContent = rotuloNivel(level, lastEventTime(filtered)) + " · máx " + Periodo.rotuloCorto(currentPeriodo);
   badge.title = "Nivel del MÁXIMO del período (" + Periodo.rotulo(currentPeriodo) + "). La tarjeta muestra la última detección publicada (48 h), que puede ser de una pasada anterior a la última.";   // S192 (F5-114): antes decía «la última pasada»
   // S180: región y enlace directo a la página de MIROVA del mismo volcán y sensor (volcano_id = GVP, comprobado).
   const tWrap = el("div");
@@ -3636,7 +3642,8 @@ function renderDetail() {
   bAnom.addEventListener("click", () => { if (tablaTodasPasadas) { tablaTodasPasadas = false; renderDetail(); } });
   tTitle.append(tTxt, bTodas, bAnom);
   dp.appendChild(tTitle);
-  if (typeof CoberturaTablero !== "undefined" && !esPreliminar(v)) { const cobHost = el("div", "cobertura-detalle"); dp.appendChild(cobHost); const [c0, c1] = Periodo.intervalo(currentPeriodo, Date.now()); CoberturaTablero.pintar(cobHost, v.name, { modo: "lista", desdeMs: c0, hastaMs: c1, filtro: p => detailSensor === "COMB" || sensorGroup(p) === detailSensor, prefijo: "No medido en el período" }); }   // S199 (F6-112): la tabla sólo lista lo que se midió; esto dice lo que no (sólo display)
+  // S214 (F-805): la lista de lo no medido, también para los preliminares (ver la tarjeta).
+  if (typeof CoberturaTablero !== "undefined") { const cobHost = el("div", "cobertura-detalle"); dp.appendChild(cobHost); const [c0, c1] = Periodo.intervalo(currentPeriodo, Date.now()); CoberturaTablero.pintar(cobHost, v.name, { modo: "lista", desdeMs: c0, hastaMs: c1, filtro: p => detailSensor === "COMB" || sensorGroup(p) === detailSensor, prefijo: "No medido en el período", reintento: esPreliminar(v) ? CoberturaTablero.REINTENTO_SOMBRA : null }); }   // S199 (F6-112): la tabla sólo lista lo que se midió; esto dice lo que no (sólo display)
 
   const tbl = el("table","events-table");
   const thead = el("thead");
@@ -5636,9 +5643,11 @@ function buildOverviewMap() {
     const dcLine = (dc.summit + dc.far > 0)
       ? `<br><span style="color:#f44336">🎯 ${dc.summit}</span> · <span style="color:#7a8fa6">📍 ${dc.far}</span> <small style="color:#556" title="Fijo ${CARD_COUNT_WINDOW_DAYS} días intencional">(${CARD_COUNT_WINDOW_DAYS}d)</small>`
       : "";
+    // S214 (auditoría S213, A-303 y VA-01): el popup usa el rótulo de la tarjeta (rotuloNivel). POR QUÉ: decía «Sin
+    // datos» a 47 de 53 volcanes con una pasada medida en 48 h. Sólo cambia el rótulo; color y tamaño siguen al nivel.
     marker.bindPopup(
       "<b>" + v.display + "</b><br>" +
-      lv.label + (vrp > 0 ? " \u2014 " + vrp.toFixed(2) + " MW" : "") + "<br>" +
+      rotuloNivel(lv, lastEventTime(d.records)) + (vrp > 0 ? " \u2014 " + vrp.toFixed(2) + " MW" : "") + "<br>" +
       "<small>" + v.region + "</small>" + dcLine
     );
 
