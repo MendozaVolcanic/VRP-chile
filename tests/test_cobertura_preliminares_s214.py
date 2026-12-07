@@ -220,6 +220,14 @@ def test_workflow_publica_con_el_script_y_sube_cada_archivo():
     assert "python scripts/cobertura_sombra_34.py" in run
     commit = pasos["Commit de la cobertura"]["run"]
     assert 'git add "data/cobertura/$V.json"' in commit
+    # Verificador limpio de #1207 (M17): la lista que escribe el script es la que lee el commit. Con nombres distintos el
+    # workflow no publicaría nada y quedaría verde.
+    escrita = re.findall(r"--lista\s+(\S+)", run)
+    leida = re.findall(r"done\s*<\s*(\S+)", commit)
+    assert len(escrita) == 1 and len(leida) == 1 and escrita == leida, (escrita, leida)
+    # M6 y M7 del mismo verificador: el commit corre aunque el script falle en un volcán, y el rebase no se traba.
+    assert pasos["Commit de la cobertura"]["if"] == "${{ !cancelled() && steps.bajar.outcome == 'success' }}"
+    assert "git pull --rebase -X theirs origin main" in commit
     assert "git pull --rebase" in commit and "for attempt in" in commit   # G4: reintento propio
     assert "data/sombra_34" not in commit and "mirova_equivalent" not in commit
 
