@@ -34,7 +34,7 @@ Environment variables required (set in .env or GitHub secrets):
     EARTHDATA_PASSWORD
 """
 
-import argparse
+import argparse; import contextlib  # S214: contextlib para el corte del día del barrido
 import math
 import os
 
@@ -717,6 +717,15 @@ def main():
         parser.error("--omitir-repetidos no se combina con --overwrite: reprocesar pide volver a bajar")
     if args.solo_sin_record and args.overwrite:
         parser.error("--solo-sin-record no se combina con --overwrite")
+    if args.solo_sin_record:
+        # S214 (decisión 1 del acta S213): el barrido no rellena el día de un sensor sin fecha de encendido registrada.
+        # Se importa aquí, sólo en el barrido, para que el NRT y los arneses que copian run_pipeline.py no dependan de él.
+        from scripts import corte_dia_barrido
+        for sensor in corte_dia_barrido.avisos_sin_fecha({"MODIS": vrp_profile.ENABLE_DAYTIME_MODIS,
+                                                          "VIIRS": vrp_profile.ENABLE_DAYTIME_VIIRS},
+                                                         vrp_profile.PROFILE_NAME):
+            print(f"::warning::el perfil {vrp_profile.PROFILE_NAME} procesa {sensor} de día, pero el barrido no rellena "
+                  f"su día: falta su fecha de encendido en scripts/corte_dia_barrido.py (DIA_DESDE)")
 
     print(f"=== {vrp_profile.describe()} ===")
 
@@ -793,8 +802,12 @@ def main():
             # timeout transitorio del día 1 silenciaba todos los días restantes
             # de un reproceso multi-día (backfill).
             fetch.reset_transient_breakers()
-            process_date(volcano, date, nighttime_only=nighttime_only,
-                        skip_noaa20=args.skip_noaa20, overwrite=args.overwrite)
+            # S214 (decisión 1 del acta S213, VB-03): en el barrido de huecos, el día de un sensor sólo se baja desde
+            # la fecha en que ese sensor empezó a procesar de día (scripts/corte_dia_barrido.py). Fuera del barrido,
+            # nada cambia. Prueba: tests/test_corte_dia_barrido_s214.py.
+            with (corte_dia_barrido.aplicar(date) if args.solo_sin_record else contextlib.nullcontext()):
+                process_date(volcano, date, nighttime_only=nighttime_only,
+                            skip_noaa20=args.skip_noaa20, overwrite=args.overwrite)
         if args.miniaturas:
             # S184: al terminar el volcán, con el store ya guardado. POR QUÉ aquí: el NRT procesa 8 días por corrida,
             # más que las 10 últimas pasadas (~3,4 noches), así que la corrida trae casi todas las imágenes; las que
