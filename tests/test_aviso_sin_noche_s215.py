@@ -290,3 +290,199 @@ def test_no_reintroduce_el_aviso_de_cese_de_s178():
         txt = (FRONT / vista).read_text(encoding="utf-8")
         assert "insertarAviso(" not in txt, vista
     assert "raiz.CesePlataformas = CesePlataformas;" in CESE.read_text(encoding="utf-8")
+
+
+# ── S215, cambios del verificador (s215-tablero2) ───────────────────────────────────────────────────────────────────
+# POR QUÉ. El verificador limpio del PR #1222 mostró que las pruebas de cableado buscaban subcadenas: invertir el filtro
+# de index.html a `esPreliminar(v)` (mutante S15) apagaba el aviso en producción con todo verde, y lo mismo quitar la
+# llamada de la carga o del refresco de mosaico (S16, S17) o ignorar los ceses por defecto (S18). Estas pruebas corren
+# el código de cada vista (extraído del HTML tal cual) con un DOM de mentira y miran si la línea aparece con datos que
+# la disparan y no aparece con datos que no. También fijan la frontera «exactamente la mitad» (S2) y el mínimo de
+# volcanes juzgados (con 1 archivo leído de 11 no puede decir «1 de 1 volcanes Tier A»).
+
+def _funcion_js(txt, cabecera):
+    """El texto de la función que empieza en `cabecera` hasta su llave de cierre (salta cadenas y comentarios)."""
+    i = txt.index(cabecera)
+    j = txt.index("{", i)
+    prof, k, n = 0, j, len(txt)
+    while k < n:
+        c = txt[k]
+        if c in "\"'`":
+            k += 1
+            while k < n and txt[k] != c:
+                k += 2 if txt[k] == "\\" else 1
+        elif txt.startswith("//", k):
+            k = txt.index("\n", k)
+            continue
+        elif c == "{":
+            prof += 1
+        elif c == "}":
+            prof -= 1
+            if prof == 0:
+                return txt[i:k + 1]
+        k += 1
+    raise AssertionError("no cierra: " + cabecera)
+
+
+DOM = r"""
+global.window = global;
+global.CesePlataformas = require(DATOS_CESE);
+const C = require(DATOS_MODULO);
+global.CoberturaTablero = C;
+const hijos = [];
+function el(tag) { return { tag, id: '', style: {}, attrs: {}, title: '', _t: '', children: [], parentNode: null,
+  setAttribute(k, v) { this.attrs[k] = v; }, appendChild(c) { this.children.push(c); c.parentNode = this; return c; },
+  set textContent(v) { this._t = String(v); this.children = []; }, get textContent() { return this._t + this.children.map(c => c.textContent).join(''); } }; }
+const header = el('header'), body = el('body'), otros = {};
+body.insertBefore = (n, ref) => { const i = ref == null ? hijos.length : hijos.indexOf(ref); hijos.splice(i < 0 ? 0 : i, 0, n); n.parentNode = body; };
+header.parentNode = body; hijos.push(header);
+Object.defineProperty(header, 'nextSibling', { get() { return hijos[hijos.indexOf(header) + 1] || null; } });
+global.document = { body, createElement: el, querySelector: s => (s === 'header' ? header : null),
+  getElementById: id => hijos.find(h => h.id === id) || (id === 'aviso-sin-noche' ? null : (otros[id] || (otros[id] = el('div')))) };
+const COBS = {};
+global.fetch = async (u) => { const n = decodeURIComponent(String(u).split('/').pop().replace('.json', ''));
+  return COBS[n] ? { ok: true, status: 200, json: async () => COBS[n] } : { ok: false, status: 404, json: async () => null }; };
+const espera = () => new Promise(r => setTimeout(r, 30));
+function aviso() { const a = hijos.find(h => h.id === 'aviso-sin-noche'); return a && a.style.display !== 'none' ? a.textContent : ''; }
+"""
+
+
+def _vista(cuerpo, datos):
+    js = ("'use strict';\nconst DATOS = JSON.parse(require('fs').readFileSync(0, 'utf8'));\n"
+          "const DATOS_MODULO = " + json.dumps(str(MODULO)) + ", DATOS_CESE = " + json.dumps(str(CESE)) + ";\n" + DOM +
+          "(async () => {\n" + cuerpo + "\n})().catch(e => { console.error(e && e.stack || e); process.exit(1); });")
+    r = subprocess.run(["node", "-e", js], input=json.dumps(datos), capture_output=True, text=True, encoding="utf-8",
+                       timeout=120)
+    assert r.returncode == 0, r.stderr
+    return json.loads(r.stdout)
+
+
+def _vuelta(e):
+    """Los mismos volcanes con la pasada nocturna de Aqua que vuelve el 7-dic 07:50 (el aviso debe apagarse)."""
+    return [dict(x, records=x["records"] + [_r("MODIS_AQUA", "2026-12-07 07:50", 117.0)]) for x in e]
+
+
+# index.html: la línea de buildCards con el filtro de verdad (`esPreliminar` real de la página), sobre 11 Tier A más
+# preliminares que SÍ traen el dato y tuvieron noche. Si el filtro se invierte (S15) se juzgan sólo los preliminares
+# (sanos): sin aviso. Si se quita (M10), 11 de 23: sin aviso. Sólo con el filtro correcto sale «11 de 11».
+def _index(entradas, prelim):
+    txt = (FRONT / "index.html").read_text(encoding="utf-8")
+    linea = next(l for l in txt.splitlines() if "CoberturaTablero.pintarSinNoche(document" in l)
+    assert linea in _funcion_js(txt, "function buildCards()"), "el aviso se pinta al armar las tarjetas"
+    espre = _funcion_js(txt, "function esPreliminar(v)")
+    vols = ([{"name": x["volcan"], "display": x["nombre"] + " (display)"} for x in entradas] +
+            [{"name": x["volcan"], "display": x["nombre"], "fuente": "sombra_34"} for x in prelim])
+    todos = entradas + prelim
+    cuerpo = ("for (const x of DATOS.todos) COBS[x.volcan] = x.cobertura;\n"
+              "const VOLCANOES = DATOS.vols, allData = {};\n"
+              "for (const x of DATOS.todos) allData[x.volcan] = { records: x.records };\n" + espre + "\n" + linea + "\n"
+              "await espera();\nprocess.stdout.write(JSON.stringify({ texto: aviso(), "
+              "titulo: (hijos.find(h => h.id === 'aviso-sin-noche') || {}).title || '' }));")
+    return _vista(cuerpo, {"todos": todos, "vols": vols})
+
+
+def _prelim(n=12):
+    return [_volcan("Prelim%02d" % i, aqua_hasta="2026-12-06") for i in range(n)]
+
+
+def test_index_cableado_aviso_con_caida_y_sin_aviso_sin_ella():
+    out = _index(_caida_aqua(), _prelim())
+    assert out["texto"] == "⊗ MODIS: sin pasadas nocturnas desde 3 dic 07:25 UTC (11 de 11 volcanes Tier A)", out
+    assert "Chaiten (display)" in out["titulo"], "usa el nombre para mostrar de la página"
+    assert _index([_volcan(v, aqua_hasta="2026-12-06") for v in TIER_A], _prelim())["texto"] == ""
+    assert _index(_vuelta(_caida_aqua()), _prelim())["texto"] == ""
+
+
+# mosaico.html: iniciarMosaico de verdad (carga y refresco de 15 min) con sus dependencias de mentira. En la carga los
+# records no traen la pasada que vuelve (aviso); en el refresco sí (se apaga). S17 (la carga no llama) deja la primera
+# vacía; S16 (el refresco no rejuzga) deja la segunda encendida.
+def test_mosaico_cableado_en_la_carga_y_en_el_refresco():
+    txt = (FRONT / "mosaico.html").read_text(encoding="utf-8")
+    fn = _funcion_js(txt, "function _avisoSinNoche()") + "\n" + _funcion_js(txt, "async function iniciarMosaico()")
+    caida = _caida_aqua()
+    cuerpo = ("for (const x of DATOS.caida) COBS[x.volcan] = x.cobertura;\n"
+              "const TIER_A = DATOS.caida.map(x => ({ name: x.volcan, display: x.nombre }));\n"
+              "let ronda = 'caida'; const allData = {};\n"
+              "async function loadVolcano(v) { allData[v.name] = { records: DATOS[ronda].find(x => x.volcan === v.name).records }; }\n"
+              "function initPeriodo() {} function renderMirovaFreshness() {} function renderMosaico() {} function _etiquetaActualizado() {}\n"
+              "let tic = null; global.setInterval = (f, ms) => { tic = { f, ms }; return 1; };\n" + fn + "\n"
+              "await iniciarMosaico(); await espera(); const carga = aviso();\n"
+              "ronda = 'vuelta'; await tic.f(); await espera();\n"
+              "process.stdout.write(JSON.stringify({ carga, refresco: aviso(), ms: tic.ms }));")
+    out = _vista(cuerpo, {"caida": caida, "vuelta": _vuelta(caida)})
+    assert out["carga"].startswith("⊗ MODIS: sin pasadas nocturnas desde 3 dic 07:25 UTC"), out
+    assert out["refresco"] == "" and out["ms"] == 15 * 60 * 1000, out
+
+
+# diario.html: init de verdad (los 11 Tier A uno por uno) con la carga de datos de mentira.
+def _diario(entradas):
+    txt = (FRONT / "diario.html").read_text(encoding="utf-8")
+    fn = _funcion_js(txt, "function _avisoSinNoche(") + "\n" + _funcion_js(txt, "async function init()")
+    cuerpo = ("for (const x of DATOS.e) COBS[x.volcan] = x.cobertura;\n"
+              "const TIER_A = DATOS.e.map(x => ({ name: x.volcan }));\n"
+              "async function loadVolcanoData(v) { return { records: DATOS.e.find(x => x.volcan === v.name).records }; }\n"
+              "async function loadMirovaRef(v) { return []; }\n"
+              "function initPeriodo() {} function renderCard() {}\n" + fn + "\n"
+              "await init(); await espera();\nprocess.stdout.write(JSON.stringify({ texto: aviso() }));")
+    return _vista(cuerpo, {"e": entradas})
+
+
+def test_diario_cableado_aviso_con_caida_y_sin_aviso_sin_ella():
+    assert _diario(_caida_aqua())["texto"].startswith("⊗ MODIS: sin pasadas nocturnas desde 3 dic 07:25 UTC")
+    assert _diario([_volcan(v, aqua_hasta="2026-12-06") for v in TIER_A])["texto"] == ""
+    assert _diario(_vuelta(_caida_aqua()))["texto"] == ""
+
+
+def test_diario_lleva_el_aviso_y_los_comentarios_no_dicen_lo_contrario():
+    """El comentario de mosaico decía que diario no lo lleva «porque no tiene encabezado global»: falso, diario tiene
+    <header> y las 11 tarjetas Tier A."""
+    d = (FRONT / "diario.html").read_text(encoding="utf-8")
+    assert "<header>" in d and "CoberturaTablero.pintarSinNoche(document" in d
+    for vista in ("index.html", "mosaico.html", "diario.html"):
+        assert "no tiene encabezado global" not in (FRONT / vista).read_text(encoding="utf-8"), vista
+
+
+# Camino por defecto de pintarSinNoche: sin `ceses` en las opciones usa window.CesePlataformas (S18).
+def test_pintar_sin_ceses_explicitos_usa_los_de_cese_plataformas():
+    cer = {d: ["MODIS_AQUA", "MODIS_TERRA"] + VIIRS for d in DIAS}
+    e = [_volcan(v, aqua_hasta="2026-12-06", cerrados=cer, extra_sin={"2026-12-06": ["MODIS_TERRA"]}) for v in TIER_A]
+    cuerpo = ("for (const x of DATOS.e) COBS[x.volcan] = x.cobertura;\n"
+              "const f = () => DATOS.e.map(x => ({ volcan: x.volcan, nombre: x.nombre, records: x.records }));\n"
+              "const con = await C.pintarSinNoche(document, f, { ahoraMs: Date.parse(DATOS.a), base: '' });\n"
+              "delete global.CesePlataformas;\n"
+              "const sin = await C.pintarSinNoche(document, f, { ahoraMs: Date.parse(DATOS.a), base: '' });\n"
+              "process.stdout.write(JSON.stringify({ con: con.map(a => a.plataformas), sin: sin.map(a => a.plataformas) }));")
+    out = _vista(cuerpo, {"e": e, "a": AHORA})
+    assert out["con"] == [], out                       # Terra cesada: no se avisa
+    assert out["sin"] == [["MODIS_TERRA"]], out        # control: sin el módulo de ceses sí se juzgaría
+
+
+# ── frontera «más de la mitad» (S2) y mínimo de volcanes juzgados ────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("total,afectados,avisa", [(10, 5, False), (10, 6, True), (4, 2, False), (4, 3, True)])
+def test_exactamente_la_mitad_no_avisa(total, afectados, avisa):
+    nombres = (TIER_A + ["Extra"])[:total]
+    e = [_volcan(v, sin_aqua=("2026-12-06",), aqua_hasta="2026-12-05") if i < afectados else _volcan(v, aqua_hasta="2026-12-06")
+         for i, v in enumerate(nombres)]
+    r = _sin_noche(e)
+    assert bool(r) == avisa, r
+
+
+@pytest.mark.parametrize("pedidos,leidos,avisa", [(11, 1, False), (11, 5, False), (11, 6, True), (11, 11, True),
+                                                    (10, 5, False), (10, 6, True)])
+def test_minimo_de_volcanes_juzgados(pedidos, leidos, avisa):
+    """Con pocas coberturas leídas (falla de red) el aviso no puede decir «1 de 1 volcanes Tier A»: hace falta haber
+    juzgado más de la mitad de los volcanes pedidos (6 de los 11; con 10 pedidos, 5 leídos es la mitad y no basta),
+    todos afectados en este caso."""
+    e = [x if i < leidos else dict(x, cobertura=None) for i, x in enumerate(_caida_aqua()[:pedidos])]
+    r = _sin_noche(e)
+    assert bool(r) == avisa, r
+    if avisa:
+        assert r[0]["texto"].endswith("(%d de %d volcanes Tier A)" % (leidos, leidos)), r[0]["texto"]
+
+
+def test_pasada_nocturna_del_propio_ultimo_dia_apaga_aunque_la_cobertura_no_la_traiga():
+    """Records más nuevos que la cobertura (la cobertura se leyó antes de que llegara la pasada del 6-dic, o la trajo el
+    Standard después): una pasada nocturna del mismo último día cerrado ya apaga el aviso (mutante S7, `>=` a `>`)."""
+    e = _caida_aqua(records_extra=[_r("MODIS_AQUA", "2026-12-06 07:40", 117.0)])
+    assert _sin_noche(e) == []

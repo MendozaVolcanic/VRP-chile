@@ -301,9 +301,17 @@
         acc.afectados.push({ nombre: e.nombre || e.volcan, plataforma: p, ultimaMs, inicio });
       }
     }
+    // Mínimo de volcanes juzgados (verificador del PR #1222): una plataforma se juzga sólo si se pudo juzgar en MÁS DE
+    // LA MITAD de los volcanes pedidos (6 de los 11 Tier A). POR QUÉ: con una falla de red que deja leer 1 archivo de 11,
+    // «1 de 1 volcanes Tier A» es verdadero pero el turno lo lee como «todos»; y con la mitad o menos de los archivos no
+    // se puede afirmar que la mayoría de los Tier A perdió la noche. Es la misma vara que la de afectados: así un aviso
+    // dice siempre que le falta la noche a más de la mitad de lo leído, y lo leído es más de la mitad de los pedidos.
+    // Calla cuando faltan archivos: en index.html eso ya lo dice el encabezado («Archivos sin leer», R4FEF-109) y en
+    // las tres vistas la tarjeta del volcán dice «cobertura no disponible». Prueba: test_minimo_de_volcanes_juzgados.
+    const pedidos = (entradas || []).filter(e => e).length;
     const out = [];
     for (const [sensor, plats] of SENSORES) {
-      const activas = plats.filter(p => porPlat[p] && porPlat[p].juzgados > 0);
+      const activas = plats.filter(p => porPlat[p] && porPlat[p].juzgados * 2 > pedidos);
       const faltan = activas.filter(p => porPlat[p].afectados.length * 2 > porPlat[p].juzgados);
       if (!faltan.length) continue;
       const vols = [].concat(...faltan.map(p => porPlat[p].afectados));
