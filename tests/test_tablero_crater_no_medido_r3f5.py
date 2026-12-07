@@ -146,7 +146,7 @@ def test_fondo_cero_en_index():
               "fondoMedidoK({})]));", None, previo=_previo_index())
     assert o == [None, 251.2, None]
     src = (FRONT / "index.html").read_text(encoding="utf-8")
-    assert 'tbg != null ? k2c(tbg) : (r.t_bg_k === 0 ? "sin fondo" : "—")' in src
+    assert 'tbg != null ? k2c(tbg) : (r.t_bg_k === 0 ? "sin fondo" : "·")' in src   # S215 (A-314): celda vacía «·»
     assert 'tBg: (typeof r.t_bg_k === "number" && r.t_bg_k > 0) ? r.t_bg_k : null, sinFondo: r.t_bg_k === 0' in src
     assert "k2c(tbg)," not in src   # la forma de antes, que escribía -273,1 °C
 
