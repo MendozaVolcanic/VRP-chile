@@ -401,7 +401,7 @@
     }
     .chart-panel h4 { font-size: 0.78rem; font-weight: 600; margin-bottom: 8px; color: var(--text); }
     .chart-panel .chart-wrapper { height: 280px; }
-  </style>
+  </style><link rel="stylesheet" href="celular_index.css" /><!-- S213: celular y tablet (sólo @media; escritorio no cambia); después del <style> para ganar en el orden, y en la misma línea por el guard G8 -->
 </head>
 <body>
 
@@ -3338,7 +3338,10 @@ function renderDetail() {
   const dt = el("div", "detail-title"); dt.textContent = v.display;
   const badge = el("span", "alert-badge " + level.cls);
   // S131 A2: rótulo de la ventana; S153: sale del período elegido (antes decía «30 d» con cualquier período)
-  badge.textContent = level.label + " · máx " + Periodo.rotuloCorto(currentPeriodo);
+  // S214 (auditoría S213, A-303 y VA-01): mismo rótulo que la tarjeta (rotuloNivel). POR QUÉ: con el nivel cero el
+  // encabezado decía «Sin datos» a un volcán con pasadas medidas, y la tarjeta de al lado «Sin anomalía». La pasada que
+  // cuenta es la del sensor y el período que se miran: «Sin anomalía» sólo si ESA vista tiene una pasada de las últimas 48 h.
+  badge.textContent = rotuloNivel(level, lastEventTime(filtered)) + " · máx " + Periodo.rotuloCorto(currentPeriodo);
   badge.title = "Nivel del MÁXIMO del período (" + Periodo.rotulo(currentPeriodo) + "). La tarjeta muestra la última detección publicada (48 h), que puede ser de una pasada anterior a la última.";   // S192 (F5-114): antes decía «la última pasada»
   // S180: región y enlace directo a la página de MIROVA del mismo volcán y sensor (volcano_id = GVP, comprobado).
   const tWrap = el("div");
@@ -5640,9 +5643,11 @@ function buildOverviewMap() {
     const dcLine = (dc.summit + dc.far > 0)
       ? `<br><span style="color:#f44336">🎯 ${dc.summit}</span> · <span style="color:#7a8fa6">📍 ${dc.far}</span> <small style="color:#556" title="Fijo ${CARD_COUNT_WINDOW_DAYS} días intencional">(${CARD_COUNT_WINDOW_DAYS}d)</small>`
       : "";
+    // S214 (auditoría S213, A-303 y VA-01): el popup usa el rótulo de la tarjeta (rotuloNivel). POR QUÉ: decía «Sin
+    // datos» a 47 de 53 volcanes con una pasada medida en 48 h. Sólo cambia el rótulo; color y tamaño siguen al nivel.
     marker.bindPopup(
       "<b>" + v.display + "</b><br>" +
-      lv.label + (vrp > 0 ? " \u2014 " + vrp.toFixed(2) + " MW" : "") + "<br>" +
+      rotuloNivel(lv, lastEventTime(d.records)) + (vrp > 0 ? " \u2014 " + vrp.toFixed(2) + " MW" : "") + "<br>" +
       "<small>" + v.region + "</small>" + dcLine
     );
 

@@ -257,3 +257,60 @@ jobs:
               }
             }
             if (sinDato.length) core.setFailed(`no pude leer: ${sinDato.join('; ')}`);
+
+      # S214 (auditoria integral S213, C-508): el disparador externo del NRT (cron-job.org, workflow_dispatch de nrt.yml
+      # a las hh:10 UTC de 01:10 a 12:10) no lo vigilaba nadie. Si deja de despachar, el NRT sigue verde con el cron de
+      # GitHub (2,5 corridas al dia medidas) y las pasadas nocturnas llegan horas tarde. La decision es
+      # decidirDisparador (scripts/nrt_monitor_decision.js, probada en tests/test_disparador_externo_nrt_s214.py): sin
+      # ningun despacho del disparador (de un usuario, en el minuto 10 a 14 de una hora de despacho: un despacho a mano
+      # no cuenta) en las 3 ultimas horas de despacho vencidas, se abre (o se refresca) un issue; con uno, se cierra.
+      # `if: always()`: un paso previo en rojo no debe apagar esta vigilancia.
+      - name: Vigilar el disparador externo del NRT
+        if: always()
+        uses: actions/github-script@v7
+        with:
+          retries: 3
+          script: |
+            const { decidirDisparador } = require(`${process.env.GITHUB_WORKSPACE}/scripts/nrt_monitor_decision.js`);
+            const { owner, repo } = context.repo;
+            let runs;
+            try {
+              runs = (await github.rest.actions.listWorkflowRuns({
+                owner, repo, workflow_id: 'nrt.yml', event: 'workflow_dispatch', per_page: 50 })).data.workflow_runs || [];
+            } catch (e) {
+              // Sin dato no es verde: ni se alerta ni se cierra, y el job queda rojo.
+              core.setFailed(`no pude leer los despachos del NRT: ${e.message}`);
+              return;
+            }
+            const d = decidirDisparador(runs, Date.now());
+            console.log(`Disparador externo: ${d.accion} (${d.motivo})`);
+            const TITLE = 'NRT: el disparador externo no despacha';
+            const abierto = (await github.rest.issues.listForRepo({
+              owner, repo, state: 'open', labels: 'nrt-alert', per_page: 50 })).data.find(i => i.title === TITLE);
+            if (d.accion === 'ok') {
+              if (abierto) {
+                await github.rest.issues.createComment({ owner, repo, issue_number: abierto.number,
+                  body: `## Recuperado\n\n${d.motivo}.\n\nCierro automaticamente.` });
+                await github.rest.issues.update({ owner, repo, issue_number: abierto.number,
+                  state: 'closed', state_reason: 'completed' });
+                console.log(`Issue #${abierto.number} cerrado.`);
+              }
+              return;
+            }
+            const cuerpo = '**Alerta automatica de nrt-monitor (disparador externo del NRT)**.\n\n' +
+              `${d.motivo}.\n\n` +
+              'El NRT de los 11 lo despacha cron-job.org cada hora (hh:10 UTC, de 01:10 a 12:10). Sin esos despachos ' +
+              'el NRT sigue verde, pero solo con el cron de GitHub (unas 2,5 corridas al dia en S213): las pasadas ' +
+              'nocturnas se procesan horas tarde.\n\nVerificar:\n' +
+              '1. ¿El trabajo de cron-job.org sigue activo y su historial muestra despachos aceptados? (cuenta de Nicolas)\n' +
+              '2. ¿El token personal que usa el disparador sigue valido? (REGISTRO_CREDENCIALES.md; su rotacion es de Nicolas)\n' +
+              '3. ¿nrt.yml sigue aceptando workflow_dispatch en main? (Actions, «Run workflow»)\n\n' +
+              '(El cuerpo se refresca en cada chequeo sin notificar.) Generado por `.github/workflows/nrt-monitor.yml`.';
+            if (abierto) {
+              await github.rest.issues.update({ owner, repo, issue_number: abierto.number, body: cuerpo });
+              console.log(`Issue #${abierto.number}: cuerpo actualizado, sin notificar.`);
+            } else {
+              const creado = await github.rest.issues.create({ owner, repo, title: TITLE, body: cuerpo,
+                labels: ['nrt-alert', 'priority-high'] });
+              console.log(`Issue #${creado.data.number} creado.`);
+            }
