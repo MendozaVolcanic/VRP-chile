@@ -24,12 +24,11 @@ ROOT = Path(__file__).resolve().parents[1]
 WF = ROOT / ".github" / "workflows"
 GUARDA = '-z "$EARTHDATA_TOKEN"'
 
-# Clave de entorno o expresión que entrega el par a un paso. Un comentario que lo nombra no calza.
-PAR_REF = re.compile(
-    r"^\s*EARTHDATA_(USERNAME|PASSWORD)\s*:"
-    r"|\$\{\{[^}]*\bEARTHDATA_(USERNAME|PASSWORD)\b",
-    re.MULTILINE,
-)
+# Cualquier línea de código (no comentario) que junte EARTHDATA con USERNAME o PASSWORD, en cualquier forma: clave de
+# `env`, `secrets.X`, `secrets['X']` o un nombre armado con format() o concatenación (verificador de #1214: con el
+# patrón anterior, `secrets[format('EARTHDATA_{0}','PASSWORD')]` pasaba). Se busca sobre el texto sin comentarios
+# (`_sin_comentarios`), así que los comentarios que nombran el par para explicar su ausencia siguen permitidos.
+PAR_REF = re.compile(r"EARTHDATA.*(USERNAME|PASSWORD)|(USERNAME|PASSWORD).*EARTHDATA", re.IGNORECASE)
 PYTHON = re.compile(r"\bpython3?\b")
 
 # Pasos que leen el token sin llamar a NASA: no necesitan la guarda.
@@ -38,7 +37,19 @@ EXCEPCIONES = {("nrt-healthcheck.yml", "Vencimiento del EARTHDATA_TOKEN")}
 
 
 def _workflows_activos():
-    return sorted(WF.glob("*.yml"))
+    # GitHub ejecuta .yml y .yaml del primer nivel (verificador de #1214: un .yaml nuevo pasaba sin mirarse).
+    return sorted([*WF.glob("*.yml"), *WF.glob("*.yaml")])
+
+
+def _sin_comentarios(texto):
+    """Quita las líneas de comentario y los comentarios al final de línea (YAML y shell): una guarda o un uso del
+    par que sólo vive en un comentario no cuenta."""
+    lineas = []
+    for linea in texto.splitlines():
+        if linea.lstrip().startswith("#"):
+            continue
+        lineas.append(re.sub(r"\s+#.*$", "", linea))
+    return "\n".join(lineas)
 
 
 def _cargar(f):
@@ -46,7 +57,7 @@ def _cargar(f):
 
 
 def _guarda_en(paso):
-    run = paso.get("run") or ""
+    run = _sin_comentarios(paso.get("run") or "")
     return GUARDA in run and "exit 1" in run
 
 
@@ -75,7 +86,7 @@ def _pasos_con_token():
             guardado = _job_previo_guardado(jobs, job)
             for paso in j.get("steps") or []:
                 env = {**wenv, **jenv, **(paso.get("env") or {})}
-                run = paso.get("run") or ""
+                run = _sin_comentarios(paso.get("run") or "")
                 if "EARTHDATA_TOKEN" in env:
                     yield f.name, job, paso.get("name", ""), run, guardado
                 if _guarda_en(paso):
@@ -95,11 +106,20 @@ def test_control_el_patron_ve_el_par():
     assert PAR_REF.search("          EARTHDATA_USERNAME: ${{ secrets.EARTHDATA_USERNAME }}\n")
     assert PAR_REF.search("        env:\n          USR: ${{ secrets.EARTHDATA_PASSWORD }}\n")
     assert PAR_REF.search("      - run: echo ${{ env.EARTHDATA_USERNAME }}\n")
-    assert not PAR_REF.search("      # Sin EARTHDATA_USERNAME ni EARTHDATA_PASSWORD: el par esta vencido\n")
+    assert PAR_REF.search("          X: ${{ secrets[format('EARTHDATA_{0}', 'PASSWORD')] }}\n")
+    assert PAR_REF.search("          X: ${{ secrets['EARTHDATA_' + 'USERNAME'] }}\n")
+    assert not PAR_REF.search(_sin_comentarios("      # Sin EARTHDATA_USERNAME ni EARTHDATA_PASSWORD: vencido\n"))
+    assert not PAR_REF.search(_sin_comentarios("          EARTHDATA_TOKEN: x  # sin EARTHDATA_PASSWORD\n"))
+
+
+def test_control_una_guarda_comentada_no_es_guarda():
+    assert _guarda_en({"run": 'if [ -z "$EARTHDATA_TOKEN" ]; then\n  exit 1\nfi\npython x.py'})
+    assert not _guarda_en({"run": '# if [ -z "$EARTHDATA_TOKEN" ]; then\n#   exit 1\n# fi\npython x.py'})
 
 
 def test_ningun_workflow_activo_pasa_el_par_usuario_y_clave():
-    con_par = [f.name for f in _workflows_activos() if PAR_REF.search(f.read_text(encoding="utf-8"))]
+    con_par = [f.name for f in _workflows_activos()
+               if PAR_REF.search(_sin_comentarios(f.read_text(encoding="utf-8")))]
     assert not con_par, (
         "workflows que vuelven a pasar el par usuario y clave vencido de Earthdata (A71, decisión 10 del acta "
         f"S213): {con_par}"
