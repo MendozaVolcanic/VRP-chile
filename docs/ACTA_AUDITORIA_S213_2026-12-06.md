@@ -1,7 +1,7 @@
 # Acta de la auditoría integral S213 (2026-12-06): decisiones para Nicolás
 
 > Síntesis y evidencia: `docs/AUDIT_S213.md`. Cada decisión cita el hallazgo confirmado por su verificador. Las que no
-> están aquí van a la cola de arreglos (`docs/AUDIT_S213.md` §6) y no necesitan tu sí. Estado: **ESPERA a Nicolás**.
+> están aquí van a la cola de arreglos (`docs/AUDIT_S213.md` §6) y no necesitan tu sí. Estado: **APROBADA por Nicolás el 2026-12-07** (S214, ~01:05 UTC), con todas las recomendaciones: «Sí, apruébala», en respuesta a «¿Apruebo el acta S213 completa con mis recomendaciones?». Antes había dicho «continúa con todo lo que recomiendes». Lo que toca `pipeline/process_*.py`, `store.py` o `mirova_equivalent.yaml` igual pasa por A45 (tag defensivo) y por el paso de medir primero que la recomendación pide (decisiones 6 y 14).
 
 | # | decisión | hallazgo | opciones | recomendación |
 |---|---|---|---|---|
