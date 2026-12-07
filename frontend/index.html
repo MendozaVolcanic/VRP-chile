@@ -2505,8 +2505,8 @@ function avisoCumbreTarjeta(clase, v, records, det, innerKm) {
     r => r._diurna !== true && isValidDetection(r) && isSensorVisible(r) && !isThermalArtifact(r, innerKm), parseUtcMs);
   if (!lc || (det && det.rec !== lc.rec && det.ts >= lc.t)) return null;
   const host = el("div", clase);
-  host.textContent = "◉ Pasada lejana del " + lc.rec.datetime_utc.slice(0, 16) + " UTC: " + CumbreTablero.textoCumbre(lc.m);
-  host.title = CumbreTablero.tituloCumbre(lc.m, lc.rec, v.inner_radius_km);
+  host.textContent = "◉ Pasada lejana del " + fmtLocalCL(lc.rec.datetime_utc) + ": " + CumbreTablero.textoCumbre(lc.m);   // S215 (A-315): hora de Chile como el resto de la tarjeta (S100); la UTC va en el title
+  host.title = "Pasada " + lc.rec.datetime_utc.slice(0, 16) + " UTC. " + CumbreTablero.tituloCumbre(lc.m, lc.rec, v.inner_radius_km);
   return host;
 }
 
