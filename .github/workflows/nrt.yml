@@ -395,6 +395,15 @@ jobs:
           print(f"OK {p}: last_dt={last} ({hours:.1f}h)")
           PYEOF
 
+      # S214 (decisión 5 del acta S213, D-601; verificador de #1218): despachado a mano con overwrite=true, el NRT
+      # reemplaza records publicados de data/mirova_equivalent. Antes del commit pasa por el mismo inventario de alertas
+      # perdidas que aplicar-reemplazo.yml y backfill-tier-a.yml: si una alerta deja de publicarse sin explicación en
+      # docs/alertas_perdidas_explicadas.json, el paso sale en rojo y el commit (sin always()) no corre. El cron nunca
+      # pasa overwrite, así que no corre en la operación normal. Prueba: tests/test_inventario_alertas_reemplazo_s214.py.
+      - name: Inventario de alertas perdidas (sólo con overwrite)
+        if: ${{ steps.filter.outputs.skip != 'true' && github.event.inputs.overwrite == 'true' }}
+        run: python scripts/inventario_alertas_reemplazo.py --antes HEAD --carpeta data/mirova_equivalent --salida "$RUNNER_TEMP/inventario_alertas.json"
+
       - name: Commit updated data files
         if: steps.filter.outputs.skip != 'true'
         # S22 H_S22_NRT_PUSH_CONFLICT: el git add con *.json agarraba

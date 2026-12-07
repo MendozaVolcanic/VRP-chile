@@ -126,33 +126,55 @@ def comparar_archivo(volcan, antes, despues, inner, correr=None):
     return perdidas, nuevas
 
 
+MAX_DIAS_TRAMO = 731   # dos años: la historia publicada de un volcán; un tramo más largo no es «acotado»
+_FMT = "%Y-%m-%d %H:%M"
+
+
 def cargar_explicaciones(ruta):
-    """Lista de reglas con explicación no vacía. Una regla nombra el volcán y el sensor ("*" = todos) y, o bien una
-    pasada (`datetime_utc`), o bien un tramo (`desde` y `hasta`, inclusive, en el mismo formato AAAA-MM-DD HH:MM).
+    """Lista de reglas (volcán, sensor, desde, hasta, explicación). Cada entrada nombra un volcán y un sensor concretos
+    (sin comodines), trae explicación, `aprobado_por` y `fecha` no vacíos, y o bien una pasada (`datetime_utc`), o bien
+    un tramo (`desde` y `hasta`, inclusive, AAAA-MM-DD HH:MM, de a lo más MAX_DIAS_TRAMO días).
 
     POR QUÉ el tramo: un cambio de detector aprobado borra muchas alertas a la vez (el reemplazo de Cordón Caulle del
-    2026-11-12 habría listado 695); la explicación se registra una vez por tramo, pero el inventario las lista todas."""
+    2026-11-12 habría listado 699 contra su padre directo); la explicación se registra una vez por tramo y sensor, pero el
+    inventario las lista todas. POR QUÉ tan estricto (verificador de #1218): con un comodín o un tramo sin tope, una sola
+    entrada podía explicar cualquier pérdida. Una entrada inválida es un error (ValueError, salida 2), no se ignora."""
+    from datetime import datetime
     ruta = Path(ruta)
     if not ruta.exists():
         return []
     data = json.loads(ruta.read_text(encoding="utf-8"))
-    out = []
-    for e in data.get("alertas", []):
-        texto = str(e.get("explicacion") or "").strip()
-        if not (texto and e.get("volcan") and e.get("sensor")):
+    out, malas = [], []
+    for n, e in enumerate(data.get("alertas", [])):
+        faltan = [k for k in ("volcan", "sensor", "explicacion", "aprobado_por", "fecha") if not str(e.get(k) or "").strip()]
+        if faltan:
+            malas.append(f"entrada {n}: falta {', '.join(faltan)}")
+            continue
+        if "*" in str(e["volcan"]) or "*" in str(e["sensor"]):
+            malas.append(f"entrada {n}: sin comodines en volcán ni sensor")
             continue
         if e.get("datetime_utc"):
-            out.append((e["volcan"], e["sensor"], e["datetime_utc"], e["datetime_utc"], texto))
-        elif e.get("desde") and e.get("hasta"):
-            out.append((e["volcan"], e["sensor"], e["desde"], e["hasta"], texto))
+            desde = hasta = str(e["datetime_utc"])
+        else:
+            desde, hasta = str(e.get("desde") or ""), str(e.get("hasta") or "")
+        try:
+            d0, d1 = datetime.strptime(desde, _FMT), datetime.strptime(hasta, _FMT)
+        except ValueError:
+            malas.append(f"entrada {n}: fechas fuera de formato AAAA-MM-DD HH:MM ({desde!r}, {hasta!r})")
+            continue
+        if d1 < d0 or (d1 - d0).days > MAX_DIAS_TRAMO:
+            malas.append(f"entrada {n}: tramo {desde} a {hasta} al revés o de más de {MAX_DIAS_TRAMO} días")
+            continue
+        out.append((e["volcan"], e["sensor"], desde, hasta, str(e["explicacion"]).strip()))
+    if malas:
+        raise ValueError("registro de explicaciones inválido: " + "; ".join(malas))
     return out
 
 
 def explicacion_de(perdida, reglas):
     """La explicación registrada para una alerta perdida, o None."""
     for volcan, sensor, desde, hasta, texto in reglas:
-        if (volcan == perdida["volcan"] and sensor in ("*", perdida["sensor"])
-                and desde <= str(perdida["datetime_utc"]) <= hasta):
+        if volcan == perdida["volcan"] and sensor == perdida["sensor"] and desde <= str(perdida["datetime_utc"]) <= hasta:
             return texto
     return None
 

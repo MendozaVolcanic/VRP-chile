@@ -46,7 +46,10 @@ def _arbol(raiz, records):
     return raiz
 
 
-def _explicaciones(tmp_path, alertas):
+def _explicaciones(tmp_path, alertas, completar=True):
+    """Registro de prueba. Con completar=True agrega aprobado_por y fecha a las entradas que no los traen."""
+    if completar:
+        alertas = [{"aprobado_por": "prueba", "fecha": "2026-12-07", **a} for a in alertas]
     p = tmp_path / "explicaciones.json"
     p.write_text(json.dumps({"alertas": alertas}), encoding="utf-8")
     return str(p)
@@ -92,7 +95,7 @@ def test_con_explicacion_registrada_el_reemplazo_sigue(tmp_path):
 def test_una_explicacion_vacia_no_vale(tmp_path):
     exp = _explicaciones(tmp_path, [{"volcan": VOL, "sensor": "VIIRS_NOAA20", "datetime_utc": "2026-11-07 06:30",
                                      "explicacion": "  "}])
-    assert _correr(tmp_path, [QUIETO, DESPUES], exp)[0] == 1
+    assert _correr(tmp_path, [QUIETO, DESPUES], exp)[0] != 0
 
 
 @node
@@ -140,7 +143,7 @@ def test_el_registro_de_explicaciones_del_repo_se_lee():
     data = json.loads(inv.EXPLICACIONES_DEFECTO.read_text(encoding="utf-8"))
     assert isinstance(data["alertas"], list)
     for e in data["alertas"]:
-        assert {"volcan", "sensor", "explicacion", "aprobado_por"} <= set(e)
+        assert {"volcan", "sensor", "explicacion", "aprobado_por", "fecha"} <= set(e)
         assert "datetime_utc" in e or {"desde", "hasta"} <= set(e)
         assert str(e["explicacion"]).strip()
 
@@ -182,7 +185,7 @@ def test_backfill_con_overwrite_inventaria_antes_de_commitear():
 
 @node
 def test_un_tramo_explicado_cubre_la_perdida(tmp_path):
-    exp = _explicaciones(tmp_path, [{"volcan": VOL, "sensor": "*", "desde": "2026-11-01 00:00",
+    exp = _explicaciones(tmp_path, [{"volcan": VOL, "sensor": "VIIRS_NOAA20", "desde": "2026-11-01 00:00",
                                      "hasta": "2026-11-12 23:59", "explicacion": "reemplazo K a vía aprobado",
                                      "aprobado_por": "prueba"}])
     assert _correr(tmp_path, [QUIETO, DESPUES], exp)[0] == 0
@@ -190,7 +193,7 @@ def test_un_tramo_explicado_cubre_la_perdida(tmp_path):
 
 @node
 def test_un_tramo_que_no_alcanza_no_cubre(tmp_path):
-    exp = _explicaciones(tmp_path, [{"volcan": VOL, "sensor": "*", "desde": "2026-11-08 00:00",
+    exp = _explicaciones(tmp_path, [{"volcan": VOL, "sensor": "VIIRS_NOAA20", "desde": "2026-11-08 00:00",
                                      "hasta": "2026-11-12 23:59", "explicacion": "otro tramo"}])
     assert _correr(tmp_path, [QUIETO, DESPUES], exp)[0] == 1
 
@@ -199,6 +202,86 @@ def test_un_tramo_que_no_alcanza_no_cubre(tmp_path):
 def test_otro_sensor_u_otro_volcan_no_cubren(tmp_path):
     exp = _explicaciones(tmp_path, [
         {"volcan": VOL, "sensor": "VIIRS_NOAA21", "datetime_utc": "2026-11-07 06:30", "explicacion": "x"},
-        {"volcan": "Lascar", "sensor": "*", "desde": "2026-01-01 00:00", "hasta": "2026-12-31 23:59",
+        {"volcan": "Lascar", "sensor": "VIIRS_NOAA20", "desde": "2026-01-01 00:00", "hasta": "2026-12-31 23:59",
          "explicacion": "x"}])
     assert _correr(tmp_path, [QUIETO, DESPUES], exp)[0] == 1
+
+
+
+# ── verificador de #1218 ─────────────────────────────────────────────────────────────────────────────────────────
+
+PASADA = {"volcan": VOL, "sensor": "VIIRS_NOAA20", "datetime_utc": "2026-11-07 06:30", "explicacion": "x"}
+
+
+@pytest.mark.parametrize("quitar", ["aprobado_por", "fecha", "sensor", "volcan"])
+def test_el_registro_exige_volcan_sensor_aprobado_por_y_fecha(tmp_path, quitar):
+    e = {**PASADA, "aprobado_por": "Nicolás", "fecha": "2026-12-07"}
+    e.pop(quitar)
+    exp = _explicaciones(tmp_path, [e], completar=False)
+    assert _correr(tmp_path, [QUIETO, DESPUES], exp)[0] == 2
+
+
+@pytest.mark.parametrize("cambio", [
+    {"sensor": "*"},                                           # comodín de sensor
+    {"volcan": "*"},                                           # comodín de volcán
+    {"desde": "0000", "hasta": "9999"},                        # tramo sin fechas
+    {"desde": "2024-01-01 00:00", "hasta": "2026-12-31 23:59"},  # tramo de casi 3 años
+    {"desde": "2026-11-12 00:00", "hasta": "2026-11-01 00:00"},  # al revés
+])
+def test_tramo_comodin_o_sin_acotar_no_vale(tmp_path, cambio):
+    e = {"volcan": VOL, "sensor": "VIIRS_NOAA20", "desde": "2026-11-01 00:00", "hasta": "2026-11-12 23:59",
+         "explicacion": "x", **cambio}
+    assert _correr(tmp_path, [QUIETO, DESPUES], _explicaciones(tmp_path, [e]))[0] == 2
+
+
+def test_un_tramo_que_termina_antes_no_cubre(tmp_path):
+    e = {"volcan": VOL, "sensor": "VIIRS_NOAA20", "desde": "2026-11-01 00:00", "hasta": "2026-11-07 06:29",
+         "explicacion": "x"}
+    assert _correr(tmp_path, [QUIETO, DESPUES], _explicaciones(tmp_path, [e]))[0] == 1
+
+
+@node
+def test_un_vrp_positivo_que_el_tablero_no_publica_es_perdida(tmp_path):
+    """El predicado es el del tablero, no «vrp_mw > 0»: la misma alerta pasada a «far» sigue con VRP y ya no se publica."""
+    lejos = dict(ANTES, distance_class="far")
+    assert lejos["vrp_mw"] > 0
+    assert inv.publicados([lejos], inv.radios_inner()[VOL]) == [0]
+    codigo, res = _correr(tmp_path, [QUIETO, lejos])
+    assert codigo == 1 and res["sin_explicar"][0]["despues"] == "sin publicar"
+
+
+def test_aplicar_reemplazo_inventaria_las_tres_carpetas():
+    assert inv.CARPETAS_DEFECTO == ["data/mirova_equivalent", "data/historia_34", "data/sombra_34"]
+    linea = next(l for l in _run("aplicar-reemplazo.yml", 'bash "$SCRIPT"').splitlines()
+                 if "inventario_alertas_reemplazo.py" in l)
+    assert "--carpeta" not in linea
+
+
+def _paso_con(wf, contiene):
+    y = yaml.safe_load((ROOT / ".github" / "workflows" / wf).read_text(encoding="utf-8"))
+    for j in y["jobs"].values():
+        pasos = j.get("steps") or []
+        for i, s in enumerate(pasos):
+            if contiene in (s.get("run") or ""):
+                return pasos, i
+    raise AssertionError(f"{wf}: no hay paso con {contiene!r}")
+
+
+def test_el_if_del_backfill_es_overwrite():
+    pasos, i = _paso_con("backfill-tier-a.yml", "inventario_alertas_reemplazo.py")
+    assert pasos[i]["if"].replace(" ", "") == "${{github.event.inputs.overwrite=='true'}}"
+
+
+def test_nrt_con_overwrite_inventaria_antes_de_commitear():
+    """nrt.yml despachado a mano con overwrite=true reemplaza data/mirova_equivalent: pasa por el mismo candado."""
+    pasos, i = _paso_con("nrt.yml", "inventario_alertas_reemplazo.py")
+    paso = pasos[i]
+    cond = paso["if"].replace(" ", "")
+    assert "github.event.inputs.overwrite=='true'" in cond and "steps.filter.outputs.skip!='true'" in cond
+    linea = next(l for l in paso["run"].splitlines() if "inventario_alertas_reemplazo.py" in l)
+    assert "--antes HEAD" in linea and "--carpeta data/mirova_equivalent" in linea and "|| true" not in linea
+    assert "continue-on-error" not in paso
+    j = next(k for k, s in enumerate(pasos) if s.get("name") == "Commit updated data files")
+    assert i < j
+    # el commit no corre si el inventario falla: su if no lleva always() ni !cancelled()
+    assert "always()" not in str(pasos[j].get("if")) and "cancelled()" not in str(pasos[j].get("if"))
