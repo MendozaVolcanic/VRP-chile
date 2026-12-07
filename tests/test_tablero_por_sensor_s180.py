@@ -51,10 +51,23 @@ CAMBIOS_AUTORIZADOS = {
 # aplica al cuerpo del tag antes de comparar. Si el cambio se pierde, el cuerpo de hoy deja de coincidir y falla.
 # Guard: tests/test_tope_publicacion_s190.py
 _MARCA = " && r.vrp_exceeds_sanity_cap !== true"
+# S214 (auditoría S213): G-910, la potencia nunca negativa (`Math.max(0, ...)`) en las tres vistas; A-309, diario con el
+# mismo orden y el mismo camino sin cúmulo que index y mosaico. Se aplican después de las de S190 (en orden).
+# Guard: tests/test_predicado_diario_y_negativo_s214.py
+_FB = "vfb > 50000" + _MARCA + " ? 0 : "
+_CL = "vmw > 50000" + _MARCA + " ? 0 : "
 SUSTITUCIONES_AUTORIZADAS = {
     "mirovaEqVrp": [("vfb > 50000 ? 0 : vfb", "vfb > 50000" + _MARCA + " ? 0 : vfb"),
                     ("vmw > 50000 ? 0 : vmw", "vmw > 50000" + _MARCA + " ? 0 : vmw"),
-                    ("if (vmw > 50000) return 0;", "if (vmw > 50000" + _MARCA + ") return 0;")],
+                    ("if (vmw > 50000) return 0;", "if (vmw > 50000" + _MARCA + ") return 0;"),
+                    (_FB + "vfb", _FB + "Math.max(0, vfb)"),
+                    (_CL + "vmw", _CL + "Math.max(0, vmw)"),
+                    ('if (r.distance_class && r.distance_class !== "summit" && !includeFarDistance) return 0; '
+                     "const pc = r.primary_cluster; if (!pc) return r.vrp_mw ?? 0;",
+                     "if (!r.primary_cluster) { const vfb = r.vrp_mw ?? r.vrp_mir_mw ?? 0; return " + _FB +
+                     'Math.max(0, vfb); } if (r.distance_class && r.distance_class !== "summit" && !includeFarDistance) '
+                     "return 0; const pc = r.primary_cluster;"),
+                    ("if (vmw > 50000" + _MARCA + ") return 0; return vmw;", "return " + _CL + "Math.max(0, vmw);")],
     "mirovaEqVrpCore": [("core > 50000 ? 0 : core", "core > 50000" + _MARCA + " ? 0 : core")],
 }
 

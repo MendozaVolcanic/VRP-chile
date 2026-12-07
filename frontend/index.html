@@ -1361,7 +1361,7 @@ function mirovaEqVrp(r, innerKm = 10, includeFar = false) {
     // de tag). Pipeline ya tiene SANITY_CAP_VRP_MW=50000 en store.py; esto
     // es defensa-en-profundidad si un JSON viejo se cuela al frontend.
     // POR QUÉ (S190, H01): misma excepción que el camino del cúmulo; ver el comentario de abajo.
-    return vfb > 50000 && r.vrp_exceeds_sanity_cap !== true ? 0 : vfb;
+    return vfb > 50000 && r.vrp_exceeds_sanity_cap !== true ? 0 : Math.max(0, vfb);   // S214 (G-910): ver abajo
   }
   // Records modernos: si dist_class no es summit, MIROVA no reportaría → 0 (⚠️ S191, F2-111: no es MIROVA, es la vista por defecto del tablero; MIROVA publica también las lejanas)
   // (a menos que el toggle "incluir lejanas" esté activo).
@@ -1376,7 +1376,7 @@ function mirovaEqVrp(r, innerKm = 10, includeFar = false) {
   // `vrp_exceeds_sanity_cap`, para no borrar una erupción grande (récord de MIROVA ~70 GW). Sin leer la marca,
   // el tope la mostraba como cero. Sin marca (fósil o basura de saturación) sigue en 0. Guard:
   // tests/test_tope_publicacion_s190.py
-  return vmw > 50000 && r.vrp_exceeds_sanity_cap !== true ? 0 : vmw;
+  return vmw > 50000 && r.vrp_exceeds_sanity_cap !== true ? 0 : Math.max(0, vmw);   // S214 (auditoría S213, G-910): recorte a 0. POR QUÉ: un cúmulo cuyo fondo supera a la señal guarda una potencia negativa (Nevados de Chillán MODIS_TERRA 2025-11-18 03:00, -0,032 MW); no hay exceso y vale 0, como `vrp_mw` del mismo record (D36). Sin el recorte entraba con signo en el máximo diario y en la VRE. Mismo cuerpo en index, diario y mosaico (A102); en la misma línea para no correr las citas archivo:línea (guarda G8). Guard: tests/test_predicado_diario_y_negativo_s214.py
 }
 
 // ============================================================================
@@ -3125,7 +3125,10 @@ function buildCards() {
     if (craterEl) card.appendChild(craterEl);
     const fondoEl = det ? marcaFondoNoEstimado("vc-crater-no-medido", det.rec) : null;   // R3F3-V101: la detección de la tarjeta suma alertados sin fondo
     if (fondoEl) card.appendChild(fondoEl);
-    if (typeof CoberturaTablero !== "undefined" && !esPreliminar(v)) { const cobEl = el("div", "vc-no-medido"); card.appendChild(cobEl); CoberturaTablero.pintar(cobEl, v.name, { ventanaMs: 48 * 3600000, prefijo: "En 48 h," }); }   // S199 (F6-112): pasadas no medidas (NASA caída, descarga o lectura fallida); sólo display
+    // S214 (auditoría S213, F-805): también los preliminares. POR QUÉ: con `!esPreliminar(v)` una pasada no medida de los
+    // 42 se veía como noche sin anomalía; S180 pidió la misma funcionalidad para todos. Su archivo lo escribe
+    // .github/workflows/cobertura-sombra-34.yml al terminar cada corrida de la sombra.
+    if (typeof CoberturaTablero !== "undefined") { const cobEl = el("div", "vc-no-medido"); card.appendChild(cobEl); CoberturaTablero.pintar(cobEl, v.name, { ventanaMs: 48 * 3600000, prefijo: "En 48 h,", reintento: esPreliminar(v) ? CoberturaTablero.REINTENTO_SOMBRA : null }); }   // S199 (F6-112): pasadas no medidas (NASA caída, descarga o lectura fallida); sólo display
     card.appendChild(mon);
 
     // S180: minigráfico del período (como mosaico.html), sólo si el volcán tiene datos en este tablero.
@@ -3639,7 +3642,8 @@ function renderDetail() {
   bAnom.addEventListener("click", () => { if (tablaTodasPasadas) { tablaTodasPasadas = false; renderDetail(); } });
   tTitle.append(tTxt, bTodas, bAnom);
   dp.appendChild(tTitle);
-  if (typeof CoberturaTablero !== "undefined" && !esPreliminar(v)) { const cobHost = el("div", "cobertura-detalle"); dp.appendChild(cobHost); const [c0, c1] = Periodo.intervalo(currentPeriodo, Date.now()); CoberturaTablero.pintar(cobHost, v.name, { modo: "lista", desdeMs: c0, hastaMs: c1, filtro: p => detailSensor === "COMB" || sensorGroup(p) === detailSensor, prefijo: "No medido en el período" }); }   // S199 (F6-112): la tabla sólo lista lo que se midió; esto dice lo que no (sólo display)
+  // S214 (F-805): la lista de lo no medido, también para los preliminares (ver la tarjeta).
+  if (typeof CoberturaTablero !== "undefined") { const cobHost = el("div", "cobertura-detalle"); dp.appendChild(cobHost); const [c0, c1] = Periodo.intervalo(currentPeriodo, Date.now()); CoberturaTablero.pintar(cobHost, v.name, { modo: "lista", desdeMs: c0, hastaMs: c1, filtro: p => detailSensor === "COMB" || sensorGroup(p) === detailSensor, prefijo: "No medido en el período", reintento: esPreliminar(v) ? CoberturaTablero.REINTENTO_SOMBRA : null }); }   // S199 (F6-112): la tabla sólo lista lo que se midió; esto dice lo que no (sólo display)
 
   const tbl = el("table","events-table");
   const thead = el("thead");
