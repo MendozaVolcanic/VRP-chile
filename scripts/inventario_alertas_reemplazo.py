@@ -51,6 +51,48 @@ sys.path.insert(0, str(ROOT / "scripts"))
 CARPETAS_DEFECTO = ["data/mirova_equivalent", "data/historia_34", "data/sombra_34"]
 EXPLICACIONES_DEFECTO = ROOT / "docs" / "alertas_perdidas_explicadas.json"
 INNER_DEFECTO = 5.0
+# S215: carpetas cuyos records traen distance_class vacío y a las que el tablero se la calcula antes de decidir
+# (derivarClaseSombra de frontend/index.html, para los 34 y su historia). En data/mirova_equivalent no la calcula.
+CARPETAS_CLASE_DERIVADA = {"data/historia_34", "data/sombra_34"}
+
+# POR QUÉ se ejecuta la función del tablero y no una copia (A102): la clase que decide si una alerta de los 34 se
+# publica es la que calcula derivarClaseSombra en el navegador; una copia en Python se separaría de ella sin aviso.
+_JS_CLASE = r"""
+const fs = require('fs');
+const src = fs.readFileSync(process.argv[2], 'utf8');
+function extraer(nombre) {
+  const i = src.indexOf('function ' + nombre + '(');
+  if (i < 0) throw new Error('no encontre function ' + nombre);
+  let j = src.indexOf('{', i), d = 0;
+  for (let k = j; k < src.length; k++) {
+    if (src[k] === '{') d++;
+    else if (src[k] === '}') { d--; if (d === 0) return src.slice(i, k + 1); }
+  }
+  throw new Error('no cerro ' + nombre);
+}
+const m = src.match(/const RADIO_CUMBRE_SOMBRA_KM\s*=\s*([^;]+);/);
+if (!m) throw new Error('no encontre const RADIO_CUMBRE_SOMBRA_KM');
+const recs = JSON.parse(fs.readFileSync(process.argv[3], 'utf8'));
+eval([m[0], extraer('derivarClaseSombra'), 'derivarClaseSombra(recs);'].join(';'));
+console.log(JSON.stringify(recs.map(r => r.distance_class === undefined ? null : r.distance_class)));
+"""
+
+
+def clases_derivadas(records):
+    """distance_class de cada record después de derivarClaseSombra del tablero (ejecutada con node)."""
+    import tempfile
+    from banco_paridad import HTML
+    minimos = [{"distance_class": r.get("distance_class"),
+                "primary_cluster": {"centroid_dist_km": (r.get("primary_cluster") or {}).get("centroid_dist_km")}
+                if r.get("primary_cluster") else None} for r in records]
+    with tempfile.TemporaryDirectory() as tmp:
+        runner, datos = Path(tmp) / "c.js", Path(tmp) / "c.json"
+        runner.write_text(_JS_CLASE, encoding="utf-8")
+        datos.write_text(json.dumps(minimos), encoding="utf-8")
+        o = subprocess.run(["node", str(runner), str(HTML), str(datos)], capture_output=True, text=True, timeout=600)
+    if o.returncode != 0:
+        raise RuntimeError("node fallo al derivar la clase: " + o.stderr[-1500:])
+    return json.loads(o.stdout)
 
 
 def _clave(r):
@@ -79,15 +121,19 @@ def radios_inner():
     return out
 
 
-def publicados(records, inner, correr=None):
-    """Lista de 0/1 (publica el tablero) para cada record, en orden. `correr` permite sustituir node en pruebas."""
+def publicados(records, inner, correr=None, derivar_clase=False):
+    """Lista de 0/1 (publica el tablero) para cada record, en orden. `correr` permite sustituir node en pruebas.
+    Con `derivar_clase` (los 34), la clase vacía se completa antes como lo hace el tablero."""
     from banco_paridad import CAMPOS_JS, correr_node
     correr = correr or correr_node
+    clases = clases_derivadas(records) if derivar_clase and records else None
     idx, casos = [], []
     for i, r in enumerate(records):
         if not _tiene_magnitud(r):
             continue
         slim = {k: r.get(k) for k in CAMPOS_JS if k != "anomaly_pixels"}
+        if clases is not None:
+            slim["distance_class"] = clases[i]
         if r.get("f5_core_vrp_mw") is None:
             slim["anomaly_pixels"] = [{k: p.get(k) for k in ("lat", "lon", "vrp_mw", "bt_k")}
                                       for p in (r.get("anomaly_pixels") or []) if isinstance(p, dict)]
@@ -100,16 +146,16 @@ def publicados(records, inner, correr=None):
     return out
 
 
-def comparar_archivo(volcan, antes, despues, inner, correr=None):
+def comparar_archivo(volcan, antes, despues, inner, correr=None, derivar_clase=False):
     """(perdidas, nuevas): listas de dicts con volcán, sensor, datetime_utc y la magnitud antes y después."""
     a = {_clave(r): r for r in (antes or {}).get("records", [])}
     d = {_clave(r): r for r in (despues or {}).get("records", [])}
     # Sólo importa lo que el reemplazo tocó: un record idéntico publica igual antes y después.
     cambiados = [k for k in a if d.get(k) != a[k]]
-    pub_a = publicados([a[k] for k in cambiados], inner, correr)
+    pub_a = publicados([a[k] for k in cambiados], inner, correr, derivar_clase)
     antes_pub = [k for k, p in zip(cambiados, pub_a) if p]
     seguidos = [k for k in antes_pub if k in d]
-    pub_d = dict(zip(seguidos, publicados([d[k] for k in seguidos], inner, correr)))
+    pub_d = dict(zip(seguidos, publicados([d[k] for k in seguidos], inner, correr, derivar_clase)))
     perdidas = []
     for k in antes_pub:
         if pub_d.get(k, 0):
@@ -119,7 +165,7 @@ def comparar_archivo(volcan, antes, despues, inner, correr=None):
                          "vrp_antes": ra.get("vrp_mw"), "vrp_despues": None if rd is None else rd.get("vrp_mw"),
                          "despues": "ausente" if rd is None else "sin publicar"})
     nuevos = [k for k in d if a.get(k) != d[k]]
-    pub_n = publicados([d[k] for k in nuevos], inner, correr)
+    pub_n = publicados([d[k] for k in nuevos], inner, correr, derivar_clase)
     pub_previo = set(antes_pub)
     nuevas = [{"volcan": volcan, "datetime_utc": k[0], "sensor": k[1], "vrp_despues": d[k].get("vrp_mw")}
               for k, p in zip(nuevos, pub_n) if p and k not in pub_previo]
@@ -205,7 +251,7 @@ def _leer(b):
 
 
 def pares(carpetas, antes_ref=None, antes_dir=None, despues_dir=ROOT, repo=ROOT):
-    """(volcán, antes, después) de cada JSON de records que cambió en las carpetas. Antes: la referencia de git
+    """(carpeta, volcán, antes, después) de cada JSON de records que cambió en las carpetas. Antes: la referencia de git
     `antes_ref` del repositorio `repo`, o la carpeta `antes_dir`. Después: el árbol `despues_dir`."""
     for carpeta in carpetas:
         nombres = set()
@@ -232,15 +278,16 @@ def pares(carpetas, antes_ref=None, antes_dir=None, despues_dir=ROOT, repo=ROOT)
             antes, despues = _leer(b_antes), _leer(b_desp)
             if antes is None and despues is None:
                 continue
-            yield n[:-5], antes, despues
+            yield carpeta, n[:-5], antes, despues
 
 
 def inventario(carpetas, explicaciones, antes_ref=None, antes_dir=None, despues_dir=ROOT, repo=ROOT, correr=None):
     inner = radios_inner()
     perdidas, nuevas, archivos = [], [], 0
-    for volcan, antes, despues in pares(carpetas, antes_ref, antes_dir, despues_dir, repo):
+    for carpeta, volcan, antes, despues in pares(carpetas, antes_ref, antes_dir, despues_dir, repo):
         archivos += 1
-        p, n = comparar_archivo(volcan, antes, despues, inner.get(volcan, INNER_DEFECTO), correr)
+        p, n = comparar_archivo(volcan, antes, despues, inner.get(volcan, INNER_DEFECTO), correr,
+                                carpeta.rstrip("/") in CARPETAS_CLASE_DERIVADA)
         perdidas += p
         nuevas += n
     for p in perdidas:

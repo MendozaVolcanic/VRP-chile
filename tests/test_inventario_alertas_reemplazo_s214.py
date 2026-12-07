@@ -285,3 +285,46 @@ def test_nrt_con_overwrite_inventaria_antes_de_commitear():
     assert i < j
     # el commit no corre si el inventario falla: su if no lleva always() ni !cancelled()
     assert "always()" not in str(pasos[j].get("if")) and "cancelled()" not in str(pasos[j].get("if"))
+
+
+# S215: los records de los 34 (data/historia_34, data/sombra_34) traen distance_class vacío y el tablero se la calcula
+# antes de decidir (derivarClaseSombra de frontend/index.html, con el centroide del cúmulo contra 5 km). Sin esa misma
+# derivación el predicado no publicaba ninguno y el inventario no podía ver una alerta perdida de los 34: San Pedro
+# daba 0 publicadas contra 16 del tablero (agente s215-sanpedro, control_identidad*_salida.txt).
+def _sin_clase(r, dist_km):
+    r = json.loads(json.dumps(r))
+    r["distance_class"] = None
+    r["primary_cluster"]["centroid_dist_km"] = dist_km
+    return r
+
+
+def _correr_34(tmp_path, carpeta, antes_recs, despues_recs):
+    for lado, recs in (("antes", antes_recs), ("despues", despues_recs)):
+        p = tmp_path / lado / carpeta / "SanPedro.json"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps({"volcano": "SanPedro", "records": recs}), encoding="utf-8")
+    salida = tmp_path / "inventario.json"
+    rc = inv.main(["--antes-dir", str(tmp_path / "antes"), "--despues-dir", str(tmp_path / "despues"),
+                   "--carpeta", carpeta, "--explicaciones", _explicaciones(tmp_path, []), "--salida", str(salida)])
+    return rc, json.loads(salida.read_text(encoding="utf-8"))
+
+
+@node
+@pytest.mark.parametrize("carpeta", ["data/historia_34", "data/sombra_34"])
+def test_los_34_sin_clase_ven_la_alerta_perdida_como_el_tablero(tmp_path, carpeta):
+    rc, d = _correr_34(tmp_path, carpeta, [QUIETO, _sin_clase(ANTES, 0.583)], [QUIETO])
+    assert rc == 1 and len(d["sin_explicar"]) == 1, d
+
+
+@node
+@pytest.mark.parametrize("carpeta", ["data/historia_34", "data/sombra_34"])
+def test_control_los_34_con_el_cumulo_lejos_no_publican(tmp_path, carpeta):
+    rc, d = _correr_34(tmp_path, carpeta, [QUIETO, _sin_clase(ANTES, 20.0)], [QUIETO])
+    assert rc == 0 and d["perdidas"] == [], d
+
+
+@node
+def test_la_clase_de_los_11_no_se_deriva(tmp_path):
+    """En data/mirova_equivalent el tablero no deriva la clase: un record sin clase no publica ahí."""
+    rc, d = _correr_34(tmp_path, "data/mirova_equivalent", [QUIETO, _sin_clase(ANTES, 0.583)], [QUIETO])
+    assert rc == 0 and d["perdidas"] == [], d
