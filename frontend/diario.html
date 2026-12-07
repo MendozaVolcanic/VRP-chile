@@ -160,6 +160,7 @@ footer a:hover { text-decoration: underline; }
 <script>
 // S193: lat y lon de volcanoes.yaml, sólo para saber qué pasada es diurna (frontend/diurno.js, la regla de store.py).
 const TIER_A = [
+  { name: "Isluga",              region: "Tarapacá",     csv: "Isluga", lat: -19.15, lon: -68.83 },
   { name: "Lascar",              region: "Antofagasta",  csv: "Lascar", lat: -23.369, lon: -67.732 },
   { name: "Lastarria",           region: "Antofagasta",  csv: "Lastarria", lat: -25.168, lon: -68.507 },
   { name: "Tupungatito",         region: "Metropolitana",csv: "Tupungatito", lat: -33.4, lon: -69.8 },
@@ -169,8 +170,7 @@ const TIER_A = [
   { name: "Llaima",              region: "Araucanía",    csv: "Llaima", lat: -38.692, lon: -71.729 },
   { name: "Villarrica",          region: "Araucanía",    csv: "Villarrica", lat: -39.42, lon: -71.93 },
   { name: "PuyehueCordonCaulle", region: "Los Ríos",     csv: "Puyehue-Cordon Caulle", display: "Puyehue-Cordón Caulle", lat: -40.59, lon: -72.117 },
-  { name: "Chaiten",             region: "Los Lagos",    csv: "Chaiten", display: "Chaitén", lat: -42.833, lon: -72.646 },
-  { name: "Isluga",              region: "Tarapacá",     csv: "Isluga", lat: -19.15, lon: -68.83 }
+  { name: "Chaiten",             region: "Los Lagos",    csv: "Chaiten", display: "Chaitén", lat: -42.833, lon: -72.646 }
 ];
 
 // S153: el período sale de la URL (?dias= / ?desde=&hasta=, frontend/periodo.js); por defecto 90 días como antes.
