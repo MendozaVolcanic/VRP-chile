@@ -132,7 +132,7 @@ def descarga_earthaccess_local(monkeypatch):
     fetch._DOWN_DOWNLOAD_HOSTS.clear()
 
 
-def test_cuerpo_callado_se_reintenta_y_no_marca_host_caido(servidor_callado, descarga_earthaccess_local,
+def test_cuerpo_callado_se_reintenta_y_cae_sólo_al_agotar_los_intentos(servidor_callado, descarga_earthaccess_local,
                                                           monkeypatch, tmp_path):
     """(b) El servidor responde y se calla: la descarga termina en segundos (no espera para siempre) y queda como
     reintentable (4 intentos), sin marcar el host caído. El sondeo TCP dice que el host acepta conexiones, como
@@ -145,12 +145,27 @@ def test_cuerpo_callado_se_reintenta_y_no_marca_host_caido(servidor_callado, des
     with pytest.raises(requests.ConnectionError):
         fetch.download_granules([g], tmp_path)
     assert time.time() - t0 < 60, "con plazo la descarga tiene que cortar en segundos"
-    assert host not in fetch._DOWN_DOWNLOAD_HOSTS, "un plazo de lectura vencido no es un host caído (A64)"
     assert llamadas["n"] == 4, f"un plazo de lectura vencido se reintenta 4 veces, hubo {llamadas['n']}"
-    assert not any("DOWNLOAD_CONNFAIL" in d for d in diags)
+    assert sum("plazo de lectura vencido (reintentable, A64)" in d for d in diags) == 3,         "los 3 primeros intentos se reintentan sin marcar el host (A64)"
+    # Verificador limpio de #1225: callado en los 4 intentos = host caído para la corrida, como antes del PR, para
+    # que los lotes siguientes no gasten otros ~14 min cada uno.
+    assert host in fetch._DOWN_DOWNLOAD_HOSTS
+    assert sum("DOWNLOAD_CONNFAIL" in d for d in diags) == 1
 
 
-def test_cuerpo_callado_con_sondeo_fallido_tampoco_marca_host(servidor_callado, descarga_earthaccess_local,
+def test_host_callado_en_los_4_intentos_se_salta_en_el_lote_siguiente(servidor_callado, descarga_earthaccess_local,
+                                                                      monkeypatch, tmp_path):
+    """El segundo lote contra el mismo host callado no vuelve a gastar los 4 intentos."""
+    llamadas, _ = descarga_earthaccess_local
+    monkeypatch.setattr(fetch, "_probe_download_host", lambda *a, **k: True)
+    host = f"127.0.0.1:{servidor_callado}"
+    for nombre in ("a.hdf", "b.hdf"):
+        with pytest.raises(Exception):
+            fetch.download_granules([_Granulo(f"http://{host}/{nombre}")], tmp_path)
+    assert llamadas["n"] == 4, f"el segundo lote debía saltarse el host caído; hubo {llamadas['n']} descargas"
+
+
+def test_cuerpo_callado_con_sondeo_fallido_no_corta_antes_del_ultimo_intento(servidor_callado, descarga_earthaccess_local,
                                                              monkeypatch, tmp_path):
     """(b') Aunque el sondeo TCP falle en ese instante, un plazo vencido a mitad del cuerpo no corta el host: el
     servidor sí aceptó la conexión y mandó cabeceras."""
@@ -160,8 +175,8 @@ def test_cuerpo_callado_con_sondeo_fallido_tampoco_marca_host(servidor_callado, 
     g = _Granulo(f"http://{host}/x.hdf")
     with pytest.raises(requests.ConnectionError):
         fetch.download_granules([g], tmp_path)
-    assert host not in fetch._DOWN_DOWNLOAD_HOSTS
-    assert llamadas["n"] == 4
+    assert llamadas["n"] == 4, "el sondeo fallido no corta antes: se agotan los 4 intentos"
+    assert host in fetch._DOWN_DOWNLOAD_HOSTS, "agotados los 4 intentos, el host queda caído"
 
 
 def test_puerto_cerrado_sigue_marcando_host_caido(descarga_earthaccess_local, monkeypatch, tmp_path):

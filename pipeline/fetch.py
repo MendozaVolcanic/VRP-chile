@@ -1805,9 +1805,12 @@ def download_granules(granules: list, dest_dir: Path) -> list[Path]:
         except _CONNECT_ERRORS as e:
             last_err = e
             # S215 (A64): plazo de lectura vencido a mitad del cuerpo = el host respondió; se reintenta como cualquier
-            # ReadTimeout y NO se marca caído (antes saltaba el host entero para la corrida). Ver
-            # `_es_plazo_de_lectura_vencido`. Prueba: tests/test_fetch_plazo_descarga_s215.py.
-            if _es_plazo_de_lectura_vencido(e):
+            # ReadTimeout y no se marca caído al primer intento (antes saltaba el host entero para la corrida). Ver
+            # `_es_plazo_de_lectura_vencido`. POR QUÉ sólo hasta el penúltimo intento (verificador limpio de #1225): si
+            # el servidor sigue callado en los 4 intentos (~14 min), el host queda caído como antes y los lotes
+            # siguientes lo saltan; si no, cada lote volvería a gastar ~14 min y un job de 4 o más lotes agotaría
+            # los 50 min del paso. Prueba: tests/test_fetch_plazo_descarga_s215.py.
+            if _es_plazo_de_lectura_vencido(e) and attempt < len(delays) - 1:
                 _diag(f"DOWNLOAD_ERR attempt={attempt} elapsed={time.time()-t0:.1f}s plazo de lectura vencido "
                       f"(reintentable, A64) host={sorted(hosts) or 'unknown'} err={type(e).__name__}: {str(e)[:90]}")
                 continue
