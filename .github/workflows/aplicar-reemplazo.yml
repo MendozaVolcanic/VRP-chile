@@ -88,11 +88,17 @@ jobs:
           # El script y las pruebas van en lineas propias: dentro de `a && b`, set -e no aborta si `a` falla
           # (S180, verificador del PR #994).
           # Cada intento parte de origin/main y regenera: si el NRT empujo entre medio, no hay nada que fusionar.
+          # S214 (decisión 5 del acta S213, D-601): antes del git add, el inventario de alertas perdidas compara lo que el
+          # tablero publicaba en origin/main con lo que deja el reemplazo (data/mirova_equivalent, historia_34 y
+          # sombra_34, predicado del tablero con node) y sale con 1 si se pierde una alerta sin explicación en
+          # docs/alertas_perdidas_explicadas.json. Así se perdió sin aviso Cordón Caulle del 2026-11-07 06:30 en el
+          # reemplazo de la vía del 2026-11-12. Va en la línea del git add (con «;», no «&&»: set -e corta igual) para
+          # que el push quede a la distancia que vigila G4. Prueba: tests/test_inventario_alertas_reemplazo_s214.py.
           for attempt in 1 2 3 4 5; do
             git fetch -q origin main && git reset --hard origin/main
             bash "$SCRIPT"
             python -m pytest -q $PRUEBAS
-            git add -A data experiments
+            python scripts/inventario_alertas_reemplazo.py --antes origin/main --salida "$RUNNER_TEMP/inventario_alertas.json"; git add -A data experiments
             if git diff --cached --quiet; then echo "nada que commitear"; exit 0; fi
             git commit -q -m "$MENSAJE"
             if git push origin HEAD:main; then echo "empujado en el intento $attempt"; exit 0; fi

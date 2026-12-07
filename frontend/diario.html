@@ -1177,12 +1177,26 @@ function initPeriodo() {
   document.getElementById("link-mosaico").href = "mosaico.html" + q;
 }
 
+// S215 (acta de la auditoría S213, decisión 3, A-301): la misma línea que index.html y mosaico.html bajo el encabezado,
+// «MODIS: sin pasadas nocturnas desde ...», mientras una plataforma no da noche en más de la mitad de los Tier A. POR
+// QUÉ también aquí: esta vista muestra los 11 Tier A bajo su <header>, y en su gráfico de 90 días una noche sin punto de
+// Aqua se lee fácil como volcán tranquilo. La lógica vive en frontend/cobertura.js (pintarSinNoche); aquí sólo se le
+// pasan los records ya cargados. Esta vista no tiene refresco: el aviso se juzga al cargar. Sólo display.
+// Prueba: tests/test_aviso_sin_noche_s215.py::test_diario_cableado_aviso_con_caida_y_sin_aviso_sin_ella.
+function _avisoSinNoche(registros) {
+  if (typeof CoberturaTablero === "undefined" || !CoberturaTablero.pintarSinNoche) return;
+  CoberturaTablero.pintarSinNoche(document, () => TIER_A.map(v => ({ volcan: v.name, nombre: v.display || v.name, records: registros[v.name] || [] })));
+}
+
 async function init() {
   initPeriodo();
+  const registros = {};   // S215: records de cada volcán para el aviso por sensor
   for (const volc of TIER_A) {
     const [data, mirovaForVolc] = await Promise.all([loadVolcanoData(volc), loadMirovaRef(volc)]);
     if (window.CambioDetector) CambioDetector.notarRecords((data && data.records) || []); renderCard(volc, data, mirovaForVolc); // S172: marca de la vía de MODIS desde los datos, antes de dibujar la tarjeta
+    registros[volc.name] = (data && data.records) || [];
   }
+  _avisoSinNoche(registros);   // S215
 }
 init();
 </script>

@@ -887,12 +887,12 @@ const VOLCANOES_ALL = [
   { name: "AntillancaCasablanca", display: "Antillanca-Casablanca",  region: "Los Lagos",     lat: -40.780, lon: -72.160, radius_km: 10 },  { name: "PuntiagudoCordonCenizos", display: "Puntiagudo-Cordón Cenizos", region: "Los Lagos", lat: -40.973, lon: -72.269, radius_km: 10 },  // S212: etapa 1 de los 87 (ranking SERNAGEOMIN 2023) en la misma línea por G8
   { name: "Osorno",               display: "Osorno",                 region: "Los Lagos",     lat: -41.100, lon: -72.493, radius_km: 10 },
   { name: "Calbuco",              display: "Calbuco",                region: "Los Lagos",     lat: -41.330, lon: -72.614, radius_km: 10 },
-  { name: "YateHornopiren",       display: "Yate-Hornopirén",        region: "Los Lagos",     lat: -41.760, lon: -72.390, radius_km: 10 },  { name: "Hornopiren", display: "Hornopirén", region: "Los Lagos", lat: -41.876, lon: -72.431, radius_km: 10 },  { name: "ApagadoHualaihue", display: "Apagado o Hualaihué", region: "Los Lagos", lat: -41.884, lon: -72.589, radius_km: 10 },  // S212: etapa 1 de los 87 (ranking SERNAGEOMIN 2023) en la misma línea por G8
+  { name: "YateHornopiren",       display: "Yate",                   region: "Los Lagos",     lat: -41.760, lon: -72.390, radius_km: 10 },  { name: "Hornopiren", display: "Hornopirén", region: "Los Lagos", lat: -41.876, lon: -72.431, radius_km: 10 },  { name: "ApagadoHualaihue", display: "Apagado o Hualaihué", region: "Los Lagos", lat: -41.884, lon: -72.589, radius_km: 10 },  // S212: etapa 1 de los 87 (ranking SERNAGEOMIN 2023) en la misma línea por G8
   { name: "Huequi",               display: "Huequi",                 region: "Los Lagos",     lat: -42.377, lon: -72.578, radius_km: 10 },
   { name: "Michinmahuida",        display: "Michinmahuida",          region: "Los Lagos",     lat: -42.800, lon: -72.450, radius_km: 10 },
   { name: "Chaiten",              display: "Chaitén",                region: "Los Lagos",     lat: -42.833, lon: -72.646, radius_km: 25, inner_radius_km: 5, vent_radius_km: 3, hasMirova: true,  vent_lat: -42.8344815, vent_lon: -72.6528875 },
   // === Zona Austral ===
-  { name: "CorcovadoYanteles",    display: "Corcovado-Yanteles",     region: "Los Lagos",     lat: -43.190, lon: -72.790, radius_km: 10 },  { name: "Yanteles", display: "Yanteles", region: "Los Lagos", lat: -43.5, lon: -72.814, radius_km: 10 },  // S212: etapa 1 de los 87 (ranking SERNAGEOMIN 2023) en la misma línea por G8
+  { name: "CorcovadoYanteles",    display: "Corcovado",              region: "Los Lagos",     lat: -43.190, lon: -72.790, radius_km: 10 },  { name: "Yanteles", display: "Yanteles", region: "Los Lagos", lat: -43.5, lon: -72.814, radius_km: 10 },  // S212: etapa 1 de los 87 (ranking SERNAGEOMIN 2023) en la misma línea por G8
   { name: "Melimoyu",             display: "Melimoyu",               region: "Aysén",         lat: -44.080, lon: -72.880, radius_km: 10 },
   { name: "Mentolat",             display: "Mentolat",               region: "Aysén",         lat: -44.700, lon: -73.080, radius_km: 10 },
   { name: "MacaCay",              display: "Macá-Cay",               region: "Aysén",         lat: -45.10501, lon: -73.169326, radius_km: 10 },
@@ -3247,6 +3247,10 @@ function buildCards() {
   });
   if (grid34) GrillaPreliminares.ajustar(document.getElementById("grilla-34"), { n: VOLCANOES.filter(esPreliminar).length, conAnomalia: n34Anom, atrasados: n34Atraso, orden: ordenTarjetas, rotulo: ROTULO_PRELIMINAR, ayuda: TXT_PRELIMINAR });
   _atraso34 = n34Atraso; avisoFallasEncabezado();   // R4FEF-109: el encabezado no dice «Sistema Operativo» si faltó un archivo
+  // S215 (acta S213, decisión 3, A-301): «MODIS: sin pasadas nocturnas desde ...» bajo el encabezado mientras una plataforma
+  // no da noche en más de la mitad de los Tier A (frontend/cobertura.js, pintarSinNoche; el sondeo lo rejuzga con
+  // CoberturaTablero.repintar). Sólo los Tier A: los preliminares no traen el dato. Sólo display.
+  if (typeof CoberturaTablero !== "undefined" && CoberturaTablero.pintarSinNoche) CoberturaTablero.pintarSinNoche(document, () => VOLCANOES.filter(v => !esPreliminar(v)).map(v => ({ volcan: v.name, nombre: v.display, records: (allData[v.name] || {}).records || [] })));
 }
 
 // S180: lo que la tarjeta mostraba además (S97 distancia y px, S132 R5 contraste térmico, S132 R3 MIROVA en la misma
