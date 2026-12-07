@@ -1,0 +1,143 @@
+BASE D:\vrp-trabajo\temporales\s214-acta6\base
+identidad del predicado del banco ([0, 1, 1, 1, 0], [1, 0]) OK
+separacion vent a centro de la grilla (km): {'Lascar': 0.797, 'Lastarria': 0.001, 'Isluga': 0.001, 'Tupungatito': 4.833, 'PlanchonPeteroa': 2.065, 'NevadosDeChillan': 0.001, 'Llaima': 0.001, 'Villarrica': 0.851, 'Copahue': 0.001, 'PuyehueCordonCaulle': 7.579, 'Chaiten': 0.587}
+inner_radius_km (index.html): {'Lascar': 5.0, 'Lastarria': 3.0, 'Isluga': 5.0, 'Tupungatito': 7.0, 'PlanchonPeteroa': 3.0, 'NevadosDeChillan': 5.0, 'Llaima': 5.0, 'Villarrica': 5.0, 'Copahue': 4.0, 'PuyehueCordonCaulle': 20.0, 'Chaiten': 5.0}
+sintetico Tupungatito: d_vent 6.900 km clase summit pub 1 | d_centro 11.733 km clase far pub 0
+sintetico Tupungatito: d_vent 7.100 km clase far pub 0 | d_centro 2.267 km clase summit pub 1
+control sintetico (esperado: 1,0 y 0,1): (1, 0, 0, 1) OK
+records con distance_class y centroide: 10626 | max |d_vent recalculado - centroid_dist_km guardado| = 0.0011 km
+filas de referencia en la ventana: 52117 | MODO_MINIMAS SN
+
+==================== VENTANA historia: 2025-02-15 a 2026-12-06 | pasadas con clase: 10626
+P1 nulo (origen = vent recalculado): cambios de clase 0 | cambios de publicacion 0 (esperado 0 y 0)
+P2 origen desplazado (vent + inner al este): cambios de clase 6383 | cambios de publicacion 6383 (esperado >> 0)
+sensibilidad, origen mirova_center_* de volcanoes.yaml (el del verificador): 37 cambian de clase
+(a) cambian de clase con el centro de la grilla: 35 de 10626
+    por vol : {'Lascar': {'far->summit': 2, 'summit->far': 1}, 'PlanchonPeteroa': {'far->summit': 1, 'summit->far': 5}, 'PuyehueCordonCaulle': {'far->summit': 4, 'summit->far': 9}, 'Tupungatito': {'far->summit': 4, 'summit->far': 9}}
+    por b : {'VIIRS375': {'far->summit': 8, 'summit->far': 19}, 'VIIRS750': {'far->summit': 3, 'summit->far': 5}}
+    por dia : {'noche': {'far->summit': 11, 'summit->far': 24}}
+(b) cambian lo que el tablero publica: 35 (aparecen 11, desaparecen 24)
+    aparecen, MW: [0.087, 0.145, 0.145, 0.337, 0.422, 0.45, 0.489, 0.497, 1.396, 1.653, 12.874]
+    desaparecen, MW: [0.016, 0.046, 0.05, 0.073, 0.13, 0.234, 0.235, 0.24, 0.284, 0.342, 0.416, 0.445, 0.504, 0.513, 0.538, 0.745, 0.789, 0.897, 1.362, 1.436, 2.362, 2.652, 3.105, 3.615]
+    cambian de clase sin cambiar publicacion: 0 | cambian publicacion sin cambiar clase: 0
+(c) contra MIROVA (solo pasadas desde 2026-03-01, A119):
+    pasadas que cambian de clase en ese tramo: 15 etiquetas: {'pos': 4, 'sin_info': 5, 'neg_limpio': 2, 'far_ref': 4}
+    con lado de MIROVA (pos o far_ref): 8; coincide el centro en 7, el vent en 1
+    con distancia de la TABLA (CONS): 6; coincide el centro en 6, el vent en 0
+    pasadas cuya publicacion cambia, con veredicto de MIROVA (pos, neg_limpio o far_ref): 10 de 15; acierta el vent en 1, el centro en 9
+      etiquetas de las que cambian publicacion: {'pos': 4, 'sin_info': 5, 'neg_limpio': 2, 'far_ref': 4}
+    brazo vent  : publica en negativos limpios 75 de 82 | en pos 2182 de 2250 | en far_ref 18 de 436  (solo pasadas con clase: las sin cumulo no publican en ningun brazo)
+    brazo centro: publica en negativos limpios 73 de 82 | en pos 2184 de 2250 | en far_ref 14 de 436  (solo pasadas con clase: las sin cumulo no publican en ningun brazo)
+    detalle de las que cambian (clase o publicacion):
+      2025-02-19 04:54 PuyehueCordonCaulle  VIIRS_SNPP        noche vent  20.97 km far    pub 0 (0.000) | centro  16.54 km summit pub 1 (1.653) | inner 20.0 | MIROVA sin_info      tabla -
+      2025-03-19 05:42 PuyehueCordonCaulle  VIIRS_NOAA21      noche vent  14.23 km summit pub 1 (2.362) | centro  20.42 km far    pub 0 (0.000) | inner 20.0 | MIROVA sin_info      tabla -
+      2025-04-01 05:24 Tupungatito          VIIRS_SNPP        noche vent  10.41 km far    pub 0 (0.000) | centro   5.99 km summit pub 1 (1.396) | inner  7.0 | MIROVA sin_info      tabla -
+      2025-04-02 05:30 PuyehueCordonCaulle  VIIRS_NOAA20      noche vent  18.30 km summit pub 1 (2.652) | centro  22.98 km far    pub 0 (0.000) | inner 20.0 | MIROVA sin_info      tabla -
+      2025-04-24 05:12 Tupungatito          VIIRS_NOAA20_750  noche vent   3.52 km summit pub 1 (0.445) | centro   7.16 km far    pub 0 (0.000) | inner  7.0 | MIROVA sin_info      tabla -
+      2025-05-26 06:30 Tupungatito          VIIRS_SNPP        noche vent   7.49 km far    pub 0 (0.000) | centro   4.16 km summit pub 1 (0.422) | inner  7.0 | MIROVA sin_info      tabla -
+      2025-06-02 06:00 Tupungatito          VIIRS_SNPP        noche vent   2.40 km summit pub 1 (0.130) | centro   7.21 km far    pub 0 (0.000) | inner  7.0 | MIROVA sin_info      tabla -
+      2025-06-04 05:24 PuyehueCordonCaulle  VIIRS_SNPP        noche vent  16.39 km summit pub 1 (0.240) | centro  23.90 km far    pub 0 (0.000) | inner 20.0 | MIROVA sin_info      tabla -
+      2025-06-16 04:30 PlanchonPeteroa      VIIRS_NOAA21_750  noche vent   2.62 km summit pub 1 (0.342) | centro   4.19 km far    pub 0 (0.000) | inner  3.0 | MIROVA sin_info      tabla -
+      2025-06-16 06:42 Tupungatito          VIIRS_SNPP_750    noche vent   4.60 km summit pub 1 (0.016) | centro   9.06 km far    pub 0 (0.000) | inner  7.0 | MIROVA sin_info      tabla -
+      2025-08-01 05:54 Lascar               VIIRS_NOAA20      noche vent   5.00 km summit pub 1 (0.538) | centro   5.76 km far    pub 0 (0.000) | inner  5.0 | MIROVA sin_info      tabla -
+      2025-08-08 05:30 Tupungatito          VIIRS_NOAA20      noche vent   6.84 km summit pub 1 (0.284) | centro  11.09 km far    pub 0 (0.000) | inner  7.0 | MIROVA sin_info      tabla -
+      2025-08-16 04:36 PlanchonPeteroa      VIIRS_NOAA20      noche vent   1.87 km summit pub 1 (0.046) | centro   3.66 km far    pub 0 (0.000) | inner  3.0 | MIROVA sin_info      tabla -
+      2025-08-23 04:54 Lascar               VIIRS_NOAA21_750  noche vent   5.71 km far    pub 0 (0.000) | centro   4.91 km summit pub 1 (12.874) | inner  5.0 | MIROVA sin_info      tabla -
+      2025-09-08 05:24 Tupungatito          VIIRS_SNPP        noche vent   6.29 km summit pub 1 (0.234) | centro  10.65 km far    pub 0 (0.000) | inner  7.0 | MIROVA sin_info      tabla -
+      2025-09-23 05:18 PuyehueCordonCaulle  VIIRS_NOAA21      noche vent  15.59 km summit pub 1 (1.436) | centro  23.16 km far    pub 0 (0.000) | inner 20.0 | MIROVA sin_info      tabla -
+      2025-11-25 04:48 PuyehueCordonCaulle  VIIRS_NOAA20      noche vent  16.31 km summit pub 1 (3.615) | centro  21.69 km far    pub 0 (0.000) | inner 20.0 | MIROVA sin_info      tabla -
+      2025-11-30 04:54 PuyehueCordonCaulle  VIIRS_NOAA20      noche vent  20.26 km far    pub 0 (0.000) | centro  12.70 km summit pub 1 (0.497) | inner 20.0 | MIROVA sin_info      tabla -
+      2025-12-18 05:06 PuyehueCordonCaulle  VIIRS_NOAA21      noche vent  21.34 km far    pub 0 (0.000) | centro  13.85 km summit pub 1 (0.489) | inner 20.0 | MIROVA sin_info      tabla -
+      2026-02-27 05:06 PlanchonPeteroa      VIIRS_SNPP        noche vent   1.62 km summit pub 1 (0.050) | centro   3.63 km far    pub 0 (0.000) | inner  3.0 | MIROVA sin_info      tabla -
+      2026-03-02 06:06 PlanchonPeteroa      VIIRS_NOAA20      noche vent   1.02 km summit pub 1 (0.073) | centro   3.04 km far    pub 0 (0.000) | inner  3.0 | MIROVA neg_limpio    tabla -
+      2026-03-20 04:42 PuyehueCordonCaulle  VIIRS_NOAA21      noche vent  17.89 km summit pub 1 (0.789) | centro  25.05 km far    pub 0 (0.000) | inner 20.0 | MIROVA sin_info      tabla -
+      2026-03-22 06:12 Tupungatito          VIIRS_SNPP_750    noche vent  10.44 km far    pub 0 (0.000) | centro   5.65 km summit pub 1 (0.145) | inner  7.0 | MIROVA sin_info      tabla -
+      2026-05-05 05:54 PuyehueCordonCaulle  VIIRS_SNPP        noche vent  22.67 km far    pub 0 (0.000) | centro  16.72 km summit pub 1 (0.337) | inner 20.0 | MIROVA pos           tabla -
+      2026-06-05 04:48 Tupungatito          VIIRS_NOAA20      noche vent   4.42 km summit pub 1 (0.416) | centro   7.16 km far    pub 0 (0.000) | inner  7.0 | MIROVA pos           tabla -
+      2026-06-21 06:30 PuyehueCordonCaulle  VIIRS_NOAA20      noche vent  19.59 km summit pub 1 (0.897) | centro  23.87 km far    pub 0 (0.000) | inner 20.0 | MIROVA far_ref       tabla 24.38
+      2026-07-10 05:18 PuyehueCordonCaulle  VIIRS_SNPP        noche vent  17.52 km summit pub 1 (0.745) | centro  23.05 km far    pub 0 (0.000) | inner 20.0 | MIROVA sin_info      tabla -
+      2026-07-31 06:24 Tupungatito          VIIRS_NOAA21_750  noche vent   6.42 km summit pub 1 (1.362) | centro   7.09 km far    pub 0 (0.000) | inner  7.0 | MIROVA neg_limpio    tabla -
+      2026-08-15 05:06 PlanchonPeteroa      VIIRS_NOAA21_750  noche vent   4.02 km far    pub 0 (0.000) | centro   2.02 km summit pub 1 (0.087) | inner  3.0 | MIROVA pos           tabla 2.25
+      2026-09-04 05:24 Lascar               VIIRS_NOAA21      noche vent   5.09 km far    pub 0 (0.000) | centro   4.60 km summit pub 1 (0.450) | inner  5.0 | MIROVA pos           tabla 4.24
+      2026-09-16 06:00 PlanchonPeteroa      VIIRS_NOAA20      noche vent   2.29 km summit pub 1 (3.105) | centro   3.15 km far    pub 0 (0.000) | inner  3.0 | MIROVA far_ref       tabla 3.46
+      2026-09-17 04:48 PuyehueCordonCaulle  VIIRS_NOAA21      noche vent  17.47 km summit pub 1 (0.235) | centro  22.72 km far    pub 0 (0.000) | inner 20.0 | MIROVA far_ref       tabla 23.05
+      2026-10-10 06:30 Tupungatito          VIIRS_SNPP        noche vent   7.66 km far    pub 0 (0.000) | centro   4.34 km summit pub 1 (0.145) | inner  7.0 | MIROVA sin_info      tabla -
+      2026-10-30 05:18 Tupungatito          VIIRS_SNPP_750    noche vent   6.91 km summit pub 1 (0.504) | centro   7.71 km far    pub 0 (0.000) | inner  7.0 | MIROVA sin_info      tabla -
+      2026-11-17 06:36 Tupungatito          VIIRS_NOAA20      noche vent   4.66 km summit pub 1 (0.513) | centro   8.09 km far    pub 0 (0.000) | inner  7.0 | MIROVA far_ref       tabla 8.05
+
+==================== VENTANA mar_dic_vd: 2026-03-01 a 2026-12-05 | pasadas con clase: 3961
+P1 nulo (origen = vent recalculado): cambios de clase 0 | cambios de publicacion 0 (esperado 0 y 0)
+P2 origen desplazado (vent + inner al este): cambios de clase 2423 | cambios de publicacion 2423 (esperado >> 0)
+sensibilidad, origen mirova_center_* de volcanoes.yaml (el del verificador): 14 cambian de clase
+(a) cambian de clase con el centro de la grilla: 15 de 3961
+    por vol : {'Lascar': {'far->summit': 1}, 'PlanchonPeteroa': {'far->summit': 1, 'summit->far': 2}, 'PuyehueCordonCaulle': {'far->summit': 1, 'summit->far': 4}, 'Tupungatito': {'far->summit': 2, 'summit->far': 4}}
+    por b : {'VIIRS375': {'far->summit': 3, 'summit->far': 8}, 'VIIRS750': {'far->summit': 2, 'summit->far': 2}}
+    por dia : {'noche': {'far->summit': 5, 'summit->far': 10}}
+(b) cambian lo que el tablero publica: 15 (aparecen 5, desaparecen 10)
+    aparecen, MW: [0.087, 0.145, 0.145, 0.337, 0.45]
+    desaparecen, MW: [0.073, 0.235, 0.416, 0.504, 0.513, 0.745, 0.789, 0.897, 1.362, 3.105]
+    cambian de clase sin cambiar publicacion: 0 | cambian publicacion sin cambiar clase: 0
+(c) contra MIROVA (solo pasadas desde 2026-03-01, A119):
+    pasadas que cambian de clase en ese tramo: 15 etiquetas: {'pos': 4, 'sin_info': 5, 'neg_limpio': 2, 'far_ref': 4}
+    con lado de MIROVA (pos o far_ref): 8; coincide el centro en 7, el vent en 1
+    con distancia de la TABLA (CONS): 6; coincide el centro en 6, el vent en 0
+    pasadas cuya publicacion cambia, con veredicto de MIROVA (pos, neg_limpio o far_ref): 10 de 15; acierta el vent en 1, el centro en 9
+      etiquetas de las que cambian publicacion: {'pos': 4, 'sin_info': 5, 'neg_limpio': 2, 'far_ref': 4}
+    brazo vent  : publica en negativos limpios 75 de 82 | en pos 2182 de 2250 | en far_ref 18 de 436  (solo pasadas con clase: las sin cumulo no publican en ningun brazo)
+    brazo centro: publica en negativos limpios 73 de 82 | en pos 2184 de 2250 | en far_ref 14 de 436  (solo pasadas con clase: las sin cumulo no publican en ningun brazo)
+    detalle de las que cambian (clase o publicacion):
+      2026-03-02 06:06 PlanchonPeteroa      VIIRS_NOAA20      noche vent   1.02 km summit pub 1 (0.073) | centro   3.04 km far    pub 0 (0.000) | inner  3.0 | MIROVA neg_limpio    tabla -
+      2026-03-20 04:42 PuyehueCordonCaulle  VIIRS_NOAA21      noche vent  17.89 km summit pub 1 (0.789) | centro  25.05 km far    pub 0 (0.000) | inner 20.0 | MIROVA sin_info      tabla -
+      2026-03-22 06:12 Tupungatito          VIIRS_SNPP_750    noche vent  10.44 km far    pub 0 (0.000) | centro   5.65 km summit pub 1 (0.145) | inner  7.0 | MIROVA sin_info      tabla -
+      2026-05-05 05:54 PuyehueCordonCaulle  VIIRS_SNPP        noche vent  22.67 km far    pub 0 (0.000) | centro  16.72 km summit pub 1 (0.337) | inner 20.0 | MIROVA pos           tabla -
+      2026-06-05 04:48 Tupungatito          VIIRS_NOAA20      noche vent   4.42 km summit pub 1 (0.416) | centro   7.16 km far    pub 0 (0.000) | inner  7.0 | MIROVA pos           tabla -
+      2026-06-21 06:30 PuyehueCordonCaulle  VIIRS_NOAA20      noche vent  19.59 km summit pub 1 (0.897) | centro  23.87 km far    pub 0 (0.000) | inner 20.0 | MIROVA far_ref       tabla 24.38
+      2026-07-10 05:18 PuyehueCordonCaulle  VIIRS_SNPP        noche vent  17.52 km summit pub 1 (0.745) | centro  23.05 km far    pub 0 (0.000) | inner 20.0 | MIROVA sin_info      tabla -
+      2026-07-31 06:24 Tupungatito          VIIRS_NOAA21_750  noche vent   6.42 km summit pub 1 (1.362) | centro   7.09 km far    pub 0 (0.000) | inner  7.0 | MIROVA neg_limpio    tabla -
+      2026-08-15 05:06 PlanchonPeteroa      VIIRS_NOAA21_750  noche vent   4.02 km far    pub 0 (0.000) | centro   2.02 km summit pub 1 (0.087) | inner  3.0 | MIROVA pos           tabla 2.25
+      2026-09-04 05:24 Lascar               VIIRS_NOAA21      noche vent   5.09 km far    pub 0 (0.000) | centro   4.60 km summit pub 1 (0.450) | inner  5.0 | MIROVA pos           tabla 4.24
+      2026-09-16 06:00 PlanchonPeteroa      VIIRS_NOAA20      noche vent   2.29 km summit pub 1 (3.105) | centro   3.15 km far    pub 0 (0.000) | inner  3.0 | MIROVA far_ref       tabla 3.46
+      2026-09-17 04:48 PuyehueCordonCaulle  VIIRS_NOAA21      noche vent  17.47 km summit pub 1 (0.235) | centro  22.72 km far    pub 0 (0.000) | inner 20.0 | MIROVA far_ref       tabla 23.05
+      2026-10-10 06:30 Tupungatito          VIIRS_SNPP        noche vent   7.66 km far    pub 0 (0.000) | centro   4.34 km summit pub 1 (0.145) | inner  7.0 | MIROVA sin_info      tabla -
+      2026-10-30 05:18 Tupungatito          VIIRS_SNPP_750    noche vent   6.91 km summit pub 1 (0.504) | centro   7.71 km far    pub 0 (0.000) | inner  7.0 | MIROVA sin_info      tabla -
+      2026-11-17 06:36 Tupungatito          VIIRS_NOAA20      noche vent   4.66 km summit pub 1 (0.513) | centro   8.09 km far    pub 0 (0.000) | inner  7.0 | MIROVA far_ref       tabla 8.05
+
+==================== VENTANA 30d: 2026-11-06 a 2026-12-05 | pasadas con clase: 498
+P1 nulo (origen = vent recalculado): cambios de clase 0 | cambios de publicacion 0 (esperado 0 y 0)
+P2 origen desplazado (vent + inner al este): cambios de clase 363 | cambios de publicacion 363 (esperado >> 0)
+sensibilidad, origen mirova_center_* de volcanoes.yaml (el del verificador): 1 cambian de clase
+(a) cambian de clase con el centro de la grilla: 1 de 498
+    por vol : {'Tupungatito': {'summit->far': 1}}
+    por b : {'VIIRS375': {'summit->far': 1}}
+    por dia : {'noche': {'summit->far': 1}}
+(b) cambian lo que el tablero publica: 1 (aparecen 0, desaparecen 1)
+    aparecen, MW: []
+    desaparecen, MW: [0.513]
+    cambian de clase sin cambiar publicacion: 0 | cambian publicacion sin cambiar clase: 0
+(c) contra MIROVA (solo pasadas desde 2026-03-01, A119):
+    pasadas que cambian de clase en ese tramo: 1 etiquetas: {'far_ref': 1}
+    con lado de MIROVA (pos o far_ref): 1; coincide el centro en 1, el vent en 0
+    con distancia de la TABLA (CONS): 1; coincide el centro en 1, el vent en 0
+    pasadas cuya publicacion cambia, con veredicto de MIROVA (pos, neg_limpio o far_ref): 1 de 1; acierta el vent en 0, el centro en 1
+      etiquetas de las que cambian publicacion: {'far_ref': 1}
+    brazo vent  : publica en negativos limpios 9 de 9 | en pos 344 de 344 | en far_ref 2 de 36  (solo pasadas con clase: las sin cumulo no publican en ningun brazo)
+    brazo centro: publica en negativos limpios 9 de 9 | en pos 344 de 344 | en far_ref 1 de 36  (solo pasadas con clase: las sin cumulo no publican en ningun brazo)
+    detalle de las que cambian (clase o publicacion):
+      2026-11-17 06:36 Tupungatito          VIIRS_NOAA20      noche vent   4.66 km summit pub 1 (0.513) | centro   8.09 km far    pub 0 (0.000) | inner  7.0 | MIROVA far_ref       tabla 8.05
+
+CUAL CENTRO REPRODUCE LA Distancia_km DE LA TABLA (pixel alertado mas lejano; pos y far_ref con tabla, desde 2026-03-01):
+  Lascar               n  523 | separacion grilla-mc 0.113 km | mediana |dif| grilla 0.225 km, mc 0.193 km | a 0,5 km o menos: grilla 511, mc 511 | gana la grilla en 154, mc en 369
+  Lastarria            n  225 | separacion grilla-mc 0.115 km | mediana |dif| grilla 0.152 km, mc 0.137 km | a 0,5 km o menos: grilla 221, mc 220 | gana la grilla en 144, mc en 81
+  Isluga               n  366 | separacion grilla-mc 0.367 km | mediana |dif| grilla 0.339 km, mc 0.021 km | a 0,5 km o menos: grilla 354, mc 359 | gana la grilla en 20, mc en 346
+  Tupungatito          n  217 | separacion grilla-mc 0.381 km | mediana |dif| grilla 0.079 km, mc 0.052 km | a 0,5 km o menos: grilla 214, mc 214 | gana la grilla en 20, mc en 197
+  PlanchonPeteroa      n  161 | separacion grilla-mc 0.138 km | mediana |dif| grilla 0.329 km, mc 0.253 km | a 0,5 km o menos: grilla 159, mc 160 | gana la grilla en 17, mc en 144
+  NevadosDeChillan     n  361 | separacion grilla-mc 0.385 km | mediana |dif| grilla 0.281 km, mc 0.080 km | a 0,5 km o menos: grilla 334, mc 340 | gana la grilla en 110, mc en 251
+  Llaima               n   29 | separacion grilla-mc 0.142 km | mediana |dif| grilla 0.346 km, mc 0.243 km | a 0,5 km o menos: grilla 27, mc 28 | gana la grilla en 5, mc en 24
+  Villarrica           n   41 | separacion grilla-mc 0.389 km | mediana |dif| grilla 0.191 km, mc 0.088 km | a 0,5 km o menos: grilla 40, mc 41 | gana la grilla en 14, mc en 27
+  Copahue              n   21 | separacion grilla-mc 0.140 km | mediana |dif| grilla 0.183 km, mc 0.177 km | a 0,5 km o menos: grilla 19, mc 19 | gana la grilla en 6, mc en 15
+  PuyehueCordonCaulle  n  253 | separacion grilla-mc 0.147 km | mediana |dif| grilla 0.175 km, mc 0.183 km | a 0,5 km o menos: grilla 237, mc 237 | gana la grilla en 199, mc en 27
+  Chaiten              n   53 | separacion grilla-mc 0.395 km | mediana |dif| grilla 0.293 km, mc 0.090 km | a 0,5 km o menos: grilla 49, mc 52 | gana la grilla en 1, mc en 52
+
+REPRODUCCION D-603 (datos de origin/main de hoy, metodo del verificador): pasadas nocturnas con dc y d_mc 3961; cambian de lado 14; por volcan {'Lascar': 1, 'Tupungatito': 6, 'PlanchonPeteroa': 2, 'PuyehueCordonCaulle': 5}
+
+REPRODUCCION D-603 (datos de la base del verificador D:\vrp-trabajo\temporales\s213-audit\vd\base\data\mirova_equivalent): pasadas nocturnas con dc y d_mc 3961; cambian de lado 14; por volcan {'Lascar': 1, 'Tupungatito': 6, 'PlanchonPeteroa': 2, 'PuyehueCordonCaulle': 5}
