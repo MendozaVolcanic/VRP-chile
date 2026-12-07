@@ -241,7 +241,7 @@ def test_tres_estados_en_la_tarjeta_y_en_la_tabla_conducta():
     assert "MIROVA publicó" in conf["tarjetaTitle"] and "MIROVA publicó alerta" in conf["celdaTitle"], conf
     assert pend["tarjeta"] == "la referencia de MIROVA aún no llega a esta pasada" and pend["celda"] == "…", pend
     assert pend["tarjetaTitle"].startswith("La referencia de MIROVA aún no llega") and pend["celdaTitle"] == pend["tarjetaTitle"]
-    assert sin["tarjeta"] == "sin publicación de MIROVA en esta pasada" and sin["celda"] == "—", sin
+    assert sin["tarjeta"] == "sin publicación de MIROVA en esta pasada" and sin["celda"] == "·", sin   # S215 (A-314): la celda vacía es «·», no la raya
     assert sin["tarjetaTitle"].startswith("Sin alerta de MIROVA") and sin["celdaTitle"].startswith("Sin alerta de MIROVA")
     assert [x["clase"] for x in (conf, pend, sin)] == ["vc-mirova is-conf", "vc-mirova is-solo", "vc-mirova is-solo"]
 

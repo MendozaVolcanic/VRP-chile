@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VRP Chile — Mosaico panorámico Tier A</title>
+<title>VRP Chile: Mosaico panorámico Tier A</title>
 <!--
   F1/S78 — Vista panorámica multi-volcán (paridad Mirova-v1).
 
@@ -226,7 +226,7 @@ const TIER_A = [
   { name: "Copahue",             display: "Copahue",             region: "Biobío",         lat: -37.856, lon: -71.183, inner_radius_km: 4 },
   { name: "Llaima",              display: "Llaima",              region: "Araucanía",      lat: -38.692, lon: -71.729, inner_radius_km: 5 },
   { name: "Villarrica",          display: "Villarrica",          region: "Araucanía",      lat: -39.420, lon: -71.940, inner_radius_km: 5 },
-  { name: "PuyehueCordonCaulle", display: "Puyehue–Cordón Caulle",region: "Los Ríos",      lat: -40.590, lon: -72.117, inner_radius_km: 20 },
+  { name: "PuyehueCordonCaulle", display: "Puyehue-Cordón Caulle",region: "Los Ríos",      lat: -40.590, lon: -72.117, inner_radius_km: 20 },
   { name: "Chaiten",             display: "Chaitén",             region: "Los Lagos",      lat: -42.833, lon: -72.646, inner_radius_km: 5 },
 ];
 
@@ -645,7 +645,7 @@ function renderMirovaFreshness() {
   if (!latest) {
     banner.style.cssText = "display:block;background:#3a1818;color:#ffcccc;" +
       "padding:10px 16px;border-bottom:2px solid #e91e63;font-size:0.88rem;";
-    banner.innerHTML = "<b>⚠️ MIROVA referencia vacía</b> — no hay registros del " +
+    banner.innerHTML = "<b>⚠️ MIROVA referencia vacía</b>: no hay registros del " +
       "scraper Mirova-v1. La comparación con MIROVA mostrada arriba/abajo no refleja " +
       "MIROVA actual.";
     return;
@@ -655,7 +655,7 @@ function renderMirovaFreshness() {
   if (ageDays > 14) {
     banner.style.cssText = "display:block;background:#3a1818;color:#ffcccc;" +
       "padding:10px 16px;border-bottom:2px solid #e91e63;font-size:0.88rem;";
-    banner.innerHTML = "<b>⚠️ MIROVA referencia stale</b> — última fecha del CSV " +
+    banner.innerHTML = "<b>⚠️ MIROVA referencia stale</b>: última fecha del CSV " +
       "consolidado: <code>" + latest.slice(0, 16) + " UTC</code> (" +
       Math.floor(ageDays) + " días atrás). El scraper Mirova-v1 puede estar caído.";
   } else if (ageDays > 3) {
@@ -680,7 +680,7 @@ function el(tag, props = {}, children = []) {
 }
 
 function fmtVRP(v) {
-  if (!v || v <= 0) return "—";
+  if (!v || v <= 0) return "·";
   // S132 R8: el tope del path D se marca con asterisco para que no se lea como medición.
   if (esValorCensurado(v)) return "5,0*";
   if (v < 1) return v.toFixed(2);
@@ -693,7 +693,7 @@ function fmtVRP(v) {
 function fmtRelativeTime(iso) {
   if (!iso) return "sin detecciones";
   const t = new Date(iso.replace(" ", "T") + (iso.endsWith("Z") ? "" : "Z")).getTime();
-  if (!Number.isFinite(t)) return "—";
+  if (!Number.isFinite(t)) return "·";
   const ageMin = (Date.now() - t) / 60000;
   if (ageMin < 60) return Math.round(ageMin) + " min";
   const ageH = ageMin / 60;

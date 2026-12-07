@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VRP Chile — Vista Diaria · 11 Tier A</title>
+<title>VRP Chile: Vista Diaria · 11 Tier A</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
 <script src="periodo.js"></script><!-- S153: período (noche o rango) común a las tres vistas --> <script src="diurno.js"></script><!-- S193: qué pasada nuestra es diurna (MODIS de día) y su sol; misma línea por G8 -->
@@ -1010,7 +1010,7 @@ function renderCard(volc, jsonData, mirovaForVolc) {
     "un valor que crece en el tiempo señala posible actividad de flanco.";
   sD.appendChild(document.createTextNode("MIROVA dist: "));
   const bD = el("b");
-  bD.textContent = stats.mirova_dist_med != null ? stats.mirova_dist_med.toFixed(2) + " km" : "—";
+  bD.textContent = stats.mirova_dist_med != null ? stats.mirova_dist_med.toFixed(2) + " km" : "·";
   sD.appendChild(bD);
   stRow.appendChild(sD);
   stRow.appendChild(document.createTextNode(" · "));
@@ -1022,7 +1022,7 @@ function renderCard(volc, jsonData, mirovaForVolc) {
     : "Máximo diario de la ventana. Puede estar dominado por un pico aislado " +
       "(p.ej. un residuo path D MODIS capado a 5.00 MW). La mediana da el nivel típico.";
   s3.appendChild(document.createTextNode("Max VRP: "));
-  const b3 = el("b"); b3.textContent = stats.max_us > 0 ? stats.max_us.toFixed(2) : "—";
+  const b3 = el("b"); b3.textContent = stats.max_us > 0 ? stats.max_us.toFixed(2) : "·";
   if (_censurado) b3.style.color = "var(--orange, #e8a33d)";
   s3.appendChild(b3);
   // S132 R8: decirlo en la pantalla, no sólo en el tooltip — el tooltip ya existía y
@@ -1033,10 +1033,10 @@ function renderCard(volc, jsonData, mirovaForVolc) {
 
   // S102 #5 — Mediana VRP (nivel térmico típico, robusto a picos capados)
   const s4 = el("span", "stat");
-  s4.title = "Mediana del máximo diario en la ventana — nivel térmico típico, " +
+  s4.title = "Mediana del máximo diario en la ventana: nivel térmico típico, " +
     "robusto a un pico aislado. Más comparable con la lectura de MIROVA.";
   s4.appendChild(document.createTextNode("mediana: "));
-  const b4 = el("b"); b4.textContent = stats.median_us > 0 ? stats.median_us.toFixed(2) : "—";
+  const b4 = el("b"); b4.textContent = stats.median_us > 0 ? stats.median_us.toFixed(2) : "·";
   s4.appendChild(b4);
   s4.appendChild(document.createTextNode(" MW"));
   stRow.appendChild(s4);

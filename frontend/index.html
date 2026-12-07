@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VRP Chile — Monitoreo Volcánico</title>
+  <title>VRP Chile: Monitoreo Volcánico</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" /> <link rel="stylesheet" href="vista_volcan.css" /><!-- S180: tarjeta mínima y pestañas por sensor; en la misma línea para no correr las citas archivo:línea (guard G8) -->
@@ -573,22 +573,22 @@
       <b style="color:#9bb4cc;">Métricas de desempeño de julio de 2026 (S119, auditoría integral posterior al cambio C2, 2026-07-01).</b><br><br><b style="color:#ffc107;">⚠️ Aviso (2026-10-20, histórico):</b> describe la serie antes del reprocesamiento del 12 de noviembre de 2026; hoy no queda en ella ningún dato del detector K. Texto del aviso: estas métricas se midieron en julio de 2026 con el detector anterior (C0: con el Test 1 integrado, la conectiva más permisiva en los Tests 2 y 3 y la banda 21 en MODIS). Desde el 18 oct 2026 la réplica usa el detector K, y en las series los datos son de K desde la observación del 18 sep 2026. Con K, en las dos ventanas de la prueba de adopción, VIIRS 375 m publicó 239 de 260 y 400 de 426 pasadas con alerta de MIROVA (C0, todas) y VIIRS 750 m 28 de 42 y 91 de 117 (C0, 32 y 95): un silencio de VIIRS en una noche de actividad débil pesa menos de lo que sugiere el recall de abajo. Ninguna alerta de 1 MW o más que decida quedó sin publicar (en VIIRS 375 m, 19 de 21: las dos que faltan, de Tupungatito, resultaron focos lejanos al leerlas con la distancia de su propia imagen). Detalle en la ficha SDA v1.9. Texto original:<br><br><b>Algoritmo operacional:</b> Coppola 2016a literal (Tests 2∧3 dual-ROI 5σ/10σ + second-pass +
       ETI cuadrático + kernel 8-vecinos, σ global per-imagen) + área nadir-fija los 3 sensores (S102-S103,
       calibración Wooster OSF) + magnitud focal (S109-S112) + <b>gates intra-radio OFF</b> (S118, clon
-      literal — A/B 0 robos de cluster en 214 noches).<br><br>
+      literal: A/B 0 robos de cluster en 214 noches).<br><br>
 
       <b>Paridad vs MIROVA NRT (audit S119, ground truth CONS 25,210 filas + OCR 737):</b>
       <ul style="margin:6px 0 6px 18px;padding:0;font-size:0.88rem;">
         <li><b>Recall de noches ALERTA</b>: VIIRS375 <b>98.4%</b> · VIIRS750 <b>84.5%</b> · MODIS-cráter <b>100%</b></li>
-        <li><b>Magnitud</b> (mediana cluster-primario/MIROVA, noches comunes 2026): <b>9 / 11 Tier A en banda [0.5–2.0]×</b>; ningún volcán sobre-estima</li>
+        <li><b>Magnitud</b> (mediana cluster-primario/MIROVA, noches comunes 2026): <b>9 / 11 Tier A en banda [0.5 a 2.0]×</b>; ningún volcán sobre-estima</li>
         <li>Fuera de banda solo por abajo: <b>Lastarria 0.47×</b> (campo fumarólico Lazufre: MIROVA integra el campo extendido, nuestro cluster ancla el cráter) · <b>Llaima 0.36×</b> (n=2, sin significancia estadística)</li>
         <li><b>Espacial</b>: sin sesgo direccional nuevo (residuo N ~1 km en nevados = límite físico documentado A69)</li>
         <li>Detalle completo: <code>docs/AUDIT_S119.md</code></li>
       </ul>
 
-      <b>Validación deriva S26→S71 (S72)</b> — confirmada por 3 fuentes independientes:
+      <b>Validación deriva S26→S71 (S72)</b>: confirmada por 3 fuentes independientes:
       <ul style="margin:6px 0 6px 18px;padding:0;font-size:0.88rem;">
         <li><b>AVTOD ASTER</b> (Reath et al. 2019, Coppola coautor): Tupungatito identificado FP MIROVA, régimen Muy Bajo justificado físicamente</li>
-        <li><b>MIROVA NRT CONS + OCR</b> (F2.6.h): 16/16 records "lost summit &gt;500 MW" inflados 1000× sobre MIROVA NRT (mediana 1910×) — confirma que features S38-S71 son mejora, no regresión</li>
-        <li><b>Geográfico Salar Atacama</b> (F2.6.g): 67 % "lost summit far" en zona Salar — eran FPs, no detecciones reales</li>
+        <li><b>MIROVA NRT CONS + OCR</b> (F2.6.h): 16/16 records "lost summit &gt;500 MW" inflados 1000× sobre MIROVA NRT (mediana 1910×): confirma que features S38-S71 son mejora, no regresión</li>
+        <li><b>Geográfico Salar Atacama</b> (F2.6.g): 67 % "lost summit far" en zona Salar: eran FPs, no detecciones reales</li>
       </ul>
 
       <b>F2.8 saturation guard (S73, en PR #133)</b>: identificado MODIS L1B sentinel filter incompleto
@@ -883,7 +883,7 @@ const VOLCANOES_ALL = [
   { name: "Lanin",                display: "Lanín",                  region: "Araucanía",     lat: -39.633, lon: -71.503, radius_km: 10 },  { name: "Fui", display: "Fui", region: "Los Ríos", lat: -39.901, lon: -71.928, radius_km: 10 },  // S212: etapa 1 de los 87 (ranking SERNAGEOMIN 2023) en la misma línea por G8
   { name: "MochoChoshuenco",      display: "Mocho-Choshuenco",       region: "Los Ríos",      lat: -39.927, lon: -72.027, radius_km: 10 },
   { name: "CarranLosVenados",     display: "Carrán-Los Venados",     region: "Los Ríos",      lat: -40.350, lon: -72.070, radius_km: 10 },
-  { name: "PuyehueCordonCaulle",  display: "Puyehue–Cordón Caulle",  region: "Los Ríos",      lat: -40.590, lon: -72.117, radius_km: 25, inner_radius_km: 20, vent_radius_km: 3, hasMirova: true,  vent_lat: -40.525499, vent_lon: -72.146137, mirova_center_lat: -40.5903, mirova_center_lon: -72.1187 },  // S89: sync mirova_center al KMZ oficial MIROVA (= volcanoes.yaml S81). Antes -40.582/-72.131 = centroide térmico empírico S48 (stale, 1.39 km off); ese punto es la *feature* lacolito, no el centro de grilla.
+  { name: "PuyehueCordonCaulle",  display: "Puyehue-Cordón Caulle",  region: "Los Ríos",      lat: -40.590, lon: -72.117, radius_km: 25, inner_radius_km: 20, vent_radius_km: 3, hasMirova: true,  vent_lat: -40.525499, vent_lon: -72.146137, mirova_center_lat: -40.5903, mirova_center_lon: -72.1187 },  // S89: sync mirova_center al KMZ oficial MIROVA (= volcanoes.yaml S81). Antes -40.582/-72.131 = centroide térmico empírico S48 (stale, 1.39 km off); ese punto es la *feature* lacolito, no el centro de grilla.
   { name: "AntillancaCasablanca", display: "Antillanca-Casablanca",  region: "Los Lagos",     lat: -40.780, lon: -72.160, radius_km: 10 },  { name: "PuntiagudoCordonCenizos", display: "Puntiagudo-Cordón Cenizos", region: "Los Lagos", lat: -40.973, lon: -72.269, radius_km: 10 },  // S212: etapa 1 de los 87 (ranking SERNAGEOMIN 2023) en la misma línea por G8
   { name: "Osorno",               display: "Osorno",                 region: "Los Lagos",     lat: -41.100, lon: -72.493, radius_km: 10 },
   { name: "Calbuco",              display: "Calbuco",                region: "Los Lagos",     lat: -41.330, lon: -72.614, radius_km: 10 },
@@ -1922,7 +1922,7 @@ function celdaMirovaTabla(rec) {
   const tdMir = el("td");
   const conf = !!rec._mirova_confirmed;
   const pendRef = !conf && !!rec._mirova_pendiente;
-  tdMir.textContent = conf ? "▲" : pendRef ? "…" : "—";
+  tdMir.textContent = conf ? "▲" : pendRef ? "…" : "·";
   tdMir.style.color = conf ? "#6fd08c" : "var(--muted)";
   tdMir.style.textAlign = "center";
   tdMir.title = conf
@@ -2733,7 +2733,7 @@ async function renderGallery(volcanoName, host) {
       const right = el("span"); right.textContent = p.date;
       cap.append(left, right);
       item.appendChild(cap);
-      item.addEventListener("click", () => openLightbox(src, `${volcanoName} — ${p.sensor} ${p.type} (${p.date})`));
+      item.addEventListener("click", () => openLightbox(src, `${volcanoName}: ${p.sensor} ${p.type} (${p.date})`));
       grid.appendChild(item);
     });
     content.appendChild(grid);
@@ -2752,8 +2752,8 @@ async function renderGallery(volcanoName, host) {
     note.style.textAlign = "left";
     note.style.fontSize = "0.7rem";
     note.innerHTML = avail
-      ? "Archivo MIROVA original (geoTIFF). Browser no los renderiza inline — descargar para abrir en QGIS/ArcGIS."
-      : "Archivo MIROVA original (geoTIFF). <b>No descargables en el sitio público</b> — son ~2000 archivos del " +
+      ? "Archivo MIROVA original (geoTIFF). Browser no los renderiza inline: descargar para abrir en QGIS/ArcGIS."
+      : "Archivo MIROVA original (geoTIFF). <b>No descargables en el sitio público</b>: son ~2000 archivos del " +
         "archivo MIROVA fuera del repo (<code>mirova-tif-archive/</code>, no se publica en GH Pages). Lista de " +
         "referencia; para descargarlos, montar el archivo localmente.";
     content.appendChild(note);
@@ -2805,7 +2805,7 @@ async function renderGallery(volcanoName, host) {
     note.style.fontSize = "0.7rem";
     note.innerHTML = avail
       ? "Overlays MIROVA en formato Google Earth. Click \"Descargar\" y abrir el .kmz en Google Earth Pro / Desktop."
-      : "Overlays MIROVA (Google Earth). <b>No descargables en el sitio público</b> — están en el archivo MIROVA " +
+      : "Overlays MIROVA (Google Earth). <b>No descargables en el sitio público</b>: están en el archivo MIROVA " +
         "fuera del repo (<code>mirova-tif-archive/</code>, no se publica en GH Pages). Lista de referencia.";
     content.appendChild(note);
     const list = el("div", "gallery-list");
@@ -3102,7 +3102,7 @@ function buildCards() {
     vrpEl.style.color = vrp > 0 ? (level.key === "vlow" ? "var(--green)" :
                                    level.key === "low"  ? "var(--yellow)" :
                                    level.key === "mod"  ? "var(--orange)" : "var(--red)") : "var(--muted)";
-    vrpEl.textContent = vrp > 0 ? vrp.toFixed(2) : "—";
+    vrpEl.textContent = vrp > 0 ? vrp.toFixed(2) : "·";
     const vrpSub = el("div", "vc-vrp-sub"); vrpSub.textContent = vrp > 0 ? "MW" : "sin detección en 48 h";
     // S132 R8: marcar el tope como valor censurado en vez de mostrarlo como medición.
     if (esValorCensurado(vrp)) {
@@ -3116,7 +3116,7 @@ function buildCards() {
     // S180: de qué sensor y a qué hora es ese número (S90: valor y hora acoplados a la misma detección).
     const act = el("div", "vc-actual");
     if (det) {
-      const b = el("b"); b.textContent = ETIQUETA_SENSOR[sensorGroup(det.sensor)] || det.sensor || "—";
+      const b = el("b"); b.textContent = ETIQUETA_SENSOR[sensorGroup(det.sensor)] || det.sensor || "·";
       act.append(b, document.createTextNode(" · " + fmtLocalCL(det.datetime_utc)));
       act.title = "Última detección: " + det.datetime_utc.slice(0, 16) + " UTC, " + (det.sensor || "") +
                   ". Distancia, contraste térmico y comparación con MIROVA, en la página del volcán.";
@@ -3491,7 +3491,7 @@ function renderDetail() {
   eb.appendChild(ebLabel);
   [
     ["band-nd","Sin datos"], ["band-vlow","<1 MW Muy Bajo"],
-    ["band-low","1–10 MW Bajo"], ["band-mod","10–100 MW Moderado"],
+    ["band-low","1 a 10 MW Bajo"], ["band-mod","10 a 100 MW Moderado"],
     ["band-high",">100 MW Alto"]
   ].forEach(([cls, txt]) => {
     const b = el("span", "band " + cls); b.textContent = txt; eb.appendChild(b);
@@ -3530,12 +3530,12 @@ function renderDetail() {
 
   // S132 R8: si el máximo del período es exactamente el tope del path D, lo que se está
   // mostrando no es una medición sino un valor censurado — se rotula como tal.
-  addStat("Max VRP", maxVrp > 0 ? maxVrp.toFixed(2) + (esValorCensurado(maxVrp) ? " *" : "") : "—",
+  addStat("Max VRP", maxVrp > 0 ? maxVrp.toFixed(2) + (esValorCensurado(maxVrp) ? " *" : "") : "·",
           esValorCensurado(maxVrp) ? "MW (tope, no medido)" : "MW",
           level.key !== "nd" ? "var(--green)" : null,
           esValorCensurado(maxVrp) ? TXT_VALOR_CENSURADO : null);
-  addStat("Promedio activo", meanVrp > 0 ? meanVrp.toFixed(2) : "—", "MW (>0)");
-  addStat("VRE acumulada", vre_gj > 0 ? vre_gj.toFixed(1) : "—", "GJ", vre_gj > 0 ? "var(--cyan)" : null);
+  addStat("Promedio activo", meanVrp > 0 ? meanVrp.toFixed(2) : "·", "MW (>0)");
+  addStat("VRE acumulada", vre_gj > 0 ? vre_gj.toFixed(1) : "·", "GJ", vre_gj > 0 ? "var(--cyan)" : null);
   addStat("Detecciones", String(allVrp.length), "granules");
   addStat("Total granules", String(filtered.length), "procesados");
   dp.appendChild(sr);
@@ -3565,13 +3565,13 @@ function renderDetail() {
                            "padding: 8px 12px; margin: 0 0 12px 0; border-radius: 4px; " +
                            "font-size: 0.85rem; color: #c5a574;";
     const why = (v.name === "Llaima" || v.name === "Copahue")
-      ? " (F48 doc: ambos térmicamente quietos en ventana auditada — MIROVA scrapea pero clasifica ~99.94% como NULO)"
+      ? " (F48 doc: ambos térmicamente quietos en ventana auditada; MIROVA scrapea pero clasifica ~99.94% como NULO)"
       : (mFiltered.length === 0
-          ? " — MIROVA puede no estar scrapando este volcán hoy, o el volcán está completamente inactivo en la ventana."
+          ? " MIROVA puede no estar scrapando este volcán hoy, o el volcán está completamente inactivo en la ventana."
           : "");
     banner.innerHTML = "<b>Refs MIROVA escasas:</b> " + mFiltered.length +
                        " records en ventana." + why +
-                       "<br><small style='color:#9bb4cc'>Métricas recall/precision abajo tienen baja potencia estadística — interpretar con cuidado. Refs canónicas en docs/F48_LLAIMA_COPAHUE_REFS_GAP.md.</small>";
+                       "<br><small style='color:#9bb4cc'>Métricas recall/precision abajo tienen baja potencia estadística: interpretar con cuidado. Refs canónicas en docs/F48_LLAIMA_COPAHUE_REFS_GAP.md.</small>";
     propias.appendChild(banner);   // S180: va con las métricas a las que advierte, en la sección plegada
   }
 
@@ -3593,10 +3593,10 @@ function renderDetail() {
                   "MIROVA publica los 3 sensores (VIIRS375 I-band detecta más; " +
                   "VIIRS750 M-band menos; MODIS solo anomalías grandes).";
   const hdr = el("div", "metrics-header");
-  hdr.textContent = "Métricas vs MIROVA (live) — por sensor";
+  hdr.textContent = "Métricas vs MIROVA (live), por sensor";
   hdr.title = tipText;
   propias.appendChild(hdr);   // S180: métricas propias, plegadas
-  const fmt = (x) => (x == null ? "—" : x.toFixed(2));
+  const fmt = (x) => (x == null ? "·" : x.toFixed(2));
   // Orden por sensibilidad: VIIRS375 (I-band, más detecciones), VIIRS750 (M-band),
   // MODIS (1km, solo lo grande). Los 3 los publica MIROVA (fix S93).
   const SENSOR_ROWS = [
@@ -3627,7 +3627,7 @@ function renderDetail() {
               (d.mirovaPasadas ? ` · sin dato ${m.sin_ref || 0} · fuera de radio ${m.fuera_radio || 0}` : ""),
               m.precision != null && m.precision >= 0.5 ? "var(--green)" : null);
     addMetric("F1",        fmt(m.f1),        "armónica");
-    addMetric("Ratio med", m.ratio_med != null ? m.ratio_med.toFixed(2) + "×" : "—",
+    addMetric("Ratio med", m.ratio_med != null ? m.ratio_med.toFixed(2) + "×" : "·",
               `N=${m.pairs} pares`,
               m.ratio_med != null && m.ratio_med >= 0.7 && m.ratio_med <= 1.4 ? "var(--green)" : null);
     propias.appendChild(mr);
@@ -3815,7 +3815,7 @@ function renderDetail() {
       if (!(eqVrp(r) > 0)) {
         const rot = rotuloPasadaSinPublicar(r);
         const row = el("tr", "sin-anomalia" + (rot.sinDato ? " escena-sin-dato" : ""));
-        [r.datetime_utc, r.sensor, "—", rot.texto, "—", "—", "—", "—"].forEach((val, i) => {
+        [r.datetime_utc, r.sensor, "·", rot.texto, "·", "·", "·", "·"].forEach((val, i) => {
           const td = el("td"); td.textContent = val; row.appendChild(td);
           if (i === 0) agregarMarcaDiurna(td, r);   // S193: ☀ en la hora de una pasada de día
           if (i === 3 && rot.title) td.title = rot.title;
@@ -3858,7 +3858,7 @@ function renderDetail() {
       const dist = distanciaDePasada(r) ?? r.vent_hotspot_dist_km;
       const isVent = (r.n_vent_pixels ?? 0) > 0 && (r.n_anomalous_pixels ?? 0) === 0;
       const isVentLegacy = isVent && r.vent_hotspot_dist_km == null;  // legacy sin coord real
-      const k2c = (k) => k != null ? (k - 273.15).toFixed(1) : "—";
+      const k2c = (k) => k != null ? (k - 273.15).toFixed(1) : "·";
       const rowKey = `${r.datetime_utc}|${r.sensor}`;
       row.dataset.key = rowKey;
       row.style.cursor = "pointer";
@@ -3918,7 +3918,7 @@ function renderDetail() {
       // S27: pixels muestra cluster/total cuando hay primary_cluster.
       const npxLabel = (npxCluster != null && npxTotal != null && npxCluster !== npxTotal)
         ? `${npxCluster} / ${npxTotal}`
-        : (npxTotal != null ? String(npxTotal) : "—");
+        : (npxTotal != null ? String(npxTotal) : "·");
       // Tooltip VRP: cuando es MIROVA-equiv aclarar; cuando es suma indistinta también.
       const vrpTitle = hasPC
         ? `VRP MIROVA-equiv (cluster ${npxCluster} pix). Suma indistinta del record: ${vrpRaw.toFixed(3)} MW`
@@ -3932,9 +3932,9 @@ function renderDetail() {
         // =test1_roi) = posición AL CRÁTER por construcción, no una medición de píxel.
         // Mostrar "cráter" elimina la ambigüedad de "0.00" (deuda P2.3/D11-bis). El
         // resto de honest-anchor (ctx_cluster, dist>0) y eruption-path muestran el km real.
-        isVentLegacy ? "vent" : (dist != null ? (honestAnchor && dist === 0 ? "cráter" : dist.toFixed(2)) : "—"),
+        isVentLegacy ? "vent" : (dist != null ? (honestAnchor && dist === 0 ? "cráter" : dist.toFixed(2)) : "·"),
         k2c(tmax),
-        tbg != null ? k2c(tbg) : (r.t_bg_k === 0 ? "sin fondo" : "—"),
+        tbg != null ? k2c(tbg) : (r.t_bg_k === 0 ? "sin fondo" : "·"),
         npxLabel,
       ].forEach((val, i) => {
         const td = el("td");
@@ -4686,7 +4686,7 @@ function renderDetail() {
           tooltip: {
             backgroundColor:"#0f3460", borderColor:"#1a3a5c", borderWidth:1,
             titleColor:"#e0e6f0", bodyColor:"#7a8fa6",
-            callbacks: { label: ctx => [" " + ctx.dataset.label + ": " + (ctx.parsed.y != null ? ctx.parsed.y.toFixed(3) : "\u2014") + " MW" + mirovaSufijoSinGeo(ctx)].concat(mirovaLineasDia(ctx)) }
+            callbacks: { label: ctx => [" " + ctx.dataset.label + ": " + (ctx.parsed.y != null ? ctx.parsed.y.toFixed(3) : "\u00b7") + " MW" + mirovaSufijoSinGeo(ctx)].concat(mirovaLineasDia(ctx)) }
           }
         },
         scales: {
@@ -4809,7 +4809,7 @@ function renderDetail() {
             tooltip: {
               backgroundColor:"#0f3460", borderColor:"#1a3a5c", borderWidth:1,
               titleColor:"#e0e6f0", bodyColor:"#7a8fa6",
-              callbacks: { label: ctx => [" " + ctx.dataset.label + ": " + (ctx.parsed.y != null ? ctx.parsed.y.toFixed(3) : "\u2014") + " MW" + mirovaSufijoSinGeo(ctx)].concat(mirovaLineasDia(ctx)) }
+              callbacks: { label: ctx => [" " + ctx.dataset.label + ": " + (ctx.parsed.y != null ? ctx.parsed.y.toFixed(3) : "\u00b7") + " MW" + mirovaSufijoSinGeo(ctx)].concat(mirovaLineasDia(ctx)) }
             }
           },
           scales: {
@@ -5523,8 +5523,8 @@ function buildAlertSummary() {
 
   [
     ["ab-high", counts.high, ">100 MW", "Alto"],
-    ["ab-mod",  counts.mod,  "10\u2013100 MW", "Moderado"],
-    ["ab-low",  counts.low,  "1\u201310 MW", "Bajo"],
+    ["ab-mod",  counts.mod,  "10 a 100 MW", "Moderado"],
+    ["ab-low",  counts.low,  "1 a 10 MW", "Bajo"],
     ["ab-vlow", counts.vlow, "<1 MW", "Muy Bajo"],
     ["ab-nd",   counts.na,   "", "Sin anomalía"],   // S192 (F5-101): con pasadas medidas, nada publicado en 48 h
     ["ab-nd",   counts.nd,   "", "Sin datos"],
@@ -5641,7 +5641,7 @@ function updateHotspotLayer() {
       // S106 P1.5: posición y distancia desde la cascada honesta (no el píxel suelto).
       const [mLat, mLon] = honestPos(r);
       const distRaw = honestDist(r);
-      const dist = distRaw != null ? distRaw.toFixed(1) + " km" : "—";
+      const dist = distRaw != null ? distRaw.toFixed(1) + " km" : "·";
 
       makeHotspotMarker(mLat, mLon, {
         radius, color: isFiltered ? "#555" : "#000", weight: isFiltered ? 1 : 0.5,
@@ -5656,7 +5656,7 @@ function updateHotspotLayer() {
         (vrpRaw > 0 ? `VRP MIR crudo: ${vrpRaw.toFixed(3)} MW<br>` : '') +
         (vrpVent > 0 ? `VRP vent: ${vrpVent.toFixed(3)} MW<br>` : '') +
         `Dist cráter: ${dist}<br>` +
-        `Píxeles: ${r.n_anomalous_pixels ?? '—'}`
+        `Píxeles: ${r.n_anomalous_pixels ?? '·'}`
       );
 
       bounds.push([mLat, mLon]);
@@ -5734,7 +5734,7 @@ function buildOverviewMap() {
     // datos» a 47 de 53 volcanes con una pasada medida en 48 h. Sólo cambia el rótulo; color y tamaño siguen al nivel.
     marker.bindPopup(
       "<b>" + v.display + "</b><br>" +
-      rotuloNivel(lv, lastEventTime(d.records)) + (vrp > 0 ? " \u2014 " + vrp.toFixed(2) + " MW" : "") + "<br>" +
+      rotuloNivel(lv, lastEventTime(d.records)) + (vrp > 0 ? ", " + vrp.toFixed(2) + " MW" : "") + "<br>" +
       "<small>" + v.region + "</small>" + dcLine
     );
 
@@ -5884,7 +5884,7 @@ function renderMirovaFreshness() {
     banner.style.display = "block";
     banner.style.cssText = "display:block;background:#3a1818;color:#ffcccc;" +
       "padding:10px 16px;border-bottom:2px solid #e91e63;font-size:0.9rem;";
-    banner.innerHTML = "<b>⚠️ MIROVA referencia vacía</b> — no hay registros del " +
+    banner.innerHTML = "<b>⚠️ MIROVA referencia vacía</b>: no hay registros del " +
       "scraper Mirova-v1. La línea/triángulos amarillos del chart y la card " +
       "métricas live abajo NO reflejan MIROVA actual. Ver " +
       "<code>docs/F49_SCRAPER_MIROVA_DOWN_S77.md</code>.";
@@ -5897,7 +5897,7 @@ function renderMirovaFreshness() {
     banner.style.display = "block";
     banner.style.cssText = "display:block;background:#3a1818;color:#ffcccc;" +
       "padding:10px 16px;border-bottom:2px solid #e91e63;font-size:0.9rem;";
-    banner.innerHTML = "<b>⚠️ MIROVA referencia stale</b> — última fecha del CSV " +
+    banner.innerHTML = "<b>⚠️ MIROVA referencia stale</b>: última fecha del CSV " +
       "consolidado: <code>" + latest.slice(0, 16) + " UTC</code> (" +
       Math.floor(ageDays) + " días atrás). El scraper Mirova-v1 puede estar " +
       "caído. La comparación con MIROVA (overlay chart + card métricas) NO " +
