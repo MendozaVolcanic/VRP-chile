@@ -278,9 +278,17 @@ let includeFarDistance = false;
 
 function mirovaEqVrp(r, volcanoName) {
   if (!r) return 0;
+  // S214 (auditoría S213, A-309): mismo orden y mismo camino sin cúmulo que index.html y mosaico.html. POR QUÉ: esta copia
+  // miraba `distance_class` antes de preguntar por el cúmulo y, sin cúmulo, devolvía `r.vrp_mw` sin el tope de 50.000 MW
+  // ni `vrp_mir_mw`: un record viejo sin cúmulo salía distinto en la vista diaria que en el detalle de index. Con los
+  // datos de hoy no cambia nada (0 de 76.078 records de los 11 difieren, experiments/_s213_audit/va/). Guard:
+  // tests/test_predicado_diario_y_negativo_s214.py
+  if (!r.primary_cluster) {
+    const vfb = r.vrp_mw ?? r.vrp_mir_mw ?? 0;
+    return vfb > 50000 && r.vrp_exceeds_sanity_cap !== true ? 0 : Math.max(0, vfb);   // S214 (G-910): ver abajo
+  }
   if (r.distance_class && r.distance_class !== "summit" && !includeFarDistance) return 0;
   const pc = r.primary_cluster;
-  if (!pc) return r.vrp_mw ?? 0;
   // Bug fix S33: distance_class se calcula con final_hotspot (Test1 centroide
   // cerca del vent puede dar 'summit') pero primary_cluster puede ser otro
   // cluster geográfico mayor (Salar Atacama, lago, etc) lejos. Validar que
@@ -297,8 +305,11 @@ function mirovaEqVrp(r, volcanoName) {
   // `vrp_exceeds_sanity_cap`, para no borrar una erupción grande (récord de MIROVA ~70 GW). Sin leer la marca,
   // el tope la mostraba como cero. Sin marca (fósil o basura de saturación) sigue en 0. Guard:
   // tests/test_tope_publicacion_s190.py
-  if (vmw > 50000 && r.vrp_exceeds_sanity_cap !== true) return 0;
-  return vmw;
+  // S214 (auditoría S213, G-910): recorte a 0. POR QUÉ: un cúmulo cuyo fondo supera a la señal guarda una potencia
+  // negativa (Nevados de Chillán MODIS_TERRA 2025-11-18 03:00, -0,032 MW); no hay exceso y vale 0, como `vrp_mw` del
+  // mismo record (D36). Sin el recorte entraba con signo en el máximo diario y en la VRE. Mismo cuerpo en index,
+  // diario y mosaico (A102). Guard: tests/test_predicado_diario_y_negativo_s214.py
+  return vmw > 50000 && r.vrp_exceeds_sanity_cap !== true ? 0 : Math.max(0, vmw);
 }
 
 // ============================================================================
