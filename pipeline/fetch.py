@@ -166,7 +166,13 @@ try:
                    "nrt3.modaps.eosdis.nasa.gov",
                    # S204 (ronda 6 de Codex, R6FL-108, verificado en gravedad 3): nrt4 es el espejo de nrt3 desde el
                    # respaldo LANCE (#1143); sin esta línea sus descargas iban sin tiempo de espera.
-                   "nrt4.modaps.eosdis.nasa.gov")
+                   "nrt4.modaps.eosdis.nasa.gov",
+                   # S215 POR QUÉ: los gránulos Standard de LAADS hoy vienen de
+                   # `data.laadsdaac.earthdatacloud.nasa.gov` (CMR, 16 de 16 colecciones Standard; las NRT, de nrt3).
+                   # Ese host no estaba y earthaccess 0.17.0 descarga sin plazo: un servidor que dejó de mandar bytes
+                   # colgó un reproceso local 75 min. El sufijo cubre todo host de NASA en la nube (Earthdata Cloud),
+                   # también el que venga después. Prueba: tests/test_fetch_plazo_descarga_s215.py.
+                   ".earthdatacloud.nasa.gov")
     _MIN_TIMEOUT = 60.0
     _orig_session_request = _requests.Session.request
     def _request_with_nasa_timeout(self, method, url, **kwargs):
@@ -1663,6 +1669,31 @@ try:
     _CONNECT_ERRORS = (_ConnectTimeout, _ConnectionError)
 except Exception:  # pragma: no cover — requests siempre está, defensa
     _CONNECT_ERRORS = ()
+    _ConnectTimeout = None
+
+# S215 POR QUÉ: requests entrega un plazo de lectura vencido A MITAD DEL CUERPO (el servidor mandó cabeceras y se calló)
+# como `ConnectionError` que envuelve un `urllib3.ReadTimeoutError` (requests/models.py, `iter_content`), no como
+# `ReadTimeout`. Por eso caía en `_CONNECT_ERRORS` y el host quedaba caído para toda la corrida. Ese host sí aceptó la
+# conexión: es un ReadTimeout y, por A64, se reintenta. Un ConnectTimeout de verdad sigue cortando el host.
+try:
+    from urllib3.exceptions import ReadTimeoutError as _Urllib3ReadTimeout
+except Exception:  # pragma: no cover (urllib3 viene con requests, defensa)
+    _Urllib3ReadTimeout = None
+
+
+def _es_plazo_de_lectura_vencido(e: BaseException) -> bool:
+    """True si la excepción de descarga es un plazo de LECTURA vencido (aunque requests la envuelva en
+    ConnectionError). False para ConnectTimeout y para cualquier otro error de conexión."""
+    if _Urllib3ReadTimeout is None or (_ConnectTimeout is not None and isinstance(e, _ConnectTimeout)):
+        return False
+    x, vistos = e, 0
+    while x is not None and vistos < 6:
+        if isinstance(x, _Urllib3ReadTimeout):
+            return True
+        vistos += 1
+        envuelta = x.args[0] if getattr(x, "args", None) and isinstance(x.args[0], BaseException) else None
+        x = envuelta or x.__cause__ or x.__context__
+    return False
 
 
 def _granule_hosts(granules: list) -> set:
@@ -1714,6 +1745,9 @@ def download_granules(granules: list, dest_dir: Path) -> list[Path]:
     marca el host caído para la corrida, de modo que las descargas siguientes de
     ese host se saltan al instante. Esto evita acumular 4×183s × N granules > 50min.
     Markers _diag para diagnóstico continuo.
+
+    S215 (A64): el ConnectionError que envuelve un plazo de LECTURA vencido a mitad del
+    cuerpo no es host caído: se reintenta como ReadTimeout.
     """
     import time
     global _N_DESCARGAS_SALTADAS
@@ -1770,6 +1804,13 @@ def download_granules(granules: list, dest_dir: Path) -> list[Path]:
             return existentes
         except _CONNECT_ERRORS as e:
             last_err = e
+            # S215 (A64): plazo de lectura vencido a mitad del cuerpo = el host respondió; se reintenta como cualquier
+            # ReadTimeout y NO se marca caído (antes saltaba el host entero para la corrida). Ver
+            # `_es_plazo_de_lectura_vencido`. Prueba: tests/test_fetch_plazo_descarga_s215.py.
+            if _es_plazo_de_lectura_vencido(e):
+                _diag(f"DOWNLOAD_ERR attempt={attempt} elapsed={time.time()-t0:.1f}s plazo de lectura vencido "
+                      f"(reintentable, A64) host={sorted(hosts) or 'unknown'} err={type(e).__name__}: {str(e)[:90]}")
+                continue
             # S109 — resiliencia a blip transitorio: antes de marcar el host caído PARA
             # LA CORRIDA, probe TCP rápido (5s). Si el host responde = fue un timeout
             # transitorio (ya recuperado) → reintentar (continue, sin marcar caído). Si
