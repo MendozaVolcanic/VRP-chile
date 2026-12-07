@@ -99,3 +99,40 @@ def test_un_commit_solo_de_experimentos_no_dispara_el_deploy():
     y = yaml.safe_load(WF.read_text(encoding="utf-8"))
     paths = y["on"]["push"]["paths"]
     assert "!data/_*/**" in paths and paths.index("!data/_*/**") > paths.index("data/**")
+
+
+# ── verificador de #1219: falla en voz alta y los .js también cuentan ───────────────────────────────────────────
+
+def test_un_js_fuera_de_data_conserva_su_carpeta(tmp_path):
+    s = _sitio(tmp_path, {"index.html": "", "js/lector.js": 'fetch(BASE + "data/_f70_a/x.json")',
+                          "data/_f70_a/x.json": "{}", "data/_f70_b/x.json": "{}"})
+    borradas, conservadas, _, _ = podar.podar(s)
+    assert conservadas == ["_f70_a"] and borradas == ["_f70_b"]
+    assert (s / "data/_f70_a/x.json").exists()
+
+
+def test_main_sin_data_sale_con_error(tmp_path):
+    s = _sitio(tmp_path, {"index.html": ""})
+    assert podar.main([str(s)]) == 2
+
+
+def test_sitio_sin_paginas_sale_con_error_y_no_borra(tmp_path):
+    """Si el sitio no tiene páginas (frontend no copiado), no hay con qué decidir qué se lee: error, nada borrado."""
+    s = _sitio(tmp_path, {"data/_f70_a/x.json": "{}", "data/mirova_equivalent/Lascar.json": "{}"})
+    assert podar.main([str(s)]) != 0
+    assert (s / "data/_f70_a/x.json").exists()
+
+
+def test_carpeta_nombrada_ausente_sale_con_error(tmp_path):
+    """Una página que lee un experimento que no llegó al sitio quedaría rota: el deploy no debe publicar."""
+    s = _sitio(tmp_path, {"experimental/beyond-mirova.html": 'fetch("data/_s99_test1_eq16/Villarrica.json")',
+                          "data/_f70_a/x.json": "{}"})
+    assert podar.main([str(s)]) != 0
+    assert (s / "data/_f70_a/x.json").exists()
+
+
+def test_control_sitio_sano_sale_0(tmp_path):
+    s = _sitio(tmp_path, {"index.html": 'fetch("data/_s99_test1_eq16/V.json")', "data/_s99_test1_eq16/V.json": "{}",
+                          "data/_f70_a/x.json": "{}"})
+    assert podar.main([str(s)]) == 0
+    assert not (s / "data/_f70_a").exists()

@@ -15,6 +15,7 @@ Las carpetas sin guion bajo (mirova_equivalent, mirova, experimental_v2, cobertu
 Imprime el tamaño del sitio antes y después, para volver a medir (Nicolás pidió medir otra vez en 3 meses).
 
 Uso: python scripts/podar_sitio_pages.py _site [--medir]   (--medir: no borra, sólo informa)
+Salida: 0 bien; 2 sin data/; 3 sin páginas o con una carpeta nombrada que falta (el deploy no publica).
 Prueba: tests/test_pages_sin_experimentos_s214.py.
 """
 from __future__ import annotations
@@ -43,11 +44,26 @@ def nombradas(sitio: Path) -> set:
     return out
 
 
+def paginas(sitio: Path) -> list:
+    """Archivos html y js del sitio fuera de data/: de ellos sale la lista de lo que se lee."""
+    return [f for f in sitio.rglob("*") if f.is_file() and f.suffix in (".html", ".js")
+            and "data" not in f.relative_to(sitio).parts[:1]]
+
+
 def podar(sitio: Path, medir: bool = False):
-    """(borradas, conservadas, bytes_antes, bytes_despues). Con medir=True no borra nada."""
+    """(borradas, conservadas, bytes_antes, bytes_despues). Con medir=True no borra nada.
+
+    RuntimeError, sin borrar nada, si el sitio no tiene páginas (no hay con qué decidir qué se lee) o si una página nombra
+    una carpeta data/_*/ que no está en el sitio (la página quedaría rota). Verificador de #1219: antes salía 0 y el
+    deploy publicaba igual."""
     data = sitio / "data"
     candidatas = sorted(p for p in data.glob("_*") if p.is_dir()) if data.is_dir() else []
+    if not paginas(sitio):
+        raise RuntimeError(f"{sitio} no tiene páginas html ni js fuera de data/: el sitio no se armó entero")
     usadas = nombradas(sitio)
+    faltan = sorted(n for n in usadas if not (data / n).is_dir())
+    if faltan:
+        raise RuntimeError(f"una página nombra carpetas que no están en {data}: {', '.join(faltan)}")
     antes = tamano(sitio)
     borradas, conservadas, liberado = [], [], 0
     for p in candidatas:
@@ -70,8 +86,12 @@ def main(argv=None):
     if not (sitio / "data").is_dir():
         print(f"::error::{sitio}/data no existe: el sitio no se armó")
         return 2
-    borradas, conservadas, antes, despues = podar(sitio, a.medir)
-    mb = lambda b: f"{b / 1e6:.1f} MB"
+    try:
+        borradas, conservadas, antes, despues = podar(sitio, a.medir)
+    except RuntimeError as e:
+        print(f"::error::{e}. No se poda ni se publica.")
+        return 3
+    mb =lambda b: f"{b / 1e6:.1f} MB"
     print(f"Experimentos data/_*/ {'que se sacarían' if a.medir else 'sacados'} del sitio: {len(borradas)} "
           f"({', '.join(borradas) or 'ninguno'})")
     print(f"Conservados porque una página los lee: {', '.join(conservadas) or 'ninguno'}")
