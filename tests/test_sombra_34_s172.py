@@ -350,17 +350,21 @@ def test_cron_diario_valido(wf):
 
 
 # --------------------------------------------------------------------------------------------- 5. vigilancia ciega
-def _record(t, via=True, perfil="sombra_34"):
-    return {"via_codigo_mirova": via, "regimen": {"perfil": perfil}, "processed_utc": t.strftime("%Y-%m-%dT%H:%M:%SZ")}
+def _records(t, via=True, perfil="sombra_34"):
+    """S214 (F-801): la vigilancia mide la hora de la PASADA por familia; una pasada VIIRS 375 y una VIIRS 750 a la hora
+    t. Sin MODIS: eso sólo avisa (tests/test_vigilancia_por_pasada_s214.py)."""
+    return [{"via_codigo_mirova": via, "regimen": {"perfil": perfil}, "sensor": s,
+             "datetime_utc": t.strftime("%Y-%m-%d %H:%M"), "processed_utc": t.strftime("%Y-%m-%dT%H:%M:%SZ")}
+            for s in ("VIIRS_NOAA20", "VIIRS_NOAA20_750")]
 
 
 def test_vigilancia_espera_ok_y_ciega(tmp_path):
     import vigilar_sombra_34 as VG
     ahora = datetime(2026, 11, 20, 23, 30, tzinfo=timezone.utc)
-    fresco = {"records": [_record(ahora - timedelta(hours=10))]}
-    viejo = {"records": [_record(ahora - timedelta(hours=60))]}
-    de_k = {"records": [_record(ahora - timedelta(hours=1), via="sin_mxd03")]}
-    otro_perfil = {"records": [_record(ahora - timedelta(hours=1), perfil="mirova_equivalent")]}
+    fresco = {"records": _records(ahora - timedelta(hours=10))}
+    viejo = {"records": _records(ahora - timedelta(hours=60))}
+    de_k = {"records": _records(ahora - timedelta(hours=1), via="sin_mxd03")}
+    otro_perfil = {"records": _records(ahora - timedelta(hours=1), perfil="mirova_equivalent")}
     for nombre, d in (("A", fresco), ("B", viejo), ("C", de_k), ("D", otro_perfil)):
         (tmp_path / f"{nombre}.json").write_text(json.dumps(d), encoding="utf-8")
     (tmp_path / "F.json").write_text("{no es json", encoding="utf-8")
@@ -369,7 +373,8 @@ def test_vigilancia_espera_ok_y_ciega(tmp_path):
     # control negativo: viejo, sólo K, otro perfil, sin archivo e ilegible son ciegos
     d = VG.vigilar(tmp_path, ["A", "B", "C", "D", "E", "F"], ahora)
     assert d["veredicto"] == "CIEGA"
-    assert sorted(c["volcano"] for c in d["ciegos"]) == ["B", "C", "D", "E", "F"]
+    assert sorted({c["volcano"] for c in d["ciegos"]}) == ["B", "C", "D", "E", "F"]   # S214: B sale por familia
+    assert sorted(c["familia"] for c in d["ciegos"] if c["volcano"] == "B") == ["VIIRS375", "VIIRS750"]
     # antes de la fecha mínima más 48 h, o antes de 48 h desde el alta, espera
     assert VG.vigilar(tmp_path, ["E"], datetime(2026, 11, 4, 12, tzinfo=timezone.utc))["veredicto"] == "ESPERA"
     assert VG.vigilar(tmp_path, ["E"], ahora, alta=ahora - timedelta(hours=20))["veredicto"] == "ESPERA"
@@ -403,7 +408,7 @@ def test_cli_de_la_vigilancia_sale_1_en_ciega(tmp_path):
     datos = tmp_path / "d"
     datos.mkdir()
     for t, rc in ((ahora - timedelta(hours=5), 0), (ahora - timedelta(hours=60), 1)):
-        (datos / "A.json").write_text(json.dumps({"records": [_record(t)]}), encoding="utf-8")
+        (datos / "A.json").write_text(json.dumps({"records": _records(t)}), encoding="utf-8")
         r = subprocess.run([sys.executable, str(ROOT / "scripts" / "vigilar_sombra_34.py"), "--dir", str(datos),
                             "--workflow", str(wf), "--ahora", ahora.strftime("%Y-%m-%dT%H:%M:%SZ")],
                            capture_output=True, text=True, encoding="utf-8")
@@ -445,7 +450,7 @@ def _correr_vigilancia(tmp_path, ahora, viejo=None, script_roto=False):
         for n in _matriz(WF):
             es_viejo = (n == viejo) != invertir if viejo else invertir
             (repo / "data" / carpeta / f"{n}.json").write_text(
-                json.dumps({"records": [_record(rancio if es_viejo else fresco)]}), encoding="utf-8")
+                json.dumps({"records": _records(rancio if es_viejo else fresco)}), encoding="utf-8")
     bin_ = tmp_path / "bin"
     bin_.mkdir()
     (bin_ / "gh").write_text(_GH_FALSO, encoding="utf-8", newline="\n")

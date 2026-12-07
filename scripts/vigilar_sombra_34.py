@@ -6,17 +6,27 @@ la revisión por job (scripts/revisar_sombra.py) sólo actúa cuando el job corr
 (.github/workflows/vigilancia-sombra-34.yml) con su propio cron y, si algún volcán no tiene datos frescos, el
 workflow abre un issue.
 
-QUÉ ES «FRESCO»: el JSON data/sombra_34/<Volcán>.json tiene al menos un record de la vía (`via_codigo_mirova` es True)
-escrito por el perfil sombra_34 (`regimen.perfil`) con `processed_utc` dentro de las últimas --horas (48 por defecto:
-una corrida diaria que llega con horas de atraso no dispara; dos días sin datos sí). La lista de volcanes sale de la
+QUÉ ES «FRESCO» (S214, auditoría S213 F-801): el JSON data/sombra_34/<Volcán>.json tiene, para cada familia de sensor
+VIIRS (VIIRS 375 y VIIRS 750, por separado), al menos un record de la vía (`via_codigo_mirova` es True) del perfil
+sombra_34 (`regimen.perfil`) cuya PASADA (`datetime_utc`) cae dentro de las últimas --horas (48 por defecto: una
+corrida diaria que llega con horas de atraso no dispara; dos días sin pasadas sí). La lista de volcanes sale de la
 matriz del workflow de la sombra, no de una copia. Un volcán que sale de la matriz deja de vigilarse; por eso
 tests/test_sombra_34_s172.py amarra la matriz a volcanoes.yaml menos nrt.yml.
+POR QUÉ la pasada y no `processed_utc`: pipeline/store.py reescribe `processed_utc` cuando el Standard reemplaza al
+NRT, días después de la pasada (en la base de la auditoría, mediana 3,2 días). Medir la escritura daba «fresco» a un
+volcán que no veía nada nuevo.
+POR QUÉ por familia: con una sola cuenta, un sensor callado no se ve si otro habla. El 4 y 5-dic-2026 hubo 0 pasadas
+MODIS en los 42 y la vigilancia dijo OK. VIIRS 375 y VIIRS 750 son productos distintos de NASA (pueden faltar por
+separado) y cada uno abre issue. MODIS se mide igual pero sólo AVISA (línea «AVISO MODIS» y lista `avisos` del JSON),
+sin cambiar el veredicto: hoy MODIS es sólo Aqua, con huecos de NASA conocidos (#1196), y si su falta abre issue es
+decisión de Nicolás (VEREDICTO F-801). En los 42 JSON de la base el mayor hueco entre pasadas VIIRS de un mismo
+volcán fue 23,7 h, la mitad del umbral (D:/vrp-trabajo/temporales/s214-vigilancia/f801/huecos_por_familia_salida.txt).
 
 CUÁNDO EMPIEZA: no antes de --horas después de max(2026-11-03, --alta). --alta es la fecha en que el workflow de la
 sombra llegó a main (el workflow de vigilancia la pide a la API de GitHub); sin ella, se usa sólo el 2026-11-03.
 Antes de eso imprime ESPERA y no hay issue.
 
-Salida: imprime el veredicto (ESPERA, OK o CIEGA) y el detalle; con --salida, el mismo veredicto en JSON. Sale 0 en
+Salida: imprime el veredicto (ESPERA, OK o CIEGA), el detalle y los avisos MODIS; con --salida, el mismo veredicto en JSON. Sale 0 en
 ESPERA y OK, 1 en CIEGA. Un insumo ilegible no termina en traceback: cuenta como ciego para ese volcán.
 
 Uso: python scripts/vigilar_sombra_34.py [--dir data/sombra_34] [--workflow .github/workflows/sombra-34.yml]
@@ -52,28 +62,45 @@ def volcanes_de_la_matriz(ruta_workflow):
     return list(y["jobs"]["process"]["strategy"]["matrix"]["volcano"])
 
 
-def ultimo_dato(ruta_json):
-    """(processed_utc más reciente de un record de la vía del perfil, motivo si no hay)."""
+# Familias que abren issue si callan más de --horas, y la que sólo avisa (ver el docstring, F-801).
+FAMILIAS_VIGILADAS = ("VIIRS375", "VIIRS750")
+FAMILIA_AVISO = "MODIS"
+
+
+def familia(nombre):
+    """Copia de scripts/revisar_sombra.py::familia (A48): la prueba de pasos reales del workflow copia sólo este
+    script, así que no puede importarla; tests/test_vigilancia_por_pasada_s214.py exige que clasifiquen igual."""
+    s = str(nombre or "")
+    if s.startswith("MODIS"):
+        return "MODIS"
+    if s.startswith("VIIRS"):
+        return "VIIRS750" if s.endswith("_750") else "VIIRS375"
+    return None
+
+
+def ultimas_pasadas(ruta_json):
+    """({familia: datetime_utc de la pasada más reciente de un record de la vía del perfil}, motivo si no hay)."""
     p = Path(ruta_json)
     if not p.exists():
-        return None, "sin archivo"
+        return {}, "sin archivo"
     try:
         datos = json.loads(p.read_text(encoding="utf-8"))
     except (OSError, ValueError) as e:
-        return None, f"archivo ilegible ({type(e).__name__})"
+        return {}, f"archivo ilegible ({type(e).__name__})"
     regs = datos.get("records") if isinstance(datos, dict) else None
     if not isinstance(regs, list):
-        return None, "sin lista `records`"
-    mejor = None
+        return {}, "sin lista `records`"
+    mejor = {}
     for r in regs:
         if not isinstance(r, dict) or r.get("via_codigo_mirova") is not True:
             continue
         reg = r.get("regimen")
         if not isinstance(reg, dict) or reg.get("perfil") != PERFIL:
             continue
-        t = _utc(r.get("processed_utc"))
-        if t is not None and (mejor is None or t > mejor):
-            mejor = t
+        f = familia(r.get("sensor"))
+        t = _utc(r.get("datetime_utc"))
+        if f is not None and t is not None and (f not in mejor or t > mejor[f]):
+            mejor[f] = t
     return mejor, (None if mejor else "ningún record de la vía del perfil sombra_34")
 
 
@@ -89,13 +116,19 @@ def vigilar(dir_datos, volcanes, ahora, horas=48, alta=None):
         out["veredicto"] = "ESPERA"
         return out
     corte = ahora - timedelta(hours=horas)
+    out["avisos"] = []
     for v in volcanes:
-        t, motivo = ultimo_dato(Path(dir_datos) / f"{v}.json")
-        if t is None:
-            out["ciegos"].append({"volcano": v, "motivo": motivo, "ultimo": None})
-        elif t < corte:
-            out["ciegos"].append({"volcano": v, "motivo": f"último record de la vía hace más de {horas} h",
-                                  "ultimo": t.strftime("%Y-%m-%dT%H:%M:%SZ")})
+        ult, motivo = ultimas_pasadas(Path(dir_datos) / f"{v}.json")
+        if not ult:
+            out["ciegos"].append({"volcano": v, "familia": None, "motivo": motivo, "ultimo": None})
+            continue
+        for f in FAMILIAS_VIGILADAS + (FAMILIA_AVISO,):
+            t = ult.get(f)
+            if t is not None and t >= corte:
+                continue
+            item = {"volcano": v, "familia": f, "ultimo": t.strftime("%Y-%m-%dT%H:%M:%SZ") if t else None,
+                    "motivo": (f"última pasada {f} hace más de {horas:g} h" if t else f"ninguna pasada {f}")}
+            out["avisos" if f == FAMILIA_AVISO else "ciegos"].append(item)
     out["veredicto"] = "CIEGA" if out["ciegos"] else "OK"
     return out
 
@@ -123,6 +156,11 @@ def main(argv=None):
     print(f"{d['veredicto']}: {len(volcanes)} volcanes, vigila desde {d['vigila_desde']}, ventana {a.horas:g} h")
     for c in d["ciegos"]:
         print(f"  - {c['volcano']}: {c['motivo']}" + (f" (último {c['ultimo']})" if c.get("ultimo") else ""))
+    if d.get("avisos"):
+        print(f"AVISO {FAMILIA_AVISO}: {len(d['avisos'])} de {len(volcanes)} volcanes sin pasada {FAMILIA_AVISO} en "
+              f"{a.horas:g} h (no abre issue: el umbral {FAMILIA_AVISO} lo decide Nicolás)")
+        for c in d["avisos"]:
+            print(f"  - {c['volcano']}: {c['motivo']}" + (f" (último {c['ultimo']})" if c.get("ultimo") else ""))
     if a.salida:
         Path(a.salida).write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
     return 1 if d["veredicto"] == "CIEGA" else 0
