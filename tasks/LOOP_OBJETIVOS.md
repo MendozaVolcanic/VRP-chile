@@ -569,6 +569,22 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
 
 ## 6. Bitácora (la más nueva arriba; una entrada por vuelta)
 
+### 2026-12-08 23:40 UTC (S215): main v1.196 (17 PR: cola S214, decisiones 3, 4, 9, 13 y 16 del acta S213, plazo de descarga, cola sin verificar de la auditoría, actas de Codex al día); ronda 12 de Codex corrida y verificada (0 de gravedad 3 o más); #1238 a #1241 y acta r12 a medias
+
+- Mergeados: #1217 v1.180, #1219 v1.181 (Pages 839,9 a 321,1 MB), #1218 v1.182 (candado de alertas, clase de los 34
+  derivada como el tablero: San Pedro 0 a 16 publicadas), #1220 a #1231 (v1.183 a v1.194), #1236 v1.195, #1237 v1.196.
+  Cada uno con verificador limpio Sonnet effort high; 9 de 12 verificadores pidieron cambios de fondo.
+- Hallazgos: Aqua sin noche del 4 al 6-dic (CMR y MIROVA igual; volvió el 7-dic 08:15 UTC; el aviso de #1222 se apagó
+  solo); `earthaccess` sin plazo para el host nuevo de LAADS (cuelgues reales del 7-dic; #1225); el «goteo» del 8-dic
+  era el computador suspendido (#1235 queda en borrador); GitHub no entregó el schedule de las sombras el 7-dic
+  (despachadas a mano, #1233 y #1234 cerrados con 42 de 42).
+- Decisión 14 evaluada sin correr (área de celda, no de píxel); punto e cerrado (MIROVA no publicó las 2 quitadas).
+- Ronda 12 de Codex (frente Z, aprobada por Nicolás el 8-dic): 12 hallazgos, verificador: 0 de g3+, V201 propio.
+  Maquinaria reconstruida en `D:\vrp-trabajo\temporales\s215\r12\` (la de r10 y r11 se borró en la limpieza de S214).
+- A medias al cerrar: cambios del verificador en #1238 a #1241; acta r12; reproceso de San Pedro (23 de 33, trozo 23
+  en rojo dos veces). Dos reinicios del computador (apagado 17:34 a 21:43 UTC del 8-dic).
+- Bloque `tasks/BLOQUE_ARRANQUE_S216.md`; nota viva `D:\vrp-trabajo\temporales\s215\s215_nota_viva.md`.
+
 ### 2026-12-07 07:40 UTC (S214): main v1.179 (19 PR: celular, cola S213 §6, decisiones 2, 6, 8 y 10 del acta); acta S213 aprobada; #1217 a medias
 
 - Celular #1198 a #1200 (v1.163 a 1.165) mirados a 375 px en el sitio. Cola §6 completa: #1202, #1205, #1208, #1204,
