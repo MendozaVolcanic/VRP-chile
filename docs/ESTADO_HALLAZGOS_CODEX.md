@@ -1,7 +1,9 @@
 # Estado de los hallazgos de Codex que siguen sin cerrar (rondas 2 a 11)
 
 Escrito por S215 el 2026-12-08 sobre `origin/main` bedc49569. Es un documento de estado, no un acta: no decide nada,
-ordena lo que las nueve actas de Codex ya decidieron y dice qué cambió después.
+ordena lo que las nueve actas de Codex ya decidieron y dice qué cambió después. [2026-12-08, S215: se agregaron
+los 13 hallazgos de la ronda 12, cuya acta está propuesta y no aprobada, en una tabla aparte al final de «Lo que no
+está cerrado»; los conteos siguen siendo de las rondas 2 a 11.]
 
 ## Por qué existe este documento
 
@@ -126,6 +128,30 @@ el código línea por línea salvo que la fila dé una línea de hoy: el acta ya
 | R9FW-106 | 9 | Rango invertido termina verde sin buscar nada y declara cobertura completa. | 1 | LÍMITE | no re-verificado; el auditor citó `scripts/run_pipeline.py` | aceptar como límite (gravedad 1, sin acción en el acta) |
 | R9FW-112 | 9 | El monitor dice que Terra sigue entregando usando records anteriores al cese. | 1 | LÍMITE | no re-verificado; el auditor citó `scripts/vigilar_plataformas.py` | aceptar como límite (gravedad 1, sin acción en el acta) |
 | R9FW-V201 | 9 | La no medida por geolocalización de fetch se publica sin minuto y el record no la borra. | 1 | LÍMITE | sin cita de código | aceptar como límite (gravedad 1, sin acción en el acta) |
+
+### Ronda 12 (acta propuesta, sin aprobar)
+
+Agregada por S215 el 2026-12-08 desde `docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA12_2026-12-08.md`, que todavía no aprueba
+Nicolás: por eso ninguna fila es LÍMITE (esa clase exige su sí) y todas quedan VIGENTES, con la propuesta del acta. No
+entran en los conteos de arriba, que son de las rondas 2 a 11. Gravedad del verificador limpio
+(`D:\vrp-trabajo\temporales\s215\verif_r12\VEREDICTO.md`); las líneas son las que citó el auditor sobre `af8fd6368`, y
+el código no cambió hasta `a1d095530` (`D:\vrp-trabajo\temporales\s215\s215-acta-r12\contar_r12_salida.txt`).
+
+| ID | Ronda | Qué es, para el operador | Gravedad | Estado | Archivo:línea de hoy | Propuesta |
+|---|---|---|---|---|---|---|
+| R12FZ-101 | 12 | Si alguien corre el inventario de alertas perdidas con una carpeta del antes mal escrita, dice «0 pérdidas» sin mirar (los workflows usan una referencia de git y no pasan por ahí). | 2 | VIGENTE | `scripts/inventario_alertas_reemplazo.py:268` | arreglar con prueba: salir con 2 si no puede leer el antes (decisión 1 del acta r12, propuesta) |
+| R12FZ-112 | 12 | Un JSON del antes con esquema inválido se cuenta como archivo nuevo: 0 pérdidas (hoy los 119 archivos de `main` son válidos). | 2 | VIGENTE | `scripts/inventario_alertas_reemplazo.py:253` | arreglar con prueba junto al 101 (decisión 1 del acta r12, propuesta) |
+| R12FZ-V201 | 12 | `reproc-chunked.yml` deja reescribir la carpeta publicada de los 42 y empujar a `main` sin el inventario (sólo por despacho manual). | 2 | VIGENTE | `.github/workflows/reproc-chunked.yml:96` | arreglar con prueba: rehusar toda carpeta publicada (decisión 2 del acta r12, propuesta) |
+| R12FZ-110 | 12 | Un cambio sólo del OCR de MIROVA tarda en verse en el tablero hasta el siguiente cambio del consolidado (3 de 72 commits desde el 1-nov, 0,84 h de mediana). | 2 | VIGENTE | `scripts/sync_mirova_csv.sh:95` | arreglar con prueba: regenerar también con `ocr_changed` (decisión 3 del acta r12, propuesta) |
+| R12FZ-105 | 12 | Un Standard con la potencia del cúmulo en 0 podría apagar una alerta NRT en el tablero; latente, 0 casos, xfail estricta V1197-02. | 2 | VIGENTE | `pipeline/store.py:758` | dejar latente (decisión 7 del acta r12, propuesta); cerrarlo es **A45** |
+| R12FZ-102 | 12 | Un volcán sin filas de un sensor en la copia de MIROVA dice «sin publicación», no «aún no llega» (los 11 Tier A tienen filas de los tres). | 2 | VIGENTE | `frontend/index.html:1868` | aceptar como límite, ya declarado en #1224 (decisión 6 del acta r12, propuesta) |
+| R12FZ-103 | 12 | Con LAADS callado, cada fecha del NRT gasta de nuevo los 4 intentos de descarga; cuesta tiempo, no alertas. | 2 | VIGENTE | `pipeline/fetch.py:440` | aceptar como límite: el reinicio por fecha es a propósito (decisión 6 del acta r12, propuesta) |
+| R12FZ-104 | 12 | La poda del sitio toma un comentario como uso de una carpeta y no ve rutas armadas por código; hoy retiene 0,44 MB y no hay rutas armadas. | 2 | VIGENTE | `scripts/podar_sitio_pages.py:29` | aceptar como límite (decisión 6 del acta r12, propuesta) |
+| R12FZ-106 | 12 | Si falla el commit de la sombra de un volcán, su cobertura no se publica esa vez; la sombra reintenta 8 días. | 2 | VIGENTE | `scripts/cobertura_sombra_34.py:70` | aceptar como límite, declarado en #1207 (decisión 6 del acta r12, propuesta) |
+| R12FZ-107 | 12 | El aviso de pasadas no medidas de los preliminares dice que no tienen barrido de huecos, y desde #1215 lo tienen. | 1 | VIGENTE | `frontend/cobertura.js:145` | arreglar el texto con prueba (decisión 4 del acta r12, propuesta) |
+| R12FZ-109 | 12 | Ninguna prueba nota si el inventario deja de mirar la potencia del cúmulo que publica el tablero (mutante M13 vivo). | 1 | VIGENTE | `tests/test_inventario_alertas_reemplazo_s214.py:68` | agregar la prueba que mata M13 (decisión 5 del acta r12, propuesta) |
+| R12FZ-108 | 12 | El aviso de noches faltantes calla si una plataforma no trae ángulo cenital; hoy todos los records lo traen. | 1 | VIGENTE | `scripts/cobertura_publicada.py:258` | aceptar como límite (decisión 6 del acta r12, propuesta) |
+| R12FZ-111 | 12 | Un despacho manual en la franja del disparador externo cierra la alerta del vigía hasta el chequeo siguiente. | 1 | VIGENTE | `scripts/nrt_monitor_decision.js:164` | aceptar como límite y declarar la excepción en la ficha (decisión 6 del acta r12, propuesta) |
 
 ## Cerrados después de su acta
 
