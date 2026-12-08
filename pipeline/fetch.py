@@ -1448,18 +1448,33 @@ def _completar_con_lance(product_key, lat, lon, radius_km, date, nrt, res, fallo
         return [], congelado
     ya = {_minuto_granulo(g) for g in res}
     nuevos = []
+    leidos, ilegibles, primer_error = 0, 0, ""
     for it in items:
         try:
             if not lance_respaldo.toca_caja(it, lat, lon, radius_km + lance_respaldo.TOLERANCIA_KM):
+                leidos += 1
                 continue
             g = lance_respaldo.a_granulo(it, *clave_nrt)
         except (KeyError, TypeError, ValueError) as e:   # R-5: un ítem incompleto se salta, no tumba los demás
             _diag(f"LANCE_RESPALDO_ITEM_ILEGIBLE [{product_key} {fecha}] {type(e).__name__}: {str(e)[:80]}")
+            ilegibles += 1
+            primer_error = primer_error or f"{type(e).__name__}: {str(e)[:80]}"
             continue
+        leidos += 1
         m = _minuto_granulo(g)
         if m not in ya:
             ya.add(m)
             nuevos.append(g)
+    # S215 (auditoría de Codex, ronda 9, R9FW-107, gravedad 2). POR QUÉ: si LANCE cambia el formato de sus ítems, cada
+    # uno cae en LANCE_RESPALDO_ITEM_ILEGIBLE y el respaldo vuelve vacío; sin esta falla la búsqueda quedaba «ok» y
+    # scripts/cobertura_publicada.py cerraba el día como medido, así que con CMR congelado una pasada que sólo LANCE
+    # tiene se perdía en silencio. Si LANCE respondió con ítems y no se leyó NINGUNO, el respaldo no midió nada: falla
+    # de cobertura con su motivo, como cuando LANCE no responde (R7FS-102, arriba). Un ítem roto suelto entre legibles
+    # no es un cambio de formato y sigue saltándose (R-5). Con `fallo` la falla de CMR ya está anotada. Prueba:
+    # tests/test_r9fw107_lance_formato_desconocido_s215.py.
+    if ilegibles and not leidos and not fallo:
+        _registrar_falla(product_key, fecha, f"LANCE respondió {ilegibles} ítem(s) y ninguno legible (¿formato "
+                         f"nuevo?) con CMR {'congelado' if congelado else 'incompleto'}: {primer_error}")
     return nuevos, congelado
 
 
