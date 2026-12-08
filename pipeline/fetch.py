@@ -1446,15 +1446,26 @@ def _completar_con_lance(product_key, lat, lon, radius_km, date, nrt, res, fallo
             _registrar_falla(product_key, fecha, f"LANCE sin respuesta con CMR "
                              f"{'congelado' if congelado else 'incompleto'}: {str(e)[:120]}")
         return [], congelado
+    except lance_respaldo.LanceFormatoDesconocido as e:
+        # S215 (R9FW-107, verificador limpio de #1241, hueco 2): LANCE respondió, pero con ítems que consultar no reconoce
+        # como gránulos del producto. Igual que LANCE sin respuesta: el día no está medido.
+        _diag(f"LANCE_RESPALDO_FORMATO_DESCONOCIDO [{product_key} {fecha}] {str(e)[:120]}")
+        if not fallo:
+            _registrar_falla(product_key, fecha, f"LANCE con CMR {'congelado' if congelado else 'incompleto'}: "
+                             f"{str(e)[:140]}")
+        return [], congelado
     ya = {_minuto_granulo(g) for g in res}
     nuevos = []
     leidos, ilegibles, primer_error = 0, 0, ""
     for it in items:
         try:
+            # S215 (verificador limpio de #1241, hueco 1): a_granulo antes del filtro de caja. «Leído» es sólo lo que
+            # a_granulo pudo convertir: un ítem lejano con el polígono intacto no prueba que LANCE siga en el formato de
+            # siempre, y LANCE devuelve ítems lejanos de rutina (TOLERANCIA_KM).
+            g = lance_respaldo.a_granulo(it, *clave_nrt)
             if not lance_respaldo.toca_caja(it, lat, lon, radius_km + lance_respaldo.TOLERANCIA_KM):
                 leidos += 1
                 continue
-            g = lance_respaldo.a_granulo(it, *clave_nrt)
         except (KeyError, TypeError, ValueError) as e:   # R-5: un ítem incompleto se salta, no tumba los demás
             _diag(f"LANCE_RESPALDO_ITEM_ILEGIBLE [{product_key} {fecha}] {type(e).__name__}: {str(e)[:80]}")
             ilegibles += 1

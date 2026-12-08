@@ -109,3 +109,115 @@ def test_con_falla_de_cmr_ya_anotada_no_se_duplica(monkeypatch, lance):
     assert fetch.search_granules("VIIRS_NOAA20_L1B", LAT, LON, R, _hoy()) == []
     fallas = fetch.fallas_de_cobertura()
     assert lance["consultas"] and len(fallas) == 1 and "SEARCH_SKIP" in fallas[0]["motivo"], fallas
+
+
+# ---------------------------------------------------------------- verificador limpio S215 (dos huecos)
+
+def _renombrar_start(it):
+    it = dict(it)
+    it["inicio"] = it.pop("start")
+    return it
+
+
+def test_formato_nuevo_con_un_item_lejano_igual_deja_falla(lance):
+    """Hueco 1: LANCE devuelve de rutina ítems lejanos (TOLERANCIA_KM). Si renombra `start` en todos, uno lejano con el
+    polígono intacto no prueba que el formato se lea: «leído» es sólo lo que a_granulo pudo convertir."""
+    from test_fetch_respaldo_lance_s203 import ITEM_VJ1
+    cerca = _renombrar_start(item("VJ102IMG_NRT", "05:06", 3, dia=_hoy().strftime("%Y-%m-%d")))
+    lejos = _renombrar_start(ITEM_VJ1)
+    assert not L.toca_caja(lejos, LAT, LON, R + L.TOLERANCIA_KM), "el control necesita un ítem fuera de la caja"
+    lance["items"] = [cerca, dict(cerca, fileId=77), lejos]
+    assert fetch.search_granules("VIIRS_NOAA20_L1B", LAT, LON, R, _hoy()) == []
+    fallas = fetch.fallas_de_cobertura()
+    assert len(fallas) == 1 and "LANCE respondió 3 ítem(s) y ninguno legible" in fallas[0]["motivo"], fallas
+
+
+@pytest.fixture
+def lance_http(monkeypatch):
+    """LANCE de verdad (lance_respaldo.consultar) con la respuesta HTTP simulada: estado["content"] es lo que devuelve."""
+    import contextlib
+    import io
+    import json
+    estado = {"content": [], "pedidos": 0}
+
+    @contextlib.contextmanager
+    def respuesta(url, timeout, bolsa="reciente"):
+        estado["pedidos"] += 1
+        host = url.split("/")[2]
+        contenido = estado.get(host, estado["content"])   # estado[<host>]: respuesta propia de ese espejo
+        yield io.BytesIO(json.dumps({"content": contenido}).encode("utf-8"))
+
+    monkeypatch.setattr(fetch.earthaccess, "login", _red_prohibida)
+    monkeypatch.setattr(fetch.earthaccess, "download", _red_prohibida)
+    monkeypatch.setattr(fetch.earthaccess, "search_data", _red_prohibida)
+    monkeypatch.setattr(fetch, "_buscar_en_cmr", lambda *a, **k: [])
+    monkeypatch.setattr(L, "_con_presupuesto", respuesta)
+    monkeypatch.setattr(L, "_CAIDO", False)
+    monkeypatch.setattr(L, "_ORDEN", list(L.HOSTS))
+    monkeypatch.setattr(L, "catalogo_congelado", lambda: True)
+    monkeypatch.setattr(L, "catalogo_incompleto", lambda s, v, f: False)
+    monkeypatch.delenv("VRP_LANCE_RESPALDO", raising=False)
+    fetch.limpiar_fallas()
+    fetch.reiniciar_respaldos_lance()
+    yield estado
+    fetch.limpiar_fallas()
+    fetch.reiniciar_respaldos_lance()
+
+
+def test_respuesta_sin_ningun_file_del_producto_es_formato_desconocido(lance_http):
+    """Hueco 2: consultar se queda con resourceType == "File" y products == el pedido. Si LANCE renombra esos campos,
+    la respuesta trae ítems y ninguno pasa el filtro: antes salía [] como «LANCE no tiene nada» y el día quedaba medido.
+    Las respuestas guardadas de la API details (S203: q1 a q4 y q8 de verif_lance) traen sólo File del producto
+    pedido, así que una respuesta con ítems y ninguno así es un formato que no se reconoce."""
+    ok = item("VJ102IMG_NRT", "05:06", 3, dia=_hoy().strftime("%Y-%m-%d"))
+    roto = dict(ok)
+    roto["type"], roto["productName"] = roto.pop("resourceType"), roto.pop("products")
+    lance_http["content"] = [roto, dict(roto, fileId=9)]
+    assert fetch.search_granules("VIIRS_NOAA20_L1B", LAT, LON, R, _hoy()) == []
+    fallas = fetch.fallas_de_cobertura()
+    assert lance_http["pedidos"] >= 1
+    assert len(fallas) == 1 and "formato desconocido" in fallas[0]["motivo"] and "2 ítem(s)" in fallas[0]["motivo"], \
+        fallas
+    assert L._CAIDO is False, "un formato que no se reconoce no es LANCE caído"
+
+
+def test_respuesta_vacia_de_verdad_no_deja_falla(lance_http):
+    """Control: `content` vacío es «LANCE no tiene nada»: el día se midió."""
+    assert fetch.search_granules("VIIRS_NOAA20_L1B", LAT, LON, R, _hoy()) == []
+    assert lance_http["pedidos"] >= 1 and fetch.fallas_de_cobertura() == []
+
+
+def test_respuesta_con_un_file_del_producto_entra(lance_http):
+    """Control: el formato de siempre por la API simulada; la pasada entra y no hay falla."""
+    lance_http["content"] = [item("VJ102IMG_NRT", "05:06", 3, dia=_hoy().strftime("%Y-%m-%d"))]
+    assert len(fetch.search_granules("VIIRS_NOAA20_L1B", LAT, LON, R, _hoy())) == 1
+    assert fetch.fallas_de_cobertura() == []
+
+
+def _roto():
+    ok = item("VJ102IMG_NRT", "05:06", 3, dia=_hoy().strftime("%Y-%m-%d"))
+    roto = dict(ok)
+    roto["type"], roto["productName"] = roto.pop("resourceType"), roto.pop("products")
+    return roto
+
+
+def test_formato_desconocido_en_un_espejo_gana_al_vacio_del_otro(lance_http):
+    """nrt3 responde con ítems que no reconoce y nrt4 vacío: ante la duda, falla (el vacío de nrt4 no prueba que no
+    haya pasadas, porque nrt3 sí tenía algo)."""
+    lance_http[L.HOSTS[0]] = [_roto()]
+    lance_http[L.HOSTS[1]] = []
+    assert fetch.search_granules("VIIRS_NOAA20_L1B", LAT, LON, R, _hoy()) == []
+    fallas = fetch.fallas_de_cobertura()
+    assert lance_http["pedidos"] == 2 and len(fallas) == 1 and "formato desconocido" in fallas[0]["motivo"], fallas
+
+
+def test_formato_desconocido_con_falla_de_cmr_ya_anotada_no_se_duplica(monkeypatch, lance_http):
+    def cmr_con_falla(product_key, lat, lon, radius_km, date):
+        fetch._registrar_falla(product_key, date.strftime("%Y-%m-%d"), "SEARCH_SKIP: CMR degradada (simulado)")
+        return []
+
+    monkeypatch.setattr(fetch, "_buscar_en_cmr", cmr_con_falla)
+    lance_http["content"] = [_roto()]
+    assert fetch.search_granules("VIIRS_NOAA20_L1B", LAT, LON, R, _hoy()) == []
+    fallas = fetch.fallas_de_cobertura()
+    assert lance_http["pedidos"] >= 1 and len(fallas) == 1 and "SEARCH_SKIP" in fallas[0]["motivo"], fallas
