@@ -11,7 +11,8 @@ QUÉ FIJA:
 (1) unir: junta por (datetime_utc, sensor), en orden de fecha, sin duplicar, y en un choque gana la sombra; necesita:
     sólo si lo mirado empieza antes de la sombra (y «todo»).
 (2) pedir con un fetch falso: un 200 deja la historia lista, preparada y unida a los datos del volcán; un 404 no
-    cambia nada ni se vuelve a pedir; una falla se reintenta recién al minuto; un volcán de los 11 o un período que
+    cambia nada ni se vuelve a pedir; una falla se reintenta recién al minuto, y sólo cuando la página vuelve a pedir
+    (S215, R7FT-102: el aviso lo dice así y no promete un reintento automático); un volcán de los 11 o un período que
     cabe en la sombra no piden nada; se guardan a lo más las historias de 3 volcanes.
 (3) La página lo cablea: loadVolcano une la historia DESPUÉS de notarRecords (las marcas de cambio de detector son
     globales y los 32 nunca corrieron K) y en la misma línea (G8); renderDetail pide con el comienzo del período o de
@@ -135,6 +136,9 @@ const ANTES = Date.parse("2026-10-30T00:00:00Z"), DESPUES = Date.parse("2026-11-
     assert o["recarga"] == 2
     assert o["b404"] == ["sin_historia", None] and o["b404Otra"] == 0
     assert o["fallo"][0] == "fallo" and "no se pudo bajar la historia de antes del 2026-11-03" in o["fallo"][1]
+    # S215 (R7FT-102): nada reintenta solo; el texto no promete un reintento automático y dice qué lo dispara.
+    assert "se reintenta" not in o["fallo"][1], o["fallo"][1]
+    assert "Para reintentar, cambia el período, el sensor o la ventana del gráfico" in o["fallo"][1], o["fallo"][1]
     assert o["antesDelMinuto"] == 0 and o["trasElMinuto"] == 1
     assert o["enMemoria"] == [None, "lista", "lista", "lista"], o["enMemoria"]
 
