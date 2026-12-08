@@ -5,6 +5,13 @@
 > `tasks/LOOP_OBJETIVOS.md` §6 (entrada S215, arriba). S215 cerró por contexto (576 mil tokens) tras dos reinicios del
 > computador (apagado 17:34 a 21:43 UTC del 8-dic). **El estado se fijó con trabajo en curso: ver «EN CURSO» en §a.**
 
+> **Adenda 23:50 UTC (después del primer commit de cierre):** el agente de #1238 a #1241 terminó los cambios del
+> verificador: cabezas #1238 71e8c1640, #1239 4099b4878, #1240 cab4d0e76, #1241 c291292d0 (mutaciones 21/21, 6/6,
+> 6/6, 12/12; detalle en `D:\vrp-trabajo\temporales\s215\s215-vigentes\INFORME.md`, «Segunda vuelta»). Falta: merge
+> en serie con uno.sh desde v1.197; **#1241 cambió bastante (formato desconocido de LANCE): re-verificación corta antes
+> de mergear**. Límite declarado en #1241: una respuesta sin la clave `content` sigue leyéndose como vacía. El worktree
+> `s215-vigentes2` ya se quitó.
+
 ## a. Todo en una pantalla
 
 | Qué | Estado | Evidencia |
