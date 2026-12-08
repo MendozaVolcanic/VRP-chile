@@ -118,7 +118,8 @@ const ANTES = Date.parse("2026-10-30T00:00:00Z"), DESPUES = Date.parse("2026-11-
   await espera(); await espera(); await espera();
   out.fallo = [H.estado("C"), H.textoEstado("C")];
   const n0 = PEDIDOS.length; H.pedir(v("C"), o(ANTES)); out.antesDelMinuto = PEDIDOS.length - n0;
-  AHORA += 61000; H.pedir(v("C"), o(ANTES)); out.trasElMinuto = PEDIDOS.length - n0;
+  AHORA += 30000; H.pedir(v("C"), o(ANTES)); out.a30s = PEDIDOS.length - n0;   // S215 (verificador): ni a medio minuto
+  AHORA += 31000; H.pedir(v("C"), o(ANTES)); out.trasElMinuto = PEDIDOS.length - n0;
   await espera(); await espera(); await espera();
   // a lo más 3 historias en memoria: la cuarta desplaza a la más vieja
   for (const n of ["D", "E", "F"]) { RESP[n + ".json"] = { status: 200, body: { records: [] } }; H.unirEnDatos(n, SOMBRA, { records: [] });
@@ -138,8 +139,8 @@ const ANTES = Date.parse("2026-10-30T00:00:00Z"), DESPUES = Date.parse("2026-11-
     assert o["fallo"][0] == "fallo" and "no se pudo bajar la historia de antes del 2026-11-03" in o["fallo"][1]
     # S215 (R7FT-102): nada reintenta solo; el texto no promete un reintento automático y dice qué lo dispara.
     assert "se reintenta" not in o["fallo"][1], o["fallo"][1]
-    assert "Para reintentar, cambia el período, el sensor o la ventana del gráfico" in o["fallo"][1], o["fallo"][1]
-    assert o["antesDelMinuto"] == 0 and o["trasElMinuto"] == 1
+    assert "Para reintentar, cambia el período, el sensor o la ventana del gráfico (pasado un minuto)" in o["fallo"][1],         o["fallo"][1]
+    assert o["antesDelMinuto"] == 0 and o["a30s"] == 0 and o["trasElMinuto"] == 1
     assert o["enMemoria"] == [None, "lista", "lista", "lista"], o["enMemoria"]
 
 
