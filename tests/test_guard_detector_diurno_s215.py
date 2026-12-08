@@ -12,8 +12,8 @@ Qué fija, y contra qué:
   2. esos números llegan a las DOS pasadas contextuales (un espía sobre `_pasada_contextual`);
   3. el NTI absoluto se usa de verdad: una celda a NTI -0,55 es alerta directa de noche y no de día, una a -0,45 lo es
      de día; una a -0,75 no lo es de noche y una a -0,65 sí. Así muere un umbral corrido hacia cualquiera de los lados.
-Mutaciones anotadas en D:/vrp-trabajo/temporales/s215/s215-vigentes/INFORME.md (una por constante, más el cruce de
-ramas): todas mueren.
+Mutaciones comprobadas al escribirla (descripción del PR #1238): una por constante de cada rama, el NTI absoluto
+corrido 0,01 y 0,1 hacia cada lado y el cruce de ramas; todas mueren.
 """
 from __future__ import annotations
 
@@ -98,6 +98,9 @@ def test_las_dos_pasadas_reciben_los_numeros_de_su_rama(monkeypatch, dayflag, es
 @pytest.mark.parametrize("dayflag,nti,es_absoluta", [
     (0, -0.75, False), (0, -0.65, True), (0, -0.55, True),   # noche: corte en -0,7
     (1, -0.55, False), (1, -0.45, True),                     # día: corte en -0,5
+    # Verificador limpio S215: a ±0,005 del corte, para que también muera un corrimiento de 0,01 hacia cualquier lado.
+    (0, -0.705, False), (0, -0.695, True),
+    (1, -0.505, False), (1, -0.495, True),
 ])
 def test_nti_absoluto_de_cada_rama_decide_la_alerta_directa(dayflag, nti, es_absoluta):
     m13, m15, box = _escena(nti_celda=nti)
