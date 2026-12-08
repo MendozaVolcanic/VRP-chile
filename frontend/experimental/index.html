@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VRP Chile — LABORATORIO (experimental)</title>
+  <title>VRP Chile: LABORATORIO (experimental)</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -237,7 +237,7 @@
 <body>
 
 <div style="background:#b71c1c;color:#fff;padding:6px 24px;text-align:center;font-size:0.9rem;font-weight:600;letter-spacing:0.5px;">
-  ⚠ MODO LABORATORIO — NO OPERACIONAL.
+  ⚠ MODO LABORATORIO: NO OPERACIONAL.
   Esta página usa umbrales experimentales y puede contener falsos positivos.
   Para uso operacional ir al <a href="../" style="color:#fff;text-decoration:underline;">dashboard principal</a>.
   · Vista <a href="beyond-mirova.html" style="color:#ffd54f;text-decoration:underline;">Beyond MIROVA</a> (zonas geo · fidelidad · Eq.16)
@@ -326,8 +326,8 @@ const VOLCANOES = [
   { name: "Copahue",              display: "Copahue",                region: "Biobío",        lat: -37.856, lon: -71.183, radius_km: 10, hasMirova: true,  vent_lat: -37.856, vent_lon: -71.183 },
   { name: "Callaqui",             display: "Callaqui",               region: "Biobío",        lat: -37.930, lon: -71.450, radius_km: 10 },
   // === Zona Sur SVZ ===
-  { name: "Lonquimay",            display: "Lonquimay",              region: "Araucanía",     lat: -38.380, lon: -71.580, radius_km: 10 },
   { name: "Tolhuaca",             display: "Tolhuaca",               region: "Araucanía",     lat: -38.310, lon: -71.645, radius_km: 10 },
+  { name: "Lonquimay",            display: "Lonquimay",              region: "Araucanía",     lat: -38.380, lon: -71.580, radius_km: 10 },
   { name: "Llaima",               display: "Llaima",                 region: "Araucanía",     lat: -38.692, lon: -71.729, radius_km: 10, hasMirova: true,  vent_lat: -38.692, vent_lon: -71.729 },
   { name: "Sollipulli",           display: "Sollipulli",             region: "Araucanía",     lat: -38.970, lon: -71.520, radius_km: 10 },
   { name: "Villarrica",           display: "Villarrica",             region: "Araucanía",     lat: -39.420, lon: -71.930, radius_km: 10, hasMirova: true,  vent_lat: -39.420, vent_lon: -71.930 },
@@ -335,7 +335,7 @@ const VOLCANOES = [
   { name: "Lanin",                display: "Lanín",                  region: "Araucanía",     lat: -39.633, lon: -71.503, radius_km: 10 },
   { name: "MochoChoshuenco",      display: "Mocho-Choshuenco",       region: "Los Ríos",      lat: -39.927, lon: -72.027, radius_km: 10 },
   { name: "CarranLosVenados",     display: "Carrán-Los Venados",     region: "Los Ríos",      lat: -40.350, lon: -72.070, radius_km: 10 },
-  { name: "PuyehueCordonCaulle",  display: "Puyehue–Cordón Caulle",  region: "Los Ríos",      lat: -40.590, lon: -72.117, radius_km: 15, hasMirova: true,  vent_lat: -40.585, vent_lon: -72.020 },
+  { name: "PuyehueCordonCaulle",  display: "Puyehue-Cordón Caulle",  region: "Los Ríos",      lat: -40.590, lon: -72.117, radius_km: 15, hasMirova: true,  vent_lat: -40.585, vent_lon: -72.020 },
   { name: "AntillancaCasablanca", display: "Antillanca-Casablanca",  region: "Los Lagos",     lat: -40.780, lon: -72.160, radius_km: 10 },
   { name: "Osorno",               display: "Osorno",                 region: "Los Lagos",     lat: -41.100, lon: -72.493, radius_km: 10 },
   { name: "Calbuco",              display: "Calbuco",                region: "Los Lagos",     lat: -41.330, lon: -72.614, radius_km: 10 },
@@ -554,7 +554,7 @@ function buildCards() {
     vrpEl.style.color = vrp > 0 ? (level.key === "vlow" ? "var(--green)" :
                                    level.key === "low"  ? "var(--yellow)" :
                                    level.key === "mod"  ? "var(--orange)" : "var(--red)") : "var(--muted)";
-    vrpEl.textContent = vrp > 0 ? vrp.toFixed(2) : "—";
+    vrpEl.textContent = vrp > 0 ? vrp.toFixed(2) : "·";
     const vrpSub = el("div", "vc-vrp-sub"); vrpSub.textContent = vrp > 0 ? "MW (48h max)" : "sin detección";
 
     // Sensor pills
@@ -612,7 +612,7 @@ function renderDetail() {
   eb.appendChild(ebLabel);
   [
     ["band-nd","Sin datos"], ["band-vlow","<1 MW Muy Bajo"],
-    ["band-low","1–10 MW Bajo"], ["band-mod","10–100 MW Moderado"],
+    ["band-low","1 a 10 MW Bajo"], ["band-mod","10 a 100 MW Moderado"],
     ["band-high",">100 MW Alto"]
   ].forEach(([cls, txt]) => {
     const b = el("span", "band " + cls); b.textContent = txt; eb.appendChild(b);
@@ -639,9 +639,9 @@ function renderDetail() {
     if (v_mw > 0) vre_gj += v_mw * DT_HOURS * 3.6; // MW * h * 3.6 = GJ
   }
 
-  addStat("Max VRP", maxVrp > 0 ? maxVrp.toFixed(2) : "—", "MW", level.key !== "nd" ? "var(--green)" : null);
-  addStat("Promedio activo", meanVrp > 0 ? meanVrp.toFixed(2) : "—", "MW (>0)");
-  addStat("VRE acumulada", vre_gj > 0 ? vre_gj.toFixed(1) : "—", "GJ", vre_gj > 0 ? "var(--cyan)" : null);
+  addStat("Max VRP", maxVrp > 0 ? maxVrp.toFixed(2) : "·", "MW", level.key !== "nd" ? "var(--green)" : null);
+  addStat("Promedio activo", meanVrp > 0 ? meanVrp.toFixed(2) : "·", "MW (>0)");
+  addStat("VRE acumulada", vre_gj > 0 ? vre_gj.toFixed(1) : "·", "GJ", vre_gj > 0 ? "var(--cyan)" : null);
   addStat("Detecciones", String(allVrp.length), "granules");
   addStat("Total granules", String(filtered.length), "procesados");
   dp.appendChild(sr);
@@ -733,10 +733,10 @@ function renderDetail() {
         r.datetime_utc,
         r.sensor,
         vrp.toFixed(3),
-        isVent ? "vent" : (dist != null ? dist.toFixed(1) : "—"),
-        tmax != null ? tmax.toFixed(1) : "—",
-        tbg  != null ? tbg.toFixed(1)  : "—",
-        npx  != null ? String(npx)     : "—",
+        isVent ? "vent" : (dist != null ? dist.toFixed(1) : "·"),
+        tmax != null ? tmax.toFixed(1) : "·",
+        tbg  != null ? tbg.toFixed(1)  : "·",
+        npx  != null ? String(npx)     : "·",
       ].forEach((val, i) => {
         const td = el("td");
         td.textContent = val;
@@ -978,7 +978,7 @@ function renderDetail() {
           tooltip: {
             backgroundColor:"#0f3460", borderColor:"#1a3a5c", borderWidth:1,
             titleColor:"#e0e6f0", bodyColor:"#7a8fa6",
-            callbacks: { label: ctx => " " + ctx.dataset.label + ": " + (ctx.parsed.y != null ? ctx.parsed.y.toFixed(3) : "\u2014") + " MW" }
+            callbacks: { label: ctx => " " + ctx.dataset.label + ": " + (ctx.parsed.y != null ? ctx.parsed.y.toFixed(3) : "\u00b7") + " MW" }
           }
         },
         scales: {
@@ -1096,7 +1096,7 @@ function renderDetail() {
             tooltip: {
               backgroundColor:"#0f3460", borderColor:"#1a3a5c", borderWidth:1,
               titleColor:"#e0e6f0", bodyColor:"#7a8fa6",
-              callbacks: { label: ctx => " " + ctx.dataset.label + ": " + (ctx.parsed.y != null ? ctx.parsed.y.toFixed(3) : "\u2014") + " MW" }
+              callbacks: { label: ctx => " " + ctx.dataset.label + ": " + (ctx.parsed.y != null ? ctx.parsed.y.toFixed(3) : "\u00b7") + " MW" }
             }
           },
           scales: {
@@ -1175,8 +1175,8 @@ function buildAlertSummary() {
 
   [
     ["ab-high", counts.high, ">100 MW", "Alto"],
-    ["ab-mod",  counts.mod,  "10\u2013100 MW", "Moderado"],
-    ["ab-low",  counts.low,  "1\u201310 MW", "Bajo"],
+    ["ab-mod",  counts.mod,  "10 a 100 MW", "Moderado"],
+    ["ab-low",  counts.low,  "1 a 10 MW", "Bajo"],
     ["ab-vlow", counts.vlow, "<1 MW", "Muy Bajo"],
     ["ab-nd",   counts.nd,   "", "Sin datos"],
   ].forEach(([cls, count, range, label]) => {
@@ -1228,7 +1228,7 @@ function buildOverviewMap() {
 
     marker.bindPopup(
       "<b>" + v.display + "</b><br>" +
-      lv.label + (vrp > 0 ? " \u2014 " + vrp.toFixed(2) + " MW" : "") + "<br>" +
+      lv.label + (vrp > 0 ? ", " + vrp.toFixed(2) + " MW" : "") + "<br>" +
       "<small>" + v.region + "</small>"
     );
 

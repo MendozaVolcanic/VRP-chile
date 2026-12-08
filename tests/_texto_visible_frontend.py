@@ -6,8 +6,12 @@ que se muestra: el texto y los atributos del HTML, y los literales de cadena del
 `textContent`, `innerHTML`, `title`, popups, CSV y KMZ). Los comentarios (`//`, `/* */`, `<!-- -->`) y las expresiones
 regulares son código y no se muestran. Un grep por línea no distingue un comentario de un texto; este extractor sí.
 
-QUÉ DEVUELVE. `textos(ruta)` da una lista de (línea, texto, tipo) con tipo en {"html", "css", "js"}. El texto del HTML
-y de los literales de JS sale ya decodificado: entidades (`&mdash;`) y escapes (`\\u2014`, `\\u{2014}`).
+QUÉ DEVUELVE. `textos(ruta)` da una lista de (línea, texto, tipo) con tipo en {"html", "css", "js", "json"}. El texto
+del HTML y de los literales de JS sale ya decodificado: entidades (`&mdash;`) y escapes (`\\u2014`, `\\u{2014}`).
+
+Hojas `.css` sueltas y bloques `<style>` (S215, s215-lab): cada línea sin los comentarios `/* */` y con los escapes de
+CSS (`\\2014`) decodificados, porque un `content:` lleva su texto a la pantalla. Archivos `.json`: sus cadenas (claves
+y valores), leídas como literales de JS con sus escapes; lo que el tablero toma de ahí puede terminar en un rótulo.
 """
 import html
 import re
@@ -112,11 +116,28 @@ def _blanquear(texto):
     return re.sub(r"[^\n]", " ", texto)
 
 
+_ESC_CSS = re.compile(r"\\([0-9a-fA-F]{1,6}) ?")
+
+
+def _lineas_css(src, linea0=1):
+    """(línea, texto) de cada línea no vacía de un CSS, sin comentarios y con los escapes `\\2014` decodificados."""
+    src = re.sub(r"/\*.*?\*/", lambda m: _blanquear(m.group(0)), src, flags=re.S)
+    out = []
+    for k, l in enumerate(src.split("\n")):
+        if l.strip():
+            out.append((linea0 + k, _ESC_CSS.sub(lambda m: chr(int(m.group(1), 16)), l)))
+    return out
+
+
 def textos(ruta):
     ruta = Path(ruta)
     src = ruta.read_text(encoding="utf-8")
     if ruta.suffix == ".js":
         return [(ln, t, "js") for ln, t in literales_js(src)]
+    if ruta.suffix == ".json":
+        return [(ln, t, "json") for ln, t in literales_js(src)]
+    if ruta.suffix == ".css":
+        return [(ln, t, "css") for ln, t in _lineas_css(src)]
     out = []
     src = re.sub(r"<!--.*?-->", lambda m: _blanquear(m.group(0)), src, flags=re.S)
 
@@ -130,10 +151,7 @@ def textos(ruta):
 
     def _style(m):
         linea0 = src.count("\n", 0, m.start(2)) + 1
-        cuerpo = re.sub(r"/\*.*?\*/", lambda k: _blanquear(k.group(0)), m.group(2), flags=re.S)
-        for k, l in enumerate(cuerpo.split("\n")):
-            if l.strip():
-                out.append((linea0 + k, l, "css"))
+        out.extend((ln, t, "css") for ln, t in _lineas_css(m.group(2), linea0))
         return m.group(1) + _blanquear(m.group(2)) + "</style>"
     src = re.sub(r"(<style\b[^>]*>)(.*?)</style>", _style, src, flags=re.S | re.I)
     for k, l in enumerate(src.split("\n"), 1):

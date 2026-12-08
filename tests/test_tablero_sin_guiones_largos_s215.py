@@ -8,10 +8,12 @@ los avisos de MIROVA y, sobre todo, la raya (U+2014) de las celdas vacías. Se r
 coma o «a» en los rangos, y la celda vacía pasa a «·» (punto medio) en las tres vistas: no dice «sin dato», porque en
 varias celdas el vacío significa «no aplica» o «MIROVA no publicó», no un dato perdido. Sólo presentación.
 
-QUÉ FIJA. Ningún texto visible de frontend/*.html ni frontend/*.js (texto y atributos del HTML, CSS y literales de
-cadena del JavaScript, ya decodificados) tiene U+2014 ni U+2013. Los comentarios y las expresiones regulares no cuentan:
-no se muestran (el de kmz_pixeles.js es justamente el que los saca del nombre del KMZ). frontend/experimental/ queda
-fuera: es el laboratorio, con su propio frente (A-311).
+QUÉ FIJA. Ningún texto visible de los .html, .js, .css y .json de frontend/ y sus subcarpetas (texto y atributos del
+HTML, líneas de CSS y literales de cadena del JavaScript y del JSON, ya decodificados) tiene U+2014 ni U+2013. Los
+comentarios y las expresiones regulares no cuentan: no se muestran (el de kmz_pixeles.js es justamente el que los saca
+del nombre del KMZ). Desde S215 (s215-lab) entran también el Laboratorio (frontend/experimental/, al que se llega desde
+un botón del tablero: 42 guiones visibles sobre origin/main bedc49569, con la raya de celda vacía también pasada a «·»)
+y las hojas .css y el .json sueltos: una raya en un `content:` de CSS llega a la pantalla igual que una de JS.
 
 LAS DOS PREGUNTAS DEL INSTRUMENTO. (1) ¿Fallaría si hubiera un guion? Sí: el control sintético mete uno en cada lugar
 por donde puede llegar a la pantalla (cadena, plantilla, texto HTML, atributo `title`, CSS, escape `\\u2014`, entidad
@@ -32,8 +34,19 @@ _spec.loader.exec_module(tvf)
 GUION = re.compile("[\u2013\u2014]")
 
 
+EXTENSIONES = ("*.html", "*.js", "*.css", "*.json")
+
+
 def _archivos():
-    return sorted(list(FRONT.glob("*.html")) + list(FRONT.glob("*.js")))
+    return sorted(f for ext in EXTENSIONES for f in FRONT.rglob(ext))
+
+
+def test_la_cobertura_incluye_laboratorio_css_y_json():
+    # Si la lista de archivos perdiera una carpeta o una extensión, la prueba de arriba pasaría sin mirarla.
+    nombres = {f.relative_to(FRONT).as_posix() for f in _archivos()}
+    for esperado in ("index.html", "experimental/index.html", "experimental/beyond-mirova.html",
+                     "vista_volcan.css", "celular_index.css", "mirova_imgs_index.json"):
+        assert esperado in nombres, esperado
 
 
 def test_ningun_guion_largo_ni_medio_en_texto_visible():
@@ -41,13 +54,13 @@ def test_ningun_guion_largo_ni_medio_en_texto_visible():
     for f in _archivos():
         for ln, t, tipo in tvf.textos(f):
             if GUION.search(t):
-                malos.append(f"{f.name}:{ln} [{tipo}] {t.strip()[:120]}")
+                malos.append(f"{f.relative_to(FRONT).as_posix()}:{ln} [{tipo}] {t.strip()[:120]}")
     assert not malos, "guiones largos o medios en texto visible:\n" + "\n".join(malos)
 
 
 def test_las_tres_vistas_usan_el_mismo_marcador_de_celda_vacia():
     # La raya de celda vacía pasó a «·» en index, diario y mosaico; ninguna usa otro marcador suelto en su lugar.
-    for nombre in ("index.html", "diario.html", "mosaico.html"):
+    for nombre in ("index.html", "diario.html", "mosaico.html", "experimental/index.html"):
         lits = [t for _, t, tipo in tvf.textos(FRONT / nombre) if tipo == "js"]
         assert "·" in lits, nombre + ": sin el marcador «·» de celda vacía"
         for otro in ("-", "s/d", "n/d", "N/A", "--"):
@@ -55,7 +68,7 @@ def test_las_tres_vistas_usan_el_mismo_marcador_de_celda_vacia():
 
 
 def test_el_nombre_de_puyehue_es_el_mismo_en_las_tres_vistas():
-    for nombre in ("index.html", "diario.html", "mosaico.html"):
+    for nombre in ("index.html", "diario.html", "mosaico.html", "experimental/index.html"):
         assert "Puyehue-Cordón Caulle" in (FRONT / nombre).read_text(encoding="utf-8"), nombre
 
 
@@ -83,6 +96,20 @@ def test_control_el_extractor_ve_cada_camino_a_la_pantalla(tmp_path):
     vistos = [(tipo, t) for _, t, tipo in tvf.textos(h) if GUION.search(t)]
     assert sorted(tipo for tipo, _ in vistos) == ["css", "html", "html", "js"], vistos
     assert not any("no cuenta" in t for _, t in vistos), vistos
+    css = tmp_path / "x.css"
+    css.write_text(
+        "/* bloque con \u2014 no cuenta */\n"
+        ".a::after { content: \"\u2014 K\"; }\n"                 # raya literal en content
+        ".b::before { content: \"\\2013  L\"; }\n"             # escape de CSS
+        ".c { color: red; }\n",
+        encoding="utf-8")
+    vistos = [t for _, t, tipo in tvf.textos(css) if tipo == "css" and GUION.search(t)]
+    assert len(vistos) == 2 and not any("no cuenta" in t for t in vistos), vistos
+    jsn = tmp_path / "x.json"
+    jsn.write_text('{"rotulo": "M \u2014 m", "n": "escape \\u2013 N", "k\u2014O": 1, "ok": "sin guion"}\n',
+                   encoding="utf-8")
+    vistos = [t for _, t, tipo in tvf.textos(jsn) if tipo == "json" and GUION.search(t)]
+    assert len(vistos) == 3, vistos
 
 
 def test_control_el_extractor_no_muere_en_silencio():
