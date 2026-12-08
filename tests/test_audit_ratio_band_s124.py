@@ -66,10 +66,10 @@ def test_n_insuficiente_no_flaggea():
     assert evaluar_ratio_mediano("Llaima", 0.36, n_noches=2) is None
 
 
-def test_excepcion_fisica_documentada_no_flaggea_por_debajo():
-    """Lastarria sub-banda es el cat-b Lazufre conocido (AUDIT_S119 §2.3)."""
-    assert evaluar_ratio_mediano("Lastarria", 0.47, n_noches=95) is None
-    # pero sobre-estimar SÍ sería nuevo
+def test_sobre_estimar_lastarria_se_reporta():
+    """[SUPERADO en S215 por R5FCD-107, texto conservado: «Lastarria sub-banda es el cat-b Lazufre conocido
+    (AUDIT_S119 §2.3)», y la prueba exigía None para 0,47 con n=95.] La sub-banda ahora se reporta (ver
+    test_sin_excepcion_de_sub_banda_s215); sobre-estimar se reportaba y se sigue reportando."""
     assert evaluar_ratio_mediano("Lastarria", 2.5, n_noches=95) is not None
 
 
@@ -78,13 +78,23 @@ def test_el_flag_referencia_el_hallazgo_para_no_leerse_como_regresion():
     assert "S124" in v, "el flag debe apuntar al hallazgo documentado"
 
 
-def test_lascar_e_isluga_sub_banda_son_conocidos_hasta_la_fase_1():
-    """S141 (decisión Nicolás, 2026-09-14): la magnitud baja de Láscar e Isluga es el déficit
-    de régimen débil de S124 que la Fase 1 del plan de paridad ataca. Salió en el issue semanal
-    las cuatro semanas seguidas (#511, #568, #603, #661) por lo mismo, y un issue que repite lo
-    ya sabido deja de leerse y tapa una regresión real. Valores del issue #661."""
-    assert evaluar_ratio_mediano("Lascar", 0.435, n_noches=43) is None
-    assert evaluar_ratio_mediano("Isluga", 0.54, n_noches=52) is None
-    # Sobre-estimar sigue siendo nuevo y sí se reporta.
-    assert evaluar_ratio_mediano("Lascar", 1.6, n_noches=43) is not None
-    assert evaluar_ratio_mediano("Isluga", 1.6, n_noches=52) is not None
+@pytest.mark.parametrize("volcan,ratio,n", [("Lascar", 0.435, 43), ("Isluga", 0.54, 52), ("Lastarria", 0.47, 95)])
+def test_sin_excepcion_de_sub_banda_s215(volcan, ratio, n):
+    """S215 (auditoría de Codex, ronda 5, R5FCD-107). POR QUÉ: la excepción de S141 (Láscar e Isluga) y la de AUDIT_S119
+    (Lastarria) callaban la sub-banda de esos tres volcanes. Con la vía su magnitud volvió a la banda (corrida semanal
+    del 2026-12-07: 0,997, 1,0 y 0,978 en V375), así que la excepción ya sólo callaría una caída nueva. Quitarla no abre
+    aviso hoy (0 flags nuevos en las cuatro corridas semanales del 2026-11-16 al 2026-12-07, medido con
+    D:/vrp-trabajo/temporales/s215/s215-vigentes/pr3/medir_sin_excepcion.py). Mismos valores que exigían None antes
+    (issue #661 y AUDIT_S119): ahora se reportan como sub-estima, con y sin sensor.
+    [SUPERADO en S215, texto conservado de test_lascar_e_isluga_sub_banda_son_conocidos_hasta_la_fase_1: «S141
+    (decisión Nicolás, 2026-09-14): la magnitud baja de Láscar e Isluga es el déficit de régimen débil de S124 que la
+    Fase 1 del plan de paridad ataca. Salió en el issue semanal las cuatro semanas seguidas (#511, #568, #603, #661)
+    por lo mismo, y un issue que repite lo ya sabido deja de leerse y tapa una regresión real. Valores del issue
+    #661.»]"""
+    for sensor in (None, "VIIRS375"):
+        v = evaluar_ratio_mediano(volcan, ratio, n_noches=n, sensor=sensor)
+        assert v is not None and "SUB-estima" in v and volcan in v, (volcan, sensor, v)
+    # Sobre-estimar sigue reportándose, y en banda o con n chico sigue sin aviso.
+    assert evaluar_ratio_mediano(volcan, 1.6, n_noches=n) is not None
+    assert evaluar_ratio_mediano(volcan, 0.997, n_noches=n) is None
+    assert evaluar_ratio_mediano(volcan, ratio, n_noches=2) is None
