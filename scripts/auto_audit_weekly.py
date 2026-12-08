@@ -16,12 +16,16 @@ Criterios (idénticos a S119, regla S91 — no re-derivar):
   - Recall por bucket de sensor sobre noches ALERTA del loader canónico (A11).
   - Magnitud: mediana per-vol de max(dash)/max(MIROVA VRP) por noche común.
 
-Bandas (referencia S119 − margen 5pp; magnitud banda paridad [0.5, 2.0]):
+Bandas (referencia S119 − margen 5pp; magnitud: banda de la mediana [0.7, 1.4], S124):
   - recall crater VIIRS375 >= 93.4 (ref 98.4), VIIRS750 >= 79.5 (ref 84.5),
     MODIS >= 95.0 (ref 100) — solo si n_noches >= MIN_N_RECALL.
-  - magnitud: vol fuera de banda con n>=5 → flag. Excepción documentada:
-    Lastarria sub-banda es cat-b Lazufre conocido (AUDIT_S119 §2.3) — solo
-    flaggea si ratio > 2.0 (sobre-estimación, que sí sería nuevo).
+  - magnitud: mediana de un volcán y sensor fuera de banda con n>=5 → flag, sin
+    excepción por volcán (S215, R5FCD-107: ver el comentario junto a RATIO_BAND_MEDIAN).
+    [SUPERADO en S215 por R5FCD-107 y en S124 por la banda de la mediana, texto
+    conservado: «Bandas (referencia S119 − margen 5pp; magnitud banda paridad
+    (0.5 a 2.0)) ... magnitud: vol fuera de banda con n>=5 → flag. Excepción
+    documentada: Lastarria sub-banda es cat-b Lazufre conocido (AUDIT_S119 §2.3),
+    solo flaggea si ratio > 2.0 (sobre-estimación, que sí sería nuevo).»]
   - integridad: parse errors o duplicados (datetime_utc, sensor) > 0 → flag.
 """
 import bisect

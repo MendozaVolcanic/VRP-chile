@@ -98,3 +98,13 @@ def test_sin_excepcion_de_sub_banda_s215(volcan, ratio, n):
     assert evaluar_ratio_mediano(volcan, 1.6, n_noches=n) is not None
     assert evaluar_ratio_mediano(volcan, 0.997, n_noches=n) is None
     assert evaluar_ratio_mediano(volcan, ratio, n_noches=2) is None
+
+
+def test_docstring_del_modulo_no_afirma_la_excepcion_s215():
+    """S215 (verificador limpio de #1240, A113): el docstring del módulo decía que Lastarria estaba exceptuada y que la
+    banda de magnitud era [0.5, 2.0]. Fuera de los tramos marcados SUPERADO (texto conservado), no lo dice."""
+    import re
+    import scripts.auto_audit_weekly as A
+    vigente = re.sub(r"\[SUPERADO.*?»\]", "", A.__doc__, flags=re.S)
+    assert "Lastarria" not in vigente and "Excepción documentada" not in vigente, vigente
+    assert "[0.7, 1.4]" in vigente and "[0.5, 2.0]" not in vigente, vigente
