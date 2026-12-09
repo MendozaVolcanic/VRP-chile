@@ -1,0 +1,79 @@
+# Bibliografía de la capa SWIR diurna (S216, 2026-12-09)
+
+Pedido de Nicolás del 2026-12-09: sumar a la plataforma la capa SWIR de día (20 a 30 m, Sentinel-2 y Landsat 8/9) en
+dos pisos. El **piso A** replica la capa OLI/MSI de MIROVA; el **piso B** es experimental y aplica el método de
+VOLCANOMS. Código en `swir/` (fuera de `pipeline/`), página `frontend/swir.html`.
+
+**Dónde están los PDF.** En la carpeta local `documentacion/` del checkout de Nicolás, que no se versiona
+(`.gitignore`: el repo es público y no todos los PDF permiten redistribuirse). La síntesis completa, con el mismo
+contenido, está en `documentacion/BIBLIOGRAPHY_SYNTHESIS.md` §11. Las páginas citadas son las del PDF, leídas en el
+texto extraído con PyMuPDF; las ecuaciones hay que mirarlas renderizadas (A95), porque la capa de texto las desordena.
+
+**Qué autoridad tiene cada uno.** Sólo Massimetti et al. 2020 es MIROVA core (`docs/MISSION.md`, pregunta 1) y es la
+única autoridad del piso A. Layana et al. 2020 manda en el piso B, que va rotulado «No es MIROVA». Los demás son
+contexto o comparación (A9: MIROVA es Torino, Firenze y Sapienza).
+
+### Massimetti et al. 2020: detección de puntos calientes con Sentinel-2 (piso A, MIROVA core)
+- **Referencia**: Massimetti F., Coppola D., Laiolo M., Valade S., Cigolini C., Ripepe M. (2020). *Volcanic Hot-Spot
+  Detection Using SENTINEL-2: A Comparison with MODIS-MIROVA Thermal Data Series*. Remote Sensing 12(5):820.
+  DOI 10.3390/rs12050820. Licencia CC BY.
+- **PDF**: `documentacion/remotesensing-12-00820-v4.pdf` (versión publicada, 32 p.); texto en
+  `documentacion/massimetti2020_extracted.txt`.
+- **Rol**: el algoritmo de la capa OLI/MSI de MIROVA; el paper dice que corre en MOUNTS (p. 4). Autoridad del piso A.
+- **Valida**: Sentinel-2 L1C en reflectancia TOA, bandas B8A, B11 y B12 a 20 m (p. 5); recorte de 10 km
+  (501 × 501 píxeles) centrado en la cumbre del catálogo GVP (p. 5); paso 1, pruebas α, β, S y γ derivadas de Hotmap
+  (Ec. 1 a 4); paso 2, cúmulos e índice térmico TI = ρ8a + ρ11 + ρ12 (Ec. 5, p. 7); paso 3, los cúmulos de 9 píxeles
+  o menos se conservan y los mayores se recortan con TIflex o con el percentil 30 del TI (Ec. 6 y 7, p. 8). Salida:
+  S2Pix, el número de píxeles calientes.
+- **NO aborda**: Landsat queda como posibilidad (p. 27); la tesis de Massimetti (cap. 3) usa ρ5, ρ6 y ρ7 de Landsat 8.
+  El paper no fija la conectividad de los cúmulos, qué significa «rodeado» en γ ni cómo se calcula TIflex más allá de
+  «la máxima diferencia con la normal teórica»: son decisiones propias del port, declaradas en el código.
+- **Aplicabilidad**: piso A en los 11 Tier A. Vara externa independiente: `S2Pix` de MOUNTS.
+
+### Layana et al. 2020: VOLCANOMS (piso B, experimental)
+- **Referencia**: Layana S., Aguilera F., Rojo G., Vergara Á., Salazar P., Quispe J., Urra P., Urrutia D. (2020).
+  *Volcanic Anomalies Monitoring System (VOLCANOMS), a Low-Cost Volcanic Monitoring System Based on Landsat Images*.
+  Remote Sensing 12(10):1589. DOI 10.3390/rs12101589. Licencia CC BY. UCN y Ckelar Volcanes.
+- **PDF**: `documentacion/Volcanic_Anomalies_Monitoring_System_VOLCANOMS_a_L.pdf`.
+- **Rol**: método del piso B, que va rotulado «No es MIROVA».
+- **Valida**: Landsat TM, ETM+ y OLI; método píxel a píxel (la NIR predice el reflejo solar en SWIR, Ec. 8 y 9);
+  umbral μ + 3σ de los píxeles no térmicos (Ec. 10; μ + 2σ en el térmico); radiancia térmica integrada en SWIR1, SWIR2
+  y TIR; temperatura de brillo y flujo radiativo del TIR.
+- **NO aborda**: proceso automático (la región, la marca de píxeles y la verificación de falsos positivos por reflejo,
+  azufre o roca alterada son manuales); Sentinel-2. El código del grupo no tiene licencia publicada y no se copia: se
+  usa el método citado. Reemplazar el paso manual es una divergencia propia que el código declara.
+- **Aplicabilidad**: piso B sobre los mismos píxeles del piso A. Casos del paper para validar: Láscar, Landsat 8 del
+  2013-04-28, y Villarrica, OLI del 2015-02-06 (su Fig. 6).
+
+### Material suplementario S1 de Layana 2020: informe VIPS de ejemplo
+- **PDF**: `documentacion/Layana_2020_RemoteSens_suplementario_S1_VIPS.pdf` (5 p.).
+- **Rol**: muestra los parámetros por defecto del sistema VIPS (emisividad espectral, radiancia atmosférica
+  ascendente, transmisividad) en un informe de Láscar (p. 1). Se citan como «valor por defecto de VIPS», no como
+  constantes físicas generales.
+
+### Aguilera, Caro y Layana 2021: lagos del cráter del Peteroa, 1984 a 2020
+- **Referencia**: Aguilera F., Caro J., Layana S. (2021). *The Evolution of Peteroa Volcano (Chile-Argentina) Crater
+  Lakes Between 1984 and 2020 Based on Landsat and Planet Labs Imagery Analysis*. Frontiers in Earth Science 9:722056.
+  DOI 10.3389/feart.2021.722056. Licencia CC BY.
+- **PDF**: `documentacion/feart-09-722056.pdf` (20 p.).
+- **Rol**: el mismo método Landsat aplicado a los cuatro lagos del cráter, con dos ciclos térmico-eruptivos
+  (resumen, p. 1).
+- **Aplicabilidad**: línea base del calor de baja temperatura de Planchón-Peteroa, para leer posibles falsos positivos
+  del piso B y del tablero (lagos tibios, A54 categoría b).
+
+### Marchese et al. 2019: NHI (comparación, no MIROVA)
+- **Referencia**: Marchese F., Genzano N., Neri M., Falconieri A., Mazzeo G., Pergola N. (2019). *A Multi-Channel
+  Algorithm for Mapping Volcanic Thermal Anomalies by Means of Sentinel-2 MSI and Landsat-8 OLI Data*. Remote Sensing
+  11(23):2876. DOI 10.3390/rs11232876. Licencia CC BY. CNR-IMAA (no es MIROVA).
+- **PDF**: `documentacion/Marchese_2019_RemoteSens_NHI.pdf` (25 p.).
+- **Rol**: índices normalizados NIR y SWIR sobre radiancias de MSI y OLI, de día (resumen, p. 1); lo corre el repo
+  `MendozaVolcanic/NHI-v1`. Sólo comparación: la auditoría S131 lo descartó como compuerta, y el proyecto
+  Chillan-Landsat-Termico obtuvo falsos positivos masivos con un índice de ese tipo sobre reflectancia de superficie.
+
+### Ai et al. 2023: dron térmico del cráter de Láscar
+- **Referencia**: Ai L., Walter T.R., Aguilera F., Layana S. y otros (2023). *Crater morphology, nested ring
+  structures, and temperature anomalies studied by unoccupied aircraft system data at Lascar volcano, northern Chile*.
+  Journal of Volcanology and Geothermal Research. DOI 10.1016/j.jvolgeores.2023.107840. Licencia CC BY-NC-ND.
+- **PDF**: sin bajar. El 2026-12-09 ScienceDirect respondió 403 a la descarga automática y al navegador interno.
+- **Aplicabilidad**: dónde está el calor dentro del cráter de Láscar; sirve para comprobar la posición de los píxeles
+  del piso A contra el cráter (A61).
