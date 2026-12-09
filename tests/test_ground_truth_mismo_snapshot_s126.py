@@ -41,10 +41,14 @@ def test_build_c2ab_toma_los_dos_canales_del_mismo_directorio():
 
 
 def test_el_snapshot_que_refresca_el_workflow_es_el_que_se_consume():
-    """El canal que consume el script debe ser el que audit-weekly.yml actualiza."""
-    wf = (REPO / ".github" / "workflows" / "audit-weekly.yml").read_text(encoding="utf-8")
+    """El canal que consume el script debe ser el que se refresca.
+
+    S216: el OCR del snapshot lo refresca sólo scripts/sync_mirova_csv.sh (sync-mirova-csv.yml); audit-weekly.yml
+    dejó de bajarlo para que el sync lo vea cambiar y regenere los JSON del tablero
+    (tests/test_audit_weekly_no_escribe_ocr_s216.py)."""
+    sh = (REPO / "scripts" / "sync_mirova_csv.sh").read_text(encoding="utf-8")
     mod = _cargar("_s126_build_c2ab_b", REPO / "scripts" / "build_c2ab_windows.py")
     rel = mod.OCR.relative_to(REPO).as_posix()
-    assert rel in wf, (
-        f"{rel} no aparece en audit-weekly.yml: el script consume un CSV que nadie "
+    assert "OCR=" + rel in sh, (
+        f"{rel} no es el OCR que escribe scripts/sync_mirova_csv.sh: el script consume un CSV que nadie "
         "refresca, asi que se congela sin que nada avise.")
