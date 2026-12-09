@@ -138,12 +138,14 @@
     return f + " · " + quien + ": " + (pas.length ? pas.join("; ") : "pasada no medida");
   }
 
-  // Cómo se recupera lo no medido. S214 (F-805): los preliminares no tienen el NRT ni el barrido; su sombra corre una vez
-  // al día con una ventana de 8 días (scripts/ventana_sombra.py), y el tooltip no puede prometerles otra cosa.
+  // Cómo se recupera lo no medido. S214 (F-805): los preliminares no tienen el NRT; su sombra corre una vez al día con
+  // una ventana de 8 días (scripts/ventana_sombra.py) y, desde #1215 (S214, decisión 8 del acta S213), el job `sombra`
+  // de barrido-huecos.yml los barre los domingos, de 9 a 30 días atrás. S216 (R12FZ-107): el texto decía que no
+  // tenían barrido, un plazo de recuperación falso. Prueba: tests/test_cobertura_preliminares_s214.py.
   const REINTENTO_NRT = "El NRT vuelve a intentar cada 2 h durante 8 días y el barrido de los domingos, hasta 30 días " +
     "atrás; lo que se mida desaparece de aquí.";
-  const REINTENTO_SOMBRA = "La sombra de los preliminares vuelve a intentar una vez al día durante 8 días (no tienen " +
-    "barrido de huecos); lo que se mida desaparece de aquí.";
+  const REINTENTO_SOMBRA = "La sombra de los preliminares vuelve a intentar una vez al día durante 8 días y el barrido " +
+    "de los domingos, de 9 a 30 días atrás; lo que se mida desaparece de aquí.";
 
   // Explicación para el operador (title). `reintento`: el texto de cómo se recupera (por defecto, el del NRT).
   function titulo(items, reintento) {
