@@ -102,17 +102,17 @@ son las de hoy (salida de `contar_r12.py`).
 
 | ID | Qué | Gravedad | Estado | Dónde |
 |---|---|---|---|---|
-| R12FZ-101 | el inventario da 0 pérdidas si la carpeta `--antes-dir` no existe | 2 (4) | ABIERTA; arreglo propuesto (decisión 1) | `scripts/inventario_alertas_reemplazo.py:268` |
-| R12FZ-112 | el inventario trata un JSON del antes con esquema inválido como archivo nuevo | 2 (4) | ABIERTA; arreglo propuesto con el 101 (decisión 1) | `scripts/inventario_alertas_reemplazo.py:253` |
-| R12FZ-V201 | `reproc-chunked.yml` deja reescribir la carpeta publicada `sombra_34` y empujar a `main` sin el inventario | 2 (hallazgo del verificador) | ABIERTA; arreglo propuesto (decisión 2) | `.github/workflows/reproc-chunked.yml:96` |
-| R12FZ-110 | un cambio sólo del OCR de MIROVA no regenera los JSON por volcán que lee el tablero | 2 (3) | ABIERTA; 3 de 72 commits, rezago de 0,84 h de mediana; arreglo propuesto (decisión 3) | `scripts/sync_mirova_csv.sh:95` |
+| R12FZ-101 | el inventario da 0 pérdidas si la carpeta `--antes-dir` no existe | 2 (4) | [2026-12-09, S216: CERRADO en #1244 (2c64f2cfc, 1961efa06); idénticos e inválidos es R13FAA-107] ABIERTA; arreglo propuesto (decisión 1) | `scripts/inventario_alertas_reemplazo.py:268` |
+| R12FZ-112 | el inventario trata un JSON del antes con esquema inválido como archivo nuevo | 2 (4) | [2026-12-09, S216: CERRADO en #1244 (2c64f2cfc)] ABIERTA; arreglo propuesto con el 101 (decisión 1) | `scripts/inventario_alertas_reemplazo.py:253` |
+| R12FZ-V201 | `reproc-chunked.yml` deja reescribir la carpeta publicada `sombra_34` y empujar a `main` sin el inventario | 2 (hallazgo del verificador) | [2026-12-09, S216: CERRADO en #1245 (07a5dc7ec); un `data_subdir` absoluto es R13FAA-104] ABIERTA; arreglo propuesto (decisión 2) | `.github/workflows/reproc-chunked.yml:96` |
+| R12FZ-110 | un cambio sólo del OCR de MIROVA no regenera los JSON por volcán que lee el tablero | 2 (3) | [2026-12-09, S216: CERRADO en #1246 (7be6229ce, 2a18e5d3b); un rebuild fallido es R13FAA-108] ABIERTA; 3 de 72 commits, rezago de 0,84 h de mediana; arreglo propuesto (decisión 3) | `scripts/sync_mirova_csv.sh:95` |
 | R12FZ-105 | un Standard con la potencia del cúmulo en 0 podría apagar una alerta NRT en el tablero | 2 (5) | ABIERTA, latente (0 casos); xfail estricta V1197-02; decisión 7 | `pipeline/store.py:758` |
 | R12FZ-102 | un volcán sin filas de un sensor en la copia de MIROVA dice «sin publicación», no «aún no llega» | 2 (3) | límite declarado en #1224; propuesto aceptarlo (decisión 6) | `frontend/index.html:1868` |
 | R12FZ-103 | con LAADS callado, cada fecha gasta de nuevo los 4 intentos | 2 (3) | límite por diseño (reinicio por fecha de S120); propuesto aceptarlo (decisión 6) | `pipeline/fetch.py:440` |
 | R12FZ-104 | la poda lee comentarios como uso y no ve rutas armadas por código | 2 (3) | límite; hoy retiene 0,44 MB y no hay rutas armadas; propuesto aceptarlo (decisión 6) | `scripts/podar_sitio_pages.py:29` |
 | R12FZ-106 | si falla el commit de la sombra de un volcán, su cobertura no se publica esa vez | 2 (3) | límite por diseño declarado en #1207; propuesto aceptarlo (decisión 6) | `scripts/cobertura_sombra_34.py:70` |
 
-Gravedad 1: R12FZ-107 (texto falso sobre el barrido de los preliminares; arreglo propuesto, decisión 4), R12FZ-109
+[2026-12-09, S216: R12FZ-107 CERRADO en #1247 (9d39a299f) y R12FZ-109 en #1244 (2c64f2cfc).] Gravedad 1: R12FZ-107 (texto falso sobre el barrido de los preliminares; arreglo propuesto, decisión 4), R12FZ-109
 (mutante M13 vivo en las pruebas del inventario; prueba propuesta, decisión 5), R12FZ-108 (el aviso de noches
 faltantes calla sin ángulo cenital; hoy todos los records lo traen) y R12FZ-111 (un despacho manual en la franja del
 disparador cierra la alerta del vigía hasta el chequeo siguiente). Estas dos últimas, propuestas como límite (decisión 6).
