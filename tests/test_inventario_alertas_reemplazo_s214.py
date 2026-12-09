@@ -551,3 +551,36 @@ def test_ningun_llamador_traga_la_salida_del_inventario(wf):
         assert trago not in linea, (wf, linea)
     assert "set +e" not in paso["run"][:paso["run"].index("inventario_alertas_reemplazo.py")]
     assert "shell" not in paso or "-e" in paso["shell"]
+
+
+# Verificador limpio de #1244 (s216/verif_1244/VEREDICTO.md, defectos 1 y 2): la variante git de R12FZ-101 y su control.
+
+def _repo_con(tmp_path, carpeta, nombre, contenido):
+    repo = tmp_path / "repo"
+    _escribir(repo, carpeta, nombre, contenido)
+    g = lambda *a: subprocess.run(["git", "-C", str(repo), *a], check=True, capture_output=True)
+    g("init", "-q")
+    g("add", "-A")
+    g("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "antes")
+    return repo
+
+
+def test_verif1244_carpeta_mal_escrita_con_referencia_de_git_es_error(tmp_path, capsys):
+    """--carpeta que no está ni en la referencia ni en el después: daba 0 con «0 archivos cambiados» sin mirar."""
+    repo = _repo_con(tmp_path, CARPETA, f"{VOL}.json", {"volcano": VOL, "records": [QUIETO, ANTES]})
+    assert inv.main(["--antes", "HEAD", "--repo", str(repo), "--despues-dir", str(repo),
+                     "--carpeta", "data/mirova_equivalnt", "--explicaciones", _explicaciones(tmp_path, [])]) == 2
+    assert "data/mirova_equivalnt" in capsys.readouterr().out
+
+
+@node
+def test_verif1244_control_carpeta_nueva_en_el_despues_con_referencia_de_git_pasa(tmp_path):
+    """Caso legítimo: la carpeta no existe en la referencia (p. ej. data/sombra_34 recién creada) y sí en el después.
+    Todo es nuevo: sale 0 y lista la alerta nueva."""
+    repo = _repo_con(tmp_path, CARPETA, f"{VOL}.json", {"volcano": VOL, "records": [QUIETO]})
+    _escribir(repo, "data/sombra_34", "SanPedro.json", {"volcano": "SanPedro", "records": [QUIETO, ANTES]})
+    salida = tmp_path / "inv.json"
+    rc = inv.main(["--antes", "HEAD", "--repo", str(repo), "--despues-dir", str(repo), "--carpeta", "data/sombra_34",
+                   "--explicaciones", _explicaciones(tmp_path, []), "--salida", str(salida)])
+    res = json.loads(salida.read_text(encoding="utf-8"))
+    assert rc == 0 and res["archivos_cambiados"] == 1 and res["perdidas"] == [] and len(res["nuevas"]) == 1, res

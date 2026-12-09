@@ -34,7 +34,9 @@ cuenta como no publicado sin llamar a node.
 NO PUDE MIRAR NO ES VERDE (S216, acta de la ronda 12 de Codex, decisión 1: R12FZ-101 y 112). Con --antes-dir, cada
 carpeta pedida tiene que existir en la copia del antes; un archivo listado en el antes (carpeta o referencia de git)
 tiene que poder leerse; y todo JSON, antes o después, tiene que ser un objeto con una lista `records` de objetos. Si no,
-sale con 2. Un archivo que sólo está en el después (volcán sin historia previa) es nuevo y sigue pasando.
+sale con 2. Con --antes, una carpeta que no está ni en la referencia ni en el después (mal escrita) también sale con 2.
+Un archivo que sólo está en el después (volcán sin historia previa) es nuevo y sigue pasando, igual que una carpeta que
+sólo está en el después.
 
 Uso:
   python scripts/inventario_alertas_reemplazo.py --antes origin/main [--carpeta data/mirova_equivalent ...]
@@ -252,12 +254,13 @@ def _git_ls(repo, ref, carpeta):
     o = subprocess.run(["git", "-C", str(repo), "ls-tree", "--name-only", f"{ref}:{carpeta}"],
                        capture_output=True, text=True)
     if o.returncode != 0:
-        # Una carpeta que no existía antes es válida (todo es nuevo); una referencia que no existe, no.
+        # Una carpeta que no existía antes es válida (todo es nuevo); una referencia que no existe, no. None: la carpeta
+        # no está en la referencia (quien llama decide si eso es una carpeta nueva o una mal escrita).
         v = subprocess.run(["git", "-C", str(repo), "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}"],
                            capture_output=True)
         if v.returncode != 0:
             raise ValueError(f"la referencia de git {ref!r} no existe en {repo}")
-        return []
+        return None
     return [n for n in o.stdout.split() if n.endswith(".json")]
 
 
@@ -281,8 +284,16 @@ def pares(carpetas, antes_ref=None, antes_dir=None, despues_dir=ROOT, repo=ROOT)
     """(carpeta, volcán, antes, después) de cada JSON de records que cambió en las carpetas. Antes: la referencia de git
     `antes_ref` del repositorio `repo`, o la carpeta `antes_dir`. Después: el árbol `despues_dir`."""
     for carpeta in carpetas:
+        actual = Path(despues_dir) / carpeta
         if antes_ref:
-            nombres_antes = set(_git_ls(repo, antes_ref, carpeta))
+            listado = _git_ls(repo, antes_ref, carpeta)
+            # POR QUÉ (S216, verificador limpio de #1244): una --carpeta mal escrita no está ni en la referencia ni en
+            # el después, y daba 0 con «0 archivos cambiados» sin mirar nada (la variante git de R12FZ-101). Ausente
+            # en la referencia y presente en el después es una carpeta nueva de verdad: todo es nuevo y pasa.
+            if listado is None and not actual.is_dir():
+                raise ValueError(f"no pude mirar: la carpeta {carpeta} no está en {antes_ref} ni en el después "
+                                 f"({actual}); ¿está bien escrita?")
+            nombres_antes = set(listado or [])
         else:
             # POR QUÉ (S216, R12FZ-101): una carpeta del antes que no existe (ruta mal escrita, copia a otro nivel) se
             # leía como «nada publicado antes» y el inventario daba 0 pérdidas sin haber mirado. Con una referencia de
@@ -293,7 +304,6 @@ def pares(carpetas, antes_ref=None, antes_dir=None, despues_dir=ROOT, repo=ROOT)
                 raise ValueError(f"no pude mirar el antes: la carpeta {base} no existe. Si es nueva de verdad, créala "
                                  "vacía en la copia del antes o usa --antes con una referencia de git")
             nombres_antes = {p.name for p in base.glob("*.json")}
-        actual = Path(despues_dir) / carpeta
         nombres = nombres_antes | ({p.name for p in actual.glob("*.json")} if actual.is_dir() else set())
         for n in sorted(nombres):
             if n.endswith("_recent.json"):
