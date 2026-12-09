@@ -12,7 +12,8 @@
 // lee desde raw.githubusercontent.com.
 // Contrato (Tarea 8): se une por la clave (datetime_utc, sensor); la historia termina antes del 2026-11-03 00:00 UTC y
 // la sombra empieza después, así que no chocan; si chocaran, gana la sombra. Un volcán sin historia todavía (404) se ve
-// como hoy. Mientras baja, la página dice «cargando historia…»; si falla, lo dice y reintenta al minuto.
+// como hoy. Mientras baja, la página dice «cargando historia…»; si falla, lo dice y vuelve a pedirla cuando la vista se
+// redibuja (el operador cambia período, sensor o ventana, o llegan datos nuevos), no antes de un minuto.
 // No pasa por CambioDetector.notarRecords: las marcas de cambio de detector son globales (todas las vistas) y los 32
 // nunca corrieron otra cosa que la vía (renderDetail ya les apaga esas líneas).
 // Guard: tests/test_tablero_historia_34_s205.py
@@ -56,8 +57,14 @@
     const h = _estado.get(nombre);
     if (!h) return null;
     if (h.estado === "cargando") return "cargando historia…";
+    // S215 (auditoría de Codex, ronda 7, R7FT-102). POR QUÉ este texto: ningún reloj vuelve a pedir la historia; se
+    // pide de nuevo sólo cuando renderDetail o el selector de ventana llaman a pedir(), y no antes de REINTENTO_MS. El
+    // texto anterior, «(se reintenta en un minuto)», prometía un reintento que no ocurría si el operador no tocaba
+    // nada. Se eligió decir la verdad y no agregar un reloj: un reintento automático volvería a pedir unos 14 MB cada minuto
+    // mientras la red siga fallando, también de un volcán que el operador ya dejó.
     if (h.estado === "fallo") return "no se pudo bajar la historia de antes del " + fechaCorta(_primerSombra.get(nombre)) +
-                                     " (se reintenta en un minuto); se muestra sólo la sombra diaria";
+                                     "; se muestra sólo la sombra diaria. Para reintentar, cambia el período, el " +
+                                     "sensor o la ventana del gráfico (pasado un minuto)";
     return null;
   }
   // El aviso vive en la cabecera del volcán (renderDetail crea el nodo vacío): se pinta al empezar a bajar, también cuando
