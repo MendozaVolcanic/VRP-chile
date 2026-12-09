@@ -34,10 +34,47 @@ def _seccion(texto, autor):
     return m.group(0)
 
 
-def test_cada_referencia_con_su_doi_en_su_propia_seccion():
+LICENCIAS = {"Massimetti": "CC BY.", "Layana": "CC BY.", "Aguilera": "CC BY.", "Marchese": "CC BY.",
+             "Ai": "CC BY-NC-ND."}
+PDFS = {"Massimetti": "documentacion/remotesensing-12-00820-v4.pdf",
+        "Layana": "documentacion/Volcanic_Anomalies_Monitoring_System_VOLCANOMS_a_L.pdf",
+        "Material suplementario": "documentacion/Layana_2020_RemoteSens_suplementario_S1_VIPS.pdf",
+        "Aguilera": "documentacion/feart-09-722056.pdf",
+        "Marchese": "documentacion/Marchese_2019_RemoteSens_NHI.pdf"}
+
+
+def test_cada_referencia_con_su_doi_exacto_en_su_propia_seccion():
     texto = _texto()
     for doi, autor in DOIS.items():
-        assert doi in _seccion(texto, autor), f"el DOI {doi} no está en la sección de {autor}"
+        # frontera: un DOI con sufijo pegado («...820x») es otro DOI
+        patron = re.escape("DOI " + doi) + r"(?![\w/-])"
+        assert re.search(patron, _seccion(texto, autor)), f"el DOI {doi} no está exacto en la sección de {autor}"
+
+
+def test_licencia_y_pdf_de_cada_seccion():
+    texto = _texto()
+    for autor, lic in LICENCIAS.items():
+        assert "Licencia " + lic in _seccion(texto, autor), f"licencia de {autor}"
+    for autor, pdf in PDFS.items():
+        assert "`" + pdf + "`" in _seccion(texto, autor), f"ruta del PDF de {autor}"
+    assert "sin bajar" in _seccion(texto, "Ai")
+
+
+def test_lo_que_el_port_del_piso_a_va_a_citar():
+    """Bandas, caja, umbral de 9 píxeles y páginas que `swir/detector_piso_a.py` y los lectores citan."""
+    a = _seccion(_texto(), "Massimetti")
+    for ancla in ("Sentinel-2 L1C en reflectancia TOA", "B8A, B11 y B12 a 20 m", "recorte de 10 km",
+                  "501 × 501 píxeles", "(Ec. 1 a 4, p. 7)", "TI = ρ8a + ρ11 + ρ12 (Ec. 5, p. 7)",
+                  "9 píxeles", "percentil 30", "(Ec. 6 y 7, p. 8)", "MOUNTS", "(p. 4", "p. 27", "S2Pix",
+                  "tesis de Massimetti (cap. 5"):
+        assert ancla in a, f"falta «{ancla}» en la sección de Massimetti"
+
+
+def test_lo_que_el_piso_b_va_a_citar():
+    b = _seccion(_texto(), "Layana")
+    for ancla in ("Ec. 8 y 9", "μ + 3σ", "(Ec. 10)", "banda TIR, μ + 2σ (Ec. 33", "Villarrica, OLI del 2015-02-06",
+                  "el paper no dice el sensor", "`godiecl/varis`"):
+        assert ancla in b, f"falta «{ancla}» en la sección de Layana"
 
 
 def test_autoridades_de_cada_piso_no_se_mezclan():

@@ -5,8 +5,8 @@ dos pisos. El **piso A** replica la capa OLI/MSI de MIROVA; el **piso B** es exp
 VOLCANOMS. Código en `swir/` (fuera de `pipeline/`), página `frontend/swir.html`.
 
 **Dónde están los PDF.** En la carpeta local `documentacion/` del checkout de Nicolás, que no se versiona
-(`.gitignore`: el repo es público y no todos los PDF permiten redistribuirse). La síntesis completa, con el mismo
-contenido, está en `documentacion/BIBLIOGRAPHY_SYNTHESIS.md` §11. Las páginas citadas son las del PDF, leídas en el
+(`.gitignore`: el repo es público y no todos los PDF permiten redistribuirse). Una versión más detallada de estas
+entradas está en `documentacion/BIBLIOGRAPHY_SYNTHESIS.md` §11. Las páginas citadas son las del PDF, leídas en el
 texto extraído con PyMuPDF; las ecuaciones hay que mirarlas renderizadas (A95), porque la capa de texto las desordena.
 
 **Qué autoridad tiene cada uno.** Sólo Massimetti et al. 2020 es MIROVA core (`docs/MISSION.md`, pregunta 1) y es la
@@ -19,10 +19,12 @@ contexto o comparación (A9: MIROVA es Torino, Firenze y Sapienza).
   DOI 10.3390/rs12050820. Licencia CC BY.
 - **PDF**: `documentacion/remotesensing-12-00820-v4.pdf` (versión publicada, 32 p.); texto en
   `documentacion/massimetti2020_extracted.txt`.
-- **Rol**: el algoritmo de la capa OLI/MSI de MIROVA; el paper dice que corre en MOUNTS (p. 4). Autoridad del piso A.
-- **Valida**: Sentinel-2 L1C en reflectancia TOA, bandas B8A, B11 y B12 a 20 m (p. 5); recorte de 10 km
+- **Rol**: el paper dice que el algoritmo corre en MOUNTS y que se integrará a MIROVA (p. 4; Landsat como perspectiva,
+  p. 27). Que es el de la capa OLI/MSI de MIROVA lo respalda la tesis de Massimetti (cap. 5, arquitectura NRT de
+  Sentinel-2 y Landsat 8 dentro de MIROVA), no este paper. Autoridad del piso A.
+- **Valida**: Sentinel-2 L1C en reflectancia TOA, bandas B8A, B11 y B12 a 20 m (p. 5 y 6); recorte de 10 km
   (501 × 501 píxeles) centrado en la cumbre del catálogo GVP (p. 5); paso 1, pruebas α, β, S y γ derivadas de Hotmap
-  (Ec. 1 a 4); paso 2, cúmulos e índice térmico TI = ρ8a + ρ11 + ρ12 (Ec. 5, p. 7); paso 3, los cúmulos de 9 píxeles
+  (Ec. 1 a 4, p. 7); paso 2, cúmulos e índice térmico TI = ρ8a + ρ11 + ρ12 (Ec. 5, p. 7); paso 3, los cúmulos de 9 píxeles
   o menos se conservan y los mayores se recortan con TIflex o con el percentil 30 del TI (Ec. 6 y 7, p. 8). Salida:
   S2Pix, el número de píxeles calientes.
 - **NO aborda**: Landsat queda como posibilidad (p. 27); la tesis de Massimetti (cap. 3) usa ρ5, ρ6 y ρ7 de Landsat 8.
@@ -37,13 +39,14 @@ contexto o comparación (A9: MIROVA es Torino, Firenze y Sapienza).
 - **PDF**: `documentacion/Volcanic_Anomalies_Monitoring_System_VOLCANOMS_a_L.pdf`.
 - **Rol**: método del piso B, que va rotulado «No es MIROVA».
 - **Valida**: Landsat TM, ETM+ y OLI; método píxel a píxel (la NIR predice el reflejo solar en SWIR, Ec. 8 y 9);
-  umbral μ + 3σ de los píxeles no térmicos (Ec. 10; μ + 2σ en el térmico); radiancia térmica integrada en SWIR1, SWIR2
-  y TIR; temperatura de brillo y flujo radiativo del TIR.
+  umbral μ + 3σ de los píxeles no térmicos en NIR y SWIR (Ec. 10); en la banda TIR, μ + 2σ (Ec. 33, según Blackett);
+  radiancia térmica integrada en SWIR1, SWIR2 y TIR; temperatura de brillo y flujo radiativo del TIR.
 - **NO aborda**: proceso automático (la región, la marca de píxeles y la verificación de falsos positivos por reflejo,
   azufre o roca alterada son manuales); Sentinel-2. El código del grupo no tiene licencia publicada y no se copia: se
-  usa el método citado. Reemplazar el paso manual es una divergencia propia que el código declara.
-- **Aplicabilidad**: piso B sobre los mismos píxeles del piso A. Casos del paper para validar: Láscar, Landsat 8 del
-  2013-04-28, y Villarrica, OLI del 2015-02-06 (su Fig. 6).
+  usa el método citado (el único repositorio público del grupo, `godiecl/varis`, no tiene licencia). Reemplazar el paso manual es una divergencia propia que el código declara.
+- **Aplicabilidad**: piso B sobre los mismos píxeles del piso A. Casos del paper para validar: Láscar, pico de SWIR1
+  del 2013-04-28 (372 W/m²/sr/µm; el de SWIR2 es del 2013-05-14; el paper no dice el sensor y en abril de 2013
+  operaban ETM+ y OLI: comprobarlo antes de usarlo; p. 19, Fig. 10) y Villarrica, OLI del 2015-02-06 (Fig. 6, p. 18).
 
 ### Material suplementario S1 de Layana 2020: informe VIPS de ejemplo
 - **PDF**: `documentacion/Layana_2020_RemoteSens_suplementario_S1_VIPS.pdf` (5 p.).
