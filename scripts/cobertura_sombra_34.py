@@ -11,8 +11,8 @@
 # Variables     : volcán, intento, conclusión del paso de commit; las de cobertura_publicada.py.
 # Limitaciones  : No cambia ninguna deteccion ni ningun valor publicado. Una corrida de medición (`medir`) no
 #                 publica (no escribe records y podría cerrar días). Lo no medido que sale de la ventana de 8 días de
-#                 la sombra lo recupera el barrido de los domingos (días 9 a 30, job `sombra` de barrido-huecos.yml,
-#                 desde #1215); lo que queda fuera de esos 30 días no se recupera.
+#                 la sombra lo recupera el barrido de los domingos (de 9 a 30 días atrás, job `sombra` de
+#                 barrido-huecos.yml, desde #1215); lo que queda fuera de esos 30 días no se recupera.
 # Refs/datos    : Auditoría integral S213, hallazgo F-805 (experiments/_s213_audit/vf/VEREDICTO.md). Entrenamiento:
 #                 No aplica (sin ML). Ficha: docs/FICHA_SDA_VRP_CHILE.md
 # ════════════════════════════════════════════════════════════════════

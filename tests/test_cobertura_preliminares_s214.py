@@ -261,7 +261,7 @@ def test_comentario_de_cobertura_js_al_dia():
 def test_tooltip_de_los_preliminares_no_promete_el_nrt():
     """El title del aviso dice cómo se recupera lo no medido: para los 11, el NRT cada 2 h y el barrido; para los
     preliminares, la sombra una vez al día durante 8 días y, desde #1215 (S214, decisión 8 del acta S213), el barrido
-    de los domingos del día 9 al 30 (job `sombra` de barrido-huecos.yml). S216 (R12FZ-107, ronda 12 de Codex): el texto
+    de los domingos, de 9 a 30 días atrás (job `sombra` de barrido-huecos.yml). S216 (R12FZ-107, ronda 12 de Codex): el texto
     decía «no tienen barrido de huecos», un plazo de recuperación falso para el operador."""
     if shutil.which("node") is None:
         pytest.skip("node no disponible")
@@ -274,7 +274,9 @@ def test_tooltip_de_los_preliminares_no_promete_el_nrt():
     t = json.loads(r.stdout)
     assert "El NRT vuelve a intentar cada 2 h" in t["nrt"] and "barrido de los domingos" in t["nrt"]
     assert "una vez al día durante 8 días" in t["sombra"], t["sombra"]
-    assert "barrido de los domingos" in t["sombra"] and "del día 9 al 30" in t["sombra"], t["sombra"]
+    # Verificador limpio de #1247: «del día 9 al 30» se lee como días del mes; la ventana es relativa a hoy.
+    assert "barrido de los domingos, de 9 a 30 días atrás" in t["sombra"], t["sombra"]
+    assert not re.search(r"del día \d+ al \d+", t["sombra"]), t["sombra"]
     assert "no tienen barrido" not in t["sombra"] and "sin barrido" not in t["sombra"], t["sombra"]
     assert "El NRT vuelve a intentar" not in t["sombra"], t["sombra"]
 
@@ -297,3 +299,5 @@ def test_ningun_texto_dice_que_los_preliminares_no_tienen_barrido(ruta):
     src = (RAIZ / ruta).read_text(encoding="utf-8")
     for viejo in ("no tienen barrido", "no hay barrido de huecos", "no tienen el NRT ni el barrido"):
         assert viejo not in src, f"{ruta}: «{viejo}» es falso desde #1215"
+    assert "de 9 a 30 días atrás" in src, f"{ruta}: debe decir la ventana del barrido relativa a hoy"
+    assert not re.search(r"d[ií]as? 9 a(l)? 30(?! días atrás)", src), f"{ruta}: ventana ambigua (¿días del mes?)"
