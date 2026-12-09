@@ -439,8 +439,13 @@ def test_hipotesis_de_intervalos_apagada():
     caliente, info = da.paso3(ti, et, 1, paso_flex=0.5)
     assert info[0]["ti_flex"] == pytest.approx(2.0) and info[0]["ecuacion"] == "7"
     assert caliente.sum() == 41
-    esc = EscenaDoble(*escena_fig6a())
-    assert da.detectar(esc, paso_flex=0.5)["n_pix_alerta"] == 50
+    # El parámetro llega desde detectar: fila con el TI de la 5a.
+    b = escena(5, 362)
+    for k, t in enumerate(fig5a()):
+        poner(b, 2, 2 + k, pixel_con_ti(t))
+    esc = EscenaDoble(*b)
+    assert da.detectar(esc)["n_pix_alerta"] == 161
+    assert da.detectar(esc, paso_flex=0.5)["n_pix_alerta"] == 177
 
 
 def test_paso3_ec7_flex_sobre_la_media_usa_el_percentil_30():
