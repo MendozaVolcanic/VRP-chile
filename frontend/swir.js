@@ -46,8 +46,8 @@
   // candidatos» es un cero medido (el piso B sólo mide donde el piso A marcó candidatos); el resto no cambia el
   // número pero lo matiza.
   const ADVERTENCIAS_B = {
-    sin_candidatos_piso_a: { efecto: "cero", texto: "sin candidatos del piso A: el piso B no busca calor por su cuenta, el cero es medido" },
-    sin_fondo: { efecto: "sin_dato", texto: "sin fondo para el umbral: la banda no se pudo medir (sin dato, no cero)" },
+    sin_candidatos_piso_a: { efecto: "cero", texto: "sin candidatos del piso A: el piso B no busca calor por su cuenta (donde la banda se midió, su cero es medido)" },
+    sin_fondo: { efecto: "sin_dato", texto: "sin fondo para el umbral en al menos una banda: la banda que dice «sin dato» no se pudo medir (no es cero)" },
     sin_radiancia: { efecto: "sin_dato", texto: "la escena no trae radiancia: el piso B no se midió (sin dato)" },
     sin_mascara_nube: { efecto: "aviso", texto: "sin máscara de nube: el fondo puede incluir nubes" },
     nube: { efecto: "aviso", texto: "hay nube en la caja: un cero no descarta calor bajo la nube" },
@@ -77,6 +77,19 @@
     return a.n_pix_alerta === 0 ? "cero" : "alerta";
   }
 
+  // Por qué un cero de esta escena no descarta calor, leído de su calidad (null si la caja está despejada, con máscara
+  // de nube y con todo el dato válido). Lo usan los dos pisos: la misma escena no puede dar un cero limpio en uno y
+  // dudoso en el otro (re-verificación de #1264, F1).
+  function motivoCeroDudoso(e) {
+    const c = e && e.calidad;
+    if (!c || !num(c.frac_nube_caja)) return "sin máscara de nube";
+    if (c.frac_nube_caja > 0) return `nube ${Math.round(c.frac_nube_caja * 100)} %`;
+    if (num(c.pix_total) && num(c.pix_validos) && c.pix_total > 0 && c.pix_validos < c.pix_total) {
+      return `dato en ${Math.round(c.pix_validos / c.pix_total * 100)} % de la caja`;
+    }
+    return null;
+  }
+
   // Marca de una escena en el piso A: {tipo, valor, texto}. Un cero sólo es «cero» limpio si hay máscara de nube, la
   // caja no tiene nube y todo el dato es válido; si no, es «cero_dudoso» (no descarta calor), sin umbral inventado:
   // cualquier nube o cualquier píxel sin dato basta, y el texto dice cuánto.
@@ -85,13 +98,8 @@
     if (st === "sin_dato") return { tipo: "sin_dato", valor: null, texto: SIN_DATO };
     const n = e.piso_a.n_pix_alerta;
     if (st === "alerta") return { tipo: "alerta", valor: n, texto: String(n) };
-    const c = e.calidad;
-    if (!c || !num(c.frac_nube_caja)) return { tipo: "cero_dudoso", valor: 0, texto: "0 (sin máscara de nube)" };
-    if (c.frac_nube_caja > 0) return { tipo: "cero_dudoso", valor: 0, texto: `0 (nube ${Math.round(c.frac_nube_caja * 100)} %)` };
-    if (num(c.pix_total) && num(c.pix_validos) && c.pix_total > 0 && c.pix_validos < c.pix_total) {
-      return { tipo: "cero_dudoso", valor: 0, texto: `0 (dato en ${Math.round(c.pix_validos / c.pix_total * 100)} % de la caja)` };
-    }
-    return { tipo: "cero", valor: 0, texto: "0" };
+    const motivo = motivoCeroDudoso(e);
+    return motivo ? { tipo: "cero_dudoso", valor: 0, texto: `0 (${motivo})` } : { tipo: "cero", valor: 0, texto: "0" };
   }
 
   function textoAlertas(e) {
@@ -107,13 +115,15 @@
     const nada = { tipo: "sin_dato", valor: null, texto: SIN_DATO };
     if (!e || e.error || !e.piso_b) return nada;
     const b = e.piso_b[banda];
-    if (!b || !num(b.n_pix) || !num(b.mu)) return nada;
+    // POR QUÉ: «no se pudo medir» llega como mu null (sin fondo) o con valores null (#1261): sin dato, nunca cero.
+    if (!b || !num(b.n_pix) || !num(b.mu) || !num(b.radiancia_w_m2_sr_um)) return nada;
     const adv = Array.isArray(e.piso_b.advertencias) ? e.piso_b.advertencias : [];
     if (b.n_pix === 0) {
-      return adv.includes("nube") ? { tipo: "cero_dudoso", valor: 0, texto: "0 (con nube en la caja)" } :
+      const motivo = adv.includes("nube") ? "con nube en la caja" :
+        (adv.includes("sin_mascara_nube") ? "sin máscara de nube" : motivoCeroDudoso(e));
+      return motivo ? { tipo: "cero_dudoso", valor: 0, texto: `0 (sin píxeles; ${motivo})` } :
         { tipo: "cero", valor: 0, texto: "0 (sin píxeles)" };
     }
-    if (!num(b.radiancia_w_m2_sr_um)) return nada;
     const v = fmtNum(b.radiancia_w_m2_sr_um);
     return { tipo: "medido", valor: b.radiancia_w_m2_sr_um, texto: adv.includes("saturado") ? `≥ ${v} (saturado)` : v };
   }
@@ -135,6 +145,8 @@
     return escenas.map((e, i) => ({ e, i })).filter(({ e }) => s === "todos" || (s === "landsat") === esLandsat(e));
   }
 
+  // Campo opcional de nivel superior «prueba»: true SÓLO en ejemplos (tests/fixtures/swir/); enciende el cartel
+  // DATOS DE PRUEBA. Los productores reales (swir/registro.py) no lo escriben; sin él, el archivo es real.
   function esDePrueba(doc) {
     return !!doc && doc.prueba === true;
   }

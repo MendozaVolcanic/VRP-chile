@@ -57,7 +57,7 @@ LECTURA_SWIR = [
 PALABRA_SWIR = re.compile(r"(?i)(?<![a-z0-9])swir(?![a-z0-9])")
 SCRIPT_SRC = re.compile(r"""<script\b[^>]*?\bsrc\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))""", re.I)
 SCRIPT_EN_LINEA = re.compile(r"<script\b(?![^>]*\bsrc\s*=)[^>]*>(.*?)</script>", re.I | re.S)
-LITERAL_JS = re.compile(r"""["'`]([^"'`\s]+?\.js)(?:\?[^"'`]*)?["'`]""")
+LITERAL_JS = re.compile(r"""["'`]([^"'`\s]+?\.m?js)(?:\?[^"'`]*)?["'`]""")
 
 TIER_A = ["Lascar", "Lastarria", "Isluga", "Tupungatito", "PlanchonPeteroa", "NevadosDeChillan", "Copahue",
           "Llaima", "Villarrica", "PuyehueCordonCaulle", "Chaiten"]
@@ -123,6 +123,7 @@ def test_las_vistas_principales_no_leen_la_capa_swir():
 def test_solo_index_enlaza_la_pagina_y_con_su_rotulo():
     html = _lee(FRONT / "index.html")
     assert re.findall(r'<a href="swir\.html"[^>]*>([^<]*)</a>', html) == [ROT_ENLACE]
+    assert len(re.findall(r"swir\.html", html)) == 1, "un solo enlace a la página, también con parámetros"
     for pagina in ("diario.html", "mosaico.html"):
         assert "swir.html" not in _lee(FRONT / pagina), pagina
 
@@ -134,6 +135,7 @@ def test_solo_index_enlaza_la_pagina_y_con_su_rotulo():
     '<script src="base.js"></script>',
     '<script>const s = document.createElement("script"); s.src = "otro.js";</script>',
     '<script>fetch("dat" + "a/swir/x.json")</script>',
+    '<script type="module">import("./otro.mjs");</script>',
 ])
 def test_control_la_guarda_ve_cada_forma_de_cargar_la_capa(tmp_path, variante):
     for nombre in VISTAS:
@@ -141,7 +143,8 @@ def test_control_la_guarda_ve_cada_forma_de_cargar_la_capa(tmp_path, variante):
                                        + "</html>", encoding="utf-8")
     for i in range(5):
         (tmp_path / f"j{i}.js").write_text("// limpio\n", encoding="utf-8")
-    (tmp_path / "otro.js").write_text('fetch("data/" + "swir/" + "Lascar/escenas.json");\n', encoding="utf-8")
+    for malo in ("otro.js", "otro.mjs"):
+        (tmp_path / malo).write_text('fetch("data/" + "swir/" + "Lascar/escenas.json");\n', encoding="utf-8")
     (tmp_path / "base.js").write_text('const s = document.createElement("script"); s.src = "./otro.js";\n',
                                       encoding="utf-8")
     assert not problemas_separacion(tmp_path), "control: el mini frontend limpio da problemas"
@@ -402,20 +405,36 @@ process.stdout.write(JSON.stringify([...D.escenas, ...extra].map(e => { const m 
 
 @NODE
 def test_marca_del_piso_b_sin_fondo_o_sin_radiancia_es_sin_dato():
-    out = _node("""const b = (x, adv) => ({error: null, piso_b: {swir1: x, advertencias: adv || []}});
+    out = _node("""const limpia = {pix_total: 10, pix_validos: 10, frac_nube_caja: 0};
+const b = (x, adv, cal) => ({error: null, calidad: cal === undefined ? limpia : cal,
+  piso_b: {swir1: x, advertencias: adv || []}});
 const casos = [{error: null, piso_b: null}, b(null, ["sin_radiancia"]),
   b({n_pix: 0, radiancia_w_m2_sr_um: 0, mu: null}, ["sin_fondo"]),
   b({n_pix: 0, radiancia_w_m2_sr_um: 0, mu: 1.2}, ["sin_candidatos_piso_a"]),
   b({n_pix: 0, radiancia_w_m2_sr_um: 0, mu: 1.2}, ["nube"]),
   b({n_pix: 6, radiancia_w_m2_sr_um: 40.1, mu: 1.0}, []),
   b({n_pix: 6, radiancia_w_m2_sr_um: 40.1, mu: 1.0}, ["saturado"]),
-  {error: "falló", piso_b: {swir1: {n_pix: 6, radiancia_w_m2_sr_um: 40.1, mu: 1.0}, advertencias: []}}];
+  {error: "falló", piso_b: {swir1: {n_pix: 6, radiancia_w_m2_sr_um: 40.1, mu: 1.0}, advertencias: []}},
+  b({n_pix: 0, radiancia_w_m2_sr_um: 0, mu: 1.2}, ["sin_mascara_nube"]),
+  b({n_pix: 0, radiancia_w_m2_sr_um: 0, mu: 1.2}, [], {pix_total: 10, pix_validos: 8, frac_nube_caja: 0}),
+  b({n_pix: 0, radiancia_w_m2_sr_um: 0, mu: 1.2}, [], {pix_total: 10, pix_validos: 10, frac_nube_caja: null}),
+  b({n_pix: 0, radiancia_w_m2_sr_um: 0, mu: 1.2}, [], null),
+  b({n_pix: null, radiancia_w_m2_sr_um: null, mu: null}, ["sin_fondo"]),
+  b({n_pix: 0, radiancia_w_m2_sr_um: null, mu: 1.2}, []),
+  b({n_pix: 4, radiancia_w_m2_sr_um: null, mu: 1.2}, [])];
 process.stdout.write(JSON.stringify([...casos.map(e => S.marcaBandaB(e, "swir1")), ...D.escenas.map(e => S.marcaBandaB(e, "tir"))]
   .map(m => [m.tipo, m.texto])));""")
     assert out == [
         ["sin_dato", "sin dato"], ["sin_dato", "sin dato"], ["sin_dato", "sin dato"],
-        ["cero", "0 (sin píxeles)"], ["cero_dudoso", "0 (con nube en la caja)"],
+        ["cero", "0 (sin píxeles)"], ["cero_dudoso", "0 (sin píxeles; con nube en la caja)"],
         ["medido", "40.1"], ["medido", "≥ 40.1 (saturado)"], ["sin_dato", "sin dato"],
+        # Un cero del piso B es dudoso por los mismos motivos que el del piso A (re-verificación de #1264, F1).
+        ["cero_dudoso", "0 (sin píxeles; sin máscara de nube)"],
+        ["cero_dudoso", "0 (sin píxeles; dato en 80 % de la caja)"],
+        ["cero_dudoso", "0 (sin píxeles; sin máscara de nube)"],
+        ["cero_dudoso", "0 (sin píxeles; sin máscara de nube)"],
+        # «No se pudo medir» con valores null (#1261): sin dato, nunca cero.
+        ["sin_dato", "sin dato"], ["sin_dato", "sin dato"], ["sin_dato", "sin dato"],
         # tir en el ejemplo: S2 no tiene térmico; Landsat-9 medido; Landsat-8 sin fondo.
         ["no_aplica", "· (Sentinel-2 no tiene térmico)"], ["medido", "12.4"],
         ["no_aplica", "· (Sentinel-2 no tiene térmico)"], ["no_aplica", "· (Sentinel-2 no tiene térmico)"],
@@ -474,8 +493,18 @@ process.stdout.write(JSON.stringify([S.filasTablaA(it, 1), S.filasTablaB(it), S.
     assert "<th>Dist. al punto del catálogo del volcán (centro de la caja) (km)</th>" in ta
     filas_b = [f for f in re.findall(r"<tr>(.*?)</tr>", tb) if "<td" in f]
     assert len(filas_b) == 5
-    l8 = [f for f in filas_b if "Landsat-8" in f][0]
-    assert "0 (sin píxeles)" not in l8 and "sin dato" in l8
+    # Cada celda de cada banda, exacta (re-verificación de #1264, F3: el texto de la advertencia no basta).
+    celdas_b = {}
+    for f in filas_b:
+        c = re.findall(r"<td[^>]*>(.*?)</td>", f)
+        celdas_b[c[0]] = c[2:5]
+    assert celdas_b == {
+        "2026-12-02 14:31 UTC": ["sin dato", "sin dato", "sin dato"],
+        "2026-11-28 14:37 UTC": ["sin dato", "sin dato", "· (Sentinel-2 no tiene térmico)"],
+        "2026-11-26 14:37 UTC": ["0 (sin píxeles)", "0 (sin píxeles)", "· (Sentinel-2 no tiene térmico)"],
+        "2026-11-24 14:31 UTC": ["61.2", "80.5", "12.4; Tb máx. 318.2 K; flujo 1.7 MW (experimental)"],
+        "2026-11-21 14:37 UTC": ["40.1", "55", "· (Sentinel-2 no tiene térmico)"],
+    }
     for t in (mala, malb):
         assert "<img" not in t and "<b>x" not in t and "<i>z" not in t
         assert "&lt;img src=x onerror=1&gt;" in t
@@ -539,3 +568,20 @@ def test_mensaje_de_carga_distingue_no_existe_de_falla():
     assert not out[1].startswith("Sin escenas") and "500" in out[1]
     assert not out[2].startswith("Sin escenas")
     assert out[3:] == [True, False, False]
+
+
+@NODE
+def test_escape_en_el_mapa_y_en_el_resumen_de_chillan():
+    """Re-verificación de #1264, F3: el resumen de Chillán escribe en innerHTML un JSON remoto, y el mapa, etiquetas
+    del archivo de escenas; los dos escapan. Y el mapa pinta cada condición con su color, no uno fijo."""
+    out = _node("""const e = JSON.parse(JSON.stringify(D.escenas[0])); e.piso_a.pixeles[0][3] = '<img src=x onerror=1>';
+const d = {generado: '<img src=x onerror=2>', escenas: [{fecha: '<b>f</b>', hora: '03:19', satelite: '<script>x</script>',
+  tipo: 'noche', nivel: '<i>n</i>'}], lava_criterio: {por_noche: {'<u>n</u>': '<img src=x onerror=3>'}, umbral_c: 15}};
+process.stdout.write(JSON.stringify([S.svgMapa(e), S.htmlResumenChillan(S.resumenChillan(d)), S.svgMapa(D.escenas[0])]));""")
+    mapa, chillan, mapa_ok = out
+    for t in (mapa, chillan):
+        assert not re.search(r"<(img|script|b|i|u)\b", t), t
+    assert "&lt;img src=x onerror=1&gt;" in mapa
+    assert "&lt;img src=x onerror=2&gt;" in chillan and "&lt;img src=x onerror=3&gt;" in chillan
+    colores = set(re.findall(r'<rect x="[^"]*" y="[^"]*" width="[^"]*" height="[^"]*" fill="(#[0-9a-fA-F]+)"', mapa_ok))
+    assert len(colores) == 4, colores
