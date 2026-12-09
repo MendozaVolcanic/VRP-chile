@@ -320,6 +320,9 @@ def pares(carpetas, antes_ref=None, antes_dir=None, despues_dir=ROOT, repo=ROOT)
             p_desp = Path(despues_dir) / ruta
             b_desp = p_desp.read_bytes() if p_desp.exists() else None
             if b_antes == b_desp:
+                # POR QUÉ (S216, R13FAA-107; decisión 2 del acta de la ronda 13): idénticos no pierden alertas, pero
+                # dos copias iguales e inválidas daban «0 pérdidas» sin haber mirado. Se valida igual (salida 2).
+                _leer(b_desp, f"{ruta} (igual en el antes y el después)")
                 continue
             antes = _leer(b_antes, f"{ruta} del antes")
             despues = _leer(b_desp, f"{ruta} del después")

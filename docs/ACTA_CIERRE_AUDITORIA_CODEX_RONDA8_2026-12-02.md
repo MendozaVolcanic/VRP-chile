@@ -87,7 +87,7 @@ y llevar sus pruebas a `tests/`. Tocar `store.py` es A45.
 | R8FV-103 = R8C-101 | «diez» pérdidas diurnas | CORREGIDA EN LA LECTURA: son tres, juzgadas | #1163, #1168 |
 | R8FV-109, V201 = R8C-104, 109 | K1 diurno -0,5 contra -0,6 | DECLARADA | D36 (`docs/MIROVA_DIVERGENCES.md`), #1168 |
 | R8FV-V202 = R8C-110 | MIROVA publica calor que la vía anula por reflejo | DECLARADA, hoy sin alertas perdidas | D36 |
-| R8FV-104, 108, 110, 112, 113, 115 = R8C-102, 103, 105, 106, 107, 108 | saturación no localizable, fusión de bandas, MIR perdida, referencia 0 MW, mutantes diurnos, magnitud 5,88 veces | ABIERTAS sin dueño, gravedad 2, sin alerta perdida hoy | veredicto del frente V |
+| R8FV-104, 108, 110, 112, 113, 115 = R8C-102, 103, 105, 106, 107, 108 | saturación no localizable, fusión de bandas, MIR perdida, referencia 0 MW, mutantes diurnos, magnitud 5,88 veces | [2026-12-09, S216: R8FV-113 CERRADO en #1238 (ecbdda706, 71e8c1640): una prueba fija los números del detector de día y de noche. R8FV-110 CERRADO en #1250 (32078b03b, 0b6a7c026): el tablero rotula «Cráter no medido», la vía no cambia. Los otros cuatro siguen como en `docs/ESTADO_HALLAZGOS_CODEX.md`] ABIERTAS sin dueño, gravedad 2, sin alerta perdida hoy | veredicto del frente V |
 
 Hallazgos nuevos del verificador del cierre, todos de gravedad 1:
 - **R8C-V201:** acota el punto ciego del insumo diario.

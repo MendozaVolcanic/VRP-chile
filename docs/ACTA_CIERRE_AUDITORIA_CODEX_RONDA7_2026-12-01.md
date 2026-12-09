@@ -58,7 +58,7 @@ también a R7C-V201). Con CMR sano nada cambia: siguen la decisión de S203 y el
 | R7FS-103 = R7C-110 | el plazo corta un CMR sano que responde lento | ABIERTA, costo declarado | `pipeline/fetch.py` (bloque del plazo, aprobado como opción (a) de R6C-105) |
 | R7FS-104 = R7C-109 | Standard a medias sin falla: LANCE no se consulta | [2026-12-03: CORREGIDA con catálogo congelado por R9FW-102, ver la nota bajo el acta] ABIERTA, límite H2 aceptado el 2026-11-30 | comentario en `_completar_con_lance` |
 | R7FS-109 = R7C-108 | el plazo no interrumpe una consulta en curso ni cubre auth y descarga | ABIERTA, límite declarado | veredicto del frente S |
-| R7FT-102 = R7C-103 | la historia de los 32 promete reintento al minuto sin programarlo | ABIERTA sin dueño | `frontend/historia_34.js` |
+| R7FT-102 = R7C-103 | la historia de los 32 promete reintento al minuto sin programarlo | [2026-12-09, S216: CERRADO en #1239 (87330639f, 4099b4878): el aviso ya no promete un reintento que no ocurre] ABIERTA sin dueño | `frontend/historia_34.js` |
 | R7FT-105 = R7C-104 | tres alteraciones de datos visibles sobreviven las pruebas de sus módulos | ABIERTA sin dueño (brecha de pruebas, no dato malo) | `frontend/descargas.js`, `grilla_preliminares.js`, `historia_34.js` |
 | R7FT-106 = R7C-105 | un archivo que no responde bloquea el montaje de las tarjetas | CORREGIDA | #1171 (v1.138): plazo de 60 s hasta la respuesta (300 s en la historia completa); verificador limpio APROBAR CON CAMBIOS, H1 y H2 arreglados; verificado en vivo (43 tarjetas) |
 | R7C-V203 | con esa carga pendiente el encabezado dice «Sistema Operativo» en verde sobre cero tarjetas | CORREGIDA | #1171: «Cargando datos» con punto gris; si la carga falla, «No se pudo cargar el tablero» |
