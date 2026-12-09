@@ -183,10 +183,19 @@ const Miniaturas = (() => {
         const mcu = rec && Cu ? Cu.calorEnCumbre(rec, opts.radioKm) : null;
         if (mcu) avisos.unshift({ texto: "◉ " + Cu.textoCumbre(mcu), title: Cu.tituloCumbre(mcu, rec, opts.radioKm),
                                   color: Cu.COLOR });
-        return { tipo: "lejana", texto: "Anomalía lejana" + (dist ? ", " + dist : ""), vrp: 0, avisos,
-          title: "La pasada tuvo " + (nAlert === 1 ? "1 píxel alertado" : nAlert + " píxeles alertados") +
-            (dist ? ", con el foco más radiante a " + dist + " del cráter" : "") + ", fuera del radio del cráter" +
-            (radio ? " (" + radio + ")" : "") + ": son los píxeles rojos de la imagen. Con «Solo cráter» el tablero " +
+        // S216 (decisión 6; re-verificación de #1251, R2): con la clase medida desde el centro de la grilla de MIROVA,
+        // «lejana» va con la distancia desde ese centro y la del cráter queda entre paréntesis, rotulada.
+        const pcf = rec && rec.primary_cluster;
+        const dCentro = rec && rec.origen_dist_clase === "centro_grilla_x0y0" && pcf ? km(pcf.centroid_dist_km) : null;
+        const donde = dCentro
+          ? ", con el foco más radiante a " + dCentro + " del centro de la grilla de MIROVA" + (dist ? " (" + dist +
+            " del cráter)" : "") + ", fuera del radio de la cumbre" + (radio ? " (" + radio + " medidos desde ese centro)" : "")
+          : (dist ? ", con el foco más radiante a " + dist + " del cráter" : "") + ", fuera del radio del cráter" +
+            (radio ? " (" + radio + ")" : "");
+        return { tipo: "lejana", texto: "Anomalía lejana" + (dCentro ? ", " + dCentro + " del centro de MIROVA" : (dist ? ", " + dist : "")),
+          vrp: 0, avisos,
+          title: "La pasada tuvo " + (nAlert === 1 ? "1 píxel alertado" : nAlert + " píxeles alertados") + donde +
+            ": son los píxeles rojos de la imagen. Con «Solo cráter» el tablero " +
             "no publica la potencia de las detecciones lejanas; con «Incluir lejanas» cuenta. No es «sin anomalía»." };
       }
       return { tipo: "no_publicada", texto: "Anomalía no publicada", vrp: 0, avisos,

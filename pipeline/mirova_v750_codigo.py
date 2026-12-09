@@ -42,7 +42,18 @@
 #                 S196 (palanca del piso, experiments/_s196_lab_piso/PREREGISTRO.md): en la misma zona y sólo de
 #                 noche, el piso de NTI y ETI (0,003) puede bajar a p_A, 0 < p_A <= 0,003, con s = s_A; con s_A = 5 y
 #                 p_A = 0,003 el resultado es el de producción bit a bit. Sólo los perfiles _s196_lab_* lo declaran.
-# Limitaciones  : fillmissing2 de MATLAB no documenta su triangulación; se reproduce con un Delaunay de desempate
+#                 Cumbre o lejana (S216, decisión 6 del acta S213, D-603; Nicolás, 2026-12-09, A45, tag
+#                 pre-s216-decision6): con enable_via_clase_desde_centro_grilla (producción lo enciende, sólo hacia
+#                 adelante, sin reprocesar la historia) distance_class y primary_cluster.centroid_dist_km se miden desde
+#                 (X0, Y0), el centro de la grilla del .m, y no desde el vent; la del cráter queda en centroid_dist_vent_km,
+#                 cada píxel trae dist_clase_km y el record dice origen_dist_clase (y su lugar, origen_clase_lat/lon). final_hotspot_dist_km,
+#                 hotspot_dist_km y el dist_km de cada píxel siguen midiendo desde el cráter. Sólo en volcanes con
+#                 inner_radius_km; la caja de detección sigue en el cráter.
+# Limitaciones  : S216: el origen de la clase cumbre o lejana, (X0, Y0), es la mejor aproximación medida al centro de
+#                 MIROVA, no demostrada en su código: los .m del OSF no clasifican cumbre o lejana; contra su tabla, en
+#                 las pasadas cuya publicación cambia, acierta 8 de 8, el centro del KMZ 7 de 8 y el vent 0 de 8
+#                 (experiments/_s214_acta6/INFORME.md), y el del KMZ reproduce mejor su Distancia_km en 9 de 11 volcanes.
+#                 fillmissing2 de MATLAB no documenta su triangulación; se reproduce con un Delaunay de desempate
 #                 simbólico que iguala a MATLAB R2026b en 166 de 166 escenas (S163 O2), sin que el mecanismo interno
 #                 de MATLAB esté verificado. La ROI por volcán la decide V750-B. El umbral contextual depende de la
 #                 sigma de TODA la grilla (S-1). En MODIS es SOSPECHA que MIROVA use este mismo .m (lo publicado es
@@ -151,6 +162,9 @@ MOTIVO_CRATER_NO_EVALUADO = "crater_no_evaluado"
 # docs/ACTA_CIERRE_AUDITORIA_CODEX_2026-11-24.md: «marcar "sin ángulo" como escena no medida»): motivo_vacio de la
 # pasada en que falta alguno de los cuatro ángulos que deciden la noche y el reflejo solar. Ver calcular_vrp_granulo.
 MOTIVO_ANGULO_AUSENTE = "angulo_ausente"
+# S216 (decisión 6 del acta S213, D-603): valor de origen_dist_clase en los records cuya clase cumbre o lejana se midió
+# desde el (X0, Y0) de MIROVA (flag enable_via_clase_desde_centro_grilla). Sin el campo, la clase mide desde el cráter.
+ORIGEN_DIST_CENTRO_GRILLA = "centro_grilla_x0y0"
 # Los cuatro ángulos de observación que la vía lee del píxel más cercano al centro de la grilla, con su rango físico en
 # grados (cenit de 0 a 180; azimut de -180 a 360, para aceptar las dos convenciones). Es geometría, no un umbral de
 # MIROVA: fuera de ese rango un ángulo no existe. El relleno de NASA escalado (int16 -32768 o -32767 por 0,01, o sea
@@ -321,6 +335,24 @@ def posicion_de(grilla, lat, lon):
     x, y = t.transform(lon, lat)
     paso = float(grilla.get("paso", PASO_V750_M))
     return (grilla["ul_y"] - y) / paso - 0.5, (x - grilla["ul_x"]) / paso - 0.5
+
+
+def posicion_centro_grilla(grilla):
+    """Posición fraccionaria (fila, columna) de (X0, Y0), el punto de referencia de MIROVA para el volcán, en la grilla.
+
+    POR QUÉ (S216, decisión 6 del acta de la auditoría S213, D-603): (X0, Y0) es el centro de la grilla del .m de MIROVA
+    y, por decisión de Nicolás del 2026-12-09, el origen de la clase cumbre o lejana. Que MIROVA clasifique desde ese
+    punto no está en su código ni demostrado; es el que mejor acierta su tabla (ver Limitaciones en la cabecera). Con la
+    regla GEO X0 cae en la columna 25000 / paso y Y0 en la fila n - 1 - 25000 / paso (fila 0 = norte); se calcula desde
+    x0, y0 y la esquina para no depender de esa cuenta."""
+    paso = float(grilla.get("paso", PASO_V750_M))
+    return (grilla["ul_y"] - float(grilla["y0"])) / paso - 0.5, (float(grilla["x0"]) - grilla["ul_x"]) / paso - 0.5
+
+
+def _clase_desde_centro_grilla():
+    """El flag enable_via_clase_desde_centro_grilla del perfil activo (S216; producción lo enciende)."""
+    from . import profile as _perfil
+    return bool(getattr(_perfil, "ENABLE_VIA_CLASE_DESDE_CENTRO_GRILLA", False))
 
 
 def latlon_de(grilla, fila, col):
@@ -895,7 +927,7 @@ def mascara_zona_a(box, pos_crater, paso_m, inner_km):
 
 
 def procesar_grilla(m13g, m15g, grilla, box, dayflag, sunglint, pos_crater, inner_km, sensor,
-                    coef=None, familia="VIIRS750", roi=None, zona_a=None, s_a=None, piso_a=None):
+                    coef=None, familia="VIIRS750", roi=None, zona_a=None, s_a=None, piso_a=None, pos_clase=None):
     """Detección + VRP + record (esquema de hoy) sobre una grilla ya remuestreada.
 
     Record: vrp_mw = primary_cluster.vrp_mw = VRP de la UNIÓN de los alertados (lo que publica MIROVA, D32);
@@ -904,7 +936,12 @@ def procesar_grilla(m13g, m15g, grilla, box, dayflag, sunglint, pos_crater, inne
     get_detection_anchor). Sin modo de un píxel y sin tope D9 (N-5: el tope recorta una erupción real). familia elige
     las longitudes de onda y el coeficiente (FAMILIAS); coef, si se da, reemplaza al de la familia. roi es el nombre de
     la caja `box` para el diagnóstico (S193, F2-V303: calcular_vrp_granulo pasa la que de verdad usó); sin él, el de la
-    grilla. zona_a y s_a: la zona A del perfil laboratorio (S195; detectar_mirova), None en producción."""
+    grilla. zona_a y s_a: la zona A del perfil laboratorio (S195; detectar_mirova), None en producción.
+    pos_clase (S216, decisión 6): si se da, distance_class y primary_cluster.centroid_dist_km (el par que decide qué se
+    publica) se miden desde esa posición (el (X0, Y0) de la grilla, posicion_centro_grilla); la misma distancia del
+    centroide al cráter queda en primary_cluster.centroid_dist_vent_km, cada píxel trae además dist_clase_km (desde el
+    origen de la clase) y el record dice origen_dist_clase. Lo que el tablero rotula «del cráter» sigue midiendo desde
+    el cráter: final_hotspot_dist_km, hotspot_dist_km y el dist_km de cada píxel. Sin pos_clase, el record de antes."""
     cfg = FAMILIAS[familia]
     coef = cfg["coef"] if coef is None else coef
     lam = cfg["lam_mir"]
@@ -947,6 +984,17 @@ def procesar_grilla(m13g, m15g, grilla, box, dayflag, sunglint, pos_crater, inne
     cu = _cumulo_del_mas_radiante(mascara, m13g)
     fr, fc = float(np.mean([a for a, _ in cu])), float(np.mean([b for _, b in cu]))
     dcen = float(np.hypot(fr - pos_crater[0], fc - pos_crater[1]) * paso_km)
+    dvent = dcen
+    # POR QUÉ (S216, decisión 6 del acta S213, D-603; Nicolás, 2026-12-09: «X0,Y0, sólo hacia adelante»): la tabla de
+    # MIROVA llama lejano calor que, medido desde nuestro vent, cae dentro de su radio interior, y al revés, en los
+    # volcanes donde el vent se aleja del centro de su grilla (Cordón Caulle 7,6 km, Tupungatito 4,8, Planchón-Peteroa
+    # 2,1). Desde dónde mide MIROVA no está en su código operacional (los .m del OSF no clasifican cumbre o lejana) ni
+    # demostrado: contra su tabla, en las pasadas cuya publicación cambia, (X0, Y0) acierta 8 de 8, el centro del KMZ
+    # 7 de 8 y el vent 0 de 8 (experiments/_s214_acta6/INFORME.md). Usar (X0, Y0) es la decisión de Nicolás. La
+    # distancia que decide la clase es la que el tablero compara con el radio (frontend: centroid_dist_km > innerKm), por
+    # eso cambian juntas; las que el tablero rotula «del cráter» no cambian (abajo).
+    if pos_clase is not None:
+        dcen = float(np.hypot(fr - pos_clase[0], fc - pos_clase[1]) * paso_km)
     clat, clon = latlon_de(grilla, fr, fc)
     pico = max(cu, key=lambda p: m13g[p])
     plat, plon = latlon_de(grilla, *pico)
@@ -960,6 +1008,10 @@ def procesar_grilla(m13g, m15g, grilla, box, dayflag, sunglint, pos_crater, inne
                     "dist_km": round(float(np.hypot(f - pos_crater[0], k - pos_crater[1]) * paso_km), 2),
                     "bt_k": round(float(radiancia_a_temperatura(np.array([m13g[f, k]]), lam)[0]), 2),
                     "fila": int(f), "col": int(k)})
+        if pos_clase is not None:
+            # S216: la distancia del píxel desde el origen de la clase, para que la marca «también hay calor en la
+            # cumbre» (frontend/cumbre.js) compare con el radio lo mismo que la clase; dist_km sigue al cráter.
+            pix[-1]["dist_clase_km"] = round(float(np.hypot(f - pos_clase[0], k - pos_clase[1]) * paso_km), 2)
     rec.update({
         "vrp_mw": vrp_mw, "t_max_k": round(t_max, 2), "distance_class": dc, "anomaly_pixels": pix,
         # fondo medio del .m bajo los alertados que lo tienen, en temperatura de brillo (para el log y el tablero; no
@@ -970,7 +1022,17 @@ def procesar_grilla(m13g, m15g, grilla, box, dayflag, sunglint, pos_crater, inne
                             "single_pixel_mode": False},
         "hotspot_lat": round(plat, 5), "hotspot_lon": round(plon, 5), "hotspot_dist_km": round(dpico, 3),
         "final_hotspot_lat": round(clat, 5), "final_hotspot_lon": round(clon, 5),
-        "final_hotspot_dist_km": round(dcen, 3), "final_hotspot_source": "codigo_mirova"})
+        # S216: final_hotspot_dist_km es la que el tablero rotula «km del cráter» (tarjeta, popup, gráfico de distancia,
+        # miniaturas, título de la marca de cumbre): siempre desde el cráter, también con pos_clase (verificador de #1251).
+        "final_hotspot_dist_km": round(dvent, 3), "final_hotspot_source": "codigo_mirova"})
+    if pos_clase is not None:
+        # A3: cada distancia dice desde dónde mide; centroid_dist_km es la de la clase y ésta, la del cráter.
+        rec["origen_dist_clase"] = ORIGEN_DIST_CENTRO_GRILLA
+        rec["primary_cluster"]["centroid_dist_vent_km"] = round(dvent, 3)
+        # S216 (re-verificación de #1251, R3): dónde está ese origen, para que el mapa dibuje el radio de la cumbre en el
+        # mismo punto desde el que se midió la clase (el tablero no conoce la grilla de MIROVA).
+        olat, olon = latlon_de(grilla, *pos_clase)
+        rec["origen_clase_lat"], rec["origen_clase_lon"] = round(olat, 5), round(olon, 5)
     return rec
 
 
@@ -1193,8 +1255,12 @@ def calcular_vrp_granulo(rad, lat, lon, angulos, nombre_volcan, vent_lat, vent_l
     # S195: la zona A del laboratorio; en producción s_zona_a es None y la llamada es la de siempre.
     s_a = s_zona_a(nombre_volcan)
     zona_a = None if s_a is None else mascara_zona_a(box, pos, float(g["paso"]), inner_km)
+    # POR QUÉ (S216, decisión 6 del acta S213): con el flag, la clase cumbre o lejana se mide desde (X0, Y0), el centro de
+    # la grilla del .m (decisión de Nicolás; ver Limitaciones). Sólo con inner_radius_km: sin radio (los 34 de la
+    # sombra) no hay círculo de MIROVA que copiar y el tablero arma la clase con la distancia al cráter. La caja de detección, la zona A y el diagnóstico s1 siguen en el cráter.
+    pos_clase = posicion_centro_grilla(g) if inner_km is not None and _clase_desde_centro_grilla() else None
     rec = procesar_grilla(m13g, m15g, g, box, dayflag, sg, pos, inner_km, sensor, familia=familia, roi=roi_usada,
-                          zona_a=zona_a, s_a=s_a, piso_a=piso_zona_a(nombre_volcan))
+                          zona_a=zona_a, s_a=s_a, piso_a=piso_zona_a(nombre_volcan), pos_clase=pos_clase)
     if angulos_invalidos:
         # el detector devolvió la escena vacía por el reflejo NaN; el motivo se reemplaza porque la causa es otra (S199).
         # Si además no hubo radiancia, el bloque siguiente pone ese motivo (no había nada que medir) y la lista queda.

@@ -3287,7 +3287,7 @@ function filasUltimaLectura(v, d) {
     const s = el("span", "vc-dist-txt");
     // S131 A4: para records Test 1 (ancla honesta S106) la distancia es 0,0 por
     // construcción: el ancla ES el cráter, no una medición.
-    const distTxt = det.dist < 0.05 ? "en el cráter (ancla)" : det.dist.toFixed(1) + " km del cráter";
+    const distTxt = textoDistTarjeta(det);   // S216: con la clase desde el centro de MIROVA, esa distancia y la del cráter aparte
     s.textContent = " " + distTxt + (det.npx != null ? " · " + det.npx + " px" : "");
     dcRow.title = "Posición de la última detección respecto del cráter: para detecciones por integral (Test 1) es el ancla del cráter, no un centroide; para clústeres es la distancia del punto reportado al cráter. Extensión en píxeles.";
     dcRow.append(ic, s);
@@ -3754,7 +3754,7 @@ function renderDetail() {
     {label: "Sensor"},
     {label: "Zona"},
     {label: "VRP (MW)", title: "VRP MIROVA-equiv: del cluster contiguo principal (Coppola 2016a). Comparable directo con CSV consolidado MIROVA NRT. Fallback a suma indistinta para records pre-S27."},
-    {label: "Dist (km)"},
+    {label: "Dist. cráter (km)", title: "Distancia de la pasada al cráter (A3). En las pasadas desde el cambio de origen (decisión 6, 2026-12) cumbre o lejana se decide midiendo desde el centro de la grilla de MIROVA, no desde el cráter: esta distancia no se compara con el radio de la cumbre."},   // S216
     {label: "T max (°C)"},
     {label: "T fondo (°C)"},
     {label: "Píxeles", title: "Cluster principal / total detectados. Cluster = región contigua ~1km."},
@@ -4083,12 +4083,10 @@ function renderDetail() {
     // Detecciones dentro de este círculo se consideran "anomalía volcánica real"
     // (rojo); fuera se consideran posibles pero menor confianza (gris).
     // Valores extraídos de los KML oficiales MIROVA por volcán.
-    if (v.inner_radius_km) {
-      L.circle([v.vent_lat || v.lat, v.vent_lon || v.lon], {
-        radius: v.inner_radius_km * 1000, color: "#ff5252", weight: 1.5,
-        fillColor: "#ff5252", fillOpacity: 0.08, dashArray: "3,3",
-      }).bindTooltip(v.fuente === "sombra_34" ? `Cumbre ${v.inner_radius_km} km (supuesto D5: MIROVA no publica este volcán ni su KML)` : `Summit (cráter MIROVA ${v.inner_radius_km} km)`, { sticky: true })
-        .addTo(summitLayer);
+    // S216 (decisión 6; re-verificación de #1251, R3): el radio se dibuja desde el origen de la clase (circulosCumbre).
+    for (const c of circulosCumbre(v, d.records)) {
+      L.circle([c.lat, c.lon], Object.assign({ radius: v.inner_radius_km * 1000 }, c.estilo))
+        .bindTooltip(c.rotulo, { sticky: true }).addTo(summitLayer);
     }
 
     // S77 P5: bbox 50×50 km MIROVA (GroundOverlay LatLonBox de los KMZ oficiales).
@@ -4577,7 +4575,7 @@ function renderDetail() {
       // F30 Bug 11a fix (S74): respetar toggle "Solo cráter" / "Incluir lejanas".
       // Antes el scatter mostraba todos los puntos incluso con toggle activo —
       // promesa rota del toggle (Bug 9 pattern). Ahora consistente con resto del panel.
-      if (!includeFarDistance && dist > innerKm) continue;
+      if (!includeFarDistance && distanciaClaseDePasada(r) > innerKm) continue;   // S216: el radio, desde el origen de la clase
       pts.push({ x: r.datetime_utc.slice(0,10), y: dist, vrp: vrp || (r.primary_cluster?.vrp_mw ?? 0), sensor: r.sensor,
                  dia: r._diurna === true });   // S193: la pasada de día se dibuja con su sol
     }
@@ -4893,6 +4891,53 @@ function distanciaDePasada(r) {
   return typeof d === "number" && Number.isFinite(d) ? d : null;
 }
 
+// S216 (decisión 6 del acta S213; re-verificación de #1251, R1 a R4). POR QUÉ: desde el cambio de origen la vía decide
+// cumbre o lejana midiendo desde el centro de la grilla de MIROVA (el record lo dice en origen_dist_clase); la historia
+// publicada se clasificó desde el cráter y no se reprocesa, así que conviven los dos orígenes. Regla: todo lo que se
+// compara con el radio de la cumbre (gráfico de distancia, su filtro, el círculo del mapa, la tarjeta) usa el origen de
+// la clase de CADA pasada y dice cuál es; lo rotulado «del cráter» mide desde el cráter. Nunca un número de un origen con
+// el juicio del otro. Prueba: tests/test_tablero_origen_clase_s216.py
+const ORIGEN_CENTRO_MIROVA = "centro_grilla_x0y0";
+function origenClaseDePasada(r) {
+  const pc = r && r.primary_cluster;
+  return r && r.origen_dist_clase === ORIGEN_CENTRO_MIROVA && pc && typeof pc.centroid_dist_km === "number" &&
+    Number.isFinite(pc.centroid_dist_km) ? "centro" : "crater";
+}
+// La distancia que decide la clase de la pasada: desde el centro de MIROVA o desde el cráter, según el record.
+function distanciaClaseDePasada(r) {
+  return origenClaseDePasada(r) === "centro" ? r.primary_cluster.centroid_dist_km : distanciaDePasada(r);
+}
+function rotuloDistOrigen(d, origen) {
+  if (typeof d !== "number" || !Number.isFinite(d)) return "sin dato";
+  return d.toFixed(1) + (origen === "centro" ? " km del centro de MIROVA" : " km del cráter");
+}
+// Tarjeta de la última detección: el ícono ◉/○ es la clase, así que la distancia que va con él es la de la clase; la del
+// cráter, entre paréntesis.
+function textoDistTarjeta(det) {
+  const r = det && det.rec;
+  if (origenClaseDePasada(r) !== "centro") return det.dist < 0.05 ? "en el cráter (ancla)" : det.dist.toFixed(1) + " km del cráter";
+  return rotuloDistOrigen(r.primary_cluster.centroid_dist_km, "centro") +
+    (det.dist != null ? " (" + det.dist.toFixed(1) + " km del cráter)" : "");
+}
+// Círculos del radio de la cumbre en el mapa: en el origen de la clase. Si el volcán ya tiene pasadas clasificadas desde
+// el centro de MIROVA, ése es el círculo que decide y el del cráter queda aparte, tenue, para las pasadas anteriores.
+function circulosCumbre(v, records) {
+  if (!v || !v.inner_radius_km) return [];
+  const km = v.inner_radius_km;
+  const crater = { lat: v.vent_lat || v.lat, lon: v.vent_lon || v.lon, origen: "crater",
+    estilo: { color: "#ff5252", weight: 1.5, fillColor: "#ff5252", fillOpacity: 0.08, dashArray: "3,3" },
+    rotulo: v.fuente === "sombra_34" ? `Cumbre ${km} km (supuesto D5: MIROVA no publica este volcán ni su KML)` : `Summit (cráter MIROVA ${km} km)` };
+  let o = null;
+  for (const r of records || []) {
+    if (r && r.origen_dist_clase === ORIGEN_CENTRO_MIROVA && Number.isFinite(r.origen_clase_lat) && Number.isFinite(r.origen_clase_lon)) o = r;
+  }
+  if (!o) return [crater];
+  return [{ lat: o.origen_clase_lat, lon: o.origen_clase_lon, origen: "centro", estilo: crater.estilo,
+            rotulo: `Radio de la cumbre, ${km} km medidos desde el centro de MIROVA: decide cumbre o lejana en las pasadas nuevas (decisión 6, 2026-12)` },
+          Object.assign({}, crater, { estilo: { color: "#ff8a80", weight: 1, fill: false, dashArray: "1,5" },
+            rotulo: `${km} km medidos desde el cráter: así se decidía cumbre o lejana en las pasadas anteriores al cambio de origen` })];
+}
+
 // Una entrada por pasada con anomalía dibujable. `y` es el valor que se publicaría con «Incluir lejanas» y `enCrater` dice
 // si se publica con «Solo cráter»: así el valor publicado de cada record es (enCrater || includeFar) ? y : 0, idéntico a
 // eqVrp de renderDetail (la prueba lo comprueba record por record). No depende del botón, así que la historia se guarda
@@ -4926,7 +4971,7 @@ function todasPasadasEvol(records, innerKm) {
     const y = isThermalArtifact(r, innerKm) ? 0 : mirovaEqVrpDisplay(r, innerKm, true);
     if (y > 0) {
       const enCrater = mirovaEqVrpDisplay(r, innerKm, false) > 0;
-      out.push(Object.assign(p, { estado: enCrater ? "crater" : "fuera", y, enCrater, dist: distanciaDePasada(r) }));
+      out.push(Object.assign(p, { estado: enCrater ? "crater" : "fuera", y, enCrater, dist: distanciaClaseDePasada(r), origenDist: origenClaseDePasada(r) }));   // S216: la distancia que se compara con el radio es la de la clase
       continue;
     }
     const sinDato = escenaSinDato(r);
@@ -5212,7 +5257,7 @@ const lineasEvolPlugin = {
       const py = y.getPixelForValue(o.radioKm);
       hLinea(py, "#ff5252");
       ctx.fillStyle = "#ff8a80"; ctx.textAlign = "left"; ctx.textBaseline = "bottom";
-      ctx.fillText("cráter " + o.radioKm + " km", a.left + 4, py - 2);
+      ctx.fillText("radio de la cumbre " + o.radioKm + " km", a.left + 4, py - 2);   // S216: cada pasada contra el origen de su clase
     }
     if (o.ahoraMs != null && o.ahoraMs >= x.min && o.ahoraMs <= x.max) {
       const px = x.getPixelForValue(o.ahoraMs);
@@ -5347,6 +5392,10 @@ function armarEvolucion(host, v, d, innerKm, plugExtra) {
     (includeFarDistance ? "contada porque está prendido «Incluir lejanas»." : "no publicada (con «Solo cráter»).") +
     " Fijos: no cambian con el período elegido; el gráfico del período es la opción «(barras)» del selector. Las fechas del eje van en la hora" +
     " de tu computador; el detalle de cada pasada, en UTC.";
+  // S216 (decisión 6): si el volcán ya tiene pasadas clasificadas desde el centro de MIROVA, decir desde dónde se mide.
+  if ((d.records || []).some(r => origenClaseDePasada(r) === "centro")) nota.textContent += " La distancia de cada pasada " +
+    "se mide desde el mismo punto que decide cumbre o lejana: el centro de la grilla de MIROVA desde el cambio de origen " +
+    "(decisión 6, 2026-12) y el cráter antes.";
   // S184 tanda 2: qué dicen las formas, el relleno y las marcas de arriba, y por qué importa el cenit.
   const claves = el("div", "evol-nota");
   claves.textContent = "● cráter · ■ fuera · marcador hueco = pasada oblicua (cenit sobre " + EVOL_CENIT_OBLICUO + "°) · ★ última " +
@@ -5451,7 +5500,7 @@ function armarEvolucion(host, v, d, innerKm, plugExtra) {
                 if (!p) return [" " + ctx.dataset.label + ": " + (ctx.parsed.y != null ? ctx.parsed.y.toFixed(3) + " MW" : "sin dato") + mirovaSufijoSinGeo(ctx)].concat(mirovaLineasDia(ctx));
                 const fuera = rotuloFueraEvol(includeFarDistance);
                 return [" " + p.sensor + ": " + p.y.toFixed(3) + " MW",
-                        "  distancia " + (p.dist != null ? p.dist.toFixed(1) + " km" + (ctx.raw.recortada ? " (fuera del eje)" : "") : "sin dato") + " · " +
+                        "  distancia " + (p.dist != null ? rotuloDistOrigen(p.dist, p.origenDist) + (ctx.raw.recortada ? " (fuera del eje)" : "") : "sin dato") + " · " +
                         (p.enCrater ? "en el cráter" : fuera.charAt(0).toLowerCase() + fuera.slice(1))]
                   .concat(textoCenitEvol(p.zen, p.azi) ? ["  " + textoCenitEvol(p.zen, p.azi) +
                           (esOblicuaEvol(p.zen) ? " · mirada oblicua: una fuente chica puede no verse o verse menor" : "")] : [])
@@ -6260,7 +6309,7 @@ function exportCSV(volcano, records) {
     "distance_class","final_hotspot_lat","final_hotspot_lon",
     "final_hotspot_dist_km","final_hotspot_source",
     "triggered_test1","n_test1_pixels","test1_k_observed",
-    "primary_cluster_n_pixels","primary_cluster_vrp_mw","primary_cluster_dist_km",
+    "primary_cluster_n_pixels","primary_cluster_vrp_mw","primary_cluster_dist_km","primary_cluster_dist_origen",
     "discarded_reason","granule",
     "pasada_diurna"   // S193: al final, para no correr las columnas de siempre; «si» = Sol sobre el horizonte (diurno.js)
   ];
@@ -6284,6 +6333,7 @@ function exportCSV(volcano, records) {
       primary_cluster_n_pixels: pc.n_pixels,
       primary_cluster_vrp_mw: pc.vrp_mw,
       primary_cluster_dist_km: pc.centroid_dist_km,
+      primary_cluster_dist_origen: origenClaseDePasada(r),   // S216 (R4): «centro» (de MIROVA) o «crater»
       pasada_diurna: r._diurna === true ? "si" : "no",
     };
     const vals = headers.map(h => {

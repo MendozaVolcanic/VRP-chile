@@ -67,8 +67,12 @@ def test_el_perfil_difiere_de_produccion_solo_en_las_tres_vias_y_la_carpeta():
     PROD_ENCENDIDAS = {"ENABLE_MODIS_CODIGO_MIROVA", "ENABLE_V375_CODIGO_MIROVA", "ENABLE_V750_CODIGO_MIROVA"}
     # ⚠️ S193 (A113; A/B #813, decisión de Nicolás del 2026-11-21): producción enciende el día de MODIS y este perfil lo
     # declara apagado (no se midió de día), así que también difieren en ese flag. Texto original: sin ENABLE_DAYTIME_MODIS.
-    assert distintas == (VIAS - PROD_ENCENDIDAS) | {"DATA_SUBDIR", "PROFILE_NAME", "ENABLE_DAYTIME_MODIS"}, \
-        sorted(distintas)
+    # ⚠️ S216 (A113; decisión 6 del acta S213, Nicolás 2026-12-09): producción mide la clase cumbre o lejana desde
+    # (X0, Y0) sólo hacia adelante; este perfil (copia del de reproceso histórico) lo declara apagado. Texto anterior:
+    # sin ENABLE_VIA_CLASE_DESDE_CENTRO_GRILLA.
+    assert distintas == (VIAS - PROD_ENCENDIDAS) | {"DATA_SUBDIR", "PROFILE_NAME", "ENABLE_DAYTIME_MODIS",
+                                                    "ENABLE_VIA_CLASE_DESDE_CENTRO_GRILLA"}, sorted(distintas)
+    assert (prod["ENABLE_VIA_CLASE_DESDE_CENTRO_GRILLA"], sombra["ENABLE_VIA_CLASE_DESDE_CENTRO_GRILLA"]) == ("True", "False")
     assert (prod["ENABLE_DAYTIME_MODIS"], sombra["ENABLE_DAYTIME_MODIS"]) == ("True", "False")
     # control: en producción las vías de PROD_ENCENDIDAS están encendidas y las demás apagadas, y en la sombra las tres
     # encendidas (si no, el diff de arriba podría coincidir por otra razón)
