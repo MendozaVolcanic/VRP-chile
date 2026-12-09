@@ -57,11 +57,11 @@ código pero ninguno tapó algo real:
 
 | ID | Qué | Estado | Dónde |
 |---|---|---|---|
-| R10FX-101 = R10FX-105 (R8FU-106) | una juzgada o una pérdida aceptada no caduca si cambia la fila de MIROVA, la versión o el detector | ABIERTA; arreglo propuesto (decisión 1) | `scripts/vigilancia_sombra.py`, `vigilancia_guardia_modis.py`, `vigilancia_guardia_viirs.py`, `auto_audit_weekly.py` |
-| R10FX-102 | la frescura de los 34 no comprueba días ni sensores | ABIERTA, límite conocido (F11-103, F6-116, R9FW-109) | `vigilancia-sombra-34.yml`, `scripts/ventana_sombra.py` |
+| R10FX-101 = R10FX-105 (R8FU-106) | una juzgada o una pérdida aceptada no caduca si cambia la fila de MIROVA, la versión o el detector | [2026-12-08, S215: CERRADO en #1184 (ff857622e, c51aece3a), decisión 1] ABIERTA; arreglo propuesto (decisión 1) | `scripts/vigilancia_sombra.py`, `vigilancia_guardia_modis.py`, `vigilancia_guardia_viirs.py`, `auto_audit_weekly.py` |
+| R10FX-102 | la frescura de los 34 no comprueba días ni sensores | [2026-12-08, S215: EN PARTE: #1204 (6f15fbbe5, F-801) mide la hora de la pasada por familia de sensor y #1215 barre los huecos de la sombra; la vigilancia sigue sin censo de días] ABIERTA, límite conocido (F11-103, F6-116, R9FW-109) | `vigilancia-sombra-34.yml`, `scripts/ventana_sombra.py` |
 | R10FX-106 | la sobrepublicación compartida con K no alarma | ABIERTA, regla diferencial declarada | `vigilancia_guardia_*.py`, `auto_audit_weekly.py` |
 | R10FX-107 | la guardia puede quedar verde sin un par posterior al encendido | ABIERTA, latente (hay pares reales en los tres sensores) | `vigilancia_guardia_*.py` |
-| R10FX-108 | una referencia parcial por volcán pasa las guardas de frescura | ABIERTA, latente; arreglo: frescura por volcán y sensor | vigilancias contra MIROVA |
+| R10FX-108 | una referencia parcial por volcán pasa las guardas de frescura | [2026-12-08, S215: CERRADO en #1186 (b30e86329, f593ba129), decisión 2] ABIERTA, latente; arreglo: frescura por volcán y sensor | vigilancias contra MIROVA |
 
 Gravedad 1, sin acción propuesta: R10FX-103 (el aviso preventivo del token, con un token ausente el NRT y la sombra ya
 salen rojos), R10FX-104 (OSF sin logs se lee sin novedades; vigilancia científica, no de alertas), R10FX-109 (guardia y
