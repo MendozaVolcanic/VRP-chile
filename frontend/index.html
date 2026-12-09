@@ -934,21 +934,13 @@ function getLevel(vrp) {
 // anomalía» desde S180; esta función es ese mismo criterio, compartido por la tarjeta y la barra de index y por mosaico.
 // «Sin datos» queda para cuando no hay ninguna pasada medida (una escena con motivo_vacio no lo es, S183). Mismo nivel y
 // color: sólo cambia el rótulo. S207 (R7FT-110): la pasada tiene que ser de las últimas 48 h; una más vieja no midió esa ventana. Guards: test_tablero_f5_codex_s192.py, test_tablero_sombra_detenida_r7ft110_s207.py
-// S216 (Codex R8FV-110, verificador de #1250): «Sin anomalía» exige además una pasada de 48 h que SÍ midió el cráter
-// (ultimaConCrater = lastEventTime(records, true)); si la única es una sin la MIR sobre el cráter o con el barrido sin
-// posición, «Cráter no medido», lo mismo que dice su fila. Sin el tercer argumento, el criterio de antes.
-function rotuloNivel(level, ultimaPasada, ultimaConCrater) {
-  const en48 = t => !!t && Date.now() - parseUtcMs(t) <= 48 * 3600000;
-  if (level.key !== "nd" || !en48(ultimaPasada)) return level.label;
-  return ultimaConCrater === undefined || en48(ultimaConCrater) ? "Sin anomalía" : "Cráter no medido";
+function rotuloNivel(level, ultimaPasada, ultimaConCrater) {   // S216 (Codex R8FV-110): «Sin anomalía» exige además una pasada de 48 h que SÍ midió el cráter (ultimaConCrater = lastEventTime(records, true)); sin ella, «Cráter no medido», como su fila. Sin el tercer argumento, el criterio de antes. En pocas líneas para no correr las citas archivo:línea (G8)
+  const en48 = t => !!t && Date.now() - parseUtcMs(t) <= 48 * 3600000; if (level.key !== "nd" || !en48(ultimaPasada)) return level.label; return ultimaConCrater === undefined || en48(ultimaConCrater) ? "Sin anomalía" : "Cráter no medido";
 }
-// Clave de la barra «Estado actual»: el nivel, o "na" (sin anomalía) cuando el nivel es cero pero hay pasada medida en 48 h,
-// o "cnm" (S216, R8FV-110) cuando las pasadas de 48 h no midieron el cráter.
+// Clave de la barra «Estado actual»: el nivel, o "na" (sin anomalía) cuando el nivel es cero pero hay pasada medida en 48 h, o "cnm" (S216, R8FV-110) si las de 48 h no midieron el cráter.
 function nivelEstado(records, includeFar, innerKm) {
-  const k = getLevel(latestVRP(records, includeFar, innerKm)).key;
-  if (k !== "nd") return k;
-  const rot = rotuloNivel({ key: "nd" }, lastEventTime(records), lastEventTime(records, true));
-  return rot === "Sin anomalía" ? "na" : rot === "Cráter no medido" ? "cnm" : k;
+  const k = getLevel(latestVRP(records, includeFar, innerKm)).key; if (k !== "nd") return k;
+  const rot = rotuloNivel({ key: "nd" }, lastEventTime(records), lastEventTime(records, true)); return rot === "Sin anomalía" ? "na" : rot === "Cráter no medido" ? "cnm" : k;
 }
 
 // F2/S78 — Mirova-v1 parity plugin: sombreado horizontal por bandas
