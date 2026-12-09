@@ -1,5 +1,54 @@
 {
  "_que_es": "Alertas publicadas que un reemplazo de historia borra a propósito, con su explicación. scripts/inventario_alertas_reemplazo.py bloquea todo reemplazo que borre una alerta que no esté aquí con explicación no vacía (decisión 5 del acta de la auditoría S213, D-601, aprobada por Nicolás el 2026-12-07). Una entrada se agrega en el mismo PR que prepara el reemplazo, con el sí de Nicolás.",
  "_formato": "volcan (nombre del JSON) y sensor tal como en el record, sin comodines; una pasada (datetime_utc, AAAA-MM-DD HH:MM) o un tramo (desde y hasta, inclusive, mismo formato, de a lo más 731 días) para un cambio de detector aprobado que borra muchas alertas a la vez; explicacion: por qué la alerta deja de publicarse; aprobado_por y fecha, obligatorios. Una entrada inválida hace fallar el inventario (salida 2).",
- "alertas": []
+ "alertas": [
+  {
+   "volcan": "SanPedro",
+   "sensor": "MODIS_TERRA",
+   "datetime_utc": "2025-06-20 02:15",
+   "explicacion": "Reproceso de la historia de San Pedro con la grilla y el centro vigentes (S190: centro de -21,88/-68,40 a -21,89/-68,39, la ficha RNVV, 1,5 km al SE; grilla de MIROVA corrida igual). El píxel alertado (0,949 MW, 2,8 km al NO del centro viejo) estaba en la región sensible de la caja (5 x 5 km); con el centro corrido queda a 4,35 km, en la región conservadora, cuyo umbral de contraste NTI es 0,02 contra 0,0097: su contraste (0,0096 a 0,0103) no lo alcanza. MIROVA no publica San Pedro (ficha SDA v1.48): sin referencia con qué comparar. Control S216 (D:/vrp-trabajo/temporales/s216/sanpedro/control_geometria.json): el código de hoy sobre el mismo gránulo reproduce el record viejo con la grilla y el centro viejos y el nuevo con los vigentes, así que el cambio es sólo de la geometría.",
+   "aprobado_por": "Nicolás Mendoza: decisión 15 del acta de la auditoría S213 (F-804, reprocesar la historia de San Pedro con la grilla vigente), aprobada el 2026-12-07; estas 6 pérdidas, una por una, aprobadas por Nicolás el 2026-12-09 en S216 (PR #1248)",
+   "fecha": "2026-12-09"
+  },
+  {
+   "volcan": "SanPedro",
+   "sensor": "VIIRS_SNPP",
+   "datetime_utc": "2025-07-25 06:06",
+   "explicacion": "Reproceso de la historia de San Pedro con la grilla y el centro vigentes (S190: centro de -21,88/-68,40 a -21,89/-68,39, la ficha RNVV, 1,5 km al SE; grilla de MIROVA corrida igual). Los 2 píxeles alertados (0,229 MW, 2,5 a 2,7 km al NO del centro viejo) estaban en la caja sensible C13 del cráter; con el centro corrido quedan a 3,9 a 4,2 km, en la región conservadora (umbral de contraste NTI 0,02 y ETI 0,01, contra 0,003 en la sensible), y no alertan. MIROVA no publica San Pedro (ficha SDA v1.48): sin referencia con qué comparar. Control S216 (D:/vrp-trabajo/temporales/s216/sanpedro/control_geometria.json): el código de hoy sobre el mismo gránulo reproduce el record viejo con la grilla y el centro viejos y el nuevo con los vigentes, así que el cambio es sólo de la geometría.",
+   "aprobado_por": "Nicolás Mendoza: decisión 15 del acta de la auditoría S213 (F-804, reprocesar la historia de San Pedro con la grilla vigente), aprobada el 2026-12-07; estas 6 pérdidas, una por una, aprobadas por Nicolás el 2026-12-09 en S216 (PR #1248)",
+   "fecha": "2026-12-09"
+  },
+  {
+   "volcan": "SanPedro",
+   "sensor": "VIIRS_SNPP",
+   "datetime_utc": "2026-07-20 05:24",
+   "explicacion": "Reproceso de la historia de San Pedro con la grilla y el centro vigentes (S190: centro de -21,88/-68,40 a -21,89/-68,39, la ficha RNVV, 1,5 km al SE; grilla de MIROVA corrida igual). Los 2 píxeles alertados (0,121 MW, 2,1 a 2,2 km al N del centro viejo) estaban en la caja sensible C13; con el centro corrido quedan a 3,5 a 3,7 km, en la región conservadora (umbral de contraste NTI 0,02 y ETI 0,01, contra 0,003 en la sensible), y no alertan. MIROVA no publica San Pedro (ficha SDA v1.48): sin referencia con qué comparar. Control S216 (D:/vrp-trabajo/temporales/s216/sanpedro/control_geometria.json): el código de hoy sobre el mismo gránulo reproduce el record viejo con la grilla y el centro viejos y el nuevo con los vigentes, así que el cambio es sólo de la geometría.",
+   "aprobado_por": "Nicolás Mendoza: decisión 15 del acta de la auditoría S213 (F-804, reprocesar la historia de San Pedro con la grilla vigente), aprobada el 2026-12-07; estas 6 pérdidas, una por una, aprobadas por Nicolás el 2026-12-09 en S216 (PR #1248)",
+   "fecha": "2026-12-09"
+  },
+  {
+   "volcan": "SanPedro",
+   "sensor": "VIIRS_NOAA20",
+   "datetime_utc": "2026-08-11 05:30",
+   "explicacion": "Reproceso de la historia de San Pedro con la grilla y el centro vigentes (S190: centro de -21,88/-68,40 a -21,89/-68,39, la ficha RNVV, 1,5 km al SE; grilla de MIROVA corrida igual). De los 3 píxeles alertados (0,229 MW, 2,2 a 2,6 km al O del centro viejo), 2 estaban en la caja sensible C13 y con el centro corrido (3,2 a 3,6 km) pasan a la región conservadora (umbral de contraste NTI 0,02 y ETI 0,01, contra 0,003 en la sensible); el tercero ya estaba en ella y, remuestreado en la grilla corrida, tampoco alerta. MIROVA no publica San Pedro (ficha SDA v1.48): sin referencia con qué comparar. Control S216 (D:/vrp-trabajo/temporales/s216/sanpedro/control_geometria.json): el código de hoy sobre el mismo gránulo reproduce el record viejo con la grilla y el centro viejos y el nuevo con los vigentes, así que el cambio es sólo de la geometría.",
+   "aprobado_por": "Nicolás Mendoza: decisión 15 del acta de la auditoría S213 (F-804, reprocesar la historia de San Pedro con la grilla vigente), aprobada el 2026-12-07; estas 6 pérdidas, una por una, aprobadas por Nicolás el 2026-12-09 en S216 (PR #1248)",
+   "fecha": "2026-12-09"
+  },
+  {
+   "volcan": "SanPedro",
+   "sensor": "VIIRS_NOAA21",
+   "datetime_utc": "2026-08-24 05:30",
+   "explicacion": "Reproceso de la historia de San Pedro con la grilla y el centro vigentes (S190: centro de -21,88/-68,40 a -21,89/-68,39, la ficha RNVV, 1,5 km al SE; grilla de MIROVA corrida igual). El calor se sigue detectando en el mismo lugar (3 píxeles, 0,621 MW, antes 1 píxel y 0,364 MW, en la región conservadora en las dos geometrías), pero a 5,4 km del centro vigente (4,0 km del viejo): el tablero lo clasifica fuera de la cumbre (más de 5 km) y no lo publica como alerta. MIROVA no publica San Pedro (ficha SDA v1.48): sin referencia con qué comparar. Control S216 (D:/vrp-trabajo/temporales/s216/sanpedro/control_geometria.json): el código de hoy sobre el mismo gránulo reproduce el record viejo con la grilla y el centro viejos y el nuevo con los vigentes, así que el cambio es sólo de la geometría.",
+   "aprobado_por": "Nicolás Mendoza: decisión 15 del acta de la auditoría S213 (F-804, reprocesar la historia de San Pedro con la grilla vigente), aprobada el 2026-12-07; estas 6 pérdidas, una por una, aprobadas por Nicolás el 2026-12-09 en S216 (PR #1248)",
+   "fecha": "2026-12-09"
+  },
+  {
+   "volcan": "SanPedro",
+   "sensor": "VIIRS_NOAA20",
+   "datetime_utc": "2026-08-27 05:30",
+   "explicacion": "Reproceso de la historia de San Pedro con la grilla y el centro vigentes (S190: centro de -21,88/-68,40 a -21,89/-68,39, la ficha RNVV, 1,5 km al SE; grilla de MIROVA corrida igual). Los 3 píxeles alertados (0,097 MW, 2,0 a 2,3 km al NO del centro viejo) estaban en la caja sensible C13; con el centro corrido quedan a 3,4 a 3,7 km, en la región conservadora (umbral de contraste NTI 0,02 y ETI 0,01, contra 0,003 en la sensible), y no alertan. MIROVA no publica San Pedro (ficha SDA v1.48): sin referencia con qué comparar. Control S216 (D:/vrp-trabajo/temporales/s216/sanpedro/control_geometria.json): el código de hoy sobre el mismo gránulo reproduce el record viejo con la grilla y el centro viejos y el nuevo con los vigentes, así que el cambio es sólo de la geometría.",
+   "aprobado_por": "Nicolás Mendoza: decisión 15 del acta de la auditoría S213 (F-804, reprocesar la historia de San Pedro con la grilla vigente), aprobada el 2026-12-07; estas 6 pérdidas, una por una, aprobadas por Nicolás el 2026-12-09 en S216 (PR #1248)",
+   "fecha": "2026-12-09"
+  }
+ ]
 }
