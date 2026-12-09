@@ -153,7 +153,9 @@ process.stdout.write(JSON.stringify([a && a.texto, a && a.title.length > 0,
 
 def test_mosaico_la_tarjeta_usa_la_funcion():
     src = (FRONT / "mosaico.html").read_text(encoding="utf-8")
-    assert "avisoCraterMosaico(records, latestRec, latestTs)" in src
+    # La llamada en la tarjeta (no la definición) y que el resultado se pinte.
+    assert "const anm = avisoCraterMosaico(records, latestRec, latestTs);" in src
+    assert 'if (anm) card.appendChild(el("div", { className: "mc-crater-no-medido", title: anm.title, textContent: anm.texto }));' in src
 
 
 # ── (4) diario: el conteo ──────────────────────────────────────────────────────────────────────────────────────────
@@ -167,10 +169,11 @@ const eqVrpDisplay = r => r.vrp_mw || 0;
     cuerpo = """
 const s = computeStats({ records: DATOS }, [], "X");
 process.stdout.write(JSON.stringify([s.crater_no_medido, s.crater_no_medido_dia, computeStats(null, [], "X").crater_no_medido_dia]));"""
-    datos = [_rec(**SIN_MIR), dict(_rec(dia=True, **SIN_MIR), datetime_utc="2026-12-08 14:30"), _rec(),
+    datos = [_rec(**SIN_MIR), dict(_rec(**SIN_MIR), datetime_utc="2026-12-08 05:10"),
+             dict(_rec(dia=True, **SIN_MIR), datetime_utc="2026-12-08 14:30"), _rec(),
              dict(_rec(dia=True, motivo_vacio="sunglint", **SIN_MIR), datetime_utc="2026-12-08 15:10")]
     o = _correr(tmp_path, "diario.html", ["computeStats"], cuerpo, datos, previo=previo)
-    assert o == [2, 1, None], o
+    assert o == [3, 1, None], o                    # 2 de noche + 1 de día; la de día con motivo_vacio no cuenta
 
 
 def test_diario_el_texto_dice_cuantas_son_de_dia():
