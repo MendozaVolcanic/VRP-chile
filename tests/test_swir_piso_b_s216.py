@@ -291,6 +291,16 @@ def test_saturado_y_reflejo_posible_se_avisan():
     assert "reflejo_posible" in res["advertencias"]
 
 
+def test_solo_swir1_se_avisa_y_el_caso_normal_no():
+    nir, swir1, swir2, cand = _escena_umbral()
+    res = pb.medir(_escena(nir, swir1, swir2), cand)
+    assert "solo_swir1" not in res["advertencias"]        # el candidato A es térmico en las dos bandas
+    swir2[0, 0] = 10.0                                    # ahora sin exceso en SWIR2 (residuo 10 - media 10 = 0)
+    res = pb.medir(_escena(nir, swir1, swir2), cand)
+    assert res["swir1"]["n_pix"] == 1 and res["swir2"]["n_pix"] == 0
+    assert "solo_swir1" in res["advertencias"]
+
+
 def test_bloque_rotulado_experimental_no_es_mirova():
     nir, swir1, swir2, cand = _escena_umbral()
     res = pb.medir(_escena(nir, swir1, swir2), cand)

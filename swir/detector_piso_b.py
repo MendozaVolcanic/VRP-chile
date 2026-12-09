@@ -17,8 +17,9 @@
 #                 atmosférica ascendente 0,19 (valores por defecto de VIPS, suplementario S1 de Layana 2020);
 #                 0,29 W m-2 sr-1 um-1 restado a la banda 10 de Landsat 8 (Layana 2020 §2.5, citando a Blackett).
 # Limitaciones  : (1) Reemplaza el ojo humano de VOLCANOMS (selección y «VERIFY ANOMALY») por la máscara del piso A:
-#                 divergencia propia, sin validar. (2) Reflejo solar en roca alterada o azufre con cociente SWIR/NIR
-#                 mayor que el del fondo puede pasar el umbral; sólo se avisa («reflejo_posible»), no se descarta.
+#                 divergencia propia, sin validar. (2) Roca alterada o azufre con cociente SWIR/NIR mayor que el del
+#                 fondo pasa el umbral (sintético: la mitad de los píxeles marcados); sólo se avisa («solo_swir1»,
+#                 «reflejo_posible»), no se descarta: el filtro real es que el piso A no los marque.
 #                 (3) La suma de radiancias depende del tamaño de píxel: 20 m (S2) y 30 m (Landsat) no se comparan
 #                 directo. (4) El TIR se evalúa sólo en los candidatos SWIR: subestima el área tibia. (5) Píxel
 #                 saturado: radiancia como cota inferior. (6) Sin persona no hay desmarcado de falsos positivos.
@@ -73,6 +74,12 @@ Adaptaciones declaradas (divergencias propias respecto del paper):
 12. Si el exceso también aparece en el NIR, el paper pide usar la banda roja en vez del NIR (§2.2); el contrato de
    la escena no trae la roja, así que sólo se avisa («reflejo_posible»: un píxel térmico con NIR sobre la media más
    3 desvíos del NIR de fondo; puede ser reflejo especular o un foco de más de unos 500 °C).
+
+13. Aviso «solo_swir1»: un píxel térmico en SWIR1 que no es térmico ni está saturado en SWIR2. Por la ley de Planck
+   un cuerpo por debajo de unos 1300 K (pico de Wien en 2,2 um: 2898 / 2,2) emite más a 2,2 um que a 1,6 um, así
+   que un exceso sólo en SWIR1 calza mejor con un material de cociente SWIR1/NIR alto (roca alterada, azufre) que
+   con calor. Es aviso, no filtro: en la medición sintética del PR, roca con +0,05 de reflectancia en SWIR1 pasó
+   el umbral en la mitad de los píxeles marcados y el aviso «reflejo_posible» no la vio.
 
 Lo que NO se implementa: el TBTCM (§2.3 y 2.4; pide flujo de gas, temperatura del magma y otros parámetros que no
 existen por escena) ni la integración de la Ec. 22 (sólo sirve al TBTCM).
@@ -322,9 +329,11 @@ def medir(esc, mascara_partida, *, origen_mascara: str = "piso_a", emisividad: f
         # finito, sin saturación en ninguna de las tres bandas y sin nube.
         no_termico = valido & finitos & ~cand & ~sat_nir & ~sat_s1 & ~sat_s2 & ~nube
         termico_total = np.zeros(forma, dtype=bool)
+        termico_banda = {}
         for b, sat_b in (("swir1", sat_s1), ("swir2", sat_s2)):
             res, termico, saturado = _medir_swir(r[b], r["nir"], cand & finitos, no_termico, sat_b)
             bloque[b] = res
+            termico_banda[b] = termico
             termico_total |= termico
             if saturado:
                 advertencias.add("saturado")
@@ -338,6 +347,10 @@ def medir(esc, mascara_partida, *, origen_mascara: str = "piso_a", emisividad: f
                 advertencias.add("reflejo_posible")
             if (termico_total & sat_nir).any():
                 advertencias.add("saturado")
+        # POR QUÉ (punto 13): por la ley de Planck, un cuerpo bajo unos 1300 K emite más a 2,2 um que a 1,6 um; un
+        # exceso en SWIR1 sin exceso (ni saturación) en SWIR2 calza mejor con roca alterada o azufre que con calor.
+        if (termico_banda["swir1"] & ~termico_banda["swir2"] & ~sat_s2).any():
+            advertencias.add("solo_swir1")
 
     bloque["tir"] = _medir_tir(esc, cand, valido, nube, emisividad=emisividad, transmisividad=transmisividad,
                                upwelling=upwelling, advertencias=advertencias)
