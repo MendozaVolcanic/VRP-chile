@@ -569,6 +569,22 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
 
 ## 6. Bitácora (la más nueva arriba; una entrada por vuelta)
 
+### 2026-12-09 23:40 UTC (S216): main v1.216 (20 PR: #1238 a #1257 menos #1235); actas r12 y r13 aprobadas; día de VIIRS y decisión 6 encendidos; San Pedro reemplazado; cron-job.org cada hora; capa SWIR en sesión lateral
+
+- Mergeados: #1238 a #1241 (vigentes de Codex), #1242 acta r12, #1244, #1245, #1246, #1247 (arreglos r12), #1243
+  (Chillán juzgada; #1216 y #1232 cerrados), #1249 (LANCE), #1248 (historia de San Pedro), #1253 (CLAUDE.md), #1252
+  (audit sin OCR), #1250 (cráter no medido), #1251 (decisión 6, X0,Y0), #1254 (día de VIIRS), #1255 acta r13, #1256,
+  #1257. Cada uno con verificador limpio Sonnet effort high y sus cambios hechos. En cadena al cerrar: #1258, #1259,
+  #1260.
+- Ronda 13 de Codex (frente AA, base 4accd1870): 8 hallazgos, 0 de gravedad 3 tras el verificador; acta aprobada.
+- Día de VIIRS: revisión en imagen de los 24 casos del A/B S190; primera corrida 21:10 UTC: 17 min, 456 records
+  diurnos, 12 publicadas (todas Chillán); 8 de 9 alertas diurnas de MIROVA de la semana las tenemos.
+- Latencia (527 pares, 2 a 9-dic): noche 2,58 h contra 3,08 de MIROVA; día 4,53 contra 2,11 por falta de disparos de
+  tarde: Nicolás pasó el NRT a cada hora en cron-job.org y agregó disparos externos a las dos sombras.
+- Bow tie Fase 0: NO CUMPLE. Capa SWIR (Massimetti 2020 y Layana 2020, Sentinel-2 y Landsat) en la sesión lateral
+  capa-swir, PR #1260 a #1264.
+- Bloque S217: `tasks/BLOQUE_ARRANQUE_S217.md`; nota viva `D:\vrp-trabajo\temporales\s216\s216_nota_viva.md`.
+
 ### 2026-12-08 23:40 UTC (S215): main v1.196 (17 PR: cola S214, decisiones 3, 4, 9, 13 y 16 del acta S213, plazo de descarga, cola sin verificar de la auditoría, actas de Codex al día); ronda 12 de Codex corrida y verificada (0 de gravedad 3 o más); #1238 a #1241 y acta r12 a medias
 
 - Mergeados: #1217 v1.180, #1219 v1.181 (Pages 839,9 a 321,1 MB), #1218 v1.182 (candado de alertas, clase de los 34
