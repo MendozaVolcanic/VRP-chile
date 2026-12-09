@@ -498,6 +498,27 @@ def test_leer_landsat_caja_que_sale_de_la_escena(landsat_local):
     assert esc.valido[67:, 67:].sum() == 200 * 200 - 3
 
 
+def test_leer_landsat_caja_que_sale_por_abajo_y_a_la_derecha(landsat_local):
+    from swir import lector_landsat as L
+    cli, info = landsat_local(nombre="abajo", n=200, desplaz_px=(120, 120))
+    esc = L.leer({"entity_id": "E", "id_escena": ID_L}, VOLCAN, cliente=cli)
+    assert esc.nir.shape == (335, 335)
+    # caja de filas y columnas -47 a 287 de la escena de 200: válidas sólo las 47..246 de la caja
+    assert esc.valido[47:247, 47:247].sum() == 200 * 200 - 3
+    assert not esc.valido[247:, :].any() and not esc.valido[:, 247:].any()
+    assert np.isnan(esc.tir_tb_k[247:, :]).all()
+
+
+def test_leer_s2_caja_que_sale_por_abajo_y_a_la_derecha(s2_local):
+    from swir import lector_s2 as S
+    item, info = s2_local(n=400, desplaz_px=(300, 300))
+    esc = S.leer(item, VOLCAN)
+    assert esc.nir.shape == (501, 501)
+    # caja de filas y columnas 50 a 550 de la escena de 400: válidas sólo las 0..349 de la caja
+    assert not esc.valido[350:, :].any() and not esc.valido[:, 350:].any()
+    assert esc.valido[:350, :350].sum() == 350 * 350 - 3
+
+
 def test_leer_landsat_volcan_fuera_de_la_huella(landsat_local):
     from swir import lector_landsat as L
     cli, _ = landsat_local(n=150, desplaz_px=(-100, 50))
