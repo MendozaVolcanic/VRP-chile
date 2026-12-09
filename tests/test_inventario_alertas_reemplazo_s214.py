@@ -536,8 +536,12 @@ LLAMADORES = {"aplicar-reemplazo.yml", "backfill-tier-a.yml", "nrt.yml"}
 
 
 def test_los_llamadores_del_inventario_son_los_vigilados():
-    usan = {p.name for p in (ROOT / ".github" / "workflows").glob("*.yml")
-            if "inventario_alertas_reemplazo.py" in p.read_text(encoding="utf-8")}
+    # S216: sólo cuentan las líneas que no son comentario; reproc-chunked.yml (#1245, R12FZ-V201) nombra el script en un
+    # comentario y lee su lista CARPETAS_DEFECTO, pero no corre el inventario.
+    def corre(p):
+        return any("inventario_alertas_reemplazo.py" in l and not l.lstrip().startswith("#")
+                   for l in p.read_text(encoding="utf-8").splitlines())
+    usan = {p.name for p in (ROOT / ".github" / "workflows").glob("*.yml") if corre(p)}
     assert usan == LLAMADORES
 
 
