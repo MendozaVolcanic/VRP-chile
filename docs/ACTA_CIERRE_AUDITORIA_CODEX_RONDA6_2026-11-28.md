@@ -45,7 +45,7 @@ decidido, no la evidencia.
 | R6FL-V201 | nrt3 colgado y nrt4 sano: 30 s por consulta | CORREGIDA | #1147; el espejo que se cuelga pasa al final; de 52,8 a 5,3 min (verificador del cierre) |
 | R6FN-102 | la vara carga MODIS de día de producción (cobertura desigual casi entera de ese artefacto) | CORREGIDA EN LA LECTURA; el NO CUMPLE se mantiene | #1148 (v1.122); el cargador de la vara sellada sigue igual |
 | R6FN-V201 | la misma vara se invalidaría sola con fin desde el 2026-11-28 | CORREGIDA EN LA LECTURA | #1148; se arregla sólo si hay un segundo intento, con pre-registro nuevo |
-| R6C-105 | CMR caído con 503 lentos pasa el paso de 50 min (y desde ~47 s por pedido el job de 80) | ABIERTA, anterior al respaldo (lo agrava #1143) | decisión 1 abajo |
+| R6C-105 | CMR caído con 503 lentos pasa el paso de 50 min (y desde ~47 s por pedido el job de 80) | [2026-12-08, S215: CERRADO en #1157 (fe2114518): plazo de red por proceso también para las búsquedas de CMR, opción (a); lo que ese plazo deja quedó aceptado como R7FS-103 y R7FS-109 en el acta de la ronda 7] ABIERTA, anterior al respaldo (lo agrava #1143) | decisión 1 abajo |
 
 Residuales de gravedad 2 que dejó #1147: R6C-108 (un vacío de nrt4 ocultaba a un nrt3 recuperado) y R6C-V201 (un corte
 del presupuesto callado) van en #1151. Quedan R6C-102, R6C-103 y R6C-109 (decisión 2).
