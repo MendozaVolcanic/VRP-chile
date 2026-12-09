@@ -11,7 +11,7 @@
 # y dos copias del mismo código en el yml envejecen por separado (A102).
 #
 # Qué se baja y cómo se regenera no cambia respecto del workflow anterior (mismas URL, mismas
-# defensas del OCR, mismo comando de rebuild, sólo cuando cambió el consolidado).
+# defensas del OCR, mismo comando de rebuild). S216: el rebuild corre cuando cambió el consolidado o el OCR.
 #
 # Escribe en $GITHUB_OUTPUT (si existe): changed, ocr_changed, ocr_bad.
 # Sale en rojo sólo si no se pudo bajar el consolidado (igual que antes, con `set -e`).
@@ -92,7 +92,12 @@ salida "ocr_bad=$bad"
 #
 # Mapping JSON_stem -> "Volcan" en CSV (verificado 2026-05-25).
 # 11 Tier A según volcanoes.yaml mirova_monitored=true.
-if [ "$changed" = true ]; then
+# S216 (R12FZ-110, decisión 3 del acta de la ronda 12 de Codex): también cuando cambió sólo el OCR. El JSON por
+# volcán se arma con el consolidado Y el OCR; si sólo llegaba una fila del OCR, el CSV nuevo se commiteaba pero el
+# tablero seguía con la referencia vieja hasta el siguiente cambio del consolidado (3 de 72 commits del OCR desde el
+# 1-nov, 0,84 h de mediana de rezago, medido por el verificador). Un OCR inválido deja ocr_changed=false y no entra.
+# Prueba: tests/test_sync_mirova_ocr_regenera_s216.py.
+if [ "$changed" = true ] || [ "$ocr_changed" = true ]; then
   for entry in \
     "PuyehueCordonCaulle|Puyehue-Cordon Caulle" \
     "Villarrica|Villarrica" \

@@ -99,7 +99,9 @@ def test_el_registro_de_perdidas_aceptadas_tiene_una_sola_pasada():
                                           ("NevadosDeChillan", "MODIS", "2026-11-13 12:55"),
                                           ("NevadosDeChillan", "MODIS", "2026-11-29 21:50"),
                                           # S208: la del 30-nov de día (issue #1166, test_auto_audit_perdida_chillan_dia_s208.py)
-                                          ("NevadosDeChillan", "MODIS", "2026-11-30 20:50")}
+                                          ("NevadosDeChillan", "MODIS", "2026-11-30 20:50"),
+                                          # S216: la del 6-dic de día (issues #1216 y #1232, test_juzgada_chillan_dia_s216.py)
+                                          ("NevadosDeChillan", "MODIS", "2026-12-06 21:20")}
     motivo = aa.PERDIDAS_ACEPTADAS[("PuyehueCordonCaulle", "VIIRS750", "2026-10-10 05:54")]
     assert "#865" in motivo and "#881" in motivo
 
