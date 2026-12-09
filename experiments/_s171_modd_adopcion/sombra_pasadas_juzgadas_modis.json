@@ -56,6 +56,17 @@
    "quien": "Nicolás Mendoza (S208, «SI, hace todo lo que recomiendes», 2026-12-02)",
    "fecha_decision": "2026-12-02",
    "evidencia": "issue #1166 y experiments/_s208_l1b_chillan/INFORME.md (sonda L1B pre-registrada, run 46748389633): fila de la tabla latest.php 8,17 MW a 1,41 km; Aqua de día (17:50 en Chile), celda decisiva al 77 % del umbral contextual diurno; ninguna diferencia de insumo (versión del gránulo, grilla, geolocalización, banda MIR) la recupera sin apagar alertas compartidas"
+  },
+  {
+   "volcano": "NevadosDeChillan",
+   "sensor": "MODIS",
+   "fecha_utc": "2026-12-06 21:20",
+   "vrp_mirova_mw": 8.14,
+   "protegida": true,
+   "decision": "alerta marginal de MIROVA no reproducible (pasada diurna): no revertir ni cambiar el detector",
+   "quien": "Nicolás Mendoza (S216, decisión 5 del bloque de arranque S216: aceptarla como pérdida marginal, igual que las 3 de la decisión 2 del acta S213, 2026-12-09)",
+   "fecha_decision": "2026-12-09",
+   "evidencia": "issues #1216 y #1232 (diagnóstico de S215 en sus comentarios) y experiments/_s214_chillan_dia/INFORME.md (la clase): fila de la tabla latest.php 8,14 MW a 1,41 km (el OCR dice 8,0, piso truncado); Aqua de día (18:20 en Chile, cenit solar 62°); ningún píxel alertado; la celda decisiva (pase 1, zona 2, fila 26, col 24, la vecina al cráter de las 3 anteriores) supera el umbral de NTI pero no el de ETI y el .m exige los dos: NTI 1,060 y ETI 0,882 del umbral con el gránulo NRT, 1,105 y 0,919 con el Standard que está en main desde el 2026-12-08 01:12 UTC (diag_codigo_mirova del record en data/mirova_equivalent/NevadosDeChillan.json)"
   }
  ]
 }
