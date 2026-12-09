@@ -90,6 +90,10 @@ def correr(monkeypatch, tmp_path):
         monkeypatch.setattr(aa, "banco_ventana", lambda win: banco)
         monkeypatch.setattr(aa, "_coords_por_volcan", lambda: {"Villarrica": (-39.42, -71.94)})
         monkeypatch.setattr(aa, "es_pasada_diurna_descartada", lambda *a: False)
+        # S216 (verificador de #1254, D2): el escenario no tiene pasadas diurnas; el aviso del día de VIIRS sin records
+        # se prueba en tests/test_perfil_dia_viirs_s216.py. Sin esto, desde el 2026-12-11 (fin de la gracia) estas
+        # pruebas verían ese aviso con la fecha real.
+        monkeypatch.setattr(aa, "avisos_dia_viirs_sin_records", lambda *a, **k: [])
         monkeypatch.setattr(aa, "_csv_ultima_fecha", lambda p: HOY.isoformat())
         monkeypatch.setattr(aa, "OUTDIR", str(tmp_path))
         # S161: este escenario usa la fecha real y records de Suomi NPP; sin fijar la lista de ceses, desde

@@ -333,7 +333,8 @@ const Miniaturas = (() => {
         panel.appendChild(grilla);
         panel.appendChild(nodo("div", "mini-aviso",
           "Una anomalía puede deberse a incendios u otras fuentes no volcánicas. Una nube puede ocultarla o atenuarla. " +
-          "VIIRS: sólo pasadas de noche. MODIS: también de día (marcadas «de día»; el sol aclara la imagen sin que haya calor)."));
+          // S216 (D-10, verificador de #1254): VIIRS también de día. Texto anterior: «VIIRS: sólo pasadas de noche. MODIS: también de día (...)».
+          "MODIS y VIIRS: también pasadas de día en los 11 volcanes con MIROVA (marcadas «de día»; el sol aclara la imagen sin que haya calor)."));
       };
       dibujar();
     });

@@ -190,3 +190,106 @@ def test_el_dia_de_viirs_cuenta_solo_desde_la_frontera(monkeypatch):
     aa.fijar_inicio_dia_viirs(_utc("2026-01-01T00:00:00"))
     with patch.object(prof, "ENABLE_DAYTIME_VIIRS", False):   # con el flag apagado la frontera no abre nada
         assert aa.es_pasada_diurna_descartada("VIIRS375", lat, lon, _utc("2026-12-10T18:54:00")) is True
+
+
+def test_borde_la_pasada_en_el_instante_de_la_frontera_ya_cuenta(monkeypatch):
+    """Verificador de #1254 (mutante M10, `>=` por `>`): la pasada del primer record diurno es la frontera misma y
+    nos evalúa."""
+    from unittest.mock import patch
+    import pipeline.profile as prof
+    aa = _aa(monkeypatch)
+    lat, lon = aa._coords_por_volcan()["NevadosDeChillan"]
+    aa.fijar_inicio_dia_viirs(_utc("2026-12-10T18:54:00"))
+    with patch.object(prof, "ENABLE_DAYTIME_VIIRS", True):
+        assert aa.es_pasada_diurna_descartada("VIIRS375", lat, lon, _utc("2026-12-10T18:54:00")) is False
+        assert aa.es_pasada_diurna_descartada("VIIRS375", lat, lon, _utc("2026-12-10T18:53:00")) is True
+
+
+# ── verificador de #1254, D2 (zombi A87): con el día de VIIRS encendido, una ventana sin ningún record VIIRS diurno
+# se avisa; si no, la frontera queda en None y todo el VIIRS diurno de MIROVA se descarta en silencio. ──────────────
+
+def _recs_chillan(*filas):
+    return {"NevadosDeChillan": [{"sensor": s, "datetime_utc": f} for s, f in filas]}
+
+
+def test_aviso_dia_viirs_sin_records_por_sensor(monkeypatch):
+    from datetime import date
+    aa = _aa(monkeypatch)
+    coords = {"NevadosDeChillan": aa._coords_por_volcan()["NevadosDeChillan"]}
+    win, hoy, desde = ("2026-11-20", "2026-12-20"), date(2026, 12, 20), date(2026, 12, 9)
+    solo_noche = _recs_chillan(("VIIRS_NOAA20", "2026-12-15 05:00"), ("VIIRS_NOAA20_750", "2026-12-15 05:00"))
+    av = aa.avisos_dia_viirs_sin_records(solo_noche, win, hoy, coords, flag=True, desde=desde)
+    assert len(av) == 2 and any("VIIRS375" in a for a in av) and any("VIIRS750" in a for a in av), av
+    # con un record diurno de 375 (18:30 UTC en Chillán es de día), sólo queda el aviso de 750
+    con_375 = _recs_chillan(("VIIRS_NOAA20", "2026-12-15 18:30"), ("VIIRS_NOAA20_750", "2026-12-15 05:00"))
+    av = aa.avisos_dia_viirs_sin_records(con_375, win, hoy, coords, flag=True, desde=desde)
+    assert len(av) == 1 and "VIIRS750" in av[0], av
+    # un record diurno FUERA de la ventana no cuenta
+    fuera = _recs_chillan(("VIIRS_NOAA20", "2026-11-01 18:30"), ("VIIRS_NOAA20_750", "2026-11-01 18:30"))
+    assert len(aa.avisos_dia_viirs_sin_records(fuera, win, hoy, coords, flag=True, desde=desde)) == 2
+    # con los dos sensores con día, nada
+    ambos = _recs_chillan(("VIIRS_NOAA20", "2026-12-15 18:30"), ("VIIRS_NOAA21_750", "2026-12-16 18:10"))
+    assert aa.avisos_dia_viirs_sin_records(ambos, win, hoy, coords, flag=True, desde=desde) == []
+    # flag apagado: nada que vigilar
+    assert aa.avisos_dia_viirs_sin_records(solo_noche, win, hoy, coords, flag=False, desde=desde) == []
+    # los dos primeros días desde el encendido son de gracia (el NRT todavía no corrió); al tercero ya avisa
+    assert aa.avisos_dia_viirs_sin_records(solo_noche, win, date(2026, 12, 10), coords, flag=True, desde=desde) == []
+    assert len(aa.avisos_dia_viirs_sin_records(solo_noche, win, date(2026, 12, 11), coords, flag=True,
+                                               desde=desde)) == 2
+
+
+def test_el_aviso_entra_a_la_cobertura_del_audit():
+    """main() lo suma a los avisos de cobertura (degradan el veredicto, como la cola sin datos)."""
+    import inspect
+    sys.path.insert(0, str(ROOT))
+    import scripts.auto_audit_weekly as aa
+    src = inspect.getsource(aa.main)
+    assert "cobertura_avisos.extend(avisos_dia_viirs_sin_records(records_por_volcan, win, today" in src
+
+
+# ── verificador de #1254, D1: ningún texto que el operador lee en el tablero dice que VIIRS es sólo nocturno ─────────
+import re as _re
+
+_FALSO_NOCTURNO = _re.compile(r"VIIRS[^.\n]{0,40}\b(?:sólo|solo)\s+(?:de noche|pasadas de noche|nocturn)"
+                              r"|r[ée]plica es s[óo]lo nocturna|VIIRS sigue s[óo]lo de", _re.IGNORECASE)
+
+
+def _lineas_visibles(texto):
+    """Líneas del archivo sin los comentarios de código (`//`, `<!-- -->`, `*`), que pueden citar el texto anterior
+    (marcas A113)."""
+    texto = _re.sub(r"<!--.*?-->", "", texto, flags=_re.DOTALL)
+    for n, l in enumerate(texto.splitlines(), 1):
+        s = l.strip()
+        if s.startswith(("//", "*", "/*")):
+            continue
+        yield n, _re.sub(r"\s//\s.*$", "", l)
+
+
+def _hallazgos():
+    out = []
+    for f in sorted((ROOT / "frontend").glob("*.htm*")) + sorted((ROOT / "frontend").glob("*.js")):
+        for n, l in _lineas_visibles(f.read_text(encoding="utf-8")):
+            if _FALSO_NOCTURNO.search(l):
+                out.append(f"{f.name}:{n}: {l.strip()[:120]}")
+    return out
+
+
+def test_ningun_texto_visible_del_tablero_dice_viirs_solo_de_noche():
+    assert _hallazgos() == []
+
+
+def test_control_el_guard_ve_las_frases_viejas_y_no_los_comentarios():
+    for frase in ("VIIRS: sólo pasadas de noche. MODIS: también de día", "(VIIRS sigue sólo de\n  noche)",
+                  "nuestra réplica es sólo nocturna; disco lleno", "así que VIIRS se procesa sólo de noche"):
+        assert any(_FALSO_NOCTURNO.search(l) for _, l in _lineas_visibles(frase)), frase
+    assert not any(_FALSO_NOCTURNO.search(l) for _, l in _lineas_visibles("// VIIRS sigue sólo de noche\n"
+                                                                            "<!-- VIIRS: sólo pasadas de noche -->"))
+
+
+def test_la_ayuda_no_fija_el_dia_de_viirs_al_9_dic():
+    """Verificador de #1254, D3: el NRT rellena 7 días hacia atrás al encender, así que los records VIIRS diurnos
+    empiezan antes del 9 dic; la ayuda no puede decir «desde el 9 dic»."""
+    src = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+    i = src.index("<li><b>El día.</b>")
+    li = src[i:src.index("</li>", i)]
+    assert "VIIRS desde el 9 dic" not in li and "7 días anteriores" in li, li

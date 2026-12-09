@@ -491,6 +491,52 @@ def es_pasada_diurna_descartada(bucket, lat, lon, dt_utc) -> bool:
     return _reject_daytime(sensor, elev, dia_modis, enable_daytime_viirs=dia_viirs)
 
 
+# S216 (verificador de #1254, D2; zombi A87). POR QUÉ: con la frontera de arriba, si el día de VIIRS está encendido pero
+# el NRT no guarda ningún record VIIRS diurno (un filtro que se cierra, una compuerta que vuelve a rechazar), la frontera
+# queda en None y todo el VIIRS diurno de MIROVA se descarta sin evaluar: el audit saldría en verde mirando sólo la noche
+# y nadie se enteraría. Con el flag encendido, cada sensor VIIRS (375 y 750, aparte: comparten flag y frontera, y uno
+# mudo se taparía con el otro) tiene que tener al menos un record diurno en la ventana. Los primeros días desde la fecha
+# de encendido (scripts/corte_dia_barrido.py, DIA_DESDE) son de gracia: el NRT todavía no corrió. Sin fecha registrada
+# no hay gracia. Va como aviso de cobertura (degrada el veredicto, como la cola sin datos): no miramos lo que decimos
+# mirar. Prueba: tests/test_perfil_dia_viirs_s216.py.
+GRACIA_DIA_VIIRS_DIAS = 2
+
+
+def avisos_dia_viirs_sin_records(records_por_volcan, win, hoy, coords=None, flag=None, desde=None):
+    """Avisos (lista de textos) por cada sensor VIIRS sin ningún record diurno en la ventana `win` con el día encendido.
+
+    `flag` y `desde` por defecto salen del perfil activo y de scripts/corte_dia_barrido.py; `hoy` es una fecha."""
+    from pipeline import profile as _perfil
+    flag = flag_viirs_diurno() if flag is None else bool(flag)
+    if not flag:
+        return []
+    if desde is None:
+        import corte_dia_barrido as _corte
+        desde = _corte.DIA_DESDE.get((_perfil.PROFILE_NAME, "VIIRS"))
+    if desde is not None and hoy < desde + timedelta(days=GRACIA_DIA_VIIRS_DIAS):
+        return []
+    coords = coords if coords is not None else _coords_por_volcan()
+    n = {"VIIRS375": 0, "VIIRS750": 0}
+    for vol, recs in (records_por_volcan or {}).items():
+        if vol not in coords:
+            continue
+        lat, lon = coords[vol]
+        for r in recs or []:
+            sensor = str(r.get("sensor") or "")
+            fecha = str(r.get("datetime_utc") or "")
+            if not sensor.startswith("VIIRS") or not (win[0] <= fecha[:10] <= win[1]):
+                continue
+            try:
+                dt = datetime.strptime(fecha, "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc)
+            except ValueError:
+                continue
+            if _solar_elevation(lat, lon, dt) > 0:
+                n["VIIRS750" if sensor.endswith("_750") else "VIIRS375"] += 1
+    return [f"día de VIIRS encendido (desde {desde}) y {b} sin ningún record diurno en la ventana {win[0]} a {win[1]}: "
+            "el VIIRS diurno de MIROVA se descarta sin evaluar; revisar que el NRT procese y guarde las pasadas diurnas"
+            for b, k in sorted(n.items()) if k == 0]
+
+
 def _coords_por_volcan():
     with open(VOLCANOES_YAML, encoding="utf-8") as fh:
         return {v["name"]: (v["lat"], v["lon"])
@@ -1849,6 +1895,8 @@ def main():
                                 "VIIRS puede estar mezclando noches con y sin una plataforma retirada")
     if protegidas:
         cobertura_avisos.extend(avisos_protegidas_sin_record(protegidas, vigente, via_modis))
+    # S216 (verificador de #1254, D2): el día de VIIRS encendido sin records diurnos es una ceguera, no un verde.
+    cobertura_avisos.extend(avisos_dia_viirs_sin_records(records_por_volcan, win, today, coords))
 
     cobertura = {
         "cobertura_propia_pct": cobertura_pct,

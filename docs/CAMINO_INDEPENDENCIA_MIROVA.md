@@ -174,7 +174,8 @@ por volcán y por sensor, y tiene que seguir siendo cierto después del cambio.
      fecha.
   2. **El día.** El criterio vigente es sólo nocturno (#1082). MIROVA sí publica alertas diurnas: el issue #813 cuenta
      94 pasadas diurnas con alerta protegida contra 346 nocturnas (40 contra 232 tras A119). La producción procesa MODIS
-     de día recién con #1090 (abierto); VIIRS sigue de noche (decisión 2 del bloque S194). ⚠️ S196: #1090 está mergeado
+     de día recién con #1090 (abierto); VIIRS sigue de noche (decisión 2 del bloque S194; ⚠️ S216, A113: VIIRS se abre
+     de día por decisión de Nicolás del 2026-12-09, D-10). ⚠️ S196: #1090 está mergeado
      (2026-11-22, ficha v1.71) y la comparación diaria ya mide el día de MODIS aparte (arriba); con un solo día-satélite
      con alerta en ocho días, el día de MODIS todavía no tiene muestra para decir nada de recall. VIIRS de día sigue
      cerrado y sin medir en la comparación.
@@ -301,7 +302,7 @@ Hasta cinco debilidades reales; cada una con su evidencia o marcada SOSPECHA.
 
 5. **El criterio vigente es sólo nocturno y MIROVA publica de día.** #813 cuenta 94 pasadas diurnas con alerta
    protegida contra 346 nocturnas; la producción recién abre el día en MODIS (#1090, abierto) y VIIRS sigue cerrado de
-   día. **Qué lo haría fracasar:** en la marcha blanca el operador ve una alerta diurna de MIROVA que VRP Chile no
+   día (⚠️ S216, A113: ya no; VIIRS se procesa de día desde la decisión de Nicolás del 2026-12-09, D-10). **Qué lo haría fracasar:** en la marcha blanca el operador ve una alerta diurna de MIROVA que VRP Chile no
    tiene, y eso cuenta como la falla que E1 no tolera. El A/B diurno dejó la decisión a Nicolás (bloque S194 §a).
    ⚠️ S196: el día de MODIS ya está en producción (#1090) y medido aparte en la comparación diaria (E3): 1 de 1 alertas
    diurnas de MIROVA publicada y ninguna falsa alarma en 146 días-satélite tranquilos, en ocho días. La debilidad sigue

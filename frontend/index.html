@@ -461,7 +461,7 @@
         diluye en el promedio del píxel. Para eso el canal correcto es el SWIR de alta
         resolución (Sentinel-2 a 20 m, Landsat a 30 m), que este sistema no usa.</li>
         <li><b>El día.</b> De día el canal MIR suma reflejo solar (nubes, nieve, salares), y aun así MIROVA mira de día.
-        MODIS y VIIRS se procesan también de día en los 11 volcanes con MIROVA (MODIS desde el 21 nov 2026 y VIIRS desde el 9 dic 2026; en los <span class="n-preliminares">42</span> preliminares, sólo de noche): esas pasadas se
+        MODIS y VIIRS se procesan también de día en los 11 volcanes con MIROVA (MODIS desde noviembre de 2026 y VIIRS desde diciembre de 2026: al encender cada uno, el NRT procesó también los 7 días anteriores; en los <span class="n-preliminares">42</span> preliminares, sólo de noche): esas pasadas se
         marcan con ☀ y van aparte de la serie nocturna, porque una detección diurna puede ser
         reflejo y no calor. Fuera de esas pasadas diurnas, entre la última pasada de una
         noche y la primera de la siguiente no hay observación, y la frescura del monitoreo se
@@ -3691,7 +3691,7 @@ function renderDetail() {
       // ⚠️ S216 (A113): VIIRS también de día. Texto anterior: «(sólo MODIS; VIIRS se procesa sólo de noche)».
       ? " (disco lleno = tabla, hueco = OCR) · ☀ con un cuadrado al centro = pasada diurna NUESTRA (MODIS o VIIRS), " +
         "aparte de las barras, que son de la noche."
-      : " (nuestra réplica es sólo nocturna; disco lleno = tabla, hueco = OCR).");
+      : " (sin pasadas diurnas nuestras en este período; disco lleno = tabla, hueco = OCR).");   // S216: antes «nuestra réplica es sólo nocturna»
   vrpPanel.appendChild(mirovaNota);
   chartsGrid.appendChild(vrpPanel);
 

@@ -12,7 +12,8 @@
 #                 estándar (el NRT no instala Pillow).
 # Datos entrada : Records del store del volcán y las miniaturas de la corrida. SIN datos personales.
 # Salida        : data/miniaturas/<Volcan>/<FAMILIA>/<AAAAMMDD_HHMM>_<SENSOR>.png y data/miniaturas/<Volcan>/indice.json
-# Limitaciones  : Sólo pasadas nocturnas (el fetch no baja las diurnas; MIROVA muestra ambas). Las pasadas que caen a K
+# Limitaciones  : Sólo pasadas nocturnas (el fetch no baja las diurnas; MIROVA muestra ambas; ⚠️ S193 y S216: ya no, el
+#                 NRT baja y guarda pasadas diurnas MODIS y VIIRS en los 11, marcadas por dayflag). Las pasadas que caen a K
 #                 no tienen grilla de MIROVA y quedan sin imagen (`sin_imagen: "detector_k"`).
 # Refs/datos    : docs/DISENO_MINIATURAS_POR_PASADA.md. Ficha: docs/FICHA_SDA_VRP_CHILE.md
 # ════════════════════════════════════════════════════════════════════
