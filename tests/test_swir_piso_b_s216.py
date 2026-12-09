@@ -99,10 +99,11 @@ def test_ec8_cociente_mediano_y_pixel_a_pixel_a_mano():
 
 
 def test_ec8_cociente_ignora_nir_no_positivo():
-    swir = np.array([2.0, 4.0, 5.0])
-    nir = np.array([1.0, 2.0, 0.0])
-    no_termico = np.array([True, True, True])
-    # El tercero tiene NIR 0: no entra (división indefinida). Mediana de 2 y 2 = 2.
+    swir = np.array([2.0, 4.0, 5.0, 5.0, 5.0])
+    nir = np.array([1.0, 2.0, 0.0, 0.0, 0.0])
+    no_termico = np.ones(5, dtype=bool)
+    # Los tres últimos tienen NIR 0: no entran (división indefinida; si entraran, la mediana sería infinita).
+    # Mediana de 2 y 2 = 2.
     assert pb.cociente_fondo(swir, nir, no_termico) == pytest.approx(2.0)
 
 
@@ -303,6 +304,14 @@ def test_sin_fondo_da_null_y_no_cero():
     assert "sin_fondo" in res["advertencias"]
 
 
+def test_sin_fondo_en_swir_sin_tir_se_avisa():
+    nir, swir1, swir2, _ = _escena_umbral()
+    res = pb.medir(_escena(nir, swir1, swir2, plataforma="Sentinel-2A", pixel_m=20.0), np.ones(nir.shape, bool))
+    assert res["tir"] is None
+    assert res["swir1"]["n_pix"] is None
+    assert "sin_fondo" in res["advertencias"]
+
+
 def test_sin_fondo_solo_en_tir_tambien_se_avisa():
     # SWIR con fondo; TIR con todo el fondo no finito: el TIR no se pudo medir.
     nir, swir1, swir2, cand = _escena_umbral()
@@ -475,11 +484,13 @@ def test_tir_fondo_excluye_nube():
 
 
 def test_tir_exceso_no_positivo_no_es_termico():
-    # Radiancia de la banda 10 muy baja: tras restar 0,29 y 0,19 la Ec. 32 da negativo en toda la caja. El fondo es
-    # uniforme (desvío 0) y el candidato igual al umbral, pero sin radiancia positiva no hay calor.
+    # Radiancia de la banda 10 muy baja: la Ec. 32 da negativo en toda la caja (fondo -5 y -3, media -4, desvío 1,
+    # umbral -2). El candidato A, con -1, pasa el umbral, pero sin radiancia positiva no hay calor.
     nir, swir1, swir2, cand = _escena_umbral()
-    tir = np.full(nir.shape, 0.3)
-    res = pb.medir(_escena(nir, swir1, swir2, tir=tir), cand)
+    r_term = _fondo_alterno(nir.shape, -4.0, 1.0)
+    r_term[0, 0] = -1.0
+    res = pb.medir(_escena(nir, swir1, swir2, tir=_tir_desde_termica(r_term)), cand)
+    assert res["tir"]["mu"] == pytest.approx(-4.0)
     assert res["tir"]["n_pix"] == 0
 
 
