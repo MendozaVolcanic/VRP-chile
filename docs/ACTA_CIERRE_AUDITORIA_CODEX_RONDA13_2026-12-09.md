@@ -1,6 +1,6 @@
 # Acta de la auditoría externa con Codex, ronda 13
 
-**Propuesta, no aprobada.** Escrita por S216 el 2026-12-09 a partir del pase ciego y la confrontación de Codex del
+**Aprobada por Nicolás el 2026-12-09 con todas las recomendaciones** (antes: «Propuesta, no aprobada»). Escrita por S216 el 2026-12-09 a partir del pase ciego y la confrontación de Codex del
 frente AA y del veredicto de su verificador Claude de contexto limpio. Como las rondas 10 a 12, la ronda 13 tuvo un solo
 frente y no hizo cierre informado aparte: esta acta lo reemplaza. Nicolás decide cada fila de la tabla «Acta»; hasta su
 sí, los hallazgos de esta ronda figuran como VIGENTES en `docs/ESTADO_HALLAZGOS_CODEX.md`.
@@ -111,7 +111,7 @@ Gravedad del verificador; entre paréntesis, la de Codex. Las líneas son las de
 
 ## Acta
 
-Propuesta para Nicolás. Ninguna decisión toca `pipeline/process_*.py`, `pipeline/store.py` ni
+Aprobada el 2026-12-09. Ninguna decisión toca `pipeline/process_*.py`, `pipeline/store.py` ni
 `pipeline/profiles/mirova_equivalent.yaml`: ninguna pide A45. Cada arreglo va en su propio PR con prueba que falla antes
 y verificador limpio con mutaciones. Los costos son estimaciones del tamaño del cambio, no mediciones.
 
