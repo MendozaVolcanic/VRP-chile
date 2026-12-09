@@ -71,4 +71,4 @@ def test_dice_donde_estan_los_pdf_y_que_no_se_versionan():
 
 def test_sin_guiones_largos_ni_medios():
     texto = _texto()
-    assert "—" not in texto and "–" not in texto
+    assert "\u2014" not in texto and "\u2013" not in texto
