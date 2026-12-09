@@ -224,8 +224,9 @@ def test_elegir_items_s2_una_tesela_por_toma_y_la_que_cubre_la_caja():
     from swir.lector_s2 import elegir_items
     lat, lon = LASCAR
     cands = [
-        # misma toma, dos teselas: la del borde deja la caja a medias
-        {"id_escena": "A_borde", "toma": "T1", "generacion": "2026-12-08T16:00:00Z",
+        # misma toma, dos teselas: la del borde deja la caja a medias; gana la entera aunque la del borde sea más
+        # nueva y su nombre ordene después
+        {"id_escena": "A_zborde", "toma": "T1", "generacion": "2026-12-08T16:00:09Z",
          "geometria": _poligono(lon - 0.01, lat - 1, lon + 1, lat + 1)},
         {"id_escena": "A_entera", "toma": "T1", "generacion": "2026-12-08T16:00:00Z",
          "geometria": _poligono(lon - 1, lat - 1, lon + 1, lat + 1)},
@@ -241,7 +242,7 @@ def test_elegir_items_s2_una_tesela_por_toma_y_la_que_cubre_la_caja():
     elegidos = elegir_items(cands, lat, lon, semilado_km=5)
     assert sorted(e["id_escena"] for e in elegidos) == ["A_entera", "B_nueva"]
     solo_borde = elegir_items(cands[:1], lat, lon, semilado_km=5)
-    assert [e["id_escena"] for e in solo_borde] == ["A_borde"] and solo_borde[0]["caja_completa"] is False
+    assert [e["id_escena"] for e in solo_borde] == ["A_zborde"] and solo_borde[0]["caja_completa"] is False
 
 
 def test_vecino_de_grilla_gruesa_60m_a_20m():
@@ -367,7 +368,7 @@ def test_describir_id_landsat():
         describir_id("LE07_L1TP_233076_20201201_20201210_02_T1")
 
 
-@pytest.mark.parametrize("usuario,token", [("", "abc"), ("persona", ""), (None, None), ("  ", "  ")])
+@pytest.mark.parametrize("usuario,token", [("", "abc"), ("persona", ""), (None, None), ("  ", "abc"), ("persona", " 	")])
 def test_credenciales_landsat_vacias_cortan_con_systemexit(monkeypatch, usuario, token):
     from swir.lector_landsat import credenciales
     for nombre, valor in (("USGS_USERNAME", usuario), ("USGS_M2M_TOKEN", token)):
