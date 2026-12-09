@@ -2128,6 +2128,11 @@ function rotuloPasadaSinPublicar(r) {
       "«última pasada»."
     : "La vía «código MIROVA» dejó esta escena sin medir (" +(r.diag_codigo_mirova.motivo_vacio || "motivo sin dato") + "). " +
       "No dice nada de la actividad y no cuenta como «última pasada»." };
+  // S216 (Codex R8FV-110; Nicolás, 2026-12-09: rótulo, sin cambiar potencia ni detección). Sin la MIR sobre el cráter (o
+  // con el barrido sin posición) la vía rellena el foco con vecinos fríos y la pasada sale 0 MW: no es «sin anomalía».
+  // Mismo orden que el gráfico de evolución (todasPasadasEvol: «no_medido» antes de «no_publicada» y de «nada»).
+  const cnm = typeof CraterNoMedido !== "undefined" ? CraterNoMedido.craterNoMedido(r) : null;
+  if (cnm && CraterNoMedido.esNoMedido(cnm)) return { texto: "cráter no medido", sinDato: false, title: CraterNoMedido.tituloCrater(cnm) };
   // Verificador S180: una pasada con píxeles anómalos que no se publican (lejana con «Solo cráter», descartada por el
   // pipeline o artefacto térmico) no es «sin anomalía»; se rotula aparte para que no se lea como cielo limpio.
   if ((r.n_anomalous_pixels ?? 0) > 0 || isValidDetection(r)) return { texto: "anomalía no publicada", sinDato: false,
@@ -2544,17 +2549,18 @@ function marcaFondoNoEstimado(clase, r) {
   return host;
 }
 
-// Tarjeta: la pasada nocturna más reciente de las últimas 48 h con el cráter sin medir entero, si no es más vieja que la
+// Tarjeta: la pasada más reciente de las últimas 48 h con el cráter sin medir entero, si no es más vieja que la
 // detección que muestra la tarjeta. No exige detección: el caso peor es justamente el que sale «sin anomalía».
+// S216 (Codex R8FV-110): también la de día (era sólo nocturna); el texto dice el turno (CraterNoMedido.rotuloPasada).
 function avisoCraterTarjeta(clase, records, det) {
   if (typeof CraterNoMedido === "undefined") return null;
   const lc = CraterNoMedido.ultimaPasadaNoMedida(records, Date.now() - 48 * 3600000,
-    r => r._diurna !== true && isSensorVisible(r), parseUtcMs);
+    r => isSensorVisible(r), parseUtcMs);
   if (!lc || (det && det.rec !== lc.rec && det.ts > lc.t)) return null;
   const host = el("div", clase);
-  host.textContent = CraterNoMedido.SIMBOLO + " Pasada del " + fmtLocalCL(lc.rec.datetime_utc.slice(0, 16)) + ", " +   // A-315: hora de Chile como el resto de la tarjeta; la UTC va en el title
+  host.textContent = CraterNoMedido.SIMBOLO + " " + CraterNoMedido.rotuloPasada(lc.rec) + fmtLocalCL(lc.rec.datetime_utc.slice(0, 16)) + ", " +   // A-315: hora de Chile como el resto de la tarjeta; la UTC va en el title
     (lc.rec.sensor || "sensor sin dato") + ": " + CraterNoMedido.textoCrater(lc.m);
-  host.title = "Pasada del " + lc.rec.datetime_utc.slice(0, 16) + " UTC. " + CraterNoMedido.tituloCrater(lc.m);
+  host.title = CraterNoMedido.rotuloPasada(lc.rec) + lc.rec.datetime_utc.slice(0, 16) + " UTC. " + CraterNoMedido.tituloCrater(lc.m);
   return host;
 }
 
