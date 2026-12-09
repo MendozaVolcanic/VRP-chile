@@ -59,8 +59,12 @@ def test_control_es_produccion_y_diurno_difiere_solo_en_los_dos_flags_del_dia():
     # ⚠️ S216 (A113; D-10, #813, decisión de Nicolás del 2026-12-09): producción enciende también el día de VIIRS y el
     # control lo declara apagado, así que difieren en los dos flags del día. Texto original: control = producción menos
     # el día de MODIS, con `prod["ENABLE_DAYTIME_VIIRS"] == c["ENABLE_DAYTIME_VIIRS"] == "False"`.
-    assert _distintos(prod, c) == {"PROFILE_NAME", "DATA_SUBDIR", "ENABLE_DAYTIME_MODIS", "ENABLE_DAYTIME_VIIRS"}, \
-        sorted(_distintos(prod, c))
+    # ⚠️ S216 (A113; decisión 6 del acta S213, Nicolás 2026-12-09): producción mide la clase cumbre o lejana desde
+    # (X0, Y0) sólo hacia adelante; este brazo ya medido lo declara apagado (A117), así que también difiere ahí. Texto
+    # anterior: {"PROFILE_NAME", "DATA_SUBDIR", "ENABLE_DAYTIME_MODIS"}. (Unión de #1251 y #1254 al mergear.)
+    assert _distintos(prod, c) == {"PROFILE_NAME", "DATA_SUBDIR", "ENABLE_DAYTIME_MODIS", "ENABLE_DAYTIME_VIIRS",
+                                   "ENABLE_VIA_CLASE_DESDE_CENTRO_GRILLA"}, sorted(_distintos(prod, c))
+    assert (prod["ENABLE_VIA_CLASE_DESDE_CENTRO_GRILLA"], c["ENABLE_VIA_CLASE_DESDE_CENTRO_GRILLA"]) == ("True", "False")
     assert (prod["ENABLE_DAYTIME_MODIS"], c["ENABLE_DAYTIME_MODIS"]) == ("True", "False")
     assert (prod["ENABLE_DAYTIME_VIIRS"], c["ENABLE_DAYTIME_VIIRS"]) == ("True", "False")
     assert _distintos(c, d) == {"PROFILE_NAME", "DATA_SUBDIR", "ENABLE_DAYTIME_VIIRS", "ENABLE_DAYTIME_MODIS"}, \

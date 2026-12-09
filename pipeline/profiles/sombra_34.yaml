@@ -37,6 +37,9 @@ description: >
   y MODIS encendidas, en carpeta propia; el tablero la publica desde la ficha v1.26.
 
 thresholds:
+  # S216 (decision 6): sin efecto en los 34 (no tienen inner_radius_km y la via no cambia el origen sin radio);
+  # declarado en false igual que sombra_codigo_mirova, del que este perfil es copia (tests/test_sombra_34_s172.py).
+  enable_via_clase_desde_centro_grilla: false
   enable_v750_codigo_mirova: true
   enable_v375_codigo_mirova: true
   enable_modis_codigo_mirova: true

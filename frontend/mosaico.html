@@ -259,14 +259,20 @@ function getLevel(vrp) {
 // anomalía» desde S180; esta función es ese mismo criterio, compartido por la tarjeta y la barra de index y por mosaico.
 // «Sin datos» queda para cuando no hay ninguna pasada medida (una escena con motivo_vacio no lo es, S183). Mismo nivel y
 // color: sólo cambia el rótulo. Guard: tests/test_tablero_f5_codex_s192.py
-function rotuloNivel(level, ultimaPasada) {
-  return level.key === "nd" && ultimaPasada && Date.now() - parseUtcMs(ultimaPasada) <= 48 * 3600000 ? "Sin anomalía" : level.label;   // S207 (R7FT-110): pasada de las últimas 48 h, espejo de index.html
+// S207 (R7FT-110): pasada de las últimas 48 h, espejo de index.html. S216 (R8FV-110): «Sin anomalía» exige una pasada de
+// 48 h que midió el cráter (ultimaConCrater); si no, «Cráter no medido». Sin el tercer argumento, el criterio de antes.
+function rotuloNivel(level, ultimaPasada, ultimaConCrater) {
+  const en48 = t => !!t && Date.now() - parseUtcMs(t) <= 48 * 3600000;
+  if (level.key !== "nd" || !en48(ultimaPasada)) return level.label;
+  return ultimaConCrater === undefined || en48(ultimaConCrater) ? "Sin anomalía" : "Cráter no medido";
 }
 // Última pasada medida: espejo de lastEventTime de index.html (S183: una escena sin datos no es pasada).
-function lastEventTime(records) {
+// conCrater (S216, R8FV-110): sólo las pasadas que midieron el cráter entero; espejo de index.html.
+function lastEventTime(records, conCrater = false) {
   let latest = null;
   for (const r of records || []) {
     if (r && r.diag_codigo_mirova && r.diag_codigo_mirova.motivo_vacio) continue;
+    if (conCrater && typeof CraterNoMedido !== "undefined" && CraterNoMedido.esNoMedido(CraterNoMedido.craterNoMedido(r))) continue;
     if (r && r._diurna === true) continue;   // S193: la última pasada de la frescura es nocturna (espejo de index.html)
     if (!latest || r.datetime_utc > latest) latest = r.datetime_utc;
   }
@@ -794,6 +800,19 @@ function etiquetaDiaSparkline(v, observado, noMedido, sat, sinFondo) {
                   : "sin pasadas medidas";
 }
 
+// Aviso «cráter no medido» de la tarjeta (S194; espejo de avisoCraterTarjeta de index.html): la pasada más reciente de
+// las últimas 48 h con el cráter sin medir entero o la MIR saturada, si no es más vieja que la detección de la tarjeta.
+// S216 (Codex R8FV-110; Nicolás, 2026-12-09): también la de día, que era la que quedaba sin aviso (MODIS de día con las
+// bandas 22 y 21 perdidas en el foco sale 0 MW). Mosaico no tiene toggle de sensores. {texto, title} o null.
+function avisoCraterMosaico(records, latestRec, latestTs) {
+  if (typeof CraterNoMedido === "undefined") return null;
+  const lnm = CraterNoMedido.ultimaPasadaNoMedida(records, Date.now() - 48 * 3600000, null, parseUtcMs);
+  if (!lnm || (latestRec && latestRec !== lnm.rec && parseUtcMs(latestTs) > lnm.t)) return null;
+  return { title: CraterNoMedido.tituloCrater(lnm.m),
+           texto: CraterNoMedido.SIMBOLO + " " + CraterNoMedido.rotuloPasada(lnm.rec) + lnm.rec.datetime_utc.slice(0, 16) +
+             " UTC (" + (lnm.rec.sensor || "sensor sin dato") + "): " + CraterNoMedido.textoCrater(lnm.m) };
+}
+
 function renderSparkline(canvas, sparkData, level) {
   // Color barras según nivel actual (último valor>0 o max). Bajo = mute.
   const maxV = Math.max(0, ...sparkData.values.filter(v => v != null));
@@ -928,7 +947,7 @@ function renderMosaico() {
         el("span", { className: "mc-vrp lvl-" + level.key, textContent: fmtVRP(vrp48) }),
         el("span", { className: "mc-vrp-unit", textContent: vrp48 > 0 ? " MW · " + sensorTxt + " · 48 h" : "" }),
       ]),
-      el("span", { className: "mc-level " + level.cls, textContent: rotuloNivel(level, lastEventTime(records)) }),   // S192 (F5-101)
+      el("span", { className: "mc-level " + level.cls, textContent: rotuloNivel(level, lastEventTime(records), lastEventTime(records, true)) }),   // S192 (F5-101)
     ]);
     card.appendChild(metrics);
     if (d && d.falla) card.appendChild(el("div", { className: "mc-falla-carga", title: TXT_FALLA_CARGA, textContent: "⚠ " + textoFallaCarga(d.falla) }));   // R4FEF-109
@@ -964,16 +983,11 @@ function renderMosaico() {
       card.appendChild(el("div", { className: "mc-calor-cumbre", title: CumbreTablero.tituloCumbre(lc.m, lc.rec, v.inner_radius_km),
         textContent: "◉ Pasada lejana del " + lc.rec.datetime_utc.slice(0, 16) + " UTC: " + CumbreTablero.textoCumbre(lc.m) }));
     }
-    // S194 (Codex C1-102 y C1-V202): pasada nocturna de las últimas 48 h con el cráter sin medir entero (MIR sin dato,
+    // S194 (Codex C1-102 y C1-V202): pasada (de noche o, desde S216, de día) de las últimas 48 h con el cráter sin medir entero (MIR sin dato,
     // barrido sin posición) o con la MIR saturada (frontend/crater_no_medido.js; igual que la tarjeta de index.html), si
     // no es más vieja que la detección de la tarjeta. No exige detección: el caso peor sale «sin anomalía». Sólo avisa.
-    const lnm = typeof CraterNoMedido === "undefined" ? null : CraterNoMedido.ultimaPasadaNoMedida(records,
-      Date.now() - 48 * 3600000, r => r._diurna !== true, parseUtcMs);   // nocturna; mosaico no tiene toggle de sensores
-    if (lnm && !(latestRec && latestRec !== lnm.rec && parseUtcMs(latestTs) > lnm.t)) {
-      card.appendChild(el("div", { className: "mc-crater-no-medido", title: CraterNoMedido.tituloCrater(lnm.m),
-        textContent: CraterNoMedido.SIMBOLO + " Pasada del " + lnm.rec.datetime_utc.slice(0, 16) + " UTC (" +
-          (lnm.rec.sensor || "sensor sin dato") + "): " + CraterNoMedido.textoCrater(lnm.m) }));
-    }
+    const anm = avisoCraterMosaico(records, latestRec, latestTs);   // S216 (R8FV-110): también la pasada de día
+    if (anm) card.appendChild(el("div", { className: "mc-crater-no-medido", title: anm.title, textContent: anm.texto }));
     // R3F3-V101 (Codex ronda 3): la detección de la tarjeta suma alertados sin fondo estimado (frontend/crater_no_medido.js;
     // igual que la tarjeta de index.html): la potencia de arriba puede estar sobreestimada. Sólo avisa.
     const lfe = latestRec && typeof CraterNoMedido !== "undefined" ? CraterNoMedido.fondoNoEstimado(latestRec) : null;

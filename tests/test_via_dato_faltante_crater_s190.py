@@ -173,8 +173,17 @@ def test_granulo_sano_da_marcas_en_cero(familia):
 
 
 @pytest.mark.parametrize("familia", FAMILIAS)
-def test_granulo_sano_record_identico_al_de_antes(familia):
-    """Regla dura del paso A: ninguna detección, potencia, posición ni campo existente cambia; sólo se agregan claves."""
+def test_granulo_sano_record_identico_al_de_antes(familia, monkeypatch):
+    """Regla dura del paso A: ninguna detección, potencia, posición ni campo existente cambia; sólo se agregan claves.
+
+    S216 (decisión 6 del acta S213): con el flag enable_via_clase_desde_centro_grilla encendido en producción el record
+    trae campos nuevos (origen_dist_clase, centroid_dist_vent_km, dist_clase_km por píxel) y la clase mide desde (X0, Y0).
+    El gránulo de esta prueba está centrado en (-39,42; -71,93), que coincide con (X0, Y0) de Villarrica a 1 m: no
+    ejercita separación entre los dos orígenes (eso lo hace tests/test_via_clase_desde_centro_grilla_s216.py en
+    Tupungatito). Aquí se compara con el flag apagado, que es el record de siempre bit a bit: lo que esta prueba vigila son
+    las marcas de dato faltante, no el origen de la distancia."""
+    from pipeline import profile as _perfil
+    monkeypatch.setattr(_perfil, "ENABLE_VIA_CLASE_DESDE_CENTRO_GRILLA", False)
     esperado = json.loads(GOLDEN.read_text(encoding="utf-8"))[familia]
     rec = _sin_claves_nuevas(_correr(_granulo(familia), familia))
     for clave, (antes, ahora) in CAMBIOS_A_PROPOSITO.get(familia, {}).items():

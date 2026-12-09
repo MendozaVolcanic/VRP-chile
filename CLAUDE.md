@@ -284,7 +284,8 @@ del snapshot; investigaciones paralelas → `dispatching-parallel-agents`; estad
   `tests/test_guard_declarado_vs_efectivo_s131.py::test_g4_pusher_push_main_o_retry`.
 - Geofencing por volcán (`max_hotspot_dist_km`). Refs del scraper son NRT: https://github.com/MendozaVolcanic/Mirova-v1
 - Frontend: el gráfico lee `primary_cluster.vrp_mw` (`vrpTablero` → `mirovaEqVrpDisplay` → `mirovaEqVrp`), o el
-  núcleo F5 en records K; `r.vrp_mw` sólo sin `primary_cluster`; nunca `vrp_mir_mw`.
+  núcleo F5 en records K; sin `primary_cluster`, `r.vrp_mw ?? r.vrp_mir_mw ?? 0` en las tres copias: `vrp_mir_mw` sólo
+  si falta `vrp_mw` (0 de 304.828 records hoy, S216). `isValidDetection` no tiene respaldo a `vrp_mir_mw`.
 - earthaccess: `g["umm"]["TemporalExtent"]["RangeDateTime"]["BeginningDateTime"]`.
 - `workflow_dispatch` sólo con el yml en `main`. **Norway Problem (A43)**: quotear `"on":`; verificar con
   `python -c "import yaml; print(list(yaml.safe_load(open(<path>)).keys()))"`.

@@ -815,10 +815,14 @@ function computeStats(jsonData, mirovaForVolc, volcanoName) {
     // S194: pasadas lejanas del período con alertados también en la cumbre (frontend/cumbre.js); sólo para avisar.
     lejanas_cumbre: jsonData && typeof CumbreTablero !== "undefined"
       ? recs.filter(r => r._diurna !== true && isValidDetection(r) && CumbreTablero.calorEnCumbre(r, INNER_RADIUS_KM[volcanoName])).length : null,
-    // S194 (Codex C1-102 y C1-V202): pasadas nocturnas del período con el cráter sin medir entero o la MIR saturada
+    // S194 (Codex C1-102 y C1-V202): pasadas del período con el cráter sin medir entero o la MIR saturada
     // (frontend/crater_no_medido.js). Una escena que la vía no midió (motivo_vacio) no es pasada (S183) y no cuenta.
+    // S216 (Codex R8FV-110; Nicolás, 2026-12-09): cuenta también las de día (era sólo nocturna; el caso de Codex es MODIS
+    // de día con las bandas 22 y 21 perdidas en el foco, 0 MW) y dice cuántas son de día en crater_no_medido_dia.
     crater_no_medido: jsonData && typeof CraterNoMedido !== "undefined"
-      ? recs.filter(r => r._diurna !== true && !(r.diag_codigo_mirova && r.diag_codigo_mirova.motivo_vacio) && CraterNoMedido.craterNoMedido(r)).length : null,
+      ? recs.filter(r => !(r.diag_codigo_mirova && r.diag_codigo_mirova.motivo_vacio) && CraterNoMedido.craterNoMedido(r)).length : null,
+    crater_no_medido_dia: jsonData && typeof CraterNoMedido !== "undefined"
+      ? recs.filter(r => r._diurna === true && !(r.diag_codigo_mirova && r.diag_codigo_mirova.motivo_vacio) && CraterNoMedido.craterNoMedido(r)).length : null,
     // R3F3-V101 (Codex ronda 3): pasadas nocturnas del período cuya potencia suma alertados sin fondo estimado
     // (CraterNoMedido.fondoNoEstimado, que ya salta la escena no medida).
     fondo_no_estimado: jsonData && typeof CraterNoMedido !== "undefined"
@@ -968,8 +972,9 @@ function renderCard(volc, jsonData, mirovaForVolc) {
   if (stats.crater_no_medido) {   // S194: esta vista no tiene lista de pasadas; el detalle está en la página del volcán
     const sN = el("span", "crater-no-medido");
     sN.textContent = " (" + CraterNoMedido.SIMBOLO + " " + stats.crater_no_medido + (stats.crater_no_medido === 1 ? " pasada" : " pasadas") +
+      (stats.crater_no_medido_dia ? ", " + stats.crater_no_medido_dia + " de día," : "") +   // S216 (R8FV-110)
       " con el cráter sin medir entero o la MIR saturada)";
-    sN.title = "Pasadas nocturnas del período en que el infrarrojo medio (MIR, la banda que ve el calor) llegó sin dato " +
+    sN.title = "Pasadas del período (de noche o de día) en que el infrarrojo medio (MIR, la banda que ve el calor) llegó sin dato " +
       "sobre el cráter, el barrido que lo cruza llegó sin posición, o la MIR llegó saturada. Sin dato, la pasada puede salir " +
       "«sin anomalía» o con sólo una parte de la potencia aunque haya un foco: no es lo mismo que un cráter frío. Saturada, " +
       "la potencia de esos píxeles es un mínimo. Míralas en la tabla de pasadas de la página del volcán. Sólo avisa: no " +
