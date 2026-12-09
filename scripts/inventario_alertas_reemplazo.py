@@ -6,7 +6,9 @@
 #                  predicado del tablero (isValidDetection, isSummitDetection, filtros de artefacto y magnitud mostrada)
 #                  ejecutado con node desde frontend/index.html, el mismo que usa scripts/banco_paridad.py. Si un
 #                  record publicado antes queda sin publicar o desaparece, y no está en la lista de explicaciones,
-#                  el reemplazo se bloquea (salida 1) y se lista la pérdida al operador.
+#                  el reemplazo se bloquea (salida 1) y se lista la pérdida al operador. Si no puede leer el antes o
+#                  el después (carpeta del antes inexistente, JSON ilegible o sin una lista `records` de records), sale
+#                  con 2 y no da «0 pérdidas»: no pudo mirar (S216, R12FZ-101 y 112 de la ronda 12 de Codex).
 # Datos entrada  : los JSON de data/mirova_equivalent/, data/historia_34/ y data/sombra_34/ (o las carpetas pedidas),
 #                  antes y después; docs/alertas_perdidas_explicadas.json.
 # Salida         : inventario en pantalla, en el resumen del job de GitHub y, si se pide, en un JSON. No escribe datos.
@@ -26,8 +28,13 @@ entrada en docs/alertas_perdidas_explicadas.json (volcán, sensor, datetime_utc 
 alguna, sale con 1 y el workflow no empuja. Una alerta nueva (antes no y ahora sí) se lista, pero no bloquea.
 
 PREFILTRO. El tablero no publica un record sin magnitud: sólo pasan por node los records con algún VRP positivo
-(vrp_mw, primary_cluster.vrp_mw, f5_core_vrp_mw o la suma de anomaly_pixels). Un record sin magnitud cuenta como no
-publicado sin llamar a node.
+(vrp_mw, vrp_mir_mw, primary_cluster.vrp_mw, f5_core_vrp_mw o la suma de anomaly_pixels). Un record sin magnitud
+cuenta como no publicado sin llamar a node.
+
+NO PUDE MIRAR NO ES VERDE (S216, acta de la ronda 12 de Codex, decisión 1: R12FZ-101 y 112). Con --antes-dir, cada
+carpeta pedida tiene que existir en la copia del antes; un archivo listado en el antes (carpeta o referencia de git)
+tiene que poder leerse; y todo JSON, antes o después, tiene que ser un objeto con una lista `records` de objetos. Si no,
+sale con 2. Un archivo que sólo está en el después (volcán sin historia previa) es nuevo y sigue pasando.
 
 Uso:
   python scripts/inventario_alertas_reemplazo.py --antes origin/main [--carpeta data/mirova_equivalent ...]
@@ -107,8 +114,12 @@ def _clave(r):
 
 
 def _tiene_magnitud(r):
+    # POR QUÉ vrp_mir_mw (S216, R12FZ-109): en un record sin cúmulo el tablero muestra `r.vrp_mw ?? r.vrp_mir_mw`
+    # (mirovaEqVrp de frontend/index.html); sin esa clave el prefiltro descartaba un record que el tablero publica.
+    # El prefiltro sólo puede descartar lo que el tablero no publica; la decisión la toma node.
+    # Prueba: test_r12fz109_el_inventario_publica_lo_mismo_que_el_tablero_con_cada_magnitud.
     pc = r.get("primary_cluster") or {}
-    vals = [r.get("vrp_mw"), pc.get("vrp_mw"), r.get("f5_core_vrp_mw")]
+    vals = [r.get("vrp_mw"), r.get("vrp_mir_mw"), pc.get("vrp_mw"), r.get("f5_core_vrp_mw")]
     vals.append(sum((p.get("vrp_mw") or 0) for p in (r.get("anomaly_pixels") or []) if isinstance(p, dict)))
     return any(isinstance(v, (int, float)) and v > 0 for v in vals)
 
@@ -250,41 +261,58 @@ def _git_ls(repo, ref, carpeta):
     return [n for n in o.stdout.split() if n.endswith(".json")]
 
 
-def _leer(b):
+def _leer(b, donde):
+    """El JSON de records, o None si el archivo no está. POR QUÉ (S216, R12FZ-112): antes, un JSON con otro esquema
+    volvía como None, igual que un archivo ausente, y el antes roto se contaba como archivo nuevo (0 pérdidas). Ahora
+    un archivo que está y no se puede leer como records es un error (ValueError, salida 2)."""
     if b is None:
         return None
-    d = json.loads(b if isinstance(b, str) else b.decode("utf-8"))
-    return d if isinstance(d, dict) and isinstance(d.get("records"), list) else None
+    try:
+        d = json.loads(b if isinstance(b, str) else b.decode("utf-8"))
+    except ValueError as e:
+        raise ValueError(f"no pude leer {donde}: JSON ilegible ({e})") from None
+    if not (isinstance(d, dict) and isinstance(d.get("records"), list)
+            and all(isinstance(r, dict) for r in d["records"])):
+        raise ValueError(f"no pude leer {donde}: no es un objeto con una lista «records» de records")
+    return d
 
 
 def pares(carpetas, antes_ref=None, antes_dir=None, despues_dir=ROOT, repo=ROOT):
     """(carpeta, volcán, antes, después) de cada JSON de records que cambió en las carpetas. Antes: la referencia de git
     `antes_ref` del repositorio `repo`, o la carpeta `antes_dir`. Después: el árbol `despues_dir`."""
     for carpeta in carpetas:
-        nombres = set()
         if antes_ref:
-            nombres |= set(_git_ls(repo, antes_ref, carpeta))
+            nombres_antes = set(_git_ls(repo, antes_ref, carpeta))
         else:
+            # POR QUÉ (S216, R12FZ-101): una carpeta del antes que no existe (ruta mal escrita, copia a otro nivel) se
+            # leía como «nada publicado antes» y el inventario daba 0 pérdidas sin haber mirado. Con una referencia de
+            # git la carpeta ausente sí vale (la referencia existe y la carpeta es nueva); en una copia en disco no hay
+            # cómo distinguirlo, así que una carpeta nueva de verdad se crea vacía en la copia.
             base = Path(antes_dir) / carpeta
-            nombres |= {p.name for p in base.glob("*.json")} if base.is_dir() else set()
+            if not base.is_dir():
+                raise ValueError(f"no pude mirar el antes: la carpeta {base} no existe. Si es nueva de verdad, créala "
+                                 "vacía en la copia del antes o usa --antes con una referencia de git")
+            nombres_antes = {p.name for p in base.glob("*.json")}
         actual = Path(despues_dir) / carpeta
-        nombres |= {p.name for p in actual.glob("*.json")} if actual.is_dir() else set()
+        nombres = nombres_antes | ({p.name for p in actual.glob("*.json")} if actual.is_dir() else set())
         for n in sorted(nombres):
             if n.endswith("_recent.json"):
                 continue
             ruta = f"{carpeta}/{n}"
-            if antes_ref:
+            if n not in nombres_antes:
+                b_antes = None                       # sólo está en el después: archivo nuevo
+            elif antes_ref:
                 b_antes = _git_show(repo, antes_ref, ruta)
+                if b_antes is None:
+                    raise ValueError(f"no pude leer {ruta} en {antes_ref}, aunque git lo lista")
             else:
-                p = Path(antes_dir) / ruta
-                b_antes = p.read_bytes() if p.exists() else None
+                b_antes = (Path(antes_dir) / ruta).read_bytes()
             p_desp = Path(despues_dir) / ruta
             b_desp = p_desp.read_bytes() if p_desp.exists() else None
             if b_antes == b_desp:
                 continue
-            antes, despues = _leer(b_antes), _leer(b_desp)
-            if antes is None and despues is None:
-                continue
+            antes = _leer(b_antes, f"{ruta} del antes")
+            despues = _leer(b_desp, f"{ruta} del después")
             yield carpeta, n[:-5], antes, despues
 
 
@@ -336,7 +364,8 @@ def main(argv=None):
         inv = inventario(a.carpeta or CARPETAS_DEFECTO, cargar_explicaciones(a.explicaciones),
                          antes_ref=a.antes, antes_dir=a.antes_dir, despues_dir=a.despues_dir, repo=a.repo)
     except (OSError, ValueError, RuntimeError) as e:
-        print(f"::error::el inventario de alertas no se pudo hacer: {e}")
+        print(f"::error::el inventario de alertas no se pudo hacer: {e}. "
+              "Esto no es «0 pérdidas»: el reemplazo no sigue hasta que el inventario pueda leer el antes y el después.")
         return 2
     texto = _texto(inv)
     print(texto)
