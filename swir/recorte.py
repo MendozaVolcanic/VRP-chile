@@ -14,6 +14,12 @@ import math
 from functools import lru_cache
 
 
+# POR QUÉ: al leer por rangos HTTP, GDAL no lista la carpeta remota en cada apertura (más lento) y tiene tope de tiempo
+# y reintentos, para que una conexión colgada haga fallar la lectura en vez de agotar el tiempo del workflow.
+OPCIONES_GDAL = {"GDAL_DISABLE_READDIR_ON_OPEN": "EMPTY_DIR", "GDAL_HTTP_TIMEOUT": "60", "GDAL_HTTP_MAX_RETRY": "3",
+                 "GDAL_HTTP_RETRY_DELAY": "5", "CPL_DEBUG": False}
+
+
 @lru_cache(maxsize=16)
 def _desde_latlon(crs: str):
     from pyproj import Transformer
@@ -39,6 +45,37 @@ def ventana_caja(transform: tuple, crs: str, lat: float, lon: float, semilado_km
     lado = 2 * n + 1
     return {"col_off": col_off, "fila_off": fila_off, "ancho": lado, "alto": lado,
             "transform": (x0 + col_off * dx, dx, 0.0, y0 + fila_off * dy, 0.0, dy)}
+
+
+def _dentro(lon: float, lat: float, anillo: list) -> bool:
+    """Punto en polígono por cruce de rayos (lon/lat; basta para huellas de 110 a 185 km lejos de la línea de fecha)."""
+    adentro = False
+    n = len(anillo)
+    for i in range(n):
+        x1, y1 = anillo[i][:2]
+        x2, y2 = anillo[(i + 1) % n][:2]
+        if (y1 > lat) != (y2 > lat):
+            xc = x1 + (lat - y1) * (x2 - x1) / (y2 - y1)
+            if lon < xc:
+                adentro = not adentro
+    return adentro
+
+
+def contiene(geom: dict, lon: float, lat: float) -> bool:
+    """¿La huella GeoJSON (Polygon o MultiPolygon, lon/lat) contiene al punto?"""
+    if geom["type"] == "Polygon":
+        anillos = [geom["coordinates"][0]]
+    elif geom["type"] == "MultiPolygon":
+        anillos = [p[0] for p in geom["coordinates"]]
+    else:
+        raise ValueError(f"geometría {geom['type']} no esperada")
+    return any(_dentro(lon, lat, a) for a in anillos)
+
+
+def caja_completa(geom: dict, lat: float, lon: float, semilado_km: float) -> bool:
+    """¿La huella contiene las cuatro esquinas del rectángulo de `limites_latlon` (y por lo tanto la caja)?"""
+    lon0, lat0, lon1, lat1 = limites_latlon(lat, lon, semilado_km)
+    return all(contiene(geom, x, y) for x, y in ((lon0, lat0), (lon1, lat0), (lon1, lat1), (lon0, lat1)))
 
 
 def limites_latlon(lat: float, lon: float, semilado_km: float) -> tuple[float, float, float, float]:

@@ -19,11 +19,10 @@ Fuentes de las fórmulas (comprobadas el 2026-12-09):
   baseline 04.00 (25-ene-2022); ESA, SentiWiki «S2 Products» (https://sentiwiki.copernicus.eu/web/s2-products). Los
   dos valores se leen del metadato del producto (General_Info/Product_Image_Characteristics); un producto sin
   RADIO_ADD_OFFSET (baseline anterior a 04.00) tiene offset 0.
-- Radiancia: L = rho * ESUN * U * cos(zenit solar) / pi, la inversa de la definición de reflectancia de la ATBD L1C
-  de ESA (rho = pi * L / (E_s * d(t) * cos(zenit))), con ESUN = SOLAR_IRRADIANCE por banda y U = d(t) = 1 / r^2
-  (r, distancia Tierra Sol en UA) del metadato. La ecuación de la ATBD es una imagen en SentiWiki «S2 Processing» y
-  no se pudo leer como texto: lo que sí se comprobó es que U del producto del 2026-12-08 (1,0297) cae en 1 / r^2
-  cerca del perihelio (mayor que 1), no en r^2.
+- Radiancia: L = rho * ESUN * U * cos(zenit solar) / pi, con ESUN = SOLAR_IRRADIANCE por banda y U del metadato;
+  SentiWiki «S2 Products» lo dice en texto («Radiance is reflectance × cos(SunZenithAngle) × solarIrradiance × U / π»,
+  señalado por el verificador del PR #1263). U = 1 / r^2 (r, distancia Tierra Sol en UA): U del producto del
+  2026-12-08 (1,0297) es mayor que 1 cerca del perihelio y cae junto a 1 / r^2 de la fórmula de ESA (1,0310).
 - Capas de calidad (SentiWiki «S2 Processing»): MSK_QUALIT tiene 8 capas en este orden: ANC_LOST, ANC_DEG,
   MSI_LOST, MSI_DEG, QT_DEFECTIVE_PIXELS, QT_NODATA_PIXELS, QT_PARTIALLY_CORRECTED_PIXELS, QT_SATURATED_PIXELS_L1A
   (la 8, «saturated pixels before on-ground radiometric processing»). MSK_CLASSI (60 m) tiene 3: OPAQUE, CIRRUS,
@@ -120,8 +119,9 @@ def parsear_metadato_tile(xml: str | bytes) -> dict:
 def zenit_en(tile: dict, x: float, y: float) -> float:
     """Zenit solar (grados) en el punto (x, y) del CRS de la tesela, interpolado de la grilla de 5 km.
 
-    POR QUÉ no el medio de la tesela: en invierno, con el sol bajo, el zenit varía unos décimos de grado a lo largo
-    de los 110 km de la tesela y cos(zenit) entra directo en la radiancia. Convención: el nodo (i, j) está en
+    POR QUÉ no el medio de la tesela: el zenit varía unos décimos de grado a lo largo de los 110 km de la tesela
+    (0,19° entre el volcán y el medio en Láscar el 2026-12-08) y cos(zenit) entra directo en la radiancia; con el sol
+    bajo (invierno austral) el efecto en cos(zenit) es mayor. Convención: el nodo (i, j) está en
     (ULX + j * COL_STEP, ULY - i * ROW_STEP), la esquina superior izquierda de la tesela es el nodo (0, 0) (decisión
     propia, no leída del PSD de ESA; la prueba real compara el resultado contra el zenit medio). Bilineal; fuera de la
     grilla se toma el borde. Si la grilla trae NaN cerca del punto, se usa el zenit medio.
@@ -185,32 +185,6 @@ def vecino_grilla_gruesa(grueso: np.ndarray, t_grueso: tuple, t_fino: tuple, for
 # Elección de teselas (pura)
 # ------------------------------------------------------------------------------------------------------------------
 
-def _dentro(lon: float, lat: float, anillo: list) -> bool:
-    """Punto en polígono por cruce de rayos (lon/lat; basta para teselas de 110 km lejos de la línea de fecha)."""
-    adentro = False
-    n = len(anillo)
-    for i in range(n):
-        x1, y1 = anillo[i][:2]
-        x2, y2 = anillo[(i + 1) % n][:2]
-        if (y1 > lat) != (y2 > lat):
-            xc = x1 + (lat - y1) * (x2 - x1) / (y2 - y1)
-            if lon < xc:
-                adentro = not adentro
-    return adentro
-
-
-def _anillos(geom: dict) -> list:
-    if geom["type"] == "Polygon":
-        return [geom["coordinates"][0]]
-    if geom["type"] == "MultiPolygon":
-        return [p[0] for p in geom["coordinates"]]
-    raise ValueError(f"geometría {geom['type']} no esperada")
-
-
-def _contiene(geom: dict, lon: float, lat: float) -> bool:
-    return any(_dentro(lon, lat, a) for a in _anillos(geom))
-
-
 def elegir_items(candidatos: list[dict], lat: float, lon: float, semilado_km: float) -> list[dict]:
     """Una tesela por toma (datatake): la que contiene la caja entera si la hay, y la de generación más nueva.
 
@@ -219,14 +193,12 @@ def elegir_items(candidatos: list[dict], lat: float, lon: float, semilado_km: fl
     Earth Search) trae otra generación del mismo dato: queda la más nueva. Se descartan las teselas cuya huella de
     datos no contiene al volcán. Agrega `caja_completa` a cada elegido.
     """
-    from swir.recorte import limites_latlon
-    lon0, lat0, lon1, lat1 = limites_latlon(lat, lon, semilado_km)
-    esquinas = [(lon0, lat0), (lon1, lat0), (lon1, lat1), (lon0, lat1)]
+    from swir.recorte import caja_completa, contiene
     por_toma: dict[str, list] = {}
     for c in candidatos:
-        if not _contiene(c["geometria"], lon, lat):
+        if not contiene(c["geometria"], lon, lat):
             continue
-        completa = all(_contiene(c["geometria"], x, y) for x, y in esquinas)
+        completa = caja_completa(c["geometria"], lat, lon, semilado_km)
         por_toma.setdefault(c["toma"], []).append({**c, "caja_completa": completa})
     elegidos = []
     for toma in sorted(por_toma):
@@ -237,6 +209,17 @@ def elegir_items(candidatos: list[dict], lat: float, lon: float, semilado_km: fl
 # ------------------------------------------------------------------------------------------------------------------
 # Red: búsqueda y lectura (necesitan pystac_client, requests y rasterio)
 # ------------------------------------------------------------------------------------------------------------------
+
+def trae_mascaras_jp2(baseline: str) -> bool:
+    """¿El producto trae MSK_QUALIT y MSK_CLASSI como JP2? Sí desde el baseline 04.00 (antes venían en GML).
+
+    POR QUÉ importa: si el producto las trae y no se pueden leer, es un fallo (de red, casi siempre) y la lectura tiene
+    que fallar para reintentarse otro día; publicar la escena sin máscara de nube o de saturación la haría pasar por
+    despejada y sin saturados. Sólo un producto que de verdad no las trae se lee sin ellas, con un aviso.
+    """
+    mayor, menor = (int(p) for p in baseline.split(".")[:2])
+    return (mayor, menor) >= (4, 0)
+
 
 def _https(href: str) -> str:
     if href.startswith(BUCKET_S3):
@@ -279,11 +262,14 @@ def _get(url: str, timeout: int = 120) -> bytes:
     return r.content
 
 
+from swir.recorte import OPCIONES_GDAL  # noqa: E402
+
+
 def _leer_ventana(ruta: str, v: dict, banda: int | list = 1, relleno: int = 0, transform_esperado=None):
     """Lee la ventana `v` (de ventana_caja) por rangos HTTP; boundless sólo si la caja se sale de la imagen."""
     import rasterio
     from rasterio.windows import Window
-    with rasterio.open(ruta) as src:
+    with rasterio.Env(**OPCIONES_GDAL), rasterio.open(ruta) as src:
         if transform_esperado is not None and tuple(src.transform.to_gdal()) != tuple(transform_esperado):
             raise ValueError(f"{ruta.rsplit('/', 1)[-1]}: grilla distinta de la esperada")
         w = Window(v["col_off"], v["fila_off"], v["ancho"], v["alto"])
@@ -296,7 +282,7 @@ def _leer_ventana(ruta: str, v: dict, banda: int | list = 1, relleno: int = 0, t
 
 def _transform_de(ruta: str) -> tuple:
     import rasterio
-    with rasterio.open(ruta) as src:
+    with rasterio.Env(**OPCIONES_GDAL), rasterio.open(ruta) as src:
         return tuple(src.transform.to_gdal())
 
 
@@ -321,6 +307,10 @@ def leer(item: dict, volcan: dict):
     zenit = zenit_en(tile, x, y)
 
     avisos = []
+    con_mascaras = trae_mascaras_jp2(prod["baseline"])
+    if not con_mascaras:
+        avisos.append(f"baseline {prod['baseline']} anterior a 04.00: sin MSK_QUALIT ni MSK_CLASSI en JP2; "
+                      "saturación sólo por valor especial y nube = None")
     refl, rad, sat = {}, {}, {}
     valido = np.ones(forma, dtype=bool)
     for nombre, (banda, bid) in BANDAS_S2.items():
@@ -328,22 +318,24 @@ def leer(item: dict, volcan: dict):
         valido &= dn != prod["nodata"]
         refl[nombre] = dn_a_reflectancia_s2(dn, prod["offset"][bid], prod["cuantificacion"], prod["nodata"])
         rad[nombre] = reflectancia_a_radiancia_s2(refl[nombre], prod["esun"][bid], prod["u"], zenit)
-        try:
+        sat_l1a = None
+        if con_mascaras:  # un fallo aquí hace fallar la lectura (ver trae_mascaras_jp2)
             q = _leer_ventana(base_qi + f"QUALIT_{banda}.jp2", v, banda=list(CAPA_QUALIT.values()),
                               transform_esperado=t20)
             perdido, sin_dato, sat_l1a = q[0] != 0, q[1] != 0, q[2]
             valido &= ~(perdido | sin_dato)
-        except Exception as e:  # productos anteriores al baseline 04.00 traen las máscaras en GML, no en JP2
-            sat_l1a = None
-            avisos.append(f"sin QUALIT_{banda}.jp2 ({type(e).__name__}): saturación sólo por valor especial")
         sat[nombre] = mascara_saturacion_s2(dn, prod["saturado"], sat_l1a)
+        if nombre == "nir":
+            dentro_huella = dn[v["alto"] // 2, v["ancho"] // 2] != prod["nodata"]
+    if not dentro_huella:
+        raise ValueError(f"{item['id_escena']}: el volcán {volcan['nombre']} cae fuera de la huella de datos")
 
     for nombre in BANDAS_S2:  # contrato: NaN fuera del dato válido en reflectancia y radiancia
         refl[nombre][~valido] = np.nan
         rad[nombre][~valido] = np.nan
 
     nube, frac_nieve, metodo_nube = None, None, None
-    try:
+    if con_mascaras:  # un fallo aquí hace fallar la lectura (ver trae_mascaras_jp2)
         ruta = base_qi + "CLASSI_B00.jp2"
         t60 = _transform_de(ruta)
         x0, y0 = v["transform"][0], v["transform"][3]
@@ -358,8 +350,6 @@ def leer(item: dict, volcan: dict):
         nieve = vecino_grilla_gruesa(cl[2], t60_caja, v["transform"], forma) != 0
         frac_nieve = float(nieve[valido].mean()) if valido.any() else None
         metodo_nube = "MSK_CLASSI de ESA (60 m): opaca o cirro"
-    except Exception as e:
-        avisos.append(f"sin CLASSI_B00.jp2 ({type(e).__name__}): nube = None")
 
     meta = {
         "baseline": prod["baseline"], "cuantificacion": prod["cuantificacion"],

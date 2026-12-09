@@ -253,8 +253,13 @@ def _metadato(escena: dict, nombre: str):
 
 
 def buscar(volcan: dict, desde: str, hasta: str, cliente: ClienteM2M | None = None) -> list[dict]:
-    """Escenas diurnas Landsat 8/9 C2 L1 que cubren la caja del volcán entre dos fechas (AAAA-MM-DD, inclusivas)."""
-    from swir.recorte import limites_latlon
+    """Escenas diurnas Landsat 8/9 C2 L1 cuya huella contiene al volcán, entre dos fechas (AAAA-MM-DD, inclusivas).
+
+    POR QUÉ la huella y no sólo el rectángulo de búsqueda: M2M devuelve toda escena que toca el rectángulo de la caja
+    más un margen; una que apenas lo roza daría una caja casi vacía. Se descarta si su huella (spatialCoverage) no
+    contiene al volcán y se marca `caja_completa` como en Sentinel-2.
+    """
+    from swir.recorte import caja_completa, contiene, limites_latlon
     propio = cliente is None
     cli = cliente or ClienteM2M()
     if propio:
@@ -275,23 +280,36 @@ def buscar(volcan: dict, desde: str, hasta: str, cliente: ClienteM2M | None = No
         dia_noche = str(_metadato(e, "Day/Night Indicator") or "").upper()
         if dia_noche == "NIGHT":  # la capa SWIR es diurna: de noche no hay reflejo solar
             continue
+        huella = e.get("spatialCoverage")
+        if huella is None:
+            raise RuntimeError(f"{did}: M2M no entregó la huella (spatialCoverage)")
+        if not contiene(huella, volcan["lon"], volcan["lat"]):
+            continue
         salida.append({"id_escena": did, "entity_id": e["entityId"], **desc,
                        "fecha": did.split("_")[3], "nubosidad_escena": e.get("cloudCover"),
-                       "dia_noche": dia_noche or None})
+                       "dia_noche": dia_noche or None,
+                       "caja_completa": caja_completa(huella, volcan["lat"], volcan["lon"], volcan["semilado_km"])})
     return sorted(salida, key=lambda x: (x["fecha"], x["id_escena"]))
 
 
 def _leer_ventana_url(url: str, nombre: str, v: dict | None, lat=None, lon=None, semilado_km=None):
     """Lee la caja de un GeoTIFF remoto por rangos HTTP. Sin `v`, la calcula con su grilla y la devuelve.
 
-    Los errores se informan sin la URL (lleva firma).
+    Los errores se informan sin la URL (lleva firma). Mientras lee, el registro de rasterio sube a WARNING: en INFO,
+    GDAL escribe la ruta /vsicurl completa cuando no reconoce un archivo (hallazgo 4 del verificador del PR #1263).
     """
+    import logging
+
     import rasterio
     from rasterio.windows import Window
 
-    from swir.recorte import ventana_caja
+    from swir.recorte import OPCIONES_GDAL, ventana_caja
+    registro = logging.getLogger("rasterio")
+    nivel_previo = registro.level
+    if registro.getEffectiveLevel() < logging.WARNING:
+        registro.setLevel(logging.WARNING)
     try:
-        with rasterio.Env(CPL_DEBUG=False, GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR"):
+        with rasterio.Env(**OPCIONES_GDAL):
             with rasterio.open(url) as src:
                 t = tuple(src.transform.to_gdal())
                 crs = src.crs.to_string()
@@ -309,12 +327,29 @@ def _leer_ventana_url(url: str, nombre: str, v: dict | None, lat=None, lon=None,
         raise
     except Exception as e:
         raise RuntimeError(f"no se pudo leer {nombre} ({type(e).__name__})") from None
+    finally:
+        registro.setLevel(nivel_previo)
+
+
+def _bajar_mtl(url: str, id_escena: str) -> str:
+    """Texto del MTL. Un error se informa con el id de la escena y el tipo de error, nunca con la URL (lleva firma)."""
+    import requests
+    try:
+        r = requests.get(url, timeout=120)
+    except Exception as e:
+        raise RuntimeError(f"{id_escena}: no se pudo bajar el MTL ({type(e).__name__})") from None
+    if r.status_code != 200:
+        raise RuntimeError(f"{id_escena}: MTL HTTP {r.status_code}")
+    return r.text
 
 
 def leer(item: dict, volcan: dict, cliente: ClienteM2M | None = None):
-    """EscenaRecortada de un item de `buscar` para el volcán (dict de swir.volcanes.tier_a)."""
-    import requests
+    """EscenaRecortada de un item de `buscar` para el volcán (dict de swir.volcanes.tier_a).
 
+    Sin `cliente`, abre su propia sesión M2M sólo para pedir las URL y la cierra antes de leer: las URL de descarga
+    siguen sirviendo después del logout (comprobado el 2026-12-09 con LC09_L1TP_233076_20261204_20261204_02_T1: MTL
+    HTTP 200 y B5 leído entero tras cerrar la sesión; D:/vrp-trabajo/temporales/s216-swir/lectores/sesion_logout_salida.txt).
+    """
     from swir.escena import EscenaRecortada
 
     propio = cliente is None
@@ -329,10 +364,7 @@ def leer(item: dict, volcan: dict, cliente: ClienteM2M | None = None):
     faltan = sorted(set(ARCHIVOS) - set(urls))
     if faltan:
         raise RuntimeError(f"{item['id_escena']}: USGS no entregó {faltan}")
-    r = requests.get(urls["mtl"], timeout=120)
-    if r.status_code != 200:
-        raise RuntimeError(f"{item['id_escena']}: MTL HTTP {r.status_code}")
-    texto = r.text
+    texto = _bajar_mtl(urls["mtl"], item["id_escena"])
     if item["id_escena"] not in texto:
         raise RuntimeError(f"{item['id_escena']}: el MTL bajado es de otra escena")
     mtl = parsear_mtl(texto)
@@ -347,6 +379,9 @@ def leer(item: dict, volcan: dict, cliente: ClienteM2M | None = None):
         dn[nombre], _, _ = _leer_ventana_url(urls[nombre], ARCHIVOS[nombre][1:].rsplit(".", 1)[0], v)
 
     qa, radsat = dn["qa_pixel"], dn["qa_radsat"]
+    centro = (v["alto"] // 2, v["ancho"] // 2)
+    if bit(qa, BIT_RELLENO)[centro] or dn["nir"][centro] == 0:
+        raise ValueError(f"{item['id_escena']}: el volcán {volcan['nombre']} cae fuera de la huella de datos")
     valido = ~bit(qa, BIT_RELLENO) & ~bit(radsat, BIT_OCLUSION)
     for nombre in BANDAS_LANDSAT:
         valido &= dn[nombre] != 0
@@ -363,7 +398,7 @@ def leer(item: dict, volcan: dict, cliente: ClienteM2M | None = None):
     k2 = valor_mtl(mtl, f"K2_CONSTANT_BAND_{BANDA_TIR}")
     tir_rad = dn_a_radiancia_landsat(dn["tir"], valor_mtl(mtl, f"RADIANCE_MULT_BAND_{BANDA_TIR}"),
                                      valor_mtl(mtl, f"RADIANCE_ADD_BAND_{BANDA_TIR}"))
-    tir_rad[bit(qa, BIT_RELLENO)] = np.nan
+    tir_rad[bit(qa, BIT_RELLENO) | bit(radsat, BIT_OCLUSION)] = np.nan  # USGS no da bit de saturación de B10
     nube = bit(qa, BIT_NUBE)
 
     pid = str(valor_mtl(mtl, "LANDSAT_PRODUCT_ID"))
@@ -379,7 +414,7 @@ def leer(item: dict, volcan: dict, cliente: ClienteM2M | None = None):
         "K1": k1, "K2": k2,
         "WRS_PATH": valor_mtl(mtl, "WRS_PATH") if any("WRS_PATH" in g for g in mtl.values()) else None,
         "WRS_ROW": valor_mtl(mtl, "WRS_ROW") if any("WRS_ROW" in g for g in mtl.values()) else None,
-        "nubosidad_escena": item.get("nubosidad_escena"),
+        "nubosidad_escena": item.get("nubosidad_escena"), "caja_completa": item.get("caja_completa"),
         "metodo_nube": "QA_PIXEL bit 3 (USGS C2)",
         "semilado_km": semi, "ventana": {k: v[k] for k in ("col_off", "fila_off", "ancho", "alto")},
         "avisos": [],
