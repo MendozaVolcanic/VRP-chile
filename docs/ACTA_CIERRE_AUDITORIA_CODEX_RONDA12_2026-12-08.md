@@ -1,10 +1,10 @@
 # Acta de la auditoría externa con Codex, ronda 12
 
-**Propuesta para Nicolás; no aprobada todavía.** Escrita por S215 el 2026-12-08 a partir del pase ciego y la
+**Aprobada por Nicolás el 2026-12-09 con todas las recomendaciones** (respuesta a S216: «A y luego continúa con todo»). Escrita por S215 el 2026-12-08 a partir del pase ciego y la
 confrontación de Codex del frente Z y del veredicto de su verificador Claude de contexto limpio. Nicolás aprobó lanzar
 la ronda el 2026-12-08 («Sí, ronda 12»). Como las rondas 10 y 11, la ronda 12 tuvo un solo frente y no hizo cierre
-informado aparte: esta acta lo reemplaza. Las decisiones de la tabla «Acta» son propuestas con recomendación; la
-aprobación se registra en este encabezado cuando Nicolás la dé.
+informado aparte: esta acta lo reemplaza. Las decisiones de la tabla «Acta» se aprobaron tal como venían recomendadas; cada
+arreglo va en su propio PR con prueba que falla antes y verificador limpio.
 
 ## Por qué existe este documento
 
@@ -119,7 +119,7 @@ disparador cierra la alerta del vigía hasta el chequeo siguiente). Estas dos ú
 
 ## Acta
 
-Propuesta, no aprobada. Ningún arreglo propuesto toca `pipeline/process_*.py`, `pipeline/store.py` ni
+Aprobada el 2026-12-09. Ningún arreglo aprobado toca `pipeline/process_*.py`, `pipeline/store.py` ni
 `pipeline/profiles/mirova_equivalent.yaml` salvo el cierre opcional de la decisión 7, que sí es A45.
 
 | # | Decisión | Recomendación | Propuesta | Responsable, costo, límite y revisión |
