@@ -137,6 +137,10 @@ class LanceNoResponde(RuntimeError):
     """Ni nrt3 ni nrt4 respondieron la consulta (o LANCE ya se marcó caído en este proceso)."""
 
 
+class LanceFormatoDesconocido(RuntimeError):
+    """LANCE respondió con ítems y ninguno es un File del producto pedido (S215, R9FW-107): no es «no hay nada»."""
+
+
 def _abrir(url, timeout=None):
     """Punto único de red (las pruebas lo reemplazan)."""
     return urllib.request.urlopen(url, timeout=timeout)
@@ -171,6 +175,7 @@ def consultar(short_name: str, bbox: tuple, fecha: str) -> list:
     query = "products=%s&temporalRanges=%d-%03d&regions=%s" % (
         short_name, dia.year, dia.timetuple().tm_yday, urllib.parse.quote(region))
     errores = []
+    desconocidos = []
     vacio = None
     bolsa = _BOLSA_FORZADA or _bolsa(fecha)
     for host in list(_ORDEN):
@@ -182,13 +187,26 @@ def consultar(short_name: str, bbox: tuple, fecha: str) -> list:
             errores.append("%s: %s" % (host, ex))
             _fallo_host(host, ex)
             continue
-        items = [c for c in datos.get("content", [])
+        contenido = datos.get("content", [])
+        items = [c for c in contenido
                  if c.get("resourceType") == "File" and c.get("products") == short_name]
+        # S215 (auditoría de Codex, ronda 9, R9FW-107; verificador limpio de #1241, hueco 2). POR QUÉ: la consulta ya pide
+        # products=short_name, y las respuestas guardadas de esta API (S203, D:/vrp-trabajo/temporales/s203/verif_lance,
+        # q1 a q4 y q8) traen sólo File del producto pedido. Una respuesta con ítems y ninguno así es un formato que no se
+        # reconoce (LANCE renombró resourceType o products), no «LANCE no tiene nada»: devolver [] cerraba el día como
+        # medido. No marca LANCE caído (respondió); el llamador lo anota como falla de cobertura. LÍMITE DECLARADO: una
+        # respuesta sin la clave `content` sigue leyéndose como vacía, porque no hay una respuesta vacía real guardada
+        # que diga si la clave viene siempre (SIN DATO); tratarla como formato nuevo podría abrir fallas falsas.
+        if contenido and not items:
+            desconocidos.append("%s: %d ítem(s) y ninguno File de %s" % (host, len(contenido), short_name))
+            continue
         # S204 (cierre de la ronda 6, R6C-108): un vacío del espejo que está de reemplazo (nrt4 adelante porque nrt3 se
         # colgó antes) no es la última palabra: se le pregunta también al principal, que pudo haberse recuperado.
         if items or host == HOSTS[0]:
             return items
         vacio = items
+    if desconocidos:   # S215 (R9FW-107): un formato que no se reconoce gana al vacío del otro espejo (ante la duda, falla)
+        raise LanceFormatoDesconocido("formato desconocido: " + "; ".join(desconocidos))
     if vacio is not None:   # el reemplazo respondió vacío y el principal no respondió: vale el vacío, LANCE no está caído
         return vacio
     _CAIDO = True
