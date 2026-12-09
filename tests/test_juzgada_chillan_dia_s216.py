@@ -20,8 +20,9 @@ aviso sale (la prueba lo exige también con la lista real menos esta clave). (2)
 gemelos exigen que la misma pasada releída con 0,01 MW más, la Terra del mismo día y el mismo minuto en otro volcán
 sigan avisando.
 
-El audit semanal (scripts/auto_audit_weekly.py) tiene su propio registro, PERDIDAS_ACEPTADAS, que no lee este JSON
-(lección de S207); llevar la decisión allí queda fuera de este PR.
+El audit semanal (scripts/auto_audit_weekly.py, issue #1232) tiene su propio registro, PERDIDAS_ACEPTADAS, que no lee
+este JSON (lección de S207): la misma decisión se fija también allí, con su VRP aceptado, y las pruebas del final lo
+exigen con los mismos gemelos (más uno de otro sensor).
 """
 import sys
 from pathlib import Path
@@ -78,3 +79,53 @@ def test_con_la_juzgada_real_la_vigilancia_calla_y_sin_ella_avisa():
 def test_la_juzgada_no_calla_ninguna_otra_pasada(pasada):
     avisadas, _ = _avisadas([pasada], vg.leer_juzgadas())
     assert avisadas == [(pasada["volcano"], pasada["fecha_utc"])]
+
+
+# ── El audit semanal (issue #1232). Lleva su propio registro, PERDIDAS_ACEPTADAS de scripts/auto_audit_weekly.py, que no
+# lee el JSON de la guardia (lección de S207): la misma decisión se fija en los dos, como en S208 (#1166).
+import scripts.auto_audit_weekly as aw  # noqa: E402
+
+FRONTERA = "2026-09-18"
+WIN_AUDIT = ("2026-10-10", "2026-12-09")
+
+
+def _fila(vol, b, fecha, vrp, dist=None):
+    return {"volcano": vol, "sensor_bucket": b, "fecha_utc": fecha, "vrp_mw": vrp, "tipo": "ALERTA_TERMICA",
+            "source": "CONS", "dist_km": dist}
+
+
+def _brec(vol, b, fecha, pub, sensor):
+    from datetime import datetime, timezone
+    dt = datetime.strptime(fecha, "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc)
+    return {"vol": vol, "b": b, "dt": dt, "noche": fecha[:10], "pub": pub, "sha": "abc", "sensor": sensor}
+
+
+def _flags_audit(vol, b, fecha, vrp, sensor):
+    lista = aw.alertas_protegidas([_fila(vol, b, fecha + ":00", vrp, dist=1.41)], [_brec(vol, b, fecha, False, sensor)],
+                                  WIN_AUDIT, FRONTERA, diurna=lambda *a: False)
+    return lista, aw.flags_protegidas(lista, "K")
+
+
+def test_esta_en_el_registro_del_audit_con_su_issue_y_su_vrp():
+    assert CLAVE in aw.PERDIDAS_ACEPTADAS
+    motivo = aw.PERDIDAS_ACEPTADAS[CLAVE]
+    assert "#1216" in motivo and "#1232" in motivo and "2026-12-09" in motivo
+    assert aw.PERDIDAS_ACEPTADAS_VRP[CLAVE] == 8.14
+
+
+def test_el_audit_no_la_marca_y_la_informa_como_aceptada():
+    lista, flags = _flags_audit(*CLAVE[:2], CLAVE[2], 8.14, "MODIS_AQUA")
+    assert [(p["estado"], p["perdida_aceptada"]) for p in lista] == [("sin_publicar", True)]
+    assert flags == []
+
+
+@pytest.mark.parametrize("vol,b,fecha,vrp,sensor", [
+    ("NevadosDeChillan", "MODIS", "2026-12-06 21:20", 8.15, "MODIS_AQUA"),     # releída con más VRP
+    ("NevadosDeChillan", "MODIS", "2026-12-06 14:55", 8.14, "MODIS_TERRA"),    # otra pasada del mismo día
+    ("Villarrica", "MODIS", "2026-12-06 21:20", 8.14, "MODIS_AQUA"),           # mismo minuto, otro volcán
+    ("NevadosDeChillan", "VIIRS375", "2026-12-06 21:20", 8.14, "VIIRS_NOAA21"),  # mismo minuto, otro sensor
+], ids=["releida_con_mas_vrp", "otra_pasada_del_dia", "otro_volcan", "otro_sensor"])
+def test_el_audit_no_acepta_ninguna_otra_pasada(vol, b, fecha, vrp, sensor):
+    lista, flags = _flags_audit(vol, b, fecha, vrp, sensor)
+    assert lista[0]["perdida_aceptada"] is False
+    assert len(flags) == 1
