@@ -17,6 +17,7 @@ import sys
 from pathlib import Path
 
 import pytest
+import yaml
 
 RAIZ = Path(__file__).resolve().parents[1]
 SH = RAIZ / "scripts" / "sync_mirova_csv.sh"
@@ -93,6 +94,18 @@ def _correr(tmp_path, cons_vigente, cons_nuevo, ocr_vigente, ocr_nuevo):
     return r, llamados, out
 
 
+def _tier_a():
+    """Los 11 que vigila MIROVA, de la fuente de verdad (volcanoes.yaml, mirova_monitored), no de una lista copiada."""
+    with open(RAIZ / "volcanoes.yaml", encoding="utf-8") as fh:
+        vs = yaml.safe_load(fh)["volcanoes"]
+    return sorted(v["name"] for v in vs if v.get("mirova_monitored"))
+
+
+def _regenerados(llamados):
+    """Volcanes (stem del JSON) que se regeneraron, con repeticiones, ordenados."""
+    return sorted(l.split()[0] for l in llamados)
+
+
 OCR_VIEJO = CAB_OCR + "1,2026-12-01 05:00:00,Lascar\n"
 OCR_NUEVO = OCR_VIEJO + "2,2026-12-02 05:00:00,Villarrica\n"
 
@@ -103,6 +116,8 @@ def test_solo_el_ocr_cambia_regenera_los_11(tmp_path):
     assert r.returncode == 0, r.stdout + r.stderr
     assert out.get("changed") == "false" and out.get("ocr_changed") == "true", out
     assert len(llamados) == 11, f"con sólo el OCR nuevo no se regeneró ningún JSON del tablero: {llamados}"
+    # Verificador limpio de #1246: contar 11 no basta; un volcán repetido en lugar de otro dejaría uno congelado.
+    assert _regenerados(llamados) == _tier_a(), _regenerados(llamados)
     assert any(l.startswith("Villarrica Villarrica ") for l in llamados)
     assert all(f"--ocr {OCR_REL}" in l and "--source latest_consolidado.csv" in l for l in llamados), llamados
 
@@ -111,7 +126,7 @@ def test_solo_el_consolidado_cambia_regenera_los_11(tmp_path):
     r, llamados, out = _correr(tmp_path, CONS, CONS + "2,2026-12-02 05:00:00,Lascar\n", OCR_VIEJO, OCR_VIEJO)
     assert r.returncode == 0, r.stdout + r.stderr
     assert out.get("changed") == "true" and out.get("ocr_changed") == "false", out
-    assert len(llamados) == 11
+    assert _regenerados(llamados) == _tier_a(), _regenerados(llamados)
 
 
 def test_nada_cambia_no_regenera(tmp_path):
