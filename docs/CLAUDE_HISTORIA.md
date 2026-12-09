@@ -2488,7 +2488,7 @@ Estado entre sesiones → memoria. No re-leer archivos sin cambios.
   `pull --rebase` + `push`, no ambos; en `nrt.yml` el grupo va a nivel workflow. Contrato:
   `tests/test_guard_declarado_vs_efectivo_s131.py::test_g4_pusher_push_main_o_retry`.
 
-- Frontend: ⚠️ S190 (A113; auditoría Codex ronda 2, R1, verificada EN PARTE): el gráfico no lee `vrp_mw` del record sino `primary_cluster.vrp_mw` (`vrpTablero` → `mirovaEqVrpDisplay` → `mirovaEqVrp`), o el núcleo F5 en records K; `r.vrp_mw` sólo sin `primary_cluster`. Lo de «no `vrp_mir_mw`» sigue cierto. Texto anterior: VIIRS 375 grafica `vrp_mw`, no `vrp_mir_mw` (S12).
+- Frontend: ⚠️ S216 (verificador de #1244): lo de «no `vrp_mir_mw`» resultó falso; ver la sección S216 al final. ⚠️ S190 (A113; auditoría Codex ronda 2, R1, verificada EN PARTE): el gráfico no lee `vrp_mw` del record sino `primary_cluster.vrp_mw` (`vrpTablero` → `mirovaEqVrpDisplay` → `mirovaEqVrp`), o el núcleo F5 en records K; `r.vrp_mw` sólo sin `primary_cluster`. Lo de «no `vrp_mir_mw`» sigue cierto. Texto anterior: VIIRS 375 grafica `vrp_mw`, no `vrp_mir_mw` (S12).
 
 - Matrix de fechas sobre el mismo JSON: `max-parallel: 1` o chunks + merge (S25).
 
@@ -2517,3 +2517,20 @@ Estado entre sesiones → memoria. No re-leer archivos sin cambios.
 ### Reglas operacionales A1 a A119 (estado vigente)
 
 - **A119.** Antes de usar los CSV de MIROVA, mirar desde cuándo sirve cada canal (`scripts/calidad_referencia_mirova.py`). S151: el «86 % en enero» era Tupungatito en el denominador; «0 alertas MODIS dependen del OCR» es falso, son 5 hoy.
+
+## S216, 2026-12-09: texto que salió del CLAUDE.md por el verificador de #1244
+
+> **Qué es.** El verificador limpio de #1244 (`D:/vrp-trabajo/temporales/s216/verif_1244/VEREDICTO.md`) encontró que
+> la viñeta «Frontend» de Constraints técnicos negaba algo que el código hace: las tres copias de `mirovaEqVrp`
+> (`frontend/index.html:1358`, `frontend/diario.html:287`, `frontend/mosaico.html:290`, en main `2af37b30e`) hacen,
+> sin `primary_cluster`, `r.vrp_mw ?? r.vrp_mir_mw ?? 0`, así que si falta `vrp_mw` el gráfico sí lee `vrp_mir_mw`.
+> Con los datos de hoy ese respaldo no se usa: 0 de 304.828 records de `data/mirova_equivalent`, `data/sombra_34` y
+> `data/historia_34` no tienen cúmulo y tienen `vrp_mw` nulo o ausente (290.008 no tienen cúmulo; script
+> `D:/vrp-trabajo/temporales/s216/claudemd/medir_respaldo.py`). Lo que sí no tiene respaldo a `vrp_mir_mw` es
+> `isValidDetection` (`frontend/index.html:1834`). El `CLAUDE.md` dice ahora las dos cosas; este es su texto
+> anterior, al commit `2af37b30e` de main. Prueba: `tests/test_claudemd_respaldo_vrp_mir_s216.py`.
+
+### Constraints técnicos
+
+- Frontend: el gráfico lee `primary_cluster.vrp_mw` (`vrpTablero` → `mirovaEqVrpDisplay` → `mirovaEqVrp`), o el
+  núcleo F5 en records K; `r.vrp_mw` sólo sin `primary_cluster`; nunca `vrp_mir_mw`.
