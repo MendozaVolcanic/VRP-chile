@@ -260,7 +260,9 @@ def test_comentario_de_cobertura_js_al_dia():
 
 def test_tooltip_de_los_preliminares_no_promete_el_nrt():
     """El title del aviso dice cómo se recupera lo no medido: para los 11, el NRT cada 2 h y el barrido; para los
-    preliminares, la sombra una vez al día durante 8 días, sin barrido (F-806 sigue abierto y lo decide Nicolás)."""
+    preliminares, la sombra una vez al día durante 8 días y, desde #1215 (S214, decisión 8 del acta S213), el barrido
+    de los domingos del día 9 al 30 (job `sombra` de barrido-huecos.yml). S216 (R12FZ-107, ronda 12 de Codex): el texto
+    decía «no tienen barrido de huecos», un plazo de recuperación falso para el operador."""
     if shutil.which("node") is None:
         pytest.skip("node no disponible")
     import subprocess
@@ -271,5 +273,27 @@ def test_tooltip_de_los_preliminares_no_promete_el_nrt():
     assert r.returncode == 0, r.stderr
     t = json.loads(r.stdout)
     assert "El NRT vuelve a intentar cada 2 h" in t["nrt"] and "barrido de los domingos" in t["nrt"]
-    assert "una vez al día durante 8 días" in t["sombra"] and "no tienen barrido de huecos" in t["sombra"], t["sombra"]
-    assert "El NRT vuelve a intentar" not in t["sombra"] and "barrido de los domingos" not in t["sombra"]
+    assert "una vez al día durante 8 días" in t["sombra"], t["sombra"]
+    assert "barrido de los domingos" in t["sombra"] and "del día 9 al 30" in t["sombra"], t["sombra"]
+    assert "no tienen barrido" not in t["sombra"] and "sin barrido" not in t["sombra"], t["sombra"]
+    assert "El NRT vuelve a intentar" not in t["sombra"], t["sombra"]
+
+
+def test_el_barrido_de_la_sombra_existe_y_cubre_los_dias_que_dice_el_tooltip():
+    """Control de que el texto nuevo es verdad: barrido-huecos.yml tiene el job `sombra`, semanal en domingo, con el
+    perfil de los preliminares y la ventana --barrido de scripts/ventana_sombra.py (días 9 a 30)."""
+    wf = yaml.safe_load((RAIZ / ".github" / "workflows" / "barrido-huecos.yml").read_text(encoding="utf-8"))
+    crons = [c["cron"] for c in wf.get("on", wf.get(True))["schedule"]]
+    assert crons and all(c.split()[4] == "0" for c in crons), crons   # día de la semana 0: domingo
+    pasos = " ".join(str(p.get("run") or "") for p in wf["jobs"]["sombra"]["steps"])
+    assert "ventana_sombra.py --barrido" in pasos and "sombra_34" in pasos
+    sys.path.insert(0, str(RAIZ / "scripts"))
+    import ventana_sombra
+    assert (ventana_sombra.BARRIDO_HASTA_DIAS, ventana_sombra.BARRIDO_DESDE_DIAS) == (9, 30)
+
+
+@pytest.mark.parametrize("ruta", ["frontend/cobertura.js", "scripts/cobertura_sombra_34.py"])
+def test_ningun_texto_dice_que_los_preliminares_no_tienen_barrido(ruta):
+    src = (RAIZ / ruta).read_text(encoding="utf-8")
+    for viejo in ("no tienen barrido", "no hay barrido de huecos", "no tienen el NRT ni el barrido"):
+        assert viejo not in src, f"{ruta}: «{viejo}» es falso desde #1215"
