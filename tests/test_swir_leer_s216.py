@@ -500,13 +500,13 @@ def test_leer_landsat_caja_que_sale_de_la_escena(landsat_local):
 
 def test_leer_landsat_caja_que_sale_por_abajo_y_a_la_derecha(landsat_local):
     from swir import lector_landsat as L
-    cli, info = landsat_local(nombre="abajo", n=200, desplaz_px=(120, 120))
+    cli, info = landsat_local(nombre="abajo", n=300, desplaz_px=(250, 250))
     esc = L.leer({"entity_id": "E", "id_escena": ID_L}, VOLCAN, cliente=cli)
     assert esc.nir.shape == (335, 335)
-    # caja de filas y columnas -47 a 287 de la escena de 200: válidas sólo las 47..246 de la caja
-    assert esc.valido[47:247, 47:247].sum() == 200 * 200 - 3
-    assert not esc.valido[247:, :].any() and not esc.valido[:, 247:].any()
-    assert np.isnan(esc.tir_tb_k[247:, :]).all()
+    # caja de filas y columnas 83 a 417 de la escena de 300 (empieza dentro, termina fuera): válidas las 0..216
+    assert esc.valido[:217, :217].sum() == 217 * 217 - 3
+    assert not esc.valido[217:, :].any() and not esc.valido[:, 217:].any()
+    assert np.isnan(esc.tir_tb_k[217:, :]).all()
 
 
 def test_leer_s2_caja_que_sale_por_abajo_y_a_la_derecha(s2_local):
