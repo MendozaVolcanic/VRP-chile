@@ -4,7 +4,7 @@ Aprobada por Nicolás Mendoza el 2026-12-06, en el chat de la sesión S212 («S�
 2026-12-06 a partir del pase ciego y la confrontación de Codex del frente Y y de su verificador Claude de contexto
 limpio. Como la ronda 10, la ronda 11 tuvo un solo frente y no hizo cierre informado aparte: esta acta lo reemplaza.
 Las decisiones de la tabla «Acta», que eran propuestas, quedan aprobadas con ella; la decisión 2 la hizo #1194
-(v1.158) y la 1 espera el sí de Nicolás a A45.
+(v1.158) y la 1 espera el sí de Nicolás a A45. [2026-12-08, S215: la decisión 1 la hizo #1197]
 
 ## Por qué existe este documento
 
@@ -73,7 +73,7 @@ cuentan como sobrepublicación en cualquier comparación con MIROVA de esas fech
 
 | ID | Qué | Estado | Dónde |
 |---|---|---|---|
-| R11FY-102 | el Standard puede dar vuelta lo visible (foco dentro o fuera del radio) sin activar `standard_alternativo` | ABIERTA, latente (0 de 263); arreglo propuesto de una condición (decisión 1, A45) | `pipeline/store.py`, comparación de alerta en `append_record` |
+| R11FY-102 | el Standard puede dar vuelta lo visible (foco dentro o fuera del radio) sin activar `standard_alternativo` | [2026-12-08, S215: CERRADO en #1197 (5c6d0fd7f): `append_record` compara también si la alerta se publica en el cráter (`_publica_en_crater`); prueba `tests/test_store_r11fy102_foco_crater_s213.py`] ABIERTA, latente (0 de 263); arreglo propuesto de una condición (decisión 1, A45) | `pipeline/store.py`, comparación de alerta en `append_record` |
 | R11FY-103 | una segunda corrida parcial borra una pasada pendiente que no midió | CERRADA en #1194 (v1.158, 2026-12-06) | `scripts/cobertura_publicada.py`, `pipeline/fetch.py` |
 | R11FY-V201 | una corrida limpia cuyo catálogo no lista la pasada pendiente la borra y cierra el día | CERRADA en #1194 (v1.158) | `scripts/cobertura_publicada.py` |
 
