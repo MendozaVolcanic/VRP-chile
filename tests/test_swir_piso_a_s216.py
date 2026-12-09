@@ -300,6 +300,19 @@ def test_paso3_cumulo_de_10_se_analiza_y_recorta():
     assert caliente.sum() < 10
 
 
+@pytest.mark.parametrize("valores, flex", [
+    # Muestras donde otras lecturas de TIflex dan otro valor (D-A3): posiciones i/n daría 1,05; (i-1)/n daría
+    # 2,33; desviación poblacional (n) daría 2,35. Muestras halladas por búsqueda al azar en S216.
+    ([0.61, 0.73, 1.05, 1.69, 1.76, 1.96, 1.98, 2.26, 2.4, 2.78, 2.9, 2.92], 1.69),
+    ([0.37, 0.69, 1.14, 1.4, 1.44, 1.68, 1.75, 1.78, 2.33, 2.53, 2.86, 2.87], 1.78),
+    ([0.51, 0.66, 0.87, 1.62, 1.65, 1.91, 2.16, 2.35, 2.39, 2.44, 2.78, 2.92], 2.16),
+])
+def test_ti_flex_posiciones_de_normplot_y_desviacion_muestral(valores, flex):
+    assert da.ti_flex(valores) == pytest.approx(flex)
+    assert da.ti_flex(valores) == pytest.approx(ti_flex_referencia(valores))
+    assert da.ti_flex(list(reversed(valores))) == pytest.approx(flex)
+
+
 def test_paso3_ec6_flex_bajo_la_media_corta_el_halo():
     # Núcleo caliente (20 píxeles, TI 2,0 a 2,95) y halo frío (12 píxeles, TI 0,30 a 0,52): la mayor
     # separación entre la distribución observada y la normal cae en el halo, bajo la media (Ec. 6).
@@ -487,6 +500,17 @@ def test_detectar_tope_de_200_pixeles():
     tis = [p[2] for p in d["pixeles"]]
     assert tis == sorted(tis, reverse=True)
     assert tis[0] == pytest.approx(6 * (0.05 + 0.0005 * 399), rel=1e-5)
+
+
+def test_etiqueta_de_texto_prefiere_beta():
+    # Figuras 4 y 5: un píxel que cumple alfa y beta se pinta como beta.
+    alerta, bits = bits_de((0.25, 0.5, 0.75))  # alfa (1,5; 3; 0,75) y beta (2; 0,5; 0,75)
+    assert bits == da.BIT_ALFA | da.BIT_BETA
+    assert da.etiqueta_texto(bits) == "beta"
+    assert da.etiqueta_texto(da.BIT_ALFA | da.BIT_S) == "alfa"
+    assert da.etiqueta_texto(da.BIT_S | da.BIT_GAMMA) == "s"
+    assert da.etiqueta_texto(da.BIT_GAMMA) == "gamma"
+    assert da.etiqueta_texto(0) == ""
 
 
 def test_ejecutar_expone_la_mascara_para_el_piso_b():
