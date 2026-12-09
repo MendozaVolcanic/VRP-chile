@@ -41,13 +41,14 @@ pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="node no di
 FUNCIONES = ["parseUtcMs", "_havKm", "f5CoreMagnitude", "mirovaEqVrp", "mirovaEqVrpCore", "mirovaEqVrpDisplay",
              "isCirrusArtifact", "isDiffuseFieldArtifact", "isThermalArtifact", "esAnclaHonesta", "sensorGroup",
              "getLevel", "rotuloVentanaEvol", "ventanasEvol", "distanciaDePasada", "pasadasEvol", "todasPasadasEvol",
+             "origenClaseDePasada", "distanciaClaseDePasada", "rotuloDistOrigen",   # S216: origen de la clase (decisión 6)
              "escenaSinDato", "isValidDetection", "esOblicuaEvol", "textoCenitEvol", "clasesGraficoEvol",
              "ultimaPasadaEvol", "vrpPublicadoEvol", "ultimaConCalorEvol", "mwEvol", "haceEvol", "textoUltimaPasadaEvol", "marcasEvol", "tMinRecords",
              "unirHistoriaEvol", "enVentanaEvol", "puntosMirovaEvol", "clasesEscalaEvol", "ejeLogEvol",
              "ejeDistEvol", "ejeXEvol", "rotuloFueraEvol", "inicioDatosEvol", "datosEvol", "datasetsEvol",
              "fechaUtcEvol", "inicioMirovaEvol", "historiaEvol", "armarEvolucion", "mirovaEsDia", "mirovaPointStyle", "mirovaPointFill",
              "mirovaPointRadius", "mirovaSufijoSinGeo", "mirovaLineasDia", "mirovaIconoSol", "mirovaDiaDataset"]
-CONSTANTES = ["USE_F5_CORE", "F5_R_CORE_KM", "F5_BT_EXT_K", "LEVELS", "EVOL_DIAS", "EVOL_GRIS", "EVOL_LOG_MIN_MW",
+CONSTANTES = ["ORIGEN_CENTRO_MIROVA", "USE_F5_CORE", "F5_R_CORE_KM", "F5_BT_EXT_K", "LEVELS", "EVOL_DIAS", "EVOL_GRIS", "EVOL_LOG_MIN_MW",
               "EVOL_LOG_MAX_MW", "EVOL_SERIES", "MIROVA_SIN_GEO_TXT", "MIROVA_DIA_TXT", "MIROVA_DIA_RAYOS", "_iconosSol",
               "_historiaEvol", "_evolOcultas", "EVOL_MODOS", "palitosEvolPlugin", "lineasEvolPlugin", "EVOL_CENIT_OBLICUO",
               "NOTA_CENIT_EVOL", "EVOL_EXTREMO_MW", "EVOL_COLOR_LINEA", "EVOL_LIMITE_DETECCION_MW", "EVOL_COLOR_MARCA",

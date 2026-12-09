@@ -107,6 +107,7 @@ def _previo_index():
              "function escenaSinDato(r) { return r.diag_codigo_mirova && r.diag_codigo_mirova.motivo_vacio ? 'escena sin datos' : null; }\n"
              "function isValidDetection() { return false; }\n"
              "function distanciaDePasada() { return 1; }\n"
+             "function distanciaClaseDePasada() { return 1; }\nfunction origenClaseDePasada() { return 'crater'; }\n"
              "function sensorGroup() { return 'VIIRS375'; }\n"
              "function getLevel(v) { return v > 0 ? {key: 'low', label: 'Bajo'} : {key: 'nd', label: 'Sin dato'}; }\n"
              "const ETIQUETA_SENSOR = {VIIRS375: 'VIIRS 375 m'};\n"

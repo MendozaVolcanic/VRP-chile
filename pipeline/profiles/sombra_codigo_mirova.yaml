@@ -34,8 +34,11 @@ description: >
   MODIS encendidas, en carpeta propia.
 
 thresholds:
-  # S216 (decision 6): perfil de reproceso historico o brazo ya medido; no hereda el origen nuevo de la clase
-  # (solo hacia adelante, A117). Lo vigila tests/test_via_clase_desde_centro_grilla_s216.py.
+  # S216 (decision 6): en false porque es una serie prospectiva con posicion pre-registrada (V375-E lee los brazos de
+  # posicion del record: radiante = primary_cluster.centroid_dist_km); cambiar el origen de esa distancia a mitad de
+  # la serie la contaminaria. Sigue midiendo desde el vent en toda su serie (desde 2026-11-03). Ademas debe ser
+  # identico a _s172_retro_paquete (tests/test_perfil_retro_paquete_s172.py). Lo vigila
+  # tests/test_via_clase_desde_centro_grilla_s216.py.
   enable_via_clase_desde_centro_grilla: false
   enable_v750_codigo_mirova: true
   enable_v375_codigo_mirova: true

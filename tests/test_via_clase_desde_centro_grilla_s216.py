@@ -161,6 +161,12 @@ def test_encendido_y_apagado_difieren_solo_en_los_campos_declarados():
     b, _ = _record(True)
     pa, pb = a.pop("primary_cluster"), b.pop("primary_cluster")
     assert b.pop("origen_dist_clase") == "centro_grilla_x0y0"
+    # el lugar del origen: (X0, Y0) en grados (el mapa dibuja ahí el radio de la cumbre)
+    g = MV.grilla_del_volcan(VOLCAN)
+    from pyproj import Transformer
+    x, y = Transformer.from_crs("EPSG:4326", f"EPSG:{g['epsg']}", always_xy=True).transform(
+        b.pop("origen_clase_lon"), b.pop("origen_clase_lat"))
+    assert math.hypot(x - X0Y0["x0"], y - X0Y0["y0"]) < 2.0
     assert a.pop("distance_class") != b.pop("distance_class")
     assert pb.pop("centroid_dist_vent_km") == pa["centroid_dist_km"]
     assert pa.pop("centroid_dist_km") != pb.pop("centroid_dist_km")

@@ -58,12 +58,14 @@
     return m;
   }
 
-  // Texto corto: «también hay calor en la cumbre (1 píxel a 0,9 km)».
+  // Texto corto: «también hay calor en la cumbre (1 píxel a 0,9 km)». S216 (re-verificación de #1251, R1): con la clase
+  // medida desde el centro de MIROVA, la distancia que pone al píxel «en la cumbre» es la de ese centro, y lo dice.
   function textoCumbre(m) {
     if (!m) return "";
+    const d = m.origenCentro ? fmtKm(m.dMinClaseKm) + " km del centro de MIROVA" : fmtKm(m.dMinKm) + " km";
     return "también hay calor en la cumbre (" + (m.n === 1
-      ? "1 píxel a " + fmtKm(m.dMinKm) + " km)"
-      : m.n + " píxeles, el más cercano a " + fmtKm(m.dMinKm) + " km)");
+      ? "1 píxel a " + d + ")"
+      : m.n + " píxeles, el más cercano a " + d + ")");
   }
 
   // Explicación para el operador (title).
@@ -71,12 +73,18 @@
     if (!m) return "";
     const pc = (r && r.primary_cluster) || {};
     const lejos = r && r.final_hotspot_dist_km != null ? r.final_hotspot_dist_km : pc.centroid_dist_km;
+    // S216 (R1): con origen nuevo, el «por eso lejos» va con la distancia desde el centro (la que decide) y la del cráter
+    // entre paréntesis y rotulada; nunca un número de un origen con el juicio del otro.
+    const dondeCumulo = m.origenCentro && pc.centroid_dist_km != null
+      ? "a " + fmtKm(Number(pc.centroid_dist_km)) + " km del centro de la grilla de MIROVA" +
+        (lejos != null ? " (" + fmtKm(Number(lejos)) + " km del cráter)" : "")
+      : (lejos != null ? "a " + fmtKm(Number(lejos)) + " km del cráter" : "lejos del cráter");
     const radio = m.origenCentro
-      ? " dentro del radio de la cumbre (" + fmtKm(innerKm) + " km medidos desde el centro de la grilla de MIROVA, el " +
-        "mismo origen que decide cumbre o lejana), el más cercano a " + fmtKm(m.dMinClaseKm) + " km de ese centro y a " +
-        fmtKm(m.dMinKm) + " km del cráter"
+      ? " dentro del radio de la cumbre (" + fmtKm(innerKm) + " km medidos desde ese centro, el mismo origen que decide " +
+        "cumbre o lejana), el más cercano a " + fmtKm(m.dMinClaseKm) + " km de ese centro (" + fmtKm(m.dMinKm) +
+        " km del cráter)"
       : " dentro del radio de la cumbre (" + fmtKm(innerKm) + " km), el más cercano a " + fmtKm(m.dMinKm) + " km del cráter";
-    return "El cúmulo más radiante de esta pasada está " + (lejos != null ? "a " + fmtKm(Number(lejos)) + " km del cráter" : "lejos del cráter") +
+    return "El cúmulo más radiante de esta pasada está " + dondeCumulo +
       " y por eso el tablero la ubica lejos, pero " + (m.n === 1 ? "1 píxel alertado cae" : m.n + " píxeles alertados caen") +
       radio +
       (m.btMaxK != null ? " (hasta " + (m.btMaxK - 273.15).toFixed(1).replace(".", ",") + " °C de temperatura de brillo)" : "") +

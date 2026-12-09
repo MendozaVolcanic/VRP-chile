@@ -35,11 +35,11 @@ def _node(cuerpo, datos):
     return json.loads(r.stdout)
 
 
-def _rec(pixeles, final_km):
+def _rec(pixeles, final_km, centroide_km=8.7):
     """Record como lo escribe la vía con el flag encendido (mirova_v750_codigo.procesar_grilla con pos_clase)."""
     return {"sensor": "VIIRS_NOAA20", "datetime_utc": "2026-12-09 06:00", "via_codigo_mirova": True, "vrp_mw": 0.5,
             "distance_class": "far", "origen_dist_clase": "centro_grilla_x0y0", "final_hotspot_dist_km": final_km,
-            "primary_cluster": {"vrp_mw": 0.5, "n_pixels": len(pixeles), "centroid_dist_km": 8.7,
+            "primary_cluster": {"vrp_mw": 0.5, "n_pixels": len(pixeles), "centroid_dist_km": centroide_km,
                                 "centroid_dist_vent_km": final_km},
             "anomaly_pixels": pixeles}
 
@@ -48,7 +48,7 @@ def _rec(pixeles, final_km):
 SOLO_LEJANO = _rec([{"lat": 0, "lon": 0, "dist_km": 3.8, "dist_clase_km": 8.7, "bt_k": 330.0}], 3.8)
 # Cúmulo lejano a 12 km del cráter (13 de X0Y0) y un píxel tibio a 6,5 km de (X0, Y0), que está a 9 km del cráter.
 CON_CUMBRE = _rec([{"lat": 0, "lon": 0, "dist_km": 12.0, "dist_clase_km": 13.0, "bt_k": 330.0},
-                   {"lat": 0, "lon": 0, "dist_km": 9.0, "dist_clase_km": 6.5, "bt_k": 300.0}], 12.0)
+                   {"lat": 0, "lon": 0, "dist_km": 9.0, "dist_clase_km": 6.5, "bt_k": 300.0}], 12.0, 13.0)
 
 CUERPO = ("const out = DATOS.map(r => { const m = C.calorEnCumbre(r, %s); "
           "return {m, titulo: C.tituloCumbre(m, r, %s), texto: C.textoCumbre(m)}; });\n"
@@ -66,10 +66,10 @@ def test_marca_con_un_pixel_dentro_del_radio_medido_desde_el_origen_de_la_clase(
     t = r["titulo"]
     # el radio dice desde dónde se mide, y las distancias que se rotulan «del cráter» son al cráter
     assert "centro de la grilla de MIROVA" in t
-    assert "a 12,0 km del cráter" in t or "a 12 km del cráter" in t
-    assert "9,0 km del cráter" in t
-    assert "6,5" in t
-    assert "8,7" not in t
+    # S216 (re-verificación, R1): el «por eso lejos» va con la distancia del centro; la del cráter entre paréntesis
+    assert "a 13 km del centro de la grilla de MIROVA (12 km del cráter)" in t, t
+    assert "a 12 km del cráter y por eso" not in t
+    assert "a 6,5 km de ese centro (9,0 km del cráter)" in t, t
 
 
 def test_control_sin_el_campo_nuevo_la_marca_es_la_de_siempre():

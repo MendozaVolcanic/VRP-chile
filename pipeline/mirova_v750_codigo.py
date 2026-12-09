@@ -46,7 +46,7 @@
 #                 pre-s216-decision6): con enable_via_clase_desde_centro_grilla (producción lo enciende, sólo hacia
 #                 adelante, sin reprocesar la historia) distance_class y primary_cluster.centroid_dist_km se miden desde
 #                 (X0, Y0), el centro de la grilla del .m, y no desde el vent; la del cráter queda en centroid_dist_vent_km,
-#                 cada píxel trae dist_clase_km y el record dice origen_dist_clase. final_hotspot_dist_km,
+#                 cada píxel trae dist_clase_km y el record dice origen_dist_clase (y su lugar, origen_clase_lat/lon). final_hotspot_dist_km,
 #                 hotspot_dist_km y el dist_km de cada píxel siguen midiendo desde el cráter. Sólo en volcanes con
 #                 inner_radius_km; la caja de detección sigue en el cráter.
 # Limitaciones  : S216: el origen de la clase cumbre o lejana, (X0, Y0), es la mejor aproximación medida al centro de
@@ -1029,6 +1029,10 @@ def procesar_grilla(m13g, m15g, grilla, box, dayflag, sunglint, pos_crater, inne
         # A3: cada distancia dice desde dónde mide; centroid_dist_km es la de la clase y ésta, la del cráter.
         rec["origen_dist_clase"] = ORIGEN_DIST_CENTRO_GRILLA
         rec["primary_cluster"]["centroid_dist_vent_km"] = round(dvent, 3)
+        # S216 (re-verificación de #1251, R3): dónde está ese origen, para que el mapa dibuje el radio de la cumbre en el
+        # mismo punto desde el que se midió la clase (el tablero no conoce la grilla de MIROVA).
+        olat, olon = latlon_de(grilla, *pos_clase)
+        rec["origen_clase_lat"], rec["origen_clase_lon"] = round(olat, 5), round(olon, 5)
     return rec
 
 
