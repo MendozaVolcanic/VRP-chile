@@ -49,6 +49,10 @@ paths:
   # queda sólo de noche, declarado aquí para no heredarlo en silencio (A117). La sombra de la vía corre sus propios volcanes y no se midió de día.
   # Lo vigila tests/test_perfil_dia_modis_s193.py.
   enable_daytime_modis: false
+  # S216 (D-10, #813): producción abre el día de VIIRS 375 y 750 (decisión de Nicolás del 2026-12-09); este
+  # perfil queda con VIIRS sólo de noche, declarado aquí para no heredarlo en silencio (A117). La sombra de la vía corre sus propios volcanes y no se midió de día.
+  # Lo vigila tests/test_perfil_dia_viirs_s216.py.
+  enable_daytime_viirs: false
   enable_test1_path: false
   enable_tests_23_prose_branch: true
 

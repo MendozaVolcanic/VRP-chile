@@ -1032,7 +1032,7 @@ function renderMosaico() {
     monRow.title = "Frescura del MONITOREO: última pasada satelital procesada (haya o no detección). Verde = reciente; ámbar = datos atrasados (host NRT LANCE intermitente); rojo = sin pasadas.";
     // S193: una pasada de día posterior a la última nocturna se dice aparte; no cambia verde, ámbar ni rojo.
     const ultDia = ultimaPasadaDiurna(records), ultNoche = lastEventTime(records);
-    if (ultDia) monRow.title += " Se mide con las pasadas nocturnas: las pasadas MODIS de día (☀) no cuentan.";
+    if (ultDia) monRow.title += " Se mide con las pasadas nocturnas: las pasadas de día (☀) no cuentan.";   // S216: MODIS y VIIRS
     if (ultDia && (!ultNoche || ultDia > ultNoche)) {
       const pd = el("span", { className: "mc-mon-dia", textContent: " · " + DiurnoTablero.SIMBOLO + " pasada de día hace " + fmtRelativeTime(ultDia) });
       pd.title = "Pasada diurna (MODIS) " + ultDia.slice(0, 16) + " UTC: puede incluir reflejo solar y no cuenta para la frescura, que se mide con las pasadas nocturnas.";

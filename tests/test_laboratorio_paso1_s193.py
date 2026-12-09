@@ -48,7 +48,10 @@ COD = ("import json, pipeline.profile as p; print('@@' + json.dumps({k: repr(get
 # ENABLE_DAYTIME_MODIS.
 # ⚠️ S203 (A113; paso 4, decisión de Nicolás del 2026-11-27): la zona A se encendió con s 3 y piso 0,0025, así que
 # ENABLE_LAB_ZONA_A también difiere. Texto anterior: sin ENABLE_LAB_ZONA_A («declarada y apagada»).
-DIFERENCIAS_DECLARADAS = {"PROFILE_NAME", "DATA_SUBDIR", "LAB_ZONA_A", "ENABLE_DAYTIME_MODIS", "ENABLE_LAB_ZONA_A"}
+# ⚠️ S216 (A113; D-10, #813, decisión de Nicolás del 2026-12-09): producción enciende el día de VIIRS y el laboratorio lo
+# declara apagado (pipeline/profiles/laboratorio.yaml). Texto anterior: sin ENABLE_DAYTIME_VIIRS.
+DIFERENCIAS_DECLARADAS = {"PROFILE_NAME", "DATA_SUBDIR", "LAB_ZONA_A", "ENABLE_DAYTIME_MODIS", "ENABLE_LAB_ZONA_A",
+                          "ENABLE_DAYTIME_VIIRS"}
 LAB_APAGADO = "_s196_lab_sinzona"   # S203: el laboratorio anterior (zona apagada), en otra carpeta
 LAB_ELEGIDO = "_s196_lab_p250"      # S203: el brazo que eligió la calibración; el laboratorio tiene que ser éste
 CLAVES_ZONA = re.compile(r"\b(?:enable_lab_zona_a|laboratorio_zona_a)\b")
@@ -82,6 +85,7 @@ def test_g1_el_laboratorio_difiere_de_produccion_solo_en_lo_declarado(resueltos)
     difieren = {k for k in set(lab) | set(prod) if lab.get(k) != prod.get(k)}
     assert difieren == DIFERENCIAS_DECLARADAS, difieren
     assert (lab["ENABLE_DAYTIME_MODIS"], prod["ENABLE_DAYTIME_MODIS"]) == ("False", "True")
+    assert (lab["ENABLE_DAYTIME_VIIRS"], prod["ENABLE_DAYTIME_VIIRS"]) == ("False", "True")   # S216
 
 
 def test_g1_la_via_esta_encendida_en_los_tres_sensores_y_la_zona_con_el_valor_elegido(resueltos):

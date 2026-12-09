@@ -22,7 +22,7 @@ import json
 import os
 import sys
 from contextlib import contextmanager
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import patch
 
@@ -110,7 +110,9 @@ def _correr(modulo, escena, nombre, espias=()):
 
 def test_perfil_expone_el_flag_apagado_y_c2_diurno():
     import pipeline.profile as P
-    assert P.ENABLE_DAYTIME_VIIRS is False, "el flag nace APAGADO: producción no cambia"
+    # ⚠️ S216 (A113; D-10, #813, decisión de Nicolás del 2026-12-09): producción lo enciende. Texto original:
+    # `assert P.ENABLE_DAYTIME_VIIRS is False, "el flag nace APAGADO: producción no cambia"`.
+    assert P.ENABLE_DAYTIME_VIIRS is True, "S216: producción procesa VIIRS de día"
     # Coppola 2016a p. 7, Tabla 1, columna Daytime, ROI1 y ROI2.
     assert P.C2_DNTI_DAY == 15.0 and P.C2_DETI_DAY == 15.0
     assert P.NTI_K1_DAY == -0.6 and P.DNTI_CONTEXTUAL_C1_DAY == 0.02
@@ -394,8 +396,15 @@ def test_run_pipeline_deja_pasar_el_granulo_viirs_diurno_solo_con_el_flag(tmp_pa
         assert correr() == [DIA_V375]
 
 
-def test_la_auditoria_sigue_al_flag():
+def test_la_auditoria_sigue_al_flag(monkeypatch):
+    # ⚠️ S216 (A113; D-10, #813, decisión de Nicolás del 2026-12-09): con el flag encendido la auditoría cuenta el día de
+    # VIIRS desde la frontera de los datos (primer record VIIRS diurno, `inicio_dia_viirs`), como MODIS desde S193. Se
+    # fija una frontera anterior a la pasada para seguir probando que la auditoría sigue al flag; el caso sin frontera
+    # está en tests/test_perfil_dia_viirs_s216.py. Texto original: sin la frontera.
+    import scripts.auto_audit_weekly as aa
     from scripts.auto_audit_weekly import es_pasada_diurna_descartada
+    monkeypatch.setattr(aa, "_INICIO_DIA_VIIRS", {})
+    aa.fijar_inicio_dia_viirs(datetime(2026, 1, 1, tzinfo=timezone.utc))
     dt = datetime(2026, 7, 19, 18, 0)
     with _flag_con_modis_de_noche(False):
         assert es_pasada_diurna_descartada("VIIRS375", arnes.LAT0, arnes.LON0, dt) is True

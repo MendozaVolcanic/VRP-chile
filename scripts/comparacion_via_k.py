@@ -94,6 +94,10 @@ CAMPOS_USADOS_POR_LA_PAGINA = ["vol", "sat", "b", "noche", "lab_tabla", "lab_com
 CAMPOS_DIA = ["vol", "sat", "b", "dia", "horas", "lab_tabla", "lab_comb", "prot_tabla", "prot_comb", "vrp_mirova",
               "via_pub", "via_vrp", "via_dc", "via_dmc"]
 SENSORES_DIA = ("MODIS",)   # #1090: sólo MODIS de día; VIIRS sigue de noche (decisión de Nicolás, issue #813)
+# ⚠️ S216 (A113): producción procesa también VIIRS de día (D-10, decisión de Nicolás del 2026-12-09). Sus pasadas
+# diurnas ya quedan fuera de la cuenta nocturna (la franja se decide por la elevación solar, sin mirar el sensor); la
+# fila diurna de la comparación sigue siendo sólo de MODIS hasta que se agregue VIIRS aquí (seguimiento, no cambia
+# ninguna cifra nocturna).
 
 
 def _dia_antes(fecha):

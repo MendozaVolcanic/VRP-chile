@@ -4,7 +4,9 @@
 // nube, un salar o una ladera nevada pueden levantar píxeles sin nada caliente debajo. Hasta S193 la réplica sólo
 // procesaba pasadas nocturnas, y el tablero lo daba por hecho en la frescura del monitoreo, en las series diarias y en
 // los textos de ayuda. El A/B diurno sobre la vía (issue #813, PR #1084) terminó con la decisión de Nicolás de encender
-// el día sólo en MODIS (`enable_daytime_modis` en el perfil `mirova_equivalent`; VIIRS sigue sólo de noche). Desde ese
+// el día sólo en MODIS (`enable_daytime_modis` en el perfil `mirova_equivalent`; VIIRS sigue sólo de noche; ⚠️ S216: VIIRS
+// también de día desde la decisión de Nicolás del 2026-12-09, `enable_daytime_viirs`, D-10; este módulo no mira el
+// sensor, así que marca igual las pasadas VIIRS diurnas). Desde ese
 // cambio de perfil el NRT escribe records MODIS diurnos en el mismo JSON que los nocturnos, y el operador no puede
 // confundir uno con otro: el de día puede ser reflejo. Este módulo dice cuál es cuál; cada vista
 // decide qué hace con eso (las series nocturnas y la frescura siguen siendo nocturnas; lo diurno se dibuja aparte con

@@ -54,8 +54,12 @@ def test_control_es_produccion_y_diurno_difiere_solo_en_la_palanca():
     # ⚠️ S193 (A113; A/B #813, decisión de Nicolás del 2026-11-21): producción enciende el día de MODIS y este control
     # (medido con producción sólo de noche) lo declara apagado, así que difieren justo en ese flag. Base nueva: control
     # = producción menos el día de MODIS. Texto original: `_distintos(prod, c) == {"PROFILE_NAME", "DATA_SUBDIR"}`.
-    assert _distintos(prod, c) == {"PROFILE_NAME", "DATA_SUBDIR", "ENABLE_DAYTIME_MODIS"}, sorted(_distintos(prod, c))
+    # ⚠️ S216 (A113; D-10, #813, decisión de Nicolás del 2026-12-09): producción enciende también el día de VIIRS y el
+    # control lo declara apagado. Texto anterior: sin ENABLE_DAYTIME_VIIRS en la diferencia.
+    assert _distintos(prod, c) == {"PROFILE_NAME", "DATA_SUBDIR", "ENABLE_DAYTIME_MODIS", "ENABLE_DAYTIME_VIIRS"}, \
+        sorted(_distintos(prod, c))
     assert (prod["ENABLE_DAYTIME_MODIS"], c["ENABLE_DAYTIME_MODIS"]) == ("True", "False")
+    assert (prod["ENABLE_DAYTIME_VIIRS"], c["ENABLE_DAYTIME_VIIRS"]) == ("True", "False")
     assert _distintos(c, d) == {"PROFILE_NAME", "DATA_SUBDIR", "ENABLE_DAYTIME_VIIRS"}, sorted(_distintos(c, d))
     assert (c["ENABLE_DAYTIME_VIIRS"], d["ENABLE_DAYTIME_VIIRS"]) == ("False", "True")
     # la base es K (S153, #850): sin Test 1 integrado, conectiva max, banda 22 MODIS

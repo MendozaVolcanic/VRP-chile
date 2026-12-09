@@ -389,6 +389,8 @@ def disparadores(pasadas, prod, guardia, hoy, encendido=None, juzgadas=None, aho
     # Va al mismo aviso, con `prod_pub` None, pasada la misma espera del NRT que `sin_record`. Lo que producción no
     # procesa a propósito ya no llega aquí: `pasadas_de_alerta` quita la pasada diurna con la regla del auto-audit
     # (`es_pasada_diurna_descartada`: VIIRS de día apagado, MODIS de día sólo desde la frontera de los datos, #1090).
+    # ⚠️ S216 (A113): con el perfil de producción el día de VIIRS también cuenta, desde su propia frontera de los datos
+    # (`inicio_dia_viirs`); con el de la guardia, que lo declara apagado, sigue descartado.
     con_issue = {vs._clave(p) for p in candidatas + calladas_por_k + borde_enc + sin_record}
     sin_aviso = [p for p in pasadas if p["protegida"]
                  and (p["prod_pub"] is False or (p["prod_pub"] is None and p["instante_utc"] <= limite_espera))

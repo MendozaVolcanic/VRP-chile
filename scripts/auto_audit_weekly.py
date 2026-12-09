@@ -381,6 +381,7 @@ def resumir_falsas_por_detector(recs, frontera, vigente, via_modis=None, via=Non
 # se activa MODIS diurno (ENABLE_DAYTIME_MODIS), la auditoría lo sigue sola.
 # S151 D-10: lo mismo para VIIRS diurno (ENABLE_DAYTIME_VIIRS, leído vivo por
 # pipeline/diurno.py, el mismo valor que ven fetch, run_pipeline y los procesadores).
+# S216: encendido en producción; cuenta desde la frontera de los datos (`inicio_dia_viirs`, abajo).
 _BUCKET_SENSOR = {"MODIS": "MODIS_TERRA",
                   "VIIRS375": "VIIRS_SNPP",       # sin sufijo = I-band 375 m (A48)
                   "VIIRS750": "VIIRS_SNPP_750"}
@@ -412,25 +413,7 @@ def inicio_dia_modis(directorio=None):
     from pipeline import profile as _perfil
     d = os.path.normpath(directorio or os.path.join(ROOT, "data", _perfil.DATA_SUBDIR))
     if d not in _INICIO_DIA_MODIS:
-        coords = _coords_por_volcan()
-        primero = None
-        for vol in VOLS:
-            ruta = os.path.join(d, vol + ".json")
-            if vol not in coords or not os.path.exists(ruta):
-                continue
-            with open(ruta, encoding="utf-8") as fh:
-                recs = json.load(fh).get("records") or []
-            lat, lon = coords[vol]
-            for r in recs:
-                if not str(r.get("sensor") or "").startswith("MODIS"):
-                    continue
-                try:
-                    dt = datetime.strptime(r.get("datetime_utc") or "", "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc)
-                except ValueError:
-                    continue
-                if (primero is None or dt < primero) and _solar_elevation(lat, lon, dt) > 0:
-                    primero = dt
-        _INICIO_DIA_MODIS[d] = primero
+        _INICIO_DIA_MODIS[d] = _primer_record_diurno(d, "MODIS")   # S216: el mismo recorrido que la frontera de VIIRS
     return _INICIO_DIA_MODIS[d]
 
 
@@ -441,18 +424,117 @@ def fijar_inicio_dia_modis(valor, directorio=None):
     _INICIO_DIA_MODIS[d] = valor
 
 
+# S216 (D-10, #813; decisión de Nicolás del 2026-12-09): lo mismo para VIIRS. Producción procesa VIIRS 375 y 750 de día
+# desde que se encendió `enable_daytime_viirs`, y la historia anterior NO se reprocesa de día. POR QUÉ: sin frontera, cada
+# alerta VIIRS diurna de MIROVA anterior al encendido (Chillán en erupción, octubre de 2026: 27 en VIIRS 375 y 18 en 750
+# en las ventanas del A/B #1084) contaría como una pasada que miramos y no vimos, y el recall caería sin que el detector
+# cambie. La frontera es el primer record VIIRS diurno (375 o 750: el mismo flag y la misma corrida del NRT los abren a
+# la vez) de la serie del perfil activo, con la regla de día de store. Antes de ella la pasada VIIRS diurna se descarta
+# como siempre; sin ningún record diurno, todas. Prueba: tests/test_perfil_dia_viirs_s216.py.
+_INICIO_DIA_VIIRS = {}
+
+
+def _primer_record_diurno(d, prefijo):
+    """Instante UTC (con zona) del primer record diurno de la serie `d` cuyo sensor empieza con `prefijo`, o None."""
+    coords = _coords_por_volcan()
+    primero = None
+    for vol in VOLS:
+        ruta = os.path.join(d, vol + ".json")
+        if vol not in coords or not os.path.exists(ruta):
+            continue
+        with open(ruta, encoding="utf-8") as fh:
+            recs = json.load(fh).get("records") or []
+        lat, lon = coords[vol]
+        for r in recs:
+            if not str(r.get("sensor") or "").startswith(prefijo):
+                continue
+            try:
+                dt = datetime.strptime(r.get("datetime_utc") or "", "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc)
+            except ValueError:
+                continue
+            if (primero is None or dt < primero) and _solar_elevation(lat, lon, dt) > 0:
+                primero = dt
+    return primero
+
+
+def inicio_dia_viirs(directorio=None):
+    """Instante UTC (con zona) del primer record VIIRS diurno de la serie de `directorio`, o None si no tiene (S216)."""
+    from pipeline import profile as _perfil
+    d = os.path.normpath(directorio or os.path.join(ROOT, "data", _perfil.DATA_SUBDIR))
+    if d not in _INICIO_DIA_VIIRS:
+        _INICIO_DIA_VIIRS[d] = _primer_record_diurno(d, "VIIRS")
+    return _INICIO_DIA_VIIRS[d]
+
+
+def fijar_inicio_dia_viirs(valor, directorio=None):
+    """Fija la frontera del día de VIIRS para `directorio` (None: la serie del perfil activo)."""
+    from pipeline import profile as _perfil
+    d = os.path.normpath(directorio or os.path.join(ROOT, "data", _perfil.DATA_SUBDIR))
+    _INICIO_DIA_VIIRS[d] = valor
+
+
 def es_pasada_diurna_descartada(bucket, lat, lon, dt_utc) -> bool:
     """¿El pipeline habría descartado esta pasada por diurna? S193: con la regla que regía en el instante de la pasada
-    (el día de MODIS cuenta desde `inicio_dia_modis`)."""
+    (el día de MODIS cuenta desde `inicio_dia_modis`). S216: el de VIIRS, desde `inicio_dia_viirs`."""
     from pipeline import profile as _perfil
     elev = _solar_elevation(lat, lon, dt_utc)
     sensor = bucket_representative_sensor(bucket)
+    instante = dt_utc if dt_utc.tzinfo else dt_utc.replace(tzinfo=timezone.utc)
     dia_modis = bool(_perfil.ENABLE_DAYTIME_MODIS)
     if dia_modis and elev > 0 and str(sensor).startswith("MODIS"):
         inicio = inicio_dia_modis()
-        instante = dt_utc if dt_utc.tzinfo else dt_utc.replace(tzinfo=timezone.utc)
         dia_modis = inicio is not None and instante >= inicio
-    return _reject_daytime(sensor, elev, dia_modis, enable_daytime_viirs=flag_viirs_diurno())
+    dia_viirs = flag_viirs_diurno()
+    if dia_viirs and elev > 0 and str(sensor).startswith("VIIRS"):
+        inicio = inicio_dia_viirs()
+        dia_viirs = inicio is not None and instante >= inicio
+    return _reject_daytime(sensor, elev, dia_modis, enable_daytime_viirs=dia_viirs)
+
+
+# S216 (verificador de #1254, D2; zombi A87). POR QUÉ: con la frontera de arriba, si el día de VIIRS está encendido pero
+# el NRT no guarda ningún record VIIRS diurno (un filtro que se cierra, una compuerta que vuelve a rechazar), la frontera
+# queda en None y todo el VIIRS diurno de MIROVA se descarta sin evaluar: el audit saldría en verde mirando sólo la noche
+# y nadie se enteraría. Con el flag encendido, cada sensor VIIRS (375 y 750, aparte: comparten flag y frontera, y uno
+# mudo se taparía con el otro) tiene que tener al menos un record diurno en la ventana. Los primeros días desde la fecha
+# de encendido (scripts/corte_dia_barrido.py, DIA_DESDE) son de gracia: el NRT todavía no corrió. Sin fecha registrada
+# no hay gracia. Va como aviso de cobertura (degrada el veredicto, como la cola sin datos): no miramos lo que decimos
+# mirar. Prueba: tests/test_perfil_dia_viirs_s216.py.
+GRACIA_DIA_VIIRS_DIAS = 2
+
+
+def avisos_dia_viirs_sin_records(records_por_volcan, win, hoy, coords=None, flag=None, desde=None):
+    """Avisos (lista de textos) por cada sensor VIIRS sin ningún record diurno en la ventana `win` con el día encendido.
+
+    `flag` y `desde` por defecto salen del perfil activo y de scripts/corte_dia_barrido.py; `hoy` es una fecha."""
+    from pipeline import profile as _perfil
+    flag = flag_viirs_diurno() if flag is None else bool(flag)
+    if not flag:
+        return []
+    if desde is None:
+        import corte_dia_barrido as _corte
+        desde = _corte.DIA_DESDE.get((_perfil.PROFILE_NAME, "VIIRS"))
+    if desde is not None and hoy < desde + timedelta(days=GRACIA_DIA_VIIRS_DIAS):
+        return []
+    coords = coords if coords is not None else _coords_por_volcan()
+    n = {"VIIRS375": 0, "VIIRS750": 0}
+    for vol, recs in (records_por_volcan or {}).items():
+        if vol not in coords:
+            continue
+        lat, lon = coords[vol]
+        for r in recs or []:
+            sensor = str(r.get("sensor") or "")
+            fecha = str(r.get("datetime_utc") or "")
+            if not sensor.startswith("VIIRS") or not (win[0] <= fecha[:10] <= win[1]):
+                continue
+            try:
+                dt = datetime.strptime(fecha, "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc)
+            except ValueError:
+                continue
+            if _solar_elevation(lat, lon, dt) > 0:
+                n["VIIRS750" if sensor.endswith("_750") else "VIIRS375"] += 1
+    return [f"día de VIIRS encendido (desde {desde}) y {b} sin ningún record diurno en la ventana {win[0]} a {win[1]}: "
+            "el VIIRS diurno de MIROVA se descarta sin evaluar; revisar que el NRT procese y guarde las pasadas diurnas"
+            for b, k in sorted(n.items()) if k == 0]
 
 
 def _coords_por_volcan():
@@ -1813,6 +1895,8 @@ def main():
                                 "VIIRS puede estar mezclando noches con y sin una plataforma retirada")
     if protegidas:
         cobertura_avisos.extend(avisos_protegidas_sin_record(protegidas, vigente, via_modis))
+    # S216 (verificador de #1254, D2): el día de VIIRS encendido sin records diurnos es una ceguera, no un verde.
+    cobertura_avisos.extend(avisos_dia_viirs_sin_records(records_por_volcan, win, today, coords))
 
     cobertura = {
         "cobertura_propia_pct": cobertura_pct,
