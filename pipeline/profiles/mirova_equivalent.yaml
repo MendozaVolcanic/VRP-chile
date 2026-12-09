@@ -181,14 +181,15 @@ thresholds:
   enable_modis_geo_mxd03: false          # posicion por pixel del MxD03 en vez de _interp_geo (A61 H2, MOD-B)
   enable_modis_crater_sin_dato: false    # crater sin posicion en el granulo -> sin record, no negativo (A61 H1, VA61-01)
   enable_modis_dist_desde_crater: false  # dist_km del pixel anomalo y etiqueta summit/far desde el crater (A61 H5)
-  # S216, decision 6 del acta de la auditoria S213 (D-603). POR QUE: MIROVA separa el calor del volcan del lejano con
-  # el circulo de inner_radius_km centrado en el centro de su imagen, no en el vent; con el vent publicabamos como
-  # crater calor que MIROVA llama lejano (Tupungatito, Cordon Caulle, Planchon-Peteroa, Lascar; medido en
-  # experiments/_s214_acta6/INFORME.md: con la tabla de MIROVA el centro acierta 8 de 8 pasadas que cambian, el vent 0).
+  # S216, decision 6 del acta de la auditoria S213 (D-603). POR QUE: con el vent publicabamos como crater calor que la
+  # tabla de MIROVA llama lejano, y al reves (Tupungatito, Cordon Caulle, Planchon-Peteroa, Lascar). Los .m de MIROVA
+  # no clasifican cumbre o lejana, asi que su origen no esta demostrado; contra su tabla, en las pasadas cuya
+  # publicacion cambia, el centro de su grilla (X0, Y0) acierta 8 de 8 y el vent 0 (experiments/_s214_acta6/INFORME.md).
   # Nicolas eligio el (X0, Y0) de pipeline/grillas_mirova.yaml, SOLO HACIA ADELANTE (2026-12-09, A45, tag
-  # pre-s216-decision6): la historia publicada no se reprocesa. Con true la via mide distance_class,
-  # centroid_dist_km y final_hotspot_dist_km desde (X0, Y0) en los volcanes con inner_radius_km y guarda la distancia
-  # al vent en primary_cluster.centroid_dist_vent_km. Prueba: tests/test_via_clase_desde_centro_grilla_s216.py.
+  # pre-s216-decision6): la historia publicada no se reprocesa y los perfiles de reproceso historico y los brazos de A/B
+  # ya medidos lo declaran en false. Con true la via mide distance_class y centroid_dist_km desde (X0, Y0) en los
+  # volcanes con inner_radius_km; lo que el tablero rotula del crater sigue desde el vent.
+  # Prueba: tests/test_via_clase_desde_centro_grilla_s216.py.
   enable_via_clase_desde_centro_grilla: true
 
 # --- Background annulus geometry (km) ---

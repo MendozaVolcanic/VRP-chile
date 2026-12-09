@@ -933,10 +933,11 @@ ENABLE_MODIS_DIST_DESDE_CRATER: bool = bool(_t.get("enable_modis_dist_desde_crat
 ENABLE_V375_CODIGO_MIROVA: bool = bool(_t.get("enable_v375_codigo_mirova", False))
 
 # S216, decisión 6 del acta de la auditoría S213 (D-603): origen de la distancia que decide cumbre o lejana en la vía.
-# POR QUÉ: MIROVA centra su círculo de inner_radius_km en el centro de su imagen, no en el vent; con el vent
-# publicábamos como cráter calor que MIROVA llama lejano (experiments/_s214_acta6/INFORME.md). Nicolás eligió el
-# (X0, Y0) de pipeline/grillas_mirova.yaml, sólo hacia adelante (2026-12-09, A45, tag pre-s216-decision6). Con False la
-# vía mide desde el vent, bit a bit como antes. La lee pipeline/mirova_v750_codigo.py (calcular_vrp_granulo). En `_t`.
+# POR QUÉ: con el vent publicábamos como cráter calor que la tabla de MIROVA llama lejano, y al revés. Sus .m no
+# clasifican cumbre o lejana, así que su origen no está demostrado; contra su tabla, en las pasadas cuya publicación
+# cambia, el centro de su grilla (X0, Y0) acierta 8 de 8 y el vent 0 de 8 (experiments/_s214_acta6/INFORME.md).
+# Nicolás eligió (X0, Y0), sólo hacia adelante (2026-12-09, A45, tag pre-s216-decision6). Con False la vía mide desde
+# el vent, bit a bit como antes. Lo que el tablero rotula «del cráter» sigue midiendo desde el cráter. La lee pipeline/mirova_v750_codigo.py (calcular_vrp_granulo). En `_t`.
 ENABLE_VIA_CLASE_DESDE_CENTRO_GRILLA: bool = bool(_t.get("enable_via_clase_desde_centro_grilla", False))
 
 # --- Sensor activation ---

@@ -17,6 +17,13 @@
 // otra vía (K, legado) no se marcan: su lista de píxeles puede estar recortada (A46) y su distancia tener otro origen.
 // Medido en las noches del 2026-03-01 al 2026-11-18 (11 Tier A): 218 de 707 pasadas lejanas, las 12 de Codex entre ellas.
 //
+// S216 (decisión 6 del acta S213; verificador de #1251, D1): con enable_via_clase_desde_centro_grilla la clase se mide
+// desde (X0, Y0), el centro de la grilla de MIROVA, y el record lo dice (origen_dist_clase); el dist_km de cada píxel
+// sigue midiendo desde el cráter. La marca compara con el radio la distancia desde el MISMO origen que la clase
+// (dist_clase_km del píxel) para no encender «calor en la cumbre» con el mismo cúmulo que la clase puso lejos, y el
+// título dice desde dónde se mide el radio. Las distancias que el texto llama «del cráter» son siempre al cráter.
+// Records sin dist_clase_km (toda la historia): como antes. Prueba: tests/test_tablero_cumbre_origen_s216.py
+//
 // UN SOLO LUGAR para las tres vistas (A102), como agua.js. Prueba: tests/test_tablero_cumbre_s194.py
 (function (raiz) {
   "use strict";
@@ -25,19 +32,30 @@
 
   function fmtKm(x) { return x.toFixed(x < 10 ? 1 : 0).replace(".", ","); }
 
-  // {n, dMinKm, btMaxK} si la pasada lejana de la vía tiene alertados dentro del radio de la cumbre; null si no.
+  // Distancia del píxel desde el origen de la clase: dist_clase_km si el record la trae (S216), si no dist_km.
+  function distClase(p) {
+    const d = p && (p.dist_clase_km != null ? p.dist_clase_km : p.dist_km);
+    return d == null || !Number.isFinite(Number(d)) ? null : Number(d);
+  }
+
+  // {n, dMinKm, btMaxK} (más origenCentro y dMinClaseKm con origen_dist_clase) si la pasada lejana de la vía tiene alertados dentro del radio de la
+  // cumbre medido desde el origen de la clase; null si no. dMinKm es la distancia AL CRÁTER (dist_km) del alertado más
+  // cercano al origen de la clase.
   function calorEnCumbre(r, innerKm) {
     if (!r || r.via_codigo_mirova !== true || r.distance_class !== "far") return null;
     if (!Number.isFinite(innerKm)) return null;
-    let n = 0, dMin = Infinity, btMax = null;
+    let n = 0, dMinClase = Infinity, dMin = null, btMax = null;
     for (const p of r.anomaly_pixels || []) {
-      const d = p && p.dist_km;
-      if (d == null || !Number.isFinite(Number(d)) || Number(d) > innerKm) continue;
+      const d = distClase(p);
+      if (d == null || d > innerKm) continue;
       n++;
-      if (Number(d) < dMin) dMin = Number(d);
+      if (d < dMinClase) { dMinClase = d; dMin = Number.isFinite(Number(p.dist_km)) ? Number(p.dist_km) : d; }
       if (Number.isFinite(p.bt_k) && (btMax == null || p.bt_k > btMax)) btMax = p.bt_k;
     }
-    return n ? { n, dMinKm: dMin, btMaxK: btMax } : null;
+    if (!n) return null;
+    const m = { n, dMinKm: dMin, btMaxK: btMax };
+    if (r.origen_dist_clase === "centro_grilla_x0y0") { m.origenCentro = true; m.dMinClaseKm = dMinClase; }
+    return m;
   }
 
   // Texto corto: «también hay calor en la cumbre (1 píxel a 0,9 km)».
@@ -53,9 +71,14 @@
     if (!m) return "";
     const pc = (r && r.primary_cluster) || {};
     const lejos = r && r.final_hotspot_dist_km != null ? r.final_hotspot_dist_km : pc.centroid_dist_km;
+    const radio = m.origenCentro
+      ? " dentro del radio de la cumbre (" + fmtKm(innerKm) + " km medidos desde el centro de la grilla de MIROVA, el " +
+        "mismo origen que decide cumbre o lejana), el más cercano a " + fmtKm(m.dMinClaseKm) + " km de ese centro y a " +
+        fmtKm(m.dMinKm) + " km del cráter"
+      : " dentro del radio de la cumbre (" + fmtKm(innerKm) + " km), el más cercano a " + fmtKm(m.dMinKm) + " km del cráter";
     return "El cúmulo más radiante de esta pasada está " + (lejos != null ? "a " + fmtKm(Number(lejos)) + " km del cráter" : "lejos del cráter") +
       " y por eso el tablero la ubica lejos, pero " + (m.n === 1 ? "1 píxel alertado cae" : m.n + " píxeles alertados caen") +
-      " dentro del radio de la cumbre (" + fmtKm(innerKm) + " km), el más cercano a " + fmtKm(m.dMinKm) + " km del cráter" +
+      radio +
       (m.btMaxK != null ? " (hasta " + (m.btMaxK - 273.15).toFixed(1).replace(".", ",") + " °C de temperatura de brillo)" : "") +
       ". Puede ser calor del cráter más débil que la fuente lejana. La potencia publicada es la suma de todos los " +
       "alertados, como en MIROVA, y esta marca no la cambia, ni la posición, ni el nivel: sólo avisa.";

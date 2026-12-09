@@ -72,9 +72,16 @@ def calor_en_cumbre(r, inner):
     el llamador exige además que el tablero no ponga la pasada en la cumbre."""
     if r.get("via_codigo_mirova") is not True:
         return None
-    ds = [float(p["dist_km"]) for p in (r.get("anomaly_pixels") or [])
-          if p.get("dist_km") is not None and float(p["dist_km"]) <= inner]
-    return (len(ds), min(ds)) if ds else None
+    # S216: con origen_dist_clase el radio se compara con dist_clase_km (el origen de la clase) y dmin es la distancia al
+    # cráter (dist_km) del alertado más cercano a ese origen, como frontend/cumbre.js. Sin el campo, como antes.
+    ps = [(float(p["dist_clase_km"] if p.get("dist_clase_km") is not None else p["dist_km"]), p)
+          for p in (r.get("anomaly_pixels") or [])
+          if (p.get("dist_clase_km") if p.get("dist_clase_km") is not None else p.get("dist_km")) is not None]
+    ps = [(d, p) for d, p in ps if d <= inner]
+    if not ps:
+        return None
+    d, p = min(ps, key=lambda x: x[0])
+    return (len(ps), float(p["dist_km"]) if p.get("dist_km") is not None else d)
 
 
 def cargar_pasadas(data, coords, inner):
