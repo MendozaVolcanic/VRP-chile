@@ -397,6 +397,22 @@ def test_ti_flex_reproduce_la_figura_6a():
     assert caliente.sum() == 41  # el paper: «Numb. Pixel Hot = 41», «Numb. Pixel Total = 59»
 
 
+def test_recta_normplot_calculada_a_mano():
+    # H-R2 de la re-verificación: la recta pasa por los cuartiles 25 y 75 (prctile de MATLAB). Con 1..8:
+    # Q1 en la posición 0,25*8+0,5 = 2,5 -> 2,5; Q3 en 6,5 -> 6,5; centro 4,5; desviación 4/(z75 - z25).
+    mu, sd = da.recta_normplot([1, 2, 3, 4, 5, 6, 7, 8])
+    assert mu == pytest.approx(4.5)
+    assert sd == pytest.approx(4.0 / 1.3489795003921634)
+    mu, sd = da.recta_normplot([1, 2, 3, 4, 5, 6, 7, 8], normal="media_sd")
+    assert mu == pytest.approx(4.5) and sd == pytest.approx(np.std(np.arange(1, 9), ddof=1))
+
+
+def test_ti_flex_fija_pendiente_y_cuartiles():
+    # Muestra de buscar_muestras_hr2.py: con la desviación (q3 - q1)/1,2 o con cuartiles 20 y 80 TIflex sería 1,09.
+    v = [0.66, 0.72, 0.75, 0.79, 0.83, 0.98, 1.08, 1.09, 1.27, 1.32, 1.43, 2.1]
+    assert da.ti_flex(v) == pytest.approx(0.83)
+
+
 def test_ti_flex_reproduce_la_figura_5a():
     # Paper: TIflex 0,5 bajo TImean 0,94 (Ec. 6), 177 de 358. La digitalización da TIflex 0,555 y 161 calientes: la
     # forma se reproduce; la cifra no, dentro del error de leer una curva de 358 marcadores superpuestos.
@@ -408,7 +424,23 @@ def test_ti_flex_reproduce_la_figura_5a():
     caliente, info = da.paso3(ti, et, 1)
     assert info[0]["ecuacion"] == "6"
     assert info[0]["ti_umbral"] == pytest.approx(flex)
-    assert caliente.sum() == int(np.sum(np.array(v) > flex))
+    assert caliente.sum() == int(np.sum(np.array(v) > flex)) == 161  # paper: 177 (D-A3, hipótesis de intervalos)
+
+
+def test_hipotesis_de_intervalos_apagada():
+    # D-A3: los TIflex marcados en el paper (0,5 y 2,0) son múltiplos de 0,5 y el eje dice «in Bins». Con el quiebre
+    # llevado al múltiplo de 0,5 más cercano, la 5a da 177 de 358 (como el paper) y la 6a sigue en Ec. 7 con 41 de
+    # 59. Sólo dos casos: hipótesis, apagada por defecto (paso_flex=None).
+    ti, et = cumulo_en_fila(fig5a())
+    caliente, info = da.paso3(ti, et, 1, paso_flex=0.5)
+    assert info[0]["ti_flex"] == pytest.approx(0.5) and info[0]["ecuacion"] == "6"
+    assert caliente.sum() == 177
+    ti, et = cumulo_en_fila(FIG6A)
+    caliente, info = da.paso3(ti, et, 1, paso_flex=0.5)
+    assert info[0]["ti_flex"] == pytest.approx(2.0) and info[0]["ecuacion"] == "7"
+    assert caliente.sum() == 41
+    esc = EscenaDoble(*escena_fig6a())
+    assert da.detectar(esc, paso_flex=0.5)["n_pix_alerta"] == 50
 
 
 def test_paso3_ec7_flex_sobre_la_media_usa_el_percentil_30():
@@ -612,6 +644,8 @@ def test_detectar_publica_lo_que_deja_el_paso3():
     # Los parámetros apagados llegan desde detectar (H4).
     d_abs = da.detectar(esc, medida_flex="absoluta")
     assert d_abs["n_pix_alerta"] == 9 + 58  # TIflex en el mínimo: Ec. 6 y sólo sale ese píxel
+    d_media = da.detectar(esc, normal_flex="media_sd")
+    assert d_media["n_pix_alerta"] == 9 + 36  # TIflex 0,765 bajo la media: Ec. 6
     d4 = da.detectar(esc, conectividad=4)
     assert d4["n_cumulos"] == 2 and d4["n_pix_alerta"] == 9 + 41  # la fila y el 3 x 3 siguen conexos con 4
 
@@ -647,6 +681,9 @@ def test_detectar_sin_dato_si_falta_cualquier_banda():
     assert da.detectar(EscenaDoble(nir, nan, nan)) is None
     assert da.detectar(EscenaDoble(nan, nir.copy(), nan)) is None
     assert da.detectar(EscenaDoble(nan, nan, nir.copy())) is None
+    assert da.detectar(EscenaDoble(nir.copy(), nir.copy(), nan)) is None
+    assert da.detectar(EscenaDoble(nir.copy(), nan, nir.copy())) is None
+    assert da.detectar(EscenaDoble(nan, nir.copy(), nir.copy())) is None
 
 
 def test_detectar_cobertura_parcial_da_cero_no_none():

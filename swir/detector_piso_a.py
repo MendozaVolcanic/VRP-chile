@@ -70,16 +70,23 @@ D-A3. TIflex («the TI value exhibiting the largest difference between the obser
         (-0,129 en TI 0,287) y la mayor con signo +0,082 en TI 1,93, que es el TIflex = 2,0 que marca el paper
         (Ec. 7; el paper dice que en esta figura el quiebre queda «too-high»). Con la normal de media y desviación
         TIflex cae en 0,765 con cualquier signo (Ec. 6). Sólo recta de cuartiles con signo reproduce la 6a y da 41
-        de 59 calientes, como el paper; en la 5a da TIflex 0,555 bajo la media (paper 0,5, Ec. 6).
+        de 59 calientes, como el paper. La re-verificación ajustó la recta de la 6a de forma automática (centro
+        1,144, cruza p=0,25 y 0,75 en 0,616 y 1,671) y cruza el 50 % lejos de TImean (1,174): no es la normal de
+        la media.
+      - La Figura 5a NO se reproduce en el conteo: da TIflex 0,555 bajo la media (paper 0,5, Ec. 6) y 161
+        calientes de 358 contra 177 del paper (la re-verificación, con ruido de lectura, sólo cae entre 170 y 184
+        en el 5 % de las corridas).
       - Alternativas apagadas: ``medida_flex="absoluta"`` y ``normal_flex="media_sd"`` (la lectura del primer
         borrador de este PR). Las posiciones (i - 0,5)/n contra i/n no cambian el máximo con signo (es un
         desplazamiento constante).
       - Rango intercuartil 0 (más de la mitad de los TI iguales, todos no): la recta es un escalón en la mediana
         (límite de la normal con desviación 0, como da MATLAB al dividir por 0); en los TI iguales a ella la
         diferencia no está definida y no se consideran. En un empate de la diferencia máxima, el menor TI.
-      - No implementado: el eje de las figuras dice «Thermal Index (in Bins)» y los TIflex marcados son redondos
-        (0,5 y 2,0): el código de MIROVA podría agrupar los TI en intervalos antes de buscar el quiebre. El paper
-        no dice el ancho; aquí se usan los TI observados.
+      - Hipótesis de intervalos, apagada (``paso_flex=None``): el eje de las figuras dice «Thermal Index (in
+        Bins)» y los dos TIflex marcados son múltiplos de 0,5 (0,5 y 2,0). Llevando el quiebre al múltiplo de 0,5
+        más cercano, la 5a da 177 de 358, exacto como el paper, y la 6a queda en 2,0 con Ec. 7 y 41 de 59. Son sólo
+        dos casos y el paper no dice cómo agrupa (podría agrupar los TI antes de buscar el quiebre y no redondear
+        el quiebre): queda como parámetro ``paso_flex=0.5`` para medirlo contra MOUNTS y MIROVA, no encendido.
 D-A4. TI30% con la definición de prctile de MATLAB (posiciones 100(i - 0,5)/n, interpolación lineal, extremos fijos).
 D-A5. Comparaciones del paso 3 estrictas, como dice la Figura 3: se quedan los TI > TIthresh. Con TIflex == TImean
       (la Figura 3 sólo trae < y >) se usa la Ec. 7 (TI30%, la salida «conservadora y fija» del texto).
@@ -257,6 +264,22 @@ def percentil_matlab(valores, p: float) -> float:
 _Z75_MENOS_Z25 = float(ndtri(0.75) - ndtri(0.25))
 
 
+def recta_normplot(valores, *, normal: str = "cuartiles"):
+    """Centro y desviación de la normal teórica contra la que se mide TIflex (D-A3).
+
+    "cuartiles": la recta de referencia de normplot, que pasa por (Q1, 0,25) y (Q3, 0,75) con Q del prctile de
+    MATLAB; "media_sd" (apagada): media y desviación muestral.
+    """
+    if normal not in ("cuartiles", "media_sd"):
+        raise ValueError("normal debe ser 'cuartiles' o 'media_sd'")
+    x = np.asarray(valores, dtype=np.float64).ravel()
+    if normal == "cuartiles":
+        # POR QUÉ: es la recta que el paper dibuja como «Normal Prob. Model» (D-A3, Figura 6a).
+        q1, q3 = percentil_matlab(x, 25.0), percentil_matlab(x, 75.0)
+        return 0.5 * (q1 + q3), (q3 - q1) / _Z75_MENOS_Z25
+    return float(x.mean()), float(x.std(ddof=1))
+
+
 def ti_flex(valores, *, normal: str = "cuartiles", medida: str = "con_signo") -> float:
     """TIflex (§2.3.3, p. 8; D-A3): el TI donde la distribución observada más se aparta de la normal teórica.
 
@@ -264,20 +287,13 @@ def ti_flex(valores, *, normal: str = "cuartiles", medida: str = "con_signo") ->
     ``medida``: "con_signo" (observada menos teórica, por defecto) o "absoluta" (apagada). Requiere TI no todos
     iguales.
     """
-    if normal not in ("cuartiles", "media_sd"):
-        raise ValueError("normal debe ser 'cuartiles' o 'media_sd'")
     if medida not in ("con_signo", "absoluta"):
         raise ValueError("medida debe ser 'con_signo' o 'absoluta'")
     x = np.sort(np.asarray(valores, dtype=np.float64).ravel())
     n = x.size
     # POR QUÉ: la probabilidad observada en las posiciones de normplot, las mismas en que el paper dibuja cada píxel.
     p_obs = (np.arange(1, n + 1) - 0.5) / n
-    if normal == "cuartiles":
-        # POR QUÉ: es la recta que el paper dibuja como «Normal Prob. Model» (D-A3, Figura 6a).
-        q1, q3 = percentil_matlab(x, 25.0), percentil_matlab(x, 75.0)
-        mu, sd = 0.5 * (q1 + q3), (q3 - q1) / _Z75_MENOS_Z25
-    else:
-        mu, sd = x.mean(), x.std(ddof=1)
+    mu, sd = recta_normplot(x, normal=normal)
     with np.errstate(divide="ignore", invalid="ignore"):
         # Con sd = 0 la normal es un escalón en mu; en x == mu la división da NaN y ese punto no se considera.
         p_teo = ndtr((x - mu) / sd)
@@ -289,7 +305,8 @@ def ti_flex(valores, *, normal: str = "cuartiles", medida: str = "con_signo") ->
     return float(x[int(np.nanargmax(dif))])
 
 
-def paso3(ti, etiquetas, n: int, *, normal_flex: str = "cuartiles", medida_flex: str = "con_signo"):
+def paso3(ti, etiquetas, n: int, *, normal_flex: str = "cuartiles", medida_flex: str = "con_signo",
+          paso_flex: float | None = None):
     """Paso 3 (§2.3.3, Ec. 6 y 7, Figura 3): análisis espacial y estadístico de cada cúmulo.
 
     Devuelve ``(caliente, info)``: ``caliente`` es la máscara final (bool) e ``info`` una lista, en el orden de las
@@ -325,6 +342,10 @@ def paso3(ti, etiquetas, n: int, *, normal_flex: str = "cuartiles", medida_flex:
             info.append(registro)
             continue
         flex = ti_flex(valores, normal=normal_flex, medida=medida_flex)
+        if paso_flex is not None:
+            # POR QUÉ (D-A3, apagado): hipótesis de que MIROVA da el quiebre en intervalos («in Bins»); lleva TIflex
+            # al múltiplo de paso_flex más cercano.
+            flex = float(np.floor(flex / paso_flex + 0.5) * paso_flex)
         registro["ti_flex"] = flex
         # POR QUÉ: Ec. 6, si el quiebre está bajo la media, separa la cola fría (halo) del núcleo; Ec. 7, si el
         # quiebre está sobre la media, marca la cola alta y no sirve para cortar el halo: el paper usa entonces el
@@ -356,7 +377,8 @@ class ResultadoPisoA:
 
 
 def ejecutar(nir, swir1, swir2, valido=None, *, gamma_rodeo: str = "todos", conectividad: int = 8,
-             normal_flex: str = "cuartiles", medida_flex: str = "con_signo") -> ResultadoPisoA:
+             normal_flex: str = "cuartiles", medida_flex: str = "con_signo",
+             paso_flex: float | None = None) -> ResultadoPisoA:
     """Pasos 1, 2 y 3 sobre matrices. ``caliente`` es la máscara de píxeles que publica el piso A."""
     alerta, etiqueta = paso1(nir, swir1, swir2, valido, gamma_rodeo=gamma_rodeo)
     ti = indice_termico(nir, swir1, swir2)
@@ -364,7 +386,7 @@ def ejecutar(nir, swir1, swir2, valido=None, *, gamma_rodeo: str = "todos", cone
     # lo lea como dato.
     ti = np.where(alerta, ti, np.nan)
     et, n = cumulos(alerta, conectividad)
-    caliente, info = paso3(ti, et, n, normal_flex=normal_flex, medida_flex=medida_flex)
+    caliente, info = paso3(ti, et, n, normal_flex=normal_flex, medida_flex=medida_flex, paso_flex=paso_flex)
     return ResultadoPisoA(alerta, etiqueta, ti, et, n, caliente, info)
 
 
@@ -389,7 +411,7 @@ def _distancia_km(lat1, lon1, lat2, lon2) -> float:
 
 
 def detectar(esc, lat_crater=None, lon_crater=None, *, gamma_rodeo: str = "todos", conectividad: int = 8,
-             normal_flex: str = "cuartiles", medida_flex: str = "con_signo"):
+             normal_flex: str = "cuartiles", medida_flex: str = "con_signo", paso_flex: float | None = None):
     """Bloque ``piso_a`` del esquema ``swir-escenas-v1`` (DISENO.md §4) para una EscenaRecortada.
 
     ``esc`` necesita ``nir``, ``swir1``, ``swir2``, ``valido``, ``pixel_m`` y ``pixel_a_latlon(fila, col)``.
@@ -406,7 +428,7 @@ def detectar(esc, lat_crater=None, lon_crater=None, *, gamma_rodeo: str = "todos
         return None
 
     res = ejecutar(r8a, r11, r12, valido, gamma_rodeo=gamma_rodeo, conectividad=conectividad,
-                   normal_flex=normal_flex, medida_flex=medida_flex)
+                   normal_flex=normal_flex, medida_flex=medida_flex, paso_flex=paso_flex)
     filas, cols = np.nonzero(res.caliente)
     n_alerta = int(filas.size)
     n_cumulos = int(np.unique(res.cumulos_paso2[res.caliente]).size) if n_alerta else 0
