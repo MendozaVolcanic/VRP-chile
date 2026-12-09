@@ -179,3 +179,75 @@ process.stdout.write(JSON.stringify([s.crater_no_medido, s.crater_no_medido_dia,
 def test_diario_el_texto_dice_cuantas_son_de_dia():
     src = (FRONT / "diario.html").read_text(encoding="utf-8")
     assert "stats.crater_no_medido_dia" in src and "de día" in src[src.index("if (stats.crater_no_medido)"):][:1500]
+
+
+# ── (5) verificador limpio de #1250: D1 y D2 ───────────────────────────────────────────────────────────────────────
+# D1: una pasada con hueco de MIR y píxeles anómalos no publicados dice «cráter no medido» (misma precedencia que el
+# gráfico de evolución, todasPasadasEvol) y el title cuenta que además hubo anómalos; antes nadie fijaba el orden.
+# D2: la insignia de nivel (tarjeta y encabezado del detalle de index, tarjeta de mosaico), la barra «Estado actual» y
+# el popup del mapa decían «Sin anomalía» cuando la única pasada nocturna de 48 h no midió el cráter. «Sin anomalía»
+# exige ahora una pasada de 48 h que sí lo midió (lastEventTime(records, true)); si no la hay, «Cráter no medido».
+# diario.html no tiene insignia de nivel: su recuadro dice «Sin detecciones nuestras ni alertas MIROVA», que es cierto.
+
+def test_fila_hueco_con_anomalos_no_publicados(tmp_path):
+    datos = [dict(_rec(**SIN_MIR), n_anomalous_pixels=2), dict(_rec(), n_anomalous_pixels=2)]
+    o = _correr(tmp_path, "index.html", ["escenaSinDato", "rotuloPasadaSinPublicar"],
+                "process.stdout.write(JSON.stringify(DATOS.map(r => rotuloPasadaSinPublicar(r))));", datos,
+                previo="function isValidDetection(r) { return false; }")
+    assert o[0]["texto"] == "cráter no medido", o[0]
+    assert "Además hubo píxeles anómalos que no se publican" in o[0]["title"], o[0]["title"]
+    assert o[1]["texto"] == "anomalía no publicada"                              # control: sin hueco
+
+
+ND = {"key": "nd", "label": "Sin datos"}
+BAJO = {"key": "low", "label": "Bajo"}
+
+
+@pytest.mark.parametrize("pagina", ["index.html", "mosaico.html"])
+def test_rotulo_nivel_dice_crater_no_medido(tmp_path, pagina):
+    cuerpo = ("const ND = " + json.dumps(ND) + ", BAJO = " + json.dumps(BAJO) + ", T = '2026-11-19 05:00', V = '2026-11-15 05:00';\n"
+              "process.stdout.write(JSON.stringify([rotuloNivel(ND, T, null), rotuloNivel(ND, T, V), rotuloNivel(ND, T, T),"
+              " rotuloNivel(ND, null, null), rotuloNivel(BAJO, T, null), rotuloNivel(ND, T)]));")
+    o = _correr(tmp_path, pagina, ["rotuloNivel"], cuerpo, None,
+                previo="Date.now = () => Date.parse('2026-11-20T05:00:00Z');")
+    assert o == ["Cráter no medido", "Cráter no medido", "Sin anomalía", "Sin datos", "Bajo", "Sin anomalía"], o
+
+
+@pytest.mark.parametrize("pagina,extra", [("index.html", ["escenaSinDato"]), ("mosaico.html", [])])
+def test_ultima_pasada_con_crater_medido(tmp_path, pagina, extra):
+    datos = [dict(_rec(**SIN_MIR), datetime_utc="2026-11-19 05:00"), dict(_rec(), datetime_utc="2026-11-17 05:00"),
+             dict(_rec(px_saturados_crater=1), datetime_utc="2026-11-16 05:00")]
+    cuerpo = ("process.stdout.write(JSON.stringify([lastEventTime(DATOS), lastEventTime(DATOS, true),"
+              " lastEventTime([DATOS[0]], true), lastEventTime([DATOS[2]], true)]));")
+    o = _correr(tmp_path, pagina, extra + ["lastEventTime"], cuerpo, datos)
+    assert o == ["2026-11-19 05:00", "2026-11-17 05:00", None, "2026-11-16 05:00"], o   # la saturada sí midió
+
+
+def test_barra_estado_actual_cuenta_crater_no_medido(tmp_path):
+    datos = {"sinmir": [dict(_rec(**SIN_MIR), datetime_utc="2026-11-19 05:00")],
+             "limpio": [dict(_rec(), datetime_utc="2026-11-19 05:00")]}
+    previo = ("const getLevel = v => (v > 0 ? { key: 'low' } : { key: 'nd' });\n"
+              "const latestVRP = () => 0;\nDate.now = () => Date.parse('2026-11-20T05:00:00Z');\n")
+    cuerpo = ("const N = {Lascar: nivelEstado(DATOS.sinmir, false, 5), Llaima: nivelEstado(DATOS.limpio, false, 5),"
+              " Antuco: nivelEstado(DATOS.sinmir, false, 5)};\n"
+              "const V = [{name: 'Lascar'}, {name: 'Llaima'}, {name: 'Antuco', fuente: 'sombra_34'}];\n"
+              "process.stdout.write(JSON.stringify([N.Lascar, N.Llaima, contarEstadoTablero(V, v => N[v.name])]));")
+    o = _correr(tmp_path, "index.html", ["escenaSinDato", "lastEventTime", "rotuloNivel", "nivelEstado", "esPreliminar",
+                                         "contarEstadoTablero"], cuerpo, datos, previo=previo)
+    assert o[0] == "cnm" and o[1] == "na", o
+    assert o[2]["principales"]["cnm"] == 1 and o[2]["principales"]["na"] == 1 and o[2]["principales"]["nd"] == 0, o
+    assert o[2]["preliminares"] == {"con_anomalia": 0, "total": 1}, o          # cráter no medido no es «con anomalía»
+
+
+def test_cada_lugar_del_nivel_pasa_la_pasada_con_crater():
+    idx = (FRONT / "index.html").read_text(encoding="utf-8")
+    assert "badge.textContent = rotuloNivel(level, lastTime, lastEventTime(d.records, true));" in _fuente(idx, "buildCards")
+    assert "rotuloNivel(level, lastEventTime(filtered), lastEventTime(filtered, true))" in idx       # encabezado del detalle
+    assert "rotuloNivel(lv, lastEventTime(d.records), lastEventTime(d.records, true))" in idx       # popup del mapa
+    assert "rotuloNivel({ key: \"nd\" }, lastEventTime(records), lastEventTime(records, true))" in _fuente(idx, "nivelEstado")
+    barra = _fuente(idx, "buildAlertSummary")
+    assert "counts.cnm" in barra and '"Cráter no medido"' in barra
+    assert idx.count("rotuloNivel(") == 5                                        # definición y cuatro usos, todos arriba
+    mos = (FRONT / "mosaico.html").read_text(encoding="utf-8")
+    assert "rotuloNivel(level, lastEventTime(records), lastEventTime(records, true))" in mos
+    assert mos.count("rotuloNivel(") == 2

@@ -259,14 +259,20 @@ function getLevel(vrp) {
 // anomalía» desde S180; esta función es ese mismo criterio, compartido por la tarjeta y la barra de index y por mosaico.
 // «Sin datos» queda para cuando no hay ninguna pasada medida (una escena con motivo_vacio no lo es, S183). Mismo nivel y
 // color: sólo cambia el rótulo. Guard: tests/test_tablero_f5_codex_s192.py
-function rotuloNivel(level, ultimaPasada) {
-  return level.key === "nd" && ultimaPasada && Date.now() - parseUtcMs(ultimaPasada) <= 48 * 3600000 ? "Sin anomalía" : level.label;   // S207 (R7FT-110): pasada de las últimas 48 h, espejo de index.html
+// S207 (R7FT-110): pasada de las últimas 48 h, espejo de index.html. S216 (R8FV-110): «Sin anomalía» exige una pasada de
+// 48 h que midió el cráter (ultimaConCrater); si no, «Cráter no medido». Sin el tercer argumento, el criterio de antes.
+function rotuloNivel(level, ultimaPasada, ultimaConCrater) {
+  const en48 = t => !!t && Date.now() - parseUtcMs(t) <= 48 * 3600000;
+  if (level.key !== "nd" || !en48(ultimaPasada)) return level.label;
+  return ultimaConCrater === undefined || en48(ultimaConCrater) ? "Sin anomalía" : "Cráter no medido";
 }
 // Última pasada medida: espejo de lastEventTime de index.html (S183: una escena sin datos no es pasada).
-function lastEventTime(records) {
+// conCrater (S216, R8FV-110): sólo las pasadas que midieron el cráter entero; espejo de index.html.
+function lastEventTime(records, conCrater = false) {
   let latest = null;
   for (const r of records || []) {
     if (r && r.diag_codigo_mirova && r.diag_codigo_mirova.motivo_vacio) continue;
+    if (conCrater && typeof CraterNoMedido !== "undefined" && CraterNoMedido.esNoMedido(CraterNoMedido.craterNoMedido(r))) continue;
     if (r && r._diurna === true) continue;   // S193: la última pasada de la frescura es nocturna (espejo de index.html)
     if (!latest || r.datetime_utc > latest) latest = r.datetime_utc;
   }
@@ -941,7 +947,7 @@ function renderMosaico() {
         el("span", { className: "mc-vrp lvl-" + level.key, textContent: fmtVRP(vrp48) }),
         el("span", { className: "mc-vrp-unit", textContent: vrp48 > 0 ? " MW · " + sensorTxt + " · 48 h" : "" }),
       ]),
-      el("span", { className: "mc-level " + level.cls, textContent: rotuloNivel(level, lastEventTime(records)) }),   // S192 (F5-101)
+      el("span", { className: "mc-level " + level.cls, textContent: rotuloNivel(level, lastEventTime(records), lastEventTime(records, true)) }),   // S192 (F5-101)
     ]);
     card.appendChild(metrics);
     if (d && d.falla) card.appendChild(el("div", { className: "mc-falla-carga", title: TXT_FALLA_CARGA, textContent: "⚠ " + textoFallaCarga(d.falla) }));   // R4FEF-109
