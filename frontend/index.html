@@ -460,10 +460,10 @@
         uno de MODIS 1 km. Un domo naciente o una fumarola de pocas decenas de metros se
         diluye en el promedio del píxel. Para eso el canal correcto es el SWIR de alta
         resolución (Sentinel-2 a 20 m, Landsat a 30 m), que este sistema no usa.</li>
-        <li><b>El día.</b> De día el canal MIR suma reflejo solar (nubes, nieve, salares), así
-        que VIIRS se procesa sólo de noche. MODIS se procesa también de día en los 11 volcanes con MIROVA (en los <span class="n-preliminares">42</span> preliminares, sólo de noche): esas pasadas se
+        <li><b>El día.</b> De día el canal MIR suma reflejo solar (nubes, nieve, salares), y aun así MIROVA mira de día.
+        MODIS y VIIRS se procesan también de día en los 11 volcanes con MIROVA (MODIS desde el 21 nov 2026 y VIIRS desde el 9 dic 2026; en los <span class="n-preliminares">42</span> preliminares, sólo de noche): esas pasadas se
         marcan con ☀ y van aparte de la serie nocturna, porque una detección diurna puede ser
-        reflejo y no calor. Fuera de esas pasadas diurnas de MODIS, entre la última pasada de una
+        reflejo y no calor. Fuera de esas pasadas diurnas, entre la última pasada de una
         noche y la primera de la siguiente no hay observación, y la frescura del monitoreo se
         mide sólo con las pasadas nocturnas.</li>
         <li><b>Lo que tapa la nube.</b> El infrarrojo no atraviesa nubes. Una noche
@@ -1252,7 +1252,7 @@ const MIROVA_SIN_GEO_TXT = "distancia desconocida (la imagen de MIROVA era de ot
 function mirovaSufijoSinGeo(ctx) { return ctx && ctx.raw && ctx.raw.sinGeo ? " · " + MIROVA_SIN_GEO_TXT : ""; }
 
 // ⚠️ S193: «la replica es solo nocturna» dejó de valer para MODIS cuando se encienda su rama diurna (issue #813, PR
-// #1084); VIIRS sigue sólo de noche. Nuestras pasadas diurnas se marcan con frontend/diurno.js y se dibujan con su propio
+// #1084); VIIRS sigue sólo de noche (⚠️ S216, A113: ya no, D-10 del 2026-12-09; VIIRS también de día). Nuestras pasadas diurnas se marcan con frontend/diurno.js y se dibujan con su propio
 // sol (cuadrado al centro). Texto S151 conservado:
 // S151 (aprobado por Nicolas, 2026-10-15): alertas DIURNAS de MIROVA, como referencia marcada con un sol. La
 // replica es solo nocturna (la rama diurna VIIRS esta apagada y en A/B, D-10). De dia el infrarrojo medio suma
@@ -3162,7 +3162,7 @@ function buildCards() {
     const mdot = el("span", "vc-mon-dot"); mdot.textContent = "●";
     const mtxt = el("span", "vc-mon-txt"); mtxt.textContent = " " + fresh.txt;
     mon.title = "Frescura del MONITOREO: última pasada satelital procesada (haya o no detección térmica). Verde = procesado recientemente; ámbar = falta data reciente (host NRT LANCE intermitente); rojo = sin pasadas." +
-      (ultDia ? " Se mide con las pasadas nocturnas: las pasadas MODIS de día (☀) no cuentan." : "");   // S193
+      (ultDia ? " Se mide con las pasadas nocturnas: las pasadas de día (☀) no cuentan." : "");   // S193; S216: MODIS y VIIRS
     // S132 R13: separar «el NRT se cayó» de «todavía no hay órbita». Si la próxima
     // pasada esperada aún no llegó, el atraso es del cielo y no del sistema.
     // S180: la próxima pasada sólo tiene sentido con el NRT de 2 h; la sombra trae la noche entera de una vez al día.
@@ -3183,7 +3183,7 @@ function buildCards() {
                  ? "La frescura se mide con las pasadas nocturnas, que llegan en "
                  : "El canal MIR sólo sirve de noche, así que las pasadas útiles llegan en ")
                + "racimo nocturno (hueco típico de este volcán ~" + prox.medianaH.toFixed(1)
-               + " h) y después hay medio día sin nada" + (ultDia ? " de noche (las pasadas MODIS de día no entran en " +
+               + " h) y después hay medio día sin nada" + (ultDia ? " de noche (las pasadas de día no entran en " +   // S216: MODIS y VIIRS
                  "esta cuenta: pueden incluir reflejo solar)" : "") + ". Se avisa de atraso recién pasadas "
                + prox.toleranciaH.toFixed(1) + " h (su percentil 90), para no confundir el "
                + "hueco diurno normal con una caída de la adquisición. Van "
@@ -3544,7 +3544,7 @@ function renderDetail() {
     const nDet = filteredDia.filter(r => eqVrp(r) > 0).length;
     const notaDia = el("div", "nota-diurna");
     notaDia.textContent = DiurnoTablero.SIMBOLO + " " + filteredDia.length + " pasada" + (filteredDia.length === 1 ? "" : "s") +
-      " de día en el período (MODIS), " + nDet + " con detección: no entran en Max, Promedio, VRE ni Detecciones, que son " +
+      " de día en el período, " + nDet + " con detección: no entran en Max, Promedio, VRE ni Detecciones, que son " +
       "de la noche. Se ven con su sol en el gráfico y marcadas en «Últimas pasadas» (" + DiurnoTablero.TEXTO + ").";
     dp.appendChild(notaDia);
   }
@@ -3688,8 +3688,9 @@ function renderDetail() {
     "✕ = VRP leído de su imagen con " + MIROVA_SIN_GEO_TXT + " · " +
     "☀ = alerta de MIROVA en " + MIROVA_DIA_TXT + (hayDiurnas
       // S193: con pasadas MODIS de día propias, la réplica ya no es sólo nocturna; sin ellas, el texto de siempre.
-      ? " (disco lleno = tabla, hueco = OCR) · ☀ con un cuadrado al centro = pasada diurna NUESTRA (sólo MODIS; VIIRS se " +
-        "procesa sólo de noche), aparte de las barras, que son de la noche."
+      // ⚠️ S216 (A113): VIIRS también de día. Texto anterior: «(sólo MODIS; VIIRS se procesa sólo de noche)».
+      ? " (disco lleno = tabla, hueco = OCR) · ☀ con un cuadrado al centro = pasada diurna NUESTRA (MODIS o VIIRS), " +
+        "aparte de las barras, que son de la noche."
       : " (nuestra réplica es sólo nocturna; disco lleno = tabla, hueco = OCR).");
   vrpPanel.appendChild(mirovaNota);
   chartsGrid.appendChild(vrpPanel);

@@ -25,6 +25,8 @@ registra aquí su fecha; tests/test_corte_dia_barrido_s214.py falla mientras un 
 encendido sin fecha registrada, para que el encendido no pase en silencio.
 
 mirova_equivalent y MODIS: 2026-11-21 (D27, decisión de Nicolás en S193; el NRT procesa MODIS de día desde entonces).
+mirova_equivalent y VIIRS (375 y 750): 2026-12-09 (D-10, decisión de Nicolás en S216; el NRT procesa VIIRS de día desde
+el merge del PR que lo enciende).
 
 DÓNDE ACTÚA. En el filtro previo a la descarga de pipeline/fetch.py, que pregunta a
 pipeline.diurno.aplica_filtro_nocturno si descarta el gránulo diurno. Mientras el barrido procesa una fecha, ese
@@ -39,6 +41,10 @@ from datetime import date, datetime
 # Fecha UTC desde la que cada perfil procesa de día cada sensor. Sin entrada = el barrido no rellena ese día.
 DIA_DESDE = {
     ("mirova_equivalent", "MODIS"): date(2026, 11, 21),   # D27, S193
+    # S216 D-10 (#813): día de VIIRS 375 y 750 encendido en producción (decisión de Nicolás del 2026-12-09). POR QUÉ:
+    # sin fecha el barrido no rellenaría el día de VIIRS, y con una fecha anterior publicaría historia diurna que nadie
+    # revisó (el caso MODIS del 2026-11-30, B-402). Quien mergea pone aquí la fecha UTC del merge si no es esta.
+    ("mirova_equivalent", "VIIRS"): date(2026, 12, 9),    # D-10, S216
 }
 
 

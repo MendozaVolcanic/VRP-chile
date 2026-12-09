@@ -50,7 +50,9 @@ def _resolver(nombre):
 # declara apagado (no se midió de día), así que también difieren en ese flag. Texto original: sin ENABLE_DAYTIME_MODIS.
 DIFERENCIAS_DECLARADAS = {"ENABLE_TEST1_PATH", "ENABLE_TESTS_23_PROSE_BRANCH", "ENABLE_MODIS_B22_PRIMARY",
                           "ENABLE_MODIS_CODIGO_MIROVA", "ENABLE_V375_CODIGO_MIROVA", "ENABLE_V750_CODIGO_MIROVA",
-                          "ENABLE_DAYTIME_MODIS"}
+                          "ENABLE_DAYTIME_MODIS",
+                          # ⚠️ S216 (A113; D-10, #813, decisión de Nicolás del 2026-12-09): lo mismo con el día de VIIRS.
+                          "ENABLE_DAYTIME_VIIRS"}
 
 
 def test_el_laboratorio_difiere_de_produccion_solo_en_lo_declarado():

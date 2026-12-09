@@ -169,7 +169,11 @@ def test_la_fecha_es_por_perfil_y_sensor():
 
 def test_control_negativo_avisos_sin_fecha():
     """Debe avisar cuando un perfil enciende el día de un sensor sin fecha propia (mata «avisos siempre vacío»)."""
-    assert corte.avisos_sin_fecha({"MODIS": True, "VIIRS": True}, "mirova_equivalent") == ["VIIRS"]
+    # ⚠️ S216 (A113; D-10, #813, decisión de Nicolás del 2026-12-09): producción ya tiene fecha de VIIRS; el aviso se prueba
+    # con un perfil sin fechas. Texto original: `avisos_sin_fecha({"MODIS": True, "VIIRS": True}, "mirova_equivalent")
+    # == ["VIIRS"]`.
+    assert corte.avisos_sin_fecha({"MODIS": True, "VIIRS": True}, "experimental") == ["MODIS", "VIIRS"]
+    assert corte.avisos_sin_fecha({"MODIS": True, "VIIRS": True}, "mirova_equivalent") == []
     assert corte.avisos_sin_fecha({"MODIS": True, "VIIRS": False}, "sombra_34") == ["MODIS"]
     assert corte.avisos_sin_fecha({"MODIS": False, "VIIRS": False}, "sombra_34") == []
     assert corte.avisos_sin_fecha({"MODIS": True, "VIIRS": False}, "mirova_equivalent") == []

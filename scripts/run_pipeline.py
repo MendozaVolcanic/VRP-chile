@@ -192,7 +192,7 @@ def process_date(volcano: dict, date: datetime, nighttime_only: bool = True,
     Args:
         nighttime_only: If True, skip daytime passes (solar elevation > 0°). S151: MIROVA
             processes VIIRS by day too (Campus 2022 p. 16-17); VIIRS daytime is opened by the
-            profile flag ENABLE_DAYTIME_VIIRS through pipeline/diurno.py (D-10, OFF).
+            profile flag ENABLE_DAYTIME_VIIRS through pipeline/diurno.py (D-10; ON since S216, was OFF).
         skip_noaa20: If True, skip NOAA-20 VIIRS products (useful when NASA
             downloads are slow/unreliable).
     """
@@ -755,8 +755,11 @@ def main():
     # S151 D-10: el perfil puede abrir el día sólo para VIIRS. Se avisa en el log para que una
     # corrida del A/B diurno no se confunda con una nocturna (con el flag apagado no se imprime).
     if diurno.flag_viirs_diurno():
+        # S216: con la vía (producción) la rama diurna es la del .m de MIROVA (dayflag por cenit); la Tabla 1 diurna
+        # de Coppola 2016a la usa sólo el camino K. Texto anterior: «...de día con la Tabla 1 diurna de Coppola 2016a».
         print("Rama diurna VIIRS ABIERTA por perfil (ENABLE_DAYTIME_VIIRS): VIIRS se procesa de "
-              "día con la Tabla 1 diurna de Coppola 2016a; MODIS sigue con su propia regla.")
+              "día (vía: rama diurna del código de MIROVA; K: Tabla 1 diurna de Coppola 2016a); MODIS sigue con su "
+              "propia regla.")
 
     if args.skip_noaa20:
         print("Skipping NOAA-20 VIIRS products.")

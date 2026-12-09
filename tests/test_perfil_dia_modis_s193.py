@@ -41,9 +41,12 @@ def _resolver(*nombres):
     return json.loads([l for l in r.stdout.splitlines() if l.startswith("@@")][0][2:])
 
 
-def test_produccion_abre_el_dia_solo_en_modis():
+def test_produccion_abre_el_dia_de_modis():
+    # ⚠️ S216 (A113; D-10, #813, decisión de Nicolás del 2026-12-09): producción abre también el día de VIIRS
+    # (tests/test_perfil_dia_viirs_s216.py). Texto original: `test_produccion_abre_el_dia_solo_en_modis`, con
+    # `"viirs": False`.
     p = _resolver(PRODUCCION)[PRODUCCION]
-    assert p == {"modis": True, "viirs": False, "via_modis": True}, p
+    assert p == {"modis": True, "viirs": True, "via_modis": True}, p
 
 
 def test_los_perfiles_derivados_quedan_sin_dia_de_modis():
@@ -52,10 +55,12 @@ def test_los_perfiles_derivados_quedan_sin_dia_de_modis():
     assert not any(v["viirs"] for v in res.values())
 
 
-def test_las_tres_compuertas_del_dia_abren_para_modis_y_no_para_viirs():
+def test_las_tres_compuertas_del_dia_abren_para_modis_y_para_viirs():
     """La trampa de S92: un flag que abre una sola compuerta mide cero. Con el perfil de producción, el filtro previo a
-    la descarga, el salto del gránulo ya bajado (misma función) y el rechazo del record abren para MODIS y no para
-    VIIRS."""
+    la descarga, el salto del gránulo ya bajado (misma función) y el rechazo del record abren para MODIS.
+
+    ⚠️ S216 (A113; D-10, #813, decisión de Nicolás del 2026-12-09): abren también para VIIRS. Texto original: «abren
+    para MODIS y no para VIIRS», con `filtro_viirs` [True, True] y `rechazo_viirs` True."""
     codigo = """
 import json, os
 os.environ["VRP_PROFILE"] = "mirova_equivalent"
@@ -71,8 +76,8 @@ print("@@" + json.dumps({
     r = subprocess.run([sys.executable, "-c", codigo], capture_output=True, text=True, cwd=ROOT,
                        env=dict(os.environ, PYTHONIOENCODING="utf-8"), check=True)
     d = json.loads([l for l in r.stdout.splitlines() if l.startswith("@@")][0][2:])
-    assert d == {"filtro_modis": [False, False], "filtro_viirs": [True, True], "rechazo_modis": False,
-                 "rechazo_viirs": True}, d
+    assert d == {"filtro_modis": [False, False], "filtro_viirs": [False, False], "rechazo_modis": False,
+                 "rechazo_viirs": False}, d
 
 
 # Brazos que declaran el día de MODIS encendido a propósito (el brazo diurno del A/B #813).

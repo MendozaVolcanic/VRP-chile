@@ -525,7 +525,17 @@ paths:
   # C2 15). Con ON el flag abre, sólo para VIIRS, el filtro previo a la descarga, el salto del
   # gránulo, los umbrales del procesador y el rechazo de store (pipeline/diurno.py). OFF hasta el
   # A/B diurno: experiments/_s151_ab_diurno/PREREGISTRO.md (A45).
-  enable_daytime_viirs: false
+  # ⚠️ S216 (A113, 2026-12-09): ENCENDIDO en producción, VIIRS 375 y 750 (un solo flag). Decisión de Nicolás del
+  # 2026-12-09 («Encender 375 y 750»), con la revisión en imagen de los 24 casos del A/B #1084
+  # (D:/vrp-trabajo/temporales/s216/diavii/INFORME.md). POR QUÉ: MIROVA publica alertas VIIRS diurnas que la réplica
+  # perdía por construcción; de día VIIRS 375 recupera unas 9,5 alertas de MIROVA de 1 MW o más al mes con unas 1,5
+  # falsas de ese tamaño, y VIIRS 750 unas 5,4 con unas 0,3 (casi todo Chillán en erupción). La vía ya aplica la rama
+  # diurna literal del .m (dayflag por cenit, K1 -0,5, C2 15, pisos 0,02, reflejo especular bajo 12°); los umbrales
+  # de la Tabla 1 de arriba son los del camino K, que en producción no publica. La historia NO se reprocesa de día:
+  # rige el NRT hacia adelante (fecha en scripts/corte_dia_barrido.py). Los derivados lo declaran apagado (A117);
+  # lo vigila tests/test_perfil_dia_viirs_s216.py. Reversión: este flag en false (tag pre-s216-viirs-dia). El texto
+  # de arriba («OFF hasta el A/B diurno») describe el estado anterior.
+  enable_daytime_viirs: true
 
   # S193 (issue #813): día de MODIS ENCENDIDO en producción. El A/B diurno sobre la vía (PR #1084,
   # experiments/_s190_diurno/INFORME_VEREDICTO.md, con la desviación declarada 1) salió DECIDE NICOLÁS CON M4, y

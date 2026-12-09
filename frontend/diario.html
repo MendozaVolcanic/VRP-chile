@@ -124,7 +124,7 @@ footer a:hover { text-decoration: underline; }
 
 <header>
   <h1>VRP Diario por Volcán Tier A</h1>
-  <div class="sub">Comparación VRP MIROVA-equivalente nuestro vs MIROVA NRT (tabla publicada ▲ e imagen por OCR ◇; ✕ = VRP de su imagen con distancia desconocida, la imagen de MIROVA era de otra pasada; ☀ = alerta de MIROVA en pasada diurna, puede incluir reflejo solar, nuestra réplica es sólo nocturna) · <span id="periodo-rotulo">ventana 90d</span></div>
+  <div class="sub">Comparación VRP MIROVA-equivalente nuestro vs MIROVA NRT (tabla publicada ▲ e imagen por OCR ◇; ✕ = VRP de su imagen con distancia desconocida, la imagen de MIROVA era de otra pasada; ☀ = alerta de MIROVA en pasada diurna, puede incluir reflejo solar; nuestras pasadas diurnas, MODIS y VIIRS, van aparte con ☀) · <span id="periodo-rotulo">ventana 90d</span></div>
   <div class="ts-note">⏰ Todas las horas en UTC · botón ⛶ para ampliar una tarjeta</div>
 </header>
 
@@ -551,6 +551,8 @@ async function loadMirovaRef(volc) {
   } catch (e) { return null; }   // S192 (F5-105): una falla no es «MIROVA no alertó»; ver textoConteo
 }
 
+// ⚠️ S216 (A113; D-10, decisión de Nicolás del 2026-12-09): la réplica procesa de día MODIS (S193) y VIIRS (S216); lo
+// de abajo describe el estado anterior. Texto S151 conservado:
 // S151 (aprobado por Nicolas, 2026-10-15): alertas DIURNAS de MIROVA, como referencia marcada con un sol. La
 // replica es solo nocturna (rama diurna VIIRS apagada y en A/B, D-10). De dia el infrarrojo medio suma luz solar
 // reflejada y parte de estas alertas son reflejo en nubes, no calor (A76; experiments/_s151_alertas_diurnas/
@@ -850,7 +852,7 @@ function desgloseMirova(lista) {
 function textoNocturnas(d) {
   if (!d || d.diurnas === 0) return null;
   return { texto: " (" + d.nocturnas + " de noche)",
-    title: "«det. nuestras» cuenta pasadas nocturnas (VIIRS se procesa sólo de noche; las pasadas MODIS de día, si las " +
+    title: "«det. nuestras» cuenta pasadas nocturnas (las pasadas de día de MODIS y VIIRS, si las " +   // S216
       "hay, se cuentan aparte con ☀). De las " + (d.nocturnas + d.diurnas) + " alertas de MIROVA en la ventana, " +
       d.diurnas + " son de pasadas diurnas; lo comparable con «det. nuestras» son las " + d.nocturnas + " nocturnas." };
 }

@@ -1,7 +1,8 @@
 # ════════════════════════════════════════════════════════════════════
 # FICHA SDA · diurno.py · SDA: VRP Chile (clon MIROVA) · ID: VRP-CL
 # Objetivo      : Decidir, en un solo lugar, si la réplica procesa VIIRS de día y con qué umbrales
-#                 (rama diurna de MIROVA, D-10, issue #813). Apagado por flag en producción.
+#                 (rama diurna de MIROVA, D-10, issue #813). ENCENDIDO en producción desde S216 (decisión de
+#                 Nicolás del 2026-12-09, VIIRS 375 y 750; antes «Apagado por flag en producción»).
 # Lógica        : Con ENABLE_DAYTIME_VIIRS = True y una pasada diurna (elevación solar > 0 sobre el
 #                 volcán), los Tests 2 y 3 y el umbral K1 usan la columna diurna de la Tabla 1 de
 #                 Coppola 2016a; el filtro nocturno de descarga y de proceso deja de aplicarse a VIIRS.
@@ -27,6 +28,15 @@ sube los umbrales (Coppola 2016a, p. 7, columna derecha: los parámetros se sepa
 día porque «solar effects amplify the variability» de NTI y ETI). MIROVA procesa VIIRS de día
 (Campus et al. 2022, p. 16 §5 y p. 17 Tabla 4: la frecuencia de alerta baja de 51 % de noche a
 20 % de día por esos umbrales). Nuestra réplica descartaba todo VIIRS diurno.
+
+⚠️ S216 (A113; D-10, decisión de Nicolás del 2026-12-09): producción enciende el flag para VIIRS 375 y 750, tras
+revisar en imagen los 24 casos del A/B #1084 (D:/vrp-trabajo/temporales/s216/diavii/INFORME.md). En producción publica
+la vía, cuya rama diurna es la del .m de MIROVA (dayflag por cenit solar, K1 -0,5, C2 15, pisos 0,02 y rechazo de
+reflejo especular bajo 12°, pipeline/mirova_v750_codigo.py); los umbrales de abajo (`umbrales_viirs`, Tabla 1 de
+Coppola 2016a) los usa el camino K, que en producción no publica. Este módulo sigue siendo la única lectura del flag
+para las cuatro compuertas; la auditoría cuenta el día de VIIRS desde la frontera de los datos
+(`scripts/auto_audit_weekly.py::inicio_dia_viirs`) y el barrido de huecos desde la fecha de
+`scripts/corte_dia_barrido.py`. Prueba: tests/test_perfil_dia_viirs_s216.py.
 
 POR QUÉ UN MÓDULO. El descarte del día vive en cuatro lugares distintos del pipeline: el filtro
 previo a la descarga (fetch.py), el salto del gránulo (scripts/run_pipeline.py), los umbrales de
@@ -65,7 +75,9 @@ inventan umbrales):
   en el texto del panel de ayuda («El día», l. 451) y en el estado de frescura (l. 1627 a 1670, con
   el «hueco diurno» entre el racimo nocturno de una noche y el de la siguiente). Con el flag apagado
   no pesa; antes de cualquier flip hay que corregirlo, porque un record diurno caería en medio del
-  hueco y cambiaría lo que el operador lee como «atrasado».
+  hueco y cambiaría lo que el operador lee como «atrasado». ⚠️ S216: resuelto desde S193 para cualquier sensor:
+  `frontend/diurno.js` marca diurna toda pasada con el Sol sobre el horizonte (sin mirar el sensor), la frescura y las
+  series nocturnas las dejan fuera y la ayuda de `index.html` dice que MODIS y VIIRS se procesan de día.
 - CONSUMIDOR INDIRECTO: `scripts/clasificacion_referencia.py` reusa `banco_paridad` y, por ella,
   `es_pasada_diurna_descartada`, así que también sigue al flag: con el flag encendido su partición
   de la referencia incluye pasadas VIIRS diurnas. Es lo coherente con el pipeline, pero cualquier

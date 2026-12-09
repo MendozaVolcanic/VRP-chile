@@ -3142,7 +3142,22 @@ su sustrato son 11 pasadas de rescate con 0 alertas de MIROVA, así que no hay n
 
 ---
 
-## D27: ⚠️ **S214 (A113, B-404 de la auditoría S213): SUPERADA en MODIS, vigente sólo en VIIRS. Producción procesa MODIS de día desde la decisión de Nicolás del 2026-11-21 (S193, `enable_daytime_modis: true`, ficha v1.71) con la rama diurna de la vía; VIIRS sigue sólo de noche (`enable_daytime_viirs: false`, D-10, issue #813)** · El día no existe: la Tabla 1 diurna (K1 = -0,6, C1 = 0,02, C2 = 15) está escrita y nunca se ejecuta. **DELIBERADA (MISSION: sólo noche), registrada S138 para que conste como divergencia literal** S138
+## D27: ⚠️ **S216 (A113, 2026-12-09): SUPERADA también en VIIRS. Producción procesa VIIRS 375 y 750 de día desde el merge del PR «S216 D-10» (`enable_daytime_viirs: true`, decisión de Nicolás del 2026-12-09, respuesta «Encender 375 y 750»), con la rama diurna de la vía; D27 queda cerrada en los tres sensores para los 11 volcanes del NRT (los preliminares siguen sólo de noche)** · ⚠️ **S214 (A113, B-404 de la auditoría S213): SUPERADA en MODIS, vigente sólo en VIIRS. Producción procesa MODIS de día desde la decisión de Nicolás del 2026-11-21 (S193, `enable_daytime_modis: true`, ficha v1.71) con la rama diurna de la vía; VIIRS sigue sólo de noche (`enable_daytime_viirs: false`, D-10, issue #813)** · El día no existe: la Tabla 1 diurna (K1 = -0,6, C1 = 0,02, C2 = 15) está escrita y nunca se ejecuta. **DELIBERADA (MISSION: sólo noche), registrada S138 para que conste como divergencia literal** S138
+
+> ⚠️ **S216 (A113, 2026-12-09; D-10, issue #813).** Nicolás aprobó encender el día de VIIRS 375 y 750 («Encender 375
+> y 750») tras la revisión en imagen de los 24 casos que el A/B #1084 dejó pendientes
+> (`D:/vrp-trabajo/temporales/s216/diavii/INFORME.md`): de las 19 protegidas «no recuperadas» de VIIRS 375, en 17 MIROVA
+> también pone el calor lejos del cráter (la distancia «cercana» venía del OCR, A119) y 2 son la pérdida de la regla
+> «radiante» que ya ocurre de noche (Villarrica, D8'); de las 5 publicaciones de 1 MW o más fuera de Chillán, 1 es
+> falsa contra MIROVA (Láscar 2026-09-19 18:12). Estimado del informe, sobre 3,35 meses del A/B: VIIRS 375 publica
+> unas 9,5 alertas de MIROVA de 1 MW o más al mes (27 de 32 de Chillán en erupción) con unas 1,5 falsas de ese tamaño,
+> y VIIRS 750 unas 5,4 con unas 0,3. La vía ya aplica la rama diurna literal del .m (K1 -0,5, C2 15, pisos 0,02,
+> reflejo especular bajo 12°: `pipeline/mirova_v750_codigo.py` l. 536 a 566), así que la marca S158 R2 de abajo (K1
+> -0,6 y sin filtro de reflejo) describe sólo al camino K, que en producción no publica. Igual que MODIS en S193: los
+> perfiles derivados declaran `enable_daytime_viirs: false` (A117, `tests/test_perfil_dia_viirs_s216.py`), la
+> historia no se reprocesa de día (fecha en `scripts/corte_dia_barrido.py` para el barrido de huecos) y la auditoría
+> cuenta el día de VIIRS desde el primer record VIIRS diurno (`scripts/auto_audit_weekly.py::inicio_dia_viirs`).
+> Tag de reversión: `pre-s216-viirs-dia`. Las marcas de abajo describen el estado anterior.
 
 > ⚠️ **S214 (A113, 2026-12-06; hallazgo B-404 de la auditoría integral S213, CONFIRMADO por el verificador del
 > frente B, gravedad 2; `experiments/_s213_audit/vb/VEREDICTO.md` §3, rama `loop/activo`).** Ninguna de las marcas

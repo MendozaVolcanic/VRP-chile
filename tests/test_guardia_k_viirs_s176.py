@@ -68,8 +68,10 @@ def test_la_guardia_difiere_de_produccion_solo_en_las_vias_los_sensores_y_la_car
     # MODIS está encendida en producción y apagada aquí porque la guardia no corre MODIS.
     # ⚠️ S193 (A113; A/B #813, decisión de Nicolás del 2026-11-21): producción enciende el día de MODIS y este perfil lo
     # declara apagado (no se midió de día), así que también difieren en ese flag. Texto original: sin ENABLE_DAYTIME_MODIS.
+    # ⚠️ S216 (A113; D-10, #813, decisión de Nicolás del 2026-12-09): producción enciende el día de VIIRS y la guardia
+    # lo declara apagado. Texto anterior: sin ENABLE_DAYTIME_VIIRS.
     permitidas = {"DATA_SUBDIR", "PROFILE_NAME", "SENSOR_MODIS", "ENABLE_V375_CODIGO_MIROVA",
-                  "ENABLE_V750_CODIGO_MIROVA", "ENABLE_MODIS_CODIGO_MIROVA", "ENABLE_DAYTIME_MODIS"}
+                  "ENABLE_V750_CODIGO_MIROVA", "ENABLE_MODIS_CODIGO_MIROVA", "ENABLE_DAYTIME_MODIS", "ENABLE_DAYTIME_VIIRS"}
     assert distintas <= permitidas, sorted(distintas - permitidas)
     assert {"DATA_SUBDIR", "PROFILE_NAME", "SENSOR_MODIS"} <= distintas
 

@@ -43,8 +43,10 @@ FLAGS_K = ("ENABLE_TEST1_PATH", "ENABLE_TESTS_23_PROSE_BRANCH", "ENABLE_MODIS_B2
 # S177 B2: también la vía de VIIRS 750 (encendida en producción por B2; el ancla la declara apagada).
 # S193 (A/B #813, decisión de Nicolás del 2026-11-21): también el día de MODIS (encendido en producción; el ancla lo
 # declara apagado, y la producción de antes de K procesaba MODIS sólo de noche).
+# S216 (D-10, #813, decisión de Nicolás del 2026-12-09): también el día de VIIRS (encendido en producción; el ancla lo
+# declara apagado, y la producción de antes de K procesaba VIIRS sólo de noche).
 FLAGS_POSTERIORES = ("ENABLE_MODIS_CODIGO_MIROVA", "ENABLE_V375_CODIGO_MIROVA", "ENABLE_V750_CODIGO_MIROVA",
-                     "ENABLE_DAYTIME_MODIS")
+                     "ENABLE_DAYTIME_MODIS", "ENABLE_DAYTIME_VIIRS")
 PROCESADORES = ("pipeline.process_modis", "pipeline.process_viirs", "pipeline.process_viirs_mod")
 _COD = ("import json, pipeline.profile as p; print('@@' + json.dumps({k: repr(getattr(p, k)) for k in dir(p) "
         "if k.isupper() and k != 'VALID_PROFILES'}))")

@@ -282,9 +282,12 @@ process.stdout.write(JSON.stringify({ us: s.n_det_us, dia: s.n_det_dia, max: s.m
 
 # ── textos ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-def test_la_ayuda_dice_modis_de_dia_y_viirs_de_noche():
+def test_la_ayuda_dice_modis_y_viirs_de_dia():
+    # ⚠️ S216 (A113; D-10, #813, decisión de Nicolás del 2026-12-09): VIIRS también se procesa de día. Texto original:
+    # `test_la_ayuda_dice_modis_de_dia_y_viirs_de_noche`, que exigía «VIIRS se procesa sólo de noche».
     src = (FRONT / "index.html").read_text(encoding="utf-8")
     i = src.index("<li><b>El día.</b>")
     li = src[i:src.index("</li>", i)]
-    assert "VIIRS se procesa sólo de noche" in li and "MODIS se procesa también de día" in li, li
+    assert "MODIS y VIIRS se procesan también de día" in li, li
+    assert "VIIRS se procesa sólo de noche" not in li, li
     assert "sólo se\n        procesan pasadas nocturnas" not in li.replace("\r\n", "\n")

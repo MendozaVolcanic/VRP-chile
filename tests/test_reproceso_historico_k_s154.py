@@ -185,6 +185,8 @@ def test_perfil_aislado_resuelve_identico_a_la_replica():
     # ⚠️ S193 (A113; A/B #813, decisión de Nicolás del 2026-11-21): producción enciende el día de MODIS y el reproceso
     # histórico de K se hizo sólo de noche; el perfil lo declara apagado. Base nueva: idéntico salvo ese flag. Texto
     # original: `distintos == {"PROFILE_NAME", "DATA_SUBDIR"}`.
-    assert distintos == {"PROFILE_NAME", "DATA_SUBDIR", "ENABLE_DAYTIME_MODIS"}, sorted(distintos)
+    # ⚠️ S216 (A113; D-10, #813, decisión de Nicolás del 2026-12-09): lo mismo con el día de VIIRS. Texto anterior: sin
+    # ENABLE_DAYTIME_VIIRS.
+    assert distintos == {"PROFILE_NAME", "DATA_SUBDIR", "ENABLE_DAYTIME_MODIS", "ENABLE_DAYTIME_VIIRS"}, sorted(distintos)
     assert (a["ENABLE_DAYTIME_MODIS"], b["ENABLE_DAYTIME_MODIS"]) == ("True", "False")
     assert len(a) > 100   # el instrumento ve las constantes de verdad, no un modulo vacio
