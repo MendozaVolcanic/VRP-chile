@@ -172,3 +172,12 @@ process.stdout.write(JSON.stringify(D.map(r => textoDistTarjeta({ dist: r.final_
     nuevo, viejo = _node(js, [NUEVO, VIEJO])
     assert nuevo == "8.5 km del centro de MIROVA (3.7 km del cráter)", nuevo
     assert viejo == "12.0 km del cráter", viejo
+
+
+def test_a3_columna_de_distancia_de_ultimas_pasadas_dice_que_mide_desde_el_crater():
+    """La tabla «Últimas pasadas» muestra en esa columna distanciaDePasada (siempre desde el cráter): el encabezado lo
+    dice (A3), para no leerlo contra el radio de la cumbre, que en las pasadas nuevas se mide desde el centro de MIROVA."""
+    src = (FRONT / "index.html").read_text(encoding="utf-8")
+    assert '{label: "Dist. cráter (km)", title: ' in src
+    for f in list(FRONT.glob("*.html")) + list(FRONT.glob("*.js")):
+        assert '"Dist (km)"' not in f.read_text(encoding="utf-8"), f.name
