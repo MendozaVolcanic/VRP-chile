@@ -178,6 +178,11 @@ def test_respuesta_sin_ningun_file_del_producto_es_formato_desconocido(lance_htt
     assert lance_http["pedidos"] >= 1
     assert len(fallas) == 1 and "formato desconocido" in fallas[0]["motivo"] and "2 ítem(s)" in fallas[0]["motivo"], \
         fallas
+    # S216 (verificador limpio de #1241, mutante M11): si LanceFormatoDesconocido heredara de LanceNoResponde, el
+    # `except LanceNoResponde` de fetch la atraparía primero y la falla diría «LANCE sin respuesta», que es otra cosa
+    # (en lance_respaldo, catalogo_incompleto la trataría además como LANCE caído). LANCE respondió: la etiqueta lo dice.
+    assert "sin respuesta" not in fallas[0]["motivo"], fallas
+    assert not issubclass(L.LanceFormatoDesconocido, L.LanceNoResponde)
     assert L._CAIDO is False, "un formato que no se reconoce no es LANCE caído"
 
 

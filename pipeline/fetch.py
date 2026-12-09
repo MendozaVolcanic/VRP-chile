@@ -1454,6 +1454,18 @@ def _completar_con_lance(product_key, lat, lon, radius_km, date, nrt, res, fallo
             _registrar_falla(product_key, fecha, f"LANCE con CMR {'congelado' if congelado else 'incompleto'}: "
                              f"{str(e)[:140]}")
         return [], congelado
+    except Exception as e:   # noqa: BLE001
+        # S216 (seguimiento de R9FW-107, verificador limpio de #1241). POR QUÉ: LANCE se consultó y no se sabe qué
+        # respondió. Antes esto subía al `except Exception` de search_granules (R-5), que sólo escribe el diagnóstico, y
+        # el día quedaba medido sin falla (así pasaba con `content` null, que consultar ahora reconoce). Ante la duda,
+        # falla, como LanceFormatoDesconocido; lo de CMR sigue igual (R-5). Sólo cubre la consulta: lo de antes
+        # (catalogo_congelado, catalogo_incompleto) decide si LANCE hace falta y, si no puede medir, confía en CMR por
+        # diseño, así que sigue por el R-5 sin falla. Prueba: tests/test_r9fw107_lance_content_raro_s216.py.
+        _diag(f"LANCE_RESPALDO_ERROR_CONSULTA [{product_key} {fecha}] {type(e).__name__}: {str(e)[:120]}")
+        if not fallo:
+            _registrar_falla(product_key, fecha, f"LANCE con CMR {'congelado' if congelado else 'incompleto'}: "
+                             f"error inesperado al leer la respuesta, {type(e).__name__}: {str(e)[:120]}")
+        return [], congelado
     ya = {_minuto_granulo(g) for g in res}
     nuevos = []
     leidos, ilegibles, primer_error = 0, 0, ""
@@ -1466,7 +1478,10 @@ def _completar_con_lance(product_key, lat, lon, radius_km, date, nrt, res, fallo
             if not lance_respaldo.toca_caja(it, lat, lon, radius_km + lance_respaldo.TOLERANCIA_KM):
                 leidos += 1
                 continue
-        except (KeyError, TypeError, ValueError) as e:   # R-5: un ítem incompleto se salta, no tumba los demás
+        # S216 (seguimiento de R9FW-107): AttributeError también. Un `downloadsLink` que no es texto (si LANCE lo pasara
+        # a objeto) hace levantar AttributeError en a_granulo (urlparse); antes escapaba de aquí, tumbaba el respaldo
+        # entero de la búsqueda, también los ítems buenos, y el R-5 de search_granules lo tragaba sin falla.
+        except (KeyError, TypeError, ValueError, AttributeError) as e:   # R-5: un ítem incompleto se salta
             _diag(f"LANCE_RESPALDO_ITEM_ILEGIBLE [{product_key} {fecha}] {type(e).__name__}: {str(e)[:80]}")
             ilegibles += 1
             primer_error = primer_error or f"{type(e).__name__}: {str(e)[:80]}"
