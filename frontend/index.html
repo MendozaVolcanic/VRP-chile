@@ -934,13 +934,13 @@ function getLevel(vrp) {
 // anomalía» desde S180; esta función es ese mismo criterio, compartido por la tarjeta y la barra de index y por mosaico.
 // «Sin datos» queda para cuando no hay ninguna pasada medida (una escena con motivo_vacio no lo es, S183). Mismo nivel y
 // color: sólo cambia el rótulo. S207 (R7FT-110): la pasada tiene que ser de las últimas 48 h; una más vieja no midió esa ventana. Guards: test_tablero_f5_codex_s192.py, test_tablero_sombra_detenida_r7ft110_s207.py
-function rotuloNivel(level, ultimaPasada) {
-  return level.key === "nd" && ultimaPasada && Date.now() - parseUtcMs(ultimaPasada) <= 48 * 3600000 ? "Sin anomalía" : level.label;
+function rotuloNivel(level, ultimaPasada, ultimaConCrater) {   // S216 (Codex R8FV-110): «Sin anomalía» exige además una pasada de 48 h que SÍ midió el cráter (ultimaConCrater = lastEventTime(records, true)); sin ella, «Cráter no medido», como su fila. Sin el tercer argumento, el criterio de antes. En pocas líneas para no correr las citas archivo:línea (G8)
+  const en48 = t => !!t && Date.now() - parseUtcMs(t) <= 48 * 3600000; if (level.key !== "nd" || !en48(ultimaPasada)) return level.label; return ultimaConCrater === undefined || en48(ultimaConCrater) ? "Sin anomalía" : "Cráter no medido";
 }
-// Clave de la barra «Estado actual»: el nivel, o "na" (sin anomalía) cuando el nivel es cero pero hay pasada medida en 48 h.
+// Clave de la barra «Estado actual»: el nivel, o "na" (sin anomalía) cuando el nivel es cero pero hay pasada medida en 48 h, o "cnm" (S216, R8FV-110) si las de 48 h no midieron el cráter.
 function nivelEstado(records, includeFar, innerKm) {
-  const k = getLevel(latestVRP(records, includeFar, innerKm)).key;
-  return k === "nd" && rotuloNivel({ key: "nd" }, lastEventTime(records)) === "Sin anomalía" ? "na" : k;
+  const k = getLevel(latestVRP(records, includeFar, innerKm)).key; if (k !== "nd") return k;
+  const rot = rotuloNivel({ key: "nd" }, lastEventTime(records), lastEventTime(records, true)); return rot === "Sin anomalía" ? "na" : rot === "Cráter no medido" ? "cnm" : k;
 }
 
 // F2/S78 — Mirova-v1 parity plugin: sombreado horizontal por bandas
@@ -2128,6 +2128,14 @@ function rotuloPasadaSinPublicar(r) {
       "«última pasada»."
     : "La vía «código MIROVA» dejó esta escena sin medir (" +(r.diag_codigo_mirova.motivo_vacio || "motivo sin dato") + "). " +
       "No dice nada de la actividad y no cuenta como «última pasada»." };
+  // S216 (Codex R8FV-110; Nicolás, 2026-12-09: rótulo, sin cambiar potencia ni detección). Sin la MIR sobre el cráter (o
+  // con el barrido sin posición) la vía rellena el foco con vecinos fríos y la pasada sale 0 MW: no es «sin anomalía».
+  // Mismo orden que el gráfico de evolución (todasPasadasEvol: «no_medido» antes de «no_publicada» y de «nada»).
+  const cnm = typeof CraterNoMedido !== "undefined" ? CraterNoMedido.craterNoMedido(r) : null;
+  // Verificador de #1250 (D1): si además hubo píxeles anómalos que no se publican, el title lo dice.
+  if (cnm && CraterNoMedido.esNoMedido(cnm)) return { texto: "cráter no medido", sinDato: false, title: CraterNoMedido.tituloCrater(cnm) +
+    ((r.n_anomalous_pixels ?? 0) > 0 || isValidDetection(r) ? " Además hubo píxeles anómalos que no se publican (lejanos con " +
+      "«Solo cráter», descartados por el pipeline o artefacto térmico)." : "") };
   // Verificador S180: una pasada con píxeles anómalos que no se publican (lejana con «Solo cráter», descartada por el
   // pipeline o artefacto térmico) no es «sin anomalía»; se rotula aparte para que no se lea como cielo limpio.
   if ((r.n_anomalous_pixels ?? 0) > 0 || isValidDetection(r)) return { texto: "anomalía no publicada", sinDato: false,
@@ -2137,11 +2145,14 @@ function rotuloPasadaSinPublicar(r) {
   return { texto: "sin anomalía", sinDato: false, title: null };
 }
 
-function lastEventTime(records) {
+// conCrater (S216, R8FV-110): sólo las pasadas que midieron el cráter entero (sin hueco de MIR ni barrido sin posición;
+// la saturación sí midió). Lo usa rotuloNivel; la frescura sigue con todas.
+function lastEventTime(records, conCrater = false) {
   // S38: aplicar filtro post-S38 al inicio.
   let latest = null;
   for (const r of records) {
     if (escenaSinDato(r)) continue;   // S183: escena sin datos, no es pasada
+    if (conCrater && typeof CraterNoMedido !== "undefined" && CraterNoMedido.esNoMedido(CraterNoMedido.craterNoMedido(r))) continue;
     // S193: la frescura del monitoreo se mide con las pasadas NOCTURNAS. Sus umbrales (30 h, 72 h y el percentil 90 de
     // proximaPasadaEsperada) se calibraron sobre el ritmo nocturno; una pasada MODIS de día caería en medio del hueco y
     // haría ver «al día» un volcán cuyas pasadas nocturnas no llegan. La diurna se informa aparte (ultimaPasadaDiurna).
@@ -2283,13 +2294,13 @@ function esPreliminar(v) { return !!v && v.fuente === "sombra_34"; } function pi
 // Cuenta los niveles de la barra «Estado actual»: los 11 en sus casillas y los 34 aparte (cuántos con anomalía, de
 // cuántos). nivelDe(v) devuelve la clave de getLevel ("nd", "vlow", "low", "mod", "high", "vhigh").
 function contarEstadoTablero(volcanes, nivelDe) {
-  const principales = { high: 0, mod: 0, low: 0, vlow: 0, na: 0, nd: 0 };   // S192: na = sin anomalía (F5-101)
+  const principales = { high: 0, mod: 0, low: 0, vlow: 0, na: 0, cnm: 0, nd: 0 };   // S192: na = sin anomalía (F5-101); S216: cnm = cráter no medido
   const preliminares = { con_anomalia: 0, total: 0 };
   for (const v of volcanes) {
     const k = nivelDe(v);
     if (esPreliminar(v)) {
       preliminares.total++;
-      if (k !== "nd" && k !== "na") preliminares.con_anomalia++;
+      if (k !== "nd" && k !== "na" && k !== "cnm") preliminares.con_anomalia++;
       continue;
     }
     if (k === "high" || k === "vhigh") principales.high++;
@@ -2297,6 +2308,7 @@ function contarEstadoTablero(volcanes, nivelDe) {
     else if (k === "low") principales.low++;
     else if (k === "vlow") principales.vlow++;
     else if (k === "na") principales.na++;
+    else if (k === "cnm") principales.cnm++;
     else principales.nd++;
   }
   return { principales, preliminares };
@@ -2544,17 +2556,18 @@ function marcaFondoNoEstimado(clase, r) {
   return host;
 }
 
-// Tarjeta: la pasada nocturna más reciente de las últimas 48 h con el cráter sin medir entero, si no es más vieja que la
+// Tarjeta: la pasada más reciente de las últimas 48 h con el cráter sin medir entero, si no es más vieja que la
 // detección que muestra la tarjeta. No exige detección: el caso peor es justamente el que sale «sin anomalía».
+// S216 (Codex R8FV-110): también la de día (era sólo nocturna); el texto dice el turno (CraterNoMedido.rotuloPasada).
 function avisoCraterTarjeta(clase, records, det) {
   if (typeof CraterNoMedido === "undefined") return null;
   const lc = CraterNoMedido.ultimaPasadaNoMedida(records, Date.now() - 48 * 3600000,
-    r => r._diurna !== true && isSensorVisible(r), parseUtcMs);
+    r => isSensorVisible(r), parseUtcMs);
   if (!lc || (det && det.rec !== lc.rec && det.ts > lc.t)) return null;
   const host = el("div", clase);
-  host.textContent = CraterNoMedido.SIMBOLO + " Pasada del " + fmtLocalCL(lc.rec.datetime_utc.slice(0, 16)) + ", " +   // A-315: hora de Chile como el resto de la tarjeta; la UTC va en el title
+  host.textContent = CraterNoMedido.SIMBOLO + " " + CraterNoMedido.rotuloPasada(lc.rec) + fmtLocalCL(lc.rec.datetime_utc.slice(0, 16)) + ", " +   // A-315: hora de Chile como el resto de la tarjeta; la UTC va en el title
     (lc.rec.sensor || "sensor sin dato") + ": " + CraterNoMedido.textoCrater(lc.m);
-  host.title = "Pasada del " + lc.rec.datetime_utc.slice(0, 16) + " UTC. " + CraterNoMedido.tituloCrater(lc.m);
+  host.title = CraterNoMedido.rotuloPasada(lc.rec) + lc.rec.datetime_utc.slice(0, 16) + " UTC. " + CraterNoMedido.tituloCrater(lc.m);
   return host;
 }
 
@@ -3092,7 +3105,7 @@ function buildCards() {
     const badge = el("span", "alert-badge " + level.cls);
     // S180: «Sin datos» sólo si no hay pasadas; con pasadas y sin anomalía publicada en 48 h, decirlo así (con los 34 ya
     // en la página, casi todos estaban procesados y la tarjeta decía «sin datos»). Mismo nivel y color: sólo cambia el rótulo.
-    badge.textContent = rotuloNivel(level, lastTime);   // S192: el criterio de S180, compartido con la barra y mosaico
+    badge.textContent = rotuloNivel(level, lastTime, lastEventTime(d.records, true));   // S192: el criterio de S180, compartido con la barra y mosaico
     // S131 A2/A3: la tarjeta clasifica la ÚLTIMA pasada; el detalle, el máximo del período.
     badge.title = "Nivel de la ÚLTIMA detección (ventana 48 h). La página del volcán muestra el máximo del período, que puede ser mayor.";
     hdr.append(nameDiv, badge);
@@ -3427,7 +3440,7 @@ function renderDetail() {
   // S214 (auditoría S213, A-303 y VA-01): mismo rótulo que la tarjeta (rotuloNivel). POR QUÉ: con el nivel cero el
   // encabezado decía «Sin datos» a un volcán con pasadas medidas, y la tarjeta de al lado «Sin anomalía». La pasada que
   // cuenta es la del sensor y el período que se miran: «Sin anomalía» sólo si ESA vista tiene una pasada de las últimas 48 h.
-  badge.textContent = rotuloNivel(level, lastEventTime(filtered)) + " · máx " + Periodo.rotuloCorto(currentPeriodo);
+  badge.textContent = rotuloNivel(level, lastEventTime(filtered), lastEventTime(filtered, true)) + " · máx " + Periodo.rotuloCorto(currentPeriodo);
   badge.title = "Nivel del MÁXIMO del período (" + Periodo.rotulo(currentPeriodo) + "). La tarjeta muestra la última detección publicada (48 h), que puede ser de una pasada anterior a la última.";   // S192 (F5-114): antes decía «la última pasada»
   // S180: región y enlace directo a la página de MIROVA del mismo volcán y sensor (volcano_id = GVP, comprobado).
   const tWrap = el("div");
@@ -5527,6 +5540,7 @@ function buildAlertSummary() {
     ["ab-low",  counts.low,  "1 a 10 MW", "Bajo"],
     ["ab-vlow", counts.vlow, "<1 MW", "Muy Bajo"],
     ["ab-nd",   counts.na,   "", "Sin anomalía"],   // S192 (F5-101): con pasadas medidas, nada publicado en 48 h
+    ...(counts.cnm ? [["ab-nd", counts.cnm, "", "Cráter no medido"]] : []),   // S216 (R8FV-110): pasadas de 48 h sin medir el cráter
     ["ab-nd",   counts.nd,   "", "Sin datos"],
   ].forEach(([cls, count, range, label]) => {
     const box = el("div", "alert-box " + cls);
@@ -5734,7 +5748,7 @@ function buildOverviewMap() {
     // datos» a 47 de 53 volcanes con una pasada medida en 48 h. Sólo cambia el rótulo; color y tamaño siguen al nivel.
     marker.bindPopup(
       "<b>" + v.display + "</b><br>" +
-      rotuloNivel(lv, lastEventTime(d.records)) + (vrp > 0 ? ", " + vrp.toFixed(2) + " MW" : "") + "<br>" +
+      rotuloNivel(lv, lastEventTime(d.records), lastEventTime(d.records, true)) + (vrp > 0 ? ", " + vrp.toFixed(2) + " MW" : "") + "<br>" +
       "<small>" + v.region + "</small>" + dcLine
     );
 

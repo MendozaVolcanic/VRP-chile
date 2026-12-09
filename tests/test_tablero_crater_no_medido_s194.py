@@ -205,7 +205,7 @@ process.stdout.write(JSON.stringify([
   txt(avisoCraterTarjeta('vc', [marcado, limpio], det(limpio))),          // detección de otra pasada más nueva: calla
   txt(avisoCraterTarjeta('vc', [limpio], null)),                          // control: nada marcado
   txt(avisoCraterTarjeta('vc', [viejo], null)),                           // fuera de 48 h
-  txt(avisoCraterTarjeta('vc', [dia, oculto], null)),                     // de día o de un sensor oculto: no
+  txt(avisoCraterTarjeta('vc', [oculto], null)),                          // sensor oculto: no (S216: la de día sí avisa, ver test_tablero_sin_mir_r8fv110_s216.py)
   marcado.datetime_utc]));""",
               {"marcado": _rec(px_mir_invalido_crater=2, px_mir_hueco_crater=2), "limpio": _rec()},
               previo=_previo_index())
@@ -226,9 +226,12 @@ def test_las_tres_vistas_cargan_y_usan_el_modulo():
     assert "popupAgua + popupCumbre + popupCrater" in idx and "CraterNoMedido.craterNoMedido(r)" in idx
     assert 'avisoCraterTarjeta("vc-crater-no-medido", d.records, det)' in idx
     mos = (FRONT / "mosaico.html").read_text(encoding="utf-8")
-    assert re.search(r"CraterNoMedido\.ultimaPasadaNoMedida\(records,\s*Date\.now\(\) - 48 \* 3600000, r => r\._diurna !== true,", mos)
+    # S216 (Codex R8FV-110): la tarjeta de mosaico mira también la pasada de día (avisoCraterMosaico).
+    assert re.search(r"CraterNoMedido\.ultimaPasadaNoMedida\(records, Date\.now\(\) - 48 \* 3600000, null, parseUtcMs\)", mos)
+    assert "avisoCraterMosaico(records, latestRec, latestTs)" in mos
     dia = (FRONT / "diario.html").read_text(encoding="utf-8")
-    assert re.search(r"recs\.filter\(r => r\._diurna !== true && !\(r\.diag_codigo_mirova && r\.diag_codigo_mirova\.motivo_vacio\)"
+    # S216 (Codex R8FV-110): el conteo incluye las pasadas de día.
+    assert re.search(r"recs\.filter\(r => !\(r\.diag_codigo_mirova && r\.diag_codigo_mirova\.motivo_vacio\)"
                      r" && CraterNoMedido\.craterNoMedido\(r\)\)", dia)
     assert "stats.crater_no_medido" in dia
     css = (FRONT / "vista_volcan.css").read_text(encoding="utf-8")

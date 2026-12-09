@@ -99,6 +99,11 @@
     return best;
   }
 
+  // S216 (Codex R8FV-110, decisión de Nicolás del 2026-12-09). El aviso de las tarjetas mira también las pasadas de día:
+  // el caso de Codex es MODIS de día (las bandas 22 y 21 perdidas en el foco dan 0 MW sin motivo_vacio) y la tarjeta
+  // mostraba esa pasada como «última pasada de día» sin aviso. El texto dice el turno para no confundirla con la noche.
+  function rotuloPasada(r) { return r && r._diurna === true ? "Pasada de día del " : "Pasada del "; }
+
   // R3F5-101 (auditoría Codex ronda 3, S198). La marca llegaba a la tabla, el popup, las tarjetas de 48 h y el conteo
   // del diario, pero no a los gráficos: la evolución de index dibujaba la pasada con el cráter no medido como «se midió,
   // nada» (y su recuadro decía «sin anomalía»), el minigráfico de mosaico la contaba como día observado y el gráfico del
@@ -198,7 +203,7 @@
       " Esta marca no cambia la potencia publicada, ni el nivel, ni la clase: sólo avisa.";
   }
 
-  const api = { COLOR, SIMBOLO, craterNoMedido, textoCrater, tituloCrater, ultimaPasadaNoMedida, esNoMedido, marcasGrafico,
+  const api = { COLOR, SIMBOLO, craterNoMedido, textoCrater, tituloCrater, ultimaPasadaNoMedida, rotuloPasada, esNoMedido, marcasGrafico,
                 plugin, fondoK, fondoNoEstimado, textoFondo, tituloFondo };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else raiz.CraterNoMedido = api;
