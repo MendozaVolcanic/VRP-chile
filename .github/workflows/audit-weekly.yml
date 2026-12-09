@@ -50,12 +50,19 @@ jobs:
       - name: Install deps
         run: pip install pyyaml
 
+      # S216 (hueco de alcance del verificador de #1246): este paso ya NO baja el OCR. El OCR del snapshot lo escribe
+      # sólo scripts/sync_mirova_csv.sh (sync-mirova-csv.yml, cada hora y tras cada NRT), que con un OCR nuevo
+      # regenera en la misma corrida los JSON del tablero (data/mirova/<volcán>.json). Cuando este audit lo bajaba y
+      # lo commiteaba, el sync siguiente lo veía igual (ocr_changed=false) y el tablero seguía con la referencia vieja
+      # hasta el próximo cambio del consolidado: 4 commits del OCR hechos por este audit desde que el sync trae el
+      # OCR (S146), con 0,2 a 4,6 h hasta el siguiente commit de data/mirova. Además lo bajaba sin las defensas del
+      # sync (vacío, sin cabecera, truncado) y lo mezclaba con `pull --rebase -X theirs`, que en un CSV deja filas
+      # dos veces o ninguna (S160). El audit lee el OCR commiteado, que el sync mantiene al día.
+      # Prueba: tests/test_audit_weekly_no_escribe_ocr_s216.py.
       - name: Refresh ground truth MIROVA (A17)
         run: |
           curl -fsSL -o data/mirova_reference/mirova_v1_snapshot/registro_vrp_consolidado.csv \
             https://raw.githubusercontent.com/MendozaVolcanic/Mirova-v1/main/monitoreo_satelital/registro_vrp_consolidado.csv
-          curl -fsSL -o data/mirova_reference/mirova_v1_snapshot/registro_vrp_ocr.csv \
-            https://raw.githubusercontent.com/MendozaVolcanic/Mirova-v1/main/monitoreo_satelital/registro_vrp_ocr.csv
 
       # S150 (tarea 0.1 del loop): el consolidado de Mirova-v1 pierde filas en silencio y el snapshot
       # recien bajado hereda la perdida. Se regenera la union historica en la misma corrida para que

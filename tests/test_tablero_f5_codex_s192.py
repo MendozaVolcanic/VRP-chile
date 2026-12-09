@@ -179,13 +179,13 @@ process.stdout.write(JSON.stringify([lastEventTime([ok, inval]), lastEventTime([
 def test_mosaico_la_tarjeta_usa_el_rotulo():
     src = (FRONT / "mosaico.html").read_text(encoding="utf-8")
     tarjeta = _fuente(src, "renderMosaico")
-    assert "rotuloNivel(level, lastEventTime(records))" in tarjeta
+    assert "rotuloNivel(level, lastEventTime(records), lastEventTime(records, true))" in tarjeta   # S216 (R8FV-110): + pasada con cráter
     assert "textContent: level.label" not in tarjeta
 
 
 def test_index_tarjeta_y_barra_usan_el_rotulo(tmp_path):
     src = (FRONT / "index.html").read_text(encoding="utf-8")
-    assert "badge.textContent = rotuloNivel(level, lastTime);" in _fuente(src, "buildCards")
+    assert "badge.textContent = rotuloNivel(level, lastTime, lastEventTime(d.records, true));" in _fuente(src, "buildCards")   # S216 (R8FV-110)
     barra = _fuente(src, "buildAlertSummary")
     assert re.search(r"\bnivelEstado\(", barra), "la barra no usa nivelEstado"
     assert '"Sin anomalía"' in barra and "counts.na" in barra
@@ -216,6 +216,6 @@ def test_index_contar_separa_sin_anomalia_de_sin_datos(tmp_path):
     cuerpo = ("const DATOS = " + json.dumps(vol) + ", N = " + json.dumps(niveles) + ";\n"
               "process.stdout.write(JSON.stringify(contarEstadoTablero(DATOS, v => N[v.name])));")
     out = _node(tmp_path, "index.html", ["esPreliminar", "contarEstadoTablero"], cuerpo)
-    assert out["principales"] == {"high": 0, "mod": 0, "low": 1, "vlow": 0, "na": 1, "nd": 1}, out
+    assert out["principales"] == {"high": 0, "mod": 0, "low": 1, "vlow": 0, "na": 1, "cnm": 0, "nd": 1}, out   # S216: cnm = cráter no medido
     # un preliminar «sin anomalía» no cuenta como «con anomalía» (control: el de nivel moderado sí)
     assert out["preliminares"] == {"con_anomalia": 1, "total": 2}, out
