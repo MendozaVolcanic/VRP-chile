@@ -16,12 +16,15 @@ name: Reproc por trozos (generico, cualquier perfil A/B)
 #
 # NO usar contra `mirova_equivalent` — es para perfiles A/B con data_subdir
 # aislado. El cron operacional tiene su propio workflow.
+# S216 (R12FZ-V201): la guarda del plan rehusa toda carpeta publicada que vigila
+# el inventario de alertas (mirova_equivalent, historia_34 y sombra_34); esas
+# van por aplicar-reemplazo.yml. Prueba: tests/test_reproc_chunked_rehusa_publicadas_s216.py.
 # A43: "on" quoted.
 "on":
   workflow_dispatch:
     inputs:
       profile:
-        description: "Perfil (debe tener data_subdir aislado, NO mirova_equivalent)"
+        description: "Perfil (data_subdir aislado; NO mirova_equivalent, historia_34 ni sombra_34)"
         required: true
       volcanoes:
         description: "Volcanes separados por coma (ej. Lascar,Isluga,Copahue)"
@@ -85,6 +88,9 @@ jobs:
           sys.path.insert(0, ".")
           from scripts.split_date_window import split_window
 
+          import posixpath
+          from scripts.inventario_alertas_reemplazo import CARPETAS_DEFECTO
+
           profile = os.environ["PROFILE"].strip()
           # Guarda dura: este workflow no debe poder pisar la serie operacional.
           if profile == "mirova_equivalent":
@@ -93,8 +99,17 @@ jobs:
           with open(ruta, encoding="utf-8") as fh:
               cfg = yaml.safe_load(fh)
           subdir = (cfg.get("output") or {}).get("data_subdir")
-          if not subdir or subdir == "mirova_equivalent":
+          if not subdir:
               raise SystemExit(f"REHUSADO: {profile} no tiene data_subdir aislado")
+          # S216 (R12FZ-V201): el merge de este workflow une con --overwrite y empuja a main SIN el inventario de
+          # alertas perdidas. Toda carpeta que lee el tablero queda fuera: la lista es la del candado
+          # (CARPETAS_DEFECTO de scripts/inventario_alertas_reemplazo.py: mirova_equivalent, historia_34 y
+          # sombra_34), no una copia. Reemplazar esas carpetas va por aplicar-reemplazo.yml, que corre el inventario.
+          destino = posixpath.normpath("data/" + str(subdir).replace("\\", "/"))
+          publicadas = {posixpath.normpath(c) for c in CARPETAS_DEFECTO}
+          if any(destino == c or destino.startswith(c + "/") for c in publicadas):
+              raise SystemExit(f"REHUSADO: {profile} escribe en {destino}, carpeta publicada que vigila el "
+                               "inventario de alertas; usa aplicar-reemplazo.yml")
 
           vols = [v.strip() for v in os.environ["VOLCANOES"].split(",") if v.strip()]
           trozos = split_window(os.environ["START"], os.environ["END"],

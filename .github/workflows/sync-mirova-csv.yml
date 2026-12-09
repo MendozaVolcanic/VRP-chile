@@ -15,8 +15,10 @@
 #   scripts/auto_audit_weekly.py:48, scripts/build_c2ab_windows.py:64,
 #   scripts/paper_numbers.py:65). OJO: `data/mirova_reference/registro_vrp_ocr.csv`
 #   es OTRO archivo, congelado en marzo de 2026; NO se toca acá.
-# - `audit-weekly.yml` sigue bajando los dos a la misma ruta: es idempotente,
-#   escribe el mismo contenido y no hay que cambiarlo.
+# - S216: este sync es el único que escribe el OCR del snapshot. `audit-weekly.yml`
+#   lo bajaba también a la misma ruta y lo commiteaba sin regenerar data/mirova;
+#   el sync siguiente lo veía sin cambios y el tablero quedaba atrasado (hueco del
+#   verificador de #1246). Prueba: tests/test_audit_weekly_no_escribe_ocr_s216.py.
 #
 # Por qué existe:
 # - El scraper Mirova-v1 corre cada 5 min en su propio repo y commitea data

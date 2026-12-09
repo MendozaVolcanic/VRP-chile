@@ -187,16 +187,32 @@ def consultar(short_name: str, bbox: tuple, fecha: str) -> list:
             errores.append("%s: %s" % (host, ex))
             _fallo_host(host, ex)
             continue
-        contenido = datos.get("content", [])
-        items = [c for c in contenido
-                 if c.get("resourceType") == "File" and c.get("products") == short_name]
+        # S216 (seguimiento de R9FW-107, verificador limpio de #1241, hueco hermano). POR QUÉ: con `content` null, un
+        # objeto, un texto, una lista de textos o una raíz que no es objeto, lo de abajo reventaba con TypeError o
+        # AttributeError, y el `except Exception` de fetch.search_granules (R-5) lo tragaba sin falla: el día quedaba
+        # medido. Ahora es formato desconocido, igual que una lista de ítems que no se reconocen. La AUSENCIA de la
+        # clave también: las respuestas reales traen `content` siempre, como lista, también vacía (nrt3 y nrt4, días
+        # 341, 343 y 365 de 2026, consultados el 2026-12-09: D:/vrp-trabajo/temporales/s216/lance2/muestras_lance_vacias.txt;
+        # más la del verificador de #1241 y las 8 guardadas de S203), así que sin ella no se sabe si LANCE tiene algo.
+        # `content: []` sigue siendo vacío legítimo. Un elemento suelto que no es objeto entre ítems buenos se ignora,
+        # como un ítem roto (R-5). Prueba: tests/test_r9fw107_lance_content_raro_s216.py.
+        contenido = datos.get("content") if isinstance(datos, dict) else None
+        if not isinstance(contenido, list):
+            forma = "sin la clave content" if isinstance(datos, dict) and "content" not in datos else (
+                "content de tipo %s" % type(contenido).__name__ if isinstance(datos, dict)
+                else "raíz de tipo %s" % type(datos).__name__)
+            desconocidos.append("%s: %s, no una lista" % (host, forma))
+            continue
+        items = [c for c in contenido if isinstance(c, dict)
+                 and c.get("resourceType") == "File" and c.get("products") == short_name]
         # S215 (auditoría de Codex, ronda 9, R9FW-107; verificador limpio de #1241, hueco 2). POR QUÉ: la consulta ya pide
         # products=short_name, y las respuestas guardadas de esta API (S203, D:/vrp-trabajo/temporales/s203/verif_lance,
         # q1 a q4 y q8) traen sólo File del producto pedido. Una respuesta con ítems y ninguno así es un formato que no se
         # reconoce (LANCE renombró resourceType o products), no «LANCE no tiene nada»: devolver [] cerraba el día como
-        # medido. No marca LANCE caído (respondió); el llamador lo anota como falla de cobertura. LÍMITE DECLARADO: una
-        # respuesta sin la clave `content` sigue leyéndose como vacía, porque no hay una respuesta vacía real guardada
-        # que diga si la clave viene siempre (SIN DATO); tratarla como formato nuevo podría abrir fallas falsas.
+        # medido. No marca LANCE caído (respondió); el llamador lo anota como falla de cobertura. [CERRADO en S216, texto
+        # conservado:] LÍMITE DECLARADO: una respuesta sin la clave `content` sigue leyéndose como vacía, porque no hay
+        # una respuesta vacía real guardada que diga si la clave viene siempre (SIN DATO); tratarla como formato nuevo
+        # podría abrir fallas falsas. (Ya hay muestras vacías reales de los dos espejos: ver el bloque S216 de arriba.)
         if contenido and not items:
             desconocidos.append("%s: %d ítem(s) y ninguno File de %s" % (host, len(contenido), short_name))
             continue

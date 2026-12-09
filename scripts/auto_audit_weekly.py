@@ -1550,6 +1550,15 @@ PERDIDAS_ACEPTADAS = {
     ("NevadosDeChillan", "MODIS", "2026-11-30 20:50"):
         "alerta marginal diurna de MIROVA (8,17 MW), la vía al 77 % de su umbral de contraste diurno; "
         "diagnóstico con L1B en #1166 y #1168; aceptada en el issue #1166",
+    # S216 (issues #1216 y #1232): cuarta pérdida MODIS diurna de Chillán, Aqua de día. Ningún píxel alertado: la celda
+    # vecina al cráter de las tres anteriores supera el umbral de NTI pero no el de ETI, y el .m exige los dos (con el
+    # gránulo Standard, en main desde el 2026-12-08, NTI 1,105 y ETI 0,919 del umbral; con el NRT, 1,060 y 0,882). Misma
+    # clase que la decisión 2 del acta S213 (experiments/_s214_chillan_dia/INFORME.md). Nicolás la aceptó el 2026-12-09
+    # (decisión 5 del bloque de arranque S216); la guardia la tiene juzgada en el mismo PR. Test:
+    # tests/test_juzgada_chillan_dia_s216.py.
+    ("NevadosDeChillan", "MODIS", "2026-12-06 21:20"):
+        "alerta marginal diurna de MIROVA (8,14 MW), la vía con NTI 1,105 y ETI 0,919 de su umbral (Standard); "
+        "diagnóstico en #1216; aceptada por Nicolás el 2026-12-09 (decisión 5 del bloque S216), cierra #1232",
 }
 # S210 (auditoría de Codex, R8FU-106 y R10FX-105; acta de la ronda 10, decisión 1). POR QUÉ el VRP aceptado: MIROVA
 # relee sus pasadas, y una pérdida aceptada con 1 MW que vuelve con 50 MW ya no es lo que se aceptó; con la clave sola
@@ -1563,6 +1572,7 @@ PERDIDAS_ACEPTADAS_VRP = {
     ("NevadosDeChillan", "MODIS", "2026-11-13 12:55"): 10.26,
     ("NevadosDeChillan", "MODIS", "2026-11-29 21:50"): 3.46,
     ("NevadosDeChillan", "MODIS", "2026-11-30 20:50"): 8.17,
+    ("NevadosDeChillan", "MODIS", "2026-12-06 21:20"): 8.14,   # S216: la fila de latest.php, no el 8,0 del OCR
 }
 
 
