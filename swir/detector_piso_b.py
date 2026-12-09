@@ -24,8 +24,8 @@
 #                 directo. (4) El TIR se evalúa sólo en los candidatos SWIR: subestima el área tibia. (5) Píxel
 #                 saturado: radiancia como cota inferior. (6) Sin persona no hay desmarcado de falsos positivos.
 # Refs/datos    : Layana S. et al. 2020, Remote Sensing 12:1589, DOI 10.3390/rs12101589 (Ec. 7 a 10, 31 a 33, 35,
-#                 36) y su suplementario S1 (informe VIPS, Láscar 1989). Validación pendiente: Láscar Landsat 8
-#                 2013-04-28 (SWIR1 372 W m-2 sr-1 um-1, p. 24 del paper). Ficha: docs/FICHA_SDA_VRP_CHILE.md
+#                 36) y su suplementario S1 (informe VIPS, Láscar 1989). Validación pendiente: Láscar
+#                 2013-04-28 (sensor sin verificar) (SWIR1 372 W m-2 sr-1 um-1, p. 24 del paper). Ficha: docs/FICHA_SDA_VRP_CHILE.md
 # ════════════════════════════════════════════════════════════════════
 """Piso B de la capa SWIR: radiancia térmica SWIR y TIR con el método de Layana et al. 2020, adaptado.
 
