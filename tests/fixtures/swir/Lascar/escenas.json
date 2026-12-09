@@ -56,13 +56,13 @@
       -23.37014,
       -67.73167,
       1.8,
-      "alfa"
+      "s"
      ],
      [
       -23.36764,
       -67.73123,
       1.65,
-      "alfa"
+      "gamma"
      ],
      [
       -23.36965,
@@ -240,8 +240,8 @@
     "pix_total": 251001,
     "pix_validos": 251001,
     "pix_saturados": 0,
-    "frac_nube_caja": null,
-    "metodo_nube": null
+    "frac_nube_caja": 0.0,
+    "metodo_nube": "mascara del producto (prueba)"
    },
    "piso_a": {
     "metodo": "massimetti2020",
@@ -278,7 +278,9 @@
      "k": 3
     },
     "tir": null,
-    "advertencias": []
+    "advertencias": [
+     "sin_candidatos_piso_a"
+    ]
    },
    "error": null
   },
@@ -347,19 +349,30 @@
     "swir1": {
      "n_pix": 0,
      "radiancia_w_m2_sr_um": 0.0,
-     "mu": 1.0,
-     "sigma": 0.2,
+     "mu": null,
+     "sigma": null,
      "k": 3
     },
     "swir2": {
      "n_pix": 0,
      "radiancia_w_m2_sr_um": 0.0,
-     "mu": 0.8,
-     "sigma": 0.1,
+     "mu": null,
+     "sigma": null,
      "k": 3
     },
-    "tir": null,
-    "advertencias": []
+    "tir": {
+     "n_pix": 0,
+     "radiancia_w_m2_sr_um": 0.0,
+     "tb_max_k": null,
+     "flujo_radiativo_mw": 0.0,
+     "mu": null,
+     "sigma": null,
+     "k": 2
+    },
+    "advertencias": [
+     "nube",
+     "sin_fondo"
+    ]
    },
    "error": null
   }

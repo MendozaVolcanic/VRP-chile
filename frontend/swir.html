@@ -63,7 +63,10 @@
     tr.fila { cursor: pointer; }
     tr.fila:hover { background: rgba(33, 150, 243, 0.08); }
     tr.seleccionada { background: rgba(33, 150, 243, 0.18); }
-    tr.alerta td:nth-child(5) { color: var(--red); font-weight: 700; }
+    tr.alerta td:nth-child(6) { color: var(--red); font-weight: 700; }
+    td.dudoso { color: var(--muted); }
+    td.adv { white-space: normal; color: var(--muted); }
+    [hidden] { display: none !important; }
     details summary { cursor: pointer; font-size: 0.88rem; margin: 6px 0; }
     #chillan-resumen ul { margin: 6px 0 0 18px; font-size: 0.85rem; line-height: 1.5; }
   </style>
@@ -89,25 +92,34 @@
     <label for="sel-volcan">Volcán</label>
     <select id="sel-volcan"></select>
     <strong id="titulo-volcan"></strong>
+    <label for="sel-sensor">Sensor</label>
+    <select id="sel-sensor">
+      <option value="todos">Sentinel-2 y Landsat</option>
+      <option value="s2">Sólo Sentinel-2 (20 m)</option>
+      <option value="landsat">Sólo Landsat 8/9 (30 m)</option>
+    </select>
   </div>
   <div id="estado-carga">Cargando...</div>
 
   <div id="contenido" hidden>
+    <p class="nota" id="sin-escenas-sensor" hidden>Este volcán no tiene escenas del sensor elegido.</p>
+    <div id="vista-escenas">
     <section class="piso-a" id="panel-piso-a">
       <h2>Piso A: píxeles alertados por escena</h2>
       <div class="panel-rotulo">Réplica del algoritmo SWIR de MIROVA (Massimetti et al. 2020). De día, 20 a 30 m. No es el VRP en MW de la vista principal</div>
-      <p class="nota">Cuenta los píxeles de la caja de 10 km centrada en el volcán que el algoritmo marca como calientes en las bandas SWIR de reflectancia (el equivalente al número de píxeles calientes que publica MIROVA en su capa OLI/MSI). No es una potencia: es un número de píxeles. De día el SWIR ve calor muy intenso (lava, domo, fumarolas muy calientes); el reflejo del sol en nubes o nieve puede confundir, y una caja nublada puede esconder calor real. Cita: Massimetti, F., Coppola, D., Laiolo, M., Valade, S., Cigolini, C. y Ripepe, M. (2020), Remote Sensing 12:820, <a href="https://doi.org/10.3390/rs12050820" target="_blank" rel="noopener">https://doi.org/10.3390/rs12050820</a>.</p>
+      <p class="nota">Cuenta los píxeles de la caja de 10 km centrada en el volcán que el algoritmo marca como calientes en las bandas SWIR de reflectancia (el equivalente al número de píxeles calientes que publica MIROVA en su capa OLI/MSI). No es una potencia: es un número de píxeles. De día el SWIR ve calor muy intenso (lava, domo, fumarolas muy calientes); el reflejo del sol en nubes o nieve puede confundir, y una caja nublada puede esconder calor real. Un píxel de Sentinel-2 cubre menos de la mitad del área de uno de Landsat: el mismo foco da más píxeles en Sentinel-2, así que las cuentas de Sentinel-2 (20 m) y Landsat (30 m) no se comparan palito a palito (usa el selector de sensor). Comparación contra MIROVA y MOUNTS: pendiente. Hasta que esté hecha, no leas estas cuentas como las que publica MIROVA. Cita: Massimetti, F., Coppola, D., Laiolo, M., Valade, S., Cigolini, C. y Ripepe, M. (2020), Remote Sensing 12:820, <a href="https://doi.org/10.3390/rs12050820" target="_blank" rel="noopener">https://doi.org/10.3390/rs12050820</a>.</p>
       <div class="leyenda">
         <span><i style="background:#00bcd4"></i>Sentinel-2</span>
         <span><i style="background:#ff7043"></i>Landsat 8/9</span>
-        <span>○ procesada, cero píxeles alertados</span>
+        <span>○ procesada, cero píxeles alertados, caja despejada</span>
+        <span>◌ (gris punteado) cero, pero con nube en la caja, sin máscara de nube o con dato parcial: no descarta calor</span>
         <span>✕ sin dato (la escena no se pudo procesar; no es cero)</span>
       </div>
       <div id="grafico-a"></div>
       <div class="fila-mapa">
         <div>
           <h2>Posición de los píxeles en la caja</h2>
-          <div class="leyenda"><span><i style="background:#00d084"></i>condición alfa</span><span><i style="background:#f44336"></i>condición beta</span><span>+ centro de la caja</span></div>
+          <div class="leyenda"><span><i style="background:#00d084"></i>alfa (píxel tibio)</span><span><i style="background:#f44336"></i>beta (píxel caliente)</span><span><i style="background:#2196f3"></i>S (SWIR saturado)</span><span><i style="background:#c4a8ff"></i>gamma (muy reflectante, rodeado de alfa o beta)</span><span>+ punto del catálogo del volcán (centro de la caja)</span></div>
           <div id="mapa-swir"></div>
         </div>
         <p class="nota" id="mapa-pie"></p>
@@ -117,13 +129,14 @@
     </section>
 
     <section class="piso-b" id="panel-piso-b">
-      <h2>Piso B: radiancia de los píxeles calientes</h2>
+      <h2>Piso B: suma de la radiancia térmica de los píxeles calientes</h2>
       <div class="panel-rotulo">Experimental, no es MIROVA (método de Layana et al. 2020, adaptado a proceso automático)</div>
-      <p class="nota">Radiancia espectral de los píxeles calientes en SWIR1 y SWIR2 (y en el térmico de Landsat), con el método de VOLCANOMS. En el paper el último paso se hace a mano; aquí se reemplaza por una regla automática propia, por eso es experimental. No se compara con MIROVA ni con la vista principal. Cita: Layana, S. y otros (2020), Remote Sensing 12:1589, <a href="https://doi.org/10.3390/rs12101589" target="_blank" rel="noopener">https://doi.org/10.3390/rs12101589</a>.</p>
-      <div class="leyenda"><span><i style="background:#ffc107"></i>SWIR1</span><span><i style="background:#e91e63"></i>SWIR2</span><span>○ cero</span><span>✕ sin dato</span></div>
+      <p class="nota">Cada valor es la suma de la radiancia térmica de los píxeles calientes (lo que queda después de restar el reflejo del sol predicho con el NIR), en SWIR1 y SWIR2 y en el térmico de Landsat, con el método de VOLCANOMS. No es la radiancia de un píxel: crece con el número de píxeles calientes y con su tamaño, así que los valores no se comparan entre Sentinel-2 (20 m) y Landsat (30 m); usa el selector de sensor. «Sin dato» quiere decir que la banda no se pudo medir (por ejemplo, sin fondo para el umbral); un cero con nube en la caja no descarta calor. En el paper el último paso se hace a mano; aquí se reemplaza por una regla automática propia, por eso es experimental. No se compara con MIROVA ni con la vista principal. Cita: Layana, S. y otros (2020), Remote Sensing 12:1589, <a href="https://doi.org/10.3390/rs12101589" target="_blank" rel="noopener">https://doi.org/10.3390/rs12101589</a>.</p>
+      <div class="leyenda"><span><i style="background:#ffc107"></i>SWIR1</span><span><i style="background:#e91e63"></i>SWIR2</span><span>○ cero</span><span>◌ cero con nube en la caja</span><span>✕ sin dato</span></div>
       <div id="grafico-b"></div>
       <div class="tabla-envoltura"><table id="tabla-b"></table></div>
     </section>
+    </div>
   </div>
 
   <section class="chillan" id="panel-chillan">

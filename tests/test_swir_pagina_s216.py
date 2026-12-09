@@ -6,13 +6,17 @@ POR QUÉ. Nicolás pidió el 2026-12-09 tener en la misma plataforma la capa SWI
 (Layana et al. 2020), rotulado «No es MIROVA». La vista principal (`index.html`, `diario.html`, `mosaico.html`) es la
 réplica de MIROVA: quien la mira no puede confundir una capa experimental con MIROVA. Estas pruebas vigilan:
 
-1. Separación: ninguna de las tres vistas principales ni los JS que incluyen lee `data/swir` (frontera de palabra,
-   A92; también las construcciones por partes como `'swir/'` o `"swir"`).
-2. Rótulos: la página dice arriba y en cada panel qué es réplica de MIROVA, qué es experimental y qué es de otro
-   proyecto, con DOI.
-3. La página consume sólo la salida publicada del visor de Chillán (nunca su carpeta local ni rutas `C:`).
+1. Separación: ninguna de las tres vistas principales lee la capa. Se recorren todos los JS que cargan, de forma
+   transitiva (`<script ... src=...>` con cualquier comilla y orden de atributos, y todo literal `*.js` dentro de un JS
+   o de un `<script>` en línea, que es como se inyecta otro JS), y en ellos no puede aparecer «swir» como palabra. Lo
+   único permitido en las páginas es un enlace a `swir.html` en `index.html`. Una construcción por partes
+   («"sw" + "ir"») no se puede ver por texto: queda fuera de esta guarda (verificador de #1264, H4).
+2. Rótulos: arriba y en cada panel, visibles (sin `hidden` ni `display:none`), con DOI; el enlace de la vista
+   principal se lee entero en celular.
+3. La página consume sólo la salida publicada del visor de Chillán y su propia carpeta `data/swir/`.
 4. El ejemplo de `tests/fixtures/swir/` cumple el esquema `swir-escenas-v1` del contrato (DISENO.md §4 de S216).
-5. La lógica pura de `swir.js` (sin dato contra cero, resumen de Chillán, posición en km) se prueba con node.
+5. Con node: la decisión «sin dato», «cero», «cero que no descarta calor» y «alerta» (A7) y que el gráfico y las tablas
+   la usen; el escape del HTML; el resumen de Chillán.
 """
 import json
 import re
@@ -35,12 +39,13 @@ ROT_A = ("Réplica del algoritmo SWIR de MIROVA (Massimetti et al. 2020). De dí
          "No es el VRP en MW de la vista principal")
 ROT_B = "Experimental, no es MIROVA (método de Layana et al. 2020, adaptado a proceso automático)"
 ROT_CH = "Proyecto hermano con método propio, no es MIROVA"
+ROT_ENLACE = "Capa SWIR 20 a 30 m (día). No es el VRP de MIROVA"
 DOI_A = "10.3390/rs12050820"
 DOI_B = "10.3390/rs12101589"
 URL_CHILLAN = "https://mendozavolcanic.github.io/Chillan-Landsat-Termico/"
 
-# Lo que delata una lectura de la capa SWIR desde una vista principal. Frontera de palabra (A92): `\bswir/` no ve
-# «myswir/», pero sí «data/swir/», «'swir/'» y «"swir/" + v».
+VISTAS = ("index.html", "diario.html", "mosaico.html")
+# Lecturas de la capa en una página (HTML). Frontera de palabra (A92): «myswir/» no, «data/swir/» y «'swir/'» sí.
 LECTURA_SWIR = [
     re.compile(r"\bdata/swir\b"),
     re.compile(r"\bswir/"),
@@ -48,6 +53,11 @@ LECTURA_SWIR = [
     re.compile(r"\bswir\.js\b"),
     re.compile(r"\bescenas\.json\b"),
 ]
+# «swir» como palabra (letras y dígitos alrededor no; «/», «.», «_», comillas sí).
+PALABRA_SWIR = re.compile(r"(?i)(?<![a-z0-9])swir(?![a-z0-9])")
+SCRIPT_SRC = re.compile(r"""<script\b[^>]*?\bsrc\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))""", re.I)
+SCRIPT_EN_LINEA = re.compile(r"<script\b(?![^>]*\bsrc\s*=)[^>]*>(.*?)</script>", re.I | re.S)
+LITERAL_JS = re.compile(r"""["'`]([^"'`\s]+?\.js)(?:\?[^"'`]*)?["'`]""")
 
 TIER_A = ["Lascar", "Lastarria", "Isluga", "Tupungatito", "PlanchonPeteroa", "NevadosDeChillan", "Copahue",
           "Llaima", "Villarrica", "PuyehueCordonCaulle", "Chaiten"]
@@ -57,49 +67,109 @@ def _lee(p):
     return p.read_text(encoding="utf-8")
 
 
-def _js_locales(html):
-    """Los `<script src="x.js">` locales (sin http) que incluye una página."""
-    return [s for s in re.findall(r'<script\s+src="([^"]+)"', html) if not s.startswith("http")]
+def _local(src):
+    s = src.strip()
+    return not re.match(r"(?i)^(https?:)?//", s) and not s.startswith("data:")
 
 
-def _lecturas_swir(texto):
-    return [m.group(0) for pat in LECTURA_SWIR for m in pat.finditer(texto)]
+def _norm(src):
+    return src.split("?")[0].split("#")[0].lstrip("./")
 
 
-def _vigilados():
-    out = []
-    for nombre in ("index.html", "diario.html", "mosaico.html"):
-        html = _lee(FRONT / nombre)
-        out.append((nombre, html))
-        for src in _js_locales(html):
-            out.append((f"{nombre} -> {src}", _lee(FRONT / src)))
-    return out
+def cargados(front, pagina):
+    """JS locales que carga una página, transitivo. Devuelve (existentes, faltantes)."""
+    html = _lee(front / pagina)
+    cola = [_norm(next(g for g in m.groups() if g)) for m in SCRIPT_SRC.finditer(html)]
+    for bloque in SCRIPT_EN_LINEA.findall(html):
+        cola += [_norm(x) for x in LITERAL_JS.findall(bloque) if _local(x)]
+    cola = [c for c in cola if _local(c)]
+    vistos, faltan = [], []
+    while cola:
+        c = cola.pop(0)
+        if c in vistos or c in faltan:
+            continue
+        f = front / c
+        if not f.is_file():
+            faltan.append(c)
+            continue
+        vistos.append(c)
+        cola += [_norm(x) for x in LITERAL_JS.findall(_lee(f)) if _local(x)]
+    return vistos, faltan
+
+
+def problemas_separacion(front):
+    malos = []
+    for pagina in VISTAS:
+        html = _lee(front / pagina)
+        sin_enlace = re.sub(r'<a href="swir\.html"[^>]*>[^<]*</a>', "", html)
+        malos += [(pagina, m) for m in (x.group(0) for pat in LECTURA_SWIR for x in pat.finditer(sin_enlace))]
+        for bloque in SCRIPT_EN_LINEA.findall(html):
+            malos += [(pagina + " <script>", m.group(0)) for m in PALABRA_SWIR.finditer(bloque)]
+        existentes, faltan = cargados(front, pagina)
+        malos += [(pagina, "carga " + c) for c in faltan if PALABRA_SWIR.search(c)]
+        for c in existentes:
+            malos += [(f"{pagina} -> {c}", m.group(0)) for m in PALABRA_SWIR.finditer(_lee(front / c))]
+    return malos
 
 
 # ------------------------------------------------------------------------------------------------ 1. separación
 def test_las_vistas_principales_no_leen_la_capa_swir():
-    vigilados = _vigilados()
-    assert len(vigilados) > 3, "control: no se encontraron los JS que incluyen las vistas principales"
-    malos = [(n, _lecturas_swir(t)) for n, t in vigilados if _lecturas_swir(t)]
-    assert not malos, f"una vista principal lee la capa SWIR: {malos}"
+    for pagina in VISTAS:
+        existentes, _ = cargados(FRONT, pagina)
+        assert len(existentes) >= 5, f"control: no se encontraron los JS que carga {pagina}"
+    assert not problemas_separacion(FRONT)
 
 
-def test_control_el_patron_ve_cada_forma_de_leer_la_capa():
-    for trozo in ('fetch("data/swir/Lascar/escenas.json")', "const b = 'data/' + 'swir/' + v;",
-                  'const d = ["data", "swir", v].join("/");', '<script src="swir.js"></script>',
-                  "fetch(`data/${'swir'}/x`)"):
-        assert _lecturas_swir(trozo), trozo
-    # El enlace a la página (si se agrega) y palabras que contienen «swir» no son lecturas.
-    for trozo in ('<a href="swir.html">Capa SWIR</a>', "const myswir = 1;", "banda SWIR de MODIS"):
-        assert not _lecturas_swir(trozo), trozo
+def test_solo_index_enlaza_la_pagina_y_con_su_rotulo():
+    html = _lee(FRONT / "index.html")
+    assert re.findall(r'<a href="swir\.html"[^>]*>([^<]*)</a>', html) == [ROT_ENLACE]
+    for pagina in ("diario.html", "mosaico.html"):
+        assert "swir.html" not in _lee(FRONT / pagina), pagina
 
 
-def test_la_pagina_swir_no_usa_la_logica_de_vrp_de_la_vista_principal():
+@pytest.mark.parametrize("variante", [
+    '<script defer src="otro.js"></script>',
+    "<script src='otro.js'></script>",
+    "<script type=module src=otro.js></script>",
+    '<script src="base.js"></script>',
+    '<script>const s = document.createElement("script"); s.src = "otro.js";</script>',
+    '<script>fetch("dat" + "a/swir/x.json")</script>',
+])
+def test_control_la_guarda_ve_cada_forma_de_cargar_la_capa(tmp_path, variante):
+    for nombre in VISTAS:
+        (tmp_path / nombre).write_text("<html>" + "".join(f'<script src="j{i}.js"></script>' for i in range(5))
+                                       + "</html>", encoding="utf-8")
+    for i in range(5):
+        (tmp_path / f"j{i}.js").write_text("// limpio\n", encoding="utf-8")
+    (tmp_path / "otro.js").write_text('fetch("data/" + "swir/" + "Lascar/escenas.json");\n', encoding="utf-8")
+    (tmp_path / "base.js").write_text('const s = document.createElement("script"); s.src = "./otro.js";\n',
+                                      encoding="utf-8")
+    assert not problemas_separacion(tmp_path), "control: el mini frontend limpio da problemas"
+    (tmp_path / "diario.html").write_text("<html>" + variante + "</html>", encoding="utf-8")
+    assert problemas_separacion(tmp_path), variante
+
+
+def test_control_el_enlace_y_la_prosa_no_son_lecturas(tmp_path):
+    for nombre in VISTAS:
+        (tmp_path / nombre).write_text('<html><a href="swir.html" id="link-swir">Capa SWIR</a>'
+                                       "<p>banda SWIR de MODIS</p></html>", encoding="utf-8")
+    assert not problemas_separacion(tmp_path)
+    assert not PALABRA_SWIR.search("const myswir2 = swirl;")
+    assert PALABRA_SWIR.search("x = 'SWIR'") and PALABRA_SWIR.search("data/swir/") and PALABRA_SWIR.search("swir_1")
+
+
+def test_la_pagina_swir_no_usa_la_logica_de_vrp_ni_otros_origenes():
     for f in (PAGINA, JS):
         t = _lee(f)
         for prohibido in ("mirovaEqVrp", "data/mirova_equivalent", "vrpTablero"):
             assert prohibido not in t, f"{f.name} usa {prohibido}"
-    assert _js_locales(_lee(PAGINA)) == ["swir.js"], "la página sólo incluye su propio JS"
+    html = _lee(PAGINA)
+    assert [next(g for g in m.groups() if g) for m in SCRIPT_SRC.finditer(html)] == ["swir.js"]
+    assert not re.search(r"<link\b", html, re.I), "la página no carga hojas externas"
+    js = _lee(JS)
+    fetchs = sorted(m.strip() for m in re.findall(r"\bfetch\(\s*([^,)]+)", js))
+    assert fetchs == sorted(['`data/swir/${v.nombre}/escenas.json`', 'URL_CHILLAN + "datos.json"']), fetchs
+    assert f'const URL_CHILLAN = "{URL_CHILLAN}";' in js
 
 
 # ------------------------------------------------------------------------------------------------ 2. rótulos
@@ -107,20 +177,30 @@ def _texto_visible(f):
     return [t for _, t, tipo in tvf.textos(f) if tipo in ("html", "js")]
 
 
+def _panel(html, ident):
+    ini = html.index(f'id="{ident}"')
+    return html[ini:html.index("</section>", ini)]
+
+
 def test_la_pagina_tiene_los_tres_rotulos_arriba_y_en_cada_panel():
     html = _lee(PAGINA)
     visibles = " \n ".join(_texto_visible(PAGINA))
     for rot in (ROT_A, ROT_B, ROT_CH):
         assert visibles.count(rot) >= 2, f"rótulo ausente o sólo una vez (arriba y en su panel): {rot}"
-    # Arriba: los tres antes del primer panel.
     cab = html[:html.index('id="panel-piso-a"')]
     for rot in (ROT_A, ROT_B, ROT_CH):
         assert rot in cab, f"rótulo no está arriba: {rot}"
-    # En su panel.
     for ident, rot in (("panel-piso-a", ROT_A), ("panel-piso-b", ROT_B), ("panel-chillan", ROT_CH)):
-        ini = html.index(f'id="{ident}"')
-        fin = html.index("</section>", ini)
-        assert rot in html[ini:fin], f"{ident} no repite su rótulo"
+        assert rot in _panel(html, ident), f"{ident} no repite su rótulo"
+
+
+def test_los_rotulos_no_estan_ocultos():
+    html = _lee(PAGINA)
+    for m in re.finditer(r'<div class="(?:rotulo|panel-rotulo)[^"]*"([^>]*)>', html):
+        assert not re.search(r"\bhidden\b|display\s*:\s*none|visibility\s*:\s*hidden", m.group(1)), m.group(0)
+    css = html[html.index("<style>"):html.index("</style>")]
+    for regla in re.findall(r"([^{}]*\b(?:rotulo|rotulos|panel-rotulo|rot-[a-z]+)\b[^{}]*)\{([^}]*)\}", css):
+        assert not re.search(r"display\s*:\s*none|visibility\s*:\s*hidden|opacity\s*:\s*0(?![.\d])", regla[1]), regla
 
 
 def test_la_pagina_cita_los_dos_papers_con_doi():
@@ -129,20 +209,53 @@ def test_la_pagina_cita_los_dos_papers_con_doi():
         assert f"https://doi.org/{doi}" in html, doi
 
 
+def test_nota_del_piso_a_cuenta_pixeles_y_dice_que_su_validacion_esta_pendiente():
+    a = _panel(_lee(PAGINA), "panel-piso-a")
+    assert "No es una potencia: es un número de píxeles." in a
+    assert "Comparación contra MIROVA y MOUNTS: pendiente." in a
+    assert "Sentinel-2 (20 m) y Landsat (30 m)" in a
+
+
+def test_piso_b_dice_que_es_una_suma_y_que_no_se_compara_entre_sensores():
+    b = _panel(_lee(PAGINA), "panel-piso-b")
+    assert "suma de la radiancia térmica de los píxeles calientes" in b
+    assert "no se comparan entre Sentinel-2 (20 m) y Landsat (30 m)" in b
+    js = _lee(JS)
+    assert '"Suma de radiancia térmica SWIR (W/m²/sr/µm)"' in js
+    assert "<th>SWIR1: suma (W/m²/sr/µm)</th><th>SWIR2: suma (W/m²/sr/µm)</th>" in js
+
+
 def test_la_pagina_no_tiene_guiones_largos_ni_voseo():
+    voseo = ("mirá", "tocá", "elegí", "fijate", "probá", "podés", "tenés", "querés", "sabés", "hacés", "ponés", "decís",
+             "andá", "vení", "usá", "revisá", "vos", "sos")
     for f in (PAGINA, JS):
         for t in _texto_visible(f):
             assert "\u2014" not in t and "\u2013" not in t, f"{f.name}: guion largo o medio en {t!r}"
-            for vos in ("mirá", "tocá", "elegí", "fijate", "probá", "podés", "tenés", "querés"):
-                assert not re.search(rf"\b{vos}\b", t, re.I), f"{f.name}: voseo «{vos}» en {t!r}"
+            for v in voseo:
+                assert not re.search(rf"(?<!\w){v}(?!\w)", t, re.I), f"{f.name}: voseo «{v}» en {t!r}"
 
 
 def test_la_pagina_avisa_sin_escenas_y_datos_de_prueba():
     js = _lee(JS)
     assert "Sin escenas procesadas todavía" in js
-    # El cartel está en la página, oculto, y lo enciende el campo «prueba» del archivo (el ejemplo lo trae en true).
     assert re.search(r'id="aviso-prueba"[^>]*hidden[^>]*>DATOS DE PRUEBA', _lee(PAGINA))
-    assert '$("aviso-prueba").hidden = doc.prueba !== true;' in js
+    # Una sola asignación que lo enciende, la de la función pura (y la que lo apaga al cambiar de volcán).
+    assert sorted(re.findall(r'\$\("aviso-prueba"\)\.hidden = ([^;]+);', js)) == ["!esDePrueba(doc)", "true"]
+
+
+def test_el_enlace_de_index_se_lee_entero_en_celular():
+    """Verificador de #1264, H1: en celular los enlaces de la cabecera son `nowrap` + `overflow: hidden` en dos
+    columnas de seis, y el rótulo se cortaba en «No es el». El enlace va solo en su fila, al final, y puede partirse."""
+    css = _lee(FRONT / "celular_index.css")
+    ini = css.index("@media (max-width: 600px)")
+    bloque = css[ini:]
+    m = re.search(r"\.header-right > #link-swir \{([^}]*)\}", bloque)
+    assert m, "falta la regla del enlace SWIR en celular"
+    regla = m.group(1)
+    assert re.search(r"grid-column:\s*1\s*/\s*-1", regla)
+    assert re.search(r"white-space:\s*normal", regla)
+    assert re.search(r"order:\s*1\b", regla)
+    assert 'id="link-swir"' in _lee(FRONT / "index.html")
 
 
 # ------------------------------------------------------------------------------------------------ 3. Chillán
@@ -153,7 +266,6 @@ def test_chillan_se_lee_de_la_salida_publicada_y_nunca_de_disco():
         for prohibido in ("file:", "OneDrive", "Automatizacion web", "Escritorio", "/Users/", "D:/vrp"):
             assert prohibido not in t, f"{f.name} nombra {prohibido}"
     assert URL_CHILLAN in _lee(PAGINA)
-    assert URL_CHILLAN + "datos.json" in _lee(JS) or "datos.json" in _lee(JS)
 
 
 # ------------------------------------------------------------------------------------------------ 4. esquema
@@ -170,6 +282,8 @@ def validar_escenas(doc):
         p.append("volcan")
     if not _es_fecha_z(doc.get("generado_utc")):
         p.append("generado_utc")
+    if "prueba" in doc and doc["prueba"] is not True:
+        p.append("prueba sólo puede ser true (y sólo en ejemplos)")
     esc = doc.get("escenas")
     if not isinstance(esc, list):
         return p + ["escenas"]
@@ -207,8 +321,8 @@ def validar_escenas(doc):
             tis = [x[2] for x in pix]
             if tis != sorted(tis, reverse=True):
                 p.append(f"{i}: pixeles sin ordenar por TI")
-            if any(len(x) != 4 for x in pix):
-                p.append(f"{i}: pixel sin [lat, lon, ti, etiqueta]")
+            if any(len(x) != 4 or x[3] not in ("alfa", "beta", "s", "gamma") for x in pix):
+                p.append(f"{i}: pixel sin [lat, lon, ti, etiqueta alfa|beta|s|gamma]")
         b = e.get("piso_b")
         if b is not None:
             if b.get("experimental") is not True or b.get("rotulo") != "No es MIROVA":
@@ -224,6 +338,8 @@ def test_el_ejemplo_cumple_el_esquema_del_contrato():
     estados = {("nulo" if e["piso_a"] is None else ("cero" if e["piso_a"]["n_pix_alerta"] == 0 else "alerta"))
                for e in doc["escenas"]}
     assert estados == {"nulo", "cero", "alerta"}, "el ejemplo cubre sin dato, cero y alerta"
+    etiquetas = {p[3] for e in doc["escenas"] if e["piso_a"] for p in e["piso_a"]["pixeles"]}
+    assert etiquetas == {"alfa", "beta", "s", "gamma"}
 
 
 def test_el_ejemplo_se_declara_de_prueba():
@@ -249,7 +365,6 @@ def test_los_volcanes_de_la_pagina_son_los_tier_a_de_volcanoes_yaml():
     ini = js.index("const VOLCANES_SWIR = [")
     bloque = js[ini:js.index("];", ini)]
     assert set(re.findall(r'nombre:\s*"([A-Za-z]+)"', bloque)) == tier_a
-    # Centro igual al de volcanoes.yaml (no se copia a mano con otro valor).
     for v in vs:
         if v["name"] in tier_a:
             m = re.search(rf'nombre:\s*"{v["name"]}"[^}}]*lat:\s*(-?[\d.]+),\s*lon:\s*(-?[\d.]+)', bloque)
@@ -259,7 +374,9 @@ def test_los_volcanes_de_la_pagina_son_los_tier_a_de_volcanoes_yaml():
 # ------------------------------------------------------------------------------------------------ 5. lógica JS
 def _node(cuerpo):
     js = JS.as_posix()
-    prog = f"const S = require({json.dumps(js)});\n{cuerpo}"
+    fx = FIXTURE.as_posix()
+    prog = (f"const S = require({json.dumps(js)});\n"
+            f"const D = JSON.parse(require('fs').readFileSync({json.dumps(fx)}, 'utf8'));\n{cuerpo}")
     r = subprocess.run(["node", "-e", prog], capture_output=True, text=True, encoding="utf-8", timeout=120)
     assert r.returncode == 0, r.stderr
     return json.loads(r.stdout)
@@ -269,22 +386,119 @@ NODE = pytest.mark.skipif(shutil.which("node") is None, reason="node no disponib
 
 
 @NODE
-def test_sin_dato_no_es_cero():
-    fx = FIXTURE.as_posix()
-    out = _node(f"""const d = JSON.parse(require('fs').readFileSync({json.dumps(fx)}, 'utf8'));
-const extra = [{{piso_a: {{n_pix_alerta: null}}, error: null}}, {{piso_a: {{n_pix_alerta: 3}}, error: "x"}},
-               {{error: null}}, {{piso_a: {{n_pix_alerta: 0}}, error: ""}}];
-process.stdout.write(JSON.stringify([...d.escenas, ...extra].map(e => [S.estadoPisoA(e), S.textoAlertas(e)])));""")
-    assert out == [["alerta", "9"], ["alerta", "5"], ["cero", "0"], ["sin_dato", "sin dato"], ["cero", "0"],
-                   ["sin_dato", "sin dato"], ["sin_dato", "sin dato"], ["sin_dato", "sin dato"], ["cero", "0"]]
+def test_marca_del_piso_a_sin_dato_cero_y_cero_que_no_descarta_calor():
+    out = _node("""const extra = [{piso_a: {n_pix_alerta: null}, error: null}, {piso_a: {n_pix_alerta: 3}, error: "x"},
+  {error: null}, {piso_a: {n_pix_alerta: 0}, error: "", calidad: {pix_total: 10, pix_validos: 10, frac_nube_caja: 0}},
+  {piso_a: {n_pix_alerta: 0}, error: null, calidad: {pix_total: 10, pix_validos: 8, frac_nube_caja: 0}},
+  {piso_a: {n_pix_alerta: 0}, error: null, calidad: null}];
+process.stdout.write(JSON.stringify([...D.escenas, ...extra].map(e => { const m = S.marcaPisoA(e); return [m.tipo, m.valor, m.texto]; })));""")
+    assert out == [
+        ["alerta", 9, "9"], ["alerta", 5, "5"], ["cero", 0, "0"], ["sin_dato", None, "sin dato"],
+        ["cero_dudoso", 0, "0 (nube 62 %)"],
+        ["sin_dato", None, "sin dato"], ["sin_dato", None, "sin dato"], ["sin_dato", None, "sin dato"],
+        ["cero", 0, "0"], ["cero_dudoso", 0, "0 (dato en 80 % de la caja)"],
+        ["cero_dudoso", 0, "0 (sin máscara de nube)"]]
 
 
 @NODE
-def test_piso_b_sin_dato_no_es_cero():
-    out = _node("""const c = [null, {swir1: null}, {swir1: {n_pix: 0, radiancia_w_m2_sr_um: 0}},
-                   {swir1: {n_pix: 6, radiancia_w_m2_sr_um: 40.1}}];
-process.stdout.write(JSON.stringify(c.map(b => S.textoRadiancia({piso_b: b, error: null}, "swir1"))));""")
-    assert out == ["sin dato", "sin dato", "0 (sin píxeles)", "40.1"]
+def test_marca_del_piso_b_sin_fondo_o_sin_radiancia_es_sin_dato():
+    out = _node("""const b = (x, adv) => ({error: null, piso_b: {swir1: x, advertencias: adv || []}});
+const casos = [{error: null, piso_b: null}, b(null, ["sin_radiancia"]),
+  b({n_pix: 0, radiancia_w_m2_sr_um: 0, mu: null}, ["sin_fondo"]),
+  b({n_pix: 0, radiancia_w_m2_sr_um: 0, mu: 1.2}, ["sin_candidatos_piso_a"]),
+  b({n_pix: 0, radiancia_w_m2_sr_um: 0, mu: 1.2}, ["nube"]),
+  b({n_pix: 6, radiancia_w_m2_sr_um: 40.1, mu: 1.0}, []),
+  b({n_pix: 6, radiancia_w_m2_sr_um: 40.1, mu: 1.0}, ["saturado"]),
+  {error: "falló", piso_b: {swir1: {n_pix: 6, radiancia_w_m2_sr_um: 40.1, mu: 1.0}, advertencias: []}}];
+process.stdout.write(JSON.stringify([...casos.map(e => S.marcaBandaB(e, "swir1")), ...D.escenas.map(e => S.marcaBandaB(e, "tir"))]
+  .map(m => [m.tipo, m.texto])));""")
+    assert out == [
+        ["sin_dato", "sin dato"], ["sin_dato", "sin dato"], ["sin_dato", "sin dato"],
+        ["cero", "0 (sin píxeles)"], ["cero_dudoso", "0 (con nube en la caja)"],
+        ["medido", "40.1"], ["medido", "≥ 40.1 (saturado)"], ["sin_dato", "sin dato"],
+        # tir en el ejemplo: S2 no tiene térmico; Landsat-9 medido; Landsat-8 sin fondo.
+        ["no_aplica", "· (Sentinel-2 no tiene térmico)"], ["medido", "12.4"],
+        ["no_aplica", "· (Sentinel-2 no tiene térmico)"], ["no_aplica", "· (Sentinel-2 no tiene térmico)"],
+        ["sin_dato", "sin dato"]]
+
+
+@NODE
+def test_cada_advertencia_del_piso_b_tiene_efecto_declarado():
+    out = _node("process.stdout.write(JSON.stringify(S.ADVERTENCIAS_B));")
+    assert set(out) == {"sin_candidatos_piso_a", "sin_fondo", "sin_mascara_nube", "nube", "saturado",
+                        "reflejo_posible", "solo_swir1", "sin_radiancia", "tir_sin_k1_k2"}
+    assert out["sin_fondo"]["efecto"] == "sin_dato" and out["sin_radiancia"]["efecto"] == "sin_dato"
+    assert out["sin_candidatos_piso_a"]["efecto"] == "cero"
+    assert all(v["texto"] for v in out.values())
+
+
+def _clases_svg(svg):
+    return {int(i): c for c, i in re.findall(r'<g class="marca ([a-z_]+)" data-i="(\d+)"', svg)}
+
+
+@NODE
+def test_el_grafico_del_piso_a_dibuja_lo_que_dice_la_marca():
+    svg = _node("""const it = D.escenas.map((e, i) => ({e, i}));
+process.stdout.write(JSON.stringify(S.svgPalitos(it, [S.SERIE_A], "x")));""")
+    assert _clases_svg(svg) == {0: "alerta", 1: "alerta", 2: "cero", 3: "sin_dato", 4: "cero_dudoso"}
+    grupos = dict(re.findall(r'<g class="marca [a-z_]+" data-i="(\d+)">(.*?)</g>', svg))
+    assert "<path" in grupos["3"] and "<line" not in grupos["3"] and "<circle" not in grupos["3"]
+    assert "<circle" in grupos["2"] and "stroke-dasharray" not in grupos["2"]
+    assert "<circle" in grupos["4"] and "stroke-dasharray" in grupos["4"]
+    assert "<line" in grupos["0"]
+
+
+@NODE
+def test_el_grafico_del_piso_b_no_dibuja_cero_donde_no_midio():
+    svg = _node("""const it = D.escenas.map((e, i) => ({e, i}));
+process.stdout.write(JSON.stringify(S.svgPalitos(it, S.SERIES_B, "x")));""")
+    tipos = re.findall(r'<g class="marca ([a-z_]+)" data-i="(\d+)"', svg)
+    assert ("sin_dato", "4") in tipos and ("cero", "4") not in tipos and ("cero_dudoso", "4") not in tipos
+    assert ("cero", "2") in tipos and ("medido", "0") in tipos
+
+
+@NODE
+def test_las_tablas_usan_la_marca_y_escapan_el_html():
+    out = _node("""const it = D.escenas.map((e, i) => ({e, i}));
+const mal = JSON.parse(JSON.stringify(D.escenas[0])); mal.plataforma = '<img src=x onerror=1>'; mal.error = '<b>x</b>';
+mal.piso_b.advertencias = ['<i>z</i>'];
+process.stdout.write(JSON.stringify([S.filasTablaA(it, 1), S.filasTablaB(it), S.filasTablaA([{e: mal, i: 0}], null),
+  S.filasTablaB([{e: mal, i: 0}])]));""")
+    ta, tb, mala, malb = out
+    filas = dict(re.findall(r'<tr data-i="(\d+)" class="fila ([a-z_]+)', ta))
+    assert filas == {"0": "alerta", "1": "alerta", "2": "cero", "3": "sin_dato", "4": "cero_dudoso"}
+    celdas = {i: re.findall(r"<td[^>]*>(.*?)</td>", f) for i, f in re.findall(r'<tr data-i="(\d+)"[^>]*>(.*?)</tr>', ta)}
+    assert celdas["3"][5] == "sin dato" and celdas["2"][5] == "0" and celdas["4"][5] == "0 (nube 62 %)"
+    assert 'class="fila alerta seleccionada"' in ta
+    # dist_crater_km lo calcula swir/correr.py contra lat, lon de volcanoes.yaml, que es el centro de la caja (H8).
+    assert "<th>Dist. al punto del catálogo del volcán (centro de la caja) (km)</th>" in ta
+    filas_b = [f for f in re.findall(r"<tr>(.*?)</tr>", tb) if "<td" in f]
+    assert len(filas_b) == 5
+    l8 = [f for f in filas_b if "Landsat-8" in f][0]
+    assert "0 (sin píxeles)" not in l8 and "sin dato" in l8
+    for t in (mala, malb):
+        assert "<img" not in t and "<b>x" not in t and "<i>z" not in t
+        assert "&lt;img src=x onerror=1&gt;" in t
+
+
+@NODE
+def test_filtro_por_sensor():
+    out = _node("""process.stdout.write(JSON.stringify(["todos", "s2", "landsat"].map(s =>
+  S.filtrarSensor(D.escenas, s).map(x => x.i))));""")
+    assert out == [[0, 1, 2, 3, 4], [0, 2, 3], [1, 4]]
+
+
+@NODE
+def test_colores_de_las_cuatro_condiciones_distintos():
+    out = _node("""process.stdout.write(JSON.stringify(["alfa", "beta", "s", "gamma", "otra"].map(S.colorEtiqueta)));""")
+    assert len(set(out)) == 5
+
+
+@NODE
+def test_cartel_de_prueba_solo_con_prueba_true():
+    out = _node("""process.stdout.write(JSON.stringify([S.esDePrueba(D), S.esDePrueba({prueba: "true"}),
+  S.esDePrueba({}), S.esDePrueba(null)]));""")
+    assert out == [True, False, False, False]
 
 
 @NODE
@@ -303,13 +517,17 @@ def test_resumen_de_chillan_con_la_forma_publicada():
   por_noche: {"2026-11-28": 193, "2026-12-05": 0, "2026-12-06": 0}},
   escenas: [{fecha: "2026-12-04", hora: "14:34", satelite: "Landsat 9", tipo: "dia", nivel: "L2SP T1", nube_escena: 94.36},
             {fecha: "2026-12-06", hora: "03:19", satelite: "Landsat 9", tipo: "noche", nivel: "L1GT T2"}]};
-process.stdout.write(JSON.stringify([S.resumenChillan(d), S.resumenChillan({}), S.resumenChillan(null)]));""")
-    r, vacio, nulo = out
+const raro = {escenas: [{tipo: "noche"}]};
+process.stdout.write(JSON.stringify([S.resumenChillan(d), S.resumenChillan({}), S.resumenChillan(null),
+  S.htmlResumenChillan(S.resumenChillan(d)), S.htmlResumenChillan(S.resumenChillan(raro))]));""")
+    r, vacio, nulo, html, html_raro = out
     assert r["generado"] == "2026-12-09" and r["n_escenas"] == 2
     assert r["ultima"] == {"fecha": "2026-12-06", "hora": "03:19", "satelite": "Landsat 9", "tipo": "noche",
                            "nivel": "L1GT T2", "nube_escena": None}
     assert r["ultima_noche"] == {"fecha": "2026-12-06", "celdas": 0} and r["umbral_c"] == 15.0
     assert vacio is None and nulo is None
+    assert "2026-12-06 03:19 UTC" in html
+    assert "null" not in html_raro and "undefined" not in html_raro
 
 
 @NODE
@@ -321,10 +539,3 @@ def test_mensaje_de_carga_distingue_no_existe_de_falla():
     assert not out[1].startswith("Sin escenas") and "500" in out[1]
     assert not out[2].startswith("Sin escenas")
     assert out[3:] == [True, False, False]
-
-
-def test_el_enlace_desde_la_vista_principal_dice_que_no_es_mirova():
-    """El único rastro de la capa en la vista principal es un enlace con su rótulo (DISENO.md §5)."""
-    html = _lee(FRONT / "index.html")
-    assert re.findall(r'<a href="swir\.html"[^>]*>([^<]*)</a>', html) == [
-        "Capa SWIR 20 a 30 m (día). No es el VRP de MIROVA"]

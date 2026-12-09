@@ -9,8 +9,10 @@
 // QUÉ LEE. data/swir/<Volcan>/escenas.json (esquema swir-escenas-v1, contrato de S216) y, a pedido, el datos.json
 // PUBLICADO del visor hermano de Nevados de Chillán (nunca su carpeta local).
 //
-// REGLA CENTRAL (A7). «Sin dato» (escena con error o piso_a null) no es «cero alertas» (escena procesada sin
-// píxeles calientes). Las funciones estadoPisoA y textoRadiancia lo deciden y las prueba node sin navegador.
+// REGLA CENTRAL (A7). «Sin dato» (escena con error, piso_a null, banda del piso B sin fondo o sin radiancia) no es
+// «cero». Y un cero con la caja nublada, sin máscara de nube o con dato parcial no descarta calor: se dibuja distinto.
+// La decisión vive en marcaPisoA y marcaBandaB; el gráfico y las tablas sólo dibujan lo que ellas dicen (lo prueba
+// node, sin navegador, sobre las mismas funciones que usa la página).
 (function (raiz) {
   "use strict";
 
@@ -33,43 +35,108 @@
   const ESQUEMA = "swir-escenas-v1";
   const URL_CHILLAN = "https://mendozavolcanic.github.io/Chillan-Landsat-Termico/";
   const SIN_DATO = "sin dato";
+  const COLOR = {
+    s2: "#00bcd4", landsat: "#ff7043", sinDato: "#7a8fa6", dudoso: "#7a8fa6",
+    alfa: "#00d084", beta: "#f44336", s: "#2196f3", gamma: "#c4a8ff", otra: "#e0e6f0",
+    swir1: "#ffc107", swir2: "#e91e63",
+  };
+
+  // Vocabulario de advertencias del piso B (swir/detector_piso_b.py, nota viva de S216, punto e) y qué hace cada una
+  // con el número que se muestra. POR QUÉ: «sin fondo» y «sin radiancia» quieren decir que no se pudo medir; «sin
+  // candidatos» es un cero medido (el piso B sólo mide donde el piso A marcó candidatos); el resto no cambia el
+  // número pero lo matiza.
+  const ADVERTENCIAS_B = {
+    sin_candidatos_piso_a: { efecto: "cero", texto: "sin candidatos del piso A: el piso B no busca calor por su cuenta, el cero es medido" },
+    sin_fondo: { efecto: "sin_dato", texto: "sin fondo para el umbral: la banda no se pudo medir (sin dato, no cero)" },
+    sin_radiancia: { efecto: "sin_dato", texto: "la escena no trae radiancia: el piso B no se midió (sin dato)" },
+    sin_mascara_nube: { efecto: "aviso", texto: "sin máscara de nube: el fondo puede incluir nubes" },
+    nube: { efecto: "aviso", texto: "hay nube en la caja: un cero no descarta calor bajo la nube" },
+    saturado: { efecto: "aviso", texto: "algún píxel caliente está saturado: la suma es una cota inferior" },
+    reflejo_posible: { efecto: "aviso", texto: "el NIR también sale del fondo: puede ser reflejo y no calor" },
+    solo_swir1: { efecto: "aviso", texto: "exceso sólo en SWIR1: calza mejor con roca alterada o azufre que con calor" },
+    tir_sin_k1_k2: { efecto: "aviso", texto: "faltan K1 y K2 del MTL: sin temperatura ni flujo térmico" },
+  };
 
   // ------------------------------------------------------------------------------------------ lógica pura
+  const esLandsat = (e) => /^Landsat/.test((e && e.plataforma) || "");
+  const fechaCorta = (s) => String(s || "·").replace("T", " ").replace(/:\d\dZ$/, " UTC");
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const num = (x) => typeof x === "number" && isFinite(x);
+
+  function fmtNum(x) {
+    if (!num(x)) return SIN_DATO;
+    return String(Number(x.toPrecision(4)));
+  }
+
   // POR QUÉ: una escena que no se pudo leer o procesar no dice nada del volcán; mostrarla como 0 haría creer que
   // se miró y no había calor. Sólo un n_pix_alerta numérico, sin error, es una medición.
   function estadoPisoA(e) {
     if (!e || e.error) return "sin_dato";
     const a = e.piso_a;
-    if (!a) return "sin_dato";
-    const n = a.n_pix_alerta;
-    if (typeof n !== "number" || !isFinite(n)) return "sin_dato";
-    return n === 0 ? "cero" : "alerta";
+    if (!a || !num(a.n_pix_alerta)) return "sin_dato";
+    return a.n_pix_alerta === 0 ? "cero" : "alerta";
+  }
+
+  // Marca de una escena en el piso A: {tipo, valor, texto}. Un cero sólo es «cero» limpio si hay máscara de nube, la
+  // caja no tiene nube y todo el dato es válido; si no, es «cero_dudoso» (no descarta calor), sin umbral inventado:
+  // cualquier nube o cualquier píxel sin dato basta, y el texto dice cuánto.
+  function marcaPisoA(e) {
+    const st = estadoPisoA(e);
+    if (st === "sin_dato") return { tipo: "sin_dato", valor: null, texto: SIN_DATO };
+    const n = e.piso_a.n_pix_alerta;
+    if (st === "alerta") return { tipo: "alerta", valor: n, texto: String(n) };
+    const c = e.calidad;
+    if (!c || !num(c.frac_nube_caja)) return { tipo: "cero_dudoso", valor: 0, texto: "0 (sin máscara de nube)" };
+    if (c.frac_nube_caja > 0) return { tipo: "cero_dudoso", valor: 0, texto: `0 (nube ${Math.round(c.frac_nube_caja * 100)} %)` };
+    if (num(c.pix_total) && num(c.pix_validos) && c.pix_total > 0 && c.pix_validos < c.pix_total) {
+      return { tipo: "cero_dudoso", valor: 0, texto: `0 (dato en ${Math.round(c.pix_validos / c.pix_total * 100)} % de la caja)` };
+    }
+    return { tipo: "cero", valor: 0, texto: "0" };
   }
 
   function textoAlertas(e) {
-    return estadoPisoA(e) === "sin_dato" ? SIN_DATO : String(e.piso_a.n_pix_alerta);
+    return marcaPisoA(e).texto;
   }
 
-  function fmtNum(x) {
-    if (typeof x !== "number" || !isFinite(x)) return SIN_DATO;
-    return String(Number(x.toPrecision(4)));
+  // Marca de una banda del piso B («swir1», «swir2» o «tir»): {tipo, valor, texto}. tipo: «sin_dato» (sin bloque,
+  // sin banda o sin fondo, mu null), «no_aplica» (térmico en Sentinel-2), «cero», «cero_dudoso» (cero con nube en la
+  // caja) o «medido». El valor es la SUMA de la radiancia térmica de los píxeles calientes (detector_piso_b.py, punto
+  // 11), no la radiancia de un píxel.
+  function marcaBandaB(e, banda) {
+    if (banda === "tir" && e && !esLandsat(e)) return { tipo: "no_aplica", valor: null, texto: "· (Sentinel-2 no tiene térmico)" };
+    const nada = { tipo: "sin_dato", valor: null, texto: SIN_DATO };
+    if (!e || e.error || !e.piso_b) return nada;
+    const b = e.piso_b[banda];
+    if (!b || !num(b.n_pix) || !num(b.mu)) return nada;
+    const adv = Array.isArray(e.piso_b.advertencias) ? e.piso_b.advertencias : [];
+    if (b.n_pix === 0) {
+      return adv.includes("nube") ? { tipo: "cero_dudoso", valor: 0, texto: "0 (con nube en la caja)" } :
+        { tipo: "cero", valor: 0, texto: "0 (sin píxeles)" };
+    }
+    if (!num(b.radiancia_w_m2_sr_um)) return nada;
+    const v = fmtNum(b.radiancia_w_m2_sr_um);
+    return { tipo: "medido", valor: b.radiancia_w_m2_sr_um, texto: adv.includes("saturado") ? `≥ ${v} (saturado)` : v };
   }
 
-  // Piso B: radiancia de la banda pedida («swir1», «swir2» o «tir»). Sin bloque o sin banda es «sin dato»; una banda
-  // medida sin píxeles calientes es «0 (sin píxeles)».
   function textoRadiancia(e, banda) {
-    if (!e || e.error || !e.piso_b) return SIN_DATO;
-    const b = e.piso_b[banda];
-    if (!b) return SIN_DATO;
-    if (b.n_pix === 0) return "0 (sin píxeles)";
-    return fmtNum(b.radiancia_w_m2_sr_um);
+    return marcaBandaB(e, banda).texto;
   }
 
-  function valorRadiancia(e, banda) {
-    if (!e || e.error || !e.piso_b || !e.piso_b[banda]) return null;
-    const b = e.piso_b[banda];
-    if (b.n_pix === 0) return 0;
-    return typeof b.radiancia_w_m2_sr_um === "number" && isFinite(b.radiancia_w_m2_sr_um) ? b.radiancia_w_m2_sr_um : null;
+  function textoAdvertencias(lista) {
+    if (!Array.isArray(lista) || !lista.length) return "·";
+    return lista.map((a) => (ADVERTENCIAS_B[a] ? ADVERTENCIAS_B[a].texto : String(a))).join("; ");
+  }
+
+  function colorEtiqueta(et) {
+    return COLOR[et] && ["alfa", "beta", "s", "gamma"].includes(et) ? COLOR[et] : COLOR.otra;
+  }
+
+  function filtrarSensor(escenas, s) {
+    return escenas.map((e, i) => ({ e, i })).filter(({ e }) => s === "todos" || (s === "landsat") === esLandsat(e));
+  }
+
+  function esDePrueba(doc) {
+    return !!doc && doc.prueba === true;
   }
 
   // Posición de un píxel en km al este y al norte del centro de la caja. Aproximación local (equirectangular): en
@@ -101,55 +168,57 @@
   // criterio de lava. No reinterpreta su método.
   function resumenChillan(d) {
     if (!d || !Array.isArray(d.escenas) || !d.escenas.length) return null;
-    const esc = d.escenas.slice().sort((a, b) => `${a.fecha} ${a.hora}`.localeCompare(`${b.fecha} ${b.hora}`));
-    const u = esc[esc.length - 1];
+    const esc2 = d.escenas.slice().sort((a, b) => `${a.fecha} ${a.hora}`.localeCompare(`${b.fecha} ${b.hora}`));
+    const u = esc2[esc2.length - 1];
     const lc = d.lava_criterio || {};
     const noches = Object.keys(lc.por_noche || {}).sort();
     const fn = noches.length ? noches[noches.length - 1] : null;
     return {
       generado: d.generado || null,
-      n_escenas: esc.length,
+      n_escenas: esc2.length,
       ultima: {
         fecha: u.fecha || null, hora: u.hora || null, satelite: u.satelite || null, tipo: u.tipo || null,
-        nivel: u.nivel || null, nube_escena: typeof u.nube_escena === "number" ? u.nube_escena : null,
+        nivel: u.nivel || null, nube_escena: num(u.nube_escena) ? u.nube_escena : null,
       },
       ultima_noche: fn ? { fecha: fn, celdas: lc.por_noche[fn] } : null,
-      umbral_c: typeof lc.umbral_c === "number" ? lc.umbral_c : null,
+      umbral_c: num(lc.umbral_c) ? lc.umbral_c : null,
     };
   }
 
-  const API = { VOLCANES_SWIR, estadoPisoA, textoAlertas, textoRadiancia, valorRadiancia, kmDesdeCentro,
-                documentoValido, mensajeCarga, resumenChillan, fmtNum };
-  if (typeof module !== "undefined" && module.exports) module.exports = API;
-  raiz.SwirPagina = API;
-  if (typeof document === "undefined") return;
-
-  // ------------------------------------------------------------------------------------------ dibujo
-  const $ = (id) => document.getElementById(id);
-  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const COLOR = { s2: "#00bcd4", landsat: "#ff7043", sinDato: "#7a8fa6", alfa: "#00d084", beta: "#f44336", swir1: "#ffc107", swir2: "#e91e63" };
-  const esLandsat = (e) => /^Landsat/.test(e.plataforma || "");
-  const fechaCorta = (s) => (s || "").replace("T", " ").replace(/:\d\dZ$/, " UTC");
-
-  let estado = { volcan: null, doc: null, sel: null };
-
-  function textoNube(e) {
-    const c = e.calidad;
-    if (!c) return "·";
-    if (typeof c.frac_nube_caja === "number") return `${Math.round(c.frac_nube_caja * 100)} %`;
-    return c.metodo_nube ? SIN_DATO : "sin máscara";
+  function htmlResumenChillan(s) {
+    if (!s) return "";
+    const t = (x) => esc(x === null || x === undefined ? "·" : x);
+    const u = s.ultima;
+    const partes = [
+      `<li>Archivo del visor generado el ${t(s.generado)}; ${t(s.n_escenas)} pasadas publicadas.</li>`,
+      `<li>Última pasada: ${t(u.fecha)} ${t(u.hora)} UTC, ${t(u.satelite)}, ` +
+        `${u.tipo === "noche" ? "de noche" : (u.tipo === "dia" ? "de día" : "·")}, nivel ${t(u.nivel)}` +
+        (u.nube_escena !== null ? `, nubes en la escena completa ${t(fmtNum(u.nube_escena))} %` : "") + ".</li>",
+    ];
+    if (s.ultima_noche) {
+      partes.push(`<li>Última noche en su criterio de lava (${t(s.ultima_noche.fecha)}): ${t(s.ultima_noche.celdas)} celdas de la ventana ` +
+        `sobre el umbral${s.umbral_c !== null ? ` de ${t(fmtNum(s.umbral_c))} °C sobre la mediana` : ""}. Una noche nublada también da 0: ` +
+        "revisa la ficha de esa noche en el visor.</li>");
+    }
+    return `<ul>${partes.join("")}</ul>`;
   }
 
-  // Palitos por escena, como los gráficos de MIROVA: un palito por pasada con alerta, un círculo hueco sobre la base
-  // si se procesó y dio 0, y una cruz gris bajo la base si no hay dato.
-  function svgPalitos(escenas, series, unidad) {
+  // ------------------------------------------------------------------------------------------ dibujo (texto puro)
+  // Series de los dos gráficos. Cada una dice su marca por escena; svgPalitos no decide nada.
+  const SERIE_A = { nombre: "píxeles alertados", marca: marcaPisoA, color: (e) => esLandsat(e) ? COLOR.landsat : COLOR.s2 };
+  const SERIES_B = ["swir1", "swir2"].map((b) => ({ nombre: b.toUpperCase(), marca: (e) => marcaBandaB(e, b), color: () => COLOR[b] }));
+
+  // Palitos por escena, como los gráficos de MIROVA: palito si hay valor, círculo hueco sobre la base si es cero
+  // limpio, círculo gris punteado si es un cero que no descarta calor, cruz gris bajo la base si no hay dato.
+  // items: [{e, i}] con i el índice de la escena en el archivo.
+  function svgPalitos(items, series, unidad) {
     const W = 900, H = 240, ml = 56, mr = 14, mt = 12, mb = 46;
-    const t = escenas.map((e) => Date.parse(e.fecha_utc));
+    const t = items.map(({ e }) => Date.parse(e.fecha_utc));
     const dia = 86400000;
     let t0 = Math.min(...t) - dia, t1 = Math.max(...t) + dia;
     if (!isFinite(t0)) { t0 = 0; t1 = dia; }
     let vmax = 0;
-    for (const s of series) for (const e of escenas) { const v = s.valor(e); if (v !== null && v > vmax) vmax = v; }
+    for (const s of series) for (const { e } of items) { const m = s.marca(e); if (num(m.valor) && m.valor > vmax) vmax = m.valor; }
     if (vmax <= 0) vmax = 1;
     const X = (x) => ml + (x - t0) / (t1 - t0) * (W - ml - mr);
     const Y = (v) => H - mb - v / vmax * (H - mb - mt);
@@ -167,19 +236,25 @@
     }
     out.push(`<text x="14" y="${(H - mb) / 2}" class="eje" transform="rotate(-90 14 ${(H - mb) / 2})" text-anchor="middle">${esc(unidad)}</text>`);
     const desp = series.length > 1 ? 3 : 0;
-    escenas.forEach((e, i) => {
-      const x = X(t[i]);
+    items.forEach(({ e, i }, k) => {
+      const x = X(t[k]);
       series.forEach((s, j) => {
         const xx = x + (j - (series.length - 1) / 2) * desp * 2;
-        const v = s.valor(e);
-        const tit = `<title>${esc(fechaCorta(e.fecha_utc))} ${esc(e.plataforma)}: ${esc(s.nombre)} ${esc(s.texto(e))}</title>`;
-        if (v === null) {
-          out.push(`<g class="marca" data-i="${i}"><path d="M${xx - 4} ${H - mb + 6} l8 8 M${xx + 4} ${H - mb + 6} l-8 8" stroke="${COLOR.sinDato}" stroke-width="1.5"/>${tit}</g>`);
-        } else if (v === 0) {
-          out.push(`<g class="marca" data-i="${i}"><circle cx="${xx}" cy="${Y(0)}" r="3.5" fill="none" stroke="${s.color(e)}" stroke-width="1.5"/>${tit}</g>`);
+        const m = s.marca(e);
+        const tit = `<title>${esc(fechaCorta(e.fecha_utc))} ${esc(e.plataforma)}: ${esc(s.nombre)} ${esc(m.texto)}</title>`;
+        let dib;
+        if (m.tipo === "sin_dato") {
+          dib = `<path d="M${xx - 4} ${H - mb + 6} l8 8 M${xx + 4} ${H - mb + 6} l-8 8" stroke="${COLOR.sinDato}" stroke-width="1.5"/>`;
+        } else if (m.tipo === "cero") {
+          dib = `<circle cx="${xx}" cy="${Y(0)}" r="3.5" fill="none" stroke="${s.color(e)}" stroke-width="1.5"/>`;
+        } else if (m.tipo === "cero_dudoso") {
+          dib = `<circle cx="${xx}" cy="${Y(0)}" r="4" fill="none" stroke="${COLOR.dudoso}" stroke-width="1.5" stroke-dasharray="2 2"/>`;
+        } else if (m.tipo === "no_aplica") {
+          return;
         } else {
-          out.push(`<g class="marca" data-i="${i}"><line x1="${xx}" x2="${xx}" y1="${Y(0)}" y2="${Y(v)}" stroke="${s.color(e)}" stroke-width="3"/>${tit}</g>`);
+          dib = `<line x1="${xx}" x2="${xx}" y1="${Y(0)}" y2="${Y(m.valor)}" stroke="${s.color(e)}" stroke-width="3"/>`;
         }
+        out.push(`<g class="marca ${m.tipo}" data-i="${i}">${dib}${tit}</g>`);
       });
     });
     out.push(`<line x1="${ml}" x2="${W - mr}" y1="${Y(0)}" y2="${Y(0)}" class="base"/>`);
@@ -187,13 +262,70 @@
     return out.join("");
   }
 
-  // Esquema de la caja: píxeles alertados (lista «pixeles», a lo más 200 por escena) en km respecto del centro de la
-  // caja. Verde: condición alfa; rojo: condición beta (colores de las figuras de Massimetti et al. 2020).
+  function celda(txt, clase) {
+    return `<td class="${clase || ""}">${esc(txt)}</td>`;
+  }
+
+  function claseMarca(m) {
+    return m.tipo === "sin_dato" ? "sindato num" : (m.tipo === "cero_dudoso" ? "dudoso num" : "num");
+  }
+
+  function textoNube(e) {
+    const c = e.calidad;
+    if (!c) return "·";
+    if (num(c.frac_nube_caja)) return `${Math.round(c.frac_nube_caja * 100)} %`;
+    return "sin máscara";
+  }
+
+  function textoCobertura(e) {
+    const c = e.calidad;
+    if (!c || !num(c.pix_total) || !num(c.pix_validos) || c.pix_total <= 0) return "·";
+    return `${Math.round(c.pix_validos / c.pix_total * 100)} %`;
+  }
+
+  function filasTablaA(items, sel) {
+    const filas = items.slice().reverse().map(({ e, i }) => {
+      const a = e.piso_a, m = marcaPisoA(e);
+      const medida = m.tipo !== "sin_dato";
+      return `<tr data-i="${i}" class="fila ${m.tipo}${sel === i ? " seleccionada" : ""}">` +
+        celda(fechaCorta(e.fecha_utc)) + celda(`${e.plataforma} ${e.sensor} (${e.pixel_m} m)`) +
+        celda(`${e.nivel}${e.categoria ? " " + e.categoria : ""}`) + celda(textoNube(e)) + celda(textoCobertura(e), "num") +
+        celda(m.texto, claseMarca(m)) +
+        celda(medida && num(a.n_cumulos) ? String(a.n_cumulos) : "·", "num") +
+        celda(m.tipo === "alerta" ? fmtNum(a.ti_max) : "·", "num") +
+        celda(m.tipo === "alerta" && num(a.dist_crater_km) ? fmtNum(a.dist_crater_km) : "·", "num") +
+        celda(e.error ? e.error : "·", e.error ? "error" : "") + "</tr>";
+    });
+    return "<thead><tr><th>Fecha (UTC)</th><th>Satélite (píxel)</th><th>Nivel</th><th>Nube en la caja</th><th>Dato válido en la caja</th>" +
+      "<th>Píxeles alertados</th><th>Cúmulos</th><th>TI máx.</th>" +
+      "<th>Dist. al punto del catálogo del volcán (centro de la caja) (km)</th><th>Error</th></tr></thead><tbody>" +
+      filas.join("") + "</tbody>";
+  }
+
+  function filasTablaB(items) {
+    const filas = items.slice().reverse().map(({ e }) => {
+      const b = e.piso_b, tir = b && b.tir;
+      const s1 = marcaBandaB(e, "swir1"), s2 = marcaBandaB(e, "swir2"), mt = marcaBandaB(e, "tir");
+      let tTxt = mt.texto;
+      if (mt.tipo === "medido") {
+        tTxt += `; Tb máx. ${num(tir.tb_max_k) ? fmtNum(tir.tb_max_k) + " K" : SIN_DATO}; ` +
+          `flujo ${num(tir.flujo_radiativo_mw) ? fmtNum(tir.flujo_radiativo_mw) + " MW (experimental)" : SIN_DATO}`;
+      }
+      const adv = e.error ? e.error : textoAdvertencias(b && b.advertencias);
+      return "<tr>" + celda(fechaCorta(e.fecha_utc)) + celda(`${e.plataforma} ${e.sensor} (${e.pixel_m} m)`) +
+        celda(s1.texto, claseMarca(s1)) + celda(s2.texto, claseMarca(s2)) + celda(tTxt, claseMarca(mt)) +
+        celda(adv, e.error ? "error" : "adv") + "</tr>";
+    });
+    return "<thead><tr><th>Fecha (UTC)</th><th>Satélite (píxel)</th><th>SWIR1: suma (W/m²/sr/µm)</th><th>SWIR2: suma (W/m²/sr/µm)</th>" +
+      "<th>Térmico: suma (sólo Landsat; flujo experimental, no es el VRP de MIROVA)</th><th>Error o advertencias</th></tr></thead><tbody>" +
+      filas.join("") + "</tbody>";
+  }
+
   // Semiancho de la vista: la caja entera si no hay píxeles; si no, el escalón (0,5, 1, 2 km o la caja) que contiene
   // al píxel más alejado con margen, para que un foco de 100 m no quede en un punto.
   function semianchoVista(e) {
     const caja = e.caja || {};
-    const sl = typeof caja.semilado_km === "number" ? caja.semilado_km : 5;
+    const sl = num(caja.semilado_km) ? caja.semilado_km : 5;
     const pix = (e.piso_a && Array.isArray(e.piso_a.pixeles)) ? e.piso_a.pixeles : [];
     if (!pix.length) return sl;
     let lejos = 0;
@@ -202,6 +334,8 @@
     return sl;
   }
 
+  // Esquema de la caja: píxeles alertados (lista «pixeles», a lo más 200 por escena) en km respecto del centro de la
+  // caja, coloreados por la prueba más fuerte que cumplieron (alfa, beta, S, gamma; Ec. 1 a 4 de Massimetti 2020).
   function svgMapa(e) {
     const caja = e.caja || {};
     const sl = semianchoVista(e);
@@ -223,115 +357,96 @@
     const lado = Math.max(4, (e.pixel_m || 20) / 1000 / (2 * sl) * S);
     for (const p of pix) {
       const [este, norte] = kmDesdeCentro(p[0], p[1], caja);
-      const col = p[3] === "beta" ? COLOR.beta : COLOR.alfa;
-      out.push(`<rect x="${P(este) - lado / 2}" y="${Q(norte) - lado / 2}" width="${lado}" height="${lado}" fill="${col}" fill-opacity="0.85"><title>TI ${esc(fmtNum(p[2]))}, condición ${esc(p[3])}, ${esc(este.toFixed(2))} km E, ${esc(norte.toFixed(2))} km N</title></rect>`);
+      out.push(`<rect x="${P(este) - lado / 2}" y="${Q(norte) - lado / 2}" width="${lado}" height="${lado}" fill="${colorEtiqueta(p[3])}" fill-opacity="0.85"><title>TI ${esc(fmtNum(p[2]))}, condición ${esc(p[3])}, ${esc(este.toFixed(2))} km E, ${esc(norte.toFixed(2))} km N</title></rect>`);
     }
     out.push("</svg>");
     return out.join("");
   }
 
-  function celda(txt, clase) {
-    return `<td class="${clase || ""}">${esc(txt)}</td>`;
+  const API = { VOLCANES_SWIR, ADVERTENCIAS_B, SERIE_A, SERIES_B, estadoPisoA, marcaPisoA, textoAlertas, marcaBandaB,
+                textoRadiancia, textoAdvertencias, colorEtiqueta, filtrarSensor, esDePrueba, kmDesdeCentro,
+                documentoValido, mensajeCarga, resumenChillan, htmlResumenChillan, fmtNum, svgPalitos, filasTablaA,
+                filasTablaB, svgMapa };
+  if (typeof module !== "undefined" && module.exports) module.exports = API;
+  raiz.SwirPagina = API;
+  if (typeof document === "undefined") return;
+
+  // ------------------------------------------------------------------------------------------ página
+  const $ = (id) => document.getElementById(id);
+  let estado = { volcan: null, doc: null, sel: null, sensor: "todos" };
+
+  function items() {
+    return filtrarSensor(estado.doc.escenas, estado.sensor);
   }
 
-  function claseValor(txt) {
-    return txt === SIN_DATO ? "sindato" : "";
-  }
-
-  function pintarTablaA(doc) {
-    const filas = doc.escenas.map((e, i) => ({ e, i })).reverse().map(({ e, i }) => {
-      const a = e.piso_a, st = estadoPisoA(e), ta = textoAlertas(e);
-      const sel = estado.sel === i ? " seleccionada" : "";
-      return `<tr data-i="${i}" class="fila ${st}${sel}">` +
-        celda(fechaCorta(e.fecha_utc)) + celda(`${e.plataforma} ${e.sensor}`) +
-        celda(`${e.nivel}${e.categoria ? " " + e.categoria : ""}`) + celda(textoNube(e), claseValor(textoNube(e))) +
-        celda(ta, claseValor(ta) + " num") +
-        celda(st === "sin_dato" ? "·" : String(a.n_cumulos ?? "·"), "num") +
-        celda(st === "alerta" ? fmtNum(a.ti_max) : "·", "num") +
-        celda(st === "alerta" && typeof a.dist_crater_km === "number" ? fmtNum(a.dist_crater_km) : "·", "num") +
-        celda(e.error ? e.error : "·", e.error ? "error" : "") + "</tr>";
-    });
-    $("tabla-a").innerHTML = "<thead><tr><th>Fecha (UTC)</th><th>Satélite</th><th>Nivel</th><th>Nube en la caja</th>" +
-      "<th>Píxeles alertados</th><th>Cúmulos</th><th>TI máx.</th><th title=\"Distancia del centroide de los píxeles alertados al centro de la caja (coordenadas del volcán en volcanoes.yaml)\">Dist. al centro de la caja (km)</th><th>Error</th></tr></thead><tbody>" +
-      filas.join("") + "</tbody>";
-  }
-
-  function pintarTablaB(doc) {
-    const filas = doc.escenas.slice().reverse().map((e) => {
-      const b = e.piso_b, tir = b && b.tir;
-      const s1 = textoRadiancia(e, "swir1"), s2 = textoRadiancia(e, "swir2");
-      const tTxt = !esLandsat(e) ? "· (Sentinel-2 no tiene térmico)" :
-        (tir ? `${textoRadiancia(e, "tir")} W/m²/sr/µm; Tb máx. ${fmtNum(tir.tb_max_k)} K; ${fmtNum(tir.flujo_radiativo_mw)} MW` : SIN_DATO);
-      const adv = b && Array.isArray(b.advertencias) && b.advertencias.length ? b.advertencias.join("; ") : "·";
-      return "<tr>" + celda(fechaCorta(e.fecha_utc)) + celda(`${e.plataforma} ${e.sensor}`) +
-        celda(s1, claseValor(s1) + " num") + celda(s2, claseValor(s2) + " num") + celda(tTxt, claseValor(tTxt)) +
-        celda(e.error ? e.error : adv, e.error ? "error" : "") + "</tr>";
-    });
-    $("tabla-b").innerHTML = "<thead><tr><th>Fecha (UTC)</th><th>Satélite</th><th>SWIR1 (W/m²/sr/µm)</th><th>SWIR2 (W/m²/sr/µm)</th>" +
-      "<th>Térmico (sólo Landsat; flujo experimental, no es el VRP de MIROVA)</th><th>Error o advertencias</th></tr></thead><tbody>" +
-      filas.join("") + "</tbody>";
-  }
-
-  function pintarMapa(doc) {
-    const e = doc.escenas[estado.sel];
+  function pintarMapa() {
+    const e = estado.doc.escenas[estado.sel];
     const cont = $("mapa-swir"), pie = $("mapa-pie");
     if (!e) {
       cont.innerHTML = "";
-      pie.textContent = "Ninguna escena con píxeles alertados para dibujar.";
+      pie.textContent = "Ninguna escena para dibujar.";
       return;
     }
     cont.innerHTML = svgMapa(e);
-    const a = e.piso_a, st = estadoPisoA(e);
+    const a = e.piso_a, m = marcaPisoA(e);
     const n = a && Array.isArray(a.pixeles) ? a.pixeles.length : 0;
     let txt = `Escena ${fechaCorta(e.fecha_utc)}, ${e.plataforma}. `;
-    if (st === "sin_dato") txt += "Sin dato: la escena no se pudo procesar" + (e.error ? ` (${e.error}).` : ".");
-    else if (st === "cero") txt += "Procesada, cero píxeles alertados.";
+    if (m.tipo === "sin_dato") txt += "Sin dato: la escena no se pudo procesar" + (e.error ? ` (${e.error}).` : ".");
+    else if (m.tipo === "cero") txt += "Procesada, cero píxeles alertados, con la caja despejada.";
+    else if (m.tipo === "cero_dudoso") txt += `Procesada, cero píxeles alertados, pero ${m.texto.slice(3, -1)}: no descarta calor.`;
     else txt += `${n} de ${a.n_pix_alerta} píxeles alertados dibujados (el archivo guarda a lo más 200, los de mayor TI).`;
-    const w = semianchoVista(e), cajaSl = e.caja && typeof e.caja.semilado_km === "number" ? e.caja.semilado_km : 5;
+    const w = semianchoVista(e), cajaSl = e.caja && num(e.caja.semilado_km) ? e.caja.semilado_km : 5;
     txt += w < cajaSl ? ` Vista acercada: ${w} km a cada lado del centro (la caja completa es de ${cajaSl} km a cada lado).` :
       ` Vista: la caja completa, ${cajaSl} km a cada lado del centro.`;
-    txt += " La cruz es el centro de la caja (coordenadas del volcán en volcanoes.yaml), no necesariamente el cráter activo.";
+    txt += " La cruz es el punto del catálogo del volcán (volcanoes.yaml), centro de la caja, no necesariamente el cráter activo.";
     if (estado.volcan && estado.volcan.nombre === "PuyehueCordonCaulle") {
-      txt += " En Puyehue-Cordón Caulle ese centro queda a unos 8 km del cráter de 2011 y la caja de 10 km puede dejarlo afuera (divergencia abierta D-SWIR-1).";
+      txt += " En Puyehue-Cordón Caulle ese punto queda a unos 8 km del cráter de 2011 y la caja de 10 km puede dejarlo afuera (divergencia abierta D-SWIR-1).";
     }
     pie.textContent = txt;
   }
 
   function seleccionar(i) {
     estado.sel = i;
-    pintarTablaA(estado.doc);
-    pintarMapa(estado.doc);
+    $("tabla-a").innerHTML = filasTablaA(items(), estado.sel);
+    pintarMapa();
+  }
+
+  function pintarVista() {
+    const it = items();
+    $("sin-escenas-sensor").hidden = it.length > 0;
+    $("vista-escenas").hidden = it.length === 0;
+    if (!it.length) return;
+    $("grafico-a").innerHTML = svgPalitos(it, [SERIE_A], "Píxeles alertados (n_pix_alerta)");
+    $("grafico-b").innerHTML = svgPalitos(it, SERIES_B, "Suma de radiancia térmica SWIR (W/m²/sr/µm)");
+    if (!it.some(({ i }) => i === estado.sel)) {
+      const conAlerta = it.filter(({ e }) => estadoPisoA(e) === "alerta");
+      estado.sel = (conAlerta.length ? conAlerta[conAlerta.length - 1] : it[it.length - 1]).i;
+    }
+    $("tabla-a").innerHTML = filasTablaA(it, estado.sel);
+    $("tabla-b").innerHTML = filasTablaB(it);
+    pintarMapa();
   }
 
   function pintarDoc(doc) {
     estado.doc = doc;
-    $("aviso-prueba").hidden = doc.prueba !== true;
+    $("aviso-prueba").hidden = !esDePrueba(doc);
     const es = doc.escenas;
-    const cuenta = { alerta: 0, cero: 0, sin_dato: 0 };
-    es.forEach((e) => { cuenta[estadoPisoA(e)]++; });
+    const cuenta = { alerta: 0, cero: 0, cero_dudoso: 0, sin_dato: 0 };
+    es.forEach((e) => { cuenta[marcaPisoA(e).tipo]++; });
     $("estado-carga").textContent = es.length ?
       `${es.length} escenas entre ${fechaCorta(es[0].fecha_utc)} y ${fechaCorta(es[es.length - 1].fecha_utc)}: ` +
-      `${cuenta.alerta} con píxeles alertados, ${cuenta.cero} procesadas sin alerta, ${cuenta.sin_dato} sin dato. ` +
+      `${cuenta.alerta} con píxeles alertados, ${cuenta.cero} sin alerta con la caja despejada, ` +
+      `${cuenta.cero_dudoso} sin alerta pero con nube, sin máscara de nube o con dato parcial, ${cuenta.sin_dato} sin dato. ` +
       `Archivo generado ${fechaCorta(doc.generado_utc)}.` :
       `${mensajeCarga(404, estado.volcan.display)}`;
     $("contenido").hidden = !es.length;
     if (!es.length) return;
-    const serieA = [{ nombre: "píxeles alertados", valor: (e) => estadoPisoA(e) === "sin_dato" ? null : e.piso_a.n_pix_alerta,
-      texto: textoAlertas, color: (e) => esLandsat(e) ? COLOR.landsat : COLOR.s2 }];
-    $("grafico-a").innerHTML = svgPalitos(es, serieA, "Píxeles alertados (n_pix_alerta)");
-    const serieB = ["swir1", "swir2"].map((b) => ({ nombre: b.toUpperCase(), valor: (e) => valorRadiancia(e, b),
-      texto: (e) => textoRadiancia(e, b), color: () => COLOR[b] }));
-    $("grafico-b").innerHTML = svgPalitos(es, serieB, "Radiancia SWIR (W/m²/sr/µm)");
-    let sel = null;
-    es.forEach((e, i) => { if (estadoPisoA(e) === "alerta") sel = i; });
-    estado.sel = sel === null ? es.length - 1 : sel;
-    pintarTablaA(doc);
-    pintarTablaB(doc);
-    pintarMapa(doc);
+    estado.sel = null;
+    pintarVista();
   }
 
   async function cargar(v) {
-    estado = { volcan: v, doc: null, sel: null };
+    estado = { volcan: v, doc: null, sel: null, sensor: $("sel-sensor").value };
     $("titulo-volcan").textContent = v.display;
     $("aviso-prueba").hidden = true;
     $("contenido").hidden = true;
@@ -363,18 +478,7 @@
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       const s = resumenChillan(await r.json());
       if (!s) throw new Error("sin pasadas");
-      const u = s.ultima;
-      const partes = [
-        `<li>Archivo del visor generado el ${esc(s.generado || "·")}; ${s.n_escenas} pasadas publicadas.</li>`,
-        `<li>Última pasada: ${esc(u.fecha)} ${esc(u.hora)} UTC, ${esc(u.satelite)}, ${u.tipo === "noche" ? "de noche" : "de día"}, nivel ${esc(u.nivel)}` +
-          (u.nube_escena !== null ? `, nubes en la escena completa ${esc(fmtNum(u.nube_escena))} %` : "") + ".</li>",
-      ];
-      if (s.ultima_noche) {
-        partes.push(`<li>Última noche en su criterio de lava (${esc(s.ultima_noche.fecha)}): ${esc(String(s.ultima_noche.celdas))} celdas de la ventana ` +
-          `sobre el umbral${s.umbral_c !== null ? ` de ${esc(fmtNum(s.umbral_c))} °C sobre la mediana` : ""}. Una noche nublada también da 0: ` +
-          "revisa la ficha de esa noche en el visor.</li>");
-      }
-      caja.innerHTML = `<ul>${partes.join("")}</ul>`;
+      caja.innerHTML = htmlResumenChillan(s);
     } catch (err) {
       caja.textContent = "No se pudo leer el resumen del visor; usa el enlace.";
     }
@@ -390,6 +494,10 @@
       const v = VOLCANES_SWIR.find((x) => x.nombre === selv.value);
       const u = new URL(location.href); u.searchParams.set("volcan", v.nombre); history.replaceState(null, "", u);
       cargar(v);
+    });
+    $("sel-sensor").addEventListener("change", () => {
+      estado.sensor = $("sel-sensor").value;
+      if (estado.doc && estado.doc.escenas.length) pintarVista();
     });
     const alClic = (ev) => {
       const g = ev.target.closest("[data-i]");
