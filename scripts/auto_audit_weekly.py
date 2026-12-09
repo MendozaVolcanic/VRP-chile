@@ -16,12 +16,16 @@ Criterios (idénticos a S119, regla S91 — no re-derivar):
   - Recall por bucket de sensor sobre noches ALERTA del loader canónico (A11).
   - Magnitud: mediana per-vol de max(dash)/max(MIROVA VRP) por noche común.
 
-Bandas (referencia S119 − margen 5pp; magnitud banda paridad [0.5, 2.0]):
+Bandas (referencia S119 − margen 5pp; magnitud: banda de la mediana [0.7, 1.4], S124):
   - recall crater VIIRS375 >= 93.4 (ref 98.4), VIIRS750 >= 79.5 (ref 84.5),
     MODIS >= 95.0 (ref 100) — solo si n_noches >= MIN_N_RECALL.
-  - magnitud: vol fuera de banda con n>=5 → flag. Excepción documentada:
-    Lastarria sub-banda es cat-b Lazufre conocido (AUDIT_S119 §2.3) — solo
-    flaggea si ratio > 2.0 (sobre-estimación, que sí sería nuevo).
+  - magnitud: mediana de un volcán y sensor fuera de banda con n>=5 → flag, sin
+    excepción por volcán (S215, R5FCD-107: ver el comentario junto a RATIO_BAND_MEDIAN).
+    [SUPERADO en S215 por R5FCD-107 y en S124 por la banda de la mediana, texto
+    conservado: «Bandas (referencia S119 − margen 5pp; magnitud banda paridad
+    (0.5 a 2.0)) ... magnitud: vol fuera de banda con n>=5 → flag. Excepción
+    documentada: Lastarria sub-banda es cat-b Lazufre conocido (AUDIT_S119 §2.3),
+    solo flaggea si ratio > 2.0 (sobre-estimación, que sí sería nuevo).»]
   - integridad: parse errors o duplicados (datetime_utc, sensor) > 0 → flag.
 """
 import bisect
@@ -134,7 +138,14 @@ RECALL_MIN = {"VIIRS375": 93.4, "VIIRS750": 79.5, "MODIS": 95.0}
 RATIO_BAND_INDIVIDUAL = (0.5, 2.0)   # una detección suelta (referencia, no se usa acá)
 RATIO_BAND_MEDIAN = (0.7, 1.4)       # la mediana per-volcán: lo que este script juzga
 RATIO_BAND = RATIO_BAND_MEDIAN       # compat con lectores externos del módulo
-# Excepciones documentadas: sub-banda esperada, no flaggear.
+# S215 (auditoría de Codex, ronda 5, R5FCD-107; acta de la ronda 5: «quitar la excepción cuando se toque la auditoría
+# semanal»). POR QUÉ ya no hay excepción de sub-banda: con la vía «código MIROVA» la magnitud de Láscar, Isluga y
+# Lastarria volvió a la banda (en la corrida semanal del 2026-12-07, Láscar V375 0,997 con n=26, Isluga V375 1,0 con
+# n=21, Lastarria V375 0,978 con n=20), así que la excepción ya no callaba un aviso repetido sino que callaría una caída
+# nueva de esos tres volcanes. Quitarla no abre aviso con los datos de hoy: 0 flags nuevos en las cuatro corridas
+# semanales del 2026-11-16 al 2026-12-07 (D:/vrp-trabajo/temporales/s215/s215-vigentes/pr3/medir_sin_excepcion.py y
+# su salida). Prueba: tests/test_audit_ratio_band_s124.py::test_sin_excepcion_de_sub_banda_s215.
+# [SUPERADO en S215 por R5FCD-107, texto conservado:] Excepciones documentadas: sub-banda esperada, no flaggear.
 # - Lastarria: cat-b Lazufre (AUDIT_S119 §2.3), excepción física.
 # - Lascar e Isluga (S141, decisión Nicolás 2026-09-14): déficit de régimen débil de S124
 #   (docs/S124_LA_PARIDAD_ESCONDE_UN_PROBLEMA.md), que es el objeto de la Fase 1 del plan de
@@ -142,7 +153,6 @@ RATIO_BAND = RATIO_BAND_MEDIAN       # compat con lectores externos del módulo
 #   en el issue semanal cuatro semanas seguidas (#511, #568, #603, #661) por lo mismo; un aviso
 #   que repite lo sabido deja de leerse y tapa la regresión real. QUITARLOS al cerrar la Fase 1.
 #   La magnitud sigue medida en latest.json; sólo deja de abrir issue por debajo de la banda.
-UNDER_BAND_KNOWN = {"Lastarria", "Lascar", "Isluga"}
 
 
 def evaluar_ratio_mediano(volcan: str, ratio: float, n_noches: int, sensor: str = None):
@@ -158,7 +168,7 @@ def evaluar_ratio_mediano(volcan: str, ratio: float, n_noches: int, sensor: str 
     etiqueta = f"{volcan} {sensor}" if sensor else volcan
     if ratio > hi:
         return (f"magnitud {etiqueta} {ratio}x > {hi} (SOBRE-estima, n={n_noches})")
-    if ratio < lo and volcan not in UNDER_BAND_KNOWN:
+    if ratio < lo:   # S215 (R5FCD-107): sin excepción por volcán, ver arriba
         return (f"magnitud {etiqueta} {ratio}x < {lo} (SUB-estima, n={n_noches}; causa sin medir, "
                 f"antecedente: déficit de régimen débil S124, "
                 f"docs/S124_LA_PARIDAD_ESCONDE_UN_PROBLEMA.md)")
