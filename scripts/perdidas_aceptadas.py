@@ -22,12 +22,15 @@ una excepción aquí apagaría el audit y las tres vigilancias a la vez por una 
 con seguridad NO se acepta (vuelve a ser flag del audit: más avisos, no menos) y queda en la lista de avisos, que el
 audit imprime como ::warning:: en su corrida:
   - archivo ausente o ilegible: no aporta ninguna pasada;
-  - entrada mal escrita (volcán vacío, sensor fuera de SENSORES, fecha que no es 'YYYY-MM-DD HH:MM', VRP no numérico,
-    no finito, negativo o sobre VRP_MAX_MW): no se acepta;
-  - pasada en dos archivos: si las dos entradas dicen lo mismo (VRP y motivo), se acepta una vez y sin aviso; si
-    discrepan, se acepta el VRP MENOR (lo conservador: la pérdida vuelve a ser flag antes si MIROVA sube) y se avisa.
+  - entrada mal escrita (volcán vacío, sensor fuera de SENSORES, fecha que no es 'YYYY-MM-DD HH:MM' o no existe en el
+    calendario, VRP no numérico, no finito, negativo o sobre VRP_MAX_MW): no se acepta;
+  - pasada anotada dos veces (en uno o en dos archivos): si las anotaciones dicen lo mismo (`misma_decision`: VRP,
+    motivo y protegida), se acepta una vez y sin aviso; si discrepan, es una entrada ambigua y no se acepta ninguna
+    (R14FAB-101, acta de la ronda 14, decisión 2; antes se aceptaba el VRP menor y la vigilancia se quedaba con el
+    último, así que cada lector callaba distinto).
 La vigilancia dueña de cada archivo sigue leyéndolo con su lector estricto (`vigilancia_sombra.leer_juzgadas`), que cae
-ante una entrada mal escrita y abre el issue «el script falló»: ese es el aviso fuerte, acotado a una vigilancia.
+ante una entrada mal escrita o ambigua (con las mismas reglas: `fecha_valida`, `vrp_valido`, `misma_decision`) y abre el
+issue «el script falló»: ese es el aviso fuerte, acotado a una vigilancia.
 Prueba: tests/test_perdidas_aceptadas_fuente_unica_s217.py.
 
 Sin dependencias del resto de scripts/: lo importan auto_audit_weekly y las vigilancias, que se importan entre sí.
@@ -36,6 +39,7 @@ import json
 import math
 import os
 import re
+from datetime import datetime
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 JUZGADAS_SOMBRA_K = os.path.join(ROOT, "experiments", "_s151_prereg_fk_11", "sombra_pasadas_juzgadas.json")
@@ -76,11 +80,39 @@ def vrp_valido(v):
     return f
 
 
+def fecha_valida(s):
+    """¿`s` es un minuto UTC 'YYYY-MM-DD HH:MM' que existe en el calendario? Nunca lanza.
+
+    La única regla de fecha, compartida por este registro (que no acepta y avisa) y por el lector estricto de las
+    vigilancias (que cae). POR QUÉ (R14FAB-103, acta de la ronda 14, decisión 5): con sólo la expresión regular,
+    «2026-99-99 88:77» quedaba aceptada sin aviso. Nunca calza con una pasada real, así que la alerta seguía como flag,
+    pero el registro daba por aplicada una aceptación que no se aplicaba. La expresión regular se mantiene porque
+    strptime acepta un dígito donde el formato pide dos.
+    """
+    if not isinstance(s, str) or re.fullmatch(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}", s) is None:
+        return False
+    try:
+        datetime.strptime(s, "%Y-%m-%d %H:%M")
+    except ValueError:
+        return False
+    return True
+
+
+def misma_decision(p, q):
+    """¿Dos anotaciones válidas de la misma pasada dicen lo mismo (VRP, motivo y protegida)? R14FAB-101.
+
+    La única regla de duplicado, compartida por este registro y por el lector estricto de las vigilancias. Si discrepan,
+    la pasada es ambigua: no hay forma segura de elegir (el menor callaba a la vigilancia, el último al audit), así que
+    el registro no la acepta y la vigilancia cae. Una anotación idéntica repetida se acepta una vez.
+    """
+    return (abs(vrp_valido(p.get("vrp_mirova_mw")) - vrp_valido(q.get("vrp_mirova_mw"))) <= 1e-9
+            and _motivo(p) == _motivo(q) and p.get("protegida") == q.get("protegida"))
+
+
 def _valida(p):
     return (isinstance(p, dict) and isinstance(p.get("volcano"), str) and bool(p.get("volcano"))
             and p.get("sensor") in SENSORES
-            and isinstance(p.get("fecha_utc"), str)
-            and re.fullmatch(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}", p["fecha_utc"]) is not None
+            and fecha_valida(p.get("fecha_utc"))
             and vrp_valido(p.get("vrp_mirova_mw")) is not None)
 
 
@@ -88,6 +120,7 @@ def aceptadas_con_avisos(rutas=FUENTES):
     """({clave: motivo}, {clave: vrp aceptado}, [avisos]) de la unión de las pasadas juzgadas; clave (volcán, sensor,
     minuto). Nunca lanza: ver el docstring del módulo."""
     motivos, vrp, avisos = {}, {}, []
+    primera, ambiguas = {}, set()   # la primera anotación de cada clave; las claves con anotaciones que discrepan
     for ruta in rutas:
         if not os.path.exists(ruta):
             avisos.append(f"{ruta} no existe: sus pérdidas aceptadas no se aplican (vuelven a ser flag)")
@@ -103,19 +136,22 @@ def aceptadas_con_avisos(rutas=FUENTES):
         for p in pasadas:
             if not _valida(p):
                 avisos.append(f"entrada inválida en {ruta}, no se acepta: {p!r}; se espera volcano, sensor de "
-                              f"{SENSORES}, fecha_utc 'YYYY-MM-DD HH:MM' y vrp_mirova_mw numérico, finito, "
-                              f"entre 0 y {VRP_MAX_MW:g} MW")
+                              f"{SENSORES}, fecha_utc 'YYYY-MM-DD HH:MM' que exista en el calendario y "
+                              f"vrp_mirova_mw numérico, finito, entre 0 y {VRP_MAX_MW:g} MW")
                 continue
             k, m, v = (p["volcano"], p["sensor"], p["fecha_utc"]), _motivo(p), vrp_valido(p["vrp_mirova_mw"])
-            if k in vrp:
-                if abs(vrp[k] - v) <= 1e-9 and motivos[k] == m:
+            if k in ambiguas:
+                continue   # ya avisada: otra anotación no la rehabilita
+            if k in primera:
+                if misma_decision(primera[k], p):
                     continue   # la misma decisión anotada dos veces: se acepta una vez
-                avisos.append(f"pérdida aceptada {k} anotada dos veces con VRP o motivo distintos (otra vez en {ruta}, "
-                              f"{v} MW contra {vrp[k]} MW): se acepta el VRP menor; dejar una sola entrada")
-                if v < vrp[k]:
-                    motivos[k], vrp[k] = m, v
+                avisos.append(f"pérdida aceptada {k} anotada dos veces con VRP, motivo o protegida distintos (otra vez "
+                              f"en {ruta}, {v} MW contra {vrp[k]} MW): no se acepta (vuelve a ser flag); dejar una "
+                              f"sola entrada")
+                ambiguas.add(k)
+                del motivos[k], vrp[k]
                 continue
-            motivos[k], vrp[k] = m, v
+            primera[k], motivos[k], vrp[k] = p, m, v
     return motivos, vrp, avisos
 
 

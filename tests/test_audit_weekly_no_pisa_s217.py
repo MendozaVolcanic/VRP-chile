@@ -203,3 +203,53 @@ def test_el_issue_se_abre_aunque_falle_el_commit():
     assert id_audit and re.search(rf"steps\.{id_audit}\.outcome\s*==\s*'success'", cond), \
         "el issue sólo debe leer un latest.json que el audit de esta corrida escribió"
     assert "steps.commit" not in cond and "success()" not in cond.replace("!cancelled()", "")
+
+
+# ── R14FAB-106 (ronda 14 de Codex, acta aprobada por Nicolás el 2026-12-10, decisión 1). El paso corre con `set +e`:
+# si `git commit` fallaba (un hook, una identidad rota, un índice bloqueado), el script seguía al bucle, `git pull
+# --rebase --autostash` dejaba aparte los cambios sin commitear, `git push` decía «Everything up-to-date» y el paso
+# salía 0 sin haber publicado nada. Con `-X theirs` (antes de #1270) el mismo caso salía 1; #1270 volvió silencioso un
+# fallo que antes era ruidoso (repro del verificador con git real: D:/vrp-trabajo/temporales/s217/verif_r14/g106/).
+# El commit fallido tiene que dejar el paso en rojo; el caso legítimo «sin cambios» sigue en verde.
+def _hook_que_falla(r):
+    hook = Path(r["audit"]) / ".git" / "hooks" / "pre-commit"
+    hook.write_text("#!/usr/bin/env bash\necho 'pre-commit de prueba: falla'\nexit 1\n", encoding="utf-8", newline="\n")
+    hook.chmod(0o755)
+
+
+def test_un_commit_fallido_deja_el_paso_en_rojo(repos):
+    antes = _git(repos["remoto"], repos["env"], "rev-parse", "main")
+    _hook_que_falla(repos)
+    res = _correr_paso(repos)
+    assert _git(repos["remoto"], repos["env"], "rev-parse", "main") == antes, "con el commit fallido no se publica nada"
+    assert _en_remoto(repos, LATEST) == '{"v": 0}\n'
+    assert res.returncode != 0, ("un git commit fallido dejó el paso en verde sin publicar nada:\n"
+                                 + res.stdout + res.stderr)
+
+
+def test_un_commit_fallido_no_llega_al_push(repos):
+    """El paso se detiene en el commit: no intenta empujar (ni rebasa con los resultados guardados aparte)."""
+    _hook_que_falla(repos)
+    res = _correr_paso(repos)
+    salida = res.stdout + res.stderr
+    assert "Everything up-to-date" not in salida and "push attempt" not in salida, salida
+    assert _git(repos["audit"], repos["env"], "status", "--porcelain").strip(), \
+        "los resultados del audit tienen que quedar en el árbol del runner, sin commitear ni perderse"
+
+
+def test_control_sin_cambios_sigue_en_verde(repos):
+    """El caso legítimo: el audit no cambió nada respecto de main. Sale 0 sin commit ni push."""
+    _git(repos["audit"], repos["env"], "checkout", "--", ".")
+    antes = _git(repos["remoto"], repos["env"], "rev-parse", "main")
+    res = _correr_paso(repos)
+    assert res.returncode == 0, res.stdout + res.stderr
+    assert "no changes" in res.stdout
+    assert _git(repos["remoto"], repos["env"], "rev-parse", "main") == antes
+
+
+def test_control_sin_cambios_con_hook_que_falla_sigue_en_verde(repos):
+    """Sin cambios no se llama a git commit: un hook roto no vuelve rojo el caso legítimo."""
+    _git(repos["audit"], repos["env"], "checkout", "--", ".")
+    _hook_que_falla(repos)
+    res = _correr_paso(repos)
+    assert res.returncode == 0 and "no changes" in res.stdout, res.stdout + res.stderr

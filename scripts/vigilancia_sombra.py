@@ -226,9 +226,11 @@ def leer_juzgadas(path=JUZGADAS):
     out = {}
     for p in d["pasadas"]:
         if (p.get("volcano") not in aa.VOLS or p.get("sensor") not in aa.SENSORS
-                or not re.fullmatch(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}", p.get("fecha_utc") or "")):
+                or not pa.fecha_valida(p.get("fecha_utc"))):
+            # S217 (R14FAB-103, acta de la ronda 14, decisión 5): la fecha se valida con la misma regla que el audit
+            # (pa.fecha_valida, con calendario); «2026-99-99 88:77» pasaba el formato y nunca calzaba con una pasada.
             raise ValueError(f"entrada inválida en {path}: {p!r}; se espera volcano de {aa.VOLS}, sensor de "
-                             f"{aa.SENSORS} y fecha_utc 'YYYY-MM-DD HH:MM'")
+                             f"{aa.SENSORS} y fecha_utc 'YYYY-MM-DD HH:MM' que exista en el calendario")
         # S210 (R8FU-106, acta de la ronda 10, decisión 1): lo que se juzgó, para saber si MIROVA cambió después.
         # S217 (verificador de #1273, gravedad 3): el VRP se valida con la misma regla que el audit
         # (pa.vrp_valido). Antes pasaban Infinity y NaN: con ellos `juzgada()` nunca ve subir a MIROVA y una pasada de
@@ -237,7 +239,17 @@ def leer_juzgadas(path=JUZGADAS):
             raise ValueError(f"entrada inválida en {path}: {p!r}; desde S210 cada juzgada lleva vrp_mirova_mw (el VRP "
                              f"de MIROVA juzgado, número finito entre 0 y {pa.VRP_MAX_MW:g} MW) y protegida (true o "
                              "false)")
-        out[(p["volcano"], p["sensor"], p["fecha_utc"])] = p
+        # S217 (R14FAB-101, acta de la ronda 14, decisión 2): una pasada anotada dos veces con VRP, motivo o protegida
+        # distintos es ambigua. Antes ganaba la última (1 y 50 MW: la vigilancia callaba hasta 50 y el audit volvía a
+        # dar flag sobre 1). Misma regla que el audit (pa.misma_decision): ambigua, cae; idéntica, se lee una vez.
+        k = (p["volcano"], p["sensor"], p["fecha_utc"])
+        if k in out:
+            if not pa.misma_decision(out[k], p):
+                raise ValueError(f"pasada {k} juzgada dos veces en {path} con VRP, motivo o protegida distintos "
+                                 f"({out[k].get('vrp_mirova_mw')!r} y {p.get('vrp_mirova_mw')!r} MW); dejar una sola "
+                                 "entrada")
+            continue
+        out[k] = p
     return out
 
 
