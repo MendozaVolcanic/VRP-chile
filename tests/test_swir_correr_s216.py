@@ -197,3 +197,21 @@ def test_ventana_de_dias():
     assert C.ventana(10, hoy="2026-12-10") == ("2026-11-30", "2026-12-10")
     with pytest.raises(ValueError):
         C.ventana(0, hoy="2026-12-10")
+
+
+def test_produccion_no_enciende_el_descarte_de_planck(tmp_path, monkeypatch):
+    # S217 (verificador de conjunto de la capa SWIR, H1): la prueba de Planck del piso B marca y no descarta, porque
+    # sobre fondo nevado descartaba calor real (re-verificación de #1261). El descarte existe como parámetro apagado;
+    # esta prueba fija que el flujo diario no lo encienda (antes, `descartar_planck=True` en swir/correr.py
+    # sobrevivía a las 63 pruebas del piso B y del orquestador).
+    llamadas = []
+    medir_real = C.detector_piso_b.medir
+
+    def espia(*args, **kwargs):
+        llamadas.append(kwargs)
+        return medir_real(*args, **kwargs)
+
+    monkeypatch.setattr(C.detector_piso_b, "medir", espia)
+    C.correr(LectorFalso([S2_ID]), [VOLCAN], "2026-12-01", "2026-12-09", base=tmp_path, ahora="2026-12-10T04:40:00Z")
+    assert len(llamadas) == 1, "control: el piso B tiene que haberse medido una vez"
+    assert not llamadas[0].get("descartar_planck", False)
