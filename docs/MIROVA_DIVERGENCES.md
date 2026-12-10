@@ -3893,3 +3893,36 @@ el efecto no se ha medido.
 
 **Estado.** ⚠️ **S190:** costo de los puntos 1, 2, 3 y 6 y del escalón medido en `experiments/_s190_d36/INFORME.md` (veredictos: punto 6, no adoptar la Tabla 1, pre-registro «medir más»; escalón, no implementar y medir en el primer evento oblicuo grande; puntos 1 a 3, sin alertas perdidas atribuibles). Ningún cambio de producción. Texto anterior: ABIERTA, documental. Lo siguiente es medir el costo de los puntos 1, 2 y 6 antes de proponer un cambio
 (A116; bloque de arranque S186, §b.6).
+
+## D37: MIROVA VIIRS 375 alerta de día en pasadas que el corte de reflejo solar de 12° anula; la vía las anula. **ABIERTA, documental (registrada S217, 2026-12-10; nada cambia en el código)** S216/S217
+
+**Qué es, en lenguaje de geólogo.** De día, el Sol puede reflejarse como en un espejo sobre agua, hielo o la cima de
+una nube, y el sensor ve ese brillo en 4 µm como si fuera calor. El código de MIROVA para VIIRS 750 (OSF zm62w, D34)
+anula toda la pasada cuando el ángulo de reflejo es menor que 12° (`.m` l. 87 a 89); la vía hace lo mismo en los tres
+sensores (`sunglint_deg` y el corte en `pipeline/mirova_v750_codigo.py`, vigilado desde #1256). MIROVA no publicó el
+código de VIIRS 375 y la vía le hereda el corte de 750 sin medirlo aparte (D36). Con el día de VIIRS encendido (#1254,
+D27) aparecieron las primeras pasadas para compararlo: MIROVA VIIRS 375 alertó en pasadas que, con la fórmula del
+`.m`, caen bajo 12° en toda la caja.
+
+**Evidencia** (revisión de solo lectura de S216, 2026-12-09, fuera del repo:
+`D:\vrp-trabajo\temporales\s216\lascar\INFORME.md`, con sus scripts `glint_en_la_caja.py` y `glint_vs_mirova.py` y
+sus salidas en la misma carpeta):
+
+- Láscar, NOAA-21, 2026-12-09 17:54 UTC: la vía anula la escena (reflejo 5,41° con la geometría del record; el mismo
+  cálculo en 4.761 puntos de la caja de 51 × 51 km da mínimo 2,97° y máximo 8,01°, ninguno sobre 12°). MIROVA 375
+  publica 14,26 MW (tabla a 29,0 km, `FALSO_POSITIVO` del scraper; OCR a 0,81 km, `VRP_VERIFICAR`). Es el mismo
+  gránulo (cenit y azimut del sensor iguales en su panel). En la imagen de MIROVA el punto a 29 km es una mancha que es
+  negra en las pasadas sin reflejo y blanca saturada en ésta: firma de un espejo de agua (lectura de imagen, no
+  comprobada en terreno). Su VIIRS 750 en la misma pasada dice `RUTINA`.
+- De las 7 pasadas VIIRS 375 diurnas que la vía anuló por reflejo desde el 2-dic, MIROVA 375 alertó en 2, las dos
+  lejanas (Láscar 2026-12-09, 14,26 MW a 29,0 km; Tupungatito 2026-12-08 18:12, reflejo 11,49°, 0,77 MW a 14,74 km) y
+  dejó `RUTINA` en 5. En VIIRS 750, las 3 pasadas anuladas con fila de MIROVA quedaron `RUTINA`.
+
+**Lectura.** La cadena de MIROVA para VIIRS 375 no aplica el corte de 12° como el `.m` de 750, o calcula el ángulo de
+otra forma (por ejemplo con otra convención de azimut). Con dos casos no se sabe cuál. Hoy no cambia nada publicado:
+las dos alertas son lejanas y las lejanas no suben el nivel del volcán; la de Láscar además es casi seguro un reflejo.
+
+**Estado y qué falta.** Abierta y documental. No se toca el corte (A45; quitarlo volvería a publicar reflejos que
+MIROVA en 750 sí anula). Medir con un mes de día de VIIRS (hasta ~2027-01-09): cuántas pasadas 375 anuladas por la vía
+alerta MIROVA, a qué distancia, con qué ángulo, y si alguna cae dentro del radio interno. Si aparece una en la cumbre,
+va a Nicolás el mismo día.

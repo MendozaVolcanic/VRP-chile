@@ -1,0 +1,12 @@
+# Dependencias de la capa SWIR (S216). Las instala sólo el workflow diario de la capa SWIR, no el CI de pruebas
+# (que instala requirements.txt: las pruebas de swir/ son puras con numpy, pyproj y pyyaml).
+# Versiones fijas: las que corrieron la prueba real del 2026-12-09 en el computador de Nicolás (python 3.12).
+# OJO: rasterio 1.5.0 exige Python 3.12 o más (requires_python ">=3.12" en PyPI); con el 3.11 del resto de los
+# workflows del repo, este pip install falla. El workflow de la capa SWIR usa Python 3.12.
+rasterio==1.5.0
+pystac-client==0.9.0
+requests==2.33.1
+numpy==2.4.4
+pyproj==3.7.2
+pyyaml==6.0.3
+scipy==1.17.1
