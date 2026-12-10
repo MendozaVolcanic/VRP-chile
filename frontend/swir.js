@@ -94,13 +94,23 @@
     return a.n_pix_alerta === 0 ? "cero" : "alerta";
   }
 
+  // Porcentaje de nube para mostrar. POR QUÉ (R14FAB-104): bajo 0,5 % el redondeo daba «0 %», que se lee como
+  // despejado (Láscar, Landsat 2026-12-04: 0,29 % de nube salía «0 %»); con cualquier nube se dice «<1 %».
+  function pctNube(f) {
+    const pct = Math.round(f * 100);
+    return f > 0 && pct < 1 ? "<1 %" : `${pct} %`;
+  }
+
   // Por qué un cero de esta escena no descarta calor, leído de su calidad (null si la caja está despejada, con máscara
   // de nube y con todo el dato válido). Lo usan los dos pisos: la misma escena no puede dar un cero limpio en uno y
   // dudoso en el otro (re-verificación de #1264, F1).
   function motivoCeroDudoso(e) {
     const c = e && e.calidad;
     if (!c || !num(c.frac_nube_caja)) return "sin máscara de nube";
-    if (c.frac_nube_caja > 0) return `nube ${Math.round(c.frac_nube_caja * 100)} %`;
+    // POR QUÉ (R14FAB-104, decisión 3 del acta de la ronda 14): cualquier nube hace dudoso el cero, y el productor
+    // publica la fracción redondeada hacia arriba (1 píxel nublado da 0,0001). En Landsat la nube del rótulo incluye
+    // el cirro (R14FAB-105).
+    if (c.frac_nube_caja > 0) return `nube ${pctNube(c.frac_nube_caja)}`;
     if (num(c.pix_total) && num(c.pix_validos) && c.pix_total > 0 && c.pix_validos < c.pix_total) {
       return `dato en ${Math.round(c.pix_validos / c.pix_total * 100)} % de la caja`;
     }
@@ -325,7 +335,7 @@
   function textoNube(e) {
     const c = e.calidad;
     if (!c) return "·";
-    if (num(c.frac_nube_caja)) return `${Math.round(c.frac_nube_caja * 100)} %`;
+    if (num(c.frac_nube_caja)) return pctNube(c.frac_nube_caja);
     return "sin máscara";
   }
 
@@ -418,7 +428,7 @@
   const API = { VOLCANES_SWIR, ADVERTENCIAS_B, SERIE_A, SERIES_B, estadoPisoA, marcaPisoA, textoAlertas, marcaBandaB,
                 textoRadiancia, textoAdvertencias, colorEtiqueta, filtrarSensor, esDePrueba, kmDesdeCentro,
                 documentoValido, mensajeCarga, resumenChillan, htmlResumenChillan, fmtNum, svgPalitos, filasTablaA,
-                filasTablaB, svgMapa };
+                filasTablaB, svgMapa, textoNube };
   if (typeof module !== "undefined" && module.exports) module.exports = API;
   raiz.SwirPagina = API;
   if (typeof document === "undefined") return;

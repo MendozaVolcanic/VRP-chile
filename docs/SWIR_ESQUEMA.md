@@ -31,7 +31,7 @@ Ninguno de los dos es el VRP en MW de la vista principal, y la vista principal n
 | `fecha_utc` | hora de paso sobre la tesela (S2, del STAC) o de adquisición (Landsat), ISO 8601 con Z. Ojo: MOUNTS fecha S2 por el inicio de la toma, que va en el nombre del producto y en el sur de Chile es unos 16 minutos antes |
 | `pixel_m` | 20 (S2) o 30 (Landsat) |
 | `caja` | `crs`, `semilado_km`, `centro_lat`, `centro_lon`: cuadrado de 2 × `semilado_km` centrado en el punto de `volcanoes.yaml` |
-| `calidad` | `pix_total`, `pix_validos`, `pix_saturados`, `frac_nube_caja` (fracción de los válidos con nube; `null` si el producto no trae máscara), `metodo_nube` |
+| `calidad` | `pix_total`, `pix_validos`, `pix_saturados`, `frac_nube_caja` (fracción de los válidos con nube, redondeada hacia arriba a 4 decimales: un solo píxel nublado da al menos 0,0001 y el cero de la caja deja de ser limpio; en Landsat cuenta nube del QA_PIXEL, bit 3, o cirro, bit 2, y en Sentinel-2 la nube opaca o el cirro de MSK_CLASSI; `null` si el producto no trae máscara), `metodo_nube` (desde S217, decisiones 3 y 4 del acta de la ronda 14; registros anteriores: redondeo común y, en Landsat, sólo el bit 3) |
 | `piso_a` | bloque del piso A, o `null` si la caja no tuvo ningún píxel con dato |
 | `piso_b` | bloque del piso B, o `null` si `piso_a` es `null` |
 | `error` | `null`, o el motivo por el que no hay dato (sin URLs) |
@@ -67,7 +67,7 @@ reemplaza a la RT; una baseline nueva de S2 reemplaza a la vieja; nunca al revé
 | `mascara_partida` | `"piso_a"`: los candidatos son los píxeles finales del piso A (divergencia propia) |
 | `swir1`, `swir2` | por banda: `n_pix`, `radiancia_w_m2_sr_um` (suma del exceso sobre los píxeles térmicos), `mu`, `sigma`, `k` (3, Ec. 10). `null` en los valores que no se pudieron medir |
 | `tir` | sólo Landsat: `n_pix`, `radiancia_w_m2_sr_um`, `tb_max_k`, `flujo_radiativo_mw`, `mu`, `sigma`, `k` (2, Ec. 33); `null` en S2 |
-| `n_pix_dudosos_planck` | píxeles medidos cuyo exceso en SWIR1 supera al de SWIR2 sin saturación (posible reflejo) |
+| `n_pix_dudosos_planck` | píxeles medidos cuyo exceso en SWIR1 supera al de SWIR2 sin saturación (posible reflejo). `null` si las bandas SWIR no se midieron (sin radiancia, sin fondo o ningún candidato del piso A medible): no es 0 |
 | `advertencias` | lista de palabras del vocabulario de abajo |
 
 ### Vocabulario de advertencias del piso B

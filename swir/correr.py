@@ -47,11 +47,22 @@ def _calidad(esc) -> dict:
         if m is not None:
             sat |= np.asarray(m, bool)
     nube = getattr(esc, "nube", None)
+    # POR QUÉ (R14FAB-105, decisión 4 del acta de la ronda 14; Nicolás, 2026-12-10: «sí, el cirro cuenta como nube»):
+    # el rótulo de la caja usa `nube_rotulo` si el lector la entrega (Landsat: nube o cirro del QA_PIXEL). El piso B
+    # sigue midiendo con `nube` y no la lee: cambiar qué píxeles mide es otra decisión.
+    rotulo = getattr(esc, "nube_rotulo", None)
+    if rotulo is None:
+        rotulo = nube
     frac = None
-    if nube is not None and valido.any():
-        frac = round(float(np.asarray(nube, bool)[valido].mean()), 4)
+    if rotulo is not None and valido.any():
+        # POR QUÉ (R14FAB-104, decisión 3 del acta de la ronda 14): redondear a 4 decimales dejaba en 0 una caja con 1
+        # a 12 píxeles nublados de 251.001, y la página la rotulaba despejada: «miramos y no hay calor» cuando la
+        # verdad era «no se pudo descartar». Se redondea hacia arriba, en enteros para no arrastrar error de coma
+        # flotante: una caja con nube nunca dice menos nube de la que tiene, y sin nube da 0 exacto.
+        n_nube = int((np.asarray(rotulo, bool) & valido).sum())
+        frac = -(-n_nube * 10000 // int(valido.sum())) / 10000
     return {"pix_total": int(valido.size), "pix_validos": int(valido.sum()), "pix_saturados": int((sat & valido).sum()),
-            "frac_nube_caja": frac, "metodo_nube": (esc.meta or {}).get("metodo_nube") if nube is not None else None}
+            "frac_nube_caja": frac, "metodo_nube": (esc.meta or {}).get("metodo_nube") if rotulo is not None else None}
 
 
 def procesar(esc, volcan: dict) -> dict:
