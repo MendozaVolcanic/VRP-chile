@@ -1,0 +1,10 @@
+# S217 (rama de corrida s217-reproc-dia-corrida, NO se mergea). POR QUE: Nicolas pidio el 2026-12-10 reprocesar el dia
+# de VIIRS (375 y 750) de los 11 Tier A del 2026-11-26 al 2026-12-02, anterior al encendido del dia de VIIRS (#1254).
+# reproc-historia-via.yml es el unico reproceso de historia sin push con solo EARTHDATA_TOKEN y artefactos, pero su
+# perfil sellado (_s172_retro_paquete) tiene el dia apagado y no lleva ENABLE_VIA_CLASE_DESDE_CENTRO_GRILLA. Este perfil
+# es produccion tal cual (extends mirova_equivalent) y solo cambia la carpeta de salida, para no escribir en
+# data/mirova_equivalent (A47). La integracion agrega solo los records VIIRS diurnos que faltan.
+extends: mirova_equivalent
+profile: _s172_retro_s217dia
+output:
+  data_subdir: _s172_retro_s217dia
