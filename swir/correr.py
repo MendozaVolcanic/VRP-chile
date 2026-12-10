@@ -76,6 +76,44 @@ def procesar(esc, volcan: dict) -> dict:
     return reg
 
 
+_PLATAFORMA_LANDSAT = {"LC08": "Landsat-8", "LC09": "Landsat-9"}
+DIAS_MINIMOS_ALARMA_VACIA = 5
+
+
+def registro_falla(item: dict, volcan: dict, exc: BaseException) -> dict:
+    """Registro «sin dato» de una escena que no se pudo leer.
+
+    POR QUÉ (verificador de #1265, H9): si la escena que falla no se registra, al salir de la ventana desaparece sin
+    rastro y la página la trata como si no hubiera pasado el satélite. Registrada como sin dato (piso_a null y el motivo
+    sin URLs), la página la muestra como «no se miró» y el registro la deja reintentarse mientras siga en la ventana
+    (`registro.ya_registrada` devuelve False para una escena sin dato).
+    """
+    iid = item["id_escena"]
+    s2 = iid.startswith("S2")
+    fecha, aviso = item.get("fecha_utc"), ""
+    if not fecha and s2:
+        f = iid.split("_")[2]  # inicio de la toma, en el nombre del producto: AAAAMMDDTHHMMSS
+        fecha = f"{f[:4]}-{f[4:6]}-{f[6:8]}T{f[9:11]}:{f[11:13]}:{f[13:15]}Z"
+    elif not fecha:
+        f = item.get("fecha") or iid.split("_")[3]
+        fecha, aviso = f"{f[:4]}-{f[4:6]}-{f[6:8]}T00:00:00Z", " (sólo se conoce la fecha, no la hora)"
+    return {
+        "id_escena": iid,
+        "plataforma": item.get("plataforma") or (f"Sentinel-2{iid[2]}" if s2 else _PLATAFORMA_LANDSAT.get(iid[:4], iid[:4])),
+        "sensor": item.get("sensor") or ("MSI" if s2 else "OLI"),
+        "fuente": "earth-search" if s2 else "usgs-m2m",
+        "nivel": item.get("nivel") or ("L1C" if s2 else iid.split("_")[1]),
+        "categoria": None if s2 else (item.get("categoria") or iid.rsplit("_", 1)[-1]),
+        "fecha_utc": fecha, "pixel_m": 20 if s2 else 30,
+        "caja": {"crs": None, "semilado_km": volcan["semilado_km"], "centro_lat": volcan["lat"],
+                 "centro_lon": volcan["lon"]},
+        "calidad": {"pix_total": None, "pix_validos": None, "pix_saturados": None, "frac_nube_caja": None,
+                    "metodo_nube": None},
+        "piso_a": None, "piso_b": None,
+        "error": f"no se pudo leer la escena: {_limpio(exc)}{aviso}",
+    }
+
+
 def correr(lector, volcanes: list[dict], desde: str, hasta: str, base=registro.BASE, ahora: str | None = None) -> dict:
     """Procesa lo que falta en la ventana. Devuelve {"nuevas", "fallas", "mensajes"}."""
     ahora = ahora or dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -85,6 +123,7 @@ def correr(lector, volcanes: list[dict], desde: str, hasta: str, base=registro.B
         res["mensajes"].append(texto)
         print(texto, flush=True)
 
+    buscados, encontradas = 0, 0
     for v in volcanes:
         try:
             items = lector.buscar(v, desde, hasta)
@@ -92,7 +131,15 @@ def correr(lector, volcanes: list[dict], desde: str, hasta: str, base=registro.B
             res["fallas"] += 1
             anotar(f"{v['nombre']}: falla la búsqueda ({_limpio(exc)})")
             continue
-        doc = registro.cargar(v["nombre"], base=base)
+        buscados += 1
+        encontradas += len(items)
+        try:
+            # POR QUÉ (verificador de #1265, H3): un registro dañado de un volcán no detiene a los demás ni se pisa.
+            doc = registro.cargar(v["nombre"], base=base)
+        except Exception as exc:
+            res["fallas"] += 1
+            anotar(f"{v['nombre']}: no se pudo leer su registro ({_limpio(exc)}); no se toca")
+            continue
         cambio = False
         for item in items:
             if registro.ya_registrada(doc, item["id_escena"]):
@@ -100,18 +147,28 @@ def correr(lector, volcanes: list[dict], desde: str, hasta: str, base=registro.B
             try:
                 reg = procesar(lector.leer(item, v), v)
             except Exception as exc:
-                # POR QUÉ: una falla de lectura no se registra (no hay de qué); la escena se reintenta mañana
-                # mientras siga en la ventana, y el código de salida avisa.
+                # POR QUÉ: la falla cuenta (el workflow termina en rojo) y queda registrada como sin dato.
                 res["fallas"] += 1
                 anotar(f"{v['nombre']} {item['id_escena']}: falla ({_limpio(exc)})")
-                continue
+                reg = registro_falla(item, v, exc)
             if registro.agregar(doc, reg):
                 cambio = True
-                res["nuevas"] += 1
+                if reg["piso_a"] is not None:
+                    res["nuevas"] += 1
                 n = reg["piso_a"]["n_pix_alerta"] if reg["piso_a"] else "sin dato"
                 anotar(f"{v['nombre']} {reg['id_escena']}: piso A {n}")
         if cambio:
-            registro.guardar(doc, base=base, generado_utc=ahora)
+            try:
+                registro.guardar(doc, base=base, generado_utc=ahora)
+            except Exception as exc:
+                res["fallas"] += 1
+                anotar(f"{v['nombre']}: no se pudo guardar su registro ({_limpio(exc)})")
+    dias = (dt.date.fromisoformat(hasta) - dt.date.fromisoformat(desde)).days
+    if buscados and encontradas == 0 and dias >= DIAS_MINIMOS_ALARMA_VACIA:
+        # POR QUÉ (verificador de #1265, H5): con revisita de pocos días, una ventana así sin ninguna escena en ningún
+        # volcán es un catálogo caído o una búsqueda rota; el flujo no puede quedar verde.
+        res["fallas"] += 1
+        anotar(f"ninguna escena en {dias} días para ningún volcán: revisar el catálogo del proveedor")
     anotar(f"resumen: {res['nuevas']} escenas nuevas, {res['fallas']} fallas")
     return res
 

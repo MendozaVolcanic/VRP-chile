@@ -18,9 +18,13 @@ name: Capa SWIR diaria (Sentinel-2 y Landsat 8/9)
   workflow_dispatch:
     inputs:
       dias:
-        description: "Dias hacia atras a revisar"
+        description: "Dias hacia atras a revisar en Sentinel-2"
         required: false
         default: "10"
+      dias_landsat:
+        description: "Dias hacia atras a revisar en Landsat (la T1/T2 llega 11 a 14 dias despues de la RT)"
+        required: false
+        default: "30"
   schedule:
     - cron: "40 4 * * *"
 
@@ -38,6 +42,7 @@ jobs:
     timeout-minutes: 90
     env:
       DIAS: ${{ github.event.inputs.dias || '10' }}
+      DIAS_LANDSAT: ${{ github.event.inputs.dias_landsat || '30' }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -93,7 +98,7 @@ jobs:
         env:
           USGS_USERNAME: ${{ secrets.USGS_USERNAME }}
           USGS_M2M_TOKEN: ${{ secrets.USGS_M2M_TOKEN }}
-        run: python -m swir.correr --sensor landsat --dias "$DIAS"
+        run: python -m swir.correr --sensor landsat --dias "$DIAS_LANDSAT"
 
       - name: Commit de data/swir
         run: |

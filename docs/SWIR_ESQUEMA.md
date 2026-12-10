@@ -41,7 +41,7 @@ no hubo alerta». El registro rechaza un conteo con error y un `null` sin error.
 registra: se reintenta al día siguiente mientras siga en la ventana.
 
 **Una toma, una escena.** Landsat: satélite, path y fecha (sin la fila WRS: dos filas vecinas que cubren la caja son la
-misma toma, y gana la que cubre más). Sentinel-2: misión, inicio de la toma y tesela. La versión definitiva T1 o T2
+misma toma, y gana la que cubre más). Sentinel-2: misión e inicio de la toma (sin la tesela: la misma toma vista desde otra tesela es la misma escena). La versión definitiva T1 o T2
 reemplaza a la RT; una baseline nueva de S2 reemplaza a la vieja; nunca al revés.
 
 ## Bloque `piso_a` (réplica de Massimetti et al. 2020)

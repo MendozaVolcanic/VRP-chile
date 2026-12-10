@@ -125,3 +125,25 @@ def test_python_compatible_con_rasterio_fijado():
     # POR QUÉ: rasterio 1.5.0 exige Python 3.12; con 3.11 el pip install falla y el flujo no corre.
     py = next(p for p in _pasos() if p.get("uses", "").startswith("actions/setup-python"))["with"]["python-version"]
     assert py == "3.12"
+
+
+def test_landsat_mira_30_dias_para_recoger_la_version_definitiva():
+    # POR QUÉ (verificador de #1265, H1): USGS publica la T1/T2 de Landsat 11 a 14 días después de la RT; con una
+    # ventana de 10 días la escena se quedaba para siempre con la geolocalización preliminar.
+    _, d = _wf()
+    assert d["jobs"]["swir"]["env"]["DIAS_LANDSAT"] == "${{ github.event.inputs.dias_landsat || '30' }}"
+    assert '--dias "$DIAS_LANDSAT"' in _paso("Landsat 8/9 (USGS M2M)")["run"]
+    assert '--dias "$DIAS"' in _paso("Sentinel-2 L1C (sin credencial)")["run"]
+
+
+def test_semantica_del_flujo_no_solo_el_texto():
+    # POR QUÉ (verificador de #1265, H8): sin pipefail el tee esconde el rojo de pytest y se publica igual; sin
+    # continue-on-error en los sensores, una falla de Sentinel-2 impide el commit de lo que sí se procesó.
+    run = _paso("Pruebas de la capa (Python 3.12, sin saltos)")["run"]
+    assert run.index("set -o pipefail") < run.index("python -m pytest")
+    tee = re.search(r'tee "([^"]+)"', run).group(1)
+    assert f'grep -qi "skipped" "{tee}"' in run
+    for nombre in ("Sentinel-2 L1C (sin credencial)", "Exigir credenciales USGS", "Landsat 8/9 (USGS M2M)"):
+        assert _paso(nombre).get("continue-on-error") is True, nombre
+    commit = _paso("Commit de data/swir")["run"]
+    assert "git pull --rebase" in commit and "git rebase --abort" in commit

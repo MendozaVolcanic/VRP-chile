@@ -4,6 +4,17 @@ Detalle de los dos detectores nuevos de la capa SWIR, resumidos en `docs/FICHA_S
 SWIR diurna»). Pedido de Nicolás del 2026-12-09. Esquema de los datos: `docs/SWIR_ESQUEMA.md`; bibliografía:
 `docs/SWIR_BIBLIOGRAFIA.md`. Los textos de abajo son los de cada pieza, revisados por un verificador independiente.
 
+## Validación medida (S216, un mes, 2026-11-09 a 2026-12-09)
+
+Detalle y comandos en `experiments/_s216_swir/INFORME.md`. Piso A contra MOUNTS, que corre el mismo algoritmo: 56 de 65
+escenas de Sentinel-2 con el mismo número de píxeles, 0 alertas propias donde MOUNTS no ve nada. **Divergencias
+declaradas con MOUNTS**: 3 detecciones de MOUNTS de 1 a 2 píxeles que no vemos, todas de la toma del 2026-11-23, sin
+explicar; Villarrica 2026-11-13 con 4 píxeles contra 3; y en los cúmulos grandes de Nevados de Chillán damos menos
+píxeles (por ejemplo 22 contra 36), porque ahí manda el recorte del paso 3, cuya lectura (D-A3) decide Nicolás. Control
+nulo (Isluga y Tupungatito, 39 escenas): 1 falso positivo por nube (caja 90 % nublada). El piso B no tiene todavía una
+vara externa: los casos de Layana 2020 quedan pendientes. Donde abajo una sección diga «pendiente» sobre la comparación
+con MOUNTS, rige este resumen.
+
 ## Piso A: réplica del algoritmo SWIR de MIROVA (Massimetti et al. 2020)
 
 ### Qué decide

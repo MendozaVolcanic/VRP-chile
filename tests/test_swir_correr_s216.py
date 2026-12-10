@@ -54,7 +54,7 @@ class LectorFalso:
     def buscar(self, volcan, desde, hasta):
         if self.falla_buscar:
             raise ConnectionError("https://m2m.cr.usgs.gov/api?token=SECRETO timeout")
-        return [{"id_escena": i} for i in self.items]
+        return [i if isinstance(i, dict) else {"id_escena": i} for i in self.items]
 
     def leer(self, item, volcan):
         self.leidas.append(item["id_escena"])
@@ -115,13 +115,50 @@ def test_t1_reemplaza_a_la_rt_ya_registrada(tmp_path):
     assert [e["id_escena"] for e in R.cargar("Lascar", base=tmp_path)["escenas"]] == [L8_T1]
 
 
-def test_falla_de_lectura_no_detiene_y_se_cuenta(tmp_path):
+def test_falla_de_lectura_no_detiene_se_cuenta_y_queda_como_sin_dato(tmp_path):
+    # POR QUÉ (verificador de #1265, H9): si la escena que falla no se registra, al salir de la ventana desaparece sin
+    # rastro. Se registra como «sin dato» con el motivo (sin URL) y se sigue reintentando mientras esté en la ventana.
     otro = "S2C_MSIL1C_20261205T143741_N0513_R096_T19KFQ_20261205T161637"
-    lector = LectorFalso([otro, S2_ID], falla_leer=[otro])
+    lector = LectorFalso([{"id_escena": otro, "fecha_utc": "2026-12-05T14:50:00Z", "plataforma": "Sentinel-2C"},
+                          S2_ID], falla_leer=[otro])
     res = C.correr(lector, [VOLCAN], "2026-12-01", "2026-12-09", base=tmp_path, ahora="2026-12-10T04:40:00Z")
     assert res["fallas"] == 1 and res["nuevas"] == 1
-    ids = [e["id_escena"] for e in R.cargar("Lascar", base=tmp_path)["escenas"]]
-    assert ids == [S2_ID]  # la que falló no se registra: se reintenta mañana
+    esc = {e["id_escena"]: e for e in R.cargar("Lascar", base=tmp_path)["escenas"]}
+    assert set(esc) == {otro, S2_ID}
+    assert esc[otro]["piso_a"] is None and "<url>" in esc[otro]["error"] and "https://" not in esc[otro]["error"]
+    assert esc[otro]["fecha_utc"] == "2026-12-05T14:50:00Z"
+    assert not R.ya_registrada(R.cargar("Lascar", base=tmp_path), otro)  # se reintenta
+    # al día siguiente se lee bien: el sin dato se reemplaza por el dato
+    lector2 = LectorFalso([otro])
+    C.correr(lector2, [VOLCAN], "2026-12-01", "2026-12-10", base=tmp_path, ahora="2026-12-11T04:40:00Z")
+    esc = {e["id_escena"]: e for e in R.cargar("Lascar", base=tmp_path)["escenas"]}
+    assert esc[otro]["piso_a"] is not None and esc[otro]["error"] is None
+
+
+def test_falla_de_lectura_landsat_sin_hora_usa_la_fecha_del_id(tmp_path):
+    lector = LectorFalso([{"id_escena": L8_T1, "fecha": "20261204", "plataforma": "Landsat-9", "sensor": "OLI",
+                           "nivel": "L1TP", "categoria": "T1"}], falla_leer=[L8_T1])
+    C.correr(lector, [VOLCAN], "2026-12-01", "2026-12-09", base=tmp_path, ahora="2026-12-10T04:40:00Z")
+    (e,) = R.cargar("Lascar", base=tmp_path)["escenas"]
+    assert e["fecha_utc"].startswith("2026-12-04T") and e["sensor"] == "OLI" and e["piso_a"] is None
+
+
+def test_archivo_corrupto_de_un_volcan_no_detiene_a_los_demas(tmp_path):
+    # POR QUÉ (verificador de #1265, H3): un JSON dañado de un volcán abortaba la corrida entera.
+    isluga = {"nombre": "Isluga", "lat": -19.15, "lon": -68.83, "semilado_km": 5}
+    (tmp_path / "Isluga").mkdir()
+    (tmp_path / "Isluga" / "escenas.json").write_text("{roto", encoding="utf-8")
+    res = C.correr(LectorFalso([S2_ID]), [isluga, VOLCAN], "2026-12-01", "2026-12-09", base=tmp_path,
+                   ahora="2026-12-10T04:40:00Z")
+    assert res["fallas"] == 1 and res["nuevas"] == 1
+    assert (tmp_path / "Isluga" / "escenas.json").read_text(encoding="utf-8") == "{roto"  # no se pisa
+
+
+def test_cero_escenas_en_todos_los_volcanes_es_falla(tmp_path):
+    # POR QUÉ (verificador de #1265, H5): con revisita de días, una ventana sin ninguna escena en ningún volcán es un
+    # catálogo caído o una búsqueda rota, no «no hubo nada»; el flujo no puede quedar verde.
+    res = C.correr(LectorFalso([]), [VOLCAN], "2026-12-01", "2026-12-09", base=tmp_path, ahora="2026-12-10T04:40:00Z")
+    assert res["fallas"] == 1 and "ninguna escena" in " ".join(res["mensajes"])
 
 
 def test_falla_de_busqueda_en_un_volcan_no_detiene_a_los_demas(tmp_path):

@@ -33,15 +33,17 @@ def clave_escena(id_escena: str) -> str:
 
     Landsat (LANDSAT_PRODUCT_ID): satélite, path y fecha de adquisición (no la fila WRS, el nivel L1TP/L1GT, la fecha
     de procesamiento ni la categoría). POR QUÉ sin fila: dos filas consecutivas de la misma órbita se solapan y, si la
-    caja del volcán cae en el solape, son la misma toma (Villarrica, filas 087 y 088 del path 232, 2026-11-19). Sentinel-2 L1C: misión, hora de inicio del datatake y tile (no la baseline Nxxxx
-    ni la hora de generación del producto).
+    caja del volcán cae en el solape, son la misma toma (Villarrica, filas 087 y 088 del path 232, 2026-11-19).
+    Sentinel-2 L1C: misión y hora de inicio del datatake (no la tesela, la baseline Nxxxx ni la hora de generación del
+    producto). POR QUÉ sin tesela: el registro es por volcán, y la misma toma leída desde otra tesela que también cubre
+    la caja es la misma observación (verificador de #1265, H4); gana la que cubre más.
     """
     m = _LANDSAT.match(id_escena)
     if m:
         return f"{m.group(1)}_{m.group(3)[:3]}_{m.group(4)}"
     m = _S2.match(id_escena)
     if m:
-        return f"{m.group(1)}_{m.group(2)}_{m.group(5)}"
+        return f"{m.group(1)}_{m.group(2)}"
     raise ValueError(f"identificador de escena no reconocido: {id_escena!r}")
 
 

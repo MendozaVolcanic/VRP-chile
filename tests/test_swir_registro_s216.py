@@ -47,7 +47,9 @@ def test_clave_de_escena_ignora_version_y_procesamiento():
     # Otra fecha, otro path/row u otro tile son otra escena
     assert R.clave_escena(L8_T1) != R.clave_escena("LC08_L1TP_233076_20261217_20261218_02_T1")
     assert R.clave_escena(L8_T1) != R.clave_escena("LC08_L1TP_232076_20261201_20261215_02_T1")
-    assert R.clave_escena(S2_N0511) != R.clave_escena(S2_N0511.replace("T19KFS", "T19KGS"))
+    # misma toma S2 leída desde otra tesela que también cubre la caja: es la misma escena (verificador de #1265, H4)
+    assert R.clave_escena(S2_N0511) == R.clave_escena(S2_N0511.replace("T19KFS", "T19KGS"))
+    assert R.clave_escena(S2_N0511) != R.clave_escena(S2_N0511.replace("S2B_", "S2A_"))
     assert R.clave_escena(L8_T1) != R.clave_escena(L8_T1.replace("LC08", "LC09"))
 
 
