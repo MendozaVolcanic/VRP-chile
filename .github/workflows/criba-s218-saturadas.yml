@@ -1,0 +1,78 @@
+name: "Criba S218, I04 saturadas en la historia V375 (solo lectura, TEMPORAL: rama s218-reproc-sat-criba, no se mergea)"
+
+# S218. Cuenta las pasadas VIIRS 375 de los 11 Tier A de la historia de la via con alguna muestra I04 saturada (bit 4 de
+# I04_quality_flags) dentro del recorte de 45 km, antes de reprocesarlas con enable_v375_saturadas_al_techo (#1279).
+# Solo lectura: lecturas parciales por HTTPS (no baja gránulos enteros), no escribe en data/, no commitea, no hace push.
+# Se dispara por push a esta rama (workflow_dispatch solo existe desde main). A43: "on" entre comillas. A71: SOLO
+# EARTHDATA_TOKEN; el script se detiene al primer 401 o 403.
+"on":
+  push:
+    branches: [s218-reproc-sat-criba]
+    paths:
+      - ".github/workflows/criba-s218-saturadas.yml"
+      - "experiments/_s218_reproc_sat/criba_config.json"
+
+concurrency:
+  group: criba-s218-saturadas
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      partes: ${{ steps.p.outputs.partes }}
+      lista: ${{ steps.p.outputs.lista }}
+      manifiesto: ${{ steps.p.outputs.manifiesto }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: p
+        run: |
+          python3 -c "import json; c = json.load(open('experiments/_s218_reproc_sat/criba_config.json')); print('partes=%d' % c['partes']); print('manifiesto=' + c['manifiesto']); print('lista=' + json.dumps(list(range(c['partes']))))" >> "$GITHUB_OUTPUT"
+  criba:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        parte: ${{ fromJson(needs.plan.outputs.lista) }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Token presente
+        env:
+          EARTHDATA_TOKEN: ${{ secrets.EARTHDATA_TOKEN }}
+        run: |
+          if [ -z "$EARTHDATA_TOKEN" ]; then echo "EARTHDATA_TOKEN vacio: no se corre (A71)"; exit 1; fi
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - name: Dependencias
+        run: |
+          pip install --upgrade pip -c constraints-produccion.txt
+          pip install earthaccess numpy h5py scipy pyyaml pyproj -c constraints-produccion.txt
+      - name: Criba
+        env:
+          EARTHDATA_TOKEN: ${{ secrets.EARTHDATA_TOKEN }}
+        timeout-minutes: 290
+        run: |
+          set -o pipefail
+          mkdir -p out
+          python experiments/_s218_reproc_sat/criba_saturadas.py --manifiesto "${{ needs.plan.outputs.manifiesto }}" \
+            --parte ${{ matrix.parte }} --partes ${{ needs.plan.outputs.partes }} --out out 2>&1 | tee out/criba_${{ matrix.parte }}.log
+      - name: Tachar el token en el log
+        if: always()
+        run: python scripts/tachar_secreto_log.py out/criba_${{ matrix.parte }}.log || true
+        env:
+          EARTHDATA_TOKEN: ${{ secrets.EARTHDATA_TOKEN }}
+      - name: Subir resultados
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: criba-${{ matrix.parte }}-intento-${{ github.run_attempt }}
+          path: out/
+          retention-days: 30
+          if-no-files-found: warn
