@@ -53,11 +53,13 @@ def ausencia(runs, ahora, alta=None):
                  % (json.dumps(runs), json.dumps(ahora), json.dumps(alta)))
 
 
-def corrida(creada, conclusion, evento="workflow_dispatch", estado="completed", nombre=NOMBRE_34, titulo=None):
+def corrida(creada, conclusion, evento="workflow_dispatch", estado="completed", nombre=NOMBRE_34, titulo=None,
+            rama="main"):
     titulo = nombre if titulo is None else titulo
     # `name` de la API es el título de la corrida (medido); el nombre del workflow lo pega el monitor
     return {"created_at": creada, "conclusion": conclusion, "event": evento, "status": estado, "name": titulo,
-            "display_title": titulo, "nombre_workflow": nombre, "html_url": "https://x/" + creada}
+            "display_title": titulo, "nombre_workflow": nombre, "head_branch": rama,
+            "html_url": "https://x/" + creada}
 
 
 PARCIAL = "Sombra de los 34 PARCIAL (despacho con volcan, medir o fechas: no cuenta como la corrida diaria)"
@@ -119,8 +121,26 @@ def test_otros_eventos_no_cuentan(evento):
 
 def test_la_programada_sigue_contando_aunque_no_traiga_titulo():
     """Las pruebas viejas (S169, S172) arman corridas `schedule` sin name ni display_title: siguen valiendo."""
-    r = {"created_at": "2026-12-10T11:01:18Z", "conclusion": "success", "event": "schedule", "status": "completed"}
+    r = {"created_at": "2026-12-10T11:01:18Z", "conclusion": "success", "event": "schedule", "status": "completed",
+         "head_branch": "main"}
     assert sombra([r], "2026-12-10T13:05:00Z")["accion"] == "ok"
+
+
+@pytest.mark.parametrize("evento", ["workflow_dispatch", "schedule"])
+@pytest.mark.parametrize("rama", ["loop/activo", "s217-monitor", "", None])
+def test_h1_solo_cuenta_la_corrida_de_main(evento, rama):
+    """Verificador de #1272, H1: listWorkflowRuns trae corridas de todas las ramas. Un despacho desde una rama sin el
+    run-name (loop/activo, una rama vieja) se titula con el nombre del workflow aunque sea parcial, y contaba como la
+    corrida diaria. La diaria corre en main: la de otra rama, o sin rama, no cuenta (ni verde ni pendiente)."""
+    otra = corrida("2026-12-10T11:01:18Z", "success", evento=evento, rama=rama)
+    vieja = corrida("2026-12-08T23:59:15Z", "success", evento="schedule")
+    for decidir in (sombra, ausencia):
+        assert decidir([otra, vieja], "2026-12-10T13:05:00Z")["accion"] == "alerta", (decidir, rama)
+    en_curso = corrida("2026-12-10T11:01:18Z", None, evento=evento, estado="in_progress", rama=rama)
+    assert sombra([en_curso, vieja], "2026-12-10T13:05:00Z")["accion"] == "alerta"
+    # control: la misma corrida en main cuenta
+    assert sombra([corrida("2026-12-10T11:01:18Z", "success", evento=evento), vieja],
+                  "2026-12-10T13:05:00Z")["accion"] == "ok"
 
 
 def test_despacho_completo_viejo_alerta():
@@ -206,7 +226,8 @@ def test_la_corrida_parcial_real_no_cuenta():
     """La corrida 48556327583 tal como la devolvió la API (name y display_title iguales, los dos el título parcial)."""
     titulo = "Sombra codigo MIROVA PARCIAL (despacho con volcan, medir o fechas: no cuenta como la corrida diaria)"
     r = {"created_at": "2026-12-10T13:20:00Z", "conclusion": "success", "event": "workflow_dispatch",
-         "status": "completed", "name": titulo, "display_title": titulo, "nombre_workflow": NOMBRE_11}
+         "status": "completed", "name": titulo, "display_title": titulo, "nombre_workflow": NOMBRE_11,
+         "head_branch": "main"}  # la real fue de s217-monitor; aquí, el peor caso: el mismo parcial desde main
     assert sombra([r], "2026-12-10T14:00:00Z")["accion"] == "alerta"
     r["display_title"] = r["name"] = NOMBRE_11
     assert sombra([r], "2026-12-10T14:00:00Z")["accion"] == "ok"

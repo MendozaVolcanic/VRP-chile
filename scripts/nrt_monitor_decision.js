@@ -68,10 +68,14 @@ function decidir(runs, ahoraMs, maxHoras) {
 // como `nombre_workflow`. Un despacho sin esos dos campos, o de otro evento (push, workflow_run...), no cuenta. Si
 // alguien cambia el `name` sin el `run-name`, los despachos dejan de contar y la alerta se ve: nunca un verde falso.
 // Prueba: tests/test_monitor_despacho_externo_s217.py.
+// Verificador de #1272 (H1): listWorkflowRuns trae corridas de todas las ramas, y un despacho desde una rama sin el
+// run-name (loop/activo, una vieja) se titula con el nombre del workflow aunque sea parcial. La corrida diaria es la
+// de main (el cron de GitHub corre en la rama por defecto y cron-job.org despacha `ref: main`): otra rama no cuenta.
+const RAMA_DIARIA = 'main';
 const SOMBRA_DESDE = '2026-11-03T15:00:00Z';
 
 function esCorridaDiaria(r) {
-  if (!r) return false;
+  if (!r || r.head_branch !== RAMA_DIARIA) return false;
   if (r.event === 'schedule') return true;
   return r.event === 'workflow_dispatch' && typeof r.nombre_workflow === 'string' && r.nombre_workflow !== '' &&
     r.display_title === r.nombre_workflow;
