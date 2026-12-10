@@ -569,6 +569,21 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
 
 ## 6. Bitácora (la más nueva arriba; una entrada por vuelta)
 
+### 2026-12-10 20:20 UTC (S217): main v1.234 (17 PR); capa SWIR publicada; acta r14 aprobada y arreglada; licencias AGPL y CC BY; causa de Chillán 113 MW: I04 saturada
+
+- Mergeados: #1261 a #1265 (capa SWIR), #1268 (D37), #1269, #1270, #1271 (tablero), #1272 (vigilante de sombras;
+  #1266 y #1267 cerrados solos), #1273, #1274 (acta r14), #1275, #1277, #1276 (licencias; #1167 cerrado). Cada uno con
+  verificador limpio Sonnet effort high y sus cambios hechos.
+- Ronda 14 de Codex (frente AB, base 1abad50c9): 12 hallazgos, 0 falsos, 4 cerrados por #1273; acta aprobada con
+  «el cirro cuenta como nube».
+- Chillán 2026-12-03 19:42 V375: MIROVA 113,55 MW, nosotros 43,66: dos I04 saturadas que el L1B de NASA guarda como
+  cuenta calibrada (~357 K) y no en el techo (4,65933); con el techo 116,74. #1279 lo corrige (en verificación al
+  cerrar). Barrido de 14 días: sin sesgo (mediana ~1,00); los únicos casos bajos son los saturados.
+- Reproceso del día de VIIRS de los 11 Tier A del 26-nov al 2-dic: #1278 (+366 records, 0 previos cambiados), en merge
+  al cerrar.
+- C: bajó a 3,7 GB por el pagefile (presión de memoria); recuperó a 15 GB tras archivar S215, S216 y capa-swir.
+- Cierre con trabajo en curso (#1278 y verificador de #1279). Bloque: `tasks/BLOQUE_ARRANQUE_S218.md`.
+
 ### 2026-12-09 23:40 UTC (S216): main v1.216 (20 PR: #1238 a #1257 menos #1235); actas r12 y r13 aprobadas; día de VIIRS y decisión 6 encendidos; San Pedro reemplazado; cron-job.org cada hora; capa SWIR en sesión lateral
 
 - Mergeados: #1238 a #1241 (vigentes de Codex), #1242 acta r12, #1244, #1245, #1246, #1247 (arreglos r12), #1243
