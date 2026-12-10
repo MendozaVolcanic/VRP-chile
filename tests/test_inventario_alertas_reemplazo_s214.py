@@ -462,6 +462,42 @@ def test_r12fz112_antes_con_esquema_invalido_en_git_es_error(tmp_path):
                      "--explicaciones", _explicaciones(tmp_path, [])]) == 2
 
 
+# R13FAA-107 (ronda 13 de Codex, decisión 2 del acta aprobada por Nicolás el 2026-12-09; completa la decisión 1 de la
+# ronda 12): un archivo idéntico en el antes y en el después se saltaba sin leerlo, así que dos copias iguales e
+# inválidas daban «0 archivos cambiados, 0 pérdidas» con salida 0. El acta de r12 pedía salida 2 «incluido el de antes y
+# después inválidos»: el inventario no pudo mirar ese archivo. Un idéntico válido sigue sin contar como cambiado.
+
+@pytest.mark.parametrize("caso", sorted(ESQUEMAS_INVALIDOS))
+def test_r13faa107_antes_y_despues_identicos_e_invalidos_es_error(tmp_path, caso, capsys):
+    antes, desp = tmp_path / "antes", tmp_path / "despues"
+    _escribir(antes, CARPETA, f"{VOL}.json", ESQUEMAS_INVALIDOS[caso])
+    _escribir(desp, CARPETA, f"{VOL}.json", ESQUEMAS_INVALIDOS[caso])
+    assert (antes / CARPETA / f"{VOL}.json").read_bytes() == (desp / CARPETA / f"{VOL}.json").read_bytes()
+    assert _main_dirs(tmp_path, antes, desp) == 2
+    assert "no pude" in capsys.readouterr().out
+
+
+def test_r13faa107_identicos_e_invalidos_en_git_es_error(tmp_path):
+    repo = tmp_path / "repo"
+    _escribir(repo, CARPETA, f"{VOL}.json", ESQUEMAS_INVALIDOS["json_roto"])
+    g = lambda *a: subprocess.run(["git", "-C", str(repo), *a], check=True, capture_output=True)
+    g("init", "-q")
+    g("add", "-A")
+    g("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "antes")
+    assert inv.main(["--antes", "HEAD", "--repo", str(repo), "--despues-dir", str(repo), "--carpeta", CARPETA,
+                     "--explicaciones", _explicaciones(tmp_path, [])]) == 2
+
+
+def test_r13faa107_control_identico_valido_no_cuenta_como_cambiado(tmp_path):
+    antes = _arbol(tmp_path / "antes", [QUIETO, ANTES])
+    desp = _arbol(tmp_path / "despues", [QUIETO, ANTES])
+    salida = tmp_path / "inv.json"
+    rc = inv.main(["--antes-dir", str(antes), "--despues-dir", str(desp), "--carpeta", CARPETA,
+                   "--explicaciones", _explicaciones(tmp_path, []), "--salida", str(salida)])
+    res = json.loads(salida.read_text(encoding="utf-8"))
+    assert rc == 0 and res["archivos_cambiados"] == 0 and res["perdidas"] == [] and res["nuevas"] == [], res
+
+
 def test_r12fz112_archivo_listado_en_git_que_no_se_puede_leer_es_error(tmp_path, monkeypatch):
     """Si git lista el archivo en la referencia y `git show` falla, no es un archivo nuevo."""
     repo = tmp_path / "repo"

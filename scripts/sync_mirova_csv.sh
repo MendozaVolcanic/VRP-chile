@@ -13,8 +13,9 @@
 # Qué se baja y cómo se regenera no cambia respecto del workflow anterior (mismas URL, mismas
 # defensas del OCR, mismo comando de rebuild). S216: el rebuild corre cuando cambió el consolidado o el OCR.
 #
-# Escribe en $GITHUB_OUTPUT (si existe): changed, ocr_changed, ocr_bad.
-# Sale en rojo sólo si no se pudo bajar el consolidado (igual que antes, con `set -e`).
+# Escribe en $GITHUB_OUTPUT (si existe): changed, ocr_changed, ocr_bad, reintento, rebuild_fallo.
+# Sale en rojo sólo si no se pudo bajar el consolidado (igual que antes, con `set -e`); un rebuild que falla sale
+# en rojo en el último paso del workflow (rebuild_fallo, S216 R13FAA-108).
 set -eu
 
 salida() { echo "$1" >> "${GITHUB_OUTPUT:-/dev/null}"; }
@@ -97,7 +98,17 @@ salida "ocr_bad=$bad"
 # tablero seguía con la referencia vieja hasta el siguiente cambio del consolidado (3 de 72 commits del OCR desde el
 # 1-nov, 0,84 h de mediana de rezago, medido por el verificador). Un OCR inválido deja ocr_changed=false y no entra.
 # Prueba: tests/test_sync_mirova_ocr_regenera_s216.py.
-if [ "$changed" = true ] || [ "$ocr_changed" = true ]; then
+#
+# S216 (R13FAA-108, decisión 3 del acta de la ronda 13 de Codex): un rebuild que falla ya no queda en un WARN. Antes el
+# script salía 0, el workflow commiteaba el CSV nuevo con el JSON viejo de ese volcán y el sync siguiente, con los CSV
+# iguales, no regeneraba: el tablero mostraba la referencia de MIROVA atrasada sin aviso hasta el siguiente cambio del
+# consolidado. Ahora los demás volcanes se regeneran y se commitean igual (el script sigue saliendo 0), rebuild_fallo=true
+# deja la corrida en rojo en el último paso (como ocr_bad), y PENDIENTE guarda los volcanes que fallaron: mientras exista,
+# el sync siguiente regenera aunque los CSV no cambien (reintento=true) y la quita cuando todos salen bien.
+PENDIENTE=data/mirova/.rebuild_pendiente
+reintento=false; fallaron=""
+[ -f "$PENDIENTE" ] && reintento=true
+if [ "$changed" = true ] || [ "$ocr_changed" = true ] || [ "$reintento" = true ]; then
   for entry in \
     "PuyehueCordonCaulle|Puyehue-Cordon Caulle" \
     "Villarrica|Villarrica" \
@@ -118,7 +129,14 @@ if [ "$changed" = true ] || [ "$ocr_changed" = true ]; then
       "$stem" "$csvname" \
       --source latest_consolidado.csv \
       --ocr data/mirova_reference/mirova_v1_snapshot/registro_vrp_ocr.csv \
-      || echo "  WARN: rebuild $stem failed (continuing)"
+      || { echo "::error::falló el rebuild de data/mirova/${stem}.json (sigo con los demás; queda en $PENDIENTE)"; fallaron="$fallaron $stem"; }
   done
+  if [ -n "$fallaron" ]; then
+    mkdir -p "$(dirname "$PENDIENTE")"; echo "$fallaron" > "$PENDIENTE"
+  else
+    rm -f "$PENDIENTE"
+  fi
 fi
+salida "reintento=$reintento"
+salida "rebuild_fallo=$([ -n "$fallaron" ] && echo true || echo false)"
 exit 0
