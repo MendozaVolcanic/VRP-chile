@@ -780,7 +780,7 @@ function renderDetail() {
     const map = L.map("hotspot-map", { zoomControl: true }).setView([v.lat, v.lon], 12);
 
     L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
-      attribution: "Esri World Imagery", maxZoom: 18,
+      attribution: 'Powered by <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a> | Sources: Esri, Vantor, Earthstar Geographics, and the GIS User Community', maxZoom: 18,
     }).addTo(map);
 
     // Search radius circle
@@ -1204,7 +1204,7 @@ function buildOverviewMap() {
   if (!overviewMap) {
     overviewMap = L.map("overview-map", { zoomControl: true }).setView([-33.5, -70.5], 4);
     L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
-      attribution: "Esri", maxZoom: 18,
+      attribution: 'Powered by <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a> | Sources: Esri, Vantor, Earthstar Geographics, and the GIS User Community', maxZoom: 18,
     }).addTo(overviewMap);
   }
 

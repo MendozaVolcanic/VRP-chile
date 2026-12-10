@@ -4051,7 +4051,7 @@ function renderDetail() {
     window._mapRefs = { map, markers: markersByKey };
 
     L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
-      attribution: "Esri World Imagery", maxZoom: 18,
+      attribution: 'Powered by <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a> | Sources: Esri, Vantor, Earthstar Geographics, and the GIS User Community', maxZoom: 18,
     }).addTo(map);
 
     // S193: cuerpos de agua (JRC, ocurrencia de 50 % o más), bajo los píxeles medidos y los marcadores, encendidos por
@@ -5751,7 +5751,7 @@ function buildOverviewMap() {
       maxBoundsViscosity: 1.0,
     }).setView([-33.5, -70.5], 4);
     L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
-      attribution: "Esri", maxZoom: 18, noWrap: true,
+      attribution: 'Powered by <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a> | Sources: Esri, Vantor, Earthstar Geographics, and the GIS User Community', maxZoom: 18, noWrap: true,
     }).addTo(overviewMap);
     overviewHotspotGroup = L.layerGroup().addTo(overviewMap);
   }
