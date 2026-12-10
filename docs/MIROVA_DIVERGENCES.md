@@ -3931,7 +3931,7 @@ va a Nicolás el mismo día.
 
 **Qué es, en lenguaje de geólogo.** Un foco de lava muy caliente (un domo o una colada recién emitida) puede llenar
 el canal de 3,74 µm de VIIRS (I4, 375 m): el detector llega a su cuenta máxima y la radiancia real queda sin medir;
-sólo se sabe que es al menos la del techo del sensor. Lo que importa para la potencia es la radiancia en exceso sobre
+sólo se sabe que es al menos la que el detector alcanzó a contar. Lo que importa para la potencia es la radiancia en exceso sobre
 el fondo, y a cenit alto un píxel mide hasta 9 veces el de nadir, así que una sola muestra saturada pesa decenas de MW.
 Si esa muestra entra con menos radiancia que el techo, la VRP sale baja justo en los episodios más energéticos.
 
@@ -3960,7 +3960,13 @@ contar en la media diagonal de la caja C13 del cráter (3,447 km) y no a 0,75 km
 la saturada a 0,83 a 0,90 km; el record agrega `px_saturados_al_techo` y `px_saturados_radio_km`. Sin el flag, la vía
 es bit a bit la de antes. Prueba: `tests/test_v375_saturadas_al_techo_s217.py`.
 
-**Límites.** El techo es una cota inferior: la radiancia real del foco saturado no se midió. VIIRS 750 (M13) usa el
+**Límites.** El techo no es una cota inferior ni una medición (corregido en S218: la auditoría de lectura, hallazgo
+F2-204, confirmado por un verificador limpio en `D:\vrp-trabajo\temporales\s218\verif_lectura\v2\INFORME.md`). La
+única cota segura es la radiancia del archivo, lo que el detector alcanzó a contar. El techo es el valor con que el SDR
+de NOAA marca la muestra saturada y se usa porque reproduce la cifra de MIROVA, que es la vara de producción (A115).
+Una estimación independiente da menos: con M13, que no satura, el producto de fuego de NASA estima 27,6 a 53,5 MW por
+vista para Chillán 2026-12-03 19:42, contra 116,74 con el techo (otra magnitud, FRP, y otro tamaño de píxel: es una
+indicación, no un árbitro). Qué cifra publicar en las pasadas saturadas es una decisión abierta de Nicolás. VIIRS 750 (M13) usa el
 mismo lector y podría tener el mismo defecto, pero no saturó en ninguno de los 989 records V750 de la vía que traen la
 marca, y su techo es otro (Reported Range 605,77): no se cambia. MODIS no tiene este defecto: la saturación de la banda
 22 es un DN de bandera (65533) y el lector cae a la banda 21 (la doble saturación es D24). La historia publicada se
