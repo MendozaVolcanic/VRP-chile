@@ -13,6 +13,9 @@ description: >
   Barrido del piso de la zona A del laboratorio, brazo de control (s = 5,0, piso 0,003; S196).
 
 thresholds:
+  # S217: la via de produccion lleva las I04 saturadas al techo del sensor; este perfil no (solo mirova_equivalent lo
+  # enciende, A118). Lo vigila tests/test_v375_saturadas_al_techo_s217.py.
+  enable_v375_saturadas_al_techo: false
   enable_lab_zona_a: true
 
 paths:

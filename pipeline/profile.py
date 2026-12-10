@@ -940,6 +940,13 @@ ENABLE_V375_CODIGO_MIROVA: bool = bool(_t.get("enable_v375_codigo_mirova", False
 # el vent, bit a bit como antes. Lo que el tablero rotula «del cráter» sigue midiendo desde el cráter. La lee pipeline/mirova_v750_codigo.py (calcular_vrp_granulo). En `_t`.
 ENABLE_VIA_CLASE_DESDE_CENTRO_GRILLA: bool = bool(_t.get("enable_via_clase_desde_centro_grilla", False))
 
+# S217: las muestras I04 saturadas de VIIRS 375 entran a la vía con el techo del sensor (4,65933 W m-2 sr-1 um-1, Tabla
+# C.3 del VIIRS L1B UserGuide). POR QUÉ: el L1B de NASA guarda la cuenta saturada calibrada (unos 357 K) y no el techo
+# (diagnóstico S217, run 48615999496); con ese valor Chillán 2026-12-03 19:42 dio 43,66 MW contra 113,55 de MIROVA, y con
+# el techo 116,74. Nicolás autorizó corregirlo (A45, 2026-12-10, tag pre-s217-saturacion-v375). Con False la vía es bit a
+# bit la de antes. La lee pipeline/mirova_v750_codigo.py (calcular_vrp_granulo); sólo VIIRS 375. En `_t`.
+ENABLE_V375_SATURADAS_AL_TECHO: bool = bool(_t.get("enable_v375_saturadas_al_techo", False))
+
 # --- Sensor activation ---
 _s = _cfg["sensors"]
 SENSOR_MODIS: bool = bool(_s.get("modis", True))

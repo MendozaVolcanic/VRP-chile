@@ -47,6 +47,9 @@ description: >
   extensión MEJ-5 (zona A más sensible) encendida con s = 3 y piso 0,0025 (S203, paso 4).
 
 thresholds:
+  # S217: la via de produccion lleva las I04 saturadas al techo del sensor; este perfil no (solo mirova_equivalent lo
+  # enciende, A118). Lo vigila tests/test_v375_saturadas_al_techo_s217.py.
+  enable_v375_saturadas_al_techo: false
   # S203 (paso 4 del plan S190; decisión de Nicolás del 2026-11-27, «sigue con lo que recomiendes», tras ver el
   # ELEGIDO de la calibración): encendida. Texto anterior: «apagada y no ausente: la zona A existe para que el paso 3
   # elija su umbral sobre negativos limpios. Encenderla antes de que la vía la implemente es un error al cargar el

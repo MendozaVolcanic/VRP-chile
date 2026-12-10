@@ -1,0 +1,55 @@
+DIAGNÓSTICO DIRECTO S217: muestras I04 saturadas en el L1B de NASA (VIIRS 375, NOAA-21, Nevados de Chillán)
+==========================================================================================================
+
+Corrida: GitHub Actions run 48615999496 (workflow temporal probe-s217-saturacion-v375.yml, rama
+s217-saturacion-v375, commit 66d37b38c, sólo lectura, sólo EARTHDATA_TOKEN). Script:
+experiments/_s217_saturacion_v375/diagnostico_l1b.py. Salida cruda: diagnostico.json y diagnostico.log en
+D:\vrp-trabajo\temporales\s217\saturacion\art\s217-diagnostico\ (recortes npz de ±47 km en recortes\).
+
+Gránulos leídos (los mismos que usó el record publicado):
+  VJ202IMG.A2026337.1942.021.2026338000554.nc      (Standard, 2026-12-03 19:42, cenit del sensor 68,65°)
+  VJ202IMG_NRT.A2026343.1930.021.2026343213759.nc  (NRT,      2026-12-09 19:30, cenit 62,6°)
+  Algoritmo NPP_PR02 v3.0.0, PGE 3.0.34, colección 021 en los dos.
+
+1. Atributos de I04 en el archivo (iguales en los dos)
+   dtype uint16; scale_factor 6.104353815317154e-05; add_offset 0.0016703000292181969; valid_max 65527;
+   _FillValue 65535; flag_values 65532 65533 65534 (Missing_EV, Bowtie_Deleted, Cal_Fail).
+   I04_quality_flags: flag_masks 1 2 4 8 256 ... ; 4 = Saturation.
+   I04_brightness_temperature_lut: 65536 valores, valid_max 360,998 K.
+   => La radiancia más alta que el archivo PUEDE guardar en I04 es 65527 x 6,1044e-5 + 0,00167 = 4,0017 W m-2 sr-1 um-1
+      (unos 362 K con la Planck de la vía). El «Reported Range» de I4 que la Tabla C.3 del UserGuide da como valor de
+      las saturadas, 4,65933, no cabe en esa codificación.
+
+2. Las muestras saturadas (bit 4 encendido) sobre el cráter
+   2026-12-03 19:42 (3 saturadas en todo el gránulo; 2 a menos de 3 km del cráter):
+     fila 4076 col 66, 0,622 km: DN 56156, QF 4 (sólo Saturation), radiancia del lector 3,429631, BT vía 357,42 K
+                                 (LUT del archivo 355,79 K)
+     fila 4059 col 66, 0,664 km: DN 56580, QF 4, radiancia 3,455514, BT vía 357,67 K (LUT 356,04 K)
+   2026-12-09 19:30 (2 saturadas en todo el gránulo, las dos sobre el cráter):
+     fila 3529 col 481, 0,346 km: DN 55800, QF 4, radiancia 3,407900, BT 357,21 K (LUT 355,58 K)
+     fila 3514 col 483, 0,478 km: DN 56264, QF 4, radiancia 3,436224, BT 357,48 K (LUT 355,86 K)
+   Ninguna saturada lleva DN de bandera ni 65527: 0 de 5 en NaN, 0 píxeles con DN 65527 en los dos gránulos.
+
+3. Mecanismo
+   El L1B de NASA NO guarda la muestra saturada en el techo del sensor ni con un valor especial. Guarda la radiancia
+   calibrada de la cuenta saturada (DN 55800 a 56580, distinta en cada muestra: 3,41 a 3,46 W, 357,2 a 357,7 K) y
+   enciende el bit 4. Es un número finito y válido (DN < valid_max), así que nuestro lector, que sigue las reglas del
+   archivo (DN * escala + offset; NaN sólo sobre valid_max), lo entrega tal cual. No lo interpola, no lo enmascara y
+   el kernel no lo rellena: entra a la vía con un 26 % menos de radiancia que el techo (3,43 contra 4,659), y como el
+   exceso sobre el fondo de una muestra saturada a cenit alto pesa decenas de MW, la VRP cae de ~113 a 43,66 MW.
+   El SDR de NOAA, en cambio, guarda la saturada en el máximo de su codificación (DN 65527 = 4,651 W, 367 K;
+   D:\vrp-trabajo\temporales\s217\chillan113\saturacion_por_pasada_salida.txt), que es el «Reported Range» de I4
+   (4,65933, Tabla C.3 del VIIRS L1B UserGuide, Aug 2021, pág. 42) cuantizado. La propia guía de NASA dice que la
+   radiancia saturada «is set to Reported Range value» (Tabla C.2, nota 1, pág. 41); el archivo v3.0.0 no lo hace.
+   El comentario S190 (F1V-101) de pipeline/mirova_v750_codigo.py («el L1B la deja en el techo») era falso.
+   Lo que el ajuste indirecto de chillan113 estimó (3,5 a 3,6 W, ~358 K) queda confirmado: 3,43 a 3,46 W, 357,4 a 357,7 K.
+
+4. Efecto, con la vía de main sobre el recorte real de ±47 km (reproduce el record publicado al milésimo)
+   2026-12-03 19:42: sin tocar 43,663 MW, 9 px (= publicado); saturadas a 4,0017 (techo del uint16): 73,042 MW, 14 px;
+                     a 4,651 (SDR): 116,521 MW, 21 px; a 4,65933 (Tabla C.3): 116,736 MW, 21 px. MIROVA 113,55.
+   2026-12-09 19:30: sin tocar 4,597 MW, 1 px (= publicado); a 4,65933: 32,303 MW, 6 px. MIROVA 31,57.
+   (El SDR completo dio 113,2 y 25,04: el resto de las muestras difiere un poco entre SDR y L1B.)
+
+5. Qué no se pudo ver aquí
+   - Si MIROVA lee el SDR de NOAA o el L1B de NASA, y qué hace con el bit: SIN DATO (sus .m no publican el lector).
+   - Por qué NASA v3.0.0 no aplica su propia regla de la Tabla C.2: SIN DATO.

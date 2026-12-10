@@ -49,7 +49,15 @@
 #                 cada píxel trae dist_clase_km y el record dice origen_dist_clase (y su lugar, origen_clase_lat/lon). final_hotspot_dist_km,
 #                 hotspot_dist_km y el dist_km de cada píxel siguen midiendo desde el cráter. Sólo en volcanes con
 #                 inner_radius_km; la caja de detección sigue en el cráter.
-# Limitaciones  : S216: el origen de la clase cumbre o lejana, (X0, Y0), es la mejor aproximación medida al centro de
+#                 I04 saturada al techo (S217; A45 de Nicolás, 2026-12-10, tag pre-s217-saturacion-v375): con
+#                 enable_v375_saturadas_al_techo (producción lo enciende) las muestras I04 con el bit Saturation entran
+#                 con 4,65933 W m-2 sr-1 um-1 (Reported Range de I4, Tabla C.3 del VIIRS L1B UserGuide) y no con la
+#                 cuenta saturada calibrada que guarda el L1B de NASA (unos 357 K); px_saturados_crater cubre la caja C13
+#                 (media diagonal 3,447 km) y el record dice px_saturados_al_techo y px_saturados_radio_km (sólo con quality_flags;
+#                 sin la marca el record es el del flag apagado). Sólo VIIRS 375.
+# Limitaciones  : S217: el techo es una cota inferior de la radiancia real del foco saturado (el sensor no la midió);
+#                 qué hace MIROVA con la saturada no está en su código publicado: el techo es lo que reproduce su cifra
+#                 (Chillán 2026-12-03 19:42: 116,74 MW contra 113,55; 2026-12-09 19:30: 32,30 contra 31,57). S216: el origen de la clase cumbre o lejana, (X0, Y0), es la mejor aproximación medida al centro de
 #                 MIROVA, no demostrada en su código: los .m del OSF no clasifican cumbre o lejana; contra su tabla, en
 #                 las pasadas cuya publicación cambia, acierta 8 de 8, el centro del KMZ 7 de 8 y el vent 0 de 8
 #                 (experiments/_s214_acta6/INFORME.md), y el del KMZ reproduce mejor su Distancia_km en 9 de 11 volcanes.
@@ -139,8 +147,22 @@ MIN_PX_TRIANGULAR = 3
 FLAG_MIN_DN = 65528
 # Bit de saturación de <banda>_quality_flags del L1B de VIIRS: «bit value» 4 de la Tabla C.1 del UserGuide (transcrita
 # en docs/F28_SATURATION_INVESTIGATION.md), el mismo SAT_BIT_MASK = 0b100 que lee la guardia K
-# (process_viirs.py, process_viirs_mod.py). Sólo diagnóstico: la vía no enmascara el píxel saturado.
+# (process_viirs.py, process_viirs_mod.py). La vía no enmascara el píxel saturado; desde S217, con
+# enable_v375_saturadas_al_techo, en VIIRS 375 lo lleva al techo (TECHO_I04_W, saturadas_al_techo).
 BIT_SATURACION_VIIRS = 0b100
+# S217: radiancia (W m-2 sr-1 um-1) con que entra a la vía una muestra I04 saturada, con enable_v375_saturadas_al_techo.
+# Fuente: VIIRS L1B UserGuide (NASA VCST, Aug 2021, documentacion/VIIRS_L1B_UserGuide_Aug2021.pdf), Tabla C.3
+# «Out-of-range thresholds», pág. 42: «Reported Range» de I4 = 4.65933 (umbral de rango, no un valor de saturación); la
+# Tabla C.1, pág. 40, da el bit 4 «Saturation» de las bandas I y M. La frase «the pixel radiance is set to 'Reported
+# Range' value» es de la Tabla C.2 (Day-Night Band, pág. 41), no de I y M (verificador de #1279, H1): para I04 es
+# inferencia, respaldada por el SDR de NOAA (saturada en 4,651) y por MIROVA (116,74 contra 113,55 MW y 32,30 contra
+# 31,57). Equivale a unos 367 K con la Planck de la vía. POR QUÉ no el valor del archivo: el diagnóstico S217 (run 48615999496,
+# experiments/_s217_saturacion_v375/diagnostico_l1b.py) midió que el L1B de NASA (NPP_PR02 v3.0.0) no aplica esa regla:
+# guarda la radiancia calibrada de la cuenta saturada, 3,41 a 3,46 (unos 357 K, distinta en cada muestra), y su
+# codificación uint16 ni siquiera llega al techo (65527 x 6,104e-5 + 0,00167 = 4,0017). El SDR de NOAA sí guarda la
+# saturada en el máximo de su escala (4,651, la misma cifra cuantizada; S217 chillan113). No es un valor de MIROVA: su
+# código publicado no trata la saturación (MIROVA_VIIRS750_hotspot_detection.m:148-154); es el techo del sensor.
+TECHO_I04_W = 4.65933
 # Bit «Bowtie_Deleted» de <banda>_quality_flags (Tabla C.1 del UserGuide VIIRS L1B Aug 2021: bit value 256). Se lee el
 # bit y no el DN de bandera porque M13 no lo codifica como 65533: en VJ202MOD_NRT v2.1 los píxeles bow-tie de M13 traen
 # DN 327678 (probe S192, run 44818788733), mientras I04, I05 y M15 traen 65533 como dice el UserGuide (págs. 21 y 23).
@@ -353,6 +375,26 @@ def _clase_desde_centro_grilla():
     """El flag enable_via_clase_desde_centro_grilla del perfil activo (S216; producción lo enciende)."""
     from . import profile as _perfil
     return bool(getattr(_perfil, "ENABLE_VIA_CLASE_DESDE_CENTRO_GRILLA", False))
+
+
+def _saturadas_al_techo_activo():
+    """El flag enable_v375_saturadas_al_techo del perfil activo (S217; producción lo enciende)."""
+    from . import profile as _perfil
+    return bool(getattr(_perfil, "ENABLE_V375_SATURADAS_AL_TECHO", False))
+
+
+def saturadas_al_techo(rad_mir, saturado, techo=TECHO_I04_W):
+    """(copia de rad_mir con las muestras saturadas en el techo, cuántas cambiaron).
+
+    POR QUÉ (S217): un foco de lava satura la I4; la radiancia real es MAYOR que lo que el sensor pudo contar, y el L1B de
+    NASA guarda una cifra por debajo del techo (ver TECHO_I04_W). Llevarla al techo es lo que hacen el SDR de NOAA y la
+    regla escrita de NASA, y es lo único que reproduce la cifra de MIROVA (Chillán 2026-12-03 19:42: 43,66 MW con el valor
+    del archivo, 116,74 con el techo, MIROVA 113,55). Sigue siendo una cota inferior: la radiancia real del foco no se
+    midió. Sólo las muestras con radiancia finita: una bandera (Bowtie_Deleted, Missing_EV) es NaN y no se inventa."""
+    rad = np.array(rad_mir, dtype=float, copy=True)
+    m = np.asarray(saturado, bool) & np.isfinite(rad)
+    rad[m] = techo
+    return rad, int(m.sum())
 
 
 def latlon_de(grilla, fila, col):
@@ -1064,6 +1106,10 @@ def leer_radiancia_l1b(ruta, bandas=("M13", "M15")):
         # la máscara del bit para la banda MIR (la primera pedida); la radiancia no cambia. Sin el dataset, no hay
         # clave y la marca queda sin dato. Un dataset que no es entero (no ocurre en el L1B de NASA) tampoco da clave:
         # un diagnóstico no puede tumbar una pasada que la detección sí procesa (verificador S191).
+        # ⚠️ S217 (diagnóstico directo, run 48615999496): «el L1B la deja en el techo» es FALSO para I04. El L1B de NASA
+        # guarda la radiancia calibrada de la cuenta saturada (3,41 a 3,46 W, unos 357 K), bajo el techo de 4,65933. La
+        # máscara ya no es sólo diagnóstico en VIIRS 375: con enable_v375_saturadas_al_techo, calcular_vrp_granulo lleva
+        # esas muestras al techo (saturadas_al_techo). Este lector no cambia.
         qf = obs.get(f"{bandas[0]}_quality_flags")
         if qf is not None:
             try:
@@ -1118,7 +1164,7 @@ def leer_geo_l1b(ruta):
     return lat, lon, ang
 
 
-def dato_faltante_crater(rad, lat, lon, b_mir, b_tir, vent_lat, vent_lon, paso_m, ventana=None):
+def dato_faltante_crater(rad, lat, lon, b_mir, b_tir, vent_lat, vent_lon, paso_m, ventana=None, radio_saturados_km=None):
     """Marcas de dato faltante sobre el cráter, medidas en los píxeles del gránulo ANTES de interpolar. Sólo diagnóstico.
 
     POR QUÉ (S190, F1M-101, F1M-108, F1V-104, F1V-101). En el volcán, la noche más caliente es justo la que puede dejar
@@ -1146,6 +1192,10 @@ def dato_faltante_crater(rad, lat, lon, b_mir, b_tir, vent_lat, vent_lon, paso_m
     - px_saturados_crater: lo mismo con el bit de saturación de quality_flags de la banda MIR (VIIRS). None si el
       lector no lo trae: siempre en MODIS, donde la saturación es un DN que el lector ya deja en NaN (B22 cae a B21, y si
       las dos saturan cuenta en px_mir_invalido_crater), y en un L1B sin quality_flags. None es «no medido», no cero.
+      radio_saturados_km (S217): si se da, la saturación se cuenta a menos de ese radio y no a CELDAS_DATO_CRATER
+      celdas. POR QUÉ: en VIIRS 375 la vía detecta en la caja C13 del cráter (13 x 375 m de lado); a 0,75 km el marcador
+      no vio tres noches de Chillán cuya muestra saturada estaba a 0,83 a 0,90 km (SDR de NOAA, S217 chillan113), dentro
+      de la caja. calcular_vrp_granulo pasa la media diagonal de la caja (3,447 km) con enable_v375_saturadas_al_techo.
 
     ventana: (slice de filas, slice de columnas) donde mirar; calcular_vrp_granulo pasa la caja de los píxeles del
     recorte de 45 km. POR QUÉ: en un gránulo VIIRS 375 entero (6464 × 6400) medir sobre todo multiplica el tiempo y la
@@ -1169,9 +1219,12 @@ def dato_faltante_crater(rad, lat, lon, b_mir, b_tir, vent_lat, vent_lon, paso_m
     bt_m, bt_t = rad.get("bowtie_mir"), rad.get("bowtie_tir")
     btm = np.zeros(mir_ok.shape, bool) if bt_m is None else np.asarray(bt_m, bool)[v]
     btt = np.zeros(tir_ok.shape, bool) if bt_t is None else np.asarray(bt_t, bool)[v]
+    cerca_sat = cerca
+    if radio_saturados_km is not None:
+        cerca_sat = (_haversine(lat, lon, vent_lat, vent_lon) < float(radio_saturados_km)) & np.isfinite(lat) & np.isfinite(lon)
     return {"crater_sin_posicion": not crater_cubierto(lat, lon, vent_lat, vent_lon),
             "px_mir_invalido_crater": int((cerca & invalido).sum()),
-            "px_saturados_crater": None if sat is None else int((cerca & np.asarray(sat, bool)[v]).sum()),
+            "px_saturados_crater": None if sat is None else int((cerca_sat & np.asarray(sat, bool)[v]).sum()),
             "px_bowtie_crater": None if bt_m is None and bt_t is None else int((cerca & (btm | btt)).sum()),
             "px_mir_hueco_crater": int((cerca & ~mir_ok & ~btm).sum()),
             "px_tir_hueco_crater": int((cerca & ~tir_ok & ~btt).sum())}
@@ -1222,6 +1275,19 @@ def calcular_vrp_granulo(rad, lat, lon, angulos, nombre_volcan, vent_lat, vent_l
         dayflag = 0 if geom["solar_zenith"] > 90 else 1
         sg = sunglint_deg(geom["sensor_zenith"], geom["solar_zenith"], geom["sensor_azimuth"], geom["solar_azimuth"])
     b_mir, b_tir = cfg["bandas"]
+    # POR QUÉ (S217; A45 de Nicolás del 2026-12-10, tag pre-s217-saturacion-v375): una muestra I4 saturada vio un foco
+    # más caliente de lo que el sensor puede contar, y el L1B de NASA la guarda bajo el techo (TECHO_I04_W). Con
+    # enable_v375_saturadas_al_techo entra al remuestreo con el techo, como en el SDR de NOAA y como la ve MIROVA en la
+    # práctica. Sólo VIIRS 375: M13 no saturó en ninguno de los 989 records V750 medidos de la vía (S217) y su techo es
+    # otro; en MODIS la saturación de B22 ya cae a B21 en el lector. Sin la marca (L1B sin quality_flags) no se toca.
+    # Sin la máscara (un L1B sin quality_flags, las grillas sintéticas de las pruebas) no hay nada que llevar al techo ni
+    # que contar: el record es bit a bit el del flag apagado, sin las claves nuevas (no medido, como px_saturados_crater).
+    sat_techo = familia == "VIIRS375" and _saturadas_al_techo_activo() and rad.get("saturado_mir") is not None
+    n_al_techo = None
+    if sat_techo:
+        rad = dict(rad)
+        rad[b_mir], _ = saturadas_al_techo(rad[b_mir], rad["saturado_mir"])
+        n_al_techo = int((sel & np.asarray(rad["saturado_mir"], bool) & np.isfinite(rad[b_mir])).sum())
     # POR QUÉ (S192, run 44768057665): el filtro de arriba cuenta píxeles con POSICIÓN, pero remuestrear_grilla
     # interpola sólo los que además tienen RADIANCIA. La geolocalización sale de la órbita y la actitud y existe
     # siempre; la radiancia puede faltar en escaneos enteros. En MOD021KM.A2026213.0300 los 81 primeros escaneos
@@ -1277,8 +1343,15 @@ def calcular_vrp_granulo(rad, lat, lon, angulos, nombre_volcan, vent_lat, vent_l
                                       "celdas_sin_dato": int(np.isnan(m13g).sum())})
     filas, cols = np.flatnonzero(sel.any(axis=1)), np.flatnonzero(sel.any(axis=0))
     ventana = (slice(filas[0], filas[-1] + 1), slice(cols[0], cols[-1] + 1))
+    # S217: con el flag, el marcador de saturación cubre la caja C13 del cráter (su media diagonal) y el record dice
+    # cuántas muestras del recorte entraron al techo y con qué radio se contó (A3). Sin el flag, lo de siempre.
+    radio_sat = None
+    if sat_techo:
+        radio_sat = round(cfg["lado_sensible"] * float(g["paso"]) / 2.0 * math.sqrt(2.0) / 1000.0, 3)
     rec["diag_codigo_mirova"].update(dato_faltante_crater(rad, lat, lon, b_mir, b_tir, vent_lat, vent_lon,
-                                                          g["paso"], ventana=ventana))
+                                                          g["paso"], ventana=ventana, radio_saturados_km=radio_sat))
+    if sat_techo:
+        rec["diag_codigo_mirova"].update({"px_saturados_al_techo": n_al_techo, "px_saturados_radio_km": radio_sat})
     # S199 (R3F3-107): un ángulo NaN se escribe null, no NaN: json.dump escribe NaN, que no es JSON y rompe la carga del
     # volcán en el navegador. Con los cuatro ángulos finitos es lo de siempre.
     rec.update({f"{k}_deg": round(v, 2) if math.isfinite(v) else None for k, v in geom.items()})
