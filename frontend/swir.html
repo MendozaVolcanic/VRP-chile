@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VRP Chile: capa SWIR diurna (20 a 30 m)</title>
+  <!-- S216 (SWIR-P): página aparte de la capa SWIR. No comparte código con index, diario ni mosaico (la réplica de
+       MIROVA en MW); ellas no leen data/swir (tests/test_swir_pagina_s216.py). Sólo display. -->
+  <script src="swir.js" defer></script>
+  <style>
+    :root {
+      --bg: #1a1a2e; --surface: #16213e; --card: #0f3460;
+      --border: #1a3a5c; --text: #e0e6f0; --muted: #7a8fa6;
+      --green: #00d084; --yellow: #ffc107; --orange: #ff7043; --red: #f44336; --blue: #2196f3; --cyan: #00bcd4;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; min-height: 100vh; }
+    header { background: linear-gradient(135deg, #0d1b2a 0%, #1a2744 100%); border-bottom: 2px solid #1e3a5f; padding: 14px 24px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .logo { font-size: 1.3rem; font-weight: 700; letter-spacing: 1px; }
+    .logo span { color: var(--orange); }
+    .header-sub { font-size: 0.78rem; color: var(--muted); }
+    header a { margin-left: auto; color: var(--muted); text-decoration: none; border: 1px solid var(--border); padding: 4px 10px; border-radius: 4px; font-size: 0.85rem; }
+    main { padding: 18px 24px; max-width: 1300px; margin: 0 auto; }
+    a { color: #8cc4ff; }
+    .rotulos { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .rotulo { border-radius: 8px; padding: 10px 12px; font-size: 0.85rem; line-height: 1.4; border-left: 5px solid; background: var(--surface); }
+    .rotulo b { display: block; font-size: 0.72rem; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+    .rot-a { border-color: var(--cyan); }
+    .rot-b { border-color: var(--yellow); background: rgba(255, 193, 7, 0.08); }
+    .rot-ch { border-color: #c4a8ff; }
+    .aviso-prueba { background: #b71c1c; color: #fff; font-size: 1.6rem; font-weight: 800; text-align: center; padding: 18px; border-radius: 8px; margin-bottom: 14px; letter-spacing: 2px; }
+    .aviso-prueba[hidden], #contenido[hidden] { display: none; }
+    .controles { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+    .controles label { font-size: 0.8rem; color: var(--muted); }
+    select { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 5px; padding: 5px 10px; font-size: 0.85rem; }
+    #estado-carga { font-size: 0.9rem; margin: 8px 0 14px; padding: 8px 12px; background: var(--surface); border-radius: 6px; }
+    section { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; }
+    section.piso-b { border: 2px dashed var(--yellow); }
+    section h2 { font-size: 1.05rem; margin-bottom: 6px; }
+    .panel-rotulo { font-size: 0.85rem; padding: 6px 10px; border-radius: 6px; margin-bottom: 10px; }
+    .piso-a .panel-rotulo { background: rgba(0, 188, 212, 0.12); }
+    .piso-b .panel-rotulo { background: rgba(255, 193, 7, 0.15); font-weight: 600; }
+    .chillan .panel-rotulo { background: rgba(196, 168, 255, 0.12); }
+    .nota { font-size: 0.78rem; color: var(--muted); line-height: 1.45; margin: 6px 0; }
+    .grafico { width: 100%; height: auto; display: block; }
+    .grafico .marca { cursor: pointer; }
+    svg .eje { fill: var(--muted); font-size: 11px; }
+    svg .rejilla { stroke: #23385a; stroke-width: 1; }
+    svg .base { stroke: var(--muted); stroke-width: 1; }
+    svg .caja { fill: #0d1b2a; stroke: var(--muted); }
+    .leyenda { display: flex; gap: 16px; flex-wrap: wrap; font-size: 0.78rem; color: var(--muted); margin: 4px 0 8px; }
+    .leyenda i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: middle; margin-right: 4px; }
+    .fila-mapa { display: grid; grid-template-columns: minmax(260px, 420px) 1fr; gap: 16px; align-items: start; }
+    @media (max-width: 760px) { .fila-mapa { grid-template-columns: 1fr; } main { padding: 12px; } }
+    .mapa { width: 100%; height: auto; }
+    .tabla-envoltura { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; font-size: 0.8rem; }
+    th, td { padding: 5px 8px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { color: var(--muted); font-weight: 600; position: sticky; top: 0; background: var(--surface); }
+    td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    td.sindato { color: var(--muted); font-style: italic; }
+    td.error { color: var(--orange); white-space: normal; }
+    tr.fila { cursor: pointer; }
+    tr.fila:hover { background: rgba(33, 150, 243, 0.08); }
+    tr.seleccionada { background: rgba(33, 150, 243, 0.18); }
+    tr.alerta td:nth-child(6) { color: var(--red); font-weight: 700; }
+    td.dudoso { color: var(--muted); }
+    td.adv { white-space: normal; color: var(--muted); }
+    [hidden] { display: none !important; }
+    details summary { cursor: pointer; font-size: 0.88rem; margin: 6px 0; }
+    #chillan-resumen ul { margin: 6px 0 0 18px; font-size: 0.85rem; line-height: 1.5; }
+  </style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="logo">VRP <span>Chile</span>: capa SWIR diurna</div>
+    <div class="header-sub">Sentinel-2 MSI (20 m) y Landsat 8/9 OLI (30 m), de día. Página aparte de la vista principal.</div>
+  </div>
+  <a href="index.html">Volver a la vista principal (réplica de MIROVA, VRP en MW)</a>
+</header>
+<main>
+  <div class="rotulos" id="rotulos">
+    <div class="rotulo rot-a"><b>Piso A</b>Réplica del algoritmo SWIR de MIROVA (Massimetti et al. 2020). De día, 20 a 30 m. No es el VRP en MW de la vista principal</div>
+    <div class="rotulo rot-b"><b>Piso B</b>Experimental, no es MIROVA (método de Layana et al. 2020, adaptado a proceso automático)</div>
+    <div class="rotulo rot-ch"><b>Nevados de Chillán, banda térmica Landsat</b>Proyecto hermano con método propio, no es MIROVA</div>
+  </div>
+
+  <div class="aviso-prueba" id="aviso-prueba" hidden>DATOS DE PRUEBA: este archivo es un ejemplo inventado, no son mediciones</div>
+
+  <div class="controles">
+    <label for="sel-volcan">Volcán</label>
+    <select id="sel-volcan"></select>
+    <strong id="titulo-volcan"></strong>
+    <label for="sel-sensor">Sensor</label>
+    <select id="sel-sensor">
+      <option value="todos">Sentinel-2 y Landsat</option>
+      <option value="s2">Sólo Sentinel-2 (20 m)</option>
+      <option value="landsat">Sólo Landsat 8/9 (30 m)</option>
+    </select>
+  </div>
+  <div id="estado-carga">Cargando...</div>
+
+  <div id="contenido" hidden>
+    <p class="nota" id="sin-escenas-sensor" hidden>Este volcán no tiene escenas del sensor elegido.</p>
+    <div id="vista-escenas">
+    <section class="piso-a" id="panel-piso-a">
+      <h2>Piso A: píxeles alertados por escena</h2>
+      <div class="panel-rotulo">Réplica del algoritmo SWIR de MIROVA (Massimetti et al. 2020). De día, 20 a 30 m. No es el VRP en MW de la vista principal</div>
+      <p class="nota">Cuenta los píxeles de la caja de 10 km centrada en el volcán que el algoritmo marca como calientes en las bandas SWIR de reflectancia (el equivalente al número de píxeles calientes que publica MIROVA en su capa OLI/MSI). No es una potencia: es un número de píxeles. De día el SWIR ve calor muy intenso (lava, domo, fumarolas muy calientes); el reflejo del sol en nubes o nieve puede confundir, y una caja nublada puede esconder calor real. Un píxel de Sentinel-2 cubre menos de la mitad del área de uno de Landsat: el mismo foco da más píxeles en Sentinel-2, así que las cuentas de Sentinel-2 (20 m) y Landsat (30 m) no se comparan palito a palito (usa el selector de sensor). Comparación contra MOUNTS (Sentinel-2, un mes, 65 escenas pareadas): 56 con el mismo número de píxeles, ninguna alerta nuestra donde MOUNTS no ve nada, 3 detecciones de MOUNTS que no vemos y, en los cúmulos grandes de Nevados de Chillán, menos píxeles que MOUNTS (por ejemplo 22 contra 36 el 2026-12-03). La comparación contra la capa OLI/MSI de MIROVA sigue pendiente: no leas estas cuentas como las que publica MIROVA. Cita: Massimetti, F., Coppola, D., Laiolo, M., Valade, S., Cigolini, C. y Ripepe, M. (2020), Remote Sensing 12:820, <a href="https://doi.org/10.3390/rs12050820" target="_blank" rel="noopener">https://doi.org/10.3390/rs12050820</a>.</p>
+      <div class="leyenda">
+        <span><i style="background:#00bcd4"></i>Sentinel-2</span>
+        <span><i style="background:#ff7043"></i>Landsat 8/9</span>
+        <span>○ procesada, cero píxeles alertados, caja despejada</span>
+        <span>◌ (gris punteado) cero, pero con nube en la caja, sin máscara de nube o con dato parcial: no descarta calor</span>
+        <span>✕ sin dato (la escena no se pudo procesar; no es cero)</span>
+      </div>
+      <div id="grafico-a"></div>
+      <div class="fila-mapa">
+        <div>
+          <h2>Posición de los píxeles en la caja</h2>
+          <div class="leyenda"><span><i style="background:#00d084"></i>alfa (píxel tibio)</span><span><i style="background:#f44336"></i>beta (píxel caliente)</span><span><i style="background:#2196f3"></i>S (SWIR saturado)</span><span><i style="background:#c4a8ff"></i>gamma (muy reflectante, rodeado de alfa o beta)</span><span>+ punto del catálogo del volcán (centro de la caja)</span></div>
+          <div id="mapa-swir"></div>
+        </div>
+        <p class="nota" id="mapa-pie"></p>
+      </div>
+      <p class="nota">Toca una fila de la tabla o un palito del gráfico para dibujar esa escena.</p>
+      <div class="tabla-envoltura"><table id="tabla-a"></table></div>
+    </section>
+
+    <section class="piso-b" id="panel-piso-b">
+      <h2>Piso B: suma de la radiancia térmica de los píxeles calientes</h2>
+      <div class="panel-rotulo">Experimental, no es MIROVA (método de Layana et al. 2020, adaptado a proceso automático)</div>
+      <p class="nota">Cada valor es la suma de la radiancia térmica de los píxeles calientes (lo que queda después de restar el reflejo del sol predicho con el NIR), en SWIR1 y SWIR2 y en el térmico de Landsat, con el método de VOLCANOMS. No es la radiancia de un píxel: crece con el número de píxeles calientes y con su tamaño, así que los valores no se comparan entre Sentinel-2 (20 m) y Landsat (30 m); usa el selector de sensor. «Sin dato» quiere decir que la banda no se pudo medir (por ejemplo, sin fondo para el umbral); un cero con nube en la caja no descarta calor. En el paper el último paso se hace a mano; aquí se reemplaza por una regla automática propia, por eso es experimental. No se compara con MIROVA ni con la vista principal. Cita: Layana, S. y otros (2020), Remote Sensing 12:1589, <a href="https://doi.org/10.3390/rs12101589" target="_blank" rel="noopener">https://doi.org/10.3390/rs12101589</a>.</p>
+      <div class="leyenda"><span><i style="background:#ffc107"></i>SWIR1</span><span><i style="background:#e91e63"></i>SWIR2</span><span>○ cero</span><span>◌ cero que no descarta calor (nube, candidatos perdidos)</span><span>┆ palito punteado: medido, con píxeles de posible reflejo (prueba de Planck)</span><span>✕ sin dato</span></div>
+      <div id="grafico-b"></div>
+      <div class="tabla-envoltura"><table id="tabla-b"></table></div>
+    </section>
+    </div>
+  </div>
+
+  <section class="chillan" id="panel-chillan">
+    <h2>Nevados de Chillán: visor térmico Landsat de día y de noche</h2>
+    <div class="panel-rotulo">Proyecto hermano con método propio, no es MIROVA</div>
+    <p class="nota">Banda térmica 10 de Landsat sobre el cráter, de día y de noche, con falso color SWIR y nubes calculadas sobre el área del cráter. Se lee sólo lo que ese visor publica. Visor: <a href="https://mendozavolcanic.github.io/Chillan-Landsat-Termico/" target="_blank" rel="noopener">https://mendozavolcanic.github.io/Chillan-Landsat-Termico/</a></p>
+    <details id="chillan-detalle">
+      <summary>Ver un resumen del visor (descarga su archivo de datos completo, de varios MB)</summary>
+      <div id="chillan-resumen" class="nota"></div>
+    </details>
+  </section>
+</main>
+</body>
+</html>

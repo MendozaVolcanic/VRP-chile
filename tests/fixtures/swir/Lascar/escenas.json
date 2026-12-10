@@ -1,0 +1,391 @@
+{
+ "esquema": "swir-escenas-v1",
+ "volcan": "Lascar",
+ "generado_utc": "2026-12-09T23:00:00Z",
+ "prueba": true,
+ "nota": "DATOS DE PRUEBA para tests/test_swir_pagina_s216.py; inventados, no son mediciones",
+ "escenas": [
+  {
+   "id_escena": "PRUEBA_S2B_MSIL1C_20261121T143729_T19KFS",
+   "plataforma": "Sentinel-2B",
+   "sensor": "MSI",
+   "fuente": "earth-search",
+   "nivel": "L1C",
+   "categoria": null,
+   "fecha_utc": "2026-11-21T14:37:29Z",
+   "pixel_m": 20,
+   "caja": {
+    "crs": "EPSG:32719",
+    "semilado_km": 5,
+    "centro_lat": -23.369,
+    "centro_lon": -67.732
+   },
+   "calidad": {
+    "pix_total": 251001,
+    "pix_validos": 251001,
+    "pix_saturados": 0,
+    "frac_nube_caja": null,
+    "metodo_nube": null
+   },
+   "piso_a": {
+    "metodo": "massimetti2020",
+    "version": 1,
+    "n_pix_paso1": 14,
+    "n_pix_alerta": 9,
+    "n_cumulos": 2,
+    "area_caliente_m2": 3600.0,
+    "ti_suma": 13.5,
+    "ti_max": 2.1,
+    "centroide_lat": -23.36895,
+    "centroide_lon": -67.73176,
+    "dist_crater_km": 0.025,
+    "pixeles": [
+     [
+      -23.36892,
+      -67.73152,
+      2.1,
+      "beta"
+     ],
+     [
+      -23.36856,
+      -67.73274,
+      1.95,
+      "beta"
+     ],
+     [
+      -23.37014,
+      -67.73167,
+      1.8,
+      "s"
+     ],
+     [
+      -23.36764,
+      -67.73123,
+      1.65,
+      "gamma"
+     ],
+     [
+      -23.36965,
+      -67.73393,
+      1.5,
+      "alfa"
+     ],
+     [
+      -23.36987,
+      -67.72974,
+      1.35,
+      "alfa"
+     ],
+     [
+      -23.36662,
+      -67.7332,
+      1.2,
+      "alfa"
+     ],
+     [
+      -23.37185,
+      -67.73297,
+      1.05,
+      "alfa"
+     ],
+     [
+      -23.36733,
+      -67.72886,
+      0.9,
+      "alfa"
+     ]
+    ]
+   },
+   "piso_b": {
+    "metodo": "layana2020_adaptado",
+    "version": 1,
+    "experimental": true,
+    "rotulo": "No es MIROVA",
+    "mascara_partida": "piso_a",
+    "swir1": {
+     "n_pix": 6,
+     "radiancia_w_m2_sr_um": 40.1,
+     "mu": 1.0,
+     "sigma": 0.2,
+     "k": 3
+    },
+    "swir2": {
+     "n_pix": 7,
+     "radiancia_w_m2_sr_um": 55.0,
+     "mu": 0.8,
+     "sigma": 0.1,
+     "k": 3
+    },
+    "tir": null,
+    "n_pix_dudosos_planck": 2,
+    "advertencias": [
+     "reflejo_posible_planck",
+     "sin_mascara_nube"
+    ]
+   },
+   "error": null
+  },
+  {
+   "id_escena": "PRUEBA_LC09_L1TP_233076_20261124_20261124_02_T1",
+   "plataforma": "Landsat-9",
+   "sensor": "OLI",
+   "fuente": "usgs-m2m",
+   "nivel": "L1TP",
+   "categoria": "T1",
+   "fecha_utc": "2026-11-24T14:31:05Z",
+   "pixel_m": 30,
+   "caja": {
+    "crs": "EPSG:32719",
+    "semilado_km": 5,
+    "centro_lat": -23.369,
+    "centro_lon": -67.732
+   },
+   "calidad": {
+    "pix_total": 111556,
+    "pix_validos": 111556,
+    "pix_saturados": 2,
+    "frac_nube_caja": 0.04,
+    "metodo_nube": "QA_PIXEL bit 3"
+   },
+   "piso_a": {
+    "metodo": "massimetti2020",
+    "version": 1,
+    "n_pix_paso1": 8,
+    "n_pix_alerta": 5,
+    "n_cumulos": 1,
+    "area_caliente_m2": 4500.0,
+    "ti_suma": 9.0,
+    "ti_max": 2.1,
+    "centroide_lat": -23.36908,
+    "centroide_lon": -67.7322,
+    "dist_crater_km": 0.022,
+    "pixeles": [
+     [
+      -23.36871,
+      -67.73163,
+      2.1,
+      "beta"
+     ],
+     [
+      -23.36896,
+      -67.73288,
+      1.95,
+      "beta"
+     ],
+     [
+      -23.36983,
+      -67.7311,
+      1.8,
+      "alfa"
+     ],
+     [
+      -23.36746,
+      -67.73207,
+      1.65,
+      "alfa"
+     ],
+     [
+      -23.37045,
+      -67.73332,
+      1.5,
+      "alfa"
+     ]
+    ]
+   },
+   "piso_b": {
+    "metodo": "layana2020_adaptado",
+    "version": 1,
+    "experimental": true,
+    "rotulo": "No es MIROVA",
+    "mascara_partida": "piso_a",
+    "swir1": {
+     "n_pix": 4,
+     "radiancia_w_m2_sr_um": 61.2,
+     "mu": 1.0,
+     "sigma": 0.2,
+     "k": 3
+    },
+    "swir2": {
+     "n_pix": 5,
+     "radiancia_w_m2_sr_um": 80.5,
+     "mu": 0.8,
+     "sigma": 0.1,
+     "k": 3
+    },
+    "tir": {
+     "n_pix": 3,
+     "radiancia_w_m2_sr_um": 12.4,
+     "tb_max_k": 318.2,
+     "flujo_radiativo_mw": 1.7,
+     "mu": 8.1,
+     "sigma": 0.6,
+     "k": 2
+    },
+    "n_pix_dudosos_planck": 0,
+    "advertencias": [
+     "candidatos_bajo_nube",
+     "candidatos_sin_dato",
+     "nube"
+    ]
+   },
+   "error": null
+  },
+  {
+   "id_escena": "PRUEBA_S2A_MSIL1C_20261126T143731_T19KFS",
+   "plataforma": "Sentinel-2A",
+   "sensor": "MSI",
+   "fuente": "earth-search",
+   "nivel": "L1C",
+   "categoria": null,
+   "fecha_utc": "2026-11-26T14:37:31Z",
+   "pixel_m": 20,
+   "caja": {
+    "crs": "EPSG:32719",
+    "semilado_km": 5,
+    "centro_lat": -23.369,
+    "centro_lon": -67.732
+   },
+   "calidad": {
+    "pix_total": 251001,
+    "pix_validos": 251001,
+    "pix_saturados": 0,
+    "frac_nube_caja": 0.0,
+    "metodo_nube": "mascara del producto (prueba)"
+   },
+   "piso_a": {
+    "metodo": "massimetti2020",
+    "version": 1,
+    "n_pix_paso1": 0,
+    "n_pix_alerta": 0,
+    "n_cumulos": 0,
+    "area_caliente_m2": 0.0,
+    "ti_suma": 0,
+    "ti_max": null,
+    "centroide_lat": null,
+    "centroide_lon": null,
+    "dist_crater_km": null,
+    "pixeles": []
+   },
+   "piso_b": {
+    "metodo": "layana2020_adaptado",
+    "version": 1,
+    "experimental": true,
+    "rotulo": "No es MIROVA",
+    "mascara_partida": "piso_a",
+    "swir1": {
+     "n_pix": 0,
+     "radiancia_w_m2_sr_um": 0.0,
+     "mu": 1.0,
+     "sigma": 0.2,
+     "k": 3
+    },
+    "swir2": {
+     "n_pix": 0,
+     "radiancia_w_m2_sr_um": 0.0,
+     "mu": 0.8,
+     "sigma": 0.1,
+     "k": 3
+    },
+    "tir": null,
+    "n_pix_dudosos_planck": 0,
+    "advertencias": [
+     "sin_candidatos_piso_a"
+    ]
+   },
+   "error": null
+  },
+  {
+   "id_escena": "PRUEBA_S2C_MSIL1C_20261128T143729_T19KFS",
+   "plataforma": "Sentinel-2C",
+   "sensor": "MSI",
+   "fuente": "earth-search",
+   "nivel": "L1C",
+   "categoria": null,
+   "fecha_utc": "2026-11-28T14:37:29Z",
+   "pixel_m": 20,
+   "caja": {
+    "crs": "EPSG:32719",
+    "semilado_km": 5,
+    "centro_lat": -23.369,
+    "centro_lon": -67.732
+   },
+   "calidad": null,
+   "piso_a": null,
+   "piso_b": null,
+   "error": "dato de prueba: la lectura de la escena falló"
+  },
+  {
+   "id_escena": "PRUEBA_LC08_L1TP_233076_20261202_20261202_02_RT",
+   "plataforma": "Landsat-8",
+   "sensor": "OLI",
+   "fuente": "usgs-m2m",
+   "nivel": "L1TP",
+   "categoria": "RT",
+   "fecha_utc": "2026-12-02T14:31:12Z",
+   "pixel_m": 30,
+   "caja": {
+    "crs": "EPSG:32719",
+    "semilado_km": 5,
+    "centro_lat": -23.369,
+    "centro_lon": -67.732
+   },
+   "calidad": {
+    "pix_total": 111556,
+    "pix_validos": 98000,
+    "pix_saturados": 0,
+    "frac_nube_caja": 0.62,
+    "metodo_nube": "QA_PIXEL bit 3"
+   },
+   "piso_a": {
+    "metodo": "massimetti2020",
+    "version": 1,
+    "n_pix_paso1": 1,
+    "n_pix_alerta": 0,
+    "n_cumulos": 0,
+    "area_caliente_m2": 0.0,
+    "ti_suma": 0,
+    "ti_max": null,
+    "centroide_lat": null,
+    "centroide_lon": null,
+    "dist_crater_km": null,
+    "pixeles": []
+   },
+   "piso_b": {
+    "metodo": "layana2020_adaptado",
+    "version": 1,
+    "experimental": true,
+    "rotulo": "No es MIROVA",
+    "mascara_partida": "piso_a",
+    "swir1": {
+     "n_pix": null,
+     "radiancia_w_m2_sr_um": null,
+     "mu": null,
+     "sigma": null,
+     "k": 3
+    },
+    "swir2": {
+     "n_pix": null,
+     "radiancia_w_m2_sr_um": null,
+     "mu": null,
+     "sigma": null,
+     "k": 3
+    },
+    "tir": {
+     "n_pix": null,
+     "radiancia_w_m2_sr_um": null,
+     "tb_max_k": null,
+     "flujo_radiativo_mw": null,
+     "mu": null,
+     "sigma": null,
+     "k": 2
+    },
+    "n_pix_dudosos_planck": null,
+    "advertencias": [
+     "nube",
+     "sin_fondo"
+    ]
+   },
+   "error": null
+  }
+ ]
+}
