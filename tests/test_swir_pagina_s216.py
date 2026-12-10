@@ -638,3 +638,14 @@ process.stdout.write(JSON.stringify([S.svgMapa(e), S.htmlResumenChillan(S.resume
     assert "&lt;img src=x onerror=2&gt;" in chillan and "&lt;img src=x onerror=3&gt;" in chillan
     colores = set(re.findall(r'<rect x="[^"]*" y="[^"]*" width="[^"]*" height="[^"]*" fill="(#[0-9a-fA-F]+)"', mapa_ok))
     assert len(colores) == 4, colores
+
+
+@NODE
+def test_la_marca_de_planck_no_toca_el_termico():
+    """La prueba de Planck compara SWIR1 con SWIR2 (detector_piso_b.py, punto 14); el térmico de Landsat se mide aparte
+    y su suma no se marca como posible reflejo."""
+    out = _node("""const e = {error: null, plataforma: "Landsat-9", calidad: {pix_total: 10, pix_validos: 10, frac_nube_caja: 0},
+  piso_b: {swir1: {n_pix: 3, radiancia_w_m2_sr_um: 20, mu: 1}, tir: {n_pix: 3, radiancia_w_m2_sr_um: 12.4, mu: 8},
+           advertencias: ["reflejo_posible_planck"], n_pix_dudosos_planck: 2}};
+process.stdout.write(JSON.stringify([S.marcaBandaB(e, "tir"), S.marcaBandaB(e, "swir1")].map(m => [m.tipo, m.texto])));""")
+    assert out == [["medido", "12.4"], ["medido_dudoso", "20 (2 píxeles con posible reflejo)"]]
