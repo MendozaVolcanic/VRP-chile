@@ -104,6 +104,13 @@ def main():
             manifiesto.append({"caso": caso, "short_name": sn, "version": ver, "inicio_utc": minuto,
                                "estado": f"NO_BAJADO: {len(elegidos)} granulos con inicio exacto"})
             continue
+        # Igual que pipeline/fetch.py download_granules (S182): en runners de AWS us-west-2 earthaccess 0.17.0 se
+        # marca in_region y baja por S3 con un temporal que revienta (FileExistsError, corrida 48641686780). Siempre
+        # HTTPS; los bytes son los mismos.
+        store = getattr(earthaccess, "__store__", None)
+        if store is not None and getattr(store, "in_region", False):
+            print("in_region=True -> False (HTTPS)", flush=True)
+            store.in_region = False
         try:
             rutas = earthaccess.download(elegidos, local_path=str(dest), threads=1)
         except Exception as e:
