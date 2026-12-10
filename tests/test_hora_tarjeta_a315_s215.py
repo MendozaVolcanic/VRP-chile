@@ -4,7 +4,8 @@ POR QUÉ. Desde S100 la tarjeta da sus horas visibles en hora de Chile (`fmtLoca
 «(Chile)») y deja la hora UTC en el texto de ayuda (title). El aviso de S194 «◉ Pasada lejana del ...» se armó con la
 hora UTC cruda, así que una misma tarjeta decía «última pasada 06-dic 03:24 (Chile)» y «Pasada lejana del
 2026-12-06 05:42 UTC»: el turno tenía que restar 3 h de cabeza para saber si las dos hablaban de la misma noche.
-La vista diaria (toda en UTC) y el mosaico («hace N h») tienen su propia convención y no se tocan aquí.
+La vista diaria (toda en UTC) y el mosaico («hace N h») tenían su propia convención; desde S217 el mosaico sigue la de
+esta tarjeta y la vista diaria ya cumplía (tests/test_tablero_detalles_s217.py).
 
 Se ejecuta en node la función del tablero con un DOM y un módulo de cumbre falsos.
 """

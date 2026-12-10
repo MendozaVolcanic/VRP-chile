@@ -269,6 +269,37 @@
     return (ceses || []).some(c => c && c.plataforma === SATELITE[p] && Date.parse(c.utc) <= ahoraMs);
   }
 
+  // S217 (decisión 9 del bloque S216, aprobada por Nicolás el 2026-12-10): el juicio de UN volcán, en un solo lugar
+  // para el aviso por sensor (sinNoche) y para la línea de su tarjeta (sinNocheVolcan). `cob`: su data/cobertura; `records`:
+  // los que carga la vista. Devuelve null si el archivo no trae el dato, o {juzgadas: [plataformas juzgadas], faltan:
+  // [{plataforma, ultimaMs (última pasada nocturna conocida, o null), inicio (primer día cerrado de la racha sin noche)}]}.
+  function faltaNocheVolcan(cob, records, ahora, ceses) {
+    const sin = cob && cob.sin_pasada_nocturna, cer = cob && cob.dias_cerrados;
+    if (!sin || typeof sin !== "object" || Array.isArray(sin) || !cer || typeof cer !== "object") return null;
+    const fechas = Object.keys(cer).filter(f => Array.isArray(cer[f]) && cer[f].length).sort();
+    if (!fechas.length) return null;
+    const ultimo = fechas[fechas.length - 1];
+    const juzgadas = [], faltan = [];
+    for (const p of cer[ultimo]) {
+      if (!SATELITE[p] || cesada(p, ahora, ceses)) continue;
+      juzgadas.push(p);
+      if (!(sin[ultimo] || []).includes(p)) continue;
+      let ultimaMs = null, despues = false;
+      for (const r of records || []) {
+        if (!r || r.sensor !== p || !nocturno(r)) continue;
+        const f = String(r.datetime_utc || "");
+        if (f.slice(0, 10) >= ultimo) { despues = true; break; }
+        const t = msMinuto(f);
+        if (isFinite(t) && (ultimaMs == null || t > ultimaMs)) ultimaMs = t;
+      }
+      if (despues) continue;
+      let inicio = ultimo;           // primer día de la racha de días cerrados sin noche que termina en el último
+      for (let i = fechas.length - 2; i >= 0 && (cer[fechas[i]] || []).includes(p) && (sin[fechas[i]] || []).includes(p); i--) inicio = fechas[i];
+      faltan.push({ plataforma: p, ultimaMs, inicio });
+    }
+    return { juzgadas, faltan };
+  }
+
   // entradas: [{volcan, nombre, cobertura (data/cobertura/<volcán>.json o null si no se leyó), records}]; opciones:
   // {ahoraMs, ceses}. Devuelve un aviso por sensor: {sensor, plataformas (las que faltan), siguen, afectados, juzgados,
   // desdeMs (última pasada nocturna más reciente entre los afectados, o null), desdeDia (primer día cerrado sin noche, si
@@ -278,30 +309,10 @@
     const ahora = o.ahoraMs != null ? o.ahoraMs : Date.now();
     const porPlat = {};    // plataforma -> {juzgados, afectados: [{nombre, ultimaMs, inicio}]}
     for (const e of entradas || []) {
-      const cob = e && e.cobertura;
-      const sin = cob && cob.sin_pasada_nocturna, cer = cob && cob.dias_cerrados;
-      if (!sin || typeof sin !== "object" || Array.isArray(sin) || !cer || typeof cer !== "object") continue;
-      const fechas = Object.keys(cer).filter(f => Array.isArray(cer[f]) && cer[f].length).sort();
-      if (!fechas.length) continue;
-      const ultimo = fechas[fechas.length - 1];
-      for (const p of cer[ultimo]) {
-        if (!SATELITE[p] || cesada(p, ahora, o.ceses)) continue;
-        const acc = porPlat[p] || (porPlat[p] = { juzgados: 0, afectados: [] });
-        acc.juzgados += 1;
-        if (!(sin[ultimo] || []).includes(p)) continue;
-        let ultimaMs = null, despues = false;
-        for (const r of e.records || []) {
-          if (!r || r.sensor !== p || !nocturno(r)) continue;
-          const f = String(r.datetime_utc || "");
-          if (f.slice(0, 10) >= ultimo) { despues = true; break; }
-          const t = msMinuto(f);
-          if (isFinite(t) && (ultimaMs == null || t > ultimaMs)) ultimaMs = t;
-        }
-        if (despues) continue;
-        let inicio = ultimo;           // primer día de la racha de días cerrados sin noche que termina en el último
-        for (let i = fechas.length - 2; i >= 0 && (cer[fechas[i]] || []).includes(p) && (sin[fechas[i]] || []).includes(p); i--) inicio = fechas[i];
-        acc.afectados.push({ nombre: e.nombre || e.volcan, plataforma: p, ultimaMs, inicio });
-      }
+      const f = e ? faltaNocheVolcan(e.cobertura, e.records, ahora, o.ceses) : null;
+      if (!f) continue;
+      for (const p of f.juzgadas) (porPlat[p] || (porPlat[p] = { juzgados: 0, afectados: [] })).juzgados += 1;
+      for (const a of f.faltan) porPlat[a.plataforma].afectados.push(Object.assign({ nombre: e.nombre || e.volcan }, a));
     }
     // Mínimo de volcanes juzgados (verificador del PR #1222): una plataforma se juzga sólo si se pudo juzgar en MÁS DE
     // LA MITAD de los volcanes pedidos (6 de los 11 Tier A). POR QUÉ: con una falla de red que deja leer 1 archivo de 11,
@@ -352,6 +363,74 @@
     return t.join("\n");
   }
 
+  // ── S217: la misma falta, en la tarjeta de cada volcán (decisión 9 del bloque S216) ─────────────────────────────────
+  //
+  // POR QUÉ. El aviso de arriba sólo sale si a MÁS DE LA MITAD de los Tier A le falta la noche de una plataforma, para no
+  // encenderse con la noche suelta de borde de franja (1 o 2 de 11). Pero ese volcán sí perdió su mirada nocturna y su
+  // tarjeta no lo decía: un foco débil que esa noche sólo habría visto MODIS (A77) queda sin mirar y el turno lo lee
+  // como volcán tranquilo. Ahora la tarjeta lo dice: «⊗ MODIS Aqua: sin pasada nocturna desde hace 48 h». Mismo juicio
+  // que el aviso global (faltaNocheVolcan): una plataforma cesada o que dejó de cerrar días no se juzga, y se apaga solo
+  // apenas llega una pasada nocturna. La antigüedad va como «hace N h», igual que la frescura de la tarjeta: no depende
+  // de la zona horaria (la hora exacta, en UTC, va en el texto de ayuda). Sólo display: no cambia potencia, nivel ni
+  // clase. Prueba: tests/test_tablero_detalles_s217.py.
+  function sinNocheVolcan(cob, records, opciones) {
+    const o = opciones || {};
+    const f = faltaNocheVolcan(cob, records, o.ahoraMs != null ? o.ahoraMs : Date.now(), o.ceses);
+    return f ? f.faltan : [];
+  }
+
+  function haceTexto(ms, ahora) {
+    const h = Math.max(0, (ahora - ms) / 3600000);
+    return h < 1 ? Math.round(h * 60) + " min" : h < 48 ? Math.round(h) + " h" : Math.round(h / 24) + " d";
+  }
+
+  // «MODIS Aqua: sin pasada nocturna desde hace 48 h» (varias plataformas, separadas por « · »).
+  function textoSinNocheVolcan(faltan, ahoraMs) {
+    const ahora = ahoraMs != null ? ahoraMs : Date.now();
+    return (faltan || []).map(f => nombrePlataforma(f.plataforma) + ": sin pasada nocturna " +
+      (f.ultimaMs != null ? "desde hace " + haceTexto(f.ultimaMs, ahora) : "en los datos cargados")).join(" · ");
+  }
+
+  function tituloSinNocheVolcan(faltan) {
+    const t = [];
+    for (const f of faltan || []) {
+      t.push(nombrePlataforma(f.plataforma) + ": ninguna pasada nocturna en los días cerrados desde el " +
+        fechaCorta(msDia(f.inicio)) + " (día UTC, buscado entero en NASA) ni después. Última pasada nocturna: " +
+        (f.ultimaMs != null ? fechaCorta(f.ultimaMs) + " " + horaUtc(f.ultimaMs) : "ninguna en los datos cargados") + ".");
+    }
+    t.push("Esa mirada de noche falta para este volcán. Si es una noche suelta, lo normal es el borde de la franja del " +
+      "satélite; si le falta a la mayoría de los Tier A, el aviso bajo el encabezado lo dice. Se apaga solo cuando llega " +
+      "una pasada nocturna. Un cese anunciado (Terra, Suomi NPP) no se avisa. Sólo avisa: no cambia ninguna potencia, " +
+      "nivel ni clase.");
+    return t.join("\n");
+  }
+
+  // Pinta en `host` (elemento vacío de la tarjeta) la línea del volcán. `opciones.records`: los records del volcán, o
+  // una función que los devuelve al pintar (así repintar() usa los del sondeo más reciente); `antes`/`despues` como en
+  // pintar(). Sin falta, o si el archivo no se pudo leer (eso ya lo dice la línea de pintar()), el host queda oculto.
+  let pintadosNoche = [];               // [{host, volcan, opciones}] para repintar()
+  async function pintarSinNocheVolcan(host, volcan, opciones) {
+    const o = opciones || {};
+    if (!host) return [];
+    pintadosNoche = pintadosNoche.filter(x => x.host !== host && x.host.isConnected !== false);
+    pintadosNoche.push({ host, volcan, opciones: o });
+    host.style.display = "none";
+    const r = await cargar(volcan, o.base);
+    const recs = typeof o.records === "function" ? o.records() : o.records;
+    const ahora = o.ahoraMs != null ? o.ahoraMs : Date.now();
+    const ceses = o.ceses || (typeof raiz.CesePlataformas !== "undefined" ? raiz.CesePlataformas.CESES : []);
+    const faltan = r.estado === "ok" ? sinNocheVolcan(r.datos, recs || [], { ahoraMs: ahora, ceses }) : [];
+    host.textContent = "";
+    host.title = "";
+    if (!faltan.length) return faltan;
+    host.style.display = "";
+    host.style.color = COLOR;
+    host.style.cursor = "help";
+    host.textContent = (o.antes || "") + SIMBOLO + " " + textoSinNocheVolcan(faltan, ahora) + (o.despues || "");
+    host.title = tituloSinNocheVolcan(faltan);
+    return faltan;
+  }
+
   // Pinta (o apaga) la línea #aviso-sin-noche bajo el <header> de `doc`. `fuente()` devuelve [{volcan, nombre,
   // records}] en el momento de pintar (los records del sondeo más reciente); la cobertura se lee con cargar() (misma
   // caché que las tarjetas). repintar() la vuelve a llamar. Devuelve los avisos (para pruebas).
@@ -385,17 +464,20 @@
 
   // R4FEF-106: vuelve a pintar los avisos que siguen en la página (relee los archivos cuya lectura venció). Para el
   // sondeo de index.html cuando ningún volcán cambió y no se redibujan las tarjetas. S215: también vuelve a juzgar el
-  // aviso por sensor con los records del momento (sinNocheFuente).
+  // aviso por sensor con los records del momento (sinNocheFuente). S217: y la línea nocturna de cada tarjeta.
   function repintar() {
     pintados = pintados.filter(x => x.host.isConnected !== false);
     const p = pintados.slice().map(x => pintar(x.host, x.volcan, x.opciones));
+    pintadosNoche = pintadosNoche.filter(x => x.host.isConnected !== false);   // S217: la línea nocturna de cada tarjeta
+    for (const x of pintadosNoche.slice()) p.push(pintarSinNocheVolcan(x.host, x.volcan, x.opciones));
     if (sinNocheFuente) p.push(pintarSinNoche(sinNocheFuente.doc, sinNocheFuente.fuente, sinNocheFuente.opciones));
     return Promise.all(p);
   }
 
   const api = { COLOR, SIMBOLO, VIGENCIA_MS, TXT_NO_DISPONIBLE, REINTENTO_NRT, REINTENTO_SOMBRA, cargar, pendientes, conteo, textoCorto, lineaItem, titulo,
                 pintar, repintar, nombrePlataforma, fallas: () => Object.assign({}, fallas),
-                sinNoche, textoSinNoche, tituloSinNoche, pintarSinNoche };
+                sinNoche, textoSinNoche, tituloSinNoche, pintarSinNoche,
+                faltaNocheVolcan, sinNocheVolcan, textoSinNocheVolcan, tituloSinNocheVolcan, pintarSinNocheVolcan };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else raiz.CoberturaTablero = api;
 })(typeof window !== "undefined" ? window : this);

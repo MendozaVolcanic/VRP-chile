@@ -184,7 +184,7 @@ footer a:hover { text-decoration: underline; }
   por latitud (CVZ → SVZ → Austral). Cada tarjeta muestra la serie del VRP MIROVA-equivalente
   (cluster <i>summit-only</i>, dentro del <code>inner_radius_km</code> oficial) en <span id="periodo-rotulo">los últimos 30 días</span>;
   el número de cada tarjeta es la última detección publicada en 48 h, que puede ser de una pasada anterior a la última
-  (el pie dice hace cuánto fue; la línea de monitoreo, cuándo fue la última pasada medida).<!-- S192 (F5-114): antes decía «la última pasada de 48 h» --> Click en una
+  (el pie dice cuándo fue, en hora de Chile, y hace cuánto; la línea de monitoreo, cuándo fue la última pasada medida).<!-- S192 (F5-114): antes decía «la última pasada de 48 h» --> Click en una
   tarjeta abre el dashboard detallado de ese volcán
   con el mismo período.
 </div>
@@ -696,6 +696,22 @@ function fmtVRP(v) {
   return (v / 1000).toFixed(1) + "k";
 }
 
+// S217 (decisión 9 del bloque S216; A-315 de la auditoría S213): una sola convención de hora entre las vistas, la de la
+// tarjeta de index.html (S100, A-315 en S215). En la TARJETA un instante va en hora de Chile con «(Chile)» y su UTC en
+// el texto de ayuda; una antigüedad, «hace N h». El encabezado, las tablas y los gráficos van en UTC con «UTC», porque
+// se comparan con MIROVA y NASA. Antes el mosaico mezclaba «Últ. detección: 2.6 h» con pasadas de cumbre y de cráter
+// en UTC, y el turno tenía que restar 3 h de cabeza para saber si dos líneas de vistas distintas hablaban de la misma
+// noche. Copia exacta de fmtLocalCL de index.html (zona America/Santiago: UTC-3 en verano, UTC-4 en invierno); prueba
+// de que dan lo mismo: tests/test_tablero_detalles_s217.py. Sólo display.
+function fmtLocalCL(s) {
+  const ms = Date.parse(String(s).replace(" ", "T") + "Z");
+  if (isNaN(ms)) return String(s).slice(0, 16) + " (Chile)";
+  return new Date(ms).toLocaleString("es-CL", {
+    timeZone: "America/Santiago", day: "2-digit", month: "short",
+    hour: "2-digit", minute: "2-digit", hour12: false,
+  }).replace(",", "") + " (Chile)";
+}
+
 function fmtRelativeTime(iso) {
   if (!iso) return "sin detecciones";
   const t = new Date(iso.replace(" ", "T") + (iso.endsWith("Z") ? "" : "Z")).getTime();
@@ -721,9 +737,9 @@ function monitoringFreshness(records) {
   if (!last) return { cls: "mon-none", txt: "sin datos en este tablero" };
   const h = (Date.now() - parseUtcMs(last)) / 3600000;
   const ago = h < 1 ? Math.round(h * 60) + " min" : h < 48 ? Math.round(h) + " h" : Math.round(h / 24) + " d";
-  if (h <= 30) return { cls: "mon-fresh",   txt: "monitoreado · " + ago };
-  if (h <= 72) return { cls: "mon-lagging", txt: "datos atrasados · " + ago };
-  return { cls: "mon-stale", txt: "sin pasadas · " + ago };
+  if (h <= 30) return { cls: "mon-fresh",   txt: "monitoreado · última pasada hace " + ago };   // S217: mismas palabras que index y diario
+  if (h <= 72) return { cls: "mon-lagging", txt: "datos atrasados · última pasada hace " + ago };
+  return { cls: "mon-stale", txt: "sin pasadas hace " + ago };
 }
 
 // ─── Construir sparkline 30d ──────────────────────────────────────────────────
@@ -808,9 +824,10 @@ function avisoCraterMosaico(records, latestRec, latestTs) {
   if (typeof CraterNoMedido === "undefined") return null;
   const lnm = CraterNoMedido.ultimaPasadaNoMedida(records, Date.now() - 48 * 3600000, null, parseUtcMs);
   if (!lnm || (latestRec && latestRec !== lnm.rec && parseUtcMs(latestTs) > lnm.t)) return null;
-  return { title: CraterNoMedido.tituloCrater(lnm.m),
-           texto: CraterNoMedido.SIMBOLO + " " + CraterNoMedido.rotuloPasada(lnm.rec) + lnm.rec.datetime_utc.slice(0, 16) +
-             " UTC (" + (lnm.rec.sensor || "sensor sin dato") + "): " + CraterNoMedido.textoCrater(lnm.m) };
+  // S217: hora de Chile y el sensor tras una coma, igual que avisoCraterTarjeta de index.html; la UTC, en el title.
+  return { title: CraterNoMedido.rotuloPasada(lnm.rec) + lnm.rec.datetime_utc.slice(0, 16) + " UTC. " + CraterNoMedido.tituloCrater(lnm.m),
+           texto: CraterNoMedido.SIMBOLO + " " + CraterNoMedido.rotuloPasada(lnm.rec) + fmtLocalCL(lnm.rec.datetime_utc.slice(0, 16)) +
+             ", " + (lnm.rec.sensor || "sensor sin dato") + ": " + CraterNoMedido.textoCrater(lnm.m) };
 }
 
 function renderSparkline(canvas, sparkData, level) {
@@ -969,8 +986,8 @@ function renderMosaico() {
     const dia48 = latestVRP(records, v.inner_radius_km, true);
     if (dia48.ts) {
       const dd = el("div", { className: "mc-diurna", textContent: DiurnoTablero.SIMBOLO + " de día: " + fmtVRP(dia48.max) +
-        " MW · hace " + fmtRelativeTime(dia48.ts) });
-      dd.title = "Última detección DIURNA (48 h): " + dia48.ts.slice(0, 16) + " UTC, " + (dia48.sensor || "") + ". " +
+        " MW · " + fmtLocalCL(dia48.ts) });   // S217: hora de Chile, como la tarjeta de index.html
+      dd.title = "Última detección DIURNA (48 h): " + dia48.ts.slice(0, 16) + " UTC, hace " + fmtRelativeTime(dia48.ts) + ", " + (dia48.sensor || "") + ". " +
         "De día la lectura puede incluir reflejo solar, así que no fija el valor ni el nivel.";
       card.appendChild(dd);
     }
@@ -980,8 +997,8 @@ function renderMosaico() {
     const lc = typeof CumbreTablero === "undefined" ? null : CumbreTablero.ultimaLejanaConCumbre(records, v.inner_radius_km,
       Date.now() - 48 * 3600000, r => r._diurna !== true && isValidDetection(r), parseUtcMs);   // nocturna, como la tarjeta
     if (lc && !(latestRec && latestRec !== lc.rec && parseUtcMs(latestTs) >= lc.t)) {
-      card.appendChild(el("div", { className: "mc-calor-cumbre", title: CumbreTablero.tituloCumbre(lc.m, lc.rec, v.inner_radius_km),
-        textContent: "◉ Pasada lejana del " + lc.rec.datetime_utc.slice(0, 16) + " UTC: " + CumbreTablero.textoCumbre(lc.m) }));
+      card.appendChild(el("div", { className: "mc-calor-cumbre", title: "Pasada " + lc.rec.datetime_utc.slice(0, 16) + " UTC. " + CumbreTablero.tituloCumbre(lc.m, lc.rec, v.inner_radius_km),
+        textContent: "◉ Pasada lejana del " + fmtLocalCL(lc.rec.datetime_utc) + ": " + CumbreTablero.textoCumbre(lc.m) }));   // S217: hora de Chile; la UTC, en el title
     }
     // S194 (Codex C1-102 y C1-V202): pasada (de noche o, desde S216, de día) de las últimas 48 h con el cráter sin medir entero (MIR sin dato,
     // barrido sin posición) o con la MIR saturada (frontend/crater_no_medido.js; igual que la tarjeta de index.html), si
@@ -992,10 +1009,10 @@ function renderMosaico() {
     // igual que la tarjeta de index.html): la potencia de arriba puede estar sobreestimada. Sólo avisa.
     const lfe = latestRec && typeof CraterNoMedido !== "undefined" ? CraterNoMedido.fondoNoEstimado(latestRec) : null;
     if (lfe) {
-      card.appendChild(el("div", { className: "mc-crater-no-medido", title: CraterNoMedido.tituloFondo(lfe),
-        textContent: CraterNoMedido.SIMBOLO + " Detección del " + String(latestTs).slice(0, 16) + " UTC: " + CraterNoMedido.textoFondo(lfe) }));
+      card.appendChild(el("div", { className: "mc-crater-no-medido", title: "Detección " + String(latestTs).slice(0, 16) + " UTC. " + CraterNoMedido.tituloFondo(lfe),
+        textContent: CraterNoMedido.SIMBOLO + " Detección del " + fmtLocalCL(String(latestTs).slice(0, 16)) + ": " + CraterNoMedido.textoFondo(lfe) }));   // S217: hora de Chile
     }
-    if (typeof CoberturaTablero !== "undefined") { const cobEl = el("div", { className: "mc-no-medido" }); card.appendChild(cobEl); CoberturaTablero.pintar(cobEl, v.name, { ventanaMs: 48 * 3600000, prefijo: "En 48 h," }); }   // S199 (F6-112): pasadas no medidas, igual que la tarjeta de index.html (sólo display)
+    if (typeof CoberturaTablero !== "undefined") { const cobEl = el("div", { className: "mc-no-medido" }); card.appendChild(cobEl); CoberturaTablero.pintar(cobEl, v.name, { ventanaMs: 48 * 3600000, prefijo: "En 48 h," }); } if (typeof CoberturaTablero !== "undefined" && CoberturaTablero.pintarSinNocheVolcan) { const nocEl = el("div", { className: "mc-no-medido" }); card.appendChild(nocEl); CoberturaTablero.pintarSinNocheVolcan(nocEl, v.name, { records: () => records }); }   // S199 (F6-112): pasadas no medidas, igual que la tarjeta de index.html (sólo display). S217: y la plataforma sin su pasada nocturna en este volcán, igual que index.html (pintarSinNocheVolcan)
 
     if (records.length === 0) {
       card.appendChild(el("div", { className: "mc-no-data", textContent: "Sin datos cargados" }));
@@ -1018,7 +1035,8 @@ function renderMosaico() {
       // "Máx. 48 h" para que dijera la verdad; ahora que latestVRP devuelve la
       // ÚLTIMA detección, el nombre original vuelve a ser el correcto.
       el("span", { textContent: "Últ. detección:" }),
-      el("span", { className: "last", textContent: fmtRelativeTime(latestTs) }),
+      el("span", { className: "last", textContent: latestTs ? fmtLocalCL(latestTs) : "sin detecciones",   // S217: el instante en hora de Chile, como index
+                   title: latestTs ? String(latestTs).slice(0, 16) + " UTC, hace " + fmtRelativeTime(latestTs) : "" }),
     ]);
     card.appendChild(footer);
 
