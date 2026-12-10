@@ -1,0 +1,9 @@
+# Capa SWIR (S216): caja de recorte por volcán.
+#
+# POR QUÉ 5 km de semilado: Massimetti et al. 2020 (Remote Sensing 12:820, §2.2) recorta cada escena en una caja de
+# 10 km (501 x 501 píxeles de 20 m) centrada en la cumbre. El centro sale de volcanoes.yaml (lat, lon), nunca se
+# copia aquí. Un volcán puede tener otro semilado en `volcanes:` (por ejemplo PuyehueCordonCaulle si la divergencia
+# D-SWIR-1 lo pide: su centro de catálogo queda a unos 8 km del cráter de 2011); hoy ninguno lo tiene.
+defecto:
+  semilado_km: 5
+volcanes: {}
