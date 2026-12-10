@@ -725,3 +725,22 @@ def test_opciones_gdal_con_tope_de_tiempo_y_sin_listar_carpetas():
     from swir.recorte import OPCIONES_GDAL
     assert OPCIONES_GDAL["GDAL_HTTP_TIMEOUT"] == "60" and OPCIONES_GDAL["GDAL_HTTP_MAX_RETRY"] == "3"
     assert OPCIONES_GDAL["GDAL_DISABLE_READDIR_ON_OPEN"] == "EMPTY_DIR"
+
+
+@pytest.mark.parametrize("etapa,archivo", [("abrir", "CLASSI_B00.jp2"), ("leer", "CLASSI_B00.jp2"),
+                                           ("leer", "QUALIT_B11.jp2")])
+def test_s2_falla_de_red_en_una_mascara_hace_fallar_la_lectura(s2_local, monkeypatch, etapa, archivo):
+    """Un corte de red al abrir o al leer una máscara (con el archivo presente) no puede terminar en una escena sin
+    máscara ni con la grilla inventada: la lectura falla y se reintenta otro día."""
+    from swir import lector_s2 as S
+    item, _ = s2_local()
+    funcion = "_transform_de" if etapa == "abrir" else "_leer_ventana"
+    original = getattr(S, funcion)
+
+    def con_corte(ruta, *a, **kw):
+        if str(ruta).endswith(archivo):
+            raise OSError("corte de red simulado")
+        return original(ruta, *a, **kw)
+    monkeypatch.setattr(S, funcion, con_corte)
+    with pytest.raises(OSError, match="corte de red simulado"):
+        S.leer(item, VOLCAN)
