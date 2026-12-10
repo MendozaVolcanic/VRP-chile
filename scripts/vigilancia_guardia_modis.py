@@ -88,6 +88,7 @@ for _p in (ROOT, HERE):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 import vigilancia_sombra as vs  # noqa: E402  (vigila K; se importa, no se modifica)
+import perdidas_aceptadas as pa  # noqa: E402  S217
 
 aa = vs.aa
 SENSOR = "MODIS"
@@ -117,7 +118,9 @@ DIAS_ANTES_DEL_ENCENDIDO = 10                  # la ventana cubre el re-escrito 
 ESPERA_SIN_RECORD_H = 24
 # Decisión de K del 2026-10-19 aplicada a MODIS (§4 de la regla, «como (d) de K»): las pasadas ya juzgadas no vuelven
 # a disparar. Mismo formato estricto que experiments/_s151_prereg_fk_11/sombra_pasadas_juzgadas.json.
-JUZGADAS = os.path.join(ROOT, "experiments", "_s171_modd_adopcion", "sombra_pasadas_juzgadas_modis.json")
+# S217: la ruta se declara en scripts/perdidas_aceptadas.py, que el audit semanal también lee (registro único: una
+# pérdida aceptada se anota sólo aquí y el audit deja de marcarla).
+JUZGADAS = pa.JUZGADAS_GUARDIA_MODIS
 # S181: nulo medido antes de reemplazar la historia con la vía (#987). Tras el reemplazo, los 14 días previos al encendido
 # quedan con la vía y el nulo vivo da 0 pares; el sellado es la misma medida, tomada cuando todavía había K que parear.
 NULO_SELLADO = os.path.join(ROOT, "experiments", "_s181_guardias_reemplazo", "nulo_sellado.json")

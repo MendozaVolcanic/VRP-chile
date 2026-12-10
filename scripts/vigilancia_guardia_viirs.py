@@ -54,6 +54,7 @@ for _p in (ROOT, HERE):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 import vigilancia_guardia_modis as vg  # noqa: E402  (mismas reglas; aquí sólo se les pasa el sensor)
+import perdidas_aceptadas as pa  # noqa: E402  S217
 
 vs = vg.vs
 aa = vg.aa
@@ -61,7 +62,8 @@ PRODUCCION = os.path.join(ROOT, "data", "mirova_equivalent")
 GUARDIA = os.path.join(ROOT, "data", "guardia_k_viirs")
 PERFIL_GUARDIA = "guardia_k_viirs"
 OUTDIR = aa.OUTDIR
-JUZGADAS = os.path.join(ROOT, "experiments", "_s176_v375e_adopcion", "sombra_pasadas_juzgadas_viirs.json")
+# S217: la ruta se declara en scripts/perdidas_aceptadas.py, que el audit semanal también lee (registro único).
+JUZGADAS = pa.JUZGADAS_GUARDIA_VIIRS
 GRILLAS = os.path.join(ROOT, "pipeline", "grillas_mirova.yaml")
 SENSORES = {"v375": "VIIRS375", "v750": "VIIRS750"}
 # Cotas de investigación de la regla de reversión (§4.4). POR QUÉ no se eligen aquí: una cota elegida después de ver los
