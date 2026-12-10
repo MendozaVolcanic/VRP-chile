@@ -221,6 +221,12 @@ def _citas_y_rotas(root, documentos):
 # el documento se borra, se quita la línea de acá. Si aparece una rota nueva que no está en esta
 # lista, el guard falla: es la ruta rota número 30 (o la que siga).
 LISTA_BLANCA_RUTAS_ROTAS_S146 = {
+    # S217 (#1276, licencias, decisión de Nicolás del 2026-12-10): volcados de texto completo de Coppola et al. 2016a
+    # (obra con derechos de editorial) retirados del repositorio público; las auditorías S138 los citan como fuente de
+    # sus números de línea. Retiro deliberado por derechos de autor, no una ruta rota por descuido; el PDF publicado
+    # sigue siendo la fuente (documentacion/ local, fuera de git).
+    ("docs/audit_s138/EJE_1_afirmaciones_de_cierre.md", "experiments/_s138_audit/eje1/sp426_5_pymupdf.txt"),
+    ("docs/audit_s138/EJE_2_matriz_conformidad_pdf.md", "experiments/_s138_audit/eje2/sp426_5_pymupdf.txt"),
     # S173: la cita (A84) se movió con el texto del CLAUDE.md viejo a docs/CLAUDE_HISTORIA.md; es la
     # misma ruta rota renombrada de documento, no una nueva (la lista no crece).
     ("docs/CLAUDE_HISTORIA.md", "scratchpad/probe_ctx_cluster_s117.py"),
