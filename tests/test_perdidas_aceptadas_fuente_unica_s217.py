@@ -313,10 +313,11 @@ def test_duplicado_con_motivo_distinto_no_se_acepta_y_avisa(tmp_path):
     assert vrp == {} and motivos == {} and len(avisos) == 1
 
 
-def test_una_tercera_anotacion_igual_a_la_primera_no_rehabilita_el_conflicto(tmp_path):
-    rutas = [_archivo(tmp_path, f"{n}.json", [_fila(*PCC, v)]) for n, v in (("a", 1.0), ("b", 50.0), ("c", 1.0))]
+@pytest.mark.parametrize("tercera", [1.0, 50.0, 7.0], ids=["igual_a_la_primera", "igual_a_la_segunda", "otra"])
+def test_una_tercera_anotacion_no_rehabilita_el_conflicto_ni_hace_caer(tmp_path, tercera):
+    rutas = [_archivo(tmp_path, f"{n}.json", [_fila(*PCC, v)]) for n, v in (("a", 1.0), ("b", 50.0), ("c", tercera))]
     motivos, vrp, avisos = pa.aceptadas_con_avisos(rutas)
-    assert vrp == {} and motivos == {} and avisos
+    assert vrp == {} and motivos == {} and len(avisos) == 1
 
 
 def test_el_conflicto_no_toca_a_otras_pasadas(tmp_path):
