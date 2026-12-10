@@ -1,0 +1,189 @@
+VRP Chile
+Copyright 2025-2026 [TITULAR POR CONFIRMAR: Servicio Nacional de Geología y Minería (SERNAGEOMIN) o Nicolás Mendoza]
+
+Desarrollado por Nicolás Mendoza (Observatorio Volcanológico de los Andes del Sur, SERNAGEOMIN).
+Repositorio: https://github.com/MendozaVolcanic/VRP-chile
+
+LICENCIAS PROPIAS
+
+- Código: GNU Affero General Public License, versión 3 o (a su elección) cualquier versión posterior
+  (SPDX: AGPL-3.0-or-later). Texto en LICENSE. Quien modifique el código y lo ofrezca a otros, también por red,
+  debe entregar el código fuente de su versión bajo la misma licencia.
+- Datos y documentos que produce el proyecto (records de data/mirova_equivalent/, data/sombra_34/,
+  data/historia_34/, data/swir/, data/miniaturas/ y demás productos propios, figuras e informes de docs/):
+  Creative Commons Atribución 4.0 Internacional (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/legalcode.es
+  Para atribuir: «VRP Chile (SERNAGEOMIN), https://github.com/MendozaVolcanic/VRP-chile, CC BY 4.0», e indicar si
+  se modificó.
+- Cómo citar: CITATION.cff. Cite también el método y el código de MIROVA en que se basa (abajo).
+
+Lo que se enumera a continuación es de terceros: NO queda cubierto por las licencias propias y se rige por las
+condiciones de su fuente, que se citan con su evidencia.
+
+-------------------------------------------------------------------------------------------------------------------
+1. Código operacional de MIROVA (VIIRS 750 m): detección de anomalías térmicas y cálculo de VRP
+-------------------------------------------------------------------------------------------------------------------
+Autor: Diego Coppola. Publicado en OSF, https://doi.org/10.17605/OSF.IO/ZM62W (versión 1.0.0, 2026-07-23).
+Licencia: MIT (LICENSE.txt junto al código; copia en experiments/_s158_d17_diseno/osf_codigo_mirova/ y en las
+demás carpetas de experiments/ que lo copian). pipeline/mirova_v750_codigo.py y los oráculos de experiments/ son
+traducciones a Python de ese código. La licencia MIT es compatible con la AGPL: el código traducido se distribuye
+bajo AGPL-3.0-or-later y conserva este aviso, que la MIT exige incluir:
+
+  MIT License
+
+  Copyright (c) 2026 Diego Coppola
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
+
+El CITATION.txt de ese código pide citar el software y dos trabajos metodológicos: Coppola et al. (2016),
+doi 10.1144/SP426.5, y Campus et al. (2022), doi 10.3390/s22051713. Están en CITATION.cff.
+
+-------------------------------------------------------------------------------------------------------------------
+2. Método MIROVA y conjunto de datos MIROVA v2.5
+-------------------------------------------------------------------------------------------------------------------
+El método MIROVA (Middle InfraRed Observation of Volcanic Activity) es del grupo de Diego Coppola (Universidad de
+Turín) y colaboradores. Un método se usa citándolo; las referencias están en CITATION.cff, README.md y
+docs/MIROVA_DETAILED_CITATIONS.md. Los coeficientes de VRP se calibraron con el conjunto «MIROVA Dataset» de OSF
+(nodo zm62w), cuya licencia declarada en OSF es CC BY 4.0.
+
+-------------------------------------------------------------------------------------------------------------------
+3. Datos y productos de MIROVA republicados como referencia de comparación
+-------------------------------------------------------------------------------------------------------------------
+Archivos: data/mirova/, data/mirova_reference/ (salvo campus2024_vulcano/, punto 4), data/clasificacion_referencia/,
+kmz/, imagenes/, Pruebas/bajadas por mi/, Pruebas/mirova_real/, latest_consolidado.csv, 01_05_2026_registro_vrp_consolidado.csv y los archivos derivados de ellos.
+Son de MIROVA (https://www.mirovaweb.it). Condiciones publicadas en https://www.mirovaweb.it/NRT/credits.php
+(«Use of Data», leída el 2026-12-10): copiar, compartir y citar se permite sólo con fines no comerciales y con
+atribución a MIROVA; alterar, transformar o usar con fines comerciales requiere permiso explícito. Por eso estos
+archivos NO quedan bajo la AGPL ni bajo CC BY 4.0 (que permiten uso comercial). Atribución: «Fuente: MIROVA,
+Universidad de Turín, https://www.mirovaweb.it». Las tablas extraídas de las páginas de MIROVA (scraper y OCR de
+Mirova-v1) no tienen todavía el permiso explícito que esas condiciones piden para transformar: ver el PR de licencia.
+
+-------------------------------------------------------------------------------------------------------------------
+4. Conjunto de datos de Campus et al. (2024), Vulcano
+-------------------------------------------------------------------------------------------------------------------
+data/mirova_reference/campus2024_vulcano/ (S1 y S2): descargados de OSF, https://osf.io/jepv6/ (artículo:
+doi 10.1007/s00445-024-01721-z). El nodo de OSF no declara licencia (consulta a la API de OSF, 2026-12-10): SIN DATO.
+Se conserva como referencia de comparación con su cita y queda fuera de las licencias propias.
+
+-------------------------------------------------------------------------------------------------------------------
+5. Datos satelitales de NASA: MODIS (Terra y Aqua) y VIIRS (Suomi NPP, NOAA-20 y NOAA-21)
+-------------------------------------------------------------------------------------------------------------------
+Fuentes: LANCE (casi tiempo real), LAADS DAAC y Earthdata. El repositorio no publica los archivos originales
+(L1B y GEO), sólo valores e imágenes derivados. Política de NASA ESDIS («Data Use and Citation Guidance»,
+https://www.earthdata.nasa.gov/engage/open-data-services-software-policies/data-use-guidance, leída el
+2026-12-10): los datos de misiones dirigidas por NASA sin restricción marcada se licencian como CC0 y no tienen
+restricciones de uso; se pide citar los conjuntos de datos y reconocer a NASA como fuente. Agradecimiento:
+«Se agradece el uso de datos de LANCE (Land, Atmosphere Near real-time Capability for Earth observations) y de
+LAADS DAAC, parte del Earth Science Data and Information System (ESDIS) de NASA.»
+
+-------------------------------------------------------------------------------------------------------------------
+6. Copernicus Sentinel-2 (capa SWIR, data/swir/ y frontend/swir.html)
+-------------------------------------------------------------------------------------------------------------------
+Escenas Sentinel-2 MSI L1C leídas desde Earth Search (Element84) y el registro público de AWS. Aviso legal de la
+Comisión Europea («Legal notice on the use of Copernicus Sentinel Data and Service Information»,
+https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice): acceso libre, pleno y
+abierto, con reproducción, distribución, adaptación y modificación permitidas; quien distribuya datos adaptados o
+modificados debe indicar «Contains modified Copernicus Sentinel data [Año]». Para este repositorio:
+
+  Contains modified Copernicus Sentinel data 2026.
+
+(El año es el de las escenas publicadas; data/swir/ empieza el 2026-11-10. Se actualiza cuando entren escenas
+de un año nuevo.)
+
+-------------------------------------------------------------------------------------------------------------------
+7. Landsat 8 y 9 (USGS), capa SWIR
+-------------------------------------------------------------------------------------------------------------------
+Escenas Landsat Collection 2 nivel 1 de USGS (API M2M). Según https://www.usgs.gov/information-policies-and-instructions/crediting-usgs
+(leída el 2026-12-10), la mayor parte de la información de USGS es de dominio público y puede usarse sin
+restricción; se pide una línea de crédito. Crédito: «Landsat 8 and 9 data courtesy of the U.S. Geological Survey».
+
+-------------------------------------------------------------------------------------------------------------------
+8. JRC Global Surface Water v1.4 (capa de agua, frontend/agua/ y frontend/agua.js)
+-------------------------------------------------------------------------------------------------------------------
+Polígonos derivados de la ocurrencia de agua de JRC Global Surface Water. Según
+https://global-surface-water.appspot.com/download (leída el 2026-12-10): producido en el Programa Copernicus,
+gratuito y sin restricción de uso; se pide citar el conjunto y el artículo, y en mapas poner «Source: EC JRC/Google».
+Artículo: Pekel, J.-F., Cottam, A., Gorelick, N. y Belward, A. S. (2016), High-resolution mapping of global surface
+water and its long-term changes, Nature 540, 418-422, doi 10.1038/nature20584.
+
+-------------------------------------------------------------------------------------------------------------------
+9. MOUNTS (comparación de la capa SWIR)
+-------------------------------------------------------------------------------------------------------------------
+experiments/_s142_ndc/mounts_ndc.json y experiments/_s216_swir/pares_mounts_s2_2026-11-09_a_12-09.csv contienen
+cuentas leídas de MOUNTS (http://www.mounts-project.com). Condiciones en http://www.mounts-project.com/about (leída
+el 2026-12-10): copiar, compartir y citar sólo con fines no comerciales, con atribución a MOUNTS y a ESA como fuente
+original; para uso académico se pide citar Valade et al. (2019), Remote Sensing 11, 1528, doi 10.3390/rs11131528.
+Quedan fuera de las licencias propias.
+
+-------------------------------------------------------------------------------------------------------------------
+10. Imágenes de fondo y bibliotecas
+-------------------------------------------------------------------------------------------------------------------
+- Leaflet 1.9.4 (hoja de estilo copiada en experiments/_s196_visor_radios/vendor/leaflet-1.9.4.css). Licencia
+  BSD 2-Clause (https://github.com/Leaflet/Leaflet/blob/v1.9.4/LICENSE), que exige conservar este aviso:
+
+    Copyright (c) 2010-2023, Volodymyr Agafonkin
+    Copyright (c) 2010-2011, CloudMade
+    All rights reserved.
+
+    Redistribution and use in source and binary forms, with or without
+    modification, are permitted provided that the following conditions are met:
+
+    1. Redistributions of source code must retain the above copyright notice, this
+       list of conditions and the following disclaimer.
+
+    2. Redistributions in binary form must reproduce the above copyright notice,
+       this list of conditions and the following disclaimer in the documentation
+       and/or other materials provided with the distribution.
+
+    THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+    AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+    IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+    DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+    FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+    DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+    SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+    CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+    OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+    OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+- Bibliotecas que el tablero carga desde un CDN y el repositorio no copia: Chart.js 4.4.0,
+  chartjs-adapter-date-fns 3.0.0 y Leaflet 1.9.4 (jsDelivr y unpkg). Cada una con su propia licencia.
+- Bibliotecas de Python usadas en tiempo de ejecución y no copiadas (numpy, scipy, earthaccess, pyhdf, netCDF4,
+  pyproj y otras, requirements.txt): cada una con su propia licencia.
+- Mosaico Esri World Imagery, que el tablero muestra en vivo con su atribución. Su ficha
+  (https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9, licenseInfo) lo rige por el Esri
+  Master License Agreement y dice que esa capa no es para exportar teselas fuera de línea. Por eso el repositorio
+  ya no guarda recortes de esa capa (se quitaron los experiments/_s196_visor_radios/fondos/*_sat.jpg).
+- Relieve de experiments/_s196_visor_radios/fondos/*_relieve.jpg: derivado de Terrain Tiles (AWS Open Data,
+  https://registry.opendata.aws/terrain-tiles/), cuya licencia remite a
+  https://github.com/tilezen/joerd/blob/master/docs/attribution.md (atribución por fuente; para los datos de USGS,
+  como SRTM: «SRTM data courtesy of the U.S. Geological Survey»).
+
+-------------------------------------------------------------------------------------------------------------------
+11. Páginas de artículos renderizadas como prueba en auditorías (experiments/)
+-------------------------------------------------------------------------------------------------------------------
+Se conservan sólo las de obras con licencia abierta verificada (Crossref u OpenAlex, 2026-12-10), con su cita:
+Campus et al. 2022, Sensors 22:1713, doi 10.3390/s22051713 (CC BY 4.0); Aveni et al. 2024, Remote Sensing of
+Environment, doi 10.1016/j.rse.2024.114388 (CC BY 4.0); Coppola et al. 2020, Frontiers in Earth Science 7:362,
+doi 10.3389/feart.2019.00362 (CC BY 4.0); Coppola et al. 2023, Frontiers in Earth Science,
+doi 10.3389/feart.2023.1240107 (CC BY 4.0); The Global Volcanic Radiative Power (VRP) Dataset, Scientific Data
+(2026), doi 10.1038/s41597-026-08100-7 (CC BY-NC-ND 4.0, copia sin modificar y sin fines comerciales); y
+documentos de NASA (MODIS L1B Data Dictionary, ATBD de geolocalización MODIS). Las páginas de obras sin licencia
+abierta (Coppola et al. 2016a, Geological Society; capítulos del libro de Springer de 2025; Campus et al. 2024 y
+otro artículo de Bulletin of Volcanology; Aveni 2025) se quitaron del árbol, igual que el PDF de Steffke y Harris
+(2011): la lectura queda descrita en los informes, que citan la página.

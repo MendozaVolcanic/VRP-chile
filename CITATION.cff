@@ -1,0 +1,186 @@
+cff-version: 1.2.0
+message: "Si usa VRP Chile, cítelo así y cite también el método y el código de MIROVA en los que se basa (referencias abajo). El código está bajo AGPL-3.0-or-later; los datos y documentos propios, bajo CC BY 4.0 (detalle y terceros en NOTICE)."
+title: "VRP Chile: monitoreo de la potencia radiada volcánica (VRP) de los volcanes chilenos con MODIS y VIIRS"
+type: software
+authors:
+  - family-names: Mendoza
+    given-names: Nicolás
+    affiliation: "Observatorio Volcanológico de los Andes del Sur (OVDAS), Servicio Nacional de Geología y Minería (SERNAGEOMIN)"
+repository-code: "https://github.com/MendozaVolcanic/VRP-chile"
+url: "https://mendozavolcanic.github.io/VRP-chile/"
+license:
+  - AGPL-3.0-or-later
+  - CC-BY-4.0
+keywords:
+  - volcano
+  - thermal remote sensing
+  - volcanic radiant power
+  - MODIS
+  - VIIRS
+  - MIROVA
+  - Chile
+references:
+  # Código operacional de MIROVA (OSF zm62w), portado a pipeline/mirova_v750_codigo.py. Datos de su CITATION.txt.
+  - type: software
+    title: "MIROVA Algorithm for hotspot detection and VRP calculation"
+    authors:
+      - family-names: Coppola
+        given-names: Diego
+    version: 1.0.0
+    date-released: 2026-07-23
+    license: MIT
+    doi: 10.17605/OSF.IO/ZM62W
+  # Las dos referencias metodológicas que pide citar el CITATION.txt del código de MIROVA. Autores y datos según
+  # Crossref (el CITATION.txt pone «Andrea» Campus y tres autores; Crossref dice Adele Campus y cuatro).
+  - type: article
+    authors:
+      - family-names: Coppola
+        given-names: Diego
+      - family-names: Laiolo
+        given-names: Marco
+      - family-names: Cigolini
+        given-names: Corrado
+      - family-names: Delle Donne
+        given-names: Dario
+      - family-names: Ripepe
+        given-names: Maurizio
+    title: "Enhanced volcanic hot-spot detection using MODIS IR data: results from the MIROVA system"
+    journal: "Geological Society, London, Special Publications"
+    volume: 426
+    start: 181
+    end: 205
+    year: 2016
+    doi: 10.1144/SP426.5
+  - type: article
+    authors:
+      - family-names: Campus
+        given-names: Adele
+      - family-names: Laiolo
+        given-names: Marco
+      - family-names: Massimetti
+        given-names: Francesco
+      - family-names: Coppola
+        given-names: Diego
+    title: "The Transition from MODIS to VIIRS for Global Volcano Thermal Monitoring"
+    journal: Sensors
+    volume: 22
+    issue: 5
+    start: 1713
+    year: 2022
+    doi: 10.3390/s22051713
+  # Referencias que pide citar la página de condiciones de MIROVA (https://www.mirovaweb.it/NRT/credits.php),
+  # además de las dos anteriores. Massimetti et al. 2020 es también el método del piso A de la capa SWIR.
+  - type: article
+    authors:
+      - family-names: Coppola
+        given-names: Diego
+      - family-names: Laiolo
+        given-names: Marco
+      - family-names: Cigolini
+        given-names: Corrado
+      - family-names: Massimetti
+        given-names: Francesco
+      - family-names: Delle Donne
+        given-names: Dario
+      - family-names: Ripepe
+        given-names: Maurizio
+      - name: "y otros 24 autores"
+    title: "Thermal Remote Sensing for Global Volcano Monitoring: Experiences From the MIROVA System"
+    journal: "Frontiers in Earth Science"
+    volume: 7
+    start: 362
+    year: 2020
+    doi: 10.3389/feart.2019.00362
+  - type: article
+    authors:
+      - family-names: Massimetti
+        given-names: Francesco
+      - family-names: Coppola
+        given-names: Diego
+      - family-names: Laiolo
+        given-names: Marco
+      - family-names: Valade
+        given-names: Sébastien
+      - family-names: Cigolini
+        given-names: Corrado
+      - family-names: Ripepe
+        given-names: Maurizio
+    title: "Volcanic Hot-Spot Detection Using SENTINEL-2: A Comparison with MODIS-MIROVA Thermal Data Series"
+    journal: "Remote Sensing"
+    volume: 12
+    issue: 5
+    start: 820
+    year: 2020
+    doi: 10.3390/rs12050820
+  # Capa SWIR, piso B (experimental): método de VOLCANOMS.
+  - type: article
+    authors:
+      - family-names: Layana
+        given-names: Susana
+      - family-names: Aguilera
+        given-names: Felipe
+      - family-names: Rojo
+        given-names: Germán
+      - family-names: Vergara
+        given-names: Álvaro
+      - family-names: Salazar
+        given-names: Pablo
+      - family-names: Quispe
+        given-names: Juan
+      - family-names: Urra
+        given-names: Pablo
+      - family-names: Urrutia
+        given-names: Diego
+    title: "Volcanic Anomalies Monitoring System (VOLCANOMS), a Low-Cost Volcanic Monitoring System Based on Landsat Images"
+    journal: "Remote Sensing"
+    volume: 12
+    issue: 10
+    start: 1589
+    year: 2020
+    doi: 10.3390/rs12101589
+  # Capa de agua del tablero (frontend/agua/): JRC Global Surface Water.
+  - type: article
+    authors:
+      - family-names: Pekel
+        given-names: Jean-François
+      - family-names: Cottam
+        given-names: Andrew
+      - family-names: Gorelick
+        given-names: Noel
+      - family-names: Belward
+        given-names: Alan S.
+    title: "High-resolution mapping of global surface water and its long-term changes"
+    journal: Nature
+    volume: 540
+    start: 418
+    end: 422
+    year: 2016
+    doi: 10.1038/nature20584
+  # Comparación de la capa SWIR contra MOUNTS: la referencia que pide su página de condiciones.
+  - type: article
+    authors:
+      - family-names: Valade
+        given-names: Sébastien
+      - family-names: Ley
+        given-names: Andreas
+      - family-names: Massimetti
+        given-names: Francesco
+      - family-names: D'Hondt
+        given-names: Olivier
+      - family-names: Laiolo
+        given-names: Marco
+      - family-names: Coppola
+        given-names: Diego
+      - family-names: Loibl
+        given-names: David
+      - family-names: Hellwich
+        given-names: Olaf
+      - family-names: Walter
+        given-names: Thomas R.
+    title: "Towards Global Volcano Monitoring Using Multisensor Sentinel Missions and Artificial Intelligence: The MOUNTS Monitoring System"
+    journal: "Remote Sensing"
+    volume: 11
+    issue: 13
+    start: 1528
+    year: 2019
+    doi: 10.3390/rs11131528

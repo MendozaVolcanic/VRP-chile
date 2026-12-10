@@ -283,11 +283,40 @@ orientación de la matriz, cajas por volcán, umbrales de VIIRS 750 en MODIS, po
 - **Aveni et al. 2024** — TIRVolcH TIR detection. *Remote Sensing of Environment 315*
 - **Wooster et al. 2003** — MIR radiance method foundations. *Remote Sens. Environ.*
 - MIROVA OSF v2.5 archive — empirical coefficient validation (615k global rows)
+- **Código operacional de MIROVA** (Coppola, OSF, doi 10.17605/OSF.IO/ZM62W, MIT): portado en
+  `pipeline/mirova_v750_codigo.py`. Su `CITATION.txt` pide citar también Coppola et al. 2016a y Campus et al. 2022.
+- **Campus et al. 2022**: transición de MODIS a VIIRS. *Sensors 22:1713*, doi 10.3390/s22051713
+- **Coppola et al. 2020**: experiencia del sistema MIROVA. *Frontiers in Earth Science 7:362*,
+  doi 10.3389/feart.2019.00362
+- **Massimetti et al. 2020**: detección con Sentinel-2 (piso A de la capa SWIR). *Remote Sensing 12:820*,
+  doi 10.3390/rs12050820
+- **Layana et al. 2020**: VOLCANOMS (piso B de la capa SWIR, experimental). *Remote Sensing 12:1589*,
+  doi 10.3390/rs12101589
+- **Pekel et al. 2016**: JRC Global Surface Water (capa de agua del tablero). *Nature 540:418-422*,
+  doi 10.1038/nature20584
 
 ---
 
-## License
+## Licencia y cita
 
-Research and educational purposes. Satellite data: NASA LANCE/Earthdata.
-Developed for volcanic surveillance support (SERNAGEOMIN/OVDAS context) — not an
-official monitoring product.
+- **Código:** GNU Affero General Public License v3.0 o posterior (AGPL-3.0-or-later, archivo `LICENSE`). Se puede
+  usar, estudiar, modificar y redistribuir; quien distribuya una versión modificada, o la ofrezca a otros por red,
+  debe publicar su código fuente bajo la misma licencia y conservar los avisos de autoría y de `NOTICE`.
+- **Datos y documentos que produce el proyecto** (records de `data/mirova_equivalent/`, `data/sombra_34/`,
+  `data/historia_34/`, `data/swir/`, figuras e informes de `docs/`): Creative Commons Atribución 4.0 Internacional
+  (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/deed.es). Para atribuir: «VRP Chile (SERNAGEOMIN),
+  https://github.com/MendozaVolcanic/VRP-chile, CC BY 4.0», indicando si se hicieron cambios.
+- **De terceros, fuera de estas licencias** (detalle y evidencia en `NOTICE`):
+  - Código de MIROVA (MIT, Diego Coppola, OSF zm62w): el port lo conserva con su aviso.
+  - Datos, imágenes y KMZ de MIROVA republicados como referencia (`data/mirova/`, `data/mirova_reference/`,
+    `kmz/`, `imagenes/` y los CSV de MIROVA): según https://www.mirovaweb.it/NRT/credits.php, sólo uso no comercial
+    con atribución a MIROVA; transformarlos requiere su permiso.
+  - Datos satelitales de NASA (MODIS y VIIRS, vía LANCE y LAADS DAAC): sin restricciones de uso, con cita a NASA.
+  - Capa SWIR: Contains modified Copernicus Sentinel data 2026. Landsat 8 y 9: cortesía del U.S. Geological Survey.
+  - Capa de agua: JRC Global Surface Water (Source: EC JRC/Google), Pekel et al. 2016.
+  - Comparación con MOUNTS: uso no comercial con atribución a MOUNTS y ESA; Valade et al. 2019.
+- **Cómo citar:** `CITATION.cff` (GitHub lo muestra en «Cite this repository»). Cite también el método y el código
+  de MIROVA en que se basa (referencias de arriba).
+
+Desarrollado para apoyar la vigilancia volcánica (contexto SERNAGEOMIN/OVDAS); no es un producto oficial de
+monitoreo.
