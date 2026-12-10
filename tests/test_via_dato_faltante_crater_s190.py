@@ -184,6 +184,10 @@ def test_granulo_sano_record_identico_al_de_antes(familia, monkeypatch):
     las marcas de dato faltante, no el origen de la distancia."""
     from pipeline import profile as _perfil
     monkeypatch.setattr(_perfil, "ENABLE_VIA_CLASE_DESDE_CENTRO_GRILLA", False)
+    # ⚠️ S217 (A113): con enable_v375_saturadas_al_techo (producción) el record de VIIRS 375 trae dos claves nuevas
+    # (px_saturados_al_techo, px_saturados_radio_km); el dorado es el de siempre con el flag apagado. Lo nuevo lo vigila
+    # tests/test_v375_saturadas_al_techo_s217.py, que además prueba que sin saturadas el flag no cambia nada más.
+    monkeypatch.setattr(_perfil, "ENABLE_V375_SATURADAS_AL_TECHO", False, raising=False)
     esperado = json.loads(GOLDEN.read_text(encoding="utf-8"))[familia]
     rec = _sin_claves_nuevas(_correr(_granulo(familia), familia))
     for clave, (antes, ahora) in CAMBIOS_A_PROPOSITO.get(familia, {}).items():
@@ -288,8 +292,18 @@ def _correr_l1b(ruta, gr, familia):
                                    SENSOR[familia], familia=familia), rad
 
 
+# ⚠️ S217 (A113; A45 de Nicolás del 2026-12-10): «sin cambiar la VRP» y el radio de 0,75 km rigen ahora sólo con
+# enable_v375_saturadas_al_techo apagado (laboratorio, sombras, VIIRS 750 siempre). Con el flag (producción) la I04
+# saturada entra con el techo del sensor y el marcador cubre la caja C13: tests/test_v375_saturadas_al_techo_s217.py.
+# Estas dos pruebas fijan el flag apagado; el texto y las aserciones de siempre se conservan.
+@pytest.fixture
+def _sin_techo(monkeypatch):
+    from pipeline import profile as _perfil
+    monkeypatch.setattr(_perfil, "ENABLE_V375_SATURADAS_AL_TECHO", False, raising=False)
+
+
 @pytest.mark.parametrize("familia", ("VIIRS750", "VIIRS375"))
-def test_saturacion_viirs_en_el_crater_queda_marcada_sin_cambiar_la_vrp(tmp_path, familia):
+def test_saturacion_viirs_en_el_crater_queda_marcada_sin_cambiar_la_vrp(tmp_path, familia, _sin_techo):
     gr = _granulo(familia)
     c = gr["c"]
     qf0 = np.zeros(gr["lat"].shape, np.uint16)
@@ -304,7 +318,7 @@ def test_saturacion_viirs_en_el_crater_queda_marcada_sin_cambiar_la_vrp(tmp_path
 
 
 @pytest.mark.parametrize("familia", ("VIIRS750", "VIIRS375"))
-def test_saturacion_lejos_u_otro_bit_no_marca(tmp_path, familia):
+def test_saturacion_lejos_u_otro_bit_no_marca(tmp_path, familia, _sin_techo):
     gr = _granulo(familia)
     c = gr["c"]
     qf = np.zeros(gr["lat"].shape, np.uint16)

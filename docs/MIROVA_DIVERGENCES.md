@@ -3926,3 +3926,40 @@ las dos alertas son lejanas y las lejanas no suben el nivel del volcán; la de L
 MIROVA en 750 sí anula). Medir con un mes de día de VIIRS (hasta ~2027-01-09): cuántas pasadas 375 anuladas por la vía
 alerta MIROVA, a qué distancia, con qué ángulo, y si alguna cae dentro del radio interno. Si aparece una en la cumbre,
 va a Nicolás el mismo día.
+
+## D38: El L1B de NASA no guarda la muestra I04 saturada en el techo; la vía la llevaba con ese valor y subestimaba la VRP de los focos que saturan. **CORREGIDA detrás de flag (registrada S217, 2026-12-10; `enable_v375_saturadas_al_techo`, encendido sólo en producción; la historia publicada no se reprocesa en el mismo PR)** S217
+
+**Qué es, en lenguaje de geólogo.** Un foco de lava muy caliente (un domo o una colada recién emitida) puede llenar
+el canal de 3,74 µm de VIIRS (I4, 375 m): el detector llega a su cuenta máxima y la radiancia real queda sin medir;
+sólo se sabe que es al menos la del techo del sensor. Lo que importa para la potencia es la radiancia en exceso sobre
+el fondo, y a cenit alto un píxel mide hasta 9 veces el de nadir, así que una sola muestra saturada pesa decenas de MW.
+Si esa muestra entra con menos radiancia que el techo, la VRP sale baja justo en los episodios más energéticos.
+
+**Mecanismo (diagnóstico directo S217, run 48615999496, `experiments/_s217_saturacion_v375/diagnostico_l1b.py`;
+salida fuera del repo en `D:\vrp-trabajo\temporales\s217\saturacion\diagnostico.txt`).** El L1B de NASA (VJ202IMG,
+NPP_PR02 v3.0.0, colección 021, Standard y NRT) guarda la muestra saturada con la radiancia calibrada de la cuenta
+saturada, 3,41 a 3,46 W m-2 sr-1 um-1 (DN 55800 a 56580, unos 357 K, distinta en cada muestra), y enciende el bit 4
+(Saturation) de `I04_quality_flags`. No es un DN de bandera, así que el lector la entrega tal cual. Su codificación
+uint16 ni siquiera alcanza el techo: 65527 × 6,104e-5 + 0,00167 = 4,0017. La guía de NASA dice otra cosa (VIIRS L1B
+UserGuide, Aug 2021, Tabla C.2, nota 1, pág. 41: la radiancia saturada «is set to 'Reported Range' value»; Tabla C.3,
+pág. 42: Reported Range de I4 = 4,65933), y el SDR de NOAA guarda la saturada en el máximo de su escala (4,651, 367 K).
+El código publicado de MIROVA no trata la saturación (`MIROVA_VIIRS750_hotspot_detection.m:148-154`); qué lector usa
+y qué hace con el bit es SIN DATO. En la práctica su cifra es la del techo.
+
+**Evidencia.** Nevados de Chillán, NOAA-21, sobre el recorte real de ±47 km con la vía de main: 2026-12-03 19:42,
+43,663 MW con el valor del archivo (lo publicado) y 116,736 con el techo (MIROVA 113,55); 2026-12-09 19:30, 4,597 y
+32,303 (MIROVA 31,57). Reemplazar la saturada por NaN, por I5 o por el M13 vecino da 0 a 1,1 MW (S217 chillan113).
+Medición de las pasadas recientes de los 11 Tier A: ver el cuerpo del PR y `experiments/_s217_saturacion_v375/`.
+
+**Qué cambia.** Con `enable_v375_saturadas_al_techo` (producción `true`; profile.py, laboratorio, sombras y brazos de
+reproceso ya medidos, `false`) las muestras I04 con el bit 4 y radiancia finita entran al remuestreo con
+`TECHO_I04_W = 4.65933` (`saturadas_al_techo`, `calcular_vrp_granulo`). El marcador `px_saturados_crater` pasa a
+contar en la media diagonal de la caja C13 del cráter (3,447 km) y no a 0,75 km, que no veía tres noches de Chillán con
+la saturada a 0,83 a 0,90 km; el record agrega `px_saturados_al_techo` y `px_saturados_radio_km`. Sin el flag, la vía
+es bit a bit la de antes. Prueba: `tests/test_v375_saturadas_al_techo_s217.py`.
+
+**Límites.** El techo es una cota inferior: la radiancia real del foco saturado no se midió. VIIRS 750 (M13) usa el
+mismo lector y podría tener el mismo defecto, pero no saturó en ninguno de los 989 records V750 de la vía que traen la
+marca, y su techo es otro (Reported Range 605,77): no se cambia. MODIS no tiene este defecto: la saturación de la banda
+22 es un DN de bandera (65533) y el lector cae a la banda 21 (la doble saturación es D24). La historia publicada se
+reprocesa después del merge, con decisión aparte.
