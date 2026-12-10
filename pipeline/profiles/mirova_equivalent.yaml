@@ -191,6 +191,12 @@ thresholds:
   # volcanes con inner_radius_km; lo que el tablero rotula del crater sigue desde el vent.
   # Prueba: tests/test_via_clase_desde_centro_grilla_s216.py.
   enable_via_clase_desde_centro_grilla: true
+  # S217: las muestras I04 saturadas de VIIRS 375 entran a la via con el techo del sensor (4,65933, Tabla C.3 del VIIRS
+  # L1B UserGuide) y no con la cuenta saturada calibrada que guarda el L1B de NASA (unos 357 K; diagnostico S217, run
+  # 48615999496). Chillan 2026-12-03 19:42: 43,66 MW con el valor del archivo, 116,74 con el techo, MIROVA 113,55.
+  # Nicolas lo autorizo (A45, 2026-12-10, tag pre-s217-saturacion-v375). Laboratorio, sombras y brazos de reproceso ya
+  # medidos lo declaran en false. Prueba: tests/test_v375_saturadas_al_techo_s217.py.
+  enable_v375_saturadas_al_techo: true
 
 # --- Background annulus geometry (km) ---
 background:
