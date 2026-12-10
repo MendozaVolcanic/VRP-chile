@@ -515,7 +515,7 @@ def _ausencia(runs, ahora, fijo_nombre, alta):
 
 
 def _corrida(creada, conclusion, evento="schedule", estado="completed"):
-    return {"created_at": creada, "conclusion": conclusion, "event": evento, "status": estado, "html_url": "u"}
+    return {"created_at": creada, "conclusion": conclusion, "event": evento, "status": estado, "head_branch": "main", "html_url": "u"}  # S217 (H1 de #1272): la corrida diaria es de main
 
 
 def test_ausencia_de_la_sombra_34():

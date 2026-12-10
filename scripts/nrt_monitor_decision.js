@@ -53,41 +53,65 @@ function decidir(runs, ahoraMs, maxHoras) {
 // POR QUE: nadie miraba ese workflow. Un job rojo dejaba una X en Actions y un cron que no llega (workflow
 // desactivado, evento `schedule` perdido como el 2026-08-27) no deja nada; sobre esas noches se decide si la via
 // pasa a produccion. La regla es de AUSENCIA, no de fallas seguidas: desde la primera corrida con datos
-// (2026-11-03 15:00 UTC, scripts/ventana_sombra.py), alerta si no hay una corrida PROGRAMADA terminada en verde en
+// (2026-11-03 15:00 UTC, scripts/ventana_sombra.py), alerta si no hay una corrida DIARIA terminada en verde en
 // las ultimas `maxHoras` (26: el cron es diario y el monitor pasa cada 6 h, asi que una corrida de las 15:00 que
-// falla se ve en el chequeo de las 18:30). Solo cuenta `schedule`: un despacho a mano (medir, un solo volcan) no
-// prueba que la corrida diaria completa salio. Si algun dia se le pone un disparador externo a la sombra, esta
-// regla dara una alerta visible, no un verde falso.
+// falla se ve en el chequeo de las 18:30). Un despacho a mano parcial (medir, un solo volcan, fechas) no prueba que la
+// corrida diaria completa salio.
+//
+// S217 (issues #1266 y #1267, falsa alarma): desde el 2026-12-09 las sombras las despacha cron-job.org
+// (workflow_dispatch; sombra-34 a las 11:00 y sombra-codigo-mirova a las 11:40 UTC, bloque S217) porque el cron de
+// GitHub las entregaba hasta 15 h tarde. Contando solo `schedule`, la alerta quedaba abierta con la sombra verde. Ahora
+// cuenta la corrida DIARIA (esCorridaDiaria): `schedule`, o `workflow_dispatch` cuyo titulo (display_title) es el
+// nombre del workflow. Cada sombra le pone otro titulo a la corrida parcial con `run-name`. OJO: con `run-name`, el
+// campo `name` de la corrida en la API es tambien su titulo (medido en el despacho parcial 48556327583 de la rama
+// s217-monitor), no el del workflow; por eso nrt-monitor.yml lee el nombre con getWorkflow y se lo pega a cada corrida
+// como `nombre_workflow`. Un despacho sin esos dos campos, o de otro evento (push, workflow_run...), no cuenta. Si
+// alguien cambia el `name` sin el `run-name`, los despachos dejan de contar y la alerta se ve: nunca un verde falso.
+// Prueba: tests/test_monitor_despacho_externo_s217.py.
+// Verificador de #1272 (H1): listWorkflowRuns trae corridas de todas las ramas, y un despacho desde una rama sin el
+// run-name (loop/activo, una vieja) se titula con el nombre del workflow aunque sea parcial. La corrida diaria es la
+// de main (el cron de GitHub corre en la rama por defecto y cron-job.org despacha `ref: main`): otra rama no cuenta.
+const RAMA_DIARIA = 'main';
 const SOMBRA_DESDE = '2026-11-03T15:00:00Z';
+
+function esCorridaDiaria(r) {
+  if (!r || r.head_branch !== RAMA_DIARIA) return false;
+  if (r.event === 'schedule') return true;
+  return r.event === 'workflow_dispatch' && typeof r.nombre_workflow === 'string' && r.nombre_workflow !== '' &&
+    r.display_title === r.nombre_workflow;
+}
 
 function decidirSombra(runs, ahoraMs, desde = SOMBRA_DESDE, maxHoras = 26, horasPendiente = 6) {
   if (ahoraMs < Date.parse(desde)) {
     return { accion: 'inactivo', motivo: `la sombra mide desde ${desde}`, ultima_verde: null };
   }
   const verdes = (runs || [])
-    .filter((r) => r && r.created_at && r.event === 'schedule' && r.status === 'completed' &&
+    .filter((r) => r && r.created_at && esCorridaDiaria(r) && r.status === 'completed' &&
       r.conclusion === 'success')
     .slice()
     .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
   const ultima = verdes[0] || null;
   if (ultima && (ahoraMs - Date.parse(ultima.created_at)) / 3.6e6 <= maxHoras) {
-    return { accion: 'ok', motivo: `corrida programada verde del ${ultima.created_at}`, ultima_verde: ultima };
+    return { accion: 'ok', motivo: `corrida diaria verde del ${ultima.created_at} (${ultima.event})`,
+      ultima_verde: ultima };
   }
   // S169 ronda 2 (VV169-04): GitHub retrasa el cron del minuto 0, y a las 18:30 la corrida de hoy puede seguir en cola
-  // o corriendo. Si hay una programada sin terminar creada hace menos de `horasPendiente`, todavia no se sabe: ni se
-  // alerta ni se cierra. Mas vieja que eso ya no es retraso, es una corrida colgada, y la alerta sigue.
-  const pendiente = (runs || []).find((r) => r && r.event === 'schedule' && r.status !== 'completed' &&
+  // o corriendo. Si hay una corrida diaria (S217: programada o despachada completa) sin terminar creada hace menos de
+  // `horasPendiente`, todavia no se sabe: ni se alerta ni se cierra. Mas vieja que eso ya no es retraso, es una corrida
+  // colgada, y la alerta sigue.
+  const pendiente = (runs || []).find((r) => r && esCorridaDiaria(r) && r.status !== 'completed' &&
     r.created_at && (ahoraMs - Date.parse(r.created_at)) / 3.6e6 < horasPendiente);
   if (pendiente) {
-    return { accion: 'pendiente', motivo: `corrida programada del ${pendiente.created_at} todavia en ` +
-      `${pendiente.status}`, ultima_verde: ultima };
+    return { accion: 'pendiente', motivo: `corrida diaria del ${pendiente.created_at} (${pendiente.event}) todavia ` +
+      `en ${pendiente.status}`, ultima_verde: ultima };
   }
   if (!ultima) {
-    return { accion: 'alerta', motivo: 'ninguna corrida programada verde en lo que entrego la API', ultima_verde: null };
+    return { accion: 'alerta', motivo: 'ninguna corrida diaria verde (programada o despachada completa) en lo que ' +
+      'entrego la API', ultima_verde: null };
   }
   return {
     accion: 'alerta',
-    motivo: `la ultima corrida programada verde es del ${ultima.created_at} (tope ${maxHoras} h)`,
+    motivo: `la ultima corrida diaria verde es del ${ultima.created_at} (${ultima.event}; tope ${maxHoras} h)`,
     ultima_verde: ultima,
   };
 }
@@ -179,5 +203,5 @@ function decidirDisparador(runs, ahoraMs, ranuras = 3, toleranciaMin = 20, minut
   };
 }
 
-module.exports = { decidir, decidirSombra, SOMBRA_DESDE, decidirAusencia, desdeConAlta, SOMBRA_34_DESDE,
+module.exports = { decidir, decidirSombra, esCorridaDiaria, SOMBRA_DESDE, decidirAusencia, desdeConAlta, SOMBRA_34_DESDE,
   VIGILANCIA_34_DESDE, decidirDisparador };

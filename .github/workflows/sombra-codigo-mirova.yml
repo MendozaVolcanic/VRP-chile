@@ -1,5 +1,18 @@
 name: Sombra codigo MIROVA (vias V750, V375 y MODIS, 11 Tier A)
 
+# S217 (issues #1266 y #1267): cron-job.org despacha esta sombra cada dia (workflow_dispatch, sin parametros) y
+# nrt-monitor.yml cuenta ese despacho como la corrida diaria solo si su titulo es el `name` de arriba (que lee con
+# getWorkflow)
+# (esCorridaDiaria en scripts/nrt_monitor_decision.js). Un despacho parcial (volcan, medir o fechas) no prueba la
+# corrida diaria completa y lleva otro titulo. Si cambias el `name`, cambia tambien el ultimo texto de aqui; si agregas
+# un input, marcalo aqui. Prueba: tests/test_monitor_despacho_externo_s217.py.
+run-name: >-
+  ${{ github.event_name == 'workflow_dispatch'
+  && (github.event.inputs.volcano != '' || format('{0}', github.event.inputs.medir) == 'true'
+  || github.event.inputs.start != '' || github.event.inputs.end != '')
+  && 'Sombra codigo MIROVA PARCIAL (despacho con volcan, medir o fechas: no cuenta como la corrida diaria)'
+  || 'Sombra codigo MIROVA (vias V750, V375 y MODIS, 11 Tier A)' }}
+
 # S167 (programa por sensor §12.5 punto 4; si de Nicolas del 2026-10-29 para prepararla, tag pre-s167-perfil-sombra).
 # POR QUE: los tres pre-registros de fase 4 (V750-A §4.3, V375-E §3.3, MOD-D fase 4 §12.6) piden correr las vias
 # «codigo MIROVA» hacia adelante desde el 2026-11-03, en pasadas que nadie habia visto al escribir la regla, y
