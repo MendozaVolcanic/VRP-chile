@@ -8,7 +8,7 @@ un foco nuevo en otra parte del volcán. Hoy el borde es 10 km provisional en to
 Nicolás fija un radio por volcán desde la geología; este visor es para eso.
 
 **Abrir.** Local: `C:\Users\nmend\OneDrive\Escritorio\claude\Volcanologia\VRP Chile\experiments\_s196_visor_radios\visor_radios.html`
-(necesita la carpeta `fondos\` al lado e internet para cargar Leaflet). Publicado: Artifact
+(necesita la carpeta `fondos\` al lado e internet para cargar Leaflet y la imagen satelital). Publicado: Artifact
 https://claude.ai/artifact/YaZuZ3pWuxfAZQG2UJY7PL (privado de Nicolás).
 
 **Qué muestra.** Por volcán: imagen satelital o relieve sombreado con curvas de nivel (o la mezcla), el radio interno
@@ -31,7 +31,7 @@ elegido y lista las casillas recurrentes (3 noches o más) que quedarían fuera 
 **Cómo se rehace.**
 
 ```
-python experiments/_s196_visor_radios/fondos.py          # imágenes de fondo (baja teselas; caché en D:\vrp-trabajo\temporales\s196_visor\teselas)
+python experiments/_s196_visor_radios/fondos.py          # relieve de fondo (baja teselas del DEM; caché en D:\vrp-trabajo\temporales\s196_visor\teselas)
 python experiments/_s196_visor_radios/datos_visor.py     # calor por casilla y agua -> datos_visor.json, datos_visor_salida.txt
 python experiments/_s196_visor_radios/construir_visor.py # plantilla + datos -> visor_radios.html
 ```
@@ -47,7 +47,10 @@ noches). Casillas de 1 km en coordenadas locales desde el cráter (`get_detectio
 - La casilla se asigna a un área por la distancia de su centro; la partición asigna cada píxel por su propio `dist_km`.
   Cerca de un borde los conteos del visor pueden diferir en una casilla de los de `particion.py`.
 - El agua se marca por el centro de la casilla.
-- Fondos: ESRI World Imagery (atribución Esri, Maxar, Earthstar Geographics) y Terrain Tiles de AWS Open Data. El
+- Fondos: Esri World Imagery y Terrain Tiles de AWS Open Data. Desde S217 (licencia) la imagen de Esri se carga en vivo
+  por URL con su atribución («Powered by Esri | Sources: Esri, Vantor, Earthstar Geographics, and the GIS User
+  Community») y ya no se guardan recortes: su ficha dice que la capa no es para exportar teselas fuera de línea. Si no
+  carga (sin internet o en el Artifact, que bloquea imágenes de otros servidores), el visor pasa a relieve y lo avisa. El
   modelo de elevación trae picos falsos muy negativos (Villarrica, -3.743 m): se recortan al percentil 0,5 antes de
   sombrear. Caja de ±30 km a zoom 12 en los Tier A y ±20 km a zoom 11 en los demás.
 - El guardado desde la página publicada no se probó en un navegador con sesión de claude.ai; sí la escritura y lectura

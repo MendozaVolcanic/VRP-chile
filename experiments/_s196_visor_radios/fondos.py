@@ -1,5 +1,9 @@
 # -*- coding: utf-8 -*-
-"""S196: fondos del visor de radios del edificio (imagen satelital y relieve sombreado con curvas de nivel).
+"""S196: fondo de relieve del visor de radios del edificio (relieve sombreado con curvas de nivel).
+
+S217 (licencia): ya NO baja ni guarda recortes de Esri World Imagery. Su ficha (arcgis.com, item
+10df2279f9684e4a9f6a7f08febac2a9) dice que esa capa no es para exportar teselas fuera de línea; el visor la carga en
+vivo por URL con su atribución, y si no puede (sin internet o bloqueada), arranca en relieve y lo avisa.
 
 POR QUÉ el fondo va en archivos y no en teselas en vivo: el visor se publica como Artifact, y la política de seguridad
 de los Artifact bloquea en silencio toda imagen de otro servidor. Además Nicolás abre el HTML desde su disco. Por eso
@@ -10,8 +14,7 @@ y el terreno que lo rodea; la imagen satelital lo esconde con nieve, nubes y som
 de nivel lo muestra directo.
 
 Fuentes (las mismas familias que ya usa el repo):
-  - Satélite: ESRI World Imagery (teselas públicas; el tablero frontend/index.html y experiments/_s124_ndc_focus/basemap.py
-    la usan). Atribución: «Imagen: Esri, Maxar, Earthstar Geographics».
+  - Satélite: ya no se guarda (S217); el visor carga Esri World Imagery en vivo.
   - Relieve: Terrain Tiles de AWS Open Data (formato terrarium; SRTM y otros modelos, dominio público o abiertos),
     sombreado aquí (Sol al NO a 45°) con curvas cada 100 m y maestras cada 500 m.
 
@@ -19,7 +22,7 @@ Proyección: las dos fuentes son Web Mercator; el mosaico conserva esa proyecci�
 coloca con las coordenadas exactas de sus esquinas, así que no hay error de reproyección.
 
 Uso: python experiments/_s196_visor_radios/fondos.py [--cache DIR] [--solo Volcan,...]
-Salida: experiments/_s196_visor_radios/fondos/<Volcan>_sat.jpg, <Volcan>_relieve.jpg y fondos.json (esquinas).
+Salida: experiments/_s196_visor_radios/fondos/<Volcan>_relieve.jpg y fondos.json (esquinas).
 """
 from __future__ import annotations
 
@@ -41,7 +44,6 @@ RAIZ = AQUI.parents[1]
 sys.path.insert(0, str(RAIZ))
 from pipeline.geo_utils import get_detection_anchor  # noqa: E402
 
-URL_SAT = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
 URL_DEM = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"
 UA = {"User-Agent": "VRP-Chile/visor-radios"}
 TILE = 256
@@ -88,13 +90,10 @@ def mosaico(lat0, lon0, semi_km, z, cache: Path, fuente: str):
     for ty in range(ty0, ty1 + 1):
         fila = []
         for tx in range(tx0, tx1 + 1):
-            if fuente == "sat":
-                raw = bajar(URL_SAT.format(z=z, x=tx, y=ty), cache / "sat" / f"{z}_{tx}_{ty}.jpg")
-                fila.append(np.asarray(Image.open(io.BytesIO(raw)).convert("RGB")))
-            else:
-                raw = bajar(URL_DEM.format(z=z, x=tx, y=ty), cache / "dem" / f"{z}_{tx}_{ty}.png")
-                a = np.asarray(Image.open(io.BytesIO(raw)).convert("RGB")).astype(np.float64)
-                fila.append(a[..., 0] * 256 + a[..., 1] + a[..., 2] / 256 - 32768)
+            assert fuente == "dem", "S217: sólo relieve; Esri World Imagery no se guarda"
+            raw = bajar(URL_DEM.format(z=z, x=tx, y=ty), cache / "dem" / f"{z}_{tx}_{ty}.png")
+            a = np.asarray(Image.open(io.BytesIO(raw)).convert("RGB")).astype(np.float64)
+            fila.append(a[..., 0] * 256 + a[..., 1] + a[..., 2] / 256 - 32768)
         filas.append(np.concatenate(fila, axis=1))
     m = np.concatenate(filas, axis=0)
     # Recorte exacto a la caja pedida (en píxeles del mosaico).
@@ -170,20 +169,18 @@ def main():
         tier_a = v.get("radius_km") == 25
         semi, z, lado = CAJA[tier_a]
         lat0, lon0 = get_detection_anchor(v)
-        sat, caja = mosaico(lat0, lon0, semi, z, cache, "sat")
-        img = Image.fromarray(sat)
-        esc = min(1.0, lado / max(img.size))
-        img = img.resize((round(img.size[0] * esc), round(img.size[1] * esc)), Image.LANCZOS)
-        img.save(salida / f"{nombre}_sat.jpg", quality=72, optimize=True, progressive=True)
-        dem, caja_d = mosaico(lat0, lon0, semi, z, cache, "dem")
-        assert all(abs(a - b) < 1e-9 for a, b in zip(caja, caja_d)), "las dos fuentes deben cubrir la misma caja"
+        dem, caja = mosaico(lat0, lon0, semi, z, cache, "dem")
+        # El tamaño final es el que antes salía del recorte satelital: misma caja, mismo zoom y teselas de 256 px,
+        # así que el mosaico del DEM tiene la misma forma y fondos.json no cambia.
+        esc = min(1.0, lado / max(dem.shape))
+        tam = (round(dem.shape[1] * esc), round(dem.shape[0] * esc))
         rel = relieve(dem, lat0, z, lado)
-        rel = rel.resize(img.size, Image.LANCZOS)
+        rel = rel.resize(tam, Image.LANCZOS)
         rel.save(salida / f"{nombre}_relieve.jpg", quality=72, optimize=True, progressive=True)
         meta[nombre] = {"sur": caja[0], "oeste": caja[1], "norte": caja[2], "este": caja[3], "zoom": z,
-                        "semilado_km": semi, "px": list(img.size),
+                        "semilado_km": semi, "px": list(tam),
                         "cota_min_m": round(float(np.nanpercentile(dem, 0.5))), "cota_max_m": round(float(np.nanmax(dem)))}
-        print(f"{nombre}\tz{z}\t{img.size}\tcotas {meta[nombre]['cota_min_m']} a {meta[nombre]['cota_max_m']} m",
+        print(f"{nombre}\tz{z}\t{tam}\tcotas {meta[nombre]['cota_min_m']} a {meta[nombre]['cota_max_m']} m",
               flush=True)
     meta_f.write_text(json.dumps(meta, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
 

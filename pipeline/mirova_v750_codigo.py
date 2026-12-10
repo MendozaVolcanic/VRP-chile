@@ -10,7 +10,7 @@
 #                 (2) MIROVA_VIIRS750_hotspot_detection.m: NTI absoluto (K1 -0,7) + dos pasadas contextuales
 #                 de NTI y ETI con umbral max(mu + s*sd, piso) por región; (3) MIROVA_VIIRS750_VRP.m: fondo por
 #                 interpolación lineal bajo un halo dilatado, sin recorte, sumado sobre TODOS los alertados.
-# Modelo/método : Port literal del código operacional de MIROVA (Coppola, OSF zm62w, MIT). Reglas físicas
+# Modelo/método : Port literal del código operacional de MIROVA (Coppola, OSF zm62w, MIT; aviso en NOTICE). Reglas físicas
 #                 deterministicas, sin ML (punto 5.5 Res.372).
 # Datos entrada : Radiancia VIIRS M13 (4,05 um) y M15 (10,76 um) del L1B y geolocalización del L1B GEO; en MODIS,
 #                 radiancia B22 (3,959 um, con B21 donde B22 satura) y B31 (11,03 um) del MxD021KM y geolocalización
@@ -75,14 +75,14 @@
 Port de MIROVA_VIIRS750_hotspot_detection.m y MIROVA_VIIRS750_VRP.m, código operacional de MIROVA publicado por
 Diego Coppola en OSF (https://osf.io/zm62w/, doi 10.17605/OSF.IO/ZM62W), v1.0, bajo licencia MIT:
 
-    Copyright (c) Diego Coppola. Permission is hereby granted, free of charge, to any person obtaining a copy of
+    Copyright (c) 2026 Diego Coppola. Permission is hereby granted, free of charge, to any person obtaining a copy of
     this software and associated documentation files (the "Software"), to deal in the Software without
     restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute,
     sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do
     so, subject to the following conditions: The above copyright notice and this permission notice shall be
     included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT
     WARRANTY OF ANY KIND, EXPRESS OR IMPLIED. (Texto completo: experiments/_s158_d17_diseno/osf_codigo_mirova/
-    LICENSE.txt.)
+    LICENSE.txt y NOTICE de la raíz; este archivo se distribuye bajo AGPL-3.0-or-later con ese aviso.)
 
 La traducción sigue, línea por línea, al oráculo `experiments/_s158_audit_r2/oraculo/mirova_v750_r2.py`, salvo el
 `fillmissing2`, que aquí es el de MATLAB (desempate simbólico; ver más abajo): la prueba
