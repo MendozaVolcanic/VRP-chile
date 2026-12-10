@@ -668,7 +668,9 @@ const b = (f) => ({error: null, plataforma: "Landsat-9", calidad: c(f).calidad,
   piso_b: {swir1: {n_pix: 0, radiancia_w_m2_sr_um: 0, mu: 1.2}, advertencias: [], n_pix_dudosos_planck: 0}});
 const fr = [0, 0.0001, 0.0049, 0.006, 0.62, 1];
 process.stdout.write(JSON.stringify([fr.map(f => S.marcaPisoA(c(f)).texto), fr.map(f => S.marcaPisoA(c(f)).tipo),
-  fr.map(f => S.marcaBandaB(b(f), "swir1").texto)]));""")
+  fr.map(f => S.marcaBandaB(b(f), "swir1").texto), fr.map(f => S.textoNube(c(f)))]));""")
     assert out[0] == ["0", "0 (nube <1 %)", "0 (nube <1 %)", "0 (nube 1 %)", "0 (nube 62 %)", "0 (nube 100 %)"]
     assert out[1] == ["cero"] + ["cero_dudoso"] * 5
     assert out[2][:2] == ["0 (sin píxeles)", "0 (sin píxeles; nube <1 %)"]
+    # la columna de nube de la tabla tampoco dice «0 %» con nube (Láscar, Landsat 2026-12-04, 0,29 %, lo decía)
+    assert out[3] == ["0 %", "<1 %", "<1 %", "1 %", "62 %", "100 %"]
