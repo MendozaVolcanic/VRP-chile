@@ -25,6 +25,7 @@ Se ejecuta el texto real del paso en repos git temporales (un remoto desnudo, la
 escritor), con `sleep` falso para no esperar los reintentos.
 """
 import os
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -142,6 +143,12 @@ def test_un_cambio_ajeno_en_un_archivo_del_audit_no_se_pisa(repos, rel, suyo):
     res = _correr_paso(repos)
     assert _en_remoto(repos, rel) == suyo, "el audit pisó la versión más nueva de otro escritor"
     assert res.returncode != 0, "un conflicto en un archivo del audit tiene que dejar el run en rojo, no en verde"
+    # Verificador de #1270 (N8b): sin `git rebase --abort` el runner queda a mitad de un rebase y los intentos
+    # siguientes ni siquiera rebasan. Con él, el árbol vuelve al commit del audit, sin rebase pendiente.
+    gitdir = Path(repos["audit"]) / ".git"
+    assert not (gitdir / "rebase-merge").exists() and not (gitdir / "rebase-apply").exists(), \
+        "el paso dejó un rebase a medias: falta `git rebase --abort` tras el intento fallido"
+    assert _git(repos["audit"], repos["env"], "show", f"HEAD:{rel}") != suyo
 
 
 def test_no_commitea_archivos_de_otros_duenos(repos):
@@ -163,6 +170,10 @@ def test_no_commitea_archivos_de_otros_duenos(repos):
 def test_el_paso_no_usa_x_theirs_ni_agrega_directorios_ajenos():
     paso = _paso_commit()
     assert "-X theirs" not in paso and "--strategy-option" not in paso
+    # Verificador de #1270 (N6): un push forzado pisaría un commit ajeno llegado entre el pull y el push.
+    assert "--force" not in paso and not re.search(r"git push[^\n]*\s-f\b", paso)
+    # Una línea por `git add` (el verificador vio una tira de espacios de una continuación rota).
+    assert not any(re.search(r"\S {3,}\S", ln) for ln in paso.splitlines() if "git add" in ln)
     adds = [ln.strip() for ln in paso.splitlines() if "git add" in ln]
     texto = " ".join(adds)
     for ajeno in ("data/audit_continuous/ ", "data/mirova_reference/mirova_v1_snapshot/ "):
@@ -173,3 +184,22 @@ def test_el_audit_mantiene_on_entre_comillas():
     """Norway Problem (A43)."""
     claves = list(yaml.safe_load(AUDIT.read_text(encoding="utf-8")).keys())
     assert "on" in claves and True not in claves, claves
+
+
+def test_el_issue_se_abre_aunque_falle_el_commit():
+    """Verificador de #1270 (gravedad 2): con un conflicto el paso «Commit results» sale en rojo y, sin condición,
+    GitHub salta el paso del issue: se perdía el aviso FUERA_DE_BANDA o DEGRADADO de la semana, lo más importante del
+    audit. Tiene que correr aunque el commit falle (latest.json ya está escrito en el runner) y sólo si el audit corrió.
+    """
+    pasos = yaml.safe_load(AUDIT.read_text(encoding="utf-8"))["jobs"]["audit"]["steps"]
+    audit = [p for p in pasos if p.get("run", "").strip() == "python scripts/auto_audit_weekly.py"]
+    issue = [p for p in pasos if p.get("name") == "Open issue if out of band"]
+    assert len(audit) == 1 and len(issue) == 1
+    nombres = [p.get("name") for p in pasos]
+    assert nombres.index("Commit results") < nombres.index("Open issue if out of band")
+    cond = str(issue[0].get("if", ""))
+    assert "always()" in cond or "!cancelled()" in cond, f"el paso del issue se salta si falla el commit: if={cond!r}"
+    id_audit = audit[0].get("id")
+    assert id_audit and re.search(rf"steps\.{id_audit}\.outcome\s*==\s*'success'", cond), \
+        "el issue sólo debe leer un latest.json que el audit de esta corrida escribió"
+    assert "steps.commit" not in cond and "success()" not in cond.replace("!cancelled()", "")

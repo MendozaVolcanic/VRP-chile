@@ -91,6 +91,7 @@ jobs:
           fi
 
       - name: Run weekly audit
+        id: audit
         run: python scripts/auto_audit_weekly.py
 
       # S217: el audit commitea SOLO sus archivos y rebasa sin -X theirs. En un rebase, «theirs» es el commit propio
@@ -107,7 +108,8 @@ jobs:
           set +e
           git config user.name  "vrp-bot"
           git config user.email "vrp-bot@github-actions"
-          git add data/audit_continuous/latest.json data/audit_continuous/history.jsonl             data/mirova_reference/mirova_v1_snapshot/registro_vrp_consolidado.csv data/mirova_reference/union_historica/
+          git add data/audit_continuous/latest.json data/audit_continuous/history.jsonl
+          git add data/mirova_reference/mirova_v1_snapshot/registro_vrp_consolidado.csv data/mirova_reference/union_historica/
           git diff --staged --quiet && { echo "no changes"; exit 0; }
           git commit -m "audit(auto): paridad semanal vs MIROVA (auto-audit S120)"
           for attempt in 1 2 3 4 5; do
@@ -118,7 +120,11 @@ jobs:
           done
           echo "all push attempts failed"; exit 1
 
+      # S217 (verificador de #1270): el issue se abre aunque falle el commit. Con un conflicto en un archivo del audit,
+      # «Commit results» sale en rojo y, sin esta condición, GitHub saltaba este paso: se perdía el aviso FUERA_DE_BANDA
+      # o DEGRADADO de la semana. latest.json ya está escrito en el runner; sólo hace falta que el audit haya corrido.
       - name: Open issue if out of band
+        if: ${{ !cancelled() && steps.audit.outcome == 'success' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
