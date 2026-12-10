@@ -41,21 +41,31 @@
     swir1: "#ffc107", swir2: "#e91e63",
   };
 
-  // Vocabulario de advertencias del piso B (swir/detector_piso_b.py, nota viva de S216, punto e) y qué hace cada una
-  // con el número que se muestra. POR QUÉ: «sin fondo» y «sin radiancia» quieren decir que no se pudo medir; «sin
-  // candidatos» es un cero medido (el piso B sólo mide donde el piso A marcó candidatos); el resto no cambia el
-  // número pero lo matiza.
+  // Vocabulario de advertencias del piso B (swir/detector_piso_b.py de #1261, cabeza 471bd3122; nota viva de S216) y
+  // qué hace cada una con el número que se muestra. El orden importa: es el de los motivos en el texto.
+  // efecto «sin_dato»: no se pudo medir (sin fondo no hay umbral; sin radiancia no hay medida).
+  // efecto «cero»: «sin candidatos» es un cero medido: el piso B sólo mide donde el piso A marcó candidatos.
+  // efecto «cota_inferior»: la suma es un mínimo (saturación; candidatos bajo nube excluidos) y un cero no descarta calor.
+  // efecto «dudoso»: un cero no descarta calor (nube en la caja, o sin máscara para saberlo); una suma no cambia.
+  // efecto «aviso»: sólo explicación (descartado_planck quitó reflejo, no calor; el número sigue siendo la medida).
   const ADVERTENCIAS_B = {
-    sin_candidatos_piso_a: { efecto: "cero", texto: "sin candidatos del piso A: el piso B no busca calor por su cuenta (donde la banda se midió, su cero es medido)" },
-    sin_fondo: { efecto: "sin_dato", texto: "sin fondo para el umbral en al menos una banda: la banda que dice «sin dato» no se pudo medir (no es cero)" },
-    sin_radiancia: { efecto: "sin_dato", texto: "la escena no trae radiancia: el piso B no se midió (sin dato)" },
-    sin_mascara_nube: { efecto: "aviso", texto: "sin máscara de nube: el fondo puede incluir nubes" },
-    nube: { efecto: "aviso", texto: "hay nube en la caja: un cero no descarta calor bajo la nube" },
-    saturado: { efecto: "aviso", texto: "algún píxel caliente está saturado: la suma es una cota inferior" },
-    reflejo_posible: { efecto: "aviso", texto: "el NIR también sale del fondo: puede ser reflejo y no calor" },
-    solo_swir1: { efecto: "aviso", texto: "exceso sólo en SWIR1: calza mejor con roca alterada o azufre que con calor" },
-    tir_sin_k1_k2: { efecto: "aviso", texto: "faltan K1 y K2 del MTL: sin temperatura ni flujo térmico" },
+    sin_candidatos_piso_a: { efecto: "cero", corto: "", texto: "sin candidatos del piso A: el piso B no busca calor por su cuenta (donde la banda se midió, su cero es medido)" },
+    sin_fondo: { efecto: "sin_dato", corto: "", texto: "sin fondo para el umbral: la banda que dice «sin dato» no se pudo medir (no es cero)" },
+    sin_radiancia: { efecto: "sin_dato", corto: "", texto: "la escena no trae radiancia: el piso B no se midió (sin dato)" },
+    saturado: { efecto: "cota_inferior", corto: "saturado", texto: "algún píxel caliente está saturado: la suma es una cota inferior" },
+    candidatos_bajo_nube: { efecto: "cota_inferior", corto: "candidatos bajo nube", texto: "candidatos del piso A bajo nube, excluidos de la medición: la suma es un mínimo y un cero no descarta calor" },
+    nube: { efecto: "dudoso", corto: "con nube en la caja", texto: "hay nube en la caja: un cero no descarta calor bajo la nube" },
+    sin_mascara_nube: { efecto: "dudoso", corto: "sin máscara de nube", texto: "sin máscara de nube: no se sabe si hay nube, y el fondo puede incluirla" },
+    descartado_planck: { efecto: "aviso", corto: "", texto: "se descartaron candidatos con más exceso en SWIR1 que en SWIR2 sin saturación: es reflejo, no calor (prueba de Planck)" },
+    reflejo_posible: { efecto: "aviso", corto: "", texto: "el NIR también sale del fondo: puede ser reflejo y no calor" },
+    tir_sin_k1_k2: { efecto: "aviso", corto: "", texto: "faltan K1 y K2 del MTL: sin temperatura ni flujo térmico" },
   };
+
+  // Motivos de la lista de advertencias con alguno de los efectos pedidos, en el orden de ADVERTENCIAS_B.
+  function motivosB(adv, efectos) {
+    return Object.keys(ADVERTENCIAS_B).filter((k) => adv.includes(k) && efectos.includes(ADVERTENCIAS_B[k].efecto))
+      .map((k) => ADVERTENCIAS_B[k].corto);
+  }
 
   // ------------------------------------------------------------------------------------------ lógica pura
   const esLandsat = (e) => /^Landsat/.test((e && e.plataforma) || "");
@@ -115,17 +125,19 @@
     const nada = { tipo: "sin_dato", valor: null, texto: SIN_DATO };
     if (!e || e.error || !e.piso_b) return nada;
     const b = e.piso_b[banda];
-    // POR QUÉ: «no se pudo medir» llega como mu null (sin fondo) o con valores null (#1261): sin dato, nunca cero.
-    if (!b || !num(b.n_pix) || !num(b.mu) || !num(b.radiancia_w_m2_sr_um)) return nada;
     const adv = Array.isArray(e.piso_b.advertencias) ? e.piso_b.advertencias : [];
+    // POR QUÉ: «no se pudo medir» llega con valores null (#1261) o, en archivos anteriores, con mu null y aviso
+    // sin_fondo: sin dato, nunca cero. Sin candidatos, mu puede ser null y el cero es medido.
+    if (!b || !num(b.n_pix) || !num(b.radiancia_w_m2_sr_um)) return nada;
+    if (adv.includes("sin_fondo") && !num(b.mu)) return nada;
     if (b.n_pix === 0) {
-      const motivo = adv.includes("nube") ? "con nube en la caja" :
-        (adv.includes("sin_mascara_nube") ? "sin máscara de nube" : motivoCeroDudoso(e));
+      const motivo = motivosB(adv, ["cota_inferior", "dudoso"])[0] || motivoCeroDudoso(e);
       return motivo ? { tipo: "cero_dudoso", valor: 0, texto: `0 (sin píxeles; ${motivo})` } :
         { tipo: "cero", valor: 0, texto: "0 (sin píxeles)" };
     }
     const v = fmtNum(b.radiancia_w_m2_sr_um);
-    return { tipo: "medido", valor: b.radiancia_w_m2_sr_um, texto: adv.includes("saturado") ? `≥ ${v} (saturado)` : v };
+    const cota = motivosB(adv, ["cota_inferior"]);
+    return { tipo: "medido", valor: b.radiancia_w_m2_sr_um, texto: cota.length ? `≥ ${v} (${cota.join("; ")})` : v };
   }
 
   function textoRadiancia(e, banda) {
