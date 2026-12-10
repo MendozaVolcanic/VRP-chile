@@ -272,7 +272,7 @@ async function selectVolcano(name){
   if(!map){
     map = L.map("map",{zoomControl:true});
     L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-      {attribution:"Esri", maxZoom:18, noWrap:true}).addTo(map);
+      {attribution:'Powered by <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a> | Sources: Esri, Vantor, Earthstar Geographics, and the GIS User Community', maxZoom:18, noWrap:true}).addTo(map);
     ringsLayer = L.layerGroup().addTo(map);
     layer = L.layerGroup().addTo(map);
   }
