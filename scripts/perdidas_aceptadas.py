@@ -22,8 +22,8 @@ una excepción aquí apagaría el audit y las tres vigilancias a la vez por una 
 con seguridad NO se acepta (vuelve a ser flag del audit: más avisos, no menos) y queda en la lista de avisos, que el
 audit imprime como ::warning:: en su corrida:
   - archivo ausente o ilegible: no aporta ninguna pasada;
-  - entrada mal escrita (volcán vacío, sensor fuera de SENSORES, fecha que no es 'YYYY-MM-DD HH:MM', VRP no numérico):
-    no se acepta;
+  - entrada mal escrita (volcán vacío, sensor fuera de SENSORES, fecha que no es 'YYYY-MM-DD HH:MM', VRP no numérico,
+    no finito, negativo o sobre VRP_MAX_MW): no se acepta;
   - pasada en dos archivos: si las dos entradas dicen lo mismo (VRP y motivo), se acepta una vez y sin aviso; si
     discrepan, se acepta el VRP MENOR (lo conservador: la pérdida vuelve a ser flag antes si MIROVA sube) y se avisa.
 La vigilancia dueña de cada archivo sigue leyéndolo con su lector estricto (`vigilancia_sombra.leer_juzgadas`), que cae
@@ -33,6 +33,7 @@ Prueba: tests/test_perdidas_aceptadas_fuente_unica_s217.py.
 Sin dependencias del resto de scripts/: lo importan auto_audit_weekly y las vigilancias, que se importan entre sí.
 """
 import json
+import math
 import os
 import re
 
@@ -42,6 +43,10 @@ JUZGADAS_GUARDIA_MODIS = os.path.join(ROOT, "experiments", "_s171_modd_adopcion"
 JUZGADAS_GUARDIA_VIIRS = os.path.join(ROOT, "experiments", "_s176_v375e_adopcion", "sombra_pasadas_juzgadas_viirs.json")
 FUENTES = (JUZGADAS_SOMBRA_K, JUZGADAS_GUARDIA_MODIS, JUZGADAS_GUARDIA_VIIRS)
 SENSORES = ("MODIS", "VIIRS375", "VIIRS750")
+# Tope físico del VRP aceptado (verificador de #1273). El mayor VRP del consolidado de MIROVA (51.549 filas en
+# origin/main el 2026-12-10) es 347,13 MW: un millón de MW sólo puede ser una errata, y un tope evita que un número
+# enorme (1e308) haga lo mismo que un infinito: tapar para siempre la pasada.
+VRP_MAX_MW = 1e6
 
 
 def _motivo(p):
@@ -50,13 +55,33 @@ def _motivo(p):
     return f"{p.get('decision')} ({p.get('quien')}, {p.get('fecha_decision')}); {p.get('evidencia')}"
 
 
+def vrp_valido(v):
+    """El VRP de MIROVA de una pasada juzgada o aceptada como float, o None si no es un VRP. Nunca lanza.
+
+    La única regla de validez, compartida por este registro (que no acepta y avisa) y por el lector estricto de las
+    vigilancias (`vigilancia_sombra.leer_juzgadas`, que cae). POR QUÉ: el JSON de Python escribe y lee Infinity y NaN.
+    Un VRP juzgado infinito o NaN taparía esa pasada para siempre (`vrp_hoy <= inf` siempre es verdadero; con NaN,
+    `vrp_hoy > nan` siempre es falso) y la vigilancia dejaría de avisar por grande que fuera la pérdida futura
+    (verificadores de #1269 y #1273). Negativos no son un VRP. Un entero JSON enorme pasa el isinstance y desborda al
+    convertirlo (OverflowError): se trata igual, como entrada mal escrita. Sobre VRP_MAX_MW, errata.
+    """
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        return None
+    try:
+        f = float(v)
+    except (OverflowError, ValueError):
+        return None
+    if not math.isfinite(f) or f < 0 or f > VRP_MAX_MW:
+        return None
+    return f
+
+
 def _valida(p):
-    v = p.get("vrp_mirova_mw") if isinstance(p, dict) else None
     return (isinstance(p, dict) and isinstance(p.get("volcano"), str) and bool(p.get("volcano"))
             and p.get("sensor") in SENSORES
             and isinstance(p.get("fecha_utc"), str)
             and re.fullmatch(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}", p["fecha_utc"]) is not None
-            and not isinstance(v, bool) and isinstance(v, (int, float)))
+            and vrp_valido(p.get("vrp_mirova_mw")) is not None)
 
 
 def aceptadas_con_avisos(rutas=FUENTES):
@@ -78,9 +103,10 @@ def aceptadas_con_avisos(rutas=FUENTES):
         for p in pasadas:
             if not _valida(p):
                 avisos.append(f"entrada inválida en {ruta}, no se acepta: {p!r}; se espera volcano, sensor de "
-                              f"{SENSORES}, fecha_utc 'YYYY-MM-DD HH:MM' y vrp_mirova_mw numérico")
+                              f"{SENSORES}, fecha_utc 'YYYY-MM-DD HH:MM' y vrp_mirova_mw numérico, finito, "
+                              f"entre 0 y {VRP_MAX_MW:g} MW")
                 continue
-            k, m, v = (p["volcano"], p["sensor"], p["fecha_utc"]), _motivo(p), float(p["vrp_mirova_mw"])
+            k, m, v = (p["volcano"], p["sensor"], p["fecha_utc"]), _motivo(p), vrp_valido(p["vrp_mirova_mw"])
             if k in vrp:
                 if abs(vrp[k] - v) <= 1e-9 and motivos[k] == m:
                     continue   # la misma decisión anotada dos veces: se acepta una vez

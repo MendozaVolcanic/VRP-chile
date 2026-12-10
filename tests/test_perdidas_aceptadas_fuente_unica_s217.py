@@ -200,6 +200,79 @@ def test_campos_invalidos_no_se_aceptan(tmp_path, campo, valor):
     assert vrp == {} and motivos == {} and len(avisos) == 1
 
 
+# S217 (seguimiento del verificador de #1269): el JSON de Python escribe y lee Infinity y NaN. Una pérdida aceptada con
+# VRP infinito taparía para siempre esa pasada (`vrp_hoy <= inf` es siempre verdadero): por grande que fuera lo que MIROVA
+# dijera después, la vigilancia dejaría de avisar. NaN y negativos no taparían nada, pero tampoco son un VRP: se tratan
+# igual, como entrada mal escrita (no se acepta y avisa).
+@pytest.mark.parametrize("valor", [float("inf"), float("-inf"), float("nan"), -0.5],
+                         ids=["infinito", "menos_infinito", "nan", "negativo"])
+def test_vrp_no_finito_o_negativo_no_se_acepta_y_avisa(tmp_path, valor):
+    f = _archivo(tmp_path, "a.json", [_fila(*PCC, valor)])
+    assert ("Infinity" in open(f, encoding="utf-8").read()) == (valor in (float("inf"), float("-inf")))
+    motivos, vrp, avisos = pa.aceptadas_con_avisos([f])
+    assert vrp == {} and motivos == {} and len(avisos) == 1 and "finito" in avisos[0]
+
+
+def test_vrp_infinito_no_tapa_al_duplicado_finito(tmp_path):
+    """Con el infinito fuera, la otra anotación de la misma pasada queda sola y sin aviso de duplicado."""
+    a = _archivo(tmp_path, "a.json", [_fila(*PCC, float("inf"))])
+    b = _archivo(tmp_path, "b.json", [_fila(*PCC, 1.19)])
+    motivos, vrp, avisos = pa.aceptadas_con_avisos([a, b])
+    assert vrp == {PCC: 1.19} and len(avisos) == 1 and "dos veces" not in avisos[0]
+
+
+# Verificador de #1273. (a) Un entero JSON de 400 dígitos pasa el isinstance y `math.isfinite` lanzaba OverflowError,
+# fuera de todo try: rompía el «nunca lanza» y, al importarse, apagaba el audit y las tres vigilancias. (b) 1e308 se
+# aceptaba y en la práctica equivale a infinito. Tope físico VRP_MAX_MW = 1e6: el mayor VRP del consolidado de MIROVA
+# (51.549 filas en origin/main el 2026-12-10) es 347,13 MW; un millón de MW sólo puede ser una errata.
+@pytest.mark.parametrize("valor", [10 ** 400, 1e308, 2e6], ids=["entero_400_digitos", "1e308", "sobre_el_tope"])
+def test_vrp_desbordado_o_sobre_el_tope_no_se_acepta_ni_hace_caer(tmp_path, valor):
+    f = _archivo(tmp_path, "a.json", [_fila(*PCC, valor)])
+    motivos, vrp, avisos = pa.aceptadas_con_avisos([f])
+    assert vrp == {} and motivos == {} and len(avisos) == 1
+
+
+def test_vrp_en_el_tope_se_acepta(tmp_path):
+    f = _archivo(tmp_path, "a.json", [_fila(*PCC, pa.VRP_MAX_MW)])
+    assert pa.aceptadas_con_avisos([f])[1] == {PCC: 1e6}
+
+
+# Verificador de #1273, gravedad 3: el lector estricto de las vigilancias (vigilancia_sombra.leer_juzgadas, que usan
+# las tres) aceptaba Infinity y NaN; `juzgada()` compara `vrp_hoy > vrp_juzgado + 1e-6`, falso con los dos, así que una
+# pasada de 500 MW quedaba como juzgada y la vigilancia callaba. Ahora valida con la misma función que el audit
+# (pa.vrp_valido) y, como ante toda entrada mal escrita, cae: el workflow abre el issue «el script falló».
+@pytest.mark.parametrize("valor", [float("inf"), float("nan"), -1.0, 10 ** 400, 2e6],
+                         ids=["infinito", "nan", "negativo", "entero_400_digitos", "sobre_el_tope"])
+def test_la_vigilancia_cae_ante_un_vrp_juzgado_invalido(tmp_path, valor):
+    f = _archivo(tmp_path, "a.json", [_fila(*PCC, valor)])
+    with pytest.raises(ValueError, match="vrp_mirova_mw"):
+        vs.leer_juzgadas(f)
+
+
+def test_la_vigilancia_lee_un_vrp_juzgado_valido_y_avisa_si_sube(tmp_path):
+    """Control: una juzgada válida se lee y una pasada de 500 MW deja de estar cubierta."""
+    f = _archivo(tmp_path, "a.json", [_fila(*PCC, 1.19)])
+    juz = vs.leer_juzgadas(f)
+    assert PCC in juz
+    pasada = {"volcano": PCC[0], "sensor": PCC[1], "fecha_utc": PCC[2], "vrp_mirova_mw": 500.0, "protegida": True}
+    assert vs.juzgada(dict(pasada, vrp_mirova_mw=1.0), juz) and not vs.juzgada(pasada, juz)
+
+
+def test_los_dos_lectores_usan_la_misma_validacion(tmp_path, monkeypatch):
+    """Una sola regla: si pa.vrp_valido rechaza, rechazan el audit y la vigilancia."""
+    f = _archivo(tmp_path, "a.json", [_fila(*PCC, 1.19)])
+    monkeypatch.setattr(pa, "vrp_valido", lambda v: None)
+    assert pa.aceptadas_con_avisos([f])[1] == {}
+    with pytest.raises(ValueError):
+        vs.leer_juzgadas(f)
+
+
+def test_vrp_cero_se_acepta(tmp_path):
+    """El borde: 0 MW es un VRP válido (cualquier VRP positivo de MIROVA vuelve a ser flag)."""
+    f = _archivo(tmp_path, "a.json", [_fila(*PCC, 0)])
+    assert pa.aceptadas_con_avisos([f]) == ({PCC: "x #1"}, {PCC: 0.0}, [])
+
+
 def test_duplicado_identico_se_acepta_una_vez_sin_aviso(tmp_path):
     a = _archivo(tmp_path, "a.json", [_fila(*PCC, 1.19)])
     b = _archivo(tmp_path, "b.json", [_fila(*PCC, 1.19)])

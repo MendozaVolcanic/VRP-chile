@@ -230,10 +230,13 @@ def leer_juzgadas(path=JUZGADAS):
             raise ValueError(f"entrada inválida en {path}: {p!r}; se espera volcano de {aa.VOLS}, sensor de "
                              f"{aa.SENSORS} y fecha_utc 'YYYY-MM-DD HH:MM'")
         # S210 (R8FU-106, acta de la ronda 10, decisión 1): lo que se juzgó, para saber si MIROVA cambió después.
-        if (isinstance(p.get("vrp_mirova_mw"), bool) or not isinstance(p.get("vrp_mirova_mw"), (int, float))
-                or not isinstance(p.get("protegida"), bool)):
+        # S217 (verificador de #1273, gravedad 3): el VRP se valida con la misma regla que el audit
+        # (pa.vrp_valido). Antes pasaban Infinity y NaN: con ellos `juzgada()` nunca ve subir a MIROVA y una pasada de
+        # 500 MW quedaba como juzgada, con la vigilancia callada.
+        if pa.vrp_valido(p.get("vrp_mirova_mw")) is None or not isinstance(p.get("protegida"), bool):
             raise ValueError(f"entrada inválida en {path}: {p!r}; desde S210 cada juzgada lleva vrp_mirova_mw (el VRP "
-                             "de MIROVA juzgado, número) y protegida (true o false)")
+                             f"de MIROVA juzgado, número finito entre 0 y {pa.VRP_MAX_MW:g} MW) y protegida (true o "
+                             "false)")
         out[(p["volcano"], p["sensor"], p["fecha_utc"])] = p
     return out
 

@@ -130,6 +130,31 @@ jobs:
         run: |
           VERDICT=$(python -c "import json; print(json.load(open('data/audit_continuous/latest.json'))['verdict'])")
           echo "verdict: $VERDICT"
+          # S217 (seguimiento del verificador de #1270). Este paso corre aunque falle «Commit results», y eso dejó dos
+          # ruidos: un «Re-run jobs» tras el rojo (o un disparo manual en la misma semana) abría un segundo issue FUERA
+          # DE BANDA, que no tenía dedupe; y el cuerpo citaba latest.json aunque no hubiera llegado a main, así que quien
+          # miraba main leía el de otra corrida. Ahora: un issue FUERA DE BANDA por semana ISO (la semana va en el
+          # título; uno de otra semana o cerrado no bloquea, cada semana es una medición nueva) y el cuerpo dice si el
+          # latest.json del runner es el de origin/main, comparado al abrir el issue. Verificador de #1273: el dedupe
+          # solo callaba un problema distinto de la misma semana (re-run o disparo manual con flags nuevos); el cuerpo
+          # lleva una marca con el hash de los flags y, si el issue abierto de la semana no la tiene (ni en el cuerpo
+          # ni en un comentario), se comenta con los flags nuevos. Si no se pueden listar los issues se abre igual: un
+          # duplicado es ruido, un aviso perdido no. Prueba: tests/test_audit_weekly_issue_semana_s217.py.
+          SEMANA=$(date -u +%G-W%V)
+          RUN_URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          if ! ISSUES=$(gh issue list --state open --limit 500 --json number,title --jq '.[] | "\(.number)\t\(.title)"'); then
+            echo "::warning::no se pudo listar los issues abiertos: se abre el issue sin dedupe"
+            ISSUES=""
+          fi
+          if git fetch -q origin main; then
+            if git diff --quiet FETCH_HEAD -- data/audit_continuous/latest.json; then
+              EN_MAIN="Este latest.json está en main (comparado con origin/main al abrir el issue)."
+            else
+              EN_MAIN="OJO: el latest.json de esta corrida NO llegó a main (falló el paso Commit results o su push); el de main es de otra corrida. Los flags de este issue son los de esta corrida; su log: $RUN_URL"
+            fi
+          else
+            EN_MAIN="SIN DATO: no se pudo comparar con origin/main (falló git fetch); no se sabe si el latest.json de esta corrida llegó a main. Log de la corrida: $RUN_URL"
+          fi
           # S162 (PR162-01 de la revision de #900): un sensor sin juzgar desde un cese de plataforma (n bajo el
           # minimo) no esta en banda; sus flags no pueden dispararse y desaparecerian del issue sin aviso.
           python -c "import json; d=json.load(open('data/audit_continuous/latest.json')); print('\n'.join('- '+a for a in (d.get('plataformas') or {}).get('avisos') or []) or '- ninguno')" > /tmp/plataformas.txt
@@ -138,23 +163,32 @@ jobs:
           python -c "import json; d=(json.load(open('data/audit_continuous/latest.json')).get('informado_aparte') or {}); print('\n'.join('- '+a for a in d.get('protegidas') or []) or '- ninguno')" > /tmp/aparte.txt
           if [ "$VERDICT" = "FUERA_DE_BANDA" ]; then
             python -c "import json; print('\n'.join('- '+f for f in json.load(open('data/audit_continuous/latest.json'))['flags']))" > /tmp/flags.txt
-            gh issue create \
-              --title "⚠ Auto-audit semanal FUERA DE BANDA — $(date -u +%F)" \
-              --body "$(printf 'El auto-audit semanal (criterios eje2 S119 por detector, ventana rodante 60d) detectó paridad fuera de banda:\n\n%s\n\nJuzga SOLO el detector vigente de cada sensor (detector.vigente_por_sensor de latest.json: la via codigo MIROVA donde ya decide); los demas se informan en por_detector (S156).\nDetalle: `data/audit_continuous/latest.json` · Bandas: recall cráter ref-5pp (S119); magnitud mediana publicada por volcán y sensor [0.7-1.4]x; alerta protegida de MIROVA (lectura A, 1 MW o más) sin publicar: cualquiera, sin mínimo de noches.\nProtocolo: verificar data fresca primero (A8), clasificar categoría física (A54) antes de proponer fix.\n\nSensores sin juzgar por un cese de plataforma o un cambio de detector (no se midieron, no están en banda):\n\n%s\n\nInformado aparte, sin flag (informado_aparte de latest.json, S166):\n\n%s' "$(cat /tmp/flags.txt)" "$(cat /tmp/plataformas.txt)" "$(cat /tmp/aparte.txt)")"
+            MARCA="<!-- audit-weekly flags-sha256:$(sha256sum /tmp/flags.txt | cut -c1-16) -->"
+            ABIERTO=$(printf '%s\n' "$ISSUES" | grep -F "Auto-audit semanal FUERA DE BANDA" | grep -F "(semana $SEMANA)" | head -n 1 | cut -f1)
+            if [ -n "$ABIERTO" ] && gh issue view "$ABIERTO" --json body,comments --jq '.body, .comments[].body' | grep -qF "$MARCA"; then
+              echo "el issue #$ABIERTO de la semana $SEMANA ya tiene estos flags; no se abre otro ni se comenta"
+            elif [ -n "$ABIERTO" ]; then
+              echo "el issue #$ABIERTO de la semana $SEMANA tiene otros flags: se comenta con los nuevos, no se abre otro"
+              gh issue comment "$ABIERTO" \
+                --body "$(printf 'Otra corrida de la semana %s dio flags distintos de los de este issue (%s):\n\n%s\n\n%s\n\n%s' "$SEMANA" "$RUN_URL" "$(cat /tmp/flags.txt)" "$EN_MAIN" "$MARCA")"
+            else
+              gh issue create \
+                --title "⚠ Auto-audit semanal FUERA DE BANDA: $(date -u +%F) (semana $SEMANA)" \
+                --body "$(printf 'El auto-audit semanal (criterios eje2 S119 por detector, ventana rodante 60d) detectó paridad fuera de banda:\n\n%s\n\nJuzga SOLO el detector vigente de cada sensor (detector.vigente_por_sensor de latest.json: la via codigo MIROVA donde ya decide); los demas se informan en por_detector (S156).\nDetalle: `data/audit_continuous/latest.json`. %s\nBandas: recall cráter ref-5pp (S119); magnitud mediana publicada por volcán y sensor [0.7-1.4]x; alerta protegida de MIROVA (lectura A, 1 MW o más) sin publicar: cualquiera, sin mínimo de noches.\nProtocolo: verificar data fresca primero (A8), clasificar categoría física (A54) antes de proponer fix.\n\nSensores sin juzgar por un cese de plataforma o un cambio de detector (no se midieron, no están en banda):\n\n%s\n\nInformado aparte, sin flag (informado_aparte de latest.json, S166):\n\n%s\n\n%s' "$(cat /tmp/flags.txt)" "$EN_MAIN" "$(cat /tmp/plataformas.txt)" "$(cat /tmp/aparte.txt)" "$MARCA")"
+            fi
           fi
           # S150 (auditoria S150, D-02): DEGRADADO no abria issue, y es el veredicto de un apagon del NRT
           # o de un scraper muerto, o sea justo lo que alguien tiene que saber. Un issue por incidente:
           # si ya hay uno abierto con este titulo, no se abre otro.
           if [ "$VERDICT" = "DEGRADADO" ]; then
-            ABIERTOS=$(gh issue list --state open --search "in:title Auto-audit semanal DEGRADADO" --json number --jq 'length')
-            if [ "$ABIERTOS" = "0" ]; then
+            if ! printf '%s\n' "$ISSUES" | grep -qF "Auto-audit semanal DEGRADADO"; then
               python -c "import json; print('\n'.join('- '+a for a in json.load(open('data/audit_continuous/latest.json'))['cobertura']['avisos']))" > /tmp/avisos.txt
               # S156: los flags también, aunque el veredicto no los pueda interpretar (una alerta protegida
               # sin publicar no deja de serlo porque la ventana esté degradada).
               python -c "import json; print('\n'.join('- '+f for f in json.load(open('data/audit_continuous/latest.json'))['flags']) or '- ninguno')" > /tmp/flags.txt
               gh issue create \
                 --title "⚠ Auto-audit semanal DEGRADADO: $(date -u +%F)" \
-                --body "$(printf 'El auto-audit semanal no puede interpretar esta ventana:\n\n%s\n\nUn DEGRADADO no es una falla de detección: suele ser un apagón del NRT (revisar nrt-healthcheck y el vencimiento de EARTHDATA_TOKEN), el scraper de MIROVA detenido o la frontera de detector de frontend/cambio_detector.js atrás de los datos.\n\nFlags de la corrida (sin interpretar):\n\n%s\n\nSensores sin juzgar por un cese de plataforma o un cambio de detector (no se midieron, no están en banda):\n\n%s\n\nInformado aparte, sin flag (informado_aparte de latest.json, S166):\n\n%s\n\nDetalle: `data/audit_continuous/latest.json`.' "$(cat /tmp/avisos.txt)" "$(cat /tmp/flags.txt)" "$(cat /tmp/plataformas.txt)" "$(cat /tmp/aparte.txt)")"
+                --body "$(printf 'El auto-audit semanal no puede interpretar esta ventana:\n\n%s\n\nUn DEGRADADO no es una falla de detección: suele ser un apagón del NRT (revisar nrt-healthcheck y el vencimiento de EARTHDATA_TOKEN), el scraper de MIROVA detenido o la frontera de detector de frontend/cambio_detector.js atrás de los datos.\n\nFlags de la corrida (sin interpretar):\n\n%s\n\nSensores sin juzgar por un cese de plataforma o un cambio de detector (no se midieron, no están en banda):\n\n%s\n\nInformado aparte, sin flag (informado_aparte de latest.json, S166):\n\n%s\n\nDetalle: `data/audit_continuous/latest.json`. %s' "$(cat /tmp/avisos.txt)" "$(cat /tmp/flags.txt)" "$(cat /tmp/plataformas.txt)" "$(cat /tmp/aparte.txt)" "$EN_MAIN")"
             else
               echo "ya hay un issue DEGRADADO abierto; no se abre otro"
             fi
