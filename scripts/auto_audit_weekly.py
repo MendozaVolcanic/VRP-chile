@@ -433,9 +433,28 @@ def fijar_inicio_dia_modis(valor, directorio=None):
 # como siempre; sin ningún record diurno, todas. Prueba: tests/test_perfil_dia_viirs_s216.py.
 _INICIO_DIA_VIIRS = {}
 
+# S216 (R13FAA-102 de la ronda 13 de Codex; decisión 4 del acta aprobada por Nicolás el 2026-12-09). POR QUÉ: la frontera
+# es el mínimo GLOBAL de la serie, así que un solo record diurno antiguo de cualquier volcán (un reproceso de una ventana
+# vieja con el día ya encendido) la adelantaba para todos, y las alertas diurnas de MIROVA anteriores al encendido
+# contaban como pérdidas (falsas alarmas de recall). Se ignoran los records anteriores a la fecha de encendido registrada
+# (scripts/corte_dia_barrido.py, DIA_DESDE) menos los días que rellena el NRT (scripts/run_pipeline.py,
+# default_date_window). Sólo VIIRS: en MODIS la frontera real (2026-10-31) cae antes de su piso y el piso cambiaría la
+# semanal; eso lo decide Nicolás. Prueba: tests/test_frontera_dia_viirs_piso_r13faa102_s216.py.
+RELLENO_NRT_DIAS = 7
 
-def _primer_record_diurno(d, prefijo):
-    """Instante UTC (con zona) del primer record diurno de la serie `d` cuyo sensor empieza con `prefijo`, o None."""
+
+def _piso_dia(sensor):
+    """Instante UTC desde el que un record diurno de `sensor` puede marcar la frontera, o None sin fecha registrada."""
+    import corte_dia_barrido as _corte
+    from pipeline import profile as _perfil
+    desde = _corte.DIA_DESDE.get((_perfil.PROFILE_NAME, sensor))
+    return None if desde is None else datetime(desde.year, desde.month, desde.day, tzinfo=timezone.utc) - timedelta(
+        days=RELLENO_NRT_DIAS)
+
+
+def _primer_record_diurno(d, prefijo, piso=None):
+    """Instante UTC (con zona) del primer record diurno de la serie `d` cuyo sensor empieza con `prefijo`, o None.
+    Con `piso`, los records anteriores a él no cuentan (R13FAA-102)."""
     coords = _coords_por_volcan()
     primero = None
     for vol in VOLS:
@@ -452,6 +471,8 @@ def _primer_record_diurno(d, prefijo):
                 dt = datetime.strptime(r.get("datetime_utc") or "", "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc)
             except ValueError:
                 continue
+            if piso is not None and dt < piso:
+                continue
             if (primero is None or dt < primero) and _solar_elevation(lat, lon, dt) > 0:
                 primero = dt
     return primero
@@ -462,7 +483,7 @@ def inicio_dia_viirs(directorio=None):
     from pipeline import profile as _perfil
     d = os.path.normpath(directorio or os.path.join(ROOT, "data", _perfil.DATA_SUBDIR))
     if d not in _INICIO_DIA_VIIRS:
-        _INICIO_DIA_VIIRS[d] = _primer_record_diurno(d, "VIIRS")
+        _INICIO_DIA_VIIRS[d] = _primer_record_diurno(d, "VIIRS", piso=_piso_dia("VIIRS"))
     return _INICIO_DIA_VIIRS[d]
 
 
