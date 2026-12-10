@@ -1,0 +1,10 @@
+# S218 (rama de corrida s218-reproc-sat-corrida, NO se mergea). POR QUE: Nicolas pidio que el tablero muestre la historia
+# corregida de las pasadas VIIRS 375 con alguna I04 saturada en el recorte de 45 km (#1279, enable_v375_saturadas_al_techo,
+# encendido en produccion). reproc-historia-via.yml es el reproceso de historia sin push, solo con EARTHDATA_TOKEN y
+# artefactos (el mismo camino que #1278). Este perfil es produccion tal cual (extends mirova_equivalent, con el flag de
+# #1279 encendido) y solo cambia la carpeta de salida, para no escribir en data/mirova_equivalent (A47). La integracion
+# reemplaza solo las pasadas saturadas de la criba S218.
+extends: mirova_equivalent
+profile: _s172_retro_s218sat
+output:
+  data_subdir: _s172_retro_s218sat
