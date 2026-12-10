@@ -43,7 +43,9 @@ class EscenaRecortada:
     rad_swir2: np.ndarray | None
     tir_rad: np.ndarray | None      # sólo Landsat B10
     tir_tb_k: np.ndarray | None
-    saturado_nir: np.ndarray        # máscaras booleanas del mismo tamaño
+    # Máscaras booleanas del mismo tamaño. Un píxel saturado sigue siendo `valido` y conserva su reflectancia (en S2 un
+    # DN de saturación 32767 da 3,18): el detector decide con saturado_* (verificador del PR #1263, hallazgo 12).
+    saturado_nir: np.ndarray
     saturado_swir1: np.ndarray
     saturado_swir2: np.ndarray
     nube: np.ndarray | None
