@@ -7,10 +7,10 @@
 # Lógica        : Parte de los píxeles que ya marcó el piso A (Massimetti 2020) como candidatos, sin los que están
 #                 bajo nube; usa la banda NIR, que casi no ve calor, para predecir cuánto del SWIR es reflejo del sol
 #                 (método píxel a píxel, Ec. 8 y 9); lo que sobra es calor si supera la media más 3 desvíos del
-#                 fondo no térmico (Ec. 10) y si sobra más a 2,2 um que a 1,6 um, como emite todo cuerpo bajo unos
-#                 1550 K (ley de Planck; reemplaza el desmarcado manual de VOLCANOMS). En el TIR, radiancia
-#                 corregida por atmósfera y emisividad (Ec. 32), umbral media más 2 desvíos (Ec. 33), temperatura de
-#                 brillo (Ec. 35) y flujo radiativo (Ec. 36 con T^4).
+#                 fondo no térmico (Ec. 10). Una regla automática propia (no es lo que hacía la autora a mano) MARCA
+#                 como dudoso el píxel que sobra más a 1,6 um que a 2,2 um, al revés de lo que emite todo cuerpo bajo
+#                 unos 1550 K (ley de Planck). En el TIR, radiancia corregida por atmósfera y emisividad (Ec. 32),
+#                 umbral media más 2 desvíos (Ec. 33), temperatura de brillo (Ec. 35) y flujo (Ec. 36 con T^4).
 # Modelo/método : Reglas físicas y estadísticas determinísticas, sin ML (punto 5.5 Res. 372).
 # Datos entrada : Radiancia espectral TOA de NIR, SWIR1, SWIR2 y TIR (B10) de la escena recortada, máscaras de
 #                 saturación, nube y dato válido, y la máscara de candidatos del piso A. Satelital, SIN datos
@@ -19,10 +19,11 @@
 #                 emisividad 0,82, transmisividad 0,97 y radiancia atmosférica ascendente 0,19 (valores por defecto
 #                 de VIPS, suplementario S1 de Layana 2020); 0,29 W m-2 sr-1 um-1 restado a la banda 10 de Landsat 8
 #                 (Layana 2020 §2.5, citando a Blackett; en Colección 2 puede ser doble corrección, sin comprobar).
-# Limitaciones  : (1) Reemplaza el ojo humano de VOLCANOMS (selección y «VERIFY ANOMALY») por la máscara del piso A
-#                 y una prueba de Planck: divergencia propia, sin validar con escenas reales. (2) Un foco de más de
-#                 unos 1550 K con SWIR2 sin saturar se descartaría (raro: a esas temperaturas SWIR2 suele saturar).
-#                 (3) Material con exceso SWIR2 mayor que SWIR1 sin calor no se descarta. (4) La suma de radiancias
+# Limitaciones  : (1) Sin persona: la selección es la máscara del piso A y nadie desmarca; la marca de Planck es un
+#                 sustituto propio, no equivalente, sin validar con escenas reales. (2) Sobre roca con fondo nevado
+#                 (volcanes nevados) la marca no separa calor de reflejo: en lo sintético marca el 100 % de los dos;
+#                 por eso marca y no descarta (descartando se perdía todo foco débil sobre nieve). (3) Ladera muy
+#                 iluminada: algunos píxeles pasan sin marca (sintético, 0,8 a 3,9 de 100). (4) La suma de radiancias
 #                 depende del tamaño de píxel: 20 m (S2) y 30 m (Landsat) no se comparan directo. (5) El TIR se
 #                 evalúa sólo en los candidatos SWIR: subestima el área tibia. (6) Píxel saturado: cota inferior.
 # Refs/datos    : Layana S. et al. 2020, Remote Sensing 12:1589, DOI 10.3390/rs12101589 (Ec. 7 a 10, 31 a 33, 35,
@@ -47,9 +48,10 @@ Adaptaciones declaradas (divergencias propias respecto del paper):
    mueve la detección: la Ec. 32 es afín en la radiancia y la radiancia es afín en el DN, y el umbral media + k
    desvíos es invariante ante transformaciones afines crecientes.
 2. Candidatos. El paper los elige una persona; aquí son la máscara del piso A (Massimetti 2020), menos los que caen
-   fuera del dato válido, los que tienen alguna de las tres bandas no finita y los que están bajo nube (bajo la nube
-   el sensor ve el techo de la nube y no el suelo; VIPS deja reportar «excessive clouds over the anomaly», p. 13).
-   Sin candidatos, 0 píxeles: el piso B nunca corre libre sobre la caja, porque nieve, nube, salar y laderas al sol
+   fuera del dato válido o tienen alguna banda no finita (aviso «candidatos_sin_dato») y los que están bajo nube
+   (aviso «candidatos_bajo_nube»: bajo la nube el sensor ve el techo de la nube y no el suelo; VIPS deja reportar
+   «excessive clouds over the anomaly», p. 13). En el TIR, además, los candidatos sin TIR finito. Sin candidatos en
+   la máscara, 0 píxeles: el piso B nunca corre libre sobre la caja, porque nieve, nube, salar y laderas al sol
    tienen SWIR alto sin calor.
 3. Conjunto no térmico (de donde salen el cociente de la Ec. 8 y la media y el desvío de las Ec. 10 y 33): la
    caja recortada menos los candidatos, menos los píxeles inválidos o no finitos, menos los saturados en NIR, SWIR1
@@ -88,27 +90,39 @@ Adaptaciones declaradas (divergencias propias respecto del paper):
    fondo. Con la media, un solo píxel de sombra con NIR casi nulo domina (el verificador midió -20 % en la radiancia
    de un foco); la mediana es robusta a esos píxeles y a manchones chicos de otro material. Divergencia propia: el
    paper dice «average».
-14. Prueba de Planck (reemplazo automático del desmarcado de «VERIFY ANOMALY», p. 12, donde la persona quita los
-   píxeles de «high reflectivity», azufre y roca alterada). Un cuerpo bajo unos 1550 K emite más radiancia por
-   micrón a 2,19 um que a 1,61 um (cruce_planck.py: 1550 K para 1,61 y 2,19 um; a 800 K la razón es 4,1), mientras
-   que el reflejo de un material mal predicho por el fondo es mayor a 1,6 um, donde el sol ilumina más. Un
-   candidato cuyo exceso en SWIR1 supera al de SWIR2, con ninguna de las dos bandas saturada, se descarta de las dos
-   bandas y se avisa («descartado_planck»). Mide: sin esta prueba, roca desnuda sobre fondo nevado marcada por el
-   piso A salía 100 de 100 térmica (verificador, H1). Límite: un foco de más de unos 1550 K con SWIR2 sin saturar se
-   perdería.
+14. Marca de Planck: regla automática PROPIA, no equivalente al desmarcado de «VERIFY ANOMALY» (p. 12), donde la
+   autora mira cada banda y su matriz y quita a mano píxeles de «high reflectivity», azufre o roca alterada; el
+   paper no describe ninguna regla espectral. Física: un cuerpo bajo unos 1550 K emite más radiancia por micrón a
+   2,19 um que a 1,61 um (cruce_planck.py: 1550 K; a 800 K la razón es 4,1; con transmisión atmosférica menor a
+   2,2 um el cruce baja, sin comprobar), y el reflejo mal predicho por el fondo es mayor a 1,6 um, donde el sol
+   ilumina más. Un píxel térmico (en cualquiera de las dos bandas) cuyo exceso sobre la media del fondo en SWIR1
+   supera al de SWIR2, sin saturación en ninguna, queda MARCADO: se mide igual, se cuenta en
+   `n_pix_dudosos_planck` y la escena lleva «reflejo_posible_planck». Por qué marcar y no descartar: descartando, se
+   perdía calor real (re-verificación del PR; medir_fp_v3.py): todo foco débil (3 y 10 W en SWIR2, 700 a 1500 K)
+   sobre roca con fondo nevado, y sobre fondo de roca, por ruido, hasta 22 de 50 focos de 3 W y hasta 20
+   de 50 de 10 W (los peores casos, a 1500 K).
+   Un falso negativo pesa más que un falso positivo marcado. El descarte queda como parámetro apagado
+   (`descartar_planck`, aviso «descartado_planck»). Lo que marca (sintético, manchón de 100 píxeles marcado entero
+   por el piso A, sin calor): roca alterada, roca desnuda sobre nieve y nube sin máscara sobre nieve, todos sus
+   térmicos marcados; ladera muy iluminada (1,5 y 2 veces), 0,8 a 3,9 de 100 sin marca. Lo que NO separa: sobre nieve marca también
+   el 100 % de los focos reales. Variante medida y NO encendida: marcar sólo si la diferencia supera 3 desvíos
+   combinados del fondo; quita la marca a los focos reales sobre roca y conserva la de la roca sobre nieve.
 15. Temperatura de brillo y flujo radiativo se calculan con la radiancia corregida por la Ec. 32 (dividida por
    emisividad y transmisividad), no con la del sensor: el paper (p. 9) no dice cuál. Con la corregida, la suma de
    300 W m-2 sr-1 um-1 de S1 en 19 píxeles (15,8 por píxel) da 343 K con los K de TM, dentro de los 334 a 357 K
    que reporta S1.
-16. «No se pudo medir» es null, no cero (A7): sin fondo (menos de 2 píxeles), `n_pix`, `radiancia`, `mu`, `sigma`
-   y, en el TIR, `tb_max_k` y `flujo_radiativo_mw` salen None con aviso «sin_fondo». Sin candidatos sí es cero: se
-   midió y no había nada que medir.
+16. «No se pudo medir» es null, no cero (A7): sin fondo (menos de 2 píxeles, aviso «sin_fondo») o cuando el piso A
+   marcó pero ningún candidato quedó medible (avisos «candidatos_sin_dato» o «candidatos_bajo_nube»), `n_pix`,
+   `radiancia`, `mu`, `sigma`, `n_pix_dudosos_planck` y, en el TIR, `tb_max_k` y `flujo_radiativo_mw` salen None.
+   Sin candidatos en la máscara sí es cero: se midió y no había nada que medir. Si sólo se pierde una parte de los
+   candidatos, se mide el resto y se avisa.
 
 Lo que NO se implementa: el TBTCM (§2.3 y 2.4; pide flujo de gas, temperatura del magma y otros parámetros que no
 existen por escena) ni la integración de la Ec. 22 (sólo sirve al TBTCM).
 
-Avisos posibles (`advertencias`): sin_candidatos_piso_a, candidatos_bajo_nube, sin_fondo, sin_mascara_nube, nube,
-saturado, reflejo_posible, descartado_planck, sin_radiancia, tir_sin_k1_k2.
+Avisos posibles (`advertencias`): sin_candidatos_piso_a, candidatos_sin_dato, candidatos_bajo_nube, sin_fondo,
+sin_mascara_nube, nube, saturado, reflejo_posible, reflejo_posible_planck, descartado_planck (sólo con el descarte
+encendido), sin_radiancia, tir_sin_k1_k2. Campo extra del bloque: `n_pix_dudosos_planck`.
 """
 
 from __future__ import annotations
@@ -189,6 +203,21 @@ def nir_sobre_fondo(nir: np.ndarray, termico: np.ndarray, no_termico: np.ndarray
     umbral, _, _ = umbral_wooster_rothery(nir, no_termico, K_SWIR)
     t = np.asarray(termico, dtype=bool)
     return bool(np.isfinite(umbral) and (np.asarray(nir, dtype=np.float64)[t] > umbral).any())
+
+
+def marca_planck(e1, e2, mu1, mu2, t1, t2, sat1, sat2) -> np.ndarray:
+    """Píxeles térmicos (en SWIR1 o SWIR2) cuyo exceso sobre el fondo en SWIR1 supera al de SWIR2, sin saturación.
+
+    POR QUÉ (punto 14): bajo unos 1550 K todo cuerpo emite más radiancia por micrón a 2,19 um que a 1,61 um, y el
+    reflejo del sol mal predicho por el fondo es mayor a 1,6 um. Un exceso mayor en SWIR1 es sospechoso de reflejo.
+    El exceso se mide sobre la media del fondo (e - mu) para no arrastrar el sesgo de la mediana del cociente. Con una
+    banda saturada su radiancia es cota inferior y la comparación no vale. Es una regla propia, sin tolerancia: con
+    calor real de más de unos 1000 K y ruido también puede marcar (ver punto 14).
+    """
+    e1 = np.asarray(e1, dtype=np.float64)
+    e2 = np.asarray(e2, dtype=np.float64)
+    t = np.asarray(t1, dtype=bool) | np.asarray(t2, dtype=bool)
+    return t & ((e1 - mu1) > (e2 - mu2)) & ~np.asarray(sat1, dtype=bool) & ~np.asarray(sat2, dtype=bool)
 
 
 def radiancia_tir_termica(rad: np.ndarray, *, upwelling: float = UPWELLING_DEF, emisividad: float = EMISIVIDAD_DEF,
@@ -276,7 +305,12 @@ def _exceso_swir(rad_banda, rad_nir, cand, no_termico):
     return r_term, umbral, mu, sigma, termico
 
 
-def _medir_tir(esc, cand, valido, nube, *, emisividad, transmisividad, upwelling, advertencias):
+def _bloque_tir_nulo():
+    return {"n_pix": None, "radiancia_w_m2_sr_um": None, "tb_max_k": None, "flujo_radiativo_mw": None, "mu": None,
+            "sigma": None, "k": K_TIR}
+
+
+def _medir_tir(esc, cand, hubo_candidatos, valido, nube, *, emisividad, transmisividad, upwelling, advertencias):
     tir = getattr(esc, "tir_rad", None)
     if tir is None:
         return None
@@ -297,13 +331,17 @@ def _medir_tir(esc, cand, valido, nube, *, emisividad, transmisividad, upwelling
         # POR QUÉ: los K1 y K2 impresos en el paper son de TM; sin los del MTL no se inventa una temperatura.
         advertencias.add("tir_sin_k1_k2")
 
+    cand_tir = cand & fin
+    if (cand & ~fin).any():
+        advertencias.add("candidatos_sin_dato")
+    if hubo_candidatos and not cand_tir.any():
+        # POR QUÉ (punto 16): el piso A marcó, pero ningún candidato tiene TIR medible: sin dato, no cero.
+        return _bloque_tir_nulo()
     if not np.isfinite(umbral):
-        if cand.any():
+        if cand_tir.any():
             # POR QUÉ (punto 16): había qué medir y no hubo fondo con qué compararlo: sin dato, no cero.
             advertencias.add("sin_fondo")
-            bloque = _bloque_banda(None, None, mu, sigma, K_TIR, medido=False)
-            bloque.update({"tb_max_k": None, "flujo_radiativo_mw": None})
-            return bloque
+            return _bloque_tir_nulo()
         termico = np.zeros(cand.shape, dtype=bool)
     else:
         termico = cand & fin & (r_term >= umbral) & (r_term > 0)
@@ -327,11 +365,14 @@ def _medir_tir(esc, cand, valido, nube, *, emisividad, transmisividad, upwelling
 
 
 def medir(esc, mascara_partida, *, origen_mascara: str = "piso_a", emisividad: float = EMISIVIDAD_DEF,
-          transmisividad: float = TRANSMISIVIDAD_DEF, upwelling: float = UPWELLING_DEF) -> dict:
+          transmisividad: float = TRANSMISIVIDAD_DEF, upwelling: float = UPWELLING_DEF,
+          descartar_planck: bool = False) -> dict:
     """Arma el bloque `piso_b` del esquema swir-escenas-v1 para una escena recortada.
 
     `esc` es una EscenaRecortada (swir/escena.py; aquí sólo se leen sus atributos, sin importar el lector) y
     `mascara_partida` la máscara booleana de candidatos del piso A, en la misma grilla que la escena.
+    `descartar_planck` (apagado por defecto, punto 14): si se enciende, los píxeles que marca la prueba de Planck se
+    quitan de las dos bandas en vez de sólo marcarse.
     """
     forma = np.asarray(esc.valido).shape
     cand = _bool(mascara_partida, forma)
@@ -343,15 +384,18 @@ def medir(esc, mascara_partida, *, origen_mascara: str = "piso_a", emisividad: f
     sat_s2 = _bool(getattr(esc, "saturado_swir2", None), forma)
     advertencias: set[str] = set()
 
+    hubo_candidatos = bool(cand.any())
+    if not hubo_candidatos:
+        # POR QUÉ (punto 2): sin candidatos del piso A el piso B no busca calor por su cuenta en la caja.
+        advertencias.add("sin_candidatos_piso_a")
     # POR QUÉ (punto 2): un candidato fuera del dato válido no se puede medir, y bajo la nube el sensor ve el techo
-    # de la nube, no el suelo.
+    # de la nube, no el suelo. Los que se pierden se avisan; si se pierden todos, el resultado es null (punto 16).
+    if (cand & ~valido).any():
+        advertencias.add("candidatos_sin_dato")
     cand = cand & valido
     if (cand & nube).any():
         advertencias.add("candidatos_bajo_nube")
     cand = cand & ~nube
-    if not cand.any():
-        # POR QUÉ (punto 2): sin candidatos del piso A el piso B no busca calor por su cuenta en la caja.
-        advertencias.add("sin_candidatos_piso_a")
     if nube_m is None:
         advertencias.add("sin_mascara_nube")
     elif (nube & valido).any():
@@ -362,6 +406,7 @@ def medir(esc, mascara_partida, *, origen_mascara: str = "piso_a", emisividad: f
         "metodo": METODO, "version": VERSION, "experimental": True, "rotulo": ROTULO,
         "mascara_partida": origen_mascara,
         "swir1": None, "swir2": None, "tir": None,
+        "n_pix_dudosos_planck": None,
         "advertencias": [],
     }
     if any(v is None for v in rad.values()):
@@ -373,25 +418,34 @@ def medir(esc, mascara_partida, *, origen_mascara: str = "piso_a", emisividad: f
                 raise ValueError(f"rad_{b} de forma {v.shape}, se esperaba {forma}")
         finitos = np.isfinite(r["nir"]) & np.isfinite(r["swir1"]) & np.isfinite(r["swir2"])
         cand_swir = cand & finitos
+        if (cand & ~finitos).any():
+            advertencias.add("candidatos_sin_dato")
         # POR QUÉ (punto 3): el fondo es lo que seguro no es calor ni dato dudoso: fuera de los candidatos, válido,
         # finito, sin saturación en ninguna de las tres bandas y sin nube.
         no_termico = valido & finitos & ~cand & ~sat_nir & ~sat_s1 & ~sat_s2 & ~nube
         e1, u1, mu1, sg1, t1 = _exceso_swir(r["swir1"], r["nir"], cand_swir, no_termico)
         e2, u2, mu2, sg2, t2 = _exceso_swir(r["swir2"], r["nir"], cand_swir, no_termico)
 
-        # POR QUÉ (punto 14): bajo unos 1550 K se emite más por micrón a 2,2 um que a 1,6 um; un exceso mayor en
-        # SWIR1 que en SWIR2 (sin saturación que lo explique) es reflejo mal predicho, no calor.
-        incoherente = (t1 | t2) & (e1 > e2) & ~sat_s1 & ~sat_s2
-        if incoherente.any():
-            advertencias.add("descartado_planck")
-        t1 = t1 & ~incoherente
-        t2 = t2 & ~incoherente
+        # POR QUÉ (punto 14): un exceso mayor en SWIR1 que en SWIR2 es sospechoso de reflejo. Por defecto se MARCA
+        # y el píxel se mide igual: descartarlo perdía calor real débil y focos sobre roca con fondo nevado
+        # (re-verificación del PR), y un falso negativo pesa más que un falso positivo marcado.
+        dudoso = marca_planck(e1, e2, mu1, mu2, t1, t2, sat_s1, sat_s2)
+        if dudoso.any():
+            advertencias.add("descartado_planck" if descartar_planck else "reflejo_posible_planck")
+        if descartar_planck:
+            t1 = t1 & ~dudoso
+            t2 = t2 & ~dudoso
 
         medido = np.isfinite(u1) and np.isfinite(u2)
         if not medido and cand_swir.any():
             advertencias.add("sin_fondo")
-        # Sin candidatos no hacía falta fondo: se midió y es cero.
-        medido = medido or not cand_swir.any()
+        if not hubo_candidatos:
+            # Sin candidatos no hacía falta fondo: se midió y es cero.
+            medido = True
+        elif not cand_swir.any():
+            # POR QUÉ (punto 16): el piso A marcó, pero ningún candidato se pudo medir: sin dato, no cero.
+            medido = False
+        bloque["n_pix_dudosos_planck"] = int(dudoso.sum()) if medido else None
         bloque["swir1"] = _bloque_banda(t1, e1, mu1, sg1, K_SWIR, medido)
         bloque["swir2"] = _bloque_banda(t2, e2, mu2, sg2, K_SWIR, medido)
 
@@ -402,7 +456,7 @@ def medir(esc, mascara_partida, *, origen_mascara: str = "piso_a", emisividad: f
         if termico_total.any() and nir_sobre_fondo(r["nir"], termico_total, no_termico):
             advertencias.add("reflejo_posible")
 
-    bloque["tir"] = _medir_tir(esc, cand, valido, nube, emisividad=emisividad, transmisividad=transmisividad,
+    bloque["tir"] = _medir_tir(esc, cand, hubo_candidatos, valido, nube, emisividad=emisividad, transmisividad=transmisividad,
                                upwelling=upwelling, advertencias=advertencias)
     bloque["advertencias"] = sorted(advertencias)
     return bloque

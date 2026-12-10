@@ -98,6 +98,13 @@ def test_ec8_cociente_mediano_y_pixel_a_pixel_a_mano():
     assert pb.pixel_a_pixel(swir, nir, r)[3] == pytest.approx(4.0)
 
 
+def test_ec8_mediana_de_cocientes_y_no_cociente_de_medianas():
+    # Cocientes 1/1, 6/2, 12/6 = 1, 3, 2: mediana 2. El cociente de medianas sería 6/2 = 3.
+    swir = np.array([1.0, 6.0, 12.0])
+    nir = np.array([1.0, 2.0, 6.0])
+    assert pb.cociente_fondo(swir, nir, np.ones(3, dtype=bool)) == pytest.approx(2.0)
+
+
 def test_ec8_cociente_ignora_nir_no_positivo():
     swir = np.array([2.0, 4.0, 5.0, 5.0, 5.0])
     nir = np.array([1.0, 2.0, 0.0, 0.0, 0.0])
@@ -116,13 +123,13 @@ def test_ec8_un_pixel_de_sombra_no_mueve_el_cociente():
 
 
 def test_ec10_umbral_mu_mas_3_sigma_a_mano():
-    valores = np.array([1.0, 2.0, 3.0, 4.0, 5.0, 100.0])
+    valores = np.array([1.0, 2.0, 3.0, 4.0, 10.0, 100.0])
     no_termico = np.array([True, True, True, True, True, False])
     umbral, mu, sigma = pb.umbral_wooster_rothery(valores, no_termico, pb.K_SWIR)
-    # Media 3, desvío poblacional sqrt(2) (el 100 es térmico y no entra).
-    assert mu == pytest.approx(3.0)
-    assert sigma == pytest.approx(math.sqrt(2.0))
-    assert umbral == pytest.approx(3.0 + 3.0 * math.sqrt(2.0))
+    # Media 4 (la mediana sería 3), desvío poblacional sqrt((9+4+1+0+36)/5) = sqrt(10). El 100 es térmico y no entra.
+    assert mu == pytest.approx(4.0)
+    assert sigma == pytest.approx(math.sqrt(10.0))
+    assert umbral == pytest.approx(4.0 + 3.0 * math.sqrt(10.0))
 
 
 def test_k_de_cada_banda_es_el_del_paper():
@@ -164,6 +171,30 @@ def test_nir_fuera_de_fondo_usa_3_sigma():
     assert not pb.nir_sobre_fondo(nir, termico, fondo)
     nir[5] = 7.5
     assert pb.nir_sobre_fondo(nir, termico, fondo)
+
+
+def _planck(e1, e2, mu1=0.0, mu2=0.0, t1=True, t2=True, sat1=False, sat2=False):
+    a = lambda x, t=float: np.array([x], dtype=t)
+    return bool(pb.marca_planck(a(e1), a(e2), mu1, mu2, a(t1, bool), a(t2, bool), a(sat1, bool), a(sat2, bool))[0])
+
+
+def test_marca_planck_por_pixel():
+    # Exceso sobre el fondo: SWIR1 mayor que SWIR2 marca; igual o menor, no.
+    assert _planck(5.0, 4.0)
+    assert not _planck(4.0, 4.0)
+    assert not _planck(3.0, 12.0)
+    # Basta con ser térmico en una banda (también sólo SWIR1, que es el caso del reflejo).
+    assert _planck(5.0, 4.0, t1=True, t2=False)
+    assert _planck(5.0, 4.0, t1=False, t2=True)
+    assert not _planck(5.0, 4.0, t1=False, t2=False)
+    # Cualquier banda saturada exime (su radiancia es cota inferior).
+    assert not _planck(5.0, 4.0, sat1=True)
+    assert not _planck(5.0, 4.0, sat2=True)
+    # Sin tolerancia: 4,8 contra 4 marca. Unidades de radiancia, no de reflectancia: 10 contra 8 marca.
+    assert _planck(4.8, 4.0)
+    assert _planck(10.0, 8.0)
+    # Exceso medido sobre la media del fondo: 5 - 2 = 3 contra 4 - 0 = 4 no marca, aunque 5 > 4.
+    assert not _planck(5.0, 4.0, mu1=2.0, mu2=0.0)
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -239,8 +270,10 @@ def test_candidato_fuera_del_dato_valido_no_se_mide():
     valido = np.ones(nir.shape, dtype=bool)
     valido[0, 0] = False                      # el candidato A cae fuera del dato válido
     res = pb.medir(_escena(nir, swir1, swir2, valido=valido), cand)
-    assert res["swir1"]["n_pix"] == 0
+    assert res["swir1"]["n_pix"] == 0          # se midió el candidato B (bajo el umbral)
     assert res["swir2"]["n_pix"] == 0
+    assert "candidatos_sin_dato" in res["advertencias"]
+    assert "sin_candidatos_piso_a" not in res["advertencias"]
 
 
 def test_candidato_con_una_banda_no_finita_no_se_mide_en_ninguna():
@@ -248,6 +281,37 @@ def test_candidato_con_una_banda_no_finita_no_se_mide_en_ninguna():
     swir2[0, 0] = np.nan                      # SWIR1 sigue sobre el umbral, pero el píxel no está completo
     res = pb.medir(_escena(nir, swir1, swir2), cand)
     assert res["swir1"]["n_pix"] == 0
+    assert "candidatos_sin_dato" in res["advertencias"]
+
+
+def test_todos_los_candidatos_sin_dato_da_null():
+    # El piso A marcó, pero ningún candidato se pudo medir: sin dato (null), no cero, y no «sin candidatos».
+    nir, swir1, swir2, cand = _escena_umbral()
+    valido = np.ones(nir.shape, dtype=bool)
+    valido[0, 0] = False
+    swir1[0, 1] = np.nan
+    tir = _tir_desde_termica(_fondo_alterno(nir.shape, 9.0, 1.0))
+    tir[0, 1] = np.nan                         # el candidato B tampoco tiene TIR
+    res = pb.medir(_escena(nir, swir1, swir2, valido=valido, tir=tir), cand)
+    for banda in ("swir1", "swir2", "tir"):
+        assert res[banda]["n_pix"] is None, banda
+        assert res[banda]["radiancia_w_m2_sr_um"] is None, banda
+    assert res["tir"]["flujo_radiativo_mw"] is None
+    assert res["n_pix_dudosos_planck"] is None
+    assert "candidatos_sin_dato" in res["advertencias"]
+    assert "sin_candidatos_piso_a" not in res["advertencias"]
+
+
+def test_tir_no_finito_en_los_candidatos_da_null():
+    nir, swir1, swir2, cand = _escena_umbral()
+    r_term = _fondo_alterno(nir.shape, 9.0, 1.0)
+    tir = _tir_desde_termica(r_term)
+    tir[0, 0] = tir[0, 1] = np.nan
+    res = pb.medir(_escena(nir, swir1, swir2, tir=tir), cand)
+    assert res["swir1"]["n_pix"] == 1
+    assert res["tir"]["n_pix"] is None
+    assert res["tir"]["flujo_radiativo_mw"] is None
+    assert "candidatos_sin_dato" in res["advertencias"]
 
 
 def test_candidatos_bajo_nube_se_excluyen():
@@ -259,10 +323,28 @@ def test_candidatos_bajo_nube_se_excluyen():
     tir = _tir_desde_termica(_fondo_alterno(nir.shape, 9.0, 1.0))
     tir[0, 0] = _tir_desde_termica(np.array([50.0]))[0]
     res = pb.medir(_escena(nir, swir1, swir2, nube=nube, tir=tir), cand)
-    assert res["swir1"]["n_pix"] == 0
+    assert res["swir1"]["n_pix"] == 0          # queda el candidato B, medido y bajo el umbral
     assert res["swir2"]["n_pix"] == 0
     assert res["tir"]["n_pix"] == 0
     assert "candidatos_bajo_nube" in res["advertencias"]
+
+
+def test_todos_los_candidatos_bajo_nube_da_null():
+    nir, swir1, swir2, cand = _escena_umbral()
+    nube = cand.copy()
+    res = pb.medir(_escena(nir, swir1, swir2, nube=nube), cand)
+    assert res["swir1"]["n_pix"] is None
+    assert res["swir2"]["n_pix"] is None
+    assert "candidatos_bajo_nube" in res["advertencias"]
+
+
+def test_nube_fuera_de_los_candidatos_no_avisa_candidatos_bajo_nube():
+    nir, swir1, swir2, cand = _escena_umbral()
+    nube = np.zeros(nir.shape, dtype=bool)
+    nube[5, 5] = nube[5, 4] = True
+    res = pb.medir(_escena(nir, swir1, swir2, nube=nube), cand)
+    assert "nube" in res["advertencias"]
+    assert "candidatos_bajo_nube" not in res["advertencias"]
 
 
 def test_sin_mascara_de_nube_se_avisa():
@@ -285,7 +367,20 @@ def test_medir_mascara_vacia_da_cero_pixeles_aunque_haya_calor():
     assert res["swir1"]["radiancia_w_m2_sr_um"] == 0.0
     assert res["tir"]["n_pix"] == 0
     assert res["tir"]["flujo_radiativo_mw"] == 0.0
+    assert res["n_pix_dudosos_planck"] == 0
     assert "sin_candidatos_piso_a" in res["advertencias"]
+
+
+def test_sin_candidatos_y_sin_fondo_es_cero_no_null():
+    # Sin candidatos no hacía falta fondo: se midió y no había nada (0), aunque todo el fondo esté saturado y el TIR
+    # sea NaN.
+    nir, swir1, swir2, _ = _escena_umbral()
+    sat = {"nir": np.ones(nir.shape, dtype=bool)}
+    tir = np.full(nir.shape, np.nan)
+    res = pb.medir(_escena(nir, swir1, swir2, sat=sat, tir=tir), np.zeros(nir.shape, dtype=bool))
+    assert res["swir1"]["n_pix"] == 0
+    assert res["tir"]["n_pix"] == 0
+    assert "sin_fondo" not in res["advertencias"]
 
 
 def test_sin_fondo_da_null_y_no_cero():
@@ -358,55 +453,109 @@ def _escena_fria_brillante(semilla=0, fondo="roca"):
 
 
 @pytest.mark.parametrize("fondo", ["roca", "nieve"])
-def test_escena_fria_y_brillante_da_cero_aunque_el_piso_a_la_marque(fondo):
-    # H1 del verificador: con fondo nevado, la roca desnuda marcada salía 100 de 100 «térmica» (su cociente
-    # SWIR/NIR es mucho mayor que el de la nieve). La prueba de Planck la descarta: exceso SWIR1 mayor que SWIR2.
+def test_escena_fria_y_brillante_no_da_termico_sin_marca(fondo):
+    """Nieve, nube y roca marcadas enteras por el piso A, sin calor.
+
+    Fondo de roca: nieve y nube quedan con exceso negativo y la roca con exceso nulo: 0 térmicos. Fondo nevado (H1
+    del verificador): la roca desnuda y la nube tienen cociente SWIR/NIR mucho mayor que la nieve y pasan el umbral;
+    por defecto se miden pero TODOS quedan marcados por la prueba de Planck (exceso SWIR1 mayor que SWIR2), y con el
+    descarte encendido dan 0.
+    """
     nir, swir1, swir2, marcados = _escena_fria_brillante(fondo=fondo)
     res = pb.medir(_escena(nir, swir1, swir2), marcados)
+    n1, n2, dud = res["swir1"]["n_pix"], res["swir2"]["n_pix"], res["n_pix_dudosos_planck"]
+    if fondo == "roca":
+        assert n1 == 0 and n2 == 0 and dud == 0
+    else:
+        assert max(n1, n2) > 0                       # el caso existe: sin marca serían falsos positivos
+        assert dud >= max(n1, n2)                    # ningún «térmico» sin marca
+        assert "reflejo_posible_planck" in res["advertencias"]
+    res = pb.medir(_escena(nir, swir1, swir2), marcados, descartar_planck=True)
     assert res["swir1"]["n_pix"] == 0
     assert res["swir2"]["n_pix"] == 0
 
 
 @pytest.mark.parametrize("fondo", ["roca", "nieve"])
 def test_control_positivo_un_foco_caliente_en_la_escena_brillante_si_se_ve(fondo):
-    # A110: el instrumento tiene que poder dar distinto de 0. Un foco de unos 800 K emite unas 4 veces más por micrón
-    # a 2,19 um que a 1,61 um (cruce_planck.py en los temporales de la pieza); se suma 20 a SWIR1 y 80 a SWIR2
-    # sobre un píxel de roca del manchón marcado.
+    """A110: el instrumento tiene que poder dar distinto de 0, sin pasarse del rango del sensor.
+
+    Un foco de unos 800 K emite unas 4 veces más por micrón a 2,19 um que a 1,61 um (cruce_planck.py); se suma 6 a
+    SWIR1 y 24 a SWIR2 sobre un píxel del manchón de roca: SWIR2 queda en 5 + 24 = 29, bajo el máximo de 30,57 de la
+    banda 7 de OLI (RADIANCE_MAXIMUM_BAND_7 del MTL LC08_L1GT_119158_20260909_20260915_02_T2, según el verificador).
+    """
     nir, swir1, swir2, marcados = _escena_fria_brillante(fondo=fondo)
-    swir1[5, 30] += 20.0
-    swir2[5, 30] += 80.0
+    swir1[5, 30] += 6.0
+    swir2[5, 30] += 24.0
+    assert swir2[5, 30] < 30.57
     res = pb.medir(_escena(nir, swir1, swir2), marcados)
     if fondo == "roca":
         assert res["swir1"]["n_pix"] == 1
         assert res["swir2"]["n_pix"] == 1
+        assert res["n_pix_dudosos_planck"] == 0
     else:
-        # Sobre fondo nevado el reflejo mal predicho de la roca (exceso SWIR1 ~ 17) se suma: el píxel sigue
-        # siendo térmico en SWIR2 porque el calor manda a 2,2 um.
+        # Sobre nieve, los otros 99 píxeles del manchón de roca y los 100 de nube pasan y quedan marcados; el foco
+        # (exceso SWIR2 mayor que SWIR1) se mide sin marca. Con el descarte encendido sólo queda el foco.
+        assert res["swir2"]["n_pix"] - res["n_pix_dudosos_planck"] == 1
+        res = pb.medir(_escena(nir, swir1, swir2), marcados, descartar_planck=True)
         assert res["swir2"]["n_pix"] == 1
 
 
-def test_planck_descarta_exceso_mayor_en_swir1_que_en_swir2():
+def test_planck_por_defecto_marca_y_mide():
     nir, swir1, swir2, cand = _escena_umbral()
     swir1[0, 0] = 20.0 + 5.0                  # exceso SWIR1 5
-    swir2[0, 0] = 10.0 + 4.0                  # exceso SWIR2 4: menor que SWIR1, imposible bajo unos 1550 K
+    swir2[0, 0] = 10.0 + 4.0                  # exceso SWIR2 4: menor que SWIR1, raro para calor bajo unos 1550 K
     res = pb.medir(_escena(nir, swir1, swir2), cand)
+    assert res["swir1"]["n_pix"] == 1
+    assert res["swir2"]["n_pix"] == 1
+    assert res["n_pix_dudosos_planck"] == 1
+    assert "reflejo_posible_planck" in res["advertencias"]
+    assert "descartado_planck" not in res["advertencias"]
+
+
+def test_planck_con_descarte_encendido_quita_el_pixel_de_las_dos_bandas():
+    nir, swir1, swir2, cand = _escena_umbral()
+    swir1[0, 0] = 20.0 + 5.0
+    swir2[0, 0] = 10.0 + 4.0
+    res = pb.medir(_escena(nir, swir1, swir2), cand, descartar_planck=True)
     assert res["swir1"]["n_pix"] == 0
     assert res["swir2"]["n_pix"] == 0
+    assert res["n_pix_dudosos_planck"] == 1
     assert "descartado_planck" in res["advertencias"]
 
 
-def test_planck_no_descarta_si_swir2_esta_saturado():
-    # Con SWIR2 saturado su radiancia es cota inferior: la comparación no vale y el píxel se conserva.
+def test_planck_marca_exceso_solo_en_swir1():
+    # El caso del reflejo: sólo SWIR1 pasa el umbral (exceso 5), SWIR2 sin exceso. Tiene que quedar marcado.
+    nir, swir1, swir2, cand = _escena_umbral()
+    swir1[0, 0] = 25.0
+    swir2[0, 0] = 10.0
+    res = pb.medir(_escena(nir, swir1, swir2), cand)
+    assert res["swir1"]["n_pix"] == 1 and res["swir2"]["n_pix"] == 0
+    assert res["n_pix_dudosos_planck"] == 1
+
+
+def test_planck_no_marca_si_swir2_esta_saturado():
+    # Con SWIR2 saturado su radiancia es cota inferior: la comparación no vale.
     nir, swir1, swir2, cand = _escena_umbral()
     swir1[0, 0] = 20.0 + 5.0
     swir2[0, 0] = 10.0 + 4.0
     sat = {"swir2": np.zeros(nir.shape, dtype=bool)}
     sat["swir2"][0, 0] = True
-    res = pb.medir(_escena(nir, swir1, swir2, sat=sat), cand)
+    res = pb.medir(_escena(nir, swir1, swir2, sat=sat), cand, descartar_planck=True)
     assert res["swir1"]["n_pix"] == 1
     assert res["swir2"]["n_pix"] == 1
-    assert "descartado_planck" not in res["advertencias"]
+    assert res["n_pix_dudosos_planck"] == 0
     assert "saturado" in res["advertencias"]
+
+
+def test_reflejo_posible_mira_los_termicos_de_cualquier_banda():
+    # NIR del candidato A fuera del fondo; térmico sólo en SWIR1 en un caso y sólo en SWIR2 en el otro.
+    for exceso1, exceso2 in ((3.001, 0.0), (0.0, 3.002)):
+        nir, swir1, swir2, cand = _escena_umbral()
+        nir[0, 0] = 51.0
+        swir1[0, 0] = exceso1 + 51.0 * 20.0
+        swir2[0, 0] = exceso2 + 51.0 * 10.0
+        res = pb.medir(_escena(nir, swir1, swir2), cand)
+        assert "reflejo_posible" in res["advertencias"], (exceso1, exceso2)
 
 
 def test_saturado_por_nir_y_reflejo_posible_se_avisan():
@@ -526,6 +675,7 @@ def test_bloque_rotulado_experimental_no_es_mirova():
     assert res["rotulo"] == "No es MIROVA"
     assert res["mascara_partida"] == "piso_a"
     assert res["version"] == 1
+    assert "n_pix_dudosos_planck" in res
     assert set(res["swir1"]) == {"n_pix", "radiancia_w_m2_sr_um", "mu", "sigma", "k"}
     assert isinstance(res["advertencias"], list)
 
