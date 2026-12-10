@@ -21,7 +21,8 @@ https://www.usgs.gov/landsat-missions/using-usgs-landsat-level-1-data-product, l
 - Temperatura de brillo: T = K2 / ln(K1 / L + 1) (K1_CONSTANT_BAND_10, K2_CONSTANT_BAND_10).
 Bits de calidad (USGS, «Landsat Collection 2 Quality Assessment Bands»,
 https://www.usgs.gov/landsat-missions/landsat-collection-2-quality-assessment-bands, leída el 2026-12-09):
-- QA_PIXEL: bit 0 relleno, bit 1 nube dilatada, bit 2 cirro, bit 3 nube.
+- QA_PIXEL (tabla de Landsat 8-9): bit 0 relleno, bit 1 nube dilatada («cloud dilation»), bit 2 cirro («high
+  confidence cirrus»), bit 3 nube («high confidence cloud»); releída el 2026-12-10 para R14FAB-105.
 - QA_RADSAT (OLI/TIRS): bit 4 saturación de B5, bit 5 de B6, bit 6 de B7, bit 11 oclusión por el relieve; la banda 10
   no tiene bit.
 """
@@ -46,6 +47,7 @@ ARCHIVOS = {"nir": "_B5.TIF", "swir1": "_B6.TIF", "swir2": "_B7.TIF", "tir": "_B
             "qa_pixel": "_QA_PIXEL.TIF", "qa_radsat": "_QA_RADSAT.TIF", "mtl": "_MTL.txt"}
 BIT_RELLENO = 0
 BIT_NUBE = 3
+BIT_CIRRO = 2
 BITS_RADSAT = {"nir": 4, "swir1": 5, "swir2": 6}
 BIT_OCLUSION = 11
 
@@ -395,6 +397,10 @@ def leer(item: dict, volcan: dict, cliente: ClienteM2M | None = None):
                                      valor_mtl(mtl, f"RADIANCE_ADD_BAND_{BANDA_TIR}"))
     tir_rad[bit(qa, BIT_RELLENO) | bit(radsat, BIT_OCLUSION)] = np.nan  # USGS no da bit de saturación de B10
     nube = bit(qa, BIT_NUBE)
+    # POR QUÉ (R14FAB-105, decisión 4 del acta de la ronda 14; Nicolás, 2026-12-10: «sí, el cirro cuenta como nube»):
+    # un cero bajo cirro no descarta calor, así que el rótulo de la caja cuenta nube (bit 3) o cirro (bit 2). El piso
+    # B sigue excluyendo sólo el bit 3 (`nube`): cambiar qué píxeles mide no se decidió en esa acta.
+    nube_rotulo = nube | bit(qa, BIT_CIRRO)
 
     pid = str(valor_mtl(mtl, "LANDSAT_PRODUCT_ID"))
     desc = describir_id(pid)
@@ -410,7 +416,7 @@ def leer(item: dict, volcan: dict, cliente: ClienteM2M | None = None):
         "WRS_PATH": valor_mtl(mtl, "WRS_PATH") if any("WRS_PATH" in g for g in mtl.values()) else None,
         "WRS_ROW": valor_mtl(mtl, "WRS_ROW") if any("WRS_ROW" in g for g in mtl.values()) else None,
         "nubosidad_escena": item.get("nubosidad_escena"), "caja_completa": item.get("caja_completa"),
-        "metodo_nube": "QA_PIXEL bit 3 (USGS C2)",
+        "metodo_nube": "QA_PIXEL bit 3 (nube) o bit 2 (cirro) (USGS C2); el piso B excluye sólo el bit 3",
         "semilado_km": semi, "ventana": {k: v[k] for k in ("col_off", "fila_off", "ancho", "alto")},
         "avisos": [],
     }
@@ -422,4 +428,4 @@ def leer(item: dict, volcan: dict, cliente: ClienteM2M | None = None):
         rad_nir=rad["nir"], rad_swir1=rad["swir1"], rad_swir2=rad["swir2"],
         tir_rad=tir_rad, tir_tb_k=temperatura_brillo(tir_rad, k1, k2),
         saturado_nir=sat["nir"], saturado_swir1=sat["swir1"], saturado_swir2=sat["swir2"],
-        nube=nube, valido=valido, meta=meta)
+        nube=nube, valido=valido, meta=meta, nube_rotulo=nube_rotulo)

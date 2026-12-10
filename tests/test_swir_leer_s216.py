@@ -491,6 +491,22 @@ def test_leer_landsat_valores_mascaras_y_bits(landsat_local):
     assert esc.meta["K1"] == pytest.approx(799.0284) and esc.meta["K2"] == pytest.approx(1329.2405)
 
 
+def test_leer_landsat_rotulo_cuenta_cirro_y_el_piso_b_no(landsat_local):
+    # S217, R14FAB-105 (decisión 4 del acta de la ronda 14; Nicolás, 2026-12-10: «sí, el cirro cuenta como nube»).
+    # USGS, «Landsat Collection 2 Quality Assessment Bands», QA_PIXEL de Landsat 8-9: bit 2 «high confidence
+    # cirrus», bit 3 «high confidence cloud», bit 1 «cloud dilation». El rótulo de la caja usa bit 3 o bit 2; el piso B
+    # sigue con sólo el bit 3 (`esc.nube`, fijada arriba). La nube dilatada (bit 1) no entra en ninguna.
+    from swir import lector_landsat as L
+    cli, _ = landsat_local()
+    esc = L.leer({"entity_id": "E", "id_escena": ID_L}, VOLCAN, cliente=cli)
+    assert L.BIT_CIRRO == 2
+    assert esc.nube_rotulo[167, 168] and esc.nube_rotulo[167, 170]  # nube y cirro
+    assert not esc.nube_rotulo[167, 169]  # nube dilatada: no
+    assert esc.nube_rotulo.sum() == 2
+    assert not esc.nube[167, 170] and esc.nube.sum() == 1  # el piso B no cambia
+    assert "bit 2" in esc.meta["metodo_nube"] and "bit 3" in esc.meta["metodo_nube"]
+
+
 def test_leer_landsat_caja_que_sale_de_la_escena(landsat_local):
     from swir import lector_landsat as L
     cli, info = landsat_local(n=200, desplaz_px=(100, 100))

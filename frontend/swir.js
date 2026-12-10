@@ -100,7 +100,13 @@
   function motivoCeroDudoso(e) {
     const c = e && e.calidad;
     if (!c || !num(c.frac_nube_caja)) return "sin máscara de nube";
-    if (c.frac_nube_caja > 0) return `nube ${Math.round(c.frac_nube_caja * 100)} %`;
+    // POR QUÉ (R14FAB-104, decisión 3 del acta de la ronda 14): cualquier nube hace dudoso el cero, y el productor
+    // publica la fracción redondeada hacia arriba (1 píxel nublado da 0,0001). Bajo 0,5 % el texto dice «<1 %»:
+    // «nube 0 %» se leería como despejado. En Landsat la nube del rótulo incluye el cirro (R14FAB-105).
+    if (c.frac_nube_caja > 0) {
+      const pct = Math.round(c.frac_nube_caja * 100);
+      return pct < 1 ? "nube <1 %" : `nube ${pct} %`;
+    }
     if (num(c.pix_total) && num(c.pix_validos) && c.pix_total > 0 && c.pix_validos < c.pix_total) {
       return `dato en ${Math.round(c.pix_validos / c.pix_total * 100)} % de la caja`;
     }

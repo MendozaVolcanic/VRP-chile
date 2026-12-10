@@ -655,3 +655,20 @@ def test_la_marca_de_planck_no_toca_el_termico():
            advertencias: ["reflejo_posible_planck"], n_pix_dudosos_planck: 2}};
 process.stdout.write(JSON.stringify([S.marcaBandaB(e, "tir"), S.marcaBandaB(e, "swir1")].map(m => [m.tipo, m.texto])));""")
     assert out == [["medido", "12.4"], ["medido_dudoso", "20 (2 píxeles con posible reflejo)"]]
+
+
+@NODE
+def test_cero_con_poca_nube_no_dice_nube_0_por_ciento():
+    # S217, R14FAB-104 (decisión 3 del acta de la ronda 14): el productor publica la fracción de nube redondeada hacia
+    # arriba (1 píxel nublado de 251.001 da 0,0001). Cualquier fracción mayor que cero hace dudoso el cero, y el texto
+    # no puede decir «nube 0 %», que se lee como despejado.
+    out = _node("""const c = (f) => ({piso_a: {n_pix_alerta: 0}, error: null,
+  calidad: {pix_total: 251001, pix_validos: 251001, frac_nube_caja: f}});
+const b = (f) => ({error: null, plataforma: "Landsat-9", calidad: c(f).calidad,
+  piso_b: {swir1: {n_pix: 0, radiancia_w_m2_sr_um: 0, mu: 1.2}, advertencias: [], n_pix_dudosos_planck: 0}});
+const fr = [0, 0.0001, 0.0049, 0.006, 0.62, 1];
+process.stdout.write(JSON.stringify([fr.map(f => S.marcaPisoA(c(f)).texto), fr.map(f => S.marcaPisoA(c(f)).tipo),
+  fr.map(f => S.marcaBandaB(b(f), "swir1").texto)]));""")
+    assert out[0] == ["0", "0 (nube <1 %)", "0 (nube <1 %)", "0 (nube 1 %)", "0 (nube 62 %)", "0 (nube 100 %)"]
+    assert out[1] == ["cero"] + ["cero_dudoso"] * 5
+    assert out[2][:2] == ["0 (sin píxeles)", "0 (sin píxeles; nube <1 %)"]
