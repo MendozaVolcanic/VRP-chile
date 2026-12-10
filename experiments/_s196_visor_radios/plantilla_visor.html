@@ -147,6 +147,7 @@ pre { font-family: var(--font-data); font-size: .72rem; background: var(--bg); b
       <button type="button" id="capa-rel" aria-pressed="false">Relieve</button>
       <button type="button" id="capa-mez" aria-pressed="false">Mezcla</button>
     </div>
+    <p class="estado" id="aviso-fondo" role="status" hidden></p>
     <div class="leyenda" id="leyenda"></div>
   </div>
   <aside class="panel" id="panel">
@@ -198,7 +199,7 @@ pre { font-family: var(--font-data); font-size: .72rem; background: var(--bg); b
       <p class="estado" id="estado-yaml" role="status"></p>
       <details><summary>Ver el YAML</summary><pre id="yaml-pre"></pre></details>
     </div>
-    <p class="nota">Fondos: imagen Esri World Imagery (Esri, Maxar, Earthstar Geographics); relieve sombreado propio sobre Terrain Tiles de AWS Open Data, curvas cada 100 m y maestras cada 500 m. Calor: alertados de la vía «código MIROVA» en pasadas nocturnas, casillas de 1 × 1 km. Scripts en <code>experiments/_s196_visor_radios/</code>.</p>
+    <p class="nota">Fondos: imagen Esri World Imagery cargada en vivo (Powered by Esri; Sources: Esri, Vantor, Earthstar Geographics, and the GIS User Community); relieve sombreado propio sobre Terrain Tiles de AWS Open Data, curvas cada 100 m y maestras cada 500 m. Calor: alertados de la vía «código MIROVA» en pasadas nocturnas, casillas de 1 × 1 km. Scripts en <code>experiments/_s196_visor_radios/</code>.</p>
   </aside>
 </div>
 
@@ -240,8 +241,26 @@ pre { font-family: var(--font-data); font-size: .72rem; background: var(--bg); b
   // ---------- mapa ----------
   var mapa = L.map("mapa", { zoomSnap: 0.25, attributionControl: true, preferCanvas: false });
   mapa.attributionControl.setPrefix(false);
-  var capaSat = null, capaRel = null, grupo = L.layerGroup().addTo(mapa), grupoCirc = L.layerGroup().addTo(mapa);
+  var capaRel = null, grupo = L.layerGroup().addTo(mapa), grupoCirc = L.layerGroup().addTo(mapa);
   var fondo = "sat";
+  // S217 (licencia): la imagen satelital se carga en vivo desde Esri, con su atribución completa, en vez de recortes
+  // guardados: la ficha de World Imagery dice que no es para exportar teselas fuera de línea. Si no carga ninguna
+  // tesela (sin internet, o una página que bloquea imágenes de otros servidores, como un Artifact), el visor pasa a
+  // relieve y lo avisa, en vez de quedar con la capa vacía.
+  var URL_ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
+  var ATRIB_ESRI = 'Powered by <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a> | Sources: Esri, Vantor, Earthstar Geographics, and the GIS User Community';
+  var capaSat = L.tileLayer(URL_ESRI, { attribution: ATRIB_ESRI, maxZoom: 18 });
+  var satCargo = false, satFallo = false;
+  capaSat.on("tileload", function () { satCargo = true; });
+  capaSat.on("tileerror", function () {
+    if (satCargo || satFallo) return;
+    satFallo = true;
+    var aviso = document.getElementById("aviso-fondo");
+    aviso.textContent = "No se pudo cargar la imagen satelital de Esri (sin internet o bloqueada por la página): se muestra el relieve.";
+    aviso.hidden = false;
+    ["capa-sat", "capa-mez"].forEach(function (id) { document.getElementById(id).disabled = true; });
+    if (fondo !== "rel") { fondo = "rel"; botonesFondo(); ponerFondo(); }
+  });
   var actual = null, radio = PROV, circElegido = null, asa = null, etiqueta = null, arrastrando = false, tocado = false;
 
   function aLatLon(v, x, y) {
@@ -258,15 +277,16 @@ pre { font-family: var(--font-data); font-size: .72rem; background: var(--bg); b
 
   function ponerFondo() {
     var f = FONDOS[actual.nombre];
-    [capaSat, capaRel].forEach(function (c) { if (c) mapa.removeLayer(c); });
-    capaSat = capaRel = null;
+    if (mapa.hasLayer(capaSat)) mapa.removeLayer(capaSat);
+    if (capaRel) mapa.removeLayer(capaRel);
+    capaRel = null;
+    if (satFallo && fondo !== "rel") fondo = "rel";
+    if (fondo === "sat" || fondo === "mez") capaSat.addTo(mapa).bringToBack();
     if (!f) return;
     var b = [[f.sur, f.oeste], [f.norte, f.este]];
-    capaSat = L.imageOverlay("fondos/" + actual.nombre + "_sat.jpg", b, { attribution: "Imagen: Esri, Maxar, Earthstar Geographics" });
-    capaRel = L.imageOverlay("fondos/" + actual.nombre + "_relieve.jpg", b, { attribution: "Relieve: Terrain Tiles, AWS Open Data" });
-    if (fondo === "sat" || fondo === "mez") capaSat.addTo(mapa).bringToBack();
+    capaRel = L.imageOverlay("fondos/" + actual.nombre + "_relieve.jpg", b, { attribution: "Relieve: Terrain Tiles, AWS Open Data (SRTM data courtesy of the U.S. Geological Survey)" });
     if (fondo === "rel" || fondo === "mez") { capaRel.setOpacity(fondo === "mez" ? 0.55 : 1).addTo(mapa); }
-    if (capaSat && mapa.hasLayer(capaSat)) capaSat.bringToBack();
+    if (mapa.hasLayer(capaSat)) capaSat.bringToBack();
   }
   function botonesFondo() {
     [["sat", "capa-sat"], ["rel", "capa-rel"], ["mez", "capa-mez"]].forEach(function (p) {
