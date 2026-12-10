@@ -1,12 +1,12 @@
 {
- "generated_utc": "2026-12-09T07:08:20Z",
+ "generated_utc": "2026-12-10T07:27:01Z",
  "regla": "experiments/_s171_modd_adopcion/REGLA_REVERSION_MODD_BORRADOR.md §4 (en main desde el PR B #934; hasta S173, borrador en la rama loop/activo)",
  "encendido_modis_utc": "2026-11-02 20:11:43",
  "primera_observacion_via": "2025-02-15 01:40",
  "flag_produccion": true,
  "ventana": [
   "2026-10-19",
-  "2026-12-09"
+  "2026-12-10"
  ],
  "fase": "plazo_cumplido",
  "veredicto": "VERDE",
@@ -31,22 +31,7 @@
  "protegidas_sin_record_produccion": [],
  "espera_sin_record_h": 24,
  "protegidas_calladas_por_k_de_produccion": [],
- "protegidas_sin_publicar_sin_aviso": [
-  {
-   "volcano": "NevadosDeChillan",
-   "sensor": "MODIS",
-   "fecha_utc": "2026-12-06 21:20",
-   "instante_utc": "2026-12-06 21:20:00",
-   "vrp_mirova_mw": 8.14,
-   "protegida": true,
-   "minima": false,
-   "referencia_sospechosa": false,
-   "prod_pub": false,
-   "guardia_pub": null,
-   "prod_via": true,
-   "prod_caida_k": null
-  }
- ],
+ "protegidas_sin_publicar_sin_aviso": [],
  "sobrepublicacion": {
   "k": 1,
   "n": 629,
@@ -251,6 +236,7 @@
     "volcano": "Chaiten",
     "sensor": "MODIS",
     "fecha_utc": "2026-11-19 02:30",
+    "motivo_audit": "borde de la caja sensible y del ETI en MODIS, sin atribuir; diagnóstico en #1107, A/B de la caja sin cambios en #1108; aceptada en el issue #1106",
     "vrp_mirova_mw": 1.07,
     "protegida": true,
     "decision": "alerta marginal de MIROVA no reproducible: no revertir ni cambiar el detector",
@@ -276,6 +262,7 @@
     "volcano": "NevadosDeChillan",
     "sensor": "MODIS",
     "fecha_utc": "2026-11-13 12:55",
+    "motivo_audit": "alerta marginal diurna de MIROVA (10,26 MW), la vía al 97 % de su umbral de contraste diurno; diagnóstico en #1158, juzgada en #1159; aceptada en el issue #1162",
     "vrp_mirova_mw": 10.26,
     "protegida": true,
     "decision": "alerta marginal de MIROVA no reproducible (pasada diurna): no revertir ni cambiar el detector",
@@ -301,6 +288,7 @@
     "volcano": "NevadosDeChillan",
     "sensor": "MODIS",
     "fecha_utc": "2026-11-29 21:50",
+    "motivo_audit": "alerta marginal diurna de MIROVA (3,46 MW), la vía al 88 % de su umbral de contraste diurno; diagnóstico en #1158, juzgada en #1159; aceptada en el issue #1162",
     "vrp_mirova_mw": 3.46,
     "protegida": true,
     "decision": "alerta marginal de MIROVA no reproducible (pasada diurna): no revertir ni cambiar el detector",
@@ -326,12 +314,39 @@
     "volcano": "NevadosDeChillan",
     "sensor": "MODIS",
     "fecha_utc": "2026-11-30 20:50",
+    "motivo_audit": "alerta marginal diurna de MIROVA (8,17 MW), la vía al 77 % de su umbral de contraste diurno; diagnóstico con L1B en #1166 y #1168; aceptada en el issue #1166",
     "vrp_mirova_mw": 8.17,
     "protegida": true,
     "decision": "alerta marginal de MIROVA no reproducible (pasada diurna): no revertir ni cambiar el detector",
     "quien": "Nicolás Mendoza (S208, «SI, hace todo lo que recomiendes», 2026-12-02)",
     "fecha_decision": "2026-12-02",
     "evidencia": "issue #1166 y experiments/_s208_l1b_chillan/INFORME.md (sonda L1B pre-registrada, run 46748389633): fila de la tabla latest.php 8,17 MW a 1,41 km; Aqua de día (17:50 en Chile), celda decisiva al 77 % del umbral contextual diurno; ninguna diferencia de insumo (versión del gránulo, grilla, geolocalización, banda MIR) la recupera sin apagar alertas compartidas"
+   }
+  },
+  {
+   "volcano": "NevadosDeChillan",
+   "sensor": "MODIS",
+   "fecha_utc": "2026-12-06 21:20",
+   "instante_utc": "2026-12-06 21:20:00",
+   "vrp_mirova_mw": 8.14,
+   "protegida": true,
+   "minima": false,
+   "referencia_sospechosa": false,
+   "prod_pub": false,
+   "guardia_pub": null,
+   "prod_via": true,
+   "prod_caida_k": null,
+   "juicio": {
+    "volcano": "NevadosDeChillan",
+    "sensor": "MODIS",
+    "fecha_utc": "2026-12-06 21:20",
+    "motivo_audit": "alerta marginal diurna de MIROVA (8,14 MW), la vía con NTI 1,105 y ETI 0,919 de su umbral (Standard); diagnóstico en #1216; aceptada por Nicolás el 2026-12-09 (decisión 5 del bloque S216), cierra #1232",
+    "vrp_mirova_mw": 8.14,
+    "protegida": true,
+    "decision": "alerta marginal de MIROVA no reproducible (pasada diurna): no revertir ni cambiar el detector",
+    "quien": "Nicolás Mendoza (S216, decisión 5 del bloque de arranque S216: aceptarla como pérdida marginal, igual que las 3 de la decisión 2 del acta S213, 2026-12-09)",
+    "fecha_decision": "2026-12-09",
+    "evidencia": "issues #1216 y #1232 (diagnóstico de S215 en sus comentarios) y experiments/_s214_chillan_dia/INFORME.md (la clase): fila de la tabla latest.php 8,14 MW a 1,41 km (el OCR dice 8,0, piso truncado); Aqua de día (18:20 en Chile, cenit solar 62°); ningún píxel alertado; la celda decisiva (pase 1, zona 2, fila 26, col 24, la vecina al cráter de las 3 anteriores) supera el umbral de NTI pero no el de ETI y el .m exige los dos: NTI 1,060 y ETI 0,882 del umbral con el gránulo NRT, 1,105 y 0,919 con el Standard que está en main desde el 2026-12-08 01:12 UTC (diag_codigo_mirova del record en data/mirova_equivalent/NevadosDeChillan.json)"
    }
   }
  ],
