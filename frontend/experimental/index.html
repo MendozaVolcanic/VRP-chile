@@ -852,8 +852,8 @@ function renderDetail() {
           `<b>${r.sensor}</b>${ventOnly ? " (vent-path)" : (!isPrimary ? " (pixel #" + (pxIdx+1) + ")" : "")}<br>` +
           `${r.datetime_utc} UTC<br>` +
           `VRP: ${px.vrp_mw.toFixed(4)} MW<br>` +
-          `BT: ${px.bt_k ?? "?"} K<br>` +
-          `Distancia: ${ventOnly ? "vent" : (px.dist_km ?? "?")} km`
+          `BT: ${px.bt_k != null ? px.bt_k + " K" : "·"}<br>` +   // S217: sin dato, «·» como en el tablero
+          `Distancia: ${ventOnly ? "vent" : (px.dist_km != null ? px.dist_km + " km" : "·")}`
         );
         allPts.push([px.lat, px.lon]);
       });

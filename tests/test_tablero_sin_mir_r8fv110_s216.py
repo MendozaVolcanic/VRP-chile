@@ -141,12 +141,14 @@ const a = avisoCraterMosaico([dia, noche, limpio], null, null);
 process.stdout.write(JSON.stringify([a && a.texto, a && a.title.length > 0,
   (avisoCraterMosaico([noche, limpio], null, null) || {}).texto || null,
   avisoCraterMosaico([limpio], null, null), avisoCraterMosaico([dia, det], det, det.datetime_utc)]));"""
-    o = _correr(tmp_path, "mosaico.html", ["avisoCraterMosaico"], cuerpo,
+    o = _correr(tmp_path, "mosaico.html", ["fmtLocalCL", "avisoCraterMosaico"], cuerpo,
                 {"dia": _rec(dia=True, **SIN_MIR), "noche": _rec(**SIN_MIR), "limpio": _rec()})
-    assert re.fullmatch(r"⊘ Pasada de día del \d{4}-\d\d-\d\d \d\d:\d\d UTC \(MODIS_AQUA\): cráter no medido: MIR sin "
+    # S217: la tarjeta del mosaico da la hora como la de index.html (hora de Chile; la UTC, en el title).
+    assert re.fullmatch(r"⊘ Pasada de día del \d\d-\w+\.? \d\d:\d\d \(Chile\), MODIS_AQUA: cráter no medido: MIR sin "
                         r"dato en 1 píxel", o[0] or ""), o[0]
     assert o[1] is True
-    assert re.fullmatch(r"⊘ Pasada del .* UTC \(MODIS_AQUA\): cráter no medido: MIR sin dato en 1 píxel", o[2] or ""), o[2]
+    assert re.fullmatch(r"⊘ Pasada del \d\d-\w+\.? \d\d:\d\d \(Chile\), MODIS_AQUA: cráter no medido: MIR sin dato en "
+                        r"1 píxel", o[2] or ""), o[2]
     assert o[3] is None                                                          # control
     assert o[4] is None                                                          # detección más nueva de otra pasada
 

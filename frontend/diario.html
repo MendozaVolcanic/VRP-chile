@@ -991,7 +991,7 @@ function renderCard(volc, jsonData, mirovaForVolc) {
       "Sólo avisa: no cambia el conteo, el máximo ni el nivel.";
     s1.appendChild(sF);
   }
-  if (typeof CoberturaTablero !== "undefined") { const sCob = el("span", "no-medido"); s1.appendChild(sCob); const [c0, c1] = Periodo.intervalo(PERIODO, Date.now()); CoberturaTablero.pintar(sCob, volc.name, { desdeMs: c0, hastaMs: c1, antes: " (", despues: "; detalle en la página del volcán)" }); }   // S199 (F6-112): días y pasadas que el sistema no pudo medir (sólo display)
+  if (typeof CoberturaTablero !== "undefined") { const sCob = el("span", "no-medido"); s1.appendChild(sCob); const [c0, c1] = Periodo.intervalo(PERIODO, Date.now()); CoberturaTablero.pintar(sCob, volc.name, { desdeMs: c0, hastaMs: c1, antes: " (", despues: "; detalle en la página del volcán)" }); } if (typeof CoberturaTablero !== "undefined" && CoberturaTablero.pintarSinNocheVolcan) { const sNoc = el("span", "no-medido"); s1.appendChild(sNoc); CoberturaTablero.pintarSinNocheVolcan(sNoc, volc.name, { records: () => (jsonData || {}).records || [], antes: " (", despues: ")" }); }   // S199 (F6-112): días y pasadas que el sistema no pudo medir (sólo display). S217: y la plataforma sin su pasada nocturna en este volcán, igual que index.html (pintarSinNocheVolcan)
   stRow.appendChild(s1);
   stRow.appendChild(document.createTextNode(" · "));
 
