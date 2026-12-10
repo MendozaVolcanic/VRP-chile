@@ -244,3 +244,22 @@ experiments/_archivo_ab_local/
 
 # S174 (VPR954-05): copias mutadas que el medidor de V750-A deja si se lo interrumpe a la mitad
 experiments/_s162_v750a/_mut_*
+
+# S217 (licencia AGPL y CC BY 4.0): páginas de artículos SIN licencia abierta renderizadas como prueba en auditorías
+# (Coppola et al. 2016a de la Geological Society, capítulos del libro de Springer de 2025, Campus et al. 2024 y
+# otro artículo de Bulletin of Volcanology, Aveni 2025). El repo es público y no puede redistribuirlas: se
+# regeneran localmente con PyMuPDF. Las de obras CC BY (Sensors, Frontiers, RSE, Scientific Data) sí se versionan.
+experiments/**/sp426*.png
+experiments/**/sp_p[0-9]*.png
+experiments/**/sp200*.png
+experiments/**/spA6*.png
+experiments/**/libro_*.png
+experiments/**/coppola2025*.png
+experiments/**/978-3-031-*.png
+experiments/**/campus2024_p*.png
+experiments/**/campus24_p*.png
+experiments/**/aveni25_p*.png
+experiments/**/bv2026_p*.png
+# S217: recortes del mosaico Esri World Imagery. Su ficha dice que esa capa no es para exportar teselas fuera de
+# línea (Esri Master License Agreement); el visor los regenera con experiments/_s196_visor_radios/fondos.py.
+experiments/_s196_visor_radios/fondos/*_sat.jpg
