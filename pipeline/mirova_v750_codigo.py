@@ -55,8 +55,9 @@
 #                 cuenta saturada calibrada que guarda el L1B de NASA (unos 357 K); px_saturados_crater cubre la caja C13
 #                 (media diagonal 3,447 km) y el record dice px_saturados_al_techo y px_saturados_radio_km (sólo con quality_flags;
 #                 sin la marca el record es el del flag apagado). Sólo VIIRS 375.
-# Limitaciones  : S217: el techo es una cota inferior de la radiancia real del foco saturado (el sensor no la midió);
-#                 qué hace MIROVA con la saturada no está en su código publicado: el techo es lo que reproduce su cifra
+# Limitaciones  : S217/S218: el techo NO es una cota inferior ni una medición: es el valor con que el SDR de NOAA marca
+#                 la muestra saturada; la única cota segura es la radiancia del archivo (lo que el detector alcanzó a
+#                 contar). Se usa porque reproduce la cifra de MIROVA (vara de producción, A115). Qué hace MIROVA con la saturada no está en su código publicado: el techo es lo que reproduce su cifra
 #                 (Chillán 2026-12-03 19:42: 116,74 MW contra 113,55; 2026-12-09 19:30: 32,30 contra 31,57). S216: el origen de la clase cumbre o lejana, (X0, Y0), es la mejor aproximación medida al centro de
 #                 MIROVA, no demostrada en su código: los .m del OSF no clasifican cumbre o lejana; contra su tabla, en
 #                 las pasadas cuya publicación cambia, acierta 8 de 8, el centro del KMZ 7 de 8 y el vent 0 de 8
@@ -386,11 +387,12 @@ def _saturadas_al_techo_activo():
 def saturadas_al_techo(rad_mir, saturado, techo=TECHO_I04_W):
     """(copia de rad_mir con las muestras saturadas en el techo, cuántas cambiaron).
 
-    POR QUÉ (S217): un foco de lava satura la I4; la radiancia real es MAYOR que lo que el sensor pudo contar, y el L1B de
-    NASA guarda una cifra por debajo del techo (ver TECHO_I04_W). Llevarla al techo es lo que hacen el SDR de NOAA y la
-    regla escrita de NASA, y es lo único que reproduce la cifra de MIROVA (Chillán 2026-12-03 19:42: 43,66 MW con el valor
-    del archivo, 116,74 con el techo, MIROVA 113,55). Sigue siendo una cota inferior: la radiancia real del foco no se
-    midió. Sólo las muestras con radiancia finita: una bandera (Bowtie_Deleted, Missing_EV) es NaN y no se inventa."""
+    POR QUÉ (S217): un foco de lava satura la I4; la radiancia real es al menos la que el detector alcanzó a contar, que
+    es la cifra que guarda el L1B de NASA (ver TECHO_I04_W). Llevarla al techo es lo que hace el SDR de NOAA y es lo único
+    que reproduce la cifra de MIROVA (Chillán 2026-12-03 19:42: 43,66 MW con el valor del archivo, 116,74 con el techo,
+    MIROVA 113,55). La regla escrita de NASA de fijar la radiancia saturada en el Reported Range es de la Day-Night
+    Band, no de I y M. El techo no es una cota inferior ni una medición (S218, verificador de F2-204): con M13, que no
+    satura, el producto de fuego de NASA estima 27,6 a 53,5 MW por vista para esa pasada. Sólo las muestras con radiancia finita: una bandera (Bowtie_Deleted, Missing_EV) es NaN y no se inventa."""
     rad = np.array(rad_mir, dtype=float, copy=True)
     m = np.asarray(saturado, bool) & np.isfinite(rad)
     rad[m] = techo
