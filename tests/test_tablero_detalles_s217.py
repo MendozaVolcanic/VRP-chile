@@ -266,8 +266,10 @@ def test_tarjeta_del_mosaico_sin_horas_utc_a_la_vista():
     # es una hora UTC a la vista.
     src = (FRONT / "mosaico.html").read_text(encoding="utf-8")
     cuerpo = _funcion_js(src, "function renderMosaico()") + "\n" + _funcion_js(src, "function avisoCraterMosaico(")
-    malos = [l.strip()[:140] for l in cuerpo.splitlines()
-             if re.search(r'"[^"]*\bUTC\b[^"]*"', l) and "title" not in l and not l.strip().startswith("//")]
+    # Se mira el código sin el comentario de fin de línea: un «title» dentro de un comentario no es texto de ayuda.
+    lineas = [re.sub(r"\s//\s.*$", "", l) for l in cuerpo.splitlines() if not l.strip().startswith("//")]
+    malos = [l.strip()[:140] for l in lineas
+             if re.search(r'"[^"]*\bUTC\b[^"]*"', l) and not re.search(r"\btitle\s*[:=]", l)]
     assert not malos, "horas UTC a la vista en la tarjeta del mosaico:\n" + "\n".join(malos)
     assert re.search(r'className: "last", textContent: latestTs \? fmtLocalCL\(latestTs\)', cuerpo), \
         "«Últ. detección» con su hora de Chile, como la tarjeta de index"
