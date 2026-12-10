@@ -674,7 +674,7 @@
       const p = rpp[s] || {};
       const det = ETIQUETA_DETECTOR_ACERCA[porSensor[s]] || escAcerca(porSensor[s] || "sin dato");
       filas += `<tr><td style="padding:3px 8px;">${nombre}</td><td style="padding:3px 8px;">${det}</td>` +
-        `<td style="padding:3px 8px;text-align:right;">${pctAcerca(r.recall_crater_pct)} de ${r.n_noches ?? "?"} noches</td>` +
+        `<td style="padding:3px 8px;text-align:right;">${pctAcerca(r.recall_crater_pct)} de ${r.n_noches ?? "·"} noches</td>` +
         `<td style="padding:3px 8px;text-align:right;">${p.n_pasadas === undefined ? "sin dato" : pctAcerca(p.recall_pasada_pct) + " de " + p.n_pasadas + " pasadas"}</td></tr>`;
     }
     // POR QUÉ: la auditoría juzga cada noche con el detector que regía ese día. Una ventana que cierra antes del
@@ -4285,7 +4285,7 @@ function renderDetail() {
           mLon += dLon;
         }
 
-        const tempC = (bt) => bt == null ? "?" : (bt - 273.15).toFixed(1) + "°C";
+        const tempC = (bt) => bt == null ? "·" : (bt - 273.15).toFixed(1) + "°C";   // S217: «·» es la celda sin dato de todo el tablero (#1226)
         // S14 D1: si distance_class="far" → gris/outline, si "summit" → color sensor
         // normal. Matches MIROVA visual convention (rojo=real, gris=posible-lejano).
         const farColor = "#8a8a8a";
@@ -4359,7 +4359,7 @@ function renderDetail() {
             : '') +
           (multiPixel ? `<b>Este pixel:</b> ${Number.isFinite(px.vrp_mw) ? px.vrp_mw.toFixed(4) + " MW" : "sin dato de VRP por pixel"} (pixel #${pxIdx+1})<br>` : '') +
           `BT max: ${tempC(px.bt_k)}<br>` +
-          `Distancia al cráter: ${px.dist_km != null ? px.dist_km.toFixed(2) + " km" + (ventOnly && px.real_coord ? " (del vent)" : "") : (ventOnly ? "vent (legacy)" : "?")}` +
+          `Distancia al cráter: ${px.dist_km != null ? px.dist_km.toFixed(2) + " km" + (ventOnly && px.real_coord ? " (del vent)" : "") : (ventOnly ? "vent (legacy)" : "·")}` +
           popupAgua + popupCumbre + popupCrater + popupFondo
         );
         // S12: registrar SOLO el marker primario (pxIdx===0) para el
