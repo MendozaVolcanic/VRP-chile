@@ -18,6 +18,9 @@ description: >
   Control K-gemelo de la retrospectiva del paquete (vías apagadas), en carpeta propia.
 
 thresholds:
+  # S217: la via de produccion lleva las I04 saturadas al techo del sensor; este perfil no (solo mirova_equivalent lo
+  # enciende, A118). Lo vigila tests/test_v375_saturadas_al_techo_s217.py.
+  enable_v375_saturadas_al_techo: false
   # S216 (decision 6): perfil de reproceso historico o brazo ya medido; no hereda el origen nuevo de la clase
   # (solo hacia adelante, A117). Lo vigila tests/test_via_clase_desde_centro_grilla_s216.py.
   enable_via_clase_desde_centro_grilla: false

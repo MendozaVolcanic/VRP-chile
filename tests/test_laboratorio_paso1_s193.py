@@ -50,8 +50,11 @@ COD = ("import json, pipeline.profile as p; print('@@' + json.dumps({k: repr(get
 # ENABLE_LAB_ZONA_A también difiere. Texto anterior: sin ENABLE_LAB_ZONA_A («declarada y apagada»).
 # ⚠️ S216 (A113; D-10, #813, decisión de Nicolás del 2026-12-09): producción enciende el día de VIIRS y el laboratorio lo
 # declara apagado (pipeline/profiles/laboratorio.yaml). Texto anterior: sin ENABLE_DAYTIME_VIIRS.
+# ⚠️ S217 (A113; A45 de Nicolás del 2026-12-10, tag pre-s217-saturacion-v375): producción lleva las I04 saturadas de
+# VIIRS 375 al techo y el laboratorio (y sus brazos _s195_lab_* y _s196_lab_*) lo declara apagado: sin cambios en el
+# laboratorio salvo decisión explícita. Texto anterior: el mismo conjunto sin "ENABLE_V375_SATURADAS_AL_TECHO".
 DIFERENCIAS_DECLARADAS = {"PROFILE_NAME", "DATA_SUBDIR", "LAB_ZONA_A", "ENABLE_DAYTIME_MODIS", "ENABLE_LAB_ZONA_A",
-                          "ENABLE_DAYTIME_VIIRS"}
+                          "ENABLE_DAYTIME_VIIRS", "ENABLE_V375_SATURADAS_AL_TECHO"}
 LAB_APAGADO = "_s196_lab_sinzona"   # S203: el laboratorio anterior (zona apagada), en otra carpeta
 LAB_ELEGIDO = "_s196_lab_p250"      # S203: el brazo que eligió la calibración; el laboratorio tiene que ser éste
 CLAVES_ZONA = re.compile(r"\b(?:enable_lab_zona_a|laboratorio_zona_a)\b")
@@ -128,7 +131,16 @@ def test_g2_con_la_zona_apagada_el_record_es_el_de_produccion(records, familia):
     # S203: la zona apagada es hoy LAB_APAGADO (el laboratorio anterior); el laboratorio se encendió.
     """Igualdad exacta del JSON: mismo proceso, mismos datos, misma CPU. El almacén agrega después la procedencia
     con el nombre del perfil (pipeline/store.py), que es identidad declarada (G1), no resultado."""
-    assert records[LAB_APAGADO][familia] == records["mirova_equivalent"][familia]
+    # ⚠️ S217 (A113; A45 de Nicolás del 2026-12-10): producción lleva las I04 saturadas de VIIRS 375 al techo y el
+    # laboratorio no (declarado, G1). En una pasada sin I04 saturadas eso sólo agrega al record de producción dos claves
+    # de diagnóstico (px_saturados_al_techo, 0 o None sin quality_flags, y px_saturados_radio_km); se quitan y el resto debe ser igual. Texto
+    # anterior: igualdad exacta sin quitar nada.
+    prod = json.loads(json.dumps(records["mirova_equivalent"][familia]))
+    d = prod.get("diag_codigo_mirova") or {}
+    if familia == "VIIRS375":
+        assert d.pop("px_saturados_al_techo") in (0, None)   # None: el gránulo de la prueba no trae quality_flags
+        d.pop("px_saturados_radio_km")
+    assert records[LAB_APAGADO][familia] == prod
 
 
 @pytest.mark.parametrize("familia", ("MODIS", "VIIRS750", "VIIRS375"))

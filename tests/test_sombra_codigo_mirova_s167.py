@@ -72,9 +72,13 @@ def test_el_perfil_difiere_de_produccion_solo_en_las_tres_vias_y_la_carpeta():
     # ⚠️ S216 (A113; decisión 6 del acta S213, Nicolás 2026-12-09): producción mide la clase cumbre o lejana desde
     # (X0, Y0) sólo hacia adelante; este perfil (copia del de reproceso histórico) lo declara apagado. Texto anterior:
     # sin ENABLE_VIA_CLASE_DESDE_CENTRO_GRILLA. (Unión de #1251 y #1254 al mergear.)
+    # ⚠️ S217 (A113; A45 de Nicolás del 2026-12-10): producción lleva las I04 saturadas de VIIRS 375 al techo y este
+    # perfil lo declara apagado (sólo mirova_equivalent lo enciende). Texto anterior: sin ENABLE_V375_SATURADAS_AL_TECHO.
     assert distintas == (VIAS - PROD_ENCENDIDAS) | {"DATA_SUBDIR", "PROFILE_NAME", "ENABLE_DAYTIME_MODIS",
                                                     "ENABLE_DAYTIME_VIIRS",
-                                                    "ENABLE_VIA_CLASE_DESDE_CENTRO_GRILLA"}, sorted(distintas)
+                                                    "ENABLE_VIA_CLASE_DESDE_CENTRO_GRILLA",
+                                                    "ENABLE_V375_SATURADAS_AL_TECHO"}, sorted(distintas)
+    assert (prod["ENABLE_V375_SATURADAS_AL_TECHO"], sombra["ENABLE_V375_SATURADAS_AL_TECHO"]) == ("True", "False")
     assert (prod["ENABLE_VIA_CLASE_DESDE_CENTRO_GRILLA"], sombra["ENABLE_VIA_CLASE_DESDE_CENTRO_GRILLA"]) == ("True", "False")
     assert (prod["ENABLE_DAYTIME_MODIS"], sombra["ENABLE_DAYTIME_MODIS"]) == ("True", "False")
     assert (prod["ENABLE_DAYTIME_VIIRS"], sombra["ENABLE_DAYTIME_VIIRS"]) == ("True", "False")

@@ -246,6 +246,7 @@ def test_flag_por_defecto_apagado_en_profile_py():
     ("mirova_equivalent", "True"),
     ("laboratorio", "False"), ("sombra_34", "False"), ("sombra_codigo_mirova", "False"),
     ("_s172_retro_paquete", "False"), ("_s190_ab_diurno_via_control", "False"), ("_s190_ab_diurno_via_on", "False"),
+    ("_s172_retro_k", "False"), ("_s195_lab_control", "False"), ("_s196_lab_control", "False"), ("_s196_lab_p250", "False"),
 ])
 def test_flag_por_perfil(perfil, esperado):
     assert _valor(perfil, FLAG) == esperado
