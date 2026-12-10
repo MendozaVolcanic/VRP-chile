@@ -35,8 +35,8 @@ def decidir(runs, ahora):
 
 
 def corrida(creada, conclusion, evento="schedule", estado="completed"):
-    return {"created_at": creada, "conclusion": conclusion, "event": evento, "status": estado,
-            "html_url": "https://x/" + creada}
+    return {"created_at": creada, "conclusion": conclusion, "event": evento, "status": estado, "head_branch": "main",
+            "html_url": "https://x/" + creada}  # S217 (H1 de #1272): la corrida diaria es de main
 
 
 def test_antes_de_la_primera_corrida_con_datos_no_decide():

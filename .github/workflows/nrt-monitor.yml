@@ -140,7 +140,8 @@ jobs:
       # (sombra-codigo-mirova.yml, cron diario 15:00 UTC) no la vigilaba nadie. Mismo mecanismo que el NRT: la
       # decision es una funcion pura (decidirSombra en scripts/nrt_monitor_decision.js, probada en
       # tests/test_monitor_sombra_s169.py) y aqui solo se abre, refresca o cierra un issue. Regla de AUSENCIA: desde el
-      # 2026-11-03 15:00 UTC, sin una corrida programada verde en 26 h se abre el issue; con una verde se cierra.
+      # 2026-11-03 15:00 UTC, sin una corrida diaria verde en 26 h se abre el issue; con una verde se cierra. S217:
+      # diaria es la programada o la despachada completa (cron-job.org la despacha desde el 2026-12-09; esCorridaDiaria).
       # `if: always()`: que el paso del NRT falle es justo cuando mas interesa no quedar ciego a la sombra.
       - name: Vigilar la sombra codigo MIROVA
         if: always()
@@ -152,8 +153,13 @@ jobs:
             const { owner, repo } = context.repo;
             let runs;
             try {
-              runs = (await github.rest.actions.listWorkflowRuns({
-                owner, repo, workflow_id: 'sombra-codigo-mirova.yml', per_page: 30 })).data.workflow_runs || [];
+              // S217: el nombre del workflow sale de getWorkflow (con run-name, el `name` de cada corrida es su titulo);
+              // esCorridaDiaria cuenta un despacho solo si su titulo es ese nombre (no uno parcial).
+              const nombreWf = (await github.rest.actions.getWorkflow({
+                owner, repo, workflow_id: 'sombra-codigo-mirova.yml' })).data.name;
+              runs = ((await github.rest.actions.listWorkflowRuns({
+                owner, repo, workflow_id: 'sombra-codigo-mirova.yml', per_page: 30 })).data.workflow_runs || [])
+                .map(r => ({ ...r, nombre_workflow: nombreWf }));
             } catch (e) {
               // Sin dato no es verde: ni se alerta ni se cierra, y el job queda rojo.
               core.setFailed(`no pude leer las corridas de la sombra: ${e.message}`);
@@ -185,7 +191,9 @@ jobs:
               `${d.motivo}. Cada noche sin corrida verde es una noche que la sombra pre-registrada no mide ` +
               '(o que mide con datos incompletos).\n\nUltimas corridas que entrego la API:\n\n' + recientes +
               '\n\nVerificar:\n' +
-              '1. ¿El workflow esta desactivado o GitHub no entrego el evento `schedule`? (Actions, sombra-codigo-mirova.yml)\n' +
+              '1. ¿El workflow esta desactivado, o cron-job.org dejo de despacharlo (workflow_dispatch diario) y GitHub no ' +
+              'entrego el evento `schedule`? (Actions, sombra-codigo-mirova.yml; un despacho parcial, con volcan, medir o ' +
+              'fechas, no cuenta)\n' +
               '2. ¿El paso «Revisar que salieron records de la via» dice FALLA? Su ultima linea dice que sensor, cobertura o record de K.\n' +
               '3. El log y la cobertura de cada volcan estan en los artefactos `sombra-<volcan>-intento-<n>` del run.\n' +
               '4. ¿El secreto `EARTHDATA_TOKEN` vencio? (A71: el par usuario y clave no sirve de respaldo)\n\n' +
@@ -202,8 +210,9 @@ jobs:
       # S172 (VS34-04): la misma regla de AUSENCIA para la sombra de los 34 y para su vigilancia de datos frescos, que
       # dependen del mismo cron de GitHub: si el evento `schedule` deja de llegar, caen juntas y sólo un tercero lo ve.
       # La decision es decidirAusencia (scripts/nrt_monitor_decision.js, probada en tests/test_sombra_34_s172.py): desde
-      # max(fecha fija, llegada del workflow a main + 30 h), sin corrida programada verde en 26 h se abre el issue; con
-      # una verde se cierra. `if: always()`: un paso previo en rojo no debe apagar esta vigilancia.
+      # max(fecha fija, llegada del workflow a main + 30 h), sin corrida diaria verde (S217: programada o despachada
+      # completa, esCorridaDiaria) en 26 h se abre el issue; con una verde se cierra. `if: always()`: un paso previo en
+      # rojo no debe apagar esta vigilancia.
       - name: Vigilar la sombra de los 34 y su vigilancia
         if: always()
         uses: actions/github-script@v7
@@ -221,9 +230,12 @@ jobs:
             for (const v of VIGILADOS) {
               let runs, alta;
               try {
-                alta = (await github.rest.actions.getWorkflow({ owner, repo, workflow_id: v.wf })).data.created_at;
-                runs = (await github.rest.actions.listWorkflowRuns({
-                  owner, repo, workflow_id: v.wf, per_page: 30 })).data.workflow_runs || [];
+                const wf = (await github.rest.actions.getWorkflow({ owner, repo, workflow_id: v.wf })).data;
+                alta = wf.created_at;
+                // S217: el nombre del workflow para esCorridaDiaria (con run-name, el `name` de la corrida es su titulo)
+                runs = ((await github.rest.actions.listWorkflowRuns({
+                  owner, repo, workflow_id: v.wf, per_page: 30 })).data.workflow_runs || [])
+                  .map(r => ({ ...r, nombre_workflow: wf.name }));
               } catch (e) {
                 // Sin dato no es verde: ni se alerta ni se cierra, y el job queda rojo al final.
                 sinDato.push(`${v.wf}: ${e.message}`);
@@ -247,7 +259,9 @@ jobs:
                 `- [${r.created_at}](${r.html_url}) [${r.event}]: ${r.status} ${r.conclusion || ''}`).join('\n');
               const cuerpo = `**Alerta automatica de nrt-monitor (${v.wf})**.\n\n${d.motivo}.\n\n` +
                 'Ultimas corridas que entrego la API:\n\n' + recientes + '\n\nVerificar si el workflow esta ' +
-                'desactivado, si GitHub no entrego el evento `schedule`, o si el secreto `EARTHDATA_TOKEN` vencio ' +
+                'desactivado, si cron-job.org dejo de despacharlo (workflow_dispatch diario de las sombras) y GitHub no ' +
+                'entrego el evento `schedule` (un despacho parcial, con volcan, medir o fechas, no cuenta), o si el ' +
+                'secreto `EARTHDATA_TOKEN` vencio ' +
                 '(A71). (El cuerpo se refresca en cada chequeo sin notificar.) Generado por `.github/workflows/nrt-monitor.yml`.';
               if (abierto) {
                 await github.rest.issues.update({ owner, repo, issue_number: abierto.number, body: cuerpo });
