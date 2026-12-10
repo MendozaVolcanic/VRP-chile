@@ -744,3 +744,113 @@ def test_s2_falla_de_red_en_una_mascara_hace_fallar_la_lectura(s2_local, monkeyp
     monkeypatch.setattr(S, funcion, con_corte)
     with pytest.raises(OSError, match="corte de red simulado"):
         S.leer(item, VOLCAN)
+
+
+_LECTOR_HIJO = r"""
+import sys
+url = sys.argv[1]
+if sys.argv[2] == "swir":
+    from swir import lector_s2 as S, recorte as R
+    R.OPCIONES_GDAL.update(GDAL_HTTP_RETRY_DELAY="0.1")
+    x = S._leer_ventana(url, {"col_off": 0, "fila_off": 0, "ancho": 1024, "alto": 1024})
+else:  # control: rasterio pelado, mismas opciones de red, sin el paquete swir
+    import rasterio
+    with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", GDAL_HTTP_MAX_RETRY="3", GDAL_HTTP_RETRY_DELAY="0.1"):
+        with rasterio.open(url) as src:
+            x = src.read(1)
+print("leido", x.shape, flush=True)
+"""
+
+
+@pytest.fixture
+def jp2_con_503(tmp_path):
+    """JP2 de 16 teselas servido por HTTP/1.1 con rangos; una de cada tres peticiones GET responde 503."""
+    pytest.importorskip("rasterio")
+    import threading
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    import rasterio
+    from rasterio.transform import Affine
+    ruta = tmp_path / "B11.jp2"
+    a = (np.arange(1024 * 1024, dtype=np.uint32) % 5000 + 1000).astype(np.uint16).reshape(1024, 1024)
+    with rasterio.open(ruta, "w", driver="JP2OpenJPEG", height=1024, width=1024, count=1, dtype="uint16",
+                       crs="EPSG:32719", transform=Affine(20, 0, 600000, 0, -20, 7500040),
+                       blockxsize=256, blockysize=256) as d:
+        d.write(a, 1)
+    datos = ruta.read_bytes()
+    cuenta = {"get": 0, "503": 0}
+
+    class _H(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
+        def do_HEAD(self):
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(datos)))
+            self.send_header("Accept-Ranges", "bytes")
+            self.end_headers()
+
+        def do_GET(self):
+            cuenta["get"] += 1
+            if cuenta["get"] > 2 and cuenta["get"] % 3 == 0:
+                cuenta["503"] += 1
+                self.send_response(503)
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            rango = self.headers.get("Range")
+            i, f = 0, len(datos) - 1
+            if rango:
+                ini, fin = rango.split("=")[1].split("-")
+                i, f = int(ini), (int(fin) if fin else len(datos) - 1)
+            cuerpo = datos[i:f + 1]
+            self.send_response(206 if rango else 200)
+            self.send_header("Content-Range", f"bytes {i}-{f}/{len(datos)}")
+            self.send_header("Content-Length", str(len(cuerpo)))
+            self.send_header("Accept-Ranges", "bytes")
+            self.end_headers()
+            self.wfile.write(cuerpo)
+
+        def log_message(self, *a):
+            pass
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), _H)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{srv.server_port}/B11.jp2?token=SECRETO123&sig=ABC", cuenta
+    srv.shutdown()
+    srv.server_close()
+
+
+def _correr_hijo(url, modo):
+    """Proceso aparte (GDAL fija el destino de su salida nativa una sola vez por proceso) con stderr y stdout
+    heredados: lo que GDAL escriba en el descriptor 2 llega a capfd."""
+    import os
+    import subprocess
+    env = {**os.environ, "PYTHONPATH": str(RAIZ)}
+    env.pop("CPL_LOG", None)
+    return subprocess.run([sys.executable, "-c", _LECTOR_HIJO, url, modo], env=env, timeout=300).returncode
+
+
+def test_aviso_nativo_de_gdal_sin_url_en_stderr(jp2_con_503, capfd):
+    """Los reintentos HTTP que nacen en los hilos de GDAL (JP2 en paralelo) se escriben por el manejador en C, no por
+    logging: con el paquete swir no puede llegar nada con la URL al descriptor 2. Control: rasterio pelado con las
+    mismas opciones sí la deja ver, así que el instrumento ve la fuga cuando existe."""
+    url, cuenta = jp2_con_503
+    assert _correr_hijo(url, "swir") == 0
+    con_swir = capfd.readouterr()
+    assert "leido (1024, 1024)" in con_swir.out
+    assert cuenta["503"] > 0  # hubo reintentos de verdad
+    assert "SECRETO123" not in con_swir.err and "SECRETO123" not in con_swir.out, con_swir.err[:300]
+    assert _correr_hijo(url, "control") == 0
+    control = capfd.readouterr()
+    assert "SECRETO123" in control.err  # sin el arreglo, GDAL escribe la URL completa en stderr
+
+
+def test_salida_nativa_de_gdal_al_dispositivo_nulo_en_las_dos_capas():
+    """Pura (corre en el CI): importar swir fija CPL_LOG al dispositivo nulo, y las opciones de cada lectura lo
+    repiten (por si otro código cambió la variable antes de la primera lectura)."""
+    import os
+    import subprocess
+    codigo = "import os, swir; print(os.environ.get('CPL_LOG'))"
+    env = {**os.environ, "PYTHONPATH": str(RAIZ), "CPL_LOG": "otro.log"}
+    r = subprocess.run([sys.executable, "-c", codigo], env=env, capture_output=True, text=True, timeout=60)
+    assert r.stdout.strip() == os.devnull, r.stderr
+    from swir.recorte import OPCIONES_GDAL
+    assert OPCIONES_GDAL["CPL_LOG"] == os.devnull

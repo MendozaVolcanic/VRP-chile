@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import logging
 import math
+import os
 import re
 from contextlib import contextmanager
 from functools import lru_cache
@@ -19,8 +20,9 @@ from functools import lru_cache
 
 # POR QUÉ: al leer por rangos HTTP, GDAL no lista la carpeta remota en cada apertura (más lento) y tiene tope de tiempo
 # y reintentos, para que una conexión colgada haga fallar la lectura en vez de agotar el tiempo del workflow.
+# CPL_LOG: la salida nativa de GDAL (avisos de sus hilos de trabajo, con la URL) va al dispositivo nulo (ver swir/__init__).
 OPCIONES_GDAL = {"GDAL_DISABLE_READDIR_ON_OPEN": "EMPTY_DIR", "GDAL_HTTP_TIMEOUT": "60", "GDAL_HTTP_MAX_RETRY": "3",
-                 "GDAL_HTTP_RETRY_DELAY": "5", "CPL_DEBUG": False}
+                 "GDAL_HTTP_RETRY_DELAY": "5", "CPL_DEBUG": False, "CPL_LOG": os.devnull}
 
 
 # POR QUÉ: las URL de descarga de M2M pueden llevar firma o token, y el repo y los registros de GitHub Actions son
