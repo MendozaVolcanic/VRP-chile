@@ -47,9 +47,12 @@ esac
 cp "$src" "$out"
 """
 
-REBUILD_FALSO = """import sys
+REBUILD_FALSO = """import os, sys
 with open("rebuild.log", "a", encoding="utf-8") as fh:
     fh.write(" ".join(sys.argv[1:]) + "\\n")
+# R13FAA-108: FALLA_STEM hace fallar el rebuild de ese volcán (como un CSV con una fila que el rebuild no digiere).
+if sys.argv[1] in os.environ.get("FALLA_STEM", "").split():
+    sys.exit(1)
 """
 
 
@@ -59,14 +62,19 @@ def _escribir(p, texto):
         fh.write(texto)
 
 
-def _correr(tmp_path, cons_vigente, cons_nuevo, ocr_vigente, ocr_nuevo):
+def _correr(tmp_path, cons_vigente, cons_nuevo, ocr_vigente, ocr_nuevo, falla="", mismo_arbol=False):
+    """Corre el script. `falla`: volcanes cuyo rebuild falla. `mismo_arbol`: corre otra vez sobre el árbol que dejó
+    la corrida anterior (el sync siguiente), sin reescribir los CSV vigentes."""
     arbol, falso, bin_ = tmp_path / "arbol", tmp_path / "falso", tmp_path / "bin"
-    (arbol / "scripts").mkdir(parents=True)
-    shutil.copy(SH, arbol / "scripts" / "sync_mirova_csv.sh")
-    _escribir(arbol / "scripts" / "rebuild_mirova_from_consolidado.py", REBUILD_FALSO)
-    _escribir(arbol / "scripts" / "avisar_llaves_perdidas_consolidado.py", "")
-    _escribir(arbol / "latest_consolidado.csv", cons_vigente)
-    _escribir(arbol / OCR_REL, ocr_vigente)
+    if mismo_arbol:
+        (arbol / "rebuild.log").unlink(missing_ok=True)
+    else:
+        (arbol / "scripts").mkdir(parents=True)
+        shutil.copy(SH, arbol / "scripts" / "sync_mirova_csv.sh")
+        _escribir(arbol / "scripts" / "rebuild_mirova_from_consolidado.py", REBUILD_FALSO)
+        _escribir(arbol / "scripts" / "avisar_llaves_perdidas_consolidado.py", "")
+        _escribir(arbol / "latest_consolidado.csv", cons_vigente)
+        _escribir(arbol / OCR_REL, ocr_vigente)
     if cons_nuevo is not None:
         _escribir(falso / "consolidado.csv", cons_nuevo)
     if ocr_nuevo is not None:
@@ -79,7 +87,7 @@ def _correr(tmp_path, cons_vigente, cons_nuevo, ocr_vigente, ocr_nuevo):
     os.chmod(bin_ / "python", 0o755)
     salida = tmp_path / "github_output"
     salida.write_text("", encoding="utf-8")
-    env = dict(os.environ, FALSO=falso.as_posix(), GITHUB_OUTPUT=salida.as_posix())
+    env = dict(os.environ, FALSO=falso.as_posix(), GITHUB_OUTPUT=salida.as_posix(), FALLA_STEM=falla)
     # En Windows (Git Bash) «D:/x» lleva dos puntos y rompe el PATH: se pasa como «/d/x».
     ruta_bin = bin_.as_posix()
     if len(ruta_bin) > 1 and ruta_bin[1] == ":":
@@ -150,3 +158,78 @@ def test_ocr_que_no_baja_no_regenera(tmp_path):
     assert r.returncode == 0, r.stdout + r.stderr
     assert out.get("ocr_bad") == "true" and out.get("ocr_changed") == "false", out
     assert llamados == []
+
+
+# ── S216, R13FAA-108 (ronda 13 de Codex, decisión 3 del acta aprobada por Nicolás el 2026-12-09) ─────────────────────
+# Si el rebuild de un volcán falla, el script seguía con salida 0 y un WARN: el workflow commiteaba el CSV nuevo y dejaba
+# el JSON viejo del tablero sin aviso, y el sync siguiente, con los CSV iguales, no regeneraba nada (el verificador lo
+# reprodujo: D:/vrp-trabajo/temporales/s216/verif_r13/rep_108.txt). Ahora: los demás volcanes se regeneran y se
+# commitean igual, el script escribe rebuild_fallo=true (el workflow termina en rojo en un paso final, como con
+# ocr_bad) y deja data/mirova/.rebuild_pendiente con los volcanes que fallaron, que hace que el sync siguiente vuelva a
+# regenerar aunque los CSV no cambien.
+
+PENDIENTE = "data/mirova/.rebuild_pendiente"
+
+
+def test_r13faa108_rebuild_que_falla_avisa_y_deja_pendiente(tmp_path):
+    r, llamados, out = _correr(tmp_path, CONS, CONS, OCR_VIEJO, OCR_NUEVO, falla="Villarrica")
+    assert r.returncode == 0, r.stdout + r.stderr      # sale 0 para que el workflow commitee lo que sí se regeneró
+    assert out.get("ocr_changed") == "true" and out.get("rebuild_fallo") == "true", out
+    assert _regenerados(llamados) == _tier_a(), "los otros 10 se regeneran igual"
+    assert "::error::" in r.stdout and "Villarrica" in r.stdout, r.stdout
+    pendiente = tmp_path / "arbol" / PENDIENTE
+    assert pendiente.exists() and pendiente.read_text(encoding="utf-8").split() == ["Villarrica"]
+
+
+def test_r13faa108_el_sync_siguiente_reintenta_aunque_nada_cambie(tmp_path):
+    _correr(tmp_path, CONS, CONS, OCR_VIEJO, OCR_NUEVO, falla="Villarrica")
+    r, llamados, out = _correr(tmp_path, None, CONS, None, OCR_NUEVO, mismo_arbol=True)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert out.get("changed") == "false" and out.get("ocr_changed") == "false", out
+    assert _regenerados(llamados) == _tier_a(), f"el sync siguiente no reintentó: {llamados}"
+    assert out.get("reintento") == "true" and out.get("rebuild_fallo") == "false", out
+    assert not (tmp_path / "arbol" / PENDIENTE).exists(), "con el rebuild sano la marca se quita"
+
+
+def test_r13faa108_si_vuelve_a_fallar_sigue_pendiente(tmp_path):
+    _correr(tmp_path, CONS, CONS, OCR_VIEJO, OCR_NUEVO, falla="Villarrica Lascar")
+    r, llamados, out = _correr(tmp_path, None, CONS, None, OCR_NUEVO, falla="Lascar", mismo_arbol=True)
+    assert out.get("rebuild_fallo") == "true" and out.get("reintento") == "true", out
+    assert (tmp_path / "arbol" / PENDIENTE).read_text(encoding="utf-8").split() == ["Lascar"]
+
+
+def test_r13faa108_control_sin_fallo_no_marca(tmp_path):
+    r, llamados, out = _correr(tmp_path, CONS, CONS, OCR_VIEJO, OCR_NUEVO)
+    assert out.get("rebuild_fallo") == "false" and out.get("reintento") == "false", out
+    assert not (tmp_path / "arbol" / PENDIENTE).exists()
+
+
+WF = RAIZ / ".github" / "workflows" / "sync-mirova-csv.yml"
+
+
+def _pasos():
+    with open(WF, encoding="utf-8") as fh:
+        wf = yaml.safe_load(fh)
+    assert "on" in wf, "Norway Problem (A43): la clave «on» tiene que ir entre comillas"
+    return wf["jobs"]["sync"]["steps"]
+
+
+def test_r13faa108_el_workflow_termina_en_rojo_si_fallo_un_rebuild():
+    pasos = _pasos()
+    nombres = [p.get("name", "") for p in pasos]
+    i_push = next(i for i, p in enumerate(pasos) if p.get("id") == "push")
+    falla = [i for i, p in enumerate(pasos)
+             if "rebuild_fallo" in str(p.get("if", "")) and "exit 1" in str(p.get("run", ""))]
+    assert len(falla) == 1, nombres
+    paso = pasos[falla[0]]
+    assert falla[0] > i_push, "el paso rojo va después del push: lo regenerado se commitea igual"
+    cond = paso["if"].replace(" ", "")
+    assert cond.startswith("always()&&"), cond
+    assert "steps.bajar.outputs.rebuild_fallo=='true'" in cond and "steps.push.outputs.rebuild_fallo=='true'" in cond
+
+
+def test_r13faa108_el_reintento_sin_cambios_se_commitea():
+    """Un sync que sólo reintenta (CSV iguales) igual tiene que commitear los JSON regenerados y la marca quitada."""
+    push = next(p for p in _pasos() if p.get("id") == "push")
+    assert "steps.bajar.outputs.reintento == 'true'" in push["if"], push["if"]
+    assert "data/mirova/" in push["run"]

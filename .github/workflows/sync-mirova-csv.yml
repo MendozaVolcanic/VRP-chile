@@ -120,12 +120,14 @@ jobs:
         id: bajar
         # El cuerpo vive en scripts/sync_mirova_csv.sh (mismas URL, mismas defensas del OCR,
         # mismo rebuild que los pasos que reemplaza) para que el bucle de push lo pueda volver
-        # a correr. Escribe changed / ocr_changed / ocr_bad en $GITHUB_OUTPUT.
+        # a correr. Escribe changed / ocr_changed / ocr_bad / reintento / rebuild_fallo en $GITHUB_OUTPUT.
         run: bash scripts/sync_mirova_csv.sh
 
       - name: Commit and push if changed
         id: push
-        if: steps.bajar.outputs.changed == 'true' || steps.bajar.outputs.ocr_changed == 'true'
+        # S216 (R13FAA-108): también cuando el sync sólo reintentó un rebuild pendiente (CSV iguales): hay JSON
+        # regenerados y la marca data/mirova/.rebuild_pendiente cambió.
+        if: steps.bajar.outputs.changed == 'true' || steps.bajar.outputs.ocr_changed == 'true' || steps.bajar.outputs.reintento == 'true'
         run: |
           git config user.name "vrp-mirova-sync-bot"
           git config user.email "noreply@github.com"
@@ -185,4 +187,13 @@ jobs:
         if: always() && (steps.bajar.outputs.ocr_bad == 'true' || steps.push.outputs.ocr_bad == 'true')
         run: |
           echo "el OCR no se pudo sincronizar en esta corrida (ver el step de descarga)"
+          exit 1
+
+      - name: Fallar si falló el rebuild de algún volcán
+        # S216 (R13FAA-108, decisión 3 del acta de la ronda 13 de Codex): mismo patrón que el OCR. Va DESPUÉS del push:
+        # los volcanes que sí se regeneraron y los CSV ya se commitearon; la corrida queda en rojo para que el JSON
+        # atrasado del tablero se vea. data/mirova/.rebuild_pendiente hace que el sync siguiente lo reintente.
+        if: always() && (steps.bajar.outputs.rebuild_fallo == 'true' || steps.push.outputs.rebuild_fallo == 'true')
+        run: |
+          echo "falló el rebuild de algún data/mirova/<volcán>.json (ver el step de descarga o el de push); el sync siguiente lo reintenta"
           exit 1
