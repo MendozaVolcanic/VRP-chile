@@ -14,6 +14,10 @@ comentarios y las expresiones regulares no cuentan: no se muestran (el de kmz_pi
 del nombre del KMZ). Desde S215 (s215-lab) entran también el Laboratorio (frontend/experimental/, al que se llega desde
 un botón del tablero: 42 guiones visibles sobre origin/main bedc49569, con la raya de celda vacía también pasada a «·»)
 y las hojas .css y el .json sueltos: una raya en un `content:` de CSS llega a la pantalla igual que una de JS.
+Desde S217 (decisión 9 del bloque S216) entran también las capas de agua `frontend/agua/*.geojson`: el popup del
+mapa toma de sus `properties` la fuente y el volcán (frontend/agua.js), así que una raya escrita por el generador
+(scripts/generar_capa_agua.py) llegaría a la pantalla. Hoy tienen 0 (D:/vrp-trabajo/temporales/s217/tablero/
+m01_guiones_geojson_salida.txt); la prueba evita que entre una.
 
 LAS DOS PREGUNTAS DEL INSTRUMENTO. (1) ¿Fallaría si hubiera un guion? Sí: el control sintético mete uno en cada lugar
 por donde puede llegar a la pantalla (cadena, plantilla, texto HTML, atributo `title`, CSS, escape `\\u2014`, entidad
@@ -34,7 +38,7 @@ _spec.loader.exec_module(tvf)
 GUION = re.compile("[\u2013\u2014]")
 
 
-EXTENSIONES = ("*.html", "*.js", "*.css", "*.json")
+EXTENSIONES = ("*.html", "*.js", "*.css", "*.json", "*.geojson")
 
 
 def _archivos():
@@ -45,7 +49,8 @@ def test_la_cobertura_incluye_laboratorio_css_y_json():
     # Si la lista de archivos perdiera una carpeta o una extensión, la prueba de arriba pasaría sin mirarla.
     nombres = {f.relative_to(FRONT).as_posix() for f in _archivos()}
     for esperado in ("index.html", "experimental/index.html", "experimental/beyond-mirova.html",
-                     "vista_volcan.css", "celular_index.css", "mirova_imgs_index.json"):
+                     "vista_volcan.css", "celular_index.css", "mirova_imgs_index.json",
+                     "agua/Calbuco.geojson"):
         assert esperado in nombres, esperado
 
 
@@ -110,6 +115,13 @@ def test_control_el_extractor_ve_cada_camino_a_la_pantalla(tmp_path):
                    encoding="utf-8")
     vistos = [t for _, t, tipo in tvf.textos(jsn) if tipo == "json" and GUION.search(t)]
     assert len(vistos) == 3, vistos
+    # S217: una capa de agua se lee como JSON (con sus escapes), no como HTML: el escape `\\u2014` de sus
+    # properties cuenta, igual que el carácter suelto.
+    geo = tmp_path / "x.geojson"
+    geo.write_text('{"type": "FeatureCollection", "properties": {"fuente": "JRC \\u2014 P", "volcan": "Q \u2013 q"}, '
+                   '"features": []}\n', encoding="utf-8")
+    vistos = [t for _, t, tipo in tvf.textos(geo) if tipo == "json" and GUION.search(t)]
+    assert len(vistos) == 2, vistos
 
 
 def test_control_el_extractor_no_muere_en_silencio():

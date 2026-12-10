@@ -12,6 +12,7 @@ del HTML y de los literales de JS sale ya decodificado: entidades (`&mdash;`) y 
 Hojas `.css` sueltas y bloques `<style>` (S215, s215-lab): cada línea sin los comentarios `/* */` y con los escapes de
 CSS (`\\2014`) decodificados, porque un `content:` lleva su texto a la pantalla. Archivos `.json`: sus cadenas (claves
 y valores), leídas como literales de JS con sus escapes; lo que el tablero toma de ahí puede terminar en un rótulo.
+Desde S217 también los `.geojson` de las capas de agua, con la misma lectura que un `.json`.
 """
 import html
 import re
@@ -134,7 +135,7 @@ def textos(ruta):
     src = ruta.read_text(encoding="utf-8")
     if ruta.suffix == ".js":
         return [(ln, t, "js") for ln, t in literales_js(src)]
-    if ruta.suffix == ".json":
+    if ruta.suffix in (".json", ".geojson"):   # S217: las capas de agua (frontend/agua/*.geojson) son JSON
         return [(ln, t, "json") for ln, t in literales_js(src)]
     if ruta.suffix == ".css":
         return [(ln, t, "css") for ln, t in _lineas_css(src)]
