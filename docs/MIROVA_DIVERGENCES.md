@@ -3940,9 +3940,11 @@ salida fuera del repo en `D:\vrp-trabajo\temporales\s217\saturacion\diagnostico.
 NPP_PR02 v3.0.0, colección 021, Standard y NRT) guarda la muestra saturada con la radiancia calibrada de la cuenta
 saturada, 3,41 a 3,46 W m-2 sr-1 um-1 (DN 55800 a 56580, unos 357 K, distinta en cada muestra), y enciende el bit 4
 (Saturation) de `I04_quality_flags`. No es un DN de bandera, así que el lector la entrega tal cual. Su codificación
-uint16 ni siquiera alcanza el techo: 65527 × 6,104e-5 + 0,00167 = 4,0017. La guía de NASA dice otra cosa (VIIRS L1B
-UserGuide, Aug 2021, Tabla C.2, nota 1, pág. 41: la radiancia saturada «is set to 'Reported Range' value»; Tabla C.3,
-pág. 42: Reported Range de I4 = 4,65933), y el SDR de NOAA guarda la saturada en el máximo de su escala (4,651, 367 K).
+uint16 ni siquiera alcanza el techo: 65527 × 6,104e-5 + 0,00167 = 4,0017. La guía de NASA (VIIRS L1B UserGuide, Aug
+2021) da el Reported Range de I4 = 4,65933 (Tabla C.3, pág. 42, umbrales fuera de rango) y el bit 4 «Saturation» de
+I y M (Tabla C.1, pág. 40); la regla «the pixel radiance is set to 'Reported Range' value» está en la Tabla C.2, que
+es de la Day-Night Band (pág. 41), no de I y M (verificador de #1279, H1). Para I04 el techo es inferencia: lo
+respaldan el SDR de NOAA, que guarda la saturada en el máximo de su escala (4,651, 367 K), y las cifras de MIROVA.
 El código publicado de MIROVA no trata la saturación (`MIROVA_VIIRS750_hotspot_detection.m:148-154`); qué lector usa
 y qué hace con el bit es SIN DATO. En la práctica su cifra es la del techo.
 

@@ -6,8 +6,9 @@ la radiancia real no se puede medir. El L1B de NASA (VJ202IMG, NPP_PR02 v3.0.0) 
 la radiancia calibrada de la cuenta saturada (3,41 a 3,46 W m-2 sr-1 um-1, unos 357 K, distinta en cada muestra) y
 enciende el bit 4 (Saturation) de I04_quality_flags. Lo midió el diagnóstico S217 (run 48615999496,
 experiments/_s217_saturacion_v375/diagnostico_l1b.py) en Nevados de Chillán, 2026-12-03 19:42 y 2026-12-09 19:30. El SDR
-de NOAA y la propia guía de NASA (VIIRS L1B UserGuide, Aug 2021: Tabla C.2, nota 1, pág. 41, «the pixel radiance is set
-to 'Reported Range' value»; Tabla C.3, pág. 42, Reported Range de I4 = 4,65933) ponen la saturada en el techo. Con el
+de NOAA guarda la saturada en el máximo de su escala (4,651); la guía de NASA (VIIRS L1B UserGuide, Aug 2021) da el
+Reported Range de I4 = 4,65933 (Tabla C.3, pág. 42) y manda fijar la radiancia saturada en ese valor sólo para la
+Day-Night Band (Tabla C.2, pág. 41): para I04 el techo es inferencia, respaldada por el SDR y por las cifras de MIROVA. Con el
 valor del L1B la vía publicó 43,663 MW donde MIROVA publicó 113,55; con el techo da 116,74. Nicolás autorizó corregirlo
 (A45, 2026-12-10, «Sí, corrígela»; tag pre-s217-saturacion-v375), detrás de enable_v375_saturadas_al_techo.
 
@@ -272,3 +273,53 @@ def test_flag_por_perfil(perfil, esperado):
 @pytest.mark.parametrize("perfil", ("guardia_k_viirs", "guardia_k_modis", "experimental"))
 def test_guardias_y_experimental_no_corren_la_via_de_375(perfil):
     assert _valor(perfil, "ENABLE_V375_CODIGO_MIROVA") == "False"
+
+# ------------------------------------------------------------------------------------------------ 8. S218, verificador
+# H2 del verificador de #1279: los perfiles históricos que extienden mirova_equivalent heredan el flag encendido. No
+# corren en producción, pero un reproceso A/B con uno de ellos daría para Chillán otra cifra que la de su época sin
+# aviso (A118). El conjunto queda declarado: un perfil nuevo que herede el flag con la vía de 375 encendida tiene que
+# entrar aquí a propósito. El valor efectivo se mide con el cargador real (pipeline.profile._load_profile), no con una
+# reconstrucción de la herencia.
+PERFILES_CON_TECHO_Y_VIA_375 = frozenset({
+    "mirova_equivalent",
+    "_f70_a", "_f70_b", "_s124_kernelbg_ab", "_s124_villarrica_op_ab", "_s125_cloudmask_off", "_s125_cloudmask_on",
+    "_s125_mag_a", "_s125_mag_b", "_s125_mag_c", "_s125_mag_control", "_s125_viirs_e", "_s125_viirs_f",
+    "_s125_viirs_g", "_s135_ab_a_control", "_s135_ab_b_nokeeppeak", "_s135_ab_c_cond", "_s135_ab_d_ambos",
+    "_s135_ab_e_sp_off", "_s142_ab_control", "_s142_ab_lit_con_compuerta", "_s142_ab_lit_keep_peak",
+    "_s142_ab_lit_sin_fondo", "_s142_ab_lit_sp_suelto", "_s142_ab_literal", "_s142_verif_flags_nuevos",
+    "_s146_ab_sin_prioridad_debil", "_s146_ab_sin_test1", "_s147_ab_sin_test1_caja", "_s147_ab_sin_test1_caja_max",
+    "_s147_ab_sin_test1_max", "_s149_ab_sin_test1_b22", "_s149_ab_sin_test1_b22_max", "_s149_ab_sin_test1_gemelo",
+    "_s150_etiqueta_cumulo", "_s150_k_etiqueta", "_s150_k_etiqueta_sin_tope", "_s150_max_sin_d22",
+    "_s150_sin_tope_d9", "_s151_ab_control_gemelo", "_s151_ab_diurno_control", "_s151_ab_diurno_on",
+    "_s151_ab_sin_test1_b22_max_caja", "_s151_ab_vrp_max", "_s154_ab_diurno_k_control", "_s154_ab_diurno_k_on",
+    "_s154_reproc_k_historico", "_s157_ab_d25_k_control", "_s157_ab_d25_k_gemelo", "_s157_ab_d25_k_on",
+    "_s157_ab_d25_k_on_h1", "_s99_test1_core", "_s99_test1_ctx", "_s99_test1_ctxpeak", "_s99_test1_eq16",
+})
+
+
+def test_perfiles_que_heredan_el_techo_con_la_via_de_375_son_los_declarados(monkeypatch):
+    encontrados = set()
+    for nombre in sorted(PERFIL.VALID_PROFILES):
+        monkeypatch.setenv("VRP_PROFILE", nombre)
+        t = PERFIL._load_profile().get("thresholds") or {}
+        if t.get("enable_v375_saturadas_al_techo", False) and t.get("enable_v375_codigo_mirova", False):
+            encontrados.add(nombre)
+    assert "mirova_equivalent" in encontrados, "control: producción tiene que salir con el flag y la vía"
+    assert encontrados == PERFILES_CON_TECHO_Y_VIA_375, (
+        f"nuevos: {sorted(encontrados - PERFILES_CON_TECHO_Y_VIA_375)}; "
+        f"ya no: {sorted(PERFILES_CON_TECHO_Y_VIA_375 - encontrados)}")
+
+
+def test_calcular_vrp_granulo_no_modifica_la_radiancia_del_llamador(l1b_real, monkeypatch):
+    """H3 del verificador de #1279: el reemplazo trabaja sobre una copia; el arreglo del llamador sigue con 357 K."""
+    _flag(monkeypatch, True)
+    l1b, geo = l1b_real
+    rad = MV.leer_radiancia_l1b(l1b, bandas=("I04", "I05"))
+    lat, lon, ang = MV.leer_geo_l1b(geo)
+    antes = {k: np.array(v, copy=True) for k, v in rad.items() if v is not None}
+    MV.calcular_vrp_granulo(rad, lat, lon, ang, VOLC, V_LAT, V_LON, INNER, "VIIRS_NOAA21", familia="VIIRS375")
+    sat = np.asarray(rad["saturado_mir"], bool) & np.isfinite(rad["I04"])
+    assert sat.sum() > 0, "control: el recorte trae saturadas"
+    assert not np.any(np.asarray(rad["I04"])[sat] == MV.TECHO_I04_W), "la radiancia del llamador quedó en el techo"
+    for k, v in antes.items():
+        np.testing.assert_array_equal(np.asarray(rad[k]), v, err_msg=k)

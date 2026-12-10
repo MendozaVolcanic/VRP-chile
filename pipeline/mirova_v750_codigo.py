@@ -152,9 +152,11 @@ FLAG_MIN_DN = 65528
 BIT_SATURACION_VIIRS = 0b100
 # S217: radiancia (W m-2 sr-1 um-1) con que entra a la vía una muestra I04 saturada, con enable_v375_saturadas_al_techo.
 # Fuente: VIIRS L1B UserGuide (NASA VCST, Aug 2021, documentacion/VIIRS_L1B_UserGuide_Aug2021.pdf), Tabla C.3
-# «Out-of-range thresholds», pág. 42: «Reported Range» de I4 = 4.65933; y Tabla C.2, nota 1, pág. 41: si el DN crudo
-# llega a 4095 el bit es «Saturation» y «the pixel radiance is set to 'Reported Range' value». Equivale a unos 367 K con
-# la Planck de la vía. POR QUÉ no el valor del archivo: el diagnóstico S217 (run 48615999496,
+# «Out-of-range thresholds», pág. 42: «Reported Range» de I4 = 4.65933 (umbral de rango, no un valor de saturación); la
+# Tabla C.1, pág. 40, da el bit 4 «Saturation» de las bandas I y M. La frase «the pixel radiance is set to 'Reported
+# Range' value» es de la Tabla C.2 (Day-Night Band, pág. 41), no de I y M (verificador de #1279, H1): para I04 es
+# inferencia, respaldada por el SDR de NOAA (saturada en 4,651) y por MIROVA (116,74 contra 113,55 MW y 32,30 contra
+# 31,57). Equivale a unos 367 K con la Planck de la vía. POR QUÉ no el valor del archivo: el diagnóstico S217 (run 48615999496,
 # experiments/_s217_saturacion_v375/diagnostico_l1b.py) midió que el L1B de NASA (NPP_PR02 v3.0.0) no aplica esa regla:
 # guarda la radiancia calibrada de la cuenta saturada, 3,41 a 3,46 (unos 357 K, distinta en cada muestra), y su
 # codificación uint16 ni siquiera llega al techo (65527 x 6,104e-5 + 0,00167 = 4,0017). El SDR de NOAA sí guarda la
