@@ -18,7 +18,8 @@
 
 /* ── Celular (hasta 600 px) ────────────────────────────────────────────────── */
 @media (max-width: 600px) {
-  /* C01: cabecera. Logo arriba; estado y horas en dos renglones; los cinco enlaces en dos filas parejas. */
+  /* C01: cabecera. Logo arriba; estado y horas en dos renglones; los cinco enlaces en dos filas parejas y, al final,
+     el de la capa SWIR solo en su fila (S216, verificador de #1264, H1). */
   header { flex-direction: column; align-items: stretch; gap: 6px; padding: 10px 12px; }
   header .logo { font-size: 1.2rem; }
   header .header-sub { font-size: 0.72rem; }
@@ -32,6 +33,8 @@
     justify-content: center; text-align: center; min-height: 40px; padding: 4px 4px !important;
     font-size: 0.8rem !important; white-space: nowrap; overflow: hidden; }
   .header-right > a:nth-of-type(4), .header-right > #btn-about { grid-column: span 3; }
+  /* S216: el rótulo «No es el VRP de MIROVA» tiene que leerse entero: fila propia al final y puede partirse. */
+  .header-right > #link-swir { grid-column: 1 / -1; order: 1; white-space: normal; }
 
   /* Resumen de niveles: tres por fila; los preliminares, que son otro universo, en su propia fila */
   .alert-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 8px 12px; gap: 6px; }
