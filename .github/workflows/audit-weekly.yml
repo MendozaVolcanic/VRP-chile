@@ -24,8 +24,8 @@ concurrency:
   # inocuo (el siguiente recupera); para uno SEMANAL es una semana sin dato.
   #
   # Por que salir es seguro: el push de este workflow YA es robusto por si
-  # mismo — bucle de 4 intentos con `git pull --rebase -X theirs` (ver step
-  # "commit + push"). Esa es la proteccion REAL contra la carrera de refs; el
+  # mismo: bucle de 5 intentos con `git pull --rebase` (ver step "Commit
+  # results"; S217: sin -X theirs). Esa es la proteccion REAL contra la carrera de refs; el
   # grupo compartido no le agregaba nada y si le quitaba la corrida. Leccion
   # A85 aplicada a infra: una cerca que protege algo ya robusto es carga sin
   # beneficio — medir el dano real ANTES de cercar.
@@ -91,25 +91,40 @@ jobs:
           fi
 
       - name: Run weekly audit
+        id: audit
         run: python scripts/auto_audit_weekly.py
 
+      # S217: el audit commitea SOLO sus archivos y rebasa sin -X theirs. En un rebase, «theirs» es el commit propio
+      # que se reaplica: si mientras corría el audit alguien empujaba otra versión de un archivo que el audit también
+      # cambia, el conflicto se resolvía en silencio con la versión del audit (más vieja) y el run salía verde. Y el
+      # `git add` de directorios enteros barría archivos de otros dueños: data/audit_continuous/ es también de las
+      # vigilancias y de la comparación, y el OCR del snapshot es sólo del sync (#1252). Medido el 2026-12-10: hoy
+      # nadie más escribe estos cuatro (latest.json, history.jsonl, el consolidado del snapshot, union_historica/),
+      # así que el daño era latente. Ahora un cambio ajeno en uno de ellos deja el run en rojo y no se pierde; uno en
+      # otro archivo se rebasa normal. `--autostash`: un archivo ajeno que el run haya tocado no se commitea ni
+      # bloquea el pull. Prueba: tests/test_audit_weekly_no_pisa_s217.py.
       - name: Commit results
         run: |
           set +e
           git config user.name  "vrp-bot"
           git config user.email "vrp-bot@github-actions"
-          git add data/audit_continuous/ data/mirova_reference/mirova_v1_snapshot/ data/mirova_reference/union_historica/
+          git add data/audit_continuous/latest.json data/audit_continuous/history.jsonl
+          git add data/mirova_reference/mirova_v1_snapshot/registro_vrp_consolidado.csv data/mirova_reference/union_historica/
           git diff --staged --quiet && { echo "no changes"; exit 0; }
           git commit -m "audit(auto): paridad semanal vs MIROVA (auto-audit S120)"
           for attempt in 1 2 3 4 5; do
-            git pull --rebase -X theirs origin main && git push && exit 0
+            git pull --rebase --autostash origin main && git push && exit 0
             echo "push attempt $attempt failed"
             git rebase --abort 2>/dev/null
             sleep $((attempt * 10))
           done
           echo "all push attempts failed"; exit 1
 
+      # S217 (verificador de #1270): el issue se abre aunque falle el commit. Con un conflicto en un archivo del audit,
+      # «Commit results» sale en rojo y, sin esta condición, GitHub saltaba este paso: se perdía el aviso FUERA_DE_BANDA
+      # o DEGRADADO de la semana. latest.json ya está escrito en el runner; sólo hace falta que el audit haya corrido.
       - name: Open issue if out of band
+        if: ${{ !cancelled() && steps.audit.outcome == 'success' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
