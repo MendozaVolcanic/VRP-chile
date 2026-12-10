@@ -22,8 +22,8 @@ una excepción aquí apagaría el audit y las tres vigilancias a la vez por una 
 con seguridad NO se acepta (vuelve a ser flag del audit: más avisos, no menos) y queda en la lista de avisos, que el
 audit imprime como ::warning:: en su corrida:
   - archivo ausente o ilegible: no aporta ninguna pasada;
-  - entrada mal escrita (volcán vacío, sensor fuera de SENSORES, fecha que no es 'YYYY-MM-DD HH:MM', VRP no numérico):
-    no se acepta;
+  - entrada mal escrita (volcán vacío, sensor fuera de SENSORES, fecha que no es 'YYYY-MM-DD HH:MM', VRP no numérico,
+    no finito o negativo): no se acepta;
   - pasada en dos archivos: si las dos entradas dicen lo mismo (VRP y motivo), se acepta una vez y sin aviso; si
     discrepan, se acepta el VRP MENOR (lo conservador: la pérdida vuelve a ser flag antes si MIROVA sube) y se avisa.
 La vigilancia dueña de cada archivo sigue leyéndolo con su lector estricto (`vigilancia_sombra.leer_juzgadas`), que cae
@@ -33,6 +33,7 @@ Prueba: tests/test_perdidas_aceptadas_fuente_unica_s217.py.
 Sin dependencias del resto de scripts/: lo importan auto_audit_weekly y las vigilancias, que se importan entre sí.
 """
 import json
+import math
 import os
 import re
 
@@ -56,7 +57,11 @@ def _valida(p):
             and p.get("sensor") in SENSORES
             and isinstance(p.get("fecha_utc"), str)
             and re.fullmatch(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}", p["fecha_utc"]) is not None
-            and not isinstance(v, bool) and isinstance(v, (int, float)))
+            and not isinstance(v, bool) and isinstance(v, (int, float))
+            # POR QUÉ: el JSON de Python escribe y lee Infinity y NaN. Un VRP aceptado infinito taparía esa pasada para
+            # siempre (`vrp_hoy <= inf` siempre es verdadero) y la vigilancia dejaría de avisar por grande que fuera la
+            # pérdida futura; NaN y negativos no son un VRP. Se tratan como entrada mal escrita (verificador de #1269).
+            and math.isfinite(v) and v >= 0)
 
 
 def aceptadas_con_avisos(rutas=FUENTES):
@@ -78,7 +83,7 @@ def aceptadas_con_avisos(rutas=FUENTES):
         for p in pasadas:
             if not _valida(p):
                 avisos.append(f"entrada inválida en {ruta}, no se acepta: {p!r}; se espera volcano, sensor de "
-                              f"{SENSORES}, fecha_utc 'YYYY-MM-DD HH:MM' y vrp_mirova_mw numérico")
+                              f"{SENSORES}, fecha_utc 'YYYY-MM-DD HH:MM' y vrp_mirova_mw numérico, finito y no negativo")
                 continue
             k, m, v = (p["volcano"], p["sensor"], p["fecha_utc"]), _motivo(p), float(p["vrp_mirova_mw"])
             if k in vrp:

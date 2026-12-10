@@ -200,6 +200,33 @@ def test_campos_invalidos_no_se_aceptan(tmp_path, campo, valor):
     assert vrp == {} and motivos == {} and len(avisos) == 1
 
 
+# S217 (seguimiento del verificador de #1269): el JSON de Python escribe y lee Infinity y NaN. Una pérdida aceptada con
+# VRP infinito taparía para siempre esa pasada (`vrp_hoy <= inf` es siempre verdadero): por grande que fuera lo que MIROVA
+# dijera después, la vigilancia dejaría de avisar. NaN y negativos no taparían nada, pero tampoco son un VRP: se tratan
+# igual, como entrada mal escrita (no se acepta y avisa).
+@pytest.mark.parametrize("valor", [float("inf"), float("-inf"), float("nan"), -0.5],
+                         ids=["infinito", "menos_infinito", "nan", "negativo"])
+def test_vrp_no_finito_o_negativo_no_se_acepta_y_avisa(tmp_path, valor):
+    f = _archivo(tmp_path, "a.json", [_fila(*PCC, valor)])
+    assert ("Infinity" in open(f, encoding="utf-8").read()) == (valor in (float("inf"), float("-inf")))
+    motivos, vrp, avisos = pa.aceptadas_con_avisos([f])
+    assert vrp == {} and motivos == {} and len(avisos) == 1 and "finito" in avisos[0]
+
+
+def test_vrp_infinito_no_tapa_al_duplicado_finito(tmp_path):
+    """Con el infinito fuera, la otra anotación de la misma pasada queda sola y sin aviso de duplicado."""
+    a = _archivo(tmp_path, "a.json", [_fila(*PCC, float("inf"))])
+    b = _archivo(tmp_path, "b.json", [_fila(*PCC, 1.19)])
+    motivos, vrp, avisos = pa.aceptadas_con_avisos([a, b])
+    assert vrp == {PCC: 1.19} and len(avisos) == 1 and "dos veces" not in avisos[0]
+
+
+def test_vrp_cero_se_acepta(tmp_path):
+    """El borde: 0 MW es un VRP válido (cualquier VRP positivo de MIROVA vuelve a ser flag)."""
+    f = _archivo(tmp_path, "a.json", [_fila(*PCC, 0)])
+    assert pa.aceptadas_con_avisos([f]) == ({PCC: "x #1"}, {PCC: 0.0}, [])
+
+
 def test_duplicado_identico_se_acepta_una_vez_sin_aviso(tmp_path):
     a = _archivo(tmp_path, "a.json", [_fila(*PCC, 1.19)])
     b = _archivo(tmp_path, "b.json", [_fila(*PCC, 1.19)])
