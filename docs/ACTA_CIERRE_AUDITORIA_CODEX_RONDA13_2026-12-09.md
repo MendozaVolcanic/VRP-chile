@@ -100,12 +100,12 @@ Gravedad del verificador; entre paréntesis, la de Codex. Las líneas son las de
 
 | ID | Qué | Gravedad | Estado | Dónde |
 |---|---|---|---|---|
-| R13FAA-102 | un record VIIRS diurno antiguo de cualquier volcán adelanta para todos la frontera del día en la auditoría semanal | 2 (3) | ABIERTA, sin caso hoy; decisión 4 | `scripts/auto_audit_weekly.py:465` |
+| R13FAA-102 | un record VIIRS diurno antiguo de cualquier volcán adelanta para todos la frontera del día en la auditoría semanal | 2 (3) | [2026-12-10, S217: CERRADO en VIIRS en #1257; MODIS sin piso a propósito, decisión 8 del acta r14] ABIERTA, sin caso hoy; decisión 4 | `scripts/auto_audit_weekly.py:465` |
 | R13FAA-103 | la razón de magnitud «por noche» de VIIRS junta día y noche de la misma fecha UTC | 2 (3) | ABIERTA, sin efecto medido; propuesto aceptarla (decisión 6) | `scripts/auto_audit_weekly.py:1135` |
 | R13FAA-101 | un ítem roto suelto de LANCE entre legibles se salta sin falla de cobertura | 2 (3) | límite declarado en el código y en una prueba de #1241; decisión 5 | `pipeline/fetch.py:1501` |
-| R13FAA-108 | un rebuild fallido en un sync de sólo OCR deja el JSON viejo sin aviso ni reintento | 2 (3, SOSPECHA) | ABIERTA, reproducida sin caso real; arreglo propuesto (decisión 3) | `scripts/sync_mirova_csv.sh:121` |
-| R13FAA-106 | ninguna prueba fija el corte de reflejo de 12° | 2 (2) | ABIERTA; arreglo propuesto (decisión 1) | `pipeline/mirova_v750_codigo.py:568` |
-| R13FAA-107 | el inventario da 0 pérdidas si el antes y el después son idénticos e inválidos | 1 (2) | ABIERTA; arreglo propuesto (decisión 2) | `scripts/inventario_alertas_reemplazo.py:322` |
+| R13FAA-108 | un rebuild fallido en un sync de sólo OCR deja el JSON viejo sin aviso ni reintento | 2 (3, SOSPECHA) | [2026-12-10, S217: CERRADO en #1259] ABIERTA, reproducida sin caso real; arreglo propuesto (decisión 3) | `scripts/sync_mirova_csv.sh:121` |
+| R13FAA-106 | ninguna prueba fija el corte de reflejo de 12° | 2 (2) | [2026-12-10, S217: CERRADO en #1256] ABIERTA; arreglo propuesto (decisión 1) | `pipeline/mirova_v750_codigo.py:568` |
+| R13FAA-107 | el inventario da 0 pérdidas si el antes y el después son idénticos e inválidos | 1 (2) | [2026-12-10, S217: CERRADO en #1258] ABIERTA; arreglo propuesto (decisión 2) | `scripts/inventario_alertas_reemplazo.py:322` |
 | R13FAA-104 | un `data_subdir` absoluto a una carpeta publicada pasa el plan de `reproc-chunked.yml` | 1 (2) | propuesto aceptarlo (decisión 6) | `.github/workflows/reproc-chunked.yml:108` |
 | R13FAA-105 | 6 de 28 píxeles de la sombra de San Pedro guardan `fila,col` de la grilla anterior | 1 (2) | conocido (R5FB-102); propuesto aceptarlo (decisión 6) | `pipeline/grillas_mirova.yaml:76` |
 
