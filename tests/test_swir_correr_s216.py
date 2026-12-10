@@ -215,3 +215,61 @@ def test_produccion_no_enciende_el_descarte_de_planck(tmp_path, monkeypatch):
     C.correr(LectorFalso([S2_ID]), [VOLCAN], "2026-12-01", "2026-12-09", base=tmp_path, ahora="2026-12-10T04:40:00Z")
     assert len(llamadas) == 1, "control: el piso B tiene que haberse medido una vez"
     assert not llamadas[0].get("descartar_planck", False)
+
+
+# ---------------------------------------------------------------------------------------------------- S217, ronda 14
+# POR QUÉ (R14FAB-104, decisión 3 del acta de la ronda 14): con 1 a 12 píxeles nublados de 251.001 válidos, redondear
+# la fracción de nube a 4 decimales daba 0,0 y la página rotulaba el cero como «despejado» («miramos y no hay calor»).
+# Con nube encima la verdad es «no se pudo descartar»: una fracción mayor que cero nunca se publica como cero.
+
+def _calidad_con(n_nube, lado=501):
+    valido = np.ones((lado, lado), bool)
+    nube = np.zeros((lado, lado), bool)
+    nube.flat[:n_nube] = True
+    z = np.zeros((lado, lado), bool)
+    esc = SimpleNamespace(valido=valido, nube=nube, saturado_nir=z, saturado_swir1=z, saturado_swir2=z,
+                          meta={"metodo_nube": "prueba"})
+    return C._calidad(esc)
+
+
+@pytest.mark.parametrize("n_nube", [1, 2, 6, 12])
+def test_fraccion_de_nube_chica_no_se_redondea_a_cero(n_nube):
+    c = _calidad_con(n_nube)
+    assert c["pix_validos"] == 251001
+    assert c["frac_nube_caja"] > 0
+    # redondeo hacia arriba a 4 decimales: una caja con nube nunca dice menos nube de la que tiene
+    assert c["frac_nube_caja"] == 0.0001
+
+
+def test_fraccion_de_nube_se_redondea_hacia_arriba_y_cero_sigue_siendo_cero():
+    assert _calidad_con(0)["frac_nube_caja"] == 0.0
+    # 13 / 251001 = 0,0000518: el redondeo común daba 0,0001; hacia arriba también
+    assert _calidad_con(13)["frac_nube_caja"] == 0.0001
+    # 26 / 251001 = 0,000103...: hacia arriba 0,0002 (el redondeo común daba 0,0001)
+    assert _calidad_con(26)["frac_nube_caja"] == 0.0002
+    # una fracción exacta no sube: 1 de 4 es 0,25
+    assert _calidad_con(1, lado=2)["frac_nube_caja"] == 0.25
+    assert _calidad_con(4, lado=2)["frac_nube_caja"] == 1.0
+
+
+# POR QUÉ (R14FAB-105, decisión 4 del acta de la ronda 14; Nicolás, 2026-12-10: «sí, el cirro cuenta como nube»): el
+# rótulo de la caja cuenta el cirro como nube, pero el piso B sigue midiendo con la máscara de antes (en Landsat, sólo
+# la nube del bit 3). Si la escena trae `nube_rotulo`, la calidad la usa; el piso B no la lee.
+
+def test_rotulo_cuenta_nube_rotulo_y_el_piso_b_no_la_lee(tmp_path):
+    e0 = _escena(L8_T1, caliente=False, sensor="OLI")
+    cirro = np.zeros_like(e0.valido)
+    cirro[0, 0:3] = True
+    e1 = _escena(L8_T1, caliente=False, sensor="OLI")
+    e1.nube_rotulo = cirro
+    r0, r1 = C.procesar(e0, VOLCAN), C.procesar(e1, VOLCAN)
+    assert r0["calidad"]["frac_nube_caja"] == 0.0
+    assert r1["calidad"]["frac_nube_caja"] == 0.0069  # 3 / 441 = 0,00680..., hacia arriba
+    assert r1["piso_b"] == r0["piso_b"]  # el piso B no cambia
+    assert "nube" not in r1["piso_b"]["advertencias"]
+
+
+def test_sin_nube_rotulo_la_calidad_usa_la_nube():
+    e = _escena(S2_ID, caliente=False)
+    e.nube[0, 0] = True
+    assert C.procesar(e, VOLCAN)["calidad"]["frac_nube_caja"] == 0.0023  # 1 / 441 = 0,00227

@@ -51,6 +51,9 @@ class EscenaRecortada:
     nube: np.ndarray | None
     valido: np.ndarray
     meta: dict = field(default_factory=dict)
+    # Máscara del rótulo de la caja (`calidad.frac_nube_caja`), si difiere de `nube`: en Landsat, nube o cirro del
+    # QA_PIXEL (R14FAB-105). None: el rótulo usa `nube`. Los detectores no la leen.
+    nube_rotulo: np.ndarray | None = None
 
     def pixel_a_latlon(self, fila, col) -> tuple[float, float]:
         """Latitud y longitud (WGS84) del centro del píxel (fila, col) de la caja.
