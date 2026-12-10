@@ -1,5 +1,17 @@
 name: Sombra de los 34 (vias codigo MIROVA, volcanes fuera del NRT)
 
+# S217 (issues #1266 y #1267): cron-job.org despacha esta sombra cada dia (workflow_dispatch, sin parametros) y
+# nrt-monitor.yml cuenta ese despacho como la corrida diaria solo si su titulo es el `name` de arriba
+# (esCorridaDiaria en scripts/nrt_monitor_decision.js). Un despacho parcial (volcan, medir o fechas) no prueba la
+# corrida diaria completa y lleva otro titulo. Si cambias el `name`, cambia tambien el ultimo texto de aqui; si agregas
+# un input, marcalo aqui. Prueba: tests/test_monitor_despacho_externo_s217.py.
+run-name: >-
+  ${{ github.event_name == 'workflow_dispatch'
+  && (github.event.inputs.volcano != '' || format('{0}', github.event.inputs.medir) == 'true'
+  || github.event.inputs.start != '' || github.event.inputs.end != '')
+  && 'Sombra de los 34 PARCIAL (despacho con volcan, medir o fechas: no cuenta como la corrida diaria)'
+  || 'Sombra de los 34 (vias codigo MIROVA, volcanes fuera del NRT)' }}
+
 # S172 (decision de Nicolas del 2026-11-02, chat de la coordinadora: «continua con todo»; tag defensivo
 # pre-s172-sombra-34). Calcado de sombra-codigo-mirova.yml (la sombra de los 11), con estos cambios: la matriz son los
 # 34 volcanes de volcanoes.yaml que no estan en nrt.yml (S190, F6-120: hoy 32; OlcaParuma y Putana salieron de la
