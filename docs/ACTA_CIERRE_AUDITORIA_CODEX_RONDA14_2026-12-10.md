@@ -1,6 +1,8 @@
 # Acta de la auditoría externa con Codex, ronda 14
 
-**Propuesta, no aprobada.** Escrita por S217 el 2026-12-10 a partir del pase ciego y la confrontación de Codex del
+**Aprobada por Nicolás el 2026-12-10 con todas las recomendaciones** (antes: «Propuesta, no aprobada»). Su respuesta,
+textual: «sí, AGPL y CC BY 4.0, y apruebo el acta, tenemos que respetar las licencias de donde nos basamos también» (lo
+de las licencias no es una decisión de esta acta). Escrita por S217 el 2026-12-10 a partir del pase ciego y la confrontación de Codex del
 frente AB y del veredicto de su verificador Claude de contexto limpio. Como las rondas 10 a 13, la ronda 14 tuvo un solo
 frente y no hizo cierre informado aparte: esta acta lo reemplaza. Nicolás decide cada fila de la tabla «Acta»; hasta su
 sí, los hallazgos vigentes de esta ronda figuran como VIGENTES en `docs/ESTADO_HALLAZGOS_CODEX.md`. Una decisión ya
@@ -45,7 +47,9 @@ no debe (en particular, sin mezclar la capa SWIR con la vista clon de MIROVA) y 
 
 El verificador dejó la gravedad de 105 en «2, o 3 si Nicolás cuenta el cirro como nube». Nicolás respondió que sí
 (decisión 4), así que 105 queda en 3. De los 12, **4 ya están cerrados en `main` por #1273** (102, 108, 109 y 110) y
-**8 siguen vigentes**: 101, 103, 104, 105, 106, 107, 111 y 112. Codex los dejó todos CONFIRMADO salvo 106, que quedó
+**8 siguen vigentes**: 101, 103, 104, 105, 106, 107, 111 y 112. [2026-12-10, al aprobarse el acta: 107 pasa a LÍMITE
+(decisión 6) y 112 se corrige en el PR de esta acta (decisión 7); 101, 103, 104, 105, 106 y 111 siguen VIGENTES hasta
+su PR.] Codex los dejó todos CONFIRMADO salvo 106, que quedó
 como SOSPECHA porque su sandbox no pudo crear el repositorio git de prueba (`Permission denied`); el verificador lo
 reprodujo con git real.
 
@@ -109,21 +113,22 @@ sobre ese árbol.
 | ID | Qué | Gravedad | Estado | Dónde |
 |---|---|---|---|---|
 | R14FAB-105 | una caja Landsat con cirro (bit 2 de QA_PIXEL) se rotula «cero» y «caja despejada» | 3 (3) | VIGENTE; Nicolás decidió el 2026-12-10 que el cirro cuenta como nube (decisión 4) | `swir/lector_landsat.py:48`, `:397` |
-| R14FAB-106 | un `git commit` fallido de la semanal termina en un paso verde sin publicar nada | 2 (3, SOSPECHA) | VIGENTE; arreglo propuesto (decisión 1) | `.github/workflows/audit-weekly.yml:108`, `:114`, `:116` |
-| R14FAB-101 | una pasada repetida con dos VRP queda con el menor en la semanal y con el último en la vigilancia | 2 (5) | VIGENTE; arreglo propuesto (decisión 2) | `scripts/perdidas_aceptadas.py:110`; `scripts/vigilancia_sombra.py:240` |
-| R14FAB-104 | con 1 a 12 píxeles nublados la fracción se redondea a 0 y el cero sale limpio | 2 (3) | VIGENTE; arreglo propuesto (decisión 3) | `swir/correr.py:52`; `frontend/swir.js:103` |
+| R14FAB-106 | un `git commit` fallido de la semanal termina en un paso verde sin publicar nada | 2 (3, SOSPECHA) | VIGENTE hasta su PR; arreglo aprobado el 2026-12-10 (decisión 1; antes: «arreglo propuesto») | `.github/workflows/audit-weekly.yml:108`, `:114`, `:116` |
+| R14FAB-101 | una pasada repetida con dos VRP queda con el menor en la semanal y con el último en la vigilancia | 2 (5) | VIGENTE hasta su PR; arreglo aprobado el 2026-12-10 (decisión 2; antes: «arreglo propuesto») | `scripts/perdidas_aceptadas.py:110`; `scripts/vigilancia_sombra.py:240` |
+| R14FAB-104 | con 1 a 12 píxeles nublados la fracción se redondea a 0 y el cero sale limpio | 2 (3) | VIGENTE hasta su PR; arreglo aprobado el 2026-12-10 (decisión 3; antes: «arreglo propuesto») | `swir/correr.py:52`; `frontend/swir.js:103` |
 | R14FAB-102 | un entero JSON enorme hacía caer la importación de la semanal y las vigilancias | 2 (4) | CERRADO en #1273 (`1600b3b43`) | `scripts/perdidas_aceptadas.py` (`vrp_valido`) |
 | R14FAB-108 | un VRP `Infinity` o `NaN` dejaba una pasada juzgada para siempre | 2 (5) | CERRADO en #1273 (`1600b3b43`) | `scripts/perdidas_aceptadas.py` (`vrp_valido`) |
-| R14FAB-103 | la validación de fecha acepta `2026-99-99 88:77`; la alerta sigue como flag | 1 (2) | VIGENTE; propuesto en el PR de detalles (decisión 5) | `scripts/perdidas_aceptadas.py:83`; `scripts/vigilancia_sombra.py:229` |
-| R14FAB-111 | el esquema no dice que `n_pix_dudosos_planck` en `null` es «no medido» | 1 (1) | VIGENTE; propuesto en el PR de detalles (decisión 5) | `docs/SWIR_ESQUEMA.md:70` |
-| R14FAB-107 | la página SWIR no encuentra sus datos si se sirve el repo desde su raíz en local | 1 (1) | VIGENTE; propuesto aceptarlo (decisión 6) | `frontend/swir.js:508` |
+| R14FAB-103 | la validación de fecha acepta `2026-99-99 88:77`; la alerta sigue como flag | 1 (2) | VIGENTE hasta su PR; aprobado el 2026-12-10 para el PR de detalles (decisión 5; antes: «propuesto en el PR de detalles») | `scripts/perdidas_aceptadas.py:83`; `scripts/vigilancia_sombra.py:229` |
+| R14FAB-111 | el esquema no dice que `n_pix_dudosos_planck` en `null` es «no medido» | 1 (1) | VIGENTE hasta su PR; aprobado el 2026-12-10 para el PR de detalles (decisión 5; antes: «propuesto en el PR de detalles») | `docs/SWIR_ESQUEMA.md:70` |
+| R14FAB-107 | la página SWIR no encuentra sus datos si se sirve el repo desde su raíz en local | 1 (1) | LÍMITE, aceptado el 2026-12-10 (decisión 6; antes: «VIGENTE; propuesto aceptarlo») | `frontend/swir.js:508` |
 | R14FAB-112 | el estado de hallazgos daba VIGENTES cuatro arreglos de la ronda 13 ya en `main` | 1 (1) | se corrige en el PR de esta acta (decisión 7) | `docs/ESTADO_HALLAZGOS_CODEX.md` |
 | R14FAB-109 | repetir la semanal abría otro aviso FUERA_DE_BANDA | 1 (1) | CERRADO en #1273 (`1600b3b43`) | `.github/workflows/audit-weekly.yml` |
 | R14FAB-110 | el aviso semanal no distinguía el resultado del runner del publicado | 1 (1) | CERRADO en #1273 (`1600b3b43`) | `.github/workflows/audit-weekly.yml` |
 
 ## Acta
 
-Propuesta el 2026-12-10, salvo la decisión 4, ya tomada por Nicolás. Ninguna decisión toca `pipeline/process_*.py`,
+Aprobada por Nicolás el 2026-12-10 con todas las recomendaciones (antes: «Propuesta el 2026-12-10, salvo la decisión 4,
+ya tomada por Nicolás»). Ninguna decisión toca `pipeline/process_*.py`,
 `pipeline/store.py` ni `pipeline/profiles/mirova_equivalent.yaml`: ninguna pide A45, y ninguna cambia la vía ni la
 vista clon. Cada arreglo va en su propio PR con prueba que falla antes y verificador limpio con mutaciones, salvo los
 detalles de la decisión 5, que van juntos. Los costos son estimaciones del tamaño del cambio, no mediciones.
@@ -137,8 +142,8 @@ detalles de la decisión 5, que van juntos. Los costos son estimaciones del tama
 | 5 | R14FAB-103 y 111 | arreglar en un PR de detalles | 103: validar el calendario de `fecha_utc` (con `datetime.strptime`) en `_valida` y en `leer_juzgadas`; así la semanal avisa y la vigilancia cae ante una fecha que nunca calzaría, en vez de dar por aplicada una aceptación que no se aplica. 111: una línea en `docs/SWIR_ESQUEMA.md`: `null` es «no medido», 0 es «medido sin dudosos» | sesión del loop; costo: dos líneas de código, una prueba con `2026-99-99 88:77` y una línea de documento. Son baratos y quitan dos confusiones a quien lee el registro o el JSON |
 | 6 | R14FAB-107 | aceptar como límite | no se toca: el sitio publicado resuelve la ruta (Pages copia `frontend/` a la raíz), sólo falla sirviendo el repo desde su raíz en local, y la página avisa que no hay datos | sin costo; se revisa si cambia `pages-deploy.yml` o la ruta de `swir.js` |
 | 7 | R14FAB-112 | arreglar | hecho en el PR de esta acta: R13FAA-102, 106, 107 y 108 pasan a cerrados con nota fechada y el texto viejo conservado (A113), en `docs/ESTADO_HALLAZGOS_CODEX.md` y en el acta de la ronda 13 | S217; sin costo adicional |
-| 8 | R13FAA-102 en MODIS (pregunta de #1257, si no la respondiste ya ahí): ¿piso de fecha también para la frontera del día de MODIS? | dejar MODIS sin piso | no se toca. La frontera de datos de MODIS es 2026-10-31 12:35 y el piso sería 2026-11-14 (`DIA_DESDE` MODIS 2026-11-21 menos 7 días); hay 325 records MODIS diurnos de los 11 Tier A antes del piso, y el piso sacaría de la semanal 9 alertas MODIS diurnas de MIROVA de Chillán (2 al 13-nov) que tienen record nuestro, 8 con VRP positivo (descripción de #1257). Esa historia diurna es legítima y contigua, y el verificador de #1257 respalda dejarlo así | Nicolás decide; sin costo; una prueba de #1257 ya fija «MODIS sin piso» |
-| 9 | Ronda 14 | terminarla | terminada al aprobar estas decisiones | Nicolás |
+| 8 | R13FAA-102 en MODIS (pregunta de #1257, si no la respondiste ya ahí): ¿piso de fecha también para la frontera del día de MODIS? | dejar MODIS sin piso | no se toca. La frontera de datos de MODIS es 2026-10-31 12:35 y el piso sería 2026-11-14 (`DIA_DESDE` MODIS 2026-11-21 menos 7 días); hay 325 records MODIS diurnos de los 11 Tier A antes del piso, y el piso sacaría de la semanal 9 alertas MODIS diurnas de MIROVA de Chillán (2 al 13-nov) que tienen record nuestro, 8 con VRP positivo (descripción de #1257). Esa historia diurna es legítima y contigua, y el verificador de #1257 respalda dejarlo así | aprobada por Nicolás el 2026-12-10: MODIS sin piso queda como LÍMITE (antes: «Nicolás decide»); sin costo; una prueba de #1257 ya fija «MODIS sin piso» |
+| 9 | Ronda 14 | terminarla | terminada al aprobar estas decisiones: aprobada el 2026-12-10 | Nicolás |
 
 ## Qué obliga a repetir parte de esta ronda
 

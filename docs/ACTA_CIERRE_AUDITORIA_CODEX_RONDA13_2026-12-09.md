@@ -100,7 +100,7 @@ Gravedad del verificador; entre paréntesis, la de Codex. Las líneas son las de
 
 | ID | Qué | Gravedad | Estado | Dónde |
 |---|---|---|---|---|
-| R13FAA-102 | un record VIIRS diurno antiguo de cualquier volcán adelanta para todos la frontera del día en la auditoría semanal | 2 (3) | [2026-12-10, S217: CERRADO en VIIRS en #1257; MODIS sin piso a propósito, decisión 8 del acta r14] ABIERTA, sin caso hoy; decisión 4 | `scripts/auto_audit_weekly.py:465` |
+| R13FAA-102 | un record VIIRS diurno antiguo de cualquier volcán adelanta para todos la frontera del día en la auditoría semanal | 2 (3) | [2026-12-10, S217: CERRADO en VIIRS en #1257; MODIS sin piso a propósito, decisión 8 del acta r14, aprobada el 2026-12-10: LÍMITE] ABIERTA, sin caso hoy; decisión 4 | `scripts/auto_audit_weekly.py:465` |
 | R13FAA-103 | la razón de magnitud «por noche» de VIIRS junta día y noche de la misma fecha UTC | 2 (3) | ABIERTA, sin efecto medido; propuesto aceptarla (decisión 6) | `scripts/auto_audit_weekly.py:1135` |
 | R13FAA-101 | un ítem roto suelto de LANCE entre legibles se salta sin falla de cobertura | 2 (3) | límite declarado en el código y en una prueba de #1241; decisión 5 | `pipeline/fetch.py:1501` |
 | R13FAA-108 | un rebuild fallido en un sync de sólo OCR deja el JSON viejo sin aviso ni reintento | 2 (3, SOSPECHA) | [2026-12-10, S217: CERRADO en #1259] ABIERTA, reproducida sin caso real; arreglo propuesto (decisión 3) | `scripts/sync_mirova_csv.sh:121` |
