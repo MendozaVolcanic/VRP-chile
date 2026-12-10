@@ -44,7 +44,7 @@ DOI_A = "10.3390/rs12050820"
 DOI_B = "10.3390/rs12101589"
 URL_CHILLAN = "https://mendozavolcanic.github.io/Chillan-Landsat-Termico/"
 
-VISTAS = ("index.html", "diario.html", "mosaico.html")
+VISTAS = ("index.html", "diario.html", "mosaico.html", "comparacion.html")  # S217: verificador de conjunto, H4
 # Lecturas de la capa en una página (HTML). Frontera de palabra (A92): «myswir/» no, «data/swir/» y «'swir/'» sí.
 LECTURA_SWIR = [
     re.compile(r"\bdata/swir\b"),
@@ -121,7 +121,9 @@ def problemas_separacion(front):
 def test_las_vistas_principales_no_leen_la_capa_swir():
     for pagina in VISTAS:
         existentes, _ = cargados(FRONT, pagina)
-        assert len(existentes) >= 5, f"control: no se encontraron los JS que carga {pagina}"
+        # S217: comparacion.html carga 2 JS (las otras, 8 o más); el control pide al menos los que carga hoy cada una.
+        minimo = 2 if pagina == "comparacion.html" else 5
+        assert len(existentes) >= minimo, f"control: no se encontraron los JS que carga {pagina}"
     assert not problemas_separacion(FRONT)
 
 
@@ -220,7 +222,11 @@ def test_la_pagina_cita_los_dos_papers_con_doi():
 def test_nota_del_piso_a_cuenta_pixeles_y_dice_que_su_validacion_esta_pendiente():
     a = _panel(_lee(PAGINA), "panel-piso-a")
     assert "No es una potencia: es un número de píxeles." in a
-    assert "Comparación contra MIROVA y MOUNTS: pendiente." in a
+    # S217 (verificador de conjunto, H3): la comparación con MOUNTS ya se midió; la de MIROVA sigue pendiente.
+    assert "Comparación contra MOUNTS" in a and "56 con el mismo número de píxeles" in a
+    assert "menos píxeles que MOUNTS" in a
+    assert "La comparación contra la capa OLI/MSI de MIROVA sigue pendiente" in a
+    assert "no leas estas cuentas como las que publica MIROVA" in a
     assert "Sentinel-2 (20 m) y Landsat (30 m)" in a
 
 
