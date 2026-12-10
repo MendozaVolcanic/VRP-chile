@@ -31,13 +31,14 @@ _FECHA = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$")
 def clave_escena(id_escena: str) -> str:
     """Identidad física de la adquisición, sin versión de procesamiento.
 
-    Landsat (LANDSAT_PRODUCT_ID): satélite, path/row y fecha de adquisición (no el nivel L1TP/L1GT ni la fecha de
-    procesamiento ni la categoría). Sentinel-2 L1C: misión, hora de inicio del datatake y tile (no la baseline Nxxxx
+    Landsat (LANDSAT_PRODUCT_ID): satélite, path y fecha de adquisición (no la fila WRS, el nivel L1TP/L1GT, la fecha
+    de procesamiento ni la categoría). POR QUÉ sin fila: dos filas consecutivas de la misma órbita se solapan y, si la
+    caja del volcán cae en el solape, son la misma toma (Villarrica, filas 087 y 088 del path 232, 2026-11-19). Sentinel-2 L1C: misión, hora de inicio del datatake y tile (no la baseline Nxxxx
     ni la hora de generación del producto).
     """
     m = _LANDSAT.match(id_escena)
     if m:
-        return f"{m.group(1)}_{m.group(3)}_{m.group(4)}"
+        return f"{m.group(1)}_{m.group(3)[:3]}_{m.group(4)}"
     m = _S2.match(id_escena)
     if m:
         return f"{m.group(1)}_{m.group(2)}_{m.group(5)}"
@@ -77,6 +78,10 @@ def _con_dato(escena: dict) -> bool:
     return escena.get("piso_a") is not None
 
 
+def _validos(escena: dict) -> int:
+    return int((escena.get("calidad") or {}).get("pix_validos") or 0)
+
+
 def ya_registrada(doc: dict, id_escena: str) -> bool:
     """True si esta versión (o una mejor) de la escena ya está y tiene dato: el workflow puede saltarla.
 
@@ -86,7 +91,13 @@ def ya_registrada(doc: dict, id_escena: str) -> bool:
     clave = clave_escena(id_escena)
     for e in doc["escenas"]:
         if clave_escena(e["id_escena"]) == clave and _con_dato(e):
-            return _rango_version(e["id_escena"]) >= _rango_version(id_escena)
+            guardada, pedida = _rango_version(e["id_escena"]), _rango_version(id_escena)
+            if guardada != pedida or e["id_escena"] == id_escena:
+                return guardada > pedida or e["id_escena"] == id_escena
+            # POR QUÉ: misma toma y misma versión desde otra fila WRS: sólo vale la pena leerla si la guardada no
+            # cubre la caja entera.
+            cal = e.get("calidad") or {}
+            return _validos(e) >= int(cal.get("pix_total") or 0)
     return False
 
 
@@ -104,6 +115,10 @@ def agregar(doc: dict, escena: dict) -> bool:
             doc["escenas"][i] = escena
             return True
         if nueva > vieja:
+            doc["escenas"][i] = escena
+            return True
+        if nueva == vieja and _con_dato(e) and _con_dato(escena) and _validos(escena) > _validos(e):
+            # POR QUÉ: la misma toma vista desde la fila WRS que cubre mejor la caja (más píxeles con dato).
             doc["escenas"][i] = escena
             return True
         return False

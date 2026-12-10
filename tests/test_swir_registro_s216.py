@@ -51,6 +51,26 @@ def test_clave_de_escena_ignora_version_y_procesamiento():
     assert R.clave_escena(L8_T1) != R.clave_escena(L8_T1.replace("LC08", "LC09"))
 
 
+def test_filas_wrs_vecinas_de_la_misma_pasada_son_una_escena():
+    # POR QUÉ: dos filas consecutivas (087 y 088) se solapan; si la caja cae en el solape, es la misma toma.
+    a = "LC08_L1TP_232087_20261119_20261201_02_T1"
+    b = "LC08_L1TP_232088_20261119_20261201_02_T1"
+    assert R.clave_escena(a) == R.clave_escena(b)
+    doc = R.vacio("Villarrica")
+    ea = _esc(a, n=0)
+    ea["calidad"]["pix_validos"] = 80
+    eb = _esc(b, n=0)
+    assert R.agregar(doc, ea) is True
+    assert R.agregar(doc, eb) is True  # misma versión, más píxeles válidos: reemplaza
+    assert [e["id_escena"] for e in doc["escenas"]] == [b]
+    assert R.agregar(doc, ea) is False  # menos válidos: no reemplaza
+    # la guardada cubre la caja entera (100 de 100): no hace falta leer la otra fila
+    assert R.ya_registrada(doc, a) and R.ya_registrada(doc, b)
+    doc2 = R.vacio("Villarrica")
+    R.agregar(doc2, ea)  # cubre 80 de 100: la otra fila sí se lee
+    assert not R.ya_registrada(doc2, b) and R.ya_registrada(doc2, a)
+
+
 def test_clave_desconocida_falla_en_voz_alta():
     with pytest.raises(ValueError):
         R.clave_escena("algo_raro")
