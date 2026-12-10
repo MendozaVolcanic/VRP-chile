@@ -59,9 +59,10 @@ SCRIPT_SRC = re.compile(r"""<script\b[^>]*?\bsrc\s*=\s*(?:"([^"]+)"|'([^']+)'|([
 SCRIPT_EN_LINEA = re.compile(r"<script\b(?![^>]*\bsrc\s*=)[^>]*>(.*?)</script>", re.I | re.S)
 LITERAL_JS = re.compile(r"""["'`]([^"'`\s]+?\.m?js)(?:\?[^"'`]*)?["'`]""")
 
-# Vocabulario de piso_b.advertencias de swir/detector_piso_b.py (#1261, cabeza 471bd3122).
-ADVERTENCIAS_PISO_B = {"sin_candidatos_piso_a", "candidatos_bajo_nube", "sin_fondo", "sin_mascara_nube", "nube",
-                       "saturado", "reflejo_posible", "descartado_planck", "sin_radiancia", "tir_sin_k1_k2"}
+# Vocabulario final de piso_b.advertencias de swir/detector_piso_b.py (#1261, cabeza c797263d7).
+ADVERTENCIAS_PISO_B = {"sin_candidatos_piso_a", "candidatos_sin_dato", "candidatos_bajo_nube", "sin_fondo",
+                       "sin_mascara_nube", "nube", "saturado", "reflejo_posible", "reflejo_posible_planck",
+                       "descartado_planck", "sin_radiancia", "tir_sin_k1_k2"}
 
 TIER_A = ["Lascar", "Lastarria", "Isluga", "Tupungatito", "PlanchonPeteroa", "NevadosDeChillan", "Copahue",
           "Llaima", "Villarrica", "PuyehueCordonCaulle", "Chaiten"]
@@ -336,6 +337,9 @@ def validar_escenas(doc):
                 p.append(f"{i}: piso_b sin rótulo experimental")
             if e.get("sensor") == "MSI" and b.get("tir") is not None:
                 p.append(f"{i}: piso_b.tir en Sentinel-2")
+            n_d = b.get("n_pix_dudosos_planck", "falta")
+            if not (n_d is None or (isinstance(n_d, int) and n_d >= 0)):
+                p.append(f"{i}: piso_b.n_pix_dudosos_planck")
             if not set(b.get("advertencias", [])) <= ADVERTENCIAS_PISO_B:
                 p.append(f"{i}: advertencia fuera del vocabulario de #1261")
     return p
@@ -412,8 +416,8 @@ process.stdout.write(JSON.stringify([...D.escenas, ...extra].map(e => { const m 
 @NODE
 def test_marca_del_piso_b_sin_fondo_o_sin_radiancia_es_sin_dato():
     out = _node("""const limpia = {pix_total: 10, pix_validos: 10, frac_nube_caja: 0};
-const b = (x, adv, cal) => ({error: null, calidad: cal === undefined ? limpia : cal,
-  piso_b: {swir1: x, advertencias: adv || []}});
+const b = (x, adv, cal, dud) => ({error: null, calidad: cal === undefined ? limpia : cal,
+  piso_b: {swir1: x, advertencias: adv || [], n_pix_dudosos_planck: dud === undefined ? 0 : dud}});
 const casos = [{error: null, piso_b: null}, b(null, ["sin_radiancia"]),
   b({n_pix: 0, radiancia_w_m2_sr_um: 0, mu: null}, ["sin_fondo"]),
   b({n_pix: 0, radiancia_w_m2_sr_um: 0, mu: 1.2}, ["sin_candidatos_piso_a"]),
@@ -429,13 +433,19 @@ const casos = [{error: null, piso_b: null}, b(null, ["sin_radiancia"]),
   b({n_pix: 0, radiancia_w_m2_sr_um: null, mu: 1.2}, []),
   b({n_pix: 4, radiancia_w_m2_sr_um: null, mu: 1.2}, []),
   // Vocabulario de #1261 (cabeza 471bd3122): sin candidatos el fondo no hace falta (mu null y aun así cero medido);
-  // candidatos bajo nube: el cero no descarta calor y la suma es cota inferior; descartado_planck sólo explica.
+  // candidatos bajo nube o sin dato: el cero no descarta calor y la suma es cota inferior; descartado_planck
+  // (descarte encendido) puede quitar calor real: cota inferior; reflejo_posible_planck: medida dudosa con su cuenta.
   b({n_pix: 0, radiancia_w_m2_sr_um: 0, mu: null}, ["sin_candidatos_piso_a"]),
   b({n_pix: 0, radiancia_w_m2_sr_um: 0, mu: 1.2}, ["candidatos_bajo_nube", "nube"]),
   b({n_pix: 3, radiancia_w_m2_sr_um: 20, mu: 1.0}, ["candidatos_bajo_nube"]),
   b({n_pix: 3, radiancia_w_m2_sr_um: 20, mu: 1.0}, ["descartado_planck"]),
   b({n_pix: 3, radiancia_w_m2_sr_um: 20, mu: 1.0}, ["candidatos_bajo_nube", "saturado"]),
-  b({n_pix: 0, radiancia_w_m2_sr_um: 0, mu: 1.2}, ["descartado_planck"])];
+  b({n_pix: 0, radiancia_w_m2_sr_um: 0, mu: 1.2}, ["descartado_planck"]),
+  b({n_pix: 3, radiancia_w_m2_sr_um: 20, mu: 1.0}, ["candidatos_sin_dato"]),
+  b({n_pix: 0, radiancia_w_m2_sr_um: 0, mu: 1.2}, ["candidatos_sin_dato"]),
+  b({n_pix: 6, radiancia_w_m2_sr_um: 40.1, mu: 1.0}, ["reflejo_posible_planck"], undefined, 2),
+  b({n_pix: 6, radiancia_w_m2_sr_um: 40.1, mu: 1.0}, ["reflejo_posible_planck", "saturado"], undefined, 6),
+  b({n_pix: 6, radiancia_w_m2_sr_um: 40.1, mu: 1.0}, ["reflejo_posible_planck"], undefined, null)];
 process.stdout.write(JSON.stringify([...casos.map(e => S.marcaBandaB(e, "swir1")), ...D.escenas.map(e => S.marcaBandaB(e, "tir"))]
   .map(m => [m.tipo, m.texto])));""")
     assert out == [
@@ -450,10 +460,15 @@ process.stdout.write(JSON.stringify([...casos.map(e => S.marcaBandaB(e, "swir1")
         # «No se pudo medir» con valores null (#1261): sin dato, nunca cero.
         ["sin_dato", "sin dato"], ["sin_dato", "sin dato"], ["sin_dato", "sin dato"],
         ["cero", "0 (sin píxeles)"], ["cero_dudoso", "0 (sin píxeles; candidatos bajo nube)"],
-        ["medido", "≥ 20 (candidatos bajo nube)"], ["medido", "20"],
-        ["medido", "≥ 20 (saturado; candidatos bajo nube)"], ["cero", "0 (sin píxeles)"],
+        ["medido", "≥ 20 (candidatos bajo nube)"], ["medido", "≥ 20 (descartados por Planck)"],
+        ["medido", "≥ 20 (saturado; candidatos bajo nube)"], ["cero_dudoso", "0 (sin píxeles; descartados por Planck)"],
+        ["medido", "≥ 20 (candidatos sin dato)"], ["cero_dudoso", "0 (sin píxeles; candidatos sin dato)"],
+        ["medido_dudoso", "40.1 (2 píxeles con posible reflejo)"],
+        ["medido_dudoso", "≥ 40.1 (saturado; 6 píxeles con posible reflejo)"],
+        ["medido_dudoso", "40.1 (píxeles con posible reflejo)"],
         # tir en el ejemplo: S2 no tiene térmico; Landsat-9 medido con candidatos bajo nube; Landsat-8 sin fondo.
-        ["no_aplica", "· (Sentinel-2 no tiene térmico)"], ["medido", "≥ 12.4 (candidatos bajo nube)"],
+        ["no_aplica", "· (Sentinel-2 no tiene térmico)"],
+        ["medido", "≥ 12.4 (candidatos sin dato; candidatos bajo nube)"],
         ["no_aplica", "· (Sentinel-2 no tiene térmico)"], ["no_aplica", "· (Sentinel-2 no tiene térmico)"],
         ["sin_dato", "sin dato"]]
 
@@ -461,16 +476,18 @@ process.stdout.write(JSON.stringify([...casos.map(e => S.marcaBandaB(e, "swir1")
 @NODE
 def test_cada_advertencia_del_piso_b_tiene_efecto_declarado():
     out = _node("process.stdout.write(JSON.stringify(S.ADVERTENCIAS_B));")
-    # Vocabulario de #1261 (cabeza 471bd3122, nota viva): sale solo_swir1; entran candidatos_bajo_nube y descartado_planck.
+    # Vocabulario final de #1261 (cabeza c797263d7, detector_piso_b.py puntos 2, 14 y 16).
     assert {k: v["efecto"] for k, v in out.items()} == {
         "sin_candidatos_piso_a": "cero",          # se midió y no había candidatos: cero medido
         "sin_fondo": "sin_dato",                  # sin fondo no hay umbral: no se pudo medir
         "sin_radiancia": "sin_dato",              # la escena no trae radiancia: no se midió
         "saturado": "cota_inferior",              # radiancia saturada: la suma es un mínimo
+        "candidatos_sin_dato": "cota_inferior",   # candidatos fuera del dato: se mide el resto (todos: null)
         "candidatos_bajo_nube": "cota_inferior",  # candidatos excluidos bajo nube: suma mínima, cero no descarta
         "nube": "dudoso",                         # nube en la caja: un cero no descarta calor bajo ella
         "sin_mascara_nube": "dudoso",             # sin máscara no se sabe si hay nube: ídem
-        "descartado_planck": "aviso",             # quitó reflejo, no calor: el número sigue siendo la medida
+        "descartado_planck": "cota_inferior",     # descarte encendido: puede quitar calor real (punto 14)
+        "reflejo_posible_planck": "medida_dudosa",  # marcados y medidos: la suma puede incluir reflejo
         "reflejo_posible": "aviso",               # puede ser reflejo: se explica al lado
         "tir_sin_k1_k2": "aviso",                 # sin temperatura ni flujo; la radiancia sí se midió
     }
@@ -500,7 +517,9 @@ def test_el_grafico_del_piso_b_no_dibuja_cero_donde_no_midio():
 process.stdout.write(JSON.stringify(S.svgPalitos(it, S.SERIES_B, "x")));""")
     tipos = re.findall(r'<g class="marca ([a-z_]+)" data-i="(\d+)"', svg)
     assert ("sin_dato", "4") in tipos and ("cero", "4") not in tipos and ("cero_dudoso", "4") not in tipos
-    assert ("cero", "2") in tipos and ("medido", "0") in tipos
+    assert ("cero", "2") in tipos and ("medido_dudoso", "0") in tipos and ("medido", "1") in tipos
+    dudosos = re.findall(r'<g class="marca medido_dudoso" data-i="0">(.*?)</g>', svg)
+    assert len(dudosos) == 2 and all("<line" in g and "stroke-dasharray" in g for g in dudosos)
 
 
 @NODE
@@ -529,10 +548,16 @@ process.stdout.write(JSON.stringify([S.filasTablaA(it, 1), S.filasTablaB(it), S.
         "2026-12-02 14:31 UTC": ["sin dato", "sin dato", "sin dato"],
         "2026-11-28 14:37 UTC": ["sin dato", "sin dato", "· (Sentinel-2 no tiene térmico)"],
         "2026-11-26 14:37 UTC": ["0 (sin píxeles)", "0 (sin píxeles)", "· (Sentinel-2 no tiene térmico)"],
-        "2026-11-24 14:31 UTC": ["≥ 61.2 (candidatos bajo nube)", "≥ 80.5 (candidatos bajo nube)",
-                                 "≥ 12.4 (candidatos bajo nube); Tb máx. 318.2 K; flujo 1.7 MW (experimental)"],
-        "2026-11-21 14:37 UTC": ["40.1", "55", "· (Sentinel-2 no tiene térmico)"],
+        "2026-11-24 14:31 UTC": ["≥ 61.2 (candidatos sin dato; candidatos bajo nube)",
+                                 "≥ 80.5 (candidatos sin dato; candidatos bajo nube)",
+                                 "≥ 12.4 (candidatos sin dato; candidatos bajo nube); Tb máx. 318.2 K; "
+                                 "flujo 1.7 MW (experimental)"],
+        "2026-11-21 14:37 UTC": ["40.1 (2 píxeles con posible reflejo)", "55 (2 píxeles con posible reflejo)",
+                                 "· (Sentinel-2 no tiene térmico)"],
     }
+    # La columna de advertencias dice cuántos píxeles marcó la prueba de Planck y de cuántos térmicos por banda.
+    fila_s2b = [f for f in filas_b if "2026-11-21" in f][0]
+    assert "2 píxeles marcados (SWIR1: 6 y SWIR2: 7 píxeles térmicos)" in fila_s2b
     for t in (mala, malb):
         assert "<img" not in t and "<b>x" not in t and "<i>z" not in t
         assert "&lt;img src=x onerror=1&gt;" in t

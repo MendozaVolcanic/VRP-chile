@@ -41,22 +41,29 @@
     swir1: "#ffc107", swir2: "#e91e63",
   };
 
-  // Vocabulario de advertencias del piso B (swir/detector_piso_b.py de #1261, cabeza 471bd3122; nota viva de S216) y
-  // qué hace cada una con el número que se muestra. El orden importa: es el de los motivos en el texto.
-  // efecto «sin_dato»: no se pudo medir (sin fondo no hay umbral; sin radiancia no hay medida).
+  // Vocabulario final de advertencias del piso B (swir/detector_piso_b.py de #1261, cabeza c797263d7, puntos 2, 14 y
+  // 16) y qué hace cada una con el número que se muestra. El orden importa: es el de los motivos en el texto.
+  // efecto «sin_dato»: no se pudo medir (sin fondo no hay umbral; sin radiancia no hay medida). El detector deja
+  //   además los valores en null, y también cuando el piso A marcó pero ningún candidato quedó medible.
   // efecto «cero»: «sin candidatos» es un cero medido: el piso B sólo mide donde el piso A marcó candidatos.
-  // efecto «cota_inferior»: la suma es un mínimo (saturación; candidatos bajo nube excluidos) y un cero no descarta calor.
+  // efecto «cota_inferior»: la suma es un mínimo y un cero no descarta calor: saturación, candidatos perdidos (fuera
+  //   del dato o bajo nube: se mide el resto) o, con el descarte de Planck encendido, píxeles quitados que pueden ser
+  //   calor real (el detector lo midió: descartar perdía focos débiles).
   // efecto «dudoso»: un cero no descarta calor (nube en la caja, o sin máscara para saberlo); una suma no cambia.
-  // efecto «aviso»: sólo explicación (descartado_planck quitó reflejo, no calor; el número sigue siendo la medida).
+  // efecto «medida_dudosa»: se midió, pero parte de los píxeles calientes tiene más exceso en SWIR1 que en SWIR2 sin
+  //   saturación (posible reflejo; sobre nieve la marca no separa focos reales de reflejo): se dice cuántos.
+  // efecto «aviso»: sólo explicación al lado.
   const ADVERTENCIAS_B = {
     sin_candidatos_piso_a: { efecto: "cero", corto: "", texto: "sin candidatos del piso A: el piso B no busca calor por su cuenta (donde la banda se midió, su cero es medido)" },
     sin_fondo: { efecto: "sin_dato", corto: "", texto: "sin fondo para el umbral: la banda que dice «sin dato» no se pudo medir (no es cero)" },
     sin_radiancia: { efecto: "sin_dato", corto: "", texto: "la escena no trae radiancia: el piso B no se midió (sin dato)" },
     saturado: { efecto: "cota_inferior", corto: "saturado", texto: "algún píxel caliente está saturado: la suma es una cota inferior" },
-    candidatos_bajo_nube: { efecto: "cota_inferior", corto: "candidatos bajo nube", texto: "candidatos del piso A bajo nube, excluidos de la medición: la suma es un mínimo y un cero no descarta calor" },
+    candidatos_sin_dato: { efecto: "cota_inferior", corto: "candidatos sin dato", texto: "candidatos del piso A fuera del dato válido: se midió el resto, la suma es un mínimo y un cero no descarta calor (si se perdieron todos, sin dato)" },
+    candidatos_bajo_nube: { efecto: "cota_inferior", corto: "candidatos bajo nube", texto: "candidatos del piso A bajo nube, excluidos de la medición: la suma es un mínimo y un cero no descarta calor (si se perdieron todos, sin dato)" },
+    descartado_planck: { efecto: "cota_inferior", corto: "descartados por Planck", texto: "se descartaron píxeles con más exceso en SWIR1 que en SWIR2 (posible reflejo); pueden ser calor real, así que la suma es un mínimo" },
     nube: { efecto: "dudoso", corto: "con nube en la caja", texto: "hay nube en la caja: un cero no descarta calor bajo la nube" },
     sin_mascara_nube: { efecto: "dudoso", corto: "sin máscara de nube", texto: "sin máscara de nube: no se sabe si hay nube, y el fondo puede incluirla" },
-    descartado_planck: { efecto: "aviso", corto: "", texto: "se descartaron candidatos con más exceso en SWIR1 que en SWIR2 sin saturación: es reflejo, no calor (prueba de Planck)" },
+    reflejo_posible_planck: { efecto: "medida_dudosa", corto: "", texto: "posible reflejo (prueba de Planck: más exceso en SWIR1 que en SWIR2 sin saturación; sobre nieve no separa focos reales de reflejo)" },
     reflejo_posible: { efecto: "aviso", corto: "", texto: "el NIR también sale del fondo: puede ser reflejo y no calor" },
     tir_sin_k1_k2: { efecto: "aviso", corto: "", texto: "faltan K1 y K2 del MTL: sin temperatura ni flujo térmico" },
   };
@@ -137,16 +144,35 @@
     }
     const v = fmtNum(b.radiancia_w_m2_sr_um);
     const cota = motivosB(adv, ["cota_inferior"]);
-    return { tipo: "medido", valor: b.radiancia_w_m2_sr_um, texto: cota.length ? `≥ ${v} (${cota.join("; ")})` : v };
+    const notas = cota.slice();
+    // La marca de Planck es de las bandas SWIR (el térmico no la usa); se dice cuántos píxeles marcó.
+    const dudosa = banda !== "tir" && Object.keys(ADVERTENCIAS_B).some((k) => adv.includes(k) && ADVERTENCIAS_B[k].efecto === "medida_dudosa");
+    if (dudosa) {
+      const nd = e.piso_b.n_pix_dudosos_planck;
+      notas.push(num(nd) ? `${nd} píxeles con posible reflejo` : "píxeles con posible reflejo");
+    }
+    const texto = notas.length ? `${cota.length ? "≥ " : ""}${v} (${notas.join("; ")})` : v;
+    return { tipo: dudosa ? "medido_dudoso" : "medido", valor: b.radiancia_w_m2_sr_um, texto };
   }
 
   function textoRadiancia(e, banda) {
     return marcaBandaB(e, banda).texto;
   }
 
-  function textoAdvertencias(lista) {
-    if (!Array.isArray(lista) || !lista.length) return "·";
-    return lista.map((a) => (ADVERTENCIAS_B[a] ? ADVERTENCIAS_B[a].texto : String(a))).join("; ");
+  // Texto de la columna de advertencias del bloque piso_b; para la marca de Planck agrega cuántos píxeles marcó y
+  // cuántos térmicos hubo en cada banda (el detector no publica la unión de las dos).
+  function textoAdvertencias(pb) {
+    const lista = pb && Array.isArray(pb.advertencias) ? pb.advertencias : [];
+    if (!lista.length) return "·";
+    return lista.map((a) => {
+      if (!ADVERTENCIAS_B[a]) return String(a);
+      let t = ADVERTENCIAS_B[a].texto;
+      if (a === "reflejo_posible_planck" && num(pb.n_pix_dudosos_planck)) {
+        const n = (x) => (x && num(x.n_pix) ? x.n_pix : "·");
+        t += `: ${pb.n_pix_dudosos_planck} píxeles marcados (SWIR1: ${n(pb.swir1)} y SWIR2: ${n(pb.swir2)} píxeles térmicos)`;
+      }
+      return t;
+    }).join("; ");
   }
 
   function colorEtiqueta(et) {
@@ -275,6 +301,8 @@
           dib = `<circle cx="${xx}" cy="${Y(0)}" r="4" fill="none" stroke="${COLOR.dudoso}" stroke-width="1.5" stroke-dasharray="2 2"/>`;
         } else if (m.tipo === "no_aplica") {
           return;
+        } else if (m.tipo === "medido_dudoso") {
+          dib = `<line x1="${xx}" x2="${xx}" y1="${Y(0)}" y2="${Y(m.valor)}" stroke="${s.color(e)}" stroke-width="3" stroke-dasharray="4 2"/>`;
         } else {
           dib = `<line x1="${xx}" x2="${xx}" y1="${Y(0)}" y2="${Y(m.valor)}" stroke="${s.color(e)}" stroke-width="3"/>`;
         }
@@ -291,7 +319,7 @@
   }
 
   function claseMarca(m) {
-    return m.tipo === "sin_dato" ? "sindato num" : (m.tipo === "cero_dudoso" ? "dudoso num" : "num");
+    return m.tipo === "sin_dato" ? "sindato num" : (m.tipo === "cero_dudoso" || m.tipo === "medido_dudoso" ? "dudoso num" : "num");
   }
 
   function textoNube(e) {
@@ -335,7 +363,7 @@
         tTxt += `; Tb máx. ${num(tir.tb_max_k) ? fmtNum(tir.tb_max_k) + " K" : SIN_DATO}; ` +
           `flujo ${num(tir.flujo_radiativo_mw) ? fmtNum(tir.flujo_radiativo_mw) + " MW (experimental)" : SIN_DATO}`;
       }
-      const adv = e.error ? e.error : textoAdvertencias(b && b.advertencias);
+      const adv = e.error ? e.error : textoAdvertencias(b);
       return "<tr>" + celda(fechaCorta(e.fecha_utc)) + celda(`${e.plataforma} ${e.sensor} (${e.pixel_m} m)`) +
         celda(s1.texto, claseMarca(s1)) + celda(s2.texto, claseMarca(s2)) + celda(tTxt, claseMarca(mt)) +
         celda(adv, e.error ? "error" : "adv") + "</tr>";
