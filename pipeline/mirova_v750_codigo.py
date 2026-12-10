@@ -53,7 +53,8 @@
 #                 enable_v375_saturadas_al_techo (producción lo enciende) las muestras I04 con el bit Saturation entran
 #                 con 4,65933 W m-2 sr-1 um-1 (Reported Range de I4, Tabla C.3 del VIIRS L1B UserGuide) y no con la
 #                 cuenta saturada calibrada que guarda el L1B de NASA (unos 357 K); px_saturados_crater cubre la caja C13
-#                 (media diagonal 3,447 km) y el record dice px_saturados_al_techo y px_saturados_radio_km. Sólo VIIRS 375.
+#                 (media diagonal 3,447 km) y el record dice px_saturados_al_techo y px_saturados_radio_km (sólo con quality_flags;
+#                 sin la marca el record es el del flag apagado). Sólo VIIRS 375.
 # Limitaciones  : S217: el techo es una cota inferior de la radiancia real del foco saturado (el sensor no la midió);
 #                 qué hace MIROVA con la saturada no está en su código publicado: el techo es lo que reproduce su cifra
 #                 (Chillán 2026-12-03 19:42: 116,74 MW contra 113,55; 2026-12-09 19:30: 32,30 contra 31,57). S216: el origen de la clase cumbre o lejana, (X0, Y0), es la mejor aproximación medida al centro de
@@ -1277,9 +1278,11 @@ def calcular_vrp_granulo(rad, lat, lon, angulos, nombre_volcan, vent_lat, vent_l
     # enable_v375_saturadas_al_techo entra al remuestreo con el techo, como en el SDR de NOAA y como la ve MIROVA en la
     # práctica. Sólo VIIRS 375: M13 no saturó en ninguno de los 989 records V750 medidos de la vía (S217) y su techo es
     # otro; en MODIS la saturación de B22 ya cae a B21 en el lector. Sin la marca (L1B sin quality_flags) no se toca.
-    sat_techo = familia == "VIIRS375" and _saturadas_al_techo_activo()
+    # Sin la máscara (un L1B sin quality_flags, las grillas sintéticas de las pruebas) no hay nada que llevar al techo ni
+    # que contar: el record es bit a bit el del flag apagado, sin las claves nuevas (no medido, como px_saturados_crater).
+    sat_techo = familia == "VIIRS375" and _saturadas_al_techo_activo() and rad.get("saturado_mir") is not None
     n_al_techo = None
-    if sat_techo and rad.get("saturado_mir") is not None:
+    if sat_techo:
         rad = dict(rad)
         rad[b_mir], _ = saturadas_al_techo(rad[b_mir], rad["saturado_mir"])
         n_al_techo = int((sel & np.asarray(rad["saturado_mir"], bool) & np.isfinite(rad[b_mir])).sum())

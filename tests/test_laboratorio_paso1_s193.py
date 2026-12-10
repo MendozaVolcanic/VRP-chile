@@ -131,16 +131,7 @@ def test_g2_con_la_zona_apagada_el_record_es_el_de_produccion(records, familia):
     # S203: la zona apagada es hoy LAB_APAGADO (el laboratorio anterior); el laboratorio se encendió.
     """Igualdad exacta del JSON: mismo proceso, mismos datos, misma CPU. El almacén agrega después la procedencia
     con el nombre del perfil (pipeline/store.py), que es identidad declarada (G1), no resultado."""
-    # ⚠️ S217 (A113; A45 de Nicolás del 2026-12-10): producción lleva las I04 saturadas de VIIRS 375 al techo y el
-    # laboratorio no (declarado, G1). En una pasada sin I04 saturadas eso sólo agrega al record de producción dos claves
-    # de diagnóstico (px_saturados_al_techo, 0 o None sin quality_flags, y px_saturados_radio_km); se quitan y el resto debe ser igual. Texto
-    # anterior: igualdad exacta sin quitar nada.
-    prod = json.loads(json.dumps(records["mirova_equivalent"][familia]))
-    d = prod.get("diag_codigo_mirova") or {}
-    if familia == "VIIRS375":
-        assert d.pop("px_saturados_al_techo") in (0, None)   # None: el gránulo de la prueba no trae quality_flags
-        d.pop("px_saturados_radio_km")
-    assert records[LAB_APAGADO][familia] == prod
+    assert records[LAB_APAGADO][familia] == records["mirova_equivalent"][familia]
 
 
 @pytest.mark.parametrize("familia", ("MODIS", "VIIRS750", "VIIRS375"))

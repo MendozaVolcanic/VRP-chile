@@ -176,6 +176,23 @@ def test_sin_saturadas_el_flag_no_cambia_el_record(tmp_path, monkeypatch):
     assert r0 == r1
 
 
+def test_sin_quality_flags_el_flag_no_cambia_nada(l1b_real, monkeypatch):
+    """Un L1B sin I04_quality_flags (o una grilla sintética) no trae la marca: con el flag encendido el record es bit a
+    bit el de apagado, sin las claves nuevas (no medido). Así lo exigen las pruebas byte a byte del laboratorio contra
+    producción (test_laboratorio_paso3_s195.py, test_laboratorio_piso_s196.py)."""
+    l1b, geo = l1b_real
+    rad = MV.leer_radiancia_l1b(l1b, bandas=("I04", "I05"))
+    rad = {k: v for k, v in rad.items() if k in ("I04", "I05")}
+    lat, lon, ang = MV.leer_geo_l1b(geo)
+    recs = []
+    for valor in (False, True):
+        _flag(monkeypatch, valor)
+        recs.append(json.loads(json.dumps(MV.calcular_vrp_granulo(rad, lat, lon, ang, VOLC, V_LAT, V_LON, INNER,
+                                                                  "VIIRS_NOAA21", familia="VIIRS375"), default=float)))
+    assert "px_saturados_al_techo" not in recs[1]["diag_codigo_mirova"]
+    assert recs[0] == recs[1]
+
+
 # --------------------------------------------------------------------------------- 5. VIIRS 750 y MODIS no cambian
 @pytest.mark.parametrize("familia", ("VIIRS750", "MODIS"))
 def test_otras_familias_no_cambian_con_el_flag(l1b_real, monkeypatch, familia):
