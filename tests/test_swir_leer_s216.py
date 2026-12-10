@@ -223,15 +223,17 @@ def _armar_s2(dirn: Path, n: int, desplaz_px=(350, 350), baseline="05.13", con_q
     nir = 3000 + cc                    # B8A cambia con la columna
     s1 = 4000 + rr                     # B11 con la fila
     s2 = 6000 + 0 * rr                 # B12 constante
-    s1[ci, cj + 3] = 32767             # saturado por valor especial, sólo en B11
-    nir[ci + 1, cj] = 0                # NODATA en B8A: invalida el píxel en las tres bandas
+    marcar = 0 <= ci and ci + 7 < n and 0 <= cj and cj + 3 < n  # píxeles especiales sólo si caben en la escena
+    if marcar:
+        s1[ci, cj + 3] = 32767         # saturado por valor especial, sólo en B11
+        nir[ci + 1, cj] = 0            # NODATA en B8A: invalida el píxel en las tres bandas
     (dirn / "qi").mkdir(parents=True, exist_ok=True)
     _escribir(dirn / "B8A.jp2", nir, t, "EPSG:32719", "uint16")
     _escribir(dirn / "B11.jp2", s1, t, "EPSG:32719", "uint16")
     _escribir(dirn / "B12.jp2", s2, grilla_b12 or t, "EPSG:32719", "uint16")
     for banda in ("B8A", "B11", "B12"):
         q = np.zeros((8, n, n), np.uint8)
-        if banda == "B12":
+        if banda == "B12" and marcar:
             q[7, ci + 2, cj] = 1       # capa 8 QT_SATURATED_PIXELS_L1A
             q[2, ci + 3, cj] = 1       # capa 3 MSI_LOST: invalida
             q[5, ci + 4, cj] = 1       # capa 6 QT_NODATA_PIXELS: invalida
@@ -243,9 +245,10 @@ def _armar_s2(dirn: Path, n: int, desplaz_px=(350, 350), baseline="05.13", con_q
     n60 = n // 3
     cl = np.zeros((3, n60, n60), np.uint8)
     f60, c60 = ci // 3 - 10, cj // 3 + 10
-    cl[0, f60, c60] = 1                # opaca
-    cl[1, f60 + 5, c60] = 1            # cirro
-    cl[2, f60 + 8, c60] = 1            # nieve: no es nube
+    if marcar and 0 <= f60 and f60 + 8 < n60 and c60 < n60:
+        cl[0, f60, c60] = 1            # opaca
+        cl[1, f60 + 5, c60] = 1        # cirro
+        cl[2, f60 + 8, c60] = 1        # nieve: no es nube
     if con_qi:
         _escribir(dirn / "qi" / "CLASSI_B00.jp2", cl, (float(x0), 60.0, 0.0, float(y0), 0.0, -60.0),
                   "EPSG:32719", "uint8")
@@ -544,3 +547,181 @@ def test_leer_landsat_mtl_de_otra_escena_o_de_noche(landsat_local):
     cli, _ = landsat_local(nombre="noche", mtl=_mtl(elev=-12.5))
     with pytest.raises(ValueError, match="nocturna"):
         L.leer({"entity_id": "E", "id_escena": ID_L}, VOLCAN, cliente=cli)
+
+
+# --------------------------------------------------------------------------------------------------------------------
+# Ronda de la re-verificación (PR #1263): máscaras de S2 una por una, umbral del baseline 04.00, bordes de la huella,
+# banda Landsat que no se puede leer y URL con firma fuera de los registros cuando GDAL reintenta
+# --------------------------------------------------------------------------------------------------------------------
+
+def test_s2_falta_solo_qualit_de_una_banda(s2_local):
+    """Si sólo falla la máscara de calidad de una banda (B12), la lectura falla igual: no sale sin saturación L1A."""
+    from swir import lector_s2 as S
+    item, _ = s2_local()
+    (Path(item["hrefs"]["nir"]).parent / "qi" / "QUALIT_B12.jp2").unlink()
+    with pytest.raises(Exception):
+        S.leer(item, VOLCAN)
+
+
+def test_s2_falta_solo_classi(s2_local):
+    """Si sólo falla la máscara de nube, la lectura falla: no se publica una escena nublada como despejada."""
+    from swir import lector_s2 as S
+    item, _ = s2_local()
+    (Path(item["hrefs"]["nir"]).parent / "qi" / "CLASSI_B00.jp2").unlink()
+    with pytest.raises(Exception):
+        S.leer(item, VOLCAN)
+
+
+def test_s2_umbral_del_baseline_04_00():
+    from swir.lector_s2 import trae_mascaras_jp2
+    assert trae_mascaras_jp2("04.00") and trae_mascaras_jp2("05.13") and trae_mascaras_jp2("10.00")
+    assert not trae_mascaras_jp2("03.99") and not trae_mascaras_jp2("02.09")
+
+
+def test_s2_baseline_04_00_exacto_lee_las_mascaras(s2_local):
+    from swir import lector_s2 as S
+    item, _ = s2_local(baseline="04.00")
+    esc = S.leer(item, VOLCAN)
+    assert esc.nube is not None and esc.nube.sum() == 18 and esc.meta["avisos"] == []
+
+
+@pytest.mark.parametrize("suf", ["_B6.TIF", "_B7.TIF", "_B10.TIF", "_QA_PIXEL.TIF", "_QA_RADSAT.TIF"])
+def test_landsat_banda_que_no_se_puede_leer_falla_sin_url(landsat_local, suf):
+    from swir import lector_landsat as L
+    cli, _ = landsat_local()
+    cli.rutas[suf] = cli.rutas[suf] + "_no_existe.TIF?token=SECRETO123"
+    with pytest.raises(RuntimeError) as e:
+        L.leer({"entity_id": "E", "id_escena": ID_L}, VOLCAN, cliente=cli)
+    assert "SECRETO123" not in str(e.value) and "no_existe" not in str(e.value)
+    assert e.value.__cause__ is None
+
+
+_BORDES = [((0, 0), True), ((-1, 0), False), ((0, -1), False), ((-1, -1), False),
+           ((59, 59), True), ((60, 59), False), ((59, 60), False), ((60, 60), False)]
+
+
+@pytest.mark.parametrize("pos,ok", _BORDES)
+def test_s2_borde_de_la_huella(s2_local, pos, ok):
+    """Volcán en el primer o el último píxel de una escena de 60 x 60 (se lee) o un píxel afuera (falla)."""
+    from swir import lector_s2 as S
+    item, _ = s2_local(n=60, desplaz_px=pos)
+    if ok:
+        assert S.leer(item, VOLCAN).valido[250, 250]
+    else:
+        with pytest.raises(ValueError, match="huella"):
+            S.leer(item, VOLCAN)
+
+
+@pytest.mark.parametrize("pos,ok", _BORDES)
+def test_landsat_borde_de_la_huella(landsat_local, pos, ok):
+    from swir import lector_landsat as L
+    cli, _ = landsat_local(nombre=f"b{pos[0]}_{pos[1]}", n=60, desplaz_px=pos)
+    if ok:
+        assert L.leer({"entity_id": "E", "id_escena": ID_L}, VOLCAN, cliente=cli).valido[167, 167]
+    else:
+        with pytest.raises(ValueError, match="huella"):
+            L.leer({"entity_id": "E", "id_escena": ID_L}, VOLCAN, cliente=cli)
+
+
+@pytest.fixture
+def servidor_que_falla(request):
+    """Servidor HTTP local que responde siempre con el código pedido (503 o 429), sin cuerpo."""
+    import threading
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+    codigo = request.param
+
+    class _H(BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.send_response(codigo)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+        do_HEAD = do_GET
+
+        def log_message(self, *a):
+            pass
+    srv = HTTPServer(("127.0.0.1", 0), _H)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{srv.server_port}"
+    srv.shutdown()
+    srv.server_close()
+
+
+@pytest.mark.parametrize("servidor_que_falla", [503, 429], indirect=True)
+def test_reintento_http_no_deja_la_url_en_registros_ni_stderr(servidor_que_falla, monkeypatch, caplog, capfd):
+    """Con reintentos, GDAL avisa «HTTP error code: 503 - <URL>. Retrying...» y rasterio lo pasa a logging como
+    WARNING. El repo y los registros de Actions son públicos y la URL de M2M puede llevar firma: ni el aviso ni
+    ningún otro registro (rasterio, GDAL, urllib3), ni stderr, pueden llevar la URL con su query."""
+    import logging
+    pytest.importorskip("rasterio")
+    from swir import lector_landsat as L
+    from swir import lector_s2 as S
+    from swir import recorte as R
+    monkeypatch.setitem(R.OPCIONES_GDAL, "GDAL_HTTP_MAX_RETRY", "1")
+    monkeypatch.setitem(R.OPCIONES_GDAL, "GDAL_HTTP_RETRY_DELAY", "0.1")
+    caplog.set_level(logging.DEBUG)
+    caplog.set_level(logging.DEBUG, logger="rasterio")
+    caplog.set_level(logging.DEBUG, logger="urllib3")
+    base = servidor_que_falla
+    with pytest.raises(RuntimeError):
+        L._leer_ventana_url(base + "/LC09_B5.TIF?token=SECRETO123&sig=ABC", "B5", None, *LASCAR, 5)
+    with pytest.raises(Exception):
+        S._leer_ventana(base + "/B11.jp2?token=SECRETO123&sig=ABC",
+                        {"col_off": 0, "fila_off": 0, "ancho": 5, "alto": 5})
+    with pytest.raises(RuntimeError):
+        L._bajar_mtl(base + "/LC09_MTL.txt?token=SECRETO123&sig=ABC", ID_L)
+    salida = capfd.readouterr()
+    textos = [caplog.text, salida.out, salida.err] + [r.getMessage() for r in caplog.records]
+    assert not any("SECRETO123" in t or "sig=ABC" in t for t in textos), [t for t in textos if "SECRETO123" in t]
+    # los niveles de los registros quedan como estaban: el silencio dura sólo la lectura
+    assert logging.getLogger("rasterio").level == logging.DEBUG
+    assert logging.getLogger("urllib3").level == logging.DEBUG
+
+
+def test_silenciador_de_registros_sin_rasterio(caplog):
+    """Pura (corre en el CI): dentro de sin_urls_en_registros, un aviso de rasterio no sale, un error sale sin URL, y
+    al terminar los niveles vuelven a ser los de antes."""
+    import logging
+    from swir.recorte import sin_url, sin_urls_en_registros
+    caplog.set_level(logging.DEBUG)
+    caplog.set_level(logging.INFO, logger="rasterio")
+    with sin_urls_en_registros():
+        logging.getLogger("rasterio._env").warning("HTTP error code: 503 - https://m2m/x_B5.TIF?token=SECRETO1. Retry")
+        logging.getLogger("rasterio._env").error("fallo /vsicurl/https://m2m/x_B5.TIF?sig=SECRETO2 not recognized")
+        logging.getLogger("urllib3.connectionpool").debug('http://h:1 "GET /x_MTL.txt?token=SECRETO3 HTTP/1.1" 503 0')
+        logging.getLogger("urllib3.connectionpool").error('"GET /x_MTL.txt?token=SECRETO4 HTTP/1.1" 503 0')
+    assert "SECRETO" not in caplog.text
+    assert [r.levelname for r in caplog.records] == ["ERROR", "ERROR"]
+    assert "<url>" in caplog.records[0].getMessage() and "<url>" in caplog.records[1].getMessage()
+    assert logging.getLogger("rasterio").level == logging.INFO
+    assert logging.getLogger("rasterio._env").level == logging.NOTSET
+    assert not logging.getLogger("rasterio._env").filters
+    assert sin_url("sin enlace: 3,5 MW a 0,4 km") == "sin enlace: 3,5 MW a 0,4 km"
+
+
+def test_buscar_landsat_sin_huella_falla_en_voz_alta():
+    from swir import lector_landsat as L
+    e = _escena_m2m("LC09_L1TP_233076_20261204_20261204_02_T1", None)
+    del e["spatialCoverage"]
+    with pytest.raises(RuntimeError, match="spatialCoverage"):
+        L.buscar(VOLCAN, "2026-12-01", "2026-12-09", cliente=_ClienteFalso([e]))
+
+
+def test_landsat_volcan_en_pixel_de_relleno_qa_con_dn_valido(landsat_local, tmp_path):
+    """La huella se decide también por el bit de relleno de QA_PIXEL, no sólo por el DN 0 de B5."""
+    import rasterio
+    from swir import lector_landsat as L
+    cli, info = landsat_local(nombre="rellenoqa")
+    ruta = cli.rutas["_QA_PIXEL.TIF"]
+    with rasterio.open(ruta, "r+") as d:
+        qa = d.read(1)
+        qa[info["ci"], info["cj"]] |= 1
+        d.write(qa, 1)
+    with pytest.raises(ValueError, match="huella"):
+        L.leer({"entity_id": "E", "id_escena": ID_L}, VOLCAN, cliente=cli)
+
+
+def test_opciones_gdal_con_tope_de_tiempo_y_sin_listar_carpetas():
+    """Una conexión colgada tiene que hacer fallar la lectura, no agotar el tiempo del workflow."""
+    from swir.recorte import OPCIONES_GDAL
+    assert OPCIONES_GDAL["GDAL_HTTP_TIMEOUT"] == "60" and OPCIONES_GDAL["GDAL_HTTP_MAX_RETRY"] == "3"
+    assert OPCIONES_GDAL["GDAL_DISABLE_READDIR_ON_OPEN"] == "EMPTY_DIR"

@@ -262,14 +262,14 @@ def _get(url: str, timeout: int = 120) -> bytes:
     return r.content
 
 
-from swir.recorte import OPCIONES_GDAL  # noqa: E402
+from swir.recorte import OPCIONES_GDAL, sin_urls_en_registros  # noqa: E402
 
 
 def _leer_ventana(ruta: str, v: dict, banda: int | list = 1, relleno: int = 0, transform_esperado=None):
     """Lee la ventana `v` (de ventana_caja) por rangos HTTP; boundless sólo si la caja se sale de la imagen."""
     import rasterio
     from rasterio.windows import Window
-    with rasterio.Env(**OPCIONES_GDAL), rasterio.open(ruta) as src:
+    with sin_urls_en_registros(), rasterio.Env(**OPCIONES_GDAL), rasterio.open(ruta) as src:
         if transform_esperado is not None and tuple(src.transform.to_gdal()) != tuple(transform_esperado):
             raise ValueError(f"{ruta.rsplit('/', 1)[-1]}: grilla distinta de la esperada")
         w = Window(v["col_off"], v["fila_off"], v["ancho"], v["alto"])
@@ -282,7 +282,7 @@ def _leer_ventana(ruta: str, v: dict, banda: int | list = 1, relleno: int = 0, t
 
 def _transform_de(ruta: str) -> tuple:
     import rasterio
-    with rasterio.Env(**OPCIONES_GDAL), rasterio.open(ruta) as src:
+    with sin_urls_en_registros(), rasterio.Env(**OPCIONES_GDAL), rasterio.open(ruta) as src:
         return tuple(src.transform.to_gdal())
 
 

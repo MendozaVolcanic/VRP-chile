@@ -295,21 +295,15 @@ def buscar(volcan: dict, desde: str, hasta: str, cliente: ClienteM2M | None = No
 def _leer_ventana_url(url: str, nombre: str, v: dict | None, lat=None, lon=None, semilado_km=None):
     """Lee la caja de un GeoTIFF remoto por rangos HTTP. Sin `v`, la calcula con su grilla y la devuelve.
 
-    Los errores se informan sin la URL (lleva firma). Mientras lee, el registro de rasterio sube a WARNING: en INFO,
-    GDAL escribe la ruta /vsicurl completa cuando no reconoce un archivo (hallazgo 4 del verificador del PR #1263).
+    Los errores se informan sin la URL (lleva firma) y, mientras lee, ningún registro de rasterio, GDAL ni urllib3 la
+    deja pasar (swir.recorte.sin_urls_en_registros: GDAL la escribe al reintentar un 503 o 429).
     """
-    import logging
-
     import rasterio
     from rasterio.windows import Window
 
-    from swir.recorte import OPCIONES_GDAL, ventana_caja
-    registro = logging.getLogger("rasterio")
-    nivel_previo = registro.level
-    if registro.getEffectiveLevel() < logging.WARNING:
-        registro.setLevel(logging.WARNING)
+    from swir.recorte import OPCIONES_GDAL, sin_urls_en_registros, ventana_caja
     try:
-        with rasterio.Env(**OPCIONES_GDAL):
+        with sin_urls_en_registros(), rasterio.Env(**OPCIONES_GDAL):
             with rasterio.open(url) as src:
                 t = tuple(src.transform.to_gdal())
                 crs = src.crs.to_string()
@@ -327,15 +321,16 @@ def _leer_ventana_url(url: str, nombre: str, v: dict | None, lat=None, lon=None,
         raise
     except Exception as e:
         raise RuntimeError(f"no se pudo leer {nombre} ({type(e).__name__})") from None
-    finally:
-        registro.setLevel(nivel_previo)
 
 
 def _bajar_mtl(url: str, id_escena: str) -> str:
     """Texto del MTL. Un error se informa con el id de la escena y el tipo de error, nunca con la URL (lleva firma)."""
     import requests
+
+    from swir.recorte import sin_urls_en_registros
     try:
-        r = requests.get(url, timeout=120)
+        with sin_urls_en_registros():
+            r = requests.get(url, timeout=120)
     except Exception as e:
         raise RuntimeError(f"{id_escena}: no se pudo bajar el MTL ({type(e).__name__})") from None
     if r.status_code != 200:

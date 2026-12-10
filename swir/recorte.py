@@ -10,7 +10,10 @@ Si la caja se sale de la escena, el lector rellena con «sin dato» (boundless) 
 """
 from __future__ import annotations
 
+import logging
 import math
+import re
+from contextlib import contextmanager
 from functools import lru_cache
 
 
@@ -18,6 +21,48 @@ from functools import lru_cache
 # y reintentos, para que una conexión colgada haga fallar la lectura en vez de agotar el tiempo del workflow.
 OPCIONES_GDAL = {"GDAL_DISABLE_READDIR_ON_OPEN": "EMPTY_DIR", "GDAL_HTTP_TIMEOUT": "60", "GDAL_HTTP_MAX_RETRY": "3",
                  "GDAL_HTTP_RETRY_DELAY": "5", "CPL_DEBUG": False}
+
+
+# POR QUÉ: las URL de descarga de M2M pueden llevar firma o token, y el repo y los registros de GitHub Actions son
+# públicos. GDAL, al reintentar un 503 o 429, avisa «HTTP error code: 503 - <URL completa>. Retrying...» y rasterio lo
+# pasa a logging como WARNING; urllib3 en DEBUG registra la ruta con su query. Mientras se lee, esos registros
+# suben a ERROR y, por si algo pasa igual, un filtro cambia toda URL por «<url>» (re-verificación del PR #1263).
+REGISTROS_CON_URL = ("rasterio", "rasterio._env", "urllib3", "urllib3.connectionpool")
+_URL = re.compile(r"(?:https?|s3|gs|/vsi\w+)://?\S+|/vsicurl/\S+|\?[^\s]*(?:token|sig|signature|X-Amz)[^\s]*",
+                  re.IGNORECASE)
+
+
+class _FiltroSinUrl(logging.Filter):
+    def filter(self, record: logging.LogRecord) -> bool:
+        texto = record.getMessage()
+        if _URL.search(texto):
+            record.msg, record.args = _URL.sub("<url>", texto), ()
+        return True
+
+
+def sin_url(texto: str) -> str:
+    """El texto con cada URL (y cada query con token o firma) reemplazada por «<url>»."""
+    return _URL.sub("<url>", texto)
+
+
+@contextmanager
+def sin_urls_en_registros():
+    """Durante el bloque, rasterio, GDAL y urllib3 no registran nada bajo ERROR y no dejan URL en lo que registran."""
+    filtro = _FiltroSinUrl()
+    previos = {}
+    for nombre in REGISTROS_CON_URL:
+        registro = logging.getLogger(nombre)
+        previos[nombre] = registro.level
+        if registro.getEffectiveLevel() < logging.ERROR:
+            registro.setLevel(logging.ERROR)
+        registro.addFilter(filtro)
+    try:
+        yield
+    finally:
+        for nombre, nivel in previos.items():
+            registro = logging.getLogger(nombre)
+            registro.setLevel(nivel)
+            registro.removeFilter(filtro)
 
 
 @lru_cache(maxsize=16)
