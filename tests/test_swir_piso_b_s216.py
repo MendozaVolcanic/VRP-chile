@@ -302,6 +302,16 @@ def test_todos_los_candidatos_sin_dato_da_null():
     assert "sin_candidatos_piso_a" not in res["advertencias"]
 
 
+def test_candidatos_todos_fuera_de_valido_no_es_sin_candidatos():
+    # El piso A sí marcó: el rótulo es «candidatos_sin_dato» y el resultado null, nunca «sin_candidatos_piso_a».
+    nir, swir1, swir2, cand = _escena_umbral()
+    valido = ~cand
+    res = pb.medir(_escena(nir, swir1, swir2, valido=valido), cand)
+    assert res["swir1"]["n_pix"] is None
+    assert "candidatos_sin_dato" in res["advertencias"]
+    assert "sin_candidatos_piso_a" not in res["advertencias"]
+
+
 def test_tir_no_finito_en_los_candidatos_da_null():
     nir, swir1, swir2, cand = _escena_umbral()
     r_term = _fondo_alterno(nir.shape, 9.0, 1.0)
