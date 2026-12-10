@@ -46,6 +46,7 @@ sys.path.insert(0, ROOT)
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 import clase_mirova as cm  # noqa: E402  S156: D-9 y alerta protegida, una sola implementación
+import perdidas_aceptadas as pa  # noqa: E402  S217: registro único de pérdidas aceptadas
 from pipeline.mirova_csv_loader import load_mirova_alertas  # noqa: E402
 from pipeline.store import _reject_daytime, _solar_elevation  # noqa: E402
 from pipeline.diurno import flag_viirs_diurno  # noqa: E402  S151 D-10
@@ -1615,68 +1616,24 @@ def _hito_ocr_suomi_npp():
 HITO_OCR_SUOMI_NPP = _hito_ocr_suomi_npp()
 
 # S166 (issue #915): pérdidas de alerta protegida ya decididas, que no vuelven a levantar flag cada semana.
-# POR QUÉ: PCC VIIRS 750 2026-10-10 05:54 (MIROVA 1,19 MW, de la tabla, a 7,83 km) es la señal débil del
-# lacolito de Cordón Caulle: dos píxeles contiguos que se bajan el contraste uno al otro en el promedio de 8
-# vecinos, y con la conectiva `max` de K el Test 2 no llega por 6 y 15 %. Es un FN real de VIIRS 750, pero
-# en la misma pasada lo publicamos en VIIRS 375 (NOAA-21, 0,688 MW), así que el operador lo vio, y Nicolás
-# lo cerró sin cambiar el detector (#865, cerrado el 2026-10-20; PR #881, experiments/_s157_pcc865/): la
-# única palanca, `min` en VIIRS 750, cuesta 314 negativos limpios más. Sin esta lista reaparecía en cada
-# audit (#915). La clave es exacta (volcán, sensor, minuto de clave_pasada): ninguna otra pasada, ni la de
-# 04:54 de esa noche, ni otro sensor, ni otro día, queda aceptada. Se sigue informando, como aceptada, en
-# `informado_aparte`. Agregar una pasada acá es una decisión de Nicolás con su issue, no un ajuste del audit.
-# Test: tests/test_auto_audit_referencia_s166.py.
-PERDIDAS_ACEPTADAS = {
-    ("PuyehueCordonCaulle", "VIIRS750", "2026-10-10 05:54"):
-        "lacolito de Cordón Caulle, FN de VIIRS 750 publicado en VIIRS 375 en la misma pasada; "
-        "decidido sin cambiar K en #865 y PR #881",
-    # S197 (issue #1106): caso de borde de la vía MODIS, una celda tibia al suroeste del cráter, una columna fuera de
-    # la caja sensible (centrada en la grilla) y 0,15 % bajo el umbral de ETI aun con la caja en el cráter; sin
-    # atribuir, probablemente transitorio o artefacto (ningún VIIRS lo vio 2,5 a 4 h después). El A/B de la caja
-    # empató en 330 pasadas. Nicolás la aceptó el 2026-11-24. Test: tests/test_auto_audit_perdida_chaiten_s197.py.
-    ("Chaiten", "MODIS", "2026-11-19 02:30"):
-        "borde de la caja sensible y del ETI en MODIS, sin atribuir; diagnóstico en #1107, "
-        "A/B de la caja sin cambios en #1108; aceptada en el issue #1106",
-    # S207 (issue #1162): las dos pasadas MODIS diurnas de Chillán diagnosticadas en #1158. La vía las midió al 97 y al
-    # 88 % de su umbral de contraste diurno; ni el umbral absoluto de NTI ni la regla «o» del paper sirven (34 falsas
-    # alarmas o más). Nicolás las dio por alertas marginales no reproducibles el 2026-11-30 (#1159, ficha v1.133);
-    # aquí se lleva esa decisión al audit, que tiene su propio registro. Test:
-    # tests/test_auto_audit_perdida_chillan_dia_s207.py.
-    ("NevadosDeChillan", "MODIS", "2026-11-13 12:55"):
-        "alerta marginal diurna de MIROVA (10,26 MW), la vía al 97 % de su umbral de contraste diurno; "
-        "diagnóstico en #1158, juzgada en #1159; aceptada en el issue #1162",
-    ("NevadosDeChillan", "MODIS", "2026-11-29 21:50"):
-        "alerta marginal diurna de MIROVA (3,46 MW), la vía al 88 % de su umbral de contraste diurno; "
-        "diagnóstico en #1158, juzgada en #1159; aceptada en el issue #1162",
-    # S208 (issue #1166): tercera pérdida MODIS diurna de Chillán. La sonda L1B pre-registrada (experiments/_s208_l1b_chillan/)
-    # reprodujo la vía en 26 de 26 pasadas y ninguna variante de insumo la recupera sin apagar alertas que MIROVA también
-    # ve. Nicolás la aceptó el 2026-12-02 en el chat de S208. Test: tests/test_auto_audit_perdida_chillan_dia_s208.py.
-    ("NevadosDeChillan", "MODIS", "2026-11-30 20:50"):
-        "alerta marginal diurna de MIROVA (8,17 MW), la vía al 77 % de su umbral de contraste diurno; "
-        "diagnóstico con L1B en #1166 y #1168; aceptada en el issue #1166",
-    # S216 (issues #1216 y #1232): cuarta pérdida MODIS diurna de Chillán, Aqua de día. Ningún píxel alertado: la celda
-    # vecina al cráter de las tres anteriores supera el umbral de NTI pero no el de ETI, y el .m exige los dos (con el
-    # gránulo Standard, en main desde el 2026-12-08, NTI 1,105 y ETI 0,919 del umbral; con el NRT, 1,060 y 0,882). Misma
-    # clase que la decisión 2 del acta S213 (experiments/_s214_chillan_dia/INFORME.md). Nicolás la aceptó el 2026-12-09
-    # (decisión 5 del bloque de arranque S216); la guardia la tiene juzgada en el mismo PR. Test:
-    # tests/test_juzgada_chillan_dia_s216.py.
-    ("NevadosDeChillan", "MODIS", "2026-12-06 21:20"):
-        "alerta marginal diurna de MIROVA (8,14 MW), la vía con NTI 1,105 y ETI 0,919 de su umbral (Standard); "
-        "diagnóstico en #1216; aceptada por Nicolás el 2026-12-09 (decisión 5 del bloque S216), cierra #1232",
-}
+# POR QUÉ: una alerta protegida de MIROVA que no publicamos y que Nicolás ya decidió no perseguir (por ejemplo, PCC
+# VIIRS 750 2026-10-10 05:54, el lacolito de Cordón Caulle, FN de VIIRS 750 publicado en VIIRS 375 en la misma pasada,
+# #865 y PR #881) reaparecía en cada audit (#915). La clave es exacta (volcán, sensor, minuto de clave_pasada): ninguna
+# otra pasada, ni otro sensor, ni otro día, queda aceptada. Se sigue informando, como aceptada, en `informado_aparte`.
+# Agregar una pasada es una decisión de Nicolás con su issue, no un ajuste del audit.
+# S217: el registro ya no se escribe aquí. Es la unión de las pasadas juzgadas de las vigilancias (un JSON por
+# vigilancia, scripts/perdidas_aceptadas.py), donde cada decisión lleva quién, cuándo, evidencia y `motivo_audit`. Hasta
+# S216 eran dos listas (aquí y en los JSON) y Chillán hubo que escribirlo dos veces (#1216, #1232); en S207 una anotación
+# llegó a la guardia y no aquí (#1162). Al unir, las dos daban las mismas 6 pasadas con el mismo VRP. Las pasadas que
+# antes vivían aquí, con su historia (S166 PCC, S197 Chaitén #1106, S207 Chillán #1162, S208 Chillán #1166, S216
+# Chillán #1216 y #1232): `git log -S PERDIDAS_ACEPTADAS -- scripts/auto_audit_weekly.py`.
+# Tests: tests/test_auto_audit_referencia_s166.py, tests/test_perdidas_aceptadas_fuente_unica_s217.py.
 # S210 (auditoría de Codex, R8FU-106 y R10FX-105; acta de la ronda 10, decisión 1). POR QUÉ el VRP aceptado: MIROVA
 # relee sus pasadas, y una pérdida aceptada con 1 MW que vuelve con 50 MW ya no es lo que se aceptó; con la clave sola
-# seguía «aparte» para siempre. Cada pérdida aceptada guarda el VRP de MIROVA que se aceptó (el de su decisión, que
-# cubre el máximo de sus filas en la referencia del 2026-12-03, medido por el verificador limpio de la ronda 10) y deja
-# de ser aparte si hoy supera ese valor. Una pérdida aceptada nueva sin su VRP hace fallar la prueba
+# seguía «aparte» para siempre. Cada pérdida aceptada guarda el VRP de MIROVA que se aceptó (`vrp_mirova_mw` de su
+# juzgada, el de su decisión, que cubre el máximo de sus filas) y deja de ser aparte si hoy supera ese valor. Prueba:
 # tests/test_r8fu106_juzgadas_caducan_s210.py.
-PERDIDAS_ACEPTADAS_VRP = {
-    ("PuyehueCordonCaulle", "VIIRS750", "2026-10-10 05:54"): 1.19,
-    ("Chaiten", "MODIS", "2026-11-19 02:30"): 1.07,
-    ("NevadosDeChillan", "MODIS", "2026-11-13 12:55"): 10.26,
-    ("NevadosDeChillan", "MODIS", "2026-11-29 21:50"): 3.46,
-    ("NevadosDeChillan", "MODIS", "2026-11-30 20:50"): 8.17,
-    ("NevadosDeChillan", "MODIS", "2026-12-06 21:20"): 8.14,   # S216: la fila de latest.php, no el 8,0 del OCR
-}
+PERDIDAS_ACEPTADAS, PERDIDAS_ACEPTADAS_VRP = pa.aceptadas()
 
 
 def perdida_aceptada_vigente(k, vrp_hoy) -> bool:

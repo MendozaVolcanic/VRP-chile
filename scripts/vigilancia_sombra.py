@@ -53,6 +53,7 @@ for _p in (ROOT, HERE):
         sys.path.insert(0, _p)
 import auto_audit_weekly as aa  # noqa: E402
 import clase_mirova as cm  # noqa: E402
+import perdidas_aceptadas as pa  # noqa: E402  S217
 
 SOMBRA = os.path.join(ROOT, "data", "experimental_v2")
 PERFIL_SOMBRA = "experimental"
@@ -87,7 +88,8 @@ COTAS_AB = {
 }
 # DECISIÓN de Nicolás (2026-10-19): las pasadas ya juzgadas se anotan en un archivo versionado, junto a la regla, y no
 # vuelven a disparar; sin eso una candidata sale todos los días hasta 120 días y cerrar su issue lo reabre.
-JUZGADAS = os.path.join(ROOT, "experiments", "_s151_prereg_fk_11", "sombra_pasadas_juzgadas.json")
+# S217: la ruta se declara en scripts/perdidas_aceptadas.py, que el audit semanal también lee (registro único).
+JUZGADAS = pa.JUZGADAS_SOMBRA_K
 
 
 def wilson(k, n, z=1.96):
