@@ -1633,7 +1633,10 @@ HITO_OCR_SUOMI_NPP = _hito_ocr_suomi_npp()
 # seguía «aparte» para siempre. Cada pérdida aceptada guarda el VRP de MIROVA que se aceptó (`vrp_mirova_mw` de su
 # juzgada, el de su decisión, que cubre el máximo de sus filas) y deja de ser aparte si hoy supera ese valor. Prueba:
 # tests/test_r8fu106_juzgadas_caducan_s210.py.
-PERDIDAS_ACEPTADAS, PERDIDAS_ACEPTADAS_VRP = pa.aceptadas()
+# S217 (verificador de #1269): esta línea corre al importar el módulo, y lo importan las tres vigilancias; por eso la
+# lectura nunca lanza. Lo que no puede aceptar (archivo ausente o ilegible, entrada mal escrita) no lo acepta, y una
+# pasada en dos archivos que discrepan se acepta con el VRP menor; cada caso deja un aviso que main() imprime.
+PERDIDAS_ACEPTADAS, PERDIDAS_ACEPTADAS_VRP, AVISOS_PERDIDAS_ACEPTADAS = pa.aceptadas_con_avisos()
 
 
 def perdida_aceptada_vigente(k, vrp_hoy) -> bool:
@@ -1744,6 +1747,9 @@ def linea_historial(out, cobertura_pct, gt_stale_dias):
 
 
 def main():
+    # S217: avisos del registro de pérdidas aceptadas (scripts/perdidas_aceptadas.py), visibles en el resumen de Actions.
+    for aviso in AVISOS_PERDIDAS_ACEPTADAS:
+        print(f"::warning::registro de pérdidas aceptadas: {aviso}", flush=True)
     today = datetime.now(timezone.utc).date()
     win = ((today - timedelta(days=WINDOW_DAYS)).isoformat(), today.isoformat())
     frontera = leer_frontera_k()

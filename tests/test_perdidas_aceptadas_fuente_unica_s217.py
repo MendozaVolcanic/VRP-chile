@@ -161,12 +161,98 @@ def test_cambiar_el_vrp_aceptado_llega_al_audit(copias):
     assert audit[CHILLAN] == vig[CHILLAN] == 5.0
 
 
-def test_una_entrada_mal_escrita_hace_caer_al_audit(copias):
-    """Igual que la vigilancia (leer_juzgadas): una aceptada que no calza con ninguna pasada no se ignora en silencio."""
+# ── Verificador de #1269 (gravedad 2). auto_audit_weekly llama a pa.aceptadas() AL IMPORTARSE y las tres vigilancias
+# lo importan: si el registro lanzara una excepción, una errata en un JSON apagaría el audit y las tres vigilancias a la
+# vez. El registro nunca lanza: lo que no puede aceptar con seguridad NO se acepta (vuelve a ser flag, lo conservador)
+# y deja un aviso que el audit imprime como ::warning:: en su corrida. La vigilancia dueña del archivo sigue cayendo
+# con su propio lector estricto (vigilancia_sombra.leer_juzgadas), que es su aviso de siempre.
+def _fila(volcano, sensor, fecha, vrp, motivo="x #1"):
+    return {"volcano": volcano, "sensor": sensor, "fecha_utc": fecha, "vrp_mirova_mw": vrp, "protegida": True,
+            "decision": "d", "quien": "q", "fecha_decision": "2026-12-10", "evidencia": "e", "motivo_audit": motivo}
+
+
+def _archivo(tmp_path, nombre, pasadas):
+    p = tmp_path / nombre
+    p.write_text(json.dumps({"pasadas": pasadas}, ensure_ascii=False), encoding="utf-8")
+    return str(p)
+
+
+PCC = ("PuyehueCordonCaulle", "VIIRS750", "2026-10-10 05:54")
+
+
+def test_una_entrada_mal_escrita_no_se_acepta_ni_hace_caer(copias):
+    """Una aceptada que no calza con ninguna pasada no se ignora en silencio, pero tampoco tumba a nadie."""
     modis = copias[pa.FUENTES.index(pa.JUZGADAS_GUARDIA_MODIS)]
 
     def mala(ps):
         ps[0]["fecha_utc"] = "2026-11-19T02:30"
     _editar(modis, mala)
-    with pytest.raises(ValueError):
-        pa.aceptadas(copias)
+    motivos, vrp, avisos = pa.aceptadas_con_avisos(copias)
+    assert ("Chaiten", "MODIS", "2026-11-19 02:30") not in vrp and len(vrp) == len(ACEPTADAS_S216) - 1
+    assert len(avisos) == 1 and "2026-11-19T02:30" in avisos[0]
+
+
+@pytest.mark.parametrize("campo,valor", [("sensor", "VIIRS"), ("vrp_mirova_mw", True), ("vrp_mirova_mw", "1.19"),
+                                         ("volcano", "")], ids=["sensor", "vrp_bool", "vrp_texto", "sin_volcan"])
+def test_campos_invalidos_no_se_aceptan(tmp_path, campo, valor):
+    f = _archivo(tmp_path, "a.json", [dict(_fila(*PCC, 1.19), **{campo: valor})])
+    motivos, vrp, avisos = pa.aceptadas_con_avisos([f])
+    assert vrp == {} and motivos == {} and len(avisos) == 1
+
+
+def test_duplicado_identico_se_acepta_una_vez_sin_aviso(tmp_path):
+    a = _archivo(tmp_path, "a.json", [_fila(*PCC, 1.19)])
+    b = _archivo(tmp_path, "b.json", [_fila(*PCC, 1.19)])
+    motivos, vrp, avisos = pa.aceptadas_con_avisos([a, b])
+    assert vrp == {PCC: 1.19} and motivos == {PCC: "x #1"} and avisos == []
+
+
+@pytest.mark.parametrize("orden", ["menor_primero", "mayor_primero"])
+def test_duplicado_que_discrepa_acepta_el_vrp_menor_y_avisa(tmp_path, orden):
+    """Lo conservador para el audit es el VRP aceptado MENOR: la pérdida vuelve a ser flag antes si MIROVA sube."""
+    filas = [_fila(*PCC, 1.19, "menor #1"), _fila(*PCC, 5.0, "mayor #2")]
+    if orden == "mayor_primero":
+        filas.reverse()
+    a = _archivo(tmp_path, "a.json", [filas[0]])
+    b = _archivo(tmp_path, "b.json", [filas[1]])
+    motivos, vrp, avisos = pa.aceptadas_con_avisos([a, b])
+    assert vrp == {PCC: 1.19} and motivos[PCC] == "menor #1"
+    assert len(avisos) == 1 and "dos veces" in avisos[0]
+
+
+def test_duplicado_con_motivo_distinto_avisa(tmp_path):
+    a = _archivo(tmp_path, "a.json", [_fila(*PCC, 1.19, "uno #1")])
+    b = _archivo(tmp_path, "b.json", [_fila(*PCC, 1.19, "otro #2")])
+    motivos, vrp, avisos = pa.aceptadas_con_avisos([a, b])
+    assert vrp == {PCC: 1.19} and motivos[PCC] == "uno #1" and len(avisos) == 1
+
+
+def test_archivo_ausente_no_aporta_nada_y_avisa(copias, tmp_path):
+    """Lo conservador: sin el archivo sus pérdidas vuelven a ser flag (más avisos, no menos) y nada se cae."""
+    falta = str(tmp_path / "no_existe.json")
+    rutas = [falta if r == copias[pa.FUENTES.index(pa.JUZGADAS_GUARDIA_MODIS)] else r for r in copias]
+    motivos, vrp, avisos = pa.aceptadas_con_avisos(rutas)
+    assert vrp == {PCC: 1.19}
+    assert len(avisos) == 1 and "no_existe.json" in avisos[0]
+
+
+def test_archivo_ilegible_no_aporta_nada_y_avisa(tmp_path):
+    malo = tmp_path / "malo.json"
+    malo.write_text("{ no es json", encoding="utf-8")
+    bueno = _archivo(tmp_path, "b.json", [_fila(*PCC, 1.19)])
+    motivos, vrp, avisos = pa.aceptadas_con_avisos([str(malo), bueno])
+    assert vrp == {PCC: 1.19} and len(avisos) == 1 and "malo.json" in avisos[0]
+
+
+def test_aceptadas_devuelve_lo_mismo_sin_los_avisos(tmp_path):
+    a = _archivo(tmp_path, "a.json", [_fila(*PCC, 1.19), dict(_fila(*PCC, 1.19), sensor="X")])
+    assert pa.aceptadas([a]) == pa.aceptadas_con_avisos([a])[:2]
+
+
+def test_el_audit_usa_la_lectura_que_no_cae_e_imprime_los_avisos():
+    assert aw.AVISOS_PERDIDAS_ACEPTADAS == []   # hoy los archivos reales no dejan avisos
+    fuente = (ROOT / "scripts" / "auto_audit_weekly.py").read_text(encoding="utf-8")
+    assert re.search(r"^PERDIDAS_ACEPTADAS, PERDIDAS_ACEPTADAS_VRP, AVISOS_PERDIDAS_ACEPTADAS = "
+                     r"pa\.aceptadas_con_avisos\(\)$", fuente, re.M)
+    cuerpo_main = fuente[fuente.index("\ndef main():"):]
+    assert "AVISOS_PERDIDAS_ACEPTADAS" in cuerpo_main and "::warning::" in cuerpo_main

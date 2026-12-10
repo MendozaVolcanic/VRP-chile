@@ -16,9 +16,19 @@ unión eran las mismas 6 pasadas que el audit tenía escritas a mano, con el mis
 
 Cada pasada lleva `vrp_mirova_mw` (el VRP de MIROVA que se aceptó; si MIROVA lo relee con más, deja de valer: R8FU-106)
 y, para el issue del audit, `motivo_audit` (si falta, el motivo se arma con decision, quien, fecha_decision y evidencia).
-El formato estricto de volcán y sensor lo exige además `vigilancia_sombra.leer_juzgadas`, que corre cada día; aquí se
-exige lo que el audit necesita para no aceptar en silencio una pasada mal escrita. Prueba:
-tests/test_perdidas_aceptadas_fuente_unica_s217.py.
+
+NUNCA LANZA (verificador de #1269). auto_audit_weekly lee este registro AL IMPORTARSE y las tres vigilancias lo importan:
+una excepción aquí apagaría el audit y las tres vigilancias a la vez por una errata en un JSON. Lo que no se puede aceptar
+con seguridad NO se acepta (vuelve a ser flag del audit: más avisos, no menos) y queda en la lista de avisos, que el
+audit imprime como ::warning:: en su corrida:
+  - archivo ausente o ilegible: no aporta ninguna pasada;
+  - entrada mal escrita (volcán vacío, sensor fuera de SENSORES, fecha que no es 'YYYY-MM-DD HH:MM', VRP no numérico):
+    no se acepta;
+  - pasada en dos archivos: si las dos entradas dicen lo mismo (VRP y motivo), se acepta una vez y sin aviso; si
+    discrepan, se acepta el VRP MENOR (lo conservador: la pérdida vuelve a ser flag antes si MIROVA sube) y se avisa.
+La vigilancia dueña de cada archivo sigue leyéndolo con su lector estricto (`vigilancia_sombra.leer_juzgadas`), que cae
+ante una entrada mal escrita y abre el issue «el script falló»: ese es el aviso fuerte, acotado a una vigilancia.
+Prueba: tests/test_perdidas_aceptadas_fuente_unica_s217.py.
 
 Sin dependencias del resto de scripts/: lo importan auto_audit_weekly y las vigilancias, que se importan entre sí.
 """
@@ -40,27 +50,50 @@ def _motivo(p):
     return f"{p.get('decision')} ({p.get('quien')}, {p.get('fecha_decision')}); {p.get('evidencia')}"
 
 
-def aceptadas(rutas=FUENTES):
-    """({clave: motivo}, {clave: vrp aceptado}) de la unión de las pasadas juzgadas; clave (volcán, sensor, minuto).
+def _valida(p):
+    v = p.get("vrp_mirova_mw") if isinstance(p, dict) else None
+    return (isinstance(p, dict) and isinstance(p.get("volcano"), str) and bool(p.get("volcano"))
+            and p.get("sensor") in SENSORES
+            and isinstance(p.get("fecha_utc"), str)
+            and re.fullmatch(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}", p["fecha_utc"]) is not None
+            and not isinstance(v, bool) and isinstance(v, (int, float)))
 
-    Archivo ausente = ninguna pasada (como `vigilancia_sombra.leer_juzgadas`: el audit ve entonces MÁS flags, no menos).
-    Entrada mal escrita o pasada en dos archivos = ValueError."""
-    motivos, vrp = {}, {}
+
+def aceptadas_con_avisos(rutas=FUENTES):
+    """({clave: motivo}, {clave: vrp aceptado}, [avisos]) de la unión de las pasadas juzgadas; clave (volcán, sensor,
+    minuto). Nunca lanza: ver el docstring del módulo."""
+    motivos, vrp, avisos = {}, {}, []
     for ruta in rutas:
         if not os.path.exists(ruta):
+            avisos.append(f"{ruta} no existe: sus pérdidas aceptadas no se aplican (vuelven a ser flag)")
             continue
-        with open(ruta, encoding="utf-8") as fh:
-            d = json.load(fh)
-        for p in d["pasadas"]:
-            v = p.get("vrp_mirova_mw")
-            if (not p.get("volcano") or p.get("sensor") not in SENSORES
-                    or not re.fullmatch(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}", p.get("fecha_utc") or "")
-                    or isinstance(v, bool) or not isinstance(v, (int, float))):
-                raise ValueError(f"pérdida aceptada inválida en {ruta}: {p!r}; se espera volcano, sensor de {SENSORES}, "
-                                 "fecha_utc 'YYYY-MM-DD HH:MM' y vrp_mirova_mw numérico")
-            k = (p["volcano"], p["sensor"], p["fecha_utc"])
+        try:
+            with open(ruta, encoding="utf-8") as fh:
+                pasadas = json.load(fh)["pasadas"]
+            if not isinstance(pasadas, list):
+                raise TypeError("'pasadas' no es una lista")
+        except (OSError, ValueError, KeyError, TypeError) as e:
+            avisos.append(f"{ruta} ilegible ({type(e).__name__}: {e}): sus pérdidas aceptadas no se aplican")
+            continue
+        for p in pasadas:
+            if not _valida(p):
+                avisos.append(f"entrada inválida en {ruta}, no se acepta: {p!r}; se espera volcano, sensor de "
+                              f"{SENSORES}, fecha_utc 'YYYY-MM-DD HH:MM' y vrp_mirova_mw numérico")
+                continue
+            k, m, v = (p["volcano"], p["sensor"], p["fecha_utc"]), _motivo(p), float(p["vrp_mirova_mw"])
             if k in vrp:
-                raise ValueError(f"pérdida aceptada {k} anotada dos veces (otra vez en {ruta}): va en un solo archivo")
-            motivos[k], vrp[k] = _motivo(p), float(v)
-    return motivos, vrp
+                if abs(vrp[k] - v) <= 1e-9 and motivos[k] == m:
+                    continue   # la misma decisión anotada dos veces: se acepta una vez
+                avisos.append(f"pérdida aceptada {k} anotada dos veces con VRP o motivo distintos (otra vez en {ruta}, "
+                              f"{v} MW contra {vrp[k]} MW): se acepta el VRP menor; dejar una sola entrada")
+                if v < vrp[k]:
+                    motivos[k], vrp[k] = m, v
+                continue
+            motivos[k], vrp[k] = m, v
+    return motivos, vrp, avisos
 
+
+def aceptadas(rutas=FUENTES):
+    """({clave: motivo}, {clave: vrp aceptado}): `aceptadas_con_avisos` sin los avisos."""
+    motivos, vrp, _ = aceptadas_con_avisos(rutas)
+    return motivos, vrp
