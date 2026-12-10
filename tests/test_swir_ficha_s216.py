@@ -28,5 +28,5 @@ def test_detalle_de_los_dos_pisos():
     b = t[t.index("## Piso B"):]
     assert "Massimetti" in a and "Ec. 1" in a and "D-A1" in a
     assert "Layana" in b and "Ec. 10" in b and "no es mirova" in b.lower() and "Planck" in b
-    assert "—" not in t and "–" not in t
+    assert "\u2014" not in t and "\u2013" not in t
     assert not re.search(r"[A-Z]:[\\/]", t), "rutas locales en un documento publicado"
