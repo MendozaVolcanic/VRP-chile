@@ -1,7 +1,8 @@
 name: Sombra codigo MIROVA (vias V750, V375 y MODIS, 11 Tier A)
 
 # S217 (issues #1266 y #1267): cron-job.org despacha esta sombra cada dia (workflow_dispatch, sin parametros) y
-# nrt-monitor.yml cuenta ese despacho como la corrida diaria solo si su titulo es el `name` de arriba
+# nrt-monitor.yml cuenta ese despacho como la corrida diaria solo si su titulo es el `name` de arriba (que lee con
+# getWorkflow)
 # (esCorridaDiaria en scripts/nrt_monitor_decision.js). Un despacho parcial (volcan, medir o fechas) no prueba la
 # corrida diaria completa y lleva otro titulo. Si cambias el `name`, cambia tambien el ultimo texto de aqui; si agregas
 # un input, marcalo aqui. Prueba: tests/test_monitor_despacho_externo_s217.py.

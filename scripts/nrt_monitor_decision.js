@@ -62,17 +62,19 @@ function decidir(runs, ahoraMs, maxHoras) {
 // (workflow_dispatch; sombra-34 a las 11:00 y sombra-codigo-mirova a las 11:40 UTC, bloque S217) porque el cron de
 // GitHub las entregaba hasta 15 h tarde. Contando solo `schedule`, la alerta quedaba abierta con la sombra verde. Ahora
 // cuenta la corrida DIARIA (esCorridaDiaria): `schedule`, o `workflow_dispatch` cuyo titulo (display_title) es el
-// nombre del workflow (name). Cada sombra le pone otro titulo a la corrida parcial con `run-name`; un despacho sin
-// esos dos campos, o de otro evento (push, workflow_run...), no cuenta. Si alguien cambia el `name` sin el `run-name`,
-// los despachos dejan de contar y la alerta se ve: nunca un verde falso. Prueba:
-// tests/test_monitor_despacho_externo_s217.py.
+// nombre del workflow. Cada sombra le pone otro titulo a la corrida parcial con `run-name`. OJO: con `run-name`, el
+// campo `name` de la corrida en la API es tambien su titulo (medido en el despacho parcial 48556327583 de la rama
+// s217-monitor), no el del workflow; por eso nrt-monitor.yml lee el nombre con getWorkflow y se lo pega a cada corrida
+// como `nombre_workflow`. Un despacho sin esos dos campos, o de otro evento (push, workflow_run...), no cuenta. Si
+// alguien cambia el `name` sin el `run-name`, los despachos dejan de contar y la alerta se ve: nunca un verde falso.
+// Prueba: tests/test_monitor_despacho_externo_s217.py.
 const SOMBRA_DESDE = '2026-11-03T15:00:00Z';
 
 function esCorridaDiaria(r) {
   if (!r) return false;
   if (r.event === 'schedule') return true;
-  return r.event === 'workflow_dispatch' && typeof r.name === 'string' && r.name !== '' &&
-    r.display_title === r.name;
+  return r.event === 'workflow_dispatch' && typeof r.nombre_workflow === 'string' && r.nombre_workflow !== '' &&
+    r.display_title === r.nombre_workflow;
 }
 
 function decidirSombra(runs, ahoraMs, desde = SOMBRA_DESDE, maxHoras = 26, horasPendiente = 6) {

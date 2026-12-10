@@ -10,9 +10,14 @@ ignorarla, y el día que la sombra de verdad deje de correr nadie lo verá.
 
 La razón por la que no contaba el despacho sigue en pie: uno a mano con un volcán, `medir` o fechas no prueba que la
 corrida diaria completa salió. Por eso cada sombra pone, con `run-name`, otro título a la corrida parcial, y la regla
-cuenta un despacho sólo si su título (`display_title`) es igual al nombre del workflow (`name`): la corrida completa,
-la despache cron-job.org o una persona sin parámetros. Si alguien cambia el nombre sin el `run-name`, los despachos
+cuenta un despacho sólo si su título (`display_title`) es igual al nombre del workflow: la corrida completa, la
+despache cron-job.org o una persona sin parámetros. Si alguien cambia el nombre sin el `run-name`, los despachos
 dejan de contar y la alarma se ve (nunca un verde falso).
+
+Medido en GitHub (despacho parcial 48556327583 desde la rama s217-monitor, cancelado al nacer): con `run-name`, el
+campo `name` de la corrida es TAMBIÉN su título, no el del workflow. Comparar `display_title` con `name` contaba el
+despacho parcial. Por eso nrt-monitor.yml lee el nombre con getWorkflow y lo pega a cada corrida como
+`nombre_workflow`; las corridas de estas pruebas traen `name` igual al título, como las reales.
 
 Las dos preguntas del instrumento: si la regla contara sólo `schedule`, test_despacho_completo_verde_da_ok falla
 (línea base roja del 2026-12-10); si contara cualquier despacho, test_despacho_parcial_no_cuenta falla.
@@ -49,8 +54,10 @@ def ausencia(runs, ahora, alta=None):
 
 
 def corrida(creada, conclusion, evento="workflow_dispatch", estado="completed", nombre=NOMBRE_34, titulo=None):
-    return {"created_at": creada, "conclusion": conclusion, "event": evento, "status": estado, "name": nombre,
-            "display_title": nombre if titulo is None else titulo, "html_url": "https://x/" + creada}
+    titulo = nombre if titulo is None else titulo
+    # `name` de la API es el título de la corrida (medido); el nombre del workflow lo pega el monitor
+    return {"created_at": creada, "conclusion": conclusion, "event": evento, "status": estado, "name": titulo,
+            "display_title": titulo, "nombre_workflow": nombre, "html_url": "https://x/" + creada}
 
 
 PARCIAL = "Sombra de los 34 PARCIAL (despacho con volcan, medir o fechas: no cuenta como la corrida diaria)"
@@ -77,8 +84,9 @@ def test_despacho_parcial_no_cuenta():
 
 
 def test_despacho_sin_titulo_o_sin_nombre_no_cuenta():
-    """Sin los dos campos no se sabe si fue completo: no cuenta (la alarma se ve, nunca un verde falso)."""
-    for falta in ("name", "display_title"):
+    """Sin los dos campos no se sabe si fue completo: no cuenta (la alarma se ve, nunca un verde falso). El `name` de
+    la corrida no sirve de reemplazo: con run-name es el título."""
+    for falta in ("nombre_workflow", "display_title"):
         r = corrida("2026-12-10T11:01:18Z", "success")
         del r[falta]
         assert sombra([r], "2026-12-10T13:05:00Z")["accion"] == "alerta", falta
@@ -86,7 +94,7 @@ def test_despacho_sin_titulo_o_sin_nombre_no_cuenta():
     assert sombra([r], "2026-12-10T13:05:00Z")["accion"] == "alerta"
     # sin ninguno de los dos (como las corridas de las pruebas S169 y S172): tampoco
     r = corrida("2026-12-10T11:01:18Z", "success")
-    del r["name"], r["display_title"]
+    del r["nombre_workflow"], r["display_title"]
     assert sombra([r], "2026-12-10T13:05:00Z")["accion"] == "alerta"
 
 
@@ -180,3 +188,25 @@ def test_los_issues_de_las_sombras_nombran_al_disparador_externo():
         s = next(x for x in scripts if clave in x)
         assert "cron-job.org" in s, clave
         assert "no entrego el evento `schedule`?" not in s and "no entrego el evento `schedule`, o" not in s, clave
+
+
+def test_el_monitor_pega_el_nombre_del_workflow_antes_de_decidir():
+    """Sin `nombre_workflow` ningún despacho cuenta y la falsa alarma vuelve: cada paso lo lee con getWorkflow y lo pega
+    a cada corrida antes de llamar a la decisión."""
+    pasos = yaml.safe_load(MONITOR.read_text(encoding="utf-8"))["jobs"]["check"]["steps"]
+    scripts = [str((p.get("with") or {}).get("script", "")) for p in pasos]
+    for clave in ("decidirSombra(", "decidirAusencia("):
+        s = next(x for x in scripts if clave in x)
+        i_get, i_map, i_dec = s.find("getWorkflow("), s.find("nombre_workflow:"), s.find(clave)
+        assert -1 < i_get < i_map < i_dec, (clave, i_get, i_map, i_dec)
+        assert re.search(r"\.map\(r => \(\{ \.\.\.r, nombre_workflow: (nombreWf|wf\.name) \}\)\)", s), clave
+
+
+def test_la_corrida_parcial_real_no_cuenta():
+    """La corrida 48556327583 tal como la devolvió la API (name y display_title iguales, los dos el título parcial)."""
+    titulo = "Sombra codigo MIROVA PARCIAL (despacho con volcan, medir o fechas: no cuenta como la corrida diaria)"
+    r = {"created_at": "2026-12-10T13:20:00Z", "conclusion": "success", "event": "workflow_dispatch",
+         "status": "completed", "name": titulo, "display_title": titulo, "nombre_workflow": NOMBRE_11}
+    assert sombra([r], "2026-12-10T14:00:00Z")["accion"] == "alerta"
+    r["display_title"] = r["name"] = NOMBRE_11
+    assert sombra([r], "2026-12-10T14:00:00Z")["accion"] == "ok"

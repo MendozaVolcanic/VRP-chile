@@ -153,8 +153,13 @@ jobs:
             const { owner, repo } = context.repo;
             let runs;
             try {
-              runs = (await github.rest.actions.listWorkflowRuns({
-                owner, repo, workflow_id: 'sombra-codigo-mirova.yml', per_page: 30 })).data.workflow_runs || [];
+              // S217: el nombre del workflow sale de getWorkflow (con run-name, el `name` de cada corrida es su titulo);
+              // esCorridaDiaria cuenta un despacho solo si su titulo es ese nombre (no uno parcial).
+              const nombreWf = (await github.rest.actions.getWorkflow({
+                owner, repo, workflow_id: 'sombra-codigo-mirova.yml' })).data.name;
+              runs = ((await github.rest.actions.listWorkflowRuns({
+                owner, repo, workflow_id: 'sombra-codigo-mirova.yml', per_page: 30 })).data.workflow_runs || [])
+                .map(r => ({ ...r, nombre_workflow: nombreWf }));
             } catch (e) {
               // Sin dato no es verde: ni se alerta ni se cierra, y el job queda rojo.
               core.setFailed(`no pude leer las corridas de la sombra: ${e.message}`);
@@ -225,9 +230,12 @@ jobs:
             for (const v of VIGILADOS) {
               let runs, alta;
               try {
-                alta = (await github.rest.actions.getWorkflow({ owner, repo, workflow_id: v.wf })).data.created_at;
-                runs = (await github.rest.actions.listWorkflowRuns({
-                  owner, repo, workflow_id: v.wf, per_page: 30 })).data.workflow_runs || [];
+                const wf = (await github.rest.actions.getWorkflow({ owner, repo, workflow_id: v.wf })).data;
+                alta = wf.created_at;
+                // S217: el nombre del workflow para esCorridaDiaria (con run-name, el `name` de la corrida es su titulo)
+                runs = ((await github.rest.actions.listWorkflowRuns({
+                  owner, repo, workflow_id: v.wf, per_page: 30 })).data.workflow_runs || [])
+                  .map(r => ({ ...r, nombre_workflow: wf.name }));
               } catch (e) {
                 // Sin dato no es verde: ni se alerta ni se cierra, y el job queda rojo al final.
                 sinDato.push(`${v.wf}: ${e.message}`);
