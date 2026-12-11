@@ -9,7 +9,7 @@ vía corrige. Hasta S180 no la recortaba sólo por casualidad: los píxeles de l
 recálculo daba 0 y el guard S96 («el núcleo nunca borra una detección») devolvía el cúmulo (Chillán
 2026-11-11 06:54 UTC, NOAA-20: 26 píxeles, 31,889 MW, núcleo 0). Si el pipeline empezara a escribir la VRP
 por píxel o `f5_core_vrp_mw` en la vía, el tablero habría pasado a recortarla sin aviso. Decisión de
-Nicolás, 2026-11-11: «Sí, exímela».
+Nicolás, 2026-11-11: eximir la vía del Núcleo F5'.
 
 QUÉ VIGILA. En las tres vistas vivas (index, mosaico, diario), con las funciones extraídas del HTML y
 ejecutadas en node con `frontend/cambio_detector.js` cargado (quien lee la marca, A102):

@@ -5,7 +5,7 @@
 **Objetivo:** una pestaña nueva en `frontend/comparacion.html` que muestre, por sensor, volcán y noche, cuánto se parecen a
 MIROVA la vía «código MIROVA» y K, con datos que se refrescan solos una vez al día.
 
-**Aprobado por Nicolás el 2026-11-14** («Sí, con refresco diario»: pestaña de `comparacion.html`, refresco diario y la
+**Aprobado por Nicolás el 2026-11-14** (con refresco diario: pestaña de `comparacion.html`, refresco diario y la
 franja por noche incluida). Propuesta y medida: `experiments/_s183_comparacion/PROPUESTA.md`.
 
 **Arquitectura:** `scripts/comparacion_via_k.py` evalúa con el predicado del tablero (node, `scripts/banco_paridad.py`)

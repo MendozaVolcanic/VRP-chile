@@ -150,7 +150,7 @@ En este caso las 3 fuentes que confirman deriva S26→S71 correcta son:
 2. MIROVA NRT CONS+OCR cross-check.
 3. Análisis geográfico Salar Atacama (record-level).
 
-**Si Nicolás había generado alarma sobre Lascar regression desde la "regresión -9.3pp", podríamos haber implementado una "fix" que revertía S40 y rompía Lascar irremediablemente**. La investigación sistemática multi-fuente es el guard-rail.
+**Si se hubiera dado la alarma de regresión en Lascar a partir de la "regresión -9.3pp", podríamos haber implementado una "fix" que revertía S40 y rompía Lascar irremediablemente**. La investigación sistemática multi-fuente es el guard-rail.
 
 ## 5. Plan ejecutivo S73 (post-cierre S72)
 

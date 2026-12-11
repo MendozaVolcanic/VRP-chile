@@ -177,3 +177,16 @@ jobs:
           if [ -s /tmp/sin_aviso.txt ]; then
             abrir "Guardia K de $ETIQUETA: protegida sin publicar" "$(printf 'Estas alertas protegidas de MIROVA en %s (1 MW o mas) no estan en el tablero: produccion (la via codigo MIROVA) no las publica o no tiene record de la pasada, y ningun disparador de la regla las cubre (la guardia K no tiene la pasada o tampoco la publica, o la pasada es anterior al encendido):\n\n%s\n\nEs un AVISO, no una candidata a reversion: si K tampoco la publica, la perdida no dice nada de K contra la via (auditoria Codex ronda 2, F11-101 y F9-101; Cierre I, C1-101). Confirmar la alerta en la cabecera de la imagen de MIROVA y llevarla a Nicolas. Una vez decidida, anotar la pasada en %s para que deje de avisar.\nDetalle: %s (protegidas_sin_publicar_sin_aviso).' "$ETIQUETA" "$(cat /tmp/sin_aviso.txt)" "$JUZGADAS" "$LATEST")"
           fi
+          # S219 (decision 11 del bloque S219, Nicolas, 2026-12-11): una pasada juzgada mal escrita (volcan, sensor o fecha
+          # invalidos, VRP no valido, sin protegida, o anotada dos veces con decisiones distintas) ya no tumba el script:
+          # se salta y NO se acepta (esa pasada vuelve a poder disparar). Para que no se pierda, abre su propio issue con
+          # cualquier veredicto. Antes el script caia y abria «el script fallo», con la vigilancia ciega en todos los volcanes.
+          python - <<'PY' > /tmp/saltadas.txt
+          import json, os
+          d = json.load(open(os.environ["LATEST"], encoding="utf-8"))
+          for a in d.get("juzgadas_saltadas", []):
+              print(f"- {a}")
+          PY
+          if [ -s /tmp/saltadas.txt ]; then
+            abrir "Guardia K de $ETIQUETA: juzgada mal escrita" "$(printf 'Estas entradas de %s estan mal escritas y la vigilancia de %s las salto:\n\n%s\n\nNO se aceptan: esas pasadas vuelven a poder disparar (lado seguro). Las demas juzgadas se leyeron y la vigilancia corrio entera. Corregir o borrar cada entrada (una sola anotacion por pasada) para que la decision vuelva a valer. El archivo es el mismo para VIIRS 375 y 750: la misma entrada puede aparecer en los dos issues.\nDetalle: %s (juzgadas_saltadas).' "$JUZGADAS" "$ETIQUETA" "$(cat /tmp/saltadas.txt)" "$LATEST")"
+          fi

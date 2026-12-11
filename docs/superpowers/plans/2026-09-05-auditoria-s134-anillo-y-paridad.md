@@ -91,7 +91,7 @@ anillo no explica la brecha.
 **Fuente:** `mirova-tif-archive` en GitHub (18.758 capturas indexadas en `index.csv` con
 `acquisition_utc`, `sensor`, `tif_path`, `kmz_path`). **Consultar por el `index.csv` del
 remote, nunca listando el directorio**: la API de contenidos corta en 1000 archivos sin avisar
-(costó un falso «los TIF pararon en julio» en S133). No clonar el repo (Nicolás: los TIF no se
+(costó un falso «los TIF pararon en julio» en S133). No clonar el repo (decisión de Nicolás: los TIF no se
 bajan al PC); bajar sólo los TIF de las pasadas elegidas a `experiments/_s134_audit/tif/`.
 
 **Muestra:** 30 pasadas VIIRS375 nocturnas con alerta MIROVA, 10 de cada régimen: focal

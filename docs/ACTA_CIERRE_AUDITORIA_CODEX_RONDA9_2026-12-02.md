@@ -28,7 +28,7 @@ vigilancia por plataforma y los workflows `nrt*.yml`, `sombra-34.yml` y `barrido
 | Insumo | 6.312 gránulos L1B que CMR tenía del 2026-11-01 al 2026-12-02 para los 11 Tier A (`D:\codex-vrp\_salida\ronda9\_insumos\W\`) |
 | Registro | 613 filas (14 del frente W-r9), `D:\codex-vrp\_salida\ronda9\hallazgos_verificados.csv` (fuera del repo) |
 | Veredicto | `D:\codex-vrp\_salida\ronda9\fw_r9_verificacion\VEREDICTO.md`: 12 CONFIRMADO, 1 EN PARTE, 0 REFUTADO, 1 hallazgo propio |
-| Decisión de lanzarla | Nicolás, 2026-12-02: «continua tambien con codex» |
+| Decisión de lanzarla | Nicolás, 2026-12-02: continuar también con Codex |
 
 ## Conteo (gravedad del verificador)
 

@@ -1,7 +1,7 @@
 # Acta de la auditoría externa con Codex, ronda 15
 
-**Aprobada por Nicolás el 2026-12-11 con todas las recomendaciones** (antes: «PROPUESTA, no aprobada: espera el sí de
-Nicolás»). Su respuesta, textual: «Sí, apruebo». Escrita por S218 el 2026-12-10 a partir del pase ciego y la
+**Aprobada por Nicolás el 2026-12-11 con todas las recomendaciones** (antes: propuesta no aprobada, a la espera de su
+sí). Escrita por S218 el 2026-12-10 a partir del pase ciego y la
 confrontación de Codex del frente AC y del veredicto de su verificador Claude de contexto limpio. Como las rondas 10 a
 14, la ronda 15 tuvo un solo frente y no hizo cierre informado aparte: esta acta lo reemplaza. Nicolás decide cada fila de
 la tabla «Acta»; hasta su sí, los hallazgos vigentes de esta ronda figuran como VIGENTES en

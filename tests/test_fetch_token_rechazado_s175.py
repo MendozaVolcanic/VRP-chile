@@ -263,7 +263,7 @@ def test_una_corrida_nueva_olvida_las_descargas_de_la_anterior(red, tmp_path):
 
 
 def test_401_tras_dias_ya_bajados_queda_como_falla_y_la_corrida_siguiente_sale_roja(red, tmp_path):
-    """S210 (regla del 401, decidida por Nicolás el 2026-12-03, «Sí, cámbiala»). Antes esta prueba se llamaba
+    """S210 (regla del 401, decidida por Nicolás el 2026-12-03). Antes esta prueba se llamaba
     test_control_401_tras_dias_ya_bajados_sigue_en_rojo y exigía que un 401 tras días ya bajados abortara la corrida
     («un 401 es un rechazo explícito y un token puede vencer a mitad de corrida»). El 2026-12-03 a las 08:10 UTC un 401
     pasajero de LANCE, con el token sano (el mismo archivo bajó a las 07:14 y todo volvió a verde a las 09:10), botó la

@@ -1,9 +1,9 @@
 # Diseño S106 — Ancla espacial honesta (unifica D11-posición + bug final_hotspot + gate frontend)
 
 **Estado**: DISEÑO — pendiente OK Nicolás (A45) para implementación flag-OFF + A/B.
-**Origen**: refutación del fondo-local-NTI (design 2026-06-10 §15-16) + pregunta de
-Nicolás "¿nos estamos alejando de MIROVA?" + auditoría papers/código/CSV S106.
-**Principio rector (Nicolás)**: probemos todo lo que sea necesario; algoritmo sobre
+**Origen**: refutación del fondo-local-NTI (design 2026-06-10 §15-16) + pedido de
+Nicolás (revisar si nos alejamos de MIROVA) + auditoría papers/código/CSV S106.
+**Principio rector (decisión de Nicolás)**: probar todo lo que sea necesario; algoritmo sobre
 display (A72); 1 algoritmo uniforme, no per-volcán.
 
 ## 1. El replanteo (por qué este frente reemplaza al anterior)
@@ -224,7 +224,7 @@ reporta sus FPs análogos "typically <5 MW" porque no suma blobs.
 **Candidato que queda en pie (uniformidad, NO gate nuevo — A55-safe)**: portar a MODIS
 (y V750) la magnitud contextual keep-peak que VIIRS375 YA usa operacionalmente desde
 S100 (`enable_test1_contextual_filter` + keep_peak — curó Tupun 18.9×). Es el mismo
-algoritmo uniforme (principio Nicolás "MIROVA = 1 algoritmo"), cierra la asimetría
+algoritmo uniforme (principio de Nicolás: MIROVA = 1 algoritmo), cierra la asimetría
 documentada (AUDIT_S105 eje 2, S102§2) y ataca la raíz: la suma del blob marginal,
 no la detección. Requiere diseño de detalle (el ctxpeak V375 filtra píxeles Test1;
 acá el blob es first-pass) + A/B con criterio pre-registrado.
@@ -273,7 +273,7 @@ Lastarria NW conservado). Brazo B descartado formalmente (Villarrica 884/Llaima 
 — el pico NTI cae en ruido/lago en noches débiles; discriminador Lastarria 46% NW
 insuficiente).
 
-## 9. PROMOCIÓN S106 (OK Nicolás "confirmo... continua con todo")
+## 9. PROMOCIÓN S106 (aprobada por Nicolás)
 
 - **Flip**: `enable_honest_anchor: true` (modo vent) en mirova_equivalent.yaml — NRT
   produce anclas honestas desde el merge. Espejos MODIS/V750 implementados con flags

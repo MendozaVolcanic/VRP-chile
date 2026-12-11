@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""S196 (P10 de docs/PLAN_EXPERIMENTAL_MEJORAS_S196.md; decisión D-B de Nicolás del 2026-11-23, «lo que recomiendas»):
+"""S196 (P10 de docs/PLAN_EXPERIMENTAL_MEJORAS_S196.md; decisión D-B de Nicolás del 2026-11-23, la recomendada):
 retiro de la sombra C0.
 
 EL FENÓMENO (del sistema). La sombra C0 (perfil `experimental`, data/experimental_v2/) guardaba lo que veía el detector

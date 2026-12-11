@@ -8,7 +8,7 @@
 > su fila acá **en la misma sesión** — la regla de arriba es vieja, lo que falló es cumplirla.
 >
 > **S133**: volvió a fallar. Los seis docs de `s133/` y los dos de `s132/` se agregaron sólo
-> cuando Nicolás preguntó si se había cruzado contra los propios documentos del proyecto.
+> al revisar, a pedido de Nicolás, si se había cruzado contra los propios documentos del proyecto.
 > Escribir el doc y no indexarlo es la forma habitual del olvido: el doc existe, pero para
 > una sesión fría no existe.
 
@@ -139,7 +139,7 @@
 | Doc | Qué es o qué concluye | Sesión |
 |---|---|---|
 | audit_s150/meta/ (carpeta) | Meta-auditoría de las auditorías pasadas: cuatro auditores (pendientes, números, vara retroactiva, propagación) y dos verificadores con contexto limpio (datos y documentos). Fuente del plan del loop autónomo | S150 |
-| S151_CRITERIO_CLASE_MIROVA.md | Qué es una alerta protegida: alerta de MIROVA con VRP de la pasada de 1 MW o más, recalculado, nunca leído de la columna `Clasificacion Mirova` (que escribe el scraper). Operacionaliza el «de Bajo para arriba» de Nicolás con el banner de MIROVA (no con el paper). (⚠️ **S160** (hallazgo 283, `experiments/_s160_audit/v4/INFORME.md` §3): el 439 y el 992 son de la unión del 2026-10-14, donde se reproducen exactos; sobre la de main `d516b9d8c` dan 478 y 1.055 por corpus vivo, A90; marca S160 del criterio en `docs/MISSION.md`.) Lectura A por defecto (439 pasadas); la lectura B (992, a cualquier distancia) es la decisión pendiente D-4, issue #782 (⚠️ **S157**: D-4 ya está decidida, lectura A, Nicolás el 2026-10-14, issue #782 cerrado; glosario de `CLAUDE.md`, «Recall»); el loop evalúa con las dos. PR #780 | S151 |
+| S151_CRITERIO_CLASE_MIROVA.md | Qué es una alerta protegida: alerta de MIROVA con VRP de la pasada de 1 MW o más, recalculado, nunca leído de la columna `Clasificacion Mirova` (que escribe el scraper). Operacionaliza el criterio de Nicolás (alertas de clase Bajo para arriba) con el banner de MIROVA (no con el paper). (⚠️ **S160** (hallazgo 283, `experiments/_s160_audit/v4/INFORME.md` §3): el 439 y el 992 son de la unión del 2026-10-14, donde se reproducen exactos; sobre la de main `d516b9d8c` dan 478 y 1.055 por corpus vivo, A90; marca S160 del criterio en `docs/MISSION.md`.) Lectura A por defecto (439 pasadas); la lectura B (992, a cualquier distancia) es la decisión pendiente D-4, issue #782 (⚠️ **S157**: D-4 ya está decidida, lectura A, Nicolás el 2026-10-14, issue #782 cerrado; glosario de `CLAUDE.md`, «Recall»); el loop evalúa con las dos. PR #780 | S151 |
 | S150_RESULTADO_MESES.md | La conectiva `max` y la banda 22 mes a mes, marzo a agosto; verificado con contexto limpio. En MODIS, con banda 22, Láscar separa alertas de negativos | S150 |
 | S150_IMAGENES_SNPP.md | Las cinco «alertas fuertes» de Suomi NPP que `max` perdía son filas del OCR con la distancia y la clase de otra pasada (el VRP sí es suyo) | S150 |
 | S150_ALERTAS_DEBILES_MAX.md | Las alertas de MIROVA que `max` pierde y por qué. **Sin verificador con contexto limpio**: orienta, no decide | S150 |

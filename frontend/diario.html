@@ -353,7 +353,7 @@ function _havKm(lat1, lon1, lat2, lon2) {
 }
 
 function f5CoreMagnitude(r, innerKm) {
-  // S180 (Nicolás, 2026-11-11: «Sí, exímela»): la vía «código MIROVA» es el detector de MIROVA y suma todos
+  // S180 (decisión de Nicolás, 2026-11-11: eximir la vía del núcleo F5): la vía «código MIROVA» es el detector de MIROVA y suma todos
   // los píxeles alertados, como MIROVA; el núcleo se hizo para el halo frío de K y recortarla deshace lo que
   // corrige. null = sin núcleo, todos los llamadores muestran el cúmulo. La marca la lee el módulo (A102).
   // Guard: tests/test_f5_no_recorta_via_s180.py
@@ -695,7 +695,8 @@ function buildDatasets(jsonData, mirovaForVolc, volcanoName) {
 
 // R3F5-101 (auditoría Codex ronda 3): el gráfico del diario no mostraba las pasadas con el cráter no medido (sólo el conteo
 // del período las contaba). Una raya naranja arriba del día: llena si alguna pasada nocturna no midió el cráter (MIR sin
-// dato o barrido sin posición), hueca si sólo la MIR saturó (la potencia publicada es un mínimo). Mismo filtro que el
+// dato o barrido sin posición), hueca si sólo la MIR saturó (potencia con el techo del sensor, o un mínimo sin él:
+// R15FAC-102, frontend/crater_no_medido.js). Mismo filtro que el
 // conteo (noche, período, sin escena vacía; frontend/crater_no_medido.js). El día es el UTC de las barras.
 function marcasCnmDiario(jsonData) {
   if (typeof CraterNoMedido === "undefined") return [];
@@ -886,7 +887,7 @@ function monitoringFreshness(records) {
   return { cls: "mon-stale", txt: "sin pasadas hace " + ago };
 }
 
-// S193 (Nicolás, 2026-11-21: «tenemos gente revisando las anomalías, sería bueno mejorar los mapas»). POR QUÉ. De noche
+// S193 (pedido de Nicolás, 2026-11-21: mapas más útiles para quienes revisan las anomalías). POR QUÉ. De noche
 // un lago queda más tibio que la roca y el detector, como el de MIROVA (sin máscara de agua), puede alertarlo
 // (experiments/_s193_lagos/INFORME.md). Esta vista no tiene mapa ni lista de pasadas, así que dice cuántas detecciones
 // del período tienen el píxel más caliente sobre agua, para que el revisor abra el volcán y lo mire en el mapa. Sólo
@@ -977,7 +978,9 @@ function renderCard(volc, jsonData, mirovaForVolc) {
     sN.title = "Pasadas del período (de noche o de día) en que el infrarrojo medio (MIR, la banda que ve el calor) llegó sin dato " +
       "sobre el cráter, el barrido que lo cruza llegó sin posición, o la MIR llegó saturada. Sin dato, la pasada puede salir " +
       "«sin anomalía» o con sólo una parte de la potencia aunque haya un foco: no es lo mismo que un cráter frío. Saturada, " +
-      "la potencia de esos píxeles es un mínimo. Míralas en la tabla de pasadas de la página del volcán. Sólo avisa: no " +
+      "el detector llegó a su cuenta máxima: si la pasada se procesó con el techo del sensor (el máximo de su " +
+      "escala), la potencia de esos píxeles es una estimación, no una medición ni un mínimo (puede ser mayor o " +
+      "menor); si no, es un mínimo. La tabla de pasadas de la página del volcán dice cuál es cada una. Sólo avisa: no " +
       "cambia el conteo ni el nivel.";
     s1.appendChild(sN);
   }

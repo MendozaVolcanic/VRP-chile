@@ -6,8 +6,8 @@ QUÉ PASABA. Desde S199 (F6-112) la tarjeta y el detalle de index.html dicen «n
 pasada no se pudo bajar o leer, para que una caída de NASA no se lea como un volcán tranquilo. Pero las dos llamadas a
 `CoberturaTablero` tenían la condición `!esPreliminar(v)`, y la sombra de los 42 (sombra-34.yml) guardaba su
 `cobertura.json` sólo como artefacto de Actions, sin escribir data/cobertura/<volcán>.json. En los 42 una pasada no
-medida se veía como noche sin anomalía. Contradice la decisión de Nicolás de S180 (index.html: «todos deben tener la
-misma funcionalidad»). Evidencia: experiments/_s213_audit/vf/VEREDICTO.md (F-805), f/m1_cobertura_sombra34.py.
+medida se veía como noche sin anomalía. Contradice la decisión de Nicolás de S180 (index.html: los 45 volcanes con la
+misma funcionalidad). Evidencia: experiments/_s213_audit/vf/VEREDICTO.md (F-805), f/m1_cobertura_sombra34.py.
 
 QUÉ CAMBIA. (1) index.html pinta la cobertura en la tarjeta y en el detalle de todos los volcanes. (2) Un workflow
 nuevo, cobertura-sombra-34.yml, corre al terminar cada corrida de sombra-34.yml: baja el `cobertura.json` de cada

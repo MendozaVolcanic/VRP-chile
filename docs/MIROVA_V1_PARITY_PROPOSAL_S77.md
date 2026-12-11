@@ -20,7 +20,7 @@ Nicolás opera dos sistemas hermanos:
    con pipeline NRT cron 2h, 11 volcanes Tier A, dashboard rico mono-volcán
    (Chart.js + Leaflet + galería de imágenes pipeline-generated).
 
-Nicolás pidió **"una ventana que nos permita ver los datos como ese dashboard"**:
+Nicolás pidió **una ventana para ver los datos como en ese dashboard**:
 el dashboard Mirova-v1 tiene una **vista panorámica multi-volcán** que VRP-Chile no tiene
 (VRP-Chile fuerza al usuario a elegir un volcán y profundizar; Mirova-v1 muestra 11 a la vez).
 
@@ -297,9 +297,9 @@ las 3 features integradas. Demo en GH Pages.
 → Entregable: refinamiento UX del mosaico + index. Lote chico, 1 PR.
 
 ### Sprint S80 — "Convergencia con Mirova-v1" (opcional)
-- Embed botón "Ver en Mirova-v1" (link cruzado a card homóloga del otro sistema) para que
-  Nicolás compare visualmente nuestra detección vs MIROVA original sin abrir 2 ventanas.
-- (Si Nicolás quiere) embed iframe Mirova-v1 dentro de modal "Verificación cruzada" en
+- Embed botón "Ver en Mirova-v1" (link cruzado a card homóloga del otro sistema) para
+  comparar visualmente nuestra detección vs MIROVA original sin abrir 2 ventanas.
+- (Opcional) embed iframe Mirova-v1 dentro de modal "Verificación cruzada" en
   vista detallada nuestra — útil para auditoría manual cuando hay divergencia.
 
 ---

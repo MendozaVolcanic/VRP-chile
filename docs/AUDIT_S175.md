@@ -371,7 +371,7 @@ de la tolerancia desde `mirova_center` salen 15 de 54 (5 protegidas de Chillán)
   distancia de la tabla (punto 1).»
 - §6: «F5 302, 308 y 310 (3)»; «F3 255, 256 y 259 a 265 (9)»; «F0 108, 111, 112 y 116 a 129 (17)»; «En total 37 de 80
   hallazgos de auditor. Los más útiles para la próxima sesión: 302 (los aciertos por misma pasada son el mismo foco, la
-  respuesta directa a la pregunta de Nicolás), 108 (la cola de campo no se tocó desde S160), 256 (la memoria dice que el
+  respuesta directa al pedido de Nicolás), 108 (la cola de campo no se tocó desde S160), 256 (la memoria dice que el
   MxD03 se ignora; la vía lo usa) y 111 (nadie mide la fracción MODIS NRT).»
 - §7: «la única protegida cuyo punto de MIROVA cae fuera de nuestros píxeles con la distancia de la tabla (302, sin
   verificar).»

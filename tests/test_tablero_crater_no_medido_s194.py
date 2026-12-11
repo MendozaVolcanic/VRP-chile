@@ -4,7 +4,7 @@
 POR QUÉ. Si el infrarrojo medio (MIR) llega sin dato sobre el cráter, la vía «código MIROVA» rellena el hueco con los
 vecinos, más fríos: un foco aislado sale «sin anomalía» y uno con vecinos tibios publica sólo una parte de la potencia.
 La vía ya lo anota en diag_codigo_mirova (#1060, #1077); el tablero no lo leía. Ahora lo avisa, junto con el barrido sin
-posición sobre el cráter y la MIR saturada (potencia mínima). No se marcan el relleno bow-tie (el barrido vecino midió
+posición sobre el cráter y la MIR saturada (con el techo del sensor, una estimación; sin él, un mínimo: R15FAC-102). No se marcan el relleno bow-tie (el barrido vecino midió
 ese suelo) ni el conteo sin separar de antes de #1077. Medición: experiments/_s194_mir_perdido/INFORME.md.
 
 QUÉ FIJA, ejecutando frontend/crater_no_medido.js y funciones de index.html con node:
@@ -84,12 +84,12 @@ def test_marca_y_su_control():
         _rec(px_mir_hueco_crater=1, px_saturados_crater=1, crater_sin_posicion=True),
     ]
     o = _node("process.stdout.write(JSON.stringify(DATOS.map(r => C.craterNoMedido(r))));", casos)
-    assert o[0] == {"nMir": 2, "nSat": 0, "sinPosicion": False}
+    assert o[0] == {"nMir": 2, "nSat": 0, "sinPosicion": False, "alTecho": False}
     assert o[1] is None and o[2] is None and o[3] is None and o[4] is None
-    assert o[5] == {"nMir": 0, "nSat": 0, "sinPosicion": True}
-    assert o[6] == {"nMir": 0, "nSat": 2, "sinPosicion": False}
+    assert o[5] == {"nMir": 0, "nSat": 0, "sinPosicion": True, "alTecho": False}
+    assert o[6] == {"nMir": 0, "nSat": 2, "sinPosicion": False, "alTecho": False}
     assert o[7] is None and o[8] is None and o[9] is None
-    assert o[10] == {"nMir": 1, "nSat": 1, "sinPosicion": True}
+    assert o[10] == {"nMir": 1, "nSat": 1, "sinPosicion": True, "alTecho": False}
 
 
 def test_textos_para_el_operador():
@@ -107,7 +107,9 @@ process.stdout.write(JSON.stringify([
                        "MIR saturada en 4 píxeles del cráter: la potencia puede ser mayor")
     assert o[5] == ["", ""]
     assert "no es lo mismo que un cráter frío" in o[0][1] and "sólo avisa" in o[0][1]
-    assert "es un mínimo" in o[2][1] and "frío" not in o[2][1]
+    # sin px_saturados_al_techo (el objeto no trae alTecho): la radiancia del archivo es una cota inferior, «es un mínimo»;
+    # con el techo no (R15FAC-102, test_saturada_con_techo_no_dice_minimo)
+    assert "es un mínimo" in o[2][1] and "frío" not in o[2][1] and "techo" not in o[2][1]
     assert "sin latitud ni longitud" in o[3][1] and "infrarrojo medio" not in o[3][1]
     for par in o:
         for s in par:
@@ -115,12 +117,77 @@ process.stdout.write(JSON.stringify([
             assert '"' not in s                                     # va dentro de un atributo title del popup
 
 
+# R15FAC-102 (auditoría Codex ronda 15, con V15-702 del verificador; decisión 1 del acta, S219). Desde #1279 la muestra
+# I04 saturada de VIIRS 375 entra al VRP con el techo del canal y el record lleva px_saturados_al_techo. El techo no es
+# una cota inferior ni una medición (#1282, D38): el producto de fuego de NASA, independiente, da menos en esta pasada
+# (27,6 a 53,5 MW) y más en la del 2026-12-09. El aviso no puede decir «es un mínimo» ni «puede ser mayor» a secas.
+# Sin la clave (records procesados sin el techo) la radiancia guardada es lo que el detector alcanzó a contar: mínimo.
+# Diagnóstico real de data/mirova_equivalent/NevadosDeChillan.json (main del 2026-12-11, a2bd325f7).
+CHILLAN_TECHO = {"sensor": "VIIRS_NOAA21", "datetime_utc": "2026-12-03 19:42", "via_codigo_mirova": True,
+                 "vrp_mw": 116.736, "distance_class": "summit", "n_anomalous_pixels": 21,
+                 "diag_codigo_mirova": dict(D0, roi="c13_crater", px_saturados_crater=2, px_saturados_al_techo=2,
+                                            px_saturados_radio_km=3.447)}
+TEXTO_TECHO = "potencia estimada con el techo del sensor (el máximo de su escala), puede ser mayor o menor"
+
+
+def _sin_techo(r):
+    d = {k: v for k, v in r["diag_codigo_mirova"].items() if k not in ("px_saturados_al_techo", "px_saturados_radio_km")}
+    return dict(r, diag_codigo_mirova=d)
+
+
+def test_saturada_con_techo_no_dice_minimo():
+    casos = [CHILLAN_TECHO, _sin_techo(CHILLAN_TECHO),
+             _rec(px_saturados_crater=0, px_saturados_al_techo=3),          # techo fuera del cráter: no marca
+             _rec(px_saturados_crater=1, px_saturados_al_techo=1, px_mir_hueco_crater=1),
+             # verificador de #1292: la clave sola no basta; null o 0 dicen que ninguna saturada entró con el techo
+             _rec(px_saturados_crater=1, px_saturados_al_techo=None), _rec(px_saturados_crater=1, px_saturados_al_techo=0)]
+    o = _node("process.stdout.write(JSON.stringify(DATOS.map(r => { const m = C.craterNoMedido(r); "
+              "return [m, C.textoCrater(m), C.tituloCrater(m)]; })));", casos)
+    (m_t, corto_t, largo_t), (m_s, corto_s, largo_s), (m_f, _, _), (m_h, corto_h, largo_h), (m_n, _, _), (m_0, _, _) = o
+    assert m_n["alTecho"] is False and m_0["alTecho"] is False and m_h["alTecho"] is True
+    # concordancia con 1 y con 2 o más píxeles; el techo se explica y la relación con MIROVA es de cifras, no de método
+    assert "Esos píxeles entran con el techo del sensor" in largo_t and "Ese píxel entra con el techo del sensor" in largo_h
+    assert "reproduce las cifras de MIROVA" in largo_t and "Como en las cifras de MIROVA" not in largo_t
+    assert "máximo de la escala de radiancia del canal" in largo_t
+    assert m_t == {"nMir": 0, "nSat": 2, "sinPosicion": False, "alTecho": True}
+    assert m_s == {"nMir": 0, "nSat": 2, "sinPosicion": False, "alTecho": False}
+    assert m_f is None
+    # con el techo: una estimación que puede quedar por arriba o por abajo de la real, no un mínimo
+    assert corto_t == "MIR saturada en 2 píxeles del cráter: " + TEXTO_TECHO
+    assert "es un mínimo" not in largo_t and "ni un mínimo" in largo_t and "techo del sensor" in largo_t
+    assert "estimación" in largo_t and "cuenta máxima" in largo_t
+    # sin el techo: lo de siempre (la radiancia del archivo es una cota inferior)
+    assert corto_s == "MIR saturada en 2 píxeles del cráter: la potencia puede ser mayor"
+    assert "es un mínimo" in largo_s and "techo" not in largo_s
+    assert corto_h == "cráter no medido: MIR sin dato en 1 píxel; MIR saturada en 1 píxel del cráter: " + TEXTO_TECHO
+    for s in (corto_t, largo_t, corto_s, largo_s):
+        assert chr(0x2014) not in s and chr(0x2013) not in s and '"' not in s
+
+
+def test_saturada_con_techo_en_las_vistas():
+    dia = (FRONT / "diario.html").read_text(encoding="utf-8")
+    assert "la potencia de esos píxeles es un mínimo" not in dia
+    # el texto entero del title del conteo (verificador de #1292: cambiar la condición no caía)
+    assert ('"el detector llegó a su cuenta máxima: si la pasada se procesó con el techo del sensor (el máximo de su " +\n'
+            '      "escala), la potencia de esos píxeles es una estimación, no una medición ni un mínimo (puede ser mayor o " +\n'
+            '      "menor); si no, es un mínimo.') in dia.replace("\r\n", "\n")
+    idx = (FRONT / "index.html").read_text(encoding="utf-8")
+    assert "techo del sensor" in idx
+    mos = (FRONT / "mosaico.html").read_text(encoding="utf-8")
+    assert '"MIR saturada en el cráter: la potencia puede ser mayor"' not in mos
+    assert "CraterNoMedido.consecuenciaSat(" in mos
+    o = _node("process.stdout.write(JSON.stringify([C.consecuenciaSat(true, false), C.consecuenciaSat(false, true), "
+              "C.consecuenciaSat(true, true), C.consecuenciaSat(false, false)]));")
+    assert o[0] == TEXTO_TECHO and o[1] == "la potencia puede ser mayor"
+    assert "techo del sensor" in o[2] and "mínimo" in o[2] and o[3] == ""
+
+
 def test_records_reales():
     o = _node("""
 process.stdout.write(JSON.stringify(DATOS.map(r => C.craterNoMedido(r))));""",
               [CHILLAN_SAT, dict(CHILLAN_SAT, diag_codigo_mirova=dict(CHILLAN_SAT["diag_codigo_mirova"],
                                                                       px_saturados_crater=0)), LASCAR_BOWTIE])
-    assert o[0] == {"nMir": 0, "nSat": 1, "sinPosicion": False}
+    assert o[0] == {"nMir": 0, "nSat": 1, "sinPosicion": False, "alTecho": False}
     assert o[1] is None
     assert o[2] is None
 

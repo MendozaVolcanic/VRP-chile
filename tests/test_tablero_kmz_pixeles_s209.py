@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""S209 (pedido de Nicolás, 2026-12-02: «necesitamos tener kmz para descargar de los pixeles de las anomalias»):
+"""S209 (pedido de Nicolás, 2026-12-02: KMZ descargable de los píxeles de las anomalías):
 el mapa del volcán baja un KMZ con un polígono por píxel alertado, para abrirlo en Google Earth.
 
 POR QUÉ. El turno de OVDAS quiere ver sobre la topografía qué terreno cubrió cada píxel que alertó: un flujo, una
