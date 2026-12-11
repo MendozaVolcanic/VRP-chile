@@ -94,10 +94,10 @@ Cronología medida (todas las horas UTC, de `gh issue view`, `gh run list` y `gh
 - **ARCHIVO:LÍNEA**: `docs/S150_RESULTADO_MESES.md:196-198` ("El NRT falla desde las 07:36 UTC de ese día
   ... Rotarlo es de Nicolás") y el cuerpo del PR #755, línea 6 ("repetir el job queda bloqueado porque venció
   el token"). PR creado 2026-10-04 01:29 UTC, 18 h después del corte; mergeado por MendozaVolcanic 01:46.
-- **QUÉ PASA**: el canal que sí lee Nicolás (las sesiones) tuvo el dato a las 18 h, con Nevados de Chillán
+- **QUÉ PASA**: el canal que sí se lee (las sesiones) tuvo el dato a las 18 h, con Nevados de Chillán
   en actividad desde el 28-sep, y lo presentó como "no pude repetir abril", no como "el monitoreo
   operacional está caído". El efecto operacional no se nombró.
-- **CONFIANZA**: CONFIRMADO lo escrito. SOSPECHA: que la sesión no lo haya dicho en el chat (no tengo el
+- **CONFIANZA**: CONFIRMADO lo escrito. SOSPECHA: que la sesión no lo haya avisado (no tengo el
   transcript).
 - **GRAVEDAD 4**: es la diferencia entre 18 h y 5 días de apagón. Ningún hook de sesión
   (`~/.claude/hooks/check_*.py`) lee el vencimiento del token ni los issues abiertos del repo (grep de

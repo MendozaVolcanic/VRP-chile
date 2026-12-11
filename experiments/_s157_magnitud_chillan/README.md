@@ -63,7 +63,7 @@ con K, 87 publicadas (las 8 no publicadas están en la salida). Aparte, 11 alert
 (MIROVA vio calor en esa pasada pero el OCR no sabe dónde): no sirven para detección, sí para magnitud, y van
 como estrato separado.
 
-### 2.1 El caso que pidió Nicolás: NOAA-21, 2026-10-18 06:48, cenital 67,6°
+### 2.1 El caso de referencia: NOAA-21, 2026-10-18 06:48, cenital 67,6°
 
 | | MIROVA | publicado | R | F_rec | G | G con vecinos 10 K más fríos | G con fondo 0 | f_area | G con área real |
 |---|---|---|---|---|---|---|---|---|---|

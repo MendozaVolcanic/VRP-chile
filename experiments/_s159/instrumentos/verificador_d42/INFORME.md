@@ -59,7 +59,7 @@
 - COMO SE VE EN EL DASHBOARD: invisible (veredicto del A/B; lo que cambia es si D25 se diagnostica o se repite).
 - COMO REPRODUCIRLO: `python experiments/_s159/instrumentos/verificador_d42/v04_lectura_2_5.py`.
 - CONFIANZA: CONFIRMADO (las dos lecturas y lo que hace el codigo); la eleccion es de Nicolas.
-- GRAVEDAD: 2 (si Nicolas quiere L1, hay que cambiar `global_ventana` antes del tag; si quiere L2, conviene corregir la frase de §2.5 para que nombre tambien el PIERDE calibrado del otro sensor; en ninguna de las dos sale un CUMPLE indebido).
+- GRAVEDAD: 2 (si se elige L1, hay que cambiar `global_ventana` antes del tag; si se elige L2, conviene corregir la frase de §2.5 para que nombre tambien el PIERDE calibrado del otro sensor; en ninguna de las dos sale un CUMPLE indebido).
 
 ### V42-04
 - TITULO: El detalle de P2 declara `n_sorteos` y `semilla_calibracion` desde las constantes, no desde lo que `calibrar_p2` uso

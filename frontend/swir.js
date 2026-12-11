@@ -1,6 +1,6 @@
 // S216 (SWIR-P): lógica y dibujo de la página aparte de la capa SWIR diurna (frontend/swir.html). Sólo display.
 //
-// POR QUÉ ESTÁ APARTE. Nicolás pidió el 2026-12-09 tener en la misma plataforma la capa SWIR de 20 a 30 m
+// POR QUÉ ESTÁ APARTE. Tarea del 2026-12-09: tener en la misma plataforma la capa SWIR de 20 a 30 m
 // (Sentinel-2 MSI y Landsat 8/9 OLI) en dos pisos: el piso A replica la capa OLI/MSI de MIROVA (Massimetti et al.
 // 2020) y el piso B es experimental (Layana et al. 2020), «No es MIROVA». La vista principal (index, diario,
 // mosaico) es la réplica de MIROVA en MW y no lee nada de aquí (guarda en tests/test_swir_pagina_s216.py). Este

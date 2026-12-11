@@ -123,8 +123,8 @@ pruebas; va a la segunda ronda (§6), que tiene que marcarlas con su propia veri
 
 ## 6. Segunda ronda (aprobada por Nicolás, 2026-10-21)
 
-En una sesión nueva, con contexto limpio y su propio worktree (requiere 24,8 GB libres en C:, que Nicolás está
-liberando). No repite la primera: cambia el método. (1) Un segundo oráculo escrito sin ver el primero; (2) replicación
+En una sesión nueva, con contexto limpio y su propio worktree (requiere 24,8 GB libres en
+C:). No repite la primera: cambia el método. (1) Un segundo oráculo escrito sin ver el primero; (2) replicación
 de los hallazgos de gravedad 3 o más con scripts nuevos y el otro modelo, recibiendo sólo la afirmación y su fuente; (3)
 un meta-auditor de método (instrumentos que no podían fallar, propagación, lo que nadie miró: MODIS entero); (4) las
 marcas A113 pendientes del §3, cada una verificada. El correo a Coppola **no** se envía todavía (Nicolás).

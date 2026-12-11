@@ -5,7 +5,7 @@
 ```
 Continuamos VRP Chile desde S131. Esa sesión hizo dos cosas: trazó el frente del
 remuestreo (es una LEY DE ÁREA, no hace falta regrid para la magnitud) y corrió la
-auditoría integral de 6 ejes que pidió Nicolás al pasar a Fable 5.1 (PR #581).
+auditoría integral de 6 ejes al pasar a Fable 5.1 (PR #581).
 
 Leé en este orden:
   1. tasks/BLOQUE_ARRANQUE_S132.md        (este bloque)

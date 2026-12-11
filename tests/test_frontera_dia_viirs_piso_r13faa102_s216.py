@@ -14,8 +14,8 @@ Arreglo aprobado: frontera global, pero ignorando los records diurnos anteriores
 (`DIA_DESDE` de scripts/corte_dia_barrido.py) menos los 7 días que rellena el NRT (`default_date_window`,
 scripts/run_pipeline.py). La frontera sigue saliendo de los datos (S155). Sólo VIIRS: en MODIS la frontera real de los
 datos (2026-10-31 12:35) cae antes de su piso (2026-11-14) y el piso sacaría de la semanal 9 alertas diurnas de MIROVA de
-Chillán que sí tienen record nuestro (D:/vrp-trabajo/temporales/s216/r13fix/102/impacto_piso_modis.txt); el acta pide
-preguntarlo a Nicolás antes, así que MODIS queda como estaba y la última prueba lo fija.
+Chillán que sí tienen record nuestro (D:/vrp-trabajo/temporales/s216/r13fix/102/impacto_piso_modis.txt); el acta lo deja
+para decisión de Nicolás, así que MODIS queda como estaba y la última prueba lo fija.
 """
 from __future__ import annotations
 

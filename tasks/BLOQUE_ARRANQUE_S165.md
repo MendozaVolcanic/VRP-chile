@@ -14,12 +14,12 @@ como historia. El detalle de cada paso está en la bitácora, vueltas 1 a 23 de 
 | `loop/activo` a `main` | **pendiente**: ~85 commits desde #908 (bitácora de S163 y S164, evidencia de V375 de 64 MB). Al integrar, el `evaluar.py` de V375 gana el add/add con #911 (aviso de la hija). Con merge commit, no squash | `git log origin/main..origin/loop/activo` |
 | Censo MOD-D | **terminado**: 5.465 de 5.465 pasadas (t1 40336655402, t2 40344051900, t3 40349358358), DECIDE NICOLÁS verificado (Fable alto). **Nicolás lo aprobó como CANDIDATO** y la fase 3 (vía en `pipeline/` con la regla de MATLAB, flag apagado) | rama `claude/s162-modis-2-0dd578` `9ea9a1786`; bitácora vueltas 13, 14, 16 |
 | **En vuelo: fase 3 de MOD-D** | sesión `modd-fase3` (`local_1860a1d4-d339-4319-b89f-7ebab9735b7f`, worktree `.claude/worktrees/funny-kepler-68f0ef`); arrancó en el segundo intento; su primer paso es confirmar el sí de Nicolás en su propio chat; recibió la parada por disco | traspaso en `tasks/LOOP_MODIS.md` §b2 de `claude/s162-modis-2-0dd578` `e15e50153` |
-| A/B diurno sobre K (D-10) | **SELLADO por Nicolás** («Sello el pre-registro diurno 68687d2d4 con las seis recomendaciones (e-ii en el caso e)»), tag `s163-diurno-k-sellado`. Tag del código `s163-diurno-k-codigo` **sobre el commit sellado** (no sobre `main`: #907 y #914 cambiaron 3 de los 29 archivos sellados). Adenda 1 (días con hueco de NASA, condición (b')) fijada en `867cb1ec` antes de los datos de W2 a W6 | #916, #917; bitácora vueltas 17, 20, 22 |
+| A/B diurno sobre K (D-10) | **SELLADO por Nicolás** (pre-registro diurno 68687d2d4 con las seis recomendaciones, e-ii en el caso e), tag `s163-diurno-k-sellado`. Tag del código `s163-diurno-k-codigo` **sobre el commit sellado** (no sobre `main`: #907 y #914 cambiaron 3 de los 29 archivos sellados). Adenda 1 (días con hueco de NASA, condición (b')) fijada en `867cb1ec` antes de los datos de W2 a W6 | #916, #917; bitácora vueltas 17, 20, 22 |
 | W1 del diurno | **terminada** (run 40364164845): control 31 min, diurno 88 min, cobertura nocturna pareja; con la adenda, veredicto informativo DECIDE NICOLÁS CON M4 | rama `s151-ab-diurno/40364164845` |
 | **En vuelo: W2 del diurno** | run **40379112237** (2026-06-13 a 06-30, 11 Tier A, 22 jobs, `max-parallel: 3`); a las 22:50 UTC, 12 de 22 jobs en verde | `gh run view 40379112237` |
 | W3 a W6 | **pendientes**, una por despacho, enteras (regla del §8: 88 × 1,45 × 1,3 = 166 min ≤ 300), cada una cuando la anterior termine | comandos en §f |
 | Humo y tandas de MOD-D | despachados y aceptados (humo 40333783937, tres tandas) | bitácora vueltas 6, 7, 9, 11 |
-| D-39 (Mirova-v1#26) | **listo para mergear, sin ejecutar**: 0 filas perdidas en las dos direcciones (verificado también por la coordinadora), 2.351 filas a reponer, PR en `dd606a65a` con CI verde. El **clasificador de permisos niega `gh workflow disable`** aun con el permiso de Nicolás en el chat | `PASOS_PARA_NICOLAS.md` en `claude/s163-d39-mirova-v1-710f72` `c10cad031`; bitácora vueltas 2 y 18 |
+| D-39 (Mirova-v1#26) | **listo para mergear, sin ejecutar**: 0 filas perdidas en las dos direcciones (verificado también por la coordinadora), 2.351 filas a reponer, PR en `dd606a65a` con CI verde. El **clasificador de permisos niega `gh workflow disable`** aun con el permiso de Nicolás | `PASOS_PARA_NICOLAS.md` en `claude/s163-d39-mirova-v1-710f72` `c10cad031`; bitácora vueltas 2 y 18 |
 | PD1 (caja de VIIRS 375) | decidida con D-48: C13 en todos los volcanes | bitácora vuelta 4 |
 | V375-E | espera llevar la vía de #907 a 375 (`process_viirs.py`, A45; sesión nueva) | traspaso `VIIRS375_via_375_traspaso.md` en la carpeta compartida de S162 |
 | V750-A (medidor) | detenido por disco: 58 de 62 atrapadas por aserción en la corrida principal; faltan M34 y M36 con `--solo M34,M36 --hilos 1` | `tasks/LOOP_VIIRS750.md` de `claude/s162-viirs750-2-918174` |
@@ -119,7 +119,7 @@ Reglas duras: nada en pipeline/, data/ ni frontend/ sin tag y el sí explícito 
 (A71); despachos uno a la vez dentro del cupo de 20 jobs (NRT usa 11), desde tags; verificador limpio de otro modelo
 antes de aceptar un resultado; git add por archivo; nunca git stash; las ramas de las hijas tienen que estar en el
 remoto; disco justo (parada bajo 3 GB); Claude no borra de forma permanente (papelera de Windows); el clasificador niega
-gh workflow disable en Mirova-v1 aunque Nicolás lo permita en el chat: no saltarlo; texto con barras invertidas con Edit,
+gh workflow disable en Mirova-v1 aunque Nicolás lo permita: no saltarlo; texto con barras invertidas con Edit,
 no con heredoc; español de Chile sin voseo ni guiones largos; rutas absolutas. Si la sesión no alcanza: commitea, anota
 en la bitácora qué quedó corriendo y cierra con /cierre.
 ```

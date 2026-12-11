@@ -14,11 +14,10 @@ resultados con la regla abierta). El evaluador hoy aplica la lectura literal; la
 | Recomendación | **Lectura 2.** R-W7 se escribió para que un ADOPTAR que dependa sólo de la erupción de Chillán en W7 no pase solo; no para rescatar a un brazo que publica de más en todas partes. Con la 1, el A/B pierde la capacidad de decir NO ADOPTAR, que es la respuesta que protege contra los reflejos solares (A98). |
 
 Si eliges la 2, se cambia esa línea y la prueba que hoy fija la lectura literal
-(`tests/test_evaluar_diurno_via_s190.py`), en un commit que cita tu respuesta, antes de calcular el veredicto.
+(`tests/test_evaluar_diurno_via_s190.py`), en un commit que registra la decisión, antes de calcular el veredicto.
 
 ## Respuesta (2026-11-21)
 
-Nicolás eligió la **lectura 2**. Su respuesta, textual, dada en la sesión S192 el 2026-11-21 a la lista de cuatro
-recomendaciones de S192 (la número 2 era «R-W7 del A/B diurno: lectura 2»): «sobre lo que acabas de decir acepto los 4
-mientras nos acerquen a nuestros objetivos». La transmitió S193, la sesión dueña del loop. Aplicada en el commit
+Nicolás eligió la **lectura 2** el 2026-11-21 (S192), al aprobar las cuatro recomendaciones de S192
+(la número 2 era «R-W7 del A/B diurno: lectura 2»; transmitida por S193). Aplicada en el commit
 73ecf2e8c (evaluador, prueba y mutación A6L1, que devuelve la lectura 1 y sale atrapada), antes de calcular el veredicto.

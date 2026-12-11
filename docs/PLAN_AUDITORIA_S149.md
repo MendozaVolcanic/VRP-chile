@@ -1,8 +1,8 @@
 # Plan de la auditoría S149: qué falta para cumplir el objetivo, y qué sabíamos y habíamos perdido
 
-> Pedida por Nicolás el 2026-09-21. Vinculante antes de lanzar auditores: `../../GUIA_MAESTRA_AUDITORIAS.md`
+> Encargada el 2026-09-21. Vinculante antes de lanzar auditores: `../../GUIA_MAESTRA_AUDITORIAS.md`
 > (preámbulo entero, cobertura primero, verificador con contexto limpio, las dos preguntas del
-> instrumento) y `docs/_prompts/PREAMBULO-AUDITOR.md`. Escala acordada con Nicolás (regla S120): completa,
+> instrumento) y `docs/_prompts/PREAMBULO-AUDITOR.md`. Escala aprobada por Nicolás (regla S120): completa,
 > siete auditores más verificadores.
 
 ## Por qué ahora

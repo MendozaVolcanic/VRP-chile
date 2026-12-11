@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """¿Qué papers del repo están LEÍDOS A FONDO, y cuáles sólo mencionados?
 
-Nicolás preguntó, con razón, si de verdad leímos todo lo que sirve. La respuesta
+Pregunta: ¿de verdad leímos todo lo que sirve? La respuesta
 honesta exige medirla, no estimarla — y exige distinguir tres estados que se venían
 confundiendo:
 

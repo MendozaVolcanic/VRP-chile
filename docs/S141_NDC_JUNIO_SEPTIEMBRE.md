@@ -67,7 +67,7 @@ se descarta del todo un aporte estacional.
 
 ## 4. La página de MIROVA y su GeoTIFF (15 de septiembre)
 
-Consultada a pedido de Nicolás, con el navegador de la app (la extensión de Chrome no estaba conectada), y
+Consultada con el navegador de la app (la extensión de Chrome no estaba conectada), y
 sólo leyendo el raster que la página ya tenía cargado.
 
 - **Qué ofrece.** La página de detalle muestra las 10 últimas imágenes VIIRS 375 m con VRP y ángulos cenital

@@ -139,20 +139,19 @@
 
 ### 259. D25 NO SE ADOPTA cerrado bajo una delegacion general (D-48), no con una frase sobre D25
 - VEREDICTO: CONFIRMADO. GRAVEDAD: 1.
-- EVIDENCIA: `docs/MIROVA_DIVERGENCES.md` l. 2863 a 2865 (752d348bc; en origin/main l. 2864, mismo texto), TEXTO:
-  «decisión de Nicolás: «sobre las decisiones mías haz lo que tú recomiendes», sobre la recomendación de no
-  adoptar». Bitacora `395af8034` l. 3702 a 3704: «Decisión de Nicolás (D-48, 2026-10-24): «sobre las decisiones
-  mías haz lo que tú recomiendes», sobre las 14 del §9 del programa más las del traspaso S162. Aplicado: D25 NO SE
-  ADOPTA ...» (TEXTO). Las unicas frases textuales de Nicolas que nombran D25 en la bitacora son D-35 y D-34
+- EVIDENCIA: `docs/MIROVA_DIVERGENCES.md` l. 2863 a 2865 (752d348bc; en origin/main l. 2864, mismo texto), registra
+  la decisión de Nicolás como D-48 (delegación general en la recomendación de la sesión), sobre la recomendación de no
+  adoptar. Bitacora `395af8034` l. 3702 a 3704: D-48 de Nicolás (2026-10-24), aplicada a las 14 del §9 del programa
+  más las del traspaso S162, y con ella D25 NO SE ADOPTA. Las unicas frases textuales de Nicolas que nombran D25 en la bitacora son D-35 y D-34
   (l. 530, 531: despacho del brazo de sensibilidad y metodologia), ninguna sobre adoptar o no.
 - MATIZ: la delegacion se aplico a D25 de forma explicita y quedo escrita como «Revocable por Nicolás» (l. 3608 y
   3702): es de segunda mano, pero documentada.
 
-### 260. La A45 de #920 («Si, los tres apagados») quedo en el repo solo de segunda mano
+### 260. La A45 de #920 (tres flags apagados) quedo en el repo solo de segunda mano
 - VEREDICTO: CONFIRMADO. GRAVEDAD: 1.
-- EVIDENCIA: `git log -1 --format=%B 4164d4547`: «Si explicito de Nicolas en el chat de esta sesion (A45); tag
-  pre-s165-mxd03-modis.» (TEXTO), sin la frase. La frase solo aparece en la bitacora, l. 2468 de `06de6876a` y
-  l. 2488 de `395af8034`: «Según la sesión: A45 dado por Nicolás en su chat («Sí, los tres apagados»)» (TEXTO).
+- EVIDENCIA: `git log -1 --format=%B 4164d4547`: el mensaje registra el si de A45 de Nicolas y el tag
+  pre-s165-mxd03-modis, sin la frase. La aprobacion solo aparece en la bitacora, l. 2468 de `06de6876a` y
+  l. 2488 de `395af8034`, de segunda mano (A45 de Nicolás para los tres flags apagados).
   `git grep -i 'tres apagados' origin/main` da solo `tests/test_guard_mxd03_flags_s165.py:8` («con los tres
   apagados», descripcion de la prueba, no la frase). `4164d4547` esta en main por `ab3ff9fe3 Merge pull request
   #920`.
@@ -176,8 +175,8 @@
   `tests/test_vecinos_sombra_34_s173.py` (diff l. 544: «Villarrica inner 5 km (KML de MIROVA) > 4; PCC inner 20»),
   asi que el cambio no es neutro. La bitacora l. 933 lo documenta como arreglo del verificador V935-01 («el
   lacolito de PCC en la grilla de Antillanca no se marcaba con 4 km desde el cráter»). Las decisiones 3 y 4
-  estaban «pendientes de Nicolás» a las 15:15 UTC (l. 975) y se resolvieron bajo «en el resto haz lo que
-  recomiendes» (l. 951 a 952), sin frase de Nicolas sobre el radio.
+  estaban «pendientes de Nicolás» a las 15:15 UTC (l. 975) y se resolvieron bajo la delegacion en la
+  recomendacion de la sesion (l. 951 a 952), sin frase de Nicolas sobre el radio.
 - COMO SE VE EN EL DASHBOARD: invisible (la sombra de los 34 esta fuera de Pages por la decision 4).
 
 ### 263. El texto sellado de la regla MOD-D cambio en una linea al sellarse; el archivo sigue llamandose BORRADOR

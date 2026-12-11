@@ -5,7 +5,7 @@ apagada por flag (`enable_v375_codigo_mirova`).
 POR QUÉ. V375-C midió que el código de VIIRS 750 de MIROVA, llevado a 375 cambiando sólo lo que el código hace depender
 del sensor y con la caja C13 en el cráter (PD1), da la magnitud de MIROVA al milésimo (C13: 0,999) donde K la da a dos
 tercios. Antes de medir el paquete contra K (PREREGISTRO_E.md) la vía tiene que vivir en pipeline/, apagada. Nicolás
-autorizó cablearla APAGADA en el chat de esta sesión (A45, 2026-10-27, tag pre-s165-via-375); encenderla es otra decisión
+autorizó cablearla APAGADA (A45, 2026-10-27, tag pre-s165-via-375); encenderla es otra decisión
 suya. Pre-registro de implementación: experiments/_s165_v375_via/PREREGISTRO_IMPL_V375E.md. Cada cosa con su prueba:
   1. el flag existe, se lee de `pipeline.profile` bajo `thresholds:` (S124, A89) y está apagado en los tres perfiles;
   2. los números de 375 son los del port (`mirova_port.SENSORES["VIIRS375"]`) y la grilla es la que guardó el lote;

@@ -1,6 +1,6 @@
 # S161: mapa satelital y persistencia de focos térmicos (Tupungatito, Cordón Caulle, Isluga)
 
-Pedido de Nicolás (2026-10-22): ver sobre imagen satelital dónde está el calor que alerta MIROVA, dónde publicamos
+Objetivo (2026-10-22): ver sobre imagen satelital dónde está el calor que alerta MIROVA, dónde publicamos
 nosotros y cuán persistente es cada foco mes a mes, separando noche y día, antes de decidir si se pre-registra un
 cambio de radio. **Este trabajo sólo mide y muestra: no decide ni cambia ningún parámetro.** Base: auditoría espacial
 S160 y su verificador (`experiments/_s160_espacial/verificador/INFORME.md`, rama `loop/activo`, commit `98e52517b`).

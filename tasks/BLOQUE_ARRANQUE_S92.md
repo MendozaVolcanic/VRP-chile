@@ -2,8 +2,8 @@
 
 **Sesión previa**: S91 (2026-05-30). 7 PRs (#261–267), todos offline, 0 cambios
 al pipeline. Marcada por **4 errores de integridad de números** (todos corregidos)
-por un entorno que entrelazaba/corrompía salidas de comandos. Nicolás pidió
-auditoría → se hizo + auditoría independiente (subagente) → 4/4 archivos PASS tras
+por un entorno que entrelazaba/corrompía salidas de comandos. Se hizo
+auditoría + auditoría independiente (subagente) → 4/4 archivos PASS tras
 las correcciones.
 
 ## §0 — Worktree + primer comando

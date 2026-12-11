@@ -45,7 +45,7 @@ El fix desbloquea el **flip de §1**:
 caso especial** MIROVA 0, ~128 candidato-ruido a vigilar). Requiere **OK explícito Nicolás (A45)**
 + tag + reproc + R2/R3/R8. Residuo Chaitén (~8-13 MW) a juicio del geólogo (aceptable vs base 60).
 
-## Verificación NdC del destape del ancla (pedido Nicolás antes del flip)
+## Verificación NdC del destape del ancla (antes del flip)
 
 `experiments/_s109_modis_mag/verify_ndc_destape.py`. Destape NdC = records MODIS 'far' con cluster
 AL CRÁTER (Nuevo/Arrau, -36.865/-71.379) que el ancla flipearía a summit:

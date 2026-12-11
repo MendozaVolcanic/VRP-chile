@@ -18,7 +18,7 @@ informe de `unir_trozos.py` y de la API de Actions (suma de `completed_at - star
 
 Copia local: `D:/vrp-trabajo/temporales/historia_34/piloto/` (fuera del repo).
 
-## Decisiones (Nicolás, 2026-11-14, «Sí, parte la tanda 1» sobre las recomendaciones del §2)
+## Decisiones (aprobadas por Nicolás el 2026-11-14 sobre las recomendaciones del §2)
 
 - H1: los 34 de `data/sombra_34/` (lo que ya muestra el tablero).
 - H2: tandas de norte a sur, las del §5 Tarea 5.
@@ -50,7 +50,7 @@ Copia local: `D:/vrp-trabajo/temporales/historia_34/piloto/` (fuera del repo).
 
 | campo | valor |
 |---|---|
-| run | 43806164818 (main `9a7f37bcc`), despachado 2026-11-16 04:47 UTC (Nicolás: «Despacha ahora») |
+| run | 43806164818 (main `9a7f37bcc`), despachado 2026-11-16 04:47 UTC (aprobado por Nicolás) |
 | trozos | 165 de 165 en verde, todos con intento 1; ningún relanzamiento |
 | runner | 67,5 h (suma de `completed_at - started_at` de los 165 jobs), 24,6 min por trozo en promedio (máximo 43,5); pared 04:48 a 16:20 UTC, 11 h 32 min |
 | unión | 626 días por volcán, 0 huecos, 0 records fuera de ventana, todas las marcas `:true`. Ollague 5.673 records, Putana 5.602, SanJose 6.398, SanPedro 5.708, Tinguiririca 6.485 |
@@ -65,11 +65,11 @@ uno por uno con reintentos (`bajar_trozos.sh`).
 
 ## Tandas 3 a 7
 
-Nicolás autorizó despacharlas en cadena («Sí, despacha 3 a 7», 2026-11-16). Tanda 3 despachada 2026-11-16 16:22 UTC
+Nicolás autorizó despacharlas en cadena el 2026-11-16. Tanda 3 despachada 2026-11-16 16:22 UTC
 (run 43906817147).
 
 ⚠️ S190 (2026-11-17): el run 43906817147 NO era la tanda 3. Procesó otra vez los cinco de la tanda 2: lo despachó
-`despachar.sh`, programado antes de que Nicolás pidiera «Despacha ahora» para la tanda 2, y nadie lo canceló. Unido y
+`despachar.sh`, programado antes del encargo de Nicolás de despachar de inmediato la tanda 2, y nadie lo canceló. Unido y
 ensayado contra main dio 0 records nuevos en los cinco (la vía es reproducible corrida a corrida). La tanda 3 real es el
 run 44037264576 (sección siguiente). Carpeta del duplicado: `D:/vrp-trabajo/temporales/historia_34/tanda2_duplicado_run43906817147`.
 

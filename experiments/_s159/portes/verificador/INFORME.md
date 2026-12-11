@@ -78,7 +78,7 @@ Ventana de todos los números: pasadas nocturnas, VIIRS 375 del 2026-04-01 al 20
 - **GRAVEDAD**: 3. El «no son pérdidas de detección» del informe (P-5) queda en 3 de 6 confirmadas, 1 apoyada y 2
   sin resolver. No es pérdida de una alerta grande: es un píxel débil del cráter que el port no ve.
 
-### V-3. Con la tabla de latest.php sola (pedido de Nicolás), VIIRS 375 no pierde ninguna protegida sin tocar reglas
+### V-3. Con la tabla de latest.php sola, VIIRS 375 no pierde ninguna protegida sin tocar reglas
 
 - **SCRIPT:SALIDA**: `v01_salida.txt`, filas «tabla_sola».
 - **Preguntas del instrumento**: (1) si el port no publicara nunca, el recall daría 0; da 29 de 29 y K 29 de 29. (2)

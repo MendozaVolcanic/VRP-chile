@@ -1,7 +1,7 @@
 # Bloque de arranque S149
 
 > Cierre de S148 (2026-09-21, 09:30 UTC según la hora del servidor). Sesión nocturna desatendida:
-> Nicolás pidió "continúa con todo lo que recomiendes" y revisar cada hora. `main` en
+> Encargo: continuar con todo lo recomendado y revisar cada hora. `main` en
 > **`82c334268`** al reunir la evidencia (el commit de este cierre va encima), igual al remoto.
 > Siete PR mergeados, del #729 al #735, todos con CI en verde **y con conclusión**. La suite
 > completa NO se corrió en local esta sesión (la base declarada de S147 es 1627 passed; el CI de
@@ -84,7 +84,7 @@
 Retoma VRP Chile en S149. Trabaja en español de Chile (formas de tú, nunca voseo), sin guiones
 largos ni medios, explicando como geólogo: fenómeno, mecanismo, números al final.
 
-EL OBJETIVO, en palabras de Nicolás: máxima fidelidad a MIROVA en el perfil réplica, y más
+EL OBJETIVO, fijado por Nicolás: máxima fidelidad a MIROVA en el perfil réplica, y más
 detecciones, con posibles falsos positivos, en el experimental. Toda decisión de la réplica se
 mide contra la base de datos de MIROVA (CSV, OSF, TIF), no se elige.
 

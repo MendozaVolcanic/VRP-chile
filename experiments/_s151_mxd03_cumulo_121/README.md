@@ -112,8 +112,8 @@ Qué cambia en el probe por esto:
 
 **Para la decisión de producción (A45), salga lo que salga:** encender el flag tal como está crea una
 asimetría A46 dentro del propio flag. En los records del Test 1 la etiqueta sale de un cúmulo (el de
-erupción, que puede ser el Salar) y la magnitud que se publica sale de otro (el del Test 1). Si Nicolás
-quisiera adoptar la etiqueta del cúmulo, primero habría que decidir de cuál cúmulo.
+erupción, que puede ser el Salar) y la magnitud que se publica sale de otro (el del Test 1). Si se
+decidiera adoptar la etiqueta del cúmulo, primero habría que decidir de cuál cúmulo.
 
 ## Qué se mide
 
@@ -290,7 +290,7 @@ Para cada comparación X contra Y (lista abajo):
   tiene este límite.
 - **Lo que Δ no cuenta, por la letra de `docs/MISSION.md`.** Las protegidas **ganadas** (37 predichas en
   CC, como cota) no entran en Δ: la regla 1 sólo prohíbe perder, y la regla 2 es para alertas bajo 1 MW.
-  Si Nicolás quiere que una protegida recuperada compense publicaciones de más, es una decisión suya y no
+  Que una protegida recuperada compense publicaciones de más sería una decisión de Nicolás y no
   está en este criterio. Y C es el código de hoy, no lo publicado: el evaluador informa aparte, en
   `deriva_protegidas`, las protegidas donde C no coincide con lo guardado.
 

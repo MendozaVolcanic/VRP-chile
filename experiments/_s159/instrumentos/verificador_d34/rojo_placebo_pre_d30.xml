@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="4" skipped="0" tests="5" time="30.852" timestamp="2026-10-22T01:59:42.791846-03:00" hostname="Nico"><testcase classname="tests.test_evaluar_d25_placebo_s159" name="test_si_d_mejora_y_la_calibracion_de_dprima_falla_queda_indecidible" time="9.204"><failure message="AssertionError: falla la calibración de d′ y el estrato da NEUTRO&#10;assert 'NEUTRO' == 'INDECIDIBLE'&#10;  &#10;  - INDECIDIBLE&#10;  + NEUTRO">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000001754D001490&gt;
+<?xml version="1.0" encoding="utf-8"?><!-- NOTA S219 (2026-12-11): salida capturada que se edito despues para quitar citas de mensajes de trabajo; ya no es evidencia literal. El original esta en la historia de git: git show f6d20ba05:experiments/_s159/instrumentos/verificador_d34/rojo_placebo_pre_d30.xml --><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="4" skipped="0" tests="5" time="30.852" timestamp="2026-10-22T01:59:42.791846-03:00" hostname="Nico"><testcase classname="tests.test_evaluar_d25_placebo_s159" name="test_si_d_mejora_y_la_calibracion_de_dprima_falla_queda_indecidible" time="9.204"><failure message="AssertionError: falla la calibración de d′ y el estrato da NEUTRO&#10;assert 'NEUTRO' == 'INDECIDIBLE'&#10;  &#10;  - INDECIDIBLE&#10;  + NEUTRO">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000001754D001490&gt;
 
     def test_si_d_mejora_y_la_calibracion_de_dprima_falla_queda_indecidible(monkeypatch):
         """D-30, respuesta 1: si la calibración de d′ falla, no se sabe si hay MEJORA; como en D-27, el estrato no decide."""
@@ -26,8 +26,8 @@ E         - MEJORA
 E         + NEUTRO
 
 tests\test_evaluar_d25_placebo_s159.py:263: AssertionError</failure></testcase><testcase classname="tests.test_evaluar_d25_placebo_s159" name="test_la_opcion_a_se_aplica_sobre_dprima_y_no_sobre_d" time="11.310" /><testcase classname="tests.test_evaluar_d25_placebo_s159" name="test_la_calibracion_de_dprima_usa_la_semilla_y_las_repeticiones_selladas" time="0.001"><failure message="AssertionError: el número de repeticiones de la calibración de d′ no es una constante&#10;assert False&#10; +  where False = hasattr(X, 'N_CALIB_DPRIMA')">def test_la_calibracion_de_dprima_usa_la_semilla_y_las_repeticiones_selladas():
-        """D-32 (ADENDA_PLACEBO.md §5.3), cita textual de Nicolás: «Sí: sube las repeticiones de la calibración de d′ (por
-        ejemplo a 1.000) y sella esa semilla y ese número antes del tag, para que una sola semilla no decida V2 VIIRS 750.»
+        """D-32 (ADENDA_PLACEBO.md §5.3), decisión de Nicolás: subir las repeticiones de la calibración de d′ (por
+        ejemplo a 1.000) y sellar esa semilla y ese número antes del tag, para que una sola semilla no decida V2 VIIRS 750.
         Con 200, la semilla fija dejaba V2 VIIRS 750 z&lt;=40 en 11 falsos de 200 contra un tope de 10 (H2 del verificador)."""
 &gt;       assert hasattr(X, "N_CALIB_DPRIMA"), "el número de repeticiones de la calibración de d′ no es una constante"
 E       AssertionError: el número de repeticiones de la calibración de d′ no es una constante

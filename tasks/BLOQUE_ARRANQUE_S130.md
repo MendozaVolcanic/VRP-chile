@@ -78,7 +78,7 @@ casos. Toca `store.py` → **ciclo A45 completo** (tag + confirmación explícit
 
 **2 · Dos decisiones de display** (las otras dos ya se arreglaron, ver abajo):
   · **Qué vista manda en el nivel de alerta.** `index` muestra la ÚLTIMA pasada
-    (cambiado en S90 **a pedido de Nicolás**); `mosaico` el MÁXIMO de 48 h. Difieren
+    (cambiado en S90 **por encargo**); `mosaico` el MÁXIMO de 48 h. Difieren
     en el **19 % de las ventanas**; PCC el 50 % del tiempo. Y la tarjeta de `mosaico`
     **enlaza a `index`**, así que se hace clic en «Bajo» y se aterriza en «Muy Bajo».
     Que `mosaico` muestre el máximo puede ser deliberado — es una vista general.
@@ -91,7 +91,7 @@ casos. Toca `store.py` → **ciclo A45 completo** (tag + confirmación explícit
 **3 · La rama `s129-display-fixes`** está lista y sin PR. Tres bugs sin ambigüedad,
 verificados en navegador real. Decidir si se mergea.
 
-**4 · La ficha SDA**: Nicolás pidió dejarla de lado por ahora. Queda anotado que **no
+**4 · La ficha SDA**: por encargo, se deja de lado por ahora. Queda anotado que **no
 es alcanzable desde el dashboard** (cero archivos del frontend la mencionan; el deploy
 no publica `docs/`) y que su encabezado ya se corrigió a v1.4.
 

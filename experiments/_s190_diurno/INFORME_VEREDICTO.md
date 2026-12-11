@@ -7,9 +7,8 @@ R-W7 en la lectura 2 que eligió Nicolás (`PREGUNTA_R_W7.md`). Corridas desde e
 
 ## Decisión de Nicolás (2026-11-21) y veredicto con la desviación declarada
 
-Nicolás aceptó D1, D2 y D3. Lo dijo así, textual, el 2026-11-21 en la sesión S193, después de ver este informe con la
-recomendación «D1: dejar pasar el caso de Isluga; D2: encender el día sólo en MODIS»: «continua con todo lo que
-recomiendes».
+Nicolás aprobó D1, D2 y D3 el 2026-11-21 (S193), después de ver este informe con la recomendación
+«D1: dejar pasar el caso de Isluga; D2: encender el día sólo en MODIS».
 
 - **D1.** La desviación quedó declarada en `ADENDA_VIA.md` §8, mecánica y leída del registro de cada job. Con ella, el
   evaluador dispensa exactamente un caso: `Isluga|MODIS|2026-07-22`. El veredicto sale **DECIDE NICOLÁS CON M4 en las

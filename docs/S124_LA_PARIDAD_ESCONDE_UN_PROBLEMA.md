@@ -1,6 +1,6 @@
 # "¿Hay problemas con nuestra réplica?" — sí, y por qué no los veíamos (S124)
 
-Pregunta (pedido de Nicolás): si los resultados difieren al reportar el
+Pregunta: si los resultados difieren al reportar el
 máximo, ¿hay problemas con la réplica aunque haya paridad? ¿Qué no se está
 viendo?
 

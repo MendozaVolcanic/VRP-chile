@@ -1,6 +1,6 @@
 # AUDIT S104 — Divergencia sistémica vs MIROVA (multi-volcán, multi-sensor)
 
-**Fecha**: 2026-06-09 · Pedido de Nicolás (A62): revisar si lo mismo ocurre en
+**Fecha**: 2026-06-09 · Encargo (A62): revisar si lo mismo ocurre en
 todos los volcanes. 4 subagentes paralelos read-only + matriz base propia. Confirma:
 SÍ hay divergencias sistémicas, con causas físicas distintas por sensor.
 
@@ -70,7 +70,7 @@ La sobre-detección Copahue/Llaima/Villarrica (9–130×) es **señal cat-b real
 MW, ΔT>5K, lava lake / El Agrio / Pichi-Llaima), sub-umbral de **publicación** de MIROVA,
 NO artefacto (A54/A68). Lascar/Lastarria/PCC/Tupun bien calibrados (1.1–1.7×).
 
-## NOTA sobre el ground truth (S104, corrección de Nicolás): qué es "RUTINA"
+## NOTA sobre el ground truth (S104, corrección): qué es "RUTINA"
 `RUTINA` NO es un juicio de MIROVA — es un registro del **scraper Mirova-v1**: en cada
 escaneo de mirovaweb, si NO había una ALERTA publicada, el scraper guardaba un placeholder
 (VRP=0, `Ruta Foto = "No descargada"`); si había ALERTA, la guardaba con su imagen
@@ -93,7 +93,7 @@ lo entrega, lo generamos nosotros) se ataca en la DETECCIÓN, no se oculta en el
 | 4 | **VIIRS750 disperso** | mis-localización | pipeline: replicar Test1-NTI a V750 (process_viirs_mod.py) / mejorar localización; evaluar si aporta. NO solo "ocultar" | medio |
 | 5 | **Test1-NTI nevados** | sesgo topográfico | V2 en A/B (run 27223821692) — algoritmo | en curso |
 
-**El instinto de Nicolás es correcto**: hay divergencia sistémica real. La mayor y más
+**Confirmado**: hay divergencia sistémica real. La mayor y más
 universal es el **MODIS difuso** (artefacto). Por A72, TODOS estos frentes son de
 ALGORITMO (no display) porque son artefactos o sub-detección, no señal cat-b real. El
 display-suppression solo aplicaría a la sobre-detección VIIRS375 (cat-b real) — pero ahí

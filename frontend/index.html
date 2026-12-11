@@ -843,7 +843,7 @@ const BASE_PATH = (() => {
 // que procesa el perfil `mirova_equivalent` (flag `mirova_monitored: true` en
 // volcanoes.yaml; aquí `hasMirova: true`). Los 34 restantes se procesan en el
 // perfil `experimental` y tienen su propio flujo — mezclarlos contamina la
-// lectura operacional (ver pedido Nicolás S18).
+// lectura operacional (ver encargo S18).
 const VOLCANOES_ALL = [
   // === Zona Norte CVZ (N→S) ===
   { name: "Taapaca",              display: "Taapaca",                region: "Arica y Parinacota", lat: -18.100, lon: -69.500, radius_km: 10 },
@@ -1394,7 +1394,7 @@ function mirovaEqVrp(r, innerKm = 10, includeFar = false) {
 // Toggle USE_F5_CORE: false = "Cluster (actual)" (pc.vrp_mw, sin cambio);
 // true = "Núcleo F5'". El toggle SOLO cambia el número de magnitud mostrado;
 // el gating (detección/visibilidad) es idéntico en ambos modos.
-// S97: Núcleo F5' pasa a ser el DEFAULT (pedido Nicolás tras deep audit). Cura la
+// S97: Núcleo F5' pasa a ser el DEFAULT (encargo tras deep audit). Cura la
 // sobre-estimación de campo frío en la magnitud que ve el operador (Villarrica
 // 19×→2.5×, Tupungatito 11×→2.9× vs MIROVA). Detección INTACTA + guard S96 (nunca
 // borra una detección). Trade-off: sube levemente los ya-bien-calibrados (PCC
@@ -1992,7 +1992,7 @@ function latestDetection(records, includeFar = false, innerKm = 10, diurnas = fa
   // solar) no titula sin marca. Con `diurnas = true` devuelve la última diurna, que la tarjeta muestra aparte con ☀.
   // S90: devuelve la detección summit MÁS RECIENTE de las últimas 48h (no el
   // máximo del período) como {vrp, datetime_utc, ts}, o null si no hay ninguna.
-  // Razón (pedido Nicolás S90): la tarjeta debe mostrar la ÚLTIMA pasada con
+  // Razón (encargo S90): la tarjeta debe mostrar la ÚLTIMA pasada con
   // detección, no un pico viejo del período — un máximo desacopla el número del
   // timestamp "Último" y puede dejar fijo un valor de hace 40h (incluido un
   // eventual artefacto A23 de cirrus). Mantiene la ventana de 48h ("actividad
@@ -2184,7 +2184,7 @@ function ultimaPasadaDiurna(records) {
   return latest;
 }
 
-// S109 (pedido Nicolás): frescura del MONITOREO = última pasada satelital
+// S109 (encargo): frescura del MONITOREO = última pasada satelital
 // PROCESADA (cualquier record, haya o no detección), distinta de la última
 // DETECCIÓN. Un volcán tranquilo se procesa cada noche sin anomalía → debe verse
 // "monitoreado", no "sin datos" (estilo MIROVA: separar "se procesó la pasada" de
@@ -2424,7 +2424,7 @@ function marcaSombra34(r, v, compartidos) {
   return caja;
 }
 
-// Orden de las tarjetas (pedido de Nicolás, 2026-11-12). Se guarda en el navegador; si no se puede, norte a sur.
+// Orden de las tarjetas (tarea del 2026-11-12). Se guarda en el navegador; si no se puede, norte a sur.
 // S183: «solo34» y «solo11» filtran (norte a sur); al volver a otro orden vuelven todas, sin duplicar.
 const ORDENES_TARJETAS = ["ns", "sn", "mirova", "vrp", "solo34", "solo11"];
 const ORDEN_ES_FILTRO = o => o === "solo34" || o === "solo11";
@@ -2443,7 +2443,7 @@ function ordenarVolcanes(lista, orden, vrpDe) {
   return copia.sort(porLat);
 }
 
-// S180 (pedido de Nicolás, 2026-11-12: además de los puntos de las anomalías, ver en el mapa los píxeles que se miden).
+// S180 (tarea del 2026-11-12: además de los puntos de las anomalías, ver en el mapa los píxeles que se miden).
 // POR QUÉ. Un punto dice dónde está el foco, pero no cuánto terreno cubre lo que el satélite midió:
 // el VRP de una pasada sale de un conjunto de píxeles de 375 m, 750 m o 1 km, y una anomalía puede ser un píxel o
 // veinte. Esta función arma, para UNA pasada, un cuadro por cada píxel alertado que guardó el pipeline
@@ -2472,7 +2472,7 @@ function colorPorBT(bt) {
   return "#d50000";
 }
 
-// S193 (pedido de Nicolás, 2026-11-21: mapas más útiles para quienes revisan las anomalías). POR QUÉ. De noche
+// S193 (tarea del 2026-11-21: mapas más útiles para quienes revisan las anomalías). POR QUÉ. De noche
 // un lago queda más tibio que la roca y la nieve que lo rodean, y el detector, como el de MIROVA (sin máscara de agua),
 // puede alertarlo: el píxel más caliente cayó sobre agua en 124 de 14.391 pasadas de la vía, 35 en Laguna del Maule y 21
 // en Carrán-Los Venados (experiments/_s193_lagos/INFORME.md). Esta marca le dice al revisor que mire el mapa; no
@@ -2985,7 +2985,7 @@ function corroboracionMirova(d, dias) {
   return { alertas, nuestras, dias };
 }
 
-// ── S180: tarjeta mínima y página por volcán con una pestaña por sensor (pedido de Nicolás, 2026-11-11) ──
+// ── S180: tarjeta mínima y página por volcán con una pestaña por sensor (tarea del 2026-11-11) ──
 // POR QUÉ. Un operador que viene de MIROVA hace dos preguntas: ¿cómo está cada volcán ahora? y, al abrir uno,
 // ¿qué dice cada sensor? La tarjeta traía catorce datos (T máx, fondo, ΔT, percentil, marca y conteos de MIROVA,
 // dos husos) y se leía mal; ahora lleva lo que decide: nivel, VRP de la última detección con su sensor y hora,
@@ -3191,7 +3191,7 @@ function buildCards() {
         ". El valor publicado sigue el centroide, como MIROVA; este rótulo sólo avisa. Detalle en «Últimas pasadas».";
     }
 
-    // S109 (pedido Nicolás) — frescura de MONITOREO SIEMPRE visible: distingue
+    // S109 (encargo) — frescura de MONITOREO SIEMPRE visible: distingue
     // "monitoreado · tranquilo" de "datos atrasados", independiente de si hubo
     // detección. Estilo MIROVA: ver que las últimas pasadas se procesaron aunque
     // no haya evento térmico. Surfacea el gap de adquisición (LANCE intermitente).
@@ -3259,7 +3259,7 @@ function buildCards() {
     const fondoEl = det ? marcaFondoNoEstimado("vc-crater-no-medido", det.rec) : null;   // R3F3-V101: la detección de la tarjeta suma alertados sin fondo
     if (fondoEl) card.appendChild(fondoEl);
     // S214 (auditoría S213, F-805): también los preliminares. POR QUÉ: con `!esPreliminar(v)` una pasada no medida de los
-    // 42 se veía como noche sin anomalía; S180 pidió la misma funcionalidad para todos. Su archivo lo escribe
+    // 42 se veía como noche sin anomalía; en S180 se encargó la misma funcionalidad para todos. Su archivo lo escribe
     // .github/workflows/cobertura-sombra-34.yml al terminar cada corrida de la sombra.
     if (typeof CoberturaTablero !== "undefined") { const cobEl = el("div", "vc-no-medido"); card.appendChild(cobEl); CoberturaTablero.pintar(cobEl, v.name, { ventanaMs: 48 * 3600000, prefijo: "En 48 h,", reintento: esPreliminar(v) ? CoberturaTablero.REINTENTO_SOMBRA : null }); } if (typeof CoberturaTablero !== "undefined" && CoberturaTablero.pintarSinNocheVolcan) { const nocEl = el("div", "vc-no-medido"); card.appendChild(nocEl); CoberturaTablero.pintarSinNocheVolcan(nocEl, v.name, { records: () => (allData[v.name] || {}).records || [] }); }   // S199 (F6-112): pasadas no medidas (NASA caída, descarga o lectura fallida); sólo display. S217 (decisión 9 del bloque S216): y la plataforma sin su pasada nocturna en este volcán aunque el aviso global calle (pintarSinNocheVolcan)
     card.appendChild(mon);
@@ -3306,7 +3306,7 @@ function filasUltimaLectura(v, d) {
                         : "Sin detección en las últimas 48 h";
   box.appendChild(tit);
 
-  // S97 (pedido Nicolás): distancia al centroide + extensión (px) de ESA detección.
+  // S97 (encargo): distancia al centroide + extensión (px) de ESA detección.
   if (det && det.dist != null) {
     const dcRow = el("div", "vc-distance");
     // S100: icono más sobrio que 🎯: ◉ (en el cráter) / ○ (lejana).
@@ -3919,7 +3919,7 @@ function renderDetail() {
           marker.openPopup();
           return;
         }
-        // S106 (pedido Nicolás): la fila puede NO tener marker en el registro
+        // S106 (encargo): la fila puede NO tener marker en el registro
         // (record con rollup 0 filtrado del mapa, far oculto por "Solo cráter",
         // re-render parcial, etc.) — antes el click moría en silencio. Ahora
         // volamos igual a la posición honesta del record y mostramos un popup
@@ -3949,7 +3949,7 @@ function renderDetail() {
       });
       // S18: clasificar fila como summit/far. Si está "far" y el toggle está
       // en "Solo cráter", atenuar toda la fila (opacity baja) pero dejarla
-      // visible — Nicolás pidió conservar la evidencia.
+      // visible: se encargó conservar la evidencia.
       const isSummit = isSummitDetection(r);
       const zoneLabel = isSummit ? "🎯 Dentro" : "📍 Fuera";
       const zoneColor = isSummit ? "#f44336" : "#7a8fa6";
@@ -4275,7 +4275,7 @@ function renderDetail() {
 
       // S26 B: cuando toggle "Solo cráter" activo (default), NO renderizar markers
       // far en el mapa para reducir ruido visual. La tabla los mantiene atenuados
-      // (preserva evidencia, pedido S18 Nicolás). Toggle "Incluir lejanas" los
+      // (preserva evidencia, encargo S18). Toggle "Incluir lejanas" los
       // muestra de nuevo. Reduce dashboards "llenos de anomalías" causados por
       // 100s de FPs scene en lagos/salares no documentados como exclude_zones.
       if (isFar && !includeFarDistance) return;
@@ -4460,7 +4460,7 @@ function renderDetail() {
       return caja.length ? L.latLngBounds(caja) : null;
     };
     window._mapRefs.medir = medir;   // devuelve el recuadro de los píxeles, para encuadrarlos al tocar una fila
-    // S209 (pedido de Nicolás, 2026-12-02: KMZ descargable de los píxeles de las anomalías). POR QUÉ: el turno
+    // S209 (tarea del 2026-12-02: KMZ descargable de los píxeles de las anomalías). POR QUÉ: el turno
     // de OVDAS abre en Google Earth, sobre la topografía, los píxeles que alertaron. «Esta pasada» es la que muestra la capa
     // «Píxeles medidos»; «el período», las pasadas con detección que dibuja este mapa (período y sensor elegidos), con el
     // mismo tope de píxeles por pasada que la capa y un tope total para que el archivo se abra. Sólo display: el VRP es el
@@ -4513,7 +4513,7 @@ function renderDetail() {
     const v375  = filteredNoche.filter(r => r.sensor?.startsWith("VIIRS") && !r.sensor.includes("750"));
     const v750  = filteredNoche.filter(r => r.sensor?.includes("750"));
 
-    // S180 (pedido de Nicolás): una serie por sensor, como MIROVA, sin separar satélites. El máximo diario de la unión
+    // S180 (encargo): una serie por sensor, como MIROVA, sin separar satélites. El máximo diario de la unión
     // de satélites es el máximo de sus máximos diarios, así que la barra de cada día es la más alta de las que había
     // antes por satélite: no cambia ningún valor publicado, sólo deja de partirlo en colores. Las etiquetas empiezan
     // con «MODIS» y «VIIRS … 375/750» porque cambio_detector.js busca las series por ese nombre.
@@ -5799,7 +5799,7 @@ function buildOverviewMap() {
     // Ahora: 0.1 MW ≈ 3 px (cap 7), 1 MW = 7 px, 10 MW = 11 px, ≥100 MW = 16 px (cap).
     const size = lv.key === "nd" ? 6 : Math.max(7, Math.min(16, 7 + Math.log10(Math.max(vrp, 0.01)) * 4));
 
-    // S97 (pedido Nicolás): símbolo de volcán en vez de círculo. SVG con cráter,
+    // S97 (encargo): símbolo de volcán en vez de círculo. SVG con cráter,
     // coloreado por nivel de alerta y dimensionado por VRP (mismo `size` que antes).
     const triW = Math.round(size * 2.6), triH = Math.round(size * 2.3);
     const vIcon = L.divIcon({
@@ -5904,7 +5904,7 @@ function buildNRTTable() {
       currentVolcano = det.volcano;
       buildCards();
       renderDetail();
-      // S109 (pedido Nicolás): la tabla NRT está arriba pero el detalle/mapa del
+      // S109 (encargo): la tabla NRT está arriba pero el detalle/mapa del
       // volcán clickeado queda ~15000px abajo (fuera de vista) → el click "no parecía
       // hacer nada". Llevar el navegador al mapa de anomalías del volcán seleccionado.
       const _target = document.getElementById("hotspot-map")
@@ -6289,8 +6289,8 @@ async function iniciarTablero() {
   // cada 15 min (saltaba la vista del operador aunque no hubiera dato nuevo) y
   // re-descargaba todo (cache-bust, ver fetchJSON). Ahora: recarga (barata, vía
   // caché/304), compara los timestamps `updated` por volcán y SOLO re-renderiza
-  // si alguno cambió → se refresca cada vez que se actualizan los datos (pedido
-  // de Nicolás), sin molestar cuando no hay novedad. Poll cada 5 min ahora que es
+  // si alguno cambió → se refresca cada vez que se actualizan los datos
+  // (encargo), sin molestar cuando no hay novedad. Poll cada 5 min ahora que es
   // barato (304s); el render solo ocurre en cambio real.
   setInterval(async () => {
     // R4FEF-109: también cuenta como cambio que un archivo deje de leerse o se vuelva a leer (si no, el aviso no aparecía).

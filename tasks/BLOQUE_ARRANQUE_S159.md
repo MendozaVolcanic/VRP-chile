@@ -51,7 +51,7 @@ Reglas generales del workspace (propuestas para `CLAUDE.md` global o memoria; aq
   `*/render/` y `*/descargas/`.
 - **`git diff origin/main --stat` sobre una rama vieja mezcla el avance de `main` con los cambios de la rama**: mostró
   14.000 líneas de `data/` «borradas» que eran commits del NRT. Para ver sólo la rama: `git diff origin/main...HEAD`.
-- **El clasificador de permisos bloquea el merge a `main` aunque el usuario lo haya aprobado en la conversación**: se
+- **El clasificador de permisos bloquea el merge a `main` aunque el usuario lo haya aprobado**: se
   pide al usuario que mergee o que agregue el permiso; no se busca otra vía.
 
 Del proyecto (candidatas a regla A del `CLAUDE.md` del repo en un PR que toque ese archivo, A113):
@@ -119,7 +119,7 @@ docs/superpowers/specs/2026-10-21-pruebas-post-auditoria-s158-design.md):
   respetando A114, verificador con contexto limpio.
 - Cada informe de agente lleva el preámbulo canónico ENTERO (docs/_prompts/PREAMBULO-AUDITOR.md), su carpeta
   experiments/_s159/<frente>/, y reporta candidatas para docs/BEYOND_MIROVA_EXTENSIONS.md §12 (lo que podríamos hacer
-  mejor que MIROVA, pedido de Nicolás).
+  mejor que MIROVA).
 
 Reglas duras: no tocar pipeline/, data/ ni frontend/ sin tag y sí de Nicolás (A45); sólo EARTHDATA_TOKEN, nunca usuario
 y clave (A71); una sola sesión dueña del loop; no commitear páginas renderizadas de papers, TIF bajados ni matrices

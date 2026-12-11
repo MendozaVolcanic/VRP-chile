@@ -1,6 +1,6 @@
 """S85 Fase C — Audit naturaleza de R3 violators residuales.
 
-Hipótesis (Nicolás S85): los R3 violators residuales post-Fase B' corresponden
+Hipótesis (S85): los R3 violators residuales post-Fase B' corresponden
 mayormente a **cuerpos térmicos NO-volcánicos conocidos** (lagos, salares,
 glaciares, fumarolas crónicas, lava fields antiguos). MIROVA suprime estos
 clusters con criterios contextuales vent-anchored fuertes que no están

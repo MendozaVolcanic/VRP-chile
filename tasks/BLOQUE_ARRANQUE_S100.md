@@ -63,8 +63,8 @@ compacidad path-D MODIS (raíz, riesgo A55 + reproc GH/Linux obligatorio, pyhdf 
   (`enable_test1_k1_retire`) es un MALENTENDIDO — SP426.5 L298-300 "discarded for
   further steps" = sacar del pool estadístico, NO del reporte (los píxeles Test1 SÍ se
   reportan). Nuestro código actual (flag OFF) ya es fiel. **Pendiente: reclasificar en
-  `docs/MIROVA_DIVERGENCES.md` F1.2/NEW-7 como "lectura equivocada, resuelto S99"** (Nicolás
-  ya leyó el texto y concordó el sentido).
+  `docs/MIROVA_DIVERGENCES.md` F1.2/NEW-7 como "lectura equivocada, resuelto S99"** (sentido
+  aprobado por Nicolás).
 - DF-2 (integrated Eq.1) → beyond-MIROVA (EXT-11, junto a eq16).
 - GitHub **issue #1** (NRT alert) — causa muerta desde S35/H7, cerrar.
 - ~70 ramas stale → poda (`clean_gone`).

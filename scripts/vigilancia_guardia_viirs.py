@@ -24,7 +24,7 @@ decisiones 3 y 7).
 POR QUÉ (fenómeno → mecanismo): con las vías encendidas, VIIRS verá cada volcán como lo ve MIROVA: el gránulo pasado a su
 grilla, su detector, su fondo y la suma de todos los alertados. En la sombra casi calza con MIROVA, pero el costo aceptado
 es que puede callar señales débiles que K publica, y en un volcán que empieza una fase efusiva esa señal débil es la que
-importa. Nicolás prefirió encender con K corriendo aparte como guardia. Este script compara, cada día y sensor por sensor,
+importa. Por preferencia de Nicolás se encendió con K corriendo aparte como guardia. Este script compara, cada día y sensor por sensor,
 producción (la vía) contra la guardia (K) contra MIROVA, y dice qué hacer con lo que encuentra.
 
 Los dos encendidos (B1 para VIIRS 375, B2 para VIIRS 750) se revierten por separado: por eso se corre una vez por sensor
@@ -68,7 +68,7 @@ GRILLAS = os.path.join(ROOT, "pipeline", "grillas_mirova.yaml")
 SENSORES = {"v375": "VIIRS375", "v750": "VIIRS750"}
 # Cotas de investigación de la regla de reversión (§4.4). POR QUÉ no se eligen aquí: una cota elegida después de ver los
 # datos no es pre-registro (A115). None = PENDIENTE DE NICOLÁS: se cuenta y se informa, sin disparar. Se llenan al sellar.
-# S178 (2026-11-10): SELLADAS por Nicolás («Sello la regla»). VIIRS 375 = D1 contestada «C-rad (14/17)» (ventana O más
+# S178 (2026-11-10): SELLADAS por Nicolás. VIIRS 375 = D1, opción C-rad (14/17) (ventana O más
 # F26-V de la retrospectiva, por pasada, F26-V con el brazo radiante; experiments/_s178_cotas_v375/); VIIRS 750 = D2
 # (lectura de V750-B, brazo B4). Investiga con MÁS DE la cota en los 120 días. Las ata a la tabla de la regla
 # tests/test_vigilancia_guardia_viirs_s176.py::test_cotas_selladas_son_las_de_la_regla_s178.

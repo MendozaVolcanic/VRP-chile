@@ -74,7 +74,7 @@ que MIROVA sí alertó en el cráter, tiene un contraste parecido (93 contra 44)
 MIROVA incluya algo del cráter, **SIN VERIFICAR**. Pero MIROVA rotula la pasada con una sola distancia, 9,6 km, y con
 esa distancia el scraper la clasifica FALSO_POSITIVO_OCR. En el marco de la lectura A que fija la regla (¿la habría
 clasificado ALERTA con su distancia propia?), la respuesta es no. Por eso el veredicto es LEJANO y no INDETERMINADO;
-si Nicolás quiere el marco «¿había calor en el cráter?», este caso sería el candidato a mirarlo.
+si se decide usar el marco «¿había calor en el cráter?», este caso sería el candidato a mirarlo.
 
 En los casos 3 y 4 el brillo de la zona del cráter en la miniatura no discrimina (en el 2-may la pasada NaN de 05:24
 lo tiene igual de alto que las alertas), así que no lo uso.

@@ -1,7 +1,7 @@
 # Qué se guarda, dónde, y qué se bota (S146)
 
-> Decisión pedida por Nicolás el 2026-09-20: no perder lo que sirve, no gastar espacio en lo que
-> no, y recordar que GitHub tampoco es infinito. Los números salen de
+> Decisión de Nicolás del 2026-09-20: no perder lo que sirve y no gastar espacio en lo que
+> no, tampoco en GitHub, que no es infinito. Los números salen de
 > `experiments/_s146_espacio/` (`inventario_ignorados.json`, `manifiesto_zip.json`, `resumen.json`).
 
 ## 1. Lo primero: el problema de espacio no son los 3 GB de artefactos

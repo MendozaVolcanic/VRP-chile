@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """S124 — Mapa: DONDE estan los clusters que la replica llama "cumbre".
 
-Responde la pregunta de Nicolas (2026-08-25): "como es posible que replica
-MIROVA tenga mas datos que el experimental? o lo que muestra mirova replica
-estan en sectores mas alejados?"
+Responde la pregunta (2026-08-25): ¿por que la replica de MIROVA tiene mas
+datos que el experimental? ¿Estan los clusters de la replica en sectores
+mas alejados?
 
 (Los numeros del docstring original quedaron obsoletos tras varios cambios de
 radio y filtros; los vigentes son los que imprime la leyenda al generar. La
@@ -23,7 +23,7 @@ from basemap import satelital_km, ATRIBUCION
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
 ROOT = Path(__file__).resolve().parents[2]
 NIC = (-36.867210, -71.378241)
-# Radio del foco: 500 m (pedido de Nicolás, S124). A 375 m de píxel VIIRS I,
+# Radio del foco: 500 m (encargo S124). A 375 m de píxel VIIRS I,
 # 500 m son ~1,3 píxeles: es el círculo más ajustado que el sensor soporta sin
 # volverse un solo píxel. Medido antes de aplicarlo: bajar de 1 km a 500 m
 # cuesta 1 noche de la réplica y 0 del experimental, y las 3 alertas de MIROVA
@@ -81,7 +81,7 @@ ax.set_title("¿Dónde detecta cada uno? — clusters VIIRS 375 m desde junio\n"
 
 # Fondo satelital: sin él no se puede juzgar si una anomalía cae sobre el
 # cráter, sobre el glaciar o sobre el valle. zorder bajo = debajo de todo.
-LIM = 0.8          # pedido de Nicolás: mostrar solo el entorno del cráter
+LIM = 0.8          # mostrar solo el entorno del cráter
 _img, _ext = satelital_km(NIC[0], NIC[1], LIM, zoom=17)   # ventana de 800 m: máximo detalle
 if _img is not None:
     ax.imshow(_img, extent=_ext, origin="upper", zorder=0, interpolation="bilinear")
@@ -111,7 +111,7 @@ if foc:
 ax.plot(0, 0, "^", ms=16, c="#cc3311", mec="k", zorder=5, label="cráter Nicanor")
 
 # ── MIROVA: lo que su Distancia_km REALMENTE dice ───────────────────────────
-# AUDITORIA S124 (Nicolás preguntó "¿respecto a qué punto mide?" y la respuesta
+# AUDITORIA S124 (pregunta: ¿respecto a qué punto mide? La respuesta
 # no era la que yo asumía). Su `Distancia_km` NO es una distancia continua a un
 # punto: está CUANTIZADA a celdas de su grilla resampleada. Verificado sobre el
 # consolidado completo — cada valor publicado es sqrt(i²+j²)·celda con i,j
@@ -124,8 +124,8 @@ ax.plot(0, 0, "^", ms=16, c="#cc3311", mec="k", zorder=5, label="cráter Nicanor
 # De 20260520_044801_VIIRS375.tif: grilla 134x134 (confirma F70.2b), celdas
 # ~382x381 m, origen y extent FIJOS entre pasadas. Centro de la grilla:
 # (-36.863270, -71.378535) = a 140 m del GVP y 439 m al NORTE del crater
-# Nicanor. O sea: la grilla NO esta centrada en el crater activo — la sospecha
-# de Nicolas ("¿justo la celda cae simetrica sobre el crater?") era correcta.
+# Nicanor. O sea: la grilla NO esta centrada en el crater activo: la celda no
+# cae simetrica sobre el crater.
 #
 # CAVEAT honesto: el TIF esta en EPSG:4326 (reproyeccion de visualizacion de su
 # grilla UTM), asi que estos bordes de celda aproximan los UTM reales a menos
@@ -158,7 +158,7 @@ ax.set_xlim(-LIM, LIM); ax.set_ylim(-LIM, LIM)
 ax.set_aspect("equal")
 ax.grid(True, alpha=0.18, color="white", lw=0.6)
 
-# Barra de escala (feedback Nicolas): el eje ya esta en km, pero una barra
+# Barra de escala: el eje ya esta en km, pero una barra
 # permite estimar distancias sin leer los ticks.
 _sb = 0.25   # km
 _x0, _y0 = LIM - _sb - 0.10, -LIM + 0.10
@@ -167,7 +167,7 @@ ax.plot([_x0, _x0 + _sb], [_y0, _y0], "-", color="black", lw=2.0, solid_capstyle
 ax.text(_x0 + _sb / 2, _y0 + 0.035, f"{_sb*1000:.0f} m", ha="center", va="bottom",
         fontsize=8.5, color="black", zorder=10,
         bbox=dict(boxstyle="square,pad=0.12", fc="white", ec="none", alpha=0.8))
-# FEEDBACK NICOLAS (S125): los iconos se superponian. Mas interlineado,
+# S125: los iconos se superponian. Mas interlineado,
 # handles mas separados y la leyenda ANCLADA DEBAJO del eje, no encima.
 ax.legend(loc="upper left", bbox_to_anchor=(0.0, -0.085), fontsize=8.2,
           framealpha=0.95, labelspacing=0.85, handlelength=2.4,

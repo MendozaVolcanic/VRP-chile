@@ -1,7 +1,7 @@
 # Villarrica — historia de detección VRP-chile
 
-> Documento de referencia creado S51 (2026-05-17) en respuesta a pregunta de
-> Pregunta (pedido de Nicolás): ¿en alguna sesión previa a S20 se detectaba el cráter de Villarrica,
+> Documento de referencia creado S51 (2026-05-17) para responder:
+> ¿en alguna sesión previa a S20 se detectaba el cráter de Villarrica,
 > y con qué metodología?
 >
 > Respuesta corta: **NO**. Villarrica nunca detectó pre-S20. La primera

@@ -1,7 +1,7 @@
 # AUDIT S103 — Auditoría profunda pre-adopción nadir-fijo VIIRS
 
 **Fecha**: 2026-06-07 · **Método**: 7 subagentes paralelos read-only (A26/A51), un eje cada uno.
-**Objetivo** (pedido Nicolás): antes de adoptar nadir-fijo VIIRS (A45), detectar fallas
+**Objetivo**: antes de adoptar nadir-fijo VIIRS (A45), detectar fallas
 latentes, gaps de testing y riesgos en todo el proyecto (tests, dashboard, CI/GitHub,
 git, datos/CSVs, código pipeline, TIF/R2).
 

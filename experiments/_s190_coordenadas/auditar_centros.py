@@ -3,7 +3,7 @@
 POR QUÉ. El centro de cada volcán decide dos cosas en la vía «código MIROVA»: (1) dónde se apoya la grilla UTM de
 51 x 51 km y su caja ROI (pipeline/grillas_mirova.yaml, x0/y0), o sea qué píxeles se miran con más sensibilidad, y
 (2) desde dónde se mide la distancia de cada alerta, que en el tablero separa «cumbre» de «lejos» (los 34 no tienen
-inner_radius_km en el yaml; frontend/index.html les asigna 5 km). Nicolás notó que Mentolat está corrido unos 3 km
+inner_radius_km en el yaml; frontend/index.html les asigna 5 km). Mentolat estaba corrido unos 3 km
 al norte del volcán. Los centros de los 34 entraron en d1d8952f7 (2026-04-05) sin fuente declarada; este script
 los compara con dos fuentes externas y cuenta cuántas alertas ya guardadas cambiarían de clase.
 

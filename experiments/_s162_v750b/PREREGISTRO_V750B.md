@@ -1,3 +1,4 @@
+> **Nota S219 (2026-12-11):** este documento se editó en S219 sólo para quitar citas de mensajes de trabajo. El tag del sello, si lo tiene, y la historia de git (`git show f6d20ba05:experiments/_s162_v750b/PREREGISTRO_V750B.md`) conservan el texto original, que manda si difieren.
 # Pre-registro V750-B (S162): la región sensible (ROI) del código de MIROVA, por volcán, en VIIRS 750
 
 Estado: **SELLADO bajo D-48** (2026-10-24; condición de la coordinadora cumplida: la batería atrapa por aserción 13 de 13
@@ -10,8 +11,8 @@ nada hasta (1) el sello, (2) que la sesión del instrumento entregue la cobertur
 sesión hija VIIRS 750 (loop `tasks/LOOP_VIIRS750.md`), 2026-10-24. Programa:
 `docs/superpowers/specs/2026-10-24-programa-replica-por-sensor.md` §2 y §3.
 
-**Decisiones resueltas por la coordinadora (S162) bajo D-48** (Nicolás, 2026-10-24: «sobre las decisiones mías haz lo
-que tú recomiendes»), informadas a Nicolás para que pueda revertirlas: (1) en T decide sólo la tabla, en O tabla más
+**Decisiones resueltas por la coordinadora (S162) bajo D-48** (decisión de Nicolás del 2026-10-24: las decisiones del
+programa siguen la recomendación de la sesión), informadas a Nicolás para que pueda revertirlas: (1) en T decide sólo la tabla, en O tabla más
 OCR; (2) sin ganador nunca se elige un brazo que PIERDE o BLOQUEA; (3) la distancia del record se mide desde el cráter,
 como producción; (4) brazo B5 con la lectura del comentario del `.m` (corona sensible, centro conservador). DN-2 pasa a
 ser **paso obligatorio de la lectura**: si gana B2 o B4, antes de proponer la adopción se documenta que es fidelidad al

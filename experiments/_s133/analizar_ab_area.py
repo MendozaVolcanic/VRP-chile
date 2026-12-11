@@ -37,7 +37,7 @@ LOS CUATRO CRITERIOS, tal como estan escritos
 Una sola cosa el texto no la fija y hay que leerla: en el criterio 2 dice "en banda"
 sin repetir cual. Se toma la MISMA banda 0,9-1,1 del criterio 1, aplicada a la mediana
 por volcan de la razon por pasada. Queda dicho aca para que se vea que es una lectura y
-no un numero inventado; si Nicolas la quiere distinta, se cambia UNA constante.
+no un numero inventado; si se decide otra, se cambia UNA constante.
 
 POR QUE POR PASADA Y NUNCA POR NOCHE
 ====================================

@@ -24,7 +24,7 @@ Todos los números de este informe salen de esas salidas; ninguno se transcribi�
 En una noche, la grilla de 51 × 51 km alrededor de un volcán puede tener calor en varios sitios a la vez: un píxel tibio
 en el cráter, roca o salar que guarda el calor del día en el altiplano, un incendio en un valle, la orilla de un lago que
 a esa hora está más tibia que la tierra. El tablero resume cada pasada en un solo punto (regla «radiante»: el cúmulo
-más radiante), y lo demás no se ve. La pregunta de Nicolás es qué pasa dentro de la escena, por zonas. Esta primera
+más radiante), y lo demás no se ve. La pregunta es qué pasa dentro de la escena, por zonas. Esta primera
 respuesta usa sólo lo que ya está publicado: los alertados que cada record guarda en `anomaly_pixels` (el censo de #1091
 comprobó que la vía los guarda todos), repartidos por su posición.
 
@@ -242,8 +242,8 @@ de 26 están junto a la orilla (3.3).
 
 ## 5. Qué sigue
 
-- Para Nicolás: los mapas (`experiments\_s194_areas\mapas\`) muestran dónde cae cada alertado. Si el foco del flanco este
-  de Chillán (abril y mayo de 2026) le parece volcánico, es el primer caso para contrastar con OVDAS.
+- Los mapas (`experiments\_s194_areas\mapas\`) muestran dónde cae cada alertado. Si el foco del flanco este
+  de Chillán (abril y mayo de 2026) resulta volcánico, es el primer caso para contrastar con OVDAS.
 - AR3 (radio del flanco por volcán) sigue abierta; cambiarla es editar `config\areas_laboratorio.yaml` y volver a correr
   los tres scripts.
 - La opción B (resumen por área dentro del laboratorio, con celdas válidas y fondo por área) resolvería las críticas 1 y 5;

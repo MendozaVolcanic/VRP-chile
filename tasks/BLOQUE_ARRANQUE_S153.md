@@ -33,7 +33,7 @@ discrepancia manda la bitácora y, por encima de ella, el remoto. El bloque S152
 | # | pregunta | opciones | recomendación |
 |---|---|---|---|
 | 1 | Cadencia del cron externo del NRT (sigue cada 30 min; canceló corridas a las 14:30, 15:00, 15:30 y 20:00 UTC por el grupo `push-main`) | `10 1-12 * * *` UTC · cada hora · dejar | **`10 1-12 * * *` UTC**, en cron-job.org (su cuenta) |
-| 2 | Token `vrp-chile-cron-externo` | sin vencimiento hoy (dicho por Nicolás) · regenerar con 90 días | regenerar con 90 días cuando pueda; anotado en `REGISTRO_CREDENCIALES.md` fila 31 |
+| 2 | Token `vrp-chile-cron-externo` | sin vencimiento hoy (dato de Nicolás) · regenerar con 90 días | regenerar con 90 días cuando pueda; anotado en `REGISTRO_CREDENCIALES.md` fila 31 |
 | 3 | Reproceso acotado de los ~29 records MODIS que el desempate podría cambiar | hacerlo · no | opcional; útil sólo para ver la dirección (SOSPECHA: 9 de lejana a cráter, 2 dejan de publicarse) |
 | 4 | Sello de la sonda de tres campos (1.2, PR #776) | sellar · esperar | revisarla en la próxima sesión antes de sellar: lleva días quieta |
 | 5 | Cronología OVDAS de Chillán y coordenadas de Cerro Blanco, Pichi-Llaima, Lazufre, El Agrio (1.11) | entregar · esperar | entregarlas: son la vara del perfil experimental |

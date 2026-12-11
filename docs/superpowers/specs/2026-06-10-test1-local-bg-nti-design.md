@@ -251,9 +251,9 @@ debería caer):
 - Material para el paper: secuencia completa V1→V2→local con predicciones pre-registradas
   y refutación limpia por criterio duro (Validation/Discussion).
 
-## 16. Verificación S106 pedida por Nicolás — estratificación por sensor (A62)
+## 16. Verificación S106: estratificación por sensor (A62)
 
-Corrección de Nicolás: el audit §15 contaba noches ALERTA del CSV MIROVA de
+Corrección: el audit §15 contaba noches ALERTA del CSV MIROVA de
 CUALQUIER sensor contra nuestros records VIIRS375. El CSV tiene 3 valores de `Sensor`:
 MODIS / VIIRS / VIIRS375. Re-audit manzanas-con-manzanas (`audit_sensor_strat.py`,
 noches ALERTA **VIIRS375** vs records VIIRS375 nuestros):

@@ -12,7 +12,7 @@ Leer en memoria: `project_s113_estado` + `reference_s113_cirrus_d9_scope` (refra
 `reference_s113_a46_bidirectional` (incluye el hallazgo MODIS far→summit de abajo).
 
 ## ⭐ PRIORIDAD S114 — re-auditoría de paridad por sensor + frente MODIS far→summit (A46 inverso)
-El cierre de S113 (re-audit pedido por Nicolás) destapó esto sobre data fresca, gate dashboard
+El cierre de S113 (re-audit) destapó esto sobre data fresca, gate dashboard
 (summit && centroid≤inner = lo que ve el operador): **VIIRS375 recall 99% · VIIRS750 85% · MODIS 17%**.
 La caída MODIS es la cara **far→summit** del bug A46 (la S112 reportó 94% con un "detectamos algo", no
 el gate del dashboard): para Láscar, de 16 ALERTAS MODIS, **23 records quedan `far` con `geo_class=

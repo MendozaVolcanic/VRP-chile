@@ -1,7 +1,7 @@
 """
 Experimento J S86 — Huella canónica volcánica per-vol.
 
-Idea geológica (Nicolás): cada volcán tiene una "huella" espacial estable donde
+Idea geológica: cada volcán tiene una "huella" espacial estable donde
 se ubica su anomalía volcánica real, consistente durante el año. Si una detección
 cae FUERA de esa huella, probablemente es incendio/artefacto, no el volcán.
 

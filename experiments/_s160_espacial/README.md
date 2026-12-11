@@ -1,12 +1,12 @@
 # Auditoría espacial S160: Tupungatito, Puyehue-Cordón Caulle e Isluga (2026-10-22)
 
-Pedida por Nicolás: ¿la anomalía que alerta MIROVA está en el centro de su imagen, y la vemos y publicamos igual?
+Pregunta: ¿la anomalía que alerta MIROVA está en el centro de su imagen, y la vemos y publicamos igual?
 
 - Auditor (Fable 5.1): `INFORME.md`, `hallazgos.csv`, scripts `01_` a `05_` con sus salidas y mapas `mapa_*.png`.
 - Verificador con contexto limpio (Opus 5.5): `verificador/INFORME.md` (re-corrió todo byte a byte). **Leer primero
   el verificador**: confirma lo central y corrige varios números del auditor (pareo de 02b, anillo real 21 × 19
   asimétrico, MODIS 26 y no 28, contrafactual 2 y no 3, la fuente del E de Cordón Caulle no es persistente).
-- Mapa para Nicolás: `../_s160_espacial_mapa/` (dónde publicamos en noches limpias y focos recurrentes).
+- Mapa: `../_s160_espacial_mapa/` (dónde publicamos en noches limpias y focos recurrentes).
 - **No commiteado** (copias de otras fuentes, reproducibles): `data/` (44 MB, JSON de producción sacados de
   `origin/main` `db0dfe847` con `git show`) y `_censo_s159/` (14 MB, artefactos del censo del oráculo, rama
   `s159-oraculo-censo`).

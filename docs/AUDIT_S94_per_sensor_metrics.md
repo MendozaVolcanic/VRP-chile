@@ -44,7 +44,7 @@ sensor**, restringido a la ventana de cobertura por volcán. Responde "¿vimos
 
 Réplica de `frontend mirovaEqVrp` + `isThermalArtifact`: la detección cuenta solo
 si está dentro del `inner_radius` (`distance_class=summit`) y NO es artefacto
-térmico (cirrus / campo difuso). Es el número operacional que ve Nicolás.
+térmico (cirrus / campo difuso). Es el número operacional que muestra el dashboard.
 
 | Sensor | N_ours | N_mir(cov) | TP | match_mir | Precisión | Recall | Ratio_med |
 |---|---|---|---|---|---|---|---|
@@ -151,7 +151,7 @@ seguridad de F3 SOLO se puede medir tras el reproc F2 con el pipeline vigente.**
 
 ## 6. Auditoría ESPACIAL — ¿caen las detecciones en la laguna cratérica?
 
-Pedido de Nicolás (Tupungatito). La auditoría §1–§3 es **temporal** (¿vimos algo
+Caso Tupungatito. La auditoría §1–§3 es **temporal** (¿vimos algo
 esa noche?); ésta es **espacial** (¿el punto cae en el cráter?). Fuentes
 reproducibles: `experiments/_s94_audit/tupungatito_spatial.py` (+`.json`) y
 `spatial_audit.py` (+`.json`, los 11 vols).
@@ -201,9 +201,9 @@ resolución ubicando mal el centroide**, no de un campo difuso extendido (salvo 
   con cuidado (A19: el ring glaciar de Tupungatito refuta kernel-bg; co-validación es otro
   mecanismo, hay que medirlo, no extrapolarlo).
 
-## 7. RE-CENTRADO EN VIIRS (corrección de foco pedida por Nicolás): el hallazgo decisivo
+## 7. RE-CENTRADO EN VIIRS (corrección de foco): el hallazgo decisivo
 
-> Criterio de Nicolás: el sensor que más se usa es VIIRS, no MODIS.
+> Criterio: el sensor que más se usa es VIIRS, no MODIS.
 > En los datos: MIROVA publica **627–746 alertas VIIRS375** vs **80 MODIS** (77=Láscar).
 > VIIRS375 es el sensor operacional; MODIS casi no lo usa ni MIROVA. Re-enfoque con
 > datos: `experiments/_s94_audit/viirs_magnitude_diag.py` (+`.json`).

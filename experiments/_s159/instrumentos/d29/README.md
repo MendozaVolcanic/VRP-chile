@@ -1,7 +1,7 @@
 # D-29 en el evaluador de D25 (sesión nocturna S160, 2026-10-22)
 
-**Qué**: Nicolás selló el 2026-10-21 (D-29, `tasks/LOOP_OBJETIVOS.md` §5): «D25 se evalúa sin el 17 al 20 de octubre
-ni el 13 parcial, declarados en el veredicto». Hasta `c44709e27` el evaluador no excluía ningún día: la ventana V1 iba
+**Qué**: Nicolás selló el 2026-10-21 (D-29, `tasks/LOOP_OBJETIVOS.md` §5): D25 se evalúa sin el 17 al 20 de octubre
+ni el 13 parcial, declarados en el veredicto. Hasta `c44709e27` el evaluador no excluía ningún día: la ventana V1 iba
 del 2026-08-29 al 2026-10-18 entera, y la cobertura comparaba los brazos contra producción, que sí tiene el 17 y el 18
 (NRT de su momento). Sin la exclusión, V1 podía quedar INDECIDIBLE por cobertura o mezclar días con y sin datos.
 
@@ -10,7 +10,7 @@ del 2026-08-29 al 2026-10-18 entera, y la cobertura comparaba los brazos contra 
 fechas de las tablas K-brazo, de los crudos de cada brazo y de la referencia de cobertura; la cabecera de V1 y la
 primera línea del veredicto combinado dicen «EVALUADO SIN ... (D-29)».
 
-**Interpretación, a la vista de Nicolás**: «el 13 parcial» se excluye entero, en los tres brazos por igual. Excluir
+**Interpretación, a la vista de Nicolás**: el 13 parcial se excluye entero, en los tres brazos por igual. Excluir
 pasada por pasada dependería de qué le faltó a cada brazo, y eso no es simétrico.
 
 **Pruebas**: `tests/test_evaluar_d25_dias_d29_s160.py`, 5 de 5 rojas por aserción antes (`rojo_d29.txt`), 36 de 36

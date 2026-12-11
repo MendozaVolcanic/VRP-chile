@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Cual selection de cluster se parece mas a MIROVA: el MAXIMO o el vent-anchored?
 
-La pregunta de Nicolas: "en el operacional no reportamos la mayor? deberiamos".
+Pregunta: ¿el operacional reporta el cluster de VRP mayor, como MIROVA?
 La informacion esta: anomaly_pixels guarda lat/lon/vrp por pixel, asi que el
 cluster de VRP maximo se reconstruye offline sin reprocesar.
 

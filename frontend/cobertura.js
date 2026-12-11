@@ -253,7 +253,7 @@
   // (D:/vrp-trabajo/temporales/s215/s215-tablero/m01_racimos_sin_noche_salida.txt). Se agrupa por sensor: «MODIS: sin
   // pasadas nocturnas desde ...» si faltan todas sus plataformas activas; si falta una, se nombra y se dice cuál sigue.
   //
-  // NO es el aviso de cese que se quitó en S178 (#984, pedido de Nicolás: los textos fijos de la vía, del detector K y
+  // NO es el aviso de cese que se quitó en S178 (#984, encargo: los textos fijos de la vía, del detector K y
   // del cese de Suomi NPP). Éste sale de los datos, sólo mientras falta la noche, y no se muestra para un cese anunciado.
   // Sólo display: no cambia ninguna potencia, nivel, clase ni frescura. Prueba: tests/test_aviso_sin_noche_s215.py.
   const SENSORES = [["MODIS", ["MODIS_AQUA", "MODIS_TERRA"]],

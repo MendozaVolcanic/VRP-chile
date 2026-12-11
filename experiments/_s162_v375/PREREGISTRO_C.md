@@ -1,3 +1,4 @@
+> **Nota S219 (2026-12-11):** este documento se editó en S219 sólo para quitar citas de mensajes de trabajo. El tag del sello, si lo tiene, y la historia de git (`git show f6d20ba05:experiments/_s162_v375/PREREGISTRO_C.md`) conservan el texto original, que manda si difieren.
 # Pre-registro V375-C (S162): dónde rigen los umbrales de cumbre del código de MIROVA en VIIRS 375
 
 > Escrito antes de despachar el lote y antes de ver ningún resultado de los brazos nuevos. Lo que cambie después del
@@ -184,7 +185,7 @@ con GANA contra M14 y contra K.
 ## Sello (2026-10-24)
 
 **SELLADO** por la coordinadora S162 («Retomar», local_4152952c) con la autorización vigente de Nicolás, **D-48
-(2026-10-24): «sobre las decisiones mías haz lo que tú recomiendes»** (registrada en `tasks/LOOP_OBJETIVOS.md` de la
+(2026-10-24): las decisiones del programa siguen la recomendación de la sesión** (registrada en `tasks/LOOP_OBJETIVOS.md` de la
 coordinadora), sobre la recomendación de esta sesión: el lote completo de 709 pasadas nuevas. D-36 (el lote de negativos)
 y la medición de la ROI ya estaban aprobadas. **Revocable por Nicolás.** Desde este sello el texto de arriba no se
 reescribe: lo que cambie va en una adenda fechada debajo.

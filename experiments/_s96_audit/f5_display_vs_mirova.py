@@ -1,6 +1,6 @@
 """S96 — F5' DISPLAY (Núcleo) vs Cluster vs MIROVA, sobre data LIVE.
 
-Responde a Nicolás: (a) ¿hay records que MIROVA confirma y el Núcleo lleva a 0 MW?
+Responde: (a) ¿hay records que MIROVA confirma y el Núcleo lleva a 0 MW?
 (b) ¿cuál aproxima mejor a MIROVA, Cluster o Núcleo? Replica EXACTAMENTE el
 algoritmo del display (frontend), NO el de la calibración S95 (que usaba ancla
 global). Cruza contra MIROVA CONS+OCR real (VIIRS375).
@@ -147,7 +147,7 @@ OUT.write(f"{'GLOBAL':<20}{len(rows_all):>4}{tot_reg:>8}{tot_fnpre:>8}{len(sub_a
 OUT.write(f"\nRegresiones (Cluster>0 → Núcleo 0): {tot_reg}/{len(rows_all)} = {100*tot_reg/len(rows_all):.1f}% "
           f"de los matcheados.  FN pre-existentes (Cluster ya 0): {tot_fnpre}.\n\n")
 
-# Detalle SOLO de las REGRESIONES (Cluster>0 → Núcleo 0) — lo que vio Nicolás
+# Detalle SOLO de las REGRESIONES (Cluster>0 → Núcleo 0)
 OUT.write("REGRESIONES (Cluster>0 → Núcleo 0, MIROVA>0) — señal real que el Núcleo borraría:\n")
 reg_rows = [(v, dt, cl, co, mv) for (v, dt, cl, co, mv, fb) in rows_all if cl > 0 and co <= 0]
 if not reg_rows:

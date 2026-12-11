@@ -146,7 +146,7 @@ en §5.
 - **[Eje 2] `get_effective_vent` alias DEPRECATED** persiste; producción no lo usa (foot-gun latente,
   mitigado por test + docstring).
 
-### VRP fuera del repo (pedido explícito de Nicolás — Eje 3)
+### VRP fuera del repo (Eje 3)
 
 | Item (en `Volcanologia/`) | Tamaño | ¿VRP? | Recomendación |
 |---|---|---|---|

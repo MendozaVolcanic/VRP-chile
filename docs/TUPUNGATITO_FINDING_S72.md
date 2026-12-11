@@ -36,11 +36,11 @@
 
 **Coppola 2016 SP 426.5 §687**: *"these false detections typically radiate **less than 5 MW**"*. Las 64 ALERTA cumplen. NO es violación de assumption.
 
-### 1.4 Verificación geológica Nicolás (2026-05-21)
+### 1.4 Verificación geológica (Nicolás, 2026-05-21)
 
-> *"ya investigué, las coordenadas que me diste (-33.40642, -69.78945) no hay volcánico allá"*
+En las coordenadas (-33.40642, -69.78945) no hay ningún rasgo volcánico.
 
-Esto es **insight de Nicolás independiente del paper MIROVA**. MIROVA mismo no aplica QC visual sistemático sobre Tupungatito — sus 64 ALERTA Muy Bajo entran a la database OSF/CONS sin verificación geológica adicional.
+Este dato geológico es **independiente del paper MIROVA**. MIROVA mismo no aplica QC visual sistemático sobre Tupungatito — sus 64 ALERTA Muy Bajo entran a la database OSF/CONS sin verificación geológica adicional.
 
 ### 1.5 Hallazgo arqueológico — bug fallback chain
 
@@ -60,7 +60,7 @@ Subagente F1.6 detectó que post-S65 (PR #93 removió `mirova_center`):
 
 1. MIROVA detecta correctamente 64 hotspots sub-MW (0.05-0.59 MW) en cluster ESE.
 2. Esos hotspots son **dentro del régimen "Muy Bajo"** declarado por MIROVA (similar a Villarrica/Chaiten/PP).
-3. Que las coords no correspondan a cráter activo verificado geológicamente es **insight de Nicolás** que MIROVA mismo no aplica.
+3. Que las coords no correspondan a cráter activo verificado geológicamente es **un dato geológico** que MIROVA mismo no aplica.
 4. **El problema NO es MIROVA. El problema es que nuestro `primary_cluster` no converge al mismo cluster ESE que MIROVA elige.**
 5. Probable causa: nuestro pipeline escoge features regionales más brillantes (Maipo, glaciar Tupungato, FPs regionales) como `primary_cluster` porque tienen mayor `vrp_mw` → ratio 10× inflado.
 

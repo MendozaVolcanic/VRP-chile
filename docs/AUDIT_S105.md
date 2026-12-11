@@ -1,6 +1,6 @@
 # AUDIT S105 — Auditoría integral del proyecto (protocolo A51)
 
-**Fecha**: 2026-06-10 · Pedido explícito de Nicolás. 6 subagentes paralelos read-only
+**Fecha**: 2026-06-10 · 6 subagentes paralelos read-only
 (misión/drifts, código, reglas/memoria, data, git/operacional, docs/frontend).
 Anterior: `docs/AUDIT_S86.md` (19 sesiones atrás — A51 al filo del plazo).
 **Corrección A48 aplicada**: el eje-2 marcó `enable_test1_local_bg_nti` "refutado" —

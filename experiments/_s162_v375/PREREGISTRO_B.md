@@ -1,9 +1,10 @@
+> **Nota S219 (2026-12-11):** este documento se editó en S219 sólo para quitar citas de mensajes de trabajo. El tag del sello, si lo tiene, y la historia de git (`git show f6d20ba05:experiments/_s162_v375/PREREGISTRO_B.md`) conservan el texto original, que manda si difieren.
 # Pre-registro V375-B (S162): el silencio del código de MIROVA portado a VIIRS 375 en las noches limpias (D-36)
 
 > Escrito antes de despachar el lote y antes de ver ningún resultado del port sobre las pasadas nuevas. Lo que cambie
 > después del sello va en una adenda fechada al final, nunca reescribiendo esto. Es MEDICIÓN: no adopta nada ni toca
 > `pipeline/`, `data/` ni `frontend/`. Comparte lote, runner y evaluador con V375-C (`PREREGISTRO_C.md`).
-> Estado: **SELLADO el 2026-10-24** (ver «Sello» al final). D-36 lo aprobó Nicolás («300 a 400 negativos de ese estrato por sensor»); el verificador
+> Estado: **SELLADO el 2026-10-24** (ver «Sello» al final). D-36 lo aprobó Nicolás (300 a 400 negativos de ese estrato por sensor); el verificador
 > limpio ya pasó (`verificador/INFORME.md`, correcciones en `PREREGISTRO_C.md` §8); sellado por D-48 y metido por la coordinadora
 > en los despachos de la fase 1.
 
@@ -123,7 +124,7 @@ cada uno; con 8 en paralelo, ~50 min de reloj. Artefactos: grillas de ~110 kB po
 ## Sello (2026-10-24)
 
 **SELLADO** por la coordinadora S162 («Retomar», local_4152952c) con la autorización vigente de Nicolás, **D-48
-(2026-10-24): «sobre las decisiones mías haz lo que tú recomiendes»** (registrada en `tasks/LOOP_OBJETIVOS.md` de la
+(2026-10-24): las decisiones del programa siguen la recomendación de la sesión** (registrada en `tasks/LOOP_OBJETIVOS.md` de la
 coordinadora), sobre la recomendación de esta sesión: el lote completo de 709 pasadas nuevas. D-36 (el lote de negativos)
 y la medición de la ROI ya estaban aprobadas. **Revocable por Nicolás.** Desde este sello el texto de arriba no se
 reescribe: lo que cambie va en una adenda fechada debajo.

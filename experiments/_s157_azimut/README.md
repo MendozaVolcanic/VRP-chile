@@ -1,6 +1,6 @@
 # S157: ¿importa desde qué lado mira el satélite?
 
-Pregunta de Nicolás tras S130 (`docs/s130/GRADIENTE_CENITAL.md`): además del ángulo cenital,
+Pregunta tras S130 (`docs/s130/GRADIENTE_CENITAL.md`): además del ángulo cenital,
 ¿hay un efecto de azimut, o sea de si el satélite mira el volcán desde el este o desde el oeste?
 
 ## El fenómeno y lo que se esperaba

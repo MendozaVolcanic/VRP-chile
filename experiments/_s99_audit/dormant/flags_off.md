@@ -91,7 +91,7 @@ enable_vrptir_aveni, path_d_atm_gate_tbg_min_k (None), path_d_requires_covalidat
 - **Problema real**: SÍ (outliers Stefan-Boltzmann sobre máscara contaminada).
 - **Implementado**: el OUTPUT sí; el FIX raíz (unmixing A_hot + background subtraction
   T_bk⁴, Coppola 2024 Eq.16) NO — es idea, no construido.
-- **En operacional**: OFF deliberado (A45, Nicolás explícito).
+- **En operacional**: OFF deliberado (A45, decisión explícita de Nicolás).
 - **VEREDICTO**: **NO reconsiderar encender** sin construir primero el fix raíz
   (`docs/F46_VRP_TIR_BUG_S76.md`). El OFF es la decisión correcta (suprime inflado).
   Es lo contrario al arquetipo: el problema es real pero el fix NO está construido.
@@ -162,7 +162,7 @@ de S99** con A/B en curso. Los demás OFF tienen una de estas razones:
 (c) apagarlos ES el fix (bt_path_hot, exclude_zones),
 (d) A/B concluido sin beneficio (daytime_modis, eti_quadratic, covalidation global).
 
-La hipótesis de Nicolás ("hay más hallazgos dormidos como test1") se confirma
+La hipótesis de que hay más hallazgos dormidos como test1 se confirma
 parcialmente: el patrón existe, pero el ejemplar más valioso ya fue redescubierto y
 está en evaluación esta misma sesión. No hay un segundo "gigante dormido" con fix
 limpio sin daño colateral conocido.

@@ -1,7 +1,7 @@
 # Esquema de los datos de la capa SWIR: `data/swir/<Volcan>/escenas.json` (versión `swir-escenas-v1`)
 
 Contrato entre el orquestador (`swir/correr.py`), el registro (`swir/registro.py`) y la página (`frontend/swir.html`).
-S216, pedido de Nicolás del 2026-12-09. La prueba `tests/test_swir_esquema_s216.py` exige que cada campo que el
+S216, tarea del 2026-12-09. La prueba `tests/test_swir_esquema_s216.py` exige que cada campo que el
 código escribe esté aquí y que el vocabulario de advertencias del piso B coincida con el del detector.
 
 **Qué es cada piso.** El piso A replica el algoritmo SWIR de MIROVA (Massimetti et al. 2020, DOI 10.3390/rs12050820).

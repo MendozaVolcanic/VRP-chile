@@ -25,7 +25,7 @@ subagent control, and self-correction» para Opus 5; «literal instruction follo
 workspace. Todo lo que diga de esos dos modelos más allá de lo que BP resume es SOSPECHA. Ninguna de las guías
 habla del modelo Opus 5.5, que es el que corre esta sesión: su comportamiento frente a estas recomendaciones es SIN DATO.
 
-Una regla de transcripción: Nicolás prohíbe los guiones largos en todo archivo. Donde una cita textual en inglés
+Una regla de transcripción: la regla de estilo del workspace prohíbe los guiones largos en todo archivo. Donde una cita textual en inglés
 traía un guion largo, lo cambié por coma o paréntesis y lo marco con «[guion del original cambiado]». El resto de
 cada cita es literal.
 
@@ -367,7 +367,7 @@ Escribe en frases cortas, una idea por frase, en español de Chile y sin guiones
 mannered prose.
 ```
 
-**Por qué ayuda.** Quien filtra el informe es Nicolás, leyendo diez a la vez. La frase en inglés es la que la guía
+**Por qué ayuda.** El informe se filtra leyendo diez a la vez. La frase en inglés es la que la guía
 dice que funciona sola; la parte en español pone la regla del workspace donde el auditor la ve.
 
 ### M11 (MEDIO-BAJO). Estructurar el prompt del coordinador con etiquetas

@@ -25,7 +25,7 @@
 contabilidad de veredictos sorprendentemente buena: `F28_DATA_ARCHIVE_INVENTORY.md`
 (S73) le asigna veredicto explícito a los 41 subdirs A/B S24–S46, y
 `F26_VERDICT_CONSOLIDATED_S72.md` + `MIROVA_DIVERGENCES.md` cierran los hilos
-S71–S72. La sospecha de Nicolás ("abandonamos ideas valiosas a medio camino")
+S71–S72. La sospecha de que se abandonaron ideas valiosas a medio camino
 se cumple solo en **3–4 casos**, y casi todos son de **precisión/beyond-MIROVA**,
 no de recall perdido. El único A/B genuinamente colgado **con impacto de
 magnitud** es de la sesión en curso (S99, esperado) y uno arqueológico (Driver B
@@ -122,7 +122,7 @@ de magnitud** (`mirova_equivalent_phase2`/Driver B Phase 2), **1 está en vuelo
 hoy** (`_s99_test1_*`, esperado), y **1 tiene un veredicto caducado** por cambio
 de cap (D2 nsigma). El resto está correctamente concluido (adoptado, refutado, o
 archivado con doc). El sistema de veredictos del proyecto (F28_INVENTORY +
-F26_VERDICT + MIROVA_DIVERGENCES) es robusto. La sospecha de Nicolás es válida
+F26_VERDICT + MIROVA_DIVERGENCES) es robusto. La sospecha es válida
 pero acotada: el cabo suelto real es **Driver B Phase 2**, quedó huérfano cuando
 el bug de métrica S33 hundió toda la línea Driver B sin re-evaluar Phase 2 — y
 resulta ser la MISMA idea (filtrar pixels marginales que inflan ratio) que S99

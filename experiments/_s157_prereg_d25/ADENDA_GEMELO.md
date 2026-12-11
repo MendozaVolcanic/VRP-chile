@@ -1,9 +1,10 @@
+> **Nota S219 (2026-12-11):** este documento se editó en S219 sólo para quitar citas de mensajes de trabajo. El tag del sello, si lo tiene, y la historia de git (`git show f6d20ba05:experiments/_s157_prereg_d25/ADENDA_GEMELO.md`) conservan el texto original, que manda si difieren.
 # Tercera adenda al pre-registro de D25 sobre K: el gemelo mide determinismo, y P2 se decide con ruido de muestreo
 
-**SELLADA por Nicolás el 2026-10-21 (D-34).** Respuesta textual, registrada por la sesión dueña del loop (S159), a la
+**SELLADA por Nicolás el 2026-10-21 (D-34).** Decisión registrada por la sesión dueña del loop (S159): se adopta la
 propuesta de decidir P2 con un intervalo por bloques noche-volcán (opción c, con la variante de que un neto en contra
-bloquee): «si, has lo que nos entregue mayor informacion o la mejor metodologia para lograr nuestro trabajo, tenemos
-tokens  tiempo y podemos probarlo todo». D-34 reemplaza a D-33 (listar y diagnosticar a mano todo GANA o PIERDE de una
+bloquee).
+D-34 reemplaza a D-33 (listar y diagnosticar a mano todo GANA o PIERDE de una
 o dos pasadas netas), que nunca se implementó: usaba un corte arbitrario de dos pasadas y un diagnóstico hecho después
 de mirar. Escrita **antes** de leer el veredicto de V1, V2a y V2b, que siguen sin leer. Todo lo que esta adenda no toca
 rige como está en `PREREGISTRO.md`, `ADENDA_CALIBRACION.md` (D-27) y `ADENDA_PLACEBO.md` (D-28, D-30 y D-32).

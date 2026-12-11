@@ -70,7 +70,7 @@
   "pull_requests": {
     "ultimos_50_overview": "PRs #181-#230 todos S77-S85. 49/50 MERGED, 1 OPEN (#223)",
     "open_actualmente": [
-      {"number": 223, "title": "S82: F-S81-A Fase 1 diagnostico gate intra-radio MIROVA MODIS", "created": "2026-05-26", "estado": "Pendiente review/merge — F-S81-A ya fue adoptado vía Fase 2 simplificada (PR #226). PR #223 es diagnóstico Fase 1 superado por Fase 2.", "accion": "Cerrar como superseded o mergear como docs si Nicolás quiere preservar diagnóstico."}
+      {"number": 223, "title": "S82: F-S81-A Fase 1 diagnostico gate intra-radio MIROVA MODIS", "created": "2026-05-26", "estado": "Pendiente review/merge — F-S81-A ya fue adoptado vía Fase 2 simplificada (PR #226). PR #223 es diagnóstico Fase 1 superado por Fase 2.", "accion": "Cerrar como superseded o mergear como docs si se decide preservar el diagnóstico."}
     ],
     "closed_sin_merge_ultimos_30d": "0 detectados en sample reciente (todos los cerrados son MERGED)",
     "top_5_recientes_mergeados": [
@@ -167,8 +167,8 @@
   ],
 
   "seguridad": {
-    "tokens_cleartext_detectados": "No revisado settings.json en esta auditoría (CLAUDE.md global ya marca pendiente rotar GitHub PAT en settings.json — recordar a Nicolás al cierre)",
-    "alerta": "Nicolás debe rotar GitHub PAT actual en settings.json y moverlo a env var (CLAUDE.md global lo marca pendiente desde sesión anterior)"
+    "tokens_cleartext_detectados": "No revisado settings.json en esta auditoría (CLAUDE.md global ya marca pendiente rotar GitHub PAT en settings.json , recordar al cierre)",
+    "alerta": "Pendiente rotar el GitHub PAT actual en settings.json y moverlo a env var (CLAUDE.md global lo marca pendiente desde sesión anterior)"
   },
 
   "veredicto_final": "Repo OPERACIONALMENTE SALUDABLE. NRT verde 79% (los 6 fails fueron 1 burst NASA outage 2026-05-24-25 ya recuperado vía F51/F55). Pages live deploy continuo. CSV sync OK. Drifts son cosméticos/housekeeping — ninguno compromete confiabilidad NRT. Las 7 acciones recomendadas suman ~70 min y son opcionales: el repo no está roto, solo acumuló cruft post-117-PRs como predice regla M1 cap PRs/sesión."

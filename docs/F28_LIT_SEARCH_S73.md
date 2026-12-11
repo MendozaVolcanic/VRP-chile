@@ -1,7 +1,7 @@
 # F2.8 Búsqueda bibliográfica S73 — MIROVA post-2024 + saturation handling
 
 **Sesión**: S73 (2026-05-23)
-**Trigger**: Nicolás pidió evaluar si las skills nuevas instaladas (post-S72) aportan algo a búsqueda bibliográfica.
+**Trigger**: evaluar si las skills nuevas instaladas (post-S72) aportan algo a búsqueda bibliográfica.
 
 ## Target
 

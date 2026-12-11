@@ -386,6 +386,6 @@ git commit -m "ci(s90): workflow A/B reproc detección diurna MODIS"
 
 **Type consistency**: `_select_thresholds` devuelve dict con keys `nti_k1`/`n_sigma_summit`/`n_sigma_scene`/`c1_summit`/`c1_scene` — usadas consistentes en Task 2 y 3. Constantes `NTI_K1_DAY`/`N_SIGMA_MIR_DAY`/`DNTI_CONTEXTUAL_C1_DAY`/`ENABLE_DAYTIME_MODIS` consistentes Task 1→2→4.
 
-## Registro para el paper (pedido Nicolás)
+## Registro para el paper
 
 Cada commit cita la fuente (Coppola 2016a Tabla 1). El design doc + este plan + `experiments/_s90_daytime_modis/RESULTS.md` (Task 8) forman el rastro metodológico reproducible: provenance de parámetros, hipótesis, A/B, criterios de adopción, resultado. Mantener.

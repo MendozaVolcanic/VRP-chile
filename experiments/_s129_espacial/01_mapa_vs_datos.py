@@ -1,19 +1,19 @@
 # -*- coding: utf-8 -*-
 """S129 — auditoría ESPACIAL de los 11 mapas del dashboard operativo.
 
-Nicolás miró los mapas y marcó tres cosas. La regla A62 dice que la insistencia del
+En los mapas se observaron tres cosas. La regla A62 dice que la insistencia del
 experto de dominio es señal, no ruido, así que esto las mide en vez de opinar:
 
-  1. «En Planchón-Peteroa veo pocos puntos, como si todos estuvieran agrupados en el
-     mismo lugar.»
-  2. «En Cordón Caulle nuestra manera de ver MODIS dispara detecciones en el lacolito
-     y MIROVA no lo reporta.»
-  3. «En ese mismo volcán hay una cantidad de puntos fuera del volcán, en zonas de
-     bosque.»
+  1. En Planchón-Peteroa se ven pocos puntos, como si todos estuvieran agrupados en el
+     mismo lugar.
+  2. En Cordón Caulle nuestra lectura de MODIS dispara detecciones en el lacolito
+     y MIROVA no lo reporta.
+  3. En ese mismo volcán hay una cantidad de puntos fuera del volcán, en zonas de
+     bosque.
 
 QUÉ COORDENADA MIRA. El mapa dibuja `final_hotspot_lat/lon` con fallback a
 `hotspot_lat` y `vent_hotspot_lat` (`frontend/index.html:2220-2221`). Ese es el punto
-que Nicolás ve, así que es el que hay que auditar — NO el `primary_cluster.centroid`,
+que el tablero muestra, así que es el que hay que auditar — NO el `primary_cluster.centroid`,
 que es de donde sale la magnitud. La regla A46 del proyecto avisa justamente que esas
 dos representaciones pueden discrepar.
 

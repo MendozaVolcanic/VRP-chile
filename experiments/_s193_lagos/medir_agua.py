@@ -1,6 +1,6 @@
 """S193: cuantas detecciones de la via «codigo MIROVA» caen sobre agua.
 
-POR QUE: Nicolas pregunta si los falsos positivos sobre lagos (Laguna del Maule) son una falla del codigo de
+POR QUE: la pregunta es si los falsos positivos sobre lagos (Laguna del Maule) son una falla del codigo de
 MIROVA o algo corregible. Antes de proponer nada hay que contar, con una mascara de agua publica e independiente
 (JRC Global Surface Water v1.4, ocurrencia 1984-2021, 30 m; Pekel et al. 2016), cuantas detecciones caen sobre
 agua, en que sensor, de dia o de noche, con que VRP y a que distancia del crater.

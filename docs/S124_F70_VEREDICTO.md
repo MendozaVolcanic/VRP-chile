@@ -51,7 +51,7 @@ Sí, y la prueba es geométrica. Las coordenadas de los píxeles anómalos:
 
 ## 🔴 ADENDA 2 (28-ago, cierre) — TRES auditorías adversariales al veredicto
 
-Nicolás pidió revisar todo hacia atrás. Tres auditorías independientes
+Se revisó todo hacia atrás. Tres auditorías independientes
 encontraron que **el veredicto estaba mal en dos puntos**, uno por un bug mío.
 
 ### (a) PCC estaba ESCONDIDO por un bug de alias — y es el único daño real
@@ -119,7 +119,7 @@ incluido y con scripts que persistan cada número.
 
 ---
 
-## ⚠️ ADENDA (28-ago) — el poder estadístico, a pedido de Nicolás
+## ⚠️ ADENDA (28-ago) — el poder estadístico
 
 Se revisó si estos reprocesos bastaban para sostener el veredicto. **No para todo
 lo que afirmé.** Bootstrap (5000 remuestreos) + test de signos pareado:

@@ -1,7 +1,7 @@
 # Plan Integrado S36 — todo el contexto en una vista
 
 **Fecha**: 2026-05-11
-**Driver**: Nicolás reportó pérdida de memoria sobre paper Coppola 2016a (SP426.5)
+**Driver**: la memoria del proyecto había perdido el paper Coppola 2016a (SP426.5)
 que estaba en `documentacion/`. Auditoría reveló múltiples documentos críticos
 fuera del scope de CLAUDE.md / memoria persistente.
 
