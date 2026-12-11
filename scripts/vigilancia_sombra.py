@@ -213,41 +213,68 @@ def _instante(adopcion):
     return datetime.strptime(adopcion, "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc)
 
 
-def leer_juzgadas(path=JUZGADAS):
+def leer_juzgadas(path=JUZGADAS, saltadas=None):
     """Claves (volcán, sensor, minuto) de las pasadas ya juzgadas, con su registro. Archivo ausente = ninguna;
-    archivo ilegible = error (una lista de excepciones que no se puede leer no se ignora en silencio)."""
+    archivo ilegible (JSON roto, sin lista `pasadas`) = error: una lista de excepciones que no se puede leer no se
+    ignora en silencio y el workflow abre el issue «el script falló».
+
+    S219 (decisión 11 del bloque S219, Nicolás, 2026-12-11). POR QUÉ: hasta S218 una sola ENTRADA mal escrita hacía
+    caer el script entero y la vigilancia quedaba ciega para todos los volcanes hasta que alguien corrigiera el JSON.
+    Ahora la entrada mal escrita o ambigua se SALTA: no se acepta (esa pasada vuelve a poder disparar, el lado seguro:
+    más avisos, no menos), las demás se leen y el aviso se agrega a `saltadas`. Cada vigilancia lo deja en
+    `juzgadas_saltadas` de su JSON de salida y su workflow abre con eso el issue «juzgada mal escrita». Sin lista, el
+    aviso se imprime en el log: nunca se salta en silencio. Mismo criterio que el registro del audit
+    (perdidas_aceptadas.aceptadas_con_avisos), con las mismas reglas (`pa.fecha_valida`, `pa.vrp_valido`,
+    `pa.misma_decision`). Prueba: tests/test_juzgadas_saltan_con_aviso_s219.py.
+    """
     if not os.path.exists(path):
         return {}
     with open(path, encoding="utf-8") as fh:
         d = json.load(fh)
-    # Formato estricto: una entrada mal escrita («T», hora sin cero, nombre de volcán distinto) no calzaría con
-    # ninguna pasada y la candidata seguiría disparando sin que nadie entienda por qué (verificador 4, hallazgo 4).
-    # Mejor que el script caiga: el workflow abre el issue «el script fallo».
-    out = {}
-    for p in d["pasadas"]:
-        if (p.get("volcano") not in aa.VOLS or p.get("sensor") not in aa.SENSORS
+    pasadas = d["pasadas"]
+    if not isinstance(pasadas, list):
+        raise ValueError(f"{path} ilegible: 'pasadas' no es una lista")
+
+    def saltar(texto):
+        texto = f"{texto}; no se acepta: la pasada vuelve a poder disparar hasta que se corrija la entrada"
+        if saltadas is None:
+            print("AVISO:", texto)
+        else:
+            saltadas.append(texto)
+
+    out, ambiguas = {}, set()
+    for p in pasadas:
+        # Formato estricto: una entrada mal escrita («T», hora sin cero, nombre de volcán distinto) no calzaría con
+        # ninguna pasada y la candidata seguiría disparando sin que nadie entienda por qué (verificador 4, hallazgo 4).
+        # Hasta S218 el script caía; desde S219 la entrada se salta con aviso (ver el docstring).
+        if (not isinstance(p, dict) or p.get("volcano") not in aa.VOLS or p.get("sensor") not in aa.SENSORS
                 or not pa.fecha_valida(p.get("fecha_utc"))):
             # S217 (R14FAB-103, acta de la ronda 14, decisión 5): la fecha se valida con la misma regla que el audit
             # (pa.fecha_valida, con calendario); «2026-99-99 88:77» pasaba el formato y nunca calzaba con una pasada.
-            raise ValueError(f"entrada inválida en {path}: {p!r}; se espera volcano de {aa.VOLS}, sensor de "
-                             f"{aa.SENSORS} y fecha_utc 'YYYY-MM-DD HH:MM' que exista en el calendario")
+            saltar(f"entrada inválida en {path}: {p!r}; se espera volcano de {aa.VOLS}, sensor de {aa.SENSORS} y "
+                   "fecha_utc 'YYYY-MM-DD HH:MM' que exista en el calendario")
+            continue
         # S210 (R8FU-106, acta de la ronda 10, decisión 1): lo que se juzgó, para saber si MIROVA cambió después.
         # S217 (verificador de #1273, gravedad 3): el VRP se valida con la misma regla que el audit
         # (pa.vrp_valido). Antes pasaban Infinity y NaN: con ellos `juzgada()` nunca ve subir a MIROVA y una pasada de
         # 500 MW quedaba como juzgada, con la vigilancia callada.
         if pa.vrp_valido(p.get("vrp_mirova_mw")) is None or not isinstance(p.get("protegida"), bool):
-            raise ValueError(f"entrada inválida en {path}: {p!r}; desde S210 cada juzgada lleva vrp_mirova_mw (el VRP "
-                             f"de MIROVA juzgado, número finito entre 0 y {pa.VRP_MAX_MW:g} MW) y protegida (true o "
-                             "false)")
+            saltar(f"entrada inválida en {path}: {p!r}; desde S210 cada juzgada lleva vrp_mirova_mw (el VRP de MIROVA "
+                   f"juzgado, número finito entre 0 y {pa.VRP_MAX_MW:g} MW) y protegida (true o false)")
+            continue
         # S217 (R14FAB-101, acta de la ronda 14, decisión 2): una pasada anotada dos veces con VRP, motivo o protegida
         # distintos es ambigua. Antes ganaba la última (1 y 50 MW: la vigilancia callaba hasta 50 y el audit volvía a
-        # dar flag sobre 1). Misma regla que el audit (pa.misma_decision): ambigua, cae; idéntica, se lee una vez.
+        # dar flag sobre 1). Misma regla que el audit (pa.misma_decision): ambigua, no se acepta NINGUNA de sus
+        # anotaciones (hasta S218 caía); idéntica, se lee una vez. Una tercera anotación no la rehabilita.
         k = (p["volcano"], p["sensor"], p["fecha_utc"])
+        if k in ambiguas:
+            continue
         if k in out:
             if not pa.misma_decision(out[k], p):
-                raise ValueError(f"pasada {k} juzgada dos veces en {path} con VRP, motivo o protegida distintos "
-                                 f"({out[k].get('vrp_mirova_mw')!r} y {p.get('vrp_mirova_mw')!r} MW); dejar una sola "
-                                 "entrada")
+                saltar(f"pasada {k} juzgada dos veces en {path} con VRP, motivo o protegida distintos "
+                       f"({out[k].get('vrp_mirova_mw')!r} y {p.get('vrp_mirova_mw')!r} MW); dejar una sola entrada")
+                ambiguas.add(k)
+                del out[k]
             continue
         out[k] = p
     return out
@@ -566,7 +593,10 @@ def evaluar(hoy):
     via = claves_via()
     filas, prod, sombra = cargar_insumos(win, via=via)
     pasadas = pasadas_de_alerta(filas, prod, sombra, win)
-    d = disparadores(pasadas, prod, hoy, adopcion, juzgadas=leer_juzgadas(),
+    # S219 (decisión 11 del bloque S219): una juzgada mal escrita se salta con aviso en vez de tumbar la vigilancia;
+    # el aviso va a `juzgadas_saltadas` y el workflow abre el issue «juzgada mal escrita».
+    saltadas = []
+    d = disparadores(pasadas, prod, hoy, adopcion, juzgadas=leer_juzgadas(JUZGADAS, saltadas),
                      rachas_juzgadas=leer_rachas_juzgadas())
     # S172: desde el encendido de la vía, MODIS de producción ya no es K y su frescura de K no se exige (si no, esta
     # vigilancia quedaría ciega para siempre tres días después del encendido). Sin records de la vía, lo de siempre.
@@ -591,6 +621,9 @@ def evaluar(hoy):
                       f"K que comparar con la sombra C0 ({len(prod)} records de K en la ventana). La pérdida de la vía la "
                       "vigilan las guardias; retirar la sombra C0 lo decide Nicolás (D1, docs/PLAN_EXPERIMENTAL_S190.md)")
     out.update({"ventana": list(win), "veredicto": veredicto, "avisos": avisos,
+                # S219: aparte de `avisos` a propósito: la vigilancia sí mira (no es ciega); la pasada saltada vuelve a
+                # poder disparar. Abre su propio issue.
+                "juzgadas_saltadas": saltadas,
                 "sombra_desde": min((r["noche"] for r in sombra), default=None),
                 "sombra_hasta": max((r["noche"] for r in sombra), default=None),
                 "n_pasadas_alerta": len(pasadas),
@@ -638,6 +671,8 @@ def imprimir(out):
         print("SIN OBJETO:", out["sin_objeto"])
     for a in out.get("avisos", []):
         print("AVISO:", a)
+    for a in out.get("juzgadas_saltadas", []):
+        print("JUZGADA SALTADA:", a)
     for p in out.get("reversion", []):
         print(f"  REVERSIÓN CANDIDATA: {p['volcano']} {p['sensor']} {p['fecha_utc']} UTC, MIROVA "
               f"{p['vrp_mirova_mw']} MW: la sombra publica y producción calla. Confirmar en la cabecera de la "

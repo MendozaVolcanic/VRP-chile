@@ -186,8 +186,9 @@ def flag_produccion_encendido(sensor=SENSOR):
     return {"True": True, "False": False}.get(ultima) if r.returncode == 0 else None
 
 
-def leer_juzgadas(path=JUZGADAS):
-    return vs.leer_juzgadas(path)
+def leer_juzgadas(path=JUZGADAS, saltadas=None):
+    """S219: una entrada mal escrita se salta con aviso en `saltadas` (vigilancia_sombra.leer_juzgadas)."""
+    return vs.leer_juzgadas(path, saltadas)
 
 
 def _cerca(recs, dt):
@@ -623,7 +624,10 @@ def evaluar(hoy):
     ahora = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
     if ahora[:10] != hoy:
         ahora = f"{hoy} 23:59:59"           # una corrida con `hoy` fijado (pruebas, re-lectura) mide al cierre de ese día
-    d = disparadores(pasadas, prod, guardia, hoy, encendido, juzgadas=leer_juzgadas(), ahora=ahora)
+    # S219 (decisión 11 del bloque S219): una juzgada mal escrita se salta con aviso en vez de tumbar la vigilancia;
+    # el aviso va a `juzgadas_saltadas` y el workflow abre el issue «juzgada mal escrita».
+    saltadas = []
+    d = disparadores(pasadas, prod, guardia, hoy, encendido, juzgadas=leer_juzgadas(JUZGADAS, saltadas), ahora=ahora)
     d["nulo"] = nulo_vigente(d["nulo"], SENSOR, encendido)
     if d["duracion"]["cumplida"]:
         out["fase"] = "plazo_cumplido"
@@ -637,6 +641,9 @@ def evaluar(hoy):
     out.update({"veredicto": veredicto, "avisos": avisos,
                 # S185: informativo, aparte de `avisos` a propósito: no cambia el veredicto ni abre issue
                 "avisos_informativos": avisos_ventana_nulo(d["nulo"]),
+                # S219: aparte de `avisos` a propósito: la vigilancia sí mira (no es ciega) y la pasada saltada vuelve a
+                # poder disparar. No cambia el veredicto; abre su propio issue
+                "juzgadas_saltadas": saltadas,
                 # VPR959-05: el veredicto es el de la regla; esto sólo le dice a la issue que no ponga «no puede mirar»
                 "solo_caidas_a_k": veredicto == "VIGILANCIA_CIEGA" and not ciegos,
                 "guardia_desde": min((r["noche"] for r in guardia), default=None),
@@ -666,6 +673,8 @@ def imprimir(out):
         print("AVISO:", a)
     for a in out.get("avisos_informativos", []):
         print("AVISO (informativo):", a)
+    for a in out.get("juzgadas_saltadas", []):
+        print("JUZGADA SALTADA:", a)
     for p in out.get("reversion", []):
         print(f"  REVERSIÓN CANDIDATA: {p['volcano']} MODIS {p['fecha_utc']} UTC, MIROVA {p['vrp_mirova_mw']} MW: la "
               "guardia (K) publica y producción (la vía) calla. Confirmar en la cabecera de la imagen de MIROVA y "
