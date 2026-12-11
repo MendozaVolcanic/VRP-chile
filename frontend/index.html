@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" /> <link rel="stylesheet" href="vista_volcan.css" /><!-- S180: tarjeta mínima y pestañas por sensor; en la misma línea para no correr las citas archivo:línea (guard G8) -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="periodo.js"></script><!-- S153: período (noche o rango) común a las tres vistas --> <script src="diurno.js"></script><!-- S193: qué pasada nuestra es diurna (MODIS de día) y su sol; misma línea por G8 -->
-<script src="cambio_detector.js"></script><!-- S153: marca de la fecha de adopción del detector K (aviso y línea vertical) --> <script>if (typeof CambioDetector === "undefined") console.error("VRP Chile: no cargó cambio_detector.js; los filtros de cirrus y campo difuso ocultan también los records de la vía «código MIROVA» (regla anterior a S173)");</script><!-- S173 S1 (VPR944-02): la exención de la vía cae a la regla anterior si el módulo no carga; esto lo dice en consola. Misma línea por el guard G8 --> <script src="cese_plataformas.js"></script><!-- S159: aviso del cese de Suomi NPP (NASA, 2026-11-02 13:00 UTC) y línea vertical; en la misma línea para no correr las citas archivo:línea del CLAUDE.md (guard G8) --> <script src="agua.js"></script><!-- S193: capa de cuerpos de agua y marca «pico sobre agua» (sólo display); misma línea por G8 --> <script src="cumbre.js"></script><!-- S194: marca «también hay calor en la cumbre» (sólo display); misma línea por G8 --> <script src="crater_no_medido.js"></script><!-- S194: marca «cráter no medido» (MIR perdida o saturada sobre el cráter; sólo display); misma línea por G8 --> <script src="miniaturas.js"></script><!-- S184: panel «Últimas 10 pasadas» (miniaturas por pasada); misma línea por el guard G8 --> <script src="cobertura.js"></script><!-- S199 (F6-112): pasadas no medidas (data/cobertura/; sólo display); misma línea por G8 --> <script src="descargas.js"></script><!-- S205: botones de descarga CSV de las tablas tal como se ven (sólo display); misma línea por G8 --> <script src="kmz_pixeles.js"></script><!-- S209: KMZ de los píxeles alertados para Google Earth (sólo display); misma línea por G8 --> <script src="vista_grafico.js"></script><!-- S205: un solo panel de evolución con selector de ventana y «Ampliar» (sólo display); misma línea por G8 --> <script src="tabla_pasadas.js"></script><!-- S205: «Mostrar 20 más» al pie de «Últimas pasadas» (sólo display); misma línea por G8 --> <script src="grilla_preliminares.js"></script><!-- S205: los 32 preliminares en un bloque plegable con tarjetas compactas (sólo display); misma línea por G8 --> <script src="historia_34.js"></script><!-- S205: historia de los 32 a pedido (data/historia_34/, sólo display); misma línea por G8 -->
+<script src="cambio_detector.js"></script><!-- S153: marca de la fecha de adopción del detector K (aviso y línea vertical) --> <script>if (typeof CambioDetector === "undefined") console.error("VRP Chile: no cargó cambio_detector.js; los filtros de cirrus y campo difuso ocultan también los records de la vía «código MIROVA» (regla anterior a S173)");</script><!-- S173 S1 (VPR944-02): la exención de la vía cae a la regla anterior si el módulo no carga; esto lo dice en consola. Misma línea por el guard G8 --> <script src="cese_plataformas.js"></script><!-- S159: aviso del cese de Suomi NPP (NASA, 2026-11-02 13:00 UTC) y línea vertical; en la misma línea para no correr las citas archivo:línea del CLAUDE.md (guard G8) --> <script src="agua.js"></script><!-- S193: capa de cuerpos de agua y marca «pico sobre agua» (sólo display); misma línea por G8 --> <script src="cumbre.js"></script><!-- S194: marca «también hay calor en la cumbre» (sólo display); misma línea por G8 --> <script src="crater_no_medido.js"></script><!-- S194: marca «cráter no medido» (MIR perdida o saturada sobre el cráter; sólo display); misma línea por G8 --> <script src="miniaturas.js"></script><!-- S184: panel «Últimas 10 pasadas» (miniaturas por pasada); misma línea por el guard G8 --> <script src="cobertura.js"></script><!-- S199 (F6-112): pasadas no medidas (data/cobertura/; sólo display); misma línea por G8 --> <script src="descargas.js"></script><!-- S205: botones de descarga CSV de las tablas tal como se ven (sólo display); misma línea por G8 --> <script src="kmz_pixeles.js"></script><!-- S209: KMZ de los píxeles alertados para Google Earth (sólo display); misma línea por G8 --> <script src="vista_grafico.js"></script><!-- S205: un solo panel de evolución con selector de ventana y «Ampliar» (sólo display); misma línea por G8 --> <script src="tabla_pasadas.js"></script><!-- S205: «Mostrar 20 más» al pie de «Últimas pasadas» (sólo display); misma línea por G8 --> <script src="grilla_preliminares.js"></script><!-- S205: los 32 preliminares en un bloque plegable con tarjetas compactas (sólo display); misma línea por G8 --> <script src="historia_34.js"></script><!-- S205: historia de los 32 a pedido (data/historia_34/, sólo display); misma línea por G8 --> <script src="provisorio_nrt.js"></script><!-- S219: marca «provisorio (NRT)» en las pasadas sin su Standard (sólo display); misma línea por G8 --> <script>if (typeof ProvisorioNrt === "undefined") console.warn("VRP Chile: no cargó provisorio_nrt.js; las pasadas NRT se ven sin el rótulo «provisorio (NRT)»");</script>
   <style>
     .rango-ctl { display:inline-flex; gap:4px; align-items:center; }
     .rango-ctl[hidden] { display:none; }
@@ -2557,6 +2557,33 @@ function marcaFondoNoEstimado(clase, r) {
   return host;
 }
 
+// S219 (decisión 4 del bloque S219): la pasada se publicó con el dato rápido de NASA (NRT) y todavía no tiene su
+// Standard; al llegar, store.py la reemplaza y la potencia puede moverse unos puntos. Criterio en
+// ProvisorioNrt.esProvisorio (frontend/provisorio_nrt.js); guard: tests/test_tablero_provisorio_nrt_s219.py. Sólo display.
+// Puertas al módulo desde esta página: si no cargó, no marcan nada (y la página ya lo dijo con console.warn junto a su
+// <script>). Los popups lo consultan en línea, con typeof: las pruebas del mapa extraen sus funciones sin estas.
+function ponerProvisorio(host, clase, r) {
+  return typeof ProvisorioNrt !== "undefined" ? ProvisorioNrt.poner(host, r, clase) : null;
+}
+function esProvisorioSeguro(r) {
+  return typeof ProvisorioNrt !== "undefined" && ProvisorioNrt.esProvisorio(r);
+}
+// Máximo diario (día UTC) de la potencia, con `prov` = la pasada de ese máximo es provisoria; el tooltip del gráfico
+// lo dice (S219). Mismo cálculo que el bucle que reemplaza: se salta v <= 0 y, a igual valor, queda la primera.
+function maxDiarioProv(recs, vrpDe) {
+  const max = new Map();
+  for (const r of recs) {
+    const v = vrpDe(r);
+    if (v <= 0) continue;
+    const d = r.datetime_utc.slice(0, 10);
+    if (!max.has(d) || v > max.get(d).y) max.set(d, { x: d, y: v, prov: esProvisorioSeguro(r) });
+  }
+  return [...max.keys()].sort().map(d => max.get(d));
+}
+function lineasProvisorio(prov) {
+  return prov && typeof ProvisorioNrt !== "undefined" ? ["  " + ProvisorioNrt.ROTULO] : [];
+}
+
 // Tarjeta: la pasada más reciente de las últimas 48 h con el cráter sin medir entero, si no es más vieja que la
 // detección que muestra la tarjeta. No exige detección: el caso peor es justamente el que sale «sin anomalía».
 // S216 (Codex R8FV-110): también la de día (era sólo nocturna); el texto dice el turno (CraterNoMedido.rotuloPasada).
@@ -3131,7 +3158,7 @@ function buildCards() {
     const act = el("div", "vc-actual");
     if (det) {
       const b = el("b"); b.textContent = ETIQUETA_SENSOR[sensorGroup(det.sensor)] || det.sensor || "·";
-      act.append(b, document.createTextNode(" · " + fmtLocalCL(det.datetime_utc)));
+      act.append(b, document.createTextNode(" · " + fmtLocalCL(det.datetime_utc)));   ponerProvisorio(act, "vc-provisorio", det.rec);   // S219: la detección de la tarjeta, sin su Standard
       act.title = "Última detección: " + det.datetime_utc.slice(0, 16) + " UTC, " + (det.sensor || "") +
                   ". Distancia, contraste térmico y comparación con MIROVA, en la página del volcán.";
     } else if (lastTime) {
@@ -3146,7 +3173,7 @@ function buildCards() {
     const diaEl = detDia ? el("div", "vc-diurna") : null;
     if (detDia) {
       diaEl.textContent = DiurnoTablero.SIMBOLO + " de día: " + detDia.vrp.toFixed(2) + " MW · " +
-        (ETIQUETA_SENSOR[sensorGroup(detDia.sensor)] || detDia.sensor || "") + " · " + fmtLocalCL(detDia.datetime_utc);
+        (ETIQUETA_SENSOR[sensorGroup(detDia.sensor)] || detDia.sensor || "") + " · " + fmtLocalCL(detDia.datetime_utc);   ponerProvisorio(diaEl, "vc-provisorio", detDia.rec);   // S219
       diaEl.title = "Última detección DIURNA (48 h): " + detDia.datetime_utc.slice(0, 16) + " UTC, " + (detDia.sensor || "") +
         ". De día la lectura puede incluir reflejo solar, así que no fija el nivel " +
         "ni el valor de la tarjeta, que son de la noche. Míralo en la página del volcán (sol en el gráfico).";
@@ -3833,7 +3860,7 @@ function renderDetail() {
         [r.datetime_utc, r.sensor, "·", rot.texto, "·", "·", "·", "·"].forEach((val, i) => {
           const td = el("td"); td.textContent = val; row.appendChild(td);
           if (i === 0) agregarMarcaDiurna(td, r);   // S193: ☀ en la hora de una pasada de día
-          if (i === 3 && rot.title) td.title = rot.title;
+          if (i === 3 && rot.title) td.title = rot.title;   if (i === 1) ponerProvisorio(td, "marca-provisorio", r);   // S219: sin su Standard todavía
           if (i === 2 && marca34) td.appendChild(marca34);
           if (i === 2 && r.anomaly_pixels && r.anomaly_pixels.length) { const ma = marcaAgua("marca-agua", v, r); if (ma) td.appendChild(ma); }   // S193
           if (i === 2) { const mc = marcaCumbre("marca-cumbre", v, r); if (mc) td.appendChild(mc); }   // S194: también calor en la cumbre
@@ -3911,7 +3938,7 @@ function renderDetail() {
             L.popup({ autoClose: true })
               .setLatLng([fLat, fLon])
               .setContent(
-                `<b>${r.sensor}</b><br>${r.datetime_utc} UTC<br>` +
+                `<b>${r.sensor}</b><br>${r.datetime_utc} UTC<br>` + (typeof ProvisorioNrt !== "undefined" ? ProvisorioNrt.htmlPopup(r) : "") +
                 `VRP: ${(vrp ?? 0).toFixed(3)} MW<br>` +
                 (dist != null ? `Distancia al cráter: ${dist.toFixed(2)} km<br>` : "") +
                 `<small>(sin marker en el mapa: registro filtrado de la vista actual)</small>`
@@ -3960,7 +3987,7 @@ function renderDetail() {
           td.title = vrpTitle;
         }
         if (i === 0) agregarMarcaDiurna(td, r);   // S193: ☀ en la hora de una pasada de día
-        if (i === 1) td.style.color = "var(--muted)";
+        if (i === 1) { td.style.color = "var(--muted)"; ponerProvisorio(td, "marca-provisorio", r); }   // S219: sin su Standard todavía
         if (i === 2) { td.style.color = zoneColor; td.style.fontWeight = "600"; td.style.whiteSpace = "nowrap"; if (marca34) td.appendChild(marca34); }
         if (i === 2) { const ma = marcaAgua("marca-agua", v, r); if (ma) td.appendChild(ma); }   // S193: pico sobre agua
         if (i === 2) { const mc = marcaCumbre("marca-cumbre", v, r); if (mc) td.appendChild(mc); }   // S194: también calor en la cumbre
@@ -4342,7 +4369,7 @@ function renderDetail() {
           `<b>${r.sensor}</b>` +
           (ventOnly ? " (vent-path)" : "") +
           (isFar ? ' <span style="color:#888">(far)</span>' : (distClass === "summit" ? ' <span style="color:#ff5252">(summit)</span>' : '')) + `<br>` +
-          `${r.datetime_utc} UTC<br>` + (r._diurna === true ? '<span style="color:#ffc400">☀ Pasada de día: puede incluir reflejo solar.</span><br>' : '') +   // S193
+          `${r.datetime_utc} UTC<br>` + (typeof ProvisorioNrt !== "undefined" ? ProvisorioNrt.htmlPopup(r) : "") + (r._diurna === true ? '<span style="color:#ffc400">☀ Pasada de día: puede incluir reflejo solar.</span><br>' : '') +   // S193
           (r._mirova_confirmed
             ? `<span style="color:#00e676">✓ Confirmado por MIROVA</span>` +
               ` <small style="color:#888">(MIROVA ${r._mirova_dist_km != null ? "@ " : ""}${textoDistanciaMirova(r, 2)})</small>` + `<br>`
@@ -4408,7 +4435,7 @@ function renderDetail() {
         const enAgua = fa != null && fa >= AguaTablero.UMBRAL_CELDA;
         L.rectangle(b, { pane: "pixelesMedidos", color: enAgua ? AguaTablero.COLOR_AGUA : "#ffffff", weight: enAgua ? 1.8 : 0.8,
                          fillColor: colorPorBT(px.bt_k), fillOpacity: 0.55 })
-          .bindPopup("<b>Píxel medido</b><br>" + r.datetime_utc + " UTC · " + r.sensor + "<br>" +
+          .bindPopup("<b>Píxel medido</b><br>" + r.datetime_utc + " UTC · " + r.sensor + "<br>" + (typeof ProvisorioNrt !== "undefined" ? ProvisorioNrt.htmlPopup(r) : "") +
                      "Temperatura de brillo: " + k2cMed(px.bt_k) + "<br>" +
                      (Number.isFinite(px.bt_k) && fondoMedidoK(r) != null ? "Contraste contra el fondo: " + (px.bt_k - r.t_bg_k).toFixed(1) + " K<br>" : "") +
                      "Distancia al volcán: " + (Number.isFinite(px.dist_km) ? px.dist_km.toFixed(2) + " km" : "sin dato") +
@@ -4579,7 +4606,7 @@ function renderDetail() {
       // promesa rota del toggle (Bug 9 pattern). Ahora consistente con resto del panel.
       if (!includeFarDistance && distanciaClaseDePasada(r) > innerKm) continue;   // S216: el radio, desde el origen de la clase
       pts.push({ x: r.datetime_utc.slice(0,10), y: dist, vrp: vrp || (r.primary_cluster?.vrp_mw ?? 0), sensor: r.sensor,
-                 dia: r._diurna === true });   // S193: la pasada de día se dibuja con su sol
+                 dia: r._diurna === true, prov: esProvisorioSeguro(r) });   // S193: la pasada de día se dibuja con su sol; S219: provisoria
     }
     return pts;
   }
@@ -4622,21 +4649,14 @@ function renderDetail() {
     // MODIS recalcula el max diario solo con VIIRS).
     const ours = filteredNoche.filter(r => isValidDetection(r) && isSensorVisible(r));  // H3 (S77); S193: de la noche, como la línea de MIROVA
     if (ours.length) {
-      const ourDaily = new Map();
-      for (const r of ours) {
-        const d = r.datetime_utc.slice(0,10);
-        // S68 fix bug S33 regression: usar eqVrp (= mirovaEqVrp con innerKm + includeFarDistance)
-        // que valida pc.centroid_dist_km > innerKm. Antes usaba pc.vrp_mw sin validar →
-        // clusters far inflaban VRP en comparación con MIROVA (= bug original S33 que llevó a
-        // adoptar Driver B Phase 1 falsamente). Esto unifica source-of-truth con alert bar,
-        // stat boxes y cards: TODO usa la misma lógica de magnitud.
-        const v = eqVrp(r);
-        if (v <= 0) continue;
-        if (!ourDaily.has(d) || v > ourDaily.get(d)) ourDaily.set(d, v);
-      }
+      // S68 fix bug S33 regression: usar eqVrp (= mirovaEqVrp con innerKm + includeFarDistance)
+      // que valida pc.centroid_dist_km > innerKm. Antes usaba pc.vrp_mw sin validar →
+      // clusters far inflaban VRP en comparación con MIROVA (= bug original S33 que llevó a
+      // adoptar Driver B Phase 1 falsamente). Esto unifica source-of-truth con alert bar,
+      // stat boxes y cards: TODO usa la misma lógica de magnitud. S219: el máximo por día va en maxDiarioProv.
       ds.push({
         label: "VRP Chile (max diario)",
-        data: [...ourDaily.entries()].sort().map(([x,y]) => ({x,y})),
+        data: maxDiarioProv(ours, eqVrp),
         type: "bar",
         backgroundColor: "#2196f3aa", borderColor: "#2196f3", borderWidth: 1,
         borderRadius: 2, borderSkipped: false, order: 1,
@@ -4699,7 +4719,7 @@ function renderDetail() {
           tooltip: {
             backgroundColor:"#0f3460", borderColor:"#1a3a5c", borderWidth:1,
             titleColor:"#e0e6f0", bodyColor:"#7a8fa6",
-            callbacks: { label: ctx => [" " + ctx.dataset.label + ": " + (ctx.parsed.y != null ? ctx.parsed.y.toFixed(3) : "\u00b7") + " MW" + mirovaSufijoSinGeo(ctx)].concat(mirovaLineasDia(ctx)) }
+            callbacks: { label: ctx => [" " + ctx.dataset.label + ": " + (ctx.parsed.y != null ? ctx.parsed.y.toFixed(3) : "\u00b7") + " MW" + mirovaSufijoSinGeo(ctx)].concat(mirovaLineasDia(ctx)).concat(lineasProvisorio(ctx.raw && ctx.raw.prov)) }
           }
         },
         scales: {
@@ -4763,7 +4783,7 @@ function renderDetail() {
                 label: item => {
                   const p = distData[item.dataIndex];
                   return p ? [p.sensor, "Dist: " + p.y.toFixed(1) + " km", "VRP: " + p.vrp.toFixed(3) + " MW"]
-                               .concat(p.dia ? [DiurnoTablero.SIMBOLO + " " + DiurnoTablero.TEXTO] : []) : [];
+                               .concat(p.dia ? [DiurnoTablero.SIMBOLO + " " + DiurnoTablero.TEXTO] : []).concat(lineasProvisorio(p.prov)) : [];
                 }
               }
             }
@@ -4822,7 +4842,7 @@ function renderDetail() {
             tooltip: {
               backgroundColor:"#0f3460", borderColor:"#1a3a5c", borderWidth:1,
               titleColor:"#e0e6f0", bodyColor:"#7a8fa6",
-              callbacks: { label: ctx => [" " + ctx.dataset.label + ": " + (ctx.parsed.y != null ? ctx.parsed.y.toFixed(3) : "\u00b7") + " MW" + mirovaSufijoSinGeo(ctx)].concat(mirovaLineasDia(ctx)) }
+              callbacks: { label: ctx => [" " + ctx.dataset.label + ": " + (ctx.parsed.y != null ? ctx.parsed.y.toFixed(3) : "\u00b7") + " MW" + mirovaSufijoSinGeo(ctx)].concat(mirovaLineasDia(ctx)).concat(lineasProvisorio(ctx.raw && ctx.raw.prov)) }
             }
           },
           scales: {
@@ -4967,6 +4987,7 @@ function todasPasadasEvol(records, innerKm) {
     // para que el gráfico, su tooltip y el recuadro de la última pasada no la lean como «se midió, nada».
     const cnm = typeof CraterNoMedido !== "undefined" ? CraterNoMedido.craterNoMedido(r) : null;
     if (cnm) p.cnm = cnm;
+    if (typeof ProvisorioNrt !== "undefined" && ProvisorioNrt.esProvisorio(r)) p.prov = true;   // S219: sin su Standard todavía (tooltip y recuadro)
     // R3F3-V101: la potencia suma alertados sin fondo estimado (puede estar sobreestimada); va al tooltip y al recuadro.
     const fne = typeof CraterNoMedido !== "undefined" ? CraterNoMedido.fondoNoEstimado(r) : null;
     if (fne) p.fne = fne;
@@ -5157,7 +5178,8 @@ function textoUltimaPasadaEvol(u, ahoraMs, includeFar, conCalor) {
     : p.estado === "no_medido" ? ""
     : p.estado === "fuera" ? "anomalía fuera del cráter, no publicada"
     : p.estado === "no_publicada" ? "anomalía no publicada" : "sin anomalía") +
-    (avisoCnm ? (p.estado === "no_medido" && !(u.vrp > 0) ? "" : " · ") + avisoCnm : "");
+    (avisoCnm ? (p.estado === "no_medido" && !(u.vrp > 0) ? "" : " · ") + avisoCnm : "") +
+    (p.prov && typeof ProvisorioNrt !== "undefined" ? " · " + ProvisorioNrt.ROTULO : "");   // S219: la última pasada, sin su Standard
   // R3F3-V101: la potencia de esa pasada suma alertados sin fondo estimado (frontend/crater_no_medido.js, textoFondo).
   const avisoFondo = (q) => q.fne && typeof CraterNoMedido !== "undefined" ? " · " + CraterNoMedido.SIMBOLO + " " + CraterNoMedido.textoFondo(q.fne) : "";
   if (p.fne) estado = estado ? estado + avisoFondo(p) : avisoFondo(p).slice(3);
@@ -5509,7 +5531,7 @@ function armarEvolucion(host, v, d, innerKm, plugExtra) {
                   .concat(textoCenitEvol(p.zen, p.azi) ? ["  " + textoCenitEvol(p.zen, p.azi) +
                           (esOblicuaEvol(p.zen) ? " · mirada oblicua: una fuente chica puede no verse o verse menor" : "")] : [])
                   .concat(p.dia ? ["  " + DiurnoTablero.SIMBOLO + " " + DiurnoTablero.TEXTO] : [])   // S193
-                  .concat(p.cnm ? ["  " + CraterNoMedido.SIMBOLO + " " + CraterNoMedido.textoCrater(p.cnm)] : [])   // R3F5-101
+                  .concat(p.prov && typeof ProvisorioNrt !== "undefined" ? ["  " + ProvisorioNrt.ROTULO] : []).concat(p.cnm ? ["  " + CraterNoMedido.SIMBOLO + " " + CraterNoMedido.textoCrater(p.cnm)] : [])   // R3F5-101; S219: provisoria
                   .concat(p.fne ? ["  " + CraterNoMedido.SIMBOLO + " " + CraterNoMedido.textoFondo(p.fne)] : []);   // R3F3-V101
               },
             },
@@ -5716,7 +5738,7 @@ function updateHotspotLayer() {
         dashArray: isFiltered ? "3,3" : null,
       }, r.sensor).addTo(overviewHotspotGroup).bindPopup(
         `<b>${v.display}</b>${isFiltered ? ' <span style="color:#f44;font-size:.8em">(filtrado)</span>' : ''}<br>` +
-        `${r.datetime_utc} UTC<br>` + (r._diurna === true ? '<span style="color:#ffc400">☀ Pasada de día: puede incluir reflejo solar.</span><br>' : '') +   // S193
+        `${r.datetime_utc} UTC<br>` + (typeof ProvisorioNrt !== "undefined" ? ProvisorioNrt.htmlPopup(r) : "") + (r._diurna === true ? '<span style="color:#ffc400">☀ Pasada de día: puede incluir reflejo solar.</span><br>' : '') +   // S193
         `<span style="color:${color}">${r.sensor}</span><br>` +
         `VRP (tablero): <b>${vrpFinal.toFixed(3)} MW</b><br>` +
         (Math.abs(vrpEscena - vrpFinal) > 1e-6 ? `VRP escena completa: ${vrpEscena.toFixed(3)} MW<br>` : '') +
@@ -5908,7 +5930,7 @@ function buildNRTTable() {
     tdVrp.style.color = det.artifactKind
       ? "var(--muted)"
       : "var(--" + (lv.key === "vlow" ? "green" : lv.key === "low" ? "yellow" : lv.key === "mod" ? "orange" : lv.key === "nd" ? "muted" : "red") + ")";
-    const tdSensor = el("td"); tdSensor.textContent = det.record.sensor; tdSensor.style.color = "var(--muted)";
+    const tdSensor = el("td"); tdSensor.textContent = det.record.sensor; tdSensor.style.color = "var(--muted)";   ponerProvisorio(tdSensor, "marca-provisorio", det.record);   // S219: la tabla principal, como la del volcán
     if (det.artifactKind) {
       const badge = el("span"); badge.className = "cirrus-badge";
       if (det.artifactKind === "diffuse") {
