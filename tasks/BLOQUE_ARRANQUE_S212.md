@@ -28,7 +28,7 @@
 
 | # | Pregunta | Opciones | Recomendación |
 |---|---|---|---|
-| 1 | Cargar los tres disparos de tarde en cron-job.org (preguntado dos veces, sin respuesta) | lo carga él / lo cargo yo en su Chrome, con su sí en el chat | Hacerlo: las pasadas diurnas de Aqua bajan de 4,2 h a 1,95 h (simulado con las horas reales de NASA), igual que MIROVA. Expresión `10 0-12,22,23 * * *` UTC. Agregar las 21:10 no aporta. |
+| 1 | Cargar los tres disparos de tarde en cron-job.org (preguntado dos veces, sin respuesta) | lo carga él / lo cargo yo en su Chrome, con su sí | Hacerlo: las pasadas diurnas de Aqua bajan de 4,2 h a 1,95 h (simulado con las horas reales de NASA), igual que MIROVA. Expresión `10 0-12,22,23 * * *` UTC. Agregar las 21:10 no aporta. |
 | 2 | Cambiar `store.py` para que el definitivo tampoco dé vuelta lo VISIBLE (R11FY-102, A45) | sí / no por ahora | Sí, con tag defensivo: es una condición más en la comparación de alerta (la decisión visible en el cráter). Hoy es latente: 0 casos en 1.749 pasadas del 12-nov al 3-dic, 263 con alerta en las dos versiones, ninguna movida más de 0,5 km. |
 | 3 | Aprobar el acta de la ronda 11 | | Primero hay que escribirla (§f). |
 | 4 | Reiniciar el computador | ahora / cuando pueda | Cuando pueda: C: se recuperó a 17 GB. |
@@ -37,7 +37,7 @@
 **Ya decidido en S211 (no volver a preguntar):** los 2 casos publicados de R8FU-103 se dejan y se declaran; los 87
 volcanes van por etapas, unos 10 primero; no habrá VRP por píxel en el record.
 
-**Preguntas de Nicolás sin respuesta explícita:** ninguna (los pedidos de mejorar el tiempo de llegada y de listar lo
+**Preguntas sin respuesta explícita:** ninguna (los encargos de mejorar el tiempo de llegada y de listar lo
 pendiente se respondieron con la tabla de latencia, los cambios y la lista).
 
 ## c. Lo aprendido (memoria: `feedback_s211_lecciones.md`)

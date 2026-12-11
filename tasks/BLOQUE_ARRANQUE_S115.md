@@ -1,7 +1,7 @@
 # BLOQUE ARRANQUE S115
 
 **Sesión S114 (2026-06-19/21)** cerró el frente **far→summit MODIS / D11** como **físicamente
-irreducible a 1 km** (A82) tras exploración exhaustiva (pedido de Nicolás: probar cada alternativa antes de descartar).
+irreducible a 1 km** (A82) tras exploración exhaustiva (criterio: probar cada alternativa antes de descartar).
 Re-auditoría por sensor: VIIRS sano (375m 99% / 750m 86%), MODIS 16% = bug etiquetado A46, no falta
 de detección. **Sin cambios de pipeline** (todo diagnóstico/diseño). Registro: `project_s114_estado`
 (memoria) + `docs/AUDIT_S114_PARITY_BY_SENSOR.md`.

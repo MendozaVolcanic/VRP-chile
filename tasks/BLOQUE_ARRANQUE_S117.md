@@ -1,7 +1,7 @@
 # BLOQUE ARRANQUE S117
 
 **Sesión S116 (2026-06-27)** ejecutó la **auditoría integral A51** ([`docs/AUDIT_S116.md`]) **Y el
-sprint de consolidación completo** (pedido de Nicolás: avanzar con todo, paso a paso; 6 PRs #457-462, suite
+sprint de consolidación completo** (decisión de Nicolás: avanzar con todo, paso a paso; 6 PRs #457-462, suite
 791→**796**). Veredicto de la auditoría: **motor SANO, deuda de TRACKING**; la deuda se saldó casi
 toda en la misma sesión. Registro: `project_s116_estado` (memoria) + `docs/AUDIT_S116.md` +
 `docs/AUDIT_S116_C2_GATES.md`.
@@ -45,7 +45,7 @@ git fetch origin --prune && git pull --ff-only
 4. **Integrar `IDEAS_CROSS_SENSOR.md` + `IDEAS_MEJORAS_DASHBOARDS.md`** (carpeta padre Volcanologia) a
    `docs/` o backlog del repo. Bajo.
 5. **Backfill histórico VIIRS375+V750** (de AUDIT_S112; NRT llena forward). Bajo.
-6. **#5 display PCC `geo_class=extension`** (solo si Nicolás lo pide; eligió no tocarlo en S115). Frontend.
+6. **#5 display PCC `geo_class=extension`** (solo si Nicolás lo decide; eligió no tocarlo en S115). Frontend.
 7. **Archivar `data/_*/` (757 MB) + `_s76_experiments_pending/` (115 MB)**: Nicolás eligió dejarlos
    como están en S116. Reabrir solo si necesita el espacio.
 

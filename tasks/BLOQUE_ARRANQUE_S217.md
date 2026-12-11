@@ -69,7 +69,7 @@
 
 - Acta r12 aprobada y sus arreglos mergeados; acta r13 aprobada; `docs/ESTADO_HALLAZGOS_CODEX.md` al día (rondas 2 a
   11: 8 vigentes, 3 SIN DATO, 69 LÍMITE, 23 cerrados; ronda 12: 1 vigente latente R12FZ-105; ronda 13 en curso).
-- Bow tie Fase 0: NO CUMPLE; Fase 1 no se corre salvo pedido de Nicolás.
+- Bow tie Fase 0: NO CUMPLE; Fase 1 no se corre salvo decisión de Nicolás.
 - Decisión 14: cerrada (el A/B de área no puede responder).
 - #1216 y #1232 cerrados (Chillán 6-dic aceptada); San Pedro reemplazado; día de VIIRS y decisión 6 encendidos.
 - Láscar 9-dic de día: no es pérdida (referencia de MIROVA dudosa; reflejo en agua visible en su imagen).

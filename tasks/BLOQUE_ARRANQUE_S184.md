@@ -116,7 +116,7 @@ Reglas duras:
 - git add por archivo; nunca git stash; nada de experiments/_s176_codex/.
 - date -u antes de cada encabezado de bitácora.
 - Rutas de Windows en Python como string crudo.
-- Español de Chile, sin guiones largos ni medios; rutas absolutas para Nicolás.
+- Español de Chile, sin guiones largos ni medios; rutas absolutas.
 - Nombra la referencia de MIROVA leyendo el loader (tabla, OCR o ambos).
 Si la sesión no alcanza: deja en la bitácora qué quedó a medias y cierra con /cierre al 50 % del
 contexto; Nicolás autorizó que la sesión que cierra inicie la siguiente.

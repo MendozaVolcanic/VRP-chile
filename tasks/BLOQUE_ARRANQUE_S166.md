@@ -122,7 +122,7 @@ Trabajo, en orden:
   de date -u y commitear en loop/activo.
 
 Reglas duras: nada en pipeline/, data/ ni frontend/ sin tag y el sí explícito de Nicolás (A45); un merge a main sólo
-con la frase de Nicolás en este chat y gh pr merge --match-head-commit <sha>; antes de proponer un merge de una vía
+con la frase de Nicolás en esta sesión y gh pr merge --match-head-commit <sha>; antes de proponer un merge de una vía
 apagada, correr el arnés S142 con git archive de main y de la rama y compararlo con cmp; sólo EARTHDATA_TOKEN (A71);
 despachos uno a la vez dentro del cupo de 20 jobs (NRT usa 11), desde tags; verificador limpio de otro modelo antes de
 aceptar un resultado; git add por archivo; nunca git stash; un fetch por comando o refspec explícito (FETCH_HEAD se

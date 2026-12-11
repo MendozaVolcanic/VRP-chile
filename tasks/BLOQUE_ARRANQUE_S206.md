@@ -23,7 +23,7 @@
 | #1146 | diagnosticado (comentario en el issue) y arreglado por #1154; **no cerrar** hasta ver la pasada 13:10 en producción | issue #1146 |
 | #1141 | cerrado 2026-11-28 08:17 | `gh issue view 1141` |
 | Propuesta del tablero | publicada: `D:\vrp-trabajo\temporales\s205\propuesta_tablero\PROPUESTA_TABLERO.html` y https://claude.ai/artifact/MXG5mzpSnREdymcTZfh4Ta; Nicolás aprobó todo (con mosaico y vista diaria) y quedó hecho en #1153, #1155 y #1156 | |
-| Pendientes de paridad y experimental | lista con fuentes: `D:\vrp-trabajo\temporales\s205\pendientes\PENDIENTES_PARIDAD_Y_EXPERIMENTAL.md` | entregada a Nicolás en el chat |
+| Pendientes de paridad y experimental | lista con fuentes: `D:\vrp-trabajo\temporales\s205\pendientes\PENDIENTES_PARIDAD_Y_EXPERIMENTAL.md` | entregada a Nicolás |
 | Confiabilidad de los 32 | `D:\vrp-trabajo\temporales\s205\reproceso\confiabilidad_32.py` (salida `.txt` y `.json`) | ver §d |
 | Disco | C: 25 GB, D: 14 GB (`pagefile.sys` 39,5 GB en C:) | `df -h` |
 | Sin commitear en `loop/activo` | sólo lo ajeno de siempre: `experiments/_s140/`, `_s160_espacial/_censo_s159/` y `data/`, `experiments/_s176_codex/` (nunca tocar) | `git status --porcelain` |
@@ -43,7 +43,7 @@
 **Ya decidido en S205 (no volver a preguntar):** arreglar #1146 (2026-11-29); mergear #1154 cuando el CI pase y seguir
 con todo lo propuesto, con mosaico y vista diaria (2026-11-29 ~21:45 UTC).
 
-**Preguntas de Nicolás de S205 sin respuesta explícita:** ninguna. Respondidas en el chat: reproceso publicado (los 11
+**Preguntas de S205 sin respuesta explícita:** ninguna. Respondidas: reproceso publicado (los 11
 sí desde 2025-02-15; los 32 calculados en `data/historia_34/` y desde #1156 visibles a pedido), visuales del tablero
 (propuesta y hecho), descargas (hecho), confiabilidad de los 32 (§d), lista de pendientes (archivo).
 

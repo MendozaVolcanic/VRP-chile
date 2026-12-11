@@ -42,7 +42,7 @@
 conservadora (A45 incluido); cron-job.org con los pasos escritos por Claude; seguir hasta 700 mil tokens y mergear al aprobar
 los verificadores.
 
-**Preguntas de Nicolás en S210 sin respuesta explícita:** ninguna. (La consulta de por qué la sesión no siguió estando en loop
+**Preguntas en S210 sin respuesta explícita:** ninguna. (La consulta de por qué la sesión no siguió estando en loop
 se respondió: la sesión se detuvo ~4 h por lanzar uno.sh con nohup; ver §c.)
 
 ## c. Lo aprendido (memoria: `feedback_s210_lecciones.md`)

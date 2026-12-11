@@ -39,7 +39,7 @@
 
 **Ya decidido en S207 (no volver a preguntar):** mergear #1163 (2026-12-01).
 
-**Preguntas de Nicolás en S207 sin respuesta explícita:** ninguna. Las dos preguntas de S207 a Nicolás (87 volcanes por
+**Preguntas en S207 sin respuesta explícita:** ninguna. Las dos preguntas de S207 a Nicolás (87 volcanes por
 etapas; #1166) no tienen respuesta.
 
 ## c. Lo aprendido

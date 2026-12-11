@@ -6,7 +6,7 @@
 > quieto: **1638 passed, 4 skipped, 2 xfailed**. Un PR abierto a propósito: **#738**.
 > Ningún A/B ni agente quedó corriendo. No se despachó ningún workflow.
 
-> ⚠️⚠️ **ACTUALIZACION de las 15:40 UTC, manda sobre todo lo de abajo.** Nicolás pidió **más meses**;
+> ⚠️⚠️ **ACTUALIZACION de las 15:40 UTC, manda sobre todo lo de abajo.** Decisión de Nicolás: **más meses**;
 > los primeros meses de los CSV del scraper tienen defectos de OCR. Resultado:
 > (1) **Regla A119** (#744): la referencia no sirve igual todo el año; los hitos viven en
 > `scripts/calidad_referencia_mirova.py` y `banco_paridad.indexar_referencia` los avisa solo. Ya estaba

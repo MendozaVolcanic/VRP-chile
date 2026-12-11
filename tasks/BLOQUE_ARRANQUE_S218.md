@@ -2,7 +2,7 @@
 
 > El bloque anterior (S217, escrito por S216) queda como histórico en `tasks/BLOQUE_ARRANQUE_S217.md`. Detalle hora por
 > hora de S217 en la nota viva `D:\vrp-trabajo\temporales\s217\s217_nota_viva.md` y en la bitácora
-> `tasks/LOOP_OBJETIVOS.md` §6 (entrada S217, arriba). S217 cerró a pedido de Nicolás (cerrar la sesión y abrir la
+> `tasks/LOOP_OBJETIVOS.md` §6 (entrada S217, arriba). S217 cerró por decisión de Nicolás (cerrar la sesión y abrir la
 > nueva desde ella).
 > **El estado se fijó con trabajo en curso** (ver «EN CURSO» en §a): el merge de #1278 (v1.235) y el verificador limpio
 > de #1279. Comprueba los dos antes de creerle a esta tabla.
@@ -57,7 +57,7 @@
 ## d. Problemas abiertos e hipótesis
 
 - **CONFIRMADO:** el día (MODIS y VIIRS) está apagado en los 42 preliminares (`pipeline/profiles/sombra_34.yaml`).
-  Sus datos de día faltan por diseño, no por falla. Esto responde al pedido de Nicolás sobre los reprocesos de otros volcanes.
+  Sus datos de día faltan por diseño, no por falla. Esto responde la pregunta sobre los reprocesos de otros volcanes.
 - **CONFIRMADO:** tras #1279 hay que reprocesar la historia de las pasadas VIIRS 375 con I04 saturada (13 en 30 días,
   todas Chillán; la historia completa desde 2025-02-15 no está contada) para que el tablero muestre los MW corregidos.
 - **CONFIRMADO:** Chillán 28-nov 18:54 V375: MIROVA alerta, nosotros 0; la celda decisiva quedó 4,3 % bajo el umbral
@@ -106,14 +106,14 @@ tokens; tope 700 mil). Pide request_keep_awake(session_idle) antes de procesos l
       saturada de los 11 Tier A (cuéntalas primero en toda la historia de la vía) con el mismo camino que #1278
       (reproc-historia-via.yml desde una rama de corrida, PR con inventario y 0 records no saturados cambiados), y
       comprueba Chillán 3-dic 19:42 en el tablero (~116,7 MW).
-   c. Pedido de Nicolás del 2026-12-10: AUDITORÍA PROFUNDA de errores como el de la saturación en todo el código:
+   c. Decisión de Nicolás del 2026-12-10: AUDITORÍA PROFUNDA de errores como el de la saturación en todo el código:
       lectura de insumos (escala, offset, fill, valores especiales, flags de calidad y saturación, unidades, bandas,
       geolocalización, ángulos) en los lectores de MODIS (MxD021KM, MxD03), VIIRS 375 y 750 (L1B NASA, NRT y
       Standard), Sentinel-2 y Landsat (capa SWIR). Lee primero GUIA_MAESTRA_AUDITORIAS.md del workspace (cobertura
       primero, verificador con contexto limpio, línea base roja). Diseña un instrumento que compare, gránulo a
       gránulo, lo que leemos contra la documentación oficial y contra una segunda fuente (p. ej. SDR de NOAA en NODD
       para VIIRS), y vale también como ronda 15 de Codex si conviene. Plan escrito antes de lanzar auditores.
-   d. Pedido de Nicolás: reprocesar los datos de día faltantes. Los 11 Tier A ya tienen día de VIIRS desde el 26-nov
+   d. Encargo: reprocesar los datos de día faltantes. Los 11 Tier A ya tienen día de VIIRS desde el 26-nov
       (#1278); falta decidir el día para los 42 preliminares (sombra_34.yaml tiene el día apagado: decisión 5 del
       §b). Explícale a Nicolás qué pasó con los reprocesos de los otros volcanes (los 42 corren sólo de noche por
       diseño; historia_34 completa de noche) y mide qué ganaría el día antes de encender.

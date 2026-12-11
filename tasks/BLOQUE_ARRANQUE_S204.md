@@ -38,7 +38,7 @@
 LANCE (decisión 2 del bloque S203) y sí a fijar el piso en el laboratorio; seguir con todo; al terminar, abrir la
 siguiente sesión desde ésta y seguir con todo lo necesario (~18:00 UTC).
 
-**Preguntas de Nicolás de S203 sin respuesta explícita:** ninguna (la del avance, respondida; la del apagón del PC
+**Preguntas de S203 sin respuesta explícita:** ninguna (la del avance, respondida; la del apagón del PC
 respondida: no fue la causa, el NRT corre en GitHub).
 
 ## c. Lo aprendido

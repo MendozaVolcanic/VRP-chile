@@ -10,7 +10,7 @@ trabajo en curso**: siguen corriendo las hijas `loop-modis-2`, `loop-viirs750-2`
 
 | qué | estado | evidencia |
 |---|---|---|
-| Relevo | S163 coordinó; se separó de S162 a pedido de Nicolás (sesión de nivel superior). Las hijas siguen anidadas bajo S162: sus avisos automáticos le llegan a S162, así que mandan sus resultados por mensaje | bitácora vuelta 1 |
+| Relevo | S163 coordinó; se separó de S162 por decisión de Nicolás (sesión de nivel superior). Las hijas siguen anidadas bajo S162: sus avisos automáticos le llegan a S162, así que mandan sus resultados por mensaje | bitácora vuelta 1 |
 | PR mergeados en S163 | #900, #902, #903, #904, #905 (rebasado tras el squash de #904, tag `pre-s163-rebase-905`), #906, #901, #898, #908 (**loop/activo a main**, merge commit), #910, #909 (**toca el NRT**, tag `pre-s163-merge-909`), #886, #887, #911 (evidencia S159 a S163, 1.091 archivos en `experiments/`) | `git log origin/main`; CI verde en cada uno |
 | PR cerrados | #889 (reemplazado por #909), #776, #880, #890, con comentario; ramas conservadas | `gh pr view` |
 | PR abiertos | #907 (vía «código MIROVA» V750, borrador, sin archivos A45), #912 (informe del paper, borrador), #913 (plan de la retrospectiva, borrador) | `gh pr list` |

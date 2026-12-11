@@ -92,8 +92,8 @@ Update `~memory/project_tiering_osf_v2_5.md`.
 - **NO revertir fix S33 `mirovaEqVrp`** hasta D8 resuelto (frontend mostraría confuso)
 - **NO buscar papers online sin antes** verificar `documentacion/` + `BIBLIOGRAPHY_SYNTHESIS.md`
 
-## Si Nicolás dice "qué hacemos?"
+## Si hay que elegir camino
 
-Responder con esta lista de caminos. Si dice "el que más impacto" → Camino 1 (H_D8_5).
-Si dice "lo más rápido" → Camino 3.E + 3.F.
-Si dice "validación externa" → Camino 2 (HotLINK).
+Responder con esta lista de caminos. Para el de más impacto → Camino 1 (H_D8_5).
+Para lo más rápido → Camino 3.E + 3.F.
+Para validación externa → Camino 2 (HotLINK).

@@ -16,7 +16,7 @@
 | #1148 corrección de la lectura NHI | en main v1.122: la «cobertura desigual 3,9 a 4,6 %» era casi entera MODIS de día de producción (R6FN-102); sin él 0 a 0,7 % y NO CUMPLE igual (Planchón-Peteroa p 0,015) | merge 50bb606f7 |
 | #1149 tope del CI | en main v1.123: job `pytest` de `tests.yml` 20 a 30 min (12 jobs verdes 13,1 a 19,9 min) | merge 93d7915d5; `D:\vrp-trabajo\temporales\s204\duracion_pytest_ci.txt` |
 | #1147 tiempo del respaldo LANCE | en main v1.124: presupuesto de red por proceso en dos bolsas (hoy y ayer 600 s, días anteriores 300 s), espejo colgado al final, nrt4 en `_NASA_HOSTS`. Verificador limpio: NO APRUEBA y luego APRUEBA; suite 5.068/0; 19/19 mutaciones. En producción desde 03:22 UTC del 28-nov; NRT 06:10: 116 recuperaciones, 0 presupuestos agotados, 0 Traceback | merge 115abf7c3; `experiments/_s204_lance_tiempo/` |
-| #1150 ícono del cráter | en main v1.125: mira blanca sin relleno + ítem de leyenda (pedido de Nicolás); **verificado en Pages** (Chillán: 1 mira, 0 puntos `#ff5722`) | merge del 07:33 UTC |
+| #1150 ícono del cráter | en main v1.125: mira blanca sin relleno + ítem de leyenda (decisión de Nicolás); **verificado en Pages** (Chillán: 1 mira, 0 puntos `#ff5722`) | merge del 07:33 UTC |
 | **#1151** residuales del respaldo | **ABIERTO**: R6C-108 (vacío de nrt4 ocultaba a nrt3 recuperado) y R6C-V201 (presupuesto agotado callado). Verificador limpio APRUEBA (I-1 declarado, I-2 dos pruebas nuevas); 24/24 mutaciones; **suite completa corriendo** al cierre | rama `s204-lance-residuales` (head 4159bad05), worktree `D:\vrp-trabajo\worktrees\s204-lance2`; fila en `D:\vrp-trabajo\temporales\s195\merge\fila_PEND_resid.txt` |
 | **#1152** acta ronda 6 | **BORRADOR**, espera el sí de Nicolás; no mergear sin él | rama `s204-acta-r6`, worktree `D:\vrp-trabajo\worktrees\s204-acta` |
 | Ronda 6 de Codex | terminada: frentes L y N (ciego, confrontación, verificador limpio) y cierre con verificador; registro 507 filas (46 de R6, 0 refutadas) | `D:\codex-vrp\_salida\ronda6\` (`RESUMEN_R6_PARA_NICOLAS.md`, `hallazgos_verificados.csv`); maquinaria `D:\vrp-trabajo\temporales\s204_r6\` |
@@ -35,11 +35,11 @@
 | 4 | Laboratorio NO CUMPLE: ¿segundo intento? | ninguno / pre-registro nuevo (primero arreglar el cargador de la vara, R6FN-102) / mirar Planchón-Peteroa aparte | Ninguno por ahora; PP como pregunta abierta del experimental |
 | 5 | Heredadas | #813 (VIIRS de día), NODD (no), P0 parte 4, traza `nrt_reemplazado`, clave FIRMS, PAT en settings.json | las de los bloques S201 a S204 |
 
-**Ya decidido en S204 (no volver a preguntar):** lanzar la ronda 6 (~23:35 UTC del 27-nov). Pedidos de Nicolás del
-28-nov recibidos vía S203: ícono del cráter (hecho, #1150) y resumen por sensor (respondido en el chat de S204, con
+**Ya decidido en S204 (no volver a preguntar):** lanzar la ronda 6 (~23:35 UTC del 27-nov). Encargos del
+28-nov: ícono del cráter (hecho, #1150) y resumen por sensor (respondido en S204, con
 números de `D:\vrp-trabajo\temporales\s204\salida_resumen_por_sensor.txt`).
 
-**Preguntas de Nicolás de S204 sin respuesta explícita:** ninguna.
+**Preguntas de S204 sin respuesta explícita:** ninguna.
 
 ## c. Lo aprendido
 

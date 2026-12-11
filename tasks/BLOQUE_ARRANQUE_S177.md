@@ -4,7 +4,7 @@
 > verdes, 6 en curso, 9 en cola. No hay agentes ni procesos locales vivos; el vigilante local de D2 se detuvo a propósito. El NRT de las
 > 04:10 UTC estaba en cola. Leer el estado real antes de creerle a esta tabla.
 >
-> El bloque anterior sigue entero en `tasks/BLOQUE_ARRANQUE_S176.md`. Se cierra por cambio de día (contexto en 25 %), a pedido de Nicolás.
+> El bloque anterior sigue entero en `tasks/BLOQUE_ARRANQUE_S176.md`. Se cierra por cambio de día (contexto en 25 %).
 
 ## a. Todo en una pantalla
 
@@ -14,7 +14,7 @@
 | #964 lector de V750-A en una versión | MERGEADO | `87fb5a43a`; verificador MERGEABLE en `C:\Users\nmend\vrp-temporales\s175_verpr\964\INFORME.md`; VPR964-01 a 03 van antes del sello |
 | #967 PR A: guardia K y vigilancia de VIIRS, audit por sensor, marca del tablero | MERGEADO 2026-11-08 20:46 UTC, inerte | `ef9b1f9a7`; Tests y Pages en verde; sólo `enable_modis_codigo_mirova` encendido en el perfil; verificador MERGEABLE en `C:\Users\nmend\vrp-temporales\s176_verpr\967\INFORME.md` |
 | #966 token rechazado deja el NRT en rojo, con descarga buena por corrida | MERGEADO 2026-11-08 21:32 UTC | `d81d01503`; tag `pre-s176-fetch-966`; verificador MERGEABLE CON RESERVAS en `C:\Users\nmend\vrp-temporales\s176_verpr\966b\INFORME.md`; NRT con ese código en verde a las 01:10, 02:10 y 03:10 UTC |
-| Dos preguntas de Nicolás, con números y fuente | CONTESTADAS | `C:\Users\nmend\OneDrive\Escritorio\claude\Volcanologia\VRP Chile\experiments\_s176_preguntas\RESPUESTAS.md`; verificador SE SOSTIENE EN PARTE, corregido |
+| Dos preguntas, con números y fuente | CONTESTADAS | `C:\Users\nmend\OneDrive\Escritorio\claude\Volcanologia\VRP Chile\experiments\_s176_preguntas\RESPUESTAS.md`; verificador SE SOSTIENE EN PARTE, corregido |
 | Diseño del encendido de VIIRS (B1 V375, B2 V750) | ESCRITO, sin encender | `C:\Users\nmend\OneDrive\Escritorio\claude\Volcanologia\VRP Chile\docs\superpowers\specs\2026-11-08-encendido-v375e-design.md` |
 | Plan del visualizador contra MIROVA | ESCRITO, espera decisión | `C:\Users\nmend\OneDrive\Escritorio\claude\Volcanologia\VRP Chile\docs\superpowers\plans\2026-11-08-visualizador-como-mirova.md` |
 | Plan GPT Codex y prueba ciega | ARMADA, falta la parte web de Nicolás | `C:\Users\nmend\OneDrive\Escritorio\claude\Volcanologia\VRP Chile\docs\superpowers\plans\2026-11-08-auditoria-gpt-codex.md`; repo privado `MendozaVolcanic/vrp-codex-ciego` en `be33a9999`, Actions apagado; lista sellada `C:\Users\nmend\vrp-temporales\s176_codex\SELLADO_lista.md`, sha256 `d8099f8a...4950` |
@@ -118,6 +118,6 @@ C:\Users\nmend\OneDrive\Escritorio\claude\Volcanologia\VRP Chile, rama loop/acti
    de aceptar un resultado y el autor comprueba al verificador; effort high explícito y carpeta temporal propia; máximo 2 procesos
    pesados locales; parada bajo 3 GB libres en C: o D: (mira C:\pagefile.sys); git add por archivo; nunca git stash; date -u antes de
    cada encabezado de bitácora; un PR sin checks no es verde; heredocs sin \v ni \t; export MSYS_NO_PATHCONV=1 en git show, y con él
-   rutas C:/ en git worktree add; español de Chile con tú y sin guiones largos ni medios; rutas absolutas completas para Nicolás.
+   rutas C:/ en git worktree add; español de Chile con tú y sin guiones largos ni medios; rutas absolutas completas.
 5. Si la sesión no alcanza (contexto sobre 50 %, dos hitos o cambio de día): commitea, anota en la bitácora y cierra con /cierre (bloque S178).
 ```

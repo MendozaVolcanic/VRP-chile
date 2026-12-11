@@ -1,6 +1,6 @@
 # Bloque de arranque S199 (escrito por S198, 2026-11-24 ~15:10 UTC; ACTUALIZADO ~18:05 UTC)
 
-> **ACTUALIZACIÓN S198 CONTINUADA (pedido de Nicolás: seguir en la misma sesión, 15:20 UTC). Manda sobre lo de abajo donde lo
+> **ACTUALIZACIÓN S198 CONTINUADA (decisión de Nicolás: seguir en la misma sesión, 15:20 UTC). Manda sobre lo de abajo donde lo
 > contradice.**
 > - **Umbral de contexto:** el hook `C:\Users\nmend\.claude\hooks\aviso_contexto.py` tiene piso por proyecto
 >   (`UMBRAL_MIN_POR_PROYECTO`, VRP Chile 550 mil), probado con 3 casos sintéticos; `C:\Users\nmend\.claude\CLAUDE.md`
@@ -62,12 +62,12 @@
 | 1 | #1015, panel «Últimas 10 pasadas» con miniatura NTI (toca `mirova_v750_codigo.py` y `nrt.yml`, A45) | A45 explícito y rebasar / esperar | **DECIDIDO: Nicolás dio A45 explícito el 2026-11-24 ~15:15 UTC, después del cierre de S198.** S199: tag defensivo `pre-s199-miniaturas` y push, rebasar sobre main, resolver conflictos, pruebas, verificar en navegador y mergear con uno.sh |
 | 2 | Las 96 carpetas temporales con contenido «único» (unos 3 GB, 2.928 .py/.md/.sh fuera del repo) | zip de lo textual y borrar / dejar | **Zip de .py .md .sh .txt .csv a `D:\vrp-trabajo\archivo_s199_temporales.zip`, luego borrar** |
 | 3 | `C:\Users\nmend\AppData\Local\Temp-1` a `Temp-228` (1,8 GB, del 2026-04-19, no son de VRP) | borrar / dejar | Preguntar a Nicolás de qué programa son; si no lo sabe, borrar |
-| 4 | R3F3-104: 23 pasadas históricas sin marca «no medido» que el tablero ve «sin anomalía» | reprocesar (A45) / declarar | **Declarar** en la ficha y D36 (no son protegidas); reprocesar sólo si Nicolás lo pide |
+| 4 | R3F3-104: 23 pasadas históricas sin marca «no medido» que el tablero ve «sin anomalía» | reprocesar (A45) / declarar | **Declarar** en la ficha y D36 (no son protegidas); reprocesar sólo si Nicolás lo decide |
 | 5 | R3F3-V101: aviso de `alertados_sin_fondo` en el tablero | PR de tablero / dejar | PR de tablero (fuera de A45) |
 | 6 | F7-V501: las variantes D-9 faltan en `auto_audit_weekly`, `comparacion_via_k` y `clasificacion_referencia` | extender / dejar | Extender con el mismo patrón de #1115 (script que importa, sin tocar lo sellado) |
 | 7 | Heredadas: radios del visor (P0), resto del §14 de #1103, independencia C1, fondo nulo, R-W7, marcador, LdM, PAT de `settings.json` | | las del bloque S198 §b |
 
-**Preguntas de Nicolás de S198 sin respuesta explícita:** ninguna. La consulta por mejoras pendientes del dashboard se respondió
+**Preguntas de S198 sin respuesta explícita:** ninguna. La consulta por mejoras pendientes del dashboard se respondió
 (1: #1015; 2: fila «no medida» por pasada fallida, F6-112; 3: plan S176 del visualizador). La consulta por el sentido de
 «sin cita» se respondió: carpeta que ningún documento del repo (main ni loop/activo), la memoria, las notas ni la auditoría
 Codex nombra como evidencia.

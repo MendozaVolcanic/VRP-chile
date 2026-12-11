@@ -1,6 +1,6 @@
 # Bloque de arranque S181 (cierre de S180, 2026-11-12 04:42 UTC)
 
-S180 coordinó el loop desde la rama `loop/activo`. Cerró por contexto (lo habían compactado una vez) a pedido de Nicolás:
+S180 coordinó el loop desde la rama `loop/activo`. Cerró por contexto (lo habían compactado una vez) por decisión de Nicolás:
 hacer lo recomendado en la siguiente sesión, abierta por la que cierra y no anidada bajo éstas.
 
 **El estado se fijó con trabajo en curso.**
@@ -115,7 +115,7 @@ tope de 500 MB por agente, sin git init, git add del árbol ni copias del árbol
 de experiments/_s176_codex/; date -u antes de cada encabezado de bitácora; un PR sin checks no es verde;
 export MSYS_NO_PATHCONV=1 en git show; rutas de Windows en Python siempre como string crudo (en S180 se rompieron dos
 veces dentro de un heredoc) y relee lo publicado; español de Chile con tú y sin guiones largos ni medios; rutas
-absolutas completas para Nicolás.
+absolutas completas.
 
 Si la sesión no alcanza: deja el estado del reemplazo (aplicado o no, con qué tag) y la guardia anotados en la bitácora,
 y cierra con /cierre al 50 % del contexto.

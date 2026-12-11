@@ -9,7 +9,7 @@
 >
 > El bloque anterior sigue entero en `tasks/BLOQUE_ARRANQUE_S177.md`. Se cierra porque el contexto pasó el límite.
 >
-> **Pedido de Nicolás para S178: empezar pronto a publicar VIIRS con la vía «código MIROVA».** Eligió la retrospectiva primero
+> **Decisión de Nicolás para S178: empezar pronto a publicar VIIRS con la vía «código MIROVA».** Eligió la retrospectiva primero
 > (2026-11-10 01:10 UTC): leer la retrospectiva y encender VIIRS si no pierde protegidas. La sección g es la lista de
 > lo que puede avanzar en paralelo.
 
@@ -102,7 +102,7 @@ Nicolás conteste b1 y b2. Antes de lanzar agentes: `get_usage`, `df -h /c /d` (
 ```
 Sesión S178 de VRP Chile (coordinadora del programa de réplica por sensor). Carpeta:
 C:\Users\nmend\OneDrive\Escritorio\claude\Volcanologia\VRP Chile, rama loop/activo. Única dueña del loop.
-Objetivo de Nicolás: empezar pronto a publicar VIIRS con la vía «código MIROVA», leyendo antes la retrospectiva.
+Objetivo: empezar pronto a publicar VIIRS con la vía «código MIROVA», leyendo antes la retrospectiva.
 
 1. Verifica antes de creer: date -u; git fetch origin --prune; git status -sb; git rev-parse HEAD contra
    git ls-remote origin -h refs/heads/loop/activo (debe ser 01ec1e33e o posterior); gh run view 42734558894 (guardia
@@ -126,7 +126,7 @@ máximo 5 agentes y 2 procesos pesados locales; tope de 500 MB por agente, sin g
 del árbol; parada bajo 3 GB libres en C: o D:; git add por archivo; nunca git stash; no incluyas archivos de
 experiments/_s176_codex/ (son de otra sesión); date -u antes de cada encabezado de bitácora; un PR sin checks no es
 verde; heredocs sin \v ni \t; export MSYS_NO_PATHCONV=1 en git show y rutas C:/ en git worktree add; español de
-Chile con tú y sin guiones largos ni medios; rutas absolutas completas para Nicolás.
+Chile con tú y sin guiones largos ni medios; rutas absolutas completas.
 
 Si la sesión no alcanza (contexto sobre 50 %, dos hitos o cambio de día): commitea, anota en la bitácora y cierra con
 /cierre dejando tasks/BLOQUE_ARRANQUE_S179.md.

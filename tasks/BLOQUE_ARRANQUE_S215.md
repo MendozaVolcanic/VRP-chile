@@ -3,7 +3,7 @@
 > El bloque anterior (S214, escrito por S213) queda como histórico en `tasks/BLOQUE_ARRANQUE_S214.md`. Detalle de S214
 > en la bitácora `tasks/LOOP_OBJETIVOS.md` §6 (entrada S214, arriba) y en la nota viva
 > `D:\vrp-trabajo\temporales\s214\s214_nota_viva.md` (todo lo hecho, hora por hora, con cabezas de PR).
-> S214 cerró por pedido de Nicolás (abrir la siguiente sesión desde ésta, no anidada, y seguir con todo),
+> S214 cerró por decisión de Nicolás (abrir la siguiente sesión desde ésta, no anidada, y seguir con todo),
 > tras dos reinicios del proceso. **El estado se fijó con trabajo en curso: ver la fila «A MEDIAS» de §a.**
 
 ## a. Todo en una pantalla
@@ -24,7 +24,7 @@
 | #1218 (decisión 5, candado de alertas perdidas antes de reemplazar historia, también en `nrt.yml` con `overwrite=true`) | abierto, CLEAN (eabc25500); verificador + segunda ronda APROBAR; mergear como v1.182 | `verif_1218/`, `verif_1218b/` |
 | #1161 | **verificado**: barrido 47733134738 (2026-12-07 02:04 UTC) buscó 2026-11-07..11-28 por ventana (106), 0 OFF, 0 TRUNCADA, 0 SIN_PLAZO | `D:\vrp-trabajo\temporales\s214\barrido_47733134738.log` |
 | V1201-04 | **verificado**: NRT 21:37 -> sync por `workflow_run` 21:40, empujó y despachó Pages | nota viva 22:20 |
-| Limpieza de disco (pedido de Nicolás) | **hecha**: grupos A y B borrados (210 rutas, 5,4 GB; log `s214/BORRADO_A_B.log`); C (`s195/notas_respaldo`, 2,4 GB) conservado; 5 sesiones VRP archivadas | C: 23 GB, D: 14 GB al cierre |
+| Limpieza de disco | **hecha**: grupos A y B borrados (210 rutas, 5,4 GB; log `s214/BORRADO_A_B.log`); C (`s195/notas_respaldo`, 2,4 GB) conservado; 5 sesiones VRP archivadas | C: 23 GB, D: 14 GB al cierre |
 | Sin commitear en loop/activo | sólo lo ajeno de siempre (`experiments/_s140/`, `_s160_espacial/...`, `_s176_codex/`, nunca tocar) | `git status --porcelain` |
 | Fichas en `D:\vrp-trabajo\temporales\s195\merge\` | `fila_1217.txt`, `fila_1218.txt`, `fila_1219.txt` listas | |
 

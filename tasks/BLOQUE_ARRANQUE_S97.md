@@ -26,7 +26,7 @@ Entorno entrelaza/vacía stdout. Número/conclusión NUNCA antes del dato; salid
   Aproxima mejor a MIROVA (1.59× vs 2.00×, gana 8/11 vols). DETECCIÓN INTACTA.
 - **P2 rotar token Earthdata**: descartado por decisión de Nicolás.
 
-## §1 — PRIORIDAD S97: reparar la RAÍZ A46/A07 (pipeline, A45) — solo si Nicolás quiere F5' pleno
+## §1 — PRIORIDAD S97: reparar la RAÍZ A46/A07 (pipeline, A45) — solo si Nicolás decide F5' pleno
 
 **Por qué**: F5' display cae al fallback (cluster, sin cura) en ~30% de records VIIRS375
 porque `anomaly_pixels` no carga la energía del cluster. El guard lo hace seguro pero NO

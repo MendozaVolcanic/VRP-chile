@@ -8,7 +8,7 @@
 > `D:\vrp-trabajo\worktrees\s199-r4fef-carga` (rama `s199-r4fef-carga`, dos commits locales `74318dddf` y `a94dbfc31`
 > sin subir a las 10:55 UTC; corría sus pruebas); (2) la tanda 5 del piso (junio, run 45548099776) corre en Actions
 > SIN cadena viva: S199 la detuvo para que S200 la relance en su propio proceso (§f). S199 cerró a ~551 mil tokens
-> por pedido de Nicolás (seguir en una sesión nueva, abierta por la que cierra y no anidada).
+> por decisión de Nicolás (seguir en una sesión nueva, abierta por la que cierra y no anidada).
 
 ## a. Todo en una pantalla
 
@@ -37,8 +37,8 @@
 | 3 | `C:\Users\nmend\AppData\Local\Temp-1` a `Temp-228` (1,8 GB, no VRP) | borrar / dejar | Preguntar de qué programa son; si no sabe, borrar |
 | 4 | Heredadas del bloque S198 §b.7 (radios del visor, resto §14 de #1103, independencia C1, R-W7, marcador, LdM, PAT de `settings.json`) | | las del bloque S198 |
 
-**Preguntas de Nicolás de S199 sin respuesta explícita:** ninguna. El archivo de las sesiones, el A45 de la marca «sin ángulo»
-y el pedido de seguir con todo se cumplieron.
+**Preguntas de S199 sin respuesta explícita:** ninguna. El archivo de las sesiones, el A45 de la marca «sin ángulo»
+y el encargo de seguir con todo se cumplieron.
 
 ## c. Lo aprendido
 
@@ -83,7 +83,7 @@ y el pedido de seguir con todo se cumplieron.
 ```
 Retomas VRP Chile como sesión dueña del loop (S200). Español de Chile, sin guiones largos, rutas absolutas.
 Si te abrió otra sesión, mcp__ccd_session_mgmt__detach_session("self"). S199 cerró y no trabaja más.
-Pedido de Nicolás (2026-11-25 ~10:50 UTC): seguir con el loop, los planes por sensor, el experimental y la auditoría
+Decisión de Nicolás (2026-11-25 ~10:50 UTC): seguir con el loop, los planes por sensor, el experimental y la auditoría
 de Codex. Antes autorizó seguir sin preguntar cada paso, hasta 900 mil tokens por sesión o sesiones paralelas.
 
 1. Verifica antes de creer: git fetch --prune; ficha de main (esperado v1.102 o más); gh pr list; gh issue list; df.
@@ -105,7 +105,7 @@ de Codex. Antes autorizó seguir sin preguntar cada paso, hasta 900 mil tokens p
    b. Los planes por sensor y del experimental de LOOP_OBJETIVOS (lo que esté listo sin decisión de Nicolás).
    c. Si Nicolás responde §b.1 (re-sello del piso) con sí: PR del evaluador corregido con pruebas que fallen con el de
       hoy, hashes nuevos en el pre-registro.
-   d. Una ronda 5 de Codex sólo si Nicolás la pide o el cierre de la 4 deja frentes abiertos sin dueño.
+   d. Una ronda 5 de Codex sólo si Nicolás la decide o el cierre de la 4 deja frentes abiertos sin dueño.
 4. Reglas duras: A45; merges con uno.sh en serie (esperar el MERGED del anterior; ficha al mergear con la versión
    siguiente a la de main y la fecha UTC del merge; --match-head-commit); nada de git stash; git add por archivo; nunca
    experiments/_s176_codex/; temporales y worktrees en D:; números sólo de scripts; .md con newline=""; nada de python en

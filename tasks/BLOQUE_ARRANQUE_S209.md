@@ -10,7 +10,7 @@
 > frente U (`fub`) hacia las 01:10 UTC del 2-dic. Registro: `D:\vrp-trabajo\temporales\s208_r8\corridas\cadena.log`;
 > al terminar escribe «cadena ronda 8 terminada» o `corridas\cadena.parada`. Hora del servidor al cerrar: 23:09 UTC.
 
-## 0-prev. Actualización del 2026-12-02 ~16:40 UTC (S208 siguió por pedido de Nicolás: hacer todo lo recomendado y revisar worktrees o cosas que ya no se necesiten)
+## 0-prev. Actualización del 2026-12-02 ~16:40 UTC (S208 siguió por decisión de Nicolás: hacer todo lo recomendado y revisar worktrees o cosas que ya no se necesiten)
 
 Esta sección manda sobre lo de abajo, que queda como el cierre de la noche del 1-dic.
 
@@ -79,7 +79,7 @@ programada o se relanza al retomar.
 **Ya decidido (no volver a preguntar):** investigar #1166 con el L1B (Nicolás, 2026-12-01); usar el cupo de Codex para
 seguir auditando; sesión no anidada.
 
-**Preguntas de Nicolás en S208 sin respuesta explícita:** ninguna. Su pedido de analizar el gasto de tokens se
+**Preguntas en S208 sin respuesta explícita:** ninguna. El encargo de analizar el gasto de tokens se
 respondió con `docs/INFORME_TOKENS_ARRANQUE_S208.md`; espera su decisión (§b.3).
 
 ## c. Lo aprendido

@@ -39,8 +39,8 @@
 | 7 | Radio del flanco (AR3) | 10 km fijo / por edificio | 10 km mientras no se fije por volcán |
 | 8 | Heredadas: Laguna del Maule (mover punto), episodios OVDAS (D4), Codex ronda 3 desde 2026-11-24 04:20 UTC, rotar el PAT de `settings.json` | | las del bloque S194 |
 
-**Preguntas de Nicolás de S195 sin respuesta explícita:** ninguna. Las tres preguntas del control diurno quedaron con
-respuesta parcial: Nicolás respondió con un criterio general (apuntar a lo mismo que publica MIROVA, con sus
+**Preguntas de S195 sin respuesta explícita:** ninguna. Las tres preguntas del control diurno quedaron con
+respuesta parcial: Nicolás fijó un criterio general (apuntar a lo mismo que publica MIROVA, con sus
 artefactos incluidos), aplicado como «cero pérdidas de lo que MIROVA publica»; las preguntas 2 y 3 de §b
 no las contestó.
 

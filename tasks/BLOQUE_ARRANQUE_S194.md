@@ -13,7 +13,7 @@
 | Historia de los 34 | **completa**: tanda 7 (Hudson, MacaCay, Melimoyu, Mentolat) aplicada (run 44938602533, tag `pre-historia-34-tanda7`); los 32 activos desde 2025-02-15 | `experiments/_historia_34/TANDAS.md` §Tanda 7 |
 | Fondo nulo | **cerrado**: los 15 MODIS viejos sin fondo pasaron a escena no medida (aplicador 44946628014); recuento en main: 0 MODIS con `L_bk == 0` y VRP > 0; 25 VIIRS conservan su VRP (decisión S192) | `D:\vrp-trabajo\temporales\s192\plan\fondo_nulo_lista.py`; sitio republicado y comprobado (Lastarria 2025-10-26 02:45 en 0 MW) |
 | Codex ronda 2 | frentes 9 a 12 llevados a Nicolás y resueltos: docs (#1076), vigilancias (#1081), F9-106 docstring y criterio nocturno (#1082), «radiante» medida (#1083) y mantenida (#1085) | `D:\codex-vrp\_salida\ronda2\RESUMEN_F9_*`, `RESUMEN_F11_*`, `RESUMEN_F10_F12_*` |
-| **Codex Cierre I** | **corriendo**: lanzador `esperar_estable_y_lanzar.sh cierre1` (PID 17531 al cerrar) espera memoria bajo 85 % (estaba en 88 a 90 %); acotado a ~10 M tokens porque la semana de Codex va en 90 % (se reinicia 2026-11-24 04:20 UTC). Lo preparó la sesión «Vigilancias» por Remote Control con Nicolás | `D:\vrp-trabajo\temporales\s190_codex_r2\encargos\cierre1.txt` |
+| **Codex Cierre I** | **corriendo**: lanzador `esperar_estable_y_lanzar.sh cierre1` (PID 17531 al cerrar) espera memoria bajo 85 % (estaba en 88 a 90 %); acotado a ~10 M tokens porque la semana de Codex va en 90 % (se reinicia 2026-11-24 04:20 UTC). Lo preparó la sesión «Vigilancias» | `D:\vrp-trabajo\temporales\s190_codex_r2\encargos\cierre1.txt` |
 | **A/B diurno** (#813, sesión local_1a9c0903) | veredicto con R-W7 lectura 2 y desviación D1 declarada: **DECIDE NICOLÁS CON M4**; Nicolás aceptó D2 (encender el día sólo en MODIS). **PR #1084** (resultado del A/B, CI verde, sin tocar producción) abierto, **mergear primero**. PR (a) frontend diurno en curso (rama `s193-frontend-dia`, subagente). PR (b) perfil (A45, tag `pre-s193-dia-modis`, prueba roja `878e83b0c`, rama `s193-perfil-dia-modis`) **sin terminar**: faltan 6 pasos | nota `...\side-session-notes\local_63e4043e-...\s193_diurno_veredicto.md` |
 | **Laboratorio paso 1** (sesión local_90bc2df5) | **corriendo**: perfil `laboratorio` sobre la vía, zona A apagada, sin cron; tag `pre-s193-laboratorio-paso1`; 12 de 12 mutaciones; espera la suite para abrir PR | nota `s193_laboratorio_paso1.md` (cuando aparezca) |
 | Tablero F5 restante (sesión local_b062c447) | **espera a Nicolás** (pregunta o permiso pendiente en esa sesión); tendrá que rebasar sobre #1079 | sesión «Tablero: resto del frente 5 de Codex» |
@@ -35,7 +35,7 @@
 | 6 | Pendientes heredados | frente 6 de Codex, F1M-114, D15, D-10, D5/D13/D11 de los 34, FIRMS para detecciones lejanas de los 34, F3-110 («or» en MODIS) | ver `tasks/BLOQUE_ARRANQUE_S193.md` §b |
 | 7 | Rotar el PAT de `C:\Users\nmend\.claude\settings.json` (sigue ahí) | | Sí (Nicolás) |
 
-Preguntas de Nicolás de S193 sin respuesta explícita: ninguna. La consulta por el experimental se respondió (copia congelada del detector anterior, nada medido contra OVDAS; plan S190 aprobado; paso 1 lanzado).
+Preguntas de S193 sin respuesta explícita: ninguna. La consulta por el experimental se respondió (copia congelada del detector anterior, nada medido contra OVDAS; plan S190 aprobado; paso 1 lanzado).
 
 ## c. Lo aprendido
 

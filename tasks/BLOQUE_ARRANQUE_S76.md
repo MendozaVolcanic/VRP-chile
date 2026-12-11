@@ -186,7 +186,7 @@ Reforzar A38+A39 cuando target = código pipeline crítico:
 - Razón: si introducimos bug en pipeline NRT que pasa los tests, NRT cron lo
   ejecutará cada 2h → 12 corridas/día sobre 11+ volcanes → potencial daño
   masivo data antes de detectar
-- **Lección S75**: Nicolás pidió respaldar la configuración actual antes
+- **Lección S75**: decisión de Nicolás: respaldar la configuración actual antes
   (lo más conservador), antes de que yo procediera con A2. Era el sanity
   check correcto.
 

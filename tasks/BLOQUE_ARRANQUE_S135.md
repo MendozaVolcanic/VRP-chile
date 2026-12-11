@@ -51,7 +51,7 @@ apagados de S132 siguen apagados. Nada corriendo en CI. Los artefactos del A/B d
 caducan el 2026-09-18/19 pero ya están en ~/ab_area (24/24) y ~/ab_b22 (4/4). Los worktrees
 sparse de S134 fueron eliminados; la raíz está en main.
 
-AUTONOMÍA. Nicolás no está mirando en tiempo real. Para lo reversible que siga del plan,
+AUTONOMÍA. Nadie mira en tiempo real. Para lo reversible que siga del plan,
 avanza; detente ante lo destructivo, ante pipeline/, y ante las decisiones de §D que él no haya
 tomado — esas se le presentan, no se toman. Antes de terminar mira tu último párrafo: si es un
 plan o una promesa, hazlo ahora.

@@ -35,11 +35,11 @@
 | 4 | Heredadas | #813 (VIIRS de día), D-H, MEJ-4, MEJ-8, MEJ-6, D-D, D-C, PAT en `settings.json`, licencia | ver `D:\vrp-trabajo\temporales\s205\pendientes\PENDIENTES_PARIDAD_Y_EXPERIMENTAL.md` |
 
 **Ya decidido en S206 (no volver a preguntar):** acta #1152 y opción (a) de R6C-105 (aprobadas
-junto con abrir la siguiente sesión, 2026-11-30, chat de S205); límite H2 de #1154 aceptado
+junto con abrir la siguiente sesión, 2026-11-30, en S205); límite H2 de #1154 aceptado
 (2026-11-30); usar el cupo de Codex para seguir auditando; diagnosticar #1158; anotar sus dos
 pasadas como juzgadas.
 
-**Preguntas de Nicolás de S206 sin respuesta explícita:** ninguna (lo que falta se respondió con lista en el chat).
+**Preguntas de S206 sin respuesta explícita:** ninguna (lo que falta se respondió con lista).
 
 ## c. Lo aprendido
 
@@ -118,14 +118,14 @@ Nicolás autorizó seguir sin preguntar cada paso, hasta 900 mil tokens por sesi
       se repone el 2026-11-30 ~17:43 UTC), verificador del cierre, acta (docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA7_*.md,
       PR en borrador hasta que Nicolás apruebe) y resumen para Nicolás.
    f. Lleva a Nicolás las decisiones del bloque S207 §b.
-   g. Cómo obtenemos los datos (pedido de Nicolás, 2026-11-30, después del cierre de S206): medido en S206
+   g. Cómo obtenemos los datos (encargo del 2026-11-30, después del cierre de S206): medido en S206
       (D:\vrp-trabajo\temporales\s206\latencia\salida_latencia.txt, 255 pasadas nocturnas con alerta desde 12-nov):
       mediana nuestra 1,9 a 2,7 h contra MIROVA 2,0 a 3,0 h, pero p90 nuestro 5,3 a 9,6 h contra 2,7 a 3,4 h. Analiza
       y propone con números: (1) NRT cada hora las 24 h (hoy cron-job.org sólo 01:10 a 12:10 UTC; confirma la causa
       de la cola antes de culparlo); (2) LANCE primero para hoy y ayer, como MIROVA, y CMR de segunda; (3) procesar
       sólo las pasadas nuevas en los días viejos (mecanismo del barrido, --solo-sin-record). Cambiar el cron externo
       o el orden de búsqueda en producción espera el sí de Nicolás.
-   h. Vigilancia de los 87 volcanes (pedido de Nicolás, 2026-11-30): analiza si se puede subir de 43 (11 Tier A + 32)
+   h. Vigilancia de los 87 volcanes (encargo del 2026-11-30): analiza si se puede subir de 43 (11 Tier A + 32)
       a 87. Antes de nada: de dónde sale la lista de 87 (¿RNVV de SERNAGEOMIN?) y cuáles faltan en volcanoes.yaml;
       costo en minutos de Actions por volcán y por día (medido en los logs del NRT y de sombra-34), cupo de Actions,
       peso de data/ en el repo, límites de LANCE y CMR, y qué rótulo llevarían (preliminar, sin MIROVA). Entrega un

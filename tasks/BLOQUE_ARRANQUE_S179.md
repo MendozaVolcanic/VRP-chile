@@ -8,7 +8,7 @@
 > al abrir S178. La bitácora con cada paso de S178 y su evidencia está en `tasks/LOOP_OBJETIVOS.md` §6 (entradas
 > «2026-11-10 ... (S178)»).
 
-Objetivo de Nicolás (vigente): publicar VIIRS con la vía «código MIROVA». Desde S178: retrospectiva leída, regla de
+Objetivo (vigente): publicar VIIRS con la vía «código MIROVA». Desde S178: retrospectiva leída, regla de
 reversión de VIIRS sellada, y el encendido sólo espera las 3 noches verdes de la guardia K y su frase.
 
 ## a. Todo en una pantalla
@@ -114,7 +114,7 @@ SDA se renumera en cadena según el orden real de merge.
 ```
 Sesión S179 de VRP Chile (coordinadora del programa de réplica por sensor). Carpeta:
 C:\Users\nmend\OneDrive\Escritorio\claude\Volcanologia\VRP Chile, rama loop/activo. Única dueña del loop.
-Objetivo de Nicolás: publicar VIIRS con la vía «código MIROVA». La retrospectiva ya está leída (S178) y la regla de
+Objetivo: publicar VIIRS con la vía «código MIROVA». La retrospectiva ya está leída (S178) y la regla de
 reversión de VIIRS sellada; el encendido espera 3 noches verdes de la guardia K y su frase.
 
 1. Verifica antes de creer: date -u; git fetch origin --prune; git status -sb; git rev-parse HEAD contra
@@ -136,7 +136,7 @@ effort high explícito y carpeta temporal propia; máximo 5 agentes y 2 procesos
 agente, sin git init, git add del árbol ni copias del árbol; parada bajo 3 GB libres en C: o D:; git add por archivo;
 nunca git stash; no incluyas archivos de experiments/_s176_codex/; date -u antes de cada encabezado de bitácora; un
 PR sin checks no es verde; export MSYS_NO_PATHCONV=1 en git show; español de Chile con tú y sin guiones largos ni
-medios; rutas absolutas completas para Nicolás.
+medios; rutas absolutas completas.
 
 Si la sesión no alcanza: deja la auditoría con sus encargos escritos y commiteados, la guardia leída y anotada en
 la bitácora, y cierra con /cierre al 50 % del contexto.

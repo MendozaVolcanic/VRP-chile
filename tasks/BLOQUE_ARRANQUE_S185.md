@@ -87,7 +87,7 @@ está en `tasks/LOOP_OBJETIVOS.md` §6, en las entradas «(S184)» del 2026-11-1
 - Las 50 pasadas que suben con `crater` están explicadas por la geometría (celdas del norte).
 - La ficha SDA está al día hasta la v1.29 (#1008).
 - El snapshot de la tabla consolidada de MIROVA no es un sincronizador roto: lo refresca la auditoría semanal.
-- Esta sesión ya no cuelga de la cadena S178 a S182 en el sidebar (pedido de Nicolás).
+- Esta sesión ya no cuelga de la cadena S178 a S182 en el sidebar (decisión de Nicolás).
 
 ## f. Prompt para la próxima sesión
 
@@ -133,7 +133,7 @@ Reglas duras:
 - Texto con rutas de Windows o comillas invertidas: escríbelo con Write a un .py, nunca
   dentro de un heredoc de bash.
 - Ficha SDA: el número de versión se toma al mergear, no al abrir el PR.
-- Español de Chile, sin guiones largos ni medios; rutas absolutas para Nicolás.
+- Español de Chile, sin guiones largos ni medios; rutas absolutas.
 - Nombra la referencia de MIROVA leyendo el loader (tabla, OCR o ambos).
 Si la sesión no alcanza: deja en la bitácora qué quedó a medias y cierra con /cierre al 50 % del
 contexto; Nicolás autorizó que la sesión que cierra inicie la siguiente.

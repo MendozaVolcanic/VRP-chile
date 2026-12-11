@@ -24,7 +24,7 @@ reproc). A47 reproc no paralelo sobre mismo data_subdir. VRP_TMP_DIR=C:/vrp_tmp.
 
 ## §1 — 🚨 PRIORIDAD 0: NRT procesa solo "ayer" — DECISIÓN: agregar el día en curso
 
-**Síntoma (reporte Nicolás)**: dashboard sin datos frescos (NdC, pero en realidad TODOS).
+**Síntoma (observado)**: dashboard sin datos frescos (NdC, pero en realidad TODOS).
 **Diagnóstico S95 (CONFIRMADO leyendo `nrt.yml`)**: NO es bug ni fallo — los **11 vols**
 están clavados en **2026-05-30 06:42 UTC** porque el cron procesa **"ayer"** por diseño
 (`nrt.yml:27`: `--date` vacío = yesterday). El cron está **vivo y sano** (runs cada 2h

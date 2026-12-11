@@ -34,7 +34,7 @@ es para nadir → activar nadir-fijo NO rompe calibración, la restaura.
 
 ## §2 — Frentes posteriores (en orden)
 1. **PR dashboard display** (post-nadir): #1 desglose MIROVA por sensor (3 líneas, no 1
-   agregada, pedido de Nicolás), #3 max-real (no artefacto), #4 toggle F5' claro,
+   agregada), #3 max-real (no artefacto), #4 toggle F5' claro,
    #5 mediana vs máximo. Ver `docs/S101_DASHBOARD_AUDIT.md`. Replicar 3 vistas (S92 L5).
 2. **Residuo path D** (PCC 60 MW tibio, escena ~274K, escapa cap D9): 2ª palanca del
    frente MODIS. Brainstorming + papers-first (gate atm / co-validación / cap).

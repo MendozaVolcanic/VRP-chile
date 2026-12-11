@@ -38,13 +38,13 @@
 | 7 | Reiniciar el computador | ahora / cuando pueda | **Pronto**: C: 6,2 GB; el reinicio achica el pagefile |
 | 8 | #1167 licencia, #813 día, #913 plan del paper | | Sin cambio |
 
-**Pedido de Nicolás tras el cierre (2026-12-06):** una auditoría de todo el proyecto (códigos, visor, reglas y lo que
+**Decisión de Nicolás tras el cierre (2026-12-06):** una auditoría de todo el proyecto (códigos, visor, reglas y lo que
 Claude considere parte del todo) que busque posibles errores, formas de mejorar y cosas faltantes, con un plan con
 skills, en paralelo si es posible y en sesiones nuevas no anidadas abiertas por Claude; abrir la siguiente sesión al
 cerrar ésta. Plan escrito: `docs/PLAN_AUDITORIA_S213.md` (rama `loop/activo`). S213 lo ejecuta.
 
-**Preguntas de Nicolás de S212:** cómo mejorar todo y qué más hacer con el experimental (2026-12-06
-~05:10 UTC). Respondida en el chat: lo de arriba (1, 2, 5, 6), más la vigilancia de huecos de Aqua y la etapa 2 tras
+**Preguntas de S212:** cómo mejorar todo y qué más hacer con el experimental (2026-12-06
+~05:10 UTC). Respondida: lo de arriba (1, 2, 5, 6), más la vigilancia de huecos de Aqua y la etapa 2 tras
 2 o 3 días. No quedan preguntas sin respuesta.
 
 ## c. Lo aprendido (memoria: `feedback_s212_lecciones.md`)
@@ -107,7 +107,7 @@ Nicolás autorizó seguir sin preguntar cada paso (cierre preferido a los 550 mi
    loop/activo) y la entrada S212 de tasks/LOOP_OBJETIVOS.md §6; nota viva D:\vrp-trabajo\temporales\s212\s212_nota_viva.md.
 2. Trabajo, en orden:
    a. Verificar que #1193 (acta r11, aprobada) quedó mergeado como v1.160; si no, mergearlo con uno.sh.
-   b. AUDITORÍA INTEGRAL (pedido de Nicolás, en §b): ejecutar docs/PLAN_AUDITORIA_S213.md. Leer antes
+   b. AUDITORÍA INTEGRAL (decisión de Nicolás, en §b): ejecutar docs/PLAN_AUDITORIA_S213.md. Leer antes
       C:\Users\nmend\OneDrive\Escritorio\claude\GUIA_MAESTRA_AUDITORIAS.md y docs/_prompts/PREAMBULO-AUDITOR.md.
       Siete frentes (A a G) en dos olas, cada uno en una sesión NUEVA de primer nivel: start_session y enseguida
       mcp__ccd_session_mgmt__detach_session con su id. Tú orquestas y verificas; no auditas.

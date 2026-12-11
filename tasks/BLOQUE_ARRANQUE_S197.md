@@ -45,7 +45,7 @@
 | 5 | Mazos P2 a P8 y Q1 a Q5 | ver `...\congreso geologico 2026\2_PRESENTACIONES\ACTUALIZACION_S194.md` §4 y `ACTUALIZACION_S196.md` | |
 | 6 | Heredadas: Laguna del Maule, episodios OVDAS (D4), rotar el PAT de `settings.json` | | |
 
-**Preguntas de Nicolás de S196 sin respuesta explícita:** ninguna. Sus dos consultas (el papel del NHI en
+**Preguntas de S196 sin respuesta explícita:** ninguna. Las dos consultas (el papel del NHI en
 este proyecto y el avance del plan por sensor) se respondieron en texto en la sesión.
 
 ## c. Lo aprendido

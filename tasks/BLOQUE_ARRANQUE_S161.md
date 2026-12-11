@@ -214,7 +214,7 @@ Trabajo, en orden (lo que necesite el sí de Nicolás, sólo si ya lo dio):
   del cambio; recién entonces tag de lectura y relectura de D25 con la referencia congelada por hash, informando
   también la tabla de latest.php sola. Nunca leas el veredicto antes del tag.
 - D-43 (auditoría S160) y D-39 a D-41 (Mirova-v1): aplicar sólo lo que Nicolás apruebe, cada uno con tag y prueba.
-- PEDIDO EXPLÍCITO DE NICOLÁS (2026-10-22, para esta sesión): volver a mostrar los mapas con la imagen satelital
+- ENCARGO (2026-10-22, para esta sesión): volver a mostrar los mapas con la imagen satelital
   de fondo, en un artefacto con zoom, para ver qué tan persistentes son las detecciones; revisar también datos
   durante el año y la fiabilidad de lo diurno.
   Base: experiments/_s160_espacial/ (leer primero verificador/INFORME.md y el README) y

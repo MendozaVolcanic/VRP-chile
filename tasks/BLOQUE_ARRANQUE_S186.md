@@ -139,7 +139,7 @@ Reglas duras:
 - Texto con rutas de Windows o comillas invertidas: escríbelo con Write a un .py, nunca dentro de
   un heredoc de bash.
 - Ficha SDA: la versión se toma al mergear (#1009); quien mergea une main y pone la siguiente.
-- Español de Chile, sin guiones largos ni medios; rutas absolutas para Nicolás.
+- Español de Chile, sin guiones largos ni medios; rutas absolutas.
 - Nombra la referencia de MIROVA leyendo el loader (tabla, OCR o ambos).
 Si la sesión no alcanza: deja en la bitácora qué quedó a medias y cierra con /cierre al 50 % del
 contexto; Nicolás autorizó que la sesión que cierra inicie la siguiente.

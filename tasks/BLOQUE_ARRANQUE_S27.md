@@ -21,9 +21,9 @@
 - ✅ Reproceso histórico 11/11 Tier A con código S26 actual.
 - ✅ exclude_zones agregadas Llaima (Conguillío) + Copahue (Caviahue) + Villarrica (Lago Villarrica + Calafquén).
 
-### Lecciones de día: auditoría exhaustiva tras un pedido de Nicolás
+### Lecciones de día: auditoría exhaustiva
 
-**Pedido de Nicolás**: comprobar si MIROVA usa de verdad 10σ y, en ese caso, explicar por qué no lo hacemos.
+**Encargo**: comprobar si MIROVA usa de verdad 10σ y, en ese caso, explicar por qué no lo hacemos.
 
 Auditoría sistemática reveló:
 

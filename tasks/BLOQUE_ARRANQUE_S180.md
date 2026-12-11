@@ -1,7 +1,7 @@
 # Bloque de arranque S180 (cierre de S179, 2026-11-11 09:12 UTC)
 
 S179 fue la coordinadora y dueña única del loop, en la rama `loop/activo`. Cerró por contexto (ya se había
-compactado una vez) a pedido de Nicolás (cerrar y que la sesión abra la siguiente).
+compactado una vez) por decisión de Nicolás (cerrar y que la sesión abra la siguiente).
 
 **Estado fijado con trabajo en curso.** A las 09:12 UTC el CI de la punta nueva de #974 (`6ebd35abf`, workflow
 «Tests» lanzado 09:08:52 UTC) y el de main después del merge de #985 (09:07:58 UTC) seguían corriendo. También estaba
@@ -79,7 +79,7 @@ Va a la memoria del proyecto en `feedback_s179_lecciones.md`. Lo que es regla ge
 
 - Auditoría S179 completa y verificada. No relanzarla: sus decisiones abiertas son 5 a 8.
 - Posición «radiante» en VIIRS 375: las 5 alertas «sólo OCR» no son pérdidas del cráter.
-- Plazo de reversión: queda como se selló. No reabrir sin pedido de Nicolás.
+- Plazo de reversión: queda como se selló. No reabrir sin decisión de Nicolás.
 - Condiciones §5 de B1 (navegador, tiempo del NRT, excepción §12.6, paso de `nrt.yml`): hechas.
 - #985 en main. El revisor ya sigue al flag de cada sensor, sin tocarlo al encender o revertir.
 - Comentarios de `process_viirs.py` en B1, con A45.
@@ -103,7 +103,7 @@ Va a la memoria del proyecto en `feedback_s179_lecciones.md`. Lo que es regla ge
 ```
 Sesión S180 de VRP Chile (coordinadora del programa de réplica por sensor). Carpeta:
 C:\Users\nmend\OneDrive\Escritorio\claude\Volcanologia\VRP Chile, rama loop/activo. Única dueña del loop.
-Objetivo de Nicolás: ver publicada pronto la vía «código MIROVA» de VIIRS en el tablero. #985 ya está en main; #974
+Objetivo: ver publicada pronto la vía «código MIROVA» de VIIRS en el tablero. #985 ya está en main; #974
 (VIIRS 375) está preparado y espera CI, 3 noches verdes de la guardia K de VIIRS y su frase.
 
 1. Verifica antes de creer: date -u; git fetch origin --prune; git status -sb; git rev-parse HEAD contra
@@ -126,7 +126,7 @@ carpeta temporal propia; máximo 5 agentes y 2 procesos pesados locales; tope de
 git add del árbol ni copias del árbol; parada bajo 3 GB libres en C: o D:; git add por archivo; nunca git stash;
 no incluyas archivos de experiments/_s176_codex/; date -u antes de cada encabezado de bitácora; un PR sin checks no
 es verde; export MSYS_NO_PATHCONV=1 en git show; rutas de Windows en Python siempre como string crudo; español de
-Chile con tú y sin guiones largos ni medios; rutas absolutas completas para Nicolás.
+Chile con tú y sin guiones largos ni medios; rutas absolutas completas.
 
 Si la sesión no alcanza: deja la guardia leída y anotada en la bitácora, #974 con su estado al día en el cuerpo del
 PR, y cierra con /cierre al 50 % del contexto.

@@ -12,7 +12,7 @@ git fetch origin --prune && git pull --ff-only
 ```
 Leer en memoria: `project_s115_estado` + `MEMORY.md` index.
 
-## ⭐ PRIORIDAD S116 — AUDITORÍA INTEGRAL (pedido explícito de Nicolás)
+## ⭐ PRIORIDAD S116 — AUDITORÍA INTEGRAL
 Ejecutar el plan **[`docs/AUDIT_S116_PLAN.md`](../docs/AUDIT_S116_PLAN.md)** (protocolo A51, última
 fue AUDIT_S105): 8 ejes en subagentes paralelos (A26) + síntesis → `docs/AUDIT_S116.md`. Read-only/
 diagnóstico (los fixes salen como plan priorizado, cada uno con A45 en su sesión). Ejes: 1 Misión/
@@ -38,7 +38,7 @@ contradicciones cross-source → pausar features y consolidar.
    `process_modis.py`, `process_viirs.py`, `process_viirs_mod.py`, `store.py` NO tienen cabecera FICHA
    (solo `anchor.py` + `vrp_regimes.py`). Solo comentarios, pero toca pipeline → **A45** (tag + OK).
    Detalle: `tasks/backlog_s115.md`.
-2. **#5 alternativa display PCC** (solo si Nicolás lo pide; eligió no tocarlo en S115): render
+2. **#5 alternativa display PCC** (solo si Nicolás lo decide; eligió no tocarlo en S115): render
    `geo_class="extension"` (naranja, frontend, hoy NO aplicado a PCC) para la cola del lacolito en vez
    de summit-rojo. Frontend puro (MISSION pregunta 3). No es prioridad.
 3. **Backfill histórico VIIRS375+V750** (NRT llena forward; de AUDIT_S112).

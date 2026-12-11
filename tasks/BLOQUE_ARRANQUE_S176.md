@@ -90,7 +90,7 @@ C:\Users\nmend\OneDrive\Escritorio\claude\Volcanologia\VRP Chile, rama loop/acti
 2. Lee: CLAUDE.md; tasks/BLOQUE_ARRANQUE_S176.md entero; las entradas del 2026-11-08 de la bitácora §6 de tasks/LOOP_OBJETIVOS.md;
    C:\Users\nmend\vrp-temporales\s175_verpr\964\INFORME.md (si no tiene veredicto, relanza el verificador de #964).
 3. Trabajo, en paralelo donde se pueda (máximo 5 agentes, sólo con holgura de memoria comprometida):
-   a. Primero contesta a Nicolás, midiendo, sus dos pedidos: por qué el tablero no muestra datos del resto de los volcanes si el NRT
+   a. Primero responde, midiendo, dos preguntas: por qué el tablero no muestra datos del resto de los volcanes si el NRT
       corre para los 43, y cómo va la paridad de magnitudes y el resto de los datos (por sensor).
    b. Trae main a loop/activo. Lunes 2026-11-09: lee el audit semanal, el primero con la vía MODIS (ver #915 y #936); escribe el anexo de
       #955 y pide su merge.
@@ -100,7 +100,7 @@ C:\Users\nmend\OneDrive\Escritorio\claude\Volcanologia\VRP Chile, rama loop/acti
       (experiments/_s162_v750a/vara_matlab_v750a.py) en el §4.1 antes del sello.
    e. Aprobado por Nicolás, sin preguntar otra vez: conteo de filas OCR que descarta la tabla (decisión 1 de #957), sacar S139 de la suite
       como histórica, re-correr F5b con la máscara corregida.
-   f. Pedidos nuevos de Nicolás:
+   f. Encargos nuevos:
       - Plan para que GPT Codex pueda revisar, entender y auditar nuestro código.
       - Auditar el visualizador y mirovaweb.it, y cómo se relacionan: vista de las últimas pasadas por volcán y sensor, descarga de GeoTIFF
         para ubicar los píxeles, tarjetas con menos información, agrupar por sensor y no por satélite. Con navegador real y antes de proponer.

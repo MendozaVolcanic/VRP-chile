@@ -1,8 +1,8 @@
 # Bloque de arranque S187 (cierre de S186, 2026-11-16 00:50 UTC)
 
 S186 coordinó el loop desde la rama `loop/activo` como sesión dueña única, del 2026-11-15 13:00 al 2026-11-16 00:50 UTC.
-Cerró por cambio de día y dos hitos grandes (pedido de Nicolás: cerrar la sesión y abrir la siguiente con todo). **La
-próxima sesión del loop es S187**, y Nicolás pidió que sea **una sesión propia, no anidada bajo S184**. La bitácora
+Cerró por cambio de día y dos hitos grandes (decisión de Nicolás: cerrar la sesión y abrir la siguiente con todo). **La
+próxima sesión del loop es S187**, y por decisión de Nicolás es **una sesión propia, no anidada bajo S184**. La bitácora
 completa de S186 está en `tasks/LOOP_OBJETIVOS.md` §6, entradas «(S186)» del 2026-11-15 13:09 al 2026-11-16 00:17 UTC.
 El bloque anterior (`tasks/BLOQUE_ARRANQUE_S186.md`) queda como histórico.
 
@@ -41,7 +41,7 @@ lanzó o usó terminaron (documentos #1023, paper y mazos, L1B). La sombra de lo
 ## c. Lo aprendido
 
 - **Regla general del workspace:** el clasificador del modo automático puede bloquear `start_session` con
-  `initiation: user_asked` aun con un pedido amplio del usuario (seguir con todo lo posible); la salida limpia
+  `initiation: user_asked` aun con un encargo amplio (seguir con todo lo posible); la salida limpia
   es proponerla como tarjeta (`own_initiative`) y que el usuario la inicie. No reintentar ni buscar rodeos.
 - **Regla general:** una prueba de guarda de una regla tiene que usar el escenario donde las reglas alternativas se
   separan; si el caso de prueba pone el foco donde todas coinciden, no protege nada. Probarlo con una mutación por cada
@@ -83,7 +83,7 @@ lanzó o usó terminaron (documentos #1023, paper y mazos, L1B). La sombra de lo
 ```text
 Sesión S187 de VRP Chile, dueña única del loop (respondes sólo a Nicolás). Carpeta
 C:\Users\nmend\OneDrive\Escritorio\claude\Volcanologia\VRP Chile, rama loop/activo. Eres una sesión
-propia (Nicolás pidió que no quede anidada bajo S184). Hay otras sesiones de Nicolás en este repo: no
+propia (decisión de Nicolás: no anidada bajo S184). Hay otras sesiones de Nicolás en este repo: no
 toques sus ramas ni sus worktrees.
 
 1. Verifica antes de creer:
@@ -101,14 +101,14 @@ toques sus ramas ni sus worktrees.
    a. Plazos de guardia: data/audit_continuous/guardia_{modis,v750,v375}_latest.json. MODIS va en
       22 de 29; al llegar a 29 corre D:\vrp-trabajo\temporales\s185_cierre_modis\informe_cierre_modis.py
       (README al lado) y lleva el informe a Nicolás.
-   b. Historia de los 34 volcanes (pedido de Nicolás): explícale qué hay hoy (sombra desde el
+   b. Historia de los 34 volcanes: explícale qué hay hoy (sombra desde el
       2026-11-03 en data/sombra_34/, nada histórico con la vía), qué propone el plan #1000
       (docs/superpowers/plans/2026-11-13-historia-34-volcanos-via.md: 7 tandas de 5 + piloto,
       ~520 h de runner estimadas, data/historia_34/ aparte de la sombra) y qué decisiones del plan de
       los 34 bloquean (docs/superpowers/plans/2026-11-02-nrt-34-volcanes.md §11, D1 a D15). Lee
       antes la memoria project_34_volcanes_estado.md. Recomienda empezar por el piloto; no ejecutes
       nada sin su sí.
-   c. Sesiones y PR con pendientes (pedido de Nicolás): lista las sesiones de VRP Chile no archivadas
+   c. Sesiones y PR con pendientes: lista las sesiones de VRP Chile no archivadas
       (list_sessions, sin filtro linked) y los PR abiertos (#913, #955, #980, #981, #1000, #1011,
       #1015, #1019 al cierre de S186). Para cada uno: qué quedó pendiente (list_events de la sesión,
       cuerpo del PR), si ya está superado por main (comparar por contenido, A96) y qué falta. Lleva
@@ -133,7 +133,7 @@ Reglas duras:
 - Ficha SDA: la versión se toma al mergear (#1009); quien mergea une main y pone la siguiente, con la
   fecha UTC de mergedAt.
 - Si start_session con user_asked lo bloquea el clasificador, propón la sesión como tarjeta.
-- Español de Chile, sin guiones largos ni medios; rutas absolutas para Nicolás.
+- Español de Chile, sin guiones largos ni medios; rutas absolutas.
 - Nombra la referencia de MIROVA leyendo el loader (tabla, OCR o ambos).
 Si la sesión no alcanza: deja en la bitácora qué quedó a medias y cierra con /cierre al 50 % del
 contexto; Nicolás autorizó que la sesión que cierra inicie la siguiente, como sesión propia.

@@ -103,7 +103,7 @@ Reglas duras:
 - date -u antes de cada encabezado de bitácora.
 - export MSYS_NO_PATHCONV=1 y rutas D:/ (nunca /d/) en git worktree.
 - Rutas de Windows en Python como string crudo.
-- Español de Chile, sin guiones largos ni medios; rutas absolutas para Nicolás.
+- Español de Chile, sin guiones largos ni medios; rutas absolutas.
 - Nombra la referencia de MIROVA leyendo el loader (tabla, OCR o ambos).
 Si la sesión no alcanza: deja en la bitácora qué quedó a medias y cierra con /cierre al 50 % del contexto.
 ```

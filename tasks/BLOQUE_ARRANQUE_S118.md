@@ -35,7 +35,7 @@ git fetch origin --prune && git pull --ff-only
 2. **Cabeceras FICHA — pasada exhaustiva opcional**: los críticos (6 núcleo S116 + 8 secundarios
    S117) ya están. Quedarían utilitarios fronterizos solo si se quiere 100% (no obligatorio §4.8). A45.
 3. **Backfill histórico VIIRS375+V750** (de AUDIT_S112; NRT llena forward). Bajo.
-4. **#5 display PCC `geo_class=extension`** (solo si Nicolás lo pide; eligió no tocarlo en S115). Frontend.
+4. **#5 display PCC `geo_class=extension`** (solo si Nicolás lo decide; eligió no tocarlo en S115). Frontend.
 5. **Archivar `data/_*/` (757 MB) + `_s76_experiments_pending/`**: Nicolás eligió dejarlos como están en S116.
 
 ## 🚫 NO reabrir (anti-A8)

@@ -36,7 +36,7 @@
 | 7 | D-10 (#813): abrir el día en la réplica | esperar el A/B del día (W5 a W7) | Decidir con el A/B completo |
 | 8 | Rotar el PAT que sigue en `C:\Users\nmend\.claude\settings.json` | | Sí (pendiente de arrastre, lo hace Nicolás) |
 
-Preguntas de Nicolás de S190 sin respuesta explícita: ninguna detectada. La última (preparar el marcador) se está ejecutando (fila del marcador).
+Preguntas de S190 sin respuesta explícita: ninguna detectada. La última (preparar el marcador) se está ejecutando (fila del marcador).
 
 ## c. Lo aprendido (S190, ya en memoria salvo donde se dice)
 

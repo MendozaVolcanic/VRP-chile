@@ -2,7 +2,7 @@
 
 **Sesión previa S103 (2026-06-07/08).** MUY larga y muy productiva. Cerró el frente
 VIIRS (nadir-fijo **adoptado + promovido + validado**, §1 completo) + auditoría profunda
-pre-flip + re-auditoría de sobre-detección (pedido Nicolás) + limpiezas. **8 PRs (#366-373)
+pre-flip + re-auditoría de sobre-detección + limpiezas. **8 PRs (#366-373)
 + archive#1.** Registro completo: `project_s103_estado` (memoria). Docs clave:
 `docs/S103_VIIRS_NADIR_PROMOTE_RESULTS.md`, `docs/AUDIT_S103_PRE_VIIRS.md`,
 `docs/AUDIT_S103_OVERDETECTION_PCC_VILLARRICA.md`, `docs/S103_S2_VIIRS750_PATHD_PREP.md`,
@@ -26,7 +26,7 @@ Worktree canónico: raíz `VRP Chile/` en `main` (los hermanos se limpiaron en S
   reactivado (archive#1), test integración nadir→VRP (#367), worktrees -6GB, CI 25→12 (#371).
 - **NRT verde** (circuit-breaker S102 aguanta, 4+ runs success).
 
-## §1 — PRIORIDAD recomendada: DISPLAY PCC/Villarrica (cierra el pedido de Nicolás)
+## §1 — PRIORIDAD recomendada: DISPLAY PCC/Villarrica
 La re-auditoría S103 (A68) confirmó que la "sobre-detección" que se ve en el tablero es **mayormente
 DISPLAY + recall real**, no un bug. Ganancia VISIBLE de bajo riesgo (no toca pipeline):
 - **PCC**: el `inner_radius_km=20` pinta el lacolito difuso offset (mediana 10.5km del cráter
@@ -86,8 +86,8 @@ Sesión S104 — VRP Chile. Sincronizá (raíz "VRP Chile/" en main: git fetch o
 S103 cerró §1: nadir-fijo VIIRS adoptado+promovido+validado (R3 VIIRS375 2.27→0.78×, 0 FN
 nuevos, Villarrica 18→1×, R8 live). Todo en producción.
 
-PRIORIDAD §1 recomendada: mejorar el DISPLAY de PCC/Villarrica (cierra el pedido de
-Nicolás sobre la sobre-detección, que la re-auditoría A68 mostró que es display+recall real,
+PRIORIDAD §1 recomendada: mejorar el DISPLAY de PCC/Villarrica (cierra el frente de
+la sobre-detección, que la re-auditoría A68 mostró que es display+recall real,
 no bug): PCC lacolito difuso como "extensión" naranja no summit-rojo, ventana/dedup del mapa,
 replicar en las 3 vistas (S92 L5), verificar preview. Display-only, sin A45.
 Después §2: portar ctxpeak a VIIRS750 (A48 ya verificado) + cap D9 PCC MODIS — brainstorming

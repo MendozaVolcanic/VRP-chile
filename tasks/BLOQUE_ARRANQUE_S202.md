@@ -37,7 +37,7 @@
 UTC); arreglo de R5C-101 con la opción (a) (aprobado, ~03:50 UTC), respuesta a «¿Re-sello el evaluador
 excluyendo de todos los brazos la escena inválida, con frenos?».
 
-**Preguntas de Nicolás de S201 sin respuesta explícita:** ninguna (Tupungatito, avance, espacio y auditoría
+**Preguntas de S201 sin respuesta explícita:** ninguna (Tupungatito, avance, espacio y auditoría
 de Codex respondidas en texto).
 
 ## c. Lo aprendido

@@ -27,7 +27,7 @@ cat tasks/BLOQUE_ARRANQUE_S87.md
 - **0%** geotermal/lacustre no-volcánico (frontend ya las filtra desde S33).
 - **4.6%** artefactos reales (Tupungatito ring glaciar + PCC cirrus alto).
 
-**El proyecto NO es sub-óptimo — está haciendo trabajo distinto + ampliado respecto a MIROVA NRT.** Hipótesis de Nicolás (S86) confirmada empíricamente.
+**El proyecto NO es sub-óptimo — está haciendo trabajo distinto + ampliado respecto a MIROVA NRT.** Hipótesis de S86 confirmada empíricamente.
 
 ### Hipótesis refutadas con datos (eliminación espacio de búsqueda)
 
@@ -64,7 +64,7 @@ PRs #224 (S83 path D intra-radio) + #229 (S85 second_pass intra-radio) son **red
 
 ## §1.5 — HALLAZGO CENTRAL S86 tardío (el foco real de S87)
 
-Nicolás refinó el objetivo a fin de S86: **lo que importa es si la anomalía que MIROVA reporta como la mayor en cada pasada satelital es también la que nosotros detectamos como la mayor. Si no coincide, descubrir cómo arreglarlo.**
+Decisión de Nicolás a fin de S86 sobre el objetivo: **lo que importa es si la anomalía que MIROVA reporta como la mayor en cada pasada satelital es también la que nosotros detectamos como la mayor. Si no coincide, descubrir cómo arreglarlo.**
 
 ### Corrección conceptual (vinculante)
 

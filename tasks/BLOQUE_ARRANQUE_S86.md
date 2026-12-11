@@ -38,7 +38,7 @@ replicaban la lógica del frontend.
 
 Validación empírica adicional: **367/367 ALERTAs MIROVA Tier A reales
 caen 100% dentro del inner_radius del KMZ**. Cero excepciones. Esto
-confirma uniformidad MIROVA (hipótesis de Nicolás) + valida que la
+confirma uniformidad MIROVA (hipótesis previa) + valida que la
 geometría inner_radius_km del KMZ es correcta tal cual.
 
 ### Hipótesis investigadas y descartadas con datos (valor durable)

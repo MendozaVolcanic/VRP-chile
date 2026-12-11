@@ -1,7 +1,7 @@
 # BLOQUE ARRANQUE S105
 
 **Sesión S104 (2026-06-09)** — investigación de causa raíz del sesgo espacial de las
-detecciones VIIRS en volcanes nevados (pedido Nicolás, A62). MUY larga y muy productiva.
+detecciones VIIRS en volcanes nevados (A62). MUY larga y muy productiva.
 8 PRs (#375-379 + probes). Registro: `project_s104_estado` (memoria). Doc central:
 `docs/AUDIT_S104_VIIRS_POSITION_OFFSET.md`. Diseño: `docs/superpowers/specs/2026-06-09-test1-nti-covalidation-design.md`.
 
