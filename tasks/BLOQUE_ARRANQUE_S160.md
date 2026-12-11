@@ -46,7 +46,7 @@ queda sólo como relevo de los informes de sus agentes. El detalle de cada vuelt
 | 4 | PR del cese de Suomi NPP | mergear antes del 2-nov | **sí**, en cuanto tenga CI verde y la verificación en navegador |
 | 5 | `pipeline/fetch.py`: dejar de pedir SNPP, fallback a listado de LAADS ante cero resultados o 404, registrar la falla | con tag y sí · esperar | **sí, con tag**, en un solo PR después del 2-nov |
 | 6 | Sello del pre-registro de MxD03 (v2, 12 puntos del §11) | verificar el delta y sellar · esperar | **verificar el delta primero** |
-| 7 | OCR: Nicolás considera `latest.php` lo más creíble | decidir con la tabla sola · informar las dos | **informar siempre las dos**, y que la tabla sola decida en lo nuevo; `clase_mirova.py:65-75` cuenta como protegida una alerta OCR aunque la tabla diga FALSO_POSITIVO |
+| 7 | OCR: `latest.php` como fuente más creíble (decisión de Nicolás) | decidir con la tabla sola · informar las dos | **informar siempre las dos**, y que la tabla sola decida en lo nuevo; `clase_mirova.py:65-75` cuenta como protegida una alerta OCR aunque la tabla diga FALSO_POSITIVO |
 | 8 | Arreglos del scraper Mirova-v1 (carrera de workflows, OCR) | según el informe de su auditoría | esperar el informe |
 | 9 | Ampliar el port más allá de 300 pasadas | sí · no | **esperar a su verificador** |
 | 10 | Heredadas: tope de cordura de `store.py` (con tag), páginas de papers en `main`, D-10 diurno (ahora con el sun-glint que falta), #813, λ de B22, PAT, aviso a OVDAS | | ver `tasks/BLOQUE_ARRANQUE_S159.md` §b |

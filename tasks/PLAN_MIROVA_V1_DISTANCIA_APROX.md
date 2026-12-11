@@ -25,7 +25,7 @@ seis cambios), y los scripts que se portan, en `experiments/_s151_distancia_ocr/
 `mirova-tif-archive` ya las guarda desde el 2026-05-09 (`data/png/<Volcan>/<fecha>_<hora>_<Sensor>_Dist.png`, con su
 índice `index_png.csv` y el md5). Se leen por `raw.githubusercontent.com`, archivo por archivo. **Prohibido** hacer
 pull o clone de ese repo (17 GB). Duplicar el archivo en Mirova-v1 sería un segundo canal que se puede desfasar. Si
-Nicolás prefiere tener la copia en Mirova-v1, se agrega una tarea; está anotado como decisión en §Decisiones.
+Nicolás decide tener la copia en Mirova-v1, se agrega una tarea; está anotado como decisión en §Decisiones.
 
 **Stack:** Python 3.11 (el de Mirova-v1), numpy, Pillow, scipy (`correlate2d`), pandas y pytest.
 
@@ -33,7 +33,7 @@ Nicolás prefiere tener la copia en Mirova-v1, se agrega una tarea; está anotad
 
 ## Decisiones tomadas en el plan (se informan, no se preguntan)
 
-- **Archivo de las imágenes:** reusar `mirova-tif-archive` (ver Arquitectura). Si Nicolás quiere una copia en
+- **Archivo de las imágenes:** reusar `mirova-tif-archive` (ver Arquitectura). Si Nicolás decide tener una copia en
   Mirova-v1, se agrega una tarea 9.
 - **Sólo VIIRS 375** (cambio 5). En VIIRS 750 y MODIS no hay muestra de control, así que esas filas quedan con
   `Distancia_aprox_metodo = "sin_control"` y el resto de las columnas vacías.

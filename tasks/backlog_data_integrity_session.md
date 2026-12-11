@@ -1,8 +1,8 @@
 # Sesión dedicada Data Integrity — pendiente (creado S81 2026-05-26)
 
-**Trigger**: Nicolás S81 explícito al diferir A.3 dedup PCC + endurecer
-`store.upsert_record`. Quoting: "vamos con 3 [documentar como deuda y saltar]
-pero recuerda la sesion de data integrity".
+**Trigger**: decisión de Nicolás (S81) al diferir A.3 dedup PCC + endurecer
+`store.upsert_record`: opción 3 (documentar como deuda y saltar), con una sesión
+de data integrity pendiente.
 
 ## Scope
 

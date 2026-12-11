@@ -6,7 +6,7 @@
 > bitácora. Sub-skills: `superpowers:executing-plans` para ejecutar, `writing-plans` + `test-driven-development`
 > para cada tarea que toque código, `verification-before-completion` antes de marcar algo hecho.
 
-**Objetivo (Nicolás, S147 y S150):** la réplica `mirova_equivalent` publica lo que MIROVA publica y calla donde
+**Objetivo (decisión de Nicolás, S147 y S150):** la réplica `mirova_equivalent` publica lo que MIROVA publica y calla donde
 MIROVA calla, medido contra la base de MIROVA; el perfil `experimental` (congelado en #771, corre a diario en
 `experimental-diario.yml`) busca más detecciones reales aunque traiga falsos positivos.
 
@@ -56,7 +56,7 @@ y dos verificadores, 2026-10-09).
    depender de que la anterior se haya mergeado. Al empezar cada vuelta, `git merge origin/main` en
    `loop/activo` para recoger el NRT y lo mergeado. Cada tarea que produce código o documentos va en su propia
    rama `loop/<tarea>` desde `main`, con su PR.
-   **Discos (Nicolás, 2026-10-19: «que se usen de aquí en adelante»):** el repo principal y `loop/activo` siguen en C:.
+   **Discos (decisión de Nicolás, 2026-10-19, vigente desde esa fecha):** el repo principal y `loop/activo` siguen en C:.
    Los worktrees de tareas y de agentes (A44) y los temporales grandes (uniones de A/B, raíces de evaluación,
    artefactos bajados) van en **D:**, en `D:\vrp-trabajo\worktrees\<tarea>` (`git worktree add
    D:/vrp-trabajo/worktrees/<tarea> -b loop/<tarea> origin/main`, probado: los scripts ubican el repo desde ahí) y
@@ -177,7 +177,7 @@ y dos verificadores, 2026-10-09).
   la referencia de 0.1; verificador limpio; sello de Nicolás; despacho.
 
 - [~] **1.4 A/B de anomalía mayor (`vrp_max`) contra `vent_anchored`** PRE-REGISTRO en `main` (#794, `1795676b`,
-  verificado con arreglos). D-6 DECIDIDA 2026-10-14: SIGUE (Nicolás: la réplica debe reproducir también las
+  verificado con arreglos). D-6 DECIDIDA 2026-10-14: SIGUE (decisión de Nicolás: la réplica debe reproducir también las
   anomalías lejanas para demostrar fidelidad a la metodología; distancia similar más TIF bastan para identificar
   el objeto). Paso 1 en curso: estudio con TIF y distancia de qué objeto informa MIROVA y si es la mayor (rama
   `loop/1.4-estudio-tif`); paso 2: código de A2 con tag y PR sin merge (A45); paso 3: A/B con R4 como métrica
@@ -227,7 +227,7 @@ y dos verificadores, 2026-10-09).
   coordenadas de los rasgos reales: Cerro Blanco, Pichi-Llaima, Lazufre, El Agrio). Su vara no es MIROVA
   (A115).
 
-**Agregadas por Nicolás el 2026-10-14 (en este orden; "puedes correr donde necesites": GitHub Actions incluido,
+**Agregadas por Nicolás el 2026-10-14 (en este orden; con permiso para correr donde haga falta: GitHub Actions incluido,
 siempre con el tope de 2 A/B a la vez y sin desplazar el A/B de F/K en curso).**
 
 - [x] **1.12 (estudio D) Las alertas de 0,05 MW o menos: ¿MIROVA las considera anomalía?** HECHA 2026-10-14 (#810, squash `f14b31ac`, verificada): en VIIRS 375 MIROVA llama NONE a 0,04 MW o menos y
@@ -367,7 +367,7 @@ siempre con el tope de 2 A/B a la vez y sin desplazar el A/B de F/K en curso).**
 
 ### Bloque S154 (agregado el 2026-10-18; K adoptada en #850 a las 09:57:30 UTC). Dueño del loop: sesión S154 «retomar»
 
-Nicolás pidió el 2026-10-18 que «todo lo posible quede en el loop». Orden de la cola:
+Encargo del 2026-10-18: todo lo posible queda en el loop. Orden de la cola:
 
 - [ ] **1.24 Reproceso histórico con K y reemplazo en la serie operacional** (autorizado por Nicolás el
   2026-10-18: sí a los reprocesos 5 y 6, vía por trozos en perfil aislado). Run 39125546355 (`reproc-chunked.yml`,
@@ -415,8 +415,8 @@ Nicolás pidió el 2026-10-18 que «todo lo posible quede en el loop». Orden de
   sombra publican y producción calla (confirmada en la cabecera de la imagen), con issue y aviso a Nicolás el mismo
   día. Hasta 29 protegidas A nocturnas o 120 días.
 - [ ] **1.33 PRIORIDAD (Nicolás, 2026-10-19): déficit de magnitud de Nevados de Chillán en erupción, pasada por
-  pasada.** «Sí, agrega al loop como prioridad el déficit de magnitud de Chillán: revisar pasada por pasada (empezando
-  por VIIRS 750 de las 06:48) y pre-registrar D25 sobre K con Chillán como caso.» Medido el 2026-10-18 (consolidado
+  pasada.** Encargo: agregar al loop como prioridad el déficit de magnitud de Chillán, revisar pasada por pasada (empezando
+  por VIIRS 750 de las 06:48) y pre-registrar D25 sobre K con Chillán como caso. Medido el 2026-10-18 (consolidado
   remoto de Mirova-v1 contra `data/mirova_equivalent/NevadosDeChillan.json`, predicado del tablero con node): de noche
   las 10 alertas de MIROVA publicadas también por nosotros, todas con K, pero razón de magnitud 0,12 a 0,72 (mediana
   ~0,46), con «Bajo» donde MIROVA dice «Moderado» en 7 de 10. Peor caso: VIIRS_NOAA21_750 2026-10-18 06:48, 2,84 MW
@@ -438,17 +438,17 @@ Nicolás pidió el 2026-10-18 que «todo lo posible quede en el loop». Orden de
   más el resto a nadir (0,72). TIFF de MIROVA para Chillán: el último es del 2026-09-22 (archivo congelado desde esa
   fecha), así que la referencia espacial de hoy son los PNG y la distancia del CSV. Decisión pendiente con Nicolás: qué
   pre-registrar primero (D17 regrid o D25).
-- [ ] **1.34 Índice por síntoma** (Nicolás, 2026-10-19: «continúa con lo que recomiendes», sobre la propuesta de
+- [ ] **1.34 Índice por síntoma** (Nicolás, 2026-10-19: aprobó lo recomendado en la propuesta de
   mejorar memoria y metodología tras el error de atribuir Chillán a D25). `docs/SINTOMAS.md`, corto: de cada síntoma
   («magnitud baja», «sobre-publicación», «posición corrida», «pérdida de recall», «el A/B no cambia nada») a qué está
   medido, con qué script, qué sigue abierto y qué no reabrir, con punteros a D-n, A-n y documentos de sesión. Se
   actualiza en el mismo PR en que cambia una divergencia (como A113). Y un paso nuevo en el protocolo §2: antes de
   proponer una palanca, leer el síntoma en `docs/SINTOMAS.md` y estratificar por cenit, sensor, volcán y régimen.
-- [ ] **1.35 Estratificación automática por cenit y régimen en los instrumentos** (mismo pedido). Que el auto-audit
+- [ ] **1.35 Estratificación automática por cenit y régimen en los instrumentos** (mismo encargo). Que el auto-audit
   semanal y los evaluadores de A/B informen sus métricas también por tramos de cenit del sensor y por régimen (antes y
   después de #535 y de K), para que un agregado no esconda una curva (A90, A114). Con prueba y sin cambiar ningún
   veredicto existente.
-- [ ] **1.29 PRIMERO: pre-registro de D25 sobre K con Chillán como caso** (pedido original de Nicolás del
+- [ ] **1.29 PRIMERO: pre-registro de D25 sobre K con Chillán como caso** (encargo original del
   2026-10-19; el orden «D17 primero» que yo recomendé se apoyaba en una lectura de S130 ya retirada por 1.14 y se
   revierte). D25 es la palanca cuyo efecto medido crece con el ángulo (1.14, Tabla C2). Criterio de magnitud informado
   por tramo de cenit (la curva de Chillán y la de 1.14 como referencia), verificador limpio y sello de Nicolás. Bloqueo
@@ -474,8 +474,8 @@ Nicolás pidió el 2026-10-18 que «todo lo posible quede en el loop». Orden de
 ### Bloque S158 R2 y plan S159 (agregado el 2026-10-21 ~18:15 UTC por la sesión dueña del loop)
 
 Origen: `docs/AUDIT_S158_R2.md` (PR #888) y su bloque propuesto `tasks/LOOP_BLOQUE_S158_R2.md` (rama
-`claude/s158-audit-r2-0eeee2`), que se copia aquí y se borra de esa rama. Nicolás pidió que el loop siga «con todo lo
-que estamos desarrollando» y aprobó el 2026-10-21 el plan de pruebas S159
+`claude/s158-audit-r2-0eeee2`), que se copia aquí y se borra de esa rama. Encargo: que el loop siga con todo lo
+que está en desarrollo; Nicolás aprobó el 2026-10-21 el plan de pruebas S159
 (`docs/superpowers/specs/2026-10-21-pruebas-post-auditoria-s158-design.md`, rama `s159-pruebas`), incluidos Octave para
 O1 y un tope de 400 pasadas para el primer lote de N. Cada R2.x lleva entre corchetes el frente S159 que la trabaja.
 Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-registro, sello de Nicolás y verificador limpio.
@@ -517,31 +517,31 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
 
 | # | decisión | evidencia | PR / tag | issue |
 |---|---|---|---|---|
-| D-45 | **CERRADA: opción (ii)** (Nicolás, 2026-10-22, respuesta textual: «Sí a D-45 opción (ii): P2 se decide con la prueba de signos por bloque noche-volcán (exacta hasta 20 noches), en una quinta adenda sellada, con implementador, candados y verificador antes del tag; corrige también V42-21. Hazlo en una sesión nueva tras /cierre.»). Pendiente de ejecutar en S161. Texto original: **PENDIENTE, bloquea el tag de D25**: cómo decide P2 con pocas noches. El verificador (D-42 vuelta 3, V42-20, gravedad 3, por enumeración exacta de los 2^B signos con la W real) mostró que el intervalo bootstrap de D-34 con pocos bloques da PIERDE en 6,25 %% de las asignaciones con B = 7 noches iguales (todas de un lado más las de 6 contra 1), así que **con 7 noches discordantes P2 queda INDECIDIBLE siempre**, aunque la prueba exacta de signos dé p = 0,78 %%; y con tasas en el borde (4,6 a 5,5 %%: 11 en 10 noches, 8 en 7) la decisión depende de la semilla 161 (falla el 42 a 92 %% de las semillas). Opciones: (i) dejar como está; (ii) **decidir P2 directamente con la prueba de signos por bloque noche-volcán** (valor-p exacto enumerado hasta 20 noches, si no 10.000 sorteos; GANA o PIERDE con p de 5 %% o menos; BLOQUEA si el neto va en contra sin llegar; SIN SUSTRATO con 4 noches o menos, como D-44), calibrada por construcción y sin semilla; (iii) mantener D-34 y calibrar por enumeración exacta (quita la semilla, no el 6,25 %% de B = 7); (iv) 10.000 sorteos. Recomendación del loop: **(ii)**, en una quinta adenda sellada, con implementador, candados y verificador antes del tag. Además V42-21 (el placebo simétrico sortea por pasada y no por noche, una línea) se corrige en esa misma ronda | `experiments/_s159/instrumentos/verificador_d42/vuelta3/INFORME.md` (`bcfdc7c76`, rama `s159-evaluador-d25`) | #890 | (sin issue) |
-| D-44 | **CERRADA: sí a las tres** (Nicolás, 2026-10-22, respuesta textual: «Sí a D-44: un PIERDE calibrado manda (NO CUMPLE), acepto que P2 no decida con 4 noches o menos, y corre antes del tag los placebos (a), (b) y simétrico sobre producción, con verificador.»). Con esto la lectura de §2.5 de `ADENDA_CALIBRACION_P2.md` queda fijada como la del código (PIERDE manda antes que INDECIDIBLE, como PREREGISTRO §8 d y H2). Texto original: **PENDIENTE, antes del tag de D25**: (1) V42-03, si un PIERDE calibrado de P2 en un sensor manda sobre un INDECIDIBLE en el otro (el código da NO CUMPLE, coherente con PREREGISTRO §8 d y H2): recomendación, **sí, NO CUMPLE**; (2) aceptar que P2 no decide con 4 noches discordantes o menos (16 combinaciones de signo, el azar ya da 12,5 %%): recomendación, **sí**; (3) V42-10: correr antes del tag los placebos (a), (b) y simétrico sobre producción (instrumento, sin leer brazos), o leer ya declarando el placebo como SIN DATO: recomendación, **correrlos**, son unas horas y dan la tasa de falsos de P2 calibrada sobre datos reales | `verificador_d42/INFORME.md` y `vuelta2/INFORME.md` (rama `s159-evaluador-d25`, `9359a762f`) | #890 | (sin issue) |
+| D-45 | **CERRADA: opción (ii)** (Nicolás, 2026-10-22: opción (ii), P2 se decide con la prueba de signos por bloque noche-volcán (exacta hasta 20 noches), en una quinta adenda sellada, con implementador, candados y verificador antes del tag; se corrige también V42-21; se ejecuta en una sesión nueva tras /cierre). Pendiente de ejecutar en S161. Texto original: **PENDIENTE, bloquea el tag de D25**: cómo decide P2 con pocas noches. El verificador (D-42 vuelta 3, V42-20, gravedad 3, por enumeración exacta de los 2^B signos con la W real) mostró que el intervalo bootstrap de D-34 con pocos bloques da PIERDE en 6,25 %% de las asignaciones con B = 7 noches iguales (todas de un lado más las de 6 contra 1), así que **con 7 noches discordantes P2 queda INDECIDIBLE siempre**, aunque la prueba exacta de signos dé p = 0,78 %%; y con tasas en el borde (4,6 a 5,5 %%: 11 en 10 noches, 8 en 7) la decisión depende de la semilla 161 (falla el 42 a 92 %% de las semillas). Opciones: (i) dejar como está; (ii) **decidir P2 directamente con la prueba de signos por bloque noche-volcán** (valor-p exacto enumerado hasta 20 noches, si no 10.000 sorteos; GANA o PIERDE con p de 5 %% o menos; BLOQUEA si el neto va en contra sin llegar; SIN SUSTRATO con 4 noches o menos, como D-44), calibrada por construcción y sin semilla; (iii) mantener D-34 y calibrar por enumeración exacta (quita la semilla, no el 6,25 %% de B = 7); (iv) 10.000 sorteos. Recomendación del loop: **(ii)**, en una quinta adenda sellada, con implementador, candados y verificador antes del tag. Además V42-21 (el placebo simétrico sortea por pasada y no por noche, una línea) se corrige en esa misma ronda | `experiments/_s159/instrumentos/verificador_d42/vuelta3/INFORME.md` (`bcfdc7c76`, rama `s159-evaluador-d25`) | #890 | (sin issue) |
+| D-44 | **CERRADA: sí a las tres** (Nicolás, 2026-10-22: un PIERDE calibrado manda (NO CUMPLE), P2 no decide con 4 noches o menos, y antes del tag corren los placebos (a), (b) y simétrico sobre producción, con verificador). Con esto la lectura de §2.5 de `ADENDA_CALIBRACION_P2.md` queda fijada como la del código (PIERDE manda antes que INDECIDIBLE, como PREREGISTRO §8 d y H2). Texto original: **PENDIENTE, antes del tag de D25**: (1) V42-03, si un PIERDE calibrado de P2 en un sensor manda sobre un INDECIDIBLE en el otro (el código da NO CUMPLE, coherente con PREREGISTRO §8 d y H2): recomendación, **sí, NO CUMPLE**; (2) aceptar que P2 no decide con 4 noches discordantes o menos (16 combinaciones de signo, el azar ya da 12,5 %%): recomendación, **sí**; (3) V42-10: correr antes del tag los placebos (a), (b) y simétrico sobre producción (instrumento, sin leer brazos), o leer ya declarando el placebo como SIN DATO: recomendación, **correrlos**, son unas horas y dan la tasa de falsos de P2 calibrada sobre datos reales | `verificador_d42/INFORME.md` y `vuelta2/INFORME.md` (rama `s159-evaluador-d25`, `9359a762f`) | #890 | (sin issue) |
 | D-43 | **PENDIENTE**: las nueve decisiones de la auditoría S160, con su recomendación, en `docs/AUDIT_S160.md` §5 (rama `s160-auditoria`, `b941c8052`; no se copian aquí para que haya una sola vara). Las que tocan esta cola: su 1 = #891 (sí); su 2 = D-42 (mismo problema de P2 visto por otro camino, V1a-01); su 3 = D-37 (#892) más que «sin gránulos de una plataforma esperada» no se llame «Cobertura: completa» en el NRT (241, gravedad 4; toca `pipeline/`, A45); su 5 = llevar a `main` lo de S157 y S158 (el `CLAUDE.md` que carga cada sesión no tiene ninguna de sus marcas); su 7 = guarda de la copia de la referencia (245) y de token vacío en `nrt.yml` (247: el token vence el 2026-12-07) | `docs/AUDIT_S160.md` (rama `s160-auditoria`), `docs/COLA_CAMPO.md` (10 casos; C-06 es el cese del 2-nov) | #891 | (sin issue) |
-| D-42 | **CERRADA: opción (a)** (Nicolás, 2026-10-22 ~09:40 UTC, respuesta textual: «Sí a D-42 opción (a): calibra P2 como M en una cuarta adenda sellada, con los candados de V34-03 y V29-01 y verificador limpio antes del tag.»). Adenda `experiments/_s157_prereg_d25/ADENDA_CALIBRACION_P2.md` (`ca65069f6`, rama `s159-evaluador-d25`): signo de cada bloque noche-volcán al azar, 1.000 sorteos, semilla 161, 5 % por cola; si falla, P2 INDECIDIBLE. Texto original: calibración de P2. Lo confirma por otro camino la auditoría S160 (V1a-01: con tolerancia 0, P2 aprueba un placebo que apaga al azar el 1 % de las publicaciones; recomienda no leer #890 hasta que el evaluador lo rechace). El verificador limpio de D-34 (V34-01, medido con la función real sobre datos sintéticos, n = 2.000 por escenario) muestra que la regla sellada de P2 decide GANA o PIERDE en falso en **24,8 %** de los nulos con 3 noches discordantes de signo común por noche (4 noches 13,0 %, 5 noches 6,5 %, 12 noches 4,0 %; nulo iid 6,5 a 8,7 %): con pocas noches todas del mismo lado, ningún remuestreo por bloques cruza 0. M tiene su calibración (D-27) y queda INDECIDIBLE si falla; P2 adoptó los mínimos de M sin esa calibración. El código hace lo que la adenda dice: el defecto es de la regla. Opciones: (a) **calibrar P2 como M**: sobre las mismas pasadas discordantes, nulo con el signo de cada noche al azar (1.000 repeticiones, semilla fija); si los falsos GANA más PIERDE pasan de 5 %, P2 queda INDECIDIBLE; (b) subir el mínimo de noches (no basta: con 8 noches correlacionadas sigue en 7,0 %); (c) leer como está, con V34-01 declarado. Recomendación del loop: **(a)**, en una cuarta adenda sellada antes del tag, junto con los candados de V34-03 (7 mutaciones que hoy pasan en verde) y D-29; después, verificador limpio del cambio y recién ahí el tag. Además V34-02: bajo el nulo, BLOQUEA apaga CUMPLE en 37 a 48 % de los casos (lo pide la adenda; leerlo como moneda, no como señal) | `experiments/_s159/instrumentos/verificador_d34/INFORME.md` (`786bfb288`, rama `s159-evaluador-d25`) | #890 | (sin issue) |
+| D-42 | **CERRADA: opción (a)** (Nicolás, 2026-10-22 ~09:40 UTC: opción (a), calibrar P2 como M en una cuarta adenda sellada, con los candados de V34-03 y V29-01 y verificador limpio antes del tag). Adenda `experiments/_s157_prereg_d25/ADENDA_CALIBRACION_P2.md` (`ca65069f6`, rama `s159-evaluador-d25`): signo de cada bloque noche-volcán al azar, 1.000 sorteos, semilla 161, 5 % por cola; si falla, P2 INDECIDIBLE. Texto original: calibración de P2. Lo confirma por otro camino la auditoría S160 (V1a-01: con tolerancia 0, P2 aprueba un placebo que apaga al azar el 1 % de las publicaciones; recomienda no leer #890 hasta que el evaluador lo rechace). El verificador limpio de D-34 (V34-01, medido con la función real sobre datos sintéticos, n = 2.000 por escenario) muestra que la regla sellada de P2 decide GANA o PIERDE en falso en **24,8 %** de los nulos con 3 noches discordantes de signo común por noche (4 noches 13,0 %, 5 noches 6,5 %, 12 noches 4,0 %; nulo iid 6,5 a 8,7 %): con pocas noches todas del mismo lado, ningún remuestreo por bloques cruza 0. M tiene su calibración (D-27) y queda INDECIDIBLE si falla; P2 adoptó los mínimos de M sin esa calibración. El código hace lo que la adenda dice: el defecto es de la regla. Opciones: (a) **calibrar P2 como M**: sobre las mismas pasadas discordantes, nulo con el signo de cada noche al azar (1.000 repeticiones, semilla fija); si los falsos GANA más PIERDE pasan de 5 %, P2 queda INDECIDIBLE; (b) subir el mínimo de noches (no basta: con 8 noches correlacionadas sigue en 7,0 %); (c) leer como está, con V34-01 declarado. Recomendación del loop: **(a)**, en una cuarta adenda sellada antes del tag, junto con los candados de V34-03 (7 mutaciones que hoy pasan en verde) y D-29; después, verificador limpio del cambio y recién ahí el tag. Además V34-02: bajo el nulo, BLOQUEA apaga CUMPLE en 37 a 48 % de los casos (lo pide la adenda; leerlo como moneda, no como señal) | `experiments/_s159/instrumentos/verificador_d34/INFORME.md` (`786bfb288`, rama `s159-evaluador-d25`) | #890 | (sin issue) |
 | D-41 | **PENDIENTE**: alertas sólo OCR en el criterio de victoria de VRP Chile (las 184 protegidas que sólo existen en el OCR; entre 40 y 90 serían falsas, centro ~55, estimado). Opciones: todas; sólo las del método de la estrella, nocturnas y desde V29.2 (2026-06-13); ninguna. Recomendación del informe y del loop: **sólo estrella nocturna desde V29.2**, el resto contado aparte. Hoy `Metodo_Validacion` no dice el método (hay que leerlo en la nota, R10). No toca los pre-registros sellados: aplica a evaluaciones nuevas, y en las selladas se informa como lectura adicional | informe §4 y H-O1 | | (sin issue) |
 | D-40 | **PENDIENTE**: arreglos del OCR y la operación de Mirova-v1 (R5 fallar fuerte, R6 vigilante de dato, R7 cron de respaldo y fila de credencial, R8 lista cerrada de sensores, R9 y R10 marcar el método de grupo y guardar el método real, R11 rastro de reconciliación, R12 mojibake). Recomendación del informe: R9 + R10 (marcar, no apagar) y R5 a R7 primero; 141 ciclos reales con 0 filas cerraron «Proceso completado» | informe §3 y H-P1, H-O1, H-O4 | | (sin issue) |
 | D-39 | **PENDIENTE**: bucle de push del scraper Mirova-v1 (la tabla pierde filas: 1.948 en 60 días, 18 protegidas, 14 de Láscar, por 8 commits del propio scraper que mezclan como texto un CSV reescrito en otro orden). Opciones: R1 solo; R1+R2+R3; nada. Recomendación del informe y del loop: **R1+R2+R3** y **reponer las filas en Mirova-v1** (R4, `filas_recuperadas.csv`); además R13 en VRP Chile (`sync-mirova-csv.yml:191`: reset a `origin/main` en vez de rebase, porque el mismo mecanismo fabricó la copia corrupta `81dd25ce3`). Es producción de Mirova-v1 y un workflow de VRP Chile: sólo con el sí de Nicolás | `experiments/_s159/mirova_v1_auditoria/INFORME.md` H-T1 y H-V1 (copia; scripts en `D:\vrp-trabajo\mirova-v1-auditoria\`) | | (sin issue) |
 | D-38 | **PENDIENTE**: alarma de plataforma callada en #892: ¿comenta cada día mientras dure (lo pedido), o patrón S123 (editar el cuerpo y comentar sólo cuando cambia la lista de sensores callados)? Recomendación del loop: **patrón S123**; un comentario diario idéntico se deja de leer, y el cambio son pocas líneas, después del merge | descripción de #892, «Preguntas que quedan» 2 | #892 | (sin issue) |
 | D-37 | **PENDIENTE, con plazo 2026-11-02 13:00 UTC**: merge de **#892** (vigilancia por plataforma, aviso del cese de Suomi NPP en index, diario y mosaico, ficha SDA v1.10; toca `frontend/` y `.github/`, no `pipeline/` ni `data/`). CI `pytest` verde; verificado en el navegador (comentario en el PR). Más la pregunta 1 del PR: el issue informativo, ¿«una sola vez» aunque se cierre (busca en abiertos y cerrados) o se repite al cerrarlo? Recomendación del loop: **mergear ya** y **una sola vez** (el cese es un hecho único; repetirlo es ruido) | #892 y su comentario de verificación (`issuecomment-6332148549`) | #892 | (sin issue) |
 | D-36 | **PENDIENTE**: ampliar el port (bloque S160 §b.9). El verificador limpio deja el «GANA contra K» de MODIS **NO RESUELTO**: el estrato de negativos limpios donde producción calla (5.093 noches MODIS, 3.348 VIIRS 375) tiene 0 de 37 y 0 de 45 sorteados, y con 0 eventos el bootstrap estratificado no ve nada; la cota de Wilson deja el silencio del port hasta 9,4 % (MODIS) y 8,5 % (VIIRS 375), contra 0,76 % y 3,85 % de K. Recomendación del loop: **sí, un lote de sólo lectura con 300 a 400 negativos de ese estrato por sensor**, con pre-registro previo (con 0 en 400 la cota baja a ~0,95 %, del orden de K); el lote corre fuera de producción | `experiments/_s159/portes/verificador/INFORME.md` V-1 (`ca034d66e`, ramas `s159-portes` y `s159-pruebas`) | | (sin issue) |
-| D-35 | **CERRADA: sí** (Nicolás, 2026-10-22 ~09:30 UTC, respuesta textual: «Sí a D-35: despacha el brazo de sensibilidad de D25 sobre el 17 al 19 de octubre por NRT, declarado aparte, desde un tag de código del evaluador.»). Despachado como run **39756261926** desde `s157-d25-k-codigo` (`66961f65d`, el código de V1), 2026-10-17 a 2026-10-19, brazos control, gemelo y D25; CMR NRT servía los 6 productos VIIRS esos días (4 a 5 gránulos nocturnos cada uno, 09:32 UTC). Sus resultados **no se miran antes del tag de lectura de D25** y no entran al veredicto sellado. Texto original: brazo de sensibilidad de D25 sobre el 17 al 19-oct por NRT de LANCE (bloque S160 §b.1), declarado aparte y sin tocar el veredicto sellado. Recomendación del loop: **correrlo**, despachado desde el tag de lectura de D25 en cuanto exista; dice si los días excluidos por D-29 cambian el veredicto. **Plazo medido 2026-10-22 ~03:28 UTC: LANCE retiene ~7,7 días; el 17-oct se purga cerca del 2026-10-24 ~16:00 UTC** | bitácora 2026-10-22 ~03:45 UTC (S160 nocturna) | tag de lectura de D25 (por crear) | (sin issue) |
-| D-34 | **CERRADA: opción (c) con la variante** (Nicolás, 2026-10-21, respuesta textual a la propuesta del coordinador: «si, has lo que nos entregue mayor informacion o la mejor metodologia para lograr nuestro trabajo, tenemos tokens  tiempo y podemos probarlo todo»). P2 de D25 se decide como M: sobre las pasadas donde K y D publican distinto, diferencia neta (alertas bajo 1 MW recuperadas menos publicaciones de más en negativos limpios) con intervalo bootstrap al 95 % por bloques noche-volcán. GANA si el intervalo queda entero del lado bueno, PIERDE si entero del malo, EMPATE si cruza 0; variante: una diferencia neta en contra que no alcance PIERDE bloquea CUMPLE (como EMPEORA en los estratos que sólo bloquean, D-27). Se declara que K' mide determinismo dentro de una máquina y se cita el ruido entre máquinas de F/K V1 con su salvedad. La lista de pasadas discordantes se informa siempre sin decidir, y el evaluador informa también lo que habrían dado (a) y (b), sin decidir. Reemplaza a D-33 | `experiments/_s159/gemelo_d25/INFORME.md` | #890 | (sin issue) |
-| D-33 | ⚠️ **REEMPLAZADA por D-34 el mismo día, antes de implementarse** (el coordinador mostró que (b) usa un corte arbitrario de dos pasadas y un diagnóstico hecho después de mirar, y que había una opción (c) mejor). Texto original: **CERRADA: opción (b)** (Nicolás, 2026-10-21: «Opción (b) por adenda: todo GANA o PIERDE de P2 decidido por una o dos pasadas netas se lista y se diagnostica pasada por pasada antes de declararlo; además se declara que K' mide determinismo dentro de una máquina y se cita el ruido entre máquinas de F/K V1 con su salvedad.»). Tercera adenda de D25 (`ADENDA_GEMELO.md` en `s159-evaluador-d25`); el evaluador marca esos casos como pendientes de diagnóstico en vez de declararlos | `experiments/_s159/gemelo_d25/INFORME.md` (0 de 4.610 en V1; 0 de 3.420 entre máquinas en F/K V1, detector C0, sin Villarrica) | #890 | (sin issue) |
-| D-32 | **CERRADA: sí** (Nicolás, 2026-10-21: «Sí: sube las repeticiones de la calibración de d′ (por ejemplo a 1.000) y sella esa semilla y ese número antes del tag, para que una sola semilla no decida V2 VIIRS 750.»). La calibración de d′ pasa de 200 a 1.000 repeticiones con el tope por cola proporcional (5 % por cola), con semilla fija; número y semilla quedan escritos en el §5 de `ADENDA_PLACEBO.md` antes del tag de lectura | verificador del comparador, punto 5.1 | #890 | (sin issue) |
-| D-31 | **CERRADA: sí** (Nicolás, 2026-10-21: «Sí: despacha el censo de ~120 pasadas (los 60 cúmulos de cumbre en 0 MW, los 59 far e Isluga 10-12) para cerrar el efecto de F en negativos, con el mismo workflow de sólo lectura.»). Censo que reemplaza al estimador ponderado de F sobre los negativos elegibles; lo corre el agente del frente N con pre-registro previo | `experiments/_s159/n/verificador/INFORME.md` | rama `s159-n` | (sin issue) |
-| D-30 | **CERRADA: sí a las cinco** (Nicolás, 2026-10-21, respuesta textual: «Acepto tus recomendaciones para las cinco preguntas de la adenda D-28: INDECIDIBLE si falla la calibración de d′, sólo la cola de mejora en esa calibración, la lectura del caso sellada como el brazo a mitad de camino, el comparador apagado con --calibracion sellada, y los tres detalles numéricos.»). Cambian el código de `b4258040c` en dos puntos: (1) si d da MEJORA y la calibración de d′ falla, el estrato queda INDECIDIBLE (no NEUTRO); (2) la calibración de d′ exige sólo la cola de mejora. Se aplica DESPUÉS de que entregue el verificador limpio que corre sobre `b4258040c`, y ese delta pasa por verificación antes del tag de lectura | descripción de #890 (preguntas 1 a 5) | #890 | (sin issue) |
-| D-29 | **CERRADA: sí** (Nicolás, 2026-10-21: «D25 se evalúa sin el 17 al 20 de octubre ni el 13 parcial, declarados en el veredicto»). Los días que CMR no sirve no se reponen ni se repite la ventana: se excluyen de V1 en los tres brazos por igual y el veredicto lo dice en su primera línea. La relectura espera la implementación de D-28 y su verificador limpio | COB H2 (`experiments/_s159/cob/INFORME.md`); conteos CMR del 2026-10-21 en la bitácora | #890 | (sin issue) |
-| D-28 | **CERRADA: SELLADA** (Nicolás, 2026-10-21: «Placebo como comparador y no como compuerta, por adenda sellada»). Segunda adenda de D25: MEJORA de M sólo si D queda más cerca de MIROVA que K por ĝ (mediana de D/K del estrato); EMPEORA sigue contra K; la compuerta se retira. Los detalles del §3 derivan de (b) y se pueden objetar antes del tag de lectura | `experiments/_s157_prereg_d25/ADENDA_PLACEBO.md` (`2629f5a16`, rama `s159-evaluador-d25`) | #890 | (sin issue) |
+| D-35 | **CERRADA: sí** (Nicolás, 2026-10-22 ~09:30 UTC: despachar el brazo de sensibilidad de D25 sobre el 17 al 19 de octubre por NRT, declarado aparte, desde un tag de código del evaluador). Despachado como run **39756261926** desde `s157-d25-k-codigo` (`66961f65d`, el código de V1), 2026-10-17 a 2026-10-19, brazos control, gemelo y D25; CMR NRT servía los 6 productos VIIRS esos días (4 a 5 gránulos nocturnos cada uno, 09:32 UTC). Sus resultados **no se miran antes del tag de lectura de D25** y no entran al veredicto sellado. Texto original: brazo de sensibilidad de D25 sobre el 17 al 19-oct por NRT de LANCE (bloque S160 §b.1), declarado aparte y sin tocar el veredicto sellado. Recomendación del loop: **correrlo**, despachado desde el tag de lectura de D25 en cuanto exista; dice si los días excluidos por D-29 cambian el veredicto. **Plazo medido 2026-10-22 ~03:28 UTC: LANCE retiene ~7,7 días; el 17-oct se purga cerca del 2026-10-24 ~16:00 UTC** | bitácora 2026-10-22 ~03:45 UTC (S160 nocturna) | tag de lectura de D25 (por crear) | (sin issue) |
+| D-34 | **CERRADA: opción (c) con la variante** (Nicolás, 2026-10-21, sobre la propuesta del coordinador: aprobada la opción que entregue más información o la mejor metodología). P2 de D25 se decide como M: sobre las pasadas donde K y D publican distinto, diferencia neta (alertas bajo 1 MW recuperadas menos publicaciones de más en negativos limpios) con intervalo bootstrap al 95 % por bloques noche-volcán. GANA si el intervalo queda entero del lado bueno, PIERDE si entero del malo, EMPATE si cruza 0; variante: una diferencia neta en contra que no alcance PIERDE bloquea CUMPLE (como EMPEORA en los estratos que sólo bloquean, D-27). Se declara que K' mide determinismo dentro de una máquina y se cita el ruido entre máquinas de F/K V1 con su salvedad. La lista de pasadas discordantes se informa siempre sin decidir, y el evaluador informa también lo que habrían dado (a) y (b), sin decidir. Reemplaza a D-33 | `experiments/_s159/gemelo_d25/INFORME.md` | #890 | (sin issue) |
+| D-33 | ⚠️ **REEMPLAZADA por D-34 el mismo día, antes de implementarse** (el coordinador mostró que (b) usa un corte arbitrario de dos pasadas y un diagnóstico hecho después de mirar, y que había una opción (c) mejor). Texto original: **CERRADA: opción (b)** (Nicolás, 2026-10-21: opción (b) por adenda, en que todo GANA o PIERDE de P2 decidido por una o dos pasadas netas se lista y se diagnostica pasada por pasada antes de declararlo, y se declara que K' mide determinismo dentro de una máquina y se cita el ruido entre máquinas de F/K V1 con su salvedad). Tercera adenda de D25 (`ADENDA_GEMELO.md` en `s159-evaluador-d25`); el evaluador marca esos casos como pendientes de diagnóstico en vez de declararlos | `experiments/_s159/gemelo_d25/INFORME.md` (0 de 4.610 en V1; 0 de 3.420 entre máquinas en F/K V1, detector C0, sin Villarrica) | #890 | (sin issue) |
+| D-32 | **CERRADA: sí** (Nicolás, 2026-10-21: subir las repeticiones de la calibración de d′ (por ejemplo a 1.000) y sellar esa semilla y ese número antes del tag, para que una sola semilla no decida V2 VIIRS 750). La calibración de d′ pasa de 200 a 1.000 repeticiones con el tope por cola proporcional (5 % por cola), con semilla fija; número y semilla quedan escritos en el §5 de `ADENDA_PLACEBO.md` antes del tag de lectura | verificador del comparador, punto 5.1 | #890 | (sin issue) |
+| D-31 | **CERRADA: sí** (Nicolás, 2026-10-21: despachar el censo de ~120 pasadas (los 60 cúmulos de cumbre en 0 MW, los 59 far e Isluga 10-12) para cerrar el efecto de F en negativos, con el mismo workflow de sólo lectura). Censo que reemplaza al estimador ponderado de F sobre los negativos elegibles; lo corre el agente del frente N con pre-registro previo | `experiments/_s159/n/verificador/INFORME.md` | rama `s159-n` | (sin issue) |
+| D-30 | **CERRADA: sí a las cinco** (Nicolás, 2026-10-21: aceptadas las recomendaciones para las cinco preguntas de la adenda D-28: INDECIDIBLE si falla la calibración de d′, sólo la cola de mejora en esa calibración, la lectura del caso sellada como el brazo a mitad de camino, el comparador apagado con --calibracion sellada, y los tres detalles numéricos). Cambian el código de `b4258040c` en dos puntos: (1) si d da MEJORA y la calibración de d′ falla, el estrato queda INDECIDIBLE (no NEUTRO); (2) la calibración de d′ exige sólo la cola de mejora. Se aplica DESPUÉS de que entregue el verificador limpio que corre sobre `b4258040c`, y ese delta pasa por verificación antes del tag de lectura | descripción de #890 (preguntas 1 a 5) | #890 | (sin issue) |
+| D-29 | **CERRADA: sí** (Nicolás, 2026-10-21: D25 se evalúa sin el 17 al 20 de octubre ni el 13 parcial, declarados en el veredicto). Los días que CMR no sirve no se reponen ni se repite la ventana: se excluyen de V1 en los tres brazos por igual y el veredicto lo dice en su primera línea. La relectura espera la implementación de D-28 y su verificador limpio | COB H2 (`experiments/_s159/cob/INFORME.md`); conteos CMR del 2026-10-21 en la bitácora | #890 | (sin issue) |
+| D-28 | **CERRADA: SELLADA** (Nicolás, 2026-10-21: placebo como comparador y no como compuerta, por adenda sellada). Segunda adenda de D25: MEJORA de M sólo si D queda más cerca de MIROVA que K por ĝ (mediana de D/K del estrato); EMPEORA sigue contra K; la compuerta se retira. Los detalles del §3 derivan de (b) y se pueden objetar antes del tag de lectura | `experiments/_s157_prereg_d25/ADENDA_PLACEBO.md` (`2629f5a16`, rama `s159-evaluador-d25`) | #890 | (sin issue) |
 | D-25 | **CERRADA: SELLADA** (Nicolás, 2026-10-18, las dos opciones recomendadas; #857). **Sello de la adenda del A/B diurno sobre K** (tarea 1.32), con dos decisiones: (1) cola exacta del nulo en G1 (recomendada) o muestreo; (2) si G1 cumple sin W2 y falla con W2: DECIDE NICOLÁS CON M4 (recomendada, simétrica de la regla de «pasa sólo con W2») o NO ADOPTAR. Después del sello y antes de despachar: H2a, H2b y, si se aprueba, la cola exacta con sus pruebas | `experiments/_s151_ab_diurno/ADENDA_K.md` v2, `verificador_adenda_k/INFORME.md` | #857 | pendiente |
 | D-24 | **CERRADA: sí** (Nicolás, 2026-10-18; #853 mergeado y R8). Arreglo del marcador del mapa de detalle en los records `ctx_cluster` (tarea 1.31): primer marcador = `final_hotspot` (el cúmulo) en vez de `anomaly_pixels[0]` (el píxel más fuerte de la escena). Cambia lo que ve el operador; con K afecta a todos los records. Recomendación: sí, después de confirmarlo en el navegador | `experiments/_s153_localizacion/verificador/INFORME.md` H3; `frontend/index.html` de `main` | | pendiente |
 | D-23 | **EN CURSO** (Nicolás, 2026-10-18: sí al reproceso histórico; tarea 1.24). Reproceso de los 3.231 records MODIS de enero a junio de 2026 escritos con los gates intra-radio (deriva 1.23 bis, CONFIRMADA). Recomendación: hacerlo dentro del reproceso histórico con K si se adopta #850, no antes | `experiments/_s153_deriva_123bis/` | | pendiente |
 | D-22 | Ratificar la desviación de W5a (intento 2 entero para Llaima `_s151_ab_diurno_on`: 2 records diurnos VIIRS 375 distintos por empate del top-100, mismo predicado, mismo cúmulo) y, aparte, decidir si se extiende a VIIRS el desempate determinista de #844 (producción, A45) | bitácora vuelta 189 | | pendiente |
 | D-21 | **CERRADA: sí** (Nicolás, 2026-10-18; merge squash `34cea39e` a las 09:57:30 UTC, marca #851). **Merge de la adopción de K** (producción, A45). Cumple la regla #848 entera: combinado CUMPLE (original y SN), verificador CONFIRMADO, R3 idéntico, cruce de 1 MW ninguno, A61 sin protegidas movidas a otro objeto, segundo lector 4 de 4 lejanas, R2 5 de 5, K sobre main idéntico. Además: auto-audit sin recalibrar (recomendado), laboratorios lowT y ndc_focus en C0, aviso a consumidores | `experiments/_s153_fk_v2/` | #850, tag `pre-s153-adopcion-k` | pendiente |
 | D-19 | MxD03 después de la 1.23: las 2 protegidas que pierde caen por el **Test 1**, que K elimina. Propuesta del loop: no adoptarla sobre producción de hoy; si K se adopta (#848), pre-registrar MxD03 **sobre K** (sin Test 1 el mecanismo de esas pérdidas no existe), con Láscar bajo 35° como vara y el borde del barrido aparte | `experiments/_s151_mxd03_sola_123/resultado/` (evaluación y verificador CONFIRMADO) | | pendiente |
-| D-20 | ~~Regla de adopción de K~~ **APROBADA** (Nicolás, 2026-10-17 ~23:45 UTC: «tal como está, incluida la reversión con git revert pre-autorizada»), antes de evaluar V2; mergeada (squash `cf507f46`); instrumento fijado en `2766c198` | `experiments/_s151_prereg_fk_11/REGLA_ADOPCION.md`, verificador limpio con arreglos aplicados | #848 | cerrada |
+| D-20 | ~~Regla de adopción de K~~ **APROBADA** (Nicolás, 2026-10-17 ~23:45 UTC: sin cambios, incluida la reversión con git revert pre-autorizada), antes de evaluar V2; mergeada (squash `cf507f46`); instrumento fijado en `2766c198` | `experiments/_s151_prereg_fk_11/REGLA_ADOPCION.md`, verificador limpio con arreglos aplicados | #848 | cerrada |
 | D-1 | Adoptar conectiva `max` en VIIRS 375 (criterio §1.2 por medir en 0.2) | `docs/S150_RESULTADO_MESES.md`, `docs/audit_s150/meta/AUDITOR_F2_NUMEROS.md` | pendiente | pendiente |
 | D-2 | ~~Merge del arreglo del scraper Mirova-v1#19 (tarea 0.5)~~ **HECHO** (Nicolás, 2026-10-15; squash `40ef1a45`) | CI verde de Mirova-v1#21; 4 tests | Mirova-v1#21 | #783 |
 | D-3 | Marca de régimen en `store.py` (tarea 0.6): **APROBADA** (Nicolás, 2026-10-15), se mergea con el CI del PR actualizado | 4 tests, 3 fallaban antes; suite 1706 | #785, tag `pre-s151-marca-regimen` | #786 |
@@ -557,10 +557,10 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
 | D-13 (texto original) | Cobertura de los A/B largos: ¿repetir y unir intentos (A108, ~20 h por vuelta y puede abrir huecos nuevos) o evaluar sobre la intersección de pasadas presentes en todos los brazos, informando las excluidas (desviación registrada; la pérdida es por descarga, independiente del brazo)? Recomendación del loop: intersección, con la regla del 5 % del control contra producción como compuerta | `C:\Users\nmend\AppData\Local\Temp\claude\fk_v1\detalle_cobertura.txt` (V1: 31 de 44 jobs cortos, 0,5 a 1,4 % por job; C0 de PCC falla el 5 %) | F/K V1, V2a, diurno | pendiente |
 | D-12 | ~~Merge de la columna~~ **HECHO** (Nicolás, 2026-10-16): Mirova-v1#25 mergeado 11:43 UTC (`2eac1758`); historia despachada (run 38895687049); hito A119 en #838 | | | cerrada |
 | D-12 (texto original) | Merge de la columna `Distancia_aprox_*` en el scraper (Mirova-v1 es producción) | verificador limpio en dos vueltas: sin bloqueos; `Distancia_km` y columnas viejas byte a byte iguales; umbral 5 provisional | Mirova-v1#25 (`f774a5d`) | pendiente |
-| D-17/D-18 y token | **DECIDIDAS por Nicolás el 2026-10-17 (~20:10 UTC): «continúa con todo, haz lo que recomiendes».** D-18: #846 mergeado (`eb97779f`), 1.23 sellada, tag `s151-1.23-probe`, `Lascar-2a` suelto despachado (run 39066031570). D-17: #844 mergeado (`eed583b4`, producción, tag defensivo `pre-s151-desempate-top100`) tras fijar los despachos restantes del diurno al tag `s151-diurno-codigo` (`eb97779f`, mismo `pipeline/` que W2 a W5); reproceso de los 29 no hecho (opcional); #845 cosmético después, con el CI de la rama actualizada. Token `vrp-chile-cron-externo` **sin vencimiento** por ahora (anotado en `REGISTRO_CREDENCIALES.md`; se acortará más adelante). Cron externo: lo cambia Nicolás en cron-job.org | bitácora vuelta 169 | #844, #845, #846 | cerradas |
+| D-17/D-18 y token | **DECIDIDAS por Nicolás el 2026-10-17 (~20:10 UTC): seguir con todo según las recomendaciones del loop.** D-18: #846 mergeado (`eb97779f`), 1.23 sellada, tag `s151-1.23-probe`, `Lascar-2a` suelto despachado (run 39066031570). D-17: #844 mergeado (`eed583b4`, producción, tag defensivo `pre-s151-desempate-top100`) tras fijar los despachos restantes del diurno al tag `s151-diurno-codigo` (`eb97779f`, mismo `pipeline/` que W2 a W5); reproceso de los 29 no hecho (opcional); #845 cosmético después, con el CI de la rama actualizada. Token `vrp-chile-cron-externo` **sin vencimiento** por ahora (anotado en `REGISTRO_CREDENCIALES.md`; se acortará más adelante). Cron externo: lo cambia Nicolás en cron-job.org | bitácora vuelta 169 | #844, #845, #846 | cerradas |
 | D-18 | Sello y merge del pre-registro 1.23 (MxD03 sola: nulo de 20 rumbos en km, vara VIIRS 375 de la misma noche, lectura 4 con signo, borde sobre 35° descriptivo). Puede decir si la posición MxD03 es mejor y si las pérdidas de Láscar son azar o efecto de una posición mejor; NO puede hacerla adoptable (por la letra vuelve a dar PIERDE PROTEGIDA) ni contestar el borde del barrido. 24 medios jobs, ~27 min el peor | `experiments/_s151_mxd03_sola_123_verif/` (dos vueltas) más revisión del último diff | #846 (`e87a5e17`) | pendiente |
-| D-17 | Merge del desempate determinista del top-100 MODIS (tarea 1.22, PR #844, producción). Congela con una convención fija (VRP, después fila, después columna) una elección que hoy hace la CPU del runner; no mejora la física. Efecto estimado: ~29 de 13.353 records MODIS (0,2 %) podrían cambiar su publicación hacia adelante (SOSPECHA: 9 de lejana a cráter, 2 dejan de publicarse). Sin flag (el «apagado» de hoy no es un comportamiento definido). **Cuándo:** después de terminar los A/B en curso (F/K V2b desde tag; diurno W5 y W6 desde `main`), o fijando sus despachos restantes a un tag previo, porque brazos de antes y después no se mezclan. Recomendación del loop: sí, con un reproceso acotado previo de los 29 (dos convenciones, dos runners) si Nicolás quiere ver la dirección | `experiments/_s151_desempate_top100_verif/VERIFICADOR.md` | #844 (`7c6f36d6`), #845 cosmético aparte (`3e0f940b`), tag `pre-s151-desempate-top100` | pendiente |
-| D-14/D-15/D-16 y cron | **DECIDIDAS por Nicolás el 2026-10-17 (~12:40 UTC): «sí a todo»**, es decir, las recomendaciones del loop. D-14: #840 mergeado (squash `e472c673`) y 1.21 sellada; tag `s151-1.21-probe` en `e472c673`; Láscar-2 suelto despachado (run 39033482528). D-15: tag `s151-fk-v2-codigo` en `7b74435e`; V2b despachada desde el tag (run 39033530622). D-16: (a) en curso (agente, rama `loop/unir-intentos-hotspot-escena`); (b) pasa a la tarea 1.22. Cron externo `10 1-12 * * *` UTC: lo cambia Nicolás en cron-job.org (su cuenta); falta la fecha de vencimiento del token | bitácora vuelta 137 | #840, tags | cerradas |
+| D-17 | Merge del desempate determinista del top-100 MODIS (tarea 1.22, PR #844, producción). Congela con una convención fija (VRP, después fila, después columna) una elección que hoy hace la CPU del runner; no mejora la física. Efecto estimado: ~29 de 13.353 records MODIS (0,2 %) podrían cambiar su publicación hacia adelante (SOSPECHA: 9 de lejana a cráter, 2 dejan de publicarse). Sin flag (el «apagado» de hoy no es un comportamiento definido). **Cuándo:** después de terminar los A/B en curso (F/K V2b desde tag; diurno W5 y W6 desde `main`), o fijando sus despachos restantes a un tag previo, porque brazos de antes y después no se mezclan. Recomendación del loop: sí, con un reproceso acotado previo de los 29 (dos convenciones, dos runners) si se quiere ver la dirección | `experiments/_s151_desempate_top100_verif/VERIFICADOR.md` | #844 (`7c6f36d6`), #845 cosmético aparte (`3e0f940b`), tag `pre-s151-desempate-top100` | pendiente |
+| D-14/D-15/D-16 y cron | **DECIDIDAS por Nicolás el 2026-10-17 (~12:40 UTC): aprobadas todas**, es decir, las recomendaciones del loop. D-14: #840 mergeado (squash `e472c673`) y 1.21 sellada; tag `s151-1.21-probe` en `e472c673`; Láscar-2 suelto despachado (run 39033482528). D-15: tag `s151-fk-v2-codigo` en `7b74435e`; V2b despachada desde el tag (run 39033530622). D-16: (a) en curso (agente, rama `loop/unir-intentos-hotspot-escena`); (b) pasa a la tarea 1.22. Cron externo `10 1-12 * * *` UTC: lo cambia Nicolás en cron-job.org (su cuenta); falta la fecha de vencimiento del token | bitácora vuelta 137 | #840, tags | cerradas |
 | D-16 (ampliada 2026-10-17, vuelta 136) | **Ya no es sólo Copahue: bloquea también F/K V1.** En Llaima del control de V1 (intentos 1 y 3, mismo commit), 4 de 458 pasadas MODIS tienen otro hotspot de escena con la misma BT máxima, y 2 cambian campos de decisión (Terra 2026-10-06 01:45: `final_hotspot_source` test1/cluster_rescue, `vrp_mw` 4,281/3,568, clase `summit` en las dos). Unida, Llaima del control da 461 pasadas = F, y **la cobertura de V1 queda pareja**; sin unirla faltan 2 (VIIRS NOAA-21 750 del 09-16, sólo en el intento 1). Repetir no sirve: depende de la CPU de cada corrida. Opciones: (a) admitir en `unir_intentos.py` diferencias del hotspot de escena MODIS cuando `distance_class`, `primary_cluster` y el predicado del tablero coinciden, conservando el primer intento e informándolas (cambio del instrumento: tests y verificador); (b) arreglar el desempate en producción (A45). Recomendación: (a) ahora para poder evaluar V1 y W2, (b) como tarea propia | bitácora vueltas 127 y 136 | | pendiente |
 | D-16 | W2a del A/B diurno: el intento 2 solo es completo y parejo (1.085 noches por brazo), pero `unir_intentos.py` (#841) bloquea Copahue `_s151_ab_diurno_on` porque un record MODIS Aqua (2026-06-18 07:30) difiere en un campo de decisión entre intentos del MISMO commit: `final_hotspot_source` test1 contra cluster_rescue, hotspot a 20,31 contra 0,94 km, `vrp_mw` 4,782 contra 1,834; los 11 `anomaly_pixels`, `distance_class` (summit), `primary_cluster.vrp_mw` (1,834) y la BT máxima (274,29 K) idénticos. SOSPECHA: empate de BT máxima desempatado según la CPU. Opciones: (a) usar el intento 2 entero e informar el record; (b) repetir Copahue otra vez; (c) arreglar el desempate en producción (A45). Recomendación: (a) para W2 y (c) como tarea propia | bitácora vuelta 127 | | pendiente |
 | D-15 | Commit de V2b de F/K: el pre-registro dice `--ref main` (`PREREGISTRO.md:139`), pero desde el commit de V1 y V2a (`402447f3` y `7b74435e`, mismo `pipeline/`) entraron #785 (marca de régimen en `store.py`), #821 (rama diurna apagada por flag, `process_viirs_mod.py`) y #822 (perfiles diurnos). Con `main`, la ventana V2 mezclaría dos pipelines (A108). Recomendación del loop: despachar V2b desde un tag en `7b74435e` | `git diff --stat 7b74435ed origin/main -- pipeline/` | tag propuesto `s151-fk-v2-codigo` | pendiente |
@@ -570,7 +570,7 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
 ## 6. Bitácora (la más nueva arriba; una entrada por vuelta)
 
 ### 2026-10-27 11:31 UTC (S165, vuelta 1): parada por disco levantada; W2 pareja; W3 despachada; #915 Chillán
-- Relevo: S164 avisó a las 11:27 UTC que Nicolás dijo «si sigue con todo lo que recomiendes». Disco a las 11:31 UTC:
+- Relevo: S164 avisó a las 11:27 UTC que Nicolás autorizó seguir con todo lo recomendado. Disco a las 11:31 UTC:
   C: 30 GB libres, D: 7,7 GB. **Parada por disco levantada**; avisado a modd-fase3 y a Loop VIIRS 750 2 (retomar
   `--solo M34,M36 --hilos 1`).
 - **W2** (run 40379112237): success, 23 de 23 jobs, terminó 02:03 UTC; brazo diurno de 61 a 85 min por volcán. Salidas
@@ -595,13 +595,13 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   NRT de las 10:10 UTC: success.
 
 ### 2026-10-26 22:55 UTC (S164): cierre de la coordinadora; relevo a S165
-- Nicolás: «has lo que recomiendes» (la recomendación incluía cerrar). Loop de S164 detenido. Traspaso en
+- Nicolás aprobó lo recomendado (la recomendación incluía cerrar). Loop de S164 detenido. Traspaso en
   `tasks/BLOQUE_ARRANQUE_S165.md`. Estado fijado con trabajo en curso: W2 del diurno (run 40379112237, 12 de 22 jobs a
   las 22:50) y la sesión `modd-fase3` (fase 3 de MOD-D, con la parada por disco). `loop-modis-2`, `loop-viirs750-2`,
   `d39-mirova-v1` y `diurno-k-prereg` siguen abiertas; la nueva coordinadora les avisa su id.
 
 ### 2026-10-26 22:50 UTC (S164, vuelta 23): 11 worktrees terminados a la papelera; 4 sesiones archivadas
-- Nicolás: «has lo que recomiendes». Antes de mover, cada uno comprobado limpio (0 cambios seguidos) y con su HEAD en la
+- Nicolás aprobó lo recomendado. Antes de mover, cada uno comprobado limpio (0 cambios seguidos) y con su HEAD en la
   rama del remoto; los archivos sin seguir eran copias, cachés y TIF bajados.
 - **A la papelera de Windows** (no borrado definitivo): `.claude/worktrees/` gracious-merkle-6447d8, s158-audit-r2-0eeee2,
   s162-viirs375-c1b864, s163-audit-h3-6c292b, s163-instrumento-pendientes-ab5a2d, s163-rebase-889-b45a20,
@@ -671,10 +671,10 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   W3 recién cuando W2 haya empezado y el anterior termine (un solo pendiente por grupo).
 
 ### 2026-10-26 17:55 UTC (S164, vuelta 18): Nicolás da permiso para D-39 y abre la fase 3; el disco se explicó
-- Nicolás: «te doy permiso, y abre la fase 3, pero revisa porque hemos perdido bastante espacio, quizas hay artefactos o
-  archivos temporales». Después vació la papelera de Windows: C: subió a 8,7 GB, D: a 11 GB.
+- Nicolás dio permiso para D-39 y para abrir la fase 3; se revisó la pérdida de espacio en disco
+  (artefactos o archivos temporales). Después vació la papelera de Windows: C: subió a 8,7 GB, D: a 11 GB.
 - **D-39**: el clasificador de permisos volvió a negar `gh workflow disable` en Mirova-v1 («Interfere With Workloads») aun
-  con el permiso en el chat. No se intentó por otra vía. Quedan dos caminos: Nicolás corre los pasos de
+  con el permiso dado. No se intentó por otra vía. Quedan dos caminos: Nicolás corre los pasos de
   `experiments/_s163_d39_mirova_v1/PASOS_PARA_NICOLAS.md` (rama `claude/s163-d39-mirova-v1-710f72`) o agrega una regla de
   permiso para `gh workflow` desde un terminal `claude` interactivo.
 - **Fase 3 de MOD-D**: sesión `modd-fase3` (`local_1860a1d4-d339-4319-b89f-7ebab9735b7f`) creada, pero **no arrancó**:
@@ -689,8 +689,8 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   integradas, todos limpios y con su rama en el remoto. Propuesto a Nicolás: mandarlos a la papelera.
 
 ### 2026-10-26 16:58 UTC (S164, vuelta 17): pre-registro diurno SELLADO por Nicolás; W1 despachada (run 40364164845)
-- Nicolás, textual: «Sello el pre-registro diurno 68687d2d4 con las seis recomendaciones (e-ii en el caso e).» Tag
-  `s163-diurno-k-sellado` sobre `68687d2d4` (anotado con sus palabras).
+- Nicolás selló el pre-registro diurno `68687d2d4` con las seis recomendaciones (e-ii en el caso e). Tag
+  `s163-diurno-k-sellado` sobre `68687d2d4` (anotado con el sello).
 - PR #916 (sólo `experiments/_s163_diurno_k/`, 88 archivos; CI verde) mergeado con merge commit `b9288fc23`, para que el
   commit sellado quede en la historia de `main`.
 - **Desviación operativa del §8, antes de ver datos**: el §8 dice «tag `s163-diurno-k-codigo` sobre `main` después del
@@ -707,21 +707,21 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   (5 despachos de 22 jobs) o en mitades (10).
 
 ### 2026-10-26 16:41 UTC (S164, vuelta 16): Nicolás aprueba MOD-D como CANDIDATO y la fase 3
-- Nicolás, textual: «Apruebo MOD-D como CANDIDATO: lleva la vía a pipeline/ con la regla de MATLAB, flag apagado, tag
-  defensivo antes del primer edit.»
+- Nicolás aprobó MOD-D como CANDIDATO: llevar la vía a `pipeline/` con la regla de MATLAB, flag apagado y tag
+  defensivo antes del primer edit.
 - Alcance aprobado: vía «código MIROVA» para MODIS en `pipeline/`, con el relleno de fondo de la regla `fillmissing2` de
   MATLAB, detrás de un flag APAGADO, reutilizando lo que sirva de `pipeline/mirova_v750_codigo.py` (#907). Tag defensivo en
   el remoto antes del primer edit (A45). Criterios de merge, iguales a los de #907: producción bit a bit igual con el flag
   apagado (con control que sí cambia), suite completa en árbol quieto con 0 fallas, CI verde y verificador limpio de otro
   modelo; el merge lo hace la coordinadora. **Encender** el flag no está aprobado: exige censo, sombra, tag y otro sí.
-- Pasado a `loop-modis-2` con las palabras textuales.
+- Pasado a `loop-modis-2` con el alcance aprobado.
 - 16:43 UTC: `loop-modis-2` no la empieza (sesión larga). Traspaso en `tasks/LOOP_MODIS.md` §b2 «FASE 3 APROBADA» de
   `claude/s162-modis-2-0dd578` `e15e50153` (= remoto): la vía es el PM del censo (`experiments/_s159/portes/mirova_port.py`,
   MODIS, `leer_modis`) con la regla de MATLAB; reutilizar `detectar_mirova`, `_fillmissing2_lineal`, `vrp_mirova`,
   `caja_roi`, `remuestrear_grilla`, `grilla_del_volcan` y `procesar_grilla` de `pipeline/mirova_v750_codigo.py`,
   parametrizando por sensor (A102); archivos: ese módulo, `profile.py`, `process_modis.py`, `store.py`, quizás
   `grillas_mirova.yaml` (SIN DATO) y la ficha SDA; siete pruebas (entre ellas Láscar 2026-04-25 07:35 = 1,1124 MW). La
-  sesión nueva confirma el sí con Nicolás en su propio chat antes del primer edit (S157). Falta abrirla.
+  sesión nueva confirma el sí con Nicolás en su propia sesión antes del primer edit (S157). Falta abrirla.
 
 ### 2026-10-26 16:33 UTC (S164, vuelta 15): auto-audit nuevo #915; #864 cerrado apuntando a él
 - #915 (2026-10-26 16:10 UTC, detector K, ventana 60 d). Respecto de #864 (2026-10-19), **nuevo**: recall MODIS 62,5 %
@@ -865,7 +865,7 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   de 26 MB (`o2_375/entradas_v375.mat`, `resultado_v375.mat`) son la evidencia de MATLAB; `main` ya tiene uno de 17 MB del
   mismo tipo (`experiments/_s163_o2/entradas_o2.mat`). Al integrar `loop/activo` a `main`, el `evaluar.py` de esta rama
   gana el add/add con #911 (aviso de la hija).
-- **PD1 decidida con D-48** («sobre las decisiones mías haz lo que tú recomiendes»): **caja C13 en todos los volcanes**.
+- **PD1 decidida con D-48** (autorización de Nicolás para aplicar lo recomendado en sus decisiones): **caja C13 en todos los volcanes**.
   Por qué: un juego único para todos es lo que MISSION exige (per-volcán excluido, l. 77, trampa S99) y en nueve de los
   once la C13 es casi la misma caja que M14; la alternativa (C13 sólo en Cordón Caulle y Tupungatito) es un ajuste por
   volcán. El correo a Coppola que la hija también recomendaba **no se envía** (decisión vigente de Nicolás).
@@ -883,7 +883,7 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   `run_pipeline.py` y la firma de `calculate_vrp` no cambian (paridad GR1). Archivos A45: `process_viirs_mod.py` (bloque
   dentro de `ENABLE_V750_CODIGO_MIROVA`) y `store.py` (tres compuertas saltadas sólo si `via_codigo_mirova is True`).
 - Revisión propia del diff: el flag se lee de `_t` con valor por defecto False y ningún perfil lo pone (`git grep` en
-  `pipeline/profiles/` de `origin/main`: 0). Sí de Nicolás: vuelta 11 de S163 («apruebo los últimos 3 puntos»).
+  `pipeline/profiles/` de `origin/main`: 0). Sí de Nicolás: vuelta 11 de S163 (aprobación de los últimos 3 puntos).
 - Tag defensivo `pre-s164-merge-907` sobre `main` `14453e3f6`; merge commit `cff07d173`; Tests en `main` verde
   (run 40329188081). Encender la vía sigue exigiendo el sello de V750-A, censo, sombra, tag y el sí de Nicolás.
 
@@ -918,7 +918,7 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
 - Avisado el relevo a las seis sesiones (cinco entregados, `diurno-k-prereg` en cola porque estaba en un turno).
 
 ### 2026-10-26 12:35 UTC (S163): cierre de la coordinadora; relevo a S164
-- Nicolás: «sí, cierra y abre la siguiente con lo que corresponda y necesario para seguir con todo». Loop de S163 detenido.
+- Nicolás aprobó cerrar y abrir la coordinadora siguiente con lo necesario para seguir. Loop de S163 detenido.
   Traspaso en `tasks/BLOQUE_ARRANQUE_S164.md`. Estado fijado con trabajo en curso: `loop-modis-2`, `loop-viirs750-2`,
   `loop-viirs375`, `d39-mirova-v1`, `instrumento-pendientes` y `diurno-k-prereg` siguen corriendo; la nueva coordinadora
   les avisa su id.
@@ -942,7 +942,7 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
 - NRT de las 11:10 UTC (`b43f4ee4f`, incluye #909): **success**. El log ya registra la cobertura por volcán («Cobertura NO
   COMPLETA: 1 incidencias (ninguna búsqueda ni descarga fallida)»): es el día en curso, parcial por construcción, como avisó
   `rebase-889`; el código de salida no cambia. Sin issue nuevo del auto-audit todavía.
-- Sesiones abiertas a pedido de Nicolás: «Presentaciones del Congreso Geológico 2026» (`local_ad3af6f7-bad7-4dfe-9535-
+- Sesiones abiertas: «Presentaciones del Congreso Geológico 2026» (`local_ad3af6f7-bad7-4dfe-9535-
   2069fc795630`, en `C:\Users\nmend\OneDrive\Escritorio\claude\Volcanologia\congreso geologico 2026\`, mejora
   `AT8-7_VRP_Chile.pptx` y `AT3-6_IA_multiplicador.pptx` sin sobrescribirlas) y «Retrospectiva del proceso VRP Chile: plan»
   (`local_09e29bf2-a78f-4ef3-96af-9ee2f8b361b6`: qué funcionó, qué no, auditorías, prompts, errores evitables, lo logrado
@@ -970,13 +970,13 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   Láscar, huecos de 3 × 3; MATLAB no extrapola (159 celdas sin rellenar en 10 escenas, ninguna alerta). SIN DATO que MIROVA
   use ese `.m` para MODIS. **Con D-48**: la columna M con la regla en MOD-D deja de ser preliminar; la vía de MODIS, cuando
   exista, reutiliza la función de #907. Mutaciones del candado: 18 de 31 atrapadas hasta ahora.
-- Nicolás pidió revisar el paper (estado, estructura, uso de IA y doble chequeos): sesión aparte «Paper VRP Chile: estado,
+- Revisión del paper (estado, estructura, uso de IA y doble chequeos): sesión aparte «Paper VRP Chile: estado,
   estructura y riesgos de la IA» (`local_41e333ef-587b-4af7-96db-c19cc7f3b9b5`), entrega en `docs/paper/` con PR en
   borrador.
 
 ### 2026-10-26 ~11:20 UTC (S163, vuelta 13): tres sesiones en paralelo; borradores viejos resueltos
-- Nicolás: «Sí, lanza las tres sesiones en paralelo (unificar evidencia S162 y S159, pendientes del instrumento,
-  pre-registro del A/B diurno sobre K) y cierra o integra los borradores viejos como recomiendas». MATLAB: ya entregó todo
+- Nicolás aprobó lanzar las tres sesiones en paralelo (unificar evidencia S162 y S159, pendientes del instrumento,
+  pre-registro del A/B diurno sobre K) y cerrar o integrar los borradores viejos según la recomendación. MATLAB: ya entregó todo
   lo necesario (O2 de V750, MODIS y V375); detenerlo no afecta.
 - Sesiones abiertas (cada una en su worktree desde main, reportan a S163, ninguna despacha ni mergea):
   `unificar-evidencia` (`local_60e2df4b-710b-4476-938e-79bdaf0837e8`): lleva a main la evidencia de S159 y S162 repartida
@@ -1001,13 +1001,13 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   ellas) y avisadas. Con esto se puede sacar el PRELIMINAR de las varas de MODIS y V375 si calzan con la regla.
 
 ### 2026-10-26 ~10:50 UTC (S163, vuelta 11): Nicolás aprueba #909, el cableado de V750 y D-39; #909 mergeado
-- Nicolás: «continúa con todo lo que recomiendes apruebo los últimos 3 puntos» (cableado de V750 y merge de #909 bajo A45;
-  D-39; volver a entrar a MathWorks) y luego «investiga bien lo de mirova-v1, no queremos perder datos, lanza una sesión
-  específica si es necesario».
+- Nicolás aprobó seguir con lo recomendado y los últimos 3 puntos (cableado de V750 y merge de #909 bajo A45;
+  D-39; volver a entrar a MathWorks); encargo: investigar a fondo Mirova-v1 para no perder datos, con una sesión
+  específica si hace falta.
 - **#909 mergeado** (squash `ccb378425`), tag defensivo `pre-s163-merge-909` sobre el main anterior `a73e5b241`. Toca
   `pipeline/fetch.py` y `scripts/run_pipeline.py`: el NRT registra incidencias de cobertura; su código de salida no cambia
   sin `--estricto-cobertura`. Vigilar las próximas corridas del NRT.
-- Cableado de la vía «código MIROVA» en V750: el sí de Nicolás pasado a `loop-viirs750-2` con sus palabras textuales;
+- Cableado de la vía «código MIROVA» en V750: el sí de Nicolás pasado a `loop-viirs750-2` con su alcance;
   flag apagado; pedido: rebase sobre main (por #909), prueba de producción bit a bit igual con el flag apagado, suite, CI y
   verificador limpio; el merge lo hace la coordinadora.
 - **D-39**: sesión `d39-mirova-v1` (`local_57b44db2-3006-49fb-a00c-0228be793b29`) para demostrar antes de mergear
@@ -1170,8 +1170,8 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   + 10, nulo 8/8, 35 propias).
 
 ### 2026-10-26 ~03:30 UTC (S163, vuelta 4): ocho PR mergeados; O2 verificado; #889 a su sesión
-- Nicolás: «sí a mergear, sí a rebasar si es lo que recomiendas; borra los temporales que ya no tengan uso; el correo a
-  Coppola aún no». Mergeados por squash vía API, en orden: #900 (`5bb0c120c`), #902 (`c0f176908`), #903 (`744d8190b`),
+- Nicolás aprobó mergear y rebasar según la recomendación y borrar los temporales sin uso; el correo a
+  Coppola queda en espera. Mergeados por squash vía API, en orden: #900 (`5bb0c120c`), #902 (`c0f176908`), #903 (`744d8190b`),
   #904 (`d96fa5f4d`, base cambiada a main), #906 (`b498cffe8`), #901 (`e8a7f3aa1`), #898 (`32812b925`), #905 (`691e4d588`).
   #905 quedó en conflicto tras el squash de #904: tag `pre-s163-rebase-905`, rebase de sus 2 commits propios sobre main
   (51 pruebas del instrumento en verde local), push con lease, CI verde (run 40260060896) y merge. CI de main sobre
@@ -1186,7 +1186,7 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   exacto.
 - D-10 (#813) ya estaba decidida (opción 1, 2026-10-15): rama diurna VIIRS apagada por flag (#821); el A/B diurno sobre el
   detector anterior dio NO ADOPTAR; **falta repetirlo sobre K (tarea 1.32)**: pendiente sin dueño, entra al inventario.
-- Inventario de trabajo paralelo S158-S163 (pedido de Nicolás): subagente de sólo lectura en curso.
+- Inventario de trabajo paralelo S158-S163: subagente de sólo lectura en curso.
 
 ### 2026-10-26 ~02:45 UTC (S163): loop-modis-2 al día; su rama sí estaba en el remoto
 - Comprobado con `git ls-remote`: `claude/s162-modis-2-0dd578` = `557e4ae79` (la subió ~01:50; mi consulta de 01:58 fue
@@ -1199,8 +1199,8 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   pedido todavía.
 
 ### 2026-10-26 ~02:40 UTC (S163, vuelta 3): O2 a los otros sensores; trabajo repartido en paralelo
-- Nicolás: «¿no tienes que hacer esto mismo para los otros sensores? ... continúa con todo lo que falte, abre nuevas
-  sesiones si es necesario, en paralelo y en loop». OSF zm62w sin cambios desde el 2026-08-19 (logs de la API): MIROVA
+- Encargo: hacer lo mismo para los otros sensores y seguir con todo lo que falte, con sesiones nuevas si hace
+  falta, en paralelo y en loop. OSF zm62w sin cambios desde el 2026-08-19 (logs de la API): MIROVA
   sólo publicó código de VIIRS 750. Los ports de VIIRS 375 y MODIS trasladan esa estructura, así que heredan la
   ambigüedad del fondo de un píxel que O2 midió; el fondo de `MIROVA_VIIRS750_VRP.m` no depende del sensor (sólo el
   coeficiente), así que MATLAB puede dar la vara para los tres. Pedido a las hijas:
@@ -1217,7 +1217,7 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   D-10 (#813, ¿abrir el día?); correo a Coppola (en espera); borrado de temporales.
 
 ### 2026-10-26 ~02:25 UTC (S163, vuelta 2): O2 corrido en MATLAB; verificador lanzado
-- Nicolás activó MATLAB Online basic (llenó él el formulario de empresa y teléfono). La subida por el navegador no tomó
+- Nicolás activó MATLAB Online basic. La subida por el navegador no tomó
   archivos (MATLAB corre en un marco aislado y MATLAB Drive ignora la entrada puesta por programa), así que el paquete se
   publicó en la rama `s163-o2-paquete` (sin tocar el checkout) y MATLAB lo bajó con `websave`; md5 dentro de MATLAB
   iguales a los originales (los `.m` de MIROVA se publicaron sin normalizar fines de línea).
@@ -1231,7 +1231,7 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   MIROVA publicó mejor que los tres modelos (cierra el camino de punta a punta).
 
 ### 2026-10-26 ~02:10 UTC, servidor 01:56 al abrir (S163, vuelta 1): relevo tomado; decisión 9 aplicada; alternativa a O2 lanzada
-- Coordinadora S163 = `local_8a135e90-b711-4bb9-9dec-ff02036f206b`. A pedido de Nicolás se separó de S162 (ya es sesión
+- Coordinadora S163 = `local_8a135e90-b711-4bb9-9dec-ff02036f206b`. Por encargo se separó de S162 (ya es sesión
   de nivel superior): las hijas siguen anidadas bajo S162 y sus avisos automáticos le llegan a ella, así que se les pidió
   por mensaje que manden resultados y pidan despachos a S163. Avisadas `loop-modis-2`, `loop-viirs750-2` y `loop-viirs375`.
 - Estado verificado: `loop/activo` = remoto (`4e8865435`); runs sin nada del loop (NRT verde 01:10 UTC); PRs #898 a #906
@@ -1257,7 +1257,7 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   INDECIDIBLE. Después, verificador limpio de otro modelo. O2 queda como confirmación opcional.
 
 ### 2026-10-25 (S162): relevo de la coordinadora
-- Nicolás: «lanza esa nueva sesión que recomiendas». Abierta `coordinadora-s163` (`local_8a135e90-b711-4bb9-9dec-ff02036f206b`)
+- Nicolás aprobó abrir la sesión nueva recomendada. Abierta `coordinadora-s163` (`local_8a135e90-b711-4bb9-9dec-ff02036f206b`)
   en este mismo checkout, con el traspaso S163. S162 detiene su loop aquí: desde ahora la única coordinadora (y la única
   que despacha y escribe este archivo) es S163; ella avisa a las hijas su id. El verificador de las protegidas SNPP que
   lanzó S162 entrega en la rama `s162-verif-protegidas-snpp`.
@@ -1268,12 +1268,13 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   compañero `experiments/_s162_v750b/adenda1/cobertura_cajas_v750b.py` se corre antes de la lectura del 2026-11-03 y
   manda si dice INSUFICIENTE. Prueba roja sin el compañero, verde con él; nulo 7/7. Se confirma con D-48 cuando
   entregue su verificador Sonnet.
-- Pregunta de Nicolás «¿por qué necesitas MATLAB?»: explicado (la triangulación de `fillmissing2` decide el fondo en
+- Pregunta: para qué se necesita MATLAB. Explicado (la triangulación de `fillmissing2` decide el fondo en
   alertas de un píxel, hasta 1,8×; no cambia qué se publica). Alternativa propuesta: calibrar la variante de interpolación
   contra el VRP que MIROVA publicó en sus alertas de un píxel (A1, A115), con un subagente; espera su respuesta.
 
 ### 2026-10-25 (S162): O2 sin sesión de MathWorks; correo a Coppola en espera; verificador de las protegidas SNPP
-- Nicolás: «haz tú lo de MATLAB; el correo a Coppola aún no lo enviaremos; el resto haz lo que recomiendes».
+- Decisión de Nicolás: la coordinadora se encarga de MATLAB; el correo a Coppola no se envía todavía; el resto según la
+  recomendación.
 - O2: no hay MATLAB local y en su Chrome no hay sesión de MathWorks (matlab.mathworks.com pide iniciar sesión); Claude
   no inicia sesión con credenciales. Pendiente de Nicolás: iniciar sesión en MathWorks en su Chrome; con la sesión
   abierta, la coordinadora sube los cuatro archivos de `C:\vrp-trabajo\s159-pruebas\experiments\_s159\o1\o2_paquete\`,
@@ -1285,7 +1286,7 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   borrar archivos de forma permanente).
 
 ### 2026-10-25 (S162): relevos abiertos; loop coordinador reanudado
-- Nicolás: «continúa con todo lo que recomiendes, ¿hay que abrir nuevas sesiones? ¿en qué quedaron las otras?». Abiertos
+- Nicolás autorizó seguir con lo recomendado; se revisó el estado de las otras sesiones y si hacía falta abrir nuevas. Abiertos
   desde el computador: `loop-modis-2` (`local_0af7e1d8-7bde-4a4d-b8a3-6cf256a36c67`, desde `claude/s162-modis-774bb0`:
   verificador de la A61, candado de MOD-D, diseño del flag de MxD03 con «sin dato» de geolocalización) y
   `loop-viirs750-2` (`local_94f4be0d-2b32-4570-b711-3a6f14cc8a0a`, desde `s162-v750a-evaluador`: adenda del defecto de
@@ -1334,7 +1335,7 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   proceso y #903/#905; su rama no estaba en el remoto y la subió la coordinadora, `c0215a97d`); `loop-modis` cerrado
   con traspaso; `loop-viirs750` con su loop detenido. Relevos de MODIS y VIIRS 750 preparados en
   `tasks/BRIEFS_SESIONES_S162.md` (`649d14a66`); no se abrieron porque la app no abre sesiones desde el control remoto.
-- Nicolás: «Sí lo que recomiendes, si necesitas seguir en otra con retomar puedes hacerlo». Lanzados como subagentes,
+- Nicolás aprobó lo recomendado, con permiso para seguir en otra sesión con retomar. Lanzados como subagentes,
   cada uno en su worktree y con su rama empujada al remoto, para que su resultado sobreviva a esta sesión:
   1. A61 de las 48 protegidas de MxD03 y los cuatro seguimientos del verificador (Fable) → rama `s162-a61-mxd03`,
      `C:\vrp-trabajo\s162-a61\experiments\_s162_mxd03\a61\INFORME.md`.
@@ -1577,7 +1578,7 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
 ### 2026-10-24 ~17:15 UTC (S162): MOD-D sellado por D-48; instrumento con sus 7 tareas en PR
 - `loop-modis`: MOD-C con segunda ronda del verificador («se puede despachar tal como está»; disparo `ffc1abc1b` sin
   cambios); MOD-E verificado (D28 SIN DATO); MOD-D v2 listo para el sello de reglas. **Aplicado por la coordinadora con
-  D-48** (autorización vigente de Nicolás «sobre las decisiones mías haz lo que tú recomiendes», sobre la recomendación
+  D-48** (autorización vigente de Nicolás para aplicar lo recomendado en sus decisiones, sobre la recomendación
   de la hija): reglas de MOD-D v2 SELLADAS (el candado y su verificador siguen antes del despacho); D35 y las marcas A113
   de MxD03 al catálogo en el PR del veredicto de MOD-B. Revocable por Nicolás.
 - Dato de MODIS: en la población congelada K/MIROVA de Chillán es 0,635 (n 7), no 0,485; cae de 0,64-0,85 bajo 30° de
@@ -1659,19 +1660,19 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   despachar: espera la cobertura contra la referencia (#904).
 
 ### 2026-10-24 ~16:40 UTC (S162): las hijas pueden abrir sus propias sesiones
-- Nicolás: «si esas sesiones y loops necesitan iniciar otras también lo tienen permitido, envíales un mensaje para que
-  lo sepan». Mensaje enviado a las cuatro (entregado en su bandeja), con las reglas: worktree y rama propios, cola y
+- Decisión de Nicolás: las sesiones y loops hijos pueden abrir otras sesiones, y se les avisa por mensaje. Mensaje
+  enviado a las cuatro (entregado en su bandeja), con las reglas: worktree y rama propios, cola y
   bitácora propias enlazadas desde su `tasks/LOOP_<X>.md`, despachos sólo vía esta coordinadora (sesión «Retomar»),
   nada en `pipeline/` sin tag y sí, parada bajo 3 GB, y avisar el id `local_…` de cada sesión nueva.
 
 ### 2026-10-24 ~16:30 UTC (S162): programa por sensor, cuatro sesiones hijas con loop, decisiones de Nicolás aplicadas
 - Programa escrito: `docs/superpowers/specs/2026-10-24-programa-replica-por-sensor.md` (`b05d60527`): pasar de palancas
   sueltas a «el paquete del código de MIROVA por sensor con brazos de diagnóstico»; D17 pasa a pieza obligatoria.
-- Nicolás: «Sí, abre las cuatro sesiones hijas [...] cada una con su loop». Abiertas, cada una en su worktree desde
+- Nicolás aprobó abrir las cuatro sesiones hijas, cada una con su loop. Abiertas, cada una en su worktree desde
   `loop/activo`, con su cola en `tasks/LOOP_<X>.md` y despachos pedidos a esta coordinadora: `loop-instrumento`
   (fase 0, rama `s162-instrumento`), `loop-viirs750` (`s162-viirs750`), `loop-viirs375` (`s162-viirs375`),
   `loop-modis` (`s162-modis`). Esta sesión lleva el turno de los A/B (máx 2) y es la única que escribe este archivo.
-- **Decisión de Nicolás (D-48, 2026-10-24): «sobre las decisiones mías haz lo que tú recomiendes»**, sobre las 14 del
+- **Decisión de Nicolás (D-48, 2026-10-24): aplicar lo recomendado en las decisiones que le tocan**, sobre las 14 del
   §9 del programa más las del traspaso S162. Aplicado:
   - D25 NO SE ADOPTA: marca al inicio de D25 en `docs/MIROVA_DIVERGENCES.md` (la divergencia sigue ABIERTA; el camino es
     el fondo del programa dentro del paquete). Pruebas que leen el catálogo: 68 passed, 2 xfailed.
@@ -1688,7 +1689,7 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   Online; enviar el correo a Coppola (`docs/audit_s139/BORRADOR_CORREO_COPPOLA.md`). #889 (toca `pipeline/`, en conflicto
   con main) queda en la cola de `loop-instrumento`.
 
-### 2026-10-24 ~15:45 UTC (S162): verificador de los cúmulos por matriz; Nicolás pide programa por sensor en sesiones hijas con loop propio
+### 2026-10-24 ~15:45 UTC (S162): verificador de los cúmulos por matriz; Nicolás decide programa por sensor en sesiones hijas con loop propio
 - Verificador limpio (Opus, `experiments/_s162_vuelta2/VERIFICADOR_CUMULOS_MATRIZ.md`, origin/main 80b819828):
   CM162-01 CONFIRMADO EN PARTE (G3): mecanismo y los dos casos se reproducen; en K cambian 7 a 13 de 290
   publicaciones V750 según el umbral, sólo 1 protegida cruza 1 MW (Láscar 2026-05-05 06:06); control a nadir 0
@@ -1697,9 +1698,8 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   no la suma; en Chillán 10-01 los 4,2 MW son cota superior. VM162-01 (G2): pegar no es neutro (un negativo limpio de
   PCC 2026-06-11 sube de 0,447 a 3,03 MW). **Lectura: es una sola divergencia, D17 sin de-solape ni remuestreo**
   (DISENO_D17 §4.3 ya nombra el doble conteo; lo nuevo es la causa de la fragmentación y la instancia V750).
-- Nicolás: «más que sólo los frentes deberían haber planes para continuar los estudios y experimentos [...] después
-  de la información nueva [del código de MIROVA V750]»; «cada plan puede ir en sesiones diferentes o hijas»; «cada una
-  con su loop si es que se puede». Planificador (Opus) armando el borrador del programa por sensor; después, sesiones
+- Encargo: además de los frentes, planes para continuar los estudios y experimentos tras la información nueva
+  del código de MIROVA V750, cada plan en sesiones distintas o hijas y, si se puede, cada una con su loop. Planificador (Opus) armando el borrador del programa por sensor; después, sesiones
   hijas (instrumento, VIIRS 750, VIIRS 375, MODIS), cada una con su loop, su cola y su bitácora propias; esta sesión
   coordina y lleva el turno de los A/B.
 
@@ -1801,7 +1801,7 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   Informe: scratchpad S162 `vuelta1\pr900_modis\INFORME.md` (se copia a la rama del PR como REVISION_S162.md).
 
 ### 2026-10-24 ~12:45 UTC (S162): loop reactivado (sesión dueña S162, /loop dinámico), vuelta 1 con 5 agentes
-- Nicolás: «Como seguimos? Realiza todo lo que pueda en paralelo» y «Este trabajo debe quedar en loop». S162 es la
+- Encargo: hacer en paralelo todo lo posible y dejar el trabajo en loop. S162 es la
   sesión dueña del loop (una sola, memoria S153); despertador de respaldo cada ~30 min, los agentes avisan al terminar.
 - Despachados, todos de sólo lectura y con carpeta propia en el scratchpad de S162 (`vuelta1\<agente>`), sin commits:
   (1) verificador limpio de la lectura de D25 (Fable, high); (2) por qué D25 baja las 2 protegidas de Chillán, más
@@ -1837,9 +1837,9 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   (run 39756261926). Recomendado hacerla en una sesión nueva (esta lleva más de 30 intercambios).
 
 ### 2026-10-23 19:23 UTC, hora del servidor (S161): D-47 ratificada por Nicolás
-- Textual: «Sí a D-47: ratifico las tres lecturas como recomiendas (signo común de la noche en el placebo c, orden de
+- Nicolás ratificó D-47 con las tres lecturas recomendadas (signo común de la noche en el placebo c, orden de
   los bloques por su clave con la versión de numpy anotada en el registro, y D-34 y D-42 informados con su propio
-  mínimo), sin cambio de código.» Nota sellada `NOTA_D47.md` junto a la adenda, se commitea en `s159-evaluador-d25`
+  mínimo), sin cambio de código. Nota sellada `NOTA_D47.md` junto a la adenda, se commitea en `s159-evaluador-d25`
   cuando termine la corrida final de mutaciones (árbol quieto). numpy local 2.4.4, Python 3.12.10.
 - Falta para el tag de lectura: que la corrida final de mutaciones con las pruebas finales dé 58 de 58 (V45-05).
 
@@ -1866,7 +1866,7 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   (a) GANA y (b) PIERDE en todas las celdas con sustrato; (c) por noche GANA 8/320 y PIERDE 4/320), mediciones
   sintéticas (tasa exacta por cola de 4,81 % o menos con B de 5 a 20), mutaciones 58 de 58 por aserción (s12a2
   re-corrida tras preguntar por `ic95` en `tests/test_evaluar_d25_p2_s159.py`, `ac6eab47b`).
-- **D-46 decidida por Nicolás** (textual: «lo que recomiendes», ante la recomendación de leer el 5 % del placebo (c)
+- **D-46 decidida por Nicolás** (aprobó la recomendación de leer el 5 % del placebo (c)
   sobre todo (c) e informar cada celda): se lee sobre todo (c) por cola; V2 50 % VIIRS 375 (GANA 3/40, P binomial 0,136)
   se informa y no decide. POR QUÉ: leído por celda, 16 celdas-cola con 40 semillas rechazan una regla correcta con
   probabilidad 0,67. Nota sellada `NOTA_D46.md` junto a la adenda.
@@ -1876,8 +1876,8 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   D-45). Corregido en `8642543ec`; segunda corrida en curso.
 
 ### 2026-10-23 ~14:55 UTC (S161): vigilante de OSF arreglado (#899)
-- Nicolás (textual): «Sí: arregla las comillas del vigilante de OSF en un PR chico aparte de #888, con prueba de que
-  el yml se acepta, y mergéalo con CI verde.» #899 mergeado por squash (`e31bf0a1d`) con CI verde (run 39972785243).
+- Nicolás aprobó arreglar las comillas del vigilante de OSF en un PR chico aparte de #888, con prueba de que
+  el yml se acepta, y mergearlo con CI verde. #899 mergeado por squash (`e31bf0a1d`) con CI verde (run 39972785243).
 - Guarda nueva `tests/test_guard_expresiones_workflows_s161.py` sobre los 47 workflows: roja contra `main` sólo en
   `vigilar-osf-mirova.yml`, por aserción; un primer borrador marcaba en falso `nrt.yml` y dos backfills (comillas dobles
   dentro de un JSON entre simples, válido) y quedó como control. La prueba S158 `test_workflow_abre_issue_sin_empujar`
@@ -1889,8 +1889,8 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   el stash ajeno de S78 sobre `Tupungatito.json` y un CSV; restaurados con `git checkout HEAD --`, stashes intactos.
 
 ### 2026-10-23 14:36 UTC, hora del servidor (S161): #897 mergeado con el sí de Nicolás; vigilante de OSF ciego
-- Nicolás (textual): «Sí a #897: crea el tag defensivo pre-s161-cese-snpp sobre la punta de main justo antes del
-  merge, súbelo y mergea por squash. Dejo el modo estricto como nota y lo decidimos aparte.» Tag
+- Nicolás aprobó #897: tag defensivo `pre-s161-cese-snpp` sobre la punta de main justo antes del
+  merge, subido, y merge por squash; el modo estricto queda como nota y se decide aparte. Tag
   `pre-s161-cese-snpp` sobre `180b61317` (punta de `main` en ese momento), subido; squash `c3ee70ed6`. CI de `main`
   sobre `c3ee70ed6` en curso al escribir esto. Desde el 2026-11-03 el NRT no busca Suomi NPP.
 - Hallazgo: `.github/workflows/vigilar-osf-mirova.yml` en `main` (desde `79aeb3406`, S158) tiene comillas dobles en
@@ -1915,7 +1915,7 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   implementador, candados y verificador antes del tag; a hacer en S161. Corrige también V42-21.
 - Cierre sin trabajo en curso: ningún agente vivo; `s159-evaluador-d25` en `bcfdc7c76` igual al remoto; #892, #891,
   #893 y #895 mergeados. Traspaso: `tasks/BLOQUE_ARRANQUE_S161.md` (bloque de arriba; el de las 07:30 queda como
-  historia). Pedido de Nicolás para S161: mapa interactivo sobre imagen satelital y persistencia por mes, noche y
+  historia). Encargo para S161: mapa interactivo sobre imagen satelital y persistencia por mes, noche y
   día separados.
 
 ### 2026-10-22 ~18:29 UTC (S160): placebos de D-44 corridos y verificados; P2 con pocas noches falla por el intervalo → D-45
@@ -1928,7 +1928,7 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   **D-45**. V42-21: (c) sortea por pasada, no por noche (cota inferior donde hay noches dobles). V42-22: 80 semillas
   agregadas en un punto tras mirar (parada opcional; ninguna tanda pasa el 5 %%).
 
-### 2026-10-22 ~17:16 UTC (S160): auditoría espacial Tupungatito, Cordón Caulle e Isluga (pedida por Nicolás), verificada
+### 2026-10-22 ~17:16 UTC (S160): auditoría espacial Tupungatito, Cordón Caulle e Isluga, verificada
 - `experiments/_s160_espacial/` (auditor Fable, verificador Opus; leer primero `verificador/INFORME.md` y el README).
   El cráter está a 4,79 km NW (Tupungatito) y 7,61 km N (Cordón Caulle) del centro del TIF de MIROVA; el calor que
   MIROVA alerta cae casi siempre en el cráter y nuestro cúmulo en el mismo lugar (0,21 a 0,49 km; control A109 0,47
@@ -1942,7 +1942,7 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   Cordón Caulle no lo es (13 de 15 RUTINA diurnos, 19 de 23 apariciones del 9 al 18-may); corregido en el mapa.
 - Mapa para Nicolás: `experiments/_s160_espacial_mapa/`. No commiteadas las copias de datos (`data/`, `_censo_s159/`).
 
-### 2026-10-22 ~16:24 UTC (S160): umbrales de VRP por sensor de MIROVA (pregunta de Nicolás)
+### 2026-10-22 ~16:24 UTC (S160): umbrales de VRP por sensor de MIROVA
 - Coppola et al. 2026, *Scientific Data*, tabla 1 (p. 7 y 8 del PDF, RENDER): umbral nocturno de VRP para construir el
   archivo, MODIS 1,0 × 10⁵ W, VIIRS 750 5,0 × 10⁶ W, VIIRS 375 1,0 × 10⁴ W; diurno 5,0 × 10⁷ W en los tres.
   **No es errata**: en `data/mirova_reference/VRP_GLOBAL_ARCHIVE_2025.csv` (OSF v2.5) el mínimo de cada grupo calza
@@ -1987,7 +1987,7 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
 - Según la sesión S160: #893 (`s160-auditoria`) entra limpio a `main` tras traer #891; el mapa de integración de las
   ramas S157 a S159 está en `docs/AUDIT_S160.md` §9 de esa rama. Merge de Nicolás.
 
-### 2026-10-22 ~10:38 UTC (S160, con Nicolás despierto): D-42 sellada; implementación en curso; placebo del 1 %
+### 2026-10-22 ~10:38 UTC (S160): D-42 sellada; implementación en curso; placebo del 1 %
 - D-42 cerrada por Nicolás (opción a). Cuarta adenda `ADENDA_CALIBRACION_P2.md` (`ca65069f6`). Implementa un agente
   Opus en `C:\vrp-trabajo\s159-evaluador` (calibración, candados de V34-03 y V29-01, falsos y poder sintéticos,
   suite con árbol quieto); después verificador limpio en Fable y recién ahí el tag de lectura.
@@ -2064,7 +2064,7 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   diseñado (constante de días por ventana, filtro de claves `volcán|sensor|fecha` en tablas, crudos y cobertura, y
   la exclusión al inicio de la línea del veredicto); se aplica **después** del verificador de D-34 para no cambiarle el
   árbol a mitad de camino (A112), con prueba roja, y pasa por verificación antes del tag. Interpretación que aplico y
-  dejo a la vista de Nicolás: «sin el 13 parcial» = se excluye el día 13 entero, en los tres brazos por igual (una
+  dejo a la vista de Nicolás: excluir el 13 parcial (D-29) = se excluye el día 13 entero, en los tres brazos por igual (una
   exclusión por pasada dependería de qué faltó en cada brazo); el 19 y el 20 caen fuera de V1.
 
 ### 2026-10-22 ~04:45 UTC (S160 nocturna): verificador del censo del oráculo: números CONFIRMADOS; integrado a s159-pruebas
@@ -2150,7 +2150,7 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
 - Los archivos del verificador quedaron también sin seguimiento en `C:\vrp-trabajo\s159-pruebas` (worktree de la
   sesión S160); avisado a esa sesión, sin git ahí.
 
-### 2026-10-22 ~03:28 UTC (S160 nocturna, ÚNICA dueña del loop; Nicolás duerme)
+### 2026-10-22 ~03:28 UTC (S160 nocturna, ÚNICA dueña del loop)
 - Toma del loop tras el cierre de S159 (`0be01b35a`). Hora del servidor 03:27 UTC al abrir. Comprobado contra GitHub:
   #889 y #890 en borrador, CLEAN; #891 listo, CLEAN, Tests verde (run 39715954605); la rama `s159-cese-snpp` no
   existe en el remoto (el agente trabaja en `C:\vrp-trabajo\s159-instrumentos`, sin commit). Nada nuevo subido en
@@ -2188,7 +2188,7 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   workflows, Mirova-v1#19), no de MIROVA; las 39 reescrituras del OCR son correcciones MANUALES documentadas de Nicolás
   (15-jun y 4-ago) que dejaron 0 contradicciones con la tabla; el veredicto de K no cambia (referencia congelada por hash).
   Riesgo latente: `scripts/clase_mirova.py:65-75` cuenta como protegida una alerta OCR aunque la tabla diga FALSO_POSITIVO.
-  Nicolás: «solo latest.php es lo mas creible»; auditoría de Mirova-v1 en sesión aparte (`audit-mirova-v1`, copia parcial
+  Decisión de Nicolás: latest.php es la fuente más creíble; auditoría de Mirova-v1 en sesión aparte (`audit-mirova-v1`, copia parcial
   en `D:\vrp-trabajo\mirova-v1`, sólo lectura).
 - **Cese de Suomi NPP** (`experiments/_s159/cese_snpp/`): el 2-nov el pipeline se apaga en SILENCIO (CMR devuelve [],
   `fetch.py:1085-1088` sigue sin registrar falla, «Cobertura: completa», código 0; simulado sin red). Ninguna vigilancia
@@ -2224,7 +2224,7 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   autonomía oficial, tabla única de modelo y esfuerzo, bloque del verificador), reglas nuevas. Informe de integración en
   `experiments/_s159/guia_auditorias/C_INTEGRACION.md` (`e32b58265`), con cambios propuestos al preámbulo de VRP (P1 a P8,
   ruta `_s134_audit` vencida): van en un PR del repo, con el sí de Nicolás.
-- Orden acordado con Nicolás («me parece ese orden»): guía primero, después diseño de la auditoría S160 con la guía nueva.
+- Orden acordado con Nicolás: guía primero, después diseño de la auditoría S160 con la guía nueva.
   Diseño encargado (borrador `docs/PLAN_AUDITORIA_S160.md` en `s159-pruebas`); se presenta antes de lanzar nada.
 
 ### 2026-10-21 (S159, dueña del loop): ⚠ Suomi NPP cesa el 2026-11-02; bibliografía entregada
@@ -2274,8 +2274,8 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   Guías del workspace versionadas en el repo privado nuevo `MendozaVolcanic/workspace-guias` (línea base `59f1817`).
 
 ### 2026-10-21 (S159, dueña del loop): ola 2b, ocho frentes en paralelo (sí de Nicolás al paquete)
-- Nicolás pidió vías nuevas y aprobó el paquete («si continua con el paquete que dices, todo lo que se pueda en
-  paralelo»). Lanzados, sin worktrees nuevos (carpetas en `s159-pruebas` salvo el 6, en `C:\vrp-trabajo\s159-n` rama
+- Encargo: buscar vías nuevas; Nicolás aprobó el paquete, con todo lo posible en
+  paralelo. Lanzados, sin worktrees nuevos (carpetas en `s159-pruebas` salvo el 6, en `C:\vrp-trabajo\s159-n` rama
   `s159-portes`): (1) **gemelo de D25**: ¿K y K' corren en el mismo job y su ruido de P2 es cero por construcción?, sin
   abrir el brazo D; (2) **negativo limpio con cráter**: exigir que el gránulo que listó MIROVA tenga el cráter y
   recalcular la línea base de K, el +12 de F y el oráculo; (3) **estabilidad de la referencia**: cuántas filas pasadas
@@ -2421,7 +2421,7 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   para la adenda en el PR. Verificador limpio corriendo. No se tocó ningún brazo del A/B.
 - **`vigilar-osf-mirova.yml` arreglado** en la rama de #888 (`7a8f9fe61`): las condiciones `if:` usaban comillas dobles
   y GitHub rechazaba el archivo; el push siguiente sólo disparó Tests.
-- Lanzados sin crear worktrees (Nicolás pidió cuidar el espacio): **Chillán MODIS** (por qué el primer pase no ve las
+- Lanzados sin crear worktrees (para cuidar el espacio en disco): **Chillán MODIS** (por qué el primer pase no ve las
   dos protegidas del #864; worktree de M reusado en la rama `s159-chillan`), **pareo MODIS en el borde del gránulo**
   (`experiments/_s159/pareo_modis/`, local) y **diseño del pre-registro de MxD03**
   (`experiments/_s159/mxd03_prereg/`, sin despachar). N sigue corriendo.
@@ -2459,7 +2459,7 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
 - **D-28**: Nicolás eligió la opción (b) para el placebo de M. Adenda `ADENDA_PLACEBO.md` en `s159-evaluador-d25`
   (`2629f5a16`), escrita antes de leer V1, V2a y V2b. Un agente la implementa en `evaluar_d25.py` (TDD, mutaciones,
   sin tocar los brazos del A/B); falta después el verificador con contexto limpio antes del tag de lectura.
-- **#889**: Nicolás dijo que lo mergea él. Al anotar esto sigue abierto y en borrador.
+- **#889**: lo mergea Nicolás (decisión suya). Al anotar esto sigue abierto y en borrador.
 - **Ola 2**: N en `C:\vrp-trabajo\s159-n` (rama `s159-n`, disparo por `s159-n-disparo`) y M en `C:\vrp-trabajo\s159-m`
   (rama `s159-m`, disparo por `s159-m-disparo`), los dos cortados de `origin/s159-pruebas` (`dc8b51832`), cada uno con
   pre-registro propio antes de despachar. La relectura de D25 espera la decisión de los días sin CMR (decisión 3 del
@@ -2479,14 +2479,14 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   posición dentro del gránulo** (P3: ±2 líneas en los extremos); (5) toda evaluación contra el OSF 2025 empieza el
   2025-02-15 (COB H1: 357 de las 411 «sin record» son anteriores a nuestra serie); (6) CMR no sirve Chile del 17 al
   20 de octubre (COB H2): ninguna ventana los incluye sin declararlo.
-- Lista viva de lo que podríamos hacer mejor que MIROVA: `docs/BEYOND_MIROVA_EXTENSIONS.md` §12 (pedido de Nicolás).
+- Lista viva de lo que podríamos hacer mejor que MIROVA: `docs/BEYOND_MIROVA_EXTENSIONS.md` §12.
 
 ### 2026-10-21 18:14 UTC (S158 «retomar», dueña del loop): bloque R2 incorporado; ola 1 de S159 corriendo
 - La segunda ronda cerró en el PR borrador #888 (checks verdes; ningún hallazgo refutado por sus verificadores). Su
   bloque `tasks/LOOP_BLOQUE_S158_R2.md` quedó copiado al §4 («Bloque S158 R2 y plan S159»); la sesión de la segunda
   ronda lo borra de su rama.
-- Plan S159 aprobado por Nicolás (texto: «Apruebo el plan completo, instala GNU Octave 11.3 con winget para O1, tope de
-  400 pasadas en el primer lote de N. Lanza la primera ola.»). Octave 11.3 instalado. Dos worktrees en C:
+- Plan S159 aprobado completo por Nicolás: instalar GNU Octave 11.3 con winget para O1, tope de
+  400 pasadas en el primer lote de N y lanzar la primera ola. Octave 11.3 instalado. Dos worktrees en C:
   (`C:\vrp-trabajo\s159-pruebas`, rama `s159-pruebas`; `C:\vrp-trabajo\s159-instrumentos`, rama `s159-instrumentos`).
 - Ola 1: P1 y P2 terminados y commiteados; P3, GEO, COB, IA y O1 corriendo como subagentes. Nada despachado en
   Actions todavía; nada tocado en `pipeline/`, `data/` ni `frontend/`.
@@ -2496,8 +2496,8 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   `D:\vrp-trabajo\temporales\s158\` (`relleno.log`, `d25.log`, `control_nrt.log`): relleno líneas 5 a 10 en serie
   (el 4.º, 39533674886, terminó `success`; el 5.º, PCC 2026-04-25, = run 39534689286); V2a y V2b de D25 desde el tag
   `s157-d25-k-codigo` (= `66961f65`, igual al de V1) con 0 A/B vivos; control del NRT a las 09:35 UTC.
-- **Aprobación de Nicolás, en esta sesión y textual**: «En las decisiones que te listó estoy de acuerdo con todas sus
-  recomendaciones, incluida responder #864 dejando lo de Chillán a la espera de D25.» Cubre la tabla b de
+- **Aprobación de Nicolás, en esta sesión**: todas las recomendaciones de las decisiones listadas, incluida responder
+  #864 dejando lo de Chillán a la espera de D25. Cubre la tabla b de
   `tasks/BLOQUE_ARRANQUE_S158.md`: (1) las ~64 `nrt` sin estándar se procesan desde el NRT con K; (2) mergear #878;
   (3) la λ de B22 se enciende junto con el reproceso que traiga D25; (4) mergear #869, #879 y #881, y #880 cuando
   mida el 18-oct; (5) implementar la lista de corridas juzgadas del watchdog (#876); (6) #813 postergado hasta D25;
@@ -2519,9 +2519,9 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   exime sólo terminadas y sólo ese intento; entrada incompleta invalida la lista y deja el job en rojo. 41 de 41
   locales, dos mutaciones atrapadas por aserción. Merge cuando el CI dé conclusión (enmienda A39).
 - Relleno: 5.º (39534689286, PCC 2026-04-25) `success`; 6.º = 39535573533 (Copahue 2026-07-02).
-- **Nicolás, textual**: «has todo lo que recomiendes para que avancemos mas rapido». Aplicado: (1) las ~64 `nrt`
+- **Nicolás aprobó todo lo recomendado** para avanzar más rápido. Aplicado: (1) las ~64 `nrt`
   sin estándar **quedan en C0 con su marca** y se vuelve a consultar CMR antes de aplicar el reemplazo; Auto-fix
-  activo en #882. **El reemplazo en producción (1.24 d) NO se aplica con este mensaje**: A45 pide un sí puntual
+  activo en #882. **El reemplazo en producción (1.24 d) NO se aplica con esta aprobación**: A45 pide un sí puntual
   sobre ese paso, con tag y ensayo a la vista; se le pide cuando esté listo.
 - 1.24 b adelantado: `experiments/_s158_reemplazo/ensayo_11.py` (copia del de S157 con Chillán y selección por
   argumento), rama `s158-reemplazo-ensayo` (worktree `D:\vrp-trabajo\temporales\s158_reemplazo`). Avance sólo
@@ -2549,8 +2549,8 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
 - H3 (informativo, para el sí del reemplazo): lo publicado en la ventana baja de 25.202 a 9.120 pasadas (Villarrica
   2.761 a 86, Llaima 2.133 a 17); protegidas de MIROVA cubiertas suben de 243 a 288 de 379, se pierden 3 pasadas y
   0 noches.
-- **Decisiones de Nicolás, textuales (AskUserQuestion, ~10:25 UTC)**: residuos C0 = «Sacarlas a un archivo aparte
-  (Recommended)»; reemplazo = «Sí, aplícalo (Recommended)» (pregunta: aplicar el reemplazo de los 11 con tag
+- **Decisiones de Nicolás (~10:25 UTC)**: residuos C0 = sacarlas a un archivo aparte
+  (opción recomendada); reemplazo = aplicarlo (opción recomendada; pregunta: aplicar el reemplazo de los 11 con tag
   defensivo, frontera al 2025-02-15, pruebas, `verificar_ventana.py`, un solo commit entre dos NRT).
 - El PC estuvo suspendido de ~03:40 a ~09:10: el control del NRT no escribió; contado a mano: **33** `NRT update`
   de 02:00 a 09:30 del 21-oct contra **24** del 20-oct; NRT verde 8 de 8. **Control PASA.**
@@ -2575,7 +2575,7 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   11:10 generó conflicto: los 11 JSON se tomaron de main y el reemplazo se reaplicó (`cdbf7478`); 24 pruebas clave
   verdes. Falta el CI y el merge.
 - **1.24 d HECHO: #883 MERGEADO** (squash `8471add4`, 2026-10-21 11:48:37 UTC; el 502 de la API llegó después del
-  merge, comprobado en el estado del PR). CI `pytest` verde sobre `615f26fd`. Auto-merge: Nicolás dijo sí, pero el
+  merge, comprobado en el estado del PR). CI `pytest` verde sobre `615f26fd`. Auto-merge: aprobado por Nicolás, pero el
   repo exige reglas de protección en `main` para usarlo y esas reglas bloquearían los push directos del NRT; el ajuste
   `allow_auto_merge` se habilitó y se volvió a `false` sin efecto. Verificación: `verificar_ventana.py
   --desde 2025-02-15 --hasta 2026-09-17 --corte 2026-10-18T09:57:30Z --tag pre-s158-reemplazo-k`: **68.072 de 68.072
@@ -2671,7 +2671,7 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   MODIS). Sin verificar: mecanismo en MIROVA, K, `f5_core_vrp_mw`, y MODIS (el filtro 3 a 9 UTC de S130 bota Terra).
 
 ### 2026-10-20 ~23:30 UTC (S157): #865 CERRADO sin cambiar K
-- Nicolás: «Sí: cierra #865 sin cambiar K, con el mecanismo y el costo documentados (#881).» Cerrado con comentario
+- Decisión de Nicolás: cerrar #865 sin cambiar K, con el mecanismo y el costo documentados (#881). Cerrado con comentario
   (mecanismo, clase 1 de 155, costo de `min` en VIIRS 750 +314 negativos limpios). #881 queda en borrador.
 - Pendiente menor: `sombra_pasadas_juzgadas.json` registra PCC como «no revertir, investigar»; revisar si la
   vigilancia de la sombra necesita la marca de cerrado para no reabrir el issue de investigación.
@@ -2703,27 +2703,27 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
 - Proceso local esperando el NRT de las 01:10 UTC (primero con búsqueda por ventana en producción).
 
 ### 2026-10-20 ~23:00 UTC (S157): #871 mergeado; prueba corta del A/B de D25; tres investigaciones en paralelo
-- Nicolás: «Sí: despacha D25 tal cual. Mergea #871 cuando quede verde sobre main y sigue con el orden: prueba corta
-  del A/B, NRT de las 01:10, relleno de las 31 y despacho de D25 desde tag.»
+- Decisión de Nicolás: despachar D25 tal cual, mergear #871 cuando quede verde sobre main y seguir con el orden: prueba
+  corta del A/B, NRT de las 01:10, relleno de las 31 y despacho de D25 desde tag.
 - #871: merge de `origin/main` en la rama (choque en `reproc-s146-ab-sin-test1.yml`: se dejó la estructura de brazos
   juntos de #877 y se llevaron los flags de D25 a su línea `FLAGS_BRAZO`), 64 pruebas del workflow y perfiles en
   verde, CI verde, CLEAN; **mergeado `49c70c99`**.
 - Prueba corta del A/B nuevo: run **39510227734** (Chillán 2026-10-17..18, brazos control, gemelo y D25, desde
   `main`). Primera corrida de punta a punta del workflow reestructurado.
 - Tres subagentes de sólo lectura en D:: saturación de VIIRS y MODIS en las pasadas oblicuas de Chillán (separa
-  saturación de D17; a lo más 2 jobs), efecto del lado del barrido contra MIROVA (pregunta de Nicolás; sin Actions)
+  saturación de D17; a lo más 2 jobs), efecto del lado del barrido contra MIROVA (sin Actions)
   y el caso PCC de #865 (traza por etapa y si es una clase).
 
 ### 2026-10-20 ~22:45 UTC (S157): adenda de D25 sellada (D-27) y #877 mergeado
-- Nicolás: «Sello la adenda de calibración de D25 con el nulo simétrico y la opción A (mejora en al menos dos
-  volcanes). Y mergea #877 con modo estricto en los reprocesos y sin modo estricto en el NRT.»
+- Nicolás selló la adenda de calibración de D25 con el nulo simétrico y la opción A (mejora en al menos dos
+  volcanes) y aprobó mergear #877 con modo estricto en los reprocesos y sin modo estricto en el NRT.
 - **D-27**: sello registrado en `ADENDA_CALIBRACION.md` sobre `0a91eb634` (rama `s157-prereg-d25`, `e3d88fd2`). Con
   D-26 el candado de D25 queda completo; falta mergear #871 y despachar desde tag.
 - **#877 mergeado** (`54a085ed`) tras comprobar CLEAN, CI verde y tag `pre-s157-busqueda-ventana`; `Tests` verde
   sobre `main`. Modo estricto: `--estricto-cobertura` en `reproc-chunked.yml` (2) y en el A/B; `nrt.yml` sin él (0).
   Merge a las 22:30 UTC, fuera de la ventana del NRT (01:10 a 12:10 UTC). **Vigilar el primer NRT de las 01:10 UTC**
   con el código nuevo (búsqueda por ventana en producción).
-- Nicolás preguntó si hacen falta tantos días de reproceso para las pruebas (respuesta en el chat).
+- Pregunta: ¿hacen falta tantos días de reproceso para las pruebas? (respondida).
 
 ### 2026-10-20 ~18:50 UTC (S157): Chillán completo; PR #878 con el JSON rearmado
 - Tercera pasada (run 39467050396): 13 de 13 verdes. Con las dos pasadas de relleno (44 trozos): 478 records
@@ -2736,9 +2736,9 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   ~64 `nrt` sin estándar, y el ensayo de Chillán más el reemplazo de los 11 juntos entre corridas del NRT.
 
 ### 2026-10-20 ~18:30 UTC (S157): sello de D25 registrado aquí; la calibración de M necesita una adenda sellada
-- La sesión de D25 no pudo registrar el «Apruebo» (el control de permisos no acepta una aprobación reenviada). Se
+- La sesión de D25 no pudo registrar la aprobación de Nicolás (el control de permisos no acepta una aprobación reenviada). Se
   registró desde esta sesión en `PREREGISTRO.md` (rama `s157-prereg-d25`, `365d543e`) sobre `9ff738f3d`, el commit
-  cuyo resumen vio Nicolás (el pre-registro no cambió desde ahí). Cita textual y las tres decisiones del §8.
+  cuyo resumen vio Nicolás (el pre-registro no cambió desde ahí). Aprobación y las tres decisiones del §8.
 - Candado armado (`0a91eb634`, CI verde): `evaluar_d25.py`, 27 de 27 pruebas, 22 de 23 mutaciones (la que sobrevive,
   `calib_por_par`, declarada); verificador del evaluador PARCIAL, 7 arreglos.
 - **No se despacha**: con la calibración de M escrita, 5 de 8 estratos que deciden quedan indecidibles con K y el
@@ -2785,8 +2785,8 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   el NRT y los reprocesos degradan sin avisar con cada inestabilidad de CMR.
 
 ### 2026-10-20 ~14:45 UTC (S157): aprobada la aceleración (búsqueda por ventana y brazos en un mismo job)
-- Nicolás: «Sí: parte por buscar una vez por ventana y procesar todos los brazos en el mismo job, con medición antes,
-  tag defensivo y verificador. El merge de fetch.py me lo traes para el sí.»
+- Nicolás aprobó partir por buscar una vez por ventana y procesar todos los brazos en el mismo job, con medición antes,
+  tag defensivo y verificador; el merge de `fetch.py` espera su sí.
 - Subagente de esta sesión en `D:\vrp-trabajo\s157-busqueda-ventana` (rama `s157-busqueda-ventana`): medición
   primero (atribuir los ~51 min sin marcador; se detiene si el ahorro no está), plan, tag
   `pre-s157-busqueda-ventana`, TDD, validación en Actions con identidad de records contra el tag (sólo sin
@@ -2795,7 +2795,7 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   rinde. Si no llega, se despacha igual con el workflow de hoy.
 
 ### 2026-10-20 ~14:30 UTC (S157): #874 y #875 mergeados; D25 SELLADO; segunda pasada de Chillán corriendo
-- Nicolás: «Apruebo» (a mergear #874 y #875 y a sellar D25 con las tres recomendaciones). #874 `b249b1b9`, #875
+- Nicolás aprobó mergear #874 y #875 y sellar D25 con las tres recomendaciones. #874 `b249b1b9`, #875
   `3868c5db`; `Tests` verde sobre `3868c5db` (el de `b249b1b9` quedó cancelado por el siguiente, que lo contiene).
 - **D-26 SELLADA (D25 sobre K, #871)**: VIIRS 375 con cenit sobre 40° sólo bloquea; ventana de vecinos 7x7 sola;
   MODIS fuera de este A/B (escribir D25 en MODIS se decide aparte). La sesión del pre-registro registra el sello con
@@ -2834,7 +2834,7 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   `main` o anotar la rama en la marca.
 
 ### 2026-10-20 12:30 UTC (S157): NRT vacío mientras CMR cae (se recupera solo); #870 cerrado; 1.34 y 1.35 lanzadas
-- Nicolás: «continúa acá» (seguir en esta sesión, no abrir otras).
+- Decisión de Nicolás: seguir en esta sesión, sin abrir otras.
 - NRT: runs `success` a las 09:10, 10:10, 11:10 y 12:10 UTC sin un solo commit de datos (último, 07:50). El
   healthcheck mira 48 h, así que no avisa. **No se pierde nada**: `scripts/run_pipeline.py:384`
   (`default_date_window`, 7 días hacia atrás) reprocesa la semana en cada corrida y recupera las pasadas cuando CMR
@@ -2857,7 +2857,7 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   de los artefactos, así que no cambia el método.
 
 ### 2026-10-20 ~11:40 UTC (S157): #872 mergeado con el flag apagado (sí de Nicolás)
-- Nicolás: «Sí: mergea #872 con el flag apagado. El encendido lo decido después.» Squash `5fd2ac2e` por la API, tras
+- Nicolás aprobó mergear #872 con el flag apagado; el encendido lo decide después. Squash `5fd2ac2e` por la API, tras
   comprobar CLEAN, CI verde y `enable_modis_mir_lambda_por_banda: false` en la rama. Tag defensivo
   `pre-s157-lambda-b22` (`f101d730`) ya estaba puesto por la sesión.
 - Verificado sobre `5fd2ac2e`: `VRP_PROFILE=mirova_equivalent python -c "import pipeline.profile as p; ..."` da
@@ -2878,7 +2878,7 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
 - CMR: HTTP 500 en cada prueba desde las 08:10 hasta las 11:02 UTC (más de 3 h).
 
 ### 2026-10-20 ~09:15 UTC (S157): #866 y #868 mergeados con el sí de Nicolás; tres sesiones nuevas corriendo
-- Nicolás: «Sí: mergea #866 y #868 y arranca las tres tarjetas». Merges squash por la API (el clasificador los había
+- Nicolás aprobó mergear #866 y #868 y arrancar las tres tarjetas. Merges squash por la API (el clasificador los había
   negado sin su sí): #866 `8c94c847` (ensayo del reemplazo, sólo `experiments/`), #868 `f101d730` (propagación de
   K, A113). CI `Tests` verde sobre `f101d730` (el de `8c94c847` quedó cancelado por el siguiente, que lo contiene);
   Pages verde y R8: el `index.html` publicado trae la marca S157 del modal.
@@ -2947,8 +2947,8 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
 - Disco: C: 27 GB, D: 18 GB (worktrees de 1,1 GB cada uno).
 
 ### 2026-10-20 ~03:45 UTC (S157, dueña del loop): cuatro sesiones paralelas en D:, el loop sigue sin pedir permiso
-- Nicolás: «todo lo que recomiendes y puedes, usa el disco D para que C no colapse, el loop debe continuar, no me pidas
-  permiso». Límite que se mantiene: nada se ADOPTA en producción sin su sello (A45); todo lo demás avanza solo.
+- Decisión de Nicolás: avanzar con todo lo recomendado y posible, usar el disco D para que C no colapse, y el loop
+  sigue sin pedir permiso. Límite que se mantiene: nada se ADOPTA en producción sin su sello (A45); todo lo demás avanza solo.
 - Sesiones lanzadas, cada una en su propio worktree en `D:\vrp-trabajo\s157-*`, sin tocar esta bitácora ni despachar
   workflows (salvo el CI de su PR): ensayo del reemplazo con K para los 10 volcanes completos (1.24 b y c, PR borrador,
   sin aplicar); magnitud de Chillán pasada por pasada (1.33 a y b, sólo lectura, recomienda D25 o D17 para 1.29);
@@ -2964,7 +2964,7 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   NevadosDeChillan** (el bloque S157 decía 3). Por el tope de 170 min del paso: 5, 6, **7, 11 y 12**; por el runner: 9.
   El merge del run sí corrió y dejó `data/_s154_reproc_k_historico/NevadosDeChillan.json` con los 10 trozos buenos
   (3.637 records; faltan 2025-07-13..10-31, 2025-12-08..2026-01-13 y 2026-02-20..05-04).
-- Nicolás: «parte en dos los trozos 5, 6, 7, 11 y 12 sobre el commit 3695f675 y relanza el 9 tal cual».
+- Encargo: partir en dos los trozos 5, 6, 7, 11 y 12 sobre el commit `3695f675` y relanzar el 9 tal cual.
 - **Hallazgo que cambia el cómo**: `scripts/merge_chunk_stores.py` escribe `--out` SÓLO con los trozos de su corrida
   (no lee el archivo existente). Un run nuevo deja el JSON de Chillán con únicamente sus ventanas. `gh run rerun` no
   sirve para partir trozos, y despachar desde un tag en `3695f675` haría lo mismo con un checkout donde el archivo ni
@@ -3005,7 +3005,7 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
 - Auditoría espacial A61 del caso PCC: MISMO OBJETO que MIROVA, firmeza alta (ancla y centro de la grilla de MIROVA a
   7,56 km; 216 pasadas de control). Verificador 1: candidata reproducida con instrumento propio, cabecera de NOAA-21
   VIIRS 750 confirmada; las 61 protegidas «vistas» eran todas anteriores a la adopción.
-- **Decisión de Nicolás**: «lo que recomiendes» ante la recomendación B: no revertir; unidad = pasada; la vigilancia
+- **Decisión de Nicolás**: aprobó la recomendación B: no revertir; unidad = pasada; la vigilancia
   cuenta desde la adopción (09:57:30); lo anterior es retrospectivo y va a investigación con issue a mano. Escrita al
   inicio del paso 9 de `REGLA_ADOPCION.md` (rama `s156-vigilancia-sombra`), diciendo que se decidió viendo el caso.
 - Verificador 2: 12 de 13 mutaciones nuevas sobrevivían (la peor, parear sin sensor, borraba el caso PCC); sombra
@@ -3036,7 +3036,7 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   verificador limpio del código.
 
 ### 2026-10-19 12:22 UTC (vuelta 223, S156): arreglos 2 y 3 de AUDIT_S155 mergeados (#862) antes del auto-audit del lunes
-- Con el sí de Nicolás («parte por los arreglos 2 y 3 de AUDIT_S155 antes del auto-audit del lunes»). PR #862, squash
+- Con el sí de Nicolás a partir por los arreglos 2 y 3 de AUDIT_S155 antes del auto-audit del lunes. PR #862, squash
   `484d037d`, CI verde sobre `ca3ee1eb`. Sin tocar `pipeline/`.
 - El auto-audit evalúa cada noche sólo con records de su detector (frontera leída de `frontend/cambio_detector.js`),
   juzga sólo el vigente (K), D-9 SN decide, magnitud publicada por volcán y sensor, falsas por detector y cenit, y lista
@@ -3054,8 +3054,8 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   sobre cerrar #779. Worktrees `D:\vrp-trabajo\worktrees\s156-autoaudit` y `s156-verif` siguen en disco.
 
 ### 2026-10-19 11:31 UTC (vuelta 222, S155): #860 y #861 mergeados, marca verificada en el tablero público; cierre
-- Con el sí de Nicolás («mergea #860 y #861 cuando el CI esté verde, verifica que el tablero público muestre la marca
-  nueva, y después corre /cierre»). #860: CI verde, squash `67122696` (el primer intento chocó con un commit del NRT,
+- Con el sí de Nicolás a mergear #860 y #861 con el CI verde, verificar que el tablero público muestre la marca
+  nueva y después correr /cierre. #860: CI verde, squash `67122696` (el primer intento chocó con un commit del NRT,
   reintentado); Pages `39244255528` success; en `diario.html` público Copahue muestra la línea «detector K» el 18-sep y
   el aviso nombra las dos fechas. #861: el primer CI falló por la guarda G6 (`docs/INDEX.md` tiene que listar la última
   auditoría); arreglado en la rama, CI verde, squash `dd1c0b7b`.
@@ -3068,8 +3068,8 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
 - Cinco auditores y cinco verificadores limpios entregaron. Consolidado en `docs/AUDIT_S155.md` (PR #861, sólo docs y
   `experiments/_s155_audit/`; 40 archivos de más de 1 MB fuera, listados en `EXCLUIDOS.md`).
 - Hallazgo central, por cuatro vías y tres verificadores: la frontera C0/K de los datos es la fecha de observación
-  2026-09-18, no el merge. Con el sí de Nicolás («cuando los verificadores confirmen... arregla la marca... y pásame el
-  PR»): #860 mueve la línea a esa fecha, el aviso dice las dos fechas y `tests/test_cambio_detector_frontera_s155.py`
+  2026-09-18, no el merge. Con el sí de Nicolás (arreglar la marca cuando los verificadores confirmen y presentarle el
+  PR): #860 mueve la línea a esa fecha, el aviso dice las dos fechas y `tests/test_cambio_detector_frontera_s155.py`
   mide la frontera contra los JSON (se pondrá roja cuando se aplique el histórico, 1.24). CI del PR verde; navegador
   local con las tres vistas; **sin mergear, espera respuesta de Nicolás**.
 - Gravedad 4 verificados (además del central): F3-02 el auto-audit registra 31,1 % de publicación en negativos de
@@ -3081,7 +3081,7 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
 - Worktrees de la auditoría borrados; quedan `s155-marca` y `s155-auditoria` hasta sus merges. Discos: C: 23 GB, D: 20 GB.
 
 ### 2026-10-19 10:39 UTC (vuelta 220, S155): auditoría post-K lanzada (bloque 1 del plan)
-- Pedido de Nicolás: aprovechar el paralelo. Cinco auditores Opus en segundo plano, uno por frente, cada uno en su
+- Encargo: aprovechar el paralelo. Cinco auditores Opus en segundo plano, uno por frente, cada uno en su
   worktree detached sobre `origin/main` `cb90031a` (`D:\vrp-trabajo\worktrees\s155-audit-f1` a `f5`, ~0,94 GB cada uno;
   D: 18 GB libres después de crearlos). Preámbulo canónico entero; sin commits, sin despachos, sin Earthdata local.
   Frentes: 1 propagación de K en docs y textos; 2 lo que ve el operador (tres vistas, predicados con node); 3
@@ -3092,7 +3092,7 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   `experiments/_s151_ab_diurno/verificador_candado_k_v3/` (commit `e2fff4a2`).
 
 ### 2026-10-19 ~10:30 UTC (vuelta 219, S155): #859 mergeado y tag de despacho puesto (sin despachar)
-- Con el sí de Nicolás («mergea el #859 cuando el CI termine en verde, y después pon el tag»): CI del PR `pytest`
+- Con el sí de Nicolás (mergear #859 con el CI en verde y después poner el tag): CI del PR `pytest`
   SUCCESS sobre `5674eab7`; squash por API, `main` en `e66b402c`. Diff de `main` contra la rama vacío en
   `experiments/_s151_ab_diurno/` y `pipeline/`.
 - Tag anotado `s154-diurno-k-codigo` en el remoto. **Para `--sha-codigo`: `e66b402c70b1c97cb8164bc05e33a70d63501c9d`**
@@ -3177,7 +3177,7 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
 - **Antes de despachar el A/B diurno sobre K faltan:** (a) segunda vuelta de verificador limpio sobre el candado ya
   mergeado; (b) que termine el histórico 1.24 (88 de 176 trozos a las 01:23); (c) tag de despacho y `--sha-codigo` con
   `git rev-parse <tag>^{commit}` (H-5).
-- Nicolás: «continúa con lo que recomiendes» sobre la propuesta de memoria y metodología: índice por síntoma (1.34),
+- Nicolás aprobó lo recomendado en la propuesta de memoria y metodología: índice por síntoma (1.34),
   estratificación automática (1.35), D17 antes que D25 (1.36, luego 1.29); adelgazar el CLAUDE.md del proyecto en el
   próximo `/cierre`. Memoria nueva: `feedback_s154_estratificar_por_cenit`.
 
@@ -3201,9 +3201,9 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   750 de las 06:48, y pre-registro de D25 sobre K con Chillán como caso.
 
 ### 2026-10-19 ~00:30 UTC (vueltas 209-210, S154): D-25 SELLADA; candado implementado (#858), en verificación
-- **Nicolás selló la adenda** (D-25): «Sello la adenda del A/B diurno sobre K (D-25) con las dos opciones
-  recomendadas: cola exacta del nulo en G1 y, si G1 cumple sin W2 y falla con W2, decido yo con M4. Implementa H2a, H2b
-  y la cola exacta con sus pruebas y verificador antes de despachar.» Registrado en la adenda; #857 mergeado
+- **Nicolás selló la adenda** del A/B diurno sobre K (D-25) con las dos opciones
+  recomendadas: cola exacta del nulo en G1 y, si G1 cumple sin W2 y falla con W2, decide Nicolás con M4. Se implementan
+  H2a, H2b y la cola exacta con sus pruebas y verificador antes de despachar. Registrado en la adenda; #857 mergeado
   (`34fedcd6`, CI del commit del sello esperado con conclusión antes del merge, A39).
 - #858 (rama `loop/diurno-k-candado`, CI verde, SIN mergear hasta el verificador): con `--base k`, G1 decide con
   P(nulo >= D) exacta (siempre informada), regla W2 de la §3.2, controles del nulo contra la regla exacta, H2a
@@ -3263,8 +3263,8 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   adenda del pre-registro para el sello de Nicolás.
 
 ### 2026-10-18 19:10 UTC (vuelta 201-202, S154): D-24 aprobada y aplicada (#853); arreglo A114 del evaluador en prueba
-- **Nicolás aprobó D-24** («sí a D-24: confírmalo en el navegador con el código real y, si se confirma, mergea el PR
-  del marcador con su prueba y R8»). Confirmación previa: vuelta 199. #853 (`c8fbe5b3`, squash 19:04:16 UTC):
+- **Nicolás aprobó D-24**: confirmar en el navegador con el código real y, si se confirma, mergear el PR
+  del marcador con su prueba y R8. Confirmación previa: vuelta 199. #853 (`c8fbe5b3`, squash 19:04:16 UTC):
   `pixelesDelMarcador(r, v)` en `frontend/index.html`, `ctx_cluster` sumado a las anclas honestas (`final_hotspot`
   primero = centroide del cúmulo en 247 de 247 records de la ventana), `anomaly_pixels` detrás. Prueba
   `tests/test_marcador_mapa_ctx_cluster_s154.py` (6 en node; fallaban las 6 antes; control sobre datos reales de
@@ -3344,8 +3344,8 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   Chaitén en los dos brazos, 2026-10-01 a 10-07, `--ref s151-diurno-codigo` (= `eb97779f`, el mismo commit de W6a): run
   39146249401. Intento 1 en `C:\Users\nmend\AppData\Local\Temp\claude\w6a_39090434307\i1\`.
 - Raíces de evaluación en `C:\Users\nmend\AppData\Local\Temp\claude\diurno_eval\` (una por media ventana): W2a = intento
-  2 entero (parejo por sí solo, opción (a) de D-16, que es la recomendación que Nicolás aprobó con «haz lo que
-  recomiendes» el 2026-10-17); W3a = intento 1 con el control de PCC de la unión; W5a = unión (logs del intento 1,
+  2 entero (parejo por sí solo, opción (a) de D-16, que es la recomendación que Nicolás aprobó
+  el 2026-10-17); W3a = intento 1 con el control de PCC de la unión; W5a = unión (logs del intento 1,
   mismo commit); W2b, W3b, W4a, W4b, W5b, W6b = artefacto `todo`. `contar_pasadas_noche.py`: las 9 PAREJAS (0 faltan,
   0 sobran) y con el día como se espera.
 - **1.26:** verificador limpio de `experiments/_s153_localizacion/` lanzado (agente en segundo plano; escribe en
@@ -3372,10 +3372,10 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   el aviso se ve en el tablero público, consola sin errores.
 - Tag de datos `pre-s154-reproc-k-datos` (`34cea39e`). Reproceso con K de la ventana por defecto del tablero:
   `backfill-tier-a.yml`, 2026-09-18 a 2026-10-18, overwrite=true, run 39117638055 (despachado con `push-main` libre).
-- Histórico (D-23, pedido por Nicolás): pendiente de elegir la vía (ver la respuesta de S154).
+- Histórico (D-23): pendiente de elegir la vía (ver la respuesta de S154).
 - W6a terminado (23 de 23 jobs, sin evaluar); W6b corriendo.
 
-### 2026-10-18 06:07 UTC (vuelta 194): CIERRE de S153 (pedido de Nicolás); bloque de arranque S154
+### 2026-10-18 06:07 UTC (vuelta 194): CIERRE de S153; bloque de arranque S154
 - `tasks/BLOQUE_ARRANQUE_S154.md`. Loop detenido. Se fijó con trabajo en curso: diurno W6a (run 39090434307, 12 de 22)
   y W6b (run 39097155412, pendiente). Sin agentes vivos. #850 (adopción de K) abierto, CI verde, espera el sí de
   Nicolás. Memoria: `project_s153_estado`, `feedback_s153_una_sesion_duena_del_loop`,
@@ -3460,7 +3460,7 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
 - **Salvedades escritas (la regla pide explicarlas):** (a) el primer candidato del caso 3 (Láscar 06-02 05:42) y
   NOAA-21 06-03 06:12 tienen TIF que no es de su pasada (foco a 17,5 y 22 km, BT 8 y 28 K distinta): SIN IMAGEN, se
   eligió otro DESPUÉS de verlo, y se informa; (b) caso 4 MODIS Láscar 05-10: K publica a 1,34 km del foco, celda
-  vecina, del tamaño del corrimiento de geolocalización MODIS (#828): COINCIDE con salvedad, a juicio de Nicolás;
+  vecina, del tamaño del corrimiento de geolocalización MODIS (#828): COINCIDE con salvedad (clasificación de Nicolás);
   (c) en 4 de los 5 la imagen sale del mismo gránulo que nuestro detector (A109): no es independiente.
 - Con esto quedan hechos los controles §4.1 a §4.5. Falta: arreglo de los 22 tests (agente en curso), pre-mortem y PR.
 
@@ -3590,7 +3590,7 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   «2 a 3 km» es CONFIRMADO para el centroide del cúmulo pero no para lo que ve el operador (para `test1_roi` el
   marcador va al cráter). «Viene del Test 1» y «mismo mecanismo» quedan PARCIALES; Lastarria SIN DATO. Texto
   original conservado por historia:
-- **Localización (pedido de Nicolás), POR VERIFICAR** (`experiments/_s153_localizacion/`): en producción, casi todo lo
+- **Localización, POR VERIFICAR** (`experiments/_s153_localizacion/`): en producción, casi todo lo
   que VIIRS 375 publica viene del Test 1 y su cúmulo cae a 2 a 3 km del cráter, en el borde del disco de 3 km
   (Villarrica 2,73 km, Llaima 2,75, Copahue 2,71; Láscar 0,37). Con K, sobre V1, las mismas publicaciones se juntan en
   el cráter: Villarrica 0,18 km (100 % bajo 1 km), Tupungatito 0,20 (95 %), Chaitén 0,20 (100 %), Planchón Peteroa 0,40
@@ -3620,14 +3620,14 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   faltante no era un gránulo pedido); vara 2D atada al ancla (0,145 km), así que el veredicto equivale a «MxD03 pone el
   píxel donde VIIRS ve el calor»; control Terra contra Aqua pasa. **Corrección al resumen de la vuelta 173:** «gana 9
   de 46, p 0,0952» mezcla dos conteos (el 9 es el total; bajo 35°, que decide, son 8). Decisión D-19 a la cola.
-- **Auditoría del tablero** (pedido de Nicolás, informe en `C:\Users\nmend\AppData\Local\Temp\claude\audit_tablero\`):
+- **Auditoría del tablero** (informe en `C:\Users\nmend\AppData\Local\Temp\claude\audit_tablero\`):
   un solo control de período (desplegable de `index.html`); el mapa del detalle no obedece sensores ni el criterio
   del gráfico (`frontend/index.html:2944`); rótulos de ventana falsos (`:2394`, tabla NRT, refresco, CSV). Propuesta B
   (selector por noche o rango con `frontend/periodo.js`, clic en barra, mapa con el criterio del gráfico) espera el sí
   de Nicolás.
 
 ### 2026-10-17 22:27 UTC (vuelta 173, S153): regla de adopción de K en PR #848; 1.23 completa y evaluada (POR VERIFICAR)
-- **Regla de adopción de K** (pedido de Nicolás: «continúa con lo que recomiendas», opción A): PR #848,
+- **Regla de adopción de K** (encargo: seguir con lo recomendado, opción A): PR #848,
   `experiments/_s151_prereg_fk_11/REGLA_ADOPCION.md`, abierto ANTES de evaluar V2 (la hora del PR es la prueba).
   Verificador limpio de la v1: APROBABLE CON ARREGLOS (`C:\Users\nmend\AppData\Local\Temp\claude\verif_regla_fk\`);
   la v2 aplica sus diez arreglos. Puntos que deciden: manda la más estricta entre la regla original y SN; tope de dos
@@ -3645,7 +3645,7 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
 - **#847:** con los arreglos del verificador V2 (`borde` sólo si el recorte cortó, `n_anomalous_pixels` > 100, y sólo
   con píxeles del VRP mínimo de la lista): tests 128 verdes; autoprueba 69 de 69; uniones reales de W2a, V1 y V2a y G3
   de W2 idénticos a los de antes (los 108 y 23 pares `borde` reales cumplen las dos condiciones). Mutaciones corriendo.
-- Pedido nuevo de Nicolás: selector de fechas en el tablero y auditoría de sus interacciones. Agente de auditoría
+- Encargo nuevo: selector de fechas en el tablero y auditoría de sus interacciones. Agente de auditoría
   (sólo lectura) lanzado.
 - Runs: W5a repetida pendiente; V2b repetida 6 en curso; W5b 8 de 22. Disco 8,3 GB (worktree nuevo de la regla).
 
@@ -4004,7 +4004,7 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   D-16 (a): el agente sigue con trabajo en segundo plano.
 
 ### 2026-10-17 12:43 UTC (vuelta 137): Nicolás aprueba todo; #840 mergeado, 1.21 y V2b despachadas, D-16 (a) en curso
-- Nicolás: «sí a todo» (las cuatro recomendaciones). Hecho:
+- Nicolás aprobó las cuatro recomendaciones. Hecho:
   - D-14: #840 mergeado (squash `e472c673`, CI verde en `2d9be9a9`). Tag `s151-1.21-probe` en `e472c673`.
     **Despachado el job suelto Láscar-2** (run 39033482528), para cronometrar; si termina bajo 70 min, los otros 11
     desde el MISMO tag (README de la 1.21, l. 396-404).
@@ -4071,7 +4071,7 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
 
 ### 2026-10-17 02:37 UTC (vuelta 131): espera
 - W3b 15 de 22 verdes; W4a pendiente; V1 intento 3 35 de 44. NRT verde 02:20. Disco 8,5 GB. Las cuatro decisiones
-  (cron, D-14, D-15, D-16) explicadas a Nicolás en la conversación; sin respuesta todavía.
+  (cron, D-14, D-15, D-16) explicadas a Nicolás; sin respuesta todavía.
 
 ### 2026-10-17 01:46 UTC (vuelta 130): espera
 - W3b 9 de 22 verdes; W4a pendiente; V1 intento 3 31 de 44. NRT verde 01:16. Disco 8,8 GB estable (monitor
@@ -4245,9 +4245,8 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
 - `df -h /c`: 18 GB a las 15:11, 9,1 GB a las 15:44, 8,9 GB a las 15:47 y 9,6 GB a las 15:50: no baja de forma
   continua. La parada (§1.5) es 3 GB. `AppData/Local/Temp` suma 1,6 GB; el worktree del autor de la 1.21
   (`.claude/worktrees/agent-aa3ef748ab319056b`, limpio, HEAD `2d9be9a9` = remoto) 936 MB, no se pudo borrar todavía
-  (la sesión quedó con el cwd adentro). Proceso ajeno al loop corriendo desde las 15:30 UTC: `run_ciclo.py` de
-  `Empresas\Autoscan\autoscan-chile\ejecutar_ciclo.bat` (scraper con Playwright, otro proyecto de Nicolás); no se
-  toca. Búsqueda de archivos grandes recientes en curso.
+  (la sesión quedó con el cwd adentro). Proceso ajeno al loop corriendo desde las 15:30 UTC (scraper con Playwright de otro proyecto, fuera de VRP Chile);
+  no se toca. Búsqueda de archivos grandes recientes en curso.
 - Otra `workflow_dispatch` del NRT cancelada (15:00, run 38920346960, desplazada por la de las 15:30). D-13: V2a
   intento 2 19 de 22; W2a intento 2 2 verdes, 3 en curso, 17 en cola; V1 pendiente.
 
@@ -4339,7 +4338,7 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   (cúmulo dentro del inner en 89 % de los negativos limpios MODIS). Sin cronometrar: tiempo por job.
 - Verificador limpio lanzado (`C:\Users\nmend\AppData\Local\Temp\claude\verif_121\`). El sello espera su veredicto.
 
-### 2026-10-16 13:49 UTC (vuelta 106): informe del paper v2 entregado a Nicolás (punto 4 del pedido)
+### 2026-10-16 13:49 UTC (vuelta 106): informe del paper v2 entregado (punto 4 del encargo)
 - `experiments/_s152_paper_revision/INFORME_CAMBIOS_PAPER_v2.md` (con la v1 y el verificador al lado): 69 filas, 10
   FALSA (errores independientes), 19 REBAJADA, 13 DESACTUALIZADA, 13 FALTA, 14 SIN CAMBIO. Los 5 más graves: «no hay
   negativos» (V375 publica en 60,7 % de los negativos limpios por pasada y 79,8 % por noche antes de #535); MxD03 no
@@ -4721,7 +4720,7 @@ vuelta 85. Texto original:
   A/B en GitHub: F/K (V2a corriendo, repetición de V1 pendiente) y el diurno. W3 a W6 se despachan cuando W2 termine.
 
 ### 2026-10-16 04:20 UTC (vuelta 71): la distancia del OCR acierta el lado; trabajo en paralelo
-- Nicolás pidió avanzar en paralelo cuidando disco y procesos. Computador despierto mientras haya trabajo; disco
+- Encargo: avanzar en paralelo cuidando disco y procesos. Computador despierto mientras haya trabajo; disco
   21 GB. La sesión aparte para Mirova-v1 tareas 5 a 8 no arrancó: el worktree pedía 23,1 GB libres y había 21,8. La
   tarea corre como subagente de este hilo, en el worktree `Mirova-v1-distaprox` (no necesita uno nuevo).
 - Medición en sesión aparte (`experiments/_s151_distancia_ocr/cambian_lado/INFORME.md`, sólo lectura): si la referencia
@@ -4811,21 +4810,21 @@ vuelta 85. Texto original:
   del estudio, no para el port.** Antes de la tarea 2 hay que volver a correr el control con `dist_serie.py`
   (`experiments/_s151_distancia_ocr/scripts/control_dist.py` cambiando el import) y elegir un desempate con sentido
   físico (por ejemplo el centro de la meseta de empate), no el que dé menos diferencias.
-- Nicolás suspende el PC ahora. Próxima vuelta: ese re-control, y después la tarea 2.
+- PC suspendido a continuación. Próxima vuelta: ese re-control, y después la tarea 2.
 
 ### 2026-10-15 18:45 UTC (vuelta 63): plan de la distancia aproximada en Mirova-v1; estudio y verificador al repo
 - Paradas: NRT verde (14:40 UTC), disco 25 GB. F/K V1 intento 2 PENDIENTE detrás de V2a (38648773684, corriendo);
   W1 diurna intento 2 en curso.
 - Tarea: plan de implementación (`writing-plans`) en `tasks/PLAN_MIROVA_V1_DISTANCIA_APROX.md`, con los seis cambios
-  del verificador. No se implementa en esta vuelta porque Nicolás suspende el PC (~19:15 UTC). Decisión del plan:
+  del verificador. No se implementa en esta vuelta porque el PC se suspende (~19:15 UTC). Decisión del plan:
   **no re-archivar las `Dist.png` en Mirova-v1**, porque el poller de `mirova-tif-archive` ya las guarda desde el
-  05-09 con índice y md5, y se leen por raw sin clonar. Si Nicolás quiere una copia en Mirova-v1, se agrega una tarea.
+  05-09 con índice y md5, y se leen por raw sin clonar. Si se decide una copia en Mirova-v1, se agrega una tarea.
 - Estudio y verificador copiados del temporal a `experiments/_s151_distancia_ocr/` (informe, scripts y salidas de
   texto; sin los datos de 79 MB), para que no dependan de `AppData\Local\Temp`.
 - Próxima vuelta: ejecutar el plan, tarea 1 (`executing-plans`), en un worktree de `Mirova-v1-codigo` sobre
   `origin/main`.
 
-### 2026-10-15 18:10 UTC (vuelta 62): loop retomado tras el reinicio; dos jobs repetidos; Nicolás suspende el PC ~19:20 UTC
+### 2026-10-15 18:10 UTC (vuelta 62): loop retomado tras el reinicio; dos jobs repetidos; PC suspendido ~19:20 UTC
 - Paradas: NRT verde (14:40 UTC), disco 26 GB, sin alerta nueva (#779 sigue abierto; #824 es el watchdog, ver abajo).
 - F/K V1 (run 38639658446) TERMINÓ: 43 jobs verdes, falló Villarrica gemelo («el runner perdió comunicación con el
   servidor», 08:59 a 11:16 UTC) y por eso `recolectar` marca COBERTURA DESPAREJA (A108). Repetido con el mismo código
@@ -4862,7 +4861,7 @@ vuelta 85. Texto original:
   cambios (aprobado por Nicolás si el verificador salía bien), en PR con CI; y evaluar si la referencia unificada de
   VRP Chile debe dejar de usar la distancia OCR del 06-13 al 10-08 para summit/far (decisión para Nicolás).
 
-### 2026-10-15 ~17:30 UTC (vuelta 61): PAUSA pedida por Nicolás (reinicio por memoria)
+### 2026-10-15 ~17:30 UTC (vuelta 61): PAUSA (reinicio por memoria)
 - Hecho desde la vuelta 60: alertas diurnas de MIROVA en el tablero como soles (#831, ningún número publicado cambia);
   columnas UTC en el scraper (Mirova-v1#24, verificado tras la primera corrida: 42.755 filas, 15 columnas, LF, 114
   vacías esperadas; issue Mirova-v1#23 abierto sólo por el punto 4, cron de respaldo: falta saber qué servicio
@@ -4877,10 +4876,10 @@ vuelta 85. Texto original:
 - Pendientes con Nicolás: arreglo MxD03 en producción (A45, probe #828); D-10 en curso (W1 diurna run 38723828037);
   F/K V1 (run 38639658446) con un job fallido de Villarrica gemelo que hay que repetir al terminar; hito A119 de V31.1
   con fecha real 2026-10-15; implementar en Mirova-v1 la distancia aproximada (archivar `Dist.png`, columna
-  `Distancia_aprox_km` con rango) si el verificador la confirma (Nicolás ya dijo sí).
+  `Distancia_aprox_km` con rango) si el verificador la confirma (ya aprobado por Nicolás).
 
 ### 2026-10-15 13:46 UTC (vuelta 60): pasadas sin geometría publicadas (Mirova-v1#22, #830); auditoría de horas (#829)
-- A pedido de Nicolás: la pasada de Chillán 05:00 (22,13 MW V375, 14 MW V750) y otras 11 que el OCR rechazaba por
+- Por encargo: la pasada de Chillán 05:00 (22,13 MW V375, 14 MW V750) y otras 11 que el OCR rechazaba por
   V31 se guardan como `ALERTA_SIN_GEOMETRIA_OCR` (VRP de su celda, distancia vacía). Verificador limpio PARCIAL con
   arreglos aplicados: tipo propio, LF, hito A119, cita remapeada. Decisión conservadora mía: se publican en el
   tablero (✕ grande, «distancia desconocida») pero NO cuentan en la lectura A (estrato aparte; 440 protegidas
@@ -4901,11 +4900,11 @@ vuelta 85. Texto original:
 - #828 (resultado del probe MxD03) espera CI. NRT verde 08:52 UTC. Disco 21 GB. Decisiones pedidas a Nicolás: arreglo
   MxD03 (A45) y las dos partes del rechazo V31 de Mirova-v1.
 
-### 2026-10-15 ~13:00 UTC (vuelta 58): probe MxD03 PARCIAL verificado (#828); diagnóstico de Mirova-v1 a pedido de Nicolás
+### 2026-10-15 ~13:00 UTC (vuelta 58): probe MxD03 PARCIAL verificado (#828); diagnóstico de Mirova-v1
 - Probe contra MxD03: la grilla de 5 km coincide con MxD03 en el offset 2 en los dos ejes; nuestra posición MODIS se
   aparta 1,2 a 2,6 km donde importa. Arreglo de producción (leer MxD03) justificado; espera tag y sí (A45). La caja
   sigue vetada con premisa «en duda», a re-medir tras el arreglo.
-- Nicolás reportó un VRP de 22 MW de Chillán (VIIRS 375, 2026-10-15 05:00) que Mirova-v1 no registró. Causa: la tabla
+- Se observó un VRP de 22 MW de Chillán (VIIRS 375, 2026-10-15 05:00) que Mirova-v1 no registró. Causa: la tabla
   `latest.php` nunca lo publicó, y el OCR lo leyó pero lo rechazó por la regla V31 (Mirova-v1#20) porque la imagen de
   distancia era de la pasada de las 06:00. Una pasada que la tabla salta y no es la última se pierde siempre. El dato
   está en `ocr_rechazos_cabecera.csv` (13 filas; también la de VIIRS 750 de las 05:00 y la de ayer 18:42). Propuesto:
@@ -5011,7 +5010,7 @@ vuelta 85. Texto original:
   negativos el brazo a (canon) da 0,15 a 0,34 MW y el b casi siempre 0.
 - Agentes vivos: D-9 y D-10. A/B vivos: F/K y caja (tope 2).
 
-### 2026-10-15 03:50 UTC (vuelta 47): Nicolás aprueba las seis recomendaciones ("probar todas las opciones")
+### 2026-10-15 03:50 UTC (vuelta 47): Nicolás aprueba las seis recomendaciones, con todas las opciones a prueba
 - D-2: Mirova-v1#21 mergeado (`40ef1a45`; `scraper.py` y tests sin cambios en main desde la base). Falta ver la
   siguiente corrida verde del scraper.
 - D-3: #785 estaba 142 commits atrás; actualizado, CI re-corriendo; se mergea en verde y se comprueba que el NRT
@@ -5117,7 +5116,7 @@ vuelta 85. Texto original:
   Papers (renderizados): Campus 2022 dice que MIROVA SÍ procesa VIIRS de día (alertas 51 % noche, 20 % día);
   Coppola 2016a: falsas sobre todo diurnas y bajo 5 MW; Coppola 2026: umbral diurno de 50 MW en el archivo curado.
   El docstring de `store._reject_daytime` diría que VIIRS no tiene fuente diurna de MIROVA (falso). Recomendación
-  del agente: no abrir el día. Ojo: choca con el criterio de fidelidad que Nicolás pidió para D-6; va a él.
+  del agente: no abrir el día. Ojo: choca con el criterio de fidelidad encargado para D-6; va a Nicolás.
 - 1.14 (presupuesto de la magnitud) arrancado con un agente en `VRP-Chile-114`.
 - V1: 4 jobs verdes, 6 corriendo, 34 en espera.
 
@@ -5128,7 +5127,7 @@ vuelta 85. Texto original:
 - #809 (verificador PARCIAL): firme que MIROVA no elige el cráter y que vemos sus objetos lejanos (nulo de otras
   noches: 0,08 esperadas, 39 observadas); no demostrado "suma" contra "mayor" (p 0,005 a 0,12 sacando un caso);
   36 alertas con MIROVA en el cráter y nuestro píxel fuerte lejos sin explicar. Arreglos devueltos al agente.
-- TIF de MIROVA: Nicolás creía que había TIF. Re-verificado contra el remoto y el servidor: el repo
+- TIF de MIROVA: la pregunta era si había TIF. Re-verificado contra el remoto y el servidor: el repo
   `mirova-tif-archive` está vivo y tiene TIF hasta el 22-sep; los 33 TIF que sirve MIROVA tienen Last-Modified del
   22-sep (PNG del día), y el TIF de Láscar VIIRS 375 bajado hoy es byte a byte el archivado el 22-sep 10:26.
   Anotado en `MAPA_WORKSPACE.md` y en memoria (`reference_mirova_tif_congelados_20260922.md`).
@@ -5167,7 +5166,7 @@ vuelta 85. Texto original:
 - 1.12 (estudio D) arrancado con un agente en `VRP-Chile-112`. Siguen corriendo el estudio TIF de la 1.4.
 
 ### 2026-10-14 (vuelta 32): mapa de gaps y tres estudios nuevos en la cola (1.12, 1.13, 1.14)
-- A pedido de Nicolás, mapa de gaps con el auto-audit del 2026-10-14 (ventana de falsas 09-01 a 10-14):
+- Mapa de gaps con el auto-audit del 2026-10-14 (ventana de falsas 09-01 a 10-14):
   publicación en negativos limpios VIIRS 375 88,6 %, VIIRS 750 24,5 %, MODIS 13 % (meta 10 %); recall del tablero
   MODIS 30 % con el cráter detectado el 100 %, VIIRS 750 87 %, VIIRS 375 99 %; magnitud Láscar 0,44 a Villarrica
   0,82 (Llaima 8,7 con n 1). La brecha dominante sigue siendo la sobre-publicación de VIIRS 375 (la ataca F/K).
@@ -5190,7 +5189,7 @@ vuelta 85. Texto original:
   operacional), pero el run aún figura `queued`; V2a sigue sin encolar hasta verlo `in_progress`.
 
 ### 2026-10-14 (servidor 21:22 UTC): vuelta 30, Nicolás decide D-4 = A y aprueba D-7; V1 despachado tras probar todo
-- Nicolás en la conversación: "A y Si, recuerda probar todo lo necesario". D-4: lectura A (issue #782 comentado
+- Decisión de Nicolás: D-4 = A y D-7 aprobado, probando todo lo necesario. D-4: lectura A (issue #782 comentado
   y cerrado; propagado a MISSION, CLAUDE.md y S151_CRITERIO en #808, CI verde, mergeado). D-7: aprobado (registrado
   en #798). No existe `sellar.py` en el repo: el sello es su "sí" más el candado `preregistro_aprobado=si`.
 - Pruebas previas al despacho, todas en verde:
@@ -5543,7 +5542,7 @@ vuelta 85. Texto original:
   evalúa Chillán: no se re-congela. Los 10 perfiles existen en `main`; sin otros A/B corriendo.
 - Despacho: run 38560317428, `NevadosDeChillan`, 2026-09-14 a 2026-10-07, 10 brazos, control
   `_s146_ab_control`, desde `main`, `preregistro_aprobado=si` (aprobado por Nicolás el 2026-10-08).
-- Nicolás preguntó (2026-10-14) si el loop necesitaba su autorización para seguir: no, salvo los sellos, la
+- Pregunta (2026-10-14): ¿el loop necesitaba la autorización de Nicolás para seguir? Respuesta: no, salvo los sellos, la
   cronología OVDAS y los merges de otro repo. El loop no espera runs largos: avanza con la próxima tarea libre.
 - Próximo paso: tarea 0.2 mientras corre el run; el run se evalúa con `medir_ndc.py` cuando termine.
 

@@ -16,7 +16,7 @@ cat docs/AUDIT_S93_artefactos_sobreestimacion.md   # leer COMPLETO incl. §7 cor
 Ningún número a mano: script reproducible = fuente de verdad + verificación
 programática antes de commit. **A48 reforzado 2× en S93**: los subagentes y hasta
 los tests S86 codificaron convenciones NO verificadas (bug VIIRS750). Verificar
-SIEMPRE la convención real (frontend / CSV crudo / palabra de Nicolás) antes de
+SIEMPRE la convención real (frontend / CSV crudo / definición dada por Nicolás) antes de
 construir análisis sobre un bucketing/heurística.
 
 ## §1 — Qué cerró S93
@@ -28,7 +28,7 @@ construir análisis sobre un bucketing/heurística.
    fondo gélido lee contraste nieve↔terreno como fondo↔lava → sobre-estima 20-200×.
 4. **F1 display por sensor** (PR #279 + corregido en #280): métricas separadas
    por sensor (VIIRS375 / VIIRS750 / MODIS) en index; las 3 vistas.
-5. **Bug VIIRS750 corregido** (PR #280, Nicolás lo detectó): el loader
+5. **Bug VIIRS750 corregido** (PR #280): el loader
    `normalize_sensor` mapeaba CSV "VIIRS" (=M-band 750m) como VIIRS375. **MIROVA SÍ
    publica VIIRS750** (158 alertas Tier A; detecta menos que VIIRS375 627, no es 0).
    Fix loader + test + revert exclusión VIIRS750 del display.
@@ -37,7 +37,7 @@ construir análisis sobre un bucketing/heurística.
 
 El bug VIIRS750 (corregido #280) **invalidó la división VIIRS375/VIIRS750** de la
 tabla de auditoría S93 (AUDIT_S93 §6; ver §7 corrección). Hay que rehacerla con el
-loader ya arreglado. Objetivo (criterio de Nicolás, clon MIROVA):
+loader ya arreglado. Objetivo (decisión de Nicolás, clon MIROVA):
 > MIROVA publica los 3 sensores por separado: no reporta artefactos de campo frío;
 > sí reporta toda anomalía volcánica real (por débil que sea); si hay un incendio u
 > otro artefacto más fuerte en la pasada, reporta el dominante.

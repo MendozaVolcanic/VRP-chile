@@ -33,7 +33,7 @@ lectura preliminar).
 pregunta 3): el mecanismo `geo_class="extension"` (naranja #ff9800, S88/S90) **hoy NO se aplica
 a PCC** (sus records tienen `geo_class` = summit/None). Esa sería la palanca de display real —
 render naranja para la extensión cat-b, sin tocar clasificación ni zeroing. Requiere diseño
-frontend dedicado. NO es prioridad (Nicolás eligió "no tocar" en S115).
+frontend dedicado. NO es prioridad (Nicolás eligió no tocarlo en S115).
 
 ## Deuda — cabeceras FICHA SDA en archivos núcleo (CPLT N°372) — ✅ RESUELTO S116
 

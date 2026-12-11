@@ -18,8 +18,8 @@ cat docs/S97_TUPUNGATITO_ROOTCAUSE.md                                     # diag
 - **AUDIT-SPATIAL (nuevo A61)**: auditar detección SIEMPRE incluye eje espacial — comparar
   lat/lon de nuestras detecciones contra el cráter físico Y la radiancia local del TIF MIROVA,
   NO solo números de distancia (comparten ancla, pueden coincidir estando ambos mal).
-- **AUDIT-ADVERSARIAL (nuevo A62)**: al concluir "estamos bien", y MÁS si Nicolás (dominio)
-  disiente, asumir error y refutarlo con datos antes de reafirmar. Su insistencia = señal.
+- **AUDIT-ADVERSARIAL (nuevo A62)**: al concluir "estamos bien", y MÁS si el experto (dominio)
+  disiente, asumir error y refutarlo con datos antes de reafirmar. La insistencia del experto = señal.
 - **TIF ≠ anomalía (A24 reforzado)**: el TIF/KMZ es el campo de radiancia de FONDO (topografía);
   la anomalía es un realce LOCAL de NTI, NO el píxel más brillante. NO ubicar la anomalía por
   centroide/sumas del TIF completo.
