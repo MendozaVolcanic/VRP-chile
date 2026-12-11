@@ -569,6 +569,19 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
 
 ## 6. Bitácora (la más nueva arriba; una entrada por vuelta)
 
+### 2026-12-11 01:10 UTC (S218): main v1.242 (9 PR); saturación V375 corregida hacia adelante y en la historia (Chillán 3-dic 116,74 MW publicado); auditoría de lectura de insumos (60 hallazgos, 0 refutados); ronda 15 de Codex corrida y verificada; acta r15 espera a Nicolás
+
+- Mergeados: #1278 v1.235 (día VIIRS 26-nov a 2-dic), #1281 v1.236 (la traz de la ficha publicaba rutas locales desde
+  v1.181), #1280 v1.237 (prueba de avisos legales), #1279 v1.238 (I04 saturada al techo; H1 a H3 del verificador),
+  #1282 v1.239 (el techo no es cota inferior), #1283 v1.240 (`docs/AUDIT_S218_LECTURA_INSUMOS.md`), #1284 v1.241 (32
+  pasadas V375 saturadas de la historia; 0 alertas perdidas), #1286 v1.242 (prueba de medianoche UTC). Abierto: #1285
+  acta propuesta r15.
+- Auditoría de lectura (pedido de Nicolás): 5 frentes Fable, 3 verificadores Opus; lectura sana en MODIS, V750 y SWIR;
+  saturación escondida en V375 y banda 7 de Landsat doblada (en parte, g2); guardia K con lecturas sesgadas; 44 MODIS NRT.
+- Ronda 15 de Codex (frente AC): 17 hallazgos; verificador Sonnet 10 confirmados, 6 en parte, 1 refutado.
+- Día en los 42: MIROVA no los monitorea; propuesta de A/B contra SWIR u OVDAS.
+- Bloque S219: `tasks/BLOQUE_ARRANQUE_S219.md`; nota viva `D:\vrp-trabajo\temporales\s218\s218_nota_viva.md`.
+
 ### 2026-12-10 20:20 UTC (S217): main v1.234 (17 PR); capa SWIR publicada; acta r14 aprobada y arreglada; licencias AGPL y CC BY; causa de Chillán 113 MW: I04 saturada
 
 - Mergeados: #1261 a #1265 (capa SWIR), #1268 (D37), #1269, #1270, #1271 (tablero), #1272 (vigilante de sombras;
