@@ -15,7 +15,7 @@ operador vive una alerta, A94):
     ALERTA ni FALSO_POSITIVO esa noche y sensor, con record nuestro a +-2 min). Se informa tambien
     la variante estricta del verificador S139 (sin ALERTA ni FP en la noche del volcan, cualquier
     sensor), para que el 63,5 % de S139 siga siendo comparable;
-  * `far_ref` (pedido de Nicolas 2026-09-14): FALSO_POSITIVO de MIROVA = calor fuera del limite del
+  * `far_ref` (decision de Nicolas del 2026-09-14): FALSO_POSITIVO de MIROVA = calor fuera del limite del
     volcan, sin informacion para el crater. Sirve de control positivo de nuestras `far`: si MIROVA
     vio un foco lejano y nosotros no, es una perdida real (incendio o foco excentrico).
 "Publica" = predicado del dashboard EJECUTADO con node desde frontend/index.html (nunca portado),

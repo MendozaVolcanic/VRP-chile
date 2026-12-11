@@ -124,8 +124,8 @@ thresholds:
   # que un record pisado sin `triggered_test1` DESAPARECÍA de todos los paneles.
   # 1.633 records pisados sobre 57.730; 582 invisibles, 550 de ellos VIIRS750.
   #
-  # Verificación de la condición que puso Nicolás ("ver si detectamos lo mismo
-  # que MIROVA en sus 3 sensores"), sobre 1.218 noches-ALERTA del loader
+  # Verificación de la condición fijada por Nicolás (detectar lo mismo
+  # que MIROVA en sus 3 sensores), sobre 1.218 noches-ALERTA del loader
   # canónico CONS ∪ OCR:
   #   · noches confirmadas por MIROVA que se PIERDEN al quitarlo: 0
   #   · VIIRS750 recall dashboard 82,52 % → 84,55 % (+5 noches)
@@ -542,7 +542,7 @@ paths:
   # gránulo, los umbrales del procesador y el rechazo de store (pipeline/diurno.py). OFF hasta el
   # A/B diurno: experiments/_s151_ab_diurno/PREREGISTRO.md (A45).
   # ⚠️ S216 (A113, 2026-12-09): ENCENDIDO en producción, VIIRS 375 y 750 (un solo flag). Decisión de Nicolás del
-  # 2026-12-09 («Encender 375 y 750»), con la revisión en imagen de los 24 casos del A/B #1084
+  # 2026-12-09 (encender 375 y 750), con la revisión en imagen de los 24 casos del A/B #1084
   # (D:/vrp-trabajo/temporales/s216/diavii/INFORME.md). POR QUÉ: MIROVA publica alertas VIIRS diurnas que la réplica
   # perdía por construcción; de día VIIRS 375 recupera unas 9,5 alertas de MIROVA de 1 MW o más al mes con unas 1,5
   # falsas de ese tamaño, y VIIRS 750 unas 5,4 con unas 0,3 (casi todo Chillán en erupción). La vía ya aplica la rama

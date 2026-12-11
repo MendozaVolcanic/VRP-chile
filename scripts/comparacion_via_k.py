@@ -22,7 +22,7 @@
 # ════════════════════════════════════════════════════════════════════
 """Comparación diaria vía «código MIROVA» contra K contra MIROVA (S183).
 
-POR QUÉ. Nicolás quiere asegurarse de que la vía nueva es la más fiable. Las vigilancias de las guardias sólo buscan una
+POR QUÉ. Objetivo: comprobar que la vía nueva es la más fiable. Las vigilancias de las guardias sólo buscan una
 cosa (alertas protegidas que la vía calla y K publica); esto mide el parecido completo con la misma vara para los dos
 detectores. Se compara noche-satélite por noche-satélite y sólo donde los dos tienen record: una diferencia de cobertura no
 es una diferencia de detección (se informa aparte, como «sin par»).

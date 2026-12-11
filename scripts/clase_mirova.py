@@ -94,7 +94,7 @@ def clave_pasada(fila: dict) -> tuple:
 # El scraper de Mirova-v1 llama ALERTA a todo VRP mayor que cero: sin esta regla, 155 pasadas que MIROVA dice
 # no ver entraban como alertas del criterio de victoria.
 #
-# Modos (Nicolas pidio probarlos todos, asi que cada evaluacion informa los tres):
+# Modos (decision de Nicolas: probarlos todos, asi que cada evaluacion informa los tres):
 #   SN        (decidido, por defecto) "MIROVA no vio nada": las filas de alerta de la pasada minima pasan a
 #             RUTINA con VRP 0. Re-etiquetada, la pasada y las otras de esa noche pueden volverse negativo
 #             limpio. Es la letra de la regla 3 del criterio de victoria (docs/MISSION.md).
@@ -233,7 +233,7 @@ def tabla_sobre_ocr(filas, tabla=None, ventana_s: int = VENTANA_S) -> list:
     del mismo volcan y sensor a `ventana_s` segundos o menos. `tabla`: filas donde buscar las CONS (por defecto las
     mismas `filas`; el auto-audit pasa la referencia unificada, que trae tambien las RUTINA). No modifica nada.
 
-    DECIDIDO (VPR957-01, PR #957; Nicolas, 2026-11-08, «si a todo lo que recomiendes»): la tabla decide, tambien con
+    DECIDIDO (VPR957-01, PR #957; decision de Nicolas del 2026-11-08, la recomendada): la tabla decide, tambien con
     una fila RUTINA o FALSO_POSITIVO. Consecuencia aceptada: una alerta solo OCR de 1 MW o mas con tabla sin alerta deja
     de ser protegida y su noche sale del recall. Como ese dano seria futuro y silencioso (medido en la referencia
     unificada del snapshot, 47.631 filas: de 145 filas OCR de alerta de MODIS y VIIRS 750, 92 con tabla de alerta, 53

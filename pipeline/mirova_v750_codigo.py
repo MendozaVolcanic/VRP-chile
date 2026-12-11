@@ -1034,7 +1034,7 @@ def procesar_grilla(m13g, m15g, grilla, box, dayflag, sunglint, pos_crater, inne
     fr, fc = float(np.mean([a for a, _ in cu])), float(np.mean([b for _, b in cu]))
     dcen = float(np.hypot(fr - pos_crater[0], fc - pos_crater[1]) * paso_km)
     dvent = dcen
-    # POR QUÉ (S216, decisión 6 del acta S213, D-603; Nicolás, 2026-12-09: «X0,Y0, sólo hacia adelante»): la tabla de
+    # POR QUÉ (S216, decisión 6 del acta S213, D-603; decisión de Nicolás del 2026-12-09: X0,Y0, sólo hacia adelante): la tabla de
     # MIROVA llama lejano calor que, medido desde nuestro vent, cae dentro de su radio interior, y al revés, en los
     # volcanes donde el vent se aleja del centro de su grilla (Cordón Caulle 7,6 km, Tupungatito 4,8, Planchón-Peteroa
     # 2,1). Desde dónde mide MIROVA no está en su código operacional (los .m del OSF no clasifican cumbre o lejana) ni
