@@ -31,8 +31,8 @@ Eso filtra los registros NRT de rutina sin anomalía térmica.
 1. **NO hay bug de granularidad temporal**: por cada pasada MIROVA, nosotros
    emitimos exactamente 1 record por (volcán, sensor, minuto) en el 100% de los
    casos. El campo a inspeccionar es `n_anomalous_pixels` (interno al record),
-   no la cantidad de records. **Lo que Nicolás recordaba como "un valor por
-   pasada" se cumple en nuestro schema** — la granularidad es la correcta.
+   no la cantidad de records. **El criterio de un valor por
+   pasada se cumple en nuestro schema** — la granularidad es la correcta.
 
 2. **El mismatch real es de magnitud, no de cantidad**: nuestro `vrp_mw` agrega
    *todos* los pixels anómalos del scene; MIROVA reporta el cluster summit

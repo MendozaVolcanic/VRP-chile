@@ -85,7 +85,7 @@ debe resolverse **antes o junto** con #1.
 
 ## 4bis. Refinación S101 (descartes adicionales — NINGÚN discriminante post-hoc sirve)
 
-Tras "refinar el diseño primero" (decisión Nicolás), se probaron y **descartaron**
+Tras la decisión de Nicolás de refinar primero el diseño, se probaron y **descartaron**
 los discriminantes post-hoc restantes. Scripts: `reconstruct_cluster_dispersion.py`,
 `test_covalidation.py`.
 

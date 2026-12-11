@@ -1,7 +1,7 @@
 # Frente 2.A — Precision gap MIROVA vs VRP Chile (S86)
 
 **Fecha**: 2026-05-28
-**Origen**: Bloque arranque S86, Frente 2.A "audit OSF MIROVA" reorientado por Nicolás a usar CSV scraper Mirova-v1 (~4 meses captura en vivo) como ground truth primario en lugar de OSF v2.5 (corte 2019).
+**Origen**: Bloque arranque S86, Frente 2.A ("audit OSF MIROVA"), que Nicolás reorientó a usar CSV scraper Mirova-v1 (~4 meses captura en vivo) como ground truth primario en lugar de OSF v2.5 (corte 2019).
 **Investigación**: 3 subagentes en paralelo (A perfil MIROVA, B perfil VRP Chile pre-filter, C cruce 1:1).
 **Outputs subagentes**: `experiments/_s86_f_precision_gap/{A,B,C}_*.{md,json}` + `script_{A,B,C}.py`.
 

@@ -270,9 +270,9 @@ partir con los 11 Tier A y sumar los 34 cuando se publiquen.
 
 Hasta cinco debilidades reales; cada una con su evidencia o marcada SOSPECHA.
 
-1. **No sabemos qué le pide el OVDAS al sistema; la vara «paridad» es de Nicolás, no del OVDAS.** La única fuente de
-   la condición de adopción es una frase de Nicolás del 2026-11-03 (`memory\project_sin_consumidores_operacionales.md`:
-   el OVDAS usa el scraper «hasta que VRP Chile demuestre que entrega los mismos datos que MIROVA»). No hay registro de
+1. **No sabemos qué le pide el OVDAS al sistema; la vara de la paridad la fijó Nicolás, no el OVDAS.** La única fuente de
+   la condición de adopción es lo que Nicolás informó el 2026-11-03 (`memory\project_sin_consumidores_operacionales.md`:
+   el OVDAS usa el scraper hasta que VRP Chile demuestre que entrega los mismos datos que MIROVA). No hay registro de
    que la jefatura del OVDAS haya pedido algo ni de qué usa hoy del scraper (¿el CSV, el nivel, un aviso?). Si lo que
    el OVDAS necesita es otra cosa (alojamiento en TI institucional, un aviso, un formato de reporte), todo E3 puede
    estar cumplido y la meta seguir lejos. **Qué lo haría fracasar:** llegar a la Compuerta B y descubrir que el

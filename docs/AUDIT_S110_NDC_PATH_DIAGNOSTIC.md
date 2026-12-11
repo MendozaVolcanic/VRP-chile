@@ -106,7 +106,7 @@ MODIS solo corre en Actions. Barato (1 corrida), definitivo para no apuntar al p
 - El valle (scene) dispara TODAS las noches apenas sobre C1_scene=0.010 (real 2026-06-10: 285/306
   seeds en el valle). Lo que distingue real de artefacto es el cráter (summit): real tiene seeds
   summit (dNTI > C1_summit=0.003, BT excess 7.6K); artefacto extremo tiene 0 (cráter sin calor,
-  confirmado Nicolás "artefacto puro").
+  artefacto puro, confirmado por Nicolás).
 - **dETI del valle = 0.0125 (artefacto) / 0.0143 (real), NO ~0** → el ETI contextual NO está
   cancelando el valle. Si lo cancelara (dETI→0), el Test 3 fallaría y mataría la detección.
 - Caveat (A66): las 5 artefacto son la cola extrema de ΔT (1-10 seeds, 100% scene); el cluster cerca

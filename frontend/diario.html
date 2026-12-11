@@ -353,7 +353,7 @@ function _havKm(lat1, lon1, lat2, lon2) {
 }
 
 function f5CoreMagnitude(r, innerKm) {
-  // S180 (Nicolás, 2026-11-11: «Sí, exímela»): la vía «código MIROVA» es el detector de MIROVA y suma todos
+  // S180 (decisión de Nicolás, 2026-11-11: eximir la vía del núcleo F5): la vía «código MIROVA» es el detector de MIROVA y suma todos
   // los píxeles alertados, como MIROVA; el núcleo se hizo para el halo frío de K y recortarla deshace lo que
   // corrige. null = sin núcleo, todos los llamadores muestran el cúmulo. La marca la lee el módulo (A102).
   // Guard: tests/test_f5_no_recorta_via_s180.py
@@ -887,7 +887,7 @@ function monitoringFreshness(records) {
   return { cls: "mon-stale", txt: "sin pasadas hace " + ago };
 }
 
-// S193 (Nicolás, 2026-11-21: «tenemos gente revisando las anomalías, sería bueno mejorar los mapas»). POR QUÉ. De noche
+// S193 (pedido de Nicolás, 2026-11-21: mapas más útiles para quienes revisan las anomalías). POR QUÉ. De noche
 // un lago queda más tibio que la roca y el detector, como el de MIROVA (sin máscara de agua), puede alertarlo
 // (experiments/_s193_lagos/INFORME.md). Esta vista no tiene mapa ni lista de pasadas, así que dice cuántas detecciones
 // del período tienen el píxel más caliente sobre agua, para que el revisor abra el volcán y lo mire en el mapa. Sólo

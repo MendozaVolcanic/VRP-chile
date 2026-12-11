@@ -61,7 +61,7 @@ de schema. (A46 ya lo recoge.)
    por segunda vez.
 
 ## Verificación fuente primaria (S99, post-auditoría — A62)
-Nicolás cuestionó la premisa de DF-1/DF-2: ¿MIROVA NRT conmuta de método por
+Se revisó la premisa de DF-1/DF-2 (pedido de Nicolás): ¿MIROVA NRT conmuta de método por
 volcán/régimen, o es UN algoritmo por SENSOR uniforme? Auditoría verbatim de los
 papers (`experiments/_s99_audit/dormant/papers_per_sensor.md`):
 - **Coppola 2016a (paper del sistema NRT)**: el objetivo declarado fue NO calibrar

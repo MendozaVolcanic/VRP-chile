@@ -200,7 +200,7 @@ I have enough to write a sharp completeness critique. The report is genuinely th
 
 # COMPLETENESS CRITIC — qué le falta a la auditoría S107
 
-El informe es fuerte en posición (ancla honesta), recall MODIS y red NRT. Pero tiene huecos concretos de cobertura, autorreferencia rota, y dejó sin responder la parte literal del pedido de Nicolás ("revisar TODO el procedimiento").
+El informe es fuerte en posición (ancla honesta), recall MODIS y red NRT. Pero tiene huecos concretos de cobertura, autorreferencia rota, y dejó sin responder la parte del pedido de Nicolás que era revisar todo el procedimiento.
 
 ## Gaps de cobertura (ejes/módulos no tocados)
 
