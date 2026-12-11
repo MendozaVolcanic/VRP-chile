@@ -1,0 +1,47 @@
+# S219 (rama de corrida s219-ab-dia42-corrida, NO se mergea). POR QUE: decision 6 del bloque S219 (Nicolas,
+# 2026-12-11): A/B de una semana del dia en 12 de los 42 preliminares mas Nevados de Chillan de control
+# (experiments/_s219_ab_dia42/PREREGISTRO.md en la rama s219-ab-dia42). Brazo B = la sombra de los 42
+# (pipeline/profiles/sombra_34.yaml, copiada abajo tal cual) con el dia de MODIS y de VIIRS abierto; cambian solo el
+# nombre, la carpeta (A47: no escribe en data/sombra_34) y los dos flags del dia. Lo corre reproc-historia-via.yml
+# (sin push, solo EARTHDATA_TOKEN, artefactos). El texto que sigue es el de sombra_34.yaml.
+extends: mirova_equivalent
+profile: _s172_retro_s219dia42
+description: >
+  Sombra de los 34 volcanes fuera del NRT (S172): producción (K) con las vías «código MIROVA» de VIIRS 750, VIIRS 375
+  y MODIS encendidas, en carpeta propia; el tablero la publica desde la ficha v1.26.
+
+thresholds:
+  # S216 (decision 6): sin efecto en los 34 (no tienen inner_radius_km y la via no cambia el origen sin radio);
+  # declarado en false igual que sombra_codigo_mirova, del que este perfil es copia (tests/test_sombra_34_s172.py).
+  enable_via_clase_desde_centro_grilla: false
+  # S217: la via de produccion lleva las I04 saturadas al techo del sensor; este perfil no (solo mirova_equivalent lo
+  # enciende, A118). Lo vigila tests/test_v375_saturadas_al_techo_s217.py.
+  enable_v375_saturadas_al_techo: false
+  enable_v750_codigo_mirova: true
+  enable_v375_codigo_mirova: true
+  enable_modis_codigo_mirova: true
+  enable_modis_geo_mxd03: false
+  enable_modis_crater_sin_dato: false
+  enable_modis_dist_desde_crater: false
+
+paths:
+  # S193: producción abre el día de MODIS (A/B #813, decisión de Nicolás del 2026-11-21); este perfil
+  # queda sólo de noche, declarado aquí para no heredarlo en silencio (A117). Los 34 volcanes fuera del NRT no se midieron de día; encenderlo ahí queda como seguimiento.
+  # Lo vigila tests/test_perfil_dia_modis_s193.py.
+  enable_daytime_modis: true   # S219: brazo B del A/B (unico cambio de deteccion)
+  # S216 (D-10, #813): producción abre el día de VIIRS 375 y 750 (decisión de Nicolás del 2026-12-09); este
+  # perfil queda con VIIRS sólo de noche, declarado aquí para no heredarlo en silencio (A117). Los 42 volcanes preliminares no se midieron de día; encenderlo ahí queda como seguimiento.
+  # Lo vigila tests/test_perfil_dia_viirs_s216.py.
+  enable_daytime_viirs: true   # S219: brazo B del A/B (unico cambio de deteccion)
+  enable_test1_path: false
+  enable_tests_23_prose_branch: true
+
+sensors:
+  modis: true
+  viirs_375: true
+  viirs_750: true
+
+output:
+  data_subdir: _s172_retro_s219dia42
+
+enable_modis_b22_primary: true

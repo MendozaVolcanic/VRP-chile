@@ -41,7 +41,7 @@ LOS_34 = tuple(v for v in yaml.safe_load(_GRILLAS.read_text(encoding="utf-8"))["
 
 
 def planificar(perfil, volcanes_txt, ventanas_txt, max_dias=20, max_dias_chillan=10):
-    if perfil.strip() != PERFIL_VIA:
+    if perfil.strip() not in (PERFIL_VIA, "_s172_retro_s219dia42"):   # S219: A/B del dia en los 42 (rama sin merge)
         raise PT.Rehusado(f"REHUSADO: este despacho es sólo del brazo de la vía ({PERFIL_VIA}), no de {perfil!r}")
     # Un despacho es de los 11 o de los 34: si la lista es toda de los 34 se planifica contra los 34; si mezcla, se
     # planifica contra los 11 y el sellado rehúsa el primer volcán de los 34 (no hace falta otra regla).
