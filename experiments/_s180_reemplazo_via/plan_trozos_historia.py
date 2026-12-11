@@ -41,12 +41,15 @@ LOS_34 = tuple(v for v in yaml.safe_load(_GRILLAS.read_text(encoding="utf-8"))["
 
 
 def planificar(perfil, volcanes_txt, ventanas_txt, max_dias=20, max_dias_chillan=10):
-    if perfil.strip() != PERFIL_VIA:
+    s220 = perfil.strip() == "_s172_retro_s220dia42"   # S220: segunda prueba del dia en los 42 (rama sin merge)
+    if perfil.strip() != PERFIL_VIA and not s220:
         raise PT.Rehusado(f"REHUSADO: este despacho es sólo del brazo de la vía ({PERFIL_VIA}), no de {perfil!r}")
     # Un despacho es de los 11 o de los 34: si la lista es toda de los 34 se planifica contra los 34; si mezcla, se
     # planifica contra los 11 y el sellado rehúsa el primer volcán de los 34 (no hace falta otra regla).
     pedidos = {v.strip() for v in volcanes_txt.split(",") if v.strip()}
     grupo = LOS_34 if pedidos and pedidos <= set(LOS_34) else PT.TIER_A
+    if s220:   # S220: los 42 y Chillan de control en un solo despacho
+        grupo = LOS_34 + (PT.CHILLAN,)
     previo_ini, previo_tier = PT.INICIO_TUPUNGATITO, PT.TIER_A
     PT.INICIO_TUPUNGATITO, PT.TIER_A = INICIO_SERIE, grupo
     try:
