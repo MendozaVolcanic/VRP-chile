@@ -59,7 +59,7 @@ def test_si_toda_la_ventana_es_de_la_via_no_hay_escalon_que_marcar():
 
 
 def test_notar_records_guarda_la_menor_de_todos_los_volcanes_sin_aviso_de_texto():
-    """S178 (pedido de Nicolás: quitar los 3 avisos de texto): la vía ya no pone aviso de texto arriba del tablero; queda la línea
+    """S178 (decisión de Nicolás: quitar los 3 avisos de texto): la vía ya no pone aviso de texto arriba del tablero; queda la línea
     vertical en los gráficos. notarRecords sigue guardando la fecha más temprana de todos los volcanes (la usa la
     línea) y el texto se puede seguir pidiendo a textoAvisoModis, pero no se inserta en la página."""
     js = REQ + f"""
@@ -118,7 +118,7 @@ def test_la_linea_va_solo_en_las_series_de_modis():
 
 def test_camino_del_navegador_registra_el_plugin_de_modis_y_no_pone_aviso(tmp_path):
     """En el navegador: el plugin de la línea se registra y la dibuja tras notarRecords; el aviso de texto no aparece
-    (S178, pedido de Nicolás)."""
+    (S178, decisión de Nicolás)."""
     src = MODULO.read_text(encoding="utf-8")
     archivo = tmp_path / "cd.js"
     archivo.write_text(src, encoding="utf-8")
@@ -157,7 +157,7 @@ def test_las_llamadas_no_corren_las_lineas_de_las_vistas():
 
     POR QUÉ (S172): las citas archivo:línea del CLAUDE.md (guard G8) apuntan a index.html, y la marca de la vía no debía
     correrlas. Hasta S180 esto se comprobaba con el número total de líneas de las tres vistas igual al del tag
-    `pre-s171-adopcion-modd`. S180 (rediseño del tablero por sensor, pedido de Nicolás del 2026-11-11) cambia a
+    `pre-s171-adopcion-modd`. S180 (rediseño del tablero por sensor, decisión de Nicolás del 2026-11-11) cambia a
     propósito el largo de las vistas, así que esa comparación ya no puede quedar verde. Lo que vigilaba sigue vigilado:
     (1) que la llamada no agregó una línea propia, aquí abajo; (2) que la cita de index.html sigue en su símbolo, por
     G8 (tests/test_guard_declarado_vs_efectivo_s131.py, contrato index.html:1595); (3) que el predicado de publicación

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""S205 (pedido de Nicolás, 2026-11-29: opción para descargar): botones de descarga CSV de las tablas
+"""S205 (decisión de Nicolás, 2026-11-29: opción para descargar): botones de descarga CSV de las tablas
 del tablero, tal como se ven, más el acceso al CSV técnico que ya existía y al JSON del volcán.
 
 POR QUÉ. Quien revisa anomalías quiere llevarse la tabla que está leyendo a una planilla. Lo único que había eran dos

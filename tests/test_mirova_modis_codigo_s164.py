@@ -5,7 +5,7 @@ apagada por flag (`enable_modis_codigo_mirova`).
 POR QUÉ. El censo MOD-D (5.465 de 5.465 pasadas nocturnas, verificador limpio) midió que el código de VIIRS 750 de MIROVA
 portado a MODIS, con el relleno del fondo según la regla de `fillmissing2` de MATLAB, se equivoca menos que K contra
 MIROVA (P2: 8 errores contra 49) y acerca la magnitud (M MEJORA). Nicolás lo aprobó como CANDIDATO el 2026-10-26 y
-confirmó en el chat de esta sesión que la vía entra a pipeline/ APAGADA (A45); encenderla es otra decisión suya. Antes
+confirmó que la vía entra a pipeline/ APAGADA (A45); encenderla es otra decisión suya. Antes
 de que nadie la encienda, cada una de estas cosas tiene su prueba aquí:
   1. el flag existe, se lee de `pipeline.profile` bajo `thresholds:` (S124, A89) y está APAGADO en producción y en el
      laboratorio;

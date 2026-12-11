@@ -54,7 +54,7 @@ def test_si_toda_la_ventana_es_de_la_via_no_hay_escalon():
 
 
 def test_notar_guarda_cada_familia_sin_aviso_de_texto():
-    """S178 (pedido de Nicolás): ninguna vía pone aviso de texto; cada familia guarda su fecha para la línea."""
+    """S178 (decisión de Nicolás): ninguna vía pone aviso de texto; cada familia guarda su fecha para la línea."""
     js = REQ + f"""
     const d = docFalso();
     const n0 = d.body.children.length;

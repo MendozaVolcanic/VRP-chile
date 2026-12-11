@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """S216 (SWIR-P): página aparte de la capa SWIR diurna (`frontend/swir.html` + `frontend/swir.js`).
 
-POR QUÉ. Nicolás pidió el 2026-12-09 tener en la misma plataforma la capa SWIR de 20 a 30 m (Sentinel-2 y Landsat
+POR QUÉ. Decisión de Nicolás del 2026-12-09: tener en la misma plataforma la capa SWIR de 20 a 30 m (Sentinel-2 y Landsat
 8/9) en dos pisos: piso A, réplica de la capa OLI/MSI de MIROVA (Massimetti et al. 2020), y piso B, experimental
 (Layana et al. 2020), rotulado «No es MIROVA». La vista principal (`index.html`, `diario.html`, `mosaico.html`) es la
 réplica de MIROVA: quien la mira no puede confundir una capa experimental con MIROVA. Estas pruebas vigilan:

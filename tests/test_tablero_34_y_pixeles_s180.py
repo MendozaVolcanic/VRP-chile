@@ -2,7 +2,7 @@
 """S180 (2026-11-12): los 34 volcanes sin MIROVA en la página principal, el orden de las tarjetas, la capa «Píxeles
 medidos» y la salida de los botones que ya no cambiaban nada.
 
-POR QUÉ. Nicolás pidió que los 45 volcanes funcionaran como los 11 de MIROVA en la página principal, poder ordenar las
+POR QUÉ. Decisión de Nicolás: que los 45 volcanes funcionaran como los 11 de MIROVA en la página principal, poder ordenar las
 tarjetas, ver en el mapa los píxeles que el satélite midió (no sólo un punto por anomalía) y sacar los botones
 desactualizados. Es un SDA en producción (Resolución CPLT N°372): mostrar los 34 no puede cambiar lo que se publica de
 los 11, ni hacer pasar por anomalía de cumbre un foco a 20 km.

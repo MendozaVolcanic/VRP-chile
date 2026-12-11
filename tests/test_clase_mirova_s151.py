@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Tarea 0.2 del loop (S150/S151): que es una "alerta protegida" en el criterio de victoria.
 
-POR QUE: el criterio de Nicolas (2026-10-13) protege toda alerta que MIROVA clasifique de "Bajo" para
+POR QUE: el criterio fijado por Nicolas (2026-10-13) protege toda alerta que MIROVA clasifique de "Bajo" para
 arriba. La columna `Clasificacion Mirova` del CSV NO la escribe MIROVA: la calcula el scraper desde el
 VRP (Mirova-v1 `volcanes.py:63`), y cambio de escala en el tiempo (17 "Bajo" de menos de 1 MW en
 enero; S139 H110). El unico campo que si viene de MIROVA es `Nivel_Anomalia_MIROVA` (banner de la

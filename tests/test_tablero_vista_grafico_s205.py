@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""S205 (pedido de Nicolás, 2026-11-29: gráficos menos cargados): la página del volcán junta la
+"""S205 (decisión de Nicolás, 2026-11-29: gráficos menos cargados): la página del volcán junta la
 evolución «como MIROVA» y el gráfico del período en UN panel con selector de ventana, explicaciones plegadas y
 «Ampliar» (frontend/vista_grafico.js).
 

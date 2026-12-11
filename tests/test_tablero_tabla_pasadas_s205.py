@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""S205 (pedido de Nicolás, 2026-11-29): «Mostrar 20 más» al pie de «Últimas pasadas» (frontend/tabla_pasadas.js).
+"""S205 (decisión de Nicolás, 2026-11-29): «Mostrar 20 más» al pie de «Últimas pasadas» (frontend/tabla_pasadas.js).
 
 POR QUÉ. La tabla cortaba en las 20 pasadas más nuevas del período (`.slice(0, 20)` en renderDetail): con tres
 sensores eso es uno o dos días, y una pasada de la semana anterior no se podía ver sin achicar el período. Ahora abre

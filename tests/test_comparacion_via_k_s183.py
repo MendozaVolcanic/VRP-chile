@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """S183: pruebas de la comparación vía «código MIROVA», K y MIROVA (scripts/comparacion_via_k.py y su pestaña).
 
-POR QUÉ. Nicolás pidió (2026-11-14) una vista que muestre cuál de los dos detectores se parece más a MIROVA. Si las
+POR QUÉ. Decisión de Nicolás (2026-11-14): una vista que muestre cuál de los dos detectores se parece más a MIROVA. Si las
 cuentas se equivocan, la vista diría lo contrario de lo que pasa, con la autoridad de una tabla: un silencio contado como
 acierto haría parecer más fiable al detector que calla. Cada prueba fija una regla que, rota, cambia la lectura.
 
