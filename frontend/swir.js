@@ -425,10 +425,29 @@
     return out.join("");
   }
 
+  // Año de la frase «Contains modified Copernicus Sentinel data [Year]» (aviso legal de Copernicus): sale de las
+  // escenas Sentinel-2 (MSI) del volcán que se ve, no de un año fijo. POR QUÉ: con el año escrito en el HTML, desde
+  // 2027 la capa citaría mal sus propias escenas. Landsat no es dato Copernicus y no cuenta. Sin MSI, null: queda el
+  // año escrito en el HTML.
+  function aniosCopernicus(escenas) {
+    const anios = (escenas || [])
+      .filter((e) => e && e.sensor === "MSI" && typeof e.fecha_utc === "string" && /^\d{4}/.test(e.fecha_utc))
+      .map((e) => Number(e.fecha_utc.slice(0, 4)));
+    if (!anios.length) return null;
+    const a = Math.min(...anios), b = Math.max(...anios);
+    return a === b ? String(a) : `${a}-${b}`;
+  }
+
+  // Texto que se escribe en #anio-copernicus: el de las escenas MSI o, si no hay, el año escrito en el HTML. Nunca el
+  // del volcán anterior (verificador de #1287: cambiar a un volcán sin MSI, con 404 o sin red dejaba el año previo).
+  function textoAnioCopernicus(escenas, anioHtml) {
+    return aniosCopernicus(escenas) || anioHtml;
+  }
+
   const API = { VOLCANES_SWIR, ADVERTENCIAS_B, SERIE_A, SERIES_B, estadoPisoA, marcaPisoA, textoAlertas, marcaBandaB,
                 textoRadiancia, textoAdvertencias, colorEtiqueta, filtrarSensor, esDePrueba, kmDesdeCentro,
                 documentoValido, mensajeCarga, resumenChillan, htmlResumenChillan, fmtNum, svgPalitos, filasTablaA,
-                filasTablaB, svgMapa, textoNube };
+                filasTablaB, svgMapa, textoNube, aniosCopernicus, textoAnioCopernicus };
   if (typeof module !== "undefined" && module.exports) module.exports = API;
   raiz.SwirPagina = API;
   if (typeof document === "undefined") return;
@@ -436,6 +455,7 @@
   // ------------------------------------------------------------------------------------------ página
   const $ = (id) => document.getElementById(id);
   let estado = { volcan: null, doc: null, sel: null, sensor: "todos" };
+  let ANIO_HTML = "";  // año escrito en swir.html, leído en init(); se repone al cambiar de volcán
 
   function items() {
     return filtrarSensor(estado.doc.escenas, estado.sensor);
@@ -493,6 +513,7 @@
     estado.doc = doc;
     $("aviso-prueba").hidden = !esDePrueba(doc);
     const es = doc.escenas;
+    $("anio-copernicus").textContent = textoAnioCopernicus(es, ANIO_HTML);
     const cuenta = { alerta: 0, cero: 0, cero_dudoso: 0, sin_dato: 0 };
     es.forEach((e) => { cuenta[marcaPisoA(e).tipo]++; });
     $("estado-carga").textContent = es.length ?
@@ -509,6 +530,7 @@
 
   async function cargar(v) {
     estado = { volcan: v, doc: null, sel: null, sensor: $("sel-sensor").value };
+    $("anio-copernicus").textContent = ANIO_HTML;
     $("titulo-volcan").textContent = v.display;
     $("aviso-prueba").hidden = true;
     $("contenido").hidden = true;
@@ -547,6 +569,7 @@
   }
 
   function init() {
+    ANIO_HTML = $("anio-copernicus").textContent;
     const selv = $("sel-volcan");
     selv.innerHTML = VOLCANES_SWIR.map((v) => `<option value="${v.nombre}">${esc(v.display)}</option>`).join("");
     const q = new URLSearchParams(location.search).get("volcan");
