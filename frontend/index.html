@@ -2525,7 +2525,8 @@ function avisoCumbreTarjeta(clase, v, records, det, innerKm) {
 // S194 (Codex C1-102 y C1-V202). POR QUÉ. Si el MIR llega sin dato sobre el cráter, la vía rellena el hueco con los
 // vecinos, más fríos: un foco aislado sale «sin anomalía» y uno con vecinos tibios publica sólo una parte de su potencia.
 // La vía lo anota en diag_codigo_mirova; esta marca se lo dice al operador («cráter no medido» no es «cráter frío»), y
-// avisa también la MIR saturada (potencia mínima). No cambia valor, nivel, clase ni frescura. Criterio en
+// avisa también la MIR saturada (con el techo del sensor, una estimación; sin él, un mínimo: R15FAC-102). No cambia
+// valor, nivel, clase ni frescura. Criterio en
 // frontend/crater_no_medido.js; medición en experiments/_s194_mir_perdido/. Guard: tests/test_tablero_crater_no_medido_s194.py
 // R3F5-V101: fondo local en kelvin, o null si el record no lo trae medido (0 K es la señal de «sin fondo»). La regla vive
 // en CraterNoMedido.fondoK; si el módulo no cargara, la misma regla en línea para no volver a mostrar -273,1 °C.
@@ -5148,8 +5149,9 @@ function textoUltimaPasadaEvol(u, ahoraMs, includeFar, conCalor) {
   if (!u) return { texto: "Última pasada: sin pasadas medidas en los datos cargados", clave: "nd" };
   const p = u.p, lv = getLevel(u.vrp);
   const clase = (vrp, l) => l.label + (vrp >= EVOL_EXTREMO_MW ? " (Extremo en la escala de MIROVA)" : "") + ", " + mwEvol(vrp) + " MW";
-  // R3F5-101: con la marca de cráter no medido el recuadro lo dice (y no «sin anomalía»); con la MIR saturada, que la
-  // potencia publicada es un mínimo. El texto es el de la tabla y las tarjetas (CraterNoMedido.textoCrater).
+  // R3F5-101: con la marca de cráter no medido el recuadro lo dice (y no «sin anomalía»); con la MIR saturada, qué es la
+  // potencia (estimación con el techo del sensor o mínimo, R15FAC-102). El texto es el de la tabla y las tarjetas
+  // (CraterNoMedido.textoCrater).
   const avisoCnm = p.cnm && typeof CraterNoMedido !== "undefined" ? CraterNoMedido.SIMBOLO + " " + CraterNoMedido.textoCrater(p.cnm) : "";
   let estado = (u.vrp > 0 ? clase(u.vrp, lv)
     : p.estado === "no_medido" ? ""
@@ -5177,8 +5179,8 @@ function textoUltimaPasadaEvol(u, ahoraMs, includeFar, conCalor) {
 const EVOL_COLOR_MARCA = { nada: "rgba(150,160,175,0.6)", no_publicada: "#5dade2", sin_datos: "#ffffff", reflejo: "#ffc400",
                            no_medido: "#ffab40" };
 const EVOL_FILA_MARCA = { sin_datos: 0, reflejo: 0, no_medido: 0, nada: 1, no_publicada: 1 };   // 0: no se pudo medir; 1: se midió
-// R3F5-101: una pasada con palito y marca de cráter (potencia publicada que puede ser parcial, o un mínimo si la MIR
-// saturó; la protegida de Chillán del 2026-11-22 06:48 publicó 25,81 MW contra 29,65 de MIROVA) lleva además la raya
+// R3F5-101: una pasada con palito y marca de cráter (potencia publicada que puede ser parcial o, si la MIR saturó, una
+// estimación con el techo del sensor o un mínimo, R15FAC-102; la protegida de Chillán del 2026-11-22 06:48 publicó 25,81 MW contra 29,65 de MIROVA) lleva además la raya
 // naranja arriba; su tooltip y el recuadro dicen por qué.
 function marcasEvol(pasadas) {
   return pasadas.filter(p => EVOL_COLOR_MARCA[p.estado] || p.cnm)
@@ -5402,7 +5404,8 @@ function armarEvolucion(host, v, d, innerKm, plugExtra) {
   claves.textContent = "● cráter · ■ fuera · marcador hueco = pasada oblicua (cenit sobre " + EVOL_CENIT_OBLICUO + "°) · ★ última " +
     "pasada. Rayas arriba, fila de arriba = no se pudo medir: blanca, escena sin datos (borde de la franja o nubes muy " +
     "frías); amarilla, reflejo solar; naranja, cráter no medido (el infrarrojo medio llegó sin dato o saturado sobre el " +
-    "cráter, o el barrido que lo cruza vino sin posición: si tiene palito, la potencia puede ser mayor). Fila de abajo = " +
+    "cráter, o el barrido que lo cruza vino sin posición: si tiene palito, la potencia puede ser mayor; con la MIR " +
+    "saturada y el techo del sensor, es una estimación que puede ser mayor o menor). Fila de abajo = " +
     "se midió y no hay palito: gris, sin anomalía; celeste, anomalía no publicada (artefacto o descartada).";
   const cenitInfo = el("details", "evol-cenit");
   cenitInfo.open = evolCenitAbierto;   // se redibuja al llegar la historia o al cambiar de pestaña: que no se cierre solo

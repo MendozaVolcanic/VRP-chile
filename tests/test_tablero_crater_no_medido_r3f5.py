@@ -176,6 +176,29 @@ process.stdout.write(JSON.stringify({obs: [s.observado[i('2026-11-20')], s.obser
     assert "la potencia puede ser mayor" in o["et"][2]
 
 
+def test_saturada_con_techo_en_minigrafico_y_recuadro():
+    # R15FAC-102 (Codex ronda 15, decisión 1 del acta; S219): con px_saturados_al_techo la potencia es una estimación con
+    # el techo del sensor, no un mínimo. Control: el mismo día sin la clave sigue diciendo «puede ser mayor».
+    techo = "potencia estimada con el techo del sensor (el máximo de su escala), puede ser mayor o menor"
+    o = _node("""
+const s = buildSparklineData(DATOS.recs, 5);
+const i = (d) => s.labels.findIndex(x => x.toISOString().slice(0, 10) === d);
+const et = (d) => etiquetaDiaSparkline(s.values[i(d)], s.observado[i(d)], s.noMedido[i(d)], s.sat[i(d)]);
+process.stdout.write(JSON.stringify({et: [et('2026-11-21'), et('2026-11-22')], marca: !!s.sat[i('2026-11-22')]}));""",
+              {"t0": "2026-11-20T00:00:00Z", "t1": "2026-11-22T12:00:00Z",
+               "recs": [_rec(dt="2026-11-21 05:00", y=20.0, px_saturados_crater=1),
+                        _rec(dt="2026-11-22 05:00", y=116.7, px_saturados_crater=2, px_saturados_al_techo=2)]},
+              previo=_previo_mosaico())
+    assert o["et"][0].endswith("MIR saturada en el cráter: la potencia puede ser mayor")
+    assert o["et"][1].endswith("MIR saturada en el cráter: " + techo) and "mínimo" not in o["et"][1]
+    assert o["marca"] is True                                               # la raya hueca sigue
+    r = _node("""
+const p = todasPasadasEvol([DATOS], 5); const u = ultimaPasadaEvol(p, false);
+process.stdout.write(JSON.stringify(textoUltimaPasadaEvol(u, Date.now(), false, null).texto));""",
+              _rec(y=116.7, px_saturados_crater=2, px_saturados_al_techo=2), previo=_previo_index())
+    assert "MIR saturada en 2 píxeles del cráter: " + techo in r and "puede ser mayor " not in r
+
+
 def test_marcas_del_diario():
     src = (FRONT / "diario.html").read_text(encoding="utf-8")
     previo = "function enPeriodo() { return true; }\n" + _fuente(src, "marcasCnmDiario") + "\n"
