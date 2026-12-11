@@ -654,6 +654,10 @@ enable_vrp_tir_output: false
 # la causa raíz. Esta capa post-Planck es redundancia contra cualquier caso edge
 # donde un BT extrapolado escape el filter L1B. Coppola 2025 Cap.11 Table 1:
 # MODIS B21 sat ≈ 500 K. Default ON. Ver docs/F28_SATURATION_INVESTIGATION.md.
+# ⚠️ S219 (F1-306 de la auditoría de lectura S218, A113): el tope ya no es `bt_sat_mir_k_modis: 500.0` (clave
+# retirada): la banda 21 llega válida hasta el SI 32767 del archivo (unos 514,5 K en Aqua) y el fijo borraba ese
+# tramo. Sale del rango válido de cada gránulo (pipeline/process_modis.py, fuera_del_rango_valido). Sólo lo usa K
+# (la guardia y el respaldo de producción sin grilla o sin MxD03); la vía no pasa por aquí.
 enable_bt_sat_secondary_guard: true
 
 # S132 — B22 primaria en MODIS (Coppola 2016a l.141-144). OFF: espera el A/B con reproc
@@ -677,7 +681,6 @@ enable_modis_distance_class_from_cluster: false
 # S132 - area medida en la geolocalizacion del granule (decision #5). OFF: espera el A/B de
 # 3 brazos con reproc real. Cambia magnitud Y puede cambiar deteccion (A67).
 enable_geolocated_pixel_area: false
-bt_sat_mir_k_modis: 500.0
 
 # --- Output location ---
 output:

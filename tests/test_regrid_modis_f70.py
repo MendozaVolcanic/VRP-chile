@@ -51,7 +51,9 @@ def test_flag_apagado_en_el_perfil_operacional():
 def test_schema_preservado_sobre_la_grilla():
     lat2d, lon2d = _swath()
     out = _regrid_modis_granule(_data(lat2d, lon2d), CLAT, CLON)
-    assert set(out) == {"band21", "band22", "band31", "lat", "lon", "angles"}
+    # ⚠️ S219 (F1-306, A113): el lector trae además `rad_techo` (techo válido de cada banda MIR del archivo), que el
+    # regrillado conserva. Texto anterior: sin "rad_techo".
+    assert set(out) == {"band21", "band22", "band31", "lat", "lon", "angles", "rad_techo"}
     for k in ("band21", "band22", "band31", "lat", "lon"):
         assert out[k].shape == (51, 51), k
     # los ángulos presentes se regrillan; el ausente sigue ausente
