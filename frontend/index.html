@@ -4984,11 +4984,12 @@ function todasPasadasEvol(records, innerKm) {
     if (!Number.isFinite(t)) continue;
     const p = { t, dt: r.datetime_utc, sensor: r.sensor, grupo: sensorGroup(r.sensor),
                 zen: num(r.sensor_zenith_deg), azi: num(r.sensor_azimuth_deg),
-                dia: r._diurna === true, prov: esProvisorioSeguro(r) };   // S219: sin su Standard todavía   // S193: pasada de día (frontend/diurno.js), se dibuja con su sol
+                dia: r._diurna === true };   // S193: pasada de día (frontend/diurno.js), se dibuja con su sol
     // R3F5-101 (auditoría Codex ronda 3): la marca «cráter no medido» (frontend/crater_no_medido.js) viaja con la pasada
     // para que el gráfico, su tooltip y el recuadro de la última pasada no la lean como «se midió, nada».
     const cnm = typeof CraterNoMedido !== "undefined" ? CraterNoMedido.craterNoMedido(r) : null;
     if (cnm) p.cnm = cnm;
+    if (typeof ProvisorioNrt !== "undefined" && ProvisorioNrt.esProvisorio(r)) p.prov = true;   // S219: sin su Standard todavía (tooltip y recuadro)
     // R3F3-V101: la potencia suma alertados sin fondo estimado (puede estar sobreestimada); va al tooltip y al recuadro.
     const fne = typeof CraterNoMedido !== "undefined" ? CraterNoMedido.fondoNoEstimado(r) : null;
     if (fne) p.fne = fne;
@@ -5530,7 +5531,7 @@ function armarEvolucion(host, v, d, innerKm, plugExtra) {
                   .concat(textoCenitEvol(p.zen, p.azi) ? ["  " + textoCenitEvol(p.zen, p.azi) +
                           (esOblicuaEvol(p.zen) ? " · mirada oblicua: una fuente chica puede no verse o verse menor" : "")] : [])
                   .concat(p.dia ? ["  " + DiurnoTablero.SIMBOLO + " " + DiurnoTablero.TEXTO] : [])   // S193
-                  .concat(lineasProvisorio(p.prov)).concat(p.cnm ? ["  " + CraterNoMedido.SIMBOLO + " " + CraterNoMedido.textoCrater(p.cnm)] : [])   // R3F5-101; S219: provisoria
+                  .concat(p.prov && typeof ProvisorioNrt !== "undefined" ? ["  " + ProvisorioNrt.ROTULO] : []).concat(p.cnm ? ["  " + CraterNoMedido.SIMBOLO + " " + CraterNoMedido.textoCrater(p.cnm)] : [])   // R3F5-101; S219: provisoria
                   .concat(p.fne ? ["  " + CraterNoMedido.SIMBOLO + " " + CraterNoMedido.textoFondo(p.fne)] : []);   // R3F3-V101
               },
             },

@@ -256,7 +256,10 @@ def test_cada_lugar_que_muestra_el_valor_de_una_pasada_usa_la_marca():
     assert 'ponerProvisorio(act, "vc-provisorio", det.rec)' in idx                # tarjeta, detección nocturna
     assert 'ponerProvisorio(diaEl, "vc-provisorio", detDia.rec)' in idx           # tarjeta, detección diurna
     assert idx.count("popupProvisorio(r) +") == 4   # popups: punto del mapa del volcán, píxel medido, fila sin marcador, mapa general
-    assert "prov: esProvisorioSeguro(r)" in idx and "lineasProvisorio(p.prov)" in idx          # evolución por pasada
+    assert 'ProvisorioNrt.esProvisorio(r)) p.prov = true;' in idx                             # evolución por pasada
+    assert '.concat(p.prov && typeof ProvisorioNrt !== "undefined" ? ["  " + ProvisorioNrt.ROTULO] : [])' in idx
+    assert ".concat(lineasProvisorio(p.prov)) : [];" in idx                                   # tooltip de distancia
+    assert "prov: esProvisorioSeguro(r) });" in idx                                          # distancia por pasada
     assert idx.count("lineasProvisorio(ctx.raw && ctx.raw.prov)") == 2                       # máximo diario (2 gráficos)
     assert "data: maxDiarioProv(ours, eqVrp)," in idx
     assert "(p.prov && typeof ProvisorioNrt" in idx                                          # recuadro de la última pasada
