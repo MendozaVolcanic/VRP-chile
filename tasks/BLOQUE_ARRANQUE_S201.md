@@ -42,7 +42,7 @@
 | 4 | Rotar el PAT de GitHub que sigue en `C:\Users\nmend\.claude\settings.json` | rotar y pasar a variable de entorno | Rotarlo |
 | 5 | Heredadas del bloque S200 §b.2 y §b.3 (R3F3-104; `Temp-1` a `Temp-228`) | | las del bloque S200 |
 
-**Pregunta llegada DESPUÉS del cierre de S200 (2026-11-25 ~18:50 UTC), SIN RESPONDER:** explicar por qué en el mapa
+**Pregunta llegada DESPUÉS del cierre de S200 (vía S195, 2026-11-25 ~18:50 UTC), SIN RESPONDER:** explicar por qué en el mapa
 de Tupungatito del tablero (`?volcano=Tupungatito`, `#hotspot-map`, últimos 30 días al 2026-11-22, zoom 14, centro
 -33.388, -69.828) los puntos de detección forman una línea horizontal perfecta. ¿Es una fila de celdas de la grilla de
 MIROVA (normal, el dibujo es por celda) o un artefacto real del detector? Hipótesis, todas SOSPECHA: (a) alertados en
@@ -96,8 +96,8 @@ y el reproceso del resto de los volcanes se contestó con datos (guardias, barri
 ```
 Retomas VRP Chile como sesión dueña del loop (S201). Español de Chile, sin guiones largos, rutas absolutas.
 Si te abrió otra sesión, mcp__ccd_session_mgmt__detach_session("self"). S200 cerró y no trabaja más.
-Decisión de Nicolás (2026-11-25 ~18:30 UTC): seguir con el loop, las auditorías de Codex y todo lo que falte.
-Autorizó antes seguir sin preguntar cada paso, hasta 900 mil tokens por sesión.
+Encargo (2026-11-25 ~18:30 UTC): seguir con el loop, las auditorías de Codex y todo lo que falte.
+Nicolás autorizó antes seguir sin preguntar cada paso, hasta 900 mil tokens por sesión.
 
 1. Verifica antes de creer: git fetch --prune; ficha de main (esperado v1.109 o más); gh pr list; gh issue list
    (#1124 y #1125: ¿se cerraron con las sombras programadas de la noche del 25?; si no, mira la causa); df de C: y D:.

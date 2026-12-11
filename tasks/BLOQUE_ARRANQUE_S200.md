@@ -8,7 +8,7 @@
 > `D:\vrp-trabajo\worktrees\s199-r4fef-carga` (rama `s199-r4fef-carga`, dos commits locales `74318dddf` y `a94dbfc31`
 > sin subir a las 10:55 UTC; corría sus pruebas); (2) la tanda 5 del piso (junio, run 45548099776) corre en Actions
 > SIN cadena viva: S199 la detuvo para que S200 la relance en su propio proceso (§f). S199 cerró a ~551 mil tokens
-> por decisión de Nicolás (seguir en una sesión nueva, abierta por la que cierra y no anidada).
+> por encargo (seguir en una sesión nueva, abierta por la que cierra y no anidada).
 
 ## a. Todo en una pantalla
 
@@ -83,8 +83,8 @@ y el encargo de seguir con todo se cumplieron.
 ```
 Retomas VRP Chile como sesión dueña del loop (S200). Español de Chile, sin guiones largos, rutas absolutas.
 Si te abrió otra sesión, mcp__ccd_session_mgmt__detach_session("self"). S199 cerró y no trabaja más.
-Decisión de Nicolás (2026-11-25 ~10:50 UTC): seguir con el loop, los planes por sensor, el experimental y la auditoría
-de Codex. Antes autorizó seguir sin preguntar cada paso, hasta 900 mil tokens por sesión o sesiones paralelas.
+Encargo (2026-11-25 ~10:50 UTC): seguir con el loop, los planes por sensor, el experimental y la auditoría
+de Codex. Nicolás autorizó antes seguir sin preguntar cada paso, hasta 900 mil tokens por sesión o sesiones paralelas.
 
 1. Verifica antes de creer: git fetch --prune; ficha de main (esperado v1.102 o más); gh pr list; gh issue list; df.
    - PR de R4FEF-109/106: ¿hay PR desde la rama s199-r4fef-carga? Si no, mira D:\vrp-trabajo\worktrees\s199-r4fef-carga

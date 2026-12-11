@@ -1,6 +1,6 @@
 # Bloque de arranque S199 (escrito por S198, 2026-11-24 ~15:10 UTC; ACTUALIZADO ~18:05 UTC)
 
-> **ACTUALIZACIÓN S198 CONTINUADA (decisión de Nicolás: seguir en la misma sesión, 15:20 UTC). Manda sobre lo de abajo donde lo
+> **ACTUALIZACIÓN S198 CONTINUADA (encargo: seguir en la misma sesión, 15:20 UTC). Manda sobre lo de abajo donde lo
 > contradice.**
 > - **Umbral de contexto:** el hook `C:\Users\nmend\.claude\hooks\aviso_contexto.py` tiene piso por proyecto
 >   (`UMBRAL_MIN_POR_PROYECTO`, VRP Chile 550 mil), probado con 3 casos sintéticos; `C:\Users\nmend\.claude\CLAUDE.md`

@@ -9,7 +9,7 @@
 >
 > El bloque anterior sigue entero en `tasks/BLOQUE_ARRANQUE_S177.md`. Se cierra porque el contexto pasó el límite.
 >
-> **Decisión de Nicolás para S178: empezar pronto a publicar VIIRS con la vía «código MIROVA».** Eligió la retrospectiva primero
+> **Encargo para S178: empezar pronto a publicar VIIRS con la vía «código MIROVA».** Nicolás eligió la retrospectiva primero
 > (2026-11-10 01:10 UTC): leer la retrospectiva y encender VIIRS si no pierde protegidas. La sección g es la lista de
 > lo que puede avanzar en paralelo.
 

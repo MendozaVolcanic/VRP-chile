@@ -162,7 +162,7 @@ python -m pytest tests/ -q
 
 | ID | Aprendizaje | Source |
 |---|---|---|
-| **A35** | Notas Vault `ai_generated` necesitan verificación verbatim PDF para valores numéricos críticos. Jerarquía: UserGuide > Coppola 2025 > Wooster 2003 > Vault. | F2.8 S73 (1ra → 3ra iteración de threshold tras la decisión de ir a la fuente primaria) |
+| **A35** | Notas Vault `ai_generated` necesitan verificación verbatim PDF para valores numéricos críticos. Jerarquía: UserGuide > Coppola 2025 > Wooster 2003 > Vault. | F2.8 S73 (1ra → 3ra iteración de threshold tras el encargo de ir a la fuente primaria) |
 | **A36** | sec³(θ_z) scan-angle elongation puede multiplicar discrepancias factor 1-5× | F2.8 S73 (cálculo 185K vs real 695K MW = 3.74× match con θ_z=50°) |
 | **A37** | VIIRS y MODIS L1B usan esquemas distintos para saturation flagging (sentinel uint16 vs quality_flag bit-2). NO extrapolar | F2.8 S73 cross-sensor audit |
 

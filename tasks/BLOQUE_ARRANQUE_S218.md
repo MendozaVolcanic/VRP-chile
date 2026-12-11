@@ -2,7 +2,7 @@
 
 > El bloque anterior (S217, escrito por S216) queda como histórico en `tasks/BLOQUE_ARRANQUE_S217.md`. Detalle hora por
 > hora de S217 en la nota viva `D:\vrp-trabajo\temporales\s217\s217_nota_viva.md` y en la bitácora
-> `tasks/LOOP_OBJETIVOS.md` §6 (entrada S217, arriba). S217 cerró por decisión de Nicolás (cerrar la sesión y abrir la
+> `tasks/LOOP_OBJETIVOS.md` §6 (entrada S217, arriba). S217 cerró por encargo (cerrar la sesión y abrir la
 > nueva desde ella).
 > **El estado se fijó con trabajo en curso** (ver «EN CURSO» en §a): el merge de #1278 (v1.235) y el verificador limpio
 > de #1279. Comprueba los dos antes de creerle a esta tabla.
@@ -106,7 +106,7 @@ tokens; tope 700 mil). Pide request_keep_awake(session_idle) antes de procesos l
       saturada de los 11 Tier A (cuéntalas primero en toda la historia de la vía) con el mismo camino que #1278
       (reproc-historia-via.yml desde una rama de corrida, PR con inventario y 0 records no saturados cambiados), y
       comprueba Chillán 3-dic 19:42 en el tablero (~116,7 MW).
-   c. Decisión de Nicolás del 2026-12-10: AUDITORÍA PROFUNDA de errores como el de la saturación en todo el código:
+   c. Encargo del 2026-12-10: AUDITORÍA PROFUNDA de errores como el de la saturación en todo el código:
       lectura de insumos (escala, offset, fill, valores especiales, flags de calidad y saturación, unidades, bandas,
       geolocalización, ángulos) en los lectores de MODIS (MxD021KM, MxD03), VIIRS 375 y 750 (L1B NASA, NRT y
       Standard), Sentinel-2 y Landsat (capa SWIR). Lee primero GUIA_MAESTRA_AUDITORIAS.md del workspace (cobertura

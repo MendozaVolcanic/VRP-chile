@@ -43,7 +43,7 @@
 1. **Un job de CI en verde no prueba que el script corrió.** `python ... | tee` sin `set -o pipefail` devuelve el código de `tee`: la primera corrida del probe salió verde en ~1 min sin procesar nada. Mirar duración y salida antes de leer resultados.
 2. **Envolver `sys.stdout` dos veces cierra la salida.** El primer `TextIOWrapper` queda huérfano y al recolectarse cierra el buffer compartido. Envolver una sola vez, en el punto de entrada.
 3. **Verificar el instrumento ANTES de correrlo** con un verificador limpio: en el v2 encontró que la pregunta estaba decidida por construcción (H3) sin gastar la corrida.
-4. **Toda referencia lleva paper, página y párrafo** (decisión de Nicolás), y "SIN LOCALIZAR" antes que inventar.
+4. **Toda referencia lleva paper, página y párrafo** (encargo), y "SIN LOCALIZAR" antes que inventar.
 5. **Un PDF "descargado" puede ser la página HTML** (Nature devolvió 210 KB con `<!DOCTYPE`): verificar magic bytes siempre.
 
 **Propias del proyecto** (para `CLAUDE.md` en la próxima revisión, junto con A97 a A102 pendientes):

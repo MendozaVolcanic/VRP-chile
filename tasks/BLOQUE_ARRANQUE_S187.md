@@ -1,8 +1,8 @@
 # Bloque de arranque S187 (cierre de S186, 2026-11-16 00:50 UTC)
 
 S186 coordinó el loop desde la rama `loop/activo` como sesión dueña única, del 2026-11-15 13:00 al 2026-11-16 00:50 UTC.
-Cerró por cambio de día y dos hitos grandes (decisión de Nicolás: cerrar la sesión y abrir la siguiente con todo). **La
-próxima sesión del loop es S187**, y por decisión de Nicolás es **una sesión propia, no anidada bajo S184**. La bitácora
+Cerró por cambio de día y dos hitos grandes (encargo: cerrar la sesión y abrir la siguiente con todo). **La
+próxima sesión del loop es S187**, y por encargo es **una sesión propia, no anidada bajo S184**. La bitácora
 completa de S186 está en `tasks/LOOP_OBJETIVOS.md` §6, entradas «(S186)» del 2026-11-15 13:09 al 2026-11-16 00:17 UTC.
 El bloque anterior (`tasks/BLOQUE_ARRANQUE_S186.md`) queda como histórico.
 
@@ -83,7 +83,7 @@ lanzó o usó terminaron (documentos #1023, paper y mazos, L1B). La sombra de lo
 ```text
 Sesión S187 de VRP Chile, dueña única del loop (respondes sólo a Nicolás). Carpeta
 C:\Users\nmend\OneDrive\Escritorio\claude\Volcanologia\VRP Chile, rama loop/activo. Eres una sesión
-propia (decisión de Nicolás: no anidada bajo S184). Hay otras sesiones de Nicolás en este repo: no
+propia (por encargo, no anidada bajo S184). Hay otras sesiones de Nicolás en este repo: no
 toques sus ramas ni sus worktrees.
 
 1. Verifica antes de creer:

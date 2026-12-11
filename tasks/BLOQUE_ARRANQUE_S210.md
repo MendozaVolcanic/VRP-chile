@@ -17,7 +17,7 @@
 |---|---|---|
 | `main` | ficha **v1.144** (v1.145 si #1178 entró) | `git show origin/main:docs/FICHA_SDA_VRP_CHILE.md` |
 | #1173, alerta perdida de Terra | **cerrado y recuperado**: Chillán MODIS_TERRA 2026-12-01 02:05 publicada con 32,27 MW, 10 píxeles (MIROVA 29,42) | causa: cese de Terra a las 00:00 saltaba el 1-dic entero; #1174 (v1.142) lo mueve a 16:00 UTC; NRT run 46952780695 |
-| KMZ de píxeles (decisión de Nicolás) | **terminado y en vivo**: botones «KMZ de esta pasada» y «KMZ del período» en el mapa de cada volcán | #1175 (v1.143); `frontend/kmz_pixeles.js`; 15 pruebas; Pages en vivo: pasada de 5 polígonos = record, período 210 carpetas / 2.018 polígonos, zip y CRC bien |
+| KMZ de píxeles (encargo) | **terminado y en vivo**: botones «KMZ de esta pasada» y «KMZ del período» en el mapa de cada volcán | #1175 (v1.143); `frontend/kmz_pixeles.js`; 15 pruebas; Pages en vivo: pasada de 5 polígonos = record, período 210 carpetas / 2.018 polígonos, zip y CRC bien |
 | Arreglo de `store.py` (R8FU-101 y 114) | **mergeado** con A45 (tag `pre-s209-store-r8fu101`, sí de Nicolás) | #1177 (v1.144); 24 pruebas, 7 de 7 mutaciones mueren; 497 verdes en las 36 rutas de `append_record` |
 | Ronda 8 de Codex | cierre + verificador terminados; **acta en borrador** | PR #1176; `D:\codex-vrp\_salida\ronda8\cierre_verificacion\VEREDICTO.md`; ninguna g3 en pie |
 | Ronda 9 de Codex (frente W: pasadas perdidas en silencio) | ciego, confrontación y verificador terminados; **acta en borrador** (mismo PR #1176) | `D:\codex-vrp\_salida\ronda9\fw_r9_verificacion\VEREDICTO.md`; ninguna alerta de MIROVA perdida hoy; R9FW-102 g3 |

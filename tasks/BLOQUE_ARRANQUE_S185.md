@@ -87,7 +87,7 @@ está en `tasks/LOOP_OBJETIVOS.md` §6, en las entradas «(S184)» del 2026-11-1
 - Las 50 pasadas que suben con `crater` están explicadas por la geometría (celdas del norte).
 - La ficha SDA está al día hasta la v1.29 (#1008).
 - El snapshot de la tabla consolidada de MIROVA no es un sincronizador roto: lo refresca la auditoría semanal.
-- Esta sesión ya no cuelga de la cadena S178 a S182 en el sidebar (decisión de Nicolás).
+- Esta sesión ya no cuelga de la cadena S178 a S182 en el sidebar (por encargo).
 
 ## f. Prompt para la próxima sesión
 

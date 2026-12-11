@@ -65,5 +65,5 @@ cambia el dataset MIROVA (debe seguir dando 0 detecciones reales atrapadas).
 
 ## §5 — Comunicación con Nicolás
 Geólogo: fenómeno físico → mecanismo pipeline → fórmula al final.
-**Todo queda registrado para el paper futuro** (decidido en S90): provenance de parámetros,
+**Todo queda registrado para el paper futuro** (encargo S90): provenance de parámetros,
 hipótesis, A/B, criterios. Mantener el rastro en docs/specs + experiments.

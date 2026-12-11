@@ -1,7 +1,7 @@
 # BLOQUE ARRANQUE S117
 
 **Sesión S116 (2026-06-27)** ejecutó la **auditoría integral A51** ([`docs/AUDIT_S116.md`]) **Y el
-sprint de consolidación completo** (decisión de Nicolás: avanzar con todo, paso a paso; 6 PRs #457-462, suite
+sprint de consolidación completo** (encargo: avanzar con todo, paso a paso; 6 PRs #457-462, suite
 791→**796**). Veredicto de la auditoría: **motor SANO, deuda de TRACKING**; la deuda se saldó casi
 toda en la misma sesión. Registro: `project_s116_estado` (memoria) + `docs/AUDIT_S116.md` +
 `docs/AUDIT_S116_C2_GATES.md`.

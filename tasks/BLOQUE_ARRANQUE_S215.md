@@ -3,7 +3,7 @@
 > El bloque anterior (S214, escrito por S213) queda como histórico en `tasks/BLOQUE_ARRANQUE_S214.md`. Detalle de S214
 > en la bitácora `tasks/LOOP_OBJETIVOS.md` §6 (entrada S214, arriba) y en la nota viva
 > `D:\vrp-trabajo\temporales\s214\s214_nota_viva.md` (todo lo hecho, hora por hora, con cabezas de PR).
-> S214 cerró por decisión de Nicolás (abrir la siguiente sesión desde ésta, no anidada, y seguir con todo),
+> S214 cerró por encargo (abrir la siguiente sesión desde ésta, no anidada, y seguir con todo),
 > tras dos reinicios del proceso. **El estado se fijó con trabajo en curso: ver la fila «A MEDIAS» de §a.**
 
 ## a. Todo en una pantalla

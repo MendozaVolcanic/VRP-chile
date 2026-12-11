@@ -88,7 +88,7 @@ cerrado), corrige el plan citando la evidencia y sigue; no te detengas a pregunt
 2. Marcador «extensión» para el lacolito de PCC (pregunta volcanológica).
 3. Re-correr B22 con ventana ancha y volcanes con más alertas (Isluga 66, Láscar 62).
 
-## Anotado y fuera de alcance (decisión de Nicolás)
+## Anotado y fuera de alcance (por encargo)
 
 - VegStress-v1: caído desde el 13-ago por secrets `SH_CLIENT_ID`/`SH_CLIENT_SECRET`
   ausentes. **No es prioridad; no se trabaja hasta que él lo decida.**

@@ -34,7 +34,7 @@
 > CI verde; un despacho `medir=true` sobre una ventana pasada (única prueba de MODIS y V750 en gránulos reales); una
 > frase de Nicolás que nombre el merge; después el schedule. Cada commit de la sombra dispara pages-deploy.
 >
-> **S167 reabierta por decisión de Nicolás (19:30 UTC, `date -u`).** La sesión S167 se separó del árbol de S165
+> **S167 reabierta por encargo (19:30 UTC, `date -u`).** La sesión S167 se separó del árbol de S165
 > (ahora es de primer nivel) y arrancó dos sesiones, que le reportan a ella: `s168-v375e-sello`
 > (`local_438070ff`: verificador sobre `e6675da85`, sello `s168-v375e-cuerpo-sellado` sólo sin gravedad 3, y recién
 > después la lectura lejana) y `s168-modd-sello` (`local_5b198297`: verificador de VF4, E53 y M82 sobre `314cec809` y
@@ -49,7 +49,7 @@
 > Despacho `medir=true` desde el tag `s167-sombra-medir`: Lascar, 2026-10-21 a 2026-10-28, run 40945613044. Encender
 > la sombra (agregar el schedule) sigue siendo otro sí de Nicolás, con el costo de ese run en la mano.
 >
-> **20:10 UTC: S168 arrancada y S167 cerrada.** Por decisión de Nicolás, la coordinadora S168 (`local_9d0a6fc4`) quedó
+> **20:10 UTC: S168 arrancada y S167 cerrada.** Por encargo, la coordinadora S168 (`local_9d0a6fc4`) quedó
 > como sesión de primer nivel. Las dos sesiones de sello (`local_438070ff` V375-E, `local_5b198297` MOD-D) también se
 > separaron del árbol de S167 y tienen instrucción de informarle a S168 con `SendMessage`, porque ya no hay nota
 > automática. S167 dejó de vigilar el run 40945613044: lo lee S168.

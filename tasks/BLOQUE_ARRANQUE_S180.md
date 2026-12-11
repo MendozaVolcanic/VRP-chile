@@ -1,7 +1,7 @@
 # Bloque de arranque S180 (cierre de S179, 2026-11-11 09:12 UTC)
 
 S179 fue la coordinadora y dueña única del loop, en la rama `loop/activo`. Cerró por contexto (ya se había
-compactado una vez) por decisión de Nicolás (cerrar y que la sesión abra la siguiente).
+compactado una vez) por encargo (cerrar y que la sesión abra la siguiente).
 
 **Estado fijado con trabajo en curso.** A las 09:12 UTC el CI de la punta nueva de #974 (`6ebd35abf`, workflow
 «Tests» lanzado 09:08:52 UTC) y el de main después del merge de #985 (09:07:58 UTC) seguían corriendo. También estaba

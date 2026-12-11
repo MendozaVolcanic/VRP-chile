@@ -1,6 +1,6 @@
 # Bloque de arranque S181 (cierre de S180, 2026-11-12 04:42 UTC)
 
-S180 coordinó el loop desde la rama `loop/activo`. Cerró por contexto (lo habían compactado una vez) por decisión de Nicolás:
+S180 coordinó el loop desde la rama `loop/activo`. Cerró por contexto (lo habían compactado una vez) por encargo:
 hacer lo recomendado en la siguiente sesión, abierta por la que cierra y no anidada bajo éstas.
 
 **El estado se fijó con trabajo en curso.**
