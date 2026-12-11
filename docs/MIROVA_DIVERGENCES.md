@@ -3944,7 +3944,8 @@ uint16 ni siquiera alcanza el techo: 65527 × 6,104e-5 + 0,00167 = 4,0017. La gu
 2021) da el Reported Range de I4 = 4,65933 (Tabla C.3, pág. 42, umbrales fuera de rango) y el bit 4 «Saturation» de
 I y M (Tabla C.1, pág. 40); la regla «the pixel radiance is set to 'Reported Range' value» está en la Tabla C.2, que
 es de la Day-Night Band (pág. 41), no de I y M (verificador de #1279, H1). La regla de I y M sí está escrita: la nota
-1 de la Tabla C.1 (pág. 41) fija el DN crudo saturado en 4095 y lo calibra, y de ahí salen los 3,41 a 3,46 del archivo.
+1 de la Tabla C.1 (pág. 41) fija el DN crudo saturado en 4095; la guía no dice qué radiancia sale de ese DN, y los
+3,41 a 3,46 del archivo calzan con la cuenta 4095 calibrada (deducción del diagnóstico S217).
 El techo es otra cosa: el máximo de escala de la guía, cercano al del SDR de NOAA, que guarda la saturada en 4,651
 (367 K, 0,18 % bajo 4,65933); se usa porque reproduce las cifras de MIROVA. [2026-12-11, S219, acta r15 (R15FAC-117,
 V15-701 y V15-703): antes decía «Para I04 el techo es inferencia: lo respaldan el SDR de NOAA, que guarda la saturada

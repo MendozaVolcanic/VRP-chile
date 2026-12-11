@@ -78,6 +78,9 @@ Cita `VIIRS_L1B_UserGuide_Aug2021.pdf` Tabla C.1 verbatim:
 
 > "The criteria for assigning 'Saturation' and 'Out_of_Range' pixel quality flags include the following: (a) If a pixel's raw DN value equals or exceeds the DN limit of 4095, the quality flag is set to **'Saturation,' and the pixel radiance is set to 'Reported Range' value** (Refer to Table C.3)."
 
+
+> ⚠️ **S219 (2026-12-11, acta r15, R15FAC-117 y V15-701; marca A113):** la frase de que el L1B «clampea la radiancia al Reported Range» es FALSA para las bandas I y M. Esa regla es de la Day-Night Band (Tabla C.2, nota a, pág. 41). Para I y M la nota 1 de la Tabla C.1 (pág. 41) fija el DN crudo saturado en 4095, y el diagnóstico S217 midió que NASA guarda 3,41 a 3,46 W en I04, bajo el Reported Range (D38). El texto de abajo se conserva como estaba.
+
 → **VIIRS NO usa un sentinel uint16 para saturated**. El L1B clampea la radiancia al Reported Range value y setea bit-2 del Quality Flag SDS. Esto es distinto del esquema MODIS (que sí usa sentinel 65533).
 
 **VIIRS L1B Tabla C.1 Pixel Quality Flags I/M-bands** (verbatim):
