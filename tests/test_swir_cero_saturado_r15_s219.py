@@ -94,6 +94,32 @@ def test_cero_con_swir_saturadas_no_es_cero_limpio_de_punta_a_punta():
     assert out[2][:2] == ["cero", "0"]
 
 
+def _saturar(esc, banda, valido=True):
+    """Marca saturado el píxel (10, 10) sólo en `banda`; con valido=False lo deja además fuera del dato válido."""
+    m = np.zeros(esc.valido.shape, bool)
+    m[10, 10] = True
+    setattr(esc, f"saturado_{banda}", m)
+    if not valido:
+        esc.valido = esc.valido.copy()
+        esc.valido[10, 10] = False
+    return esc
+
+
+@NODE
+def test_cuenta_saturacion_de_cada_banda_del_piso_a_y_solo_en_pixeles_validos():
+    # Verificador de #1288 (hallazgo 4): la cuenta une NIR, SWIR1 y SWIR2 y sólo dentro de `valido`. Con la saturación
+    # en una sola banda, quitar esa banda de la unión deja el cero limpio; un píxel saturado fuera del dato válido
+    # (relleno u ocluido) no se midió y no cuenta (su ausencia ya la dice el motivo «dato en N % de la caja»).
+    regs = [_registro(_saturar(_escena(), b)) for b in ("nir", "swir1", "swir2")]
+    invalido = _registro(_saturar(_escena(), "swir2", valido=False))
+    assert [r["calidad"]["pix_saturados"] for r in regs + [invalido]] == [1, 1, 1, 0]
+    assert all(r["piso_a"]["n_pix_alerta"] == 0 for r in regs + [invalido])
+    out = _marcas(regs + [invalido])
+    assert [o[:2] for o in out[:3]] == [["cero_dudoso", "0 (1 píxel saturado)"]] * 3
+    # el inválido ya es dudoso por dato parcial, no por saturación (lo que lo separa es pix_saturados 0, arriba)
+    assert out[3][0] == "cero_dudoso" and "saturado" not in out[3][1]
+
+
 @NODE
 def test_el_motivo_cuenta_los_saturados_y_no_inventa_uno_sin_el_campo():
     c = lambda **k: {"error": None, "piso_a": {"n_pix_alerta": k.pop("n", 0)}, "calidad": {**LIMPIA, **k}}
