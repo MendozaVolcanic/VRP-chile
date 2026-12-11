@@ -30,9 +30,11 @@ QUÉ HACE, en piezas puras que prueba el archivo de pruebas con datos sintético
   6. `veredicto`: controles (cobertura, producción sin cambio, nulo, sensibilidad), poder y reglas, en ese orden.
 
 Uso:
-  python experiments/_s220_lab_swir/evaluar_swir.py contar  --lab <p250> --prod <sinzona> --swir <data/swir> --fin F
+  python experiments/_s220_lab_swir/evaluar_swir.py contar  --lab <p250> --prod <sinzona> --swir-commit SHA \
+      --fin F --out c.json
   python experiments/_s220_lab_swir/evaluar_swir.py evaluar --lab <p250> --prod <sinzona> --publicado <mirova_eq> \
-      --swir <data/swir> --fin F --out r.json
+      --swir-commit SHA --fin F --out r.json
+`evaluar` se niega a correr si no se cumple la regla de parada (S220 g4). La vía rápida (anexo A) usa `via_rapida.py`.
 `contar` es ciego: dice cuántas unidades son elegibles (hay una escena limpia que contiene el disco) sin mirar ningún
 píxel caliente. Es lo único que se mira entre tandas (regla de parada del preregistro §6).
 """
@@ -258,9 +260,12 @@ def caliente_en_disco(lat, lon, r_km, esc):
 
 
 def juzgar(lat, lon, r_km, escenas):
-    """CONFIRMADA: alguna escena legible tiene un píxel caliente del piso A dentro del disco (con nube o sin ella: un
-    píxel caliente bajo nube parcial igual es calor). FALSA: no confirmada y alguna escena limpia contiene el disco
-    entero. SIN DATO: lo demás. Vectorizado: devuelve un array de etiquetas."""
+    """Juzgada sólo si es elegible: alguna escena limpia de la fecha contiene el disco entero (lo mismo que cuenta
+    `elegible`, ciego al resultado). Entre las juzgadas: CONFIRMADA si alguna escena legible de la fecha tiene un píxel
+    caliente del piso A dentro del disco; si no, FALSA. Lo demás, SIN DATO, aunque una escena nublada muestre calor.
+    S220 g1 (verificador de #1304): antes una escena sucia con calor contaba como CONFIRMADA; como FALSA exige escena
+    limpia, esa unidad tenía q = 1 (neutra en p) pero inflaba J, la proporción confirmada y la sensibilidad, y el
+    conteo de la parada (sólo limpias) no medía lo mismo que el evaluador. Vectorizado: devuelve etiquetas."""
     la, lo = np.atleast_1d(np.asarray(lat, dtype=float)), np.atleast_1d(np.asarray(lon, dtype=float))
     conf = np.zeros(la.shape, dtype=bool)
     eleg = np.zeros(la.shape, dtype=bool)
@@ -270,7 +275,7 @@ def juzgar(lat, lon, r_km, escenas):
         conf |= caliente_en_disco(la, lo, r_km, esc)
         if esc["limpia"]:
             eleg |= disco_en_caja(la, lo, r_km, esc)
-    return np.where(conf, CONFIRMADA, np.where(eleg, FALSA, SIN_DATO))
+    return np.where(eleg & conf, CONFIRMADA, np.where(eleg, FALSA, SIN_DATO))
 
 
 def elegible(lat, lon, r_km, escenas):
@@ -375,7 +380,10 @@ def decidir(r):
 # ------------------------------------------------------------------------------------------------ 6. controles
 def control_nulo(noches, escenas_por_vol, anclas_, volcanes, replicas=N_REPLICAS_NULO, semilla=SEMILLA):
     """C1 (A110): unidades falsas en las noches N (nadie publica), en posiciones sorteadas en la región nula, juzgadas
-    con la misma vara y la misma prueba. Pasa si a lo más MAX_FRAC_NULO_SIGNIFICATIVO de las réplicas da p < ALFA."""
+    con la misma vara y la misma prueba. Pasa si a lo más MAX_FRAC_NULO_SIGNIFICATIVO de las réplicas da p < ALFA.
+    S220 g4: es un control del CÓDIGO (el q, el pareo y la prueba están calibrados contra su propio supuesto); por
+    construcción no puede detectar que las detecciones reales no sean uniformes en la región nula. Eso lo informa
+    `nulo_temporal`, que no vota."""
     base = [{"vol": v, "noche": n, "clase": "N", "b": "VIIRS375", "zen": 0.0}
             for (v, n), info in sorted(noches.items()) if v in volcanes and info["clase"] == "N"]
     pares = parear_escenas(base, escenas_por_vol)
@@ -401,6 +409,28 @@ def control_nulo(noches, escenas_por_vol, anclas_, volcanes, replicas=N_REPLICAS
     frac = sig / replicas if replicas else None
     return {"replicas": replicas, "frac_p_menor_alfa": frac, "J_mediana": float(np.median(js)) if js else 0,
             "pasa": frac is not None and frac <= MAX_FRAC_NULO_SIGNIFICATIVO}
+
+
+def nulo_temporal(noches, escenas_por_vol, anclas_, volcanes, semilla=SEMILLA):
+    """INFORMATIVO, no vota (S220 g4). En las noches N, unidades falsas en las posiciones de las unidades A (lo que
+    publicó producción) de otras noches del mismo volcán (a más de 6 días), juzgadas con la vara. Una proporción alta
+    dice que el lugar de las detecciones es una fuente fija que el SWIR ve casi siempre: entonces la prueba de las S es
+    sobre todo espacial (cercanía a esa fuente) y no dice que esa noche en particular hubo más calor."""
+    rng = np.random.default_rng(semilla + 2)
+    a_u = unidades(noches, ("A",), volcanes)
+    base = []
+    for (v, n), info in sorted(noches.items()):
+        if v not in volcanes or info["clase"] != "N":
+            continue
+        d0 = date.fromisoformat(n)
+        cand = [u for u in a_u if u["vol"] == v and abs((date.fromisoformat(u["noche"]) - d0).days) > 6]
+        if cand:
+            u = cand[int(rng.integers(len(cand)))]
+            base.append(dict(u, noche=n, clase="N"))
+    out = juzgar_unidades(base, escenas_por_vol, anclas_, con_nulo=False)
+    jz = [x for x in out if x["etiqueta"] != SIN_DATO]
+    c = sum(x["etiqueta"] == CONFIRMADA for x in jz)
+    return {"J": len(jz), "C": c, "prop": round(c / len(jz), 6) if jz else None}
 
 
 def control_publicado(prod, publicado, tol_s=E.TOL_PAREO_S):
@@ -488,11 +518,19 @@ def veredicto(noches, escenas_por_vol, anclas_, fin, prod=None, publicado=None, 
         v = INVALIDO
         motivos.append("el nulo con posiciones sorteadas en noches N da p < %.2f en más de %.0f %% de las réplicas (C1)"
                        % (ALFA, 100 * MAX_FRAC_NULO_SIGNIFICATIVO))
+    elif not candidatos:
+        # Regla 2 (S220 g2): sin ningún volcán con fuente SWIR la vara no tiene qué mirar.
+        v = VARA_INSENSIBLE
+        motivos.append("ningún volcán primario con fuente SWIR en la ventana (§4.3)")
     elif not votan and sens_sin_poder:
+        # Regla 3: ninguno pasa la sensibilidad y al menos uno no tiene 5 unidades A juzgadas (incluido el caso mixto
+        # con otro insensible): todavía podría pasar, así que es falta de datos, no una vara ciega.
         v = SIN_PODER
         motivos.append("menos de %d unidades A juzgadas para medir la sensibilidad de la vara en %s"
                        % (N_MIN_SENS, sens_sin_poder))
     elif not votan or positivo["p"] is None or positivo["p"] >= ALFA:
+        # Regla 4: todos los volcanes con fuente midieron su sensibilidad y ninguno pasa, o el control positivo no se
+        # separa del nulo.
         v = VARA_INSENSIBLE
         motivos.append("ningún volcán con fuente SWIR en el que la vara confirme lo que publica producción, o el control "
                        "positivo no se separa del nulo (C2)")
@@ -516,10 +554,47 @@ def veredicto(noches, escenas_por_vol, anclas_, fin, prod=None, publicado=None, 
             "escenas_con_fuente": n_fuente,
             "controles": {"cobertura": cob, "C1_nulo": c1, "C2_sensibilidad": c2, "C2_positivo": positivo,
                           "C3_publicado": c3},
+            "nulo_temporal_informativo": nulo_temporal(noches, escenas_por_vol, anclas_, votan),
             "unidades_S": s_u, "unidades_A": sens_u}
 
 
 # ------------------------------------------------------------------------------------------------ CLI
+def cargar_escenas_commit(sha, volcanes, repo=ROOT):
+    """S220 g4: la capa SWIR fijada a un commit (git show <sha>:data/swir/<Volcán>/escenas.json), no la copia de trabajo."""
+    import tempfile
+    tmp = Path(tempfile.mkdtemp(prefix="swir_"))
+    for vol in volcanes:
+        r = __import__("subprocess").run(["git", "show", "%s:data/swir/%s/escenas.json" % (sha, vol)],
+                                         capture_output=True, cwd=str(repo))
+        if r.returncode:
+            raise FileNotFoundError("data/swir/%s/escenas.json no está en el commit %s" % (vol, sha))
+        (tmp / vol).mkdir()
+        (tmp / vol / "escenas.json").write_bytes(r.stdout)
+    return cargar_escenas(tmp, volcanes)
+
+
+def conteo_ciego(noches, esc, an, fin):
+    """Regla de parada (§6): unidades S elegibles en los volcanes primarios con fuente. No lee ningún píxel caliente
+    contra una detección."""
+    fuente, n_fuente = volcanes_con_fuente(esc, an, VENTANA_INICIO, fin)
+    s_u = unidades(noches, ("S",), VOLCANES_ZONA_A)
+    pares = parear_escenas(s_u, esc)
+    el = collections.Counter(u["vol"] for i, u in enumerate(s_u)
+                             if pares.get(i) and elegible(u["lat"], u["lon"], radio_juicio_km(u["b"], u["zen"]),
+                                                          pares[i]))
+    res = {"fin": fin, "unidades_S": dict(collections.Counter(u["vol"] for u in s_u)), "elegibles": dict(el),
+           "escenas_con_fuente": n_fuente, "con_fuente": sorted(fuente),
+           "elegibles_primarios": sum(n for v, n in el.items() if v in VOLCANES_PRIMARIOS and v in fuente),
+           "J_OBJETIVO": J_OBJETIVO, "cobertura": cobertura(noches, VOLCANES_ZONA_A)}
+    res["analizar"] = puede_analizar(res["elegibles_primarios"], fin)
+    return res
+
+
+def puede_analizar(elegibles_primarios, fin):
+    """S220 g4: `evaluar` sólo corre cuando se cumple la regla de parada (o en la fecha límite)."""
+    return elegibles_primarios >= J_OBJETIVO or fin >= FECHA_LIMITE
+
+
 def _cargar_noches(lab, prod, fin, coords, correr=None):
     rl, cl = leer_pasadas(lab, VENTANA_INICIO, fin, VOLCANES_ZONA_A, coords)
     rp, cp = leer_pasadas(prod, VENTANA_INICIO, fin, VOLCANES_ZONA_A, coords)
@@ -534,7 +609,7 @@ def main(argv=None):
         s = sub.add_parser(nombre)
         s.add_argument("--lab", required=True, help="carpeta del brazo _s196_lab_p250 (el laboratorio)")
         s.add_argument("--prod", required=True, help="carpeta del brazo _s196_lab_sinzona (producción de noche)")
-        s.add_argument("--swir", required=True, help="carpeta data/swir (capa SWIR de main)")
+        s.add_argument("--swir-commit", required=True, help="sha de main del que se toma data/swir (capa fijada)")
         s.add_argument("--fin", required=True)
         s.add_argument("--out", required=True)
         if nombre == "evaluar":
@@ -544,24 +619,16 @@ def main(argv=None):
         raise SystemExit("fin %s pasa la fecha límite sellada %s" % (a.fin, FECHA_LIMITE))
     coords = coords_volcanes()
     noches, rp = _cargar_noches(a.lab, a.prod, a.fin, coords)
-    esc = cargar_escenas(a.swir, VOLCANES_ZONA_A)
+    esc = cargar_escenas_commit(a.swir_commit, VOLCANES_ZONA_A)
     an = anclas()
-    if a.cmd == "contar":
-        fuente, n_fuente = volcanes_con_fuente(esc, an, VENTANA_INICIO, a.fin)
-        s_u = unidades(noches, ("S",), VOLCANES_ZONA_A)
-        pares = parear_escenas(s_u, esc)
-        el = collections.Counter(u["vol"] for i, u in enumerate(s_u)
-                                 if pares.get(i) and elegible(u["lat"], u["lon"], radio_juicio_km(u["b"], u["zen"]),
-                                                              pares[i]))
-        res = {"fin": a.fin, "unidades_S": dict(collections.Counter(u["vol"] for u in s_u)), "elegibles": dict(el),
-               "escenas_con_fuente": n_fuente, "con_fuente": sorted(fuente),
-               "elegibles_primarios": sum(n for v, n in el.items() if v in VOLCANES_PRIMARIOS and v in fuente),
-               "J_OBJETIVO": J_OBJETIVO, "cobertura": cobertura(noches, VOLCANES_ZONA_A)}
-        res["analizar"] = res["elegibles_primarios"] >= J_OBJETIVO or a.fin >= FECHA_LIMITE
-    else:
+    res = conteo_ciego(noches, esc, an, a.fin)
+    if a.cmd == "evaluar":
+        if not res["analizar"]:
+            raise SystemExit("la regla de parada no se cumple (%d elegibles de %d, fin %s): no se evalúa"
+                             % (res["elegibles_primarios"], J_OBJETIVO, a.fin))
         pub_r, pub_c = leer_pasadas(a.publicado, VENTANA_INICIO, a.fin, VOLCANES_ZONA_A, coords)
         res = veredicto(noches, esc, an, a.fin, prod=rp, publicado=publicar(pub_r, pub_c))
-        res["meta"] = {"lab": a.lab, "prod": a.prod, "swir": a.swir, "ventana": [VENTANA_INICIO, a.fin],
+        res["meta"] = {"lab": a.lab, "prod": a.prod, "swir_commit": a.swir_commit, "ventana": [VENTANA_INICIO, a.fin],
                        "generado_utc": datetime.now(timezone.utc).isoformat(timespec="seconds")}
     Path(a.out).write_text(json.dumps(res, indent=1, ensure_ascii=False, default=str), encoding="utf-8")
     print(json.dumps({k: res[k] for k in res if k in ("veredicto", "motivos", "elegibles_primarios", "analizar")},

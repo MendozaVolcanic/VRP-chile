@@ -10,6 +10,13 @@ Se declara **segundo intento** en el sentido de la regla sellada del primero (pr
 preregistro nuevo que lo diga. Éste lo dice. La palanca no cambia (s = 3 y piso 0,0025 en la zona A, el perfil
 `laboratorio` encendido en #1144); cambian la vara, la ventana y el cargador.
 
+**Cambios antes de cualquier corrida** (verificador limpio de #1304, APROBAR CON CAMBIOS, 2026-12-11; ningún
+resultado se había mirado): g1 la elegibilidad decide qué se juzga (§3); g2 las reglas 2 a 4 de §7 quedan escritas
+igual que el código, con una prueba por caso, y las mutaciones que el verificador dejó vivas ahora mueren; g3 el poder
+se rehízo con la sensibilidad medida y el q real (§5); g4 `evaluar` se niega a correr antes de la parada, la capa
+SWIR se fija a un commit y C1 se declara control del código, con el nulo temporal informativo (§4.4). El sello (§11)
+es el del evaluador corregido.
+
 ## 1. Pregunta física
 
 En el cráter, de noche, el detector de MIROVA tiene un piso fijo que deja fuera focos chicos. El laboratorio baja ese
@@ -45,8 +52,9 @@ y donde la vara confirma lo que publica producción (§4.3 y §4.5).
   `max-parallel: 6`, sólo `EARTHDATA_TOKEN`, sin push a main ni a `data/`. Un despacho a la vez (A47).
 - **Ventana**: noches desde el **2026-11-27** (la primera que ninguna vara miró: el primer intento terminó el
   2026-11-26) hasta la fecha de análisis de §6, nunca después del **2027-04-30**.
-- **Vara SWIR**: la capa `data/swir` de `origin/main` al día del análisis, sin re-leer escenas (Sentinel 2 y Landsat
-  tal como los publica `swir-diario.yml`).
+- **Vara SWIR**: la capa `data/swir` de un commit de main **fijado y anotado en la salida** (`--swir-commit`, S220 g4),
+  sin re-leer escenas (Sentinel 2 y Landsat tal como los publica `swir-diario.yml`; las escenas traen
+  `piso_a.version`).
 
 ## 3. Unidades y vara (fijadas antes)
 
@@ -65,10 +73,12 @@ y donde la vara confirma lo que publica producción (§4.3 y §4.5).
   record) más **0,5 km** de margen de posición. El margen es un parámetro de diseño, no un valor instrumental medido.
 - **Escena limpia**: sin error, al menos 95 % de la caja con dato válido y como máximo 10 % de nube en la caja
   (`calidad` de la capa; la capa no guarda la máscara por píxel, así que el criterio es de caja, más estricto).
-- **Etiqueta**: **CONFIRMADA** si alguna escena legible tiene un píxel caliente del piso A dentro del disco (con nube o
-  sin ella: un píxel caliente bajo nube parcial igual es calor). **FALSA** si no está confirmada y alguna escena limpia
-  contiene el disco entero dentro de su caja (5 km de semilado). **SIN DATO** en cualquier otro caso (sin escena, nube,
-  disco fuera de la caja).
+- **Etiqueta** (S220 g1): la unidad se **juzga** sólo si es elegible: alguna escena limpia de su fecha contiene el
+  disco entero dentro de su caja (5 km de semilado). Entre las juzgadas, **CONFIRMADA** si alguna escena legible de esa
+  fecha tiene un píxel caliente del piso A dentro del disco (también una escena nublada de la misma fecha); si no,
+  **FALSA**. **SIN DATO** en cualquier otro caso, aunque una escena nublada muestre calor: así una unidad sin
+  información no infla J, la proporción confirmada ni la sensibilidad, y lo que cuenta la parada (§6) es lo mismo que
+  juzga el evaluador.
 - **Nulo de cada unidad (q)**: la probabilidad de CONFIRMADA, entre los juzgados, de un disco del mismo radio puesto
   en una posición sorteada uniforme en la **región nula** (el disco de la zona A, centro el cráter de
   `get_detection_anchor`, dentro de un cuadrado de 5 km de lado centrado en el cráter, aproximación de la región
@@ -107,36 +117,44 @@ Chillán (9 escenas) y Villarrica (4) cumplen (`poder_s220_salida.txt`).
 ### 4.4 C1, nulo sobre noches sin nada que detectar (A110)
 
 En las noches N de los volcanes con fuente, unidades falsas en posiciones sorteadas en la región nula, juzgadas con la
-misma vara y la misma prueba, 200 réplicas. **INVALIDO** si más de 10 % de las réplicas da p < 0,05.
+misma vara y la misma prueba, 200 réplicas. **INVALIDO** si más de 10 % de las réplicas da p < 0,05. Se declara (S220
+g4): es un control del **código** (el q, el pareo y la prueba calibrados contra su propio supuesto de uniformidad);
+por construcción no detecta que las detecciones reales se concentren cerca del cráter. Para eso se informa, sin voto,
+el **nulo temporal**: en las noches N, la misma vara en las posiciones de lo que publicó producción en otras noches
+(a más de 6 días). Si esa proporción es alta, la fuente es fija y la prueba de las S es sobre todo espacial (cercanía
+a la fuente), no de esa noche en particular; el informe lo dice. Una misma fecha de escenas puede servir a una unidad
+A y a una S (el pareo es por clase).
 
 ### 4.5 C2, sensibilidad de la vara sobre lo que publica producción (por volcán) y control positivo (A116)
 
 Unidades en las noches A (los dos publican), en la posición de la pasada publicada de producción de mayor VRP,
 juzgadas con la misma vara. Un volcán con fuente **vota** si tiene al menos 5 unidades A juzgadas y al menos la mitad
 confirmadas. Además, el conjunto de unidades A de los volcanes que votan tiene que separarse de su nulo (p < 0,05): la
-vara puede dar distinto de cero. Si ningún volcán vota por falta de unidades A: **SIN PODER**; si ninguno vota por
-sensibilidad baja, o el control positivo no se separa: **SIN DATO, VARA INSENSIBLE**.
+vara puede dar distinto de cero. Qué pasa si ninguno vota: reglas 2 a 4 de §7.
 
-## 5. Poder (`poder_s220.py`, salida `poder_s220_salida.txt`)
+## 5. Poder (`poder_s220.py`, salida `poder_s220_salida.txt`; versión 2 tras g3)
 
 Con marginales solamente (nunca se cruzó el laboratorio con el SWIR): la tasa de noches S por volcán del primer
-intento (2026-02-15 a 11-26, sin el MODIS diurno) y, de la capa SWIR del 2026-11-10 al 2026-12-10, la fracción de
-noches con una fecha de escenas pareable y limpia que contiene un disco de 1 km en el cráter y el q nulo.
+intento (2026-02-15 a 11-26, sin el MODIS diurno) y, sobre `data/mirova_equivalent` y `data/swir` del commit de main
+`0f4c1c5b3` (noches del 2026-11-10 al 12-09), la **sensibilidad medida** de la vara sobre lo que publica producción
+de noche, el **q real** (radio por sensor y cenit) y la elegibilidad por noche con el radio mediano de producción.
 
-- **Lo que dice el SWIR del mes**: sólo Chillán y Villarrica tienen fuente de alta temperatura visible. En los otros 8
-  el piso A no marcó ningún píxel caliente en la región nula en ninguna escena.
-- **Escenario esperado (votan Chillán y Villarrica)**: 0,088 unidades S elegibles por día; q nulo medio 0,132. Con
-  J = 10 juzgadas, p < 0,05 exige 4 confirmadas y CUMPLE exige 5; la potencia de CUMPLE es 0,83 si en realidad 60 % de
-  lo que agrega el laboratorio es calor de alta temperatura, 0,62 si es 50 %, 0,37 si es 40 %. Juntar 10 tarda unas
-  114 noches (hacia el 2027-03-21); a la fecha límite del 2027-04-30 se esperan 13,6.
-- **Escenario optimista (votan los 9 primarios)**: 0,351 por día, J = 10 en 28 noches. No se espera: el SWIR del mes
-  no ve fuente en 7 de ellos.
-- **Planchón-Peteroa**: 0,046 unidades S elegibles por día, sin fuente SWIR en el mes.
-- **Conclusión**: la ventana desde el 2026-11-27 da poder sólo en Chillán y Villarrica, y tarda unos cuatro meses. Por
-  eso la regla de parada de §6. Alternativa más rápida (no incluida en este preregistro): la historia de Sentinel 2 de
-  Chillán y Villarrica del 2026-02-15 al 11-09 corrida en el computador de Nicolás contra el brazo p250 que ya está en
-  disco; esas noches ya se miraron con NHI, así que valdría como evidencia secundaria y pediría un anexo antes de
-  correr.
+- **Lo que dice el SWIR del mes**: sólo Chillán (9 escenas) y Villarrica (4) tienen fuente de alta temperatura
+  visible; en los otros 8 el piso A no marcó ningún píxel caliente en la región nula.
+- **La vara sobre producción**: Chillán 3 de 3 juzgadas confirmadas (de 30 noches con publicación; q 0,27, radio
+  mediano 1,27 km); Villarrica 2 de 3 (4 noches con publicación; q 0,05). Son 3 unidades por volcán: la sensibilidad
+  está medida con muy poco y se declara así.
+- **Prospectiva, si vota sólo Chillán**: 0,044 unidades S por día; a la fecha límite se esperan **6,8**, bajo J_MIN 8:
+  lo probable es **SIN PODER**. Con J 8 la potencia de CUMPLE es 0,51, 0,68, 0,82 y 0,98 para f = 0,4, 0,5, 0,6 y 0,8
+  (f: fracción de lo agregado que es calor visible para la vara; pi = f s + (1 - f) q).
+- **Prospectiva, si votan los dos**: s 0,83, q 0,16, 0,088 por día, 13,6 esperadas; con J 13 la potencia es 0,31,
+  0,50, 0,69 y 0,94. Villarrica puede quedar SIN PODER en su sensibilidad (pocas noches con publicación de
+  producción).
+- **Vía rápida (anexo A)**: con elegibilidad sólo Sentinel 2 (0,20 en los dos volcanes, medida en noviembre y
+  diciembre; en invierno se espera menos, sin medir) se esperan 15,6 unidades (Chillán 9,4, Villarrica 6,2); s 0,87,
+  q 0,19; con J 15 la potencia es 0,37, 0,58, 0,77 y 0,97.
+- **Se declara, no se ajusta**: J_MIN 8 y la fecha límite quedan; la prospectiva probablemente no alcance poder si
+  sólo vota Chillán, y por eso se corre primero la vía rápida.
 
 ## 6. Tandas y regla de parada
 
@@ -147,22 +165,27 @@ noches con una fecha de escenas pareable y limpia que contiene un disco de 1 km 
   contiene el disco) en los volcanes con fuente, sin leer ningún píxel caliente contra una detección.
 - **Se analiza una sola vez**: en la primera tanda en que las elegibles de los volcanes primarios con fuente lleguen a
   **10**, o con la tanda que termina el **2027-04-30**, lo que ocurra primero. `evaluar_swir.py evaluar` se corre una
-  vez sobre la unión completa. No se mira `evaluar` antes.
+  vez sobre la unión completa, y **se niega a correr** si la regla de parada no se cumple (S220 g4; la única excepción
+  es la vía rápida del anexo A, que tiene su propio script).
 
 ## 7. Reglas de decisión (la primera que aplique decide)
 
 1. **INVALIDO POR INSTRUMENTO**: falla la cobertura (§4.1), C3 o un control de identidad del workflow (§4.2), o C1
    (§4.4). No se recomienda nada; primero se busca la causa.
-2. **SIN PODER**: ningún volcán con fuente tiene 5 unidades A juzgadas para medir la sensibilidad (§4.5).
-3. **SIN DATO, VARA INSENSIBLE**: ningún volcán con fuente pasa la sensibilidad, o el control positivo no se separa.
-   La pregunta queda sin contestar con esta vara.
-4. **SIN PODER**: menos de **8** unidades S juzgadas en los volcanes que votan (sin Planchón-Peteroa).
-5. **CUMPLE**: p < 0,05 **y** al menos la mitad de las unidades S juzgadas CONFIRMADAS. Recomendación: llevar el
+2. **SIN DATO, VARA INSENSIBLE**: ningún volcán primario tiene fuente SWIR en la ventana (§4.3): la vara no tiene qué
+   mirar.
+3. **SIN PODER**: ningún volcán con fuente pasa la sensibilidad y **al menos uno** tiene menos de 5 unidades A
+   juzgadas (también el caso mixto, con otro volcán insensible): todavía podría pasar, así que falta dato.
+4. **SIN DATO, VARA INSENSIBLE**: todos los volcanes con fuente tienen al menos 5 unidades A juzgadas y ninguno llega
+   a la mitad confirmada, o el control positivo de los que votan no se separa de su nulo. La pregunta queda sin
+   contestar con esta vara.
+5. **SIN PODER**: menos de **8** unidades S juzgadas en los volcanes que votan (sin Planchón-Peteroa).
+6. **CUMPLE**: p < 0,05 **y** al menos la mitad de las unidades S juzgadas CONFIRMADAS. Recomendación: llevar el
    laboratorio a cron en los volcanes que votan y no tienen más FALSAS que CONFIRMADAS, visible sólo en la pestaña
    Laboratorio (paso 6 del plan S190); los volcanes que no votaron quedan sin juicio.
-6. **SEÑAL PARCIAL**: p < 0,05 pero menos de la mitad confirmada: hay calor real entre lo agregado, mezclado con lo
+7. **SEÑAL PARCIAL**: p < 0,05 pero menos de la mitad confirmada: hay calor real entre lo agregado, mezclado con lo
    que la vara no confirma. No encender; un tercer intento con otra palanca pediría su propio preregistro.
-7. **NO CUMPLE**: p ≥ 0,05 con poder. No encender. El informe dice el exceso mínimo detectable con las J reales.
+8. **NO CUMPLE**: p ≥ 0,05 con poder. No encender. El informe dice el exceso mínimo detectable con las J reales.
 
 Ninguna regla se ajusta después de ver resultados. Los 8 volcanes sin fuente se informan en una tabla descriptiva
 (CONFIRMADA, FALSA y SIN DATO) que no vota, y su FALSA se lee como «sin fuente de alta temperatura visible», nunca
@@ -202,7 +225,8 @@ sigue sin cron. Producción y el tablero no cambian.
 
 ## 11. Sello
 
-- sha256 de `evaluar_swir.py` (fin de línea normalizado a LF): `466a5ed60de7211e5e5d6a226505cbd882d84cb547f5bfe04621faffee850c02`
+- sha256 de `evaluar_swir.py` (fin de línea normalizado a LF): `c6850069316dba4f476ba13e95e2e60d24e847d10a0a711282fa812032a26bd4`
+- Sello anterior, antes de los cambios del verificador (commit 56a2b2fbe): `466a5ed6...ee850c02`.
 - La prueba `test_sello_sha256_del_evaluador` lo compara. Cambiar el evaluador después del sello exige un anexo a este
   preregistro, commiteado antes de cualquier análisis.
 
@@ -214,5 +238,6 @@ sigue sin cron. Producción y el tablero no cambian.
 | `poder_s220.py`, `poder_s220_salida.txt` | análisis de poder con marginales |
 | `costo_s220.py`, `costo_s220_salida.txt` | costo medido en t11 y t12 y proyección de las tandas |
 | `unir_s220.py` | unión de tandas con manifiesto |
-| `mutar.py`, `mutar_salida.txt` | 6 mutaciones del evaluador, 6 muertas |
+| `mutar.py`, `mutar_salida.txt` | mutaciones del evaluador (las del autor y las que el verificador dejó vivas) |
+| `ANEXO_A_VIA_RAPIDA.md`, `via_rapida.py` | anexo A: vía rápida retrospectiva, evidencia secundaria |
 | `tests/test_lab_swir_segundo_intento_s220.py` | pruebas sintéticas, prueba roja del cargador y sello |

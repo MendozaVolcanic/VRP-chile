@@ -150,7 +150,11 @@ def test_juzgar_confirmada_falsa_sin_dato():
     lejos = (VILLA[0] + 2.5 / 111.32, VILLA[1])         # a 2,5 km
     assert V.juzgar(*VILLA, r, [_escena("2026-12-12", [cerca])])[0] == V.CONFIRMADA
     assert V.juzgar(*VILLA, r, [_escena("2026-12-12", [lejos])])[0] == V.FALSA
-    assert V.juzgar(*VILLA, r, [_escena("2026-12-12", [cerca], limpia=False)])[0] == V.CONFIRMADA   # calor bajo nube
+    # S220 g1: una escena sucia con calor, sola, no juzga (la unidad no es elegible); con una limpia de la misma fecha
+    # que contiene el disco, el calor de la sucia sí confirma.
+    assert V.juzgar(*VILLA, r, [_escena("2026-12-12", [cerca], limpia=False)])[0] == V.SIN_DATO
+    assert V.juzgar(*VILLA, r, [_escena("2026-12-12", [cerca], limpia=False), _escena("2026-12-12", [])])[0] \
+        == V.CONFIRMADA
     assert V.juzgar(*VILLA, r, [_escena("2026-12-12", [], limpia=False)])[0] == V.SIN_DATO
     borde = (VILLA[0] + 4.6 / 111.32, VILLA[1])          # el disco se sale de la caja de 5 km
     assert V.juzgar(*borde, r, [_escena("2026-12-12", [])])[0] == V.SIN_DATO
@@ -159,11 +163,22 @@ def test_juzgar_confirmada_falsa_sin_dato():
     assert V.elegible(*VILLA, r, [_escena("2026-12-12", [])])
 
 
+def test_g1_q_nulo_de_una_unidad_juzgada_no_es_uno():
+    """La unidad sobre escena sucia ya no entra a J (antes entraba con q = 1 e inflaba J y la proporción)."""
+    rng = np.random.default_rng(0)
+    sucia = [_escena("2026-12-12", [FUENTE], limpia=False)]
+    assert V.juzgar(*FUENTE, 0.77, sucia)[0] == V.SIN_DATO
+    u = {"vol": "Villarrica", "noche": "2026-12-12", "lat": FUENTE[0], "lon": FUENTE[1], "b": "VIIRS375", "zen": 0}
+    assert V.q_nulo(u, 0.77, sucia, (VILLA[0], VILLA[1], 5.0), rng) is None
+    limpia = [_escena("2026-12-12", [FUENTE])]
+    assert V.q_nulo(u, 0.77, limpia, (VILLA[0], VILLA[1], 5.0), rng) < 0.2
+
+
 def test_radio_crece_con_el_cenit_y_el_pixel():
     assert V.radio_juicio_km("VIIRS375", 0) < V.radio_juicio_km("VIIRS750", 0) < V.radio_juicio_km("MODIS", 0)
     assert V.radio_juicio_km("MODIS", 0) < V.radio_juicio_km("MODIS", 50)
     assert V.radio_juicio_km("VIIRS375", None) == V.radio_juicio_km("VIIRS375", 0)
-    assert V.radio_juicio_km("VIIRS375", 0) == pytest.approx(V.MARGEN_KM + 0.375 * 2 ** 0.5 / 2)
+    assert V.radio_juicio_km("VIIRS375", 0) == pytest.approx(0.5 + 0.375 * 2 ** 0.5 / 2)   # valores sellados, literales
 
 
 def test_parear_escenas_orden_y_una_vez():
@@ -197,9 +212,10 @@ def _pas(pub, lat, lon, vrp=1.0, b="VIIRS375"):
 
 
 def armar(n_noches, clase_de, pos_s, pos_a=FUENTE, con_fuente=("NevadosDeChillan", "Villarrica"), cobertura=True,
-          fuente_visible=True):
+          fuente_visible=True, clase_vol=None, pos_s_de=None, pos_a_de=None):
     """Todos los volcanes con el mismo cráter sintético y una escena limpia por día. En los volcanes `con_fuente` el
-    SWIR ve la fuente (si fuente_visible) en cada escena. clase_de(i) da la clase de la noche i."""
+    SWIR ve la fuente (si fuente_visible) en cada escena. clase_de(i) da la clase de la noche i (o clase_vol[v](i));
+    pos_s_de(i) y pos_a_de(i), si se dan, la posición de la S y de la A de la noche i."""
     anc = {v: (VILLA[0], VILLA[1], 5.0) for v in V.VOLCANES_ZONA_A}
     noches, esc = {}, {}
     for v in V.VOLCANES_ZONA_A:
@@ -208,9 +224,11 @@ def armar(n_noches, clase_de, pos_s, pos_a=FUENTE, con_fuente=("NevadosDeChillan
             d = (INICIO + timedelta(days=i)).isoformat()
             cal = [FUENTE] if (v in con_fuente and fuente_visible) else []
             esc[v].append(_escena(d, cal))
-            c = clase_de(i)
-            lab = _pas(c in ("S", "A"), *(pos_s if c == "S" else pos_a))
-            prod = _pas(c == "A", *pos_a)
+            c = (clase_vol or {}).get(v, clase_de)(i)
+            ps = pos_s_de(i) if pos_s_de else pos_s
+            pa = pos_a_de(i) if pos_a_de else pos_a
+            lab = _pas(c in ("S", "A"), *(ps if c == "S" else pa))
+            prod = _pas(c == "A", *pa)
             noches[(v, d)] = {"clase": c, "cobertura_igual": cobertura or i % 5, "pares": [(lab, prod)]}
     return noches, esc, anc
 
@@ -325,3 +343,134 @@ def test_union_limpia_y_sus_problemas():
     fuera["2"] = {(br, "Villarrica"): r1 for br in U.BRAZOS}
     _, prob = U.unir(man, _fuente(fuera), lambda r: True)
     assert any("fuera de la ventana" in p for p in prob)
+
+
+# ------------------------------------------------------------------------------------------------ S220 g2: reglas
+FIN60 = (INICIO + timedelta(days=59)).isoformat()
+
+
+def test_regla_2_sin_volcan_con_fuente_es_insensible():
+    noches, esc, anc = armar(60, _clase_alterna, FUENTE, con_fuente=())
+    r = V.veredicto(noches, esc, anc, FIN60, replicas_nulo=10)
+    assert r["veredicto"] == V.VARA_INSENSIBLE and "ningún volcán primario con fuente" in r["motivos"][0]
+
+
+def test_regla_3_caso_mixto_es_sin_poder():
+    """Chillán con 3 unidades A (sin poder para la sensibilidad), Villarrica con muchas A lejos de la fuente
+    (insensible): ninguno vota, pero uno todavía podría pasar: SIN PODER."""
+    pocas_a = lambda i: "A" if i in (1, 5, 9) else ("S" if i % 4 == 0 else "N")   # noqa: E731
+    noches, esc, anc = armar(60, _clase_alterna, FUENTE, clase_vol={"NevadosDeChillan": pocas_a})
+    for (v, n), info in noches.items():           # en Villarrica lo que publica producción cae lejos de la fuente
+        if v == "Villarrica" and info["clase"] == "A":
+            info["pares"] = [(_pas(True, *LEJOS), _pas(True, *LEJOS))]
+    r = V.veredicto(noches, esc, anc, FIN60, replicas_nulo=10)
+    assert r["controles"]["C2_sensibilidad"]["NevadosDeChillan"]["estado"] == "sin poder"
+    assert r["controles"]["C2_sensibilidad"]["Villarrica"]["estado"] == "insensible"
+    assert r["veredicto"] == V.SIN_PODER
+
+
+def test_regla_4_sensibilidad_bajo_la_mitad_es_insensible_aunque_se_separe_del_nulo():
+    """Producción confirmada en 1 de cada 3 noches A: se separa del nulo, pero no llega a la mitad."""
+    noches, esc, anc = armar(90, _clase_alterna, FUENTE, pos_a_de=lambda i: FUENTE if i % 12 == 1 else LEJOS)
+    r = V.veredicto(noches, esc, anc, (INICIO + timedelta(days=89)).isoformat(), replicas_nulo=10)
+    c2 = r["controles"]["C2_sensibilidad"]["Villarrica"]
+    assert c2["prop"] < 0.5 and c2["p"] < V.ALFA
+    assert r["veredicto"] == V.VARA_INSENSIBLE
+
+
+def test_senal_parcial_si_se_confirma_menos_de_la_mitad():
+    noches, esc, anc = armar(80, _clase_alterna, FUENTE, pos_s_de=lambda i: FUENTE if i % 12 == 0 else LEJOS)
+    r = V.veredicto(noches, esc, anc, (INICIO + timedelta(days=79)).isoformat(), replicas_nulo=10)
+    assert r["conjunto"]["prop"] < 0.5 and r["conjunto"]["p"] < V.ALFA
+    assert r["veredicto"] == V.SENAL_PARCIAL
+
+
+def test_sin_poder_con_siete_s_juzgadas_aunque_todas_confirmen():
+    """J = 7 < J_MIN = 8 con todas confirmadas y la vara sensible: SIN PODER."""
+    def clase(i):
+        return "S" if i in (0, 4, 8) else ("A" if i % 4 == 1 else "N")
+    noches, esc, anc = armar(60, clase, FUENTE, clase_vol={"Villarrica": lambda i: "S" if i in (0, 4, 8, 12) else
+                                                             ("A" if i % 4 == 1 else "N")})
+    r = V.veredicto(noches, esc, anc, FIN60, replicas_nulo=10)
+    assert r["conjunto"]["J"] == 7 and r["conjunto"]["C"] == 7
+    assert r["veredicto"] == V.SIN_PODER
+
+
+def test_c3_falla_si_el_brazo_sin_zona_no_es_lo_publicado():
+    t = datetime(2026, 12, 12, 5, 48, tzinfo=timezone.utc)
+    pub = [{"vol": "Villarrica", "sensor": "VIIRS_NOAA20", "dt": t + timedelta(hours=k), "invalida": False, "pub": k < 5}
+           for k in range(20)]
+    igual = [dict(x) for x in pub]
+    assert V.control_publicado(igual, pub)["pasa"]
+    distinto = [dict(x, pub=not x["pub"]) if k < 3 else dict(x) for k, x in enumerate(pub)]
+    assert not V.control_publicado(distinto, pub)["pasa"]          # 17 de 20 con el mismo estado: 0,85
+    faltan = igual[:18]
+    assert not V.control_publicado(faltan, pub)["pasa"]            # 18 de 20 con par: 0,90
+    noches, esc, anc = armar(60, _clase_alterna, FUENTE)
+    r = V.veredicto(noches, esc, anc, FIN60, prod=distinto, publicado=pub, replicas_nulo=10)
+    assert r["veredicto"] == V.INVALIDO
+
+
+def test_c1_atrapa_un_q_roto(monkeypatch):
+    """Si el q estuviera mal calculado (aquí, siempre 0), el nulo en noches N lo delata y el veredicto es INVALIDO."""
+    noches, esc, anc = armar(60, _clase_alterna, FUENTE)
+    monkeypatch.setattr(V, "q_nulo", lambda *a, **k: 0.0)
+    c1 = V.control_nulo(noches, esc, anc, ["NevadosDeChillan", "Villarrica"], replicas=20)
+    assert not c1["pasa"]
+    r = V.veredicto(noches, esc, anc, FIN60, replicas_nulo=20)
+    assert r["veredicto"] == V.INVALIDO
+
+
+def test_escena_limpia_por_validos_y_nube(tmp_path):
+    def esc(val, nube):
+        return {"fecha_utc": "2026-12-12T14:40:00Z", "id_escena": "x", "error": None,
+                "calidad": {"pix_total": 100, "pix_validos": val, "frac_nube_caja": nube},
+                "caja": {"centro_lat": VILLA[0], "centro_lon": VILLA[1], "semilado_km": 5},
+                "piso_a": {"pixeles": []}}
+    for v in V.VOLCANES_ZONA_A:
+        (tmp_path / v).mkdir()
+        (tmp_path / v / "escenas.json").write_text(json.dumps({"escenas": [esc(100, 0.05), esc(100, 0.5),
+                                                                              esc(90, 0.0), esc(95, 0.10)]}),
+                                                   encoding="utf-8")
+    e = V.cargar_escenas(tmp_path, V.VOLCANES_ZONA_A)["Villarrica"]
+    assert [x["limpia"] for x in e] == [True, False, False, True]
+
+
+def test_fecha_limite_y_regla_de_parada():
+    with pytest.raises(SystemExit):
+        V.main(["evaluar", "--lab", "x", "--prod", "y", "--swir-commit", "z", "--fin", "2027-05-01", "--out", "o",
+                "--publicado", "p"])
+    assert not V.puede_analizar(9, "2027-04-29")
+    assert V.puede_analizar(10, "2027-01-01")
+    assert V.puede_analizar(0, "2027-04-30")
+
+
+def test_evaluar_se_niega_antes_de_la_regla_de_parada(monkeypatch, tmp_path):
+    """S220 g4: con 0 elegibles y fin antes de la fecha límite, `evaluar` sale sin juzgar nada."""
+    anc = {v: (VILLA[0], VILLA[1], 5.0) for v in V.VOLCANES_ZONA_A}
+    monkeypatch.setattr(V, "coords_volcanes", lambda: {v: VILLA for v in V.VOLCANES_ZONA_A})
+    monkeypatch.setattr(V, "_cargar_noches", lambda *a, **k: ({}, []))
+    monkeypatch.setattr(V, "cargar_escenas_commit", lambda sha, vols: {v: [] for v in vols})
+    monkeypatch.setattr(V, "anclas", lambda: anc)
+    llamado = []
+    monkeypatch.setattr(V, "veredicto", lambda *a, **k: llamado.append(1) or {"veredicto": "x"})
+    with pytest.raises(SystemExit) as e:
+        V.main(["evaluar", "--lab", "x", "--prod", "y", "--swir-commit", "z", "--fin", "2026-12-20",
+                "--out", str(tmp_path / "o.json"), "--publicado", "p"])
+    assert "regla de parada" in str(e.value) and not llamado
+
+
+# ------------------------------------------------------------------------------------------------ anexo A, vía rápida
+R = _cargar(CARPETA / "via_rapida.py", "via_rapida_s220")
+
+
+@pytest.mark.parametrize("caso", ["cumple", "lejos", "insensible", "pocas"])
+def test_via_rapida_decide_igual_que_el_veredicto_sellado(caso):
+    """El anexo reusa las piezas del evaluador sellado: con la ventana y los volcanes del veredicto, decide lo mismo."""
+    n, pos, vis = {"cumple": (60, FUENTE, True), "lejos": (60, LEJOS, True), "insensible": (60, FUENTE, False),
+                   "pocas": (12, FUENTE, True)}[caso]
+    noches, esc, anc = armar(n, _clase_alterna, pos, fuente_visible=vis)
+    fin = (INICIO + timedelta(days=n - 1)).isoformat()
+    a = V.veredicto(noches, esc, anc, fin, replicas_nulo=10)["veredicto"]
+    b = R.evaluar_ventana(noches, esc, anc, V.VENTANA_INICIO, fin, V.VOLCANES_PRIMARIOS, replicas_nulo=10)["veredicto"]
+    assert a == b

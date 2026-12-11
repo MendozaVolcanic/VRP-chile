@@ -29,6 +29,20 @@ MUTACIONES = {
         "            eleg |= disco_en_caja(la, lo, r_km, esc)\n", "            eleg |= True\n"),
     "M5 una fecha de escenas para varias noches": (
         "            if por_fecha.get(f) and f not in usadas[u[\"vol\"]]:\n", "            if por_fecha.get(f):\n"),
+    # S220: las que el verificador de #1304 dejó vivas (V3, V4, V7 a V13) y las de los arreglos g1 y g4.
+    "V3 C3 siempre pasa": ('    return {"por_volcan": out, "pasa": pasa}\n', '    return {"por_volcan": out, "pasa": True}\n'),
+    "V4 CUMPLE sin exigir la mitad": ('    if r["p"] < ALFA and r["prop"] >= PROP_MIN_CONFIRMADAS:\n',
+                                      '    if r["p"] < ALFA:\n'),
+    "V7 J_MIN 8 a 1": ("J_MIN = 8 ", "J_MIN = 1 "),
+    "V8 sensibilidad mínima 0,5 a 0": ("SENS_MIN = 0.5 ", "SENS_MIN = 0.0 "),
+    "V9 N_MIN_SENS 5 a 0": ("N_MIN_SENS = 5 ", "N_MIN_SENS = 0 "),
+    "V10 C1 siempre pasa": ('            "pasa": frac is not None and frac <= MAX_FRAC_NULO_SIGNIFICATIVO}',
+                            '            "pasa": True}'),
+    "V11 nube ignorada": ("and nube is not None and nube <= MAX_FRAC_NUBE)", "and True)"),
+    "V12 margen 0,5 a 0": ("MARGEN_KM = 0.5 ", "MARGEN_KM = 0.0 "),
+    "V13 fecha límite ignorada": ("    if a.fin > FECHA_LIMITE:\n", "    if False:\n"),
+    "G1 escena sucia con calor vuelve a confirmar": ("np.where(eleg & conf, CONFIRMADA", "np.where(conf, CONFIRMADA"),
+    "G4 evaluar sin regla de parada": ('        if not res["analizar"]:\n', '        if False:\n'),
 }
 
 

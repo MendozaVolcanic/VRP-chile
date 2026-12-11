@@ -1,39 +1,34 @@
-ventana SWIR: 2026-11-10 a 2026-12-10 (30 noches con fecha siguiente disponible)
-volcán                 S    obs   tasaS  escenas   elegib  q_nulo  S_eleg/d
-Lascar                16    285   0.056        7    0.400   0.000    0.0225
-Isluga                14    284   0.049        9    0.367   0.000    0.0181
-Tupungatito           42    284   0.148       14    0.133   0.000    0.0197
-PlanchonPeteroa       30    284   0.106       14    0.433   0.000    0.0458
-NevadosDeChillan      47    284   0.165       10    0.267   0.196    0.0441
-Llaima                29    283   0.102       14    0.367   0.000    0.0376
-Villarrica            31    284   0.109       14    0.400   0.068    0.0437
-Copahue               26    284   0.092       14    0.467   0.000    0.0427
-Chaiten               65    284   0.229       14    0.433   0.000    0.0992
-Lastarria             20    284   0.070        7    0.333   0.000    0.0235
+commit de main usado para data/mirova_equivalent y data/swir: 0f4c1c5b33ca4a7b835f0930f7f22e2438090f87
+ventana: noches 2026-11-10 a 2026-12-09; escenas con píxel caliente del piso A en la región nula: {'Lascar': 0, 'Isluga': 0, 'Tupungatito': 0, 'PlanchonPeteroa': 0, 'NevadosDeChillan': 9, 'Llaima': 0, 'Villarrica': 4, 'Copahue': 0, 'Chaiten': 0, 'Lastarria': 0}
+volcanes con fuente: ['NevadosDeChillan', 'Villarrica']
 
-escenas con píxel caliente del piso A en la región nula (ciego al laboratorio): {'Lascar': 0, 'Isluga': 0, 'Tupungatito': 0, 'PlanchonPeteroa': 0, 'NevadosDeChillan': 9, 'Llaima': 0, 'Villarrica': 4, 'Copahue': 0, 'Chaiten': 0, 'Lastarria': 0}
-volcanes con fuente (>= 2 escenas): ['NevadosDeChillan', 'Villarrica']
+== (2) la vara sobre lo que publica producción de noche (control C2 medido en producción)
+volcán                A     J     C       s       q radio_md
+NevadosDeChillan     30     3     3     1.0  0.2725     1.27
+Villarrica            4     3     2 0.666667 0.051333     0.77
 
-== ESCENARIO ESPERADO: votan los primarios con fuente SWIR: ['NevadosDeChillan', 'Villarrica']
-unidades S elegibles por día 0.0878; q nulo medio ponderado 0.132
-J   C_min(p<0,05)  C_min_CUMPLE  potencia con proporción real 0,4 / 0,5 / 0,6 / 0,8   noches para juntar J
-5               3             3   0.32 / 0.50 / 0.68 / 0.94       57
-8               4             4   0.41 / 0.64 / 0.83 / 0.99       91
-10              4             5   0.37 / 0.62 / 0.83 / 0.99      114
-15              5             8   0.21 / 0.50 / 0.79 / 1.00      171
-20              6            10   0.24 / 0.59 / 0.87 / 1.00      228
-30              8            15   0.18 / 0.57 / 0.90 / 1.00      342
-J_OBJETIVO 10: 114 noches desde 2026-11-27, hacia 2027-03-21; a la fecha límite 2027-04-30 (155 noches) se esperan 13.6 unidades
+== (3) elegibilidad por noche y unidades S esperadas
+NevadosDeChillan  tasa S 0.165 | elegibilidad todas 0.267, sólo Sentinel 2 0.200 | S elegibles por día 0.0441
+Villarrica        tasa S 0.109 | elegibilidad todas 0.400, sólo Sentinel 2 0.200 | S elegibles por día 0.0437
 
-== ESCENARIO OPTIMISTA: votan los 9 primarios: ['Lascar', 'Isluga', 'Tupungatito', 'NevadosDeChillan', 'Llaima', 'Villarrica', 'Copahue', 'Chaiten', 'Lastarria']
-unidades S elegibles por día 0.3510; q nulo medio ponderado 0.033
-J   C_min(p<0,05)  C_min_CUMPLE  potencia con proporción real 0,4 / 0,5 / 0,6 / 0,8   noches para juntar J
-5               2             3   0.32 / 0.50 / 0.68 / 0.94       14
-8               2             4   0.41 / 0.64 / 0.83 / 0.99       23
-10              2             5   0.37 / 0.62 / 0.83 / 0.99       28
-15              3             8   0.21 / 0.50 / 0.79 / 1.00       43
-20              3            10   0.24 / 0.59 / 0.87 / 1.00       57
-30              4            15   0.18 / 0.57 / 0.90 / 1.00       85
-J_OBJETIVO 10: 28 noches desde 2026-11-27, hacia 2026-12-25; a la fecha límite 2027-04-30 (155 noches) se esperan 54.4 unidades
+== potencia de CUMPLE (pi = f s + (1 - f) q); columnas f = 0,4 / 0,5 / 0,6 / 0,8
+vota sólo Chillán: s 1.000, q 0.273; 0.0441 unidades por día; a la fecha límite (155 noches) J esperado 6.8
+   J  6: 0.18 / 0.29 / 0.44 / 0.79
+   J  8: 0.51 / 0.68 / 0.82 / 0.98
+   J 10: 0.54 / 0.72 / 0.86 / 0.99
+   J 15: 0.69 / 0.86 / 0.96 / 1.00
+   J 20: 0.79 / 0.93 / 0.99 / 1.00
+votan Chillán y Villarrica: s 0.834, q 0.163; 0.0878 unidades por día; a la fecha límite (155 noches) J esperado 13.6
+   J  8: 0.48 / 0.63 / 0.77 / 0.94
+   J 10: 0.45 / 0.62 / 0.77 / 0.95
+   J 13: 0.31 / 0.50 / 0.69 / 0.94
+   J 15: 0.29 / 0.49 / 0.70 / 0.95
+   J 20: 0.34 / 0.58 / 0.79 / 0.98
 
-Planchón-Peteroa: 0.0458 unidades S elegibles por día; con fuente SWIR: False
+== vía rápida (anexo A): noches S del 2026-02-15 al 11-26, sólo Sentinel 2
+NevadosDeChillan  noches S 47, elegibilidad sólo Sentinel 2 0.200, J esperado 9.4
+Villarrica        noches S 31, elegibilidad sólo Sentinel 2 0.200, J esperado 6.2
+J esperado 15.6; s 0.868, q 0.185
+   J  8: 0.54 / 0.69 / 0.82 / 0.96
+   J 10: 0.52 / 0.69 / 0.82 / 0.97
+   J 15: 0.37 / 0.58 / 0.77 / 0.97
