@@ -12,20 +12,22 @@ origin/main del 2026-12-11 los valores son sólo "nrt" y "standard" y ningún re
 data/sombra_34 ni data/historia_34 viene sin el campo (conteo: D:/vrp-trabajo/temporales/s219/provisorio_nrt/
 conteo_versiones.txt). Un record sin campo NO se marca: el rótulo afirmaría un origen que el record no dice.
 
-QUÉ FIJA, ejecutando frontend/provisorio_nrt.js y funciones de index.html con node:
+QUÉ FIJA, ejecutando con node el módulo y las funciones de las tres páginas sobre un DOM simulado (no texto del código):
 (1) esProvisorio marca "nrt" (y un valor desconocido distinto de standard) y no marca "standard", el campo ausente, null
-    ni el texto vacío.
-(2) Con dos records reales de Nevados de Chillán (MODIS Aqua): el NRT del 2026-11-23 07:40 (25,33 MW) se marca; el
-    Standard del 2026-12-10 08:35 (41,035 MW), su control, no.
-(3) La marca no escribe en el record (congelado en modo estricto).
-(4) Rótulo, title y conteo del diario, con sus textos exactos.
-(5) marcaProvisorio de index.html: el rótulo en la pasada NRT; null en la Standard.
-(6) Las tres vistas cargan el módulo y lo usan: index en las dos ramas de la tabla de pasadas y en la tarjeta (nocturna
-    y diurna), mosaico en la tarjeta, diario en el conteo del período.
+    ni el texto vacío; con dos records reales de Nevados de Chillán, el NRT sí y el Standard no; no escribe en el record.
+(2) Textos del rótulo, del title, del conteo, del popup y de la línea de tooltip.
+(3) ProvisorioNrt.poner agrega el rótulo AL ELEMENTO (no sólo lo crea); con Standard no agrega nada.
+(4) index.html ponerProvisorio y popupProvisorio, mosaico.html ponerProvisorioTarjeta y diario.html ponerProvisoriasDiario,
+    extraídas de cada página y ejecutadas con su propio el(): el rótulo queda dentro de la celda, la tarjeta o la línea de
+    estadísticas; con el control Standard (o 0 provisorias) no.
+(5) Si el módulo no carga, cada página lo dice con console.warn (el bloque en línea de la página, ejecutado).
+(6) Cableado: cada lugar que muestra el valor de una pasada llama a esas funciones con el record de esa pasada. La lista
+    de lugares con y sin rótulo está en el cuerpo del PR #1298.
 
-LAS DOS PREGUNTAS DEL INSTRUMENTO. (1) ¿Fallaría con el código mal? Cada prueba tiene su caso que no debe marcar; las
-mutaciones a mano están en D:/vrp-trabajo/temporales/s219/provisorio_nrt/mutaciones_salida.txt. (2) ¿Y si la carga
-muriera? `_node` exige returncode 0 y el módulo se carga con require: si falta el archivo, la prueba cae.
+LAS DOS PREGUNTAS DEL INSTRUMENTO. (1) ¿Fallaría con el código mal? Cada prueba tiene su control que no debe marcar; las
+mutaciones a mano están en D:/vrp-trabajo/temporales/s219/provisorio_nrt/mutaciones_salida.txt (y la segunda tanda en
+mutaciones2_salida.txt). (2) ¿Y si la carga muriera? `_node` exige returncode 0 y el módulo se carga con require: si
+falta el archivo, la prueba cae.
 """
 import json
 import re
@@ -41,9 +43,21 @@ MODULO = FRONT / "provisorio_nrt.js"
 
 pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="el módulo se prueba con node")
 
+# DOM mínimo: createElement con appendChild; textContent del padre = el propio más el de los hijos, como el navegador.
+DOM_FALSO = r"""
+function _nodo(tag) {
+  return { tagName: String(tag).toUpperCase(), className: "", title: "", _t: "", hijos: [],
+    appendChild(h) { this.hijos.push(h); return h; },
+    get textContent() { return this._t + this.hijos.map(h => h.textContent).join(""); },
+    set textContent(v) { this._t = String(v); this.hijos = []; } };
+}
+global.document = { createElement: _nodo, createTextNode: (t) => ({ textContent: String(t), hijos: [] }) };
+"""
 
-def _node(cuerpo, datos=None, previo=""):
-    js = ("'use strict';\nconst P = require(" + json.dumps(str(MODULO)) + ");\n"
+
+def _node(cuerpo, datos=None, previo="", con_modulo=True):
+    js = ("'use strict';\n" + DOM_FALSO +
+          ("const P = require(" + json.dumps(str(MODULO)) + ");\n" if con_modulo else "") +
           "const DATOS = JSON.parse(require('fs').readFileSync(0, 'utf8'));\n" + previo + cuerpo)
     r = subprocess.run(["node", "-e", js], input=json.dumps(datos), capture_output=True, text=True, encoding="utf-8",
                        timeout=120)
@@ -59,6 +73,26 @@ CHILLAN_STD = {"sensor": "MODIS_AQUA", "datetime_utc": "2026-12-10 08:35", "prod
                "granule": "MYD021KM.A2026344.0835.061.2026344191709.hdf", "vrp_mw": 41.035,
                "distance_class": "summit", "via_codigo_mirova": True}
 
+
+def _fuente(src, nombre):
+    m = re.search(r"(?<![A-Za-z0-9_])function\s+" + re.escape(nombre) + r"\s*\(", src)
+    if not m:
+        raise AssertionError("no encontré " + nombre)
+    i = src.index(") {", m.end()) + 2
+    prof = 0
+    for j in range(i, len(src)):
+        prof += {"{": 1, "}": -1}.get(src[j], 0)
+        if prof == 0:
+            return src[m.start():j + 1]
+    raise AssertionError("llave sin cerrar en " + nombre)
+
+
+def _pagina(vista, *funciones):
+    src = (FRONT / vista).read_text(encoding="utf-8")
+    return "global.ProvisorioNrt = P;\n" + "\n".join(_fuente(src, f) for f in ("el",) + funciones) + "\n"
+
+
+# ── (1) criterio ─────────────────────────────────────────────────────────────────────────────────────────────────────
 
 def test_criterio_y_su_control():
     base = {"sensor": "VIIRS_NOAA20_750", "datetime_utc": "2026-12-10 05:06", "vrp_mw": 1.0}
@@ -77,76 +111,160 @@ def test_criterio_y_su_control():
     assert o == [True, False, True, False, True, False, False, False, False]
 
 
-def test_records_reales_de_chillan():
-    o = _node("process.stdout.write(JSON.stringify(DATOS.map(r => P.esProvisorio(r))));", [CHILLAN_NRT, CHILLAN_STD])
-    assert o == [True, False]
+def test_records_reales_de_chillan_y_conteo():
+    o = _node("process.stdout.write(JSON.stringify([DATOS.map(r => P.esProvisorio(r)), P.contar(DATOS), "
+              "P.contar([DATOS[1]]), P.contar(null)]));", [CHILLAN_NRT, CHILLAN_STD, dict(CHILLAN_NRT)])
+    assert o == [[True, False, True], 2, 0, 0]
 
 
 def test_no_escribe_en_el_record():
     o = _node("""
 const r = Object.freeze(Object.assign({}, DATOS));
 const antes = JSON.stringify(r);
-P.esProvisorio(r);
+P.esProvisorio(r); P.htmlPopup(r); P.lineas(r); P.poner(document.createElement('td'), r, 'x');
 process.stdout.write(JSON.stringify([antes === JSON.stringify(r)]));""", CHILLAN_NRT)
     assert o == [True]
 
 
+# ── (2) textos ───────────────────────────────────────────────────────────────────────────────────────────────────────
+
 def test_textos_para_el_operador():
     o = _node("process.stdout.write(JSON.stringify([P.ROTULO, P.TITULO, P.textoConteo(0), P.textoConteo(1), "
-              "P.textoConteo(3), P.tituloConteo(2)]));")
+              "P.textoConteo(3), P.tituloConteo(2), P.htmlPopup(DATOS[0]), P.htmlPopup(DATOS[1]), P.lineas(DATOS[0]), "
+              "P.lineas(DATOS[1])]));", [CHILLAN_NRT, CHILLAN_STD])
     assert o[0] == "provisorio (NRT)"
     assert "Standard" in o[1] and "puede cambiar" in o[1] and "no cambia" in o[1]
     assert o[2] == ""
     assert o[3] == "1 detección provisoria (NRT)"
     assert o[4] == "3 detecciones provisorias (NRT)"
     assert "Standard" in o[5] and "puede cambiar" in o[5]
-    for t in o:
+    assert o[6].startswith("<span") and ">provisorio (NRT)</span><br>" in o[6] and 'title="' + o[1] + '"' in o[6]
+    assert o[7] == ""
+    assert o[8] == ["  provisorio (NRT)"] and o[9] == []
+    for t in o[:7]:
         assert "\u2014" not in t and "\u2013" not in t
 
 
-def _fuente(src, nombre):
-    m = re.search(r"(?<![A-Za-z0-9_])function\s+" + re.escape(nombre) + r"\s*\(", src)
-    if not m:
-        raise AssertionError("no encontré " + nombre)
-    i = src.index(") {", m.end()) + 2
-    prof = 0
-    for j in range(i, len(src)):
-        prof += {"{": 1, "}": -1}.get(src[j], 0)
-        if prof == 0:
-            return src[m.start():j + 1]
-    raise AssertionError("llave sin cerrar en " + nombre)
+# ── (3) el módulo agrega el rótulo al elemento ───────────────────────────────────────────────────────────────────────
 
-
-def _previo_index():
-    src = (FRONT / "index.html").read_text(encoding="utf-8")
-    return ("const ProvisorioNrt = P;\n"
-            "function el(tag, cls) { return {tag, className: cls || '', textContent: '', title: ''}; }\n"
-            + _fuente(src, "marcaProvisorio") + "\n")
-
-
-def test_marca_de_index_en_la_pasada_nrt_y_no_en_su_control():
+def test_poner_agrega_al_elemento_y_no_con_standard():
     o = _node("""
-const [a, b] = DATOS.map(r => marcaProvisorio('marca-provisorio', r));
-process.stdout.write(JSON.stringify([a && a.textContent, a && a.title === P.TITULO, a && a.className, b]));""",
-              [CHILLAN_NRT, CHILLAN_STD], previo=_previo_index())
-    assert o[0] == " · provisorio (NRT)" and o[1] is True and o[2] == "marca-provisorio"
-    assert o[3] is None
+const td = document.createElement('td'); td.textContent = 'MODIS_AQUA';
+const a = P.poner(td, DATOS[0], 'marca-provisorio');
+const td2 = document.createElement('td'); td2.textContent = 'MODIS_AQUA';
+const b = P.poner(td2, DATOS[1], 'marca-provisorio');
+const c = P.poner(null, DATOS[0], 'marca-provisorio');
+const td3 = document.createElement('div');
+P.poner(td3, DATOS[0], 'mc-provisorio', 'Valor provisorio (NRT)');
+process.stdout.write(JSON.stringify([td.textContent, td.hijos.length, a && a.className, a && a.title === P.TITULO,
+  td2.textContent, td2.hijos.length, b, c, td3.textContent]));""", [CHILLAN_NRT, CHILLAN_STD])
+    assert o[0] == "MODIS_AQUA · provisorio (NRT)" and o[1] == 1 and o[2] == "marca-provisorio" and o[3] is True
+    assert o[4] == "MODIS_AQUA" and o[5] == 0 and o[6] is None and o[7] is None
+    assert o[8] == "Valor provisorio (NRT)"
 
 
-def test_las_tres_vistas_cargan_y_usan_el_modulo():
+# ── (4) funciones de cada página, ejecutadas ─────────────────────────────────────────────────────────────────────────
+
+def test_index_pone_el_rotulo_en_la_celda_y_en_el_popup():
+    o = _node("""
+const td = el('td'); td.textContent = 'MODIS_AQUA';
+ponerProvisorio(td, 'marca-provisorio', DATOS[0]);
+const td2 = el('td'); td2.textContent = 'MODIS_AQUA';
+ponerProvisorio(td2, 'marca-provisorio', DATOS[1]);
+process.stdout.write(JSON.stringify([td.textContent, td.hijos[0] && td.hijos[0].className, td2.textContent,
+  popupProvisorio(DATOS[0]) === P.htmlPopup(DATOS[0]), popupProvisorio(DATOS[1]), lineasProvisorio(true),
+  lineasProvisorio(false), esProvisorioSeguro(DATOS[0]), esProvisorioSeguro(DATOS[1])]));""",
+              [CHILLAN_NRT, CHILLAN_STD],
+              previo=_pagina("index.html", "ponerProvisorio", "popupProvisorio", "lineasProvisorio", "esProvisorioSeguro"))
+    assert o[0] == "MODIS_AQUA · provisorio (NRT)" and o[1] == "marca-provisorio"
+    assert o[2] == "MODIS_AQUA"
+    assert o[3] is True and o[4] == ""
+    assert o[5] == ["  provisorio (NRT)"] and o[6] == []
+    assert o[7] is True and o[8] is False
+
+
+def test_index_maximo_diario_dice_si_su_pasada_es_provisoria():
+    # Gráfico «VRP Chile (max diario)» (y su copia en «Comparación»): el tooltip dice «provisorio (NRT)» si la pasada que
+    # da el máximo del día lo es. El mismo día con una NRT menor y una Standard mayor: no; con la NRT mayor: sí.
+    nrt_men = dict(CHILLAN_NRT, datetime_utc="2026-12-01 05:00", vrp_mw=3.0)
+    std_may = dict(CHILLAN_STD, datetime_utc="2026-12-01 07:00", vrp_mw=9.0)
+    nrt_may = dict(CHILLAN_NRT, datetime_utc="2026-12-02 05:00", vrp_mw=9.0)
+    std_men = dict(CHILLAN_STD, datetime_utc="2026-12-02 07:00", vrp_mw=3.0)
+    cero = dict(CHILLAN_NRT, datetime_utc="2026-12-03 05:00", vrp_mw=0)
+    o = _node("process.stdout.write(JSON.stringify(maxDiarioProv(DATOS, r => r.vrp_mw)));",
+              [std_men, nrt_may, std_may, nrt_men, cero],
+              previo=_pagina("index.html", "maxDiarioProv", "esProvisorioSeguro"))
+    assert o == [{"x": "2026-12-01", "y": 9.0, "prov": False}, {"x": "2026-12-02", "y": 9.0, "prov": True}]
+
+
+def test_mosaico_pone_el_rotulo_en_la_tarjeta():
+    o = _node("""
+const card = el('div', { className: 'mini-card' });
+ponerProvisorioTarjeta(card, DATOS[0], '2026-11-23 07:40');
+const card2 = el('div', { className: 'mini-card' });
+ponerProvisorioTarjeta(card2, DATOS[1], '2026-12-10 08:35');
+const card3 = el('div', { className: 'mini-card' });
+ponerProvisorioTarjeta(card3, null, null);
+const h = card.hijos[0];
+process.stdout.write(JSON.stringify([card.hijos.length, h && h.className, h && h.textContent, h && h.title.indexOf(P.TITULO) >= 0,
+  h && h.title.indexOf('2026-11-23 07:40 UTC') >= 0, card2.hijos.length, card3.hijos.length]));""",
+              [CHILLAN_NRT, CHILLAN_STD], previo=_pagina("mosaico.html", "ponerProvisorioTarjeta"))
+    assert o == [1, "mc-provisorio", "Valor provisorio (NRT)", True, True, 0, 0]
+
+
+def test_diario_pone_el_conteo_en_las_estadisticas():
+    o = _node("""
+const s1 = el('span', 'stat');
+ponerProvisoriasDiario(s1, 4);
+const s2 = el('span', 'stat');
+ponerProvisoriasDiario(s2, 0);
+const s3 = el('span', 'stat');
+ponerProvisoriasDiario(s3, null);
+const h = s1.hijos[0];
+process.stdout.write(JSON.stringify([s1.hijos.length, h && h.className, h && h.textContent, h && h.title === P.tituloConteo(4),
+  s2.hijos.length, s3.hijos.length]));""", None, previo=_pagina("diario.html", "ponerProvisoriasDiario"))
+    assert o == [1, "provisorio", " · 4 detecciones provisorias (NRT)", True, 0, 0]
+
+
+# ── (5) aviso si el módulo no carga ──────────────────────────────────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("vista", ["index.html", "diario.html", "mosaico.html"])
+def test_aviso_en_consola_si_el_modulo_no_carga(vista):
+    src = (FRONT / vista).read_text(encoding="utf-8")
+    m = re.search(r'<script src="provisorio_nrt\.js"></script>(?:<!--.*?-->)?\s*<script>(.*?)</script>', src)
+    assert m, vista + ": el aviso va en un <script> pegado al que carga el módulo"
+    bloque = m.group(1)
+    o = _node("""
+const avisos = [];
+const consola = { warn: (...a) => avisos.push(a.join(' ')), error: (...a) => avisos.push(a.join(' ')) };
+new Function('console', 'ProvisorioNrt', BLOQUE)(consola, undefined);
+const sinAviso = []; new Function('console', 'ProvisorioNrt', BLOQUE)({ warn: (...a) => sinAviso.push(1), error: (...a) => sinAviso.push(1) }, P);
+process.stdout.write(JSON.stringify([avisos, sinAviso.length]));""".replace("BLOQUE", json.dumps(bloque)), None)
+    assert len(o[0]) == 1 and "provisorio_nrt.js" in o[0][0], o
+    assert o[1] == 0
+
+
+# ── (6) cableado ─────────────────────────────────────────────────────────────────────────────────────────────────────
+
+def test_cada_lugar_que_muestra_el_valor_de_una_pasada_usa_la_marca():
     for vista in ("index.html", "diario.html", "mosaico.html"):
         src = (FRONT / vista).read_text(encoding="utf-8")
         assert re.search(r'<script src="provisorio_nrt\.js"></script>', src), vista
-        assert "ProvisorioNrt." in src, vista
     idx = (FRONT / "index.html").read_text(encoding="utf-8")
-    assert idx.count('marcaProvisorio("marca-provisorio", r)') == 2   # las dos ramas de la tabla de pasadas
-    assert 'marcaProvisorio("vc-provisorio", det.rec)' in idx         # la tarjeta, detección nocturna
-    assert 'marcaProvisorio("vc-provisorio", detDia.rec)' in idx      # la tarjeta, detección diurna
+    assert idx.count('ponerProvisorio(td, "marca-provisorio", r)') == 2            # las dos ramas de la tabla del volcán
+    assert 'ponerProvisorio(tdSensor, "marca-provisorio", det.record)' in idx     # tabla principal «Detecciones NRT»
+    assert 'ponerProvisorio(act, "vc-provisorio", det.rec)' in idx                # tarjeta, detección nocturna
+    assert 'ponerProvisorio(diaEl, "vc-provisorio", detDia.rec)' in idx           # tarjeta, detección diurna
+    assert idx.count("popupProvisorio(r) +") == 4   # popups: punto del mapa del volcán, píxel medido, fila sin marcador, mapa general
+    assert "prov: esProvisorioSeguro(r)" in idx and "lineasProvisorio(p.prov)" in idx          # evolución por pasada
+    assert idx.count("lineasProvisorio(ctx.raw && ctx.raw.prov)") == 2                       # máximo diario (2 gráficos)
+    assert "data: maxDiarioProv(ours, eqVrp)," in idx
+    assert "(p.prov && typeof ProvisorioNrt" in idx                                          # recuadro de la última pasada
     mos = (FRONT / "mosaico.html").read_text(encoding="utf-8")
-    assert "ProvisorioNrt.esProvisorio(latestRec)" in mos
+    assert "ponerProvisorioTarjeta(card, latestRec, latestTs)" in mos
+    assert 'ProvisorioNrt.poner(dd, dia48.rec, "mc-provisorio-dia")' in mos
     dia = (FRONT / "diario.html").read_text(encoding="utf-8")
-    assert re.search(r"detRecs\.filter\(r => ProvisorioNrt\.esProvisorio\(r\)\)\.length", dia)
-    assert "stats.provisorias" in dia
+    assert "ProvisorioNrt.contar(detRecs)" in dia and "ponerProvisoriasDiario(s1, stats.provisorias)" in dia
     css = (FRONT / "vista_volcan.css").read_text(encoding="utf-8")
     assert ".marca-provisorio" in css and ".vc-provisorio" in css
     assert ".mc-provisorio" in mos and ".card-stats .provisorio" in dia
