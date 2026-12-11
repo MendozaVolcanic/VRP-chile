@@ -110,6 +110,8 @@ día de la semanal, como declara #1257, a la espera de Nicolás (decisión 8).
 Gravedad del verificador; entre paréntesis, la de Codex. Líneas de `origin/main` `1600b3b43`, dadas por `grep -n`
 sobre ese árbol.
 
+[2026-12-10, S218: los seis hallazgos que esta tabla da VIGENTES hasta su PR (R14FAB-101, 103, 104, 105, 106 y 111) tienen su arreglo en `main`: #1275 (106, 101 y 103) y #1277 (104, 105 y 111), por las decisiones 1 a 5 de esta acta (hallazgo R15FAC-114 de la ronda 15). Los estados de la tabla de abajo se conservan como estaban (A113); el estado vigente está en `docs/ESTADO_HALLAZGOS_CODEX.md`. De la decisión 4 sigue pendiente lo del piso B: #1277 midió que 4 bloques y 1 marca cambiarían si la máscara de cirro también se aplicara allí, y no lo aplicó.]
+
 | ID | Qué | Gravedad | Estado | Dónde |
 |---|---|---|---|---|
 | R14FAB-105 | una caja Landsat con cirro (bit 2 de QA_PIXEL) se rotula «cero» y «caja despejada» | 3 (3) | VIGENTE; Nicolás decidió el 2026-12-10 que el cirro cuenta como nube (decisión 4) | `swir/lector_landsat.py:48`, `:397` |
