@@ -320,7 +320,7 @@ pixels del TIF como VRP. El patrón replicable de 5 pasos está documentado en
 > P5): ABIERTA desde S146 en la cara de co-validación del path D (ver la rebaja de A23 en `CLAUDE.md`), y
 > el tope de 5 MW no está validado.** Que el tope «funciona» sólo quiere decir que recorta: no está medido
 > que lo recortado sea artefacto (`docs/AUDIT_S146.md` C-02). El tope se arma con el fondo de la escena
-> bajo 270 K y sin ningún píxel por temperatura ni por NTI absoluto (`pipeline/process_modis.py:1009`), sin
+> bajo 270 K y sin ningún píxel por temperatura ni por NTI absoluto (`pipeline/process_modis.py:1035`), sin
 > mirar si hay cirrus. Corpus al 2026-10-14 (65.705 records,
 > `experiments/_s150_meta_audit/verif_docs/contar_topados_d9.py`): 1.565 cúmulos topados en 5,0 exacto
 > (277 `summit`), los 1.565 con `primary_cluster.d9_capped`, y 343 cúmulos **sobre** 5 MW. En Nevados de
@@ -588,11 +588,11 @@ Ejecución sistemática del catálogo de divergencias (`docs/MIROVA_DIVERGENCES_
 
 > ⚠️ **Verificado en S146** (`docs/AUDIT_S146.md` §2 y verificador **V-05**, por dos caminos: el
 > flag leído de `pipeline.profile` y el trazado del consumo en los tres procesadores).
-> `ENABLE_UNSUITABLE_FILTERS_267_273` vale **True** (default de `profile.py:711`, puesto en el
+> `ENABLE_UNSUITABLE_FILTERS_267_273` vale **True** (default de `profile.py:713`, puesto en el
 > commit `d58f7a46f`, S72 F2.3.a; la clave no está escrita en `mirova_equivalent.yaml`, así que
 > manda el default, A89). Los **tres** procesadores lo consumen en las **dos** ramas, y las dos
 > ramas están encendidas (`ENABLE_DNTI_CONTEXTUAL_PATH`, `ENABLE_FIRST_PASS_TESTS_2_AND_3`):
-> `process_modis.py:696/704` y `:866-867`, `process_viirs.py:1074/1082` y `:1275-1276`,
+> `process_modis.py:721/729` y `:866-867`, `process_viirs.py:1074/1082` y `:1275-1276`,
 > `process_viirs_mod.py:742/750` y `:857-858`. El filtro de borde va siempre activo dentro de
 > `build_unsuitable_mask`.
 >
@@ -2086,7 +2086,7 @@ en S124 (la otra, los pisos VRP, se corrigió en #523). Solo afecta a VIIRS
 375 m; MODIS y VIIRS 750 no la tienen.
 
 > ⚠️ **Corrección S125 — la última frase es imprecisa y esconde el fix.** MODIS
-> **sí tiene** la máscara (`process_modis.py:507` y `:715`), sólo que la lee de la
+> **sí tiene** la máscara (`process_modis.py:532` y `:715`), sólo que la lee de la
 > perilla del perfil `CLOUD_MASK_BT_K`, hoy en `0.0` — o sea el predicado queda
 > tautológico y la máscara inerte. Lo mismo VIIRS 750. **El caso raro es VIIRS 375**:
 > `process_viirs.py:702` tiene `CLOUD_BT_THRESHOLD = 260.0` **hardcodeado** e ignora
@@ -2594,7 +2594,7 @@ para un A/B, no para afirmar el origen exacto.
 > definitivo según el pre-registro. VIIRS 375 y 750 sin pérdidas en D1. **El cierre vale con la geolocalización
 > MODIS de hoy**: el verificador encontró que el píxel del cráter MODIS aparece corrido hacia el lado del sensor,
 > creciendo con el ángulo de visión (hasta 3,5 km a 45° en Láscar, n = 13 pasadas; mecanismo SIN VERIFICAR:
-> interpolación de 5 a 1 km en `process_modis.py:342` o paralaje de la cumbre). No es D17. Si se corrige, la caja
+> interpolación de 5 a 1 km en `process_modis.py:348` o paralaje de la cumbre). No es D17. Si se corrige, la caja
 > se vuelve a medir. D2 y V1 no se despacharon: no pueden cambiar el veredicto.
 
 > ⚠️ **S151 (loop, tarea 1.7, `experiments/_s151_prereg_caja/`, PR #800, verificado): medido sin correr nada,
@@ -2612,7 +2612,7 @@ para un A/B, no para afirmar el origen exacto.
 > NO miden la caja: miden un defecto de cableado.** `enable_roi1_box_paper` entrega la caja sólo
 > al primer pase. El segundo pase (`second_pass_adjacent`) recibe
 > `is_summit_mask = vent_dist_per_pixel <= inner_radius_km`, o sea el círculo de siempre
-> (`pipeline/process_viirs.py:1316`, y el mismo patrón en `process_modis.py:923` y
+> (`pipeline/process_viirs.py:1316`, y el mismo patrón en `process_modis.py:949` y
 > `process_viirs_mod.py:929`), corre sin condicionar sobre toda la escena y vuelve a capturar con
 > el umbral permisivo lo que el primer pase acaba de rechazar con el estricto. Medido en los 51
 > negativos limpios de fuera de la caja: el primer pase cae de 86 a 7 píxeles y la recaptura sube
@@ -2926,7 +2926,7 @@ centred at 3.959 um (hereby called band L21ok), by using the L21 or L22 radiance
 saturation (or not), respectively"*. La 22 manda; la 21 entra sólo donde la 22 satura.
 
 **Lo nuestro**: `ENABLE_MODIS_B22_PRIMARY = False` (B21 primaria). El flag existe, cableado, desde
-S133; `process_modis.py:327` documenta que el ON es el que sigue al paper.
+S133; `process_modis.py:333` documenta que el ON es el que sigue al paper.
 
 **El fenómeno.** La banda 21 es de ganancia baja (llega a ~500 K); de noche, sobre roca y nieve a
 250-270 K, trabaja en el fondo de su escala con escalones gruesos. El dNTI, que resta a cada píxel el
@@ -2999,7 +2999,7 @@ los Tier A. Hay que medirlo antes de proponer nada.
 
 **El paper** (p. 6): los píxeles con `NTI > K1` se declaran activos por el Test 1 y se descartan como no aptos para los pasos siguientes (eso último es el GAP #A dentro de D11, reabierto S128).
 
-**Lo nuestro**: K1 se calcula (`process_modis.py:848-854`) y entra a `combine_hot_paths` (l. 1015), pero `hot_mask_2d = fp_hot` (l. 1079) lo pisa con la salida del primer pase; `test1_mask=None` (l. 1048-1050). Igual en `process_viirs.py` (1065-1071, 1290, 1364) y `process_viirs_mod.py` (706-712, 873, 941). Control sintético (`experiments/_s138_audit/eje2/01_controles_sinteticos_detection_context.py`, M3): bloque 7x7 a 400 K sobre 280 K, el paper marcaría 49, el pipeline 28; interior 3x3, 1 de 9.
+**Lo nuestro**: K1 se calcula (`process_modis.py:874-880`) y entra a `combine_hot_paths` (l. 1041), pero `hot_mask_2d = fp_hot` (l. 1105) lo pisa con la salida del primer pase; `test1_mask=None` (l. 1074-1076). Igual en `process_viirs.py` (1065-1071, 1290, 1364) y `process_viirs_mod.py` (706-712, 873, 941). Control sintético (`experiments/_s138_audit/eje2/01_controles_sinteticos_detection_context.py`, M3): bloque 7x7 a 400 K sobre 280 K, el paper marcaría 49, el pipeline 28; interior 3x3, 1 de 9.
 
 **Fenómeno**: en una colada o lago de lava de varios píxeles, los interiores están rodeados de píxeles igual de calientes, su dNTI es ~0 y no son anómalos respecto de sus vecinos; el paper los captura por NTI absoluto. Frecuencia de K1 en records operacionales: MODIS 0,09 %, VIIRS375 1,34 %, VIIRS750 0,12 % (pocos, pero son los eventos más energéticos). **Efecto**: sub-estimación de magnitud justo en fase efusiva fuerte. Gravedad 4 en magnitud de erupción, 2 en detección (el borde siempre dispara). No reprocesado sobre granules reales: la magnitud del efecto es SOSPECHA.
 
@@ -3028,11 +3028,19 @@ los Tier A. Hay que medirlo antes de proponer nada.
 
 > ⚠️ **S157, el orden de bandas de abajo es el de antes de K** (propagación de K, A113;
 > `experiments/_s155_audit/frente_1_verif/INFORME.md` F1-14). Con la banda 22 primaria (D21, #850) `merge_mir_bands`
-> toma la 22 y cae a la 21 donde la 22 viene NaN (`pipeline/process_modis.py:337-338`), o sea al revés de lo que dice
+> toma la 22 y cae a la 21 donde la 22 viene NaN (`pipeline/process_modis.py:343-344`), o sea al revés de lo que dice
 > «Lo nuestro». La saturación de la 22 queda cubierta por la 21, y el agujero en el foco aparece sólo donde la 21
 > también se pierde. Cuánto cambia eso la gravedad 3 no está medido. Texto conservado por historia.
 
-**Lo nuestro**: `rad[dn > 32767] = NaN` (`process_modis.py:257-263`), guard BT > 500 K a NaN (l. 743), y en `merge_mir_bands` (l. 344-346) el NaN de B21 cae a B22, que también satura. Origen: corrección F28 (S73) a un caso de basura (PP 2026-03-18).
+> ⚠️ **S219 (A113; F1-306 de la auditoría de lectura S218, CONFIRMADO por el verificador VK; sí de Nicolás, A45, tag
+> `pre-s219-guardia-k`)**: el guard secundario de K ya no es «BT > 500 K»: la banda 21 llega válida hasta el SI 32767
+> del archivo (unos 514,5 K en los gránulos Aqua medidos) y el tope fijo borraba el tramo válido de unos 499 a 514,5 K.
+> Ahora deja sin dato sólo lo que supera el techo válido de su banda en el propio gránulo, comparado en radiancia
+> (`fuera_del_rango_valido`). Sólo cambia K (la guardia y el respaldo de producción); la vía no pasa por ese guard. El
+> 65533 sigue fuera (lo descarta `calibrate`), así que esta D sigue abierta. Texto de abajo conservado, salvo la cita
+> del guard, que apunta a la línea de hoy.
+
+**Lo nuestro**: `rad[dn > 32767] = NaN` (`process_modis.py:256-262`), guard secundario a NaN fuera del rango válido del archivo (l. 768; hasta S219, BT > 500 K fijo), y en `merge_mir_bands` (l. 350-352) el NaN de B21 cae a B22, que también satura. Origen: corrección F28 (S73) a un caso de basura (PP 2026-03-18).
 
 **Fenómeno**: en un paroxismo el píxel del foco satura la banda 21 (~500 K) y es el más caliente de la escena; queda NaN, no entra al NTI, al pool ni al hot mask, y no aporta radiancia: agujero en el centro de la anomalía. Sin casos en la ventana medida (`sanity_cap_tocado = 0`), invisible hoy; sólo actúa en paroxismos, pero ahí resta. Gravedad 3.
 
@@ -3067,7 +3075,7 @@ los Tier A. Hay que medirlo antes de proponer nada.
 
 **S141, siete textos más del grupo, páginas renderizadas** (`docs/audit_s141/lectura/VERIFICADOR_LECTORES.md` V-07 y P-02): fondo = media de los píxeles que rodean al alertado o al cúmulo, nunca mediana ni anillo regional. Coppola et al. 2013 (JVGR 249, p. 46, Apéndice 2, bajo la ec. A.1); Coppola et al. 2020 (Front. Earth Sci. 7:362, p. 3, bajo la ecuación del VRP); Campus et al. 2022 (Sensors 22, 1713, p. 7, §3.2, bajo la ec. 2); Aveni et al. 2023 (Remote Sens. 15, 2528, p. 8, §3.3, bajo la ec. 3: vecinos «non-alerted»); Coppola et al. 2023 (Front. Earth Sci. 11:1240107, p. 3, §2.2, ec. 1, y p. 6, Tabla 1, fila Tot_Lmir_bk); Campus et al. 2024 (Bull. Volcanol. 86:25, p. 3, columna derecha, bajo la ec. 1, y ec. 2). **Segunda divergencia dentro de D25**: Campus 2024 precisa que cada píxel alertado tiene **su propio** fondo (media de sus vecinos) y que el fondo total es la **suma** de esos fondos; la columna Tot_Lmir_bk del archivo v1 es esa suma («Sum of MIR background radiance from all alerted pixels», Coppola 2023 Tabla 1). Lo nuestro usa un único `t_bg` para todos los píxeles del cúmulo. Para comparar `diag_L_bg_w_m2_sr_um` (T7, S140) con Tot_Lmir_bk hay que dividir este último por Npix. Ningún texto visto menciona recortar a cero el exceso negativo: esa mitad de la pregunta 4 del correo sigue abierta.
 
-**Lo nuestro**: `np.median` sobre el anillo (`detection_context.py:1083`; `process_modis.py:757-765`, 1218; `process_viirs_mod.py:1078`, sin alternativa en M-band); kernel 3x3 sólo para los 5 volcanes opt-in del YAML (`local_kernel_bg`: PCC, Villarrica, Chaitén, PP, Lastarria; `process_modis.py:1237-1245`); `delta_L` recortado a 0 (`process_modis.py:1253`). D8 quedó marcada resuelta por el kernel opt-in, pero la divergencia literal sigue vigente en 6 de 11 Tier A en MODIS, 11 de 11 en M-band y todo el camino Test 1.
+**Lo nuestro**: `np.median` sobre el anillo (`detection_context.py:1083`; `process_modis.py:783-791`, 1244; `process_viirs_mod.py:1078`, sin alternativa en M-band); kernel 3x3 sólo para los 5 volcanes opt-in del YAML (`local_kernel_bg`: PCC, Villarrica, Chaitén, PP, Lastarria; `process_modis.py:1263-1271`); `delta_L` recortado a 0 (`process_modis.py:1279`). D8 quedó marcada resuelta por el kernel opt-in, pero la divergencia literal sigue vigente en 6 de 11 Tier A en MODIS, 11 de 11 en M-band y todo el camino Test 1.
 
 **S142, flag (OFF en producción).** `ENABLE_VRP_BG_NEIGHBOR_MEAN_VIIRS375` calcula, en VIIRS 375, el fondo de cada píxel alertado como la media de la **radiancia** de sus vecinos no alertados (`pipeline/vrp_regimes.py:neighbor_mean_radiance_background`). Cuando los 8 vecinos están alertados, la ventana crece hasta `vrp_bg_neighbor_max_half_px` (3 = 7x7, decisión abierta), y si aun así no hay vecinos, se usa el fondo de hoy como respaldo, contado en `diag_bg_vecinos_n_sin_vecinos`. Entra en el bloque contextual (`anomaly_pixels`, cúmulo, F5) y en los dos recomputes del Test 1. Pisa al kernel 3x3 opt-in. El recorte a cero **no** cambia. MODIS y VIIRS 750 siguen con la mediana. En la escena sintética del plan, el cráter pasa de 0,0 a ~0,097 MW. Brazos: `pipeline/profiles/_s142_ab_*.yaml` (S143). Plan: `docs/superpowers/plans/2026-09-15-flags-d22-d25.md`.
 
@@ -3201,9 +3209,9 @@ su sustrato son 11 pasadas de rescate con 0 alertas de MIROVA, así que no hay n
 > limpio del PR #821, NO corregido en ese PR** (fuera de alcance; el flag `ENABLE_DAYTIME_MODIS` está
 > apagado, así que hoy no actúa). Dos caras, las dos de la clase «el flag no llega a todos sus
 > consumidores»: (1) **el C2 diurno no llega a los Tests 2 y 3.** `_select_thresholds`
-> (`pipeline/process_modis.py:361-383`) devuelve sólo K1, N·σ del camino de BT y C1; no tiene claves de
-> C2. Por eso el primer pase (`process_modis.py:798-804`, y su réplica en l. 815-821) y el bloque del
-> primer pase con overrides (`process_modis.py:862-863` y 888-891) siguen con `C2_DNTI_*_NIGHT` y
+> (`pipeline/process_modis.py:384-406`) devuelve sólo K1, N·σ del camino de BT y C1; no tiene claves de
+> C2. Por eso el primer pase (`process_modis.py:824-830`, y su réplica en l. 815-821) y el bloque del
+> primer pase con overrides (`process_modis.py:888-889` y 888-891) siguen con `C2_DNTI_*_NIGHT` y
 > `C2_DETI_*_NIGHT`, o sea 5 y 10, contra 15 de la Tabla 1 diurna. (2) **El flag no abre las dos
 > compuertas previas.** Ni `pipeline/fetch.py` (filtro previo a la descarga, l. 825, hoy vía
 > `diurno.aplica_filtro_nocturno`, que sólo abre VIIRS) ni `scripts/run_pipeline.py` (`_check_night`,
@@ -3247,13 +3255,13 @@ su sustrato son 11 pasadas de rescate con 0 alertas de MIROVA, así que no hay n
 > calor volcánico. Ningún A/B nocturno mide estas pérdidas; si entran o no al criterio es decisión de
 > Nicolás. El texto de abajo se conserva por historia.
 
-`_select_thresholds` (`process_modis.py:410-433`), `ENABLE_DAYTIME_MODIS = False`, `run_pipeline.py:203-213`, `store.py:217-228`. El paper procesa pasadas diurnas y advierte que ahí están la mayoría de sus falsas alertas (p. 16-17; A76). MIROVA publica detecciones diurnas de MODIS que el operador no verá acá. Gravedad 2 (recall de día; riesgo de falsos positivos si se activara). No se propone cambiar.
+`_select_thresholds` (`process_modis.py:433-456`), `ENABLE_DAYTIME_MODIS = False`, `run_pipeline.py:203-213`, `store.py:217-228`. El paper procesa pasadas diurnas y advierte que ahí están la mayoría de sus falsas alertas (p. 16-17; A76). MIROVA publica detecciones diurnas de MODIS que el operador no verá acá. Gravedad 2 (recall de día; riesgo de falsos positivos si se activara). No se propone cambiar.
 
 ---
 
 ## D28: El bow tie de MODIS no se trata en ningún paso del perfil operacional. **ABIERTA, parte de D17 (registrada S138 como paso propio)** S138
 
-El paper (p. 3) corrige el solapamiento de barridos antes de remuestrear; el código no tiene el paso (`process_modis.py:501-512` sin regrid; `ENABLE_UTM_REGRID = False`, leído de `thresholds:`, `profile.py:606`). Consecuencia junto con D17: los 8 vecinos son píxeles nativos de tamaño variable y la magnitud usa un área que no es la del píxel (S131). Gravedad 3 dentro de D17.
+El paper (p. 3) corrige el solapamiento de barridos antes de remuestrear; el código no tiene el paso (`process_modis.py:524-537` sin regrid; `ENABLE_UTM_REGRID = False`, leído de `thresholds:`, `profile.py:606`). Consecuencia junto con D17: los 8 vecinos son píxeles nativos de tamaño variable y la magnitud usa un área que no es la del píxel (S131). Gravedad 3 dentro de D17.
 
 **S141, tres textos del grupo, páginas renderizadas** (`docs/audit_s141/lectura/VERIFICADOR_LECTORES.md` V-05): los píxeles duplicados por bow tie se **identifican y eliminan** sobre el gránulo original, antes del remuestreo; ninguno dice que se promedien. Coppola et al. 2013 (JVGR 249, p. 46, Apéndice 2, último párrafo de la columna izquierda: «removal of the bow-tie effect and resampling into an equal area projection with 1 km pixel size»); Coppola et al. 2023 (Front. Earth Sci. 11:1240107, p. 3, §2.1: «pixels affected by bow-tie distortions are identified and removed», citando Coppola et al. 2010); Aveni et al. 2023 (Remote Sens. 15, 2528, p. 8, §3.2: «Consistently with the MIROVA algorithm», citando su referencia [82]). Tensión de fuentes sobre el método exacto (Coppola 2010 contra la ref. [82] de Aveni 2023, que un lector identificó como Liu et al. 2008 sólo desde la capa de texto: SOSPECHA). La pregunta abierta se reduce a «¿qué método exacto?».
 
@@ -3477,7 +3485,7 @@ es una de las que llevan matiz, ver su §4**) y comprobado de nuevo acá al escr
 
 - `ENABLE_BT_PATH_HOT = False` leído de `pipeline.profile` con `VRP_PROFILE=mirova_equivalent`, no
   del YAML (A89). `ENABLE_DUAL_ROI_BT = True` **sí** construye la máscara, pero
-  `process_viirs.py:1060` la pone en cero (lo mismo en `process_modis.py:847` y
+  `process_viirs.py:1060` la pone en cero (lo mismo en `process_modis.py:873` y
   `process_viirs_mod.py:701`), así que el `true` del YAML no significa que el
   camino decida.
 - El contador `diag_n_bt_path` vale 0 en las 2.360 pasadas nocturnas de la ventana desde el
@@ -3689,6 +3697,13 @@ paper cuando difieren lo decide Nicolás (§7 del informe).
 > vía. «geo_distinta» (MxD03 presente que no calza) sí es alcanzable desde el NRT. Cuántas pasadas se saltan así es SIN
 > DATO: la incidencia vive en los logs de Actions, no en `data/`. El párrafo «Qué hacemos» de abajo ya lo decía
 > (`run_pipeline.py:247-250` salta el gránulo). Texto de S172 conservado.
+
+> ⚠️ **S219 (A113; F1-304 de la auditoría de lectura S218, CONFIRMADO por el verificador VK; sí de Nicolás, A45, tag
+> `pre-s219-guardia-k`)**: la guardia K de MODIS (`pipeline/profiles/guardia_k_modis.yaml`) enciende
+> `enable_modis_geo_mxd03` y ubica cada píxel con el MxD03, como la vía. Medido por VK contra el MxD03 del mismo
+> gránulo: `_interp_geo` corre la posición 1,77 km de mediana y hasta 13,1 km en el borde del barrido. Producción y el
+> laboratorio siguen con el flag apagado, así que el K de respaldo de producción sigue con `_interp_geo`. Los otros dos
+> flags de S165 siguen apagados también en la guardia. Texto de abajo conservado.
 
 > ⚠️ **S172 (A113)**: «interpolamos la grilla de 5 km» describe K. Desde el PR B la vía «código MIROVA» de MODIS
 > de producción lee la geolocalización de 1 km del MxD03 (`leer_geo_mxd03` en `pipeline/mirova_v750_codigo.py`); si

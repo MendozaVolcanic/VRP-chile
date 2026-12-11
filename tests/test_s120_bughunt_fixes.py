@@ -67,4 +67,7 @@ def test_bt_sat_guard_flags_reflejan_yaml_top_level():
     assert "enable_bt_sat_secondary_guard" in cfg, \
         "el flag vive top-level en el yaml operacional (si migró, actualizar test y profile.py)"
     assert profile.ENABLE_BT_SAT_SECONDARY_GUARD == bool(cfg["enable_bt_sat_secondary_guard"])
-    assert profile.BT_SAT_MIR_K_MODIS == float(cfg["bt_sat_mir_k_modis"])
+    # ⚠️ S219 (F1-306, A113): `bt_sat_mir_k_modis` (500 K fijo) se retiró; el tope sale del rango válido de cada
+    # gránulo (tests/test_guardia_k_lectura_s219.py). Texto anterior:
+    # assert profile.BT_SAT_MIR_K_MODIS == float(cfg["bt_sat_mir_k_modis"])
+    assert "bt_sat_mir_k_modis" not in cfg and not hasattr(profile, "BT_SAT_MIR_K_MODIS")

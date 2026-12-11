@@ -36,6 +36,15 @@ thresholds:
   # (tests/test_guard_pyproj_vias_s172.py): se declara apagada. Separada de la de VIIRS 375 (B1, tras `thresholds:`)
   # por la linea de MODIS (hallazgo 208). Lo vigila tests/test_guard_v750_codigo_mirova_encendido_s177.py.
   enable_v750_codigo_mirova: false
+  # S219 (F1-304 de la auditoría de lectura S218; sí de Nicolás, A45, tag pre-s219-guardia-k): la guardia ubica cada
+  # píxel con el MxD03, como la vía de producción. POR QUÉ: la grilla de 5 km del MxD021KM, estirada de extremo a
+  # extremo por `_interp_geo`, corre el píxel 1,8 km de mediana y hasta 13 km en el borde del barrido (verificador VK
+  # de S218); el píxel que K tomaba por el del cráter no era el del MxD03 en 87 de 93 cajas de volcán, y la guardia
+  # compara con la vía qué queda cumbre y qué lejano. Sólo la posición: la regla de sin dato y la distancia desde el
+  # cráter (los otros dos flags de S165) siguen apagadas, heredadas. Producción sigue con el flag apagado (su K de
+  # respaldo no cambia). Si el MxD03 falta o no calza, K usa la interpolada y el record lo dice en `geo_fuente`.
+  # Lo vigila tests/test_guardia_k_lectura_s219.py.
+  enable_modis_geo_mxd03: true
 
 paths:
   # S193: producción abre el día de MODIS (A/B #813, decisión de Nicolás del 2026-11-21); este perfil

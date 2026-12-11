@@ -52,7 +52,9 @@ CASOS = [
     (DIV, r"y `process_viirs_mod\.py` \(\d+-\d+, (\d+), \d+\)\. Control", PVM, "combine_hot_paths("),
     (DIV, r"y `process_viirs_mod\.py` \(\d+-\d+, \d+, (\d+)\)\. Control", PVM, "hot_mask_2d = fp_hot"),
     (DIV, r"`rad\[dn > 32767\] = NaN` \(`process_modis\.py:(\d+)-(\d+)`\)", PM, "rad[dn > INVALID_SI_THRESHOLD] = np.nan"),
-    (DIV, r"guard BT > 500 K a NaN \(l\. (\d+)\)", PM, "np.where(bt_mir > BT_SAT_MIR_K_MODIS, np.nan, bt_mir)"),
+    # S219 (F1-306): el guard pasó de «BT > 500 K» al rango válido del archivo; la frase y el ancla cambian con él.
+    (DIV, r"guard secundario a NaN fuera del rango válido del archivo \(l\. (\d+);", PM,
+     "bt_mir = np.where(fuera_del_rango_valido("),
     (DIV, r"en `merge_mir_bands` \(l\. (\d+)-(\d+)\)", PM, "np.where(np.isnan(rad21), rad22, rad21)"),
     (DIV, r"sobre el anillo \(`detection_context\.py:(\d+)`", DC, "np.median(bg_vals)"),
     (DIV, r"`process_modis\.py:(\d+)-(\d+)`, \d+; `process_viirs_mod\.py:\d+`, sin alternativa", PM, "compute_bg_stats("),

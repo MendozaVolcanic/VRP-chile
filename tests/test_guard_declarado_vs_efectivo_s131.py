@@ -166,7 +166,7 @@ CITAS_CLAUDE_MD = [
     # S164: 1056 -> 1094, +1 por el import de ENABLE_MODIS_CODIGO_MIROVA y +37 por el bloque de la vía «código MIROVA».
     # S165: 1094 -> 1185 (+91): imports y cabecera FICHA de los flags MxD03, sus funciones nuevas y su cableado.
     # S165 (V165-03): 1185 -> 1191 (+6): kwarg al_sin_dato, su docstring y su llamada.
-    ("pipeline/process_modis.py", 1191, "_path_d_cap_active"),
+    ("pipeline/process_modis.py", 1217, "_path_d_cap_active"),
     # S140: corridas por el import de product_version (8b) y por el fondo persistido (T7).
     ("pipeline/process_viirs.py", 83, "FLAG_DNS"),
     # S149: +1 en los tres procesadores por el import de roi1_summit_mask (A118, la caja al segundo pase).

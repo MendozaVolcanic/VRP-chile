@@ -53,10 +53,13 @@ def test_la_guardia_resuelve_k_en_modis_solo_modis_y_carpeta_propia():
     assert g["ENABLE_MODIS_CODIGO_MIROVA"] == "False", "la guardia es K: la vía de MODIS va apagada"
     assert g["DATA_SUBDIR"] == repr(PERFIL)
     assert g["PROFILE_NAME"] == repr(PERFIL)
-    # los tres flags de K, con el valor de producción (S153); MxD03 apagado como en producción
+    # los tres flags de K, con el valor de producción (S153)
     assert g["ENABLE_TEST1_PATH"] == "False" and g["ENABLE_TESTS_23_PROSE_BRANCH"] == "True"
     assert g["ENABLE_MODIS_B22_PRIMARY"] == "True"
-    for k in ("ENABLE_MODIS_GEO_MXD03", "ENABLE_MODIS_CRATER_SIN_DATO", "ENABLE_MODIS_DIST_DESDE_CRATER"):
+    # ⚠️ S219 (F1-304, A113): la guardia ubica con el MxD03, como la vía (tests/test_guardia_k_lectura_s219.py); los
+    # otros dos de S165 siguen apagados. Texto anterior: «MxD03 apagado como en producción», los tres en False.
+    assert g["ENABLE_MODIS_GEO_MXD03"] == "True"
+    for k in ("ENABLE_MODIS_CRATER_SIN_DATO", "ENABLE_MODIS_DIST_DESDE_CRATER"):
         assert g[k] == "False", k
 
 
@@ -71,9 +74,11 @@ def test_la_guardia_difiere_de_produccion_solo_en_la_via_los_sensores_y_la_carpe
     # declara apagado (no se midió de día), así que también difieren en ese flag. Texto original: sin ENABLE_DAYTIME_MODIS.
     # ⚠️ S216 (A113; D-10, #813, decisión de Nicolás del 2026-12-09): producción enciende el día de VIIRS y la guardia
     # lo declara apagado. Texto anterior: sin ENABLE_DAYTIME_VIIRS.
+    # ⚠️ S219 (F1-304, A113): la guardia lee la posición del MxD03 y producción no (su K de respaldo no cambia).
+    # Texto anterior: sin ENABLE_MODIS_GEO_MXD03.
     permitidas = {"DATA_SUBDIR", "PROFILE_NAME", "SENSOR_VIIRS_375", "SENSOR_VIIRS_750",
                   "ENABLE_MODIS_CODIGO_MIROVA", "ENABLE_V375_CODIGO_MIROVA", "ENABLE_V750_CODIGO_MIROVA",
-                  "ENABLE_DAYTIME_MODIS", "ENABLE_DAYTIME_VIIRS"}
+                  "ENABLE_DAYTIME_MODIS", "ENABLE_DAYTIME_VIIRS", "ENABLE_MODIS_GEO_MXD03"}
     assert distintas <= permitidas, sorted(distintas - permitidas)
     assert {"DATA_SUBDIR", "PROFILE_NAME"} <= distintas
 

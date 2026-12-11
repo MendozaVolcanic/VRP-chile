@@ -107,7 +107,7 @@ jobs:
             echo "::error::EARTHDATA_TOKEN vacio. Sin token no se procesa nada, y el login por usuario y clave vencido bloquea la cuenta (A71)."
             exit 1
           fi
-          VRP_PROFILE=guardia_k_modis python -c "import pipeline.profile as p; assert p.DATA_SUBDIR == 'guardia_k_modis', p.DATA_SUBDIR; assert not p.ENABLE_MODIS_CODIGO_MIROVA; assert p.SENSOR_MODIS and not (p.SENSOR_VIIRS_375 or p.SENSOR_VIIRS_750); assert (not p.ENABLE_TEST1_PATH) and p.ENABLE_TESTS_23_PROSE_BRANCH and p.ENABLE_MODIS_B22_PRIMARY; assert not (p.ENABLE_MODIS_GEO_MXD03 or p.ENABLE_MODIS_CRATER_SIN_DATO or p.ENABLE_MODIS_DIST_DESDE_CRATER); print('perfil', p.PROFILE_NAME, '| K de MODIS, via apagada | solo MODIS | MxD03 apagado')"
+          VRP_PROFILE=guardia_k_modis python -c "import pipeline.profile as p; assert p.DATA_SUBDIR == 'guardia_k_modis', p.DATA_SUBDIR; assert not p.ENABLE_MODIS_CODIGO_MIROVA; assert p.SENSOR_MODIS and not (p.SENSOR_VIIRS_375 or p.SENSOR_VIIRS_750); assert (not p.ENABLE_TEST1_PATH) and p.ENABLE_TESTS_23_PROSE_BRANCH and p.ENABLE_MODIS_B22_PRIMARY; assert p.ENABLE_MODIS_GEO_MXD03 and not (p.ENABLE_MODIS_CRATER_SIN_DATO or p.ENABLE_MODIS_DIST_DESDE_CRATER); print('perfil', p.PROFILE_NAME, '| K de MODIS, via apagada | solo MODIS | posicion del MxD03 (S219)')"
           if [ -n "$VRP_START" ] || [ -n "$VRP_END" ]; then
             if [ -z "$VRP_START" ] || [ -z "$VRP_END" ]; then echo "::error::start y end van juntos"; exit 2; fi
             INI="$VRP_START"; FIN="$VRP_END"
