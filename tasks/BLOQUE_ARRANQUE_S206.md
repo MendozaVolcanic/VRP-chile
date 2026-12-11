@@ -22,7 +22,7 @@
 | #1106 audit fuera de banda | predicción local VERDE (worktree de main, datos al 29-nov, ventana 2026-09-30 a 2026-11-29). **Ningún workflow lo cierra solo**: cerrarlo a mano tras el audit del lunes 30-nov si da VERDE | `gh run list --workflow audit-weekly.yml` |
 | #1146 | diagnosticado (comentario en el issue) y arreglado por #1154; **no cerrar** hasta ver la pasada 13:10 en producción | issue #1146 |
 | #1141 | cerrado 2026-11-28 08:17 | `gh issue view 1141` |
-| Propuesta del tablero | publicada: `D:\vrp-trabajo\temporales\s205\propuesta_tablero\PROPUESTA_TABLERO.html` y https://claude.ai/artifact/MXG5mzpSnREdymcTZfh4Ta; Nicolás aprobó todo («continúa con todo lo que propones, usamos mosaico y vista diaria») y quedó hecho en #1153, #1155 y #1156 | |
+| Propuesta del tablero | publicada: `D:\vrp-trabajo\temporales\s205\propuesta_tablero\PROPUESTA_TABLERO.html` y https://claude.ai/artifact/MXG5mzpSnREdymcTZfh4Ta; Nicolás aprobó todo (con mosaico y vista diaria) y quedó hecho en #1153, #1155 y #1156 | |
 | Pendientes de paridad y experimental | lista con fuentes: `D:\vrp-trabajo\temporales\s205\pendientes\PENDIENTES_PARIDAD_Y_EXPERIMENTAL.md` | entregada a Nicolás en el chat |
 | Confiabilidad de los 32 | `D:\vrp-trabajo\temporales\s205\reproceso\confiabilidad_32.py` (salida `.txt` y `.json`) | ver §d |
 | Disco | C: 25 GB, D: 14 GB (`pagefile.sys` 39,5 GB en C:) | `df -h` |
@@ -40,8 +40,8 @@
 | 5 | Anomalías de los 32 sin MIROVA: qué revisar en imagen | Calbuco y Osorno (mismas noches con dos sensores, 6 y 8-abr-2025, y ambos más de 1 MW el 9-abr), Mentolat (6,2 MW el 24-nov-2025), Guallatiri e Irruputuncu (persistentes y débiles), lagos (Laguna del Maule, Carrán) | Que OVDAS mire esas fechas; publicar los 32 sin rótulo sigue esperando D1 a D15 |
 | 6 | Heredadas | #813 (VIIRS de día), D-H (radios del edificio), MEJ-4, MEJ-8, D-D, D-C, MEJ-6, PAT en settings.json, licencia | ver `PENDIENTES_PARIDAD_Y_EXPERIMENTAL.md` |
 
-**Ya decidido en S205 (no volver a preguntar):** «Sí, arréglalo» (#1146, 2026-11-29); «mergea #1154 cuando el CI pase
-además continúa con todo lo que propones, usamos mosaico y vista diaria» (2026-11-29 ~21:45 UTC).
+**Ya decidido en S205 (no volver a preguntar):** arreglar #1146 (2026-11-29); mergear #1154 cuando el CI pase y seguir
+con todo lo propuesto, con mosaico y vista diaria (2026-11-29 ~21:45 UTC).
 
 **Preguntas de Nicolás de S205 sin respuesta explícita:** ninguna. Respondidas en el chat: reproceso publicado (los 11
 sí desde 2025-02-15; los 32 calculados en `data/historia_34/` y desde #1156 visibles a pedido), visuales del tablero

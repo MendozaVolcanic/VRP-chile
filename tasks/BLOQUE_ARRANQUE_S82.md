@@ -10,8 +10,8 @@
 Antes de arrancar S82 substantivo se hizo cleanup pre-sesión:
 
 - **Worktree raíz** (`VRP Chile/`) reapuntado de `s15-dev` (S33 stale, 18d atrás) a `main`
-  HEAD `81c38e7b` (S80 consolidación + .gitignore S82). Esto resuelve el "cada arranque
-  aterriza en s15-dev" reportado por Nicolás. El badge `VRP-chile s15-dev` ya no aparece.
+  HEAD `81c38e7b` (S80 consolidación + .gitignore S82). Esto resuelve el problema reportado
+  por Nicolás: cada arranque aterrizaba en s15-dev. El badge `VRP-chile s15-dev` ya no aparece.
 - **Tag defensivo** `pre-s82-worktree-switch` → `64bd37d8` (s15-dev HEAD pre-switch).
 - **Branch rescate** `claude/s33-rescate-pre-s82` con 7 archivos únicos del worktree raíz
   preservados → [PR #222](https://github.com/MendozaVolcanic/VRP-chile/pull/222)

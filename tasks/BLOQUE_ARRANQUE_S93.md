@@ -40,7 +40,7 @@ cat tasks/BLOQUE_ARRANQUE_S93.md
   portado, #272). Verificado en preview. [[reference_s90_display_cirrus_suppression]].
 
 ### Auditoría PCC (a pedido de Nicolás)
-- El pico 337 MW que vio en el dashboard es **warm-scene difuso real-pero-
+- El pico 337 MW que se vio en el dashboard es **warm-scene difuso real-pero-
   sobreestimado** (860 px tibios sumados vs foco MIROVA 0.3 MW), NO cirrus (el
   filtro cirrus sí oculta los 5 picos t_max<273). Deploy verificado OK.
 
@@ -59,7 +59,7 @@ demostrado", documentar y NO adoptar. Herramientas listas: `analyze_ab.py`,
 `close_ab.py`, `diag*.py` en `experiments/_s92_daytime_diag/`.
 
 ### 2.2 — Warm-scene PCC: mejora DISPLAY (Nicolás difirió en S92, retomar con cuidado)
-Feedback de Nicolás (operador): el dashboard muestra PCC 337 MW cuando MIROVA
+Problema reportado por Nicolás (operador): el dashboard muestra PCC 337 MW cuando MIROVA
 reporta 0.3 MW (campo difuso sumado). Es real (cat. b) pero engañoso. **NO tocar
 pipeline** (gate de magnitud = A55). Opción display-only: brainstorming OBLIGATORIO
 + validar criterio "0 detecciones reales atrapadas" (como cirrus S90). Candidatos:

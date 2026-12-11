@@ -26,7 +26,7 @@ gh run view 27480234385 --json status,conclusion
   tocó producción. §1 flip ancla MODIS BLOQUEADO sin cura de magnitud.
 
 ## §1 — PRIORIDAD S109: replanteo del enfoque de magnitud MODIS (MISSION/brainstorming)
-**Decisión Nicolás S108: "partimos con eso en otra sesión".** El fondo-local está refutado
+**Decisión Nicolás S108: abordarlo en otra sesión.** El fondo-local está refutado
 con datos → hace falta OTRO enfoque. **Es decisión metodológica (MISSION) → brainstorming
 con Nicolás + papers-first ANTES de implementar.**
 - **Diagnóstico raíz** (no re-derivar): los inflados MODIS son **clusters AL CRÁTER**

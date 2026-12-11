@@ -13,13 +13,13 @@
 |---|---|---|
 | `main` | ficha **v1.116** (#1136 a #1139 de S202) | `git show origin/main:docs/FICHA_SDA_VRP_CHILE.md` |
 | #1136 re-sello R5C-101 | en main v1.113: muestra común entre los nueve brazos y producción, tres frenos (decide su noche, tope 1 %, freno 3 si las publicaciones quitadas cambian la elección); sha256 `74d7648b...` | `experiments/_s196_lab_piso/PREREGISTRO.md` §5c; `tests/test_lab_piso_resello_s202.py` (18); 15 de 15 mutaciones; verificador limpio en dos pasadas `D:\vrp-trabajo\temporales\s202\verif_resello\VEREDICTO.md` |
-| #1137 acta de cierre de la ronda 5 de Codex | en main v1.115, **aprobada por Nicolás** («Sí, apruebo», 2026-11-26 ~14:55 UTC) | `docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA5_2026-11-26.md` |
+| #1137 acta de cierre de la ronda 5 de Codex | en main v1.115, **aprobada por Nicolás** (2026-11-26 ~14:55 UTC) | `docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA5_2026-11-26.md` |
 | #1138 cese de Terra (NASA, 2026-12-01) | en main v1.114: `scripts/ceses_esperados.json` + `frontend/cese_plataformas.js` (lista `CESES`, línea «sin Terra»); verificado en Pages | `tests/test_cese_terra_s202.py` (5) |
 | #1139 manifiesto con t8 | en main v1.116 | `experiments/_s196_lab_piso/MANIFIESTO_TANDAS.json` |
 | Barrido del piso | **10 de 10 tandas en verde.** t9 octubre run 45821160397 (success 19:49 UTC del 26), t10 1 a 23-nov run 45886487377 (success 23:47 UTC del 26, contada a mano). **Falta agregar t9 y t10 al manifiesto** | `D:\vrp-trabajo\temporales\s198\barrido\salida_contar_piso_t9.txt` y `_t10.txt` (11 volcanes cada uno) |
 | Unión hasta septiembre | 24.512 records por brazo, 0 problemas | `D:\vrp-trabajo\temporales\s202\union_t8\` |
 | Escenas de validez distinta (R5C-101), marzo a septiembre | 2: Llaima MODIS_TERRA 2026-05-30 02:55 (6 pisos) y Lastarria MODIS_TERRA 2026-09-19 02:10 (5 pisos); inverso 0 | `D:\vrp-trabajo\temporales\s202\union_t8\medir_invalidas_hasta_sept.txt` |
-| Nevados de Chillán contra MIROVA (pregunta de Nicolás) | por pasada coincidimos (mediana 0,96 a 1,01 en 30 días); lo visible son VIIRS de día (hasta 93,6 MW) que no procesamos (#813) | `D:\vrp-trabajo\temporales\s202\ndc_magnitudes\comparar.py` |
+| Nevados de Chillán contra MIROVA (pedido de Nicolás) | por pasada coincidimos (mediana 0,96 a 1,01 en 30 días); lo visible son VIIRS de día (hasta 93,6 MW) que no procesamos (#813) | `D:\vrp-trabajo\temporales\s202\ndc_magnitudes\comparar.py` |
 | Atrasos del 26-nov | caída del catálogo CMR de NASA (indexador, aviso 3294, ~07:40 UTC); repuesto antes de las 03:42 UTC del 27; NOAA-20 05:30 ya publicada | `D:\vrp-trabajo\temporales\s202\latencia_lance\INFORME.md` |
 | PR abiertos | sólo #913 (borrador viejo) | `gh pr list` |
 | Issues | #1106 (cierra 2026-11-30), #943 (informativo SNPP), #813 (D-10, decisión de Nicolás) | `gh issue list` |
@@ -35,11 +35,11 @@
 | 3 | NODD de NOAA en AWS para VIIRS (~30 min de latencia) | experimental tras A/B / no | No por ahora: es otro producto (SDR), divergencia sin medir |
 | 4 | Heredadas (P0 parte 4, traza `nrt_reemplazado`, clave FIRMS, rotar el PAT de GitHub en `settings.json`) | | las de los bloques S201 y S202 |
 
-**Ya decidido en S202 (no volver a preguntar):** «Agregar freno 3» (2026-11-26 ~13:00 UTC); «Sí, regístralo» (cese de Terra
-a las 00:00 UTC del 1-dic); «Sí, apruebo» (acta de la ronda 5); «Sí, cierra» (cierre de S202).
+**Ya decidido en S202 (no volver a preguntar):** agregar el freno 3 (2026-11-26 ~13:00 UTC); registrar el cese de Terra
+a las 00:00 UTC del 1-dic; aprobar el acta de la ronda 5; cerrar S202.
 
 **Preguntas de Nicolás de S202 sin respuesta explícita:** ninguna (magnitudes de Chillán, atrasos, investigación,
-«cómo seguimos» y estado de Codex respondidas en texto).
+cómo seguir y estado de Codex respondidas en texto).
 
 ## c. Lo aprendido
 

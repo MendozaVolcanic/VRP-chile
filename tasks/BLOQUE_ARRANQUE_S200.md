@@ -8,7 +8,7 @@
 > `D:\vrp-trabajo\worktrees\s199-r4fef-carga` (rama `s199-r4fef-carga`, dos commits locales `74318dddf` y `a94dbfc31`
 > sin subir a las 10:55 UTC; corría sus pruebas); (2) la tanda 5 del piso (junio, run 45548099776) corre en Actions
 > SIN cadena viva: S199 la detuvo para que S200 la relance en su propio proceso (§f). S199 cerró a ~551 mil tokens
-> por pedido de Nicolás («puedes continuar en una nueva sesión, genérala tú mismo que no esté anidada»).
+> por pedido de Nicolás (seguir en una sesión nueva, abierta por la que cierra y no anidada).
 
 ## a. Todo en una pantalla
 
@@ -25,7 +25,7 @@
 | Codex ronda 4 | 5 frentes **verificados**; registro 395 filas; **falta el cierre informado** | `D:\codex-vrp\_salida\ronda4\`, `RESUMEN_R4_PARA_NICOLAS.md` (borrador: faltan E+F y D) |
 | Barrido del piso | abril y mayo cerrados y contados; junio en curso; julio a noviembre detrás | `D:\vrp-trabajo\temporales\s198\barrido\cadena.log`, `salida_contar_piso_t{3,4}.txt` |
 | Issues | #1124 y #1125 (sombras sin corrida programada verde en 26 h, abiertos 08:59); #1106 (auto-audit, cierra el 2026-11-30) | `gh issue list` |
-| Sesiones | S197, S198 y codex-ronda3 **archivadas** (Nicolás: «Sí, archívalas») | |
+| Sesiones | S197, S198 y codex-ronda3 **archivadas** (aprobado por Nicolás) | |
 | Disco | C: 35 GB, D: 17 GB (10:51 UTC) | `df -h` |
 
 ## b. Decisiones que espera Nicolás
@@ -37,8 +37,8 @@
 | 3 | `C:\Users\nmend\AppData\Local\Temp-1` a `Temp-228` (1,8 GB, no VRP) | borrar / dejar | Preguntar de qué programa son; si no sabe, borrar |
 | 4 | Heredadas del bloque S198 §b.7 (radios del visor, resto §14 de #1103, independencia C1, R-W7, marcador, LdM, PAT de `settings.json`) | | las del bloque S198 |
 
-**Preguntas de Nicolás de S199 sin respuesta explícita:** ninguna. «Sí, archívalas», el A45 de la marca «sin ángulo»
-y «sigue con todo» se cumplieron.
+**Preguntas de Nicolás de S199 sin respuesta explícita:** ninguna. El archivo de las sesiones, el A45 de la marca «sin ángulo»
+y el pedido de seguir con todo se cumplieron.
 
 ## c. Lo aprendido
 
@@ -83,8 +83,8 @@ y «sigue con todo» se cumplieron.
 ```
 Retomas VRP Chile como sesión dueña del loop (S200). Español de Chile, sin guiones largos, rutas absolutas.
 Si te abrió otra sesión, mcp__ccd_session_mgmt__detach_session("self"). S199 cerró y no trabaja más.
-Nicolás (2026-11-25 ~10:50 UTC): «continua con el loop y los planes por sensor y también del experimental y auditoria
-de codex». Antes autorizó seguir sin preguntar cada paso, hasta 900 mil tokens por sesión o sesiones paralelas.
+Pedido de Nicolás (2026-11-25 ~10:50 UTC): seguir con el loop, los planes por sensor, el experimental y la auditoría
+de Codex. Antes autorizó seguir sin preguntar cada paso, hasta 900 mil tokens por sesión o sesiones paralelas.
 
 1. Verifica antes de creer: git fetch --prune; ficha de main (esperado v1.102 o más); gh pr list; gh issue list; df.
    - PR de R4FEF-109/106: ¿hay PR desde la rama s199-r4fef-carga? Si no, mira D:\vrp-trabajo\worktrees\s199-r4fef-carga

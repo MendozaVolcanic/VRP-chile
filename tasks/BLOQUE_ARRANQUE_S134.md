@@ -93,8 +93,8 @@ cerrado), corrige el plan citando la evidencia y sigue; no te detengas a pregunt
 - VegStress-v1: caído desde el 13-ago por secrets `SH_CLIENT_ID`/`SH_CLIENT_SECRET`
   ausentes. **No es prioridad; no se trabaja hasta que él lo pida.**
 - Rotar el PAT de `~/.claude/settings.json`.
-- Reducir a 30 min el disparo de cron-job.org sobre el poller — **NO**: Nicolás lo quiere en
-  5 min porque GitHub deja las corridas en cola; ya no se cancelan entre sí.
+- Reducir a 30 min el disparo de cron-job.org sobre el poller — **NO**: decisión de Nicolás, se
+  mantiene en 5 min porque GitHub deja las corridas en cola; ya no se cancelan entre sí.
 
 ## Lección de método de S133 para quien arranque
 

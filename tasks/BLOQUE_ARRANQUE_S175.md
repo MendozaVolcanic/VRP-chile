@@ -1,6 +1,6 @@
 # Bloque de arranque S175 (cierre de S174, 2026-11-07 20:05 UTC)
 
-> **Actualización 2026-11-08 03:47 UTC: tres encargos de la auditoría para lanzar tras el reinicio del plan (2026-11-08 12:00 UTC), y la lista para la próxima A51.** Pedido de Nicolás a la sesión de auditoría: «procede con todo en simultáneo si es posible». No se lanzaron (uso semanal 93 %, sobre el corte de 92 %). Los tres en paralelo, cada uno como subagente Fable con `effort: high`, brief «lee entero y ejecuta <archivo>»; comprobar el esfuerzo con `grep '"output_config":{"effort":"[a-z]*"}'` en su transcripto. Prompts en `C:\Users\nmend\vrp-temporales\s175_audit\prompts\`:
+> **Actualización 2026-11-08 03:47 UTC: tres encargos de la auditoría para lanzar tras el reinicio del plan (2026-11-08 12:00 UTC), y la lista para la próxima A51.** Pedido de Nicolás a la sesión de auditoría: lanzar todo en simultáneo si es posible. No se lanzaron (uso semanal 93 %, sobre el corte de 92 %). Los tres en paralelo, cada uno como subagente Fable con `effort: high`, brief «lee entero y ejecuta <archivo>»; comprobar el esfuerzo con `grep '"output_config":{"effort":"[a-z]*"}'` en su transcripto. Prompts en `C:\Users\nmend\vrp-temporales\s175_audit\prompts\`:
 > 1. `vx.txt` (sha256 be32c28e81cb42a9): verificador de los hallazgos 302, 108, 111 y 256 (auditores Opus, por eso Fable). **Antes de mergear #955**: el 302 sostiene la conclusión central. Carpeta `experiments\_s175_audit\vx\`.
 > 2. `f5b.txt` (cdc4ffb869a63cff): posición de los aciertos después del 2026-09-22 con las láminas PNG Latest10NTI, validando la georreferencia contra 4 casos con TIF; incluye Chillán y 3 alertas MODIS de Láscar sin TIF. Después, verificador Opus sin ver el informe.
 > 3. `f4t.txt` (c62aca6c19b66b99): F4 limitado al token (vacío, no JWT, JWT vencido), sin red ni credenciales; **antes de rotar `EARTHDATA_TOKEN` (2026-11-27)**. Después, verificador Opus.
@@ -145,7 +145,7 @@ C:\Users\nmend\OneDrive\Escritorio\claude\Volcanologia\VRP Chile, rama loop/acti
 > noches con datos: una pasada suelta a +30 días da CUMPLE), R2-02 (g2, el reloj es global: sin `--sha-desde` una
 > noche `sens` da 28,1 de 28 días), R2-03 (g1, sin cota inferior 2026-11-03), R2-04 (g1, 5 de 11 mutaciones nuevas
 > sobreviven). Las tres decisiones del autor: coherentes con la letra (PREREGISTRO_V750A.md l. 89 a 95 y 132); la (1)
-> abre R2-01 y R2-02. Nicolás fijó el mínimo (2026-11-06 00:48 UTC, frase «14 noches»): 14 noches distintas con datos
+> abre R2-01 y R2-02. Nicolás fijó el mínimo (2026-11-06 00:48 UTC): 14 noches distintas con datos
 > además de las 4 semanas; `--sha-desde` obligatorio en sombra (recomendación de la coordinadora). Tercera vuelta del
 > autor LANZADA (informe en `D:\vrp-trabajo\temporales\s174-autor945-r3\INFORME_AUTOR_R3.md`); R3 del verificador HECHA 2026-11-06 05:08 UTC sobre `932a3e9fd`: MERGEABLE CON CAMBIOS (menor), R3-01 g2 (noches por volcán con ROI cambiada) y R3-02 a R3-05 g1; informe `D:\vrp-trabajo\temporales\s174-ver945\INFORME_R3.md`. C: quedó en 2,85 GB libres. Después: R4 sobre `b13ec336e` (R4-01 g2, el mismo defecto de anclar el reloj a las pasadas); Nicolás eligió ventana fija; quinta vuelta del autor lanzada 2026-11-06 (`D:\vrp-trabajo\temporales\s174-autor945-r5\INFORME_AUTOR_R5.md`), falta R5 del verificador (Sonnet, reutilizar `clon3`, sin suite local). Confirmar con Nicolás los defaults: 5 noches por semana, sólo conjunto y volcanes cambiados. Informe: `D:\vrp-trabajo\temporales\s174-ver945\INFORME_R2.md`.
 
@@ -154,7 +154,7 @@ C:\Users\nmend\OneDrive\Escritorio\claude\Volcanologia\VRP Chile, rama loop/acti
 | Qué | Estado | Evidencia |
 |---|---|---|
 | Alertas del auto-audit #915 y #936 | INVESTIGADAS, abiertas a propósito | No vienen de #934 ni de #939: las dos juzgaron MODIS con K (0 records de la vía en `79f410697`). Crónicas desde #499 (2026-07-27). Bitácora §6, entrada 17:28 UTC |
-| 8 decisiones del bloque S174 | APROBADAS («Sí, a todo», Nicolás) | Bitácora §6; la 3 (`sin_grilla`/`sin_mxd03` como K con aviso) y la 8 (ensayo de cenit con DM real) siguen SIN HACER |
+| 8 decisiones del bloque S174 | APROBADAS todas por Nicolás | Bitácora §6; la 3 (`sin_grilla`/`sin_mxd03` como K con aviso) y la 8 (ensayo de cenit con DM real) siguen SIN HACER |
 | #946 | MERGEADO a main | squash `f36a8fb98` |
 | #912 | CERRADO (rama intacta) | decisión 7 |
 | #945 (lector de la sombra V750-A por ROI y sha) | BORRADOR, segunda vuelta del autor en `daf04cfdc`; R2 del verificador en curso | R1: MERGEABLE CON CAMBIOS (VPR945-01 a 08); autor: 67/67 escenarios, 23/23 mutaciones, suite 3.199 pasan |

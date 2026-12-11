@@ -1,7 +1,7 @@
 # Bloque de arranque S180 (cierre de S179, 2026-11-11 09:12 UTC)
 
 S179 fue la coordinadora y dueña única del loop, en la rama `loop/activo`. Cerró por contexto (ya se había
-compactado una vez) a pedido de Nicolás («sí cierra y abre tú misma la siguiente»).
+compactado una vez) a pedido de Nicolás (cerrar y que la sesión abra la siguiente).
 
 **Estado fijado con trabajo en curso.** A las 09:12 UTC el CI de la punta nueva de #974 (`6ebd35abf`, workflow
 «Tests» lanzado 09:08:52 UTC) y el de main después del merge de #985 (09:07:58 UTC) seguían corriendo. También estaba
@@ -17,12 +17,12 @@ en `tasks/LOOP_OBJETIVOS.md` §6 (entradas «(S179)», de la más nueva a la má
 |---|---|---|
 | Auditoría S179 (Fable 5.2, cuatro frentes A a D, verificadores limpios) | TERMINADA | `docs/AUDIT_S179.md`; informes y scripts en `experiments/_s179_audit/`; commit `5e2c0c5cd` |
 | Decisión 1 (posición «radiante» en VIIRS 375) | RESUELTA: radiante sirve | Las 5 alertas protegidas «sólo OCR» son la fuente lejana (>5 km) según las imágenes de MIROVA, por el defecto «imagen de otra pasada» del OCR. `experiments/_s179_ocr5/INFORME.md`, commit `b6db4e9d2` |
-| Decisión 2 (plazo de reversión: 29 protegidas o 120 días) | DECIDIDA: «Deja el plazo» (Nicolás, 2026-11-11 06:09 UTC) | `experiments/_s179_enmienda_plazo/ENMIENDA_PLAZO.md`; commit `b0c4740e3`. MODIS cerraría el 11-19 o 11-20 con 29 protegidas, todas de Chillán |
+| Decisión 2 (plazo de reversión: 29 protegidas o 120 días) | DECIDIDA: se deja el plazo (Nicolás, 2026-11-11 06:09 UTC) | `experiments/_s179_enmienda_plazo/ENMIENDA_PLAZO.md`; commit `b0c4740e3`. MODIS cerraría el 11-19 o 11-20 con 29 protegidas, todas de Chillán |
 | Chillán, octubre y noviembre, tres sensores | Exploratorio cerrado: la vía coincide con MIROVA (razón cerca de 1,00) y la colada va al SO, cerca de 1 km (punto de Nicolás -36,8673, -71,3792) | `experiments/_s179_chillan/`, commits `b89d3ad94`, `12470db9b` |
 | Pérdidas por sensor, alertas diurnas, fumarolas de Guallatiri y Callaqui | Exploratorio cerrado | commit `81f71561e` |
-| **#985** (el NRT queda rojo ante un error de VIIRS con su vía encendida) | **MERGEADO** con «mergea #985» | merge commit `0965a98ae`, 2026-11-11 09:07:56 UTC |
+| **#985** (el NRT queda rojo ante un error de VIIRS con su vía encendida) | **MERGEADO** con orden de merge de Nicolás | merge commit `0965a98ae`, 2026-11-11 09:07:56 UTC |
 | **#974** (B1: vía «código MIROVA» en VIIRS 375) | Preparado, **todavía en BORRADOR**; main ya integrado | Punta `6ebd35abf` (rama `claude/s177-b1-v375`, worktree `D:\vrp-trabajo\worktrees\s179-b1`). CI de esa punta CORRIENDO al cierre. 96 pruebas locales pasan; con el perfil de producción `sensores_que_fallan` da MODIS y VIIRS375 |
-| Comentarios de `pipeline/process_viirs.py` en B1 | HECHO con A45 («Sí, A45 comentarios») | tag `pre-s179-b1-comentarios` (main `8e2f1cab2`), commit `46facedba`; mismo número de líneas (2337) |
+| Comentarios de `pipeline/process_viirs.py` en B1 | HECHO con A45 de Nicolás | tag `pre-s179-b1-comentarios` (main `8e2f1cab2`), commit `46facedba`; mismo número de líneas (2337) |
 | Condiciones §5 de la regla de VIIRS para B1 | HECHAS | navegador (`experiments/_s179_b1/armar_sitio_b1.py`, 243 records de la vía, capturas), tiempo del NRT (`experiments/_s179_b1/tiempo_nrt.py`: sombra mediana 6,9 y 9,3 min, producción 10,0 y 9,8, techo 50), excepción §12.6 escrita, paso de `nrt.yml` (#985), aviso a consumidores pendiente del merge |
 | Guardia K de VIIRS | **1 de 3 noches verdes** | run 42929475700 (2026-11-11 00:12 UTC, success). Las del 11-10 (42734558894, 42742205624) fueron falso rojo del revisor, arreglado en #977 |
 | **#983** (B2: VIIRS 750 sobre B1) | Borrador, **DIRTY** (choca con main) | punta `e68819484`; nunca antes de #974 |

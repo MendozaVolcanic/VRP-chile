@@ -37,7 +37,7 @@
 | 5 | PR #1167 licencia | titular SERNAGEOMIN o Nicolás; sacar el PDF de Steffke y Harris 2011 (Springer) | Consultar titularidad con jefatura o jurídica; sacar el PDF |
 | 6 | Heredadas | #813, segundo intento del laboratorio, revisión en imagen de los 32 sin MIROVA, D-H, MEJ-4, MEJ-8, MEJ-6, D-D, D-C, PAT en `settings.json` | ver bloque S207 §b |
 
-**Ya decidido en S207 (no volver a preguntar):** #1163 «Sí, mergéalo» (2026-12-01).
+**Ya decidido en S207 (no volver a preguntar):** mergear #1163 (2026-12-01).
 
 **Preguntas de Nicolás en S207 sin respuesta explícita:** ninguna. Las dos preguntas de S207 a Nicolás (87 volcanes por
 etapas; #1166) no tienen respuesta.

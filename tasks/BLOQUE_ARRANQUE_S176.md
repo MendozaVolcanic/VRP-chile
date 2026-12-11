@@ -32,8 +32,8 @@
 
 ## b. Decisiones que espera el dueño
 
-Nicolás respondió «sí a todo lo que recomiendes» el 2026-11-08 15:3x UTC: el arreglo del token, el del mapa, #958 con tooltip, #963, «la
-tabla decide» más el conteo en #957, S139 histórica y re-correr F5b. Esas ya no se preguntan; siguen abiertas estas:
+Nicolás aprobó todas las recomendaciones el 2026-11-08 15:3x UTC: el arreglo del token, el del mapa, #958 con tooltip, #963, la regla de que
+la tabla decide más el conteo en #957, S139 histórica y re-correr F5b. Esas ya no se preguntan; siguen abiertas estas:
 
 | # | Pregunta | Opciones | Recomendación |
 |---|---|---|---|
@@ -90,8 +90,8 @@ C:\Users\nmend\OneDrive\Escritorio\claude\Volcanologia\VRP Chile, rama loop/acti
 2. Lee: CLAUDE.md; tasks/BLOQUE_ARRANQUE_S176.md entero; las entradas del 2026-11-08 de la bitácora §6 de tasks/LOOP_OBJETIVOS.md;
    C:\Users\nmend\vrp-temporales\s175_verpr\964\INFORME.md (si no tiene veredicto, relanza el verificador de #964).
 3. Trabajo, en paralelo donde se pueda (máximo 5 agentes, sólo con holgura de memoria comprometida):
-   a. Primero contesta a Nicolás, midiendo, sus dos preguntas: «porque no se estan mostrando datos para el resto de los volcanes? entendi
-      que estaba corriendo el nrt para los 43» y «como va nuestra paridad de magnitudes y el resto de los datos» (por sensor).
+   a. Primero contesta a Nicolás, midiendo, sus dos pedidos: por qué el tablero no muestra datos del resto de los volcanes si el NRT
+      corre para los 43, y cómo va la paridad de magnitudes y el resto de los datos (por sensor).
    b. Trae main a loop/activo. Lunes 2026-11-09: lee el audit semanal, el primero con la vía MODIS (ver #915 y #936); escribe el anexo de
       #955 y pide su merge.
    c. Verificador limpio de otro modelo para #966 (token, autor Opus) y #965 (mapa; sirve la rama de verdad en navegador); merge con frase.

@@ -19,7 +19,7 @@ reversión de VIIRS sellada, y el encendido sólo espera las 3 noches verdes de 
 | Veredictos por sensor (§8.1) | MODIS fila 4 DECIDE NICOLÁS (regla PROPONER ADOPCIÓN, sin poder sin las pasadas §3.1 b); **VIIRS 375 fila 6 NO SE CONTRADICE**; VIIRS 750 fila 4 DECIDE NICOLÁS (sólo por V750-A en borrador; la regla da sin pérdida, P2 GANA, M MEJORA). Ninguna protegida perdida en ningún sensor | `lectura_salida.txt` en la misma rama |
 | C-K | verde, 0 excepciones; control 6 de 6 | `experiments/_s178_ck/` (loop/activo, `2bfc9164b`) |
 | C-montaje | OK: 949 pasadas, 0 diferencias (V375 contra la banda de triangulación, decisión *post hoc* de Nicolás) | `experiments/_s178_montaje/PROPUESTA_C_MONTAJE.md`, `montaje_dm_salida.json` (loop/activo) |
-| Regla de reversión de VIIRS | **SELLADA** («Sello la regla», 10:12:44 UTC) y en main (#982, `a9bd0313b`). `COTAS`: VIIRS 375 14/17 (C-rad), VIIRS 750 12/2 | `experiments/_s176_v375e_adopcion/REGLA_REVERSION_V375E_BORRADOR.md`, `scripts/vigilancia_guardia_viirs.py`, tag `s178-regla-reversion-viirs-sellada` |
+| Regla de reversión de VIIRS | **SELLADA** (por Nicolás, 10:12:44 UTC) y en main (#982, `a9bd0313b`). `COTAS`: VIIRS 375 14/17 (C-rad), VIIRS 750 12/2 | `experiments/_s176_v375e_adopcion/REGLA_REVERSION_V375E_BORRADOR.md`, `scripts/vigilancia_guardia_viirs.py`, tag `s178-regla-reversion-viirs-sellada` |
 | Mergeados hoy a main | #976 y #984 (los tres avisos de texto fuera; comprobado en el sitio publicado), #977 (revisores con noche cerrada), #978 (P5 sólo K), #979 (lector: caja B4, C-montaje, tags de origen, OSF local), #982 (regla sellada) | main `438a60a1e` |
 | Guardia K de VIIRS (P3) | cuenta noches desde el 11-10 con el revisor corregido; **0 de 3** al cierre (primera corrida 19:35 UTC del 11-10) | `guardia-k-viirs.yml` |
 | B1 (#974) y B2 sobre B1 (#983) | listos en borrador, CI verde. **#983 contiene B1 y B2**: mergearlo antes de #974 enciende los dos | #983 `e68819484` |
@@ -56,8 +56,8 @@ Reglas generales del workspace (van a la memoria como feedback):
 - **Una regla sellada no puede hacer git show de un archivo fuera de git.** El OSF (98 MB, ignorado) no entraba al
   manifiesto; se resolvió verificando su sha256 en bruto contra el declarado. Al sellar, nombrar referencias que estén
   en git o con hash en bruto declarado.
-- **El clasificador de permisos sólo deja mergear con la frase explícita de merge.** «Avanza con todo» y «Sello la
-  regla» fueron bloqueados; «Mergea #982» pasó. Pedir siempre «mergea #N».
+- **El clasificador de permisos sólo deja mergear con la frase explícita de merge.** Una orden genérica de avanzar y el sello de
+  la regla fueron bloqueados; la orden explícita de merge de #982 pasó. Pedir siempre «mergea #N».
 - **Sumar por pasada cuando la exposición cambia entre ventanas.** En F26-V la tabla de MIROVA no trae NOAA-21: sumar por
   día abarataba la cota (verificador de P10).
 - **Un despliegue que copia `data/` entera tiene techo.** GitHub Pages: 1 GB; cualquier carpeta nueva en `data/` va al

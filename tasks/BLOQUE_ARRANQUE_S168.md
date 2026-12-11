@@ -44,8 +44,8 @@
 > Nicolás. V750-A: el medidor sigue corriendo (`mutar_evaluar_v750a.py` desde las 13:46 UTC, sesión `local_94f4be0d`).
 >
 > **20:03 UTC (`date -u`).** V375-E sellado (tag `s168-v375e-cuerpo-sellado` en `9dec64c14`, rama en `444d5d888`,
-> verificado con `ls-remote`); su lectura lejana corre. **#925 mergeado** a `main` por la frase de Nicolás «Sí, mergea
-> #925» (squash `9533f00de`, `--match-head-commit 56dd2d3c5`; el workflow sigue sin schedule, cron sólo comentado).
+> verificado con `ls-remote`); su lectura lejana corre. **#925 mergeado** a `main` por orden de merge de
+> Nicolás (squash `9533f00de`, `--match-head-commit 56dd2d3c5`; el workflow sigue sin schedule, cron sólo comentado).
 > Despacho `medir=true` desde el tag `s167-sombra-medir`: Lascar, 2026-10-21 a 2026-10-28, run 40945613044. Encender
 > la sombra (agregar el schedule) sigue siendo otro sí de Nicolás, con el costo de ese run en la mano.
 >
@@ -63,7 +63,7 @@
 | qué | estado | evidencia |
 |---|---|---|
 | Programa por sensor | **ACTUALIZADO** con marcas A113 en §1 a §11 y §12 nuevo (estado y camino a PD4); verificador limpio LISTO CON CAMBIOS, todos aplicados | `ec13d3c34`; `experiments/_s167/verificador_programa/INFORME.md`; `experiments/_s167/digest_sensores.md` |
-| Siete decisiones del §12.5 | **APROBADAS** por Nicolás («Sí a todo», 2026-10-29 ~13:40 UTC), con sus condiciones | `bfe691ba7`; programa §12.5 |
+| Siete decisiones del §12.5 | **APROBADAS** por Nicolás (todas, 2026-10-29 ~13:40 UTC), con sus condiciones | `bfe691ba7`; programa §12.5 |
 | A/B diurno W6 | terminado, cobertura PAREJA (1.593 nocturnas por brazo) | run 40681454167; rama `s151-ab-diurno/40681454167` (`e70c3146a`) |
 | Lectura diurna W2 a W6 (adenda 1, e-ii) | **V375 ADOPTAR (b), V750 ADOPTAR (b), global DECIDE NICOLÁS**; verificador CONFIRMADO CON RESERVAS (VD167-01: 13 publicaciones en pasadas no listadas; VD167-02: V375 en el filo, neto 0) | `experiments/_s167/diurno_w2_w6/` (lector y verificador) |
 | Las 13 diurnas no listadas | clasificadas: 6 calor volcánico (Villarrica, Chillán), **6 artefacto, todas V375** (4 PCC a 12,7 a 18,2 km, Lastarria, Tupungatito), 1 sin dato. Con eso V375 pasa a caso e (DECIDE CON M4) | `experiments/_s167/diurnas_13/` |

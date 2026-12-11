@@ -12,7 +12,7 @@ S181 coordinó el loop desde la rama `loop/activo`, como sesión dueña única (
 |---|---|---|
 | SOSPECHA del reemplazo (guardias ciegas, encendido VIIRS corrido) | CONFIRMADA y ARREGLADA | #993, merge `6c23e2003`. Nulo sellado en `experiments/_s181_guardias_reemplazo/nulo_sellado.json` (MODIS 167, V375 274, V750 270 pares, 0 distintas) |
 | Unión de la historia con la vía (#994) | EN MAIN | merge `97979b94a`, 21:15 UTC. Verificada sobre el main del día: ensayo idéntico salvo NRT nuevos |
-| **Historia de los 11 Tier A reemplazada con la vía en `data/`** | APLICADA (A45: «Sí, aplícalo») | `aplicar-reemplazo.yml` run 43310112245; commit `21ea8166b` (21:37 UTC); tag `pre-s180-reemplazo-historia` = `23841347d`. 602 pruebas pasan. Sin par máx. MODIS 3,32 %, V375 6,22 %, V750 0; K restante 0 |
+| **Historia de los 11 Tier A reemplazada con la vía en `data/`** | APLICADA (A45 de Nicolás) | `aplicar-reemplazo.yml` run 43310112245; commit `21ea8166b` (21:37 UTC); tag `pre-s180-reemplazo-historia` = `23841347d`. 602 pruebas pasan. Sin par máx. MODIS 3,32 %, V375 6,22 %, V750 0; K restante 0 |
 | Vigilancias de las guardias sobre main | VERDE las tres, encendidos sin cambio, nulo sellado | runs 43312343316 (MODIS) y 43312348741 (VIIRS) |
 | NRT que corría durante el reemplazo | NO devolvió K | `D:\vrp-trabajo\temporales\s181_verif994\chequeo_post_nrt.py` sobre `4217de367`: 11 de 11 OK; su control sobre `21ea8166b~1` marca los 11 |
 | Sitio publicado | CON LA HISTORIA NUEVA | Pages de `4217de367` verde; en el sitio, Láscar 5.806 records, 0 K antes del corte; sin errores de consola |
@@ -27,7 +27,7 @@ S181 coordinó el loop desde la rama `loop/activo`, como sesión dueña única (
 
 | # | Pregunta | Opciones | Recomendación |
 |---|---|---|---|
-| 1 | ~~Merge de #996 (ficha SDA)~~ **HECHO** | «mergea #996» de Nicolás, merge `f53148aa1` (2026-11-12 23:58 UTC) | (texto original: Mergear: la ficha pública dice hoy que VIIRS sigue en propuesta y que la historia es K, y las dos cosas son falsas) |
+| 1 | ~~Merge de #996 (ficha SDA)~~ **HECHO** | orden de merge de Nicolás, merge `f53148aa1` (2026-11-12 23:58 UTC) | (texto original: Mergear: la ficha pública dice hoy que VIIRS sigue en propuesta y que la historia es K, y las dos cosas son falsas) |
 | 2 | `frontend/index.html:544` dice que lo anterior a las fechas de cambio es K y que el gráfico marca el cambio con una línea vertical. Desde el reemplazo es falso | PR de frontend con tag y sí (A45), o dejarlo | PR chico ahora, junto con la decisión 3 |
 | 3 | Quitar el selector «Cluster / Núcleo F5'» | quitarlo o dejarlo | Quitarlo: la historia ya no tiene records K y el núcleo no aplica a la vía |
 | 4 | Mecanismo de reversión (decisión 5 de `docs/AUDIT_S179.md`) | revert del PR o apagar el flag | Apagar el flag. Ojo: tras el reemplazo, revertir también exige restaurar la historia K desde el tag `pre-s180-reemplazo-historia` |

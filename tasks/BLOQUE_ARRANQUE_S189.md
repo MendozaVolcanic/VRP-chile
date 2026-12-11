@@ -15,7 +15,7 @@ que S189 sea la única dueña. Lo único que sigue corriendo es el run de Action
 | Tandas 1 y 2 | APLICADAS en main | `bec44eb16` y `43ac1c5e6` (tag `pre-historia-34-tanda2` = `33c6796f9`) |
 | Auditoría semanal 2026-11-16 | VERDE | run 43938585128; copia `D:\vrp-trabajo\temporales\s188\latest_1116.json` |
 | #973 | CERRADO | comentario con la tabla de los tres motivos resueltos |
-| D1 | DECIDIDA por Nicolás, falta ejecutarla | 2026-11-17 00:05 UTC: «vamos con los 43 de la RNVV por mientras. continua con todo» |
+| D1 | DECIDIDA por Nicolás, falta ejecutarla | 2026-11-17 00:05 UTC: los 43 de la RNVV por ahora, y seguir con todo |
 | Bitácora | al día hasta 19:55 UTC del 16 | `b4d9140c0` en `loop/activo`; la entrada de D1 va en el commit de este bloque |
 
 ## b. Decisiones que espera Nicolás
@@ -58,7 +58,7 @@ se decide es qué se APLICA. No aplicar Putana ni Olca-Paruma de nuevo, y no des
 
 - #973 cerrado con evidencia; la auditoría del 11-16 no necesita más comparación.
 - Tandas 1 y 2 aplicadas y verificadas por S187 (29.866 nuevos en la 2, igual al ensayo).
-- La pregunta «¿qué quiso decir con 43?» está respondida: la lista de la RNVV.
+- El significado de los 43 está aclarado: la lista de la RNVV.
 
 ## f. Prompt para S189
 

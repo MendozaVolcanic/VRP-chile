@@ -6,7 +6,7 @@
 > Tags: `pre-s171-adopcion-modd` (main `d3cd0b2ae`), `pre-s172-sombra-34` (main `14fb62030`). Ningún PR abierto, nada
 > mergeado, ningún despacho. Cuota semanal ~5 %; C: 35 GB, D: ~7 GB (temporales viejos en `D:/vrp-trabajo/temporales`,
 > 17 GB, candidatos a papelera con el sí de Nicolás). Sesión viva: VIIRS 750 (`local_94f4be0d`), quieta hasta el 3-nov.
-> **S173 programada** por S172 a pedido de Nicolás («arranca la siguiente tú mismo»): tarea `vrp-s173-retomar`, una vez,
+> **S173 programada** por S172 a pedido de Nicolás (que la sesión que cierra arranque la siguiente): tarea `vrp-s173-retomar`, una vez,
 > 2026-11-02 06:00 UTC (03:00 en Chile), con el prompt de la §e. Corre en el modo de permisos por defecto: puede pausar
 > pidiendo aprobaciones.
 
@@ -14,7 +14,7 @@
 
 | frente | estado | evidencia | qué falta |
 |---|---|---|---|
-| Lector V375-E re-sellado por claves | ronda 1 (perfiles sin claves de MODIS y V750) y ronda 2 (grilla sólo en los 11 Tier A): batería 275 de 275, nulo S01 a S12 12 de 12; verificador r2 SELLABLE CON CAMBIOS (sólo pruebas); **ronda 3 cerrada**: batería 280 de 280, nulo S01 a S14 y M22 15 de 15 atrapadas, punta `fc3912cb2` | `experiments/_s162_v375/PREREGISTRO_E.md` §11.14 y §11.14.1 en la rama; verificadores en `D:/vrp-trabajo/temporales/ver_s172_relector*/` | **SELLADO** por Nicolás el 2026-11-02 04:15 UTC («Sí, sellar»): tag `s172-v375e-lector-resellado` (`fc3912cb2`). La lectura de la ventana P se corre desde un checkout de ESE tag, no del `s170-v375e-lector` |
+| Lector V375-E re-sellado por claves | ronda 1 (perfiles sin claves de MODIS y V750) y ronda 2 (grilla sólo en los 11 Tier A): batería 275 de 275, nulo S01 a S12 12 de 12; verificador r2 SELLABLE CON CAMBIOS (sólo pruebas); **ronda 3 cerrada**: batería 280 de 280, nulo S01 a S14 y M22 15 de 15 atrapadas, punta `fc3912cb2` | `experiments/_s162_v375/PREREGISTRO_E.md` §11.14 y §11.14.1 en la rama; verificadores en `D:/vrp-trabajo/temporales/ver_s172_relector*/` | **SELLADO** por Nicolás el 2026-11-02 04:15 UTC: tag `s172-v375e-lector-resellado` (`fc3912cb2`). La lectura de la ventana P se corre desde un checkout de ESE tag, no del `s170-v375e-lector` |
 | Encendido de MODIS (PR A y B) | mini auditoría LISTO CON CAMBIOS con un bloqueante G5 (el NRT no instalaba pyproj: MODIS callaba con el NRT verde); arreglado; 1.444 pruebas en B, 0 fallas; revert limpio | `experiments/_s172_miniaud/SINTESIS.md`; `experiments/_s171_modd_adopcion/INFORME_IMPLEMENTADOR.md` (rama del PR A) | **segunda pasada de auditoría a esfuerzo alto** sobre las puntas nuevas (5 de 6 agentes corrieron en bajo); verificador limpio de la regla de reversión; sello de la regla; merge de A con frase; después B con A45 |
 | Sombra de los 34 con las vías | rama lista; verificador LISTA CON CAMBIOS; arreglos hechos | `experiments/_s172_sombra34/INFORME.md` (rama); `experiments/_s172_sombra34_verificador/` | merge DESPUÉS del lector sellado (las grillas nuevas marcarían régimen con el lector viejo) |
 | Chillán: razón contra MIROVA cae con el cenit en los 3 sensores | CONFIRMADO por verificador, replicado fuera de muestra; mecanismo SIN ATRIBUIR (D25 o D17); las tres vías lo llevan cerca de 1 hacia atrás | `experiments/_s172_chillan/` | ablación por pieza partida por cenit (VIIRS 375 y MODIS) |

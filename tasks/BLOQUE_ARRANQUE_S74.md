@@ -162,7 +162,7 @@ python -m pytest tests/ -q
 
 | ID | Aprendizaje | Source |
 |---|---|---|
-| **A35** | Notas Vault `ai_generated` necesitan verificación verbatim PDF para valores numéricos críticos. Jerarquía: UserGuide > Coppola 2025 > Wooster 2003 > Vault. | F2.8 S73 (1ra → 3ra iteración de threshold post-Nicolás push) |
+| **A35** | Notas Vault `ai_generated` necesitan verificación verbatim PDF para valores numéricos críticos. Jerarquía: UserGuide > Coppola 2025 > Wooster 2003 > Vault. | F2.8 S73 (1ra → 3ra iteración de threshold tras el pedido de Nicolás de ir a la fuente primaria) |
 | **A36** | sec³(θ_z) scan-angle elongation puede multiplicar discrepancias factor 1-5× | F2.8 S73 (cálculo 185K vs real 695K MW = 3.74× match con θ_z=50°) |
 | **A37** | VIIRS y MODIS L1B usan esquemas distintos para saturation flagging (sentinel uint16 vs quality_flag bit-2). NO extrapolar | F2.8 S73 cross-sensor audit |
 
@@ -213,7 +213,7 @@ python -m pytest tests/ -q
 
 ## 9. Cosas que aprendimos sobre el flujo de trabajo (proceso, no ciencia)
 
-- **Verificación contra fuentes primarias** vale más que iterar sobre síntesis. Push de Nicolás "estás leyendo MD, pueden estar incompletos" → 3 iteraciones de threshold corregido. Sin ese push, hubiera cementado 450 K vs 500 K real.
+- **Verificación contra fuentes primarias** vale más que iterar sobre síntesis. Pedido de Nicolás de no quedarse en los MD, que pueden estar incompletos → 3 iteraciones de threshold corregido. Sin ese pedido, hubiera cementado 450 K vs 500 K real.
 - **Paralelismo con subagentes**: 4 subagentes esta sesión, todos completaron con valor. La regla "no overlap de archivos" se respetó.
 - **Tag defensivo > cleanup destructivo** cuando hay duda. `git tag -a` + push es 1-comando, costo cero, recovery completo.
 - **Inventario antes de borrar** es siempre el orden correcto. Saber QUÉ tenemos > tener menos.

@@ -38,12 +38,12 @@
 | 4 | Licencia #1167 | | espera titularidad institucional y el PDF de Springer (sin cambio). |
 | 5 | VRP por píxel en el record (para el KMZ) | sí / no | No por ahora (A45; el KMZ ya da el VRP de la pasada). |
 
-**Ya decidido en S210 (no volver a preguntar):** acta r10 aprobada; regla del 401 («Sí, cámbiala»); R8FU-103
-conservadora (A45 incluido); cron-job.org «Sí, te dejo los pasos»; seguir hasta 700 mil tokens y mergear al aprobar
+**Ya decidido en S210 (no volver a preguntar):** acta r10 aprobada; cambiar la regla del 401; R8FU-103
+conservadora (A45 incluido); cron-job.org con los pasos escritos por Claude; seguir hasta 700 mil tokens y mergear al aprobar
 los verificadores.
 
-**Preguntas de Nicolás en S210 sin respuesta explícita:** ninguna. (Preguntó «¿por qué no seguiste si estabas en loop?»
-y se le respondió: la sesión se detuvo ~4 h por lanzar uno.sh con nohup; ver §c.)
+**Preguntas de Nicolás en S210 sin respuesta explícita:** ninguna. (La consulta de por qué la sesión no siguió estando en loop
+se respondió: la sesión se detuvo ~4 h por lanzar uno.sh con nohup; ver §c.)
 
 ## c. Lo aprendido (memoria: `feedback_s210_lecciones.md`)
 

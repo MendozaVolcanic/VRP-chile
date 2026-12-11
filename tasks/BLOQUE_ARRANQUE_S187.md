@@ -1,7 +1,7 @@
 # Bloque de arranque S187 (cierre de S186, 2026-11-16 00:50 UTC)
 
 S186 coordinó el loop desde la rama `loop/activo` como sesión dueña única, del 2026-11-15 13:00 al 2026-11-16 00:50 UTC.
-Cerró por cambio de día y dos hitos grandes (pedido de Nicolás: «cierra sesión y abre la siguiente con todo»). **La
+Cerró por cambio de día y dos hitos grandes (pedido de Nicolás: cerrar la sesión y abrir la siguiente con todo). **La
 próxima sesión del loop es S187**, y Nicolás pidió que sea **una sesión propia, no anidada bajo S184**. La bitácora
 completa de S186 está en `tasks/LOOP_OBJETIVOS.md` §6, entradas «(S186)» del 2026-11-15 13:09 al 2026-11-16 00:17 UTC.
 El bloque anterior (`tasks/BLOQUE_ARRANQUE_S186.md`) queda como histórico.
@@ -41,7 +41,7 @@ lanzó o usó terminaron (documentos #1023, paper y mazos, L1B). La sombra de lo
 ## c. Lo aprendido
 
 - **Regla general del workspace:** el clasificador del modo automático puede bloquear `start_session` con
-  `initiation: user_asked` aun con un pedido amplio del usuario («continúa con todo lo que puedas»); la salida limpia
+  `initiation: user_asked` aun con un pedido amplio del usuario (seguir con todo lo posible); la salida limpia
   es proponerla como tarjeta (`own_initiative`) y que el usuario la inicie. No reintentar ni buscar rodeos.
 - **Regla general:** una prueba de guarda de una regla tiene que usar el escenario donde las reglas alternativas se
   separan; si el caso de prueba pone el foco donde todas coinciden, no protege nada. Probarlo con una mutación por cada

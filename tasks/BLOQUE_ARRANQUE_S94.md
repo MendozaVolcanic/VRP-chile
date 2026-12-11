@@ -16,7 +16,7 @@ cat docs/AUDIT_S93_artefactos_sobreestimacion.md   # leer COMPLETO incl. §7 cor
 Ningún número a mano: script reproducible = fuente de verdad + verificación
 programática antes de commit. **A48 reforzado 2× en S93**: los subagentes y hasta
 los tests S86 codificaron convenciones NO verificadas (bug VIIRS750). Verificar
-SIEMPRE la convención real (frontend / CSV crudo / palabra de Nicolás) antes de
+SIEMPRE la convención real (frontend / CSV crudo / definición dada por Nicolás) antes de
 construir análisis sobre un bucketing/heurística.
 
 ## §1 — Qué cerró S93

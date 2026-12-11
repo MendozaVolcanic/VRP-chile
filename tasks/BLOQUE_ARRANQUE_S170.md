@@ -1,7 +1,7 @@
 # Bloque de arranque S170 (cierre de la coordinadora S169, 2026-10-30 ~12:00 UTC)
 
 > **Modo de la próxima sesión: SEGUIMIENTO CON USO MÍNIMO DE TOKENS hasta el domingo 2026-11-01 12:00 UTC.**
-> Nicolás está en el 88 % de su tope semanal (todos los modelos; `mcp__ccd_session_mgmt__get_usage`, 11:50 UTC). Hasta
+> El plan está en el 88 % del tope semanal (todos los modelos; `mcp__ccd_session_mgmt__get_usage`, 11:50 UTC). Hasta
 > el reinicio: **ningún agente auxiliar, ni auditoría, ni verificador**. Sólo revisar procesos, refs y responder a las
 > sesiones hijas. Lo que necesite un verificador espera al domingo después de las 12:00 UTC.
 >
@@ -26,7 +26,7 @@
 |---|---|---|
 | Vigilancia de la sombra | **MERGEADA y probada en GitHub**: #928, squash `77bbb7c9c`. Revisión de la ventana día por día y por volcán y sensor, monitor con issue desde el 2026-11-03 15:00 UTC, log y cobertura como artefacto con el token tachado | run 41034796854 (Láscar `medir=true`: 27 de 27 records de la vía, artefacto sin `eyJ`); run 41036195649 («Sombra: inactivo»); `tasks/LOOP_OBJETIVOS.md` vueltas 21 a 31 |
 | Workflow del humo de MOD-D | **MERGEADO**: #927, squash `5e03f0db2`. Pero MOD-D cambió el yml (P2-08, versiones fijadas): sha256 LF nuevo `4047c55a…`, así que hace falta otro PR con ese archivo antes del humo | mensaje de `local_5b198297` 11:57 UTC |
-| V375-E lectura lejana | verificada (Sonnet, sin gravedad 3); **Nicolás eligió «Cercano decide»**; anotado como §10 de `PREREGISTRO_E.md` | `experiments/_s168/v375e_lectura_lejana/INFORME.md` en `claude/s168-v375e-sello` |
+| V375-E lectura lejana | verificada (Sonnet, sin gravedad 3); **Nicolás eligió la opción en que decide el cercano**; anotado como §10 de `PREREGISTRO_E.md` | `experiments/_s168/v375e_lectura_lejana/INFORME.md` en `claude/s168-v375e-sello` |
 | V375-E lector de la sombra | tres rondas de arreglos y dos verificadores; **listo para el nulo**, nulo corriendo; falta verificador corto final, tag y Nicolás antes de abrir datos | `claude/s169-v375e-lector` `5c121209c`; `experiments/_s169/v375e_lector_verificador/` en `loop/activo` |
 | MOD-D candado §11 | mutaciones reformadas 86 de 86 atrapadas; verificador del candado (VC169-01 gravedad 3) y auditoría F2 atendidos; **tag pendiente** | `experiments/_s169/modd_f4_candado_verificador/`, `experiments/_s169/audit_patrones/f2/` |
 | V750-B (2026-11-03) | procedimiento del día escrito y probado (`r4/control_previo_v750b.py`); auditoría F1 cerrada **sin adenda** | `claude/s162-viirs750-2-918174` `b5551b869`; `experiments/_s169/audit_patrones/f1/` |

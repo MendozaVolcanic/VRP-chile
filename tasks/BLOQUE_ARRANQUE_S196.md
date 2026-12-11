@@ -17,7 +17,7 @@
 | Prueba de humo del barrido | **verde**: run 45093187693 (Villarrica 2026-11-10 a 12, 10 brazos); COMPARAR «IDENTICOS: 25 records pareados, 0 distintos» (s = 5,0 contra control) | rama `s195-lab-barrido/45093187693` |
 | Barrido completo (2026-03-01 a hoy, 10 volcanes) | **NO despachado**: ~540 jobs (cifra medida sobre K, sin verificar en la vía); espera el sí de Nicolás; por tandas | cabecera del yml |
 | Día MODIS en producción | 143 pasadas diurnas desde el 15-nov en los 11 Tier A, 0 con VRP > 0 (conteo del 22-nov 14:25); en el tablero vivo apareció Chillán MODIS_AQUA 2026-11-22 20:40 ☀ 6,654 MW (Chillán en erupción) | `D:\vrp-trabajo\temporales\s195\dia_modis\RESULTADO.md` |
-| VIIRS de día | **apagado** por decisión de Nicolás («No encender aún»): 3 de los 8 negativos publicados eran artefactos ≥ 1 MW en cumbre (Láscar flanco E; Cordón Caulle a 17 y 18,5 km) | `s195_viirs_dia.md` |
+| VIIRS de día | **apagado** por decisión de Nicolás (no encender aún): 3 de los 8 negativos publicados eran artefactos ≥ 1 MW en cumbre (Láscar flanco E; Cordón Caulle a 17 y 18,5 km) | `s195_viirs_dia.md` |
 | Sesiones archivadas | 24 (S176 a S193 y laterales); vivas: S194, mazos, paper, VIIRS día, independencia, miniaturas (#1015) | `s195_revision_sesiones.md`; notas respaldadas en `D:\vrp-trabajo\temporales\s195\notas_respaldo\` |
 | Mazos del congreso | L8/L14 de AT3.6 **restauradas** (charlas de 15 + 5 min, P1 cerrada «cabe»); logos (congreso y SERNAGEOMIN; RNVV sin logo en su web) y lámina AT8.7 L2 «Lo que cambia con un sistema propio»; AT8.7 ~13:30 nominal | `...\congreso geologico 2026\2_PRESENTACIONES\ACTUALIZACION_S196.md` |
 | Difusión Instagram del congreso | **lista para que Nicolás envíe**: textos de 40 palabras, imágenes y foto | `...\congreso geologico 2026\3_MATERIAL\difusion_instagram\RESPUESTA_DIFUSION.md` |
@@ -40,8 +40,8 @@
 | 8 | Heredadas: Laguna del Maule (mover punto), episodios OVDAS (D4), Codex ronda 3 desde 2026-11-24 04:20 UTC, rotar el PAT de `settings.json` | | las del bloque S194 |
 
 **Preguntas de Nicolás de S195 sin respuesta explícita:** ninguna. Las tres preguntas del control diurno quedaron con
-respuesta parcial: Nicolás respondió con un criterio general («deberiamos apuntar a lo mismo que tiene mirova, si el
-tiene artefactos nosotros tambien»), aplicado como «cero pérdidas de lo que MIROVA publica»; las preguntas 2 y 3 de §b
+respuesta parcial: Nicolás respondió con un criterio general (apuntar a lo mismo que publica MIROVA, con sus
+artefactos incluidos), aplicado como «cero pérdidas de lo que MIROVA publica»; las preguntas 2 y 3 de §b
 no las contestó.
 
 ## c. Lo aprendido
@@ -75,7 +75,7 @@ no las contestó.
 
 - VIIRS de día: NO se enciende por ahora (decisión de Nicolás del 2026-11-23); el control diurno ya está pre-registrado
   (#1097) y no se mide antes del 2027-03-07.
-- Zona A del laboratorio: diseño (a) elegido por Nicolás («Sólo la caja sensible»); (b) y (c) descartados; 4.636 celdas
+- Zona A del laboratorio: diseño (a) elegido por Nicolás (sólo la caja sensible); (b) y (c) descartados; 4.636 celdas
   del círculo caen fuera de la caja sensible (`D:\vrp-trabajo\temporales\s195\lab_paso3\salida_contar_zona_a.txt`).
 - Día MODIS: sin falsas alarmas diurnas en 143 pasadas; no reabrir sin datos nuevos.
 - Mazos: P1 (reloj) CERRADA, las charlas son de 15 + 5 min; L8 y L14 de AT3.6 en su lugar (sha256 igual al respaldo).

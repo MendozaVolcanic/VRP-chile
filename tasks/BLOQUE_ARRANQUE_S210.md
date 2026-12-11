@@ -5,7 +5,7 @@
 > `D:\vrp-trabajo\temporales\s209\s209_nota_viva.md`. S209 cerró por tres hitos grandes (Terra, KMZ, store.py) y dos
 > rondas de Codex. Hora del servidor al cerrar: ~21:40 UTC.
 > **Actualización tras el cierre (~22:00 UTC, pedido de Nicolás):** #1178 MERGEADO a las 21:49 UTC (ficha v1.145).
-> Nicolás aprobó las actas de las rondas 8 y 9 («Sí, apruébalas»): quedaron marcadas como aprobadas en la rama
+> Nicolás aprobó las actas de las rondas 8 y 9: quedaron marcadas como aprobadas en la rama
 > `s209-acta-r8` (75c39ebef) y `uno.sh 1176` (v1.146) quedó esperando el CI. **Trabajo en curso:** si al retomar #1176
 > no está MERGED, mirar `D:\vrp-trabajo\temporales\s195\merge\uno_1176.log` y relanzar con los mismos argumentos
 > (`fila_1176.txt`); luego quitar los worktrees `D:\vrp-trabajo\wt\s209-acta-r8` y `s209-sol`. Con el acta r9 aprobada,
@@ -18,7 +18,7 @@
 | `main` | ficha **v1.144** (v1.145 si #1178 entró) | `git show origin/main:docs/FICHA_SDA_VRP_CHILE.md` |
 | #1173, alerta perdida de Terra | **cerrado y recuperado**: Chillán MODIS_TERRA 2026-12-01 02:05 publicada con 32,27 MW, 10 píxeles (MIROVA 29,42) | causa: cese de Terra a las 00:00 saltaba el 1-dic entero; #1174 (v1.142) lo mueve a 16:00 UTC; NRT run 46952780695 |
 | KMZ de píxeles (pedido de Nicolás) | **terminado y en vivo**: botones «KMZ de esta pasada» y «KMZ del período» en el mapa de cada volcán | #1175 (v1.143); `frontend/kmz_pixeles.js`; 15 pruebas; Pages en vivo: pasada de 5 polígonos = record, período 210 carpetas / 2.018 polígonos, zip y CRC bien |
-| Arreglo de `store.py` (R8FU-101 y 114) | **mergeado** con A45 (tag `pre-s209-store-r8fu101`, sí de Nicolás «Sí, aplícalo») | #1177 (v1.144); 24 pruebas, 7 de 7 mutaciones mueren; 497 verdes en las 36 rutas de `append_record` |
+| Arreglo de `store.py` (R8FU-101 y 114) | **mergeado** con A45 (tag `pre-s209-store-r8fu101`, sí de Nicolás) | #1177 (v1.144); 24 pruebas, 7 de 7 mutaciones mueren; 497 verdes en las 36 rutas de `append_record` |
 | Ronda 8 de Codex | cierre + verificador terminados; **acta en borrador** | PR #1176; `D:\codex-vrp\_salida\ronda8\cierre_verificacion\VEREDICTO.md`; ninguna g3 en pie |
 | Ronda 9 de Codex (frente W: pasadas perdidas en silencio) | ciego, confrontación y verificador terminados; **acta en borrador** (mismo PR #1176) | `D:\codex-vrp\_salida\ronda9\fw_r9_verificacion\VEREDICTO.md`; ninguna alerta de MIROVA perdida hoy; R9FW-102 g3 |
 | #1178 (R9FW-110) | uno.sh corriendo al cerrar | prueba que fija el umbral del sol del filtro de noche |

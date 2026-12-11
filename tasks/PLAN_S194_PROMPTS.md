@@ -8,7 +8,7 @@ y qué se lanza ya.
 
 | Prompt | Ya lo hacemos con | Qué agregamos | Regla de uso |
 |---|---|---|---|
-| **Socio que pregunta primero** | skill de brainstorming (una pregunta a la vez), `/retomar` | comando `/socio`: antes de diseñar, las 3 preguntas que más cambian el resultado, cada una con opciones y recomendación | sólo en pedidos abiertos de Nicolás (como «seleccionar áreas»); en el loop no se pregunta cada paso (memoria `feedback_s168_loop_no_preguntar`) |
+| **Socio que pregunta primero** | skill de brainstorming (una pregunta a la vez), `/retomar` | comando `/socio`: antes de diseñar, las 3 preguntas que más cambian el resultado, cada una con opciones y recomendación | sólo en pedidos abiertos de Nicolás (como el de seleccionar áreas); en el loop no se pregunta cada paso (memoria `feedback_s168_loop_no_preguntar`) |
 | **Crítico despiadado** | verificador con contexto limpio, auditoría Codex, pre-registros, `devils-advocate` | comando `/critico`: **hasta** 5 debilidades, cada una con evidencia citable o marcada SOSPECHA; nunca rellenar para llegar a 5 | antes de llevarle a Nicolás un diseño o una decisión científica; nunca como sustituto del verificador limpio |
 | **Ingeniería inversa** | plan S190 §7 (del veredicto hacia atrás) | aplicarlo a la meta grande, que no tiene camino escrito: **«OVDAS usa VRP Chile en lugar de mirovaweb.it»** | una vez, como documento vivo; se revisa en cada auditoría integral (A51) |
 

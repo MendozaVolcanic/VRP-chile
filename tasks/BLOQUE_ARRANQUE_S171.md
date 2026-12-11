@@ -45,7 +45,7 @@ Proyecto (a `docs/META_RULES_S80.md` en la próxima revisión; memoria `feedback
 Regla general del workspace:
 - **El verificador limpio encontró algo en 6 de 7 revisiones de S170** (sólo la del humo salió limpia). Vale su costo
   aun con la cuota alta; acotarlo a una pregunta y un modelo distinto del autor lo hace barato (~2 % del plan cada uno).
-- **Al ir a dormir, Nicolás autoriza por adelantado con condiciones** («si X y un verificador lo confirma, despacha»).
+- **Nicolás puede autorizar por adelantado con condiciones** (si X y un verificador lo confirma, se despacha).
   Funcionó: t1 a t3 corrieron de noche sin preguntar.
 
 ## d. Problemas abiertos e hipótesis

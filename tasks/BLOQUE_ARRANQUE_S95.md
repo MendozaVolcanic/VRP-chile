@@ -56,7 +56,7 @@ Elegir la variante (D1/D2/D3 — ver design doc §3-4) que cumpla: Láscar 0.9-1
 
 ## §1.5 — AUDITORÍA de errores similares (PRIORITARIO, antes de cerrar el reproc)
 
-Pedido de Nicolás (cierre S94): los gaps que descubrimos suelen ser **sistémicos**.
+Pedido de Nicolás (cierre S94): revisar si los gaps que descubrimos son **sistémicos**.
 Auditar errores del mismo patrón Y el impacto más amplio de los que ya encontramos.
 **Hacer ANTES de dar el reproc por bueno** — puede cambiar el alcance.
 

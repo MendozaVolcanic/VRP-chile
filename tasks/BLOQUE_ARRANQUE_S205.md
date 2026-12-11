@@ -35,7 +35,7 @@
 | 4 | Laboratorio NO CUMPLE: ¿segundo intento? | ninguno / pre-registro nuevo (primero arreglar el cargador de la vara, R6FN-102) / mirar Planchón-Peteroa aparte | Ninguno por ahora; PP como pregunta abierta del experimental |
 | 5 | Heredadas | #813 (VIIRS de día), NODD (no), P0 parte 4, traza `nrt_reemplazado`, clave FIRMS, PAT en settings.json | las de los bloques S201 a S204 |
 
-**Ya decidido en S204 (no volver a preguntar):** «Sí, lánzala» (ronda 6, ~23:35 UTC del 27-nov). Pedidos de Nicolás del
+**Ya decidido en S204 (no volver a preguntar):** lanzar la ronda 6 (~23:35 UTC del 27-nov). Pedidos de Nicolás del
 28-nov recibidos vía S203: ícono del cráter (hecho, #1150) y resumen por sensor (respondido en el chat de S204, con
 números de `D:\vrp-trabajo\temporales\s204\salida_resumen_por_sensor.txt`).
 

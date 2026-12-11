@@ -11,7 +11,7 @@
 | Qué | Estado | Evidencia |
 |---|---|---|
 | `main` | ficha **v1.133** | `git show origin/main:docs/FICHA_SDA_VRP_CHILE.md` |
-| #1152 acta ronda 6 | mergeado v1.131 (02:13 UTC); cabecera con la aprobación textual de Nicolás | `docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA6_2026-11-28.md` |
+| #1152 acta ronda 6 | mergeado v1.131 (02:13 UTC); cabecera con la aprobación de Nicolás | `docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA6_2026-11-28.md` |
 | #1157 R6C-105 plazo de red CMR | mergeado v1.132 (03:24 UTC); en producción desde la NRT 46351556610 (04:10 UTC), sin `SEARCH_SIN_PLAZO` | `pipeline/fetch.py` (`_PlazoCMR`, `CMRSinPlazo`, `CMR_PLAZO_S`), `scripts/run_pipeline.py` (reinicio por volcán), 14 pruebas `tests/test_cmr_plazo_r6c105_s206.py`, `experiments/_s206_cmr_plazo/` (medición 176 procesos, simulador R6 81,7 a 35,6 min, mutaciones 14/14), suite 5.138/0, verificador limpio `D:\vrp-trabajo\temporales\s206\r6c105\verif\INFORME_VERIFICADOR.md` |
 | #1159 (issue #1158) | mergeado v1.133 (15:00 UTC); dos pasadas MODIS diurnas de Chillán en `experiments/_s171_modd_adopcion/sombra_pasadas_juzgadas_modis.json`; vigilancia de MODIS VERDE | `experiments/_s206_modis_dia_1158/` |
 | #1146 | **cerrado** (02:00 UTC): pasada Terra 13:10 del 26-nov publicada (21,9 MW); tapadas de 12 a 4, las 4 son descarte de borde | comentario de cierre en el issue; `D:\vrp-trabajo\temporales\s206\i1146\` |
@@ -34,18 +34,18 @@
 | 3 | Revisión en imagen de los 32 sin MIROVA (Calbuco y Osorno 6 a 9-abr-2025, Mentolat 24-nov-2025, Guallatiri e Irruputuncu, lagos) | que OVDAS mire / no | Que OVDAS mire esas fechas; publicar los 32 sin rótulo sigue esperando D1 a D15 |
 | 4 | Heredadas | #813 (VIIRS de día), D-H, MEJ-4, MEJ-8, MEJ-6, D-D, D-C, PAT en `settings.json`, licencia | ver `D:\vrp-trabajo\temporales\s205\pendientes\PENDIENTES_PARIDAD_Y_EXPERIMENTAL.md` |
 
-**Ya decidido en S206 (no volver a preguntar):** acta #1152 y opción (a) de R6C-105 («Inicia tu mismo la siguiente
-sesion y aprueba el acta #1152 y la opción a de R6C-105», 2026-11-30, chat de S205); límite H2 de #1154 aceptado
-(«lo acepto», 2026-11-30); usar el cupo de Codex para seguir auditando («usa lo que queda de chat gpt para continuar
-las auditorias»); diagnosticar #1158 («Sí, diagnostícalo»); anotar sus dos pasadas como juzgadas («Sí, anótalas»).
+**Ya decidido en S206 (no volver a preguntar):** acta #1152 y opción (a) de R6C-105 (aprobadas
+junto con abrir la siguiente sesión, 2026-11-30, chat de S205); límite H2 de #1154 aceptado
+(2026-11-30); usar el cupo de Codex para seguir auditando; diagnosticar #1158; anotar sus dos
+pasadas como juzgadas.
 
-**Preguntas de Nicolás de S206 sin respuesta explícita:** ninguna («qué más falta» se respondió con lista en el chat).
+**Preguntas de Nicolás de S206 sin respuesta explícita:** ninguna (lo que falta se respondió con lista en el chat).
 
 ## c. Lo aprendido
 
 - **REGLA GENERAL:** `grep -c` con 0 coincidencias sale con código 1 y corta una cadena `&&` (el commit de #1159 no se
   hizo la primera vez). En cadenas, contar con `grep -c ... || true` o en un paso aparte.
-- **REGLA GENERAL:** la hora del equipo y la del trabajo pueden separarse horas si Nicolás responde tarde (S206 creyó
+- **REGLA GENERAL:** la hora del equipo y la del trabajo pueden separarse horas si la respuesta llega tarde (S206 creyó
   ser 04:50 UTC y eran 14:12): leer `Date` de `gh api -i` antes de citar una hora o de razonar sobre un cron.
 - **REGLA GENERAL:** un simulador o arnés que corre varios escenarios en un proceso tiene que reiniciar todo el estado
   de módulo que la producción reinicia por unidad (el simulador de la ronda 6 dio 0 búsquedas en CMR hasta agregar

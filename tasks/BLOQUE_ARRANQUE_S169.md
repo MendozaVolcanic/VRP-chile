@@ -17,9 +17,9 @@
 
 | qué | estado | evidencia |
 |---|---|---|
-| Sombra del código MIROVA | **ENCENDIDA**: #926 mergeado (squash `c42ee0eb7`, frase «Sí, mergea #926», `--match-head-commit f48fcbe7c`, CI `pytest` verde); cron diario 15:00 UTC, workflow `active` | tag `pre-s168-encender-sombra` (`ba3788279`); `gh api .../workflows/sombra-codigo-mirova.yml` |
+| Sombra del código MIROVA | **ENCENDIDA**: #926 mergeado (squash `c42ee0eb7`, orden de merge de Nicolás, `--match-head-commit f48fcbe7c`, CI `pytest` verde); cron diario 15:00 UTC, workflow `active` | tag `pre-s168-encender-sombra` (`ba3788279`); `gh api .../workflows/sombra-codigo-mirova.yml` |
 | Despacho `medir=true` de la sombra | leído: 77 de 77 records de la vía, 0 errores; MODIS 1 de 17 con calor (Aqua 26-oct, 0,184 MW, la misma pasada que la alerta de MIROVA de 0,29 MW según el verificador), VIIRS 750 0 de 32 (MIROVA 0), VIIRS 375 28 con el log ciego; job 907 s (8 días) | run 40945613044; `experiments/_s168/sombra_run_40945613044/` (`INFORME.md`, `VERIFICADOR.md`: CONFIRMADO CON RESERVAS) |
-| MOD-D fase 4 | **SELLADO**: tag `s168-modd-f4-sellado` en `3768e9431`; VS-02 aceptado por Nicolás («Sí, acéptala») | `ls-remote`; `experiments/_s168/modd_f4_verificador/INFORME.md` en la rama de MOD-D |
+| MOD-D fase 4 | **SELLADO**: tag `s168-modd-f4-sellado` en `3768e9431`; VS-02 aceptado por Nicolás | `ls-remote`; `experiments/_s168/modd_f4_verificador/INFORME.md` en la rama de MOD-D |
 | Candado del §11 de MOD-D | en curso, sin tag | sesión `local_5b198297` |
 | V375-E | cuerpo y adenda 3 sellados (`s168-v375e-cuerpo-sellado`, `444d5d888`); **lectura lejana hecha, sin verificar**: posición ELEGIDO CERCANO, M MEJORA en los tres brazos, §5.3 SIN SUSTRATO, §5.4 retrospectiva cercano CUMPLE (falta la sombra), PAQUETE CUMPLE (falta la sombra) | `7a548be11`, `experiments/_s168/v375e_lectura_lejana/lectura_salida.txt` (exit=0, 19:57 a 20:56 UTC) |
 | V750-A / V750-B | medidor corriendo; V750-B se despacha el 2026-11-03 con la adenda 3 sellada | PID 1324; bloque S168 |

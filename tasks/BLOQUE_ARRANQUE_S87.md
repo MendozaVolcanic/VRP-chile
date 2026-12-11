@@ -27,7 +27,7 @@ cat tasks/BLOQUE_ARRANQUE_S87.md
 - **0%** geotermal/lacustre no-volcánico (frontend ya las filtra desde S33).
 - **4.6%** artefactos reales (Tupungatito ring glaciar + PCC cirrus alto).
 
-**El proyecto NO es sub-óptimo — está haciendo trabajo distinto + ampliado respecto a MIROVA NRT.** Intuición de Nicolás S86 confirmada empíricamente.
+**El proyecto NO es sub-óptimo — está haciendo trabajo distinto + ampliado respecto a MIROVA NRT.** Hipótesis de Nicolás (S86) confirmada empíricamente.
 
 ### Hipótesis refutadas con datos (eliminación espacio de búsqueda)
 

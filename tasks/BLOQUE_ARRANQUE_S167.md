@@ -14,7 +14,7 @@
 | qué | estado | evidencia |
 |---|---|---|
 | #920, #921 y #922 no cambian records | **COMPROBADO en los tres sensores** | NRT: 12 records MODIS reescritos con el código nuevo, mismos campos, 0 con la vía (`experiments/_s166/nrt_campos_s166.py`). Bit a bit run 40683093630: VERDE en VIIRS 375 y 750, 44 records por lado, con control ROJO y detecciones reales (`experiments/_s166/bitabit_40683093630/`) |
-| #923 (probe del bit a bit) | **mergeado** `34de58c29` | frase de Nicolás «Apruebo los dos», `--match-head-commit 79d93cace` |
+| #923 (probe del bit a bit) | **mergeado** `34de58c29` | aprobado por Nicolás (junto con #924), `--match-head-commit 79d93cace` |
 | #924 (audit: referencia sospechosa aparte, pérdida aceptada de PCC V750 10-10) | **mergeado** `ba61c330f` | mismo; suite 2738 passed, CI verde. El punto 2 («mismo objeto») salió del PR |
 | A/B diurno sobre K (D-10) | W1 a W5 **parejas**; **W6 corriendo** (40681454167) | W4: 2.266 por brazo; W5: 2.386 por brazo; 0 faltan y 0 sobran (vueltas 6 y 17) |
 | V750-B | sellado; **adenda 2 SELLADA** en `739edff39`, anexada en `609fa1c88`, tag `s162-v750b-adenda2-sellada` | batería 40 de 40 y mutaciones 33 de 33 en árbol propio de S166 (vuelta 2) |
@@ -58,8 +58,8 @@ Regla general del workspace:
   `git status --porcelain --ignored`.
 - **Una sesión de la app cae con «401 OAuth access token has expired» después de muchas horas.** Sus procesos de fondo
   siguen; un SendMessage no la despierta; vuelve cuando el usuario le escribe en la app.
-- **El clasificador acepta el merge cuando la aprobación nombra el merge** («Apruebo los dos» respondiendo a la pregunta
-  que traía los dos sha), y lo niega con una aprobación genérica («continúa con todo lo que recomiendes»). Siempre con
+- **El clasificador acepta el merge cuando la aprobación nombra el merge** (una aprobación de los dos PR respondiendo a la pregunta
+  que traía los dos sha), y lo niega con una aprobación genérica (seguir con todo lo recomendado). Siempre con
   `--match-head-commit`.
 - **Crear una rama desde `main` sin cambiar de rama**: `GIT_INDEX_FILE=<tmp> git read-tree origin/main`, `git
   update-index --add --cacheinfo`, `git write-tree`, `git commit-tree`, `git push origin <sha>:refs/heads/<rama>`.

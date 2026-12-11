@@ -33,11 +33,11 @@
 | 2 | Arreglos menores verificados g2 de la ronda 5 (R5FB-101 historia de los 32 fuera del tablero; R5FCD-101 pareo a 120 s; R5FB-105 CSV sin motivo de escena vacía; R5C-V201 camino inverso VIIRS 375) | PR por cada uno / registrar como seguimiento | Registrar en el acta; R5FB-101 como tarea propia si se van a publicar los 34 |
 | 3 | Heredadas del bloque S201 §b (P0 parte 4, traza `nrt_reemplazado`, clave FIRMS, rotar el PAT de GitHub en `settings.json`) | | las del bloque S201 |
 
-**Ya decidido en S201 (no volver a preguntar):** rescate de t2 de marzo («Sí, acepta el rescate», 2026-11-26 ~00:50
-UTC); arreglo de R5C-101 con la opción (a) («Sí, re-séllalo así», ~03:50 UTC), respuesta a «¿Re-sello el evaluador
+**Ya decidido en S201 (no volver a preguntar):** rescate de t2 de marzo (aceptado, 2026-11-26 ~00:50
+UTC); arreglo de R5C-101 con la opción (a) (aprobado, ~03:50 UTC), respuesta a «¿Re-sello el evaluador
 excluyendo de todos los brazos la escena inválida, con frenos?».
 
-**Preguntas de Nicolás de S201 sin respuesta explícita:** ninguna (Tupungatito, «cómo vamos», espacio y auditoría
+**Preguntas de Nicolás de S201 sin respuesta explícita:** ninguna (Tupungatito, avance, espacio y auditoría
 de Codex respondidas en texto).
 
 ## c. Lo aprendido
@@ -95,7 +95,7 @@ Nicolás autorizó seguir sin preguntar cada paso, hasta 900 mil tokens por sesi
 2. Lee tasks/BLOQUE_ARRANQUE_S202.md (rama loop/activo), la entrada S201 de tasks/LOOP_OBJETIVOS.md §6 y
    D:\codex-vrp\_salida\ronda5\RESUMEN_R5_PARA_NICOLAS.md (sección «Cierre en una pantalla»).
 3. Trabajo, en orden:
-   a. RE-SELLO R5C-101, aprobado por Nicolás («Sí, re-séllalo así», 2026-11-26): en experiments/_s196_lab_piso/evaluar.py
+   a. RE-SELLO R5C-101, aprobado por Nicolás (2026-11-26): en experiments/_s196_lab_piso/evaluar.py
       calibrar, antes de contar: toda escena (volcán, sensor, datetime_utc) inválida (diag_codigo_mirova.motivo_vacio,
       la misma regla de scripts/banco_paridad.py::es_escena_invalida) en ALGUNO de los nueve brazos se excluye de los
       nueve brazos Y de producción, y la salida la declara y la cuenta. Dos frenos sellados que dan INVALIDO: (1) alguna

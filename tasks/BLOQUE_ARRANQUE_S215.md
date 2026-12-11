@@ -3,7 +3,7 @@
 > El bloque anterior (S214, escrito por S213) queda como histórico en `tasks/BLOQUE_ARRANQUE_S214.md`. Detalle de S214
 > en la bitácora `tasks/LOOP_OBJETIVOS.md` §6 (entrada S214, arriba) y en la nota viva
 > `D:\vrp-trabajo\temporales\s214\s214_nota_viva.md` (todo lo hecho, hora por hora, con cabezas de PR).
-> S214 cerró por pedido de Nicolás («inicia tú misma la siguiente sesión, que no esté anidada, y continúa con todo»),
+> S214 cerró por pedido de Nicolás (abrir la siguiente sesión desde ésta, no anidada, y seguir con todo),
 > tras dos reinicios del proceso. **El estado se fijó con trabajo en curso: ver la fila «A MEDIAS» de §a.**
 
 ## a. Todo en una pantalla
@@ -14,7 +14,7 @@
 | Celular (#1198, #1199, #1200) | **mergeados** v1.163 a v1.165; mirados en el sitio publicado a 375 px (sin desborde, hojas cargadas; comparación 6,2 pantallas) | nota viva 22:37, 22:53, 23:13 UTC |
 | Cola de la auditoría S213 §6 | **mergeados**: #1202 E-703 (prueba que mata «NRT sobre NRT»), #1205 VC-04 (token con exp en ms), #1208 C-507 (versiones fijas, `constraints-produccion.txt`), #1204 F-801 (vigilancia de los 42 por pasada y sensor), #1206 VC-03 (`sin_pasada_nocturna` en cobertura), #1209 C-508 (monitor del disparador externo, minuto 10 a 14 de 01 a 12 UTC), #1203 A-303 («Sin anomalía» en vez de «Sin datos»), #1207 F-805 (cobertura de los 42, workflow nuevo `cobertura-sombra-34.yml`), #1210 A-309 y G-910 (diario igual al tablero, potencia negativa a 0), #1211 documentos (D27, D23, D20, D24, actas r8 y r9, ficha, A119, E-701) | cada uno con verificador limpio Sonnet effort high explícito y sus cambios hechos; veredictos en `D:\vrp-trabajo\temporales\s214-*\verif_*\VEREDICTO.md` |
 | #1208 en producción | **confirmado**: NRT 47727252699 (01:10 UTC) instaló con `-c constraints-produccion.txt` en los 11 jobs, verde | `gh run view 47727252699 --log` |
-| Acta S213 (16 decisiones) | **APROBADA por Nicolás** el 2026-12-07 («Sí, apruébala») | `docs/ACTA_AUDITORIA_S213_2026-12-06.md` en loop/activo cacd3657b |
+| Acta S213 (16 decisiones) | **APROBADA por Nicolás** el 2026-12-07 | `docs/ACTA_AUDITORIA_S213_2026-12-06.md` en loop/activo cacd3657b |
 | Decisión 2 (Chillán MODIS diurno) | **cerrada**: las 3 caen en el test contextual del pase 1 (cociente 0,972 / 0,913 / 0,883 bajo μ + 15σ); sin diferencia con el .m ni la Tabla 1; no tocar `pipeline/` | #1212 mergeado v1.176; `experiments/_s214_chillan_dia/INFORME.md`; verificador APROBAR CON CAMBIOS, hechos |
 | Decisión 6 (lado del cráter) | **medida**: 35 pasadas cambian en la historia con el centro X0,Y0 (37 con `mirova_center_*`), 1 en 30 días; contra la tabla de MIROVA el centro coincide 8 de 8 (X0,Y0) y el vent 0 de 8. **Espera a Nicolás** (A45) | #1213 mergeado v1.177; `experiments/_s214_acta6/INFORME.md` |
 | Decisión 10 | **hecha**: #1214 mergeado v1.178; secretos `EARTHDATA_USERNAME` y `EARTHDATA_PASSWORD` **borrados** de GitHub (queda `EARTHDATA_TOKEN`) | `gh secret list` |

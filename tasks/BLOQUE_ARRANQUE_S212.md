@@ -37,8 +37,8 @@
 **Ya decidido en S211 (no volver a preguntar):** los 2 casos publicados de R8FU-103 se dejan y se declaran; los 87
 volcanes van por etapas, unos 10 primero; no habrá VRP por píxel en el record.
 
-**Preguntas de Nicolás sin respuesta explícita:** ninguna («veamos cómo mejorar el tiempo de llegada» y «qué queda
-pendiente» se respondieron con la tabla de latencia, los cambios y la lista).
+**Preguntas de Nicolás sin respuesta explícita:** ninguna (los pedidos de mejorar el tiempo de llegada y de listar lo
+pendiente se respondieron con la tabla de latencia, los cambios y la lista).
 
 ## c. Lo aprendido (memoria: `feedback_s211_lecciones.md`)
 

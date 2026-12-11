@@ -26,8 +26,8 @@ contradicciones cross-source → pausar features y consolidar.
 - **#1 FICHA SDA** → v1.0 — 2026-06-22 (`docs/FICHA_SDA_VRP_CHILE.md`, publicable al día).
 - **#3 GAP #A** — RESUELTO como **MISLABEL** (no era gap): el flag `ENABLE_TEST1_K1_RETIRE_FROM_HOT_MASK`
   controla el REPORTE (OFF=fiel, paper §298-300 + Eq.6), no el pool μ/σ. **No reabrir, no A/B.**
-- **#5 inner_radius PCC 20→10** — RECHAZADO (MISSION anti-patrón + A18/A45 + A72). Decisión Nicolás
-  "no tocar". Ver `tasks/backlog_s115.md`.
+- **#5 inner_radius PCC 20→10** — RECHAZADO (MISSION anti-patrón + A18/A45 + A72). Decisión Nicolás:
+  no tocarlo. Ver `tasks/backlog_s115.md`.
 
 ## 🚫 NO reabrir (cerrado S114, anti-A8)
 - **far→summit MODIS / sobre-detección difusa A69 (D11 cara-MODIS)**: irreducible a 1 km (A82).
@@ -38,7 +38,7 @@ contradicciones cross-source → pausar features y consolidar.
    `process_modis.py`, `process_viirs.py`, `process_viirs_mod.py`, `store.py` NO tienen cabecera FICHA
    (solo `anchor.py` + `vrp_regimes.py`). Solo comentarios, pero toca pipeline → **A45** (tag + OK).
    Detalle: `tasks/backlog_s115.md`.
-2. **#5 alternativa display PCC** (solo si Nicolás lo pide; eligió "no tocar" en S115): render
+2. **#5 alternativa display PCC** (solo si Nicolás lo pide; eligió no tocarlo en S115): render
    `geo_class="extension"` (naranja, frontend, hoy NO aplicado a PCC) para la cola del lacolito en vez
    de summit-rojo. Frontend puro (MISSION pregunta 3). No es prioridad.
 3. **Backfill histórico VIIRS375+V750** (NRT llena forward; de AUDIT_S112).

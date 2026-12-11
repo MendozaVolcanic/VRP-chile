@@ -19,9 +19,9 @@
 | #1126 (R4FEF-109/106: un JSON roto afecta sólo a su volcán; cobertura se relee cada 5 min) | en main v1.103, **verificado en Pages** (43 tarjetas, sin errores) | PR del agente de S199, verificado por S200 |
 | #1127 P0(3) enmascaramiento | en main v1.104: nulo en el flanco en VIIRS 750 | `experiments/_s200_p0_3/INFORME.md` |
 | #1128 (R4FEF-107 segunda mitad, R4C-106: miniaturas se releen cada 5 min) | en main v1.105, Pages sirve el `miniaturas.js` nuevo | |
-| #1129 re-sello del evaluador del piso (decisión de Nicolás «Sí, re-sella») | en main v1.106 | `experiments/_s196_lab_piso/PREREGISTRO.md` §5b |
+| #1129 re-sello del evaluador del piso (decisión de Nicolás) | en main v1.106 | `experiments/_s196_lab_piso/PREREGISTRO.md` §5b |
 | #1130 tres correcciones tras el verificador limpio de #1129 | en main v1.107 | `D:\vrp-trabajo\temporales\s200\verif_1129\VEREDICTO.md` |
-| #1131 acta de cierre de la ronda 4 (Nicolás «Sí, apruebo», 17:14 UTC) | en main v1.108 | `docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA4_2026-11-25.md` |
+| #1131 acta de cierre de la ronda 4 (aprobada por Nicolás, 17:14 UTC) | en main v1.108 | `docs/ACTA_CIERRE_AUDITORIA_CODEX_RONDA4_2026-11-25.md` |
 | #1132 fin del barrido sellado en 2026-11-23 (R4FD-107) | en main v1.109; sello del evaluador `d17a68a2...` = pre-registro | |
 | Codex ronda 4 | **TERMINADA** (cierre 14 de 14 confirmado; 402 filas) | `D:\codex-vrp\_salida\ronda4\RESUMEN_R4_PARA_NICOLAS.md` |
 | Codex ronda 5 | consulta hecha; ventana 1 corriendo (A re-sello; C+D guardias y auditoría semanal) | `D:\codex-vrp\_salida\ronda5\_consulta\OPINION_RONDA5.md` |
@@ -42,7 +42,7 @@
 | 4 | Rotar el PAT de GitHub que sigue en `C:\Users\nmend\.claude\settings.json` | rotar y pasar a variable de entorno | Rotarlo |
 | 5 | Heredadas del bloque S200 §b.2 y §b.3 (R3F3-104; `Temp-1` a `Temp-228`) | | las del bloque S200 |
 
-**Pregunta de Nicolás llegada DESPUÉS del cierre de S200 (vía S195, 2026-11-25 ~18:50 UTC), SIN RESPONDER:** en el mapa
+**Pedido de Nicolás llegado DESPUÉS del cierre de S200 (vía S195, 2026-11-25 ~18:50 UTC), SIN RESPONDER:** explicar por qué en el mapa
 de Tupungatito del tablero (`?volcano=Tupungatito`, `#hotspot-map`, últimos 30 días al 2026-11-22, zoom 14, centro
 -33.388, -69.828) los puntos de detección forman una línea horizontal perfecta. ¿Es una fila de celdas de la grilla de
 MIROVA (normal, el dibujo es por celda) o un artefacto real del detector? Hipótesis, todas SOSPECHA: (a) alertados en
@@ -51,8 +51,8 @@ borde de caja; (c) geolocalización o dibujo del marcador. Captura: `D:\vrp-trab
 collage (panel arriba a la derecha): `C:\Users\nmend\OneDrive\Escritorio\claude\Volcanologia\congreso geologico 2026\3_MATERIAL\difusion_instagram\AT8-7_VRP-Chile_imagen1_mapas.png`.
 Responderle a Nicolás directo; va a un material de difusión del congreso, así que conviene antes de publicarlo.
 
-**Preguntas de Nicolás de S200 sin respuesta explícita:** ninguna. «¿Cómo va el plan por sensor y el experimental?
-¿Se reprocesaron el resto de los volcanes?» se contestó con datos (guardias, barrido, `data/historia_34/`).
+**Preguntas de Nicolás de S200 sin respuesta explícita:** ninguna. La consulta por el plan por sensor, el experimental
+y el reproceso del resto de los volcanes se contestó con datos (guardias, barrido, `data/historia_34/`).
 
 ## c. Lo aprendido
 
@@ -96,7 +96,7 @@ Responderle a Nicolás directo; va a un material de difusión del congreso, así
 ```
 Retomas VRP Chile como sesión dueña del loop (S201). Español de Chile, sin guiones largos, rutas absolutas.
 Si te abrió otra sesión, mcp__ccd_session_mgmt__detach_session("self"). S200 cerró y no trabaja más.
-Nicolás (2026-11-25 ~18:30 UTC): «sigue con el loop, con las auditorías de codex, y todo lo que falte».
+Pedido de Nicolás (2026-11-25 ~18:30 UTC): seguir con el loop, las auditorías de Codex y todo lo que falte.
 Autorizó antes seguir sin preguntar cada paso, hasta 900 mil tokens por sesión.
 
 1. Verifica antes de creer: git fetch --prune; ficha de main (esperado v1.109 o más); gh pr list; gh issue list
@@ -109,7 +109,7 @@ Autorizó antes seguir sin preguntar cada paso, hasta 900 mil tokens por sesión
 2. Lee tasks/BLOQUE_ARRANQUE_S201.md (rama loop/activo) y la entrada S200 de tasks/LOOP_OBJETIVOS.md §6. Para Codex:
    D:\codex-vrp\_salida\ronda5\_consulta\OPINION_RONDA5.md y la maquinaria D:\vrp-trabajo\temporales\s200_r5\.
 3. Trabajo, en orden:
-   0. Primero la pregunta de Nicolás sobre la línea horizontal del mapa de Tupungatito (bloque §b): medir con los
+   0. Primero el pedido de Nicolás sobre la línea horizontal del mapa de Tupungatito (bloque §b): medir con los
       records de data/mirova_equivalent/Tupungatito.json (anomaly_pixels, fila y col de la grilla, sensor) si los
       puntos caen en una sola fila de la grilla y por qué, y responderle directo antes de que use el collage.
    a. Ronda 5: al terminar cada frente (fa_r5, fcd_r5), verificador Claude de contexto limpio (plantilla

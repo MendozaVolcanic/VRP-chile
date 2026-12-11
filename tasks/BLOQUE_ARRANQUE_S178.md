@@ -9,7 +9,7 @@
 >
 > El bloque anterior sigue entero en `tasks/BLOQUE_ARRANQUE_S177.md`. Se cierra porque el contexto pasó el límite.
 >
-> **Pedido de Nicolás para S178: empezar pronto a publicar VIIRS con la vía «código MIROVA».** Eligió «Retro primero»
+> **Pedido de Nicolás para S178: empezar pronto a publicar VIIRS con la vía «código MIROVA».** Eligió la retrospectiva primero
 > (2026-11-10 01:10 UTC): leer la retrospectiva y encender VIIRS si no pierde protegidas. La sección g es la lista de
 > lo que puede avanzar en paralelo.
 
@@ -28,7 +28,7 @@
 | #955 síntesis S175 | BORRADOR | falta el anexo con el audit del 11-09 |
 | Producción contra sombra, misma pasada, 11-03 a 11-09 | EXPLORATORIO, sin verificador | V375 K 0,485 / vía 0,993 (n 47); V750 K 0,428 / vía 1,000 (n 20); MODIS 0,998; 0 protegidas perdidas en los dos; negativos limpios V375 K 10 de 117 y vía 0, V750 K 4 de 168 y vía 0. `C:/Users/nmend/vrp-temporales/s177_cmr/magn_1109/m.py` |
 | Prueba ciega de Codex | PUNTUADA: 4 de 8, bajo el umbral 5 | `experiments/_s176_codex/PUNTUACION_PRUEBA_CIEGA.md` (sin commit, de la otra sesión); Codex local armado en `D:\codex-vrp`, sin lanzar |
-| **B1 (VIIRS 375) y B2 (VIIRS 750)** | **BORRADOR, CI verde, sin verificador** (escritos con el sí A45 de Nicolás del 2026-11-10, «Sí, escríbelos»; tag `pre-s178-b1-b2`) | #974 `claude/s177-b1-v375` punta `bbbe2068d`, 22 archivos; #975 `claude/s177-b2-v750` punta `9d3e63015`, 21 archivos; `pytest` y `bateria-v750a` en verde, CLEAN; suite local 2 fallas, las mismas de main (`test_guard_libro_de_pruebas_s146`). El segundo en entrar se rebasa (ficha y 8 pruebas compartidas chocan; los perfiles no). Pendiente fuera de alcance: paso de `nrt.yml` de la regla §5, comentarios «APAGADA» en `process_viirs.py` l. 18 y 761 y `process_viirs_mod.py` l. 498 (A45 propio), prueba en navegador, tiempo del NRT, vara MATLAB. Worktrees `D:/vrp-trabajo/worktrees/s177-b1` y `s177-b2` |
+| **B1 (VIIRS 375) y B2 (VIIRS 750)** | **BORRADOR, CI verde, sin verificador** (escritos con el sí A45 de Nicolás del 2026-11-10; tag `pre-s178-b1-b2`) | #974 `claude/s177-b1-v375` punta `bbbe2068d`, 22 archivos; #975 `claude/s177-b2-v750` punta `9d3e63015`, 21 archivos; `pytest` y `bateria-v750a` en verde, CLEAN; suite local 2 fallas, las mismas de main (`test_guard_libro_de_pruebas_s146`). El segundo en entrar se rebasa (ficha y 8 pruebas compartidas chocan; los perfiles no). Pendiente fuera de alcance: paso de `nrt.yml` de la regla §5, comentarios «APAGADA» en `process_viirs.py` l. 18 y 761 y `process_viirs_mod.py` l. 498 (A45 propio), prueba en navegador, tiempo del NRT, vara MATLAB. Worktrees `D:/vrp-trabajo/worktrees/s177-b1` y `s177-b2` |
 | `loop/activo` | `01ec1e33e`, igual al remoto | main va 178 commits adelante (casi todo datos del NRT; código: #970, #971, #972) |
 | Disco | C: 11 GB, D: 7,5 GB (01:18 UTC) | 6 worktrees retirados, tag `pre-s177-worktrees-cleanup`; `D:\Windows` viejo (22,6 GB) espera el sí de Nicolás en la otra sesión |
 
@@ -36,7 +36,7 @@
 
 | # | Pregunta | Opciones | Recomendación |
 |---|---|---|---|
-| 1 | ~~A45 para escribir B1 y B2~~ **CONTESTADA** 2026-11-10 («Sí, escríbelos»): escritos en #974 y #975 | | |
+| 1 | ~~A45 para escribir B1 y B2~~ **CONTESTADA** 2026-11-10 (sí): escritos en #974 y #975 | | |
 | 2 | Despachar los tramos de historia que faltan con la vía (unos 2.900 volcán-día: enero, abril a septiembre y desde el 17-oct de 2026, y Tupungatito antes del 23-feb-2026) | ahora / después del encendido | **Ahora**: el reemplazo de la historia es lo que quita el aviso de MODIS y lo que necesita VIIRS para publicar sin escalón; los artefactos de D2 vencen el 2026-12-09 |
 | 3 | Quitar el primer aviso del tablero (K desde el 15 feb 2025, antes C0) | quitar / dejar | **Quitar**: hay 0 records anteriores al 2025-02-15 en los 45 archivos; describe algo que no está. Tag y sí (A45, `frontend/`) |
 | 4 | Merge de #955 tras el anexo | frase | Sí |
@@ -74,7 +74,7 @@ Sólo Nicolás, sin decisión: rotar `EARTHDATA_TOKEN` antes del 2026-11-27; rot
 - Vista preliminar de los 34 publicada; por qué los 34 no van al tablero principal: sin referencia de MIROVA.
 - Prueba ciega de Codex: hecha y puntuada (4 de 8); no se repite.
 - Seis worktrees de PR mergeados retirados; no volver a inventariar C: y D: completos (ver `C:/Users/nmend/vrp-temporales/s177_cmr/clasificacion.txt`).
-- La pregunta «¿por qué seguimos con K?» ya está contestada con números (sección a); no rehacer el medidor salvo para extender la ventana.
+- La pregunta de por qué seguimos con K ya está contestada con números (sección a); no rehacer el medidor salvo para extender la ventana.
 
 ## g. Lo que puede avanzar EN PARALELO para publicar VIIRS con la vía
 

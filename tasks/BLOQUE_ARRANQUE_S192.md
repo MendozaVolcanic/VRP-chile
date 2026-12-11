@@ -42,7 +42,7 @@
 | 11 | D5, D13, D10/Compuerta B, D11 de los 34 (`tasks/DECISIONES_34_S187.md` §2) | ver documento | Las del documento |
 | 12 | Rotar el PAT de `C:\Users\nmend\.claude\settings.json` | | Sí (lo hace Nicolás) |
 
-Preguntas de Nicolás de S191 sin respuesta explícita: ninguna. «revisa como vamos... que falta... que falencias» se respondió en texto; «sigamos en paralelo, revisa worktrees, lanza sesiones, saca la S191 de bajo de la S190» se ejecutó (la limpieza sigue a medias en su sesión).
+Preguntas de Nicolás de S191 sin respuesta explícita: ninguna. El pedido de revisar el avance, lo que falta y las falencias se respondió en texto; el de seguir en paralelo, revisar worktrees, lanzar sesiones y sacar la S191 de bajo de la S190 se ejecutó (la limpieza sigue a medias en su sesión).
 
 ## c. Lo aprendido
 

@@ -8,7 +8,7 @@ Cerró por contexto (61 %). **La próxima sesión del loop es S186.** La bitáco
 **El estado se fijó con trabajo en curso:**
 - sesión «L1B: Tupungatito V750 y cola baja de Chillán V375» (`local_797fa5af`, worktree `D:\vrp-trabajo\wt_s185_l1b`,
   rama `claude/s185-l1b-probe`): sin `EARTHDATA_TOKEN` local, prepara un PR con un workflow de descarga
-  (`probe-s185-l1b.yml`) por decisión de Nicolás («descárgalo desde un workflow por mientras»); el despacho espera su
+  (`probe-s185-l1b.yml`) por decisión de Nicolás (descargarlo desde un workflow mientras tanto); el despacho espera su
   «mergea #N». Informe parcial en `D:\vrp-trabajo\temporales\s185_l1b\INFORME.md`;
 - sesión «Paper y mazos al día (S182 a S185)» (`local_fe610939`, worktree `D:\vrp-trabajo\worktrees\s185-paper`):
   números y `revisiones/REVISION_S185.md` del paper privado (sin tocar la prosa) y láminas en

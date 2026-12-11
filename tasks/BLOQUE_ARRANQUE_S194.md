@@ -35,11 +35,11 @@
 | 6 | Pendientes heredados | frente 6 de Codex, F1M-114, D15, D-10, D5/D13/D11 de los 34, FIRMS para detecciones lejanas de los 34, F3-110 («or» en MODIS) | ver `tasks/BLOQUE_ARRANQUE_S193.md` §b |
 | 7 | Rotar el PAT de `C:\Users\nmend\.claude\settings.json` (sigue ahí) | | Sí (Nicolás) |
 
-Preguntas de Nicolás de S193 sin respuesta explícita: ninguna. «¿cómo va el experimental?» se respondió (copia congelada del detector anterior, nada medido contra OVDAS; plan S190 aprobado; paso 1 lanzado).
+Preguntas de Nicolás de S193 sin respuesta explícita: ninguna. La consulta por el experimental se respondió (copia congelada del detector anterior, nada medido contra OVDAS; plan S190 aprobado; paso 1 lanzado).
 
 ## c. Lo aprendido
 
-- **REGLA DEL LOOP (Nicolás, S193, textual):** «no necesitas pedirme permiso para mergear, si es lo que recomiendas puedes hacerlo tu mismo, siempre podemos volver atras». La dueña del loop mergea sola lo que recomienda (CLEAN, CI verde, ficha al mergear, `--match-head-commit`) e informa. A45 para EMPEZAR un cambio y las decisiones científicas siguen siendo de Nicolás. Memoria `feedback_s193_merge_sin_pedir.md`. **Pendiente: llevarla al `CLAUDE.md` del proyecto** (regla «todo PR con mergea #N» y A39) en un PR de main.
+- **REGLA DEL LOOP (Nicolás, S193):** los merges que Claude recomienda no necesitan su permiso, porque siempre se puede volver atrás. La dueña del loop mergea sola lo que recomienda (CLEAN, CI verde, ficha al mergear, `--match-head-commit`) e informa. A45 para EMPEZAR un cambio y las decisiones científicas siguen siendo de Nicolás. Memoria `feedback_s193_merge_sin_pedir.md`. **Pendiente: llevarla al `CLAUDE.md` del proyecto** (regla «todo PR con mergea #N» y A39) en un PR de main.
 - **REGLA GENERAL (worktrees):** una sesión «done» sin archivar retiene su carpeta como cwd; `git worktree remove` vacía el contenido y falla en la carpeta. Archivar primero, quitar después. Cada sesión paralela crea ~1,7 GB en C:. Memoria `feedback_s182_worktrees_acumulados.md`.
 - **Proyecto:** `reproc-historia-via.yml` hace checkout del commit del despacho, no de la rama: cada run es homogéneo en código (la tanda 7 mezcla dos versiones por run, no por trozo).
 - **Proyecto:** las pruebas que fijan «nace vacío» o «nunca cambia desde el tag X» fallan cuando el cambio es a propósito; ajustarlas con marca A113 y una base nueva, no debilitarlas (#1078, #1085).

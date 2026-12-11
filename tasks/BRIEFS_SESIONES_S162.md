@@ -1,7 +1,7 @@
 # Briefs de las sesiones de relevo (S162, 2026-10-25)
 
-Preparados por la coordinadora S162 el 2026-10-25 a pedido de Nicolás («Revisa las sesiones y retoma en la que sea
-necesaria en nuevas sesiones»). No se abrieron porque la app sólo abre sesiones desde un mensaje escrito en el
+Preparados por la coordinadora S162 el 2026-10-25 a pedido de Nicolás (revisar las sesiones y retomar en sesiones
+nuevas las que haga falta). No se abrieron porque la app sólo abre sesiones desde un mensaje escrito en el
 computador (no desde el control remoto). Para abrirlas: pedirlo a la coordinadora desde el computador, o abrir una
 sesión nueva en este repo con el prompt de abajo.
 

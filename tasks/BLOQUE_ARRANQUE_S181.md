@@ -1,7 +1,7 @@
 # Bloque de arranque S181 (cierre de S180, 2026-11-12 04:42 UTC)
 
 S180 coordinó el loop desde la rama `loop/activo`. Cerró por contexto (lo habían compactado una vez) a pedido de Nicolás:
-«has lo que recomiendes en la siguiente sesion abrela tu mismo, que no sea hija de estas».
+hacer lo recomendado en la siguiente sesión, abierta por la que cierra y no anidada bajo éstas.
 
 **El estado se fijó con trabajo en curso.**
 - El reproceso de Tupungatito (`reproc-historia-via.yml`, run 43146587816) seguía `in_progress` a las 04:42 UTC. Lo
@@ -73,7 +73,7 @@ Va a la memoria del proyecto en `feedback_s180_lecciones.md`.
 - La vía queda fuera del Núcleo F5' (#988).
 - El tablero por sensor (#986) está terminado; su sesión no tiene pendientes.
 - La vigilancia ciega #989 quedó arreglada (#991), y #990 era el tramo del día incompleto, ya relanzado.
-- #968, #969, #915 y #936 se cerraron el 11-11 con «Sí, ciérralos». #975 quedó integrado dentro de #983.
+- #968, #969, #915 y #936 se cerraron el 11-11 con el sí de Nicolás. #975 quedó integrado dentro de #983.
 - La guardia K de VIIRS no hay que «esperar» para encender: la excepción ya se tomó. Sigue corriendo de noche, sin
   publicarse.
 

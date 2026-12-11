@@ -16,7 +16,7 @@
 | Token Earthdata | **rotado por Nicolás** 2026-11-23 23:35:59 UTC tras revocarlo él al generar el de Goes (NASA dio 401 desde 23:02:47 UTC); vence 2027-01-22 23:03 UTC; probablemente el MISMO token que el local de Goes | `nrt-healthcheck` run 45290346623; `C:\Users\nmend\OneDrive\Escritorio\claude\REGISTRO_CREDENCIALES.md` filas 1 y 2b |
 | #1106 Chaitén MODIS 2026-11-19 02:30 (MIROVA 1,07 MW) | **diagnosticado y aceptado**: borde doble (celda tibia una columna fuera de la caja sensible; con la caja en el cráter falla el ETI por 0,15 %); NO es el piso de D36; sin atribuir, probable transitorio o artefacto | #1107 (v1.86) `experiments/_s197_1106/INFORME.md` |
 | A/B caja MODIS cráter contra grilla (pedido de Nicolás) | **empate**: 0 de 330 pasadas cambian; 62/62 protegidas y 0/162 negativas en los dos brazos; el brazo actúa (diagnóstico distinto en 15/16 PCC, 14/15 Tupungatito) | #1108 (v1.87) `experiments/_s197_caja_modis/INFORME.md` |
-| Chaitén 2026-11-19 02:30 en `PERDIDAS_ACEPTADAS` | MERGED (Nicolás: «Sí, agrégala»); 279 pruebas de la auditoría verdes | #1109 (v1.88) `tests/test_auto_audit_perdida_chaiten_s197.py` |
+| Chaitén 2026-11-19 02:30 en `PERDIDAS_ACEPTADAS` | MERGED (aprobado por Nicolás); 279 pruebas de la auditoría verdes | #1109 (v1.88) `tests/test_auto_audit_perdida_chaiten_s197.py` |
 | Barrido del piso | marzo **completo y válido** en los 10 volcanes. Tanda 2b INVÁLIDA (15 trabajos caídos por el 401); tanda 2c VÁLIDA (control 927/927, donde no actúa 350/350 en 7 pisos; nuevas p300 a p150: Isluga 0 a 41, Tupungatito 9 a 48, PCC 0; sin pérdidas) | run 45291948142; `D:\vrp-trabajo\temporales\s196\barrido\salida_contar_piso_t2c.txt` |
 | Tanda 3 (abril, 10 + PCC) | **CORRIENDO**; 1 rojo Villarrica trozo 5 (causa sin mirar) | run 45308651250 |
 | Sombra de los 34 (#1099) | GitHub no lanzó la del 23-nov; despachada a mano: 32/32 verdes; Callaqui con 6 y 8 pasadas el 22 y 23-nov | run 45294237082 |
@@ -39,9 +39,9 @@
 | 4 | Independencia C1: quién del OVDAS fija el requisito de adopción | | conversarlo con la jefatura |
 | 5 | Heredadas: fondo nulo (mejora 1 de §12.11), R-W7 del A/B diurno, marcador del cráter, Laguna del Maule, rotar el PAT de `settings.json` | | las de §12.11 del programa por sensor |
 
-**Preguntas de Nicolás de S197 sin respuesta explícita:** ninguna. «¿Qué implica aceptar esa pérdida y por qué se
-generó?» se respondió en texto. «¿Cómo van el resto de las tareas por sensor, en el experimental y en la réplica
-exacta?» se respondió en el mensaje de cierre de S197 (resumen corto; el detalle por sensor está en §12.9 a §12.11 de
+**Preguntas de Nicolás de S197 sin respuesta explícita:** ninguna. La consulta sobre qué implica aceptar esa pérdida y por qué se
+generó se respondió en texto. La del avance de las tareas por sensor, en el experimental y en la réplica
+exacta se respondió en el mensaje de cierre de S197 (resumen corto; el detalle por sensor está en §12.9 a §12.11 de
 `docs/superpowers/specs/2026-10-24-programa-replica-por-sensor.md` y en `docs/PLAN_EXPERIMENTAL_MEJORAS_S196.md` §12).
 
 ## c. Lo aprendido

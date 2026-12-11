@@ -235,7 +235,7 @@ conjunto activo no vacío + vecindad 8, Coppola 2016a l.329-341) con FN medido s
 volcán y presentárselo a Nicolás; (3) si lo aprueba, montar los 4 perfiles con data_subdir
 aislado (patrón S24/S25) sobre la ventana del régimen nuevo.
 
-HILO PARALELO — el paper. Nicolás preguntó en S135 en qué quedó. Estado: un solo borrador,
+HILO PARALELO — el paper. Pedido de Nicolás (S135): el estado del paper. Estado: un solo borrador,
 docs/PAPER_VRP_CHILE_DRAFT_S72.md (475 líneas, esqueleto anotado, sin prosa salvo el abstract,
 que está marcado [UPDATE S119]); sin tocar desde S120 (2026-07-02, PR #479). Decisiones ya
 tomadas (§0): venue Volcanica (diamond OA, sin APC), scope clon + beyond-MIROVA, Coppola después,

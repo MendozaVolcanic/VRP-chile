@@ -31,14 +31,14 @@
 |---|---|---|---|
 | 1 | Laboratorio NO CUMPLE: ¿qué hacemos con la zona del cráter? | (a) aceptar NO CUMPLE: no llega a cron, se anota en `docs/BEYOND_MIROVA_EXTENSIONS.md` §12 (MEJ-5) con los números y el exceso mínimo detectable por volcán (lo que manda el pre-registro S194 §4); (b) pre-registro nuevo (segundo intento) con otra palanca; (c) mirar Planchón-Peteroa aparte | **(a)** ahora (es lo sellado, no admite re-correr con otro umbral); (c) como pregunta abierta para el experimental, sin decidir nada |
 | 2 | ¿El laboratorio queda encendido (#1144) aunque NO CUMPLE? | dejarlo (no corre, no publica) / revertir a zona apagada | Dejarlo: no corre ni publica; revertir sólo si se decide otra palanca |
-| 3 | Ronda 6 de Codex | sobre la cadena barrido, calibrar, evaluar y el respaldo LANCE / no por ahora | Sobre el respaldo LANCE (código de producción nuevo) y la evaluación NO CUMPLE; Nicolás dijo «sigue con lo que recomiendes» pero el lanzamiento no se hizo |
+| 3 | Ronda 6 de Codex | sobre la cadena barrido, calibrar, evaluar y el respaldo LANCE / no por ahora | Sobre el respaldo LANCE (código de producción nuevo) y la evaluación NO CUMPLE; Nicolás aprobó seguir con lo recomendado, pero el lanzamiento no se hizo |
 | 4 | Heredadas | #813 (VIIRS de día), NODD (no), P0 parte 4, traza `nrt_reemplazado`, clave FIRMS, PAT en settings.json | las de los bloques S201 a S203 |
 
-**Ya decidido en S203 (no volver a preguntar):** «sigue con lo que recomiendes» (2026-11-27 ~12:40 UTC) = sí al respaldo
-LANCE (decisión 2 del bloque S203) y sí a fijar el piso en el laboratorio; «continua con todo»; «cuando termine eso
-inicia tú misma la siguiente sesión y continúa con todo lo necesario» (~18:00 UTC).
+**Ya decidido en S203 (no volver a preguntar):** seguir con lo recomendado (2026-11-27 ~12:40 UTC) = sí al respaldo
+LANCE (decisión 2 del bloque S203) y sí a fijar el piso en el laboratorio; seguir con todo; al terminar, abrir la
+siguiente sesión desde ésta y seguir con todo lo necesario (~18:00 UTC).
 
-**Preguntas de Nicolás de S203 sin respuesta explícita:** ninguna («como vas?» respondida; la del apagón del PC
+**Preguntas de Nicolás de S203 sin respuesta explícita:** ninguna (la del avance, respondida; la del apagón del PC
 respondida: no fue la causa, el NRT corre en GitHub).
 
 ## c. Lo aprendido

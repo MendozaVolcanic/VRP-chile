@@ -3,7 +3,7 @@
 > El bloque anterior (S196, escrito por S195) queda como histórico en `tasks/BLOQUE_ARRANQUE_S196.md`. Detalle de S196
 > en la bitácora `tasks/LOOP_OBJETIVOS.md` §6 (entrada S196, arriba) y en la nota viva de la sesión
 > `C:\Users\nmend\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\side-session-notes\local_82fe0d09-30f3-4ac4-a70b-9a334fa376fe\s196_apertura.md`
-> (decisiones textuales de Nicolás, números y rutas de cada salida).
+> (decisiones de Nicolás, números y rutas de cada salida).
 > **Estado fijado CON TRABAJO EN VUELO:** corre la tanda 2b del barrido del piso (run 45280588605, Isluga, Tupungatito
 > y Cordón Caulle, marzo) y un vigilante en segundo plano de la auditoría semanal (inofensivo: sólo consulta). Ningún
 > merge ni subagente vivo. S196 cerró por el umbral de contexto del hook (406 mil tokens).
@@ -45,8 +45,8 @@
 | 5 | Mazos P2 a P8 y Q1 a Q5 | ver `...\congreso geologico 2026\2_PRESENTACIONES\ACTUALIZACION_S194.md` §4 y `ACTUALIZACION_S196.md` | |
 | 6 | Heredadas: Laguna del Maule, episodios OVDAS (D4), rotar el PAT de `settings.json` | | |
 
-**Preguntas de Nicolás de S196 sin respuesta explícita:** ninguna. Sus dos preguntas («qué tiene que hacer el NHI en
-este proyecto» y «cómo vamos con el plan por sensor») se respondieron en texto en la sesión.
+**Preguntas de Nicolás de S196 sin respuesta explícita:** ninguna. Sus dos consultas (el papel del NHI en
+este proyecto y el avance del plan por sensor) se respondieron en texto en la sesión.
 
 ## c. Lo aprendido
 
@@ -83,7 +83,7 @@ este proyecto» y «cómo vamos con el plan por sensor») se respondieron en tex
 - Barrido del factor s: pausado por plano (5 publicaciones nuevas de s 5 a 1, 947 records); la palanca es el piso.
 - MEJ-7 cerrada como paridad (producción la publica: 6 de 5.758 RUTINA, 4 de Láscar).
 - Sombra C0 retirada (#1104); su vigilancia ya daba SIN_OBJETO.
-- Control diurno VIIRS: una sola mirada, no antes del 2027-03-07 (Nicolás: «Sí, una sola mirada (Recomendado)»).
+- Control diurno VIIRS: una sola mirada, no antes del 2027-03-07 (decisión de Nicolás, opción recomendada).
 - Día MODIS: sin falsas alarmas diurnas en 166 pasadas.
 - Paper R2 arreglado en el script del paper (`ffa6813`). Ojo: `scripts/paper_numbers.py` de VRP-chile sigue con el
   criterio viejo (no es el que usa el manuscrito).

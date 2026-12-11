@@ -14,7 +14,7 @@ Estado fijado SIN trabajo local en vuelo, comprobado con `ps -ef | grep -E "cade
 | Cadena 4 a 7 | DETENIDA (no despachó nada) | log `D:\vrp-trabajo\temporales\s187_tanda2\cadena_4a7.log` vacío; S190 la relanza |
 | `cadena_3a7.sh` (de S187) | MUERTA, no relanzar | ya despachó la tanda 3; su siguiente paso duplicaba el de `cadena_4a7.sh` |
 | `cadena_4a7.sh` | con reintentos en el conteo de rojos | edición de S189, `bash -n` OK, no probada contra un corte real |
-| D1 | DECIDIDA y con recomendaciones aceptadas, falta EJECUTAR la 1 | Nicolás «Sí, las tres» (≈00:20 UTC del 17): 1a, 2a, 3b |
+| D1 | DECIDIDA y con recomendaciones aceptadas, falta EJECUTAR la 1 | Nicolás aceptó las tres (≈00:20 UTC del 17): 1a, 2a, 3b |
 | Respaldo para D1 | HECHO | `D:\vrp-trabajo\temporales\s189\respaldo_d1_rnvv\` (4 JSON + `MAIN_SHA.txt` = `7f864b885`) |
 | Tandas 1 y 2 | APLICADAS en main | `bec44eb16` y `43ac1c5e6` |
 | Alertas #1027 y #1028 | abiertas, sin acción | #1028: falla de descarga del 16 en Putana y SanJose; #1027: corrida en cola |
