@@ -17,6 +17,11 @@
 #
 # radio_flanco_km: PROVISIONAL, 10 km en todos mientras no se defina el edificio volcánico por volcán (AR3 sin
 # respuesta; el radio del edificio no está en el repo). Editable por volcán.
+# S220 (D-H): el radio se fija en la pestaña Laboratorio del tablero (frontend/experimental/radios.html), que exporta
+# un YAML con sólo números y fecha; se aplica con `python scripts/radios_laboratorio.py aplicar <archivo>`, que cambia
+# sólo radio_flanco_km, agrega radio_flanco_fijado_el (fecha) y rehace frontend/experimental/radios/vigentes.json. Un
+# volcán sin radio_flanco_fijado_el sigue en el provisional. No editar a mano sin correr después
+# `python scripts/radios_laboratorio.py exportar` (lo vigila tests/test_lab_radios_s220.py).
 #
 # Puyehue Cordón Caulle queda fuera de esta primera tanda (radio interno de 20 km, como en D6 del plan S190).
 
