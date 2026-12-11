@@ -19,8 +19,9 @@
 //   - px_saturados_crater > 0 (sólo VIIRS, que trae el bit): el calor llenó la cuenta máxima del detector. No es «no
 //     medido», así que lleva otro texto, y ese texto depende de con qué valor entró la muestra (R15FAC-102, Codex ronda
 //     15, con V15-702 del verificador; decisión 1 del acta, S219):
-//       * record con px_saturados_al_techo (VIIRS 375 desde #1279, D38): la muestra entró con el techo del canal, el
-//         valor con que el SDR de NOAA marca la saturación y que reproduce a MIROVA. No es una medición ni una cota
+//       * record con px_saturados_al_techo > 0 (VIIRS 375 desde #1279, D38): la muestra entró con el techo del canal,
+//         el máximo de su escala de radiancia, el valor con que el SDR de NOAA marca la saturación; reproduce las cifras
+//         de MIROVA (qué hace MIROVA con el bit es SIN DATO en D38). No es una medición ni una cota
 //         inferior (#1282): el producto de fuego de NASA, independiente, da menos que el techo en Chillán 2026-12-03
 //         19:42 y más en la del 2026-12-09. La potencia de esos píxeles es una estimación que puede ser mayor o menor.
 //       * record sin esa clave: la muestra entró con la radiancia que guarda el archivo, lo que el detector alcanzó a
@@ -50,25 +51,28 @@
   function plural(n, s, p) { return n + " " + (n === 1 ? s : p); }
 
   // {nMir, nSat, sinPosicion, alTecho} si el record trae alguna marca de cráter sin medir entero; null si no. alTecho:
-  // el record lleva px_saturados_al_techo (la vía corrió con el techo de I04: toda muestra saturada con valor entró con
-  // él). La clave sola no marca: sin saturadas en el cráter no hay nada que avisar.
+  // px_saturados_al_techo es un número mayor que 0 (la vía corrió con el techo de I04 y alguna muestra saturada con
+  // valor entró con él). Null o 0 no bastan: la clave sola no dice que una muestra haya entrado con el techo. Ni el
+  // techo solo marca: sin saturadas en el cráter no hay nada que avisar.
   function craterNoMedido(r) {
     const d = r && r.diag_codigo_mirova;
     if (!d || typeof d !== "object") return null;
     const nMir = entero(d.px_mir_hueco_crater);
     const nSat = entero(d.px_saturados_crater);
     const sinPosicion = d.crater_sin_posicion === true;
-    const alTecho = typeof d.px_saturados_al_techo === "number" && Number.isFinite(d.px_saturados_al_techo);
+    const alTecho = typeof d.px_saturados_al_techo === "number" && Number.isFinite(d.px_saturados_al_techo) &&
+      d.px_saturados_al_techo > 0;
     return (nMir || nSat || sinPosicion) ? { nMir, nSat, sinPosicion, alTecho } : null;
   }
 
   // Qué significa la potencia de los píxeles saturados (R15FAC-102). conTecho: alguna pasada entró con el techo;
   // sinTecho: alguna entró con el valor del archivo. Lo usan la tabla, el recuadro y el minigráfico de mosaico, que junta
   // las pasadas de un día.
-  const SAT_TECHO = "potencia estimada con el techo del sensor, puede ser mayor o menor";
+  const SAT_TECHO = "potencia estimada con el techo del sensor (el máximo de su escala), puede ser mayor o menor";
   const SAT_MINIMO = "la potencia puede ser mayor";
   function consecuenciaSat(conTecho, sinTecho) {
-    if (conTecho && sinTecho) return "potencia estimada con el techo del sensor en una pasada y un mínimo en otra";
+    if (conTecho && sinTecho) return "potencia estimada con el techo del sensor (el máximo de su escala) en una " +
+      "pasada y un mínimo en otra";
     return conTecho ? SAT_TECHO : (sinTecho ? SAT_MINIMO : "");
   }
 
@@ -96,10 +100,11 @@
       "un cráter frío.");
     if (m.sinPosicion) t.push("El barrido que cruza el cráter llegó sin latitud ni longitud (el píxel con posición más " +
       "cercano quedó en el borde del gránulo o junto a píxeles sin posición): la pasada no vio el cráter entero.");
-    const esos = m.nSat === 1 ? "ese píxel" : "esos píxeles";
-    if (m.nSat && m.alTecho) t.push("El sensor marcó " + (m.nSat === 1 ? "1 píxel" : m.nSat + " píxeles") + " del cráter " +
-      "como saturados en el MIR: el detector llegó a su cuenta máxima y la radiancia real quedó sin medir. Como en las " +
-      "cifras de MIROVA, " + esos + " entra con el techo del sensor, así que la potencia de " + esos + " es una " +
+    const uno = m.nSat === 1, esos = uno ? "ese píxel" : "esos píxeles";
+    if (m.nSat && m.alTecho) t.push("El sensor marcó " + (uno ? "1 píxel" : m.nSat + " píxeles") + " del cráter " +
+      "como saturados en el MIR: el detector llegó a su cuenta máxima y la radiancia real quedó sin medir. " +
+      (uno ? "Ese píxel entra" : "Esos píxeles entran") + " con el techo del sensor, el máximo de la escala de " +
+      "radiancia del canal, un valor que reproduce las cifras de MIROVA; la potencia de " + esos + " es una " +
       "estimación, no una medición ni un mínimo: puede ser mayor o menor que la real.");
     else if (m.nSat) t.push("El sensor marcó " + (m.nSat === 1 ? "1 píxel" : m.nSat + " píxeles") + " del cráter como " +
       "saturados en el MIR: el calor superó el tope de la banda y el valor quedó recortado, así que la potencia de " +

@@ -179,7 +179,7 @@ process.stdout.write(JSON.stringify({obs: [s.observado[i('2026-11-20')], s.obser
 def test_saturada_con_techo_en_minigrafico_y_recuadro():
     # R15FAC-102 (Codex ronda 15, decisión 1 del acta; S219): con px_saturados_al_techo la potencia es una estimación con
     # el techo del sensor, no un mínimo. Control: el mismo día sin la clave sigue diciendo «puede ser mayor».
-    techo = "potencia estimada con el techo del sensor, puede ser mayor o menor"
+    techo = "potencia estimada con el techo del sensor (el máximo de su escala), puede ser mayor o menor"
     o = _node("""
 const s = buildSparklineData(DATOS.recs, 5);
 const i = (d) => s.labels.findIndex(x => x.toISOString().slice(0, 10) === d);

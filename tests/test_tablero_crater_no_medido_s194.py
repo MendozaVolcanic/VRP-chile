@@ -127,7 +127,7 @@ CHILLAN_TECHO = {"sensor": "VIIRS_NOAA21", "datetime_utc": "2026-12-03 19:42", "
                  "vrp_mw": 116.736, "distance_class": "summit", "n_anomalous_pixels": 21,
                  "diag_codigo_mirova": dict(D0, roi="c13_crater", px_saturados_crater=2, px_saturados_al_techo=2,
                                             px_saturados_radio_km=3.447)}
-TEXTO_TECHO = "potencia estimada con el techo del sensor, puede ser mayor o menor"
+TEXTO_TECHO = "potencia estimada con el techo del sensor (el máximo de su escala), puede ser mayor o menor"
 
 
 def _sin_techo(r):
@@ -138,10 +138,17 @@ def _sin_techo(r):
 def test_saturada_con_techo_no_dice_minimo():
     casos = [CHILLAN_TECHO, _sin_techo(CHILLAN_TECHO),
              _rec(px_saturados_crater=0, px_saturados_al_techo=3),          # techo fuera del cráter: no marca
-             _rec(px_saturados_crater=1, px_saturados_al_techo=1, px_mir_hueco_crater=1)]
+             _rec(px_saturados_crater=1, px_saturados_al_techo=1, px_mir_hueco_crater=1),
+             # verificador de #1292: la clave sola no basta; null o 0 dicen que ninguna saturada entró con el techo
+             _rec(px_saturados_crater=1, px_saturados_al_techo=None), _rec(px_saturados_crater=1, px_saturados_al_techo=0)]
     o = _node("process.stdout.write(JSON.stringify(DATOS.map(r => { const m = C.craterNoMedido(r); "
               "return [m, C.textoCrater(m), C.tituloCrater(m)]; })));", casos)
-    (m_t, corto_t, largo_t), (m_s, corto_s, largo_s), (m_f, _, _), (m_h, corto_h, _) = o
+    (m_t, corto_t, largo_t), (m_s, corto_s, largo_s), (m_f, _, _), (m_h, corto_h, largo_h), (m_n, _, _), (m_0, _, _) = o
+    assert m_n["alTecho"] is False and m_0["alTecho"] is False and m_h["alTecho"] is True
+    # concordancia con 1 y con 2 o más píxeles; el techo se explica y la relación con MIROVA es de cifras, no de método
+    assert "Esos píxeles entran con el techo del sensor" in largo_t and "Ese píxel entra con el techo del sensor" in largo_h
+    assert "reproduce las cifras de MIROVA" in largo_t and "Como en las cifras de MIROVA" not in largo_t
+    assert "máximo de la escala de radiancia del canal" in largo_t
     assert m_t == {"nMir": 0, "nSat": 2, "sinPosicion": False, "alTecho": True}
     assert m_s == {"nMir": 0, "nSat": 2, "sinPosicion": False, "alTecho": False}
     assert m_f is None
@@ -160,7 +167,10 @@ def test_saturada_con_techo_no_dice_minimo():
 def test_saturada_con_techo_en_las_vistas():
     dia = (FRONT / "diario.html").read_text(encoding="utf-8")
     assert "la potencia de esos píxeles es un mínimo" not in dia
-    assert "techo del sensor" in dia
+    # el texto entero del title del conteo (verificador de #1292: cambiar la condición no caía)
+    assert ('"el detector llegó a su cuenta máxima: si la pasada se procesó con el techo del sensor (el máximo de su " +\n'
+            '      "escala), la potencia de esos píxeles es una estimación, no una medición ni un mínimo (puede ser mayor o " +\n'
+            '      "menor); si no, es un mínimo.') in dia.replace("\r\n", "\n")
     idx = (FRONT / "index.html").read_text(encoding="utf-8")
     assert "techo del sensor" in idx
     mos = (FRONT / "mosaico.html").read_text(encoding="utf-8")
