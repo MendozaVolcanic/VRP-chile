@@ -82,7 +82,9 @@ def test_cada_mapa_esri_lleva_su_atribucion():
 def test_capa_swir_cita_copernicus_y_usgs():
     """Mutación: borrar la frase de Copernicus o el crédito del USGS de swir.html."""
     s = _leer("frontend/swir.html")
-    assert re.search(r"Contains modified Copernicus Sentinel data \d{4}", s), "falta la frase de Copernicus"
+    # S219: el año va en <span id="anio-copernicus"> para que swir.js lo tome de las escenas MSI.
+    assert re.search(r'Contains modified Copernicus Sentinel data (<span id="anio-copernicus">)?\d{4}', s), \
+        "falta la frase de Copernicus"
     assert "cortesía del U.S. Geological Survey" in s or "courtesy of the U.S. Geological Survey" in s.lower()
 
 
