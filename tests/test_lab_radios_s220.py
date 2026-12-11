@@ -218,6 +218,79 @@ def test_sin_radios_guardados_el_yaml_no_se_puede_aplicar(R, conf_texto):
         R.aplicar(conf_texto, texto, (RAIZ / "volcanoes.yaml").read_text(encoding="utf-8"))
 
 
+# ---------- 3b. verificador limpio de #1305 (g1, g2, g3) ----------
+
+def _node_modulo(funcion, *args):
+    js = ("const Y = require(process.argv[1]);\n"
+          "const a = JSON.parse(require('fs').readFileSync(0, 'utf8'));\n"
+          "let out; try { out = {ok: Y[a.f].apply(null, a.args)}; } catch (e) { out = {error: String(e.message)}; }\n"
+          "process.stdout.write(JSON.stringify(out));\n")
+    r = subprocess.run(["node", "-e", js, str(GENERADOR)], input=json.dumps({"f": funcion, "args": list(args)}),
+                       capture_output=True, text=True, encoding="utf-8", timeout=60)
+    assert r.returncode == 0, r.stderr
+    return json.loads(r.stdout)
+
+
+def _vigentes():
+    return json.loads((CARPETA / "vigentes.json").read_text(encoding="utf-8"))
+
+
+def test_g1_calor_y_volcanoes_yaml_dan_el_mismo_radio_interno(inner):
+    # La foto de calor trae su propio inner_km (de cuando se armó el visor S196); aplicar valida contra volcanoes.yaml.
+    calor = json.loads((CARPETA / "calor.json").read_text(encoding="utf-8"))
+    for v in calor["volcanes"]:
+        assert v["inner_km"] == inner[v["nombre"]], v["nombre"]
+    for v in _vigentes()["volcanes"]:
+        assert v["inner_radius_km"] == inner[v["nombre"]], v["nombre"]
+
+
+@necesita_node
+def test_g1_la_pagina_toma_el_radio_interno_de_vigentes_no_de_la_foto_de_calor():
+    # Una sola fuente para el radio interno: el de volcanoes.yaml (vía vigentes.json), el mismo con que valida aplicar.
+    # Si la foto de calor quedara con otro valor, la página no puede dejar guardar un radio que aplicar rechazaría.
+    calor = {"volcanes": [{"nombre": "Lascar", "inner_km": 99.0, "casillas": []},
+                          {"nombre": "Osorno", "inner_km": 3.0, "casillas": []}]}
+    out = _node_modulo("unir", calor, _vigentes())["ok"]
+    assert [v["nombre"] for v in out] == ["Lascar"]
+    assert out[0]["inner_km"] == 5 and out[0]["radio_actual_km"] == 10.0
+    assert calor["volcanes"][0]["inner_km"] == 99.0          # no muta la entrada (se usa una copia)
+
+
+@necesita_node
+def test_g2_el_generador_descarta_lo_no_numerico_y_redondea_a_medio_km():
+    guardados = {
+        "Lascar": {"radio_flanco_km": None},                 # antes salía 0.0
+        "Isluga": {"radio_flanco_km": ""},                   # antes salía 0.0
+        "Lastarria": {"radio_flanco_km": "12"},              # texto, aunque parezca número
+        "Tupungatito": {"radio_flanco_km": True},
+        "PlanchonPeteroa": {"radio_flanco_km": 12.3},        # 12.5
+        "NevadosDeChillan": {"radio_flanco_km": 5.1},        # 5.0: no pasa del radio interno (5 km), no sale
+        "Copahue": {"radio_flanco_km": 1e-7},                # 0: no sale
+        "Llaima": {"radio_flanco_km": 31},                   # más de 30 km: no sale
+        "Villarrica": {"radio_flanco_km": 12.2},             # 12.0
+        "Chaiten": {"radio_flanco_km": 7.75},                # 8.0
+    }
+    texto = _generar(guardados)
+    assert yaml.safe_load(texto)["radios_flanco_km"] == {"PlanchonPeteroa": 12.5, "Villarrica": 12.0, "Chaiten": 8.0}
+    assert "0.0" not in texto
+
+
+@necesita_node
+def test_g2_lo_guardado_en_el_navegador_se_limpia_al_leerlo():
+    crudo = {"Lascar": {"radio_flanco_km": 12.3, "cuando": "2026-12-11T15:00:00Z", "criterio": "TEXTO"},
+             "Isluga": {"radio_flanco_km": None}, "Lastarria": {"radio_flanco_km": ""}, "Osorno": {"radio_flanco_km": 9},
+             "Copahue": "basura", "Llaima": {"radio_flanco_km": 2.0}}
+    out = _node_modulo("limpiar", crudo, _vigentes())["ok"]
+    assert out == {"Lascar": {"radio_flanco_km": 12.5, "cuando": "2026-12-11T15:00:00Z"}}
+
+
+@necesita_node
+@pytest.mark.parametrize("hoy", ["ayer", "2026-1-01", "2026-12-11x", "", None, "2026-13-40"])
+def test_g3_el_generador_rechaza_una_fecha_invalida(hoy):
+    out = _node_modulo("generar", {"Lascar": {"radio_flanco_km": 12.0}}, _vigentes(), hoy)
+    assert "error" in out, out
+
+
 # ---------- 4. la página ----------
 
 def test_pagina_en_el_laboratorio_y_no_en_las_vistas_operacionales():

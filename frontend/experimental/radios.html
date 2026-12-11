@@ -261,8 +261,10 @@ function iniciar(DATOS, FONDOS, VIGENTES) {
   };
   var porNombre = {}, vigente = {};
   VIGENTES.volcanes.forEach(function (v) { vigente[v.nombre] = v; });
-  DATOS.volcanes = DATOS.volcanes.filter(function (v) { return vigente[v.nombre]; });
-  DATOS.volcanes.forEach(function (v) { porNombre[v.nombre] = v; v.radio_actual_km = vigente[v.nombre].radio_flanco_km; });
+  // Radio interno y radio vigente de vigentes.json (volcanoes.yaml y el config), no de la foto de calor de S196: son las
+  // fuentes con que valida aplicar (verificador de #1305, g1).
+  DATOS.volcanes = window.YamlRadios.unir(DATOS, VIGENTES);
+  DATOS.volcanes.forEach(function (v) { porNombre[v.nombre] = v; });
 
   // ---------- estado guardado ----------
   var CLAVE = "lab_radios_edificio_s220";
@@ -270,11 +272,7 @@ function iniciar(DATOS, FONDOS, VIGENTES) {
   function leerLocal() {
     var g = {};
     try { g = JSON.parse(localStorage.getItem(CLAVE) || "{}") || {}; } catch (e) { g = {}; }
-    var limpio = {};
-    Object.keys(g).forEach(function (k) {
-      if (vigente[k] && g[k] && isFinite(Number(g[k].radio_flanco_km))) limpio[k] = { radio_flanco_km: Number(g[k].radio_flanco_km), cuando: String(g[k].cuando || "") };
-    });
-    return limpio;
+    return window.YamlRadios.limpiar(g, VIGENTES);    // sólo radio y hora, y sólo radios que aplicar aceptaría (g2)
   }
   function escribirLocal() { try { localStorage.setItem(CLAVE, JSON.stringify(guardados)); } catch (e) { /* sin almacenamiento */ } }
   guardados = leerLocal();
