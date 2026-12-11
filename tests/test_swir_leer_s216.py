@@ -209,7 +209,8 @@ def _xml_tile_local(ulx, uly):
 <AZIMUTH_ANGLE>90.0</AZIMUTH_ANGLE></Mean_Sun_Angle></Tile_Angles></n1:Geometric_Info></n1:Level-1C_Tile_ID>"""
 
 
-def _armar_s2(dirn: Path, n: int, desplaz_px=(350, 350), baseline="05.13", con_qi=True, grilla_b12=None):
+def _armar_s2(dirn: Path, n: int, desplaz_px=(350, 350), baseline="05.13", con_qi=True, grilla_b12=None,
+              sin_offset=False):
     """Escena sintética de n x n a 20 m con el volcán en el píxel desplaz_px (fila, col). Devuelve (item, info)."""
     x, y = _utm("EPSG:32719")
     fi, cj = desplaz_px
@@ -255,7 +256,7 @@ def _armar_s2(dirn: Path, n: int, desplaz_px=(350, 350), baseline="05.13", con_q
     item = {"id_escena": ID_S2, "tesela": "19KFQ", "hrefs": {
         "nir": str(dirn / "B8A.jp2").replace("\\", "/"), "swir1": str(dirn / "B11.jp2").replace("\\", "/"),
         "swir2": str(dirn / "B12.jp2").replace("\\", "/"), "metadato_tesela": "tesela", "info_tesela": "info"}}
-    prod = _xml_producto(baseline=baseline, offset=None if baseline < "04.00" else "-1000")
+    prod = _xml_producto(baseline=baseline, offset=None if sin_offset or baseline < "04.00" else "-1000")
     docs = {"tesela": _xml_tile_local(x0, y0).encode(), "info": b'{"productPath": "products/x"}',
             "https://sentinel-s2-l1c.s3.eu-central-1.amazonaws.com/products/x/metadata.xml": prod.encode("utf-8")}
     return item, docs, {"ci": ci, "cj": cj, "f60": f60, "c60": c60, "x0": x0, "y0": y0}
@@ -351,6 +352,14 @@ def test_leer_s2_baseline_viejo_sin_mascaras_jp2_avisa(s2_local):
     assert any("02.09" in a for a in esc.meta["avisos"])
     assert esc.nir[250, 250] == pytest.approx((3000 + info["cj"]) / 10000)  # sin offset
     assert esc.saturado_swir1[250, 253]  # saturación por valor especial sigue funcionando
+
+
+def test_leer_s2_baseline_moderno_sin_offset_falla(s2_local):
+    """R15FAC-111: un 05.13 cuyo metadato no trae RADIO_ADD_OFFSET no se calibra como antiguo; la lectura cae."""
+    from swir import lector_s2 as S
+    item, _ = s2_local(sin_offset=True)
+    with pytest.raises(ValueError, match="RADIO_ADD_OFFSET"):
+        S.leer(item, VOLCAN)
 
 
 def test_leer_s2_volcan_fuera_de_la_huella(s2_local):

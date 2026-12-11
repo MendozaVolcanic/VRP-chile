@@ -135,6 +135,28 @@ def test_falla_de_lectura_no_detiene_se_cuenta_y_queda_como_sin_dato(tmp_path):
     assert esc[otro]["piso_a"] is not None and esc[otro]["error"] is None
 
 
+def test_metadato_s2_moderno_sin_offset_queda_como_escena_sin_dato(tmp_path):
+    """R15FAC-111: fallar en voz alta es una escena con `error` y el flujo en rojo, no una corrida caída."""
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from swir.lector_s2 import parsear_metadato_producto
+    from test_swir_lectores_s216 import _xml_producto
+
+    class LectorTruncado(LectorFalso):
+        def leer(self, item, volcan):
+            if item["id_escena"] == S2_ID:
+                parsear_metadato_producto(_xml_producto(offset=None, baseline="05.13"))
+            return super().leer(item, volcan)
+
+    lector = LectorTruncado([S2_ID, L8_T1], {L8_T1: _escena(L8_T1, sensor="OLI")})
+    res = C.correr(lector, [VOLCAN], "2026-12-01", "2026-12-09", base=tmp_path, ahora="2026-12-10T04:40:00Z")
+    assert res["fallas"] == 1 and res["nuevas"] == 1  # la otra escena sí se procesa
+    esc = {e["id_escena"]: e for e in R.cargar("Lascar", base=tmp_path)["escenas"]}
+    assert esc[S2_ID]["piso_a"] is None and "RADIO_ADD_OFFSET" in esc[S2_ID]["error"]
+    assert esc[L8_T1]["error"] is None and esc[L8_T1]["piso_a"] is not None
+
+
 def test_falla_de_lectura_landsat_sin_hora_usa_la_fecha_del_id(tmp_path):
     lector = LectorFalso([{"id_escena": L8_T1, "fecha": "20261204", "plataforma": "Landsat-9", "sensor": "OLI",
                            "nivel": "L1TP", "categoria": "T1"}], falla_leer=[L8_T1])
