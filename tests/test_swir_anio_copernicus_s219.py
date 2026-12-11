@@ -57,3 +57,23 @@ def test_el_html_marca_el_anio_para_que_el_script_lo_reemplace():
     assert re.search(r'Contains modified Copernicus Sentinel data <span id="anio-copernicus">\d{4}</span>', s)
     js = JS.read_text(encoding="utf-8")
     assert re.search(r'\$\("anio-copernicus"\)', js), "pintarDoc debe actualizar el año"
+
+
+@NODE
+def test_sin_msi_vuelve_al_anio_del_html_y_nunca_null():
+    # Verificador de #1287: un volcán sin MSI (o con 404, o sin red) dejaba el año del volcán anterior.
+    prog = (f"const S = require({json.dumps(JS.as_posix())});\n"
+            "process.stdout.write(JSON.stringify([S.textoAnioCopernicus([], '2026'),"
+            " S.textoAnioCopernicus([{sensor: 'OLI', fecha_utc: '2027-01-05T14:00:00Z'}], '2026'),"
+            " S.textoAnioCopernicus([{sensor: 'MSI', fecha_utc: '2027-01-05T14:00:00Z'}], '2026')]));")
+    r = subprocess.run(["node", "-e", prog], capture_output=True, text=True, encoding="utf-8", timeout=120)
+    assert r.returncode == 0, r.stderr
+    assert json.loads(r.stdout) == ["2026", "2026", "2027"]
+
+
+def test_cargar_repone_el_anio_antes_de_leer_el_volcan():
+    js = JS.read_text(encoding="utf-8")
+    cuerpo = js[js.index("async function cargar(v)"):js.index("async function cargarChillan")]
+    assert cuerpo.index('$("anio-copernicus").textContent = ANIO_HTML') < cuerpo.index("await fetch"), \
+        "cargar debe reponer el año del HTML antes del fetch (404 y red caída no pasan por pintarDoc)"
+    assert re.search(r'ANIO_HTML = \$\("anio-copernicus"\)\.textContent', js), "init debe guardar el año del HTML"
