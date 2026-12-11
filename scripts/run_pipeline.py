@@ -9,7 +9,7 @@
 #                 dia, busquedas vacias, L1B sin geolocalizacion, dias parciales y granulos sin record (S190).
 # Modelo/método : Reglas deterministicas (orquestacion). Sin aprendizaje automatico.
 # Datos entrada : volcanoes.yaml, perfil de pipeline/profiles/, granulos L1B de NASA. SIN datos personales.
-# Variables     : Perfil, volcanes, ventana de fechas, filtro nocturno, modo estricto, solo sin record (S198).
+# Variables     : Perfil, volcanes, ventana de fechas, filtro nocturno, modo estricto, solo sin record (S198), solo NRT a Standard (S220).
 # Limitaciones  : El NRT no usa el modo estricto: una cobertura incompleta avisa y sale 0, y la corrida
 #                 siguiente vuelve a intentar. Una plataforma que falta se informa como nota, sin cambiar el
 #                 codigo de salida; nrt-retry.yml y barrido-huecos.yml recuperan esas fallas (S198, F6-104/114).
@@ -706,6 +706,10 @@ def main():
     parser.add_argument("--solo-sin-record", action="store_true",
                         help="S198 (F6-114): baja y procesa sólo las pasadas que todavía no tienen record en el "
                              "JSON del volcán (barrido semanal de huecos, .github/workflows/barrido-huecos.yml)")
+    parser.add_argument("--solo-nrt-a-standard", action="store_true",
+                        help="S220: baja y procesa sólo el Standard de las pasadas cuyo record sigue NRT con 9 días o "
+                             "más (scripts/barrido_nrt_standard.py; .github/workflows/barrido-nrt-standard.yml). "
+                             "store.py decide el reemplazo con sus reglas; no se combina con --overwrite")
     args = parser.parse_args()
 
     # S120 (cacería de bugs): --start sin --end (o viceversa) caía en silencio
@@ -717,6 +721,10 @@ def main():
         parser.error("--omitir-repetidos no se combina con --overwrite: reprocesar pide volver a bajar")
     if args.solo_sin_record and args.overwrite:
         parser.error("--solo-sin-record no se combina con --overwrite")
+    # S220: sin --overwrite store.py aplica sus reglas de reemplazo NRT->Standard (R8FU-101/103/114); con él las
+    # saltaría. Y --solo-sin-record pide justo lo contrario (pasadas SIN record).
+    if args.solo_nrt_a_standard and (args.overwrite or args.solo_sin_record):
+        parser.error("--solo-nrt-a-standard no se combina con --overwrite ni con --solo-sin-record")
     if args.solo_sin_record:
         # S214 (decisión 1 del acta S213): el barrido no rellena el día de un sensor sin fecha de encendido registrada.
         # Se importa aquí, sólo en el barrido, para que el NRT y los arneses que copian run_pipeline.py no dependan de él.
@@ -798,6 +806,17 @@ def main():
             fetch.configurar_pasadas_existentes(claves)
         else:
             fetch.configurar_pasadas_existentes(None)
+        # S220 (barrido semanal aprobado por Nicolás el 2026-12-11): sólo el Standard de las pasadas cuyo record sigue
+        # NRT con 9 días o más; ninguna otra pasada se baja ni se reescribe. Prueba: tests/test_barrido_nrt_standard_s220.py.
+        if args.solo_nrt_a_standard:
+            from scripts import barrido_nrt_standard
+            objetivo = barrido_nrt_standard.claves_objetivo(store.get_records(volcano["name"]),
+                                                            barrido_nrt_standard.hoy_utc())
+            print(f"Sólo NRT a Standard: {volcano['name']} tiene {len(objetivo)} pasadas NRT de "
+                  f"{barrido_nrt_standard.DIAS_MIN} días o más.")
+            fetch.configurar_pasadas_objetivo(objetivo)
+        else:
+            fetch.configurar_pasadas_objetivo(None)
         fetch.configurar_archivos_vistos(
             archivos_con_record(store.get_records(volcano["name"])) if args.omitir_repetidos else None)   # S211
         for date in dates:
