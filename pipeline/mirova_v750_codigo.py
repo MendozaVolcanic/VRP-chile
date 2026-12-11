@@ -153,16 +153,20 @@ FLAG_MIN_DN = 65528
 BIT_SATURACION_VIIRS = 0b100
 # S217: radiancia (W m-2 sr-1 um-1) con que entra a la vía una muestra I04 saturada, con enable_v375_saturadas_al_techo.
 # Fuente: VIIRS L1B UserGuide (NASA VCST, Aug 2021, documentacion/VIIRS_L1B_UserGuide_Aug2021.pdf), Tabla C.3
-# «Out-of-range thresholds», pág. 42: «Reported Range» de I4 = 4.65933 (umbral de rango, no un valor de saturación); la
-# Tabla C.1, pág. 40, da el bit 4 «Saturation» de las bandas I y M. La frase «the pixel radiance is set to 'Reported
-# Range' value» es de la Tabla C.2 (Day-Night Band, pág. 41), no de I y M (verificador de #1279, H1): para I04 es
-# inferencia, respaldada por el SDR de NOAA (saturada en 4,651) y por MIROVA (116,74 contra 113,55 MW y 32,30 contra
-# 31,57). Equivale a unos 367 K con la Planck de la vía. POR QUÉ no el valor del archivo: el diagnóstico S217 (run 48615999496,
-# experiments/_s217_saturacion_v375/diagnostico_l1b.py) midió que el L1B de NASA (NPP_PR02 v3.0.0) no aplica esa regla:
-# guarda la radiancia calibrada de la cuenta saturada, 3,41 a 3,46 (unos 357 K, distinta en cada muestra), y su
-# codificación uint16 ni siquiera llega al techo (65527 x 6,104e-5 + 0,00167 = 4,0017). El SDR de NOAA sí guarda la
-# saturada en el máximo de su escala (4,651, la misma cifra cuantizada; S217 chillan113). No es un valor de MIROVA: su
-# código publicado no trata la saturación (MIROVA_VIIRS750_hotspot_detection.m:148-154); es el techo del sensor.
+# «Out-of-range thresholds», pág. 42: «Reported Range» de I4 = 4.65933 (umbral de rango, no un valor de saturación).
+# La regla de NASA para I y M SÍ está escrita (acta r15, R15FAC-117 y V15-701; antes este comentario decía que era
+# «inferencia» y que el L1B «no aplica esa regla»): la nota 1 de la Tabla C.1 (pág. 41) dice que si el DN crudo es 4095 o
+# más se enciende el bit 4 «Saturation» y el DN se fija en 4095. La guía no dice qué radiancia sale de ese DN; el
+# diagnóstico S217 (run 48615999496, experiments/_s217_saturacion_v375/diagnostico_l1b.py) midió que el L1B de NASA
+# (NPP_PR02 v3.0.0) guarda la saturada con 3,41 a 3,46 (unos 357 K, distinta en cada detector), lo que calza con la
+# cuenta 4095 calibrada (deducción, verificador de #1290 H2), y su codificación
+# uint16 ni siquiera llega al techo (65527 x 6,104e-5 + 0,00167 = 4,0017). La frase «the pixel radiance is set to
+# 'Reported Range' value» es de la Tabla C.2 (Day-Night Band, misma pág. 41), no de I y M (verificador de #1279, H1).
+# POR QUÉ entonces el techo y no el valor del archivo: 4,65933 es el máximo de escala de la guía, cercano al del SDR de
+# NOAA, que guarda la saturada en 4,651 (0,18 % menos; S217 chillan113, verificador r15 V15-703), y es lo único que
+# reproduce a MIROVA (116,74 contra 113,55 MW y 32,30 contra 31,57). Equivale a unos 367 K con la Planck de la vía. No
+# es una medición ni una cota (#1282). No es un valor de MIROVA: su código publicado no trata la saturación
+# (MIROVA_VIIRS750_hotspot_detection.m:148-154); es el techo del sensor.
 TECHO_I04_W = 4.65933
 # Bit «Bowtie_Deleted» de <banda>_quality_flags (Tabla C.1 del UserGuide VIIRS L1B Aug 2021: bit value 256). Se lee el
 # bit y no el DN de bandera porque M13 no lo codifica como 65533: en VJ202MOD_NRT v2.1 los píxeles bow-tie de M13 traen
@@ -390,8 +394,9 @@ def saturadas_al_techo(rad_mir, saturado, techo=TECHO_I04_W):
     POR QUÉ (S217): un foco de lava satura la I4; la radiancia real es al menos la que el detector alcanzó a contar, que
     es la cifra que guarda el L1B de NASA (ver TECHO_I04_W). Llevarla al techo es lo que hace el SDR de NOAA y es lo único
     que reproduce la cifra de MIROVA (Chillán 2026-12-03 19:42: 43,66 MW con el valor del archivo, 116,74 con el techo,
-    MIROVA 113,55). La regla escrita de NASA de fijar la radiancia saturada en el Reported Range es de la Day-Night
-    Band, no de I y M. El techo no es una cota inferior ni una medición (S218, verificador de F2-204): con M13, que no
+    MIROVA 113,55). La regla escrita de NASA para I y M fija el DN saturado en 4095 (nota 1 de la Tabla C.1, pág. 41;
+    los ~3,43 del archivo calzan con esa cuenta calibrada, deducción del diagnóstico S217); fijar la radiancia en el Reported Range es la regla de la Day-Night
+    Band (Tabla C.2). El techo no es una cota inferior ni una medición (S218, verificador de F2-204): con M13, que no
     satura, el producto de fuego de NASA estima 27,6 a 53,5 MW por vista para esa pasada. Sólo las muestras con radiancia finita: una bandera (Bowtie_Deleted, Missing_EV) es NaN y no se inventa."""
     rad = np.array(rad_mir, dtype=float, copy=True)
     m = np.asarray(saturado, bool) & np.isfinite(rad)

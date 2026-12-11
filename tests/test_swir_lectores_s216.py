@@ -161,6 +161,43 @@ def test_metadato_s2_baseline_viejo_sin_offset_da_cero():
     assert m["offset"][11] == 0 and m["saturado"] == 65535
 
 
+# R15FAC-111 (ronda 15 de Codex, decisión 4 del acta): desde el baseline 04.00 la reflectancia L1C es
+# (DN + RADIO_ADD_OFFSET) / QUANTIFICATION_VALUE. Un metadato moderno al que le falte el offset (archivo truncado,
+# cambio de formato) se calibraba antes como antiguo, con offset 0 y sin aviso: un DN de 1500 daba 0,15 en vez de 0,05.
+# Ahora la lectura cae con un error que nombra el campo; `swir/correr.py` lo deja como escena «sin dato».
+
+@pytest.mark.parametrize("baseline", ["04.00", "05.13", "10.00"])
+def test_metadato_s2_moderno_sin_offset_falla_en_voz_alta(baseline):
+    from swir.lector_s2 import parsear_metadato_producto
+    with pytest.raises(ValueError, match="RADIO_ADD_OFFSET"):
+        parsear_metadato_producto(_xml_producto(offset=None, baseline=baseline))
+
+
+@pytest.mark.parametrize("banda,bid", [("B8A", 8), ("B11", 11), ("B12", 12)])
+def test_metadato_s2_moderno_sin_offset_de_una_banda_usada_falla(banda, bid):
+    """Truncado a medias: trae el offset de las otras bandas pero no el de una de las tres que se usan.
+
+    Cada banda por separado (verificador de #1289): exigir el offset sólo en B11 no debe pasar.
+    """
+    from swir.lector_s2 import parsear_metadato_producto
+    xml = _xml_producto().replace(f'<RADIO_ADD_OFFSET band_id="{bid}">-1000</RADIO_ADD_OFFSET>', "")
+    assert f'band_id="{bid}"' not in xml and xml.count("<RADIO_ADD_OFFSET ") == 12
+    with pytest.raises(ValueError, match=rf"RADIO_ADD_OFFSET de las bandas \[{bid}\]"):
+        parsear_metadato_producto(xml)
+
+
+def test_metadato_s2_reflectancia_de_dn_1500_moderno_y_antiguo():
+    """Control de que el arreglo no cambia lo que ya estaba bien: 05.13 con -1000 da 0,05; 02.09 sin offset da 0,15."""
+    from swir.lector_s2 import dn_a_reflectancia_s2, parsear_metadato_producto
+    dn = np.array([[1500]], dtype=np.uint16)
+    moderno = parsear_metadato_producto(_xml_producto())
+    antiguo = parsear_metadato_producto(_xml_producto(offset=None, saturado="65535", baseline="02.09"))
+    for bid in (8, 11, 12):
+        assert moderno["offset"][bid] == -1000 and antiguo["offset"][bid] == 0
+    assert dn_a_reflectancia_s2(dn, moderno["offset"][11], moderno["cuantificacion"])[0, 0] == pytest.approx(0.05)
+    assert dn_a_reflectancia_s2(dn, antiguo["offset"][11], antiguo["cuantificacion"])[0, 0] == pytest.approx(0.15)
+
+
 def test_dn_a_reflectancia_s2_usa_el_offset_del_metadato():
     from swir.lector_s2 import dn_a_reflectancia_s2
     dn = np.array([[0, 1000, 3500, 11000]], dtype=np.uint16)
