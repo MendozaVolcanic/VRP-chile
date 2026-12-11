@@ -80,7 +80,7 @@ ventana "Todo" muestra ahora **VIIRS750 Recall 0.83** (TP=82 FN=17), ya no 0.
   VIIRS750, de las cuales 1408 son `far` y 1152 `summit` → el mismo mecanismo de
   campo frío que MODIS (path D Wooster sobre nieve/glaciar), más suave.
 
-**Por qué Nicolás vio "0.00"**: probablemente en Tupungatito, ventana 30 días.
+**Por qué el tablero mostraba "0.00"**: probablemente en Tupungatito, ventana 30 días.
 Tupungatito tiene ~11 alertas VIIRS750 en 5 meses, todas débiles; en una ventana de
 30 días hay 1–3 y es fácil que 0 matcheen → recall 0.00 **real** (señal débil +
 muestra chica), agravado antes por el bug que lo daba 0 globalmente. Por volcán:
@@ -151,7 +151,7 @@ seguridad de F3 SOLO se puede medir tras el reproc F2 con el pipeline vigente.**
 
 ## 6. Auditoría ESPACIAL — ¿caen las detecciones en la laguna cratérica?
 
-Pregunta de Nicolás (Tupungatito). La auditoría §1–§3 es **temporal** (¿vimos algo
+Pedido de Nicolás (Tupungatito). La auditoría §1–§3 es **temporal** (¿vimos algo
 esa noche?); ésta es **espacial** (¿el punto cae en el cráter?). Fuentes
 reproducibles: `experiments/_s94_audit/tupungatito_spatial.py` (+`.json`) y
 `spatial_audit.py` (+`.json`, los 11 vols).
@@ -167,7 +167,7 @@ sensores cuentan historias distintas:
   enciende afloramientos de roca apenas sobre cero (−0.3 °C, "tibios" relativos al
   hielo) y Wooster lee el contraste hielo↔roca como fondo↔lava.
 
-### La evidencia que responde la observación de Nicolás
+### La evidencia que responde la pregunta espacial
 El **record de mayor VRP** de Tupungatito (2026-05-14, **190.9 MW, MODIS_AQUA**) tiene
 **0 de 77 píxeles anómalos dentro de 2 km del cráter** — están todos a **7–27 km** sobre
 el glaciar/altiplano. La magnitud NO sale de la laguna; sale del campo frío disperso.
@@ -201,10 +201,10 @@ resolución ubicando mal el centroide**, no de un campo difuso extendido (salvo 
   con cuidado (A19: el ring glaciar de Tupungatito refuta kernel-bg; co-validación es otro
   mecanismo, hay que medirlo, no extrapolarlo).
 
-## 7. RE-CENTRADO EN VIIRS (corrección de foco, Nicolás) — el hallazgo decisivo
+## 7. RE-CENTRADO EN VIIRS (corrección de foco pedida por Nicolás): el hallazgo decisivo
 
-> Nicolás: *"estamos muy centrados en MODIS, cuando es VIIRS el que más usamos."*
-> Tiene razón: MIROVA publica **627–746 alertas VIIRS375** vs **80 MODIS** (77=Láscar).
+> Criterio de Nicolás: el sensor que más se usa es VIIRS, no MODIS.
+> En los datos: MIROVA publica **627–746 alertas VIIRS375** vs **80 MODIS** (77=Láscar).
 > VIIRS375 es el sensor operacional; MODIS casi no lo usa ni MIROVA. Re-enfoque con
 > datos: `experiments/_s94_audit/viirs_magnitude_diag.py` (+`.json`).
 

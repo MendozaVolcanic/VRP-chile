@@ -347,7 +347,7 @@ function _havKm(lat1, lon1, lat2, lon2) {
 }
 
 function f5CoreMagnitude(r, innerKm) {
-  // S180 (Nicolás, 2026-11-11: «Sí, exímela»): la vía «código MIROVA» es el detector de MIROVA y suma todos
+  // S180 (decisión de Nicolás, 2026-11-11: eximir la vía del núcleo F5): la vía «código MIROVA» es el detector de MIROVA y suma todos
   // los píxeles alertados, como MIROVA; el núcleo se hizo para el halo frío de K y recortarla deshace lo que
   // corrige. null = sin núcleo, todos los llamadores muestran el cúmulo. La marca la lee el módulo (A102).
   // Guard: tests/test_f5_no_recorta_via_s180.py
@@ -773,8 +773,10 @@ function buildSparklineData(records, innerKm) {
   const dia = new Array(nBins).fill(null);
   // R3F5-101 (auditoría Codex ronda 3): una pasada con el cráter no medido (frontend/crater_no_medido.js: MIR sin dato o
   // barrido sin posición sobre el cráter) no hace «observado» al día: antes el día salía «pasadas medidas, sin
-  // detecciones» aunque esa pasada no hubiera visto el cráter. `noMedido` y `sat` (MIR saturada: la potencia es un mínimo)
-  // van al tooltip y a la raya naranja de arriba (CraterNoMedido.plugin).
+  // detecciones» aunque esa pasada no hubiera visto el cráter. `noMedido` y `sat` (MIR saturada) van al tooltip y a la
+  // raya naranja de arriba (CraterNoMedido.plugin). R15FAC-102 (Codex ronda 15, S219): `sat` es false o {techo, minimo},
+  // porque la potencia saturada es una estimación con el techo del sensor si el record lleva px_saturados_al_techo y un
+  // mínimo si no; el tooltip lo dice con CraterNoMedido.consecuenciaSat.
   const noMedido = new Array(nBins).fill(false);
   const sat = new Array(nBins).fill(false);
   const sinFondo = new Array(nBins).fill(false);   // R3F3-V101: potencia con alertados sin fondo estimado (frontend/crater_no_medido.js)
@@ -789,7 +791,10 @@ function buildSparklineData(records, innerKm) {
     const vacia = !!(r.diag_codigo_mirova && r.diag_codigo_mirova.motivo_vacio);
     const mc = !vacia && typeof CraterNoMedido !== "undefined" ? CraterNoMedido.craterNoMedido(r) : null;
     if (!vacia) { if (mc && CraterNoMedido.esNoMedido(mc)) noMedido[idx] = true; else observado[idx] = true; }
-    if (mc && mc.nSat > 0 && v > 0) sat[idx] = true;
+    if (mc && mc.nSat > 0 && v > 0) {
+      const s0 = sat[idx] || { techo: false, minimo: false };
+      sat[idx] = { techo: s0.techo || mc.alTecho, minimo: s0.minimo || !mc.alTecho };
+    }
     if (!vacia && v > 0 && typeof CraterNoMedido !== "undefined" && CraterNoMedido.fondoNoEstimado(r)) sinFondo[idx] = true;   // R3F3-V101
     if (v <= 0) continue;
     if (v > bins[idx]) bins[idx] = v;
@@ -802,13 +807,14 @@ function buildSparklineData(records, innerKm) {
 }
 
 // F5-102: texto del tooltip de un día del minigráfico. Separa «se miró y no había calor» de «no hubo pasada medida».
-// R3F5-101: con `noMedido` (alguna pasada de la noche no midió el cráter) y `sat` (la MIR saturó: la potencia es un
-// mínimo) el texto lo dice; un día cuya única pasada no midió el cráter no es «sin pasadas medidas» ni «sin detecciones».
+// R3F5-101: con `noMedido` (alguna pasada de la noche no midió el cráter) y `sat` (la MIR saturó: potencia con el techo
+// del sensor o un mínimo, R15FAC-102) el texto lo dice; un día cuya única pasada no midió el cráter no es «sin pasadas medidas» ni «sin detecciones».
 // R3F3-V101: con `sinFondo` (una pasada con calor del día suma alertados sin fondo estimado) el texto avisa que la potencia
 // puede estar sobreestimada.
 function etiquetaDiaSparkline(v, observado, noMedido, sat, sinFondo) {
   const S = typeof CraterNoMedido !== "undefined" ? CraterNoMedido.SIMBOLO + " " : "";
-  if (v > 0) return "VRP: " + fmtVRP(v) + " MW" + (sat ? " · " + S + "MIR saturada en el cráter: la potencia puede ser mayor" : "") +
+  if (v > 0) return "VRP: " + fmtVRP(v) + " MW" + (sat && S ? " · " + S + "MIR saturada en el cráter: " +
+                    CraterNoMedido.consecuenciaSat(sat.techo === true, sat === true || sat.minimo === true) : "") +
                     (sinFondo ? " · " + S + "fondo no estimado en una pasada: la potencia puede estar sobreestimada" : "") +
                     (noMedido ? " · " + S + "una pasada no midió el cráter" : "");
   if (observado) return "pasadas medidas, sin detecciones" + (noMedido ? " · " + S + "otra pasada no midió el cráter" : "");

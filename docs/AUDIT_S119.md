@@ -199,7 +199,7 @@ Con Ejes 1-6 verdes, candidatos ordenados por mi recomendación (decide Nicolás
    `_s118_c2ab/_artifacts/` 86 MB (OK de Nicolás) + fix 7 scripts encoding + `→` en
    fetch.py (ciclo A45 conjunto).
 
-## §8 — Mejoras a la auditoría (pedido de Nicolás S119: "¿se puede mejorar?")
+## §8 — Mejoras a la auditoría (pedido de Nicolás, S119)
 
 La auditoría integral actual (A51, cada ~20 sesiones + Eje 1-7 ad-hoc) cubre bien
 detección/paridad/docs. Los huecos están en las etapas que NO miramos por episodio.

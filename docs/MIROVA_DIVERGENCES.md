@@ -5,8 +5,8 @@
 > estado vigente está en la marca S186 que sigue.
 
 > ⚠️ **S192 (A113, 2026-11-21): la reversión pre-autorizada de los tres sensores está SUSPENDIDA.** Decisión de
-> Nicolás del 2026-11-21 en la sesión coordinadora S192, en respuesta a «¿Suspendo la reversión pre-autorizada
-> hasta que el tablero marque el paso de la vía a K?»: «Sí, suspéndela». Viene del hallazgo F11-102 de la auditoría
+> Nicolás del 2026-11-21 en la sesión coordinadora S192: suspenderla hasta que el tablero marque el paso de la vía
+> a K. Viene del hallazgo F11-102 de la auditoría
 > Codex ronda 2, frente 11 (gravedad 4 condicional, verificador limpio,
 > `D:\codex-vrp\_salida\ronda2\f11_verificacion\VEREDICTO.md`, fuera del repo). Por qué, como geólogo: desde el
 > reemplazo del 2026-11-12 toda la historia publicada de los 11 Tier A es de la vía, y el tablero sólo marca el paso
@@ -392,7 +392,7 @@ Subagente Explore revisó 5 papers MIROVA canónicos buscando tratamiento explí
 > y otros 23 perfiles (24 de 73 con `grep -l Gaua`); corregirla es de la Fase 2 del plan, porque
 > toca archivos con A45.
 
-**Implicación operacional**: proceder a Fase 2 — A/B test 3 alternativas (Opción 1 atm gate, Opción 2 co-validación, Opción 3 cap magnitud) con profile flag aislado. Decisión metodológica Nicolás S70-2: "probar diferentes alternativas hasta llegar a la réplica de MIROVA".
+**Implicación operacional**: proceder a Fase 2 — A/B test 3 alternativas (Opción 1 atm gate, Opción 2 co-validación, Opción 3 cap magnitud) con profile flag aislado. Decisión metodológica de Nicolás (S70-2): probar diferentes alternativas hasta llegar a la réplica de MIROVA.
 
 #### S71 T1 Fase 2 — A/B + adopción Opción C (2026-05-21)
 
@@ -1537,8 +1537,8 @@ Cuando S62+S63 completen:
 > le tocaba a Nicolás (bloque de arranque S186, §b.3): lo hizo el 2026-11-15 (marca siguiente). `vent_anchored` sigue en la guardia K.
 > Texto conservado.
 
-> ⚠️ **S186, regla de posición vigente: «radiante», formalizada el 2026-11-15.** Nicolás respondió «Formalizar
-> radiante» a la recomendación b.3 del bloque de arranque S186, en la sesión S186 (la coordinadora la transmitió a
+> ⚠️ **S186, regla de posición vigente: «radiante», formalizada el 2026-11-15.** Nicolás la aprobó en respuesta
+> a la recomendación b.3 del bloque de arranque S186, en la sesión S186 (la coordinadora la transmitió a
 > esta sesión de documentos y la registra en su bitácora, `tasks/LOOP_OBJETIVOS.md` de `loop/activo`).
 > La regla: la posición del record de la vía es el centroide del cúmulo 8-conexo que contiene a la alertada de mayor
 > radiancia MIR, aunque haya otra alertada más débil en el cráter; `distance_class` sale de ese centroide y de
@@ -1564,7 +1564,7 @@ Cuando S62+S63 completen:
 > alineada con esto. Y la «distancia medida desde el cráter» de la marca S186 vale en los 11 Tier A; en los 34 de la
 > sombra no hay cráter registrado y se mide desde el `lat`/`lon` del catálogo.
 >
-> ⚠️ **S193, «radiante» se mantiene (decisión de Nicolás, 2026-11-21, «Sí, las dos», en S193).** Se midió la variante
+> ⚠️ **S193, «radiante» se mantiene (decisión de Nicolás, 2026-11-21, en S193).** Se midió la variante
 > «cumbre primero» (si hay un alertado dentro de `inner_radius_km`, la posición es el cúmulo de la alertada más
 > radiante dentro del inner), preregistrada (`experiments/_s193_radiante_variante/`, #1083): recupera las 12
 > protegidas sólo OCR de F12-V301 sin perder ninguna ni sumar falsas alarmas en negativos limpios, pero publica como
@@ -1572,8 +1572,8 @@ Cuando S62+S63 completen:
 > baja de 98,73 % a 93,59 %. Es el mismo canje que «cercano» (rechazado el 2026-11-15). La tabla de MIROVA no lista
 > ninguna de las 12 y 10 traen sólo la clase del OCR. Costo aceptado: 12 protegidas sólo OCR, 0 con la tabla sola.
 >
-> ⚠️ **S198, las 8 sin alertado en el cráter: aceptadas como distancia del OCR (decisión de Nicolás, 2026-11-24, «has
-> lo que reomiendes», respuesta a la recomendación de R3F9-V101).** La auditoría Codex, ronda 3, frente 9 (verificador
+> ⚠️ **S198, las 8 sin alertado en el cráter: aceptadas como distancia del OCR (decisión de Nicolás, 2026-11-24,
+> que aprobó la recomendación de R3F9-V101).** La auditoría Codex, ronda 3, frente 9 (verificador
 > limpio, `D:\codex-vrp\_salida\ronda3\f9_r3_verificacion\VEREDICTO.md`, fuera del repo) midió que en las 20 protegidas
 > VIIRS 375 sólo OCR que no se publican nuestro cúmulo tiene la misma energía que MIROVA (20 de 20 dentro de 25 %) y
 > está a 9 a 29 km, mientras la nota del OCR dice 0,8 a 10,5 km; donde Mirova-v1 trae la distancia de su serie de
@@ -2284,8 +2284,8 @@ Evidencia: `docs/S126_CLOUDMASK_RESULTADO.md` (veredicto) y
 
 ## D15 — `Distancia_km` de MIROVA está CUANTIZADO a celdas de su grilla — **HALLAZGO** S124
 
-**Origen.** Nicolás preguntó *"las distancias que me das de MIROVA, ¿respecto a
-qué punto son?"*. Yo había **asumido** que medían desde la coordenada GVP.
+**Origen.** Pedido de Nicolás: aclarar desde qué punto miden las distancias
+de MIROVA. Yo había **asumido** que medían desde la coordenada GVP.
 Auditar en vez de asumir dio algo mejor que la respuesta buscada.
 
 **El hallazgo.** El `Distancia_km` que MIROVA publica **no es una distancia
@@ -2327,14 +2327,14 @@ Control: con celdas arbitrarias el ajuste cae (VIIRS375 a 0,5 km → 89 %; a
 
 **Aplicación inmediata.** El mapa de NdC (`experiments/_s124_ndc_focus/`) dibuja
 la celda **como regla de escala en una esquina, NO anclada al cráter**. La
-primera versión la dibujó centrada en el cráter y Nicolás lo objetó con razón:
+primera versión la dibujó centrada en el cráter, y estaba mal (corrección de Nicolás):
 eso da a entender que la grilla de MIROVA está alineada con el cráter activo, y
 **no lo sabemos**. Del dato se deduce el TAMAÑO de la celda; su POSICIÓN queda
 indeterminada. Anclarla al cráter era volver a inventar precisión, solo que de
 otra forma.
 
 **RESUELTO en la misma sesión — los GeoTIFF del archivo TIENEN la grilla.**
-Nicolás sugirió explorar los TIF/KMZ no explotados y ahí estaba la respuesta:
+A propuesta de Nicolás se exploraron los TIF/KMZ no explotados, y ahí estaba la respuesta:
 los TIF de `../mirova-tif-archive` están georreferenciados (EPSG:4326). De
 `20260520_044801_VIIRS375.tif` (NdC):
 
@@ -2344,8 +2344,8 @@ los TIF de `../mirova-tif-archive` están georreferenciados (EPSG:4326). De
 - **Centro de la grilla: (-36.863270, -71.378535)** — a 140 m del GVP y a
   **439 m al NORTE del cráter Nicanor**. La grilla NO está centrada en el
   cráter activo, y el cráter cae al borde de una celda (a ~56 m del borde N de
-  la suya en la reproyección). La sospecha de Nicolás ("¿justo la celda cubre
-  simétricamente el cráter?") era correcta: no lo cubre.
+  la suya en la reproyección). La celda tampoco cubre
+  simétricamente el cráter.
 - **Caveat**: el TIF es una reproyección lat/lon de visualización de su grilla
   UTM (celdas 382×381 m, no 375 exactos). Se probó inferir la celda de
   referencia del `Distancia_km` contra las 4 alertas al cráter de NdC y **no
@@ -3045,7 +3045,7 @@ los Tier A. Hay que medirlo antes de proponer nada.
 > queda en las guardias; decía «PROPUESTA: rige sólo desde el merge del PR B1, #974»)**: la cara VIIRS 375 de esta divergencia describe K. Desde el merge de B1, el fondo de VIIRS 375 de producción es el de la vía «código MIROVA» (el del código de MIROVA, relleno como `fillmissing2`, D34), no el anillo regional de K; lo que sigue describe K en VIIRS 375. K queda en la guardia K de VIIRS (`pipeline/profiles/guardia_k_viirs.yaml`). Texto conservado.
 
 > ⚠️ **S162 (2026-10-24): el A/B de D25 sobre K se leyó y D25 tal como está NO SE ADOPTA (decisión de Nicolás:
-> «sobre las decisiones mías haz lo que tú recomiendes», sobre la recomendación de no adoptar).** La divergencia sigue
+> aceptar la recomendación de no adoptar).** La divergencia sigue
 > ABIERTA, pero la palanca deja de ser «la media de los vecinos del paper». Veredicto sellado: DECIDE NICOLÁS (P1
 > limpio; P2 BLOQUEA en V1 VIIRS 750, neto +6, p 0,16, y en V2 VIIRS 375 con SN; M MEJORA sólo en V1 VIIRS 750 cenit
 > ≤ 40°; en los demás estratos actúa como ganancia pareja, d mejora y d′ no), confirmado bit a bit por verificador
@@ -3142,10 +3142,10 @@ su sustrato son 11 pasadas de rescate con 0 alertas de MIROVA, así que no hay n
 
 ---
 
-## D27: ⚠️ **S216 (A113, 2026-12-09): SUPERADA también en VIIRS. Producción procesa VIIRS 375 y 750 de día desde el merge del PR «S216 D-10» (`enable_daytime_viirs: true`, decisión de Nicolás del 2026-12-09, respuesta «Encender 375 y 750»), con la rama diurna de la vía; D27 queda cerrada en los tres sensores para los 11 volcanes del NRT (los preliminares siguen sólo de noche)** · ⚠️ **S214 (A113, B-404 de la auditoría S213): SUPERADA en MODIS, vigente sólo en VIIRS. Producción procesa MODIS de día desde la decisión de Nicolás del 2026-11-21 (S193, `enable_daytime_modis: true`, ficha v1.71) con la rama diurna de la vía; VIIRS sigue sólo de noche (`enable_daytime_viirs: false`, D-10, issue #813)** · El día no existe: la Tabla 1 diurna (K1 = -0,6, C1 = 0,02, C2 = 15) está escrita y nunca se ejecuta. **DELIBERADA (MISSION: sólo noche), registrada S138 para que conste como divergencia literal** S138
+## D27: ⚠️ **S216 (A113, 2026-12-09): SUPERADA también en VIIRS. Producción procesa VIIRS 375 y 750 de día desde el merge del PR «S216 D-10» (`enable_daytime_viirs: true`, decisión de Nicolás del 2026-12-09), con la rama diurna de la vía; D27 queda cerrada en los tres sensores para los 11 volcanes del NRT (los preliminares siguen sólo de noche)** · ⚠️ **S214 (A113, B-404 de la auditoría S213): SUPERADA en MODIS, vigente sólo en VIIRS. Producción procesa MODIS de día desde la decisión de Nicolás del 2026-11-21 (S193, `enable_daytime_modis: true`, ficha v1.71) con la rama diurna de la vía; VIIRS sigue sólo de noche (`enable_daytime_viirs: false`, D-10, issue #813)** · El día no existe: la Tabla 1 diurna (K1 = -0,6, C1 = 0,02, C2 = 15) está escrita y nunca se ejecuta. **DELIBERADA (MISSION: sólo noche), registrada S138 para que conste como divergencia literal** S138
 
-> ⚠️ **S216 (A113, 2026-12-09; D-10, issue #813).** Nicolás aprobó encender el día de VIIRS 375 y 750 («Encender 375
-> y 750») tras la revisión en imagen de los 24 casos que el A/B #1084 dejó pendientes
+> ⚠️ **S216 (A113, 2026-12-09; D-10, issue #813).** Nicolás aprobó encender el día de VIIRS 375 y 750
+> tras la revisión en imagen de los 24 casos que el A/B #1084 dejó pendientes
 > (`D:/vrp-trabajo/temporales/s216/diavii/INFORME.md`): de las 19 protegidas «no recuperadas» de VIIRS 375, en 17 MIROVA
 > también pone el calor lejos del cráter (la distancia «cercana» venía del OCR, A119) y 2 son la pérdida de la regla
 > «radiante» que ya ocurre de noche (Villarrica, D8'); de las 5 publicaciones de 1 MW o más fuera de Chillán, 1 es
@@ -3804,7 +3804,7 @@ el efecto no se ha medido.
   desde ese punto contra 6,45 km de MIROVA, es compatible). Cómo elige su posición el NRT sigue SIN DATO (D8'). De lo
   nuestro: la distancia se mide desde el cráter en los 11 Tier A; en los 34 de la sombra no hay `vent_lat` y
   `get_detection_anchor` cae al `lat`/`lon` del catálogo. Texto anterior, conservado: La vía publica el centroide del cúmulo 8-conexo de la alertada más radiante, con la
-  distancia medida desde el cráter (D8'; regla «radiante», formalizada por Nicolás el 2026-11-15). MIROVA publica el píxel alertado más caliente, y su `Distancia_km` se comporta
+  distancia medida desde el cráter (D8'; regla «radiante», vigente desde el 2026-11-15 por decisión de Nicolás). MIROVA publica el píxel alertado más caliente, y su `Distancia_km` se comporta
   como la del alertado más lejano medida desde el centro de su grilla (`docs/audit_s139/DISTANCIA_MIROVA_VS_TIF.md`).
   CONFIRMADO. En MODIS el centroide y el alertado más lejano difieren más de 1 km en 51 de 472 records con alerta. La
   clase coincide con la de MIROVA en 98,7 % (D8').
@@ -3943,8 +3943,13 @@ saturada, 3,41 a 3,46 W m-2 sr-1 um-1 (DN 55800 a 56580, unos 357 K, distinta en
 uint16 ni siquiera alcanza el techo: 65527 × 6,104e-5 + 0,00167 = 4,0017. La guía de NASA (VIIRS L1B UserGuide, Aug
 2021) da el Reported Range de I4 = 4,65933 (Tabla C.3, pág. 42, umbrales fuera de rango) y el bit 4 «Saturation» de
 I y M (Tabla C.1, pág. 40); la regla «the pixel radiance is set to 'Reported Range' value» está en la Tabla C.2, que
-es de la Day-Night Band (pág. 41), no de I y M (verificador de #1279, H1). Para I04 el techo es inferencia: lo
-respaldan el SDR de NOAA, que guarda la saturada en el máximo de su escala (4,651, 367 K), y las cifras de MIROVA.
+es de la Day-Night Band (pág. 41), no de I y M (verificador de #1279, H1). La regla de I y M sí está escrita: la nota
+1 de la Tabla C.1 (pág. 41) fija el DN crudo saturado en 4095; la guía no dice qué radiancia sale de ese DN, y los
+3,41 a 3,46 del archivo calzan con la cuenta 4095 calibrada (deducción del diagnóstico S217).
+El techo es otra cosa: el máximo de escala de la guía, cercano al del SDR de NOAA, que guarda la saturada en 4,651
+(367 K, 0,18 % bajo 4,65933); se usa porque reproduce las cifras de MIROVA. [2026-12-11, S219, acta r15 (R15FAC-117,
+V15-701 y V15-703): antes decía «Para I04 el techo es inferencia: lo respaldan el SDR de NOAA, que guarda la saturada
+en el máximo de su escala (4,651, 367 K), y las cifras de MIROVA».]
 El código publicado de MIROVA no trata la saturación (`MIROVA_VIIRS750_hotspot_detection.m:148-154`); qué lector usa
 y qué hace con el bit es SIN DATO. En la práctica su cifra es la del techo.
 

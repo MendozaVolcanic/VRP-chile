@@ -30,6 +30,9 @@
 **Estado**: ✓ CONFIRMADA (high confidence)
 
 **Evidencia**:
+
+> ⚠️ **S219 (2026-12-11, acta r15, R15FAC-117 y V15-701; marca A113):** la frase de que el L1B «clampea la radiancia al Reported Range» es FALSA para las bandas I y M. Esa regla es de la Day-Night Band (Tabla C.2, nota a, pág. 41). Para I y M la nota 1 de la Tabla C.1 (pág. 41) fija el DN crudo saturado en 4095, y el diagnóstico S217 midió que NASA guarda 3,41 a 3,46 W en I04, bajo el Reported Range (D38). El texto de abajo se conserva como estaba.
+
 - VIIRS L1B UserGuide Aug 2021 Tabla C.1 verbatim: bit-2 = Saturation; "pixel radiance is set to 'Reported Range' value"
 - BT LUT max I4 = 361.77 K, I5 = 423.33 K (UserGuide verbatim)
 - Audit pipeline code: `FLAG_DNS = {65532, 65533, 65534, 65535}` solo cubre sentinels DN, no quality flags

@@ -1,7 +1,7 @@
 # Encendido de la vía «código MIROVA» en MODIS: diseño de los dos PR (S172)
 
-Fecha: 2026-11-01. Autor: coordinadora S172. Estado: diseño aprobado para preparar (Nicolás, 2026-11-01: «Sí,
-prepáralo» y «lo que recomendabas antes también hazlo»). Nada se mergea sin la frase de Nicolás; el PR B pide además su
+Fecha: 2026-11-01. Autor: coordinadora S172. Estado: diseño aprobado para preparar (Nicolás, 2026-11-01, que
+aprobó también las recomendaciones anteriores). Nada se mergea sin la aprobación de Nicolás; el PR B pide además su
 sí de A45 con la pre-autorización de la reversión. Tag defensivo: `pre-s171-adopcion-modd` (`d3cd0b2ae`, empujado).
 
 Regla que este diseño implementa: `experiments/_s171_modd_adopcion/REGLA_REVERSION_MODD_BORRADOR.md` (rama

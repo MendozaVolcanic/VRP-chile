@@ -1,5 +1,5 @@
-// agua.js (S193, pedido de Nicolás del 2026-11-21: «tenemos gente revisando las anomalías, sería bueno mejorar los
-// mapas»). Capa de cuerpos de agua y marca «pico sobre agua» para quien revisa anomalías a mano.
+// agua.js (S193, pedido de Nicolás del 2026-11-21: mapas más útiles para quienes revisan las anomalías). Capa de
+// cuerpos de agua y marca «pico sobre agua» para quien revisa anomalías a mano.
 //
 // POR QUÉ. De noche un lago guarda el calor del día y queda más tibio que la roca y la nieve que lo rodean: para el
 // detector es un conjunto de píxeles más tibios que sus vecinos, que es lo que busca. MIROVA no tiene máscara de agua

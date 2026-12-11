@@ -1,4 +1,4 @@
-# Nubes, pisos VRP y filtros de distancia — cuatro preguntas de Nicolás (S124)
+# Nubes, pisos VRP y filtros de distancia: cuatro preguntas (S124, pedido de Nicolás)
 
 Las cuatro apuntaban a cosas reales. Una destapó un problema de interpretación
 serio (julio), otra corrigió una hipótesis mía (el piso), y dos aclaran
@@ -6,7 +6,7 @@ arquitectura.
 
 ## 1. Nubes: el "apagón" de julio en NdC fue CEGUERA, no calma
 
-Nicolás: *"sé que en julio tuvimos semanas enteras de nubes y lluvias"*. Confirmado,
+Julio tuvo semanas enteras de nubes y lluvias (dato de Nicolás). Confirmado,
 y el dato **ya estaba en cada record** — no hay que instrumentar nada nuevo:
 
 | mes | pasadas | pasadas CIEGAS | % ciego | nube mediana (px ROI) | noches útiles |
@@ -63,9 +63,9 @@ divergencia real respecto de MIROVA, que publica el hotspot esté donde esté y
 reporta su distancia. (Las filas del CSV con distancias de 18-31 km existen; la
 etiqueta `FALSO_POSITIVO` que las acompaña es del scraper de Nicolás, no de MIROVA.)
 
-Nicolás lo formuló bien: *"mirova réplica debería detectar el píxel o los píxeles
-de mayor valor como lo hace MIROVA, mientras que en experimental lo seteamos para
-un área menor donde sabemos está el cráter activo"*. Eso es exactamente el diseño
+Criterio de Nicolás: la réplica de MIROVA debe detectar el píxel o los píxeles
+de mayor valor como lo hace MIROVA, mientras que el experimental se ajusta a
+un área menor donde se sabe que está el cráter activo. Eso es exactamente el diseño
 del pipeline. La única capa que se sale es el frontend.
 
 ## 3. El piso VRP: existe, pero NO es lo que nos impide ver lo mínimo

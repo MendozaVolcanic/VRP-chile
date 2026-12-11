@@ -106,5 +106,5 @@ punto de partida (mismos que S95), a calibrar con el A/B.
 - **PCC MODIS cientos de MW**: MIROVA reporta 0 desde MODIS (ciego a sub-píxel). Es
   campo difuso warm-scene (A23/A18), NO es Test1/VIIRS375. Fix propio futuro.
 - **Popup del mapa muestra suma scene-wide cruda** (`index.html:2455`) = el ">1000 MW"
-  que vio Nicolás. Fix display separado (quick win, 3 vistas).
+  que se veía en el mapa. Fix display separado (quick win, 3 vistas).
 - **¿Mantener Cluster + Núcleo display?**: sí (S99 audit): sirven a regímenes distintos.

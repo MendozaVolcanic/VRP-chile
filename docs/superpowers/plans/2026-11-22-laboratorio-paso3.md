@@ -7,10 +7,10 @@ sólo cuando un perfil la enciende, y dejar listo (sin despachar) el barrido de 
 `experiments/_s194_lab_zona_a/evaluar.py calibrar` (§5 del PREREGISTRO sellado).
 
 **Base:** `origin/main` en `3bb44e830`, tag defensivo `pre-s195-laboratorio-paso3` (A45: Nicolás, 2026-11-22,
-«Sí, A45 (Recomendado)» a implementar la zona A en la vía sólo para el laboratorio y correr el barrido; toca
+aprobó implementar la zona A en la vía sólo para el laboratorio y correr el barrido; toca
 `pipeline/mirova_v750_codigo.py` y `pipeline/profile.py`). Producción no cambia ni un byte.
 
-**Decisión de diseño (Nicolás, 2026-11-22, opción (a), textual: «(a) Sólo la caja sensible (Recomendado)»):** la
+**Decisión de diseño (Nicolás, 2026-11-22, opción (a): sólo la caja sensible):** la
 zona A es el círculo de `inner_radius_km` alrededor del cráter **cortado por la región sensible** de la vía
 (BOX == 2). Por qué: el pre-registro sellado exige que el brazo s = 5,0 dé exactamente las cuentas de producción
 (`evaluar.control_barrido`). Con la zona A como el círculo entero y los pisos sensibles, 4.636 celdas de la zona A

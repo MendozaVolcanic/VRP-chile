@@ -21,7 +21,7 @@ dominio activo). Solo en Nevados de Chillán la tasa sube claramente sobre el fo
 como gate automático pass/fail; sí incorporarlo como **panel de contexto manual** (enlace +
 `alerta`/`pixeles_calientes` del día más cercano) en la auditoría S131+ para los casos FN que
 el protocolo actual marca como "irreducibles" (D11/A82/A83), y como insumo del próximo caso
-tipo A77/A78 cuando Nicolás reporte "erupciona y no lo vemos".
+tipo A77/A78 cuando haya un aviso de erupción que no se ve en los datos.
 
 ---
 

@@ -100,5 +100,5 @@ Dos caminos, no excluyentes:
   VRP muestra detecciones persistentes; el caveat sub-píxel de Reath (líneas 623-631) coincide
   con nuestro A82/A83". Se implementa como chip/nota en el Panel 1 + párrafo en el draft.
 
-**Recomendación:** empezar por B (valor inmediato para el paper, cero riesgo) y, si Nicolás
+**Recomendación:** empezar por B (valor inmediato para el paper, cero riesgo) y, si se
 quiere el overlay cuantitativo, intentar A con `investigacion` (bounded, aviso si hay paywall).

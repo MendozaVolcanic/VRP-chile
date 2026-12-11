@@ -1,7 +1,7 @@
 # Plan de mejoras del perfil experimental, una por una (S196)
 
 > **Qué es.** Un plan para cada mejora del laboratorio que no tenía plan escrito. Pedido de Nicolás del 2026-11-23:
-> «debemos tener planes para el experimental»; aprobó escribir un documento de planificación con todos los huecos. No
+> planes para el experimental; aprobó escribir un documento de planificación con todos los huecos. No
 > enciende nada ni toca `pipeline/`, perfiles ni workflows. Las decisiones que sólo puede tomar Nicolás están en el
 > §14. El ítem P0 (§2b), pedido por Nicolás el mismo día, va primero.
 >
@@ -109,11 +109,10 @@ para que cada una se pueda revisar contra él.
 
 ## 2b. P0. Que una anomalía conocida no esconda un foco nuevo en otra parte del edificio
 
-> Requisito de Nicolás del 2026-11-23, transmitido por la coordinadora S196, que va **antes que todo lo demás**: «no
-> queremos que una señal constante como el lacolito de puyehue o el crater de villarrica nos oculte posibles señales
-> volcanicas que se den en otra parte del edificio y que si son incipientes quedaran ocultas tras las otras anomalaias
-> ya conocidas y que pueden ser mayores [...] en replica solo se prublica la mayor anomalia [...] en experimental
-> deberia permitir mas de una si es que exisitieran».
+> Requisito de Nicolás del 2026-11-23, transmitido por la coordinadora S196, que va **antes que todo lo demás**: una
+> señal constante (el lacolito de Puyehue, el cráter de Villarrica) no debe ocultar posibles señales volcánicas
+> incipientes en otra parte del edificio, que quedarían tras las anomalías ya conocidas y mayores. En la réplica
+> sólo se publica la anomalía mayor; el experimental debería permitir más de una si existen.
 
 **El fenómeno.** Un volcán con una fuente térmica constante (el lacolito y la fisura de Cordón Caulle, el lago de lava de
 Villarrica, el cráter de Láscar) puede abrir un foco nuevo en otro lado: una fisura en el flanco, un domo, una fumarola
@@ -313,7 +312,7 @@ censo MOD-D (2026-06-04 01:20 y 2026-08-04 07:45). En total, 6 RUTINA de la tabl
 día alertaron; las RUTINA no publicadas, 59 de 171). Ver el §0 sobre lo que NHI mide a esa escala.
 
 **Plan.** Sacarla del laboratorio y anotarla en la cuenta de paridad MODIS como sobre-publicación (6 pasadas en casi
-nueve meses), con la explicación física de arriba. No necesita experimento. Si Nicolás quiere seguirla, el lugar es la
+nueve meses), con la explicación física de arriba. No necesita experimento. Si se decide seguirla, el lugar es la
 vigilancia de paridad (`scripts/auto_audit_weekly.py`), no un perfil.
 
 **Riesgos, costo, A45.** Ninguno; una línea en la fila de BEYOND (hecha en este PR). No toca A45.
@@ -594,7 +593,7 @@ se cae al apagar el diario y hay que reescribirlo para que apunte al laboratorio
 que conviene antes es correr la suite con los dos workflows retirados en una rama, para ver la lista real de rojos.
 
 **Riesgos y protección de producción.** No toca la detección. El riesgo es apagar un vigilante que alguien espera: por
-eso Nicolás eligió D1 (a), «retirarla después, en su propio PR». El plan: (1) un PR que apaga los dos workflows y deja
+eso Nicolás eligió D1 (a): retirarla después, en su propio PR. El plan: (1) un PR que apaga los dos workflows y deja
 el perfil y los datos congelados (sin borrar `data/experimental_v2/`, A38), arregla el control de
 `test_laboratorio_paso1_s193.py` y desacopla `vigilancia_guardia_modis.py` y `vigilancia_guardia_viirs.py`; (2) cuando el laboratorio tenga cron, la
 pestaña pasa a leerlo. Borrar los datos viejos queda para el final, con tag (A38).
@@ -627,8 +626,8 @@ S190), y ninguna extensión nueva corre al mismo tiempo que MEJ-5 en el mismo pe
 
 ## 14. Decisiones que le tocan a Nicolás
 
-**Decididas el 2026-11-23.** Nicolás respondió a la tabla de abajo, textual: «lo que recomiendas pero armas un visor
-donde yo pueda elegir el radio con un mapa e ir moviendolo» (transmitido por la coordinadora S196). Queda así:
+**Decididas el 2026-11-23.** Nicolás aprobó las recomendaciones de la tabla de abajo y pidió además un visor
+para elegir el radio sobre un mapa e irlo moviendo (transmitido por la coordinadora S196). Queda así:
 
 | # | decisión | qué se hizo o qué sigue |
 |---|---|---|

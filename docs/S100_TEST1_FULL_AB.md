@@ -2,7 +2,7 @@
 
 Run GH **26921561612** (success, 22 jobs = baseline/ctxpeak × 11 Tier A, ventana
 2026-04-01..05-31). Artifacts → `experiments/_s99_audit/_ab_full_art/`. Motivado por
-la pregunta de Nicolás S100: validar la adopción contra TODA la base, no solo los 3
+el pedido de Nicolás S100: validar la adopción contra TODA la base, no solo los 3
 vols del A/B S99.
 
 ## ⚠️ Confounder detectado (A8/A18/A62)
