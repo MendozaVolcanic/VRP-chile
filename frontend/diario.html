@@ -690,7 +690,7 @@ function buildDatasets(jsonData, mirovaForVolc, volcanoName) {
     return SENSOR_COLOR[b] ? { clave: b, color: SENSOR_COLOR[b], label: SENSOR_LABEL[b] } : null;
   });
   if (diaPropios.length) ds.push(DiurnoTablero.dataset(diaPropios));   // S193
-  return { datasets: ds, n_records: recsTodos.length, marcasCnm: marcasCnmDiario(jsonData) };
+  return { datasets: ds, n_records: recsTodos.length, marcasCnm: marcasCnmDiario(jsonData, volcanoName) };
 }
 
 // S219: detecciones del período que vienen del dato rápido de NASA (NRT) y todavía no tienen su Standard; su potencia puede
@@ -709,7 +709,7 @@ function ponerProvisoriasDiario(s1, n) {
 // dato o barrido sin posición), hueca si sólo la MIR saturó (potencia con el techo del sensor, o un mínimo sin él:
 // R15FAC-102, frontend/crater_no_medido.js). Mismo filtro que el
 // conteo (noche, período, sin escena vacía; frontend/crater_no_medido.js). El día es el UTC de las barras.
-function marcasCnmDiario(jsonData) {
+function marcasCnmDiario(jsonData, volcanoName) {
   if (typeof CraterNoMedido === "undefined") return [];
   const porDia = new Map();
   const sumar = (mk, noMedido) => {
@@ -720,22 +720,26 @@ function marcasCnmDiario(jsonData) {
   };
   for (const mk of CraterNoMedido.marcasGrafico(jsonData?.records || [],
          r => r._diurna !== true && enPeriodo(parseUtcMs(r.datetime_utc)), parseUtcMs)) sumar(mk, mk.noMedido);
-  // S220 (auditoría S219, F3-301): también la pasada de día con la MIR saturada (raya hueca), que es la que más cambia
-  // con el techo del sensor; los días con sólo esa pasada (Chillán 2026-11-26, 11-29 y 12-09) quedaban sin raya. De la
-  // pasada de día sólo entra la saturación: el cráter sin medir de día lo dice el conteo, no la raya (R3F5-101).
+  // S220 (auditoría S219, F3-301): también la pasada de día con la MIR saturada al techo y potencia (raya hueca, como el
+  // mosaico), que es la que más cambia con el techo del sensor; los días con sólo esa pasada saturada (Chillán
+  // 2026-11-26, 11-29 y 12-09) quedaban sin raya. De la pasada de día sólo entra esa saturación: el cráter sin medir de
+  // día lo dice el conteo, no la raya (R3F5-101).
   for (const mk of CraterNoMedido.marcasGrafico(jsonData?.records || [],
-         r => r._diurna === true && enPeriodo(parseUtcMs(r.datetime_utc)), parseUtcMs)) if (mk.sat) sumar(mk, false);
+         r => r._diurna === true && enPeriodo(parseUtcMs(r.datetime_utc)) &&
+              CraterNoMedido.saturadaAlTecho(CraterNoMedido.craterNoMedido(r)) && eqVrpDisplay(r, volcanoName) > 0,
+         parseUtcMs)) sumar(mk, false);
   return [...porDia.values()].sort((a, b) => (a.x < b.x ? -1 : a.x > b.x ? 1 : 0));
 }
 
 // S220 (auditoría S219, F3-301): el máximo de las pasadas de día del período, con su número (el gráfico lo dibuja como
 // un sol, sin número salvo al pasar el mouse, y «Max VRP» es de la noche). Si esa pasada tiene la MIR saturada, el aviso
 // de las otras vistas (CraterNoMedido.textoCrater): Chillán 2026-12-03 19:42 publica 116,736 MW con el techo del sensor.
-// La cifra con el valor del archivo no está en el record (SIN DATO): no se muestra. {texto, title} o null. Sólo display.
+// Sólo la saturación al techo (CraterNoMedido.saturadaAlTecho): el cráter no medido tiene su conteo. La cifra con el
+// valor del archivo no está en el record (SIN DATO): no se muestra. {texto, title} o null. Sólo display.
 function textoMaxDiaDiario(maxDia) {
   if (!maxDia || !maxDia.rec) return null;
   const r = maxDia.rec, dt = String(r.datetime_utc).slice(0, 16);
-  const m = typeof CraterNoMedido !== "undefined" ? CraterNoMedido.craterNoMedido(r) : null;
+  const m = typeof CraterNoMedido !== "undefined" ? CraterNoMedido.saturadaAlTecho(CraterNoMedido.craterNoMedido(r)) : null;
   return {
     texto: DiurnoTablero.SIMBOLO + " máx. de día: " + maxDia.v.toFixed(2) + " MW" +
       (m ? " · " + CraterNoMedido.SIMBOLO + " " + CraterNoMedido.textoCrater(m) : ""),
