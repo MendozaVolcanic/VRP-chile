@@ -35,8 +35,8 @@ Existe `apply_d9_scene_cap` (`path_d_cap.py`) + predicado `_path_d_cap_active`
 **Verificado**: el cap funciona en MODIS y VIIRS desde **~2026-05-23**. PCC y Tupungatito
 post-05-23 capean correctamente a 5.00. **La distinción contextual-only es la salvaguarda**
 que el gate t_bg ciego de S86 no tenía: una erupción real (Lascar 02-17) dispara BT/NTI duros
-(n_bt>0 por lava caliente) → NUNCA se capea. **Por eso NO se pierden TPs reales** — responde
-la duda de Nicolás. El gate refutado en S86 era `t_bg<260` *ciego* (sin contextual-only).
+(n_bt>0 por lava caliente) → NUNCA se capea. **Por eso NO se pierden TPs reales**, y eso responde
+esa duda. El gate refutado en S86 era `t_bg<260` *ciego* (sin contextual-only).
 
 ## 3. Cuatro problemas que el cap D9 NO resuelve
 
@@ -72,10 +72,10 @@ la duda de Nicolás. El gate refutado en S86 era `t_bg<260` *ciego* (sin context
 ya probado. La zona gris P3 (foco t_max alto sobre fondo 271–273) requiere R2 pixel-level
 antes de tocar.
 
-## 6. ADDENDUM — análisis POR SENSOR (insight de Nicolás, el decisivo)
+## 6. ADDENDUM — análisis POR SENSOR (aporte de Nicolás, el decisivo)
 
-Nicolás: "MODIS solo ve pocas cosas y solo cuando son grandes; MIROVA reporta cada satélite
-por separado." Re-análisis separando sensores (`experiments/_s93_audit/covalidation_impact.py`
+Criterio de Nicolás: MODIS sólo ve pocas cosas y sólo cuando son grandes, y MIROVA reporta cada satélite
+por separado. Re-análisis separando sensores (`experiments/_s93_audit/covalidation_impact.py`
 + conteos CSV) — esto reorienta TODO:
 
 **Detecciones nuestras vs MIROVA, por sensor (11 Tier A, ~5 meses):**
@@ -106,8 +106,8 @@ por sensor. VIIRS750 se grafica en las 3 vistas pese a que MIROVA no lo usa.
 
 ## 7. ⚠️ CORRECCIÓN (fin de S93) — BUG del loader invalida la división VIIRS
 
-**Nicolás detectó el error**: "MIROVA publica todos los sensores, no es que no use
-VIIRS750 — detecta menos, igual que VIIRS375." Tenía razón. El loader
+**Error detectado por Nicolás**: MIROVA publica todos los sensores; no es que no use
+VIIRS750, sino que detecta menos, igual que VIIRS375. El loader
 `mirova_csv_loader.normalize_sensor` mapeaba mal la etiqueta CSV **`VIIRS`** (a secas,
 = M-band 750m) → la bucketizaba como **VIIRS375** (orden de `if` equivocado, regla A48:
 heurística S86 no verificada contra el frontend). El CSV tiene 7185 filas `VIIRS`.

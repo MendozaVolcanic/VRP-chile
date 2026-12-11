@@ -1,6 +1,6 @@
 # ¿Sirve un cron externo para el NRT? Evaluación S141 (2026-09-15)
 
-Pregunta de Nicolás: "si el NRT depende de GitHub Actions, quizás tenemos que usar cron job".
+Pregunta (pedido de Nicolás): si el NRT depende de GitHub Actions, ¿hace falta un cron job externo?
 
 ## 1. El fenómeno
 

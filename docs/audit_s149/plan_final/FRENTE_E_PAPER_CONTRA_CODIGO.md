@@ -31,7 +31,7 @@ de línea están corridos (A101); los de este informe son de hoy.
 
 ---
 
-## 0. La respuesta corta a la pregunta de Nicolás
+## 0. La respuesta corta a la pregunta del frente
 
 Sí, hay enredo, y tiene una forma precisa. De los 28 flags encendidos del perfil, **8 ejecutan el algoritmo del paper** (los Tests 2 y 3 con su
 Tabla 1 nocturna, el segundo pase, los filtros de no aptos, el área fija). Alrededor hay tres capas propias:

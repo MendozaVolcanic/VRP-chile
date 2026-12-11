@@ -8,7 +8,7 @@ Terra en ella: la vigilancia por plataforma abre una ALARMA en vez de un aviso i
 mezcla en la ventana de MODIS noches con dos satélites y noches con uno (una mirada menos por noche cambia el recall por
 muestreo, no por el detector, como con Suomi NPP en S161), el NRT gasta búsquedas vacías que el log no distingue de «no
 pasó», y los gráficos no marcan el día en que MODIS pierde la pasada de la mañana. NASA no da hora: por decisión de
-Nicolás del 2026-11-26 («Sí, regístralo», a la propuesta de las 00:00 UTC del 1-dic) se toma el inicio del día; se
+Nicolás del 2026-11-26 (aprobó la propuesta de las 00:00 UTC del 1-dic) se toma el inicio del día; se
 pierde a lo más la pasada nocturna de Terra de ese día, si existiera.
 
 LAS DOS PREGUNTAS DEL INSTRUMENTO. (1) ¿Fallaría antes del cambio? Sí: sin la entrada de Terra, las seis fallan (la

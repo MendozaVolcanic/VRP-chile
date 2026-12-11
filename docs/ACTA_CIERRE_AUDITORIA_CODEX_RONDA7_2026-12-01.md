@@ -22,7 +22,7 @@ limpio; el cierre informado de Codex tuvo el suyo. Como las actas anteriores: **
 | Registro de hallazgos verificados | 535 filas (28 de los frentes de la ronda 7, ninguna refutada), `D:\codex-vrp\_salida\ronda7\hallazgos_verificados.csv` (fuera del repo) |
 | Veredictos | `D:\codex-vrp\_salida\ronda7\fs_r7_verificacion\`, `ft_r7_verificacion\`, `cierre_verificacion\` (`VEREDICTO.md`) |
 | Cierre de Codex | `D:\codex-vrp\_salida\ronda7\cierre\INFORME.md` (terminado 2026-12-01 20:36 UTC) |
-| Decisión de lanzarla | Nicolás, 2026-11-30: «usa lo que queda de chat gpt para continuar las auditorias» |
+| Decisión de lanzarla | Nicolás, 2026-11-30: continuar las auditorías con la cuota restante de Codex |
 
 Los archivos de `D:\codex-vrp\` están fuera del repo a propósito. Si se pierden, esta acta y la ficha conservan lo
 decidido, no la evidencia.

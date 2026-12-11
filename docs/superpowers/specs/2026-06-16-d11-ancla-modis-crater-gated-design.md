@@ -11,7 +11,7 @@ El ancla espacial honesta MODIS (`enable_honest_anchor_modis`) está OFF. Si se 
 el recall D12 de Láscar — cluster real al cráter clasificado `far` por el píxel suelto en el Salar),
 también promovería a `summit` los **artefactos topográficos del valle de Nevados de Chillán**
 (A69/D11): ~141 detecciones de bajo nivel cuyo cluster cae cerca del cráter pero **sin señal
-volcánica real** (cráter ETI≈0, VIIRS375 no ve nada esas noches; "artefacto puro" confirmado por
+volcánica real** (cráter ETI≈0, VIIRS375 no ve nada esas noches; artefacto puro, confirmado por
 Nicolás S110).
 
 ### Evidencia (probes S110 + papers-first, este frente)

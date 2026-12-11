@@ -122,7 +122,7 @@ def test_sello_ventanas_de_veredicto_no_tocan_las_de_desarrollo():
 
 
 def test_sello_chillan_caja_nhi_corregida():
-    """Re-sello S196 (2026-11-23, decisión de Nicolás «Corregir y re-sellar»): NHI-v1 corrigió el centro de Nevados de
+    """Re-sello S196 (2026-11-23, decisión de Nicolás: corregir y re-sellar): NHI-v1 corrigió el centro de Nevados de
     Chillán (PR #1 de NHI-v1, merge 55461a4fa6d2; cajas en el commit 4d24515abe1e) y su caja ahora contiene el punto del
     volcán de volcanoes.yaml, así que su serie SWIR puede respaldar o desmentir publicaciones de Chillán. Antes del
     re-sello (cajas en 09c45707e9a6) el centro estaba a 61 km, junto a Antuco, y la caja no era usable."""

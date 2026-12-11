@@ -9,7 +9,7 @@
 
 ## 0. En una pantalla
 
-**El objetivo** (palabras de Nicolás, 2026-09-21): máxima fidelidad a MIROVA en la réplica, con **paridad en
+**El objetivo** (decisión de Nicolás, 2026-09-21): máxima fidelidad a MIROVA en la réplica, con **paridad en
 los dos sentidos** (publicar lo que MIROVA publica y callar donde calla; lo extra va al experimental); más
 detecciones, con posibles falsos positivos, en el experimental.
 
@@ -40,7 +40,7 @@ temperatura de brillo encendido).
 |---|---|---|---|
 | "VIIRS captura todo lo que MIROVA publica; sólo MODIS puede perder sub-píxel" (sesión 10) | memoria `feedback_mirova_equivalent_priorities` | el índice lo resumió como "pérdidas bajo 0,5 MW aceptables" | criterio de recall de VIIRS en 4 pre-registros, en `evaluar.py:615`, en el plan de paridad de S146; y S131 cerró **111 alertas perdidas** de VIIRS como "no fallas" (frente A, H2 y H3) |
 | Ya existe una **tabla de terminado** por sensor, congelada por Nicolás el 2026-09-14 | `docs/superpowers/specs/2026-09-13-plan-definitivo-paridad-design.md:75-95` | ningún bloque de arranque ni `CLAUDE.md` la cita | esta misma auditoría iba a proponer metas desde cero (frente A, H4) |
-| "Fidelidad en los dos sentidos", dicho por Nicolás en S135, S148 y hoy | bitácoras y memoria | cada resumen del agente se quedó con una mitad; `CLAUDE.md` dice "priorizamos recall sobre precision" y una memoria de S143 dice "cobertura primero", que es glosa del agente | el freno a la caja de S130 y el orden de los frentes (frente A, H1 y H5) |
+| Fidelidad en los dos sentidos, criterio de Nicolás fijado en S135 y repetido en S148 y S149 | bitácoras y memoria | cada resumen del agente se quedó con una mitad; `CLAUDE.md` dice "priorizamos recall sobre precision" y una memoria de S143 dice "cobertura primero", que es glosa del agente | el freno a la caja de S130 y el orden de los frentes (frente A, H1 y H5) |
 | Calidad de los CSV del scraper por mes | `docs/audit_s139/MAPA_BASES_MIROVA_V1.md` §2 | sin puntero | ventana de A/B elegida sin mirarla (arreglado hoy: regla A119 y aviso en el cargador) |
 | El "86 % de cobertura en enero" | el mismo documento | al resumirlo se perdió que era Tupungatito ausente en el denominador; sin él, enero da 96 a 99 % | el "enero no se usa" de A119, que hay que rebajar (frente B, B-03) |
 | S131 cruzó NHI-v1 contra nuestras detecciones: en 4 de 5 volcanes su tasa de alerta iguala a su tasa basal | `docs/s131/agentes/OTRO_SENSOR.md` | no lo cita nadie | el plan de validar el experimental con SWIR: una coincidencia saldría "confirmada" por azar (frente F, F-4) |

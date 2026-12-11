@@ -24,7 +24,7 @@ leen.
 | Copia auditada | main `c63288102` (v1.148, con #1179 y #1180) |
 | Registro | 625 filas (12 del frente X-r10), `D:\codex-vrp\_salida\ronda10\hallazgos_verificados.csv` (fuera del repo) |
 | Veredicto | `D:\codex-vrp\_salida\ronda10\fx_r10_verificacion\VEREDICTO.md`: 11 CONFIRMADO, 0 EN PARTE, 0 REFUTADO, 1 hallazgo propio |
-| Decisión de lanzarla | traspaso S210 aprobado por Nicolás («continua con todo», 2026-12-03), candidatos R9FW-109 y R8FU-106 |
+| Decisión de lanzarla | traspaso S210 aprobado por Nicolás el 2026-12-03, candidatos R9FW-109 y R8FU-106 |
 
 ## Conteo (gravedad del verificador)
 

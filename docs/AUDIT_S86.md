@@ -1,7 +1,7 @@
 # Auditoría integral S86 — síntesis cross-source
 
 **Fecha**: 2026-05-28
-**Disparador**: Nicolás S86 — "¿el gap precisión 0.024 es realmente bug, o las anomalías MIROVA son simplemente las más fuertes y nosotros detectamos un superset volcánico real?"
+**Disparador** (S86, pedido de Nicolás): determinar si el gap de precisión 0.024 es realmente un bug, o si las anomalías MIROVA son simplemente las más fuertes y nosotros detectamos un superset volcánico real.
 **Metodología**: 5 subagentes paralelos (E clasificación física FPs · F integridad scraper · G tests+drifts pipeline · H estado GitHub · I coherencia docs).
 **Outputs subagentes**: `experiments/_s86_audit_profundo/{E,F,G,H,I}_*.{md,json}` + scripts reproducibles.
 
@@ -203,7 +203,7 @@ Cerrar riesgos G-R1/R2/R3:
 ## Reglas activas usadas
 
 - **calidad-paso-a-paso (S85)** — investigar antes de implementar. Refutó Mecs 2 y 3 con datos antes de tocar pipeline. Auditoría profunda S86 confirmó que NO debíamos implementar G1 ciego.
-- **superpowers-brainstorming** — step-back metodológico cuando Nicolás cuestionó el marco TP/FP.
+- **superpowers-brainstorming** — step-back metodológico al revisar el marco TP/FP.
 - **dispatching-parallel-agents** — 5 subagentes E/F/G/H/I cubrieron auditoría en ~30 min reloj wall vs 5h secuencial.
 - **A45** — pendiente para el momento de tocar pipeline.
 - **M2 persistencia in-vivo** — violada parcialmente (MEMORY.md sin S86). Corregir al cierre.

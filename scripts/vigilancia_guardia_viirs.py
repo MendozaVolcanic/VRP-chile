@@ -80,8 +80,9 @@ def _hoy():
     return datetime.now(timezone.utc).date().isoformat()
 
 
-def leer_juzgadas(path=JUZGADAS):
-    return vs.leer_juzgadas(path)
+def leer_juzgadas(path=JUZGADAS, saltadas=None):
+    """S219: una entrada mal escrita se salta con aviso en `saltadas` (vigilancia_sombra.leer_juzgadas)."""
+    return vs.leer_juzgadas(path, saltadas)
 
 
 def volcanes_sens(path=GRILLAS):
@@ -193,7 +194,11 @@ def evaluar(hoy, clave):
     ahora = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
     if ahora[:10] != hoy:
         ahora = f"{hoy} 23:59:59"
-    d = vg.disparadores(pasadas, prod, guardia, hoy, encendido, juzgadas=leer_juzgadas(), ahora=ahora, sensor=sensor,
+    # S219 (decisión 11 del bloque S219): una juzgada mal escrita se salta con aviso en vez de tumbar la vigilancia;
+    # el aviso va a `juzgadas_saltadas` y el workflow abre el issue «juzgada mal escrita».
+    saltadas = []
+    d = vg.disparadores(pasadas, prod, guardia, hoy, encendido, juzgadas=leer_juzgadas(JUZGADAS, saltadas), ahora=ahora,
+                        sensor=sensor,
                         cotas=COTAS[sensor])
     d["nulo"] = vg.nulo_vigente(d["nulo"], sensor, encendido)
     if d["duracion"]["cumplida"]:
@@ -213,6 +218,9 @@ def evaluar(hoy, clave):
     out.update({"veredicto": veredicto, "avisos": avisos,
                 # S185: informativo, aparte de `avisos` a propósito: no cambia el veredicto ni abre issue
                 "avisos_informativos": vg.avisos_ventana_nulo(d["nulo"]),
+                # S219: aparte de `avisos` a propósito: la vigilancia sí mira (no es ciega) y la pasada saltada vuelve a
+                # poder disparar. No cambia el veredicto; abre su propio issue
+                "juzgadas_saltadas": saltadas,
                 "solo_caidas_a_k": veredicto == "VIGILANCIA_CIEGA" and not ciegos,
                 "guardia_desde": min((r["noche"] for r in guardia), default=None),
                 "guardia_hasta": max((r["noche"] for r in guardia), default=None),
@@ -231,6 +239,8 @@ def imprimir(out):
         print("AVISO:", a)
     for a in out.get("avisos_informativos", []):
         print("AVISO (informativo):", a)
+    for a in out.get("juzgadas_saltadas", []):
+        print("JUZGADA SALTADA:", a)
     e = vg.ETIQUETAS[out["sensor"]]
     for p in out.get("reversion", []):
         print(f"  REVERSIÓN CANDIDATA: {p['volcano']} {e} {p['fecha_utc']} UTC, MIROVA {p['vrp_mirova_mw']} MW: la guardia (K) "

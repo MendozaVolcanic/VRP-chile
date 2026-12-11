@@ -15,7 +15,7 @@ publica.
 
 **Tech Stack:** Python 3.11/3.12, pytest, GitHub Actions (`workflow_dispatch`), JSON, gzip.
 
-Escrito el 2026-11-13 a pedido de Nicolás («se podría hacer pausado y por etapas para tener hacia atrás?»). Sólo el
+Escrito el 2026-11-13 a pedido de Nicolás (hacer la historia hacia atrás de forma pausada y por etapas). Sólo el
 plan: nada de esto está ejecutado.
 
 ---

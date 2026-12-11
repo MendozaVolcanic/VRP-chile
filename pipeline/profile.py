@@ -623,7 +623,9 @@ ROI1_BOX_HALF_KM: float = float(_t.get("roi1_box_half_km", 2.5))
 # regían los defaults (hoy coinciden true/500.0 — bomba latente si se editaba el
 # yaml). Se leen de ambos niveles, top-level gana.
 ENABLE_BT_SAT_SECONDARY_GUARD: bool = bool(_cfg.get("enable_bt_sat_secondary_guard", _p.get("enable_bt_sat_secondary_guard", True)))
-BT_SAT_MIR_K_MODIS: float = float(_cfg.get("bt_sat_mir_k_modis", _p.get("bt_sat_mir_k_modis", 500.0)))
+# ⚠️ S219 (F1-306, A113): BT_SAT_MIR_K_MODIS (`bt_sat_mir_k_modis`, 500 K fijo) se retiró: el tope de K sale del
+# rango válido de cada gránulo (pipeline/process_modis.py, fuera_del_rango_valido). Texto anterior:
+# BT_SAT_MIR_K_MODIS: float = float(_cfg.get("bt_sat_mir_k_modis", _p.get("bt_sat_mir_k_modis", 500.0)))
 
 # S132 — B22 como banda MIR primaria en MODIS (decisión #6 de AUDIT_S131 §4).
 # POR QUÉ: Coppola 2016a SP426.5 l.141-144 construye L21ok "by using the L21 or L22

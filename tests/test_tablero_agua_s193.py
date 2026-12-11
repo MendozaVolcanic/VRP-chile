@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""S193 (pedido de Nicolás, 2026-11-21: «tenemos gente revisando las anomalías, sería bueno mejorar los mapas»):
+"""S193 (pedido de Nicolás, 2026-11-21: mejorar los mapas para quienes revisan las anomalías):
 el tablero marca la pasada cuyo píxel más caliente cae sobre agua y dibuja los lagos en el mapa.
 
 POR QUÉ. De noche un lago queda más tibio que la roca y la nieve que lo rodean, y el detector (como el de MIROVA, que

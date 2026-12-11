@@ -4,7 +4,7 @@
 **Disparador**: primera anomalía en sitio eruptivo NUEVO del cráter de Nevados de Chillán
 (MIROVA VIIRS375 0.06 MW "Muy Bajo", 06-16 05:30 UTC); la detectamos espacialmente pero
 con magnitud 0. Diagnóstico: `docs/AUDIT_S111_TEST1_LOWMAG_FN.md`.
-**Decisión Nicolás**: alcance = magnitud + FN de detección; enfoque = "intentemos todo"
+**Decisión Nicolás**: alcance = magnitud + FN de detección; enfoque = probar todo
 (A/B multi-brazo, elegir el mejor). **Requiere OK + tag (A45) antes de implementar.**
 
 ## 1. Problema (fenómeno → mecanismo → evidencia)

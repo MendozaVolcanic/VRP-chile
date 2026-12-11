@@ -1,7 +1,7 @@
 # AUDIT S104 — Divergencia sistémica vs MIROVA (multi-volcán, multi-sensor)
 
-**Fecha**: 2026-06-09 · Pedido de Nicolás (A62): "cosas así pueden estar ocurriendo en
-todos los volcanes". 4 subagentes paralelos read-only + matriz base propia. Confirma:
+**Fecha**: 2026-06-09 · Pedido de Nicolás (A62): revisar si lo mismo ocurre en
+todos los volcanes. 4 subagentes paralelos read-only + matriz base propia. Confirma:
 SÍ hay divergencias sistémicas, con causas físicas distintas por sensor.
 
 ## Matriz base (volcán × sensor, distancia mediana al cráter)
@@ -11,7 +11,7 @@ SÍ hay divergencias sistémicas, con causas físicas distintas por sensor.
 | **VIIRS750** | 0.4–2.6 km (PCC 13 km) | 0–45% | redundante + más disperso que V375 |
 | **MODIS** | **16–24 km TODOS** | **87–98%** | campo difuso = artefacto sistémico |
 
-## Eje 1 — MODIS difuso (el "resto" principal que ve Nicolás)
+## Eje 1 — MODIS difuso (el "resto" principal que se ve en el tablero)
 ~280 records MODIS/volcán, 87–98% a 16–24 km del cráter, en LOS 11. **Diagnóstico
 (Agente 1, 901 records analizados)**:
 - Dispara por **Path D (dNTI contextual)** casi exclusivo. Usa NTI (no MIR absoluto) →
@@ -70,7 +70,7 @@ La sobre-detección Copahue/Llaima/Villarrica (9–130×) es **señal cat-b real
 MW, ΔT>5K, lava lake / El Agrio / Pichi-Llaima), sub-umbral de **publicación** de MIROVA,
 NO artefacto (A54/A68). Lascar/Lastarria/PCC/Tupun bien calibrados (1.1–1.7×).
 
-## NOTA sobre el ground truth — qué es "RUTINA" (corrección de Nicolás, S104)
+## NOTA sobre el ground truth (S104, corrección de Nicolás): qué es "RUTINA"
 `RUTINA` NO es un juicio de MIROVA — es un registro del **scraper Mirova-v1**: en cada
 escaneo de mirovaweb, si NO había una ALERTA publicada, el scraper guardaba un placeholder
 (VRP=0, `Ruta Foto = "No descargada"`); si había ALERTA, la guardaba con su imagen

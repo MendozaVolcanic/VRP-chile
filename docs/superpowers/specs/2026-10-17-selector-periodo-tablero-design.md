@@ -1,7 +1,7 @@
 # Selector de noche o rango en el tablero (opción B), diseño y plan
 
-Aprobado por Nicolás el 2026-10-17 («Sí, implementa la opción B: selector de noche o rango en las tres vistas, clic en
-la barra, y el mapa con los mismos filtros y el criterio del gráfico»). Fuente: auditoría del tablero de S153
+Aprobado por Nicolás el 2026-10-17: opción B, selector de noche o rango en las tres vistas, clic en
+la barra, y el mapa con los mismos filtros y el criterio del gráfico. Fuente: auditoría del tablero de S153
 (`C:\Users\nmend\AppData\Local\Temp\claude\audit_tablero\INFORME.md`, sin versionar).
 
 ## Por qué

@@ -198,7 +198,7 @@ def test_la_pasada_lleva_un_sensor_que_el_lector_reconoce_y_queda_en_dm():
     assert L.bucket(M.nombre_sensor("VIIRS375", "SNPP")) == "VIIRS375"
 
 
-# S178, decisión de Nicolás («Sí, opción 1», post hoc): en VIIRS 375 el VRP se compara contra la banda de
+# S178, decisión de Nicolás (opción 1, post hoc): en VIIRS 375 el VRP se compara contra la banda de
 # triangulación del port C13, como en VIIRS 750 (las 12 diferencias de DM caían todas dentro de ella).
 def test_v375_usa_la_banda_de_triangulacion_del_port():
     v = via("Isluga", rec_viirs("VIIRS_NOAA20", G375, 0.788, [(67, 64)]))

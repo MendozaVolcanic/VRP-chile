@@ -40,7 +40,7 @@ PREDICADOS = ["mirovaEqVrp", "mirovaEqVrpCore", "mirovaEqVrpDisplay", "eqVrpDisp
               "isDiffuseFieldArtifact", "toDailyMax", "esAnclaHonesta", "esValorCensurado", "pixelesDelMarcador"]
 # Cambios deliberados posteriores al tag, con su razón: el texto exacto (normalizado) que se agregó al cuerpo. La
 # comparación lo quita antes de comparar y exige que siga ahí; cualquier otro cambio en el predicado sigue fallando.
-# S180 (Nicolás, 2026-11-11, «Sí, exímela»): la vía «código MIROVA» queda fuera del Núcleo F5', que se hizo para el
+# S180 (decisión de Nicolás, 2026-11-11): la vía «código MIROVA» queda fuera del Núcleo F5', que se hizo para el
 # halo frío de K y recortaría la suma de todos los píxeles que hace MIROVA. Guard: tests/test_f5_no_recorta_via_s180.py
 CAMBIOS_AUTORIZADOS = {
     "f5CoreMagnitude": 'if (r && typeof CambioDetector !== "undefined" && CambioDetector.esViaCodigoMirova(r)) return null;',

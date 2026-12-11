@@ -3,7 +3,7 @@
 GitHub Pages las carpetas de experimentos de data/ sin romper ninguna página.
 
 POR QUÉ: el sitio tiene techo de 1 GB y llevaba 520 MB de experimentos `data/_*/` que ningún operador lee desde el
-sitio; además cualquier carpeta `data/_sNNN_*` nueva se publicaba sola. Nicolás prefirió esto a reescribir la historia
+sitio; además cualquier carpeta `data/_sNNN_*` nueva se publicaba sola. Nicolás decidió esto en vez de reescribir la historia
 del repositorio. Lo que una página del sitio sí lee (hoy `data/_s99_test1_eq16/`, en
 frontend/experimental/beyond-mirova.html) se queda.
 """

@@ -153,7 +153,7 @@
   } else {
     raiz.CesePlataformas = CesePlataformas;
     if (raiz.Chart && raiz.Chart.register) raiz.Chart.register(crearPlugin(CESES));
-    // POR QUÉ (S178, pedido de Nicolás del 2026-11-10, «quita los 3»): ya no se inserta el aviso de texto al cargar; el
+    // POR QUÉ (S178, pedido de Nicolás del 2026-11-10: quitar los tres avisos de texto): ya no se inserta el aviso de texto al cargar; el
     // cese queda marcado sólo por la línea vertical «sin Suomi NPP» en los gráficos, que da la fecha sin ocupar espacio
     // arriba del tablero. insertarAviso y textoAviso siguen exportadas, pero nadie las llama.
     // Prueba: tests/test_cese_plataformas_s159.py::test_camino_del_navegador_registra_el_plugin_y_no_pone_el_aviso.

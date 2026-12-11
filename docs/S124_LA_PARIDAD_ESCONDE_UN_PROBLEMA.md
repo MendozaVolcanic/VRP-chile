@@ -1,8 +1,8 @@
 # "¿Hay problemas con nuestra réplica?" — sí, y por qué no los veíamos (S124)
 
-Pregunta de Nicolás: *"si nuestros resultados son diferentes al reportar el
-máximo, ¿hay problemas con la réplica? ¿pero no teníamos paridad? ¿qué es lo que
-no estamos viendo?"*
+Pregunta (pedido de Nicolás): si los resultados difieren al reportar el
+máximo, ¿hay problemas con la réplica aunque haya paridad? ¿Qué no se está
+viendo?
 
 Scripts reproducibles: `experiments/_s124_gap_decomp/0{1,2,3}_*.py`
 

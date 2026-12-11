@@ -2,7 +2,7 @@
 
 **Punto de partida.** El 2026-09-04 MIROVA publicó una anomalía térmica MODIS de **4,75 MW
 a 1,41 km del cráter de Villarrica**, de la pasada de las 07:50 UTC. Nosotros no la
-teníamos. Nicolás preguntó por qué.
+teníamos, y Nicolás pidió averiguar por qué.
 
 **Desenlace.** La tenemos: **3,859 MW a 0,85 km, clasificada *summit***. Razón contra MIROVA
 **0,81×**, dentro de la banda de paridad. No hizo falta tocar la detección ni la magnitud:
@@ -131,7 +131,7 @@ cuatro.
 | «el audit está ciego a 5 volcanes» | truncé el diccionario en mi propio `print` | volver a imprimirlo completo |
 | «los TIF se dejaron de guardar en julio» | la API de GitHub corta en 1000 archivos **sin avisar** | el `index.csv` del propio repo |
 
-Las tres las corrigió Nicolás insistiendo o yo verificando el instrumento antes que la
+Las tres se corrigieron por la insistencia del experto o verificando el instrumento antes que la
 conclusión. La primera y la tercera las había reportado ya como hallazgo. Es exactamente lo
 que A62 dice y lo que la regla A92 acaba de nombrar para el caso de los guards: **la
 herramienta se equivoca en la misma dirección que el defecto que busca**.
