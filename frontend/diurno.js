@@ -133,8 +133,25 @@
     };
   }
 
+  // S220 (auditoría S219, F3-301). La pasada de día de mayor potencia, para decir su número en el texto de mosaico y diario.
+  // POR QUÉ: en el minigráfico del mosaico el máximo de día era sólo un sol, sin número salvo al pasar el mouse, y el
+  // diario no lo decía; un foco que satura el MIR de día (Chillán 2026-12-03 19:42, 116,736 MW con el techo del sensor)
+  // quedaba escondido. valor(r) -> MW (el mismo de la vista); filtro(r) opcional (el período). {rec, v} o null sin
+  // pasadas de día con potencia. Sólo display: no cambia ninguna cifra.
+  function maximoDiurno(records, valor, filtro) {
+    let best = null;
+    for (const r of records || []) {
+      if (!r || r._diurna !== true) continue;
+      if (filtro && !filtro(r)) continue;
+      const v = valor(r);
+      if (!(v > 0)) continue;
+      if (!best || v > best.v) best = { rec: r, v };
+    }
+    return best;
+  }
+
   const DiurnoTablero = { TEXTO, RAYOS, SIMBOLO, elevacionSolar, esDiurna, marcar, iconoSol, estiloPunto,
-                          puntosDiarios, dataset };
+                          puntosDiarios, dataset, maximoDiurno };
 
   if (typeof module !== "undefined" && module.exports) module.exports = DiurnoTablero;
   else raiz.DiurnoTablero = DiurnoTablero;

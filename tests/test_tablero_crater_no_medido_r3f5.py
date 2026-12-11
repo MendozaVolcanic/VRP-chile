@@ -214,6 +214,7 @@ def test_las_tres_vistas_enganchan_el_plugin():
     assert '"no_medido"' in idx and "no_medido: 0" in idx
     assert "CraterNoMedido.textoCrater(p.cnm)" in idx                       # tooltip y recuadro
     mos = (FRONT / "mosaico.html").read_text(encoding="utf-8")
-    assert "[CraterNoMedido.plugin]" in mos and "craterNoMedido: { marcas: marcasCnm }" in mos
+    # S220: las marcas del minigráfico salen de marcasSparkline (noche y, desde F3-301, la pasada de día saturada)
+    assert "[CraterNoMedido.plugin]" in mos and "craterNoMedido: { marcas: marcasSparkline(sparkData) }" in mos
     dia = (FRONT / "diario.html").read_text(encoding="utf-8")
     assert "[CraterNoMedido.plugin]" in dia and "chartConfig(datasets, marcasCnm)" in dia
