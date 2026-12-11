@@ -165,22 +165,21 @@ process.stdout.write(JSON.stringify([td.textContent, td.hijos.length, a && a.cla
 
 # ── (4) funciones de cada página, ejecutadas ─────────────────────────────────────────────────────────────────────────
 
-def test_index_pone_el_rotulo_en_la_celda_y_en_el_popup():
+def test_index_pone_el_rotulo_en_la_celda():
     o = _node("""
 const td = el('td'); td.textContent = 'MODIS_AQUA';
 ponerProvisorio(td, 'marca-provisorio', DATOS[0]);
 const td2 = el('td'); td2.textContent = 'MODIS_AQUA';
 ponerProvisorio(td2, 'marca-provisorio', DATOS[1]);
 process.stdout.write(JSON.stringify([td.textContent, td.hijos[0] && td.hijos[0].className, td2.textContent,
-  popupProvisorio(DATOS[0]) === P.htmlPopup(DATOS[0]), popupProvisorio(DATOS[1]), lineasProvisorio(true),
+  lineasProvisorio(true),
   lineasProvisorio(false), esProvisorioSeguro(DATOS[0]), esProvisorioSeguro(DATOS[1])]));""",
               [CHILLAN_NRT, CHILLAN_STD],
-              previo=_pagina("index.html", "ponerProvisorio", "popupProvisorio", "lineasProvisorio", "esProvisorioSeguro"))
+              previo=_pagina("index.html", "ponerProvisorio", "lineasProvisorio", "esProvisorioSeguro"))
     assert o[0] == "MODIS_AQUA · provisorio (NRT)" and o[1] == "marca-provisorio"
     assert o[2] == "MODIS_AQUA"
-    assert o[3] is True and o[4] == ""
-    assert o[5] == ["  provisorio (NRT)"] and o[6] == []
-    assert o[7] is True and o[8] is False
+    assert o[3] == ["  provisorio (NRT)"] and o[4] == []
+    assert o[5] is True and o[6] is False
 
 
 def test_index_maximo_diario_dice_si_su_pasada_es_provisoria():
@@ -255,7 +254,6 @@ def test_cada_lugar_que_muestra_el_valor_de_una_pasada_usa_la_marca():
     assert 'ponerProvisorio(tdSensor, "marca-provisorio", det.record)' in idx     # tabla principal «Detecciones NRT»
     assert 'ponerProvisorio(act, "vc-provisorio", det.rec)' in idx                # tarjeta, detección nocturna
     assert 'ponerProvisorio(diaEl, "vc-provisorio", detDia.rec)' in idx           # tarjeta, detección diurna
-    assert idx.count("popupProvisorio(r) +") == 4   # popups: punto del mapa del volcán, píxel medido, fila sin marcador, mapa general
     assert 'ProvisorioNrt.esProvisorio(r)) p.prov = true;' in idx                             # evolución por pasada
     assert '.concat(p.prov && typeof ProvisorioNrt !== "undefined" ? ["  " + ProvisorioNrt.ROTULO] : [])' in idx
     assert ".concat(lineasProvisorio(p.prov)) : [];" in idx                                   # tooltip de distancia
@@ -271,3 +269,21 @@ def test_cada_lugar_que_muestra_el_valor_de_una_pasada_usa_la_marca():
     css = (FRONT / "vista_volcan.css").read_text(encoding="utf-8")
     assert ".marca-provisorio" in css and ".vc-provisorio" in css
     assert ".mc-provisorio" in mos and ".card-stats .provisorio" in dia
+
+
+POPUP = '(typeof ProvisorioNrt !== "undefined" ? ProvisorioNrt.htmlPopup(r) : "") +'
+
+
+def test_popups_de_index_con_y_sin_modulo():
+    # Los cuatro popups con el valor de una pasada (punto del mapa del volcán, píxel medido, fila sin marcador, mapa
+    # general) llevan la línea con la expresión en línea. Sin el módulo (no cargó, o una prueba que extrae las funciones
+    # del mapa sin el resto de la página: CI de #1298, test_mapa_todos_los_pixels_s175) da "" y no ReferenceError.
+    idx = (FRONT / "index.html").read_text(encoding="utf-8")
+    assert idx.count(POPUP) == 4
+    assert "popupProvisorio" not in idx
+    expr = POPUP[:-2]
+    o = _node("""
+const f = new Function('ProvisorioNrt', 'r', 'return ' + EXPR + ';');
+process.stdout.write(JSON.stringify([f(undefined, DATOS[0]), f(P, DATOS[0]) === P.htmlPopup(DATOS[0]), f(P, DATOS[1])]));
+""".replace("EXPR", json.dumps(expr)), [CHILLAN_NRT, CHILLAN_STD])
+    assert o == ["", True, ""]

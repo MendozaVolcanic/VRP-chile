@@ -2560,13 +2560,10 @@ function marcaFondoNoEstimado(clase, r) {
 // S219 (decisión 4 del bloque S219): la pasada se publicó con el dato rápido de NASA (NRT) y todavía no tiene su
 // Standard; al llegar, store.py la reemplaza y la potencia puede moverse unos puntos. Criterio en
 // ProvisorioNrt.esProvisorio (frontend/provisorio_nrt.js); guard: tests/test_tablero_provisorio_nrt_s219.py. Sólo display.
-// Las cuatro funciones de abajo son las únicas puertas al módulo desde esta página: si no cargó, no marcan nada (y la
-// página ya lo dijo con console.warn junto a su <script>).
+// Puertas al módulo desde esta página: si no cargó, no marcan nada (y la página ya lo dijo con console.warn junto a su
+// <script>). Los popups lo consultan en línea, con typeof: las pruebas del mapa extraen sus funciones sin estas.
 function ponerProvisorio(host, clase, r) {
   return typeof ProvisorioNrt !== "undefined" ? ProvisorioNrt.poner(host, r, clase) : null;
-}
-function popupProvisorio(r) {
-  return typeof ProvisorioNrt !== "undefined" ? ProvisorioNrt.htmlPopup(r) : "";
 }
 function esProvisorioSeguro(r) {
   return typeof ProvisorioNrt !== "undefined" && ProvisorioNrt.esProvisorio(r);
@@ -3941,7 +3938,7 @@ function renderDetail() {
             L.popup({ autoClose: true })
               .setLatLng([fLat, fLon])
               .setContent(
-                `<b>${r.sensor}</b><br>${r.datetime_utc} UTC<br>` + popupProvisorio(r) +
+                `<b>${r.sensor}</b><br>${r.datetime_utc} UTC<br>` + (typeof ProvisorioNrt !== "undefined" ? ProvisorioNrt.htmlPopup(r) : "") +
                 `VRP: ${(vrp ?? 0).toFixed(3)} MW<br>` +
                 (dist != null ? `Distancia al cráter: ${dist.toFixed(2)} km<br>` : "") +
                 `<small>(sin marker en el mapa: registro filtrado de la vista actual)</small>`
@@ -4372,7 +4369,7 @@ function renderDetail() {
           `<b>${r.sensor}</b>` +
           (ventOnly ? " (vent-path)" : "") +
           (isFar ? ' <span style="color:#888">(far)</span>' : (distClass === "summit" ? ' <span style="color:#ff5252">(summit)</span>' : '')) + `<br>` +
-          `${r.datetime_utc} UTC<br>` + popupProvisorio(r) + (r._diurna === true ? '<span style="color:#ffc400">☀ Pasada de día: puede incluir reflejo solar.</span><br>' : '') +   // S193
+          `${r.datetime_utc} UTC<br>` + (typeof ProvisorioNrt !== "undefined" ? ProvisorioNrt.htmlPopup(r) : "") + (r._diurna === true ? '<span style="color:#ffc400">☀ Pasada de día: puede incluir reflejo solar.</span><br>' : '') +   // S193
           (r._mirova_confirmed
             ? `<span style="color:#00e676">✓ Confirmado por MIROVA</span>` +
               ` <small style="color:#888">(MIROVA ${r._mirova_dist_km != null ? "@ " : ""}${textoDistanciaMirova(r, 2)})</small>` + `<br>`
@@ -4438,7 +4435,7 @@ function renderDetail() {
         const enAgua = fa != null && fa >= AguaTablero.UMBRAL_CELDA;
         L.rectangle(b, { pane: "pixelesMedidos", color: enAgua ? AguaTablero.COLOR_AGUA : "#ffffff", weight: enAgua ? 1.8 : 0.8,
                          fillColor: colorPorBT(px.bt_k), fillOpacity: 0.55 })
-          .bindPopup("<b>Píxel medido</b><br>" + r.datetime_utc + " UTC · " + r.sensor + "<br>" + popupProvisorio(r) +
+          .bindPopup("<b>Píxel medido</b><br>" + r.datetime_utc + " UTC · " + r.sensor + "<br>" + (typeof ProvisorioNrt !== "undefined" ? ProvisorioNrt.htmlPopup(r) : "") +
                      "Temperatura de brillo: " + k2cMed(px.bt_k) + "<br>" +
                      (Number.isFinite(px.bt_k) && fondoMedidoK(r) != null ? "Contraste contra el fondo: " + (px.bt_k - r.t_bg_k).toFixed(1) + " K<br>" : "") +
                      "Distancia al volcán: " + (Number.isFinite(px.dist_km) ? px.dist_km.toFixed(2) + " km" : "sin dato") +
@@ -5741,7 +5738,7 @@ function updateHotspotLayer() {
         dashArray: isFiltered ? "3,3" : null,
       }, r.sensor).addTo(overviewHotspotGroup).bindPopup(
         `<b>${v.display}</b>${isFiltered ? ' <span style="color:#f44;font-size:.8em">(filtrado)</span>' : ''}<br>` +
-        `${r.datetime_utc} UTC<br>` + popupProvisorio(r) + (r._diurna === true ? '<span style="color:#ffc400">☀ Pasada de día: puede incluir reflejo solar.</span><br>' : '') +   // S193
+        `${r.datetime_utc} UTC<br>` + (typeof ProvisorioNrt !== "undefined" ? ProvisorioNrt.htmlPopup(r) : "") + (r._diurna === true ? '<span style="color:#ffc400">☀ Pasada de día: puede incluir reflejo solar.</span><br>' : '') +   // S193
         `<span style="color:${color}">${r.sensor}</span><br>` +
         `VRP (tablero): <b>${vrpFinal.toFixed(3)} MW</b><br>` +
         (Math.abs(vrpEscena - vrpFinal) > 1e-6 ? `VRP escena completa: ${vrpEscena.toFixed(3)} MW<br>` : '') +
