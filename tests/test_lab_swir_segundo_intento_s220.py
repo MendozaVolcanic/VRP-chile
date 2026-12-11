@@ -161,6 +161,8 @@ def test_juzgar_confirmada_falsa_sin_dato():
     assert V.juzgar(*VILLA, r, [_escena("2026-12-12", [cerca], error="x")])[0] == V.SIN_DATO
     assert not V.elegible(*borde, r, [_escena("2026-12-12", [])])
     assert V.elegible(*VILLA, r, [_escena("2026-12-12", [])])
+    # K1: lo que cuenta la parada es lo mismo que juzga: una escena sucia no hace elegible
+    assert not V.elegible(*VILLA, r, [_escena("2026-12-12", [cerca], limpia=False)])
 
 
 def test_g1_q_nulo_de_una_unidad_juzgada_no_es_uno():
@@ -212,7 +214,7 @@ def _pas(pub, lat, lon, vrp=1.0, b="VIIRS375"):
 
 
 def armar(n_noches, clase_de, pos_s, pos_a=FUENTE, con_fuente=("NevadosDeChillan", "Villarrica"), cobertura=True,
-          fuente_visible=True, clase_vol=None, pos_s_de=None, pos_a_de=None):
+          fuente_visible=True, clase_vol=None, pos_s_de=None, pos_a_de=None, visible_de=None):
     """Todos los volcanes con el mismo cráter sintético y una escena limpia por día. En los volcanes `con_fuente` el
     SWIR ve la fuente (si fuente_visible) en cada escena. clase_de(i) da la clase de la noche i (o clase_vol[v](i));
     pos_s_de(i) y pos_a_de(i), si se dan, la posición de la S y de la A de la noche i."""
@@ -222,7 +224,8 @@ def armar(n_noches, clase_de, pos_s, pos_a=FUENTE, con_fuente=("NevadosDeChillan
         esc[v] = []
         for i in range(n_noches):
             d = (INICIO + timedelta(days=i)).isoformat()
-            cal = [FUENTE] if (v in con_fuente and fuente_visible) else []
+            vis = fuente_visible if visible_de is None else visible_de(i)
+            cal = [FUENTE] if (v in con_fuente and vis) else []
             esc[v].append(_escena(d, cal))
             c = (clase_vol or {}).get(v, clase_de)(i)
             ps = pos_s_de(i) if pos_s_de else pos_s
@@ -474,3 +477,96 @@ def test_via_rapida_decide_igual_que_el_veredicto_sellado(caso):
     a = V.veredicto(noches, esc, anc, fin, replicas_nulo=10)["veredicto"]
     b = R.evaluar_ventana(noches, esc, anc, V.VENTANA_INICIO, fin, V.VOLCANES_PRIMARIOS, replicas_nulo=10)["veredicto"]
     assert a == b
+
+
+
+# ------------------------------------------------------------------------------------------------ segunda verificación
+def _s_visibles_cada(k):
+    """La fuente se ve todos los días salvo en las noches S, donde se ve sólo cada k noches (i % k == 0)."""
+    return lambda i: (i % 4 != 0) or (i % k == 0)
+
+
+def test_j_min_cuenta_solo_unidades_informativas():
+    """PRUEBA ROJA del cambio previo a la prospectiva: 20 S por volcán, sólo 3 en días con la fuente visible (q > 0),
+    todas en la fuente. Antes: J 40, C 6, p chica, proporción 0,15: SEÑAL PARCIAL. Ahora: 6 informativas < 8: SIN PODER."""
+    noches, esc, anc = armar(80, _clase_alterna, FUENTE, visible_de=_s_visibles_cada(32))
+    r = V.veredicto(noches, esc, anc, (INICIO + timedelta(days=79)).isoformat(), replicas_nulo=10)
+    assert r["conjunto"]["J"] == 40 and r["conjunto"]["J_inf"] == 6 and r["conjunto"]["C_inf"] == 6
+    assert r["veredicto"] == V.SIN_PODER
+
+
+def test_la_mitad_confirmada_se_cuenta_sobre_informativas():
+    """5 de 20 S por volcán con la fuente visible, todas confirmadas: antes SEÑAL PARCIAL (5 de 20), ahora CUMPLE."""
+    noches, esc, anc = armar(80, _clase_alterna, FUENTE, visible_de=_s_visibles_cada(16))
+    r = V.veredicto(noches, esc, anc, (INICIO + timedelta(days=79)).isoformat(), replicas_nulo=10)
+    assert r["conjunto"]["J_inf"] == 10 and r["conjunto"]["prop_inf"] == 1.0 and r["conjunto"]["prop"] == 0.25
+    assert r["veredicto"] == V.CUMPLE
+
+
+def test_nulo_temporal_ve_la_fuente_fija_y_no_la_ausente():
+    noches, esc, anc = armar(60, _clase_alterna, FUENTE)
+    nt = V.nulo_temporal(noches, esc, anc, ["Villarrica"])
+    assert nt["J"] > 20 and nt["C"] == nt["J"]
+    noches, esc, anc = armar(60, _clase_alterna, FUENTE, visible_de=lambda i: i % 4 < 2)   # invisible en las N (i % 4 = 2 y 3)
+    nt = V.nulo_temporal(noches, esc, anc, ["Villarrica"])
+    assert nt["J"] > 0 and nt["C"] == 0
+
+
+def test_cargar_escenas_commit_lee_el_commit_pedido(tmp_path):
+    import subprocess
+    def git(*a):
+        return subprocess.run(["git", *a], cwd=tmp_path, capture_output=True, text=True, check=True).stdout.strip()
+    git("init", "-q")
+    git("config", "user.email", "t@t")
+    git("config", "user.name", "t")
+    ruta = tmp_path / "data" / "swir" / "Villarrica"
+    ruta.mkdir(parents=True)
+    e = {"fecha_utc": "2026-12-12T14:40:00Z", "id_escena": "S2B_x", "error": None,
+         "calidad": {"pix_total": 10, "pix_validos": 10, "frac_nube_caja": 0.0},
+         "caja": {"centro_lat": VILLA[0], "centro_lon": VILLA[1], "semilado_km": 5}, "piso_a": {"pixeles": []}}
+    shas = []
+    for n in (1, 2):
+        (ruta / "escenas.json").write_text(json.dumps({"escenas": [e] * n}), encoding="utf-8")
+        git("add", "data/swir/Villarrica/escenas.json")
+        git("commit", "-q", "-m", "c%d" % n)
+        shas.append(git("rev-parse", "HEAD"))
+    assert len(V.cargar_escenas_commit(shas[0], ("Villarrica",), repo=tmp_path)["Villarrica"]) == 1
+    assert len(V.cargar_escenas_commit(shas[1], ("Villarrica",), repo=tmp_path)["Villarrica"]) == 2
+
+
+# ------------------------------------------------------------------------------------------------ ramas de evaluar_ventana
+DOS = ("NevadosDeChillan", "Villarrica")
+
+
+def test_via_rapida_ventana_y_lectura_fijadas():
+    assert (R.INICIO, R.FIN, R.VOLCANES) == ("2026-02-15", "2026-11-26", DOS)
+    assert R.LECTURA[V.NO_CUMPLE].startswith("EVIDENCIA SECUNDARIA EN CONTRA")
+    assert R.LECTURA[V.CUMPLE].startswith("EVIDENCIA SECUNDARIA A FAVOR")
+
+
+def test_via_rapida_camino_real_uno_vota_otro_insensible():
+    """El camino de la corrida: Chillán con producción lejos de la fuente (insensible), Villarrica sensible: vota sólo
+    Villarrica."""
+    noches, esc, anc = armar(60, _clase_alterna, FUENTE)
+    for (v, n), info in noches.items():
+        if v == "NevadosDeChillan" and info["clase"] == "A":
+            info["pares"] = [(_pas(True, *LEJOS), _pas(True, *LEJOS))]
+    r = R.evaluar_ventana(noches, esc, anc, V.VENTANA_INICIO, FIN60, DOS, replicas_nulo=10)
+    assert r["controles"]["C2_sensibilidad"]["NevadosDeChillan"]["estado"] == "insensible"
+    assert r["votan"] == ["Villarrica"] and r["veredicto"] == V.CUMPLE
+
+
+def test_via_rapida_sensibilidad_sin_poder_con_pocas_a():
+    pocas_a = lambda i: "A" if i in (1, 5, 9) else ("S" if i % 4 == 0 else "N")   # noqa: E731
+    noches, esc, anc = armar(60, pocas_a, FUENTE)
+    r = R.evaluar_ventana(noches, esc, anc, V.VENTANA_INICIO, FIN60, DOS, replicas_nulo=10)
+    assert {v: c["estado"] for v, c in r["controles"]["C2_sensibilidad"].items()} == {v: "sin poder" for v in DOS}
+    assert r["veredicto"] == V.SIN_PODER
+
+
+def test_via_rapida_sin_fuente_en_la_ventana():
+    """La fuente sólo se ve antes del inicio de la ventana: ningún candidato, vara insensible."""
+    noches, esc, anc = armar(60, _clase_alterna, FUENTE)
+    inicio = (INICIO + timedelta(days=61)).isoformat()
+    r = R.evaluar_ventana(noches, esc, anc, inicio, (INICIO + timedelta(days=70)).isoformat(), DOS, replicas_nulo=10)
+    assert r["escenas_con_fuente"] == {v: 0 for v in DOS} and r["veredicto"] == V.VARA_INSENSIBLE

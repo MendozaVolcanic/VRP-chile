@@ -1,0 +1,43 @@
+== 1. unidades juzgadas e informativas (q > 0)
+  S NevadosDeChillan  juzgadas  9 (confirmadas  0) | q = 0:  9 (confirmadas 0) | informativas  0 (confirmadas  0)
+  S Villarrica        juzgadas 10 (confirmadas  1) | q = 0:  6 (confirmadas 0) | informativas  4 (confirmadas  1)
+  A NevadosDeChillan  juzgadas 12 (confirmadas  4) | q = 0:  7 (confirmadas 0) | informativas  5 (confirmadas  4)
+  A Villarrica        juzgadas 20 (confirmadas 11) | q = 0:  5 (confirmadas 0) | informativas 15 (confirmadas 11)
+
+== 2. Villarrica, S contra A (Fisher de una cola: ¿S confirma menos que producción?; posterior)
+  informativas: S 1 de 4 contra A 11 de 15, p 0.117
+  todas las juzgadas: S 1 de 10 contra A 11 de 20, p 0.021
+  con la regla de unidades informativas, el conjunto (Villarrica) tendría J_inf 4 < J_MIN 8: SIN PODER
+
+== 3. FALSAS de S a menos de 1 km del cráter
+  NevadosDeChillan  2026-04-07 VIIRS375 a 0.64 km, q 0.000
+  NevadosDeChillan  2026-05-12 VIIRS375 a 0.35 km, q 0.000
+  NevadosDeChillan  2026-06-30 VIIRS375 a 0.67 km, q 0.000
+  NevadosDeChillan  2026-09-04 VIIRS375 a 0.50 km, q 0.000
+  Villarrica        2026-04-07 VIIRS375 a 0.29 km, q 0.000
+  Villarrica        2026-05-12 VIIRS375 a 0.23 km, q 0.000
+  Villarrica        2026-05-20 VIIRS375 a 0.23 km, q 0.069
+  Villarrica        2026-07-01 VIIRS375 a 0.83 km, q 0.000
+
+== 4. Chillán por mes: escenas Sentinel 2 con píxel caliente en la región nula / escenas legibles; S juzgadas; A confirmadas
+  2026-02   0 /  9   S juzgadas 0   A confirmadas 0
+  2026-03   0 / 14   S juzgadas 1   A confirmadas 0
+  2026-04   0 / 14   S juzgadas 2   A confirmadas 0
+  2026-05   0 / 16   S juzgadas 3   A confirmadas 0
+  2026-06   0 / 15   S juzgadas 1   A confirmadas 0
+  2026-07   0 / 16   S juzgadas 0   A confirmadas 0
+  2026-08   0 / 14   S juzgadas 1   A confirmadas 0
+  2026-09   1 / 16   S juzgadas 1   A confirmadas 0
+  2026-10   9 / 16   S juzgadas 0   A confirmadas 2
+  2026-11   7 / 11   S juzgadas 0   A confirmadas 2
+
+== 5. sha256 de los insumos SWIR de la corrida
+  escenas.json NevadosDeChillan  a6a92b850e698ed27149fae2ece482a43e0724dce29756e0de5256aebb86361d
+  escenas.json Villarrica        7d3aa34ed6388b16e9d4df4594182526b5cda1ba24c3029f51434c33abbee539
+  código swir/ del commit 56a2b2fbe: árbol git 0f13c7d9827c3036d6bdac7fd6e332e6b2974afb
+  swir/correr.py            40061fadbf50d0c55497190709cb6468a8785346a7b2053cca0b2ef9025c08dc
+  swir/lector_s2.py         91f07646c368c7062934ef3952df89a5013f73d04e55b2b0fb9dd9a1b4674dec
+  swir/detector_piso_a.py   3d64777374a2ed7e2cc8c6f40c2cce6c75bc23d81186192d4283bd090ebf43f7
+  swir/registro.py          135daf31acb40a3c6e39899fc2bf31ce2dec215e648072595b04b7381288b339
+  swir/escena.py            31d1ab763a5908ad3195263f524fe045dcc2352188a78676af63272952d81b72
+  swir/recorte.py           38b24d9768bd3acd901227a029d8016ab6fc9754b63cfaa7c08f40d47947020e

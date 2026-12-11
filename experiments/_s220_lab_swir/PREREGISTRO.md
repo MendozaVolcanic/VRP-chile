@@ -17,6 +17,10 @@ se rehízo con la sensibilidad medida y el q real (§5); g4 `evaluar` se niega a
 SWIR se fija a un commit y C1 se declara control del código, con el nulo temporal informativo (§4.4). El sello (§11)
 es el del evaluador corregido.
 
+**Cambio previo a la prospectiva** (segunda verificación de #1304, 2026-12-11; la prospectiva no se ha corrido ni
+mirado): J_MIN y la mitad confirmada de las reglas 5 a 8 se cuentan sólo sobre unidades informativas (q > 0). Detalle y
+poder en `ANEXO_B_LECTURA_CORREGIDA.md` §B.3.
+
 ## 1. Pregunta física
 
 En el cráter, de noche, el detector de MIROVA tiene un piso fijo que deja fuera focos chicos. El laboratorio baja ese
@@ -225,7 +229,8 @@ sigue sin cron. Producción y el tablero no cambian.
 
 ## 11. Sello
 
-- sha256 de `evaluar_swir.py` (fin de línea normalizado a LF): `c6850069316dba4f476ba13e95e2e60d24e847d10a0a711282fa812032a26bd4`
+- sha256 de `evaluar_swir.py` (fin de línea normalizado a LF): `da1aef88447935caf76279f12586004a66b15be4dea215ad116ec3bfbb8e4edc`
+- Sello de la vía rápida (anexo A, commit ec1fd5687), antes del cambio a unidades informativas: `c6850069316dba4f476ba13e95e2e60d24e847d10a0a711282fa812032a26bd4`
 - Sello anterior, antes de los cambios del verificador (commit 56a2b2fbe): `466a5ed6...ee850c02`.
 - La prueba `test_sello_sha256_del_evaluador` lo compara. Cambiar el evaluador después del sello exige un anexo a este
   preregistro, commiteado antes de cualquier análisis.
@@ -240,4 +245,6 @@ sigue sin cron. Producción y el tablero no cambian.
 | `unir_s220.py` | unión de tandas con manifiesto |
 | `mutar.py`, `mutar_salida.txt` | mutaciones del evaluador (las del autor y las que el verificador dejó vivas) |
 | `ANEXO_A_VIA_RAPIDA.md`, `via_rapida.py` | anexo A: vía rápida retrospectiva, evidencia secundaria |
+| `RESULTADO_VIA_RAPIDA.md`, `resultado_via_rapida.json` y salidas | resultado de la vía rápida |
+| `ANEXO_B_LECTURA_CORREGIDA.md`, `anexo_b_descriptivo.py`, `anexo_b_salida.txt` | anexo B: lectura corregida (posterior) y cambio previo a la prospectiva |
 | `tests/test_lab_swir_segundo_intento_s220.py` | pruebas sintéticas, prueba roja del cargador y sello |

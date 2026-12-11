@@ -1,5 +1,12 @@
 # Resultado de la vía rápida (anexo A): NO CUMPLE, evidencia secundaria en contra
 
+> ⚠️ **Lectura corregida en el anexo B** (`ANEXO_B_LECTURA_CORREGIDA.md`, posterior, segunda verificación de #1304):
+> el veredicto por regla sigue siendo NO CUMPLE, pero la vía rápida **no es informativa para decidir**. En Villarrica
+> 6 de las 10 noches juzgadas tienen q = 0 (el SWIR no veía fuente): quedan 4 informativas con 1 confirmada y CUMPLE
+> era inalcanzable; señal débil en contra. Chillán no es evaluable antes de octubre. La recomendación «no gastar la
+> prospectiva» queda retirada: la prospectiva sigue siendo la prueba válida. El texto de abajo se conserva como se
+> escribió.
+
 Anexo commiteado en `ec1fd5687` (2026-12-11 17:48:43 UTC); `via_rapida.py evaluar` corrido una sola vez a las 18:34
 UTC del mismo día, desde ese commit. Vía rápida aprobada por Nicolás el 2026-12-11. Todos los números salen de
 `salida_via_rapida.txt`, `resumen_via_rapida.txt`, `salida_armar_via_rapida.txt` y `salida_swir_s2_historia.txt`.

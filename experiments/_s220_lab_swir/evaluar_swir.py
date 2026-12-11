@@ -360,17 +360,24 @@ def prueba(juzgadas):
     jj = [x for x in juzgadas if x["etiqueta"] != SIN_DATO and x["q"] is not None]
     c = sum(x["etiqueta"] == CONFIRMADA for x in jj)
     qs = [x["q"] for x in jj]
+    inf = [x for x in jj if x["q"] > 0]       # S220, segunda verificación: unidades informativas (q > 0)
+    c_inf = sum(x["etiqueta"] == CONFIRMADA for x in inf)
     return {"J": len(jj), "C": c, "F": len(jj) - c, "prop": round(c / len(jj), 6) if jj else None,
             "q_medio": round(float(np.mean(qs)), 6) if qs else None,
             "p": p_poisson_binomial(c, qs) if jj else None,
-            "sin_q": sum(1 for x in juzgadas if x["etiqueta"] != SIN_DATO and x["q"] is None)}
+            "sin_q": sum(1 for x in juzgadas if x["etiqueta"] != SIN_DATO and x["q"] is None),
+            "J_inf": len(inf), "C_inf": c_inf, "prop_inf": round(c_inf / len(inf), 6) if inf else None}
 
 
 def decidir(r):
-    """Regla del preregistro §7 sobre el resultado de `prueba` del conjunto que vota (ya pasados los controles)."""
-    if r["J"] < J_MIN:
+    """Regla del preregistro §7 sobre el resultado de `prueba` del conjunto que vota (ya pasados los controles).
+    S220, segunda verificación de #1304 (cambio previo a la prospectiva): J_MIN y la mitad confirmada se cuentan sólo
+    sobre unidades INFORMATIVAS (q > 0). Con q = 0 el SWIR no ve ninguna fuente en la región ese día: una FALSA ahí dice
+    que la vara estaba ciega, no que el laboratorio vio algo falso (en la vía rápida, 0 de 13 unidades de producción
+    con q = 0 se confirmaron). La p no cambia: una unidad con q = 0 no aporta a la cola."""
+    if r["J_inf"] < J_MIN:
         return SIN_PODER
-    if r["p"] < ALFA and r["prop"] >= PROP_MIN_CONFIRMADAS:
+    if r["p"] < ALFA and r["prop_inf"] >= PROP_MIN_CONFIRMADAS:
         return CUMPLE
     if r["p"] < ALFA:
         return SENAL_PARCIAL
@@ -537,7 +544,7 @@ def veredicto(noches, escenas_por_vol, anclas_, fin, prod=None, publicado=None, 
     else:
         v = decidir(prim)
         if v == SIN_PODER:
-            motivos.append("%d unidades S juzgadas en %s; hacen falta %d" % (prim["J"], votan, J_MIN))
+            motivos.append("%d unidades S informativas (q > 0) en %s; hacen falta %d" % (prim["J_inf"], votan, J_MIN))
     aparte = por_vol[VOLCAN_APARTE]
     if v in (INVALIDO, VARA_INSENSIBLE):
         pp = "no se juzga (instrumento)"

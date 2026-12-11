@@ -142,6 +142,50 @@ def main():
     p("J esperado %.1f; s %.3f, q %.3f" % (J_vr, s, q))
     for J in sorted({8, 10, 15, int(J_vr)}):
         p("   J %2d: %s" % (J, " / ".join("%.2f" % potencia(J, s, q, f) for f in (0.4, 0.5, 0.6, 0.8))))
+    # (4) S220, segunda verificación de #1304: J_MIN y la mitad cuentan sólo unidades informativas (q > 0). Fracción de
+    # noches elegibles en que la fecha pareada muestra algún píxel caliente en la región nula (la condición de q > 0),
+    # medida en la capa; sensibilidad de la vara en unidades informativas de producción, medida en la vía rápida
+    # (control C2 del anexo A, lo que producción publica, nunca el laboratorio).
+    p("\n== (4) prospectiva con J_MIN sobre unidades informativas (q > 0)")
+    vr = json.loads((AQUI / "resultado_via_rapida.json").read_text(encoding="utf-8"))
+    h = V.LADO_CAJA_SENSIBLE_KM / 2.0
+    for vol in VOTANTES:
+        lat0, lon0, rk = an[vol]
+        por_fecha = defaultdict(list)
+        for e in esc[vol]:
+            if e["error"] is None:
+                por_fecha[e["fecha"]].append(e)
+        n_el = n_inf = 0
+        for d in noches_v:
+            for k in V.ORDEN_FECHAS:
+                f = d + timedelta(days=k)
+                if por_fecha.get(f):
+                    if V.elegible(lat0, lon0, med[vol]["radio"], por_fecha[f]):
+                        n_el += 1
+                        caliente = False
+                        for e in por_fecha[f]:
+                            if len(e["calientes"]):
+                                x, y = V._km_xy(e["calientes"][:, 0], e["calientes"][:, 1], lat0, lon0)
+                                caliente |= bool(((abs(x) <= h) & (abs(y) <= h) & (x ** 2 + y ** 2 <= rk ** 2)).any())
+                        n_inf += caliente
+                    break
+        a_inf = [x for x in vr["unidades_A"] if x["vol"] == vol and x["etiqueta"] != V.SIN_DATO and x["q"]]
+        med[vol]["f_inf"] = n_inf / n_el if n_el else 0.0
+        med[vol]["s_inf"] = sum(x["etiqueta"] == V.CONFIRMADA for x in a_inf) / len(a_inf) if a_inf else 0.0
+        med[vol]["q_inf"] = float(np.mean([x["q"] for x in a_inf])) if a_inf else 0.0
+        p("%-17s elegibles %d, con fuente visible %d (%.3f); vía rápida, producción informativa: %d de %d confirmadas "
+          "(s %.3f), q medio %.3f" % (vol, n_el, n_inf, med[vol]["f_inf"],
+                                      sum(x["etiqueta"] == V.CONFIRMADA for x in a_inf), len(a_inf),
+                                      med[vol]["s_inf"], med[vol]["q_inf"]))
+    for titulo, conj in (("vota sólo Chillán", ("NevadosDeChillan",)), ("votan Chillán y Villarrica", VOTANTES)):
+        dia = sum(tasa[v] * med[v]["e_todas"] * med[v]["f_inf"] for v in conj)
+        J_esp = d_lim * dia
+        s_ = sum(med[v]["s_inf"] * tasa[v] * med[v]["e_todas"] * med[v]["f_inf"] for v in conj) / dia if dia else 0
+        q_ = sum(med[v]["q_inf"] * tasa[v] * med[v]["e_todas"] * med[v]["f_inf"] for v in conj) / dia if dia else 0
+        p("%s: %.4f informativas por día; a la fecha límite J_inf esperado %.1f; s %.3f, q %.3f"
+          % (titulo, dia, J_esp, s_, q_))
+        for J in sorted({8, 10, int(J_esp)}):
+            p("   J_inf %2d: %s" % (J, " / ".join("%.2f" % potencia(J, s_, q_, f) for f in (0.4, 0.5, 0.6, 0.8))))
     (AQUI / "poder_s220_salida.txt").write_text(out.getvalue(), encoding="utf-8")
 
 
