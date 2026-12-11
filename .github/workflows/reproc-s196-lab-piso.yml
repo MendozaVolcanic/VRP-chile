@@ -1,4 +1,12 @@
-name: "Barrido S196: piso de la zona A del laboratorio, sin zona, control y 7 pisos"
+name: "S220 segundo intento de la zona A contra la capa SWIR (rama de corrida, NO se mergea)"
+
+# S220 (RAMA DE CORRIDA s220-lab-swir-corrida, NO SE MERGEA). Copia del barrido S196 con lo minimo cambiado para el
+# segundo intento preregistrado en experiments/_s220_lab_swir/PREREGISTRO.md: nombre, grupo de concurrencia, texto de la
+# entrada de aprobacion, defaults (tres brazos de t11 y t12, los 11 Tier A, primera tanda 2026-11-27 al 2026-12-07) y
+# la rama y carpeta de salida (s220-lab-swir/<run_id>, experiments/_s220_lab_swir/salidas/<run_id>). Se despacha con
+#   gh workflow run reproc-s196-lab-piso.yml --ref s220-lab-swir-corrida -f barrido_aprobado=si -f start=... -f end=...
+# y SOLO con el si de Nicolas al preregistro. El juicio contra el SWIR no corre aqui: es local, una sola vez (§6).
+# Texto original del barrido S196 desde aqui abajo.
 
 # POR QUE EXISTE ESTE ARCHIVO (S196, palanca del piso; PREREGISTRO sellado experiments/_s196_lab_piso/PREREGISTRO.md
 # §5 y §9, #1101; codigo autorizado por Nicolas, A45, 2026-11-23, tag defensivo pre-s196-laboratorio-piso). Es copia de
@@ -39,25 +47,25 @@ name: "Barrido S196: piso de la zona A del laboratorio, sin zona, control y 7 pi
   workflow_dispatch:
     inputs:
       barrido_aprobado:
-        description: "Escribe si SOLO con el si de Nicolas al barrido (PREREGISTRO sellado: experiments/_s196_lab_piso/PREREGISTRO.md)"
+        description: "Escribe si SOLO con el si de Nicolas al preregistro S220 (experiments/_s220_lab_swir/PREREGISTRO.md)"
         required: true
         default: "no"
       start:
         description: "Inicio YYYY-MM-DD de la tanda (la calibracion sellada parte el 2026-03-01; default: prueba de humo)"
         required: true
-        default: "2026-11-10"
+        default: "2026-11-27"
       end:
         description: "Fin YYYY-MM-DD inclusive de la tanda"
         required: true
-        default: "2026-11-12"
+        default: "2026-12-07"
       vols:
         description: 'Lista JSON de volcanes (los 10 de la zona A; uno en la prueba de humo). La lista corta sirve para REPETIR un trozo que quedo con pasadas de menos'
         required: true
-        default: '["Villarrica"]'
+        default: '["Chaiten","Copahue","Isluga","Lascar","Lastarria","Llaima","NevadosDeChillan","PlanchonPeteroa","PuyehueCordonCaulle","Tupungatito","Villarrica"]'
       brazos:
         description: 'Lista JSON de brazos: el sin zona, el control y los 7 pisos de la grilla sellada'
         required: true
-        default: '["_s196_lab_sinzona","_s196_lab_control","_s196_lab_p300","_s196_lab_p275","_s196_lab_p250","_s196_lab_p225","_s196_lab_p200","_s196_lab_p175","_s196_lab_p150"]'
+        default: '["_s196_lab_sinzona","_s196_lab_control","_s196_lab_p250"]'
       max_days:
         description: 'Dias por trozo. Vacio = scripts/reproc_brazos.py::dias_por_trozo(n_brazos)'
         required: false
@@ -66,7 +74,7 @@ name: "Barrido S196: piso de la zona A del laboratorio, sin zona, control y 7 pi
 # No entra al grupo push-main: este workflow no pushea a main. Grupo propio: GitHub guarda un solo run pendiente por
 # grupo, y los otros A/B tienen el suyo.
 concurrency:
-  group: s196-lab-piso
+  group: s220-lab-swir
   cancel-in-progress: false
 
 permissions:
@@ -282,7 +290,7 @@ jobs:
       - name: Publicar las salidas en una rama propia de esta corrida
         if: always()
         env:
-          RAMA: s196-lab-piso/${{ github.run_id }}
+          RAMA: s220-lab-swir/${{ github.run_id }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
@@ -292,10 +300,10 @@ jobs:
             exit 1
           fi
           git checkout -b "$RAMA"
-          mkdir -p "experiments/_s196_lab_piso/salidas/${GITHUB_RUN_ID}"
-          cp -r salidas/. "experiments/_s196_lab_piso/salidas/${GITHUB_RUN_ID}/"
-          git add -f "experiments/_s196_lab_piso/salidas/${GITHUB_RUN_ID}"
-          git commit -m "S196 barrido del piso de la zona A del laboratorio: salidas crudas de la corrida ${GITHUB_RUN_ID} (no toca main)"
+          mkdir -p "experiments/_s220_lab_swir/salidas/${GITHUB_RUN_ID}"
+          cp -r salidas/. "experiments/_s220_lab_swir/salidas/${GITHUB_RUN_ID}/"
+          git add -f "experiments/_s220_lab_swir/salidas/${GITHUB_RUN_ID}"
+          git commit -m "S220 segundo intento de la zona A: salidas crudas de la corrida ${GITHUB_RUN_ID} (no toca main)"
           # Reintento propio: si el push se cae por red se pierde la unica copia durable (el artefacto caduca). Este
           # workflow NO pushea a main y por eso no entra al grupo push-main.
           # S199: --force porque la rama es sólo de esta corrida y un relanzado de recolectar arma su commit desde todos
@@ -316,7 +324,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: s196piso-todo
+          name: s220swir-todo
           path: salidas
           retention-days: 90
           if-no-files-found: error
