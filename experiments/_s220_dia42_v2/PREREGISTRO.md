@@ -202,7 +202,7 @@ quedan SIN DATO y se informa.
 
 ## 10. Archivos
 
-Scripts y salidas en `D:\vrp-trabajo\temporales\s220\dia42_v2\` y en `experiments/_s220_dia42_v2/` del PR. Cada
+Scripts y salidas en la carpeta de trabajo de S220 y en `experiments/_s220_dia42_v2/` del PR. Cada
 número del informe sale de un script con su salida al lado.
 
 ## 11. Anexo del 2026-12-11, agregado con la corrida en curso y antes de ver ningún record ni escena nueva
@@ -210,3 +210,5 @@ número del informe sale de un script con su salida al lado.
 Las 17 alertas diurnas del A/B de S219 (`experiments/_s219_ab_dia42/juicio.json`) se vuelven a juzgar con la vara de
 esta prueba (caja centrada en la alerta, Sentinel-2 y Landsat), con el mismo estrato por distancia. Es **informativo**:
 no entra en las reglas de la sección 7 (su resultado con la vara vieja ya se conocía), se informa en una tabla aparte.
+
+Editado después de los resultados sólo para quitar una ruta local; reglas sin cambio.

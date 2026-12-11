@@ -6,23 +6,33 @@ anexo 11 (re-juzgar las 17 alertas de S219, informativo) entró en el commit 296
 en curso y antes de que existiera ningún record. No se cambió ninguna regla después. Cada número sale de un script de
 esta carpeta con su salida al lado (tabla del final).
 
+**Estado: pregunta cerrada por ahora, aprobado por Nicolás el 2026-12-11.** El día en los 42 queda apagado; no se
+siguen juntando semanas para esta regla.
+
+En este informe FALSA tiene el sentido del preregistro (5.4): el SWIR de 20 a 30 m no vio calor de alta temperatura
+en el disco con escena despejada. No prueba que no haya calor volcánico: una anomalía real de baja temperatura o muy
+chica también sale FALSA.
+
 ## En una pantalla
 
 1. **Recomendación (regla R3 del preregistro): no encender el día en los 42 por ahora, falta evidencia cercana.**
    En 66 volcán-semana el día agregó **81 alertas diurnas** (45 de 1 MW o más). Sólo **4 caen a 5 km o menos del
    centro del volcán**: 3 FALSAS y 1 SIN DATO, ninguna confirmada; 3 juzgadas, menos de las 5 que pide la regla. La
    recomendación es **robusta**: contando como FALSAS las SIN DATO por nube o borde, la regla no cambia.
-2. **Las otras 77 son lejanas** (más de 5 km del centro). De las 31 juzgables, **ninguna es calor de un volcán**: 30
-   FALSAS y 1 con calor real que no está en ningún volcán del catálogo (Taapaca, 22 km del centro, 7 píxeles
-   calientes en Sentinel-2). Proporción de lejanas volcánicas 0 de 31 (intervalo de Wilson al 90 %: 0 a 0,08).
-   Encender el día completo (brazo B) llenaría el tablero de alertas lejanas que no son del volcán.
+2. **Las otras 77 son lejanas** (más de 5 km del centro). De las 31 juzgables, **ninguna tiene calor SWIR atribuible
+   a un volcán**: 30 FALSAS (sin calor visible en SWIR) y 1 con calor SWIR que no está en ningún volcán del catálogo
+   (Taapaca, 22 km del centro, 7 píxeles calientes en Sentinel-2). Proporción de lejanas con calor volcánico visible
+   0 de 31 (intervalo de Wilson al 90 %: 0 a 0,08). Encender el día completo (brazo B) llevaría al tablero, como VRP
+   de cada volcán, alertas lejanas que el SWIR no respalda.
 3. **El brazo C (día con corte de 5 km) casi no tiene de qué alimentarse**: 4 alertas cercanas en 66 volcán-semana,
    unas 2,5 por semana en los 42, y ninguna confirmada.
 4. **El instrumento está sano.** Chillán (control): 53 de 53 pasadas diurnas publicadas con par, 51 de 51 con el
    mismo estado, mediana de razón 1,0000. La noche no cambia: 1.798 de 1.798 pasadas iguales a `data/sombra_34` y
    1.791 de 1.791 a `data/historia_34`. C-vía 100 % en los 55 trozos y los tres sensores.
-5. **La vara ve el calor cuando existe:** 27 de 27 alertas diurnas juzgables de Chillán confirmadas (4 SIN DATO, sin
-   escena). Landsat funcionó (credenciales USGS de Actions) y pasó 4 SIN DATO a FALSA.
+5. **La vara ve el calor fuerte cuando existe:** 27 de 27 alertas diurnas juzgables de Chillán confirmadas (4 SIN
+   DATO, sin escena). Pero esas alertas van de 2,05 a 76,08 MW, ninguna bajo 2 MW, y las 4 cercanas de los 42 van de
+   0,23 a 1,04 MW (`t7_rango_vrp.out`): **la sensibilidad de la vara no está medida para alertas débiles**, que son
+   justo las cercanas. Landsat funcionó (credenciales USGS de Actions) y pasó 4 SIN DATO a FALSA.
 6. **Costo real:** 1.348 minutos de runner y 232 minutos de pared el reproceso (55 trozos, `max-parallel` 6); 30
    minutos de runner la vara SWIR.
 
@@ -75,7 +85,10 @@ control de noche en W1 (declarado antes).
 ### 3.4 Sensibilidad de la vara (6.4)
 
 31 alertas diurnas publicadas de Chillán del 2026-11-19 al 2026-12-02: 27 CONFIRMADAS, 0 FALSAS, 4 SIN DATO (las 4
-del 2026-12-01, sin escena ese día ni el siguiente). Sensibilidad 27 de 27; J_ch = 27.
+del 2026-12-01, sin escena ese día ni el siguiente). Sensibilidad 27 de 27; J_ch = 27. Las 27 juzgadas van de 2,05 a
+76,08 MW (mediana 14,39), ninguna bajo 2 MW: la vara está probada con calor fuerte, no con alertas de 1 MW o menos
+como las cercanas de los 42 (`t7_rango_vrp.out`). Las 33 FALSAS de los 42 tienen mediana 0,88 MW y 28 están bajo
+2 MW.
 
 ## 4. Resultado contra la vara (`t3_juzgar.out`)
 
@@ -106,7 +119,8 @@ Informativo (no decide): pn = 0 de 3 (Wilson 90 %: 0 a 0,47); pf = 0 de 31 (0 a 
 ### 4.3 Carga que traería el día (`t4_costo.out`, informativo)
 
 Con la tasa medida (0,061 alertas cercanas y 1,167 lejanas por volcán-semana), en los 42 serían unas 2,5 cercanas y
-49 lejanas por semana; de esas lejanas, unas 20 por semana demostradamente FALSAS o no volcánicas. La tasa mezcla
+49 lejanas por semana; de esas lejanas, unas 20 por semana sin calor visible en SWIR o con calor fuera de todo
+volcán (FALSA o CONF_OTRA). La tasa mezcla
 los 12 activos (tres semanas cada uno) con los 30 restantes (una), así que es aproximada.
 
 ### 4.4 Aporte de Landsat (`t6_aporte_landsat.out`)
@@ -132,14 +146,22 @@ escena).
   del juicio final (`puntos_partes.out`).
 - **Pared**: 232 minutos el reproceso (preregistro: unos 200 si no había cola), bajo el tope de 6 horas.
 - **Anexo 11** agregado con el reproceso en curso y antes de cualquier record (ver encabezado).
+- **Hora del preregistro**: su texto dice «hora del servidor GitHub cerca de las 13:50 UTC»; el servidor registra la
+  creación de la rama con el preregistro a las 13:41:28 UTC (verificador de #1306). La hora escrita estaba mal por
+  unos 9 minutos; el orden (preregistro antes del despacho de las 13:42:33) no cambia. El texto del preregistro no se
+  corrigió porque es anterior a los resultados.
+- **Ruta local quitada del preregistro**: la sección 10 nombraba una carpeta del computador; después de los
+  resultados se reemplazó por una descripción en texto, con una línea final que lo declara. Ninguna regla cambió.
+- **La más fuerte de las 81**: 578,36 MW a 17 km de Lautaro (2026-11-25), SIN DATO por nube; no se sabe qué es.
 
 ## 6. Qué haría falta para decidir distinto
 
 Con la vara fijada, R3 sólo cambia con 5 o más cercanas juzgadas. A la tasa medida (4 cercanas en 66 volcán-semana,
 3 juzgables) juntar 5 pide otra campaña de un tamaño parecido a ésta, y aun así el día aportaría unas 2,5 alertas
-cercanas por semana en los 42. Lo medido apunta a que el día agrega sobre todo alertas lejanas que no son calor de
-un volcán. Si conviene seguir midiendo o cerrar la pregunta (no encender el día en los 42) es una decisión
-científica pendiente de Nicolás; la regla preregistrada sólo dice «por ahora».
+cercanas por semana en los 42. Lo medido apunta a que el día agrega sobre todo alertas lejanas sin calor SWIR que
+las respalde. Además, para juzgar las cercanas (todas de 1 MW o menos) haría falta medir antes la sensibilidad de la
+vara con alertas débiles de calor conocido. La pregunta quedó cerrada por ahora (aprobado por Nicolás el
+2026-12-11).
 
 ## 7. Lo SIN DATO
 
@@ -148,7 +170,7 @@ científica pendiente de Nicolás; la regla preregistrada sólo dice «por ahora
 - Noche de los 10 de S212 en W1 (sin sombra publicada antes del 2026-11-29).
 - Costo del día en la corrida diaria de los 42: sólo la carga de alertas, no los minutos.
 
-## 8. Scripts y salidas (cwd `D:\vrp-trabajo\temporales\s220\dia42_v2\final\`, `python -I`)
+## 8. Scripts y salidas (cwd: la carpeta de trabajo de S220 con las entradas de abajo; `python -I`)
 
 | Script | Qué hace | Salida |
 |---|---|---|
@@ -157,7 +179,8 @@ científica pendiente de Nicolás; la regla preregistrada sólo dice «por ahora
 | `t3_juzgar.py <worktree>` | vara, sensibilidad, reglas R0 a R6, fragilidad, anexo 11 | `t3_juzgar.out`, `juicio.json` |
 | `t4_costo.py <runs>` | minutos de runner y pared, carga extrapolada | `t4_costo.out` |
 | `t6_aporte_landsat.py` | etiquetas con y sin Landsat | `t6_aporte_landsat.out`, `t3_juzgar_solo_s2.out` |
-| `test_vara_s220.py` | prueba sintética de la vara (5 de 5 mutaciones muertas, la primera es la lógica de S219) | `mutaciones.out` |
+| `t7_rango_vrp.py` | rango de VRP de Chillán (sensibilidad) y de los 42 | `t7_rango_vrp.out` |
+| `test_vara_s220.py` | prueba sintética de la vara y de R0, R1, R3, R4, R5, R6 y la fragilidad (10 de 10 mutaciones muertas; la primera es la lógica de S219, las 5 últimas las que sobrevivían al verificador) | `mutaciones.out` |
 
 Entradas: artefactos del run 48794698728; `ref/` con los JSON publicados de `origin/main` 38e93ce50
 (`ORIGEN_MAIN_SHA.txt`); C-vía en `c_via.out`; perfiles en `comparar_perfiles.out`; Suomi NPP en `snpp.out`.
