@@ -401,3 +401,132 @@ def test_workflow_commitea_solo_el_json_con_grupo_propio_y_reintento():
     assert d["concurrency"]["group"] not in ("push-main", "barrido-huecos")
     assert d["concurrency"]["cancel-in-progress"] is False
     assert d["jobs"]["reprocesar"]["strategy"]["fail-fast"] is False
+
+
+# ── (5) verificador limpio de #1303 ──────────────────────────────────────────────────────────────
+# g1: store.py rehúsa el Standard sin escribir `standard_alternativo` cuando la escena Standard no está medida sobre
+# una alerta NRT medida, o cuando bajaría de la vía a K. Ese record seguiría siendo objetivo cada semana para siempre.
+# Se acota con un tope de edad (90 días): a lo más ~12 intentos semanales, y los que quedan fuera del tope se avisan.
+
+def test_tope_de_edad_90_dias():
+    bn = _bn()
+    assert bn.DIAS_MAX == 90
+    recs = [_rec("MODIS_AQUA", "2026-09-12 07:40", "nrt"),     # 90 días: entra (borde)
+            _rec("MODIS_AQUA", "2026-09-11 07:40", "nrt")]     # 91 días: fuera del tope
+    assert bn.claves_objetivo(recs, HOY) == {("MODIS_AQUA", "2026-09-12 07:40")}
+
+
+def test_los_nrt_fuera_del_tope_se_avisan(tmp_path, capsys):
+    bn = _bn()
+    carpeta = tmp_path / "data" / "sombra_34"
+    carpeta.mkdir(parents=True)
+    (carpeta / "Antuco.json").write_text(json.dumps({"volcano": "Antuco", "records": [
+        _rec("MODIS_AQUA", "2026-09-01 07:20", "nrt"), _rec("MODIS_AQUA", "2026-11-25 07:20", "nrt"),
+        _rec("MODIS_AQUA", "2026-09-01 08:55", "standard")]}), encoding="utf-8")
+    salida = tmp_path / "sel.json"
+    assert bn.main(["--raiz", str(tmp_path), "--carpeta", "sombra_34", "--hoy", "2026-12-11",
+                    "--salida-json", str(salida)]) == 0
+    d = json.loads(salida.read_text(encoding="utf-8"))
+    assert [e["datetime_utc"] for e in d["elegidos"]] == ["2026-11-25 07:20"]
+    assert [(e["volcan"], e["datetime_utc"]) for e in d["fuera_del_tope"]] == [("Antuco", "2026-09-01 07:20")]
+    assert "::warning::" in capsys.readouterr().out
+
+
+def test_workflow_avisa_los_reemplazos_rehusados_en_el_resumen():
+    txt, d = _wf()
+    pasos = d["jobs"]["reprocesar"]["steps"]
+    aviso = next(s for s in pasos if "REHUSADO" in s.get("run", ""))
+    assert "GITHUB_STEP_SUMMARY" in aviso["run"] and "pipeline.log" in aviso["run"]
+    assert "!cancelled()" in aviso["if"]
+    # Las cadenas que cuenta son las que imprime store.py: si cambian, el conteo daría 0 en silencio.
+    store_txt = (ROOT / "pipeline" / "store.py").read_text(encoding="utf-8")
+    for cadena in ("STORE upgrade NRT->standard:", "STORE upgrade NRT->standard REHUSADO"):
+        assert cadena in store_txt
+    assert pasos.index(aviso) > next(i for i, s in enumerate(pasos) if "run_pipeline.py" in s.get("run", ""))
+
+
+def test_paso_de_conteo_ejecutado_sobre_un_log(tmp_path):
+    """Corre el paso con bash sobre un log con las líneas que imprime store.py (append_record)."""
+    import shutil
+    import subprocess
+    bash = shutil.which("bash")
+    if not bash:
+        pytest.skip("sin bash")
+    _, d = _wf()
+    run = next(s for s in d["jobs"]["reprocesar"]["steps"] if "REHUSADO" in s.get("run", ""))["run"]
+    run = run.replace("${{ matrix.carpeta }}", "sombra_34").replace("${{ matrix.volcano }}", "Antuco")
+    (tmp_path / "pipeline.log").write_text(
+        "  STORE upgrade NRT->standard: 2026-11-23 07:40 MODIS_AQUA\n"
+        "  STORE upgrade NRT->standard REHUSADO, escena no medida (x) sobre una alerta medida: 2026-11-25 07:20 MODIS_AQUA\n"
+        "  STORE upgrade NRT->standard REHUSADO, bajaría de la vía a K (via_codigo_mirova=None): 2026-11-25 08:55 "
+        "MODIS_AQUA\n", encoding="utf-8")
+    (tmp_path / "paso.sh").write_text(run, encoding="utf-8")
+    r = subprocess.run([bash, "paso.sh"], cwd=tmp_path, capture_output=True, text=True, encoding="utf-8",
+                       env={**__import__("os").environ, "GITHUB_STEP_SUMMARY": "resumen.md"})
+    assert r.returncode == 0, r.stderr
+    resumen = (tmp_path / "resumen.md").read_text(encoding="utf-8")
+    assert "sombra_34/Antuco: 1 pasados a Standard, 2 rehusados por store.py" in resumen
+    assert "08:55" in resumen and "::warning::2 reemplazos rehusados" in r.stdout
+
+
+# g3: el filtro con la búsqueda REAL de fetch (ventana de CMR, un día con Standard parcial y complemento NRT), no con
+# search_granules simulado. Sólo se baja el Standard de la pasada objetivo; el complemento NRT de la otra pasada
+# objetivo (su Standard todavía no existe) no se baja, ni el Standard de una pasada que no es objetivo.
+
+def _fmt_cmr(dt):
+    return dt.strftime("%Y-%m-%dT%H:%M:%S.") + f"{dt.microsecond // 1000:03d}Z"
+
+
+def _g_cmr(nombre, ini):
+    from datetime import timedelta
+    from earthaccess.results import DataGranule
+    return DataGranule({"meta": {"concept-id": "G-" + nombre, "provider-id": "LAADS"},
+                        "umm": {"GranuleUR": nombre,
+                                "TemporalExtent": {"RangeDateTime": {
+                                    "BeginningDateTime": _fmt_cmr(ini),
+                                    "EndingDateTime": _fmt_cmr(ini + timedelta(minutes=5))}},
+                                "RelatedUrls": [{"URL": f"https://ladsweb.modaps.eosdis.nasa.gov/archive/{nombre}",
+                                                 "Type": "GET DATA"}]}}, cloud_hosted=False)
+
+
+def test_filtro_con_busqueda_por_ventana_y_dia_parcial(monkeypatch, tmp_path):
+    from datetime import timedelta
+    d1, d2 = datetime(2026, 11, 23), datetime(2026, 11, 24)
+    std = [_g_cmr("MOD021KM.A2026327.0500.061.2026329000000.hdf", d1.replace(hour=5)),          # objetivo
+           _g_cmr("MOD021KM.A2026327.0505.061.2026329000000.hdf", d1.replace(hour=5, minute=5)),  # no objetivo
+           _g_cmr("MOD021KM.A2026328.0500.061.2026330000000.hdf", d2.replace(hour=5))]           # no objetivo
+    nrt = [_g_cmr("MOD021KM.A2026328.0505.061.2026328060000.NRT.hdf", d2.replace(hour=5, minute=5))]  # objetivo
+    geo = [_g_cmr(g["umm"]["GranuleUR"].replace("MOD021KM", "MOD03"), datetime.strptime(
+        g["umm"]["TemporalExtent"]["RangeDateTime"]["BeginningDateTime"][:16], "%Y-%m-%dT%H:%M")) for g in std + nrt]
+    catalogo = {("MOD021KM", "6.1"): std, ("MOD021KM", "6.1NRT"): nrt,
+                ("MOD03", "6.1"): [g for g in geo if ".NRT." not in g["umm"]["GranuleUR"]],
+                ("MOD03", "6.1NRT"): [g for g in geo if ".NRT." in g["umm"]["GranuleUR"]]}
+    consultas = []
+
+    def search_data(short_name, version, bounding_box, temporal, count):
+        consultas.append((short_name, version, temporal))
+        lo = datetime.strptime(temporal[0], "%Y-%m-%d")
+        hi = datetime.strptime(temporal[1], "%Y-%m-%d") + timedelta(days=1)
+        return [g for g in catalogo.get((short_name, version), [])
+                if lo <= datetime.strptime(g["umm"]["TemporalExtent"]["RangeDateTime"]["BeginningDateTime"][:16],
+                                           "%Y-%m-%dT%H:%M") < hi][:count]
+
+    monkeypatch.setattr(fetch.earthaccess, "search_data", search_data)
+    monkeypatch.setattr(fetch, "_complementa_nrt", lambda dia: True)      # los dos días, dentro del plazo de LANCE
+    monkeypatch.setattr(fetch, "_VENTANA_ESPERAS_S", [0, 0])
+    monkeypatch.delenv("VRP_BUSQUEDA_VENTANA", raising=False)
+    descarga = Descarga()
+    monkeypatch.setattr(fetch.earthaccess, "download", descarga)
+    fetch.reiniciar_ventana()
+    try:
+        assert fetch.configurar_ventana([d1, d2])
+        fetch.configurar_pasadas_objetivo({("MODIS_TERRA", "2026-11-23 05:00"), ("MODIS_TERRA", "2026-11-24 05:05")})
+        volcan = dict(VOLCAN, sensors=["MODIS"])
+        for d in (d1, d2):
+            fetch.fetch_for_volcano(volcan, d, tmp_path / d.strftime("%Y%m%d"), nighttime_only=False,
+                                    ahora=datetime(2026, 11, 25))
+    finally:
+        fetch.reiniciar_ventana()
+    assert any(t[0] != t[1] for _, _, t in consultas), "la búsqueda pasó por la ventana"
+    assert any(v == "6.1NRT" for _, v, _ in consultas), "el día parcial pidió el complemento NRT"
+    assert [n for n in descarga.pedidos if n.startswith("MOD021KM")] == [std[0]["umm"]["GranuleUR"]]

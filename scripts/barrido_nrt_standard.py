@@ -2,8 +2,8 @@
 # FICHA SDA (Resolución CPLT N°372). Nombre: selector del barrido semanal de records NRT a Standard.
 # Propósito      : encontrar los records publicados que siguen con el L1B provisorio (NRT) de NASA cuando el NRT ya no
 #                  vuelve a esa fecha, y decir cuáles ya tienen el Standard en el catálogo de NASA (CMR).
-# Lógica         : un record se elige si es `product_version: nrt`, su pasada tiene 9 días o más y no tiene
-#                  `standard_alternativo`. Con --cmr se pregunta a CMR, con el short_name y la versión del Standard de
+# Lógica         : un record se elige si es `product_version: nrt`, su pasada tiene de 9 a 90 días y no tiene
+#                  `standard_alternativo`; los NRT de más de 90 días se avisan y no se barren. Con --cmr se pregunta a CMR, con el short_name y la versión del Standard de
 #                  pipeline/fetch.py, si existe el archivo Standard de esa misma pasada (plataforma y minuto). Arma la
 #                  matriz por carpeta y volcán para .github/workflows/barrido-nrt-standard.yml.
 # Datos entrada  : data/mirova_equivalent/*.json y data/sombra_34/*.json; el catálogo público de CMR. SIN datos
@@ -26,6 +26,17 @@ barrido de huecos. No hace falta esperar más: en los records Standard publicado
 producción del archivo Standard (en su nombre) llega hasta 9,5 días después de la pasada en VIIRS y 4,7 en MODIS, y
 el congelamiento de CMR del 2026-11-26 escondió Standard ya producidos más de 7 días; por eso se confirma en CMR en
 vez de fijar una espera, y lo que todavía no está se intenta la semana siguiente.
+
+POR QUÉ UN TOPE DE 90 DÍAS (verificador limpio de #1303, g1). store.py también rehúsa el Standard, sin escribir
+`standard_alternativo`, cuando la escena Standard no está medida sobre una alerta NRT medida (R8FU-101) o cuando
+bajaría de la vía a K (R8FU-114). Ese record sigue NRT y sin marca, así que sin tope se elegiría y se bajaría cada
+semana para siempre. Se eligió un tope de edad y no un archivo de estado con los intentos: no agrega un tercer escritor
+a archivos que ya escriben el NRT y el barrido (cada entrada de la matriz sube un solo JSON), no necesita tocar store.py
+y no hay estado que pueda quedar desfasado del record. 90 días son 12 miércoles: aun con el cron de GitHub entregando
+una parte de los disparos, una pasada recibe varios intentos, y un rehusado cuesta a lo más 12 descargas. El Standard
+más tardío medido se produjo a 9,5 días de la pasada, así que el tope no deja fuera ningún Standard por llegar. Los NRT de
+más de 90 días no desaparecen: el selector los lista con un aviso y el workflow cuenta en su resumen los reemplazos
+que store.py rehusó.
 
 QUÉ NO SE ELIGE. Un record con `standard_alternativo`: su Standard ya se procesó y store.py lo rehusó porque daba vuelta
 la alerta que MIROVA publicó (R8FU-103); volver a bajarlo no cambiaría nada. Un record Standard, uno sin etiqueta o uno
@@ -52,6 +63,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 
 DIAS_MIN = 9
+DIAS_MAX = 90   # tope de edad: ver «POR QUÉ UN TOPE DE 90 DÍAS» arriba
 # Carpeta de data/ -> perfil que la escribe (data_subdir del perfil; la prueba lo exige).
 CARPETAS = {"mirova_equivalent": "mirova_equivalent", "sombra_34": "sombra_34"}
 
@@ -72,18 +84,29 @@ def _fecha(dt_utc: str) -> date:
     return datetime.strptime(dt_utc[:10], "%Y-%m-%d").date()
 
 
-def es_objetivo(r: dict, hoy: date, dias_min: int = DIAS_MIN) -> bool:
-    """True si el record es NRT, de `dias_min` días o más y sin Standard ya evaluado."""
+def _nrt_pendiente(r: dict) -> bool:
+    return r.get("product_version") == "nrt" and bool(r.get("sensor")) and not r.get("standard_alternativo")
+
+
+def es_objetivo(r: dict, hoy: date, dias_min: int = DIAS_MIN, dias_max: int = DIAS_MAX) -> bool:
+    """True si el record es NRT, de `dias_min` a `dias_max` días y sin Standard ya evaluado."""
     try:
-        return (r.get("product_version") == "nrt" and bool(r.get("sensor")) and not r.get("standard_alternativo")
-                and (hoy - _fecha(r["datetime_utc"])).days >= dias_min)
+        return _nrt_pendiente(r) and dias_min <= (hoy - _fecha(r["datetime_utc"])).days <= dias_max
     except (KeyError, TypeError, ValueError):
         return False
 
 
-def claves_objetivo(records: list, hoy: date, dias_min: int = DIAS_MIN) -> set:
+def fuera_del_tope(r: dict, hoy: date, dias_max: int = DIAS_MAX) -> bool:
+    """True si el record sería objetivo salvo por pasar el tope de edad: se avisa, no se barre."""
+    try:
+        return _nrt_pendiente(r) and (hoy - _fecha(r["datetime_utc"])).days > dias_max
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
+def claves_objetivo(records: list, hoy: date, dias_min: int = DIAS_MIN, dias_max: int = DIAS_MAX) -> set:
     """Las pasadas a pasar a Standard, como (sensor, datetime_utc): la clave con que store.py deduplica."""
-    return {(r["sensor"], r["datetime_utc"]) for r in records if es_objetivo(r, hoy, dias_min)}
+    return {(r["sensor"], r["datetime_utc"]) for r in records if es_objetivo(r, hoy, dias_min, dias_max)}
 
 
 def _products_de_fetch() -> dict:
@@ -143,8 +166,10 @@ def standard_en_cmr(sensor: str, dt_utc: str, consultar=_consultar_cmr):
     return False
 
 
-def elegir(raiz: Path, carpetas, hoy: date, dias_min: int = DIAS_MIN) -> list:
-    """Los records objetivo de cada carpeta, ordenados por carpeta, volcán y pasada."""
+def elegir(raiz: Path, carpetas, hoy: date, dias_min: int = DIAS_MIN, dias_max: int = DIAS_MAX,
+           fuera: list | None = None) -> list:
+    """Los records objetivo de cada carpeta, ordenados por carpeta, volcán y pasada. Si se pasa `fuera`, se le
+    agregan los NRT pendientes de más de `dias_max` días."""
     salida = []
     for carpeta in carpetas:
         for f in sorted((raiz / "data" / carpeta).glob("*.json")):
@@ -154,7 +179,10 @@ def elegir(raiz: Path, carpetas, hoy: date, dias_min: int = DIAS_MIN) -> list:
                 print(f"::warning::no se pudo leer {f}: {e}")
                 continue
             for r in recs:
-                if es_objetivo(r, hoy, dias_min):
+                if fuera is not None and fuera_del_tope(r, hoy, dias_max):
+                    fuera.append({"carpeta": carpeta, "volcan": f.stem, "sensor": r["sensor"],
+                                  "datetime_utc": r["datetime_utc"], "dias": (hoy - _fecha(r["datetime_utc"])).days})
+                if es_objetivo(r, hoy, dias_min, dias_max):
                     salida.append({"carpeta": carpeta, "volcan": f.stem, "sensor": r["sensor"],
                                    "datetime_utc": r["datetime_utc"], "granule": r.get("granule"),
                                    "dias": (hoy - _fecha(r["datetime_utc"])).days})
@@ -176,7 +204,7 @@ def armar_matriz(elegidos: list) -> list:
             for (c, v), (ini, fin) in sorted(rango.items())]
 
 
-def _resumen(elegidos: list, con_cmr: bool, dias_min: int = DIAS_MIN) -> str:
+def _resumen(elegidos: list, con_cmr: bool, dias_min: int = DIAS_MIN, dias_max: int = DIAS_MAX) -> str:
     filas = {}
     for e in elegidos:
         k = (e["carpeta"], e["sensor"])
@@ -184,7 +212,7 @@ def _resumen(elegidos: list, con_cmr: bool, dias_min: int = DIAS_MIN) -> str:
         f["nrt_viejos"] += 1
         if con_cmr:
             f[{True: "standard_en_cmr", False: "sin_standard", None: "sin_dato"}[e.get("standard_cmr")]] += 1
-    lineas = [f"| carpeta | sensor | NRT de {dias_min}+ días | Standard en CMR | aún sin Standard | CMR sin dato |",
+    lineas = [f"| carpeta | sensor | NRT de {dias_min} a {dias_max} días | Standard en CMR | aún sin Standard | CMR sin dato |",
               "|---|---|---|---|---|---|"]
     for (c, s), f in sorted(filas.items()):
         cols = [f["standard_en_cmr"], f["sin_standard"], f["sin_dato"]] if con_cmr else ["-", "-", "-"]
@@ -200,13 +228,15 @@ def main(argv=None) -> int:
     ap.add_argument("--raiz", default=str(RAIZ))
     ap.add_argument("--carpeta", action="append", choices=sorted(CARPETAS), help="por defecto, todas")
     ap.add_argument("--dias-min", type=int, default=DIAS_MIN)
+    ap.add_argument("--dias-max", type=int, default=DIAS_MAX)
     ap.add_argument("--hoy", help="AAAA-MM-DD (UTC); por defecto, hoy")
     ap.add_argument("--cmr", action="store_true", help="confirmar en CMR que el Standard de cada pasada existe")
     ap.add_argument("--salida-json")
     ap.add_argument("--matriz-github", action="store_true", help="escribe matriz= y hay= en $GITHUB_OUTPUT")
     a = ap.parse_args(argv)
     hoy = datetime.strptime(a.hoy, "%Y-%m-%d").date() if a.hoy else hoy_utc()
-    elegidos = elegir(Path(a.raiz), a.carpeta or sorted(CARPETAS), hoy, a.dias_min)
+    fuera = []
+    elegidos = elegir(Path(a.raiz), a.carpeta or sorted(CARPETAS), hoy, a.dias_min, a.dias_max, fuera)
     if a.cmr:
         cache = {}
         for e in elegidos:
@@ -215,23 +245,30 @@ def main(argv=None) -> int:
                 cache[k] = standard_en_cmr(*k)
             e["standard_cmr"] = cache[k]
     matriz = armar_matriz(elegidos)
-    print(f"Hoy (UTC) {hoy}; records NRT de {a.dias_min} días o más, sin standard_alternativo:")
-    tabla = _resumen(elegidos, a.cmr, a.dias_min)
+    print(f"Hoy (UTC) {hoy}; records NRT de {a.dias_min} a {a.dias_max} días, sin standard_alternativo:")
+    tabla = _resumen(elegidos, a.cmr, a.dias_min, a.dias_max)
     print(tabla)
     for e in elegidos:
         print(f"  {e['carpeta']}/{e['volcan']} {e['sensor']} {e['datetime_utc']} ({e['dias']} d) "
               f"standard_cmr={e.get('standard_cmr', '-')}")
     print(f"Matriz: {len(matriz)} entradas (carpeta y volcán)")
+    if fuera:
+        print(f"::warning::{len(fuera)} records NRT de más de {a.dias_max} días no se barren (tope de edad); "
+              f"revisarlos a mano: el Standard nunca llegó o store.py lo rehúsa")
+        for e in fuera:
+            print(f"  fuera del tope: {e['carpeta']}/{e['volcan']} {e['sensor']} {e['datetime_utc']} ({e['dias']} d)")
     if a.salida_json:
-        Path(a.salida_json).write_text(json.dumps({"hoy": str(hoy), "dias_min": a.dias_min, "cmr": a.cmr,
-                                                   "elegidos": elegidos, "matriz": matriz},
+        Path(a.salida_json).write_text(json.dumps({"hoy": str(hoy), "dias_min": a.dias_min, "dias_max": a.dias_max,
+                                                   "cmr": a.cmr, "elegidos": elegidos, "matriz": matriz,
+                                                   "fuera_del_tope": fuera},
                                                   ensure_ascii=False, indent=1), encoding="utf-8")
     if a.matriz_github:
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
             f.write(f"matriz={json.dumps(matriz)}\nhay={'true' if matriz else 'false'}\n")
         if os.environ.get("GITHUB_STEP_SUMMARY"):
             with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
-                f.write(f"## Barrido NRT a Standard ({hoy})\n\n{tabla}\n\nMatriz: {len(matriz)} entradas.\n")
+                f.write(f"## Barrido NRT a Standard ({hoy})\n\n{tabla}\n\nMatriz: {len(matriz)} entradas. "
+                        f"NRT de más de {a.dias_max} días, fuera del barrido: {len(fuera)}.\n")
     return 0
 
 

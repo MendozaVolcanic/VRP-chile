@@ -10,7 +10,7 @@ name: Barrido semanal de records NRT a Standard (9 dias o mas)
 # el record queda provisorio para siempre: 44 records MODIS de noviembre en los 11 (#1296 los pasó a mano) y 92 en la
 # sombra al 2026-12-11.
 #
-# QUÉ HACE. Job `seleccionar`: scripts/barrido_nrt_standard.py lista los records NRT de 9 días o más sin
+# QUÉ HACE. Job `seleccionar`: scripts/barrido_nrt_standard.py lista los records NRT de 9 a 90 días sin
 # standard_alternativo, en data/mirova_equivalent/ y data/sombra_34/, y confirma en CMR que el Standard de cada pasada
 # existe. Job `reprocesar`: por carpeta y volcán, run_pipeline --solo-nrt-a-standard baja SÓLO el Standard de esas
 # pasadas (pipeline/fetch.py, _PASADAS_OBJETIVO) y store.py aplica sus reglas de siempre, sin --overwrite: puede
@@ -130,6 +130,22 @@ jobs:
           echo "NRT a Standard: $PERFIL $VOLCAN, $INICIO a $FIN"
           python scripts/run_pipeline.py --profile "$PERFIL" \
             --volcano "$VOLCAN" --start "$INICIO" --end "$FIN" --solo-nrt-a-standard 2>&1 | tee -a pipeline.log
+
+      # Verificador limpio de #1303 (g1): store.py puede rehusar el Standard (escena no medida sobre una alerta medida,
+      # bajaría de la vía a K o daría vuelta la alerta) y lo dice en el log. Un rehusado sin standard_alternativo se
+      # vuelve a intentar cada semana hasta el tope de 90 días del selector; aquí se cuenta para que se vea.
+      - name: Contar reemplazos hechos y rehusados
+        if: ${{ !cancelled() && (steps.barrido.outcome == 'success' || steps.barrido.outcome == 'failure') }}
+        continue-on-error: true
+        run: |
+          HECHOS=$(grep -c "STORE upgrade NRT->standard:" pipeline.log)
+          REHUSADOS=$(grep -c "STORE upgrade NRT->standard REHUSADO" pipeline.log)
+          echo "### ${{ matrix.carpeta }}/${{ matrix.volcano }}: $HECHOS pasados a Standard, $REHUSADOS rehusados por store.py" >> "$GITHUB_STEP_SUMMARY"
+          grep "STORE upgrade NRT->standard REHUSADO" pipeline.log | sed 's/^/    /' >> "$GITHUB_STEP_SUMMARY"
+          if [ "$REHUSADOS" -gt 0 ]; then
+            echo "::warning::$REHUSADOS reemplazos rehusados por store.py en ${{ matrix.carpeta }}/${{ matrix.volcano }}; se reintentan cada semana hasta 90 días"
+          fi
+          exit 0
 
       - name: Commit updated data files
         # !cancelled(): lo ya guardado (store.py escribe atómico) se sube igual; lo que falte lo toma la semana siguiente.
