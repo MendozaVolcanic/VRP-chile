@@ -89,7 +89,7 @@ brillante".
   = INCIERTA (¿GVP? ¿computada por el scraper Mirova-v1? cambia la interpretación).
 - Literatura (Coppola 2016a): MIROVA usa NTI/dNTI, NO umbral T<0; NO hay vent-anchored
   cluster selection documentado; usa dual-ROI (summit ≤5km más sensible).
-- Nicolás (autoridad de dominio): MIROVA muestra la anomalía EN el lago cratérico; nuestro
+- Observación (S97): MIROVA muestra la anomalía EN el lago cratérico; nuestro
   mapa la muestra al sur.
 ### Lo que NO sabemos (pendiente de prueba)
 - La posición lat/lon exacta donde MIROVA reporta la anomalía de Tupungatito por pasada.
@@ -99,8 +99,8 @@ brillante".
 → Próximo paso: obtener la posición real de MIROVA (mapa web vía Chrome, o guía de Nicolás)
 ANTES de proponer cualquier fix. NO concluir más desde el TIF.
 
-## RESOLUCIÓN (hipótesis Nicolás + evidencia de distancia) — alta confianza
-Nicolás (autoridad de dominio + autor del scraper): MIROVA reporta casi siempre el lago
+## RESOLUCIÓN (hipótesis del lago cratérico + evidencia de distancia) — alta confianza
+Hipótesis: MIROVA reporta casi siempre el lago
 cratérico, y la **distancia se mide desde el centro del área del TIF/KMZ** (centro del grid).
 Evidencia que lo confirma:
 - MIROVA reporta Tupungatito a **~5.2 km consistente** (mediana 5.21, rango 4.8-6.5).
@@ -108,7 +108,7 @@ Evidencia que lo confirma:
 - Nuestras detecciones caen a **5.86 km del cráter = ~1 km del centro del grid** → detectamos
   EN el centro del grid (sur, glaciar), NO en el cráter.
 → **MIROVA = cráter (~5 km del centro del grid). Nosotros = centro del grid (glaciar). Estamos
-  corridos ~5 km.** Coincide con la observación visual de Nicolás.
+  corridos ~5 km.** Coincide con la observación visual (S97).
 
 Caveat honesto: el render del TIF (valores .tif) NO mostró un píxel brillante claro en el
 cráter el 05-12 (anomalía 0.27 MW demasiado débil; topografía domina). No se pudo confirmar
@@ -149,7 +149,7 @@ sensible), no VRP sumado. Este es el 2º eje a revisar (F63 S78 ya lo había roz
 MIROVA usa NTI/dNTI + dual-ROI (summit más sensible) y reporta el cráter. Fix = anclar al
 cráter (vent) + revisar selección de cluster; A45 + reproc.
 
-## Lección de método (proceso, a pedido de Nicolás)
+## Lección de método (proceso)
 Mi 1ra Y 2da auditoría NO detectaron esto. Causa del fallo:
 1. **Audité número-vs-número** (nuestra distancia reportada vs la de MIROVA) — pero AMBAS
    miden desde el mismo ancla sur (grid center), así que "coincidían" mientras ambas
@@ -164,8 +164,8 @@ Mi 1ra Y 2da auditoría NO detectaron esto. Causa del fallo:
   lat/lon de nuestras detecciones contra (a) el cráter físico (`vent_lat`) y (b) la
   radiancia de la imagen MIROVA (TIF local alrededor del cráter), NO solo números de
   distancia (que pueden compartir un ancla equivocado).
-- **AUDIT-ADVERSARIAL**: cuando concluya "estamos bien", y MÁS aún si la intuición de
-  dominio de Nicolás disiente, asumir que hay un error y refutarlo con datos antes de
+- **AUDIT-ADVERSARIAL**: cuando concluya "estamos bien", y MÁS aún si una observación de
+  dominio disiente, asumir que hay un error y refutarlo con datos antes de
   reafirmar. La insistencia del experto es señal, no ruido.
 - **Herramientas que SÍ tengo**: Chrome MCP (puedo abrir mirovaweb/Maps — no decir "no
   puedo"); TIF en `../mirova-tif-archive`. Usarlas ANTES de concluir.

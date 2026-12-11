@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """S149. Calidad de la referencia por mes y sensor: cuantas pasadas nocturnas unicas con alerta vienen de
-la TABLA de MIROVA (latest.php, canal CONS, sin OCR) y cuantas SOLO del OCR de las imagenes. Pregunta de
-Nicolas: los primeros meses del scraper tenian problemas de OCR; que ventanas son confiables, y MODIS
+la TABLA de MIROVA (latest.php, canal CONS, sin OCR) y cuantas SOLO del OCR de las imagenes. Pregunta:
+los primeros meses del scraper tenian problemas de OCR; ¿que ventanas son confiables, y MODIS
 esta completo? Tambien cuenta las filas RUTINA de la tabla (los negativos) por mes."""
 import sys, io, collections
 from pathlib import Path

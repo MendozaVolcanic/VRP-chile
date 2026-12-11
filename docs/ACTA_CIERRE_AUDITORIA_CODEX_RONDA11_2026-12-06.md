@@ -1,6 +1,6 @@
 # Acta de la auditoría externa con Codex, ronda 11
 
-Aprobada por Nicolás Mendoza el 2026-12-06, en el chat de la sesión S212 («Sí, apruébala»). Escrita por S212 el
+Aprobada por Nicolás Mendoza el 2026-12-06. Escrita por S212 el
 2026-12-06 a partir del pase ciego y la confrontación de Codex del frente Y y de su verificador Claude de contexto
 limpio. Como la ronda 10, la ronda 11 tuvo un solo frente y no hizo cierre informado aparte: esta acta lo reemplaza.
 Las decisiones de la tabla «Acta», que eran propuestas, quedan aprobadas con ella; la decisión 2 la hizo #1194

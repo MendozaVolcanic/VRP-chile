@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """S216 SWIR-1: lectores de Sentinel-2 L1C y Landsat 8/9 Collection 2 nivel 1 (paquete `swir/`).
 
-POR QUÉ. Nicolás pidió el 2026-12-09 la capa diurna SWIR de 20 a 30 m que MIROVA publica como OLI/MSI (Massimetti et
+POR QUÉ. Tarea del 2026-12-09: la capa diurna SWIR de 20 a 30 m que MIROVA publica como OLI/MSI (Massimetti et
 al. 2020) y, al lado y rotulado experimental, el método de Layana et al. 2020. Los dos detectores comen lo que estos
 lectores entregan: reflectancia de techo de atmósfera (TOA, no de superficie: los umbrales de Massimetti son sobre
 TOA y un índice tipo NHI sobre reflectancia de superficie ya dio falsos positivos masivos en Chillán), radiancia

@@ -4,7 +4,7 @@
 síntesis (run `wf_ff8f2aa2-fb8`). **NO toca pipeline, NO revierte nada** (respeta S105). Outputs:
 `experiments/_s116_followup/{c2_discriminator,new8_residual,llaima_offset}.json`.
 
-**Origen:** Nicolás pidió investigar los hilos que el sprint dejó destapados. Los tres convergen en
+**Origen:** investigar los hilos que el sprint dejó destapados. Los tres convergen en
 el **mismo límite físico A82** y arrojan un resultado de método valioso.
 
 ---

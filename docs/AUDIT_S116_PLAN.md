@@ -7,7 +7,7 @@
 > Marcar cada eje con checkbox al completar.
 
 **Objetivo:** Auditoría integral del proyecto VRP Chile (última fue AUDIT_S105; estamos en S116,
-~11 sesiones después — A51 manda cada ~20, pero Nicolás la pidió ahora) para detectar fallas
+~11 sesiones después — A51 manda cada ~20, pero se adelantó) para detectar fallas
 silenciosas, drifts acumulados, deuda técnica e incoherencias cross-source **antes** de seguir con
 features nuevas.
 

@@ -1,6 +1,6 @@
 # S182: la caja del cráter en Cordón Caulle (VIIRS 750)
 
-Decisión de Nicolás del 2026-11-13: «Probar la del cráter» y después «Yaml y reproceso PCC».
+Decisión de Nicolás del 2026-11-13: probar la caja del cráter y después llevarla al YAML y reprocesar PCC.
 
 ## El fenómeno
 

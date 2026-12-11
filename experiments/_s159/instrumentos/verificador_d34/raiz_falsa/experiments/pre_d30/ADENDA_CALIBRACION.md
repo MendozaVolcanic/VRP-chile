@@ -1,8 +1,9 @@
+> **Nota S219 (2026-12-11):** este documento se editó en S219 sólo para quitar citas de mensajes de trabajo. El tag del sello, si lo tiene, y la historia de git (`git show f6d20ba05:experiments/_s159/instrumentos/verificador_d34/raiz_falsa/experiments/pre_d30/ADENDA_CALIBRACION.md`) conservan el texto original, que manda si difieren.
 # Adenda al pre-registro de D25 sobre K: la calibración de la magnitud (M)
 
 **SELLADA por Nicolás el 2026-10-20 (D-27), sobre `0a91eb634`** (último commit que tocó esta adenda y
-`evaluar_d25.py`). Respuesta textual de Nicolás, registrada por la sesión dueña del loop (S157): «Sello la adenda de
-calibración de D25 con el nulo simétrico y la opción A (mejora en al menos dos volcanes).» Rige: §2 entero (sorteo
+`evaluar_d25.py`). Decisión de Nicolás registrada por la sesión dueña del loop (S157): la calibración de
+D25 usa el nulo simétrico y la opción A (mejora en al menos dos volcanes). Rige: §2 entero (sorteo
 del signo de d por bloque noche-volcán, tope de 5 % de 200 por cola, colas exigidas según el estrato) y §3 opción A
 (un MEJORA cuenta sólo si la mediana de d es negativa en al menos dos volcanes del estrato con 3 pares o más; Chillán
 se informa aparte y por volcán). El evaluador corre con `--calibracion simetrica`. Con esto y el sello del

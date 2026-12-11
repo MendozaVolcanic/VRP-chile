@@ -72,7 +72,7 @@ explícitamente documentados en papers (Coppola 2016a, Campus 2024, Aveni
 2024). Nuestro `enable_vent_anchored_clustering` (adoptado S38) no
 alcanza el mismo nivel de supresión.
 
-Hipótesis Nicolás S85 confirmada empíricamente: **MIROVA prioriza
+Hipótesis S85 confirmada empíricamente: **MIROVA prioriza
 anomalías volcánicas claras (vent-anchored, intensidad+extensión
 consistentes con cráter activo) y suprime cuerpos térmicos no-volcánicos
 salvo casos extremos (incendios grandes)**.

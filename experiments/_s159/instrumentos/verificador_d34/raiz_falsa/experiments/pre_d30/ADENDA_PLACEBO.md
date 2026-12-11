@@ -1,7 +1,8 @@
+> **Nota S219 (2026-12-11):** este documento se editó en S219 sólo para quitar citas de mensajes de trabajo. El tag del sello, si lo tiene, y la historia de git (`git show f6d20ba05:experiments/_s159/instrumentos/verificador_d34/raiz_falsa/experiments/pre_d30/ADENDA_PLACEBO.md`) conservan el texto original, que manda si difieren.
 # Segunda adenda al pre-registro de D25 sobre K: el placebo como comparador de M, no como compuerta
 
-**SELLADA por Nicolás el 2026-10-21 (D-28).** Respuesta textual, registrada por la sesión dueña del loop (S159):
-«Placebo como comparador y no como compuerta, por adenda sellada.» Elige la opción (b) de
+**SELLADA por Nicolás el 2026-10-21 (D-28).** Decisión registrada por la sesión dueña del loop (S159):
+placebo como comparador y no como compuerta, por adenda sellada. Elige la opción (b) de
 `experiments/_s159/instrumentos/NOTAS.md` (§ «Decisiones pendientes», punto 1, en la rama de #889). El hash del commit
 que deja este texto se anota en la bitácora del loop (`tasks/LOOP_OBJETIVOS.md` §6) al subirlo. Escrita **antes** de
 leer el veredicto de V1, V2a y V2b, que siguen sin leer. Todo lo que esta adenda no toca rige como está en
@@ -42,7 +43,7 @@ Para cada estrato que decide o bloquea, con sus pares (K, D, MIROVA):
 
 ## 3. Detalles de implementación que derivan de (b)
 
-No los eligió Nicolás uno por uno; salen de la definición de (b). Si alguno le parece mal, se cambia **antes** del tag
+No los eligió Nicolás uno por uno; salen de la definición de (b). Si alguno se objeta, se cambia **antes** del tag
 de lectura, nunca después.
 
 - **ĝ se recalcula en cada réplica del bootstrap** con los mismos pesos por bloque que la mediana de d′, para que la

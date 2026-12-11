@@ -34,8 +34,7 @@ gh issue close 1 --comment "Fix S70-0 validado post-merge. Success rate: X/10."
 
 ### T1 — Fix path D dNTI ctx en cirrus (D9) — **PRIORIDAD ALTA**
 
-**Decisión metodológica de Nicolás (S70-2)**:
-> "Debemos seguir la información que esté en los papers o probar diferentes alternativas hasta llegar a la réplica de MIROVA."
+**Decisión metodológica de Nicolás (S70-2)**: seguir la información de los papers o probar alternativas hasta llegar a la réplica de MIROVA.
 
 #### Fase 1: lectura de papers (papers-first)
 
@@ -127,7 +126,7 @@ Bloqueado por T1: regenerar goldens contra pipeline con bug path D conocido los 
 
 ## 4. Calidad sobre tokens (S71+)
 
-**Regla operativa final S70-2** (Nicolás): "olvida la restricción de tokens, tenemos que gastar lo que corresponda para que podamos hacer un buen trabajo".
+**Regla operativa final S70-2** (Nicolás): sin restricción de tokens; gastar lo que corresponda para hacer un buen trabajo.
 
 **Gastar los tokens que sean necesarios para hacer buen trabajo**. NO optimizar costo si compromete calidad. Las herramientas se usan cuando aportan valor:
 

@@ -98,7 +98,7 @@ enable_local_kernel_bg: false   # NO adoptado operacional aún
    - Re-validar contra MIROVA web casos individuales
 
 5. **A/B Copahue / Llaima opcional**
-   - Solo si Nicolás quiere confirmar empíricamente que el fix NO daña
+   - Solo si Nicolás decide confirmar empíricamente que el fix NO daña
    - Costo: 2× ~3h cada uno en GH Actions
    - Saltable: la evidencia offline ya muestra gap calibrado
 

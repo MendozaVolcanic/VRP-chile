@@ -162,7 +162,7 @@ T1), porque decide si «el píxel del cráter» es el correcto.
 - Isluga (0,493, n 44), Láscar VIIRS 375 (0,552) y VIIRS 750 (0,338) y Lastarria (0,644) están bajo 0,7 hoy pero no
   levantan flag porque están en `UNDER_BAND_KNOWN` (`scripts/auto_audit_weekly.py`, comentario S141: sacarlos al cerrar
   la Fase 1).
-- Chillán VIIRS 375 y 750: a la espera de D25, como acordó Nicolás el 2026-10-21 (comentario de #864).
+- Chillán VIIRS 375 y 750: a la espera de D25, decisión de Nicolás del 2026-10-21 (comentario de #864).
 
 ## 5. Resumen para decidir
 

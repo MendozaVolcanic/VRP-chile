@@ -66,7 +66,7 @@ gh run view 27276651420 --json status,conclusion   # barrido k=2.0/2.5 (20 jobs)
 4. Paper: draft S72 + case study V1→V2→fondo-local con predicciones pre-registradas.
 
 ## §3 — Decisiones de Nicolás PENDIENTES (registradas, no urgentes)
-- Gates intra-radio S84/85: "decidir con más datos" al cerrar el frente fondo-local
+- Gates intra-radio S84/85: decidir con más datos al cerrar el frente fondo-local
   (anotado en MIROVA_DIVERGENCES).
 - Limpieza pesada POSPUESTA: ~750MB data A/B stale + ~85 branches squash-merged +
   15 workflows one-off (S101-S104 archivables ya; S105 tras cerrar el A/B). Inventario

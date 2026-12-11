@@ -1,3 +1,4 @@
+> **Nota S219 (2026-12-11):** este documento se editó en S219 sólo para quitar citas de mensajes de trabajo. El tag del sello, si lo tiene, y la historia de git (`git show f6d20ba05:experiments/_s162_v375/b2/PREREGISTRO_B2.md`) conservan el texto original, que manda si difieren.
 # Pre-registro V375-B2 (S162): segunda muestra de noches limpias para resolver V375-B
 
 > Escrito antes de despachar la muestra y antes de ver ninguna de sus pasadas. Lo que cambie después del sello va en una
@@ -132,8 +133,8 @@ quedaron atendidos.
 
 ## Sello (2026-10-24)
 
-**SELLADO** por la coordinadora S162 con la autorización vigente de Nicolás, **D-48 (2026-10-24: «sobre las decisiones mías
-haz lo que tú recomiendes»)**: tamaño de 1.200 aprobado y sello condicionado a dos cosas que se cumplieron. (1) Una
+**SELLADO** por la coordinadora S162 con la autorización vigente de Nicolás, **D-48 (2026-10-24: las decisiones del programa
+siguen la recomendación de la sesión)**: tamaño de 1.200 aprobado y sello condicionado a dos cosas que se cumplieron. (1) Una
 re-verificación con contexto limpio y otro modelo (Fable) del delta v2→v3 que rompió el port a mano:
 `verificador_v3/INFORME.md`, **CONFORME**; el control de vida atrapa por sí solo, sin el recálculo, un port que no detecta
 nada, uno que detecta todo, uno con la magnitud doblada, uno muerto sólo en el control, una caída de 3 de 20 y el control

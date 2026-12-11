@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """S142: tablero de objetivos contra la definicion de terminado congelada (spec paridad §2, l. 80-84).
 
-POR QUE. Nicolas pregunta cuan cerca estamos de MIROVA en deteccion, falsas publicaciones y magnitud.
+POR QUE. Pregunta: ¿cuan cerca estamos de MIROVA en deteccion, falsas publicaciones y magnitud?
 La deteccion y las falsas ya las midio hoy experiments/_s142_linea_base/linea_base_post535.py por
 tramo de regimen; se leen de su JSON tal cual. Faltaba (1) la magnitud en el NRT POR PASADA con la
 magnitud que ve el operador, (2) la consistencia del propio MIROVA, que la spec §2 declara el unico

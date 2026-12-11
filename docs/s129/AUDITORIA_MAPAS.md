@@ -5,7 +5,7 @@
 > `frontend/index.html:2220-2221`), no el `primary_cluster.centroid` de donde sale la
 > magnitud. La regla A46 avisa que esas dos representaciones pueden discrepar.
 
-Nicolás marcó tres cosas mirando los mapas. Las tres se confirman, y **las tres salen
+Se revisaron tres cosas observadas en los mapas. Las tres se confirman, y **las tres salen
 de la misma causa de fondo vista por distintas puertas**.
 
 ---
@@ -77,7 +77,7 @@ lacolito del Cordón Caulle, que está realmente desplazado ~7 km. Con ese radio
 | VIIRS750 | 1.305 | 2,52 km | 16,37 km | 99,8 % |
 
 **1.054 detecciones MODIS a 15,7 km de mediana se pintan de rojo «dentro del cráter»,
-sobre el bosque.** Eso es exactamente lo que Nicolás ve. Y las de VIIRS también llegan a
+sobre el bosque.** Eso es exactamente lo que se ve en el mapa. Y las de VIIRS también llegan a
 12-16 km en el p90, aunque su mediana esté al cráter.
 
 ⚠️ **Y hay una pieza que existe y no se usa.** El frontend tiene desde S88 un

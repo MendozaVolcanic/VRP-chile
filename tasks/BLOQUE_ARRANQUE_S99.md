@@ -17,8 +17,8 @@ cat docs/S98_ANCHOR_FIX_RESULTS.md   # veredicto + diagnóstico del 19× + estad
 ## §0.5 — Integridad + proceso (vinculante, igual que S97/S98)
 - Entorno entrelaza stdout: número/conclusión NUNCA antes del dato; un tool call por
   mensaje si entrelaza; PYTHONIOENCODING=utf-8 para Unicode; pytest con `-s`.
-- A61 AUDIT-SPATIAL (ubicación, no número), A62 AUDIT-ADVERSARIAL (insistencia de
-  Nicolás = señal), A63 (consolidar no debe revertir fixes). Chrome MCP + TIF en
+- A61 AUDIT-SPATIAL (ubicación, no número), A62 AUDIT-ADVERSARIAL (insistencia del
+  experto = señal), A63 (consolidar no debe revertir fixes). Chrome MCP + TIF en
   ../mirova-tif-archive disponibles.
 - A45: tag defensivo + OK Nicolás antes de tocar pipeline/process_*.py, store.py,
   clustering.py, profiles/mirova_equivalent.yaml.

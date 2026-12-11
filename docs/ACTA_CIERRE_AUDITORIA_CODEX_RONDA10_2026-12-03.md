@@ -1,6 +1,6 @@
 # Acta de la auditoría externa con Codex, ronda 10
 
-Aprobada por Nicolás Mendoza el 2026-12-03, en el chat de la sesión S210 («Sí, apruébala»). Escrita por S210 el
+Aprobada por Nicolás Mendoza el 2026-12-03. Escrita por S210 el
 2026-12-03 a partir del pase ciego y la confrontación de Codex del frente X y de su verificador Claude de contexto
 limpio. La ronda 10 tuvo un solo frente y no hizo cierre informado aparte: esta acta lo reemplaza. Las decisiones de la
 tabla «Acta», que eran propuestas, quedan aprobadas con ella; la decisión 3 la hace #1182.

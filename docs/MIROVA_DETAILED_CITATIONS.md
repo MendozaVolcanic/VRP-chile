@@ -1,6 +1,6 @@
 # MIROVA — Citas literales detalladas (Anti-olvido)
 
-> Documento creado S57 (2026-05-17) tras Nicolás señalar que durante la
+> Documento creado S57 (2026-05-17) tras notar que durante la
 > sesión maratón no extrajimos suficiente detalle de los papers MIROVA core.
 > La cita "T_bk is retrieved from the pixels adjacent to the hot one"
 > (Coppola 2024 L1129) estuvo ahí toda la sesión sin ser vista. Este doc

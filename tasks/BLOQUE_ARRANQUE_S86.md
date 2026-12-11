@@ -38,7 +38,7 @@ replicaban la lógica del frontend.
 
 Validación empírica adicional: **367/367 ALERTAs MIROVA Tier A reales
 caen 100% dentro del inner_radius del KMZ**. Cero excepciones. Esto
-confirma uniformidad MIROVA (intuición Nicolás) + valida que la
+confirma uniformidad MIROVA (hipótesis previa) + valida que la
 geometría inner_radius_km del KMZ es correcta tal cual.
 
 ### Hipótesis investigadas y descartadas con datos (valor durable)
@@ -58,8 +58,8 @@ geometría inner_radius_km del KMZ es correcta tal cual.
 
 ### Feedback memory rules nuevas (durables cross-sesión)
 
-- `feedback_calidad_paso_a_paso.md` — "tenemos tiempo y tokens
-  ilimitados, paso a paso, registrar y descartar con datos".
+- `feedback_calidad_paso_a_paso.md`: sin apuro de tiempo ni de tokens,
+  paso a paso, registrar y descartar con datos.
 - `feedback_when_to_close_session.md` — heurística zona verde/amarilla/roja
   para decidir continuar vs cerrar.
 

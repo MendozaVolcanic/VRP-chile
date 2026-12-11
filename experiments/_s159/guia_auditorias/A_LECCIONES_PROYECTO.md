@@ -64,7 +64,7 @@
   Pero la frase «cola de validación» aparece en un solo plan (`docs/superpowers/plans/2026-09-05-auditoria-s134-anillo-y-paridad.md`,
   por `grep -rli`), y no encontré un archivo vivo con IDs que acumule entre auditorías. Si la revisión visual pedida
   en S158 se hizo: SOSPECHA, no lo verifiqué.
-- **Qué cambiaría.** Las revisiones de Nicolás en el tablero y en los TIF son el equivalente del «sistema corriendo»
+- **Qué cambiaría.** Las revisiones visuales en el tablero y en los TIF son el equivalente del «sistema corriendo»
   de GUIA §0, y hoy se pierden de una auditoría a la siguiente igual que los pendientes que el protocolo llama Fuga 2
   (PROT l. 270 a 272). Con una cola única con ID, «qué mirar · qué decide · de dónde sale», cada auditoría podría decir
   cuántas abrió y cuántas cerró.

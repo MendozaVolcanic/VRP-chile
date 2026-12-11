@@ -1,6 +1,6 @@
 # Estado de la auditoría S158 (para retomar si la sesión se corta)
 
-> Escrito el 2026-10-21 antes de lanzar los auditores, a pedido de Nicolás («quizas puedes guardar el estado antes»).
+> Escrito el 2026-10-21 antes de lanzar los auditores.
 > Rama `s158-d17-diseno`, PR #885 (borrador). Worktree `D:\vrp-trabajo\temporales\s158_d17`.
 
 ## Hecho y subido
@@ -16,7 +16,7 @@
 
 ## Decisión de Nicolás
 
-«Oráculo aquí y luego los 9» (2026-10-21): seis auditores en paralelo y tres verificadores, como subagentes de esta
+Primero el oráculo y luego los 9 (2026-10-21): seis auditores en paralelo y tres verificadores, como subagentes de esta
 sesión (no sesiones aparte: el disco no alcanza para worktrees nuevos), cada uno escribiendo en su carpeta
 `experiments/_s158_audit/f1/` a `f6/` y `v1/` a `v3/`.
 

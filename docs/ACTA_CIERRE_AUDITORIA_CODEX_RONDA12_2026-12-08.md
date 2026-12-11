@@ -1,6 +1,6 @@
 # Acta de la auditoría externa con Codex, ronda 12
 
-**Aprobada por Nicolás el 2026-12-09 con todas las recomendaciones** (respuesta a S216). Escrita por S215 el 2026-12-08 a partir del pase ciego y la
+**Aprobada por Nicolás el 2026-12-09 con todas las recomendaciones** (S216). Escrita por S215 el 2026-12-08 a partir del pase ciego y la
 confrontación de Codex del frente Z y del veredicto de su verificador Claude de contexto limpio. Nicolás aprobó lanzar
 la ronda el 2026-12-08. Como las rondas 10 y 11, la ronda 12 tuvo un solo frente y no hizo cierre
 informado aparte: esta acta lo reemplaza. Las decisiones de la tabla «Acta» se aprobaron tal como venían recomendadas; cada

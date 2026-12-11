@@ -1,6 +1,6 @@
 # Villarrica VIIRS-I 375m — sobre-detección vs MIROVA real
 
-> Documento creado S52 (2026-05-17) a pedido de Nicolás: revisar por qué
+> Documento creado S52 (2026-05-17) para revisar por qué
 > en VIIRS375 MIROVA reporta mucho menos
 > que nosotros.
 >

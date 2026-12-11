@@ -21,7 +21,7 @@ Brazos de V750-B -> `roi_v750` (caja_roi, pipeline/mirova_v750_codigo.py):
       2026-10-21 05:48 NOAA-21 contra 0,36 de MIROVA). B2 había quedado elegible en V750-B; el analizador sellado,
       corrido con crater sólo en Cordón Caulle, da 101 de 101 protegidas y E 29 contra 31 de B4 (experiments/
       _s182_pcc_crater/). Mover la región sensible al volcán es lo que el .m declara (l. 105-125, D-48). Decisión de
-      Nicolás del 2026-11-13 («Yaml y reproceso PCC»).
+      Nicolás del 2026-11-13 (YAML y reproceso de PCC).
 Uso: python scripts/roi_v750b_a_grillas.py --brazo B4c [--escribir]   (sin --escribir sólo muestra el diff)
 """
 from __future__ import annotations

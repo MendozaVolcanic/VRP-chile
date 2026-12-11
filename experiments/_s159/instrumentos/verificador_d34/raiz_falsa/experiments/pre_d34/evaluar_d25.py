@@ -102,9 +102,9 @@ PLACEBO_GANANCIAS = (1.2, 0.8)
 NOTA_COMPARADOR = "sube en promedio, no en los pares correctos (ADENDA_PLACEBO.md, D-28)"
 # D-28 §3: la calibración de d′ es la simétrica de D-27 con su propio sorteo (semilla distinta de la de d) y ĝ fijo en
 # su estimación puntual («la calibración prueba la regla bajo el nulo, no a ĝ»).
-# D-32 (ADENDA_PLACEBO.md §5.3), SELLADO antes del tag. Cita textual de Nicolás (2026-10-21): «Sí: sube las repeticiones
-# de la calibración de d′ (por ejemplo a 1.000) y sella esa semilla y ese número antes del tag, para que una sola
-# semilla no decida V2 VIIRS 750.» POR QUÉ: con 200 repeticiones, el verificador con contexto limpio
+# D-32 (ADENDA_PLACEBO.md §5.3), SELLADO antes del tag. Decisión de Nicolás (2026-10-21): subir las repeticiones
+# de la calibración de d′ (por ejemplo a 1.000) y sellar esa semilla y ese número antes del tag, para que una sola
+# semilla no decida V2 VIIRS 750. POR QUÉ: con 200 repeticiones, el verificador con contexto limpio
 # (experiments/_s159/instrumentos/verificador_comparador/INFORME.md, H2) midió que esta semilla deja V2 VIIRS 750 z<=40
 # en 11 falsos MEJORA de 200 contra un tope de 10: la cola binomial fijada por una semilla (con 20 semillas el mismo d′
 # falla en 1). Con 1.000 da 31 de 1.000 contra un tope de 50 (calib_dprima_1000_salida.txt). El tope sigue siendo el

@@ -293,7 +293,7 @@
   alerta «salta solo con cero corridas del NRT en la ventana») y `:144-149` (TEXTO del comentario de la l. 144: «Un exit code
   distinto pondria el job en rojo por algo que no es una falla»; `return 0`); `nrt-healthcheck.yml:297-305` (la medición va
   con `tee` al resumen del job, sin issue); `REGISTRO_CREDENCIALES.md` §2 fila 31 (PAT `vrp-chile-cron-externo`, «sin
-  vencimiento (dicho por Nicolás el 2026-10-17)»); `docs/audit_s142/CRON_EXTERNO_PASO_A_PASO.md:19` (TEXTO: «Expiración: 90
+  vencimiento (dato de Nicolás del 2026-10-17)»); `docs/audit_s142/CRON_EXTERNO_PASO_A_PASO.md:19` (TEXTO: «Expiración: 90
   días (anótala)»: la guía y el registro no dicen lo mismo); memoria `reference_cronjob_org_zona_horaria` (zona del trabajo
   en UTC desde el 2026-10-19).
 - **SCRIPT:SALIDA**: `medir_cadencia_insumos.py` → `medir_cadencia_insumos_salida.txt`, sobre `runs_nrt.tsv` (50 corridas,

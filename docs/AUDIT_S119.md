@@ -39,7 +39,7 @@ sensores VIIRS. Diagnóstico (fenómeno primero):
    el flip — ruido.
 
 **Item para Eje 2/3**: la rampa Villarrica 06-16 (0.06→1.4 MW mediana, MIROVA en 0.0)
-merece el cruce espacial A61 y la mirada de Nicolás en el dashboard — ¿lago de lava
+merece el cruce espacial A61 y una revisión visual en el dashboard — ¿lago de lava
 reactivado (cat-b real) o amplificación de nieve fresca invernal (A69)?
 
 ## §2 — Paridad clon MIROVA con ground truth refrescado (Eje 2, subagente) — ✅ SIN REGRESIÓN
@@ -199,7 +199,7 @@ Con Ejes 1-6 verdes, candidatos ordenados por mi recomendación (decide Nicolás
    `_s118_c2ab/_artifacts/` 86 MB (OK de Nicolás) + fix 7 scripts encoding + `→` en
    fetch.py (ciclo A45 conjunto).
 
-## §8 — Mejoras a la auditoría (pedido de Nicolás, S119)
+## §8 — Mejoras a la auditoría (S119)
 
 La auditoría integral actual (A51, cada ~20 sesiones + Eje 1-7 ad-hoc) cubre bien
 detección/paridad/docs. Los huecos están en las etapas que NO miramos por episodio.

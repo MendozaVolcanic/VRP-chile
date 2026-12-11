@@ -11,7 +11,7 @@ del pipeline.** Los informes completos, con cada cita textual, viven en `docs/au
 | `LECTOR_C.md` | Massimetti 2020 (resultó ser Sentinel-2 contra MIROVA MODIS, no validación VIIRS), Aveni 2024 TIRVolcH (RSE 315), Aveni 2025 GRL, Aveni 2025 Remote Sens. 17, 2543 |
 | `LECTOR_D.md` | 11 casos de estudio (Coppola 2013, 2016 Vanuatu, 2021 Klyuchevskoy; Laiolo 2017, 2026; Campus 2024; Morelli, Campion, Galetto, Piton 2010) |
 | `VERIFICADOR_LECTORES.md` | verificación con contexto limpio de todo hallazgo de gravedad 3 o más: **19 fusionados (4 confirmados, 12 con matiz, 2 mixtos, 1 refutado) y 7 propios** |
-| `LOCALIZADOR_MANUSCRITO.md` | las 73 afirmaciones de literatura del manuscrito `docs/paper/`, con paper, página y párrafo (pedido de Nicolás, S141) |
+| `LOCALIZADOR_MANUSCRITO.md` | las 73 afirmaciones de literatura del manuscrito `docs/paper/`, con paper, página y párrafo (S141) |
 
 **Método.** Toda cita se leyó en la página del PDF renderizada a imagen (PyMuPDF, 150 a 200 dpi),
 nunca en la capa de texto ni en los `.txt` (A95). Los PNG quedaron fuera del repo (derechos de

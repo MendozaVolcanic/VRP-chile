@@ -7,13 +7,13 @@
 > Cuando el dashboard renderiza, descarta cualquier record donde
 > `pc.centroid_dist_km > inner_radius_km`. Los 155 "R3 violators" detectados
 > por el audit S85 son visibles **solo** para audits Python que NO replican
-> esa lógica del frontend. Para el usuario operacional (Nicolás vía
+> esa lógica del frontend. Para el usuario operacional (vía
 > dashboard / SERNAGEOMIN si lo consume) esos R3 nunca fueron visibles.
 >
 > **Validación empírica adicional**: cruce de las 367 ALERTAs MIROVA Tier
 > A (CSV CONS+OCR ventana 45d) vs `inner_radius_km` del KMZ MIROVA por
 > volcán da **367/367 (100%) dentro del inner_radius**. Cero excepciones.
-> MIROVA aplica el mismo principio uniformemente (intuición Nicolás S85
+> MIROVA aplica el mismo principio uniformemente (hipótesis S85
 > confirmada empíricamente).
 >
 > **Conclusión**: no hay problema R3 operacional a resolver. Las hipótesis
@@ -40,7 +40,7 @@
 **Ventana**: 2026-04-12 → 2026-05-26
 **Total R3**: 155 (MODIS + VIIRS)
 
-## Hipótesis a verificar (Nicolás S85)
+## Hipótesis a verificar (S85)
 
 > MIROVA prioriza anomalías volcánicas claras (vent-anchored) y
 > suprime cuerpos térmicos no-volcánicos (lagos, salares,
@@ -105,7 +105,7 @@ clusters con ≥2 R3 (huérfanos quedan sin agrupar).
 
 **Total clusters nuevos**: 18
 
-## Veredict hipótesis Nicolás S85
+## Veredict hipótesis S85
 
 - R3 identificados (zona doc + cluster nuevo): **59/155 (38.1%)**
 - R3 huérfanos (sin patrón geográfico): **96/155 (61.9%)**

@@ -61,8 +61,8 @@ bash experiments/_s98_anchor/fetch_and_audit.sh 26830238766
 
 **Confirmación espacial (A61, ubicación no número):** las detecciones de Tupungatito
 pasaron del glaciar sur (centroides lat ~-33.43, bin dominante (-33.43,-69.79)) al
-**cráter** (lat ~-33.38, bin dominante (-33.38,-69.83)). Es exactamente el bug que
-veía Nicolás (MIROVA en el cráter, nosotros en el glaciar) → RESUELTO.
+**cráter** (lat ~-33.38, bin dominante (-33.38,-69.83)). Es exactamente el bug observado
+(MIROVA en el cráter, nosotros en el glaciar) → RESUELTO.
 
 ### Veredicto
 - **Criterio 1 (det→cráter <2 km): CUMPLE en los 3 afectados** (Tupun 1.25, PCC 0.69,
@@ -82,7 +82,7 @@ reportado, mejora PCC/PP en magnitud, no rompe controles ni recall. La magnitud 
 Tupungatito es un frente separado (§2, post-fix).
 
 ## El 19× de Tupungatito: diagnóstico físico (investigación post-veredicto)
-Pregunta (pedido de Nicolás): ¿desde cuándo el 19× y por qué solo Tupungatito? Respuesta con
+Pregunta: ¿desde cuándo el 19× y por qué solo Tupungatito? Respuesta con
 datos (snapshot MIROVA CONS+OCR + data mirova_equivalent):
 
 - **Desde abril 2026.** Ratio mediano pc.vrp/MIROVA por mes: feb 4.2×, **mar 1.04×**,

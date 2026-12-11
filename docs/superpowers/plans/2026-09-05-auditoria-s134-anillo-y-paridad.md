@@ -192,7 +192,7 @@ regla C, `docs/INDEX.md` en la misma sesión (S133 lo incumplió), memoria, bloq
 
 ## Auto-revisión del plan
 
-- Cobertura del pedido de Nicolás: anillo en todos los volcanes → F1 (medido) + F3 (mecanismo);
-  «por qué nos alejamos de MIROVA» → F1 + F2; «explorar nuevas formas» → F4; pendientes → §0.
+- Cobertura del encargo: anillo en todos los volcanes → F1 (medido) + F3 (mecanismo);
+  por qué nos alejamos de MIROVA → F1 + F2; formas nuevas de medir → F4; pendientes → §0.
 - Sin placeholders: cada frente tiene script, fuente, controles y criterio pre-registrado.
 - Consistencia: `d_crater` y `vent_*` se usan con el mismo nombre en F1, F2, F3 y §3.

@@ -1,9 +1,10 @@
+> **Nota S219 (2026-12-11):** este documento se editó en S219 sólo para quitar citas de mensajes de trabajo. El tag del sello, si lo tiene, y la historia de git (`git show f6d20ba05:experiments/_s196_lab_piso/PREREGISTRO.md`) conservan el texto original, que manda si difieren.
 # Pre-registro de la palanca del piso en la zona A del laboratorio (MEJ-5): criterio sellado (S196)
 
 > **Qué es.** El criterio con que se va a elegir y juzgar el **piso** del umbral contextual nocturno en la zona A del
-> perfil `laboratorio`, escrito y commiteado **antes** de que exista un solo record con esa palanca. Lo pidió Nicolás
-> el 2026-11-23 (decisión transmitida por la coordinadora S196: «pausar el barrido y pre-registrar la palanca del
-> piso»), después de que el barrido del factor s (S195, run 45114681532) se aplanara.
+> perfil `laboratorio`, escrito y commiteado **antes** de que exista un solo record con esa palanca. Encargo de Nicolás
+> del 2026-11-23 (S196; transmitido por la coordinadora, no leído de primera mano): pausar el barrido y pre-registrar la palanca del
+> piso, después de que el barrido del factor s (S195, run 45114681532) se aplanara.
 >
 > **Relación con el pre-registro S194** (`experiments/_s194_lab_zona_a/PREREGISTRO.md`). Éste **reemplaza su §5** (la
 > regla para elegir el valor de la zona A) y **usa sin cambios sus §3 y §4** (la vara: pareo NHI, permutación
@@ -14,13 +15,13 @@
 > no mira NHI. Si algún día se juzgaran contra NHI las dos palancas, la segunda se declara segundo intento.
 >
 > ⚠️ **Re-sello S200 (2026-11-25), antes de mirar ningún resultado del barrido.** Nicolás decidió re-sellar
-> («Sí, re-sella», 2026-11-25) los cuatro defectos de gravedad 3 que la auditoría externa (Codex, ronda 4, frente D)
+> (2026-11-25) los cuatro defectos de gravedad 3 que la auditoría externa (Codex, ronda 4, frente D)
 > encontró y un verificador Claude de contexto limpio reprodujo; qué cambió y por qué, en el §5b. La vara (S194) no
 > cambia.
 >
 > ⚠️ **Re-sello S202 (2026-11-26), antes de calcular ninguna tasa del barrido.** Nicolás aprobó el arreglo (a) de
-> R5C-101 (ronda 5 de Codex, cierre) con «Sí, re-séllalo así» (2026-11-26): muestra común entre brazos, con dos frenos
-> sellados, y agregó un tercero tras el verificador («Agregar freno 3», 2026-11-26); qué cambió y por qué, en el §5c.
+> R5C-101 (ronda 5 de Codex, cierre) el 2026-11-26: muestra común entre brazos, con dos frenos
+> sellados, y agregó un tercero tras el verificador (2026-11-26); qué cambió y por qué, en el §5c.
 > Sello vigente (S202):
 > sha256 del evaluador (fin de línea LF): `74d7648b70b1c13b70cbf9f39fa2ea1ec9abf2bca80b9686a3d24f493870b2fb`.
 > Sello S200c (#1132, fin de la ventana sellado en 2026-11-23), conservado:
@@ -266,8 +267,8 @@ cierre de la ronda 5 de Codex lo mostró con escenas sintéticas de noches de un
 0,00225 a 0,0025 con todo en verde). El verificador Claude de contexto limpio lo dejó en gravedad 2
 (`D:\codex-vrp\_salida\ronda5\cierre_verificacion\VEREDICTO.md`, fuera del repo).
 
-**La decisión, literal.** A la pregunta «¿Re-sello el evaluador excluyendo de todos los brazos la escena inválida, con
-frenos?», Nicolás respondió «Sí, re-séllalo así» (2026-11-26, S201): arreglo (a) del verificador.
+**La decisión.** Nicolás aprobó el 2026-11-26 (S201) re-sellar el evaluador excluyendo de todos los brazos la escena
+inválida, con frenos: arreglo (a) del verificador.
 
 **Qué cambia** (todo en `calibrar`; pruebas en `tests/test_lab_piso_resello_s202.py`, que fallan con el evaluador del
 sello S200c):
@@ -294,8 +295,8 @@ sello S200c):
 - **Freno 3 (INVALIDO): las publicaciones quitadas cambian la elección.** El verificador del re-sello (R202V-1, gravedad
   2) mostró que, con los frenos 1 y 2 en verde, lo único que mueve la exclusión son publicaciones quitadas, así que la
   tasa de un brazo sólo puede bajar y el piso elegido sólo puede quedar igual o bajar: un sesgo hacia bajar el umbral.
-  Nicolás decidió el 2026-11-26, a la pregunta «¿Cómo cierro el sesgo hacia pisos más bajos del re-sello antes de
-  mergear #1136?», «Agregar freno 3». `calibrar` elige también con las publicaciones quitadas devueltas a cada brazo
+  Decisión de Nicolás del 2026-11-26, para cerrar el sesgo hacia pisos más bajos del re-sello antes de
+  mergear #1136: agregar el freno 3. `calibrar` elige también con las publicaciones quitadas devueltas a cada brazo
   (`exclusion_comun.eleccion_con_publicaciones_devueltas`); si el estado o el piso difieren de la elección con la
   exclusión, INVALIDO: la exclusión decidiría el piso. Consecuencia (verificador, R202V-5, gravedad 1): con los tres
   frenos, la muestra común nunca mueve la elección; el resultado coincide con el que habría dado el sello S200c o sale
@@ -421,9 +422,9 @@ Nada de esto se toca en este PR. Para correr el barrido hace falta:
 2. **¿Autorizas el cambio de código del §9 con tag defensivo?** Toca `pipeline/mirova_v750_codigo.py` (A45).
 3. **¿El barrido corre entero (10 volcanes, desde 2026-03-01) o por tandas como el de s?** Son nueve brazos.
 
-Respuestas (2026-11-23, ~12:30 UTC), dadas por Nicolás en la sesión coordinadora S196 y transmitidas a esta sesión
-por la coordinadora (no las leí de primera mano). Textual de las opciones que eligió: (1) «s = 3 (Recomendado)»; (2)
-«Sí, A45 (Recomendado)»; (3) «Por tandas (Recomendado)». La 1 confirma lo sellado: `S_A = 3.0` no cambia, así que el
+Decisiones de Nicolás (2026-11-23, ~12:30 UTC, dadas en la sesión coordinadora S196 y transmitidas a esta sesión,
+no leídas de primera mano), las tres opciones recomendadas: (1) s = 3; (2) A45 autorizado;
+(3) por tandas. La 1 confirma lo sellado: `S_A = 3.0` no cambia, así que el
 evaluador y su sha256 quedan iguales y no hay re-sello. La 2 autoriza el cambio de código del §9 con tag defensivo,
 en un PR aparte. La 3 fija que el barrido se despacha por tandas, como el de s.
 

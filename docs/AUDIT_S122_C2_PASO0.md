@@ -66,9 +66,9 @@ ni por un fix de magnitud (C2, este Paso 0). **D12 se cierra como irreducible a 
 MODIS.** El recall de Láscar lo cubre **VIIRS375** (A77): a 375 m el foco sub-píxel sí es
 resoluble; a 1 km MODIS es el instrumento equivocado para esta señal.
 
-## Refutación adversarial (S122, A62 — pedido de Nicolás antes de cerrar)
+## Refutación adversarial (S122, A62, antes de cerrar)
 
-Nicolás (geólogo del volcán) pidió refutar antes de cerrar. Tres ataques
+Antes de cerrar se buscó refutar. Tres ataques
 (`experiments/_s122_c2_paso0/refute_d12.py`) — los tres CONFIRMAN, no refutan:
 
 1. **Cross-sensor (decisivo):** concentración del blob por resolución en Láscar —

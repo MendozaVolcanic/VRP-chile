@@ -8,7 +8,7 @@
 - CARPETA: `C:\Users\nmend\OneDrive\Escritorio\claude\Volcanologia\VRP Chile\.claude\worktrees\relaxed-almeida-d17378\experiments\_s175_audit\f4t\`
 - Temporal: `C:\Users\nmend\vrp-temporales\s175_audit\f4t\` (copia privada de `pipeline/`, `scripts/` y `volcanoes.yaml` de la base en `repo_base\`, 3,5 MB; workflows extraídos en `base_wf\`; rueda de earthaccess 0.19.0 en `earthaccess_0190\`; logs y marcas de cada escenario en `tmp_01\` a `tmp_04\`). Disco al cerrar: C: 5,3 GB y D: 4,9 GB libres (sobre el piso de 3 GB).
 - Red: ninguna llamada a NASA ni a Earthdata (los sockets quedaron interceptados en cada corrida del pipeline y cada intento bloqueado quedó anotado). Una descarga desde PyPI (`pip download earthaccess==0.19.0 --no-deps`, para leer la versión que instala el CI). Cinco llamadas a la API de GitHub de un tope de diez (repo, labels, issues con etiqueta `earthdata-token`, y dos para el log del run 37215535362). Ningún workflow despachado, ningún token real: los tokens de prueba son texto inventado o JWT sintéticos con firma falsa.
-- Qué NO miré: la respuesta real de CMR y de LAADS/LANCE a un token inválido, no JWT o revocado (prohibido probarlo, A71; sólo tengo lo que el repo documentó del 2026-10-03); la configuración personal de notificaciones de Nicolás; los runners de GitHub (sin `act`: los bloques `run:` de shell se ejecutaron con bash y un shim, los bloques Python de los pasos se ejecutaron tal cual con un shim de `gh`, y el encadenamiento de pasos con `if:` se aplicó leyendo el YAML, no con un runner); `scripts/vigilar_plataformas.py --issues` y `scripts/vigilancia_guardia_modis.py` (leídos, no corridos); los workflows archivados en `.github/workflows/_archive/`; Mirova-v1 y la referencia.
+- Qué NO miré: la respuesta real de CMR y de LAADS/LANCE a un token inválido, no JWT o revocado (prohibido probarlo, A71; sólo tengo lo que el repo documentó del 2026-10-03); la configuración de notificaciones de la cuenta dueña del repo; los runners de GitHub (sin `act`: los bloques `run:` de shell se ejecutaron con bash y un shim, los bloques Python de los pasos se ejecutaron tal cual con un shim de `gh`, y el encadenamiento de pasos con `if:` se aplicó leyendo el YAML, no con un runner); `scripts/vigilar_plataformas.py --issues` y `scripts/vigilancia_guardia_modis.py` (leídos, no corridos); los workflows archivados en `.github/workflows/_archive/`; Mirova-v1 y la referencia.
 
 ## 2. En una pantalla
 
@@ -41,10 +41,10 @@
 ### 383
 - TÍTULO: Los avisos siguen yendo a un repositorio sin lectores: 0 suscriptores, ningún asignado ni otro canal; el aviso de renovar del 2026-11-28 saldrá ahí (A-1 de S150 sin cambios en la base)
 - ARCHIVO:LÍNEA: `.github/workflows/nrt-healthcheck.yml:413-414` (`gh issue create ... --label earthdata-token`, sin `--assignee`), `:249-250` (staleness), `nrt-monitor.yml` (issue `nrt-alert`); `grep -i "assignee\|slack\|telegram\|ntfy\|smtp\|webhook\|discord\|@MendozaVolcanic"` sobre los 56 workflows de la base: 0 líneas. SCRIPT:SALIDA `api_repo.json` (`subscribers_count: 0`, `watchers_count: 1`), `api_issues_token.json` (#752: `assignees: []`).
-- QUÉ PASA: el sistema detecta el vencimiento con 9,25 días de margen (`f4t_04_healthcheck_token_issue_salida.txt`, sección B: primera corrida en `renovar` el 2026-11-28 12:00 UTC) y lo escribe donde nadie recibe notificación. En octubre eso costó 5 días de apagón con el aviso emitido a tiempo (`docs/audit_s150/AUDITOR_A.md:38-47`). Nicolás dice que rotará antes del 2026-11-27, o sea antes de que el sistema avise: el aviso no participa de la rotación.
+- QUÉ PASA: el sistema detecta el vencimiento con 9,25 días de margen (`f4t_04_healthcheck_token_issue_salida.txt`, sección B: primera corrida en `renovar` el 2026-11-28 12:00 UTC) y lo escribe donde nadie recibe notificación. En octubre eso costó 5 días de apagón con el aviso emitido a tiempo (`docs/audit_s150/AUDITOR_A.md:38-47`). La rotación está prevista para antes del 2026-11-27, o sea antes de que el sistema avise: el aviso no participa de la rotación.
 - CÓMO SE VE EN EL DASHBOARD: invisible.
 - CÓMO REPRODUCIRLO: `gh api repos/MendozaVolcanic/VRP-chile --jq .subscribers_count`; `git show 752d348bc:.github/workflows/nrt-healthcheck.yml | grep -n -i assignee` (vacío).
-- CONFIANZA: CONFIRMADO lo anterior. SIN VERIFICAR si a Nicolás le llegan los correos «Run failed» de Actions (actor de los cron = MendozaVolcanic según S150; depende de su configuración personal).
+- CONFIANZA: CONFIRMADO lo anterior. SIN VERIFICAR si a la cuenta dueña le llegan los correos «Run failed» de Actions (actor de los cron = MendozaVolcanic según S150; depende de la configuración de notificaciones de esa cuenta).
 - GRAVEDAD 1-5: 5 (es lo que convierte cualquiera de los otros hallazgos en días de apagón).
 
 ### 384
@@ -104,7 +104,7 @@
 ### 390
 - TÍTULO: El aviso de vencimiento llega a tiempo pero el 2026-11-28 12:00 UTC, con 9,25 días de margen y no 10: la regla «rotar a los 50 días» del repo (2026-11-27) cae un día antes del primer aviso del sistema
 - ARCHIVO:LÍNEA: `scripts/token_edad.py:27` (`DIAS_AVISO = 10`), `nrt-healthcheck.yml:21` (cron `0 12 * * *`), `docs/EARTHDATA_TOKEN_SETUP.md:40-42` («Rotación cada 50 días (recordatorio)»). SCRIPT:SALIDA `f4t_04_healthcheck_token_issue_salida.txt` sección B.
-- QUÉ PASA: el token vence el 2026-12-07 18:03 UTC (insumo y #752 de octubre). A las 12:00 UTC del 11-27 quedan 10,25 días (estado `ok`); la primera corrida en `renovar` es la del 11-28 12:00 UTC. Si Nicolás rota el 11-27 como dice, el sistema nunca avisará de este token: bien, pero entonces el aviso automático no participa de la rotación y no se probará otra vez hasta el token siguiente. Si no rota, el aviso llega con 9,25 días y con el rojo de 384.
+- QUÉ PASA: el token vence el 2026-12-07 18:03 UTC (insumo y #752 de octubre). A las 12:00 UTC del 11-27 quedan 10,25 días (estado `ok`); la primera corrida en `renovar` es la del 11-28 12:00 UTC. Si el token se rota el 11-27 como está previsto, el sistema nunca avisará de este token: bien, pero entonces el aviso automático no participa de la rotación y no se probará otra vez hasta el token siguiente. Si no rota, el aviso llega con 9,25 días y con el rojo de 384.
 - CÓMO SE VE EN EL DASHBOARD: invisible.
 - CÓMO REPRODUCIRLO: sección B de `f4t_04_healthcheck_token_issue.py`.
 - CONFIANZA: CONFIRMADO (cálculo con el código de la base y la fecha del insumo).
@@ -136,7 +136,7 @@
 ## 6. SIN DATO
 
 - Qué status y qué texto devuelven CMR y LAADS/LANCE a un token no JWT, revocado o vencido (A71: no se prueba). Para un JWT vencido, el repo documenta «401 Unauthorized en CMR» el 2026-10-03 con rojo en 11 de 11 jobs, lo que implica un texto que calzó con el regex; el texto exacto no está en el repo.
-- Si a Nicolás le llegan los correos «Run failed» de Actions de las corridas programadas (actor MendozaVolcanic).
+- Si a la cuenta dueña le llegan los correos «Run failed» de Actions de las corridas programadas (actor MendozaVolcanic).
 - Qué imprime `scripts/vigilar_plataformas.py --issues` cuando callan todas las plataformas, y qué veredicto da `scripts/vigilancia_guardia_modis.py` cuando guardia y producción quedan sin datos nuevos a la vez (leído: `VIGILANCIA_CIEGA` si hay avisos, `:419-420`; no corrido).
 - El encadenamiento de pasos con `if:` de nrt.yml no corrió en un runner (sin `act`); se aplicó leyendo `nrt.yml:171-173, 253, 295-297, 340, 383`.
 - Si hoy el bloqueo de la cuenta de Earthdata ocurre con los 8 intentos (S160 lo midió; no se repite).

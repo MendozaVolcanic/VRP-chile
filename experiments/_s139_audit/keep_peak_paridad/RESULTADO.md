@@ -1,6 +1,6 @@
 # S139: por qué apagar `keep_peak` baja la razón de magnitud de 0,708 a 0,692
 
-> Pregunta de Nicolás: *¿qué estamos haciendo mal, o es sólo que se eligen otros píxeles?*
+> Pregunta: ¿la baja es un error nuestro, o es sólo que se eligen otros píxeles?
 > Datos: artefactos del A/B de S135 (runs 34173711390 y 34208191011), fusionados con
 > `experiments/_s135_ab_d1d2/fusionar_chunks.py`. Ventana 2026-06-01 a 2026-08-31, VIIRS 375 m,
 > 6 volcanes (Isluga, Láscar, Lastarria, Puyehue-Cordón Caulle, Planchón-Peteroa, Tupungatito),
@@ -39,7 +39,7 @@ en noches débiles el píxel del cráter aporta casi nada.
 
 ## Lectura
 
-- La respuesta a Nicolás es **las dos cosas a la vez**: se elige otro píxel, y el píxel correcto da
+- La respuesta es **las dos cosas a la vez**: se elige otro píxel, y el píxel correcto da
   una energía demasiado baja. El segundo efecto es el que importa, porque es el que queda cuando se
   corrige el primero.
 - Es consistente con S124 (en noches débiles captamos 1 píxel y medimos la mitad) y con la

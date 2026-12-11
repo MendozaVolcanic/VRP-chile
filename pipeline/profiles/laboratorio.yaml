@@ -50,7 +50,7 @@ thresholds:
   # S217: la via de produccion lleva las I04 saturadas al techo del sensor; este perfil no (solo mirova_equivalent lo
   # enciende, A118). Lo vigila tests/test_v375_saturadas_al_techo_s217.py.
   enable_v375_saturadas_al_techo: false
-  # S203 (paso 4 del plan S190; decisión de Nicolás del 2026-11-27, «sigue con lo que recomiendes», tras ver el
+  # S203 (paso 4 del plan S190; decisión de Nicolás del 2026-11-27, la recomendada, tras ver el
   # ELEGIDO de la calibración): encendida. Texto anterior: «apagada y no ausente: la zona A existe para que el paso 3
   # elija su umbral sobre negativos limpios. Encenderla antes de que la vía la implemente es un error al cargar el
   # perfil (pipeline/profile.py, _zona_a_de), para que nadie corra un laboratorio idéntico a producción creyendo que
@@ -78,7 +78,7 @@ enable_modis_b22_primary: true
 # no el 0,003 de la región sensible); menor valor, más alertas (lo vigila
 # tests/test_guard_laboratorio_no_mas_ciego_s147.py: valor <= s2 nocturno). S203: valor 3,0 y piso 0,0025, los del
 # brazo _s196_lab_p250, elegidos por evaluar.py calibrar sobre el barrido completo (ELEGIDO, tres frenos en verde;
-# experiments/_s196_lab_piso/RESULTADO_CALIBRAR_S203.md). s = 3 lo fijó el pre-registro (respuesta 1 de Nicolás del
+# experiments/_s196_lab_piso/RESULTADO_CALIBRAR_S203.md). s = 3 lo fijó el pre-registro (decisión 1 de Nicolás del
 # 2026-11-23); el piso, la regla sellada: el menor de la grilla con tasa por noche negativa limpia de a lo más 30 %.
 laboratorio_zona_a:
   extension: MEJ-5

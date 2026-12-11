@@ -1,7 +1,7 @@
 # Ficha de transparencia de la capa SWIR diurna (S216, 2026-12-09)
 
 Detalle de los dos detectores nuevos de la capa SWIR, resumidos en `docs/FICHA_SDA_VRP_CHILE.md` (Subítem 3, «Capa
-SWIR diurna»). Pedido de Nicolás del 2026-12-09. Esquema de los datos: `docs/SWIR_ESQUEMA.md`; bibliografía:
+SWIR diurna»). Tarea del 2026-12-09. Esquema de los datos: `docs/SWIR_ESQUEMA.md`; bibliografía:
 `docs/SWIR_BIBLIOGRAFIA.md`. Los textos de abajo son los de cada pieza, revisados por un verificador independiente.
 
 ## Validación medida (S216, un mes, 2026-11-09 a 2026-12-09)
@@ -119,7 +119,7 @@ rotulado «Experimental, no es MIROVA (método de Layana et al. 2020 adaptado)»
 
 ### Por qué existe
 
-Pedido de Nicolás del 2026-12-09: tener en la misma plataforma el trabajo de Susana Layana (UCN, Ckelar Volcanes)
+Tarea del 2026-12-09: tener en la misma plataforma el trabajo de Susana Layana (UCN, Ckelar Volcanes)
 al lado de la réplica de MIROVA. Regla del proyecto: primero igualar a MIROVA (piso A, Massimetti et al. 2020) y lo
 demás va aparte y rotulado.
 

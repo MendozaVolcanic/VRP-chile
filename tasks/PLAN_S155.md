@@ -1,6 +1,6 @@
 # Plan de la sesión S155 (acordado con Nicolás el 2026-10-19)
 
-Nicolás aprobó todo lo propuesto al final de S154: «de acuerdo con todo lo que dices». Este plan lo ordena. El estado
+Nicolás aprobó todo lo propuesto al final de S154. Este plan lo ordena. El estado
 vivo sigue en `tasks/LOOP_OBJETIVOS.md` (rama `loop/activo`) y en el bloque de arranque que deje `/cierre`.
 
 ## Por qué este plan

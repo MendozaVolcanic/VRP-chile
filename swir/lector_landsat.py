@@ -397,7 +397,7 @@ def leer(item: dict, volcan: dict, cliente: ClienteM2M | None = None):
                                      valor_mtl(mtl, f"RADIANCE_ADD_BAND_{BANDA_TIR}"))
     tir_rad[bit(qa, BIT_RELLENO) | bit(radsat, BIT_OCLUSION)] = np.nan  # USGS no da bit de saturación de B10
     nube = bit(qa, BIT_NUBE)
-    # POR QUÉ (R14FAB-105, decisión 4 del acta de la ronda 14; Nicolás, 2026-12-10: «sí, el cirro cuenta como nube»):
+    # POR QUÉ (R14FAB-105, decisión 4 del acta de la ronda 14; decisión de Nicolás del 2026-12-10: el cirro cuenta como nube):
     # un cero bajo cirro no descarta calor, así que el rótulo de la caja cuenta nube (bit 3) o cirro (bit 2). El piso
     # B sigue excluyendo sólo el bit 3 (`nube`): cambiar qué píxeles mide no se decidió en esa acta.
     nube_rotulo = nube | bit(qa, BIT_CIRRO)

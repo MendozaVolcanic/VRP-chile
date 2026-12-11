@@ -19,7 +19,7 @@ pasada nocturna de ella llegó después. El umbral es medido (A115): en los 30 d
 17c6b1897, una noche legítima sin pasada (borde de la franja de Aqua) marcó 1 o 2 volcanes (6 casos) y la caída de Aqua
 11 de 11 (3 noches): D:/vrp-trabajo/temporales/s215/s215-tablero/m01_racimos_sin_noche_salida.txt.
 
-NO ES EL AVISO DE CESE QUE NICOLÁS PIDIÓ QUITAR EN S178 (#984: los textos de la vía, del detector K y del cese de Suomi
+NO ES EL AVISO DE CESE QUE SE QUITÓ EN S178 (#984: los textos de la vía, del detector K y del cese de Suomi
 NPP, que eran permanentes y anunciaban un cambio planificado). Éste depende de los datos y se apaga solo cuando vuelve
 una pasada nocturna. Una plataforma cesada (scripts/ceses_esperados.json y frontend/cese_plataformas.js: Suomi NPP desde
 el 2-nov, Terra desde el 1-dic 16:00 UTC) no se juzga, y una que ya no cierra días tampoco.

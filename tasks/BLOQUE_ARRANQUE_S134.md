@@ -46,7 +46,7 @@ ESTADO AL ARRANCAR. Suite 1183 passed · 3 skipped · 0 xfail. Los tres flags ap
 corriendo en CI que haya que esperar. Los artefactos del A/B del área (run 33912398561) y de
 B22 (run 33872821788) caducan el 2026-09-18/19: F4 los necesita, bajarlos primero.
 
-AUTONOMÍA. Nicolás no está mirando en tiempo real y no puede contestar a mitad de la tarea.
+AUTONOMÍA. Nadie mira en tiempo real ni puede contestar a mitad de la tarea.
 Para acciones reversibles que siguen del plan, avanza sin preguntar. Detente sólo ante lo
 destructivo o ante un cambio de alcance real; las tres decisiones que son suyas (plan §5) se
 le presentan al cierre en una tabla con opciones y recomendación, no se toman. Antes de
@@ -88,13 +88,13 @@ cerrado), corrige el plan citando la evidencia y sigue; no te detengas a pregunt
 2. Marcador «extensión» para el lacolito de PCC (pregunta volcanológica).
 3. Re-correr B22 con ventana ancha y volcanes con más alertas (Isluga 66, Láscar 62).
 
-## Anotado y fuera de alcance (pedido de Nicolás)
+## Anotado y fuera de alcance (por encargo)
 
 - VegStress-v1: caído desde el 13-ago por secrets `SH_CLIENT_ID`/`SH_CLIENT_SECRET`
-  ausentes. **No es prioridad; no se trabaja hasta que él lo pida.**
+  ausentes. **No es prioridad; no se trabaja hasta que él lo decida.**
 - Rotar el PAT de `~/.claude/settings.json`.
-- Reducir a 30 min el disparo de cron-job.org sobre el poller — **NO**: Nicolás lo quiere en
-  5 min porque GitHub deja las corridas en cola; ya no se cancelan entre sí.
+- Reducir a 30 min el disparo de cron-job.org sobre el poller: **NO**, por preferencia de Nicolás, se
+  mantiene en 5 min porque GitHub deja las corridas en cola; ya no se cancelan entre sí.
 
 ## Lección de método de S133 para quien arranque
 

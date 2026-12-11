@@ -1,6 +1,6 @@
 # AUDIT S93 — Artefactos de campo frío y sobre-estimación de VRP vs MIROVA
 
-**Sesión S93 (2026-05-30).** Disparado por Nicolás: picos engañosos en el dashboard
+**Sesión S93 (2026-05-30).** Disparador: picos engañosos en el dashboard
 (PCC 337 MW, Tupungatito 190/82 MW), ratio mediano 20× en Tupungatito, precisión 0.24,
 detecciones dispersas fuera del cráter. Pregunta: ¿por qué los generamos si MIROVA no?
 Investigación con superpowers-systematic-debugging + 3 subagentes. Datos reproducibles:
@@ -47,7 +47,7 @@ esa duda. El gate refutado en S86 era `t_bg<260` *ciego* (sin contextual-only).
 | **P3** | **Gap t_bg 270–273 K** (fondo "templado frío") no cubierto | PCC 644 MW (t_bg 272.1, t_max +14.9 °C, 40 px). **ZONA GRIS**: t_max alto = puede ser foco real | Cuidado: bajar el umbral puede tocar reales |
 | **P4** | **Dispersión espacial** (far) | Tupun 43% far, NdC 67%, Copahue 55% | Display: `includeFar=false` ya da 0; el mapa los dibuja en gris |
 
-## 4. Respuestas a las observaciones de Nicolás
+## 4. Respuestas a las observaciones
 
 - **Tupungatito no cae en la laguna cratérica**: 43% de las detecciones son `distance_class=far`
   (fuera del inner_radius 7 km) — path D marca el campo glaciar disperso, no el cráter. El
@@ -72,9 +72,9 @@ esa duda. El gate refutado en S86 era `t_bg<260` *ciego* (sin contextual-only).
 ya probado. La zona gris P3 (foco t_max alto sobre fondo 271–273) requiere R2 pixel-level
 antes de tocar.
 
-## 6. ADDENDUM — análisis POR SENSOR (aporte de Nicolás, el decisivo)
+## 6. ADDENDUM — análisis POR SENSOR (el decisivo)
 
-Criterio de Nicolás: MODIS sólo ve pocas cosas y sólo cuando son grandes, y MIROVA reporta cada satélite
+Criterio: MODIS sólo ve pocas cosas y sólo cuando son grandes, y MIROVA reporta cada satélite
 por separado. Re-análisis separando sensores (`experiments/_s93_audit/covalidation_impact.py`
 + conteos CSV) — esto reorienta TODO:
 
@@ -106,7 +106,7 @@ por sensor. VIIRS750 se grafica en las 3 vistas pese a que MIROVA no lo usa.
 
 ## 7. ⚠️ CORRECCIÓN (fin de S93) — BUG del loader invalida la división VIIRS
 
-**Error detectado por Nicolás**: MIROVA publica todos los sensores; no es que no use
+**Error detectado**: MIROVA publica todos los sensores; no es que no use
 VIIRS750, sino que detecta menos, igual que VIIRS375. El loader
 `mirova_csv_loader.normalize_sensor` mapeaba mal la etiqueta CSV **`VIIRS`** (a secas,
 = M-band 750m) → la bucketizaba como **VIIRS375** (orden de `if` equivocado, regla A48:

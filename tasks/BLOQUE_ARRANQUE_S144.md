@@ -62,7 +62,7 @@ versionado antes de usar estos números.
 | Un probe barato sobre los casos que motivan un A/B caro cambia el diseño: evitó correr brazos que no podían responder la pregunta y mostró que los existentes sí la respondían | proyecto | bitácora §8 |
 | El formato de los artefactos es parte del instrumento: dos desfases de nombre (prefijo y tramo) habrían dejado media ventana afuera sin error | proyecto | bitácora §8; tests en `tests/test_evaluador_ab_s143.py` |
 | "Noches recuperadas" crece con cualquier publicación: sin la cota y el costo en negativos al lado, el peor brazo parece el mejor | proyecto | bitácora §8 |
-| Para que nos crean hay que reproducir todo lo que MIROVA publica; lo que mejora y MIROVA no tiene va a `experimental`, separado | **principio de Nicolás** | memoria `feedback_s143_primero_igualar_a_mirova` |
+| Para que nos crean hay que reproducir todo lo que MIROVA publica; lo que mejora y MIROVA no tiene va a `experimental`, separado | **criterio indicado por Nicolás** | memoria `feedback_s143_primero_igualar_a_mirova` |
 | No hacer `pull` ni clonar repos de datos gigantes: leer y escribir por la API de GitHub, y normalizar a LF antes de subir | **workspace** | memoria `feedback_s143_no_pull_repo_gigante` |
 | Al continuar una conversación vieja como sesión nueva, renombrarla al empezar | **workspace** | memoria `project_s143_estado` |
 | Los escapes dentro de un heredoc de Python volvieron a romper archivos dos veces (bytes nulos, salto de línea literal): para ediciones con secuencias de escape, usar el editor | **workspace** | ya existía (S140 regla 4); se repitió |

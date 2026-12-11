@@ -1,6 +1,6 @@
 # AUDIT S149: qué falta para cumplir el objetivo, y qué sabíamos y habíamos perdido
 
-> Pedida por Nicolás el 2026-09-21. Siete auditores en paralelo, un verificador con contexto limpio sobre
+> Encargada el 2026-09-21. Siete auditores en paralelo, un verificador con contexto limpio sobre
 > el hallazgo central, y esta síntesis. Plan de la auditoría: `docs/PLAN_AUDITORIA_S149.md`. Informes:
 > `docs/audit_s149/plan_final/FRENTE_A` a `FRENTE_G` y `VERIFICADOR_MAGNITUD_CERO.md`; scripts y salidas en
 > `experiments/_s149_audit/`. **Los números de esta síntesis no son míos: cada uno sale del script del
@@ -40,11 +40,11 @@ temperatura de brillo encendido).
 |---|---|---|---|
 | "VIIRS captura todo lo que MIROVA publica; sólo MODIS puede perder sub-píxel" (sesión 10) | memoria `feedback_mirova_equivalent_priorities` | el índice lo resumió como "pérdidas bajo 0,5 MW aceptables" | criterio de recall de VIIRS en 4 pre-registros, en `evaluar.py:615`, en el plan de paridad de S146; y S131 cerró **111 alertas perdidas** de VIIRS como "no fallas" (frente A, H2 y H3) |
 | Ya existe una **tabla de terminado** por sensor, congelada por Nicolás el 2026-09-14 | `docs/superpowers/specs/2026-09-13-plan-definitivo-paridad-design.md:75-95` | ningún bloque de arranque ni `CLAUDE.md` la cita | esta misma auditoría iba a proponer metas desde cero (frente A, H4) |
-| Fidelidad en los dos sentidos, criterio de Nicolás fijado en S135 y repetido en S148 y S149 | bitácoras y memoria | cada resumen del agente se quedó con una mitad; `CLAUDE.md` dice "priorizamos recall sobre precision" y una memoria de S143 dice "cobertura primero", que es glosa del agente | el freno a la caja de S130 y el orden de los frentes (frente A, H1 y H5) |
+| Fidelidad en los dos sentidos, criterio fijado por Nicolás en S135 y ratificado en S148 y S149 | bitácoras y memoria | cada resumen del agente se quedó con una mitad; `CLAUDE.md` dice "priorizamos recall sobre precision" y una memoria de S143 dice "cobertura primero", que es glosa del agente | el freno a la caja de S130 y el orden de los frentes (frente A, H1 y H5) |
 | Calidad de los CSV del scraper por mes | `docs/audit_s139/MAPA_BASES_MIROVA_V1.md` §2 | sin puntero | ventana de A/B elegida sin mirarla (arreglado hoy: regla A119 y aviso en el cargador) |
 | El "86 % de cobertura en enero" | el mismo documento | al resumirlo se perdió que era Tupungatito ausente en el denominador; sin él, enero da 96 a 99 % | el "enero no se usa" de A119, que hay que rebajar (frente B, B-03) |
 | S131 cruzó NHI-v1 contra nuestras detecciones: en 4 de 5 volcanes su tasa de alerta iguala a su tasa basal | `docs/s131/agentes/OTRO_SENSOR.md` | no lo cita nadie | el plan de validar el experimental con SWIR: una coincidencia saldría "confirmada" por azar (frente F, F-4) |
-| Nicolás pidió reportar la anomalía mayor, como MIROVA (S87, S124) | `docs/S124_SELECCION_CLUSTER_MAX_VS_VENT.md` | sin puntero en el catálogo | la réplica elige el cúmulo más cercano al cráter (frente A, gravedad 3; **sin verificar por un segundo auditor**) |
+| Encargo (S87, S124): reportar la anomalía mayor, como MIROVA | `docs/S124_SELECCION_CLUSTER_MAX_VS_VENT.md` | sin puntero en el catálogo | la réplica elige el cúmulo más cercano al cráter (frente A, gravedad 3; **sin verificar por un segundo auditor**) |
 | A94 dimensionó la etiqueta `far` en "1 noche de 946" | `CLAUDE.md` | la unidad (noche, todos los sensores) escondió que **por pasada y en MODIS son 68 de 77** alertas | MODIS quedó sin frente propio (frente C, H1) |
 
 Y tres afirmaciones mías de hoy que los auditores corrigieron: "ninguna alerta MODIS depende del OCR" (hay 2

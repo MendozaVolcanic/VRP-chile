@@ -1,7 +1,7 @@
 # Experimento 126 — Audit Lastarria path D cirrus (S70-2 T4)
 
 ## Pregunta
-Nicolás reportó "MW altos 20 en dashboard Lastarria". Diagnóstico previo identificó que 32 records summit Lastarria con eqVrp>5 MW disparan **solo** por path D dNTI contextual. ¿Son señal volcánica real o FPs causados por cirrus alto frío?
+Se observaron MW altos (20) en el dashboard de Lastarria. Diagnóstico previo identificó que 32 records summit Lastarria con eqVrp>5 MW disparan **solo** por path D dNTI contextual. ¿Son señal volcánica real o FPs causados por cirrus alto frío?
 
 ## Método
 Cross-check de los 32 records contra MIROVA NRT (CSV consolidado + OCR universe, tolerancia ±10 min).

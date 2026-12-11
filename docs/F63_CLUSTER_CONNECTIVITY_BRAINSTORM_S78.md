@@ -1,8 +1,8 @@
 # F63 — Cluster connectivity brainstorm (S78)
 
 **Status**: read-only investigation. No pipeline / data changes.
-**Trigger**: Copahue 141 FPs en Caviahue (lago a ~14 km del vent). Hipótesis del usuario:
-"el clustering se extiende hasta el lago por threshold demasiado generoso".
+**Trigger**: Copahue 141 FPs en Caviahue (lago a ~14 km del vent). Hipótesis:
+el clustering se extiende hasta el lago por un threshold demasiado generoso.
 **Veredicto**: hipótesis **REFUTADA en su forma original** — el cluster NO se "extiende"
 geográficamente hasta Caviahue. Pero descubrí un mecanismo **distinto y peor**: clusters
 lejanos aislados son **elegidos como primary_cluster** cuando los clusters cercanos al vent
@@ -238,8 +238,8 @@ Sin valor base que justifique cambio respecto a 8-conn grid actual.
    No requiere cambio de algoritmo, sino re-proceso post-PR #133 + inspección caso
    a caso.
 4. **Cluster connectivity NO requiere cambio**. 8-conn grid es paridad razonable con
-   Coppola 2016a §2.2. La hipótesis original del usuario ("clustering generoso se
-   extiende al lago") **no se confirma** — clusters lejanos son entidades
+   Coppola 2016a §2.2. La hipótesis original (clustering generoso que se
+   extiende al lago) **no se confirma** — clusters lejanos son entidades
    independientes seleccionadas mal por S43 override, no extensiones del cluster
    summit.
 

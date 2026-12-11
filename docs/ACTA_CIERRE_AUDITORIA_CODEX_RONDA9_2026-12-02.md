@@ -1,6 +1,6 @@
 # Acta de la auditoría externa con Codex, ronda 9
 
-Aprobada por Nicolás Mendoza el 2026-12-02, en el chat de la sesión S209 («Sí, apruébalas»). Escrita por S209 el
+Aprobada por Nicolás Mendoza el 2026-12-02. Escrita por S209 el
 2026-12-02 a partir del pase ciego y la confrontación de Codex del frente W y de su verificador Claude de contexto
 limpio. La ronda 9 tuvo un solo frente y no hizo cierre informado aparte: esta acta lo reemplaza. Las decisiones de la
 tabla «Acta», que eran propuestas, quedan aprobadas con ella; en particular la decisión 1 (aplicar la línea de

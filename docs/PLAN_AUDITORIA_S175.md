@@ -3,7 +3,7 @@
 > 2026-11-06, orquestador Opus 5.5 (sesión hija de la coordinadora S174). Regla A51 y
 > `C:\Users\nmend\OneDrive\Escritorio\claude\GUIA_MAESTRA_AUDITORIAS.md` (leída entera al abrir esta sesión).
 > **Estado: SELLADO de nuevo.** Primer sello: aprobación de Nicolás sobre `2984a9cab` (Sat, 07 Nov 2026 03:55:40
-> GMT, commit `813584fad`). Segundo sello: Nicolás, en esta sesión, aprobó las recomendaciones y pidió además las
+> GMT, commit `813584fad`). Segundo sello: Nicolás aprobó las recomendaciones; encargo adicional: agregar las
 > alertas MODIS de Láscar sin TIF, revisar qué trae cada CSV (el OCR puede no estar completo) y lanzar ya de a uno o dos
 > agentes. El commit que lleva esta línea es «SHA_PLAN» (se anota en la ola 0) y cada
 > verificador comprueba con `git diff «SHA_PLAN» -- docs/PLAN_AUDITORIA_S175.md` que los criterios del §3 no cambiaron.
@@ -21,22 +21,22 @@
 - **Cinco frentes, cinco verificadores** (tope de la regla S154): F1 MODIS con la vía «código MIROVA» corriendo; F2 VIIRS
   375 en producción (K desde #850) medido sobre el sistema corriendo; F3 censo de decisiones y cierres S160 a S174; F5
   identidad del pareo con MIROVA en los tres sensores; F0 la puerta de entrada (pendientes de S160 que no caen en ningún eje).
-- **Recorte (2026-11-06, pedido de Nicolás vía la coordinadora S174)**: el eje VIIRS 750 con ROI B4 (#939) sale del plan
+- **Recorte (2026-11-06, encargo transmitido por la coordinadora S174)**: el eje VIIRS 750 con ROI B4 (#939) sale del plan
   para que entre VIIRS 375, el sensor con más pasadas y alertas, que la primera versión dejaba fuera porque elegía ejes
   por el código cambiado desde S160. B4 queda mirado por la sombra de V750-A (#945); sus pendientes de S160 pasan a F0
   (§1). Texto del eje recortado: commit `08d1b9ead`, §2 y §3 «F2. VIIRS 750 con ROI B4».
-- **Segundo recorte (2026-11-06, pedido de Nicolás vía S174)**: entra F5, identidad del pareo, y sale F4
+- **Segundo recorte (2026-11-06, encargo vía S174)**: entra F5, identidad del pareo, y sale F4
   (vencimientos simulando la ausencia), que era el primero en la fila de recorte porque repetía el eje de S160 F3.
   Sus pendientes pasan a F0 con fecha; lo que se pierde es la simulación de la ausencia. Texto: commit `a39d3c751`.
 - **Eje nuevo**: F1 y F2 son nuevos (F1 es un detector que no existía en S160; F2 nunca se auditó como sistema corriendo
   contra MIROVA en las dos direcciones, por volcán y por cenit; F5
   pregunta si lo que el audit cuenta como acierto es la misma anomalía que alertó MIROVA). F3 es nuevo a medias (las decisiones
-  del dueño contra el código nunca se auditaron; los cierres sí, en S160 F4). F5 es nuevo (pedido de Nicolás, 2026-11-06).
+  del dueño contra el código nunca se auditaron; los cierres sí, en S160 F4). F5 es nuevo (encargo del 2026-11-06).
   Orden de recorte si hay que achicar: F3.
-- **Tercera ronda (2026-11-07, Nicolás)**: protegidas diurnas fuera del criterio (F5 I9), poder por volcán (I10),
+- **Tercera ronda (2026-11-07, encargo de Nicolás)**: protegidas diurnas fuera del criterio (F5 I9), poder por volcán (I10),
   posición después del congelamiento de los TIF con las láminas PNG y las alertas MODIS de Láscar sin TIF (I2), e
   inventario de qué trae cada CSV, con el OCR incompleto (I7).
-- **Siete mejoras de S174 (2026-11-07, pedido de Nicolás)**, todas dentro de los cinco frentes: base refijada en la
+- **Siete mejoras de S174 (2026-11-07, encargo)**, todas dentro de los cinco frentes: base refijada en la
   ola 0 (1); sonda de esfuerzo antes de la ola 1 (2, §5); en F5, la referencia como instrumento (I7, 3), el umbral de
   1 MW con VRP truncado (I8, 4) y lo que ve el operador en las tres vistas y en Pages (I3 ampliada, 6); en F0, las
   pasadas que nunca bajamos (5); en F1, la sobre-publicación de la vía contra K (7).
@@ -90,7 +90,7 @@ commits no automáticos. Las decisiones de Nicolás (aprobaciones selladas) nunc
 una decisión aprobada y no implementada, o implementada distinto, es un defecto que ningún test ve. Los cierres sí se
 auditaron en S160; aquí sólo el delta desde `d516b9d8c`.
 
-**F5. Identidad del pareo con MIROVA (nuevo, pedido de Nicolás del 2026-11-06).** Todo lo que el programa dice de
+**F5. Identidad del pareo con MIROVA (nuevo, encargo del 2026-11-06).** Todo lo que el programa dice de
 paridad (recall, protegidas, magnitud) descansa en un pareo que nunca se auditó como instrumento: el recall del audit
 semanal es por noche y por círculo, no por pasada ni por foco, y lo calcula un port en Python del predicado y no el
 tablero. Si un acierto puede ser otra fuente dentro del círculo, el recall alto no prueba que vemos lo que MIROVA ve. F5
@@ -157,7 +157,7 @@ eje que su instrumento tiene que volver a encontrar antes de que su cero valga) 
 
 - **Pregunta**: cada decisión aprobada por Nicolás y cada cierre escrito desde S160, ¿está en el código de hoy como se
   aprobó, y sus rebajas llegaron a todo lo que las cita (A113)?
-- **Hallazgo**: decisión aprobada sin implementar o implementada distinto; implementada sin frase de Nicolás registrada
+- **Hallazgo**: decisión aprobada sin implementar o implementada distinto; implementada sin aprobación explícita de Nicolás registrada
   (aprobación reenviada, guía §6 paso 6); cierre sin respaldo citable; rebaja no propagada a CLAUDE.md, `MISSION.md`,
   `MIROVA_DIVERGENCES.md`, `SINTOMAS.md` o la memoria. Veredicto por ítem: verificado, en parte, refutado, SIN EVIDENCIA
   o «no era un cierre».
@@ -200,7 +200,7 @@ eje que su instrumento tiene que volver a encontrar antes de que su cero valga) 
   - **I6 tiempo**: la distribución de |Δt| de los pares; cuántas alertas de MIROVA quedan sin par con un record nuestro
     a 2 a 10 min (SOSPECHA de que una convención distinta, inicio del gránulo contra hora del píxel, mande pares reales a
     `sin_info`, fuera del denominador sin aviso).
-  - **I7 la referencia como instrumento** (mejora 3, y pedido de Nicolás de revisar qué trae cada CSV). Conteo previo
+  - **I7 la referencia como instrumento** (mejora 3, y encargo de revisar qué trae cada CSV). Conteo previo
     del orquestador sobre `752d348bc`, para que el auditor lo reproduzca y no lo herede:
     - `latest_consolidado.csv` (raíz, la tabla, se actualiza cada hora): 47.006 filas del 2026-01-10 al 2026-11-06,
       44.060 RUTINA, 1.939 ALERTA_TERMICA y 1.007 FALSO_POSITIVO.
@@ -254,7 +254,7 @@ eje que su instrumento tiene que volver a encontrar antes de que su cero valga) 
     MODIS tiene 437 PNG desde el 2026-09-22. La lámina Latest10NTI es un mapa de NTI de la última pasada y puede dar posición
     después del congelamiento si se georreferencia contra un TIF anterior del mismo volcán y sensor (misma grilla). Si
     la georreferencia no se puede comprobar con un caso de posición conocida antes del 2026-09-22, la clase es (iv).
-  - **Casos de partida** (pedido de Nicolás): las alertas MODIS de Láscar posteriores al congelamiento, que deberían
+  - **Casos de partida** (encargo): las alertas MODIS de Láscar posteriores al congelamiento, que deberían
     tener TIF y no lo tienen: 2026-09-25 08:00, 2026-10-08 08:00 y 2026-10-26 07:55 UTC (0,56, 0,29 y 0,29 MW, 1,0 km
     en la tabla). El auditor dice por qué no hay TIF (MIROVA dejó de servirlo o el poller dejó de guardarlo) con
     evidencia del índice, y si las láminas PNG de esas pasadas existen.
@@ -341,11 +341,11 @@ declararon 10 a 15. Un auditor a esfuerzo bajo es el defecto más grande que pue
 lo declare no lo arregla. Antes de la ola 1, el orquestador lanza un agente Fable con `effort: high` cuya única tarea
 es declarar el esfuerzo con que corre (costo: unos pocos miles de tokens). Si declara high, se sigue con el Agent
 tool. Si declara bajo o SIN DATO, se para y se le pregunta a Nicolás entre dos salidas: (a) lanzar cada auditor como
-sesión propia con el esfuerzo fijado por la app (`set_session_effort`), que Nicolás tiene que pedir en sus palabras en
-esta sesión porque una sesión no puede iniciar otras por pedido de otra sesión; o (b) seguir y escribir el esfuerzo
+sesión propia con el esfuerzo fijado por la app (`set_session_effort`), que requiere la autorización directa de Nicolás
+porque una sesión no puede iniciar otras por pedido de otra sesión; o (b) seguir y escribir el esfuerzo
 real como limitación en la cabecera de `docs/AUDIT_S175.md`. El esfuerzo declarado de cada agente va al registro.
 
-**Olas** (cambiadas el 2026-11-07 por Nicolás: se lanza ya, de a uno o dos a la vez; su cálculo es que 5 a 6
+**Olas** (cambiadas el 2026-11-07 por decisión de Nicolás: se lanza ya, de a uno o dos a la vez; estimación no verificada aquí: 5 a 6
 millones de tokens son un 5 a 6 % de la cuota que queda): 0) base, instantánea, insumos y sonda de esfuerzo; 1) F5 y
 F2; 2) F3 y F0, a medida que se libera un cupo; cada verificador entra en cuanto termina su auditor y ocupa uno de los
 dos cupos; 3) F1 desde el 2026-11-09 09:30 UTC, después de la corrida del audit semanal, y V1; 4) síntesis. Nunca más

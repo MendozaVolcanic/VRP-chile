@@ -218,7 +218,7 @@ que sí lo prenden** — uno es el brazo de tratamiento de `enable_dual_roi_bt`.
 frontend y audit, está muerta (sólo `tests/`) y ya divergió** de las 3 copias
 JS: le falta el cap de 50.000 MW, el fallback `vrp_mir_mw`, `includeFar` y el
 Núcleo F5', que es el default del dashboard desde S97/S100. Un audit que la use
-mide otra magnitud que la que ve Nicolás en pantalla. 114 días.
+mide otra magnitud que la que se ve en pantalla. 114 días.
 
 **B4 · Las 3 copias JS de `mirovaEqVrp` tienen 4 divergencias reales** (cap
 ausente en el fallback de `diario`, orden invertido `distance_class` vs `!pc`,

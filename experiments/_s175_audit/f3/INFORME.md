@@ -20,7 +20,7 @@
 1. Las dos líneas base rojas se reencuentran con un instrumento nuevo (`rebajas_vs_datos.py`); el censo S145, que el plan da como piso, **no ve ninguna de las dos** (misma salida, 132 cierres, en `77e54e8e0^` y en la base).
 2. Las decisiones que cambian producción desde S160 están en el código como se aprobaron: vía MODIS encendida (98 de 98 records MODIS desde el corte), congelamiento de `pipeline/` respetado, flags MxD03 apagados, exención de cirrus en las tres vistas, sombras fuera de Pages, paso 209, regla MOD-D sellada en main, 9 tags donde dice la bitácora.
 3. **La rebaja más grande del período no llegó a `SINTOMAS.md`** (sin cambios desde el 2026-10-25): sigue diciendo que MODIS de producción es K y usa `_interp_geo`, y conserva la nota A85 que #950 corrigió sólo en `CLAUDE.md` (251, 252, gravedad 3).
-4. Dos decisiones aprobadas no están en main: la 3 de S174 (`sin_grilla`/`sin_mxd03` como K con aviso; el lector los excluye y pone rojo) y «Sí, arréglalos» de los falsos verdes de cenit (vive en #952, fuera de main) (253, 254).
+4. Dos decisiones aprobadas no están en main: la 3 de S174 (`sin_grilla`/`sin_mxd03` como K con aviso; el lector los excluye y pone rojo) y el arreglo aprobado de los falsos verdes de cenit (vive en #952, fuera de main) (253, 254).
 5. Además: la cola §5 de decisiones tiene cinco filas viejas (D-1, D-19, D-23, D-37, D-39), la memoria del agente conserva «MxD03 se baja y se ignora», y hay decisiones dentro de evaluadores sellados tomadas por la coordinadora sin frase de Nicolás, declaradas.
 
 ## 3. Línea base roja (hecha primero)
@@ -45,28 +45,28 @@ Comando: `python inventario.py` (en CARPETA) sobre `06de6876a`: líneas de §5 y
 
 Veredicto por ítem de lo verificado contra código (los números de hallazgo remiten a §5):
 
-| Decisión o cierre | Frase y dónde | Veredicto |
+| Decisión o cierre | Aprobación y dónde | Veredicto |
 |---|---|---|
-| MODIS a la vía «código MIROVA» (#934) | «Sí, sellar y encender», bitácora 2026-11-02 17:18 | verificado (`mirova_equivalent.yaml:38`; 98 de 98 MODIS desde 2026-11-02T18 con `via_codigo_mirova` True, 0 caen a K) |
-| Regla de reversión MOD-D sellada en main | misma frase | verificado (tag `s173-regla-modd-sellada` = base); salvedad 263 |
-| D1 a D7 de la regla; 208 y 209 | «de1 a d7 si, en el resto hace lo que recomiendes» | verificado (paso «Revisar errores de MODIS en el log», `nrt.yml` l. 372 a 385) |
-| Congelar `pipeline/` durante la sombra | «Sí, congelar», 2026-10-30 03:18 | verificado: 10 commits a `pipeline/` desde entonces, todos YAML de perfiles o `grillas_mirova.yaml`, ninguno toca código de vías |
-| #920, tres flags MxD03 apagados | «Sí, los tres apagados» | verificado (`mirova_equivalent.yaml:151-153` false); salvedad 260 |
+| MODIS a la vía «código MIROVA» (#934) | aprobado por Nicolás, bitácora 2026-11-02 17:18 | verificado (`mirova_equivalent.yaml:38`; 98 de 98 MODIS desde 2026-11-02T18 con `via_codigo_mirova` True, 0 caen a K) |
+| Regla de reversión MOD-D sellada en main | misma aprobación | verificado (tag `s173-regla-modd-sellada` = base); salvedad 263 |
+| D1 a D7 de la regla; 208 y 209 | aprobados por Nicolás (D1 a D7, y el resto según la recomendación) | verificado (paso «Revisar errores de MODIS en el log», `nrt.yml` l. 372 a 385) |
+| Congelar `pipeline/` durante la sombra | aprobado por Nicolás, 2026-10-30 03:18 | verificado: 10 commits a `pipeline/` desde entonces, todos YAML de perfiles o `grillas_mirova.yaml`, ninguno toca código de vías |
+| #920, tres flags MxD03 apagados | aprobado por Nicolás | verificado (`mirova_equivalent.yaml:151-153` false); salvedad 260 |
 | Sombra V375-E: «Cercano decide» | bitácora 2026-10-30 00:20 | verificado fuera de main (tag `s172-v375e-lector-resellado` = `fc3912cb2`, `leer_posicion_v375e.py` l. 80) |
-| Lector V375-E re-sellado | «Sí, sellar» | verificado (tag en `fc3912cb2`) |
-| #926 sombra una vez al día 15:00 UTC | «Sí, mergea #926» | verificado (`sombra-codigo-mirova.yml` cron `0 15 * * *`; último dato 2026-11-06 21:01 UTC) |
-| #935 decisión 4 (sombras fuera de Pages) | «Sí, mergear #935» | verificado (`pages-deploy.yml` l. 29 a 31 y `rm -rf` de las tres carpetas) |
+| Lector V375-E re-sellado | aprobado por Nicolás | verificado (tag en `fc3912cb2`) |
+| #926 sombra una vez al día 15:00 UTC | merge aprobado por Nicolás | verificado (`sombra-codigo-mirova.yml` cron `0 15 * * *`; último dato 2026-11-06 21:01 UTC) |
+| #935 decisión 4 (sombras fuera de Pages) | merge aprobado por Nicolás | verificado (`pages-deploy.yml` l. 29 a 31 y `rm -rf` de las tres carpetas) |
 | #935 decisión 3 (marca de vecino a 4 km) | ídem | en parte (262) |
-| #944 vía exenta de cirrus y difuso | «Sí, merge #944» | verificado en index, diario y mosaico; las tres cargan `cambio_detector.js` |
-| #945: «14 noches», «Ventana fija, una vuelta», «Sí, sexta vuelta» | bitácora 2026-11-06; merge «Sí, mergea el 945» | verificado (`evaluar_v750a.py` l. 110 a 127, 430 a 436, 771); salvedad 258 |
-| 8 decisiones del bloque S174 | «Sí, a todo», 2026-11-05 20:23 | 1, 4, 5 y 7 verificadas; **3 no implementada (253)**; 2 y 6 sin despacho que mirar (SIN DATO); 8 corrida (bitácora 13:11) |
-| Falsos verdes de cenit | «Sí, arréglalos», 2026-11-06 13:36 | **no en main** (254) |
+| #944 vía exenta de cirrus y difuso | merge aprobado por Nicolás | verificado en index, diario y mosaico; las tres cargan `cambio_detector.js` |
+| #945: 14 noches, ventana fija, sexta vuelta | decisiones de Nicolás, bitácora 2026-11-06; merge aprobado por Nicolás | verificado (`evaluar_v750a.py` l. 110 a 127, 430 a 436, 771); salvedad 258 |
+| 8 decisiones del bloque S174 | aprobadas por Nicolás, 2026-11-05 20:23 | 1, 4, 5 y 7 verificadas; **3 no implementada (253)**; 2 y 6 sin despacho que mirar (SIN DATO); 8 corrida (bitácora 13:11) |
+| Falsos verdes de cenit | aprobado por Nicolás, 2026-11-06 13:36 | **no en main** (254) |
 | D-37 #892 y aviso de cese de Suomi NPP | (merge del 2026-10-22) | verificado en el tablero publicado; fila de la cola vieja (255) |
 | D-38 patrón de la alarma de plataforma | PENDIENTE | verificado: el código conserva lo pedido (comentar mientras dure, `vigilar_plataformas.py` l. 233), sin implementación sin frase |
 | A/B diurno (#813) | decide Nicolás | verificado: `enable_daytime_viirs: false` (l. 498), sin adopción sin frase |
 | D25 NO SE ADOPTA (S162) | D-48, delegación general | verificado que no hay flag de D25 encendido; salvedad 259 |
 | D35 MxD03 CUMPLE SIN DAÑO; rebaja S172 | | catálogo marcado (S172); memoria no (256); `SINTOMAS.md` no (251) |
-| #950: D21, GAP #A, A85, A100 | «Sí, mergea ambos» | verificado contra código y datos (§6); propagación de A85 incompleta (252) |
+| #950: D21, GAP #A, A85, A100 | merge aprobado por Nicolás | verificado contra código y datos (§6); propagación de A85 incompleta (252) |
 | D-39 R13 (#895) | sin frase en la bitácora | SIN EVIDENCIA de frase (261) |
 | Tags defensivos y de sello (9) | | verificados (`salida_tags.txt`) |
 
@@ -90,13 +90,13 @@ Veredicto por ítem de lo verificado contra código (los números de hallazgo re
 
 ### 253. Decisión 3 de S174 aprobada y no implementada: el lector de la retrospectiva excluye y pone en rojo los records `sin_grilla`/`sin_mxd03` en vez de tratarlos como K con aviso
 - ARCHIVO:LÍNEA: `experiments/_s172_retro_paquete/leer_retro.py:270-271` (estado `via_sin_marca:<valor>`), `:354` (sólo `ok` es evaluable), `:544` (C-via ROJO si hay alguno fuera de R25), en `752d348bc`.
-- QUÉ PASA: cuando la vía no puede correr en un gránulo (falta la grilla o el MxD03) producción escribe K y lo marca; Nicolás aprobó («Sí, a todo», bitácora `06de6876a` l. 654 y 657: «se tratan como K y se listan como aviso. NO IMPLEMENTADO todavía») que la retrospectiva los lea como K con aviso. En la base el lector hace lo contrario: los saca de la evaluación y el control C-via falla. Ningún commit posterior a #946 (`f36a8fb98`) toca el lector salvo #945, que es de otro lector. Falla ruidosa, no silenciosa.
+- QUÉ PASA: cuando la vía no puede correr en un gránulo (falta la grilla o el MxD03) producción escribe K y lo marca; Nicolás aprobó (bitácora `06de6876a` l. 654 y 657: «se tratan como K y se listan como aviso. NO IMPLEMENTADO todavía») que la retrospectiva los lea como K con aviso. En la base el lector hace lo contrario: los saca de la evaluación y el control C-via falla. Ningún commit posterior a #946 (`f36a8fb98`) toca el lector salvo #945, que es de otro lector. Falla ruidosa, no silenciosa.
 - CÓMO SE VE EN EL DASHBOARD: invisible.
 - CÓMO REPRODUCIRLO: `git show 752d348bc:experiments/_s172_retro_paquete/leer_retro.py | sed -n 260,275p` y `sed -n 530,545p`; `git grep -n -E "sin_grilla|sin_mxd03" 752d348bc -- experiments/_s172_retro_paquete` (sólo `controles_via.py:50`, un docstring). Sustrato hoy: 0 records MODIS de producción desde el corte caen a K (`salida_via_modis.txt`), así que hoy no muerde.
 - CONFIANZA: CONFIRMADO.
 - GRAVEDAD: 2.
 
-### 254. «Sí, arréglalos» (falsos verdes de los controles de cenit) no está en main; la base sigue publicando SIN SUSTRATO como OK
+### 254. El arreglo aprobado de los falsos verdes de los controles de cenit no está en main; la base sigue publicando SIN SUSTRATO como OK
 - ARCHIVO:LÍNEA: `experiments/_s172_retro_paquete/leer_retro.py:1227` («OK (sin sustrato: la curva no se lee)») y `:1019` (una excepción de la razón doble se rotula SIN SUSTRATO), en `752d348bc`.
 - QUÉ PASA: la decisión (bitácora l. 575, 2026-11-06 13:36) pedía que SIN SUSTRATO no cuente como OK, que un insumo vacío sea ROJO y que una excepción sea ERROR INTERNO. El arreglo vive en el PR #952 (rama `claude/s174-cenit-falsos-verdes`, `dd17fd97d` no es ancestro de la base; punta remota `adc1c06e4`), **fuera de main**, en su segunda vuelta según `395af8034`. Si la retrospectiva (D3) se despacha o se lee desde main antes de #952, sus controles de cenit dan verde sin haber leído nada.
 - CÓMO SE VE EN EL DASHBOARD: invisible.
@@ -130,25 +130,25 @@ Veredicto por ítem de lo verificado contra código (los números de hallazgo re
 
 ### 258. Decisiones del lector sellado de V750-A tomadas por la coordinadora sin frase de Nicolás (declaradas)
 - ARCHIVO:LÍNEA: bitácora `06de6876a` l. 605 («Defaults de la coordinadora, sin elección de Nicolás: umbral 5 por semana y exigencia sólo en conjunto y cambiados») y l. 643 («sin frase explícita de Nicolás sobre ese punto», `--sha-desde` obligatorio); en el código `experiments/_s162_v750a/evaluar_v750a.py:117-118` (`NOCHES_MIN_SEMANA = 5`, `SEMANA_EXIGE_SIN_CAMBIO = False`) en `752d348bc`.
-- QUÉ PASA: el veredicto CUMPLE de la sombra de V750-A es la compuerta para llevar la vía a VIIRS 750 de producción; tres de sus parámetros los fijó la coordinadora y se le informaron a Nicolás, sin su frase (guía §6: el sello se registra con la frase del dueño). El «no deciden» de la exigencia por volcán se corrigió después con frase («Sí, sexta vuelta», `NOCHES_MIN_SIN_CAMBIO = 14`, l. 126); los otros dos siguen como defaults. El merge de #945 sí tiene frase («Sí, mergea el 945», `395af8034`), que cubre el código pero no nombra esos puntos.
+- QUÉ PASA: el veredicto CUMPLE de la sombra de V750-A es la compuerta para llevar la vía a VIIRS 750 de producción; tres de sus parámetros los fijó la coordinadora y se le informaron a Nicolás, sin su frase (guía §6: el sello se registra con la frase del dueño). El «no deciden» de la exigencia por volcán se corrigió después con decisión de Nicolás (sexta vuelta, `NOCHES_MIN_SIN_CAMBIO = 14`, l. 126); los otros dos siguen como defaults. El merge de #945 sí tiene aprobación de Nicolás (`395af8034`), que cubre el código pero no nombra esos puntos.
 - CÓMO SE VE EN EL DASHBOARD: invisible.
 - CÓMO REPRODUCIRLO: `git show 752d348bc:experiments/_s162_v750a/evaluar_v750a.py | sed -n 108,128p`.
 - CONFIANZA: CONFIRMADO.
 - GRAVEDAD: 2.
 
 ### 259. D25 «NO SE ADOPTA» se cerró bajo una delegación general, no con una frase sobre D25
-- ARCHIVO:LÍNEA: `docs/MIROVA_DIVERGENCES.md` marca S162 de D25 (l. 2863 a 2865 en `752d348bc`, TEXTO): «decisión de Nicolás: «sobre las decisiones mías haz lo que tú recomiendes», sobre la recomendación de no adoptar»; la frase es D-48 (bitácora l. 3682), dada sobre «las 14» del programa.
+- ARCHIVO:LÍNEA: `docs/MIROVA_DIVERGENCES.md` marca S162 de D25 (l. 2863 a 2865 en `752d348bc`): registra la decisión de Nicolás como D-48 (delegación general en la recomendación de la sesión), sobre la recomendación de no adoptar; la aprobación es D-48 (bitácora l. 3682), dada sobre «las 14» del programa.
 - QUÉ PASA: un cierre que apaga una palanca entera («la palanca deja de ser la media de los vecinos del paper») descansa en una autorización amplia. No es una aprobación reenviada entre sesiones, pero tampoco es la frase del dueño sobre ese sello. En código no hay efecto: ningún flag de D25 encendido en producción.
 - CÓMO SE VE EN EL DASHBOARD: invisible.
 - CÓMO REPRODUCIRLO: `git show 752d348bc:docs/MIROVA_DIVERGENCES.md | sed -n 2861,2866p`.
 - CONFIANZA: CONFIRMADO.
 - GRAVEDAD: 2.
 
-### 260. La A45 de #920 («Sí, los tres apagados») quedó en el repositorio sólo de segunda mano
-- ARCHIVO:LÍNEA: commit `4164d4547` («Sí explícito de Nicolás en el chat de esta sesión (A45)», sin la frase); bitácora `06de6876a` l. 2468 («Según la sesión: A45 dado por Nicolás en su chat»).
-- QUÉ PASA: #920 toca `pipeline/` de producción. La frase existe de primera mano en el transcript de la sesión `local_f2be5b7f` («MxD03 en MODIS: tres flags apagados según el plan»), encontrada con la búsqueda de transcripts; en git no está escrita donde se dijo.
+### 260. La A45 de #920 (tres flags apagados) quedó en el repositorio sólo de segunda mano
+- ARCHIVO:LÍNEA: commit `4164d4547` (el mensaje registra el sí de A45 de Nicolás, sin la frase); bitácora `06de6876a` l. 2468 (registra el A45 de Nicolás de segunda mano).
+- QUÉ PASA: #920 toca `pipeline/` de producción. La aprobación existe de primera mano en el transcript de la sesión `local_f2be5b7f` (tres flags de MxD03 apagados en MODIS según el plan), encontrada con la búsqueda de transcripts; en git no está escrita donde se dijo.
 - CÓMO SE VE EN EL DASHBOARD: invisible.
-- CÓMO REPRODUCIRLO: `git log -1 --format=%B 4164d4547`; búsqueda de transcripts «Sí, los tres apagados».
+- CÓMO REPRODUCIRLO: `git log -1 --format=%B 4164d4547`; búsqueda de transcripts de la aprobación de los tres flags apagados.
 - CONFIANZA: CONFIRMADO.
 - GRAVEDAD: 1.
 
@@ -162,7 +162,7 @@ Veredicto por ítem de lo verificado contra código (los números de hallazgo re
 
 ### 262. Decisión 3 de la sombra de los 34 implementada con otro radio que el aprobado
 - ARCHIVO:LÍNEA: squash `438a010ab` (#935); bitácora `06de6876a` l. 959 («marcar en la lectura las pasadas con píxeles a menos de 4 km del vecino») contra l. 934 a 937 (radio = max(4 km, `inner_radius_km` del vecino), «El arreglo no pasó por otro verificador»).
-- QUÉ PASA: el cambio es razonable (el lacolito de Cordón Caulle a ~7 km en la grilla de Antillanca) y Nicolás mergeó la punta final («Sí, mergear #935»), pero no hay constancia de que se le presentara el cambio de la regla aprobada. En parte.
+- QUÉ PASA: el cambio es razonable (el lacolito de Cordón Caulle a ~7 km en la grilla de Antillanca) y Nicolás aprobó el merge de la punta final (#935), pero no hay constancia de que se le presentara el cambio de la regla aprobada. En parte.
 - CÓMO SE VE EN EL DASHBOARD: invisible (sombra).
 - CÓMO REPRODUCIRLO: `git show --format=%B 438a010ab | head -30`.
 - CONFIANZA: CONFIRMADO.
@@ -178,7 +178,7 @@ Veredicto por ítem de lo verificado contra código (los números de hallazgo re
 
 ### 264. #951 se mergeó con CI rojo (rama de V750, fuera de main)
 - ARCHIVO:LÍNEA: bitácora `06de6876a` l. 637 («CI con 1 falla ajena al cambio: `test_csv_max_age_under_48h`»); squash `c8152580b` en `origin/claude/s162-viirs750-2-918174`.
-- QUÉ PASA: A39 pide checks verdes para mergear; la falla se explicó como dato viejo de la rama, y la frase «Sí, mergea ambos» la dio Nicolás. Es la rama donde vive el medidor del sello de V750-A.
+- QUÉ PASA: A39 pide checks verdes para mergear; la falla se explicó como dato viejo de la rama, y Nicolás aprobó el merge de ambos. Es la rama donde vive el medidor del sello de V750-A.
 - CÓMO SE VE EN EL DASHBOARD: invisible.
 - CÓMO REPRODUCIRLO: `git log -1 --format='%h %D %s' c8152580b`.
 - CONFIANZA: CONFIRMADO (por la bitácora; el run no lo miré).

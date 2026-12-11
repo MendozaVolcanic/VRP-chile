@@ -8,8 +8,8 @@ POR QUE. Esta sesion encontro que el guard de cableado de S103 seguia en verde d
 que la llamada que vigilaba habia desaparecido: comprobaba `"viirs_pixel_areas(" in src` y
 el codigo nuevo decia `resolve_viirs_pixel_areas(`, que lo contiene como subcadena. Un guard
 que pasa por la razon equivocada es peor que no tenerlo, porque da permiso para el cambio
-que deberia frenar. Nicolas lo dijo directo: "muchas veces arreglos que haciamos rompian
-otras funciones".
+que deberia frenar. Ya ha pasado que arreglos rompieron
+otras funciones.
 
 La pregunta que responde este script: ¿de todos los tokens que la suite verifica por
 subcadena, cuales son a su vez PREFIJO/SUBCADENA ESTRICTA de otro identificador que existe

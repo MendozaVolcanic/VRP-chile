@@ -50,9 +50,7 @@ MIROVA la ve por **VIIRS 375 m** (más fino), no por MODIS 1 km.
 
 ## 4. Decisión de Nicolás (estado final deseado)
 
-> *"En el resto de los volcanes está silenciado por algún tema de algoritmo donde las señales
-> son más débiles; si nos pasa lo mismo está bien. Quizás sí muestra algo cuando hay incendios,
-> pensá en eso."*
+Pista técnica que dio origen al segundo punto: en los volcanes donde la señal es débil y el algoritmo la silencia, MODIS sí podría mostrar algo cuando hay incendios.
 
 - **Silenciado-por-algoritmo** (NO un gate por-volcán): si el algoritmo fiel deja la magnitud
   MODIS en ~0 donde MIROVA también la silencia, está bien.

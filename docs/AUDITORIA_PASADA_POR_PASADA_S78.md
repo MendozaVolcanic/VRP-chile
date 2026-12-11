@@ -50,7 +50,7 @@ Eso filtra los registros NRT de rutina sin anomalía térmica.
    - **Lago Conguillío (Llaima)**: 79 records, 71 dentro del exclude. Misma
      situación.
    - **Lagos Villarrica + Calafquen**: 198 records cerca, 125 dentro. Es el
-     escenario que Nicolás señaló para Villarrica.
+     escenario señalado para Villarrica.
    - **Salar de Atacama (Lascar)**: 123 records, mayoría en buffer extendido,
      pero el salar es área plana sin agua persistente — el radio 25 km cubre
      terreno desértico genérico.
@@ -255,7 +255,7 @@ señales de scene (sol bajo, terreno heterogéneo, nubes finas).
 
 ---
 
-## Conclusiones para Nicolás
+## Conclusiones
 
 1. **El bug de granularidad temporal que sospechábamos NO existe**. Nuestros JSON
    tienen 1 record por (volcán, sensor, granule-minuto), igual que MIROVA.

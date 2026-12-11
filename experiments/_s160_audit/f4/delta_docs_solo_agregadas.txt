@@ -1,3 +1,4 @@
+NOTA S219 (2026-12-11): salida capturada que se edito despues para quitar citas de mensajes de trabajo; ya no es evidencia literal. El original esta en la historia de git: git show f6d20ba05:experiments/_s160_audit/f4/delta_docs_solo_agregadas.txt
 commit 3868c5db7ec5df1c33645beb18d27f58b103fd6d
 diff --git a/CLAUDE.md b/CLAUDE.md
 @@ -1875,5 +1875,6 @@ en S35 durante ~70 sesiones y confundía a las sesiones frías):
@@ -543,7 +544,7 @@ diff --git a/docs/MISSION.md b/docs/MISSION.md
 +   §2). Una pasada de VIIRS 375 cuyas alertas del scraper tienen todas **0,05 MW o menos** (sin ninguna otra
 +   alerta por encima de eso a menos de 120 s, así que una protegida nunca se toca) no es «Muy Bajo»:
 +   cuenta como pasada en que MIROVA no vio nada, y si la noche no tiene otra alerta es negativo limpio
-+   (regla 3). Las protegidas no cambian. Como Nicolás pidió probar todas las opciones, cada evaluación
++   (regla 3). Las protegidas no cambian. Por encargo se prueban todas las opciones: cada evaluación
 +   informa además SE (estrato aparte), la regla original y la variante con 0,05 exacto como alerta
 +   (umbral 0,04), y dice si algún veredicto cambia. Un pre-registro sellado antes de D-9 decide con la
 +   regla que tenía e informa las otras. Función única: `scripts/clase_mirova.py::aplicar_regla_minimas`.
@@ -689,7 +690,7 @@ diff --git a/CLAUDE.md b/CLAUDE.md
 +  la réplica»): en la réplica el recall se mide **contra MIROVA** y en las dos direcciones, porque
 +  callar donde MIROVA calla también es parte de la réplica. Ninguna alerta protegida (alerta de
 +  MIROVA de 1 MW o más) se puede perder; bajo 1 MW, una alerta perdida y una publicación de más pesan
-+  igual. Nicolás decidió «de Bajo para arriba»; el corte de 1 MW lo puso la tarea 0.2 (PR #780) y lo
++  igual. Nicolás decidió proteger las alertas de Bajo para arriba; el corte de 1 MW lo puso la tarea 0.2 (PR #780) y lo
 +  sostiene el banner de MIROVA, no el paper. Por defecto rige la lectura A (alertas del scraper de
 +  1 MW o más, 439 pasadas); la lectura B (toda pasada de 1 MW o más a cualquier distancia, 992) es la
 +  decisión pendiente D-4 (issue #782), y el loop evalúa con las dos
@@ -802,8 +803,8 @@ diff --git a/docs/MISSION.md b/docs/MISSION.md
 +una falsa alarma que le enseña a desconfiar. Las dos fallas cuestan, pero no igual en todo el rango de
 +energía: arriba de 1 MW perder una alerta no tiene compensación posible.
 +
-+1. **En la réplica no se acepta ningún cambio que pierda una alerta protegida.** Nicolás lo dijo como
-+   «una alerta que MIROVA clasifique de Bajo para arriba»; el corte de 1 MW es la operacionalización
++1. **En la réplica no se acepta ningún cambio que pierda una alerta protegida.** La decisión de Nicolás
++   protege toda alerta que MIROVA clasifique de Bajo para arriba; el corte de 1 MW es la operacionalización
 +   hecha en la tarea 0.2 (PR #780), sostenida por el banner de MIROVA de hoy (ningún VERY LOW llega a
 +   1 MW, ningún LOW queda bajo 1 MW) y **no por el paper**, cuya figura 11 se contradice con su pie.
 +   **Lectura A, la de por defecto**: una pasada de la referencia es **alerta protegida** si es alerta
@@ -958,7 +959,7 @@ diff --git a/CLAUDE.md b/CLAUDE.md
 +    Instrumento: `experiments/_s147_residual/estructura_del_residual.py`.
 +
 +- **A115. Si un criterio necesita un umbral, se le pregunta a la referencia antes de inventarlo: el
-+  objetivo del proyecto ordena la decisión** (S147, error propio que corrigió Nicolás; regla general).
++  objetivo del proyecto ordena la decisión** (S147, error propio corregido; regla general).
 +  Agregué al evaluador un criterio de posición del cúmulo (C7) con un umbral inventado, cero cúmulos
 +  movidos más de 500 m, y se lo llevé a Nicolás como una decisión de gusto: «cuánto movimiento
 +  toleras». Tenía la referencia de MIROVA congelada en el mismo directorio. Medido contra ella, el

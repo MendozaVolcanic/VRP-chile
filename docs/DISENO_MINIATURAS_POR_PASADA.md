@@ -10,7 +10,7 @@ Lo que cambió respecto del diseño original está en §10.
 Cuando el tablero dice «sin anomalía» en una pasada, el operador no sabe si el volcán estaba tranquilo, si una nube
 tapaba el cráter o si la escena quedó a medias en el borde de la franja. Las tres cosas dan VRP 0 y sólo una significa
 «no pasa nada». MIROVA lo resuelve con el panel «Latest images»: las 10 últimas pasadas en miniatura, con y sin
-anomalía. Con una mirada se ve la nube, la escena cortada o el punto caliente. Nicolás lo pidió explícitamente.
+anomalía. Con una mirada se ve la nube, la escena cortada o el punto caliente.
 
 Nosotros no podemos armarlo hoy porque no guardamos ninguna imagen por pasada: los L1B y HDF nunca se commitean y
 los records sólo traen números. La grilla que haría falta, sin embargo, ya existe en memoria en cada pasada que procesa

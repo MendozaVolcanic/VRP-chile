@@ -1,6 +1,7 @@
+> **Nota S219 (2026-12-11):** este documento se editó en S219 sólo para quitar citas de mensajes de trabajo. El tag del sello, si lo tiene, y la historia de git (`git show f6d20ba05:experiments/_s190_diurno/ADENDA_VIA.md`) conservan el texto original, que manda si difieren.
 # Adenda V al pre-registro diurno: el día con la vía «código MIROVA» (S190, issue #813)
 
-Estado: **SELLADA por Nicolás el 2026-11-17 (respuesta «Sello» en la sesión s190-diurno, hora del servidor
+Estado: **SELLADA por Nicolás el 2026-11-17 (sesión s190-diurno, hora del servidor
 04:43 UTC), sobre el texto del commit 7a5f5ec01 sin cambios de regla.** Tag `s190-diurno-via-sellado`. Lo que se
 escriba después (instrumento, perfiles, workflow) implementa este texto; si algo de la regla tuviera que cambiar,
 va como desviación declarada y vuelve al sello.
@@ -159,9 +160,8 @@ adenda, el instrumento y el resultado, y comentario en #813.
 
 ## 8. Desviación declarada 1: la compuerta I4 (b) y el descarte de borde de la vía (2026-11-21)
 
-Decisión de Nicolás, textual, el 2026-11-21 en la sesión S193 (dueña del loop), después de ver el veredicto con la
-recomendación «D1: dejar pasar el caso de Isluga; D2: encender el día sólo en MODIS»: «continua con todo lo que
-recomiendes». Escrita después de calcular el veredicto con la regla sellada (INVÁLIDO POR INSTRUMENTO, sólo por este
+Decisión de Nicolás del 2026-11-21 (S193), después de ver el veredicto: aprobó la recomendación
+«D1: dejar pasar el caso de Isluga; D2: encender el día sólo en MODIS». Escrita después de calcular el veredicto con la regla sellada (INVÁLIDO POR INSTRUMENTO, sólo por este
 caso; `INFORME_VEREDICTO.md`), y por eso se declara como desviación y no como regla original.
 
 **El caso.** Isluga, MODIS, 2026-07-22. MIROVA lista una sola pasada diurna de MODIS ese día (Terra 12:25, RUTINA,
@@ -184,7 +184,7 @@ casos dispensados se informan por nombre (`I4b_dispensadas`). Pruebas: `tests/te
 
 ## 9. Nota sobre ceses definitivos de plataforma en la regla de días excluidos (D3, 2026-11-21)
 
-Decisión de Nicolás del 2026-11-21 (la misma respuesta del §8). La regla (a) más (b') de la adenda 1 de S163 se
+Decisión de Nicolás del 2026-11-21 (la misma del §8). La regla (a) más (b') de la adenda 1 de S163 se
 escribió para huecos pasajeros de NASA («si alguien pudo tener ese dato»). Con el cese de Suomi NPP desde el 2026-11-02
 a las 13:00 UTC (`scripts/ceses_esperados.json`), la regla excluye del 2026-11-03 al 2026-11-15 en los tres sensores,
 también de NOAA-20, NOAA-21 y MODIS, que sí tienen datos, y saca de la cuenta 9 protegidas MODIS, 13 de VIIRS 375 y

@@ -182,7 +182,7 @@ def test_la_linea_vertical_se_dibuja_solo_en_ejes_de_tiempo_y_dentro_del_rango()
 
 @pytest.mark.parametrize("ahora", ["2026-10-25T00:00:00Z", "2026-11-03T00:00:00Z"])
 def test_camino_del_navegador_registra_el_plugin_y_no_pone_el_aviso(ahora):
-    """S178 (pedido de Nicolás: quitar los 3 avisos de texto): al cargar ya no se inserta el aviso de texto, ni antes ni después del
+    """S178 (encargo: quitar los 3 avisos de texto): al cargar ya no se inserta el aviso de texto, ni antes ni después del
     cese; la línea vertical se queda. insertarAviso sigue exportada (la prueban las de arriba) pero nadie la llama."""
     js = r"""
     const src = require('fs').readFileSync(process.argv[process.argv.length - 1], 'utf8');

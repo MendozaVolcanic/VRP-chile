@@ -1,7 +1,7 @@
 # Acta de la auditoría externa con Codex, ronda 14
 
-**Aprobada por Nicolás el 2026-12-10 con todas las recomendaciones** (antes: «Propuesta, no aprobada»). En la misma
-respuesta decidió las licencias AGPL y CC BY 4.0, que no son una decisión de esta acta. Escrita por S217 el 2026-12-10 a partir del pase ciego y la confrontación de Codex del
+**Aprobada por Nicolás el 2026-12-10 con todas las recomendaciones** (antes: «Propuesta, no aprobada»). El mismo día
+decidió las licencias AGPL y CC BY 4.0, que no son una decisión de esta acta. Escrita por S217 el 2026-12-10 a partir del pase ciego y la confrontación de Codex del
 frente AB y del veredicto de su verificador Claude de contexto limpio. Como las rondas 10 a 13, la ronda 14 tuvo un solo
 frente y no hizo cierre informado aparte: esta acta lo reemplaza. Nicolás decide cada fila de la tabla «Acta»; hasta su
 sí, los hallazgos vigentes de esta ronda figuran como VIGENTES en `docs/ESTADO_HALLAZGOS_CODEX.md`. Una decisión ya

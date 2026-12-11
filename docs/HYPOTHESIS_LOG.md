@@ -30,7 +30,7 @@
 
 ## H_S70_PATH_D_CIRRUS_FP — Path D dNTI contextual genera FPs masivos + amplificación VRP en cirrus alto
 
-- **Formulada**: S70-2 (2026-05-20) tras un aviso de Nicolás (MW altos, unos 20, en el dashboard de Lastarria) y diagnóstico empírico confirmar mecanismo.
+- **Formulada**: S70-2 (2026-05-20) tras observarse MW altos (unos 20) en el dashboard de Lastarria y diagnóstico empírico confirmar mecanismo.
 - **Pregunta**: ¿Los picos 20-30 MW que muestra el dashboard Lastarria son señal real, FPs nuestros, o señal real amplificada?
 - **Investigación S70-2 T4** (commits `b1c4c21` + diagnóstico `/tmp/cross_check_results.json`):
   - 32 records Lastarria summit eqVrp>5 cross-checked vs MIROVA NRT
@@ -149,7 +149,7 @@
   - 175 TIFs Tupungatito remoto (último 2026-05-20 09:28).
   - Directorio LOCAL: 38 TIFs Tupungatito, último 2026-05-11 (9 días gap solo en sync local).
 - **Origen del error**: agente C miró fechas en directorio local sin checkear repo remoto. Yo asumí su reporte sin verificar.
-- **Solución**: `cd mirova-tif-archive && git pull` cuando Nicolás quiera sincronizar (operación local de su PC). Alternativamente, descargar TIFs específicos vía `gh api repos/MendozaVolcanic/mirova-tif-archive/contents/data/tif/...` cuando se necesite uno puntual para R2 audit.
+- **Solución**: `cd mirova-tif-archive && git pull` cuando se quiera sincronizar (operación local). Alternativamente, descargar TIFs específicos vía `gh api repos/MendozaVolcanic/mirova-tif-archive/contents/data/tif/...` cuando se necesite uno puntual para R2 audit.
 - **NO es tarea de Nicolás** mantener el scraper — está automatizado en GH Actions.
 - **Estado**: **CONFIRMADA**.
 - **Lección S68 #2**: agente audit puede reportar "scraper parado" cuando es "directorio local desactualizado". Verificar SIEMPRE estado remoto antes de declarar gap.
@@ -360,7 +360,7 @@ Otros 6: stat "Detecciones" ≠ tabla events count, fallback legacy sin distance
 
 ## H_S61_MIROVA_DIST_FIXED_VILLARRICA — Las 9 ALERTAS Villarrica reportan dist=0.84km idéntico, MIROVA usa coord nominal NO el centroide del cluster
 
-- **Formulada**: S61 (2026-05-18) tras una revisión del CSV actualizado (pedido de Nicolás) que mostró que todas las ALERTAS Villarrica recientes están "a 0.8 km, dentro del cráter".
+- **Formulada**: S61 (2026-05-18) tras una revisión del CSV actualizado que mostró que todas las ALERTAS Villarrica recientes están "a 0.8 km, dentro del cráter".
 - **Hallazgo empírico**: las 9 ALERTAS_TERMICA históricas de Villarrica en CSV consolidado tienen TODAS `Distancia_km=0.84` exactamente (1 valor único). Otros Tier A varían: Lascar 22 únicas en 294, Lastarria 9 en 96, Isluga 12 en 93, PlanchonPeteroa 6 en 48, PCC 19 en 114.
 - **Hipótesis inicial (parcialmente refutada)**: MIROVA reporta dist desde coord Smithsonian GVP a centroide del cluster MIROVA. Verificación: vent Nicolás Villarrica (-39.420292, -71.939908) a Smithsonian (-39.42, -71.93) = 0.85 km ≈ 0.84 km MIROVA. **Sin embargo**, si MIROVA midiera desde centroide variable a Smithsonian, esperaríamos dist variable también (nuestros centroides a Smithsonian dan rango 0.79-2.06 km). Como Villarrica es fijo a 0.84, MIROVA NO usa centroide variable para esa dist.
 - **Hipótesis revisada (CONFIRMADA)**: MIROVA reporta `Distancia_km` para Villarrica como **constante de metadato** (probable dist entre coord nominal interna MIROVA y Smithsonian GVP). NO es la dist real del cluster detectado.
@@ -920,7 +920,7 @@ Otros 6: stat "Detecciones" ≠ tabla events count, fallback legacy sin distance
 
 ## H_S48_AUDIT_VRP_ZERO_FALSE_FN — Audit cuenta FN cuando Test 1 dispara summit pero pc.vrp=0
 
-- **Formulada**: S48 (2026-05-17) post-comentario usuario "MODIS no detecta lava lake Villarrica, VIIRS-I sí — ¿qué pasa con VIIRS?".
+- **Formulada**: S48 (2026-05-17) a partir de la pregunta: si MODIS no detecta el lago de lava de Villarrica y VIIRS-I sí, ¿qué pasa con VIIRS?
 - **Síntoma observado**: subagente VIIRS deep dive reportó "NdC recall 0/3 alertas MIROVA VIIRS-I" como anomalía. Investigación caso-a-caso reveló que las 3 alertas MIROVA NdC VIIRS-I (vrp 0.02-0.06 MW, "Muy Bajo") SÍ estaban detectadas por VRP-chile: Test 1 disparaba con 49-98 pixels summit a 0.0-2.7 km del vent.
 - **Causa raíz**: `vrp_mirovaEq(rec, inner)` en `experiments/88_audit_s47_fps_distribution.py` retorna 0 si `pc.vrp_mw == 0`. El audit gate `if vrp_mirovaEq(r, inner) <= 0: continue` descartaba **records con detección legítima pero magnitud cero**.
 - **Mecanismo físico (patrón D4 documentado CLAUDE.md)**: en volcanes con domo activo persistente (NdC Nicanor, Lascar fumarola summit, Lastarria geotermal), el ring background 1-3km está contaminado por calor crónico → L_bg local sale alta → ΔL_pix - L_bg ≈ 0 → pc.vrp=0 aunque Test 1 dispare correctamente sobre background global.
@@ -1107,9 +1107,9 @@ Profile flag `enable_local_kernel_bg` se queda como **gate global on/off para el
 
 ## H_S57_PAPERS_RE_READ + EXCELS_OLVIDADOS + LOCAL_KERNEL_TDD — meta-leccion + hallazgos masivos
 
-- **Formulada**: S57 (2026-05-17) tras Nicolás señalar dos olvidos críticos:
-  1. "¿por qué encontramos esa información ahora? no hemos revisado todos los papers al máximo detalle"
-  2. "los excels que has estado olvidando, eso no debería pasar"
+- **Formulada**: S57 (2026-05-17) tras detectarse dos olvidos críticos:
+  1. los papers no se habían revisado al máximo detalle.
+  2. se habían olvidado archivos Excel.
 
 ### Subagente A — extracción exhaustiva citas LITERALES papers (`docs/MIROVA_DETAILED_CITATIONS.md`, 320 líneas)
 

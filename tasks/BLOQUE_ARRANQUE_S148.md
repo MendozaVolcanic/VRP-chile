@@ -87,7 +87,7 @@
 | # | pregunta | opciones | recomendación |
 |---|---|---|---|
 | 1 | **Qué hacer con el Test 1 integrado en la réplica** | sacarlo / corregirle el estadístico / dejarlo | **esperar los brazos F, G y H**. Tu principio lo ordena: no está en el paper, así que por fidelidad no va en la réplica, y con el estadístico corregido es material del experimental. Pero sacarlo solo mueve el cúmulo y pierde dos noches de Chillán: hay que ver si la lectura literal completa (sin Test 1, más conectiva, más caja) lo compensa |
-| 2 | **El candado `preregistro_aprobado`** lo puse yo tres veces, apoyado en tu "continúa con todo lo que recomiendes" | seguir así / que sea siempre tuyo | **que me digas**. Lo hice porque los A/B son aislados y no tocan producción, y porque el token vence el 2026-10-03. Pero es un candado pensado para ti |
+| 2 | **El candado `preregistro_aprobado`** lo puse yo tres veces, apoyado en tu aprobación de seguir con todo lo recomendado | seguir así / que sea siempre tuyo | **que me digas**. Lo hice porque los A/B son aislados y no tocan producción, y porque el token vence el 2026-10-03. Pero es un candado pensado para ti |
 | 3 | **Tasas objetivo por zona** del diseño del experimental | 30 % adentro y 2 % afuera / otras | **discutirlas cuando estén los A/B**: el residual de la réplica define el piso contra el que el experimental se diferencia |
 | 4 | **Dónde centrar la caja de 5 × 5 km** | cráter de la réplica / centro de la grilla de MIROVA | **centro de MIROVA**, pero como variable aparte y después de ver G. Difieren 7,6 km en Puyehue, 4,8 en Tupungatito y 2,0 en Planchón Peteroa |
 | 5 | **Correo a Coppola** (arrastre de S146, ahora con más preguntas) | enviar / esperar | **enviar**. Tres preguntas nuevas que sólo él contesta: la conectiva (¿AND como en 2014 u OR como en la fórmula de 2016?), el método de remuestreo, y el umbral de 5 MW de VIIRS 750 en la Tabla 1 de 2026 |
@@ -146,8 +146,8 @@
 Retoma VRP Chile en S148. Trabaja en español de Chile (formas de tú, nunca voseo), sin guiones
 largos ni medios, explicando como geólogo: fenómeno, mecanismo, números al final.
 
-EL OBJETIVO, en palabras de Nicolás: máxima fidelidad a MIROVA en el perfil réplica (no queremos
-llenarnos de falsos positivos), y más detecciones, con posibles falsos positivos, en el experimental.
+EL OBJETIVO, fijado por Nicolás: máxima fidelidad a MIROVA en el perfil réplica (sin llenarlo
+de falsos positivos), y más detecciones, con posibles falsos positivos, en el experimental.
 Toda decisión de la réplica se mide contra la base de datos de MIROVA (CSV, OSF, TIF), no se elige.
 
 1. VERIFICA ANTES DE CREER:

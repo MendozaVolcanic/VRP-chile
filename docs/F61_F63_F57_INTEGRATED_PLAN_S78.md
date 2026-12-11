@@ -10,7 +10,7 @@
 
 Tres fixes candidatos identificados en S78 para resolver "lagos persistentes" y magnitud
 inflada Tier A. Este documento cuantifica el impacto **combinado** F61+F63+F57 antes de
-implementar — Nicolás autoriza A45 doble pero pide ver el efecto compuesto.
+implementar — Nicolás autoriza A45 doble con la condición de ver antes el efecto compuesto.
 
 | Fix | Mecanismo | Costo | Impacto solo | Estado |
 |---|---|---|---|---|

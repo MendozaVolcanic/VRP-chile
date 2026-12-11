@@ -4,7 +4,7 @@
 > al cierre: lo que queda sólo en la conversación se pierde. Cada número de acá sale de un archivo
 > generado por script o de un comando cuya salida se cita.
 >
-> Principio que ordena todo el frente (Nicolás, 2026-09-17): **para que nos crean tenemos que tener
+> Principio que ordena todo el frente (criterio indicado por Nicolás el 2026-09-17): **la réplica tiene que tener
 > al menos todo lo que MIROVA publica**; lo que mejora la detección y MIROVA no tiene va al perfil
 > `experimental`, separado de la serie operacional. Por eso el criterio 1 (cero pérdidas) manda sobre
 > la sobre-publicación y sobre la magnitud.

@@ -110,8 +110,8 @@ Las imágenes son útiles para **patrones temporales** (frecuencia, persistencia
 
 ## Errores históricos documentados
 
-- **S27**: leer Lastarria Last Year saturado → concluir "diario" → corrección Nicolás → regla 1.
-- **S29**: agent leyó "Llaima MODERATE 22 MW" del header → asumir actividad real → corrección Nicolás 2026-05-01 → regla 3 + 5.
+- **S27**: leer Lastarria Last Year saturado → concluir "diario" → corrección → regla 1.
+- **S29**: agent leyó "Llaima MODERATE 22 MW" del header → asumir actividad real → corrección 2026-05-01 → regla 3 + 5.
 
 ## Notas técnicas
 

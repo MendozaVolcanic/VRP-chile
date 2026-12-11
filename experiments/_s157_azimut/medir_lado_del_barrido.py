@@ -2,8 +2,8 @@
 """S157 - Desde que lado mira el satelite: ¿cambia la magnitud, la de MIROVA, o la razon?
 
 POR QUE. S130 (experiments/_s130_cenital/medir_gradiente_cenital.py) mostro que, con el
-angulo CENITAL del sensor, la magnitud de MIROVA queda plana y la nuestra cae. Nicolas
-pregunto si tambien hay un efecto de AZIMUT: un crater profundo visto desde el este deja
+angulo CENITAL del sensor, la magnitud de MIROVA queda plana y la nuestra cae. Queda la
+pregunta de si hay tambien un efecto de AZIMUT: un crater profundo visto desde el este deja
 oculta una pared distinta que visto desde el oeste. Ese efecto fisico lo sufren igual
 MIROVA y nosotros (mismo granulo), asi que la RAZON no deberia depender del lado. Si
 depende, la causa es de procesamiento: bow tie, orientacion del pixel estirado respecto

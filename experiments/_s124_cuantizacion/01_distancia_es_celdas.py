@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """S124 — El `Distancia_km` de MIROVA esta CUANTIZADO a celdas de su grilla.
 
-ORIGEN: Nicolas pregunto "las distancias que me das de MIROVA, respecto a que
-punto son?" y yo habia ASUMIDO que median desde el GVP. Auditando en vez de
+ORIGEN: la pregunta de desde que punto mide MIROVA sus distancias;
+yo habia ASUMIDO que median desde el GVP. Auditando en vez de
 asumir aparecio algo mejor.
 
 HIPOTESIS: si MIROVA resamplea a una grilla regular ANTES de detectar (Coppola

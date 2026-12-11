@@ -3,7 +3,7 @@
 
 POR QUÉ leer volcanoes.yaml y no copiar coordenadas: el catálogo es la única fuente del centro de cada volcán en el
 proyecto; una copia a mano se desfasa en silencio. Los Tier A son los que corren el NRT con la grilla MIROVA de 51 km
-(`radius_km: 25`, S131); la capa SWIR parte por ellos (pedido de Nicolás, 2026-12-09). El semilado de la caja va en
+(`radius_km: 25`, S131); la capa SWIR parte por ellos (tarea del 2026-12-09). El semilado de la caja va en
 swir/volcanes_swir.yaml (5 km por defecto: caja de 10 km de Massimetti et al. 2020 §2.2).
 """
 from __future__ import annotations

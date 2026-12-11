@@ -1,6 +1,6 @@
 # S190: auditoría del centro de los 45 volcanes
 
-Pedido: Nicolás notó que el centro de Mentolat está corrido (el volcán está un poco más al sur). Se auditó el centro de
+Origen: el centro de Mentolat estaba corrido (el volcán está un poco más al sur). Se auditó el centro de
 los 45 volcanes de `volcanoes.yaml` y se corrigen los que tienen fuente clara.
 
 ## Por qué importa el centro
@@ -139,7 +139,7 @@ ponen de acuerdo. Casi todos difieren en exactamente 0,01° de latitud o longitu
 | Irruputuncu | 1,04 km O | 2 pasarían a lejos |
 | Ollague | 1,11 km S | 1 pasaría a lejos |
 
-Si Nicolás prefiere la RNVV en alguno, el cambio es el mismo procedimiento de este PR.
+Si se decide usar la RNVV en alguno, el cambio es el mismo procedimiento de este PR.
 
 ## ¿Hay que reprocesar lo ya aplicado?
 

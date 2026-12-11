@@ -1,6 +1,6 @@
 # S183: comparar la vía «código MIROVA», K y MIROVA en los 11 Tier A
 
-Pedido de Nicolás (2026-11-13): que sea fácil comparar los 11 volcanes contra MIROVA para asegurarnos de que la vía nueva
+Objetivo (2026-11-13): que sea fácil comparar los 11 volcanes contra MIROVA para comprobar que la vía nueva
 es la más fiable. Fase 1 (medida) y fase 2 (propuesta). **Nada construido en el tablero: espera visto bueno.**
 
 ## Qué había

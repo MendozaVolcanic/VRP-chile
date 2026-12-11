@@ -1,7 +1,7 @@
 # Auditoría de las tarjetas del dashboard — S129
 
-**Pedido de Nicolás**: auditar cómo se muestran los datos, porque las tarjetas no dicen qué dato de qué
-sensor reportan; una opción es un botón que cambie las tarjetas por sensor.
+**Encargo**: auditar cómo se muestran los datos, porque las tarjetas no dicen qué dato de qué
+sensor reportan; una opción evaluada es un botón que cambie las tarjetas por sensor.
 
 Auditoría read-only sobre `frontend/`. **No se implementó nada.**
 
@@ -69,8 +69,8 @@ Preguntas legítimas que la tarjeta hoy no contesta:
 
 **Y hay un hallazgo que cambia la pregunta**: el filtro por sensor **ya existe** en `index.html`. La
 `sensor-legend` (l.572, construida en `buildLegend`, l.3007-3031) es clickeable y propaga el toggle a
-las tarjetas, la barra de alertas y el mapa (l.3022-3025), vía `isSensorVisible` (l.1474). Nicolás no
-la reconoció como filtro, y con razón: está al final de un toolbar de cinco grupos, es el **único
+las tarjetas, la barra de alertas y el mapa (l.3022-3025), vía `isSensorVisible` (l.1474). Cuesta
+reconocerla como filtro: está al final de un toolbar de cinco grupos, es el **único
 grupo sin `<label>`** (los otros dicen «Escala», «Distancia», «Pixels», «Magnitud»), y se ve como
 leyenda de gráfico. La funcionalidad está; la señal de que es un control, no.
 
@@ -85,7 +85,7 @@ sensores lado a lado; suma dos líneas a una tarjeta de 150 px. *Costo*: bajo en
 `mosaico`/`diario` (hay que propagar el sensor por `latestVRP`/`computeStats`, que hoy no lo
 devuelven).
 
-**B — Botón que cambia las tarjetas por sensor (lo que propone Nicolás).** Un selector
+**B: botón que cambia las tarjetas por sensor.** Un selector
 `Todos · VIIRS 375 · VIIRS 750 · MODIS` sobre la grilla. En `index` es casi gratis: reusar
 `sensorVisible` en modo exclusivo y ascender la leyenda a control con etiqueta. En `mosaico` y
 `diario` hay que replicar el estado y el helper.
@@ -102,8 +102,8 @@ diagnóstica real. *Contra*: rompe la lectura de un vistazo de 45 tarjetas, que 
 grilla; triplica la altura; obliga a redefinir el color del borde (¿nivel de qué sensor?). *Costo*:
 alto.
 
-**Recomendación**: A como base (contesta lo que Nicolás pidió y no puede empeorar nada), B encima si
-quiere el filtro. C sólo para la vista de detalle, no para la grilla.
+**Recomendación**: A como base (contesta el encargo y no puede empeorar nada), B encima si
+se quiere el filtro. C sólo para la vista de detalle, no para la grilla.
 
 ## 5. Carga y accesibilidad
 

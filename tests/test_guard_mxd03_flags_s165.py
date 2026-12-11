@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """S165: guard de los tres flags MxD03 de MODIS (plan 2026-10-25-flag-mxd03-modis, Tareas 1 y 6).
 
-POR QUÉ. Los tres flags entran APAGADOS (sí de Nicolás en el chat de la sesión S165, A45; tag pre-s165-mxd03-modis).
+POR QUÉ. Los tres flags entran APAGADOS (sí de Nicolás en S165, A45; tag pre-s165-mxd03-modis).
 Antes de que nadie los encienda, cada una de estas cosas tiene su prueba:
   1. existen, están apagados en producción y en el laboratorio, y se leen de `thresholds:` (S124, A89): una clave
      escrita en la raíz del YAML no los enciende;

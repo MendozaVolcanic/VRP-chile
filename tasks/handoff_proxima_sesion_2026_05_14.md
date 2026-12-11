@@ -187,7 +187,7 @@ corriendo. Cuando termine, audit específico NdC para validar mejora.
 
 ### A1: El CSV consolidado Mirova-v1 es incompleto
 
-Nicolás lo confirmó: "no hemos podido guardar todos los datos MIROVA".
+Nicolás lo confirmó: no se han podido guardar todos los datos MIROVA.
 También TIFs faltan. Cualquier audit debe asumir cobertura parcial.
 RUTINA y NULO son "pasajes registrados sin info significativa" — NO
 implican "MIROVA no detectó" para fines de FP.
