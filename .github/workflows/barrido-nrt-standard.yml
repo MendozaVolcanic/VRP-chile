@@ -1,0 +1,154 @@
+name: Barrido semanal de records NRT a Standard (9 dias o mas)
+
+# S220 (barrido semanal aprobado por Nicolás el 2026-12-11; seguimiento propuesto en #1296).
+#
+# POR QUÉ. Cada pasada se publica primero con el L1B provisorio (NRT) de NASA; días después NASA publica el Standard,
+# con la calibración y la geolocalización definitivas. pipeline/store.py cambia el record provisorio por el definitivo
+# sólo cuando una corrida vuelve a procesar la pasada, y el NRT (nrt.yml) y la sombra diaria (sombra-34.yml) vuelven
+# sólo a hoy y los 7 días anteriores; el barrido de huecos salta toda pasada con record. Si el Standard llega después
+# de esos 8 días (congelamiento de CMR del 2026-11-26; Standard de VIIRS producido hasta 9,5 días después de la pasada),
+# el record queda provisorio para siempre: 44 records MODIS de noviembre en los 11 (#1296 los pasó a mano) y 92 en la
+# sombra al 2026-12-11.
+#
+# QUÉ HACE. Job `seleccionar`: scripts/barrido_nrt_standard.py lista los records NRT de 9 días o más sin
+# standard_alternativo, en data/mirova_equivalent/ y data/sombra_34/, y confirma en CMR que el Standard de cada pasada
+# existe. Job `reprocesar`: por carpeta y volcán, run_pipeline --solo-nrt-a-standard baja SÓLO el Standard de esas
+# pasadas (pipeline/fetch.py, _PASADAS_OBJETIVO) y store.py aplica sus reglas de siempre, sin --overwrite: puede
+# reemplazar el record, rehusarlo y guardarlo en standard_alternativo (R8FU-103) o dejarlo igual. Ningún record Standard,
+# ni de otra pasada, ni de otra fecha se baja ni se reescribe (tests/test_barrido_nrt_standard_s220.py, punta a punta).
+#
+# EN SECO. workflow_dispatch con en_seco (por defecto verdadero) corre sólo `seleccionar`: la tabla queda en el resumen
+# de la corrida y no se baja ni se sube nada. El cron corre en serio.
+#
+# CONCURRENCIA Y A47. Cada entrada de la matriz escribe un solo archivo (data/<carpeta>/<volcán>.json), y nunca dos
+# entradas el mismo. El NRT y la sombra diaria escriben ese archivo en los días 0 a 7; este barrido, sólo en records de
+# 9 días o más, así que el rebase no choca más que en la línea `updated`. Mismo bucle `pull --rebase` + `push` que el
+# barrido de huecos y grupo propio, no `push-main` (con `push-main` el NRT esperaría detrás del barrido; guard G4 de
+# tests/test_guard_declarado_vs_efectivo_s131.py). Corre el miércoles para no coincidir con el barrido de huecos
+# (domingo), que escribe los mismos archivos en los días 9 a 30.
+#
+# Sólo token (A71): el par usuario y clave de los secrets está vencido y bloquea la cuenta.
+
+# A43: "on" entre comillas (Norway problem).
+"on":
+  schedule:
+    - cron: "17 21 * * 3"   # miércoles 21:17 UTC: fuera de los minutos del NRT (:00), nrt-retry (:30), sync (:12) y del barrido de huecos
+  workflow_dispatch:
+    inputs:
+      en_seco:
+        description: "Sólo listar los records NRT de 9 días o más y su Standard en CMR (no baja ni sube nada)"
+        type: boolean
+        default: true
+
+concurrency:
+  group: barrido-nrt-standard
+  cancel-in-progress: false
+
+jobs:
+  seleccionar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      matriz: ${{ steps.sel.outputs.matriz }}
+      hay: ${{ steps.sel.outputs.hay }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip -c constraints-produccion.txt
+          pip install pyyaml -c constraints-produccion.txt
+
+      - name: Listar records NRT de 9 dias o mas y confirmar su Standard en CMR
+        id: sel
+        run: |
+          set -o pipefail
+          python scripts/barrido_nrt_standard.py --cmr --matriz-github --salida-json seleccion.json 2>&1 | tee seleccion.log
+
+  reprocesar:
+    needs: seleccionar
+    if: ${{ needs.seleccionar.outputs.hay == 'true' && !(github.event_name == 'workflow_dispatch' && inputs.en_seco) }}
+    runs-on: ubuntu-24.04  # el mismo runner fijado del NRT (S150: pyhdf no probado en 26.04)
+    timeout-minutes: 80
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        include: ${{ fromJSON(needs.seleccionar.outputs.matriz) }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        # Como el NRT (S190): la punta de la rama al arrancar el trabajo, no el SHA del despacho.
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip -c constraints-produccion.txt
+          sudo apt-get install -y libhdf4-dev
+          pip install pyhdf -c constraints-produccion.txt
+          pip install earthaccess numpy h5py scipy pyyaml pyproj -c constraints-produccion.txt
+
+      # Como el NRT (S172): sin pyproj la vía «código MIROVA» falla en cada gránulo y el job saldría verde sin records.
+      - name: Comprobar pyproj
+        run: python -c "import pyproj; print('pyproj', pyproj.__version__)"
+
+      - name: Pasar a Standard los records NRT de 9 dias o mas
+        id: barrido
+        env:
+          EARTHDATA_TOKEN: ${{ secrets.EARTHDATA_TOKEN }}
+          PERFIL: ${{ matrix.perfil }}
+          VOLCAN: ${{ matrix.volcano }}
+          INICIO: ${{ matrix.inicio }}
+          FIN: ${{ matrix.fin }}
+        timeout-minutes: 60
+        run: |
+          set -o pipefail
+          # S160 (hallazgo 247, A71): un secret ausente llega vacío; cortar antes de tocar NASA.
+          if [ -z "$EARTHDATA_TOKEN" ]; then
+            echo "::error::EARTHDATA_TOKEN vacío. Sin token no se procesa nada, y el login por usuario y clave vencido bloquea la cuenta (A71)."
+            exit 1
+          fi
+          echo "NRT a Standard: $PERFIL $VOLCAN, $INICIO a $FIN"
+          python scripts/run_pipeline.py --profile "$PERFIL" \
+            --volcano "$VOLCAN" --start "$INICIO" --end "$FIN" --solo-nrt-a-standard 2>&1 | tee -a pipeline.log
+
+      - name: Commit updated data files
+        # !cancelled(): lo ya guardado (store.py escribe atómico) se sube igual; lo que falte lo toma la semana siguiente.
+        if: ${{ !cancelled() && (steps.barrido.outcome == 'success' || steps.barrido.outcome == 'failure') }}
+        run: |
+          set +e
+          git config user.name  "vrp-bot"
+          git config user.email "vrp-bot@github-actions"
+          F="data/${{ matrix.carpeta }}/${{ matrix.volcano }}.json"
+          [ -f "$F" ] || { echo "Sin archivo $F"; exit 0; }
+          python -c "import json,sys; json.load(open(sys.argv[1], encoding='utf-8'))" "$F" || { echo "::error::$F no es JSON válido; no se sube"; exit 1; }
+          # Sólo el archivo de esta carpeta y volcán.
+          git add "data/${{ matrix.carpeta }}/${{ matrix.volcano }}.json" 2>/dev/null
+          git diff --staged --quiet && { echo "Sin cambios para $F"; exit 0; }
+          git commit -m "Barrido NRT a Standard ${{ matrix.carpeta }}/${{ matrix.volcano }} $(date -u '+%Y-%m-%d %H:%M UTC')"
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase -X theirs origin main && git push && exit 0
+            echo "push attempt $attempt failed, sleeping $((attempt * 10))s"
+            git rebase --abort 2>/dev/null
+            sleep $((attempt * 10))
+          done
+          echo "all push attempts failed"; exit 1

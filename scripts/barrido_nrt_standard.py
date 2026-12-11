@@ -1,0 +1,239 @@
+# -*- coding: utf-8 -*-
+# FICHA SDA (Resolución CPLT N°372). Nombre: selector del barrido semanal de records NRT a Standard.
+# Propósito      : encontrar los records publicados que siguen con el L1B provisorio (NRT) de NASA cuando el NRT ya no
+#                  vuelve a esa fecha, y decir cuáles ya tienen el Standard en el catálogo de NASA (CMR).
+# Lógica         : un record se elige si es `product_version: nrt`, su pasada tiene 9 días o más y no tiene
+#                  `standard_alternativo`. Con --cmr se pregunta a CMR, con el short_name y la versión del Standard de
+#                  pipeline/fetch.py, si existe el archivo Standard de esa misma pasada (plataforma y minuto). Arma la
+#                  matriz por carpeta y volcán para .github/workflows/barrido-nrt-standard.yml.
+# Datos entrada  : data/mirova_equivalent/*.json y data/sombra_34/*.json; el catálogo público de CMR. SIN datos
+#                  personales.
+# Salida         : una lista en pantalla y, a pedido, un JSON y la matriz del workflow. No escribe en data/.
+# Responsable    : Nicolás Mendoza (SERNAGEOMIN). Barrido semanal aprobado por Nicolás el 2026-12-11 (S220).
+"""Selector del barrido semanal de records NRT a Standard (S220).
+
+POR QUÉ. Cada pasada se publica primero con el L1B provisorio (NRT) de NASA; días después llega el Standard, con la
+calibración y la geolocalización definitivas. `pipeline/store.py` cambia el record provisorio por el definitivo sólo
+cuando una corrida vuelve a procesar la pasada, y el NRT (nrt.yml) y la sombra diaria (sombra-34.yml) vuelven sólo a hoy
+y los 7 días anteriores (`scripts/run_pipeline.py::default_date_window`). El barrido de huecos (barrido-huecos.yml)
+salta toda pasada que ya tiene record. Si el Standard llega después de esos 8 días, nada vuelve y el record queda
+provisorio para siempre: 44 records MODIS de noviembre en los 11 (#1296 los pasó a mano) y 92 en la sombra al
+2026-12-11.
+
+POR QUÉ 9 DÍAS. El record sale de la ventana del NRT al cumplir 8 días; 9 deja un día de margen para que el barrido no
+toque nunca una fecha que el NRT todavía procesa (las dos corridas escriben el mismo JSON) y coincide con el borde del
+barrido de huecos. No hace falta esperar más: en los records Standard publicados desde el 2026-09-01, la hora de
+producción del archivo Standard (en su nombre) llega hasta 9,5 días después de la pasada en VIIRS y 4,7 en MODIS, y
+el congelamiento de CMR del 2026-11-26 escondió Standard ya producidos más de 7 días; por eso se confirma en CMR en
+vez de fijar una espera, y lo que todavía no está se intenta la semana siguiente.
+
+QUÉ NO SE ELIGE. Un record con `standard_alternativo`: su Standard ya se procesó y store.py lo rehusó porque daba vuelta
+la alerta que MIROVA publicó (R8FU-103); volver a bajarlo no cambiaría nada. Un record Standard, uno sin etiqueta o uno
+sin sensor, nunca.
+
+Sólo biblioteca estándar y pyyaml: el job de selección no instala earthaccess ni lee credenciales (CMR es público).
+Uso:
+    python scripts/barrido_nrt_standard.py [--cmr] [--carpeta sombra_34] [--salida-json x.json] [--matriz-github]
+Prueba: tests/test_barrido_nrt_standard_s220.py.
+"""
+from __future__ import annotations
+
+import argparse
+import ast
+import json
+import os
+import re
+import sys
+import urllib.parse
+import urllib.request
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parent.parent
+
+DIAS_MIN = 9
+# Carpeta de data/ -> perfil que la escribe (data_subdir del perfil; la prueba lo exige).
+CARPETAS = {"mirova_equivalent": "mirova_equivalent", "sombra_34": "sombra_34"}
+
+# Plataforma del record -> clave del L1B en pipeline/fetch.py::PRODUCTS (la misma tabla de fetch_for_volcano).
+_CLAVE_L1B = {"MODIS_TERRA": "MODIS_TERRA_L1B", "MODIS_AQUA": "MODIS_AQUA_L1B",
+              "VIIRS_SNPP": "VIIRS_SNPP_L1B", "VIIRS_NOAA20": "VIIRS_NOAA20_L1B", "VIIRS_NOAA21": "VIIRS_NOAA21_L1B",
+              "VIIRS_SNPP_750": "VIIRS_SNPP_MOD_L1B", "VIIRS_NOAA20_750": "VIIRS_NOAA20_MOD_L1B",
+              "VIIRS_NOAA21_750": "VIIRS_NOAA21_MOD_L1B"}
+_PAT_MINUTO = re.compile(r"\.A(\d{4})(\d{3})\.(\d{2})(\d{2})\.")
+CMR_URL = "https://cmr.earthdata.nasa.gov/search/granules.umm_json"
+
+
+def hoy_utc() -> date:
+    return datetime.now(timezone.utc).date()
+
+
+def _fecha(dt_utc: str) -> date:
+    return datetime.strptime(dt_utc[:10], "%Y-%m-%d").date()
+
+
+def es_objetivo(r: dict, hoy: date, dias_min: int = DIAS_MIN) -> bool:
+    """True si el record es NRT, de `dias_min` días o más y sin Standard ya evaluado."""
+    try:
+        return (r.get("product_version") == "nrt" and bool(r.get("sensor")) and not r.get("standard_alternativo")
+                and (hoy - _fecha(r["datetime_utc"])).days >= dias_min)
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
+def claves_objetivo(records: list, hoy: date, dias_min: int = DIAS_MIN) -> set:
+    """Las pasadas a pasar a Standard, como (sensor, datetime_utc): la clave con que store.py deduplica."""
+    return {(r["sensor"], r["datetime_utc"]) for r in records if es_objetivo(r, hoy, dias_min)}
+
+
+def _products_de_fetch() -> dict:
+    """PRODUCTS de pipeline/fetch.py leído como literal (sin importar fetch, que carga earthaccess y el .env)."""
+    arbol = ast.parse((RAIZ / "pipeline" / "fetch.py").read_text(encoding="utf-8"))
+    for nodo in arbol.body:
+        if isinstance(nodo, ast.Assign) and any(getattr(t, "id", None) == "PRODUCTS" for t in nodo.targets):
+            return ast.literal_eval(nodo.value)
+    raise RuntimeError("PRODUCTS no está en pipeline/fetch.py")
+
+
+def producto_standard(sensor: str) -> tuple:
+    """(short_name, [versiones]) del L1B Standard de la plataforma, como lo pide fetch (nunca la colección NRT)."""
+    p = _products_de_fetch()[_CLAVE_L1B[sensor]]
+    return p["short_name"], list(p["versions"]) if "versions" in p else [p["version"]]
+
+
+def minuto_de_nombre(nombre: str) -> str | None:
+    """«AAAA-MM-DD HH:MM» de inicio de la pasada, desde A<año><día>.<hhmm> (como fetch._minuto_granulo)."""
+    m = _PAT_MINUTO.search(nombre or "")
+    if not m:
+        return None
+    anio, dia, hh, mi = (int(x) for x in m.groups())
+    return (datetime(anio, 1, 1) + timedelta(days=dia - 1, hours=hh, minutes=mi)).strftime("%Y-%m-%d %H:%M")
+
+
+def _nombre(item: dict) -> str:
+    umm = item.get("umm") or {}
+    for i in (umm.get("DataGranule") or {}).get("Identifiers") or []:
+        if i.get("IdentifierType") == "ProducerGranuleId" and i.get("Identifier"):
+            return str(i["Identifier"])
+    return str(umm.get("GranuleUR") or "")
+
+
+def _consultar_cmr(params: dict) -> dict:
+    url = CMR_URL + "?" + urllib.parse.urlencode(params, doseq=True)
+    req = urllib.request.Request(url, headers={"User-Agent": "vrp-chile-barrido-nrt"})
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        return json.load(resp)
+
+
+def standard_en_cmr(sensor: str, dt_utc: str, consultar=_consultar_cmr):
+    """True si CMR tiene el archivo Standard de esa pasada; False si no; None si la consulta falló (SIN DATO)."""
+    short_name, versiones = producto_standard(sensor)
+    t = datetime.strptime(dt_utc, "%Y-%m-%d %H:%M")
+    params = {"short_name": short_name, "version[]": versiones, "page_size": 50,
+              "temporal": f"{t:%Y-%m-%dT%H:%M}:00Z,{t:%Y-%m-%dT%H:%M}:59Z"}
+    try:
+        items = consultar(params).get("items") or []
+    except Exception as e:  # red, HTTP, JSON: no se sabe, y no se inventa
+        print(f"  CMR sin respuesta para {sensor} {dt_utc}: {type(e).__name__}: {str(e)[:120]}")
+        return None
+    for it in items:
+        n = _nombre(it)
+        if minuto_de_nombre(n) == dt_utc and "_NRT" not in n and ".NRT." not in n:
+            return True
+    return False
+
+
+def elegir(raiz: Path, carpetas, hoy: date, dias_min: int = DIAS_MIN) -> list:
+    """Los records objetivo de cada carpeta, ordenados por carpeta, volcán y pasada."""
+    salida = []
+    for carpeta in carpetas:
+        for f in sorted((raiz / "data" / carpeta).glob("*.json")):
+            try:
+                recs = json.loads(f.read_text(encoding="utf-8")).get("records") or []
+            except (OSError, ValueError, AttributeError) as e:
+                print(f"::warning::no se pudo leer {f}: {e}")
+                continue
+            for r in recs:
+                if es_objetivo(r, hoy, dias_min):
+                    salida.append({"carpeta": carpeta, "volcan": f.stem, "sensor": r["sensor"],
+                                   "datetime_utc": r["datetime_utc"], "granule": r.get("granule"),
+                                   "dias": (hoy - _fecha(r["datetime_utc"])).days})
+    return sorted(salida, key=lambda e: (e["carpeta"], e["volcan"], e["datetime_utc"], e["sensor"]))
+
+
+def armar_matriz(elegidos: list) -> list:
+    """Una entrada por carpeta y volcán con al menos una pasada cuyo Standard no se descartó (True o SIN DATO), con
+    el rango de fechas. Fuera del rango no se baja nada, y dentro sólo las pasadas objetivo (fetch, --solo-nrt-a-standard)."""
+    rango = {}
+    for e in elegidos:
+        if e.get("standard_cmr") is False:
+            continue
+        k = (e["carpeta"], e["volcan"])
+        d = e["datetime_utc"][:10]
+        ini, fin = rango.get(k, (d, d))
+        rango[k] = (min(ini, d), max(fin, d))
+    return [{"carpeta": c, "perfil": CARPETAS[c], "volcano": v, "inicio": ini, "fin": fin}
+            for (c, v), (ini, fin) in sorted(rango.items())]
+
+
+def _resumen(elegidos: list, con_cmr: bool, dias_min: int = DIAS_MIN) -> str:
+    filas = {}
+    for e in elegidos:
+        k = (e["carpeta"], e["sensor"])
+        f = filas.setdefault(k, {"nrt_viejos": 0, "standard_en_cmr": 0, "sin_standard": 0, "sin_dato": 0})
+        f["nrt_viejos"] += 1
+        if con_cmr:
+            f[{True: "standard_en_cmr", False: "sin_standard", None: "sin_dato"}[e.get("standard_cmr")]] += 1
+    lineas = [f"| carpeta | sensor | NRT de {dias_min}+ días | Standard en CMR | aún sin Standard | CMR sin dato |",
+              "|---|---|---|---|---|---|"]
+    for (c, s), f in sorted(filas.items()):
+        cols = [f["standard_en_cmr"], f["sin_standard"], f["sin_dato"]] if con_cmr else ["-", "-", "-"]
+        lineas.append(f"| {c} | {s} | {f['nrt_viejos']} | " + " | ".join(str(x) for x in cols) + " |")
+    lineas.append(f"| total | | {len(elegidos)} | " + (" | ".join(str(sum(
+        1 for e in elegidos if e.get("standard_cmr") is v)) for v in (True, False, None)) if con_cmr else "- | - | -")
+        + " |")
+    return "\n".join(lineas)
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--raiz", default=str(RAIZ))
+    ap.add_argument("--carpeta", action="append", choices=sorted(CARPETAS), help="por defecto, todas")
+    ap.add_argument("--dias-min", type=int, default=DIAS_MIN)
+    ap.add_argument("--hoy", help="AAAA-MM-DD (UTC); por defecto, hoy")
+    ap.add_argument("--cmr", action="store_true", help="confirmar en CMR que el Standard de cada pasada existe")
+    ap.add_argument("--salida-json")
+    ap.add_argument("--matriz-github", action="store_true", help="escribe matriz= y hay= en $GITHUB_OUTPUT")
+    a = ap.parse_args(argv)
+    hoy = datetime.strptime(a.hoy, "%Y-%m-%d").date() if a.hoy else hoy_utc()
+    elegidos = elegir(Path(a.raiz), a.carpeta or sorted(CARPETAS), hoy, a.dias_min)
+    if a.cmr:
+        cache = {}
+        for e in elegidos:
+            k = (e["sensor"], e["datetime_utc"])
+            if k not in cache:   # la misma pasada cubre varios volcanes: una consulta
+                cache[k] = standard_en_cmr(*k)
+            e["standard_cmr"] = cache[k]
+    matriz = armar_matriz(elegidos)
+    print(f"Hoy (UTC) {hoy}; records NRT de {a.dias_min} días o más, sin standard_alternativo:")
+    tabla = _resumen(elegidos, a.cmr, a.dias_min)
+    print(tabla)
+    for e in elegidos:
+        print(f"  {e['carpeta']}/{e['volcan']} {e['sensor']} {e['datetime_utc']} ({e['dias']} d) "
+              f"standard_cmr={e.get('standard_cmr', '-')}")
+    print(f"Matriz: {len(matriz)} entradas (carpeta y volcán)")
+    if a.salida_json:
+        Path(a.salida_json).write_text(json.dumps({"hoy": str(hoy), "dias_min": a.dias_min, "cmr": a.cmr,
+                                                   "elegidos": elegidos, "matriz": matriz},
+                                                  ensure_ascii=False, indent=1), encoding="utf-8")
+    if a.matriz_github:
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+            f.write(f"matriz={json.dumps(matriz)}\nhay={'true' if matriz else 'false'}\n")
+        if os.environ.get("GITHUB_STEP_SUMMARY"):
+            with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+                f.write(f"## Barrido NRT a Standard ({hoy})\n\n{tabla}\n\nMatriz: {len(matriz)} entradas.\n")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
