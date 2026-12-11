@@ -89,6 +89,28 @@ Desde S220, además, `vigilancia-cadencia.yml` abre un issue (`Cadencia: <workfl
 despachadas. No tiene cron: corre al terminar cada corrida del NRT. Hasta que estos tres trabajos existan, esos
 issues se van a abrir: es la degradación del cron haciéndose visible, no una falla nueva.
 
+### Orden: primero los trabajos, después el merge
+
+Antes de mergear el PR de S220, crea los tres trabajos (abajo) y prueba cada uno con «Test run». La vigilancia de
+cadencia empieza a contar con la primera corrida del NRT que termina después del merge, y mira hacia atrás: si en ese
+momento un workflow no corrió en su ventana, abre el issue de inmediato. Con el cron de GitHub solo, el monitor pasa
+pocas veces al día, así que sin los trabajos hay que esperar issues que se abren y se cierran solos más de una vez
+al día.
+
+Si se mergea antes, o si un trabajo se apaga después, estos son los issues que aparecen (etiqueta `nrt-alert`):
+
+| Issue | Se abre cuando | Se cierra solo cuando |
+|---|---|---|
+| `Cadencia: nrt-monitor.yml sin corrida en 8 h` | el monitor no terminó ninguna corrida en main en 8 h | termina una corrida del monitor (programada o despachada) |
+| `Cadencia: nrt-healthcheck.yml sin corrida en 26 h` | el chequeo de salud no corrió en 26 h | termina una corrida del chequeo |
+| `Cadencia: swir-diario.yml sin corrida en 26 h` | la capa SWIR no corrió en 26 h | termina una corrida de SWIR, verde o roja |
+| `Cadencia: vigilancia-cadencia.yml sin corrida en 3 h` | la abre `nrt-monitor.yml` si la vigilancia misma no corrió en 3 h (por ejemplo, si alguien renombró `nrt.yml`) | la vigilancia vuelve a correr al terminar una corrida del NRT |
+
+En cada caso el issue se cierra solo: la vigilancia siguiente que vea una corrida dentro de la ventana deja un
+comentario «Recuperado» y lo cierra. Mientras sigue abierto, su cuerpo se refresca sin notificar. Justo después del
+merge, el último de la tabla puede abrirse un momento si el monitor pasa antes de la primera corrida de la vigilancia;
+se cierra solo en la hora siguiente.
+
 ### Cómo crearlos
 
 Igual que el del NRT (sección 2, pasos 1, 4 y 5). Sirve el **mismo token**: es de grano fino, con `Actions: Read and
@@ -115,7 +137,8 @@ salta las escenas ya registradas.
 ### Cuánto gana la alerta del disparador del NRT
 
 Simulación con despachos a las hh:10 las 24 h, el disparador muerto a cada hora del día y el monitor pasando a las
-00:30, 06:30, 12:30 y 18:30 (`D:\vrp-trabajo\temporales\s220\vigilantes\04_salida.txt`): con el código de antes
+00:30, 06:30, 12:30 y 18:30 (script de simulación de la sesión S220 que corre `decidirDisparador` de antes y de
+ahora minuto a minuto durante 48 h tras cada muerte): con el código de antes
 la regla pasaba a alerta entre 2,5 y 14,5 h después de la muerte, y el primer chequeo del monitor en alerta llegaba
 hasta 19,5 h después; con el de S220, la regla pasa a alerta a las 2,5 h siempre y el primer chequeo llega a más
 tardar 7,5 h después. Eso supone que el monitor corre a su hora. Si muere todo cron-job.org (cuenta o token), el

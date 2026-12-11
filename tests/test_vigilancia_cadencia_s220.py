@@ -20,9 +20,9 @@ EL ARREGLO.
     (un renombre de `nrt.yml` corta el `workflow_run` en silencio).
 
 LAS DOS PREGUNTAS DEL INSTRUMENTO. (1) Contra origin/main `decidirCadencia`, `vigilarCadencia` y
-`vigilancia-cadencia.yml` no existen y el disparador ignora las 13 a 00 UTC: estas pruebas caen (salida roja y
-mutaciones en D:/vrp-trabajo/temporales/s220/vigilantes/). (2) Con la cadencia sana (despachos a su hora) evaluada
-cada 10 min durante tres días, ni el disparador ni la cadencia alertan nunca (nulo, A110).
+`vigilancia-cadencia.yml` no existen y el disparador ignora las 13 a 00 UTC: estas pruebas caen. (2) Con la cadencia sana (despachos a su hora) evaluada
+cada 10 min durante tres días, ni el disparador ni la cadencia alertan nunca (nulo, A110). La salida roja y las
+mutaciones quedaron en la carpeta de trabajo de la sesión S220, fuera del repositorio.
 """
 import json
 import shutil
@@ -67,7 +67,7 @@ def corrida(creada, evento="workflow_dispatch", rama="main", status="completed",
 # ── (1) el disparador externo del NRT cuenta las 24 horas ───────────────────────────────────────────────────────
 
 def dia_24h(fecha):
-    """Los 24 despachos de un día como los reales desde el 2026-12-09 18:10 UTC: hh:10:28 (01_salida.txt)."""
+    """Los 24 despachos de un día como los reales desde el 2026-12-09 18:10 UTC: hh:10:28 (API de GitHub)."""
     return [corrida(f"{fecha}T{h:02d}:10:28Z") for h in range(24)]
 
 
@@ -168,6 +168,9 @@ def test_los_tres_workflows_estan_vigilados_con_su_ventana():
     m = _js("M.VIGILADOS_DEL_MONITOR")
     assert [x["wf"] for x in m] == ["vigilancia-cadencia.yml"], m
     assert "workflow_run" in m[0]["eventos"], m
+    # Verificador de #1302 (mutación M11 sobreviviente): una corrida del NRT por hora más 2 h. Con 30 h, un renombre de
+    # nrt.yml dejaría a la vigilancia callada más de un día sin aviso.
+    assert m[0]["maxHoras"] == 3, m
 
 
 def test_nulo_cadencia_sana_tres_dias_no_alerta_nunca():
@@ -217,7 +220,9 @@ def test_vigilancia_cadencia_la_dispara_el_nrt_y_no_el_cron():
     job = next(iter(d["jobs"].values()))
     permisos = dict(d.get("permissions") or {})
     permisos.update(job.get("permissions") or {})
-    assert permisos.get("issues") == "write" and permisos.get("actions") in ("read", "write"), permisos
+    # Exactos, no mínimos (verificador de #1302, mutación M8 sobreviviente): la vigilancia sólo lee corridas y escribe
+    # issues; un `contents: write` le daría permiso de empujar a main sin necesitarlo.
+    assert permisos == {"contents": "read", "issues": "write", "actions": "read"}, permisos
 
 
 def _paso(path, simbolo):
@@ -331,3 +336,21 @@ def test_la_guia_trae_los_tres_trabajos_y_el_aviso_del_header():
         assert f"https://api.github.com/repos/MendozaVolcanic/VRP-chile/actions/workflows/{wf}/dispatches" in texto, wf
     assert "2028-03-10" in texto and "X-GitHub-Api-Version" in texto
     assert "\u2014" not in texto and "\u2013" not in texto      # sin guiones largos ni medios
+
+
+def test_la_guia_dice_el_orden_y_los_issues_que_se_abren_si_no():
+    """Verificador de #1302: crear los trabajos de cron-job.org ANTES de que la vigilancia empiece a contar, y si no,
+    qué issue se abre (título exacto) y cómo se cierra solo."""
+    texto = GUIA.read_text(encoding="utf-8")
+    for v in _js("M.VIGILADOS_CADENCIA.concat(M.VIGILADOS_DEL_MONITOR)"):
+        assert _js("M.tituloCadencia(%s)" % json.dumps(v)) in texto, v["wf"]
+    assert "Antes de mergear" in texto and "se cierra solo" in texto
+
+
+def test_el_pr_no_deja_rutas_locales_en_el_repositorio():
+    """Repo público (lección S218): la evidencia se describe en texto, no con rutas del disco de la sesión. La ruta
+    se arma por partes para que esta misma prueba no se encuentre a sí misma."""
+    import re
+    ruta = re.compile("vrp-trabajo" + r"[/\\]+temporales[/\\]+s2(19|20)")
+    for p in (JS, VIGILANCIA, GUIA, Path(__file__)):
+        assert not ruta.search(p.read_text(encoding="utf-8")), p.name

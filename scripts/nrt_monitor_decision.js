@@ -159,8 +159,8 @@ function decidirAusencia(runs, ahoraMs, fijo, altaIso, maxHoras = 26, margenAlta
 // recuperacion exige lo mismo. Si Nicolas cambia el minuto en cron-job.org, hay que cambiar DISPARADOR_MINUTO.
 // ⚠️ S220 (auditoria S219, F2-204 y V19-701, confirmados): «de 01:10 a 12:10» y «01 a 12 UTC» de este comentario estan
 // OBSOLETOS desde el 2026-12-09 18:10 UTC: cron-job.org despacha el NRT cada hora las 24 h (56 despachos en el minuto
-// 10 del 2026-12-09 al 2026-12-11 13:10, todas las horas desde las 18:10 del 9-dic; D:/vrp-trabajo/temporales/s220/
-// vigilantes/01_salida.txt). Con el modelo de 12 horas, si el disparador moria a las 13:00 las tres ranuras vencidas
+// 10 del 2026-12-09 al 2026-12-11 13:10, todas las horas desde las 18:10 del 9-dic, contados en la API de GitHub con
+// las corridas workflow_dispatch de nrt.yml en main). Con el modelo de 12 horas, si el disparador moria a las 13:00 las tres ranuras vencidas
 // mas nuevas seguian siendo 10:10, 11:10 y 12:10 (con despacho) y la alerta llegaba unas 14,5 h tarde. Ahora las
 // ranuras son las 24 horas: la alerta es posible desde las hh:30 de la tercera hora perdida. El texto original se
 // conserva (A113).
@@ -216,8 +216,8 @@ function decidirDisparador(runs, ahoraMs, ranuras = 3, toleranciaMin = 20, minut
 // POR QUE: el cron de GitHub entrega cerca del 22 % de los disparos programados del repo (dos semanas medidas en
 // S219). nrt-monitor.yml (cada 6 h) paso 11 de 28 veces con huecos de 17,7 h; nrt-healthcheck.yml (diario, el unico
 // aviso por datos viejos y token por vencer) llego hasta 16,9 h tarde y perdio un dia; swir-diario.yml (diario 04:40)
-// no recibio su primer disparo programado (cifras de D:/vrp-trabajo/temporales/s219/auditoria/f2/INFORME_F2.md, F2-201
-// a F2-205, con sus scripts y salidas al lado). Un cron que no llega no deja rastro: ni X roja ni issue. Los tres pasan a
+// no recibio su primer disparo programado (cifras de los hallazgos F2-201 a F2-205 de la auditoria S219, medidas con la
+// API de GitHub sobre las corridas del 2026-12-04 al 2026-12-11). Un cron que no llega no deja rastro: ni X roja ni issue. Los tres pasan a
 // disparo externo en cron-job.org (docs/audit_s142/CRON_EXTERNO_PASO_A_PASO.md, seccion 6) y esta regla avisa si
 // igual no corren.
 //
