@@ -29,12 +29,12 @@ RAIZ = Path(__file__).resolve().parents[1]
 WF = RAIZ / ".github" / "workflows"
 RESTRICCIONES = "constraints-produccion.txt"
 
-# Workflows que escriben lo publicado por cron: los seis programados que corren el pipeline. nrt-monitor.yml y
+# Workflows que escriben lo publicado por cron: los siete programados que corren el pipeline. nrt-monitor.yml y
 # nrt-healthcheck.yml no instalan librerías del pipeline. Fuera, a propósito: reproc-historia-via.yml (reemplazo único
 # de la historia, S180), porque tests/test_reproc_historia_via_s180.py exige que su job sea idéntico al de
 # reproc-retro-paquete.yml, que es de una prueba sellada; y los probe-* y reproc-s1*, experimentos con su data_subdir.
 PRODUCCION = ["nrt.yml", "sombra-34.yml", "sombra-codigo-mirova.yml", "guardia-k-modis.yml", "guardia-k-viirs.yml",
-              "barrido-huecos.yml"]
+              "barrido-huecos.yml", "barrido-nrt-standard.yml"]
 
 
 def _yml(nombre):

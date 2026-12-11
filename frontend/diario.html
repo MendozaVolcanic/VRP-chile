@@ -7,7 +7,7 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
 <script src="periodo.js"></script><!-- S153: período (noche o rango) común a las tres vistas --> <script src="diurno.js"></script><!-- S193: qué pasada nuestra es diurna (MODIS de día) y su sol; misma línea por G8 -->
-<script src="cambio_detector.js"></script><!-- S153: marca de la fecha de adopción del detector K (aviso y línea vertical) --> <script>if (typeof CambioDetector === "undefined") console.error("VRP Chile: no cargó cambio_detector.js; los filtros de cirrus y campo difuso ocultan también los records de la vía «código MIROVA» (regla anterior a S173)");</script><!-- S173 S1 (VPR944-02): la exención de la vía cae a la regla anterior si el módulo no carga; esto lo dice en consola. Misma línea por el guard G8 --> <script src="cese_plataformas.js"></script><!-- S159: aviso del cese de Suomi NPP (NASA, 2026-11-02 13:00 UTC) y línea vertical; en la misma línea para no correr las citas archivo:línea del CLAUDE.md (guard G8) --> <script src="agua.js"></script><!-- S193: marca «pico sobre agua» (sólo display); misma línea por G8 --> <script src="cumbre.js"></script><!-- S194: marca «también hay calor en la cumbre» (sólo display); misma línea por G8 --> <script src="crater_no_medido.js"></script><!-- S194: marca «cráter no medido» (MIR perdida o saturada sobre el cráter; sólo display); misma línea por G8 --> <script src="cobertura.js"></script><!-- S199 (F6-112): pasadas no medidas (data/cobertura/; sólo display); misma línea por G8 --> <script src="leyenda_comun.js"></script><!-- S205: una sola leyenda para los 11 gráficos (sólo display); misma línea por G8 -->
+<script src="cambio_detector.js"></script><!-- S153: marca de la fecha de adopción del detector K (aviso y línea vertical) --> <script>if (typeof CambioDetector === "undefined") console.error("VRP Chile: no cargó cambio_detector.js; los filtros de cirrus y campo difuso ocultan también los records de la vía «código MIROVA» (regla anterior a S173)");</script><!-- S173 S1 (VPR944-02): la exención de la vía cae a la regla anterior si el módulo no carga; esto lo dice en consola. Misma línea por el guard G8 --> <script src="cese_plataformas.js"></script><!-- S159: aviso del cese de Suomi NPP (NASA, 2026-11-02 13:00 UTC) y línea vertical; en la misma línea para no correr las citas archivo:línea del CLAUDE.md (guard G8) --> <script src="agua.js"></script><!-- S193: marca «pico sobre agua» (sólo display); misma línea por G8 --> <script src="cumbre.js"></script><!-- S194: marca «también hay calor en la cumbre» (sólo display); misma línea por G8 --> <script src="crater_no_medido.js"></script><!-- S194: marca «cráter no medido» (MIR perdida o saturada sobre el cráter; sólo display); misma línea por G8 --> <script src="provisorio_nrt.js"></script><!-- S219: conteo «provisorias (NRT)» del período (sólo display); misma línea por G8 --> <script>if (typeof ProvisorioNrt === "undefined") console.warn("VRP Chile: no cargó provisorio_nrt.js; las pasadas NRT se ven sin el rótulo «provisorio (NRT)»");</script> <script src="cobertura.js"></script><!-- S199 (F6-112): pasadas no medidas (data/cobertura/; sólo display); misma línea por G8 --> <script src="leyenda_comun.js"></script><!-- S205: una sola leyenda para los 11 gráficos (sólo display); misma línea por G8 -->
 <style>
 :root {
   --bg: #0a1628; --panel: #0f1a2a; --border: #1a3a5c;
@@ -66,7 +66,7 @@ header .ts-note { color: #6e7681; margin-top: 8px; font-size: 0.75em; font-style
 .card-stats { font-size: 0.72em; color: var(--muted); margin-top: 4px; }
 .card-stats .stat { display: inline-block; margin: 0 6px; }
 .card-stats .stat b { color: var(--text); }
-.card-stats .sobre-agua { color: #40c4ff; } .card-stats .sobre-agua:empty { display: none; }   /* S193 */ .card-stats .calor-cumbre { color: #ff8a65; }   /* S194 */ .card-stats .crater-no-medido { color: #ffab40; cursor: help; }   /* S194: cráter no medido */ .card-stats .no-medido { color: #ce93d8; cursor: help; }   /* S199: pasadas no medidas */
+.card-stats .sobre-agua { color: #40c4ff; } .card-stats .sobre-agua:empty { display: none; }   /* S193 */ .card-stats .calor-cumbre { color: #ff8a65; }   /* S194 */ .card-stats .crater-no-medido { color: #ffab40; cursor: help; }   /* S194: cráter no medido */ .card-stats .no-medido { color: #ce93d8; cursor: help; }   /* S199: pasadas no medidas */ .card-stats .provisorio { color: #b39ddb; cursor: help; }   /* S219: detecciones sin su Standard */
 .card-stats .det-diurnas { color: #ffc400; cursor: help; }   /* S193: detecciones de pasadas de día, aparte */
 .card-controls { position: absolute; top: 8px; right: 8px; display: flex; gap: 4px; z-index: 10; }
 .mini-btn { background: rgba(15, 26, 42, 0.95); color: var(--muted);
@@ -690,7 +690,18 @@ function buildDatasets(jsonData, mirovaForVolc, volcanoName) {
     return SENSOR_COLOR[b] ? { clave: b, color: SENSOR_COLOR[b], label: SENSOR_LABEL[b] } : null;
   });
   if (diaPropios.length) ds.push(DiurnoTablero.dataset(diaPropios));   // S193
-  return { datasets: ds, n_records: recsTodos.length, marcasCnm: marcasCnmDiario(jsonData) };
+  return { datasets: ds, n_records: recsTodos.length, marcasCnm: marcasCnmDiario(jsonData, volcanoName) };
+}
+
+// S219: detecciones del período que vienen del dato rápido de NASA (NRT) y todavía no tienen su Standard; su potencia puede
+// cambiar unos puntos (frontend/provisorio_nrt.js). Sólo avisa. Guard: tests/test_tablero_provisorio_nrt_s219.py.
+function ponerProvisoriasDiario(s1, n) {
+  if (!n || typeof ProvisorioNrt === "undefined") return null;
+  const sP = el("span", "provisorio");
+  sP.textContent = " · " + ProvisorioNrt.textoConteo(n);
+  sP.title = ProvisorioNrt.tituloConteo(n);
+  s1.appendChild(sP);
+  return sP;
 }
 
 // R3F5-101 (auditoría Codex ronda 3): el gráfico del diario no mostraba las pasadas con el cráter no medido (sólo el conteo
@@ -698,17 +709,44 @@ function buildDatasets(jsonData, mirovaForVolc, volcanoName) {
 // dato o barrido sin posición), hueca si sólo la MIR saturó (potencia con el techo del sensor, o un mínimo sin él:
 // R15FAC-102, frontend/crater_no_medido.js). Mismo filtro que el
 // conteo (noche, período, sin escena vacía; frontend/crater_no_medido.js). El día es el UTC de las barras.
-function marcasCnmDiario(jsonData) {
+function marcasCnmDiario(jsonData, volcanoName) {
   if (typeof CraterNoMedido === "undefined") return [];
   const porDia = new Map();
-  for (const mk of CraterNoMedido.marcasGrafico(jsonData?.records || [],
-         r => r._diurna !== true && enPeriodo(parseUtcMs(r.datetime_utc)), parseUtcMs)) {
+  const sumar = (mk, noMedido) => {
     const d = new Date(mk.t).toISOString().slice(0, 10);
     const prev = porDia.get(d) || { x: d, noMedido: false, sat: false };
-    prev.noMedido = prev.noMedido || mk.noMedido; prev.sat = prev.sat || mk.sat;
+    prev.noMedido = prev.noMedido || noMedido; prev.sat = prev.sat || mk.sat;
     porDia.set(d, prev);
-  }
-  return [...porDia.values()];
+  };
+  for (const mk of CraterNoMedido.marcasGrafico(jsonData?.records || [],
+         r => r._diurna !== true && enPeriodo(parseUtcMs(r.datetime_utc)), parseUtcMs)) sumar(mk, mk.noMedido);
+  // S220 (auditoría S219, F3-301): también la pasada de día con la MIR saturada al techo y potencia (raya hueca, como el
+  // mosaico), que es la que más cambia con el techo del sensor; los días con sólo esa pasada saturada (Chillán
+  // 2026-11-26, 11-29 y 12-09) quedaban sin raya. De la pasada de día sólo entra esa saturación: el cráter sin medir de
+  // día lo dice el conteo, no la raya (R3F5-101).
+  for (const mk of CraterNoMedido.marcasGrafico(jsonData?.records || [],
+         r => r._diurna === true && enPeriodo(parseUtcMs(r.datetime_utc)) &&
+              CraterNoMedido.saturadaAlTecho(CraterNoMedido.craterNoMedido(r)) && eqVrpDisplay(r, volcanoName) > 0,
+         parseUtcMs)) sumar(mk, false);
+  return [...porDia.values()].sort((a, b) => (a.x < b.x ? -1 : a.x > b.x ? 1 : 0));
+}
+
+// S220 (auditoría S219, F3-301): el máximo de las pasadas de día del período, con su número (el gráfico lo dibuja como
+// un sol, sin número salvo al pasar el mouse, y «Max VRP» es de la noche). Si esa pasada tiene la MIR saturada, el aviso
+// de las otras vistas (CraterNoMedido.textoCrater): Chillán 2026-12-03 19:42 publica 116,736 MW con el techo del sensor.
+// Sólo la saturación al techo (CraterNoMedido.saturadaAlTecho): el cráter no medido tiene su conteo. La cifra con el
+// valor del archivo no está en el record (SIN DATO): no se muestra. {texto, title} o null. Sólo display.
+function textoMaxDiaDiario(maxDia) {
+  if (!maxDia || !maxDia.rec) return null;
+  const r = maxDia.rec, dt = String(r.datetime_utc).slice(0, 16);
+  const m = typeof CraterNoMedido !== "undefined" ? CraterNoMedido.saturadaAlTecho(CraterNoMedido.craterNoMedido(r)) : null;
+  return {
+    texto: DiurnoTablero.SIMBOLO + " máx. de día: " + maxDia.v.toFixed(2) + " MW" +
+      (m ? " · " + CraterNoMedido.SIMBOLO + " " + CraterNoMedido.textoCrater(m) : ""),
+    title: "Máximo de las pasadas de día del período: " + dt + " UTC, " + (r.sensor || "sensor sin dato") + ". " +
+      "De día la lectura puede incluir reflejo solar, así que no entra en «Max VRP» ni en la mediana, que son de la noche." +
+      (m ? " " + CraterNoMedido.tituloCrater(m) : ""),
+  };
 }
 
 // S205: la leyenda de cada gráfico se apaga y la reemplaza la leyenda común de arriba (frontend/leyenda_comun.js). POR
@@ -811,8 +849,10 @@ function computeStats(jsonData, mirovaForVolc, volcanoName) {
     // S192 (F5-105): null = no cargó (el JSON nuestro o el de MIROVA); 0 = cargó y no hay. La tarjeta los distingue.
     n_det_us: jsonData ? detRecs.length : null, n_det_mirova: mirovaForVolc ? mirovaWindowed.length : null,
     n_det_dia: jsonData ? nDetDia : null,   // S193: detecciones nuestras de pasadas diurnas, fuera de n_det_us
+    // S220 (F3-301): la pasada de día de mayor potencia del período, para decir su número (textoMaxDiaDiario).
+    max_dia: jsonData && typeof DiurnoTablero !== "undefined" ? DiurnoTablero.maximoDiurno(recs, r => eqVrpDisplay(r, volcanoName)) : null,
     max_us: ourMaxVrp, median_us: medianVrp,
-    det_recs: jsonData ? detRecs : null,   // S193: para contar las detecciones con el pico sobre agua (marcaAguaPeriodo)
+    det_recs: jsonData ? detRecs : null,   provisorias: jsonData && typeof ProvisorioNrt !== "undefined" ? ProvisorioNrt.contar(detRecs) : null,   // S219: detecciones sin su Standard   // S193: para contar las detecciones con el pico sobre agua (marcaAguaPeriodo)
     // S194: pasadas lejanas del período con alertados también en la cumbre (frontend/cumbre.js); sólo para avisar.
     lejanas_cumbre: jsonData && typeof CumbreTablero !== "undefined"
       ? recs.filter(r => r._diurna !== true && isValidDetection(r) && CumbreTablero.calorEnCumbre(r, INNER_RADIUS_KM[volcanoName])).length : null,
@@ -984,6 +1024,7 @@ function renderCard(volc, jsonData, mirovaForVolc) {
       "cambia el conteo ni el nivel.";
     s1.appendChild(sN);
   }
+  ponerProvisoriasDiario(s1, stats.provisorias);   // S219: esta vista no tiene lista de pasadas
   if (stats.fondo_no_estimado) {   // R3F3-V101: el detalle por pasada está en la página del volcán
     const sF = el("span", "crater-no-medido");
     sF.textContent = " (" + CraterNoMedido.SIMBOLO + " " + stats.fondo_no_estimado + (stats.fondo_no_estimado === 1 ? " pasada" : " pasadas") +
@@ -1040,6 +1081,15 @@ function renderCard(volc, jsonData, mirovaForVolc) {
   s3.appendChild(document.createTextNode(_censurado ? " MW (tope, no medido) *" : " MW"));
   stRow.appendChild(s3);
   stRow.appendChild(document.createTextNode(" · "));
+
+  // S220 (F3-301): el máximo de día del período con su número, y el aviso si saturó.
+  const md = textoMaxDiaDiario(stats.max_dia);
+  if (md) {
+    const sMd = el("span", "stat det-diurnas");
+    sMd.textContent = md.texto; sMd.title = md.title;
+    stRow.appendChild(sMd);
+    stRow.appendChild(document.createTextNode(" · "));
+  }
 
   // S102 #5 — Mediana VRP (nivel térmico típico, robusto a picos capados)
   const s4 = el("span", "stat");
