@@ -1,133 +1,92 @@
-name: Capa SWIR diaria (Sentinel-2 y Landsat 8/9)
+name: S220 vara SWIR de la segunda prueba del dia en los 42 (rama de corrida, sin push)
 
-# S216, pedido de Nicolas del 2026-12-09: capa SWIR de dia, 20 a 30 m, en dos pisos (A = replica del algoritmo SWIR
-# de MIROVA, Massimetti et al. 2020; B = experimental, metodo de Layana et al. 2020, «No es MIROVA»).
-# POR QUE ASI:
-# - Incremental: swir/correr.py salta las escenas ya registradas en data/swir/<Volcan>/escenas.json y mira sólo los
-#   ultimos DIAS (por defecto 10) para recoger las que el proveedor publica tarde y la version definitiva (T1/T2) de
-#   las Landsat que llegaron como RT. La historia larga se corre en el computador de Nicolas, no aca.
-# - Sentinel-2 no necesita credencial; Landsat usa el par de USGS M2M (REGISTRO_CREDENCIALES.md, fila 7b). Un secret
-#   ausente llega como texto vacio, no como error: el paso «Exigir credenciales USGS» lo detecta, la capa Sentinel-2
-#   se actualiza igual y el job termina en rojo con un issue (nunca verde sin haber mirado Landsat).
-# - No toca pipeline/ ni data/mirova_equivalent/: la produccion (MODIS y VIIRS) no depende de este flujo.
-# - Concurrencia: grupo propio y bucle de reintento en el push (contrato G4: push-main O reintento, no ambos).
-# - 04:40 UTC: las pasadas de dia sobre Chile son cerca de las 14:30 UTC; a esa hora ya estan publicadas. Minuto que
-#   no usa ningun otro cron del repo.
+# RAMA DE CORRIDA s220-dia42-v2-corrida, NO SE MERGEA. En esta rama el archivo de la capa SWIR diaria se reemplaza por
+# la vara del preregistro S220 (experiments/_s220_dia42_v2/PREREGISTRO.md en la rama s220-dia42-v2, secciones 5.2 a
+# 5.4): escenas Sentinel-2 y Landsat 8/9 del dia de cada alerta diurna del brazo B o del siguiente, caja de 4 km de
+# semilado centrada en la alerta, piso A sin cambios. POR QUE AQUI: Landsat necesita USGS_USERNAME y USGS_M2M_TOKEN,
+# que solo viven en los secrets de Actions; un workflow_dispatch solo se puede lanzar si el archivo existe en main, y
+# la corrida usa la version de esta rama. Sin cron (un schedule solo corre desde main), sin push, permisos de lectura,
+# grupo de concurrencia propio (no bloquea la capa SWIR diaria de produccion). El job de Sentinel-2 no recibe ninguna
+# credencial; el de Landsat solo las dos de USGS.
 # A43: "on" entre comillas (Norway Problem de YAML 1.1).
 "on":
   workflow_dispatch:
     inputs:
-      dias:
-        description: "Dias hacia atras a revisar en Sentinel-2"
+      puntos:
+        description: "JSON de puntos a juzgar"
         required: false
-        default: "10"
-      dias_landsat:
-        description: "Dias hacia atras a revisar en Landsat (la T1/T2 llega 11 a 14 dias despues de la RT)"
-        required: false
-        default: "30"
-  schedule:
-    - cron: "40 4 * * *"
+        default: "experiments/_s220_dia42_v2/puntos.json"
 
 permissions:
-  contents: write
-  issues: write
+  contents: read
 
 concurrency:
-  group: swir-diario
+  group: s220-dia42-v2-swir
   cancel-in-progress: false
 
 jobs:
-  swir:
+  s2:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
-    env:
-      DIAS: ${{ github.event.inputs.dias || '10' }}
-      DIAS_LANDSAT: ${{ github.event.inputs.dias_landsat || '30' }}
+    timeout-minutes: 170
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        shard: [0, 1, 2, 3]
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: main
-          # Solo lo que el flujo lee y escribe (el repo completo pesa varios GB).
           sparse-checkout: |
             swir
-            data/swir
-            tests
-
+            experiments/_s220_dia42_v2
       - uses: actions/setup-python@v6
         with:
-          # 3.12 y no 3.11 como el resto del repo: rasterio 1.5.0 (swir/requirements-swir.txt) exige Python 3.12.
           python-version: "3.12"
-
-      - name: Instalar dependencias (versiones fijas)
+      - name: Instalar dependencias (versiones fijas de la capa)
         run: pip install -r swir/requirements-swir.txt
-
-      # POR QUE: el CI del repo corre con Python 3.11 sin rasterio y salta las pruebas de lectura real. Aqui si hay
-      # rasterio: si una prueba de la capa falla o se salta, no se procesa ni se publica nada. --noconftest porque el
-      # conftest del repo importa pipeline/, que este flujo no baja (las pruebas de la capa no lo usan).
-      - name: Pruebas de la capa (Python 3.12, sin saltos)
+      - name: Sentinel-2 L1C en torno a cada alerta
         run: |
-          pip install pytest==9.0.3
-          set -o pipefail
-          python -m pytest --noconftest -p no:cacheprovider -q -rs             tests/test_swir_lectores_s216.py tests/test_swir_leer_s216.py tests/test_swir_piso_a_s216.py             tests/test_swir_piso_b_s216.py tests/test_swir_registro_s216.py tests/test_swir_correr_s216.py             | tee "$RUNNER_TEMP/pruebas_swir.txt"
-          if grep -qi "skipped" "$RUNNER_TEMP/pruebas_swir.txt"; then
-            echo "::error::hay pruebas de la capa saltadas: no se procesa"
-            exit 1
-          fi
+          python experiments/_s220_dia42_v2/t5_swir_puntos.py . "${{ github.event.inputs.puntos }}" salida \
+            --sensor s2 --shard ${{ matrix.shard }} --n 4 2>&1 | tee salida_log_s2_${{ matrix.shard }}.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: swir-s2-${{ matrix.shard }}
+          path: |
+            salida/
+            salida_log_s2_*.txt
+          retention-days: 30
 
-      - name: Sentinel-2 L1C (sin credencial)
-        id: s2
-        continue-on-error: true
-        run: python -m swir.correr --sensor s2 --dias "$DIAS"
-
-      - name: Exigir credenciales USGS
-        id: cred
-        continue-on-error: true
+  landsat:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 170
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: |
+            swir
+            experiments/_s220_dia42_v2
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencias (versiones fijas de la capa)
+        run: pip install -r swir/requirements-swir.txt
+      - name: Landsat 8/9 en torno a cada alerta (una sola sesion M2M, sin reintentos en bucle, A71)
         env:
           USGS_USERNAME: ${{ secrets.USGS_USERNAME }}
           USGS_M2M_TOKEN: ${{ secrets.USGS_M2M_TOKEN }}
         run: |
           if [ -z "$USGS_USERNAME" ] || [ -z "$USGS_M2M_TOKEN" ]; then
-            echo "::error::USGS_USERNAME o USGS_M2M_TOKEN vienen vacios: la capa Landsat no se actualiza"
+            echo "::error::USGS_USERNAME o USGS_M2M_TOKEN vienen vacios: Landsat queda SIN DATO"
             exit 1
           fi
-
-      - name: Landsat 8/9 (USGS M2M)
-        id: landsat
-        if: steps.cred.outcome == 'success'
-        continue-on-error: true
-        env:
-          USGS_USERNAME: ${{ secrets.USGS_USERNAME }}
-          USGS_M2M_TOKEN: ${{ secrets.USGS_M2M_TOKEN }}
-        run: python -m swir.correr --sensor landsat --dias "$DIAS_LANDSAT"
-
-      - name: Commit de data/swir
-        run: |
-          set +e
-          git config user.name  "vrp-bot"
-          git config user.email "vrp-bot@github-actions"
-          git add data/swir
-          git diff --staged --quiet && { echo "sin escenas nuevas"; exit 0; }
-          git commit -m "swir(auto): escenas SWIR nuevas de Sentinel-2 y Landsat (S216)"
-          for attempt in 1 2 3 4 5; do
-            git pull --rebase -X theirs origin main && git push && exit 0
-            echo "push attempt $attempt failed"
-            git rebase --abort 2>/dev/null
-            sleep $((attempt * 10))
-          done
-          echo "all push attempts failed"; exit 1
-
-      - name: Falla en voz alta
-        if: failure() || steps.s2.outcome != 'success' || steps.cred.outcome != 'success' || steps.landsat.outcome != 'success'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          S2: ${{ steps.s2.outcome }}
-          CRED: ${{ steps.cred.outcome }}
-          LANDSAT: ${{ steps.landsat.outcome }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: |
-          TITULO="Falla la capa SWIR diaria"
-          CUERPO="Sentinel-2: $S2. Credenciales USGS: $CRED. Landsat: $LANDSAT. Corrida: $RUN_URL"
-          N=$(gh issue list --state open --search "in:title \"$TITULO\"" --json number --jq '.[0].number')
-          if [ -n "$N" ]; then gh issue comment "$N" --body "$CUERPO"; else gh issue create --title "$TITULO" --body "$CUERPO"; fi
-          exit 1
+          python experiments/_s220_dia42_v2/t5_swir_puntos.py . "${{ github.event.inputs.puntos }}" salida \
+            --sensor landsat 2>&1 | tee salida_log_landsat_0.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: swir-landsat-0
+          path: |
+            salida/
+            salida_log_landsat_*.txt
+          retention-days: 30
