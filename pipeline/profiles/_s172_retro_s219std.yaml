@@ -1,0 +1,11 @@
+# S219 (rama de corrida s219-reproc-std-corrida, NO se mergea). POR QUE: 44 records MODIS de noviembre 2026 (10 granulos)
+# quedaron publicados con el L1B NRT porque su Standard entro a CMR durante el congelamiento del indexador (26-nov) y la
+# busqueda no lo devolvio en los 7 dias de la ventana del NRT; el NRT de esas fechas ya no existe en NASA, asi que esos
+# records no se pueden volver a correr. Decision 4 del bloque S219 (Nicolas): pasarlos a Standard para que la historia
+# sea reproducible. reproc-historia-via.yml es el reproceso de historia sin push, solo con EARTHDATA_TOKEN y artefactos
+# (el mismo camino que #1278 y #1284). Este perfil es produccion tal cual (extends mirova_equivalent) y solo cambia la
+# carpeta de salida, para no escribir en data/mirova_equivalent (A47). La integracion reemplaza solo esos 44 records.
+extends: mirova_equivalent
+profile: _s172_retro_s219std
+output:
+  data_subdir: _s172_retro_s219std
