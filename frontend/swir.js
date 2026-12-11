@@ -425,10 +425,23 @@
     return out.join("");
   }
 
+  // Año de la frase «Contains modified Copernicus Sentinel data [Year]» (aviso legal de Copernicus): sale de las
+  // escenas Sentinel-2 (MSI) del volcán que se ve, no de un año fijo. POR QUÉ: con el año escrito en el HTML, desde
+  // 2027 la capa citaría mal sus propias escenas. Landsat no es dato Copernicus y no cuenta. Sin MSI, null: queda el
+  // año escrito en el HTML.
+  function aniosCopernicus(escenas) {
+    const anios = (escenas || [])
+      .filter((e) => e && e.sensor === "MSI" && typeof e.fecha_utc === "string" && /^\d{4}/.test(e.fecha_utc))
+      .map((e) => Number(e.fecha_utc.slice(0, 4)));
+    if (!anios.length) return null;
+    const a = Math.min(...anios), b = Math.max(...anios);
+    return a === b ? String(a) : `${a}-${b}`;
+  }
+
   const API = { VOLCANES_SWIR, ADVERTENCIAS_B, SERIE_A, SERIES_B, estadoPisoA, marcaPisoA, textoAlertas, marcaBandaB,
                 textoRadiancia, textoAdvertencias, colorEtiqueta, filtrarSensor, esDePrueba, kmDesdeCentro,
                 documentoValido, mensajeCarga, resumenChillan, htmlResumenChillan, fmtNum, svgPalitos, filasTablaA,
-                filasTablaB, svgMapa, textoNube };
+                filasTablaB, svgMapa, textoNube, aniosCopernicus };
   if (typeof module !== "undefined" && module.exports) module.exports = API;
   raiz.SwirPagina = API;
   if (typeof document === "undefined") return;
@@ -493,6 +506,8 @@
     estado.doc = doc;
     $("aviso-prueba").hidden = !esDePrueba(doc);
     const es = doc.escenas;
+    const anio = aniosCopernicus(es);
+    if (anio) $("anio-copernicus").textContent = anio;
     const cuenta = { alerta: 0, cero: 0, cero_dudoso: 0, sin_dato: 0 };
     es.forEach((e) => { cuenta[marcaPisoA(e).tipo]++; });
     $("estado-carga").textContent = es.length ?
