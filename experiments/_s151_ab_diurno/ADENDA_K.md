@@ -1,8 +1,8 @@
 # Adenda del pre-registro del A/B diurno de VIIRS: repetirlo sobre K (tarea 1.32, D-10, issue #813)
 
-Estado: **SELLADA por Nicolás el 2026-10-18 (~23:00 UTC), v2.** Sus palabras: «Sello la adenda del A/B diurno sobre K
-(D-25) con las dos opciones recomendadas: cola exacta del nulo en G1 y, si G1 cumple sin W2 y falla con W2, decido yo
-con M4. Implementa H2a, H2b y la cola exacta con sus pruebas y verificador antes de despachar.» Rigen entonces la
+Estado: **SELLADA por Nicolás el 2026-10-18 (~23:00 UTC), v2.** Decisión (D-25): las dos opciones recomendadas,
+cola exacta del nulo en G1 y, si G1 cumple sin W2 y falla con W2, decide Nicolás con M4; H2a, H2b y la cola exacta
+se implementan con sus pruebas y verificador antes de despachar. Rigen entonces la
 opción A de §3.1 y la opción i de §3.2. El despacho espera el candado de §4 (H2a, H2b, cola exacta, cada uno con sus
 pruebas y verificador limpio) y el fin del reproceso histórico con K. Versión corregida con el verificador limpio
 (`verificador_adenda_k/INFORME.md`). La evidencia de la corrida sobre C0 que se cita vive en la rama

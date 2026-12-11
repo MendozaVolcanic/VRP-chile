@@ -105,7 +105,7 @@ Contra C es la letra de `docs/MISSION.md` regla 1 («ningún cambio que pierda u
 producción ya publica sólo 9 de 46 protegidas, así que contra MIROVA en absoluto C ya fallaría. El
 balance relativo equivale a restar los errores de cada brazo contra MIROVA. Dos cosas que el README
 debe poner delante de Nicolás: (a) las protegidas **ganadas** (37 predichas) no entran en Δ por la letra
-de MISSION, y es una decisión suya si eso es lo que quiere; (b) C es el código de hoy, no lo publicado,
+de MISSION, y cambiarlo es decisión de Nicolás; (b) C es el código de hoy, no lo publicado,
 así que la deriva sobre las protegidas se debería informar aparte.
 
 Estados: todos tienen test que los produce. Inalcanzables o casi: MEJORA de la principal (arriba), y la

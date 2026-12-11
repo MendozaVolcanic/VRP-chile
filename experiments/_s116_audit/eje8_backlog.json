@@ -41,7 +41,7 @@
       "titulo": "Sesion dedicada data integrity (dedup PCC, store.upsert hardening, vrp_zero_reason, sigma_bg guard, M11)",
       "origen_sesion": "S81",
       "edad_sesiones": 35,
-      "razon_diferido": "Nicolas S81 explicito ('recuerda la sesion de data integrity'). 7 items: dedup PCC 15 filas, endurecer store.upsert_record con dedup key, vrp_mw=0 con n_pixels>0 (2117 records=16% sin flag de razon), n_hotspots_clustered>n_anomalous_pixels (228 records fisicamente imposible), sigma_bg=149K patologico, schema gaps diag_*, regla M11. ~5-7h.",
+      "razon_diferido": "Decision de Nicolas en S81: sesion dedicada de data integrity. 7 items: dedup PCC 15 filas, endurecer store.upsert_record con dedup key, vrp_mw=0 con n_pixels>0 (2117 records=16% sin flag de razon), n_hotspots_clustered>n_anomalous_pixels (228 records fisicamente imposible), sigma_bg=149K patologico, schema gaps diag_*, regla M11. ~5-7h.",
       "riesgo": "medio",
       "bloquea": "Calidad de data/mirova_equivalent/ y robustez del schema. NO expone bug al operador (interno), por eso se difirio. PERO: store.upsert sin dedup hardening es causa raiz no atacada de las race conditions A47 (corrupcion JSON). El sigma_bg=149K detectaria granules corrupted.",
       "recomendacion": "Envejecio 35 sesiones. Items 1/2/5/7 (core, ~2h) ya deberian estar hechos: dedup PCC + store hardening + sigma guard + M11 son baratos y previenen corrupcion recurrente. Recomendar al menos el core en S116/S117 con A45. Items 3/4 (vrp_zero_reason, n_hotspots invariante) son investigacion mas profunda, diferibles. El riesgo subio: cada race A47 nueva re-corrompe data sin el hardening."
@@ -81,10 +81,10 @@
       "titulo": "Display PCC geo_class=extension (cola lacolito naranja en vez de summit-rojo)",
       "origen_sesion": "S115",
       "edad_sesiones": 1,
-      "razon_diferido": "Nicolas eligio 'no tocar' en S115 (inner_radius PCC rechazado). Alternativa MISSION-compliant (frontend puro, pregunta 3): render naranja para la extension cat-b del lacolito Cordon Caulle. Preview no hecho aun para PCC; el mecanismo existe (S88/S90) pero hoy NO se aplica a PCC.",
+      "razon_diferido": "Nicolas decidio no tocar en S115 (inner_radius PCC rechazado). Alternativa MISSION-compliant (frontend puro, pregunta 3): render naranja para la extension cat-b del lacolito Cordon Caulle. Preview no hecho aun para PCC; el mecanismo existe (S88/S90) pero hoy NO se aplica a PCC.",
       "riesgo": "bajo",
       "bloquea": "Nada. Solo cosmetico de display. PCC ya alineado con MIROVA (S115 reference_s115_pcc_anchor_parity).",
-      "recomendacion": "DECISION PENDIENTE DE NICOLAS: solo avanzar si Nicolas lo pide. Frontend puro (3 vistas), sin tocar deteccion. Bajo riesgo, bajo valor. No es prioridad declarada."
+      "recomendacion": "DECISION PENDIENTE DE NICOLAS: solo avanzar si Nicolas lo decide. Frontend puro (3 vistas), sin tocar deteccion. Bajo riesgo, bajo valor. No es prioridad declarada."
     },
     {
       "id": "GOLDEN-RECORDS-S27",
@@ -176,11 +176,11 @@
     },
     {
       "id": "FICHA-SDA-HEADERS",
-      "decision": "Agendar sesion dedicada de transparencia para cabeceras FICHA en process_*.py + store.py (deuda legal CPLT N372). Ya diferido por Nicolas a 'sesion dedicada' en S115."
+      "decision": "Agendar sesion dedicada de transparencia para cabeceras FICHA en process_*.py + store.py (deuda legal CPLT N372). Ya diferido por decision de Nicolas a sesion dedicada en S115."
     },
     {
       "id": "DISPLAY-PCC-EXTENSION",
-      "decision": "Solo avanzar si Nicolas lo pide (eligio 'no tocar' en S115). Render geo_class=extension naranja para cola lacolito PCC."
+      "decision": "Solo avanzar si Nicolas lo decide (decidio no tocar en S115). Render geo_class=extension naranja para cola lacolito PCC."
     },
     {
       "id": "DATA-INTEGRITY-SESSION",

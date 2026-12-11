@@ -1,7 +1,7 @@
 # Segunda adenda al pre-registro de D25 sobre K: el placebo como comparador de M, no como compuerta
 
-**SELLADA por Nicolás el 2026-10-21 (D-28).** Respuesta textual, registrada por la sesión dueña del loop (S159):
-«Placebo como comparador y no como compuerta, por adenda sellada.» Elige la opción (b) de
+**SELLADA por Nicolás el 2026-10-21 (D-28).** Decisión registrada por la sesión dueña del loop (S159):
+placebo como comparador y no como compuerta, por adenda sellada. Elige la opción (b) de
 `experiments/_s159/instrumentos/NOTAS.md` (§ «Decisiones pendientes», punto 1, en la rama de #889). El hash del commit
 que deja este texto se anota en la bitácora del loop (`tasks/LOOP_OBJETIVOS.md` §6) al subirlo. Escrita **antes** de
 leer el veredicto de V1, V2a y V2b, que siguen sin leer. Todo lo que esta adenda no toca rige como está en
@@ -42,7 +42,7 @@ Para cada estrato que decide o bloquea, con sus pares (K, D, MIROVA):
 
 ## 3. Detalles de implementación que derivan de (b)
 
-No los eligió Nicolás uno por uno; salen de la definición de (b). Si alguno le parece mal, se cambia **antes** del tag
+No los eligió Nicolás uno por uno; salen de la definición de (b). Si alguno se objeta, se cambia **antes** del tag
 de lectura, nunca después.
 
 - **ĝ se recalcula en cada réplica del bootstrap** con los mismos pesos por bloque que la mediana de d′, para que la
@@ -72,10 +72,10 @@ veredicto de V1, V2a y V2b, que siguen sin leer. El §1 a §4 no cambian.
 
 ### 5.1 Las cinco respuestas
 
-Respuesta textual de Nicolás (D-30, 2026-10-21), registrada por la sesión dueña del loop: «Acepto tus recomendaciones
+Decisión de Nicolás (D-30, 2026-10-21), registrada por la sesión dueña del loop: se aceptan las recomendaciones
 para las cinco preguntas de la adenda D-28: INDECIDIBLE si falla la calibración de d′, sólo la cola de mejora en esa
 calibración, la lectura del caso sellada como el brazo a mitad de camino, el comparador apagado con --calibracion
-sellada, y los tres detalles numéricos.»
+sellada, y los tres detalles numéricos.
 
 1. **Si d da MEJORA y la calibración de d′ falla, el estrato queda INDECIDIBLE**, no NEUTRO. Como en D-27, un estrato
    cuya calibración falla no decide, y aquí d′ es condición necesaria del MEJORA: no se sabe si lo hay. Con eso la
@@ -95,8 +95,8 @@ sellada, y los tres detalles numéricos.»
 
 ### 5.3 Semilla y repeticiones de la calibración de d′: sellado antes del tag (D-32)
 
-Respuesta textual de Nicolás (D-32, 2026-10-21): «Sí: sube las repeticiones de la calibración de d′ (por ejemplo a
-1.000) y sella esa semilla y ese número antes del tag, para que una sola semilla no decida V2 VIIRS 750.»
+Decisión de Nicolás (D-32, 2026-10-21): subir las repeticiones de la calibración de d′ (por ejemplo a
+1.000) y sellar esa semilla y ese número antes del tag, para que una sola semilla no decida V2 VIIRS 750.
 
 **Sellado antes del tag**: la calibración de d′ corre con **1.000 repeticiones** (`N_CALIB_DPRIMA` en `evaluar_d25.py`)
 y la **semilla 160** (`SEMILLA_CALIB_DPRIMA`, que es `SEMILLA + 3`, la misma de `b4258040c`). El tope sigue siendo el

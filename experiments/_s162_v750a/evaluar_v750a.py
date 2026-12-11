@@ -125,8 +125,8 @@ MIN_CASOS_LOCAL = (1020, 10)             # §4.1: 510 grillas de N con 2 cajas (
 PARES_S1 = (("P", "Pdef"), ("P", "O"), ("Pdef", "O"))   # §5, S-1: los brazos que comparten la detección del .m
 VOL_ROI = "PuyehueCordonCaulle"          # §7, control positivo de la ROI
 DIAS_MIN_SOMBRA = 28                     # §4.3: la sombra corre «al menos 4 semanas» (S174, VPR945-01, LECTURA LR2)
-NOCHES_MIN_SOMBRA = 14                   # S174 (VPR945-R2-01, LECTURA LR3): decisión de Nicolás, «14 noches» distintas
-# S174 (VPR945-R4, quinta vuelta, LECTURA LR3; decisión de Nicolás, frase literal «Ventana fija, una vuelta»): la
+NOCHES_MIN_SOMBRA = 14                   # S174 (VPR945-R2-01, LECTURA LR3): decisión de Nicolás, 14 noches distintas
+# S174 (VPR945-R4, quinta vuelta, LECTURA LR3; decisión de Nicolás: ventana fija): la
 # ventana de la sombra es fija, [inicio, inicio + 28 días), y se parte en 4 semanas fijas [inicio + 7k, inicio + 7(k+1)).
 SEMANAS_SOMBRA = 4
 SEMANA = datetime.timedelta(days=7)
@@ -135,7 +135,7 @@ NOCHES_MIN_SEMANA = 5                    # noches distintas con datos que pide c
 SEMANA_EXIGE_SIN_CAMBIO = False          # False: la exigencia por semana (y las 14) sólo en el conjunto y en los volcanes
                                          # cuya ROI difiere de B0; los que no cambiaron se imprimen y no deciden
                                          # ⚠️ S174 (R5-03, A113): «no deciden» rebajado; piden NOCHES_MIN_SIN_CAMBIO
-# S174 (VPR945-R5-03, sexta vuelta; decisión de Nicolás del 2026-11-06, «Sí, sexta vuelta»). POR QUÉ: lo que se decide
+# S174 (VPR945-R5-03, sexta vuelta; decisión de Nicolás del 2026-11-06). POR QUÉ: lo que se decide
 # es el detector de VIIRS 750 en los once volcanes, y con la exigencia sólo en el conjunto y en los dos cambiados la
 # sombra daba CUMPLE con datos de 2 de 11 (el verificador lo reprodujo). Cada volcán de ROI igual a B0 pide este número
 # de noches distintas dentro de la ventana; no se le pide el mínimo semanal (los del sur, nublados, dejarían la lectura en
@@ -501,7 +501,7 @@ def main(argv=None):
         # plataformas, con Suomi NPP) y el código del corte no corrió antes de su commit; una noche anterior procesada con
         # el código nuevo es un reproceso, no sombra. La ventana es una sola para la lectura, el reloj y las noches.
         ventana_desde = max(INICIO_SOMBRA, fecha_corte)
-        # S174 (VPR945-R4, LECTURA LR3; Nicolás: «Ventana fija, una vuelta»). POR QUÉ: en cuatro rondas el reloj de 28
+        # S174 (VPR945-R4, LECTURA LR3; decisión de Nicolás: ventana fija). POR QUÉ: en cuatro rondas el reloj de 28
         # días y el reparto de noches se anclaron a la primera y la última pasada leída, y una pasada suelta en una punta
         # (o con fecha futura) los movía; cada parche cerró una variante y abrió otra. La ventana se fija antes de mirar
         # los datos: fin = inicio + 28 días (sin incluir), y sólo se lee hasta min(fin, ahora). Lo posterior no entra a
@@ -852,7 +852,7 @@ def main(argv=None):
         # sobre las pasadas observadas que esta lectura lee (no sobre las de otra ROI, las de antes del corte o de la
         # ventana, las SIN DATO ni las no observadas).
         # S174 (VPR945-R2-01 y R2-03, LECTURA LR3). POR QUÉ: el lapso entre la primera y la última pasada no es cobertura
-        # (3 noches con una suelta a 30 días daban COMPLETA); Nicolás pide además «14 noches» distintas con datos. Noche
+        # (3 noches con una suelta a 30 días daban COMPLETA); la decisión de Nicolás exige además 14 noches distintas con datos. Noche
         # = fecha UTC de la pasada (hora_utc[:10]), la misma clave del bloque de P2 (noche UTC, volcán): las pasadas
         # nocturnas de VIIRS 750 sobre Chile caen de madrugada en UTC, así que una noche local es una sola fecha UTC
         # mientras ninguna pasada leída cruce las 00:00 UTC. S174 (VPR945-R3-05): eso no se escribe con una cifra que

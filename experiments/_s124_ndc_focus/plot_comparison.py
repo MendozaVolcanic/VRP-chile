@@ -1,15 +1,15 @@
 # -*- coding: utf-8 -*-
 """S124 — Gráfica comparativa NdC: MIROVA (3 sensores) vs réplica vs foco Nicanor.
 
-Pedido de Nicolás (2026-08-25): datos de NdC experimental desde junio, comparando
+Objetivo (2026-08-25): datos de NdC experimental desde junio, comparando
 MIROVA vs mirova_equivalent (réplica) vs experimental_ndc_focus, en gráficas.
 
 Tres paneles (uno por bucket de sensor: VIIRS375, VIIRS750, MODIS):
   - MIROVA: sus ALERTAS publicadas (estrellas rojas). Es TODO lo que MIROVA
     publica con magnitud — las noches RUTINA son VRP=0 por definición.
   - Réplica (mirova_equivalent): máximo nocturno de pc.vrp_mw con el MISMO filtro
-    del dashboard (summit + centroide dentro del inner de 5 km). Es lo que Nicolás
-    ve en la vista operacional.
+    del dashboard (summit + centroide dentro del inner de 5 km). Es lo que
+    muestra la vista operacional.
   - Foco Nicanor (experimental_ndc_focus, solo VIIRS375): máximo nocturno summit
     con centroide a <=1 km del cráter (-36.867210, -71.378241). El laboratorio.
 

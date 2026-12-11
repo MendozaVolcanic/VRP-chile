@@ -1,8 +1,8 @@
 # S90 — Auditoría VRP alto (11 Tier A) + fix tarjeta "última detección"
 
-**Fecha**: 2026-05-30. Disparador: Nicolás observó (a) tarjetas mostrando un valor
+**Fecha**: 2026-05-30. Disparador: se observó (a) tarjetas mostrando un valor
 de una pasada anterior y no la última, (b) valores extraños de cientos/miles de MW
-en el gráfico de PCC (892 MW el 4-may), (c) preguntó si MIROVA reporta algo en el
+en el gráfico de PCC (892 MW el 4-may), (c) quedó la pregunta de si MIROVA reporta algo en el
 "cluster 17" de Lastarria (~12 km).
 
 Scripts: `audit_high_vrp.py` (extremos VRP por volcán) + `cross_mirova.py` (cruce con
@@ -14,7 +14,7 @@ Los 11 Tier A tienen `record.vrp_mw` de cientos a 1660 MW, casi siempre
 `dist_class=far`, casi siempre MODIS. Es la **suma de todos los pixeles anómalos
 del grid 50×50 km** (incluye off-nadir sec³ A36, salares, nubes). NO es un VRP
 volcánico y **NO se grafica** — el dashboard usa `mirovaEqVrp` (= `pc.vrp_mw`,
-cluster, summit-gated). Confirmado: el 892 MW que vio Nicolás = `pc.vrp_mw` de PCC,
+cluster, summit-gated). Confirmado: el 892 MW observado = `pc.vrp_mw` de PCC,
 no la suma scene.
 
 ## Hallazgo 2 — los picos de cientos/miles de MW en PCC son artefactos de cirrus (A23/D9)
@@ -95,7 +95,7 @@ I-band sin VRP). NO es ceguera de ubicación; es conservadurismo en el piso sub-
 vía OCR no consumido) pero NO para recall en este snapshot. El lever real de recall es
 el piso sub-MW (NdC/Villarrica), no cargar más ground truth.
 
-## Re-auditoría data cruda NdC + Villarrica — S90 (pedido Nicolás)
+## Re-auditoría data cruda NdC + Villarrica — S90
 
 **Pregunta**: ¿hay algo que no estamos viendo? MIROVA tiene varias lecturas VIIRS375
 y casi ninguna MODIS en estos dos volcanes.
@@ -105,7 +105,7 @@ variantes de nombre): NdC 1885 filas, Villarrica 1906 — pero **~1836/1881 son 
 (NULO = MIROVA no vio nada)**. Alertas reales (VRP>0, no RUTINA/NULO): NdC **6**,
 Villarrica **11** — coinciden EXACTO con data/mirova/<vol>.json. No perdimos filas.
 
-**2. Observación de Nicolás confirmada y cuantificada.** Alertas reales por sensor:
+**2. Observación confirmada y cuantificada.** Alertas reales por sensor:
 - NdC: VIIRS375=4, VIIRS750=1, **MODIS=1**.
 - Villarrica: VIIRS375=10, **MODIS=1**.
 De ~585 pasadas MODIS que MIROVA procesó por volcán, solo 1 dio alerta. **Razón

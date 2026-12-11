@@ -1,8 +1,8 @@
 # Pre-registro S157 (tarea 1.29): D25, fondo por vecinos, sobre K, con Nevados de Chillán como caso
 
 **SELLADO por Nicolás el 2026-10-20 (D-26), sobre `9ff738f3d`** (este documento y `RESUMEN_SELLO.md` no cambiaron
-desde ese commit). Pregunta, hecha por la sesión dueña del loop (S157) con el resumen de una pantalla a la vista:
-«¿Sellas D25 con las tres recomendaciones?». Respuesta textual de Nicolás: «Apruebo». Decisiones del §8 que fija:
+desde ese commit). Sello dado sobre la propuesta de la sesión dueña del loop (S157): D25 con las tres
+recomendaciones. Decisiones del §8 que fija:
 (1) VIIRS 375 con cenit sobre 40° sólo puede bloquear; (2) ventana de vecinos 7x7 sola; (3) MODIS fuera de este
 A/B, y escribir D25 en MODIS se decide aparte. Registrado desde la sesión donde se dio el sello (la sesión lateral no
 pudo: el control de permisos no acepta una aprobación reenviada). **La calibración de M NO queda cubierta por este

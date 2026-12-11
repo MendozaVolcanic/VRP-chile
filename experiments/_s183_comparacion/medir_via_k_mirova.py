@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """S183: ¿la vía «código MIROVA» coincide con MIROVA mejor que K? Medida por noche-satélite, sensor por sensor.
 
-POR QUÉ. Nicolás (2026-11-13) quiere asegurarse de que la vía nueva es la más fiable. Las vigilancias de las guardias
+POR QUÉ. Objetivo (2026-11-13): comprobar que la vía nueva es la más fiable. Las vigilancias de las guardias
 (scripts/vigilancia_guardia_*.py) sólo buscan alertas protegidas que la vía calla y K publica; no dicen cuál de los dos
 detectores se parece más a MIROVA en conjunto. Esto lo mide con la misma vara para los dos: el etiquetado de
 scripts/banco_paridad.py (pos, neg_limpio, far_ref, sin_info) y el predicado del tablero ejecutado con node desde

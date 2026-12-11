@@ -23,7 +23,7 @@ Consecuencia para los verificadores: los auditores son Opus, así que los verifi
 
 ## Encargos extra preparados el 2026-11-08 (sin lanzar: uso semanal en 93 %, reinicio 2026-11-08 12:00 UTC)
 
-Pedido de Nicolás: «procede con todo en simultáneo si es posible». Se dejaron listos para lanzar después del reinicio,
+Encargo: lanzar todo en simultáneo si es posible. Se dejaron listos para lanzar después del reinicio,
 cada uno como subagente Fable con `effort: high` (el pedido sí llega, ver limitación 1 de `docs/AUDIT_S175.md`):
 
 | encargo | prompt (en `C:\Users\nmend\vrp-temporales\s175_audit\prompts\`) | sha256 (16) | carpeta | verificador después |

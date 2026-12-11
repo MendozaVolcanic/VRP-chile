@@ -1,4 +1,4 @@
-# S182 (Nicolás: «Probar la del cráter»). Lectura DESCRIPTIVA, post hoc, NO sellada: corre el analizador sellado de
+# S182 (decisión de Nicolás: probar la caja del cráter). Lectura DESCRIPTIVA, post hoc, NO sellada: corre el analizador sellado de
 # V750-B sin modificar su archivo, cambiando en memoria sólo caja_de() para que el brazo B4 sea «B4c»: crater (B2) en
 # Cordón Caulle, sens (B1) en Tupungatito y def (B0) en los otros nueve. Los demás brazos quedan igual, así que la
 # salida trae B4c en la fila «B4» y B2 / B1 / B0 sellados al lado para comparar. Mismos artefactos y argumentos que la

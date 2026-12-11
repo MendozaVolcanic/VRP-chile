@@ -26,7 +26,7 @@ Base de medición: 752d348bc67190e53b610989877e2405d238a1bc.
 - 252c El «hecho» que corrige #950 (records MODIS ene-jun 2026 con processed_utc de 2026-10) hay que medirlo en data/ de 752d348bc, no creerlo desde CLAUDE.md.
 - 252d #950 podría no estar en 752d348bc, y la corrección sólo existir en la rama de la sesión top.
 
-## 254: «Sí, arréglalos» (falsos verdes de cenit) no está en main; SIN SUSTRATO se publica como OK
+## 254: el arreglo aprobado de los falsos verdes de cenit no está en main; SIN SUSTRATO se publica como OK
 
 - 254a `git merge-base --is-ancestor dd17fd97d 752d348bc` devuelve distinto de lo que el auditor entendió (códigos de salida: 0 ancestro, 1 no, 128 commit inexistente). Un 128 por sha mal escrito se leería como «no está».
 - 254b dd17fd97d podría ser un commit de otra decisión, no la que contiene el arreglo; la decisión podría haberse implementado con otro sha (squash, cherry-pick con contenido equivalente). `git cherry`/ancestro miente con squash (A96): hay que verificar por contenido.

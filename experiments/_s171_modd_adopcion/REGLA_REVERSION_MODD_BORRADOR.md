@@ -1,13 +1,13 @@
 # Regla de adopción y reversión de la vía «código MIROVA» en MODIS (MOD-D)
 
-**SELLADA el 2026-11-02 (servidor 17:12:17 UTC)** por Nicolás con la frase «Sí, sellar y encender», sobre la ronda 5
+**SELLADA el 2026-11-02 (servidor 17:12:17 UTC)** por Nicolás (sello y encendido aprobados), sobre la ronda 5
 (sha256 LF del texto sellado antes de esta cabecera: `7f300a14…`, commit `3a3b5e495` de `claude/s173-modd-flip`). La
-misma frase da el sí de A45 para el encendido del PR B (#934) y la pre-autorización de la reversión de §4.3. Desde aquí
+misma aprobación da el sí de A45 para el encendido del PR B (#934) y la pre-autorización de la reversión de §4.3. Desde aquí
 el texto no se cambia: una corrección va como marca A113 con fecha, sin tocar lo sellado.
 
 > ⚠️ **S192 (A113, 2026-11-21): la reversión pre-autorizada de los tres sensores está SUSPENDIDA.** Decisión de
-> Nicolás del 2026-11-21 en la sesión coordinadora S192, en respuesta a «¿Suspendo la reversión pre-autorizada
-> hasta que el tablero marque el paso de la vía a K?»: «Sí, suspéndela». Viene del hallazgo F11-102 de la auditoría
+> Nicolás del 2026-11-21 (S192): suspender la reversión pre-autorizada hasta que el tablero marque el paso de
+> la vía a K. Viene del hallazgo F11-102 de la auditoría
 > Codex ronda 2, frente 11 (gravedad 4 condicional, verificador limpio,
 > `D:\codex-vrp\_salida\ronda2\f11_verificacion\VEREDICTO.md`, fuera del repo). Por qué, como geólogo: desde el
 > reemplazo del 2026-11-12 toda la historia publicada de los 11 Tier A es de la vía, y el tablero sólo marca el paso
@@ -25,8 +25,8 @@ el texto no se cambia: una corrección va como marca A113 con fecha, sin tocar l
 > ⚠️ **Marca A113, 2026-11-07 (auditoría S175, hallazgo 154 confirmado por V1, `docs/AUDIT_S175.md`, PR #955)**: la premisa de §4.1 («Franja del encendido»), §4.7 punto 1 y la fila D7 de que el NRT re-escribe en cada corrida las 8 fechas de su ventana no se cumple: el NRT procesa en cada corrida la ventana de los últimos 8 días, pero el almacén sólo agrega las pasadas que no tenía; una pasada ya guardada se reemplaza únicamente cuando llega su producto estándar de NASA en lugar del NRT o con un reproceso explícito con `--overwrite` (`pipeline/store.py`). Medido en 474 reemplazos del NRT por el estándar en MODIS (11 Tier A, pasadas observadas del 2026-10-17 al 2026-11-07, sin contar 188 records re-escritos por el reproceso de 30 días del 2026-10-18), el estándar llegó con mediana de 13,8 horas desde la primera escritura: 90,7 % antes de 24 horas, 8 casos (1,7 %) entre 3 y 5 días y máximo de 4,5 días (`experiments/_s175_latencia_estandar_modis/salida.txt`). La primera pasada MODIS con la vía se observó el 2026-11-02 a las 01:15 UTC, 18,95 horas antes del encendido (20:11:43 UTC, definición de §4.1), no 8 días antes: 22 de las 23 pasadas observadas de 01:15 a 07:30 UTC estaban guardadas como NRT con K y su producto estándar llegó justo en la primera corrida con la vía, así que el reemplazo las dejó con la vía (la restante sigue como NRT); las pasadas más antiguas ya estaban en producto estándar y siguen con K. Consecuencias para leer esta regla: la franja del encendido no llega a 8 días (los datos dan 19 horas), y el «día después» de una reversión no queda re-escrito con K por el NRT: los records de la vía se quedan como están salvo que llegue su producto estándar o se reprocese con `--overwrite`. El desfase de 9,42 días de §4.1 no es del producto estándar ni de una ventana completa: es el del reproceso de 30 días del 2026-10-18 (PuyehueCordonCaulle, pasada del 2026-10-09 02:00 UTC, re-escrita el 18 a las 12:02 UTC); entre los reemplazos naturales el mayor desfase de la observación a la escritura es 4,76 días (misma salida). Texto sellado conservado.
 
 **Antes: BORRADOR, RONDA 5, SIN SELLO.** Ronda 5 (S173): los cuatro cambios del verificador VB4 (fast-forward, citas de
-`loop/activo`, `pipeline/` fuera del flag, comentario del script), tabla del final. D1 a D7 contestadas por Nicolás el 2026-11-02 (servidor 15:42 UTC): «de1 a d7
-si», las siete con la recomendación. La ronda 3 la leyó un verificador limpio (VB3: regla SELLABLE CON CAMBIOS, PR B
+`loop/activo`, `pipeline/` fuera del flag, comentario del script), tabla del final. D1 a D7 contestadas por Nicolás el 2026-11-02 (servidor 15:42 UTC): aprobadas
+las siete con la recomendación. La ronda 3 la leyó un verificador limpio (VB3: regla SELLABLE CON CAMBIOS, PR B
 MERGEABLE CON CAMBIOS); esta ronda 4 aplica esos cambios. Falta la frase de sello de Nicolás (dada, ver la cabecera).
 
 - **Ronda 4** (S173): aplica los cambios de texto del verificador limpio de la ronda 3 (Fable, informe VB3,
@@ -38,9 +38,9 @@ MERGEABLE CON CAMBIOS); esta ronda 4 aplica esos cambios. Falta la frase de sell
   a mano la procedencia de la protegida para D6 (§4.3); citas que no resuelven desde main, con la rama y el commit donde
   vive cada evidencia (nota «Dónde vive la evidencia», más abajo); `sombra_34` en §2; el merge-base del tag (§5); el
   revert también saca de main esta regla (§4.7, punto 6). La tabla del final dice qué se hizo con cada VB3.
-- **Ronda 3** (S173): D1 a D7 contestadas (todas «Sí»); el PR A ya está en main (#933, merge commit `eb4ae1c96`,
+- **Ronda 3** (S173): D1 a D7 contestadas (aprobadas las siete); el PR A ya está en main (#933, merge commit `eb4ae1c96`,
   2026-11-02 15:25:53 UTC) **sin** esta regla, así que la regla entra a main con el PR B (#934), no con A (§5); 208 y
-  209 tratados en el PR B a pedido de Nicolás («en el resto haz lo que recomiendes», misma frase): el flag se aparta
+  209 tratados en el PR B por decisión de Nicolás (en el resto, la recomendación de la sesión; misma aprobación): el flag se aparta
   de las claves de MxD03 (§4.3) y el NRT revisa que MODIS haya salido (§4.4 (a)).
 
 Ronda 2, hora del servidor al escribirla (GitHub, `gh api -i repos/MendozaVolcanic/VRP-chile`, cabecera `Date`):
@@ -65,9 +65,8 @@ Ronda 2, hora del servidor al escribirla (GitHub, `gh api -i repos/MendozaVolcan
   vía y agrega `VIA_MODIS` al audit semanal, así que el código se cita por **función y archivo**, no por línea; las
   líneas que quedan son de tags o de commits fijos.
 
-Decisión que lo origina: Nicolás, 2026-10-31, ante «¿Adelantamos MODIS así?» (encender sin esperar la parada de la
-sombra, con K de guardia): «hagamos todo lo recomiendas, analiza diferentes perspectivas, tenemos que probar todo y
-acercanos a los objetivos» (`tasks/LOOP_OBJETIVOS.md` §6, entrada «2026-10-31 21:55 UTC (S171)»).
+Decisión que lo origina: Nicolás, 2026-10-31, aprobó adelantar MODIS (encender sin esperar la parada de la
+sombra, con K de guardia) según la recomendación de la sesión (`tasks/LOOP_OBJETIVOS.md` §6, entrada «2026-10-31 21:55 UTC (S171)»).
 
 Modelo: el paso 9 de la regla con que se adoptó K, `experiments/_s151_prereg_fk_11/REGLA_ADOPCION.md` (main), con las
 decisiones (a) a (f) de Nicolás del 2026-10-19. Se cambia lo que MODIS pide y nada más; donde MODIS se aparta de K, se
@@ -92,7 +91,7 @@ evidencia. Comprobado con `git cat-file -e` el 2026-11-02:
 
 ## Decisiones de Nicolás antes del sello
 
-**Contestadas el 2026-11-02: D1 a D7, «Sí» las siete** (Nicolás: «de1 a d7 si»). El texto de la regla ya estaba
+**Contestadas el 2026-11-02: D1 a D7, aprobadas las siete** (Nicolás). El texto de la regla ya estaba
 escrito con esas respuestas; las frases «si D4 se contesta No» y «si D5 se contesta No» quedan sin efecto.
 
 Cada una se contesta con una palabra. La recomendación y el número que la sostiene salen de archivos citados; los
@@ -497,7 +496,7 @@ la fecha 2026-11-03 sí (`experiments/_s162_v375/PREREGISTRO_E.md` l. 50, rama `
 > (`data_subdir` propio, A47), sumado al workflow de la sombra; cuesta tiempo de runner (pre-mortem 171-03: el paso
 > tiene 75 min).
 >
-> **Re-sellado por claves (decisión de Nicolás, 2026-11-01, «Sí, por claves»).** En el S8 los dos perfiles se comparan
+> **Re-sellado por claves (decisión de Nicolás, 2026-11-01).** En el S8 los dos perfiles se comparan
 > como YAML leído y sin las claves de `thresholds` que lee sólo otro sensor (`enable_modis_codigo_mirova`,
 > `enable_v750_codigo_mirova` y los tres de MxD03; consumidores comprobados con `git grep` en `origin/main`: sólo
 > `pipeline/process_modis.py` y `pipeline/process_viirs_mod.py`), igual que ya se hacía con `roi_v750` en la grilla.

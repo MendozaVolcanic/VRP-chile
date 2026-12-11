@@ -1,6 +1,6 @@
 # S197: caja sensible de MODIS centrada en el cráter o en la grilla (pre-registro, escrito antes de correr)
 
-Pedido de Nicolás (2026-11-23, respuesta a «¿acepto la pérdida de Chaitén 19-nov?»): «Medir la caja primero». Origen:
+Decisión de Nicolás del 2026-11-23, sobre la pérdida de Chaitén del 19-nov: medir la caja primero. Origen:
 issue #1106 y `experiments/_s197_1106/INFORME.md` (PR #1107): en Chaitén MODIS 2026-11-19 02:30 la celda tibia que
 parece haber alertado MIROVA queda una columna fuera de la caja sensible, que en MODIS está centrada en la grilla y no
 en el cráter.

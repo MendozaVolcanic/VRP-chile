@@ -242,7 +242,7 @@ son RUTINA), contra 343 de 378 sobre escena entera. Sus números se citan, no se
 **Defensa.** MARCA «escena incompleta». El filtro lo decide s190_fp: con esta firma costaría 3 a 5 protegidas y una
 noche (Isluga 2026-06-10, tabla).
 
-### 10. Enmascaramiento: calor en la cumbre y calor lejos en la misma pasada (pedido de Nicolás)
+### 10. Enmascaramiento: calor en la cumbre y calor lejos en la misma pasada
 
 **Fenómeno.** MIROVA publica un solo número por pasada, la suma del VRP de todos los píxeles alertados de la grilla
 (D32), y la réplica hace lo mismo a propósito. Si en la misma pasada hay un foco lejano (un incendio, un campo

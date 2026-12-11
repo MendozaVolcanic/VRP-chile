@@ -38,10 +38,10 @@ verificador no enuncia (VPR939-02), y la omisión de que producción sí lee el 
 | CI | `gh pr checks 939` | `pytest pass 7m22s` (run 41701990810) |
 | Tag defensivo | `git rev-parse pre-s173-roi-v750-b4^{commit}` y `ls-remote` | `82b55de0d` local y remoto (tag anotado `e678be2ab` → `82b55de0d`) = `merge-base origin/main HEAD` |
 | Cita del `.m` l. 120 a 125 | `sed -n 118,126p` con numeración | la cita es verbatim; el texto citado ocupa las l. 120 a 123, el párrafo sigue hasta la 125 (la frase sobre excluir volcanes vecinos, no citada); el bloque de BOX parte en la l. 105 como dice el doc |
-| Regla de congelamiento | `git show origin/loop/activo:docs/.../2026-10-24-programa-replica-por-sensor.md`, l. 440 a 475 | §12.6 parte en la l. 452; «Sí, congelar» en la l. 454; la excepción «la ROI que elija V750-B en `pipeline/grillas_mirova.yaml` (clave `roi_v750`)» en las l. 460 a 461; «l. 458» cae en el «Por qué» de la misma sección |
+| Regla de congelamiento | `git show origin/loop/activo:docs/.../2026-10-24-programa-replica-por-sensor.md`, l. 440 a 475 | §12.6 parte en la l. 452; la aprobación del congelamiento en la l. 454; la excepción «la ROI que elija V750-B en `pipeline/grillas_mirova.yaml` (clave `roi_v750`)» en las l. 460 a 461; «l. 458» cae en el «Por qué» de la misma sección |
 | Lectura de V750-B | `git show` de `veredicto_v750b.txt`, `INFORME_VERIFICADOR.md`, `manifiesto.json` en `origin/claude/s162-viirs750-2-918174` (commits `70c5b2808`, `1c10db660`, `d7d15b450`, los tres en el remoto) | compuerta ABIERTA; 1 SIN DATO (Láscar 2026-08-25, negativo limpio) sobre 5.867; controles en verde; P1 = 0 en B1, B2, B3 y B4 en las tres ventanas y los tres canales; ningún GANA; B4 SIN SUSTRATO neto -1; control positivo: B0 pierde 11 de 11 protegidas de Cordón Caulle y B1 publica las 11; verificador: A1, A2, A3, A5, A6 CONFIRMADA, A4 CONFIRMADA EN PARTE (B3 elegible y PIERDE, la regla lo excluye bien); VV750B-01 a 07, los siete de gravedad 1 |
 | Orden del §6.3 | `PREREGISTRO_V750B.md` l. 124 a 146 | «B4, B2, B5, B1, B3»; con B3 fuera por PIERDE quedan `[B4, B2, B1]` → B4; el §6.5 exige documentar que B2 o B4 es fidelidad al `.m`, que es el §3 del doc de adopción |
-| Frase de Nicolás | bitácora `tasks/LOOP_OBJETIVOS.md` §6 en `loop/activo`, entradas 18:55 y 18:56 UTC del 2026-11-03 | «Sí, confirmo B4» relayada; «El merge a main pide frase aparte» |
+| Decisión de Nicolás | bitácora `tasks/LOOP_OBJETIVOS.md` §6 en `loop/activo`, entradas 18:55 y 18:56 UTC del 2026-11-03 | B4 confirmada; el merge a main pide una aprobación aparte |
 | Régimen en los records | `pipeline/store.py:89-93` y `mirova_v750_codigo.py:708` | cada record lleva `regimen.{perfil, codigo_sha}` y `diag_codigo_mirova.roi`: el lector puede separar B0 de B4 |
 | Estado de la sombra | `gh run list` de `sombra-codigo-mirova.yml`, `gh api contents` de `data/sombra_codigo_mirova` | últimos runs 10-30, 10-31, 11-01 y 11-02 23:00 UTC, todos `success`; `data/sombra_codigo_mirova/` no existe en `main` (404); el yml dice que hasta el 2026-11-03 cada job sale sin ventana; a las 19:29 UTC de hoy el cron de las 15:00 no había corrido |
 
@@ -106,8 +106,8 @@ como los resume el PR.
 
 ## 4. Lo que no verifiqué
 
-- La frase «Sí, confirmo B4» de Nicolás: sólo la vi relayada en la bitácora de `loop/activo` (18:56 UTC) y en el
-  doc; no tengo el chat.
+- La confirmación de B4 por Nicolás: sólo la vi registrada en la bitácora de `loop/activo` (18:56 UTC) y en el
+  doc; no tengo la fuente original.
 - Que los runs 41615021658 y 41693265163 hayan ejecutado el código sellado: lo tomo del informe del verificador de
   la lectura (A1 y A6), no lo rehíce.
 - El origen físico del «4,6 a 10,5 km» de Cordón Caulle (censo S159, `origin/s159-pruebas`): no lo re-medí.

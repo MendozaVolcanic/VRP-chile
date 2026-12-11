@@ -1,7 +1,7 @@
 """S100 — Auditoria A/B ampliada del fix de magnitud Test 1 (baseline vs ctxpeak)
 sobre LOS 11 Tier A (no solo los 3 del A/B S99).
 
-Generaliza experiments/_s99_audit/ab_test1_audit.py: pregunta de Nicolas S100 — el
+Generaliza experiments/_s99_audit/ab_test1_audit.py: pregunta de S100: el
 flag enable_test1_contextual_* se aplica a todos los Tier A, asi que la adopcion
 debe validarse contra toda la base. Match ALERTA MIROVA (CONS+OCR latest) → nuestro
 record por Fecha_Satelite_UTC (+-15 min) + familia de sensor. Ratio = pc.vrp_mw /

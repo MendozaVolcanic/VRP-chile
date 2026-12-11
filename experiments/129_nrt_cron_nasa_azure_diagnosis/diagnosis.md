@@ -65,7 +65,7 @@
 WAF/rate-limiter (probablemente Akamai o similar) que mira "POSTs a
 `/api/users/find_or_create_token` por bloque /16 origen por minuto" y al
 superar un umbral mete a ese bloque en greylist temporal (drop silencioso).
-Como Nicolás hace 5 crons al día y comparte IP pool con miles de otros CI
+Como el workflow hace 5 crons al día y comparte IP pool con miles de otros CI
 jobs, el bloque /16 está crónicamente en greylist desde el punto de vista
 del cron VRP.
 
@@ -331,7 +331,7 @@ del PC, y el token no resuelve.
 - Pierde la matriz por volcán (paralelización GH Actions).
 - 45 volcanes serialmente desde el PC local: ~50-90 min por cron.
 - Git auth desde el PC local con token PAT que hay que rotar también.
-- Si Nicolás está trabajando, el cron compite por CPU/red.
+- Si el PC está en uso, el cron compite por CPU/red.
 
 **Cuándo escalar a esto**: si todo lo anterior falla y querés algo bare-bones
 que solo funciona el 80% del tiempo. No es la mejor opción.
@@ -361,8 +361,8 @@ que solo funciona el 80% del tiempo. No es la mejor opción.
    y no endpoint-específico.
 3. **Si la hipótesis token cae**: self-hosted runner local (opción 1). Costo
    1-2 h setup, $0 monetario.
-4. **Solo si Nicolás explícitamente quiere uptime 24/7 sin depender de su
-   PC**: VPS Hetzner $5/mes (opción 2).
+4. **Solo si se necesita uptime 24/7 sin depender del
+   PC local**: VPS Hetzner $5/mes (opción 2).
 
 ---
 

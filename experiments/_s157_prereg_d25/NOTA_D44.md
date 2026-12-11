@@ -1,9 +1,9 @@
 # D-44: lectura de la cuarta adenda y controles antes del tag de lectura de D25
 
 **Decidida por Nicolás el 2026-10-22**, antes del tag de lectura y sin haber abierto V1, V2a, V2b ni el brazo del 17
-al 19 de octubre. Respuesta textual, registrada por la sesión dueña del loop: «Sí a D-44: un PIERDE calibrado manda
-(NO CUMPLE), acepto que P2 no decida con 4 noches o menos, y corre antes del tag los placebos (a), (b) y simétrico
-sobre producción, con verificador.»
+al 19 de octubre. Decisión registrada por la sesión dueña del loop: un PIERDE calibrado manda
+(NO CUMPLE), P2 no decide con 4 noches o menos, y antes del tag corren los placebos (a), (b) y simétrico
+sobre producción, con verificador.
 
 1. **`ADENDA_CALIBRACION_P2.md` §2.5 se lee así**: si P2 queda INDECIDIBLE en un sensor y da PIERDE calibrado en el
    otro, la ventana da **NO CUMPLE** (el PIERDE se mira antes que el INDECIDIBLE en `global_ventana`, como manda

@@ -8,7 +8,7 @@ Magnitudes comparadas contra `VRP_MW` de MIROVA:
 - **Núcleo F5'** = `mirovaEqVrpCore`/`f5CoreMagnitude` replicado verbatim de `frontend/index.html` (R_core=0.75 km, BT_ext=295 K). SOLO se aplica a VIIRS375; en MODIS/VIIRS750 el núcleo = cluster por diseño.
 - `ratio = VRP_nuestro / VRP_MIROVA`. 1.0 = calibración perfecta. Banda tolerable [0.5, 2.0].
 
-## 1. Resultado POR SENSOR (lo que pidió Nicolás)
+## 1. Resultado POR SENSOR
 
 | Sensor | n | Cluster mediana | Cluster en banda % | Núcleo mediana | Núcleo en banda % |
 |---|---:|---:|---:|---:|---:|

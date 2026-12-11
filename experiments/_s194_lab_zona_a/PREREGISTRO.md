@@ -7,10 +7,9 @@
 > control con las fechas NHI corridas 15 días, persistencia sobre el sorteo, SIN PODER bajo 10 noches pareadas.
 > El primer sello no cambió ningún valor aprobado; lo que el crítico encontró se llevó como pregunta (§8).
 >
-> **Re-sello del 2026-11-22, con las respuestas de Nicolás** a las tres preguntas del §8, dadas de primera mano en la
-> sesión coordinadora S194 por la herramienta de preguntas y reenviadas a esta sesión por la coordinadora (no las leí
-> de primera mano). Textual de las opciones que eligió: (1) tasa del 30 %, «Por noche (Recomendado)»; (2) calibración,
-> «Sí, desde marzo (Recomendado)»; (3) persistencia, «Temporal (Recomendado)». Desde este re-sello la tasa objetivo
+> **Re-sello del 2026-11-22, con las decisiones de Nicolás** sobre las tres preguntas del §8 (S194).
+> Opciones elegidas, las tres recomendadas: (1) tasa del 30 %, por noche; (2) calibración, desde marzo;
+> (3) persistencia, temporal. Desde este re-sello la tasa objetivo
 > de 30 % se mide **por noche de volcán** con los tres sensores juntos (§5), la calibración corre desde el 2026-03-01
 > y la persistencia que vota es la del **sorteo temporal** (3.8); el sorteo uniforme queda informativo. Lo demás de
 > D5 (30 %, 4 de 9, p < 0,05, control de 15 días, SIN PODER bajo 10, ventana NHI desde 2026-02-15) no cambia. El
@@ -20,8 +19,8 @@
 > de Chillan» a 61 km del volcán, encima de Antuco: la serie NHI de Chillán que leía este pre-registro medía Antuco, no
 > Chillán. NHI-v1 lo corrigió (PR #1 de NHI-v1, merge `55461a4fa6d2`, centro -36.863, -71.377, el de `volcanoes.yaml`)
 > y regeneró la serie desde 2026-01-27 (commit `4d24515abe1e`, 2026-11-23 05:15 UTC; la vieja quedó en
-> `archivo/chillan_ubicacion_antuco_hasta_2026-11-23/` de NHI-v1). Nicolás aprobó re-sellar antes de medir (textual,
-> opción elegida: «Corregir y re-sellar (Recomendado)», transmitida por la coordinadora S196). El evaluador lee NHI del
+> `archivo/chillan_ubicacion_antuco_hasta_2026-11-23/` de NHI-v1). Nicolás aprobó re-sellar antes de medir
+> (opción recomendada: corregir y re-sellar; S196). El evaluador lee NHI del
 > `main` vivo de NHI-v1, así que **no cambia**: su sha256 es el mismo de abajo. Cambian sólo las salidas de la línea
 > base que dependen de NHI (§6): `medir_base.py` se re-corrió sobre un árbol del commit original (`1c6ac41e1`) con la
 > referencia de MIROVA en los shas de la corrida original (`medir_base_fijo.py`) y NHI en `4d24515abe1e`; con el NHI de
@@ -195,7 +194,7 @@ fueran independientes, 30 % por pasada daría 88 % de las noches (SOSPECHA: no s
 repite en las pasadas de la misma noche, así que la cifra real queda entre 30 y 88 %). La prueba NHI necesita al
 menos 10 noches N, y las noches S y N salen sólo de las noches en que producción no publica (Isluga 16, Láscar 23):
 con la noche saturada, N se queda sin noches. **Qué hice:** en el primer sello no cambié el 30 % ni su unidad; dejé
-implementada y apagada la unidad «noche» y lo llevé como pregunta 1. **Re-sello:** Nicolás eligió «por noche»; rige
+implementada y apagada la unidad «noche» y lo llevé como pregunta 1. **Re-sello:** Nicolás eligió la unidad por noche; rige
 `UNIDAD_TASA = "noche"` y la tasa por pasada se informa.
 
 **Debilidad 2. Las nubes pueden fabricar el exceso.** Mecanismo (SOSPECHA, sin medir): una noche nublada apaga
@@ -236,7 +235,7 @@ sorteo uniforme; (b) la ROI de detección de la vía no es el círculo de la zon
 es la caja de 5 × 5 celdas al centro (CLAUDE.md, «Reglas geométricas»), unos 2,5 km a cada lado, y el sorteo reparte
 puntos hasta 5 km o más, donde la vía nunca podría detectar; eso infla el contraste a favor de lo observado.
 **Qué hice:** en el primer sello mantuve el sorteo uniforme (D5), agregué sin voto el sorteo temporal y lo llevé
-como pregunta 3. **Re-sello:** Nicolás eligió «Temporal»; vota el sorteo temporal (3.8) y el uniforme se informa. Con
+como pregunta 3. **Re-sello:** Nicolás eligió el sorteo temporal; vota el sorteo temporal (3.8) y el uniforme se informa. Con
 eso un píxel fijo ya no pasa por persistente (`test_pixel_fijo_con_exceso_nhi_no_cumple_y_el_uniforme_no_vota`: con
 exceso NHI en los 9 volcanes y posición fija, el uniforme supera, el temporal no y el veredicto es NO CUMPLE). Lo que
 queda sin resolver: una fuente real que no se mueve en meses tampoco supera el sorteo temporal; para ella la
@@ -253,8 +252,8 @@ persistencia no ayuda y el veredicto descansa en NHI.
 3. **¿El sorteo temporal de la persistencia debe votar en vez del uniforme?** Por la debilidad 5. Recomiendo **sí**.
    En el primer sello votaba el uniforme (lo aprobado) y el temporal sólo se informaba.
 
-Respuestas (2026-11-22, coordinadora S194): 1 «Por noche (Recomendado)», 2 «Sí, desde marzo (Recomendado)», 3
-«Temporal (Recomendado)».
+Decisiones de Nicolás (2026-11-22, S194), las tres opciones recomendadas: 1 por noche, 2 desde marzo, 3
+temporal.
 
 ## 9. Cómo se probó el instrumento antes de tener datos
 

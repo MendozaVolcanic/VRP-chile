@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """S162 V750-B, adenda 2: diagnóstico de la regla de posición del record (radiante, cercano y pico). NO DECIDE V750-B.
 
-POR QUÉ. Nicolás (2026-10-27, programa §7): «no fijes la regla todavía; mídela como brazo (radiante, cercano y pico)
-en los A/B de cada sensor contra lo que publica MIROVA». En VIIRS 750 la regla decide en una sola escena: un píxel
+POR QUÉ. Decisión de Nicolás del 2026-10-27 (programa §7): no fijar la regla todavía y medirla como brazo (radiante,
+cercano y pico) en los A/B de cada sensor contra lo que publica MIROVA. En VIIRS 750 la regla decide en una sola escena: un píxel
 débil cerca del cráter y una fuente más radiante lejos (otro foco, borde de nube, incendio). El analizador sellado
 ubica el record en el centroide del cúmulo 8-conexo del alertado más radiante; si ese cúmulo cae fuera del radio
 interior, el record es `far` y el tablero calla. Con «cercano» el mismo record queda `summit` y el tablero publica la

@@ -543,7 +543,7 @@ diff --git a/docs/MISSION.md b/docs/MISSION.md
 +   §2). Una pasada de VIIRS 375 cuyas alertas del scraper tienen todas **0,05 MW o menos** (sin ninguna otra
 +   alerta por encima de eso a menos de 120 s, así que una protegida nunca se toca) no es «Muy Bajo»:
 +   cuenta como pasada en que MIROVA no vio nada, y si la noche no tiene otra alerta es negativo limpio
-+   (regla 3). Las protegidas no cambian. Como Nicolás pidió probar todas las opciones, cada evaluación
++   (regla 3). Las protegidas no cambian. Por decisión de Nicolás se prueban todas las opciones: cada evaluación
 +   informa además SE (estrato aparte), la regla original y la variante con 0,05 exacto como alerta
 +   (umbral 0,04), y dice si algún veredicto cambia. Un pre-registro sellado antes de D-9 decide con la
 +   regla que tenía e informa las otras. Función única: `scripts/clase_mirova.py::aplicar_regla_minimas`.
@@ -689,7 +689,7 @@ diff --git a/CLAUDE.md b/CLAUDE.md
 +  la réplica»): en la réplica el recall se mide **contra MIROVA** y en las dos direcciones, porque
 +  callar donde MIROVA calla también es parte de la réplica. Ninguna alerta protegida (alerta de
 +  MIROVA de 1 MW o más) se puede perder; bajo 1 MW, una alerta perdida y una publicación de más pesan
-+  igual. Nicolás decidió «de Bajo para arriba»; el corte de 1 MW lo puso la tarea 0.2 (PR #780) y lo
++  igual. Nicolás decidió proteger las alertas de Bajo para arriba; el corte de 1 MW lo puso la tarea 0.2 (PR #780) y lo
 +  sostiene el banner de MIROVA, no el paper. Por defecto rige la lectura A (alertas del scraper de
 +  1 MW o más, 439 pasadas); la lectura B (toda pasada de 1 MW o más a cualquier distancia, 992) es la
 +  decisión pendiente D-4 (issue #782), y el loop evalúa con las dos
@@ -802,8 +802,8 @@ diff --git a/docs/MISSION.md b/docs/MISSION.md
 +una falsa alarma que le enseña a desconfiar. Las dos fallas cuestan, pero no igual en todo el rango de
 +energía: arriba de 1 MW perder una alerta no tiene compensación posible.
 +
-+1. **En la réplica no se acepta ningún cambio que pierda una alerta protegida.** Nicolás lo dijo como
-+   «una alerta que MIROVA clasifique de Bajo para arriba»; el corte de 1 MW es la operacionalización
++1. **En la réplica no se acepta ningún cambio que pierda una alerta protegida.** La decisión de Nicolás
++   protege toda alerta que MIROVA clasifique de Bajo para arriba; el corte de 1 MW es la operacionalización
 +   hecha en la tarea 0.2 (PR #780), sostenida por el banner de MIROVA de hoy (ningún VERY LOW llega a
 +   1 MW, ningún LOW queda bajo 1 MW) y **no por el paper**, cuya figura 11 se contradice con su pie.
 +   **Lectura A, la de por defecto**: una pasada de la referencia es **alerta protegida** si es alerta
@@ -862,7 +862,7 @@ commit 5ed619261dabfce1c5b7b6ffb855892033f2f9cf
 diff --git a/CLAUDE.md b/CLAUDE.md
 @@ -1483,6 +1483,28 @@ para cross-linking con conceptos volcanológicos pero NO contiene los PDFs.
 +- **A119. Antes de usar los CSV de la referencia de MIROVA, mirar desde cuándo sirve cada canal: la
-+  base no tiene la misma calidad todo el año, y el defecto es NUESTRO, no de MIROVA** (S149, regla de
++  base no tiene la misma calidad todo el año, y el defecto es NUESTRO, no de MIROVA** (S149, decisión de
 +  Nicolás). La tabla `latest.php` arrancó incompleta y el OCR de las imágenes estuvo inestable primero y
 +  mal calibrado después. Un análisis que cruza uno de esos tramos sin saberlo no da error: da un número
 +  plausible y equivocado. Ya estaba medido en S139 (`docs/audit_s139/MAPA_BASES_MIROVA_V1.md` §2) y en
@@ -958,7 +958,7 @@ diff --git a/CLAUDE.md b/CLAUDE.md
 +    Instrumento: `experiments/_s147_residual/estructura_del_residual.py`.
 +
 +- **A115. Si un criterio necesita un umbral, se le pregunta a la referencia antes de inventarlo: el
-+  objetivo del proyecto ordena la decisión** (S147, error propio que corrigió Nicolás; regla general).
++  objetivo del proyecto ordena la decisión** (S147, error propio corregido; regla general).
 +  Agregué al evaluador un criterio de posición del cúmulo (C7) con un umbral inventado, cero cúmulos
 +  movidos más de 500 m, y se lo llevé a Nicolás como una decisión de gusto: «cuánto movimiento
 +  toleras». Tenía la referencia de MIROVA congelada en el mismo directorio. Medido contra ella, el

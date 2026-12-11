@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """S139: ¿por qué apagar keep_peak baja la razón de magnitud 0,708 -> 0,692 en el A/B de S135?
 
-POR QUÉ. Nicolás pregunta si la caída es un cambio real de magnitud (algo que hacemos mal) o sólo un
-cambio de QUÉ pasadas entran al cálculo. El criterio 3 de S135 es la mediana de razones por pasada
+POR QUÉ. Pregunta: ¿la caída es un cambio real de magnitud (algo que hacemos mal) o sólo un
+cambio de QUÉ pasadas entran al cálculo? El criterio 3 de S135 es la mediana de razones por pasada
 publicada en el cráter con fila MIROVA a menos de 20 min. Si el brazo B publica otro conjunto de
 pasadas, la mediana se mueve aunque ninguna magnitud cambie.
 

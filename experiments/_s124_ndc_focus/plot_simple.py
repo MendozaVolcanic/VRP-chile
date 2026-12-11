@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""S124 — Figura SIMPLE para Nicolás: qué mostró MIROVA vs qué detectamos nosotros.
+"""S124 — Figura SIMPLE: qué mostró MIROVA vs qué detectamos nosotros.
 
-Feedback de Nicolás sobre la figura anterior (3 paneles por sensor, escala log):
-"me cuesta entender los gráficos". Esta versión responde dos preguntas, una por
+Reemplaza a la figura anterior (3 paneles por sensor, escala log), difícil de
+leer. Esta versión responde dos preguntas, una por
 panel, en el sensor donde está la historia (VIIRS 375 m — TODAS las alertas que
 MIROVA publicó en NdC desde junio son de ese sensor):
 
@@ -34,7 +34,7 @@ sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
 
 ROOT = Path(__file__).resolve().parents[2]
 NIC = (-36.867210, -71.378241)
-# Radio del foco: 500 m (pedido de Nicolás, S124). A 375 m de píxel VIIRS I,
+# Radio del foco: 500 m (decisión de Nicolás, S124). A 375 m de píxel VIIRS I,
 # 500 m son ~1,3 píxeles: es el círculo más ajustado que el sensor soporta sin
 # volverse un solo píxel. Medido antes de aplicarlo: bajar de 1 km a 500 m
 # cuesta 1 noche de la réplica y 0 del experimental, y las 3 alertas de MIROVA
@@ -136,8 +136,8 @@ for r in d["records"]:
     # sus 135 detecciones, 96 caían a 2-4 km del cráter (S124). Con el radio
     # igualado la única diferencia que queda entre las dos series es el umbral,
     # que es la variable del experimento.
-    # FEEDBACK NICOLAS (S125): "¿la replica mostro esos valores sin necesidad del
-    # radio, o esos datos fueron filtrados?" — SI estan filtrados, y hay que
+    # S125, pregunta: ¿la replica muestra esos valores sin el radio, o esos
+    # datos estan filtrados? SI estan filtrados, y hay que
     # decirlo. `replica_sin_radio` es lo que el dashboard publica de verdad un dia
     # normal (solo el gate `distance_class == summit`, sin recorte al crater).
     replica_sin_radio[f] = max(replica_sin_radio.get(f, 0), v)
@@ -148,7 +148,7 @@ for r in d["records"]:
     replica[f] = max(replica.get(f, 0), v)
 
 # ── Píxeles FRÍOS por noche (proxy PARCIAL de nube) ─────────────────────────
-# ⚠️ QUÉ MIDE ESTO REALMENTE (S124, a raíz de que Nicolás no reconocía las
+# ⚠️ QUÉ MIDE ESTO REALMENTE (S124, a raíz de que la serie no mostraba las
 # semanas de tormenta): `n_cloud_masked` cuenta los píxeles del ROI con
 # I05 < 260 K. Eso detecta nube ALTA Y FRÍA (cirros, topes convectivos) pero
 # NO la nube baja de una tormenta invernal, cuyo tope irradia entre −10 y 0 °C
@@ -228,14 +228,14 @@ C_MIR, C_REP, C_FOC = "#cc3311", "#88a8c8", "#1a7a33"
 # Panel A — quién detectó cada noche
 axA.set_title("¿Quién detectó, cada noche?", loc="left", fontsize=11)
 # El piso de MIROVA por sensor (medido sobre el consolidado COMPLETO, todos los
-# volcanes) va en la NOTA AL PIE, no en un recuadro flotante (feedback Nicolas).
+# volcanes) va en la NOTA AL PIE, no en un recuadro flotante.
 for y, (serie, color, marker, size) in enumerate([
         (foco,    C_FOC, "s", 42),
         (replica, C_REP, "o", 30),
         (mirova,  C_MIR, "*", 150)]):
     axA.scatter(dts(serie), [y] * len(serie), c=color, marker=marker, s=size,
                 edgecolors="k" if marker == "*" else "none", linewidths=0.5, zorder=3)
-# FEEDBACK NICOLAS (S125): las estrellas huecas (alertas de MIROVA fuera del
+# S125: las estrellas huecas (alertas de MIROVA fuera del
 # foco) no aportaban al analisis y agregaban un simbolo mas que descifrar. Se
 # quitan del grafico; siguen listadas en la nota al pie.
 axA.set_yticks([0, 1, 2])
@@ -278,7 +278,7 @@ _oy = [despejado[f] for f in _of]
 # justo las que hay que ver. Se dibujan a altura completa en rojo — la franja
 # llena significa "acá no sabemos", no "acá hubo mucha señal".
 _ciego = [v <= 0.01 for v in _oy]
-# FEEDBACK NICOLAS (S125): el verde de estas barras se confundia con los cuadrados
+# S125: el verde de estas barras se confundia con los cuadrados
 # verdes del experimental en el panel de arriba — dos cosas distintas del mismo
 # color. Paleta AZUL, que no se usa para ninguna serie de deteccion.
 # Y UN SOLO canal de informacion: la ALTURA. Antes habia altura + color (verde
@@ -335,11 +335,11 @@ for _ax in (axA, axC, axB):
     _ax.grid(True, axis="x", which="minor", alpha=0.10)
     _ax.grid(True, axis="x", which="major", alpha=0.30)
     # sharex oculta las fechas de los paneles de arriba; se reactivan para
-    # poder contar dias sin bajar la vista al panel B (pedido de Nicolas)
+    # poder contar dias sin bajar la vista al panel B
     _ax.tick_params(axis="x", labelbottom=True, labelsize=7.2)
 plt.setp(axB.get_xticklabels(), rotation=0, fontsize=8.5)
 
-# ── Nota al pie — REESCRITA S125 con el feedback de Nicolas ────────────────
+# ── Nota al pie — REESCRITA S125 ────────────────
 # Antes eran 9 lineas con la metodologia entera. Ahora responde 3 preguntas
 # concretas, en su orden natural, y la metodologia queda en los comentarios.
 _n_sin_radio = len(replica_sin_radio)

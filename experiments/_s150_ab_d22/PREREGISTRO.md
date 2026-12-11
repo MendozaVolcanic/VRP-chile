@@ -21,8 +21,8 @@
 > offline la decisión con y sin la compuerta, sobre las pérdidas y sobre una muestra de esos negativos. El
 > texto de abajo se conserva por historia.
 
-> **SIN APROBAR TODAVÍA EN SU FORMA FINAL**: Nicolás aprobó el 2026-10-09 hacer esta prueba ("sí a todo",
-> orden: primero este A/B, después la sonda de tres campos). Falta el verificador con contexto limpio; el
+> **SIN APROBAR TODAVÍA EN SU FORMA FINAL**: Nicolás aprobó el 2026-10-09 hacer esta prueba (orden:
+> primero este A/B, después la sonda de tres campos). Falta el verificador con contexto limpio; el
 > despacho va después de él. Escrito y commiteado antes de correr.
 
 ## 1. El fenómeno y la pregunta

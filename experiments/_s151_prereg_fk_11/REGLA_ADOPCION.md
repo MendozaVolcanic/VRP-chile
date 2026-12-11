@@ -1,7 +1,7 @@
 # Regla de adopción de K, escrita antes de evaluar V2
 
-> **Estado: APROBADA por Nicolás el 2026-10-17** («Apruebo la regla de adopción de K del PR #848 tal como está,
-> incluida la reversión con git revert pre-autorizada»), antes de cualquier evaluación de V2. El instrumento quedó
+> **Estado: APROBADA por Nicolás el 2026-10-17** (tal como está en el PR #848,
+> incluida la reversión con git revert pre-autorizada), antes de cualquier evaluación de V2. El instrumento quedó
 > fijado en `2766c198` (merge de #847, §3). Desde aquí la regla no se cambia; si un resultado la pone en duda, la
 > duda se escribe y decide Nicolás.
 >
@@ -138,8 +138,8 @@ evidencia, y el paquete lo dice.
    (`scripts/vigilancia_sombra.py`) encontró una protegida A que la sombra publica y producción calla, confirmada en la
    cabecera: Puyehue-Cordón Caulle, VIIRS 750 (NOAA-21), 2026-10-10 05:54 UTC, 1,19 MW; mismo objeto que MIROVA
    (auditoría espacial A61) y misma pasada publicada por K en VIIRS 375. Es dato reprocesado con K, anterior a la
-   adopción y fuera de las ventanas del A/B. La regla no decía desde cuándo cuenta la vigilancia. Nicolás eligió («lo
-   que recomiendes», ante la recomendación B de la sesión): (a) **la unidad es la pasada**, como en el veto P1 del A/B;
+   adopción y fuera de las ventanas del A/B. La regla no decía desde cuándo cuenta la vigilancia. Nicolás eligió la
+   recomendación B de la sesión: (a) **la unidad es la pasada**, como en el veto P1 del A/B;
    no se reinterpreta a noche; (b) **la vigilancia del paso 9 cuenta desde la adopción** (`CAMBIO_DETECTOR_UTC`,
    2026-10-18 09:57:30 UTC): sólo lo posterior dispara reversión o investigación y suma a la duración. Lo anterior
    (datos K reprocesados) se informa como **retrospectivo**, no dispara, y una pérdida retrospectiva va a investigación

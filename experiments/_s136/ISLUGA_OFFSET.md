@@ -1,7 +1,7 @@
 # S136: el offset de Isluga, medido sobre los TIF de MIROVA
 
-> Responde la pregunta de Nicolás: «las coordenadas del cráter, ¿no deberíamos usar las mismas que
-> ellos?». Respuesta corta: **no existe una coordenada de cráter de MIROVA que copiar**, y la que
+> Pregunta: ¿conviene usar las mismas coordenadas de cráter que MIROVA?
+> Respuesta corta: **no existe una coordenada de cráter de MIROVA que copiar**, y la que
 > tenemos de ellos es otra cosa. La decisión sigue siendo nuestra, y en Isluga hay algo que
 > corregir.
 

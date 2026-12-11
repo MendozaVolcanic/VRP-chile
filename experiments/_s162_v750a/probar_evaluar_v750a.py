@@ -180,8 +180,8 @@ dejaría de pasar el 2 %). E49 pasa a 29 noches seguidas. ER24 y ER25 se rehicie
   ER35 una pasada de otra ROI con el código del corte en ese minuto cierra la compuerta (R3-04, MV2).
   ER36 control positivo: los 11 volcanes con 14 noches cada uno repartidas en 28 días, B4 desde el merge de #939: CUMPLE.
   E18 afirma además la línea de noches por volcán (los 11, también con 0) y la de horas UTC de las pasadas leídas (R3-05).
-Quinta vuelta en S174 por VPR945-R4 (cuarta ronda del verificador; LECTURA LR3, decisión de Nicolás «Ventana fija, una
-vuelta»): la ventana de la lectura es fija, [inicio, inicio + 28 días), con 4 semanas fijas desde el inicio, y «ahora» se
+Quinta vuelta en S174 por VPR945-R4 (cuarta ronda del verificador; LECTURA LR3, decisión de Nicolás: ventana
+fija): la ventana de la lectura es fija, [inicio, inicio + 28 días), con 4 semanas fijas desde el inicio, y «ahora» se
 fija en las pruebas (AHORA_PRUEBA, el 2026-12-10, después del fin de las dos ventanas; con --sin-ahora no se pasa, sólo
 para el rojo contra un lector anterior). La sombra base pone ahora sus noches en las 4 semanas (14 negativos de Villarrica
 del 17 al 30 de noviembre y el relleno sens desde el 5), así que cambian los conteos de E18, ER2, ER3, ER5, ER6, ER17,
@@ -205,8 +205,8 @@ ER19, ER27) y el de 26 (ER13) se arman con --ahora en vez de correr la última p
       de los otros volcanes: 0 noches en esa semana, PROVISORIO.
   ER42 un volcán sin cambio de ROI con dos semanas vacías informa y no decide: CUMPLE.
   ER43 sin --ahora, la salida dice que usó el reloj de la máquina (el veredicto no depende del día).
-Sexta vuelta en S174 por VPR945-R5 (quinta ronda del verificador; decisión de Nicolás del 2026-11-06, «Sí, sexta
-vuelta»): cada volcán de ROI igual a B0 pide 14 noches en la ventana (sin mínimo semanal), cada noche cuenta una vez (en la
+Sexta vuelta en S174 por VPR945-R5 (quinta ronda del verificador; decisión de Nicolás del
+2026-11-06): cada volcán de ROI igual a B0 pide 14 noches en la ventana (sin mínimo semanal), cada noche cuenta una vez (en la
 semana de su primera pasada) y --ahora acepta ISO con zona. La sombra base suma un negativo que nadie publica en cada
 fecha desde el 5 de noviembre para cada uno de los nueve volcanes sin cambio con B4 (nueve, por omisión igual a sens):
 cambian «dentro» y las noches de los nueve en E18 y en los demás escenarios de la sombra base; las etiquetas «informa»
@@ -653,7 +653,7 @@ def _borde_fin(pb, d0):
     pb.pasada("PuyehueCordonCaulle", "2026-12-05 05:00", "neg_limpio", K=None, P=None, roi="def")
 
 
-# S174 (VPR945-R5, sexta vuelta; decisión de Nicolás del 2026-11-06, «Sí, sexta vuelta»)
+# S174 (VPR945-R5, sexta vuelta; decisión de Nicolás del 2026-11-06)
 SIN_CAMBIO_B4 = tuple(v for v in VOLCANES_MAPA if v not in CAMBIAN_B4)   # los nueve que B4 deja como B0
 
 

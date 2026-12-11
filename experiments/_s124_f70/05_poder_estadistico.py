@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """¿El A/B aguanta el veredicto? — poder estadistico e IC por bootstrap.
 
-Pregunta de Nicolas: "bastaron esos reprocesamientos para asegurar lo que dices?"
+Pregunta: ¿bastan esos reprocesamientos para sostener el veredicto?
 
 Un ratio mediano sin intervalo de confianza no distingue "no hay efecto" de
 "no pudimos medirlo". Este script contesta tres cosas:

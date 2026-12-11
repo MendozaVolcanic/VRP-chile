@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Verificador S159 PORTES, v01: (a) re-lectura con la tabla de latest.php sola (pedido de Nicolás) y combinada;
+"""Verificador S159 PORTES, v01: (a) re-lectura con la tabla de latest.php sola y combinada;
 (b) cota honesta del silencio en el estrato neg_resto (0 eventos, el bootstrap no la ve); (c) MODIS y VIIRS 375.
 
 Pregunta 1 del instrumento: si el port publicara en 5 % de neg_resto, ¿lo vería? Con 38 o 45 sorteadas, la

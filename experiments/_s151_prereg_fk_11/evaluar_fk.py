@@ -225,7 +225,7 @@ def p2_tres_reglas(res, T, pares, brazos, prot, cfg, ref, todas, controles, ruid
     """Seccion 10 (INFORMA, no decide): la suma de P2 y el veredicto de la ventana con cada regla de D-9.
 
     Por que asi. El pre-registro se escribio y se sello antes de la decision D-9: su veredicto se queda con la
-    etiqueta original (seccion 6 y `res["global"]`). Nicolas pidio probar todas las opciones, asi que aqui se
+    etiqueta original (seccion 6 y `res["global"]`). Por decision de Nicolas se prueban todas las opciones, asi que aqui se
     recalcula P2 con SN (la decidida), SE y la original, y con la variante que deja 0,05 exacto como alerta
     (umbral 0,04). Las publicaciones de cada brazo no cambian: solo la etiqueta de MIROVA. Control: la etiqueta
     original re-calculada aqui tiene que ser la de la tabla de armar_tabla; si una pasada difiere, se conserva la

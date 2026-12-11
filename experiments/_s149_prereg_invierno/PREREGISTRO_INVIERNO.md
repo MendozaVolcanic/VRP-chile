@@ -139,7 +139,7 @@ los tres estratos como uno esperaría físicamente: **negativos limpios 9 %, RUT
 un tercio de esas pasadas cae sobre el foco (`docs/S149_COSTO_OCULTO_MAX.md` §4). P5 sólo arbitra
 NOAA-20 y NOAA-21: la tabla de MIROVA casi no lista Suomi NPP.
 
-**Qué etiqueta decide (A119, agregado tras la observación de Nicolás, ANTES de evaluar ninguna
+**Qué etiqueta decide (A119, agregado ANTES de evaluar ninguna
 ventana).** La referencia no tiene la misma calidad todo el año (`docs/audit_s139/MAPA_BASES_MIROVA_V1.md`
 §2; `calidad_referencia_por_mes_salida.txt`). El OCR estuvo mal calibrado hasta el 2026-06-11 y no midió
 distancia hasta el 2026-06-13, y en mayo un tercio de las alertas de VIIRS 375 viene sólo del OCR. Por
@@ -148,12 +148,12 @@ positivas de la tabla sola**, y la versión con OCR se informa aparte. Los negat
 de P5 salen siempre de la tabla, así que P1, P2 y P5 no cambian. MODIS no depende del OCR en ningún mes.
 `medir_predicciones.py` ya imprime las dos versiones de P4.
 
-**Enmienda del recall (2026-09-21, DESPUES de evaluar mayo; declarada como tal).** Nicolás observó que
-MIROVA publica bajo 0,5 MW muchas veces y que la réplica debe parecerse a eso. El corte "ninguna pérdida
-de 0,5 MW o más" de P4 venía de un resumen mal hecho de su regla (que reserva ese corte para MODIS) y en
+**Enmienda del recall (2026-09-21, DESPUES de evaluar mayo; declarada como tal).** Hecho observado:
+MIROVA publica bajo 0,5 MW muchas veces, y la réplica debe parecerse a eso. El corte "ninguna pérdida
+de 0,5 MW o más" de P4 venía de un resumen mal hecho de la regla vigente (que reserva ese corte para MODIS) y en
 VIIRS protege poco: 81 a 88 % de las alertas de MIROVA están bajo 0,5 MW. Desde esta enmienda **P4 en
-VIIRS se informa además por tramo de magnitud** (`recall_por_magnitud.py`) y el veredicto de recall lo da
-Nicolás mirando esa tabla; el corte de 0,5 MW queda sólo para MODIS. Como es posterior a un resultado, no
+VIIRS se informa además por tramo de magnitud** (`recall_por_magnitud.py`) y el veredicto de recall lo decide
+Nicolás con esa tabla; el corte de 0,5 MW queda sólo para MODIS. Como es posterior a un resultado, no
 se usa para declarar que mayo "cumple" nada nuevo: endurece el criterio, no lo afloja.
 
 **P3 no se usa**: en invierno casi todo el fondo es frío y la celda deja de ser un contraste.

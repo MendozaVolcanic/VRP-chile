@@ -5,7 +5,7 @@ FICHA SDA - medicion read-only sobre records persistidos; no toca la deteccion.
 
 POR QUE. El mapa de Villarrica mostro que los cumulos VIIRS375 se pegan al crater mientras
 MODIS y VIIRS750 forman un anillo a 2-4 km sobre la frontera nieve-roca (A69 amplificado por
-el pixel grande). Nicolas pregunto si eso pasa en todos los volcanes. Se mide en vez de
+el pixel grande). Pregunta: ¿pasa eso en todos los volcanes? Se mide en vez de
 suponerlo: distancia del centroide del primary_cluster al ANCLA de deteccion, por volcan y
 sensor, sobre los records que el dashboard publica (magnitud > 0, summit).
 

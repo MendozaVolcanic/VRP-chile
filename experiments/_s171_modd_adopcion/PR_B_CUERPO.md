@@ -137,7 +137,7 @@ el workflow de la guardia no están en `PERFILES_REGIMEN` ni en `RUTAS_REGIMEN`.
 
 ## Aviso a los consumidores (borrador; no editado ni enviado desde aquí)
 
-Para OVDAS (texto para el canal que use Nicolás):
+Para OVDAS (texto del aviso):
 
 > Desde el [fecha del merge] la serie de MODIS del tablero VRP Chile viene de un detector nuevo: el que el grupo
 > MIROVA publicó en su código. VIIRS no cambia. Desde esa fecha la magnitud de MODIS sube y aparecen alertas que antes

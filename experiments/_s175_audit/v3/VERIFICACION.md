@@ -49,7 +49,7 @@ Pregunta 1: si el reparo estuviera en main, `git merge-base --is-ancestor` darí
 - `experiments/_s172_retro_paquete/leer_retro.py` en 752d348bc, l. 1226-1227: `_ec = cur["controles_cenit"]["estado"]` y `ctl["controles_cenit"] = {"estado": "OK (sin sustrato: la curva no se lee)" if _ec == "SIN SUSTRATO" else _ec, ...`; l. 1019: la excepción de `curva_cenit` se rotula `SIN SUSTRATO`. En `veredicto` el color se decide con `startswith("OK")`, de modo que ese rótulo no es rojo.
 - Medición propia (`instrumentos\probar_cenit_752.salida.txt`, código idéntico a 752d348bc en `experiments/_s172_retro_paquete`, `_s162_v375`, `_s151_prereg_fk_11`, `_s157_prereg_d25` y `scripts/`, comprobado con `git diff --stat 752d348bc HEAD`): `controles_cenit` con insumo vacío (0 pasadas), con una pasada evaluable sin alertas y con una alerta sin cenit devuelve en los tres casos `{'estado': 'SIN SUSTRATO'}`, que l. 1227 convierte en `OK`. Es decir, no sólo falta el número de noches: un insumo vacío sale verde. El auditor y la bitácora (`LOOP_OBJETIVOS.md` l. 607 en 395af8034) lo dicen igual.
 - Matiz: es una decisión de diseño documentada en el comentario de l. 1224-1225 («no es un control caído»). El defecto es que el verde no distingue «no hay curva» de «no hay insumo». Es un lector de laboratorio de la retrospectiva; no toca lo que ve el operador. Que quede fuera de main está rotulado y en curso (#952 borrador).
-- La frase «Sí, arréglalos» consta en `tasks/LOOP_OBJETIVOS.md` l. 595 (395af8034) como «decisión de Nicolás». No tengo su transcripción: SIN DATO sobre si la frase es literal, pero está registrada.
+- La aprobación del arreglo consta en `tasks/LOOP_OBJETIVOS.md` l. 595 (395af8034) como «decisión de Nicolás». No tengo la fuente original: SIN DATO sobre su literalidad, pero está registrada.
 - Cómo reproducirlo: `git merge-base --is-ancestor dd17fd97d 752d348bc; echo $?`; `git show 752d348bc:experiments/_s172_retro_paquete/leer_retro.py | sed -n 1225,1228p`; `python instrumentos\probar_cenit_752.py <raíz>\experiments\_s172_retro_paquete\leer_retro.py` (ruta en formato Windows).
 
 ### 253: CONFIRMADO EN PARTE, gravedad 1 (auditor 2)
@@ -57,7 +57,7 @@ Pregunta 1: si el reparo estuviera en main, `git merge-base --is-ancestor` darí
 Pregunta 1: la medición vería un lector que sí manejara las marcas (habría una rama con `sin_grilla`/`sin_mxd03`); no hay. Pregunta 2: control positivo del grep, `git grep` sobre todo el repo encuentra otros archivos con las cadenas, así que el instrumento no está ciego.
 
 - El `git grep -n -E 'sin_grilla|sin_mxd03' 752d348bc -- experiments/_s172_retro_paquete` del auditor devuelve una sola línea, `controles_via.py:50`, un docstring. No muestra las líneas citadas. El mecanismo real es genérico: `leer_retro.py:270-271` (`elif rv.get("via_codigo_mirova") is not True: f["estado"] = "via_sin_marca:" + str(...)`), `:354` (`f["_evaluable"] = f["estado"] == "ok"`, la pasada sale de la evaluación) y `c_via` (l. 536 y 544/546: `ROJO` en R25 si más de 10 % de una clase, `ROJO` con una sola en los demás tramos). Eso se cumple, no por las cadenas sino porque `str('sin_mxd03')` no es `True`. Las líneas 270-271 y 354 son exactas; 544 es la rama R25 y 546 la de los otros tramos.
-- «No implementada» CONFIRMADO: `leer_retro.py` no menciona las cadenas; `BLOQUE_ARRANQUE_S175.md` l. 22 y `LOOP_OBJETIVOS.md` l. 677 (395af8034) dicen «NO IMPLEMENTADO todavía». Aprobación: sólo consta en el registro de la coordinadora («Sí, a todo», Nicolás); sin transcripción, SIN DATO sobre la literalidad.
+- «No implementada» CONFIRMADO: `leer_retro.py` no menciona las cadenas; `BLOQUE_ARRANQUE_S175.md` l. 22 y `LOOP_OBJETIVOS.md` l. 677 (395af8034) dicen «NO IMPLEMENTADO todavía». Aprobación: sólo consta en el registro de la coordinadora (aprobada por Nicolás); sin la fuente original, SIN DATO sobre la literalidad.
 - Contexto que cambia la gravedad: en la producción el audit semanal sí trata esos records como K (`tests/test_auto_audit_via_modis_s172.py:53`, `detector_de_record(...) == "K"`; `scripts/auto_audit_weekly.py` en 752d348bc). Lo que falta está sólo en el lector de la retrospectiva, y falla hacia el rojo (se detiene y se ve), no hacia un verde falso.
 - Ocurrencias: de los 98 records MODIS recientes ninguno es una cadena distinta de `true` (`via_en_datos_todos.salida.txt`); en la retrospectiva `_s172_retro_paquete` no hay salidas versionadas, así que cuántos records caerían ahí es SIN DATO.
 
@@ -74,13 +74,13 @@ Pregunta 1: si el censo viera las líneas base rojas, `tipos_de_cierre` daría a
 
 ### 258: CONFIRMADO EN PARTE, gravedad 2 (auditor 2)
 
-Pregunta 1: si Nicolás hubiera dado una frase para los valores, estaría en el registro de la bitácora; la medición busca ese texto. Pregunta 2: control positivo, las otras frases de Nicolás sí aparecen en el mismo archivo («14 noches», «Ventana fija, una vuelta», «Sí, sexta vuelta»). Un negativo («no hay frase») es la medición más débil: sólo vale para lo que revisé (la bitácora en 395af8034 y el bloque S175).
+Pregunta 1: si Nicolás hubiera dado una frase para los valores, estaría en el registro de la bitácora; la medición busca ese texto. Pregunta 2: control positivo, las otras decisiones de Nicolás sí aparecen en el mismo archivo (14 noches, ventana fija, sexta vuelta). Un negativo («no hay frase») es la medición más débil: sólo vale para lo que revisé (la bitácora en 395af8034 y el bloque S175).
 
 - `experiments/_s162_v750a/evaluar_v750a.py` en 752d348bc: l. 116 comentario «Decisiones de la coordinadora (default reversible, Nicolás no eligió; LR3 las deja pendientes de confirmar)»; l. 117 `NOCHES_MIN_SEMANA = 5`; l. 118 `SEMANA_EXIGE_SIN_CAMBIO = False`. Los dos valores están declarados como de la coordinadora y la salida impresa lo repite (l. 1002 «coordinadora 5 por semana»).
 - `LOOP_OBJETIVOS.md` en 06de6876a l. 605: «Defaults de la coordinadora, sin elección de Nicolás: umbral 5 por semana y exigencia sólo en conjunto y cambiados». En 395af8034 l. 620: «Pendiente de Nicolás: NOCHES_MIN_SEMANA = 5 y SEMANA_EXIGE_SIN_CAMBIO = False (decisiones de la coordinadora)». CONFIRMADO para el 5 por semana.
 - Corrección: l. 643 de 06de6876a es otro asunto: la coordinadora aplicó `--sha-desde` obligatorio en la sombra «sin frase explícita de Nicolás» (R2-02). No es `l. 117-118`. La afirmación junta dos decisiones distintas bajo una cita.
-- `SEMANA_EXIGE_SIN_CAMBIO = False` quedó rebajada por una decisión de Nicolás posterior: «Sí, sexta vuelta» (R5-03, `LOOP_OBJETIVOS.md` 395af8034 l. 594 y 600) añadió `NOCHES_MIN_SIN_CAMBIO = 14` para los nueve volcanes sin cambio; el código lo marca con «⚠️ S174 (R5-03, A113)» en l. 120 y define el valor en l. 126. Por lo tanto sólo el umbral 5 por semana (y el `False` para la exigencia por semana) sigue sin frase.
-- Sellado: «lector sellado» es inexacto a 752d348bc; `LOOP_OBJETIVOS.md` l. 574 (395af8034) dice que quedan «la corrida completa del medidor de V750-A para el sello». #945 se mergeó con «Sí, mergea el 945» (l. 574), que cubre el PR pero no consta que Nicolás viera estos dos valores.
+- `SEMANA_EXIGE_SIN_CAMBIO = False` quedó rebajada por una decisión de Nicolás posterior, la sexta vuelta (R5-03, `LOOP_OBJETIVOS.md` 395af8034 l. 594 y 600) añadió `NOCHES_MIN_SIN_CAMBIO = 14` para los nueve volcanes sin cambio; el código lo marca con «⚠️ S174 (R5-03, A113)» en l. 120 y define el valor en l. 126. Por lo tanto sólo el umbral 5 por semana (y el `False` para la exigencia por semana) sigue sin frase.
+- Sellado: «lector sellado» es inexacto a 752d348bc; `LOOP_OBJETIVOS.md` l. 574 (395af8034) dice que quedan «la corrida completa del medidor de V750-A para el sello». #945 se mergeó con aprobación de Nicolás (l. 574), que cubre el PR pero no consta que Nicolás viera estos dos valores.
 - Gravedad 2: no hay efecto en el dashboard del operador; con ventana fija y 5 por semana una semana vacía deja la lectura en PROVISORIO para siempre (nota del autor, l. 620), es decir, el riesgo es una decisión de adopción bloqueada, no una alerta torcida.
 
 ## Hallazgos propios
@@ -119,7 +119,7 @@ Los seis veredictos de arriba cubren las seis afirmaciones. No encontré duplica
 ## SIN DATO
 
 - Esfuerzo real con que corro.
-- Literalidad de las frases de Nicolás («Sí, arréglalos», «Sí, a todo»): sólo consta el registro de la coordinadora.
+- Literalidad de las dos aprobaciones de Nicolás (arreglo de los falsos verdes y bloque S174): sólo consta el registro de la coordinadora.
 - Cuántos records de la retrospectiva caerían en `sin_grilla`/`sin_mxd03` (no hay salidas versionadas del lector).
 - Si `dd17fd97d` sigue siendo ancestro de la cabeza actual `adc1c06e4` de #952 (no lo consulté).
 

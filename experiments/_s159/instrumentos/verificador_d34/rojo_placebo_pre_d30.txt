@@ -36,8 +36,8 @@ tests\test_evaluar_d25_placebo_s159.py:263: AssertionError
 __ test_la_calibracion_de_dprima_usa_la_semilla_y_las_repeticiones_selladas ___
 
     def test_la_calibracion_de_dprima_usa_la_semilla_y_las_repeticiones_selladas():
-        """D-32 (ADENDA_PLACEBO.md §5.3), cita textual de Nicolás: «Sí: sube las repeticiones de la calibración de d′ (por
-        ejemplo a 1.000) y sella esa semilla y ese número antes del tag, para que una sola semilla no decida V2 VIIRS 750.»
+        """D-32 (ADENDA_PLACEBO.md §5.3), decisión de Nicolás: subir las repeticiones de la calibración de d′ (por
+        ejemplo a 1.000) y sellar esa semilla y ese número antes del tag, para que una sola semilla no decida V2 VIIRS 750.
         Con 200, la semilla fija dejaba V2 VIIRS 750 z<=40 en 11 falsos de 200 contra un tope de 10 (H2 del verificador)."""
 >       assert hasattr(X, "N_CALIB_DPRIMA"), "el número de repeticiones de la calibración de d′ no es una constante"
 E       AssertionError: el número de repeticiones de la calibración de d′ no es una constante

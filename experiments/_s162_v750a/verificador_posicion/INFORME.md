@@ -12,7 +12,7 @@
   pedido).
 - **Lista previa de caminos** (escrita antes de abrir el código nuevo, hora 02:05:37 GMT):
   `LISTA_CAMINOS_previa.md`, sha256 `e3ca5f6e53cb1e0502cea7ced5ea184024bf43c6a965866e8dbaa7b7c30020ef` (el de antes de abrir el código; después se
-  reemplazaron tres guiones largos por dos puntos y un paréntesis, regla de Nicolás, sin cambiar el contenido: sha256 actual `7e35fa7f2da68b2e42292b67e0bbb6c173ead234b5b891e3c0c29f4c7422224a`).
+  reemplazaron tres guiones largos por dos puntos y un paréntesis, regla de estilo del repo, sin cambiar el contenido: sha256 actual `7e35fa7f2da68b2e42292b67e0bbb6c173ead234b5b891e3c0c29f4c7422224a`).
 - **Modelo**: Claude Sonnet 5.5, contexto limpio (no vio el informe de ningún verificador anterior de este agregado).
 - **Qué NO miré**: la corrida completa del medidor `mutar_evaluar_v750a.py` (8 a 14 h, prohibida por el encargo); datos reales
   (ningún `resultados_*.json` ni `objetivos_run` real: todo es sintético); el probe/runner que produce los artefactos de las
@@ -49,7 +49,7 @@ Ruta del informe: `C:\Users\nmend\OneDrive\Escritorio\claude\Volcanologia\VRP Ch
 - **QUÉ PASA**: el §6 bis pide «las pasadas que cambian de publicación contra P, por nombre y etiqueta». El analizador imprime el
   conteo completo pero la lista queda en 20 entradas, y no dice que se cortó. El analizador gemelo de V750-B tiene la regla
   VAD2-11 («una lista impresa que se corta lo dice»; `leer_posicion_v750b.py`, función `corta`).
-- **CÓMO SE VE**: el operador o Nicolás leen «P-cercano: 24 [...]» y ven 20 nombres; las 4 pasadas faltantes no aparecen en
+- **CÓMO SE VE**: quien revisa lee «P-cercano: 24 [...]» y ven 20 nombres; las 4 pasadas faltantes no aparecen en
   ningún lado. Es una descriptiva que no decide, pero es justo la lista con la que se revisa a mano cuándo cambió una publicación.
   Con los números de S165 (1 a 2 de 5.640 pasadas) rara vez pasará de 20 en las alertas; con las far_ref puede.
 - **CÓMO REPRODUCIR**: `python experiments/_s162_v750a/verificador_posicion/mis_escenarios.py --dest <dir> --evaluador <evaluar_d25.py> --solo W5`;
@@ -125,7 +125,7 @@ de instrumento muerto: CAIDA da CAÍDA, no FALLA.
 | L-17 | Los escenarios del autor caen por aserción sin la implementación | línea base roja | `probar_evaluar_v750a_rojo_posicion_salida.txt`: 13 de 13 FALLA con «falta una línea», ninguna CAÍDA |
 | L-18 | E61 a E73 verdes y los 61 viejos intactos con el código del commit | autor 74/74 | corrí la batería entera: 74 de 74 OK (`probar_bateria_completa_salida.txt`); y aparte `--solo E61..E73`: 13 de 13 |
 | L-19 | Mutaciones del autor: ninguna equivalente, todas por aserción | autor 18/18 | lectura de `mutar_evaluar_v750a_posicion_salida.txt`: 18 con «FALLAS n de 13» y escenarios nombrados; CAIDA = «CAÍDAS 13 (fallas por aserción 0)»; IDENTIDAD PASA |
-| L-20 | Sin guiones largos ni medios en el objeto | regla de Nicolás | grep del guion largo y del guion medio en los 8 archivos del diff: 0 en cada uno |
+| L-20 | Sin guiones largos ni medios en el objeto | regla de estilo del repo | grep del guion largo y del guion medio en los 8 archivos del diff: 0 en cada uno |
 | L-21 | La cifra del §11 del pre-registro (13 de 13, 74 de 74, 18 de 18) coincide con los archivos de salida guardados | §11 | las tres salidas guardadas dicen eso |
 | L-22 | El analizador del tag es el pedido | encargo | `sha256sum evaluar_d25.py` = `2e5576...6747` |
 

@@ -34,7 +34,7 @@ mira su temperatura absoluta sino cuánto se aparta de lo normal en la escena: c
 que ese contraste supere un umbral que crece con lo «revuelta» que esté la escena (media más s veces la desviación
 estándar de todos los contrastes de la grilla de 50 km, con un piso fijo).
 
-La preocupación de Nicolás es razonable: si la escena tiene una anomalía grande, sus celdas calientes y su borde tibio
+La hipótesis es razonable: si la escena tiene una anomalía grande, sus celdas calientes y su borde tibio
 agrandan la desviación estándar, el umbral sube en toda la grilla, y un foco nuevo y débil en el flanco quedaría bajo
 ese umbral más alto: escondido detrás de la anomalía conocida. El código de MIROVA tiene un remedio parcial: corre la
 detección dos veces y en la segunda saca de la estadística las celdas que ya alertaron. Lo que no saca es el borde tibio

@@ -95,7 +95,7 @@ umbral de dNTI con «or» y los números de la Tabla 1 queda bajo el de la vía 
 geólogo: con «or» MODIS alertaría con anomalías más tenues que las que hoy publica; cuántas alertas de MIROVA ganaría
 o cuántas publicaciones de más agregaría sigue SIN MEDIR (F1M-117).
 
-**Qué faltaría para cerrar del todo** (si Nicolás quiere el «medir más» literal): las 8 pasadas que fallaron por
+**Qué faltaría para cerrar del todo** (si se quiere medir todo lo que falta): las 8 pasadas que fallaron por
 la NASA (4 noches de Chillán, Láscar y Villarrica con alerta) y, para la sobre-publicación, una muestra de negativas
 mayor (con 162, una tasa de 1 % no se distingue de 0). Ninguna de las dos puede cambiar el sentido de M2.
 

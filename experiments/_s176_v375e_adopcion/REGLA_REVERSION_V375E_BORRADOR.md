@@ -1,14 +1,14 @@
 # Regla de adopción y reversión de la vía «código MIROVA» en VIIRS 375 y VIIRS 750
 
-**SELLADA el 2026-11-10 (servidor 10:12:44 UTC, cabecera Date de GitHub)** por Nicolás con la frase «Sello la regla», sobre
-esta versión: D1 a D7 contestadas (D1 «C-rad (14/17)», D2 a D7 «Sí a D2 a D7»), verificador limpio de otro modelo
+**SELLADA el 2026-11-10 (servidor 10:12:44 UTC, cabecera Date de GitHub)** por Nicolás, sobre
+esta versión: D1 a D7 contestadas (D1 con la opción C-rad, cotas 14 y 17; D2 a D7 aprobadas), verificador limpio de otro modelo
 (Sonnet, SELLABLE CON CAMBIOS, cambios de texto aplicados en `81e22ee3a`). Cotas en `scripts/vigilancia_guardia_viirs.py`.
 El nombre del archivo no cambia: lo citan el vigilante, los workflows y las pruebas. El encendido de cada sensor (B1, B2)
 pide además su tag defensivo y su sí de A45.
 
 > ⚠️ **S192 (A113, 2026-11-21): la reversión pre-autorizada de los tres sensores está SUSPENDIDA.** Decisión de
-> Nicolás del 2026-11-21 en la sesión coordinadora S192, en respuesta a «¿Suspendo la reversión pre-autorizada
-> hasta que el tablero marque el paso de la vía a K?»: «Sí, suspéndela». Viene del hallazgo F11-102 de la auditoría
+> Nicolás del 2026-11-21 (S192): suspender la reversión pre-autorizada hasta que el tablero marque el paso de
+> la vía a K. Viene del hallazgo F11-102 de la auditoría
 > Codex ronda 2, frente 11 (gravedad 4 condicional, verificador limpio,
 > `D:\codex-vrp\_salida\ronda2\f11_verificacion\VEREDICTO.md`, fuera del repo). Por qué, como geólogo: desde el
 > reemplazo del 2026-11-12 toda la historia publicada de los 11 Tier A es de la vía, y el tablero sólo marca el paso
@@ -38,14 +38,14 @@ Cada una se contesta con una palabra. La recomendación y el número que la sost
 
 | # | Pregunta | Recomendación | Número que la sostiene | Dónde rige |
 |---|---|---|---|---|
-| D1 | ¿Aceptas las cotas de investigación de VIIRS 375: Muy Bajo perdidas **más de 14** y sobre-publicación diferencial **más de 17** en los 120 días? | **Contestada: «C-rad (14/17)»** (Nicolás, 2026-11-10, S178) | S178 (P10): ventana O más F26-V de la prueba retrospectiva, sumada **por pasada** y con F26-V en el brazo **radiante** (el que cuenta `scripts/vigilancia_guardia_viirs.py`): se esperarían 9,48 y 11,82 en 120 días; falsa alarma 5,9 % y 5,6 %. `experiments/_s178_cotas_v375/cotas_v375_con_retro_salida.txt` (opción C-rad), verificador limpio de las opciones en la bitácora S178 de loop/activo. Texto anterior (A113): «más de 14» y «más de 15», de la ventana O sola, fila conservada abajo. | §4.4 |
+| D1 | ¿Aceptas las cotas de investigación de VIIRS 375: Muy Bajo perdidas **más de 14** y sobre-publicación diferencial **más de 17** en los 120 días? | **Contestada: opción C-rad (14/17)** (Nicolás, 2026-11-10, S178) | S178 (P10): ventana O más F26-V de la prueba retrospectiva, sumada **por pasada** y con F26-V en el brazo **radiante** (el que cuenta `scripts/vigilancia_guardia_viirs.py`): se esperarían 9,48 y 11,82 en 120 días; falsa alarma 5,9 % y 5,6 %. `experiments/_s178_cotas_v375/cotas_v375_con_retro_salida.txt` (opción C-rad), verificador limpio de las opciones en la bitácora S178 de loop/activo. Texto anterior (A113): «más de 14» y «más de 15», de la ventana O sola, fila conservada abajo. | §4.4 |
 | D1 (anterior a S178) | ¿Aceptas las cotas de investigación de VIIRS 375: Muy Bajo perdidas **más de 14** y sobre-publicación diferencial **más de 15** en los 120 días? | Sí | Retrospectiva V375-B y V375-C, brazo C13, NOAA-20 y NOAA-21 en la ventana O: se esperarían 9,4 y 10,1 en 120 días; falsa alarma 5,8 % y 5,0 %. `cotas_retrospectiva_v375_salida.txt` | §4.4 |
-| D2 | ¿Aceptas las cotas de investigación de VIIRS 750: Muy Bajo perdidas **más de 12** y sobre-publicación diferencial **más de 2** en los 120 días? | **Contestada: «Sí»** (Nicolás, «Sí a D2 a D7», 2026-11-10, S178) | Lectura de V750-B, brazo B4 (la ROI que la vía usa), sin Suomi NPP: se esperarían 7,6 y 0,8 en 120 días; falsa alarma 4,5 % y 5,3 %. `cotas_retrospectiva_v750_salida.txt` | §4.4 |
-| D3 | ¿Aceptas 29 protegidas o 120 días por sensor como plazo? | **Contestada: «Sí»** (Nicolás, «Sí a D2 a D7», 2026-11-10, S178) | La misma potencia de K y MODIS: con 29, una pérdida de una de cada diez se ve con 95 % (1 menos 0,9 elevado a 29 = 0,953) | §4.6 |
-| D4 | ¿Aceptas 24 h de espera antes de leer como silencio una protegida sin record de producción? | **Contestada: «Sí»** (Nicolás, «Sí a D2 a D7», 2026-11-10, S178) | La misma de MODIS (D3 de esa regla). El NRT corre cada 2 h y LANCE tarda unas 3 h; es lo que ya usa `ESPERA_SIN_RECORD_H` | §4.4 (a) |
-| D5 | ¿Aceptas que la lectura sellada de V375-E (tag `s172-v375e-lector-resellado`) y la de V750-A (#964) dejen de decidir el encendido y queden informativas? | **Contestada: «Sí»** (Nicolás, «Sí a D2 a D7», 2026-11-10, S178) | Es la decisión 6 y 7 del diseño. Pasó igual con la sombra de 28 noches de MODIS. Los lectores se conservan y se corren | §2 |
-| D6 | ¿Aceptas revertir sin la imagen de MIROVA cuando la protegida viene de la tabla y la imagen no está disponible el mismo día? | **Contestada: «Sí»** (Nicolás, «Sí a D2 a D7», 2026-11-10, S178) | La misma de MODIS (D6 de esa regla). Si la protegida es sólo del OCR y no hay imagen, decide Nicolás | §4.3 |
-| D7 | ¿Aceptas el paso del día después (§4.7): apartar los records de la vía y reponerlos con K en un PR aparte, con tag defensivo? | **Contestada: «Sí»** (Nicolás, «Sí a D2 a D7», 2026-11-10, S178) | La misma de MODIS (D7 de esa regla) | §4.7 |
+| D2 | ¿Aceptas las cotas de investigación de VIIRS 750: Muy Bajo perdidas **más de 12** y sobre-publicación diferencial **más de 2** en los 120 días? | **Contestada: aprobada** (Nicolás, 2026-11-10, S178) | Lectura de V750-B, brazo B4 (la ROI que la vía usa), sin Suomi NPP: se esperarían 7,6 y 0,8 en 120 días; falsa alarma 4,5 % y 5,3 %. `cotas_retrospectiva_v750_salida.txt` | §4.4 |
+| D3 | ¿Aceptas 29 protegidas o 120 días por sensor como plazo? | **Contestada: aprobada** (Nicolás, 2026-11-10, S178) | La misma potencia de K y MODIS: con 29, una pérdida de una de cada diez se ve con 95 % (1 menos 0,9 elevado a 29 = 0,953) | §4.6 |
+| D4 | ¿Aceptas 24 h de espera antes de leer como silencio una protegida sin record de producción? | **Contestada: aprobada** (Nicolás, 2026-11-10, S178) | La misma de MODIS (D3 de esa regla). El NRT corre cada 2 h y LANCE tarda unas 3 h; es lo que ya usa `ESPERA_SIN_RECORD_H` | §4.4 (a) |
+| D5 | ¿Aceptas que la lectura sellada de V375-E (tag `s172-v375e-lector-resellado`) y la de V750-A (#964) dejen de decidir el encendido y queden informativas? | **Contestada: aprobada** (Nicolás, 2026-11-10, S178) | Es la decisión 6 y 7 del diseño. Pasó igual con la sombra de 28 noches de MODIS. Los lectores se conservan y se corren | §2 |
+| D6 | ¿Aceptas revertir sin la imagen de MIROVA cuando la protegida viene de la tabla y la imagen no está disponible el mismo día? | **Contestada: aprobada** (Nicolás, 2026-11-10, S178) | La misma de MODIS (D6 de esa regla). Si la protegida es sólo del OCR y no hay imagen, decide Nicolás | §4.3 |
+| D7 | ¿Aceptas el paso del día después (§4.7): apartar los records de la vía y reponerlos con K en un PR aparte, con tag defensivo? | **Contestada: aprobada** (Nicolás, 2026-11-10, S178) | La misma de MODIS (D7 de esa regla) | §4.7 |
 
 ## 1. Por qué, como geólogo
 

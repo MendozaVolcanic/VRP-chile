@@ -184,7 +184,7 @@ con GANA contra M14 y contra K.
 ## Sello (2026-10-24)
 
 **SELLADO** por la coordinadora S162 («Retomar», local_4152952c) con la autorización vigente de Nicolás, **D-48
-(2026-10-24): «sobre las decisiones mías haz lo que tú recomiendes»** (registrada en `tasks/LOOP_OBJETIVOS.md` de la
+(2026-10-24): las decisiones del programa siguen la recomendación de la sesión** (registrada en `tasks/LOOP_OBJETIVOS.md` de la
 coordinadora), sobre la recomendación de esta sesión: el lote completo de 709 pasadas nuevas. D-36 (el lote de negativos)
 y la medición de la ROI ya estaban aprobadas. **Revocable por Nicolás.** Desde este sello el texto de arriba no se
 reescribe: lo que cambie va en una adenda fechada debajo.

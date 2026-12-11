@@ -1,8 +1,8 @@
 # Pre-registro del censo de F en negativos limpios (S159, frente N, adenda al PREREGISTRO_N.md)
 
-> Escrito y commiteado ANTES de despachar el censo. Aprobado por Nicolás el 2026-10-21: «Sí: despacha el censo de ~120
+> Escrito y commiteado ANTES de despachar el censo. Aprobado por Nicolás el 2026-10-21: despachar el censo de ~120
 > pasadas (los 60 cúmulos de cumbre en 0 MW, los 59 far e Isluga 10-12) para cerrar el efecto de F en negativos, con
-> el mismo workflow de sólo lectura.» Origen: `verificador/INFORME.md`, afirmación 1, que refutó el estimador
+> el mismo workflow de sólo lectura. Origen: `verificador/INFORME.md`, afirmación 1, que refutó el estimador
 > ponderado de F (152,3 encendidos estimados contra un techo físico de 119).
 
 ## Población del censo (`06_censo.py`, salida `06_censo_salida.txt`, lista `objetivos_censo.json`)

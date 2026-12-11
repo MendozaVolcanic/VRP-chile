@@ -4,7 +4,7 @@
 S114 brainstorming D11 — barrido sistematico de discriminantes per-record.
 
 OBJETIVO: encontrar un campo (o combo) que separe FOCO REAL (Lascar far->summit, desierto)
-de A69 DIFUSO (nevados far->summit RUTINA). "Probar todo y descartar" (pedido Nicolas).
+de A69 DIFUSO (nevados far->summit RUTINA). Criterio: probar todo y descartar.
 
 Metrica: AUC (Mann-Whitney U / (n_pos*n_neg)) = P(un Lascar tenga mayor valor que un nevado).
   AUC ~1.0 o ~0.0 = separa fuerte. AUC ~0.5 = inutil. |AUC-0.5| = poder de separacion.

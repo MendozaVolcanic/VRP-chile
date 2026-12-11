@@ -22,7 +22,7 @@ no tiene ningún píxel. Señal débil: NTI máximo −0,906, BT máxima 277,7 c
 
 ## La decisión
 
-Nicolás eligió la recomendación B («lo que recomiendes»): no revertir; la unidad es la pasada; la vigilancia cuenta
+Nicolás eligió la recomendación B: no revertir; la unidad es la pasada; la vigilancia cuenta
 desde la adopción y lo anterior se informa como retrospectivo, sin disparar. Escrito al inicio del paso 9 de la regla,
 diciendo que se decidió viendo este caso. Con esa lectura, `sombra_latest_2026-10-19_lectura_decidida.json` da VERDE y
 el caso queda en el bloque `retrospectivo`, con su issue de investigación.

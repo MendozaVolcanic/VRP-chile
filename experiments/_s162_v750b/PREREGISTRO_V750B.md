@@ -10,8 +10,8 @@ nada hasta (1) el sello, (2) que la sesión del instrumento entregue la cobertur
 sesión hija VIIRS 750 (loop `tasks/LOOP_VIIRS750.md`), 2026-10-24. Programa:
 `docs/superpowers/specs/2026-10-24-programa-replica-por-sensor.md` §2 y §3.
 
-**Decisiones resueltas por la coordinadora (S162) bajo D-48** (Nicolás, 2026-10-24: «sobre las decisiones mías haz lo
-que tú recomiendes»), informadas a Nicolás para que pueda revertirlas: (1) en T decide sólo la tabla, en O tabla más
+**Decisiones resueltas por la coordinadora (S162) bajo D-48** (decisión de Nicolás del 2026-10-24: las decisiones del
+programa siguen la recomendación de la sesión), informadas a Nicolás para que pueda revertirlas: (1) en T decide sólo la tabla, en O tabla más
 OCR; (2) sin ganador nunca se elige un brazo que PIERDE o BLOQUEA; (3) la distancia del record se mide desde el cráter,
 como producción; (4) brazo B5 con la lectura del comentario del `.m` (corona sensible, centro conservador). DN-2 pasa a
 ser **paso obligatorio de la lectura**: si gana B2 o B4, antes de proponer la adopción se documenta que es fidelidad al

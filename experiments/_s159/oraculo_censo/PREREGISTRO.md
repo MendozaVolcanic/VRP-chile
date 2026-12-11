@@ -1,7 +1,7 @@
 # Pre-registro: censo del oráculo de MIROVA en todos los negativos limpios de VIIRS 750 (S159)
 
-> Escrito y commiteado ANTES de despachar el censo (2026-10-21). Escala aprobada por Nicolás («tenemos tokens, tiempo y
-> podemos probarlo todo»): todas las pasadas de la población del frente N. Origen: `experiments/_s159/n/verificador/INFORME.md`,
+> Escrito y commiteado ANTES de despachar el censo (2026-10-21). Escala aprobada por Nicolás:
+> todas las pasadas de la población del frente N. Origen: `experiments/_s159/n/verificador/INFORME.md`,
 > afirmación 3 (el oráculo cambia la detección, así que su efecto en negativos no tiene techo por censo parcial; cota
 > con la muestra 2,6 %, unos 139 negativos, ΔE hasta +34; y la comparación de N mezclaba el predicado del agente con el
 > del tablero).

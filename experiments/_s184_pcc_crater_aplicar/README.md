@@ -30,7 +30,7 @@ Pruebas: `tests/test_aplicar_pcc_crater_s184.py`.
 - 2026-10-21 05:48 NOAA-21: 10,115 MW a 9,40 km, pasa a 0,345 MW a 2,85 km (`final_hotspot_dist_km`).
 - 3 pasadas posteriores a la ventana (2026-11-14) quedan con `sens`; las cubre el paso 3 de la secuencia.
 
-## Secuencia de aplicación (Nicolás, 2026-11-14: «Sí, cúbrelos»)
+## Secuencia de aplicación (aprobada por Nicolás el 2026-11-14)
 
 Todas las pasadas de la cola (2026-11-14 en adelante) son ya versión estándar, así que el NRT no las reescribe solo.
 Después del «mergea #999» y del sí para escribir en `data/`:

@@ -59,9 +59,9 @@ P = para cada pasada nocturna de VIIRS 750 y cada volcán Tier A:
 | **P-cercano** | P con el record ubicado en el alertado más cercano al cráter | brazo de posición (§6 bis) |
 | **P-pico** | P con el record ubicado en el alertado de mayor M13 | brazo de posición (§6 bis) |
 
-**Brazos de posición (decisión de Nicolás del 2026-10-27, programa §7, rama `loop/activo` `72928820b`).** Sus palabras:
-«Sí: no fijes la regla todavía; mídela como brazo (radiante, cercano y pico) en los A/B de cada sensor contra lo que
-publica MIROVA». P, P-cercano y P-pico comparten **la misma detección y el mismo VRP** (la unión de los alertados del
+**Brazos de posición (decisión de Nicolás del 2026-10-27, programa §7, rama `loop/activo` `72928820b`).** Decisión: no fijar
+la regla todavía y medirla como brazo (radiante, cercano y pico) en los A/B de cada sensor contra lo que
+publica MIROVA. P, P-cercano y P-pico comparten **la misma detección y el mismo VRP** (la unión de los alertados del
 `.m`); sólo cambia el punto desde donde se mide la distancia del record al cráter, y con ella la clase `summit` o `far`
 que decide si el tablero publica. **P** (radiante) es lo que hace hoy la vía: el centroide del cúmulo 8-conexo del
 alertado más radiante. Físicamente, la regla decide sólo en una escena: un píxel débil junto al cráter y una fuente más
@@ -78,7 +78,7 @@ las pasadas lejanas quedó SIN DATO.
 
 ### 4.1 Equivalencia (PD3): la vía del pipeline reproduce al oráculo pasada por pasada
 
-> ⚠️ **Enmienda E-1 (2026-11-01, decisión de Nicolás vía la coordinadora S171/S172; hallazgo VS171-01 del verificador
+> ⚠️ **Enmienda E-1 (2026-11-01, decisión de Nicolás, S171/S172; hallazgo VS171-01 del verificador
 > S171, `D:/vrp-trabajo/temporales/ver_s171_equiv/INFORME.md`).** La vara del criterio 1 cambió después de este
 > pre-registro: en `3a02ad28f` la referencia de `equivalencia_v750a.py` pasó del relleno de Qhull (el de
 > `mirova_v750_r2`, que es el de Octave) al relleno de MATLAB, en el mismo commit que cableó la vía, y sin acta. Se
@@ -309,7 +309,7 @@ pierde contra P** en P2. Kgeo: cambia 7 a 13 de ~290 publicaciones de K, todas h
 
 ## 10b. Lecturas resueltas bajo D-48 (2026-10-25)
 
-Nicolás (2026-10-24, D-48): «sobre las decisiones mías haz lo que tú recomiendes». La sesión VIIRS 750 2 resolvió con
+Decisión D-48 de Nicolás del 2026-10-24: las decisiones del programa siguen la recomendación de la sesión. La sesión VIIRS 750 2 resolvió con
 su recomendación las cuatro lecturas que el analizador dejó para el sello (`LECTURAS_EVALUAR_V750A.md`); quedan
 informadas a Nicolás y son revocables antes del sello:
 

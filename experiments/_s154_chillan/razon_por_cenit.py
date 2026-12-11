@@ -2,7 +2,7 @@
 """S154, tarea 1.33: razón de magnitud contra MIROVA por pasada en Nevados de Chillán, con el cenit del sensor.
 
 POR QUÉ. Chillán en erupción (2026-10-18): detectamos de noche las mismas pasadas que MIROVA pero con menos magnitud.
-Este script deja reproducible la tabla que se mostró a Nicolás (antes vivía sólo en la conversación). La magnitud
+Este script deja reproducible esa tabla (antes no tenía script). La magnitud
 nuestra es la que el tablero muestra: el núcleo F5' en VIIRS 375 (f5_core_vrp_mw) y el cúmulo (primary_cluster.vrp_mw)
 en MODIS y VIIRS 750 (A10, matiz S132). La de MIROVA sale del consolidado remoto de Mirova-v1 (la tabla latest.php) y,
 si la pasada no está ahí, del OCR remoto. La ATRIBUCIÓN de la curva con el cenit (D17 o D25) NO sale de acá: ver

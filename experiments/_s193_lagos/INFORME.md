@@ -1,8 +1,8 @@
 # Falsos positivos sobre lagos: Laguna del Maule y los demás (S193, 2026-11-21)
 
-Pregunta de Nicolás (2026-11-21): «como enfrentamos falsos positivos dentro de lagos o cuerpos de agua como los que
-aparecen en laguna del maule, es una falla del codigo mirova o hay algo que se puede hacer? si no esta en el codigo
-esas mejoras pueden quedar para el experimental».
+Pregunta (2026-11-21): ¿los falsos positivos dentro de lagos o cuerpos de agua, como los de Laguna del Maule, son una
+falla del código de MIROVA o se puede hacer algo? Lo que no está en el código de MIROVA va al perfil
+`experimental`.
 
 Archivos de esta medición (todos en `D:\vrp-trabajo\temporales\s193\lagos\`):
 
@@ -39,7 +39,7 @@ se regeneran con `medir_agua.py` en unos 4 minutos): `experiments/_s193_lagos/`.
    excluidos (`NaN`) por volcán, y su comentario (l. 122 a 125 de `MIROVA_VIIRS750_hotspot_detection.m`) dice que las
    ROI se pueden adaptar «para excluir» otras fuentes térmicas persistentes de la ventana. Como MIROVA no monitorea
    Laguna del Maule, no hay una `BOX` suya que copiar: definirla es decisión de geólogo. Una regla general de máscara
-   de agua no está en MIROVA y va al perfil `experimental`, como pidió Nicolás.
+   de agua no está en MIROVA y va al perfil `experimental`.
 5. **El costo de una máscara mal hecha es alto y está medido:** los lagos cratéricos de Tupungatito, Planchón-Peteroa y
    Copahue ponen 1.693 pasadas de cumbre (a 5 km o menos) «a la orilla» del agua, 53 de ellas de 1 MW o más en Planchón-Peteroa. Una
    máscara con margen (orilla) las borraría. Una máscara que sólo saca celdas con 50 % o más de agua no toca ninguno de

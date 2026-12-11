@@ -1,6 +1,6 @@
 """S99 — Núcleo F5' vs Cluster: ¿cuál se asemeja MÁS a MIROVA? POR SENSOR.
 
-Pregunta de Nicolás: entre la magnitud "Cluster" (primary_cluster.vrp_mw crudo)
+Pregunta: entre la magnitud "Cluster" (primary_cluster.vrp_mw crudo)
 y el "Núcleo F5'" (recorte al pico de energía, frontend/index.html
 f5CoreMagnitude), ¿cuál se parece más a lo que MIROVA publica, y tiene sentido
 mantener las dos? Respuesta POR SENSOR (MODIS / VIIRS375 / VIIRS750).

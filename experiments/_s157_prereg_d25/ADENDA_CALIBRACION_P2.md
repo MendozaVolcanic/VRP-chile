@@ -1,8 +1,8 @@
 # Cuarta adenda al pre-registro de D25 sobre K: P2 se calibra como M
 
-**SELLADA por Nicolás el 2026-10-22 (D-42).** Respuesta textual, registrada por la sesión dueña del loop (S160
-nocturna), a la propuesta de calibrar P2 como M: «Sí a D-42 opción (a): calibra P2 como M en una cuarta adenda sellada,
-con los candados de V34-03 y V29-01 y verificador limpio antes del tag.» Escrita **antes** de leer el veredicto de V1,
+**SELLADA por Nicolás el 2026-10-22 (D-42).** Decisión registrada por la sesión dueña del loop (S160
+nocturna) sobre la propuesta de calibrar P2 como M: opción (a), P2 se calibra como M en una cuarta adenda sellada,
+con los candados de V34-03 y V29-01 y verificador limpio antes del tag. Escrita **antes** de leer el veredicto de V1,
 V2a y V2b, que siguen sin leer, y antes de abrir el brazo de sensibilidad del 17 al 19 de octubre (D-35, run
 39756261926). Todo lo que esta adenda no toca rige como está en `PREREGISTRO.md`, `ADENDA_CALIBRACION.md` (D-27),
 `ADENDA_PLACEBO.md` (D-28, D-30, D-32), `ADENDA_GEMELO.md` (D-34) y la exclusión de días de D-29.
