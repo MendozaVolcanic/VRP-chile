@@ -3,8 +3,8 @@
 **Lo que el mapa de Villarrica mostró no es de Villarrica.** Medido en los 11 volcanes con
 serie continua: la distancia mediana del cúmulo que publicamos al cráter es de **2,3 a 2,8 km
 en VIIRS 375 m** en nueve de ellos. Sólo dos se pegan al cráter, y son los dos con el foco
-más fuerte y más aislado. La pregunta de Nicolás —«¿esto podría estar pasando en todos los
-volcanes?»— tiene respuesta medida: sí.
+más fuerte y más aislado. La pregunta de si esto podría estar pasando en todos los
+volcanes (pedido de Nicolás) tiene respuesta medida: sí.
 
 Números en `experiments/_s133_villarrica_focus/anillo_tier_a.json`, script
 `anillo_tier_a.py`. Records publicados (magnitud > 0, clase *summit*) desde 2026-06-01.

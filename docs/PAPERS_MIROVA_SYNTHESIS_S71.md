@@ -1,6 +1,6 @@
 # Síntesis exhaustiva papers MIROVA — S71 (2026-05-21)
 
-> Trigger: Nicolás reportó que sesiones previas leyeron solo **notas markdown del Vault** (síntesis ~100-200 líneas), NO los PDFs completos. El verdict S71 T1 Fase 1 "papers NO resuelven D9" se basó en sample. Esta revisión es exhaustiva sobre los 3 papers canónicos + refs.
+> Trigger: aviso de Nicolás de que sesiones previas leyeron solo **notas markdown del Vault** (síntesis ~100-200 líneas), NO los PDFs completos. El verdict S71 T1 Fase 1 "papers NO resuelven D9" se basó en sample. Esta revisión es exhaustiva sobre los 3 papers canónicos + refs.
 
 ## Papers revisados directamente (full text)
 

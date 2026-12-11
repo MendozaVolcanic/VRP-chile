@@ -31,6 +31,11 @@ audit imprime como ::warning:: en su corrida:
 La vigilancia dueña de cada archivo sigue leyéndolo con su lector estricto (`vigilancia_sombra.leer_juzgadas`), que cae
 ante una entrada mal escrita o ambigua (con las mismas reglas: `fecha_valida`, `vrp_valido`, `misma_decision`) y abre el
 issue «el script falló»: ese es el aviso fuerte, acotado a una vigilancia.
+⚠️ S219 (A113; decisión 11 del bloque S219, Nicolás, 2026-12-11): ese lector YA NO CAE ante una entrada. Caer dejaba la
+vigilancia ciega para todos los volcanes por una errata. Ahora hace lo mismo que este registro: no acepta la entrada
+mala o ambigua (vuelve a poder disparar) y la deja en `juzgadas_saltadas` del JSON de la vigilancia, con la que el
+workflow de cada guardia abre el issue «juzgada mal escrita». Sólo un archivo ilegible entero (JSON roto, sin lista
+`pasadas`) la sigue haciendo caer. Prueba: tests/test_juzgadas_saltan_con_aviso_s219.py.
 Prueba: tests/test_perdidas_aceptadas_fuente_unica_s217.py.
 
 Sin dependencias del resto de scripts/: lo importan auto_audit_weekly y las vigilancias, que se importan entre sí.
@@ -63,7 +68,7 @@ def vrp_valido(v):
     """El VRP de MIROVA de una pasada juzgada o aceptada como float, o None si no es un VRP. Nunca lanza.
 
     La única regla de validez, compartida por este registro (que no acepta y avisa) y por el lector estricto de las
-    vigilancias (`vigilancia_sombra.leer_juzgadas`, que cae). POR QUÉ: el JSON de Python escribe y lee Infinity y NaN.
+    vigilancias (`vigilancia_sombra.leer_juzgadas`, que caía y desde S219 también salta con aviso). POR QUÉ: el JSON de Python escribe y lee Infinity y NaN.
     Un VRP juzgado infinito o NaN taparía esa pasada para siempre (`vrp_hoy <= inf` siempre es verdadero; con NaN,
     `vrp_hoy > nan` siempre es falso) y la vigilancia dejaría de avisar por grande que fuera la pérdida futura
     (verificadores de #1269 y #1273). Negativos no son un VRP. Un entero JSON enorme pasa el isinstance y desborda al
@@ -84,7 +89,7 @@ def fecha_valida(s):
     """¿`s` es un minuto UTC 'YYYY-MM-DD HH:MM' que existe en el calendario? Nunca lanza.
 
     La única regla de fecha, compartida por este registro (que no acepta y avisa) y por el lector estricto de las
-    vigilancias (que cae). POR QUÉ (R14FAB-103, acta de la ronda 14, decisión 5): con sólo la expresión regular,
+    vigilancias (que caía y desde S219 también salta con aviso). POR QUÉ (R14FAB-103, acta de la ronda 14, decisión 5): con sólo la expresión regular,
     «2026-99-99 88:77» quedaba aceptada sin aviso. Nunca calza con una pasada real, así que la alerta seguía como flag,
     pero el registro daba por aplicada una aceptación que no se aplicaba. La expresión regular se mantiene porque
     strptime acepta un dígito donde el formato pide dos.
@@ -103,7 +108,8 @@ def misma_decision(p, q):
 
     La única regla de duplicado, compartida por este registro y por el lector estricto de las vigilancias. Si discrepan,
     la pasada es ambigua: no hay forma segura de elegir (el menor callaba a la vigilancia, el último al audit), así que
-    el registro no la acepta y la vigilancia cae. Una anotación idéntica repetida se acepta una vez.
+    el registro no la acepta y la vigilancia tampoco (hasta S218 caía; desde S219 la salta con aviso). Una anotación
+    idéntica repetida se acepta una vez.
     """
     return (abs(vrp_valido(p.get("vrp_mirova_mw")) - vrp_valido(q.get("vrp_mirova_mw"))) <= 1e-9
             and _motivo(p) == _motivo(q) and p.get("protegida") == q.get("protegida"))

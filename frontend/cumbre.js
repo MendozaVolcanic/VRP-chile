@@ -1,5 +1,5 @@
-// cumbre.js (S194, salida intermedia de experiments/_s193_radiante_variante/INFORME.md que Nicolás aprobó el 2026-11-21:
-// «continua con todo lo que puedas»). Marca de sólo display «también hay calor en la cumbre».
+// cumbre.js (S194, salida intermedia de experiments/_s193_radiante_variante/INFORME.md que Nicolás aprobó el 2026-11-21).
+// Marca de sólo display «también hay calor en la cumbre».
 //
 // POR QUÉ. En una misma pasada puede haber un píxel tibio sobre el cráter y, a varios km, un cúmulo más radiante (salar
 // o roca tibia del altiplano, un incendio, un borde de nube). La regla de posición «radiante» (D8' de

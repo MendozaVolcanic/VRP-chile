@@ -1,8 +1,8 @@
 # Acta de la auditoría externa con Codex, ronda 12
 
-**Aprobada por Nicolás el 2026-12-09 con todas las recomendaciones** (respuesta a S216: «A y luego continúa con todo»). Escrita por S215 el 2026-12-08 a partir del pase ciego y la
+**Aprobada por Nicolás el 2026-12-09 con todas las recomendaciones** (respuesta a S216). Escrita por S215 el 2026-12-08 a partir del pase ciego y la
 confrontación de Codex del frente Z y del veredicto de su verificador Claude de contexto limpio. Nicolás aprobó lanzar
-la ronda el 2026-12-08 («Sí, ronda 12»). Como las rondas 10 y 11, la ronda 12 tuvo un solo frente y no hizo cierre
+la ronda el 2026-12-08. Como las rondas 10 y 11, la ronda 12 tuvo un solo frente y no hizo cierre
 informado aparte: esta acta lo reemplaza. Las decisiones de la tabla «Acta» se aprobaron tal como venían recomendadas; cada
 arreglo va en su propio PR con prueba que falla antes y verificador limpio.
 
@@ -125,7 +125,7 @@ Aprobada el 2026-12-09. Ningún arreglo aprobado toca `pipeline/process_*.py`, `
 | # | Decisión | Recomendación | Propuesta | Responsable, costo, límite y revisión |
 |---|---|---|---|---|
 | 1 | R12FZ-101 y 112 | arreglar | en `pares` de `scripts/inventario_alertas_reemplazo.py`: si la carpeta del antes no existe, o si un archivo del antes o del después existe y `_leer` da None (esquema inválido), salir con código 2, «no pude mirar», nunca 0 | sesión del loop; sin A45; PR chico con prueba que falle antes (los casos de `rep_101_112.py` del verificador y `confrontacion_sondas.py` del auditor, incluido el de antes y después inválidos) y verificador limpio con mutaciones |
-| 2 | R12FZ-V201 | arreglar | que la guarda de `reproc-chunked.yml` rehúse toda carpeta publicada que vigila el inventario (`mirova_equivalent`, `sombra_34` y `historia_34`); los reemplazos de esas carpetas siguen por `aplicar-reemplazo.yml`, que tiene el candado | sesión del loop; sin A45 (sólo el workflow); prueba que falle antes sobre la guarda y verificador limpio; si Nicolás prefiere conservar ese camino, la alternativa es correr el inventario antes del `git push` |
+| 2 | R12FZ-V201 | arreglar | que la guarda de `reproc-chunked.yml` rehúse toda carpeta publicada que vigila el inventario (`mirova_equivalent`, `sombra_34` y `historia_34`); los reemplazos de esas carpetas siguen por `aplicar-reemplazo.yml`, que tiene el candado | sesión del loop; sin A45 (sólo el workflow); prueba que falle antes sobre la guarda y verificador limpio; si se prefiere conservar ese camino, la alternativa es correr el inventario antes del `git push` |
 | 3 | R12FZ-110 | arreglar | en `scripts/sync_mirova_csv.sh`, regenerar los JSON por volcán también cuando cambió sólo el OCR (`ocr_changed=true`) | sesión del loop; sin A45; prueba que falle antes con un cambio sólo del OCR y verificador limpio; costo: una condición |
 | 4 | R12FZ-107 | arreglar | corregir el aviso de los preliminares (sí tienen barrido semanal de huecos desde #1215) en `frontend/cobertura.js` y en la cabecera de `scripts/cobertura_sombra_34.py`; la línea de la ficha la corrige quien mergea | sesión del loop; sin A45; prueba que fije el texto y falle antes |
 | 5 | R12FZ-109 | arreglar | agregar a las pruebas del inventario una que mate el mutante M13 (inventario que ignora `primary_cluster.vrp_mw`); el auditor dejó una que lo rechaza y pasa sobre el árbol de hoy | sesión del loop; sólo pruebas, sin A45; la prueba debe fallar con el mutante y pasar hoy; verificador limpio |

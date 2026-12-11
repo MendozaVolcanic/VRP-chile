@@ -21,7 +21,7 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
 <script src="periodo.js"></script><!-- S153: período (noche o rango) común a las tres vistas --> <script src="diurno.js"></script><!-- S193: qué pasada nuestra es diurna (MODIS de día) y su sol; misma línea por G8 -->
-<script src="cambio_detector.js"></script><!-- S153: marca de la fecha de adopción del detector K (aviso y línea vertical) --> <script>if (typeof CambioDetector === "undefined") console.error("VRP Chile: no cargó cambio_detector.js; los filtros de cirrus y campo difuso ocultan también los records de la vía «código MIROVA» (regla anterior a S173)");</script><!-- S173 S1 (VPR944-02): la exención de la vía cae a la regla anterior si el módulo no carga; esto lo dice en consola. Misma línea por el guard G8 --> <script src="cese_plataformas.js"></script><!-- S159: aviso del cese de Suomi NPP (NASA, 2026-11-02 13:00 UTC) y línea vertical; en la misma línea para no correr las citas archivo:línea del CLAUDE.md (guard G8) --> <script src="agua.js"></script><!-- S193: marca «pico sobre agua» (sólo display); misma línea por G8 --> <script src="cumbre.js"></script><!-- S194: marca «también hay calor en la cumbre» (sólo display); misma línea por G8 --> <script src="crater_no_medido.js"></script><!-- S194: marca «cráter no medido» (MIR perdida o saturada sobre el cráter; sólo display); misma línea por G8 --> <script src="cobertura.js"></script><!-- S199 (F6-112): pasadas no medidas (data/cobertura/; sólo display); misma línea por G8 -->
+<script src="cambio_detector.js"></script><!-- S153: marca de la fecha de adopción del detector K (aviso y línea vertical) --> <script>if (typeof CambioDetector === "undefined") console.error("VRP Chile: no cargó cambio_detector.js; los filtros de cirrus y campo difuso ocultan también los records de la vía «código MIROVA» (regla anterior a S173)");</script><!-- S173 S1 (VPR944-02): la exención de la vía cae a la regla anterior si el módulo no carga; esto lo dice en consola. Misma línea por el guard G8 --> <script src="cese_plataformas.js"></script><!-- S159: aviso del cese de Suomi NPP (NASA, 2026-11-02 13:00 UTC) y línea vertical; en la misma línea para no correr las citas archivo:línea del CLAUDE.md (guard G8) --> <script src="agua.js"></script><!-- S193: marca «pico sobre agua» (sólo display); misma línea por G8 --> <script src="cumbre.js"></script><!-- S194: marca «también hay calor en la cumbre» (sólo display); misma línea por G8 --> <script src="crater_no_medido.js"></script><!-- S194: marca «cráter no medido» (MIR perdida o saturada sobre el cráter; sólo display); misma línea por G8 --> <script src="cobertura.js"></script><!-- S199 (F6-112): pasadas no medidas (data/cobertura/; sólo display); misma línea por G8 --> <script src="provisorio_nrt.js"></script><!-- S219: marca «provisorio (NRT)» en la detección sin su Standard (sólo display); misma línea por G8 --> <script>if (typeof ProvisorioNrt === "undefined") console.warn("VRP Chile: no cargó provisorio_nrt.js; las pasadas NRT se ven sin el rótulo «provisorio (NRT)»");</script>
 <style>
 :root {
   --bg: #1a1a2e; --surface: #16213e; --card: #0f3460;
@@ -125,7 +125,7 @@ main { padding: 12px 24px 32px; max-width: 1600px; margin: 0 auto; }
 }
 .mc-footer .last { color: var(--text); }
 /* S109 — frescura de monitoreo (última pasada procesada, estilo MIROVA) */
-.mc-sobre-agua { font-size: 0.66rem; color: #40c4ff; margin-top: 3px; } .mc-sobre-agua:empty { display: none; }   /* S193 */ .mc-calor-cumbre { font-size: 0.66rem; color: #ff8a65; margin-top: 3px; }   /* S194 */ .mc-crater-no-medido { font-size: 0.66rem; color: #ffab40; margin-top: 3px; }   /* S194: cráter no medido */ .mc-no-medido { font-size: 0.66rem; color: #ce93d8; margin-top: 3px; }   /* S199: pasadas no medidas */ .mc-falla-carga { font-size: 0.66rem; color: #ff6b6b; font-weight: 600; margin-top: 3px; cursor: help; }   /* R4FEF-109: archivo sin leer */
+.mc-sobre-agua { font-size: 0.66rem; color: #40c4ff; margin-top: 3px; } .mc-sobre-agua:empty { display: none; }   /* S193 */ .mc-calor-cumbre { font-size: 0.66rem; color: #ff8a65; margin-top: 3px; }   /* S194 */ .mc-crater-no-medido { font-size: 0.66rem; color: #ffab40; margin-top: 3px; }   /* S194: cráter no medido */ .mc-no-medido { font-size: 0.66rem; color: #ce93d8; margin-top: 3px; }   /* S199: pasadas no medidas */ .mc-provisorio { display: block; font-size: 0.66rem; color: #b39ddb; margin-top: 3px; cursor: help; } .mc-provisorio-dia { color: #b39ddb; cursor: help; }   /* S219: detección sin su Standard */ .mc-falla-carga { font-size: 0.66rem; color: #ff6b6b; font-weight: 600; margin-top: 3px; cursor: help; }   /* R4FEF-109: archivo sin leer */
 .mc-diurna { font-size: 0.66rem; color: #ffc400; margin-top: 3px; } .mc-mon-dia { color: #c9a227; }   /* S193: pasada de día */
 .mc-monitor { font-size: 0.68rem; margin-top: 4px; display: flex; align-items: center; gap: 4px; }
 .mc-mon-dot { font-size: 0.7rem; line-height: 1; }
@@ -347,7 +347,7 @@ function _havKm(lat1, lon1, lat2, lon2) {
 }
 
 function f5CoreMagnitude(r, innerKm) {
-  // S180 (Nicolás, 2026-11-11: «Sí, exímela»): la vía «código MIROVA» es el detector de MIROVA y suma todos
+  // S180 (decisión de Nicolás, 2026-11-11: eximir la vía del núcleo F5): la vía «código MIROVA» es el detector de MIROVA y suma todos
   // los píxeles alertados, como MIROVA; el núcleo se hizo para el halo frío de K y recortarla deshace lo que
   // corrige. null = sin núcleo, todos los llamadores muestran el cúmulo. La marca la lee el módulo (A102).
   // Guard: tests/test_f5_no_recorta_via_s180.py
@@ -826,6 +826,15 @@ function etiquetaDiaSparkline(v, observado, noMedido, sat, sinFondo) {
 // las últimas 48 h con el cráter sin medir entero o la MIR saturada, si no es más vieja que la detección de la tarjeta.
 // S216 (Codex R8FV-110; Nicolás, 2026-12-09): también la de día, que era la que quedaba sin aviso (MODIS de día con las
 // bandas 22 y 21 perdidas en el foco sale 0 MW). Mosaico no tiene toggle de sensores. {texto, title} o null.
+// S219: la detección de la tarjeta viene del dato rápido de NASA (NRT) y todavía no tiene su Standard: su potencia puede
+// cambiar unos puntos (frontend/provisorio_nrt.js). Sólo avisa. Guard: tests/test_tablero_provisorio_nrt_s219.py.
+function ponerProvisorioTarjeta(card, rec, ts) {
+  if (typeof ProvisorioNrt === "undefined") return null;
+  const s = ProvisorioNrt.poner(card, rec, "mc-provisorio", "Valor " + ProvisorioNrt.ROTULO);
+  if (s) s.title = "Detección " + String(ts).slice(0, 16) + " UTC. " + ProvisorioNrt.TITULO;
+  return s;
+}
+
 function avisoCraterMosaico(records, latestRec, latestTs) {
   if (typeof CraterNoMedido === "undefined") return null;
   const lnm = CraterNoMedido.ultimaPasadaNoMedida(records, Date.now() - 48 * 3600000, null, parseUtcMs);
@@ -972,7 +981,7 @@ function renderMosaico() {
       ]),
       el("span", { className: "mc-level " + level.cls, textContent: rotuloNivel(level, lastEventTime(records), lastEventTime(records, true)) }),   // S192 (F5-101)
     ]);
-    card.appendChild(metrics);
+    card.appendChild(metrics);   ponerProvisorioTarjeta(card, latestRec, latestTs);   // S219: la detección de la tarjeta, sin su Standard
     if (d && d.falla) card.appendChild(el("div", { className: "mc-falla-carga", title: TXT_FALLA_CARGA, textContent: "⚠ " + textoFallaCarga(d.falla) }));   // R4FEF-109
 
     // S193: el píxel más caliente de la última detección cae sobre agua (frontend/agua.js; igual que la tarjeta de
@@ -994,7 +1003,7 @@ function renderMosaico() {
       const dd = el("div", { className: "mc-diurna", textContent: DiurnoTablero.SIMBOLO + " de día: " + fmtVRP(dia48.max) +
         " MW · " + fmtLocalCL(dia48.ts) });   // S217: hora de Chile, como la tarjeta de index.html
       dd.title = "Última detección DIURNA (48 h): " + dia48.ts.slice(0, 16) + " UTC, hace " + fmtRelativeTime(dia48.ts) + ", " + (dia48.sensor || "") + ". " +
-        "De día la lectura puede incluir reflejo solar, así que no fija el valor ni el nivel.";
+        "De día la lectura puede incluir reflejo solar, así que no fija el valor ni el nivel.";   if (typeof ProvisorioNrt !== "undefined") ProvisorioNrt.poner(dd, dia48.rec, "mc-provisorio-dia");   // S219
       card.appendChild(dd);
     }
     // S194: pasada lejana de las últimas 48 h con alertados también dentro del radio de la cumbre (frontend/cumbre.js;

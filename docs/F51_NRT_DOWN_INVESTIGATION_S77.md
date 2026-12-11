@@ -1,7 +1,7 @@
 # F51 — NRT cron down investigation (S77)
 
 **Fecha**: 2026-05-24
-**Tarea**: diagnóstico read-only del bloqueo NRT cron tras reportar Nicolás "el NRT no está funcionando".
+**Tarea**: diagnóstico read-only del bloqueo NRT cron tras el aviso de Nicolás de que el NRT no estaba funcionando.
 **Modo**: investigación only. NO se modificó workflow ni pipeline.
 **Predecesor**: `experiments/129_nrt_cron_nasa_azure_diagnosis/diagnosis.md` (S71, 2026-05-20) — propuso el fix TOKEN, implementado S72 commit `137371b1`, pero **insuficiente**: ver causa raíz §3.
 

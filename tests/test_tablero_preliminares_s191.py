@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """S191 (2026-11-20): los 34 volcanes sin MIROVA quedan a la vista como PRELIMINARES, con «paridad no medida».
 
-POR QUÉ. Decisión de Nicolás del 2026-11-20 («Preliminares, rotulados»; N1 y D14 de tasks/DECISIONES_34_S187.md,
+POR QUÉ. Decisión de Nicolás del 2026-11-20 (preliminares, rotulados; N1 y D14 de tasks/DECISIONES_34_S187.md,
 opción b). Los 34 están en la página principal junto a los 11 desde #992, pero MIROVA no los publica: no hay con qué
 medir su paridad, y nadie revisó todavía si su calor es volcánico (fumarola, lago tibio, campo geotermal). Hasta hoy la
 barra «Estado actual» los sumaba en las mismas casillas que a los 11: un punto «Moderado» en un volcán nuevo valía lo

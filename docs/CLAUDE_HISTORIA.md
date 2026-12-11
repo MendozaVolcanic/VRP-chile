@@ -731,9 +731,9 @@ para cross-linking con conceptos volcanológicos pero NO contiene los PDFs.
      estén verdes y el plan parezca seguro.
   Razón: NRT cron corre 12 veces/día sobre 11+ volcanes. Un bug que pasa
   tests pero rompe semántica VRP se replica a 132+ records antes de
-  detectarlo. Lección concreta S75: Nicolás preguntó *"no tienes que salvar
-  la configuración actual antes? eso no sería más conservador?"* justo
-  cuando yo iba a empezar A2 — fue el sanity check correcto, y por eso
+  detectarlo. Lección concreta S75: justo antes de empezar A2, Nicolás pidió respaldar
+  la configuración actual, lo más conservador;
+  ese era el sanity check correcto, y por eso
   hoy existe el tag `pre-s75-vrptir-a2-integration` que respalda PR #158.
 
 - **A46. Schema asimétrico hotspot single vs primary_cluster es vector de bugs
@@ -900,11 +900,11 @@ para cross-linking con conceptos volcanológicos pero NO contiene los PDFs.
   una auditoría de número-vs-número; solo aparece comparando ubicaciones.
 
 - **A62. AUDIT-ADVERSARIAL: la insistencia del experto de dominio es señal, no
-  ruido** (S97, pedido explícito Nicolás "qué hacer para que te fijes"). Al
-  concluir "estamos bien", y MÁS aún cuando Nicolás (geólogo, conoce el volcán)
+  ruido** (S97, pedido de Nicolás). Al
+  concluir "estamos bien", y MÁS aún cuando el geólogo que conoce el volcán
   disiente, **asumir que hay un error y refutarlo con datos** antes de reafirmar.
   No defender la propia conclusión. S97: estuve sobreconfiado, me contradije
-  varias veces, y solo cavé hondo cuando Nicolás insistió. Herramientas que SÍ
+  varias veces, y solo cavé hondo ante la insistencia del experto. Herramientas que SÍ
   tengo y debo usar antes de decir "no puedo": **Chrome MCP** (mirovaweb/Maps),
   **TIF en `../mirova-tif-archive`** (sibling del repo, NO interno).
 
@@ -976,7 +976,7 @@ para cross-linking con conceptos volcanológicos pero NO contiene los PDFs.
 
 - **A68. "Sobre-detección" reportada por el experto: separar display de over-detección real
   ANTES de tocar pipeline** (S103, re-auditoría PCC/Villarrica pedida por Nicolás). Cuando
-  Nicolás marca "hay demasiado" en el mapa (A62 = señal), el cruce de 4 ejes (display, espacial
+  el experto señala exceso de detecciones en el mapa (A62 = señal), el cruce de 4 ejes (display, espacial
   A61, cruce-MIROVA, código) reveló: (1) los **núcleos son calor real** (t_max−t_bg +10K, 0%
   más fríos que el fondo — REFUTÉ el claim de un subagente de "70% píxel frío"; miró el footprint
   crudo, no el record); (2) PCC "lejos del cráter" (mediana 10.5km) **NO es error** — es el
@@ -1613,8 +1613,8 @@ para cross-linking con conceptos volcanológicos pero NO contiene los PDFs.
 - **A115. Si un criterio necesita un umbral, se le pregunta a la referencia antes de inventarlo: el
   objetivo del proyecto ordena la decisión** (S147, error propio que corrigió Nicolás; regla general).
   Agregué al evaluador un criterio de posición del cúmulo (C7) con un umbral inventado, cero cúmulos
-  movidos más de 500 m, y se lo llevé a Nicolás como una decisión de gusto: «cuánto movimiento
-  toleras». Tenía la referencia de MIROVA congelada en el mismo directorio. Medido contra ella, el
+  movidos más de 500 m, y se lo llevé a Nicolás como una decisión de gusto (cuánto movimiento
+  tolerar). Tenía la referencia de MIROVA congelada en el mismo directorio. Medido contra ella, el
   criterio dispara en **94 de 96 casos fuera del universo que MIROVA puede arbitrar**, o sea que no
   sirve para la réplica; y al mirarlo así apareció algo mejor que el criterio (la estabilidad del
   cúmulo: 1,3 % donde MIROVA alertó contra 22,8 % donde no vio nada, con el confusor de magnitud
@@ -1794,7 +1794,7 @@ después hay que revertir.
 | **Antes de aceptar resultado A/B con "mejora" >30%** | **`superpowers-systematic-debugging` + R3 audit independiente** | S33: cuestionar la métrica antes de confirmar resultado. Audit independiente (`experiments/76_audit_independent.py`) debe coincidir |
 | **Antes de modificar `pipeline/audit_metrics.py` o cualquier función de métrica** | **R1 + R7 — tests sintéticos antes del cambio** | Bug S33 era detectable con 1 test unitario. Ver `tests/test_audit_metrics.py` |
 | 2+ investigaciones independientes que se pueden hacer en paralelo | `dispatching-parallel-agents` | Paralelismo real vía subagentes, no serie |
-| Nicolás pide "automatiza X", "cada vez que Y", "antes de Z hacé W" | `update-config` | Esto es un hook de settings.json, no instrucción conversacional |
+| Pedido de automatizar ("automatiza X", "cada vez que Y", "antes de Z haz W") | `update-config` | Esto es un hook de settings.json, no instrucción conversacional |
 | Trabajo con HDF/NetCDF/DataFrames grandes de records satelitales | `pandas-pro` | Operaciones vectorizadas, no loops |
 | Audit script que tarda >5 min | `python-performance-optimization` | Perfilar antes de "optimizar a ojo" |
 | Diseñar nuevo experimento (`experiments/NN_*.py`) | `writing-plans` + `test-driven-development` | Mismo rigor que código de producción |
@@ -1852,7 +1852,7 @@ Métricas derivadas:
   la réplica»): en la réplica el recall se mide **contra MIROVA** y en las dos direcciones, porque
   callar donde MIROVA calla también es parte de la réplica. Ninguna alerta protegida (alerta de
   MIROVA de 1 MW o más) se puede perder; bajo 1 MW, una alerta perdida y una publicación de más pesan
-  igual. Nicolás decidió «de Bajo para arriba»; el corte de 1 MW lo puso la tarea 0.2 (PR #780) y lo
+  igual. Nicolás decidió proteger las alertas de MIROVA de clase Bajo para arriba; el corte de 1 MW lo puso la tarea 0.2 (PR #780) y lo
   sostiene el banner de MIROVA, no el paper. (⚠️ **S160** (hallazgo 283, `experiments/_s160_audit/v4/INFORME.md`
   §3): el 439 y el 992 que siguen son de la unión del 2026-10-14 (`03c44eed7`), donde se reproducen exactos; sobre
   la de main `d516b9d8c` dan 478 y 1.055 por corpus vivo (A90), y decide la definición, no el número; ver la marca
@@ -2107,7 +2107,7 @@ cat docs/MIROVA_DIVERGENCES.md                       # catálogo vivo
 > que decían esto por partes (B1 y B2 como «PROPUESTA») están en la historia. Ver `docs/MISSION.md`, ficha v1.18 y
 > v1.23 a v1.25. (historia: Misión vinculante)
 
-> ⚠️ **S192 (A113, decisión de Nicolás del 2026-11-21, «Sí, suspéndela»): la reversión pre-autorizada de los tres
+> ⚠️ **S192 (A113, decisión de Nicolás del 2026-11-21): la reversión pre-autorizada de los tres
 > sensores está SUSPENDIDA** hasta que (1) el tablero marque el paso de la vía a K y (2) una regla aprobada por Nicolás
 > diga qué pasa con la historia ya publicada. Por qué (F11-102, auditoría Codex ronda 2, frente 11): la historia es
 > toda de la vía y `frontend/cambio_detector.js` sólo marca K seguido de la vía (⚠️ S193: describe el tablero anterior a #1072, que desde el 2026-11-21 marca también el paso de la vía a K con la línea «vuelve a K»; lo que falta para levantar la suspensión es la condición (2) y la decisión de Nicolás), así que un revert dejaría caer la
@@ -2173,7 +2173,7 @@ local (`find documentacion/ -iname "*<topic>*"`), síntesis, PDF, y sólo entonc
   ficha v1.29) y `sens` en Tupungatito (D36); en VIIRS 375 la caja C13 en el cráter; en MODIS `def`, 5 × 5 al centro.
   `inner_radius_km` sólo clasifica. (S186)
 
-- **Regla de posición «radiante» (decisión de Nicolás del 2026-11-15 en S186, «Formalizar radiante», respuesta a
+- **Regla de posición «radiante» (decisión de Nicolás del 2026-11-15 en S186, respuesta a
   §b.3 del bloque S186; transmitida por la coordinadora S186):** la
   posición del record de la vía es el centroide del cúmulo 8-conexo que contiene a la alertada de mayor radiancia MIR,
   aunque haya otra alertada más débil en el cráter; `distance_class` y la publicación en el tablero salen de ahí. El
@@ -2260,7 +2260,7 @@ docs/CLAUDE_HISTORIA.md, inicio de «Reglas operacionales S14».
 
 - **A38.** Antes de borrados masivos (>10 archivos o >50 MB): inventario, tag `pre-<scope>-cleanup` + push, confirmación. (historia: A38)
 
-- **A39.** Claude mergea PRs con `mergeStateStatus=CLEAN`, checks verdes y 0 regresiones (alta criticidad: confirmar); fallback `gh api --method PUT .../pulls/<N>/merge`. Enmienda S142: «0 checks» recién abierto es SIN DATO (`gh pr checks <N> --watch`); tras editar un documento, `grep -rl <archivo> tests/` y suite completa. Enmienda S193 (Nicolás, 2026-11-21, textual: «no necesitas pedirme permiso para mergear, si es lo que recomiendas puedes hacerlo tu mismo, siempre podemos volver atras»): la dueña del loop mergea sin pedir «mergea #N» los PR que recomienda (CLEAN, CI verde, ficha al mergear, `--match-head-commit`) e informa después; lo dudoso se pregunta igual, y A45 para EMPEZAR un cambio y las decisiones científicas siguen siendo de Nicolás. (historia: A39)
+- **A39.** Claude mergea PRs con `mergeStateStatus=CLEAN`, checks verdes y 0 regresiones (alta criticidad: confirmar); fallback `gh api --method PUT .../pulls/<N>/merge`. Enmienda S142: «0 checks» recién abierto es SIN DATO (`gh pr checks <N> --watch`); tras editar un documento, `grep -rl <archivo> tests/` y suite completa. Enmienda S193 (decisión de Nicolás, 2026-11-21: los PR que Claude recomienda se mergean sin pedir permiso, porque siempre se puede volver atrás): la dueña del loop mergea sin pedir «mergea #N» los PR que recomienda (CLEAN, CI verde, ficha al mergear, `--match-head-commit`) e informa después; lo dudoso se pregunta igual, y A45 para EMPEZAR un cambio y las decisiones científicas siguen siendo de Nicolás. (historia: A39)
 
 - **A40.** Búsqueda bibliográfica dirigida: manual `investigacion` (OpenAlex) > orquestadores con WebSearch. (historia: A40)
 

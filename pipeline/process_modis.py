@@ -174,7 +174,6 @@ from pipeline.profile import (
     PATH_D_ONLY_CAP_MW,
     PATH_D_ONLY_CAP_TBG_MAX_K,
     ENABLE_BT_SAT_SECONDARY_GUARD,
-    BT_SAT_MIR_K_MODIS,
     ENABLE_MODIS_B22_PRIMARY,
     ENABLE_MODIS_MIR_LAMBDA_POR_BANDA,
     ENABLE_MODIS_DISTANCE_CLASS_FROM_CLUSTER,
@@ -266,6 +265,13 @@ def read_modis_l1b(hdf_path: Path) -> dict:
     band21 = calibrate(BAND21_IDX, BAND21_LAMBDA)
     band22 = calibrate(BAND22_IDX, BAND22_LAMBDA)
     band31 = calibrate(BAND31_IDX, BAND31_LAMBDA)  # E3: TIR for NTI
+    # S219 (F1-306, auditoría de lectura S218): el techo válido de cada banda MIR es la radiancia del último SI válido
+    # (32767) con la escala de ESTE archivo, con la misma cuenta que calibrate(). POR QUÉ: el tope de K salía de un
+    # número fijo (500 K) y borraba la banda 21 válida entre unos 499 y 514,5 K, justo el píxel más caliente de una
+    # erupción grande. Sólo lo lee el tope de K en calculate_vrp; las bandas no cambian (la vía las lee de aquí).
+    _si_max = np.array([INVALID_SI_THRESHOLD], dtype=np.float32)
+    rad_techo = {"band21": float(((_si_max - offsets[BAND21_IDX]) * scales[BAND21_IDX])[0]),
+                 "band22": float(((_si_max - offsets[BAND22_IDX]) * scales[BAND22_IDX])[0])}
 
     # --- Read coarse geolocation (5km grid embedded in MOD021KM) ---
     lat_coarse = sd.select("Latitude").get().astype(np.float32)   # (406, 271) for 2030x1354
@@ -301,7 +307,7 @@ def read_modis_l1b(hdf_path: Path) -> dict:
               for k, v in angles_coarse.items()}
 
     return {"band21": band21, "band22": band22, "band31": band31,
-            "lat": lat, "lon": lon, "angles": angles}
+            "lat": lat, "lon": lon, "angles": angles, "rad_techo": rad_techo}
 
 
 def derivar_distance_class(final_dist_km, pc_dist_km, inner_km, desde_cluster):
@@ -344,6 +350,23 @@ def merge_mir_bands(rad21, rad22, b22_primary):
     if b22_primary:
         return np.where(np.isnan(rad22), rad21, rad22)
     return np.where(np.isnan(rad21), rad22, rad21)
+
+
+def fuera_del_rango_valido(rad21, rad22, rad_techo, b22_primary):
+    """True donde la radiancia MIR con que K arma `bt_mir` supera el techo válido de SU banda en el archivo.
+
+    POR QUÉ (S219, F1-306): el tope de K era un número fijo, 500 K, y la banda 21 llega válida hasta el máximo de la
+    escala del archivo (SI 32767, unos 514,5 K en Aqua): borraba datos que el archivo declara válidos. El techo sale
+    ahora del propio gránulo (`rad_techo` de read_modis_l1b) y se compara en radiancia, con la banda de origen de cada
+    píxel por la misma regla de merge_mir_bands, sin pasar por Planck (sin redondeo en el borde). Un valor sobre la
+    escala (un sentinela que escapara de calibrate, el caso de F2.8) sigue fuera.
+    `rad_techo` None (un lector sintético que no lo trae): no hay techo del archivo y no se borra nada."""
+    if rad_techo is None:
+        return np.zeros(np.shape(rad21), dtype=bool)
+    t21 = np.where(np.isnan(rad21), np.nan, rad_techo["band21"])
+    t22 = np.where(np.isnan(rad22), np.nan, rad_techo["band22"])
+    with np.errstate(invalid="ignore"):
+        return merge_mir_bands(rad21, rad22, b22_primary) > merge_mir_bands(t21, t22, b22_primary)
 
 
 def lambda_mir_por_pixel(m21, m22, b22_primary, por_banda):
@@ -500,6 +523,8 @@ def _regrid_modis_granule(data: dict, center_lat: float, center_lon: float,
     out["lon"] = out_lon
     out["angles"] = {k: (g[f"__ang__{k}"] if k in nombres_ang else None)
                      for k in angles}
+    # S219: el techo válido es del archivo, no de la grilla; la interpolación lineal no lo supera.
+    out["rad_techo"] = data.get("rad_techo")
     return out
 
 
@@ -735,12 +760,13 @@ def calculate_vrp(hdf_path: Path, geo_path: Path,
     _lam_pix = lambda_mir_por_pixel(bt21, bt22, ENABLE_MODIS_B22_PRIMARY, ENABLE_MODIS_MIR_LAMBDA_POR_BANDA)
     _lam_bg = lambda_mir_fondo(ENABLE_MODIS_B22_PRIMARY, ENABLE_MODIS_MIR_LAMBDA_POR_BANDA)
 
-    # F2.8 S73 H3: defensa secundaria post-Planck-inversion.
-    # Si por alguna razón un pixel saturado escapó al fix L1B (calibrate() filter
-    # dn > 32767), su BT extrapolado seguro está por arriba de 500 K (Coppola 2025
-    # Cap.11 Table 1 MODIS B21 sat threshold). Defense in depth, costo trivial.
+    # F2.8 S73 H3: defensa secundaria. Si por alguna razón un pixel saturado escapó al fix L1B (calibrate() filter
+    # dn > 32767), queda sin dato. ⚠️ S219 (F1-306, A113): el tope sale del rango válido del archivo
+    # (fuera_del_rango_valido); antes era `bt_mir > BT_SAT_MIR_K_MODIS` (500 K fijo, «Coppola 2025 Cap.11 Table 1»)
+    # y borraba la banda 21 válida entre unos 499 y 514,5 K.
     if ENABLE_BT_SAT_SECONDARY_GUARD:
-        bt_mir = np.where(bt_mir > BT_SAT_MIR_K_MODIS, np.nan, bt_mir)
+        bt_mir = np.where(fuera_del_rango_valido(rad21, rad22, data.get("rad_techo"), ENABLE_MODIS_B22_PRIMARY),
+                          np.nan, bt_mir)
 
     # E3: TIR Band 31 for NTI. Keep the MIR radiance we'll use for NTI aligned
     # with whichever band provided bt_mir (21 primary, 22 fallback).

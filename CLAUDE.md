@@ -193,7 +193,7 @@ método: ese camino no corre desde #850 (D30). (historia: Reglas operacionales)
 - **A97.** Atribuir un mecanismo simulando la etapa siguiente con el predicado literal del dashboard.
 - **A98.** La brecha de paridad es sobre-publicación, no recall; toda métrica lleva negativos limpios.
 - **A99.** El 0,995 compensa entre volcanes: sigue la búsqueda en k, área, banda o Planck.
-- **A100.** El keep-peak focal (`FOCAL_CLUSTER_KEEP_PEAK`, `pipeline/process_modis.py:1356`) sólo actúa en K; el del Test 1, nunca.
+- **A100.** El keep-peak focal (`FOCAL_CLUSTER_KEEP_PEAK`, `pipeline/process_modis.py:1382`) sólo actúa en K; el del Test 1, nunca.
 - **A101.** Las citas `file:line` se remapean por contenido (`scripts/remapear_citas.py`), salvo A6 y A49.
 - **A102.** Al corregir una función, buscar también sus copias en línea.
 - **A103.** La pérdida de vecinos tibios está en la detección, no en el ensamblado.

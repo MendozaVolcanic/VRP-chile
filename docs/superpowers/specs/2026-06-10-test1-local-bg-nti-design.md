@@ -253,7 +253,7 @@ debería caer):
 
 ## 16. Verificación S106 pedida por Nicolás — estratificación por sensor (A62)
 
-Nicolás objetó (con razón) que el audit §15 contaba noches ALERTA del CSV MIROVA de
+Corrección de Nicolás: el audit §15 contaba noches ALERTA del CSV MIROVA de
 CUALQUIER sensor contra nuestros records VIIRS375. El CSV tiene 3 valores de `Sensor`:
 MODIS / VIIRS / VIIRS375. Re-audit manzanas-con-manzanas (`audit_sensor_strat.py`,
 noches ALERTA **VIIRS375** vs records VIIRS375 nuestros):

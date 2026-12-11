@@ -20,7 +20,7 @@
 > Tests 1 a 3 de SP426.5. Sale de la auditoría S146 (V-06 y V-08), que abrió D30 y D31 en el
 > catálogo. Sigue sin enviarse nada: el correo lo mandas tú desde tu cuenta.
 
-> **Ajuste S142.** Nicolás decidió "ajustar y enviar". Cambios respecto de S139: la pregunta 4 se
+> **Ajuste S142.** Nicolás decidió ajustar y enviar. Cambios respecto de S139: la pregunta 4 se
 > acota a lo que las lecturas de S141 no contestan (recorte a cero y tamaño de la vecindad,
 > `docs/audit_s139/LECTURA_PDF_SEGUNDA_PASADA.md` l. 50); la 6 se acota igual (método exacto del bow tie
 > y caja o disco, l. 51); la 8 se reemplaza, porque el artículo de Scientific Data 2026 ya contesta qué es

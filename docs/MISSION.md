@@ -5,8 +5,8 @@
 > pipeline algorítmico.
 
 > ⚠️ **S192 (A113, 2026-11-21): la reversión pre-autorizada de los tres sensores está SUSPENDIDA.** Decisión de
-> Nicolás del 2026-11-21 en la sesión coordinadora S192, en respuesta a «¿Suspendo la reversión pre-autorizada
-> hasta que el tablero marque el paso de la vía a K?»: «Sí, suspéndela». Viene del hallazgo F11-102 de la auditoría
+> Nicolás del 2026-11-21 en la sesión coordinadora S192: suspenderla hasta que el tablero marque el paso de la vía
+> a K. Viene del hallazgo F11-102 de la auditoría
 > Codex ronda 2, frente 11 (gravedad 4 condicional, verificador limpio,
 > `D:\codex-vrp\_salida\ronda2\f11_verificacion\VEREDICTO.md`, fuera del repo). Por qué, como geólogo: desde el
 > reemplazo del 2026-11-12 toda la historia publicada de los 11 Tier A es de la vía, y el tablero sólo marca el paso
@@ -187,8 +187,8 @@ MIROVA publicó y nosotros no es un evento que el operador no ve; una publicaci�
 una falsa alarma que le enseña a desconfiar. Las dos fallas cuestan, pero no igual en todo el rango de
 energía: arriba de 1 MW perder una alerta no tiene compensación posible.
 
-1. **En la réplica no se acepta ningún cambio que pierda una alerta protegida.** Nicolás lo dijo como
-   «una alerta que MIROVA clasifique de Bajo para arriba»; el corte de 1 MW es la operacionalización
+1. **En la réplica no se acepta ningún cambio que pierda una alerta protegida.** Nicolás lo fijó como
+   toda alerta que MIROVA clasifique de Bajo para arriba; el corte de 1 MW es la operacionalización
    hecha en la tarea 0.2 (PR #780), sostenida por el banner de MIROVA de hoy (ningún VERY LOW llega a
    1 MW, ningún LOW queda bajo 1 MW) y **no por el paper**, cuya figura 11 se contradice con su pie.
    ⚠️ **S160, sobre el 439 y el 992 de este punto** (hallazgo 283 de `experiments/_s160_audit/f4/INFORME.md`,
@@ -206,7 +206,7 @@ energía: arriba de 1 MW perder una alerta no tiene compensación posible.
    como dato informativo, pero no decide. Definición, control y denominadores:
    `docs/S151_CRITERIO_CLASE_MIROVA.md` §2, §3 y §5.
    ⚠️ **S193 (auditoría Codex ronda 2, F10-V301, verificada; recomendación aceptada por Nicolás el 2026-11-21 en
-   S193, «continua con todo lo que recomiendes»): mientras un sensor procese sólo pasadas nocturnas (D27), sus
+   S193): mientras un sensor procese sólo pasadas nocturnas (D27), sus
    alertas protegidas diurnas de MIROVA no entran en este punto.** La réplica no mira de día a propósito, así que
    perderlas no es una pérdida del detector sino del alcance. Codex contó 88 protegidas diurnas sin record nuestro, 76
    de ellas de Nevados de Chillán en erupción, hasta 12,34 MW (`D:\codex-vrp\_salida\ronda2\RESUMEN_F10_F12_PARA_NICOLAS.md`).
@@ -244,9 +244,9 @@ filtro, agregación o transformación en el pipeline, responder en orden**:
    ⚠️ **S158**: además de los papers existe ahora el **código operacional de VIIRS 750** publicado por MIROVA (OSF zm62w,
    2026-07-24, MIT; `docs/S158_CODIGO_MIROVA_VS_VRP_CHILE.md`). En 3 puntos el paper y el código no dicen lo mismo (media de 8 vecinos contra 3 × 3 con el
    central, fondo del VRP, piso de -0,1). Si el código prevalece sobre el texto del paper lo decide Nicolás; mientras
-   tanto, toda respuesta a esta pregunta para VIIRS 750 cita también el código. **Decisión de Nicolás, 2026-10-21**: a
-   la recomendación del §7 del informe («el código es la autoridad sobre el paper para VIIRS 750») respondió
-   «continua con todo lo que recomiendes». Para VIIRS 750, cuando el paper y el código difieren, manda el código; para
+   tanto, toda respuesta a esta pregunta para VIIRS 750 cita también el código. **Decisión de Nicolás, 2026-10-21**: aceptó
+   la recomendación del §7 del informe (el código es la autoridad sobre el paper para VIIRS 750).
+   Para VIIRS 750, cuando el paper y el código difieren, manda el código; para
    MODIS y VIIRS 375 manda el paper hasta tener su código o una medición. ⚠️ **S186:** hoy producción corre el código
    de VIIRS 750 trasladado a los tres sensores (MODIS por el A/B de MOD-D, decisión de Nicolás del 2026-10-31; VIIRS
    375 por la sombra de V375-E, decisión del 2026-11-08), con mediciones y no por esta regla. Donde el traslado usa en
@@ -352,7 +352,7 @@ filtro, agregación o transformación en el pipeline, responder en orden**:
      superado.** Desde la vía, la posición publicada en los tres sensores es el centroide del cúmulo de la alertada
      más radiante, medido desde el cráter (`pipeline/mirova_v750_codigo.py::procesar_grilla`); entró con la vía, sin
      el A/B pre-registrado. Clase igual a la de MIROVA en 98,7 % (2026-03-01 a 2026-11-15, tabla
-     sola). Nicolás la formalizó el 2026-11-15 («Formalizar radiante», respuesta a la recomendación b.3 del bloque
+     sola). Nicolás la formalizó el 2026-11-15 (respuesta a la recomendación b.3 del bloque
      S186): es la regla de posición vigente (marca S186 de D8' en `docs/MIROVA_DIVERGENCES.md`). ⚠️ **S193 (A113;
      auditoría Codex ronda 2, F12-104 y F12-V301, verificadas):** su costo es mayor que el declarado al formalizarla:
      12 protegidas nocturnas sólo OCR con el mecanismo de «radiante», no 5, del 2026-03-01 al 2026-11-18; con la tabla
