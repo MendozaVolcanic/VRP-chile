@@ -501,7 +501,7 @@ def test_leer_landsat_valores_mascaras_y_bits(landsat_local):
 
 
 def test_leer_landsat_rotulo_cuenta_cirro_y_el_piso_b_no(landsat_local):
-    # S217, R14FAB-105 (decisión 4 del acta de la ronda 14; Nicolás, 2026-12-10: «sí, el cirro cuenta como nube»).
+    # S217, R14FAB-105 (decisión 4 del acta de la ronda 14; Nicolás, 2026-12-10: el cirro cuenta como nube).
     # USGS, «Landsat Collection 2 Quality Assessment Bands», QA_PIXEL de Landsat 8-9: bit 2 «high confidence
     # cirrus», bit 3 «high confidence cloud», bit 1 «cloud dilation». El rótulo de la caja usa bit 3 o bit 2; el piso B
     # sigue con sólo el bit 3 (`esc.nube`, fijada arriba). La nube dilatada (bit 1) no entra en ninguna.

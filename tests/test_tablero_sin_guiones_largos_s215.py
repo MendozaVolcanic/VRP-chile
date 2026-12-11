@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """S215 (auditoría S213, A-314): el texto que ve el operador en el tablero no lleva guiones largos (U+2014) ni medios (U+2013).
 
-POR QUÉ. Nicolás no quiere esos guiones en nada que se muestre o se proyecte: delatan texto generado. La auditoría
+POR QUÉ. Regla del proyecto, decidida por Nicolás: nada de lo que se muestra o se proyecta lleva esos guiones. La auditoría
 S213 contó 45 en la página de Puyehue-Cordón Caulle: el nombre del volcán («Puyehue», guion medio, «Cordón Caulle»,
 mientras la vista diaria lo escribía con guion corto), los rangos de la escala («1», guion medio, «10 MW»), el popup del mapa general,
 los avisos de MIROVA y, sobre todo, la raya (U+2014) de las celdas vacías. Se reemplazan por coma, dos puntos, punto y

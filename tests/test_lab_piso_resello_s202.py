@@ -312,7 +312,7 @@ def test_freno_2_dos_excluidas_en_120_noches_es_invalido(tmp_path, monkeypatch):
 
 
 # ----------------------------------------------------------------------------------------------- freno 3
-# Decisión de Nicolás del 2026-11-26 («Agregar freno 3»), tras el verificador del re-sello (R202V-1): con los frenos 1 y
+# Decisión de Nicolás del 2026-11-26 (agregar el freno 3), tras el verificador del re-sello (R202V-1): con los frenos 1 y
 # 2 en verde, la exclusión sólo puede quitar publicaciones, así que sólo puede bajar el piso elegido. INVÁLIDO si la
 # elección cambia al devolver a cada brazo las publicaciones quitadas.
 def test_freno_3_publicacion_quitada_que_baja_el_piso_es_invalido(tmp_path, monkeypatch):

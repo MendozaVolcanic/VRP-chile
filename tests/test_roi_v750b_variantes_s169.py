@@ -14,8 +14,8 @@ S173: desde #932 el YAML trae además los 34 volcanes de la sombra (todos en "de
 (confirmado por Nicolás el 2026-11-03). El script sólo toca los 11 Tier A; las pruebas comparan esos 11 y exigen que
 las líneas de los otros 34 queden idénticas con cualquier brazo.
 
-S182: rige B4c (B4 con la caja del cráter en Cordón Caulle; decisión de Nicolás del 2026-11-13, «Yaml y reproceso
-PCC», sobre la lectura descriptiva de experiments/_s182_pcc_crater/). Las pruebas de B4 siguen para el brazo B4.
+S182: rige B4c (B4 con la caja del cráter en Cordón Caulle; decisión de Nicolás del 2026-11-13: yaml y reproceso
+de PCC, sobre la lectura descriptiva de experiments/_s182_pcc_crater/). Las pruebas de B4 siguen para el brazo B4.
 """
 from __future__ import annotations
 

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-"""S175: decisiones 5, 6 y 9 de docs/AUDIT_S175.md §8 en los instrumentos de paridad (Nicolás, 2026-11-07:
-«apruebo todo lo que recomiendas»).
+"""S175: decisiones 5, 6 y 9 de docs/AUDIT_S175.md §8 en los instrumentos de paridad (aprobadas por
+Nicolás el 2026-11-07).
 
 POR QUÉ, en el orden de las decisiones:
 1. Recall por pasada (hallazgos 304, 308, V2-02). El recall por noche pregunta si esa noche vimos algo dentro

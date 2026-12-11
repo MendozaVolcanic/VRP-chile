@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-"""S186 (b.3): la regla de posición del record de la vía es «radiante». Decisión de Nicolás, 2026-11-15: «Formalizar
-radiante».
+"""S186 (b.3): la regla de posición del record de la vía es «radiante». Decisión de Nicolás, 2026-11-15:
+formalizar la regla radiante.
 
 POR QUÉ. En una misma pasada puede haber un píxel débil en el cráter y una fuente más radiante lejos (otra boca, un
 flujo, un incendio). El record tiene que ponerse en un solo lugar, y de ese lugar sale la clase (cumbre o lejano) que
