@@ -8,8 +8,9 @@ comparaba contra producción y contra MIROVA para disparar la reversión de K.
 **Por qué se congeló.** Desde el 2026-11-11 ningún sensor de producción corre K: los tres corren la vía «código
 MIROVA». La vigilancia daba `SIN_OBJETO` cada día (última corrida automática: 2026-11-23 03:59 UTC,
 `data/audit_continuous/sombra_latest.json`), así que la sombra ya no protegía ninguna adopción y costaba unos 186
-minutos-job por día. Nicolás decidió retirarla el 2026-11-23 (D-B de `docs/PLAN_EXPERIMENTAL_MEJORAS_S196.md` §14,
-textual: «lo que recomiendas»; es la opción D1-b de `docs/PLAN_EXPERIMENTAL_S190.md`).
+minutos-job por día. Nicolás aprobó el 2026-11-23 la recomendación de retirarla (D-B de
+`docs/PLAN_EXPERIMENTAL_MEJORAS_S196.md` §14, aprobación transmitida por la coordinadora; es la opción D1-b de
+`docs/PLAN_EXPERIMENTAL_S190.md`).
 
 **Qué quedó así.**
 
