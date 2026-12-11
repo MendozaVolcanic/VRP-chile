@@ -23,6 +23,7 @@ ningún aviso y una entrada buena sigue callando su pasada.
 """
 import json
 import os
+import shutil
 import subprocess
 import sys
 import textwrap
@@ -278,3 +279,63 @@ def test_el_bloque_del_workflow_lista_la_saltada(tmp_path, nombre, titulo, lates
         assert r.returncode == 0, r.stderr
         lineas = r.stdout.splitlines()
         assert len(lineas) == esperado and all("no se acepta" in x for x in lineas), r.stdout
+
+
+# ------------------------------------------------------------------ el paso del workflow, ejecutado con bash
+# Verificador de #1294 (H1, gravedad 2): las pruebas de arriba sólo miran cadenas y el python del paso; cambiar
+# `if [ -s /tmp/saltadas.txt ]` por `-z` sobrevivía y el issue dejaba de abrirse con el CI verde. Aquí se ejecuta el
+# `run` entero del paso «Open issue» con bash, un `gh` falso en el PATH que anota los títulos creados y un JSON de salida
+# con y sin juzgadas saltadas. Sin un bash utilizable la prueba se SALTA con la razón escrita, nunca en silencio.
+def _bash():
+    b = shutil.which("bash")
+    if b is None:
+        return None, "no hay bash en el PATH: no se puede ejecutar el paso del workflow"
+    if os.name == "nt" and "system32" in b.lower():
+        return None, f"el bash del PATH es el de WSL ({b}), no un bash nativo: no se puede ejecutar el paso del workflow"
+    return b, None
+
+
+GH_FALSO = """#!/bin/bash
+if [ "$1 $2" = "issue list" ]; then exit 0; fi
+if [ "$1 $2" = "issue create" ]; then printf '%s\\n' "$4" >> "$GH_LOG"; exit 0; fi
+if [ "$1 $2" = "issue comment" ]; then printf 'comenta %s\\n' "$3" >> "$GH_LOG"; exit 0; fi
+echo "gh falso: llamada inesperada $*" >&2; exit 1
+"""
+
+
+@pytest.mark.parametrize("nombre,titulo,latest", CASOS_WF, ids=["modis", "viirs"])
+def test_el_paso_del_workflow_abre_el_issue_solo_con_saltadas(tmp_path, nombre, titulo, latest):
+    bash, razon = _bash()
+    if bash is None:
+        pytest.skip(razon)
+    binario = tmp_path / "bin"
+    binario.mkdir()
+    for archivo, texto in (("gh", GH_FALSO),
+                           ("python", f'#!/bin/bash\nexec "{Path(sys.executable).as_posix()}" "$@"\n')):
+        (binario / archivo).write_text(texto, encoding="utf-8", newline="\n")
+        (binario / archivo).chmod(0o755)
+    temporal = tmp_path / "tmp"
+    temporal.mkdir()
+    # /tmp propio por prueba: otras sesiones pueden correr la misma prueba en la misma máquina
+    run = _paso_issue(nombre).replace("/tmp/", temporal.as_posix() + "/")
+    script = tmp_path / "paso.sh"
+    script.write_text("set -e\n" + run, encoding="utf-8", newline="\n")   # GitHub corre `bash -e` sobre un archivo
+    destino = tmp_path / latest
+    destino.parent.mkdir(parents=True)
+    log = tmp_path / "gh.log"
+    entorno = dict(os.environ, OUTCOME="success", GH_TOKEN="falso", GH_LOG=log.as_posix(), SENSOR="v375",
+                   LATEST=latest, REGLA="regla.md", JUZGADAS="juzgadas.json", PYTHONIOENCODING="utf-8",
+                   GITHUB_SERVER_URL="https://github.com", GITHUB_REPOSITORY="x/y", GITHUB_RUN_ID="1",
+                   PATH=str(binario) + os.pathsep + os.environ.get("PATH", ""))
+    esperado = titulo.split('"')[1].replace("$ETIQUETA", "VIIRS 375")
+    for saltadas, abre in ((["entrada inválida en j.json: 'x'; no se acepta"], True), ([], False)):
+        if log.exists():
+            log.unlink()
+        destino.write_text(json.dumps({"veredicto": "VERDE", "sensor": "VIIRS375", "juzgadas_saltadas": saltadas},
+                                      ensure_ascii=False), encoding="utf-8")
+        r = subprocess.run([bash, script.as_posix()], cwd=tmp_path, env=entorno, capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", timeout=120)
+        assert r.returncode == 0, (r.stdout, r.stderr)
+        creados = log.read_text(encoding="utf-8").splitlines() if log.exists() else []
+        assert (len(creados) == 1 and creados[0].startswith(esperado + ": ")) if abre else creados == [], \
+            (saltadas, creados, r.stdout, r.stderr)
