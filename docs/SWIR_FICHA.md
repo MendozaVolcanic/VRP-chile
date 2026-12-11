@@ -84,6 +84,14 @@ el port sale del texto, las ecuaciones y la Figura 3 del paper.
   cobertura publicada.
 - Con el corte estricto, un cúmulo grande con muchos píxeles saturados de TI idéntico puede perder el núcleo si
   más del 70 % comparte el mismo valor y rige la Ec. 7; no visto aún en datos reales.
+- Un cero con píxeles saturados en NIR, SWIR1 o SWIR2 (`calidad.pix_saturados` mayor que 0) se rotula «cero que no
+  descarta calor»: sobre lava muy caliente OLI se sobresatura y entrega un número bajo que el piso A no alerta
+  (R15FAC-115, La Palma 2021-10-28). Ese rótulo no ve tres casos, que quedan como cero limpio:
+  - la banda 10 de Landsat no trae bit de saturación (USGS), así que su saturación no se cuenta;
+  - en Sentinel-2 con baseline anterior a 04.00 sólo se ve la saturación marcada con el valor especial del
+    producto, porque no viene la capa L1A en JP2;
+  - un píxel saturado que además es relleno u ocluido por el relieve queda fuera del dato válido y no se cuenta como
+    saturado (sí rebaja la cobertura).
 - La caja de 10 km centrada en el catálogo puede dejar fuera el cráter de 2011 del Cordón Caulle (D-SWIR-1).
 - Sólo de día y con cielo despejado sobre el cráter.
 
