@@ -569,6 +569,17 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
 
 ## 6. Bitácora (la más nueva arriba; una entrada por vuelta)
 
+### 2026-12-11 13:30 UTC (S219): main v1.254 (12 PR); acta r15 aprobada y sus 5 arreglos mergeados; decisiones 4, 5, 6 y 11 aplicadas; limpieza de citas en el repo público; auditoría S219 en Fable con verificador Opus
+
+- Mergeados: #1287 v1.243, #1285 v1.244 (acta r15), #1289, #1288, #1290, #1291, #1292 (arreglos r15), #1293 (citas),
+  #1294 (vigilancias saltan juzgadas mal escritas), #1295 (citas en tests), #1296 (44 MODIS de noviembre a Standard),
+  #1297 (guardia K con MxD03). Abiertos al cerrar: #1298 (provisorio NRT, en merge), #1299 (A/B día 42: no encender),
+  #1300 (segunda pasada sin paráfrasis, en verificación).
+- Auditoría S219 (F1 fidelidad de reescrituras, F2 disparos, F3 por uso del delta): cron de GitHub entrega ~22 % de los
+  disparos; vigilantes del NRT sin vigilante; saturadas de día sin aviso ni cifra segura en mosaico y diario.
+- La sesión se reinició entre ~05:35 y 11:15 UTC; las cadenas de merge se reanudaron a mano.
+- Bloque S220: `tasks/BLOQUE_ARRANQUE_S220.md`; nota viva `D:\vrp-trabajo\temporales\s219\s219_nota_viva.md`.
+
 ### 2026-12-11 01:10 UTC (S218): main v1.242 (9 PR); saturación V375 corregida hacia adelante y en la historia (Chillán 3-dic 116,74 MW publicado); auditoría de lectura de insumos (60 hallazgos, 0 refutados); ronda 15 de Codex corrida y verificada; acta r15 espera a Nicolás
 
 - Mergeados: #1278 v1.235 (día VIIRS 26-nov a 2-dic), #1281 v1.236 (la traz de la ficha publicaba rutas locales desde
