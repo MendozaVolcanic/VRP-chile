@@ -852,7 +852,7 @@ def main(argv=None):
         # sobre las pasadas observadas que esta lectura lee (no sobre las de otra ROI, las de antes del corte o de la
         # ventana, las SIN DATO ni las no observadas).
         # S174 (VPR945-R2-01 y R2-03, LECTURA LR3). POR QUÉ: el lapso entre la primera y la última pasada no es cobertura
-        # (3 noches con una suelta a 30 días daban COMPLETA); la decisión de Nicolás exige además 14 noches distintas con datos. Noche
+        # (3 noches con una suelta a 30 días daban COMPLETA); el encargo exige además 14 noches distintas con datos. Noche
         # = fecha UTC de la pasada (hora_utc[:10]), la misma clave del bloque de P2 (noche UTC, volcán): las pasadas
         # nocturnas de VIIRS 750 sobre Chile caen de madrugada en UTC, así que una noche local es una sola fecha UTC
         # mientras ninguna pasada leída cruce las 00:00 UTC. S174 (VPR945-R3-05): eso no se escribe con una cifra que

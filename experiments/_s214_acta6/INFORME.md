@@ -1,6 +1,6 @@
 # S214, acta S213 decisión 6: ¿desde dónde se mide el lado del cráter?
 
-Decisión de Nicolás del 2026-12-07 (acta `docs/ACTA_AUDITORIA_S213_2026-12-06.md`, decisión 6, hallazgo
+Medición encargada el 2026-12-07 (acta `docs/ACTA_AUDITORIA_S213_2026-12-06.md`, decisión 6, hallazgo
 D-603): medir primero cuántas pasadas publicadas cambian con un A/B, y decidir con ese número. Aquí sólo se mide;
 `pipeline/` no se toca. Datos: `data/mirova_equivalent/` de los 11 Tier A en `origin/main` ddf2db062 (toda la
 historia publicada, 2025-02-15 a 2026-12-06), extraídos con `git -c core.autocrlf=false archive`.

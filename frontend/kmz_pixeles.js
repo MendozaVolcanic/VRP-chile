@@ -1,7 +1,7 @@
 // FICHA (Resolución CPLT N°372): módulo de presentación del tablero de VRP Chile. No detecta, no clasifica ni cambia
 // ningún valor publicado: arma un KMZ con los píxeles que el mapa del volcán ya dibuja (capa «Píxeles medidos»).
 //
-// POR QUÉ (decisión de Nicolás, 2026-12-02, S209: KMZ descargable de los píxeles de las anomalías).
+// POR QUÉ (tarea del 2026-12-02, S209: KMZ descargable de los píxeles de las anomalías).
 // El turno de OVDAS quiere ver en Google Earth, sobre la topografía, qué terreno cubrió cada píxel que alertó: un flujo,
 // una fumarola, un lago tibio, un incendio en la ladera. MIROVA publica un KMZ por volcán; el nuestro lleva un polígono
 // por píxel alertado de cada pasada, con su hora, sensor, temperatura de brillo, distancia al cráter y el VRP de la

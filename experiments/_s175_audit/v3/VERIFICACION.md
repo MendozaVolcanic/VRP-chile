@@ -74,7 +74,7 @@ Pregunta 1: si el censo viera las líneas base rojas, `tipos_de_cierre` daría a
 
 ### 258: CONFIRMADO EN PARTE, gravedad 2 (auditor 2)
 
-Pregunta 1: si Nicolás hubiera dado una frase para los valores, estaría en el registro de la bitácora; la medición busca ese texto. Pregunta 2: control positivo, las otras decisiones de Nicolás sí aparecen en el mismo archivo (14 noches, ventana fija, sexta vuelta). Un negativo («no hay frase») es la medición más débil: sólo vale para lo que revisé (la bitácora en 395af8034 y el bloque S175).
+Pregunta 1: si Nicolás hubiera dado una frase para los valores, estaría en el registro de la bitácora; la medición busca ese texto. Pregunta 2: control positivo, las otras respuestas registradas sí aparecen en el mismo archivo (14 noches, ventana fija, sexta vuelta). Un negativo («no hay frase») es la medición más débil: sólo vale para lo que revisé (la bitácora en 395af8034 y el bloque S175).
 
 - `experiments/_s162_v750a/evaluar_v750a.py` en 752d348bc: l. 116 comentario «Decisiones de la coordinadora (default reversible, Nicolás no eligió; LR3 las deja pendientes de confirmar)»; l. 117 `NOCHES_MIN_SEMANA = 5`; l. 118 `SEMANA_EXIGE_SIN_CAMBIO = False`. Los dos valores están declarados como de la coordinadora y la salida impresa lo repite (l. 1002 «coordinadora 5 por semana»).
 - `LOOP_OBJETIVOS.md` en 06de6876a l. 605: «Defaults de la coordinadora, sin elección de Nicolás: umbral 5 por semana y exigencia sólo en conjunto y cambiados». En 395af8034 l. 620: «Pendiente de Nicolás: NOCHES_MIN_SEMANA = 5 y SEMANA_EXIGE_SIN_CAMBIO = False (decisiones de la coordinadora)». CONFIRMADO para el 5 por semana.

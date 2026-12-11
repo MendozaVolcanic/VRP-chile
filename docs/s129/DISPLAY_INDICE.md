@@ -23,8 +23,8 @@ Ordenados por lo que le pasa a quien mira la pantalla, no por elegancia técnica
 
 ### 0 · El mismo volcán, dos niveles de alerta distintos — V1
 
-`index` muestra la **última** detección de 48 h (`:1387`, cambiado en S90 por decisión de
-Nicolás) y `mosaico` el **máximo** (`:370`). Medido con un barrido rodante de 2.640
+`index` muestra la **última** detección de 48 h (`:1387`, cambiado en S90 por
+encargo) y `mosaico` el **máximo** (`:370`). Medido con un barrido rodante de 2.640
 ventanas de 48 h: **73 % con número distinto y 19 % con NIVEL DE ALERTA distinto**. PCC
 discrepa de nivel el **50 %** del tiempo, Villarrica 34 %, Chaitén 29 %.
 

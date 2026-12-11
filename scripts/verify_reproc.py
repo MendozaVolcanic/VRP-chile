@@ -1,6 +1,6 @@
 """verify_reproc.py — auditoría post-reproceso de records VRP Chile.
 
-Mecanismo M2 instalado S18 2026-04-24 por decisión de Nicolás (auditoría meta).
+Mecanismo M2 instalado S18 2026-04-24 (encargo, auditoría meta).
 
 Atiende los 3 supuestos rojos identificados en la auditoría S18:
   - #1 NOAA-21 calibración equivalente a SNPP/NOAA-20 (no validado empíricamente).

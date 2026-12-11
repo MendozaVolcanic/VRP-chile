@@ -162,7 +162,7 @@ Veredicto por ítem de lo verificado contra código (los números de hallazgo re
 
 ### 262. Decisión 3 de la sombra de los 34 implementada con otro radio que el aprobado
 - ARCHIVO:LÍNEA: squash `438a010ab` (#935); bitácora `06de6876a` l. 959 («marcar en la lectura las pasadas con píxeles a menos de 4 km del vecino») contra l. 934 a 937 (radio = max(4 km, `inner_radius_km` del vecino), «El arreglo no pasó por otro verificador»).
-- QUÉ PASA: el cambio es razonable (el lacolito de Cordón Caulle a ~7 km en la grilla de Antillanca) y Nicolás aprobó el merge de la punta final, pero no hay constancia de que se le presentara el cambio de la regla aprobada. En parte.
+- QUÉ PASA: el cambio es razonable (el lacolito de Cordón Caulle a ~7 km en la grilla de Antillanca) y Nicolás aprobó el merge de la punta final (#935), pero no hay constancia de que se le presentara el cambio de la regla aprobada. En parte.
 - CÓMO SE VE EN EL DASHBOARD: invisible (sombra).
 - CÓMO REPRODUCIRLO: `git show --format=%B 438a010ab | head -30`.
 - CONFIANZA: CONFIRMADO.

@@ -1,7 +1,7 @@
 # Pre-registro del control diurno de VIIRS (S195): persistencia nocturna, criterio sellado antes de medir
 
 > **Qué es.** El criterio con que se va a juzgar un control para las manchas diurnas de VIIRS (375 y 750 m), escrito y
-> commiteado **antes** de medir sobre los datos que deciden. Aprobado por Nicolás el 2026-11-22:
+> commiteado **antes** de medir sobre los datos que deciden. Aprobado por Nicolás el 2026-11-22 (S195):
 > diseñar y pre-registrar en el experimental un control para las manchas diurnas de VIIRS (por ejemplo, exigir que la
 > celda alertada de día haya alertado alguna vez de noche), el mismo día en que decidió no encender VIIRS de día en
 > producción.

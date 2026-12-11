@@ -3,8 +3,8 @@
 > 2026-11-05 (commit `80aafc49e`), con todas las marcas «⚠️ rebajada / refutada / obsoleta» y el texto original
 > que la regla A113 manda conservar. Desde S173 el `CLAUDE.md` de la raíz es una versión operativa corta que
 > resume el estado vigente de cada regla y apunta acá. **Consulta este archivo antes de reabrir un frente
-> cerrado o de citar un número.** Bajo la línea `CUERPO ORIGINAL` el texto es byte a byte el `CLAUDE.md`
-> viejo (comprobable con sha256). Una marca nueva se agrega en el `CLAUDE.md` corto y, si conserva texto
+> cerrado o de citar un número.** Bajo la línea `CUERPO ORIGINAL` el texto es el `CLAUDE.md`
+> viejo, ya no byte a byte: tres líneas diferían antes de S219, y desde S219 (2026-12-11, PR #1293 y la segunda pasada S219) se quitaron de él las citas y paráfrasis de Nicolás sin cambiar reglas, números ni marcas, así que su sha256 ya no es el del `CLAUDE.md` de `80aafc49e` (sigue en git). Una marca nueva se agrega en el `CLAUDE.md` corto y, si conserva texto
 > viejo, acá abajo de la regla que corresponda.
 >
 > **S208 (2026-12-02).** El `CLAUDE.md` corto se recortó otra vez para bajar lo que se carga en cada turno. Lo que
@@ -731,7 +731,7 @@ para cross-linking con conceptos volcanológicos pero NO contiene los PDFs.
      estén verdes y el plan parezca seguro.
   Razón: NRT cron corre 12 veces/día sobre 11+ volcanes. Un bug que pasa
   tests pero rompe semántica VRP se replica a 132+ records antes de
-  detectarlo. Lección concreta S75: justo antes de empezar A2, Nicolás decidió respaldar
+  detectarlo. Lección concreta S75: justo antes de empezar A2, se encargó respaldar
   la configuración actual, lo más conservador;
   ese era el sanity check correcto, y por eso
   hoy existe el tag `pre-s75-vrptir-a2-integration` que respalda PR #158.

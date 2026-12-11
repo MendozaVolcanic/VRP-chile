@@ -194,7 +194,7 @@ ilimitados; max-parallel 12 → varias tandas. Cada job ≪ 290 min por ventana 
    `"on":` parsea como string. Merge a main (workflow_dispatch requiere default branch).
 5. Dispatch. Esperar (run_in_background / notificación; sin polling con sleep).
 6. `analyze.py` → tablas → `AUDIT_S118_C2_GATES_AB.md`.
-7. Presentar a Nicolás (la revisión es en resultados, no en código). El **flip**
+7. Presentar a Nicolás (la revisión es en resultados, no en código; S107). El **flip**
    es su punto de decisión, gateado aparte (paso 8, NO en este sprint salvo OK).
 8. *(Posterior, gateado)* Si el A/B respalda OFF para un gate: tag `pre-s<NN>-c2-flip`,
    editar el operacional, R2/R3, reproc, dashboard.

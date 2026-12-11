@@ -1,4 +1,4 @@
-"""Guarda de la bibliografía de la capa SWIR (S216, decisión de Nicolás del 2026-12-09).
+"""Guarda de la bibliografía de la capa SWIR (S216, tarea del 2026-12-09).
 
 POR QUÉ. La capa SWIR tiene dos pisos con autoridades distintas: el piso A replica a MIROVA y su única autoridad es
 Massimetti et al. 2020 (paper MIROVA core, docs/MISSION.md); el piso B es experimental y sigue a Layana et al. 2020

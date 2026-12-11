@@ -5,7 +5,7 @@
 adversarial. **NO toca pipeline** (diagnóstico). Run: `wf_ac99e8e1-895`.
 
 **Gatillo:** AUDIT_S116 marcó estos gates como contradicción C2 (anti-patrón A55, flagged por S86 y
-S105, "standing sin decisión"). Decisión de Nicolás: **investigar antes de decidir**. Esta es la
+S105, "standing sin decisión"). Encargo: **investigar antes de decidir**. Esta es la
 investigación; la conclusión **refina y corrige** el framing "redundante → revertir".
 
 ---

@@ -306,7 +306,7 @@ Cuando Nicolás decida priorizar alguna extensión específica, se mueve de back
 
 ## 12. Donde VRP Chile podría hacerlo MEJOR que MIROVA (vivo, desde S159)
 
-> Decisión de Nicolás del 2026-10-21: anotar estas mejoras para desarrollos futuros. Cada sesión
+> Tarea del 2026-10-21: anotar estas mejoras para desarrollos futuros. Cada sesión
 > que encuentre una agrega una fila aquí, con su evidencia, en el mismo PR del hallazgo.
 >
 > Dos reglas para leer esta lista. (1) **Primero igualar a MIROVA, lo demás va al perfil `experimental`**: nada de

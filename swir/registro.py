@@ -5,7 +5,7 @@ FICHA (transparencia algorítmica, Resolución CPLT N°372; guía en GUIA_MAESTR
   sólo qué versión de una escena queda publicada cuando el proveedor la reprocesa.
 - Entradas: los bloques que arman `swir/detector_piso_a.py` y `swir/detector_piso_b.py` por escena.
 - Salida: un JSON por volcán que lee `frontend/swir.html` (y nada de la vista clon de MIROVA).
-- Contrato: D:/vrp-trabajo/temporales/s216-swir/DISENO.md §4 (S216, decisión de Nicolás del 2026-12-09).
+- Contrato: D:/vrp-trabajo/temporales/s216-swir/DISENO.md §4 (S216, tarea del 2026-12-09).
 """
 from __future__ import annotations
 

@@ -329,7 +329,7 @@ def test_aplicar_via_tope_justo_en_el_limite_se_acepta(tmp_path, monkeypatch):
 
 
 def test_aplicar_via_constantes_del_encargo():
-    """DESDE y los cortes son la decisión de Nicolás y el instante de cada merge (gh pr view N --json mergedAt)."""
+    """DESDE y los cortes son la fecha de la tarea y el instante de cada merge (gh pr view N --json mergedAt)."""
     AV = _aplicar_mod()
     assert AV.DESDE == "2025-02-15" and AV.PERFIL == "_s172_retro_paquete"
     assert AV.CORTES == {"MODIS": "2026-11-02 17:18", "VIIRS375": "2026-11-11 13:09", "VIIRS750": "2026-11-11 13:22"}

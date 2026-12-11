@@ -19,5 +19,5 @@ Si eliges la 2, se cambia esa línea y la prueba que hoy fija la lectura literal
 ## Respuesta (2026-11-21)
 
 Nicolás eligió la **lectura 2** el 2026-11-21 (S192), al aprobar las cuatro recomendaciones de S192
-(la número 2 era «R-W7 del A/B diurno: lectura 2»). Aplicada en el commit
+(la número 2 era «R-W7 del A/B diurno: lectura 2»; transmitida por S193). Aplicada en el commit
 73ecf2e8c (evaluador, prueba y mutación A6L1, que devuelve la lectura 1 y sale atrapada), antes de calcular el veredicto.

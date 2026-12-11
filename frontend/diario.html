@@ -870,7 +870,7 @@ function mensajeSinGrafico(jsonData, mirovaForVolc, rotuloPeriodo) {
   return "Sin detecciones nuestras ni alertas MIROVA en " + rotuloPeriodo;
 }
 
-// S109 (decisión de Nicolás): frescura del MONITOREO = última pasada PROCESADA (cualquier
+// S109 (encargo): frescura del MONITOREO = última pasada PROCESADA (cualquier
 // record), distinta de la última DETECCIÓN. Estilo MIROVA: que un volcán tranquilo se
 // lea "monitoreado", no "sin data"; surfacea el gap LANCE. Espejo de index/mosaico.
 function monitoringFreshness(records) {
@@ -887,7 +887,7 @@ function monitoringFreshness(records) {
   return { cls: "mon-stale", txt: "sin pasadas hace " + ago };
 }
 
-// S193 (decisión de Nicolás, 2026-11-21: mapas más útiles para quienes revisan las anomalías). POR QUÉ. De noche
+// S193 (tarea del 2026-11-21: mapas más útiles para quienes revisan las anomalías). POR QUÉ. De noche
 // un lago queda más tibio que la roca y el detector, como el de MIROVA (sin máscara de agua), puede alertarlo
 // (experiments/_s193_lagos/INFORME.md). Esta vista no tiene mapa ni lista de pasadas, así que dice cuántas detecciones
 // del período tienen el píxel más caliente sobre agua, para que el revisor abra el volcán y lo mire en el mapa. Sólo

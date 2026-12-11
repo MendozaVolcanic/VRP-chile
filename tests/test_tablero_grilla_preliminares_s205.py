@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""S205 (decisión de Nicolás, 2026-11-29): la grilla de tarjetas muestra primero los 11 volcanes con referencia de MIROVA
+"""S205 (tarea del 2026-11-29): la grilla de tarjetas muestra primero los 11 volcanes con referencia de MIROVA
 y deja los 32 preliminares en un bloque plegable con tarjetas compactas (frontend/grilla_preliminares.js).
 
 POR QUÉ. Los 32 de la sombra diaria (sin MIROVA con qué comparar) se mezclaban con los 11 y cada tarjeta repetía 4 o 5

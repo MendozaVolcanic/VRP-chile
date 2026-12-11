@@ -1,5 +1,5 @@
 // S183: pestaña «Vía, K y MIROVA» de comparacion.html.
-// POR QUÉ (decisión de Nicolás, 2026-11-14): ver, sin abrir scripts, si la vía «código MIROVA» (producción) se parece más a MIROVA que K
+// POR QUÉ (tarea del 2026-11-14): ver, sin abrir scripts, si la vía «código MIROVA» (producción) se parece más a MIROVA que K
 // (el detector anterior, hoy de guardia). La página NO recalcula nada: lee data/audit_continuous/comparacion_via_k.json,
 // que escribe scripts/comparacion_via_k.py una vez al día con el predicado del tablero. Las métricas se juzgan por
 // noche-satélite y sólo en pasadas que los dos detectores procesaron.

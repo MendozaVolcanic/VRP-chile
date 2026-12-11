@@ -2,7 +2,7 @@
 """S180: el tablero por sensor (tarjeta mínima y página del volcán con pestañas MODIS, VIIRS 375, VIIRS 750 y
 Combinado) cambia cómo se muestra, nunca qué se publica.
 
-POR QUÉ. Decisión de Nicolás del 2026-11-11: que el tablero se pareciera al visualizador de MIROVA: una serie por sensor,
+POR QUÉ. Tarea del 2026-11-11: que el tablero se pareciera al visualizador de MIROVA: una serie por sensor,
 sin separar satélites, y una tarjeta con lo que decide. Es un cambio de presentación sobre un SDA en producción
 (Resolución CPLT N°372): si al reorganizar la página se tocara un predicado de publicación, el operador vería otro
 volcán sin que nada lo avise. Estas pruebas fijan que eso no pasó y que lo que se movió no se perdió.

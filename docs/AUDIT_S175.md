@@ -17,7 +17,7 @@
   `latest_consolidado.csv` `dee76837...` (registro completo en
   `C:\Users\nmend\OneDrive\Escritorio\claude\Volcanologia\VRP Chile\.claude\worktrees\relaxed-almeida-d17378\experiments\_s175_audit\REGISTRO_AGENTES.md`).
 - **Frentes**: F0 (pendientes de S160 sin eje), F2 (VIIRS 375 en producción), F3 (decisiones y cierres S160 a S174), F5
-  (identidad del pareo con MIROVA, decisión de Nicolás) y F1 (MODIS con la vía «código MIROVA»). Recortados del plan: VIIRS 750 con ROI B4 (lo vigila
+  (identidad del pareo con MIROVA, encargo del 2026-11-06) y F1 (MODIS con la vía «código MIROVA»). Recortados del plan: VIIRS 750 con ROI B4 (lo vigila
   la sombra de #945) y F4, vencimientos simulando la ausencia (sus pendientes pasaron a F0 con fecha; la parte del token se
   hizo después como F4t, §11.3).
 - **Sólo veredictos de verificador.** Cada hallazgo de la tabla del §3 lleva el veredicto y la gravedad del verificador,

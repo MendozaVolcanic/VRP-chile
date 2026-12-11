@@ -1,6 +1,6 @@
 # Acta de cierre de la auditoría externa con Codex, ronda 7
 
-Aprobada por Nicolás Mendoza el 2026-12-02, con todas las recomendaciones. Escrita
+Aprobada por Nicolás Mendoza el 2026-12-02 (S208), con todas las recomendaciones. Escrita
 por S208 el 2026-12-01 a partir del cierre informado de Codex y de su verificador Claude de contexto limpio; las
 decisiones de la tabla «Acta», que eran propuestas, quedan aprobadas con ella. La ronda 7 queda terminada.
 

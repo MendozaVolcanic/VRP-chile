@@ -10,7 +10,7 @@ antes), no de la vía, que corre con su grilla. El sellado no se toca: este mód
 reglas (trozos de 20 días y de 10 en Chillán, un job no cruza de tramo, C-via de 90 % en 2025 y 100 % en 2026,
 ventanas solapadas rehusadas, tope de 256 jobs) son las del sellado, sin copia.
 
-S180 (2026-11-13): LOS 34. Decisión de Nicolás: tener hacia atrás los 34 volcanes sin MIROVA que el tablero ya muestra desde
+S180 (2026-11-13): LOS 34. Tarea: tener hacia atrás los 34 volcanes sin MIROVA que el tablero ya muestra desde
 la sombra diaria (plan docs/superpowers/plans/2026-11-13-historia-34-volcanos-via.md). El sellado rehúsa todo volcán
 fuera de sus 11; este módulo cambia `PT.TIER_A` por los 34 dentro del mismo try/finally, sólo cuando la lista pedida
 es entera de los 34, y lo restaura al salir. Una lista que mezcla los dos grupos la rehúsa el sellado.

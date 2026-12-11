@@ -44,7 +44,7 @@ temperatura de brillo encendido).
 | Calidad de los CSV del scraper por mes | `docs/audit_s139/MAPA_BASES_MIROVA_V1.md` §2 | sin puntero | ventana de A/B elegida sin mirarla (arreglado hoy: regla A119 y aviso en el cargador) |
 | El "86 % de cobertura en enero" | el mismo documento | al resumirlo se perdió que era Tupungatito ausente en el denominador; sin él, enero da 96 a 99 % | el "enero no se usa" de A119, que hay que rebajar (frente B, B-03) |
 | S131 cruzó NHI-v1 contra nuestras detecciones: en 4 de 5 volcanes su tasa de alerta iguala a su tasa basal | `docs/s131/agentes/OTRO_SENSOR.md` | no lo cita nadie | el plan de validar el experimental con SWIR: una coincidencia saldría "confirmada" por azar (frente F, F-4) |
-| Decisión de Nicolás (S87, S124): reportar la anomalía mayor, como MIROVA | `docs/S124_SELECCION_CLUSTER_MAX_VS_VENT.md` | sin puntero en el catálogo | la réplica elige el cúmulo más cercano al cráter (frente A, gravedad 3; **sin verificar por un segundo auditor**) |
+| Encargo (S87, S124): reportar la anomalía mayor, como MIROVA | `docs/S124_SELECCION_CLUSTER_MAX_VS_VENT.md` | sin puntero en el catálogo | la réplica elige el cúmulo más cercano al cráter (frente A, gravedad 3; **sin verificar por un segundo auditor**) |
 | A94 dimensionó la etiqueta `far` en "1 noche de 946" | `CLAUDE.md` | la unidad (noche, todos los sensores) escondió que **por pasada y en MODIS son 68 de 77** alertas | MODIS quedó sin frente propio (frente C, H1) |
 
 Y tres afirmaciones mías de hoy que los auditores corrigieron: "ninguna alerta MODIS depende del OCR" (hay 2

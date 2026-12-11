@@ -1,7 +1,7 @@
 // FICHA (Resolución CPLT N°372): módulo de presentación del tablero de VRP Chile. No detecta, no clasifica ni cambia
 // ningún valor publicado: sólo deja bajar como CSV lo que una tabla ya muestra en pantalla.
 //
-// POR QUÉ (decisión de Nicolás, 2026-11-29, S205: una opción de descarga a la vista). Las únicas descargas eran dos
+// POR QUÉ (tarea del 2026-11-29, S205: una opción de descarga a la vista). Las únicas descargas eran dos
 // botones «Exportar CSV» al pie de «Últimas pasadas», debajo de una tabla de cientos de filas, con 32 columnas técnicas
 // del pipeline (muchas vacías en la vía «código MIROVA»). Quien revisa anomalías quiere la tabla tal como la lee: las
 // mismas columnas, los mismos valores y el mismo orden. Este módulo agrega, junto al título de cada tabla:

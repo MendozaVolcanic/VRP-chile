@@ -1,6 +1,6 @@
 # Programa de investigación de la réplica de MIROVA, por sensor (S162, 2026-10-24)
 
-Decisión de Nicolás del 2026-10-24: además de los frentes, planes para continuar los estudios y
+Tarea del 2026-10-24: además de los frentes, planes para continuar los estudios y
 experimentos hacia los objetivos tras la información nueva de la fórmula de VIIRS 750; cada plan puede ir en
 sesiones diferentes o hijas, cada una con su loop si se puede.
 
@@ -431,7 +431,7 @@ con la regla de cada pre-registro; la implementación en `procesar_grilla` lleva
 
 ### 12.5 Decisiones abiertas para Nicolás (con recomendación)
 
-**DECIDIDAS el 2026-10-29 (~13:00 UTC)**: Nicolás aprobó las
+**DECIDIDAS el 2026-10-29 (~13:00 UTC)**: Nicolás aprobó (S167) las
 siete recomendaciones y revisar primero las 13 diurnas. Quedan aprobadas las siete tal como están
 escritas abajo, con sus condiciones (los sellos de MOD-D fase 4 y del cuerpo de V375-E, después de su verificador
 corto; el perfil de sombra se prepara en un PR con tag y se enciende con otro sí; la adenda 3 de V750-B antes del
@@ -449,7 +449,7 @@ pasadas que MIROVA no lista.
    semanas). Postergarlo hasta después de cada A/B suma unas 4 semanas a cada PD4. *Recomendación: medir ahora el
    costo en el tiempo del NRT y preparar un solo perfil aislado con las tres vías encendidas, en un PR con tag, para
    encenderlo con su sí desde el 2026-11-03; nada de eso toca lo que publica producción.*
-5. **N-3 en V750-B**: V750-B está sellado sin la regla de las protegidas sólo OCR de Suomi NPP, que Nicolás decidió tratar
+5. **N-3 en V750-B**: V750-B está sellado sin la regla de las protegidas sólo OCR de Suomi NPP, que se encargó tratar
    igual en el audit y en los pre-registros. *Recomendación: una adenda 3 corta antes del despacho del 2026-11-03,
    escrita antes de ver datos, con verificador; y lo mismo en V750-A antes de su sello.*
 6. **Regla de posición**: cada pre-registro la elige por sensor. *Recomendación: respetar eso y, al implementar, un
@@ -462,7 +462,7 @@ V375). Informe en el scratchpad de S167, copiado a `experiments/_s167/verificado
 
 ### 12.6 Congelamiento de `pipeline/` durante la sombra (decisión de Nicolás, S169)
 
-**DECIDIDA el 2026-10-30 (03:18 UTC)**: Nicolás decidió congelar los
+**DECIDIDA el 2026-10-30 (03:18 UTC)**: Nicolás decidió (S169) congelar los
 cambios a pipeline/ durante la sombra, salvo la ROI de VIIRS 750. La opción elegida decía: durante la
 sombra de noviembre no se mergea nada en `pipeline/` que toque las vías, salvo la ROI de VIIRS 750 y arreglos de
 emergencia del NRT, y cada excepción se anota en la bitácora.
@@ -771,8 +771,8 @@ relanzó a las 14:54 UTC) y la 7 (Hudson, MacaCay, Melimoyu, Mentolat), que la c
 29 km) sigue como SOSPECHA de incendio forestal, sin cotejar.
 
 **Pasadas diurnas (#813, A/B de la vía de día):** las siete ventanas están bajadas (W7, run 44635196200, verde a las
-09:43 UTC del 2026-11-20). Falta el recuento de cobertura de W6 y W7 (A108, pedido a su sesión) y la decisión de
-Nicolás sobre la lectura de R-W7 (`experiments/_s190_diurno/PREGUNTA_R_W7.md` en la rama `s190-diurno`); sin ella no se
+09:43 UTC del 2026-11-20). Falta el recuento de cobertura de W6 y W7 (A108, pedido a su sesión) y la respuesta a la pregunta
+sobre la lectura de R-W7 (`experiments/_s190_diurno/PREGUNTA_R_W7.md` en la rama `s190-diurno`); sin ella no se
 calcula el veredicto.
 
 **Mejoras propuestas a los planes (S192):**

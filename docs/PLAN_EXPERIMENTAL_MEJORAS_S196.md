@@ -1,9 +1,9 @@
 # Plan de mejoras del perfil experimental, una por una (S196)
 
-> **Qué es.** Un plan para cada mejora del laboratorio que no tenía plan escrito. Decisión de Nicolás del 2026-11-23:
+> **Qué es.** Un plan para cada mejora del laboratorio que no tenía plan escrito. Tarea del 2026-11-23:
 > planes para el experimental, en un documento de planificación con todos los huecos. No
 > enciende nada ni toca `pipeline/`, perfiles ni workflows. Las decisiones que sólo puede tomar Nicolás están en el
-> §14. El ítem P0 (§2b), decidido por Nicolás el mismo día, va primero.
+> §14. El ítem P0 (§2b), encargado el mismo día, va primero.
 >
 > **Base.** `origin/main` en `34d87cdc7` (2026-11-23 14:22 UTC). NHI-v1 al commit `4d24515abe1e` (el mismo del
 > re-sello S196 del control diurno). Todo número sale de un script de `experiments/_s196_plan_mejoras/` (cada uno con su
@@ -109,7 +109,7 @@ para que cada una se pueda revisar contra él.
 
 ## 2b. P0. Que una anomalía conocida no esconda un foco nuevo en otra parte del edificio
 
-> Decisión de Nicolás del 2026-11-23, que va **antes que todo lo demás**: una
+> Encargo del 2026-11-23 (transmitido por la coordinadora S196), que va **antes que todo lo demás**: una
 > señal constante (el lacolito de Puyehue, el cráter de Villarrica) no debe ocultar posibles señales volcánicas
 > incipientes en otra parte del edificio, que quedarían tras las anomalías ya conocidas y mayores. En la réplica
 > sólo se publica la anomalía mayor; el experimental debería permitir más de una si existen.
@@ -626,8 +626,8 @@ S190), y ninguna extensión nueva corre al mismo tiempo que MEJ-5 en el mismo pe
 
 ## 14. Decisiones que le tocan a Nicolás
 
-**Decididas el 2026-11-23.** Nicolás aprobó las recomendaciones de la tabla de abajo y decidió además un visor
-para elegir el radio sobre un mapa e irlo moviendo. Queda así:
+**Decididas el 2026-11-23.** Nicolás aprobó las recomendaciones de la tabla de abajo; encargo adicional: un visor
+para elegir el radio sobre un mapa e irlo moviendo (transmitido por la coordinadora S196). Queda así:
 
 | # | decisión | qué se hizo o qué sigue |
 |---|---|---|

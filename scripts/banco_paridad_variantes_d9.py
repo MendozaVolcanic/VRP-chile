@@ -4,7 +4,7 @@
 POR QUÉ. El scraper de Mirova-v1 llama ALERTA a todo VRP mayor que cero, pero en VIIRS 375 el banner de MIROVA dice
 NONE en las pasadas de 0,04 MW o menos y VERY LOW desde 0,06; 0,05 exacto sale de los dos lados. La regla D-9
 (`docs/MISSION.md`, regla 5 del criterio de victoria, issue #811) decide SN: una pasada de VIIRS 375 cuyas alertas son
-todas de 0,05 MW o menos cuenta como «MIROVA no vio nada». Por decisión de Nicolás de probar todas las opciones, D-9 exige que
+todas de 0,05 MW o menos cuenta como «MIROVA no vio nada». Por encargo de probar todas las opciones, D-9 exige que
 cada evaluación informe además SE (estrato aparte), la regla original y la variante con umbral 0,04, y diga si algo
 cambia. `scripts/banco_paridad.py` sólo corre SN (`MODO_MINIMAS`). Lo que está en juego: la regla mueve el costo
 contado en negativos limpios de VIIRS 375 (cuántas noches «MIROVA no vio nada» y cuántas publicamos ahí), y por

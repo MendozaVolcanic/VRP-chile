@@ -34,7 +34,7 @@ sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
 
 ROOT = Path(__file__).resolve().parents[2]
 NIC = (-36.867210, -71.378241)
-# Radio del foco: 500 m (decisión de Nicolás, S124). A 375 m de píxel VIIRS I,
+# Radio del foco: 500 m (encargo S124). A 375 m de píxel VIIRS I,
 # 500 m son ~1,3 píxeles: es el círculo más ajustado que el sensor soporta sin
 # volverse un solo píxel. Medido antes de aplicarlo: bajar de 1 km a 500 m
 # cuesta 1 noche de la réplica y 0 del experimental, y las 3 alertas de MIROVA

@@ -1,6 +1,6 @@
 # Acta de cierre de la auditoría externa con Codex, ronda 6
 
-Aprobada por Nicolás Mendoza el 2026-11-30, junto con la opción a de
+Aprobada por Nicolás Mendoza el 2026-11-30 (S205), junto con la opción a de
 R6C-105 (acta #1152). Escrita por la sesión S204 a partir del cierre informado de Codex y su
 verificador Claude de contexto limpio; las decisiones de la tabla «Acta», que eran propuestas, quedan aprobadas con
 ella: R6C-105 por la opción (a) y los residuales de gravedad 2 (R6C-102, R6C-103, R6C-109) aceptados. La decisión 3

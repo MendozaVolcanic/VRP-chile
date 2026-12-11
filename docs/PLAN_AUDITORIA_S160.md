@@ -666,7 +666,7 @@ sobre el texto de arriba donde choquen.
 1. **La referencia no es una sola.** La tabla `latest.php` (canal CONS, el consolidado del scraper) pierde filas por una
    carrera de workflows en el scraper Mirova-v1 (1.948 bajas netas en 6 tandas, 14 protegidas, según
    `experiments/_s159/referencia_estable/verificador/INFORME.md` §1), y el OCR tiene 39 reescrituras que son
-   correcciones manuales documentadas de Nicolás (mismo informe). Decisión de Nicolás: la tabla es la referencia más creíble y se debe
+   correcciones manuales documentadas de Nicolás (mismo informe). Encargo: tomar la tabla como la referencia más creíble y
    **informar siempre la tabla sola además del combinado** (memoria del proyecto, `feedback_s159_latest_php_mas_creible`).
 2. **`scripts/clase_mirova.py::alerta_protegida` (l. 65 a 78 en `d516b9d8c`) mira sólo la fila que recibe**: con
    lectura A, una fila OCR de tipo alerta y 1 MW o más es protegida aunque la tabla tenga para esa pasada una fila

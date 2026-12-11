@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Reemplaza la historia publicada de los 11 Tier A con la unión de la vía, por familia de sensor (S180).
 
-POR QUÉ. Decisión de Nicolás del 2026-11-11: el tablero muestra una sola metodología en toda la serie, la vía nueva;
+POR QUÉ. Tarea del 2026-11-11: el tablero muestra una sola metodología en toda la serie, la vía nueva;
 K puede seguir corriendo aparte, pero la serie publicada es la de la vía. Las pasadas nuevas ya
 salen con la vía (MODIS desde #934, VIIRS 375 desde #974, VIIRS 750 desde #983); la historia sigue con K. Este script
 pasa a `data/mirova_equivalent/` la unión commiteada en `experiments/_s180_reemplazo_via/historia_via/` con las reglas

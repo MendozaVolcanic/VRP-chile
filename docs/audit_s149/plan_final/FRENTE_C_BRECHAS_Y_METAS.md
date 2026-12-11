@@ -454,7 +454,7 @@ la misma escena, y entre pasadas de una noche se mueve por un factor 1,8 a 2,0.
 
 - **Frente D**: A94 priorizó la etiqueta `far` en "1 noche de 946" con unidad noche de cualquier sensor
   (`CLAUDE.md`, regla A94). Por sensor y por pasada son 68 de 77 alertas MODIS. La unidad elegida apagó
-  el frente; con las metas por sensor decididas ese veredicto cambia de tamaño.
+  el frente; con las metas por sensor encargadas ese veredicto cambia de tamaño.
 - **Frente D**: A82 (rebaja S146) ya decía que en MODIS el cúmulo aparece en 89,1 % de negativos contra
   93,7 % de positivos; mis números (90,1 % y 100 %) lo reproducen en otra ventana.
 - **Frente E**: el cálculo de magnitud de VIIRS 750 contra el fondo del anillo (`t_bg_k`,
