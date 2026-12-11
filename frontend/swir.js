@@ -10,7 +10,8 @@
 // PUBLICADO del visor hermano de Nevados de Chillán (nunca su carpeta local).
 //
 // REGLA CENTRAL (A7). «Sin dato» (escena con error, piso_a null, banda del piso B sin fondo o sin radiancia) no es
-// «cero». Y un cero con la caja nublada, sin máscara de nube o con dato parcial no descarta calor: se dibuja distinto.
+// «cero». Y un cero con la caja nublada, sin máscara de nube, con dato parcial o con píxeles saturados no descarta
+// calor: se dibuja distinto.
 // La decisión vive en marcaPisoA y marcaBandaB; el gráfico y las tablas sólo dibujan lo que ellas dicen (lo prueba
 // node, sin navegador, sobre las mismas funciones que usa la página).
 (function (raiz) {
@@ -102,7 +103,7 @@
   }
 
   // Por qué un cero de esta escena no descarta calor, leído de su calidad (null si la caja está despejada, con máscara
-  // de nube y con todo el dato válido). Lo usan los dos pisos: la misma escena no puede dar un cero limpio en uno y
+  // de nube, con todo el dato válido y sin píxeles saturados). Lo usan los dos pisos: la misma escena no puede dar un cero limpio en uno y
   // dudoso en el otro (re-verificación de #1264, F1).
   function motivoCeroDudoso(e) {
     const c = e && e.calidad;
@@ -114,12 +115,19 @@
     if (num(c.pix_total) && num(c.pix_validos) && c.pix_total > 0 && c.pix_validos < c.pix_total) {
       return `dato en ${Math.round(c.pix_validos / c.pix_total * 100)} % de la caja`;
     }
+    // POR QUÉ (R15FAC-115 = F4-401, decisión 2 del acta de la ronda 15): sobre lava muy caliente OLI se sobresatura y
+    // la banda llega con un número bajo y el bit de saturación encendido; el piso A no mira ese bit (D-A11) y deja el
+    // núcleo sin alerta (La Palma 2021-10-28). Un cero con saturados no descarta calor. `pix_saturados` une NIR, SWIR1
+    // y SWIR2 (swir/correr.py, _calidad), las tres bandas que lee el piso A; sin el campo no se inventa el motivo.
+    if (num(c.pix_saturados) && c.pix_saturados > 0) {
+      return `${c.pix_saturados} ${c.pix_saturados === 1 ? "píxel saturado" : "píxeles saturados"}`;
+    }
     return null;
   }
 
   // Marca de una escena en el piso A: {tipo, valor, texto}. Un cero sólo es «cero» limpio si hay máscara de nube, la
-  // caja no tiene nube y todo el dato es válido; si no, es «cero_dudoso» (no descarta calor), sin umbral inventado:
-  // cualquier nube o cualquier píxel sin dato basta, y el texto dice cuánto.
+  // caja no tiene nube, todo el dato es válido y no hay saturados; si no, es «cero_dudoso» (no descarta calor), sin
+  // umbral inventado: cualquier nube, cualquier píxel sin dato o cualquier saturado basta, y el texto dice cuánto.
   function marcaPisoA(e) {
     const st = estadoPisoA(e);
     if (st === "sin_dato") return { tipo: "sin_dato", valor: null, texto: SIN_DATO };
@@ -519,7 +527,7 @@
     $("estado-carga").textContent = es.length ?
       `${es.length} escenas entre ${fechaCorta(es[0].fecha_utc)} y ${fechaCorta(es[es.length - 1].fecha_utc)}: ` +
       `${cuenta.alerta} con píxeles alertados, ${cuenta.cero} sin alerta con la caja despejada, ` +
-      `${cuenta.cero_dudoso} sin alerta pero con nube, sin máscara de nube o con dato parcial, ${cuenta.sin_dato} sin dato. ` +
+      `${cuenta.cero_dudoso} sin alerta pero con nube, sin máscara de nube, con dato parcial o con píxeles saturados, ${cuenta.sin_dato} sin dato. ` +
       `Archivo generado ${fechaCorta(doc.generado_utc)}.` :
       `${mensajeCarga(404, estado.volcan.display)}`;
     $("contenido").hidden = !es.length;
