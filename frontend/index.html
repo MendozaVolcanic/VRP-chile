@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" /> <link rel="stylesheet" href="vista_volcan.css" /><!-- S180: tarjeta mínima y pestañas por sensor; en la misma línea para no correr las citas archivo:línea (guard G8) -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="periodo.js"></script><!-- S153: período (noche o rango) común a las tres vistas --> <script src="diurno.js"></script><!-- S193: qué pasada nuestra es diurna (MODIS de día) y su sol; misma línea por G8 -->
-<script src="cambio_detector.js"></script><!-- S153: marca de la fecha de adopción del detector K (aviso y línea vertical) --> <script>if (typeof CambioDetector === "undefined") console.error("VRP Chile: no cargó cambio_detector.js; los filtros de cirrus y campo difuso ocultan también los records de la vía «código MIROVA» (regla anterior a S173)");</script><!-- S173 S1 (VPR944-02): la exención de la vía cae a la regla anterior si el módulo no carga; esto lo dice en consola. Misma línea por el guard G8 --> <script src="cese_plataformas.js"></script><!-- S159: aviso del cese de Suomi NPP (NASA, 2026-11-02 13:00 UTC) y línea vertical; en la misma línea para no correr las citas archivo:línea del CLAUDE.md (guard G8) --> <script src="agua.js"></script><!-- S193: capa de cuerpos de agua y marca «pico sobre agua» (sólo display); misma línea por G8 --> <script src="cumbre.js"></script><!-- S194: marca «también hay calor en la cumbre» (sólo display); misma línea por G8 --> <script src="crater_no_medido.js"></script><!-- S194: marca «cráter no medido» (MIR perdida o saturada sobre el cráter; sólo display); misma línea por G8 --> <script src="miniaturas.js"></script><!-- S184: panel «Últimas 10 pasadas» (miniaturas por pasada); misma línea por el guard G8 --> <script src="cobertura.js"></script><!-- S199 (F6-112): pasadas no medidas (data/cobertura/; sólo display); misma línea por G8 --> <script src="descargas.js"></script><!-- S205: botones de descarga CSV de las tablas tal como se ven (sólo display); misma línea por G8 --> <script src="kmz_pixeles.js"></script><!-- S209: KMZ de los píxeles alertados para Google Earth (sólo display); misma línea por G8 --> <script src="vista_grafico.js"></script><!-- S205: un solo panel de evolución con selector de ventana y «Ampliar» (sólo display); misma línea por G8 --> <script src="tabla_pasadas.js"></script><!-- S205: «Mostrar 20 más» al pie de «Últimas pasadas» (sólo display); misma línea por G8 --> <script src="grilla_preliminares.js"></script><!-- S205: los 32 preliminares en un bloque plegable con tarjetas compactas (sólo display); misma línea por G8 --> <script src="historia_34.js"></script><!-- S205: historia de los 32 a pedido (data/historia_34/, sólo display); misma línea por G8 -->
+<script src="cambio_detector.js"></script><!-- S153: marca de la fecha de adopción del detector K (aviso y línea vertical) --> <script>if (typeof CambioDetector === "undefined") console.error("VRP Chile: no cargó cambio_detector.js; los filtros de cirrus y campo difuso ocultan también los records de la vía «código MIROVA» (regla anterior a S173)");</script><!-- S173 S1 (VPR944-02): la exención de la vía cae a la regla anterior si el módulo no carga; esto lo dice en consola. Misma línea por el guard G8 --> <script src="cese_plataformas.js"></script><!-- S159: aviso del cese de Suomi NPP (NASA, 2026-11-02 13:00 UTC) y línea vertical; en la misma línea para no correr las citas archivo:línea del CLAUDE.md (guard G8) --> <script src="agua.js"></script><!-- S193: capa de cuerpos de agua y marca «pico sobre agua» (sólo display); misma línea por G8 --> <script src="cumbre.js"></script><!-- S194: marca «también hay calor en la cumbre» (sólo display); misma línea por G8 --> <script src="crater_no_medido.js"></script><!-- S194: marca «cráter no medido» (MIR perdida o saturada sobre el cráter; sólo display); misma línea por G8 --> <script src="miniaturas.js"></script><!-- S184: panel «Últimas 10 pasadas» (miniaturas por pasada); misma línea por el guard G8 --> <script src="cobertura.js"></script><!-- S199 (F6-112): pasadas no medidas (data/cobertura/; sólo display); misma línea por G8 --> <script src="descargas.js"></script><!-- S205: botones de descarga CSV de las tablas tal como se ven (sólo display); misma línea por G8 --> <script src="kmz_pixeles.js"></script><!-- S209: KMZ de los píxeles alertados para Google Earth (sólo display); misma línea por G8 --> <script src="vista_grafico.js"></script><!-- S205: un solo panel de evolución con selector de ventana y «Ampliar» (sólo display); misma línea por G8 --> <script src="tabla_pasadas.js"></script><!-- S205: «Mostrar 20 más» al pie de «Últimas pasadas» (sólo display); misma línea por G8 --> <script src="grilla_preliminares.js"></script><!-- S205: los 32 preliminares en un bloque plegable con tarjetas compactas (sólo display); misma línea por G8 --> <script src="historia_34.js"></script><!-- S205: historia de los 32 a pedido (data/historia_34/, sólo display); misma línea por G8 --> <script src="provisorio_nrt.js"></script><!-- S219: marca «provisorio (NRT)» en las pasadas sin su Standard (sólo display); misma línea por G8 -->
   <style>
     .rango-ctl { display:inline-flex; gap:4px; align-items:center; }
     .rango-ctl[hidden] { display:none; }
@@ -2556,6 +2556,17 @@ function marcaFondoNoEstimado(clase, r) {
   return host;
 }
 
+// S219 (decisión 4 del bloque S219): la pasada se publicó con el dato rápido de NASA (NRT) y todavía no tiene su
+// Standard; al llegar, store.py la reemplaza y la potencia puede moverse unos puntos. Criterio en
+// ProvisorioNrt.esProvisorio (frontend/provisorio_nrt.js); guard: tests/test_tablero_provisorio_nrt_s219.py. Sólo display.
+function marcaProvisorio(clase, r) {
+  if (!r || typeof ProvisorioNrt === "undefined" || !ProvisorioNrt.esProvisorio(r)) return null;
+  const s = el("span", clase);
+  s.textContent = " · " + ProvisorioNrt.ROTULO;
+  s.title = ProvisorioNrt.TITULO;
+  return s;
+}
+
 // Tarjeta: la pasada más reciente de las últimas 48 h con el cráter sin medir entero, si no es más vieja que la
 // detección que muestra la tarjeta. No exige detección: el caso peor es justamente el que sale «sin anomalía».
 // S216 (Codex R8FV-110): también la de día (era sólo nocturna); el texto dice el turno (CraterNoMedido.rotuloPasada).
@@ -3130,7 +3141,7 @@ function buildCards() {
     const act = el("div", "vc-actual");
     if (det) {
       const b = el("b"); b.textContent = ETIQUETA_SENSOR[sensorGroup(det.sensor)] || det.sensor || "·";
-      act.append(b, document.createTextNode(" · " + fmtLocalCL(det.datetime_utc)));
+      act.append(b, document.createTextNode(" · " + fmtLocalCL(det.datetime_utc)));   { const mp = marcaProvisorio("vc-provisorio", det.rec); if (mp) act.appendChild(mp); }   // S219: la detección de la tarjeta, sin su Standard
       act.title = "Última detección: " + det.datetime_utc.slice(0, 16) + " UTC, " + (det.sensor || "") +
                   ". Distancia, contraste térmico y comparación con MIROVA, en la página del volcán.";
     } else if (lastTime) {
@@ -3145,7 +3156,7 @@ function buildCards() {
     const diaEl = detDia ? el("div", "vc-diurna") : null;
     if (detDia) {
       diaEl.textContent = DiurnoTablero.SIMBOLO + " de día: " + detDia.vrp.toFixed(2) + " MW · " +
-        (ETIQUETA_SENSOR[sensorGroup(detDia.sensor)] || detDia.sensor || "") + " · " + fmtLocalCL(detDia.datetime_utc);
+        (ETIQUETA_SENSOR[sensorGroup(detDia.sensor)] || detDia.sensor || "") + " · " + fmtLocalCL(detDia.datetime_utc);   { const mp = marcaProvisorio("vc-provisorio", detDia.rec); if (mp) diaEl.appendChild(mp); }   // S219
       diaEl.title = "Última detección DIURNA (48 h): " + detDia.datetime_utc.slice(0, 16) + " UTC, " + (detDia.sensor || "") +
         ". De día la lectura puede incluir reflejo solar, así que no fija el nivel " +
         "ni el valor de la tarjeta, que son de la noche. Míralo en la página del volcán (sol en el gráfico).";
@@ -3832,7 +3843,7 @@ function renderDetail() {
         [r.datetime_utc, r.sensor, "·", rot.texto, "·", "·", "·", "·"].forEach((val, i) => {
           const td = el("td"); td.textContent = val; row.appendChild(td);
           if (i === 0) agregarMarcaDiurna(td, r);   // S193: ☀ en la hora de una pasada de día
-          if (i === 3 && rot.title) td.title = rot.title;
+          if (i === 3 && rot.title) td.title = rot.title;   if (i === 1) { const mp = marcaProvisorio("marca-provisorio", r); if (mp) td.appendChild(mp); }   // S219: sin su Standard todavía
           if (i === 2 && marca34) td.appendChild(marca34);
           if (i === 2 && r.anomaly_pixels && r.anomaly_pixels.length) { const ma = marcaAgua("marca-agua", v, r); if (ma) td.appendChild(ma); }   // S193
           if (i === 2) { const mc = marcaCumbre("marca-cumbre", v, r); if (mc) td.appendChild(mc); }   // S194: también calor en la cumbre
@@ -3959,7 +3970,7 @@ function renderDetail() {
           td.title = vrpTitle;
         }
         if (i === 0) agregarMarcaDiurna(td, r);   // S193: ☀ en la hora de una pasada de día
-        if (i === 1) td.style.color = "var(--muted)";
+        if (i === 1) { td.style.color = "var(--muted)"; const mp = marcaProvisorio("marca-provisorio", r); if (mp) td.appendChild(mp); }   // S219: sin su Standard todavía
         if (i === 2) { td.style.color = zoneColor; td.style.fontWeight = "600"; td.style.whiteSpace = "nowrap"; if (marca34) td.appendChild(marca34); }
         if (i === 2) { const ma = marcaAgua("marca-agua", v, r); if (ma) td.appendChild(ma); }   // S193: pico sobre agua
         if (i === 2) { const mc = marcaCumbre("marca-cumbre", v, r); if (mc) td.appendChild(mc); }   // S194: también calor en la cumbre
