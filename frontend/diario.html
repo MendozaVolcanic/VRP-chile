@@ -695,7 +695,8 @@ function buildDatasets(jsonData, mirovaForVolc, volcanoName) {
 
 // R3F5-101 (auditoría Codex ronda 3): el gráfico del diario no mostraba las pasadas con el cráter no medido (sólo el conteo
 // del período las contaba). Una raya naranja arriba del día: llena si alguna pasada nocturna no midió el cráter (MIR sin
-// dato o barrido sin posición), hueca si sólo la MIR saturó (la potencia publicada es un mínimo). Mismo filtro que el
+// dato o barrido sin posición), hueca si sólo la MIR saturó (potencia con el techo del sensor, o un mínimo sin él:
+// R15FAC-102, frontend/crater_no_medido.js). Mismo filtro que el
 // conteo (noche, período, sin escena vacía; frontend/crater_no_medido.js). El día es el UTC de las barras.
 function marcasCnmDiario(jsonData) {
   if (typeof CraterNoMedido === "undefined") return [];
@@ -977,7 +978,9 @@ function renderCard(volc, jsonData, mirovaForVolc) {
     sN.title = "Pasadas del período (de noche o de día) en que el infrarrojo medio (MIR, la banda que ve el calor) llegó sin dato " +
       "sobre el cráter, el barrido que lo cruza llegó sin posición, o la MIR llegó saturada. Sin dato, la pasada puede salir " +
       "«sin anomalía» o con sólo una parte de la potencia aunque haya un foco: no es lo mismo que un cráter frío. Saturada, " +
-      "la potencia de esos píxeles es un mínimo. Míralas en la tabla de pasadas de la página del volcán. Sólo avisa: no " +
+      "el detector llegó a su cuenta máxima: si la pasada se procesó con el techo del sensor, la potencia de esos píxeles " +
+      "es una estimación, no una medición ni un mínimo (puede ser mayor o menor); si no, es un mínimo. La tabla de " +
+      "pasadas de la página del volcán dice cuál es cada una. Sólo avisa: no " +
       "cambia el conteo ni el nivel.";
     s1.appendChild(sN);
   }

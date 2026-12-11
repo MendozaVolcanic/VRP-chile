@@ -16,9 +16,17 @@
 //     total», mirova_v750_codigo.py, dato_faltante_crater).
 //   - crater_sin_posicion: el barrido que cruza el cráter llegó sin latitud ni longitud (la regla «cráter sin dato» de
 //     la guardia K).
-//   - px_saturados_crater > 0 (sólo VIIRS, que trae el bit): la MIR llegó con valor, pero en el tope de la banda; la
-//     potencia de esos píxeles es un mínimo (Codex F1V-101 y F4-104, «subestimación sin marca, no cero»). No es «no
-//     medido», así que lleva otro texto.
+//   - px_saturados_crater > 0 (sólo VIIRS, que trae el bit): el calor llenó la cuenta máxima del detector. No es «no
+//     medido», así que lleva otro texto, y ese texto depende de con qué valor entró la muestra (R15FAC-102, Codex ronda
+//     15, con V15-702 del verificador; decisión 1 del acta, S219):
+//       * record con px_saturados_al_techo (VIIRS 375 desde #1279, D38): la muestra entró con el techo del canal, el
+//         valor con que el SDR de NOAA marca la saturación y que reproduce a MIROVA. No es una medición ni una cota
+//         inferior (#1282): el producto de fuego de NASA, independiente, da menos que el techo en Chillán 2026-12-03
+//         19:42 y más en la del 2026-12-09. La potencia de esos píxeles es una estimación que puede ser mayor o menor.
+//       * record sin esa clave: la muestra entró con la radiancia que guarda el archivo, lo que el detector alcanzó a
+//         contar, que sí es una cota inferior: la potencia de esos píxeles es un mínimo (Codex F1V-101 y F4-104).
+//     MODIS no llega aquí: el lector no trae el bit y px_saturados_crater es None (la B22 saturada cae a la B21 y la
+//     doble saturación cuenta como MIR sin dato, «cráter no medido»).
 // NO se marca:
 //   - el relleno bow-tie de VIIRS (px_bowtie_crater): el borde de cada barrido repite el suelo que ya midió el barrido
 //     vecino y VIIRS lo descarta a bordo; no se pierde información (ficha v1.61: los 105 píxeles del 2026-11-20 eran
@@ -41,14 +49,27 @@
   function entero(x) { return (typeof x === "number" && Number.isFinite(x) && x > 0) ? Math.round(x) : 0; }
   function plural(n, s, p) { return n + " " + (n === 1 ? s : p); }
 
-  // {nMir, nSat, sinPosicion} si el record trae alguna marca de cráter sin medir entero; null si no.
+  // {nMir, nSat, sinPosicion, alTecho} si el record trae alguna marca de cráter sin medir entero; null si no. alTecho:
+  // el record lleva px_saturados_al_techo (la vía corrió con el techo de I04: toda muestra saturada con valor entró con
+  // él). La clave sola no marca: sin saturadas en el cráter no hay nada que avisar.
   function craterNoMedido(r) {
     const d = r && r.diag_codigo_mirova;
     if (!d || typeof d !== "object") return null;
     const nMir = entero(d.px_mir_hueco_crater);
     const nSat = entero(d.px_saturados_crater);
     const sinPosicion = d.crater_sin_posicion === true;
-    return (nMir || nSat || sinPosicion) ? { nMir, nSat, sinPosicion } : null;
+    const alTecho = typeof d.px_saturados_al_techo === "number" && Number.isFinite(d.px_saturados_al_techo);
+    return (nMir || nSat || sinPosicion) ? { nMir, nSat, sinPosicion, alTecho } : null;
+  }
+
+  // Qué significa la potencia de los píxeles saturados (R15FAC-102). conTecho: alguna pasada entró con el techo;
+  // sinTecho: alguna entró con el valor del archivo. Lo usan la tabla, el recuadro y el minigráfico de mosaico, que junta
+  // las pasadas de un día.
+  const SAT_TECHO = "potencia estimada con el techo del sensor, puede ser mayor o menor";
+  const SAT_MINIMO = "la potencia puede ser mayor";
+  function consecuenciaSat(conTecho, sinTecho) {
+    if (conTecho && sinTecho) return "potencia estimada con el techo del sensor en una pasada y un mínimo en otra";
+    return conTecho ? SAT_TECHO : (sinTecho ? SAT_MINIMO : "");
   }
 
   // Texto corto: «cráter no medido: MIR sin dato en 2 píxeles».
@@ -58,7 +79,8 @@
     if (m.nMir) partes.push("MIR sin dato en " + plural(m.nMir, "píxel", "píxeles"));
     if (m.sinPosicion) partes.push("barrido sin posición sobre el cráter");
     const t = partes.length ? "cráter no medido: " + partes.join(", ") : "";
-    const s = m.nSat ? "MIR saturada en " + plural(m.nSat, "píxel", "píxeles") + " del cráter: la potencia puede ser mayor" : "";
+    const s = m.nSat ? "MIR saturada en " + plural(m.nSat, "píxel", "píxeles") + " del cráter: " +
+      consecuenciaSat(m.alTecho, !m.alTecho) : "";
     return [t, s].filter(Boolean).join("; ");
   }
 
@@ -74,9 +96,14 @@
       "un cráter frío.");
     if (m.sinPosicion) t.push("El barrido que cruza el cráter llegó sin latitud ni longitud (el píxel con posición más " +
       "cercano quedó en el borde del gránulo o junto a píxeles sin posición): la pasada no vio el cráter entero.");
-    if (m.nSat) t.push("El sensor marcó " + (m.nSat === 1 ? "1 píxel" : m.nSat + " píxeles") + " del cráter como " +
+    const esos = m.nSat === 1 ? "ese píxel" : "esos píxeles";
+    if (m.nSat && m.alTecho) t.push("El sensor marcó " + (m.nSat === 1 ? "1 píxel" : m.nSat + " píxeles") + " del cráter " +
+      "como saturados en el MIR: el detector llegó a su cuenta máxima y la radiancia real quedó sin medir. Como en las " +
+      "cifras de MIROVA, " + esos + " entra con el techo del sensor, así que la potencia de " + esos + " es una " +
+      "estimación, no una medición ni un mínimo: puede ser mayor o menor que la real.");
+    else if (m.nSat) t.push("El sensor marcó " + (m.nSat === 1 ? "1 píxel" : m.nSat + " píxeles") + " del cráter como " +
       "saturados en el MIR: el calor superó el tope de la banda y el valor quedó recortado, así que la potencia de " +
-      (m.nSat === 1 ? "ese píxel" : "esos píxeles") + " es un mínimo.");
+      esos + " es un mínimo.");
     t.push("No se marca el relleno bow-tie del borde del barrido de VIIRS, que no pierde dato (ese suelo lo midió el " +
       "barrido vecino). Esta marca no cambia la potencia publicada, ni el nivel, ni la clase: sólo avisa.");
     return t.join(" ");
@@ -109,7 +136,7 @@
   // nada» (y su recuadro decía «sin anomalía»), el minigráfico de mosaico la contaba como día observado y el gráfico del
   // diario no la mostraba. Pasada la ventana de 48 h, el operador ya no tenía cómo distinguirla de un cráter frío.
   // esNoMedido: la pasada no midió el cráter entero (hueco de MIR o barrido sin posición). La saturación sola no es «no
-  // medido» (sí se midió, con un valor que es un mínimo): se avisa con su propio texto.
+  // medido» (sí se midió, con el techo del sensor o con un valor que es un mínimo): se avisa con su propio texto.
   function esNoMedido(m) { return !!(m && (m.nMir || m.sinPosicion)); }
 
   // Marcas para los gráficos por día o por pasada: [{t, sat, noMedido, m}] de los records marcados que pasan el filtro
@@ -129,7 +156,7 @@
   }
 
   // Plugin de Chart.js que dibuja, arriba del área del gráfico, una raya naranja por marca: llena si la pasada no midió
-  // el cráter, hueca si sólo la MIR saturó (la potencia es un mínimo). Opciones en options.plugins.craterNoMedido:
+  // el cráter, hueca si sólo la MIR saturó (potencia con el techo del sensor, o un mínimo sin él). Opciones en options.plugins.craterNoMedido:
   // {marcas: [{x, noMedido, sat}]}, con x en las unidades del eje (Date, milisegundos o el texto del día que usa la
   // vista); se convierte con el parse del propio eje para que la raya caiga donde cae la barra.
   const plugin = {
@@ -203,7 +230,7 @@
       " Esta marca no cambia la potencia publicada, ni el nivel, ni la clase: sólo avisa.";
   }
 
-  const api = { COLOR, SIMBOLO, craterNoMedido, textoCrater, tituloCrater, ultimaPasadaNoMedida, rotuloPasada, esNoMedido, marcasGrafico,
+  const api = { COLOR, SIMBOLO, craterNoMedido, consecuenciaSat, textoCrater, tituloCrater, ultimaPasadaNoMedida, rotuloPasada, esNoMedido, marcasGrafico,
                 plugin, fondoK, fondoNoEstimado, textoFondo, tituloFondo };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else raiz.CraterNoMedido = api;
