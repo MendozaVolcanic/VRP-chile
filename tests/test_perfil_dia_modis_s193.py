@@ -2,8 +2,8 @@
 """S193: el día de MODIS encendido en producción, y sólo ahí (decisión de Nicolás del 2026-11-21, A/B #813).
 
 POR QUÉ. El A/B diurno sobre la vía (experiments/_s190_diurno/INFORME_VEREDICTO.md, con la desviación declarada 1)
-salió DECIDE NICOLÁS CON M4, y Nicolás decidió encender el día sólo en MODIS: «continua con todo lo que recomiendes»
-(recomendación «D2: encender el día sólo en MODIS»). VIIRS sigue sólo de noche hasta mirar en imagen lo que publica de
+salió DECIDE NICOLÁS CON M4, y Nicolás aprobó la recomendación D2: encender el día
+sólo en MODIS. VIIRS sigue sólo de noche hasta mirar en imagen lo que publica de
 día fuera de Chillán. El A/B midió la vía en los 11 Tier A; los perfiles que heredan de producción y no son esa vía
 sobre esos volcanes (la guardia K, el laboratorio con el detector anterior, las sombras) quedan con el día apagado de
 forma explícita, para no encender algo que nadie midió. Se comprueba resolviendo pipeline.profile, no leyendo el YAML

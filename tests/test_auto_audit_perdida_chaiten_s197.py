@@ -6,7 +6,7 @@ publicar. El diagnóstico (experiments/_s197_1106/INFORME.md, PR #1107) la expli
 tibia al suroeste del cráter, una columna fuera de la caja sensible de MODIS y, aun con la caja en el cráter, 0,15 %
 bajo el umbral de ETI; categoría física sin atribuir, probablemente transitorio o artefacto. El A/B de la caja
 (experiments/_s197_caja_modis/INFORME.md, PR #1108) empató en 330 pasadas. Nicolás decidió aceptarla
-(2026-11-24, «Sí, agrégala»). Sin la entrada, el flag volvía cada semana hasta que la pasada saliera de la ventana de
+(2026-11-24). Sin la entrada, el flag volvía cada semana hasta que la pasada saliera de la ventana de
 60 días. Control: cualquier otra pasada (otro minuto, otra noche, otro sensor, otro volcán) sigue siendo flag.
 """
 import sys

@@ -3,7 +3,7 @@
 
 POR QUÉ. Con la vía «código MIROVA» encendida, cuando la vía no puede correr en un gránulo (volcán sin grilla de MIROVA
 o sin MxD03) el procesador escribe K con la marca en texto (`via_codigo_mirova`: "sin_grilla" o "sin_mxd03"). Eso es
-lo que producción habría publicado esa noche: K. Nicolás aprobó el 2026-11-05 («Sí, a todo», punto 3 del bloque S174,
+lo que producción habría publicado esa noche: K. Nicolás aprobó el 2026-11-05 (punto 3 del bloque S174,
 VPR940b-04): esos records se tratan como K y se listan como aviso. El lector hacía lo contrario: los sacaba de la
 evaluación (`via_sin_marca:<marca>`) y C-via quedaba en rojo con uno solo.
 

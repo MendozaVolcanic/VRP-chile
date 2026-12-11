@@ -64,7 +64,7 @@ def test_standard_k_no_baja_via(app, marca):
     assert app(r("standard", 2, via=marca))[0]["product_version"] == "nrt"
 
 
-# S210 (R8FU-103, decisión de Nicolás del 2026-12-03, «Conservadora»): antes el parámetro incluía vrp=0 (un Standard
+# S210 (R8FU-103, decisión de Nicolás del 2026-12-03, opción conservadora): antes el parámetro incluía vrp=0 (un Standard
 # medido de 0 MW retiraba la alerta NRT de 5 MW). Ahora un Standard que da vuelta la alerta del NRT medido no se publica
 # (queda en standard_alternativo): ese caso vive en tests/test_store_r8fu103_standard_no_voltea_s210.py.
 @pytest.mark.parametrize("vrp", [2, 7])

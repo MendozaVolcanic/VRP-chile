@@ -274,7 +274,7 @@ def test_fraccion_de_nube_se_redondea_hacia_arriba_y_cero_sigue_siendo_cero():
     assert _calidad_con(4, lado=2)["frac_nube_caja"] == 1.0
 
 
-# POR QUÉ (R14FAB-105, decisión 4 del acta de la ronda 14; Nicolás, 2026-12-10: «sí, el cirro cuenta como nube»): el
+# POR QUÉ (R14FAB-105, decisión 4 del acta de la ronda 14; Nicolás, 2026-12-10: el cirro cuenta como nube): el
 # rótulo de la caja cuenta el cirro como nube, pero el piso B sigue midiendo con la máscara de antes (en Landsat, sólo
 # la nube del bit 3). Si la escena trae `nube_rotulo`, la calidad la usa; el piso B no la lee.
 
