@@ -9,7 +9,7 @@ semana de control. Sólo cuenta; el juicio contra SWIR es de t3_juzgar.py. Escri
 (lo que t5_swir_puntos.py tiene que mirar).
 
 Anexo 11 del preregistro: si se da el juicio.json de S219 (cuarto argumento), sus 17 alertas diurnas se agregan como
-«s219_alertas» (ids s0000...) para re-juzgarlas con la vara nueva; informativo, no entra en las reglas.
+«s219_alertas» (ids s_...) para re-juzgarlas con la vara nueva; informativo, no entra en las reglas.
 
 Uso: python -I t2_leer_corrida.py <raiz_worktree> <carpeta_artefactos> <carpeta_ref> [<juicio_s219.json>]
 """
@@ -222,19 +222,26 @@ print(f"alertas diurnas publicadas de Chillán {SENS[0]} a {SENS[1]}: {len(salid
 
 # ---- ids y puntos para la vara
 puntos = []
-for i, a in enumerate(salida["alertas_diurnas"]):
-    a["id"] = f"a{i:04d}"
-for i, a in enumerate(salida["chillan_alertas_publicadas"]):
-    a["id"] = f"c{i:04d}"
+def pid(prefijo, a):
+    """Id estable (volcán, sensor, minuto): permite juntar corridas SWIR parciales sin que cambien los ids."""
+    return f"{prefijo}_{a['volcan']}_{a['sensor']}_{a['datetime_utc'][:16].replace('-', '').replace(' ', '').replace('T', '').replace(':', '')}"
+
+
+for a in salida["alertas_diurnas"]:
+    a["id"] = pid("a", a)
+for a in salida["chillan_alertas_publicadas"]:
+    a["id"] = pid("c", a)
 salida["s219_alertas"] = []
 if len(sys.argv) > 4:
     for i, a in enumerate(json.loads(Path(sys.argv[4]).read_text(encoding="utf-8"))["alertas"]):
         d = km(float(cat[a["volcan"]]["lat"]), float(cat[a["volcan"]]["lon"]), a["lat"], a["lon"])
-        salida["s219_alertas"].append({"id": f"s{i:04d}", "volcan": a["volcan"], "semana": "S219", "sensor": a["sensor"],
+        salida["s219_alertas"].append({"id": pid("s", a), "volcan": a["volcan"], "semana": "S219", "sensor": a["sensor"],
                                        "datetime_utc": a["datetime_utc"], "vrp_mw": a["vrp_mw"], "lat": a["lat"],
                                        "lon": a["lon"], "dist_km": round(d, 3),
                                        "estrato": "CERCANA" if d <= CORTE_KM else "LEJANA",
                                        "terra": a["sensor"] == "MODIS_TERRA", "etiqueta_s219": a["etiqueta"]})
+assert len({a["id"] for a in salida["alertas_diurnas"] + salida["chillan_alertas_publicadas"] + salida["s219_alertas"]}) == \
+    len(salida["alertas_diurnas"]) + len(salida["chillan_alertas_publicadas"]) + len(salida["s219_alertas"]), "ids repetidos"
 for a in salida["alertas_diurnas"] + salida["chillan_alertas_publicadas"] + salida["s219_alertas"]:
     puntos.append({"id": a["id"], "volcan": a["volcan"], "fecha": a["datetime_utc"][:10], "lat": a["lat"], "lon": a["lon"]})
 Path("alertas_diurnas.json").write_text(json.dumps(salida, indent=1, ensure_ascii=False), encoding="utf-8")
