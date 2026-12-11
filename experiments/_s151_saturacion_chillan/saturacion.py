@@ -46,6 +46,10 @@ SI_MAX_VALIDO_MODIS = 32767
 TECHO_I_DECLARADO = {"I04": 361.77, "I05": 423.33}
 MARGEN_TECHO_K = 0.5       # produccion borra bt >= techo - 0,5 K (process_viirs.py:400-402)
 MARGEN_GUARDIA_MODIS_K = 0.1
+# S219 (F1-306): pipeline.profile ya no tiene BT_SAT_MIR_K_MODIS (el tope de K sale del rango valido de cada
+# granulo, unos 514,5 K en Aqua). Este laboratorio de S151 conserva el valor con que se midio; 499,9 K queda dentro del
+# rango valido, asi que la guardia nueva tampoco lo borra.
+BT_SAT_MIR_K_MODIS_S151 = 500.0
 
 FAMILIAS = ("V375", "V750", "MODIS")
 BANDAS = {"V375": ("I04", "I05"), "V750": ("M13", "M15"), "MODIS": ("B21", "B22", "B31")}
@@ -145,8 +149,7 @@ def mascaras_modis(si_banda):
 def pisos_modis(datos_prod, roi):
     """Pisos de MODIS en BT (K): B21 bajo la guardia de 500 K; B22 y B31 empiricos del granulo."""
     from pipeline import process_modis as pm
-    from pipeline import profile as prof
-    pisos = {"B21": float(prof.BT_SAT_MIR_K_MODIS) - MARGEN_GUARDIA_MODIS_K}
+    pisos = {"B21": BT_SAT_MIR_K_MODIS_S151 - MARGEN_GUARDIA_MODIS_K}
     origen = {"B21": "BT_SAT_MIR_K_MODIS menos 0,1 K"}
     for b, key, lam in (("B22", "band22", pm.BAND22_LAMBDA), ("B31", "band31", pm.BAND31_LAMBDA)):
         bt = pm.radiance_to_bt(datos_prod[key], lam)
