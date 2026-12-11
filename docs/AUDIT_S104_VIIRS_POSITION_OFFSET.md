@@ -1,7 +1,7 @@
 # AUDIT S104 — Offset de POSICIÓN de las detecciones VIIRS375 (Villarrica y otros)
 
-**Fecha**: 2026-06-08 · Disparador: Nicolás reporta en el dashboard de Villarrica
-"muchos puntos en forma concéntrica y lejos del cráter". A62 (insistencia del
+**Fecha**: 2026-06-08 · Disparador: en el dashboard de Villarrica se veían
+muchos puntos en forma concéntrica y lejos del cráter (aviso de Nicolás). A62 (insistencia del
 experto = señal) → auditoría con `superpowers-systematic-debugging`. A61 (eje
 espacial obligatorio): el problema era invisible a las distancias-número, solo
 aparece mirando ubicaciones.
@@ -15,8 +15,8 @@ aparece mirando ubicaciones.
   `triggered_test1=False`, t_max ~287-300 K (≈14-27 °C = NO lava). Pico de
   densidad en **18-27 km** (más área en anillos exteriores → patrón anular).
 - **Ocultos por default** (toggle "🎯 Solo cráter", `vrp_include_far=false`,
-  filtro en `index.html:2412`). Si Nicolás los ve = tiene "📍 Incluir lejanas" ON
-  (flag persistido en su navegador).
+  filtro en `index.html:2412`). Si se ven, el toggle "📍 Incluir lejanas" está ON
+  (flag persistido en el navegador).
 - = frente DF-6 / D9 / A23 (ya scopeado, no resuelto). No es bug nuevo.
 
 ### Capa 2 — puntos VIIRS375 corridos ~1 km del cráter = CAUSA RAÍZ NUEVA
@@ -113,8 +113,8 @@ funciones del pipeline (`read_viirs_l1b/geo`) — sin paths de detección (no-A4
 - → Una fracción de las detecciones VIIRS375 de Villarrica (y probablemente
   Tupun/Lastarria/Llaima, los nevados) son **falsos positivos topográficos**, NO
   el lava lake. Esto MATIZA el marco A54 ("95% de FP = realidad física"): acá hay
-  realidad física TÉRMICA (valle tibio) pero NO realidad VOLCÁNICA. El instinto de
-  Nicolás ("hay demasiadas detecciones") era correcto en lo esencial.
+  realidad física TÉRMICA (valle tibio) pero NO realidad VOLCÁNICA. El aviso de
+  exceso de detecciones era correcto en lo esencial.
 - Por qué Láscar (árido) NO se afecta: sin gradiente topográfico nieve/valle, el
   fondo del ROI es homogéneo → el foco (cuando lo hay) destaca limpio.
 
@@ -135,7 +135,7 @@ vs lava-lake-real requiere más pasadas (incluyendo noches con señal fuerte rea
 
 ## ⭐⭐ CAUSA RAÍZ CONFIRMADA — triple auditoría (papers + código + tests previos)
 
-**La pregunta de Nicolás: ¿por qué MIROVA NO se sesga y nosotros sí?**
+**La pregunta: ¿por qué MIROVA NO se sesga y nosotros sí?**
 Respuesta (Coppola 2016a SP426.5 + Coppola 2024, leídos en `documentacion/`):
 
 **MIROVA detecta sobre NTI = índice normalizado (L_MIR − L_TIR)/(L_MIR + L_TIR).**
@@ -241,7 +241,7 @@ nada operacional tocado. El A/B cumplió su función: refutar antes de adoptar.
 2. **Capa 3**: decidir si el shift O del nadir en Villarrica se corrige con (1) o
    se acepta. Auditar efecto-posición del nadir en los 11 (pendiente: solo medido
    en 5).
-3. **Capa 1**: display — confirmar si el toggle "Incluir lejanas" de Nicolás está
+3. **Capa 1**: display — confirmar si el toggle "Incluir lejanas" está
    ON; el anillo MODIS es DF-6 (frente aparte).
 
 ## Reglas de método nuevas (candidatas a CLAUDE.md)

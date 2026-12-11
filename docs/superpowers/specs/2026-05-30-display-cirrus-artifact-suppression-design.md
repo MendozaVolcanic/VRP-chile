@@ -1,7 +1,7 @@
 # Design — Supresión display de artefactos cirrus físicamente incoherentes
 
 **Fecha**: 2026-05-30 (S90). **Estado**: diseño + criterio validado empíricamente,
-aprobado por Nicolás ("hagamos lo que recomiendes, que quede registro"). **Solo
+aprobado por Nicolás, con registro. **Solo
 frontend** (display) — NO toca pipeline/detección (A45 no aplica). Para revertir:
 quitar el bloque de filtro en `frontend/index.html` (un solo lugar).
 

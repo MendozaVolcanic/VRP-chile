@@ -1,8 +1,8 @@
 # Programa de investigación de la réplica de MIROVA, por sensor (S162, 2026-10-24)
 
-Pedido de Nicolás (2026-10-24): «más que sólo los frentes deberían haber planes para continuar los estudios y
-experimentos para alcanzar los objetivos después de la información nueva que salió de la fórmula de VIIRS 750 que
-encontramos»; «cada plan puede ir en sesiones diferentes o hijas»; «cada una con su loop si es que se puede».
+Pedido de Nicolás (2026-10-24): además de los frentes, planes para continuar los estudios y
+experimentos hacia los objetivos tras la información nueva de la fórmula de VIIRS 750; cada plan puede ir en
+sesiones diferentes o hijas, cada una con su loop si se puede.
 
 Borrador de un agente planificador (Opus) que leyó el código de MIROVA, las auditorías S158 y S158 R2, los frentes S159
 y los informes de S162; revisado por la sesión coordinadora (S162). Rutas relativas a la raíz del repo; entre corchetes
@@ -216,8 +216,8 @@ compuerta, segundo pase con regresión, fondo sin recorte, suma, sin modo de un 
 pieza va en la ablación local. Aislar lo separable con riesgo propio sobre las protegidas: ROI, filtro de publicación,
 geolocalización MODIS, D33, diurno, agrupación.
 
-**Regla de posición del record (decisión de Nicolás, 2026-10-27, S165).** Sus palabras: «Sí: no fijes la regla
-todavía; mídela como brazo (radiante, cercano y pico) en los A/B de cada sensor contra lo que publica MIROVA».
+**Regla de posición del record (decisión de Nicolás, 2026-10-27, S165).** No fijar la regla
+todavía; medirla como brazo (radiante, cercano y pico) en los A/B de cada sensor contra lo que publica MIROVA.
 - Los A/B de fase 4 (V750-A, V375-E y MOD-D) llevan tres brazos de posición sobre la misma detección:
   - **radiante**: centroide del cúmulo de la alertada más radiante, lo que hace hoy `procesar_grilla`;
   - **cercano**: el alertado más cercano al cráter;
@@ -259,8 +259,8 @@ Existe R2.1 en #889 (borrador, toca `pipeline/fetch.py` y `scripts/run_pipeline.
 
 ## 9. Decisiones para Nicolás (con recomendación)
 
-> ⚠️ **S167 (A113)**: estas 14 decisiones ya están tomadas. Nicolás las delegó el 2026-10-24 («sobre las decisiones
-> mías haz lo que tú recomiendes», D-48; bitácora S162 ~16:30) y se aplicaron. Excepciones: el correo a Coppola sigue
+> ⚠️ **S167 (A113)**: estas 14 decisiones ya están tomadas. Nicolás las delegó el 2026-10-24 en las
+> recomendaciones (D-48; bitácora S162 ~16:30) y se aplicaron. Excepciones: el correo a Coppola sigue
 > en espera por decisión suya del 2026-10-25; el tope de cordura de `store.py` (13) está sin hacer; el diurno (14)
 > corre hoy **sobre K** (D-10), antes del paquete; y dos no se cumplieron como estaban escritas: la 8 (V375-B y MOD-C
 > corrieron aparte, no en el despacho de V750-B) y la 11 (la vía V750 entró a `pipeline/` antes de PD1 de VIIRS 750). El punto 3 (equivalencia + censo + sombra «en vez de» A/B
@@ -323,8 +323,8 @@ bajan de 3 GB.
 
 ## 12. Estado al 2026-10-28 y camino a la adopción (PD4), por sensor (S167)
 
-Agregado por la coordinadora S167 a pedido de Nicolás («revisa el estado del plan de los 3 sensores y adaptalos o
-actualizalos segun los nuevos resultados»). Reemplaza como estado vigente a las tablas de §1, §3 a §5, §7 y §8, que
+Agregado por la coordinadora S167 a pedido de Nicolás (revisar el estado del plan de los 3 sensores y
+actualizarlo según los nuevos resultados). Reemplaza como estado vigente a las tablas de §1, §3 a §5, §7 y §8, que
 quedan como historia con sus marcas. Lo no medido va como SOSPECHA o SIN DATO.
 
 ### 12.0 Lo que vale para los tres sensores
@@ -431,8 +431,8 @@ con la regla de cada pre-registro; la implementación en `procesar_grilla` lleva
 
 ### 12.5 Decisiones abiertas para Nicolás (con recomendación)
 
-**DECIDIDAS el 2026-10-29 (~13:00 UTC)**: Nicolás, en el chat de la coordinadora S167, ante la pregunta «¿Apruebas las
-siete recomendaciones y revisar primero las 13 diurnas?»: «Sí a todo». Quedan aprobadas las siete tal como están
+**DECIDIDAS el 2026-10-29 (~13:00 UTC)**: Nicolás, en el chat de la coordinadora S167, aprobó las
+siete recomendaciones y revisar primero las 13 diurnas. Quedan aprobadas las siete tal como están
 escritas abajo, con sus condiciones (los sellos de MOD-D fase 4 y del cuerpo de V375-E, después de su verificador
 corto; el perfil de sombra se prepara en un PR con tag y se enciende con otro sí; la adenda 3 de V750-B antes del
 despacho), y para el A/B diurno (#813) se clasifican primero, sólo lectura, las 13 publicaciones diurnas que caen en
@@ -462,8 +462,8 @@ V375). Informe en el scratchpad de S167, copiado a `experiments/_s167/verificado
 
 ### 12.6 Congelamiento de `pipeline/` durante la sombra (decisión de Nicolás, S169)
 
-**DECIDIDA el 2026-10-30 (03:18 UTC)**: Nicolás, en el chat de la coordinadora S169, ante la pregunta «¿Congelamos los
-cambios a pipeline/ durante la sombra, salvo la ROI de VIIRS 750?»: «Sí, congelar». La opción elegida decía: durante la
+**DECIDIDA el 2026-10-30 (03:18 UTC)**: Nicolás, en el chat de la coordinadora S169, decidió congelar los
+cambios a pipeline/ durante la sombra, salvo la ROI de VIIRS 750. La opción elegida decía: durante la
 sombra de noviembre no se mergea nada en `pipeline/` que toque las vías, salvo la ROI de VIIRS 750 y arreglos de
 emergencia del NRT, y cada excepción se anota en la bitácora.
 
@@ -478,8 +478,8 @@ Nicolás. Alcance:
 
 ### 12.7 Estado al 2026-10-31 y calendario a la adopción (S171)
 
-Agregado por S171 a pedido de Nicolás («revisa si es necesario mejorar algún plan para ser más eficientes y alcanzar
-los objetivos»). Actualiza el §12.1 a §12.4 sin reemplazarlos. Las fechas de parada son **estimaciones** (la sombra
+Agregado por S171 a pedido de Nicolás (revisar si algún plan debe mejorar para ser más eficiente y alcanzar
+los objetivos). Actualiza el §12.1 a §12.4 sin reemplazarlos. Las fechas de parada son **estimaciones** (la sombra
 cuenta noches con datos, y en VIIRS 375 además alertas); se recalculan con el monitor de la sombra.
 
 **Dónde está cada sensor**:
@@ -521,8 +521,8 @@ cuenta noches con datos, y en VIIRS 375 además alertas); se recalculan con el m
 
 ### 12.8 Estado al 2026-11-03 y cambios por el cenit (S173)
 
-Agregado por la coordinadora S173 a pedido de Nicolás («como sigue el plan por sensor? hay que modificar algo?»; aprobó
-los cuatro cambios el 2026-11-03 con «Sí, los cuatro»). Actualiza la §12.7 sin reemplazarla; su calendario queda como
+Agregado por la coordinadora S173 a pedido de Nicolás (revisar el plan por sensor y si hay que modificar algo); aprobó
+los cuatro cambios el 2026-11-03. Actualiza la §12.7 sin reemplazarla; su calendario queda como
 historia donde esta sección lo contradice.
 
 **Dónde está cada sensor**:
@@ -562,7 +562,7 @@ en Tupungatito, el nivel del fondo de anillo de K (CONFIRMADA); en Chillán, pie
 
 ### 12.9 Estado al 2026-11-15: fase 4 cumplida en los tres sensores; quedan los plazos de guardia y la fase 5 (S185)
 
-Agregado por la coordinadora S185 a pedido de Nicolás («Sí, agrégala», 2026-11-15). Actualiza la §12.8 sin
+Agregado por la coordinadora S185 a pedido de Nicolás (2026-11-15). Actualiza la §12.8 sin
 reemplazarla; donde la contradice, manda esta. Cada número sale del archivo que se cita, leído en `origin/main` el
 2026-11-15.
 
@@ -627,7 +627,7 @@ porque Suomi NPP dejó de producir records (cese informado en el issue #943).
 
 ### 12.10 Estado al 2026-11-19 y mejoras por sensor que salen de la auditoría Codex (S190)
 
-Agregado por la sesión dueña del loop S190 a pedido de Nicolás («continuemos con las mejoras a los planes por sensor»,
+Agregado por la sesión dueña del loop S190 a pedido de Nicolás (seguir mejorando los planes por sensor,
 2026-11-19). Actualiza la §12.9 sin reemplazarla; donde la contradice, manda esta. Los números de las guardias salen de
 `data/audit_continuous/guardia_{modis,v750,v375}_latest.json` de `origin/main` (generados entre 03:51 y 03:58 UTC del
 2026-11-19); los de Tupungatito, de `data/audit_continuous/comparacion_via_k.json` (generado 04:21 UTC del mismo día).
@@ -653,7 +653,7 @@ primera que juzga la vía en los tres sensores.
   la vía no publica son débiles (0,11 a 0,25 MW). La vía publica además 8 noches que MIROVA no lista con alerta (0,05
   a 1,36 MW, en la cumbre). Lectura: la vía arregla casi todo el déficit de K; queda una cola débil sin explicar
   (SOSPECHA: la caja `sens` de D36 o el umbral cerca del fondo), sin pérdida protegida. Script: `D:\vrp-trabajo\temporales\s190\tupungatito_v750.py`.
-- Punto 5 de la §12.9, **regla de posición: decidida.** Nicolás eligió «radiante» el 2026-11-15 (#1022, guard
+- Punto 5 de la §12.9, **regla de posición: decidida.** Nicolás eligió la regla radiante el 2026-11-15 (#1022, guard
   `tests/test_guard_regla_posicion_radiante_s186.py`).
 
 **Mejoras por sensor que salen de la auditoría Codex, ronda 2** (frentes 4, 6, 7 y 8; 98 filas en
@@ -710,8 +710,8 @@ piden decisión de Nicolás (y A45 si tocan `pipeline/process_*.py` o `store.py`
 
 ### 12.11 Estado al 2026-11-20 y mejoras propuestas (S192)
 
-Agregado por la sesión dueña del loop S192 a pedido de Nicolás («revisa el estado del plan para los 3 sensores [...]
-propone mejoras a los planes si es necesario», 2026-11-20). Actualiza la §12.10 sin reemplazarla; donde la contradice,
+Agregado por la sesión dueña del loop S192 a pedido de Nicolás (revisar el estado del plan de los 3 sensores y
+proponer mejoras si hace falta, 2026-11-20). Actualiza la §12.10 sin reemplazarla; donde la contradice,
 manda esta. Cada número sale de `D:\vrp-trabajo\temporales\s192\plan\numeros_12_11.py` (salida `numeros_12_11.txt`) o de
 `marcas_detalle.py` (misma carpeta), leídos de `origin/main` `434c21a37` (2026-11-20 ~15:00 UTC), salvo donde se cita otro
 script o informe.
@@ -719,7 +719,7 @@ script o informe.
 **Main desde la §12.10:** #1060 (marcador del cráter, ficha v1.47), #1062 (unión de la tanda 5 de los 34) y #1061 (los 34
 como preliminares, v1.48); los dos últimos los mergeó la sesión «s192» (local_841efdd9) a las 02:00 y 02:08 UTC y aplicó la
 tanda 5 (`aplicar-reemplazo.yml` run 44658784431, tag `pre-historia-34-tanda5`). #1063 (documentos del frente 2 de Codex,
-v1.49) lo mergeó S192 a las 14:59 UTC con la orden de Nicolás dada en la sesión Codex («mergea #1063 y después #1064»);
+v1.49) lo mergeó S192 a las 14:59 UTC con la orden de Nicolás dada en la sesión Codex (mergear #1063 y después #1064);
 #1064 (frente 3, v1.50) estaba en CI a la hora de escribir esto.
 
 **Plazos de guardia (todos VERDE, 0 candidatas a reversión; JSON generados de 03:44 a 03:52 UTC del 2026-11-20):**

@@ -63,8 +63,8 @@ Ocho hallazgos propios del verificador, dos de ellos de gravedad 4.
 
 - Arranque con `/retomar` verificado contra el remoto y el código: todo lo que el traspaso S137
   afirmaba se sostuvo (suite, NRT, ramas integradas por contenido, archivos citados).
-- Nicolás aprobó la decisión 6 del bloque S138 ("la auditoría y luego todo lo que puedas hacer en
-  paralelo"). Las decisiones 1 a 5 siguen esperando; el eje 6 las reúne en una sola tabla. El espacio
+- Nicolás aprobó la decisión 6 del bloque S138 (la auditoría y luego todo lo posible en
+  paralelo). Las decisiones 1 a 5 siguen esperando; el eje 6 las reúne en una sola tabla. El espacio
   en disco quedó fuera de alcance por decisión suya.
 - Desvíos del plan detectados antes de lanzar y corregidos en los prompts: `conformidad_apendice.py`
   vive en `experiments/_s136/`, no en `_s137/`; el preámbulo dirige los scripts a

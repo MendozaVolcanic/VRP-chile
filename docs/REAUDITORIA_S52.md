@@ -1,7 +1,7 @@
 # Reauditoría S52 — contexto olvidado por Claude
 
-> Documento creado S52 (2026-05-17) tras Nicolás señalar "siento que olvidas
-> cosas". Resultado de reauditoría exhaustiva subagente sobre memoria +
+> Documento creado S52 (2026-05-17) a pedido de Nicolás, para revisar si se
+> estaban olvidando cosas. Resultado de reauditoría exhaustiva subagente sobre memoria +
 > CLAUDE.md + MISSION.md + HYPOTHESIS_LOG + feedback files.
 >
 > **Propósito**: documentar EXPLÍCITAMENTE el contexto crítico que debo

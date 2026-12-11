@@ -1,8 +1,8 @@
 # ¿Reportamos el cluster de mayor VRP, como MIROVA? — medición (S124)
 
-Pregunta de Nicolás: *"¿acaso en el operacional nosotros no reportamos la mayor?
-Deberíamos hacerlo igual aunque en el frontend y en los gráficos haya filtros de
-distancia."*
+Pedido de Nicolás: reportar en el operacional la anomalía mayor, igual que
+MIROVA, aunque en el frontend y en los gráficos haya filtros de
+distancia.
 
 Script reproducible: `experiments/_s124_cluster_selection/max_vs_vent_anchored.py`
 
@@ -47,7 +47,7 @@ comparan los dos candidatos contra el VRP que MIROVA publicó:
 | **GLOBAL** | **755** | **0,71** | **0,83** | **MAX** |
 
 **El máximo queda más cerca de la paridad (0,83 vs 0,71) y gana en 8 de 11.**
-La intuición de Nicolás está respaldada por los datos.
+Los datos respaldan reportar la mayor.
 
 Patrón: sub-reportamos sistemáticamente (ambos por debajo de 1,0) y el máximo
 reduce esa sub-estimación. Donde gana `vent_anchored` (Chaitén, Copahue,

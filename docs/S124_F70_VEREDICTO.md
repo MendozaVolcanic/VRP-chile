@@ -121,7 +121,7 @@ incluido y con scripts que persistan cada número.
 
 ## ⚠️ ADENDA (28-ago) — el poder estadístico, a pedido de Nicolás
 
-Preguntó si estos reprocesos bastaban para sostener el veredicto. **No para todo
+Se revisó si estos reprocesos bastaban para sostener el veredicto. **No para todo
 lo que afirmé.** Bootstrap (5000 remuestreos) + test de signos pareado:
 
 **Lo que NO se sostiene y queda corregido:**

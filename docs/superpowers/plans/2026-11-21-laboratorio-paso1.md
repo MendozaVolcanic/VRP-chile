@@ -7,7 +7,7 @@ tres sensores) que escribe en `data/laboratorio_v1/` (D3), con la extensión MEJ
 configuración y APAGADA, más los guards 1 a 4 del §4 de `docs/PLAN_EXPERIMENTAL_S190.md`.
 
 **Base:** `origin/main` en `358e0ed81`, tag defensivo `pre-s193-laboratorio-paso1` (A45; autorización de Nicolás
-del 2026-11-21 en la coordinadora S193: «continua con todo lo que recomiendes», tras la recomendación «sí A45 al paso 1»).
+del 2026-11-21 en la coordinadora S193, que aceptó la recomendación de dar A45 al paso 1).
 
 **Fuera de alcance (pasos siguientes del plan S190 §7):** el umbral de la zona A (paso 3), su efecto en el detector
 (paso 3 o 4), el cron y el reproceso (paso 4), sellar el criterio §6 (paso 2). El perfil `experimental` (sombra C0)

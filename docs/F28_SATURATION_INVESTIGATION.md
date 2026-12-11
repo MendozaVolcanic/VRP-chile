@@ -4,7 +4,7 @@
 **Trigger**: BLOQUE_ARRANQUE_S73 P1 — record `PlanchonPeteroa 2026-03-18 MODIS_AQUA primary_cluster.vrp_mw = 695,431 MW`.
 **Pregunta (1 línea)**: ¿Cuál es el SI/BT sentinel que reporta MODIS/VIIRS L1B al saturar, y por qué nuestro pipeline lo deja pasar?
 
-> **Iteración 3 — verificación completa contra fuentes primarias y empíricas**. Tras feedback Nicolás "no debemos quedar con dudas", se cotejaron todas las claims contra PDFs originales (NO notas Vault), se verificó el código del pipeline, y se reprodujo matemáticamente el bug. Hallazgos cambiaron 4 veces antes de cerrar.
+> **Iteración 3 — verificación completa contra fuentes primarias y empíricas**. A pedido de Nicolás, para no quedar con dudas, se cotejaron todas las claims contra PDFs originales (NO notas Vault), se verificó el código del pipeline, y se reprodujo matemáticamente el bug. Hallazgos cambiaron 4 veces antes de cerrar.
 
 ---
 
@@ -77,6 +77,9 @@ Gap entre saturación B21 (500 K) y validity range Wooster (600+ K): existe pero
 Cita `VIIRS_L1B_UserGuide_Aug2021.pdf` Tabla C.1 verbatim:
 
 > "The criteria for assigning 'Saturation' and 'Out_of_Range' pixel quality flags include the following: (a) If a pixel's raw DN value equals or exceeds the DN limit of 4095, the quality flag is set to **'Saturation,' and the pixel radiance is set to 'Reported Range' value** (Refer to Table C.3)."
+
+
+> ⚠️ **S219 (2026-12-11, acta r15, R15FAC-117 y V15-701; marca A113):** la frase de que el L1B «clampea la radiancia al Reported Range» es FALSA para las bandas I y M. Esa regla es de la Day-Night Band (Tabla C.2, nota a, pág. 41). Para I y M la nota 1 de la Tabla C.1 (pág. 41) fija el DN crudo saturado en 4095, y el diagnóstico S217 midió que NASA guarda 3,41 a 3,46 W en I04, bajo el Reported Range (D38). El texto de abajo se conserva como estaba.
 
 → **VIIRS NO usa un sentinel uint16 para saturated**. El L1B clampea la radiancia al Reported Range value y setea bit-2 del Quality Flag SDS. Esto es distinto del esquema MODIS (que sí usa sentinel 65533).
 

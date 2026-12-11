@@ -2,7 +2,7 @@
 
 > Escrito al cierre de S124, cuando tres auditorías adversariales encontraron
 > que el veredicto de esa misma sesión estaba mal en dos puntos. La pregunta que
-> lo motiva es de Nicolás: *"¿qué más habremos concluido mal en estos meses?"*
+> lo motiva (pedido de Nicolás): ¿qué más se habrá concluido mal en estos meses?
 
 ## Por qué existe
 

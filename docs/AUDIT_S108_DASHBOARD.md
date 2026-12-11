@@ -1,7 +1,7 @@
 # AUDIT_S108 — Dashboard / frontend (display, mapas, tablas)
 
-**Fecha**: 2026-06-13 (S108). **Pedido Nicolás**: "auditá los dashboard, tablas, mapas;
-buscá bugs o si está en display lo que debería estar actualmente."
+**Fecha**: 2026-06-13 (S108). **Pedido de Nicolás**: auditar los dashboards, tablas y mapas;
+buscar bugs y revisar si se muestra lo que debería estar actualmente.
 **Contexto**: post-flip ancla honesta VIIRS750 (PR #416). Verificar que el dashboard
 refleja el estado actual y no introduce bugs de display.
 

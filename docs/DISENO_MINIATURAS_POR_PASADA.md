@@ -1,7 +1,7 @@
 # Diseño: una miniatura por pasada para las «Últimas 10 imágenes» del tablero
 
-Sesión S184 (lado), 2026-11-15. Estado: **IMPLEMENTADO en la rama `claude/s184-diseno-miniaturas-eb819f`** tras el
-«avanza con todo» de Nicolás (2026-11-15), con las cuatro recomendaciones de §9 (NTI, escala fija, 256 tonos, los 11
+Sesión S184 (lado), 2026-11-15. Estado: **IMPLEMENTADO en la rama `claude/s184-diseno-miniaturas-eb819f`** tras la
+aprobación de Nicolás (2026-11-15), con las cuatro recomendaciones de §9 (NTI, escala fija, 256 tonos, los 11
 Tier A) y el interruptor por línea de comandos (no toca `mirova_equivalent.yaml`). Tag defensivo `pre-miniaturas`.
 Lo que cambió respecto del diseño original está en §10.
 
@@ -141,7 +141,7 @@ que mostrar, igual que hoy.
    borrados; un `add` por ruta como pide la nota S120).
 5. **`pages-deploy.yml`: no cambia.** Ya copia `data/` entero y ya se dispara con `data/**`.
 
-**No hace falta tocar `process_*.py`, `store.py` ni `mirova_equivalent.yaml`.** Si Nicolás prefiere que el interruptor
+**No hace falta tocar `process_*.py`, `store.py` ni `mirova_equivalent.yaml`.** Si se prefiere que el interruptor
 viva en el perfil (como los demás `enable_*`, A89) en vez de en la línea de comandos, eso sí toca
 `mirova_equivalent.yaml` y entra en A45 (§9).
 

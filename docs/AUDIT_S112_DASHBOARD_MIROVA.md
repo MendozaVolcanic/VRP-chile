@@ -38,6 +38,6 @@ pcc_final.py, probe_weird_records.py + weird_records_result.json).
 sensores A48 OK, cirrus suppression presente, CSV fresco, 19123 records 0 NaN/None. Único bug
 real = #3 (A46 coherencia summit/far).
 
-## Orden recomendado (aprobado Nicolás "el que recomiendes")
+## Orden recomendado (aprobado por Nicolás)
 1. Cerrar A/B focal V750 (#1). 2. #3 coherencia A46 (bug contenido, confunde operador).
 3. #2 cirrus D9/A23 (mayor impacto, pista PCC + 210 records). Luego #4 MODIS difuso / #5 display / #6.

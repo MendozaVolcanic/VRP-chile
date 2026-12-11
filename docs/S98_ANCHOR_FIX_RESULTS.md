@@ -82,7 +82,7 @@ reportado, mejora PCC/PP en magnitud, no rompe controles ni recall. La magnitud 
 Tupungatito es un frente separado (§2, post-fix).
 
 ## El 19× de Tupungatito: diagnóstico físico (investigación post-veredicto)
-Pregunta de Nicolás: ¿desde cuándo el 19× y por qué solo Tupungatito? Respuesta con
+Pregunta (pedido de Nicolás): ¿desde cuándo el 19× y por qué solo Tupungatito? Respuesta con
 datos (snapshot MIROVA CONS+OCR + data mirova_equivalent):
 
 - **Desde abril 2026.** Ratio mediano pc.vrp/MIROVA por mes: feb 4.2×, **mar 1.04×**,

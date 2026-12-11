@@ -103,7 +103,7 @@ las del OCR se informan aparte.
 
 ## 5. Límites y la decisión que queda abierta
 
-- **D-4 para Nicolás: ¿qué es "lo que MIROVA clasifica"?** El tipo ALERTA también es del scraper: VRP
+- **D-4 para Nicolás: ¿qué cuenta como clasificado por MIROVA?** El tipo ALERTA también es del scraper: VRP
   mayor que 0 y distancia dentro de su `limite_km` (`scraper.py`). El banner de MIROVA dice LOW en 3 pasadas
   que el scraper marca FALSO_POSITIVO_OCR (por ejemplo Isluga 2026-09-06, 2,27 MW). Hay dos lecturas:
   - **A** (por defecto): sólo alertas del scraper con VRP de 1 MW o más. **439 pasadas.** Protege lo que
