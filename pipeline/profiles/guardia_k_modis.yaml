@@ -41,8 +41,12 @@ thresholds:
   # extremo por `_interp_geo`, corre el píxel 1,8 km de mediana y hasta 13 km en el borde del barrido (verificador VK
   # de S218); el píxel que K tomaba por el del cráter no era el del MxD03 en 87 de 93 cajas de volcán, y la guardia
   # compara con la vía qué queda cumbre y qué lejano. Sólo la posición: la regla de sin dato y la distancia desde el
-  # cráter (los otros dos flags de S165) siguen apagadas, heredadas. Producción sigue con el flag apagado (su K de
-  # respaldo no cambia). Si el MxD03 falta o no calza, K usa la interpolada y el record lo dice en `geo_fuente`.
+  # cráter (los otros dos flags de S165) siguen apagadas, heredadas. Producción sigue con el flag apagado: la posición
+  # de su K de respaldo (pasadas sin grilla o con MxD03 ilegible) no cambia. Lo que sí le llega a ese respaldo en el
+  # mismo PR es el tope de F1-306 (pipeline/process_modis.py, fuera_del_rango_valido): un píxel con su banda MIR de
+  # origen entre unos 499 y 514,5 K, que antes quedaba sin dato, ahora entra; hoy ningún record publicado de K está
+  # en ese tramo (518 records MODIS de K en data/mirova_equivalent, t_max_k máximo 286,55 K, 0 sobre 495 K; S219).
+  # Si el MxD03 falta o no calza, K usa la interpolada y el record lo dice en `geo_fuente`.
   # Lo vigila tests/test_guardia_k_lectura_s219.py.
   enable_modis_geo_mxd03: true
 

@@ -14,9 +14,13 @@ POR QUÉ FÍSICO.
   archivo: lo que el archivo declara válido no se borra, y un valor fuera de su escala (un sentinela que escapara
   del filtro de `calibrate`) sigue borrado.
 
-QUÉ NO CAMBIA. Producción (perfil mirova_equivalent) sigue con `enable_modis_geo_mxd03` apagado: su K de respaldo
-(pasadas sin grilla de MIROVA o sin MxD03 legible) no se mueve por F1-304. La vía no pasa por el tope (devuelve
-antes, y lee la radiancia con `read_modis_l1b`, cuyas bandas no cambian).
+QUÉ CAMBIA EN PRODUCCIÓN. La vía no cambia: no pasa por el tope (devuelve antes) y lee la radiancia con
+`read_modis_l1b`, cuyas bandas no cambian. Producción (perfil mirova_equivalent) sigue con `enable_modis_geo_mxd03`
+apagado, así que su K de respaldo (pasadas sin grilla de MIROVA o con MxD03 ilegible) no cambia de posición. Pero el
+tope nuevo vale en todo K, también en ese respaldo: un píxel cuya banda MIR de origen esté entre unos 499 y 514,5 K
+(banda 21 con la 22 saturada), que antes quedaba sin dato, ahora entra. Hoy ningún record publicado de K está en ese
+tramo (verificador de #1297, H1; medido en S219 sobre origin/main: 518 records MODIS de K en data/mirova_equivalent,
+t_max_k máximo 286,55 K, 0 sobre 495 K).
 """
 from __future__ import annotations
 
@@ -119,6 +123,29 @@ def test_el_ultimo_valor_valido_de_la_escala_no_se_borra():
     assert float(data["band21"][p]) == techo
     bt = _bt_del_pixel(_correr(data), data, p)
     assert not _sin_dato(bt) and bt > 500.0
+
+
+def _escena_dos_bandas(t_b21, t_b22):
+    """El píxel del cráter con las DOS bandas válidas: con la banda 22 primaria, `bt_mir` sale de la 22, y el techo
+    que manda es el de la 22 (verificador de #1297, H2)."""
+    data, p = _escena(t_b21)
+    data["band22"][p] = pm.bt_to_radiance(t_b22, pm.BAND22_LAMBDA)
+    return data, p
+
+
+def test_con_las_dos_bandas_validas_el_techo_es_el_de_la_banda_22():
+    """B22 a 300 K (bajo su techo de 334 K) y B21 a 420 K (bajo el suyo): el píxel queda, con la BT de la 22. Si el
+    guard comparara la radiancia de la 21 contra el techo de la 22, lo borraría."""
+    data, p = _escena_dos_bandas(420.0, 300.0)
+    bt = _bt_del_pixel(_correr(data), data, p)
+    assert not _sin_dato(bt) and bt == pytest.approx(300.0, abs=0.5)
+
+
+def test_b22_sobre_su_techo_se_borra_aunque_la_21_sea_valida():
+    """B22 a 340 K (sobre su techo de 334 K: un valor fuera de escala que escapara de calibrate) y B21 a 300 K: el
+    píxel queda sin dato, porque `bt_mir` sale de la 22. Si el guard mirara la 21, lo dejaría pasar."""
+    data, p = _escena_dos_bandas(300.0, 340.0)
+    assert _sin_dato(_bt_del_pixel(_correr(data), data, p))
 
 
 def test_control_un_valor_sobre_la_escala_sigue_borrado():
