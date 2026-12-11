@@ -342,6 +342,16 @@ HOY = datetime.utcnow().replace(hour=0, minute=0, second=0, microsecond=0)
 DIA = HOY.strftime("%Y-%m-%d")
 
 
+class _RelojFijo(datetime):
+    """S218: fetch calcula «hoy» con datetime.utcnow() al correr; HOY se fija al importar. Si la suite cruza la medianoche
+    UTC entre las dos (CI de #1284, 2026-12-11 00:13 UTC) las fechas no calzan y dos pruebas fallan sin defecto. Dentro
+    de `entorno` fetch ve el mediodía de HOY."""
+
+    @classmethod
+    def utcnow(cls):
+        return HOY + timedelta(hours=12)
+
+
 @pytest.fixture
 def entorno(monkeypatch):
     """CMR y LANCE falsos; devuelve un dict para fijar lo que responde cada uno y contar consultas a LANCE."""
@@ -362,6 +372,7 @@ def entorno(monkeypatch):
         return list(estado["lance"])
 
     monkeypatch.setattr(fetch, "_buscar_en_cmr", cmr_falso)
+    monkeypatch.setattr(fetch, "datetime", _RelojFijo)
     monkeypatch.setattr(L, "consultar", lance_falso)
     monkeypatch.setattr(L, "catalogo_congelado", lambda: estado["congelado"])
     monkeypatch.setattr(L, "catalogo_incompleto", lambda s, v, f: estado["incompleto"])
