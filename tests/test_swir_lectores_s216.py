@@ -173,12 +173,16 @@ def test_metadato_s2_moderno_sin_offset_falla_en_voz_alta(baseline):
         parsear_metadato_producto(_xml_producto(offset=None, baseline=baseline))
 
 
-def test_metadato_s2_moderno_sin_offset_de_una_banda_usada_falla():
-    """Truncado a medias: trae el offset de las otras bandas pero no el de B11 (bandId 11)."""
+@pytest.mark.parametrize("banda,bid", [("B8A", 8), ("B11", 11), ("B12", 12)])
+def test_metadato_s2_moderno_sin_offset_de_una_banda_usada_falla(banda, bid):
+    """Truncado a medias: trae el offset de las otras bandas pero no el de una de las tres que se usan.
+
+    Cada banda por separado (verificador de #1289): exigir el offset sólo en B11 no debe pasar.
+    """
     from swir.lector_s2 import parsear_metadato_producto
-    xml = _xml_producto().replace('<RADIO_ADD_OFFSET band_id="11">-1000</RADIO_ADD_OFFSET>', "")
-    assert 'band_id="11"' not in xml and 'band_id="12"' in xml
-    with pytest.raises(ValueError, match="RADIO_ADD_OFFSET.*11"):
+    xml = _xml_producto().replace(f'<RADIO_ADD_OFFSET band_id="{bid}">-1000</RADIO_ADD_OFFSET>', "")
+    assert f'band_id="{bid}"' not in xml and xml.count("<RADIO_ADD_OFFSET ") == 12
+    with pytest.raises(ValueError, match=rf"RADIO_ADD_OFFSET de las bandas \[{bid}\]"):
         parsear_metadato_producto(xml)
 
 
