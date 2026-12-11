@@ -161,7 +161,8 @@ Con la vara fijada, R3 sólo cambia con 5 o más cercanas juzgadas. A la tasa me
 cercanas por semana en los 42. Lo medido apunta a que el día agrega sobre todo alertas lejanas sin calor SWIR que
 las respalde. Además, para juzgar las cercanas (todas de 1 MW o menos) haría falta medir antes la sensibilidad de la
 vara con alertas débiles de calor conocido. La pregunta quedó cerrada por ahora (aprobado por Nicolás el
-2026-12-11).
+2026-12-11). Se propone reabrirla si alguno de los 42 entra en una fase con una fuente caliente que el SWIR pueda
+confirmar (domo, lava, fumarola de alta temperatura): entonces el día tendría calor cercano que juzgar.
 
 ## 7. Lo SIN DATO
 
