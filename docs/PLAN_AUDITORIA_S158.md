@@ -1,9 +1,7 @@
 # Plan de auditoría S158: todo lo hecho, medido contra el código de MIROVA
 
-> **Estado: PLAN, sin lanzar.** S158, 2026-10-21. Pedido de Nicolás: «revisa si estos datos nuevos se pueden usar para
-> realizar una auditoria profunda de todo lo que hemos hecho [...] piensa en el prompt que cubra todo y revisa los
-> prompts que se usaron anteriormente [...] esta nueva informacion puede ser lo que necesitabamos para terminar este
-> trabajo». Lanzar los auditores es decisión de Nicolás (escala y costo, §8).
+> **Estado: PLAN, sin lanzar.** S158, 2026-10-21. Pedido de Nicolás: revisar si estos datos nuevos sirven para
+> una auditoría profunda de todo lo hecho, con un prompt que cubra todo y revisando los prompts usados antes. Lanzar los auditores es decisión de Nicolás (escala y costo, §8).
 >
 > Fuentes del diseño: `GUIA_MAESTRA_AUDITORIAS.md` (workspace), `docs/_prompts/PREAMBULO-AUDITOR.md`,
 > `docs/PROTOCOLO_AUDITORIA_PROFUNDA.md` (técnicas T1 a T9, reglas A, B y C), las auditorías S138, S146, S149, S150 y

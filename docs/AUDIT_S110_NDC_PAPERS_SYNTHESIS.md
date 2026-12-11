@@ -1,6 +1,6 @@
 # AUDIT_S110 — Síntesis papers-first D11 (por qué MIROVA es inmune al valle con el mismo C1)
 
-**Fecha**: 2026-06-16. **Pedido Nicolás (S110)**: papers-first + "todos los papers relacionados"
+**Fecha**: 2026-06-16. **Pedido de Nicolás (S110)**: papers-first, con todos los papers relacionados,
 antes de brainstormear el frente D11 (detección MODIS A69-inmune). 4 subagentes paralelos sobre
 `documentacion/` (A26) + verificación de código (A48: no aceptar claim de subagente sin verificar).
 Complementa `AUDIT_S110_NDC_PATH_DIAGNOSTIC.md` (el probe que aisló la rama C1).

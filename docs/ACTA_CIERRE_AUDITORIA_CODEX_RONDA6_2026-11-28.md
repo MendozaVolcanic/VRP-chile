@@ -23,7 +23,7 @@ Como las actas anteriores: **cerrada con límites explícitos**, no «todo está
 | Registro de hallazgos verificados | 507 filas (46 de la ronda 6, ninguna refutada), `D:\codex-vrp\_salida\ronda6\hallazgos_verificados.csv` (fuera del repo) |
 | Veredictos | `D:\codex-vrp\_salida\ronda6\fl_r6_verificacion\`, `fn_r6_verificacion\`, `cierre_verificacion\` (`VEREDICTO.md`) |
 | Resumen para Nicolás | `D:\codex-vrp\_salida\ronda6\RESUMEN_R6_PARA_NICOLAS.md` |
-| Decisión de lanzarla | Nicolás, 2026-11-27 ~23:35 UTC: «Sí, lánzala» |
+| Decisión de lanzarla | Nicolás, 2026-11-27 ~23:35 UTC |
 
 Los archivos de `D:\codex-vrp\` están fuera del repo a propósito. Si se pierden, esta acta y la ficha conservan lo
 decidido, no la evidencia.

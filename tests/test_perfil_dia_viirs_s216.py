@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-"""S216 D-10: el día de VIIRS (375 y 750) encendido en producción, y sólo ahí (decisión de Nicolás del 2026-12-09,
-respuesta «Encender 375 y 750»; issue #813).
+"""S216 D-10: el día de VIIRS (375 y 750) encendido en producción, y sólo ahí (decisión de Nicolás del 2026-12-09:
+encender 375 y 750; issue #813).
 
 POR QUÉ. MIROVA procesa VIIRS de día (Campus et al. 2022, Sensors 22:1713, p. 16 §5 y p. 17 Tabla 4) y publica alertas
 diurnas que la réplica perdía por construcción. El A/B diurno sobre la vía (PR #1084, experiments/_s190_diurno/) encendió

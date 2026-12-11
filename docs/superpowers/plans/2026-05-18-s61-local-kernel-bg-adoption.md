@@ -749,7 +749,7 @@ Entonces:
 2. **Cambiar volcanoes.yaml**: PlanchonPeteroa de `local_kernel_bg: true` a `false`.
    Resultado: solo Villarrica con flag true, pero como el profile flag queda en false,
    ningún vol recibe el fix operacional. Villarrica sigue funcionando con LEGACY.
-3. **Considerar fix Villarrica-specific**: rama larga si Nicolás quiere mantener el
+3. **Considerar fix Villarrica-specific**: rama larga si se quiere mantener el
    beneficio Villarrica sin profile flag. Implementación: hardcode `local_kernel_bg`
    check en `pipeline/process_viirs.py` para Villarrica.
 4. **Investigar S62**: por qué fix funciona Villarrica pero no PlanchonPeteroa.

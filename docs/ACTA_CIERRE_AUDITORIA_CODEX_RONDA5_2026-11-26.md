@@ -28,7 +28,7 @@ hechas (abajo). Como las actas anteriores: **cerrada con límites explícitos**,
 | Registro de hallazgos verificados | 461 filas (61 de la ronda 5), `D:\codex-vrp\_salida\ronda5\hallazgos_verificados.csv` (fuera del repo) |
 | Informe del cierre y su verificación | `D:\codex-vrp\_salida\ronda5\cierre\INFORME.md`, `PROPUESTA_CIERRE.md` y `D:\codex-vrp\_salida\ronda5\cierre_verificacion\VEREDICTO.md` |
 | Resumen para Nicolás | `D:\codex-vrp\_salida\ronda5\RESUMEN_R5_PARA_NICOLAS.md` |
-| Decisiones de Nicolás | «Sí, acepta el rescate» (t2 de marzo, 2026-11-26 ~00:50 UTC); «Sí, re-séllalo así» (arreglo (a) de R5C-101, ~03:50 UTC) |
+| Decisiones de Nicolás | aceptar el rescate de t2 de marzo (2026-11-26 ~00:50 UTC); re-sellar con el arreglo (a) de R5C-101 (~03:50 UTC) |
 
 Los archivos de `D:\codex-vrp\` están fuera del repo a propósito. Si se pierden, esta acta y la ficha conservan lo
 decidido, no la evidencia.
@@ -51,16 +51,16 @@ decidido, no la evidencia.
 |---|---|---|
 | R5C-101, R5FA-105 | Con el piso bajo, un foco débil pegado a un hueco de datos queda sin fondo y la vía guarda la escena MODIS como «no medida» sólo en ese brazo: los brazos se comparaban sobre muestras distintas | Re-sello S202, #1136 (abajo) |
 | R5C-V201 (nuevo del verificador) | Al revés en VIIRS 375: una escena que el control no midió se vuelve válida y publicada con el piso bajo | El mismo re-sello |
-| R5C-102 | El rescate de t2 de marzo estaba en el manifiesto sin decisión | Decidido por Nicolás («Sí, acepta el rescate») y anotado en el manifiesto, #1135 (ficha v1.112) |
+| R5C-102 | El rescate de t2 de marzo estaba en el manifiesto sin decisión | Decidido por Nicolás y anotado en el manifiesto, #1135 (ficha v1.112) |
 | R5FA-101, 102, 112 | Duplicados o escenas inválidas daban «poder» al control de fuga o escondían un código contradictorio; graves sólo si la unión de tandas no elimina duplicados | La unión estricta (#1133, v1.110) se detiene ante cualquier duplicado que difiera en algo más que la hora de proceso |
 | R5FE-101, R5FE-105 | La ficha decía «sólo de noche» con MODIS diurno activo desde la v1.71; la página de comparación presentaba el histograma de distancias como prueba de alineamiento espacial | #1134 (v1.111) |
 | R5 sin ID (informe S190) | El informe S190 decía que la conectiva «or» del paper es lo mismo que el máximo del `.m` | Ya marcado como falso en `experiments/_s190_d36/INFORME.md` (F4-117) |
 
 ### El re-sello S202 (R5C-101)
 
-**Decisión.** A la pregunta «¿Re-sello el evaluador excluyendo de todos los brazos la escena inválida, con frenos?»,
-Nicolás respondió «Sí, re-séllalo así» (2026-11-26). Tras el verificador, a la pregunta «¿Cómo cierro el sesgo hacia
-pisos más bajos del re-sello antes de mergear #1136?», respondió «Agregar freno 3» (2026-11-26).
+**Decisión.** Nicolás decidió re-sellar el evaluador excluyendo de todos los brazos la escena inválida, con frenos
+(2026-11-26). Tras el verificador, para cerrar el sesgo hacia pisos más bajos del re-sello antes de mergear #1136,
+decidió agregar el freno 3 (2026-11-26).
 
 **Qué hace.** Toda escena inválida en alguno de los nueve brazos y válida en otro sale de los nueve y de producción
 antes de contar, y la salida la declara. INVÁLIDO si una excluida decide su noche (cambia si la noche entra al

@@ -329,8 +329,8 @@ la tesis de Massimetti y Campus 2022. Reproducir: el bloque final de
     Eso es un banco de pruebas de dos casos para D17 (¿nuestra grilla se centra donde MIROVA
     centra la suya?) que nadie ha usado: se contrastan contra la base GVP y se ve si MIROVA
     redondea, trunca o toma el valor tal cual.
-- **QUÉ PODRÍA CAMBIAR EN EL PIPELINE** · Nada hoy. Sirve para acortar el correo a Coppola (que
-  Nicolás quiere enviar) y para darle un test barato a D17.
+- **QUÉ PODRÍA CAMBIAR EN EL PIPELINE** · Nada hoy. Sirve para acortar el correo a Coppola (pendiente de
+  envío) y para darle un test barato a D17.
 - **CÓMO REPRODUCIRLO** · Leer la p. 9 del PDF de Fernandina y la p. 4 de SP426.5 renderizada.
 - **CONFIANZA** · Alta. **GRAVEDAD 2.**
 

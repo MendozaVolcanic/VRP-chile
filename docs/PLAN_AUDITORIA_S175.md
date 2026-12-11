@@ -2,8 +2,8 @@
 
 > 2026-11-06, orquestador Opus 5.5 (sesión hija de la coordinadora S174). Regla A51 y
 > `C:\Users\nmend\OneDrive\Escritorio\claude\GUIA_MAESTRA_AUDITORIAS.md` (leída entera al abrir esta sesión).
-> **Estado: SELLADO de nuevo.** Primer sello: «Sí, apruebo» de Nicolás sobre `2984a9cab` (Sat, 07 Nov 2026 03:55:40
-> GMT, commit `813584fad`). Segundo sello: Nicolás, en esta sesión, «si has lo que recomiendes» y pidió además las
+> **Estado: SELLADO de nuevo.** Primer sello: aprobación de Nicolás sobre `2984a9cab` (Sat, 07 Nov 2026 03:55:40
+> GMT, commit `813584fad`). Segundo sello: Nicolás, en esta sesión, aprobó las recomendaciones y pidió además las
 > alertas MODIS de Láscar sin TIF, revisar qué trae cada CSV (el OCR puede no estar completo) y lanzar ya de a uno o dos
 > agentes. El commit que lleva esta línea es «SHA_PLAN» (se anota en la ola 0) y cada
 > verificador comprueba con `git diff «SHA_PLAN» -- docs/PLAN_AUDITORIA_S175.md` que los criterios del §3 no cambiaron.
@@ -86,11 +86,11 @@ Incluye el estado de la sombra V375-E y de su lector re-sellado en S172 (tag `s1
 
 **F3. Censo de decisiones y cierres S160 a S174 (nuevo a medias).** En la bitácora de `loop/activo` hay 308 entradas de
 S160 a S174 (conteo de encabezados por sesión, `grep -c "^### .*S1NN[):,]"`), y entre `d516b9d8c` y la base hay 1.024
-commits no automáticos. Las decisiones de Nicolás («Sí, a todo», frases selladas) nunca se auditaron contra el código:
+commits no automáticos. Las decisiones de Nicolás (aprobaciones selladas) nunca se auditaron contra el código:
 una decisión aprobada y no implementada, o implementada distinto, es un defecto que ningún test ve. Los cierres sí se
 auditaron en S160; aquí sólo el delta desde `d516b9d8c`.
 
-**F5. Identidad del pareo con MIROVA (nuevo, pregunta de Nicolás del 2026-11-06).** Todo lo que el programa dice de
+**F5. Identidad del pareo con MIROVA (nuevo, pedido de Nicolás del 2026-11-06).** Todo lo que el programa dice de
 paridad (recall, protegidas, magnitud) descansa en un pareo que nunca se auditó como instrumento: el recall del audit
 semanal es por noche y por círculo, no por pasada ni por foco, y lo calcula un port en Python del predicado y no el
 tablero. Si un acierto puede ser otra fuente dentro del círculo, el recall alto no prueba que vemos lo que MIROVA ve. F5

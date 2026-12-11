@@ -3,7 +3,7 @@
 **Estado: PROPUESTA, no implementada.** Escrita el 2026-11-21 en S192 junto con el PR que hace que el tablero marque
 el paso de la vía a K (`frontend/cambio_detector.js`, prueba `tests/test_cambio_detector_retorno_k_s192.py`). Nada de
 lo que sigue rige hasta que Nicolás elija. Mientras tanto, la reversión pre-autorizada sigue **suspendida** (decisión
-de Nicolás del 2026-11-21, «Sí, suspéndela»; marca S192 de las dos reglas de reversión).
+de Nicolás del 2026-11-21; marca S192 de las dos reglas de reversión).
 
 Evidencia: auditoría Codex ronda 2, frente 11, verificación limpia en
 `D:\codex-vrp\_salida\ronda2\f11_verificacion\VEREDICTO.md` (fuera del repo; base `785b4c45`, datos al 2026-11-17).

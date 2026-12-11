@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""S210 (auditoría de Codex, ronda 8, R8FU-103; decisión de Nicolás del 2026-12-03, «Conservadora»; A45 con tag
+"""S210 (auditoría de Codex, ronda 8, R8FU-103; decisión de Nicolás del 2026-12-03, opción conservadora; A45 con tag
 `pre-s210-store-r8fu103`).
 
 EL FENÓMENO. MIROVA publica cada pasada desde la versión rápida de NASA (NRT, de LANCE) y no la vuelve a calcular cuando

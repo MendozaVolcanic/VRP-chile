@@ -1,7 +1,7 @@
 # Auditoría de las tarjetas del dashboard — S129
 
-**Pedido de Nicolás**: *«las tarjetas no dicen qué dato de qué sensor están reportando… quizás un
-botón que cambie las tarjetas por sensor. Audita la forma en que mostramos los datos.»*
+**Pedido de Nicolás**: auditar cómo se muestran los datos, porque las tarjetas no dicen qué dato de qué
+sensor reportan; una opción es un botón que cambie las tarjetas por sensor.
 
 Auditoría read-only sobre `frontend/`. **No se implementó nada.**
 

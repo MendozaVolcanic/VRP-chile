@@ -14,8 +14,8 @@ cada etiqueta; acá está qué es cada archivo, desde cuándo sirve y qué se pe
    el consolidado filtrado a ALERTA_TERMICA; `registro_vrp_maestro_publicable.csv` es la unión de las
    alertas de ambos canales; `registro_<Volcan>.csv` es el maestro partido por volcán. Los tres
    derivados se regeneran completos en cada ciclo y se verificaron llave por llave contra su
-   definición: 0 diferencias (§1). Los "consolidados de lo que se publica en el dashboard" que
-   recuerda Nicolás son el maestro publicable y los `registro_<Volcan>.csv`: es lo que dibuja
+   definición: 0 diferencias (§1). Los consolidados de lo que se publica en el dashboard
+   son el maestro publicable y los `registro_<Volcan>.csv`: es lo que dibuja
    `visualizador.py` y lo que descarga el botón del dashboard de Mirova-v1.
 2. **El consolidado del remoto perdió filas en silencio, dos veces** (23-abr y 25-ago de 2026, las dos
    en commits del bot del scraper): la versión del 22-ago tenía 378 filas que hoy no existen (348

@@ -73,7 +73,7 @@ Resultado (1653 records matcheados):
 
 **El Núcleo aproxima mejor a MIROVA** (gana en 8/11 vols, mediana global 1.59 vs 2.00).
 
-### Guard de seguridad (el "→0" que vio Nicolás)
+### Guard de seguridad (el "→0" que se veía en el tablero)
 Sin guard, **73/1653 records (4.4%) confirmados por MIROVA caían de un valor positivo en
 Cluster a 0 en Núcleo** (concentrados en PP 42, Tupungatito 10, Isluga 9, Villarrica 6).
 Causa: asimetría A46/A07 — `anomaly_pixels` cerca del cráter no cargan la energía del

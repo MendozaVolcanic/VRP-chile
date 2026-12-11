@@ -264,7 +264,7 @@ detector. Separa los dos problemas por primera vez.
 7. **Bajar los datos de jepv6** (Vulcano en VIIRS 375 procesado por MIROVA): puede traer conteos o posiciones por
    píxel de VIIRS 375, lo que más falta para la paridad de ese sensor. Pide tu permiso de descarga.
 
-## 7 bis. Plan revisado (Nicolás, 2026-10-21: «continua con todo lo que recomiendes, estas nuevas cosas cambian lo que estabamos haciendo»)
+## 7 bis. Plan revisado (aprobado por Nicolás el 2026-10-21)
 
 Lo que cambia de fondo: hasta hoy cada frente de paridad era una hipótesis sobre qué hace MIROVA, sacada del texto.
 Para VIIRS 750 ahora hay un programa contra el cual medir, y para la magnitud de VIIRS 375 hay datos con Npix y

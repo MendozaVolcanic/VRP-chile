@@ -10,7 +10,7 @@ de NOAA guarda la saturada en el máximo de su escala (4,651); la guía de NASA 
 Reported Range de I4 = 4,65933 (Tabla C.3, pág. 42) y manda fijar la radiancia saturada en ese valor sólo para la
 Day-Night Band (Tabla C.2, pág. 41): para I04 el techo es inferencia, respaldada por el SDR y por las cifras de MIROVA. Con el
 valor del L1B la vía publicó 43,663 MW donde MIROVA publicó 113,55; con el techo da 116,74. Nicolás autorizó corregirlo
-(A45, 2026-12-10, «Sí, corrígela»; tag pre-s217-saturacion-v375), detrás de enable_v375_saturadas_al_techo.
+(A45, 2026-12-10; tag pre-s217-saturacion-v375), detrás de enable_v375_saturadas_al_techo.
 
 Qué fija esta prueba:
   1. saturadas_al_techo: sólo las muestras con la marca y radiancia finita pasan al techo; las NaN (bandera) y las demás

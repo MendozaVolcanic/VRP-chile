@@ -100,8 +100,8 @@ y confirmación explícita de Nicolás. Esto es la evidencia para esa decisión.
 
 # ADENDA (misma sesión) — corrección de método y cierre del 08-17
 
-Nicolás preguntó qué causaba el 08-17 y si la comparación cubría todos los
-volcanes y los 3 sensores. Las dos preguntas destaparon un **defecto de mi
+Se revisó qué causaba el 08-17 y si la comparación cubría todos los
+volcanes y los 3 sensores (pedido de Nicolás). Las dos revisiones destaparon un **defecto de mi
 cruce**, no del pipeline.
 
 ## A. El 08-17 y el 29-05 NO eran detecciones perdidas: eran pasadas DIURNAS
