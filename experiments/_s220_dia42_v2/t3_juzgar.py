@@ -138,6 +138,7 @@ for s in ("s2", "landsat"):
     print(f"   {s}: puntos con búsqueda fallida = {fallas}; puntos con búsqueda = {sum(1 for d in BUSQ.values() if s in d)}")
 listar(A["alertas_diurnas"], "Alertas diurnas del brazo B en los 42 (W1, W2, W3)")
 listar(A["chillan_alertas_publicadas"], "Sensibilidad de la vara: alertas diurnas publicadas de Chillán (6.4)")
+listar(A.get("s219_alertas", []), "Anexo 11 (informativo): las alertas de S219 con la vara nueva")
 
 dec = [a for a in A["alertas_diurnas"] if not a["terra"]]
 cer = [a for a in dec if a["estrato"] == "CERCANA"]
@@ -172,6 +173,11 @@ for a in dec:
     pv[a["volcan"]][a["estrato"]][a["etiqueta"]] += 1
 for v in sorted(pv):
     print(f"   {v:24s} CERCANA {dict(pv[v]['CERCANA'])}  LEJANA {dict(pv[v]['LEJANA'])}")
+s219 = A.get("s219_alertas", [])
+tabla([a for a in s219 if a["estrato"] == "CERCANA"], "Anexo 11, S219 CERCANAS (informativo)")
+tabla([a for a in s219 if a["estrato"] == "LEJANA"], "Anexo 11, S219 LEJANAS (informativo)")
+for a in s219:
+    print(f"   {a['id']} {a['volcan']:14s} {a['datetime_utc'][:16]} d={a['dist_km']:6.2f} S219={a['etiqueta_s219']:10s} S220={a['etiqueta']}")
 cch = conteo(A["chillan_alertas_publicadas"])
 J_ch = cch["CONFIRMADA"] + cch["FALSA"]
 sens = cch["CONFIRMADA"] / J_ch if J_ch else None
@@ -224,6 +230,7 @@ print(f"\n== Fragilidad (SIN DATO por nube_o_borde contadas como FALSAS): {est2}
 print(f"REGLA {r2}: {rec2}")
 print("RECOMENDACIÓN " + ("ROBUSTA (la regla no cambia)" if r2 == r else f"FRÁGIL (cambia de {r} a {r2})"))
 Path("juicio.json").write_text(json.dumps({"alertas": A["alertas_diurnas"], "chillan": A["chillan_alertas_publicadas"],
+                                           "s219": s219,
                                            "estadisticos": est, "estadisticos_fragilidad": est2, "sensibilidad": sens,
                                            "J_ch": J_ch, "regla": r, "recomendacion": rec, "regla_fragilidad": r2,
                                            "recomendacion_fragilidad": rec2}, indent=1, ensure_ascii=False, default=str),
