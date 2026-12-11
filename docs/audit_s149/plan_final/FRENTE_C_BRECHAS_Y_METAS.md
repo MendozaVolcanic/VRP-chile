@@ -253,7 +253,7 @@ La banda de falsas de MODIS no figura en la tabla (su criterio es el contraste e
   alerta trae típicamente dos pasadas con alerta; perder una no pierde la noche. Medido: de jun a ago
   VIIRS 375 perdió 29 pasadas con alerta (23 de ellas bajo 0,10 MW) y sólo 10 noches de 248; hoy pierde
   0 y 0. Un brazo que apague las alertas débiles por pasada pasaría el criterio por noche sin que nadie
-  lo vea. Como el dueño dijo hoy que en VIIRS no se acepta perder alertas débiles, el criterio tiene que
+  lo vea. Como el dueño decidió hoy que en VIIRS no se acepta perder alertas débiles, el criterio tiene que
   medirse **por pasada y por tramo de magnitud de MIROVA**, con la noche como informativo. Para MODIS el
   criterio por noche de la tabla (contraste en Láscar) sí es coherente con su regla, y hoy no se cumple.
 
@@ -454,7 +454,7 @@ la misma escena, y entre pasadas de una noche se mueve por un factor 1,8 a 2,0.
 
 - **Frente D**: A94 priorizó la etiqueta `far` en "1 noche de 946" con unidad noche de cualquier sensor
   (`CLAUDE.md`, regla A94). Por sensor y por pasada son 68 de 77 alertas MODIS. La unidad elegida apagó
-  el frente; con las metas por sensor que pidió el dueño ese veredicto cambia de tamaño.
+  el frente; con las metas por sensor decididas ese veredicto cambia de tamaño.
 - **Frente D**: A82 (rebaja S146) ya decía que en MODIS el cúmulo aparece en 89,1 % de negativos contra
   93,7 % de positivos; mis números (90,1 % y 100 %) lo reproducen en otra ventana.
 - **Frente E**: el cálculo de magnitud de VIIRS 750 contra el fondo del anillo (`t_bg_k`,

@@ -86,7 +86,7 @@ Chaitén 2008, PCC 2011, Copahue 2012); nuestra ventana es 2025-26. Comparable s
 efusivos persistentes (Villarrica/Llaima lava lakes, Láscar); NO para los eruptivos. Por eso
 se reporta el ranking + la corroboración PCC, NO una correlación Spearman ingenua a 11 puntos.
 
-## Decisión (para Nicolás — es para su paper)
+## Decisión (pendiente de Nicolás)
 
 Dos caminos, no excluyentes:
 

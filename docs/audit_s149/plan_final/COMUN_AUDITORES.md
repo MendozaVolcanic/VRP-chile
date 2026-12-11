@@ -10,7 +10,7 @@
    `C:/Users/nmend/.claude/projects/C--Users-nmend-OneDrive-Escritorio-claude-Volcanologia-VRP-Chile/memory/`
    (índice `MEMORY.md`, archivos `feedback_*`, `reference_*`, `project_*`, `MEMORY_ARCHIVE_*`).
 4. El eje nuevo: CONOCIMIENTO PERDIDO O DEFORMADO AL RESUMIRLO. El ejemplo que motivó todo: la regla del
-   dueño "VIIRS captura todo lo que MIROVA publica, sólo MODIS puede perder sub-píxel" quedó en el índice
+   dueño (VIIRS captura todo lo que MIROVA publica y sólo MODIS puede perder sub-píxel) quedó en el índice
    como "pérdidas bajo 0,5 MW aceptables" y contaminó cuatro pre-registros. Busca ESA clase de cosa en tu
    frente: algo que está escrito y medido en algún lado, no está donde se lee primero, y cambiaría el plan.
 5. Límites duros: sólo lectura sobre el repo salvo tu carpeta de experimentos y tu informe en

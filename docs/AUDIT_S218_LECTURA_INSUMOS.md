@@ -10,7 +10,7 @@
 
 ## Por qué
 
-Pedido de Nicolás, 2026-12-10: una auditoría profunda que busque en otras partes del código errores como el
+Encargo del 2026-12-10: una auditoría profunda que busque en otras partes del código errores como el
 de S217: el L1B de NASA guarda la muestra I04 saturada de VIIRS 375 como una cuenta
 calibrada (~357 K) y el lector la tomaba como dato físico (Chillán 2026-12-03 19:42: 43,66 MW publicados contra
 113,55 de MIROVA). Ninguna prueba lo veía, porque cada línea del lector hace lo que dice: sólo aparece al comparar la

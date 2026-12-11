@@ -67,12 +67,12 @@ asocia a las auditorías que movieron el pipeline.
 control de cada etiqueta del tablero; la guía §8 paso 2 dice que «casi siempre» aplica, y V3-1 de S158 ya mostró una
 etiqueta que miente: «Distancia al cráter» mide desde el centro) y el frente **M de prueba de campo** (VRP no tiene una
 cola de validación en campo persistente: C_INTEGRACION §2). Propongo que la síntesis abra esa cola (§7) en vez de
-gastar un frente en ella. El de uso queda como F5 opcional si Nicolás lo pide.
+gastar un frente en ella. El de uso queda como F5 opcional si Nicolás lo decide.
 
 ## 3. Los frentes
 
 Formato de cada uno: hipótesis, qué la refutaría, insumos, salida, criterio, pendientes de entrada, modelo y esfuerzo,
-carpeta. Los seis corren **desatendidos** (subagentes; Nicolás no contesta a mitad de camino), así que todos llevan el
+carpeta. Los seis corren **desatendidos** (subagentes, sin nadie que conteste a mitad de camino), así que todos llevan el
 bloque de autonomía de la guía §5 con las paradas de auditoría.
 
 Carpetas: `C:\vrp-trabajo\s159-pruebas\experiments\_s160_audit\<frente>\` (scripts, salidas, informe) y, para lo
@@ -657,7 +657,7 @@ Cada punto dice qué faltaba o estaba mal, qué decidí y dónde está en el pla
 
 ## 11. Revisión antes del sello (2026-10-22, orquestador de S160)
 
-Nicolás aprobó lanzar con la instrucción de mejorar el método antes. Revisé el borrador con la regla A111 (un cierre o
+Nicolás aprobó lanzar con la condición de mejorar el método antes. Revisé el borrador con la regla A111 (un cierre o
 un plan hereda las premisas con que se escribió) y con lo aprendido el 2026-10-21 en otras ramas. Lo que sigue manda
 sobre el texto de arriba donde choquen.
 
@@ -666,7 +666,7 @@ sobre el texto de arriba donde choquen.
 1. **La referencia no es una sola.** La tabla `latest.php` (canal CONS, el consolidado del scraper) pierde filas por una
    carrera de workflows en el scraper Mirova-v1 (1.948 bajas netas en 6 tandas, 14 protegidas, según
    `experiments/_s159/referencia_estable/verificador/INFORME.md` §1), y el OCR tiene 39 reescrituras que son
-   correcciones manuales documentadas de Nicolás (mismo informe). Nicolás considera la tabla lo más creíble y pide
+   correcciones manuales documentadas de Nicolás (mismo informe). Decisión de Nicolás: la tabla es la referencia más creíble y se debe
    **informar siempre la tabla sola además del combinado** (memoria del proyecto, `feedback_s159_latest_php_mas_creible`).
 2. **`scripts/clase_mirova.py::alerta_protegida` (l. 65 a 78 en `d516b9d8c`) mira sólo la fila que recibe**: con
    lectura A, una fila OCR de tipo alerta y 1 MW o más es protegida aunque la tabla tenga para esa pasada una fila

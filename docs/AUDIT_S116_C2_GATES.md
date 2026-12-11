@@ -5,7 +5,7 @@
 adversarial. **NO toca pipeline** (diagnóstico). Run: `wf_ac99e8e1-895`.
 
 **Gatillo:** AUDIT_S116 marcó estos gates como contradicción C2 (anti-patrón A55, flagged por S86 y
-S105, "standing sin decisión"). Nicolás pidió **investigar antes de decidir**. Esta es la
+S105, "standing sin decisión"). Decisión de Nicolás: **investigar antes de decidir**. Esta es la
 investigación; la conclusión **refina y corrige** el framing "redundante → revertir".
 
 ---
@@ -87,7 +87,7 @@ antes del conteo → invisible en el JSON). Cuantificar la remoción exige un re
 
 ## Recomendación: **(d) NO revertir ahora — A/B reproc estratificado cuando se reabra el frente Test1/fondo-local**
 
-1. **Respetar la orden S105 de Nicolás** (no revertir ni re-justificar aún: los gates están atados
+1. **Respetar la decisión S105 de Nicolás** (no revertir ni re-justificar aún: los gates están atados
    a la misma zona del pipeline que el frente Test1/fondo-local). Sigue siendo correcta.
 2. **No revertir global** (destruiría cat-b en focales; refuta el framing "redundante → quitar").
 3. Cuando se reabra el frente Test1: **A/B reproc** gate-ON vs gate-OFF, brazos aislados (A47),

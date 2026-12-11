@@ -1,6 +1,6 @@
 # Camino hacia la independencia de mirovaweb.it (borrador)
 
-> **Estado: BORRADOR de S194 (2026-11-22), para que Nicolás lo lea y corrija.** Documento de planificación: no
+> **Estado: BORRADOR de S194 (2026-11-22), pendiente de revisión de Nicolás.** Documento de planificación: no
 > cambia código ni datos. Método «ingeniería inversa» del plan `tasks/PLAN_S194_PROMPTS.md` §1: se parte de la meta y
 > se pregunta qué tiene que ser cierto justo antes, hasta llegar a lo que existe hoy. Se revisa en cada auditoría
 > integral (A51).

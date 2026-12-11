@@ -2,7 +2,7 @@
 
 **Punto de partida.** El 2026-09-04 MIROVA publicó una anomalía térmica MODIS de **4,75 MW
 a 1,41 km del cráter de Villarrica**, de la pasada de las 07:50 UTC. Nosotros no la
-teníamos, y Nicolás pidió averiguar por qué.
+teníamos, y se averiguó por qué.
 
 **Desenlace.** La tenemos: **3,859 MW a 0,85 km, clasificada *summit***. Razón contra MIROVA
 **0,81×**, dentro de la banda de paridad. No hizo falta tocar la detección ni la magnitud:

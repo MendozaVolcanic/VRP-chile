@@ -1,7 +1,7 @@
 // FICHA (Resolución CPLT N°372): módulo de presentación del tablero de VRP Chile. No detecta, no clasifica ni cambia
 // ningún valor publicado: sólo ordena en pantalla las tarjetas que buildCards ya armó.
 //
-// POR QUÉ (pedido de Nicolás, 2026-11-29, S205). La grilla mezclaba los 11 volcanes con referencia de MIROVA (NRT de
+// POR QUÉ (decisión de Nicolás, 2026-11-29, S205). La grilla mezclaba los 11 volcanes con referencia de MIROVA (NRT de
 // 2 h, paridad medida) con los 32 preliminares (sombra diaria, sin MIROVA con qué comparar), y cada tarjeta de los 32
 // repetía 4 o 5 líneas de estado iguales («Preliminar · paridad no medida», «sin detección en 48 h», la última pasada,
 // «se actualiza 1 vez al día»). El turno vigila primero los 11. Ahora van primero los 11 y los 32 quedan en un bloque

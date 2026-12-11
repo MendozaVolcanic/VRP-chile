@@ -13,7 +13,7 @@
 | P | veredicto | gravedad mía | una línea |
 |---|---|---|---|
 | P1 | CONFIRMADO, con un matiz | 4 | el bloque de arranque más nuevo es el escrito en S149; el índice de memoria da el NRT caído y #738 esperando, ambos falsos hoy. El detalle (`project_s150_estado.md`) sí está al día |
-| P2 | PARCIAL | 4 (MISSION) / 2 (glosario) | MISSION:21-36 choca de frente y sin marca; el glosario de CLAUDE.md:1619 no está caído sino incompleto (criterio de Nicolás del 2026-10-08: lo que MIROVA lee, la réplica también lo lee) |
+| P2 | PARCIAL | 4 (MISSION) / 2 (glosario) | MISSION:21-36 choca de frente y sin marca; el glosario de CLAUDE.md:1619 no está caído sino incompleto (decisión de Nicolás del 2026-10-08: lo que MIROVA lee, la réplica también lo lee) |
 | P3 | CONFIRMADO | 4 | MISSION:225-251, MEMORY.md:65 y la regla TOP de la memoria sin marca; el «literal» de S27 no tenía ETI ni Test 1; el catálogo se contradice entre :795/:840 y :2817 |
 | P4 | CONFIRMADO para D8', PARCIAL para A85 y MISSION:204 | 4 / 2 | D8' «RESUELTO S38» dice que MIROVA NO elige por `vrp_mw`; A85 y MISSION:204 hablan de cercas, no de la regla de selección |
 | P5 | CONFIRMADO, y peor en un punto | 3 | 1.548 records topados (todos con `d9_capped`); además «0 records sobre 5 MW» es falso como enunciado general: hay 338 con `pc.vrp_mw > 5` |
@@ -364,7 +364,7 @@ despachado y luego evaluado (#761). Va con P1.
 ## 9. Contraste con los auditores (leído después)
 
 - F4-01 a F4-07 coinciden con mi P1 a P6 en lo sustancial. Diferencias: (a) en P3 pongo gravedad 4 y no 3;
-  (b) en P2 matizo el glosario con la respuesta de Nicolás del 2026-10-08, que el auditor no usa; (c) en P5 agrego los
+  (b) en P2 matizo el glosario con la decisión de Nicolás del 2026-10-08, que el auditor no usa; (c) en P5 agrego los
   338 records sobre 5 MW, que el auditor no midió (él dice que «0 records sobre 5 MW» es «literalmente cierta»; lo es
   sólo en la población de S113); (d) en P6 mido el alcance del modo de un píxel (75,5 %) y matizo «fondo local» por
   los 5 volcanes con kernel local.

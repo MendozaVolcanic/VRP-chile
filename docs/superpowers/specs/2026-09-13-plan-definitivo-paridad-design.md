@@ -6,7 +6,7 @@
 > Nada de esto toca `pipeline/` hasta que Nicolás apruebe el documento y cada cambio de código pase
 > por tag defensivo y confirmación (A45).
 
-## 0. Decisiones ya tomadas por Nicolás (2026-09-13, en la sesión)
+## 0. Decisiones ya tomadas por Nicolás (2026-09-13)
 
 | # | decisión |
 |---|---|
@@ -168,7 +168,7 @@ Las respuestas de Coppola pueden reordenar o saltar brazos de cualquier fase.
 - No reprocesar la ventana completa antes del tamaño mínimo viable (6 volcanes, junio a agosto, ~63 h
   de runner, eje 5).
 
-## 7. Revisión del 2026-09-14 (tanda 2), a pedido de Nicolás
+## 7. Revisión del 2026-09-14 (tanda 2)
 
 Fuentes: `docs/audit_s139/MAPA_BASES_MIROVA_V1.md`, `OSF_VS_NRT.md`, `NRT_CADENCIA_Y_MEJORAS.md`,
 `LECTURA_PDF_TABLAS_FIGURAS.md`, y lectura propia (renderizada) de SP426.5 p. 5 a 9, 16 y 17,

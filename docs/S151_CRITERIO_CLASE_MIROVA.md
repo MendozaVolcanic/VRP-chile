@@ -4,7 +4,7 @@
 > con el verificador con contexto limpio de #780. Script: `scripts/clase_mirova.py`. Tests y control:
 > `tests/test_clase_mirova_s151.py`.
 >
-> ⚠️ **D-4 decidida el 2026-10-14: rige la lectura A** (Nicolás, en la conversación con el loop; issue #782
+> ⚠️ **D-4 decidida el 2026-10-14: rige la lectura A** (decisión de Nicolás; issue #782
 > cerrado). La lectura B del §5 queda como dato informativo, no decide. El texto de §5 se conserva como historia.
 >
 > ⚠️ **D-9 decidida el 2026-10-15: las alertas mínimas cuentan como "MIROVA no vio nada" (regla SN)** (Nicolás,
@@ -12,7 +12,7 @@
 > VIIRS 375 con VRP de **0,05 MW o menos** (todas sus filas de alerta, consolidado y OCR, y ninguna otra alerta del
 > mismo volcán y sensor a menos de 120 s por encima de eso, así que una protegida nunca se toca) es una pasada que el
 > banner de MIROVA llama NONE: no es alerta "Muy Bajo" y, si la noche no tiene otra alerta, es negativo limpio.
-> Las protegidas (1 MW o más, lectura A) no cambian. Condición de Nicolás: probar todas las opciones, así que
+> Las protegidas (1 MW o más, lectura A) no cambian. Decisión de Nicolás: probar todas las opciones, así que
 > cada evaluación informa también SE (estrato aparte) y la regla original, y la variante con 0,05 exacto
 > contado como alerta (umbral 0,04), porque el estudio no pudo decidir ese borde. Función única:
 > `scripts/clase_mirova.py::aplicar_regla_minimas(filas, modo="SN" | "SE" | "original")`; en el etiquetador

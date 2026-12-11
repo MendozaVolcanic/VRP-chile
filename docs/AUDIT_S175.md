@@ -11,13 +11,13 @@
 ## 0. Encabezado
 
 - **Plan sellado**: `docs/PLAN_AUDITORIA_S175.md`, SHA_PLAN = `a325ac8ff8c480fc88fe91d07b1b52046d0c0997` (segundo sello,
-  aprobado por Nicolás en la sesión de auditoría). Los criterios del §3 no cambiaron después del sello.
+  aprobado por Nicolás). Los criterios del §3 no cambiaron después del sello.
 - **Base de medición**: `origin/main` = `752d348bc67190e53b610989877e2405d238a1bc`, fijada en la ola 0 (Sat, 07 Nov 2026
   04:10:15 GMT). Referencia: `mirova_v1_snapshot/registro_vrp_consolidado.csv` sha256 `f833bfde...`, OCR `577a336e...`,
   `latest_consolidado.csv` `dee76837...` (registro completo en
   `C:\Users\nmend\OneDrive\Escritorio\claude\Volcanologia\VRP Chile\.claude\worktrees\relaxed-almeida-d17378\experiments\_s175_audit\REGISTRO_AGENTES.md`).
 - **Frentes**: F0 (pendientes de S160 sin eje), F2 (VIIRS 375 en producción), F3 (decisiones y cierres S160 a S174), F5
-  (identidad del pareo con MIROVA, pedido de Nicolás) y F1 (MODIS con la vía «código MIROVA»). Recortados del plan: VIIRS 750 con ROI B4 (lo vigila
+  (identidad del pareo con MIROVA, decisión de Nicolás) y F1 (MODIS con la vía «código MIROVA»). Recortados del plan: VIIRS 750 con ROI B4 (lo vigila
   la sombra de #945) y F4, vencimientos simulando la ausencia (sus pendientes pasaron a F0 con fecha; la parte del token se
   hizo después como F4t, §11.3).
 - **Sólo veredictos de verificador.** Cada hallazgo de la tabla del §3 lleva el veredicto y la gravedad del verificador,
@@ -134,7 +134,7 @@ Gravedad del verificador (1 a 5). Veredicto: C = CONFIRMADO, P = CONFIRMADO EN P
 | 252 | F3 | La nota A85 corregida por #950 en `CLAUDE.md` sigue sin marca en `SINTOMAS.md` | C | 2 |
 | 254 | F3 | ⚠️ S175 VPR955-01 (marca A113): #952 está mergeado en main desde el 2026-11-07 15:55 GMT (`36a191d45`), después de la base de medición; si ese merge cura este hallazgo es SIN DATO, porque nadie volvió a correr `leer_retro.py` con insumo vacío. Texto de la base: «Sí, arréglalos» (falsos verdes de cenit) no está en main; con el código de la base, insumo vacío y alertas sin cenit salen SIN SUSTRATO y se rotulan OK | C | 2 |
 | 257 | F3 | El censo S145 no ve las dos líneas base rojas ni los cierres desde S160 (65 coincidencias fuera de `censo.DOCS`) | C | 2 |
-| 258 | F3 | Parámetros del lector sellado de V750-A fijados sin frase de Nicolás (declarados); una cita mezcla dos decisiones (V3-01) | P | 2 |
+| 258 | F3 | Parámetros del lector sellado de V750-A fijados sin decisión registrada de Nicolás (declarados); una cita mezcla dos decisiones (V3-01) | P | 2 |
 | 104 | F0 | Decisión 9, V0b-01 y C-07: K1 sigue en -0,8 y el tope D9 acoplado a K1 | P | 2 |
 | 105 | F0 | C-09: la fila OCR de Lastarria del 2026-04-18 sigue contando como protegida | P | 2 |
 | 106 | F0 | V2-09: umbrales de cumbre hasta `inner_radius`; «MIROVA usa 7 × 7 píxeles» no se sostiene tal cual | P | 2 |
@@ -258,7 +258,7 @@ ninguna alerta publicada: son efectos de etiqueta, gobernanza, documentos y medi
 | 6 | Medir la posición de MIROVA con la tabla y con origen común, no con el OCR (301, 303) | sí, en el banco y el audit |
 | 7 | «MIROVA confirmó» del tablero (F2-204, V2-04) | alinear la lógica a la pasada a ±120 s con D-9, o cambiar el texto; recomiendo la lógica, porque el operador lee «en esta pasada» |
 | 8 | VIIRS 750 en cumbre (101, 102) | darle un camino nuevo dentro del programa de V750 (D25 no se adoptó), medido contra la tabla; ninguna alerta perdida es protegida, así que no es urgente |
-| 9 | La lectura del truncado de MODIS (103, 307) | **Respondida por Nicolás y medida por el orquestador (2026-11-07, copias de la base en `C:\Users\nmend\vrp-temporales\s175_audit\insumos\`):** el truncado es del OCR, no de la tabla. Alertas son las filas con `Tipo_Registro` que empieza en `ALERTA_TERMICA`; sin ese filtro los denominadores cambian. Script y salida: `experiments/_s175_audit/dec9_truncado.py` y `dec9_truncado_salida.txt` (`latest_consolidado.csv` no está en el repo: sha256 `dee76837...`, en §0). En la tabla (`latest_consolidado.csv`) 141 de 142 alertas MODIS traen decimales; en el OCR las 48 alertas MODIS y las 95 de VIIRS 750 son enteras (VIIRS 375 sí trae decimales, 896 de 897). Misma pasada, Chillán MODIS 2026-10-30 08:55: tabla 14,39 MW, OCR 14,0. La protegida perdida de Chillán MODIS 2026-10-30 07:15 (1,0 MW) existe sólo en el OCR. Recomendación: en MODIS y VIIRS 750 usar siempre el VRP de la tabla y tratar el del OCR como piso, entre v y v+1; el veto de D18 se relee con eso |
+| 9 | La lectura del truncado de MODIS (103, 307) | **Resuelta y medida por el orquestador (2026-11-07, copias de la base en `C:\Users\nmend\vrp-temporales\s175_audit\insumos\`):** el truncado es del OCR, no de la tabla. Alertas son las filas con `Tipo_Registro` que empieza en `ALERTA_TERMICA`; sin ese filtro los denominadores cambian. Script y salida: `experiments/_s175_audit/dec9_truncado.py` y `dec9_truncado_salida.txt` (`latest_consolidado.csv` no está en el repo: sha256 `dee76837...`, en §0). En la tabla (`latest_consolidado.csv`) 141 de 142 alertas MODIS traen decimales; en el OCR las 48 alertas MODIS y las 95 de VIIRS 750 son enteras (VIIRS 375 sí trae decimales, 896 de 897). Misma pasada, Chillán MODIS 2026-10-30 08:55: tabla 14,39 MW, OCR 14,0. La protegida perdida de Chillán MODIS 2026-10-30 07:15 (1,0 MW) existe sólo en el OCR. Recomendación: en MODIS y VIIRS 750 usar siempre el VRP de la tabla y tratar el del OCR como piso, entre v y v+1; el veto de D18 se relee con eso |
 | 10 | `.gitignore` y los `hallazgos.csv` (114) | agregar una excepción para `experiments/_s*_audit/**/hallazgos.csv` |
 | 11 | Vigilancia de la guardia por volcán y por detector (151, 152, V1-01) | sí: que mire por volcán si el record de producción es de la vía; hoy la probabilidad es baja, pero es la red que sostiene la reversión pre-autorizada |
 | 12 | Corregir la FICHA CPLT y la regla de reversión §4.1 y §4.7 (154, V1-02) | sí: la ficha es pública (Resolución CPLT N°372) y repite una premisa que los datos refutan |
@@ -371,7 +371,7 @@ de la tolerancia desde `mirova_center` salen 15 de 54 (5 protegidas de Chillán)
   distancia de la tabla (punto 1).»
 - §6: «F5 302, 308 y 310 (3)»; «F3 255, 256 y 259 a 265 (9)»; «F0 108, 111, 112 y 116 a 129 (17)»; «En total 37 de 80
   hallazgos de auditor. Los más útiles para la próxima sesión: 302 (los aciertos por misma pasada son el mismo foco, la
-  respuesta directa al pedido de Nicolás), 108 (la cola de campo no se tocó desde S160), 256 (la memoria dice que el
+  respuesta directa a la pregunta de F5), 108 (la cola de campo no se tocó desde S160), 256 (la memoria dice que el
   MxD03 se ignora; la vía lo usa) y 111 (nadie mide la fracción MODIS NRT).»
 - §7: «la única protegida cuyo punto de MIROVA cae fuera de nuestros píxeles con la distancia de la tabla (302, sin
   verificar).»

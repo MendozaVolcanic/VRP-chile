@@ -1,7 +1,7 @@
 # Audit profundo frontend post-S38 + filtro "Solo post-S38" (S38 cierre)
 
 **Fecha**: 2026-05-13 post adopción operacional vent_anchored + H8
-**Driver**: usuario pidió ver solo datos del operacional actual (sin
+**Driver**: mostrar solo datos del operacional actual (sin
 contaminación de iteraciones pasadas con primary_cluster equivocado) +
 audit dashboard para limpiar bugs de iteraciones anteriores.
 

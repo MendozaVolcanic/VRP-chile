@@ -125,7 +125,7 @@ Perfiles aislados `_f70_regrid_{a,b,c}` sobre ventana 2026-05-01..2026-08-24, 11
 
 ## 8. Trazabilidad
 
-- Origen: pedido de Nicolás 2026-08-25 (qué falta descubrir y dónde están
+- Origen: pregunta del 2026-08-25 (qué falta descubrir y dónde están
   las claves) + investigación bibliográfica del mismo día (citas en §2).
 - Decisión de Nicolás: implementar la grilla como camino de vuelta a la misión,
   probándolo en experimental primero. Este doc es la fase de diseño previa.

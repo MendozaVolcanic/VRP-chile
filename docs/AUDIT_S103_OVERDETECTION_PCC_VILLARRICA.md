@@ -1,11 +1,11 @@
-# AUDIT S103 — ¿Sobre-detección en PCC y Villarrica? (pedido Nicolás, A61/A62)
+# AUDIT S103 — ¿Sobre-detección en PCC y Villarrica? (A61/A62)
 
 **Fecha**: 2026-06-07 · Read-only sobre data operacional (no interfiere con el reproc nadir
 en perfil aislado). 4 subagentes paralelos + **verificación directa propia** de los hallazgos
 críticos (A50/A62: corregí 2 afirmaciones de subagentes que estaban mal).
 
 ## Disparador
-Pedido de Nicolás: revisar si en PCC y Villarrica el dashboard muestra más
+Encargo: revisar si en PCC y Villarrica el dashboard muestra más
 detecciones de las que debería. A62: se asumió un error y se buscó con datos.
 
 ## Lo que VERIFIQUÉ yo mismo (fuente de verdad)
@@ -36,7 +36,7 @@ detecciones de las que debería. A62: se asumió un error y se buscó con datos.
    — eje separado, lo ataca nadir (en curso).
 
 ## Síntesis honesta
-**El instinto de Nicolás es correcto en que el dashboard MUESTRA mucho — pero la causa es
+**Es cierto que el dashboard MUESTRA mucho — pero la causa es
 mayormente (a) recall real > MIROVA + (b) amplificación de display, NO un bug de detección nuevo.**
 
 - Los núcleos son calor real (+10K), no artefactos fríos. El path es normal (igual que Láscar
@@ -67,7 +67,7 @@ mayormente (a) recall real > MIROVA + (b) amplificación de display, NO un bug d
 3. D9/A23: co-validación BT/NTI para path-D contextual + mejor discriminante de cirrus que t_bg.
    Atacaría la cola de sobre-detección sistémica sin tocar las features reales sub-umbral.
 
-**Conclusión para Nicolás**: no hay un bug nuevo que rompió las detecciones; hay (1) un problema
+**Conclusión**: no hay un bug nuevo que rompió las detecciones; hay (1) un problema
 de DISPLAY que hace ver PCC como cráter-denso siendo campo difuso, y (2) la sobre-detección
 sistémica vs MIROVA que es ~recall real (A54) + el drift D9 conocido. Ninguno lo cura el nadir
 (magnitud). La magnitud sí mejora con nadir.

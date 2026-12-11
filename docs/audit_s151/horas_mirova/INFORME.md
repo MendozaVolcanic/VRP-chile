@@ -1,6 +1,6 @@
 # Horas de MIROVA y conversiones de hora del scraper Mirova-v1
 
-Auditoría de sólo lectura, 2026-10-15, pedida por Nicolás. Se guarda aquí con sus scripts y salidas chicas; no se
+Auditoría de sólo lectura, 2026-10-15. Se guarda aquí con sus scripts y salidas chicas; no se
 copian los insumos grandes (`cons.csv`, `ocr.csv` y `commits_*.csv`, que `s2_listar_commits.py` regenera desde la API
 de GitHub) ni las copias del código de Mirova-v1 (`src/`). Carpeta original:
 `C:\Users\nmend\AppData\Local\Temp\claude\auditoria_horas\`.
@@ -18,7 +18,7 @@ Scripts y salidas (cada número de este informe sale de una de ellas):
 | `s5_ocr_y_ambiguas.py` | `s5_salida.txt` | zona del OCR, horas ambiguas, cruce de cambio de horario |
 | `s6_s114_impacto.py` | `s6_salida.txt` | efecto del corte día/noche de un experimento de S114 |
 
-## 1. Tabla de horas (lo que pidió Nicolás)
+## 1. Tabla de horas
 
 Ventanas: **verano** = pasadas del 2026-09-07 al 2026-10-14 (UTC−3); **invierno** = 2026-07-26 al
 2026-09-06 (UTC−4). Horas = mediana de las pasadas (entre paréntesis, percentiles 10 a 90). El atraso

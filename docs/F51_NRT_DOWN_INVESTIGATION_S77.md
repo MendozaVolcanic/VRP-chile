@@ -1,7 +1,7 @@
 # F51 — NRT cron down investigation (S77)
 
 **Fecha**: 2026-05-24
-**Tarea**: diagnóstico read-only del bloqueo NRT cron tras el aviso de Nicolás de que el NRT no estaba funcionando.
+**Tarea**: diagnóstico read-only del bloqueo NRT cron tras detectarse que el NRT no estaba funcionando.
 **Modo**: investigación only. NO se modificó workflow ni pipeline.
 **Predecesor**: `experiments/129_nrt_cron_nasa_azure_diagnosis/diagnosis.md` (S71, 2026-05-20) — propuso el fix TOKEN, implementado S72 commit `137371b1`, pero **insuficiente**: ver causa raíz §3.
 
@@ -53,7 +53,7 @@ Concretamente: cuando NASA throttle TCP al endpoint desde Azure (que es exactame
 
 **Evidencia**: 5 logs de fallos consecutivos (runs 26370345192, 26367325353, 26358078088, 26350871596, 26345702310) muestran el mismo `RuntimeError: NASA_AUTH_UNREACHABLE` con `ConnectTimeoutError(host='urs.earthdata.nasa.gov')`. Si el token-bypass funcionara, el error sería distinto (o sería un success).
 
-Verificación local (red Chile residencial Nicolás 2026-05-24 23:05 UTC): `curl https://urs.earthdata.nasa.gov/profile` → HTTP 302 en 0.65s. NASA upstream OK. Problema localizado en runners Azure.
+Verificación local (red residencial en Chile, 2026-05-24 23:05 UTC): `curl https://urs.earthdata.nasa.gov/profile` → HTTP 302 en 0.65s. NASA upstream OK. Problema localizado en runners Azure.
 
 ### H2 (≈ 12 %) — `EARTHDATA_TOKEN` expirado o inválido
 

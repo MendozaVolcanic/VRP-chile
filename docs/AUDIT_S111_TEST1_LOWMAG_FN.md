@@ -1,6 +1,6 @@
 # AUDIT S111 — FN de magnitud en régimen "Muy Bajo" (Test1 integrado VIIRS375)
 
-**Disparador (2026-06-16, Nicolás)**: Nevados de Chillán mostró su **primera anomalía
+**Disparador (2026-06-16)**: Nevados de Chillán mostró su **primera anomalía
 térmica en un sitio eruptivo NUEVO del cráter** — MIROVA `VRP=0.06 MW, VIIRS375, ALERTA
 "Muy Bajo"` (pasada 05:30 UTC). Es el evento de reactivación temprana que el sistema
 existe para capturar. **No lo detectamos en magnitud** (reportamos 0.000).

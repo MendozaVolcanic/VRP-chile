@@ -1,6 +1,6 @@
 # Acta de cierre de la auditoría externa con Codex, ronda 8
 
-Aprobada por Nicolás Mendoza el 2026-12-02, en el chat de la sesión S209 («Sí, apruébalas»). Escrita por S209 el
+Aprobada por Nicolás Mendoza el 2026-12-02. Escrita por S209 el
 2026-12-02 a partir del cierre informado de Codex y de su verificador Claude de contexto limpio; las decisiones de la
 tabla «Acta», que eran propuestas, quedan aprobadas con ella. La ronda 8 queda terminada. La decisión 3 (política
 R8FU-103) sigue abierta: el acta la deja para decidir aparte. [2026-12-08, S215: decidida el 2026-12-03, «Conservadora», y hecha en #1185]
@@ -48,7 +48,7 @@ historia de git, commit por commit. **Ninguna afirmación de gravedad 3 o más q
 
 **Frente V: el código de día de la vía es el del `.m` de MIROVA.** Con la lectura A (alerta de MIROVA = fila
 ALERTA_TERMICA con VRP mayor que 0), MODIS de día desde el 31-oct da 12 coincidencias, 3 pérdidas y 3 publicaciones de
-más, todas en Chillán y al borde del umbral. Las tres pérdidas ya están juzgadas por Nicolás: la del 30-nov 20:50 con
+más, todas en Chillán y al borde del umbral. Las tres pérdidas ya están decididas por Nicolás: la del 30-nov 20:50 con
 #1168, y las del 13-nov y 29-nov con #1163. Las «diez» del ciego eran tres, porque contaba filas FALSO_POSITIVO.
 Ningún defecto de código calla o inventa una alerta de hoy. El K1 diurno (-0,5 del `.m` de VIIRS 750 contra -0,6 de la
 Tabla 1 de MODIS) y el corte de reflejo de 12° quedaron declarados en D36 con #1168.

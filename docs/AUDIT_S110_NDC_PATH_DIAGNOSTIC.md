@@ -2,7 +2,7 @@
 
 **Fecha**: 2026-06-16. **Read-only sobre** `data/mirova_equivalent/NevadosDeChillan.json`
 (reproc histórico run 27584249199 en vuelo; este análisis usa la data live pre-promoción).
-**Pedido Nicolás (S110)**: antes de brainstormear D11, atribuir con datos QUÉ path del
+**Encargo (S110)**: antes de brainstormear D11, atribuir con datos QUÉ path del
 pipeline genera las detecciones-artefacto MODIS en NdC (Test1-MIR vs path-D vs eruption).
 
 ## Universo

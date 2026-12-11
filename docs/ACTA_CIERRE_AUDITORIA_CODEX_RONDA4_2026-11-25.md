@@ -1,7 +1,7 @@
 # Acta de cierre de la auditoría externa con Codex, ronda 4
 
-Aprobada por Nicolás Mendoza el 2026-11-25 a las ~17:14 UTC («Sí, apruebo»), con la fecha de fin del barrido del
-piso en 2026-11-23 (R4FD-107). Escrita a pedido suyo («Sí, escríbela», 2026-11-25) por la sesión S200; las decisiones
+Aprobada por Nicolás Mendoza el 2026-11-25 a las ~17:14 UTC, con la fecha de fin del barrido del
+piso en 2026-11-23 (R4FD-107). Escrita el 2026-11-25 por la sesión S200; las decisiones
 de la tabla «Acta», que eran propuestas, quedan aprobadas con ella.
 
 ## Por qué existe este documento

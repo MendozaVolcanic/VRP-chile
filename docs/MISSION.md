@@ -5,7 +5,7 @@
 > pipeline algorítmico.
 
 > ⚠️ **S192 (A113, 2026-11-21): la reversión pre-autorizada de los tres sensores está SUSPENDIDA.** Decisión de
-> Nicolás del 2026-11-21 en la sesión coordinadora S192: suspenderla hasta que el tablero marque el paso de la vía
+> Nicolás del 2026-11-21 (S192): suspenderla hasta que el tablero marque el paso de la vía
 > a K. Viene del hallazgo F11-102 de la auditoría
 > Codex ronda 2, frente 11 (gravedad 4 condicional, verificador limpio,
 > `D:\codex-vrp\_salida\ronda2\f11_verificacion\VEREDICTO.md`, fuera del repo). Por qué, como geólogo: desde el
@@ -228,7 +228,7 @@ energía: arriba de 1 MW perder una alerta no tiene compensación posible.
    §2). Una pasada de VIIRS 375 cuyas alertas del scraper tienen todas **0,05 MW o menos** (sin ninguna otra
    alerta por encima de eso a menos de 120 s, así que una protegida nunca se toca) no es «Muy Bajo»:
    cuenta como pasada en que MIROVA no vio nada, y si la noche no tiene otra alerta es negativo limpio
-   (regla 3). Las protegidas no cambian. Como Nicolás pidió probar todas las opciones, cada evaluación
+   (regla 3). Las protegidas no cambian. Por decisión de Nicolás de probar todas las opciones, cada evaluación
    informa además SE (estrato aparte), la regla original y la variante con 0,05 exacto como alerta
    (umbral 0,04), y dice si algún veredicto cambia. Un pre-registro sellado antes de D-9 decide con la
    regla que tenía e informa las otras. Función única: `scripts/clase_mirova.py::aplicar_regla_minimas`.

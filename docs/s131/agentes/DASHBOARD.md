@@ -334,7 +334,7 @@ hardcodean por separado y ya divergieron:
 
 `diario` es el que está bien en los dos casos: Lastarria (-25,168, -68,507) está
 en la Región de Antofagasta y Tupungatito (-33,400, -69,800) en la Región
-Metropolitana. Las dos vistas que Nicolás usa como dashboard principal son las
+Metropolitana. Las dos vistas principales del dashboard son las
 equivocadas. Para un producto que apoya la decisión de alerta de SERNAGEOMIN —
 donde la región determina a qué delegación presidencial y a qué SENAPRED
 regional escala la información — es un error de credibilidad barato de arreglar
@@ -454,8 +454,8 @@ dashboard —filtro de artefacto ∧ `mirovaEqVrpDisplay > 0`— da **24.338, ex
 el mismo conjunto que el audit, con 0 desacuerdos**. `isValidDetection` es un
 guard adicional que aplican los paneles (`:1405`, `:1450`, `:1532`, `:1970`,
 `:2149`, `:2760`, `:2814`, `:3158`, `:3304`) pero **no** `buildDatasets`
-(`:1909`) ni `computeMetrics` (`:1201`). El audit semanal y lo que Nicolás ve
-graficado miden lo mismo. El problema conocido queda **confirmado en la letra y
+(`:1909`) ni `computeMetrics` (`:1201`). El audit semanal y lo que el tablero
+grafica miden lo mismo. El problema conocido queda **confirmado en la letra y
 descartado en el efecto**.
 
 Cola fina, sí real: **15 records** (14 de Villarrica MODIS + 1 de PCC) tienen

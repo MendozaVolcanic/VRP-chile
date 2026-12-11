@@ -1,12 +1,12 @@
 # AUDIT S104 — Offset de POSICIÓN de las detecciones VIIRS375 (Villarrica y otros)
 
 **Fecha**: 2026-06-08 · Disparador: en el dashboard de Villarrica se veían
-muchos puntos en forma concéntrica y lejos del cráter (aviso de Nicolás). A62 (insistencia del
+muchos puntos en forma concéntrica y lejos del cráter. A62 (insistencia del
 experto = señal) → auditoría con `superpowers-systematic-debugging`. A61 (eje
 espacial obligatorio): el problema era invisible a las distancias-número, solo
 aparece mirando ubicaciones.
 
-## Veredicto: el patrón que ve Nicolás = 3 capas distintas apiladas
+## Veredicto: el patrón observado = 3 capas distintas apiladas
 
 ### Capa 1 — anillo gris lejano = ruido difuso de MODIS (DF-6, conocido)
 - MODIS (1 km/píxel) NO resuelve el lava lake (sub-pixel). Cuando dispara, su
@@ -347,7 +347,7 @@ topografía) y ancla al NTI_core_max (re-ancla al cráter). = diseño Fase 2.
 
 ## ⭐⭐⭐⭐⭐ S105 Fase 2b — el discriminante NO generaliza limpio (probe Tupun/Llaima run 27244013547)
 
-A19 confirmado (Nicolás pidió generalizar antes de implementar). DISC(core-ring) mejor pasada/noche:
+A19 confirmado (se generalizó antes de implementar). DISC(core-ring) mejor pasada/noche:
 
 | vol | LAVA (DISC) | TOPO (DISC) | ¿separa@0? |
 |---|---|---|---|

@@ -14,8 +14,8 @@
 
 > **DECIDIDO por Nicolás el 2026-09-07.** Sus tres decisiones:
 > autoriza tocar el pipeline; corre sobre los seis volcanes que deciden; y **no perder
-> nada que MIROVA esté entregando, ser lo más fiel posible, entender por qué sucede y
-> arreglar cuando diferimos**. Esa tercera decisión endurece el criterio 1 de un 10 % a **cero**, y
+> nada de lo que MIROVA entrega, ser lo más fiel posible, entender cada diferencia y
+> arreglarla**. Esa tercera decisión endurece el criterio 1 de un 10 % a **cero**, y
 > cambia qué se hace ante una diferencia: no se descarta el brazo, se investiga el mecanismo.
 > Todo el documento quedó actualizado con eso; §«Lo que necesito de vos» se conserva al final
 > como registro de lo que se preguntó.
@@ -162,7 +162,7 @@ la literatura es del archivo histórico curado para publicación, no del product
 Está registrado en la memoria del proyecto desde S21 como regla durable, y aceptarlo como
 explicación sería aceptar **un techo artificial que no existe**: si MIROVA captura algo que
 nosotros no, la diferencia es algorítmica y se puede investigar y replicar. Es exactamente lo
-que Nicolás pidió al fijar el criterio en cero.
+que fija la decisión de Nicolás al poner el criterio en cero.
 
 Los seis volcanes de la tabla siguen siendo los que **deciden** la adopción, por tener
 denominador suficiente; los otros cinco se reportan igual y cualquier pérdida en ellos también
@@ -212,9 +212,9 @@ tranquilas. Por eso el criterio 1 está puesto donde está.
 
 ## Lo que se preguntó y lo que se decidió (2026-09-07)
 
-| pregunta | respuesta de Nicolás |
+| pregunta | decisión de Nicolás |
 |---|---|
 | ¿Autorizás tocar `pipeline/detection_context.py` para los brazos C y D? | **Sí.** Tag defensivo `pre-s135-second-pass-condicionado` creado antes del primer edit (A45); el cambio entró detrás de un flag en OFF, con 17 tests. |
-| ¿Umbral del criterio 1? | **Cero pérdidas**, más exigente que el 10 % propuesto. «No debemos perder nada que MIROVA esté entregando.» |
+| ¿Umbral del criterio 1? | **Cero pérdidas**, más exigente que el 10 % propuesto: no se pierde nada de lo que MIROVA entrega. |
 | ¿Los 11 Tier A o los seis que deciden? | **Los seis**: Isluga, Láscar, Lastarria, Puyehue-Cordón Caulle, Planchón-Peteroa y Tupungatito. |
-| (no preguntado, instruido) | **«Ser lo más fiel posible y entender por qué sucede y arreglar cuando diferimos.»** Incorporado al criterio 1 y al desempate: una diferencia se investiga, no se esquiva. |
+| (no preguntado, decidido) | **Ser lo más fiel posible, entender cada diferencia y arreglarla.** Incorporado al criterio 1 y al desempate: una diferencia se investiga, no se esquiva. |

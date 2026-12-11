@@ -14,7 +14,7 @@ No se tocó `../mirova-tif-archive` salvo para leerlo.
 
 ## 0. Adenda del orquestador (2026-09-14, después de la entrega)
 
-Revisado a pedido de Nicolás. Tres correcciones a cómo se leyó este informe; el trabajo de medición no
+Revisado después de la entrega. Tres correcciones a cómo se leyó este informe; el trabajo de medición no
 cambia:
 
 1. **La conclusión es SOSPECHA fuerte, no demostración.** De las dos pruebas de §6, la pendiente apoya

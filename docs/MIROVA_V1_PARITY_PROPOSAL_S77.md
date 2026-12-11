@@ -20,7 +20,7 @@ Nicolás opera dos sistemas hermanos:
    con pipeline NRT cron 2h, 11 volcanes Tier A, dashboard rico mono-volcán
    (Chart.js + Leaflet + galería de imágenes pipeline-generated).
 
-Nicolás pidió **una ventana para ver los datos como en ese dashboard**:
+Objetivo: **una ventana para ver los datos como en ese dashboard**:
 el dashboard Mirova-v1 tiene una **vista panorámica multi-volcán** que VRP-Chile no tiene
 (VRP-Chile fuerza al usuario a elegir un volcán y profundizar; Mirova-v1 muestra 11 a la vez).
 
@@ -136,11 +136,11 @@ Para que no se pierda valor al portar:
 
 ## 3 · Propuesta de features a portar — priorizada
 
-Cinco features, ordenadas por **valor de usuario** (Nicolás como geólogo) × **inverso del esfuerzo**.
+Cinco features, ordenadas por **valor de usuario** (un geólogo de monitoreo) × **inverso del esfuerzo**.
 
 ### F1 · Vista panorámica multi-volcán "Mosaico" — **VALOR ALTO / ESFUERZO M**
 
-**Por qué**: este es el pedido explícito de Nicolás. Es el feature que diferencia el día a día
+**Por qué**: es el objetivo de esta propuesta. Es el feature que diferencia el día a día
 de un geólogo monitoreando 11 volcanes (necesita escaneo rápido) vs uno haciendo análisis
 profundo (necesita zoom).
 
@@ -171,8 +171,8 @@ volcán. Cada card:
 ### F2 · Sombreado dinámico por umbrales MIROVA — **VALOR ALTO / ESFUERZO S**
 
 **Por qué**: los niveles "Muy Bajo / Bajo / Moderado / Alto / Muy Alto" son la nomenclatura
-oficial MIROVA. Pintar el fondo del chart según umbral hace que Nicolás (y cualquier geólogo
-OVDAS) lea el estado del volcán **en 1 segundo sin mirar números**. Es traducir VRP_MW al
+oficial MIROVA. Pintar el fondo del chart según umbral hace que cualquier geólogo del
+OVDAS lea el estado del volcán **en 1 segundo sin mirar números**. Es traducir VRP_MW al
 lenguaje del operador, no del satélite.
 
 **Qué**: Chart.js plugin que dibuja bandas horizontales:
@@ -281,7 +281,7 @@ Badge en header.
 
 Lote priorizado por valor real entregado:
 
-### Sprint S78 — "Vista panorámica" (objetivo: el pedido de Nicolás)
+### Sprint S78 — "Vista panorámica" (objetivo: vista panorámica)
 - **F1 mosaico** (3-4h) — el feature central
 - **F2 sombreado umbrales** (1-2h) — multiplica el valor del mosaico
 - **F5 tags región + N→S** (45 min) — preparatorio para F1
@@ -341,6 +341,6 @@ las 3 features integradas. Demo en GH Pages.
 
 ---
 
-**Resumen ejecutivo (1 línea)**: el feature pedido por Nicolás es la **vista panorámica multi-volcán
+**Resumen ejecutivo (1 línea)**: el feature central es la **vista panorámica multi-volcán
 (F1)**, complementado por **sombreado dinámico por umbrales MIROVA (F2)** y **tags de región
 N→S (F5)** — total ~5-6h para el sprint S78.

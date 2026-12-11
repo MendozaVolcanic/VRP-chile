@@ -1,4 +1,4 @@
-# AUDIT S95 — Gaps sistémicos (pedido de Nicolás, cierre S94)
+# AUDIT S95 — Gaps sistémicos (cierre S94)
 
 **Sesión S95 (2026-05-31).** Auditoría de errores del mismo patrón que el gap Test1
 `anomaly_pixels` descubierto en S94 (fix PR #294, aplicado SOLO en `process_viirs.py`),
@@ -51,7 +51,7 @@ y método de análisis.
 > del fix de ancla honesta S106. Discriminador: estratificar por sensor Y por volcán (solo
 > Láscar tiene MODIS publicado con regularidad). Ver AUDIT_S106 §2 P1.1/P1.2.
 
-> **NOTA DE INTEGRIDAD (queda registrado, pedido de Nicolás).** En la primera pasada
+> **NOTA DE INTEGRIDAD (queda registrado).** En la primera pasada
 > declaré el Eje 5 "REFUTADO" basándome en una lectura del frontend que el stdout
 > entrelazado del entorno me entregó **corrupta** (faltaba la línea 904). Al releer
 > `mirovaEqVrp` con salida limpia confirmé que el gate de `distance_class` corre
@@ -63,7 +63,7 @@ y método de análisis.
 
 ## Eje 1 — Gap Test1 `anomaly_pixels` en MODIS + VIIRS750: **REAL**
 
-### El fenómeno (para Nicolás)
+### El fenómeno
 El "path Test1" es el camino que captura la señal **sub-píxel débil** de los volcanes de
 campo frío (Tupungatito, Villarrica): integra la radiancia de un ROI alrededor del
 cráter cuando ningún píxel solo supera el umbral. Es justo el path que más nos importa

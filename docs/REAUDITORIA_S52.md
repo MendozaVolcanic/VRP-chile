@@ -1,6 +1,6 @@
 # Reauditoría S52 — contexto olvidado por Claude
 
-> Documento creado S52 (2026-05-17) a pedido de Nicolás, para revisar si se
+> Documento creado S52 (2026-05-17) para revisar si se
 > estaban olvidando cosas. Resultado de reauditoría exhaustiva subagente sobre memoria +
 > CLAUDE.md + MISSION.md + HYPOTHESIS_LOG + feedback files.
 >
@@ -105,7 +105,7 @@ Antes de implementar cualquier fix/threshold/exclusion/path:
 - R7: tests detectables del bug
 - R8: verificación post-deploy próximos ciclos NRT
 
-### Comunicación con Nicolás (CLAUDE.md)
+### Comunicación (CLAUDE.md)
 
 1. **Fenómeno físico primero**, después código
 2. Explicar como geólogo, NO como programador

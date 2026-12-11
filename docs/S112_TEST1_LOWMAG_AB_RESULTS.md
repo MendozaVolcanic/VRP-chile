@@ -2,7 +2,7 @@
 
 > ## ⚠️ DECISIÓN FINAL (2026-06-17): **ADOPTADO** para VIIRS375 (supersede el "NO ADOPTAR" de abajo)
 > El veredicto inicial "no adoptar" (criterio de no-inflar-RUTINA) fue **superado** tras dos hallazgos
-> de ground-truth pedidos por Nicolás (A62):
+> de ground-truth (A62):
 > 1. **La señal ES real**: Sentinel-2 MSI (20m SWIR) detectó **6 hot pixels en NdC el 16-jun** (mismo
 >    día que la ALERTA VIIRS375 0.06); Landsat OLI (30m) 8-9 hot pixels en mayo. El foco incandescente
 >    es **sub-píxel** para VIIRS375 (375m) → marca débil 0.06; resuelto en alta-res. NO era ruido.
@@ -88,7 +88,7 @@ destruiría la diferenciación ALERTA/RUTINA que MIROVA mantiene).
   Q4 perdió → revertir (queda inerte igual, pero no afirmar geología no validada).
 - **Parte C** (FN detección 22-mar 0.49 MW, Test1 no disparó): pendiente, frente aparte.
 
-## ¿Es cat-b real (MIROVA sub-reporta) o ruido topográfico? — TRIANGULACIÓN ground-truth (pedido Nicolás)
+## ¿Es cat-b real (MIROVA sub-reporta) o ruido topográfico? — TRIANGULACIÓN ground-truth
 Tres fuentes independientes convergen en que **NO es señal cat-b recuperable**:
 1. **Nuestro pipeline**: pasadas ALERTA y RUTINA idénticas (VRP med 0.037 vs 0.035; `nti_max`
    −0.943 ambas, cerca del piso = sin firma espectral).

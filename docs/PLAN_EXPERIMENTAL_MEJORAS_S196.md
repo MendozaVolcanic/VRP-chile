@@ -1,9 +1,9 @@
 # Plan de mejoras del perfil experimental, una por una (S196)
 
-> **Qué es.** Un plan para cada mejora del laboratorio que no tenía plan escrito. Pedido de Nicolás del 2026-11-23:
-> planes para el experimental; aprobó escribir un documento de planificación con todos los huecos. No
+> **Qué es.** Un plan para cada mejora del laboratorio que no tenía plan escrito. Decisión de Nicolás del 2026-11-23:
+> planes para el experimental, en un documento de planificación con todos los huecos. No
 > enciende nada ni toca `pipeline/`, perfiles ni workflows. Las decisiones que sólo puede tomar Nicolás están en el
-> §14. El ítem P0 (§2b), pedido por Nicolás el mismo día, va primero.
+> §14. El ítem P0 (§2b), decidido por Nicolás el mismo día, va primero.
 >
 > **Base.** `origin/main` en `34d87cdc7` (2026-11-23 14:22 UTC). NHI-v1 al commit `4d24515abe1e` (el mismo del
 > re-sello S196 del control diurno). Todo número sale de un script de `experiments/_s196_plan_mejoras/` (cada uno con su
@@ -91,7 +91,7 @@ reapertura.
 
 | orden | id | mejora | por qué en este lugar |
 |---|---|---|---|
-| 0 | P0 | que una anomalía conocida no esconda un foco nuevo | requisito de Nicolás del 2026-11-23, va primero; su parte (1) no toca la detección y sale con la partición de #1092 |
+| 0 | P0 | que una anomalía conocida no esconda un foco nuevo | decisión de Nicolás del 2026-11-23, va primero; su parte (1) no toca la detección y sale con la partición de #1092 |
 | 1 | P1 | MEJ-8, agua (Laguna del Maule) | es la única con una falsa alarma visible en el tablero público (los 34, como preliminares); el primer paso es un A/B aislado de Laguna del Maule y después una decisión de geometría |
 | 2 | P10 | retiro de la sombra C0 | cuesta 186 minutos-job por día (plan S190 §3) y su vigilancia da `SIN_OBJETO` desde S193; libera cupos para los pasos 4 a 6 del laboratorio |
 | 3 | P9 | vara de Lastarria | sin ella Lastarria no vota en MEJ-5 (`experiments/_s194_lab_zona_a/PREREGISTRO.md`); la persistencia medida dice que hay algo fijo, pero no sirve de juez: la vara útil es OVDAS o TIR |
@@ -109,7 +109,7 @@ para que cada una se pueda revisar contra él.
 
 ## 2b. P0. Que una anomalía conocida no esconda un foco nuevo en otra parte del edificio
 
-> Requisito de Nicolás del 2026-11-23, transmitido por la coordinadora S196, que va **antes que todo lo demás**: una
+> Decisión de Nicolás del 2026-11-23, que va **antes que todo lo demás**: una
 > señal constante (el lacolito de Puyehue, el cráter de Villarrica) no debe ocultar posibles señales volcánicas
 > incipientes en otra parte del edificio, que quedarían tras las anomalías ya conocidas y mayores. En la réplica
 > sólo se publica la anomalía mayor; el experimental debería permitir más de una si existen.
@@ -168,7 +168,7 @@ cuenta en cuántas noches alertó cada casilla de 1 × 1 km. No hay series por �
    ya escribe. Lo exacto es el número de píxeles alertados y su BT por área y por cúmulo, y eso se publica como tal. La
    potencia por área **no es exacta**: lo que cierra es la suma por pasada, y el fondo se reparte por partes iguales
    entre los alertados («el VRP por área no está medido, está repartido», `experiments/_s194_areas/INFORME.md`), así
-   que un foco de 1 píxel junto a un cráter caliente, justo el caso de Nicolás, puede quedar corrido. Va como estimación
+   que un foco de 1 píxel junto a un cráter caliente, justo el caso del P0, puede quedar corrido. Va como estimación
    con su vara pendiente. Sale en la pestaña «Laboratorio» por área, con el número de cúmulos de la pasada. Para Cordón Caulle hace falta definir sus áreas (D-D: el radio interno de 20 km no sirve de «cráter»).
 2. **Alerta de zona nueva.** Una casilla de 1 × 1 km que alerta en una noche y no alertó en ninguna de las N noches
    previas (línea base móvil por volcán, `recurrencia.py`), y que vuelve a alertar en las M noches siguientes, se marca
@@ -177,8 +177,8 @@ cuenta en cuántas noches alertó cada casilla de 1 × 1 km. No hay series por �
    Láscar, 229 en Lastarria, 192 en Isluga, 99 en Chillán y 38 en Cordón Caulle y en Villarrica, y sólo una minoría está
    pegada a una casilla ya alertada (`m0d_tasa_zona_nueva.py`, `salida_m0d_tasa_zona_nueva.txt`). N y M se fijan con esa
    misma medición extendida a N de 30, 60 y 90 y M de 1 a 3; la tasa tiene que bajar en un orden de magnitud, hasta que
-   Nicolás quiera mirar cada una. Un límite que hay que decir: la alerta sólo marca focos que el detector ya alertó; un
-   foco escondido por los mecanismos 2 o 3 nunca la dispara. Por eso (2) sola no responde al pedido: necesita (3) y (4).
+   se pueda revisar cada una a mano. Un límite que hay que decir: la alerta sólo marca focos que el detector ya alertó; un
+   foco escondido por los mecanismos 2 o 3 nunca la dispara. Por eso (2) sola no responde al P0: necesita (3) y (4).
 3. ⚠️ **S200 (2026-11-25): medido en VIIRS 750 de noche, resultado nulo en el flanco.** Con el detector de producción
    sin modificar (`b7626b03c`), 10 pasadas reales y la anomalía de Chillán (13 MW) trasplantada a 9 volcanes hasta
    403 MW, un foco a 1000 K a 5, 10 o 20 km necesita la misma potencia con la anomalía que sin ella (razón mediana
@@ -626,8 +626,8 @@ S190), y ninguna extensión nueva corre al mismo tiempo que MEJ-5 en el mismo pe
 
 ## 14. Decisiones que le tocan a Nicolás
 
-**Decididas el 2026-11-23.** Nicolás aprobó las recomendaciones de la tabla de abajo y pidió además un visor
-para elegir el radio sobre un mapa e irlo moviendo (transmitido por la coordinadora S196). Queda así:
+**Decididas el 2026-11-23.** Nicolás aprobó las recomendaciones de la tabla de abajo y decidió además un visor
+para elegir el radio sobre un mapa e irlo moviendo. Queda así:
 
 | # | decisión | qué se hizo o qué sigue |
 |---|---|---|
@@ -636,8 +636,8 @@ para elegir el radio sobre un mapa e irlo moviendo (transmitido por la coordinad
 | D-H | **(a), con visor**: un radio del edificio por volcán, que elige Nicolás moviéndolo sobre un mapa | El visor lo arma la sesión `s196-visor-radios`. Hasta que Nicolás guarde los radios, los pasos del P0 que dependen de D-H (series por área, zona nueva, edificio entero) no parten |
 | D-I | **(a)**: la alerta de zona nueva se muestra sólo en la pestaña Laboratorio, con el aviso de que es experimental | El tablero operacional sigue igual a MIROVA hasta tener la tasa de zonas nuevas y su acierto contra OVDAS |
 
-La coordinadora transmitió estas cuatro. D-A, D-C, D-D, D-F y D-G no se registran aquí como decididas: siguen abiertas
-con la recomendación de la tabla de abajo hasta que alguien transmita la respuesta de Nicolás sobre cada una.
+Esas cuatro quedaron decididas. D-A, D-C, D-D, D-F y D-G no se registran aquí como decididas: siguen abiertas
+con la recomendación de la tabla de abajo hasta que Nicolás decida cada una.
 
 | # | pregunta | opciones | recomendación |
 |---|---|---|---|

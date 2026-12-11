@@ -1,6 +1,6 @@
 # Bibliografía de la capa SWIR diurna (S216, 2026-12-09)
 
-Pedido de Nicolás del 2026-12-09: sumar a la plataforma la capa SWIR de día (20 a 30 m, Sentinel-2 y Landsat 8/9) en
+Decisión de Nicolás del 2026-12-09: sumar a la plataforma la capa SWIR de día (20 a 30 m, Sentinel-2 y Landsat 8/9) en
 dos pisos. El **piso A** replica la capa OLI/MSI de MIROVA; el **piso B** es experimental y aplica el método de
 VOLCANOMS. Código en `swir/` (fuera de `pipeline/`), página `frontend/swir.html`.
 

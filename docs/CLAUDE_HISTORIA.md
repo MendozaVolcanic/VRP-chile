@@ -559,7 +559,7 @@ para cross-linking con conceptos volcanológicos pero NO contiene los PDFs.
   main` refleja origin/main. Si hay desfase grande: crear worktree limpio
   sobre `origin/main` para la sesión (`git worktree add ../proyecto-sNN
   origin/main`) y dejar el local viejo como red de seguridad.
-- **A26. Calidad sobre tokens** (feedback Nicolás S70-2 cierre):
+- **A26. Calidad sobre tokens** (S70-2 cierre):
   **gastar los tokens que sean necesarios para hacer buen trabajo**. NO
   optimizar costo si compromete calidad. Las herramientas se usan cuando
   aportan valor, no se recortan por presupuesto:
@@ -573,7 +573,7 @@ para cross-linking con conceptos volcanológicos pero NO contiene los PDFs.
   - **Brainstorming + design docs** antes de adopciones metodológicas:
     paso ineludible. Aunque tome 30 min y muchos tokens, evita refactors
     posteriores que cuestan 10×.
-  - **Auditoría integral** cuando Nicolás lo pide: despachar 5-7 agentes
+  - **Auditoría integral** cuando se encarga: despachar 5-7 agentes
     en paralelo cubriendo todos los ejes (misión, código, docs, git,
     ground truth) es la forma correcta. No recortar a 2 agentes por
     economía.
@@ -641,8 +641,8 @@ para cross-linking con conceptos volcanológicos pero NO contiene los PDFs.
   del usuario si tiene dudas. Recovery: `git checkout <tag> -- path/` o
   navegar el tag en GitHub.com UI. Costo: 1 comando. Beneficio: recovery 100 %
   si dudas surgen después. **Anti-pattern S73**: casi lanzo subagente para
-  `git rm` masivo data/_*/ sin pensar bien beyond-MIROVA value — Nicolás me
-  paró. La regla nació de ahí.
+  `git rm` masivo data/_*/ sin pensar bien beyond-MIROVA value; se detuvo
+  a tiempo. La regla nació de ahí.
 
 - **A39. Claude es responsable de mergear PRs cuando CI/review OK** (S73): NO
   esperar a Nicolás. Verificación pre-merge obligatoria:
@@ -720,7 +720,7 @@ para cross-linking con conceptos volcanológicos pero NO contiene los PDFs.
   Cleanup post-merge con `git worktree remove`.
 
 - **A45. Tag defensivo + confirmación explícita son OBLIGATORIOS antes de
-  modificar pipeline NRT operacional** (S75 lección aplicada por Nicolás):
+  modificar pipeline NRT operacional** (lección de S75):
   refuerzo de A38+A39 cuando el target es `pipeline/process_modis.py`,
   `pipeline/process_viirs.py`, `pipeline/process_viirs_mod.py`,
   `pipeline/store.py` o cualquier `pipeline/profiles/mirova_equivalent.yaml`.
@@ -731,7 +731,7 @@ para cross-linking con conceptos volcanológicos pero NO contiene los PDFs.
      estén verdes y el plan parezca seguro.
   Razón: NRT cron corre 12 veces/día sobre 11+ volcanes. Un bug que pasa
   tests pero rompe semántica VRP se replica a 132+ records antes de
-  detectarlo. Lección concreta S75: justo antes de empezar A2, Nicolás pidió respaldar
+  detectarlo. Lección concreta S75: justo antes de empezar A2, Nicolás decidió respaldar
   la configuración actual, lo más conservador;
   ese era el sanity check correcto, y por eso
   hoy existe el tag `pre-s75-vrptir-a2-integration` que respalda PR #158.
@@ -900,7 +900,7 @@ para cross-linking con conceptos volcanológicos pero NO contiene los PDFs.
   una auditoría de número-vs-número; solo aparece comparando ubicaciones.
 
 - **A62. AUDIT-ADVERSARIAL: la insistencia del experto de dominio es señal, no
-  ruido** (S97, pedido de Nicolás). Al
+  ruido** (S97). Al
   concluir "estamos bien", y MÁS aún cuando el geólogo que conoce el volcán
   disiente, **asumir que hay un error y refutarlo con datos** antes de reafirmar.
   No defender la propia conclusión. S97: estuve sobreconfiado, me contradije
@@ -975,7 +975,7 @@ para cross-linking con conceptos volcanológicos pero NO contiene los PDFs.
   `docs/MIROVA_DIVERGENCES.md` S103 + `docs/S103_VIIRS_NADIR_PROMOTE_RESULTS.md`.
 
 - **A68. "Sobre-detección" reportada por el experto: separar display de over-detección real
-  ANTES de tocar pipeline** (S103, re-auditoría PCC/Villarrica pedida por Nicolás). Cuando
+  ANTES de tocar pipeline** (S103, re-auditoría PCC/Villarrica). Cuando
   el experto señala exceso de detecciones en el mapa (A62 = señal), el cruce de 4 ejes (display, espacial
   A61, cruce-MIROVA, código) reveló: (1) los **núcleos son calor real** (t_max−t_bg +10K, 0%
   más fríos que el fondo — REFUTÉ el claim de un subagente de "70% píxel frío"; miró el footprint
@@ -1060,7 +1060,7 @@ para cross-linking con conceptos volcanológicos pero NO contiene los PDFs.
   - **How to apply**: antes de proponer un fix de display, clasificar el dato
     (artefacto vs cat-b real, marco A54/A68). Si es artefacto → atacar la raíz en el
     pipeline. Si es real → display ok. El error S104 (proponer ocultar el MODIS difuso
-    en display cuando es artefacto que no deberíamos generar) lo atrapó Nicolás. Nota:
+    en display cuando es artefacto que no deberíamos generar) fue detectado a tiempo. Nota:
     los display-suppression previos de artefactos (ej. cirrus S90) son candidatos a
     migrar a fix de algoritmo cuando se reabra ese frente.
 
@@ -1611,7 +1611,7 @@ para cross-linking con conceptos volcanológicos pero NO contiene los PDFs.
     Instrumento: `experiments/_s147_residual/estructura_del_residual.py`.
 
 - **A115. Si un criterio necesita un umbral, se le pregunta a la referencia antes de inventarlo: el
-  objetivo del proyecto ordena la decisión** (S147, error propio que corrigió Nicolás; regla general).
+  objetivo del proyecto ordena la decisión** (S147, error propio corregido; regla general).
   Agregué al evaluador un criterio de posición del cúmulo (C7) con un umbral inventado, cero cúmulos
   movidos más de 500 m, y se lo llevé a Nicolás como una decisión de gusto (cuánto movimiento
   tolerar). Tenía la referencia de MIROVA congelada en el mismo directorio. Medido contra ella, el
@@ -2174,7 +2174,7 @@ local (`find documentacion/ -iname "*<topic>*"`), síntesis, PDF, y sólo entonc
   `inner_radius_km` sólo clasifica. (S186)
 
 - **Regla de posición «radiante» (decisión de Nicolás del 2026-11-15 en S186, respuesta a
-  §b.3 del bloque S186; transmitida por la coordinadora S186):** la
+  §b.3 del bloque S186):** la
   posición del record de la vía es el centroide del cúmulo 8-conexo que contiene a la alertada de mayor radiancia MIR,
   aunque haya otra alertada más débil en el cráter; `distance_class` y la publicación en el tablero salen de ahí. El
   VRP no depende de la regla (suma de todos los alertados, D32). Clase igual a la de MIROVA en 98,7 % de 2.037
@@ -2250,7 +2250,7 @@ docs/CLAUDE_HISTORIA.md, inicio de «Reglas operacionales S14».
 
 - **A25.** `git fetch origin --prune` al inicio; `git log main` local no refleja `origin/main`. (historia: A25)
 
-- **A26.** Calidad sobre tokens (Nicolás S70-2): subagentes, skills y verificación sin recortar; evitar re-lecturas, polling y salidas gigantes. (historia: A26)
+- **A26.** Calidad sobre tokens (S70-2): subagentes, skills y verificación sin recortar; evitar re-lecturas, polling y salidas gigantes. (historia: A26)
 
 - **A35.** Valores numéricos de notas Vault `ai_generated` se cotejan contra el PDF (UserGuide > Coppola 2025 > papers históricos > Vault). (historia: A35)
 

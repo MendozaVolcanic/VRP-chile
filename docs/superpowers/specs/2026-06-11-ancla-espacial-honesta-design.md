@@ -1,8 +1,8 @@
 # Diseño S106 — Ancla espacial honesta (unifica D11-posición + bug final_hotspot + gate frontend)
 
 **Estado**: DISEÑO — pendiente OK Nicolás (A45) para implementación flag-OFF + A/B.
-**Origen**: refutación del fondo-local-NTI (design 2026-06-10 §15-16) + pedido de
-Nicolás (revisar si nos alejamos de MIROVA) + auditoría papers/código/CSV S106.
+**Origen**: refutación del fondo-local-NTI (design 2026-06-10 §15-16) + revisión de
+si nos alejamos de MIROVA + auditoría papers/código/CSV S106.
 **Principio rector (decisión de Nicolás)**: probar todo lo que sea necesario; algoritmo sobre
 display (A72); 1 algoritmo uniforme, no per-volcán.
 
@@ -57,7 +57,7 @@ VIIRS375, 5 vols).
 5. **Llaima**: contextuales dominados por entorno del lago Conguillío (N/NE, cat-c
    conocido S58/S105); los test1-src heredan el sesgo N (2297 m). El vent nominal es
    correcto (S105 §3).
-6. **Estratificación por sensor verificada** (pedido Nicolás): CSV MIROVA tiene
+6. **Estratificación por sensor verificada**: CSV MIROVA tiene
    Sensor ∈ {MODIS, VIIRS, VIIRS375}; todo el análisis de noches ALERTA acá usa
    VIIRS375-vs-VIIRS375 (`audit_sensor_strat.py`).
 

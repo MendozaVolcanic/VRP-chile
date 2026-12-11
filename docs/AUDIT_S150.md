@@ -27,8 +27,8 @@ reposo.
 ## 1. Familia 1: el aviso no llega a una persona
 
 **Lo que pasó** (A-1, A-2, A-3, D-02, verificados):
-- El issue #752 avisó del vencimiento del token el 2026-09-23, diez días antes. El vencimiento también se te
-  dijo por chat en las sesiones 144 a 149 ("renovarlo esta semana"). Los issues #754 y #756 avisaron del
+- El issue #752 avisó del vencimiento del token el 2026-09-23, diez días antes. El vencimiento también se avisó
+  en las sesiones 144 a 149. Los issues #754 y #756 avisaron del
   apagón a las 14 y 33 h. **Pero el repo tiene 0 suscriptores**, ningún issue tiene asignado y ningún
   workflow avisa fuera de GitHub. Si te llegaron los correos de "Run failed" queda SIN VERIFICAR.
 - El monitor (`nrt-monitor.yml`) **cerró #754 como "recuperado" el 2026-10-07 06:19 con el sistema caído**:

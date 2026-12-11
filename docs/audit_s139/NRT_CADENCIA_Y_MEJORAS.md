@@ -364,8 +364,8 @@ Ninguna se implementa acá. Las tres primeras son las que Nicolás debería deci
   se borra con el runner desde el 2026-08-25 (H5). No es una optimización de costo: la
   duración del job es la mitad del retraso que el operador ve.
 - **Efecto esperado** Job de unos 15 a 25 minutos en vez de 27 a 49.
-- **Riesgo** Bajo. Ninguna vista del frontend lee `data/experimental`. Antes de tocar hay
-  que preguntarle a Nicolás si la serie experimental le interesa, porque la decisión entre
+- **Riesgo** Bajo. Ninguna vista del frontend lee `data/experimental`. Antes de tocar,
+  Nicolás decide si la serie experimental se mantiene, porque la decisión entre
   "sacarlo" y "arreglar la ruta" es suya, no técnica.
 - **Cómo verificar** Correr una vez por dispatch con el cambio, comparar duración de job
   contra el run 34802878455, y confirmar con `analiza_cobertura.py` que las pasadas por día

@@ -1,6 +1,6 @@
 # Acta de cierre de la auditoría externa con Codex (rondas 2 y 3)
 
-Aprobada por Nicolás Mendoza el 2026-11-24 a las ~18:20 UTC («Sí, apruebo el acta»). Llevada al repo en S199.
+Aprobada por Nicolás Mendoza el 2026-11-24 a las ~18:20 UTC. Llevada al repo en S199.
 
 ## Por qué existe este documento
 
@@ -42,7 +42,7 @@ Chillán (2026-11-22 20:40 UTC, 6,07 MW) sí se publica.
 | F7-318 (D-9 sólo en una lectura) | El conteo de falsas alarmas débiles depende de cómo se lea la regla; las protegidas no cambian | **Corregida** en el banco (#1115) y extendida a la auditoría semanal, la comparación vía/K y la clasificación de la referencia (#1116) | Sesión del loop |
 | F8-107 y F3-102 (escena sin ángulo solar) | Si falta el ángulo del sol, la escena se trata como de día con brillo solar y queda en 0 | [2026-12-08, S215: CERRADO en #1122 (97527dd8a): la escena sin ángulo queda no medida, con motivo «angulo_ausente»; prueba `tests/test_via_angulo_ausente_s199.py`] **Aceptar con marca**: hoy 0 records en ese caso; marcar «sin ángulo» como escena no medida cuando aparezca (toca la vía: A45) | Nicolás decide; la sesión prepara el PR |
 | F1V-115 (garantía histórica de saturación sin cierre documental) | Que descartar píxeles saturados no pierde alertas está afirmado sin prueba citable | **Aceptar como límite declarado** en la ficha y medirlo cuando haya L1B saturados | Nicolás |
-| R3F3-104 y C2-V201 (23 escenas históricas sin marca «no medido») | 23 noches viejas se ven tranquilas aunque el cráter no se pudo mirar; ninguna es protegida | **Declarar** en la ficha y en D36; reprocesar sólo si Nicolás lo pide (A45) | Nicolás |
+| R3F3-104 y C2-V201 (23 escenas históricas sin marca «no medido») | 23 noches viejas se ven tranquilas aunque el cráter no se pudo mirar; ninguna es protegida | **Declarar** en la ficha y en D36; reprocesar sólo si Nicolás lo decide (A45) | Nicolás |
 | Tres protegidas sin record (corpus) | Tres alertas de MIROVA de las que no tenemos pasada (dos de Láscar 2026-03-11) | **Aceptar** como hueco de gránulos ya documentado; revisar si el barrido de huecos las recupera | Sesión del loop |
 | Fondo perdido sólo en parte en MODIS (resto del grupo del fondo nulo) | Si una parte del fondo no se puede estimar, la potencia puede inflarse sin aviso; hoy 0 casos | **Aceptar** mientras siga en 0; vigilar con la marca que ya existe | Sesión del loop |
 

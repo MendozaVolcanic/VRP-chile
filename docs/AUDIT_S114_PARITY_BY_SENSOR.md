@@ -75,7 +75,7 @@ Láscar tiene foco crateriano crónico REAL (volcán muy activo, fumarólico per
 de altura — NO nevado, NO A69 topográfico). El ladrón concentrado contrasta con los nevados
 (FH disperso = A69 difuso).
 
-**⚠️ Extender el exclude_zone Salar NO es el camino (corrección S114, sanity check Nicolás).**
+**⚠️ Extender el exclude_zone Salar NO es el camino (corrección S114, sanity check).**
 `exclude_zones` está en la lista de parches que MISSION.md prohíbe expandir ("remediación de
 drift, no causa raíz"). **MIROVA no excluye el Salar — simplemente no lo detecta** (NTI plano
 ~−0.91 = no incandescencia; su inmunidad es intrínseca al método NTI, no una máscara).

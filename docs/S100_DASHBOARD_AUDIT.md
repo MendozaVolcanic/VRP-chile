@@ -106,7 +106,7 @@ vistas — `diario.html:251` y `mosaico.html:258` a `true` (idealmente vía un h
 `persistedFlag` compartido con la misma key para que el toggle sea global). Bajo
 riesgo, display-only.
 
-## 🔴 Hallazgo 4 (S100, aviso de Nicolás: MODIS en Chaitén) — MODIS artefacto sistémico no cubierto
+## 🔴 Hallazgo 4 (S100, MODIS en Chaitén) — MODIS artefacto sistémico no cubierto
 
 Barrido de records MODIS recientes en los 11 Tier A (`_diag` ad-hoc) revela que el
 problema MODIS es MUCHO más grande que #1:
@@ -138,7 +138,7 @@ problema MODIS es MUCHO más grande que #1:
 
 **Alcance honesto de la auditoría**: la coherencia entre vistas (hallazgos 1-3) cubrió
 los 11. La VALIDEZ registro-a-registro (¿real o artefacto?) NO se había hecho; este
-barrido (disparado por el aviso de Nicolás) la inicia y muestra que el frente
+barrido (disparado por el caso de Chaitén) la inicia y muestra que el frente
 MODIS es grande. NO se arregló nada aquí — entra al frente MODIS (brainstorming + A45).
 
 **Pendiente frente MODIS (ampliado)**: (a) `distance_class` derivar del cluster (#1);

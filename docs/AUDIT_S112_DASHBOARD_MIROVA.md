@@ -1,6 +1,6 @@
 # AUDIT S112 — Dashboard + datos vs MIROVA (paridad, PCC, integridad, datos extraños)
 
-**Pedido por Nicolás (2026-06-17). Workflow 5 agentes (wf_e78ded8e). Probes reproducibles en
+**Fecha: 2026-06-17. Workflow 5 agentes (wf_e78ded8e). Probes reproducibles en
 `experiments/_s112_audit/`** (parity_by_vol_sensor.py + parity_result.json, pcc_deepdive.py/
 pcc_final.py, probe_weird_records.py + weird_records_result.json).
 
@@ -15,7 +15,7 @@ pcc_final.py, probe_weird_records.py + weird_records_result.json).
   2.2×). Sobre-detección RUTINA 91-98% = campo difuso A69 (frente abierto, A72 raíz no display).
 - Lascar = mejor cobertura multi-sensor (V375 100%/0.55×, V750 93.9%/0.64×, MODIS 93.8%/2.2×).
 
-## Caso PCC (pista de Nicolás) — RESUELTO: artefacto cirrus path-D, no el lacolito
+## Caso PCC (RESUELTO): artefacto cirrus path-D, no el lacolito
 - Señal MIROVA real PCC: SOLO VIIRS, 7.28-8.55 km del centro (lacolito Cordón Caulle ~7.7km NO),
   0.02-1.22 MW, 0 MODIS publicado. La conservamos (recall 100%, ratio ~1×).
 - Las "raras lejanas": **56 detecciones >10 km, dispersas omnidireccional** (mediana 16.6 km

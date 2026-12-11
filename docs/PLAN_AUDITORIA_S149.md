@@ -1,8 +1,8 @@
 # Plan de la auditoría S149: qué falta para cumplir el objetivo, y qué sabíamos y habíamos perdido
 
-> Pedida por Nicolás el 2026-09-21. Vinculante antes de lanzar auditores: `../../GUIA_MAESTRA_AUDITORIAS.md`
+> Encargada el 2026-09-21. Vinculante antes de lanzar auditores: `../../GUIA_MAESTRA_AUDITORIAS.md`
 > (preámbulo entero, cobertura primero, verificador con contexto limpio, las dos preguntas del
-> instrumento) y `docs/_prompts/PREAMBULO-AUDITOR.md`. Escala acordada con Nicolás (regla S120): completa,
+> instrumento) y `docs/_prompts/PREAMBULO-AUDITOR.md`. Escala aprobada por Nicolás (regla S120): completa,
 > siete auditores más verificadores.
 
 ## Por qué ahora
@@ -33,7 +33,7 @@ existen en el repo o en la memoria, que no están donde se leen primero, y que c
 
 | frente | pregunta | entregable |
 |---|---|---|
-| **A. Reglas del dueño** | Censo de TODA directiva de Nicolás (memoria `feedback_*`, archivos de memoria, los tres `CLAUDE.md`, `docs/MISSION.md`, bloques de arranque, `META_RULES`). Para cada una: alcance exacto, dónde está resumida, y si el resumen perdió alcance o la contradice otro texto. Y cuáles violan hoy los pre-registros, criterios y planes vigentes | `FRENTE_A_REGLAS_DEL_DUENO.md` |
+| **A. Reglas del dueño** | Censo de TODA decisión de Nicolás (memoria `feedback_*`, archivos de memoria, los tres `CLAUDE.md`, `docs/MISSION.md`, bloques de arranque, `META_RULES`). Para cada una: alcance exacto, dónde está resumida, y si el resumen perdió alcance o la contradice otro texto. Y cuáles violan hoy los pre-registros, criterios y planes vigentes | `FRENTE_A_REGLAS_DEL_DUENO.md` |
 | **B. Bases de datos y sus límites** | Todo lo medido sobre la validez de las referencias (CSV del scraper, OCR, OSF, TIF, KML, serie propia con sus huecos): qué sirve desde cuándo y para qué. Y qué instrumentos vigentes lo ignoran | `FRENTE_B_BASES_Y_LIMITES.md` |
 | **C. Brechas medidas, por sensor** | Dónde está hoy la réplica contra MIROVA en los tres errores (publicar de más, perder alertas por tramo de magnitud, magnitud pareada), por sensor y por volcán, con el dato de hoy. Incluye la brecha de VIIRS 750 y las 0 de 11 de MODIS en Láscar. Y la variabilidad de MIROVA contra sí misma, para proponer metas | `FRENTE_C_BRECHAS_Y_METAS.md` |
 | **D. Veredictos viejos bajo lo que hoy sabemos** | Todo "NO ADOPTAR", "cerrado" o "sin beneficio" de S124 a S148: cuáles se decidieron con un criterio hoy caído (corte de 0,5 MW, C7, C8, saturación por el Test 1, ventana que cruza #535, referencia en tramo defectuoso, flag que no llegaba a sus consumidores) | `FRENTE_D_VEREDICTOS_VIEJOS.md` |

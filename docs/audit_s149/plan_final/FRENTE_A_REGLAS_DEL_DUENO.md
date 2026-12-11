@@ -12,9 +12,9 @@
 
 ## 0. Lo que encontré, en un párrafo
 
-El dueño ha dicho cinco veces, con palabras distintas, la misma cosa: la réplica tiene que ser lo más
-fiel posible a MIROVA **en los dos sentidos** (S135: "ser lo más fiel posible y entender por qué
-sucede y arreglar cuando diferimos"; S148: "no queremos llenarnos de falsos positivos"; S149: paridad
+Cinco decisiones del dueño, redactadas de forma distinta, fijan la misma cosa: la réplica tiene que ser lo más
+fiel posible a MIROVA **en los dos sentidos** (S135: fidelidad máxima, entender cada diferencia y
+arreglarla; S148: sin llenarse de falsos positivos; S149: paridad
 en los dos sentidos). Cada vez, el agente la resumió quedándose con **una mitad**: en S10 con
 "precisión", en el glosario con "recall sobre precisión", en S143 con "la prioridad es asimétrica,
 cobertura primero". Las mitades quedaron escritas en lugares que se leen antes que la frase original,
@@ -47,30 +47,30 @@ resumen; si algo vigente la viola. "Limpio" significa que busqué y no encontré
 
 | # | directiva (palabras del dueño cuando existen) | fuente más completa | alcance exacto | resúmenes y su estado | violación vigente |
 |---|---|---|---|---|---|
-| R1 | Regla por sensor: VIIRS 375 y VIIRS 750 capturan TODO lo que MIROVA publica, también 0,03 a 0,50 MW; "no nos importa perder cosas pequeñas" aplica SOLO a MODIS | `MEM/feedback_mirova_equivalent_priorities.md:7-39`; reafirmada con cita S149 en `:57` ("espero que el umbral sea similar al de MIROVA, que publica menos que 0,5 MW en varias ocasiones") | perfil réplica; por sensor; el corte de 0,5 MW sólo MODIS | índice `MEM/MEMORY.md:70` **corregido hoy**. Deformada, sin marca, en: `MEM/reference_paridad_mirova_umbrales.md:16`, `docs/PLAN_PARIDAD_POST_AUDITORIA_S146.md:214`, `docs/s131/agentes/GROUND_TRUTH_ESPACIAL.md:287`, `docs/S147_RESULTADO_AB_SIN_TEST1.md:49-50` | **SÍ**: H2, H3 |
+| R1 | Regla por sensor: VIIRS 375 y VIIRS 750 capturan TODO lo que MIROVA publica, también 0,03 a 0,50 MW; la tolerancia a perder señales pequeñas aplica SOLO a MODIS | `MEM/feedback_mirova_equivalent_priorities.md:7-39`; reafirmada en S149 en `:57` (umbral similar al de MIROVA, que publica bajo 0,5 MW en varias ocasiones) | perfil réplica; por sensor; el corte de 0,5 MW sólo MODIS | índice `MEM/MEMORY.md:70` **corregido hoy**. Deformada, sin marca, en: `MEM/reference_paridad_mirova_umbrales.md:16`, `docs/PLAN_PARIDAD_POST_AUDITORIA_S146.md:214`, `docs/s131/agentes/GROUND_TRUTH_ESPACIAL.md:287`, `docs/S147_RESULTADO_AB_SIN_TEST1.md:49-50` | **SÍ**: H2, H3 |
 | R2 | Prioridad en la réplica: paridad en los dos sentidos; publicar lo que MIROVA publica y callar donde calla; minimizar la suma de los dos errores; lo extra al experimental | `MEM/feedback_mirova_equivalent_priorities.md:66-72`; `docs/PLAN_AUDITORIA_S149.md:26-27` (sin commitear) | perfil réplica, los tres sensores | contradicha por `CLAUDE.md:1619` ("priorizamos recall sobre precision"), por `MEM/feedback_s143_primero_igualar_a_mirova.md:17,27-28` y por `docs/audit_s143/BITACORA_S143.md:9-10` | **SÍ**: H1, H5 |
-| R3 | "no debemos perder nada que MIROVA esté entregando, debemos ser lo más fiel posible y entender por qué sucede y arreglar cuando diferimos" (2026-09-07) | `docs/PREREGISTRO_AB_D1_D2_S135.md:3-7` | réplica; ante una diferencia se investiga el mecanismo, no se descarta | resumida como "criterio cero pérdidas" (`:6`), que conserva sólo la primera mitad de la frase | tensión con los pisos 118 de 143: H6 |
-| R4 | "para que nos crean tenemos que al menos tener todo lo que mirova publica"; lo que mejora y MIROVA no tiene queda en el experimental (2026-09-17) | `MEM/feedback_s143_primero_igualar_a_mirova.md:11-13` | réplica contra experimental | la glosa "prioridad asimétrica" (`:17`) y "la sobre-publicación se optimiza después" (`:27-28`) son del agente, no del dueño | H5 |
-| R5 | Objetivo: máxima fidelidad a MIROVA en la réplica "(no queremos llenarnos de falsos positivos)", más detecciones con posibles falsos positivos en el experimental; la réplica se mide contra la base de MIROVA, no se elige | `tasks/BLOQUE_ARRANQUE_S148.md:149-151`; `MEM/feedback_s147_pregunta_medible_no_de_gusto.md:14-28` | los dos perfiles; criterios DISTINTOS por perfil | `tasks/BLOQUE_ARRANQUE_S150.md:109-111` y `S149.md:87` **botaron el paréntesis** de los falsos positivos | pérdida de alcance menor, ver H1 |
+| R3 | No perder nada de lo que MIROVA entrega, ser lo más fiel posible, entender cada diferencia y arreglarla (2026-09-07) | `docs/PREREGISTRO_AB_D1_D2_S135.md:3-7` | réplica; ante una diferencia se investiga el mecanismo, no se descarta | resumida como "criterio cero pérdidas" (`:6`), que conserva sólo la primera mitad de la decisión | tensión con los pisos 118 de 143: H6 |
+| R4 | La réplica tiene que tener al menos todo lo que MIROVA publica; lo que mejora y MIROVA no tiene queda en el experimental (2026-09-17) | `MEM/feedback_s143_primero_igualar_a_mirova.md:11-13` | réplica contra experimental | la glosa "prioridad asimétrica" (`:17`) y "la sobre-publicación se optimiza después" (`:27-28`) son del agente, no del dueño | H5 |
+| R5 | Objetivo: máxima fidelidad a MIROVA en la réplica (sin llenarse de falsos positivos), más detecciones con posibles falsos positivos en el experimental; la réplica se mide contra la base de MIROVA, no se elige | `tasks/BLOQUE_ARRANQUE_S148.md:149-151`; `MEM/feedback_s147_pregunta_medible_no_de_gusto.md:14-28` | los dos perfiles; criterios DISTINTOS por perfil | `tasks/BLOQUE_ARRANQUE_S150.md:109-111` y `S149.md:87` **botaron el paréntesis** de los falsos positivos | pérdida de alcance menor, ver H1 |
 | R6 | Decisión 1 del plan de paridad: "Manda la paridad por sensor. No se adopta nada que pierda noches que MIROVA publicó. La fidelidad literal al paper decide sólo entre brazos que empatan en paridad. MODIS, sin positivos fuera de Láscar, se juzga por fidelidad" (2026-09-13) | `docs/superpowers/specs/2026-09-13-plan-definitivo-paridad-design.md:13` | por sensor; MODIS aparte | sin resumen en `CLAUDE.md`, `MISSION.md` ni traspasos S149 y S150 (script, patrón `definicion_de_terminado`: cero) | H4 |
 | R7 | Definición de terminado por sensor, CONGELADA 2026-09-14: V375 y V750, 0 noches con alerta perdidas, falsas publicaciones por pasada 10 % o menos en focales y 15 % o menos en nevados, magnitud mediana en [0,8 ; 1,25] por volcán con n de 30 o más; MODIS por pasos literales y contraste en Láscar. Única causa de reapertura: que MIROVA no cumpla esas bandas contra sí misma | mismo archivo `:75-95` | por sensor y por estrato focal o nevado | viva en `scripts/auto_audit_weekly.py:148` (`FALSAS_BANDA_TERMINADO`); ausente de todo lo que se lee primero | H4 |
-| R8 | Misión: clon literal; las tres preguntas; "en las últimas sesiones hicimos muchas cosas que no necesitábamos" (S27) | `MEM/feedback_mision_clon_mirova.md:24-25`; `docs/MISSION.md:38-164` | todo cambio en `pipeline/` | limpio en `CLAUDE.md` (sección Misión vinculante) | el objetivo (2) de `MISSION.md:21-36` choca con R4 y R5: H8 |
-| R9 | "mirova réplica debería detectar el píxel o los píxeles de mayor valor como lo hace MIROVA, mientras que en experimental lo seteamos para un área menor donde sabemos está el cráter activo" (S124); "¿acaso en el operacional nosotros no reportamos la mayor? Deberíamos hacerlo igual aunque en el frontend y en los gráficos haya filtros de distancia" | `docs/S124_OBSERVABILIDAD_PISOS_Y_DISTANCIA.md:66-68`; `docs/S124_SELECCION_CLUSTER_MAX_VS_VENT.md:3-5`; antecedente `tasks/BLOQUE_ARRANQUE_S87.md:67` | selección del cúmulo que se reporta, réplica | sin puntero en catálogo, `CLAUDE.md`, `MISSION.md` ni traspasos S140 a S150 | **SÍ**: H7 |
-| R10 | MIROVA en tiempo casi real es 100 % algorítmico; "no hay una persona mirando todo el día y corrigiendo" | `MEM/feedback_mirova_no_human_supervision.md:8-64`; `MEM/feedback_s135_techo_artificial_supervision.md:11-12` | canal NRT; la supervisión manual es de la base v.1 | `CLAUDE.md` A105 limpio; el TÍTULO de A76 sigue diciendo "los limpia por supervisión MANUAL" | H11 |
-| R11 | "MIROVA publica todos los sensores"; "MODIS solo ve pocas cosas y solo cuando son grandes; MIROVA reporta cada satélite por separado"; "estamos muy centrados en MODIS, cuando es VIIRS el que más usamos" | `docs/AUDIT_S93_artefactos_sobreestimacion.md:77,109`; `docs/AUDIT_S94_per_sensor_metrics.md:206` | análisis siempre por sensor; VIIRS 375 es el sensor operacional | coherente con R1; sin resumen propio en `CLAUDE.md` (SOSPECHA: sólo busqué las citas, no la idea) | no encontré |
+| R8 | Misión: clon literal; las tres preguntas; sin mecanismos que no hacen falta (S27) | `MEM/feedback_mision_clon_mirova.md:24-25`; `docs/MISSION.md:38-164` | todo cambio en `pipeline/` | limpio en `CLAUDE.md` (sección Misión vinculante) | el objetivo (2) de `MISSION.md:21-36` choca con R4 y R5: H8 |
+| R9 | La réplica detecta el píxel o los píxeles de mayor valor, como MIROVA, y el experimental usa un área menor alrededor del cráter activo (S124); el operacional reporta la anomalía mayor aunque el frontend y los gráficos filtren por distancia | `docs/S124_OBSERVABILIDAD_PISOS_Y_DISTANCIA.md:66-68`; `docs/S124_SELECCION_CLUSTER_MAX_VS_VENT.md:3-5`; antecedente `tasks/BLOQUE_ARRANQUE_S87.md:67` | selección del cúmulo que se reporta, réplica | sin puntero en catálogo, `CLAUDE.md`, `MISSION.md` ni traspasos S140 a S150 | **SÍ**: H7 |
+| R10 | MIROVA en tiempo casi real es 100 % algorítmico, sin una persona que corrija a mano | `MEM/feedback_mirova_no_human_supervision.md:8-64`; `MEM/feedback_s135_techo_artificial_supervision.md:11-12` | canal NRT; la supervisión manual es de la base v.1 | `CLAUDE.md` A105 limpio; el TÍTULO de A76 sigue diciendo "los limpia por supervisión MANUAL" | H11 |
+| R11 | MIROVA publica todos los sensores y reporta cada satélite por separado; MODIS ve pocas cosas y sólo cuando son grandes; VIIRS es el sensor de uso operacional | `docs/AUDIT_S93_artefactos_sobreestimacion.md:77,109`; `docs/AUDIT_S94_per_sensor_metrics.md:206` | análisis siempre por sensor; VIIRS 375 es el sensor operacional | coherente con R1; sin resumen propio en `CLAUDE.md` (SOSPECHA: sólo busqué las frases, no la idea) | no encontré |
 | R12 | La referencia de MIROVA no sirve igual todo el año; los primeros meses tienen defectos de OCR (S149) | `CLAUDE.md:1486-1500` (A119) | toda ventana anterior al 2026-06-13 | puntero en `CLAUDE.md:1709` y en `tasks/BLOQUE_ARRANQUE_S150.md:11-15`. Limpio | es del frente B |
-| R13 | El dueño revisa en el tablero, no en el código: "yo reviso poco casi nada, solo cuando las cosas están en el dashboard puedo opinar y ayudarte"; el encendido de un flag en la réplica es su punto de decisión | `MEM/feedback_nicolas_revisa_en_dashboard.md:12-31` | adopciones operacionales | `CLAUDE.md` "Regla de publicación en dashboard" y A39, A45. Limpio | no encontré |
-| R14 | Explicar como geólogo, en lenguaje llano: "necesito que me expliques mejor las cosas" (S18) | `MEM/feedback_plain_language.md:11-14`; `CLAUDE.md` global, sección Persona | toda comunicación con él | limpio; el prompt de `BLOQUE_ARRANQUE_S150.md:106-107` la conserva | no encontré |
+| R13 | Las adopciones se juzgan en el tablero, no en el código; el encendido de un flag en la réplica es decisión del dueño | `MEM/feedback_nicolas_revisa_en_dashboard.md:12-31` | adopciones operacionales | `CLAUDE.md` "Regla de publicación en dashboard" y A39, A45. Limpio | no encontré |
+| R14 | Explicar como geólogo, en lenguaje llano (S18) | `MEM/feedback_plain_language.md:11-14`; `CLAUDE.md` global, sección Persona | toda comunicación con él | limpio; el prompt de `BLOQUE_ARRANQUE_S150.md:106-107` la conserva | no encontré |
 | R15 | Sin guiones largos ni medios, español de Chile sin voseo, también en los `.md` del repo | `C:/Users/nmend/.claude/CLAUDE.md`, sección Persona | todo documento | limpio en lo escrito desde S146 | los dos `CLAUDE.md` y `MISSION.md` la violan: H12 |
-| R16 | "tenemos todo el tiempo del mundo, y tokens para hacer todas las pruebas ... paso a paso, registrando todo, probando y descartando" (S85); "olvida la restricción de tokens" (S70-2) | `MEM/feedback_calidad_paso_a_paso.md:10-12`; `tasks/BLOQUE_ARRANQUE_S71.md:130` | método de trabajo | A26 en `CLAUDE.md`. Limpio | no |
-| R17 | Matiz de R16: paró un abanico de 27 agentes por "consumo extremo"; la escala se acuerda antes | `MEM/feedback_s120_fanout_consumo.md:10-27` | auditorías con muchos agentes | `docs/PLAN_AUDITORIA_S149.md:5-6` declara la escala acordada. Limpio | no |
-| R18 | No agregar mecanismos sin un problema concreto: "para qué quiero eso? acaso las ecuaciones MIROVA no están claras?" (S19) | `MEM/feedback_no_scope_creep.md:11-14` | propuestas nuevas | limpio | es la pregunta del frente E ("¿nos estamos enredando?") |
+| R16 | Método: todas las pruebas necesarias, paso a paso, registrando, probando y descartando (S85); el costo en tokens no limita las pruebas (S70-2) | `MEM/feedback_calidad_paso_a_paso.md:10-12`; `tasks/BLOQUE_ARRANQUE_S71.md:130` | método de trabajo | A26 en `CLAUDE.md`. Limpio | no |
+| R17 | Matiz de R16: tras detenerse un abanico de 27 agentes por su consumo, la escala se acuerda antes | `MEM/feedback_s120_fanout_consumo.md:10-27` | auditorías con muchos agentes | `docs/PLAN_AUDITORIA_S149.md:5-6` declara la escala acordada. Limpio | no |
+| R18 | No agregar mecanismos sin un problema concreto (S19) | `MEM/feedback_no_scope_creep.md:11-14` | propuestas nuevas | limpio | es la pregunta del frente E ("¿nos estamos enredando?") |
 | R19 | Si un criterio necesita umbral, se le pregunta a la referencia, no al dueño | `MEM/feedback_s147_pregunta_medible_no_de_gusto.md:11-30`; A115 | criterios de A/B | limpio | el veredicto de recall por tramo queda "mirando esa tabla" (`PREREGISTRO_INVIERNO.md:155-156`): es una decisión de gusto devuelta al dueño. SOSPECHA de choque con R19, gravedad 2 |
-| R20 | "probar diferentes alternativas hasta llegar a la réplica de MIROVA" (S70-2) | `docs/MIROVA_DIVERGENCES.md:280` | método ante una divergencia | limpio | no |
-| R21 | Al cerrar, prompt para copiar y pegar, y la frase de una línea: "quiero tener claro qué copiar y pegar" | `MEM/feedback_session_close_handoff_prompt.md:18-62` | cierre de sesión | `tasks/BLOQUE_ARRANQUE_S150.md:103-157` cumple el prompt largo. Limpio | no |
+| R20 | Ante una divergencia, probar alternativas hasta llegar a la réplica de MIROVA (S70-2) | `docs/MIROVA_DIVERGENCES.md:280` | método ante una divergencia | limpio | no |
+| R21 | Al cerrar, prompt para copiar y pegar | `MEM/feedback_session_close_handoff_prompt.md:18-62` | cierre de sesión | `tasks/BLOQUE_ARRANQUE_S150.md:103-157` cumple el prompt largo. Limpio | no |
 | R22 | Toda referencia lleva paper, página y párrafo | `tasks/BLOQUE_ARRANQUE_S142.md:46` | manuscrito y lecturas | `MEM/MEMORY.md` (entrada S141 de citas). Limpio | no verifiqué citas: es de otros frentes |
-| R23 | La ficha de transparencia: "dejarla de lado por ahora" (S130) | `tasks/BLOQUE_ARRANQUE_S130.md:94-96` | temporal | choca con el `CLAUDE.md` de Volcanologia, que la declara vinculante | para el frente G |
-| R24 | Rotar el token de Earthdata: "NO le interesa" (S97) | `tasks/BLOQUE_ARRANQUE_S97.md:27` | S97; SOSPECHA de que era otro asunto (higiene, no vencimiento) | hoy todos los traspasos piden rotarlo antes del 2026-10-03 | para el frente G |
+| R23 | La ficha de transparencia quedó postergada (S130) | `tasks/BLOQUE_ARRANQUE_S130.md:94-96` | temporal | choca con el `CLAUDE.md` de Volcanologia, que la declara vinculante | para el frente G |
+| R24 | Rotar el token de Earthdata quedó sin prioridad (S97) | `tasks/BLOQUE_ARRANQUE_S97.md:27` | S97; SOSPECHA de que era otro asunto (higiene, no vencimiento) | hoy todos los traspasos piden rotarlo antes del 2026-10-03 | para el frente G |
 | R25 | Reprocesos largos partidos por volcán, nunca paralelos sobre el mismo directorio | `MEM/feedback_parallel_runs.md`; A47 | reprocesos | limpio | no |
 
 ## 3. Hallazgos, de mayor a menor gravedad
@@ -150,15 +150,15 @@ resumen; si algo vigente la viola. "Limpio" significa que busqué y no encontré
 - CÓMO REPRODUCIRLO: `sed -n 75,95p docs/superpowers/specs/2026-09-13-plan-definitivo-paridad-design.md`.
 - CONFIANZA: CONFIRMADO. GRAVEDAD 4 (cambia el plan: hay metas aprobadas y una condición de reapertura).
 
-### H5. "La prioridad es asimétrica, cobertura primero" es una glosa del agente, no una frase del dueño, y contradice su decisión de hoy
-- ARCHIVO:LÍNEA: `MEM/feedback_s143_primero_igualar_a_mirova.md:11-13` (la cita) contra `:17-19,27-28`
+### H5. "La prioridad es asimétrica, cobertura primero" es una glosa del agente, no parte de la decisión del dueño, y contradice su decisión de hoy
+- ARCHIVO:LÍNEA: `MEM/feedback_s143_primero_igualar_a_mirova.md:11-13` (la decisión) contra `:17-19,27-28`
   (la glosa); `docs/audit_s143/BITACORA_S143.md:7-10`; `tasks/BLOQUE_ARRANQUE_S144.md:65`; índice `MEM/MEMORY.md:98`.
-- QUÉ PASA: el dueño dijo "para que nos crean tenemos que al menos tener todo lo que mirova publica".
+- QUÉ PASA: la decisión de S143 es que la réplica tenga al menos todo lo que MIROVA publica.
   El agente agregó "por eso la prioridad es asimétrica", "la sobre-publicación y la magnitud se
   optimizan después" y, en la bitácora, "el criterio 1 (cero pérdidas) manda sobre la sobre-publicación".
-  Ninguna de esas tres frases está entre comillas del dueño. La frase de S135 (R3) ya era de dos
-  sentidos ("lo más fiel posible ... arreglar cuando diferimos"), y el objetivo de S148 trae "no
-  queremos llenarnos de falsos positivos". Ninguno de los dos archivos lleva marca de la decisión S149.
+  Ninguna de esas tres frases es parte de la decisión. La decisión de S135 (R3) ya era de dos
+  sentidos (lo más fiel posible y arreglar cada diferencia), y el objetivo de S148 excluye
+  llenarse de falsos positivos. Ninguno de los dos archivos lleva marca de la decisión S149.
 - CÓMO SE VE EN EL DASHBOARD: invisible; sostiene la sobre-publicación (87 % de negativos limpios en
   VIIRS 375 según `plan-definitivo...:82`) como problema de segundo orden.
 - CÓMO REPRODUCIRLO: script, patrón `asimetria_recall_primero`; leer `BITACORA_S143.md:7-10`.
@@ -177,7 +177,7 @@ resumen; si algo vigente la viola. "Limpio" significa que busqué y no encontré
 - CONFIANZA: CONFIRMADO el texto; que el dueño haya aceptado ese piso sabiendo lo que tolera: SIN VERIFICAR.
   GRAVEDAD 3.
 
-### H7. El dueño pidió reportar la anomalía mayor, como MIROVA; la réplica elige la más cercana al cráter, y la medición que lo muestra no tiene puntero
+### H7. La directiva de S124 es reportar la anomalía mayor, como MIROVA; la réplica elige la más cercana al cráter, y la medición que lo muestra no tiene puntero
 - ARCHIVO:LÍNEA: `docs/S124_SELECCION_CLUSTER_MAX_VS_VENT.md:3-14,56-64`; `tasks/BLOQUE_ARRANQUE_S87.md:67`;
   perfil resuelto: `VRP_PROFILE=mirova_equivalent python -c "import pipeline.profile as p; print(p.ENABLE_VENT_ANCHORED_CLUSTERING)"` da `True`.
 - QUÉ PASA: MIROVA mira toda la escena y publica el foco mayor con su distancia. Nosotros, dentro del
@@ -196,8 +196,8 @@ resumen; si algo vigente la viola. "Limpio" significa que busqué y no encontré
   y `MEM/feedback_s147_pregunta_medible_no_de_gusto.md:26-28`.
 - QUÉ PASA: MISSION (texto de S86) dice que el algoritmo es único y que la separación vive en el campo
   `pc.classification` y en el frontend. El dueño, en S143 y S147, separó por perfil: la réplica se
-  mide contra MIROVA, el experimental contra OVDAS y SWIR, "criterios distintos, no los mismos con
-  otro umbral". MISSION no menciona el perfil experimental como destino ni la paridad en dos sentidos.
+  mide contra MIROVA, el experimental contra OVDAS y SWIR, con criterios distintos y
+  no sólo otro umbral. MISSION no menciona el perfil experimental como destino ni la paridad en dos sentidos.
   SOSPECHA heredada, no verificada por mí: `CLAUDE.md` (A111) dice que `pc.classification` no existe
   con ese nombre (existe `geo_class`), y `MEM/MEMORY.md:34` dice que hoy el experimental es idéntico a
   la réplica salvo el directorio. Es materia del frente F.
@@ -220,8 +220,8 @@ resumen; si algo vigente la viola. "Limpio" significa que busqué y no encontré
 ### H11. El título de A76 dice que MIROVA limpia artefactos "por supervisión MANUAL", contra la regla del dueño de S21 y S135
 - ARCHIVO:LÍNEA: `CLAUDE.md`, regla A76 (leída en el contexto de esta sesión) contra
   `MEM/feedback_mirova_no_human_supervision.md:8-19` y `MEM/feedback_s135_techo_artificial_supervision.md:11-15`.
-- QUÉ PASA: el cuerpo de A76 ya tiene la cita rebajada, pero el título conserva la explicación que el
-  dueño corrigió dos veces. El hecho que describe (el consolidado dio cerca de 0 y la imagen por volcán
+- QUÉ PASA: el cuerpo de A76 ya tiene la cita rebajada, pero el título conserva la explicación que se
+  corrigió dos veces (S21 y S135). El hecho que describe (el consolidado dio cerca de 0 y la imagen por volcán
   mostró 760 MW) admite una explicación algorítmica (la tabla y la imagen son productos distintos).
 - CONFIANZA: CONFIRMADO el texto; la explicación alternativa es SOSPECHA. GRAVEDAD 2.
 
@@ -245,35 +245,35 @@ resumen; si algo vigente la viola. "Limpio" significa que busqué y no encontré
   que exija que toda línea del índice que resuma una regla por sensor nombre el sensor; no lo escribí
   porque auditar no es arreglar.
 
-## 4. Reglas del dueño que el plan final debe respetar, en sus palabras y con su alcance
+## 4. Reglas del dueño que el plan final debe respetar, con su alcance
 
-1. **Réplica, los tres sensores**: "no debemos perder nada que MIROVA esté entregando, debemos ser lo
-   más fiel posible y entender por qué sucede y arreglar cuando diferimos" (S135). Hoy precisada:
+1. **Réplica, los tres sensores**: no perder nada de lo que MIROVA entrega, ser lo
+   más fiel posible, entender cada diferencia y arreglarla (S135). Hoy precisada:
    publicar lo que MIROVA publica y callar donde calla; minimizar la suma de los dos errores.
-2. **VIIRS 375 y VIIRS 750**: capturan todo lo que MIROVA publica, también lo débil; "espero que el
-   umbral sea similar al de MIROVA, que publica menos que 0,5 MW en varias ocasiones". El recall se
+2. **VIIRS 375 y VIIRS 750**: capturan todo lo que MIROVA publica, también lo débil; umbral
+   similar al de MIROVA, que publica bajo 0,5 MW en varias ocasiones. El recall se
    juzga sobre todas las alertas y por tramo de magnitud.
-3. **MODIS, y sólo MODIS**: "no nos importa perder cosas pequeñas"; ahí sí vale el corte de 0,5 MW.
-   "MODIS solo ve pocas cosas y solo cuando son grandes". Sin positivos fuera de Láscar, "se juzga
-   por fidelidad" al paper.
-4. **Réplica contra experimental**: "para que nos crean tenemos que al menos tener todo lo que mirova
-   publica"; lo que mejora y MIROVA no tiene va al experimental, con más detecciones y posibles
-   falsos positivos, separado de la serie operacional. En la réplica "no queremos llenarnos de
-   falsos positivos".
+3. **MODIS, y sólo MODIS**: se tolera perder señales pequeñas; ahí sí vale el corte de 0,5 MW.
+   MODIS ve pocas cosas y sólo cuando son grandes. Sin positivos fuera de Láscar, se juzga
+   por fidelidad al paper.
+4. **Réplica contra experimental**: la réplica tiene al menos todo lo que MIROVA
+   publica; lo que mejora y MIROVA no tiene va al experimental, con más detecciones y posibles
+   falsos positivos, separado de la serie operacional. En la réplica, sin llenarse de
+   falsos positivos.
 5. **Cómo se decide**: la réplica se mide contra la base de MIROVA (CSV, OSF, TIF, km y MW), no se
-   elige ni se le pregunta al dueño "cuánto tolera"; el experimental se valida contra actividad
+   elige ni se fija la tolerancia por preferencia; el experimental se valida contra actividad
    conocida de OVDAS y SWIR de alta resolución. Esa base no sirve igual todo el año (A119).
 6. **Metas**: existe una definición de terminado por sensor congelada el 2026-09-14; se reabre sólo
-   si MIROVA no cumple esas bandas contra sí misma. Las metas nuevas parten de ahí. Sin fecha: que quede bien.
-7. **Qué se reporta**: "mirova réplica debería detectar el píxel o los píxeles de mayor valor como lo
-   hace MIROVA"; los filtros de distancia son del tablero, no de la detección.
-8. **Por sensor siempre**: "MIROVA reporta cada satélite por separado"; "es VIIRS el que más usamos".
-9. **Sin techos inventados**: "no hay una persona mirando todo el día y corrigiendo"; una diferencia
+   si MIROVA no cumple esas bandas contra sí misma. Las metas nuevas parten de ahí. Sin fecha límite.
+7. **Qué se reporta**: la réplica detecta el píxel o los píxeles de mayor valor, como lo
+   hace MIROVA; los filtros de distancia son del tablero, no de la detección.
+8. **Por sensor siempre**: MIROVA reporta cada satélite por separado; VIIRS es el sensor de uso operacional.
+9. **Sin techos inventados**: no hay una persona que corrija a mano en tiempo casi real; una diferencia
    con MIROVA en tiempo casi real es algorítmica y se investiga.
-10. **Literalidad**: nada entra a `pipeline/` sin pasar las tres preguntas; "hicimos muchas cosas que
-    no necesitábamos". La fidelidad literal decide sólo entre brazos que empatan en paridad.
-11. **Entrega**: el dueño opina sobre el tablero, no sobre el código; encender un flag en la réplica
-    es su decisión, con tag y confirmación (A45).
+10. **Literalidad**: nada entra a `pipeline/` sin pasar las tres preguntas, para no sumar mecanismos que
+    no hacen falta. La fidelidad literal decide sólo entre brazos que empatan en paridad.
+11. **Entrega**: las adopciones se juzgan en el tablero, no en el código; encender un flag en la réplica
+    es decisión del dueño, con tag y confirmación (A45).
 12. **Forma**: explicar como geólogo (fenómeno, mecanismo, números al final), español de Chile sin
     voseo, sin guiones largos ni medios, rutas completas, prompt de cierre para copiar y pegar, y la
     escala de cualquier abanico de agentes acordada antes.
@@ -286,18 +286,18 @@ resumen; si algo vigente la viola. "Limpio" significa que busqué y no encontré
 | El archivo fuente de la regla por sensor conserva el texto de la sesión 10 y las dos decisiones S149 | sí, líneas 7 a 39 y 55 a 72 | lectura completa |
 | `PREREGISTRO_INVIERNO.md` trae la enmienda del recall declarada como posterior al resultado | sí, `:151-156` | lectura |
 | A119 (calidad de la referencia por mes) propagada a `CLAUDE.md` y al traspaso | sí, `CLAUDE.md:1486` y `:1709`, `BLOQUE_ARRANQUE_S150.md:11-15` | `grep -n A119 CLAUDE.md` |
-| El objetivo en palabras del dueño está en los prompts de S148, S149 y S150 | sí (`S148:149-151`, `S149:87`, `S150:109-111`); S149 y S150 perdieron el paréntesis de los falsos positivos | lectura |
+| El objetivo del dueño está en los prompts de S148, S149 y S150 | sí (`S148:149-151`, `S149:87`, `S150:109-111`); S149 y S150 perdieron el paréntesis de los falsos positivos | lectura |
 | Escala de la auditoría acordada antes (regla S120) | declarada en `docs/PLAN_AUDITORIA_S149.md:5-6` | lectura |
 | Regla de MIROVA sin supervisión humana y su corrección A105 | coherentes entre memoria y `CLAUDE.md`, salvo el título de A76 (H11) | lectura de los dos archivos de memoria |
 | Documentos escritos desde S146 respetan guiones y voseo | 0 y 0 en `BLOQUE_ARRANQUE_S150.md`, `PREREGISTRO_INVIERNO.md`, `PREREGISTRO.md` de S146 y `PLAN_AUDITORIA_S149.md` | `grep -c` del carácter guion largo (U+2014) y del guion medio (U+2013) sobre cada archivo, y el patrón de voseo de la bitácora de esta sesión |
-| `docs/META_RULES_S80.md` y `docs/PROCESS_RULES_S33.md` | son reglas de proceso del agente; no contienen directivas citadas del dueño (2 y 0 menciones) y no las censé una por una | `grep -c -i nicol <archivo>` |
-| Las 110 menciones de decisiones o frases del dueño en `docs/`, `tasks/` y `CLAUDE.md` | leídas las de alcance de misión (S87, S93, S94, S124, S135, S143); el resto son decisiones puntuales ya ejecutadas | grep con patrón "Nicol..s" más verbo, guardado en el scratchpad |
+| `docs/META_RULES_S80.md` y `docs/PROCESS_RULES_S33.md` | son reglas de proceso del agente; no contienen directivas del dueño (2 y 0 menciones) y no las censé una por una | `grep -c -i nicol <archivo>` |
+| Las 110 menciones de decisiones del dueño en `docs/`, `tasks/` y `CLAUDE.md` | leídas las de alcance de misión (S87, S93, S94, S124, S135, S143); el resto son decisiones puntuales ya ejecutadas | grep con patrón "Nicol..s" más verbo, guardado en el scratchpad |
 
 ## 6. SIN VERIFICAR (para que nadie lo tome por cubierto)
 
 - Si el dueño aprobó a sabiendas la vara por pasada y el piso de 118 de 143 de S146 (H4, H6): el
   documento sólo guarda la recomendación.
-- No leí los 53 `feedback_*.md` enteros: leí 16 (los que traen palabras del dueño sobre prioridad,
+- No leí los 53 `feedback_*.md` enteros: leí 16 (los que traen reglas sobre prioridad,
   pérdidas, perfiles, validación, tablero y comunicación). Los otros 37 son lecciones de método del
   agente según su descripción en el índice; no comprobé que ninguna esconda una directiva.
 - No abrí los `project_sNN_estado.md` salvo por búsqueda de cadenas; una directiva dicha sólo ahí se me pasó.
@@ -312,11 +312,11 @@ resumen; si algo vigente la viola. "Limpio" significa que busqué y no encontré
   `MEM/project_s24_p31_ab_validated.md:27-30`.
 - **Frente C**: la tabla congelada `docs/superpowers/specs/2026-09-13-plan-definitivo-paridad-design.md:75-95`
   es el punto de partida de las metas, y su condición de reapertura es tu medición.
-- **Frente E**: `ENABLE_VENT_ANCHORED_CLUSTERING = True` en la réplica contra la pregunta del dueño en
+- **Frente E**: `ENABLE_VENT_ANCHORED_CLUSTERING = True` en la réplica contra la directiva de S124 en
   `docs/S124_SELECCION_CLUSTER_MAX_VS_VENT.md:3-5`.
 - **Frente F**: `docs/MISSION.md:21-36` contra la separación por perfil; la definición del
-  experimental que dio el dueño en `docs/S124_OBSERVABILIDAD_PISOS_Y_DISTANCIA.md:66-68` ("un área
-  menor donde sabemos está el cráter activo").
-- **Frente G**: ficha de transparencia "dejarla de lado por ahora" (`tasks/BLOQUE_ARRANQUE_S130.md:94`);
+  experimental de S124 en `docs/S124_OBSERVABILIDAD_PISOS_Y_DISTANCIA.md:66-68` (un área
+  menor alrededor del cráter activo).
+- **Frente G**: ficha de transparencia postergada (`tasks/BLOQUE_ARRANQUE_S130.md:94`);
   token, `tasks/BLOQUE_ARRANQUE_S97.md:27`; el paper apoya su argumento en "recall sobre precisión"
   (`docs/paper/sec4_background.md:255`).

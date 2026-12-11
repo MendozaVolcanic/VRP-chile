@@ -1,7 +1,7 @@
 // FICHA (Resolución CPLT N°372): módulo de presentación del tablero de VRP Chile. No detecta, no clasifica ni cambia
 // ningún valor publicado: sólo decide cuántas filas de «Últimas pasadas» se ven.
 //
-// POR QUÉ (pedido de Nicolás, 2026-11-29, S205). La tabla «Últimas pasadas» cortaba en las 20 más nuevas del período
+// POR QUÉ (decisión de Nicolás, 2026-11-29, S205). La tabla «Últimas pasadas» cortaba en las 20 más nuevas del período
 // (renderDetail, `.slice(0, 20)`): con 30 días y tres sensores eso es un día o dos, y para ver una pasada de la semana
 // pasada había que achicar el período. Este módulo agrega al pie «Mostrar 20 más», que suma de a 20 hasta completar el
 // período. Abrir con 20 sigue siendo lo de siempre: la tabla no se alarga sola. Las filas nuevas las pinta la misma
