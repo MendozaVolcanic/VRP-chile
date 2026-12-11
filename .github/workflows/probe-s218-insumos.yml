@@ -1,3 +1,4 @@
+# S219 TEMPORAL (reuso del de S218): L1B MODIS NRT y Standard para medir cual calza con MIROVA.
 # S218 TEMPORAL: insumos de la auditoria de lectura (D:\vrp-trabajo\temporales\s218\PLAN_AUDITORIA_S218.md, sec. 3).
 # Corre solo en push a la rama s218-insumos-lectura. Solo lectura del repo; solo EARTHDATA_TOKEN (A71: nunca usuario y
 # clave, un solo login, sin reintentos sobre la credencial). Baja los granulos de casos.json y los sube como artefactos
@@ -47,99 +48,126 @@ jobs:
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
-          name: s218-insumos-manifiesto
+          name: s219-nvs-manifiesto
           path: |
             out/manifiesto.json
             out/bajar.log
           retention-days: 7
           if-no-files-found: warn
-      - name: Subir C1
-        if: ${{ always() && hashFiles('out/C1/*') != '' }}
+      - name: Subir N01
+        if: ${{ always() && hashFiles('out/N01/*') != '' }}
         uses: actions/upload-artifact@v4
         with:
-          name: s218-insumos-C1
-          path: out/C1/
+          name: s219-nvs-N01
+          path: out/N01/
           retention-days: 7
           compression-level: 0
           if-no-files-found: error
-      - name: Subir C2
-        if: ${{ always() && hashFiles('out/C2/*') != '' }}
+      - name: Subir N02
+        if: ${{ always() && hashFiles('out/N02/*') != '' }}
         uses: actions/upload-artifact@v4
         with:
-          name: s218-insumos-C2
-          path: out/C2/
+          name: s219-nvs-N02
+          path: out/N02/
           retention-days: 7
           compression-level: 0
           if-no-files-found: error
-      - name: Subir C3a
-        if: ${{ always() && hashFiles('out/C3a/*') != '' }}
+      - name: Subir N03
+        if: ${{ always() && hashFiles('out/N03/*') != '' }}
         uses: actions/upload-artifact@v4
         with:
-          name: s218-insumos-C3a
-          path: out/C3a/
+          name: s219-nvs-N03
+          path: out/N03/
           retention-days: 7
           compression-level: 0
           if-no-files-found: error
-      - name: Subir C3b
-        if: ${{ always() && hashFiles('out/C3b/*') != '' }}
+      - name: Subir N04
+        if: ${{ always() && hashFiles('out/N04/*') != '' }}
         uses: actions/upload-artifact@v4
         with:
-          name: s218-insumos-C3b
-          path: out/C3b/
+          name: s219-nvs-N04
+          path: out/N04/
           retention-days: 7
           compression-level: 0
           if-no-files-found: error
-      - name: Subir C3c
-        if: ${{ always() && hashFiles('out/C3c/*') != '' }}
+      - name: Subir N05
+        if: ${{ always() && hashFiles('out/N05/*') != '' }}
         uses: actions/upload-artifact@v4
         with:
-          name: s218-insumos-C3c
-          path: out/C3c/
+          name: s219-nvs-N05
+          path: out/N05/
           retention-days: 7
           compression-level: 0
           if-no-files-found: error
-      - name: Subir C4a
-        if: ${{ always() && hashFiles('out/C4a/*') != '' }}
+      - name: Subir N06
+        if: ${{ always() && hashFiles('out/N06/*') != '' }}
         uses: actions/upload-artifact@v4
         with:
-          name: s218-insumos-C4a
-          path: out/C4a/
+          name: s219-nvs-N06
+          path: out/N06/
           retention-days: 7
           compression-level: 0
           if-no-files-found: error
-      - name: Subir C5a
-        if: ${{ always() && hashFiles('out/C5a/*') != '' }}
+      - name: Subir N07
+        if: ${{ always() && hashFiles('out/N07/*') != '' }}
         uses: actions/upload-artifact@v4
         with:
-          name: s218-insumos-C5a
-          path: out/C5a/
+          name: s219-nvs-N07
+          path: out/N07/
           retention-days: 7
           compression-level: 0
           if-no-files-found: error
-      - name: Subir C5b
-        if: ${{ always() && hashFiles('out/C5b/*') != '' }}
+      - name: Subir N08
+        if: ${{ always() && hashFiles('out/N08/*') != '' }}
         uses: actions/upload-artifact@v4
         with:
-          name: s218-insumos-C5b
-          path: out/C5b/
+          name: s219-nvs-N08
+          path: out/N08/
           retention-days: 7
           compression-level: 0
           if-no-files-found: error
-      - name: Subir C5c
-        if: ${{ always() && hashFiles('out/C5c/*') != '' }}
+      - name: Subir N09
+        if: ${{ always() && hashFiles('out/N09/*') != '' }}
         uses: actions/upload-artifact@v4
         with:
-          name: s218-insumos-C5c
-          path: out/C5c/
+          name: s219-nvs-N09
+          path: out/N09/
           retention-days: 7
           compression-level: 0
           if-no-files-found: error
-      - name: Subir C6
-        if: ${{ always() && hashFiles('out/C6/*') != '' }}
+      - name: Subir N10
+        if: ${{ always() && hashFiles('out/N10/*') != '' }}
         uses: actions/upload-artifact@v4
         with:
-          name: s218-insumos-C6
-          path: out/C6/
+          name: s219-nvs-N10
+          path: out/N10/
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: error
+      - name: Subir E1
+        if: ${{ always() && hashFiles('out/E1/*') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: s219-nvs-E1
+          path: out/E1/
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: error
+      - name: Subir E2
+        if: ${{ always() && hashFiles('out/E2/*') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: s219-nvs-E2
+          path: out/E2/
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: error
+      - name: Subir E3
+        if: ${{ always() && hashFiles('out/E3/*') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: s219-nvs-E3
+          path: out/E3/
           retention-days: 7
           compression-level: 0
           if-no-files-found: error
