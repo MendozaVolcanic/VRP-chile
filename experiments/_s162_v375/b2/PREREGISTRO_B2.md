@@ -1,3 +1,4 @@
+> **Nota S219 (2026-12-11):** este documento se editó en S219 sólo para quitar citas de mensajes de trabajo. El tag del sello, si lo tiene, y la historia de git (`git show f6d20ba05:experiments/_s162_v375/b2/PREREGISTRO_B2.md`) conservan el texto original, que manda si difieren.
 # Pre-registro V375-B2 (S162): segunda muestra de noches limpias para resolver V375-B
 
 > Escrito antes de despachar la muestra y antes de ver ninguna de sus pasadas. Lo que cambie después del sello va en una

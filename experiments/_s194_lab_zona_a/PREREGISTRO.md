@@ -1,3 +1,4 @@
+> **Nota S219 (2026-12-11):** este documento se editó en S219 sólo para quitar citas de mensajes de trabajo. El tag del sello, si lo tiene, y la historia de git (`git show f6d20ba05:experiments/_s194_lab_zona_a/PREREGISTRO.md`) conservan el texto original, que manda si difieren.
 # Pre-registro de la zona A del laboratorio (MEJ-5): criterio sellado (S194, paso 2 del plan S190)
 
 > **Qué es.** El criterio con que se va a juzgar la zona A del perfil `laboratorio`, escrito y commiteado **antes**
@@ -7,7 +8,8 @@
 > control con las fechas NHI corridas 15 días, persistencia sobre el sorteo, SIN PODER bajo 10 noches pareadas.
 > El primer sello no cambió ningún valor aprobado; lo que el crítico encontró se llevó como pregunta (§8).
 >
-> **Re-sello del 2026-11-22, con las decisiones de Nicolás** sobre las tres preguntas del §8 (S194).
+> **Re-sello del 2026-11-22, con las decisiones de Nicolás** sobre las tres preguntas del §8, dadas en la
+> sesión coordinadora S194 y transmitidas a esta sesión por la coordinadora (no leídas de primera mano).
 > Opciones elegidas, las tres recomendadas: (1) tasa del 30 %, por noche; (2) calibración, desde marzo;
 > (3) persistencia, temporal. Desde este re-sello la tasa objetivo
 > de 30 % se mide **por noche de volcán** con los tres sensores juntos (§5), la calibración corre desde el 2026-03-01
@@ -20,7 +22,7 @@
 > Chillán. NHI-v1 lo corrigió (PR #1 de NHI-v1, merge `55461a4fa6d2`, centro -36.863, -71.377, el de `volcanoes.yaml`)
 > y regeneró la serie desde 2026-01-27 (commit `4d24515abe1e`, 2026-11-23 05:15 UTC; la vieja quedó en
 > `archivo/chillan_ubicacion_antuco_hasta_2026-11-23/` de NHI-v1). Nicolás aprobó re-sellar antes de medir
-> (opción recomendada: corregir y re-sellar; S196). El evaluador lee NHI del
+> (opción recomendada: corregir y re-sellar; transmitida por la coordinadora S196). El evaluador lee NHI del
 > `main` vivo de NHI-v1, así que **no cambia**: su sha256 es el mismo de abajo. Cambian sólo las salidas de la línea
 > base que dependen de NHI (§6): `medir_base.py` se re-corrió sobre un árbol del commit original (`1c6ac41e1`) con la
 > referencia de MIROVA en los shas de la corrida original (`medir_base_fijo.py`) y NHI en `4d24515abe1e`; con el NHI de
@@ -252,7 +254,7 @@ persistencia no ayuda y el veredicto descansa en NHI.
 3. **¿El sorteo temporal de la persistencia debe votar en vez del uniforme?** Por la debilidad 5. Recomiendo **sí**.
    En el primer sello votaba el uniforme (lo aprobado) y el temporal sólo se informaba.
 
-Decisiones de Nicolás (2026-11-22, S194), las tres opciones recomendadas: 1 por noche, 2 desde marzo, 3
+Decisiones de Nicolás (2026-11-22, S194; transmitidas por la coordinadora), las tres opciones recomendadas: 1 por noche, 2 desde marzo, 3
 temporal.
 
 ## 9. Cómo se probó el instrumento antes de tener datos

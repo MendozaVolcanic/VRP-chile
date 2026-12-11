@@ -24,7 +24,7 @@ Entorno entrelaza/vacía stdout. Número/conclusión NUNCA antes del dato; salid
 - **P1 F5' display (PR #301 + guard #302)**: toggle Cluster⟷Núcleo en las 3 vistas, default
   Cluster, **deployado y seguro**. Guard: el Núcleo nunca borra una detección (0 regresiones).
   Aproxima mejor a MIROVA (1.59× vs 2.00×, gana 8/11 vols). DETECCIÓN INTACTA.
-- **P2 rotar token Earthdata**: descartado por decisión de Nicolás.
+- **P2 rotar token Earthdata**: descartado por indicación de Nicolás.
 
 ## §1 — PRIORIDAD S97: reparar la RAÍZ A46/A07 (pipeline, A45) — solo si Nicolás decide F5' pleno
 

@@ -86,5 +86,5 @@ D8 B22 ancho.
 
 Popup con tres píxeles (`index.html:2789`) · campos de distancia desde el catálogo · área por
 píxel no persistida en el brazo geoloc · relojes del `index.csv` del archivo TIF (otro repo) ·
-`audit_metrics.py` y las OCR diurnas · VegStress-v1 caído (decisión de Nicolás: no es prioridad) · PAT en
+`audit_metrics.py` y las OCR diurnas · VegStress-v1 caído (criterio de Nicolás: no es prioridad) · PAT en
 `settings.json` (pendiente rotar).

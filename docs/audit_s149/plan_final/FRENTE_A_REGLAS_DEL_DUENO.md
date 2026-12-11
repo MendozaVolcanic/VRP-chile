@@ -12,7 +12,7 @@
 
 ## 0. Lo que encontré, en un párrafo
 
-Cinco decisiones del dueño, redactadas de forma distinta, fijan la misma cosa: la réplica tiene que ser lo más
+En cinco ocasiones, con redacción distinta, el dueño indicó el mismo criterio: la réplica tiene que ser lo más
 fiel posible a MIROVA **en los dos sentidos** (S135: fidelidad máxima, entender cada diferencia y
 arreglarla; S148: sin llenarse de falsos positivos; S149: paridad
 en los dos sentidos). Cada vez, el agente la resumió quedándose con **una mitad**: en S10 con
@@ -150,13 +150,13 @@ resumen; si algo vigente la viola. "Limpio" significa que busqué y no encontré
 - CÓMO REPRODUCIRLO: `sed -n 75,95p docs/superpowers/specs/2026-09-13-plan-definitivo-paridad-design.md`.
 - CONFIANZA: CONFIRMADO. GRAVEDAD 4 (cambia el plan: hay metas aprobadas y una condición de reapertura).
 
-### H5. "La prioridad es asimétrica, cobertura primero" es una glosa del agente, no parte de la decisión del dueño, y contradice su decisión de hoy
-- ARCHIVO:LÍNEA: `MEM/feedback_s143_primero_igualar_a_mirova.md:11-13` (la decisión) contra `:17-19,27-28`
+### H5. "La prioridad es asimétrica, cobertura primero" es una glosa del agente, no algo indicado por el dueño, y contradice su decisión de hoy
+- ARCHIVO:LÍNEA: `MEM/feedback_s143_primero_igualar_a_mirova.md:11-13` (la cita) contra `:17-19,27-28`
   (la glosa); `docs/audit_s143/BITACORA_S143.md:7-10`; `tasks/BLOQUE_ARRANQUE_S144.md:65`; índice `MEM/MEMORY.md:98`.
-- QUÉ PASA: la decisión de S143 es que la réplica tenga al menos todo lo que MIROVA publica.
+- QUÉ PASA: el criterio indicado en S143 es que la réplica tenga al menos todo lo que MIROVA publica.
   El agente agregó "por eso la prioridad es asimétrica", "la sobre-publicación y la magnitud se
   optimizan después" y, en la bitácora, "el criterio 1 (cero pérdidas) manda sobre la sobre-publicación".
-  Ninguna de esas tres frases es parte de la decisión. La decisión de S135 (R3) ya era de dos
+  Ninguna de esas tres frases viene del dueño. El criterio de S135 (R3) ya era de dos
   sentidos (lo más fiel posible y arreglar cada diferencia), y el objetivo de S148 excluye
   llenarse de falsos positivos. Ninguno de los dos archivos lleva marca de la decisión S149.
 - CÓMO SE VE EN EL DASHBOARD: invisible; sostiene la sobre-publicación (87 % de negativos limpios en

@@ -431,7 +431,7 @@ con la regla de cada pre-registro; la implementación en `procesar_grilla` lleva
 
 ### 12.5 Decisiones abiertas para Nicolás (con recomendación)
 
-**DECIDIDAS el 2026-10-29 (~13:00 UTC)**: Nicolás aprobó (S167) las
+**DECIDIDAS el 2026-10-29 (~13:00 UTC)**: Nicolás aprobó (S167, en el chat de la coordinadora) las
 siete recomendaciones y revisar primero las 13 diurnas. Quedan aprobadas las siete tal como están
 escritas abajo, con sus condiciones (los sellos de MOD-D fase 4 y del cuerpo de V375-E, después de su verificador
 corto; el perfil de sombra se prepara en un PR con tag y se enciende con otro sí; la adenda 3 de V750-B antes del
@@ -462,7 +462,7 @@ V375). Informe en el scratchpad de S167, copiado a `experiments/_s167/verificado
 
 ### 12.6 Congelamiento de `pipeline/` durante la sombra (decisión de Nicolás, S169)
 
-**DECIDIDA el 2026-10-30 (03:18 UTC)**: Nicolás decidió (S169) congelar los
+**DECIDIDA el 2026-10-30 (03:18 UTC)**: Nicolás decidió (S169, en el chat de la coordinadora) congelar los
 cambios a pipeline/ durante la sombra, salvo la ROI de VIIRS 750. La opción elegida decía: durante la
 sombra de noviembre no se mergea nada en `pipeline/` que toque las vías, salvo la ROI de VIIRS 750 y arreglos de
 emergencia del NRT, y cada excepción se anota en la bitácora.
@@ -719,7 +719,7 @@ script o informe.
 **Main desde la §12.10:** #1060 (marcador del cráter, ficha v1.47), #1062 (unión de la tanda 5 de los 34) y #1061 (los 34
 como preliminares, v1.48); los dos últimos los mergeó la sesión «s192» (local_841efdd9) a las 02:00 y 02:08 UTC y aplicó la
 tanda 5 (`aplicar-reemplazo.yml` run 44658784431, tag `pre-historia-34-tanda5`). #1063 (documentos del frente 2 de Codex,
-v1.49) lo mergeó S192 a las 14:59 UTC con la aprobación de Nicolás (mergear #1063 y después #1064);
+v1.49) lo mergeó S192 a las 14:59 UTC con la aprobación de Nicolás dada en la sesión Codex (mergear #1063 y después #1064);
 #1064 (frente 3, v1.50) estaba en CI a la hora de escribir esto.
 
 **Plazos de guardia (todos VERDE, 0 candidatas a reversión; JSON generados de 03:44 a 03:52 UTC del 2026-11-20):**

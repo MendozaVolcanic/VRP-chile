@@ -12,7 +12,7 @@
 > VIIRS 375 con VRP de **0,05 MW o menos** (todas sus filas de alerta, consolidado y OCR, y ninguna otra alerta del
 > mismo volcán y sensor a menos de 120 s por encima de eso, así que una protegida nunca se toca) es una pasada que el
 > banner de MIROVA llama NONE: no es alerta "Muy Bajo" y, si la noche no tiene otra alerta, es negativo limpio.
-> Las protegidas (1 MW o más, lectura A) no cambian. Decisión de Nicolás: probar todas las opciones, así que
+> Las protegidas (1 MW o más, lectura A) no cambian. Condición puesta por Nicolás: probar todas las opciones, así que
 > cada evaluación informa también SE (estrato aparte) y la regla original, y la variante con 0,05 exacto
 > contado como alerta (umbral 0,04), porque el estudio no pudo decidir ese borde. Función única:
 > `scripts/clase_mirova.py::aplicar_regla_minimas(filas, modo="SN" | "SE" | "original")`; en el etiquetador

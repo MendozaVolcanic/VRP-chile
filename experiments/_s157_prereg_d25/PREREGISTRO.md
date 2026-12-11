@@ -1,3 +1,4 @@
+> **Nota S219 (2026-12-11):** este documento se editó en S219 sólo para quitar citas de mensajes de trabajo. El tag del sello, si lo tiene, y la historia de git (`git show f6d20ba05:experiments/_s157_prereg_d25/PREREGISTRO.md`) conservan el texto original, que manda si difieren.
 # Pre-registro S157 (tarea 1.29): D25, fondo por vecinos, sobre K, con Nevados de Chillán como caso
 
 **SELLADO por Nicolás el 2026-10-20 (D-26), sobre `9ff738f3d`** (este documento y `RESUMEN_SELLO.md` no cambiaron

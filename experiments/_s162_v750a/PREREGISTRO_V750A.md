@@ -1,3 +1,4 @@
+> **Nota S219 (2026-12-11):** este documento se editó en S219 sólo para quitar citas de mensajes de trabajo. El tag del sello, si lo tiene, y la historia de git (`git show f6d20ba05:experiments/_s162_v750a/PREREGISTRO_V750A.md`) conservan el texto original, que manda si difieren.
 # Pre-registro V750-A (S162): el paquete del código de MIROVA contra K en VIIRS 750
 
 Estado: **BORRADOR para el sello de Nicolás.** El sello espera la lectura de V750-B (la ROI elegida se incorpora antes
@@ -78,7 +79,7 @@ las pasadas lejanas quedó SIN DATO.
 
 ### 4.1 Equivalencia (PD3): la vía del pipeline reproduce al oráculo pasada por pasada
 
-> ⚠️ **Enmienda E-1 (2026-11-01, decisión de Nicolás, S171/S172; hallazgo VS171-01 del verificador
+> ⚠️ **Enmienda E-1 (2026-11-01, decisión de Nicolás transmitida por la coordinadora S171/S172; hallazgo VS171-01 del verificador
 > S171, `D:/vrp-trabajo/temporales/ver_s171_equiv/INFORME.md`).** La vara del criterio 1 cambió después de este
 > pre-registro: en `3a02ad28f` la referencia de `equivalencia_v750a.py` pasó del relleno de Qhull (el de
 > `mirova_v750_r2`, que es el de Octave) al relleno de MATLAB, en el mismo commit que cableó la vía, y sin acta. Se

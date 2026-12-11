@@ -37,7 +37,7 @@ construir análisis sobre un bucketing/heurística.
 
 El bug VIIRS750 (corregido #280) **invalidó la división VIIRS375/VIIRS750** de la
 tabla de auditoría S93 (AUDIT_S93 §6; ver §7 corrección). Hay que rehacerla con el
-loader ya arreglado. Objetivo (decisión de Nicolás, clon MIROVA):
+loader ya arreglado. Objetivo (criterio indicado por Nicolás, clon MIROVA):
 > MIROVA publica los 3 sensores por separado: no reporta artefactos de campo frío;
 > sí reporta toda anomalía volcánica real (por débil que sea); si hay un incendio u
 > otro artefacto más fuerte en la pasada, reporta el dominante.

@@ -1,3 +1,4 @@
+> **Nota S219 (2026-12-11):** este documento se editó en S219 sólo para quitar citas de mensajes de trabajo. El tag del sello, si lo tiene, y la historia de git (`git show f6d20ba05:experiments/_s162_v750b/ADOPCION_ROI_B4.md`) conservan el texto original, que manda si difieren.
 # V750-B: adopción de la ROI B4 en `roi_v750` (2026-11-03)
 
 ## 1. Qué cambia
@@ -45,7 +46,7 @@ mínimo (sólo dos volcanes) que reproduce lo que MIROVA publica en ellos, elegi
 datos. Lo que no sabemos es la ROI exacta que usa MIROVA en esos dos volcanes: la matriz del OSF es un ejemplo. B4
 es nuestra mejor reconstrucción medida, no la copia de su configuración.
 
-**Confirmación de Nicolás** del 2026-11-03 (S173): B4 confirmada. Vale como
+**Confirmación de Nicolás** del 2026-11-03 (S173), transmitida por la coordinadora y no leída de primera mano: B4 confirmada. Vale como
 la confirmación del §6.5 y como la frase para aplicar B4 en la rama de la ROI y abrir el PR. **El merge a `main` pide
 otra frase de Nicolás.**
 

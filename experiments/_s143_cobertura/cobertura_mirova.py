@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """S143: la cuenta de credibilidad, en dos columnas separadas.
 
-POR QUÉ. Decisión de Nicolás: el criterio que ordena el proyecto es tener al menos todo lo
+POR QUÉ. Criterio indicado por Nicolás: lo que ordena el proyecto es tener al menos todo lo
 que MIROVA publica, y lo que mejora la detección y MIROVA no tiene va al
 perfil experimental, aparte. Ese par de números tiene que poder mirarse de un vistazo, por sensor y
 por volcán, y siempre con su denominador y su ventana (A90):

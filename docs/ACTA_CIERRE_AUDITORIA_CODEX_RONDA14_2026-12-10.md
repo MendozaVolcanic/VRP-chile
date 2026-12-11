@@ -5,7 +5,7 @@ decidió las licencias AGPL y CC BY 4.0, que no son una decisión de esta acta. 
 frente AB y del veredicto de su verificador Claude de contexto limpio. Como las rondas 10 a 13, la ronda 14 tuvo un solo
 frente y no hizo cierre informado aparte: esta acta lo reemplaza. Nicolás decide cada fila de la tabla «Acta»; hasta su
 sí, los hallazgos vigentes de esta ronda figuran como VIGENTES en `docs/ESTADO_HALLAZGOS_CODEX.md`. Una decisión ya
-está tomada: la del cirro (R14FAB-105), que Nicolás decidió el 2026-12-10 (decisión 4).
+está tomada: la del cirro (R14FAB-105), que Nicolás respondió el 2026-12-10 (decisión 4).
 
 ## Por qué existe este documento
 
@@ -16,7 +16,7 @@ la lava y los focos muy calientes brillan aunque sean más chicos que un píxel 
 SWIR de MIROVA (piso A, Massimetti et al. 2020) y un piso experimental (piso B, Layana et al. 2020) que no es MIROVA.
 La nube tapa ese calor: por eso un cero con nube en la caja se rotula «no descarta calor». Entraron también un solo
 registro de **pérdidas aceptadas** para las vigilancias y la semanal (#1269; una pérdida aceptada es una pasada en que
-MIROVA alertó y nosotros no, y Nicolás decidió aceptar la diferencia; si MIROVA relee la pasada y sube su VRP, la vigilancia
+MIROVA alertó y nosotros no, y Nicolás juzgó la diferencia; si MIROVA relee la pasada y sube su VRP, la vigilancia
 vuelve a avisar), el commit de la auditoría semanal sin `-X theirs` (#1270) y los arreglos de la ronda 13 (#1256 a
 #1259). El **frente AB** preguntó si esos cambios hacen lo que dicen sin perder alertas publicadas, sin publicar lo que
 no debe (en particular, sin mezclar la capa SWIR con la vista clon de MIROVA) y sin dejar muda una vigilancia.
@@ -40,11 +40,11 @@ no debe (en particular, sin mezclar la capa SWIR con la vista clon de MIROVA) y 
 |---|---|---|
 | 5 | 2 (101 y 108) | 0 |
 | 4 | 1 (102) | 0 |
-| 3 | 3 (104, 105 y 106) | 0 al verificar; 1 (105) con la decisión de Nicolás del 2026-12-10 |
+| 3 | 3 (104, 105 y 106) | 0 al verificar; 1 (105) con la respuesta de Nicolás del 2026-12-10 |
 | 2 | 1 (103) | 6 (101, 102, 104, 105, 106 y 108) |
 | 1 | 5 (107, 109, 110, 111 y 112) | 6 (103, 107, 109, 110, 111 y 112) |
 
-El verificador dejó la gravedad de 105 en «2, o 3 si Nicolás cuenta el cirro como nube». Nicolás decidió que sí
+El verificador dejó la gravedad de 105 en «2, o 3 si Nicolás cuenta el cirro como nube». Nicolás respondió que sí
 (decisión 4), así que 105 queda en 3. De los 12, **4 ya están cerrados en `main` por #1273** (102, 108, 109 y 110) y
 **8 siguen vigentes**: 101, 103, 104, 105, 106, 107, 111 y 112. [2026-12-10, al aprobarse el acta: 107 pasa a LÍMITE
 (decisión 6) y 112 se corrige en el PR de esta acta (decisión 7); 101, 103, 104, 105, 106 y 111 siguen VIGENTES hasta
@@ -76,7 +76,7 @@ clon de MIROVA.** Lo que la ronda encontró, por tema:
   radiación pero la atenúa, no cuenta, y una caja con cirro sale «cero» y «caja despejada». En Sentinel-2 el cirro sí
   cuenta. Cuánto atenúa el cirro una anomalía real es SIN DATO. Nicolás decidió que el cirro cuenta como nube.
 - **El registro de pérdidas aceptadas** (R14FAB-101, 102, 103 y 108). #1269 juntó en un solo lector las pasadas que
-  Nicolás decidió aceptar, pero cada vigilancia conserva su lector estricto. Si la misma pasada aparece dos veces con VRP
+  Nicolás juzgó, pero cada vigilancia conserva su lector estricto. Si la misma pasada aparece dos veces con VRP
   distinto, la semanal acepta el menor y avisa (`scripts/perdidas_aceptadas.py:110` a `:116`), y la vigilancia se queda
   con la última (`scripts/vigilancia_sombra.py:240`): con 1 y 50 MW, si MIROVA relee la pasada a 10 MW, la semanal
   vuelve a avisar y la vigilancia calla (101). Una fecha imposible como `2026-99-99 88:77` pasa la validación, que mira

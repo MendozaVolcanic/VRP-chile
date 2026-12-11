@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """S135 — investiga, pasada por pasada, cada noche que un brazo del A/B pierde.
 
-POR QUÉ. La decisión de Nicolás del 2026-09-07 es cero pérdidas, con una regla encima:
+POR QUÉ. El criterio indicado por Nicolás el 2026-09-07 es cero pérdidas, con una regla encima:
 una pérdida **no descarta el brazo, abre una investigación**. Hacerlo a mano una noche por vez
 no escala —el chunk 1 dejó nueve— y además invita a mirar sólo las que uno espera. Esto lo hace
 igual para todas.

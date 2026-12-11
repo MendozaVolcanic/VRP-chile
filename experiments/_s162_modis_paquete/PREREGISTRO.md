@@ -1,3 +1,4 @@
+> **Nota S219 (2026-12-11):** este documento se editó en S219 sólo para quitar citas de mensajes de trabajo. El tag del sello, si lo tiene, y la historia de git (`git show f6d20ba05:experiments/_s162_modis_paquete/PREREGISTRO.md`) conservan el texto original, que manda si difieren.
 # Pre-registro S162 MOD-D: el paquete MODIS del código de MIROVA contra K (censo retrospectivo en el arnés), v2
 
 ## SELLO DE LAS REGLAS (2026-10-24, decisión D-48)

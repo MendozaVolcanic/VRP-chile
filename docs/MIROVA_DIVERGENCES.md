@@ -5,7 +5,7 @@
 > estado vigente está en la marca S186 que sigue.
 
 > ⚠️ **S192 (A113, 2026-11-21): la reversión pre-autorizada de los tres sensores está SUSPENDIDA.** Decisión de
-> Nicolás del 2026-11-21 (S192): suspenderla hasta que el tablero marque el paso de la vía
+> Nicolás del 2026-11-21 en la sesión coordinadora S192: suspenderla hasta que el tablero marque el paso de la vía
 > a K. Viene del hallazgo F11-102 de la auditoría
 > Codex ronda 2, frente 11 (gravedad 4 condicional, verificador limpio,
 > `D:\codex-vrp\_salida\ronda2\f11_verificacion\VEREDICTO.md`, fuera del repo). Por qué, como geólogo: desde el
@@ -1538,8 +1538,8 @@ Cuando S62+S63 completen:
 > Texto conservado.
 
 > ⚠️ **S186, regla de posición vigente: «radiante», formalizada el 2026-11-15.** Nicolás la aprobó en respuesta
-> a la recomendación b.3 del bloque de arranque S186 (registro: `tasks/LOOP_OBJETIVOS.md` de
-> `loop/activo`).
+> a la recomendación b.3 del bloque de arranque S186 (transmitida por la coordinadora a esta sesión de documentos, no
+> leída de primera mano; registro: `tasks/LOOP_OBJETIVOS.md` de `loop/activo`).
 > La regla: la posición del record de la vía es el centroide del cúmulo 8-conexo que contiene a la alertada de mayor
 > radiancia MIR, aunque haya otra alertada más débil en el cráter; `distance_class` sale de ese centroide y de
 > `inner_radius_km`, y de ahí si el tablero publica. La magnitud no depende de la regla: es la suma de todos los

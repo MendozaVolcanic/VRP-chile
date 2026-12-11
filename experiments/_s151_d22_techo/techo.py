@@ -2,7 +2,7 @@
 """Tarea 1.3 del loop: techo del A/B de D22 bajo el criterio de victoria (S151).
 
 POR QUE. El A/B "max sin la compuerta D22" quedo suspendido en S150 (docs/audit_s150/VERIFICADOR_PREREGISTRO_D22.md).
-Con el criterio decidido por Nicolas el 2026-10-13, por debajo de 1 MW una alerta recuperada y una publicacion de mas pesan
+Con el criterio indicado por Nicolas el 2026-10-13, por debajo de 1 MW una alerta recuperada y una publicacion de mas pesan
 igual. Antes de rehacer el pre-registro conviene saber: (1) si alguna de las perdidas del camino D22 es una alerta
 PROTEGIDA (VRP >= 1 MW, docs/S151_CRITERIO_CLASE_MIROVA.md), porque eso la volveria veto y no suma; (2) cuanto es lo
 maximo que el A/B puede ganar en la suma de errores, contra la cota de lo que puede reabrir (271 negativos limpios

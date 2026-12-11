@@ -3232,7 +3232,7 @@ function buildCards() {
     const fondoEl = det ? marcaFondoNoEstimado("vc-crater-no-medido", det.rec) : null;   // R3F3-V101: la detección de la tarjeta suma alertados sin fondo
     if (fondoEl) card.appendChild(fondoEl);
     // S214 (auditoría S213, F-805): también los preliminares. POR QUÉ: con `!esPreliminar(v)` una pasada no medida de los
-    // 42 se veía como noche sin anomalía; S180 fijó la misma funcionalidad para todos. Su archivo lo escribe
+    // 42 se veía como noche sin anomalía; en S180 se encargó la misma funcionalidad para todos. Su archivo lo escribe
     // .github/workflows/cobertura-sombra-34.yml al terminar cada corrida de la sombra.
     if (typeof CoberturaTablero !== "undefined") { const cobEl = el("div", "vc-no-medido"); card.appendChild(cobEl); CoberturaTablero.pintar(cobEl, v.name, { ventanaMs: 48 * 3600000, prefijo: "En 48 h,", reintento: esPreliminar(v) ? CoberturaTablero.REINTENTO_SOMBRA : null }); } if (typeof CoberturaTablero !== "undefined" && CoberturaTablero.pintarSinNocheVolcan) { const nocEl = el("div", "vc-no-medido"); card.appendChild(nocEl); CoberturaTablero.pintarSinNocheVolcan(nocEl, v.name, { records: () => (allData[v.name] || {}).records || [] }); }   // S199 (F6-112): pasadas no medidas (NASA caída, descarga o lectura fallida); sólo display. S217 (decisión 9 del bloque S216): y la plataforma sin su pasada nocturna en este volcán aunque el aviso global calle (pintarSinNocheVolcan)
     card.appendChild(mon);

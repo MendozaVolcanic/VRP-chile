@@ -63,7 +63,7 @@ divergencia real respecto de MIROVA, que publica el hotspot esté donde esté y
 reporta su distancia. (Las filas del CSV con distancias de 18-31 km existen; la
 etiqueta `FALSO_POSITIVO` que las acompaña es del scraper de Nicolás, no de MIROVA.)
 
-Decisión de Nicolás (S124): la réplica de MIROVA debe detectar el píxel o los píxeles
+Criterio indicado por Nicolás (S124): la réplica de MIROVA debe detectar el píxel o los píxeles
 de mayor valor como lo hace MIROVA, mientras que el experimental se ajusta a
 un área menor donde se sabe que está el cráter activo. Eso es exactamente el diseño
 del pipeline. La única capa que se sale es el frontend.

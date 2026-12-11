@@ -1,3 +1,4 @@
+> **Nota S219 (2026-12-11):** este documento se editó en S219 sólo para quitar citas de mensajes de trabajo. El tag del sello, si lo tiene, y la historia de git (`git show f6d20ba05:experiments/_s162_v375/PREREGISTRO_B.md`) conservan el texto original, que manda si difieren.
 # Pre-registro V375-B (S162): el silencio del código de MIROVA portado a VIIRS 375 en las noches limpias (D-36)
 
 > Escrito antes de despachar el lote y antes de ver ningún resultado del port sobre las pasadas nuevas. Lo que cambie

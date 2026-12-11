@@ -1,3 +1,4 @@
+> **Nota S219 (2026-12-11):** este documento se editó en S219 sólo para quitar citas de mensajes de trabajo. El tag del sello, si lo tiene, y la historia de git (`git show f6d20ba05:experiments/_s162_v750b/PREREGISTRO_V750B.md`) conservan el texto original, que manda si difieren.
 # Pre-registro V750-B (S162): la región sensible (ROI) del código de MIROVA, por volcán, en VIIRS 750
 
 Estado: **SELLADO bajo D-48** (2026-10-24; condición de la coordinadora cumplida: la batería atrapa por aserción 13 de 13

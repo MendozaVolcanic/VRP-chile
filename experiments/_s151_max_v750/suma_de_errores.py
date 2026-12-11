@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Tarea 1.10 del loop: `max` en VIIRS 750 contra el criterio de victoria (suma de errores).
 
-POR QUE. El criterio decidido por Nicolas el 2026-10-13 (tasks/LOOP_OBJETIVOS.md §1.2) veta todo cambio que pierda una
+POR QUE. El criterio indicado por Nicolas el 2026-10-13 (tasks/LOOP_OBJETIVOS.md §1.2) veta todo cambio que pierda una
 alerta protegida (VRP de la pasada >= 1 MW, docs/S151_CRITERIO_CLASE_MIROVA.md) y, por debajo, suma alertas
 perdidas y publicaciones de mas con el mismo peso. VERIFICADOR_DATOS S150 D4 encontro que `max` (brazo F)
 pierde en VIIRS 750 cuatro alertas que el brazo sin Test 1 (B) publicaba: 0,65, 0,41, 0,39 y 0,32 MW.

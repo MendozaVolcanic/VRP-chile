@@ -4,7 +4,7 @@ Resuelve desacople S21: 25 papers MIROVA-relevantes en
 `../../Vault/10_Bibliografia/99_por_clasificar/` no estaban linkeados a VRP Chile.
 
 Idempotente: si el paper ya tiene VRP Chile en su frontmatter, no toca nada.
-NO mueve archivos físicamente (decisión de Nicolás).
+NO mueve archivos físicamente (instrucción de Nicolás).
 
 Uso:
     python scripts/vault_link_papers_to_project.py [--dry-run]

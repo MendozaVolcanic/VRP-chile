@@ -1,3 +1,4 @@
+> **Nota S219 (2026-12-11):** este documento se editó en S219 sólo para quitar citas de mensajes de trabajo. El tag del sello, si lo tiene, y la historia de git (`git show f6d20ba05:experiments/_s151_prereg_fk_11/REGLA_ADOPCION.md`) conservan el texto original, que manda si difieren.
 # Regla de adopción de K, escrita antes de evaluar V2
 
 > **Estado: APROBADA por Nicolás el 2026-10-17** (tal como está en el PR #848,

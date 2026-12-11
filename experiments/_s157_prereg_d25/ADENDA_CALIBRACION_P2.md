@@ -1,3 +1,4 @@
+> **Nota S219 (2026-12-11):** este documento se editó en S219 sólo para quitar citas de mensajes de trabajo. El tag del sello, si lo tiene, y la historia de git (`git show f6d20ba05:experiments/_s157_prereg_d25/ADENDA_CALIBRACION_P2.md`) conservan el texto original, que manda si difieren.
 # Cuarta adenda al pre-registro de D25 sobre K: P2 se calibra como M
 
 **SELLADA por Nicolás el 2026-10-22 (D-42).** Decisión registrada por la sesión dueña del loop (S160

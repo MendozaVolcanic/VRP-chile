@@ -48,7 +48,7 @@ historia de git, commit por commit. **Ninguna afirmación de gravedad 3 o más q
 
 **Frente V: el código de día de la vía es el del `.m` de MIROVA.** Con la lectura A (alerta de MIROVA = fila
 ALERTA_TERMICA con VRP mayor que 0), MODIS de día desde el 31-oct da 12 coincidencias, 3 pérdidas y 3 publicaciones de
-más, todas en Chillán y al borde del umbral. Las tres pérdidas ya están decididas por Nicolás: la del 30-nov 20:50 con
+más, todas en Chillán y al borde del umbral. Las tres pérdidas ya están juzgadas por Nicolás: la del 30-nov 20:50 con
 #1168, y las del 13-nov y 29-nov con #1163. Las «diez» del ciego eran tres, porque contaba filas FALSO_POSITIVO.
 Ningún defecto de código calla o inventa una alerta de hoy. El K1 diurno (-0,5 del `.m` de VIIRS 750 contra -0,6 de la
 Tabla 1 de MODIS) y el corte de reflejo de 12° quedaron declarados en D36 con #1168.

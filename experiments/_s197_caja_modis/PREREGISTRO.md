@@ -1,3 +1,4 @@
+> **Nota S219 (2026-12-11):** este documento se editó en S219 sólo para quitar citas de mensajes de trabajo. El tag del sello, si lo tiene, y la historia de git (`git show f6d20ba05:experiments/_s197_caja_modis/PREREGISTRO.md`) conservan el texto original, que manda si difieren.
 # S197: caja sensible de MODIS centrada en el cráter o en la grilla (pre-registro, escrito antes de correr)
 
 Tarea del 2026-11-23, sobre la pérdida de Chaitén del 19-nov: medir la caja primero. Origen:

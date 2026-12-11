@@ -1,3 +1,4 @@
+> **Nota S219 (2026-12-11):** este documento se editó en S219 sólo para quitar citas de mensajes de trabajo. El tag del sello, si lo tiene, y la historia de git (`git show f6d20ba05:experiments/_s150_ab_d22/PREREGISTRO.md`) conservan el texto original, que manda si difieren.
 # Pre-registro S150: la conectiva max sin la compuerta D22 (abril a agosto de 2026)
 
 > ⚠️ **S151 (loop, tarea 1.3): NO se rehace como A/B en GitHub; la pregunta queda para la sonda de tres

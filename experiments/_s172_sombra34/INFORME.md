@@ -1,7 +1,7 @@
 # Sombra de los 34 volcanes fuera del NRT, con las tres vías «código MIROVA» (S172)
 
 Rama `claude/s172-sombra-34`, worktree `D:\vrp-trabajo\worktrees\s172-sombra34`, sobre main `14fb62030` (tag
-defensivo `pre-s172-sombra-34`). Decisión de Nicolás del 2026-11-02: correr en los otros 34 volcanes
+defensivo `pre-s172-sombra-34`). Decisión de Nicolás del 2026-11-02, dada en el chat de la coordinadora: correr en los otros 34 volcanes
 el código que funciona en los 11 y continuar con todo. El plan
 (`docs/superpowers/plans/2026-11-02-nrt-34-volcanes.md`, rama `loop/activo`) dejaba las grillas para diciembre; esto
 las adelanta. No abrí PR, no mergeé, no creé tags ni despaché nada.

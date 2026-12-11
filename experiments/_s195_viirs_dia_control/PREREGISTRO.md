@@ -1,7 +1,9 @@
+> **Nota S219 (2026-12-11):** este documento se editó en S219 sólo para quitar citas de mensajes de trabajo. El tag del sello, si lo tiene, y la historia de git (`git show f6d20ba05:experiments/_s195_viirs_dia_control/PREREGISTRO.md`) conservan el texto original, que manda si difieren.
 # Pre-registro del control diurno de VIIRS (S195): persistencia nocturna, criterio sellado antes de medir
 
 > **Qué es.** El criterio con que se va a juzgar un control para las manchas diurnas de VIIRS (375 y 750 m), escrito y
-> commiteado **antes** de medir sobre los datos que deciden. Aprobado por Nicolás el 2026-11-22 (S195):
+> commiteado **antes** de medir sobre los datos que deciden. Aprobado por Nicolás el 2026-11-22 (S195;
+> aprobación transmitida por la coordinadora, no leída de primera mano):
 > diseñar y pre-registrar en el experimental un control para las manchas diurnas de VIIRS (por ejemplo, exigir que la
 > celda alertada de día haya alertado alguna vez de noche), el mismo día en que decidió no encender VIIRS de día en
 > producción.
@@ -14,7 +16,7 @@
 > `pipeline/`, perfiles, workflows ni tablero.
 >
 > **Re-sello del 2026-11-23 (S196), por la caja de Nevados de Chillán en NHI-v1.** Decisión de Nicolás sobre la pregunta 3
-> (opción recomendada: corregir y re-sellar; S196). NHI-v1 corrigió el centro de «Nevados de Chillan», que estaba a 61 km del volcán, encima de Antuco
+> (opción recomendada: corregir y re-sellar; transmitida por la coordinadora S196, no leída de primera mano). NHI-v1 corrigió el centro de «Nevados de Chillan», que estaba a 61 km del volcán, encima de Antuco
 > (PR #1 de NHI-v1, merge `55461a4fa6d2`, centro -36.863, -71.377, el de `volcanoes.yaml`), y regeneró la serie desde
 > 2026-01-27; la vieja quedó en `archivo/chillan_ubicacion_antuco_hasta_2026-11-23/` de NHI-v1. Qué cambió: las cajas
 > de NHI se leen ahora en el commit `4d24515abe1e9fcb0a014d13eeb1963483b98993` de NHI-v1 (2026-11-23 05:15 UTC,
@@ -25,7 +27,7 @@
 > 121 publicaciones salen con las mismas etiquetas y supresiones, y `salida_desarrollo.txt` queda igual byte a byte.
 > No se miró ningún dato de veredicto: el brazo no ha corrido sobre V1 a V5.
 >
-> **Decisiones de Nicolás del 2026-11-23** (S196) sobre las preguntas del §10: pregunta 2,
+> **Decisiones de Nicolás del 2026-11-23** (S196; transmitidas por la coordinadora) sobre las preguntas del §10: pregunta 2,
 > opción recomendada: se mantiene una sola mirada, no antes del 2027-03-07; pregunta 3, opción recomendada (corregir y
 > re-sellar): es este re-sello. La pregunta 1 no tiene respuesta registrada aquí; rige lo sellado (cero
 > protegidas perdidas).
@@ -301,7 +303,8 @@ el criterio de R protege sobre todo el calor confirmado por SWIR.
 **Debilidad 5. Grados de libertad abiertos después de mirar.** INVALIDO sin límite de reintentos y mostrando métricas;
 historia y referencia de «un commit fijado al medir». **Qué hice:** con INVALIDO el evaluador no calcula ni muestra
 ninguna métrica; un solo reintento, con lista cerrada de arreglos (§7); los commits de historia, referencia y NHI quedan
-fijados por regla (§3). Menores: cuentas por ventana (V5 es verano) informadas.
+fijados por regla (§3). Menores: cuentas por ventana (V5 es verano) informadas; la decisión de Nicolás llegó
+transmitida y así lo dice la cabecera.
 
 ## 10. Preguntas para Nicolás
 
@@ -320,7 +323,7 @@ fijados por regla (§3). Menores: cuentas por ventana (V5 es verano) informadas.
    corrige antes de medir, se re-sella este pre-registro con la caja nueva de Chillán? **Recomiendo sí a las dos:** el
    re-sello antes de medir no mira datos de veredicto.
 
-Decisiones de Nicolás del 2026-11-23 (S196), opciones recomendadas: 2, una sola mirada, no antes del
+Decisiones de Nicolás del 2026-11-23 (S196; transmitidas por la coordinadora), opciones recomendadas: 2, una sola mirada, no antes del
 2027-03-07; 3, corregir y re-sellar: NHI-v1 se corrigió (PR #1, merge `55461a4fa6d2`) y este documento
 se re-selló el mismo día (cabecera). El laboratorio paso 2 (`experiments/_s194_lab_zona_a/`) se re-selló en el mismo PR.
 

@@ -1,3 +1,4 @@
+> **Nota S219 (2026-12-11):** este documento se editó en S219 sólo para quitar citas de mensajes de trabajo. El tag del sello, si lo tiene, y la historia de git (`git show f6d20ba05:experiments/_s159/mxd03_prereg/PREREGISTRO_MXD03.md`) conservan el texto original, que manda si difieren.
 # Pre-registro S159 (tarea 1.30, decisión D-19): geolocalización MODIS desde MxD03, sobre K
 
 ## SELLO (2026-10-24, decisión D-48 de Nicolás)

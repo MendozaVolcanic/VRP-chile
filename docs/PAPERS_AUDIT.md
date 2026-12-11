@@ -218,5 +218,5 @@ nuevos:
     python scripts/vault_link_papers_to_project.py [--dry-run]
 
 Si un paper se mueve a una subcarpeta temática (ej: `termico/`), el dataview lo
-sigue porque filtra por frontmatter no por path — decisión de Nicolás (S21):
+sigue porque filtra por frontmatter no por path; instrucción de Nicolás (S21):
 **no mover archivos físicamente**.

@@ -253,7 +253,7 @@ La banda de falsas de MODIS no figura en la tabla (su criterio es el contraste e
   alerta trae típicamente dos pasadas con alerta; perder una no pierde la noche. Medido: de jun a ago
   VIIRS 375 perdió 29 pasadas con alerta (23 de ellas bajo 0,10 MW) y sólo 10 noches de 248; hoy pierde
   0 y 0. Un brazo que apague las alertas débiles por pasada pasaría el criterio por noche sin que nadie
-  lo vea. Como el dueño decidió hoy que en VIIRS no se acepta perder alertas débiles, el criterio tiene que
+  lo vea. Como el criterio indicado hoy por el dueño es que en VIIRS no se acepta perder alertas débiles, el criterio tiene que
   medirse **por pasada y por tramo de magnitud de MIROVA**, con la noche como informativo. Para MODIS el
   criterio por noche de la tabla (contraste en Láscar) sí es coherente con su regla, y hoy no se cumple.
 

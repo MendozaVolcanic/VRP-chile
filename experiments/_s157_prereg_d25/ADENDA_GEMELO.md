@@ -1,3 +1,4 @@
+> **Nota S219 (2026-12-11):** este documento se editó en S219 sólo para quitar citas de mensajes de trabajo. El tag del sello, si lo tiene, y la historia de git (`git show f6d20ba05:experiments/_s157_prereg_d25/ADENDA_GEMELO.md`) conservan el texto original, que manda si difieren.
 # Tercera adenda al pre-registro de D25 sobre K: el gemelo mide determinismo, y P2 se decide con ruido de muestreo
 
 **SELLADA por Nicolás el 2026-10-21 (D-34).** Decisión registrada por la sesión dueña del loop (S159): se adopta la

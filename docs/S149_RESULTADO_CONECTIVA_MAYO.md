@@ -103,7 +103,7 @@ registros de los 22 jobs que cada brazo leyó el flag que declara.
 
 ## 7. El recall por tramo de magnitud
 
-Decisión de Nicolás: la réplica tiene que parecerse a MIROVA, que publica bajo 0,5 MW muchas veces. Los datos lo confirman, y
+Criterio indicado por Nicolás: la réplica tiene que parecerse a MIROVA, que publica bajo 0,5 MW muchas veces. Los datos lo confirman, y
 el criterio "ninguna pérdida de 0,5 MW o más" que heredaron estos pre-registros **protege muy poco**: en
 VIIRS 375 el 81 % de las alertas de MIROVA de mayo y el 88 % de las de septiembre están bajo 0,5 MW. La
 regla de Nicolás desde la sesión 10 es que **VIIRS captura todo lo que MIROVA publica, también lo débil,

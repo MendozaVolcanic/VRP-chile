@@ -1,3 +1,4 @@
+> **Nota S219 (2026-12-11):** este documento se editó en S219 sólo para quitar citas de mensajes de trabajo. El tag del sello, si lo tiene, y la historia de git (`git show f6d20ba05:experiments/_s162_v375/PREREGISTRO_C.md`) conservan el texto original, que manda si difieren.
 # Pre-registro V375-C (S162): dónde rigen los umbrales de cumbre del código de MIROVA en VIIRS 375
 
 > Escrito antes de despachar el lote y antes de ver ningún resultado de los brazos nuevos. Lo que cambie después del

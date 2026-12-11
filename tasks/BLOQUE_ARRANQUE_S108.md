@@ -55,7 +55,7 @@ perfil con ambos flags ON, A47) → `per_sensor_metrics.py` antes/después → f
 ## 🔑 Reglas vivas para S108
 - **A45**: el FLIP operacional (§2 o §3) toca NRT → tag + **OK explícito Nicolás** antes. La
   implementación flag-OFF ya está; falta SOLO el flip, que SÍ cambia el dashboard.
-- **Decisión de Nicolás (S107): la revisión se hace en el DASHBOARD, no en el código**: yo manejo lo técnico
+- **Criterio indicado por Nicolás (S107): la revisión se hace en el DASHBOARD, no en el código**: yo manejo lo técnico
   (TDD/verificación/merge flag-OFF); a Nicolás se le lleva lo visible. Traerle resultados
   dashboard-relevantes, no diffs.
 - **A64**: todo reproc → coverage gate (success≠completo). **A48**: los inflados estaban en

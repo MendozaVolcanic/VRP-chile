@@ -1,3 +1,4 @@
+> **Nota S219 (2026-12-11):** este documento se editó en S219 sólo para quitar citas de mensajes de trabajo. El tag del sello, si lo tiene, y la historia de git (`git show f6d20ba05:experiments/_s149_prereg_invierno/PREREGISTRO_INVIERNO.md`) conservan el texto original, que manda si difieren.
 # Pre-registro: la conectiva `max` fuera de septiembre, y el brazo MODIS con banda 22 (S149)
 
 > **VERSION 3. APROBADA por Nicolás el 2026-09-21** (v2 con el orden "mayo y marzo"; la adenda v3 agrega

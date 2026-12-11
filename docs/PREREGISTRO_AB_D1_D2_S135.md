@@ -1,3 +1,4 @@
+> **Nota S219 (2026-12-11):** este documento se editó en S219 sólo para quitar citas de mensajes de trabajo. El tag del sello, si lo tiene, y la historia de git (`git show f6d20ba05:docs/PREREGISTRO_AB_D1_D2_S135.md`) conservan el texto original, que manda si difieren.
 # Pre-registro del A/B de D1 y D2 — para la decisión de Nicolás
 
 > ⚠️ **S158 R2** (docs/AUDIT_S158_R2.md, marca A113; `experiments/_s158_audit_r2/a113/INFORME.md` n 2): este

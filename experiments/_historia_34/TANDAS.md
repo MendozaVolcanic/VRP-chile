@@ -69,7 +69,7 @@ Nicolás autorizó despacharlas en cadena el 2026-11-16. Tanda 3 despachada 2026
 (run 43906817147).
 
 ⚠️ S190 (2026-11-17): el run 43906817147 NO era la tanda 3. Procesó otra vez los cinco de la tanda 2: lo despachó
-`despachar.sh`, programado antes de que Nicolás aprobara el despacho inmediato de la tanda 2, y nadie lo canceló. Unido y
+`despachar.sh`, programado antes del encargo de Nicolás de despachar de inmediato la tanda 2, y nadie lo canceló. Unido y
 ensayado contra main dio 0 records nuevos en los cinco (la vía es reproducible corrida a corrida). La tanda 3 real es el
 run 44037264576 (sección siguiente). Carpeta del duplicado: `D:/vrp-trabajo/temporales/historia_34/tanda2_duplicado_run43906817147`.
 

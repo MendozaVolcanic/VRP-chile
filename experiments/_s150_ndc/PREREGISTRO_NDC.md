@@ -1,3 +1,4 @@
+> **Nota S219 (2026-12-11):** este documento se editó en S219 sólo para quitar citas de mensajes de trabajo. El tag del sello, si lo tiene, y la historia de git (`git show f6d20ba05:experiments/_s150_ndc/PREREGISTRO_NDC.md`) conservan el texto original, que manda si difieren.
 # Pre-registro S150: la réplica frente a una erupción (Nevados de Chillán, 2026-09-14 a 2026-10-07)
 
 > **VERSIÓN 3, APROBADA por Nicolás el 2026-10-08** (S150). Despacho desde el

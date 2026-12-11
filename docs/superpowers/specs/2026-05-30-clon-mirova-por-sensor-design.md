@@ -20,7 +20,7 @@
 >   AUDIT_S94). **F2 antes que F3.**
 > - Plan F2–F5 replanteado en AUDIT_S94 §5. Lo de abajo queda como contexto histórico.
 
-## 1. Objetivo (decisión de Nicolás, verificable)
+## 1. Objetivo (criterio indicado por Nicolás, verificable)
 
 Replicar el comportamiento de MIROVA, que **reporta cada satélite por separado**:
 1. NO reporta artefactos de campo frío (path D sobre nieve/cirrus/glaciar).

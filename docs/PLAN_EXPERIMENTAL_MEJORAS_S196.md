@@ -91,7 +91,7 @@ reapertura.
 
 | orden | id | mejora | por qué en este lugar |
 |---|---|---|---|
-| 0 | P0 | que una anomalía conocida no esconda un foco nuevo | decisión de Nicolás del 2026-11-23, va primero; su parte (1) no toca la detección y sale con la partición de #1092 |
+| 0 | P0 | que una anomalía conocida no esconda un foco nuevo | requisito de Nicolás del 2026-11-23, va primero; su parte (1) no toca la detección y sale con la partición de #1092 |
 | 1 | P1 | MEJ-8, agua (Laguna del Maule) | es la única con una falsa alarma visible en el tablero público (los 34, como preliminares); el primer paso es un A/B aislado de Laguna del Maule y después una decisión de geometría |
 | 2 | P10 | retiro de la sombra C0 | cuesta 186 minutos-job por día (plan S190 §3) y su vigilancia da `SIN_OBJETO` desde S193; libera cupos para los pasos 4 a 6 del laboratorio |
 | 3 | P9 | vara de Lastarria | sin ella Lastarria no vota en MEJ-5 (`experiments/_s194_lab_zona_a/PREREGISTRO.md`); la persistencia medida dice que hay algo fijo, pero no sirve de juez: la vara útil es OVDAS o TIR |
@@ -636,8 +636,9 @@ para elegir el radio sobre un mapa e irlo moviendo (transmitido por la coordinad
 | D-H | **(a), con visor**: un radio del edificio por volcán, que elige Nicolás moviéndolo sobre un mapa | El visor lo arma la sesión `s196-visor-radios`. Hasta que Nicolás guarde los radios, los pasos del P0 que dependen de D-H (series por área, zona nueva, edificio entero) no parten |
 | D-I | **(a)**: la alerta de zona nueva se muestra sólo en la pestaña Laboratorio, con el aviso de que es experimental | El tablero operacional sigue igual a MIROVA hasta tener la tasa de zonas nuevas y su acierto contra OVDAS |
 
-Esas cuatro quedaron decididas. D-A, D-C, D-D, D-F y D-G no se registran aquí como decididas: siguen abiertas
-con la recomendación de la tabla de abajo hasta que Nicolás decida cada una.
+Esas cuatro decisiones las transmitió la coordinadora (no leídas de primera mano). D-A, D-C, D-D, D-F y D-G no se
+registran aquí como decididas: siguen abiertas con la recomendación de la tabla de abajo hasta que se transmita la
+decisión de Nicolás sobre cada una.
 
 | # | pregunta | opciones | recomendación |
 |---|---|---|---|

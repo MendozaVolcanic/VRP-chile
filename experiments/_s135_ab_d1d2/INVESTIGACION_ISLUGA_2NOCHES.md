@@ -1,6 +1,6 @@
 # Las dos noches que pierde el brazo fiel — Isluga, 30-jun y 1-jul
 
-> Primera investigación bajo la decisión de Nicolás del 2026-09-07: no perder nada que
+> Primera investigación bajo el criterio indicado por Nicolás el 2026-09-07: no perder nada que
 > MIROVA entregue, ser lo más fiel posible, entender por qué difieren y arreglarlo
 > cuando difieren. Datos parciales del A/B (chunk 1, Isluga completo; los otros cinco volcanes
 > todavía corriendo). Todo sale de los artefactos del run 34173711390 y del cargador canónico.

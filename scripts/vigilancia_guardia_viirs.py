@@ -24,7 +24,7 @@ decisiones 3 y 7).
 POR QUÉ (fenómeno → mecanismo): con las vías encendidas, VIIRS verá cada volcán como lo ve MIROVA: el gránulo pasado a su
 grilla, su detector, su fondo y la suma de todos los alertados. En la sombra casi calza con MIROVA, pero el costo aceptado
 es que puede callar señales débiles que K publica, y en un volcán que empieza una fase efusiva esa señal débil es la que
-importa. Nicolás decidió encender con K corriendo aparte como guardia. Este script compara, cada día y sensor por sensor,
+importa. Por preferencia de Nicolás se encendió con K corriendo aparte como guardia. Este script compara, cada día y sensor por sensor,
 producción (la vía) contra la guardia (K) contra MIROVA, y dice qué hacer con lo que encuentra.
 
 Los dos encendidos (B1 para VIIRS 375, B2 para VIIRS 750) se revierten por separado: por eso se corre una vez por sensor

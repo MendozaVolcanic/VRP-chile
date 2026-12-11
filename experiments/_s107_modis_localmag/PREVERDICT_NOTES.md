@@ -109,7 +109,7 @@ med, max 5.77)**. VIIRS 375m (más sensible que MODIS 1km) NO los ve → muy pro
 **ruido térmico al cráter** (gradiente/sub-pixel), no foco real.
 **Decisión del flip §1 para NdC, pendiente**: (a) §2 V-B podría bajar la magnitud (0.42 MW)
 bajo el umbral de display → mitiga el destape; (b) sin MIROVA no hay paridad que romper
-(ni a favor ni en contra); (c) requiere ground truth NdC (TIF/Chrome A61/A62) o decisión
-de Nicolás. **NO bloquea el flip en los otros 10** (93–100% señal real). El flip
+(ni a favor ni en contra); (c) requiere ground truth NdC (TIF/Chrome A61/A62) o criterio
+experto de Nicolás (geólogo). **NO bloquea el flip en los otros 10** (93 a 100% señal real). El flip
 es global (un flag); si NdC resulta ruido, el gate de magnitud/§2 es la mitigación correcta
 (NO un gate per-vol, anti-MISSION).

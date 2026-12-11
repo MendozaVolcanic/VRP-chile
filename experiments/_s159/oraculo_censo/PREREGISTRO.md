@@ -1,3 +1,4 @@
+> **Nota S219 (2026-12-11):** este documento se editó en S219 sólo para quitar citas de mensajes de trabajo. El tag del sello, si lo tiene, y la historia de git (`git show f6d20ba05:experiments/_s159/oraculo_censo/PREREGISTRO.md`) conservan el texto original, que manda si difieren.
 # Pre-registro: censo del oráculo de MIROVA en todos los negativos limpios de VIIRS 750 (S159)
 
 > Escrito y commiteado ANTES de despachar el censo (2026-10-21). Escala aprobada por Nicolás:

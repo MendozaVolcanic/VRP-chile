@@ -1,3 +1,4 @@
+> **Nota S219 (2026-12-11):** este documento se editó en S219 sólo para quitar citas de mensajes de trabajo. El tag del sello, si lo tiene, y la historia de git (`git show f6d20ba05:experiments/_s151_ab_diurno/ADENDA_K.md`) conservan el texto original, que manda si difieren.
 # Adenda del pre-registro del A/B diurno de VIIRS: repetirlo sobre K (tarea 1.32, D-10, issue #813)
 
 Estado: **SELLADA por Nicolás el 2026-10-18 (~23:00 UTC), v2.** Decisión (D-25): las dos opciones recomendadas,

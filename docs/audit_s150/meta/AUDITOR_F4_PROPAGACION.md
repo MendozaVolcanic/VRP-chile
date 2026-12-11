@@ -72,7 +72,7 @@ Las otras cuatro mediciones llevan su encabezado en la sección donde se usan.
   líneas sobre la erupción, la prueba o las decisiones.
 - **QUÉ PASA**: Nevados de Chillán está en erupción desde el 2026-09-28 (AUDIT_S150 §0) y la prueba que separa
   detector, tope y etiqueta MODIS está **aprobada por Nicolás para despacharse desde el 2026-10-13**
-  (`project_s150_estado.md`, decisiones del 2026-10-08, punto 1). Esa fecha, la decisión de la anomalía
+  (`project_s150_estado.md`, respuestas del 2026-10-08, punto 1). Esa fecha, la decisión de la anomalía
   mayor, la reapertura de las metas, el reproceso de la historia el día de la adopción y el experimental congelado
   viven sólo en `docs/AUDIT_S150.md:150-164` y en la memoria de detalle. El último bloque de arranque es el de
   S149, y la línea de S150 del índice de memoria (que se carga sola en cada sesión) describe el sistema caído y

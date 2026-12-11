@@ -1,8 +1,9 @@
+> **Nota S219 (2026-12-11):** este documento se editó en S219 sólo para quitar citas de mensajes de trabajo. El tag del sello, si lo tiene, y la historia de git (`git show f6d20ba05:experiments/_s196_lab_piso/PREREGISTRO.md`) conservan el texto original, que manda si difieren.
 # Pre-registro de la palanca del piso en la zona A del laboratorio (MEJ-5): criterio sellado (S196)
 
 > **Qué es.** El criterio con que se va a elegir y juzgar el **piso** del umbral contextual nocturno en la zona A del
-> perfil `laboratorio`, escrito y commiteado **antes** de que exista un solo record con esa palanca. Decisión de Nicolás
-> del 2026-11-23 (S196): pausar el barrido y pre-registrar la palanca del
+> perfil `laboratorio`, escrito y commiteado **antes** de que exista un solo record con esa palanca. Encargo de Nicolás
+> del 2026-11-23 (S196; transmitido por la coordinadora, no leído de primera mano): pausar el barrido y pre-registrar la palanca del
 > piso, después de que el barrido del factor s (S195, run 45114681532) se aplanara.
 >
 > **Relación con el pre-registro S194** (`experiments/_s194_lab_zona_a/PREREGISTRO.md`). Éste **reemplaza su §5** (la
@@ -421,7 +422,8 @@ Nada de esto se toca en este PR. Para correr el barrido hace falta:
 2. **¿Autorizas el cambio de código del §9 con tag defensivo?** Toca `pipeline/mirova_v750_codigo.py` (A45).
 3. **¿El barrido corre entero (10 volcanes, desde 2026-03-01) o por tandas como el de s?** Son nueve brazos.
 
-Decisiones de Nicolás (2026-11-23, ~12:30 UTC, S196), las tres opciones recomendadas: (1) s = 3; (2) A45 autorizado;
+Decisiones de Nicolás (2026-11-23, ~12:30 UTC, dadas en la sesión coordinadora S196 y transmitidas a esta sesión,
+no leídas de primera mano), las tres opciones recomendadas: (1) s = 3; (2) A45 autorizado;
 (3) por tandas. La 1 confirma lo sellado: `S_A = 3.0` no cambia, así que el
 evaluador y su sha256 quedan iguales y no hay re-sello. La 2 autoriza el cambio de código del §9 con tag defensivo,
 en un PR aparte. La 3 fija que el barrido se despacha por tandas, como el de s.

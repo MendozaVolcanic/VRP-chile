@@ -1689,7 +1689,7 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   Online; enviar el correo a Coppola (`docs/audit_s139/BORRADOR_CORREO_COPPOLA.md`). #889 (toca `pipeline/`, en conflicto
   con main) queda en la cola de `loop-instrumento`.
 
-### 2026-10-24 ~15:45 UTC (S162): verificador de los cúmulos por matriz; Nicolás decide programa por sensor en sesiones hijas con loop propio
+### 2026-10-24 ~15:45 UTC (S162): verificador de los cúmulos por matriz; encargo de Nicolás: programa por sensor en sesiones hijas con loop propio
 - Verificador limpio (Opus, `experiments/_s162_vuelta2/VERIFICADOR_CUMULOS_MATRIZ.md`, origin/main 80b819828):
   CM162-01 CONFIRMADO EN PARTE (G3): mecanismo y los dos casos se reproducen; en K cambian 7 a 13 de 290
   publicaciones V750 según el umbral, sólo 1 protegida cruza 1 MW (Láscar 2026-05-05 06:06); control a nadir 0
@@ -2188,7 +2188,7 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   workflows, Mirova-v1#19), no de MIROVA; las 39 reescrituras del OCR son correcciones MANUALES documentadas de Nicolás
   (15-jun y 4-ago) que dejaron 0 contradicciones con la tabla; el veredicto de K no cambia (referencia congelada por hash).
   Riesgo latente: `scripts/clase_mirova.py:65-75` cuenta como protegida una alerta OCR aunque la tabla diga FALSO_POSITIVO.
-  Decisión de Nicolás: latest.php es la fuente más creíble; auditoría de Mirova-v1 en sesión aparte (`audit-mirova-v1`, copia parcial
+  Criterio indicado por Nicolás: latest.php es la fuente más creíble; auditoría de Mirova-v1 en sesión aparte (`audit-mirova-v1`, copia parcial
   en `D:\vrp-trabajo\mirova-v1`, sólo lectura).
 - **Cese de Suomi NPP** (`experiments/_s159/cese_snpp/`): el 2-nov el pipeline se apaga en SILENCIO (CMR devuelve [],
   `fetch.py:1085-1088` sigue sin registrar falla, «Cobertura: completa», código 0; simulado sin red). Ninguna vigilancia

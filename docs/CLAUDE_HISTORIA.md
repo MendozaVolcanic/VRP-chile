@@ -2174,7 +2174,7 @@ local (`find documentacion/ -iname "*<topic>*"`), síntesis, PDF, y sólo entonc
   `inner_radius_km` sólo clasifica. (S186)
 
 - **Regla de posición «radiante» (decisión de Nicolás del 2026-11-15 en S186, respuesta a
-  §b.3 del bloque S186):** la
+  §b.3 del bloque S186; transmitida por la coordinadora S186):** la
   posición del record de la vía es el centroide del cúmulo 8-conexo que contiene a la alertada de mayor radiancia MIR,
   aunque haya otra alertada más débil en el cráter; `distance_class` y la publicación en el tablero salen de ahí. El
   VRP no depende de la regla (suma de todos los alertados, D32). Clase igual a la de MIROVA en 98,7 % de 2.037

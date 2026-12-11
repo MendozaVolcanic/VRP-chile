@@ -1,3 +1,4 @@
+> **Nota S219 (2026-12-11):** este documento se editó en S219 sólo para quitar citas de mensajes de trabajo. El tag del sello, si lo tiene, y la historia de git (`git show f6d20ba05:experiments/_s159/n/PREREGISTRO_CENSO_N.md`) conservan el texto original, que manda si difieren.
 # Pre-registro del censo de F en negativos limpios (S159, frente N, adenda al PREREGISTRO_N.md)
 
 > Escrito y commiteado ANTES de despachar el censo. Aprobado por Nicolás el 2026-10-21: despachar el censo de ~120

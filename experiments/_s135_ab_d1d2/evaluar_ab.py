@@ -401,7 +401,7 @@ def main():
     print(f"\nDesempate por fidelidad (D > C > B > E): "
           f"{ganador if ganador else 'ninguno cumple los tres criterios'}")
 
-    # pérdidas a investigar (decisión de Nicolás del 2026-09-07: entender, no descartar)
+    # pérdidas a investigar (criterio indicado por Nicolás el 2026-09-07: entender, no descartar)
     print("\nNoches perdidas por brazo (cada una abre una investigación, no descarta el brazo):")
     for letra, perfil, _ in BRAZOS:
         b = res["brazos"].get(perfil)

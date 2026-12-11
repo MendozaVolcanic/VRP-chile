@@ -1,3 +1,4 @@
+> **Nota S219 (2026-12-11):** este documento se editó en S219 sólo para quitar citas de mensajes de trabajo. El tag del sello, si lo tiene, y la historia de git (`git show f6d20ba05:experiments/_s190_diurno/ADENDA_VIA.md`) conservan el texto original, que manda si difieren.
 # Adenda V al pre-registro diurno: el día con la vía «código MIROVA» (S190, issue #813)
 
 Estado: **SELLADA por Nicolás el 2026-11-17 (sesión s190-diurno, hora del servidor

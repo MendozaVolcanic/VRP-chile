@@ -134,7 +134,7 @@ Gravedad del verificador (1 a 5). Veredicto: C = CONFIRMADO, P = CONFIRMADO EN P
 | 252 | F3 | La nota A85 corregida por #950 en `CLAUDE.md` sigue sin marca en `SINTOMAS.md` | C | 2 |
 | 254 | F3 | ⚠️ S175 VPR955-01 (marca A113): #952 está mergeado en main desde el 2026-11-07 15:55 GMT (`36a191d45`), después de la base de medición; si ese merge cura este hallazgo es SIN DATO, porque nadie volvió a correr `leer_retro.py` con insumo vacío. Texto de la base: «Sí, arréglalos» (falsos verdes de cenit) no está en main; con el código de la base, insumo vacío y alertas sin cenit salen SIN SUSTRATO y se rotulan OK | C | 2 |
 | 257 | F3 | El censo S145 no ve las dos líneas base rojas ni los cierres desde S160 (65 coincidencias fuera de `censo.DOCS`) | C | 2 |
-| 258 | F3 | Parámetros del lector sellado de V750-A fijados sin decisión registrada de Nicolás (declarados); una cita mezcla dos decisiones (V3-01) | P | 2 |
+| 258 | F3 | Parámetros del lector sellado de V750-A fijados sin aprobación explícita registrada de Nicolás (declarados); una cita mezcla dos decisiones (V3-01) | P | 2 |
 | 104 | F0 | Decisión 9, V0b-01 y C-07: K1 sigue en -0,8 y el tope D9 acoplado a K1 | P | 2 |
 | 105 | F0 | C-09: la fila OCR de Lastarria del 2026-04-18 sigue contando como protegida | P | 2 |
 | 106 | F0 | V2-09: umbrales de cumbre hasta `inner_radius`; «MIROVA usa 7 × 7 píxeles» no se sostiene tal cual | P | 2 |

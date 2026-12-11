@@ -1,6 +1,6 @@
 """S124 — cada perfil escribe en SU base de datos. Nunca dos en la misma.
 
-Decisión de Nicolás: los perfiles deben poder manejarse por separado y sus
+Requisito indicado por Nicolás: los perfiles deben poder manejarse por separado y sus
 bases de datos no deben mezclarse.
 
 Por qué importa, en concreto: un JSON de records no guarda con qué configuración

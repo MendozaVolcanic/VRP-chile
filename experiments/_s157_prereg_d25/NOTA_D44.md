@@ -1,3 +1,4 @@
+> **Nota S219 (2026-12-11):** este documento se editó en S219 sólo para quitar citas de mensajes de trabajo. El tag del sello, si lo tiene, y la historia de git (`git show f6d20ba05:experiments/_s157_prereg_d25/NOTA_D44.md`) conservan el texto original, que manda si difieren.
 # D-44: lectura de la cuarta adenda y controles antes del tag de lectura de D25
 
 **Decidida por Nicolás el 2026-10-22**, antes del tag de lectura y sin haber abierto V1, V2a, V2b ni el brazo del 17

@@ -33,7 +33,7 @@
   pregunta si lo que el audit cuenta como acierto es la misma anomalía que alertó MIROVA). F3 es nuevo a medias (las decisiones
   del dueño contra el código nunca se auditaron; los cierres sí, en S160 F4). F5 es nuevo (encargo del 2026-11-06).
   Orden de recorte si hay que achicar: F3.
-- **Tercera ronda (2026-11-07, decisión de Nicolás)**: protegidas diurnas fuera del criterio (F5 I9), poder por volcán (I10),
+- **Tercera ronda (2026-11-07, encargo de Nicolás)**: protegidas diurnas fuera del criterio (F5 I9), poder por volcán (I10),
   posición después del congelamiento de los TIF con las láminas PNG y las alertas MODIS de Láscar sin TIF (I2), e
   inventario de qué trae cada CSV, con el OCR incompleto (I7).
 - **Siete mejoras de S174 (2026-11-07, encargo)**, todas dentro de los cinco frentes: base refijada en la
@@ -157,7 +157,7 @@ eje que su instrumento tiene que volver a encontrar antes de que su cero valga) 
 
 - **Pregunta**: cada decisión aprobada por Nicolás y cada cierre escrito desde S160, ¿está en el código de hoy como se
   aprobó, y sus rebajas llegaron a todo lo que las cita (A113)?
-- **Hallazgo**: decisión aprobada sin implementar o implementada distinto; implementada sin decisión de Nicolás registrada
+- **Hallazgo**: decisión aprobada sin implementar o implementada distinto; implementada sin aprobación explícita de Nicolás registrada
   (aprobación reenviada, guía §6 paso 6); cierre sin respaldo citable; rebaja no propagada a CLAUDE.md, `MISSION.md`,
   `MIROVA_DIVERGENCES.md`, `SINTOMAS.md` o la memoria. Veredicto por ítem: verificado, en parte, refutado, SIN EVIDENCIA
   o «no era un cierre».
@@ -345,7 +345,7 @@ sesión propia con el esfuerzo fijado por la app (`set_session_effort`), que req
 porque una sesión no puede iniciar otras por pedido de otra sesión; o (b) seguir y escribir el esfuerzo
 real como limitación en la cabecera de `docs/AUDIT_S175.md`. El esfuerzo declarado de cada agente va al registro.
 
-**Olas** (cambiadas el 2026-11-07 por decisión de Nicolás: se lanza ya, de a uno o dos a la vez; 5 a 6
+**Olas** (cambiadas el 2026-11-07 por decisión de Nicolás: se lanza ya, de a uno o dos a la vez; estimación no verificada aquí: 5 a 6
 millones de tokens son un 5 a 6 % de la cuota que queda): 0) base, instantánea, insumos y sonda de esfuerzo; 1) F5 y
 F2; 2) F3 y F0, a medida que se libera un cupo; cada verificador entra en cuanto termina su auditor y ocupa uno de los
 dos cupos; 3) F1 desde el 2026-11-09 09:30 UTC, después de la corrida del audit semanal, y V1; 4) síntesis. Nunca más
