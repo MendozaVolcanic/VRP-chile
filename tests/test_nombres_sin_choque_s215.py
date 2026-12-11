@@ -3,7 +3,7 @@
 POR QUÉ. Con la etapa 1 de los 87 (S212, #1195) entraron «Hornopirén» y «Yanteles» con tarjeta propia, y dos entradas
 viejas seguían llamándose «Yate-Hornopirén» y «Corcovado-Yanteles». Por sus coordenadas esas entradas son Yate (a 0,8 km)
 y Corcovado (a 0,6 km): el ranking SERNAGEOMIN 2023 separa Yate (posición 20) de Hornopirén (29) y Corcovado (57) de
-Yanteles (38). Un aviso «hay calor en Hornopirén» quedaba ambiguo entre dos tarjetas. Nicolás aprobó «Yate» y «Corcovado».
+Yanteles (38). Un aviso «hay calor en Hornopirén» quedaba ambiguo entre dos tarjetas. Nicolás aprobó los nombres Yate y Corcovado.
 
 QUÉ CAMBIA Y QUÉ NO. Cambia sólo el nombre que ve el operador (`display_name` de volcanoes.yaml y `display` de las dos
 vistas del tablero que listan la sombra). La clave interna (`YateHornopiren`, `CorcovadoYanteles`) NO cambia: es el

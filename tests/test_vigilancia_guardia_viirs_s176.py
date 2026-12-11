@@ -566,7 +566,7 @@ def test_cadena_una_minima_de_d9_cuenta_como_negativo_limpio(disco):
 
 
 def test_cotas_selladas_son_las_de_la_regla_s178():
-    """S178: Nicolás selló la regla de reversión de VIIRS («Sello la regla», 2026-11-10). Las cotas del vigilante son las de
+    """S178: Nicolás selló la regla de reversión de VIIRS (2026-11-10). Las cotas del vigilante son las de
     la tabla §4.4 de experiments/_s176_v375e_adopcion/REGLA_REVERSION_V375E_BORRADOR.md (D1 C-rad y D2), y el texto de la
     regla las dice con «más de»: si una cambia en un lado y no en el otro, esta prueba cae."""
     assert vv.COTAS == {"VIIRS375": {"muy_bajo": 14, "sobrepublicacion": 17},

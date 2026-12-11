@@ -249,8 +249,8 @@ def test_r_w7_beneficio_solo_de_w7_pasa_a_decide_con_m4():
 
 
 def test_r_w7_lectura_2_un_brazo_malo_en_todas_las_ventanas_sale_no_adoptar():
-    """R-W7, lectura 2 (simétrica con R-CH), elegida por Nicolás el 2026-11-21 sobre PREGUNTA_R_W7.md: «acepto los 4
-    mientras nos acerquen a nuestros objetivos». Un brazo que publica sin discriminar en W2 sale NO ADOPTAR con y sin
+    """R-W7, lectura 2 (simétrica con R-CH), elegida por Nicolás el 2026-11-21 sobre PREGUNTA_R_W7.md (aceptó las 4
+    lecturas recomendadas). Un brazo que publica sin discriminar en W2 sale NO ADOPTAR con y sin
     W7 y queda NO ADOPTAR; con la lectura literal habría salido DECIDE NICOLÁS CON M4."""
     e = Escena().base()
     publicar_negativos(e, V750, 30)

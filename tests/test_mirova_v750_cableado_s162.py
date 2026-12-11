@@ -2,8 +2,8 @@
 """S162 V750-A: pruebas del CABLEADO de la vía «código MIROVA» en process_viirs_mod.py, store.py y run_pipeline.py.
 
 Sin argumento nuevo en calculate_vrp: la vía reconoce el volcán por sus coordenadas de volcanoes.yaml, así que
-run_pipeline.py no cambia y la firma sigue siendo la de process_viirs (GR1). Cableado aprobado por Nicolás (A45; relayado por la coordinadora S163 el 2026-10-26: «continúa con todo lo que
-recomiendes apruebo los últimos 3 puntos»), con el flag APAGADO; encenderlo es otra decisión suya. Comprueban: con el flag apagado calculate_vrp no toca
+run_pipeline.py no cambia y la firma sigue siendo la de process_viirs (GR1). Cableado aprobado por Nicolás (A45; relayado por la coordinadora S163 el 2026-10-26: aprobó los últimos 3
+puntos recomendados), con el flag APAGADO; encenderlo es otra decisión suya. Comprueban: con el flag apagado calculate_vrp no toca
 el módulo; con el flag encendido devuelve el record de la vía y le pasa el nombre del volcán; un volcán sin grilla corre
 K y el record lo dice; la firma y la llamada de run_pipeline no cambian; y el almacén no aplica a un record de la vía las
 compuertas de la era K que el código de MIROVA no tiene (A118).

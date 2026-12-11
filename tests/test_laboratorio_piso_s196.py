@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """S196: el piso del umbral contextual nocturno en la zona A del laboratorio (pre-registro sellado
-experiments/_s196_lab_piso/PREREGISTRO.md, §3, §5 y §9; A45 de Nicolás del 2026-11-23, «Sí, A45 (Recomendado)»).
+experiments/_s196_lab_piso/PREREGISTRO.md, §3, §5 y §9; A45 de Nicolás del 2026-11-23).
 
 EL FENÓMENO. En la región sensible, de noche, el umbral es max(mu + s·sd, piso) en NTI y en ETI. En una escena quieta
 (fondo parejo, sd chica) manda el piso fijo de 0,003 y un foco que contrasta 0,002 queda fuera. La palanca baja ese
