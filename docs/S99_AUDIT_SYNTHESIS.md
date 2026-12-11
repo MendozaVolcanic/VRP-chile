@@ -1,6 +1,6 @@
 # S99 — Síntesis de auditoría (Tupungatito 19× + PCC >1000 MW + Núcleo/Cluster)
 
-Auditoría pedida por Nicolás (A62 adversarial: insistencia del experto = señal).
+Auditoría pedida por Nicolás (A62 adversarial).
 4 ramas en paralelo, evidencia en `experiments/_s99_audit/`. NADA de pipeline tocado
 (gate de diseño / brainstorming). Ningún número transcrito a mano (S91): todos de
 scripts reproducibles citados.

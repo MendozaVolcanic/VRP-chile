@@ -12,10 +12,10 @@
 > (8 vecinos contra 3 × 3 con el central, ETI sin recalcular y μ, σ sin el piso de -0,1: D26), y que nuestro primer
 > pase lleva la compuerta de D22 que el de MIROVA no tiene. Texto conservado.
 
-> **DECIDIDO por Nicolás el 2026-09-07.** Sus tres respuestas, textuales en lo esencial:
-> autoriza tocar el pipeline; corre sobre los seis volcanes que deciden; y **«no debemos perder
-> nada que MIROVA esté entregando, debemos ser lo más fiel posible y entender por qué sucede y
-> arreglar cuando diferimos»**. Esa tercera frase endurece el criterio 1 de un 10 % a **cero**, y
+> **DECIDIDO por Nicolás el 2026-09-07.** Sus tres decisiones:
+> autoriza tocar el pipeline; corre sobre los seis volcanes que deciden; y **no perder
+> nada que MIROVA esté entregando, ser lo más fiel posible, entender por qué sucede y
+> arreglar cuando diferimos**. Esa tercera decisión endurece el criterio 1 de un 10 % a **cero**, y
 > cambia qué se hace ante una diferencia: no se descarta el brazo, se investiga el mecanismo.
 > Todo el documento quedó actualizado con eso; §«Lo que necesito de vos» se conserva al final
 > como registro de lo que se preguntó.

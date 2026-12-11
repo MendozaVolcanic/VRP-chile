@@ -92,7 +92,7 @@ método que sale de esta ronda.
 
 ## Addendum S117 (2026-06-28) — Hilo 3 / acción 3 CERRADA: NO existe fix seguro para el re-ancla ctx_cluster
 
-Nicolás eligió investigar #1b a fondo ("podemos probar todo"). Antes de implementar (gate de
+Nicolás eligió investigar #1b a fondo. Antes de implementar (gate de
 brainstorming + A45), se ejecutó un **probe read-only** y se cruzó con la data de S106. **Convergen en
 que no hay fix seguro** → #1b cerrado (regla **A84**). No se tocó pipeline.
 

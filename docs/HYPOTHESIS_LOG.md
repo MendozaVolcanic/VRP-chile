@@ -30,7 +30,7 @@
 
 ## H_S70_PATH_D_CIRRUS_FP — Path D dNTI contextual genera FPs masivos + amplificación VRP en cirrus alto
 
-- **Formulada**: S70-2 (2026-05-20) tras Nicolás reportar "MW altos 20 en dashboard Lastarria" y diagnóstico empírico confirmar mecanismo.
+- **Formulada**: S70-2 (2026-05-20) tras un aviso de Nicolás (MW altos, unos 20, en el dashboard de Lastarria) y diagnóstico empírico confirmar mecanismo.
 - **Pregunta**: ¿Los picos 20-30 MW que muestra el dashboard Lastarria son señal real, FPs nuestros, o señal real amplificada?
 - **Investigación S70-2 T4** (commits `b1c4c21` + diagnóstico `/tmp/cross_check_results.json`):
   - 32 records Lastarria summit eqVrp>5 cross-checked vs MIROVA NRT
@@ -139,7 +139,7 @@
 
 ## H_S68_TIF_ARCHIVE_NOT_STOPPED — TIF archive scraper SÍ funciona, solo directorio local desactualizado
 
-- **Formulada**: S68 (2026-05-20) tras Nicolás cuestionó por qué reporté "TIF scraper parado = tarea Nicolás".
+- **Formulada**: S68 (2026-05-20) tras revisar por qué se reportó "TIF scraper parado" como tarea manual.
 - **Hipótesis inicial (refutada)**: TIF archive scraper parado desde 2026-05-11 (agente C audit S67).
 - **Hipótesis revisada (CONFIRMADA)**: el scraper TIF corre perfectamente. Lo que está desactualizado es el **directorio LOCAL** `mirova-tif-archive/` (no se sincroniza con `git pull`).
 - **Evidencia**:
@@ -262,7 +262,7 @@ Otros 6: stat "Detecciones" ≠ tabla events count, fallback legacy sin distance
 - **Hipótesis inicial S62-S63 (refutada)**: anomalía Tupungatito en (-33.43, -69.79) (bin top 49% records). Era considerada actividad persistente flanco SE.
 - **Hipótesis revisada (CONFIRMADA)**: el cráter activo Tupungatito está en `vent_lat` actual (-33.388686, -69.826254). El bin (-33.43, -69.79) son FPs sistemáticos del pipeline causados por `mirova_center` mal posicionado (S16 puso offset 2.99 km SE basado en bbox center KMZ, NO en centroide de actividad).
 - **Evidencia decisiva**:
-  - **Nicolás confirmó**: "es un lago cratérico que se calienta y tiene fumarolas, coords (-33.388686, -69.826254)" — coincide casi exactamente con `vent_lat` Nicolás actual (~40m diferencia)
+  - **Confirmado por Nicolás**: lago cratérico que se calienta y tiene fumarolas, coords (-33.388686, -69.826254); coincide casi exactamente con el `vent_lat` actual (~40m diferencia)
   - **PNG MIROVA Distance Tupungatito**: muestra banda densa horizontal detecciones <7km **pegada a 5 km** todo el año (cientos de puntos rojos)
   - **Cálculo dist**: mirova_center (-33.4269, -69.8004) → cráter Nicolás (-33.388, -69.826) = **4.87 km** ≈ banda 5 km MIROVA
   - **Cluster MIROVA NRT**: actividad real está EN el cráter (vent_lat), MIROVA reporta dist 5 km desde su mirova_center (que NO es coord de actividad)
@@ -360,7 +360,7 @@ Otros 6: stat "Detecciones" ≠ tabla events count, fallback legacy sin distance
 
 ## H_S61_MIROVA_DIST_FIXED_VILLARRICA — Las 9 ALERTAS Villarrica reportan dist=0.84km idéntico, MIROVA usa coord nominal NO el centroide del cluster
 
-- **Formulada**: S61 (2026-05-18) tras Nicolás pidió revisar CSV actualizado y notar que todas las ALERTAS Villarrica recientes están "a 0.8 km, dentro del cráter".
+- **Formulada**: S61 (2026-05-18) tras una revisión del CSV actualizado (pedido de Nicolás) que mostró que todas las ALERTAS Villarrica recientes están "a 0.8 km, dentro del cráter".
 - **Hallazgo empírico**: las 9 ALERTAS_TERMICA históricas de Villarrica en CSV consolidado tienen TODAS `Distancia_km=0.84` exactamente (1 valor único). Otros Tier A varían: Lascar 22 únicas en 294, Lastarria 9 en 96, Isluga 12 en 93, PlanchonPeteroa 6 en 48, PCC 19 en 114.
 - **Hipótesis inicial (parcialmente refutada)**: MIROVA reporta dist desde coord Smithsonian GVP a centroide del cluster MIROVA. Verificación: vent Nicolás Villarrica (-39.420292, -71.939908) a Smithsonian (-39.42, -71.93) = 0.85 km ≈ 0.84 km MIROVA. **Sin embargo**, si MIROVA midiera desde centroide variable a Smithsonian, esperaríamos dist variable también (nuestros centroides a Smithsonian dan rango 0.79-2.06 km). Como Villarrica es fijo a 0.84, MIROVA NO usa centroide variable para esa dist.
 - **Hipótesis revisada (CONFIRMADA)**: MIROVA reporta `Distancia_km` para Villarrica como **constante de metadato** (probable dist entre coord nominal interna MIROVA y Smithsonian GVP). NO es la dist real del cluster detectado.

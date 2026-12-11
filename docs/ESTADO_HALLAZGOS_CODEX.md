@@ -225,7 +225,7 @@ Cada uno tiene ahora en su acta una nota fechada al inicio de la celda de estado
 | R10FX-108 | #1186 | b30e86329, f593ba129 | frescura de la referencia de MIROVA por volcán y sensor en las vigilancias y la semanal |
 | R10FX-110 | #1182 | afad65f32 | prueba que fija en 48 h la ventana de frescura (el acta ya lo dice en su encabezado) |
 | R11FY-102 | #1197 | 5c6d0fd7f | append_record compara también _publica_en_crater; prueba tests/test_store_r11fy102_foco_crater_s213.py |
-| R8FU-103 (= R8C-113) | #1185 | f45a779db | decisión «Conservadora» de Nicolás (2026-12-03): el Standard no da vuelta la alerta del NRT y queda en standard_alternativo; los 2 casos anteriores quedan publicados y declarados (acta r11, decisión 3); R11FY-102 (#1197) extendió la regla al cráter |
+| R8FU-103 (= R8C-113) | #1185 | f45a779db | decisión de Nicolás (2026-12-03, opción conservadora): el Standard no da vuelta la alerta del NRT y queda en standard_alternativo; los 2 casos anteriores quedan publicados y declarados (acta r11, decisión 3); R11FY-102 (#1197) extendió la regla al cráter |
 | R4FD-107 | #1132 | a41496d3a | fin del barrido sellado en 2026-11-23 en el pre-registro antes de calibrar |
 | R4FA-109 | #1177, 1185 | bb0517770, f45a779db | la medición pedida la hizo la ronda 8, frente U (1.391 transiciones de noviembre: 0 alertas borradas, 2 nacidas con el Standard); #1177 y #1185 impiden que el Standard borre o dé vuelta la alerta; lo que queda (la versión sustituida no se guarda) es el límite R8FU-105 |
 | R4FEF-V201 | #1207 | 726fb245e | data/cobertura/ tiene hoy 53 archivos (los 11 y los 42 de la sombra) y el tablero muestra las pasadas no medidas de los preliminares (cobertura-sombra-34.yml, F-805) |

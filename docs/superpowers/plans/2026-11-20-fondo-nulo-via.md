@@ -6,8 +6,8 @@
 en MODIS esa escena pasa a «no medida»; en VIIRS 375 y 750 se conserva la detección (MIROVA hace lo mismo) y el record
 lo marca.
 
-**Decisión:** Nicolás, 2026-11-20, respuesta «Sí, opción (a)» a «¿Apruebas la opción (a) del fondo nulo, extendida a los
-34?» (S192). La opción (a) es la de F4-101 §6 y de `D:\codex-vrp\_salida\ronda2\PROPUESTA_F2_PARA_NICOLAS.md` §1:
+**Decisión:** Nicolás, 2026-11-20, aprobó la opción (a) del fondo nulo, extendida a los
+34 (S192). La opción (a) es la de F4-101 §6 y de `D:\codex-vrp\_salida\ronda2\PROPUESTA_F2_PARA_NICOLAS.md` §1:
 MODIS escena no medida, VIIRS sólo marca. Tag A45: `pre-s192-fondo-nulo` (sobre `ab28719d3`).
 
 **Por qué (fenómeno):** el VRP es el exceso de radiancia del píxel caliente sobre la del suelo que tendría sin la

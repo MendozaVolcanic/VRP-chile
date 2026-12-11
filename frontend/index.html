@@ -752,7 +752,7 @@
       <button class="scale-btn" id="btn-noche-sig" title="Noche siguiente">▶</button>
     </span>
   </div>
-  <!-- S180 (Nicolás, 2026-11-12, «botones desactualizados»): salió el par «Escala Lineal / Logarítmica» de esta
+  <!-- S180 (decisión de Nicolás, 2026-11-12: quitar los botones que ya no cambiaban lo que se ve): salió el par «Escala Lineal / Logarítmica» de esta
        barra. La escala se elige en las pestañas del gráfico de cada volcán («VRP lineal» / «VRP log»), que ya la
        cambiaban: eran dos controles para lo mismo. El estado sigue en logScale (vrp_log_scale). Este comentario
        tiene el largo del bloque que salió para no correr las citas archivo:línea del CLAUDE.md (guard G8,
@@ -899,7 +899,7 @@ const VOLCANOES_ALL = [
   { name: "Hudson",               display: "Hudson",                 region: "Aysén",         lat: -45.900, lon: -72.970, radius_km: 15 },  { name: "Lautaro", display: "Lautaro", region: "Magallanes", lat: -49.02, lon: -73.506, radius_km: 10 },  { name: "Reclus", display: "Reclus", region: "Magallanes", lat: -50.96, lon: -73.58, radius_km: 10 },  { name: "MonteBurney", display: "Monte Burney", region: "Magallanes", lat: -52.326, lon: -73.379, radius_km: 10 },  // S212: etapa 1 de los 87 (ranking SERNAGEOMIN 2023) en la misma línea por G8
 ];
 
-// S180 (Nicolás, 2026-11-12: «todos deben tener la misma funcionalidad»): las tarjetas con datos. Los 11 Tier A leen
+// S180 (decisión de Nicolás, 2026-11-12: la misma funcionalidad en todas las tarjetas): las tarjetas con datos. Los 11 Tier A leen
 // data/mirova_equivalent (NRT cada 2 h); los demás, data/sombra_34 (vía «código MIROVA», diaria), sin referencia de MIROVA,
 // cumbre de 5 km (D5) y grilla de unos 51 km. S190, D1 opción 1a (Nicolás, 2026-11-17): la lista son los 43 de la RNVV;
 // Olca-Paruma y Putana (active: false en volcanoes.yaml) no se muestran y quedan en VOLCANOES_ALL por si D1 cambia.
@@ -1443,7 +1443,7 @@ function _havKm(lat1, lon1, lat2, lon2) {
 // píxeles dentro de R_core del foco O con bt>=bt_ext (lava real); el foco nunca
 // se descarta → ningún evento confirmado cae a 0. Devuelve null si no hay pixels.
 function f5CoreMagnitude(r, innerKm) {
-  // S180 (Nicolás, 2026-11-11: «Sí, exímela»): la vía «código MIROVA» es el detector de MIROVA y suma todos
+  // S180 (decisión de Nicolás, 2026-11-11: eximir la vía del núcleo F5): la vía «código MIROVA» es el detector de MIROVA y suma todos
   // los píxeles alertados, como MIROVA; el núcleo se hizo para el halo frío de K y recortarla deshace lo que
   // corrige. null = sin núcleo, todos los llamadores muestran el cúmulo. La marca la lee el módulo (A102).
   // Guard: tests/test_f5_no_recorta_via_s180.py
@@ -2279,7 +2279,7 @@ function anomaliaRelativa(records, det, innerKm) {
 // público (S183: la página aparte preliminar_34.html se retiró), porque pages-deploy.yml saca las sombras del sitio para cuidar el techo de 1 GB.
 const SOMBRA_34_BASE = "https://raw.githubusercontent.com/MendozaVolcanic/VRP-chile/main/data/sombra_34/";
 const RADIO_CUMBRE_SOMBRA_KM = 5;   // D5: el de la antigua preliminar_34.js; la cumbre no está medida cráter por cráter
-// S191 (decisión de Nicolás del 2026-11-20, «Preliminares, rotulados»: N1 y D14 de tasks/DECISIONES_34_S187.md, opción b).
+// S191 (decisión de Nicolás del 2026-11-20: preliminares y rotulados; N1 y D14 de tasks/DECISIONES_34_S187.md, opción b).
 // POR QUÉ. MIROVA no publica los 34, así que no hay con qué medir su paridad, y nadie revisó todavía si su calor es
 // volcánico (fumarola, lago tibio, campo geotermal, incendio). Quedan a la vista, pero rotulados como preliminares y
 // contados aparte de los 11 en la barra «Estado actual», para que un punto en un volcán nuevo no se lea con el mismo
@@ -2443,8 +2443,8 @@ function ordenarVolcanes(lista, orden, vrpDe) {
   return copia.sort(porLat);
 }
 
-// S180 (Nicolás, 2026-11-12: «tenemos puntos por anomalías en el mapa; también deberíamos tener los píxeles que se
-// están midiendo»). POR QUÉ. Un punto dice dónde está el foco, pero no cuánto terreno cubre lo que el satélite midió:
+// S180 (pedido de Nicolás, 2026-11-12: además de los puntos de las anomalías, ver en el mapa los píxeles que se miden).
+// POR QUÉ. Un punto dice dónde está el foco, pero no cuánto terreno cubre lo que el satélite midió:
 // el VRP de una pasada sale de un conjunto de píxeles de 375 m, 750 m o 1 km, y una anomalía puede ser un píxel o
 // veinte. Esta función arma, para UNA pasada, un cuadro por cada píxel alertado que guardó el pipeline
 // (`anomaly_pixels`), del tamaño nominal del píxel en el nadir (el real crece hacia el borde de la pasada, A36), con su
@@ -2472,7 +2472,7 @@ function colorPorBT(bt) {
   return "#d50000";
 }
 
-// S193 (Nicolás, 2026-11-21: «tenemos gente revisando las anomalías, sería bueno mejorar los mapas»). POR QUÉ. De noche
+// S193 (pedido de Nicolás, 2026-11-21: mapas más útiles para quienes revisan las anomalías). POR QUÉ. De noche
 // un lago queda más tibio que la roca y la nieve que lo rodean, y el detector, como el de MIROVA (sin máscara de agua),
 // puede alertarlo: el píxel más caliente cayó sobre agua en 124 de 14.391 pasadas de la vía, 35 en Laguna del Maule y 21
 // en Carrán-Los Venados (experiments/_s193_lagos/INFORME.md). Esta marca le dice al revisor que mire el mapa; no
@@ -2614,7 +2614,7 @@ function distanceCounts(records, days = 7) {
     if (!isSensorVisible(r)) continue;
     // S18: usar el mismo criterio summit/far que el resto del dashboard
     // (isSummitDetection). Sin eso, records legacy pre-S14 con vrp_vent>0
-    // pero sin distance_class quedaban sin contar — Nicolás notó que en
+    // pero sin distance_class quedaban sin contar: en
     // Tupungatito faltaban las lecturas históricas de la laguna crateriana.
     if (isSummitDetection(r)) summit++;
     else far++;
@@ -3567,7 +3567,7 @@ function renderDetail() {
   // térmicamente quietos en la ventana audit). El subagente F48 (PR #172)
   // recuperó 1 record c/u del histórico. La card métricas live abajo se
   // comporta correctamente con N=1 (recall/precision N/A o ruidosos), pero
-  // Nicolás puede confundir "0 refs MIROVA" con "MIROVA tampoco vio nada"
+  // El operador puede confundir "0 refs MIROVA" con "MIROVA tampoco vio nada"
   // cuando en realidad MIROVA reportó "NULO" en cientos de pasadas. Banner
   // explícito evita esa lectura errónea.
   // Threshold N=10 sobre la ventana actual: pocos records reales pero suficiente
@@ -4432,7 +4432,7 @@ function renderDetail() {
       return caja.length ? L.latLngBounds(caja) : null;
     };
     window._mapRefs.medir = medir;   // devuelve el recuadro de los píxeles, para encuadrarlos al tocar una fila
-    // S209 (Nicolás, 2026-12-02: «necesitamos tener kmz para descargar de los pixeles de las anomalias»). POR QUÉ: el turno
+    // S209 (pedido de Nicolás, 2026-12-02: KMZ descargable de los píxeles de las anomalías). POR QUÉ: el turno
     // de OVDAS abre en Google Earth, sobre la topografía, los píxeles que alertaron. «Esta pasada» es la que muestra la capa
     // «Píxeles medidos»; «el período», las pasadas con detección que dibuja este mapa (período y sensor elegidos), con el
     // mismo tope de píxeles por pasada que la capa y un tope total para que el archivo se abra. Sólo display: el VRP es el
@@ -6264,8 +6264,8 @@ async function iniciarTablero() {
   // cada 15 min (saltaba la vista del operador aunque no hubiera dato nuevo) y
   // re-descargaba todo (cache-bust, ver fetchJSON). Ahora: recarga (barata, vía
   // caché/304), compara los timestamps `updated` por volcán y SOLO re-renderiza
-  // si alguno cambió → "refresh cada vez que se actualizan los datos" (pedido
-  // Nicolás), sin molestar cuando no hay novedad. Poll cada 5 min ahora que es
+  // si alguno cambió → se refresca cada vez que se actualizan los datos (pedido
+  // de Nicolás), sin molestar cuando no hay novedad. Poll cada 5 min ahora que es
   // barato (304s); el render solo ocurre en cambio real.
   setInterval(async () => {
     // R4FEF-109: también cuenta como cambio que un archivo deje de leerse o se vuelva a leer (si no, el aviso no aparecía).

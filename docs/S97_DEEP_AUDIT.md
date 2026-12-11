@@ -79,8 +79,8 @@ sub-auditoría.
 
 ## 7. Tupungatito — detecciones al SE, NO en el lago cratérico (pedido Nicolás)
 
-Nicolás observó en el mapa que Tupungatito no muestra puntos en el lago cratérico pero sí
-muchos al sur. Confirmado y diagnosticado:
+En el mapa, Tupungatito no mostraba puntos en el lago cratérico pero sí
+muchos al sur (aviso de Nicolás). Confirmado y diagnosticado:
 - Cráter (vent) en -33.389,-69.826 (N); mirova_center en -33.427,-69.800 (SE, **4.86 km**).
 - De 116 detecciones VIIRS375 (mayo): **103 al SE**, mediana **5.86 km del cráter**, solo
   2/116 a <1.5 km del lago. Caen a 1.15 km del mirova_center.

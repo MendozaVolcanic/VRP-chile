@@ -5,8 +5,8 @@ en perfil aislado). 4 subagentes paralelos + **verificación directa propia** de
 críticos (A50/A62: corregí 2 afirmaciones de subagentes que estaban mal).
 
 ## Disparador
-Nicolás (geólogo) mira el dashboard y siente que en PCC y Villarrica hay muchas más
-detecciones de las que debería. A62: su insistencia es señal — asumí error y lo busqué con datos.
+Pedido de Nicolás: revisar si en PCC y Villarrica el dashboard muestra más
+detecciones de las que debería. A62: se asumió un error y se buscó con datos.
 
 ## Lo que VERIFIQUÉ yo mismo (fuente de verdad)
 1. **Los núcleos detectados son calor REAL, no artefactos de píxel frío.** `t_max − t_bg`:

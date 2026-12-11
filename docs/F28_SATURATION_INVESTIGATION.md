@@ -4,7 +4,7 @@
 **Trigger**: BLOQUE_ARRANQUE_S73 P1 — record `PlanchonPeteroa 2026-03-18 MODIS_AQUA primary_cluster.vrp_mw = 695,431 MW`.
 **Pregunta (1 línea)**: ¿Cuál es el SI/BT sentinel que reporta MODIS/VIIRS L1B al saturar, y por qué nuestro pipeline lo deja pasar?
 
-> **Iteración 3 — verificación completa contra fuentes primarias y empíricas**. Tras feedback Nicolás "no debemos quedar con dudas", se cotejaron todas las claims contra PDFs originales (NO notas Vault), se verificó el código del pipeline, y se reprodujo matemáticamente el bug. Hallazgos cambiaron 4 veces antes de cerrar.
+> **Iteración 3 — verificación completa contra fuentes primarias y empíricas**. A pedido de Nicolás, para no quedar con dudas, se cotejaron todas las claims contra PDFs originales (NO notas Vault), se verificó el código del pipeline, y se reprodujo matemáticamente el bug. Hallazgos cambiaron 4 veces antes de cerrar.
 
 ---
 

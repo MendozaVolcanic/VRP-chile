@@ -13,7 +13,7 @@
 | P | veredicto | gravedad mía | una línea |
 |---|---|---|---|
 | P1 | CONFIRMADO, con un matiz | 4 | el bloque de arranque más nuevo es el escrito en S149; el índice de memoria da el NRT caído y #738 esperando, ambos falsos hoy. El detalle (`project_s150_estado.md`) sí está al día |
-| P2 | PARCIAL | 4 (MISSION) / 2 (glosario) | MISSION:21-36 choca de frente y sin marca; el glosario de CLAUDE.md:1619 no está caído sino incompleto (Nicolás el 2026-10-08: «si MIROVA lo lee, nosotros también») |
+| P2 | PARCIAL | 4 (MISSION) / 2 (glosario) | MISSION:21-36 choca de frente y sin marca; el glosario de CLAUDE.md:1619 no está caído sino incompleto (criterio de Nicolás del 2026-10-08: lo que MIROVA lee, la réplica también lo lee) |
 | P3 | CONFIRMADO | 4 | MISSION:225-251, MEMORY.md:65 y la regla TOP de la memoria sin marca; el «literal» de S27 no tenía ETI ni Test 1; el catálogo se contradice entre :795/:840 y :2817 |
 | P4 | CONFIRMADO para D8', PARCIAL para A85 y MISSION:204 | 4 / 2 | D8' «RESUELTO S38» dice que MIROVA NO elige por `vrp_mw`; A85 y MISSION:204 hablan de cercas, no de la regla de selección |
 | P5 | CONFIRMADO, y peor en un punto | 3 | 1.548 records topados (todos con `d9_capped`); además «0 records sobre 5 MW» es falso como enunciado general: hay 338 con `pc.vrp_mw > 5` |
@@ -95,8 +95,8 @@ PARIDAD EN LOS DOS SENTIDOS ... lo extra va al experimental» y nombra la contra
    es la lectura literal de la Tabla 1; una sesión podría adoptarla sin chocar con MISSION. Pero la frase
    «la distinción (1) vs (2) vive en `pc.classification`» sí choca: dice que (2) se publica en el mismo perfil
    clasificada, y la decisión dice que (2) va a otro perfil. **El choque es real.**
-2. *Que el glosario esté caído*: no lo está del todo. `project_s150_estado.md:35` registra a Nicolás el 2026-10-08:
-   «(6) NO acepta perder senales: si MIROVA lo lee, nosotros tambien». Eso es «recall primero» respecto de MIROVA.
+2. *Que el glosario esté caído*: no lo está del todo. `project_s150_estado.md:35` registra la decisión de Nicolás del 2026-10-08:
+   no aceptar perder señales que MIROVA lee. Eso es «recall primero» respecto de MIROVA.
    Lo que falta en la l. 1619 es la otra mitad (callar donde MIROVA calla) y el alcance (recall **contra MIROVA**,
    no contra todo lo físicamente real). Y la memoria tiene dos formulaciones que no son iguales: S149 «minimiza la
    suma de los dos errores» y S143 (`feedback_s143_primero_igualar_a_mirova.md:27`) «La sobre-publicación y la

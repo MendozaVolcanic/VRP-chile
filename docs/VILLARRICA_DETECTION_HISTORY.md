@@ -1,8 +1,8 @@
 # Villarrica — historia de detección VRP-chile
 
 > Documento de referencia creado S51 (2026-05-17) en respuesta a pregunta de
-> Nicolás: "¿en alguna sesión previa a S20 detectábamos el cráter Villarrica?
-> No recuerdo la metodología".
+> Pregunta (pedido de Nicolás): ¿en alguna sesión previa a S20 se detectaba el cráter de Villarrica,
+> y con qué metodología?
 >
 > Respuesta corta: **NO**. Villarrica nunca detectó pre-S20. La primera
 > detección fue S26 (2026-04-28) con Test 1 integrated-ROI + Regla D.
@@ -92,7 +92,7 @@ Verificación empírica `data/mirova_equivalent/Villarrica.json`:
    POST-S20.
 
 **Posible confusión de memoria**:
-- Quizá Nicolás recuerda **Lascar** o **Tupungatito** que SÍ detectaban
+- Puede tratarse de **Lascar** o **Tupungatito**, que SÍ detectaban
   pre-S20 con vent-path (otros volcanes con fuente térmica más fuerte
   que sí superaba el threshold BT-puro).
 - O recuerda S26-S27 donde Villarrica empezó a detectar — esto es
@@ -112,10 +112,10 @@ evidencia documental + empírica ya es categórica.
 
 ## ⭐ Detecciones del lava lake real (sub-pixel summit <300m)
 
-> Agregado S51 (2026-05-17) tras información de Nicolás: "el cráter real
-> Villarrica son 100m de radio aprox alrededor del punto Google Maps
-> -39.420292, -71.939908. El lago de lava ha estado oculto y solo se ha
-> visto en pocas ocasiones hace algunos meses cuando VIIRS-I 375m lo detectó".
+> Agregado S51 (2026-05-17) con datos de Nicolás: el cráter real de
+> Villarrica tiene unos 100 m de radio alrededor del punto Google Maps
+> -39.420292, -71.939908; el lago de lava ha estado oculto y sólo se ha
+> visto en pocas ocasiones hace algunos meses, cuando VIIRS-I 375 m lo detectó.
 
 **Confirmación empírica**: VRP-chile detectó el lava lake exactamente esas
 "pocas ocasiones". Análisis de `anomaly_pixels` cruzados con coord cráter

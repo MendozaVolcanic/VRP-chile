@@ -1,8 +1,8 @@
 # Villarrica VIIRS-I 375m — sobre-detección vs MIROVA real
 
-> Documento creado S52 (2026-05-17) en respuesta a observación de Nicolás
-> (geólogo SERNAGEOMIN): "los reportes reales son mucho menos en VIIRS375
-> que los nuestros".
+> Documento creado S52 (2026-05-17) a pedido de Nicolás: revisar por qué
+> en VIIRS375 MIROVA reporta mucho menos
+> que nosotros.
 >
 > **Confirmado empíricamente**: VRP-chile sobre-detecta en factor ~40×
 > en conteo y ~31× en magnitud comparado con alertas MIROVA NRT.

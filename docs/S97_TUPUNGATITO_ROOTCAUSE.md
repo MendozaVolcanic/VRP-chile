@@ -44,7 +44,7 @@ queda "far". La distancia `centroid_dist_km` mide desde el sur, así que parece 
 | PlanchonPeteroa | 2.02 km | medio (multi-cráter A22) |
 | resto (8 vols) | <0.55 km | despreciable |
 
-La preocupación de Nicolás ("puede pasar en todos") es correcta para los de offset grande;
+El riesgo de que pase en todos los volcanes es real para los de offset grande;
 en los demás el offset es <0.55 km y no desplaza.
 
 ## Fix propuesto (A45 — requiere OK + reproc, NO aplicado)
@@ -149,14 +149,14 @@ sensible), no VRP sumado. Este es el 2º eje a revisar (F63 S78 ya lo había roz
 MIROVA usa NTI/dNTI + dual-ROI (summit más sensible) y reporta el cráter. Fix = anclar al
 cráter (vent) + revisar selección de cluster; A45 + reproc.
 
-## Lección de método (proceso — pedido Nicolás: "qué hacer para que te fijes")
+## Lección de método (proceso, a pedido de Nicolás)
 Mi 1ra Y 2da auditoría NO detectaron esto. Causa del fallo:
 1. **Audité número-vs-número** (nuestra distancia reportada vs la de MIROVA) — pero AMBAS
    miden desde el mismo ancla sur (grid center), así que "coincidían" mientras ambas
    estaban corridas del cráter físico. Nunca comparé la UBICACIÓN (lat/lon) de nuestros
    píxeles contra el cráter físico ni contra la radiancia de la imagen MIROVA.
 2. **Exceso de confianza**: tomé "coincide con los números de MIROVA" como "correcto", y
-   cuando Nicolás (el experto del dominio) insistió, defendí mi conclusión en vez de asumir
+   ante la insistencia del experto del dominio, defendí mi conclusión en vez de asumir
    que estaba mal y cavar más hondo.
 
 ### Salvaguardas adoptadas (regla vinculante propuesta para CLAUDE.md)

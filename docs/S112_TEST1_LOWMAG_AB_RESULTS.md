@@ -2,7 +2,7 @@
 
 > ## ⚠️ DECISIÓN FINAL (2026-06-17): **ADOPTADO** para VIIRS375 (supersede el "NO ADOPTAR" de abajo)
 > El veredicto inicial "no adoptar" (criterio de no-inflar-RUTINA) fue **superado** tras dos hallazgos
-> de ground-truth pedidos por Nicolás (A62 — el experto insistió y tenía razón):
+> de ground-truth pedidos por Nicolás (A62):
 > 1. **La señal ES real**: Sentinel-2 MSI (20m SWIR) detectó **6 hot pixels en NdC el 16-jun** (mismo
 >    día que la ALERTA VIIRS375 0.06); Landsat OLI (30m) 8-9 hot pixels en mayo. El foco incandescente
 >    es **sub-píxel** para VIIRS375 (375m) → marca débil 0.06; resuelto en alta-res. NO era ruido.
