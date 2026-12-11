@@ -94,7 +94,7 @@ Trabajo, en orden:
   limpio en el otro modelo; recién entonces tag de lectura y relectura de D25 con la referencia congelada por hash,
   la tabla de latest.php sola al lado y el estrato 203; y después el brazo del 17 al 19 (run 39756261926, aparte).
   Nunca leas el veredicto antes del tag. Base del diseño: experiments/_s159/instrumentos/verificador_d42/vuelta3/.
-- PEDIDO DE NICOLÁS: mapa interactivo (Artifact, Leaflet sobre imagen satelital, con zoom) de Tupungatito, Cordón
+- ENCARGO: mapa interactivo (Artifact, Leaflet sobre imagen satelital, con zoom) de Tupungatito, Cordón
   Caulle e Isluga con la geometría de MIROVA y la nuestra, nuestros cúmulos y los focos recurrentes, y la persistencia
   de cada foco mes a mes durante el año SEPARANDO noche y día (el MIR diurno se contamina con sol, A76). Revisar
   VE-01 y VE-02 en las imágenes de MIROVA. Base: experiments/_s160_espacial/ (leer primero verificador/INFORME.md y
