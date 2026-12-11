@@ -13,7 +13,8 @@ cambió: las cinco tienen en la referencia el mismo VRP que dice su decisión.
 
 EL ARREGLO. Cada juzgada guarda el VRP de MIROVA juzgado (el máximo de sus filas, el mismo que calcula la vigilancia) y
 si era protegida; deja de valer si hoy MIROVA dice más VRP o la pasada pasó a protegida. `leer_juzgadas` exige los dos
-campos: una juzgada nueva sin ellos hace caer el script (el workflow abre el issue «el script falló»). Lo mismo para
+campos: una juzgada nueva sin ellos hace caer el script (el workflow abre el issue «el script falló»). ⚠️ S219 (A113,
+decisión 11 del bloque S219): ya no cae; se salta con aviso (issue «juzgada mal escrita») y no se acepta. Lo mismo para
 `PERDIDAS_ACEPTADAS` del audit semanal, con `PERDIDAS_ACEPTADAS_VRP`.
 
 LAS DOS PREGUNTAS DEL INSTRUMENTO. (1) ¿Fallaría con el código mal? Las pruebas de la pasada releída caen con main
@@ -76,6 +77,9 @@ def test_juzgada_armada_sin_valor_vale_por_clave_como_antes():
 
 
 def test_leer_juzgadas_exige_vrp_y_protegida(tmp_path):
+    """⚠️ S219 (A113; decisión 11 del bloque S219, Nicolás, 2026-12-11): una juzgada sin los dos campos ya no hace caer
+    el script (caer dejaba la vigilancia ciega en todos los volcanes); se salta con aviso y NO se acepta, así que su
+    pasada sigue pudiendo disparar. Texto anterior: `with pytest.raises(ValueError): vs.leer_juzgadas(str(malo))`."""
     base = {"volcano": "NevadosDeChillan", "sensor": "MODIS", "fecha_utc": "2026-11-13 12:55"}
     ok = tmp_path / "ok.json"
     ok.write_text(json.dumps({"pasadas": [dict(base, vrp_mirova_mw=10.26, protegida=True)]}), encoding="utf-8")
@@ -83,8 +87,9 @@ def test_leer_juzgadas_exige_vrp_y_protegida(tmp_path):
     for falta in ({"protegida": True}, {"vrp_mirova_mw": 10.26}, {"vrp_mirova_mw": "10", "protegida": True}):
         malo = tmp_path / "malo.json"
         malo.write_text(json.dumps({"pasadas": [dict(base, **falta)]}), encoding="utf-8")
-        with pytest.raises(ValueError):
-            vs.leer_juzgadas(str(malo))
+        saltadas = []
+        assert vs.leer_juzgadas(str(malo), saltadas) == {}, falta
+        assert len(saltadas) == 1 and "no se acepta" in saltadas[0], falta
 
 
 @pytest.mark.parametrize("ruta", [vs.JUZGADAS, vg.JUZGADAS,

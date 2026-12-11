@@ -726,16 +726,19 @@ def test_evaluar_usa_las_rachas_juzgadas(insumos, monkeypatch):
     assert vs.evaluar("2026-10-23")["veredicto"] == "VERDE"
 
 
-def test_juzgadas_con_formato_invalido_caen(tmp_path):
+def test_juzgadas_con_formato_invalido_no_se_aceptan(tmp_path):
+    """⚠️ S219 (A113; decisión 11 del bloque S219, Nicolás, 2026-12-11): antes caían (`pytest.raises(ValueError)`) y la
+    vigilancia quedaba ciega en todos los volcanes; ahora se saltan con aviso y no se aceptan."""
     for malo in ({"volcano": "Puyehue", "sensor": "VIIRS750", "fecha_utc": "2026-10-10 05:54"},
                  {"volcano": "PuyehueCordonCaulle", "sensor": "V750", "fecha_utc": "2026-10-10 05:54"},
                  {"volcano": "PuyehueCordonCaulle", "sensor": "VIIRS750", "fecha_utc": "2026-10-10T05:54"},
                  {"volcano": "PuyehueCordonCaulle", "sensor": "VIIRS750", "fecha_utc": "2026-10-10 5:54"},
                  {"volcano": "PuyehueCordonCaulle", "sensor": "VIIRS750", "fecha_utc": "2026-10-10 05:54:02"}):
         f = tmp_path / "j.json"
-        f.write_text(json.dumps({"pasadas": [malo]}), encoding="utf-8")
-        with pytest.raises(ValueError):
-            vs.leer_juzgadas(f)
+        f.write_text(json.dumps({"pasadas": [dict(malo, vrp_mirova_mw=1.19, protegida=True)]}), encoding="utf-8")
+        saltadas = []
+        assert vs.leer_juzgadas(f, saltadas) == {}, malo
+        assert len(saltadas) == 1 and "fecha_utc" in saltadas[0], malo
 
 
 def test_el_archivo_de_juzgadas_trae_el_caso_pcc(tmp_path):

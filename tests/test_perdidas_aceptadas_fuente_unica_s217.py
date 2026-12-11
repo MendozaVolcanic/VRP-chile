@@ -166,6 +166,11 @@ def test_cambiar_el_vrp_aceptado_llega_al_audit(copias):
 # vez. El registro nunca lanza: lo que no puede aceptar con seguridad NO se acepta (vuelve a ser flag, lo conservador)
 # y deja un aviso que el audit imprime como ::warning:: en su corrida. La vigilancia dueña del archivo sigue cayendo
 # con su propio lector estricto (vigilancia_sombra.leer_juzgadas), que es su aviso de siempre.
+# ⚠️ S219 (A113; decisión 11 del bloque S219, Nicolás, 2026-12-11): la vigilancia YA NO CAE ante una entrada mal
+# escrita o ambigua. Caer la dejaba ciega para todos los volcanes por una errata; ahora la salta con aviso
+# (`juzgadas_saltadas`, issue «juzgada mal escrita» del workflow) y, como el audit, NO la acepta. Las pruebas de la
+# vigilancia de abajo cambian de `pytest.raises(ValueError)` a «no se acepta y avisa»: lo que vigilan (una entrada mala
+# nunca se acepta, con la misma regla que el audit) no se afloja. Detalle: tests/test_juzgadas_saltan_con_aviso_s219.py.
 def _fila(volcano, sensor, fecha, vrp, motivo="x #1"):
     return {"volcano": volcano, "sensor": sensor, "fecha_utc": fecha, "vrp_mirova_mw": vrp, "protegida": True,
             "decision": "d", "quien": "q", "fecha_decision": "2026-12-10", "evidencia": "e", "motivo_audit": motivo}
@@ -241,12 +246,15 @@ def test_vrp_en_el_tope_se_acepta(tmp_path):
 # las tres) aceptaba Infinity y NaN; `juzgada()` compara `vrp_hoy > vrp_juzgado + 1e-6`, falso con los dos, así que una
 # pasada de 500 MW quedaba como juzgada y la vigilancia callaba. Ahora valida con la misma función que el audit
 # (pa.vrp_valido) y, como ante toda entrada mal escrita, cae: el workflow abre el issue «el script falló».
+# ⚠️ S219 (A113, decisión 11): ya no cae; la entrada se salta con aviso y no se acepta. Texto anterior de la prueba:
+# `with pytest.raises(ValueError, match="vrp_mirova_mw"): vs.leer_juzgadas(f)`.
 @pytest.mark.parametrize("valor", [float("inf"), float("nan"), -1.0, 10 ** 400, 2e6],
                          ids=["infinito", "nan", "negativo", "entero_400_digitos", "sobre_el_tope"])
-def test_la_vigilancia_cae_ante_un_vrp_juzgado_invalido(tmp_path, valor):
+def test_la_vigilancia_no_acepta_un_vrp_juzgado_invalido_y_avisa(tmp_path, valor):
     f = _archivo(tmp_path, "a.json", [_fila(*PCC, valor)])
-    with pytest.raises(ValueError, match="vrp_mirova_mw"):
-        vs.leer_juzgadas(f)
+    saltadas = []
+    assert vs.leer_juzgadas(f, saltadas) == {}
+    assert len(saltadas) == 1 and "vrp_mirova_mw" in saltadas[0] and "no se acepta" in saltadas[0]
 
 
 def test_la_vigilancia_lee_un_vrp_juzgado_valido_y_avisa_si_sube(tmp_path):
@@ -263,8 +271,7 @@ def test_los_dos_lectores_usan_la_misma_validacion(tmp_path, monkeypatch):
     f = _archivo(tmp_path, "a.json", [_fila(*PCC, 1.19)])
     monkeypatch.setattr(pa, "vrp_valido", lambda v: None)
     assert pa.aceptadas_con_avisos([f])[1] == {}
-    with pytest.raises(ValueError):
-        vs.leer_juzgadas(f)
+    assert vs.leer_juzgadas(f, []) == {}      # S219: antes pytest.raises(ValueError); ahora no se acepta y avisa
 
 
 def test_vrp_cero_se_acepta(tmp_path):
@@ -287,7 +294,8 @@ def test_duplicado_identico_se_acepta_una_vez_sin_aviso(tmp_path):
 # (pa.misma_decision): una pasada repetida con VRP, motivo o «protegida» distintos es una entrada ambigua, como una mal
 # escrita. El audit no la acepta (ninguna de sus anotaciones) y avisa; la vigilancia cae. Una anotación idéntica
 # repetida se acepta una vez, sin aviso, en los dos. Reemplaza la regla «se acepta el VRP menor» del verificador de
-# #1269.
+# #1269. ⚠️ S219 (A113, decisión 11): la vigilancia ya no cae; tampoco acepta ninguna anotación de la pasada ambigua y
+# avisa, igual que el audit.
 @pytest.mark.parametrize("orden", ["menor_primero", "mayor_primero"])
 def test_duplicado_con_vrp_distinto_no_se_acepta_y_avisa(tmp_path, orden):
     filas = [_fila(*PCC, 1.0), _fila(*PCC, 50.0)]
@@ -327,19 +335,23 @@ def test_el_conflicto_no_toca_a_otras_pasadas(tmp_path):
     assert pa.aceptadas_con_avisos([a, b])[1] == {chaiten: 1.07}
 
 
-def test_la_vigilancia_cae_ante_una_pasada_repetida_con_vrp_distinto(tmp_path):
-    """El caso de Codex: 1 y 50 MW. Antes la vigilancia leía 50 (la última) y el audit 1 (la menor)."""
+def test_la_vigilancia_no_acepta_una_pasada_repetida_con_vrp_distinto(tmp_path):
+    """El caso de Codex: 1 y 50 MW. Antes la vigilancia leía 50 (la última) y el audit 1 (la menor). S219: antes
+    `pytest.raises(ValueError, match="dos veces")`; ahora ninguna de las dos se acepta y queda el aviso."""
     f = _archivo(tmp_path, "a.json", [_fila(*PCC, 1.0), _fila(*PCC, 50.0)])
-    with pytest.raises(ValueError, match="dos veces"):
-        vs.leer_juzgadas(f)
+    saltadas = []
+    assert vs.leer_juzgadas(f, saltadas) == {}
+    assert len(saltadas) == 1 and "dos veces" in saltadas[0]
 
 
 @pytest.mark.parametrize("campo,valor", [("motivo_audit", "otro #2"), ("protegida", False)],
                          ids=["motivo", "protegida"])
-def test_la_vigilancia_cae_ante_una_pasada_repetida_que_discrepa(tmp_path, campo, valor):
+def test_la_vigilancia_no_acepta_una_pasada_repetida_que_discrepa(tmp_path, campo, valor):
+    # S219: antes `pytest.raises(ValueError, match="dos veces")`
     f = _archivo(tmp_path, "a.json", [_fila(*PCC, 1.19), dict(_fila(*PCC, 1.19), **{campo: valor})])
-    with pytest.raises(ValueError, match="dos veces"):
-        vs.leer_juzgadas(f)
+    saltadas = []
+    assert vs.leer_juzgadas(f, saltadas) == {}
+    assert len(saltadas) == 1 and "dos veces" in saltadas[0]
 
 
 def test_la_vigilancia_lee_una_vez_un_duplicado_identico(tmp_path):
@@ -353,15 +365,14 @@ def test_los_dos_lectores_usan_la_misma_regla_de_duplicado(tmp_path, monkeypatch
     f = _archivo(tmp_path, "a.json", [_fila(*PCC, 1.19), _fila(*PCC, 1.19)])
     monkeypatch.setattr(pa, "misma_decision", lambda p, q: False)
     assert pa.aceptadas_con_avisos([f])[1] == {}
-    with pytest.raises(ValueError):
-        vs.leer_juzgadas(f)
+    assert vs.leer_juzgadas(f, []) == {}      # S219: antes pytest.raises(ValueError); ahora no se acepta y avisa
 
 
 # R14FAB-103 (ronda 14 de Codex; acta aprobada por Nicolás el 2026-12-10, decisión 5). El formato se validaba sólo con
 # una expresión regular: «2026-99-99 88:77» pasaba como aceptada sin aviso. Nunca calza con una pasada real (la alerta
 # seguía como flag), pero el registro daba por aplicada una aceptación que no se aplicaba y nadie se enteraba de la
 # errata. Ahora una sola regla (pa.fecha_valida, con el calendario de datetime.strptime): el audit no la acepta y
-# avisa, la vigilancia cae.
+# avisa, la vigilancia cae. ⚠️ S219 (A113, decisión 11): la vigilancia ya no cae; tampoco la acepta y avisa.
 FECHAS_IMPOSIBLES = ["2026-99-99 88:77", "2026-13-01 00:00", "2026-02-30 10:00", "2025-02-29 03:00",
                      "2026-12-10 24:00", "2026-12-10 12:60"]
 
@@ -374,10 +385,12 @@ def test_fecha_imposible_no_se_acepta_y_avisa(tmp_path, fecha):
 
 
 @pytest.mark.parametrize("fecha", FECHAS_IMPOSIBLES)
-def test_la_vigilancia_cae_ante_una_fecha_imposible(tmp_path, fecha):
+def test_la_vigilancia_no_acepta_una_fecha_imposible_y_avisa(tmp_path, fecha):
+    # S219: antes `pytest.raises(ValueError, match="fecha_utc")`
     f = _archivo(tmp_path, "a.json", [_fila(PCC[0], PCC[1], fecha, 1.0)])
-    with pytest.raises(ValueError, match="fecha_utc"):
-        vs.leer_juzgadas(f)
+    saltadas = []
+    assert vs.leer_juzgadas(f, saltadas) == {}
+    assert len(saltadas) == 1 and "fecha_utc" in saltadas[0] and fecha in saltadas[0]
 
 
 @pytest.mark.parametrize("fecha", ["2028-02-29 23:59", "2026-12-31 00:00", "2026-01-01 23:59"])
@@ -393,16 +406,15 @@ def test_el_formato_sigue_siendo_estricto(tmp_path, fecha):
     """strptime acepta un dígito donde se esperan dos; el formato estricto de antes no se afloja."""
     f = _archivo(tmp_path, "a.json", [_fila(PCC[0], PCC[1], fecha, 1.0)])
     assert pa.aceptadas_con_avisos([f])[1] == {}
-    with pytest.raises(ValueError):
-        vs.leer_juzgadas(f)
+    saltadas = []                             # S219: antes pytest.raises(ValueError); ahora no se acepta y avisa
+    assert vs.leer_juzgadas(f, saltadas) == {} and len(saltadas) == 1
 
 
 def test_los_dos_lectores_usan_la_misma_regla_de_fecha(tmp_path, monkeypatch):
     f = _archivo(tmp_path, "a.json", [_fila(*PCC, 1.19)])
     monkeypatch.setattr(pa, "fecha_valida", lambda s: False)
     assert pa.aceptadas_con_avisos([f])[1] == {}
-    with pytest.raises(ValueError):
-        vs.leer_juzgadas(f)
+    assert vs.leer_juzgadas(f, []) == {}      # S219: antes pytest.raises(ValueError); ahora no se acepta y avisa
 
 
 def test_archivo_ausente_no_aporta_nada_y_avisa(copias, tmp_path):
