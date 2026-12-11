@@ -1,0 +1,55 @@
+name: Vigilancia de cadencia (nrt-monitor, nrt-healthcheck, swir-diario)
+
+# S220 (auditoria S219, F2-203 y F2-205, confirmados por el verificador; aprobado por Nicolas el 2026-12-11).
+# POR QUE: el cron de GitHub entrega cerca del 22 % de los disparos programados del repo, y tres workflows con hora
+# dependian solo de el sin que nadie viera cuando no corrian: nrt-monitor.yml, nrt-healthcheck.yml y swir-diario.yml.
+# Pasan a disparo externo en cron-job.org (docs/audit_s142/CRON_EXTERNO_PASO_A_PASO.md, seccion 6) y este workflow
+# abre un issue (etiqueta nrt-alert) si alguno no tiene una corrida terminada en su ventana. La regla es
+# decidirCadencia y vigilarCadencia (scripts/nrt_monitor_decision.js, probadas en tests/test_vigilancia_cadencia_s220.py):
+# cuenta `schedule` Y `workflow_dispatch` (leccion S217).
+#
+# POR QUE ASI Y NO CON CRON: un vigilante que corre con el mismo cron degradado se calla junto con lo que vigila. Este
+# no tiene cron: lo dispara workflow_run al terminar cada corrida de nrt.yml, que es el workflow mas disparado del repo
+# (cron-job.org cada hora las 24 h, mas su propio cron de GitHub). Si cron-job.org muere, el NRT sigue corriendo con
+# el cron de GitHub y esta vigilancia con el, y ve que los otros tres dejaron de correr. No toca nrt.yml ni la deteccion:
+# va en un workflow aparte para que una falla de la vigilancia no pinte de rojo al NRT (nrt-monitor contaria esa roja
+# como falla del NRT). A esta vigilancia la vigila nrt-monitor.yml con la misma regla (VIGILADOS_DEL_MONITOR): si
+# alguien renombra nrt.yml, el workflow_run deja de llegar sin ningun aviso.
+#
+# A43: "on" entre comillas (Norway Problem de YAML 1.1).
+"on":
+  workflow_run:
+    workflows: ["NRT VRP Pipeline (both profiles)"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:  # para probarla a mano
+
+permissions:
+  contents: read
+  issues: write
+  actions: read
+
+concurrency:
+  group: vigilancia-cadencia
+  cancel-in-progress: false
+
+jobs:
+  cadencia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: scripts/nrt_monitor_decision.js
+          sparse-checkout-cone-mode: false
+      - name: Vigilar que nrt-monitor, nrt-healthcheck y swir-diario corran
+        uses: actions/github-script@v7
+        with:
+          retries: 3
+          script: |
+            const M = require(`${process.env.GITHUB_WORKSPACE}/scripts/nrt_monitor_decision.js`);
+            const { owner, repo } = context.repo;
+            const r = await M.vigilarCadencia(github, owner, repo, M.VIGILADOS_CADENCIA, Date.now(), console.log);
+            // Sin dato no es verde: ni se alerta ni se cierra, y el job queda rojo.
+            if (r.sinDato.length) core.setFailed(`no pude leer: ${r.sinDato.join('; ')}`);

@@ -157,7 +157,14 @@ function decidirAusencia(runs, ahoraMs, fijo, altaIso, maxHoras = 26, margenAlta
 // de S214). Solo cuenta como despacho del disparador el que cae en una hora de despacho (01 a 12 UTC) entre el minuto
 // 10 y el 14 (`minutosDespacho` = 5: hasta 4 min de atraso de cron-job.org, sin tocar los manuales medidos); la
 // recuperacion exige lo mismo. Si Nicolas cambia el minuto en cron-job.org, hay que cambiar DISPARADOR_MINUTO.
-const DISPARADOR_HORAS_UTC = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+// ⚠️ S220 (auditoria S219, F2-204 y V19-701, confirmados): «de 01:10 a 12:10» y «01 a 12 UTC» de este comentario estan
+// OBSOLETOS desde el 2026-12-09 18:10 UTC: cron-job.org despacha el NRT cada hora las 24 h (56 despachos en el minuto
+// 10 del 2026-12-09 al 2026-12-11 13:10, todas las horas desde las 18:10 del 9-dic; D:/vrp-trabajo/temporales/s220/
+// vigilantes/01_salida.txt). Con el modelo de 12 horas, si el disparador moria a las 13:00 las tres ranuras vencidas
+// mas nuevas seguian siendo 10:10, 11:10 y 12:10 (con despacho) y la alerta llegaba unas 14,5 h tarde. Ahora las
+// ranuras son las 24 horas: la alerta es posible desde las hh:30 de la tercera hora perdida. El texto original se
+// conserva (A113).
+const DISPARADOR_HORAS_UTC = Array.from({ length: 24 }, (_, h) => h);
 const DISPARADOR_MINUTO = 10;
 
 function esBot(r) {
@@ -203,5 +210,118 @@ function decidirDisparador(runs, ahoraMs, ranuras = 3, toleranciaMin = 20, minut
   };
 }
 
+// S220 (auditoria S219, F2-203 y F2-205, confirmados por el verificador; aprobado por Nicolas el 2026-12-11).
+// Vigilancia de CADENCIA de los workflows con hora que nadie miraba, probada en tests/test_vigilancia_cadencia_s220.py.
+//
+// POR QUE: el cron de GitHub entrega cerca del 22 % de los disparos programados del repo (dos semanas medidas en
+// S219). nrt-monitor.yml (cada 6 h) paso 11 de 28 veces con huecos de 17,7 h; nrt-healthcheck.yml (diario, el unico
+// aviso por datos viejos y token por vencer) llego hasta 16,9 h tarde y perdio un dia; swir-diario.yml (diario 04:40)
+// no recibio su primer disparo programado (cifras de D:/vrp-trabajo/temporales/s219/auditoria/f2/INFORME_F2.md, F2-201
+// a F2-205, con sus scripts y salidas al lado). Un cron que no llega no deja rastro: ni X roja ni issue. Los tres pasan a
+// disparo externo en cron-job.org (docs/audit_s142/CRON_EXTERNO_PASO_A_PASO.md, seccion 6) y esta regla avisa si
+// igual no corren.
+//
+// Regla de AUSENCIA: alerta si el workflow no tiene en la rama main ninguna corrida TERMINADA (verde, roja o vencida)
+// creada en las ultimas `maxHoras`. Cuenta `schedule` y `workflow_dispatch` (leccion S217: contar solo `schedule` dio
+// las falsas alarmas #1266 y #1267 cuando el disparo empezo a llegar por cron-job.org). Una corrida roja cuenta como
+// corrida porque la falla ya tiene su propio aviso (correo de Actions; issue «Falla la capa SWIR diaria»): aqui se
+// vigila que el disparo llegue. Una cancelada (grupo de concurrencia) o un startup_failure (workflow invalido, 0 jobs)
+// no prueban que el workflow haya hecho su trabajo y no cuentan. Una corrida sin terminar creada hace menos de
+// `horasPendiente` (2 h; el mas largo, SWIR, tiene tope de 90 min) es «pendiente»: ni se alerta ni se cierra.
+// maxHoras = periodo + 2 h: tolera el atraso de un disparo, no la perdida de uno entero.
+const CONCLUSION_CORRIO = new Set(['success', 'failure', 'timed_out']);
+const EVENTOS_CADENCIA = ['schedule', 'workflow_dispatch'];
+
+const VIGILADOS_CADENCIA = [
+  { wf: 'nrt-monitor.yml', maxHoras: 8, que: 'el monitor del NRT (3 fallas seguidas, sombras y disparador externo)' },
+  { wf: 'nrt-healthcheck.yml', maxHoras: 26, que: 'el chequeo diario de salud (datos viejos, satelite callado, token)' },
+  { wf: 'swir-diario.yml', maxHoras: 26, que: 'la capa SWIR diaria (Sentinel-2 y Landsat)' },
+];
+// vigilancia-cadencia.yml no tiene cron: la dispara workflow_run al terminar cada corrida de nrt.yml (unas 24 al dia).
+// Si alguien renombra nrt.yml, el workflow_run deja de llegar sin aviso; por eso la vigila nrt-monitor.yml. 3 h: una
+// corrida del NRT por hora mas 2 h.
+const VIGILADOS_DEL_MONITOR = [
+  { wf: 'vigilancia-cadencia.yml', maxHoras: 3, eventos: ['workflow_run', 'workflow_dispatch'],
+    que: 'la vigilancia de cadencia (corre al terminar cada corrida del NRT)' },
+];
+
+function decidirCadencia(runs, ahoraMs, maxHoras, eventos = EVENTOS_CADENCIA, horasPendiente = 2) {
+  const ev = eventos || EVENTOS_CADENCIA;
+  const deMain = (runs || []).filter((r) => r && r.created_at && r.head_branch === RAMA_DIARIA && ev.includes(r.event));
+  const terminadas = deMain
+    .filter((r) => r.status === 'completed' && CONCLUSION_CORRIO.has(r.conclusion))
+    .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
+  const ultima = terminadas[0] || null;
+  if (ultima && (ahoraMs - Date.parse(ultima.created_at)) / 3.6e6 <= maxHoras) {
+    return { accion: 'ok', motivo: `corrida del ${ultima.created_at} (${ultima.event}, ${ultima.conclusion})`, ultima };
+  }
+  const pendiente = deMain.find((r) => r.status !== 'completed' &&
+    (ahoraMs - Date.parse(r.created_at)) / 3.6e6 < horasPendiente);
+  if (pendiente) {
+    return { accion: 'pendiente', motivo: `corrida del ${pendiente.created_at} (${pendiente.event}) todavia en ` +
+      `${pendiente.status}`, ultima };
+  }
+  return {
+    accion: 'alerta',
+    motivo: `ninguna corrida terminada en main (${ev.join(' o ')}) en las ultimas ${maxHoras} h; ultima: ` +
+      (ultima ? `${ultima.created_at} (${ultima.event}, ${ultima.conclusion})` : 'ninguna en lo que entrego la API'),
+    ultima,
+  };
+}
+
+function tituloCadencia(v) {
+  return `Cadencia: ${v.wf} sin corrida en ${v.maxHoras} h`;
+}
+
+// Lee las corridas de cada vigilado, decide y abre, refresca (sin notificar) o cierra su issue, con el patron de los
+// demas vigilantes de nrt-monitor.yml (etiqueta nrt-alert). Devuelve los que no se pudieron leer: sin dato no es verde,
+// y el paso que la llama deja el job en rojo.
+async function vigilarCadencia(github, owner, repo, vigilados, ahoraMs, log = () => {}) {
+  const sinDato = [];
+  for (const v of vigilados) {
+    let runs;
+    try {
+      runs = (await github.rest.actions.listWorkflowRuns({ owner, repo, workflow_id: v.wf, per_page: 30 }))
+        .data.workflow_runs || [];
+    } catch (e) {
+      sinDato.push(`${v.wf}: ${e.message}`);
+      continue;
+    }
+    const d = decidirCadencia(runs, ahoraMs, v.maxHoras, v.eventos);
+    log(`${v.wf}: ${d.accion} (${d.motivo})`);
+    if (d.accion === 'pendiente') continue;
+    const titulo = tituloCadencia(v);
+    const abierto = (await github.rest.issues.listForRepo({
+      owner, repo, state: 'open', labels: 'nrt-alert', per_page: 50 })).data.find((i) => i.title === titulo);
+    if (d.accion === 'ok') {
+      if (abierto) {
+        await github.rest.issues.createComment({ owner, repo, issue_number: abierto.number,
+          body: `## Recuperado\n\n${d.motivo}.\n\nCierro automaticamente.` });
+        await github.rest.issues.update({ owner, repo, issue_number: abierto.number,
+          state: 'closed', state_reason: 'completed' });
+      }
+      continue;
+    }
+    const recientes = runs.slice(0, 5).map((r) =>
+      `- [${r.created_at}](${r.html_url}) [${r.event}, ${r.head_branch}]: ${r.status} ${r.conclusion || ''}`).join('\n');
+    const cuerpo = `**Alerta automatica de cadencia (${v.wf})**: ${v.que} no corrio.\n\n${d.motivo}.\n\n` +
+      'Ultimas corridas que entrego la API:\n\n' + (recientes || '(ninguna)') + '\n\nVerificar:\n' +
+      '1. ¿El trabajo de cron-job.org de este workflow sigue activo y su historial muestra despachos aceptados (204)? ' +
+      '(docs/audit_s142/CRON_EXTERNO_PASO_A_PASO.md, seccion 6)\n' +
+      '2. ¿El workflow esta desactivado en Actions, o su archivo dejo de ser valido (startup_failure)?\n' +
+      '3. ¿El token que usa cron-job.org sigue valido? (REGISTRO_CREDENCIALES.md; si vencio, callan todos los trabajos ' +
+      'externos a la vez y el issue del disparador del NRT tambien deberia estar abierto)\n\n' +
+      '(El cuerpo se refresca en cada chequeo sin notificar.) Generado por scripts/nrt_monitor_decision.js ' +
+      '(vigilarCadencia).';
+    if (abierto) {
+      await github.rest.issues.update({ owner, repo, issue_number: abierto.number, body: cuerpo });
+    } else {
+      await github.rest.issues.create({ owner, repo, title: titulo, body: cuerpo, labels: ['nrt-alert', 'priority-high'] });
+    }
+  }
+  return { sinDato };
+}
+
 module.exports = { decidir, decidirSombra, esCorridaDiaria, SOMBRA_DESDE, decidirAusencia, desdeConAlta, SOMBRA_34_DESDE,
-  VIGILANCIA_34_DESDE, decidirDisparador };
+  VIGILANCIA_34_DESDE, decidirDisparador, decidirCadencia, tituloCadencia, vigilarCadencia, VIGILADOS_CADENCIA,
+  VIGILADOS_DEL_MONITOR };
