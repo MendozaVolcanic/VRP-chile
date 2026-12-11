@@ -1,5 +1,11 @@
 # Visor de radios del edificio (S196)
 
+> **S220: el visor para fijar los radios vive ahora en la pestaña Laboratorio del tablero**
+> (`frontend/experimental/radios.html`), sobre los 10 volcanes de la partición. Guarda en el navegador y exporta un YAML
+> con sólo la fecha y un número por volcán (sin el campo de texto libre de esta versión, porque el repo es público), que
+> se aplica con `python scripts/radios_laboratorio.py aplicar <archivo>`. Sus datos de calor y relieve son un recorte de
+> los de esta carpeta (`python scripts/radios_laboratorio.py calor`). Lo que sigue describe la versión de S196.
+
 **Para qué.** El laboratorio por áreas (`config/areas_laboratorio.yaml`, #1092) separa cada volcán en cráter, agua,
 flanco y resto. El flanco es el anillo entre el cráter (radio interno de MIROVA, KML) y el borde del edificio. El ítem
 P0 del plan del experimental (`docs/PLAN_EXPERIMENTAL_MEJORAS_S196.md`, #1103) vigila ese anillo aparte del cráter, para
