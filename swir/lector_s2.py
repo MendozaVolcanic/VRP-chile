@@ -18,7 +18,8 @@ Fuentes de las fórmulas (comprobadas el 2026-12-09):
 - Reflectancia TOA: L1C_TOA = (DN + RADIO_ADD_OFFSET) / QUANTIFICATION_VALUE, con el offset por banda desde el
   baseline 04.00 (25-ene-2022); ESA, SentiWiki «S2 Products» (https://sentiwiki.copernicus.eu/web/s2-products). Los
   dos valores se leen del metadato del producto (General_Info/Product_Image_Characteristics); un producto sin
-  RADIO_ADD_OFFSET (baseline anterior a 04.00) tiene offset 0.
+  RADIO_ADD_OFFSET (baseline anterior a 04.00) tiene offset 0; uno de baseline 04.00 o posterior sin el offset de B8A,
+  B11 o B12 no se lee (R15FAC-111).
 - Radiancia: L = rho * ESUN * U * cos(zenit solar) / pi, con ESUN = SOLAR_IRRADIANCE por banda y U del metadato;
   SentiWiki «S2 Products» lo dice en texto («Radiance is reflectance × cos(SunZenithAngle) × solarIrradiance × U / π»,
   señalado por el verificador del PR #1263). U = 1 / r^2 (r, distancia Tierra Sol en UA): U del producto del
@@ -77,14 +78,29 @@ def parsear_metadato_producto(xml: str | bytes) -> dict:
     especiales = {}
     for sv in _todos(raiz, "Special_Values"):
         especiales[_uno(sv, "SPECIAL_VALUE_TEXT").text.strip()] = int(_uno(sv, "SPECIAL_VALUE_INDEX").text)
+    baseline = _uno(raiz, "PROCESSING_BASELINE").text.strip()
     offset = {i: 0 for i in range(13)}
+    leidos = set()
     for e in _todos(raiz, "RADIO_ADD_OFFSET"):
         offset[int(e.get("band_id"))] = int(float(e.text))
+        leidos.add(int(e.get("band_id")))
+    # POR QUÉ (R15FAC-111, decisión 4 del acta de la ronda 15 de Codex): ESA corre el rango dinámico del L1C con un
+    # offset por banda «starting from January 25th, 2022 (PB 04.00)» y lo informa en
+    # General_Info/Product_Image_Characteristics (SentiWiki «S2 Products», https://sentiwiki.copernicus.eu/web/s2-products,
+    # leída el 2026-12-11). En un producto de baseline 04.00 o posterior el offset es parte de la calibración: si falta
+    # (metadato truncado, cambio de formato), calibrar con 0 corre la reflectancia en 0,1 con el -1000 de los productos
+    # actuales (DN 1500: 0,15 en vez de 0,05) y la capa puede marcar o perder calor sin que nadie lo vea. Se falla en
+    # voz alta; `swir/correr.py` lo registra como escena sin dato con este motivo y la corrida sigue con las demás.
+    # Antes de 04.00 no hay offset: 0 es el valor correcto, no un relleno.
+    faltan = sorted(bid for _, bid in BANDAS_S2.values() if bid not in leidos)
+    if trae_mascaras_jp2(baseline) and faltan:
+        raise ValueError(f"baseline {baseline} (04.00 o posterior) sin RADIO_ADD_OFFSET de las bandas {faltan}: "
+                         "no se calibra como producto antiguo")
     esun = {int(e.get("bandId")): float(e.text) for e in _todos(raiz, "SOLAR_IRRADIANCE")}
     uri = _uno(raiz, "PRODUCT_URI").text.strip()
     return {
         "id_escena": uri[:-5] if uri.endswith(".SAFE") else uri,
-        "baseline": _uno(raiz, "PROCESSING_BASELINE").text.strip(),
+        "baseline": baseline,
         "plataforma": _uno(raiz, "SPACECRAFT_NAME").text.strip(),
         "cuantificacion": float(_uno(raiz, "QUANTIFICATION_VALUE").text),
         "offset": offset,
@@ -212,6 +228,8 @@ def elegir_items(candidatos: list[dict], lat: float, lon: float, semilado_km: fl
 
 def trae_mascaras_jp2(baseline: str) -> bool:
     """¿El producto trae MSK_QUALIT y MSK_CLASSI como JP2? Sí desde el baseline 04.00 (antes venían en GML).
+
+    La misma frontera marca desde cuándo el producto trae RADIO_ADD_OFFSET (`parsear_metadato_producto`).
 
     POR QUÉ importa: si el producto las trae y no se pueden leer, es un fallo (de red, casi siempre) y la lectura tiene
     que fallar para reintentarse otro día; publicar la escena sin máscara de nube o de saturación la haría pasar por
