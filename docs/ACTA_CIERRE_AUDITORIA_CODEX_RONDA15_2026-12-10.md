@@ -1,6 +1,7 @@
 # Acta de la auditoría externa con Codex, ronda 15
 
-**PROPUESTA, no aprobada: espera el sí de Nicolás.** Escrita por S218 el 2026-12-10 a partir del pase ciego y la
+**Aprobada por Nicolás el 2026-12-11 con todas las recomendaciones** (antes: «PROPUESTA, no aprobada: espera el sí de
+Nicolás»). Su respuesta, textual: «Sí, apruebo». Escrita por S218 el 2026-12-10 a partir del pase ciego y la
 confrontación de Codex del frente AC y del veredicto de su verificador Claude de contexto limpio. Como las rondas 10 a
 14, la ronda 15 tuvo un solo frente y no hizo cierre informado aparte: esta acta lo reemplaza. Nicolás decide cada fila de
 la tabla «Acta»; hasta su sí, los hallazgos vigentes de esta ronda figuran como VIGENTES en
@@ -158,7 +159,7 @@ pág. 41), **V15-703** (gravedad 1; 4,651 contra 4,659) y **V15-704** (gravedad 
 
 ## Acta
 
-Propuesta el 2026-12-10, sin decisión tomada. Ninguna decisión toca `pipeline/process_*.py`, `pipeline/store.py` ni
+Aprobada el 2026-12-11 con todas las recomendaciones (antes: «Propuesta el 2026-12-10, sin decisión tomada»). Ninguna decisión toca `pipeline/process_*.py`, `pipeline/store.py` ni
 `pipeline/profiles/mirova_equivalent.yaml`: ninguna pide A45, y ninguna cambia la vía (la 5 sólo corrige comentarios de
 `pipeline/mirova_v750_codigo.py`, que no está en la lista de A45; igual lleva su fila de ficha al mergear, regla S185).
 Cada arreglo va en su propio PR con prueba que falla antes y verificador limpio con mutaciones. Ya hecho hoy y no se
