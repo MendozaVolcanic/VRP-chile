@@ -14,8 +14,8 @@ cada punto adentro con al menos 1 km de margen; con el centro de main falla (cr�
 el override no se leyera? La segunda prueba exige que el centro sea el vent y no el catálogo.
 
 Coordenadas de los campos geotermales: Dorsch, K. (2003), tesis doctoral LMU München, doi 10.5282/edoc.1828, Anexo 2,
-convertidas desde PSAD56 (D:/vrp-trabajo/temporales/s220/senal_persistente/INFORME.md §3.1), y el punto de Las Sopas
-aportado el 2026-12-11 (mismo informe, §3.1 bis). Se prueban también las variantes con las coordenadas de Dorsch
+convertidas desde PSAD56 (informe de la sesión S220 sobre señal persistente, §3.1), y el punto de Las Sopas aportado
+el 2026-12-11 (mismo informe, §3.1 bis). Se prueban también las variantes con las coordenadas de Dorsch
 leídas como WGS84, que quedan más lejos del cráter.
 """
 import json
@@ -116,6 +116,20 @@ def test_centro_vent_sin_vent_en_el_catalogo_falla(tmp_path):
         tier_a(catalogo=cat, archivo_swir=conf)
 
 
+@pytest.mark.parametrize("falta", ["vent_lat", "vent_lon"])
+def test_centro_vent_con_una_sola_coordenada_del_vent_falla(tmp_path, falta):
+    # Verificador de #1309, g3: con una sola de las dos coordenadas el centro quedaría a medias (o con KeyError).
+    from swir.volcanes import tier_a
+    campos = {"vent_lat": "  vent_lat: -10.1\n", "vent_lon": "  vent_lon: -70.1\n"}
+    del campos[falta]
+    cat = tmp_path / "volcanoes.yaml"
+    cat.write_text("volcanoes:\n- name: X\n  lat: -10.0\n  lon: -70.0\n  radius_km: 25\n" + "".join(campos.values()),
+                   encoding="utf-8")
+    conf = _yaml(tmp_path, "defecto:\n  semilado_km: 5\nvolcanes:\n  X:\n    centro: vent\n")
+    with pytest.raises(ValueError, match="vent_lat"):
+        tier_a(catalogo=cat, archivo_swir=conf)
+
+
 def test_centro_catalogo_explicito_es_el_por_defecto(tmp_path):
     from swir.volcanes import tier_a
     cat = tmp_path / "volcanoes.yaml"
@@ -161,3 +175,36 @@ process.stdout.write(JSON.stringify([
     assert lascar.startswith("La cruz es el punto del catálogo") and "Cordón Caulle" not in lascar
     assert "centro propio" in propia
     assert sin.startswith("La cruz es el punto del catálogo")
+
+
+@NODE
+def test_la_pagina_avisa_que_la_serie_mezcla_dos_cajas_con_las_fechas():
+    # Verificador de #1309, g1: las cuentas de píxeles antes y después del cambio de caja no se comparan (la caja nueva
+    # ve el cráter de 2011 y Las Sopas, la vieja no). El aviso tiene que verse sin abrir el mapa de cada escena.
+    cat, vent = CATALOGO[PCC], (CATALOGO[PCC]["vent_lat"], CATALOGO[PCC]["vent_lon"])
+    vieja = lambda f: f'{{fecha_utc: "{f}T14:35:51Z", caja: {{centro_lat: {cat["lat"]}, centro_lon: {cat["lon"]}}}}}'
+    nueva = lambda f: f'{{fecha_utc: "{f}T14:35:51Z", caja: {{centro_lat: {vent[0]}, centro_lon: {vent[1]}}}}}'
+    out = _node(f"""const v = S.VOLCANES_SWIR.find((x) => x.nombre === "{PCC}");
+const l = S.VOLCANES_SWIR.find((x) => x.nombre === "Lascar");
+const lc = (f) => ({{fecha_utc: f + "T14:35:51Z", caja: {{centro_lat: l.lat, centro_lon: l.lon}}}});
+process.stdout.write(JSON.stringify([
+  S.avisoCajas([{vieja("2026-11-10")}, {vieja("2026-12-10")}, {nueva("2026-12-14")}, {nueva("2026-12-20")}], v),
+  S.avisoCajas([{vieja("2026-11-10")}, {vieja("2026-12-10")}], v),
+  S.avisoCajas([{nueva("2026-12-14")}], v),
+  S.avisoCajas([lc("2026-11-10"), lc("2026-12-10")], l),
+  S.avisoCajas([lc("2026-11-10"), {{fecha_utc: "2026-12-10T14:35:51Z", caja: {{centro_lat: -23.3, centro_lon: -67.7}}}}], l)]));""")
+    mezcla, solo_vieja, solo_nueva, lascar, lascar_mezcla = out
+    assert "2 escenas" in mezcla and "2026-11-10" in mezcla and "2026-12-10" in mezcla and "2026-12-14" in mezcla
+    assert "cráter de 2011" in mezcla and "no se comparan" in mezcla
+    assert "2 escenas" in solo_vieja and "todavía ninguna" in solo_vieja
+    assert solo_nueva == "" and lascar == ""
+    assert "no se comparan" in lascar_mezcla
+
+
+def test_el_aviso_de_cajas_esta_en_la_pagina_y_la_nota_no_dice_centrada_en_el_volcan():
+    html = (RAIZ / "frontend" / "swir.html").read_text(encoding="utf-8")
+    js = (RAIZ / "frontend" / "swir.js").read_text(encoding="utf-8")
+    assert 'id="aviso-cajas"' in html
+    assert '$("aviso-cajas").textContent = avisoCajas(' in js
+    assert "caja de 10 km centrada en el volcán que" not in html
+    assert "en Cordón Caulle, desde S220, el cráter de 2011" in html

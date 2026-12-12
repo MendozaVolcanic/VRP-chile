@@ -221,9 +221,13 @@
   // centra en el cráter de 2011 (vent de volcanoes.yaml; swir/volcanes_swir.yaml, centro: vent), pero las escenas
   // anteriores siguen con la caja vieja, centrada en el punto del catálogo. Comparar el centro guardado con el del
   // catálogo evita rotular mal cualquiera de las dos.
-  function textoCentroCaja(caja, volcan) {
-    const enCatalogo = !caja || !volcan || !num(caja.centro_lat) || !num(caja.centro_lon) ||
+  function cajaEnCatalogo(caja, volcan) {
+    return !caja || !volcan || !num(caja.centro_lat) || !num(caja.centro_lon) ||
       (Math.abs(caja.centro_lat - volcan.lat) < 1e-6 && Math.abs(caja.centro_lon - volcan.lon) < 1e-6);
+  }
+
+  function textoCentroCaja(caja, volcan) {
+    const enCatalogo = cajaEnCatalogo(caja, volcan);
     const pcc = !!volcan && volcan.nombre === "PuyehueCordonCaulle";
     if (enCatalogo) {
       let t = "La cruz es el punto del catálogo del volcán (volcanoes.yaml), centro de la caja, no necesariamente el cráter activo.";
@@ -232,6 +236,29 @@
     }
     if (pcc) return "La cruz es el centro de la caja: el cráter de 2011 (vent de volcanoes.yaml), no el punto del catálogo. La caja cubre también los campos geotermales El Azufral y Las Sopas.";
     return "La cruz es el centro propio de la caja (swir/volcanes_swir.yaml), no el punto del catálogo del volcán.";
+  }
+
+  // Aviso de serie con dos cajas (verificador de #1309, g1). POR QUÉ: las cuentas de píxeles de la caja vieja de
+  // Cordón Caulle (centrada en el punto del catálogo, sin el cráter de 2011 ni Las Sopas) y las de la nueva no se
+  // comparan, y el rótulo por escena sólo se ve en el pie del mapa. "" si la serie usa una sola caja (en Cordón Caulle,
+  // si ya no queda ninguna escena con la caja vieja).
+  function avisoCajas(escenas, volcan) {
+    const es = Array.isArray(escenas) ? escenas : [];
+    const viejas = es.filter((e) => cajaEnCatalogo(e.caja, volcan));
+    const nuevas = es.filter((e) => !cajaEnCatalogo(e.caja, volcan));
+    const fecha = (e) => String(e.fecha_utc || "·").slice(0, 10);
+    const pcc = !!volcan && volcan.nombre === "PuyehueCordonCaulle";
+    if (pcc && viejas.length) {
+      return `Esta serie mezcla dos cajas. Las ${viejas.length} escenas entre ${fecha(viejas[0])} y ${fecha(viejas[viejas.length - 1])} ` +
+        "usan la caja anterior, centrada en el punto del catálogo, que deja afuera el cráter de 2011 y Las Sopas. Desde S220 la caja " +
+        "se centra en el cráter de 2011 y cubre también El Azufral y Las Sopas (primera escena con la caja nueva: " +
+        `${nuevas.length ? fecha(nuevas[0]) : "todavía ninguna"}). Las cuentas de antes y después no se comparan.`;
+    }
+    if (viejas.length && nuevas.length) {
+      return `Esta serie mezcla dos cajas: ${viejas.length} escenas centradas en el punto del catálogo y ${nuevas.length} ` +
+        "con el centro propio de swir/volcanes_swir.yaml. Las cuentas de una y otra caja no se comparan.";
+    }
+    return "";
   }
 
   function documentoValido(doc) {
@@ -471,7 +498,7 @@
   }
 
   const API = { VOLCANES_SWIR, ADVERTENCIAS_B, SERIE_A, SERIES_B, estadoPisoA, marcaPisoA, textoAlertas, marcaBandaB,
-                textoRadiancia, textoAdvertencias, colorEtiqueta, filtrarSensor, esDePrueba, kmDesdeCentro, textoCentroCaja,
+                textoRadiancia, textoAdvertencias, colorEtiqueta, filtrarSensor, esDePrueba, kmDesdeCentro, textoCentroCaja, avisoCajas,
                 documentoValido, mensajeCarga, resumenChillan, htmlResumenChillan, fmtNum, svgPalitos, filasTablaA,
                 filasTablaB, svgMapa, textoNube, aniosCopernicus, textoAnioCopernicus };
   if (typeof module !== "undefined" && module.exports) module.exports = API;
@@ -547,6 +574,8 @@
       `${mensajeCarga(404, estado.volcan.display)}`;
     $("contenido").hidden = !es.length;
     if (!es.length) return;
+    $("aviso-cajas").textContent = avisoCajas(es, estado.volcan);
+    $("aviso-cajas").hidden = !$("aviso-cajas").textContent;
     estado.sel = null;
     pintarVista();
   }
