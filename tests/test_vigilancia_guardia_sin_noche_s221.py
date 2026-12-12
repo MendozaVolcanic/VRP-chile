@@ -19,7 +19,10 @@ QUÉ VIGILA.
 4. Guardia sin ningún record en la ventana con noches de producción: aviso, como antes.
 5. Un volcán sin coordenadas cuenta todas sus pasadas como nocturnas (lado seguro: no se excusa).
 6. Lo que la guardia mira de día se lee de su perfil: si un perfil abriera el día, la excusa no aplicaría.
-7. La cadena real `evaluar` usa la regla nueva en MODIS y en VIIRS.
+7. La cadena real `evaluar` usa la regla nueva en MODIS y en VIIRS, lee el día del perfil y le pasa la referencia.
+8. Verificador de #1319: si ni producción ni la guardia tienen una noche que MIROVA sí registra (MIROVA anota una fila
+   por pasada aunque no haya anomalía), es aviso: la noche falla en los dos lados y producción sigue fresca por el día.
+   Sin noche en ninguno de los tres, una sola línea informativa por sensor.
 
 LAS DOS PREGUNTAS DEL INSTRUMENTO. (1) Sin el arreglo el caso 1 da el aviso «no produce hace 4 días» (reproducido sobre
 main 777700133 con `vs._avisos_frescura`, la función que se reemplaza; ver `test_el_caso_1196_avisaba_con_la_regla_vieja`).
@@ -128,10 +131,42 @@ def test_el_dia_de_la_guardia_se_lee_de_su_perfil(tmp_path):
     assert vg.guardia_mira_de_dia(str(tmp_path / "no_existe.yaml"), "MODIS") is True
 
 
-def _cadena(monkeypatch, mod, sensor, prod, guardia, hoy, evaluar):
-    """La cadena real de `evaluar` con insumos sintéticos (sin red ni node)."""
-    filas = [{"volcano": v, "sensor_bucket": sensor, "fecha_utc": f"{hoy} 04:44:00", "vrp_mw": 0.0,
-              "tipo": "RUTINA", "source": "CONS"} for v in vg.aa.VOLS]
+def _fila(fecha, hhmm, vol=VOL, b="MODIS"):
+    return {"volcano": vol, "sensor_bucket": b, "fecha_utc": f"{fecha} {hhmm}:00", "vrp_mw": 0.0, "tipo": "RUTINA",
+            "source": "CONS"}
+
+
+def test_noche_que_mirova_tiene_y_ni_produccion_ni_la_guardia_es_aviso():
+    """Verificador de #1319, hallazgo 1: si la noche falla en los dos lados (descarga o filtro nocturno compartidos),
+    producción sigue fresca por el día y la excusa callaría la ceguera. MIROVA anota una fila por pasada: la corrobora."""
+    filas = [_fila("2026-12-03", "07:25"), _fila("2026-12-04", "08:05")]
+    av, _ = _fres(GUARDIA, PROD_SOLO_DIA, "2026-12-07", filas=filas)
+    assert len(av) == 1 and "MIROVA registra 2 días" in av[0] and "desde el 2026-12-03" in av[0], av
+    # en plazo desde la primera noche de MIROVA: informativo
+    av, info = _fres(GUARDIA, PROD_SOLO_DIA, "2026-12-06", filas=filas)
+    assert av == [] and len(info) == 1 and "MIROVA registra" in info[0], (av, info)
+    # control: filas de MIROVA sólo de día (o de otro sensor, o de otro volcán) no corroboran nada
+    filas_dia = [_fila("2026-12-03", "20:30"), _fila("2026-12-04", "07:25", b="VIIRS375"),
+                 _fila("2026-12-04", "07:25", vol="Lascar")]
+    av, info = _fres(GUARDIA, PROD_SOLO_DIA, "2026-12-07", filas=filas_dia)
+    assert av == [] and "no hubo noche que procesar" in info[0], (av, info)
+    # una fila posterior a `hoy` (corrida con la fecha fijada) no cuenta
+    av, info = _fres(GUARDIA, PROD_SOLO_DIA, "2026-12-06", filas=[_fila("2026-12-07", "08:15")])
+    assert av == [] and "no hubo noche que procesar" in info[0], (av, info)
+
+
+def test_los_volcanes_sin_noche_van_en_una_sola_linea():
+    g = GUARDIA + [_rec("2026-12-02", "08:20", vol="Lascar")]
+    p = PROD_SOLO_DIA + [_rec("2026-12-04", "20:30", vol="Lascar")]
+    av, info = _fres(g, p, "2026-12-07", vols=[VOL, "Lascar"])
+    assert av == [] and len(info) == 1 and "Isluga" in info[0] and "Lascar" in info[0], (av, info)
+
+
+def _cadena(monkeypatch, mod, sensor, prod, guardia, hoy, evaluar, extra=()):
+    """La cadena real de `evaluar` con insumos sintéticos (sin red ni node). La referencia trae una fila RUTINA de
+    DÍA (16:44 UTC) por volcán: viva para los avisos de referencia y sin noches que corroboren una ceguera."""
+    filas = [{"volcano": v, "sensor_bucket": sensor, "fecha_utc": f"{hoy} 16:44:00", "vrp_mw": 0.0,
+              "tipo": "RUTINA", "source": "CONS"} for v in vg.aa.VOLS] + list(extra)
     monkeypatch.setattr(mod, "cargar_insumos", lambda *a, **k: (filas, prod, guardia, 0))
     monkeypatch.setattr(mod, "leer_encendido", lambda *a, **k: {"encendido_utc": None, "primera_observacion": None,
                                                                 "via": set(), "caidas": {}})
@@ -150,6 +185,10 @@ def test_cadena_modis_usa_la_regla_nueva(monkeypatch):
     prod = PROD_SOLO_DIA + [_rec("2026-12-03", "07:25")]
     out = _cadena(monkeypatch, vg, "MODIS", prod, GUARDIA, "2026-12-07", lambda: vg.evaluar("2026-12-07"))
     assert any("guardia (K) de Isluga en MODIS no produce" in a for a in out["avisos"]), out["avisos"]
+    # la referencia de MIROVA llega a la frescura: una noche que MIROVA tiene y nadie más, a 4 días, es aviso
+    out = _cadena(monkeypatch, vg, "MODIS", PROD_SOLO_DIA, GUARDIA, "2026-12-07", lambda: vg.evaluar("2026-12-07"),
+                  extra=[_fila("2026-12-03", "07:25")])
+    assert any("MIROVA registra 1 días" in a for a in out["avisos"]), out["avisos"]
 
 
 def test_cadena_viirs_usa_la_regla_nueva(monkeypatch):
@@ -162,3 +201,13 @@ def test_cadena_viirs_usa_la_regla_nueva(monkeypatch):
     prod = prod + [r("2026-12-03", "06:00")]
     out = _cadena(monkeypatch, vv, "VIIRS375", prod, g, "2026-12-07", lambda: vv.evaluar("2026-12-07", "v375"))
     assert any("guardia (K) de Isluga en VIIRS375 no produce" in a for a in out["avisos"]), out["avisos"]
+
+
+def test_cadena_modis_lee_el_dia_del_perfil(monkeypatch, tmp_path):
+    """Verificador de #1319, hallazgo 6: `evaluar` toma lo que la guardia mira de día de su perfil. Con un perfil que
+    abriera el día de MODIS, las pasadas de día de producción también son perdidas y hay aviso."""
+    abierto = tmp_path / "guardia.yaml"
+    abierto.write_text("paths:\n  enable_daytime_modis: true\n", encoding="utf-8")
+    monkeypatch.setattr(vg, "PERFIL_GUARDIA_YAML", str(abierto))
+    out = _cadena(monkeypatch, vg, "MODIS", PROD_SOLO_DIA, GUARDIA, "2026-12-07", lambda: vg.evaluar("2026-12-07"))
+    assert any("guardia (K) de Isluga en MODIS no produce" in a for a in out["avisos"]), out["avisos"]

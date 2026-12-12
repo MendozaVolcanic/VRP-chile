@@ -206,6 +206,7 @@ def evaluar(hoy, clave):
         out["fase"] = "plazo_cumplido"
     # S221 (#1196): la frescura de la guardia se mide contra las pasadas que ella procesa (de noche), no por calendario
     av_guardia, info_guardia = vg.frescura_guardia(guardia, prod, hoy, "guardia-k-viirs.yml", sensor=sensor,
+                                                   filas=filas,
                                                    de_dia=vg.guardia_mira_de_dia(PERFIL_GUARDIA_YAML, sensor))
     ciegos = (vs.avisos_referencia(filas, hoy) + vg.avisos_referencia_modis(filas, hoy, sensor=sensor)
               + av_guardia
