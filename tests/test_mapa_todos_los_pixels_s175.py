@@ -50,8 +50,11 @@ function extraerBloqueDelMapa() {
 }
 eval(extraer('esAnclaHonesta'));
 eval(extraer('pixelesDelMarcador'));
+// S220: el popup nombra el sensor con nombreSensor (frontend/etiqueta_sensor.js).
+globalThis.EtiquetaSensor = require(require('path').join(require('path').dirname(process.argv[2]), 'etiqueta_sensor.js'));
+eval(extraer('nombreSensor'));
 const correrBloque = new Function('hotspots', 'v', 'onlyPrimaryPixel', 'includeFarDistance', 'colorMap', 'allPts',
-  'markersByKey', 'map', 'makeHotspotMarker', 'pixelesDelMarcador', extraerBloqueDelMapa());
+  'markersByKey', 'map', 'makeHotspotMarker', 'pixelesDelMarcador', 'nombreSensor', extraerBloqueDelMapa());
 
 const casos = JSON.parse(fs.readFileSync(process.argv[3], 'utf8'));
 process.stdout.write(JSON.stringify(casos.map(c => {
@@ -67,7 +70,7 @@ process.stdout.write(JSON.stringify(casos.map(c => {
   let error = null;
   // La excepción se captura para que la prueba falle por aserción y muestre qué alcanzó a dibujarse.
   try {
-    correrBloque(c.hotspots, c.v, c.onlyPrimaryPixel, true, {}, [], markersByKey, {}, makeHotspotMarker, pixelesDelMarcador);
+    correrBloque(c.hotspots, c.v, c.onlyPrimaryPixel, true, {}, [], markersByKey, {}, makeHotspotMarker, pixelesDelMarcador, nombreSensor);
   } catch (e) { error = String(e); }
   return { error, marcadores, claves: [...markersByKey.keys()] };
 })));
