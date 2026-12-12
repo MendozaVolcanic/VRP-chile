@@ -281,6 +281,10 @@ def test_evaluar_dispara_la_reversion(insumos):
 def test_una_guardia_sin_datos_frescos_da_vigilancia_ciega(insumos):
     filas, prod, guardia = _caso()
     guardia = [g for g in guardia if g["vol"] != "Lascar"] + [_rec("Lascar", "2026-11-10", "03:00", False)]
+    # S221 (#1196): la ceguera de la guardia se cuenta desde la primera pasada NOCTURNA de producción que la guardia no
+    # tiene, no por calendario. Producción procesó a Láscar de noche el 15-nov (03:00 UTC) y la guardia no: 5 días.
+    # Sin esa pasada la única perdida era la del 19-nov, a 1 día: en plazo (tests/test_vigilancia_guardia_sin_noche_s221.py).
+    prod = prod + [_rec("Lascar", "2026-11-15", "03:00", False, via=True)]
     insumos(filas, prod, guardia)
     out = vg.evaluar("2026-11-20")
     assert out["veredicto"] == "VIGILANCIA_CIEGA" and any("guardia" in a and "Lascar" in a for a in out["avisos"])
