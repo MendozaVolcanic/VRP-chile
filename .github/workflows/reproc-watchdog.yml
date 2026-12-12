@@ -117,6 +117,9 @@ jobs:
             const HORAS_COLGADO = 7;          // el techo de GitHub es 6 h por job
             const HORAS_ESTANCADA = 72;       // corrida viva sin ningun job corriendo
             const MAX_DIAS_ANTIGUEDAD = 14;   // mas viejo que esto ya no es accionable
+            // 10 corridas por reproceso (antes 5, fix S221): con varias saltadas por diseno
+            // seguidas, la que corrio antes tiene que quedar dentro de la pagina.
+            const POR_PAGINA = 10;
             const TITULO = 'Reproc: corrida fallida o colgada';
             const { owner, repo } = context.repo;
 
@@ -187,6 +190,19 @@ jobs:
                 if (!saltadaPorDiseno(r, jobsDe(r))) decidida = true;
               }
               return out;
+            }
+
+            // Ninguna corrida de la pagina decide (todas saltadas por diseno), la pagina
+            // esta llena (puede haber mas atras) y la mas vieja de la pagina todavia es
+            // accionable: la que corrio antes quedo fuera y no se sabe si fallo. Es SIN
+            // DATO, nunca "no fallo" (verificador de #1320, hallazgo 1).
+            function faltaLaQueDecide(runs, jobsDe, porPagina, ahoraMs, maxDias) {
+              if (runs.length < porPagina) return false;
+              if (runs.some(r => r.status !== 'completed' || !saltadaPorDiseno(r, jobsDe(r))))
+                return false;
+              const u = runs[runs.length - 1];
+              const edad = (ahoraMs - new Date(u.run_started_at || u.created_at).getTime()) / 36e5;
+              return edad <= maxDias * 24;
             }
 
             function evaluarCorrida(r, jobs, ahoraMs, horasColgado, maxDias,
@@ -292,10 +308,8 @@ jobs:
             const problemas = [];
             const sinDato = [];
             for (const w of wfs) {
-              // 10 corridas (antes 5): con varias saltadas por diseno seguidas, la que
-              // corrio antes tiene que quedar dentro de la pagina (fix S221).
               const runs = (await github.rest.actions.listWorkflowRuns({
-                owner, repo, workflow_id: w.id, per_page: 10 })).data.workflow_runs;
+                owner, repo, workflow_id: w.id, per_page: POR_PAGINA })).data.workflow_runs;
               if (!runs.length) continue;
               // Jobs de las corridas que los necesitan (vivas y saltadas; las saltadas
               // son pocas). Cuales se miran lo decide corridasAMirar.
@@ -311,6 +325,10 @@ jobs:
                 }
               }
               const jobsDe = r => (jobsPorRun.has(r.id) ? jobsPorRun.get(r.id) : []);
+              if (faltaLaQueDecide(runs, jobsDe, POR_PAGINA, ahora, MAX_DIAS_ANTIGUEDAD))
+                sinDato.push(`- **${w.name}**: SIN DATO, las ${runs.length} corridas mas recientes `
+                  + `se saltaron por la compuerta del despacho y la ultima que corrio quedo `
+                  + `fuera de la pagina · ${runs[0].html_url}`);
               for (const r of corridasAMirar(runs, jobsDe)) {
                 const jobs = jobsDe(r);
                 const v = evaluarCorrida(r, jobs, ahora, HORAS_COLGADO, MAX_DIAS_ANTIGUEDAD,

@@ -122,7 +122,8 @@ const github = {
     }},
     actions: {
       listRepoWorkflows: async () => ({data: {workflows: [WF]}}),
-      listWorkflowRuns: async () => ({data: {workflow_runs: esc.runs}}),
+      // como la API: devuelve a lo mas `per_page` corridas (la prueba fija cuantas pide el watchdog)
+      listWorkflowRuns: async p => ({data: {workflow_runs: esc.runs.slice(0, p.per_page || 30)}}),
       listJobsForWorkflowRun: listJobs,
     },
     issues: {
@@ -169,3 +170,28 @@ def test_simulado_saltada_con_jobs_ilegibles_es_sin_dato(script):
     log = _simular(script, [SALTADA, FALLIDA], {2: None})
     assert log["creados"] == [] and log["fallo"] and "SIN DATO" in log["fallo"], log
     assert "en curso" not in log["fallo"], "g2: una corrida saltada no está en curso"
+
+
+def _saltadas(n):
+    return [_run(100 + i, conclusion="skipped", creada=f"2026-12-12T{10 + i:02d}:00:00Z") for i in range(n)][::-1]
+
+
+def test_simulado_varias_saltadas_seguidas_la_falla_sigue_en_la_pagina(script):
+    """Verificador de #1320, hallazgo 2: con 6 despachos saltados seguidos, la falla queda en la 7.a corrida. Con la
+    página de 5 de antes quedaba fuera; la prueba fija que el watchdog pida al menos 7."""
+    runs = _saltadas(6) + [FALLIDA]
+    log = _simular(script, runs, {r["id"]: _jobs() for r in runs[:6]})
+    assert len(log["creados"]) == 1 and "runs/1" in log["creados"][0], log
+
+
+def test_simulado_pagina_llena_de_saltadas_es_sin_dato_y_no_cierra(script):
+    """Verificador de #1320, hallazgo 1: si TODA la página son saltadas por diseño, la que corrió antes quedó fuera:
+    no se sabe si falló. SIN DATO (job en rojo), y la issue abierta no se cierra."""
+    runs = _saltadas(10) + [FALLIDA]
+    issue = {"number": 1307, "title": TITULO, "body": "aviso viejo"}
+    log = _simular(script, runs, {r["id"]: _jobs() for r in runs[:10]}, issues=[issue])
+    assert log["cerrados"] == [] and log["fallo"] and "fuera de la pagina" in log["fallo"], log
+    # control: con menos corridas que la página no hay nada más atrás; todas saltadas no es falla ni SIN DATO
+    runs = _saltadas(3)
+    log = _simular(script, runs, {r["id"]: _jobs() for r in runs}, issues=[issue])
+    assert log["fallo"] is None and log["cerrados"] == [1307], log
