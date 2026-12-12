@@ -152,8 +152,11 @@ def correr(lector, volcanes: list[dict], desde: str, hasta: str, base=registro.B
             anotar(f"{v['nombre']}: no se pudo leer su registro ({_limpio(exc)}); no se toca")
             continue
         cambio = False
+        # POR QUÉ (S220): con la caja de hoy, una escena registrada con otra caja (la vieja de Cordón Caulle) se vuelve
+        # a procesar dentro de la ventana; las que ya tienen esta caja se saltan como siempre.
+        caja = {"centro_lat": v["lat"], "centro_lon": v["lon"], "semilado_km": v["semilado_km"]}
         for item in items:
-            if registro.ya_registrada(doc, item["id_escena"]):
+            if registro.ya_registrada(doc, item["id_escena"], caja=caja):
                 continue
             try:
                 reg = procesar(lector.leer(item, v), v)
