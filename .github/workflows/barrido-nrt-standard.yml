@@ -29,6 +29,11 @@ name: Barrido semanal de records NRT a Standard (9 dias o mas)
 #
 # Sólo token (A71): el par usuario y clave de los secrets está vencido y bloquea la cuenta.
 
+# S220: el nombre de la corrida dice si fue en seco. POR QUE: vigilancia-cadencia.yml (vigilarCadencia en
+# scripts/nrt_monitor_decision.js) no cuenta un despacho en seco como corrida del barrido; la API de GitHub no entrega
+# los inputs de una corrida, sí su nombre (display_title).
+run-name: ${{ (github.event_name == 'workflow_dispatch' && inputs.en_seco) && 'Barrido NRT a Standard (en seco)' || 'Barrido NRT a Standard' }}
+
 # A43: "on" entre comillas (Norway problem).
 "on":
   schedule:
