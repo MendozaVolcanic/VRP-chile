@@ -68,7 +68,7 @@ jobs:
         run: |
           pip install pytest==9.0.3
           set -o pipefail
-          python -m pytest --noconftest -p no:cacheprovider -q -rs             tests/test_swir_lectores_s216.py tests/test_swir_leer_s216.py tests/test_swir_piso_a_s216.py             tests/test_swir_piso_b_s216.py tests/test_swir_registro_s216.py tests/test_swir_correr_s216.py             | tee "$RUNNER_TEMP/pruebas_swir.txt"
+          python -m pytest --noconftest -p no:cacheprovider -q -rs             tests/test_swir_lectores_s216.py tests/test_swir_leer_s216.py tests/test_swir_piso_a_s216.py             tests/test_swir_piso_b_s216.py tests/test_swir_registro_s216.py tests/test_swir_correr_s216.py tests/test_swir_reproceso_caja_s220.py             | tee "$RUNNER_TEMP/pruebas_swir.txt"
           if grep -qi "skipped" "$RUNNER_TEMP/pruebas_swir.txt"; then
             echo "::error::hay pruebas de la capa saltadas: no se procesa"
             exit 1

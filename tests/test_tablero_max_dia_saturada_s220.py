@@ -76,6 +76,7 @@ def _node(cuerpo, datos=None, previo=""):
     chillan = _volcan("NevadosDeChillan")
     js = ("'use strict';\nconst CraterNoMedido = require(" + json.dumps(str(FRONT / "crater_no_medido.js")) + ");\n"
           "const DiurnoTablero = require(" + json.dumps(str(FRONT / "diurno.js")) + ");\n"
+          "const EtiquetaSensor = require(" + json.dumps(str(FRONT / "etiqueta_sensor.js")) + ");\n"   # S220
           "const DATOS = JSON.parse(require('fs').readFileSync(0, 'utf8'));\n"
           "function parseUtcMs(s) { return Date.parse(s.replace(' ', 'T') + ':00Z'); }\n"
           "for (const k of ['recs', 'hueco']) DiurnoTablero.marcar((DATOS && DATOS[k]) || [], "
@@ -139,7 +140,7 @@ def _previo_mosaico():
             "function eqVrpDisplay(r) { return r._y || 0; }\nfunction esValorCensurado() { return false; }\n"
             + "\n".join(_fuente(src, f) for f in ("fmtVRP", "fmtLocalCL", "etiquetaSensorMosaico", "buildSparklineData",
                                                   "etiquetaDiaSparkline", "etiquetaSolSparkline", "marcasSparkline",
-                                                  "textoMaxDiaMosaico")) + "\n")
+                                                  "textoMaxDiaMosaico", "nombreSensor")) + "\n")
 
 
 def test_minigrafico_y_tarjeta_del_mosaico():
@@ -174,7 +175,7 @@ process.stdout.write(JSON.stringify({
     assert t["texto"].startswith("☀ máx. de día del período: 117 MW · ")
     assert "VIIRS 375" in t["texto"] and "(Chile)" in t["texto"]
     assert t["texto"].endswith(" · ⊘ MIR saturada en 2 píxeles del cráter: " + TECHO)
-    assert "2026-12-03 19:42 UTC" in t["title"] and "VIIRS_NOAA21" in t["title"] and "techo del sensor" in t["title"]
+    assert "2026-12-03 19:42 UTC" in t["title"] and "VIIRS NOAA-21 375 m" in t["title"] and "techo del sensor" in t["title"]
     c = o["control"]
     assert c["texto"].startswith("☀ máx. de día del período: 39.6 MW · ") and "saturada" not in c["texto"]
     assert "saturad" not in c["title"]
@@ -240,7 +241,8 @@ def _previo_diario():
     return ("const T0 = Date.parse(DATOS.t0), T1 = Date.parse(DATOS.t1);\n"
             "function enPeriodo(t) { return Number.isFinite(t) && t >= T0 && t <= T1; }\n"
             "function eqVrpDisplay(r) { return r._y || 0; }\n"
-            + "\n".join(_fuente(src, f) for f in ("applyS38Filter", "computeStats", "marcasCnmDiario", "textoMaxDiaDiario"))
+            + "\n".join(_fuente(src, f) for f in ("applyS38Filter", "computeStats", "marcasCnmDiario", "textoMaxDiaDiario",
+                                                  "nombreSensor"))
             + "\n")
 
 
@@ -268,7 +270,7 @@ process.stdout.write(JSON.stringify({
                            {"x": "2026-12-03", "noMedido": False, "sat": True},
                            {"x": "2026-12-09", "noMedido": False, "sat": True}]
     assert o["max"]["texto"] == "☀ máx. de día: 116.74 MW · ⊘ MIR saturada en 2 píxeles del cráter: " + TECHO
-    assert "2026-12-03 19:42 UTC" in o["max"]["title"] and "VIIRS_NOAA21" in o["max"]["title"]
+    assert "2026-12-03 19:42 UTC" in o["max"]["title"] and "VIIRS NOAA-21 375 m" in o["max"]["title"]
     assert o["ctrl"]["texto"] == "☀ máx. de día: 39.57 MW" and "saturad" not in o["ctrl"]["title"]
     # la máxima de día con el cráter sin medir (sin saturación): su número, sin aviso nuevo
     assert o["hueco"]["texto"] == "☀ máx. de día: 300.00 MW" and "cráter" not in o["hueco"]["title"]
