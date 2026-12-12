@@ -7,7 +7,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script> <script src="../etiqueta_sensor.js"></script><!-- S220: nombre del sensor con satélite y resolución (sólo display) -->
   <style>
     :root {
       --bg: #1a1a2e; --surface: #16213e; --card: #0f3460;
@@ -498,6 +498,11 @@ function latestSensors(records) {
   return seen;
 }
 
+// S220: nombre del sensor para lo que se muestra («VIIRS NOAA-20 375 m», «MODIS Aqua 1 km»), de ../etiqueta_sensor.js.
+// Si el módulo no cargó, la clave tal cual. Sólo display.
+function nombreSensor(s) {
+  return typeof EtiquetaSensor !== "undefined" ? EtiquetaSensor.nombre(s) : String(s == null ? "" : s);
+}
 function sensorGroup(sensor) {
   if (!sensor) return null;
   if (sensor.startsWith("MODIS")) return "MODIS";
@@ -733,7 +738,7 @@ function renderDetail() {
       const isVent = (r.n_vent_pixels ?? 0) > 0 && (r.n_anomalous_pixels ?? 0) === 0;
       [
         r.datetime_utc,
-        r.sensor,
+        nombreSensor(r.sensor),
         vrp.toFixed(3),
         isVent ? "vent" : (dist != null ? dist.toFixed(1) : "·"),
         tmax != null ? tmax.toFixed(1) : "·",
@@ -851,7 +856,7 @@ function renderDetail() {
           fillOpacity: ventOnly ? pxOpacity * 0.5 : pxOpacity,
           dashArray: ventOnly ? "3,3" : null,
         }).addTo(map).bindPopup(
-          `<b>${r.sensor}</b>${ventOnly ? " (vent-path)" : (!isPrimary ? " (pixel #" + (pxIdx+1) + ")" : "")}<br>` +
+          `<b>${nombreSensor(r.sensor)}</b>${ventOnly ? " (vent-path)" : (!isPrimary ? " (pixel #" + (pxIdx+1) + ")" : "")}<br>` +
           `${r.datetime_utc} UTC<br>` +
           `VRP: ${px.vrp_mw.toFixed(4)} MW<br>` +
           `BT: ${px.bt_k != null ? px.bt_k + " K" : "·"}<br>` +   // S217: sin dato, «·» como en el tablero
@@ -1040,7 +1045,7 @@ function renderDetail() {
                 title: items => items[0] ? distData[items[0].dataIndex]?.x || "" : "",
                 label: item => {
                   const p = distData[item.dataIndex];
-                  return p ? [p.sensor, "Dist: " + p.y.toFixed(1) + " km", "VRP: " + p.vrp.toFixed(3) + " MW"] : [];
+                  return p ? [nombreSensor(p.sensor), "Dist: " + p.y.toFixed(1) + " km", "VRP: " + p.vrp.toFixed(3) + " MW"] : [];
                 }
               }
             }
@@ -1289,7 +1294,7 @@ function buildNRTTable() {
     const tdVrp = el("td"); tdVrp.textContent = det.vrp.toFixed(3);
     tdVrp.style.fontWeight = "700";
     tdVrp.style.color = "var(--" + (lv.key === "vlow" ? "green" : lv.key === "low" ? "yellow" : lv.key === "mod" ? "orange" : lv.key === "nd" ? "muted" : "red") + ")";
-    const tdSensor = el("td"); tdSensor.textContent = det.record.sensor; tdSensor.style.color = "var(--muted)";
+    const tdSensor = el("td"); tdSensor.textContent = nombreSensor(det.record.sensor); tdSensor.style.color = "var(--muted)";
 
     row.append(tdDate, tdVolc, tdVrp, tdSensor);
     tbody.appendChild(row);
