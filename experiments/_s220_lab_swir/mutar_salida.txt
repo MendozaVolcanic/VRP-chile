@@ -1,0 +1,26 @@
+M0 cargador sellado (filtro del perfil activo, el defecto) -> MUERTA | 1 failed, 42 passed, 1 deselected in 15.02s | caen: test_pasadas_diurnas_de_produccion_no_rompen_la_cobertura
+M1 regla de noche sólo para VIIRS (MODIS de día pasa) -> MUERTA | 2 failed, 41 passed, 1 deselected in 15.29s | caen: test_pasadas_diurnas_de_produccion_no_rompen_la_cobertura, test_el_laboratorio_tambien_pasa_por_la_regla
+M2 regla de noche sólo para MODIS (VIIRS de día pasa) -> MUERTA | 1 failed, 42 passed, 1 deselected in 11.57s | caen: test_pasadas_diurnas_de_produccion_no_rompen_la_cobertura
+M3 regla invertida -> MUERTA | 3 failed, 40 passed, 1 deselected in 11.95s | caen: test_pasadas_diurnas_de_produccion_no_rompen_la_cobertura, test_una_pasada_nocturna_sin_par_sigue_rompiendo_la_cobertura, test_el_laboratorio_tambien_pasa_por_la_regla
+M4 FALSA sin exigir que el disco quepa en la caja -> MUERTA | 1 failed, 42 passed, 1 deselected in 10.73s | caen: test_juzgar_confirmada_falsa_sin_dato
+M5 una fecha de escenas para varias noches -> MUERTA | 1 failed, 42 passed, 1 deselected in 12.11s | caen: test_parear_escenas_orden_y_una_vez
+V3 C3 siempre pasa -> MUERTA | 1 failed, 42 passed, 1 deselected in 11.34s | caen: test_c3_falla_si_el_brazo_sin_zona_no_es_lo_publicado
+V4 CUMPLE sin exigir la mitad -> MUERTA | 1 failed, 42 passed, 1 deselected in 13.11s | caen: test_senal_parcial_si_se_confirma_menos_de_la_mitad
+V7 J_MIN 8 a 1 -> MUERTA | 2 failed, 41 passed, 1 deselected in 11.58s | caen: test_sin_poder_con_siete_s_juzgadas_aunque_todas_confirmen, test_j_min_cuenta_solo_unidades_informativas
+V8 sensibilidad mínima 0,5 a 0 -> MUERTA | 2 failed, 41 passed, 1 deselected in 11.09s | caen: test_regla_3_caso_mixto_es_sin_poder, test_regla_4_sensibilidad_bajo_la_mitad_es_insensible_aunque_se_separe_del_nulo
+V9 N_MIN_SENS 5 a 0 -> MUERTA | 1 failed, 42 passed, 1 deselected in 12.17s | caen: test_regla_3_caso_mixto_es_sin_poder
+V10 C1 siempre pasa -> MUERTA | 1 failed, 42 passed, 1 deselected in 11.11s | caen: test_c1_atrapa_un_q_roto
+V11 nube ignorada -> MUERTA | 1 failed, 42 passed, 1 deselected in 14.66s | caen: test_escena_limpia_por_validos_y_nube
+V12 margen 0,5 a 0 -> MUERTA | 1 failed, 42 passed, 1 deselected in 16.59s | caen: test_radio_crece_con_el_cenit_y_el_pixel
+V13 fecha límite ignorada -> MUERTA | 1 failed, 42 passed, 1 deselected in 16.59s | caen: test_fecha_limite_y_regla_de_parada
+G1 escena sucia con calor vuelve a confirmar -> MUERTA | 2 failed, 41 passed, 1 deselected in 15.16s | caen: test_juzgar_confirmada_falsa_sin_dato, test_g1_q_nulo_de_una_unidad_juzgada_no_es_uno
+G4 evaluar sin regla de parada -> MUERTA | 1 failed, 42 passed, 1 deselected in 17.24s | caen: test_evaluar_se_niega_antes_de_la_regla_de_parada
+K1 elegible ignora la nube -> MUERTA | 1 failed, 42 passed, 1 deselected in 16.13s | caen: test_juzgar_confirmada_falsa_sin_dato
+K5 cargar_escenas_commit ignora el sha -> MUERTA | 1 failed, 42 passed, 1 deselected in 15.34s | caen: test_cargar_escenas_commit_lee_el_commit_pedido
+K6 nulo_temporal vacío -> MUERTA | 1 failed, 42 passed, 1 deselected in 20.39s | caen: test_nulo_temporal_ve_la_fuente_fija_y_no_la_ausente
+J1 J_MIN sobre todas las juzgadas -> MUERTA | 1 failed, 42 passed, 1 deselected in 25.95s | caen: test_j_min_cuenta_solo_unidades_informativas
+J2 mitad sobre todas las juzgadas -> MUERTA | 1 failed, 42 passed, 1 deselected in 24.31s | caen: test_la_mitad_confirmada_se_cuenta_sobre_informativas
+K9 via_rapida sin la rama sin candidatos -> VIVA | 43 passed, 1 deselected in 21.77s | caen: 
+K10 via_rapida sensibilidad sin mínimo de unidades -> MUERTA | 1 failed, 42 passed, 1 deselected in 17.67s | caen: test_via_rapida_sensibilidad_sin_poder_con_pocas_a
+K11 via_rapida vota todo candidato -> MUERTA | 2 failed, 41 passed, 1 deselected in 21.48s | caen: test_via_rapida_camino_real_uno_vota_otro_insensible, test_via_rapida_sensibilidad_sin_poder_con_pocas_a
+total 25, muertas 24, vivas 1

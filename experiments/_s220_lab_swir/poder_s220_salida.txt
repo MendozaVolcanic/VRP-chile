@@ -1,0 +1,45 @@
+commit de main usado para data/mirova_equivalent y data/swir: 0f4c1c5b33ca4a7b835f0930f7f22e2438090f87
+ventana: noches 2026-11-10 a 2026-12-09; escenas con píxel caliente del piso A en la región nula: {'Lascar': 0, 'Isluga': 0, 'Tupungatito': 0, 'PlanchonPeteroa': 0, 'NevadosDeChillan': 9, 'Llaima': 0, 'Villarrica': 4, 'Copahue': 0, 'Chaiten': 0, 'Lastarria': 0}
+volcanes con fuente: ['NevadosDeChillan', 'Villarrica']
+
+== (2) la vara sobre lo que publica producción de noche (control C2 medido en producción)
+volcán                A     J     C       s       q radio_md
+NevadosDeChillan     30     3     3     1.0  0.2725     1.27
+Villarrica            4     3     2 0.666667 0.051333     0.77
+
+== (3) elegibilidad por noche y unidades S esperadas
+NevadosDeChillan  tasa S 0.165 | elegibilidad todas 0.267, sólo Sentinel 2 0.200 | S elegibles por día 0.0441
+Villarrica        tasa S 0.109 | elegibilidad todas 0.400, sólo Sentinel 2 0.200 | S elegibles por día 0.0437
+
+== potencia de CUMPLE (pi = f s + (1 - f) q); columnas f = 0,4 / 0,5 / 0,6 / 0,8
+vota sólo Chillán: s 1.000, q 0.273; 0.0441 unidades por día; a la fecha límite (155 noches) J esperado 6.8
+   J  6: 0.18 / 0.29 / 0.44 / 0.79
+   J  8: 0.51 / 0.68 / 0.82 / 0.98
+   J 10: 0.54 / 0.72 / 0.86 / 0.99
+   J 15: 0.69 / 0.86 / 0.96 / 1.00
+   J 20: 0.79 / 0.93 / 0.99 / 1.00
+votan Chillán y Villarrica: s 0.834, q 0.163; 0.0878 unidades por día; a la fecha límite (155 noches) J esperado 13.6
+   J  8: 0.48 / 0.63 / 0.77 / 0.94
+   J 10: 0.45 / 0.62 / 0.77 / 0.95
+   J 13: 0.31 / 0.50 / 0.69 / 0.94
+   J 15: 0.29 / 0.49 / 0.70 / 0.95
+   J 20: 0.34 / 0.58 / 0.79 / 0.98
+
+== vía rápida (anexo A): noches S del 2026-02-15 al 11-26, sólo Sentinel 2
+NevadosDeChillan  noches S 47, elegibilidad sólo Sentinel 2 0.200, J esperado 9.4
+Villarrica        noches S 31, elegibilidad sólo Sentinel 2 0.200, J esperado 6.2
+J esperado 15.6; s 0.868, q 0.185
+   J  8: 0.54 / 0.69 / 0.82 / 0.96
+   J 10: 0.52 / 0.69 / 0.82 / 0.97
+   J 15: 0.37 / 0.58 / 0.77 / 0.97
+
+== (4) prospectiva con J_MIN sobre unidades informativas (q > 0)
+NevadosDeChillan  elegibles 8, con fuente visible 8 (1.000); vía rápida, producción informativa: 4 de 5 confirmadas (s 0.800), q medio 0.266
+Villarrica        elegibles 12, con fuente visible 6 (0.500); vía rápida, producción informativa: 11 de 15 confirmadas (s 0.733), q medio 0.101
+vota sólo Chillán: 0.0441 informativas por día; a la fecha límite J_inf esperado 6.8; s 0.800, q 0.266
+   J_inf  6: 0.31 / 0.41 / 0.52 / 0.73
+   J_inf  8: 0.32 / 0.44 / 0.56 / 0.79
+   J_inf 10: 0.33 / 0.46 / 0.60 / 0.84
+votan Chillán y Villarrica: 0.0660 informativas por día; a la fecha límite J_inf esperado 10.2; s 0.778, q 0.212
+   J_inf  8: 0.24 / 0.35 / 0.48 / 0.74
+   J_inf 10: 0.47 / 0.61 / 0.74 / 0.92
