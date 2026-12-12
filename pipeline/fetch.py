@@ -185,7 +185,20 @@ try:
             elif isinstance(t, tuple) and len(t) == 2:
                 connect_t, read_t = t
                 kwargs["timeout"] = (max(connect_t, 30.0), max(read_t, _MIN_TIMEOUT))
-        return _orig_session_request(self, method, url, **kwargs)
+        # S215 plazo total: dentro de `download_granules` cada petición (también las de los hilos de pqdm y los
+        # reintentos de tenacity de earthaccess) se acota al tiempo que le queda a la descarga y su cuerpo queda
+        # vigilado. Ver `_PlazoTotal`. Fuera de una descarga `_PLAZO_ACTIVO` es None y nada cambia.
+        plazo = _PLAZO_ACTIVO
+        if plazo is None:
+            return _orig_session_request(self, method, url, **kwargs)
+        kwargs["timeout"] = plazo.acotar_timeout(kwargs.get("timeout"))
+        try:
+            resp = _orig_session_request(self, method, url, **kwargs)
+        except Exception:
+            plazo.anotar_si_vencio()
+            raise
+        plazo.vigilar(resp)
+        return resp
     _requests.Session.request = _request_with_nasa_timeout
 except ImportError:
     pass  # requests no instalado (entornos de test sin red)
@@ -1766,6 +1779,137 @@ def _es_plazo_de_lectura_vencido(e: BaseException) -> bool:
     return False
 
 
+# S215 POR QUÉ (plazo TOTAL por descarga): el plazo de 60 s de H7b es por lectura de socket. Un servidor que manda el
+# cuerpo a goteo (un byte cada pocos segundos) nunca lo vence y una sola descarga puede durar horas; en el NRT eso agota
+# los 50 min del paso del volcán y se pierde la corrida entera, no sólo el gránulo. Por eso cada llamada a
+# `earthaccess.download` (un lote: L1B y geolocalización en paralelo) tiene un plazo total.
+#
+# Valor, con números medidos (D:/vrp-trabajo/temporales/s215/s215-plazo-total/medir_plazo.py y su salida):
+# - NRT, 24 corridas (2026-12-07 a 2026-12-08), 1.735 lotes sanos: mediana 3,3 s, p99 9,0 s, máximo 344,4 s (un solo
+#   lote sobre 60 s). En 14.672 lotes de las 59 corridas anteriores el máximo sano fue 138,2 s.
+# - Reproceso local de San Pedro (conexión de la casa), 4.332 lotes: mediana 10,8 s, p99 52,5 s, máximo 178,0 s.
+# - Gránulos de 24 a 273 MB (CMR, 11 colecciones).
+# 240 s queda 35 % sobre el máximo local y 27 veces sobre el p99 del NRT. El lote de 344 s se habría cortado una vez
+# y reintentado (los archivos que ya terminaron no se vuelven a bajar: earthaccess salta los que existen).
+# Peor caso de un lote que gotea en los 4 intentos: 4 × (240 s + ~13 s de reintentos internos de earthaccess, que
+# chocan al instante con el plazo) + 100 s de esperas (10/30/60) ≈ 1.112 s ≈ 18,5 min; con el job más largo medido
+# (19,5 min) suma ~38 min, bajo los 50 min del paso. Después el host queda caído y los lotes siguientes se saltan.
+# `VRP_PLAZO_TOTAL_DESCARGA_S=0` lo apaga (vuelve a sólo el plazo de lectura); otro número lo cambia.
+# Prueba: tests/test_fetch_plazo_total_descarga_s215.py.
+_PLAZO_TOTAL_POR_OMISION_S = 240.0
+
+
+def _leer_plazo_total_s(valor) -> float:
+    """Plazo total en segundos desde el texto de la variable de entorno; inválido o negativo: el de omisión."""
+    if valor is None:
+        return _PLAZO_TOTAL_POR_OMISION_S
+    try:
+        v = float(valor)
+    except ValueError:
+        return _PLAZO_TOTAL_POR_OMISION_S
+    return v if v >= 0 else _PLAZO_TOTAL_POR_OMISION_S
+
+
+PLAZO_TOTAL_DESCARGA_S: float = _leer_plazo_total_s(os.environ.get("VRP_PLAZO_TOTAL_DESCARGA_S"))
+
+
+class PlazoTotalVencido(TimeoutError):
+    """La descarga de un lote superó `PLAZO_TOTAL_DESCARGA_S`. Es un ReadTimeout (el host respondió): A64, se
+    reintenta. Hereda de TimeoutError para que urllib3 la trate como plazo de socket vencido."""
+
+
+class _PlazoTotal:
+    """Plazo total de una llamada a `earthaccess.download`, visible desde los hilos de pqdm.
+
+    POR QUÉ este mecanismo: earthaccess 0.17 baja cada archivo en un hilo con `iter_content(1 MB)`, y cada trozo de
+    1 MB se arma en C (BufferedReader) con muchas lecturas de socket; revisar el reloj entre trozos no sirve con un
+    goteo (un trozo tardaría días). Por eso se envuelve el `readinto` del SocketIO de la respuesta: el reloj se revisa
+    en CADA lectura de socket, y además el plazo de socket se acota a lo que queda (también corta a un servidor
+    callado antes de sus 60 s). Al vencer se lanza una excepción DENTRO de la lectura: earthaccess escribe en un
+    temporal `partial_*` que borra ante cualquier excepción, así que nunca queda un archivo truncado con el nombre
+    final, y pqdm espera a todos sus hilos antes de devolver, así que ninguno sigue escribiendo después. Los
+    reintentos internos de tenacity chocan con el plazo vencido al instante (`acotar_timeout`).
+    """
+
+    def __init__(self, segundos: float):
+        self.segundos = segundos
+        self.hasta = time.monotonic() + segundos
+        self.disparado = False   # True sólo si una lectura o petición falló por este plazo
+
+    def restante(self) -> float:
+        return self.hasta - time.monotonic()
+
+    def _cortar(self):
+        self.disparado = True
+        raise PlazoTotalVencido(f"plazo total de {self.segundos:g} s por descarga vencido")
+
+    def anotar_si_vencio(self) -> None:
+        # Un plazo de socket acotado por `restante()` vence con el reloj ya pasado `hasta` (CPython cuenta el plazo
+        # de socket con el mismo reloj monótono), así que una falla después de `hasta` es de este plazo.
+        if self.restante() <= 0:
+            self.disparado = True
+
+    def acotar_timeout(self, t):
+        r = self.restante()
+        if r <= 0:
+            self._cortar()
+        if t is None:
+            return r
+        if isinstance(t, (int, float)):
+            return min(t, r)
+        if isinstance(t, tuple) and len(t) == 2:
+            c, l = t
+            return (r if c is None else min(c, r), r if l is None else min(l, r))
+        return t
+
+    def vigilar(self, resp) -> bool:
+        try:
+            io_crudo = resp.raw._fp.fp.raw   # urllib3 2 → http.client → BufferedReader → SocketIO
+            sock = io_crudo._sock
+            leer = io_crudo.readinto
+        except AttributeError:
+            return False   # respuesta sin cuerpo pendiente (o forma desconocida): queda el plazo de lectura
+        base = sock.gettimeout()
+        plazo = self
+
+        def readinto(b):
+            r = plazo.restante()
+            if r <= 0:
+                plazo._cortar()
+            try:
+                sock.settimeout(r if base is None else min(base, r))
+            except OSError:
+                pass
+            try:
+                return leer(b)
+            except Exception:
+                plazo.anotar_si_vencio()
+                raise
+
+        io_crudo.readinto = readinto
+        return True
+
+
+_PLAZO_ACTIVO = None   # el `_PlazoTotal` de la descarga en curso (download_granules es secuencial)
+
+
+def _descargar_con_plazo_total(granules: list, dest_dir: Path) -> list:
+    """`earthaccess.download` con plazo total; si el plazo cortó, la falla sale como PlazoTotalVencido sea cual sea
+    la forma en que earthaccess la entregó (ConnectionError de requests, la de tenacity, etc.)."""
+    global _PLAZO_ACTIVO
+    plazo = _PlazoTotal(PLAZO_TOTAL_DESCARGA_S) if PLAZO_TOTAL_DESCARGA_S > 0 else None
+    _PLAZO_ACTIVO = plazo
+    try:
+        return earthaccess.download(granules, local_path=str(dest_dir))
+    except Exception as e:
+        if plazo is not None and plazo.disparado and not isinstance(e, PlazoTotalVencido):
+            raise PlazoTotalVencido(f"plazo total de {plazo.segundos:g} s por descarga vencido "
+                                    f"({type(e).__name__}: {str(e)[:80]})") from e
+        raise
+    finally:
+        _PLAZO_ACTIVO = None
+
+
 def _granule_hosts(granules: list) -> set:
     """Hosts (netloc) de los data_links de los granules. Vacío si no se puede
     determinar (degradación segura: no se hace skip). earthaccess DataGranule
@@ -1818,6 +1962,9 @@ def download_granules(granules: list, dest_dir: Path) -> list[Path]:
 
     S215 (A64): el ConnectionError que envuelve un plazo de LECTURA vencido a mitad del
     cuerpo no es host caído: se reintenta como ReadTimeout.
+
+    S215 (plazo total): cada intento tiene `PLAZO_TOTAL_DESCARGA_S` (240 s) en total, no sólo por lectura; vencido
+    se reintenta y, agotados los 4 intentos, el host queda caído para la corrida.
     """
     import time
     global _N_DESCARGAS_SALTADAS
@@ -1858,7 +2005,7 @@ def download_granules(granules: list, dest_dir: Path) -> list[Path]:
         t0 = time.time()
         _diag(f"DOWNLOAD_START attempt={attempt} n={len(granules)} dest={dest_dir.name} [{names}]")
         try:
-            paths = earthaccess.download(granules, local_path=str(dest_dir))
+            paths = _descargar_con_plazo_total(granules, dest_dir)
             _diag(f"DOWNLOAD_DONE attempt={attempt} elapsed={time.time()-t0:.1f}s n_files={len(paths)}")
             existentes = [Path(p) for p in paths if Path(p).exists()]
             # S190 (auditoría de Codex, ronda 2, F6-101 y F6-V201) POR QUÉ: earthaccess 0.17.0, la del runner,
@@ -1872,6 +2019,21 @@ def download_granules(granules: list, dest_dir: Path) -> list[Path]:
                 raise DescargaIncompleta(f"descarga incompleta: {len(existentes)} de {len(granules)} archivos "
                                          f"en disco [{names}]")
             return existentes
+        except PlazoTotalVencido as e:
+            # S215 (A64): plazo total vencido = el host respondió pero el lote no terminó a tiempo (goteo lento o
+            # callado); se reintenta como un ReadTimeout. Agotados los 4 intentos el host queda caído para la
+            # corrida, como el plazo de lectura de #1225, para que cada lote siguiente no gaste otros ~18 min.
+            last_err = e
+            if attempt < len(delays) - 1:
+                _diag(f"DOWNLOAD_ERR attempt={attempt} elapsed={time.time()-t0:.1f}s plazo total vencido "
+                      f"({PLAZO_TOTAL_DESCARGA_S:g} s por descarga, reintentable, A64) host={sorted(hosts) or 'unknown'}")
+                continue
+            if hosts:
+                _DOWN_DOWNLOAD_HOSTS.update(hosts)
+                _avisar_host_caido(hosts, names)
+            _diag(f"DOWNLOAD_CONNFAIL attempt={attempt} elapsed={time.time()-t0:.1f}s "
+                  f"host_down={sorted(hosts) or 'unknown'} plazo total vencido en los {len(delays)} intentos")
+            break
         except _CONNECT_ERRORS as e:
             last_err = e
             # S215 (A64): plazo de lectura vencido a mitad del cuerpo = el host respondió; se reintenta como cualquier
