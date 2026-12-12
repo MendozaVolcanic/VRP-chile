@@ -30,6 +30,8 @@
     .rot-ch { border-color: #c4a8ff; }
     .aviso-prueba { background: #b71c1c; color: #fff; font-size: 1.6rem; font-weight: 800; text-align: center; padding: 18px; border-radius: 8px; margin-bottom: 14px; letter-spacing: 2px; }
     .aviso-prueba[hidden], #contenido[hidden] { display: none; }
+    .aviso-caja { border-left: 4px solid #ffb300; padding-left: 10px; font-weight: 600; }
+    .aviso-caja[hidden] { display: none; }
     .controles { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
     .controles label { font-size: 0.8rem; color: var(--muted); }
     select { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 5px; padding: 5px 10px; font-size: 0.85rem; }
@@ -104,10 +106,11 @@
   <div id="contenido" hidden>
     <p class="nota" id="sin-escenas-sensor" hidden>Este volcán no tiene escenas del sensor elegido.</p>
     <div id="vista-escenas">
+    <p class="nota aviso-caja" id="aviso-cajas" hidden></p>
     <section class="piso-a" id="panel-piso-a">
       <h2>Piso A: píxeles alertados por escena</h2>
       <div class="panel-rotulo">Réplica del algoritmo SWIR de MIROVA (Massimetti et al. 2020). De día, 20 a 30 m. No es el VRP en MW de la vista principal</div>
-      <p class="nota">Cuenta los píxeles de la caja de 10 km centrada en el volcán que el algoritmo marca como calientes en las bandas SWIR de reflectancia (el equivalente al número de píxeles calientes que publica MIROVA en su capa OLI/MSI). No es una potencia: es un número de píxeles. De día el SWIR ve calor muy intenso (lava, domo, fumarolas muy calientes); el reflejo del sol en nubes o nieve puede confundir, y una caja nublada puede esconder calor real. Un píxel de Sentinel-2 cubre menos de la mitad del área de uno de Landsat: el mismo foco da más píxeles en Sentinel-2, así que las cuentas de Sentinel-2 (20 m) y Landsat (30 m) no se comparan palito a palito (usa el selector de sensor). Comparación contra MOUNTS (Sentinel-2, un mes, 65 escenas pareadas): 56 con el mismo número de píxeles, ninguna alerta nuestra donde MOUNTS no ve nada, 3 detecciones de MOUNTS que no vemos y, en los cúmulos grandes de Nevados de Chillán, menos píxeles que MOUNTS (por ejemplo 22 contra 36 el 2026-12-03). La comparación contra la capa OLI/MSI de MIROVA sigue pendiente: no leas estas cuentas como las que publica MIROVA. Cita: Massimetti, F., Coppola, D., Laiolo, M., Valade, S., Cigolini, C. y Ripepe, M. (2020), Remote Sensing 12:820, <a href="https://doi.org/10.3390/rs12050820" target="_blank" rel="noopener">https://doi.org/10.3390/rs12050820</a>.</p>
+      <p class="nota">Cuenta los píxeles de la caja de 10 km centrada en el volcán (en el punto del catálogo; en Cordón Caulle, desde S220, el cráter de 2011) que el algoritmo marca como calientes en las bandas SWIR de reflectancia (el equivalente al número de píxeles calientes que publica MIROVA en su capa OLI/MSI). No es una potencia: es un número de píxeles. De día el SWIR ve calor muy intenso (lava, domo, fumarolas muy calientes); el reflejo del sol en nubes o nieve puede confundir, y una caja nublada puede esconder calor real. Un píxel de Sentinel-2 cubre menos de la mitad del área de uno de Landsat: el mismo foco da más píxeles en Sentinel-2, así que las cuentas de Sentinel-2 (20 m) y Landsat (30 m) no se comparan palito a palito (usa el selector de sensor). Comparación contra MOUNTS (Sentinel-2, un mes, 65 escenas pareadas): 56 con el mismo número de píxeles, ninguna alerta nuestra donde MOUNTS no ve nada, 3 detecciones de MOUNTS que no vemos y, en los cúmulos grandes de Nevados de Chillán, menos píxeles que MOUNTS (por ejemplo 22 contra 36 el 2026-12-03). La comparación contra la capa OLI/MSI de MIROVA sigue pendiente: no leas estas cuentas como las que publica MIROVA. Cita: Massimetti, F., Coppola, D., Laiolo, M., Valade, S., Cigolini, C. y Ripepe, M. (2020), Remote Sensing 12:820, <a href="https://doi.org/10.3390/rs12050820" target="_blank" rel="noopener">https://doi.org/10.3390/rs12050820</a>.</p>
       <div class="leyenda">
         <span><i style="background:#00bcd4"></i>Sentinel-2</span>
         <span><i style="background:#ff7043"></i>Landsat 8/9</span>
@@ -119,7 +122,7 @@
       <div class="fila-mapa">
         <div>
           <h2>Posición de los píxeles en la caja</h2>
-          <div class="leyenda"><span><i style="background:#00d084"></i>alfa (píxel tibio)</span><span><i style="background:#f44336"></i>beta (píxel caliente)</span><span><i style="background:#2196f3"></i>S (SWIR saturado)</span><span><i style="background:#c4a8ff"></i>gamma (muy reflectante, rodeado de alfa o beta)</span><span>+ punto del catálogo del volcán (centro de la caja)</span></div>
+          <div class="leyenda"><span><i style="background:#00d084"></i>alfa (píxel tibio)</span><span><i style="background:#f44336"></i>beta (píxel caliente)</span><span><i style="background:#2196f3"></i>S (SWIR saturado)</span><span><i style="background:#c4a8ff"></i>gamma (muy reflectante, rodeado de alfa o beta)</span><span>+ centro de la caja (punto del catálogo; en Cordón Caulle desde S220, cráter de 2011)</span></div>
           <div id="mapa-swir"></div>
         </div>
         <p class="nota" id="mapa-pie"></p>
