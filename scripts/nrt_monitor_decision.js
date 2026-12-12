@@ -236,6 +236,14 @@ const VIGILADOS_CADENCIA = [
   { wf: 'nrt-monitor.yml', maxHoras: 8, que: 'el monitor del NRT (3 fallas seguidas, sombras y disparador externo)' },
   { wf: 'nrt-healthcheck.yml', maxHoras: 26, que: 'el chequeo diario de salud (datos viejos, satelite callado, token)' },
   { wf: 'swir-diario.yml', maxHoras: 26, que: 'la capa SWIR diaria (Sentinel-2 y Landsat)' },
+  // S220 (arreglo menor 4): el barrido semanal de records NRT a Standard (barrido-nrt-standard.yml, miercoles 21:17
+  // UTC). POR QUE: si su disparo no llega, los records provisorios de mas de 8 dias quedan asi para siempre y nadie lo
+  // ve. Depende del cron de GitHub, que en la semana medida por la auditoria S219 entrego sus tres cron semanales
+  // (1 de 1 cada uno) con 5,4 a 14,6 h de atraso. 192 h = una semana mas 24 h: tolera ese atraso y un reproceso largo,
+  // no la perdida de un miercoles entero. Un despacho «en seco» (solo lista; es el valor por defecto a mano) no prueba que
+  // el barrido haya trabajado: no cuenta (`excluirTitulo`, el run-name del workflow lo marca «(en seco)»).
+  { wf: 'barrido-nrt-standard.yml', maxHoras: 192, excluirTitulo: '(en seco)',
+    que: 'el barrido semanal de records NRT a Standard (miercoles 21:17 UTC, cron de GitHub)' },
 ];
 // vigilancia-cadencia.yml no tiene cron: la dispara workflow_run al terminar cada corrida de nrt.yml (unas 24 al dia).
 // Si alguien renombra nrt.yml, el workflow_run deja de llegar sin aviso; por eso la vigila nrt-monitor.yml. 3 h: una
@@ -287,6 +295,7 @@ async function vigilarCadencia(github, owner, repo, vigilados, ahoraMs, log = ()
       sinDato.push(`${v.wf}: ${e.message}`);
       continue;
     }
+    if (v.excluirTitulo) runs = runs.filter((r) => !String(r.display_title || '').includes(v.excluirTitulo));
     const d = decidirCadencia(runs, ahoraMs, v.maxHoras, v.eventos);
     log(`${v.wf}: ${d.accion} (${d.motivo})`);
     if (d.accion === 'pendiente') continue;

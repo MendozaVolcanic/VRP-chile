@@ -104,6 +104,7 @@ Si se mergea antes, o si un trabajo se apaga después, estos son los issues que 
 | `Cadencia: nrt-monitor.yml sin corrida en 8 h` | el monitor no terminó ninguna corrida en main en 8 h | termina una corrida del monitor (programada o despachada) |
 | `Cadencia: nrt-healthcheck.yml sin corrida en 26 h` | el chequeo de salud no corrió en 26 h | termina una corrida del chequeo |
 | `Cadencia: swir-diario.yml sin corrida en 26 h` | la capa SWIR no corrió en 26 h | termina una corrida de SWIR, verde o roja |
+| `Cadencia: barrido-nrt-standard.yml sin corrida en 192 h` | el barrido semanal de records NRT a Standard no terminó ninguna corrida en serio en 192 h (una semana más 24 h; un despacho en seco no cuenta) | termina una corrida del barrido que no sea en seco |
 | `Cadencia: vigilancia-cadencia.yml sin corrida en 3 h` | la abre `nrt-monitor.yml` si la vigilancia misma no corrió en 3 h (por ejemplo, si alguien renombró `nrt.yml`) | la vigilancia vuelve a correr al terminar una corrida del NRT |
 
 En cada caso el issue se cierra solo: la vigilancia siguiente que vea una corrida dentro de la ventana deja un
@@ -133,6 +134,23 @@ Después de guardar cada uno, «Test run» tiene que dar **204 No Content**, y
 `gh run list -R MendozaVolcanic/VRP-chile --workflow <archivo> --limit 3` tiene que mostrar una corrida
 `workflow_dispatch` de ese minuto. Un despacho de prueba no hace daño: el monitor y el chequeo son idempotentes, y SWIR
 salta las escenas ya registradas.
+
+### Opcional: el barrido semanal NRT a Standard (S220)
+
+`barrido-nrt-standard.yml` corre los miércoles a las 21:17 UTC con el cron de GitHub y la vigilancia de cadencia
+alerta si en 192 h no terminó ninguna corrida en serio (tabla de arriba). No necesita trabajo externo para quedar
+vigilado: en la semana que midió la auditoría S219, los tres cron semanales del repositorio llegaron, con 5,4 a 14,6 h
+de atraso. Si el issue se abre más de una vez, conviene un cuarto trabajo, igual a los de arriba, con dos diferencias:
+
+| Trabajo | URL | Horario (UTC) | Cuerpo |
+|---|---|---|---|
+| Barrido NRT a Standard | `https://api.github.com/repos/MendozaVolcanic/VRP-chile/actions/workflows/barrido-nrt-standard.yml/dispatches` | `17 21 * * 3` (miércoles 21:17) | `{"ref":"main","inputs":{"en_seco":false}}` |
+
+El cuerpo **tiene que** llevar `"en_seco":false`: el valor por defecto del despacho es en seco (sólo lista y no baja
+nada), y una corrida en seco no cuenta para la vigilancia. «Test run» de este trabajo corre el barrido en serio
+(puede bajar Standard y subir JSON), lo que no hace daño cualquier día salvo el domingo, cuando el barrido de huecos
+escribe los mismos archivos. Después del «Test run», la corrida tiene que llamarse en Actions «Barrido NRT a
+Standard», sin «(en seco)»: así se comprueba que el cuerpo llegó bien.
 
 ### Cuánto gana la alerta del disparador del NRT
 

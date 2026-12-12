@@ -41,6 +41,9 @@ MONITOR = WFS / "nrt-monitor.yml"
 GUIA = RAIZ / "docs" / "audit_s142" / "CRON_EXTERNO_PASO_A_PASO.md"
 FMT = "%Y-%m-%dT%H:%M:%SZ"
 TRES = ("nrt-monitor.yml", "nrt-healthcheck.yml", "swir-diario.yml")
+# S220, arreglo menor 4: el barrido semanal NRT a Standard también se vigila (sin trabajo externo obligatorio; sus
+# pruebas propias en tests/test_vigilancia_cadencia_barrido_s220.py).
+VIGILADOS = TRES + ("barrido-nrt-standard.yml",)
 
 if shutil.which("node") is None:
     pytest.skip("sin node", allow_module_level=True)
@@ -161,7 +164,8 @@ def test_corrida_en_curso_reciente_es_pendiente_y_colgada_no():
 
 def test_los_tres_workflows_estan_vigilados_con_su_ventana():
     v = {x["wf"]: x for x in _js("M.VIGILADOS_CADENCIA")}
-    assert set(v) == set(TRES), v
+    assert set(v) == set(VIGILADOS), v
+    assert v["barrido-nrt-standard.yml"]["maxHoras"] == 192           # semanal, más 24 h
     assert v["nrt-monitor.yml"]["maxHoras"] == 8                     # cada 6 h, más 2 h
     assert v["nrt-healthcheck.yml"]["maxHoras"] == 26                # diario, más 2 h
     assert v["swir-diario.yml"]["maxHoras"] == 26
@@ -181,6 +185,8 @@ def test_nulo_cadencia_sana_tres_dias_no_alerta_nunca():
         "nrt-monitor.yml": [corrida(f"{d}T{h:02d}:30:20Z") for d in dias for h in (0, 6, 12, 18)],
         "nrt-healthcheck.yml": [corrida(f"{d}T12:00:20Z") for d in dias],
         "swir-diario.yml": [corrida(f"{d}T04:40:20Z") for d in dias],
+        "barrido-nrt-standard.yml": [corrida("2026-12-02T21:17:30Z", "schedule"),
+                                     corrida("2026-12-09T21:17:30Z", "schedule")],
     }
     t, instantes = datetime(2026, 12, 9, 0, 0, tzinfo=timezone.utc), []
     while t < datetime(2026, 12, 12, 0, 0, tzinfo=timezone.utc):
@@ -273,6 +279,7 @@ SANOS = {
     "nrt-monitor.yml": [corrida("2026-12-11T06:30:20Z")],
     "nrt-healthcheck.yml": [corrida("2026-12-11T12:00:20Z")],
     "swir-diario.yml": [corrida("2026-12-11T04:40:20Z")],
+    "barrido-nrt-standard.yml": [corrida("2026-12-09T21:17:30Z", "schedule")],
 }
 AHORA = "2026-12-11T13:10:00Z"
 
@@ -282,7 +289,7 @@ def test_paso_real_swir_ausente_abre_un_issue_solo_para_swir(tmp_path):
     runs = dict(SANOS, **{"swir-diario.yml": [corrida("2026-12-10T06:48:00Z")]})
     ll = _correr(tmp_path, VIGILANCIA, "vigilarCadencia", runs, AHORA)
     pedidos = sorted(q["workflow_id"] for n, q in ll if n == "listWorkflowRuns")
-    assert pedidos == sorted(TRES), pedidos
+    assert pedidos == sorted(VIGILADOS), pedidos
     creados = [q for n, q in ll if n == "create"]
     assert len(creados) == 1 and "swir-diario.yml" in creados[0]["title"], creados
     assert "nrt-alert" in creados[0]["labels"] and "2026-12-10T06:48:00Z" in creados[0]["body"], creados
