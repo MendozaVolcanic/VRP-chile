@@ -54,7 +54,9 @@
 #                 con 4,65933 W m-2 sr-1 um-1 (Reported Range de I4, Tabla C.3 del VIIRS L1B UserGuide) y no con la
 #                 cuenta saturada calibrada que guarda el L1B de NASA (unos 357 K); px_saturados_crater cubre la caja C13
 #                 (media diagonal 3,447 km) y el record dice px_saturados_al_techo y px_saturados_radio_km (sólo con quality_flags;
-#                 sin la marca el record es el del flag apagado). Sólo VIIRS 375.
+#                 sin la marca el record es el del flag apagado). Sólo VIIRS 375. S220: con alguna muestra al techo en el
+#                 recorte, diag_codigo_mirova.vrp_mw_valor_archivo guarda el vrp_mw del mismo detector con la I04 del
+#                 archivo (sólo diagnóstico; vrp_mw sigue siendo el del techo).
 # Limitaciones  : S217/S218: el techo NO es una cota inferior ni una medición: es el valor con que el SDR de NOAA marca
 #                 la muestra saturada; la única cota segura es la radiancia del archivo (lo que el detector alcanzó a
 #                 contar). Se usa porque reproduce la cifra de MIROVA (vara de producción, A115). Qué hace MIROVA con la saturada no está en su código publicado: el techo es lo que reproduce su cifra
@@ -1291,8 +1293,10 @@ def calcular_vrp_granulo(rad, lat, lon, angulos, nombre_volcan, vent_lat, vent_l
     # que contar: el record es bit a bit el del flag apagado, sin las claves nuevas (no medido, como px_saturados_crater).
     sat_techo = familia == "VIIRS375" and _saturadas_al_techo_activo() and rad.get("saturado_mir") is not None
     n_al_techo = None
+    mir_archivo = None
     if sat_techo:
         rad = dict(rad)
+        mir_archivo = rad[b_mir]   # la I04 tal como la guarda el L1B, para vrp_mw_valor_archivo (S220)
         rad[b_mir], _ = saturadas_al_techo(rad[b_mir], rad["saturado_mir"])
         n_al_techo = int((sel & np.asarray(rad["saturado_mir"], bool) & np.isfinite(rad[b_mir])).sum())
     # POR QUÉ (S192, run 44768057665): el filtro de arriba cuenta píxeles con POSICIÓN, pero remuestrear_grilla
@@ -1359,6 +1363,21 @@ def calcular_vrp_granulo(rad, lat, lon, angulos, nombre_volcan, vent_lat, vent_l
                                                           g["paso"], ventana=ventana, radio_saturados_km=radio_sat))
     if sat_techo:
         rec["diag_codigo_mirova"].update({"px_saturados_al_techo": n_al_techo, "px_saturados_radio_km": radio_sat})
+    # POR QUÉ (S220; reproceso aprobado por Nicolás el 2026-12-12): con muestras al techo, la cifra publicada es la del
+    # techo, que no es una medición ni una cota (#1282); la de la radiancia que guarda el archivo (lo que el detector
+    # alcanzó a contar) no quedaba en ningún record y el tablero no podía mostrarla al lado. Se corre el mismo detector
+    # sobre el mismo gránulo con la I04 del archivo (mismos ángulos, caja, zona A y clase) y se guarda sólo su vrp_mw:
+    # 0,0 si sin el techo no alerta. Ningún otro dato de esa corrida entra al record;
+    # vrp_mw, píxeles, clase y posición siguen siendo los del techo. Sin muestras al techo en el recorte el campo no
+    # aparece (sería igual a vrp_mw) y el record es bit a bit el de antes. Prueba: tests/test_v375_valor_archivo_s220.py.
+    if sat_techo and n_al_techo > 0:
+        vrp_archivo = 0.0
+        if not sin_radiancia:
+            m13a, m15a = remuestrear_grilla(lat, lon, mir_archivo, rad[b_tir], g)
+            vrp_archivo = procesar_grilla(m13a, m15a, g, box, dayflag, sg, pos, inner_km, sensor, familia=familia,
+                                          roi=roi_usada, zona_a=zona_a, s_a=s_a, piso_a=piso_zona_a(nombre_volcan),
+                                          pos_clase=pos_clase)["vrp_mw"]
+        rec["diag_codigo_mirova"]["vrp_mw_valor_archivo"] = vrp_archivo
     # S199 (R3F3-107): un ángulo NaN se escribe null, no NaN: json.dump escribe NaN, que no es JSON y rompe la carga del
     # volcán en el navegador. Con los cuatro ángulos finitos es lo de siempre.
     rec.update({f"{k}_deg": round(v, 2) if math.isfinite(v) else None for k, v in geom.items()})
