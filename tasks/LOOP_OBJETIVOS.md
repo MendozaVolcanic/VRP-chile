@@ -569,6 +569,23 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
 
 ## 6. Bitácora (la más nueva arriba; una entrada por vuelta)
 
+### 2026-12-12 19:30 UTC (S220): main v1.271 (17 PR); vigilancia de cadencia con cron externo; barrido semanal NRT a Standard; día en los 42 cerrado por ahora; prospectiva de umbrales en curso; Las Sopas visto por VIIRS bajo el umbral
+
+- Mergeados: #1298 v1.255, #1299 v1.256, #1301 v1.257, #1303 v1.258, #1300 v1.259, #1305 v1.260, #1306 v1.261,
+  #1304 v1.262, #1309 v1.263, #1302 v1.264, #1308 v1.265, #1311 v1.266, #1312 v1.267, #1313 v1.268, #1314 v1.269,
+  #1316 v1.270, #1310 v1.271. Abierto al cerrar: #1315 (cifra del archivo en V375 saturadas). #1307 cerrado (falsa
+  alarma).
+- Decisiones aplicadas, aprobadas por Nicolás el 2026-12-11 y 12: disparo externo y vigilancia 24 h (él creó 3 trabajos
+  en cron-job.org); máximo de día y aviso de saturación; barrido semanal; día en los 42 cerrado por ahora; segundo
+  intento de umbrales con vara SWIR (vía rápida no informativa, prospectiva hasta 2027-04-30); caja SWIR de Cordón
+  Caulle en el cráter 2011 y reproceso; aviso de El Azufral; etiqueta de sensor; reprocesar la cifra del archivo.
+- Investigación: señal persistente débil en 9 Tier A (Láscar 26 de 31 noches); Las Sopas con exceso térmico bajo el
+  umbral en V375 (+1,03 K) y V750 (+0,31 K); 46 sin píxel en el filo del pase contextual, NRT contra Standard
+  descartado; 15 alertas de marzo son un hueco global de Suomi NPP.
+- Incidente: la receta sparse del brief con `/c/` aplicó sparse al checkout principal y al `.git/config` compartido
+  (4 agentes, reparado).
+- Bloque S221: `tasks/BLOQUE_ARRANQUE_S221.md`; nota viva `D:\vrp-trabajo\temporales\s220\s220_nota_viva.md`.
+
 ### 2026-12-11 13:30 UTC (S219): main v1.254 (12 PR); acta r15 aprobada y sus 5 arreglos mergeados; decisiones 4, 5, 6 y 11 aplicadas; limpieza de citas en el repo público; auditoría S219 en Fable con verificador Opus
 
 - Mergeados: #1287 v1.243, #1285 v1.244 (acta r15), #1289, #1288, #1290, #1291, #1292 (arreglos r15), #1293 (citas),
