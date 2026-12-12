@@ -249,7 +249,9 @@ const Miniaturas = (() => {
     const zen = entrada.sensor_zenith_deg, azi = entrada.sensor_azimuth_deg;
     pie.appendChild(nodo("div", "mini-geo",
       (zen != null ? `cenit ${Math.round(zen)}°` : "cenit ?") + (azi != null ? ` · azimut ${Math.round(azi)}°` : "")));
-    let l3 = nombreSensor(entrada.sensor) +   // S220: con satélite y resolución (antes «NOAA20», sin decir 375 o 750)
+    // S220: con el módulo, satélite y resolución (antes «NOAA20», sin decir 375 o 750); sin él, el texto corto de antes.
+    let l3 = (typeof EtiquetaSensor !== "undefined" ? EtiquetaSensor.nombre(entrada.sensor)
+              : String(entrada.sensor || "").replace(/^VIIRS_|^MODIS_/, "").replace(/_750$/, "")) +
              (entrada.product_version === "nrt" ? " · NRT" : "");
     // S198: desde que main abrió el día de MODIS (S193) el store trae pasadas diurnas; de día el MIR suma luz solar
     // reflejada y la imagen sale más clara sin que haya calor, así que se dice.

@@ -2,7 +2,7 @@
 """S220: el tablero nombra cada sensor con instrumento, satélite y resolución, no con la clave cruda del record.
 
 POR QUÉ. El tooltip del gráfico de una pasada decía «VIIRS_NOAA20: 0.024 MW · distancia 1.0 km del cráter · en el
-cráter · cenit 5°, azimut -74°» (Láscar, 2026-11-19 05:54 UTC, visto en el tablero) y quien lo lee no sabe si es VIIRS
+cráter · cenit 5°, azimut -74°» (Guallatiri, 2026-11-19 05:54 UTC, visto en el tablero) y quien lo lee no sabe si es VIIRS
 de 375 m (bandas I) o de 750 m (bandas M): son dos detectores con su propio píxel y su propio umbral, y el mismo foco
 da cifras distintas en cada uno. La convención del repo (regla A48): VIIRS_SNPP, VIIRS_NOAA20 y VIIRS_NOAA21 son 375 m;
 VIIRS_*_750, 750 m; MODIS_TERRA y MODIS_AQUA, 1 km. Sólo display: ni las claves internas, ni los JSON, ni los valores,
@@ -14,16 +14,18 @@ QUÉ FIJA, ejecutando con node el archivo real frontend/etiqueta_sensor.js y fun
     satélite y devuelve tal cual lo que no reconoce.
 (2) El tooltip del gráfico de evolución (armarEvolucion) del caso real dice «VIIRS NOAA-20 375 m: 0.024 MW», y el de la
     misma pasada en 750 m y en MODIS, su nombre.
-(3) index.html, diario.html y mosaico.html cargan etiqueta_sensor.js y definen nombreSensor, que sin el módulo devuelve
-    la clave (la página no se rompe si el archivo no carga).
-(4) Inventario: toda lectura de `.sensor` en frontend/*.html y frontend/*.js está traducida o clasificada como uso
+(3) index.html, diario.html, mosaico.html y las dos páginas de frontend/experimental/ cargan etiqueta_sensor.js y
+    definen nombreSensor, que sin el módulo devuelve la clave (la página no se rompe si el archivo no carga). Sin el
+    módulo, la miniatura vuelve al texto corto de antes («NOAA20»), no a la clave entera.
+(4) Inventario: toda lectura de `.sensor` en frontend/*.html, frontend/*.js y frontend/experimental/*.html está traducida o clasificada como uso
     interno (agrupar, comparar, indexar colores, armar claves, copiar datos) o en la lista explícita, con su motivo. Un
     lugar visible nuevo con la clave cruda cae aquí. `python tests/test_tablero_etiqueta_sensor_s220.py` imprime el
     inventario completo.
 
-DATOS. El record del caso real (VIIRS_NOAA20, 0,024 MW, 1,0 km, cenit 5°, azimut -74°) no está en
-data/mirova_equivalent/Lascar.json de origin/main del 2026-12-11 (buscado por fecha y por cenit y azimut: SIN DATO de
-qué record exacto era), así que es un record sintético con esos valores, armado con _rec de la prueba S184.
+DATOS. El caso real es Guallatiri, uno de los volcanes de la sombra de 34: data/sombra_34/Guallatiri.json de
+origin/main (042a916c0), 2026-11-19 05:54 VIIRS_NOAA20, 0,024 MW, a 1,031 km, cenit 4,71°, azimut -74,32°. La prueba lee
+ese record del archivo; los campos que usa están copiados aquí (REC_GUALLATIRI) para correr sin data/, y otra prueba
+exige que la copia sea igual al archivo cuando está.
 
 LAS DOS PREGUNTAS DEL INSTRUMENTO. (1) ¿Fallaría con el código mal? Contra origin/main el tooltip dice
 «VIIRS_NOAA20: 0.024 MW» y la prueba cae; las mutaciones (375 por 750, sin satélite, un lugar sin traducir, sin la
@@ -45,7 +47,37 @@ import test_tablero_evolucion_como_mirova_s184 as E  # noqa: E402
 RAIZ = Path(__file__).resolve().parents[1]
 FRONT = RAIZ / "frontend"
 MODULO = FRONT / "etiqueta_sensor.js"
-PAGINAS = ["index.html", "diario.html", "mosaico.html"]
+PAGINAS = ["index.html", "diario.html", "mosaico.html", "experimental/index.html", "experimental/beyond-mirova.html"]
+GUALLATIRI = RAIZ / "data" / "sombra_34" / "Guallatiri.json"
+# Campos del record real que usa el tooltip (data/sombra_34/Guallatiri.json, origin/main 042a916c0).
+REC_GUALLATIRI = {
+    "datetime_utc": "2026-11-19 05:54", "sensor": "VIIRS_NOAA20", "via_codigo_mirova": True, "n_anomalous_pixels": 1,
+    "vrp_mw": 0.024, "t_max_k": 268.61, "t_bg_k": 266.68, "distance_class": None,
+    "primary_cluster": {"vrp_mw": 0.024, "n_pixels": 1, "centroid_lat": -18.42904, "centroid_lon": -69.09237,
+                        "centroid_dist_km": 1.031, "single_pixel_mode": False},
+    "hotspot_lat": -18.42904, "hotspot_lon": -69.09237, "hotspot_dist_km": 1.031,
+    "final_hotspot_lat": -18.42904, "final_hotspot_lon": -69.09237, "final_hotspot_dist_km": 1.031,
+    "final_hotspot_source": "codigo_mirova", "sensor_zenith_deg": 4.71, "sensor_azimuth_deg": -74.32,
+    "product_version": "standard",
+}
+
+
+def _record_guallatiri():
+    """El record real si data/ está; si no, la copia (la prueba de abajo vigila que sean iguales)."""
+    if GUALLATIRI.exists():
+        d = json.loads(GUALLATIRI.read_text(encoding="utf-8"))
+        rs = [r for r in (d["records"] if isinstance(d, dict) else d)
+              if r.get("datetime_utc") == "2026-11-19 05:54" and r.get("sensor") == "VIIRS_NOAA20"]
+        assert len(rs) == 1, len(rs)
+        return rs[0]
+    return dict(REC_GUALLATIRI)
+
+
+def test_la_copia_del_record_de_guallatiri_es_la_del_archivo():
+    if not GUALLATIRI.exists():
+        pytest.skip("sin " + str(GUALLATIRI) + " (worktree sparse); el CI tiene data/")
+    real = _record_guallatiri()
+    assert {k: real.get(k) for k in REC_GUALLATIRI} == REC_GUALLATIRI
 
 nodo = pytest.mark.skipif(shutil.which("node") is None, reason="las vistas se prueban con node")
 
@@ -141,8 +173,7 @@ def _js_tooltip(src):
 @nodo
 def test_tooltip_del_caso_real_dice_satelite_y_resolucion(tmp_path):
     src = (FRONT / "index.html").read_text(encoding="utf-8")
-    rec = E._rec(dt="2026-11-19 05:54", sensor="VIIRS_NOAA20", dist=1.0, vrp=0.024, sensor_zenith_deg=5.0,
-                 sensor_azimuth_deg=-74.0)
+    rec = _record_guallatiri()
     cuerpo = ("const _rec0 = () => JSON.parse(JSON.stringify(%s));\n" % json.dumps(rec) +
               "\n(async () => {\n" + TOOLTIP + "\n})().catch(e => { console.error(e.stack); process.exit(1); });")
     o = _correr(_js_tooltip(src) + "\n" + E.ARNES.replace('Date.parse("2026-11-14T12:00:00Z")',
@@ -171,7 +202,8 @@ def _fuente_pagina(src, nombre):
 @pytest.mark.parametrize("pagina", PAGINAS)
 def test_pagina_carga_el_modulo_y_define_nombre_sensor(pagina):
     src = (FRONT / pagina).read_text(encoding="utf-8")
-    assert src.count('<script src="etiqueta_sensor.js"></script>') == 1, pagina
+    ruta = ("../" if pagina.startswith("experimental/") else "") + "etiqueta_sensor.js"   # experimental/ cuelga un nivel
+    assert src.count('<script src="%s"></script>' % ruta) == 1, pagina
     assert _fuente_pagina(src, "nombreSensor")
 
 
@@ -185,6 +217,36 @@ def test_nombre_sensor_con_y_sin_modulo(pagina, tmp_path):
     o = _correr(js, tmp_path)
     assert o["sin"] == ["VIIRS_NOAA20", ""], o
     assert o["con"] == ["VIIRS NOAA-20 375 m", "MODIS Aqua 1 km"], o
+
+
+# ── (3b) Miniaturas: con el módulo, el nombre; sin él, el texto corto de antes ────────────────────────────────────────
+
+@nodo
+def test_miniatura_con_y_sin_modulo():
+    import test_miniaturas_rotulo_r4fb as M
+    harness = M.HARNESS
+    viejo = "  vm.runInContext(fs.readFileSync(IN.cumbre, 'utf8'), sb, { filename: 'cumbre.js' });\n"
+    assert harness.count(viejo) == 1
+    harness = harness.replace(viejo, viejo + "  if (IN.etiqueta) vm.runInContext(fs.readFileSync(IN.etiqueta, 'utf8'), sb, "
+                                             "{ filename: 'etiqueta_sensor.js' });\n")
+    viejo = "    clases: t.className }));"
+    assert harness.count(viejo) == 1
+    harness = harness.replace(viejo, "    clases: t.className, sat: (buscar(t, 'mini-sat')[0] || {}).textContent }));")
+    entradas = [M._entrada("2026-11-19 05:54", "VIIRS_NOAA20", product_version="standard"),
+                M._entrada("2026-11-19 05:00", "VIIRS_NOAA21_750", product_version="standard"),
+                M._entrada("2026-11-19 03:00", "MODIS_AQUA", product_version="standard")]
+    casos = {"c": {"familia": "VIIRS375", "entradas": entradas, "records": [M._record(e) for e in entradas]}}
+    out = {}
+    for con in (True, False):
+        datos = {"cnm": str(FRONT / "crater_no_medido.js"), "cumbre": str(FRONT / "cumbre.js"),
+                 "mini": str(FRONT / "miniaturas.js"), "opts": M._montar_opts(), "casos": casos,
+                 "etiqueta": str(MODULO) if con else None}
+        r = subprocess.run(["node", "-e", harness], input=json.dumps(datos), capture_output=True, text=True,
+                           encoding="utf-8", timeout=120)
+        assert r.returncode == 0, r.stderr
+        out[con] = [t["sat"] for t in json.loads(r.stdout)["c"]]
+    assert out[True] == ["VIIRS NOAA-20 375 m", "VIIRS NOAA-21 750 m", "MODIS Aqua 1 km"], out
+    assert out[False] == ["NOAA20", "NOAA21", "AQUA"], out
 
 
 # ── (4) Inventario de lecturas de `.sensor` ──────────────────────────────────────────────────────────────────────────
@@ -234,6 +296,8 @@ EXPLICITAS = [
      "estado del selector, no se muestra"),
     ("swir.js", 'estado.sensor = $("sel-sensor").value;',
      "estado del selector, no se muestra"),
+    ("miniaturas.js", 'String(entrada.sensor || "").replace(/^VIIRS_|^MODIS_/, "")',
+     "respaldo de la miniatura sin etiqueta_sensor.js: el texto corto de antes («NOAA20»), no la clave entera"),
     ("miniaturas.js", "let fam = FAMILIAS.some(f => f.key === opts.sensor) ? opts.sensor : familiaElegida;",
      "familia elegida para el panel, no se muestra"),
 ]
@@ -286,7 +350,7 @@ def clasificar(archivo, linea, ini, fin):
         return "INTERNA", "índice de un mapa (color)"
     if re.match(r"\s*(===|!==|==|!=|\??\.(startsWith|endsWith|includes)\()", despues) or re.search(r"(===|!==)\s*[\w$.?()&|\" ]*$", antes):
         return "INTERNA", "comparación"
-    if re.search(r"\bsensor:\s*[\w$.?()&|\" ]*$", antes):
+    if re.search(r"\b(sensor|clave):\s*[\w$.?()&|\" ]*$", antes):
         return "INTERNA", "copia a un objeto de datos"
     if re.search(r'(\+\s*"\|"\s*\+\s*|\|\$\{)\s*[\w$.]*$', antes):
         return "INTERNA", "clave de búsqueda (fecha|sensor)"
@@ -295,12 +359,13 @@ def clasificar(archivo, linea, ini, fin):
 
 def inventario():
     filas = []
-    archivos = sorted(FRONT.glob("*.html")) + sorted(FRONT.glob("*.js"))
+    archivos = sorted(FRONT.glob("*.html")) + sorted(FRONT.glob("*.js")) + sorted(FRONT.glob("experimental/*.html"))
     for f in archivos:
         for n, linea in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
             for m in _LECTURA.finditer(linea):
-                clase, motivo = clasificar(f.name, linea, m.start(), m.end())
-                filas.append((f.name, n, clase, motivo, linea.strip()[:160]))
+                rel = f.relative_to(FRONT).as_posix()
+                clase, motivo = clasificar(rel, linea, m.start(), m.end())
+                filas.append((rel, n, clase, motivo, linea.strip()[:160]))
     return filas
 
 
