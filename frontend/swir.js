@@ -17,8 +17,9 @@
 (function (raiz) {
   "use strict";
 
-  // Los 11 Tier A (radius_km 25 en volcanoes.yaml), de norte a sur. El centro es el lat/lon de volcanoes.yaml, el
-  // mismo que usa swir/volcanes.py para la caja; la prueba compara esta lista con el yaml.
+  // Los 11 Tier A (radius_km 25 en volcanoes.yaml), de norte a sur. lat/lon es el punto del catálogo de
+  // volcanoes.yaml; la prueba compara esta lista con el yaml. El centro de la caja lo pone swir/volcanes.py (el punto
+  // del catálogo, salvo Cordón Caulle desde S220: el vent, cráter de 2011) y cada escena lo guarda en caja.centro_*.
   const VOLCANES_SWIR = [
     { nombre: "Isluga", display: "Isluga", lat: -19.15, lon: -68.83 },
     { nombre: "Lascar", display: "Láscar", lat: -23.369, lon: -67.732 },
@@ -216,6 +217,23 @@
     return [este, norte];
   }
 
+  // Qué es la cruz del esquema, leído de la escena y no supuesto. POR QUÉ: desde S220 la caja de Cordón Caulle se
+  // centra en el cráter de 2011 (vent de volcanoes.yaml; swir/volcanes_swir.yaml, centro: vent), pero las escenas
+  // anteriores siguen con la caja vieja, centrada en el punto del catálogo. Comparar el centro guardado con el del
+  // catálogo evita rotular mal cualquiera de las dos.
+  function textoCentroCaja(caja, volcan) {
+    const enCatalogo = !caja || !volcan || !num(caja.centro_lat) || !num(caja.centro_lon) ||
+      (Math.abs(caja.centro_lat - volcan.lat) < 1e-6 && Math.abs(caja.centro_lon - volcan.lon) < 1e-6);
+    const pcc = !!volcan && volcan.nombre === "PuyehueCordonCaulle";
+    if (enCatalogo) {
+      let t = "La cruz es el punto del catálogo del volcán (volcanoes.yaml), centro de la caja, no necesariamente el cráter activo.";
+      if (pcc) t += " En Puyehue-Cordón Caulle ese punto queda a 7,6 km del cráter de 2011 y esta caja (anterior a S220) deja afuera el cráter y Las Sopas.";
+      return t;
+    }
+    if (pcc) return "La cruz es el centro de la caja: el cráter de 2011 (vent de volcanoes.yaml), no el punto del catálogo. La caja cubre también los campos geotermales El Azufral y Las Sopas.";
+    return "La cruz es el centro propio de la caja (swir/volcanes_swir.yaml), no el punto del catálogo del volcán.";
+  }
+
   function documentoValido(doc) {
     return !!doc && doc.esquema === ESQUEMA && Array.isArray(doc.escenas);
   }
@@ -368,7 +386,7 @@
     });
     return "<thead><tr><th>Fecha (UTC)</th><th>Satélite (píxel)</th><th>Nivel</th><th>Nube en la caja</th><th>Dato válido en la caja</th>" +
       "<th>Píxeles alertados</th><th>Cúmulos</th><th>TI máx.</th>" +
-      "<th>Dist. al punto del catálogo del volcán (centro de la caja) (km)</th><th>Error</th></tr></thead><tbody>" +
+      "<th>Dist. al centro de la caja (punto del catálogo; en Cordón Caulle desde S220, cráter de 2011) (km)</th><th>Error</th></tr></thead><tbody>" +
       filas.join("") + "</tbody>";
   }
 
@@ -453,7 +471,7 @@
   }
 
   const API = { VOLCANES_SWIR, ADVERTENCIAS_B, SERIE_A, SERIES_B, estadoPisoA, marcaPisoA, textoAlertas, marcaBandaB,
-                textoRadiancia, textoAdvertencias, colorEtiqueta, filtrarSensor, esDePrueba, kmDesdeCentro,
+                textoRadiancia, textoAdvertencias, colorEtiqueta, filtrarSensor, esDePrueba, kmDesdeCentro, textoCentroCaja,
                 documentoValido, mensajeCarga, resumenChillan, htmlResumenChillan, fmtNum, svgPalitos, filasTablaA,
                 filasTablaB, svgMapa, textoNube, aniosCopernicus, textoAnioCopernicus };
   if (typeof module !== "undefined" && module.exports) module.exports = API;
@@ -488,10 +506,7 @@
     const w = semianchoVista(e), cajaSl = e.caja && num(e.caja.semilado_km) ? e.caja.semilado_km : 5;
     txt += w < cajaSl ? ` Vista acercada: ${w} km a cada lado del centro (la caja completa es de ${cajaSl} km a cada lado).` :
       ` Vista: la caja completa, ${cajaSl} km a cada lado del centro.`;
-    txt += " La cruz es el punto del catálogo del volcán (volcanoes.yaml), centro de la caja, no necesariamente el cráter activo.";
-    if (estado.volcan && estado.volcan.nombre === "PuyehueCordonCaulle") {
-      txt += " En Puyehue-Cordón Caulle ese punto queda a unos 8 km del cráter de 2011 y la caja de 10 km puede dejarlo afuera (divergencia abierta D-SWIR-1).";
-    }
+    txt += " " + textoCentroCaja(e.caja, estado.volcan);
     pie.textContent = txt;
   }
 
