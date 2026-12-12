@@ -56,7 +56,7 @@
 #                 (media diagonal 3,447 km) y el record dice px_saturados_al_techo y px_saturados_radio_km (sólo con quality_flags;
 #                 sin la marca el record es el del flag apagado). Sólo VIIRS 375. S220: con alguna muestra al techo en el
 #                 recorte, diag_codigo_mirova.vrp_mw_valor_archivo guarda el vrp_mw del mismo detector con la I04 del
-#                 archivo (sólo diagnóstico; vrp_mw sigue siendo el del techo).
+#                 archivo (sólo diagnóstico; vrp_mw sigue siendo el del techo; null si esa corrida falla).
 # Limitaciones  : S217/S218: el techo NO es una cota inferior ni una medición: es el valor con que el SDR de NOAA marca
 #                 la muestra saturada; la única cota segura es la radiancia del archivo (lo que el detector alcanzó a
 #                 contar). Se usa porque reproduce la cifra de MIROVA (vara de producción, A115). Qué hace MIROVA con la saturada no está en su código publicado: el techo es lo que reproduce su cifra
@@ -1369,14 +1369,22 @@ def calcular_vrp_granulo(rad, lat, lon, angulos, nombre_volcan, vent_lat, vent_l
     # sobre el mismo gránulo con la I04 del archivo (mismos ángulos, caja, zona A y clase) y se guarda sólo su vrp_mw:
     # 0,0 si sin el techo no alerta. Ningún otro dato de esa corrida entra al record;
     # vrp_mw, píxeles, clase y posición siguen siendo los del techo. Sin muestras al techo en el recorte el campo no
-    # aparece (sería igual a vrp_mw) y el record es bit a bit el de antes. Prueba: tests/test_v375_valor_archivo_s220.py.
+    # aparece (sería igual a vrp_mw) y el record es bit a bit el de antes. Un diagnóstico no puede tumbar una pasada que
+    # la detección sí procesa (mismo criterio que el lector del bit de saturación, verificador S191): si esta segunda
+    # corrida falla, el campo queda en null («no se pudo calcular», distinto de 0,0) y la pasada se publica igual.
+    # Prueba: tests/test_v375_valor_archivo_s220.py.
     if sat_techo and n_al_techo > 0:
         vrp_archivo = 0.0
         if not sin_radiancia:
-            m13a, m15a = remuestrear_grilla(lat, lon, mir_archivo, rad[b_tir], g)
-            vrp_archivo = procesar_grilla(m13a, m15a, g, box, dayflag, sg, pos, inner_km, sensor, familia=familia,
-                                          roi=roi_usada, zona_a=zona_a, s_a=s_a, piso_a=piso_zona_a(nombre_volcan),
-                                          pos_clase=pos_clase)["vrp_mw"]
+            try:
+                m13a, m15a = remuestrear_grilla(lat, lon, mir_archivo, rad[b_tir], g)
+                vrp_archivo = procesar_grilla(m13a, m15a, g, box, dayflag, sg, pos, inner_km, sensor, familia=familia,
+                                              roi=roi_usada, zona_a=zona_a, s_a=s_a,
+                                              piso_a=piso_zona_a(nombre_volcan), pos_clase=pos_clase)["vrp_mw"]
+            except Exception as e:  # noqa: BLE001
+                print(f"  [vrp_mw_valor_archivo] {nombre_volcan}: la corrida con la I04 del archivo falló "
+                      f"({type(e).__name__}: {e}); el campo queda en null", flush=True)
+                vrp_archivo = None
         rec["diag_codigo_mirova"]["vrp_mw_valor_archivo"] = vrp_archivo
     # S199 (R3F3-107): un ángulo NaN se escribe null, no NaN: json.dump escribe NaN, que no es JSON y rompe la carga del
     # volcán en el navegador. Con los cuatro ángulos finitos es lo de siempre.

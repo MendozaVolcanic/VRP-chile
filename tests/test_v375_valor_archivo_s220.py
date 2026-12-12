@@ -12,11 +12,12 @@ Qué fija esta prueba, con el recorte real de Nevados de Chillán del 2026-12-03
 tests/test_v375_saturadas_al_techo_s217.py):
   1. con saturadas al techo, vrp_mw sigue siendo la cifra con el techo y el campo nuevo vale exactamente el vrp_mw del
      mismo gránulo corrido sin el techo (el valor del archivo);
-  2. el campo es lo único que cambia: el record sin él es el de la corrida con el techo de siempre (mismos píxeles,
-     clase, posición, cúmulo);
+  2. el campo es lo único que cambia: el record sin él es, clave por clave y con la miniatura, el que daba el código
+     de antes de S220 (dorado de origin/main fd3b48482);
   3. sin muestras al techo (bits borrados), sin quality_flags, con el flag apagado o en VIIRS 750 y MODIS, el campo no
      aparece;
-  4. si la corrida con el valor del archivo no detecta nada, el campo vale 0,0 (no se omite: «sin alerta» es dato).
+  4. si la corrida con el valor del archivo no detecta nada, el campo vale 0,0 (no se omite: «sin alerta» es dato);
+  5. si esa corrida falla, la pasada se publica igual y el campo queda en null.
 """
 from __future__ import annotations
 
@@ -30,12 +31,14 @@ import pytest
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(REPO / "tests"))
+sys.path.insert(0, str(REPO / "tests" / "datos_s220_valor_archivo"))
 
 from pipeline import mirova_v750_codigo as MV  # noqa: E402
 from pipeline import profile as PERFIL  # noqa: E402
 import test_v375_saturadas_al_techo_s217 as S217  # noqa: E402  (recorte real armado como L1B y su lector)
 
 CLAVE = "vrp_mw_valor_archivo"
+DATOS = REPO / "tests" / "datos_s220_valor_archivo"
 
 
 def _json(rec):
@@ -60,15 +63,65 @@ def test_con_saturadas_guarda_la_cifra_del_archivo(l1b_real, monkeypatch):
     assert techo["diag_codigo_mirova"][CLAVE] == archivo["vrp_mw"]
 
 
+def _igual_con_tolerancia(a, b, ruta="record"):
+    """Igualdad clave por clave; los números con tolerancia relativa 1e-9 (el dorado se generó en Windows y la prueba
+    corre también en el Linux del CI)."""
+    if isinstance(a, dict):
+        assert isinstance(b, dict) and sorted(a) == sorted(b), f"{ruta}: claves {sorted(a)} != {sorted(b)}"
+        for k in a:
+            _igual_con_tolerancia(a[k], b[k], f"{ruta}.{k}")
+    elif isinstance(a, list):
+        assert isinstance(b, list) and len(a) == len(b), f"{ruta}: largo distinto"
+        for i, (x, y) in enumerate(zip(a, b)):
+            _igual_con_tolerancia(x, y, f"{ruta}[{i}]")
+    elif isinstance(a, float) and isinstance(b, (int, float)) and not isinstance(b, bool):
+        assert b == pytest.approx(a, rel=1e-9, abs=1e-12), f"{ruta}: {a} != {b}"
+    else:
+        assert a == b, f"{ruta}: {a!r} != {b!r}"
+
+
 def test_el_campo_es_lo_unico_que_cambia(l1b_real, monkeypatch):
-    techo = _correr(monkeypatch, *l1b_real, flag=True)
-    assert techo["diag_codigo_mirova"].pop(CLAVE) is not None
-    assert techo["n_anomalous_pixels"] == S217.CON_TECHO["n"]
-    # la corrida con el valor del archivo no deja rastro: ni sus píxeles, ni su cúmulo, ni su temperatura
-    archivo = _correr(monkeypatch, *l1b_real, flag=False)
-    assert techo["anomaly_pixels"] != archivo["anomaly_pixels"]
-    assert techo["primary_cluster"] != archivo["primary_cluster"]
-    assert techo["t_max_k"] != archivo["t_max_k"]
+    """El record con el campo nuevo quitado es el de ANTES de S220, clave por clave y con la miniatura: el dorado se
+    generó con el código de origin/main fd3b48482 (tests/datos_s220_valor_archivo/generar_dorado.py), no con el que se
+    prueba, para que caiga si la segunda corrida deja rastro (píxeles, clase, posición, cúmulo, contadores de
+    saturación, radiancia del llamador o la grilla que dibuja la miniatura)."""
+    import base64
+    import zlib
+    import generar_dorado as GD  # noqa: E402  (tests/datos_s220_valor_archivo, en sys.path arriba)
+    dorado = json.loads((DATOS / "dorado_base_fd3b48482.json").read_text(encoding="utf-8"))
+    monkeypatch.setattr(MV, "GENERAR_MINIATURA", True)
+    monkeypatch.setattr(PERFIL, S217.FLAG, True, raising=False)
+    rec = GD.normalizar(S217._correr(*l1b_real, familia="VIIRS375"))
+    assert rec["diag_codigo_mirova"].pop(CLAVE) == pytest.approx(S217.PUBLICADO["vrp_mw"], abs=0.01)
+    u8 = {}
+    for nombre, r in (("rec", rec), ("dorado", dorado)):
+        m = r["_miniatura"]
+        u8[nombre] = np.frombuffer(zlib.decompress(base64.b64decode(m.pop("u8_zlib_b64"))), np.uint8)
+    assert u8["rec"].shape == u8["dorado"].shape
+    # la imagen se cuantiza a 0..255: tolerancia de 1 nivel por redondeo entre plataformas
+    assert int(np.abs(u8["rec"].astype(int) - u8["dorado"].astype(int)).max()) <= 1
+    _igual_con_tolerancia(dorado, rec)
+
+
+def test_si_la_corrida_del_archivo_falla_la_pasada_se_publica(l1b_real, monkeypatch):
+    """Un campo de diagnóstico no puede tumbar una pasada que se publica bien (mismo criterio que el lector del bit de
+    saturación, verificador S191): si la segunda corrida lanza, el record sale con la cifra del techo y el campo en
+    null («no se pudo calcular», distinto de 0,0, que es «calculado y sin alerta»)."""
+    real = MV.procesar_grilla
+    vistas = []
+
+    def falla_la_segunda(*a, **k):
+        vistas.append(1)
+        if len(vistas) == 2:
+            raise ValueError("falla forzada en la corrida del valor del archivo")
+        return real(*a, **k)
+
+    monkeypatch.setattr(MV, "procesar_grilla", falla_la_segunda)
+    rec = _correr(monkeypatch, *l1b_real, flag=True)
+    assert len(vistas) == 2
+    assert rec["vrp_mw"] == pytest.approx(S217.CON_TECHO["vrp_mw"], abs=0.01)
+    assert rec["n_anomalous_pixels"] == S217.CON_TECHO["n"]
+    assert CLAVE in rec["diag_codigo_mirova"] and rec["diag_codigo_mirova"][CLAVE] is None
 
 
 def test_sin_saturadas_no_aparece(tmp_path, monkeypatch):
