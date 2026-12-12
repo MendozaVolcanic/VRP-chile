@@ -1,0 +1,69 @@
+name: "Probe S221, A/B fuera de caja: Copahue V750 y Chaiten V375 con caja ampliada (solo lectura, rama aparte)"
+
+# Sonda de solo lectura de la sesion S221 (experiments/_s221_ab_fuera_caja/ab_caja.py). Corre SOLO en push a la rama
+# s221-ab-fuera-caja (no existe en main). No escribe en data/, no commitea, no hace push, no usa el grupo push-main.
+# A71: autentica solo por EARTHDATA_TOKEN y falla al instante si viene vacio. A43: "on" entre comillas.
+# Costo estimado antes del despacho: 316 granulos Standard (153 VIIRS 750 de Copahue, 163 VIIRS 375 de Chaiten) mas sus
+# GEO, bajados y borrados uno a uno; ~1 min por granulo V750 y ~2 por V375 (sonda S220): ~8 h de runner en 12 partes,
+# ~40 min cada una. timeout 90 por parte (A15), max-parallel 6 para dejar sitio al NRT.
+"on":
+  push:
+    branches: [s221-ab-fuera-caja]
+    paths: ["experiments/_s221_ab_fuera_caja/**", ".github/workflows/probe-s221-ab-fuera-caja.yml"]
+
+concurrency:
+  group: probe-s221-ab-fuera-caja
+  cancel-in-progress: false
+
+jobs:
+  ab:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        parte: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    steps:
+      - name: Token presente
+        env:
+          EARTHDATA_TOKEN: ${{ secrets.EARTHDATA_TOKEN }}
+        run: |
+          if [ -z "$EARTHDATA_TOKEN" ]; then echo "EARTHDATA_TOKEN vacio: no se corre (A71)"; exit 1; fi
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: |
+            pipeline
+            experiments/_s221_ab_fuera_caja
+            volcanoes.yaml
+            scripts/ceses_esperados.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - name: Dependencias
+        run: |
+          pip install --upgrade pip
+          pip install earthaccess numpy h5py scipy pyyaml pyproj
+      - name: Bajar, correr los brazos, guardar grillas y borrar
+        env:
+          EARTHDATA_TOKEN: ${{ secrets.EARTHDATA_TOKEN }}
+          VRP_TMP_DIR: ${{ runner.temp }}/vrp_tmp
+          VRP_PROFILE: mirova_equivalent
+        run: |
+          set -o pipefail
+          mkdir -p out
+          python experiments/_s221_ab_fuera_caja/ab_caja.py --parte ${{ matrix.parte }} --partes 12 --out out 2>&1 | tee out/s221_parte${{ matrix.parte }}.log
+      - name: Subir resultados
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: s221-ab-fuera-caja-${{ matrix.parte }}
+          path: |
+            out/*.json
+            out/*.log
+            out/grillas/*.npz
+          retention-days: 14
+          if-no-files-found: error
