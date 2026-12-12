@@ -257,7 +257,8 @@ TRADUCEN = {"nombreSensor", "EtiquetaSensor.nombre"}
 ROTULOS_FAMILIA = {"etiquetaSensorMosaico"}
 # Funciones que reciben la clave para agrupar, buscar color, tamaño de píxel o satélite: no la muestran tal cual.
 INTERNAS = {"sensorGroup", "ourSensorBucket", "mirovaSensorBucket", "mirovaBucket", "sensorBucket", "sensorFootprintKm",
-            "familiaSensor", "sensorInfo", "ladoCeldaKm", "satelite", "instrumento", "makeHotspotMarker"}
+            "familiaSensor", "sensorInfo", "ladoCeldaKm", "satelite", "instrumento", "makeHotspotMarker",
+            "grupoSensor"}   # S220 (#1310): azufral.js agrupa la clave para elegir el radio del aviso de El Azufral; no se muestra
 # Lecturas que no son ninguna de las clases automáticas, una por una con su motivo. (archivo, fragmento de la línea).
 EXPLICITAS = [
     ("diario.html", 'const s = String((r && r.sensor) || "").toUpperCase();',

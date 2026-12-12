@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" /> <link rel="stylesheet" href="vista_volcan.css" /><!-- S180: tarjeta mínima y pestañas por sensor; en la misma línea para no correr las citas archivo:línea (guard G8) -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="periodo.js"></script><!-- S153: período (noche o rango) común a las tres vistas --> <script src="diurno.js"></script><!-- S193: qué pasada nuestra es diurna (MODIS de día) y su sol; misma línea por G8 --> <script src="etiqueta_sensor.js"></script><!-- S220: nombre del sensor con satélite y resolución (sólo display); misma línea por G8 -->
-<script src="cambio_detector.js"></script><!-- S153: marca de la fecha de adopción del detector K (aviso y línea vertical) --> <script>if (typeof CambioDetector === "undefined") console.error("VRP Chile: no cargó cambio_detector.js; los filtros de cirrus y campo difuso ocultan también los records de la vía «código MIROVA» (regla anterior a S173)");</script><!-- S173 S1 (VPR944-02): la exención de la vía cae a la regla anterior si el módulo no carga; esto lo dice en consola. Misma línea por el guard G8 --> <script src="cese_plataformas.js"></script><!-- S159: aviso del cese de Suomi NPP (NASA, 2026-11-02 13:00 UTC) y línea vertical; en la misma línea para no correr las citas archivo:línea del CLAUDE.md (guard G8) --> <script src="agua.js"></script><!-- S193: capa de cuerpos de agua y marca «pico sobre agua» (sólo display); misma línea por G8 --> <script src="cumbre.js"></script><!-- S194: marca «también hay calor en la cumbre» (sólo display); misma línea por G8 --> <script src="crater_no_medido.js"></script><!-- S194: marca «cráter no medido» (MIR perdida o saturada sobre el cráter; sólo display); misma línea por G8 --> <script src="miniaturas.js"></script><!-- S184: panel «Últimas 10 pasadas» (miniaturas por pasada); misma línea por el guard G8 --> <script src="cobertura.js"></script><!-- S199 (F6-112): pasadas no medidas (data/cobertura/; sólo display); misma línea por G8 --> <script src="descargas.js"></script><!-- S205: botones de descarga CSV de las tablas tal como se ven (sólo display); misma línea por G8 --> <script src="kmz_pixeles.js"></script><!-- S209: KMZ de los píxeles alertados para Google Earth (sólo display); misma línea por G8 --> <script src="vista_grafico.js"></script><!-- S205: un solo panel de evolución con selector de ventana y «Ampliar» (sólo display); misma línea por G8 --> <script src="tabla_pasadas.js"></script><!-- S205: «Mostrar 20 más» al pie de «Últimas pasadas» (sólo display); misma línea por G8 --> <script src="grilla_preliminares.js"></script><!-- S205: los 32 preliminares en un bloque plegable con tarjetas compactas (sólo display); misma línea por G8 --> <script src="historia_34.js"></script><!-- S205: historia de los 32 a pedido (data/historia_34/, sólo display); misma línea por G8 --> <script src="provisorio_nrt.js"></script><!-- S219: marca «provisorio (NRT)» en las pasadas sin su Standard (sólo display); misma línea por G8 --> <script>if (typeof ProvisorioNrt === "undefined") console.warn("VRP Chile: no cargó provisorio_nrt.js; las pasadas NRT se ven sin el rótulo «provisorio (NRT)»");</script>
+<script src="cambio_detector.js"></script><!-- S153: marca de la fecha de adopción del detector K (aviso y línea vertical) --> <script>if (typeof CambioDetector === "undefined") console.error("VRP Chile: no cargó cambio_detector.js; los filtros de cirrus y campo difuso ocultan también los records de la vía «código MIROVA» (regla anterior a S173)");</script><!-- S173 S1 (VPR944-02): la exención de la vía cae a la regla anterior si el módulo no carga; esto lo dice en consola. Misma línea por el guard G8 --> <script src="cese_plataformas.js"></script><!-- S159: aviso del cese de Suomi NPP (NASA, 2026-11-02 13:00 UTC) y línea vertical; en la misma línea para no correr las citas archivo:línea del CLAUDE.md (guard G8) --> <script src="agua.js"></script><!-- S193: capa de cuerpos de agua y marca «pico sobre agua» (sólo display); misma línea por G8 --> <script src="cumbre.js"></script><!-- S194: marca «también hay calor en la cumbre» (sólo display); misma línea por G8 --> <script src="crater_no_medido.js"></script><!-- S194: marca «cráter no medido» (MIR perdida o saturada sobre el cráter; sólo display); misma línea por G8 --> <script src="miniaturas.js"></script><!-- S184: panel «Últimas 10 pasadas» (miniaturas por pasada); misma línea por el guard G8 --> <script src="cobertura.js"></script><!-- S199 (F6-112): pasadas no medidas (data/cobertura/; sólo display); misma línea por G8 --> <script src="descargas.js"></script><!-- S205: botones de descarga CSV de las tablas tal como se ven (sólo display); misma línea por G8 --> <script src="kmz_pixeles.js"></script><!-- S209: KMZ de los píxeles alertados para Google Earth (sólo display); misma línea por G8 --> <script src="vista_grafico.js"></script><!-- S205: un solo panel de evolución con selector de ventana y «Ampliar» (sólo display); misma línea por G8 --> <script src="tabla_pasadas.js"></script><!-- S205: «Mostrar 20 más» al pie de «Últimas pasadas» (sólo display); misma línea por G8 --> <script src="grilla_preliminares.js"></script><!-- S205: los 32 preliminares en un bloque plegable con tarjetas compactas (sólo display); misma línea por G8 --> <script src="historia_34.js"></script><!-- S205: historia de los 32 a pedido (data/historia_34/, sólo display); misma línea por G8 --> <script src="provisorio_nrt.js"></script><!-- S219: marca «provisorio (NRT)» en las pasadas sin su Standard (sólo display); misma línea por G8 --> <script>if (typeof ProvisorioNrt === "undefined") console.warn("VRP Chile: no cargó provisorio_nrt.js; las pasadas NRT se ven sin el rótulo «provisorio (NRT)»");</script> <script src="azufral.js"></script><!-- S220: aviso «la potencia puede incluir el campo geotermal El Azufral» en Cordón Caulle (sólo display); misma línea por G8 --> <script>if (typeof AzufralTablero === "undefined") console.warn("VRP Chile: no cargó azufral.js; las pasadas de Cordón Caulle se ven sin el aviso del campo geotermal El Azufral");</script>
   <style>
     .rango-ctl { display:inline-flex; gap:4px; align-items:center; }
     .rango-ctl[hidden] { display:none; }
@@ -3481,6 +3481,7 @@ function renderDetail() {
     ? " · preliminar: paridad con MIROVA no medida (MIROVA no publica este volcán) · se procesa una vez al día (vía «código MIROVA»), cumbre de 5 km"
     : " · sin serie publicada en este tablero");
   tWrap.append(dt, sub);
+  { const na = typeof AzufralTablero !== "undefined" ? AzufralTablero.notaFicha(v.name) : null; if (na) { const n = el("div", "sensor-nota"); n.textContent = na.texto; n.title = na.title; n.style.color = AzufralTablero.COLOR; tWrap.appendChild(n); } }   // S220: la potencia de Cordón Caulle puede incluir El Azufral (frontend/azufral.js; sólo display)
   if (esPreliminar(v) && typeof Historia34 !== "undefined") {   // S205: «cargando historia…» o la falla (vacío no se ve)
     const he = el("div", "historia-34-estado"); he.setAttribute("data-volcan", v.name); he.textContent = Historia34.textoEstado(v.name) || ""; tWrap.appendChild(he);
   }
@@ -3997,6 +3998,7 @@ function renderDetail() {
         if (i === 2) { const ma = marcaAgua("marca-agua", v, r); if (ma) td.appendChild(ma); }   // S193: pico sobre agua
         if (i === 2) { const mc = marcaCumbre("marca-cumbre", v, r); if (mc) td.appendChild(mc); }   // S194: también calor en la cumbre
         if (i === 2) { const mn = marcaCraterNoMedido("marca-crater-no-medido", r); if (mn) td.appendChild(mn); }   // S194: cráter no medido (C1-V202)
+        if (i === 2) { const mz = typeof AzufralTablero !== "undefined" ? AzufralTablero.marca(r, v.name, document) : null; if (mz) td.appendChild(mz); }   // S220: la potencia puede incluir El Azufral (frontend/azufral.js)
         if (i === 2) { const mf = marcaFondoNoEstimado("marca-crater-no-medido", r); if (mf) td.appendChild(mf); }   // R3F3-V101: alertados sin fondo
         if (i === 7 && npxCluster != null && npxCluster !== npxTotal) {
           td.title = `${npxCluster} pix en cluster principal · ${npxTotal} pix totales detectados`;
@@ -4277,6 +4279,9 @@ function renderDetail() {
       // R3F3-V101 (Codex ronda 3): la potencia suma alertados sin fondo estimado, puede estar sobreestimada. Sólo display.
       const mfe = (typeof CraterNoMedido !== "undefined") ? CraterNoMedido.fondoNoEstimado(r) : null;
       const popupFondo = !mfe ? "" : `<br><span style="color:${CraterNoMedido.COLOR}" title="${CraterNoMedido.tituloFondo(mfe)}">${CraterNoMedido.SIMBOLO} ${CraterNoMedido.textoFondo(mfe)}</span>`;
+      // S220: la potencia de la pasada puede incluir el campo geotermal El Azufral (frontend/azufral.js). Sólo display.
+      const maz = (typeof AzufralTablero !== "undefined") ? AzufralTablero.azufralEnPasada(r, v.name) : null;
+      const popupAzufral = !maz ? "" : `<br><span style="color:${AzufralTablero.COLOR}" title="${AzufralTablero.tituloAzufral(maz)}">${AzufralTablero.SIMBOLO} ${AzufralTablero.textoAzufral(maz)}</span>`;
 
       // S26 B: cuando toggle "Solo cráter" activo (default), NO renderizar markers
       // far en el mapa para reducir ruido visual. La tabla los mantiene atenuados
@@ -4393,7 +4398,7 @@ function renderDetail() {
           (multiPixel ? `<b>Este pixel:</b> ${Number.isFinite(px.vrp_mw) ? px.vrp_mw.toFixed(4) + " MW" : "sin dato de VRP por pixel"} (pixel #${pxIdx+1})<br>` : '') +
           `BT max: ${tempC(px.bt_k)}<br>` +
           `Distancia al cráter: ${px.dist_km != null ? px.dist_km.toFixed(2) + " km" + (ventOnly && px.real_coord ? " (del vent)" : "") : (ventOnly ? "vent (legacy)" : "·")}` +
-          popupAgua + popupCumbre + popupCrater + popupFondo
+          popupAgua + popupCumbre + popupCrater + popupFondo + popupAzufral
         );
         // S12: registrar SOLO el marker primario (pxIdx===0) para el
         // click-row-to-highlight. Si el record tiene múltiples pixels,
@@ -4978,7 +4983,7 @@ function pasadasEvol(records, innerKm) {
 // que rotuloPasadaSinPublicar), «sin_datos» y «reflejo» (escenaSinDato, S183) y «nada». POR QUÉ: «se miró y no había
 // nada» y «no se pudo medir» son cosas distintas para el operador; MIROVA las separa en sus últimas imágenes (NaN y
 // escena en blanco). `zen` y `azi` son el cenit y el azimut del satélite (sensor_zenith_deg, sensor_azimuth_deg).
-function todasPasadasEvol(records, innerKm) {
+function todasPasadasEvol(records, innerKm, volcan) {   // S220: volcan (opcional) para el aviso de El Azufral
   const num = x => (typeof x === "number" && Number.isFinite(x) ? x : null);
   const out = [];
   for (const r of records || []) {
@@ -4999,6 +5004,7 @@ function todasPasadasEvol(records, innerKm) {
     const y = isThermalArtifact(r, innerKm) ? 0 : mirovaEqVrpDisplay(r, innerKm, true);
     if (y > 0) {
       const enCrater = mirovaEqVrpDisplay(r, innerKm, false) > 0;
+      if (volcan && typeof AzufralTablero !== "undefined") { const azu = AzufralTablero.azufralEnPasada(r, volcan); if (azu) p.azu = azu; }   // S220: la potencia puede incluir El Azufral (tooltip)
       out.push(Object.assign(p, { estado: enCrater ? "crater" : "fuera", y, enCrater, dist: distanciaClaseDePasada(r), origenDist: origenClaseDePasada(r) }));   // S216: la distancia que se compara con el radio es la de la clase
       continue;
     }
@@ -5317,7 +5323,7 @@ function historiaEvol(v, innerKm) {
       enrichWithMirovaConfirmation(recs, (allData[v.name] || {}).mirovaRecords || []);
       marcarReferenciaPendiente(recs, (allData[v.name] || {}).mirovaRecords || [], (allData[v.name] || {}).mirovaPasadas || null, (allData[v.name] || {}).mirovaGenerado || null);   // S215 (A-302)
       if (typeof DiurnoTablero !== "undefined") DiurnoTablero.marcar(recs, v.lat, v.lon);   // S193: y la marca de día, también como loadVolcano
-      h.todas = todasPasadasEvol(recs, innerKm); h.t0 = tMinRecords(recs); h.estado = "lista";
+      h.todas = todasPasadasEvol(recs, innerKm, v.name); h.t0 = tMinRecords(recs); h.estado = "lista";
     }).catch(() => { h.estado = "fallo"; h.reintentarMs = Date.now() + 60000; });   // red de seguridad: desde #1126 fetchJSON lee el JSON dentro de su try y da null si falla (R4C-106)
   }
   return h;
@@ -5334,7 +5340,7 @@ const _evolOcultas = new Set();   // series apagadas en la leyenda: sobreviven a
 function datosEvol(o) {
   const d = o.d || {};
   const enPestana = p => (o.sensorKey === "COMB" || p.grupo === o.sensorKey) && (!p.grupo || o.visible[p.grupo] !== false);
-  const pasadas = unirHistoriaEvol(o.histTodas, todasPasadasEvol(d.records, o.innerKm), tMinRecords(d.records)).filter(enPestana);
+  const pasadas = unirHistoriaEvol(o.histTodas, todasPasadasEvol(d.records, o.innerKm, o.volcan), tMinRecords(d.records)).filter(enPestana);
   const todos = pasadas.filter(p => p.y > 0);
   // MIROVA: una marca por pasada, del mismo sensor que la pestaña y con el mismo botón que el gráfico del período.
   const infoMirova = s => {
@@ -5442,7 +5448,7 @@ function armarEvolucion(host, v, d, innerKm, plugExtra) {
   cenitInfo.append(cenitSum, cenitTxt);
   const grid = el("div", "evol-grid");
   const hist = historiaEvol(v, innerKm);
-  const datos = datosEvol({ d, histTodas: hist.todas, innerKm, sensorKey: detailSensor, visible: sensorVisible, hasMirova: v.hasMirova });
+  const datos = datosEvol({ d, histTodas: hist.todas, innerKm, sensorKey: detailSensor, visible: sensorVisible, hasMirova: v.hasMirova, volcan: v.name });
   // Sólo se sabe dónde empiezan los datos con la historia completa (o cuando allData ya la tiene). Mientras baja, o si
   // falló, la ventana de 100 días no dice nada del comienzo: no se sombrea (revisión S185, punto 3).
   const inicio = hist.estado === "lista" ? Math.min(hist.t0, tMinRecords(d.records))
@@ -5537,6 +5543,7 @@ function armarEvolucion(host, v, d, innerKm, plugExtra) {
                           (esOblicuaEvol(p.zen) ? " · mirada oblicua: una fuente chica puede no verse o verse menor" : "")] : [])
                   .concat(p.dia ? ["  " + DiurnoTablero.SIMBOLO + " " + DiurnoTablero.TEXTO] : [])   // S193
                   .concat(p.prov && typeof ProvisorioNrt !== "undefined" ? ["  " + ProvisorioNrt.ROTULO] : []).concat(p.cnm ? ["  " + CraterNoMedido.SIMBOLO + " " + CraterNoMedido.textoCrater(p.cnm)] : [])   // R3F5-101; S219: provisoria
+                  .concat(p.azu ? ["  " + AzufralTablero.SIMBOLO + " " + AzufralTablero.textoAzufral(p.azu)] : [])   // S220: El Azufral (frontend/azufral.js)
                   .concat(p.fne ? ["  " + CraterNoMedido.SIMBOLO + " " + CraterNoMedido.textoFondo(p.fne)] : []);   // R3F3-V101
               },
             },
