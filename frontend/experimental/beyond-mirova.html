@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>VRP Chile: Beyond MIROVA (experimental)</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script> <script src="../etiqueta_sensor.js"></script><!-- S220: nombre del sensor con satélite y resolución (sólo display) -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
 <style>
   :root { --bg:#0a1929; --panel:#0e2236; --blue:#4fc3f7; --muted:#7a8fa6; --line:#1a3a5c;
@@ -222,6 +222,11 @@ const ZONE_PRESETS = {
 };
 
 function parseUtcMs(s){ if(s==null)return NaN; let t=String(s).replace(" ","T"); if(!/[zZ]$|[+-]\d\d:?\d\d$/.test(t))t+="Z"; return new Date(t).getTime(); }
+// S220: nombre del sensor para lo que se muestra («VIIRS NOAA-20 375 m», «MODIS Aqua 1 km»), de ../etiqueta_sensor.js.
+// Si el módulo no cargó, la clave tal cual. Sólo display.
+function nombreSensor(s) {
+  return typeof EtiquetaSensor !== "undefined" ? EtiquetaSensor.nombre(s) : String(s == null ? "" : s);
+}
 function sensorBucket(s){ if(!s)return"?"; if(s.startsWith("MODIS"))return"MODIS"; if(s.endsWith("_750"))return"VIIRS750"; if(s.startsWith("VIIRS"))return"VIIRS375"; return"?"; }
 function havKm(la1,lo1,la2,lo2){ const R=6371,r=Math.PI/180; const p1=la1*r,p2=la2*r,dp=(la2-la1)*r,dl=(lo2-lo1)*r;
   const a=Math.sin(dp/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2; return 2*R*Math.asin(Math.sqrt(a)); }
@@ -240,7 +245,8 @@ function ourAllDetections(data, volc){
     if(vrp<=0) continue;
     const cl=pc.centroid_lat, co=pc.centroid_lon;
     if(cl==null||co==null) continue;
-    out.push({ dt:r.datetime_utc, sensor:sensorBucket(r.sensor), vrp, cl, co,
+    out.push({ dt:r.datetime_utc, sensor:sensorBucket(r.sensor), clave:r.sensor, vrp, cl, co,   // S220: clave, para nombrar el satélite
+     
       distVent: havKm(cl,co,volc.vent_lat,volc.vent_lon),
       distGVP:  havKm(cl,co,volc.lat,volc.lon) });
   }
@@ -311,7 +317,7 @@ function redraw(){
     const cls=classify(d,proxR,extR); c[cls]++; mw[cls]+=d.vrp;
     if(hideDisp && cls==="disp") continue;   // se ocultan del mapa, siguen contadas
     L.circleMarker([d.cl,d.co],{radius:3.6,color:"#0008",weight:0.5,fillColor:ZC[cls],fillOpacity:0.8}).addTo(layer)
-      .bindTooltip(`${d.sensor} · ${d.vrp.toFixed(2)} MW · cráter ${d.distVent.toFixed(1)} km`);
+      .bindTooltip(`${nombreSensor(d.clave)} · ${d.vrp.toFixed(2)} MW · cráter ${d.distVent.toFixed(1)} km`);
   }
   const fmt=(n,s)=>`${n} det · ${s.toFixed(1)} MW`;
   el("z-prox").textContent=fmt(c.prox,mw.prox);
