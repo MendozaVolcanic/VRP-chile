@@ -60,6 +60,12 @@ def inner():
     return {v["name"]: v.get("inner_radius_km") for v in vols}
 
 
+def _de_la_pestana(conf: dict) -> list:
+    """Volcanes cuyo radio se fija en la pestaña: los del config sin radio_crater_km propio. S221: Cordón Caulle tiene
+    cráter de 2,2 km (D-D) y no el radio interno de MIROVA con que valida y dibuja la pestaña; queda fuera de ella."""
+    return [v for v, c in conf["volcanes"].items() if "radio_crater_km" not in c]
+
+
 # ---------- 1. JSON publicado igual al config ----------
 
 def test_vigentes_json_es_el_config_de_hoy(R, conf_texto):
@@ -68,7 +74,7 @@ def test_vigentes_json_es_el_config_de_hoy(R, conf_texto):
     assert publicado == esperado, ("frontend/experimental/radios/vigentes.json no es el config: corre "
                                    "python scripts/radios_laboratorio.py exportar")
     conf = yaml.safe_load(conf_texto)
-    assert [v["nombre"] for v in publicado["volcanes"]] == list(conf["volcanes"])
+    assert [v["nombre"] for v in publicado["volcanes"]] == _de_la_pestana(conf)
     for v in publicado["volcanes"]:
         assert v["radio_flanco_km"] == float(conf["volcanes"][v["nombre"]]["radio_flanco_km"])
         assert v["inner_radius_km"] is not None
@@ -77,11 +83,21 @@ def test_vigentes_json_es_el_config_de_hoy(R, conf_texto):
 def test_calor_trae_los_mismos_volcanes_que_la_particion(conf_texto):
     calor = json.loads((CARPETA / "calor.json").read_text(encoding="utf-8"))
     fondos = json.loads((CARPETA / "fondos.json").read_text(encoding="utf-8"))
-    vols = list(yaml.safe_load(conf_texto)["volcanes"])
+    vols = _de_la_pestana(yaml.safe_load(conf_texto))
     assert sorted(v["nombre"] for v in calor["volcanes"]) == sorted(vols)
     assert sorted(fondos) == sorted(vols)
     for v in vols:
         assert (CARPETA / "fondos" / f"{v}_relieve.jpg").stat().st_size > 10_000
+
+
+def test_cordon_caulle_no_entra_en_la_pestana_de_radios(R, conf_texto):
+    conf = yaml.safe_load(conf_texto)
+    assert "PuyehueCordonCaulle" in conf["volcanes"]
+    vig = R.vigentes(conf_texto, (RAIZ / "volcanoes.yaml").read_text(encoding="utf-8"))
+    assert "PuyehueCordonCaulle" not in [v["nombre"] for v in vig["volcanes"]]
+    with pytest.raises(ValueError, match="PuyehueCordonCaulle"):
+        R.aplicar(conf_texto, 'exportado: "2026-12-12"\nradios_flanco_km:\n  PuyehueCordonCaulle: 25.0\n',
+                  (RAIZ / "volcanoes.yaml").read_text(encoding="utf-8"))
 
 
 # ---------- 2. aplicar ----------

@@ -46,12 +46,20 @@ def _inner(volcanes_texto: str) -> dict:
     return {v["name"]: v.get("inner_radius_km") for v in vols}
 
 
+def en_pestana(conf: dict) -> list:
+    """Volcanes cuyo radio se fija en la pestaña. POR QUÉ sin los que traen radio_crater_km (S221, Cordón Caulle,
+    D-D): la pestaña valida y dibuja el flanco contra el radio interno de MIROVA, que en Cordón Caulle (20 km) no es el
+    cráter de la partición (2,2 km); mostrarlo ahí haría guardar un radio contra el círculo equivocado."""
+    return [v for v, c in conf["volcanes"].items() if "radio_crater_km" not in c]
+
+
 def vigentes(conf_texto: str, volcanes_texto: str) -> dict:
     """Lo que publica la página: radio vigente por volcán, si ya se fijó, y el radio interno de MIROVA."""
     conf = yaml.safe_load(conf_texto)
     inner = _inner(volcanes_texto)
     out = []
-    for nombre, c in conf["volcanes"].items():
+    for nombre in en_pestana(conf):
+        c = conf["volcanes"][nombre]
         r = c.get("radio_flanco_km", conf["radio_flanco_km_defecto"])
         f = c.get("radio_flanco_fijado_el")
         out.append({"nombre": nombre, "radio_flanco_km": float(r), "fijado_el": str(f) if f else None,
@@ -83,6 +91,8 @@ def _validar(pegado_texto: str, conf: dict, inner: dict):
     for nombre, r in radios.items():
         if nombre not in conf["volcanes"]:
             raise ValueError(f"{nombre} no está en la partición del laboratorio ({CONFIG.as_posix()})")
+        if nombre not in en_pestana(conf):
+            raise ValueError(f"{nombre} tiene radio_crater_km propio: su radio no se fija desde la pestaña")
         if isinstance(r, bool) or not isinstance(r, (int, float)):
             raise ValueError(f"{nombre}: el radio tiene que ser un número de km, no {r!r}")
         r = float(r)
@@ -147,7 +157,7 @@ def calor(raiz: Path) -> None:
     """Recorta los datos del visor S196 (calor nocturno por casilla de 1 km y agua; fondos de relieve) a los volcanes
     de la partición. POR QUÉ un recorte: los otros 45 volcanes no tienen radio en el config (Cordón Caulle está fuera
     por D6 y los de la sombra no tienen radio interno), así que la página no puede fijarles uno todavía."""
-    vols = list(yaml.safe_load((raiz / CONFIG).read_text(encoding="utf-8"))["volcanes"])
+    vols = en_pestana(yaml.safe_load((raiz / CONFIG).read_text(encoding="utf-8")))
     datos = json.loads((raiz / VISOR_S196 / "datos_visor.json").read_text(encoding="utf-8"))
     fondos = json.loads((raiz / VISOR_S196 / "fondos.json").read_text(encoding="utf-8"))
     datos["volcanes"] = [v for v in datos["volcanes"] if v["nombre"] in vols]
