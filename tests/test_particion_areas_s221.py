@@ -221,3 +221,19 @@ def test_borde_de_un_campo_a_media_celda():
     assert r["pix"][0]["area"] == "geotermia" and r["pix"][0]["borde"]
     r = P.repartir(_record([_pix(a, f["lat"], f["lon"])]), a)
     assert not r["pix"][0]["borde"]
+
+
+def test_borde_del_flanco_a_media_celda():
+    """Mutación viva en S221: nadie vigilaba el borde flanco/resto (crítica §9.2 del diseño)."""
+    a = _areas("Lascar")
+    for ang in range(0, 360, 5):
+        r_km = a.flanco_km - 0.1
+        la, lo = _punto(a, r_km * math.sin(math.radians(ang)), r_km * math.cos(math.radians(ang)))
+        if a.lago_de(la, lo) is None and a.campo_de(la, lo) is None and not a._cerca_agua(la, lo, 0.5):
+            break
+    q = {"lat": la, "lon": lo, "dist_km": a.flanco_km - 0.1, "bt_k": 290.0}
+    r = P.repartir(_record([q]), a)
+    assert r["pix"][0]["area"] == "flanco" and r["pix"][0]["borde"]
+    q = dict(q, dist_km=a.flanco_km + 0.1)
+    r = P.repartir(_record([q]), a)
+    assert r["pix"][0]["area"] == "resto" and r["pix"][0]["borde"]
