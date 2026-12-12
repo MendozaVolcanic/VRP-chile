@@ -95,7 +95,7 @@ def test_borde_del_radio_por_sensor():
               [BORDE_ESTE, v750, modis])
     assert o[0] is None                                   # VIIRS 375: 0,42 km > 0,4 km
     assert o[1] is not None and o[1]["radioKm"] == 0.8    # VIIRS 750: entra
-    assert o[2] is not None and o[2]["radioKm"] == 0.8    # MODIS: entra
+    assert o[2] is not None and o[2]["radioKm"] == 0.85   # MODIS: entra (media diagonal 0,71 + 0,11 = 0,82 <= 0,85)
     assert 0.41 < o[1]["dMinKm"] < 0.43
     # Un píxel de VIIRS 375 a 0,39 km entra y a 0,41 km no (el radio exacto, por los dos lados).
     o2 = _node("""
@@ -129,7 +129,7 @@ process.stdout.write(JSON.stringify([A.textoAzufral(m), A.tituloAzufral(m), A.te
     assert "suma de todos los alertados" in o[1] and "no cambia" in o[1] and "10.5282/edoc.1828" in o[1]
     assert o[2] == ""
     assert "El Azufral" in o[3]["texto"] and "suma todos los píxeles alertados" in o[3]["texto"]
-    assert "0,4 km" in o[3]["title"] and "0,8 km" in o[3]["title"]
+    assert "0,4 km" in o[3]["title"] and "0,8 km o menos (VIIRS 750 m)" in o[3]["title"] and "0,85 km o menos (MODIS)" in o[3]["title"]
     assert o[4] is None
     for t in (o[0], o[1], o[3]["texto"], o[3]["title"]):
         assert chr(0x2014) not in t and chr(0x2013) not in t   # sin guiones largos ni medios
@@ -163,6 +163,8 @@ def test_las_tres_vistas_cargan_y_usan_el_modulo():
         src = (FRONT / vista).read_text(encoding="utf-8")
         assert re.search(r'<script src="azufral\.js"></script>', src), vista
         assert "AzufralTablero." in src, vista
+        # Si el módulo no carga, la consola lo dice (como cambio_detector.js y provisorio_nrt.js): sin aviso no es sin calor geotermal.
+        assert re.search(r'<script>if \(typeof AzufralTablero === "undefined"\) console\.warn\("VRP Chile: no cargó azufral\.js', src), vista
     idx = (FRONT / "index.html").read_text(encoding="utf-8")
     assert "AzufralTablero.notaFicha(v.name)" in idx                          # ficha del volcán
     assert re.search(r"AzufralTablero\.marca\(r, v\.name, document", idx)     # tabla de pasadas publicadas
@@ -203,3 +205,13 @@ const a = todasPasadasEvol(DATOS, 20, 'PuyehueCordonCaulle'), b = todasPasadasEv
 process.stdout.write(JSON.stringify([a.map(p => p.azu ? p.azu.n : null), b.map(p => p.azu || null)]));""",
               [EN_AZUFRAL, SOLO_CRATER])
     assert o == [[1, None], [None, None]]
+
+
+def test_cada_radio_cubre_media_diagonal_mas_incertidumbre():
+    """El radio de cada sensor es igual o mayor que la media diagonal de su celda más la incertidumbre de la coordenada
+    (0,11 km), como dice el comentario de frontend/azufral.js (verificador de #1310, g2: MODIS 0,8 < 0,82)."""
+    radios = _node("process.stdout.write(JSON.stringify(A.RADIO_KM));")
+    lado = {"V375": 0.375, "V750": 0.75, "MODIS": 1.0}
+    for g, l in lado.items():
+        assert radios[g] >= l * 2 ** 0.5 / 2 + 0.11 - 1e-9, (g, radios[g])
+    assert radios["V375"] == 0.4   # se mantiene: la celda de 0,418 km queda fuera (decisión abierta)

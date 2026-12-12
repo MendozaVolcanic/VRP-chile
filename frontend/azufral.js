@@ -18,7 +18,10 @@
 // incertidumbre de la coordenada. La celda más lejana que lo contiene tiene su centro a media diagonal: 0,265 km en
 // VIIRS 375 (celda de 375 m), 0,53 km en VIIRS 750 y 0,71 km en MODIS (1 km). La incertidumbre de la coordenada suma
 // unos 0,11 km: la tesis la da redondeada a 100 m (hasta 0,07 km) y el datum PSAD56 calza a 0,04 km en Las Sopas.
-// Redondeado hacia arriba: 0,4 km en VIIRS 375 y 0,8 km en VIIRS 750 y MODIS, los radios del estudio S220. El radio
+// Sumas: 0,375 km en VIIRS 375, 0,64 km en VIIRS 750 y 0,82 km en MODIS. Radios, siempre iguales o mayores que la suma:
+// 0,4 km en VIIRS 375 y 0,8 km en VIIRS 750 (los del estudio S220) y 0,85 km en MODIS (el estudio usó 0,8 km, menos
+// que la suma; con los datos publicados al 2026-12-12 ningún píxel MODIS alertado cae a 1,2 km o menos del campo, así
+// que el cambio no mueve ningún aviso). El radio
 // no crece con la oblicuidad de la mirada ni cuenta el error de geolocalización del sensor (SIN DATO aquí), y el área
 // del campo no está publicada: el aviso dice «puede incluir», no «incluye». Ojo con el borde: la celda de VIIRS 375
 // al este del punto (-40,5462, -72,1661) tiene su centro a 0,42 km y queda fuera; es un foco persistente que el
@@ -41,7 +44,7 @@
   };
   // Volcanes con un campo geotermal rotulado (nombre interno de volcanoes.yaml).
   const CAMPOS = { PuyehueCordonCaulle: CAMPO };
-  const RADIO_KM = { V375: 0.4, V750: 0.8, MODIS: 0.8 };
+  const RADIO_KM = { V375: 0.4, V750: 0.8, MODIS: 0.85 };
 
   function grupoSensor(s) {
     s = String(s || "");
@@ -58,6 +61,8 @@
   }
 
   function fmtKm(x) { return x.toFixed(1).replace(".", ","); }
+  // Radio tal cual (0,4; 0,85), sin redondear a un decimal.
+  function fmtRadio(x) { return String(x).replace(".", ","); }
 
   // {campo, n, total, dMinKm, radioKm} si la pasada tiene alertados a radio o menos del campo del volcán; null si no.
   function azufralEnPasada(r, volcan) {
@@ -90,7 +95,7 @@
     if (!m) return "";
     return (m.n === 1 ? "1 de los " + m.total + " píxeles alertados de esta pasada cae"
       : m.n + " de los " + m.total + " píxeles alertados de esta pasada caen") +
-      " a " + fmtKm(m.radioKm) + " km o menos del campo geotermal " + m.campo + " (el más cercano a " + fmtKm(m.dMinKm) +
+      " a " + fmtRadio(m.radioKm) + " km o menos del campo geotermal " + m.campo + " (el más cercano a " + fmtKm(m.dMinKm) +
       " km), a unos 3 km al suroeste del cráter 2011. La potencia publicada es la suma de todos los alertados, como en " +
       "MIROVA, así que en esta pasada puede sumar calor geotermal además del calor del cráter. El aviso no cambia la " +
       "detección, la potencia ni el nivel: sólo avisa. Posición del campo: " + CAMPO.fuente + ".";
@@ -105,8 +110,9 @@
         campo.nombre + ", a unos 3 km al suroeste del cráter 2011: esas pasadas llevan el aviso " + SIMBOLO + ".",
       title: "Como en MIROVA, la potencia de cada pasada es la suma de todos los píxeles alertados, no sólo los del " +
         "cráter. " + campo.nombre + " cae dentro del radio de la cumbre (20 km), así que su calor puede entrar en la " +
-        "potencia publicada. La pasada con algún píxel alertado a " + fmtKm(RADIO_KM.V375) + " km o menos del campo " +
-        "(VIIRS 375 m) o a " + fmtKm(RADIO_KM.V750) + " km o menos (VIIRS 750 m y MODIS) lleva el aviso en el gráfico, " +
+        "potencia publicada. La pasada con algún píxel alertado a " + fmtRadio(RADIO_KM.V375) + " km o menos del campo " +
+        "(VIIRS 375 m), a " + fmtRadio(RADIO_KM.V750) + " km o menos (VIIRS 750 m) o a " + fmtRadio(RADIO_KM.MODIS) +
+        " km o menos (MODIS) lleva el aviso en el gráfico, " +
         "la tabla y el mapa. Sólo avisa: no cambia la detección ni el valor. Posición: " + campo.fuente + ".",
     };
   }
