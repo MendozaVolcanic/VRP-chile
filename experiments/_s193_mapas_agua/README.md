@@ -1,6 +1,6 @@
 # S193 mapas: capa de agua y marca «pico sobre agua» en el tablero (2026-11-21)
 
-Pedido de Nicolás (2026-11-21): «nosotros igual tenemos gente revisando las anomalías, sería bueno mejorar los mapas».
+Objetivo (2026-11-21): mejorar los mapas que usan quienes revisan las anomalías.
 Sigue a la medición de la sesión de lagos (`experiments/_s193_lagos/INFORME.md`, PR #1075): el píxel más caliente cae
 sobre agua en 124 de 14.391 pasadas de la vía, 35 en Laguna del Maule y 21 en Carrán-Los Venados.
 

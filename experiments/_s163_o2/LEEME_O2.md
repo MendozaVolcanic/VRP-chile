@@ -1,4 +1,4 @@
-# O2: correr el código de MIROVA en MATLAB Online (opcional, para Nicolás)
+# O2: correr el código de MIROVA en MATLAB Online (opcional)
 
 ## Para qué sirve
 

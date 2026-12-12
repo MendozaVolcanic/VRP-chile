@@ -60,7 +60,7 @@ archivo nuevo publica lo mismo que producción sobre el viejo en esas 20.
 - No es un A/B de adopción ni toca producción. Es un censo de sólo lectura de un oráculo validado contra Octave.
 - Sólo VIIRS 750. No dice nada de VIIRS 375 ni de MODIS (ver `experiments/_s159/portes/`).
 - La etiqueta positiva que decide después del 13-jun incluye alertas del OCR. El analizador no da la lectura con la
-  tabla de `latest.php` sola, que Nicolás considera la más creíble; queda como seguimiento (se puede sacar de
+  tabla de `latest.php` sola (canal sin OCR); queda como seguimiento (se puede sacar de
   `tabla_por_pasada*.csv` si trae el canal de cada alerta, SIN VERIFICAR que lo traiga).
 - Las 6 protegidas que pierde O-def son las mismas de Cordón Caulle que ya había visto el frente N: la caja por
   defecto las deja fuera y la sensible no. Que sea porque el campo difuso del lacolito (A68) cae fuera de la cumbre de

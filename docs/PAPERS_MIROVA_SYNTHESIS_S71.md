@@ -1,6 +1,6 @@
 # Síntesis exhaustiva papers MIROVA — S71 (2026-05-21)
 
-> Trigger: aviso de Nicolás de que sesiones previas leyeron solo **notas markdown del Vault** (síntesis ~100-200 líneas), NO los PDFs completos. El verdict S71 T1 Fase 1 "papers NO resuelven D9" se basó en sample. Esta revisión es exhaustiva sobre los 3 papers canónicos + refs.
+> Trigger: se detectó que sesiones previas leyeron solo **notas markdown del Vault** (síntesis ~100-200 líneas), NO los PDFs completos. El verdict S71 T1 Fase 1 "papers NO resuelven D9" se basó en sample. Esta revisión es exhaustiva sobre los 3 papers canónicos + refs.
 
 ## Papers revisados directamente (full text)
 
@@ -10,7 +10,7 @@
 | **Coppola 2019 Frontiers** "Thermal Remote Sensing for Global Volcano Monitoring: Experiences From the MIROVA System" | ✅ `documentacion/Thermal_Remote_Sensing_for_Global_Volcano_Monitori.pdf` | 2353 (`coppola2019_frontiers.md` creado S71) | ❌ NO procesado en S57 | ✅ Exhaustivo |
 | **Coppola 2023 Frontiers** "Global radiant flux from active volcanoes: the 2000–2019 MIROVA database" | ✅ descargado S71 → `documentacion/feart-11-1240107.pdf` | 1844 (`coppola2023_frontiers.md` creado S71) | ❌ NO procesado en S57 | ✅ Exhaustivo |
 
-**Gap identificado**: doc S57 cubrió SP426.5 + Coppola 2024 Springer + Campus 2024 + Aveni 2025. **NO cubrió** los 2 Frontiers (2019 y 2023) que son justo los que Nicolás citó por URL. Esa es la razón por la que el verdict S71 T1 Fase 1 fue sub-óptimo.
+**Gap identificado**: doc S57 cubrió SP426.5 + Coppola 2024 Springer + Campus 2024 + Aveni 2025. **NO cubrió** los 2 Frontiers (2019 y 2023) que son justo los citados por URL. Esa es la razón por la que el verdict S71 T1 Fase 1 fue sub-óptimo.
 
 ## Hallazgos críticos NUEVOS (no estaban en S57)
 
@@ -160,7 +160,7 @@ Hipótesis NUEVA derivable de lit revisada:
 
 Cada vez que un subagente reporta "papers NO resuelven X", verificar:
 1. ¿Procesó los PDFs completos o las notas Vault síntesis?
-2. ¿Cubrió TODOS los papers que el usuario citó por URL?
+2. ¿Cubrió TODOS los papers citados por URL?
 3. ¿Buscó supplementary material?
 4. ¿Cubrió las refs externas que los papers citan?
 

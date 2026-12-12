@@ -1,6 +1,6 @@
 # ¿Reportamos el cluster de mayor VRP, como MIROVA? — medición (S124)
 
-Pedido de Nicolás: reportar en el operacional la anomalía mayor, igual que
+Objetivo: reportar en el operacional la anomalía mayor, igual que
 MIROVA, aunque en el frontend y en los gráficos haya filtros de
 distancia.
 

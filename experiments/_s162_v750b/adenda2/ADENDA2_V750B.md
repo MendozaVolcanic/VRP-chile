@@ -1,15 +1,16 @@
+> **Nota S219 (2026-12-11):** este documento se editó en S219 sólo para quitar citas de mensajes de trabajo. El tag del sello, si lo tiene, y la historia de git (`git show f6d20ba05:experiments/_s162_v750b/adenda2/ADENDA2_V750B.md`) conservan el texto original, que manda si difieren.
 # Adenda 2 de V750-B (propuesta 2026-10-27): posición del record como diagnóstico y pasadas lejanas de MIROVA
 
 Estado: **PROPUESTA, SIN SELLAR.** V750-B está sellado: esta adenda entra sólo si Nicolás la sella (decisión
-relayada por la coordinadora S165 el 2026-10-27). Si no está sellada el día del despacho (2026-11-03), V750-B se
+transmitida por la coordinadora S165 el 2026-10-27). Si no está sellada el día del despacho (2026-11-03), V750-B se
 despacha tal como está sellado y las pasadas lejanas quedan para una corrida aparte. Escrita antes de ver los datos
 del run, que no existen todavía. Al sellarse se agrega al final de `PREREGISTRO_V750B.md`, con un aviso arriba, igual
 que la adenda 1. Autor: sesión VIIRS 750 2 (`tasks/LOOP_VIIRS750.md`, R9).
 
-## 1. Qué pidió Nicolás y por qué toca a V750-B
+## 1. Qué se decidió y por qué toca a V750-B
 
-Nicolás, 2026-10-27 (programa §7, rama `loop/activo`, `72928820b`): «Sí: no fijes la regla todavía; mídela como brazo
-(radiante, cercano y pico) en los A/B de cada sensor contra lo que publica MIROVA». El programa agrega que la vara
+Decisión de Nicolás del 2026-10-27 (programa §7, rama `loop/activo`, `72928820b`): no fijar la regla todavía y medirla
+como brazo (radiante, cercano y pico) en los A/B de cada sensor contra lo que publica MIROVA. El programa agrega que la vara
 incluye las pasadas en que MIROVA publicó una fuente lejana (`FALSO_POSITIVO` de la tabla), y que si un pre-registro
 está sellado los brazos entran por adenda, antes de ver los datos.
 
@@ -185,7 +186,7 @@ El veredicto de V750-B es el del segundo comando y sólo ése. El tercero inform
   (control campo por campo), VAD2-10 (declarado), VAD2-11 (sin gránulo por nombre), VAD2-12 (celda central) y VAD2-13
   (cifra 19 y `sin_geometria`). Seguimiento suyo que no es de la adenda: `01_poblacion.py` escribe en el meta un
   commit fijo (`533398f8f`) aunque los records sean de otro.
-- **Sello**: Nicolás selló la adenda sobre `4dbd88dce` (2026-10-28, vía la coordinadora S166), condicionado a una pasada
+- **Sello**: Nicolás selló la adenda sobre `4dbd88dce` (2026-10-28, transmitido por la coordinadora S166), condicionado a una pasada
   corta del verificador sobre los 13 cambios. Esa pasada (Sonnet con contexto limpio, lanzada por S166,
   `S166_VERIFICADOR_CORTO_ADENDA2_V750B.md` en las notas compartidas) dio **SELLABLE CON CAMBIOS MENORES**: lo sellado
   sigue intacto y batería y nulo se reproducen en un árbol aparte. Arreglos de esta versión, todos dentro de

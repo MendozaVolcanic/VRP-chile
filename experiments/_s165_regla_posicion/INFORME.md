@@ -1,7 +1,7 @@
 # S165: regla de posición «más radiante» contra «cercano» en los tres sensores
 
-Pregunta de Nicolás: «Mide primero, sin tocar pipeline/, cuántas pasadas cambian con la regla "cercano" en VIIRS 750,
-MODIS y VIIRS 375, contra la distancia de la tabla de MIROVA. Después decido.»
+Encargo: medir primero, sin tocar pipeline/, cuántas pasadas cambian con la regla «cercano» en VIIRS 750,
+MODIS y VIIRS 375, contra la distancia de la tabla de MIROVA, antes de decidir.
 
 Sólo lectura. Nada de `pipeline/`, `data/`, `frontend/` ni `.github/` se tocó; no hubo commit, push ni workflow.
 Scripts y salidas en esta carpeta; temporales y JSON con el detalle completo en

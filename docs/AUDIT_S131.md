@@ -1,6 +1,6 @@
 # Auditoría S131 — resultados, dashboard y utilidad para OVDAS
 
-> Pedida por Nicolás el 2026-09-02 al pasar a Fable 5.1: auditar los resultados considerando
+> Encargada el 2026-09-02 al pasar a Fable 5.1: auditar los resultados considerando
 > todo lo necesario para que el proyecto funcione y cumpla los objetivos, y las auditorías
 > anteriores; auditar también la visualización en el dashboard y buscar problemas o
 > mejoras. Alcance acordado: dashboard = correctitud **y** utilidad

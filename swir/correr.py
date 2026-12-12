@@ -47,7 +47,7 @@ def _calidad(esc) -> dict:
         if m is not None:
             sat |= np.asarray(m, bool)
     nube = getattr(esc, "nube", None)
-    # POR QUÉ (R14FAB-105, decisión 4 del acta de la ronda 14; Nicolás, 2026-12-10: «sí, el cirro cuenta como nube»):
+    # POR QUÉ (R14FAB-105, decisión 4 del acta de la ronda 14; decisión de Nicolás del 2026-12-10: el cirro cuenta como nube):
     # el rótulo de la caja usa `nube_rotulo` si el lector la entrega (Landsat: nube o cirro del QA_PIXEL). El piso B
     # sigue midiendo con `nube` y no la lee: cambiar qué píxeles mide es otra decisión.
     rotulo = getattr(esc, "nube_rotulo", None)

@@ -2,7 +2,7 @@
 
 **Fecha**: 2026-05-17
 **Motivación**: B mostró NEW median 2.10 MW vs OSF target 1.06 MW (~2× sobre).
-Nicolás pidió dive-deep antes de C: ¿por qué la mediana sigue inflada?
+Objetivo: dive-deep antes de C: ¿por qué la mediana sigue inflada?
 
 ## Método
 

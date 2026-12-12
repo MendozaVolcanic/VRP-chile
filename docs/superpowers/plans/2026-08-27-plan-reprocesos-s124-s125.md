@@ -200,7 +200,7 @@ detecta, MIROVA RUTINA 0,00) sobreviven detectando sobre grilla?
 
 **Por qué A antes que B:** si A ya cura al juez (Tupungatito), B solo agrega el
 kernel; si A rompe algo, no queremos confundirlo con el kernel. Separación de
-variables — el mismo principio de la pregunta 1 de Nicolás.
+variables — el mismo principio de la pregunta 1.
 
 - [ ] **1.1 Despachar (SOLO cuando el run de Tarea 0 esté `in_progress` o
   `completed` — regla de cola)**

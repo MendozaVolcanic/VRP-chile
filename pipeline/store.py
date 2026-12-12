@@ -82,7 +82,7 @@ BT_PHYSICAL_MAX_K = 500.0
 # pero la vía calcula t_max invirtiendo Planck sobre la radiancia en la longitud de onda central, no con la LUT, y
 # cuánto puede pasar de 361,77 K un píxel I04 saturado es SIN DATO; bajar el techo sin medirlo podría anular una
 # erupción real. Sensor desconocido: 500 K, como antes.
-# ⚠️ S190 (techo M13, experiments/_s190_techo_m13/HALLAZGO.md; A45, Nicolás 2026-11-17 «Sí, prepáralo»): el 634 K de
+# ⚠️ S190 (techo M13, experiments/_s190_techo_m13/HALLAZGO.md; A45 aprobado por Nicolás el 2026-11-17): el 634 K de
 # arriba es el Tmax de ESPECIFICACIÓN de M13 (ATBD radiométrico JPSS Rev C, Tabla 2), no lo más alto que el L1B
 # entrega. POR QUÉ 683: el L1B codifica M13 hasta DN 65527 (escala 0,008088269, offset 0,00108056 → 530,0
 # W m-2 sr-1 um-1; VIIRS L1B UserGuide Aug 2021, p. 23), que la vía invierte por Planck a 666,3 K; la LUT oficial de
@@ -741,7 +741,7 @@ def append_record(volcano_name: str, record: dict,
                                 and bool(_motivo_nuevo))
         _baja_de_via = (existing.get("via_codigo_mirova") is True
                         and record.get("via_codigo_mirova") is not True)
-        # S210 (auditoría Codex ronda 8, R8FU-103; decisión de Nicolás del 2026-12-03, «Conservadora»; A45 con tag
+        # S210 (auditoría Codex ronda 8, R8FU-103; decisión de Nicolás del 2026-12-03, opción conservadora; A45 con tag
         # pre-s210-store-r8fu103). POR QUÉ: MIROVA publica cada pasada desde el NRT y no la recalcula con el Standard.
         # Si el Standard medido da vuelta la alerta del NRT medido (aparece o desaparece), publicarlo es mostrar algo que
         # MIROVA no vio: en noviembre, 2 de 1.391 transiciones, las dos alertas nacidas con el Standard donde MIROVA dijo

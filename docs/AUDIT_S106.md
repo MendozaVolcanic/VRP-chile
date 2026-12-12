@@ -200,7 +200,7 @@ I have enough to write a sharp completeness critique. The report is genuinely th
 
 # COMPLETENESS CRITIC — qué le falta a la auditoría S107
 
-El informe es fuerte en posición (ancla honesta), recall MODIS y red NRT. Pero tiene huecos concretos de cobertura, autorreferencia rota, y dejó sin responder la parte del pedido de Nicolás que era revisar todo el procedimiento.
+El informe es fuerte en posición (ancla honesta), recall MODIS y red NRT. Pero tiene huecos concretos de cobertura, autorreferencia rota, y dejó sin responder la parte del encargo que era revisar todo el procedimiento.
 
 ## Gaps de cobertura (ejes/módulos no tocados)
 
@@ -224,7 +224,7 @@ El informe es fuerte en posición (ancla honesta), recall MODIS y red NRT. Pero 
 
 9. **"Cobertura Ene29-Jun13 sin gaps >1d" (control positivo).** Afirmado sin mostrar el método. Si el reproc trunca con `success` (4.3), un gap intra-mes podría pasar como "sin gaps" según cómo se midió. Control positivo sin evidencia citada.
 
-## Preguntas del usuario sin responder
+## Preguntas sin responder
 
 10. **"¿Pasamos algo por alto?" en el eje DATOS PUBLICADOS HOY.** El informe verifica posición y magnitud pero no audita si el dashboard live tiene records que NO deberían estar (artefactos cat-d colándose como summit) ni si falta algún volcán/sensor. El cruce es "qué se pierde", nunca "qué sobra y se publica".
 

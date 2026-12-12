@@ -1,6 +1,6 @@
 # Auditoría S124 — ¿estamos replicando bien a MIROVA, o faltan pruebas?
 
-> Pedido de Nicolás, 2026-08-26, a mitad de sesión. Todos los números salen de
+> Encargo del 2026-08-26. Todos los números salen de
 > scripts reproducibles (regla S91); ninguno está transcrito a mano. Read-only:
 > esta auditoría no tocó pipeline ni datos.
 

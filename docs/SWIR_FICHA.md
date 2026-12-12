@@ -1,7 +1,7 @@
 # Ficha de transparencia de la capa SWIR diurna (S216, 2026-12-09)
 
 Detalle de los dos detectores nuevos de la capa SWIR, resumidos en `docs/FICHA_SDA_VRP_CHILE.md` (Subítem 3, «Capa
-SWIR diurna»). Pedido de Nicolás del 2026-12-09. Esquema de los datos: `docs/SWIR_ESQUEMA.md`; bibliografía:
+SWIR diurna»). Tarea del 2026-12-09. Esquema de los datos: `docs/SWIR_ESQUEMA.md`; bibliografía:
 `docs/SWIR_BIBLIOGRAFIA.md`. Los textos de abajo son los de cada pieza, revisados por un verificador independiente.
 
 ## Validación medida (S216, un mes, 2026-11-09 a 2026-12-09)
@@ -92,7 +92,10 @@ el port sale del texto, las ecuaciones y la Figura 3 del paper.
     producto, porque no viene la capa L1A en JP2;
   - un píxel saturado que además es relleno u ocluido por el relieve queda fuera del dato válido y no se cuenta como
     saturado (sí rebaja la cobertura).
-- La caja de 10 km centrada en el catálogo puede dejar fuera el cráter de 2011 del Cordón Caulle (D-SWIR-1).
+- D-SWIR-1, cerrada para las escenas nuevas (S220, aprobado por Nicolás el 2026-12-11): la caja de Cordón Caulle se
+  centra en el vent de volcanoes.yaml (cráter de 2011) con `centro: vent` en `swir/volcanes_swir.yaml` y cubre el
+  cráter, El Azufral y Las Sopas (`tests/test_swir_caja_pcc_s220.py`). Las escenas registradas antes siguen con la
+  caja centrada en el punto del catálogo, que dejaba fuera el cráter de 2011; la página rotula cada una por su centro.
 - Sólo de día y con cielo despejado sobre el cráter.
 
 ### Cómo se verifica
@@ -119,7 +122,7 @@ rotulado «Experimental, no es MIROVA (método de Layana et al. 2020 adaptado)»
 
 ### Por qué existe
 
-Pedido de Nicolás del 2026-12-09: tener en la misma plataforma el trabajo de Susana Layana (UCN, Ckelar Volcanes)
+Tarea del 2026-12-09: tener en la misma plataforma el trabajo de Susana Layana (UCN, Ckelar Volcanes)
 al lado de la réplica de MIROVA. Regla del proyecto: primero igualar a MIROVA (piso A, Massimetti et al. 2020) y lo
 demás va aparte y rotulado.
 

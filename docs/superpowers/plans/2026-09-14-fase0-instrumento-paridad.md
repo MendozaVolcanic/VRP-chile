@@ -123,7 +123,7 @@ def test_recupera_las_alertas_perdidas():
 - [ ] **Paso 2: rojo** (el módulo no existe).
 - [ ] **Paso 3: implementar** `cargar_referencia_unificada()`.
 
-**Qué CSV y por qué (corregido 2026-09-14 tras recordatorio de Nicolás).** Mirova-v1 produce varios
+**Qué CSV y por qué (corregido 2026-09-14).** Mirova-v1 produce varios
 CSV y sólo dos son lecturas de MIROVA **por pasada** (`docs/audit_s139/MAPA_BASES_MIROVA_V1.md` §1):
 `registro_vrp_consolidado.csv` (una fila por gránulo, volcán y sensor, **con** RUTINA, ALERTA_TERMICA y
 FALSO_POSITIVO) y `registro_vrp_ocr.csv`. Los demás son derivados que **no traen** FALSO_POSITIVO ni
@@ -184,7 +184,7 @@ Cambios respecto de los scripts de origen (todos de la spec §7.5):
    salida el sha de ese archivo (`git hash-object frontend/index.html`);
 5. salida JSON con, por sensor y por volcán, en pasada y en noche de volcán: recall en `pos`, tasa de
    publicación en `neg_limpio`, n, ventana, sha; más los dos controles (etiquetas barajadas y oráculo);
-6. **métrica `far_ref`** (pedido de Nicolás, 2026-09-14): de las pasadas FALSO_POSITIVO nocturnas
+6. **métrica `far_ref`** (agregada el 2026-09-14): de las pasadas FALSO_POSITIVO nocturnas
    (VRP > 0 publicado por MIROVA a más de `limite_km` del volcán), fracción en que tenemos un record a
    ±2 min con `distance_class == "far"` y cúmulo con `vrp_mw > 0`, y fracción en que
    `|centroid_dist_km - Distancia_km| <= 2` (diferencia de radios, no posición: A93). Reportar n por

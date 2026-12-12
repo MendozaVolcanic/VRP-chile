@@ -114,6 +114,15 @@
     return t.join(" ");
   }
 
+  // S220 (auditoría S219, F3-301, y verificador de #1301): de una marca, sólo la saturación al techo del sensor, para los
+  // avisos nuevos del máximo de día en mosaico y diario. POR QUÉ: esos avisos explican la cifra de la pasada de día que
+  // más cambia con el techo; «cráter no medido» ya tiene su propio aviso y su conteo, y repetirlo junto al máximo de día
+  // lo mezclaría con otra cosa. Devuelve {nMir: 0, sinPosicion: false, nSat, alTecho: true} (lo que textoCrater y
+  // tituloCrater leen) o null si no hay muestras saturadas que entraran con el techo.
+  function saturadaAlTecho(m) {
+    return m && m.nSat > 0 && m.alTecho ? { nMir: 0, sinPosicion: false, nSat: m.nSat, alTecho: true } : null;
+  }
+
   // La pasada más reciente desde `desdeMs` con la marca que pase el filtro de la vista. {rec, m, t} o null. Una escena
   // que la vía no midió (motivo_vacio) no es pasada (S183) y ya se rotula aparte: no entra. La usan las tarjetas de index
   // y mosaico.
@@ -236,6 +245,7 @@
   }
 
   const api = { COLOR, SIMBOLO, craterNoMedido, consecuenciaSat, textoCrater, tituloCrater, ultimaPasadaNoMedida, rotuloPasada, esNoMedido, marcasGrafico,
+                saturadaAlTecho,
                 plugin, fondoK, fondoNoEstimado, textoFondo, tituloFondo };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else raiz.CraterNoMedido = api;

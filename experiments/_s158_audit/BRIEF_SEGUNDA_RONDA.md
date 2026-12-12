@@ -1,7 +1,7 @@
 # Brief de la segunda ronda de la auditoría S158
 
-> Aprobada por Nicolás el 2026-10-21 («si a todo pero no mandaremos correo a coppola aun, veamos si con estos
-> alcanzamos la paridad con mirova y nuestros objetivos»). Escrito por la sesión que orquestó la primera ronda. Para que
+> Aprobada por Nicolás el 2026-10-21 (todo aprobado, sin enviar aún el correo a Coppola, para ver si con esto
+> se alcanza la paridad con MIROVA y los objetivos). Escrito por la sesión que orquestó la primera ronda. Para que
 > esta ronda sea independiente, este brief lista **afirmaciones y fuentes, no conclusiones**.
 
 ## Por qué existe
@@ -10,7 +10,7 @@ VRP Chile replica el sistema térmico MIROVA para 11 volcanes chilenos y apoya l
 MIROVA publicó el 2026-07-24 su código operacional de VIIRS 750 (copia verificada en
 `experiments/_s158_d17_diseno/osf_codigo_mirova/`), y la primera ronda lo usó como vara. Varios hallazgos van a decidir
 cambios en el pipeline, y en este proyecto los agentes ya se han equivocado antes (auditorías S138, S146, S150 y S155
-lo registran). Nicolás quiere seguir de manera segura: antes de tocar el pipeline, una segunda ronda que **cambie el
+lo registran). Para seguir de manera segura, antes de tocar el pipeline va una segunda ronda que **cambie el
 método** y no sólo repita a los mismos agentes.
 
 ## Reglas de independencia
@@ -88,4 +88,4 @@ la comparación con ellas va al entregable. Los datos de Vulcano (OSF jepv6) se 
 `docs/AUDIT_S158_R2.md`: para cada afirmación del punto 2, tu veredicto propio y, al final, la comparación con la
 primera ronda (dónde coinciden, dónde no y por qué); el resultado del segundo oráculo; el informe del meta-auditor; el
 resultado de la prueba con gránulos (o por qué no se pudo); las marcas hechas; y la guía de revisión visual. Cierra con
-una respuesta directa a la pregunta de Nicolás: con lo que se sabe ahora, ¿qué falta para la paridad con MIROVA?
+una respuesta directa a la pregunta central: con lo que se sabe ahora, ¿qué falta para la paridad con MIROVA?

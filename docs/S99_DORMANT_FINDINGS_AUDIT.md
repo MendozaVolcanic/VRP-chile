@@ -1,6 +1,6 @@
 # S99 — Auditoría retrospectiva de hallazgos dormidos (registro durable)
 
-**Pedido por Nicolás (S99, 2026-06-03):** tras redescubrir por casualidad que el flag
+**Objetivo (S99, 2026-06-03):** tras redescubrir por casualidad que el flag
 `enable_test1_pixel_filter` tenía un comentario que diagnosticaba el 19× de Tupungatito
 y quedó apagado y olvidado, auditar TODAS las sesiones (~99) buscando hallazgos
 valiosos dormidos: fixes a medias, flags OFF con diagnóstico real, A/B sin concluir,
@@ -61,7 +61,7 @@ de schema. (A46 ya lo recoge.)
    por segunda vez.
 
 ## Verificación fuente primaria (S99, post-auditoría — A62)
-Se revisó la premisa de DF-1/DF-2 (pedido de Nicolás): ¿MIROVA NRT conmuta de método por
+Se revisó la premisa de DF-1/DF-2: ¿MIROVA NRT conmuta de método por
 volcán/régimen, o es UN algoritmo por SENSOR uniforme? Auditoría verbatim de los
 papers (`experiments/_s99_audit/dormant/papers_per_sensor.md`):
 - **Coppola 2016a (paper del sistema NRT)**: el objetivo declarado fue NO calibrar

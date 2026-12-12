@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """Escribe la historia de los 34 volcanes sin MIROVA con la vía en data/historia_34/<V>.json.
 
-POR QUÉ. Nicolás pidió el 2026-11-13 tener hacia atrás los 34 que el tablero ya muestra desde la sombra diaria
+POR QUÉ. Tarea del 2026-11-13: tener hacia atrás los 34 que el tablero ya muestra desde la sombra diaria
 (data/sombra_34/, desde el 2026-11-03). La historia va en archivos PROPIOS y no en los de la sombra: el tablero baja
 completo el archivo de la sombra al cargar, y la sombra empuja con `git pull --rebase -X theirs`, que borraría la
 historia si este commit entra mientras ella corre (plan docs/superpowers/plans/2026-11-13-historia-34-volcanos-via.md, §1).

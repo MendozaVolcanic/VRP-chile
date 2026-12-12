@@ -80,7 +80,7 @@ sobre pixels que ni siquiera son anomalías térmicas reales.
 | NevadosDeChillan    |                                    108 |
 | **TOTAL 30d**       |                              **2,188** |
 
-Estos 2,188 FPs son el ruido visible para Nicolás y SERNAGEOMIN en el dashboard.
+Estos 2,188 FPs son el ruido visible en el dashboard.
 
 ## Qué path está disparando cada FP (cross-tab por path)
 

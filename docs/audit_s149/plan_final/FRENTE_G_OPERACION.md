@@ -130,7 +130,7 @@ el script lo marca DISTINTO):
   laboratorio. No verifiqué si la página avisa de la fecha (SOSPECHA que no).
 - **CÓMO SE VE**: quien entre a `/experimental/` ve series que terminan el 25 de agosto.
 - **CONFIANZA**: CONFIRMADO el congelamiento. **GRAVEDAD**: 3. Es la mitad del objetivo del dueño
-  ("más detecciones en el experimental") y hoy no produce nada. Desarrollo: frente F.
+  (más detecciones en el experimental) y hoy no produce nada. Desarrollo: frente F.
 
 ### G-05. El cron entrega el 43 % de lo declarado y el dato llega con brechas de 5 a 7 horas; los monitores diarios corren con 5 a 7 horas de atraso
 - **SCRIPT:SALIDA**: `experiments/_s149_audit/frente_g/cadencia_14d.py` (salida en `cadencia_14d.txt`),

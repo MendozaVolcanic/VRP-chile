@@ -65,7 +65,7 @@ Todos plausibles, del día (2026-06-01), niveles Muy Bajo/Bajo, VIIRS (salvo NdC
 PCC 0.79 MuyBajo · Villarrica 1.16 Bajo · Lascar 1.39 Bajo · Copahue 2.47 Bajo ·
 NdC 5.00 Bajo (MODIS) · Llaima 4.08 Bajo · Chaitén 1.18 Bajo · PP 0.25 MuyBajo ·
 Lastarria 0.12 MuyBajo · Isluga 0.28 MuyBajo · Tupungatito 0.80 MuyBajo.
-(Copahue 2.47 coincide con la tarjeta que mostró Nicolás.)
+(Copahue 2.47 coincide con la tarjeta observada en el tablero.)
 
 ## 6. Precision vs MIROVA — baja POR DISEÑO (marco A54)
 
@@ -77,10 +77,10 @@ FP, 1 TP) son volcanes de baja actividad — ese volumen de detecciones merece u
 categorización A54 dedicada (¿señal real débil o artefacto cirrus/campo frío?). Candidato a
 sub-auditoría.
 
-## 7. Tupungatito — detecciones al SE, NO en el lago cratérico (pedido Nicolás)
+## 7. Tupungatito — detecciones al SE, NO en el lago cratérico
 
 En el mapa, Tupungatito no mostraba puntos en el lago cratérico pero sí
-muchos al sur (aviso de Nicolás). Confirmado y diagnosticado:
+muchos al sur. Confirmado y diagnosticado:
 - Cráter (vent) en -33.389,-69.826 (N); mirova_center en -33.427,-69.800 (SE, **4.86 km**).
 - De 116 detecciones VIIRS375 (mayo): **103 al SE**, mediana **5.86 km del cráter**, solo
   2/116 a <1.5 km del lago. Caen a 1.15 km del mirova_center.
@@ -121,8 +121,8 @@ Villarrica. El Núcleo F5' baja la MAGNITUD pero no mueve la UBICACIÓN del arte
 
 ## 9. Auditoría espacial R2 vs TIF MIROVA (2da ronda — el eje que faltó)
 
-Nicolás señaló (con razón) que la 1ra auditoría no miró la UBICACIÓN física, solo
-métricas agregadas. Y que SÍ hay TIF (estaban en `../mirova-tif-archive/`, sibling del
+La 1ra auditoría no miró la UBICACIÓN física, solo
+métricas agregadas. Y SÍ hay TIF (estaban en `../mirova-tif-archive/`, sibling del
 repo — mi búsqueda interna falló). 2da ronda con `r2_spatial_audit.py`: por pasada
 matcheada (record ↔ TIF mismo sensor ±90min, ventana mayo), centroide de radiancia del
 TIF (dónde ve el calor MIROVA) vs nuestro cluster vs cráter real.

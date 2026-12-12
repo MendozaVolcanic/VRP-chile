@@ -40,8 +40,8 @@ llamarlo anomalía. Las dos pasadas quedaron **justo bajo** ese umbral: al 97 % 
 (`margenes.py`, `salida_margenes.txt`.) Entre 0,85 y 1,0 MIROVA alertó en 2 de 6: bajar el umbral para recuperar las
 dos pérdidas metería 4 falsas alarmas. Es la franja donde diferencias pequeñas entre los dos sistemas (remuestreo a la
 grilla, calibración NRT o Standard, geolocalización) deciden el lado. Recall de MODIS de día desde el 31-oct: 12 de 14
-protegidas; de noche, 97 %. Mismo caso que Chaitén MODIS del 19-nov 02:30 (1,07 MW), que Nicolás juzgó el 2026-11-21
-«alerta marginal de MIROVA no reproducible: no revertir ni cambiar el detector».
+protegidas; de noche, 97 %. Mismo caso que Chaitén MODIS del 19-nov 02:30 (1,07 MW), que Nicolás juzgó el 2026-11-21:
+alerta marginal de MIROVA no reproducible, sin revertir ni cambiar el detector.
 
 ## Recomendación
 

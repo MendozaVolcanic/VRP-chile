@@ -298,7 +298,7 @@ jobs:
 
       # S70-0 T2: detectar NASA_AUTH_UNREACHABLE en pipeline.log para etiquetar
       # el run como [NASA_DOWN]. NO cambia exit code — el badge sigue en rojo
-      # cuando NASA cae (política conservadora Nicolás S70-0). El marker en
+      # cuando NASA cae (política conservadora, decisión de Nicolás en S70-0). El marker en
       # ::warning:: y GITHUB_STEP_SUMMARY lo lee nrt-retry.yml para decidir
       # si retriggerea el cron 30 min después.
       - name: Detect NASA_AUTH_UNREACHABLE (tag run as NASA_DOWN)

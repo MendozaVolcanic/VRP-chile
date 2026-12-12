@@ -1,3 +1,4 @@
+> **Nota S219 (2026-12-11):** este documento se editó en S219 sólo para quitar citas de mensajes de trabajo. El tag del sello, si lo tiene, y la historia de git (`git show f6d20ba05:experiments/_s150_ab_d22/PREREGISTRO.md`) conservan el texto original, que manda si difieren.
 # Pre-registro S150: la conectiva max sin la compuerta D22 (abril a agosto de 2026)
 
 > ⚠️ **S151 (loop, tarea 1.3): NO se rehace como A/B en GitHub; la pregunta queda para la sonda de tres
@@ -21,8 +22,8 @@
 > offline la decisión con y sin la compuerta, sobre las pérdidas y sobre una muestra de esos negativos. El
 > texto de abajo se conserva por historia.
 
-> **SIN APROBAR TODAVÍA EN SU FORMA FINAL**: Nicolás aprobó el 2026-10-09 hacer esta prueba ("sí a todo",
-> orden: primero este A/B, después la sonda de tres campos). Falta el verificador con contexto limpio; el
+> **SIN APROBAR TODAVÍA EN SU FORMA FINAL**: Nicolás aprobó el 2026-10-09 hacer esta prueba (orden:
+> primero este A/B, después la sonda de tres campos). Falta el verificador con contexto limpio; el
 > despacho va después de él. Escrito y commiteado antes de correr.
 
 ## 1. El fenómeno y la pregunta

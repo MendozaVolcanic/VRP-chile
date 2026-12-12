@@ -28,7 +28,7 @@ Sesión orquestadora: «Auditoría S174 de VRP Chile (post S160)», worktree `.c
 | #958 | «MIROVA confirmó» por pasada ±120 s con D-9 en las tres vistas; 856 de 2.738 pierden la marca (sesión `local_4127542e`) | verde |
 | #959 | vigilancia de la guardia MODIS por volcán y `sin_grilla`/`sin_mxd03` como K con aviso; M2, M6, M2c atrapadas (sesión `local_9066b242`) | verde |
 
-## Respuesta de Nicolás medida
+## Truncado del VRP, medido
 
 El truncado del VRP es del OCR, no de la tabla: en `latest_consolidado.csv` 141 de 142 alertas MODIS traen decimales;
 en el OCR las 48 MODIS y las 95 VIIRS 750 son enteras. La protegida «perdida» Chillán MODIS 2026-10-30 07:15 (1,0 MW)

@@ -49,7 +49,7 @@
 
 ## 3-bis. Lo que las TRES auditorías de cierre corrigieron
 
-Nicolás pidió revisar todo hacia atrás. Tres auditorías adversariales
+Se revisó todo hacia atrás. Tres auditorías adversariales
 independientes encontraron esto (verificado por mí antes de aceptarlo):
 
 | hallazgo | impacto |
@@ -140,7 +140,7 @@ La detección se auditó así en S114; la magnitud jamás. Es mi principal sospe
 
 ## 8. PENDIENTE para S125 — en orden
 
-### 8.1 Regenerar las figuras de Chillán (TAREA EXPLÍCITA DE NICOLÁS)
+### 8.1 Regenerar las figuras de Chillán
 
 Con los datos v2 ya reprocesados **y** las mejoras de visualización aprendidas:
 

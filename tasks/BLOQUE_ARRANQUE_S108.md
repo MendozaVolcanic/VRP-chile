@@ -39,7 +39,7 @@ python experiments/_s107_modis_localmag/audit_localmag_ab.py --staging experimen
 - OJO P1.6: el circuit-breaker A64 NO cubre CMR search → algún job puede colgar 50min →
   rerun serial (`gh run rerun --job <id>`) los truncados antes del audit.
 - **Si V-B (footprint) pasa los 3 criterios** → flip operacional (A45: tag + **OK explícito
-  Nicolás** + es DASHBOARD-VISIBLE, él revisa ahí) → reproc 11 + activar espejo ancla MODIS
+  Nicolás** + es DASHBOARD-VISIBLE, la revisión se hace ahí) → reproc 11 + activar espejo ancla MODIS
   (`enable_honest_anchor_modis`) → **eso cura §1/D12** → frontend 3 vistas.
 
 ## §2 — Aterrizar §3 V750 (A/B ya completó: run 27468739388)
@@ -55,8 +55,8 @@ perfil con ambos flags ON, A47) → `per_sensor_metrics.py` antes/después → f
 ## 🔑 Reglas vivas para S108
 - **A45**: el FLIP operacional (§2 o §3) toca NRT → tag + **OK explícito Nicolás** antes. La
   implementación flag-OFF ya está; falta SOLO el flip, que SÍ cambia el dashboard.
-- **Nicolás revisa en el DASHBOARD, no en el código** (feedback S107): yo manejo lo técnico
-  (TDD/verificación/merge flag-OFF); él opina cuando hay algo visible. Traerle resultados
+- **Criterio indicado por Nicolás (S107): la revisión se hace en el DASHBOARD, no en el código**: yo manejo lo técnico
+  (TDD/verificación/merge flag-OFF); a Nicolás se le lleva lo visible. Traerle resultados
   dashboard-relevantes, no diffs.
 - **A64**: todo reproc → coverage gate (success≠completo). **A48**: los inflados estaban en
   vols distintos a los del design (verificar con datos, no con el framing). **A61** recall espacial.
@@ -75,6 +75,6 @@ disparó el A/B §2 (run 27480234385, 6 vols × 3 brazos). PRIORIDAD §1: aterri
 criterios A66 C1/C2/C3 → si V-B pasa, flip operacional + reproc D12, A45 con OK explícito).
 §2: aterrizar el A/B V750 (run 27468739388 ya completó: coverage gate → audit pareado → flip
 enable_honest_anchor_viirs750 + promoción). RECORDÁ: A45 (el flip toca NRT → tag + OK Nicolás),
-Nicolás revisa en el DASHBOARD no en código, A64 coverage gate, A48, A61, explicame como geólogo.
+revisión en el DASHBOARD no en código, A64 coverage gate, A48, A61, explicame como geólogo.
 🔐 .netrc local Earthdata inválido (MODIS/reproc solo en Actions).
 ```

@@ -91,7 +91,7 @@ CONS volcanes: `Llaima, Tupungatito, Nevados de Chillan, Copahue, PlanchonPetero
 Re-validación regla A11. De 520 filas OCR:
 
 - **176 (34%) overlap** con CONS por clave (timestamp, vol_normalizado, sensor_normalizado VIIRS→VIIRS750).
-- **344 (66%) son únicos al OCR** y NO existen en CONS. **Esto es coverage adicional MIROVA que solo entra por canal OCR** (MIROVA publica la imagen por vol pero no la incluye en latest.php — patrón observado por Nicolás).
+- **344 (66%) son únicos al OCR** y NO existen en CONS. **Esto es coverage adicional MIROVA que solo entra por canal OCR** (MIROVA publica la imagen por vol pero no la incluye en latest.php, patrón ya observado).
 
 Distribución por vol del incremento exclusivo OCR: Lascar +117, Lastarria +55, PCC +49, Isluga +47, PP +31, Tupungatito +21, Chaiten +11, Villarrica +7, Copahue +3, Llaima +2, NdC +1. **Total +344 ALERTAs MIROVA sobre las 763 del CONS = +45% universo**.
 
@@ -108,7 +108,7 @@ Distribución por vol del incremento exclusivo OCR: Lascar +117, Lastarria +55, 
 5. **[Importante]** Decidir política sobre `FALSO_POSITIVO` (363 filas): MIROVA SÍ las publicó (vrp>0) pero el scraper las marcó como out-of-radius. Para vols con anomalía lacolito real (PCC), conviene tratarlas como **detecciones MIROVA lejanas** y compararlas contra nuestro path `far`, no descartarlas.
 6. **[Importante]** Unificar el set de `Clasificacion Mirova` antes de cualquier filter cross-CSV: mapear OCR `Medio → Moderado` o agregar `Medio` al set válido nuestro.
 
-### Bugs a sugerirle a Nicolás para Mirova-v1 (opcional, ROI moderado)
+### Bugs para Mirova-v1 (opcional, ROI moderado)
 
 7. **[F-B2]** En `ocr_utils.py` (~37 KB), el extractor calcula la distancia (la deja en `Nota_Validacion`) pero no la persiste en la columna `Distancia_km`. Fix de 1 línea cuando se construye el dict OCR row. **ROI alto, esfuerzo mínimo**.
 8. **[F-B4]** Backfill o normalizar `Peteroa → PlanchonPeteroa` en CONS histórico (script de migración una sola vez). **Cosmético si se maneja con alias local, pero limpiar el snapshot es mejor higiene**.
@@ -116,7 +116,7 @@ Distribución por vol del incremento exclusivo OCR: Lascar +117, Lastarria +55, 
 
 ---
 
-## Conclusión accionable para Nicolás
+## Conclusión accionable
 
 El scraper Mirova-v1 es **confiable como ground truth**. La captura latest.php es completa, los workflows están sanos, no hay gaps de cron, no hay encoding bugs y la lógica del parser es directa. **Cero issues bloqueantes en el scraper en sí**.
 

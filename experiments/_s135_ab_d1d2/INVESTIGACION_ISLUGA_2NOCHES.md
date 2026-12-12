@@ -1,8 +1,8 @@
 # Las dos noches que pierde el brazo fiel — Isluga, 30-jun y 1-jul
 
-> Primera investigación bajo el criterio de Nicolás (2026-09-07): *«no debemos perder nada que
-> MIROVA esté entregando, ser lo más fiel posible y entender por qué sucede y arreglar cuando
-> diferimos»*. Datos parciales del A/B (chunk 1, Isluga completo; los otros cinco volcanes
+> Primera investigación bajo el criterio indicado por Nicolás el 2026-09-07: no perder nada que
+> MIROVA entregue, ser lo más fiel posible, entender por qué difieren y arreglarlo
+> cuando difieren. Datos parciales del A/B (chunk 1, Isluga completo; los otros cinco volcanes
 > todavía corriendo). Todo sale de los artefactos del run 34173711390 y del cargador canónico.
 
 ## Qué publicó MIROVA esas noches

@@ -93,7 +93,7 @@ def test_g1b_libro_md_coincide_con_lo_committeado(generador):
 
 
 def test_g1c_libro_es_lf_puro():
-    """Los dos archivos generados no tienen CRLF (regla de determinismo del pedido S146).
+    """Los dos archivos generados no tienen CRLF (regla de determinismo del encargo S146).
 
     (1) Si un editor de Windows reescribiera el archivo con CRLF, este test lo detecta contando
     bytes `\\r`. (2) Si el generador dejara de forzar `newline="\\n"` al escribir, el archivo

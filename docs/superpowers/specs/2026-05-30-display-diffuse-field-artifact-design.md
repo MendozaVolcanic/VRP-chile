@@ -7,7 +7,7 @@
 
 El dashboard de PuyehueCordonCaulle muestra picos de magnitud como **337.7 MW**
 (record 2026-05-05 07:30 MODIS_AQUA) cuando MIROVA reporta el mismo evento a
-**0.3 MW** (foco VIIRS375). Nicolás (operador) lo señaló como engañoso: 337 MW es
+**0.3 MW** (foco VIIRS375). El valor es engañoso: 337 MW es
 energía de erupción efusiva, no de un lacolito difuso de señal baja.
 
 **Diagnóstico (record 05-05):** `t_bg_k=242.9` (−30 °C), `t_max_k=274.98` (+1.8 °C),

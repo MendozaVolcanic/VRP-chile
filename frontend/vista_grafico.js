@@ -1,7 +1,7 @@
 // FICHA (Resolución CPLT N°372): módulo de presentación del tablero de VRP Chile. No detecta, no clasifica ni cambia
 // ningún valor publicado: sólo decide cuál de los gráficos ya dibujados se ve y dónde.
 //
-// POR QUÉ (pedido de Nicolás, 2026-11-29, S205: gráficos con menos información a la vez). La página del
+// POR QUÉ (tarea del 2026-11-29, S205: gráficos con menos información a la vez). La página del
 // volcán mostraba la misma serie dos veces: arriba «Evolución, como MIROVA» (mes y año lado a lado, dos párrafos de
 // explicación y una leyenda de unos 10 ítems) y debajo el gráfico del período con sus pestañas. El turno lee una cosa
 // a la vez. Este módulo deja los dos en UN panel con un selector de ventana: corto (2 meses en «Combinado», 1 mes por

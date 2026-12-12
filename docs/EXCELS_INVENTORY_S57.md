@@ -1,6 +1,6 @@
 # Inventario Excels/CSVs/XLSX del proyecto VRP Chile
 
-> Creado S57 (2026-05-17) tras Nicolás señalar que olvidé archivos Excel/CSVs.
+> Creado S57 (2026-05-17) tras notar que se habían olvidado archivos Excel/CSVs.
 > Búsqueda exhaustiva en `VRP Chile/` y subdirectorios.
 >
 > **Hallazgo principal**: NO existen archivos `.xlsx` ni `.xls` en el repo (0 encontrados).

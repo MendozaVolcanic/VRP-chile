@@ -1,6 +1,6 @@
 # Auditoría de papers: ¿MIROVA NRT es por-sensor uniforme o por-volcán/régimen? (S99)
 
-Pregunta de Nicolás (A62): ¿MIROVA conmuta de método por volcán/régimen (lava lake
+Pregunta (A62): ¿MIROVA conmuta de método por volcán/régimen (lava lake
 Eq.16, crater lake Eq.25), o es UN algoritmo por SENSOR uniforme entre volcanes?
 Citas VERBATIM de los papers locales (`documentacion/`). Veredicto: **uniforme por
 sensor**; los métodos lava/crater lake son productos manuales de segundo nivel, NO el

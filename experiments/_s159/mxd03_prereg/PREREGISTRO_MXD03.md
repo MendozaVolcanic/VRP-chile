@@ -1,10 +1,11 @@
+> **Nota S219 (2026-12-11):** este documento se editó en S219 sólo para quitar citas de mensajes de trabajo. El tag del sello, si lo tiene, y la historia de git (`git show f6d20ba05:experiments/_s159/mxd03_prereg/PREREGISTRO_MXD03.md`) conservan el texto original, que manda si difieren.
 # Pre-registro S159 (tarea 1.30, decisión D-19): geolocalización MODIS desde MxD03, sobre K
 
 ## SELLO (2026-10-24, decisión D-48 de Nicolás)
 
-**Texto del sello.** Nicolás, 2026-10-24, sobre las 14 decisiones del §9 del programa
-`docs/superpowers/specs/2026-10-24-programa-replica-por-sensor.md`: «sobre las decisiones mías haz lo que tú
-recomiendes». La recomendación 9 de ese programa era «MxD03: sellar el pre-registro v2 y correrlo; adoptarla dentro del
+**Texto del sello.** Decisión de Nicolás del 2026-10-24 sobre las 14 decisiones del §9 del programa
+`docs/superpowers/specs/2026-10-24-programa-replica-por-sensor.md`: se adoptan las recomendaciones
+de la sesión. La recomendación 9 de ese programa era «MxD03: sellar el pre-registro v2 y correrlo; adoptarla dentro del
 paquete MODIS salvo que se atrase más de un mes». Registrada por la coordinadora S162 como D-48 en
 `tasks/LOOP_OBJETIVOS.md` (`loop/activo`, `c8423ce9a`). Anotado por la sesión hija de MODIS (loop `tasks/LOOP_MODIS.md`)
 el 2026-10-24, 15:23 UTC (hora del servidor de GitHub, A86).
@@ -533,7 +534,7 @@ después de `fetch`). Además mete el ruido entre CPU (S152) en la comparación,
 
 | resultado | qué se hace |
 |---|---|
-| P1 sin pérdida, P2 ≤ 35° GANA o EMPATE, la vara VIIRS no detiene, controles en verde | **CUMPLE SIN DAÑO**. Se abre el ciclo de adopción **si Nicolás lo pide por fidelidad literal**: tag defensivo, flag `enable_modis_geo_mxd03` con TDD y reproducción de X, su «sí» (A45), FICHA SDA, D34 con marcas A113, marca visible de la fecha en las tres vistas (el marcador MODIS se corre 2 a 5 km) y aviso a OVDAS |
+| P1 sin pérdida, P2 ≤ 35° GANA o EMPATE, la vara VIIRS no detiene, controles en verde | **CUMPLE SIN DAÑO**. Se abre el ciclo de adopción **si Nicolás lo decide por fidelidad literal**: tag defensivo, flag `enable_modis_geo_mxd03` con TDD y reproducción de X, su «sí» (A45), FICHA SDA, D34 con marcas A113, marca visible de la fecha en las tres vistas (el marcador MODIS se corre 2 a 5 km) y aviso a OVDAS |
 | P1 VETADO o P2 ≤ 35° PIERDE | **NO CUMPLE**: no se adopta. Cada pérdida con atribución (P5) y auditoría espacial A61 |
 | la vara VIIRS detiene | se busca primero el error en la vara o en el arnés |
 | P1b con alguna, o P2 sobre 35° con un saldo positivo que la primera línea marque | decide Nicolás con la lista |

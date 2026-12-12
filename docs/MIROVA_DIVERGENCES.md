@@ -128,7 +128,7 @@ similar a MIROVA".
 > «re-scrapear» pendiente de abajo quedó superado por `sync-mirova-csv.yml` (cron 1 h).
 > Esta sección se conserva como quedó escrita el 2026-04-29.
 
-**Hallazgo Nicolás 2026-04-29**: el CSV scrapeado de `latest.php` NO está al 100%.
+**Hallazgo 2026-04-29**: el CSV scrapeado de `latest.php` NO está al 100%.
 Cobertura estimada: **~70% para VIIRS** (375m y 750m).
 
 **Implicación**:
@@ -427,7 +427,7 @@ Subagente Explore revisó 5 papers MIROVA canónicos buscando tratamiento explí
 
 #### S71 revisión exhaustiva papers MIROVA — citas bibliográficas directas para D9 (2026-05-21)
 
-> Trigger: Nicolás reportó que la Fase 1 leyó solo notas Vault, no PDFs completos. Esta sub-sección documenta las citas exactas que validan el cap S71 y reformulan D9 con autoridad bibliográfica.
+> Trigger: se detectó que la Fase 1 leyó solo notas Vault, no PDFs completos. Esta sub-sección documenta las citas exactas que validan el cap S71 y reformulan D9 con autoridad bibliográfica.
 
 **Coppola 2016 SP 426.5 §247-249** (book chapter Geological Society of London):
 > *"the presence of clouds is not taken into account by the algorithm and all eight neighbouring pixels are used to compute the spatial average. This is a simple spatial filtering that does not take into account the type of surface imaged by each pixels (e.g. land, sea, clouds), just 'its variability with respect to the surroundings'."*
@@ -503,7 +503,7 @@ Status doc: vivo. Síntesis exhaustiva completa en `docs/PAPERS_MIROVA_SYNTHESIS
 
 Cuando un subagente reporte "papers NO resuelven X", verificar antes de aceptar:
 1. ¿Procesó PDFs completos o solo notas Vault síntesis (~100-200 líneas)?
-2. ¿Cubrió TODOS los papers que el usuario citó por URL?
+2. ¿Cubrió TODOS los papers citados por URL?
 3. ¿Buscó supplementary material?
 4. ¿Cubrió refs externas que los papers citan?
 
@@ -1538,8 +1538,8 @@ Cuando S62+S63 completen:
 > Texto conservado.
 
 > ⚠️ **S186, regla de posición vigente: «radiante», formalizada el 2026-11-15.** Nicolás la aprobó en respuesta
-> a la recomendación b.3 del bloque de arranque S186, en la sesión S186 (la coordinadora la transmitió a
-> esta sesión de documentos y la registra en su bitácora, `tasks/LOOP_OBJETIVOS.md` de `loop/activo`).
+> a la recomendación b.3 del bloque de arranque S186 (transmitida por la coordinadora a esta sesión de documentos, no
+> leída de primera mano; registro: `tasks/LOOP_OBJETIVOS.md` de `loop/activo`).
 > La regla: la posición del record de la vía es el centroide del cúmulo 8-conexo que contiene a la alertada de mayor
 > radiancia MIR, aunque haya otra alertada más débil en el cráter; `distance_class` sale de ese centroide y de
 > `inner_radius_km`, y de ahí si el tablero publica. La magnitud no depende de la regla: es la suma de todos los
@@ -2098,8 +2098,8 @@ en S124 (la otra, los pisos VRP, se corrigió en #523). Solo afecta a VIIRS
 > perfil, una línea. Sigue requiriendo A45 por tocar `pipeline/`.
 > Ver `docs/AUDIT_S125_PROFUNDA.md` §1 F3.
 
-**Y además mide la cosa equivocada.** El hallazgo salió de que Nicolás no
-reconocía como despejadas semanas que él sabe que fueron de temporal (A62: la
+**Y además mide la cosa equivocada.** El hallazgo salió de semanas marcadas como
+despejadas que fueron de temporal (A62: la
 insistencia del experto es señal). Físicamente:
 
 - Un umbral único a 260 K (−13 °C) detecta nube **alta y fría** — cirros, topes
@@ -2284,7 +2284,7 @@ Evidencia: `docs/S126_CLOUDMASK_RESULTADO.md` (veredicto) y
 
 ## D15 — `Distancia_km` de MIROVA está CUANTIZADO a celdas de su grilla — **HALLAZGO** S124
 
-**Origen.** Pedido de Nicolás: aclarar desde qué punto miden las distancias
+**Origen.** Encargo: aclarar desde qué punto miden las distancias
 de MIROVA. Yo había **asumido** que medían desde la coordenada GVP.
 Auditar en vez de asumir dio algo mejor que la respuesta buscada.
 
@@ -2327,14 +2327,14 @@ Control: con celdas arbitrarias el ajuste cae (VIIRS375 a 0,5 km → 89 %; a
 
 **Aplicación inmediata.** El mapa de NdC (`experiments/_s124_ndc_focus/`) dibuja
 la celda **como regla de escala en una esquina, NO anclada al cráter**. La
-primera versión la dibujó centrada en el cráter, y estaba mal (corrección de Nicolás):
+primera versión la dibujó centrada en el cráter, y estaba mal:
 eso da a entender que la grilla de MIROVA está alineada con el cráter activo, y
 **no lo sabemos**. Del dato se deduce el TAMAÑO de la celda; su POSICIÓN queda
 indeterminada. Anclarla al cráter era volver a inventar precisión, solo que de
 otra forma.
 
 **RESUELTO en la misma sesión — los GeoTIFF del archivo TIENEN la grilla.**
-A propuesta de Nicolás se exploraron los TIF/KMZ no explotados, y ahí estaba la respuesta:
+Se exploraron los TIF/KMZ no explotados, y ahí estaba la respuesta:
 los TIF de `../mirova-tif-archive` están georreferenciados (EPSG:4326). De
 `20260520_044801_VIIRS375.tif` (NdC):
 
@@ -3877,7 +3877,7 @@ el efecto no se ha medido.
   v1.62; fondo no estimable, S192) rigen hacia adelante. La historia publicada de los 11 Tier A no se reprocesó: 23
   records de la vía cumplen hoy la condición de cráter sin evaluar y siguen sin `motivo_vacio` (se ven «sin anomalía»),
   y 13 tienen fondo 0 sin el contador `alertados_sin_fondo` (8 publicados en la cumbre con la radiancia entera como
-  exceso). Ninguno es protegida. Reprocesar toca la historia publicada: sólo si Nicolás lo pide. Fuente:
+  exceso). Ninguno es protegida. Reprocesar toca la historia publicada: sólo si Nicolás lo decide. Fuente:
   `D:\codex-vrp\_salida\ronda3\f3_r3_verificacion\VEREDICTO.md` (R3F3-104) y
   `D:\codex-vrp\_salida\ronda3\cierre2_verificacion\VEREDICTO.md` (C2-V201), fuera del repo.
 - **Escena sin ángulo de observación (S199; auditoría Codex ronda 2, F8-107 y F3-102, y ronda 3, R3F3-102, verificadas;

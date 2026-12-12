@@ -12,7 +12,7 @@ frontend/experimental/beyond-mirova.html) se quedan, para no romper ninguna pág
 lee de los archivos del propio sitio (html y js), así que una página nueva que lea un experimento lo conserva sola.
 Las carpetas sin guion bajo (mirova_equivalent, mirova, experimental_v2, cobertura, ...) no se tocan.
 
-Imprime el tamaño del sitio antes y después, para volver a medir (Nicolás pidió medir otra vez en 3 meses).
+Imprime el tamaño del sitio antes y después, para volver a medir (se vuelve a medir en 3 meses).
 
 Uso: python scripts/podar_sitio_pages.py _site [--medir]   (--medir: no borra, sólo informa)
 Salida: 0 bien; 2 sin data/; 3 sin páginas o con una carpeta nombrada que falta (el deploy no publica).

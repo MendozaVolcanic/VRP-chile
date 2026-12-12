@@ -100,4 +100,4 @@ a 7.57 km de mirova_center). Es decir: nuestro vent_lat ES el lacolito que MIROV
 **Mitigaciones ya existentes (display-only, no tocan pipeline):** la TARJETA usa `pc.vrp_mw`
 (máx 342, no la suma); el toggle "Núcleo F5'" recomputa magnitud desde el núcleo 0.75 km; el filtro
 "campo difuso (fondo frío)" oculta el subconjunto cirrus. Pero el **popup del mapa** sigue mostrando
-la suma cruda (`vrp_mw`/`vrp_mir_mw`) — ese es el ">1000 MW" que vio Nicolás.
+la suma cruda (`vrp_mw`/`vrp_mir_mw`) — ese es el ">1000 MW" observado.

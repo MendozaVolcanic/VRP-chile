@@ -1,6 +1,6 @@
 # Diseño: sensibilidad por zona en el perfil experimental (S147)
 
-> **Qué es este documento.** El diseño del paso 2 que pidió Nicolás: cómo bajar el umbral de
+> **Qué es este documento.** El diseño del paso 2: cómo bajar el umbral de
 > detección donde sabemos que puede haber procesos volcánicos, sin inundarnos de calor no
 > volcánico en los kilómetros de alrededor.
 >

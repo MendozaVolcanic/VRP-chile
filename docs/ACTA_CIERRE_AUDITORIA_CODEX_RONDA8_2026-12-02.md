@@ -1,6 +1,6 @@
 # Acta de cierre de la auditoría externa con Codex, ronda 8
 
-Aprobada por Nicolás Mendoza el 2026-12-02, en el chat de la sesión S209 («Sí, apruébalas»). Escrita por S209 el
+Aprobada por Nicolás Mendoza el 2026-12-02. Escrita por S209 el
 2026-12-02 a partir del cierre informado de Codex y de su verificador Claude de contexto limpio; las decisiones de la
 tabla «Acta», que eran propuestas, quedan aprobadas con ella. La ronda 8 queda terminada. La decisión 3 (política
 R8FU-103) sigue abierta: el acta la deja para decidir aparte. [2026-12-08, S215: decidida el 2026-12-03, «Conservadora», y hecha en #1185]

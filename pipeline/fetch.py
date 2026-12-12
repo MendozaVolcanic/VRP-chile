@@ -648,6 +648,35 @@ def _quitar_pasadas_existentes(platform: str, granules: list) -> list:
     return quedan
 
 
+# S220 (barrido semanal de records NRT a Standard, aprobado por Nicolás el 2026-12-11): las únicas pasadas que se bajan,
+# como pares (plataforma, «AAAA-MM-DD HH:MM»), y sólo su archivo Standard. POR QUÉ: el NRT vuelve a una fecha durante 8
+# días; si el Standard llega después, el record queda provisorio para siempre, porque store.py sólo lo cambia cuando
+# una corrida vuelve a procesar la pasada. El barrido (.github/workflows/barrido-nrt-standard.yml) vuelve SÓLO a esas
+# pasadas: una que ya es Standard, una de otra fecha o el NRT de la misma pasada no se bajan, así que no se procesan ni
+# se reescriben. Un gránulo cuyo minuto no se lee no se baja (al revés que en _PASADAS_EXISTENTES: aquí la duda es si
+# es otra pasada). None (NRT, reprocesos, barrido de huecos): no se filtra. Lo configura scripts/run_pipeline.py con
+# --solo-nrt-a-standard. Prueba: tests/test_barrido_nrt_standard_s220.py.
+_PASADAS_OBJETIVO: set | None = None
+
+
+def configurar_pasadas_objetivo(claves) -> None:
+    """Fija las únicas pasadas (plataforma, minuto) cuyo Standard se baja; None apaga el filtro."""
+    global _PASADAS_OBJETIVO
+    _PASADAS_OBJETIVO = set(claves) if claves is not None else None
+
+
+def _quedar_pasadas_objetivo(platform: str, granules: list) -> list:
+    """Deja sólo los gránulos Standard de las pasadas objetivo."""
+    if _PASADAS_OBJETIVO is None:
+        return granules
+    quedan = [g for g in granules
+              if (platform, _minuto_granulo(g)) in _PASADAS_OBJETIVO
+              and product_version_from_granule(_nombre_archivo(g) or "") == "standard"]
+    print(f"  {platform}: {len(quedan)} de {len(granules)} gránulos son el Standard de una pasada NRT pendiente "
+          f"(sólo NRT a Standard)")
+    return quedan
+
+
 # S211: nombres de archivo L1B que ya dejaron su record en el volcán. POR QUÉ: el NRT vuelve cada hora a los 7 días
 # anteriores para recoger pasadas atrasadas y cambiar el provisorio por el definitivo, y de paso bajaba otra vez, archivo
 # por archivo, todo lo ya procesado; store.py lo descarta por repetido (sin `overwrite` sólo cambia un record cuando llega
@@ -2031,6 +2060,11 @@ def fetch_for_volcano(volcano: dict, date: datetime,
             # S198 (F6-114): en el barrido de huecos, sólo las pasadas sin record (ver _PASADAS_EXISTENTES).
             if _PASADAS_EXISTENTES is not None:
                 l1b_granules = _quitar_pasadas_existentes(platform, l1b_granules)
+                if not l1b_granules:
+                    continue
+            # S220: en el barrido de NRT a Standard, sólo el Standard de las pasadas pendientes (ver _PASADAS_OBJETIVO).
+            if _PASADAS_OBJETIVO is not None:
+                l1b_granules = _quedar_pasadas_objetivo(platform, l1b_granules)
                 if not l1b_granules:
                     continue
             # S211: en el NRT, los archivos que ya dejaron record (ver _ARCHIVOS_VISTOS).

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ============================================================================
 # Orquestador nocturno S124 — encadena los reprocesos del plan y deja los
-# analisis YA CALCULADOS para cuando Nicolas despierte.
+# analisis YA CALCULADOS para la manana siguiente.
 #
 # POR QUE existe: el grupo de concurrencia `reproc-chunked` admite 1 corriendo
 # + 1 pendiente; despachar un tercero EXPULSA al pendiente (paso 2 veces en

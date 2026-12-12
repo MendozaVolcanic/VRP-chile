@@ -12,7 +12,7 @@ cd "C:/Users/nmend/OneDrive/Escritorio/claude/Volcanologia/VRP Chile"
 git fetch origin --prune && git pull --ff-only
 ```
 
-## §1 — MISIÓN S119: auditoría integral (pedida explícitamente por Nicolás)
+## §1 — MISIÓN S119: auditoría integral
 
 **Plan detallado completo (ejecutar tarea por tarea):**
 [`docs/superpowers/plans/2026-06-28-s119-auditoria-integral.md`](../docs/superpowers/plans/2026-06-28-s119-auditoria-integral.md)

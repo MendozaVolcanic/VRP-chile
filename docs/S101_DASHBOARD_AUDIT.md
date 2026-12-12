@@ -1,7 +1,7 @@
 # S101 — Auditoría del dashboard (3 vistas) + comparación por sensor
 
-**Fecha**: 2026-06-05 · Pedido Nicolás (incongruencias + por qué el Diario no se parece
-a MIROVA). Fuente de números: `experiments/_s99_audit/modis_diffuse/compare_by_sensor_magnitude.py`
+**Fecha**: 2026-06-05 · Objetivo: incongruencias + por qué el Diario no se parece
+a MIROVA. Fuente de números: `experiments/_s99_audit/modis_diffuse/compare_by_sensor_magnitude.py`
 + inspección live de las 3 vistas (Chrome).
 
 ## INDEX (vista principal) — COHERENTE ✓

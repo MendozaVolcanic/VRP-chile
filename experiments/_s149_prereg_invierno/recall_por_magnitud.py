@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""S149. Recall por tramo de la magnitud que MIROVA publico. Pregunta de Nicolas: MIROVA publica bajo
+"""S149. Recall por tramo de la magnitud que MIROVA publico. Pregunta: MIROVA publica bajo
 0,5 MW muchas veces; el criterio de "ninguna perdida de 0,5 MW o mas" protege poco. Que pasa con las
 alertas debiles? Por tramo: cuantas alertas de MIROVA hay, cuantas publica el control y cuantas el brazo.
 Uso: python recall_por_magnitud.py tabla.json [tabla2.json ...]"""

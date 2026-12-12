@@ -121,7 +121,7 @@ def evaluar_criterio(filas, regimen=None):
     cand = [f for f in buenas if f["clase"] == "candidato"]
     ctl = [f for f in buenas if f["clase"] == "control"]
     out = {"n_candidatos": len(cand), "n_controles": len(ctl)}
-    # P3 (S141, pregunta de Nicolás): la muestra se eligió con records de 2025 procesados con el
+    # P3 (S141): la muestra se eligió con records de 2025 procesados con el
     # código del backfill; el probe reprocesa con el de hoy. Se cuenta cuántos candidatos siguen
     # publicando un solo píxel hoy, para no atribuir al código actual una pérdida que ya no ocurre.
     out["candidatos_hoy_pc_n_1"] = sum(1 for f in cand if (f.get("hoy") or {}).get("pc_n") == 1)

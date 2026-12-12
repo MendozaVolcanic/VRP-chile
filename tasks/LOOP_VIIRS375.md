@@ -300,7 +300,7 @@ Esperando de otros: cobertura contra la referencia de MIROVA (instrumento, `eval
 
 ### 2026-10-24 (vuelta 4): sello por D-48 y commits de disparo
 - La coordinadora adelanta el lote (V750-B no sale antes del 2026-11-03) y sella B y C con **D-48** (Nicolás,
-  2026-10-24: «sobre las decisiones mías haz lo que tú recomiendes»; verificado en su `tasks/LOOP_OBJETIVOS.md`), sobre
+  2026-10-24: delegó sus decisiones pendientes en las recomendaciones; verificado en su `tasks/LOOP_OBJETIVOS.md`), sobre
   la recomendación de 709 pasadas; revocable por Nicolás. Anotado en los dos pre-registros: commit `19d7f5e98`, tag
   `s162-v375-bc-sello`.
 - **Hallazgo antes de disparar**: el `pipeline/` de `loop/activo` (mi rama) difiere del de 533398f8f (el código que
@@ -452,7 +452,7 @@ Esperando de otros: cobertura contra la referencia de MIROVA (instrumento, `eval
   entregas. Para retomar: `/loop` con el mismo prompt cuando la coordinadora avise PD1 o PD3.
 - Limpieza pendiente (no destructiva hasta que Nicolás o la coordinadora lo digan): artefactos falsos del verificador v3
   en `C:/vrp-trabajo/temporales/s162_v375/verif_v3/` (1,8 GB).
-- Limpieza hecha (pedido de Nicolás «continúa con lo que recomiendes», 2026-10-24): borrados los artefactos falsos del
+- Limpieza hecha (encargo del 2026-10-24: seguir con lo recomendado): borrados los artefactos falsos del
   verificador v3 (12 casos fabricados, 1,9 GB; regenerables con `b2/verificador_v3/fabricar.py`). Los runs reales siguen en
   `C:/vrp-trabajo/temporales/s162_v375/` (240 MB). Rótulo de neg_pub de la sección 3 del evaluador: dice censo o muestra
   según los pesos (verificador del resultado de B2, H1); lo publicado sólo cambia en esa línea.

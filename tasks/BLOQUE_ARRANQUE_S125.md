@@ -24,7 +24,7 @@ magnitud que reportamos.
 TAREA 0 — AUDITORÍA PROFUNDA DE TODO LO CONSTRUIDO (antes que nada)
 ═══════════════════════════════════════════════════════════════════════════
 
-Nicolás pidió revisar sistemáticamente TODO lo hecho estos meses, buscando
+Encargo: revisar sistemáticamente TODO lo hecho estos meses, buscando
 errores arrastrados. El terreno: 71 reglas A, 32 auditorías previas, 8
 divergencias catalogadas, 114 archivos de test, 102 experimentos, 39 perfiles.
 
@@ -58,7 +58,7 @@ DESPUÉS de la auditoría, en este orden
 
   1. Regenerar las figuras de Nevados de Chillán (serie + mapa) con los datos
      v2 y las mejoras anotadas, y correrles el audit adversarial (T7) antes de
-     darlas por buenas. Pedido explícito de Nicolás.
+     darlas por buenas.
   2. Rehacer el veredicto F70 con PCC incluido y con scripts que persistan cada
      número (varios del veredicto S124 eran ad-hoc y hubo que retirarlos).
   3. Decidir con Nicolás si el brazo D vale las ~9 h de CI, sabiendo que su
@@ -67,7 +67,7 @@ DESPUÉS de la auditoría, en este orden
      nunca se hizo, y ahí vive el factor 2.
 
 ═══════════════════════════════════════════════════════════════════════════
-REGLAS DE ESTA ETAPA (pedidas por Nicolás)
+REGLAS DE ESTA ETAPA
 ═══════════════════════════════════════════════════════════════════════════
 
   · Todo debe estar probado. Si una afirmación no tiene script reproducible

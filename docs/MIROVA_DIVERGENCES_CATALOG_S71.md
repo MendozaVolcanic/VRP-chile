@@ -1,6 +1,6 @@
 # Catálogo sistemático de divergencias VRP Chile vs MIROVA — S71 (2026-05-21)
 
-> Trigger: Nicolás señaló que la revisión exhaustiva debe iluminar **TODOS los posibles problemas del pipeline**, no solo cloud handling. Este doc consolida en una matriz: drifts conocidos D1-D9, hipótesis HT1.5-NEW, hipótesis históricas H_S*, y candidatos nuevos derivados de la revisión bibliográfica S71. Cada uno con status + autoridad bibliográfica + costo de verificación + prioridad.
+> Trigger: la revisión exhaustiva debe iluminar **TODOS los posibles problemas del pipeline**, no solo cloud handling. Este doc consolida en una matriz: drifts conocidos D1-D9, hipótesis HT1.5-NEW, hipótesis históricas H_S*, y candidatos nuevos derivados de la revisión bibliográfica S71. Cada uno con status + autoridad bibliográfica + costo de verificación + prioridad.
 >
 > **Metodología**: probar cada candidato con A/B aislado o audit barato → descartar los que no impactan → adoptar los que sí + documentar el "por qué" con cita literal del paper.
 

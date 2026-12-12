@@ -6,7 +6,7 @@ POR QUÉ. En VIIRS 375, K publica el núcleo de un cúmulo que ya recortó, con 
 con cerca de la mitad de la potencia que MIROVA le asigna (0,504 en la sombra, n 31, pasadas con alerta del 2026-11-03
 al 11-07), mientras MIROVA suma todos los píxeles que alerta. La vía corre el código publicado por MIROVA sobre su misma
 grilla de 375 m y da 0,993 en esas pasadas (en V375-C, «al milésimo», comentario S165 de pipeline/process_viirs.py).
-Nicolás pidió encender VIIRS con la vía y K de guardia (diseño del encendido de VIIRS del 2026-11-08, en la rama
+Encargo: encender VIIRS con la vía y K de guardia (diseño del encendido de VIIRS del 2026-11-08, en la rama
 loop/activo; regla experiments/_s176_v375e_adopcion/REGLA_REVERSION_V375E_BORRADOR.md, SIN SELLO al escribir esto; tag
 defensivo pre-s178-b1-b2). Este guard fija dos cosas que fallan en silencio:
   1. el flag de producción, leído desde pipeline.profile (A89): si una consolidación lo apagara, VIIRS 375 volvería a

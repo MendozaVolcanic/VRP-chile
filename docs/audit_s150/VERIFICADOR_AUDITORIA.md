@@ -49,13 +49,13 @@ publicó alertas de Chillán, Isluga, Lastarria, Llaima, Planchón Peteroa y Tup
 
 Lo que cambia:
 
-1. **El vencimiento SÍ llegó a Nicolás, por chat, antes de que ocurriera.** Búsqueda en las transcripciones
+1. **El vencimiento SÍ se avisó en las sesiones antes de que ocurriera.** Búsqueda en las transcripciones
    de otras sesiones (`search_session_transcripts`, consulta «token de Earthdata»): las sesiones «vrp 144»
    (09-19/20), «vrp 145» y «vrp 146» (09-20), «vrp 147» (09-21), «vrp 148» (09-21) y «vrp 149» (09-22)
    contienen tablas del tipo «Token de Earthdata: vence el 2026-10-03 07:18 UTC | renovarlo esta semana.
    Es credencial, lo haces tú». El fragmento no me deja distinguir con certeza texto mostrado al usuario de
-   salida de herramienta, pero el formato (tabla de pendientes con «lo haces tú») es de respuesta. La
-   sesión «Holita» (`congreso geologico 2026`, última actividad 2026-10-07 02:59) contiene «...y anotar la
+   salida de herramienta, pero el formato (tabla de pendientes con «lo haces tú») es de respuesta. Otra
+   sesión (última actividad 2026-10-07 02:59) contiene «...y anotar la
    nueva fecha de caducidad en el registro de credenciales. Si vas a hacer la medición manual pronto, el
    panel tiene que estar al día.», o sea que también hubo un aviso posterior al vencimiento; la fecha exacta
    de ese mensaje queda SIN VERIFICAR. «No le llegan a nadie» es demasiado fuerte para el token: le
@@ -119,7 +119,7 @@ sí vale arreglarlo.
 - ¿Se le avisó a Nicolás en esa misma sesión? **SIN VERIFICAR.** Busqué «EARTHDATA_CREDENTIAL_INVALID»,
   «token de Earthdata venció» y «S150_RESULTADO_MESES» en las transcripciones: cero resultados. El
   instrumento funciona (la consulta «MIROVA» devuelve 5 sesiones), así que el cero significa que esa sesión
-  no está indexada o está excluida de la búsqueda, no que no avisara. Sí hay otra sesión («Holita», A-1)
+  no está indexada o está excluida de la búsqueda, no que no avisara. Sí hay otra sesión (A-1)
   que le dijo que renovara.
 - **Punto sistémico: CONFIRMADO.** Hooks configurados en `C:/Users/nmend/.claude/settings.json` (leí sólo
   eventos y comandos): `SessionStart` corre `check_mapa_workspace.py` y `check_traspaso.py`;

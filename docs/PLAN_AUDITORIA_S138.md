@@ -1,6 +1,6 @@
 # Plan de auditoría S138: seis ejes en paralelo y un verificador limpio
 
-> Escrito al cierre de S137 (2026-09-13) por pedido de Nicolás: una auditoría pensada desde los desafíos
+> Escrito al cierre de S137 (2026-09-13): una auditoría pensada desde los desafíos
 > reales del proyecto, no desde una plantilla. Cada eje nace de un error concreto de las últimas
 > sesiones (S124 a S137). Marco: `../../GUIA_MAESTRA_AUDITORIAS.md` (preámbulo anti fabricación,
 > cobertura primero, verificador con contexto limpio, las dos preguntas del instrumento, línea base

@@ -300,7 +300,7 @@ negativo ni positivo. Ventana: 2026-01-10 a hoy; denominadores en la tabla.
 | S27 (2026-04-29) | D5 "calibración de magnitud lograda, 1,35×" | S125: hoy ~0,75×, sub-reporte (`MIROVA_DIVERGENCES.md:131-137`) | ~98 |
 | S27 | pisos VRP "Removidos" | S124: activos en `store.py` (MISSION:143) | ~97 |
 | S27 a S33 | adopción Driver B validada 2,52 a 1,66× | S33: `mirovaEqVrp` sin chequeo de inner; recall 74,2 a 55,6 % (`PROCESS_RULES_S33.md`) | ~6 |
-| S52, S81, S104 | RUTINA y FALSO_POSITIVO como juicios de MIROVA | corrección de Nicolás, tres veces (REAUDITORIA_S52, AUDIT_INTEGRAL_S81:68, AUDIT_S104:72-81) | recurrente |
+| S52, S81, S104 | RUTINA y FALSO_POSITIVO como juicios de MIROVA | corregido tres veces (REAUDITORIA_S52, AUDIT_INTEGRAL_S81:68, AUDIT_S104:72-81) | recurrente |
 | S62 | "~99 % del universo Tier A en ratio <=3× = clon literal logrado" con kernel-bg | A19 Tupungatito (S62), S108 corona MODIS | inmediato, pero el opt-in quedó |
 | S86 (2026-05-28) | 95,4 % de los FP son calor real (entra a MISSION) | S104, S126, S128 (H308) | no cerrado |
 | S104 | A69 resuelto por el rediseño Test 1 NTI | S125: `ENABLE_TEST1_NTI_INTEGRAL = False` (CLAUDE.md A69) | ~21 |

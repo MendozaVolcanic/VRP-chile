@@ -85,7 +85,7 @@ Retoma VRP Chile (cierre de S160, 2026-10-22 ~18:45 UTC). Antes de creerle a nad
 3. Comprueba contra GitHub: la rama s159-evaluador-d25 (debe estar en bcfdc7c76), #890 (borrador), Mirova-v1#26.
 
 Trabajo, en orden:
-- D-45 (Nicolás dijo sí a la opción ii; su respuesta textual está en la fila D-45): quinta adenda sellada en
+- D-45 (Nicolás aprobó la opción ii; su decisión está en la fila D-45): quinta adenda sellada en
   experiments/_s157_prereg_d25/. P2 se decide con la prueba de signos por bloque noche-volcán: valor-p exacto
   enumerado hasta 20 noches (si no, 10.000 sorteos con semilla fija), GANA o PIERDE con p de 5 % o menos, BLOQUEA si
   el neto va en contra sin llegar, SIN SUSTRATO con 4 noches o menos (D-44); decir que la calibración de D-42 deja de
@@ -94,7 +94,7 @@ Trabajo, en orden:
   limpio en el otro modelo; recién entonces tag de lectura y relectura de D25 con la referencia congelada por hash,
   la tabla de latest.php sola al lado y el estrato 203; y después el brazo del 17 al 19 (run 39756261926, aparte).
   Nunca leas el veredicto antes del tag. Base del diseño: experiments/_s159/instrumentos/verificador_d42/vuelta3/.
-- PEDIDO DE NICOLÁS: mapa interactivo (Artifact, Leaflet sobre imagen satelital, con zoom) de Tupungatito, Cordón
+- ENCARGO: mapa interactivo (Artifact, Leaflet sobre imagen satelital, con zoom) de Tupungatito, Cordón
   Caulle e Isluga con la geometría de MIROVA y la nuestra, nuestros cúmulos y los focos recurrentes, y la persistencia
   de cada foco mes a mes durante el año SEPARANDO noche y día (el MIR diurno se contamina con sol, A76). Revisar
   VE-01 y VE-02 en las imágenes de MIROVA. Base: experiments/_s160_espacial/ (leer primero verificador/INFORME.md y
@@ -110,7 +110,7 @@ rutas absolutas. Si la sesión no alcanza: commitea, anota en la bitácora qué 
 
 # (historia) Bloque de arranque S161 escrito a las ~07:30 UTC (cierre de la sesión nocturna S160, dueña única del loop, 2026-10-22 03:27 a 07:30 UTC)
 
-Escrito el 2026-10-22 ~07:30 UTC sobre `loop/activo`. Nicolás durmió toda la sesión: **no se tomó ninguna decisión
+Escrito el 2026-10-22 ~07:30 UTC sobre `loop/activo`. Sin decisiones de Nicolás en la sesión: **no se tomó ninguna decisión
 suya**; todo lo que la necesita quedó en la cola `tasks/LOOP_OBJETIVOS.md` §5 (D-35 a D-43) con recomendación. El
 estado se fijó **sin trabajo en curso**: ningún agente vivo (los de S159 entregaron todos; los míos también). Lo único
 que corre es el CI de #890 sobre `29831d7bc` (`pytest` pendiente al cerrar, run 39740189157). El bloque anterior
@@ -214,9 +214,9 @@ Trabajo, en orden (lo que necesite el sí de Nicolás, sólo si ya lo dio):
   del cambio; recién entonces tag de lectura y relectura de D25 con la referencia congelada por hash, informando
   también la tabla de latest.php sola. Nunca leas el veredicto antes del tag.
 - D-43 (auditoría S160) y D-39 a D-41 (Mirova-v1): aplicar sólo lo que Nicolás apruebe, cada uno con tag y prueba.
-- PEDIDO EXPLÍCITO DE NICOLÁS (2026-10-22, para esta sesión): «vuelve a mostrarme los mapas pero con la imagen
-  satelital por detrás en algún artefacto donde podamos hacer zoom, veamos qué tan persistentes son; puedes revisar
-  también datos durante el año, lo diurno parece ser no tan fiable, y revisamos si realmente son persistentes.»
+- ENCARGO (2026-10-22, para esta sesión): volver a mostrar los mapas con la imagen satelital
+  de fondo, en un artefacto con zoom, para ver qué tan persistentes son las detecciones; revisar también datos
+  durante el año y la fiabilidad de lo diurno.
   Base: experiments/_s160_espacial/ (leer primero verificador/INFORME.md y el README) y
   experiments/_s160_espacial_mapa/. Hacer: un Artifact con mapa interactivo (Leaflet sobre imagen satelital, con
   zoom) por volcán (Tupungatito, Cordón Caulle, Isluga): cráter, centro de la imagen de MIROVA, caja de cumbre y

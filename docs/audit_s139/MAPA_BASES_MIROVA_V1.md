@@ -34,7 +34,7 @@ cada etiqueta; acá está qué es cada archivo, desde cuándo sirve y qué se pe
    caliente** y `Max_Dist` al píxel **más lejano** (esquema OSF v2.5, verbatim en §4). En el archivo
    OSF de Chile el 83 % de las pasadas tiene más de un píxel y en el 41 % de ésas el más lejano no es
    el más caliente. La distancia de `latest.php` tiene la misma cuantización que `Max_Dist`
-   (SOSPECHA de que es esa columna). La memoria de Nicolás es correcta para la posición (píxel más
+   (SOSPECHA de que es esa columna). La convención que se venía usando es correcta para la posición (píxel más
    caliente) y probablemente incorrecta para la distancia (H204).
 6. **Desde cuándo sirve cada base** (§2): consolidado con tipos actuales desde 2026-01-16, cobertura
    nocturna 86 % en enero (10 volcanes), 95 % en febrero, 99 a 100 % desde marzo; Tupungatito desde

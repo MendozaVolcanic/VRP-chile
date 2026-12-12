@@ -18,8 +18,8 @@ sur del cráter** (PCC 7.57, PP 2.02; los otros 8 <0.55 km). Ese punto se usa co
 4. gates intra-radio (path_d, second_pass) — enmascaran fuera del radio del ancla.
 
 **Evidencia de que MIROVA reporta el cráter** (no el centro del grid): MIROVA reporta
-Tupungatito a dist consistente ~5.2 km ≈ offset cráter↔centro (4.86). Hipótesis Nicolás
-(autoridad): MIROVA mide la distancia desde el centro del recuadro TIF/KMZ y reporta el
+Tupungatito a dist consistente ~5.2 km ≈ offset cráter↔centro (4.86). Hipótesis
+(S97): MIROVA mide la distancia desde el centro del recuadro TIF/KMZ y reporta el
 cráter. Cross-volcán: el desplazamiento aparece SOLO en los de offset grande (Tupun/PCC/PP);
 los 8 chicos detectan bien en el cráter.
 

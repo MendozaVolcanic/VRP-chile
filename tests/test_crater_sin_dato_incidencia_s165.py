@@ -7,7 +7,7 @@ verificador de #920 encontró que tampoco dejaba rastro: `run_pipeline` sólo an
 archivo de geolocalización entero (S159), y el resumen seguía diciendo «Cobertura: completa». Medido en el censo
 MOD-D, serían 223 de 5.465 pasadas MODIS que desaparecerían sin aviso.
 
-Decisiones (Nicolás, chat de la sesión S165, 2026-10-27): se anota como incidencia nueva `crater_sin_dato` y NO
+Decisiones de Nicolás (S165, 2026-10-27): se anota como incidencia nueva `crater_sin_dato` y NO
 cuenta en modo estricto. El modo estricto existe para que un brazo de un A/B con pasadas de menos por un corte de
 NASA se repita (A108); este descarte sale de la geometría de la órbita y repetir el job no lo recupera. Contra un
 control sin el flag (el A/B que decida encenderlo) lo explica `evaluador_comun.CAUSA_SIN_DATO_CRATER`.

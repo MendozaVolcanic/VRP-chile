@@ -5,7 +5,7 @@ querer.
 POR QUÉ. En VIIRS 750, K publica cerca de la mitad de la potencia que MIROVA le asigna al volcán (0,510 en la
 retrospectiva de experiments/_s162_v750c/INFORME.md; 0,482 en la sombra, n 14, pasadas con alerta del 2026-11-03 al
 11-07), porque recorta el cúmulo y usa su propio fondo, mientras MIROVA suma todos los píxeles que alerta. La vía corre
-el código publicado por MIROVA sobre su misma grilla y da 0,999 en la retrospectiva y 1,000 en la sombra. Nicolás pidió
+el código publicado por MIROVA sobre su misma grilla y da 0,999 en la retrospectiva y 1,000 en la sombra. Se encargó
 encender VIIRS con la vía y K de guardia (diseño del encendido de VIIRS del 2026-11-08, decisión 7, en la rama
 loop/activo; regla experiments/_s176_v375e_adopcion/REGLA_REVERSION_V375E_BORRADOR.md, SIN SELLO al escribir esto; tag defensivo
 pre-s178-b1-b2). Este guard fija dos cosas que fallan en silencio:

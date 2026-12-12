@@ -59,7 +59,7 @@ el momento de la llamada y arranca en ~3 s.
   y el healthcheck con el dato del Tier A a menos de 3 h.
 - S150: el monitor del NRT ya cuenta las corridas `workflow_dispatch` (`scripts/nrt_monitor_decision.js`); antes
   solo miraba las `schedule` y no habría visto las del disparador externo.
-- La latencia "después" para la charla del congreso se mide con los scripts de la sesión del congreso
+- La latencia "después" se mide con scripts que hoy viven fuera del repo
   (`first_seen.py`, `pair.py`): conviene traerlos al repo antes de medir.
 
 ## 4. Qué pasa si falla o vence

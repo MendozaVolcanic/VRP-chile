@@ -475,8 +475,8 @@ estado operacional si el reproceso introduce regresión.
 `process_viirs.py` es NRT operacional crítico (cron cada 2h, 11 volcanes, 12
 corridas/día). Cualquier modificación al cálculo de `vrp_tir_mw` requiere
 confirmación explícita del usuario antes del merge a `main`, incluso con tests
-baseline OK. Lección S75: A45 fue aplicada correctamente cuando Nicolás
-pidió respaldar la configuración actual antes de empezar; replicar ese
+baseline OK. Lección S75: A45 fue aplicada correctamente cuando se
+encargó respaldar la configuración actual antes de empezar; replicar ese
 gate aquí.
 
 ### 7.3 Criterios de rollback

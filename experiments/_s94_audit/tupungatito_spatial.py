@@ -1,7 +1,7 @@
 """S94 — Auditoría ESPACIAL de Tupungatito: ¿caen nuestras detecciones en la laguna
 cratérica, o se dispersan sobre el glaciar?
 
-Pregunta de Nicolás: "los valores no estaban dando en la laguna cratérica".
+Pregunta: ¿los valores caen en la laguna cratérica?
 
 Geometría (volcanoes.yaml): el cráter real (vent) está en (-33.389044, -69.826374).
 MIROVA mide distancias desde su punto nominal mirova_center (-33.42694, -69.80039),

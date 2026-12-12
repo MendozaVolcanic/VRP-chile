@@ -343,7 +343,7 @@
       const t = primeraVia(records, familia);
       if (t != null && (desdeVia[familia] == null || Date.parse(t) < Date.parse(desdeVia[familia]))) {
         desdeVia[familia] = t;
-        // POR QUÉ (S178, pedido de Nicolás del 2026-11-10: quitar los tres avisos de texto): la vía ya no pone aviso de texto arriba del
+        // POR QUÉ (S178, tarea del 2026-11-10: quitar los tres avisos de texto): la vía ya no pone aviso de texto arriba del
         // tablero; la marca queda sólo como línea vertical en los gráficos (crearPluginVia), que da la fecha sin ocupar
         // espacio. insertarAvisoVia y textoAvisoVia siguen exportadas, pero nadie las llama.
         // Prueba: tests/test_cambio_detector_via_modis_s172.py y tests/test_cambio_detector_via_viirs_s176.py.

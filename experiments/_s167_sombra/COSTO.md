@@ -49,7 +49,7 @@ tal como está, cada gránulo daría `ERROR processing` y no habría ningún rec
 | Paso más dentro del job del NRT, compartiendo búsqueda y gránulos (`VRP_CONSERVAR_GRANULOS`, patrón de `reproc_brazos.py`) | unos 15 min por job, cada hora | cada job del NRT pasa de ~19 a ~34 min de mediana (peor caso ~45 a 50); cada corrida, unos 30 min más de reloj, con el NRT ya despachado cada hora: corridas pendientes del grupo `push-main` desplazadas y dato operacional más tarde |
 | **Workflow aparte, una vez al día** (molde de `experimental-diario.yml`, grupo propio) | experimental-diario (K, mediana 18,4, máximo 32,6) menos el proceso de K (10,8) más la vía (~12) y la lectura de los archivos: ESTIMADO mediana ~20 a 22 min, peor job 37 a 45 min si el runner es hasta 1,5 veces más lento | ninguno: grupo de concurrencia propio, 4 jobs a la vez, push con reintento |
 
-Nicolás eligió el workflow aparte (2026-10-29, en el chat de esta sesión). Como el costo en el runner no está medido,
+Nicolás eligió el workflow aparte (2026-10-29). Como el costo en el runner no está medido,
 el timeout no se ancla a la estimación sino al peor job observado del NRT (56 min): paso de 75 min (A15: 1,3 × 56 = 73)
 y job de 100 (hallazgo 2 del verificador).
 

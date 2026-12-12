@@ -56,7 +56,7 @@ al fallback (cluster). Por eso el **máximo** 48h de varios vols no cambia aunqu
 **grueso** de records VIIRS375 sí reduce (nReduced alto). El cure completo de la
 calibración se vio sobre data reprocesada con `anomaly_pixels` completo.
 
-## Validación contra MIROVA + guard de seguridad (S96, pedido Nicolás)
+## Validación contra MIROVA + guard de seguridad (S96)
 
 `experiments/_s96_audit/f5_display_vs_mirova.py` cruza, record por record, **Cluster vs
 Núcleo vs MIROVA** (ground truth CONS+OCR, VIIRS375 matcheado ±60 min) sobre data live.

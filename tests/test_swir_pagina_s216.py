@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """S216 (SWIR-P): página aparte de la capa SWIR diurna (`frontend/swir.html` + `frontend/swir.js`).
 
-POR QUÉ. Nicolás pidió el 2026-12-09 tener en la misma plataforma la capa SWIR de 20 a 30 m (Sentinel-2 y Landsat
+POR QUÉ. Tarea del 2026-12-09: tener en la misma plataforma la capa SWIR de 20 a 30 m (Sentinel-2 y Landsat
 8/9) en dos pisos: piso A, réplica de la capa OLI/MSI de MIROVA (Massimetti et al. 2020), y piso B, experimental
 (Layana et al. 2020), rotulado «No es MIROVA». La vista principal (`index.html`, `diario.html`, `mosaico.html`) es la
 réplica de MIROVA: quien la mira no puede confundir una capa experimental con MIROVA. Estas pruebas vigilan:
@@ -541,8 +541,10 @@ process.stdout.write(JSON.stringify([S.filasTablaA(it, 1), S.filasTablaB(it), S.
     celdas = {i: re.findall(r"<td[^>]*>(.*?)</td>", f) for i, f in re.findall(r'<tr data-i="(\d+)"[^>]*>(.*?)</tr>', ta)}
     assert celdas["3"][5] == "sin dato" and celdas["2"][5] == "0" and celdas["4"][5] == "0 (nube 62 %)"
     assert 'class="fila alerta seleccionada"' in ta
-    # dist_crater_km lo calcula swir/correr.py contra lat, lon de volcanoes.yaml, que es el centro de la caja (H8).
-    assert "<th>Dist. al punto del catálogo del volcán (centro de la caja) (km)</th>" in ta
+    # dist_crater_km lo calcula swir/correr.py contra el centro de la caja (H8): el lat, lon de volcanoes.yaml, salvo
+    # Cordón Caulle desde S220, que usa el vent (cráter de 2011; swir/volcanes_swir.yaml, centro: vent).
+    assert ("<th>Dist. al centro de la caja (punto del catálogo; en Cordón Caulle desde S220, cráter de 2011) (km)</th>"
+            in ta)
     filas_b = [f for f in re.findall(r"<tr>(.*?)</tr>", tb) if "<td" in f]
     assert len(filas_b) == 5
     # Cada celda de cada banda, exacta (re-verificación de #1264, F3: el texto de la advertencia no basta).

@@ -11,7 +11,7 @@ El bloque anterior (`tasks/BLOQUE_ARRANQUE_S162.md`) queda como historia. El det
 |---|---|---|
 | D25 (fondo por vecinos) | **LEÍDO: DECIDE NICOLÁS; decidido NO ADOPTAR** (D-48). Veredicto confirmado bit a bit por verificador limpio | `experiments/_s157_prereg_d25/lectura_s162/` en `s159-evaluador-d25` (`ded217af4`); marca al inicio de D25 en `docs/MIROVA_DIVERGENCES.md` |
 | Programa de la réplica por sensor | **ESCRITO**: de palancas sueltas al paquete del código de MIROVA por sensor; D17 pasa a pieza obligatoria | `docs/superpowers/specs/2026-10-24-programa-replica-por-sensor.md` (`b05d60527`) |
-| D-48 | Nicolás: «sobre las decisiones mías haz lo que tú recomiendes». La coordinadora aplicó las recomendaciones (sellos de pre-registros incluidos), revocable | `tasks/LOOP_OBJETIVOS.md` §6, entrada ~16:30 UTC |
+| D-48 | Nicolás delegó sus decisiones pendientes en las recomendaciones de la coordinadora. La coordinadora aplicó las recomendaciones (sellos de pre-registros incluidos), revocable | `tasks/LOOP_OBJETIVOS.md` §6, entrada ~16:30 UTC |
 | Instrumento (fase 0) | **TERMINADO**: cobertura contra la referencia, alerta y protegida única, placebo y d′ comunes, MOD-A | PRs #902 a #905, CI verde, sin merge; rama `claude/s162-instrumento-021324` |
 | MOD-B: MxD03 sobre K | **CUMPLE SIN DAÑO, verificado** (5.465 pasadas; 0 de 48 protegidas perdidas; MxD03 más cerca por 0,73 km) | `s162-mxd03-codigo` `afb3fcdea`, `experiments/_s162_mxd03/resultado/`; tag `s162-mxd03-tag` |
 | MOD-C: negativos del port MODIS | **INDECIDIBLE, verificado** (2 de 390; Láscar 05-11 calor real, Llaima 07-24 artefacto); se resuelve en el censo de MOD-D | `claude/s162-modis-774bb0` `experiments/_s162_modis_negativos/` |
