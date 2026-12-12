@@ -76,29 +76,35 @@ def test_agregar_reemplaza_la_escena_de_otra_caja_y_no_pisa_una_version_mas_nuev
     assert not R.agregar(doc3, falla) and doc3["escenas"][0]["piso_a"]["n_pix_alerta"] == 2
 
 
-def _escena(id_escena):
+def _escena(id_escena, validos=None):
     n = 21
     z = np.full((n, n), 0.15, dtype=np.float32)
+    valido = np.ones((n, n), bool)
+    if validos is not None:
+        valido[:] = False
+        valido.flat[:validos] = True
     return SimpleNamespace(
         id_escena=id_escena, plataforma="Sentinel-2B", sensor="MSI", fuente="earth-search", nivel="L1C",
         categoria=None, fecha_utc="2026-11-30T14:44:11Z", volcan=VOLCAN["nombre"], crs="EPSG:32719",
         transform=(200000.0, 20.0, 0.0, 5520000.0, 0.0, -20.0), pixel_m=20.0, nir=z, swir1=z, swir2=z * 0.9,
         rad_nir=z * 80, rad_swir1=z * 80, rad_swir2=z * 72, tir_rad=None, tir_tb_k=None,
         saturado_nir=np.zeros((n, n), bool), saturado_swir1=np.zeros((n, n), bool),
-        saturado_swir2=np.zeros((n, n), bool), nube=np.zeros((n, n), bool), valido=np.ones((n, n), bool),
+        saturado_swir2=np.zeros((n, n), bool), nube=np.zeros((n, n), bool), valido=valido,
         meta={"metodo_nube": "prueba"}, pixel_a_latlon=lambda f, c: (VOLCAN["lat"], VOLCAN["lon"]))
 
 
 class _Lector:
-    def __init__(self, ids):
-        self.ids, self.leidas = ids, []
+    def __init__(self, ids, falla=(), validos=None):
+        self.ids, self.leidas, self.falla, self.validos = ids, [], set(falla), validos
 
     def buscar(self, volcan, desde, hasta):
         return [{"id_escena": i} for i in self.ids]
 
     def leer(self, item, volcan):
         self.leidas.append(item["id_escena"])
-        return _escena(item["id_escena"])
+        if item["id_escena"] in self.falla:
+            raise ConnectionError("https://landsatlook.usgs.gov/x?firma=SECRETO 404")
+        return _escena(item["id_escena"], validos=self.validos)
 
 
 def test_correr_reprocesa_la_escena_de_caja_vieja_y_salta_la_de_caja_nueva(tmp_path):
@@ -115,3 +121,52 @@ def test_correr_reprocesa_la_escena_de_caja_vieja_y_salta_la_de_caja_nueva(tmp_p
     lector2 = _Lector([S2, otra])
     C.correr(lector2, [VOLCAN], "2026-11-29", "2026-12-12", base=tmp_path, ahora="2026-12-12T13:00:00Z")
     assert lector2.leidas == []
+
+
+def _registro_con_caja_vieja(tmp_path, validos=None):
+    doc = R.vacio(VOLCAN["nombre"])
+    vieja = _reg(S2, VIEJA, n=2)
+    if validos is not None:
+        vieja["calidad"] = vieja["calidad"] | {"pix_total": 441, "pix_validos": validos}
+    doc["escenas"] = [vieja]
+    R.guardar(doc, base=tmp_path, generado_utc="2026-12-11T04:40:00Z")
+
+
+def test_relectura_por_caja_que_falla_es_aviso_y_no_falla_del_workflow(tmp_path):
+    # Verificador de #1311, g1: una escena de caja vieja que el proveedor ya no entrega sumaría una falla en cada
+    # corrida y dejaría el workflow en rojo hasta 35 días. Como ya tiene dato (con la caja anterior), no leerla con la
+    # caja de hoy es un aviso del resumen, no una falla; el dato viejo queda.
+    _registro_con_caja_vieja(tmp_path)
+    nueva = "S2B_MSIL1C_20261210T142719_N0513_R053_T19GBR_20261210T174232"
+    lector = _Lector([S2, nueva], falla=[S2, nueva])
+    res = C.correr(lector, [VOLCAN], "2026-11-29", "2026-12-12", base=tmp_path, ahora="2026-12-12T12:00:00Z")
+    assert lector.leidas == [S2, nueva]
+    assert res["fallas"] == 1 and res["avisos"] == 1  # la escena nunca registrada sí es falla
+    assert any(S2 in m and "aviso" in m and "caja anterior" in m and "https://" not in m for m in res["mensajes"])
+    assert any("1 avisos" in m for m in res["mensajes"] if m.startswith("resumen"))
+    esc = {e["id_escena"]: e for e in R.cargar(VOLCAN["nombre"], base=tmp_path)["escenas"]}
+    assert esc[S2]["caja"]["centro_lat"] == VIEJA["centro_lat"] and esc[S2]["piso_a"]["n_pix_alerta"] == 2
+    assert esc[nueva]["piso_a"] is None  # la nunca registrada queda como sin dato, como siempre
+
+
+def test_relectura_por_caja_que_falla_sola_deja_el_workflow_en_verde(tmp_path):
+    _registro_con_caja_vieja(tmp_path)
+    res = C.correr(_Lector([S2], falla=[S2]), [VOLCAN], "2026-11-29", "2026-12-12", base=tmp_path,
+                   ahora="2026-12-12T12:00:00Z")
+    assert res["fallas"] == 0 and res["avisos"] == 1
+
+
+def test_reemplazo_por_caja_con_menos_cobertura_lo_dice(tmp_path):
+    # Verificador de #1311, g3: el reemplazo se hace igual (la caja vieja es la equivocada), pero si la fracción de
+    # píxeles con dato baja, el resumen lo dice.
+    _registro_con_caja_vieja(tmp_path, validos=441)
+    res = C.correr(_Lector([S2], validos=200), [VOLCAN], "2026-11-29", "2026-12-12", base=tmp_path,
+                   ahora="2026-12-12T12:00:00Z")
+    assert res["fallas"] == 0 and res["avisos"] == 1
+    assert any(S2 in m and "cobertura" in m and "100" in m and "45" in m for m in res["mensajes"])
+    esc = R.cargar(VOLCAN["nombre"], base=tmp_path)["escenas"][0]
+    assert esc["caja"]["centro_lat"] == NUEVA["centro_lat"] and esc["calidad"]["pix_validos"] == 200
+    # con igual o más cobertura no hay aviso
+    _registro_con_caja_vieja(tmp_path, validos=441)
+    res = C.correr(_Lector([S2]), [VOLCAN], "2026-11-29", "2026-12-12", base=tmp_path, ahora="2026-12-12T13:00:00Z")
+    assert res["avisos"] == 0

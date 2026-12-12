@@ -93,6 +93,19 @@ def misma_caja(escena: dict, caja: dict) -> bool:
     return all(c.get(k) == caja.get(k) for k in ("centro_lat", "centro_lon", "semilado_km"))
 
 
+def guardada(doc: dict, id_escena: str) -> dict | None:
+    """La escena registrada con la misma clave (misma toma, cualquier versión), o None."""
+    clave = clave_escena(id_escena)
+    return next((e for e in doc["escenas"] if clave_escena(e["id_escena"]) == clave), None)
+
+
+def fraccion_valida(escena: dict) -> float | None:
+    """Píxeles con dato sobre el total de la caja, o None si la escena no lo dice."""
+    cal = escena.get("calidad") or {}
+    total = cal.get("pix_total")
+    return _validos(escena) / total if total else None
+
+
 def ya_registrada(doc: dict, id_escena: str, caja: dict | None = None) -> bool:
     """True si esta versión (o una mejor) de la escena ya está y tiene dato: el workflow puede saltarla.
 
