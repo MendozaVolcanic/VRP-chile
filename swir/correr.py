@@ -128,7 +128,7 @@ def registro_falla(item: dict, volcan: dict, exc: BaseException) -> dict:
 def correr(lector, volcanes: list[dict], desde: str, hasta: str, base=registro.BASE, ahora: str | None = None) -> dict:
     """Procesa lo que falta en la ventana. Devuelve {"nuevas", "fallas", "mensajes"}."""
     ahora = ahora or dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    res = {"nuevas": 0, "fallas": 0, "mensajes": []}
+    res = {"nuevas": 0, "fallas": 0, "avisos": 0, "mensajes": []}
 
     def anotar(texto):
         res["mensajes"].append(texto)
@@ -152,16 +152,38 @@ def correr(lector, volcanes: list[dict], desde: str, hasta: str, base=registro.B
             anotar(f"{v['nombre']}: no se pudo leer su registro ({_limpio(exc)}); no se toca")
             continue
         cambio = False
+        # POR QUÉ (S220): con la caja de hoy, una escena registrada con otra caja (la vieja de Cordón Caulle) se vuelve
+        # a procesar dentro de la ventana; las que ya tienen esta caja se saltan como siempre.
+        caja = {"centro_lat": v["lat"], "centro_lon": v["lon"], "semilado_km": v["semilado_km"]}
         for item in items:
-            if registro.ya_registrada(doc, item["id_escena"]):
+            if registro.ya_registrada(doc, item["id_escena"], caja=caja):
                 continue
+            # Sin la caja de hoy se habría saltado: es sólo una relectura porque la caja cambió, y ya hay dato.
+            por_caja = registro.ya_registrada(doc, item["id_escena"])
+            previa = registro.guardada(doc, item["id_escena"]) if por_caja else None
             try:
                 reg = procesar(lector.leer(item, v), v)
             except Exception as exc:
+                if por_caja:
+                    # POR QUÉ (verificador de #1311, g1): si el proveedor ya no entrega la escena, contarla como falla
+                    # dejaría el workflow en rojo cada día hasta que salga de la ventana (35 días en Landsat). La
+                    # escena ya tiene dato con la caja anterior y lo conserva: es un aviso del resumen, no una falla.
+                    res["avisos"] += 1
+                    anotar(f"{v['nombre']} {item['id_escena']}: aviso, no se pudo releer con la caja de hoy "
+                           f"({_limpio(exc)}); queda con la caja anterior")
+                    continue
                 # POR QUÉ: la falla cuenta (el workflow termina en rojo) y queda registrada como sin dato.
                 res["fallas"] += 1
                 anotar(f"{v['nombre']} {item['id_escena']}: falla ({_limpio(exc)})")
                 reg = registro_falla(item, v, exc)
+            if previa is not None and reg["piso_a"] is not None:
+                antes, ahora_f = registro.fraccion_valida(previa), registro.fraccion_valida(reg)
+                if antes is not None and ahora_f is not None and ahora_f < antes:
+                    # POR QUÉ (verificador de #1311, g3): el reemplazo va igual (la caja anterior es la equivocada),
+                    # pero una caja nueva con menos dato que la vieja se dice, no se esconde.
+                    res["avisos"] += 1
+                    anotar(f"{v['nombre']} {reg['id_escena']}: aviso, con la caja de hoy la cobertura baja de "
+                           f"{antes:.0%} a {ahora_f:.0%} de píxeles con dato")
             if registro.agregar(doc, reg):
                 cambio = True
                 if reg["piso_a"] is not None:
@@ -180,7 +202,7 @@ def correr(lector, volcanes: list[dict], desde: str, hasta: str, base=registro.B
         # volcán es un catálogo caído o una búsqueda rota; el flujo no puede quedar verde.
         res["fallas"] += 1
         anotar(f"ninguna escena en {dias} días para ningún volcán: revisar el catálogo del proveedor")
-    anotar(f"resumen: {res['nuevas']} escenas nuevas, {res['fallas']} fallas")
+    anotar(f"resumen: {res['nuevas']} escenas nuevas, {res['fallas']} fallas, {res['avisos']} avisos")
     return res
 
 

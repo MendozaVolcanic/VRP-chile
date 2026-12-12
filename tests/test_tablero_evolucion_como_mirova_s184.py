@@ -35,6 +35,7 @@ import pytest
 RAIZ = Path(__file__).resolve().parents[1]
 INDEX = RAIZ / "frontend" / "index.html"
 CAMBIO = RAIZ / "frontend" / "cambio_detector.js"
+ETIQUETA = RAIZ / "frontend" / "etiqueta_sensor.js"   # S220
 
 pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="node no disponible")
 
@@ -47,7 +48,8 @@ FUNCIONES = ["parseUtcMs", "_havKm", "f5CoreMagnitude", "mirovaEqVrp", "mirovaEq
              "unirHistoriaEvol", "enVentanaEvol", "puntosMirovaEvol", "clasesEscalaEvol", "ejeLogEvol",
              "ejeDistEvol", "ejeXEvol", "rotuloFueraEvol", "inicioDatosEvol", "datosEvol", "datasetsEvol",
              "fechaUtcEvol", "inicioMirovaEvol", "historiaEvol", "armarEvolucion", "mirovaEsDia", "mirovaPointStyle", "mirovaPointFill",
-             "mirovaPointRadius", "mirovaSufijoSinGeo", "mirovaLineasDia", "mirovaIconoSol", "mirovaDiaDataset"]
+             "mirovaPointRadius", "mirovaSufijoSinGeo", "mirovaLineasDia", "mirovaIconoSol", "mirovaDiaDataset",
+             "nombreSensor"]   # S220: nombre del sensor en el tooltip
 CONSTANTES = ["ORIGEN_CENTRO_MIROVA", "USE_F5_CORE", "F5_R_CORE_KM", "F5_BT_EXT_K", "LEVELS", "EVOL_DIAS", "EVOL_GRIS", "EVOL_LOG_MIN_MW",
               "EVOL_LOG_MAX_MW", "EVOL_SERIES", "MIROVA_SIN_GEO_TXT", "MIROVA_DIA_TXT", "MIROVA_DIA_RAYOS", "_iconosSol",
               "_historiaEvol", "_evolOcultas", "EVOL_MODOS", "palitosEvolPlugin", "lineasEvolPlugin", "EVOL_CENIT_OBLICUO",
@@ -97,7 +99,8 @@ def _const(src, nombre):
 
 def _js(src=None):
     src = src if src is not None else INDEX.read_text(encoding="utf-8")
-    cab = "const CambioDetector = require(%s);\n" % json.dumps(str(CAMBIO))
+    cab = ("const CambioDetector = require(%s);\n" % json.dumps(str(CAMBIO)) +
+           "const EtiquetaSensor = require(%s);\n" % json.dumps(str(ETIQUETA)))
     return cab + "\n".join(_const(src, c) for c in CONSTANTES) + "\n" + "\n".join(_fuente(src, f) for f in FUNCIONES)
 
 

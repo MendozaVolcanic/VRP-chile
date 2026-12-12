@@ -72,6 +72,17 @@ name: "Reproc watchdog: avisa si un reproceso muere o se cuelga"
 # solo ese intento (si se relanza y vuelve a fallar, se reporta) y una entrada sin
 # motivo o referencia invalida la lista entera, que entonces no exime nada y deja el
 # job en rojo. Guard: `tests/test_reproc_watchdog_juzgadas_s158.py`.
+#
+# CORRIDAS SALTADAS POR DISENO (fix S220, issue #1307)
+# ====================================================
+# Los reprocesos caros llevan una compuerta en el despacho (`barrido_aprobado` en
+# reproc-s196-lab-piso.yml): con la compuerta en "no" ningun job corre y GitHub cierra la
+# corrida con `conclusion: skipped`. El watchdog la llamaba fallida (#1307, corrida
+# 48835455087: sus tres jobs con `conclusion: skipped`, 0 pasos y sin runner). Ahora una
+# corrida `skipped` se exime solo si la API de jobs confirma que TODOS sus jobs se
+# saltaron; si alguno corrio es fallida, y si no se pueden leer es SIN DATO. Un job saltado
+# porque fallo su `needs` deja la corrida en `failure`, asi que no se confunde.
+# Guard: `tests/test_reproc_watchdog_saltada_s220.py`.
 
 "on":
   schedule:
@@ -139,6 +150,12 @@ jobs:
               return s;
             }
 
+            // Que corridas necesitan sus jobs: las vivas (colgado por job) y las
+            // `skipped` (confirmar que no corrio ningun job, fix S220 #1307).
+            function necesitaJobs(r) {
+              return r.status !== 'completed' || r.conclusion === 'skipped';
+            }
+
             function evaluarCorrida(r, jobs, ahoraMs, horasColgado, maxDias,
                                     horasEstancada = 72, juzgadas = null) {
               // Desde el inicio del ultimo intento: un re-run de una corrida vieja
@@ -149,6 +166,12 @@ jobs:
               if (r.status === 'completed') {
                 // Juzgada: solo ese intento y solo terminada (un job colgado no se exime).
                 if (juzgadas && juzgadas.has(`${r.id}:${r.run_attempt || 1}`)) return null;
+                // Saltada por diseno: la compuerta del despacho no dejo correr ningun job.
+                if (r.conclusion === 'skipped') {
+                  if (!Array.isArray(jobs)) return { tipo: 'sin_dato' };
+                  if (jobs.length && jobs.every(j => j.conclusion === 'skipped')) return null;
+                  return { tipo: 'fallida' };
+                }
                 if (r.conclusion !== 'success' && r.conclusion !== 'cancelled')
                   return { tipo: 'fallida' };
                 return null;
@@ -245,7 +268,7 @@ jobs:
               const aMirar = runs.filter((r, i) => i === 0 || r.status !== 'completed');
               for (const r of aMirar) {
                 let jobs = [];
-                if (r.status !== 'completed') {
+                if (necesitaJobs(r)) {
                   try {
                     jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun,
                       { owner, repo, run_id: r.id, filter: 'latest', per_page: 100 });

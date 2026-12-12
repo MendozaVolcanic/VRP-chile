@@ -44,7 +44,9 @@ def test_tier_a_son_los_11_con_su_centro_y_semilado_5():
     assert len(vols) == 11
     cat = {v["name"]: v for v in yaml.safe_load((RAIZ / "volcanoes.yaml").read_text(encoding="utf-8"))["volcanoes"]}
     for v in vols:
-        assert v["lat"] == cat[v["nombre"]]["lat"] and v["lon"] == cat[v["nombre"]]["lon"]
+        # S220: Cordón Caulle centra la caja en el vent (cráter 2011; swir/volcanes_swir.yaml, centro: vent).
+        clat, clon = ("vent_lat", "vent_lon") if v["nombre"] == "PuyehueCordonCaulle" else ("lat", "lon")
+        assert v["lat"] == cat[v["nombre"]][clat] and v["lon"] == cat[v["nombre"]][clon]
         assert v["semilado_km"] == 5
 
 

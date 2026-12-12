@@ -92,7 +92,10 @@ el port sale del texto, las ecuaciones y la Figura 3 del paper.
     producto, porque no viene la capa L1A en JP2;
   - un píxel saturado que además es relleno u ocluido por el relieve queda fuera del dato válido y no se cuenta como
     saturado (sí rebaja la cobertura).
-- La caja de 10 km centrada en el catálogo puede dejar fuera el cráter de 2011 del Cordón Caulle (D-SWIR-1).
+- D-SWIR-1, cerrada para las escenas nuevas (S220, aprobado por Nicolás el 2026-12-11): la caja de Cordón Caulle se
+  centra en el vent de volcanoes.yaml (cráter de 2011) con `centro: vent` en `swir/volcanes_swir.yaml` y cubre el
+  cráter, El Azufral y Las Sopas (`tests/test_swir_caja_pcc_s220.py`). Las escenas registradas antes siguen con la
+  caja centrada en el punto del catálogo, que dejaba fuera el cráter de 2011; la página rotula cada una por su centro.
 - Sólo de día y con cielo despejado sobre el cráter.
 
 ### Cómo se verifica

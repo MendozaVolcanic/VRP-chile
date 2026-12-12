@@ -530,3 +530,85 @@ def test_filtro_con_busqueda_por_ventana_y_dia_parcial(monkeypatch, tmp_path):
     assert any(t[0] != t[1] for _, _, t in consultas), "la búsqueda pasó por la ventana"
     assert any(v == "6.1NRT" for _, v, _ in consultas), "el día parcial pidió el complemento NRT"
     assert [n for n in descarga.pedidos if n.startswith("MOD021KM")] == [std[0]["umm"]["GranuleUR"]]
+
+
+# ── (5) S220, arreglo menor: el selector pregunta a CMR con la misma caja que fetch ─────────────────────────────────
+# POR QUÉ. pipeline/fetch.py busca los gránulos de un volcán con la caja `lon ± radius_km/111, lat ± radius_km/111`
+# (`_buscar_en_cmr`) y después exige el mismo minuto. El selector preguntaba por el minuto sin caja: daba por «Standard
+# en CMR» un archivo que fetch nunca baja porque no toca el volcán. Caso real, data/sombra_34/Mentolat.json: el record
+# VIIRS_NOAA21_750 del 2026-11-27 06:00 salió del gránulo NRT VJ202MOD_NRT.A2026331.0600 (escena inválida, sin datos
+# en la grilla: el volcán quedó en la costura entre dos gránulos); el Standard de las 06:00 existe pero no toca la caja
+# de Mentolat, y la pasada ya tiene su record Standard de las 05:54. Sin caja, el barrido lo elegía cada miércoles y
+# fetch bajaba 0 gránulos. Con la caja, ese record queda como «borde»: se avisa, no entra en la matriz.
+
+MENTOLAT_STD_0600 = "VJ202MOD.A2026331.0600.021.2026331122012.nc"
+
+
+def _cmr_con_caja(dentro=(), fuera=()):
+    """CMR falso: `dentro` sale con o sin caja; `fuera` sólo cuando la consulta no trae caja (no toca el volcán)."""
+    pedidos = []
+
+    def consultar(params):
+        pedidos.append(params)
+        nombres = list(dentro) + ([] if params.get("bounding_box") else list(fuera))
+        return {"items": [{"umm": {"GranuleUR": "LAADS:1", "DataGranule": {"Identifiers": [
+            {"IdentifierType": "ProducerGranuleId", "Identifier": n}]}}} for n in nombres]}
+    return consultar, pedidos
+
+
+def test_caja_del_volcan_igual_que_fetch():
+    bn = _bn()
+    vol = {v["name"]: v for v in yaml.safe_load((ROOT / "volcanoes.yaml").read_text(encoding="utf-8"))["volcanoes"]}
+    for nombre in ("Mentolat", "Lascar"):
+        v = vol[nombre]
+        d = v.get("radius_km", 30) / 111.0
+        assert bn.caja_de_volcan(nombre) == pytest.approx((v["lon"] - d, v["lat"] - d, v["lon"] + d, v["lat"] + d))
+    assert bn.caja_de_volcan("NoExiste") is None
+
+
+def test_cmr_se_pregunta_con_la_caja():
+    bn = _bn()
+    consultar, pedidos = _cmr_con_caja(dentro=[MENTOLAT_STD_0600])
+    caja = (-73.125, -44.745, -73.035, -44.655)
+    assert bn.standard_en_cmr("VIIRS_NOAA21_750", "2026-11-27 06:00", consultar, caja=caja) is True
+    assert pedidos[0]["bounding_box"] == "-73.125,-44.745,-73.035,-44.655"
+
+
+def test_standard_que_no_toca_el_volcan_es_borde_y_no_entra_en_la_matriz():
+    bn = _bn()
+    consultar, pedidos = _cmr_con_caja(fuera=[MENTOLAT_STD_0600])
+    caja = bn.caja_de_volcan("Mentolat")
+    assert bn.estado_standard("VIIRS_NOAA21_750", "2026-11-27 06:00", caja, consultar) == "borde"
+    assert [bool(p.get("bounding_box")) for p in pedidos] == [True, False]
+    # control: si el Standard sí toca el volcán, es True con una sola consulta
+    consultar2, pedidos2 = _cmr_con_caja(dentro=[MENTOLAT_STD_0600])
+    assert bn.estado_standard("VIIRS_NOAA21_750", "2026-11-27 06:00", caja, consultar2) is True
+    assert len(pedidos2) == 1
+    # sin Standard de ese minuto en ninguna parte: False
+    consultar3, _ = _cmr_con_caja()
+    assert bn.estado_standard("VIIRS_NOAA21_750", "2026-11-27 06:00", caja, consultar3) is False
+    e = {"carpeta": "sombra_34", "volcan": "Mentolat", "sensor": "VIIRS_NOAA21_750",
+         "datetime_utc": "2026-11-27 06:00", "standard_cmr": "borde"}
+    assert bn.armar_matriz([e]) == []
+
+
+def test_main_mentolat_borde_se_avisa_y_no_se_barre(tmp_path, capsys, monkeypatch):
+    bn = _bn()
+    carpeta = tmp_path / "data" / "sombra_34"
+    carpeta.mkdir(parents=True)
+    (carpeta / "Mentolat.json").write_text(json.dumps({"volcano": "Mentolat", "records": [
+        _rec("VIIRS_NOAA21_750", "2026-11-27 05:54", "standard",
+             granule="VJ202MOD.A2026331.0554.021.2026331121645.nc"),
+        _rec("VIIRS_NOAA21_750", "2026-11-27 06:00", "nrt",
+             granule="VJ202MOD_NRT.A2026331.0600.021.2026331074824.nc")]}), encoding="utf-8")
+    consultar, _ = _cmr_con_caja(fuera=[MENTOLAT_STD_0600])
+    monkeypatch.setattr(bn, "_consultar_cmr", consultar)
+    salida = tmp_path / "sel.json"
+    assert bn.main(["--raiz", str(tmp_path), "--carpeta", "sombra_34", "--hoy", "2026-12-12", "--cmr",
+                    "--salida-json", str(salida)]) == 0
+    d = json.loads(salida.read_text(encoding="utf-8"))
+    [e] = d["elegidos"]
+    assert e["standard_cmr"] == "borde" and e["vecino_standard"] == "2026-11-27 05:54"
+    assert d["matriz"] == []
+    out = capsys.readouterr().out
+    assert "::notice::" in out and "Mentolat" in out and "05:54" in out

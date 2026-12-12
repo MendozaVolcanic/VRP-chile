@@ -2,8 +2,19 @@
 #
 # POR QUÉ 5 km de semilado: Massimetti et al. 2020 (Remote Sensing 12:820, §2.2) recorta cada escena en una caja de
 # 10 km (501 x 501 píxeles de 20 m) centrada en la cumbre. El centro sale de volcanoes.yaml (lat, lon), nunca se
-# copia aquí. Un volcán puede tener otro semilado en `volcanes:` (por ejemplo PuyehueCordonCaulle si la divergencia
-# D-SWIR-1 lo pide: su centro de catálogo queda a unos 8 km del cráter de 2011); hoy ninguno lo tiene.
+# copia aquí. Un volcán puede tener otro semilado (`semilado_km`) u otro centro (`centro: vent`, que toma vent_lat y
+# vent_lon de volcanoes.yaml; por defecto `centro: catalogo`) en `volcanes:`. Ver swir/volcanes.py.
 defecto:
   semilado_km: 5
-volcanes: {}
+volcanes:
+  # S220, aprobado por Nicolás el 2026-12-11 (cierra D-SWIR-1 para las escenas nuevas). El punto del catálogo
+  # (-40,59; -72,117) queda a 7,6 km del cráter de la erupción 2011 y 2012, y la caja de 10 km centrada en él dejaba
+  # afuera el cráter y el campo geotermal Las Sopas, con El Azufral en el borde. El vent de volcanoes.yaml es ese
+  # cráter: el mismo que usa la vía como cráter de la caja `roi_v750: crater` (pipeline/grillas_mirova.yaml).
+  # POR QUÉ 5 km de semilado, igual que el resto: centrada en el cráter, la caja de 10 km de Massimetti ya contiene
+  # El Azufral (a 3,1 km) y Las Sopas (a 3,6 km, 3,3 km al norte) con al menos 1,26 km de margen al borde en las
+  # cuatro grillas UTM posibles, también con las coordenadas de Dorsch (2003) leídas como WGS84 (el peor caso).
+  # Agrandarla sumaría píxeles de fondo sin cubrir otro campo citado; achicarla dejaría Las Sopas a menos de 1 km
+  # del borde. Prueba: tests/test_swir_caja_pcc_s220.py. El punto del catálogo queda fuera de esta caja.
+  PuyehueCordonCaulle:
+    centro: vent

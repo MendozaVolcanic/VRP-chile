@@ -84,16 +84,42 @@ def _validos(escena: dict) -> int:
     return int((escena.get("calidad") or {}).get("pix_validos") or 0)
 
 
-def ya_registrada(doc: dict, id_escena: str) -> bool:
+def misma_caja(escena: dict, caja: dict) -> bool:
+    """¿La caja guardada en la escena es `caja` (centro y semilado)?
+
+    POR QUÉ sin la grilla (crs): la misma toma leída desde otra fila WRS o tesela trae otro CRS con la misma caja.
+    """
+    c = escena.get("caja") or {}
+    return all(c.get(k) == caja.get(k) for k in ("centro_lat", "centro_lon", "semilado_km"))
+
+
+def guardada(doc: dict, id_escena: str) -> dict | None:
+    """La escena registrada con la misma clave (misma toma, cualquier versión), o None."""
+    clave = clave_escena(id_escena)
+    return next((e for e in doc["escenas"] if clave_escena(e["id_escena"]) == clave), None)
+
+
+def fraccion_valida(escena: dict) -> float | None:
+    """Píxeles con dato sobre el total de la caja, o None si la escena no lo dice."""
+    cal = escena.get("calidad") or {}
+    total = cal.get("pix_total")
+    return _validos(escena) / total if total else None
+
+
+def ya_registrada(doc: dict, id_escena: str, caja: dict | None = None) -> bool:
     """True si esta versión (o una mejor) de la escena ya está y tiene dato: el workflow puede saltarla.
 
     POR QUÉ: una escena registrada con error (sin dato) se reintenta en la corrida siguiente; una RT registrada no
-    exime de procesar la T1 cuando aparece.
+    exime de procesar la T1 cuando aparece. `caja` (centro_lat, centro_lon, semilado_km de la caja de hoy): si la
+    guardada es otra, la escena se vuelve a procesar (S220: la caja de Cordón Caulle cambió en #1309 y la serie
+    mezclaba dos cajas), salvo que la pedida sea una versión más vieja que la guardada (esa se reprocesa por su id).
     """
     clave = clave_escena(id_escena)
     for e in doc["escenas"]:
         if clave_escena(e["id_escena"]) == clave and _con_dato(e):
             guardada, pedida = _rango_version(e["id_escena"]), _rango_version(id_escena)
+            if caja is not None and not misma_caja(e, caja):
+                return pedida < guardada
             if guardada != pedida or e["id_escena"] == id_escena:
                 return guardada > pedida or e["id_escena"] == id_escena
             # POR QUÉ: misma toma y misma versión desde otra fila WRS: sólo vale la pena leerla si la guardada no
@@ -113,6 +139,11 @@ def agregar(doc: dict, escena: dict) -> bool:
         nueva, vieja = _rango_version(escena["id_escena"]), _rango_version(e["id_escena"])
         if _con_dato(e) and not _con_dato(escena):
             return False  # POR QUÉ: una falla de lectura no borra un resultado bueno ya publicado
+        if _con_dato(e) and nueva >= vieja and not misma_caja(e, escena.get("caja") or {}):
+            # POR QUÉ (S220): la escena se volvió a procesar porque la caja del volcán cambió; la recién procesada
+            # trae la caja de hoy y reemplaza a la de la caja anterior.
+            doc["escenas"][i] = escena
+            return True
         if not _con_dato(e) and _con_dato(escena) and nueva >= vieja:
             doc["escenas"][i] = escena
             return True

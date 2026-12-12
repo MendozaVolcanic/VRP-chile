@@ -47,10 +47,11 @@
 #   Chillán 2,04 MW).
 # - Arreglo: además del cron, el sync corre cada vez que termina el NRT
 #   (`workflow_run`). El NRT sí llega a tiempo porque lo despacha un servicio
-#   externo (cron-job.org, cada hora de 01:10 a 12:10 UTC), que es justo la
-#   ventana de las pasadas nocturnas. Corre con cualquier resultado del NRT: la
-#   referencia de MIROVA no depende de que nuestro NRT haya andado. El cron queda
-#   como red de seguridad fuera de esa ventana.
+#   externo (cron-job.org, cada hora en el minuto 10: de 01:10 a 12:10 UTC, la
+#   ventana de las pasadas nocturnas, hasta el 2026-12-09, y las 24 h desde el
+#   2026-12-09 18:10 UTC, auditoría S219 F2-204). Corre con cualquier resultado
+#   del NRT: la referencia de MIROVA no depende de que nuestro NRT haya andado.
+#   El cron queda como red de seguridad si el disparador externo cae.
 # - Publicación: `pages-deploy.yml` arranca al terminar el MISMO NRT, antes de que
 #   este sync empuje, así que la copia nueva esperaría al deploy siguiente (hasta
 #   2 h, o más si GitHub también se salta su cron). Por eso, si este sync empujó,

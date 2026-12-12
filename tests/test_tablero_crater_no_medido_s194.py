@@ -238,11 +238,12 @@ def _fuente(src, nombre):
 def _previo_index():
     src = (FRONT / "index.html").read_text(encoding="utf-8")
     return ("const CraterNoMedido = C;\n"
+            "const EtiquetaSensor = require(" + json.dumps(str(FRONT / "etiqueta_sensor.js")) + ");\n"   # S220
             "function el(tag, cls) { return {tag, className: cls || '', textContent: '', title: ''}; }\n"
             "function isSensorVisible(r) { return !r.oculto; }\n"
             "function parseUtcMs(s) { return Date.parse(s.replace(' ', 'T') + ':00Z'); }\n"
             + _fuente(src, "marcaCraterNoMedido") + "\n" + _fuente(src, "avisoCraterTarjeta") + "\n"
-            + _fuente(src, "fmtLocalCL") + "\n")   # S215 (A-315): la tarjeta escribe la hora de Chile con fmtLocalCL
+            + _fuente(src, "fmtLocalCL") + "\n" + _fuente(src, "nombreSensor") + "\n")   # S220: nombreSensor; S215 (A-315): la tarjeta escribe la hora de Chile con fmtLocalCL
 
 
 def test_marca_de_index_en_la_pasada_y_no_en_su_control():
@@ -277,7 +278,7 @@ process.stdout.write(JSON.stringify([
               {"marcado": _rec(px_mir_invalido_crater=2, px_mir_hueco_crater=2), "limpio": _rec()},
               previo=_previo_index())
     # S215 (A-315): la hora de la tarjeta va en hora de Chile (fmtLocalCL); la UTC queda en el title.
-    assert re.fullmatch(r"⊘ Pasada del \d\d-\w+\.? \d\d:\d\d \(Chile\), VIIRS_NOAA20_750: cráter no medido: MIR sin dato en 2 píxeles", o[0]), o[0]
+    assert re.fullmatch(r"⊘ Pasada del \d\d-\w+\.? \d\d:\d\d \(Chile\), VIIRS NOAA-20 750 m: cráter no medido: MIR sin dato en 2 píxeles", o[0]), o[0]
     assert " UTC" not in o[0]
     assert o[1] == o[0]
     assert o[2] is None and o[3] is None and o[4] is None and o[5] is None

@@ -80,6 +80,10 @@
   }
   const num = (v, d) => Number.isFinite(v) ? v.toFixed(d) : "";
 
+  // S220: nombre del sensor con satélite y resolución (frontend/etiqueta_sensor.js); sin el módulo, la clave tal cual.
+  function nombreSensor(s) {
+    return typeof EtiquetaSensor !== "undefined" ? EtiquetaSensor.nombre(s) : String(s == null ? "" : s);
+  }
   function satelite(sensor) {
     const s = String(sensor || "").toUpperCase();
     if (s.includes("TERRA")) return "Terra";
@@ -183,7 +187,7 @@
           ["detector", via ? "vía código MIROVA" : "detector anterior (K)"],
         ];
         const descr = "Píxel alertado " + (i + 1) + " de " + nTotal + ". " + (r.datetime_utc || "") + " UTC, " +
-          (r.sensor || "") + ". Temperatura de brillo " + (Number.isFinite(px.bt_k) ? num(px.bt_k - 273.15, 1) + " °C" : "sin dato") +
+          nombreSensor(r.sensor) + ". Temperatura de brillo " + (Number.isFinite(px.bt_k) ? num(px.bt_k - 273.15, 1) + " °C" : "sin dato") +
           ", a " + (Number.isFinite(px.dist_km) ? num(px.dist_km, 2) + " km" : "distancia sin dato") +
           " del cráter de referencia." + (r._diurna === true ? " Pasada de día: puede incluir reflejo solar." : "") +
           " VRP de la pasada en el tablero: " + num(vrp, 3) + " MW; la pasada tiene " + nTotal +

@@ -56,10 +56,11 @@ def _fuente(src, nombre):
 def _correr(tmp_path, pagina, nombres, cuerpo, datos, previo=""):
     src = (FRONT / pagina).read_text(encoding="utf-8")
     js = ("'use strict';\nconst CraterNoMedido = require(" + json.dumps(str(MODULO)) + ");\n"
+          "const EtiquetaSensor = require(" + json.dumps(str(FRONT / "etiqueta_sensor.js")) + ");\n"   # S220
           "const DATOS = " + json.dumps(datos) + ";\n"
           "function parseUtcMs(s) { return Date.parse(s.replace(' ', 'T') + ':00Z'); }\n"
           "const hace = (h) => new Date(Date.now() - h * 3600000).toISOString().slice(0, 16).replace('T', ' ');\n"
-          + previo + "\n" + "\n".join(_fuente(src, n) for n in nombres) + "\n" + cuerpo)
+          + previo + "\n" + "\n".join(_fuente(src, n) for n in nombres + ["nombreSensor"]) + "\n" + cuerpo)   # S220
     f = tmp_path / "t.js"
     f.write_text(js, encoding="utf-8")
     r = subprocess.run(["node", str(f)], capture_output=True, text=True, encoding="utf-8", timeout=120)
@@ -121,9 +122,9 @@ process.stdout.write(JSON.stringify([txt(avisoCraterTarjeta('vc', [dia, noche, o
   avisoCraterTarjeta('vc', [dia], null) ? avisoCraterTarjeta('vc', [dia], null).title : null]));"""
     o = _correr(tmp_path, "index.html", ["avisoCraterTarjeta"], cuerpo,
                 {"dia": _rec(dia=True, **SIN_MIR), "noche": _rec(**SIN_MIR), "limpio": _rec()}, previo=_previo_index())
-    assert re.fullmatch(r"⊘ Pasada de día del \d\d-\w+\.? \d\d:\d\d \(Chile\), MODIS_AQUA: cráter no medido: "
+    assert re.fullmatch(r"⊘ Pasada de día del \d\d-\w+\.? \d\d:\d\d \(Chile\), MODIS Aqua 1 km: cráter no medido: "
                         r"MIR sin dato en 1 píxel", o[0] or ""), o[0]
-    assert re.fullmatch(r"⊘ Pasada del \d\d-\w+\.? \d\d:\d\d \(Chile\), MODIS_AQUA: cráter no medido: MIR sin dato en "
+    assert re.fullmatch(r"⊘ Pasada del \d\d-\w+\.? \d\d:\d\d \(Chile\), MODIS Aqua 1 km: cráter no medido: MIR sin dato en "
                         r"1 píxel", o[1] or ""), o[1]                            # la nocturna, como antes
     assert o[2] is None                                                          # sensor oculto: calla
     assert o[3].startswith("Pasada de día del ") and " UTC. " in o[3], o[3]
@@ -144,10 +145,10 @@ process.stdout.write(JSON.stringify([a && a.texto, a && a.title.length > 0,
     o = _correr(tmp_path, "mosaico.html", ["fmtLocalCL", "avisoCraterMosaico"], cuerpo,
                 {"dia": _rec(dia=True, **SIN_MIR), "noche": _rec(**SIN_MIR), "limpio": _rec()})
     # S217: la tarjeta del mosaico da la hora como la de index.html (hora de Chile; la UTC, en el title).
-    assert re.fullmatch(r"⊘ Pasada de día del \d\d-\w+\.? \d\d:\d\d \(Chile\), MODIS_AQUA: cráter no medido: MIR sin "
+    assert re.fullmatch(r"⊘ Pasada de día del \d\d-\w+\.? \d\d:\d\d \(Chile\), MODIS Aqua 1 km: cráter no medido: MIR sin "
                         r"dato en 1 píxel", o[0] or ""), o[0]
     assert o[1] is True
-    assert re.fullmatch(r"⊘ Pasada del \d\d-\w+\.? \d\d:\d\d \(Chile\), MODIS_AQUA: cráter no medido: MIR sin dato en "
+    assert re.fullmatch(r"⊘ Pasada del \d\d-\w+\.? \d\d:\d\d \(Chile\), MODIS Aqua 1 km: cráter no medido: MIR sin dato en "
                         r"1 píxel", o[2] or ""), o[2]
     assert o[3] is None                                                          # control
     assert o[4] is None                                                          # detección más nueva de otra pasada
