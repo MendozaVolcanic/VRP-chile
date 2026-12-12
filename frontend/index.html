@@ -5542,7 +5542,7 @@ function armarEvolucion(host, v, d, innerKm, plugExtra) {
                   .concat(textoCenitEvol(p.zen, p.azi) ? ["  " + textoCenitEvol(p.zen, p.azi) +
                           (esOblicuaEvol(p.zen) ? " · mirada oblicua: una fuente chica puede no verse o verse menor" : "")] : [])
                   .concat(p.dia ? ["  " + DiurnoTablero.SIMBOLO + " " + DiurnoTablero.TEXTO] : [])   // S193
-                  .concat(p.prov && typeof ProvisorioNrt !== "undefined" ? ["  " + ProvisorioNrt.ROTULO] : []).concat(p.cnm ? ["  " + CraterNoMedido.SIMBOLO + " " + CraterNoMedido.textoCrater(p.cnm)] : [])   // R3F5-101; S219: provisoria
+                  .concat(p.prov && typeof ProvisorioNrt !== "undefined" ? ["  " + ProvisorioNrt.ROTULO] : []).concat(p.cnm ? CraterNoMedido.lineasGlobo(CraterNoMedido.SIMBOLO + " " + CraterNoMedido.textoCrater(p.cnm), 90).map((l, i) => (i ? "    " : "  ") + l) : [])   // R3F5-101; S219: provisoria; S221: en líneas (con las dos cifras de la saturada pasa de 190 caracteres)
                   .concat(p.azu ? ["  " + AzufralTablero.SIMBOLO + " " + AzufralTablero.textoAzufral(p.azu)] : [])   // S220: El Azufral (frontend/azufral.js)
                   .concat(p.fne ? ["  " + CraterNoMedido.SIMBOLO + " " + CraterNoMedido.textoFondo(p.fne)] : []);   // R3F3-V101
               },

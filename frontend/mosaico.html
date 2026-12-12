@@ -788,6 +788,9 @@ function buildSparklineData(records, innerKm) {
   // que el tooltip lo diga aunque la saturada no sea la máxima (Chillán 2026-11-26: el sol es 39,6 MW de VIIRS 750 y la
   // saturada, 21,5 MW de VIIRS 375; verificador de #1301).
   const satDia = new Array(nBins).fill(false);
+  // S221 (verificador del PR de la cifra con el valor del archivo): de noche, la pasada saturada al techo con esa cifra y
+  // de mayor potencia del día ({v, c}, c de CraterNoMedido.cifraArchivo), para que el globo de la barra nocturna la diga.
+  const satArchivo = new Array(nBins).fill(null);
   const diaM = new Array(nBins).fill(null);
   const diaSatOtra = new Array(nBins).fill(null);
   for (const r of records) {
@@ -809,6 +812,7 @@ function buildSparklineData(records, innerKm) {
     if (mc && mc.nSat > 0 && v > 0) {
       const s0 = sat[idx] || { techo: false, minimo: false };
       sat[idx] = { techo: s0.techo || mc.alTecho, minimo: s0.minimo || !mc.alTecho };
+      if (mc.archivo && (!satArchivo[idx] || v > satArchivo[idx].v)) satArchivo[idx] = { v, c: mc.archivo };   // S221
     }
     if (!vacia && v > 0 && typeof CraterNoMedido !== "undefined" && CraterNoMedido.fondoNoEstimado(r)) sinFondo[idx] = true;   // R3F3-V101
     if (v <= 0) continue;
@@ -824,7 +828,7 @@ function buildSparklineData(records, innerKm) {
     return Number.isFinite(t) && t >= dayStart && t <= now;
   });
   return { labels, values: bins.map((v, i) => (observado[i] || v > 0 ? v : null)), observado, dia, noMedido, sat, sinFondo,
-           satDia, diaM, diaSatOtra, maxDia };
+           satDia, diaM, diaSatOtra, maxDia, satArchivo };
 }
 
 // S220 (auditoría S219, F3-301): tooltip del sol del minigráfico. Si la pasada de día que fija el sol tiene la MIR
@@ -837,6 +841,13 @@ function etiquetaSolSparkline(v, m, otra) {
   if (!S) return base;
   if (m) return base + " · " + S + CraterNoMedido.textoCrater(m);
   return otra ? base + " · " + S + "otra pasada de día (" + fmtVRP(otra.v) + " MW): " + CraterNoMedido.textoCrater(otra.m) : base;
+}
+
+// S221: el globo del minigráfico parte su texto en líneas de 48 caracteres (CraterNoMedido.lineasGlobo). POR QUÉ: la
+// tarjeta es angosta y el globo no hace saltos de línea solo; con el aviso de saturación (#1301) la línea ya se cortaba
+// en el borde del gráfico, y con las dos cifras la parte que se perdía era justamente la cifra.
+function lineasGloboSparkline(texto) {
+  return typeof CraterNoMedido !== "undefined" ? CraterNoMedido.lineasGlobo(texto, 48) : [String(texto)];
 }
 
 // Raya naranja arriba del minigráfico (R3F5-101): llena si una pasada de la noche no midió el cráter, hueca si la MIR
@@ -865,8 +876,8 @@ function etiquetaSensorMosaico(s) {
 // era sólo un sol). De día la lectura puede incluir reflejo solar, así que no fija el valor ni el nivel de la tarjeta,
 // que siguen siendo de la noche. Si esa pasada tiene la MIR saturada al techo, el aviso de las otras vistas: Chillán
 // 2026-12-03 19:42 publica 116,736 MW con el techo del sensor. Sólo la saturación al techo (CraterNoMedido.saturadaAlTecho):
-// el cráter no medido tiene su propio aviso. La cifra con el valor del archivo no está en el record (SIN DATO): no se
-// muestra. Sin repetir (verificador de #1301): recCifra es la pasada de la línea «☀ de día» de 48 h y recAviso la del
+// el cráter no medido tiene su propio aviso. S221: si el record trae la cifra con el valor del archivo (#1315) y difiere
+// de la publicada, el aviso dice las dos (43,663 MW en esa pasada; CraterNoMedido.cifraArchivo). Sin repetir (verificador de #1301): recCifra es la pasada de la línea «☀ de día» de 48 h y recAviso la del
 // aviso ⊘ de la tarjeta; si el máximo es la misma pasada, no se repite su cifra ni su aviso. {texto, title} o null.
 // Sólo display.
 function textoMaxDiaMosaico(maxDia, recCifra, recAviso) {
@@ -890,10 +901,16 @@ function textoMaxDiaMosaico(maxDia, recCifra, recAviso) {
 // del sensor o un mínimo, R15FAC-102) el texto lo dice; un día cuya única pasada no midió el cráter no es «sin pasadas medidas» ni «sin detecciones».
 // R3F3-V101: con `sinFondo` (una pasada con calor del día suma alertados sin fondo estimado) el texto avisa que la potencia
 // puede estar sobreestimada.
-function etiquetaDiaSparkline(v, observado, noMedido, sat, sinFondo) {
+// S221: `archivo` ({v, c}) es la pasada nocturna saturada al techo con la cifra del valor del archivo: con ella el globo
+// dice las dos cifras (CraterNoMedido.textoCifraArchivo) en vez de la consecuencia sola, o además de ella si otra pasada
+// del día saturó sin el techo.
+function etiquetaDiaSparkline(v, observado, noMedido, sat, sinFondo, archivo) {
   const S = typeof CraterNoMedido !== "undefined" ? CraterNoMedido.SIMBOLO + " " : "";
-  if (v > 0) return "VRP: " + fmtVRP(v) + " MW" + (sat && S ? " · " + S + "MIR saturada en el cráter: " +
-                    CraterNoMedido.consecuenciaSat(sat.techo === true, sat === true || sat.minimo === true) : "") +
+  const minimo = sat === true || (sat && sat.minimo === true);
+  const cons = !sat || !S ? "" : archivo && archivo.c
+    ? (minimo ? CraterNoMedido.consecuenciaSat(sat.techo === true, true) + "; " : "") + CraterNoMedido.textoCifraArchivo(archivo.c)
+    : CraterNoMedido.consecuenciaSat(sat.techo === true, minimo);
+  if (v > 0) return "VRP: " + fmtVRP(v) + " MW" + (sat && S ? " · " + S + "MIR saturada en el cráter: " + cons : "") +
                     (sinFondo ? " · " + S + "fondo no estimado en una pasada: la potencia puede estar sobreestimada" : "") +
                     (noMedido ? " · " + S + "una pasada no midió el cráter" : "");
   if (observado) return "pasadas medidas, sin detecciones" + (noMedido ? " · " + S + "otra pasada no midió el cráter" : "");
@@ -987,11 +1004,12 @@ function renderSparkline(canvas, sparkData, level) {
               return d.toISOString().slice(0, 10);
             },
             label: (ctx) => {
-              if (ctx.dataset.diurna) return etiquetaSolSparkline(ctx.parsed.y, sparkData.diaM && sparkData.diaM[ctx.dataIndex],
-                                                                   sparkData.diaSatOtra && sparkData.diaSatOtra[ctx.dataIndex]);   // S193; S220: con la saturación
-              return etiquetaDiaSparkline(sparkData.values[ctx.dataIndex], sparkData.observado[ctx.dataIndex],
+              if (ctx.dataset.diurna) return lineasGloboSparkline(etiquetaSolSparkline(ctx.parsed.y, sparkData.diaM && sparkData.diaM[ctx.dataIndex],
+                                                                   sparkData.diaSatOtra && sparkData.diaSatOtra[ctx.dataIndex]));   // S193; S220: con la saturación; S221: en líneas
+              return lineasGloboSparkline(etiquetaDiaSparkline(sparkData.values[ctx.dataIndex], sparkData.observado[ctx.dataIndex],
                                           sparkData.noMedido && sparkData.noMedido[ctx.dataIndex], sparkData.sat && sparkData.sat[ctx.dataIndex],
-                                          sparkData.sinFondo && sparkData.sinFondo[ctx.dataIndex]);   // R3F3-V101
+                                          sparkData.sinFondo && sparkData.sinFondo[ctx.dataIndex],
+                                          sparkData.satArchivo && sparkData.satArchivo[ctx.dataIndex]));   // R3F3-V101; S221: en líneas y con la cifra del archivo
             },
           },
           // Una sola línea nocturna por día aunque las barras de noche y de «sin pasada» compartan el día (el texto sale

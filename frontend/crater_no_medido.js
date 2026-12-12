@@ -62,7 +62,79 @@
     const sinPosicion = d.crater_sin_posicion === true;
     const alTecho = typeof d.px_saturados_al_techo === "number" && Number.isFinite(d.px_saturados_al_techo) &&
       d.px_saturados_al_techo > 0;
-    return (nMir || nSat || sinPosicion) ? { nMir, nSat, sinPosicion, alTecho } : null;
+    if (!(nMir || nSat || sinPosicion)) return null;
+    const m = { nMir, nSat, sinPosicion, alTecho };
+    const archivo = nSat && alTecho ? cifraArchivo(r) : null;
+    if (archivo) m.archivo = archivo;
+    return m;
+  }
+
+  // S221 (hallazgo F3-302 de la auditoría S219; campo de #1315, ficha v1.272). La potencia del mismo detector con la
+  // radiancia que trae el archivo, para mostrarla al lado de la publicada con el techo del sensor.
+  // POR QUÉ: con muestras I04 al techo, la potencia publicada reproduce la cifra de MIROVA pero no es una medición ni una
+  // cota (#1282); la del valor del archivo es lo que el sensor alcanzó a contar antes de saturar, que en esos píxeles es un
+  // mínimo, así que también puede quedarse corta. Con las dos a la vista, el operador ve cuánto pesa el techo en la pasada. La
+  // vía guarda diag_codigo_mirova.vrp_mw_valor_archivo sólo cuando alguna muestra entró con el techo: 0,0 si con el valor
+  // del archivo no alerta, null si esa segunda corrida falló. Devuelve {valor, publicada} sólo si el campo está y difiere
+  // de vrp_mw (la misma suma de alertados, D32) tal como se muestran (dos decimales, tres bajo 1 MW): si se leen iguales,
+  // las muestras al techo no movieron la cifra y no hay nada que agregar (null). Tampoco en una escena no medida
+  // (motivo_vacio), en una pasada lejana (distance_class «far», que el tablero publica en 0 con «sólo cráter») ni con la
+  // publicada en 0: ahí «publicada» no sería la cifra que se ve (verificador de este cambio). Sólo display.
+  function cifraArchivo(r) {
+    const d = r && r.diag_codigo_mirova;
+    if (!d || typeof d !== "object" || d.motivo_vacio || r.distance_class === "far") return null;
+    const a = d.vrp_mw_valor_archivo;
+    const valor = typeof a === "number" && Number.isFinite(a) ? a : null;
+    if (a !== null && valor === null) return null;   // sin el campo (undefined) o algo que no escribe la vía
+    const p = r.vrp_mw;
+    const publicada = typeof p === "number" && Number.isFinite(p) ? p : null;
+    if (publicada !== null && !(publicada > 0)) return null;
+    if (valor !== null && publicada !== null && mw(valor) === mw(publicada)) return null;
+    return { valor, publicada };
+  }
+
+  function mw(v) { return (v < 1 ? v.toFixed(3) : v.toFixed(2)) + " MW"; }
+
+  // Texto corto de las dos cifras, en lugar de «potencia estimada con el techo del sensor...»:
+  // «publicada 116.74 MW con el techo del sensor (no es una medición); con el valor del archivo, 43.66 MW (...)».
+  function textoArchivo(c) {
+    const pub = c.publicada !== null ? "publicada " + mw(c.publicada) + " con el techo del sensor (no es una medición)"
+                                     : SAT_TECHO;
+    const arch = c.valor === null ? "con el valor del archivo, no se pudo calcular"
+               : c.valor > 0 ? "con el valor del archivo, " + mw(c.valor) + " (lo que el sensor alcanzó a contar, puede quedarse corta)"
+               : "sin alerta con el valor del archivo";
+    return pub + "; " + arch;
+  }
+
+  // Explicación de las dos cifras (title).
+  function tituloArchivo(c) {
+    const pub = c.publicada !== null ? "La cifra publicada, " + mw(c.publicada) + ", sale con el techo del sensor: es " +
+      "la que reproduce a MIROVA, pero no es una medición. " : "";
+    const arch = c.valor === null
+      ? "La cifra con el valor del archivo (el mismo cálculo con la radiancia que el sensor alcanzó a contar antes de " +
+        "saturar) no se pudo calcular para esta pasada."
+      : c.valor > 0
+        ? "Con el valor del archivo, el mismo cálculo con la radiancia que el sensor alcanzó a contar antes de saturar, da " +
+          mw(c.valor) + ". Tampoco es la real: en los píxeles saturados esa radiancia es un mínimo, así que esta cifra " +
+          "también puede quedarse corta."
+        : "Con el valor del archivo, el mismo cálculo con la radiancia que el sensor alcanzó a contar antes de saturar, " +
+          "queda sin alerta. En los píxeles saturados esa radiancia es un mínimo, así que eso tampoco dice que no haya calor.";
+    return pub + arch;
+  }
+
+  // S221: parte un texto en líneas de hasta `ancho` caracteres, entre palabras, para los globos de Chart.js (una línea
+  // por elemento del arreglo). POR QUÉ: el globo no hace saltos de línea solo; con las dos cifras el aviso de saturación
+  // pasa de 190 caracteres y se cortaba en el borde del gráfico (minigráfico del mosaico, evolución de index), justo
+  // donde va la cifra. El texto no cambia: " ".join de las líneas lo devuelve entero.
+  function lineasGlobo(texto, ancho) {
+    const n = ancho || 48, out = [];
+    let linea = "";
+    for (const p of String(texto).split(" ")) {
+      if (linea && (linea + " " + p).length > n) { out.push(linea); linea = p; }
+      else linea = linea ? linea + " " + p : p;
+    }
+    if (linea) out.push(linea);
+    return out;
   }
 
   // Qué significa la potencia de los píxeles saturados (R15FAC-102). conTecho: alguna pasada entró con el techo;
@@ -83,8 +155,9 @@
     if (m.nMir) partes.push("MIR sin dato en " + plural(m.nMir, "píxel", "píxeles"));
     if (m.sinPosicion) partes.push("barrido sin posición sobre el cráter");
     const t = partes.length ? "cráter no medido: " + partes.join(", ") : "";
+    // S221: con la cifra del valor del archivo (cifraArchivo), las dos cifras en lugar de la consecuencia sola.
     const s = m.nSat ? "MIR saturada en " + plural(m.nSat, "píxel", "píxeles") + " del cráter: " +
-      consecuenciaSat(m.alTecho, !m.alTecho) : "";
+      (m.alTecho && m.archivo ? textoArchivo(m.archivo) : consecuenciaSat(m.alTecho, !m.alTecho)) : "";
     return [t, s].filter(Boolean).join("; ");
   }
 
@@ -105,7 +178,8 @@
       "como saturados en el MIR: el detector llegó a su cuenta máxima y la radiancia real quedó sin medir. " +
       (uno ? "Ese píxel entra" : "Esos píxeles entran") + " con el techo del sensor, el máximo de la escala de " +
       "radiancia del canal, un valor que reproduce las cifras de MIROVA; la potencia de " + esos + " es una " +
-      "estimación, no una medición ni un mínimo: puede ser mayor o menor que la real.");
+      "estimación, no una medición ni un mínimo: puede ser mayor o menor que la real." +
+      (m.archivo ? " " + tituloArchivo(m.archivo) : ""));   // S221
     else if (m.nSat) t.push("El sensor marcó " + (m.nSat === 1 ? "1 píxel" : m.nSat + " píxeles") + " del cráter como " +
       "saturados en el MIR: el calor superó el tope de la banda y el valor quedó recortado, así que la potencia de " +
       esos + " es un mínimo.");
@@ -120,7 +194,10 @@
   // lo mezclaría con otra cosa. Devuelve {nMir: 0, sinPosicion: false, nSat, alTecho: true} (lo que textoCrater y
   // tituloCrater leen) o null si no hay muestras saturadas que entraran con el techo.
   function saturadaAlTecho(m) {
-    return m && m.nSat > 0 && m.alTecho ? { nMir: 0, sinPosicion: false, nSat: m.nSat, alTecho: true } : null;
+    if (!(m && m.nSat > 0 && m.alTecho)) return null;
+    const st = { nMir: 0, sinPosicion: false, nSat: m.nSat, alTecho: true };
+    if (m.archivo) st.archivo = m.archivo;   // S221: la cifra con el valor del archivo va con el aviso
+    return st;
   }
 
   // La pasada más reciente desde `desdeMs` con la marca que pase el filtro de la vista. {rec, m, t} o null. Una escena
@@ -245,7 +322,7 @@
   }
 
   const api = { COLOR, SIMBOLO, craterNoMedido, consecuenciaSat, textoCrater, tituloCrater, ultimaPasadaNoMedida, rotuloPasada, esNoMedido, marcasGrafico,
-                saturadaAlTecho,
+                saturadaAlTecho, cifraArchivo, textoCifraArchivo: textoArchivo, lineasGlobo,
                 plugin, fondoK, fondoNoEstimado, textoFondo, tituloFondo };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else raiz.CraterNoMedido = api;
