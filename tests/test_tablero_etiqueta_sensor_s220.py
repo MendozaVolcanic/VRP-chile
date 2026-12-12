@@ -1,0 +1,332 @@
+# -*- coding: utf-8 -*-
+"""S220: el tablero nombra cada sensor con instrumento, satélite y resolución, no con la clave cruda del record.
+
+POR QUÉ. El tooltip del gráfico de una pasada decía «VIIRS_NOAA20: 0.024 MW · distancia 1.0 km del cráter · en el
+cráter · cenit 5°, azimut -74°» (Láscar, 2026-11-19 05:54 UTC, visto en el tablero) y quien lo lee no sabe si es VIIRS
+de 375 m (bandas I) o de 750 m (bandas M): son dos detectores con su propio píxel y su propio umbral, y el mismo foco
+da cifras distintas en cada uno. La convención del repo (regla A48): VIIRS_SNPP, VIIRS_NOAA20 y VIIRS_NOAA21 son 375 m;
+VIIRS_*_750, 750 m; MODIS_TERRA y MODIS_AQUA, 1 km. Sólo display: ni las claves internas, ni los JSON, ni los valores,
+ni los colores de serie, ni la detección cambian.
+
+QUÉ FIJA, ejecutando con node el archivo real frontend/etiqueta_sensor.js y funciones reales de index.html:
+(1) EtiquetaSensor.nombre da instrumento, satélite y resolución para las 8 claves del pipeline, coincide con
+    familiaSensor de cambio_detector.js (A48) en 375 contra 750, traduce las claves de MIROVA y de familia sin inventar
+    satélite y devuelve tal cual lo que no reconoce.
+(2) El tooltip del gráfico de evolución (armarEvolucion) del caso real dice «VIIRS NOAA-20 375 m: 0.024 MW», y el de la
+    misma pasada en 750 m y en MODIS, su nombre.
+(3) index.html, diario.html y mosaico.html cargan etiqueta_sensor.js y definen nombreSensor, que sin el módulo devuelve
+    la clave (la página no se rompe si el archivo no carga).
+(4) Inventario: toda lectura de `.sensor` en frontend/*.html y frontend/*.js está traducida o clasificada como uso
+    interno (agrupar, comparar, indexar colores, armar claves, copiar datos) o en la lista explícita, con su motivo. Un
+    lugar visible nuevo con la clave cruda cae aquí. `python tests/test_tablero_etiqueta_sensor_s220.py` imprime el
+    inventario completo.
+
+DATOS. El record del caso real (VIIRS_NOAA20, 0,024 MW, 1,0 km, cenit 5°, azimut -74°) no está en
+data/mirova_equivalent/Lascar.json de origin/main del 2026-12-11 (buscado por fecha y por cenit y azimut: SIN DATO de
+qué record exacto era), así que es un record sintético con esos valores, armado con _rec de la prueba S184.
+
+LAS DOS PREGUNTAS DEL INSTRUMENTO. (1) ¿Fallaría con el código mal? Contra origin/main el tooltip dice
+«VIIRS_NOAA20: 0.024 MW» y la prueba cae; las mutaciones (375 por 750, sin satélite, un lugar sin traducir, sin la
+etiqueta script) están contadas en el PR. (2) ¿Y si la carga muriera? `_node` exige returncode 0, cada función se
+extrae del texto real y el inventario exige que cada archivo exista y tenga lecturas de `.sensor`.
+"""
+import json
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import test_tablero_evolucion_como_mirova_s184 as E  # noqa: E402
+
+RAIZ = Path(__file__).resolve().parents[1]
+FRONT = RAIZ / "frontend"
+MODULO = FRONT / "etiqueta_sensor.js"
+PAGINAS = ["index.html", "diario.html", "mosaico.html"]
+
+nodo = pytest.mark.skipif(shutil.which("node") is None, reason="las vistas se prueban con node")
+
+
+def _correr(js, tmp_path):
+    f = tmp_path / "t.js"
+    f.write_text(js, encoding="utf-8")
+    r = subprocess.run(["node", str(f)], capture_output=True, text=True, encoding="utf-8", timeout=300)
+    assert r.returncode == 0, r.stderr[-3000:]
+    return json.loads(r.stdout)
+
+
+# ── (1) El módulo ────────────────────────────────────────────────────────────────────────────────────────────────────
+
+ESPERADO = {
+    "VIIRS_SNPP": "VIIRS Suomi NPP 375 m", "VIIRS_NOAA20": "VIIRS NOAA-20 375 m", "VIIRS_NOAA21": "VIIRS NOAA-21 375 m",
+    "VIIRS_SNPP_750": "VIIRS Suomi NPP 750 m", "VIIRS_NOAA20_750": "VIIRS NOAA-20 750 m",
+    "VIIRS_NOAA21_750": "VIIRS NOAA-21 750 m", "MODIS_TERRA": "MODIS Terra 1 km", "MODIS_AQUA": "MODIS Aqua 1 km",
+    # claves de MIROVA (data/mirova) y de familia: sin satélite, que no dicen
+    "MODIS": "MODIS 1 km", "VIIRS375": "VIIRS 375 m", "VIIRS750": "VIIRS 750 m", "VIIRS": "VIIRS 750 m",
+    # lo que no se reconoce va tal cual
+    "VIIRS_NOAA22": "VIIRS_NOAA22", "MSI": "MSI", "": "",
+}
+
+
+@nodo
+def test_nombre_de_cada_clave(tmp_path):
+    js = ("const ES = require(%s);\n" % json.dumps(str(MODULO)) +
+          "const claves = %s;\n" % json.dumps(list(ESPERADO)) +
+          "console.log(JSON.stringify({ nombres: claves.map(ES.nombre), nulo: [ES.nombre(null), ES.nombre(undefined)] }));\n")
+    o = _correr(js, tmp_path)
+    assert dict(zip(ESPERADO, o["nombres"])) == ESPERADO
+    assert o["nulo"] == ["", ""]
+
+
+def _familia_cambio_detector():
+    """familiaSensor de cambio_detector.js (A48), extraída del texto real: no se exporta."""
+    src = (FRONT / "cambio_detector.js").read_text(encoding="utf-8")
+    m = re.search(r"\n(\s*)function familiaSensor\(", src)
+    assert m, "no encontré familiaSensor en cambio_detector.js"
+    i = src.index("{", m.end())
+    prof = 0
+    for j in range(i, len(src)):
+        prof += {"{": 1, "}": -1}.get(src[j], 0)
+        if prof == 0:
+            return src[m.start() + 1:j + 1]
+    raise AssertionError("llave sin cerrar en familiaSensor")
+
+
+@nodo
+def test_resolucion_coincide_con_familia_a48(tmp_path):
+    """375 contra 750 sale de la misma convención que usa cambio_detector.js para separar las familias."""
+    js = ("const ES = require(%s);\n" % json.dumps(str(MODULO)) + _familia_cambio_detector() + "\n" +
+          "const claves = %s;\n" % json.dumps([c for c in ESPERADO if "_" in c and c != "VIIRS_NOAA22"]) +
+          "console.log(JSON.stringify(claves.map(c => [c, familiaSensor(c), ES.partes(c).resolucion])));")
+    filas = _correr(js, tmp_path)
+    assert len(filas) == 8
+    for clave, familia, resol in filas:
+        assert {"MODIS": "1 km", "VIIRS375": "375 m", "VIIRS750": "750 m"}[familia] == resol, (clave, familia, resol)
+
+
+# ── (2) El tooltip del caso real ─────────────────────────────────────────────────────────────────────────────────────
+
+TOOLTIP = """
+const out = {};
+for (const sensor of ["VIIRS_NOAA20", "VIIRS_NOAA20_750", "MODIS_AQUA"]) {
+  const d = { records: [Object.assign(_rec0(), { sensor })], mirovaRecords: [], mirovaDiaOcr: [] };
+  const h = mk("div"); armarEvolucion(h, V34, d, 5, {});
+  const c = charts["evol-1"];
+  const ds = c.data.datasets.find(x => (x.data || []).some(p => p.p && p.p.dt === "2026-11-19 05:54"));
+  out[sensor] = c.options.plugins.tooltip.callbacks.label({ raw: ds.data.find(p => p.p && p.p.dt === "2026-11-19 05:54"),
+                                                            dataset: ds, parsed: { y: 0.024 } });
+}
+console.log(JSON.stringify(out));
+"""
+
+
+def _js_tooltip(src):
+    """El arnés de la prueba S184 (sus constantes, funciones y DOM sintético), con el módulo y nombreSensor si están.
+
+    Contra origin/main no hay módulo ni nombreSensor: el tooltip se arma igual con lo que la página tiene y la aserción
+    muestra el texto que se ve hoy. Que las páginas carguen el módulo y definan nombreSensor lo exige la prueba (3)."""
+    cab = ("const CambioDetector = require(%s);\n" % json.dumps(str(E.CAMBIO)) +
+           "const EtiquetaSensor = (() => { try { return require(%s); } catch (e) { return undefined; } })();\n"
+           % json.dumps(str(MODULO)))
+    funcs = [f for f in E.FUNCIONES if f != "nombreSensor"]
+    if re.search(r"\nfunction nombreSensor\(", src):
+        funcs.append("nombreSensor")
+    return (cab + "\n".join(E._const(src, c) for c in E.CONSTANTES) + "\n" +
+            "\n".join(E._fuente(src, f) for f in funcs))
+
+
+@nodo
+def test_tooltip_del_caso_real_dice_satelite_y_resolucion(tmp_path):
+    src = (FRONT / "index.html").read_text(encoding="utf-8")
+    rec = E._rec(dt="2026-11-19 05:54", sensor="VIIRS_NOAA20", dist=1.0, vrp=0.024, sensor_zenith_deg=5.0,
+                 sensor_azimuth_deg=-74.0)
+    cuerpo = ("const _rec0 = () => JSON.parse(JSON.stringify(%s));\n" % json.dumps(rec) +
+              "\n(async () => {\n" + TOOLTIP + "\n})().catch(e => { console.error(e.stack); process.exit(1); });")
+    o = _correr(_js_tooltip(src) + "\n" + E.ARNES.replace('Date.parse("2026-11-14T12:00:00Z")',
+                                                           'Date.parse("2026-11-20T12:00:00Z")') + cuerpo, tmp_path)
+    assert o["VIIRS_NOAA20"][0] == " VIIRS NOAA-20 375 m: 0.024 MW", o["VIIRS_NOAA20"]
+    assert o["VIIRS_NOAA20"][1].startswith("  distancia 1.0 km") and o["VIIRS_NOAA20"][1].endswith("en el cráter"), o
+    assert o["VIIRS_NOAA20"][2] == "  cenit 5°, azimut -74°", o["VIIRS_NOAA20"]
+    assert o["VIIRS_NOAA20_750"][0] == " VIIRS NOAA-20 750 m: 0.024 MW", o["VIIRS_NOAA20_750"]
+    assert o["MODIS_AQUA"][0] == " MODIS Aqua 1 km: 0.024 MW", o["MODIS_AQUA"]
+
+
+# ── (3) Las páginas cargan el módulo ─────────────────────────────────────────────────────────────────────────────────
+
+def _fuente_pagina(src, nombre):
+    m = re.search(r"\nfunction " + re.escape(nombre) + r"\(", src)
+    assert m, "no encontré " + nombre
+    i = src.index("{", m.end())
+    prof = 0
+    for j in range(i, len(src)):
+        prof += {"{": 1, "}": -1}.get(src[j], 0)
+        if prof == 0:
+            return src[m.start() + 1:j + 1]
+    raise AssertionError("llave sin cerrar en " + nombre)
+
+
+@pytest.mark.parametrize("pagina", PAGINAS)
+def test_pagina_carga_el_modulo_y_define_nombre_sensor(pagina):
+    src = (FRONT / pagina).read_text(encoding="utf-8")
+    assert src.count('<script src="etiqueta_sensor.js"></script>') == 1, pagina
+    assert _fuente_pagina(src, "nombreSensor")
+
+
+@nodo
+@pytest.mark.parametrize("pagina", PAGINAS)
+def test_nombre_sensor_con_y_sin_modulo(pagina, tmp_path):
+    f = _fuente_pagina((FRONT / pagina).read_text(encoding="utf-8"), "nombreSensor")
+    js = (f + "\nconst sin = [nombreSensor('VIIRS_NOAA20'), nombreSensor(null)];\n"
+          "var EtiquetaSensor = require(%s);\n" % json.dumps(str(MODULO)) +
+          "console.log(JSON.stringify({ sin, con: [nombreSensor('VIIRS_NOAA20'), nombreSensor('MODIS_AQUA')] }));")
+    o = _correr(js, tmp_path)
+    assert o["sin"] == ["VIIRS_NOAA20", ""], o
+    assert o["con"] == ["VIIRS NOAA-20 375 m", "MODIS Aqua 1 km"], o
+
+
+# ── (4) Inventario de lecturas de `.sensor` ──────────────────────────────────────────────────────────────────────────
+
+TRADUCEN = {"nombreSensor", "EtiquetaSensor.nombre"}
+# Rótulo de familia con resolución y sin satélite («VIIRS 375»), en la línea compacta de la tarjeta del mosaico, como
+# ETIQUETA_SENSOR en la de index.html: ya dice la resolución; el title de la misma tarjeta lleva el nombre completo.
+ROTULOS_FAMILIA = {"etiquetaSensorMosaico"}
+# Funciones que reciben la clave para agrupar, buscar color, tamaño de píxel o satélite: no la muestran tal cual.
+INTERNAS = {"sensorGroup", "ourSensorBucket", "mirovaSensorBucket", "mirovaBucket", "sensorBucket", "sensorFootprintKm",
+            "familiaSensor", "sensorInfo", "ladoCeldaKm", "satelite", "instrumento", "makeHotspotMarker"}
+# Lecturas que no son ninguna de las clases automáticas, una por una con su motivo. (archivo, fragmento de la línea).
+EXPLICITAS = [
+    ("diario.html", 'const s = String((r && r.sensor) || "").toUpperCase();',
+     "se usa para decidir si la pasada es de día (MODIS), no se muestra"),
+    ("index.html", 'const s = String((r && r.sensor) || "").toUpperCase();',
+     "se usa para decidir si la pasada es de día (MODIS), no se muestra"),
+    ("mosaico.html", 'const s = String((r && r.sensor) || "").toUpperCase();',
+     "se usa para decidir si la pasada es de día (MODIS), no se muestra"),
+    ("index.html", 'const s = r.sensor || r.Sensor || "";',
+     "clave de MIROVA para sensorInfo y para la clave día|sensor; lo que se muestra es info.label"),
+    ("index.html", 'const s = (r && (r.sensor || r.Sensor)) || "";',
+     "sensorGroupMirova: agrupa la clave de MIROVA"),
+    ("index.html", 'return ["    " + p.sensor + " · " + p.dt',
+     "p.sensor ya es el rótulo de sensorInfo (MODIS, VIIRS 375m, VIIRS 750m), no la clave"),
+    ("index.html", 'const sp = noche.filter(p => p.sensor === s.label);',
+     "compara con el rótulo de la serie"),
+    ("index.html", '"pasada_" + pasadaMedida.sensor',
+     "nombre del archivo KMZ: sin espacios, la clave sirve"),
+    ("index.html", "EVOL_DIAS.sensor",
+     "propiedad «sensor» de la constante de ventanas del gráfico, no la clave de un record"),
+    ("index.html", "}, r.sensor).addTo(overviewHotspotGroup)",
+     "último argumento de makeHotspotMarker (la llamada ocupa varias líneas): elige el ícono"),
+    ("index.html", 'const _s = String(r.sensor || "").toUpperCase();',
+     "decide si se usa el núcleo F5 (VIIRS 375), no se muestra"),
+    ("cobertura.js", 'return a.sensor + ": sin pasadas nocturnas "',
+     "a.sensor es el rótulo de familia de SENSORES (MODIS, VIIRS 375, VIIRS 750) y el satélite va después, de SATELITE"),
+    ("historia_34.js", 'const clave = r => (r && r.datetime_utc) + "|" + (r && r.sensor);',
+     "clave interna para unir la historia"),
+    ("kmz_pixeles.js", '["sensor", r.sensor],',
+     "dato del KML (ExtendedData), una columna con la clave del pipeline; el título de la pasada ya dice instrumento y satélite"),
+    ("swir.js", "celda(`${e.plataforma} ${e.sensor} (${e.pixel_m} m)`)",
+     "SWIR (Sentinel-2 MSI, Landsat OLI): otros instrumentos, ya con plataforma y tamaño de píxel"),
+    ("swir.js", '.filter((e) => e && e.sensor === "MSI"',
+     "filtra por instrumento"),
+    ("swir.js", "return filtrarSensor(estado.doc.escenas, estado.sensor);",
+     "estado del selector, no se muestra"),
+    ("swir.js", 'estado.sensor = $("sel-sensor").value;',
+     "estado del selector, no se muestra"),
+    ("miniaturas.js", "let fam = FAMILIAS.some(f => f.key === opts.sensor) ? opts.sensor : familiaElegida;",
+     "familia elegida para el panel, no se muestra"),
+]
+
+_LECTURA = re.compile(r"(?<=[\w$\)\]\?])\.(?:sensor|Sensor)\b(?![\w-])")
+
+
+def _llamada_que_envuelve(linea, i):
+    """Primera llamada con nombre (o corchete de índice) que envuelve la posición i de la línea, o None."""
+    prof = 0
+    j = i - 1
+    while j >= 0:
+        c = linea[j]
+        if c in ")]":
+            prof += 1
+        elif c in "([":
+            if prof == 0:
+                if c == "[":
+                    return "["
+                m = re.search(r"([\w$]+(?:\.[\w$]+)*)\s*$", linea[:j])
+                if m:
+                    return m.group(1)
+                # paréntesis sin nombre: sigue hacia afuera
+            else:
+                prof -= 1
+        j -= 1
+    return None
+
+
+def clasificar(archivo, linea, ini, fin):
+    antes, despues = linea[:ini], linea[fin:]
+    if linea.lstrip().startswith("//"):
+        return "COMENTARIO", ""
+    for frag, archivo_e, motivo in ((f, a, mo) for a, f, mo in EXPLICITAS):
+        if archivo_e == archivo and frag in linea:
+            return "EXPLICITA", motivo
+    envuelve = _llamada_que_envuelve(linea, ini)
+    if envuelve in TRADUCEN:
+        return "TRADUCIDA", envuelve
+    if envuelve in ROTULOS_FAMILIA:
+        return "ROTULO_FAMILIA", envuelve
+    if envuelve in INTERNAS:
+        return "INTERNA", "argumento de " + envuelve
+    if envuelve == "[":
+        return "INTERNA", "índice de un mapa (color)"
+    if re.match(r"\s*(===|!==|==|!=|\??\.(startsWith|endsWith|includes)\()", despues) or re.search(r"(===|!==)\s*[\w$.?()&|\" ]*$", antes):
+        return "INTERNA", "comparación"
+    if re.search(r"\bsensor:\s*[\w$.?()&|\" ]*$", antes):
+        return "INTERNA", "copia a un objeto de datos"
+    if re.search(r'(\+\s*"\|"\s*\+\s*|\|\$\{)\s*[\w$.]*$', antes):
+        return "INTERNA", "clave de búsqueda (fecha|sensor)"
+    return "SIN_CLASIFICAR", ""
+
+
+def inventario():
+    filas = []
+    archivos = sorted(FRONT.glob("*.html")) + sorted(FRONT.glob("*.js"))
+    for f in archivos:
+        for n, linea in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+            for m in _LECTURA.finditer(linea):
+                clase, motivo = clasificar(f.name, linea, m.start(), m.end())
+                filas.append((f.name, n, clase, motivo, linea.strip()[:160]))
+    return filas
+
+
+def test_inventario_sin_clave_cruda_visible():
+    filas = inventario()
+    por_archivo = {f for f, *_ in filas}
+    for pagina in PAGINAS + ["kmz_pixeles.js", "miniaturas.js"]:
+        assert pagina in por_archivo, "el inventario no leyó " + pagina     # la carga no murió
+    sin = [f"{a}:{n}: {t}" for a, n, c, _, t in filas if c == "SIN_CLASIFICAR"]
+    assert not sin, "lecturas de .sensor sin traducir ni clasificar:\n" + "\n".join(sin)
+    usadas = {(a, frag) for a, frag, _ in EXPLICITAS
+              if any(fa == a and c == "EXPLICITA" and frag[:60] in t for fa, _, c, _, t in filas)}
+    viejas = [e[:2] for e in EXPLICITAS if (e[0], e[1]) not in usadas]
+    assert not viejas, "entradas explícitas que ya no aparecen (sacarlas): %s" % viejas
+    assert sum(c == "TRADUCIDA" for _, _, c, _, _ in filas) >= 20
+
+
+def test_control_el_inventario_ve_una_clave_cruda():
+    """Control del instrumento: una línea con la clave cruda en un popup sale SIN_CLASIFICAR."""
+    linea = "`<b>${r.sensor}</b><br>`"
+    m = _LECTURA.search(linea)
+    assert clasificar("index.html", linea, m.start(), m.end())[0] == "SIN_CLASIFICAR"
+    linea = "`<b>${nombreSensor(r.sensor)}</b><br>`"
+    m = _LECTURA.search(linea)
+    assert clasificar("index.html", linea, m.start(), m.end())[0] == "TRADUCIDA"
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    from collections import Counter
+    filas = inventario()
+    for a, n, c, mo, t in filas:
+        print(f"{a}:{n}\t{c}\t{mo}\t{t}")
+    print("\nTOTAL", len(filas), dict(Counter(x[2] for x in filas)))
