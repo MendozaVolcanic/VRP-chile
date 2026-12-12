@@ -23,10 +23,9 @@ ROOT = AQUI.parents[1]
 for p in (ROOT, ROOT / "scripts", AQUI):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
-from seleccion import CLAVE, llave, seleccionar  # noqa: E402
+from seleccion import CLAVE, firma, llave, seleccionar  # noqa: E402
 
 VERSIONES = {"002": "2", "021": "2.1"}   # colección del nombre del gránulo -> versión de CMR (pipeline/fetch.py)
-COMPARAR = ("vrp_mw", "n_anomalous_pixels", "distance_class", "final_hotspot_lat", "final_hotspot_lon")
 
 
 def partes(nombre):
@@ -59,7 +58,7 @@ def medir(volcan, r, v, tmp):
     d = tmp / sello
     d.mkdir(parents=True, exist_ok=True)
     out = {"llave": llave(volcan, r), "archivo": f"data/mirova_equivalent/{volcan}.json",
-           "publicado": {k: r.get(k) for k in COMPARAR}}
+           "publicado": firma(r)}
     try:
         l1b = bajar(sn, version, sello, r["granule"], d, v["lat"], v["lon"])
         geo = bajar(sn_geo, version, sello, None, d, v["lat"], v["lon"])
@@ -78,7 +77,7 @@ def medir(volcan, r, v, tmp):
             out["estado"] = "sin_record"
             return out
         dg = rec.get("diag_codigo_mirova") or {}
-        out["recalculado"] = {k: rec.get(k) for k in COMPARAR}
+        out["recalculado"] = firma(rec)
         out["granule_recalculado"] = rec.get("granule")
         out["px_saturados_al_techo"] = dg.get("px_saturados_al_techo")
         out[CLAVE] = dg.get(CLAVE)
@@ -120,6 +119,11 @@ def main():
     outd.mkdir(parents=True, exist_ok=True)
     sel = seleccionar(ROOT)
     print(f"records a medir: {len(sel)}")
+    if not sel:
+        # verificador de #1318 (C1): sin nada que medir no se sale en verde; el JSON vacío queda igual de artefacto
+        json.dump({"records": []}, open(outd / "valores_valor_archivo.json", "w", encoding="utf-8"))
+        print("no hay records que medir: nada que aplicar")
+        return 1
     res = []
     for i, (p, r) in enumerate(sel, 1):
         res.append(medir(p.stem, r, volcanes[p.stem], tmp))

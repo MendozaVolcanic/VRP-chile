@@ -15,7 +15,7 @@ from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI))
-from seleccion import CLAVE, llave, seleccionar  # noqa: E402
+from seleccion import CLAVE, firma, llave, seleccionar  # noqa: E402
 
 
 def main():
@@ -30,8 +30,18 @@ def main():
     por_archivo, aplicadas, saltadas = {}, [], []
     for p, r in sel:
         x = valores.get(llave(p.stem, r))
-        if not x or not x.get("coincide") or x.get(CLAVE) is None:
-            saltadas.append((llave(p.stem, r), "sin medicion" if not x else f"no coincide ({x.get('estado')})"))
+        if not x:
+            saltadas.append((llave(p.stem, r), "sin medicion"))
+            continue
+        if not x.get("coincide"):
+            saltadas.append((llave(p.stem, r), f"lo recalculado no coincide con lo publicado (estado {x.get('estado')})"))
+            continue
+        if x.get(CLAVE) is None:
+            saltadas.append((llave(p.stem, r), "la medición no trae la cifra (null)"))
+            continue
+        # verificador de #1318 (C3): lo publicado que se midió tiene que seguir siendo el record de hoy
+        if x.get("publicado") != firma(r):
+            saltadas.append((llave(p.stem, r), "el record publicado cambió desde la medición"))
             continue
         por_archivo.setdefault(p, {})[(r["datetime_utc"], r["sensor"], r["granule"])] = x[CLAVE]
     for p, cambios in sorted(por_archivo.items()):
@@ -62,7 +72,8 @@ def main():
     for k, motivo in saltadas:
         print(f"SALTA {k}: {motivo}")
     print(f"aplicadas {len(aplicadas)}, saltadas {len(saltadas)}, archivos {len(por_archivo)}")
-    return 0
+    # verificador de #1318 (C3): con records pendientes y ninguno aplicado, algo anda mal: no salir en verde
+    return 1 if sel and not aplicadas else 0
 
 
 if __name__ == "__main__":

@@ -4,6 +4,10 @@ import json
 from pathlib import Path
 
 CLAVE = "vrp_mw_valor_archivo"
+# Lo que tiene que ser igual entre lo publicado y lo recalculado para insertar el número (verificador de #1318: también
+# los dos contadores de saturación, que dicen si la segunda corrida se disparó por las mismas muestras).
+COMPARAR = ("vrp_mw", "n_anomalous_pixels", "distance_class", "final_hotspot_lat", "final_hotspot_lon")
+COMPARAR_DIAG = ("px_saturados_al_techo", "px_saturados_radio_km")
 
 
 def seleccionar(raiz):
@@ -20,3 +24,11 @@ def seleccionar(raiz):
 
 def llave(volcan, r):
     return f"{volcan}|{r.get('datetime_utc')}|{r.get('sensor')}|{r.get('granule')}"
+
+
+def firma(r):
+    """Los campos que deben coincidir, del record r (publicado o recalculado)."""
+    dg = r.get("diag_codigo_mirova") or {}
+    out = {k: r.get(k) for k in COMPARAR}
+    out.update({f"diag.{k}": dg.get(k) for k in COMPARAR_DIAG})
+    return out
