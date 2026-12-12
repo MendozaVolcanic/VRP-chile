@@ -6,7 +6,7 @@
 <title>VRP Chile: Vista Diaria · 11 Tier A</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
-<script src="periodo.js"></script><!-- S153: período (noche o rango) común a las tres vistas --> <script src="diurno.js"></script><!-- S193: qué pasada nuestra es diurna (MODIS de día) y su sol; misma línea por G8 -->
+<script src="periodo.js"></script><!-- S153: período (noche o rango) común a las tres vistas --> <script src="diurno.js"></script><!-- S193: qué pasada nuestra es diurna (MODIS de día) y su sol; misma línea por G8 --> <script src="etiqueta_sensor.js"></script><!-- S220: nombre del sensor con satélite y resolución (sólo display); misma línea por G8 -->
 <script src="cambio_detector.js"></script><!-- S153: marca de la fecha de adopción del detector K (aviso y línea vertical) --> <script>if (typeof CambioDetector === "undefined") console.error("VRP Chile: no cargó cambio_detector.js; los filtros de cirrus y campo difuso ocultan también los records de la vía «código MIROVA» (regla anterior a S173)");</script><!-- S173 S1 (VPR944-02): la exención de la vía cae a la regla anterior si el módulo no carga; esto lo dice en consola. Misma línea por el guard G8 --> <script src="cese_plataformas.js"></script><!-- S159: aviso del cese de Suomi NPP (NASA, 2026-11-02 13:00 UTC) y línea vertical; en la misma línea para no correr las citas archivo:línea del CLAUDE.md (guard G8) --> <script src="agua.js"></script><!-- S193: marca «pico sobre agua» (sólo display); misma línea por G8 --> <script src="cumbre.js"></script><!-- S194: marca «también hay calor en la cumbre» (sólo display); misma línea por G8 --> <script src="crater_no_medido.js"></script><!-- S194: marca «cráter no medido» (MIR perdida o saturada sobre el cráter; sólo display); misma línea por G8 --> <script src="provisorio_nrt.js"></script><!-- S219: conteo «provisorias (NRT)» del período (sólo display); misma línea por G8 --> <script>if (typeof ProvisorioNrt === "undefined") console.warn("VRP Chile: no cargó provisorio_nrt.js; las pasadas NRT se ven sin el rótulo «provisorio (NRT)»");</script> <script src="cobertura.js"></script><!-- S199 (F6-112): pasadas no medidas (data/cobertura/; sólo display); misma línea por G8 --> <script src="leyenda_comun.js"></script><!-- S205: una sola leyenda para los 11 gráficos (sólo display); misma línea por G8 --> <script src="azufral.js"></script><!-- S220: aviso «la potencia puede incluir el campo geotermal El Azufral» en Cordón Caulle (sólo display); misma línea por G8 --> <script>if (typeof AzufralTablero === "undefined") console.warn("VRP Chile: no cargó azufral.js; las pasadas de Cordón Caulle se ven sin el aviso del campo geotermal El Azufral");</script>
 <style>
 :root {
@@ -611,11 +611,16 @@ if (typeof Chart !== "undefined" && !Chart.Interaction.modes.indexMasSol) {
     return base.concat(sol);
   };
 }
+// S220: nombre del sensor para lo que se muestra («VIIRS NOAA-20 375 m», «MODIS Aqua 1 km»), de etiqueta_sensor.js. Si el
+// módulo no cargó, la clave tal cual: la página sigue andando. Sólo display.
+function nombreSensor(s) {
+  return typeof EtiquetaSensor !== "undefined" ? EtiquetaSensor.nombre(s) : String(s == null ? "" : s);
+}
 // Lineas extra del tooltip del sol (aparte, para que no se corten en una tarjeta angosta).
 function mirovaLineasDia(item) {
   const p = item && item.raw;
   if (!p || !p.dia) return [];
-  return ["  " + p.sensor + " · " + p.dt + " UTC" + (p.ocr ? " (OCR)" : ""), "  " + MIROVA_DIA_TXT];
+  return ["  " + nombreSensor(p.sensor) + " · " + p.dt + " UTC" + (p.ocr ? " (OCR)" : ""), "  " + MIROVA_DIA_TXT];
 }
 // V31.1 (Mirova-v1, 2026-10-15): pasada con VRP leido de su imagen pero SIN distancia propia (la imagen de
 // distancia de MIROVA ya era de otra pasada): X y tooltip. Su dist queda null, asi que no entra a la mediana.
@@ -743,7 +748,7 @@ function textoMaxDiaDiario(maxDia) {
   return {
     texto: DiurnoTablero.SIMBOLO + " máx. de día: " + maxDia.v.toFixed(2) + " MW" +
       (m ? " · " + CraterNoMedido.SIMBOLO + " " + CraterNoMedido.textoCrater(m) : ""),
-    title: "Máximo de las pasadas de día del período: " + dt + " UTC, " + (r.sensor || "sensor sin dato") + ". " +
+    title: "Máximo de las pasadas de día del período: " + dt + " UTC, " + (nombreSensor(r.sensor) || "sensor sin dato") + ". " +
       "De día la lectura puede incluir reflejo solar, así que no entra en «Max VRP» ni en la mediana, que son de la noche." +
       (m ? " " + CraterNoMedido.tituloCrater(m) : ""),
   };
