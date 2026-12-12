@@ -252,7 +252,12 @@ def _llamada_que_envuelve(linea, i):
         elif c in "([":
             if prof == 0:
                 if c == "[":
-                    return "["
+                    previo = re.search(r"([\w$]+|[\)\]])\s*$", linea[:j])
+                    if previo and previo.group(1) not in ("return", "typeof", "in", "of", "case", "else", "yield",
+                                                          "await", "new", "void", "delete"):
+                        return "["          # índice: mapa[clave]
+                    j -= 1
+                    continue                # arreglo literal: sus elementos se muestran o no según la llamada de afuera
                 m = re.search(r"([\w$]+(?:\.[\w$]+)*)\s*$", linea[:j])
                 if m:
                     return m.group(1)
@@ -316,6 +321,9 @@ def test_inventario_sin_clave_cruda_visible():
 def test_control_el_inventario_ve_una_clave_cruda():
     """Control del instrumento: una línea con la clave cruda en un popup sale SIN_CLASIFICAR."""
     linea = "`<b>${r.sensor}</b><br>`"
+    m = _LECTURA.search(linea)
+    assert clasificar("index.html", linea, m.start(), m.end())[0] == "SIN_CLASIFICAR"
+    linea = 'return [" " + p.sensor + ": " + p.y.toFixed(3) + " MW",'   # dentro de un arreglo literal, no un índice
     m = _LECTURA.search(linea)
     assert clasificar("index.html", linea, m.start(), m.end())[0] == "SIN_CLASIFICAR"
     linea = "`<b>${nombreSensor(r.sensor)}</b><br>`"
