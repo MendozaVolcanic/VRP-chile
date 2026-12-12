@@ -8,6 +8,10 @@
 // cual, el sin dato con un tramado (no blanco, para no confundirlo con un foco saturado, como pasa en MIROVA) y los
 // píxeles alertados del índice en rojo encima. El borde va con el color de la clase de la pasada.
 const Miniaturas = (() => {
+  // S220: nombre del sensor con satélite y resolución (frontend/etiqueta_sensor.js); sin el módulo, la clave tal cual.
+  function nombreSensor(s) {
+    return typeof EtiquetaSensor !== "undefined" ? EtiquetaSensor.nombre(s) : String(s == null ? "" : s);
+  }
   const FAMILIAS = [
     { key: "VIIRS375", label: "VIIRS 375" },
     { key: "VIIRS750", label: "VIIRS 750" },
@@ -222,7 +226,7 @@ const Miniaturas = (() => {
     if (entrada.archivo) {
       const cv = nodo("canvas", "mini-canvas");
       cv.setAttribute("role", "img");
-      cv.setAttribute("aria-label", `NTI de la pasada ${entrada.datetime_utc} UTC, ${entrada.sensor}`);
+      cv.setAttribute("aria-label", `NTI de la pasada ${entrada.datetime_utc} UTC, ${nombreSensor(entrada.sensor)}`);
       const img = new Image();
       img.onload = () => pintar(cv, img, entrada);
       img.onerror = () => { marco.textContent = "No cargó la imagen"; };
@@ -245,8 +249,10 @@ const Miniaturas = (() => {
     const zen = entrada.sensor_zenith_deg, azi = entrada.sensor_azimuth_deg;
     pie.appendChild(nodo("div", "mini-geo",
       (zen != null ? `cenit ${Math.round(zen)}°` : "cenit ?") + (azi != null ? ` · azimut ${Math.round(azi)}°` : "")));
-    const sat = String(entrada.sensor || "").replace(/^VIIRS_|^MODIS_/, "").replace(/_750$/, "");
-    let l3 = sat + (entrada.product_version === "nrt" ? " · NRT" : "");
+    // S220: con el módulo, satélite y resolución (antes «NOAA20», sin decir 375 o 750); sin él, el texto corto de antes.
+    let l3 = (typeof EtiquetaSensor !== "undefined" ? EtiquetaSensor.nombre(entrada.sensor)
+              : String(entrada.sensor || "").replace(/^VIIRS_|^MODIS_/, "").replace(/_750$/, "")) +
+             (entrada.product_version === "nrt" ? " · NRT" : "");
     // S198: desde que main abrió el día de MODIS (S193) el store trae pasadas diurnas; de día el MIR suma luz solar
     // reflejada y la imagen sale más clara sin que haya calor, así que se dice.
     if (entrada.dayflag === 1) l3 += " · de día";

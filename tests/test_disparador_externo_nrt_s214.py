@@ -19,6 +19,11 @@ el paso no está: las pruebas caen; las mutaciones están en D:/vrp-trabajo/temp
 (2) ¿Y si no hubiera nada que encontrar? Con la cadencia real (12 por día, a las hh:10:27) evaluada cada 10 min durante
 tres días no alerta nunca (nulo, A110); en 36 días reales el mayor hueco dentro de la ventana fue 2 h, y la regla pide
 3 horas seguidas sin despacho.
+
+⚠️ S220 (auditoría S219, F2-204): «cada hora a las hh:10 UTC, de 01:10 a 12:10» quedó OBSOLETO desde el 2026-12-09
+18:10 UTC: cron-job.org despacha las 24 h y `decidirDisparador` cuenta las 24 h (tests/test_vigilancia_cadencia_s220.py).
+Los días de prueba de este archivo pasaron a 24 despachos; las pruebas que dependían de que las 13 a 00 UTC no
+existieran se reescribieron con su motivo al lado. El texto de arriba se conserva (A113).
 """
 import json
 import shutil
@@ -53,8 +58,8 @@ def corrida(creada, evento="workflow_dispatch", login="MendozaVolcanic", tipo="U
 
 
 def dia_normal(fecha):
-    """Los 12 despachos de un día como los reales: hh:10:27 UTC, de 01 a 12."""
-    return [corrida(f"{fecha}T{h:02d}:10:27Z") for h in range(1, 13)]
+    """Los despachos de un día como los reales: hh:10:27 UTC. S220: las 24 h (antes, de 01 a 12)."""
+    return [corrida(f"{fecha}T{h:02d}:10:27Z") for h in range(24)]
 
 
 def test_caso_real_cero_despachos_externos_alerta():
@@ -67,7 +72,7 @@ def test_caso_real_cero_despachos_externos_alerta():
     ]
     d = decidir(runs, "2026-12-06T12:40:00Z")
     assert d["accion"] == "alerta", d
-    assert d["ultimo"] == "2026-12-04T12:10:27Z", d          # el issue dice desde cuándo calla
+    assert d["ultimo"] == "2026-12-04T23:10:27Z", d          # el issue dice desde cuándo calla (S220: 24 h)
 
 
 def test_nulo_cadencia_real_tres_dias_no_alerta_nunca():
@@ -77,11 +82,12 @@ def test_nulo_cadencia_real_tres_dias_no_alerta_nunca():
     while t < datetime(2026, 12, 7, 0, 0, tzinfo=timezone.utc):
         instantes.append(t.strftime(FMT))
         t += timedelta(minutes=10)
-    codigo = ("const {decidirDisparador} = require(%s); const runs = %s; "
-              "console.log(JSON.stringify(%s.map((a) => [a, decidirDisparador("
-              "runs.filter((r) => r.created_at <= a), Date.parse(a))])));") % (
-        json.dumps(str(JS)), json.dumps(runs), json.dumps(instantes))
-    res = json.loads(subprocess.run(["node", "-e", codigo], capture_output=True, text=True, check=True).stdout)
+    # S220: con 24 despachos al día los datos no caben en la línea de comandos de Windows (32 k): van por stdin.
+    codigo = ("const {decidirDisparador} = require(%s); const D = JSON.parse(require('fs').readFileSync(0, 'utf8')); "
+              "console.log(JSON.stringify(D.instantes.map((a) => [a, decidirDisparador("
+              "D.runs.filter((r) => r.created_at <= a), Date.parse(a))])));") % (json.dumps(str(JS)),)
+    res = json.loads(subprocess.run(["node", "-e", codigo], input=json.dumps({"runs": runs, "instantes": instantes}),
+                                    capture_output=True, text=True, check=True).stdout)
     assert len(res) == 432
     malas = [(a, d["motivo"]) for a, d in res if d["accion"] != "ok"]
     assert malas == [], malas[:5]
@@ -99,12 +105,12 @@ def test_un_hueco_de_dos_horas_no_alerta_y_tres_horas_si():
                    "2026-12-06T08:29:00Z")["accion"] == "ok"
 
 
-def test_fuera_de_la_ventana_mira_los_ultimos_despachos_del_dia():
-    """De noche en Chile (tarde UTC) las 3 ranuras más recientes son 10:10, 11:10 y 12:10."""
-    hoy = dia_normal("2026-12-06")
-    for ahora in ("2026-12-06T18:30:00Z", "2026-12-07T00:30:00Z", "2026-12-07T01:20:00Z"):
-        assert decidir(hoy, ahora)["accion"] == "ok", ahora
-    sin_tarde = [r for r in hoy if r["created_at"] < "2026-12-06T10:00:00Z"]
+def test_de_tarde_mira_las_ultimas_tres_horas_y_no_las_de_la_manana():
+    """S220: antes, de tarde (UTC) las 3 ranuras más recientes eran 10:10, 11:10 y 12:10, y un disparador muerto a las
+    13:00 seguía «ok» hasta las 03:30 del día siguiente. Ahora son las tres horas anteriores."""
+    hoy = [r for r in dia_normal("2026-12-06") if r["created_at"] <= "2026-12-06T18:30:00Z"]
+    assert decidir(hoy, "2026-12-06T18:30:00Z")["accion"] == "ok"
+    sin_tarde = [r for r in hoy if r["created_at"] < "2026-12-06T13:00:00Z"]
     assert decidir(sin_tarde, "2026-12-06T18:30:00Z")["accion"] == "alerta"
 
 
@@ -166,7 +172,7 @@ def test_paso_real_sin_despachos_abre_issue(tmp_path):
     assert pedido["workflow_id"] == "nrt.yml" and pedido.get("event") == "workflow_dispatch", pedido
     creados = [q for n, q in ll if n == "create"]
     assert len(creados) == 1 and creados[0]["title"].startswith(TITULO), ll
-    assert "nrt-alert" in creados[0]["labels"] and "2026-12-04T12:10:27Z" in creados[0]["body"], creados
+    assert "nrt-alert" in creados[0]["labels"] and "2026-12-04T23:10:27Z" in creados[0]["body"], creados   # S220: 24 h
 
 
 def test_paso_real_con_issue_abierto_refresca_sin_notificar(tmp_path):
@@ -246,8 +252,9 @@ def test_nrt_monitor_puede_escribir_issues_y_leer_actions():
 
 
 def test_ni_el_cron_de_github_ni_el_minuto_10_fuera_de_hora_cuentan():
-    """Mutantes M5 y M11 del rearmado: una corrida `schedule` que GitHub atrasa hasta el minuto 10, o un despacho a
-    mano a las 15:12 (minuto 10 a 14, pero fuera de las horas de despacho), no prueban que el disparador viva."""
+    """Mutantes M5 y M11 del rearmado: una corrida `schedule` que GitHub atrasa hasta el minuto 10 no prueba que el
+    disparador viva. S220: la segunda mitad (un despacho a mano a las 15:12, fuera de las horas de despacho) ya no
+    aplica, porque las 24 horas son horas de despacho; el minuto sigue separando lo manual (prueba de tolerancia)."""
     base = dia_normal("2026-12-04")
     assert decidir(base + [corrida("2026-12-06T05:10:30Z", evento="schedule")], "2026-12-06T05:40:00Z")["accion"] == "alerta"
-    assert decidir(base + [corrida("2026-12-06T15:12:00Z")], "2026-12-06T15:40:00Z")["accion"] == "alerta"
+    assert decidir(base + [corrida("2026-12-06T15:22:00Z")], "2026-12-06T15:40:00Z")["accion"] == "alerta"
