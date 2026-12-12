@@ -1,0 +1,714 @@
+FLAGS_BRAZO {"PROFILE_NAME": "_s196_lab_sinzona", "DATA_SUBDIR": "_s196_lab_sinzona", "ENABLE_LAB_ZONA_A": false, "LAB_ZONA_A": {"extension": "MEJ-5", "radio": "inner_radius_km", "parametro": "sigma_contextual_nocturno", "valor": null, "volcanes_fuera": ["PuyehueCordonCaulle"]}, "ENABLE_MODIS_CODIGO_MIROVA": true, "ENABLE_V375_CODIGO_MIROVA": true, "ENABLE_V750_CODIGO_MIROVA": true, "ENABLE_DAYTIME_MODIS": false, "ENABLE_DAYTIME_VIIRS": false, "ENABLE_TEST1_PATH": false, "ENABLE_TESTS_23_PROSE_BRANCH": true, "ENABLE_MODIS_B22_PRIMARY": true}
+[VRP profile=_s196_lab_sinzona] anomaly_K=5.0 nsigma_mir=3.0 vent_K=1.0 nti_k1=-0.8 nti_rel=off vent_path=off sensors=MODIS:True V375:True V750:True data_subdir=_s196_lab_sinzona
+=== [VRP profile=_s196_lab_sinzona] anomaly_K=5.0 nsigma_mir=3.0 vent_K=1.0 nti_k1=-0.8 nti_rel=off vent_path=off sensors=MODIS:True V375:True V750:True data_subdir=_s196_lab_sinzona ===
+Nighttime-only mode ON (MIROVA standard). Use --no-night-filter to disable.
+Overwrite mode ON: existing records will be replaced.
+
+>>> Tupungatito | 2026-11-27
+[diag 06:40:36Z] AUTH_START volcano=Tupungatito date=2026-11-27
+[diag 06:40:36Z] AUTH_OK
+[diag 06:40:36Z] SEARCH_START MODIS_TERRA
+/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/earthaccess/results.py:343: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+[diag 06:40:37Z] SEARCH_VENTANA [MODIS_TERRA_L1B] MOD021KM v6.1 2026-11-27..2026-12-07 n=10 elapsed=0.4s
+[diag 06:40:37Z] SEARCH_VENTANA [MODIS_TERRA_L1B] MOD021KM v6.1NRT 2026-12-02..2026-12-07 n=0 elapsed=0.3s
+[diag 06:40:37Z] SEARCH_DONE MODIS_TERRA n_l1b=2
+  MODIS_TERRA: kept 1 of 2 granules (night filter)
+[diag 06:40:37Z] SEARCH_VENTANA [MODIS_TERRA_GEO] MOD03 v6.1 2026-11-27..2026-12-07 n=10 elapsed=0.3s
+[diag 06:40:37Z] SEARCH_VENTANA [MODIS_TERRA_GEO] MOD03 v6.1NRT 2026-12-02..2026-12-07 n=0 elapsed=0.3s
+[diag 06:40:37Z] SEARCH_GEO_DONE MODIS_TERRA n_geo=2
+[diag 06:40:37Z] DOWNLOAD_START attempt=0 n=2 dest=MODIS_TERRA [LAADS:10164884532,LAADS:10164353611]
+/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/earthaccess/store.py:832: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum(granule.size() for granule in granules) / 1024, 2)
+[diag 06:40:41Z] DOWNLOAD_DONE attempt=0 elapsed=3.1s n_files=2
+[diag 06:40:41Z] SEARCH_START MODIS_AQUA
+[diag 06:40:41Z] SEARCH_VENTANA [MODIS_AQUA_L1B] MYD021KM v6.1 2026-11-27..2026-12-07 n=20 elapsed=0.3s
+[diag 06:40:41Z] SEARCH_VENTANA [MODIS_AQUA_L1B] MYD021KM v6.1NRT 2026-12-02..2026-12-07 n=4 elapsed=0.3s
+[diag 06:40:41Z] SEARCH_DONE MODIS_AQUA n_l1b=3
+  MODIS_AQUA: kept 2 of 3 granules (night filter)
+[diag 06:40:42Z] SEARCH_VENTANA [MODIS_AQUA_GEO] MYD03 v6.1 2026-11-27..2026-12-07 n=20 elapsed=0.6s
+[diag 06:40:42Z] SEARCH_VENTANA [MODIS_AQUA_GEO] MYD03 v6.1NRT 2026-12-02..2026-12-07 n=4 elapsed=0.4s
+[diag 06:40:42Z] SEARCH_GEO_DONE MODIS_AQUA n_geo=3
+[diag 06:40:42Z] DOWNLOAD_START attempt=0 n=2 dest=MODIS_AQUA [LAADS:10165302141,LAADS:10165157342]
+[diag 06:40:45Z] DOWNLOAD_DONE attempt=0 elapsed=3.0s n_files=2
+[diag 06:40:45Z] DOWNLOAD_START attempt=0 n=2 dest=MODIS_AQUA [LAADS:10165302142,LAADS:10165157952]
+[diag 06:40:48Z] DOWNLOAD_DONE attempt=0 elapsed=2.4s n_files=2
+[diag 06:40:48Z] SEARCH_RETIRADA VIIRS_SNPP cese anunciado desde 2026-11-02 13:00 UTC (scripts/ceses_esperados.json), no se busca
+[diag 06:40:48Z] SEARCH_START VIIRS_NOAA20
+[diag 06:40:48Z] SEARCH_VENTANA [VIIRS_NOAA20_L1B] VJ102IMG v2.1 2026-11-27..2026-12-07 n=30 elapsed=0.4s
+[diag 06:40:48Z] SEARCH_VENTANA [VIIRS_NOAA20_L1B] VJ102IMG_NRT v2.1 2026-12-02..2026-12-07 n=7 elapsed=0.2s
+[diag 06:40:48Z] SEARCH_VENTANA [VIIRS_NOAA20_L1B] VJ102IMG_NRT v2 2026-12-02..2026-12-04 n=0 elapsed=0.2s
+[diag 06:40:48Z] SEARCH_DONE VIIRS_NOAA20 n_l1b=4
+  VIIRS_NOAA20: kept 2 of 4 granules (night filter)
+[diag 06:40:49Z] SEARCH_VENTANA [VIIRS_NOAA20_GEO] VJ103IMG v2.1 2026-11-27..2026-12-07 n=30 elapsed=0.3s
+[diag 06:40:49Z] SEARCH_VENTANA [VIIRS_NOAA20_GEO] VJ103IMG_NRT v2.1 2026-12-02..2026-12-07 n=7 elapsed=0.3s
+[diag 06:40:49Z] SEARCH_VENTANA [VIIRS_NOAA20_GEO] VJ103IMG_NRT v2 2026-12-02..2026-12-04 n=0 elapsed=0.2s
+[diag 06:40:49Z] SEARCH_GEO_DONE VIIRS_NOAA20 n_geo=4
+[diag 06:40:49Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA20 [LAADS:10164758295,LAADS:10164751666]
+[diag 06:40:53Z] DOWNLOAD_DONE attempt=0 elapsed=4.3s n_files=2
+[diag 06:40:53Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA20 [LAADS:10164877318,LAADS:10164874040]
+[diag 06:40:57Z] DOWNLOAD_DONE attempt=0 elapsed=3.8s n_files=2
+[diag 06:40:57Z] SEARCH_START VIIRS_NOAA21
+[diag 06:40:58Z] SEARCH_VENTANA [VIIRS_NOAA21_L1B] VJ202IMG v2.1 2026-11-27..2026-12-07 n=30 elapsed=0.4s
+[diag 06:40:58Z] SEARCH_VENTANA [VIIRS_NOAA21_L1B] VJ202IMG_NRT v2.1 2026-12-02..2026-12-07 n=9 elapsed=0.3s
+[diag 06:40:58Z] SEARCH_DONE VIIRS_NOAA21 n_l1b=2
+  VIIRS_NOAA21: kept 1 of 2 granules (night filter)
+[diag 06:40:58Z] SEARCH_VENTANA [VIIRS_NOAA21_GEO] VJ203IMG v2.1 2026-11-27..2026-12-07 n=30 elapsed=0.4s
+[diag 06:40:59Z] SEARCH_VENTANA [VIIRS_NOAA21_GEO] VJ203IMG_NRT v2.1 2026-12-02..2026-12-07 n=9 elapsed=0.3s
+[diag 06:40:59Z] SEARCH_GEO_DONE VIIRS_NOAA21 n_geo=2
+[diag 06:40:59Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA21 [LAADS:10164833305,LAADS:10164829571]
+[diag 06:41:03Z] DOWNLOAD_DONE attempt=0 elapsed=4.2s n_files=2
+[diag 06:41:03Z] SEARCH_RETIRADA VIIRS_SNPP_750 cese anunciado desde 2026-11-02 13:00 UTC (scripts/ceses_esperados.json), no se busca
+[diag 06:41:03Z] SEARCH_START VIIRS_NOAA20_750
+[diag 06:41:03Z] SEARCH_VENTANA [VIIRS_NOAA20_MOD_L1B] VJ102MOD v2.1 2026-11-27..2026-12-07 n=30 elapsed=0.3s
+[diag 06:41:04Z] SEARCH_VENTANA [VIIRS_NOAA20_MOD_L1B] VJ102MOD_NRT v2.1 2026-12-02..2026-12-07 n=7 elapsed=0.3s
+[diag 06:41:04Z] SEARCH_VENTANA [VIIRS_NOAA20_MOD_L1B] VJ102MOD_NRT v2 2026-12-02..2026-12-04 n=0 elapsed=0.2s
+[diag 06:41:04Z] SEARCH_DONE VIIRS_NOAA20_750 n_l1b=4
+  VIIRS_NOAA20_750: kept 2 of 4 granules (night filter)
+[diag 06:41:04Z] SEARCH_VENTANA [VIIRS_NOAA20_MOD_GEO] VJ103MOD v2.1 2026-11-27..2026-12-07 n=30 elapsed=0.4s
+[diag 06:41:04Z] SEARCH_VENTANA [VIIRS_NOAA20_MOD_GEO] VJ103MOD_NRT v2.1 2026-12-02..2026-12-07 n=7 elapsed=0.3s
+[diag 06:41:05Z] SEARCH_VENTANA [VIIRS_NOAA20_MOD_GEO] VJ103MOD_NRT v2 2026-12-02..2026-12-04 n=0 elapsed=0.3s
+[diag 06:41:05Z] SEARCH_GEO_DONE VIIRS_NOAA20_750 n_geo=4
+[diag 06:41:05Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA20_750 [LAADS:10164758301,LAADS:10164751669]
+[diag 06:41:08Z] DOWNLOAD_DONE attempt=0 elapsed=3.1s n_files=2
+[diag 06:41:08Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA20_750 [LAADS:10164877320,LAADS:10164874042]
+[diag 06:41:10Z] DOWNLOAD_DONE attempt=0 elapsed=2.5s n_files=2
+[diag 06:41:10Z] SEARCH_START VIIRS_NOAA21_750
+[diag 06:41:11Z] SEARCH_VENTANA [VIIRS_NOAA21_MOD_L1B] VJ202MOD v2.1 2026-11-27..2026-12-07 n=30 elapsed=0.3s
+[diag 06:41:11Z] SEARCH_VENTANA [VIIRS_NOAA21_MOD_L1B] VJ202MOD_NRT v2.1 2026-12-02..2026-12-07 n=9 elapsed=0.6s
+[diag 06:41:11Z] SEARCH_DONE VIIRS_NOAA21_750 n_l1b=2
+  VIIRS_NOAA21_750: kept 1 of 2 granules (night filter)
+[diag 06:41:12Z] SEARCH_VENTANA [VIIRS_NOAA21_MOD_GEO] VJ203MOD v2.1 2026-11-27..2026-12-07 n=30 elapsed=0.3s
+[diag 06:41:12Z] SEARCH_VENTANA [VIIRS_NOAA21_MOD_GEO] VJ203MOD_NRT v2.1 2026-12-02..2026-12-07 n=9 elapsed=0.3s
+[diag 06:41:12Z] SEARCH_GEO_DONE VIIRS_NOAA21_750 n_geo=2
+[diag 06:41:12Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA21_750 [LAADS:10164833315,LAADS:10164829575]
+[diag 06:41:15Z] DOWNLOAD_DONE attempt=0 elapsed=2.9s n_files=2
+  MODIS_TERRA | VRP=0 MW | T_bg=None K | T_max=None K | anomalous_px=0
+  MODIS MYD021KM.A2026331.0830.061.2026331190752.hdf: sin record (vía encendida: descarte de borde de la vía, 171-01, o volcán fuera del gránulo)
+  MODIS_AQUA | VRP=0 MW | T_bg=None K | T_max=None K | anomalous_px=0
+  VIIRS_NOAA20 (375m) | VRP_MIR=None MW | VRP_TIR=None MW | T_max=None K | VRP_VENT=0.0 MW (Nonepx)
+  VIIRS_NOAA20 (375m) | VRP_MIR=None MW | VRP_TIR=None MW | T_max=None K | VRP_VENT=0.0 MW (Nonepx)
+  VIIRS_NOAA21 (375m) | VRP_MIR=None MW | VRP_TIR=None MW | T_max=None K | VRP_VENT=0.0 MW (Nonepx)
+  VIIRS_NOAA20_750 (750m) | VRP=0 MW | T_bg=None K | T_max=None K | anomalous_px=0
+  VIIRS_NOAA20_750 (750m) | VRP=0 MW | T_bg=None K | T_max=None K | anomalous_px=0
+  VIIRS_NOAA21_750 (750m) | VRP=0 MW | T_bg=None K | T_max=None K | anomalous_px=0
+Cobertura: faltan plataformas enteras (nota, no es búsqueda fallida).
+  VIIRS_SNPP: no se buscó en 1 volcán-día por cese anunciado desde 2026-11-02T13:00:00Z UTC (scripts/ceses_esperados.json)
+  VIIRS_SNPP_750: no se buscó en 1 volcán-día por cese anunciado desde 2026-11-02T13:00:00Z UTC (scripts/ceses_esperados.json)
+Cobertura NO COMPLETA: 1 incidencias (ninguna búsqueda ni descarga fallida).
+  gránulo procesado sin record, sin juicio (descarte de borde o volcán fuera del gránulo); no cuenta en modo estricto:
+    Tupungatito 2026-11-27: MODIS_AQUA | MYD021KM.A2026331.0830.061.2026331190752.hdf: el procesador no devolvió record
+
+Done.
+[VRP profile=_s196_lab_sinzona] anomaly_K=5.0 nsigma_mir=3.0 vent_K=1.0 nti_k1=-0.8 nti_rel=off vent_path=off sensors=MODIS:True V375:True V750:True data_subdir=_s196_lab_sinzona
+=== [VRP profile=_s196_lab_sinzona] anomaly_K=5.0 nsigma_mir=3.0 vent_K=1.0 nti_k1=-0.8 nti_rel=off vent_path=off sensors=MODIS:True V375:True V750:True data_subdir=_s196_lab_sinzona ===
+Nighttime-only mode ON (MIROVA standard). Use --no-night-filter to disable.
+Overwrite mode ON: existing records will be replaced.
+
+>>> Tupungatito | 2026-11-28
+[diag 06:43:04Z] AUTH_START volcano=Tupungatito date=2026-11-28
+[diag 06:43:04Z] AUTH_OK
+[diag 06:43:04Z] SEARCH_START MODIS_TERRA
+/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/earthaccess/results.py:343: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+[diag 06:43:04Z] SEARCH_DONE MODIS_TERRA n_l1b=2
+  MODIS_TERRA: kept 1 of 2 granules (night filter)
+[diag 06:43:04Z] SEARCH_GEO_DONE MODIS_TERRA n_geo=2
+[diag 06:43:04Z] DOWNLOAD_START attempt=0 n=2 dest=MODIS_TERRA [LAADS:10166071986,LAADS:10165838033]
+/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/earthaccess/store.py:832: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum(granule.size() for granule in granules) / 1024, 2)
+[diag 06:43:07Z] DOWNLOAD_DONE attempt=0 elapsed=3.1s n_files=2
+[diag 06:43:07Z] SEARCH_START MODIS_AQUA
+[diag 06:43:07Z] SEARCH_DONE MODIS_AQUA n_l1b=2
+  MODIS_AQUA: kept 1 of 2 granules (night filter)
+[diag 06:43:07Z] SEARCH_GEO_DONE MODIS_AQUA n_geo=2
+[diag 06:43:07Z] DOWNLOAD_START attempt=0 n=2 dest=MODIS_AQUA [LAADS:10166261548,LAADS:10166138383]
+[diag 06:43:10Z] DOWNLOAD_DONE attempt=0 elapsed=2.7s n_files=2
+[diag 06:43:10Z] SEARCH_RETIRADA VIIRS_SNPP cese anunciado desde 2026-11-02 13:00 UTC (scripts/ceses_esperados.json), no se busca
+[diag 06:43:10Z] SEARCH_START VIIRS_NOAA20
+[diag 06:43:10Z] SEARCH_DONE VIIRS_NOAA20 n_l1b=3
+  VIIRS_NOAA20: kept 2 of 3 granules (night filter)
+[diag 06:43:10Z] SEARCH_GEO_DONE VIIRS_NOAA20 n_geo=3
+[diag 06:43:10Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA20 [LAADS:10166022926,LAADS:10166022316]
+[diag 06:43:13Z] DOWNLOAD_DONE attempt=0 elapsed=3.7s n_files=2
+[diag 06:43:13Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA20 [LAADS:10166079959,LAADS:10166076576]
+[diag 06:43:17Z] DOWNLOAD_DONE attempt=0 elapsed=4.0s n_files=2
+[diag 06:43:17Z] SEARCH_START VIIRS_NOAA21
+[diag 06:43:17Z] SEARCH_DONE VIIRS_NOAA21 n_l1b=2
+  VIIRS_NOAA21: kept 1 of 2 granules (night filter)
+[diag 06:43:17Z] SEARCH_GEO_DONE VIIRS_NOAA21 n_geo=2
+[diag 06:43:17Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA21 [LAADS:10166013989,LAADS:10166010777]
+[diag 06:43:21Z] DOWNLOAD_DONE attempt=0 elapsed=3.7s n_files=2
+[diag 06:43:21Z] SEARCH_RETIRADA VIIRS_SNPP_750 cese anunciado desde 2026-11-02 13:00 UTC (scripts/ceses_esperados.json), no se busca
+[diag 06:43:21Z] SEARCH_START VIIRS_NOAA20_750
+[diag 06:43:21Z] SEARCH_DONE VIIRS_NOAA20_750 n_l1b=3
+  VIIRS_NOAA20_750: kept 2 of 3 granules (night filter)
+[diag 06:43:21Z] SEARCH_GEO_DONE VIIRS_NOAA20_750 n_geo=3
+[diag 06:43:21Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA20_750 [LAADS:10166022930,LAADS:10166022318]
+[diag 06:43:24Z] DOWNLOAD_DONE attempt=0 elapsed=3.0s n_files=2
+[diag 06:43:24Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA20_750 [LAADS:10166079963,LAADS:10166076578]
+[diag 06:43:27Z] DOWNLOAD_DONE attempt=0 elapsed=2.9s n_files=2
+[diag 06:43:27Z] SEARCH_START VIIRS_NOAA21_750
+[diag 06:43:27Z] SEARCH_DONE VIIRS_NOAA21_750 n_l1b=2
+  VIIRS_NOAA21_750: kept 1 of 2 granules (night filter)
+[diag 06:43:27Z] SEARCH_GEO_DONE VIIRS_NOAA21_750 n_geo=2
+[diag 06:43:27Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA21_750 [LAADS:10166013999,LAADS:10166010783]
+[diag 06:43:30Z] DOWNLOAD_DONE attempt=0 elapsed=2.7s n_files=2
+  MODIS_TERRA | VRP=0 MW | T_bg=None K | T_max=None K | anomalous_px=0
+  MODIS_AQUA | VRP=0 MW | T_bg=None K | T_max=None K | anomalous_px=0
+  VIIRS_NOAA20 (375m) | VRP_MIR=None MW | VRP_TIR=None MW | T_max=None K | VRP_VENT=0.0 MW (Nonepx)
+  VIIRS_NOAA20 (375m) | VRP_MIR=None MW | VRP_TIR=None MW | T_max=None K | VRP_VENT=0.0 MW (Nonepx)
+  VIIRS_NOAA21 (375m) | VRP_MIR=None MW | VRP_TIR=None MW | T_max=None K | VRP_VENT=0.0 MW (Nonepx)
+  VIIRS_NOAA20_750 (750m) | VRP=0 MW | T_bg=None K | T_max=None K | anomalous_px=0
+  VIIRS_NOAA20_750 (750m) | VRP=0 MW | T_bg=None K | T_max=None K | anomalous_px=0
+  VIIRS_NOAA21_750 (750m) | VRP=0.254 MW | T_bg=255.31 K | T_max=259.2 K | anomalous_px=1
+Cobertura: faltan plataformas enteras (nota, no es búsqueda fallida).
+  VIIRS_SNPP: no se buscó en 1 volcán-día por cese anunciado desde 2026-11-02T13:00:00Z UTC (scripts/ceses_esperados.json)
+  VIIRS_SNPP_750: no se buscó en 1 volcán-día por cese anunciado desde 2026-11-02T13:00:00Z UTC (scripts/ceses_esperados.json)
+
+Done.
+[VRP profile=_s196_lab_sinzona] anomaly_K=5.0 nsigma_mir=3.0 vent_K=1.0 nti_k1=-0.8 nti_rel=off vent_path=off sensors=MODIS:True V375:True V750:True data_subdir=_s196_lab_sinzona
+=== [VRP profile=_s196_lab_sinzona] anomaly_K=5.0 nsigma_mir=3.0 vent_K=1.0 nti_k1=-0.8 nti_rel=off vent_path=off sensors=MODIS:True V375:True V750:True data_subdir=_s196_lab_sinzona ===
+Nighttime-only mode ON (MIROVA standard). Use --no-night-filter to disable.
+Overwrite mode ON: existing records will be replaced.
+
+>>> Tupungatito | 2026-11-29
+[diag 06:45:17Z] AUTH_START volcano=Tupungatito date=2026-11-29
+[diag 06:45:17Z] AUTH_OK
+[diag 06:45:17Z] SEARCH_START MODIS_TERRA
+/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/earthaccess/results.py:343: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+[diag 06:45:17Z] SEARCH_DONE MODIS_TERRA n_l1b=2
+  MODIS_TERRA: kept 1 of 2 granules (night filter)
+[diag 06:45:17Z] SEARCH_GEO_DONE MODIS_TERRA n_geo=2
+[diag 06:45:17Z] DOWNLOAD_START attempt=0 n=2 dest=MODIS_TERRA [LAADS:10166678117,LAADS:10166525966]
+/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/earthaccess/store.py:832: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum(granule.size() for granule in granules) / 1024, 2)
+[diag 06:45:20Z] DOWNLOAD_DONE attempt=0 elapsed=3.3s n_files=2
+[diag 06:45:20Z] SEARCH_START MODIS_AQUA
+[diag 06:45:20Z] SEARCH_DONE MODIS_AQUA n_l1b=2
+  MODIS_AQUA: kept 1 of 2 granules (night filter)
+[diag 06:45:20Z] SEARCH_GEO_DONE MODIS_AQUA n_geo=2
+[diag 06:45:20Z] DOWNLOAD_START attempt=0 n=2 dest=MODIS_AQUA [LAADS:10166823951,LAADS:10166802469]
+[diag 06:45:23Z] DOWNLOAD_DONE attempt=0 elapsed=3.0s n_files=2
+[diag 06:45:23Z] SEARCH_RETIRADA VIIRS_SNPP cese anunciado desde 2026-11-02 13:00 UTC (scripts/ceses_esperados.json), no se busca
+[diag 06:45:23Z] SEARCH_START VIIRS_NOAA20
+[diag 06:45:23Z] SEARCH_DONE VIIRS_NOAA20 n_l1b=2
+  VIIRS_NOAA20: kept 1 of 2 granules (night filter)
+[diag 06:45:23Z] SEARCH_GEO_DONE VIIRS_NOAA20 n_geo=2
+[diag 06:45:23Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA20 [LAADS:10166672376,LAADS:10166671921]
+[diag 06:45:27Z] DOWNLOAD_DONE attempt=0 elapsed=4.6s n_files=2
+[diag 06:45:27Z] SEARCH_START VIIRS_NOAA21
+[diag 06:45:28Z] SEARCH_DONE VIIRS_NOAA21 n_l1b=3
+  VIIRS_NOAA21: kept 1 of 3 granules (night filter)
+[diag 06:45:28Z] SEARCH_GEO_DONE VIIRS_NOAA21 n_geo=3
+[diag 06:45:28Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA21 [LAADS:10166639694,LAADS:10166636138]
+[diag 06:45:32Z] DOWNLOAD_DONE attempt=0 elapsed=4.2s n_files=2
+[diag 06:45:32Z] SEARCH_RETIRADA VIIRS_SNPP_750 cese anunciado desde 2026-11-02 13:00 UTC (scripts/ceses_esperados.json), no se busca
+[diag 06:45:32Z] SEARCH_START VIIRS_NOAA20_750
+[diag 06:45:32Z] SEARCH_DONE VIIRS_NOAA20_750 n_l1b=2
+  VIIRS_NOAA20_750: kept 1 of 2 granules (night filter)
+[diag 06:45:32Z] SEARCH_GEO_DONE VIIRS_NOAA20_750 n_geo=2
+[diag 06:45:32Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA20_750 [LAADS:10166672382,LAADS:10166671927]
+[diag 06:45:35Z] DOWNLOAD_DONE attempt=0 elapsed=3.0s n_files=2
+[diag 06:45:35Z] SEARCH_START VIIRS_NOAA21_750
+[diag 06:45:35Z] SEARCH_DONE VIIRS_NOAA21_750 n_l1b=3
+  VIIRS_NOAA21_750: kept 1 of 3 granules (night filter)
+[diag 06:45:35Z] SEARCH_GEO_DONE VIIRS_NOAA21_750 n_geo=3
+[diag 06:45:35Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA21_750 [LAADS:10166639698,LAADS:10166636143]
+[diag 06:45:40Z] DOWNLOAD_DONE attempt=0 elapsed=5.6s n_files=2
+  MODIS_TERRA | VRP=0 MW | T_bg=None K | T_max=None K | anomalous_px=0
+  MODIS_AQUA | VRP=0 MW | T_bg=None K | T_max=None K | anomalous_px=0
+  VIIRS_NOAA20 (375m) | VRP_MIR=None MW | VRP_TIR=None MW | T_max=None K | VRP_VENT=0.0 MW (Nonepx)
+  VIIRS_NOAA21 (375m) | VRP_MIR=None MW | VRP_TIR=None MW | T_max=None K | VRP_VENT=0.0 MW (Nonepx)
+  VIIRS_NOAA20_750 (750m) | VRP=0 MW | T_bg=None K | T_max=None K | anomalous_px=0
+  VIIRS_NOAA21_750 (750m) | VRP=0 MW | T_bg=None K | T_max=None K | anomalous_px=0
+Cobertura: faltan plataformas enteras (nota, no es búsqueda fallida).
+  VIIRS_SNPP: no se buscó en 1 volcán-día por cese anunciado desde 2026-11-02T13:00:00Z UTC (scripts/ceses_esperados.json)
+  VIIRS_SNPP_750: no se buscó en 1 volcán-día por cese anunciado desde 2026-11-02T13:00:00Z UTC (scripts/ceses_esperados.json)
+
+Done.
+[VRP profile=_s196_lab_sinzona] anomaly_K=5.0 nsigma_mir=3.0 vent_K=1.0 nti_k1=-0.8 nti_rel=off vent_path=off sensors=MODIS:True V375:True V750:True data_subdir=_s196_lab_sinzona
+=== [VRP profile=_s196_lab_sinzona] anomaly_K=5.0 nsigma_mir=3.0 vent_K=1.0 nti_k1=-0.8 nti_rel=off vent_path=off sensors=MODIS:True V375:True V750:True data_subdir=_s196_lab_sinzona ===
+Nighttime-only mode ON (MIROVA standard). Use --no-night-filter to disable.
+Overwrite mode ON: existing records will be replaced.
+
+>>> Tupungatito | 2026-11-30
+[diag 06:46:55Z] AUTH_START volcano=Tupungatito date=2026-11-30
+[diag 06:46:55Z] AUTH_OK
+[diag 06:46:55Z] SEARCH_START MODIS_TERRA
+/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/earthaccess/results.py:343: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+[diag 06:46:55Z] SEARCH_DONE MODIS_TERRA n_l1b=2
+  MODIS_TERRA: kept 1 of 2 granules (night filter)
+[diag 06:46:55Z] SEARCH_GEO_DONE MODIS_TERRA n_geo=2
+[diag 06:46:55Z] DOWNLOAD_START attempt=0 n=2 dest=MODIS_TERRA [LAADS:10171844548,LAADS:10171824453]
+/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/earthaccess/store.py:832: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum(granule.size() for granule in granules) / 1024, 2)
+[diag 06:46:57Z] DOWNLOAD_DONE attempt=0 elapsed=2.4s n_files=2
+[diag 06:46:57Z] SEARCH_START MODIS_AQUA
+[diag 06:46:57Z] SEARCH_DONE MODIS_AQUA n_l1b=2
+  MODIS_AQUA: kept 1 of 2 granules (night filter)
+[diag 06:46:57Z] SEARCH_GEO_DONE MODIS_AQUA n_geo=2
+[diag 06:46:57Z] DOWNLOAD_START attempt=0 n=2 dest=MODIS_AQUA [LAADS:10168014513,LAADS:10167629533]
+[diag 06:47:00Z] DOWNLOAD_DONE attempt=0 elapsed=2.8s n_files=2
+[diag 06:47:00Z] SEARCH_RETIRADA VIIRS_SNPP cese anunciado desde 2026-11-02 13:00 UTC (scripts/ceses_esperados.json), no se busca
+[diag 06:47:00Z] SEARCH_START VIIRS_NOAA20
+[diag 06:47:00Z] SEARCH_DONE VIIRS_NOAA20 n_l1b=2
+  VIIRS_NOAA20: kept 1 of 2 granules (night filter)
+[diag 06:47:00Z] SEARCH_GEO_DONE VIIRS_NOAA20 n_geo=2
+[diag 06:47:00Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA20 [LAADS:10167253328,LAADS:10167240867]
+[diag 06:47:04Z] DOWNLOAD_DONE attempt=0 elapsed=4.5s n_files=2
+[diag 06:47:04Z] SEARCH_START VIIRS_NOAA21
+[diag 06:47:04Z] SEARCH_DONE VIIRS_NOAA21 n_l1b=4
+  VIIRS_NOAA21: kept 2 of 4 granules (night filter)
+[diag 06:47:04Z] SEARCH_GEO_DONE VIIRS_NOAA21 n_geo=4
+[diag 06:47:04Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA21 [LAADS:10167122786,LAADS:10167119598]
+[diag 06:47:08Z] DOWNLOAD_DONE attempt=0 elapsed=3.9s n_files=2
+[diag 06:47:08Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA21 [LAADS:10167212313,LAADS:10167206389]
+[diag 06:47:12Z] DOWNLOAD_DONE attempt=0 elapsed=3.8s n_files=2
+[diag 06:47:12Z] SEARCH_RETIRADA VIIRS_SNPP_750 cese anunciado desde 2026-11-02 13:00 UTC (scripts/ceses_esperados.json), no se busca
+[diag 06:47:12Z] SEARCH_START VIIRS_NOAA20_750
+[diag 06:47:12Z] SEARCH_DONE VIIRS_NOAA20_750 n_l1b=2
+  VIIRS_NOAA20_750: kept 1 of 2 granules (night filter)
+[diag 06:47:12Z] SEARCH_GEO_DONE VIIRS_NOAA20_750 n_geo=2
+[diag 06:47:12Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA20_750 [LAADS:10167253332,LAADS:10167240869]
+[diag 06:47:15Z] DOWNLOAD_DONE attempt=0 elapsed=2.9s n_files=2
+[diag 06:47:15Z] SEARCH_START VIIRS_NOAA21_750
+[diag 06:47:15Z] SEARCH_DONE VIIRS_NOAA21_750 n_l1b=4
+  VIIRS_NOAA21_750: kept 2 of 4 granules (night filter)
+[diag 06:47:15Z] SEARCH_GEO_DONE VIIRS_NOAA21_750 n_geo=4
+[diag 06:47:15Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA21_750 [LAADS:10167122794,LAADS:10167119602]
+[diag 06:47:17Z] DOWNLOAD_DONE attempt=0 elapsed=2.7s n_files=2
+[diag 06:47:17Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA21_750 [LAADS:10167212315,LAADS:10167206391]
+[diag 06:47:20Z] DOWNLOAD_DONE attempt=0 elapsed=2.8s n_files=2
+  MODIS_TERRA | VRP=0 MW | T_bg=None K | T_max=None K | anomalous_px=0
+  MODIS_AQUA | VRP=0 MW | T_bg=None K | T_max=None K | anomalous_px=0
+  VIIRS_NOAA20 (375m) | VRP_MIR=None MW | VRP_TIR=None MW | T_max=None K | VRP_VENT=0.0 MW (Nonepx)
+  VIIRS_NOAA21 (375m) | VRP_MIR=None MW | VRP_TIR=None MW | T_max=None K | VRP_VENT=0.0 MW (Nonepx)
+  VIIRS_NOAA21 (375m) | VRP_MIR=None MW | VRP_TIR=None MW | T_max=None K | VRP_VENT=0.0 MW (Nonepx)
+  VIIRS_NOAA20_750 (750m) | VRP=0 MW | T_bg=None K | T_max=None K | anomalous_px=0
+  VIIRS_NOAA21_750 (750m) | VRP=0 MW | T_bg=None K | T_max=None K | anomalous_px=0
+  VIIRS_NOAA21_750 (750m) | VRP=0 MW | T_bg=None K | T_max=None K | anomalous_px=0
+Cobertura: faltan plataformas enteras (nota, no es búsqueda fallida).
+  VIIRS_SNPP: no se buscó en 1 volcán-día por cese anunciado desde 2026-11-02T13:00:00Z UTC (scripts/ceses_esperados.json)
+  VIIRS_SNPP_750: no se buscó en 1 volcán-día por cese anunciado desde 2026-11-02T13:00:00Z UTC (scripts/ceses_esperados.json)
+
+Done.
+[VRP profile=_s196_lab_sinzona] anomaly_K=5.0 nsigma_mir=3.0 vent_K=1.0 nti_k1=-0.8 nti_rel=off vent_path=off sensors=MODIS:True V375:True V750:True data_subdir=_s196_lab_sinzona
+=== [VRP profile=_s196_lab_sinzona] anomaly_K=5.0 nsigma_mir=3.0 vent_K=1.0 nti_k1=-0.8 nti_rel=off vent_path=off sensors=MODIS:True V375:True V750:True data_subdir=_s196_lab_sinzona ===
+Nighttime-only mode ON (MIROVA standard). Use --no-night-filter to disable.
+Overwrite mode ON: existing records will be replaced.
+
+>>> Tupungatito | 2026-12-01
+[diag 06:49:06Z] AUTH_START volcano=Tupungatito date=2026-12-01
+[diag 06:49:06Z] AUTH_OK
+[diag 06:49:06Z] SEARCH_START MODIS_TERRA
+/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/earthaccess/results.py:343: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+[diag 06:49:06Z] SEARCH_DONE MODIS_TERRA n_l1b=2
+  MODIS_TERRA: kept 1 of 2 granules (night filter)
+[diag 06:49:06Z] SEARCH_GEO_DONE MODIS_TERRA n_geo=2
+[diag 06:49:06Z] DOWNLOAD_START attempt=0 n=2 dest=MODIS_TERRA [LAADS:10169442931,LAADS:10169048900]
+/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/earthaccess/store.py:832: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum(granule.size() for granule in granules) / 1024, 2)
+[diag 06:49:10Z] DOWNLOAD_DONE attempt=0 elapsed=3.4s n_files=2
+[diag 06:49:10Z] SEARCH_START MODIS_AQUA
+[diag 06:49:10Z] SEARCH_DONE MODIS_AQUA n_l1b=2
+  MODIS_AQUA: kept 1 of 2 granules (night filter)
+[diag 06:49:10Z] SEARCH_GEO_DONE MODIS_AQUA n_geo=2
+[diag 06:49:10Z] DOWNLOAD_START attempt=0 n=2 dest=MODIS_AQUA [LAADS:10170060209,LAADS:10169701004]
+[diag 06:49:13Z] DOWNLOAD_DONE attempt=0 elapsed=2.8s n_files=2
+[diag 06:49:13Z] SEARCH_RETIRADA VIIRS_SNPP cese anunciado desde 2026-11-02 13:00 UTC (scripts/ceses_esperados.json), no se busca
+[diag 06:49:13Z] SEARCH_START VIIRS_NOAA20
+[diag 06:49:13Z] SEARCH_DONE VIIRS_NOAA20 n_l1b=3
+  VIIRS_NOAA20: kept 1 of 3 granules (night filter)
+[diag 06:49:13Z] SEARCH_GEO_DONE VIIRS_NOAA20 n_geo=3
+[diag 06:49:13Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA20 [LAADS:10169350662,LAADS:10169341762]
+[diag 06:49:17Z] DOWNLOAD_DONE attempt=0 elapsed=4.2s n_files=2
+[diag 06:49:17Z] SEARCH_START VIIRS_NOAA21
+[diag 06:49:17Z] SEARCH_DONE VIIRS_NOAA21 n_l1b=3
+  VIIRS_NOAA21: kept 2 of 3 granules (night filter)
+[diag 06:49:17Z] SEARCH_GEO_DONE VIIRS_NOAA21 n_geo=3
+[diag 06:49:17Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA21 [LAADS:10169341775,LAADS:10169336093]
+[diag 06:49:21Z] DOWNLOAD_DONE attempt=0 elapsed=4.4s n_files=2
+[diag 06:49:21Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA21 [LAADS:10169469240,LAADS:10169449547]
+[diag 06:49:25Z] DOWNLOAD_DONE attempt=0 elapsed=4.0s n_files=2
+[diag 06:49:25Z] SEARCH_RETIRADA VIIRS_SNPP_750 cese anunciado desde 2026-11-02 13:00 UTC (scripts/ceses_esperados.json), no se busca
+[diag 06:49:25Z] SEARCH_START VIIRS_NOAA20_750
+[diag 06:49:25Z] SEARCH_DONE VIIRS_NOAA20_750 n_l1b=3
+  VIIRS_NOAA20_750: kept 1 of 3 granules (night filter)
+[diag 06:49:25Z] SEARCH_GEO_DONE VIIRS_NOAA20_750 n_geo=3
+[diag 06:49:25Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA20_750 [LAADS:10169350664,LAADS:10169341764]
+[diag 06:49:28Z] DOWNLOAD_DONE attempt=0 elapsed=2.6s n_files=2
+[diag 06:49:28Z] SEARCH_START VIIRS_NOAA21_750
+[diag 06:49:28Z] SEARCH_DONE VIIRS_NOAA21_750 n_l1b=3
+  VIIRS_NOAA21_750: kept 2 of 3 granules (night filter)
+[diag 06:49:28Z] SEARCH_GEO_DONE VIIRS_NOAA21_750 n_geo=3
+[diag 06:49:28Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA21_750 [LAADS:10169341779,LAADS:10169336097]
+[diag 06:49:32Z] DOWNLOAD_DONE attempt=0 elapsed=3.8s n_files=2
+[diag 06:49:32Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA21_750 [LAADS:10169469242,LAADS:10169449549]
+[diag 06:49:36Z] DOWNLOAD_DONE attempt=0 elapsed=4.4s n_files=2
+  MODIS_TERRA | VRP=0 MW | T_bg=None K | T_max=None K | anomalous_px=0
+  MODIS_AQUA | VRP=0 MW | T_bg=None K | T_max=None K | anomalous_px=0
+  VIIRS_NOAA20 (375m) | VRP_MIR=None MW | VRP_TIR=None MW | T_max=None K | VRP_VENT=0.0 MW (Nonepx)
+  VIIRS_NOAA21 (375m) | VRP_MIR=None MW | VRP_TIR=None MW | T_max=None K | VRP_VENT=0.0 MW (Nonepx)
+  VIIRS_NOAA21 (375m) | VRP_MIR=None MW | VRP_TIR=None MW | T_max=None K | VRP_VENT=0.0 MW (Nonepx)
+  VIIRS_NOAA20_750 (750m) | VRP=0 MW | T_bg=None K | T_max=None K | anomalous_px=0
+  VIIRS_NOAA21_750 (750m) | VRP=0 MW | T_bg=None K | T_max=None K | anomalous_px=0
+  VIIRS_NOAA21_750 (750m) | VRP=0 MW | T_bg=None K | T_max=None K | anomalous_px=0
+Cobertura: faltan plataformas enteras (nota, no es búsqueda fallida).
+  VIIRS_SNPP: no se buscó en 1 volcán-día por cese anunciado desde 2026-11-02T13:00:00Z UTC (scripts/ceses_esperados.json)
+  VIIRS_SNPP_750: no se buscó en 1 volcán-día por cese anunciado desde 2026-11-02T13:00:00Z UTC (scripts/ceses_esperados.json)
+
+Done.
+[VRP profile=_s196_lab_sinzona] anomaly_K=5.0 nsigma_mir=3.0 vent_K=1.0 nti_k1=-0.8 nti_rel=off vent_path=off sensors=MODIS:True V375:True V750:True data_subdir=_s196_lab_sinzona
+=== [VRP profile=_s196_lab_sinzona] anomaly_K=5.0 nsigma_mir=3.0 vent_K=1.0 nti_k1=-0.8 nti_rel=off vent_path=off sensors=MODIS:True V375:True V750:True data_subdir=_s196_lab_sinzona ===
+Nighttime-only mode ON (MIROVA standard). Use --no-night-filter to disable.
+Overwrite mode ON: existing records will be replaced.
+
+>>> Tupungatito | 2026-12-02
+[diag 06:51:20Z] AUTH_START volcano=Tupungatito date=2026-12-02
+[diag 06:51:20Z] AUTH_OK
+[diag 06:51:20Z] SEARCH_RETIRADA MODIS_TERRA cese anunciado desde 2026-12-01 16:00 UTC (scripts/ceses_esperados.json), no se busca
+[diag 06:51:20Z] SEARCH_START MODIS_AQUA
+/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/earthaccess/results.py:343: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+[diag 06:51:20Z] SEARCH_DONE MODIS_AQUA n_l1b=2
+  MODIS_AQUA: kept 1 of 2 granules (night filter)
+[diag 06:51:20Z] SEARCH_GEO_DONE MODIS_AQUA n_geo=2
+[diag 06:51:20Z] DOWNLOAD_START attempt=0 n=2 dest=MODIS_AQUA [LAADS:10171964454,LAADS:10171710382]
+/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/earthaccess/store.py:832: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum(granule.size() for granule in granules) / 1024, 2)
+[diag 06:51:23Z] DOWNLOAD_DONE attempt=0 elapsed=3.0s n_files=2
+[diag 06:51:23Z] SEARCH_RETIRADA VIIRS_SNPP cese anunciado desde 2026-11-02 13:00 UTC (scripts/ceses_esperados.json), no se busca
+[diag 06:51:23Z] SEARCH_START VIIRS_NOAA20
+[diag 06:51:23Z] SEARCH_DONE VIIRS_NOAA20 n_l1b=3
+  VIIRS_NOAA20: kept 1 of 3 granules (night filter)
+[diag 06:51:23Z] SEARCH_GEO_DONE VIIRS_NOAA20 n_geo=3
+[diag 06:51:23Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA20 [LAADS:10171260112,LAADS:10171255749]
+[diag 06:51:27Z] DOWNLOAD_DONE attempt=0 elapsed=4.1s n_files=2
+[diag 06:51:27Z] SEARCH_START VIIRS_NOAA21
+[diag 06:51:27Z] SEARCH_DONE VIIRS_NOAA21 n_l1b=2
+  VIIRS_NOAA21: kept 1 of 2 granules (night filter)
+[diag 06:51:27Z] SEARCH_GEO_DONE VIIRS_NOAA21 n_geo=2
+[diag 06:51:27Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA21 [LAADS:10171343933,LAADS:10171337774]
+[diag 06:51:31Z] DOWNLOAD_DONE attempt=0 elapsed=4.1s n_files=2
+[diag 06:51:31Z] SEARCH_RETIRADA VIIRS_SNPP_750 cese anunciado desde 2026-11-02 13:00 UTC (scripts/ceses_esperados.json), no se busca
+[diag 06:51:31Z] SEARCH_START VIIRS_NOAA20_750
+[diag 06:51:31Z] SEARCH_DONE VIIRS_NOAA20_750 n_l1b=3
+  VIIRS_NOAA20_750: kept 1 of 3 granules (night filter)
+[diag 06:51:31Z] SEARCH_GEO_DONE VIIRS_NOAA20_750 n_geo=3
+[diag 06:51:31Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA20_750 [LAADS:10171260122,LAADS:10171255753]
+[diag 06:51:34Z] DOWNLOAD_DONE attempt=0 elapsed=2.6s n_files=2
+[diag 06:51:34Z] SEARCH_START VIIRS_NOAA21_750
+[diag 06:51:34Z] SEARCH_DONE VIIRS_NOAA21_750 n_l1b=2
+  VIIRS_NOAA21_750: kept 1 of 2 granules (night filter)
+[diag 06:51:34Z] SEARCH_GEO_DONE VIIRS_NOAA21_750 n_geo=2
+[diag 06:51:34Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA21_750 [LAADS:10171343941,LAADS:10171337777]
+[diag 06:51:36Z] DOWNLOAD_DONE attempt=0 elapsed=2.5s n_files=2
+  MODIS_AQUA | VRP=0 MW | T_bg=None K | T_max=None K | anomalous_px=0
+  VIIRS_NOAA20 (375m) | VRP_MIR=None MW | VRP_TIR=None MW | T_max=None K | VRP_VENT=0.0 MW (Nonepx)
+  VIIRS_NOAA21 (375m) | VRP_MIR=None MW | VRP_TIR=None MW | T_max=None K | VRP_VENT=0.0 MW (Nonepx)
+  VIIRS_NOAA20_750 (750m) | VRP=0 MW | T_bg=None K | T_max=None K | anomalous_px=0
+  VIIRS_NOAA21_750 (750m) | VRP=0 MW | T_bg=None K | T_max=None K | anomalous_px=0
+Cobertura: faltan plataformas enteras (nota, no es búsqueda fallida).
+  MODIS_TERRA: no se buscó en 1 volcán-día por cese anunciado desde 2026-12-01T16:00:00Z UTC (scripts/ceses_esperados.json)
+  VIIRS_SNPP: no se buscó en 1 volcán-día por cese anunciado desde 2026-11-02T13:00:00Z UTC (scripts/ceses_esperados.json)
+  VIIRS_SNPP_750: no se buscó en 1 volcán-día por cese anunciado desde 2026-11-02T13:00:00Z UTC (scripts/ceses_esperados.json)
+
+Done.
+[VRP profile=_s196_lab_sinzona] anomaly_K=5.0 nsigma_mir=3.0 vent_K=1.0 nti_k1=-0.8 nti_rel=off vent_path=off sensors=MODIS:True V375:True V750:True data_subdir=_s196_lab_sinzona
+=== [VRP profile=_s196_lab_sinzona] anomaly_K=5.0 nsigma_mir=3.0 vent_K=1.0 nti_k1=-0.8 nti_rel=off vent_path=off sensors=MODIS:True V375:True V750:True data_subdir=_s196_lab_sinzona ===
+Nighttime-only mode ON (MIROVA standard). Use --no-night-filter to disable.
+Overwrite mode ON: existing records will be replaced.
+
+>>> Tupungatito | 2026-12-03
+[diag 06:52:48Z] AUTH_START volcano=Tupungatito date=2026-12-03
+[diag 06:52:48Z] AUTH_OK
+[diag 06:52:48Z] SEARCH_RETIRADA MODIS_TERRA cese anunciado desde 2026-12-01 16:00 UTC (scripts/ceses_esperados.json), no se busca
+[diag 06:52:48Z] SEARCH_START MODIS_AQUA
+/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/earthaccess/results.py:343: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+[diag 06:52:48Z] SEARCH_DONE MODIS_AQUA n_l1b=2
+  MODIS_AQUA: kept 1 of 2 granules (night filter)
+[diag 06:52:48Z] SEARCH_GEO_DONE MODIS_AQUA n_geo=2
+[diag 06:52:48Z] DOWNLOAD_START attempt=0 n=2 dest=MODIS_AQUA [MYD021KM.A2026337.0725.061.2026337193732,MYD03.A2026337.0725.061.2026337153017.hd]
+/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/earthaccess/store.py:832: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum(granule.size() for granule in granules) / 1024, 2)
+[diag 06:52:52Z] DOWNLOAD_DONE attempt=0 elapsed=3.3s n_files=2
+[diag 06:52:52Z] SEARCH_RETIRADA VIIRS_SNPP cese anunciado desde 2026-11-02 13:00 UTC (scripts/ceses_esperados.json), no se busca
+[diag 06:52:52Z] SEARCH_START VIIRS_NOAA20
+[diag 06:52:52Z] SEARCH_DONE VIIRS_NOAA20 n_l1b=3
+  VIIRS_NOAA20: kept 2 of 3 granules (night filter)
+[diag 06:52:52Z] SEARCH_GEO_DONE VIIRS_NOAA20 n_geo=3
+[diag 06:52:52Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA20 [VJ102IMG.A2026337.0500.021.2026337105152,VJ103IMG.A2026337.0500.021.2026337100404]
+[diag 06:52:56Z] DOWNLOAD_DONE attempt=0 elapsed=4.2s n_files=2
+[diag 06:52:56Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA20 [VJ102IMG.A2026337.0636.021.2026337132225,VJ103IMG.A2026337.0636.021.2026337123606]
+[diag 06:53:00Z] DOWNLOAD_DONE attempt=0 elapsed=3.9s n_files=2
+[diag 06:53:00Z] SEARCH_START VIIRS_NOAA21
+[diag 06:53:00Z] SEARCH_DONE VIIRS_NOAA21 n_l1b=2
+  VIIRS_NOAA21: kept 1 of 2 granules (night filter)
+[diag 06:53:00Z] SEARCH_GEO_DONE VIIRS_NOAA21 n_geo=2
+[diag 06:53:00Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA21 [VJ202IMG.A2026337.0542.021.2026337101845,VJ203IMG.A2026337.0542.021.2026337100234]
+[diag 06:53:04Z] DOWNLOAD_DONE attempt=0 elapsed=4.1s n_files=2
+[diag 06:53:04Z] SEARCH_RETIRADA VIIRS_SNPP_750 cese anunciado desde 2026-11-02 13:00 UTC (scripts/ceses_esperados.json), no se busca
+[diag 06:53:04Z] SEARCH_START VIIRS_NOAA20_750
+[diag 06:53:04Z] SEARCH_DONE VIIRS_NOAA20_750 n_l1b=3
+  VIIRS_NOAA20_750: kept 2 of 3 granules (night filter)
+[diag 06:53:04Z] SEARCH_GEO_DONE VIIRS_NOAA20_750 n_geo=3
+[diag 06:53:04Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA20_750 [VJ102MOD.A2026337.0500.021.2026337105152,VJ103MOD.A2026337.0500.021.2026337100404]
+[diag 06:53:07Z] DOWNLOAD_DONE attempt=0 elapsed=2.9s n_files=2
+[diag 06:53:07Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA20_750 [VJ102MOD.A2026337.0636.021.2026337132225,VJ103MOD.A2026337.0636.021.2026337123606]
+[diag 06:53:10Z] DOWNLOAD_DONE attempt=0 elapsed=3.0s n_files=2
+[diag 06:53:10Z] SEARCH_START VIIRS_NOAA21_750
+[diag 06:53:10Z] SEARCH_DONE VIIRS_NOAA21_750 n_l1b=2
+  VIIRS_NOAA21_750: kept 1 of 2 granules (night filter)
+[diag 06:53:10Z] SEARCH_GEO_DONE VIIRS_NOAA21_750 n_geo=2
+[diag 06:53:10Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA21_750 [VJ202MOD.A2026337.0542.021.2026337101845,VJ203MOD.A2026337.0542.021.2026337100234]
+[diag 06:53:13Z] DOWNLOAD_DONE attempt=0 elapsed=3.1s n_files=2
+  MODIS_AQUA | VRP=0 MW | T_bg=None K | T_max=None K | anomalous_px=0
+  VIIRS_NOAA20 (375m) | VRP_MIR=None MW | VRP_TIR=None MW | T_max=None K | VRP_VENT=0.0 MW (Nonepx)
+  VIIRS_NOAA20 (375m) | VRP_MIR=None MW | VRP_TIR=None MW | T_max=None K | VRP_VENT=0.0 MW (Nonepx)
+  VIIRS_NOAA21 (375m) | VRP_MIR=None MW | VRP_TIR=None MW | T_max=None K | VRP_VENT=0.0 MW (Nonepx)
+  VIIRS_NOAA20_750 (750m) | VRP=0 MW | T_bg=None K | T_max=None K | anomalous_px=0
+  VIIRS_NOAA20_750 (750m) | VRP=0 MW | T_bg=None K | T_max=None K | anomalous_px=0
+  VIIRS_NOAA21_750 (750m) | VRP=0 MW | T_bg=None K | T_max=None K | anomalous_px=0
+Cobertura: faltan plataformas enteras (nota, no es búsqueda fallida).
+  MODIS_TERRA: no se buscó en 1 volcán-día por cese anunciado desde 2026-12-01T16:00:00Z UTC (scripts/ceses_esperados.json)
+  VIIRS_SNPP: no se buscó en 1 volcán-día por cese anunciado desde 2026-11-02T13:00:00Z UTC (scripts/ceses_esperados.json)
+  VIIRS_SNPP_750: no se buscó en 1 volcán-día por cese anunciado desde 2026-11-02T13:00:00Z UTC (scripts/ceses_esperados.json)
+
+Done.
+[VRP profile=_s196_lab_sinzona] anomaly_K=5.0 nsigma_mir=3.0 vent_K=1.0 nti_k1=-0.8 nti_rel=off vent_path=off sensors=MODIS:True V375:True V750:True data_subdir=_s196_lab_sinzona
+=== [VRP profile=_s196_lab_sinzona] anomaly_K=5.0 nsigma_mir=3.0 vent_K=1.0 nti_k1=-0.8 nti_rel=off vent_path=off sensors=MODIS:True V375:True V750:True data_subdir=_s196_lab_sinzona ===
+Nighttime-only mode ON (MIROVA standard). Use --no-night-filter to disable.
+Overwrite mode ON: existing records will be replaced.
+
+>>> Tupungatito | 2026-12-04
+[diag 06:54:55Z] AUTH_START volcano=Tupungatito date=2026-12-04
+[diag 06:54:55Z] AUTH_OK
+[diag 06:54:55Z] SEARCH_RETIRADA MODIS_TERRA cese anunciado desde 2026-12-01 16:00 UTC (scripts/ceses_esperados.json), no se busca
+[diag 06:54:55Z] SEARCH_START MODIS_AQUA
+/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/earthaccess/results.py:343: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+[diag 06:54:55Z] SEARCH_DONE MODIS_AQUA n_l1b=1
+  MODIS_AQUA: kept 0 of 1 granules (night filter)
+[diag 06:54:55Z] SEARCH_RETIRADA VIIRS_SNPP cese anunciado desde 2026-11-02 13:00 UTC (scripts/ceses_esperados.json), no se busca
+[diag 06:54:55Z] SEARCH_START VIIRS_NOAA20
+[diag 06:54:55Z] SEARCH_DONE VIIRS_NOAA20 n_l1b=3
+  VIIRS_NOAA20: kept 2 of 3 granules (night filter)
+[diag 06:54:55Z] SEARCH_GEO_DONE VIIRS_NOAA20 n_geo=3
+[diag 06:54:55Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA20 [VJ102IMG.A2026338.0442.021.2026338112430,VJ103IMG.A2026338.0442.021.2026338104051]
+/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/earthaccess/store.py:832: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum(granule.size() for granule in granules) / 1024, 2)
+[diag 06:54:59Z] DOWNLOAD_DONE attempt=0 elapsed=4.1s n_files=2
+[diag 06:54:59Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA20 [VJ102IMG.A2026338.0618.021.2026338130323,VJ103IMG.A2026338.0618.021.2026338121957]
+[diag 06:55:03Z] DOWNLOAD_DONE attempt=0 elapsed=4.0s n_files=2
+[diag 06:55:03Z] SEARCH_START VIIRS_NOAA21
+[diag 06:55:03Z] SEARCH_DONE VIIRS_NOAA21 n_l1b=3
+  VIIRS_NOAA21: kept 1 of 3 granules (night filter)
+[diag 06:55:03Z] SEARCH_GEO_DONE VIIRS_NOAA21 n_geo=3
+[diag 06:55:03Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA21 [VJ202IMG.A2026338.0524.021.2026338102500,VJ203IMG.A2026338.0524.021.2026338101528]
+[diag 06:55:07Z] DOWNLOAD_DONE attempt=0 elapsed=3.9s n_files=2
+[diag 06:55:07Z] SEARCH_RETIRADA VIIRS_SNPP_750 cese anunciado desde 2026-11-02 13:00 UTC (scripts/ceses_esperados.json), no se busca
+[diag 06:55:07Z] SEARCH_START VIIRS_NOAA20_750
+[diag 06:55:07Z] SEARCH_DONE VIIRS_NOAA20_750 n_l1b=3
+  VIIRS_NOAA20_750: kept 2 of 3 granules (night filter)
+[diag 06:55:07Z] SEARCH_GEO_DONE VIIRS_NOAA20_750 n_geo=3
+[diag 06:55:07Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA20_750 [VJ102MOD.A2026338.0442.021.2026338112430,VJ103MOD.A2026338.0442.021.2026338104051]
+[diag 06:55:10Z] DOWNLOAD_DONE attempt=0 elapsed=2.7s n_files=2
+[diag 06:55:10Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA20_750 [VJ102MOD.A2026338.0618.021.2026338130323,VJ103MOD.A2026338.0618.021.2026338121957]
+[diag 06:55:13Z] DOWNLOAD_DONE attempt=0 elapsed=2.7s n_files=2
+[diag 06:55:13Z] SEARCH_START VIIRS_NOAA21_750
+[diag 06:55:13Z] SEARCH_DONE VIIRS_NOAA21_750 n_l1b=3
+  VIIRS_NOAA21_750: kept 1 of 3 granules (night filter)
+[diag 06:55:13Z] SEARCH_GEO_DONE VIIRS_NOAA21_750 n_geo=3
+[diag 06:55:13Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA21_750 [VJ202MOD.A2026338.0524.021.2026338102500,VJ203MOD.A2026338.0524.021.2026338101528]
+[diag 06:55:15Z] DOWNLOAD_DONE attempt=0 elapsed=2.8s n_files=2
+  VIIRS_NOAA20 (375m) | VRP_MIR=None MW | VRP_TIR=None MW | T_max=None K | VRP_VENT=0.0 MW (Nonepx)
+  VIIRS_NOAA20 (375m) | VRP_MIR=None MW | VRP_TIR=None MW | T_max=None K | VRP_VENT=0.0 MW (Nonepx)
+  VIIRS_NOAA21 (375m) | VRP_MIR=None MW | VRP_TIR=None MW | T_max=None K | VRP_VENT=0.0 MW (Nonepx)
+  VIIRS_NOAA20_750 (750m) | VRP=0 MW | T_bg=None K | T_max=None K | anomalous_px=0
+  VIIRS_NOAA20_750 (750m) | VRP=0 MW | T_bg=None K | T_max=None K | anomalous_px=0
+  VIIRS_NOAA21_750 (750m) | VRP=0 MW | T_bg=None K | T_max=None K | anomalous_px=0
+Cobertura: faltan plataformas enteras (nota, no es búsqueda fallida).
+  MODIS_TERRA: no se buscó en 1 volcán-día por cese anunciado desde 2026-12-01T16:00:00Z UTC (scripts/ceses_esperados.json)
+  VIIRS_SNPP: no se buscó en 1 volcán-día por cese anunciado desde 2026-11-02T13:00:00Z UTC (scripts/ceses_esperados.json)
+  VIIRS_SNPP_750: no se buscó en 1 volcán-día por cese anunciado desde 2026-11-02T13:00:00Z UTC (scripts/ceses_esperados.json)
+
+Done.
+[VRP profile=_s196_lab_sinzona] anomaly_K=5.0 nsigma_mir=3.0 vent_K=1.0 nti_k1=-0.8 nti_rel=off vent_path=off sensors=MODIS:True V375:True V750:True data_subdir=_s196_lab_sinzona
+=== [VRP profile=_s196_lab_sinzona] anomaly_K=5.0 nsigma_mir=3.0 vent_K=1.0 nti_k1=-0.8 nti_rel=off vent_path=off sensors=MODIS:True V375:True V750:True data_subdir=_s196_lab_sinzona ===
+Nighttime-only mode ON (MIROVA standard). Use --no-night-filter to disable.
+Overwrite mode ON: existing records will be replaced.
+
+>>> Tupungatito | 2026-12-05
+[diag 06:56:53Z] AUTH_START volcano=Tupungatito date=2026-12-05
+[diag 06:56:53Z] AUTH_OK
+[diag 06:56:53Z] SEARCH_RETIRADA MODIS_TERRA cese anunciado desde 2026-12-01 16:00 UTC (scripts/ceses_esperados.json), no se busca
+[diag 06:56:53Z] SEARCH_START MODIS_AQUA
+/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/earthaccess/results.py:343: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+[diag 06:56:53Z] SEARCH_DONE MODIS_AQUA n_l1b=1
+  MODIS_AQUA: kept 0 of 1 granules (night filter)
+[diag 06:56:53Z] SEARCH_RETIRADA VIIRS_SNPP cese anunciado desde 2026-11-02 13:00 UTC (scripts/ceses_esperados.json), no se busca
+[diag 06:56:53Z] SEARCH_START VIIRS_NOAA20
+[diag 06:56:53Z] SEARCH_DONE VIIRS_NOAA20 n_l1b=2
+  VIIRS_NOAA20: kept 1 of 2 granules (night filter)
+[diag 06:56:53Z] SEARCH_GEO_DONE VIIRS_NOAA20 n_geo=2
+[diag 06:56:53Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA20 [VJ102IMG.A2026339.0600.021.2026339130251,VJ103IMG.A2026339.0600.021.2026339115803]
+/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/earthaccess/store.py:832: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum(granule.size() for granule in granules) / 1024, 2)
+[diag 06:56:58Z] DOWNLOAD_DONE attempt=0 elapsed=4.5s n_files=2
+[diag 06:56:58Z] SEARCH_START VIIRS_NOAA21
+[diag 06:56:58Z] SEARCH_DONE VIIRS_NOAA21 n_l1b=4
+  VIIRS_NOAA21: kept 2 of 4 granules (night filter)
+[diag 06:56:58Z] SEARCH_GEO_DONE VIIRS_NOAA21 n_geo=4
+[diag 06:56:58Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA21 [VJ202IMG.A2026339.0506.021.2026339095805,VJ203IMG.A2026339.0506.021.2026339094758]
+[diag 06:57:02Z] DOWNLOAD_DONE attempt=0 elapsed=4.0s n_files=2
+[diag 06:57:02Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA21 [VJ202IMG.A2026339.0642.021.2026339122755,VJ203IMG.A2026339.0642.021.2026339121800]
+[diag 06:57:06Z] DOWNLOAD_DONE attempt=0 elapsed=4.3s n_files=2
+[diag 06:57:06Z] SEARCH_RETIRADA VIIRS_SNPP_750 cese anunciado desde 2026-11-02 13:00 UTC (scripts/ceses_esperados.json), no se busca
+[diag 06:57:06Z] SEARCH_START VIIRS_NOAA20_750
+[diag 06:57:06Z] SEARCH_DONE VIIRS_NOAA20_750 n_l1b=2
+  VIIRS_NOAA20_750: kept 1 of 2 granules (night filter)
+[diag 06:57:06Z] SEARCH_GEO_DONE VIIRS_NOAA20_750 n_geo=2
+[diag 06:57:06Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA20_750 [VJ102MOD.A2026339.0600.021.2026339130251,VJ103MOD.A2026339.0600.021.2026339115803]
+[diag 06:57:09Z] DOWNLOAD_DONE attempt=0 elapsed=2.7s n_files=2
+[diag 06:57:09Z] SEARCH_START VIIRS_NOAA21_750
+[diag 06:57:09Z] SEARCH_DONE VIIRS_NOAA21_750 n_l1b=4
+  VIIRS_NOAA21_750: kept 2 of 4 granules (night filter)
+[diag 06:57:09Z] SEARCH_GEO_DONE VIIRS_NOAA21_750 n_geo=4
+[diag 06:57:09Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA21_750 [VJ202MOD.A2026339.0506.021.2026339095805,VJ203MOD.A2026339.0506.021.2026339094758]
+[diag 06:57:12Z] DOWNLOAD_DONE attempt=0 elapsed=3.2s n_files=2
+[diag 06:57:12Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA21_750 [VJ202MOD.A2026339.0642.021.2026339122755,VJ203MOD.A2026339.0642.021.2026339121800]
+[diag 06:57:15Z] DOWNLOAD_DONE attempt=0 elapsed=2.9s n_files=2
+  VIIRS_NOAA20 (375m) | VRP_MIR=None MW | VRP_TIR=None MW | T_max=None K | VRP_VENT=0.0 MW (Nonepx)
+  VIIRS_NOAA21 (375m) | VRP_MIR=None MW | VRP_TIR=None MW | T_max=None K | VRP_VENT=0.0 MW (Nonepx)
+  VIIRS_NOAA20_750 (750m) | VRP=0 MW | T_bg=None K | T_max=None K | anomalous_px=0
+  VIIRS_NOAA21_750 (750m) | VRP=0 MW | T_bg=None K | T_max=None K | anomalous_px=0
+  VIIRS_NOAA21_750 (750m) | VRP=0 MW | T_bg=None K | T_max=None K | anomalous_px=0
+Cobertura: faltan plataformas enteras (nota, no es búsqueda fallida).
+  MODIS_TERRA: no se buscó en 1 volcán-día por cese anunciado desde 2026-12-01T16:00:00Z UTC (scripts/ceses_esperados.json)
+  VIIRS_SNPP: no se buscó en 1 volcán-día por cese anunciado desde 2026-11-02T13:00:00Z UTC (scripts/ceses_esperados.json)
+  VIIRS_SNPP_750: no se buscó en 1 volcán-día por cese anunciado desde 2026-11-02T13:00:00Z UTC (scripts/ceses_esperados.json)
+Cobertura NO COMPLETA: 1 incidencias (ninguna búsqueda ni descarga fallida).
+  gránulo procesado sin record, sin juicio (descarte de borde o volcán fuera del gránulo); no cuenta en modo estricto:
+    Tupungatito 2026-12-05: VIIRS_NOAA21 | VJ202IMG.A2026339.0642.021.2026339122755.nc: el procesador no devolvió record
+
+Done.
+[VRP profile=_s196_lab_sinzona] anomaly_K=5.0 nsigma_mir=3.0 vent_K=1.0 nti_k1=-0.8 nti_rel=off vent_path=off sensors=MODIS:True V375:True V750:True data_subdir=_s196_lab_sinzona
+=== [VRP profile=_s196_lab_sinzona] anomaly_K=5.0 nsigma_mir=3.0 vent_K=1.0 nti_k1=-0.8 nti_rel=off vent_path=off sensors=MODIS:True V375:True V750:True data_subdir=_s196_lab_sinzona ===
+Nighttime-only mode ON (MIROVA standard). Use --no-night-filter to disable.
+Overwrite mode ON: existing records will be replaced.
+
+>>> Tupungatito | 2026-12-06
+[diag 06:58:45Z] AUTH_START volcano=Tupungatito date=2026-12-06
+[diag 06:58:45Z] AUTH_OK
+[diag 06:58:45Z] SEARCH_RETIRADA MODIS_TERRA cese anunciado desde 2026-12-01 16:00 UTC (scripts/ceses_esperados.json), no se busca
+[diag 06:58:45Z] SEARCH_START MODIS_AQUA
+/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/earthaccess/results.py:343: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+[diag 06:58:45Z] SEARCH_DONE MODIS_AQUA n_l1b=1
+  MODIS_AQUA: kept 0 of 1 granules (night filter)
+[diag 06:58:45Z] SEARCH_RETIRADA VIIRS_SNPP cese anunciado desde 2026-11-02 13:00 UTC (scripts/ceses_esperados.json), no se busca
+[diag 06:58:45Z] SEARCH_START VIIRS_NOAA20
+[diag 06:58:45Z] SEARCH_DONE VIIRS_NOAA20 n_l1b=2
+  VIIRS_NOAA20: kept 1 of 2 granules (night filter)
+[diag 06:58:45Z] SEARCH_GEO_DONE VIIRS_NOAA20 n_geo=2
+[diag 06:58:45Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA20 [VJ102IMG.A2026340.0542.021.2026340104900,VJ103IMG.A2026340.0542.021.2026340100132]
+/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/earthaccess/store.py:832: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum(granule.size() for granule in granules) / 1024, 2)
+[diag 06:58:49Z] DOWNLOAD_DONE attempt=0 elapsed=4.2s n_files=2
+[diag 06:58:49Z] SEARCH_START VIIRS_NOAA21
+[diag 06:58:49Z] SEARCH_DONE VIIRS_NOAA21 n_l1b=3
+  VIIRS_NOAA21: kept 2 of 3 granules (night filter)
+[diag 06:58:49Z] SEARCH_GEO_DONE VIIRS_NOAA21 n_geo=3
+[diag 06:58:49Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA21 [VJ202IMG.A2026340.0442.021.2026340094807,VJ203IMG.A2026340.0442.021.2026340093429]
+[diag 06:58:53Z] DOWNLOAD_DONE attempt=0 elapsed=4.2s n_files=2
+[diag 06:58:53Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA21 [VJ202IMG.A2026340.0624.021.2026340122010,VJ203IMG.A2026340.0624.021.2026340120730]
+[diag 06:58:58Z] DOWNLOAD_DONE attempt=0 elapsed=4.9s n_files=2
+[diag 06:58:58Z] SEARCH_RETIRADA VIIRS_SNPP_750 cese anunciado desde 2026-11-02 13:00 UTC (scripts/ceses_esperados.json), no se busca
+[diag 06:58:58Z] SEARCH_START VIIRS_NOAA20_750
+[diag 06:58:58Z] SEARCH_DONE VIIRS_NOAA20_750 n_l1b=2
+  VIIRS_NOAA20_750: kept 1 of 2 granules (night filter)
+[diag 06:58:58Z] SEARCH_GEO_DONE VIIRS_NOAA20_750 n_geo=2
+[diag 06:58:58Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA20_750 [VJ102MOD.A2026340.0542.021.2026340104900,VJ103MOD.A2026340.0542.021.2026340100132]
+[diag 06:59:01Z] DOWNLOAD_DONE attempt=0 elapsed=3.3s n_files=2
+[diag 06:59:01Z] SEARCH_START VIIRS_NOAA21_750
+[diag 06:59:01Z] SEARCH_DONE VIIRS_NOAA21_750 n_l1b=3
+  VIIRS_NOAA21_750: kept 2 of 3 granules (night filter)
+[diag 06:59:01Z] SEARCH_GEO_DONE VIIRS_NOAA21_750 n_geo=3
+[diag 06:59:01Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA21_750 [VJ202MOD.A2026340.0442.021.2026340094807,VJ203MOD.A2026340.0442.021.2026340093429]
+[diag 06:59:04Z] DOWNLOAD_DONE attempt=0 elapsed=2.8s n_files=2
+[diag 06:59:04Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA21_750 [VJ202MOD.A2026340.0624.021.2026340122010,VJ203MOD.A2026340.0624.021.2026340120730]
+[diag 06:59:07Z] DOWNLOAD_DONE attempt=0 elapsed=2.9s n_files=2
+  VIIRS_NOAA20 (375m) | VRP_MIR=None MW | VRP_TIR=None MW | T_max=None K | VRP_VENT=0.0 MW (Nonepx)
+  VIIRS_NOAA21 (375m) | VRP_MIR=None MW | VRP_TIR=None MW | T_max=None K | VRP_VENT=0.0 MW (Nonepx)
+  VIIRS_NOAA21 (375m) | VRP_MIR=None MW | VRP_TIR=None MW | T_max=None K | VRP_VENT=0.0 MW (Nonepx)
+  VIIRS_NOAA20_750 (750m) | VRP=0 MW | T_bg=None K | T_max=None K | anomalous_px=0
+  VIIRS_NOAA21_750 (750m) | VRP=0 MW | T_bg=None K | T_max=None K | anomalous_px=0
+  VIIRS_NOAA21_750 (750m) | VRP=0 MW | T_bg=None K | T_max=None K | anomalous_px=0
+Cobertura: faltan plataformas enteras (nota, no es búsqueda fallida).
+  MODIS_TERRA: no se buscó en 1 volcán-día por cese anunciado desde 2026-12-01T16:00:00Z UTC (scripts/ceses_esperados.json)
+  VIIRS_SNPP: no se buscó en 1 volcán-día por cese anunciado desde 2026-11-02T13:00:00Z UTC (scripts/ceses_esperados.json)
+  VIIRS_SNPP_750: no se buscó en 1 volcán-día por cese anunciado desde 2026-11-02T13:00:00Z UTC (scripts/ceses_esperados.json)
+
+Done.
+[VRP profile=_s196_lab_sinzona] anomaly_K=5.0 nsigma_mir=3.0 vent_K=1.0 nti_k1=-0.8 nti_rel=off vent_path=off sensors=MODIS:True V375:True V750:True data_subdir=_s196_lab_sinzona
+=== [VRP profile=_s196_lab_sinzona] anomaly_K=5.0 nsigma_mir=3.0 vent_K=1.0 nti_k1=-0.8 nti_rel=off vent_path=off sensors=MODIS:True V375:True V750:True data_subdir=_s196_lab_sinzona ===
+Nighttime-only mode ON (MIROVA standard). Use --no-night-filter to disable.
+Overwrite mode ON: existing records will be replaced.
+
+>>> Tupungatito | 2026-12-07
+[diag 07:00:47Z] AUTH_START volcano=Tupungatito date=2026-12-07
+[diag 07:00:47Z] AUTH_OK
+[diag 07:00:47Z] SEARCH_RETIRADA MODIS_TERRA cese anunciado desde 2026-12-01 16:00 UTC (scripts/ceses_esperados.json), no se busca
+[diag 07:00:47Z] SEARCH_START MODIS_AQUA
+/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/earthaccess/results.py:343: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  self["size"] = self.size()
+[diag 07:00:47Z] SEARCH_DONE MODIS_AQUA n_l1b=2
+  MODIS_AQUA: kept 1 of 2 granules (night filter)
+[diag 07:00:47Z] SEARCH_GEO_DONE MODIS_AQUA n_geo=2
+[diag 07:00:47Z] DOWNLOAD_START attempt=0 n=2 dest=MODIS_AQUA [MYD021KM.A2026341.0820.061.2026341192001,MYD03.A2026341.0820.061.2026341164154.hd]
+/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/earthaccess/store.py:832: FutureWarning: As of version 1.0, `DataGranule.size` will be accessed as an attribute; e.g. use `DataCollection.size` **not** `DataCollection.size()`
+  total_size = round(sum(granule.size() for granule in granules) / 1024, 2)
+[diag 07:00:51Z] DOWNLOAD_DONE attempt=0 elapsed=3.5s n_files=2
+[diag 07:00:51Z] SEARCH_RETIRADA VIIRS_SNPP cese anunciado desde 2026-11-02 13:00 UTC (scripts/ceses_esperados.json), no se busca
+[diag 07:00:51Z] SEARCH_START VIIRS_NOAA20
+[diag 07:00:51Z] SEARCH_DONE VIIRS_NOAA20 n_l1b=3
+  VIIRS_NOAA20: kept 1 of 3 granules (night filter)
+[diag 07:00:51Z] SEARCH_GEO_DONE VIIRS_NOAA20 n_geo=3
+[diag 07:00:51Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA20 [VJ102IMG.A2026341.0524.021.2026341111429,VJ103IMG.A2026341.0524.021.2026341103100]
+[diag 07:00:55Z] DOWNLOAD_DONE attempt=0 elapsed=4.1s n_files=2
+[diag 07:00:55Z] SEARCH_START VIIRS_NOAA21
+[diag 07:00:55Z] SEARCH_DONE VIIRS_NOAA21 n_l1b=2
+  VIIRS_NOAA21: kept 1 of 2 granules (night filter)
+[diag 07:00:55Z] SEARCH_GEO_DONE VIIRS_NOAA21 n_geo=2
+[diag 07:00:55Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA21 [VJ202IMG.A2026341.0606.021.2026341121222,VJ203IMG.A2026341.0606.021.2026341120159]
+[diag 07:00:59Z] DOWNLOAD_DONE attempt=0 elapsed=4.0s n_files=2
+[diag 07:00:59Z] SEARCH_RETIRADA VIIRS_SNPP_750 cese anunciado desde 2026-11-02 13:00 UTC (scripts/ceses_esperados.json), no se busca
+[diag 07:00:59Z] SEARCH_START VIIRS_NOAA20_750
+[diag 07:00:59Z] SEARCH_DONE VIIRS_NOAA20_750 n_l1b=3
+  VIIRS_NOAA20_750: kept 1 of 3 granules (night filter)
+[diag 07:00:59Z] SEARCH_GEO_DONE VIIRS_NOAA20_750 n_geo=3
+[diag 07:00:59Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA20_750 [VJ102MOD.A2026341.0524.021.2026341111429,VJ103MOD.A2026341.0524.021.2026341103100]
+[diag 07:01:02Z] DOWNLOAD_DONE attempt=0 elapsed=3.1s n_files=2
+[diag 07:01:02Z] SEARCH_START VIIRS_NOAA21_750
+[diag 07:01:02Z] SEARCH_DONE VIIRS_NOAA21_750 n_l1b=2
+  VIIRS_NOAA21_750: kept 1 of 2 granules (night filter)
+[diag 07:01:02Z] SEARCH_GEO_DONE VIIRS_NOAA21_750 n_geo=2
+[diag 07:01:02Z] DOWNLOAD_START attempt=0 n=2 dest=VIIRS_NOAA21_750 [VJ202MOD.A2026341.0606.021.2026341121222,VJ203MOD.A2026341.0606.021.2026341120159]
+[diag 07:01:05Z] DOWNLOAD_DONE attempt=0 elapsed=3.0s n_files=2
+  MODIS_AQUA | VRP=0 MW | T_bg=None K | T_max=None K | anomalous_px=0
+  VIIRS_NOAA20 (375m) | VRP_MIR=None MW | VRP_TIR=None MW | T_max=None K | VRP_VENT=0.0 MW (Nonepx)
+  VIIRS_NOAA21 (375m) | VRP_MIR=None MW | VRP_TIR=None MW | T_max=None K | VRP_VENT=0.0 MW (Nonepx)
+  VIIRS_NOAA20_750 (750m) | VRP=0 MW | T_bg=None K | T_max=None K | anomalous_px=0
+  VIIRS_NOAA21_750 (750m) | VRP=0 MW | T_bg=None K | T_max=None K | anomalous_px=0
+Cobertura: faltan plataformas enteras (nota, no es búsqueda fallida).
+  MODIS_TERRA: no se buscó en 1 volcán-día por cese anunciado desde 2026-12-01T16:00:00Z UTC (scripts/ceses_esperados.json)
+  VIIRS_SNPP: no se buscó en 1 volcán-día por cese anunciado desde 2026-11-02T13:00:00Z UTC (scripts/ceses_esperados.json)
+  VIIRS_SNPP_750: no se buscó en 1 volcán-día por cese anunciado desde 2026-11-02T13:00:00Z UTC (scripts/ceses_esperados.json)
+
+Done.
