@@ -95,10 +95,10 @@ antes/durante el flip** y **1 limitación a aceptar conscientemente**:
 - **ALTO (matizado) — Tupungatito MODIS `pc.vrp` máx = 13.57 MW** (S102 dijo "~0"). NO es
   falta de promoción (fechas llegan a 06-04, promo aplicada). Es el **residual del campo
   glaciar/nieve estacional** ya documentado (A19, frente §2 path D), no del flip VIIRS. El
-  "~0" de S102 se refería al pico difuso de 133 MW, que sí desapareció.
+  "~0" de S102 se refería al máximo difuso de 133 MW, que sí desapareció.
 - **MEDIO — `datetime_utc` sin `Z` universal** (formato de almacenamiento intencional).
   index lo maneja vía `parseUtcMs`; subsisten ~12 call-sites crudos (ver Eje 2).
-- **Baseline VIIRS pre-flip** (debe bajar ~0.78× post-nadir): V375 picos 4-5 MW
+- **Baseline VIIRS pre-flip** (debe bajar ~0.78× post-nadir): V375 máximos 4-5 MW
   (Llaima 5.0, Villarrica 5.12, Tupun 4.28); V750 hasta 8.75 (Villarrica), varios en 5.0
   (¿cap D9? ver Eje 6); Lastarria el más bajo (V375 0.175).
 - **CSVs frescos**: `latest_consolidado.csv` mtime HOY 06:07; snapshot consolidado 12d; OCR 9d.

@@ -74,7 +74,7 @@ cancela en promedio (gradiente de gran escala) pero el dETI contextual capta.
   temporal:
   - A1. **dETI absoluto del valle**: ¿ETI cancela (ETI≈0) o no? → requiere PROBE REFINADO que vuelque
     NTI/NTI_app/NTI_bk/ETI absolutos por píxel valle vs cráter. Decide si es regresión o textura.
-  - A2. **Rama scene 10σ estricta** (Agent 2): el valle no es pico contextual 10σ. PERO el probe mostró
+  - A2. **Rama scene 10σ estricta** (Agent 2): el valle no es máximo contextual 10σ. PERO el probe mostró
     que el binding es C1 (OR `dNTI>C1`), no μ+C2σ → endurecer C2 NO ayuda salvo que se cambie el OR.
   - A3. **Compacidad de cluster** (Agent 4 #3 / HotLINK sin ML): exigir foco compacto vs campo difuso.
 - **(B) Departure de clon-literal (documentada, como el honest-anchor)** — **fondo persistente por

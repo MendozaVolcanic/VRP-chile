@@ -18,19 +18,19 @@
 El A/B del ancla honesta MODIS (S121) falló por **magnitud** (destape de blobs path-D
 contextual: PCC 117 MW, Tupun 23, NdC 20 — 0% MIROVA). C2 se propuso como un mecanismo
 NUEVO (peak-of-kernel) que reduzca el blob a su núcleo de radiancia. **Paso 0 decide si
-existe ese núcleo ANTES de codear**: ¿hay 1-2 píxeles pico (foco real → C2 viable) o es
+existe ese núcleo ANTES de codear**: ¿hay 1-2 píxeles más calientes (foco real → C2 viable) o es
 un campo plano (sin núcleo → D12 irreducible a 1 km, A82/A83 → cerrar)?
 
 ## Resultado (números del script, ventana 2025-02-15..05-15, path-D-only pc.vrp>5 MODIS)
 
-| Vol | n recs | pc.vrp med/max | píxel PICO med/max | frac top-1 px | max bt MIR |
+| Vol | n recs | pc.vrp med/max | píxel MÁS CALIENTE med/max | frac top-1 px | max bt MIR |
 |---|---|---|---|---|---|
 | **Láscar (CURA, activo real)** | 8 | 6.6 / 29.3 | 3.67 / 4.52 | ~2.9% | 287–290 K |
 | NevadosDeChillan | 6 | 8.2 / 20.0 | 2.72 / 3.87 | ~2.4% | 292–294 K |
 | PuyehueCordonCaulle | 30 | 21.1 / **233** | 2.31 / 3.01 | ~1.9% | 286–294 K |
 | Tupungatito | 21 | 10.0 / 27.1 | 3.28 / 4.26 | ~3.6% | 286–291 K |
 
-**Separabilidad peak-of-kernel (píxel pico):** Láscar [2.23, 4.52] MW vs nevados
+**Separabilidad peak-of-kernel (píxel más caliente):** Láscar [2.23, 4.52] MW vs nevados
 [1.42, 4.26] MW → **solapamiento [2.23, 4.26] MW (casi total)**.
 
 ## Interpretación física (por qué NO hay núcleo)
@@ -42,12 +42,12 @@ material incandescente resoluble. La señal se reparte como un **campo tibio dif
 del lacolito PCC o del cirrus: muchos píxeles apenas tibios que superan levemente a sus 8
 vecinos (por eso los toma el path-D dNTI contextual), ninguno con núcleo.
 
-- **Blobs planos**: el píxel pico aporta ~2–3% del total en TODOS los casos (un foco de
+- **Blobs planos**: el píxel más caliente aporta ~2–3% del total en TODOS los casos (un foco de
   lava real daría 50–90% en 1 píxel). No hay núcleo que aislar.
 - **peak-only colapsa TODO <5 MW**: 8/8 Láscar, 30/30 PCC, 21/21 Tupun, 6/6 NdC. Suprimir
-  el artefacto PCC (117 MW → pico 2.5 MW) **también** mata las noches reales de Láscar
-  (blobs hasta 179 MW → pico 3.7 MW).
-- **Sin umbral separador**: el píxel-pico de la cura (Láscar) y del destape (nevados)
+  el artefacto PCC (117 MW → máximo 2.5 MW) **también** mata las noches reales de Láscar
+  (blobs hasta 179 MW → máximo 3.7 MW).
+- **Sin umbral separador**: el píxel más caliente de la cura (Láscar) y del destape (nevados)
   solapan casi por completo. Ningún peak-of-kernel separa uno del otro.
 
 ## VEREDICTO
@@ -75,12 +75,12 @@ Antes de cerrar se buscó refutar. Tres ataques
    MODIS 1km: frac top-1 píxel **mediana 5.3%**, solo 25/301 con núcleo real (>40%).
    VIIRS375: **mediana 85.8%**, 355/365 con núcleo. VIIRS750: 100%, 388/392. El foco de
    Láscar ES real y concentrado (VIIRS lo resuelve como 1 píxel dominante) pero a 1 km MODIS
-   lo desparrama en blob difuso → no hay pico que un peak-of-kernel MODIS pueda aislar.
+   lo desparrama en blob difuso → no hay máximo que un peak-of-kernel MODIS pueda aislar.
    Confirma C2-no-viable + A77 (VIIRS375 = instrumento correcto) + valida que la cura es real.
 2. **Hueco propio (cerrado):** `t_max_k` (píxel más caliente de la escena) = max_bt del blob
    (~286-289 K) en todos los path-D MODIS de la ventana → no hay núcleo caliente oculto fuera
    de `anomaly_pixels`. El blob es genuinamente frío y plano.
-3. **Espacial (A61):** el píxel pico de los blobs path-D de Láscar está a **21-24 km del
+3. **Espacial (A61):** el píxel más caliente de los blobs path-D de Láscar está a **21-24 km del
    cráter** (Salar de Atacama), no en el volcán → campo difuso que llena el ROI de 25 km, sin
    núcleo crateriano a 1 km.
 

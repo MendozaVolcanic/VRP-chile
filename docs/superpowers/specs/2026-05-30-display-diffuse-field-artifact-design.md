@@ -5,7 +5,7 @@
 
 ## 1. Problema (fenómeno físico)
 
-El dashboard de PuyehueCordonCaulle muestra picos de magnitud como **337.7 MW**
+El dashboard de PuyehueCordonCaulle muestra máximos de magnitud como **337.7 MW**
 (record 2026-05-05 07:30 MODIS_AQUA) cuando MIROVA reporta el mismo evento a
 **0.3 MW** (foco VIIRS375). El valor es engañoso: 337 MW es
 energía de erupción efusiva, no de un lacolito difuso de señal baja.
@@ -42,7 +42,7 @@ isDiffuseFieldArtifact(r) :=
   ∧ primary_cluster existe
   ∧ t_max_k < 278.15            (5 °C: píxel apenas sobre el fondo)
   ∧ n_pixels ≥ 100             (campo amplio)
-  ∧ mirovaEqVrp(r) ≥ 50        (solo los PICOS engañosos, no señales menores)
+  ∧ mirovaEqVrp(r) ≥ 50        (solo los MÁXIMOS engañosos, no señales menores)
   ∧ mirovaEqVrp(r) / n_pixels < 1.0   (radiancia dispersa, NO foco)
 ```
 
@@ -79,14 +79,14 @@ mosaico `(r, innerKm)`.
 ## 5. Verificación
 - `validate_criterion.py` → 0 reales atrapadas, 2 nuevos (PCC), reproducible.
 - Preview navegador real (no `node --check`) en las 3 vistas: PCC ya no titula 337
-  MW; fila atenuada + badge "campo difuso (fondo frío)"; chart sin el pico.
+  MW; fila atenuada + badge "campo difuso (fondo frío)"; chart sin el máximo.
 - Las 3 vistas sirven desde `/frontend/`, BASE_PATH=`/`, data en `/data/...`.
 
 ## 6. Pre-mortem
 - *Riesgo*: umbrales (100 px, VRP/px 1.0, 5 °C, 50 MW) ajustados a 2 records →
   "huele a hardcode". *Mitigación*: el criterio es físicamente general (campo
   disperso vs foco); validado en 45 vols, 0 reales. Documentar que es estrecho a
-  propósito (solo los picos engañosos).
+  propósito (solo los máximos engañosos).
 - *Riesgo*: futura colada de lava extendida real (muchos px) marcada como artefacto.
   *Mitigación*: una colada real tiene `t_max` ALTO (lava) → el gate `t_max<5 °C` la
   excluye. La incoherencia (VRP alto + píxel frío) es la firma del artefacto.

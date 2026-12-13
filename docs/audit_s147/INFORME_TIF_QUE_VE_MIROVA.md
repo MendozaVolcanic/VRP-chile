@@ -41,11 +41,11 @@ sus pasadas**, 134 × 134 celdas de ~383 m, caja de ~51 km, **EPSG:4326** en tod
 (ningún UTM). VIIRS 750: 67 × 67 de ~760 m. MODIS: 51 × 51 de ~1.010 m. Software del GeoTIFF:
 MATLAB R2024b, Mapping Toolbox.
 
-### H3 (5). El remuestreo es interpolado y suave, no vecino más cercano, y aun así conserva picos de una celda
+### H3 (5). El remuestreo es interpolado y suave, no vecino más cercano, y aun así conserva máximos de una celda
 Sobre 227 TIF con cenital conocido: **cero** pares de celdas contiguas exactamente iguales (no hay
 bloques repetidos), autocorrelación a una celda 0,968, y la rugosidad **no aumenta** hacia el
 borde (baja 13 %). Pero el máximo global del exceso de una celda sobre sus vecinas llega a 34,9
-desviaciones: **un píxel caliente genuino sobrevive como pico aislado**. El suavizado del
+desviaciones: **un píxel caliente genuino sobrevive como máximo aislado**. El suavizado del
 remuestreo no puede ser lo que borra nuestro píxel, porque no borra los reales.
 
 Parche de control, Isluga 2026-05-09 05:36 UTC (MIROVA alertó, 0,31 MW): una celda a 0,1475 sobre

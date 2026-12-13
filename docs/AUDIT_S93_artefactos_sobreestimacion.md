@@ -1,6 +1,6 @@
 # AUDIT S93 — Artefactos de campo frío y sobre-estimación de VRP vs MIROVA
 
-**Sesión S93 (2026-05-30).** Disparador: picos engañosos en el dashboard
+**Sesión S93 (2026-05-30).** Disparador: máximos engañosos en el dashboard
 (PCC 337 MW, Tupungatito 190/82 MW), ratio mediano 20× en Tupungatito, precisión 0.24,
 detecciones dispersas fuera del cráter. Pregunta: ¿por qué los generamos si MIROVA no?
 Investigación con superpowers-systematic-debugging + 3 subagentes. Datos reproducibles:

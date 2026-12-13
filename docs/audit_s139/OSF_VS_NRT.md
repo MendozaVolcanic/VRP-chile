@@ -142,7 +142,7 @@ Filas de 2025 por volcan y distribucion mensual (`03_salida.txt`):
 | Puyehue-Cordon Caulle | 436 | 2025-12-31 | denso todo el anio (21-60/mes) |
 | Lastarria | 456 | 2025-12-31 | denso todo el anio (28-45/mes) |
 | Planchon-Peteroa | 295 | 2025-12-15 | denso, cae en dic (6 filas) |
-| Copahue | 117 | 2025-12-17 | irregular, pico nov (35) |
+| Copahue | 117 | 2025-12-17 | irregular, máximo nov (35) |
 | Chaiten | 109 | 2025-12-29 | irregular, bajo todo el anio |
 | **Nevados de Chillan** | 109 | 2025-12-16 | **71 de 109 caen en febrero solo**; jun-dic con 1-6/mes |
 | Llaima | 34 | 2025-12-13 | disperso, bajo todo el anio |

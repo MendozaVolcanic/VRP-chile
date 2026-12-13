@@ -18,7 +18,7 @@ de bandas, NO magnitudes mostradas. La vista que el operador mira primero está 
 | 2 | **Barras nuestras ≫ MIROVA** (PCC MODIS 342, Copahue 38, Villarrica 25, Llaima 18) | frente sec³ + path D | **nadir-fijo** (en validación) |
 | 3 | **"Max VRP" del header toma el artefacto** (Lastarria/Tupun "5.00 MW" = cap D9 de MODIS, no la señal real ~0.5) | display | usar máx de la señal real |
 | 4 | **Toggle "Núcleo F5'" solo afecta VIIRS375** (MODIS/VIIRS750 muestran cluster crudo aunque diga "Núcleo") | display | aclarar/extender |
-| 5 | **Grafica el MÁXIMO diario** (sensible a un pico aislado) en vez de la mediana | display | ofrecer mediana |
+| 5 | **Grafica el MÁXIMO diario** (sensible a un máximo aislado) en vez de la mediana | display | ofrecer mediana |
 
 ## MOSAICO
 Comparte `buildDatasets` con el Diario → arrastra #1, #4, #5.

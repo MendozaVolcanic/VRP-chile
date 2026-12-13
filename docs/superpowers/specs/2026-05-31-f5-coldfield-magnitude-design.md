@@ -63,15 +63,15 @@ campos.
 - **Discrimina:** densidad espacial. Halo ralo → recortado; foco denso → conservado.
 - **Modos de falla / pre-mortem:**
   - ⚠️ Un foco real **muy débil de 1–2 píxeles** (Villarrica lava lake) NO es "denso"
-    → podría recortarse. **Mitigación:** excepción "siempre conservar el píxel pico y
+    → podría recortarse. **Mitigación:** excepción "siempre conservar el píxel más caliente y
     sus 8-vecinos inmediatos" (el foco nunca se anula).
   - Un halo glaciar que casualmente forma un parche denso local → conservado (falso
     negativo del filtro). Raro pero posible.
 - **Parámetros a calibrar:** r (km), k_min (vecinos). 
 
-### D2 — Decaimiento radial desde el pico (distancia)
-- **Qué:** el píxel **pico** (mayor vrp) es el foco. Sumar píxeles dentro de un radio
-  `R_core` del pico (o ponderar con peso que decae con la distancia al pico). Más allá
+### D2 — Decaimiento radial desde el máximo (distancia)
+- **Qué:** el píxel **máximo** (mayor vrp) es el foco. Sumar píxeles dentro de un radio
+  `R_core` del máximo (o ponderar con peso que decae con la distancia al máximo). Más allá
   de `R_core`, descartar (es cola dispersa).
 - **Discrimina:** proximidad al foco. El halo disperso cae fuera de `R_core`.
 - **Modos de falla / pre-mortem:**
@@ -80,8 +80,8 @@ campos.
     real**. **Mitigación crítica:** `R_core` adaptativo — si los píxeles fuera del
     radio son **calientes de verdad** (bt alto / ΔL alto), extender el radio (son lava,
     no halo). Combina radial + intensidad solo para la EXTENSIÓN del radio.
-  - Si el pico cae en un píxel de halo casual (no en el cráter), el radio se ancla mal.
-    **Mitigación:** anclar el pico al píxel más cercano al vent entre los top-N, no al
+  - Si el máximo cae en un píxel de halo casual (no en el cráter), el radio se ancla mal.
+    **Mitigación:** anclar el máximo al píxel más cercano al vent entre los top-N, no al
     máximo global (consistente con vent_anchored).
 - **Parámetros:** R_core (km), regla de extensión por intensidad.
 
@@ -104,14 +104,14 @@ campos.
 
 | Escenario | D1 densidad | D2 radial | D3 trimming |
 |---|---|---|---|
-| Halo disperso glaciar (Tupun) — **recortar** | ✓ ralo→fuera | ✓ lejos del pico | ✓ outliers |
-| Foco real débil 1-2px (Villarrica) — **conservar** | ⚠ riesgo (no denso) | ✓ es el pico | ✓ no outlier |
+| Halo disperso glaciar (Tupun) — **recortar** | ✓ ralo→fuera | ✓ lejos del máximo | ✓ outliers |
+| Foco real débil 1-2px (Villarrica) — **conservar** | ⚠ riesgo (no denso) | ✓ es el máximo | ✓ no outlier |
 | Erupción extendida real (Láscar) — **conservar** | ✓ denso | ⚠ riesgo (fuera de R) | ✓ coherente |
 | Lacolito difuso REAL (PCC, cat. b) — **¿?** | trata como halo | trata como halo | trata como halo |
 
 **Observación clave:** ninguna es perfecta sola. D3 (anclado al vent) parece la más
 robusta a los extremos (débil-real y extendido-real), D2 necesita la regla de extensión
-por intensidad, D1 necesita la excepción del píxel-pico. **PCC (lacolito difuso real,
+por intensidad, D1 necesita la excepción del píxel más caliente. **PCC (lacolito difuso real,
 707 km²) es un caso aparte** — es campo extendido genuino (cat. b, A20/A24); las 3 lo
 recortarían como halo. Para PCC hay que decidir aparte (quizá no aplicar F5', o
 reportar el foco aceptando que sub-estima el lacolito que MIROVA tampoco resuelve bien).

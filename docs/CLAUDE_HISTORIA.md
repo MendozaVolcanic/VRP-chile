@@ -381,7 +381,7 @@ para cross-linking con conceptos volcanológicos pero NO contiene los PDFs.
   campo equivocado ocultaron problemas: Lastarria 1.04× → real 7.67×, Llaima 1.01× → real
   11.82×, PCC 52.77× → real 6.9×.
   - ⚠️ **Matiz S132, sólo VIIRS375**: para I-band el dashboard NO publica `pc.vrp_mw` sino la
-    magnitud del NÚCLEO — el recorte del cúmulo al entorno del píxel pico, que es el mismo
+    magnitud del NÚCLEO — el recorte del cúmulo al entorno del píxel más caliente, que es el mismo
     recorte que hace MIROVA al informar el cúmulo del cráter en vez de toda la escena. Medido
     S131 sobre 1.609 pares por pasada: **0,68** contra MIROVA frente a **0,58** de `pc.vrp_mw`,
     y coinciden entre sí sólo en el **5,7 %**. Hasta S131 ese número vivía sólo en JavaScript y
@@ -1240,7 +1240,7 @@ para cross-linking con conceptos volcanológicos pero NO contiene los PDFs.
   (mediana 1, ~83-93% single-pixel) y VRP (~0.04-0.05 MW) — A83. Las dos únicas anclas alternativas YA
   están agotadas: (a) snap-a-vent (`test1_roi`) **destruye el cat-b real** (Lastarria); (b) el `nti_peak`
   es **RUIDO en NTI plano de noches débiles** — S106 ya corrió el A/B vent-vs-nti_peak (brazo B) con
-  reproc real y lo **descartó formalmente** (Villarrica offN 884>748 base, **Llaima 2263 m** PEOR; el pico
+  reproc real y lo **descartó formalmente** (Villarrica offN 884>748 base, **Llaima 2263 m** PEOR; el máximo
   de un campo NTI plano cae aleatorio/lago; `docs/superpowers/specs/2026-06-11-ancla-espacial-honesta-design.md`
   §8). El `ctx_cluster` (modo vent) CONSERVA el Lazufre real (S106: 300/453 records). **How to apply**:
   (1) NO reabrir el re-ancla `ctx_cluster` (anti-A8) — es cosmético (los records ya están bien
@@ -2188,7 +2188,7 @@ local (`find documentacion/ -iname "*<topic>*"`), síntesis, PDF, y sólo entonc
   radiante, con la distancia desde el cráter (⚠️ S191 (A113; auditoría Codex ronda 2, R1, verificada en parte): exacto en
   los 11 Tier A (copia auditada `785b4c45`: 10.333 records de la vía con cúmulo, 0 discrepancias); en los 34 de la sombra no hay `vent_lat` y
   `get_detection_anchor` cae al `lat`/`lon` del catálogo, y 10 records de 5 volcanes guardan la grilla y el centro
-  anteriores a la corrección de coordenadas de S190, `experiments/_s190_coordenadas/INFORME.md`); `hotspot_*` es el píxel pico; `distance_class` sale de ese centroide; y
+  anteriores a la corrección de coordenadas de S190, `experiments/_s190_coordenadas/INFORME.md`); `hotspot_*` es el píxel más caliente; `distance_class` sale de ese centroide; y
   `vrp_mw` es la suma de todos los alertados, no la del cúmulo (`procesar_grilla`; D8', D32, D36). En K es el fallback
   eruption→vent. Dashboard y auditorías usan sólo este campo. (S186; historia: Reglas geométricas)
 

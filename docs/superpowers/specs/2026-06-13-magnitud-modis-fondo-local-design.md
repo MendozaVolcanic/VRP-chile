@@ -32,7 +32,7 @@ El design 2026-06-11 §7b propuso "portar ctxpeak" como candidato superviviente.
   == "test1"`** (process_*.py). De los 132 inflados: **116 son `source=eruption`**, 11
   test1, 5 cluster_rescue, 2 vent (`triggered_test1=False` en 121/132). → ctxpeak
   **provablemente NO los toca** (solo 11/132). Casi diseñé sobre premisa falsa.
-- **`single_pixel_mode` ya existe y está ON** (colapsa cluster→píxel pico) PERO su
+- **`single_pixel_mode` ya existe y está ON** (colapsa cluster→píxel más caliente) PERO su
   ventana es `vrp<5 AND n_px≤3`; los inflados son `vrp>5, n_px≈11` → caen FUERA a
   propósito. Son justo el complemento de lo que ese modo cubre.
 

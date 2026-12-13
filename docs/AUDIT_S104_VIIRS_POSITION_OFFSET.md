@@ -12,7 +12,7 @@ aparece mirando ubicaciones.
 - MODIS (1 km/píxel) NO resuelve el lava lake (sub-pixel). Cuando dispara, su
   "píxel más caliente" cae en terreno tibio cualquiera del recuadro de 25 km.
 - 219 records MODIS a ≥15 km del cráter, **todos `distance_class=far`**,
-  `triggered_test1=False`, t_max ~287-300 K (≈14-27 °C = NO lava). Pico de
+  `triggered_test1=False`, t_max ~287-300 K (≈14-27 °C = NO lava). Máximo de
   densidad en **18-27 km** (más área en anillos exteriores → patrón anular).
 - **Ocultos por default** (toggle "🎯 Solo cráter", `vrp_include_far=false`,
   filtro en `index.html:2412`). Si se ven, el toggle "📍 Incluir lejanas" está ON
@@ -31,8 +31,8 @@ aparece mirando ubicaciones.
   **dist 0.84 km del Smithsonian** (= en el cráter; Smithsonian está 0.85 km al E
   del cráter). → las detecciones corridas son **error nuestro, no física**.
 - **NOTA TIF (A24 reconfirmado 2x)**: el TIF de MIROVA es el campo de radiancia
-  de FONDO (topografía), NO un mapa de anomalías. Su pico global cae a 18 km
-  (esquina), su pico local <4km apenas supera el fondo. **No usable** para
+  de FONDO (topografía), NO un mapa de anomalías. Su máximo global cae a 18 km
+  (esquina), su máximo local <4km apenas supera el fondo. **No usable** para
   localizar el calor. Ground truth válido = Nicolás + Distancia_km del consolidado.
 
 #### Causa raíz (código) — CORREGIDA tras prototipo offline (A62)
@@ -301,7 +301,7 @@ Calibrar k_sigma bajaría recall sin ganar posición. → V2 cerrado: no promove
 | dist del BT máx I04 (t_max) | 26.45 | 23.29 | 17.70 |
 | vent nominal (vent_hotspot) | 0.00 | 0.00 | 0.00 |
 
-Anclar al pico de BRILLO es catastrófico (el pico es el valle/escena tibia, 12-26 km) —
+Anclar al máximo de BRILLO es catastrófico (el máximo es el valle/escena tibia, 12-26 km) —
 refuta la opción "anclar al BT máx" del doc Acciones §1. vent_hotspot=0.00 es circular
 (es el cráter nominal por definición). **Ningún ancla basada en el campo de BRILLO
 recupera el cráter**: todo el campo está dominado por topografía. El fix de posición
@@ -312,10 +312,10 @@ instrumentado para confirmar dónde cae el NTI-máx vs el cráter. = Fase 2 S105
 ## ⭐⭐⭐⭐⭐ S105 Fase 2 — EL DISCRIMINANTE EXISTE (probe run 27243090277)
 
 probe_discriminant.py sobre 6 noches LAVA (ALERTA Villarrica) + 4 TOPO (sin ALERTA),
-3 sats c/u. Métrica DISC(core-ring) = cuánto destaca el pico de NTI del núcleo (<1km)
+3 sats c/u. Métrica DISC(core-ring) = cuánto destaca el máximo de NTI del núcleo (<1km)
 sobre el mejor punto del anillo (1-3km), en σ del fondo.
 
-| noche | grupo | mejor DISC | pico NTI núcleo @ |
+| noche | grupo | mejor DISC | máximo NTI núcleo @ |
 |---|---|---|---|
 | 02-26 | lava | +1.4σ | 0.15 km |
 | 03-08 | lava | +2.8σ | 0.30 km |
@@ -329,12 +329,12 @@ sobre el mejor punto del anillo (1-3km), en σ del fondo.
 | 04-27 | topo | -1.0σ | 0.83 km |
 
 **SEPARACIÓN LIMPIA en DISC=0**: LAVA todas >0 (mín +0.3), TOPO todas <0 (máx -1.0).
-Margen ~1.3σ. En pasadas-lava el pico de NTI cae a <0.3km del cráter (resuelve POSICIÓN);
-en topo el "pico del núcleo" es débil y disperso a 0.58-0.93km.
+Margen ~1.3σ. En pasadas-lava el máximo de NTI cae a <0.3km del cráter (resuelve POSICIÓN);
+en topo el "máximo del núcleo" es débil y disperso a 0.58-0.93km.
 
 **Por qué funciona donde V1 falló**: V1 exigía firma per-píxel (dNTI 8-vec, umbral absoluto)
-→ la lava difusa no la tiene → apagaba el Test1. Este discriminante usa el PICO RELATIVO
-del núcleo vs anillo — la lava débil (1.8σ @ 0.13km) SÍ produce un pico en el núcleo sin
+→ la lava difusa no la tiene → apagaba el Test1. Este discriminante usa el MÁXIMO RELATIVO
+del núcleo vs anillo — la lava débil (1.8σ @ 0.13km) SÍ produce un máximo en el núcleo sin
 romper umbral absoluto. El anillo tibio del valle tiene NTI elevado pero DISPERSO (ring_max
 +1.3-3.6σ en un punto cualquiera del anillo); el núcleo solo destaca cuando hay lava.
 
@@ -356,12 +356,12 @@ A19 confirmado (se generalizó antes de implementar). DISC(core-ring) mejor pasa
 | Llaima (n=1) | **-2.0** | -3.0 a -1.7 | NO (lava no destaca) |
 
 **El discriminante NO falla — mi etiquetado TOPO está contaminado**:
-- **Tupun**: las 2 "TOPO" positivas (05-25 NOAA21 +1.8 con pico **+4.3σ @ 0.09km**; 05-26 +3.4σ
+- **Tupun**: las 2 "TOPO" positivas (05-25 NOAA21 +1.8 con máximo **+4.3σ @ 0.09km**; 05-26 +3.4σ
   @ 0.21km) son **calor REAL concentrado en el cráter**, NO topografía. Tupun tiene **94 noches
   ALERTA** (casi siempre activo) → no hay noches genuinamente "sin actividad"; las fechas
   sin-ALERTA igual tienen cat-b real sub-umbral (A54). El discriminante detecta calor real,
   no se equivoca. (Villarrica funcionó porque tiene solo 11 ALERTA = muchas noches inactivas.)
-- **Llaima** (única ALERTA VIIRS375, 0.08 MW): el pico de NTI está en el **anillo @ 2.03km
+- **Llaima** (única ALERTA VIIRS375, 0.08 MW): el máximo de NTI está en el **anillo @ 2.03km
   (+7.8σ)**, no en el cráter (núcleo +0.3σ). La actividad parece **descentrada del vent
   nominal** (¿Pichi-Llaima, SE del cráter principal? A54 lista "Pichi-Llaima Llaima" como
   feature real). El discriminante núcleo<1km no la capta porque NO ESTÁ ahí — problema de

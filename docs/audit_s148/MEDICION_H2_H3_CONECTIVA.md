@@ -28,7 +28,7 @@ dejó dos salvedades leídas del código y no medidas. Este documento las mide.
 3. **Esas 30 pasadas son las más creíbles del conjunto**: cúmulo a 0,26 km del cráter (mediana),
    y magnitud 1,03 veces la de MIROVA, contra 0,60 en las 94 que sí tienen primer pase.
 4. **H2 está medida**: con `max` se pierde el vecino tibio (32 píxeles en 22 pasadas, mediana 1,0 K
-   sobre el fondo, 0,49 km del pico, un 23 % de la magnitud de la pasada). Pasada por pasada MIROVA
+   sobre el fondo, 0,49 km del máximo, un 23 % de la magnitud de la pasada). Pasada por pasada MIROVA
    se parece más al valor de B en 17 y al de F en 8 (p = 0,11): la señal va contra F pero no es
    concluyente, y 16 de las 25 son de un solo volcán, Cordón Caulle, donde da empate (9 contra 7).
 
@@ -204,7 +204,7 @@ VIIRS 750, y perdería justo las pasadas que mejor calzan con MIROVA. Y lo mismo
 ### El fenómeno físico
 
 Una fuente caliente sub-píxel rara vez cae entera en un píxel de 375 m. La energía se reparte: un
-píxel "pico" que se lleva la mayor parte y uno o dos vecinos que reciben la cola, porque la fuente
+píxel "máximo" que se lleva la mayor parte y uno o dos vecinos que reciben la cola, porque la fuente
 está sobre el borde entre píxeles, porque la respuesta del sensor se traslapa entre muestras
 vecinas, o porque el cuerpo caliente es extenso (el campo de Cordón Caulle). Ese vecino es real
 pero débil: apenas se despega del paisaje. MIROVA lo suma cuando lo alerta (A99, A103).
@@ -214,7 +214,7 @@ pero débil: apenas se despega del paisaje. MIROVA lo suma cuando lo alerta (A99
 Con `min` basta que el vecino supere el piso fijo C1 = 0,003. Con `max` tiene que superar además
 la estadística de la escena, media más 5 desviaciones. En las 25 pasadas que bajan ese umbral
 estadístico está por encima del piso en las 25 para el dNTI (mediana 0,0069, más del doble del
-piso) y en 23 de 25 para el dETI (`out_h2.txt`, sección 3b). El pico lo pasa con holgura; el vecino
+piso) y en 23 de 25 para el dETI (`out_h2.txt`, sección 3b). El máximo lo pasa con holgura; el vecino
 queda entre los dos umbrales y se cae. Que el vecino estaba entre los dos umbrales es deducción
 (la única constante que difiere entre brazos es la conectiva, y el gránulo y el fondo son
 idénticos); el dNTI de cada píxel no se persiste, así que el valor exacto queda SIN VERIFICAR.
@@ -222,34 +222,34 @@ idénticos); el dNTI de cada píxel no se persiste, así que el valor exacto que
 Hay un efecto de segundo orden que el verificador no vio. En los cinco volcanes que restan un
 fondo local de 3 x 3 píxeles (Cordón Caulle, Villarrica, Chaitén, Planchón Peteroa, Lastarria,
 según `volcanoes.yaml`), ese fondo excluye a los píxeles alertados (`pipeline/vrp_regimes.py:96`).
-Cuando el vecino tibio deja de estar alertado, **entra al fondo del pico**, el fondo sube y el pico
+Cuando el vecino tibio deja de estar alertado, **entra al fondo del máximo**, el fondo sube y el máximo
 pierde magnitud aunque siga detectado. Por eso 3 de las 25 pasadas bajan sin perder ningún píxel.
 
 ### La medición
 
-Control del instrumento: la magnitud publicada de VIIRS 375 es el núcleo F5' (pico más píxeles a
+Control del instrumento: la magnitud publicada de VIIRS 375 es el núcleo F5' (máximo más píxeles a
 0,75 km, `pipeline/f5_core.py`). Reconstruido desde `anomaly_pixels`, coincide con lo publicado en
 los 248 records (0 diferencias sobre 0,0002 MW).
 
 ```
 #### 1. CUANTAS BAJAN: 25 | suben 0 | identicas 99
-  resumen: {'mismo pico': 21, 'pierde pixeles que F ya no detecta': 22, 'pierde pixeles que F detecta pero quedan fuera del nucleo': 0, 'gana pixeles': 2, 'cambia el pico': 4}
+  resumen: {'mismo máximo': 21, 'pierde pixeles que F ya no detecta': 22, 'pierde pixeles que F detecta pero quedan fuera del nucleo': 0, 'gana pixeles': 2, 'cambia el máximo': 4}
 
 #### 3. COMO ES EL PIXEL QUE DEJA DE DETECTARSE (n=32 pixeles en 22 pasadas)
    exceso BT sobre el fondo (K): min -7.58 | mediana 1.00 | max 6.60 | bajo la compuerta de 3 K: 25 de 32
-   exceso BT del pixel PICO de esas pasadas (K): mediana 6.08
-   pixel perdido es mas frio que su pico en 28 de 28
-   el pixel perdido ERA el pico de B en 4 casos
-   distancia al pico (km): mediana 0.49 max 0.66
-   MW del pixel perdido: mediana 0.0486 | suma 1.582 | razon perdido/pico mediana 0.31
+   exceso BT del pixel MÁS CALIENTE de esas pasadas (K): mediana 6.08
+   pixel perdido es mas frio que su máximo en 28 de 28
+   el pixel perdido ERA el máximo de B en 4 casos
+   distancia al máximo (km): mediana 0.49 max 0.66
+   MW del pixel perdido: mediana 0.0486 | suma 1.582 | razon perdido/máximo mediana 0.31
    fraccion de la magnitud de B que aportaban, por pasada: min 0.05 | mediana 0.23 | max 1.00
 ```
 
-El píxel que se pierde es el vecino tibio: a medio kilómetro del pico (uno a dos píxeles), 1,0 K
-sobre el fondo contra 6,1 K del pico, siempre más frío que su pico (28 de 28), con un tercio de la
-energía del pico. Aportaba el 23 % de la magnitud de la pasada (mediana). 25 de los 32 estaban
+El píxel que se pierde es el vecino tibio: a medio kilómetro del máximo (uno a dos píxeles), 1,0 K
+sobre el fondo contra 6,1 K del máximo, siempre más frío que su máximo (28 de 28), con un tercio de la
+energía del máximo. Aportaba el 23 % de la magnitud de la pasada (mediana). 25 de los 32 estaban
 bajo la compuerta de 3 K, o sea que en B habían entrado por el segundo pase (enlace con H3). En 4
-pasadas lo que se pierde es el propio pico de B y F publica otro píxel del mismo cúmulo (Láscar
+pasadas lo que se pierde es el propio máximo de B y F publica otro píxel del mismo cúmulo (Láscar
 09-03, Tupungatito 09-13, Cordón Caulle 09-08 06:30 y 09-14 06:42).
 
 Descomposición de los 1,776 MW que bajan: 1,581 MW se van con píxeles que dejan de detectarse,

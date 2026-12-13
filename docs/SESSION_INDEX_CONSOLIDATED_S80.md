@@ -58,7 +58,7 @@ oficial MIROVA, drifts cerrados D1 ✅ y D3 ✅, D2 con CAP empírico.
 | S63–S65 | Chaitén/PCC adoptados, Tupungatito `mirova_center` (offset 2.99 km SE del vent), R2 retroactivo. 7/9 calibrados ratio ~78%. |
 
 **Salida fase B**: 7/9 volcanes Tier A con ratio MIROVA ~78%, kernel-bg local
-adoptado en 5/11. F1 89.9% pico histórico.
+adoptado en 5/11. F1 89.9% máximo histórico.
 
 ### Fase C — Quemada de bugs operacionales + brainstorms (S66–S80)
 

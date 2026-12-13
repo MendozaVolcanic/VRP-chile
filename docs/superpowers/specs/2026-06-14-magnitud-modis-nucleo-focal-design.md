@@ -11,7 +11,7 @@ La magnitud del cluster MODIS al cráter está inflada (~7 MW) en 5 volcanes nev
 (~10 K sobre el fondo frío), que MIROVA ignora por diseño. El fix S107/S108 (fondo-local de
 corona) fue **refutado con datos**. Este diseño ataca otra palanca, papers-fiel: **restringir
 la suma de la magnitud del cluster a los píxeles genuinamente focales/contextuales**
-(anómalos vs sus 8 vecinos ∪ {pico}), generalizando a MODIS el filtro contextual **ya probado
+(anómalos vs sus 8 vecinos ∪ {máximo}), generalizando a MODIS el filtro contextual **ya probado
 en VIIRS** (ctxpeak, S100, que curó Tupun/Villarrica/Llaima). Solo magnitud — detección y
 posición intactas. Flag-OFF + A/B 3 brazos.
 
@@ -33,7 +33,7 @@ MIROVA la ve por **VIIRS 375 m** (más fino), no por MODIS 1 km.
 - Los píxeles difusos entran por **dNTI contextual (semilla) + second-pass recapture** (14-185 px)
   — NO por NTI absoluto ni BT (medianas `diag_n_*_path`: bt=0, nti_abs=0, dnti_ctx=1-70, 2ndpass=14-185).
 - **La magnitud ES el campo difuso sumado** (`_s109_diffuse_probe`): el píxel más caliente del
-  cluster aporta solo **16-20%** de `pc.vrp_mw`; el 80-84% son ~8-13 píxeles de ~0.5 MW. BT pico
+  cluster aporta solo **16-20%** de `pc.vrp_mw`; el 80-84% son ~8-13 píxeles de ~0.5 MW. BT máxima
   283-287 K, ΔT 10-14 K. Ningún píxel sobresale = firma del campo topográfico. **Control Láscar**
   (único MODIS-foco real, 82 ALERTA MIROVA-MODIS): píxel máximo = 55% (foco discreto).
 
@@ -60,7 +60,7 @@ Pista técnica que dio origen al segundo punto: en los volcanes donde la señal 
 
 ## 5. Enfoque elegido: A — núcleo focal/contextual del cluster
 
-Restringir la magnitud del cluster a `(píxeles del cluster ∩ contextualmente anómalos) ∪ {pico}`.
+Restringir la magnitud del cluster a `(píxeles del cluster ∩ contextualmente anómalos) ∪ {máximo}`.
 El difuso uniforme (no anómalo vs sus 8 vecinos) se cae; el foco discreto (incendio / lava /
 Láscar / cráter contextualmente anómalo) se conserva. **El `keep-peak` garantiza que un foco
 sub-píxel real nunca caiga a cero** (anti-FN del cráter embebido).
@@ -77,13 +77,13 @@ sub-píxel real nunca caiga a cero** (anti-FN del cráter embebido).
 ```
 def cluster_focal_vrp_mw(cluster_pixel_indices, vrp_per_pixel_2d, dnti_ctx_mask,
                          keep_peak=True):
-    """Suma el VRP del cluster SOLO sobre píxeles contextualmente anómalos ∪ {pico}.
+    """Suma el VRP del cluster SOLO sobre píxeles contextualmente anómalos ∪ {máximo}.
     Devuelve (vrp_mw, n_focal, degraded). degraded=True si no había ningún píxel
-    contextual y se cayó al solo-pico (transparencia, no fallback silencioso)."""
+    contextual y se cayó al solo-máximo (transparencia, no fallback silencioso)."""
 ```
 - `focal = [rc for rc in cluster_pixel_indices if dnti_ctx_mask[rc]]`
 - si `keep_peak`: agregar el píxel de máximo `vrp_per_pixel_2d` del cluster.
-- si `focal` vacío (sin contextual y keep_peak=False) → degenera al solo-pico, `degraded=True`.
+- si `focal` vacío (sin contextual y keep_peak=False) → degenera al solo-máximo, `degraded=True`.
 - `vrp_mw = Σ vrp_per_pixel_2d[focal]`.
 
 ### Integración en `process_modis.py` (POST-selección, espejo estructural del S107 §2)
@@ -122,7 +122,7 @@ da ~0 (como MIROVA), y donde hay foco (incendio/lava/Láscar), lo conserva.
 Perfiles aislados (`data_subdir` propio, A47), reproc GH Actions (MODIS necesita Linux/pyhdf):
 - **base**: `ENABLE_FOCAL_CLUSTER_MAGNITUDE=False` (inflado actual).
 - **ctx_keeppeak**: ON, `keep_peak=True` (forma recomendada, anti-FN).
-- **ctx_pure**: ON, `keep_peak=False` (canario — mide cuánto aporta el pico; si → 0 en estos vols
+- **ctx_pure**: ON, `keep_peak=False` (canario — mide cuánto aporta el máximo; si → 0 en estos vols
   confirma "campo topográfico puro sin foco contextual"; en Láscar/foco debe preservar).
 
 Vols: Chaitén, Villarrica, Llaima, Tupungatito, PCC (inflados) + **Láscar (control)**. Ventana =
@@ -135,7 +135,7 @@ la del A/B S107 (mismos records inflados).
   la magnitud MODIS-MIROVA = ~0 donde MIROVA no publica). Medir % de los 121 que bajan.
 - **C3 — Láscar control preservado**: ratio ON/base ∈ [0.85, 1.15] (foco MODIS real intacto).
 - **C4 — foco/incendio sobrevive**: identificar ≥1 noche con foco discreto (Láscar, o un record
-  con píxel-pico ≥40% del cluster) y verificar que ON conserva su magnitud (no la mata). Valida
+  con píxel más caliente ≥40% del cluster) y verificar que ON conserva su magnitud (no la mata). Valida
   la restricción de Nicolás (los incendios se muestran).
 
 Veredicto: adoptar el brazo que pase C1+C3+C4 y maximice C2 sin violar C4. Si ctx_pure mata foco
@@ -161,7 +161,7 @@ Veredicto: adoptar el brazo que pase C1+C3+C4 y maximice C2 sin violar C4. Si ct
 - `pipeline/vrp_regimes.py` — helper `cluster_focal_vrp_mw` (puro).
 - `pipeline/process_modis.py` — import + 2 integraciones post-selección (eruption + test1), flag-gated.
 - `pipeline/profile.py` — 2 flags default OFF.
-- `tests/test_focal_cluster_magnitude.py` — TDD (difuso→pico, foco→conserva, degraded, detección-no-cambia).
+- `tests/test_focal_cluster_magnitude.py` — TDD (difuso→máximo, foco→conserva, degraded, detección-no-cambia).
 - `pipeline/profiles/_modis_focalmag_{base,ctx,ctxpure}.yaml` — A/B (data_subdir aislado).
 - `.github/workflows/reproc-s109-modis-focalmag-ab.yml` — reproc (clon de reproc-s107).
 - `experiments/_s109_modis_mag/audit_focalmag_ab.py` — audit pre-escrito (C1-C4, granules comunes).

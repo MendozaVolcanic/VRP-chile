@@ -301,7 +301,7 @@ metros del cráter".
 campo filtrado dentro del `inner_radius_km` supera el percentil 99 del mismo campo en la escena,
 sobre 1.910 pasadas del 2026-05-09 al 2026-09-07:
 
-| etiqueta | n | supera el p99 | pico dentro del inner |
+| etiqueta | n | supera el p99 | máximo dentro del inner |
 |---|---:|---:|---:|
 | ALERTA_TERMICA | 397 | 83,6 % | 4,96 sigma |
 | FALSO_POSITIVO | 130 | **51,5 %** | 2,47 sigma |

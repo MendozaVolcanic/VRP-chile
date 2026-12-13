@@ -22,11 +22,11 @@ topografía, A69/A104) — `triggered_test1=True`, 74 píxeles, summit 0.44 km. 
   con `L_bg` del anillo 1-3 km, que en un nevado incluye el valle tibio → `max(L−L_bg,0)
   ≈0`. Es la cara-magnitud de A69 (detectamos con NTI, cuantificamos con MIR absoluto).
 
-**Sensibilidad al fondo (estimación local, 1 píxel pico NdC 06-16)**:
+**Sensibilidad al fondo (estimación local, 1 píxel más caliente NdC 06-16)**:
 | Fondo | VRP | |
 |---|---|---|
 | Local 1-3 km (valle tibio) — HOY | ≈0 | FN |
-| Global 5-25 km (275.79 K), solo pico | 0.26 MW | 4.4× alto |
+| Global 5-25 km (275.79 K), solo máximo | 0.26 MW | 4.4× alto |
 | MIROVA | 0.06 MW | objetivo |
 → La magnitud Muy Bajo es finamente sensible al fondo; **calibrar empíricamente, no a ojo**.
 
@@ -104,11 +104,11 @@ fixeable). Frente menor, se cierra con el probe del A/B.
 ## 7. ADDENDUM S112 (implementación + review adversarial)
 
 ### 7.1 Predicción PRE-REGISTRADA (A66) — reframea la expectativa
-Cálculo del VRP esperado en el pico NdC 06-16 (t_max=287.06, t_bg_global=275.79 K):
-- **Píxel pico SOLO, fondo global, Wooster = 0.26 MW = 4.4× MIROVA (0.06).** Q2 (suma) ≥ esto.
+Cálculo del VRP esperado en el máximo NdC 06-16 (t_max=287.06, t_bg_global=275.79 K):
+- **Píxel más caliente SOLO, fondo global, Wooster = 0.26 MW = 4.4× MIROVA (0.06).** Q2 (suma) ≥ esto.
 - **Eq.16 (Q4) = 0.22-0.36 MW INSENSIBLE a T_e** (600→0.36, 700→0.27, 800→0.24, 1000→0.22;
   el A_hot se ajusta). También ~4× alto PORQUE arrastra el mismo fondo global frío en L_pix−L_bg.
-- **El lever real es la TEMPERATURA DEL FONDO**, no #píxeles ni T_e. Para 0.26→0.06 en el pico
+- **El lever real es la TEMPERATURA DEL FONDO**, no #píxeles ni T_e. Para 0.26→0.06 en el máximo
   hace falta un fondo ~284 K (más cálido/cercano que el global 275.79). Anillos [2,4]/[3,5]
   reducen pero quizá NO lleguen a 0.06 → se agregó el brazo **Q3c [1.5,3] km** (bracket cálido).
   La terna [1.5,3]/[2,4]/[3,5] mapea el crossover local(→0)↔global(→0.26).

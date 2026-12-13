@@ -288,7 +288,7 @@ conflicto con la de S114.
 construye las ventanas del A/B, la que CLAUDE.md respalda vía A21 y `docs/R2_GATES_BY_REGIME.md`, y
 la que el eje 5 pre-registró. La de S114 se descalifica sola llamando nevados a 10 de 11.
 
-**Y esto no es cosmético.** Recalculé la tabla de margen del pico del eje 4 cambiando sólo la
+**Y esto no es cosmético.** Recalculé la tabla de margen del máximo del eje 4 cambiando sólo la
 partición:
 
 ```

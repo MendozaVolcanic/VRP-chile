@@ -37,7 +37,7 @@ artefacto solar diurno que documenta **A76** (VIIRS375 diurno cerca del mediodí
 solar sobre nube: reflexión en MIR 3,74 µm + TIR frío → NTI enorme → VRP
 fantasma). NdC es el volcán con más contaminación diurna de la flota: **20 %**.
 
-**Consecuencia interpretativa**: si el "pico de junio" de NdC se leyó a partir de
+**Consecuencia interpretativa**: si el "máximo de junio" de NdC se leyó a partir de
 ese 0,320, se leyó un artefacto. El pulso de junio **existe** — está en nuestras
 9 noches y en la ALERTA nocturna del 16 — pero su magnitud es de centésimas de MW,
 no 0,32. Nuestro pipeline nunca lo generó: es nocturno por diseño, o sea que

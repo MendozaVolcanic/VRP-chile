@@ -95,7 +95,7 @@ graph TD
   P_A54(["A54 / AUDIT_S86: el 95,4 % de los 'FP' son anomalias fisic..."])
   P_S99(["Hecho canonico S99: MIROVA NRT = un algoritmo por sensor, ..."])
   P_FENCE(["La cerca del frontend: mirovaEqVrp pone en cero todo recor..."])
-  P_PICO(["D10: 'el pixel pico = el crater' (justificacion de keep_peak)"])
+  P_PICO(["D10: 'el pixel más caliente = el crater' (justificacion de keep_peak)"])
   P_A13(["A13: Distancia_km de Villarrica fija en 0,84 km"])
   P_A12(["A12: ejemplo 'Lascar 21,6 K e Isluga ~20 K no necesitan ke..."])
   P_31(["D13: 'la cerca apaga el 31 % de la MAGNITUD'"])
@@ -406,7 +406,7 @@ fondo que pase por MISSION se encuentra con que la divergencia que cerraría "ya
 - **D5 magnitud**: `MISSION.md:100` "D5 magnitud (nadir S102/103 + ctxpeak D10 S100)" resuelta.
   Contra `MIROVA_DIVERGENCES.md:131-137`: "Rebajada de calibración lograda a **abierta pendiente de
   re-medición**", signo opuesto. Y sus dos patas están caídas: nadir = "clon literal" rebajado
-  (`CLAUDE.md:739-740`), y ctxpeak descansa en "pico = cráter" (`:1207`), que D19 declara "falso en
+  (`CLAUDE.md:739-740`), y ctxpeak descansa en "máximo = cráter" (`:1207`), que D19 declara "falso en
   los nevados de señal débil" (`:2189-2192`) y A100 llama "paridad por accidente"
   (`CLAUDE.md:1185`).
 - **D8 fondo**: `MISSION.md:100-101` resuelta. Contra D25, `:2316`: "D8 quedó marcada resuelta por
@@ -528,7 +528,7 @@ Calculado por `construir_grafo.py` (ancestros por cualquier camino; cota superio
 | A77 "VIIRS 375 cubre el recall" | en pie | 12 | es la **única raíz sana** que sostiene el "sin pérdida de alerta" de A82 y D11. Si alguna vez cae, el costo de todo E-01 deja de ser cosmético |
 | Régimen previo al #535 | regla A104 | 6 | D13, D16, A85, D9, NEW-8, S136 aritmética |
 | "El piso C1 gobierna" (S136) | **caída** S145 | 5 | D26, tres frentes de S136, aritmética de S136, GAP #A S130 (inf.), D20 (inf.) |
-| "pico = cráter" (D10) | **caída** S134/S139 | 5 | D10, A66/A67 "mantener ctxpeak", D5, D9 |
+| "máximo = cráter" (D10) | **caída** S134/S139 | 5 | D10, A66/A67 "mantener ctxpeak", D5, D9 |
 | Hecho canónico S99 (un algoritmo por sensor) | en pie | 5 | A85, D18, y en contra de D8 y D-PCC. Es una raíz **sana** que se usa para cerrar desenlaces por volcán; conviene saber que pesa |
 | Conectiva `min` | **refutada** como réplica S136 | 4 | D26, S136 (dos cierres), GAP #A S130 (inf.) |
 | A54 "95,4 % reales" | **matizada** (A69, D11, S145) | 3 (**piso**) | D13, NEW-8, D9. La anoté sólo donde la cita es textual; A68, A72 y `MISSION.md:25-36` también la usan y no los grafiqué |

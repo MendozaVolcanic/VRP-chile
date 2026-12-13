@@ -21,7 +21,7 @@ anomalía" → el centroide se arrastra al valle.
   cambiar MIR→NTI si el fondo sigue siendo el anillo entero.
 - **k_sigma** (calibrar el gatillo): refutado offline — la señal fuerte no está mejor
   anclada (el gatillo no mueve el centroide).
-- **Anclas de brillo** (BT máx): el pico de BT es el valle topográfico (12–26 km).
+- **Anclas de brillo** (BT máx): el máximo de BT es el valle topográfico (12–26 km).
 - **Discriminante núcleo-anillo** (probe run 27243090277/27244013547): SEPARA limpio en
   Villarrica (lava DISC>0 / topo DISC<0) pero NO es gate de supresión universal — en
   Tupun el "calor en cráter" de las noches sin-ALERTA es **cat-b real** (no topografía;
@@ -110,7 +110,7 @@ VRP       = Wooster sobre L_MIR de los píxeles contribuyentes (igual que V2.5, 
 ## 7. Pre-mortem / riesgos
 - **R1 — FN en lava muy débil** (Llaima 05-15, DISC<0 en probe): el fondo local podría
   exigir que la lava destaque sobre su entorno inmediato; la lava de 0.08 MW casi no lo
-  hace. Mitiga: k_sigma calibrado + el criterio integral (suma sobre el ROI, no pico).
+  hace. Mitiga: k_sigma calibrado + el criterio integral (suma sobre el ROI, no máximo).
   El A/B con criterio 0-FN lo mide; si cae, ablandar k_sigma o r_out.
 - **R2 — Tupun glaciar** (donde el kernel local sobre MIR falló, A19): sobre NTI debería
   funcionar (la lava rompe la simetría MIR/TIR), pero NO está garantizado. Tupun es el
@@ -140,7 +140,7 @@ evitar confirmation bias (A62) y como material de Validation del paper. El A/B
 |---|---|---|---|
 | **Villarrica** | nevado intermitente (11 ALERTA) | offN ↓ fuerte (suprime noches topográficas puras); las noches ALERTA tienen lava que destaca sobre cumbre fría → recall preservado | offN→0, %<3km↑, recall 8/11 igual |
 | **Tupungatito** | nevado, cat-b casi continuo (94 ALERTA) | el calor real del cráter destaca sobre su entorno glaciar → trig_t1 CONSERVADO, offN ↓ (el cat-b está EN el cráter, no en el valle) | trig_t1 no se desploma, offN↓, recall 75/75 |
-| **Llaima** | nevado, lago Conguillío N | offN ↓ (suprime el sesgo del lago); RIESGO: la lava débil 05-15 dio pico al lago (DISC<0) → posible FN de esa noche | offN↓; vigilar recall 1/1 (riesgo FN) |
+| **Llaima** | nevado, lago Conguillío N | offN ↓ (suprime el sesgo del lago); RIESGO: la lava débil 05-15 dio máximo al lago (DISC<0) → posible FN de esa noche | offN↓; vigilar recall 1/1 (riesgo FN) |
 | **Lascar** | árido control | sin gradiente topográfico → fondo-local ≈ fondo-anillo → SIN cambio | offN/dist/recall sin cambio (117/127) |
 | **Lastarria** | fumarólico Lazufre (offset N REAL) | RIESGO CLAVE: si el campo fumarólico es EXTENDIDO/uniforme, el fondo-local lo trata como "entorno" y NO destaca → podría SUPRIMIR señal real (FN, viola A54). Si es un foco con gradiente, se conserva. | recall 94/105 PRESERVADO. Si cae → el fondo-local borra cat-b extendido = límite del método |
 

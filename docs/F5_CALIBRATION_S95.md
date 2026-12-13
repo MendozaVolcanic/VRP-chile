@@ -16,7 +16,7 @@ suma decenas de esos píxeles débiles e infla 3-16× (Tupungatito 15.85×, Vill
 9.83×). Láscar (cráter de roca caliente, sin halo nevado) calibra natural a 0.88×.
 F5' = desacoplar la detección (intacta) de la magnitud (núcleo concentrado).
 
-## Resultado 1 — la FORMA: D2 (radial desde el pico) gana
+## Resultado 1 — la FORMA: D2 (radial desde el máximo) gana
 
 `f5_variants.py` con params default — ratio mediano vs MIROVA (VIIRS375):
 
@@ -72,11 +72,11 @@ más cercano está a **0.20 km del cráter** (clavado en el vent), 2 píxeles. D
 R_core=0.75 lo lleva a **magnitud 0** → **pérdida de señal real. El criterio de
 seguridad (ningún evento confirmado a 0) NO se cumple con D2 puro.**
 
-**Mecanismo**: D2 ancla el pico al píxel más cercano al vent entre el top-5 por vrp,
-suma píxeles dentro de R_core del pico o con bt≥bt_ext. Con solo 2 píxeles separados
+**Mecanismo**: D2 ancla el máximo al píxel más cercano al vent entre el top-5 por vrp,
+suma píxeles dentro de R_core del máximo o con bt≥bt_ext. Con solo 2 píxeles separados
 >0.75 km y ambos bt<295K, el segundo se descarta y, en el borde, la magnitud colapsa.
 Es exactamente el modo de falla "foco real débil de 1-2 píxeles" que el design doc §3
-anticipó para D1 — y que su **mitigación** resuelve: *"siempre conservar el píxel pico
+anticipó para D1 — y que su **mitigación** resuelve: *"siempre conservar el píxel más caliente
 y sus 8-vecinos inmediatos (el foco nunca se anula)"*.
 
 **Intento 1 — D2-safe (excepción píxel-más-cercano-al-vent)** (`f5_d2safe.py`):
@@ -131,7 +131,7 @@ turno). El dato lo refutó. Conclusión nunca antes del dato — corregido aquí
 1. **Láscar 0.79× cae apenas bajo el rango objetivo 0.9-1.1×.** Es el modo de falla
    D2 del design doc: Láscar es un cráter caliente con emisión realmente extendida;
    al apretar el núcleo a 0.75 km se recortan píxeles de lava genuina >0.75 km del
-   pico que NO superan bt_ext=295K. **Mitigación a probar: bajar bt_ext** (p.ej.
+   máximo que NO superan bt_ext=295K. **Mitigación a probar: bajar bt_ext** (p.ej.
    285-290K) para que la extensión por intensidad recupere esos píxeles de Láscar —
    el halo de Tupungatito es mucho más frío, así que no debería reactivarse. Requiere
    barrido 2D R_core × bt_ext (pendiente).

@@ -311,7 +311,7 @@ Las otras cuatro mediciones llevan su encabezado en la sección donde se usan.
 | cita | qué cambió | gravedad |
 |---|---|---|
 | `CLAUDE.md:1459` (A117: «Hoy el laboratorio es **idéntico** al operacional salvo el directorio») | #771 lo congeló con valores propios (`pipeline/profiles/experimental.yaml:63-69`, `tests/test_experimental_congelado_s150.py`); y `data/experimental_v2/` nunca se había commiteado (`project_s150_estado`) | 2 |
-| `docs/MIROVA_DIVERGENCES.md:2156` (D17) | S147 midió que el remuestreo de MIROVA es interpolado y no borra picos reales (`docs/audit_s147/INFORME_TIF_QUE_VE_MIROVA.md:44-49`, «Toca D15, D17 y D18», `:106`); S150 lo propone como causa de lo que `max` pierde (hipótesis) | 2 |
+| `docs/MIROVA_DIVERGENCES.md:2156` (D17) | S147 midió que el remuestreo de MIROVA es interpolado y no borra máximos reales (`docs/audit_s147/INFORME_TIF_QUE_VE_MIROVA.md:44-49`, «Toca D15, D17 y D18», `:106`); S150 lo propone como causa de lo que `max` pierde (hipótesis) | 2 |
 | `docs/MIROVA_DIVERGENCES.md:2834-2836` (D30: «el brazo sin Test 1 ... va primero ... ABIERTA, descrita, sin decisión») y `MEMORY.md:36` («NO ADOPTAR porque apagarlo mueve el cumulo») | el A/B se corrió (S147, 86,1 a 28,7 %) y su NO ADOPTAR cayó (AUDIT_S149 §3, `:72-77`) | 3 |
 | `docs/superpowers/specs/2026-09-13-plan-definitivo-paridad-design.md:75-95` («CONGELADA el 2026-09-14»), usada por `scripts/auto_audit_weekly.py:148` | Nicolás reabrió las metas (`docs/AUDIT_S150.md:161-163`) | 2 |
 | `docs/AUDIT_S149.md:20-25` y `:89` («MODIS no discrimina, 11,7 % contra 11,5 %») | el verificador de S150 lo dejó MATIZADO: en Láscar producción publica 1 de 96 negativos (`docs/audit_s150/VERIFICADOR_RESULTADO_MESES.md:59` y `:21-22`) | 2 |

@@ -14,7 +14,7 @@ mismo número de píxeles, la razón es **0,99** y no depende del ángulo cenita
 | factor | valor (media geométrica) | qué es físicamente |
 |---|---|---|
 | F_n = n publicado / Npix MIROVA | **0,55** | MIROVA integra 3 píxeles (mediana) donde publicamos 1 |
-| F_hot, nivel caliente | 1,40 | los píxeles que guardamos son los más calientes del foco (se queda el pico) |
+| F_hot, nivel caliente | 1,40 | los píxeles que guardamos son los más calientes del foco (se queda el máximo) |
 | F_bg, fondo | **0,875** | restamos un fondo ~1,2 K más tibio (anillo 5 a 25 km: +3,5 K) |
 | selección = F_n · F_hot | 0,785 | 64 % del déficit en escala logarítmica |
 | fondo | 0,875 | 36 % del déficit |
@@ -29,7 +29,7 @@ Un foco volcánico chico (fumarola, lago de lava, domo) es más pequeño que un 
 calor se reparte en el píxel que lo contiene y "se derrama" a los vecinos por la respuesta óptica del
 sensor y por dónde cae el foco respecto de la grilla. MIROVA suma el exceso de radiancia de todos esos
 píxeles tibios que pasan su alerta (mediana 3). Nuestro pipeline, en la mayoría de las pasadas, se
-queda con el píxel pico y deja fuera a los vecinos tibios: lo que integramos es sólo una parte de la
+queda con el píxel más caliente y deja fuera a los vecinos tibios: lo que integramos es sólo una parte de la
 energía del foco. Cuando la mirada es oblicua el píxel real crece, MIROVA lo remuestrea a varias
 celdas de área fija y cuenta más celdas; nosotros seguimos contando un píxel.
 

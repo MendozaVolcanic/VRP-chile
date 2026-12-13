@@ -94,7 +94,7 @@
 | AUDIT_S116_FOLLOWUP.md | No existe discriminante físico universal cat-b vs artefacto (A83); refina A80 | S116 |
 | AUDIT_S116_C2_GATES.md · AUDIT_S118_C2_GATES_AB.md | Gates intra-radio: investigación → A/B real → **flip OFF** (A85) | S116-S118 |
 | AUDIT_S121_D12_AB.md | D12 ancla honesta MODIS: **NO ADOPTAR** (cura Láscar, destapa path-D) | S121 |
-| AUDIT_S122_C2_PASO0.md | C2 peak-of-kernel **no viable** (pico solapa nevados); D12 cerrable | S122 |
+| AUDIT_S122_C2_PASO0.md | C2 peak-of-kernel **no viable** (máximo solapa nevados); D12 cerrable | S122 |
 | AUDIT_S109_MODIS_FOCAL_VEREDICTO.md · AUDIT_S108_AB_MODIS_VEREDICTO.md | Magnitud focal MODIS adoptada / fondo-local refutado | S108-S109 |
 | S103_VIIRS_NADIR_PROMOTE_RESULTS.md · S102_NADIR_PROMOTE_RESULTS.md | nadir-fijo adoptado y promovido (A66/A67) | S102-S103 |
 | S113_A46_COHERENCE_GUARD.md | Guard de coherencia A46 (summit→far) live | S113 |
