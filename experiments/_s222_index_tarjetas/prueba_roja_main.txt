@@ -1,0 +1,31 @@
+S222: tests/test_index_tarjetas_s222.py sobre origin/main 713b6df89 (antes del cambio), 2026-12-13T14:05Z
+            // S132 R8: marcar el tope como valor censurado en vez de mostrarlo como medición.
+            if (esValorCensurado(vrp)) {
+              const ast = el("span", "vrp-censurado"); ast.textContent = " *";
+              vrpEl.appendChild(ast);...
+      
+      ...Full output truncated (3267 lines hidden), use '-vv' to show
+D:\vrp-trabajo\worktrees\index_tarjetas\tests\test_index_tarjetas_s222.py:223: AssertionError: lo dice el rótulo «Sin anomalía» (48 h en su globo)
+E   AssertionError: la pasada de día con detección ya está en su línea ☀
+    assert '!(detDia && detDia.datetime_utc === ultDia)' in 'function buildCards() {\n  _headerWorst = null; _atraso34 = 0;\n  for (const c of _miniGraficos) { try { c.destroy();...sPreliminar(v)).map(v => ({ volcan: v.name, nombre: v.display, records: (allData[v.name] || {}).records || [] })));\n}'
+D:\vrp-trabajo\worktrees\index_tarjetas\tests\test_index_tarjetas_s222.py:247: AssertionError: la pasada de día con detección ya está en su línea ☀
+E   AssertionError:  display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 6px; 
+    assert 'flex-wrap: wrap' in ' display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 6px; '
+D:\vrp-trabajo\worktrees\index_tarjetas\tests\test_index_tarjetas_s222.py:263: AssertionError:  display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 6px;
+E   AssertionError: el color no depende de la última detección de 48 h
+    assert ('colorBarraNivel(' in 'function dibujarMiniGrafico(canvas, puntos, level) {\n  const color = level.key === "vhigh" || level.key === "high" ?...y: false } },\n        y: { display: false, beginAtZero: true, grid: { display: false } },\n      },\n    },\n  });\n}')
+D:\vrp-trabajo\worktrees\index_tarjetas\tests\test_index_tarjetas_s222.py:271: AssertionError: el color no depende de la última detección de 48 h
+=========================== short test summary info ===========================
+FAILED tests/test_index_tarjetas_s222.py::test_modulo_acepta_clave_propia_sin_tocar_la_del_mosaico
+FAILED tests/test_index_tarjetas_s222.py::test_index_carga_el_modulo_y_usa_su_clave_y_no_suena
+FAILED tests/test_index_tarjetas_s222.py::test_pasadas_para_aviso_usa_el_predicado_del_mosaico
+FAILED tests/test_index_tarjetas_s222.py::test_revision_linea_base_novedad_y_archivo_sin_leer
+FAILED tests/test_index_tarjetas_s222.py::test_revision_con_almacen_bloqueado_usa_la_memoria
+FAILED tests/test_index_tarjetas_s222.py::test_la_tarjeta_no_toma_el_color_del_nivel_y_hay_recuadro
+FAILED tests/test_index_tarjetas_s222.py::test_cableado_carga_y_sondeo - Valu...
+FAILED tests/test_index_tarjetas_s222.py::test_aviso_de_la_fila_nombra_y_lleva_a_cada_tarjeta
+FAILED tests/test_index_tarjetas_s222.py::test_textos_sin_repeticion - Assert...
+FAILED tests/test_index_tarjetas_s222.py::test_la_pasada_de_dia_no_se_repite_en_el_pie
+FAILED tests/test_index_tarjetas_s222.py::test_el_rotulo_baja_de_linea_si_no_cabe
+FAILED tests/test_index_tarjetas_s222.py::test_minigrafico_de_barras_coloreado_por_su_nivel
+12 failed, 1 passed in 0.38s
