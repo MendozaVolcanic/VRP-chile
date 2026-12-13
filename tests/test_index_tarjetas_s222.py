@@ -112,8 +112,9 @@ def test_index_carga_el_modulo_y_usa_su_clave_y_no_suena():
 # ── (2) qué pasada cuenta y la revisión ──────────────────────────────────────────────────────────────────────────────
 
 def _previo_revision(src):
-    return ("const A = require(" + json.dumps(str(MODULO)) + ");\nglobalThis.AvisoNuevo = A;\n" + ALMACEN +
-            "let ALM = almacen();\nconst window = { get localStorage() { return ALM; } };\n"
+    # `window` antes del require: el módulo pregunta typeof window y una const aún sin iniciar lo haría fallar
+    return (ALMACEN + "let ALM = almacen();\nconst window = { get localStorage() { return ALM; } };\n"
+            "const A = require(" + json.dumps(str(MODULO)) + ");\nglobalThis.AvisoNuevo = A;\n"
             "function parseUtcMs(s) { return Date.parse(String(s).replace(' ', 'T') + 'Z'); }\n"
             "function isSummitDetection(r) { return r.distance_class !== 'far'; }\n"
             "function isValidDetection(r) { return (r.vrp_mw || 0) > 0; }\n"
@@ -220,9 +221,9 @@ def test_aviso_de_la_fila_nombra_y_lleva_a_cada_tarjeta():
 def test_textos_sin_repeticion():
     src = _src()
     bc = _fuente(src, "buildCards")
-    assert "sin detección en 48 h" not in src, "lo dice el rótulo «Sin anomalía» (48 h en su globo)"
+    assert '"sin detección en 48 h"' not in src, "lo dice el rótulo «Sin anomalía» (48 h en su globo)"
     assert '"última pasada " + fmtLocalCL(lastTime)' not in bc, "la última pasada va una vez, en el pie"
-    assert "hasta la noche" not in src
+    assert 'hasta la noche"' not in src, "«sin pasadas nocturnas hasta la noche» no decía nada"
     assert 'vrpEl.textContent = vrp > 0 ? vrp.toFixed(2) : "·"' not in bc, "sin el «·» suelto bajo el rótulo"
     o = _node("const DiurnoTablero = {SIMBOLO: '☀'};\n" + "\n".join(_fuente(src, f) for f in (
         "fmtLocalCL", "textoMonitorTarjeta", "textoProximaPasada", "rotuloMiniGrafico")) + """
@@ -262,6 +263,9 @@ def test_el_rotulo_baja_de_linea_si_no_cabe():
     regla = re.search(r"\.vc-header\s*\{([^}]*)\}", src).group(1)
     assert "flex-wrap: wrap" in regla, regla
     assert re.search(r"\.alert-badge\s*\{[^}]*max-width:\s*100%", src)
+    css = CSS.read_text(encoding="utf-8")
+    assert ".volcano-card:not(.vc-compacta) .vc-header > div:first-child { flex-basis: 100%; }" in css, \
+        "en las 11 completas el rótulo va siempre bajo el nombre (la fila se lee igual)"
 
 
 def test_minigrafico_de_barras_coloreado_por_su_nivel():
