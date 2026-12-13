@@ -4,12 +4,14 @@ un volcán con el lector por rango de la etapa 2b (D:/vrp-trabajo/temporales/s22
 importado SIN modificarlo: sólo se cambian PT (centro de la grilla de grillas_mirova.yaml) y SEMI_KM (25,5) y se usa
 leer(); nunca una() ni main(), que escriben en la carpeta de la otra sesión.
 
-Uso: python -I bajar.py <Volcan> <lat> <lon> <carpeta_salida> <t0 ISO> <t1 ISO> [hilos]
+Uso: python -I bajar.py <Volcan> <lat> <lon> <carpeta_salida> <t0 ISO> <t1 ISO> [procesos]
+POR QUÉ procesos y no hilos: h5py serializa toda llamada a HDF5 con un candado global, y la lectura por rango ocurre
+dentro de esas llamadas; 4 hilos en un proceso bajaron 10 pasadas en 12 min (75 s por pasada), peor que 1 hilo.
 Cada recorte: <carpeta>/<plat>_<inicio>.npz con lo que da leer() más t, plat, bytes_leidos, segundos.
 Registro: <carpeta>/bajar_log.txt (una línea por pasada) y bajar_resumen.json al final.
 """
 import importlib.util, io, json, os, sys, time
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", line_buffering=True)
@@ -19,7 +21,7 @@ V1 = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(V1)
 
 volcan, la, lo, OUT, t0, t1 = sys.argv[1], float(sys.argv[2]), float(sys.argv[3]), sys.argv[4], sys.argv[5], sys.argv[6]
-hilos = int(sys.argv[7]) if len(sys.argv) > 7 else 4
+hilos = int(sys.argv[7]) if len(sys.argv) > 7 else 4   # procesos
 V1.PT = (la, lo)
 V1.SEMI_KM = 25.5
 os.makedirs(OUT, exist_ok=True)
@@ -56,14 +58,14 @@ def main():
     t_ini = time.time()
     ps = V1.pasadas("VJ1", t0, t1) + V1.pasadas("VJ2", t0, t1)
     ps.sort(key=lambda p: p["t"])
-    log(f"{volcan}: {len(ps)} pasadas nocturnas pareadas ({t0} a {t1}); {hilos} hilos; centro {la}, {lo}")
-    with ThreadPoolExecutor(max_workers=hilos) as ex:
-        res = list(ex.map(una, ps))
+    log(f"{volcan}: {len(ps)} pasadas nocturnas pareadas ({t0} a {t1}); {hilos} procesos; centro {la}, {lo}")
+    with ProcessPoolExecutor(max_workers=hilos) as ex:
+        res = list(ex.map(una, ps, chunksize=1))
     n = {k: sum(r[0] == k for r in res) for k in ("ok", "fuera", "error", "ya")}
     tot_b = sum(r[1] for r in res)
     disco = sum(os.path.getsize(os.path.join(OUT, f)) for f in os.listdir(OUT) if f.endswith(".npz"))
     resumen = {"volcan": volcan, "pasadas": len(ps), **n, "bytes_leidos": tot_b, "segundos_reloj": time.time() - t_ini,
-               "hilos": hilos, "mb_disco_npz": disco / 1e6,
+               "procesos": hilos, "mb_disco_npz": disco / 1e6,
                "mb_por_pasada": tot_b / 1e6 / max(n["ok"] + n["fuera"], 1),
                "s_reloj_por_pasada": (time.time() - t_ini) / max(n["ok"] + n["fuera"] + n["error"], 1)}
     log(json.dumps(resumen, ensure_ascii=False))
