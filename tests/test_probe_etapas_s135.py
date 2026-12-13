@@ -123,7 +123,7 @@ def test_en_la_escena_d19_el_pico_es_el_borde_y_el_crater_esta_en_la_mascara_o_n
     assert kp["dist_vent_km"] < 3.0
     assert kp["es_argmax_del_disco"] is True
     assert kp["bt_menos_t_bg_global_k"] < 0            # más frío que el fondo global (D19)
-    assert r["interseccion_sin_pico"]["n"] == 0        # dNTI_ctx vacía → sólo queda el pico
+    assert r["interseccion_sin_pico"]["n"] == 0        # dNTI_ctx vacía → sólo queda el máximo
     assert r["interseccion_sin_pico"]["n_mask_out"] == 1
     # H2: first pass vacío, 2 newly_active, los 2 bajo la compuerta de 3 K
     assert r["first_pass"]["n_hot"] == 0

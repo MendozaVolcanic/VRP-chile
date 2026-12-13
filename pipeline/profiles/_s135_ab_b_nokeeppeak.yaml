@@ -3,7 +3,7 @@
 # EL FENÓMENO. En un cono nevado, de noche, el píxel más caliente del disco de 3 km del
 # Test 1 es el BORDE del disco (cota más baja), no el cráter. Dos reglas del pipeline
 # publican ese píxel como si fuera actividad en el cráter:
-#   · `keep_peak` conserva el pico aunque el filtro contextual no deje nada, y lo publica
+#   · `keep_peak` conserva el máximo aunque el filtro contextual no deje nada, y lo publica
 #     como detección «a 0,0 km» con centésimas de MW medidas contra un anillo que solapa
 #     el disco que mide;
 #   · el segundo pase corre aunque el primero no haya detectado nada y sin restringirse a
@@ -19,7 +19,7 @@
 extends: mirova_equivalent
 profile: _s135_ab_b_nokeeppeak
 description: >
-  Brazo B: keep_peak OFF, segundo pase suelto. Responde si alcanza con dejar de publicar el pico del Test 1 cuando el filtro contextual no deja nada.
+  Brazo B: keep_peak OFF, segundo pase suelto. Responde si alcanza con dejar de publicar el máximo del Test 1 cuando el filtro contextual no deja nada.
 
 paths:
   # S193: perfil histórico, medido con producción sólo de noche. Producción abre el día de MODIS desde el

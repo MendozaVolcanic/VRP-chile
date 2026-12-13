@@ -239,9 +239,9 @@ reconoce: detecciones falsas de menos de 5 MW en el borde de cuerpos de agua, qu
 La réplica es fiel y no se toca. Lo que ganaríamos es no mostrar como actividad de un volcán el calor de su lago.
 
 **Dónde muerde, medido.** En los 11 Tier A, en nada de lo que se publica: 0 de 3.013 pasadas publicadas tienen un
-alertado sobre agua (`salida_m8b_agua_en_publicadas_tier_a.txt`); los picos sobre agua de S193 en Láscar, Villarrica y
+alertado sobre agua (`salida_m8b_agua_en_publicadas_tier_a.txt`); los máximos sobre agua de S193 en Láscar, Villarrica y
 Chaitén están a 10 a 25 km del cráter (`experiments/_s193_lagos/resumen.txt`) y el tablero sólo publica la cumbre. En
-los 34: Laguna del Maule tiene 35 de 123 pasadas con el pico sobre agua, 33 a 5 km o menos, porque el punto del volcán
+los 34: Laguna del Maule tiene 35 de 123 pasadas con el máximo sobre agua, 33 a 5 km o menos, porque el punto del volcán
 cae dentro del lago (celda de 1 km entera de agua, `experiments/_s193_lagos/verificaciones.txt`); Carrán-Los Venados
 21 de 120 (20 a 5 km o menos). MIROVA no publica Laguna del Maule (`experiments/_s193_lagos/INFORME.md` §4), así que ahí
 no hay réplica que proteger.
@@ -253,7 +253,7 @@ con mediana de 257 píxeles calientes, todos los meses (`salida_m8_nhi_en_lagos.
 superficial conocido de ese tamaño, así que eso es un artefacto de NHI (reflejo, nube o algo en su caja) y no una vara.
 Lo que queda: (a) mirar la escena (color verdadero y SWIR) de Sentinel 2 o Landsat más cercana a cada pasada
 descartada, que es trabajo de ojo pero son pocas (33 más 20); (b) la tabla de episodios del OVDAS; (c) la temperatura:
-un lago sin aporte volcánico no pasa de cierta BT de MIR (S193: pico sobre agua con mediana 278,8 K y máximo 315,5 K en
+un lago sin aporte volcánico no pasa de cierta BT de MIR (S193: máximo sobre agua con mediana 278,8 K y máximo 315,5 K en
 todos los volcanes; 295,7 K en Laguna del Maule), y ése es el corte de la salvaguarda.
 
 **Datos.** Hay: la capa de agua por volcán (`frontend/agua/<Volcán>.geojson`, JRC GSW v1.4, ocurrencia de 50 % o más,
@@ -271,7 +271,7 @@ queda en tres pasos:
    **alertas nuevas que aparecen**. El `NaN` no sólo apaga las celdas del lago: las saca de mu y sd de toda la grilla,
    de las medias 3 × 3 de la orilla y de la regresión del ETI (`detectar_mirova`: `excl = np.isnan(box)`,
    `nti_roi[excl] = nan`), así que puede bajar el umbral y crear alertas en la orilla. El «33 de 33» de S193 contó la
-   posición del píxel pico, no corrió el detector (`experiments/_s193_lagos/INFORME.md` §4).
+   posición del píxel más caliente, no corrió el detector (`experiments/_s193_lagos/INFORME.md` §4).
 1. **Laguna del Maule, geometría** (decisión de Nicolás, D5 de los 34), sólo con el resultado del paso 0: dejar fuera de
    la `BOX` las celdas de lago (`NaN`, el mecanismo de exclusión que el `.m` prevé en sus l. 102 y 103) o mover el
    punto. El punto lo fijó Nicolás el 2026-04-16 (`5c71e207a`) y la revisión de coordenadas de S190 lo dejó donde está

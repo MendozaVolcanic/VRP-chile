@@ -26,7 +26,7 @@
 
 | Parámetro | Valor | Source paper |
 |---|---|---|
-| **Qvolc pico quiescente (todos los cráteres simultáneos)** | **59 MW** | enero 2006 |
+| **Qvolc máximo quiescente (todos los cráteres simultáneos)** | **59 MW** | enero 2006 |
 | **Qvolc rango por lago en unrest** | **7.1 – 38 MW** | Cráteres 1–4 |
 | Qvolc Cráter 1 (abril 2019, unrest) | 7.1 MW | nested crater |
 | Qvolc Cráter 2 (marzo 2001, unrest máx) | 38 MW | máximo individual |

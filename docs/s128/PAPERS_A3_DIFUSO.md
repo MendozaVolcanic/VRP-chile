@@ -81,7 +81,7 @@ retrieved"* (Methods, PDF p.6).
 
 **Escala y amplitud**: años (>1 año; rampas de 2–7 años), decenas de km² (M=11 px ≈ 20 km²),
 amplitud pre-eruptiva **0,20–0,82 °C** (Tabla 1, p.239): Ontake 0,72; Calbuco 0,32; Redoubt 0,47;
-Pico do Fogo 0,82. Usan escenas **diurnas y nocturnas juntas** (Methods, PDF p.5).
+Fogo (Cabo Verde) 0,82. Usan escenas **diurnas y nocturnas juntas** (Methods, PDF p.5).
 
 **¿Cae en nuestro régimen sub-MW?** Sí, y ahí está la trampa numérica. Si uno pasara un
 calentamiento uniforme de 0,1–1,0 K a 270 K por nuestra fórmula Wooster MIR

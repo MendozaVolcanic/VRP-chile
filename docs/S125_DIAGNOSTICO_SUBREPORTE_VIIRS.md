@@ -100,7 +100,7 @@ sospechoso en S123 (frente #506, Villarrica con magnitud 35× desde junio).
 
 El recorte dominante de VIIRS 375 es un **tercero**:
 `ENABLE_TEST1_CONTEXTUAL_FILTER = True` (`process_viirs.py:1628-1639`), que
-reduce los píxeles del Test 1 a los contextualmente anómalos más el pico. Es el
+reduce los píxeles del Test 1 a los contextualmente anómalos más el máximo. Es el
 análogo del focal pero para VIIRS, y **quedó activo en los cuatro brazos**.
 
 Por eso el A/B movió sólo +0,10: apagó los recortes que VIIRS casi no usa, y dejó

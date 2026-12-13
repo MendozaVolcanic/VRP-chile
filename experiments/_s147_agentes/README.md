@@ -18,7 +18,7 @@
 | `common.py`, `pair.py`, `master.py` | agente de TIF | parear los TIF de MIROVA con nuestros records por hora de adquisición | `docs/audit_s147/INFORME_TIF_QUE_VE_MIROVA.md` |
 | `medir.py`, `medir2.py` | agente de TIF | la medición central: BT de MIROVA contra la nuestra en la misma celda, exceso sobre el fondo, percentil en el disco de 5 km con su nulo | ídem |
 | `cruzado.py`, `cruzado.json` | agente de TIF | el control contra la maldición del ganador (A109): el mismo punto en otro gránulo de la misma noche | ídem |
-| `picos.py`, `picos.json`, `smooth.py`, `smooth.json` | agente de TIF | si el remuestreo de MIROVA es por vecino más cercano o interpolado, y si conserva picos de una celda | ídem |
+| `picos.py`, `picos.json`, `smooth.py`, `smooth.json` | agente de TIF | si el remuestreo de MIROVA es por vecino más cercano o interpolado, y si conserva máximos de una celda | ídem |
 
 La versión **del repo** de la medición de TIF, ya con rutas relativas, sus límites declarados y
 corrida sobre el régimen de hoy, es `experiments/_s147_tif/residual_contra_tif.py`.

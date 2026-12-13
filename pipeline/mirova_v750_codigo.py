@@ -1066,10 +1066,10 @@ def procesar_grilla(m13g, m15g, grilla, box, dayflag, sunglint, pos_crater, inne
     if pos_clase is not None:
         dcen = float(np.hypot(fr - pos_clase[0], fc - pos_clase[1]) * paso_km)
     clat, clon = latlon_de(grilla, fr, fc)
-    pico = max(cu, key=lambda p: m13g[p])
-    plat, plon = latlon_de(grilla, *pico)
-    dpico = float(np.hypot(pico[0] - pos_crater[0], pico[1] - pos_crater[1]) * paso_km)
-    t_max = float(radiancia_a_temperatura(np.array([m13g[pico]]), lam)[0])
+    maximo = max(cu, key=lambda p: m13g[p])
+    plat, plon = latlon_de(grilla, *maximo)
+    dpico = float(np.hypot(maximo[0] - pos_crater[0], maximo[1] - pos_crater[1]) * paso_km)
+    t_max = float(radiancia_a_temperatura(np.array([m13g[maximo]]), lam)[0])
     dc = None if inner_km is None else ("summit" if dcen <= inner_km else "far")
     pix = []
     for f, k in zip(*np.nonzero(mascara)):

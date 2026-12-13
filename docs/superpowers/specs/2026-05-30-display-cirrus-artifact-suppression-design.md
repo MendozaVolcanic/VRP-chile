@@ -11,7 +11,7 @@ El dashboard muestra como detección summit valores de cientos a 1362 MW que MIR
 no publicó y que son físicamente imposibles: artefactos del path D (dNTI contextual)
 sobre cirrus alto frío (A23/D9, drift abierto). Auditoría S90: de 5538 records
 mostrados (mirovaEqVrp>0), solo 1707 confirmados por MIROVA (CONS+OCR); 145 superan
-20 MW y solo 14 están confirmados. Los picos PCC 1362/892 MW tienen el píxel más
+20 MW y solo 14 están confirmados. Los máximos PCC 1362/892 MW tienen el píxel más
 caliente bajo cero (cima de nube, no lava).
 
 ## 2. Criterio (validado empíricamente, NO elegido a dedo)
@@ -48,7 +48,7 @@ tiene t_max>273 → NO se toca. NO es categoría (b): una feature volcánica rea
 
 Patrón S18 ("ocultar far por defecto, no borrar — preservar evidencia"):
 - **Gráfico VRP** (y VRE acumulada, scatter distancia): los records que matchean el
-  criterio NO se grafican (no inflan la escala ni aparecen como picos).
+  criterio NO se grafican (no inflan la escala ni aparecen como máximos).
 - **Tabla de detecciones**: SE MANTIENEN, atenuados + etiqueta "artefacto cirrus"
   (preserva evidencia/trazabilidad).
 - **Mapa**: el marker se atenúa/etiqueta como artefacto (NO se borra).
@@ -62,7 +62,7 @@ Patrón S18 ("ocultar far por defecto, no borrar — preservar evidencia"):
   r.t_max_k < 273.15 && !r._mirova_confirmed`. Vive junto a `mirovaEqVrp`.
 - Aplicar en: `toDailyMax`/buildDatasets (chart), distance scatter, VRE, overview
   map color, alert summary, latestDetection (card). En la tabla: NO excluir, marcar.
-- Verificación: preview en navegador no-UTC (lección S89). Confirmar que el pico
+- Verificación: preview en navegador no-UTC (lección S89). Confirmar que el máximo
   PCC 1362/892 desaparece del gráfico pero sigue en la tabla marcado; que Láscar y
   las detecciones reales NO se tocan.
 
@@ -89,7 +89,7 @@ Copahue/Villarrica 2, Isluga/Lastarria/NdC/Tupungatito 1. Verificado en preview:
 - `latestDetection`, chart `eqVrp`, y `computeMetrics` `eqVrp` cablean el filtro.
 
 **CAVEAT — valores altos WARM-scene quedan (fuera de scope)**: tras el filtro persisten
-picos PCC de 645/338/222 MW con **t_max ≥ 273 K** (288/275/285) — tienen píxel caliente,
+máximos PCC de 645/338/222 MW con **t_max ≥ 273 K** (288/275/285) — tienen píxel caliente,
 NO son cirrus. Causa probable: off-nadir MODIS área inflada (A36) o contextual sobre
 terreno cálido, o señal real no-publicada (categoría b). Este criterio NO los toca a
 propósito (no son físicamente incoherentes). Quedan como **investigación aparte** — NO
@@ -111,7 +111,7 @@ lo deja; subir el umbral arriesgaría detecciones reales (validación lo mostró
   errores de consola. Nota: hoy 0 artefactos caen en la ventana de 7 días de la
   tabla → en producción solo se marcan cuando aparezca uno reciente.
 - **diario.html + mosaico.html (S92)**: estas vistas también graficaban nuestro VRP
-  con `mirovaEqVrp` SIN el filtro cirrus → mostraban picos de cientos de MW espurios
+  con `mirovaEqVrp` SIN el filtro cirrus → mostraban máximos de cientos de MW espurios
   (PCC 13 artefactos en 90d). Se portó `isCirrusArtifact` + wrapper `eqVrpDisplay`
   (criterio físico puro t_max<273 & meq>10; estas vistas no pueblan
   `_mirova_confirmed`, que es cinturón extra — el criterio físico ya da 0 reales

@@ -393,7 +393,7 @@ MODIS por correlación espacial, que no requiere la grilla exacta.
 | borde no apto de un píxel (`_edge_unsuitable_mask`) | el borde pasa a ser el de la grilla | nada |
 | fondo de D25 (ventana de hasta 7 × 7 **en píxeles**) | en oblicuo la ventana se achica en km (de ~5,6 a 2,6 km) | se informa; por eso D17 se mide sobre la base que deje D25 (§6.1) |
 | núcleo F5' (radio de 0,75 km) | en km, ve más celdas en oblicuo | nada; se informa F_rec por tramo de cenit |
-| `FOCAL_CLUSTER_KEEP_PEAK` y modo de un píxel (MODIS y VIIRS 750) | el pico pasa a ser una celda | se informa |
+| `FOCAL_CLUSTER_KEEP_PEAK` y modo de un píxel (MODIS y VIIRS 750) | el máximo pasa a ser una celda | se informa |
 | saturación VIIRS (bit 2) y MODIS (banda 21 NaN) | ver §4.4 | test por sensor |
 | `anomaly_pixels`, `final_hotspot_*`, `primary_cluster.centroid` persistidos | coordenadas de centros de celda | el tablero los dibuja igual; verificar en el navegador (`frontend/index.html`, `diario.html`, `mosaico.html`) |
 | `sensor_zenith_deg`, `sensor_azimuth_deg` del record | interpolados | azimut por seno y coseno (§4.4) |

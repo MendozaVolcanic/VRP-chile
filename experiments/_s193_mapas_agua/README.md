@@ -1,4 +1,4 @@
-# S193 mapas: capa de agua y marca «pico sobre agua» en el tablero (2026-11-21)
+# S193 mapas: capa de agua y marca «máximo sobre agua» en el tablero (2026-11-21)
 
 Objetivo (2026-11-21): mejorar los mapas que usan quienes revisan las anomalías.
 Sigue a la medición de la sesión de lagos (`experiments/_s193_lagos/INFORME.md`, PR #1075): el píxel más caliente cae
@@ -27,18 +27,18 @@ algunos píxeles y el contorno se corre unos 90 m en el mapa; se eligió 0,0004�
 ## Verificación en el navegador (servidor local del worktree)
 
 - Laguna del Maule: tarjeta, tabla, popup y nota de «Píxeles medidos» marcan las dos pasadas del 2026-11-20 (05:42
-  NOAA-20 y 01:30 MODIS) con 100 % de la celda en agua; el contraste del pico contra el fondo es 8,2 K.
+  NOAA-20 y 01:30 MODIS) con 100 % de la celda en agua; el contraste del máximo contra el fondo es 8,2 K.
 - Carrán-Los Venados: la pasada VIIRS 750 del 2026-11-12 05:36 (2,18 MW) cae sobre una laguna pequeña a 1,8 km del
   punto, 85 % de la celda; 1 de sus 2 píxeles sobre agua.
-- Control, Láscar: 5 de 2.837 pasadas con el pico sobre agua, las 5 en clase lejana (18 a 23 km), igual que el informe
+- Control, Láscar: 5 de 2.837 pasadas con el máximo sobre agua, las 5 en clase lejana (18 a 23 km), igual que el informe
   de lagos; ninguna en la cumbre, ninguna marca en tabla ni tarjeta.
 - Vista diaria y mosaico: cargan las capas de los 11 sin errores; ninguna marca (sus detecciones sobre agua son lejanas
-  y estas vistas cuentan la cumbre). Control positivo con un record de Laguna del Maule: «💧 2 con el pico sobre agua».
+  y estas vistas cuentan la cumbre). Control positivo con un record de Laguna del Maule: «💧 2 con el máximo sobre agua».
 
 ## Qué no se hizo (contexto del operador, punto 3 del encargo)
 
 El operador de MIROVA mira el mapa NTI (Coppola 2016a). El record de la vía no guarda el NTI ni el dNTI por píxel
 (sólo `bt_k`, posición y la celda decisiva del cráter en `diag_codigo_mirova`), así que el tablero muestra el contraste
-del pico contra el fondo (`bt_k − t_bg_k`, K), cuántos píxeles de la pasada caen sobre agua y la huella de cada uno.
+del máximo contra el fondo (`bt_k − t_bg_k`, K), cuántos píxeles de la pasada caen sobre agua y la huella de cada uno.
 El informe de lagos midió que ese contraste se solapa entre agua (mediana 10,0 K) y tierra (12,3 K): sirve de contexto,
 no separa. Guardar el NTI por píxel tocaría `pipeline/` (A45).

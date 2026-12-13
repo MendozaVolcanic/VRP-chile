@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Verificador: la vara VIIRS por OTROS caminos que el del autor (fuente pico = centroide 3x3 pesado), para ver si
+"""Verificador: la vara VIIRS por OTROS caminos que el del autor (fuente maximo = centroide 3x3 pesado), para ver si
 MXD03 MAS CERCA depende de la construccion del estadistico.
   a) fuente pico_centro (centro del pixel caliente, sin 3x3)
   b) fuente cumulo (centroide del cumulo primario publicado: pc_lat/pc_lon), que SI pasa por la seleccion del pipeline
@@ -7,7 +7,7 @@ MXD03 MAS CERCA depende de la construccion del estadistico.
   d) solo Chillan (el volcan que no es Lascar), solo descriptivo
   e) placebo: la referencia VIIRS de OTRA alerta del mismo volcan (barajada con semilla), deberia dar dd ~ 0 si la vara
      mide algo de ESA noche; con fuente permanente (Lascar) A110 avisa que este control es ciego en parte, se informa.
-Las dos preguntas: (1) si X no moviera el pico, dd = 0 en todas y el estado INDECIDIBLE; (2) si la vara estuviera
+Las dos preguntas: (1) si X no moviera el maximo, dd = 0 en todas y el estado INDECIDIBLE; (2) si la vara estuviera
 muerta (sin pasadas) da SIN VARA. Las dos salidas son distintas de MXD03 MAS CERCA.
 Uso (desde la raiz del worktree): python -I experiments/_s162_mxd03/resultado/verificador/vara_alternativas.py <art>
 """
@@ -45,17 +45,17 @@ def resumen(nombre, v):
 
 
 print("== caminos alternativos de la vara (cenit <= 35, el estrato que decide)")
-resumen("autor: pico / estricta / pos", ES.vara(le35, tabla, "pico", "estricta", "pos"))
+resumen("autor: maximo / estricta / pos", ES.vara(le35, tabla, "pico", "estricta", "pos"))
 resumen("a) pico_centro / estricta / pos", ES.vara(le35, tabla, "pico_centro", "estricta", "pos"))
 resumen("b) cumulo / estricta / pos", ES.vara(le35, tabla, "cumulo", "estricta", "pos"))
-resumen("c) pico / amplia / pos", ES.vara(le35, tabla, "pico", "amplia", "pos"))
-resumen("c') pico / amplia / todos", ES.vara(le35, tabla, "pico", "amplia", "todos"))
-resumen("d) solo Chillan, pico/estricta/pos", ES.vara([f for f in le35 if f["volcan"] == "NevadosDeChillan"], tabla, "pico", "estricta", "pos"))
-resumen("d') solo Lascar, pico/estricta/pos", ES.vara([f for f in le35 if f["volcan"] == "Lascar"], tabla, "pico", "estricta", "pos"))
+resumen("c) maximo / amplia / pos", ES.vara(le35, tabla, "pico", "amplia", "pos"))
+resumen("c') maximo / amplia / todos", ES.vara(le35, tabla, "pico", "amplia", "todos"))
+resumen("d) solo Chillan, maximo/estricta/pos", ES.vara([f for f in le35 if f["volcan"] == "NevadosDeChillan"], tabla, "pico", "estricta", "pos"))
+resumen("d') solo Lascar, maximo/estricta/pos", ES.vara([f for f in le35 if f["volcan"] == "Lascar"], tabla, "pico", "estricta", "pos"))
 print("\n== todo el cenit (descriptivo)")
-resumen("pico / estricta / pos, todos", ES.vara(ok, tabla, "pico", "estricta", "pos"))
+resumen("maximo / estricta / pos, todos", ES.vara(ok, tabla, "pico", "estricta", "pos"))
 resumen("cumulo / estricta / pos, todos", ES.vara(ok, tabla, "cumulo", "estricta", "pos"))
-resumen("pico / estricta / pos, cenit > 35", ES.vara([f for f in ok if f["sensor_zenith_deg"] is not None and f["sensor_zenith_deg"] > VM.CENIT], tabla, "pico", "estricta", "pos"))
+resumen("maximo / estricta / pos, cenit > 35", ES.vara([f for f in ok if f["sensor_zenith_deg"] is not None and f["sensor_zenith_deg"] > VM.CENIT], tabla, "pico", "estricta", "pos"))
 
 print("\n== e) placebo: referencia VIIRS de otra alerta del mismo volcan (5 barajados)")
 claves = {k: v for k, v in tabla["granulos"].items() if v["estricta"]["noche"]}
@@ -72,7 +72,7 @@ for sem in range(5):
             t2["granulos"][a] = dict(claves[a], estricta=claves[b]["estricta"])
     resumen("placebo semilla %d" % sem, ES.vara(le35, t2, "pico", "estricta", "pos"))
 
-print("\n== f) distancia del pico a la referencia VIIRS en cada brazo (km, medianas, <= 35)")
+print("\n== f) distancia del maximo a la referencia VIIRS en cada brazo (km, medianas, <= 35)")
 v = ES.vara(le35, tabla, "pico", "estricta", "pos")
 import statistics
 print("   |C - v| mediana %.3f | |M - v| mediana %.3f | separacion C-M mediana %.3f | perpendicular mediana %.3f | lambda mediana %s" % (

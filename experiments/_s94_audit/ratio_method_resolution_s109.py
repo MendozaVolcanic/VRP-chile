@@ -124,7 +124,7 @@ def ratio_per_pass(ours, mir, summit_only):
 def ratio_per_night(ours, mir, summit_only):
     """Por-noche: agregar (max) las pasadas nuestras y de MIROVA por fecha UTC, luego
     ratio sobre las noches con ambos lados presentes. Agregamos por MAX (la pasada que
-    el dashboard muestra como pico de la noche)."""
+    el dashboard muestra como máximo de la noche)."""
     onb, mnb = defaultdict(float), defaultdict(float)
     for o in ours:
         if summit_only and o["dc"] != "summit":

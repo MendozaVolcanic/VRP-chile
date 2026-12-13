@@ -1,19 +1,19 @@
 # -*- coding: utf-8 -*-
-"""S162 V750-B, adenda 2: diagnóstico de la regla de posición del record (radiante, cercano y pico). NO DECIDE V750-B.
+"""S162 V750-B, adenda 2: diagnóstico de la regla de posición del record (radiante, cercano y máximo). NO DECIDE V750-B.
 
 POR QUÉ. Decisión de Nicolás del 2026-10-27 (programa §7): no fijar la regla todavía y medirla como brazo (radiante,
-cercano y pico) en los A/B de cada sensor contra lo que publica MIROVA. En VIIRS 750 la regla decide en una sola escena: un píxel
+cercano y máximo) en los A/B de cada sensor contra lo que publica MIROVA. En VIIRS 750 la regla decide en una sola escena: un píxel
 débil cerca del cráter y una fuente más radiante lejos (otro foco, borde de nube, incendio). El analizador sellado
 ubica el record en el centroide del cúmulo 8-conexo del alertado más radiante; si ese cúmulo cae fuera del radio
 interior, el record es `far` y el tablero calla. Con «cercano» el mismo record queda `summit` y el tablero publica la
-suma de todos los alertados, que en esa escena viene sobre todo de la fuente lejana. Con «pico» manda el píxel más
+suma de todos los alertados, que en esa escena viene sobre todo de la fuente lejana. Con «máximo» manda el píxel más
 radiante solo, sin promediar su cúmulo.
 
 Qué hace, sobre los MISMOS resultados del run y la MISMA detección de cada caja (sólo cambia el punto desde donde se
 mide la distancia del record; el VRP, el cúmulo y todo lo demás quedan como los arma el analizador sellado):
   radiante  record_cumulo del analizador sellado, sin tocar (centroide del cúmulo del alertado más radiante);
   cercano   el alertado más cercano al cráter;
-  pico      el alertado de mayor M13 (el mismo que siembra el cúmulo, con el mismo desempate de max()).
+  máximo      el alertado de mayor M13 (el mismo que siembra el cúmulo, con el mismo desempate de max()).
 Publica = el predicado del tablero, con node (A97). Métricas y prueba de signos: las del analizador sellado (§5),
 extraídas con ast de su main() y ejecutadas sin copiar a mano; el analizador se identifica por sha256 (fin de línea
 normalizado a LF, porque git en Windows lo convierte).

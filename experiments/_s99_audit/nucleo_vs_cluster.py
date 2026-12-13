@@ -1,7 +1,7 @@
 """S99 — Núcleo F5' vs Cluster: ¿cuál se asemeja MÁS a MIROVA? POR SENSOR.
 
 Pregunta: entre la magnitud "Cluster" (primary_cluster.vrp_mw crudo)
-y el "Núcleo F5'" (recorte al pico de energía, frontend/index.html
+y el "Núcleo F5'" (recorte al máximo de energía, frontend/index.html
 f5CoreMagnitude), ¿cuál se parece más a lo que MIROVA publica, y tiene sentido
 mantener las dos? Respuesta POR SENSOR (MODIS / VIIRS375 / VIIRS750).
 
@@ -17,8 +17,8 @@ Núcleo: replica EXACTO mirovaEqVrpCore + f5CoreMagnitude de frontend/index.html
   - base = mirovaEqVrp(r, innerKm): si dist_class != summit → 0; si
     centroid_dist_km > innerKm → 0; si no, pc.vrp_mw (cap 50000).
   - f5CoreMagnitude: candidatos = anomaly_pixels con lat/lon dentro de innerKm
-    del centroide del cluster; pico = píxel de MÁXIMA vrp_mw; suma = pico +
-    píxeles a <=0.75 km del pico + píxeles con bt_k>=295. Si no hay candidatos
+    del centroide del cluster; máximo = píxel de MÁXIMA vrp_mw; suma = máximo +
+    píxeles a <=0.75 km del máximo + píxeles con bt_k>=295. Si no hay candidatos
     → None → fallback a base.
   - Guard S96: si core==None o core<=0 con base>0 → usar base (nunca borra).
   - cap final: core>50000 → 0.

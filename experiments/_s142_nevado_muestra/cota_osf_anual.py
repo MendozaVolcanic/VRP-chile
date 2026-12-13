@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 """S142: cota superior, SÓLO con el OSF, de la muestra nevada por año (VIIRS 375 m, noche).
 
-POR QUÉ. La muestra exige nuestro pico persistido, y antes de 2025-02-15 no hay records nuestros.
+POR QUÉ. La muestra exige nuestro máximo persistido, y antes de 2025-02-15 no hay records nuestros.
 Para decidir si vale un backfill hay que saber, antes de gastarlo, qué años podrían dar >= 3
-volcanes nevados. Esta cota reemplaza "foco OSF a <= 0,75 km de NUESTRO pico" (H1) por "foco OSF a
-<= 0,75 km del CRÁTER": no es el criterio, es un techo optimista (nuestro pico puede caer lejos, como
+volcanes nevados. Esta cota reemplaza "foco OSF a <= 0,75 km de NUESTRO máximo" (H1) por "foco OSF a
+<= 0,75 km del CRÁTER": no es el criterio, es un techo optimista (nuestro máximo puede caer lejos, como
 en Nevados de Chillán 2025, y la clase candidato/control depende de pub_n, que aquí no existe).
 
 Mismo filtro de filas que scripts/descomponer_magnitud_osf.py (class 1, VRP > 0, Dayflag 0, 375 m)
@@ -54,7 +54,7 @@ def main():
         por_anio[str(y)] = {"npix_ge_3": dict(sorted(total[y].items())),
                             "foco_le_0_75_km_crater": dict(sorted(cerca[y].items())),
                             "volcanes_con_ge_3_cerca": vols_ge3, "n_volcanes_con_ge_3_cerca": len(vols_ge3)}
-    out = {"radio_km": RADIO, "nota": "techo optimista: cráter en vez de nuestro pico; sin clase candidato/control",
+    out = {"radio_km": RADIO, "nota": "techo optimista: cráter en vez de nuestro máximo; sin clase candidato/control",
            "por_anio": por_anio}
     (HERE / "cota_osf_anual.json").write_text(json.dumps(out, indent=1, ensure_ascii=False), encoding="utf-8")
     for y, b in por_anio.items():

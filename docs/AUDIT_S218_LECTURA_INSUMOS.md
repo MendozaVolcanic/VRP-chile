@@ -51,7 +51,7 @@ por verificador los de gravedad 3 o más y los defectos de instrumento (corte fi
 | F2-201 | I04 saturada entra como medición (línea base roja) | CONFIRMADO; arreglado por #1279 (v1.238) | 4 |
 | F2-204 | el techo 4,65933 no es cota inferior; la cita de NASA era de la banda día-noche | CONFIRMADO | 3; texto corregido en #1282 |
 | F2-202 | saturación escondida por la agregación a bordo (V375 = 0,39 × V750 en 26 pasadas nocturnas de Chillán; MIROVA 0,38) | EN PARTE: mecanismo documentado en el ATBD de fuego, no demostrado en una pasada nuestra (pide L1A) | 2 |
-| F2-203 | picos espurios de I4 por la Anomalía del Atlántico Sur publicados como alertas | EN PARTE: documentado; el caso mirado era real y MIROVA lo publica | 2 |
+| F2-203 | máximos espurios de I4 por la Anomalía del Atlántico Sur publicados como alertas | EN PARTE: documentado; el caso mirado era real y MIROVA lo publica | 2 |
 | F2-205 | `sombra_34` sin el techo | CONFIRMADO; decisión escrita, pero su comentario cita A118 al revés | 2 |
 | F2-206, F2-207 | guardia K 375: la saturada pasa a NaN (6,57 MW); radiancia reconstruida con Planck en 3,74 µm, 4 a 13 % baja | CONFIRMADO | 2 |
 | F1-304 | guardia K MODIS: interpolación de la grilla de 5 km con desfase de 2 píxeles, 1,77 km de mediana (0,03 km bien interpolada) | CONFIRMADO; 13 de 73 positivas de la guardia a 2,2 km o menos del radio inner: si cambia su clase es SIN DATO | 2 |
@@ -80,7 +80,7 @@ falta `scale_factor` (F2-214, F3-258). Lista completa: `hallazgos.csv` de cada f
    contra 113,55 MW). Una estimación física con M13, que no satura, da 27,6 a 53,5 MW por vista. Recomendación: seguir
    con el techo en producción (A115: la vara de `mirova_equivalent` es MIROVA) y llevar la estimación con M13 al perfil
    experimental.
-2. **Picos de la Anomalía del Atlántico Sur (F2-203).** MIROVA los publica igual. Recomendación: no filtrarlos en
+2. **Máximos de la Anomalía del Atlántico Sur (F2-203).** MIROVA los publica igual. Recomendación: no filtrarlos en
    producción; medir en `experimental` un filtro con M13 de la misma pasada.
 3. **Los 44 records MODIS que quedaron NRT (F5-451).** MIROVA lee los NRT de LANCE: pasar a Standard puede alejarnos
    de su cifra. Recomendación: medir primero contra MIROVA cuál calza mejor (pareo de esos 44 y de una semana con los

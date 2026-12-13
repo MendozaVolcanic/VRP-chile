@@ -142,8 +142,8 @@ def test_en_escena_HOMOGENEA_la_prosa_impone_el_piso():
     # Se barre la intensidad del candidato en vez de calibrar un valor a mano: lo que hay que
     # probar es que EXISTE la franja donde la formula deja pasar y la prosa corta, no un numero.
     hallada = None
-    for pico in (-0.9699, -0.9695, -0.969, -0.968, -0.9675, -0.967, -0.966, -0.965):
-        d = _escena_lisa(pico_nti=pico, seed=11)
+    for maximo in (-0.9699, -0.9695, -0.969, -0.968, -0.9675, -0.967, -0.966, -0.965):
+        d = _escena_lisa(pico_nti=maximo, seed=11)
         n_formula, diag = _correr(d, prosa=False)
         n_prosa, _ = _correr(d, prosa=True)
         umbral_estadistico = diag["mu_dnti"] + 5 * diag["sd_dnti"]
@@ -152,7 +152,7 @@ def test_en_escena_HOMOGENEA_la_prosa_impone_el_piso():
             f"del piso 0.003, y quedo en {umbral_estadistico}")
         assert n_prosa <= n_formula, "la prosa nunca puede ser mas permisiva"
         if n_formula >= 1 and n_prosa == 0:
-            hallada = (pico, n_formula, n_prosa)
+            hallada = (maximo, n_formula, n_prosa)
             break
     assert hallada is not None, (
         "en escena homogenea debe existir un candidato que la formula deje pasar (porque el "

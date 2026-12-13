@@ -181,7 +181,7 @@ def main():
           "y veredicto NO ADOPTAR, y eso **no cambia**: el criterio se fijó antes de ver los datos y un brazo no se adopta por una lectura hecha después. "
           "Lo que sigue sirve para decidir qué brazos vale la pena llevar a un A/B nuevo, con ventana nueva.\n")
         A("### El fenómeno y por qué releer\n")
-        A("Los dos experimentos tocaron la misma pieza: `keep_peak`, la regla que conserva el píxel pico del Test 1 cuando el filtro contextual no deja nada. "
+        A("Los dos experimentos tocaron la misma pieza: `keep_peak`, la regla que conserva el píxel más caliente del Test 1 cuando el filtro contextual no deja nada. "
           "Físicamente ese píxel es muchas veces relieve tibio a 2 o 3 km del cráter, no la fuente. Los dos veredictos cayeron por criterios que no están en las unidades del operador: "
           "S135 por una mediana agregada de magnitud que empeoraba 0,016, y S143 por 5 noches «perdidas» según una cota escalar de radios que después se mostró incapaz de identificar el objeto (A107). "
           "La pregunta del operador es otra: esa noche, ¿se publicó o no?, y en las pasadas donde MIROVA miró y no vio nada, ¿publicamos o no?\n")
@@ -234,7 +234,7 @@ def main():
         A(f"- **S143 `literal` y `lit_sp_suelto`** (idénticos en esta lectura): perdieron por 5 noches según la cota escalar. En unidades del operador **no pierden ninguna noche en ningún volcán**, "
           f"ni por (a) ni por (b) ({lit['TODOS']['noches_pub_b_brazo']} de {lit['TODOS']['noches_pub_b_control']}), y bajan la publicación en negativos limpios de {pct(lit['TODOS']['neg_tasa_control'])} a {pct(lit['TODOS']['neg_tasa_brazo'])}. "
           f"Ganan en {sum(1 for v, d in lit.items() if v != 'TODOS' and d['muestra_suficiente'] and d['lectura'] == 'GANA')} de los {sum(1 for v, d in lit.items() if v != 'TODOS' and d['muestra_suficiente'])} volcanes con muestra suficiente, contra {p2['S143']['nulo_reparto_al_azar']['_s142_ab_literal']['gana_bajo_nulo_p97.5']} que daría el azar. Es el caso «perdió en el agregado, gana en todos los volcanes». Dos salvedades que no son menores: publicar la misma pasada no prueba que sea el mismo objeto "
-          f"(el verificador de S143 mostró que en esas 5 noches el píxel pico es el mismo y cambia qué píxel define el cúmulo); y en Nevados de Chillán el brazo publica {lit['NevadosDeChillan']['neg_solo_brazo']} negativos limpios que el control no, que es el riesgo de relieve tibio. "
+          f"(el verificador de S143 mostró que en esas 5 noches el píxel más caliente es el mismo y cambia qué píxel define el cúmulo); y en Nevados de Chillán el brazo publica {lit['NevadosDeChillan']['neg_solo_brazo']} negativos limpios que el control no, que es el riesgo de relieve tibio. "
           f"La magnitud se acerca a 1 en el total ({num(lit['TODOS']['mag_mediana_control'], 3)} a {num(lit['TODOS']['mag_mediana_brazo'], 3)}) pero se pasa de largo en Tupungatito ({num(lit['Tupungatito']['mag_mediana_control'], 3)} a {num(lit['Tupungatito']['mag_mediana_brazo'], 3)}) y empeora en Chaitén ({num(lit['Chaiten']['mag_mediana_control'], 3)} a {num(lit['Chaiten']['mag_mediana_brazo'], 3)}).")
         A(f"- **S143 `lit_keep_peak`**: empata en todos los volcanes ({pct(kp['neg_tasa_brazo'])} contra {pct(kp['neg_tasa_control'])}, p {num(kp['p_signos'], 3)}). Confirma que todo el descenso de publicación sale de apagar `keep_peak`, no de D22 ni de D25.")
         def pierden(pv):

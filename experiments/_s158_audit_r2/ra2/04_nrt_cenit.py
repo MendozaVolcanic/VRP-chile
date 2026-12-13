@@ -11,7 +11,7 @@ Se separan igual por fecha como control de que no hay quiebre.
 Pareo: volcan + familia de sensor + |dt| <= 10 min contra cualquier plataforma de la familia (la tabla no trae la
 plataforma). 'VIIRS' = 750 m y 'VIIRS375' = 375 m segun pipeline/mirova_csv_loader.py:70-81.
 Pregunta 1: si la razon cayera con el cenit lo veria el Spearman por estrato y la mediana por tramo.
-Pregunta 2: si el pareo fallara, el histograma de dt no tendria pico en 0 y n seria 0.
+Pregunta 2: si el pareo fallara, el histograma de dt no tendria maximo en 0 y n seria 0.
 Control positivo: la propia dependencia con el cenit de f_n medida en 02 contra el OSF; aqui se reporta ademas la
 razon en z < 30 contra z >= 50 con sus n.
 """

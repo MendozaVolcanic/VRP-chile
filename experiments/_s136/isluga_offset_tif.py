@@ -116,7 +116,7 @@ def main():
     print()
     print("LIMITES, para que nadie lea de mas:")
     print(" - el realce mediano es bajo: el campo de MIROVA en Isluga es casi plano, coherente")
-    print("   con un volcan de regimen Muy Bajo. El pico de un campo plano es ruido (A84/S106),")
+    print("   con un volcan de regimen Muy Bajo. El maximo de un campo plano es ruido (A84/S106),")
     print("   asi que la DIRECCION es interpretable y la MAGNITUD no.")
     print(" - si el p75 de la separacion toca el inner_radius, parte de los maximos estan")
     print("   pegados al borde de la ventana de busqueda: artefacto del recorte, no del volcan.")

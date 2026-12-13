@@ -210,7 +210,7 @@ cerrada, correcta). En nevados el fondo global baja 6-8 K (Villarrica 268,5 → 
 
 PASO 0 YA CORRIÓ (S135, experiments/_s135_probe_etapas/RESULTADOS_PASO0.md, verificado): 12 pasadas
 (9 cat-b Lastarria/Tupungatito/Isluga + 3 control Láscar con first pass vacío), con I05, sin nube.
-Veredicto pre-registrado INTERMEDIA (0 pérdidas con el pico en el cráter, n=2; 4/9 con el pico en el
+Veredicto pre-registrado INTERMEDIA (0 pérdidas con el máximo en el cráter, n=2; 4/9 con el máximo en el
 borde). El verificador limpio corrigió (gravedad 5) que off_pierde ignoraba el second pass, que corre
 antes del filtro y no depende de keep_peak: con D2 permisivo (hoy) el second pass rescata 3 de las 4
 (Lastarria 08-28 con el píxel idéntico, Tupungatito 08-21 con el cráter) y la cuarta (Isluga 08-19)

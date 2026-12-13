@@ -142,7 +142,7 @@ def analysis_1_yearly_profile(rows: list) -> dict:
 
 def print_yearly_table(prof: dict):
     print("== Tabla 1: VRP_max (MW, log10) por anio/volcan (OSF 25 anos) ==")
-    print("== Cada celda = orden de magnitud pico anual; '--' = sin refs ese anio ==")
+    print("== Cada celda = orden de magnitud máxima anual; '--' = sin refs ese anio ==")
     import math
     all_years = sorted({int(y) for vp in prof.values() for y in vp})
     years_str = " ".join(f"{y%100:>3d}" for y in all_years)

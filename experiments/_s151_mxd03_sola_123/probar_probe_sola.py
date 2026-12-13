@@ -132,11 +132,11 @@ def fallas_de(r):
         nm, em = _ne(T.VENT[0], T.VENT[1], *pk["pos"]["M"])
         nc, ec = _ne(T.VENT[0], T.VENT[1], *pk["pos"]["C"])
         if abs(nm - 6.0) > 0.15 or abs(em) > 0.15 or abs(nc - 4.0) > 0.15 or abs(ec) > 0.15:
-            fallas.append("POSICION: pico M (%.2f, %.2f) y C (%.2f, %.2f) km" % (nm, em, nc, ec))
+            fallas.append("POSICION: maximo M (%.2f, %.2f) y C (%.2f, %.2f) km" % (nm, em, nc, ec))
         for x in p["nulos"]:
             nr, er = _ne(T.VENT[0], T.VENT[1], *pk["pos"]["R%02d" % x["k"]])
             if math.hypot(nr - nc - x["dn_km"], er - ec - x["de_km"]) > 0.01:
-                fallas.append("POSICION: el pico del nulo %d no es C mas su vector" % x["k"])
+                fallas.append("POSICION: el maximo del nulo %d no es C mas su vector" % x["k"])
     a = r["aniso"]
     if abs(a["corrimiento_px"]["modulo"] - 1.0) > 0.02:
         fallas.append("ANISO: modulo real %.3f px (se esperaba 1)" % a["corrimiento_px"]["modulo"])

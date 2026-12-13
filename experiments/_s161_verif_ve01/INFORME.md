@@ -61,11 +61,11 @@
 | camino | resultado | evidencia |
 |---|---|---|
 | C1, miniatura de otra pasada | descartado: el panel tiene una miniatura por pasada, con rótulo 04:54:00 y ZEN 62°, igual a nuestro cenit de 62,41° | panel en `evidencia_mirova/`, `01_…salida.txt` |
-| C2, la correlación encaja por textura | descartado. Con espejos y rotación del mismo volcán (misma textura, geometría falsa), r máx 0,067 a 0,116 contra 0,711 del TIF correcto; para 05:18, 0,070 a 0,120 contra 0,857. Pico en (-1, 0); el segundo máximo está a 3 px en vertical (r 0,573), unos 1 km, muy lejos de los 9,4 km que importan | `06_…salida.txt` |
+| C2, la correlación encaja por textura | descartado. Con espejos y rotación del mismo volcán (misma textura, geometría falsa), r máx 0,067 a 0,116 contra 0,711 del TIF correcto; para 05:18, 0,070 a 0,120 contra 0,857. Máximo en (-1, 0); el segundo máximo está a 3 px en vertical (r 0,573), unos 1 km, muy lejos de los 9,4 km que importan | `06_…salida.txt` |
 | C3, protegida sólo OCR de Suomi NPP con distancia de otra pasada | **confirmado: es el camino que tumba la conclusión** (VE01-V01) | `04_…salida.txt`, `05b_…salida.txt` |
 | C4, nuestro record no es el que se cree | descartado: un solo record I-band de Suomi NPP a las 04:54, de 1 píxel, con `primary_cluster` igual al píxel (9,403 km, `geo_class` far); reprocesado el 2026-10-18 (K) | `01_…salida.txt` |
 | C5, el radio no es el que se cree | descartado en lo mecánico: `inner_radius_km` 7 en `volcanoes.yaml` y 7,0 en `frontend/index.html`; hace falta cambiar los dos cortes para publicar. Pero el radio coincide con la clase «>7km» del propio MIROVA, que es lo que vuelve irrelevante la pérdida | `03_…salida.txt` |
-| C6, escala de la miniatura | 1 px de miniatura son unos 0,34 km; el error de posición (pico ±1 a 3 px) es de 1 km o menos, contra 9,4 km | `06_…salida.txt` |
+| C6, escala de la miniatura | 1 px de miniatura son unos 0,34 km; el error de posición (máximo ±1 a 3 px) es de 1 km o menos, contra 9,4 km | `06_…salida.txt` |
 | C7, copia local atrasada | descartado: el worktree estaba en `origin/main` `3bbd18d2c` | `git log` |
 | C8, el script no corre | corre. Con la copia de datos de S160 y con los datos de `main` de hoy, y con las PNG bajadas de nuevo, la salida es idéntica (diff sin diferencias salvo fin de línea) | `rerun/03_salida_rerun_*.txt` |
 

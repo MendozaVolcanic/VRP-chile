@@ -115,7 +115,7 @@ def load_gt():
 def classify(rec, repo, vent, inner, dist_eff):
     # Devuelve UNA etiqueta primaria (mas el detalle) segun marco A23/A69/A54.
     # Discriminante de fondo: la distancia del CLUSTER (centroid) al vent es la
-    # ubicacion honesta (A73); fh_dist puede estar anclada al vent o al pico.
+    # ubicacion honesta (A73); fh_dist puede estar anclada al vent o al máximo.
     t_bg = rec.get('t_bg_k')
     nti_std = rec.get('diag_nti_std')
     n_dnti = rec.get('diag_n_dnti_ctx_path') or 0

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """S134 F3 - Tabla etapa x pasada: 3 Villarrica (d_pc 2-3 km, f5>0.05) + 3 Lascar (control).
 
-Para cada pasada: pico, centroide geometrico, centroide ponderado por vrp, centroide del record
+Para cada pasada: maximo, centroide geometrico, centroide ponderado por vrp, centroide del record
 (pc) y final_hotspot, con su d_crater (vent_lat/lon), mas los conteos por camino y la lista
 de pixeles persistidos. Read-only.
 """
@@ -44,7 +44,7 @@ for vol, fs in sel.items():
                            "d_vent": round(hav(p["lat"], p["lon"], vlat, vlon), 3), "dist_km_campo": p["dist_km"]} for p in px]}
         tabla.append(row)
         print("\n%s %s %s src=%s trig_t1=%s k_obs=%s nti_max=%s" % (vol, row["pasada_utc"], row["sensor"], row["source"], row["triggered_test1"], row["test1_k_observed"], row["nti_max"]))
-        print("  d_crater [km]: pico=%s  geo=%s  pond=%s  pc=%s  final=%s   | pc_n=%s pc_vrp=%s f5=%s vrp_mw=%s spm=%s" % (
+        print("  d_crater [km]: maximo=%s  geo=%s  pond=%s  pc=%s  final=%s   | pc_n=%s pc_vrp=%s f5=%s vrp_mw=%s spm=%s" % (
             row["d_peak"], row["d_geo"], row["d_w"], row["d_pc"], row["d_final"], row["pc_n"], row["pc_vrp"], row["f5"], row["vrp_mw"], row["single_pixel_mode"]))
         print("  caminos: n_test1=%s n_ap=%s n_fp=%s n_sp=%s n_bt=%s n_dnti=%s | t_bg=%s t_max=%s bt_peak=%s fracE<0.75=%s" % (
             row["n_test1"], row["n_ap"], row["n_fp"], row["n_sp"], row["n_bt"], row["n_dnti"], row["t_bg"], row["t_max"], row["bt_peak"], row["frac_E_075"]))

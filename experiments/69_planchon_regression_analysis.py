@@ -120,7 +120,7 @@ for _, row in df.iterrows():
           f"primary_cluster={(rec_on or {}).get('primary_cluster')}, "
           f"triggered_test1={(rec_on or {}).get('triggered_test1')}, "
           f"n_test1_pixels={(rec_on or {}).get('n_test1_pixels')}")
-    # Distribución de pixels OFF para ver si los pixels eran marginales o pico
+    # Distribución de pixels OFF para ver si los pixels eran marginales o máximo
     aps = (rec_off or {}).get('anomaly_pixels') or []
     if aps:
         vrps = sorted([p.get('vrp_mw',0) for p in aps], reverse=True)

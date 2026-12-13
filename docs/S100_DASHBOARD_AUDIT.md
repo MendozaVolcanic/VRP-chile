@@ -126,9 +126,9 @@ problema MODIS es MUCHO más grande que #1:
    - 06-02 07:15: 102 px, t_bg −16 °C, vrp 5 (cap D9) → no marcado.
    Ninguno es foco real: MODIS 1 km no resuelve el domo de Chaitén en calma (vlow);
    captura el contraste nube/nieve fría que el path D lee como anomalía. Efecto visible:
-   **pill "MODIS" engañoso en la tarjeta** + **picos de 50–206 MW en la serie de
+   **pill "MODIS" engañoso en la tarjeta** + **máximos de 50–206 MW en la serie de
    `diario.html`**. (El NIVEL de alerta NO se infla: la tarjeta usa la última detección
-   VIIRS, vlow 0.16 — pero el sensor MODIS y los picos del chart sí confunden.)
+   VIIRS, vlow 0.16 — pero el sensor MODIS y los máximos del chart sí confunden.)
 
 3. **Es sistémico en los 11**, no solo Chaitén: Villarrica (MODIS far 20–30 km, vrp
    60–185 MW), Llaima (far 13–20 km, hasta 250 MW), NdC (140–280 MW), PCC (campo

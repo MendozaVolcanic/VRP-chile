@@ -14,7 +14,7 @@ flags efectivos: {'ENABLE_TEST1_CONTEXTUAL_FILTER': True, 'ENABLE_TEST1_CONTEXTU
     Test1: triggered=True n_mask=49 (disco 112 px) | en cráter <0,5 km: 0 | <1 km: 0 | rango BT del cráter en la máscara: None
     píxel más cercano al vent: 0.177 km, BT 239.49 K (-27.32 K vs fondo global), en mask=False
     keep_peak: 2.678 km del vent (W), BT 263.86 K (-2.95 K vs fondo global), argmax del disco=True
-    (Test1 ∩ dNTI_ctx) sin pico: 0 px (dNTI_ctx total 0); salida del filtro: 1 px
+    (Test1 ∩ dNTI_ctx) sin máximo: 0 px (dNTI_ctx total 0); salida del filtro: 1 px
     second_pass[0]: active_in=0 newly=2 bajo compuerta 3 K=2
     perfil BT mediana por anillo (km→K): 0.25:239.5 0.50:238.0 0.75:239.8 1.00:238.9 1.25:239.9 1.50:240.2 1.75:245.1 2.00:242.5 2.25:245.8 2.50:243.8 2.75:249.5 3.00:247.0
 
@@ -43,7 +43,7 @@ flags efectivos: {'ENABLE_TEST1_CONTEXTUAL_FILTER': True, 'ENABLE_TEST1_CONTEXTU
     Test1: triggered=True n_mask=49 (disco 97 px) | en cráter <0,5 km: 1 | <1 km: 6 | rango BT del cráter en la máscara: 33
     píxel más cercano al vent: 0.041 km, BT 260.34 K (-1.95 K vs fondo global), en mask=False
     keep_peak: 2.966 km del vent (E), BT 268.54 K (6.25 K vs fondo global), argmax del disco=True
-    (Test1 ∩ dNTI_ctx) sin pico: 2 px (dNTI_ctx total 5); salida del filtro: 2 px
+    (Test1 ∩ dNTI_ctx) sin máximo: 2 px (dNTI_ctx total 5); salida del filtro: 2 px
     second_pass[0]: active_in=0 newly=0 bajo compuerta 3 K=0
     perfil BT mediana por anillo (km→K): 0.25:260.3 0.50:261.0 0.75:260.3 1.00:261.4 1.25:260.5 1.50:260.1 1.75:260.4 2.00:256.9 2.25:260.4 2.50:261.8 2.75:260.4 3.00:260.5
 
@@ -93,9 +93,9 @@ flags efectivos: {'ENABLE_TEST1_CONTEXTUAL_FILTER': True, 'ENABLE_TEST1_CONTEXTU
 CRITERIO PRE-REGISTRADO (probe_etapas_ci.md)
   H1 keep_peak: REFUTADA (el cráter no está en mask_contributing: el problema es anterior a keep_peak)  [nevado 1/3 · control 3/3]
   H2 second pass: CONFIRMADA (2/2 = 100% ≤ 3 K)
-    Villarrica 2026-07-01 05:00 [nevado] → crater_fuera_del_test1 (cráter en mask: 0, pico a 2.678 km, first pass 0)
-    Villarrica 2026-08-14 04:42 [nevado] → no_confirma (cráter en mask: 2, pico a None km, first pass 5)
-    Villarrica 2026-08-31 05:06 [nevado] → confirma (cráter en mask: 1, pico a 2.966 km, first pass 0)
-    Lascar 2026-06-17 05:42 [control] → keep_peak_no_aplica (cráter en mask: 6, pico a None km, first pass 2)
-    Lascar 2026-07-09 05:48 [control] → keep_peak_no_aplica (cráter en mask: 5, pico a None km, first pass 3)
-    Lascar 2026-07-10 05:30 [control] → keep_peak_no_aplica (cráter en mask: 4, pico a None km, first pass 2)
+    Villarrica 2026-07-01 05:00 [nevado] → crater_fuera_del_test1 (cráter en mask: 0, máximo a 2.678 km, first pass 0)
+    Villarrica 2026-08-14 04:42 [nevado] → no_confirma (cráter en mask: 2, máximo a None km, first pass 5)
+    Villarrica 2026-08-31 05:06 [nevado] → confirma (cráter en mask: 1, máximo a 2.966 km, first pass 0)
+    Lascar 2026-06-17 05:42 [control] → keep_peak_no_aplica (cráter en mask: 6, máximo a None km, first pass 2)
+    Lascar 2026-07-09 05:48 [control] → keep_peak_no_aplica (cráter en mask: 5, máximo a None km, first pass 3)
+    Lascar 2026-07-10 05:30 [control] → keep_peak_no_aplica (cráter en mask: 4, máximo a None km, first pass 2)

@@ -51,7 +51,7 @@ marca `Bowtie_Deleted` y `pipeline/process_viirs.py:83` la descarta.
 > **Nota del orquestador**: el informe de TIF de esta misma sesión
 > (`INFORME_TIF_QUE_VE_MIROVA.md`) midió que la imagen remuestreada de MIROVA y la nuestra
 > **coinciden en 0,17 K de mediana** en los píxeles del residual, y que su remuestreo conserva
-> picos de una sola celda. O sea que el remuestreo existe, pero **no es lo que apaga el residual**.
+> máximos de una sola celda. O sea que el remuestreo existe, pero **no es lo que apaga el residual**.
 
 ### H-3 (5). El ROI de umbrales permisivos de MIROVA es una caja de 5 × 5 km, y el paper dice para qué
 Coppola et al. 2023, **p. 3**, §2.1 (imagen): *"in the summit area (5 × 5 km) slightly lower

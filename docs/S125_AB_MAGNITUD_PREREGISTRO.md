@@ -1,3 +1,5 @@
+> **Nota S222 (2026-12-13):** este documento se editó en S222 sólo para cambiar vocabulario: una palabra retirada del proyecto se reemplazó por sinónimos («máximo», «píxel más caliente»), sin cambio de sentido. La historia de git (`git show bbed6f6ab:docs/S125_AB_MAGNITUD_PREREGISTRO.md`) conserva el texto original, que manda si difieren.
+
 # A/B de magnitud S125 — criterio PRE-REGISTRADO
 
 > Escrito **antes** de crear los perfiles y **antes** de mirar ningún resultado.
@@ -16,7 +18,7 @@ aritméticamente— y que el sub-reporte viene de **dos reducciones aplicadas ag
 abajo de la Eq. 8**, sobre la suma final del cluster:
 
 - **R1** `cluster_focal_vrp_mw` — suma sólo los píxeles contextualmente anómalos;
-  si ninguno lo es, colapsa al píxel pico. **60,9 % de los records focales
+  si ninguno lo es, colapsa al píxel más caliente. **60,9 % de los records focales
   degradados a 1 píxel.**
 - **R2** `apply_single_pixel_mode` — si `vrp < 5 MW` y `n_pixels <= 3`, reemplaza
   la suma por el **máximo**. **15 % de los records con efecto real.**

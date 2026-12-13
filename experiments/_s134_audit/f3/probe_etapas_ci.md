@@ -8,7 +8,7 @@ F3 (`F3_HALLAZGOS.md`) fijó el mecanismo con los píxeles persistidos: el Test 
 el filtro `keep_peak` (`process_viirs.py:1775-1786`) deja sólo `argmax(BT)`, y ese píxel del borde
 del disco de 3 km es el cúmulo publicado. Lo que **no** queda escrito en ningún JSON es el footprint
 del Test 1 ANTES del filtro. Sin él no se puede cuantificar cuántos píxeles del cráter había y con qué
-exceso, ni qué habría quedado con `(Test1 ∩ dNTI_ctx)` sin el pico. El probe captura eso, read-only.
+exceso, ni qué habría quedado con `(Test1 ∩ dNTI_ctx)` sin el máximo. El probe captura eso, read-only.
 
 ## Qué parchear (monkeypatch en el namespace de `pipeline.process_viirs`, NO en los módulos origen)
 `process_viirs.py` importa por nombre (`from .test1_integrated import compute_test1_mir …` l. 208;
@@ -31,7 +31,7 @@ apply_contextual_test1_filter`). Parchear `pipeline.detection_context.first_pass
 Derivar por granule, con `vent_lat/lon` de `volcanoes.yaml`:
 1. Píxeles de `mask_contributing` a <0,5 km del cráter: n, exceso, BT. ¿Está el cráter en el Test 1?
 2. Píxel `keep_peak`: distancia, BT, ¿es el más caliente del disco o sólo de la máscara?
-3. `(Test1 ∩ dNTI_ctx)` sin pico: n y posición.
+3. `(Test1 ∩ dNTI_ctx)` sin máximo: n y posición.
 4. Perfil `BT mediana vs distancia al cráter` en anillos de 0,25 km hasta 3 km, por octante (A70):
    distingue «borde = cota baja en todas direcciones» de «valle de un lado».
 5. Para H2: lista de `newly_active` con `n_first_pass==0` y su `bt - t_bg`.
@@ -40,8 +40,8 @@ Derivar por granule, con `vent_lat/lon` de `volcanoes.yaml`:
 ## Pasadas (las 6 de `tabla_6_pasadas.json`)
 | volcán | pasada UTC | sensor | esperado |
 |---|---|---|---|
-| Villarrica | 2026-07-01 05:00 | VIIRS_NOAA20 | pico 263,9 K < t_bg 270,1 a 2,68 km |
-| Villarrica | 2026-08-14 04:42 | VIIRS_NOAA20 | pico a 2,86 km |
+| Villarrica | 2026-07-01 05:00 | VIIRS_NOAA20 | máximo 263,9 K < t_bg 270,1 a 2,68 km |
+| Villarrica | 2026-08-14 04:42 | VIIRS_NOAA20 | máximo a 2,86 km |
 | Villarrica | 2026-08-31 05:06 | VIIRS_NOAA21 | 2 px (uno dNTI) a 2,58/2,97 km |
 | Láscar | 2026-06-17 05:42 | VIIRS_SNPP | control: cráter 288,9 K, cúmulo a 0,09 km |
 | Láscar | 2026-07-09 05:48 | VIIRS_NOAA20 | control |

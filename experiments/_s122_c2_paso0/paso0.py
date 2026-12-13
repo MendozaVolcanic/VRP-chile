@@ -1,13 +1,13 @@
 # C2 Paso 0 (S122, read-only) — ¿el blob path-D MODIS tiene núcleo separable?
 #
 # Pregunta física: la magnitud inflada del path-D contextual (PCC 117 MW, etc.) ¿viene
-# de 1-2 píxeles pico (foco real sub-píxel → un peak-of-kernel lo aislaría → C2 viable)
+# de 1-2 píxeles más calientes (foco real sub-píxel → un peak-of-kernel lo aislaría → C2 viable)
 # o de un campo plano de muchos píxeles tibios sin núcleo (→ D12 irreducible a 1 km,
 # A82/A83 → cerrar el frente)?
 #
 # Método: sobre cada record MODIS path-D-only con pc.vrp>5 en la ventana del A/B S121,
 # medir la concentración de radiancia (vrp_mw per-píxel) del blob y simular qué daría
-# un "peak-of-kernel" (conservar solo el píxel pico, y pico+8-vecinos). Contrastar
+# un "peak-of-kernel" (conservar solo el píxel más caliente, y máximo+8-vecinos). Contrastar
 # Láscar (la CURA, vol activo real) vs los nevados PCC/Tupun/NdC (el DESTAPE artefacto).
 #
 # Criterio pre-registrado (design 2026-07-17-c2-ctxpeak-modis-ab-design.md):
@@ -56,13 +56,13 @@ def haversine_km(a_lat, a_lon, b_lat, b_lon):
 
 
 def peak_kernel_vrp(pixels):
-    """Simula peak-of-kernel: VRP del píxel pico solo, y del pico+sus vecinos <=1.5km.
-    1.5 km ~ radio de un kernel 3x3 de MODIS 1km (el vecindario inmediato del pico)."""
+    """Simula peak-of-kernel: VRP del píxel más caliente solo, y del máximo+sus vecinos <=1.5km.
+    1.5 km ~ radio de un kernel 3x3 de MODIS 1km (el vecindario inmediato del máximo)."""
     if not pixels:
         return 0.0, 0.0, None
     pk = max(pixels, key=lambda p: p.get("vrp_mw") or 0)
     peak_v = pk.get("vrp_mw") or 0
-    # pico + 8-vecinos: píxeles a <=1.5 km del pico
+    # máximo + 8-vecinos: píxeles a <=1.5 km del máximo
     kern = [p for p in pixels
             if haversine_km(pk["lat"], pk["lon"], p["lat"], p["lon"]) <= 1.5]
     kern_v = sum(p.get("vrp_mw") or 0 for p in kern)
@@ -112,8 +112,8 @@ for vol in VOLS:
     kerns = [x["peak_kernel"] for x in rows]
     maxbts = [x["maxbt"] for x in rows]
     print(f"    pc.vrp_mw:      mediana {statistics.median(pcs):6.1f}  max {max(pcs):6.1f}")
-    print(f"    píxel PICO vrp: mediana {statistics.median(peaks):6.2f}  max {max(peaks):6.2f}  (lo que dejaría peak-only)")
-    print(f"    peak+kernel:    mediana {statistics.median(kerns):6.2f}  max {max(kerns):6.2f}  (pico+vecinos <=1.5km)")
+    print(f"    píxel MÁS CALIENTE vrp: mediana {statistics.median(peaks):6.2f}  max {max(peaks):6.2f}  (lo que dejaría peak-only)")
+    print(f"    peak+kernel:    mediana {statistics.median(kerns):6.2f}  max {max(kerns):6.2f}  (máximo+vecinos <=1.5km)")
     print(f"    frac top-1 px:  mediana {statistics.median(ft1s):6.1f}%  min {min(ft1s):.1f}%  max {max(ft1s):.1f}%")
     print(f"    max bt MIR (K): mediana {statistics.median(maxbts):6.1f}  max {max(maxbts):6.1f}")
     # ¿cuántos destapes caerían <5 MW con peak-only? ¿con peak+kernel?
@@ -122,15 +122,15 @@ for vol in VOLS:
     print(f"    peak-only <5MW: {n_peak_lt5}/{len(rows)}   peak+kernel <5MW: {n_kern_lt5}/{len(rows)}")
     print()
 
-# Veredicto de separabilidad: solapamiento de píxel-pico entre CURA y DESTAPE
+# Veredicto de separabilidad: solapamiento de píxel más caliente entre CURA y DESTAPE
 cure_peaks = [x["peak"] for v in CURE for x in summary[v]]
 dest_peaks = [x["peak"] for v in VOLS if v not in CURE for x in summary[v]]
 print("=" * 68)
-print("SEPARABILIDAD peak-of-kernel (píxel pico): ¿separa CURA de DESTAPE?")
+print("SEPARABILIDAD peak-of-kernel (píxel más caliente): ¿separa CURA de DESTAPE?")
 if cure_peaks and dest_peaks:
-    print(f"  Láscar (cura) píxel-pico:   min {min(cure_peaks):.2f}  mediana {statistics.median(cure_peaks):.2f}  max {max(cure_peaks):.2f}  MW")
-    print(f"  Nevados (destape) pico:     min {min(dest_peaks):.2f}  mediana {statistics.median(dest_peaks):.2f}  max {max(dest_peaks):.2f}  MW")
+    print(f"  Láscar (cura) píxel más caliente:   min {min(cure_peaks):.2f}  mediana {statistics.median(cure_peaks):.2f}  max {max(cure_peaks):.2f}  MW")
+    print(f"  Nevados (destape) máximo:     min {min(dest_peaks):.2f}  mediana {statistics.median(dest_peaks):.2f}  max {max(dest_peaks):.2f}  MW")
     overlap_lo = max(min(cure_peaks), min(dest_peaks))
     overlap_hi = min(max(cure_peaks), max(dest_peaks))
     print(f"  Rango de solapamiento: [{overlap_lo:.2f}, {overlap_hi:.2f}] MW")
-    print(f"  → si solapan fuerte, NO hay umbral de píxel-pico que separe (A83 en magnitud).")
+    print(f"  → si solapan fuerte, NO hay umbral de píxel más caliente que separe (A83 en magnitud).")

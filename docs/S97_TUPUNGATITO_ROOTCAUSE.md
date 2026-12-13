@@ -68,7 +68,7 @@ deberían cambiar) y que Tupungatito/PCC/PP re-anclan al cráter. Brainstorming 
 Donde el offset es chico (<1 km) clavamos el cráter; donde es grande (Tupun, PCC)
 detectamos ~5.5 km corrido, mientras MIROVA ve el calor en el cráter.
 KMZ = GroundOverlay (mismo recuadro que el TIF, centrado en el grid); no trae punto de
-hotspot. La ubicación real de MIROVA = el pico de radiancia DENTRO de la imagen = el cráter.
+hotspot. La ubicación real de MIROVA = el máximo de radiancia DENTRO de la imagen = el cráter.
 
 ## ⚠️ CORRECCIÓN CRÍTICA (la imagen propia de MIROVA): el TIF es el campo de fondo, NO la anomalía
 Al renderizar el PNG del KMZ (la imagen propia de MIROVA, georreferenciada) se ve que el

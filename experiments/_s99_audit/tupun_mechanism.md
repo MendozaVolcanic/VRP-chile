@@ -49,7 +49,7 @@ en VIIRS375 grande domina Test1.
 | **2026-05** | 133 | **45** | **1.82** |
 | 2026-06 | 5 | 3 | 0.10 |
 
-(MIROVA reporta ~0.2 MW estable → 1.82/0.2 ≈ ~9× mediano en mayo; picos individuales ~19×.)
+(MIROVA reporta ~0.2 MW estable → 1.82/0.2 ≈ ~9× mediano en mayo; máximos individuales ~19×.)
 
 ## 2. ESPACIAL (A61): ¿anillo/halo o foco compacto?
 
@@ -90,7 +90,7 @@ Records grandes (`pc.n_pixels≥20`, n=258): `t_bg_k` **min 261.1 / mediana 266.
 6 TIFs VIIRS375 recientes (Mayo 19–20) de `../mirova-tif-archive/data/tif/Tupungatito/`
 (rasterio 1.5.0 OK):
 
-- **~17,900 píxeles positivos** por TIF, sumando **>1000 "MW"** (hasta 4374). El **pico** del
+- **~17,900 píxeles positivos** por TIF, sumando **>1000 "MW"** (hasta 4374). El **máximo** del
   campo está a **13–35 km del cráter** (¡fuera del volcán!).
 - Esto confirma **A24**: el TIF "Last" es el **campo de radiancia de toda la grilla 51×51 km**
   (topografía/escena), **NO** el cluster seleccionado. La suma del TIF **no** es el VRP de MIROVA.

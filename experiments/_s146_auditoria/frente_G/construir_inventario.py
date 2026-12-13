@@ -131,7 +131,7 @@ fila("G-37","5 magnitud","Fondo de la MAGNITUD depende del camino y del volcan. 
      "MISSION l. 90 (conmuta por volcan), D25, seccion D8. El anillo intermedio tiene 0 menciones en el catalogo y que aplique solo a 3 volcanes no esta escrito fuera del codigo")
 fila("G-38","5 magnitud","V375, filtro contextual del Test 1 con keep_peak: de los pixeles del Test 1 solo cuentan los que tambien marca el camino D legacy (G-18), mas el mas caliente",
      "process_viirs.py:1839-1850; pipeline/test1_contextual_filter.py",["ENABLE_TEST1_CONTEXTUAL_FILTER","ENABLE_TEST1_CONTEXTUAL_KEEP_PEAK"],"VIIRS375","S99/S100 (5da0afdef)","A/B (Tupungatito 18,9x)","VIVO","",DECL,"D10, D19")
-fila("G-39","5 magnitud","MODIS y V750, magnitud 'nucleo focal': solo pixeles del cumulo que tambien marca el camino D legacy, mas el pico. En MODIS en los dos bloques; en V750 SOLO en el bloque del Test 1",
+fila("G-39","5 magnitud","MODIS y V750, magnitud 'nucleo focal': solo pixeles del cumulo que tambien marca el camino D legacy, mas el maximo. En MODIS en los dos bloques; en V750 SOLO en el bloque del Test 1",
      "process_modis.py:1155-1160,1405-1410; process_viirs_mod.py:1313-1318; pipeline/vrp_regimes.py:cluster_focal_vrp_mw",["ENABLE_FOCAL_CLUSTER_MAGNITUDE","ENABLE_FOCAL_CLUSTER_MAGNITUDE_VIIRS750","FOCAL_CLUSTER_KEEP_PEAK"],"MODIS, VIIRS750","S109 #418 (7b085e8c5), S112 #442","A/B","VIVO",
      "pc.focal_magnitude en 456/457 MODIS y 157/949 V750",DECL,"D11, D19. La asimetria MODIS/V750 no esta declarada")
 fila("G-40","5 magnitud","Tope de 5 MW cuando solo disparo lo contextual y t_bg < 270 K (al cumulo y a la suma de escena)",
@@ -154,7 +154,7 @@ fila("G-45","6 guardado","Tope de Villarrica: si el cumulo tiene mas de 12 pixel
      "apilamiento_f5_single_pixel.json: 13 records topados en el regimen; 8 se publican igual (los 7 de V750 y 1 de MODIS) porque el dashboard lee pc.vrp_mw y isSummitDetection deja pasar todo record con triggered_test1",NODECL,"0 menciones en el catalogo y en MISSION")
 fila("G-46","6 guardado","Tope de cordura 50.000 MW con discriminacion por BT > 500 K; piso de VRP por sensor",
      "pipeline/store.py:64-153,73-105",["MIN_VRP_MW_MODIS","MIN_VRP_MW_VIIRS375","MIN_VRP_MW_VIIRS750"],T,"S19 (1a661c29d); piso S12, quitado S130 #571","parche de basura / decision","SUSTRATO CERO en el regimen","0 records con marcas del tope o del piso",DECL,"catalogo (1 mencion), A130")
-fila("G-47","6 guardado","Nucleo F5': para V375 se persiste (y el dashboard publica) la suma del pixel pico mas los pixeles a <= 0,75 km o con BT >= 295 K, entre los persistidos a <= inner_km del centroide",
+fila("G-47","6 guardado","Nucleo F5': para V375 se persiste (y el dashboard publica) la suma del pixel mas caliente mas los pixeles a <= 0,75 km o con BT >= 295 K, entre los persistidos a <= inner_km del centroide",
      "pipeline/f5_core.py:34-104; pipeline/store.py:551-554; frontend index 1119-1186",[],"VIIRS375","S96 display (809baa624); S132 #582 al pipeline","medicion propia (F5_CALIBRATION_S95; 0,68 vs 0,58)","VIVO",
      "f5_core_vrp_mw en 846/954. Distinto de pc.vrp_mw en 159: MAYOR en 152 y menor en 7",NODECL,"0 menciones de F5 en el catalogo y en MISSION; vive en CLAUDE.md A10 y en docs/F5_CALIBRATION_S95.md")
 fila("G-48","6 guardado","geo_class (summit / extension / far) con catalogo de features: Lacolito PCC 4 km, Lazufre 5 km",

@@ -48,7 +48,7 @@ Un cuerpo magmático caliente (lava lake, domo activo, intrusión somera) irradi
 | 7 | `G1 AND P1 (sensor!=VIIRS750 AND n_same_3d>=1)` | 96.6% | 40.5% | 0.309 | 0.421 |
 | 8 | `G1 AND P2 (sensor!=VIIRS750 AND consec>=2)` | 91.0% | 46.7% | 0.309 | 0.433 |
 | 9 | `G1 AND P3 (sensor!=VIIRS750 AND NOT singleton)` | 98.1% | 39.1% | 0.309 | 0.419 |
-| 10 | `G1 AND (P1 OR vrp>=50 MW)  -- preserva picos magnitud` | 96.6% | 40.1% | 0.309 | 0.419 |
+| 10 | `G1 AND (P1 OR vrp>=50 MW)  -- preserva maximos magnitud` | 96.6% | 40.1% | 0.309 | 0.419 |
 
 ## 4. Sanity check — Lascar 17/02 (evento eruptivo confirmado)
 

@@ -211,7 +211,7 @@ inflados MODIS (pc.vrp>5, 0% MIROVA) vs Láscar real (~250, calibrado 0.92×):
 | 2 | piso energía/píxel | REFUTADO (invertido) | real=0.21 MW/px < artefacto=0.69 MW/px |
 | 3 | compactez/dispersión cluster | REFUTADO (débil) | compact 0.43 vs 0.61, solapa; mejor punto mata 20% real |
 | 4 | co-validación V375 misma noche | REFUTADO | 99% de inflados co-validan (V375 detecta a diario) |
-| 5 | ΔT píxel pico vs bg | REFUTADO (invertido) | real=3.2K < artefacto=4.6K; cualquier umbral mata real 1º |
+| 5 | ΔT píxel más caliente vs bg | REFUTADO (invertido) | real=3.2K < artefacto=4.6K; cualquier umbral mata real 1º |
 | 6 | recurrencia espacial del centroide | REFUTADO | spread inflados 1.2-2.4 km ≈ real 1.93 km (cuantización 1 km) |
 
 **Síntesis (el hallazgo)**: a nivel de record, el blob tibio first-pass y la señal
@@ -270,7 +270,7 @@ suficiente fidelidad para justificar su ruido.
 0 diffs pareados, offN 1097→0, recall 1/1. **Los 5 vols pasan TODOS los criterios
 duros** (0 diffs de trig_t1 pareados en los 5; offN nevados → 0; controles intactos;
 Lastarria NW conservado). Brazo B descartado formalmente (Villarrica 884/Llaima 2263 m
-— el pico NTI cae en ruido/lago en noches débiles; discriminador Lastarria 46% NW
+— el máximo NTI cae en ruido/lago en noches débiles; discriminador Lastarria 46% NW
 insuficiente).
 
 ## 9. PROMOCIÓN S106 (aprobada por Nicolás)

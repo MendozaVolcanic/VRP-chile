@@ -75,7 +75,7 @@ hasta ahora: el listado de nombres de archivo de las carpetas, el commit del wor
 22. **ΔX cuenta records y no pasadas** (A94): el pre-registro puede definir la unidad como pasada
     (noche MODIS) y el evaluador contar records; o al revés.
 23. **El corte de 35° se lee de otro lado**: el ángulo cenital del sensor puede venir del record de
-    producción (K) y no del brazo MxD03, o ser el del píxel pico y no el de la pasada. Si el 35° se
+    producción (K) y no del brazo MxD03, o ser el del píxel más caliente y no el de la pasada. Si el 35° se
     aplica a una variable distinta de la sellada, los estratos se mezclan.
 24. **Direccionalidad de ΔX**: «ΔX −1» podría ser (MXD03 − K) o (K − MXD03). Si el signo está al
     revés, «−4 no positivo» pasa a +4 y cambia el §10.

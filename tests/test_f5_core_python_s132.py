@@ -56,7 +56,7 @@ def test_ningun_pixel_dentro_del_inner_no_recomputa():
 
 def test_suma_el_nucleo_y_descarta_el_halo_frio_lejano():
     r = _rec([
-        {"lat": -39.420, "lon": -71.930, "vrp_mw": 2.0, "bt_k": 300.0},   # pico
+        {"lat": -39.420, "lon": -71.930, "vrp_mw": 2.0, "bt_k": 300.0},   # máximo
         {"lat": -39.424, "lon": -71.930, "vrp_mw": 0.5, "bt_k": 280.0},   # ~0,44 km: entra
         {"lat": -39.460, "lon": -71.930, "vrp_mw": 0.3, "bt_k": 270.0},   # ~4,4 km, frío: fuera
     ])
@@ -64,7 +64,7 @@ def test_suma_el_nucleo_y_descarta_el_halo_frio_lejano():
 
 
 def test_el_pixel_tibio_lejano_entra_por_bt():
-    """La cola térmica real del cuerpo caliente se conserva aunque esté lejos del pico."""
+    """La cola térmica real del cuerpo caliente se conserva aunque esté lejos del máximo."""
     r = _rec([
         {"lat": -39.420, "lon": -71.930, "vrp_mw": 2.0, "bt_k": 300.0},
         {"lat": -39.460, "lon": -71.930, "vrp_mw": 0.3, "bt_k": F5_BT_EXT_K},
@@ -216,7 +216,7 @@ def test_store_persiste_f5_core_para_viirs_iband(tmp_path, monkeypatch):
     monkeypatch.setattr(store, "DATA_DIR", tmp_path)
     r = _record_viirs_iband()
     store.append_record("TestVolcano", r, inner_radius_km=5.0)
-    # Núcleo = píxel pico (2,0) + vecino a 0,44 km (0,5); el de 5,5 km y 265 K queda fuera.
+    # Núcleo = píxel más caliente (2,0) + vecino a 0,44 km (0,5); el de 5,5 km y 265 K queda fuera.
     assert r["f5_core_vrp_mw"] == pytest.approx(2.5)
 
 

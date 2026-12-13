@@ -112,44 +112,44 @@ def variantes_de(pc):
         return "no_ident", {k: None for k in todos}, None
     if vr == "AMBIGUO":
         return "ambiguo", {k: None for k in todos}, None
-    pico, suma = max(vr), sum(vr)
+    maximo, suma = max(vr), sum(vr)
     spm = pc.get("single_pixel_mode") is True
     capado = pc.get("d9_capped") is True
     focal = pc.get("focal_magnitude") is True
     degradado = pc.get("focal_degraded") is True
     if capado:
-        return "ident", todos, (pico, suma)
+        return "ident", todos, (maximo, suma)
     if not spm:
         pres = [pers]                      # el modo no actuo: lo persistido ES la entrada
     elif not focal:
         pres = [suma]
     elif degradado:
-        pres = [pico]
+        pres = [maximo]
     else:
-        pres = [pico, suma]                # foco sin decir que pixeles: los dos extremos
+        pres = [maximo, suma]                # foco sin decir que pixeles: los dos extremos
         if suma >= UMBRAL_ACTUAL:
-            pres = [pico]                  # el modo actuo, asi que la entrada era < 5: la suma no pudo ser
+            pres = [maximo]                  # el modo actuo, asi que la entrada era < 5: la suma no pudo ser
 
     def una(pre):
-        o = {"A": pico if pre < UMBRAL_ACTUAL else pre, "B_off": pre, "C": pico if pre < 1.0 else pre}
+        o = {"A": maximo if pre < UMBRAL_ACTUAL else pre, "B_off": pre, "C": maximo if pre < 1.0 else pre}
         o["B_sum"] = suma
-        o["D"] = pico if pico < 1.0 else suma
+        o["D"] = maximo if maximo < 1.0 else suma
         if focal and suma > UMBRAL_ACTUAL:  # el tope D9 pudo actuar sobre la suma y el record no lo dice
             o["B_sum"] = None
             if o["D"] == suma:
                 o["D"] = None
         for t in BARRIDO:
-            o["T%s" % t] = pico if pre < t else pre
+            o["T%s" % t] = maximo if pre < t else pre
         return {k: (None if v is None else round(v, 3)) for k, v in o.items()}
 
     vals = [una(p) for p in pres]
     if len(vals) == 1:
-        return "ident", vals[0], (pico, suma)
+        return "ident", vals[0], (maximo, suma)
     out = {}
     for k in vals[0]:
         a, b = vals[0][k], vals[1][k]
         out[k] = a if a == b else ("AMBIGUO", a, b)
-    return "ident", out, (pico, suma)
+    return "ident", out, (maximo, suma)
 
 
 # ------------------------------------------------------------------ records
@@ -346,7 +346,7 @@ def main(argv=None):
         }
         say("\n2. CONTROL de la reconstruccion (tolerancia %.4f MW, aprueba con >= %.0f %%)" % (
             TOL_CONTROL_MW, 100 * APROBACION_CONTROL))
-        say("  modo activo, 2-3 px, identificados: %d | reproduce pc.vrp_mw con el pico: %d (%.3f %%) -> %s" % (
+        say("  modo activo, 2-3 px, identificados: %d | reproduce pc.vrp_mw con el maximo: %d (%.3f %%) -> %s" % (
             len(ctl), len(ok_max), 100 * (frac or 0), "PASA" if res["control"]["PASA"] else "FALLA"))
         say("  control negativo, la SUMA reproduce pc.vrp_mw en: %d de %d (debe ser minoria)" % (len(ok_suma), len(ctl)))
         say("  sin modo, sin foco ni tope, identificados: %d | la suma reproduce: %d" % (len(no_spm), len(ok_nospm)))

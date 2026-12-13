@@ -46,7 +46,7 @@ enable_vrptir_aveni, path_d_atm_gate_tbg_min_k (None), path_d_requires_covalidat
   mask_contributing marca todo píxel del ROI sobre la mediana del fondo. Sobre el
   glaciar nevado de Tupungatito en invierno eso es el mosaico nieve/roca entero
   → VRP suma el halo → factor ~8-30× MIROVA"*. `spatial_core_filter` conserva solo
-  el foco compacto + guard anti-FN (siempre conserva el pico).
+  el foco compacto + guard anti-FN (siempre conserva el máximo).
 - **Problema real**: SÍ — es exactamente el 19× crónico Tupungatito de S98/S99
   (MEMORY.md: "= TAREA PRINCIPAL S99 §2"). Sigue presente en operacional.
 - **Implementado**: SÍ (helper `spatial_core_filter`, params `test1_core_r_km=0.75`,

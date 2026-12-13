@@ -223,7 +223,7 @@ def _fila(clave, lab="neg_limpio", prot=False, sensor="MODIS_TERRA", fecha="2026
             "vrp_ref": 1.3 if prot else None}
 
 
-def _medida(clave, pub=None, modulo=1.0, cprima=None, test1=None, pc=None, pico=None):
+def _medida(clave, pub=None, modulo=1.0, cprima=None, test1=None, pc=None, maximo=None):
     pub = dict({b: 0 for b in ES.BRAZOS}, **(pub or {}))
     t1 = test1 or {}
     pc = pc or {}
@@ -238,7 +238,7 @@ def _medida(clave, pub=None, modulo=1.0, cprima=None, test1=None, pc=None, pico=
     return {"clave": clave, "estado": "ok", "pub": pub, "cprima_igual": cprima, "brazos": brazos, "nulos": nulos,
             "corrimiento_px": {"linea": 0.0, "frame": modulo, "modulo": modulo},
             "desplazamiento": {"km": modulo, "linea": 1000, "frame": 600, "dn_km": 0.0, "de_km": modulo},
-            "pico": pico}
+            "pico": maximo}
 
 
 def _caso(filas, medidas, commit="abc123"):
@@ -574,7 +574,7 @@ def test_el_nulo_del_estadistico_se_cancela_y_una_asimetria_lo_rompe():
 def test_la_vara_entra_al_evaluador_completo():
     ok, tab = _vara_caso("M", n=12)
     filas = [_fila(x["clave"], lab="pos", sensor=x["sensor"], fecha=x["datetime_utc"]) for x in ok]
-    meds = [_medida(x["clave"], pico=x["pico"]) for x in ok]
+    meds = [_medida(x["clave"], maximo=x["pico"]) for x in ok]
     pob, sal = _caso(filas, meds)
     r = ES.evaluar(pob, sal, tabla_vara=tab)
     assert r["vara"]["principal"]["n"] == 12 and r["vara"]["principal"]["estado"].startswith("MXD03 MAS CERCA")

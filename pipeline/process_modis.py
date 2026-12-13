@@ -1369,7 +1369,7 @@ def calculate_vrp(hdf_path: Path, geo_path: Path,
                     for _k, (_i, _j) in enumerate(_c["pixel_indices"]):
                         _vrp_pp_eff[_i, _j] = _corona_pix[_k]
             # S109 §1, magnitud NÚCLEO FOCAL/CONTEXTUAL: recomputar pc.vrp_mw sumando
-            # SOLO los píxeles del cluster contextualmente anómalos (dnti_ctx ∪ {pico}).
+            # SOLO los píxeles del cluster contextualmente anómalos (dnti_ctx ∪ {máximo}).
             # Corta el campo difuso topográfico (A69/D11, ~10K sobre fondo frío) que
             # MIROVA ignora ("insensitive to diffuse heat") y conserva el foco discreto
             # (cráter activo / lava / incendio). Solo magnitud, posición y detección

@@ -28,7 +28,7 @@ reporta el **foco compacto** → se queda plano en ~0.2 MW todo el año.
   detecciones (ciego). Lo que crece es nº de noches, no la magnitud/detección.
 - **Nosotros inflamos** (`experiments/_s99_audit/`): cluster 2 px (marzo) → ~100 px
   (mayo) en disco/anillo 0.1-3.0 km (mediana 2.14 km), BT 250-274 K (glaciar frío).
-  Solo ~7.3% de los px caen <0.75 km del pico; ~90% es halo lejano.
+  Solo ~7.3% de los px caen <0.75 km del máximo; ~90% es halo lejano.
 - **No es código nuestro que cambió** (`git_forensics.md`): mismo binario procesó
   mar y abr; el código viejo S65 muestra el mismo crecimiento → es input estacional.
 - **Discriminante = ESPACIAL, no térmico**: gate por t_bg REFUTADO con datos (los
@@ -53,7 +53,7 @@ anomalías sub-píxel genuinas (lava lake Villarrica 0.05-0.21 MW).
 |---|---|---|---|
 | **Baseline** | actual, `ENABLE_TEST1_PIXEL_FILTER=False` | 0 | inflación 8-30× |
 | **Cand. A** | `ENABLE_TEST1_PIXEL_FILTER` (ya existe, `:1417-1431`): intersecta test1_hot con umbral dual-ROI BT 5σ/10σ (Coppola 2016a Tabla 1) | flip flag + perfiles ya existen | **FN Villarrica**: lava lake sub-píxel no supera 5σ por-píxel → VRP=0 |
-| **Cand. B** | NUEVO `ENABLE_TEST1_SPATIAL_CORE` (default OFF): suma solo píxeles a ≤ R_core del píxel de MÁXIMA energía; **siempre conserva el pico** (guard anti-FN); opcional `bt_k≥BT_EXT_K` para lava extendida real | implementar branch flag-gated + TDD | R_core arbitrario; sobre-corrige sanos; mitigado por peak-keep |
+| **Cand. B** | NUEVO `ENABLE_TEST1_SPATIAL_CORE` (default OFF): suma solo píxeles a ≤ R_core del píxel de MÁXIMA energía; **siempre conserva el máximo** (guard anti-FN); opcional `bt_k≥BT_EXT_K` para lava extendida real | implementar branch flag-gated + TDD | R_core arbitrario; sobre-corrige sanos; mitigado por peak-keep |
 
 Cand. B es el análogo en pipeline del Núcleo F5' display (`f5CoreMagnitude`,
 frontend/index.html), que ya está validado como físicamente correcto para este modo de

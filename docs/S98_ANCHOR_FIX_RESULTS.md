@@ -97,7 +97,7 @@ datos (snapshot MIROVA CONS+OCR + data mirova_equivalent):
   5682 m. En otoño-invierno austral cae nieve fresca → mosaico nieve/roca de alto
   contraste local. El path **dNTI contextual** (8 vecinos) no distingue lava de ese
   mosaico → marca decenas de píxeles. Como VRP = SUMA del cluster, se infla a ~4 MW.
-  MIROVA usa el pico/NTI, no la suma del campo → se queda en 0.2. Lascar no sufre
+  MIROVA usa el máximo/NTI, no la suma del campo → se queda en 0.2. Lascar no sufre
   esto (señal fuerte ~1-2 MW sobre desierto seco, sin manto de nieve).
 - **Por qué el fix del ancla NO lo tocó:** movió el cluster al cráter (correcto), pero
   el cluster del cráter en invierno igual incorpora el halo nival de 58 px → magnitud
@@ -105,7 +105,7 @@ datos (snapshot MIROVA CONS+OCR + data mirova_equivalent):
 - **Mitigación operacional ya existente:** el dashboard usa **Núcleo F5'** por defecto
   (#313, R_core 0.75 km), que recorta el halo → S95 lo calibró a ~2.5× (no 20×).
 - **Vías de fix (frente §2, con OK):** gate path dNTI ctx con t_bg muy frío (A23);
-  cap n_pixels del cluster en régimen Muy Bajo; usar pico NTI estilo MIROVA.
+  cap n_pixels del cluster en régimen Muy Bajo; usar máximo NTI estilo MIROVA.
 
 ## PROMOCIÓN A OPERACIONAL (S98, completada)
 - Fix de código mergeado a main (PR #318, commit 588cc8fc) → NRT ancla al cráter.

@@ -56,7 +56,7 @@ y el propio `mirova_center` está 0,37 km al SO. Tres caminos distintos apuntan 
 ## Lo que estos datos NO permiten decir
 
 - **La magnitud del offset no es medible acá.** El realce mediano del foco local es 1,58×, el
-  campo de MIROVA en Isluga es casi plano, coherente con un volcán de régimen Muy Bajo. El pico de
+  campo de MIROVA en Isluga es casi plano, coherente con un volcán de régimen Muy Bajo. El máximo de
   un campo plano es ruido, que es justo por lo que S106 descartó el `nti_peak` como ancla (A84).
 - El **p75 de la separación es 5,00 km, exactamente el borde de la ventana de búsqueda**: en
   varios casos el máximo local está pegado al recorte, así que ese número es artefacto del método,

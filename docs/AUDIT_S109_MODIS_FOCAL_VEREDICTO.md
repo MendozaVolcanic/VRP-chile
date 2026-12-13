@@ -11,7 +11,7 @@
 | **C2** inflados curados (pc.vrp>5 → ≤5) | 71% · mediana ON/base **0.42×** | 72% · 0.34× |
 | **C3** Láscar control (ratio ∈[0.85,1.15]) | **PASS 1.000** (n=254) | PASS 1.000 |
 | **C4** foco/incendio preservado (≥0.80) | **PASS 1.000** (n=864) | PASS 1.000 |
-| focal_degraded (solo-pico, sin foco contextual) | 1055 records | 1055 |
+| focal_degraded (solo-máximo, sin foco contextual) | 1055 records | 1055 |
 
 ## Veredicto: ctx ADOPTABLE (regla A66 pre-registrada)
 
@@ -20,7 +20,7 @@ los 2 difíciles (**PCC cirrus + Tupungatito glaciar** — los que rompieron el 
 Por la regla pre-registrada (adoptar el brazo que pase C1+C3+C4 y maximice C2), **ctx es adoptable**.
 ctx preferido sobre ctxpure (keep-peak = guard anti-FN; C2 prácticamente empatado 71 vs 72%).
 
-**Mecanismo confirmado**: 1055 records colapsaron al solo-pico = eran **campo difuso topográfico
+**Mecanismo confirmado**: 1055 records colapsaron al solo-máximo = eran **campo difuso topográfico
 puro** sin foco contextual (A69/D11). Los focos reales (Láscar y demás) quedaron en **1.000**
 (intactos). Es el **opuesto exacto del fondo-local refutado** (S108: footprint 4% / ring 20%,
 empeoraba; este cura 71% sin tocar lo real).
@@ -60,7 +60,7 @@ AL CRÁTER (Nuevo/Arrau, -36.865/-71.379) que el ancla flipearía a summit:
 frente abierto). El fix de magnitud de-infla pero NO frena la detección artefacto. Flipear el ancla
 agregaría ~141 detecciones de bajo nivel artefacto en NdC.
 
-**Implicación para el flip**: el fix de MAGNITUD (focal) es adoptable de por sí (de-infla los picos
+**Implicación para el flip**: el fix de MAGNITUD (focal) es adoptable de por sí (de-infla los máximos
 artefacto visibles en las vistas de tendencia). El flip del ANCLA queda bloqueado por la detección A69
 en NdC → su root fix es **D11 (detección MODIS NTI-contextual, A69-inmune)**, el frente siguiente. Tras
 D11, el ancla va limpio (cura Lascar D12 sin artefacto NdC). Decisión Nicolás (A45).

@@ -37,7 +37,7 @@ ANILLO_PASO_KM = 0.25
 H2_COMPUERTA_K = 3.0
 H2_FRACCION_MIN = 0.90
 NUBE_DELTA_K = 10.0        # disco 3 km más de 10 K bajo el fondo global → sospechar nube
-PASO0_PIERDE_MIN = 2       # pre-registro paso 0: ≥2 cat-b perdidas con OFF y pico en cráter → tensión real
+PASO0_PIERDE_MIN = 2       # pre-registro paso 0: ≥2 cat-b perdidas con OFF y máximo en cráter → tensión real
 
 
 def haversine_km(lat1, lon1, lat2, lon2):
@@ -197,7 +197,7 @@ def resumir_pasada(cap, vent_lat, vent_lon, ancla_lat, ancla_lon, t_bg_global):
         info["argmax_del_disco"] = argmax_disco
         info["octante"] = str(octante(rumbo[r, c]))
         res["keep_peak"] = info
-        # --- 3. (Test1 ∩ dNTI_ctx) sin el pico ---
+        # --- 3. (Test1 ∩ dNTI_ctx) sin el máximo ---
         m_in = np.asarray(cf["mask_in"], dtype=bool)
         dn = cf.get("dnti_ctx")
         inter = (m_in & np.asarray(dn, dtype=bool)) if dn is not None else np.zeros_like(m_in)
@@ -306,7 +306,7 @@ def evaluar_criterio(pasadas):
         else:  # control
             if kp is None:
                 fila["h1"] = "keep_peak_no_aplica"
-                h1_ok_control.append(fila)   # «si aplica»: sin pico no hay contraejemplo
+                h1_ok_control.append(fila)   # «si aplica»: sin máximo no hay contraejemplo
             elif d_pico < CRATER_KM:
                 fila["h1"] = "control_ok"
                 h1_ok_control.append(fila)
@@ -369,7 +369,7 @@ def evaluar_paso0(pasadas):
 
     Para cada pasada cat-b (Lastarria/Tupungatito/Isluga con alerta MIROVA en la misma
     pasada) y cada control_fp0 (Láscar, first pass vacío, con alerta):
-      off_pierde = (Test1 ∩ dNTI_ctx) sin pico == 0 px  Y  first pass == 0
+      off_pierde = (Test1 ∩ dNTI_ctx) sin máximo == 0 px  Y  first pass == 0
                    (con keep_peak OFF no queda ningún píxel del Test 1 y no hay otro path:
                     la pasada MIROVA-confirmada desaparece del dashboard).
       pico_en_crater = keep_peak a < 0,5 km del vent.
@@ -379,7 +379,7 @@ def evaluar_paso0(pasadas):
                        → el A/B debe medir FN sobre cat-b; keep_peak no se apaga a ciegas.
       TENSIÓN APARENTE si ninguna cat-b (sin nube) se pierde con OFF
                        → apagar keep_peak no destruye señal MIROVA-confirmada en estas pasadas.
-      INTERMEDIA       en cualquier otro caso (se pierden pasadas cuyo pico NO está en el
+      INTERMEDIA       en cualquier otro caso (se pierden pasadas cuyo máximo NO está en el
                        cráter: el A/B debe decidir con la distancia de MIROVA como referencia).
     """
     det = []
@@ -420,12 +420,12 @@ def evaluar_paso0(pasadas):
     n_catb = sum(1 for d in det if d["clase"] == "cat_b" and d.get("estado") == "evaluada"
                  and not d.get("nube_sospechada"))
     if reales >= PASO0_PIERDE_MIN:
-        v = (f"TENSIÓN REAL: {reales}/{n_catb} cat-b (sin nube) se pierden con keep_peak OFF y su pico "
+        v = (f"TENSIÓN REAL: {reales}/{n_catb} cat-b (sin nube) se pierden con keep_peak OFF y su máximo "
              f"está en el cráter → el A/B debe medir FN sobre cat-b")
     elif reales == 0 and perdidas_borde == 0:
         v = f"TENSIÓN APARENTE: 0/{n_catb} cat-b (sin nube) se pierden con keep_peak OFF"
     else:
-        v = (f"INTERMEDIA: {reales} perdidas con pico en cráter + {perdidas_borde} perdidas con pico "
+        v = (f"INTERMEDIA: {reales} perdidas con máximo en cráter + {perdidas_borde} perdidas con máximo "
              f"fuera del cráter, de {n_catb} cat-b sin nube")
     return {"veredicto": v, "reales": reales, "perdidas_borde": perdidas_borde,
             "n_catb_evaluadas_sin_nube": n_catb, "detalle": det}

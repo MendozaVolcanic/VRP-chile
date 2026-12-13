@@ -317,7 +317,7 @@ CONTROL n_pixels==1 (el modo no cambia nada): n=742  mediana f5/pc = 1.0
 **82 records y mediana 1,748, exactos.** El control cierra la lectura: donde el modo no puede cambiar
 nada la razón es exactamente 1,000 sobre 742 records, así que el 1,748 no es un sesgo del cálculo sino
 el efecto del modo. El fenómeno es el que describe: el modo de un píxel baja la magnitud al píxel más
-caliente para no inflar el régimen sub-MW, y el núcleo F5' vuelve a sumar el entorno del pico, de
+caliente para no inflar el régimen sub-MW, y el núcleo F5' vuelve a sumar el entorno del máximo, de
 modo que una corrección deshace a la otra y ninguna de las dos ve a la otra. Ninguno de los 82 va en
 el sentido contrario (0 casos bajo 0,95). **CONFIRMADO, gravedad 3.**
 

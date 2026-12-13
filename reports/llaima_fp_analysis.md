@@ -84,7 +84,7 @@ una caldera nevada heterogénea: σ_bg local infla y dispara falsas anomalías.
 
 Los meses con mayor cobertura de nieve estacional (Sep–Nov) tienen FP rate
 >80%. Verano chileno (Dic–Feb) baja a 30–40%. Físicamente: nieve fresca con
-microrelieve heterogéneo → σ_bg local irregular → más falsos picos sobre el
+microrelieve heterogéneo → σ_bg local irregular → más falsos máximos sobre el
 test contextual.
 
 ## Conclusión operacional

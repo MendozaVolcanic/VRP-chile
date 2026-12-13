@@ -1,14 +1,14 @@
 # VRP-Chile — profile: _s99_test1_ctxpeak (S99 A/B — Candidato C+keep-peak híbrido)
 #
 # Híbrido: filtro contextual (flagging fiel MIROVA, corta el halo) + conservar SIEMPRE
-# el píxel pico (cráter). El contextual puro (Cand C) dio el mejor ratio (1.22×) pero
+# el píxel más caliente (cráter). El contextual puro (Cand C) dio el mejor ratio (1.22×) pero
 # 31 FN en Tupungatito por borrar el cráter embebido; el keep-peak lo rescata. Busca
 # lo mejor de los dos: ratio bueno + recall garantizado.
 # Diseño: docs/S99_TEST1_AB_RESULTS.md.
 extends: mirova_equivalent
 profile: _s99_test1_ctxpeak
 description: >
-  Candidato C+keep-peak A/B S99: contextual filter + conservar el pico (anti-FN).
+  Candidato C+keep-peak A/B S99: contextual filter + conservar el máximo (anti-FN).
 paths:
   # S193: perfil histórico, medido con producción sólo de noche. Producción abre el día de MODIS desde el
   # 2026-11-21 (A/B #813); este perfil no lo hereda (A117; tests/test_perfil_dia_modis_s193.py).

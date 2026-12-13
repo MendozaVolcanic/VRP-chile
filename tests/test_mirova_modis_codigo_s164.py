@@ -236,9 +236,9 @@ def test_procesar_grilla_usa_la_longitud_de_onda_del_sensor():
     vl = _yaml_volcan(p["vol"])
     rec = MV.procesar_grilla(mir, tir, g, box, p["dayflag"], p["sunglint"], MV.posicion_de(g, vl["lat"], vl["lon"]),
                              p["inner"], "MODIS_TERRA", familia="MODIS")
-    pico = max(zip(*np.nonzero(mask)), key=lambda q: mir[q])
-    t_modis = float(MV.radiancia_a_temperatura(np.array([mir[pico]]), 3.959)[0])
-    t_m13 = float(MV.radiancia_a_temperatura(np.array([mir[pico]]), MV.LAMBDA_M13)[0])
+    maximo = max(zip(*np.nonzero(mask)), key=lambda q: mir[q])
+    t_modis = float(MV.radiancia_a_temperatura(np.array([mir[maximo]]), 3.959)[0])
+    t_m13 = float(MV.radiancia_a_temperatura(np.array([mir[maximo]]), MV.LAMBDA_M13)[0])
     assert rec["t_max_k"] == round(t_modis, 2) and abs(t_modis - t_m13) > 1.0
     assert rec["vrp_mw"] == round(PASADAS[3392]["vrp_regla_matlab"], 3)
 

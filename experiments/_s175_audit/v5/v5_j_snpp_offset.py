@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """V5-J: 305, segundo camino. Histograma del desfase (hora de la fila MIROVA mas cercana - hora de NUESTRA pasada) en minutos, -30..+30, por satelite.
-Preg 1: si 'MIROVA no lista SNPP' fuera en realidad convencion de hora, SNPP mostraria un pico en un desfase fijo (p.ej. +-6 min = un gránulo); si es cobertura,
-el histograma de SNPP es plano fuera de 0. Preg 2: control: NOAA-20/21 deben mostrar pico en 0 (+-2 min) y fondo bajo; MODIS idem.
+Preg 1: si 'MIROVA no lista SNPP' fuera en realidad convencion de hora, SNPP mostraria un máximo en un desfase fijo (p.ej. +-6 min = un gránulo); si es cobertura,
+el histograma de SNPP es plano fuera de 0. Preg 2: control: NOAA-20/21 deben mostrar máximo en 0 (+-2 min) y fondo bajo; MODIS idem.
 Cuenta TODAS las filas de MIROVA (no solo la mas cercana) en una ventana +-30 min, mismo volcan y bucket, por cada pasada nuestra."""
 import collections, os, pickle, sys
 from datetime import datetime, timezone

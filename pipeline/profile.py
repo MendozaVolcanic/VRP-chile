@@ -236,8 +236,8 @@ ENABLE_TEST1_PIXEL_FILTER: bool = bool(_p.get("enable_test1_pixel_filter", False
 # (anillo difuso 1-3 km) → VRP suma el halo → factor ~8-30× MIROVA (que reporta el
 # foco compacto, ~0.2 MW estable). El discriminante correcto es ESPACIAL (foco vs
 # halo), NO térmico (gate t_bg refutado A54/S86). spatial_core_filter conserva solo
-# el foco compacto alrededor del pico de energía (TEST1_CORE_R_KM), conservando
-# SIEMPRE el pico (guard anti-FN: un foco sub-píxel genuino como Villarrica lava lake
+# el foco compacto alrededor del máximo de energía (TEST1_CORE_R_KM), conservando
+# SIEMPRE el máximo (guard anti-FN: un foco sub-píxel genuino como Villarrica lava lake
 # nunca queda en VRP=0), + lava extendida real (bt ≥ TEST1_CORE_BT_EXT_K). Análogo en
 # pipeline del Núcleo F5' display (S95). Default OFF (backward compat). Activar en
 # perfil A/B para validación (A18) antes de adopción operacional (A45).
@@ -270,7 +270,7 @@ ENABLE_TEST1_CONTEXTUAL_FILTER: bool = bool(_p.get("enable_test1_contextual_filt
 
 # S99 Candidato C+keep-peak (híbrido) — el filtro contextual da el mejor ratio pero
 # borra el cráter embebido (31 FN Tupun, A/B S99). Con este flag, tras intersectar con
-# dnti_ctx_hot se CONSERVA siempre el píxel pico (cráter = más caliente entre los Test1)
+# dnti_ctx_hot se CONSERVA siempre el píxel más caliente (cráter = más caliente entre los Test1)
 # → guard anti-FN. Combina flagging fiel MIROVA (corta halo) + recall garantizado.
 # Requiere enable_test1_contextual_filter=True. Default OFF.
 ENABLE_TEST1_CONTEXTUAL_KEEP_PEAK: bool = bool(_p.get("enable_test1_contextual_keep_peak", False))
@@ -554,7 +554,7 @@ VRP_BG_NEIGHBOR_MAX_HALF_PX: int = validar_vrp_bg_neighbor_max_half_px(
     _t.get("vrp_bg_neighbor_max_half_px", 3))
 
 # S109 §1 — magnitud NÚCLEO FOCAL/CONTEXTUAL del cluster MODIS. Restringe la suma
-# de pc.vrp_mw a los píxeles contextualmente anómalos (dnti_ctx ∪ {pico}) del cluster
+# de pc.vrp_mw a los píxeles contextualmente anómalos (dnti_ctx ∪ {máximo}) del cluster
 # YA seleccionado — el campo difuso topográfico (tibio uniforme, no anómalo vs sus 8
 # vecinos = A69/D11) se cae; el foco discreto (cráter activo / lava / incendio) se
 # conserva. Generaliza ctxpeak (VIIRS S100) a la magnitud del cluster eruption+test1.

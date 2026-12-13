@@ -4,7 +4,7 @@
 M1. COTA INFERIOR de K1 por sensor desde los negativos limpios. Física: el Test 1 de MIROVA es incondicional
     (NTI > K1 => alerta directa, H:245), así que si MIROVA miró una pasada y no vio nada, ningún píxel suyo tenía
     NTI > K1. Nuestro `nti_max` (máximo del NTI sobre el ROI de detección, barrido nativo) en esas pasadas da una
-    cota: K1 >= max(nti_max sobre negativos), con el matiz de que el remuestreo de MIROVA suaviza el pico (su
+    cota: K1 >= max(nti_max sobre negativos), con el matiz de que el remuestreo de MIROVA suaviza el máximo (su
     máximo es <= al nuestro), así que la cota es conservadora HACIA ARRIBA (puede exigir más de lo que el dato
     de MIROVA exige).
     Pregunta 1: si K1_375 fuera -0,8 y hubiera negativos con nti_max en (-0,8, -0,7], esta medición los cuenta.

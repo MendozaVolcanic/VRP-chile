@@ -8,7 +8,7 @@ el cúmulo, y en la ruta contextual todo lo marcado queda en la entrada (`detect
 La pérdida de los vecinos tibios está en la DETECCIÓN. La pregunta pasa a ser: ¿qué test deja fuera
 a cada vecino tibio y por cuánto? Estos tests fijan:
 
-  1. la muestra y `foco_ok` miden contra NUESTRO pico, sin rama del cráter (H1);
+  1. la muestra y `foco_ok` miden contra NUESTRO máximo, sin rama del cráter (H1);
   2. los márgenes a cada test se replican contra las funciones REALES del pipeline, y la réplica
      puede fallar (C4);
   3. el test limitante se nombra dentro de la ruta que publicó;
@@ -43,7 +43,7 @@ VENT_LASCAR = (-23.36293, -67.731416)
 DLAT = 0.375 / 111.195                       # un píxel de 375 m en latitud
 
 
-# ---------------------------------------------------------------- 1. muestra (H1: sólo nuestro pico)
+# ---------------------------------------------------------------- 1. muestra (H1: sólo nuestro máximo)
 
 def _pares():
     t = pd.date_range("2025-03-01 05:00", periods=8, freq="3D")
@@ -54,10 +54,10 @@ def _pares():
                           sensor="VIIRS_SNPP", osf_mw=1.0, pub_mw=0.4, satzen=20.0, pc_n=1, t_bg=260.0,
                           lat=lat0, lon=lon0, pico_lat=lat0, pico_lon=lon0))
     filas[1]["lat"] = lat0 + 15 / 111.195                            # foco de MIROVA en otra anomalía
-    filas[2].update(lat=lat0 + 3 / 111.195, pico_lat=lat0 + 3 / 111.195)  # lejos del cráter, junto a nuestro pico
+    filas[2].update(lat=lat0 + 3 / 111.195, pico_lat=lat0 + 3 / 111.195)  # lejos del cráter, junto a nuestro máximo
     filas[3]["lat"] = float("nan")                                   # sin posición en el OSF
-    filas[4]["pico_lat"] = lat0 + 16 / 111.195                       # MIROVA en el cráter, nuestro pico a 16 km (Puyehue 2025-07-18)
-    filas[5]["pico_lat"] = float("nan")                              # sin pico persistido
+    filas[4]["pico_lat"] = lat0 + 16 / 111.195                       # MIROVA en el cráter, nuestro máximo a 16 km (Puyehue 2025-07-18)
+    filas[5]["pico_lat"] = float("nan")                              # sin máximo persistido
     filas.append(dict(filas[0], t_osf=t[7] + pd.Timedelta(days=3), t_ours=t[7] + pd.Timedelta(days=3, minutes=2),
                       Npix=3, pub_n=3))                              # control
     return pd.DataFrame(filas)

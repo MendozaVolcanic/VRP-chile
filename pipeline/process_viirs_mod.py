@@ -1376,7 +1376,7 @@ def calculate_vrp(l1b_path: Path, geo_path: Path,
                 # process_modis.py:1213-1219). VIIRS750 era el único path Test1 sin la
                 # cura: integra el gradiente topográfico MIR sobre píxeles grandes (562.500
                 # m²) → infla 10-25× sobre MIROVA en nevados (excepto Lascar, foco real).
-                # cluster_focal_vrp_mw suma SOLO píxeles dnti_ctx ∪ {pico} (keep_peak protege
+                # cluster_focal_vrp_mw suma SOLO píxeles dnti_ctx ∪ {máximo} (keep_peak protege
                 # el cráter real de Lascar / lava lake Villarrica). dnti_ctx_hot ya en scope.
                 # Flag SEPARADO del global (ON en MODIS) para A/B independiente (A45).
                 _focal_degraded_t = None

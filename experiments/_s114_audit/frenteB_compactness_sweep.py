@@ -8,7 +8,7 @@ NOVEDAD vs barrido previo (discriminant_sweep.py): explota anomaly_pixels (per-p
 lat/lon/bt_k/dist_km/vrp_mw) que el barrido escalar NUNCA toco. Deriva:
   - compacidad espacial del cluster (spread de lat/lon, area envolvente, densidad)
   - distribucion BT per-pixel (peak/cluster ratio, sd, skew)
-  - relaciones pico/cluster de VRP (Gini, top1/sum)
+  - relaciones maximo/cluster de VRP (Gini, top1/sum)
   - contrastes NTI normalizados nuevos (sin cross-sensor)
   - relaciones entre paths (fraccion dnti_ctx, recapture/first_pass)
   - ROI percentil vs t_bg / t_max
@@ -136,7 +136,7 @@ def extract(rec, vj, date):
     if roi95 is not None and tbg is not None:
         f["roi95_minus_tbg"] = roi95 - tbg                  # excedente del 95% del ROI
     if roi95 is not None and tmax is not None:
-        f["tmax_minus_roi95"] = tmax - roi95                # cuanto sobresale el pico del 95% (foco discreto)
+        f["tmax_minus_roi95"] = tmax - roi95                # cuanto sobresale el maximo del 95% (foco discreto)
     sbg = rec.get("diag_sigma_bg_k")
     if tmax is not None and tbg is not None and sbg not in (None, 0):
         f["dT_nsigma_bt"] = (tmax - tbg) / sbg              # N-sigma en BT (no NTI)

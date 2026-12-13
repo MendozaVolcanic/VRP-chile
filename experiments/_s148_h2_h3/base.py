@@ -35,7 +35,7 @@ def mirova_mw(k, por):
 
 
 def nucleo(r, inner):
-    """Port de pipeline/f5_core.py: devuelve (pixeles del nucleo, pixel pico) o (None, None)."""
+    """Port de pipeline/f5_core.py: devuelve (pixeles del nucleo, pixel mas caliente) o (None, None)."""
     px = r.get("anomaly_pixels") or []
     pc = r.get("primary_cluster")
     if not px or not pc or pc.get("centroid_lat") is None:

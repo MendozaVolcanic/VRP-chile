@@ -150,7 +150,7 @@ paths:
   # S109 (A45, OK Nicolas) — magnitud NUCLEO FOCAL/CONTEXTUAL MODIS adoptada. El cluster
   # MODIS sumaba el campo difuso topografico (A69/D11) que MIROVA ignora por diseno
   # ("insensitive to diffuse heat", Coppola 2023). Este filtro restringe pc.vrp_mw a los
-  # pixeles contextualmente anomalos (dnti_ctx U {pico}) -> de-infla los blobs difusos sin
+  # pixeles contextualmente anomalos (dnti_ctx U {máximo}) -> de-infla los blobs difusos sin
   # tocar el foco real. A/B 36/36 (run 27521928757, doc AUDIT_S109_MODIS_FOCAL_VEREDICTO):
   # C1 deteccion 0-diffs (0/1791), C3 Lascar 1.000, C4 foco 1.000, C2 71% curados (med 0.42x).
   # Tag pre-s109-focal-magnitude-promote. SOLO magnitud (deteccion intacta). El ancla MODIS
@@ -284,7 +284,7 @@ paths:
   # filtro contextual + keep-peak (ctxpeak). El Test 1 integrado-ROI suma el anillo
   # nival entero (fondo regional sesgado frío) → infla 8-19× sobre glaciar. El
   # filtro contextual (dNTI vs vecinos, flagging literal MIROVA Coppola 2016a
-  # Tests 2/3) recorta el halo difuso; el keep-peak conserva SIEMPRE el píxel pico
+  # Tests 2/3) recorta el halo difuso; el keep-peak conserva SIEMPRE el píxel más caliente
   # (cráter), evitando el FN del cráter embebido que vetó al contextual puro.
   #
   # A/B paired 11 Tier A (runs 26950573600 + 26972236648, sin confounder, 416 pares

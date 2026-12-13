@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Verificador F5, paso 10: que pixeles deja FUERA F5' en V375 (pareados), a que distancia del pico y con
+"""Verificador F5, paso 10: que pixeles deja FUERA F5' en V375 (pareados), a que distancia del maximo y con
 que energia. Corrige una afirmacion propia del borrador ("solo deja fuera lo que esta a > 5 km").
 Pregunta 1: si F5' no excluyera nada, la lista saldria vacia. Denominador: 51 pasadas V375 pareadas."""
 import json, os, sys
@@ -21,5 +21,5 @@ for f in P:
         dpk = hav(p["lat"], p["lon"], pk["lat"], pk["lon"])
         tot_ex += p["vrp_mw"]; n += 1
         if dpk <= 5: tot_ex_cerca += p["vrp_mw"]
-        print("%s cenit %4.1f  excluido a %5.2f km del pico, bt %.1f, vrp %.2f (F5 %.2f, MIROVA %.2f)" % (f["t"], f["zen"], dpk, p["bt_k"], p["vrp_mw"], sum(q["vrp_mw"] for q in s), f["mir"]))
-print("pixeles excluidos=%d; energia excluida %.2f MW (a <=5 km del pico %.2f) frente a %.2f MW publicados en las 51" % (n, tot_ex, tot_ex_cerca, tot_pub))
+        print("%s cenit %4.1f  excluido a %5.2f km del maximo, bt %.1f, vrp %.2f (F5 %.2f, MIROVA %.2f)" % (f["t"], f["zen"], dpk, p["bt_k"], p["vrp_mw"], sum(q["vrp_mw"] for q in s), f["mir"]))
+print("pixeles excluidos=%d; energia excluida %.2f MW (a <=5 km del maximo %.2f) frente a %.2f MW publicados en las 51" % (n, tot_ex, tot_ex_cerca, tot_pub))

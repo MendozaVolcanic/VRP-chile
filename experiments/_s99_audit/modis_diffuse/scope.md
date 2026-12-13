@@ -25,7 +25,7 @@ Hay un frente MODIS **separado** del de VIIRS375/Test1. Son records con `pc.vrp_
 | Isluga | 0 | 2 | 22.7 | dnti_ctx (2) | 0 / 0 |
 | Lastarria | 0 | 1 | 22.0 | dnti_ctx (1) | 0 / 0 |
 
-**Ground truth MIROVA (latest_consolidado.csv `Tipo_Registro=ALERTA_TERMICA` + OCR)**: MIROVA desde MODIS **solo** reporta Láscar (78 ALERTA, 1–3 MW) y singletons de 1 MW en Chaitén/NdC/Villarrica. En los peores (PCC, Tupungatito) MIROVA-MODIS = **0**. Donde sí reporta (Láscar) lo hace a **1–3 MW**, dos-tres órdenes de magnitud bajo nuestros 50–342 MW. Confirma: estos picos MODIS no tienen correlato MIROVA.
+**Ground truth MIROVA (latest_consolidado.csv `Tipo_Registro=ALERTA_TERMICA` + OCR)**: MIROVA desde MODIS **solo** reporta Láscar (78 ALERTA, 1–3 MW) y singletons de 1 MW en Chaitén/NdC/Villarrica. En los peores (PCC, Tupungatito) MIROVA-MODIS = **0**. Donde sí reporta (Láscar) lo hace a **1–3 MW**, dos-tres órdenes de magnitud bajo nuestros 50–342 MW. Confirma: estos máximos MODIS no tienen correlato MIROVA.
 
 ### Clasificación (S86 a/b/c/d)
 

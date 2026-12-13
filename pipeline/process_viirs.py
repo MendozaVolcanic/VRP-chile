@@ -1913,7 +1913,7 @@ def calculate_vrp(l1b_path: Path, geo_path: Path,
             and test1_hot_filtered is not None and bool(test1_hot_filtered.any())):
         _ctx_peak_rc = None
         if ENABLE_TEST1_CONTEXTUAL_KEEP_PEAK:
-            # pico = píxel más caliente (cráter) entre los Test 1; se conserva siempre
+            # máximo = píxel más caliente (cráter) entre los Test 1; se conserva siempre
             # (guard anti-FN del cráter embebido que veta al contextual puro).
             _cp_rows, _cp_cols = np.where(test1_hot_filtered)
             _cp_k = int(np.argmax(bt[_cp_rows, _cp_cols]))
@@ -1963,7 +1963,7 @@ def calculate_vrp(l1b_path: Path, geo_path: Path,
     # S99 Candidato B: recorte de compacidad ESPACIAL del path Test 1 (flag OFF
     # default). El Test 1 integrado marca el anillo nival difuso entero sobre el
     # glaciar; el VRP suma ese halo → factor ~8-30× MIROVA. Recortar al foco
-    # compacto alrededor del píxel de máxima energía (conservando SIEMPRE el pico
+    # compacto alrededor del píxel de máxima energía (conservando SIEMPRE el máximo
     # → anti-FN sub-píxel) replica lo que MIROVA reporta. Discriminante espacial,
     # no térmico (t_bg refutado A54/S86). Reasigna test1_hot_filtered para que los
     # dos bloques downstream (vrp_mir_mw + primary_cluster) usen el foco recortado.
@@ -2103,7 +2103,7 @@ def calculate_vrp(l1b_path: Path, geo_path: Path,
 
     # S99 DF-1: Eq.16 lava lake sub-píxel (Coppola 2024). Para volcanes lava lake
     # magmático (Villarrica), la fuente Test 1 trae señal sub-píxel cuyo VRP Wooster/
-    # suma está fuera de rango. Recomputar pc.vrp_mw desde el píxel pico vía Eq.15+16
+    # suma está fuera de rango. Recomputar pc.vrp_mw desde el píxel más caliente vía Eq.15+16
     # (despeja A_hot asumiendo T_e, Stefan-Boltzmann) = magnitud estilo MIROVA. Flag
     # OFF default + gate per-vol lava_lake_magmatic. NO aplica a Tupungatito (cráter
     # fumarólico, no lava lake) → ese se cura por compacidad espacial (Candidato B).

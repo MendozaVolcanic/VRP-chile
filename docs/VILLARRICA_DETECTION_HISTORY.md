@@ -124,7 +124,7 @@ real (Google Maps) en window 2026-01 → 2026-05 (5 meses):
 | Mes | Pixels VIIRS-I 375m a <300m del cráter real |
 |---|---:|
 | Enero 2026 | 3 |
-| **Febrero 2026** | **11 (pico actividad)** |
+| **Febrero 2026** | **11 (máximo actividad)** |
 | Marzo 2026 | 9 |
 | Abril 2026 | 12 |
 | Mayo 2026 (parcial) | 10 |
@@ -145,7 +145,7 @@ Casos paradigmáticos:
 | **2026-05-11 06:00** | **VIIRS_NOAA20** | **170m** | 0.39 MW | 1 |
 
 **Interpretación volcanológica**:
-- Febrero 2026 = pico actividad lava lake (consistente con "hace algunos
+- Febrero 2026 = máximo actividad lava lake (consistente con "hace algunos
   meses").
 - Pixel 2026-02-15 05:00 NOAA-21 a **159m** del cráter exacto = momento
   donde el lago de lava emergió con suficiente energía para superar

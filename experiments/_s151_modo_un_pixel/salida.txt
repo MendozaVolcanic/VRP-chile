@@ -10,11 +10,11 @@ FUENTE prod: 23631 records nocturnos en ventana
   VIIRS750  ident   282 | no_ident    13 | ambiguo   0 | n1   1666 | n>3   1385 | sin cumulo   5721
 
 2. CONTROL de la reconstruccion (tolerancia 0.0015 MW, aprueba con >= 99 %)
-  modo activo, 2-3 px, identificados: 2021 | reproduce pc.vrp_mw con el pico: 2019 (99.901 %) -> PASA
+  modo activo, 2-3 px, identificados: 2021 | reproduce pc.vrp_mw con el maximo: 2019 (99.901 %) -> PASA
   control negativo, la SUMA reproduce pc.vrp_mw en: 425 de 2021 (debe ser minoria)
   sin modo, sin foco ni tope, identificados: 4 | la suma reproduce: 4
-    falla: {"vol": "Villarrica", "dt": "2026-07-04 07:50", "sensor": "MODIS_AQUA", "pers": 0.476, "pico": 0.6362, "suma": 1.1068, "focal_magnitude": true, "focal_degraded": true, "d9_capped": null}
-    falla: {"vol": "Chaiten", "dt": "2026-03-25 07:40", "sensor": "MODIS_AQUA", "pers": 0.605, "pico": 0.6086, "suma": 1.8065, "focal_magnitude": null, "focal_degraded": null, "d9_capped": null}
+    falla: {"vol": "Villarrica", "dt": "2026-07-04 07:50", "sensor": "MODIS_AQUA", "pers": 0.476, "maximo": 0.6362, "suma": 1.1068, "focal_magnitude": true, "focal_degraded": true, "d9_capped": null}
+    falla: {"vol": "Chaiten", "dt": "2026-03-25 07:40", "sensor": "MODIS_AQUA", "pers": 0.605, "maximo": 0.6086, "suma": 1.8065, "focal_magnitude": null, "focal_degraded": null, "d9_capped": null}
 
 3. PARES con alerta de MIROVA: 1674 (deciden 1472; solo OCR antes del 13-jun, aparte: 202)
 
@@ -254,7 +254,7 @@ FUENTE c0: 259 records nocturnos en ventana
   VIIRS750  ident    14 | no_ident     0 | ambiguo   0 | n1     10 | n>3     16 | sin cumulo     65
 
 2. CONTROL de la reconstruccion (tolerancia 0.0015 MW, aprueba con >= 99 %)
-  modo activo, 2-3 px, identificados: 42 | reproduce pc.vrp_mw con el pico: 42 (100.000 %) -> PASA
+  modo activo, 2-3 px, identificados: 42 | reproduce pc.vrp_mw con el maximo: 42 (100.000 %) -> PASA
   control negativo, la SUMA reproduce pc.vrp_mw en: 13 de 42 (debe ser minoria)
   sin modo, sin foco ni tope, identificados: 1 | la suma reproduce: 1
 

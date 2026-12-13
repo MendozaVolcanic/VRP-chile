@@ -2,7 +2,7 @@
 """S134 F3 - ¿MIROVA publico las noches de cada clase de record?
 
 Clases (VIIRS375, summit, magnitud publicada > 0, desde DESDE):
-  T1  = final_hotspot_source test1_roi           (pico del Test 1, keep_peak)
+  T1  = final_hotspot_source test1_roi           (máximo del Test 1, keep_peak)
   CFP = ctx_cluster con diag_n_first_pass_pixels>0 (Tests 2^3 genuinos)
   CSP = ctx_cluster con n_fp=0 y n_second_pass_recapture>0 (recaptura sin primer pase)
 Referencia: CONS u OCR del scraper Mirova-v1 (A11), Sensor VIIRS375, VRP_MW>0, |dt|<=20 min.

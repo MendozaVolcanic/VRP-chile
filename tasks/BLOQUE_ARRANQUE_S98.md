@@ -48,7 +48,7 @@ el ancla.
 
 ## §2 — Después del fix (medir antes de seguir)
 - El 44% que S65 no curó = selección de cluster por VRP sumado (elige glaciar grande sobre
-  cráter chico). Medir cuánto cura B; si queda gap → brainstorm propio (¿pico NTI como MIROVA?).
+  cráter chico). Medir cuánto cura B; si queda gap → brainstorm propio (¿máximo NTI como MIROVA?).
 - Opción C (sacar vent_anchored, replicar dual-ROI fiel) — objetivo de fondo.
 - Gates intra-radio redundantes (A55, identificados S86) — revisar/remover.
 

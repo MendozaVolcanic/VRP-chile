@@ -121,7 +121,7 @@ Recompuesto pieza por pieza con código propio (`censo_verificador_salida.txt`, 
   7 pasadas que cambian: 6 negativos limpios de Cordón Caulle (4 que X apaga, 2 que X prende) y 1 bajo 1 MW de Láscar
   (2026-04-02 07:45) que X apaga **por el fondo**: el cúmulo pasa de 2,01 a 0,25 km del cráter pero su VRP cae de 0,011 a
   0,000 MW (X_fondo no publica, X_det sí).
-- **Vara** (`vara_alternativas_salida.txt`): el camino del autor (pico 3×3, estricta, pos, ≤ 35°) da MXD03 MAS CERCA con
+- **Vara** (`vara_alternativas_salida.txt`): el camino del autor (máximo 3×3, estricta, pos, ≤ 35°) da MXD03 MAS CERCA con
   n 65 (61 Láscar, 4 Chillán), 57 noches, dd mediana 0,733 km, IC 0,487 a 1,097, 51 de 65, nulo de pares máximo 0,295,
   Aqua y Terra del mismo signo. Por **otros caminos**: centro del píxel 0,579 (50 de 65); centroide del cúmulo
   publicado 1,082 (65 de 65); nivel amplio 0,858 (n 71); sólo Láscar 0,680. Todos MXD03 MAS CERCA. Sólo Chillán: SIN

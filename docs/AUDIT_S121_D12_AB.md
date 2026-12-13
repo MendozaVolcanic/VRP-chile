@@ -55,7 +55,7 @@ contextual los mezcla.
 ## Próximo paso (el fix de magnitud, no la posición)
 
 **C2 — ctxpeak port a MODIS** (espejo del fix S100 que curó VIIRS Tupungatito): recalcular
-la magnitud del path-D contextual con el pico del kernel en vez del blob integrado. Es el
+la magnitud del path-D contextual con el máximo del kernel en vez del blob integrado. Es el
 candidato del design 11-jun §3.3 nunca probado (C1 cap fue refutado §7). Secuencia:
 1. A/B propio de C2 (magnitud path-D MODIS): ¿los 41 destapes (7+5+9+20) caen a <5 MW o se
    suprimen, manteniendo la cura de Láscar?

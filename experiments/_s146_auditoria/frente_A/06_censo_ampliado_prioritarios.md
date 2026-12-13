@@ -7,7 +7,7 @@
 | `CLAUDE.md:787` | inmune | SI | MIROVA es inmune porque detecta por NTI** (S104, causa raíz del sesgo espacial de los |
 | `CLAUDE.md:955` | irreducible_ci | SI | **El far→summit MODIS / sobre-detección difusa A69 es FÍSICAMENTE IRREDUCIBLE a 1 km dentro |
 | `CLAUDE.md:961` | descartado | SI | Se probó y descartó TODO con datos: 8 discriminantes per-record (barrido AUC~0.5), N·σ Tabla 1 |
-| `CLAUDE.md:998` | descartado | SI | reproc real y lo **descartó formalmente** (Villarrica offN 884>748 base, **Llaima 2263 m** PEOR; el pico |
+| `CLAUDE.md:998` | descartado | SI | reproc real y lo **descartó formalmente** (Villarrica offN 884>748 base, **Llaima 2263 m** PEOR; el máximo |
 | `CLAUDE.md:1176` | no_tocar | SI | no por identificador. Los 4 stashes de S72 a S78 no son de ninguna sesion viva: no tocarlos sin |
 | `CLAUDE.md:1258` | cerrada_ci | SI | daño encadena: D11 estaba «cerrada» apoyada en D21 y D22, bloqueadas por un criterio que resultó |
 | `CLAUDE.md:1479` | descartado | SI | descartadas por geofencing. |

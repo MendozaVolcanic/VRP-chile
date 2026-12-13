@@ -129,7 +129,7 @@ fuera 3 por volcán.
   **30 a 50 s por gránulo, 15 a 40 min por job**. El script deja de bajar gránulos a los 70 min (los
   marca `sin_tiempo`) y el job tiene `timeout-minutes: 90` (A15). Con `max-parallel: 4`, los 12 jobs
   toman 3 rondas: **1,5 a 2 h de reloj**.
-- **Disco del runner.** Cada par pesa 100 a 150 MB y se borra apenas se usa. El pico queda bajo 1 GB,
+- **Disco del runner.** Cada par pesa 100 a 150 MB y se borra apenas se usa. El máximo queda bajo 1 GB,
   contra 14 GB disponibles.
 - **JSON por gránulo.** El archivo del job se reescribe después de cada gránulo, con escritura
   atómica. Si el job muere, lo medido queda y el evaluador cuenta lo que falta.

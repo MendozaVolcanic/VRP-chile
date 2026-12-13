@@ -2,7 +2,7 @@
 
 POR QUE. El operador puede mirar el mapa (`index.html`), la tendencia de 90 dias de un volcan
 (`diario.html`) o el panorama de 48 horas (`mosaico.html`). Si las tres no usan el mismo criterio
-para decir "esto es una deteccion", el geologo ve un pico en una vista que en otra no existe y no
+para decir "esto es una deteccion", el geologo ve un maximo en una vista que en otra no existe y no
 tiene forma de saber cual tiene razon. La regla del proyecto (S92 L5) es que un cambio de display
 o de filtro se replica en las tres, y hasta S147 `diario.html` era la unica sin el predicado
 escrito.

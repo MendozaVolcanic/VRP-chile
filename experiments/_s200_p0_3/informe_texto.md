@@ -49,9 +49,9 @@ queda en 0,0057, un 27 % sobre el de la escena limpia. La máscara final es la u
 manda es el segundo. Dos razones más lo achican:
 
 1. **No hay halo tibio que quede.** En las 9 escenas con alerta, la mediana de la temperatura de brillo M13 de 0,5 a
-   10 km del pico es más fría que el anillo de 8 a 12 km (la cumbre está más alta y más fría), salvo Chaitén con +1 K
+   10 km del máximo es más fría que el anillo de 8 a 12 km (la cumbre está más alta y más fría), salvo Chaitén con +1 K
    (`explorar_halo_salida.txt`). El «borde tibio» del que se temía es, en estas escenas, la mancha que deja la
-   interpolación lineal de un píxel sobre las celdas vecinas, y esas celdas alertan con el pico o quedan muy cerca.
+   interpolación lineal de un píxel sobre las celdas vecinas, y esas celdas alertan con el máximo o quedan muy cerca.
 2. **Fuera de la región sensible manda el piso, no la anomalía.** En las zonas 0 y 1 el umbral es max(mu + 10·sd,
    0,02). Con sd de 0,001 del segundo pase, mu + 10·sd ronda 0,01: el piso de 0,02 queda arriba y la anomalía no lo mueve.
    Para que lo mueva, sd del segundo pase tendría que pasar de unos 0,002, y ningún trasplante físico lo logró (máximo
@@ -175,7 +175,7 @@ en main: en las pasadas sin calor (todas las familias) el máximo del umbral sen
   hoy usa el valid_max de cada variable. Sólo cambia algo en píxeles M13 sobre unos 512 K; el píxel más caliente de los 10
   recortes tiene 308,3 K (`bt_max_recortes_salida.txt`) y ningún píxel quedó sin dato (`explorar_pesos_salida.txt`),
   así que no afecta.
-- **Distancia desde el pico, no desde el borde.** A 2 km muchos puntos caen sobre la propia anomalía y se descartan.
+- **Distancia desde el máximo, no desde el borde.** A 2 km muchos puntos caen sobre la propia anomalía y se descartan.
 
 ## 8. Qué haría falta para MODIS y VIIRS 375
 

@@ -70,9 +70,9 @@ def main():
         mn, me = ne_km(pk[0], pk[1], px[0], px[1])
         rn, re_ = mn + d["dn_km"], me + d["de_km"]
         residuo = math.hypot(rn, re_)
-        # pico por indice
-        pico = r.get("pico") or {}
-        pc = (pico.get("pos_centro") or {})
+        # máximo por indice
+        maximo = r.get("pico") or {}
+        pc = (maximo.get("pos_centro") or {})
         pico_c, pico_m = pc.get("C"), pc.get("M")
         pico_k_igual = haversine_km(pk[0], pk[1], *pico_c) if pico_c else None
         pico_x_igual = haversine_km(px[0], px[1], *pico_m) if pico_m else None
@@ -113,7 +113,7 @@ def main():
             "X_in": dx <= inner, "X_dc": X["dc"], "X_vrp": X["pc_vrp"], "X_npx": X["pc_n_pixels"], "X_nanom": X["n_anom"],
             "mov_km": round(math.hypot(mn, me), 3), "mov_az": round(math.degrees(math.atan2(me, mn)) % 360),
             "residuo_km": round(residuo, 3), "acerca_km": round(dk - dx, 3),
-            "pico_exceso": pico.get("exceso"), "pico_C_dist": None if d_pico_c is None else round(d_pico_c, 3),
+            "pico_exceso": maximo.get("exceso"), "pico_C_dist": None if d_pico_c is None else round(d_pico_c, 3),
             "pico_M_dist": None if d_pico_m is None else round(d_pico_m, 3),
             "pico_es_pcK": None if pico_k_igual is None else pico_k_igual < 0.05,
             "pico_es_pcX": None if pico_x_igual is None else pico_x_igual < 0.05,

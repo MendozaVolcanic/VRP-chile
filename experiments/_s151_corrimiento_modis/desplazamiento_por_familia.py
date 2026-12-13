@@ -59,7 +59,7 @@ def mapa(pasadas):
 
 
 def desplazamiento(a, b, max_km=6.0):
-    """Vector (dN, dE) que hay que aplicar a b para que calce con a (correlacion cruzada, pico subpixel)."""
+    """Vector (dN, dE) que hay que aplicar a b para que calce con a (correlacion cruzada, maximo subpixel)."""
     a = a - a.mean()
     b = b - b.mean()
     cc = np.real(np.fft.ifft2(np.fft.fft2(a) * np.conj(np.fft.fft2(b))))

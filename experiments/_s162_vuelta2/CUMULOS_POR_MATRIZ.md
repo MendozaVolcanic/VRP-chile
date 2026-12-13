@@ -25,7 +25,7 @@
 
 **Los números (ventanas K, control = producción; `m03_salida.txt`).** Tramos de cenit 0-10 / 10-20 / 20-30 / 30-40 / 40-50 / 50-60 / 60-70:
 
-| | V375 publicadas > 0 | V375 multi-cúmulo | V375 fragmentadas | V375 con el pico fuera del cúmulo | V750 publicadas > 0 | V750 fragmentadas | V750 cambia la publicación |
+| | V375 publicadas > 0 | V375 multi-cúmulo | V375 fragmentadas | V375 con el máximo fuera del cúmulo | V750 publicadas > 0 | V750 fragmentadas | V750 cambia la publicación |
 |---|---|---|---|---|---|---|---|
 | 0-10 | 225 | 98 | 4 | 1 | 51 | 0 | 0 |
 | 10-20 | 240 | 97 | 4 | 1 | 64 | 0 | 0 |
@@ -36,7 +36,7 @@
 | 60-70 | 180 | 54 | 28 | 14 | 16 | 0 | 0 |
 | total | 1.773 | 671 | 157 | 65 | 338 | 13 | 8 |
 
-V375: 0 cambios en la cifra publicada (f5) en las 157. V750: los 8 cambios suben (0,113 a 0,132; 0,329 a 0,347; 1,173 a 1,890; 0,753 a 0,941; 0,572 a 0,676; 0,932 a 1,001; 0,484 a 0,570; 0,447 a 1,755). Protegidas V750 (26 + 41 + 15 = 82): cambian 4 (Chillán 2026-09-29 06:36 y 2026-10-14 06:18, Láscar 2026-04-23 06:12 y 2026-05-05 06:06), cruza 1 MW una (Láscar 05-05). Sin protección pero con cruce: PCC 2026-06-11 06:18, 0,447 a 1,755 con MIROVA en 0,0 esa pasada. Historia entera de `origin/main` (detectores mezclados, `m03_salida.txt`, bloque `main`): V750 147 fragmentadas de 2.070 publicadas, 61 cambian (todas suben), 11 cruzan 1 MW, 6 de 153 protegidas cambian y 1 cruza; 30 de los 61 cambios son de Láscar y 14 de Chillán. V375: 875 fragmentadas de 8.994, 357 con el pico fuera, 0 cambios de cifra. MODIS: 3 fragmentadas de 570, 1 cambio, 0 protegidas tocadas.
+V375: 0 cambios en la cifra publicada (f5) en las 157. V750: los 8 cambios suben (0,113 a 0,132; 0,329 a 0,347; 1,173 a 1,890; 0,753 a 0,941; 0,572 a 0,676; 0,932 a 1,001; 0,484 a 0,570; 0,447 a 1,755). Protegidas V750 (26 + 41 + 15 = 82): cambian 4 (Chillán 2026-09-29 06:36 y 2026-10-14 06:18, Láscar 2026-04-23 06:12 y 2026-05-05 06:06), cruza 1 MW una (Láscar 05-05). Sin protección pero con cruce: PCC 2026-06-11 06:18, 0,447 a 1,755 con MIROVA en 0,0 esa pasada. Historia entera de `origin/main` (detectores mezclados, `m03_salida.txt`, bloque `main`): V750 147 fragmentadas de 2.070 publicadas, 61 cambian (todas suben), 11 cruzan 1 MW, 6 de 153 protegidas cambian y 1 cruza; 30 de los 61 cambios son de Láscar y 14 de Chillán. V375: 875 fragmentadas de 8.994, 357 con el máximo fuera, 0 cambios de cifra. MODIS: 3 fragmentadas de 570, 1 cambio, 0 protegidas tocadas.
 
 ## Hallazgos
 
@@ -52,7 +52,7 @@ V375: 0 cambios en la cifra publicada (f5) en las 157. V750: los 8 cambios suben
 ### CM162-02: en VIIRS 375 el mismo defecto existe y crece con el cenit, pero el número publicado no lo ve; lo que queda torcido es la posición, el tamaño y el conteo de hotspots
 
 - SCRIPT:SALIDA: `m03_salida.txt` (bloques `K_*`/`V375`: `fragmentado` 54 + 49 + 54, `pico_fuera` 19 + 29 + 17, `cambia` 0) y `m01_salida.txt` (`cf_cambia` 0 en V1 y V2a, `cf15_cambia` 1 en V2b).
-- QUÉ PASA: la banda I se fragmenta más que la M (157 de 671 multi-cúmulo en K; de 4 de 98 bajo 10° a 44 de 98 entre 50 y 60°), y en 65 el píxel más caliente del entorno queda fuera del cúmulo. Como `f5_core` ancla en el pico a menos de `inner_km` del centroide sin mirar la membresía (`f5_core.py:83-104`), la cifra publicada no cambia en ninguna. Sí quedan torcidos y persistidos `primary_cluster.n_pixels`, el centroide (y de ahí `centroid_dist_km` y `geo_class`) y `n_hotspots_clustered`, que cuenta fragmentos de un mismo foco como hotspots distintos.
+- QUÉ PASA: la banda I se fragmenta más que la M (157 de 671 multi-cúmulo en K; de 4 de 98 bajo 10° a 44 de 98 entre 50 y 60°), y en 65 el píxel más caliente del entorno queda fuera del cúmulo. Como `f5_core` ancla en el máximo a menos de `inner_km` del centroide sin mirar la membresía (`f5_core.py:83-104`), la cifra publicada no cambia en ninguna. Sí quedan torcidos y persistidos `primary_cluster.n_pixels`, el centroide (y de ahí `centroid_dist_km` y `geo_class`) y `n_hotspots_clustered`, que cuenta fragmentos de un mismo foco como hotspots distintos.
 - CÓMO SE VE EN EL DASHBOARD: invisible en la magnitud. Visible, si alguien lo mira, como «2 a 4 hotspots» donde hay uno.
 - CÓMO REPRODUCIRLO: `python m03_umbral_por_cenit.py`; el bloque «V375 fragmentadas con cambio de publicacion (f5)» sale vacío. Caso: Chillán V375 2026-10-15 05:00 UTC (cenit 62,4°, dos píxeles a 0,026 km en cúmulos distintos, `m01c_salida.txt` del verificador).
 - CONFIANZA: CONFIRMADO.

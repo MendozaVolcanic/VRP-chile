@@ -163,7 +163,7 @@ ventanas rodantes de 48 h** (paso 6 h, 100 días publicados):
 | **TOTAL** | **4.206** | **30,4 %** | | |
 
 En **una de cada tres ventanas** el operador lee un nivel más bajo que el que le
-correspondería al pico de las últimas 48 h. En PCC, nueve de cada diez.
+correspondería al máximo de las últimas 48 h. En PCC, nueve de cada diez.
 Ejemplo concreto y fechado: el **2026-06-06 02:35 UTC** MODIS Terra midió
 **13,60 MW** en PCC (el máximo absoluto de los 100 días, nivel "Moderado"); la
 tarjeta de esa ventana mostraba **0,25 MW · Muy Bajo**.
@@ -695,7 +695,7 @@ aparte.
 | **¿MIROVA lo vio?** | popup de un marcador del mapa | **3+** |
 | **¿es real o artefacto?** | T MAX/T FONDO, tabla del detalle | **2** |
 | **¿cuántas pasadas detectaron en 48 h?** | no está en ninguna vista | **∞** |
-| **¿el pico de las 48 h?** | hay que leer el gráfico | **2** |
+| **¿el máximo de las 48 h?** | hay que leer el gráfico | **2** |
 | **¿el NRT está al día?** | badge por tarjeta (bien) — y el header lo contradice (A1) | 0 |
 
 Las cinco primeras están resueltas y bien resueltas: la tarjeta de `index` es
@@ -828,7 +828,7 @@ pipeline o configuración.
 
 - **No revertir S90/S130** («última pasada» en la tarjeta). Es decisión de
   Nicolás y tiene sentido operacional: la tarjeta describe el **estado actual**,
-  no un pico que ya pasó. El arreglo es mostrar las dos cifras (R2), no cambiar
+  no un máximo que ya pasó. El arreglo es mostrar las dos cifras (R2), no cambiar
   cuál manda.
 - **No agregar ningún gate ni filtro nuevo** al pipeline a partir de esta
   auditoría. Todo lo de arriba es display. La sobre-detección de fondo (3.875

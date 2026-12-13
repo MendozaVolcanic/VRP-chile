@@ -115,7 +115,7 @@ def main():
     def p(s=""):
         print(s)
         res.write(s + "\n")
-    p("Pico local de mayor contraste a <= %.0f km del crater en los TIF MODIS de MIROVA (grilla 0,01 grados)," % VENTANA_KM)
+    p("Maximo local de mayor contraste a <= %.0f km del crater en los TIF MODIS de MIROVA (grilla 0,01 grados)," % VENTANA_KM)
     p("pasadas nocturnas con contraste >= %.2f. u + = hacia el sensor. 'pred' es lo que corre NUESTRA geolocalizacion." % CONTRASTE_MIN)
     for vol in VOLCANES:
         for sat in ("AQUA", "TERRA"):

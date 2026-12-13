@@ -93,15 +93,15 @@ las 42 lejanas del mismo patrón nuestro, donde MIROVA sí informó lejos.
   noches: 0,1). En las otras 21 el TIF no tiene nada ahí: nuestro píxel lejano no es un objeto que MIROVA vea.
 - En las lejanas: 38 de 42 (nulo 0,7).
 
-La energía del foco se mide como el **exceso del píxel pico** por Wooster (la suma 3 × 3 de la versión 2 mezcla
+La energía del foco se mide como el **exceso del píxel más caliente** por Wooster (la suma 3 × 3 de la versión 2 mezcla
 vecinos y en Isluga no separa; se conserva en la salida).
 
 | las 15 alertas contra las 38 lejanas con foco en nuestro píxel | cerca (MIROVA: cráter) | lejos (MIROVA: lejos) | Mann-Whitney |
 |---|---|---|---|
 | z del foco lejano (mediana) | 15,3 | 28,7 | p = 0,0001 |
-| exceso del píxel pico lejano | 0,13 MW | 0,29 MW | p < 0,0001 |
-| exceso del píxel pico del cráter | 0,06 MW | 0,04 MW | p = 0,008 |
-| log10(pico lejano / pico cráter) | +0,34 | +1,01 | p < 0,0001 |
+| exceso del píxel más caliente lejano | 0,13 MW | 0,29 MW | p < 0,0001 |
+| exceso del píxel más caliente del cráter | 0,06 MW | 0,04 MW | p = 0,008 |
+| log10(máximo lejano / máximo cráter) | +0,34 | +1,01 | p < 0,0001 |
 | distancia del lejano al centro de grilla | 16,5 km | 19,3 km | p = 0,52 |
 | lejano a más de 25,5 km del centro | 0 de 15 | 0 de 38 | |
 | MIROVA alerta ese sitio en otra pasada (a 2 km) | 3 de 15 | 5 de 38 | |
@@ -110,9 +110,9 @@ vecinos y en Isluga no separa; se conserva en la salida).
 
 - Permutando la etiqueta **dentro de cada volcán** (10.000 sorteos), la diferencia en z del lejano da p = 0,0001:
   no la produce la mezcla de volcanes.
-- **No es un factor único.** Regresión logística (lejos = 1, n = 53), AIC: z del lejano 49,2; pico lejano 40,9;
-  razón pico lejano / pico cráter 44,2; pico cráter solo 59,4; **pico lejano más pico cráter 30,7**. Agregar el
-  cráter al pico lejano mejora la verosimilitud con p = 0,0005. O sea: **fuerza absoluta o relativa del lejano, sin
+- **No es un factor único.** Regresión logística (lejos = 1, n = 53), AIC: z del lejano 49,2; máximo lejano 40,9;
+  razón máximo lejano / máximo cráter 44,2; máximo cráter solo 59,4; **máximo lejano más máximo cráter 30,7**. Agregar el
+  cráter al máximo lejano mejora la verosimilitud con p = 0,0005. O sea: **fuerza absoluta o relativa del lejano, sin
   separar, con el cráter como segundo predictor** (más cráter, más "cerca"). Parte de eso es selección: en las
   alertas MIROVA alertó el cráter, así que ahí el cráter tiene que estar caliente.
 - **La frontera es blanda**: con z del lejano entre 18 y 26 hay 5 "cerca" y 10 "lejos", y en Isluga el
@@ -127,7 +127,7 @@ vecinos y en Isluga no separa; se conserva en la salida).
 Volcanes de las 15: Isluga 6, Láscar 5, Lastarria 2, Llaima 1, Puyehue Cordón Caulle 1. Satélites: NOAA-21 11,
 NOAA-20 4 (en las 38 lejanas: NOAA-21 19, NOAA-20 14, Suomi NPP 5). Cada caso con fecha, energías y distancia
 está en `estudio_salida.txt` §P4. Solo verificadas: 9 de 23 alertas con foco, mismas diferencias (z p = 0,0005;
-permutación dentro de volcán p = 0,0005; pico lejano más cráter AIC 17,3 contra 24,8 del pico lejano solo).
+permutación dentro de volcán p = 0,0005; máximo lejano más cráter AIC 17,3 contra 24,8 del máximo lejano solo).
 
 **Por qué nuestro detector alerta focos que MIROVA no (SOSPECHA).** La versión 2 proponía el umbral más exigente
 fuera de la cumbre (dual ROI). **Eso quedó refutado**: en `pipeline.profile` (leído hoy) el dual ROI está
@@ -251,7 +251,7 @@ con el cráter solo):
 2. "La fuerza decide" pasó a "fuerza absoluta o relativa, sin separar, con el cráter como segundo predictor"
    (logística, §4), con la frontera blanda y el caso de Isluga.
 3. §5 dice que contiene a §4, que sus cortes son de la v1, y agrega la prueba continua y el corte en 30.
-4. La energía del foco lejano es el exceso del píxel pico, no la suma 3 × 3.
+4. La energía del foco lejano es el exceso del píxel más caliente, no la suma 3 × 3.
 5. El brazo A2 queda en espera de F y K; antes de un umbral nuevo fuera de la cumbre, medir la conectiva.
 
 ## 9. Lo que no se pudo resolver

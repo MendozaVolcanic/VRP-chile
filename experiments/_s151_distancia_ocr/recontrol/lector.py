@@ -2,8 +2,8 @@
 """Selector del lector para el re-control (vuelta 65 del loop).
 LECTOR=estudio : dist_png.py del estudio (scipy, desempate por ruido de punto flotante)
 LECTOR=port    : dist_serie.py (OpenCV, puntaje redondeado y orden estable: gana la fila de arriba)
-LECTOR=centro  : port, pero el pico se mueve al centro de la meseta de empate (los pixeles con el mismo
-                 puntaje dentro de +-sep alrededor del pico), que es el centro geometrico del marcador."""
+LECTOR=centro  : port, pero el maximo se mueve al centro de la meseta de empate (los pixeles con el mismo
+                 puntaje dentro de +-sep alrededor del maximo), que es el centro geometrico del marcador."""
 import os
 import numpy as np
 

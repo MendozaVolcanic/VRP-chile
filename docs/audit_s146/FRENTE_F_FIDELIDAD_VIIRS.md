@@ -416,7 +416,7 @@ tasa de publicación cae con ella. Los dos números bajan juntos porque son el m
   record in the dataset therefore corresponds to the summed VRP of all alerted pixels."*
 
 No hay agrupamiento, ni conectividad, ni selección de un cúmulo primario, ni recorte al entorno del
-píxel pico, en ninguno de los textos VIIRS. "Dentro de esta área" es la caja de 50 × 50 km entera.
+píxel más caliente, en ninguno de los textos VIIRS. "Dentro de esta área" es la caja de 50 × 50 km entera.
 Campus 2022 p. 7 lo confirma de refilón cuando, para poder comparar contra FIRMS, dice que agregó el
 FRP de los píxeles individuales *"to be consistent with the VRP measured by the MIROVA system"*.
 
@@ -651,7 +651,7 @@ contradice.
 | **D17** (sin remuestreo UTM) | **La SOSTIENE, con la cita más explícita y más reciente que existe, y por sensor** | Coppola 2026 p. idx 4; Campus 2022 p. 7; Campus 2024 p. 3. (El capítulo Springer no lo menciona: cero ocurrencias de UTM, "resampl" y "grid" en sus 40 páginas) |
 | **D25** (fondo por vecinos) | **La SOSTIENE de forma literal en TRES fuentes**, dos de ellas VIIRS | Campus 2024 p. 3 (bajo Eq. 1); Campus 2022 p. 7 (bajo Eq. 2); **Coppola 2025 cap. 11 p. 336** (imagen): *"L_bk and T_bk are the pixel-integrated radiance and temperature of the background (generally calculated from pixel(s) surrounding the anomaly)"* |
 | **D18** (ROI1 caja 5 × 5 contra círculo per-volcán) | Ningún texto VIIRS menciona un ROI interno. Ni lo sostiene ni lo contradice | SIN LOCALIZAR |
-| **D19** (`keep_peak`) | **La CONTRADICE en CUATRO fuentes**: todas dicen suma de todos los alertados, ninguna menciona cúmulos, conectividad ni recorte al pico | Coppola 2026 p. idx 4 y 5; Campus 2024 Eq. 1; **Coppola 2025 cap. 11 p. 336 Eq. 13** (imagen): *"the total excess radiance ΔL_tot(λ), sourced by the whole VTF, is calculated as the sum of the excess radiance of all the hotspot-contaminated pixels"*, con `N_pix` definido como *"the number of alerted pixels in each scene"* |
+| **D19** (`keep_peak`) | **La CONTRADICE en CUATRO fuentes**: todas dicen suma de todos los alertados, ninguna menciona cúmulos, conectividad ni recorte al máximo | Coppola 2026 p. idx 4 y 5; Campus 2024 Eq. 1; **Coppola 2025 cap. 11 p. 336 Eq. 13** (imagen): *"the total excess radiance ΔL_tot(λ), sourced by the whole VTF, is calculated as the sum of the excess radiance of all the hotspot-contaminated pixels"*, con `N_pix` definido como *"the number of alerted pixels in each scene"* |
 | Umbral K1 del NTI (−0,8 noche, −0,6 día) | **Lo SOSTIENE**, y con una fuente de 2025, aunque atribuido a MODIS | Coppola 2025 cap. 11, **Tabla 2, p. impresa 336** (imagen): fila NTI, `Threshold Nighttime −0.8 / Daytime −0.6`, columna Satellite `Terra(MODIS) / Aqua(MODIS)`, referencia Wright et al. 2002. Coincide con `NTI_K1_NIGHT = -0.8` y `NTI_K1_DAY = -0.6` |
 | **D21** (banda primaria en MODIS) | Fuera del frente, pero Coppola 2026 p. idx 4 lo dice para MODIS: *"MODIS band 22 provides greater sensitivity to weaker thermal anomalies but is replaced by band 21 when saturation occurs"*. **Sostiene D21** con una fuente de 2026, no sólo con el paper de 2016 | Coppola 2026 p. idx 4 |
 | **D22** (compuerta `bt > t_bg + 3 K`) | Ningún texto VIIRS la menciona ni la excluye. Sigue siendo lo que S137 estableció contra el paper de MODIS | SIN LOCALIZAR |

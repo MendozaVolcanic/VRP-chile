@@ -2,7 +2,7 @@
 
 cota_sep_km = |d_pico_GVP − d_mirova| : un radio no es una posición; la diferencia de dos
 radios es una COTA INFERIOR de la distancia entre los dos puntos (A93). Si es > ~1 km, el
-pico nuestro y el hotspot de MIROVA no son el mismo objeto aunque la noche coincida.
+máximo nuestro y el hotspot de MIROVA no son el mismo objeto aunque la noche coincida.
 Distancia MIROVA: desde su centro de grilla = `mirova_center_lat/lon` de volcanoes.yaml
 (S115: re-anclar SIEMPRE al mismo origen para comparar distancias), cuantizada a la celda
 (D15). `mirova_center` coincide con el centro del TIF de MIROVA a ±200 m (AUDIT_S128.md:188-210);
@@ -46,7 +46,7 @@ for p in sorted(D.glob("*.json")):
         "i04_disco_vs_bg": (r.get("nube") or {}).get("i04_disco_menos_t_bg_k"),
     })
 (Path(__file__).parent / "tabla_paso0.json").write_text(json.dumps(filas, indent=1, ensure_ascii=False), encoding="utf-8")
-print("| pasada | clase | fp persistido→hoy | t_bg persistido→hoy | pc_dist persist. | hoy source d_final | cráter en mask (rango) | pico km vent / mirova_center (ΔBT) | ∩ sin pico | MIROVA MW @ km (su centro) | cota sep |")
+print("| pasada | clase | fp persistido→hoy | t_bg persistido→hoy | pc_dist persist. | hoy source d_final | cráter en mask (rango) | máximo km vent / mirova_center (ΔBT) | ∩ sin máximo | MIROVA MW @ km (su centro) | cota sep |")
 print("|---|---|---|---|---|---|---|---|---|---|---|")
 for x in filas:
     print(f"| {x['pasada']} | {x['clase']} | {x['persistido_fp']}→{x['hoy_fp']} | {x['persistido_t_bg']}→{x['hoy_t_bg']} | {x['persistido_pc_dist']} | {x['hoy_source']} {x['hoy_d_final']} | {x['crater_en_mask']} ({x['rango_crater']}) | {x['pico_km']} / {x['pico_km_mirova_center']} ({x['pico_bt_vs_bg']}) | {x['inter_sin_pico']} | {x['mirova_vrp']} @ {x['mirova_dist']} | {x['cota_sep_km']} |")

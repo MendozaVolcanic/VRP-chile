@@ -31,7 +31,7 @@
 ## H_S70_PATH_D_CIRRUS_FP — Path D dNTI contextual genera FPs masivos + amplificación VRP en cirrus alto
 
 - **Formulada**: S70-2 (2026-05-20) tras observarse MW altos (unos 20) en el dashboard de Lastarria y diagnóstico empírico confirmar mecanismo.
-- **Pregunta**: ¿Los picos 20-30 MW que muestra el dashboard Lastarria son señal real, FPs nuestros, o señal real amplificada?
+- **Pregunta**: ¿Los máximos 20-30 MW que muestra el dashboard Lastarria son señal real, FPs nuestros, o señal real amplificada?
 - **Investigación S70-2 T4** (commits `b1c4c21` + diagnóstico `/tmp/cross_check_results.json`):
   - 32 records Lastarria summit eqVrp>5 cross-checked vs MIROVA NRT
   - 22/32 (68.8%) FPs (MIROVA no reporta)
@@ -67,7 +67,7 @@
 
 1. **Banda gates es régimen-dependiente**: la banda estricta `[0.5, 2.0]` ratio + drift `<2 km` (Lastarria-style) solo aplica a Tier A Alto (ΔT >20K) con cluster focal puro. Tier A Muy Bajo (Chaiten/Villarrica/PP, ΔT <12K) tiene ruido natural per-record que requiere banda revisada `[0.5, 3.0]` + drift `<3 km` para verdict honesto.
 2. **Sensitivity `max_km`**: el método es robusto a `top_n` (5/10/20 dan resultados similares) pero altamente sensible a `max_km` vol-dependiente. Lastarria: drift <1.1 km hasta max_km=3. Chaiten: max_km=2.0 da drift ~1 km (PASS estricto), max_km=3.0 da 2.15 km (FAIL marginal). Documentado en cada `results.json`.
-3. **R2 con centroide NO aplica a anomalías difusas**: PCC lacolito (intrusión 2011, ~707 km², sin pico) genera drift artefacto 9.77 km porque el método compara centroides ponderados de campos sin foco. La adopción S63 PCC se valida por ratio per-record (0.575×) cercano al agregado S63 (0.29×) y por confirmación geométrica que el cluster nuestro está EN el lacolito (5.6-8.5 km del vent, coincidente con MIROVA @ 7.73 km).
+3. **R2 con centroide NO aplica a anomalías difusas**: PCC lacolito (intrusión 2011, ~707 km², sin máximo) genera drift artefacto 9.77 km porque el método compara centroides ponderados de campos sin foco. La adopción S63 PCC se valida por ratio per-record (0.575×) cercano al agregado S63 (0.29×) y por confirmación geométrica que el cluster nuestro está EN el lacolito (5.6-8.5 km del vent, coincidente con MIROVA @ 7.73 km).
 
 ### Implicación operacional
 
@@ -131,7 +131,7 @@
   - **TODOS** los outliers tienen `distance_class=far` (5-27 km del vent)
 - **MIROVA respuesta**: marca TODOS como RUTINA (no publica). Filtros MIROVA correctos.
 - **Mecanismo**: D9 cluster selection residual (S45) + heurística Coppola insuficiente para warm regional nocturno
-- **Implicación dashboard**: dashboard frontend filtra `distance_class=far` por default → usuario NO ve estos picos en chart principal. NO es bug visible.
+- **Implicación dashboard**: dashboard frontend filtra `distance_class=far` por default → usuario NO ve estos máximos en chart principal. NO es bug visible.
 - **Estado**: **CONFIRMADA** (FPs regionales, no actividad). Dashboard maneja correctamente.
 - **Pendiente**: investigar fuente meteorológica noche 2026-05-17 sur Chile (frente cálido?) — S70+ opcional.
 
@@ -190,7 +190,7 @@
   - vrp_mir_mw scene-wide 274 MW total
 - **Mecanismo**: MODIS 1km resolución con cluster_hotspots agrupa pixels lago/glaciar/cráter. Sin kernel-bg local (Tupungatito false, S62 refutó), ring background extremo glaciar (250-260K) infla ΔL × pixel.
 - **MIROVA NO publica MODIS** para vols Muy Bajo consistentemente (su threshold NRT más estricto)
-- **Implicación dashboard**: usuario ve picos 27/82 MW que MIROVA NO reporta → confusión
+- **Implicación dashboard**: usuario ve máximos 27/82 MW que MIROVA NO reporta → confusión
 
 ### Hallazgo 2: 11 inconsistencias frontend identificadas
 
@@ -1525,7 +1525,7 @@ Pasa MISSION.md Q1 literal. Implementación scope mediano (kernel filter per hot
 
 - **Formulada**: S141 (2026-09-15), antes de cualquier corrida del instrumento v2. Reemplaza el pre-registro de la primera versión del v2 (PR #675, commit `1e5a6b7f9`), que no llegó a correrse y cuyo verificador pre-corrida (`experiments/_s141_fase1_probe/VERIFICADOR_V2_PRE_CORRIDA.md`) mostró que su rótulo de destino estaba fijado antes de correr (H3). Plan y criterio: `docs/superpowers/plans/2026-09-15-fase1-probe-vecinos-v2.md` §3 y §5.
 - **Hipótesis**: donde MIROVA suma 3 o más píxeles y hoy publicamos menos, con su píxel caliente a ≤ 0,75 km de nuestro centro, los `Npix−1` vecinos más calientes de nuestro centro que no entran al cúmulo quedan fuera mayoritariamente por un mismo test de la ruta que publicó (dNTI o dETI contra su umbral efectivo, compuerta `bt > t_bg + 3 K`, disco del Test 1), en al menos 2/3 de los volcanes y estable al sacar cada uno; y son más tibios, contra su fondo local, que los vecinos de un píxel de control a 3 a 6 km.
-- **Resultados imposible por construcción (declarados antes de correr)**: (1) un vecino alertado fuera del cúmulo, porque `cluster_hotspots` agrupa componentes 8-conexas (`pipeline/clustering.py:91-96`); (2) un vecino marcado y quitado en la ruta contextual, porque el segundo pase devuelve `active_mask | newly_active` (`pipeline/detection_context.py:948`) y nada filtra entre `process_viirs.py:1287` y `:1467` con los flags afirmados; (3) la compuerta de BT como única limitante en la ruta contextual con segundo pase, porque el segundo pase no la tiene (`detection_context.py:939-940`); (4) el pico excluido en la ruta del Test 1 (`keep_peak_rc`).
+- **Resultados imposible por construcción (declarados antes de correr)**: (1) un vecino alertado fuera del cúmulo, porque `cluster_hotspots` agrupa componentes 8-conexas (`pipeline/clustering.py:91-96`); (2) un vecino marcado y quitado en la ruta contextual, porque el segundo pase devuelve `active_mask | newly_active` (`pipeline/detection_context.py:948`) y nada filtra entre `process_viirs.py:1287` y `:1467` con los flags afirmados; (3) la compuerta de BT como única limitante en la ruta contextual con segundo pase, porque el segundo pase no la tiene (`detection_context.py:939-940`); (4) el máximo excluido en la ruta del Test 1 (`keep_peak_rc`).
 - **Evidencia a favor**: S139 midió F_n 0,553 y R 0,995 a igual número de píxeles (⚠️ **0,995 rebajado S146, AUDIT_S146 V-12: compensa dos factores opuestos y compensa entre volcanes, 0,66 a 1,39; ver la nota de la hipótesis anterior**); H3 del verificador pre-corrida ubica la pérdida en la detección, no en el ensamblado.
 - **Evidencia en contra**: los `Npix` de MIROVA están en su grilla remuestreada (D17); el control de contraste no está pareado en intensidad (H6); el estrato nevado no tiene candidatos nuevos.
 - **Criterio testable (pre-registrado, no se cambia)**: control del instrumento C1 ≥ 0,90, C2 ≥ 0,95, C3 alineación de BT e índices = 1,0, C4 réplica de márgenes = 1,0, si no INDETERMINADO:instrumento; ≥ 3 pasadas válidas por volcán y ≥ 3 volcanes evaluables por estrato, si no INDETERMINADO:pocos_volcanes; PATRON:ruta:limitante con fracción ≥ 0,60 en el agregado, compartido por ≥ 2/3 de los volcanes y estable dejando uno fuera, si no HETEROGENEO; contraste ≥ 1,0 K VECINOS_TIBIOS; fondo de vecinos y fondo del cúmulo (D25) ≥ 0,5 CIERRA, < 0,2 NO_CIERRA. Sólo PATRON con VECINOS_TIBIOS justifica un brazo de A/B sobre el test nombrado.

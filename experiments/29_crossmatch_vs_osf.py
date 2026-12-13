@@ -5,7 +5,7 @@ el CSV NRT 3.5 meses (poder estadistico limitado), este compara contra OSF
 v2.5 archive (615k filas, 2000-2025, ~50x mas masa para Lascar y Lastarria).
 
 Util para validar P3.2 sobre ventana historica: si nuestro pipeline
-reprocesa Lascar 2013 (pico 2012 activo), deberia matchear OSF records de
+reprocesa Lascar 2013 (máximo 2012 activo), deberia matchear OSF records de
 ese ano. Si P3.2 regresiono, se nota aqui.
 
 Nota: OSF incompleto para VIIRS_M (ratio 4-9x vs NRT). Usar solo MODIS y

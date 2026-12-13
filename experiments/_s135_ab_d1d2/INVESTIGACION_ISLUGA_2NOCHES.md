@@ -57,7 +57,7 @@ las dos son las que el A/B está poniendo en cuestión:
 
 - en el brazo B lo sostiene el **segundo pase corriendo suelto** (el primer pase da cero
   píxeles y aun así el segundo marca);
-- en el brazo C lo sostiene **`keep_peak`** (el filtro contextual no deja nada y el pico se
+- en el brazo C lo sostiene **`keep_peak`** (el filtro contextual no deja nada y el máximo se
   conserva igual).
 
 Cuando se arreglan las dos (brazo D), desaparece. Es decir: **el cráter de Isluga esa noche
@@ -118,7 +118,7 @@ extendida como ésta. Dispara con holgura, 6,09 veces la desviación del fondo.
 Entonces la pregunta se corre de lugar: **el problema no es que no detectemos, es que lo que
 detecta el Test 1 no llega a publicarse.** El filtro contextual de S99 intersecta la máscara del
 Test 1 con la máscara de anomalía contra vecinos, que en esta pasada está vacía, y el resultado
-es vacío. Con `keep_peak` encendido queda el pico —que en los nevados suele ser el borde, D19—;
+es vacío. Con `keep_peak` encendido queda el máximo —que en los nevados suele ser el borde, D19—;
 apagado, no queda nada.
 
 Ese filtro no viene de Coppola. El Test 1 integrado del paper no se intersecta con la máscara
@@ -214,7 +214,7 @@ del cúmulo, de modo que los dos salen del mismo punto. Láscar pasa de 4 a **26
 confirmadas. Los veredictos de los cinco brazos no cambiaron, pero eso es suerte, no una defensa
 del error: el universo sobre el que se juzgaban era otro.
 
-Es la **tercera** aparición de A93 en esta sesión: primero al comparar el pico con la distancia
+Es la **tercera** aparición de A93 en esta sesión: primero al comparar el máximo con la distancia
 de MIROVA en el paso 0, después al descartar coincidencias de fecha, y ahora acá. Las tres veces
 el error tuvo la misma forma —restar dos radios sin preguntar desde dónde mide cada uno— y las
 tres veces pasó desapercibido hasta que un número quedó absurdo. Lo que lo delató no fue una
@@ -258,7 +258,7 @@ La salida que sugieren los dos casos no está en ese eje: si el Test 1 integrado
 intersectara** con la máscara contextual —que es como lo describe Coppola, donde es un camino de
 detección propio y no un candidato a filtrar— su cúmulo se formaría sobre el footprint completo,
 82 píxeles en el caso de Lastarria, y el centroide sería el del conjunto, no el de un píxel
-suelto elegido por ser el más caliente. Ni el pico del borde ni la nada.
+suelto elegido por ser el más caliente. Ni el máximo del borde ni la nada.
 
 Eso es lo que hay que medir después de este A/B, y pasa por las tres preguntas de la misión
 antes que por cualquier flag. Los dos casos quedan documentados como la evidencia que lo motiva.

@@ -4,7 +4,7 @@ El método Eq.16 (Coppola 2024, lava lake sub-píxel) estaba construido + testea
 (test_vrp_regimes_lava_lake.py) pero NUNCA conectado (hallazgo dormido S99). Acá lo
 conectamos detrás de `enable_test1_lava_lake_eq16` (default OFF), gateado per-vol por
 `lava_lake_magmatic` (Villarrica). Cuando la fuente es Test 1, recomputa pc.vrp_mw
-desde el píxel pico vía Eq.15+16 en vez de la suma Wooster (fuera de rango sub-píxel).
+desde el píxel más caliente vía Eq.15+16 en vez de la suma Wooster (fuera de rango sub-píxel).
 
 Estos tests validan el cableado de flags/params; el comportamiento físico de la
 función ya está cubierto por test_vrp_regimes_lava_lake.py, y la magnitud real se

@@ -1,4 +1,4 @@
-# cuantos picos de la vara principal estan cerca del borde de la seleccion (inner) y no en el crater
+# cuantos maximos de la vara principal estan cerca del borde de la seleccion (inner) y no en el crater
 import sys, math, statistics as st
 sys.argv = [sys.argv[0], sys.argv[1], sys.argv[2]]
 exec(open(__file__.replace("conteo_borde.py", "controles_vara.py"), encoding="utf-8").read().split("informe(\"principal")[0])

@@ -136,10 +136,10 @@ mediana 1,003 (p75 1,336) — el núcleo agrega vecinos sólo en una minoría.
 ## d_crater vs d_pico (records publicados desde 2026-04-01)
 
 En I-band `d_pico ≈ d_crater` en los 11 (mediana de la diferencia < 0,05 km; PCC 0,62 vs 1,43 es la
-excepción, lacolito extenso). La fracción «centroide > 1,5 km pero pico ≤ 0,5 km» es **0,000 en los
+excepción, lacolito extenso). La fracción «centroide > 1,5 km pero máximo ≤ 0,5 km» es **0,000 en los
 11 × V375**: cuando el cúmulo está en el flanco, el píxel más caliente también está en el flanco. El
 anillo es del calor que detectamos, no del centroide. En M-band y MODIS sí divergen (Villarrica V750
-1,34 vs 2,75; PCC MODIS 2,30 vs 13,73) porque esos cúmulos son multi-píxel y el pico cae en el borde.
+1,34 vs 2,75; PCC MODIS 2,30 vs 13,73) porque esos cúmulos son multi-píxel y el máximo cae en el borde.
 Tabla completa: `resultados.json → posicion_d_crater_vs_d_pico_desde`.
 
 ## Posición del cúmulo: pares (MIROVA confirma) vs nuestros sin MIROVA (V375, desde 2026-04-01)
@@ -239,7 +239,7 @@ posición con MIROVA: |Δ| <0,5 km → 0,730 (n=433); 0,5-1,5 → 0,658 (262); 1
 - QUÉ PASA — 532 de 992 pares I-band tienen exactamente UN `anomaly_pixel`; ahí la razón es 0,670.
   Con 4-9 píxeles sube a 0,895 y con ≥10 a 1,162 (V750: 0,536 → 1,584). Láscar, el contraejemplo de
   S133, encaja: cúmulo en el cráter (99 %), 1 píxel, razón 0,53. Mecanismo candidato: MIROVA integra
-  más píxeles del mismo cúmulo que los que nuestro test contextual deja pasar alrededor del pico
+  más píxeles del mismo cúmulo que los que nuestro test contextual deja pasar alrededor del máximo
   (S129: «MIROVA suma»). El `single_pixel_mode` no es causa (no-op sobre 1 píxel); `f5_core` tampoco
   (razón núcleo/cúmulo mediana 1,003).
 - CÓMO SE VE EN EL DASHBOARD — el sub-reporte es peor justo en los focos fuertes y aislados (Láscar,

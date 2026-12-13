@@ -47,7 +47,7 @@ publica como "ALERTA_TERMICA" sale de mecanismos físicos distintos según el vo
   Peteroa + Azufre): la ALERTA puede asignarse a cualquiera de los cráteres del complejo
   según la noche.
 - **Intrusión / lacolito difuso sin foco térmico** (PuyehueCordónCaulle lacolito 2011,
-  ~707 km²): no hay "cráter activo" puntual; la anomalía cubre un área grande sin pico
+  ~707 km²): no hay "cráter activo" puntual; la anomalía cubre un área grande sin máximo
   identificable.
 
 Cada uno de estos regímenes responde distinto a un gate "ratio in [0.5, 2.0] + drift
@@ -133,13 +133,13 @@ sobre N≥5 casos captura honestamente la mezcla de los dos modos.
 **Criterios observables**:
 - ΔT máxima baja o moderada, **pero cluster típico >50 km²** (PCC: anomalías cubriendo
   pixels a 5–10 km del vent nominal en patrón espacial extendido).
-- Geológicamente: intrusión magmática, lacolito, domo extendido sin pico térmico
+- Geológicamente: intrusión magmática, lacolito, domo extendido sin máximo térmico
   discreto, campo geotermal post-eruptivo.
 
 **Ejemplo**: PuyehueCordónCaulle (lacolito 2011, ~707 km², `inner_radius_km=20` por
 ese motivo).
 
-**Banda gates R2 con drift**: **NO APLICA**. La intrusión cubre cientos de km² sin pico
+**Banda gates R2 con drift**: **NO APLICA**. La intrusión cubre cientos de km² sin máximo
 identificable, por lo que el centroide ponderado del campo TIF no representa ningún
 cluster discreto y el drift contra `pc.centroid` es artefacto del método, no error
 del pipeline (PCC R2 S70-1 T4: drift 9.77 km — el TIF y nuestro cluster están ambos

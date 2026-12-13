@@ -286,7 +286,7 @@ pixels del TIF como VRP. El patrón replicable de 5 pasos está documentado en
 **Casos observados (S70-1 T1-T4)**:
 - **Focales puros (Lastarria)**: R2 PASS limpio. Drift <1.1 km.
 - **Focales con cola térmica difusa (Chaiten, Villarrica, PP)**: R2 PASS bajo gates revisadas. Drift 2.0-2.2 km — el ruido es el halo termal del lava lake / domo activo, no error del cluster.
-- **No focales / difusos (PCC lacolito Cordón Caulle)**: R2 con drift NO APLICA. La intrusión 2011 cubre ~707 km² sin pico claro; el centroide del campo está a 9-10 km del cluster MIROVA (que también es difuso).
+- **No focales / difusos (PCC lacolito Cordón Caulle)**: R2 con drift NO APLICA. La intrusión 2011 cubre ~707 km² sin máximo claro; el centroide del campo está a 9-10 km del cluster MIROVA (que también es difuso).
 
 **Cómo identificar régimen del vol antes de aplicar R2**:
 - ΔT máxima del vol >20 K + cluster típico <2 km² → focal puro, R2 con drift `<2 km` aplicable.
@@ -817,7 +817,7 @@ Conteo de markers en hotspot-map por Tier A (toggle "Solo principal" + "Solo cr�
 
 `Pruebas/mirova_real/Lascar_VIIRS375_I04.tif` (descargado público sin login):
 - 134×134 float64 EPSG:4326. **17,911 pixels >0** (99.7% del raster).
-- Valores 0.04-0.19 MW. **Sum total 1680 MW**. Pico 0.187 MW a 23-24 km del vent.
+- Valores 0.04-0.19 MW. **Sum total 1680 MW**. Máximo 0.187 MW a 23-24 km del vent.
 - Header MIROVA reporta **VRP: 0.2 MW @ Distance 9.7 km**.
 
 **Implicación**: el TIF NO es VRP per-pixel sumable. Es producto de visualización
@@ -1302,7 +1302,7 @@ procesadores línea-por-línea con papers MIROVA core identificó **21 drifts**,
 
 `Pruebas/mirova_real/Lascar_VIIRS375_I04.tif` analizado S33+ (2026-05-08):
 - 134×134 float64 EPSG:4326. **17,911 pixels >0** (99.7% del raster).
-- Valores 0.04-0.19 MW. **Sum total 1680 MW**. Pico 0.187 MW a 23-24 km.
+- Valores 0.04-0.19 MW. **Sum total 1680 MW**. Máximo 0.187 MW a 23-24 km.
 - Header MIROVA reporta **VRP: 0.2 MW @ Distance 9.7 km**.
 
 **Implicación crítica**: el TIF NO es VRP per-pixel sumable scene-wide. Es
@@ -1532,7 +1532,7 @@ Cuando S62+S63 completen:
 > `procesar_grilla`). Es la regla «anomalía mayor» del 2026-10-09 aplicada por objeto más radiante, sin el A/B
 > `vent_anchored` contra `vrp_max` que piden las marcas de abajo y sin una decisión explícita de Nicolás hasta el 2026-11-15:
 > entró con la vía (auditoría de posición de S185, verificada) y se formalizó ese día (marca siguiente). Medido en producción, 2026-03-01 a 2026-11-15, tabla
-> sola: la clase coincide con la etiqueta de MIROVA en 98,7 % (con el píxel pico también 98,7 %; con el cúmulo más
+> sola: la clase coincide con la etiqueta de MIROVA en 98,7 % (con el píxel más caliente también 98,7 %; con el cúmulo más
 > cercano al cráter, 93,6 %). La magnitud no sale de ese cúmulo: es la suma de todos los alertados (D32). Formalizarla
 > le tocaba a Nicolás (bloque de arranque S186, §b.3): lo hizo el 2026-11-15 (marca siguiente). `vent_anchored` sigue en la guardia K.
 > Texto conservado.
@@ -1549,7 +1549,7 @@ Cuando S62+S63 completen:
 > Evidencia (auditoría S185 con verificador limpio,
 > `D:\vrp-trabajo\temporales\s185_posicion_medida\` y `_verif\`, fuera del repo; 2026-03-01 a 2026-11-15, 11 Tier A,
 > sólo la tabla de MIROVA): CONFIRMADO que la clase coincide con la de MIROVA en 98,7 % de 2.037 pasadas con
-> píxeles (con el píxel pico, 98,7 %, la misma clase en 3.656 de 3.656 records; con el cúmulo más cercano al cráter,
+> píxeles (con el píxel más caliente, 98,7 %, la misma clase en 3.656 de 3.656 records; con el cúmulo más cercano al cráter,
 > 93,6 %); con el OCR sumado a la tabla, 96,5 % contra 93,5 %. «Cercano» rescataría 9 de 1.664 pasadas `pos`, pero publicaría 114 `far_ref` más. Las 5 alertas protegidas
 > que «radiante» calla son todas sólo OCR (Isluga 2026-03-20, 03-24 y 10-03; Láscar 2026-03-15 y 10-01). ⚠️ **S193 (A113; auditoría Codex ronda 2, F12-104, F12-V301 y R18, verificadas): las 5 existen y son sólo OCR, pero no son todas.** Del 2026-03-01 al 2026-11-18, con la lectura A (tabla y OCR, regla SN), 23 protegidas nocturnas no se publican en su propia pasada: 12 con el mecanismo de «radiante» (un alertado a 0,11 a 1,07 km del cráter, el cúmulo más radiante lejos y el record `far`), 8 sin ningún alertado en el cráter (apunta a una distancia del OCR tomada de otra imagen, A119, no a la regla) y 3 en el hueco de gránulos SNPP de marzo. Las 7 de «radiante» que este párrafo no nombra: Cordón Caulle 2026-05-09 06:18, Láscar 2026-04-25 05:00 y 2026-06-12 05:00, Isluga 2026-04-07 06:12, 2026-06-17 05:06 y 2026-09-28 05:12, Lastarria 2026-05-30 06:18. Las 23 son sólo OCR; con la tabla sola la pérdida es 0, y la comparación diaria del proyecto ya las cuenta (`data/audit_continuous/comparacion_via_k.json`, combinado, historia, VIIRS 375: 18 protegidas perdidas por la vía contra 3 de K). Límite: el criterio del verificador para el mecanismo («algún alertado dentro de `inner_radius_km`») puede no coincidir con el instrumento de S185, que está fuera del repo. Fuente: `D:\codex-vrp\_salida\ronda2\f12_verificacion\instrumentos\i02_protegidas_lectura_a_salida.txt` (línea «mecanismo») y `D:\codex-vrp\_salida\ronda2\f12_verificacion\instrumentos\i10_post_sello_resumen_23_salida.txt`, fuera del repo. Si se acepta este costo o se mide una variante que publique la cumbre cuando hay un alertado en el cráter lo decide Nicolás (código de detección, A45). Texto anterior conservado. Que la
 > `Distancia_km` de MIROVA calce mejor con el píxel alertado más lejano es un sesgo de construcción (se comporta como
@@ -1636,7 +1636,7 @@ Cuando S62+S63 completen:
 
 **Divergencia respecto al literal MIROVA**: el flagging contextual literal (dNTI/dETI vs vecinos, Coppola 2016a Tests 2/3) probado solo (`enable_test1_contextual_filter` sin keep-peak) da el mejor ratio (1.22×) PERO **crea 31 FN en Tupungatito** porque el cráter está EMBEBIDO en su halo de roca tibia y no es anómalo vs sus vecinos → MIROVA-literal lo borra. Nuestra detección no es idéntica a la de MIROVA (resolución/granule/embebido), así que aplicar el criterio literal píxel-a-píxel destruye el recall.
 
-**Solución JUSTIFICADA (MISSION "cuándo SÍ divergir")**: `enable_test1_contextual_filter` + `enable_test1_contextual_keep_peak` — aplica el filtro contextual (recorta el halo) PERO conserva siempre el píxel pico (= cráter). Cura sin FN.
+**Solución JUSTIFICADA (MISSION "cuándo SÍ divergir")**: `enable_test1_contextual_filter` + `enable_test1_contextual_keep_peak` — aplica el filtro contextual (recorta el halo) PERO conserva siempre el píxel más caliente (= cráter). Cura sin FN.
 
 **Evidencia A/B paired 11 Tier A (S100, sin confounder, 416 pares; `docs/S100_TEST1_FULL_AB.md`)**:
 - Tupungatito 18.94× → **1.33×** | Lastarria 1.31→1.02 | PP 2.23→1.83 | Llaima 6.12→2.01
@@ -1738,7 +1738,7 @@ Cronología del cierre (S104→S105, ground truth probe-based):
   mueve el centroide). **Anclas de brillo — REFUTADAS**: BT máx = valle (12–26 km).
 - **Discriminante núcleo-anillo** (probes 27243090277 + 27244013547): separa lava/topo
   sin error en Villarrica pero NO generaliza como gate (Tupun cat-b real casi continuo,
-  confirmado por Nicolás; Llaima lava débil con pico al lago). Pista, no fix.
+  confirmado por Nicolás; Llaima lava débil con máximo al lago). Pista, no fix.
 - **Fondo LOCAL sobre NTI (Coppola 2024 Eq.13, uniforme) — REFUTADO S106** (S105 PR
   #386 flag OFF; A/B runs 27275241269 k=3.0 + 27276651420 barrido k=2.0/2.5, 30/30 jobs
   OK; predicciones pre-registradas design 2026-06-10 §12, A66): el sesgo SÍ se cura
@@ -2798,7 +2798,7 @@ rama que el diseño previó** — en Villarrica 2026-07-01 el cráter **no está
 (0 px a <0,5 km; el más cercano, a 0,177 km, está 27 K bajo el fondo global; gradiente radial en
 los 8 octantes). `keep_peak` no descarta el cráter: el Test 1 dispara sobre un disco frío sin señal en el cráter
 (gradiente A69 **o tope de nube**: 27 K bajo el fondo es más de lo que da la cota, y el probe no
-capturó I05), y el pico es el borde. El criterio refuta con esa sola pasada; es asimétrico por diseño. En las otras dos noches el cráter está en la máscara pero en el
+capturó I05), y el máximo es el borde. El criterio refuta con esa sola pasada; es asimétrico por diseño. En las otras dos noches el cráter está en la máscara pero en el
 rango 24/36 y 33/49 por BT, siempre bajo el fondo. **Tres noches, tres fenómenos**: 07-01 gradiente
 del cono; 08-14 flanco S tibio (hoy dispara el first pass, 5 px, y `keep_peak` no corre); 08-31 un
 objeto discreto a 2,97 km E, +8 K sobre un disco plano, dNTI-positivo, donde **`keep_peak` es
@@ -2816,8 +2816,8 @@ exacto) pero su tamaño hoy no está medido. Consecuencias para D1/D2 en `RESULT
 **Paso 0 corrido (S135, run 34091969140, `RESULTADOS_PASO0.md`)**: 9 pasadas cat-b (Lastarria,
 Tupungatito, Isluga: `test1_roi` con alerta MIROVA en la misma pasada, ±20 min) + 3 controles de
 Láscar con first pass vacío, con I05 y sin nube sospechada en ninguna. Veredicto pre-registrado
-**INTERMEDIA**: 0 pasadas se pierden con `keep_peak` OFF teniendo el pico en el cráter; 4/9 se
-pierden con el pico en el borde. **Corrección del verificador limpio (gravedad 5)**: `off_pierde`
+**INTERMEDIA**: 0 pasadas se pierden con `keep_peak` OFF teniendo el máximo en el cráter; 4/9 se
+pierden con el máximo en el borde. **Corrección del verificador limpio (gravedad 5)**: `off_pierde`
 ignoraba el second pass, que corre antes del filtro y no depende de `keep_peak`; con D2 como está
 (permisivo) el second pass rescata 3 de las 4 (Lastarria 08-28 con el píxel idéntico; Tupungatito
 08-21 con el cráter) y la cuarta (Isluga 08-19) no es señal (−3,8 K, cota A93 2,56 km del hotspot
@@ -2833,7 +2833,7 @@ el que pone el cúmulo en el cráter de Tupungatito 08-21. **D1 y D2 hay que dis
 
 **Relación con lo ya catalogado**: cierra la lectura de `docs/s133/ANILLO_TIER_A.md` (el anillo
 no explica el déficit de paridad: F1 y F2 de S134 lo refutan por dos vías); D10 (S100) justificó
-`keep_peak` con «pico = cráter», que es falso en los nevados de señal débil; D11/A82 quedan
+`keep_peak` con «máximo = cráter», que es falso en los nevados de señal débil; D11/A82 quedan
 intactas (esto es VIIRS375 y vía geométrica, no espectral).
 ⚠️ **«D11/A82 quedan intactas» ya no vale, S146 (AUDIT_S146 §2, E-01).** Se escribió en S134 y
 cuatro sesiones después, en S138, D11 quedó **CONDICIONADA en este mismo archivo** (encabezado de
