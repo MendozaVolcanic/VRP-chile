@@ -151,7 +151,7 @@ def test_el_aviso_lleva_las_dos_cifras():
     assert o["real"]["alTecho"] == CON_CIFRA                    # saturadaAlTecho conserva la cifra
     t = o["real"]["title"]
     assert "116.74 MW" in t and "al menos 43.66 MW" in t
-    assert "reproduce" in t and "MIROVA" in t and "no es una medición" in t
+    assert "calza con la suya" in t and "MIROVA" in t and "no es una medición" in t
     assert "alcanzó a contar" in t and "mínimo seguro" in t
     assert "43.66" not in o["real"]["texto"]                     # S223: la cifra del archivo ya no va a la vista
 

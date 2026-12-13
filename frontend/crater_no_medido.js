@@ -23,7 +23,7 @@
 //         el máximo de su escala de radiancia, el valor con que el SDR de NOAA marca la saturación; reproduce las cifras
 //         de MIROVA (qué hace MIROVA con el bit es SIN DATO en D38). No es una medición ni una cota
 //         inferior (#1282): el producto de fuego de NASA, independiente, da menos que el techo en Chillán 2026-12-03
-//         19:42 y más en la del 2026-12-09. La potencia de esos píxeles es una estimación que puede ser mayor o menor.
+//         19:42 y más en la del 2026-12-09. La potencia de esos píxeles puede quedar sobre o bajo el calor real.
 //         S223 (parte 7 de #1337, opción 3 aprobada por Nicolás el 2026-12-13): a la vista sólo la cifra publicada con
 //         ROTULO_TOPE; el mínimo seguro (la cifra con el valor del archivo), la cifra de MIROVA donde la vista la
 //         empareja y los topes de los sensores van al globo (tituloTope).
@@ -85,10 +85,10 @@
   }
 
   // S221 (hallazgo F3-302 de la auditoría S219; campo de #1315, ficha v1.272). La potencia del mismo detector con la
-  // radiancia que trae el archivo, para mostrarla al lado de la publicada con el techo del sensor.
+  // radiancia que trae el archivo. Desde S223 (parte 7 de #1337) va sólo al globo, como el mínimo seguro (tituloTope).
   // POR QUÉ: con muestras I04 al techo, la potencia publicada reproduce la cifra de MIROVA pero no es una medición ni una
   // cota (#1282); la del valor del archivo es lo que el sensor alcanzó a contar antes de saturar, que en esos píxeles es un
-  // mínimo, así que también puede quedarse corta. Con las dos a la vista, el operador ve cuánto pesa el techo en la pasada. La
+  // mínimo, así que también puede quedarse corta. En el globo, el operador ve cuánto pesa el techo en la pasada. La
   // vía guarda diag_codigo_mirova.vrp_mw_valor_archivo sólo cuando alguna muestra entró con el techo: 0,0 si con el valor
   // del archivo no alerta, null si esa segunda corrida falló. Devuelve {valor, publicada} sólo si el campo está y difiere
   // de vrp_mw (la misma suma de alertados, D32) tal como se muestran (dos decimales, tres bajo 1 MW): si se leen iguales,
@@ -183,7 +183,7 @@
           : "Con el valor que guarda el archivo, lo que el sensor alcanzó a contar antes de saturar, la pasada queda sin " +
             "alerta; en " + esos + " ese valor es un mínimo, así que eso no dice que no haya calor.";
     const mostrada = "La cifra mostrada" + (a && a.publicada !== null ? ", " + mw(a.publicada) + "," : "") + " usa en " +
-      esos + " el tope de la escala del canal en vez del valor del archivo, como MIROVA, cuyas cifras reproduce: no es " +
+      esos + " el tope de la escala del canal en vez del valor del archivo, como MIROVA en la práctica (así nuestra cifra calza con la suya): no es " +
       "una medición y puede quedar sobre o bajo el calor real.";
     const mir = m.mirova != null ? " MIROVA publicó " + mw(m.mirova) + " para esta pasada." : "";
     return "El sensor se saturó en " + (uno ? "1 píxel" : m.nSat + " píxeles") + " del cráter: el canal I4 (3,74 µm) " +

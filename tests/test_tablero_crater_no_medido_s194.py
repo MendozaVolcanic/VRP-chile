@@ -151,7 +151,9 @@ def test_saturada_con_techo_no_dice_minimo():
     # concordancia con 1 y con 2 o más píxeles; el tope se explica y la relación con MIROVA es de cifras, no de método
     assert "se saturó en 2 píxeles del cráter" in largo_t and "usa en esos píxeles el tope" in largo_t
     assert "se saturó en 1 píxel del cráter" in largo_h and "usa en ese píxel el tope" in largo_h
-    assert "cuyas cifras reproduce" in largo_t and "Como en las cifras de MIROVA" not in largo_t
+    # S223 (verificador de la parte 7): qué hace MIROVA con el bit es SIN DATO (D38); el texto dice que su cifra calza en la
+    # práctica, no que se sepa su método
+    assert "como MIROVA en la práctica (así nuestra cifra calza con la suya)" in largo_t and "cuyas cifras reproduce" not in largo_t
     assert "tope de la escala del canal" in largo_t
     assert m_t == {"nMir": 0, "nSat": 2, "sinPosicion": False, "alTecho": True}
     assert m_s == {"nMir": 0, "nSat": 2, "sinPosicion": False, "alTecho": False}
