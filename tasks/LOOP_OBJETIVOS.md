@@ -569,6 +569,28 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
 
 ## 6. Bitácora (la más nueva arriba; una entrada por vuelta)
 
+### 2026-12-13 16:30 UTC (S222): main v1.290 (10 PR); caja círculo de Copahue V750 en producción y reproceso de su historia en curso; mosaico y tarjetas con recuadro rojo de dato nuevo; tres estudios negativos o acotados (anticipación, búsqueda ciega, foco nuevo); plausibilidad de los 42 sin MIROVA
+
+- Mergeados: #1326 v1.281, #1328 v1.282, #1325 v1.283, #1327 v1.284 (cambio de detección), #1329 v1.285, #1330 v1.286,
+  #1331 v1.287, #1333 v1.288, #1332 v1.289, #1334 v1.290. Paso 2 de la cifra del archivo aplicado (run 49066963825, 32
+  records, 0 alertas perdidas). En curso al cerrar: #1336 y #1335 en cola de merge y la aplicación del reproceso de
+  Copahue; #1337 con la parte 7 detenida (decisión de la cifra en saturadas); barrido de vocabulario sin PR.
+- Decisiones aprobadas por Nicolás el 2026-12-13: reprocesar la historia de Copahue V750 (sólo nocturnas); los 42 sin
+  MIROVA siguen diarios por ahora; aviso de lago en Laguna del Maule y Carrán; máximo de día, nubosidad y rótulo junto
+  al número en las tarjetas; retirar una palabra vulgar de todo el repo, incluidos comentarios A45.
+- Hallazgos: 42 preliminares con 27 % de calor fumarólico creíble (Irruputuncu, Guallatiri), 12 % agua, 62 %
+  indeterminado (#1333); latencia de noche VIIRS por delante de MIROVA porque MIROVA se atrasó, MODIS de día aún atrás.
+- Bloque: `tasks/BLOQUE_ARRANQUE_S223.md`; nota viva `D:\vrp-trabajo\temporales\s222\s222_nota_viva.md`.
+
+### 2026-12-13 04:01 UTC (S221, entrada escrita por S222): main v1.278 (9 PR); cifra del archivo; áreas del laboratorio; mosaico con 53 volcanes; A/B fuera de caja
+
+- Mergeados: #1315 v1.272, #1317 v1.273, #1318 v1.274, #1319 v1.275, #1320 v1.276, #1321 v1.277, #1322 v1.278; en cola
+  al relevo, mergeados por su cola: #1323 v1.279, #1324 v1.280. #1235 cerrado sin mergear (rama conservada).
+- Decisiones aprobadas por Nicolás el 2026-12-12 y 13: Las Sopas 2b; A/B fuera de caja (Copahue adoptar con círculo,
+  Chaitén no); D-D de Cordón Caulle (cráter 2,2 km, El Azufral 0,85, Las Sopas 0,5); 13 campos geotermales; vegetación
+  WorldCover; cráteres del laboratorio de Lastarria 1,6 km y Chillán 4,0 km; búsqueda ciega v2.
+- Traspaso a S222: `D:\vrp-trabajo\temporales\s221\TRASPASO_A_S222.md` (S221 no escribió bloque de arranque).
+
 ### 2026-12-12 19:30 UTC (S220): main v1.271 (17 PR); vigilancia de cadencia con cron externo; barrido semanal NRT a Standard; día en los 42 cerrado por ahora; prospectiva de umbrales en curso; Las Sopas visto por VIIRS bajo el umbral
 
 - Mergeados: #1298 v1.255, #1299 v1.256, #1301 v1.257, #1303 v1.258, #1300 v1.259, #1305 v1.260, #1306 v1.261,
