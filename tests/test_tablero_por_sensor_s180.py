@@ -167,9 +167,11 @@ EQVRP = "isThermalArtifact(rec, innerKm) ? 0 : mirovaEqVrpDisplay(rec, innerKm, 
 
 
 def test_eqvrp_de_la_pagina_y_del_minigrafico_son_el_mismo():
-    """El minigráfico de la tarjeta usa una copia de la expresión de eqVrp de renderDetail (A102: vigilada aquí)."""
+    """El minigráfico de la tarjeta usa una copia de la expresión de eqVrp de renderDetail (A102: vigilada aquí). S222: y
+    la línea del máximo de día de la tarjeta (lineaMaxDiaTarjeta), que tiene que dar el mismo valor que las barras."""
     src = (RAIZ / "frontend" / "index.html").read_text(encoding="utf-8")
-    assert src.count("const eqVrp = (rec) => " + EQVRP + ";") == 2, "renderDetail y datosMiniGrafico"
+    assert src.count("const eqVrp = (rec) => " + EQVRP + ";") == 3, "renderDetail, datosMiniGrafico y lineaMaxDiaTarjeta"
+    assert "const eqVrp = (rec) => " + EQVRP + ";" in (_cuerpo(src, "lineaMaxDiaTarjeta") or "")
     assert EQVRP in _fuente_tag("index.html")
     assert "toDailyMax(" in (_cuerpo(src, "datosMiniGrafico") or "")
 

@@ -1,5 +1,5 @@
 // agua.js (S193, tarea del 2026-11-21: mapas más útiles para quienes revisan las anomalías). Capa de
-// cuerpos de agua y marca «pico sobre agua» para quien revisa anomalías a mano.
+// cuerpos de agua y marca «píxel más caliente sobre agua» para quien revisa anomalías a mano.
 //
 // POR QUÉ. De noche un lago guarda el calor del día y queda más tibio que la roca y la nieve que lo rodean: para el
 // detector es un conjunto de píxeles más tibios que sus vecinos, que es lo que busca. MIROVA no tiene máscara de agua
@@ -12,7 +12,7 @@
 // QUÉ HACE Y QUÉ NO. Sólo dibuja y rotula: no cambia ninguna detección, ningún valor publicado ni el nivel de alerta.
 // Una erupción también puede empezar en el agua (Laguna del Maule, maares de Carrán), así que la marca invita a mirar,
 // no descarta. El criterio es el de experiments/_s193_lagos/medir_agua.py para que el tablero y el informe digan lo
-// mismo: el píxel de la pasada con mayor temperatura de brillo MIR («pico») está «sobre agua» si UMBRAL_CELDA o más de
+// mismo: el píxel de la pasada con mayor temperatura de brillo MIR (el píxel más caliente) está «sobre agua» si UMBRAL_CELDA o más de
 // su celda (375 m en VIIRS 375, 750 m en VIIRS 750, 1 km en MODIS, la grilla de MIROVA) es agua en JRC Global Surface
 // Water v1.4 (ocurrencia de 50 % o más, 1984 a 2021). La capa (frontend/agua/<Volcan>.geojson) la genera
 // scripts/generar_capa_agua.py; contra la máscara a 30 m clasifica igual 41.988 de 41.989 píxeles de la vía
@@ -131,24 +131,24 @@
     return mejor;
   }
 
-  // Lo que el revisor necesita de una pasada: fracción de agua de la celda del pico, si está sobre agua, cuántos de
-  // sus píxeles lo están, y el contraste del pico contra el fondo (dT, K). null sin capa, sin píxeles o fuera de la
+  // Lo que el revisor necesita de una pasada: fracción de agua de la celda del píxel más caliente, si está sobre agua, cuántos de
+  // sus píxeles lo están, y el contraste del píxel más caliente contra el fondo (dT, K). null sin capa, sin píxeles o fuera de la
   // ventana de la capa.
   function aguaDePasada(r, capa) {
-    const pico = pixelPico(r);
-    if (!capa || !pico) return null;
+    const caliente = pixelPico(r);
+    if (!capa || !caliente) return null;
     const lado = ladoCeldaKm(r.sensor);
-    const fraccion = fraccionAgua(capa, pico.lat, pico.lon, lado);
+    const fraccion = fraccionAgua(capa, caliente.lat, caliente.lon, lado);
     if (fraccion === null) return null;
     const pix = pixelesValidos(r).slice(0, TOPE_PIXELES);
     let nAgua = 0;
     for (const p of pix) {
-      const f = p === pico ? fraccion : fraccionAgua(capa, p.lat, p.lon, lado);
+      const f = p === caliente ? fraccion : fraccionAgua(capa, p.lat, p.lon, lado);
       if (f !== null && f >= UMBRAL_CELDA) nAgua++;
     }
     // R3F5-V101: un fondo de 0 K es «sin fondo», no una medición: sin él no hay contraste.
-    const dT = Number.isFinite(pico.bt_k) && Number.isFinite(r.t_bg_k) && r.t_bg_k > 0 ? pico.bt_k - r.t_bg_k : null;
-    return { fraccion, sobreAgua: fraccion >= UMBRAL_CELDA, pixel: pico, ladoKm: lado, nAgua, n: pix.length, dT };
+    const dT = Number.isFinite(caliente.bt_k) && Number.isFinite(r.t_bg_k) && r.t_bg_k > 0 ? caliente.bt_k - r.t_bg_k : null;
+    return { fraccion, sobreAgua: fraccion >= UMBRAL_CELDA, pixel: caliente, ladoKm: lado, nAgua, n: pix.length, dT };
   }
 
   function pct(f) { return Math.round(f * 100) + " %"; }
@@ -157,7 +157,7 @@
   // Rótulo corto (tabla, tarjeta, popup).
   function textoAgua(m) {
     if (!m || !m.sobreAgua) return "";
-    return "pico sobre agua (" + pct(m.fraccion) + " de la celda)";
+    return "píxel más caliente sobre agua (" + pct(m.fraccion) + " de la celda)";
   }
 
   // Explicación larga (title y popup).
@@ -166,7 +166,7 @@
     const lado = m.ladoKm >= 1 ? "1 km" : Math.round(m.ladoKm * 1000) + " m";
     return "El píxel más caliente de esta pasada cae en una celda de " + lado + " de la que " + pct(m.fraccion) +
       " es agua (" + FUENTE + ")" + (m.n > 1 ? "; " + m.nAgua + " de sus " + m.n + " píxeles alertados están sobre agua" : "") +
-      (m.dT !== null ? ". Contraste del pico contra el fondo: " + num(m.dT, 1) + " K" : "") +
+      (m.dT !== null ? ". Contraste del píxel más caliente contra el fondo: " + num(m.dT, 1) + " K" : "") +
       ". De noche un lago queda más tibio que la roca a su alrededor y el detector, como el de MIROVA, puede " +
       "alertarlo (Coppola 2016a: falsas detecciones de menos de 5 MW en orillas). No es un descarte: una erupción " +
       "también puede empezar en el agua. Revísalo en el mapa.";
@@ -193,9 +193,42 @@
   const ESTILO_CAPA = { color: "#40c4ff", weight: 1.2, fillColor: "#40c4ff", fillOpacity: 0.18, interactive: false };
   const COLOR_AGUA = "#40c4ff";
 
+  // S222 (aprobado por Nicolás el 2026-12-13): aviso FIJO en los volcanes cuya fuente publicada es calor de un lago.
+  // POR QUÉ. El estudio de las 624 anomalías publicadas en los 42 preliminares (experiments/_s222_preliminares/INFORME.md,
+  // #1333, verificado con contexto limpio) las clasificó como calor de agua en estos dos volcanes: real, porque de noche
+  // el agua queda más tibia que la roca, pero no volcánico. La marca por pasada («píxel más caliente sobre agua», arriba) sale sólo con
+  // una detección de 48 h y no dice lo que ya se sabe del volcán; este aviso sí, siempre. POR QUÉ la lista aquí y no en
+  // volcanes.js: agua.js es el módulo del agua y lo cargan las tres vistas (index, mosaico, diario); volcanes.js no lo
+  // carga el diario. Un solo lugar (A102). Cifras de la tabla por volcán del informe (§5) y de §4.1. Sólo avisa: no
+  // cambia ninguna detección, valor ni nivel. Prueba: tests/test_tarjetas_dia_agua_nubes_s222.py
+  const FUENTE_FIJA_AGUA = {
+    LagunaDelMaule: "38 de las 39 anomalías publicadas en Laguna del Maule son calor de la laguna y forman una fuente " +
+      "fija (supera al azar aun con la corrección por 32 pruebas): el punto del volcán cae dentro del lago (lo mismo " +
+      "midió el estudio de lagos de noviembre de 2026).",
+    CarranLosVenados: "34 de las 50 anomalías publicadas en Carrán-Los Venados pertenecen a una fuente fija sobre un " +
+      "lago (en la mediana, el 80 % de su celda es agua), que se repite en 29 noches y no cambia con el ángulo de visión " +
+      "del sensor, como una superficie extensa y no un foco chico; ASTER (2000 a 2017) no vio un rasgo térmico ahí.",
+  };
+  const AVISO_FIJO = "calor de lago: la fuente fija de este volcán está sobre agua (no volcánica)";
+
+  // {texto, title} para la tarjeta del volcán, o null si no está en la lista.
+  function avisoFijo(volcan) {
+    const detalle = Object.prototype.hasOwnProperty.call(FUENTE_FIJA_AGUA, volcan) ? FUENTE_FIJA_AGUA[volcan] : null;
+    if (!detalle) return null;
+    return {
+      texto: "💧 " + AVISO_FIJO,
+      title: detalle + " Lo midió el estudio de plausibilidad del 2026-12-13 sobre las anomalías publicadas en los 42 " +
+        "volcanes preliminares (https://github.com/MendozaVolcanic/VRP-chile/blob/main/experiments/_s222_preliminares/INFORME.md). " +
+        "El calor es real, porque de noche el agua queda más tibia que la " +
+        "roca a su alrededor, pero no es volcánico. Este aviso es fijo y no cambia ninguna detección, valor ni nivel. " +
+        "Una detección de este volcán sin la marca «píxel más caliente sobre agua» tiene su píxel más caliente fuera del agua: esa se " +
+        "mira con atención (una erupción también puede empezar en el agua, así que tampoco la marca descarta).",
+    };
+  }
+
   const AguaTablero = {
     UMBRAL_CELDA, FUENTE, ESTILO_CAPA, COLOR_AGUA, ladoCeldaKm, fraccionAgua, pixelPico, aguaDePasada,
-    textoAgua, tituloAgua, cargarCapa, capaEnCache,
+    textoAgua, tituloAgua, cargarCapa, capaEnCache, FUENTE_FIJA_AGUA, avisoFijo,
   };
 
   if (typeof module !== "undefined" && module.exports) module.exports = AguaTablero;

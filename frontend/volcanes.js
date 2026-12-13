@@ -1,7 +1,7 @@
 // volcanes.js (S221). La lista de volcanes del tablero, en un solo lugar para index.html y mosaico.html.
 //
 // POR QUÉ. index.html tenía la lista (VOLCANOES_ALL y los activos que muestra, VOLCANOES) y mosaico.html otra, escrita a
-// mano con los 11 del NRT de 2 h: el mosaico no veía los 42 de la sombra diaria y cada cambio de la red había que
+// mano con los 11 del NRT: el mosaico no veía los 42 de la sombra diaria y cada cambio de la red había que
 // repetirlo en dos lugares (A102). El bloque se movió tal cual desde index.html (sólo dos guiones largos de comentarios pasaron a «;» y «:»). Cada página lo
 // carga en su línea de módulos de display, antes de su script principal, y usa VOLCANOES_ALL y VOLCANOES como antes.
 // Sólo display. Prueba: tests/test_mosaico_53_s221.py
@@ -67,7 +67,7 @@ const VOLCANOES_ALL = [
 ];
 
 // S180 (decisión de Nicolás, 2026-11-12: la misma funcionalidad en todas las tarjetas): las tarjetas con datos. Los 11 Tier A leen
-// data/mirova_equivalent (NRT cada 2 h); los demás, data/sombra_34 (vía «código MIROVA», diaria), sin referencia de MIROVA,
+// data/mirova_equivalent (NRT cada hora); los demás, data/sombra_34 (vía «código MIROVA», diaria), sin referencia de MIROVA,
 // cumbre de 5 km (D5) y grilla de unos 51 km. S190, D1 opción 1a (Nicolás, 2026-11-17): la lista son los 43 de la RNVV;
 // Olca-Paruma y Putana (active: false en volcanoes.yaml) no se muestran y quedan en VOLCANOES_ALL por si D1 cambia.
 const VOLCANOES = VOLCANOES_ALL.filter(v => !["OlcaParuma", "Putana"].includes(v.name)).map(v => v.hasMirova ? v : Object.assign({}, v, { fuente: "sombra_34", inner_radius_km: 5, radius_km: 25 }));

@@ -267,6 +267,8 @@ EXPLICITAS = [
      "se usa para decidir si la pasada es de día (MODIS), no se muestra"),
     ("mosaico.html", 'const s = String((r && r.sensor) || "").toUpperCase();',
      "se usa para decidir si la pasada es de día (MODIS), no se muestra"),
+    ("diurno.js", "const sCorto = nombre(o.sensorCorto, r.sensor), sLargo = nombre(o.sensorLargo, r.sensor);",
+     "S222: lineaMaximoDiurno pasa la clave a los formatos de la vista (etiquetaSensorMosaico o ETIQUETA_SENSOR y nombreSensor), que la traducen"),
     ("aviso_nuevo.js", 'return String((r && r.sensor) || "") + "|" + String((r && r.datetime_utc) || "");',
      "S222: clave interna de la pasada vista (localStorage), no se muestra"),
     ("index.html", 'const s = r.sensor || r.Sensor || "";',
