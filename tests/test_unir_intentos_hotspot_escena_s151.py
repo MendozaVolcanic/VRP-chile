@@ -193,7 +193,7 @@ def test_bloquea_sin_bt_maxima():
 
 
 def test_bloquea_sin_cumulo():
-    """Sin cumulo el tablero publica `vrp_mw` (frontend/index.html:1148-1149) y el rescate no existe."""
+    """Sin cumulo el tablero publica `vrp_mw` (rama sin `primary_cluster` de `mirovaEqVrp()` en frontend/index.html) y el rescate no existe."""
     salida, inf = mezcla(rec_test1(primary_cluster=None), rec_test1(primary_cluster=None, **MOVIDO))
     assert not inf["ok"] and "cumulo" in inf["distintos"][0]["no_es_hotspot_escena"]
 

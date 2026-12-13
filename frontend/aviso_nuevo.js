@@ -26,12 +26,19 @@
 //     suenan las dos si las dos ven la llegada antes de que cualquiera guarde), y el acuse de una llega a la otra por el
 //     evento «storage» del navegador (mosaico.html lo escucha).
 //
-// UN SOLO LUGAR para la lógica (A102); mosaico.html la usa. Prueba: tests/test_mosaico_alertas_s222.py
+//   * Cada página puede guardar lo visto con su propia clave (argumento `clave` de leer, guardar y cargar; sin él, la del
+//     mosaico). index.html usa CLAVE_VISTOS_INDEX: sondea cada 5 min y el mosaico cada 15, así que con la clave compartida
+//     index guardaría casi siempre primero la pasada como vista y el mosaico de la pantalla de pared no la vería llegar ni
+//     sonaría (S222, aprobado por Nicolás el 2026-12-13). El costo es dar por vista la pasada en cada pantalla.
+//
+// UN SOLO LUGAR para la lógica (A102); mosaico.html e index.html la usan. Pruebas: tests/test_mosaico_alertas_s222.py y
+// tests/test_index_tarjetas_s222.py
 (function (raiz) {
   "use strict";
 
   const H = 3600000;
   const CLAVE_VISTOS = "vrp_mosaico_vistos_v1";
+  const CLAVE_VISTOS_INDEX = "vrp_index_vistos_v1";   // S222: lo visto en las tarjetas de index.html (ver arriba)
   const CLAVE_SONIDO = "vrp_mosaico_sonido";
   const VENTANA_MS = 48 * H;
   const RETENCION_MS = 7 * 24 * H;
@@ -48,25 +55,25 @@
 
   // POR QUÉ tolerante: localStorage puede estar bloqueado (modo privado, política del navegador) o traer basura de una
   // versión anterior; el aviso se degrada a «sin memoria» y la página sigue.
-  function leer(storage) {
+  function leer(storage, clave) {
     try {
-      const o = JSON.parse(storage.getItem(CLAVE_VISTOS));
+      const o = JSON.parse(storage.getItem(clave || CLAVE_VISTOS));
       if (o && typeof o === "object" && o.v && typeof o.v === "object") return o;
     } catch (e) { /* sin memoria */ }
     return { v: {} };
   }
 
   // Devuelve true si guardó. Sólo se guarda `v` (la marca _almacenFallo es de la página, no del almacén).
-  function guardar(storage, estado) {
-    try { storage.setItem(CLAVE_VISTOS, JSON.stringify({ v: estado.v })); return true; } catch (e) { return false; }
+  function guardar(storage, estado, clave) {
+    try { storage.setItem(clave || CLAVE_VISTOS, JSON.stringify({ v: estado.v })); return true; } catch (e) { return false; }
   }
 
   // Estado de trabajo de un ciclo. `memoria` es el último estado de esta página (null en la carga). Si la última escritura
   // falló (memoria._almacenFallo), lo guardado no sirve (vacío o viejo) y manda la memoria. Si no, manda lo guardado,
   // porque trae el acuse de otra pestaña, unido con lo visto en memoria (lo visto sólo crece, así que unir no revive nada).
-  function cargar(storage, memoria) {
+  function cargar(storage, memoria, clave) {
     if (memoria && memoria._almacenFallo) return memoria;
-    const g = leer(storage);
+    const g = leer(storage, clave);
     if (!memoria || !memoria.v) return g;
     for (const n of Object.keys(memoria.v)) {
       const m = memoria.v[n];
@@ -176,7 +183,7 @@
     return { estado, sonar, alternar, desbloquear };
   }
 
-  const api = { CLAVE_VISTOS, CLAVE_SONIDO, VENTANA_MS, RETENCION_MS, DURACION_MS, claveDePasada, leer, guardar, cargar, revisar,
+  const api = { CLAVE_VISTOS, CLAVE_VISTOS_INDEX, CLAVE_SONIDO, VENTANA_MS, RETENCION_MS, DURACION_MS, claveDePasada, leer, guardar, cargar, revisar,
                 pendiente, pendientes, reconocer, debeSonar, crearSonido };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else raiz.AvisoNuevo = api;

@@ -160,7 +160,7 @@ def test_las_llamadas_no_corren_las_lineas_de_las_vistas():
     `pre-s171-adopcion-modd`. S180 (rediseño del tablero por sensor, tarea del 2026-11-11) cambia a
     propósito el largo de las vistas, así que esa comparación ya no puede quedar verde. Lo que vigilaba sigue vigilado:
     (1) que la llamada no agregó una línea propia, aquí abajo; (2) que la cita de index.html sigue en su símbolo, por
-    G8 (tests/test_guard_declarado_vs_efectivo_s131.py, contrato index.html:1595); (3) que el predicado de publicación
+    G8 (tests/test_guard_declarado_vs_efectivo_s131.py, contrato de `isValidDetection()` en index.html); (3) que el predicado de publicación
     no cambió en ninguna de las tres vistas, por tests/test_tablero_por_sensor_s180.py contra el tag
     `pre-s180-visualizador`, y que es el mismo en las tres, por tests/test_guard_predicado_tres_vistas_s147.py.
     """

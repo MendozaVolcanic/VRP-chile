@@ -298,6 +298,7 @@ def _sondeo(cambia_copia):
           "let _fullHistoryLoaded = false; const llamadas = [];\n"
           "function textoFallaCarga() { return ''; } function _updateRefreshTimestamp() {}\n"
           "for (const f of ['buildAlertSummary', 'buildCards', 'buildOverviewMap', 'buildNRTTable', 'renderDetail']) global[f] = () => llamadas.push(f);\n"
+          "global.revisarNuevos = () => {};\n"   # S222: el sondeo revisa las pasadas nuevas antes de buildCards (tests/test_index_tarjetas_s222.py)
           "global.CoberturaTablero = { repintar: () => llamadas.push('repintar') };\n"
           "global.document = { getElementById: () => null };\n"
           "const tic = " + cuerpo + ";\n"
