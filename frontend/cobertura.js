@@ -250,7 +250,7 @@
   // cuando le falta la noche a MÁS DE LA MITAD de los volcanes juzgados. Umbral medido (A115) en los 30 días de
   // data/cobertura de origin/main 17c6b1897: las noches legítimas sin pasada (volcán en el borde de la franja de Aqua)
   // marcaron 1 o 2 de 11 (6 casos) y la caída de Aqua 11 de 11 (3 noches)
-  // (D:/vrp-trabajo/temporales/s215/s215-tablero/m01_racimos_sin_noche_salida.txt). Se agrupa por sensor: «MODIS: sin
+  // (medición de S215; su salida no está en el repo). Se agrupa por sensor: «MODIS: sin
   // pasadas nocturnas desde ...» si faltan todas sus plataformas activas; si falta una, se nombra y se dice cuál sigue.
   //
   // NO es el aviso de cese que se quitó en S178 (#984, encargo: los textos fijos de la vía, del detector K y

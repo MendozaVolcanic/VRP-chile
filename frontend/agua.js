@@ -204,7 +204,7 @@
   const FUENTE_FIJA_AGUA = {
     LagunaDelMaule: "38 de las 39 anomalías publicadas en Laguna del Maule son calor de la laguna y forman una fuente " +
       "fija (supera al azar aun con la corrección por 32 pruebas): el punto del volcán cae dentro del lago (lo mismo " +
-      "midió S193, experiments/_s193_lagos/INFORME.md).",
+      "midió el estudio de lagos de noviembre de 2026).",
     CarranLosVenados: "34 de las 50 anomalías publicadas en Carrán-Los Venados pertenecen a una fuente fija sobre un " +
       "lago (en la mediana, el 80 % de su celda es agua), que se repite en 29 noches y no cambia con el ángulo de visión " +
       "del sensor, como una superficie extensa y no un foco chico; ASTER (2000 a 2017) no vio un rasgo térmico ahí.",
@@ -217,8 +217,9 @@
     if (!detalle) return null;
     return {
       texto: "💧 " + AVISO_FIJO,
-      title: detalle + " Es el estudio de las anomalías publicadas en los 42 volcanes preliminares " +
-        "(experiments/_s222_preliminares/INFORME.md). El calor es real, porque de noche el agua queda más tibia que la " +
+      title: detalle + " Lo midió el estudio de plausibilidad del 2026-12-13 sobre las anomalías publicadas en los 42 " +
+        "volcanes preliminares (https://github.com/MendozaVolcanic/VRP-chile/blob/main/experiments/_s222_preliminares/INFORME.md). " +
+        "El calor es real, porque de noche el agua queda más tibia que la " +
         "roca a su alrededor, pero no es volcánico. Este aviso es fijo y no cambia ninguna detección, valor ni nivel. " +
         "Una detección de este volcán sin la marca «píxel más caliente sobre agua» tiene su píxel más caliente fuera del agua: esa se " +
         "mira con atención (una erupción también puede empezar en el agua, así que tampoco la marca descarta).",

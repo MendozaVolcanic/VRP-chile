@@ -160,7 +160,9 @@ process.stdout.write(JSON.stringify({ lista: Object.keys(A.FUENTE_FIJA_AGUA).sor
     for k in ("maule", "carran"):
         a = o[k]
         assert a["texto"] == "💧 calor de lago: la fuente fija de este volcán está sobre agua (no volcánica)"
-        assert "experiments/_s222_preliminares/INFORME.md" in a["title"]
+        # el observador no abre rutas del repo: el globo da el enlace al estudio (verificador de #1337)
+        assert "https://github.com/MendozaVolcanic/VRP-chile/blob/main/experiments/_s222_preliminares/INFORME.md" in a["title"]
+        assert "(experiments/" not in a["title"] and ", experiments/" not in a["title"]
         assert "no cambia" in a["title"] and "píxel más caliente sobre agua" in a["title"]
         assert "—" not in a["title"] and "–" not in a["title"]
     assert "38 de las 39" in o["maule"]["title"] and "34 de las 50" in o["carran"]["title"]
