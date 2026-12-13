@@ -22,7 +22,12 @@ Brazos de V750-B -> `roi_v750` (caja_roi, pipeline/mirova_v750_codigo.py):
       corrido con crater sólo en Cordón Caulle, da 101 de 101 protegidas y E 29 contra 31 de B4 (experiments/
       _s182_pcc_crater/). Mover la región sensible al volcán es lo que el .m declara (l. 105-125, D-48). Decisión de
       Nicolás del 2026-11-13 (YAML y reproceso de PCC).
-Uso: python scripts/roi_v750b_a_grillas.py --brazo B4c [--escribir]   (sin --escribir sólo muestra el diff)
+  B4d (S221) B4c con circulo en Copahue (def más el círculo de inner_radius_km alrededor de (X0, Y0)). No es un brazo
+      de V750-B. POR QUÉ: la alerta de MIROVA del 2026-08-10 05:54 en Copahue (0,40 MW a 3,75 km) cae una fila al
+      norte del 7 x 7 de def; el A/B preregistrado de S221 (rama s221-ab-fuera-caja) midió esta caja en las cuatro
+      estaciones de 2026: recupera esa alerta y no enciende ninguna otra noche en 780 pasadas. Adopción aprobada por
+      Nicolás el 2026-12-13. Es el brazo que rige desde entonces: volver a aplicar B4c devolvería Copahue a def.
+Uso: python scripts/roi_v750b_a_grillas.py --brazo B4d [--escribir]   (sin --escribir sólo muestra el diff)
 """
 from __future__ import annotations
 
@@ -37,12 +42,13 @@ VOLCANES = ("Chaiten", "NevadosDeChillan", "Copahue", "Isluga", "Lascar", "Lasta
             "PuyehueCordonCaulle", "Tupungatito", "Villarrica")
 SENSIBLES_B4 = ("PuyehueCordonCaulle", "Tupungatito")     # PREREGISTRO_V750B.md §2, tabla de brazos
 CRATER_B4C = ("PuyehueCordonCaulle",)                     # S182: B4 con crater en estos
+CIRCULO_B4D = ("Copahue",)                                # S221: B4c con circulo en estos
 TIPO = {"B0": "def", "B1": "sens", "B2": "crater", "B3": "inner", "B5": "corona"}
 COMENTARIO_VIEJO = '# roi_v750: la región sensible del código de MIROVA para el volcán. Hoy "def" en todos'
 COMENTARIO_NUEVO = '# roi_v750: la región sensible del código de MIROVA para el volcán. Hasta la lectura de V750-B, "def" en todos'
 # la línea que cierra el comentario: sin nota (hoy) o con la nota del brazo puesto. VF1-02 del verificador S169: una
 # segunda aplicación la reemplaza, no la deja con el brazo anterior
-NOTA = re.compile(r"^# caja_roi\(\)\.(?: Puesto por la lectura de V750-B: brazo B\dc? \(scripts/roi_v750b_a_grillas\.py\)\.)?$",
+NOTA = re.compile(r"^# caja_roi\(\)\.(?: Puesto por la lectura de V750-B: brazo B\d[cd]? \(scripts/roi_v750b_a_grillas\.py\)\.)?$",
                   re.M)
 
 
@@ -52,8 +58,11 @@ def roi_por_volcan(brazo):
         return {v: ("sens" if v in SENSIBLES_B4 else "def") for v in VOLCANES}
     if brazo == "B4c":
         return {v: ("crater" if v in CRATER_B4C else "sens" if v in SENSIBLES_B4 else "def") for v in VOLCANES}
+    if brazo == "B4d":
+        return {v: ("circulo" if v in CIRCULO_B4D else "crater" if v in CRATER_B4C else "sens" if v in SENSIBLES_B4
+                    else "def") for v in VOLCANES}
     if brazo not in TIPO:
-        raise ValueError(f"brazo desconocido: {brazo!r} (válidos B0 a B5 y B4c)")
+        raise ValueError(f"brazo desconocido: {brazo!r} (válidos B0 a B5, B4c y B4d)")
     return {v: TIPO[brazo] for v in VOLCANES}
 
 
@@ -81,7 +90,7 @@ def variante(texto, brazo):
 def main(argv=None):
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
-    ap.add_argument("--brazo", required=True, choices=("B0", "B1", "B2", "B3", "B4", "B4c", "B5"))
+    ap.add_argument("--brazo", required=True, choices=("B0", "B1", "B2", "B3", "B4", "B4c", "B4d", "B5"))
     ap.add_argument("--escribir", action="store_true", help="escribe el YAML; sin esto sólo muestra el diff")
     a = ap.parse_args(argv)
     viejo = YAML.read_text(encoding="utf-8")

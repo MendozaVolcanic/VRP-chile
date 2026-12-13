@@ -180,7 +180,7 @@ BIT_BOWTIE_VIIRS = 0b100000000
 # diagnóstico, no un valor de MIROVA: cubre el píxel del cráter y sus vecinos inmediatos con cualquier desorden
 # de barrido cerca del nadir.
 CELDAS_DATO_CRATER = 2
-TIPOS_ROI = ("def", "sens", "crater", "inner", "corona")
+TIPOS_ROI = ("def", "sens", "crater", "inner", "corona", "circulo")
 # S193 (F2-V303): nombre que el diagnóstico da a la caja de VIIRS 375, que no es ninguna de TIPOS_ROI: caja_v375, la C13
 # (13 x 13 celdas de 375 m) sobre el cráter dentro de la ROI1 física. Sólo etiqueta; no elige nada.
 ROI_DIAG_V375 = "c13_crater"
@@ -416,7 +416,7 @@ def latlon_de(grilla, fila, col):
 
 # ---------------------------------------------------------------------------------------------------- ROI
 def caja_roi(tipo="def", n=None, celda_crater=None, inner_km=None, lado_sensible=7, lado_anillo=21,
-             paso_m=PASO_V750_M):
+             paso_m=PASO_V750_M, pos_centro=None):
     """BOX del .m: 0 resto de la grilla, 1 región conservadora, 2 región sensible (los nombres ROI1/ROI2 de los
     comentarios del .m están al revés de la matriz: BOX == 2 es la cumbre sensible; memoria del código OSF, S158).
 
@@ -433,6 +433,19 @@ def caja_roi(tipo="def", n=None, celda_crater=None, inner_km=None, lado_sensible
       crater def con el cuadro sensible movido al cráter (B2; para VIIRS 375, lado_sensible=13 es la caja C13)
       inner  def con la región sensible = el círculo de inner_km alrededor del centro (B3)
       corona la lectura del comentario del .m: corona sensible 21 x 21 con el centro conservador 7 x 7 (B5)
+      circulo (S221) def más sensible toda celda cuyo centro está a inner_km o menos de pos_centro, la posición
+             fraccionaria de (X0, Y0) en la grilla (posicion_centro_grilla). No es un brazo de V750-B.
+
+    POR QUÉ circulo (S221; adopción aprobada por Nicolás el 2026-12-13): en Copahue VIIRS 750 la alerta de MIROVA del
+    2026-08-10 05:54 (0,40 MW a 3,75 km) cae en la celda (29, 30), una fila al norte del 7 x 7 de def, y con el umbral
+    conservador no alcanza (margen 0,976; con el sensible, 3,563). El A/B preregistrado de S221 midió esta caja
+    (brazo B1) en las cuatro estaciones de 2026: recupera esa alerta (0,422 MW) y no enciende ninguna otra noche en
+    780 pasadas (driver y cajas en la rama s221-ab-fuera-caja, experiments/_s221_ab_fuera_caja/). El radio es el
+    inner_radius_km del KML de MIROVA (volcanoes.yaml), no uno ajustado a la pasada; el centro es (X0, Y0) y no la
+    celda n // 2 de inner, porque así se midió (en Copahue (X0, Y0) cae en (32,67; 33,33), no en un centro de celda). El margen de 1e-9 km es
+    el del brazo medido: hace que una celda justo en el borde cuente igual que en el A/B, sin depender del redondeo.
+    Que esta sea la caja de MIROVA para Copahue no está demostrado (su configuración por volcán no está publicada):
+    es la reconstrucción medida más simple que reproduce lo que publica.
     """
     n = n_celdas(paso_m) if n is None else n
     c = n // 2
@@ -458,6 +471,12 @@ def caja_roi(tipo="def", n=None, celda_crater=None, inner_km=None, lado_sensible
             raise ValueError("caja_roi('inner') necesita inner_km")
         r, q = np.indices((n, n))
         b[np.hypot(r - c, q - c) * paso_m / 1000.0 <= inner_km] = 2
+    elif tipo == "circulo":
+        if inner_km is None or pos_centro is None:
+            raise ValueError("caja_roi('circulo') necesita inner_km y pos_centro")
+        b[c - h2:c + h2 + 1, c - h2:c + h2 + 1] = 2
+        r, q = np.indices((n, n))
+        b[np.hypot(r - pos_centro[0], q - pos_centro[1]) * paso_m / 1000.0 <= inner_km + 1e-9] = 2
     else:
         raise ValueError(f"tipo de ROI desconocido: {tipo!r} (válidos {TIPOS_ROI})")
     return b
@@ -1327,8 +1346,10 @@ def calcular_vrp_granulo(rad, lat, lon, angulos, nombre_volcan, vent_lat, vent_l
     else:
         celda = celda_de(g, vent_lat, vent_lon)
         roi_usada = tipo_roi or g.get("roi", "def")
+        # S221: pos_centro sólo lo usa la caja circulo (Copahue en VIIRS 750); las demás lo ignoran.
         box = caja_roi(roi_usada, n=g["n"], celda_crater=celda, inner_km=inner_km,
-                       lado_sensible=cfg["lado_sensible"], lado_anillo=cfg["lado_anillo"], paso_m=g["paso"])
+                       lado_sensible=cfg["lado_sensible"], lado_anillo=cfg["lado_anillo"], paso_m=g["paso"],
+                       pos_centro=posicion_centro_grilla(g))
     # S195: la zona A del laboratorio; en producción s_zona_a es None y la llamada es la de siempre.
     s_a = s_zona_a(nombre_volcan)
     zona_a = None if s_a is None else mascara_zona_a(box, pos, float(g["paso"]), inner_km)

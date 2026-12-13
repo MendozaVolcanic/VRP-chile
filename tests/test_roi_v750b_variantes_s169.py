@@ -16,6 +16,8 @@ las líneas de los otros 34 queden idénticas con cualquier brazo.
 
 S182: rige B4c (B4 con la caja del cráter en Cordón Caulle; decisión de Nicolás del 2026-11-13: yaml y reproceso
 de PCC, sobre la lectura descriptiva de experiments/_s182_pcc_crater/). Las pruebas de B4 siguen para el brazo B4.
+S221: rige B4d (B4c con la caja circulo en Copahue; adopción aprobada por Nicolás el 2026-12-13, sobre el A/B
+preregistrado de las cuatro estaciones). Las de B4c siguen para el brazo B4c.
 """
 from __future__ import annotations
 
@@ -36,12 +38,14 @@ _spec = importlib.util.spec_from_file_location("roi_v750b_a_grillas", REPO / "sc
 R = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(R)
 
-BRAZOS = ("B0", "B1", "B2", "B3", "B4", "B4c", "B5")
+BRAZOS = ("B0", "B1", "B2", "B3", "B4", "B4c", "B4d", "B5")
 ESPERADO = {"B0": {v: "def" for v in R.VOLCANES}, "B1": {v: "sens" for v in R.VOLCANES},
             "B2": {v: "crater" for v in R.VOLCANES}, "B3": {v: "inner" for v in R.VOLCANES},
             "B4": {v: ("sens" if v in ("PuyehueCordonCaulle", "Tupungatito") else "def") for v in R.VOLCANES},
             "B4c": {v: ("crater" if v == "PuyehueCordonCaulle" else "sens" if v == "Tupungatito" else "def")
                     for v in R.VOLCANES},
+            "B4d": {v: ("circulo" if v == "Copahue" else "crater" if v == "PuyehueCordonCaulle" else "sens"
+                        if v == "Tupungatito" else "def") for v in R.VOLCANES},
             "B5": {v: "corona" for v in R.VOLCANES}}
 
 
@@ -58,14 +62,14 @@ def _volcanes_yaml():
     return {v["name"]: v for v in yaml.safe_load((REPO / "volcanoes.yaml").read_text(encoding="utf-8"))["volcanoes"]}
 
 
-def test_hoy_rige_b4c():
-    """S182: rige B4c (B4 de V750-B con crater en Cordón Caulle, decisión de Nicolás del 2026-11-13): la variante B4c
-    es el archivo tal cual, los 11 tienen los valores de B4c, la nota del comentario dice B4c y los 34 de la sombra
-    siguen en def. (S173: antes regía B4.)"""
-    assert R.variante(_texto(), "B4c") == _texto()
+def test_hoy_rige_b4d():
+    """S221: rige B4d (B4c con circulo en Copahue, adopción aprobada por Nicolás el 2026-12-13): la variante B4d es el
+    archivo tal cual, los 11 tienen los valores de B4d, la nota del comentario dice B4d y los 34 de la sombra siguen en
+    def. (S182 a S221 regía B4c, con crater en Cordón Caulle; S173, B4.)"""
+    assert R.variante(_texto(), "B4d") == _texto()
     vol = yaml.safe_load(_texto())["volcanes"]
-    assert {v: vol[v]["roi_v750"] for v in R.VOLCANES} == ESPERADO["B4c"]
-    assert "Puesto por la lectura de V750-B: brazo B4c (scripts/roi_v750b_a_grillas.py)." in _texto()
+    assert {v: vol[v]["roi_v750"] for v in R.VOLCANES} == ESPERADO["B4d"]
+    assert "Puesto por la lectura de V750-B: brazo B4d (scripts/roi_v750b_a_grillas.py)." in _texto()
     otros = _otros(vol)
     assert len(otros) == 44 and all(vol[v]["roi_v750"] == "def" for v in otros)
 
@@ -128,7 +132,8 @@ def test_el_valor_llega_a_la_caja_de_la_via(brazo, tmp_path, monkeypatch):
             celda = MV.celda_de(g, vy[v]["vent_lat"], vy[v]["vent_lon"]) if "vent_lat" in vy[v] else \
                 MV.celda_de(g, vy[v]["lat"], vy[v]["lon"])
             box = MV.caja_roi(g["roi"], n=g["n"], celda_crater=celda, inner_km=float(vy[v]["inner_radius_km"]),
-                              lado_sensible=cfg["lado_sensible"], lado_anillo=cfg["lado_anillo"], paso_m=g["paso"])
+                              lado_sensible=cfg["lado_sensible"], lado_anillo=cfg["lado_anillo"], paso_m=g["paso"],
+                              pos_centro=MV.posicion_centro_grilla(g))
             assert box.shape == (g["n"], g["n"]) and (box == 2).any(), (brazo, v)
     finally:
         MV._referencias.cache_clear()
@@ -179,12 +184,14 @@ def test_main_escribe_el_brazo_pedido(brazo, tmp_path, monkeypatch):
 
 def test_main_sin_escribir_no_toca_el_archivo_y_muestra_el_cambio(tmp_path, monkeypatch, capsys):
     ruta = _copia_del_yaml(tmp_path, monkeypatch)
-    # S182: rige B4c, así que el diff se mira pidiendo B0 (Cordón Caulle vuelve de crater y Tupungatito de sens a def)
+    # S221: rige B4d, así que el diff se mira pidiendo B0 (Cordón Caulle vuelve de crater, Tupungatito de sens y Copahue
+    # de circulo a def)
     assert R.main(["--brazo", "B0"]) == 0
     assert ruta.read_text(encoding="utf-8") == _texto()
     salida = capsys.readouterr().out
     assert salida.count("roi_v750: sens}") == 1 and salida.count("roi_v750: crater}") == 1
-    assert "+  Tupungatito:" in salida and "+  PuyehueCordonCaulle:" in salida
+    assert salida.count("roi_v750: circulo}") == 1
+    assert "+  Tupungatito:" in salida and "+  PuyehueCordonCaulle:" in salida and "+  Copahue:" in salida
 
 
 def test_main_rechaza_un_brazo_que_no_existe(tmp_path, monkeypatch):
@@ -195,7 +202,7 @@ def test_main_rechaza_un_brazo_que_no_existe(tmp_path, monkeypatch):
     assert ruta.read_text(encoding="utf-8") == _texto()
 
 
-@pytest.mark.parametrize("primero,despues", [("B1", "B4"), ("B2", "B0"), ("B4", "B4"), ("B4", "B4c")])
+@pytest.mark.parametrize("primero,despues", [("B1", "B4"), ("B2", "B0"), ("B4", "B4"), ("B4", "B4c"), ("B4c", "B4d")])
 def test_aplicar_dos_veces_deja_solo_el_segundo(primero, despues, tmp_path, monkeypatch):
     """VF1-02 del verificador S169: probar un brazo y después aplicar el elegido en el mismo árbol deja valores Y
     comentario del segundo; volver a B0 deja def en todos con la nota de B0."""
