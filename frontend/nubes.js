@@ -37,7 +37,7 @@
   const ESPERA_FALLA_MS = 10 * 60000;   // tras una falla no se reintenta en cada redibujo de las tarjetas
   const CLAVE = "vrp_nubes_v1";
   const H = 3600000;
-  const ATRIBUCION = "Open-Meteo (open-meteo.com), datos CC BY 4.0";
+  const ATRIBUCION = "Open-Meteo, open-meteo.com, datos CC BY 4.0";
 
   const CLASES = {
     despejado: { clave: "despejado", simbolo: "○", texto: "despejado" },
@@ -160,26 +160,27 @@
 
   // {texto, title} o null. nocheUtc: "AAAA-MM-DD HH:MM" de la última pasada nocturna (null si no hay); fmtHora la pone
   // en la hora de la vista (Chile). Sin la hora de esa pasada en la serie (más vieja que past_days), sólo «ahora».
-  function linea(serie, nocheUtc, ahoraMs, fmtHora) {
+  // breve (tarjetas compactas de los preliminares): el texto lleva una sola cifra, la de la noche si la hay; el globo, las dos.
+  function linea(serie, nocheUtc, ahoraMs, fmtHora, breve) {
     if (!serie) return null;
     const tN = nocheUtc ? Date.parse(String(nocheUtc).slice(0, 16).replace(" ", "T") + "Z") : NaN;
     const vN = nubeEn(serie, tN), vA = nubeEn(serie, ahoraMs);
     if (vN === null && vA === null) return null;
     const cN = clase(vN), cA = clase(vA), partes = [], globo = [];
     if (cN) {
-      partes.push(cN.simbolo + " " + pct(vN) + " en la última pasada nocturna");
-      globo.push("Última pasada nocturna: " + String(nocheUtc).slice(0, 16) + " UTC" + (fmtHora ? ", " + fmtHora(nocheUtc) : "") +
+      partes.push("noche " + cN.simbolo + " " + pct(vN));
+      globo.push("«noche»: la última pasada nocturna, " + String(nocheUtc).slice(0, 16) + " UTC" + (fmtHora ? ", " + fmtHora(nocheUtc) : "") +
         "; nubosidad del modelo a las " + horaDe(serie, tN) + " UTC, la hora más cercana: " + pct(vN) + " (" + cN.texto + ").");
     }
     if (cA) {
-      partes.push("ahora " + cA.simbolo + " " + pct(vA));
+      if (!(breve && cN)) partes.push("ahora " + cA.simbolo + " " + pct(vA));
       globo.push("Ahora, " + horaDe(serie, ahoraMs) + " UTC: " + pct(vA) + " (" + cA.texto + ").");
     }
     return {
-      texto: "nubes (modelo): " + partes.join(" · "),
+      texto: "nubes: " + partes.join(" · "),
       title: globo.join(" ") + " El infrarrojo no atraviesa las nubes: con el cielo cubierto «sin anomalía» no dice que " +
-        "no haya calor. Es la nubosidad total de un modelo meteorológico regional (" + ATRIBUCION + ") en su celda que " +
-        "contiene al volcán (" + fmtCoord(serie.lat) + ", " + fmtCoord(serie.lon) + "), no una observación del píxel: " +
+        "no haya calor. Es la nubosidad total de un modelo meteorológico regional (" + ATRIBUCION + ") en la celda del " +
+        "modelo que contiene al volcán (" + fmtCoord(serie.lat) + ", " + fmtCoord(serie.lon) + "), no una observación del píxel: " +
         "una nube sobre el cráter puede no estar en el modelo, y al revés. " + CLASES.despejado.simbolo + " bajo " +
         UMBRAL_DESPEJADO + " %, " + CLASES.parcial.simbolo + " de " + UMBRAL_DESPEJADO + " a " + (UMBRAL_CUBIERTO - 1) +
         " %, " + CLASES.cubierto.simbolo + " desde " + UMBRAL_CUBIERTO + " %. No cambia ninguna detección, valor ni nivel.",
@@ -188,11 +189,11 @@
 
   // Navegador: llena `host` cuando llega la nubosidad (de la caché, en el acto). Vacío, no se ve (CSS :empty).
   // puntos: los volcanes de la página ({name, lat, lon}), la misma lista en index y mosaico para compartir la caché.
-  function pintar(host, nombre, nocheUtc, volcanes, fmtHora) {
+  function pintar(host, nombre, nocheUtc, volcanes, fmtHora, breve) {
     if (!host) return;
     const pts = (volcanes || []).map(v => ({ nombre: v.name, lat: v.lat, lon: v.lon }));
     cargar(pts).then(series => {
-      const l = series ? linea(series.get(nombre), nocheUtc, Date.now(), fmtHora) : null;
+      const l = series ? linea(series.get(nombre), nocheUtc, Date.now(), fmtHora, breve) : null;
       if (!l || !host.isConnected) return;
       host.textContent = l.texto;
       host.title = l.title;

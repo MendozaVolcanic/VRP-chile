@@ -117,12 +117,13 @@ process.stdout.write(JSON.stringify({ t,
   avisoYa: lineaMaxDiaTarjeta(recs, 5, null, recs[0]),
   ambas: lineaMaxDiaTarjeta(recs, 5, recs[0], recs[0]) }));""", [DIA_SAT, NOCHE_MAX, DIA_LIMPIA, NOCHE_OTRA])
     t = o["t"]
-    assert t["texto"].startswith("☀ máx. de día · 30 d: 116.74 MW · 2026-12-03 19:42 (Chile), VIIRS 375")
+    assert t["texto"] == "☀ máx. de día · 30 d: 116.74 MW el 2026-12-03 · ⊘ saturada; 43.66 MW con el valor del archivo"
     assert "43.66 MW" in t["texto"] and "valor del archivo" in t["texto"]
-    assert len(t["texto"]) <= 130, t["texto"]   # breve: la explicación larga va en el globo
+    assert len(t["texto"]) <= 100, t["texto"]   # breve: la hora, el sensor y la explicación van en el globo
     assert "techo del sensor" in t["title"] and "43.66" in t["title"] and "reflejo solar" in t["title"]
+    assert "2026-12-03 19:42 UTC, VIIRS NOAA-21 375 m" in t["title"]
     # el control limpio no lleva aviso; sin pasadas de día, nada
-    assert o["limpio"]["texto"] == "☀ máx. de día · 30 d: 4.97 MW · 2026-12-10 18:30 (Chile), VIIRS 375"
+    assert o["limpio"]["texto"] == "☀ máx. de día · 30 d: 4.97 MW el 2026-12-10"
     assert o["sinDia"] is None
     # sin repetir: la pasada limpia ya está en la línea ☀ de 48 h -> nada; saturada y ya arriba -> sólo el aviso
     assert o["mismaLimpia"] is None
@@ -269,18 +270,23 @@ const ahora = Date.UTC(2026, 11, 10, 14, 10);
 const fmt = t => t + ' (Chile)';
 process.stdout.write(JSON.stringify({
   ambos: N.linea(s, '2026-12-10 05:50', ahora, fmt),
+  breve: N.linea(s, '2026-12-10 05:50', ahora, fmt, true),
+  breveSinNoche: N.linea(s, null, ahora, fmt, true),
   soloAhora: N.linea(s, '2026-12-01 05:50', ahora, fmt),
   sinNoche: N.linea(s, null, ahora, fmt),
   nada: N.linea(null, '2026-12-10 05:50', ahora, fmt),
   fuera: N.linea(s, '2026-12-01 05:50', Date.UTC(2026, 11, 20, 0, 0), fmt) }));""",
               _respuesta(1, valor=lambda i, j: {6: 92, 14: 45}.get(i, 10)))
     a = o["ambos"]
-    assert a["texto"] == "nubes (modelo): ☁ 92 % en la última pasada nocturna · ahora ⛅ 45 %"
+    assert a["texto"] == "nubes: noche ☁ 92 % · ahora ⛅ 45 %"
     for parte in ("2026-12-10 06:00 UTC", "2026-12-10 05:50 UTC", "Open-Meteo", "CC BY 4.0", "no una observación",
                   "no atraviesa las nubes", "20 %", "80 %", "No cambia ninguna detección"):
         assert parte in a["title"], parte
-    assert o["soloAhora"]["texto"] == "nubes (modelo): ahora ⛅ 45 %"
-    assert o["sinNoche"]["texto"] == "nubes (modelo): ahora ⛅ 45 %"
+    assert o["soloAhora"]["texto"] == "nubes: ahora ⛅ 45 %"
+    # tarjeta compacta: una sola cifra en el texto (la de la noche si la hay); el globo dice las dos
+    assert o["breve"]["texto"] == "nubes: noche ☁ 92 %" and "45 %" in o["breve"]["title"]
+    assert o["breveSinNoche"]["texto"] == "nubes: ahora ⛅ 45 %"
+    assert o["sinNoche"]["texto"] == "nubes: ahora ⛅ 45 %"
     assert o["nada"] is None and o["fuera"] is None
     assert "—" not in a["title"] and "–" not in a["title"]
 

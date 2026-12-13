@@ -158,8 +158,8 @@
   // tarjeta ya dice con su cifra (la línea ☀ de 48 h) y recAviso la del aviso de saturación o cráter no medido; si el
   // máximo es la misma pasada no se repite ni su cifra ni su aviso. Cada vista pone sus formatos (o.mw, o.hora,
   // o.sensorCorto, o.sensorLargo), su rótulo (o.rotulo) y el módulo de crater_no_medido.js (o.cnm, que este módulo no
-  // carga). Con o.breve (index), el aviso de saturación es corto, con la cifra del valor del archivo; la explicación
-  // entera va al globo. {texto, title} o null. Sólo display.
+  // carga). Con o.breve (index), la tarjeta angosta lleva sólo la cifra y el día (o.fecha) y el aviso de saturación es
+  // corto, con la cifra del valor del archivo; la hora, el sensor y la explicación entera van al globo. {texto, title} o null. Sólo display.
   function lineaMaximoDiurno(maxDia, o) {
     o = o || {};
     if (!maxDia || !maxDia.rec) return null;
@@ -172,6 +172,7 @@
     const aviso = !st ? "" : " · " + C.SIMBOLO + " " + (o.breve ? textoSaturadaBreve(st, mw) : C.textoCrater(st));
     return {
       texto: SIMBOLO + " " + (o.rotulo || "máx. de día del período") + ": " + (r === o.recCifra ? "la pasada de día de arriba"
+        : o.breve ? mw(maxDia.v) + " MW el " + (o.fecha ? o.fecha(dt) : dt.slice(0, 10))
         : mw(maxDia.v) + " MW · " + (o.hora ? o.hora(dt) : dt) + ", " + nombre(o.sensorCorto, r.sensor)) + aviso,
       title: "Máximo de las pasadas de día del período: " + dt + " UTC, " + nombre(o.sensorLargo, r.sensor) + ". " +
         "De día la lectura puede incluir reflejo solar, así que no fija el valor ni el nivel de la tarjeta." +
@@ -182,7 +183,7 @@
   // del archivo; «techo del sensor», «no es una medición» y «puede quedarse corta» van en el globo (tituloCrater).
   function textoSaturadaBreve(st, mw) {
     const a = st.archivo;
-    if (a && typeof a.valor === "number") return a.valor > 0 ? "saturada; con el valor del archivo, " + mw(a.valor) + " MW"
+    if (a && typeof a.valor === "number") return a.valor > 0 ? "saturada; " + mw(a.valor) + " MW con el valor del archivo"
                                                               : "saturada; sin alerta con el valor del archivo";
     return "saturada: cifra con el techo del sensor";
   }
