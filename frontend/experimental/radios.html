@@ -149,7 +149,7 @@ code { font-family: var(--font-data); font-size: .8em; }
 
 <header class="cab">
   <h1>Radio del edificio volcánico</h1>
-  <p>El «flanco» es el anillo entre el cráter (radio de MIROVA) y el borde del edificio. El laboratorio (P0) vigila ahí, aparte del cráter, para que un calor conocido y constante no esconda un foco nuevo en otra parte del volcán. Mueve el círculo naranjo hasta donde termina el edificio, guárdalo y lleva el YAML al repositorio (pasos al final del panel).</p>
+  <p>El «flanco» es el anillo entre el cráter del laboratorio (el radio de MIROVA, salvo en Cordón Caulle, Lastarria y Chillán, que tienen uno propio más chico) y el borde del edificio. El laboratorio (P0) vigila ahí, aparte del cráter, para que un calor conocido y constante no esconda un foco nuevo en otra parte del volcán. Mueve el círculo naranjo hasta donde termina el edificio, guárdalo y lleva el YAML al repositorio (pasos al final del panel).</p>
   <p class="aviso" id="aviso" hidden></p>
 </header>
 
@@ -219,7 +219,7 @@ code { font-family: var(--font-data); font-size: .8em; }
       <ol class="pasos">
         <li>En cada volcán, mueve el círculo naranjo hasta el borde del edificio y pulsa «Guardar radio».</li>
         <li>Pulsa «Copiar YAML» (o «Descargar YAML»).</li>
-        <li>Pégaselo a Claude en una sesión de VRP Chile. Claude corre <code>python scripts/radios_laboratorio.py aplicar</code>, que valida cada radio (volcán de la partición, mayor que el radio interno de MIROVA, hasta 30 km), cambia sólo esos números en <code>config/areas_laboratorio.yaml</code> y rehace los radios vigentes de esta página, y abre el pull request.</li>
+        <li>Pégaselo a Claude en una sesión de VRP Chile. Claude corre <code>python scripts/radios_laboratorio.py aplicar</code>, que valida cada radio (volcán de la partición, mayor que el cráter del laboratorio, hasta 30 km), cambia sólo esos números en <code>config/areas_laboratorio.yaml</code> y rehace los radios vigentes de esta página, y abre el pull request.</li>
         <li>Cuando el pull request se fusiona y el sitio se publica, el volcán aparece aquí como «fijado» con su fecha.</li>
       </ol>
     </div>
@@ -312,7 +312,7 @@ function iniciar(DATOS, FONDOS, VIGENTES) {
     if (c.agua) return "agua";
     return c.d <= r ? "flanco" : "resto";
   }
-  var NOMBRE_AREA = { crater: "Cráter (radio MIROVA)", agua: "Agua", flanco: "Flanco", resto: "Fuera del edificio" };
+  var NOMBRE_AREA = { crater: "Cráter (laboratorio)", agua: "Agua", flanco: "Flanco", resto: "Fuera del edificio" };
 
   function ponerFondo() {
     var f = FONDOS[actual.nombre];
@@ -442,7 +442,7 @@ function iniciar(DATOS, FONDOS, VIGENTES) {
     ["crater", "agua", "flanco", "resto"].forEach(function (a) {
       if (a === "crater" && v.inner_km == null) return;
       var tr = document.createElement("tr");
-      var etiquetaArea = NOMBRE_AREA[a] + (a === "crater" ? ", " + fmt(v.inner_km, 0) + " km" : a === "flanco" ? ", hasta " + fmt(radio, 1) + " km" : "");
+      var etiquetaArea = NOMBRE_AREA[a] + (a === "crater" ? ", " + fmt(v.inner_km, 1) + " km" : a === "flanco" ? ", hasta " + fmt(radio, 1) + " km" : "");
       [etiquetaArea, por[a][0], Object.keys(por[a][1]).length].forEach(function (val, i) {
         var td = document.createElement("td"); td.textContent = String(val); if (i) td.className = "n"; tr.appendChild(td);
       });
@@ -472,7 +472,7 @@ function iniciar(DATOS, FONDOS, VIGENTES) {
     var avisoR = document.getElementById("aviso-radio");
     avisoR.hidden = !(v.inner_km != null && radio <= v.inner_km);
     document.getElementById("guardar").disabled = !avisoR.hidden;
-    avisoR.textContent = "El radio elegido no pasa del radio interno de MIROVA (" + fmt(v.inner_km || 0, 0) + " km): todo lo que está dentro es cráter y el flanco queda vacío. No se puede guardar así.";
+    avisoR.textContent = "El radio elegido no pasa del cráter del laboratorio (" + fmt(v.inner_km || 0, 1) + " km): todo lo que está dentro es cráter y el flanco queda vacío. No se puede guardar así.";
     document.getElementById("nota-ventana").textContent =
       "Noches distintas con al menos un alertado en el área, de " + v.noches_con_pasada + " noches con pasada nocturna de la vía (" +
       (v.primera_noche || "sin datos") + " a " + (v.ultima_pasada_utc ? v.ultima_pasada_utc.slice(0, 10) : "sin datos") +
@@ -527,7 +527,7 @@ function iniciar(DATOS, FONDOS, VIGENTES) {
     document.getElementById("v-titulo").textContent = v.titulo;
     document.getElementById("v-meta").textContent =
 "Tier A · cráter " + fmt(v.lat, 4) + ", " + fmt(v.lon, 4) +
-      (v.inner_km != null ? " · radio interno MIROVA " + fmt(v.inner_km, 0) + " km" : " · sin radio interno de MIROVA");
+      (v.inner_km != null ? " · cráter del laboratorio " + fmt(v.inner_km, 1) + " km" : " · sin radio de cráter");
     document.getElementById("estado").textContent = "";
     radio = radioInicial(v); tocado = false;
     rango.value = String(radio); salida.textContent = fmt(radio, 1);
@@ -557,7 +557,7 @@ function iniciar(DATOS, FONDOS, VIGENTES) {
       par.append(s, document.createTextNode(k.txt)); f1.appendChild(par);
     });
     var f2 = document.createElement("div"); f2.className = "fila";
-    [["#5fe3f0", "solid", "radio interno MIROVA"], ["#ffffff", "dashed", "vigente en el repositorio"], ["#ffb020", "solid", "radio elegido"]].forEach(function (c) {
+    [["#5fe3f0", "solid", "cráter del laboratorio"], ["#ffffff", "dashed", "vigente en el repositorio"], ["#ffb020", "solid", "radio elegido"]].forEach(function (c) {
       var par = document.createElement("span"); par.className = "par";
       var caja = document.createElement("span"); caja.className = "ln-caja";
       var s = document.createElement("span"); s.className = "ln"; s.style.borderTopColor = c[0]; s.style.borderTopStyle = c[1];
