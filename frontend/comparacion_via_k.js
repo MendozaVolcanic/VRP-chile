@@ -18,7 +18,7 @@
   // pre-s180-reemplazo-historia. Desde la adopción: K de la guardia. Cada día cae en una sola ventana.
   const VENTS = [["historia", "Historia: desde marzo hasta la adopción"], ["adopcion", "Desde la adopción"]];
   const COLOR = { via: "#66bb6a", k: "#ffb74d", mir: "#ef5350", gris: "#7a8fa6" };
-  const st = { ref: "tabla", vent: "historia", vol: "NevadosDeChillan", sens: "MODIS", soloProt: false, d: null };
+  const st = { ref: "tabla", vent: "adopcion", vol: "NevadosDeChillan", sens: "MODIS", soloProt: false, d: null };   // S223: abre en «Desde la adopción». POR QUÉ: quien mira la página de turno necesita primero cómo anda hoy el detector de producción; la historia de marzo a noviembre queda a un clic
   const $ = id => document.getElementById(id);
   const pct = x => x == null ? "sin dato" : (100 * x).toFixed(1).replace(".", ",") + " %";
   const num = x => x == null ? "sin dato" : Number(x).toFixed(2).replace(".", ",");
