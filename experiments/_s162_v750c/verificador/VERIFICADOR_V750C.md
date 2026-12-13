@@ -48,7 +48,7 @@
 - C4a. Confunde interpolador (lineal vs vecino) con remuestreo (nativo vs grilla) con geometria (posicion de la grilla).
 - C4b. El vecino mas cercano puede ser mas ruidoso y detectar mas en todo, no solo en las cumbres.
 - C4c. Los sustitutos del barrido nativo no son el barrido.
-- C4d. Puede ser el fondo o la ZONA de la caja (umbrales conservadores fuera del 7x7) y no el pico.
+- C4d. Puede ser el fondo o la ZONA de la caja (umbrales conservadores fuera del 7x7) y no el máximo.
 
 **V5 (25 negativos vs 4; 114,3 ponderados).**
 - C5a. «Publica» puede ser el predicado del oraculo y no el del dashboard (A97).

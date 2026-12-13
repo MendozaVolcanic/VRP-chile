@@ -131,11 +131,11 @@ tiene **2582/2601 píxeles positivos** (casi toda la grilla 51×51), valores
 diurno completo** — de día el sol calienta toda la escena en el MIR (A24: el TIF
 "Last" es producto de visualización, no VRP-per-pixel sumable). Implicación: el R2
 MODIS diurno NO puede medir "concordancia de todos los píxeles" (daría "solo
-MIROVA" ≈ toda la grilla). Debe medir si el **pico** del TIF MIROVA (el cráter,
+MIROVA" ≈ toda la grilla). Debe medir si el **máximo** del TIF MIROVA (el cráter,
 ~0.51) coincide ESPACIALMENTE con nuestro hotspot. `compare_tif_mirova_vs_ours.py`
 (hoy VIIRS-only) necesita adaptación: (1) buscar record MODIS, (2) apuntar al TIF
 MODIS de mayo, (3) leer del perfil `_daytime_modis_enabled`, (4) métrica de
-concordancia del pico, no suma.
+concordancia del máximo, no suma.
 
 ### Plan de cierre (cuando termine run 26695436240)
 1. `git pull` (traer los 2 JSON de mayo).
@@ -143,7 +143,7 @@ concordancia del pico, no suma.
    --start 2026-05-08 --end 2026-05-21` → [1] Δrecall/precisión, [2] nuevas
    diurnas, [3] R3 TP-MIROVA vs FP-solar. OJO: usa CONS (latest_consolidado.csv);
    el GT diurno de NdC puede estar en OCR (A11) → cruzar también OCR si CONS=0.
-3. R2 pixel-level de ≥1 evento MODIS diurno vs su TIF (concordancia del pico).
+3. R2 pixel-level de ≥1 evento MODIS diurno vs su TIF (concordancia del máximo).
 4. Criterio §7: recall diurno ↑ en ≥1 vol SIN precisión global <0.50 + ≥1 evento
    validado pixel-level. Si FP solares dominan → NO adoptar, documentar.
 5. Si valida → `enable_daytime_modis:true` en mirova_equivalent.yaml con TAG + OK

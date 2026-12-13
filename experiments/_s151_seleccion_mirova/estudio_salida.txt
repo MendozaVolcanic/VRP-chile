@@ -159,9 +159,9 @@ Villarrica            0.256  0.344
       MIROVA alerta ese sitio en otra pasada               0 de 0           0 de 1
       por volcan: cerca {}; lejos {'Llaima': 1}
       por satelite: cerca {}; lejos {'MODIS_AQUA': 1}
-      exceso del PIXEL PICO lejano, MW                        nan            +1.52
-      exceso del pixel pico del crater, MW                    nan            +0.29
-      log10(pico lejano / pico crater)                        nan            +0.72
+      exceso del PIXEL MAS CALIENTE lejano, MW                        nan            +1.52
+      exceso del pixel mas caliente del crater, MW                    nan            +0.29
+      log10(maximo lejano / maximo crater)                        nan            +0.72
 
    ---- VIIRS375: lejanas con foco identificado 84, alertas 351. Umbral de 'calor en el crater': Z_CAL 3.28 (p95 del nulo) y, estricto, la mediana del crater en las alertas 7.20
    T1 simetrico: calor en el crater y foco lejano fuerte a la vez -> MIROVA informo lejos / cerca
@@ -237,35 +237,35 @@ Villarrica            0.256  0.344
       MIROVA alerta ese sitio en otra pasada              3 de 15          5 de 38
       por volcan: cerca {'Lastarria': 2, 'Isluga': 6, 'Llaima': 1, 'Lascar': 5, 'PuyehueCordonCaulle': 1}; lejos {'Lascar': 6, 'Isluga': 9, 'Tupungatito': 4, 'PlanchonPeteroa': 5, 'Copahue': 5, 'NevadosDeChillan': 5, 'Chaiten': 1, 'Villarrica': 1, 'Llaima': 1, 'Lastarria': 1}
       por satelite: cerca {'VIIRS_NOAA21': 11, 'VIIRS_NOAA20': 4}; lejos {'VIIRS_NOAA20': 14, 'VIIRS_NOAA21': 19, 'VIIRS_SNPP': 5}
-      exceso del PIXEL PICO lejano, MW                      +0.13            +0.29
-      exceso del pixel pico del crater, MW                  +0.06            +0.04
-      log10(pico lejano / pico crater)                      +0.34            +1.01
+      exceso del PIXEL MAS CALIENTE lejano, MW                      +0.13            +0.29
+      exceso del pixel mas caliente del crater, MW                  +0.06            +0.04
+      log10(maximo lejano / maximo crater)                      +0.34            +1.01
       Mann-Whitney cerca contra lejos: {'e_hot': 0.003, 'e_hot_pico': 0.0, 'ratio': 0.0001, 'ratio_pico': 0.0, 'z_hot': 0.0001, 'hot_d_o': 0.5211, 'e_cr': 0.0338, 'e_cr_pico': 0.0079}
       permutacion de la etiqueta dentro de cada volcan, z del lejano: p = 0.0001 (10000 sorteos)
       logistica, n = 53 (lejos 1, cerca 0):
          z del lejano                       logL  -22.60  AIC   49.2
-         pico lejano                        logL  -18.45  AIC   40.9
-         pico crater                        logL  -27.68  AIC   59.4
-         pico lejano + pico crater          logL  -12.33  AIC   30.7
-         z lejano + pico crater             logL  -21.75  AIC   49.5
-         razon pico lejano / pico crater    logL  -20.10  AIC   44.2
-         el crater agregado al pico lejano: razon de verosimilitud p = 0.0004699
+         maximo lejano                        logL  -18.45  AIC   40.9
+         maximo crater                        logL  -27.68  AIC   59.4
+         maximo lejano + maximo crater          logL  -12.33  AIC   30.7
+         z lejano + maximo crater             logL  -21.75  AIC   49.5
+         razon maximo lejano / maximo crater    logL  -20.10  AIC   44.2
+         el crater agregado al maximo lejano: razon de verosimilitud p = 0.0004699
       frontera z 18 a 26: cerca 5, lejos 10
-         PlanchonPeteroa  2026-07-13 05:24:02 lejos z  18.8 pico lejano  0.31 MW pico crater  0.04 MW
-         Lascar           2026-09-20 05:24:02 cerca z  18.9 pico lejano  0.13 MW pico crater  0.10 MW
-         Isluga           2026-05-10 06:12:01 lejos z  19.2 pico lejano  0.23 MW pico crater  0.07 MW
-         Llaima           2026-08-09 05:18:02 lejos z  19.3 pico lejano  0.16 MW pico crater  0.01 MW
-         Isluga           2026-09-19 05:42:02 cerca z  20.5 pico lejano  0.19 MW pico crater  0.05 MW
-         Isluga           2026-09-12 06:18:02 lejos z  21.0 pico lejano  0.24 MW pico crater  0.04 MW
-         Isluga           2026-09-21 05:42:00 lejos z  21.1 pico lejano  0.21 MW pico crater  0.10 MW
-         Isluga           2026-05-29 06:36:00 lejos z  21.1 pico lejano  0.24 MW pico crater  0.04 MW
-         PlanchonPeteroa  2026-09-11 05:54:01 lejos z  22.1 pico lejano  0.14 MW pico crater  0.01 MW
-         Isluga           2026-09-22 04:48:02 cerca z  22.7 pico lejano  0.23 MW pico crater  0.05 MW
-         Lascar           2026-06-28 05:00:02 cerca z  24.3 pico lejano  0.20 MW pico crater  0.09 MW
-         Isluga           2026-09-19 05:00:01 lejos z  24.4 pico lejano  0.21 MW pico crater  0.02 MW
-         Isluga           2026-07-01 05:00:01 lejos z  24.4 pico lejano  0.20 MW pico crater  0.03 MW
-         Llaima           2026-05-15 06:24:01 cerca z  25.0 pico lejano  0.16 MW pico crater  0.01 MW
-         Lascar           2026-09-21 05:06:02 lejos z  25.4 pico lejano  0.21 MW pico crater  0.07 MW
+         PlanchonPeteroa  2026-07-13 05:24:02 lejos z  18.8 maximo lejano  0.31 MW maximo crater  0.04 MW
+         Lascar           2026-09-20 05:24:02 cerca z  18.9 maximo lejano  0.13 MW maximo crater  0.10 MW
+         Isluga           2026-05-10 06:12:01 lejos z  19.2 maximo lejano  0.23 MW maximo crater  0.07 MW
+         Llaima           2026-08-09 05:18:02 lejos z  19.3 maximo lejano  0.16 MW maximo crater  0.01 MW
+         Isluga           2026-09-19 05:42:02 cerca z  20.5 maximo lejano  0.19 MW maximo crater  0.05 MW
+         Isluga           2026-09-12 06:18:02 lejos z  21.0 maximo lejano  0.24 MW maximo crater  0.04 MW
+         Isluga           2026-09-21 05:42:00 lejos z  21.1 maximo lejano  0.21 MW maximo crater  0.10 MW
+         Isluga           2026-05-29 06:36:00 lejos z  21.1 maximo lejano  0.24 MW maximo crater  0.04 MW
+         PlanchonPeteroa  2026-09-11 05:54:01 lejos z  22.1 maximo lejano  0.14 MW maximo crater  0.01 MW
+         Isluga           2026-09-22 04:48:02 cerca z  22.7 maximo lejano  0.23 MW maximo crater  0.05 MW
+         Lascar           2026-06-28 05:00:02 cerca z  24.3 maximo lejano  0.20 MW maximo crater  0.09 MW
+         Isluga           2026-09-19 05:00:01 lejos z  24.4 maximo lejano  0.21 MW maximo crater  0.02 MW
+         Isluga           2026-07-01 05:00:01 lejos z  24.4 maximo lejano  0.20 MW maximo crater  0.03 MW
+         Llaima           2026-05-15 06:24:01 cerca z  25.0 maximo lejano  0.16 MW maximo crater  0.01 MW
+         Lascar           2026-09-21 05:06:02 lejos z  25.4 maximo lejano  0.21 MW maximo crater  0.07 MW
       nuestras alertas con foco lejano: recaptura del segundo pase = 0 (el primer pase, Tests 2 y 3, lo alerto) en 7 de 15
 
    ---- VIIRS750: lejanas con foco identificado 4, alertas 73. Umbral de 'calor en el crater': Z_CAL 3.36 (p95 del nulo) y, estricto, la mediana del crater en las alertas 6.05
@@ -309,9 +309,9 @@ Villarrica            0.256  0.344
       MIROVA alerta ese sitio en otra pasada               0 de 1           0 de 1
       por volcan: cerca {'Isluga': 1}; lejos {'Tupungatito': 1}
       por satelite: cerca {'VIIRS_NOAA21_750': 1}; lejos {'VIIRS_NOAA20_750': 1}
-      exceso del PIXEL PICO lejano, MW                      +0.56            +1.04
-      exceso del pixel pico del crater, MW                  +0.13            +0.03
-      log10(pico lejano / pico crater)                      +0.64            +1.59
+      exceso del PIXEL MAS CALIENTE lejano, MW                      +0.56            +1.04
+      exceso del pixel mas caliente del crater, MW                  +0.13            +0.03
+      log10(maximo lejano / maximo crater)                      +0.64            +1.59
       nuestras alertas con foco lejano: recaptura del segundo pase = 0 (el primer pase, Tests 2 y 3, lo alerto) en 0 de 1
 
 
@@ -444,30 +444,30 @@ Villarrica            0.256  0.256
       MIROVA alerta ese sitio en otra pasada               1 de 9          0 de 28
       por volcan: cerca {'Lastarria': 2, 'Isluga': 4, 'Lascar': 3}; lejos {'Lascar': 4, 'Tupungatito': 4, 'Copahue': 5, 'Chaiten': 1, 'PlanchonPeteroa': 2, 'Villarrica': 1, 'Isluga': 7, 'NevadosDeChillan': 3, 'Llaima': 1}
       por satelite: cerca {'VIIRS_NOAA21': 8, 'VIIRS_NOAA20': 1}; lejos {'VIIRS_NOAA20': 8, 'VIIRS_NOAA21': 16, 'VIIRS_SNPP': 4}
-      exceso del PIXEL PICO lejano, MW                      +0.13            +0.31
-      exceso del pixel pico del crater, MW                  +0.06            +0.04
-      log10(pico lejano / pico crater)                      +0.34            +1.01
+      exceso del PIXEL MAS CALIENTE lejano, MW                      +0.13            +0.31
+      exceso del pixel mas caliente del crater, MW                  +0.06            +0.04
+      log10(maximo lejano / maximo crater)                      +0.34            +1.01
       Mann-Whitney cerca contra lejos: {'e_hot': 0.0169, 'e_hot_pico': 0.0001, 'ratio': 0.0025, 'ratio_pico': 0.0003, 'z_hot': 0.0005, 'hot_d_o': 0.162, 'e_cr': 0.162, 'e_cr_pico': 0.0269}
       permutacion de la etiqueta dentro de cada volcan, z del lejano: p = 0.0005 (10000 sorteos)
       logistica, n = 37 (lejos 1, cerca 0):
          z del lejano                       logL  -12.71  AIC   29.4
-         pico lejano                        logL  -10.40  AIC   24.8
-         pico crater                        logL  -17.19  AIC   38.4
-         pico lejano + pico crater          logL   -5.65  AIC   17.3
-         z lejano + pico crater             logL  -11.55  AIC   29.1
-         razon pico lejano / pico crater    logL  -10.14  AIC   24.3
-         el crater agregado al pico lejano: razon de verosimilitud p = 0.00205
+         maximo lejano                        logL  -10.40  AIC   24.8
+         maximo crater                        logL  -17.19  AIC   38.4
+         maximo lejano + maximo crater          logL   -5.65  AIC   17.3
+         z lejano + maximo crater             logL  -11.55  AIC   29.1
+         razon maximo lejano / maximo crater    logL  -10.14  AIC   24.3
+         el crater agregado al maximo lejano: razon de verosimilitud p = 0.00205
       frontera z 18 a 26: cerca 3, lejos 7
-         PlanchonPeteroa  2026-07-13 05:24:02 lejos z  18.8 pico lejano  0.31 MW pico crater  0.04 MW
-         Lascar           2026-09-20 05:24:02 cerca z  18.9 pico lejano  0.13 MW pico crater  0.10 MW
-         Llaima           2026-08-09 05:18:02 lejos z  19.3 pico lejano  0.16 MW pico crater  0.01 MW
-         Isluga           2026-09-19 05:42:02 cerca z  20.5 pico lejano  0.19 MW pico crater  0.05 MW
-         Isluga           2026-09-12 06:18:02 lejos z  21.0 pico lejano  0.24 MW pico crater  0.04 MW
-         Isluga           2026-09-21 05:42:00 lejos z  21.1 pico lejano  0.21 MW pico crater  0.10 MW
-         Isluga           2026-09-22 04:48:02 cerca z  22.7 pico lejano  0.23 MW pico crater  0.05 MW
-         Isluga           2026-09-19 05:00:01 lejos z  24.4 pico lejano  0.21 MW pico crater  0.02 MW
-         Isluga           2026-07-01 05:00:01 lejos z  24.4 pico lejano  0.20 MW pico crater  0.03 MW
-         Lascar           2026-09-21 05:06:02 lejos z  25.4 pico lejano  0.21 MW pico crater  0.07 MW
+         PlanchonPeteroa  2026-07-13 05:24:02 lejos z  18.8 maximo lejano  0.31 MW maximo crater  0.04 MW
+         Lascar           2026-09-20 05:24:02 cerca z  18.9 maximo lejano  0.13 MW maximo crater  0.10 MW
+         Llaima           2026-08-09 05:18:02 lejos z  19.3 maximo lejano  0.16 MW maximo crater  0.01 MW
+         Isluga           2026-09-19 05:42:02 cerca z  20.5 maximo lejano  0.19 MW maximo crater  0.05 MW
+         Isluga           2026-09-12 06:18:02 lejos z  21.0 maximo lejano  0.24 MW maximo crater  0.04 MW
+         Isluga           2026-09-21 05:42:00 lejos z  21.1 maximo lejano  0.21 MW maximo crater  0.10 MW
+         Isluga           2026-09-22 04:48:02 cerca z  22.7 maximo lejano  0.23 MW maximo crater  0.05 MW
+         Isluga           2026-09-19 05:00:01 lejos z  24.4 maximo lejano  0.21 MW maximo crater  0.02 MW
+         Isluga           2026-07-01 05:00:01 lejos z  24.4 maximo lejano  0.20 MW maximo crater  0.03 MW
+         Lascar           2026-09-21 05:06:02 lejos z  25.4 maximo lejano  0.21 MW maximo crater  0.07 MW
       nuestras alertas con foco lejano: recaptura del segundo pase = 0 (el primer pase, Tests 2 y 3, lo alerto) en 4 de 9
 
    ---- VIIRS750: lejanas con foco identificado 1, alertas 28. Umbral de 'calor en el crater': Z_CAL 3.36 (p95 del nulo) y, estricto, la mediana del crater en las alertas 4.16
@@ -510,7 +510,7 @@ Villarrica            0.256  0.256
       MIROVA alerta ese sitio en otra pasada               0 de 1           0 de 1
       por volcan: cerca {'Isluga': 1}; lejos {'Tupungatito': 1}
       por satelite: cerca {'VIIRS_NOAA21_750': 1}; lejos {'VIIRS_NOAA20_750': 1}
-      exceso del PIXEL PICO lejano, MW                      +0.56            +1.04
-      exceso del pixel pico del crater, MW                  +0.13            +0.03
-      log10(pico lejano / pico crater)                      +0.64            +1.59
+      exceso del PIXEL MAS CALIENTE lejano, MW                      +0.56            +1.04
+      exceso del pixel mas caliente del crater, MW                  +0.13            +0.03
+      log10(maximo lejano / maximo crater)                      +0.64            +1.59
       nuestras alertas con foco lejano: recaptura del segundo pase = 0 (el primer pase, Tests 2 y 3, lo alerto) en 0 de 1

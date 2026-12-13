@@ -166,7 +166,7 @@ conteo (hallazgo 2).
 - **SCRIPT:SALIDA**: `reparto_foco.py` → `reparto_foco_salida.txt`; `jepv6_exceso_por_pixel.py` →
   `jepv6_exceso_por_pixel_salida.txt`.
 - **QUÉ PASA**: V375, cenit ≤ 30°, pasadas con un solo píxel nuestro, fondo de MIROVA aplicado a ese píxel. Control
-  (N_M = 1, n = 63): el exceso del píxel de MIROVA es 0,887 del nuestro (el pico remuestreado queda 11 % más bajo).
+  (N_M = 1, n = 63): el exceso del píxel de MIROVA es 0,887 del nuestro (el máximo remuestreado queda 11 % más bajo).
   N_M = 2 (n = 48): exceso por píxel de MIROVA 0,58 del nuestro (1/N = 0,50), total 1,17. N_M = 3 (46): 0,45 y 1,35.
   N_M ≥ 4 (9): 0,42 y 1,67. Cada píxel de MIROVA lleva una fracción cercana a 1/N del foco y el total crece con N:
   es lo que predice un foco repartido por interpolación lineal (el sintético de D17 da 1,40 con tres celdas). Pero

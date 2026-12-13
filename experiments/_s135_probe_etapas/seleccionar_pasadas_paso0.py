@@ -2,7 +2,7 @@
 
 POR QUÉ. El probe de las 6 pasadas midió sólo la cara «artefacto» de la tensión A83/A84
 (Villarrica) y un control (Láscar) que resultó vacuo porque allí keep_peak nunca corre. La
-otra cara —las noches en que el pico del Test 1 SÍ es lo que MIROVA confirma— vive en
+otra cara —las noches en que el máximo del Test 1 SÍ es lo que MIROVA confirma— vive en
 Lastarria (60 %), Tupungatito (34 %) e Isluga (30 %) según S134 F3. Sin medirla, apagar
 keep_peak es una apuesta.
 

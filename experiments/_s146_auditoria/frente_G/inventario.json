@@ -695,7 +695,7 @@
   {
    "id": "G-39",
    "etapa": "5 magnitud",
-   "mecanismo": "MODIS y V750, magnitud 'nucleo focal': solo pixeles del cumulo que tambien marca el camino D legacy, mas el pico. En MODIS en los dos bloques; en V750 SOLO en el bloque del Test 1",
+   "mecanismo": "MODIS y V750, magnitud 'nucleo focal': solo pixeles del cumulo que tambien marca el camino D legacy, mas el maximo. En MODIS en los dos bloques; en V750 SOLO en el bloque del Test 1",
    "donde": "process_modis.py:1155-1160,1405-1410; process_viirs_mod.py:1313-1318; pipeline/vrp_regimes.py:cluster_focal_vrp_mw",
    "valor_efectivo": "ENABLE_FOCAL_CLUSTER_MAGNITUDE=true; ENABLE_FOCAL_CLUSTER_MAGNITUDE_VIIRS750=true; FOCAL_CLUSTER_KEEP_PEAK=true",
    "sensores": "MODIS, VIIRS750",
@@ -843,7 +843,7 @@
   {
    "id": "G-47",
    "etapa": "6 guardado",
-   "mecanismo": "Nucleo F5': para V375 se persiste (y el dashboard publica) la suma del pixel pico mas los pixeles a <= 0,75 km o con BT >= 295 K, entre los persistidos a <= inner_km del centroide",
+   "mecanismo": "Nucleo F5': para V375 se persiste (y el dashboard publica) la suma del pixel mas caliente mas los pixeles a <= 0,75 km o con BT >= 295 K, entre los persistidos a <= inner_km del centroide",
    "donde": "pipeline/f5_core.py:34-104; pipeline/store.py:551-554; frontend index 1119-1186",
    "valor_efectivo": "",
    "sensores": "VIIRS375",

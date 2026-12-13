@@ -16,9 +16,9 @@
 ## 1. La pregunta
 
 ¿Qué regla de magnitud para cúmulos chicos se acerca más a lo que publica MIROVA, en reposo y en erupción, sin
-cambiar qué se publica? Se compara la regla actual (pico si el cúmulo tiene 3 píxeles o menos y su magnitud es
+cambiar qué se publica? Se compara la regla actual (máximo si el cúmulo tiene 3 píxeles o menos y su magnitud es
 menor a 5 MW) con el modo apagado, la suma de todo el cúmulo, un umbral de 1 MW sobre la suma y un umbral de
-1 MW sobre el pico.
+1 MW sobre el máximo.
 
 ## 2. El fenómeno y el mecanismo
 
@@ -35,7 +35,7 @@ lo que ve el operador no siempre es ese número:
   y no pasa por el modo. De 1.281 pasadas con alerta que publicamos, 395 tienen el modo activo con 2 o 3
   píxeles, y **en ninguna** el número publicado cambia con ninguna variante.
 - **MODIS**: la magnitud focal (`cluster_focal_vrp_mw`) corre antes que el modo; cuando ningún píxel del cúmulo
-  es contextual, el foco ya es el píxel pico y apagar el modo no cambia nada. **En las pasadas con alerta** no
+  es contextual, el foco ya es el píxel más caliente y apagar el modo no cambia nada. **En las pasadas con alerta** no
   llega al tablero: de 88 pasadas MODIS con alerta desde marzo publicamos 11, **todas con más de 3 píxeles**; las
   77 que no publicamos, incluidas las 16 con cúmulo de 2 o 3 píxeles, llevan la etiqueta `far` (el problema de
   A82, otro frente). **En los negativos limpios sí llega** (corrección D2): en reposo MODIS publica 536 pasadas
@@ -72,9 +72,9 @@ producción) se dejan fuera de toda comparación; entre las pasadas con alerta q
 750).
 
 **Corrección D1, posterior al resultado.** La primera versión tomaba el primer conjunto que reproducía el
-centroide. El verificador encontró 12 cúmulos MODIS con más de un conjunto posible, 10 de ellos con distinto pico
+centroide. El verificador encontró 12 cúmulos MODIS con más de un conjunto posible, 10 de ellos con distinto máximo
 o suma; una de las 3 fallas del control original (Planchón Peteroa 2026-07-11 02:30) era esto, porque el conjunto
-alternativo da pico 1,0157 contra 1,016 persistido. Ahora un cúmulo ambiguo queda no reconstruible. El control
+alternativo da máximo 1,0157 contra 1,016 persistido. Ahora un cúmulo ambiguo queda no reconstruible. El control
 pasó de 2.030 de 2.033 (99,85 %) a 2.019 de 2.021 (99,90 %). Ninguno de los 12 está entre las pasadas con alerta
 que publicamos (uno es una alerta MODIS no publicada, etiqueta `far`), así que la tabla de §4 no se mueve; sí se
 mueven las sumas MODIS en negativos limpios.
@@ -88,7 +88,7 @@ reposo y 7 en la erupción de Chillán.** Razón = nuestra / MIROVA; "dif" es la
 de la variante menos la de la regla actual, con intervalo de 95 % por remuestreo de noches de volcán (negativo =
 más cerca de MIROVA).
 
-| estrato | n | actual (A) | modo apagado (B_off) | suma (B_sum) | umbral 1 MW (C) | pico 1 MW (D) |
+| estrato | n | actual (A) | modo apagado (B_off) | suma (B_sum) | umbral 1 MW (C) | máximo 1 MW (D) |
 |---|---|---|---|---|---|---|
 | reposo, todos | 1.247 | 0,704 | 0,705, dif -0,0009 [-0,0020, 0,0001] | igual a B_off | 0,704, dif +0,0001 [-0,0005, 0,0009] | 0,704, dif +0,0002 [-0,0002, 0,0008] |
 | reposo, VIIRS 750 | 175 | 0,572 | 0,576, dif -0,0067 [-0,0142, 0,0008] | igual | 0,575, +0,0009 | 0,572, +0,0012 |
@@ -177,7 +177,7 @@ variantes de `DECLARACION.md`.
 
 | id | qué cambió | por qué | efecto en cifras |
 |---|---|---|---|
-| D1 | `identificar` exige un conjunto único; si hay más de uno, el cúmulo es "ambiguo" y no reconstruible | 12 cúmulos MODIS tenían más de un conjunto posible, 10 con distinto pico o suma | control 99,85 % a 99,90 %; no reconstruibles 254 a 266; sumas MODIS en negativos limpios; nada en pasadas con alerta |
+| D1 | `identificar` exige un conjunto único; si hay más de uno, el cúmulo es "ambiguo" y no reconstruible | 12 cúmulos MODIS tenían más de un conjunto posible, 10 con distinto máximo o suma | control 99,85 % a 99,90 %; no reconstruibles 254 a 266; sumas MODIS en negativos limpios; nada en pasadas con alerta |
 | D2 | se dice que MODIS sí cambia de magnitud en negativos limpios | la frase "no llega al tablero" valía sólo para las alertas | ninguno (texto) |
 | D3 | se corrige la frase sobre la subestimación de la erupción | en VIIRS 750 la mediana sube de 0,418 a 0,498; lo que no baja es la mediana de \|log10\| | ninguno (texto) |
 | D4 | "62 de 211" pasa a "62 identificados, 28 donde el número cambia" | 62 contaba cúmulos, no pasadas afectadas | ninguno (texto) |

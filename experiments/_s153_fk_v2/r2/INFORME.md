@@ -24,7 +24,7 @@ pasada elegida primero no se puede usar, porque su GeoTIFF no corresponde a esa 
 - **Lectura**: con el lector del repo `experiments/_s151_seleccion_mirova/comun_tif.py` (importado, no modificado):
   el campo de radiancia MIR menos su mediana móvil, en desvíos robustos (z). El campo crudo no sirve, porque el
   máximo de la imagen siempre cae en el valle tibio (A69, S139 §3.2). La primera corrida, con el campo crudo
-  (`analizar.py`, `analizar_salida.txt`), lo mostró: en las cinco pasadas el pico global está a 17 a 29 km del
+  (`analizar.py`, `analizar_salida.txt`), lo mostró: en las cinco pasadas el máximo global está a 17 a 29 km del
   cráter.
 - **Umbrales**: los p95 que S151 midió sobre pasadas RUTINA de VIIRS 375 (`comun_tif.py`, README de
   `_s151_seleccion_mirova`), o sea lo que la imagen de MIROVA muestra cuando MIROVA miró y no alertó: un foco

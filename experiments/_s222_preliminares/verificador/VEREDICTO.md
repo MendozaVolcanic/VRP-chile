@@ -24,7 +24,7 @@ tablas de `salidas/` (para comparar números). Mis scripts y salidas están en e
 | Volcanes con alguna publicada | 33 de 42 | 33 | igual |
 | Noches-volcan con publicada | 594 | 594 | igual |
 | Pasadas válidas, noches válidas, publicadas y noches publicadas por volcán | idénticas en los 33 con publicadas | | igual |
-| Publicadas sobre agua (pico con celda >= 50 % agua JRC, porte propio con shapely) | 57 (Carrán 21, Laguna del Maule 36) | 57 | igual |
+| Publicadas sobre agua (máximo con celda >= 50 % agua JRC, porte propio con shapely) | 57 (Carrán 21, Laguna del Maule 36) | 57 | igual |
 | Noches máximas a 1 km (fuente 1): Irruputuncu / Guallatiri / Carrán / Callaqui / Ollagüe | 103 / 63 / 29 / 8 / 7 | 104 / 63 / 29 / 8 / 7 | difiere en 1 (agrupación voraz con centro media vs mediana; irrelevante) |
 | Nulo (disco de 5 km, mi MC con 2.000 sim.) | Irruputuncu, Guallatiri, Carrán, Callaqui p<0,001; Maule 0,0015; Ollagüe 0,0025; Mocho 0,002; Huequi 0,01; Antuco 0,013; Yate 0,03; Hudson 0,04; Tolhuaca 0,04 | iguales a su `p_disco` salvo ruido de simulación | coincide |
 
@@ -42,7 +42,7 @@ noches por mes), con VRP mediana 0,03 a 0,04 MW, tres satélites VIIRS distintos
 
 ## 3. Errores y debilidades en los scripts (ninguno cambia un número de lo publicado)
 
-No hallé errores de código que muevan las cifras centrales: predicado de publicación, noche, `pico` (píxel de mayor bt_k,
+No hallé errores de código que muevan las cifras centrales: predicado de publicación, noche, `maximo` (píxel de mayor bt_k,
 idéntico al de `agua.js`), porte de `fraccionAgua`, deduplicación y conteo de válidas reproducen exactos. Lo que sí
 cambia conclusiones o puede confundir:
 
@@ -57,7 +57,7 @@ cambia conclusiones o puede confundir:
    aunque se comporta distinto de la fuente 1 (0,03 MW, cenit 8) y a 3 noches el nulo no la distingue. Solo 6 detecciones.
 3. Carrán: 20 detecciones de la fuente de 29 noches quedan `d-fija` y solo 21 `c-agua`. Pero la fuente está en una
    celda 100 % agua (maar con lago de la erupción de 1955) y 34 de las 35 miembros tienen fracción de agua >= 0,2 (la
-   regla de >= 0,5 las pierde por usar solo la celda del pico). Debería ser agua casi entera: 35 de 50, no 21 de 50.
+   regla de >= 0,5 las pierde por usar solo la celda del máximo). Debería ser agua casi entera: 35 de 50, no 21 de 50.
 4. `s02_metricas.py:140-155` (réplica independiente): el denominador `n_ind_disp` cuenta cualquier otra pasada válida de la
    noche, incluidas MODIS y V750, que no pueden ver una fuente de 0,03 MW. La prueba no tiene potencia para fuentes
    débiles: Villarrica (lago de lava real) da 0 de 95. Por eso `rep_ind` casi nulo no distingue nada y no debería usarse
@@ -82,7 +82,7 @@ Hallazgos propios:
   firma de un foco pequeño real cerca del umbral, no la de un ruido de terreno: el ruido de fondo no depende del cenit.
   URL: https://en.wikipedia.org/wiki/Irruputuncu (cumbre 20°43'55"S 68°33'08"W, fumarolas 83 a 240 C, "vigorous fumarolic
   activity", ASTER) y https://en.wikipedia.org/wiki/Guallatiri (fumarolas W y SSW, 83 a 265 C). GVP no consultado.
-- **Lagos**: 57 publicadas con pico sobre agua (Carrán 21, Maule 36) más ~14 en la orilla del lago de Carrán
+- **Lagos**: 57 publicadas con máximo sobre agua (Carrán 21, Maule 36) más ~14 en la orilla del lago de Carrán
   (maar Carrán lleno de agua, https://en.wikipedia.org/wiki/Carr%C3%A1n-Los_Venados). Calor real del agua (de noche
   el lago guarda calor frente a roca o nieve), no volcánico y no vigila el volcán.
 - **Ruido de fondo del detector**: después de quitar las dos fuentes y los lagos, las publicadas restantes tienen la misma tasa que

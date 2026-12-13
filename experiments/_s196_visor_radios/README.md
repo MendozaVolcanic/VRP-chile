@@ -57,7 +57,7 @@ noches). Casillas de 1 km en coordenadas locales desde el cráter (`get_detectio
   por URL con su atribución («Powered by Esri | Sources: Esri, Vantor, Earthstar Geographics, and the GIS User
   Community») y ya no se guardan recortes: su ficha dice que la capa no es para exportar teselas fuera de línea. Si no
   carga (sin internet o en el Artifact, que bloquea imágenes de otros servidores), el visor pasa a relieve y lo avisa. El
-  modelo de elevación trae picos falsos muy negativos (Villarrica, -3.743 m): se recortan al percentil 0,5 antes de
+  modelo de elevación trae máximos falsos muy negativos (Villarrica, -3.743 m): se recortan al percentil 0,5 antes de
   sombrear. Caja de ±30 km a zoom 12 en los Tier A y ±20 km a zoom 11 en los demás.
 - El guardado desde la página publicada no se probó en un navegador con sesión de claude.ai; sí la escritura y lectura
   de la colección `radios` por `ArtifactData` y el guardado local con el YAML resultante (parsea y tiene las mismas

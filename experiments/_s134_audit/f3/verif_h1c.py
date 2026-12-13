@@ -24,7 +24,7 @@ print("\n=== final_hotspot_dist_km (valores crudos) ===")
 from collections import Counter
 print(Counter(r.get("final_hotspot_dist_km") for r in tr).most_common(4))
 
-print("\n=== H1(d) BT del pico vs fondos ===")
+print("\n=== H1(d) BT del maximo vs fondos ===")
 n=lt_bg=lt_p95=0; ds=[]
 for r in tr:
     tmax=r.get("t_max_i04_k"); tbg=r.get("t_bg_k"); p95=r.get("diag_roi_p95_k")

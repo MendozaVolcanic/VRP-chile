@@ -98,7 +98,7 @@ focalizada.
 
 ### 2. ¿Por qué el drift es tan alto?
 
-**El TIF NO contiene un pico de anomalía claro**. Sus valores van de 0.07 a
+**El TIF NO contiene un máximo de anomalía claro**. Sus valores van de 0.07 a
 0.23 MW con mediana 0.15 MW (17,936 pixels positivos). Es básicamente el mapa
 de radiancia integrada del granule, no un mapa de "hotspot detectados".
 Comparado con PP (max 0.24, n_pixels=17,927) la distribución es similar —
@@ -150,7 +150,7 @@ pero **NO se valida en geometría con el método R2 estándar**. Razones:
 2. **Geometría**: el método R2 no aplica limpiamente a PCC porque la
    anomalía es **difusa** (intrusión 2011 enfriándose en ~707 km²) en vez
    de focal (cráter). NO se puede calcular un "drift de cluster" con TIFs
-   donde los pixels no tienen un pico claro.
+   donde los pixels no tienen un máximo claro.
 
 3. **Patrón Tier A actualizado (5/5 vols R2 retroactivo S70-1)**:
    - Lastarria: PASS revisado, drift 0.752 km (focal cráter)

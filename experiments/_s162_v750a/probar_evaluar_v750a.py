@@ -78,9 +78,9 @@ Agregados tras la segunda vuelta del verificador (verificador_v2/INFORME.md, VB-
   E59 K de 45.000 MW con t_max tibio: K x 1,2 pasa el tope de 50.000 MW del tablero; explicada, se lista y no cierra.
   E60 prueba local con seis líneas «atrapada» pero una de otra pieza: §6.1 no se cumple (las seis se exigen por nombre).
 Agregados con los brazos de posición (§3 y §6 bis, decisión de Nicolás del 2026-10-27). Tres escenas de píxeles: «cerca y
-lejos» (un alertado débil en el cráter y otro más radiante a 11,25 km: radiante y pico lejos, cercano en la cumbre),
+lejos» (un alertado débil en el cráter y otro más radiante a 11,25 km: radiante y máximo lejos, cercano en la cumbre),
 «línea» (el más radiante en el cráter y 15 más débiles contiguos hacia el este: el centroide del cúmulo a 5,6 km, fuera
-del radio de 5 km; pico y cercano en el cráter) y la de Llaima con el cráter corrido del centro de la grilla:
+del radio de 5 km; máximo y cercano en el cráter) y la de Llaima con el cráter corrido del centro de la grilla:
   E61 6 alertas bajo 1 MW «cerca y lejos»: P-cercano gana en P2' y es elegible; el §6 se evalúa sobre P-cercano (P2 contra
       K en T pasa de neto -6 a -12) y las 6 pasadas que cambian salen por nombre.
   E62 6 bajas «línea» y 6 negativos «cerca y lejos»: P-pico gana solo (P-cercano empata) y el §6 se evalúa sobre él.
@@ -97,7 +97,7 @@ del radio de 5 km; pico y cercano en el cráter) y la de Llaima con el cráter c
   E73 4 alertas sólo del OCR antes del 2026-06-13: no entran a la distancia contra MIROVA (A119).
 Agregados tras el verificador limpio de los brazos de posición (verificador_posicion/INFORME.md, LISTO CON CAMBIOS;
 W3 y W4 son suyos, W5 adaptado):
-  E74 (W3) una protegida sólo del OCR que K y P publican y cercano y pico pierden (escena «anillo»): «elegible» mira
+  E74 (W3) una protegida sólo del OCR que K y P publican y cercano y máximo pierden (escena «anillo»): «elegible» mira
       también tabla más OCR, así que P-cercano no es elegible aunque gane P2' y queda P (radiante).
   E75 (W4) bajas y far_ref sólo del OCR en O: con la tabla sola E_lejana no cuenta los FALSO_POSITIVO_OCR (SIN SUSTRATO
       con neto 0, no peor) y P-cercano gana con el canal que decide (neto -8 en 16 bloques).
@@ -838,14 +838,14 @@ def _noches_once(menos):
 # ---------------------------------------------------------------- §6 bis, brazos de posición
 def px_cerca_lejos(volcan):
     """Un alertado débil (M13 1,0) en el cráter y uno más radiante (M13 2,0) 15 celdas al este (11,25 km): el cúmulo
-    del más radiante y el pico quedan lejos; el más cercano, en la cumbre."""
+    del más radiante y el máximo quedan lejos; el más cercano, en la cumbre."""
     f, c = CRATER[volcan]
     return [[f, c, 2, 0.0, 1.0], [f, c + 15, 2, 0.0, 2.0]]
 
 
 def px_linea(volcan):
     """El alertado más radiante en el cráter y 15 más débiles contiguos hacia el este: el centroide del cúmulo queda a
-    7,5 celdas (5,6 km, fuera del radio de 5 km); el pico y el más cercano, en el cráter."""
+    7,5 celdas (5,6 km, fuera del radio de 5 km); el máximo y el más cercano, en el cráter."""
     f, c = CRATER[volcan]
     return [[f, c, 2, 0.0, 2.0]] + [[f, c + k, 2, 0.0, 1.0] for k in range(1, 16)]
 
@@ -882,7 +882,7 @@ def _prot_cerca_lejos(pb):
 def px_anillo(volcan):
     """Verificador de posición (W2, W3): borde de un cuadrado de 8 celdas de radio centrado en el cráter. Es 8-conexo y su
     centroide cae EN el cráter (summit para el radiante), pero todos sus píxeles quedan a 6 km o más (far para cercano y
-    pico). El más radiante es una esquina."""
+    máximo). El más radiante es una esquina."""
     f, c = CRATER[volcan]
     pts = set()
     for k in range(-8, 9):
@@ -893,7 +893,7 @@ def px_anillo(volcan):
 
 
 def _prot_ocr_anillo(pb):
-    """E74 (W3): protegida de Láscar en O, sólo del OCR, que K y el radiante publican y cercano y pico pierden."""
+    """E74 (W3): protegida de Láscar en O, sólo del OCR, que K y el radiante publican y cercano y máximo pierden."""
     pb.pasada("Lascar", "2026-09-01 06:00", "pos", K=1.2, P=3.0, mirova_vrp=3.0, px=px_anillo("Lascar"), tabla=False)
 
 

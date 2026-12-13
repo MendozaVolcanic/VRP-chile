@@ -1,4 +1,4 @@
-"""Exploración: perfil radial del exceso de M13 alrededor del pico en las escenas con alerta, y tiempo del detector."""
+"""Exploración: perfil radial del exceso de M13 alrededor del máximo en las escenas con alerta, y tiempo del detector."""
 import time
 
 import numpy as np
@@ -22,7 +22,7 @@ for esc in C.escenas():
     for a, b in [(0, 0.5), (0.5, 1.2), (1.2, 2), (2, 3), (3, 4), (4, 5), (5, 7), (7, 10)]:
         s = (dist >= a) & (dist < b)
         prof.append(f"{a}-{b}km:{np.nanmedian(bt[s]) - ref:+.2f}K")
-    print(f"{esc['clave']:40s} pico ({pf},{pk}) BT ref anillo 8-12 km {ref:.1f} K | " + " ".join(prof))
+    print(f"{esc['clave']:40s} máximo ({pf},{pk}) BT ref anillo 8-12 km {ref:.1f} K | " + " ".join(prof))
 
 E = C.Escena(C.escenas()[0])
 t0 = time.time()

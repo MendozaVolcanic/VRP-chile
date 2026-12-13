@@ -155,7 +155,7 @@ row("H-18", "Fondo local para la MAGNITUD en MODIS (huella o anillo alrededor de
     "CONFIG", "Es la misma familia fisica que D25 (fondo por vecinos), que S138 identifico como 'la palanca real' y S145 implemento apagado en V750. La refutacion de S108 se midio con banda 21 (que S137 mostro que fabrica el primer pase MODIS) y con una metrica de records sobre 5 MW, sin referencia (MIROVA casi no publica MODIS fuera de Lascar). No refuta D25 y nadie lo ha dicho por escrito",
     "B", "docs/AUDIT_S108_AB_MODIS_VEREDICTO.md:1-41", 3)
 
-row("H-19", "Ancla del cumulo en el pico de NTI (brazo B) en vez del crater; y no re-anclar ctx_cluster (A84)",
+row("H-19", "Ancla del cumulo en el máximo de NTI (brazo B) en vez del crater; y no re-anclar ctx_cluster (A84)",
     "S106, 2026-06-11; S117", "A/B S106: workflows _archive/reproc-s106-*.yml y experiments/_s106_fase2/ (existen). Probe S117: scratchpad/probe_ctx_cluster_s117.py NO EXISTE (B-09)", "2026-01-29 a 2026-06-11", "ANTES", "VIIRS 375 y 750, 5 a 6 volcanes",
     "M260, G3K, T1", "metros de corrimiento al norte", "SI", "brazo B descartado (Llaima 2263 m, peor); A84 'no reabrir'",
     "PERDIDO", "La pata S106 tiene instrumento; la pata S117 (indistinguibles en n_pixels y VRP) lo perdio. El frente A dice que A84 se reproduce igual. Es de posicion, no de publicacion: baja prioridad",

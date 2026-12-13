@@ -101,8 +101,8 @@ for r in rows:
     ven = ven[np.isfinite(ven)]
     if ven.size == 0:
         continue
-    pico = float(ven.max())
-    z = (pico - med) / sig if sig > 0 else (math.inf if pico > med else 0.0)
+    maximo = float(ven.max())
+    z = (maximo - med) / sig if sig > 0 else (math.inf if maximo > med else 0.0)
     # Donde esta el maximo de TODA la escena (¿el calor esta en otro lado?)
     idx = np.unravel_index(np.nanargmax(np.where(fin, a, -np.inf)), a.shape)
     mlon, mlat = ds.xy(int(idx[0]), int(idx[1]))
@@ -110,7 +110,7 @@ for r in rows:
         "vol": vol, "sensor": SEN_TIF[r["sensor"]], "ts": ts.isoformat(),
         "fecha": ts.date().isoformat(),
         "med": round(med, 4), "sigma_mad": round(sig, 5),
-        "pico_crater": round(pico, 4), "z_crater": round(z, 2),
+        "pico_crater": round(maximo, 4), "z_crater": round(z, 2),
         "max_escena": round(float(a[fin].max()), 4),
         "z_max_escena": round((float(a[fin].max()) - med) / sig, 2) if sig > 0 else None,
         "dist_max_al_crater_km": round(
@@ -195,7 +195,7 @@ for vol in sorted(VENTS):
     tabla[vol] = fila
 
 R = {"_meta": {"ventana": VENTANA, "tolerancia_emparejado_min": TOL_MIN,
-               "criterio": "z = (pico 3x3 al crater - mediana escena) / (1,4826*MAD); "
+               "criterio": "z = (máximo 3x3 al crater - mediana escena) / (1,4826*MAD); "
                            "corte principal z>=5 = N-sigma summit nocturno Coppola 2016a",
                "escenas_medidas": len(ok), "pares": len(pares),
                "escenas_sin_pasada_nuestra": sin_pareja},

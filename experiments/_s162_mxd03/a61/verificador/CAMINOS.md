@@ -17,7 +17,7 @@ Worktree: C:\vrp-trabajo\s162-a61, rama s162-a61-mxd03, commit 56f721d99.
 - "Mas cerca en 48 de 48" podria ser trivial si X esta siempre corrido hacia el nadir igual que el centro.
 
 ## E2 (44 de 48 mismos pixeles: 26 por indice, 18 por residuo<0,3 km; 4 reseleccion)
-- El "indice del pixel" puede ser identico por construccion (K y X comparten la grilla del L1B, la fila/columna es la misma siempre que se elija el mismo pixel; si el script compara el indice de pixel pico pero el cumulo tiene varios pixeles, no prueba que el cumulo sea el mismo).
+- El "indice del pixel" puede ser identico por construccion (K y X comparten la grilla del L1B, la fila/columna es la misma siempre que se elija el mismo pixel; si el script compara el indice de pixel más caliente pero el cumulo tiene varios pixeles, no prueba que el cumulo sea el mismo).
 - Si el indice no se persiste, el script podria reconstruirlo desde lat/lon con la geolocalizacion de un solo brazo: tautologico.
 - Residuo medido contra el corrimiento del granulo en el pixel del crater, no en el del cumulo: si el cumulo esta a varios km, el corrimiento difiere (gradiente del corrimiento a lo largo del scan) y el umbral 0,3 km puede no discriminar.
 - Umbral 0,3 km sin nulo medido: ¿cuanto daria entre pixeles distintos (vecino a 1 km)? Si el corrimiento varia mucho, vecino y mismo pixel podrian caer bajo 0,3.

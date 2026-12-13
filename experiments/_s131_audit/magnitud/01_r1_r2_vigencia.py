@@ -11,7 +11,7 @@ DEFINICIONES (A90, dentro de la afirmacion):
     `primary_cluster` presente y `pc.vrp_mw > 0`, NOCTURNOS (solar_zenith_deg >= 90 o
     ausente), ventana declarada en cada tabla (2026 completo y 2026-06-01..hoy).
   - R1 "aplicado": `pc.focal_magnitude == True` (el bloque corrio).
-    R1 "con efecto": `pc.focal_degraded == True` (colapso al pixel pico) — es el unico
+    R1 "con efecto": `pc.focal_degraded == True` (colapso al pixel mas caliente) — es el unico
     efecto observable en el JSON; el recorte parcial (algunos pixeles fuera) NO deja
     rastro persistido.
   - R2 "aplicado": `pc.single_pixel_mode == True`.
@@ -125,7 +125,7 @@ def main():
             out["por_sensor"][bk] = dict(c)
             n = c["n_pc"] or 1
             print(f"  {bk:6s} n_pc={c['n_pc']:5d}  R1 aplicado={c['r1_aplicado']:5d} "
-                  f"({100*c['r1_aplicado']/n:5.1f}%)  R1 degradado a pico="
+                  f"({100*c['r1_aplicado']/n:5.1f}%)  R1 degradado a maximo="
                   f"{c['r1_degradado_a_pico']:5d} ({100*c['r1_degradado_a_pico']/n:5.1f}%)  "
                   f"R2 aplicado={c['r2_aplicado']:5d} ({100*c['r2_aplicado']/n:5.1f}%)  "
                   f"R2 con efecto n2-3={c['r2_con_efecto_n2_3']:5d} "

@@ -4,7 +4,7 @@ volcanes Tier A de control (Lascar, Villarrica, Llaima, Lastarria) a CSV compact
 
 Salidas (en salidas/):
   pasadas.csv     una fila por record (pasada): volcan, fuente, sensor, satelite, datetime, noche, dayflag, valida,
-                  vrp, n_pix, centroide y pico, distancias, diag (n_abs, n_p1, n_p2), t_max, t_bg, cenit, publicada.
+                  vrp, n_pix, centroide y maximo, distancias, diag (n_abs, n_p1, n_p2), t_max, t_bg, cenit, publicada.
   pixeles.csv     una fila por pixel alertado (solo pasadas con deteccion).
   resumen_extraccion.txt
 
@@ -77,7 +77,7 @@ def filas(grupo, nombre, fuente, path):
         dt = datetime.strptime(r["datetime_utc"][:16], "%Y-%m-%d %H:%M")
         noche = (dt - timedelta(hours=12)).date().isoformat()
         px = [p for p in (r.get("anomaly_pixels") or []) if p.get("lat") is not None]
-        pico = max(px, key=lambda p: p.get("bt_k") or -1) if px else None
+        maximo = max(px, key=lambda p: p.get("bt_k") or -1) if px else None
         pcv = pc.get("vrp_mw")
         pcd = pc.get("centroid_dist_km")
         if grupo == "preliminar":
@@ -93,12 +93,12 @@ def filas(grupo, nombre, fuente, path):
                    n_abs=d.get("n_abs"), n_p1=d.get("n_p1"), n_p2=d.get("n_p2"), L_hot=d.get("L_hot"), L_bk=d.get("L_bk"),
                    celdas_sin_dato=d.get("celdas_sin_dato"), cenit_sensor=r.get("sensor_zenith_deg"),
                    cenit_solar=r.get("solar_zenith_deg"), publicada=int(pub), t_bg_k=r.get("t_bg_k") or "")
-        if pico:
-            row.update(pico_lat=pico["lat"], pico_lon=pico["lon"], pico_dist_km=round(hav(v["lat"], v["lon"], pico["lat"], pico["lon"]), 3),
-                       pico_bt_k=pico.get("bt_k"))
-            if r.get("t_bg_k") and pico.get("bt_k"):
-                row["dT_pico_k"] = round(pico["bt_k"] - r["t_bg_k"], 2)
-            vn, vd = vecino_mas_cercano(nombre, pico["lat"], pico["lon"])
+        if maximo:
+            row.update(pico_lat=maximo["lat"], pico_lon=maximo["lon"], pico_dist_km=round(hav(v["lat"], v["lon"], maximo["lat"], maximo["lon"]), 3),
+                       pico_bt_k=maximo.get("bt_k"))
+            if r.get("t_bg_k") and maximo.get("bt_k"):
+                row["dT_pico_k"] = round(maximo["bt_k"] - r["t_bg_k"], 2)
+            vn, vd = vecino_mas_cercano(nombre, maximo["lat"], maximo["lon"])
             row.update(vecino=vn, pico_dist_vecino_km=round(vd, 3),
                        vecino_dist_km=round(hav(v["lat"], v["lon"], VOL[vn]["lat"], VOL[vn]["lon"]), 3),
                        pico_mas_cerca_de_vecino=int(vd < row["pico_dist_km"]))

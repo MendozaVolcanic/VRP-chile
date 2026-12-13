@@ -113,7 +113,7 @@ Reproducido exacto (`verif_h1.py` D): `pc.centroid ≠ final_hotspot` en **19/44
 construyen el marcador con `lat: r.final_hotspot_lat, lon: r.final_hotspot_lon,
 dist_km: r.final_hotspot_dist_km`. `primary_cluster.centroid` **no** dibuja (sólo se usa en
 `:1140-1141` para recortar el núcleo F5'). O sea: se dibuja la posición del snapshot contextual y
-se informa la magnitud del pico del Test 1 — dos objetos distintos en un mismo punto.
+se informa la magnitud del máximo del Test 1 — dos objetos distintos en un mismo punto.
 
 ---
 

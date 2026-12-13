@@ -22,7 +22,7 @@ pre-registro pide el estrato por separado, con al menos 3 volcanes evaluables y 
   OSF por esa ventana, noche (`Dayflag == 0`) y nuestros records a ±7 h (`:75`, `:81`).
 - Criterio (sin tocar): `muestra.py:78-79` candidato `Npix >= 3 & pub_n == 1`, control `Npix >= 3 &
   pub_n >= Npix`; `:94-103` exclusiones en orden `pasada_del_v1`, `sin_posicion_osf`,
-  `sin_pico_persistido`, `foco_mirova_lejos` (> 0,75 km de nuestro pico, `:39`); `:107` espaciado a 6 y 2.
+  `sin_pico_persistido`, `foco_mirova_lejos` (> 0,75 km de nuestro máximo, `:39`); `:107` espaciado a 6 y 2.
   Antes de eso `build` exige un record nuestro a ±10 min (`descomponer_magnitud_osf.py:92`) con cúmulo en el
   cráter (`:86-89`).
 
@@ -62,7 +62,7 @@ se alcanza.** Si se corre el probe tal cual, el estrato nevado sale INDETERMINAD
 ## 5. Techo si Nicolás decide backfill (sólo OSF, `cota_osf_anual.py`)
 
 Cuenta pasadas nevadas, nocturnas, de clase volcánica, con `Npix >= 3` y el foco de MIROVA a ≤ 0,75 km del
-**cráter**. Es un techo optimista, no el criterio: H1 exige nuestro pico, y en Nevados de Chillán 2025 el
+**cráter**. Es un techo optimista, no el criterio: H1 exige nuestro máximo, y en Nevados de Chillán 2025 el
 foco estaba a 15,46 km de mediana del cráter (embudo del control).
 
 | año | volcanes con ≥ 3 | Chaitén | Nevados de Chillán | Villarrica |
@@ -83,10 +83,10 @@ volcanes (Villarrica, Chaitén) y Chillán queda con 1.
 1. **Versión de código.** Los records de 2025 salen del backfill S120 (commits `data(backfill)` del
    2026-07-02 y 2026-07-15) y, en Villarrica, de la serie recomputada en #519 (2026-08-26). #535 es del
    2026-08-28 (`git log`). Ningún record de 2025 lleva `processed_utc` y `diag_L_bg_local_w_m2_sr_um`
-   aparece sólo en records de 2026-09 (conteo en esta sesión). O sea: el pico persistido de cualquier
+   aparece sólo en records de 2026-09 (conteo en esta sesión). O sea: el máximo persistido de cualquier
    muestra de 2025 es del régimen anterior a #535, y el probe reprocesa con el código de hoy. Un backfill
    hecho ahora quedaría en el régimen nuevo y **no sería homogéneo con v1 ni v2**. H7 del plan (tres
-   "picos", `:168-170`) ya lo declara, pero entre ventanas la heterogeneidad crece.
+   "máximos", `:168-170`) ya lo declara, pero entre ventanas la heterogeneidad crece.
 2. **Estacionalidad.** En 2024 las 117 de Villarrica caen casi todas entre enero y mayo (embudo); en 2025
    las del v2 son de febrero a abril. Verano y otoño austral: menos nieve en la cumbre, así que el gradiente
    topográfico que define al estrato sería más débil justo en las pasadas disponibles. SOSPECHA: no medí

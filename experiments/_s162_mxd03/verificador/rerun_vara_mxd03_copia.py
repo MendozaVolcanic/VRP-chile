@@ -17,7 +17,7 @@ Dos modos:
                 evaluador.
 
 Las dos preguntas del instrumento: (1) si la vara no tuviera pasadas, evaluar_sola.vara da SIN VARA (minimos de 10
-granulos y 5 noches) y el evaluador lo lee como «no detiene» con la marca SIN VARA; (2) si la posicion del pico no
+granulos y 5 noches) y el evaluador lo lee como «no detiene» con la marca SIN VARA; (2) si la posicion del maximo no
 cambiara entre brazos, dd = 0 en todas y el estado seria INDECIDIBLE, nunca un lado.
 
 Uso: python -I vara_mxd03.py --construir --ref D:/vrp-trabajo/temporales/s162_mxd03/ref

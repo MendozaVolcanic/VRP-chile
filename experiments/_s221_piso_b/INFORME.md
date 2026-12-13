@@ -15,7 +15,7 @@ las fechas ETM+ quedan sin comparar.
 
 ## 2. Qué publicó la autora (lectura del paper en la imagen de la página, A95)
 
-- Texto, p. 24: pico de SWIR1 de 372 W m⁻² sr⁻¹ µm⁻¹ el 2013-04-28 y de SWIR2 de 193 el 2013-05-14.
+- Texto, p. 24: máximo de SWIR1 de 372 W m⁻² sr⁻¹ µm⁻¹ el 2013-04-28 y de SWIR2 de 193 el 2013-05-14.
 - Fig. 10 (p. 26): el eje x **no es lineal en el tiempo**: es una barra por imagen. Las marcas rotuladas están a
   igual distancia (75 a 78 px a 400 dpi) aunque separan de 48 a 112 días, y con la serie de todas las imágenes Landsat
   que contienen a Láscar (ETM+ y OLI, órbitas 232 y 233), sin la LT08 del 2013-03-10 (sólo térmica), las 11 marcas
@@ -27,7 +27,7 @@ las fechas ETM+ quedan sin comparar.
 - Verificador limpio y ciego (`verificador_lectura/RESPUESTA.md`, con sus propios scripts sobre el raster de la
   p. 26): eje por imagen (30 marcas a 70 px con 48 a 352 días entre ellas), el mismo fechado y los mismos valores con
   1 a 2 unidades de diferencia, y la misma inversión entre texto y figura en 2013. En 2016 y 2019 la figura sí calza
-  con el texto (picos en el orden y con los valores del texto).
+  con el texto (máximos en el orden y con los valores del texto).
 - Otros valores con fecha en el texto: Láscar 2015-04-02 SWIR1 = 0; 2016-03-03 SWIR2 = 190; 2016-05-22 SWIR1 = 183
   (p. 24); Villarrica 2016-06-16, 17 y 49; 2016-10-06, 1061 y 634 (p. 20). Villarrica 2015-05-05 (1191 y 699) y
   Láscar 2019-12-06 no tienen escena OLI ese día (`villarrica_publicados_salida.txt`, `lascar_publicados_salida.txt`).

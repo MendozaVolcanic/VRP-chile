@@ -96,7 +96,7 @@ sostiene con cualquier umbral.**
   pasa la mitad del nulo. Sólo justifica un v3 preregistrado en volcanes no vistos.
 - V5 a V9 (gravedad 1 a 2): el estadístico v1 (mX sólo) sí dejaba salir al campo 1 y a Termas, pero con 8 y 7 sitios
   nulos; las pasadas no son independientes (2 a 4 por noche, no se usa n en ninguna prueba); desviaciones menores sin
-  efecto (el estado SALE se decide antes que NO evaluable; pendiente en la celda pico); y la trazabilidad (V8): el
+  efecto (el estado SALE se decide antes que NO evaluable; pendiente en la celda más caliente); y la trazabilidad (V8): el
   preregistro dice haberse escrito antes de bajar, y así fue en esta sesión (antes de que arrancara la descarga, a las 03:48Z), pero sólo
   se selló en git después de la descarga y antes del análisis, así que su texto anterior a la descarga no es
   comprobable. Bajar no mira resultados.

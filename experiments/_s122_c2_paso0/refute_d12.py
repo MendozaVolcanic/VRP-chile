@@ -7,10 +7,10 @@
 #       Si VIIRS375 también plano → Láscar difuso incluso a 375m.
 #   (2) HUECO PROPIO: el cluster tiene n_pixels>anomaly_pixels (148 vs 82 en PCC). ¿Hay un
 #       píxel-núcleo caliente FUERA de anomaly_pixels que el Paso 0 no miró?
-#   (3) ESPACIAL (A61): ¿el píxel pico está EN el cráter (real) o corrido (topográfico)?
+#   (3) ESPACIAL (A61): ¿el píxel más caliente está EN el cráter (real) o corrido (topográfico)?
 #
-# Métrica de concentración: frac del píxel pico sobre el total de radiancia del blob.
-# Foco real sub-píxel → 1 píxel domina (>40%). Blob difuso → pico ~2-5%.
+# Métrica de concentración: frac del píxel más caliente sobre el total de radiancia del blob.
+# Foco real sub-píxel → 1 píxel domina (>40%). Blob difuso → máximo ~2-5%.
 import json
 import io
 import sys
@@ -60,7 +60,7 @@ for name, pred in fam.items():
         print(f"\n{name}: {len(fts)} records con pc.vrp>1")
         print(f"  frac top-1 píxel:  mediana {statistics.median(fts):5.1f}%  "
               f"p90 {sorted(fts)[int(len(fts)*0.9)]:5.1f}%  max {max(fts):5.1f}%")
-        print(f"  vrp píxel pico:    mediana {statistics.median(peaks):5.2f}  max {max(peaks):5.2f} MW")
+        print(f"  vrp píxel más caliente:    mediana {statistics.median(peaks):5.2f}  max {max(peaks):5.2f} MW")
         conc = sum(1 for f in fts if f > 40)
         print(f"  records con núcleo real (top-1 >40%): {conc}/{len(fts)}")
 
@@ -92,9 +92,9 @@ for r in recs:
     checked += 1
 print(f"  → t_max_k es el píxel más caliente de la escena; si ~ max_bt del blob, no hay núcleo oculto.")
 
-# --- Ataque 3: ubicación del píxel pico vs cráter ---
+# --- Ataque 3: ubicación del píxel más caliente vs cráter ---
 print("\n" + "=" * 70)
-print("ATAQUE 3 — ESPACIAL (A61): ¿el píxel pico está en el cráter o corrido?")
+print("ATAQUE 3 — ESPACIAL (A61): ¿el píxel más caliente está en el cráter o corrido?")
 print("=" * 70)
 import yaml
 volc = yaml.safe_load(open(REPO / "volcanoes.yaml", encoding="utf-8"))
@@ -129,6 +129,6 @@ for r in recs:
     pk = max(ap, key=lambda p: p.get("vrp_mw") or 0)
     dpk = hav(vlat, vlon, pk["lat"], pk["lon"])
     if shown < 6:
-        print(f"  {r['datetime_utc']}: pc.vrp={pc.get('vrp_mw'):.1f} píxel-pico a {dpk:.2f}km del cráter "
+        print(f"  {r['datetime_utc']}: pc.vrp={pc.get('vrp_mw'):.1f} píxel más caliente a {dpk:.2f}km del cráter "
               f"(bt={pk.get('bt_k'):.1f}K vrp={pk.get('vrp_mw'):.2f}MW)")
     shown += 1

@@ -13,7 +13,7 @@ para responder las 3 preguntas de validación F2:
   Q2 — DEUDA LÁSCAR: ¿los records MODIS de Láscar feb ahora anclan en el cráter
        (distance_class=summit, dist<6km) en vez del Salar (far, 18-29km)?
 
-  Q3 — DEUDA CAMPO FRÍO: ¿los picos inflados (Tupungatito 190 MW, PCC 337 MW) bajaron
+  Q3 — DEUDA CAMPO FRÍO: ¿los máximos inflados (Tupungatito 190 MW, PCC 337 MW) bajaron
        (cap D9 5 MW o menos)? Comparar max pc.vrp_mw operacional vs reprocesado.
 
 Solo lee; no toca nada. Uso:

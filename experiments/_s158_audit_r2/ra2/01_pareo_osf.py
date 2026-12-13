@@ -3,7 +3,7 @@
 
 Pregunta 1 del instrumento: si el pareo estuviera roto (mapa de satelites equivocado, tolerancia mal
 puesta), la matriz de coincidencias por (Satellite, Resolution) x sensor nuestro y el histograma de dt lo
-mostrarian (una matriz difusa o un dt sin pico en 0).
+mostrarian (una matriz difusa o un dt sin máximo en 0).
 Pregunta 2: si el OSF o los records no cargaran, el numero de pares seria 0, no un cero disfrazado.
 Control positivo: el propio mapa de satelites sale del dato (argmax de la matriz), no se supone.
 

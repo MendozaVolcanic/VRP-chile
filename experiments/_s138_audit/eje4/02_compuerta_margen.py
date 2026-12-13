@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """S138 eje 4 (b) y (c): cuanto de lo que el operador VE depende de que la compuerta
 `bt > t_bg + 3 K` NO se reaplique en el segundo paso, y cuantos records summit tienen su pixel
-pico por debajo de ese margen.
+mas caliente por debajo de ese margen.
 
 Por que se puede medir sobre data/ aunque el pipeline no persista "pixeles que pasaron los
 Tests 2 y 3 y cayeron solo por la compuerta": el segundo paso (`second_pass_adjacent`,
@@ -15,14 +15,14 @@ persistido esta por debajo de t_bg + 3 K, la compuerta lo mato con certeza.
 Que mide, por volcan y sensor:
   (b1) records visibles en el dashboard (pc.vrp > 0, summit, centroide <= inner) cuya deteccion
        viene SOLO del segundo paso sin activos (fp == 0 y sp > 0), y de esos cuantos tienen el
-       pico persistido < t_bg + 3 K (certeza de compuerta).
+       maximo persistido < t_bg + 3 K (certeza de compuerta).
   (b2) noches con ALERTA MIROVA (nocturnas) cubiertas UNICAMENTE por records de ese tipo: es el
        costo en noches que tendria cerrar D2 (condicionar el segundo paso) SIN quitar D22.
-  (b3) margen del pico: max(bt_k de anomaly_pixels) - t_bg_k en records summit visibles,
+  (b3) margen del maximo: max(bt_k de anomaly_pixels) - t_bg_k en records summit visibles,
        fraccion < 3 K, con IC 95 % bootstrap; y la metrica literal t_max_k - t_bg_k < 3 K.
 
 Las dos preguntas del instrumento:
-  P1. Si la compuerta no existiera, (b1)/(b3) darian pico < t_bg + 3 en records con fp > 0;
+  P1. Si la compuerta no existiera, (b1)/(b3) darian maximo < t_bg + 3 en records con fp > 0;
       hoy eso es imposible por construccion, y se comprueba (control: debe dar 0).
   P2. Si los diag no estuvieran persistidos, fp y sp serian None y el script lo reporta como
       SIN DATO en vez de contarlos como 0.
@@ -98,9 +98,9 @@ def margen_pico(r):
     INSTRUMENTO: `anomaly_pixels` guarda solo pixeles con VRP > 0 y, cuando el Test 1
     disparo, el bloque S94 (process_viirs.py, `if final_hotspot_source == "test1"`) los
     REEMPLAZA por el footprint del Test 1 (1 pixel con keep_peak) aunque el ancla honesta
-    despues rotule la fuente como ctx_cluster. En esos records el pico persistido NO es el
-    pico del hot mask contextual: se devuelve None (SIN DATO). Verificado con el control P1:
-    sin esta exclusion, 489 records con fp > 0 mostraban pico < t_bg + 3, imposible por
+    despues rotule la fuente como ctx_cluster. En esos records el maximo persistido NO es el
+    maximo del hot mask contextual: se devuelve None (SIN DATO). Verificado con el control P1:
+    sin esta exclusion, 489 records con fp > 0 mostraban maximo < t_bg + 3, imposible por
     construccion; con ella el control debe dar 0.
     """
     if r.get("triggered_test1"):
@@ -144,7 +144,7 @@ def main():
 
     filas = []
     sin_dato_diag = 0
-    control_fp_pos_pico_bajo = 0     # debe ser 0: con fp>0 el pico no puede estar bajo el margen
+    control_fp_pos_pico_bajo = 0     # debe ser 0: con fp>0 el maximo no puede estar bajo el margen
     control_fp_pos_n = 0
     for vol in VOLS:
         d = json.load(open(ROOT / "data" / "mirova_equivalent" / f"{vol}.json",
@@ -233,11 +233,11 @@ def main():
         w.writerows(filas)
 
     print(f"Records visibles sin diag fp/sp persistidos (SIN DATO): {sin_dato_diag}")
-    print(f"Control P1: records visibles ctx con fp>0 = {control_fp_pos_n}; de ellos con pico "
+    print(f"Control P1: records visibles ctx con fp>0 = {control_fp_pos_n}; de ellos con maximo "
           f"< t_bg+3 = {control_fp_pos_pico_bajo} (debe ser 0: la compuerta del 1er paso lo impide)")
     print("\n(b1) Records VISIBLES cuya deteccion viene solo del 2do paso sin activos (fp=0, sp>0)")
     print(f"{'volcan':20s}{'reg':11s}{'sensor':9s}{'n_vis':>6s}{'solo2p':>7s}{'frac':>7s}{'IC95':>16s}"
-          f"{'pico<3K':>8s}{'sin_pix':>8s}")
+          f"{'maximo<3K':>8s}{'sin_pix':>8s}")
     for f in filas:
         fr = "SIN DATO" if f["frac_solo_2do_paso"] is None else f"{f['frac_solo_2do_paso']:.3f}"
         print(f"{f['volcan']:20s}{f['regimen']:11s}{f['sensor']:9s}{f['n_visibles']:6d}"
@@ -258,7 +258,7 @@ def main():
         lo, hi = ic_prop(s, n)
         print(f"  {b}: alertas={n} cubiertas={c} solo_2do_paso={s} "
               f"({s / n:.1%} de las alertas, IC95 [{lo:.3f},{hi:.3f}])" if n else f"  {b}: SIN DATO")
-    print("\n(b3) Margen del pico persistido (max bt_k de anomaly_pixels - t_bg_k) en records visibles")
+    print("\n(b3) Margen del maximo persistido (max bt_k de anomaly_pixels - t_bg_k) en records visibles")
     print(f"{'volcan':20s}{'reg':11s}{'sensor':9s}{'n_pico':>7s}{'<3K':>5s}{'frac':>7s}{'IC95':>16s}"
           f"{'med_K':>7s}{'literal<3K':>11s}{'lit_n':>6s}")
     for f in filas:
@@ -268,7 +268,7 @@ def main():
               f"{fr:>7s}  [{f['ic95p_lo']:.3f},{f['ic95p_hi']:.3f}]{md:>7s}"
               f"{f['literal_tmax_menos_tbg_bajo_3K']:11d}{f['literal_n']:6d}")
     # agregado por regimen y sensor
-    print("\n(b3-agregado) por regimen y sensor: fraccion de records visibles con pico < t_bg + 3 K")
+    print("\n(b3-agregado) por regimen y sensor: fraccion de records visibles con maximo < t_bg + 3 K")
     agg = collections.defaultdict(lambda: [0, 0])
     for f in filas:
         a = agg[(f["regimen"], f["sensor"])]

@@ -4,7 +4,7 @@ Limites pre-registrados (PREREGISTRO.md): 36,32 y 52,66 grados de cenit (31,589 
 geolocalizacion p. 14 y 27, altitud 833 km). Metodo: discontinuidad de regresion local (recta a cada lado,
 ventana +-H grados) sobre y - media del volcan en la ventana (efecto fijo por volcan). IC: bootstrap por volcan
 (conglomerado). Nulo: SatZen barajado dentro de cada volcan. Controles: MODIS 1 km (no agrega), angulos placebo,
-y el barrido de la discontinuidad por todo el rango (el pico deberia caer en los limites, no donde yo diga).
+y el barrido de la discontinuidad por todo el rango (el maximo deberia caer en los limites, no donde yo diga).
 """
 import sys, io, json, pathlib
 import numpy as np, pandas as pd

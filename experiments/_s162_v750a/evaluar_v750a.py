@@ -26,7 +26,7 @@ distancia neutralizada, publicado por el mismo predicado).
 Brazos de posición (§3 y §6 bis, decisión de Nicolás del 2026-10-27): P (radiante, el record de record_cumulo sin tocar),
 P-cercano y P-pico. Los tres salen de los MISMOS píxeles de paquete.P: misma detección, mismo VRP, mismo cúmulo; sólo
 cambia el punto desde donde se mide la distancia al cráter (pos_crater), y con ella la clase summit o far que decide si el
-tablero publica. Cercano = el alertado más cercano al cráter, desempate por (distancia, fila, columna); pico = el de mayor
+tablero publica. Cercano = el alertado más cercano al cráter, desempate por (distancia, fila, columna); máximo = el de mayor
 M13, con el desempate de max(). Es la misma regla de experiments/_s162_v750b/adenda2/leer_posicion_v750b.py (punto y
 record_pos), copiada aquí y marcada (punto_pos, rec_pos) para que el medidor de mutaciones la pueda romper. La regla del
 §6 bis (elegible, gana, desempate, NINGUNA POSICIÓN ELEGIBLE) se aplica en el censo antes del §6, y el §6 se evalúa
@@ -241,7 +241,7 @@ def punto_pos(o, brazo, ancla):
     experiments/_s162_v750b/adenda2/leer_posicion_v750b.py::punto (misma regla y mismo desempate; se copia y no se
     importa para que el medidor de mutaciones rompa ESTE archivo): radiante, el centroide del cúmulo 8-conexo del alertado
     de mayor M13 (el de AB.record_cumulo); cercano, el alertado más cercano al ancla, desempate por (distancia, fila,
-    columna); pico, el alertado de mayor M13, con el desempate de max() (el primero de la lista, el que siembra el
+    columna); máximo, el alertado de mayor M13, con el desempate de max() (el primero de la lista, el que siembra el
     cúmulo). `o` es la salida del .m con algún alertado."""
     px = o["pixeles"]
     if brazo == "Pcercano":
@@ -1058,7 +1058,7 @@ def main(argv=None):
         e_tot = {b: (metricas(b, "TODO", "decide")[0]["E"], e_lejana(b, "TODO", "decide")) for b in POS}
 
         def menor(cands):
-            """Menor E + E_lejana; a igual valor, P-pico (S165: la distancia de MIROVA calza mejor con el pico)."""
+            """Menor E + E_lejana; a igual valor, P-pico (S165: la distancia de MIROVA calza mejor con el máximo)."""
             return min(cands, key=lambda b: (sum(e_tot[b]), b != "Ppico"))
 
         def desempate(cands):

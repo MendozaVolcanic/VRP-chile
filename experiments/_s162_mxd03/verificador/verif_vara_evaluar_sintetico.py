@@ -3,7 +3,7 @@
 arnes (campo `pico`), llama a evaluar_sola.vara (lectura 3) sobre la vara congelada vara_viirs_mxd03.json, escribe
 vara_resultado.json, y evaluar_mxd03.vara_desde_estado lo traduce a DETIENE / SESGO POR SATELITE / NO DETIENE.
 Ninguna prueba del auditor recorre esa cadena entera. Aqui se fabrican filas del arnes para las alertas con vara estricta
-y cenit <= 35 de la vara REAL (65 granulos, Terra 31 y Aqua 34), con el pico MODIS puesto a proposito:
+y cenit <= 35 de la vara REAL (65 granulos, Terra 31 y Aqua 34), con el maximo MODIS puesto a proposito:
   caso A  M (MxD03) a 0,3 km del objeto VIIRS de la noche y C (interp) a 2,3 km, mismo signo en Terra y Aqua;
           los 20 nulos en un circulo de 2 km alrededor de C. Esperado: MXD03 MAS CERCA -> NO DETIENE.
   caso B  al reves (C cerca, M lejos). Esperado: INTERP MAS CERCA -> DETIENE. Es el control positivo de que la cadena

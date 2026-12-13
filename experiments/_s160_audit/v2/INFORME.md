@@ -232,7 +232,7 @@
 ## SEGUIMIENTOS (fuera de eje)
 
 1. El primer pase promedia los 8 vecinos sobre el NTI crudo, con los píxeles calientes adentro (pipeline/detection_context.py:483-486). MIROVA saca antes de la población de vecinos los píxeles con NTI absoluto > -0,7 (.m l. 275-287). Un vecino caliente sube la media y baja el contraste de los píxeles de al lado, así que es un mecanismo candidato para la pérdida de vecinos tibios (A103). Desde el 2026-09-18, el 2,5 % de los records V375 y el 1,0 % de los V750 tienen píxeles de NTI absoluto (v_208_d9_salida.txt, columna con_nti_path). SOSPECHA, gravedad 3.
-2. f5_core elige el pico entre los anomaly_pixels a menos de inner_km del centroide, no entre los píxeles del cúmulo (pipeline/f5_core.py:83-91). Hay 4 publicaciones V375 cuyo núcleo es un solo píxel fuera del inner del cráter: Lastarria 2026-05-12 05:36, 2026-07-17 06:18 y 2026-07-29 05:18, e Isluga 2026-06-14 05:18 (v_201_efecto_v375_salida.txt). Sospecho que ese píxel no es del cúmulo. SOSPECHA, gravedad 2.
+2. f5_core elige el máximo entre los anomaly_pixels a menos de inner_km del centroide, no entre los píxeles del cúmulo (pipeline/f5_core.py:83-91). Hay 4 publicaciones V375 cuyo núcleo es un solo píxel fuera del inner del cráter: Lastarria 2026-05-12 05:36, 2026-07-17 06:18 y 2026-07-29 05:18, e Isluga 2026-06-14 05:18 (v_201_efecto_v375_salida.txt). Sospecho que ese píxel no es del cúmulo. SOSPECHA, gravedad 2.
 3. La salida del auto-audit guardada en el commit todavía separa C0 de K con la frontera vieja (hay `por_detector.C0` en la ventana 2026-08-20 a 2026-10-19). O sea, se generó antes del cambio de frontera de `cambio_detector.js`. Gravedad 1.
 
 ## VERIFICADO LIMPIO

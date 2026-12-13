@@ -7,7 +7,7 @@ Criterio (usa t_max + geometria cluster, NUNCA t_bg → respeta escudo §3.2):
 donde mirovaEqVrp = pc.vrp_mw si centroid_dist_km<=inner_radius_km (else 0), cap 50000.
 
 Objetivo: confirmar (a) 0 detecciones reales atrapadas, (b) que solo agrega los
-picos warm-scene PCC a los que el filtro cirrus (t_max<273.15) no llega.
+maximos warm-scene PCC a los que el filtro cirrus (t_max<273.15) no llega.
 Correr → stdout. NO commitea data.
 """
 import json, glob, os

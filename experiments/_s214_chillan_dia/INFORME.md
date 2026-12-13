@@ -127,7 +127,7 @@ otra versión del MxD03 y el orden de pases de MIROVA.
 
 ## Dato lateral (no es causa, sí ayuda a leer el régimen)
 
-- El pico nativo de 314,2 K del 13-nov queda en 301,3 K en la celda de la grilla: la interpolación lineal a la grilla
+- El máximo nativo de 314,2 K del 13-nov queda en 301,3 K en la celda de la grilla: la interpolación lineal a la grilla
   de 1 km diluye un foco sub-píxel. Es la regla GEO validada contra MIROVA (S159), no un defecto, pero explica por qué
   de día la decisión depende tanto de dónde cae el foco respecto de las celdas.
 - El 13-nov 12:55 Terra miró casi en el nadir (3°): no es un problema de borde de franja.

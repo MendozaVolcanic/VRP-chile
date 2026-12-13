@@ -1,10 +1,10 @@
-"""S106 — ¿La magnitud MODIS inflada se cura tomando el PÍXEL PICO en vez de la
+"""S106 — ¿La magnitud MODIS inflada se cura tomando el PÍXEL MÁS CALIENTE en vez de la
 SUMA del cluster? (lever testeable offline con anomaly_pixels persistidos).
 
 Mecanismo verificado (no asumido): los 132 inflados son first-pass/eruption
 (116 eruption, 11 test1) — NO los cura ctxpeak (gateado source=test1). El cluster
 (11 px med) suma muchos px marginales sobre fondo regional frío. MIROVA reporta
-estos "<5 MW". Candidato: magnitud = px pico (o top-k) en vez de suma del cluster.
+estos "<5 MW". Candidato: magnitud = px más caliente (o top-k) en vez de suma del cluster.
 
 Aproxima la magnitud del cluster por la suma de los anomaly_pixels DENTRO de 3 km
 del centroide del cluster (proxy del cluster contiguo), y compara:

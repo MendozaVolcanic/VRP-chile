@@ -105,7 +105,7 @@ for b in ("VIIRS375", "VIIRS750", "MODIS"):
     print("    de ellas, por el modo de un pixel (pc_sum > 1,05 pub): %d; por cumulo vecino descartado (inner > 1,05 pc_sum): %d" % (
         sum(1 for f in S if f["Rpub"] < 0.9 * f["Rinner"] and f["pc_sum"] > 1.05 * f["pub"]),
         sum(1 for f in S if f["Rpub"] < 0.9 * f["Rinner"] and f["inner"] > 1.05 * f["pc_sum"])))
-    print("  frac_bg del pixel pico: min %.2f mediana %.2f max %.2f" % (
+    print("  frac_bg del pixel mas caliente: min %.2f mediana %.2f max %.2f" % (
         min(f["frac_bg"] for f in S), st.median([f["frac_bg"] for f in S]), max(f["frac_bg"] for f in S)))
     print("  BT maxima del corpus pareado: %.2f K (techo de descarte del codigo %.2f K)" % (
         max(f["btmax"] for f in S), PP.TECHO[b]))

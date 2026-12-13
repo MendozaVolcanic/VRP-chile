@@ -91,7 +91,7 @@ auditor y baja páginas publicadas; hice la prueba diferencial con node (V5-L).
 - `v5_i_snpp.py`: de nuestras pasadas 2026-06-11 a 2026-11-07, con fila CONS u OCR de MIROVA a ±120 s (`TOL_S` 120): SNPP VIIRS 375 786 de 2126 (37 %), SNPP VIIRS 750 690 de 2103 (33 %);
   NOAA-20 86 y 84 %, NOAA-21 82 y 80 %, MODIS 93 %.
 - Descarté la convención de hora (`v5_j_snpp_offset.py`): histograma de desfase de las filas de MIROVA alrededor de nuestras pasadas SNPP, bins de 2 min, ±30 min: 38 % a 0 min, 1 % a +6, 63 % a +18 y 17 % a +24. El +18 es la fila de NOAA-20, que en su propio
-  histograma aparece a -18 (16 %). No hay pico a ±6 min ni a ningún desfase fijo pequeño. Es cobertura, no reloj.
+  histograma aparece a -18 (16 %). No hay máximo a ±6 min ni a ningún desfase fijo pequeño. Es cobertura, no reloj.
 - Tampoco es cenit (`v5_k_snpp_zenit.py`): las SNPP con fila tienen cenit mediano 56,6 y las sin fila 46,1. La causa queda SIN DATO.
 - Denominador de negativos (VIIRS 375, pasadas `neg_limpio` por pasadas totales): SNPP 63/317, 40/390, 91/448, 95/493, 75/462 (junio a octubre, 10 a 20 %); NOAA-20 161/302 a 288/504 (52 a 60 %); NOAA-21 134/317 a 294/477 (42 a 62 %).
 - Efecto: la sobre-publicación en negativos limpios de SNPP se mide con entre 15 y 39 % (según el mes) de los negativos que tiene NOAA-20, y por mes varía a la mitad (SNPP julio 10 % contra agosto 20 %).

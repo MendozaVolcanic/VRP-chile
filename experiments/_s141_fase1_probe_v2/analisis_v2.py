@@ -9,7 +9,7 @@ docs/audit_s141/lectura/VERIFICADOR_LECTORES.md V-07). Nosotros publicamos uno.
 El verificador pre-corrida (VERIFICADOR_V2_PRE_CORRIDA.md H3) mostró que el ensamblado no puede perder
 a un vecino alertado: `cluster_hotspots` agrupa componentes 8-conexas (clustering.py:91-96). Si un
 vecino tibio no está en nuestro cúmulo, es porque la DETECCIÓN no lo alertó. Este módulo dice, para
-los vecinos de NUESTRO píxel pico, qué test de la ruta que publicó los deja fuera y por cuánto
+los vecinos de NUESTRO píxel más caliente, qué test de la ruta que publicó los deja fuera y por cuánto
 (`margenes.py`), qué fondo usamos contra el que usaría MIROVA (D25), si son más tibios que los vecinos
 de un píxel cualquiera lejos del foco, y cuánto de la brecha cerrarían.
 

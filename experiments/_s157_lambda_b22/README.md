@@ -99,7 +99,7 @@ da F = 1 con error 1,7·10⁻¹⁴.
 | Factor F (magnitud corregida / actual) | mín 1,0527 · mediana 1,0575 · máx 1,0753 (n = 24) |
 | Sensibilidad a suponer magnitud de un píxel | diferencia máxima de F 0,0036 |
 | Records con kernel local de fondo | 10 de 24 (PCC, Villarrica, Planchón) |
-| Inversión exacta por píxel (verificador, desde `bt_k` y `vrp_mw` de cada píxel) | F del píxel pico 1,0514 a 1,0753, mediana 1,0575 |
+| Inversión exacta por píxel (verificador, desde `bt_k` y `vrp_mw` de cada píxel) | F del píxel más caliente 1,0514 a 1,0753, mediana 1,0575 |
 | Píxel representativo saturado (B21) | 0 de 24 |
 | Por volcán (mediana F) | Chillán 1,054 (13) · PCC 1,060 (7) · Villarrica 1,071 (2) · Láscar 1,060 (1) · Planchón 1,075 (1) |
 
@@ -181,7 +181,7 @@ Es un cambio de magnitud publicada en MODIS (+5 a +7,5 %). La máscara de píxel
 λ, y el signo del exceso tampoco (misma λ en píxel y fondo). El tablero, además de `pc.vrp_mw > 0`, filtra
 artefactos por magnitud (10 y 50 MW, `frontend/index.html`): el verificador corrió el predicado del tablero con
 node sobre los 743 records MODIS con K escalando la magnitud por 1,05, 1,0753 y 1,20 y **no cambió ninguna
-publicación** (control con ×100: 5 cambios). El píxel pico tampoco cambia en ningún record. Hay un borde de
+publicación** (control con ×100: 5 cambios). El píxel más caliente tampoco cambia en ningún record. Hay un borde de
 régimen: el modo de un solo píxel se corta en 5 MW. De los 25 records con K, **uno** lo cruza: Chillán
 2026-10-01 01:45, 4,804 MW; su segundo píxel tiene VRP 0 con cualquier λ, así que pasa a **5,064 MW** (×1,054,
 exactamente su F), sale del modo de un píxel (cambia la etiqueta, no el número) y el tope D9 no actúa porque su

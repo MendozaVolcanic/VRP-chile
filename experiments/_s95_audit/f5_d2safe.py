@@ -1,4 +1,4 @@
-"""S95 — D2-safe: D2 + excepción del píxel-pico (el foco nunca se anula).
+"""S95 — D2-safe: D2 + excepción del píxel más caliente (el foco nunca se anula).
 
 Fix de la falla de seguridad detectada (Lascar 0.62MW @0.20km borrado a 0 por D2
 puro). Mitigación del design doc §3: garantizar que el píxel más cercano al vent
@@ -73,7 +73,7 @@ for vol in TIER:
     if rows: per[vol]=rows
 
 OUT.write("="*92+"\n")
-OUT.write(f"F5' D2-SAFE (excepción píxel-pico) barrido R_core | bt_ext={BT_EXT}\n")
+OUT.write(f"F5' D2-SAFE (excepción píxel más caliente) barrido R_core | bt_ext={BT_EXT}\n")
 OUT.write("="*92+"\n")
 OUT.write(f"{'Volcán':<20}{'n':>4}{'base':>8}"+"".join(f"R={r:>5}" for r in R_GRID)+"\n")
 aggr={r:[] for r in R_GRID}; zeros={r:0 for r in R_GRID}

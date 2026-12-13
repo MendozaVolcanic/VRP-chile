@@ -5,7 +5,7 @@ POR QUÉ. Sumamos 1 píxel donde MIROVA suma 3 o más (S139). Para medir dónde 
 vecinos tibios hay que comparar el MISMO foco. El v1 no lo controlaba: en Nevados de Chillán el
 píxel caliente de MIROVA estaba a 13 a 17 km del cráter (VERIFICADOR.md V5), así que la brecha
 era entre dos anomalías distintas. Aquí una pasada sólo entra si el punto LAT/LON del OSF está a
-≤ 0,75 km del cráter o de nuestro píxel pico persistido (corrección §6.1); las demás se reportan
+≤ 0,75 km del cráter o de nuestro píxel más caliente persistido (corrección §6.1); las demás se reportan
 en excluidas.json con su motivo y sus distancias. Las 40 pasadas del v1 ya se miraron y quedan
 fuera por construcción.
 
@@ -87,9 +87,9 @@ def seleccionar(d, vents, excluir=(), por_volcan=6, controles_por_volcan=2):
                 dc = _hav_km(x.lat, x.lon, vlat, vlon) if _finito(x.lat, x.lon) else None
                 plat, plon = getattr(x, "pico_lat", None), getattr(x, "pico_lon", None)
                 dp = _hav_km(x.lat, x.lon, plat, plon) if _finito(x.lat, x.lon, plat, plon) else None
-                # H1 (VERIFICADOR_V2_PRE_CORRIDA.md): el foco de MIROVA se mide contra NUESTRO pico, sin
+                # H1 (VERIFICADOR_V2_PRE_CORRIDA.md): el foco de MIROVA se mide contra NUESTRO máximo, sin
                 # rama del cráter. Con la rama, entraba Puyehue 2025-07-18 con MIROVA en el cráter y
-                # nuestro pico a 16 km: vecinos de un foco comparados con la brecha de otro.
+                # nuestro máximo a 16 km: vecinos de un foco comparados con la brecha de otro.
                 # `dist_foco_crater_km` se guarda sólo como descripción.
                 if (vol, pas) in excluir:
                     motivo = "pasada_del_v1"
@@ -121,7 +121,7 @@ def resumen_muestra(sel):
 
 
 def _pico_persistido(m, fila):
-    """Píxel pico (mayor VRP, primero en empate, igual que f5_core) del núcleo F5 del record pareado."""
+    """Píxel más caliente (mayor VRP, primero en empate, igual que f5_core) del núcleo F5 del record pareado."""
     par = m.nearest(fila.vol, fila.res, fila.t_osf.to_pydatetime())
     if par is None:
         return None, None
@@ -148,9 +148,9 @@ def main(argv=None):
     d = m.build(0)
     osf = m.o[["t", "vol", "res", "LAT", "LON"]].rename(columns={"t": "t_osf", "LAT": "lat", "LON": "lon"})
     d = d.merge(osf, on=["t_osf", "vol", "res"], how="left").drop_duplicates(subset=["t_osf", "vol", "res"])
-    picos = [_pico_persistido(m, x) for x in d.itertuples()]
-    d["pico_lat"] = [p[0] for p in picos]
-    d["pico_lon"] = [p[1] for p in picos]
+    maximos = [_pico_persistido(m, x) for x in d.itertuples()]
+    d["pico_lat"] = [p[0] for p in maximos]
+    d["pico_lon"] = [p[1] for p in maximos]
     d["pico_lat"] = d["pico_lat"].astype(float)
     d["pico_lon"] = d["pico_lon"].astype(float)
     vents = {v["name"]: (v.get("vent_lat", v["lat"]), v.get("vent_lon", v["lon"])) for v in load_volcanoes()}

@@ -11,7 +11,7 @@ camino (diag_n_*).
 
 LAS DOS PREGUNTAS DEL INSTRUMENTO
  1. Si el cumulo estuviera roto (siempre al flanco), la medicion lo veria: d_crater del
-    centroide y del pico saldrian grandes en Villarrica y chicos en Lascar (control positivo).
+    centroide y del maximo saldrian grandes en Villarrica y chicos en Lascar (control positivo).
  2. Si el instrumento estuviera muerto (anomaly_pixels vacio o truncado), se ve distinto:
     se reporta aparte cuantos records NO tienen pixeles (SIN DATO) y cuantos tienen la lista
     al tope de 100 (TRUNCADO). Un record sin pixeles no entra a ninguna mediana.

@@ -30,7 +30,7 @@ def fraccion(v,lat,lon,l):
     idx=tree.query(b)
     a=sum(geoms[i].intersection(b).area for i in idx)
     return min(1,max(0,a/b.area))
-def pico(px):
+def maximo(px):
     best=None
     for p in px:
         if best is None: best=p
@@ -39,7 +39,7 @@ def pico(px):
 res=[]
 for i,r in P.iterrows():
     px=json.loads(r.pix)
-    pk=pico(px)
+    pk=maximo(px)
     f=fraccion(r.vol,pk[0],pk[1],lado(r.sensor)) if pk else None
     f2=fraccion(r.vol,r.hlat,r.hlon,lado(r.sensor)) if not np.isnan(r.hlat) else None
     # fracción del cúmulo (todos los pixeles): n sobre agua
@@ -54,6 +54,6 @@ P['sobre_agua']=P.f_pico>=0.5
 P['sobre_agua_hot5']=P.f_hot5>=0.5
 P.to_pickle('v04_P.pkl')
 print('publicadas',len(P),'f_pico None',P.f_pico.isna().sum())
-print('sobre agua (pico de todo el record):',P.sobre_agua.sum(),' (hot dentro 5 km):',P.sobre_agua_hot5.sum())
+print('sobre agua (máximo de todo el record):',P.sobre_agua.sum(),' (hot dentro 5 km):',P.sobre_agua_hot5.sum())
 print(P.groupby('vol').agg(pub=('vol','size'),agua=('sobre_agua','sum'),agua_h5=('sobre_agua_hot5','sum')).query('agua>0 or agua_h5>0').to_string())
 print((P.f_pico>0).sum(), (P.f_pico>0.2).sum())

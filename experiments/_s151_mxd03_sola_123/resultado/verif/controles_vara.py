@@ -121,12 +121,12 @@ def informe(nombre, fs):
         print("  corr %s v-M %s  v-C %s  | sd v %.3f sd M %.3f" % (comp, corr(a, b), corr(a, c), st.pstdev(a), st.pstdev(b)))
 
 
-informe("principal (pico, estricta, pos)", filas())
-informe("pico estricta, NO pos (lo que agrega pico_estricta_todos)", filas(filtro="nopos"))
-informe("pico estricta todos", filas(filtro="todos"))
-informe("pico amplia, pos", filas(nivel="amplia", filtro="pos"))
-informe("pico amplia, NO pos", filas(nivel="amplia", filtro="nopos"))
-informe("pico amplia todos", filas(nivel="amplia", filtro="todos"))
+informe("principal (maximo, estricta, pos)", filas())
+informe("maximo estricta, NO pos (lo que agrega pico_estricta_todos)", filas(filtro="nopos"))
+informe("maximo estricta todos", filas(filtro="todos"))
+informe("maximo amplia, pos", filas(nivel="amplia", filtro="pos"))
+informe("maximo amplia, NO pos", filas(nivel="amplia", filtro="nopos"))
+informe("maximo amplia todos", filas(nivel="amplia", filtro="todos"))
 fp = filas()
 print("\nprincipal por volcan:", {v: boot([x for x in fp if x["volcan"] == v], dd_v) for v in sorted({x['volcan'] for x in fp})})
 print("principal, cenit >= 35, granulos:")

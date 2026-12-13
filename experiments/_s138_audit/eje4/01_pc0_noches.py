@@ -5,7 +5,7 @@ Que mide. Sobre data/mirova_equivalent/<Tier A>.json (read-only), por volcan y s
   1. records con primary_cluster.n_pixels > 0 y primary_cluster.vrp_mw == 0 ("pc0"), su
      fraccion sobre los records con cumulo, y el MECANISMO que los produce, leido de los
      diagnosticos persistidos (final_hotspot_source, diag_n_first_pass_pixels,
-     diag_n_second_pass_recapture, n_anomalous_pixels, bt del pixel pico vs t_bg_k).
+     diag_n_second_pass_recapture, n_anomalous_pixels, bt del pixel mas caliente vs t_bg_k).
   2. el costo en NOCHES (A94): noches con ALERTA de MIROVA (CONS u OCR, solo pasadas que el
      pipeline mira: se excluyen las diurnas con el mismo criterio de store.py) en que NINGUNA
      pasada nuestra de ese sensor publica en el dashboard (pc.vrp_mw > 0, summit, centroide
@@ -239,7 +239,7 @@ def main():
 
     print("\n(a1) Records con cumulo y VRP 0 por volcan y sensor (toda la serie persistida)")
     print(f"{'volcan':20s}{'sensor':9s}{'ventana':24s}{'n_rec':>6s}{'n_pc':>6s}{'pc0':>5s}"
-          f"{'frac':>7s}{'IC95':>16s}{'pico<=tbg':>10s}{'pico>tbg':>9s}{'sin_pix':>8s}")
+          f"{'frac':>7s}{'IC95':>16s}{'maximo<=tbg':>10s}{'maximo>tbg':>9s}{'sin_pix':>8s}")
     for f in filas_rec:
         fr = "SIN DATO" if f["frac_pc0"] is None else f"{f['frac_pc0']:.3f}"
         print(f"{f['volcan']:20s}{f['sensor']:9s}{f['ventana']:24s}{f['n_records']:6d}"

@@ -55,7 +55,7 @@ marzo, abril y octubre no tienen ninguna. **Ninguna pasada protegida tiene image
 K deja el cúmulo de un solo píxel en 54 de 62 pasadas. En 40 de 62 el centroide de K cae sobre un píxel que C0
 también marcó anómalo (38 a 0,00 km, exacto), y en 30 de esas 40 es además el píxel más caliente de C0. En 28 de
 las 40 el cúmulo de C0 tenía de 2 a 24 píxeles: su centroide quedaba corrido hacia donde se juntaban los vecinos
-tibios, y K lo colapsa al píxel pico. Ese corrimiento es lo que P4 mide como «movimiento». Es el mismo objeto
+tibios, y K lo colapsa al píxel más caliente. Ese corrimiento es lo que P4 mide como «movimiento». Es el mismo objeto
 térmico, contado de otra manera.
 
 En las otras **22** K publica en un lugar donde C0 no guardó ningún píxel (0,7 a 3,4 km del más cercano). Ahí sí
@@ -139,7 +139,7 @@ un píxel a 0,55-1,16 km, y el radio es compatible sólo con K en 4 de 6 y con a
 
 **No encontré ninguna movida que ponga el cúmulo publicado sobre otro objeto que el que vio MIROVA en una alerta
 protegida.** En 12 de las 14 protegidas K publica un píxel que C0 ya tenía (el mismo objeto, colapsado de un
-centroide al píxel pico). En Isluga 06-10 K cambia de objeto **hacia** el radio de MIROVA y con una magnitud del
+centroide al píxel más caliente). En Isluga 06-10 K cambia de objeto **hacia** el radio de MIROVA y con una magnitud del
 mismo orden (1,08 contra 2,15 MW), mientras el cúmulo de C0 queda descartado por el radio. En Tupungatito 09-14
 ninguno de los dos brazos está en el objeto de MIROVA, y esa protección es dudosa por la distancia del OCR.
 
@@ -152,7 +152,7 @@ Lo que esto **no** prueba:
 - Que en MODIS el radio diga algo fino: hay un sesgo de geolocalización conocido de 1 a 3 km, no medido aquí.
 
 La consecuencia para la regla: P4 mide sobre todo un **cambio de agregación**, no un cambio de objeto. Con K el
-punto publicado pasa del centroide de un cúmulo de varios píxeles al píxel pico. Si eso se parece más a lo que
+punto publicado pasa del centroide de un cúmulo de varios píxeles al píxel más caliente. Si eso se parece más a lo que
 publica MIROVA (su `Distancia_km` cuantizada a una celda sugiere que informa una celda, no un centroide) queda por
 medir: en las 40 de «mismo objeto» el radio favorece a K en 10 y a C0 en 7, sin un lado claro.
 

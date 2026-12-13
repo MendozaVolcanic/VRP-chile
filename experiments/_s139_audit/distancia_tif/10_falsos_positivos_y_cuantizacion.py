@@ -64,11 +64,11 @@ def senal_en_el_crater(path, vent, inner_km):
     loc = (dv <= inner_km) & fin
     if loc.sum() < 5 or sig <= 0:
         return None
-    pico = float(np.nanmax(np.where(loc, hp, -np.inf)))
-    return {"pico_inner": round(pico, 5), "p99_escena": round(p99, 5),
+    maximo = float(np.nanmax(np.where(loc, hp, -np.inf)))
+    return {"pico_inner": round(maximo, 5), "p99_escena": round(p99, 5),
             "sigma_escena": round(sig, 5),
-            "supera_p99": bool(pico > p99),
-            "pico_inner_sigmas": round(pico / sig, 2),
+            "supera_p99": bool(maximo > p99),
+            "pico_inner_sigmas": round(maximo / sig, 2),
             "n_px_inner": int(loc.sum())}
 
 

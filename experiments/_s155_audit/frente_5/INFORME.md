@@ -68,7 +68,7 @@ km al borde para la banda M (ATBD: 1,60 x 1,58), control grueso; es modelo, no m
   60. En MODIS, 4 de 11, mediana 1,40 a 1,42 sobre 30 grados. En VIIRS 375, 3 de 37 y mediana 1,00 a 1,05: el nucleo F5'
   rehace la suma desde todos los pixeles a 5 km del centroide (`pipeline/f5_core.py:61-104`), asi que VIIRS 375 queda
   practicamente inmune.
-- **La pasada sospechosa de las 06:48 (VIIRS 750, 67,6 grados)**: publicado 2,84 MW = el pixel pico de un cumulo de 2
+- **La pasada sospechosa de las 06:48 (VIIRS 750, 67,6 grados)**: publicado 2,84 MW = el pixel más caliente de un cumulo de 2
   (suma 4,39); hay 4 pixeles alertados mas, todos a menos de 2 km del crater, en otro cumulo; todo lo alertado suma 6,84.
   Razon 0,12 -> 0,19 (sin modo de un pixel) -> 0,30 (todo lo alertado). **La sospecha se confirma a medias**: la
   seleccion explica un factor 2,4 de los 8 del deficit; queda 0,30 contra 0,82 de nadir (f req 2,74), que es angular
@@ -81,7 +81,7 @@ km al borde para la banda M (ATBD: 1,60 x 1,58), control grueso; es modelo, no m
   (MIROVA 14,02).
 - **CÓMO SE VE EN EL DASHBOARD**: en esas pasadas la curva de VIIRS 750 y MODIS aparece 1,5 a 6 veces mas baja que lo que
   el propio pipeline detecto, y en una misma pasada VIIRS 750 queda muy por debajo de VIIRS 375 (10-10 06:30: 4,33 contra
-  11,82). En el pico eruptivo la curva se ve mas tranquila de lo que es.
+  11,82). En el máximo eruptivo la curva se ve mas tranquila de lo que es.
 - **REPRODUCIR**: `python experiments/_s155_audit/frente_5/pareo_pasadas.py`, luego `estratos.py` y
   `seleccion_detalle.py`; pasadas 2026-10-10 06:30 y 2026-10-18 06:48 VIIRS_NOAA21_750 / VIIRS_SNPP_750.
 - **CONFIANZA**: CONFIRMADO (codigo leido; miembros reconstruidos con control: la suma de los miembros da `pc_sum` en
@@ -110,7 +110,7 @@ km al borde para la banda M (ATBD: 1,60 x 1,58), control grueso; es modelo, no m
 - **GRAVEDAD**: 3 (es el mecanismo de F5-01 en las pasadas oblicuas; sumado a F5-01 es 4).
 
 ### F5-03 En VIIRS 375 el fondo NO puede explicar la caida con el angulo; el area (remuestreo) si podria
-- **SCRIPT**: `estratos_salida.txt` (bloque VIIRS375) y la columna `frac fondo pico` de la tabla.
+- **SCRIPT**: `estratos_salida.txt` (bloque VIIRS375) y la columna `frac fondo maximo` de la tabla.
 - **QUE PASA (fisica)**: en la erupcion el pixel de 375 m del crater esta muy caliente (BT maxima por pasada 281,5 a
   356,0 K en los protegidos, `comprobaciones_informe_salida.txt`) y la radiancia del fondo es el **9 %** de la suya en
   la mediana (minimo 4 %). Restar
@@ -209,7 +209,7 @@ km al borde para la banda M (ATBD: 1,60 x 1,58), control grueso; es modelo, no m
 | mecanismo | VIIRS 375 (n = 37) | VIIRS 750 (n = 35) | MODIS (n = 11, mas 2 FN) |
 |---|---|---|---|
 | (a) seleccion de cumulo | **CAE** (mediana x1,00 a x1,05; F5' la neutraliza). Confianza alta | **EN PIE y medida**: x1,46 (45-60) y x1,92 (60+); ligada al angulo por F5-02. Alta | **EN PIE**: x1,40 sobre 30 grados. Media (n chico) |
-| (b) fondo (anillo contra vecinos, D25) | **CAE como causa de la curva** (cota de fondo cero deja la caida: 0,89 a 0,47). Alta | **EN PIE**: con fondo cero queda plano; Q del mismo paso pide un efecto propio de M del tamano de pocos K. Media | **EN PIE** (fondo 37 a 87 % de la radiancia del pico). D25 no existe para MODIS (`process_modis.py`: 0 usos de `VRP_BG_NEIGHBOR`). Baja |
+| (b) fondo (anillo contra vecinos, D25) | **CAE como causa de la curva** (cota de fondo cero deja la caida: 0,89 a 0,47). Alta | **EN PIE**: con fondo cero queda plano; Q del mismo paso pide un efecto propio de M del tamano de pocos K. Media | **EN PIE** (fondo 37 a 87 % de la radiancia del máximo). D25 no existe para MODIS (`process_modis.py`: 0 usos de `VRP_BG_NEIGHBOR`). Baja |
 | (c) recortes (D9, lista de 100) | **CAE** (0 topados; maximo 8 pixeles alertados por pasada) | **CAE** hoy; D9 latente (F5-06) | **CAE** hoy; D9 latente |
 | (d) saturacion | **CAE** a nivel record (BT max 355,96 K contra corte 361,27) y por L1B en la tarea 1.18 | **CAE** (326,89 K contra 633,5) | **CAE** (299,74 K; B22 satura ~331 K) |
 | (e) area nadir y angulo (sin remuestreo) | **EN PIE, principal candidato**: `fa` aplana (0,90 a 1,02). Media (modelo) | **EN PIE** junto con (b); ley de M13 sin resolver. Baja | **EN PIE**, no separable de (b). Baja |
@@ -263,7 +263,7 @@ seleccion: su deficit es angular y no es fondo.
 por `tabla_md.py` (ningun numero transcrito a mano). Las 20 alertas diurnas sin par estan al pie de
 `pareo_pasadas_salida.txt`.
 
-| pasada UTC | grupo | satelite | cenit | MIROVA MW (fuente) | reg | publicado MW | R pub | R cumulo sin modo 1 px | R todo alertado <=5 km | R fondo -20 K | R fondo 0 | frac fondo pico | f req | fs | fa | modo 1 px | cumulos |
+| pasada UTC | grupo | satelite | cenit | MIROVA MW (fuente) | reg | publicado MW | R pub | R cumulo sin modo 1 px | R todo alertado <=5 km | R fondo -20 K | R fondo 0 | frac fondo maximo | f req | fs | fa | modo 1 px | cumulos |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 2026-09-28 04:42 | VIIRS375 | NOAA21 | 65.1 | 2.58 (cons) | K | 0.49 | 0.19 | 0.26 | 0.26 | 0.35 | 0.39 | 0.26 | 2.88 | 1.54 | 3.00 | si | 1 |
 | 2026-09-28 04:42 | VIIRS750 | NOAA21 | 65.1 | 0.23 (cons) | K | FN (sin cumulo) | - | - | 0.00 | - | 0.00 | - | - | 1.54 | 3.00 | - | 0 |

@@ -45,7 +45,7 @@ el Test 1 integrado sí encuentra la señal con 65 a 98, y lo que llega a public
 ## Qué se concluye
 
 **El eje del experimento no contiene la solución.** Las dos reglas que se pusieron en cuestión
-—conservar el pico del Test 1 cuando el filtro contextual no deja nada, y correr el segundo pase
+—conservar el máximo del Test 1 cuando el filtro contextual no deja nada, y correr el segundo pase
 sin las condiciones del paper— son ambas infieles a Coppola, y aun así el sistema depende de
 ellas para ver señal que MIROVA publica. Quitarlas por separado empeora las cosas; quitarlas
 juntas pierde doce noches confirmadas.

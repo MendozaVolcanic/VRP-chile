@@ -41,7 +41,7 @@ def main():
         if kp:
             print(f"   keep_peak: {kp['dist_vent_km']} km ({kp['octante']}) · BT {kp['bt_k']} K "
                   f"({kp['bt_menos_t_bg_global_k']} K vs fondo) · argmax disco={kp['es_argmax_del_disco']}")
-            print(f"   (Test1 ∩ dNTI) sin pico: {it['n']} px · dNTI total {it['n_dnti_ctx_total']} · salida {it['n_mask_out']} px")
+            print(f"   (Test1 ∩ dNTI) sin máximo: {it['n']} px · dNTI total {it['n_dnti_ctx_total']} · salida {it['n_mask_out']} px")
         else:
             print("   keep_peak no aplicó")
         for i, sp in enumerate(r.get("second_pass", [])):
@@ -65,7 +65,7 @@ def main():
     print("H2:", c["h2"])
     for d_ in c["detalle"]:
         print(f"   {d_['volcan']} {d_['pasada_utc']} → {d_.get('h1')} (cráter {d_.get('n_crater')}, "
-              f"pico {d_.get('keep_peak_dist_vent_km')} km, fp {d_.get('n_first_pass')})")
+              f"máximo {d_.get('keep_peak_dist_vent_km')} km, fp {d_.get('n_first_pass')})")
 
 
 if __name__ == "__main__":

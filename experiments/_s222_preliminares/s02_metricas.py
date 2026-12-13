@@ -5,14 +5,14 @@ Entrada: salidas/pasadas.csv y salidas/pixeles.csv (s01_extraer.py), datos/front
 tablero), datos/volcanoes.yaml.
 
 Por deteccion publicada nocturna (dayflag 0, publicada 1):
-  - fuente fija: cuantas NOCHES distintas del mismo volcan tienen una publicada con pico a R_FIJA km o menos de este pico.
+  - fuente fija: cuantas NOCHES distintas del mismo volcan tienen una publicada con maximo a R_FIJA km o menos de este maximo.
   - replica independiente (A109): otra pasada VALIDA del mismo volcan, la misma noche, de otro sobrepaso (otro satelite
-    u otra hora, > 10 min), con algun pixel alertado a R_REPLICA km o menos del pico; se cuenta tambien cuantas
+    u otra hora, > 10 min), con algun pixel alertado a R_REPLICA km o menos del maximo; se cuenta tambien cuantas
     detecciones tenian al menos una pasada independiente valida disponible (denominador honesto).
   - replica de banda: mismo satelite y misma hora, otra familia (V375 contra V750), pixel a R_REPLICA km o menos.
-  - agua: fraccion de la celda del pico (lado 0,375 / 0,75 / 1 km) cubierta por agua JRC >= 50 %, misma cuenta que
+  - agua: fraccion de la celda del maximo (lado 0,375 / 0,75 / 1 km) cubierta por agua JRC >= 50 %, misma cuenta que
     frontend/agua.js (fraccionAgua); sobre agua si >= 0,5.
-  - vecino: el pico esta mas cerca de otro volcan de volcanoes.yaml que del propio.
+  - vecino: el maximo esta mas cerca de otro volcan de volcanoes.yaml que del propio.
   - firmas S190 (experiments/_s190_escenarios_fp): borde de barrido (cenit >= 55 y 1 pixel), escena incompleta
     (celdas_sin_dato > 0 o L_bk == 0), nieve/gradiente (n_abs 0, < 1 MW, t_bg < 255 K, dT < 8 K), solo contraste
     (n_abs == 0, es decir ningun pixel paso el umbral absoluto de NTI).

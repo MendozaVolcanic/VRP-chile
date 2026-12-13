@@ -2,7 +2,7 @@
 """Medición previa de MEJ-8 (plan S196): ¿sirve la bandera de alerta de NHI-v1 como vara en los dos volcanes con lago?
 
 POR QUÉ. Las detecciones sobre agua se concentran en Laguna del Maule y Carrán-Los Venados (`experiments/_s193_lagos/
-resumen.txt`: 33 y 20 pasadas con el pico sobre agua a 5 km o menos). La idea natural es preguntarle a SWIR si esas
+resumen.txt`: 33 y 20 pasadas con el máximo sobre agua a 5 km o menos). La idea natural es preguntarle a SWIR si esas
 noches había calor en la superficie. Pero SWIR de día sobre agua tiene su propio artefacto (reflejo del sol en el lago,
 bordes de nube), y ninguno de los dos volcanes tiene un foco térmico superficial conocido en la RNVV. Si NHI alerta a
 menudo en ellos, su bandera no puede decir «esto era agua y no volcán»: hay que mirar la escena. Este script sólo

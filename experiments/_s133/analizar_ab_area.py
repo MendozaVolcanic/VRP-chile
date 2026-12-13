@@ -54,7 +54,7 @@ LAS MINAS DE ESTE PROYECTO, esquivadas a proposito
     resuelve `_s126_lib.bucket`, que ya conoce la convencion (A48: un regex inventado
     tipo "375 in s" clasifica mal nuestros I-band y da conclusiones falsas).
   · Para VIIRS375 la magnitud que ve el operador es `f5_core_vrp_mw` -el recorte del
-    cumulo al entorno del pixel pico, el mismo recorte que hace MIROVA al informar el
+    cumulo al entorno del pixel mas caliente, el mismo recorte que hace MIROVA al informar el
     cumulo del crater- con fallback a `primary_cluster.vrp_mw` cuando falta (asimetria
     A46: sin cumulo validado o sin pixeles dentro del inner no se recomputa). Para
     VIIRS750 la magnitud es `primary_cluster.vrp_mw` (A10, matiz S132).
@@ -207,7 +207,7 @@ def magnitud_publicada(rec):
     """La magnitud que el OPERADOR ve para este record, y de donde sale.
 
     VIIRS375 -> `f5_core_vrp_mw` (el nucleo: el recorte del cumulo al entorno del pixel
-    pico, que es el mismo recorte que hace MIROVA al informar el cumulo del crater),
+    mas caliente, que es el mismo recorte que hace MIROVA al informar el cumulo del crater),
     con fallback a `primary_cluster.vrp_mw` cuando el campo no esta -asimetria A46: sin
     cumulo validado o sin pixeles dentro del inner el pipeline no lo recomputa-.
     VIIRS750 y MODIS -> `primary_cluster.vrp_mw` (A10).

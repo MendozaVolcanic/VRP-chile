@@ -23,7 +23,7 @@ t["%agua"] = (100 * t.get("agua", 0) / t.total).round(1)
 t["%orilla"] = (100 * t.get("orilla", 0) / t.total).round(1)
 P(t.to_string())
 P("")
-P("== Por volcan: pasadas con deteccion y con el pico sobre agua (>=50 % de la celda) ==")
+P("== Por volcan: pasadas con deteccion y con el maximo sobre agua (>=50 % de la celda) ==")
 g = rec.groupby("volcan")
 tv = pd.DataFrame({
     "det": g.size(),
@@ -55,7 +55,7 @@ P("")
 P("== Agua por mes (todas las familias), noche y dia ==")
 P(s.pivot_table(index="mes", columns="periodo", values="volcan", aggfunc="count", fill_value=0).to_string())
 P("")
-P("== Contraste: BT MIR del pico menos t_bg (K), por clase y periodo (solo con t_bg) ==")
+P("== Contraste: BT MIR del maximo menos t_bg (K), por clase y periodo (solo con t_bg) ==")
 r2 = rec.dropna(subset=["t_bg_k"]).copy()
 r2["dT"] = r2.bt_pico_k - r2.t_bg_k
 P(r2.groupby(["clase_pico", "periodo"]).dT.describe(percentiles=[.1, .5, .9]).round(1).to_string())

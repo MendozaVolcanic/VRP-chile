@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Medición previa de MEJ-8 en los 11 Tier A (plan S196): ¿el agua entra a lo que el tablero publica?
 
-POR QUÉ. S193 (`experiments/_s193_lagos/resumen.txt`) contó el agua por el píxel más caliente: en los Tier A el pico
+POR QUÉ. S193 (`experiments/_s193_lagos/resumen.txt`) contó el agua por el píxel más caliente: en los Tier A el máximo
 sobre agua es raro y casi siempre lejos del cráter (Láscar 5, Villarrica 5, Chaitén 4 pasadas, a 10 a 25 km), así que
 el tablero, que publica sólo la cumbre, no lo mostraría. Pero la vía publica como VRP la SUMA de todos los alertados
 de la escena (D32): un píxel tibio de un lago a 20 km que alerta la misma pasada que la cumbre suma sus MW a la

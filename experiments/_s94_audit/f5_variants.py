@@ -30,7 +30,7 @@ TIER_A = ["PuyehueCordonCaulle", "Villarrica", "Lascar", "Copahue", "NevadosDeCh
 
 # Parámetros default (a barrer en calibración fina)
 D1_R, D1_KMIN = 1.5, 3       # densidad: radio km, vecinos mínimos
-D2_RCORE, D2_BTEXT = 2.0, 295.0  # radial: radio km del pico, bt_k extensión (lava real)
+D2_RCORE, D2_BTEXT = 2.0, 295.0  # radial: radio km del máximo, bt_k extensión (lava real)
 D3_C = 3.0                   # trimming: factor MAD
 
 
@@ -69,7 +69,7 @@ def baseline(pixels, vent):
 
 def variant_d1(pixels, vent, r=D1_R, k_min=D1_KMIN):
     """Núcleo por densidad (DBSCAN-like): core points con >=k_min vecinos en r km.
-    Excepción de seguridad: siempre conservar el píxel pico + sus vecinos <0.5km."""
+    Excepción de seguridad: siempre conservar el píxel más caliente + sus vecinos <0.5km."""
     n = len(pixels)
     if n == 0:
         return 0.0
@@ -88,12 +88,12 @@ def variant_d1(pixels, vent, r=D1_R, k_min=D1_KMIN):
 
 
 def variant_d2(pixels, vent, r_core=D2_RCORE, bt_ext=D2_BTEXT):
-    """Radial desde el pico (anclado al vent). Suma píxeles dentro de r_core del pico;
+    """Radial desde el máximo (anclado al vent). Suma píxeles dentro de r_core del máximo;
     extiende a píxeles calientes de verdad (bt>=bt_ext = lava, no halo)."""
     n = len(pixels)
     if n == 0:
         return 0.0
-    # pico = píxel más cercano al vent entre el top-5 por vrp (vent-anchored)
+    # máximo = píxel más cercano al vent entre el top-5 por vrp (vent-anchored)
     top = sorted(range(n), key=lambda i: -(pixels[i].get("vrp_mw") or 0))[:5]
     peak = min(top, key=lambda i: hav(pixels[i]["lat"], pixels[i]["lon"], *vent))
     pc = (pixels[peak]["lat"], pixels[peak]["lon"])

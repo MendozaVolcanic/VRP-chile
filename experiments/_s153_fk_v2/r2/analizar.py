@@ -115,8 +115,8 @@ for nombre, V, vol, sen, dt in ([] if __name__ != "__main__" else CASOS):
 
     def desc(i):
         return f"({lat[i]:.4f},{lon[i]:.4f}) a {dist[i]:.2f} km rumbo {rumbo(vlat, vlon, lat[i], lon[i]):.0f} del vent, z {z[i]:.1f}"
-    print(f"  pico MIROVA dentro de {inner} km: {desc(i_in)}")
-    print(f"  pico MIROVA global: {desc(i_gl)}")
+    print(f"  maximo MIROVA dentro de {inner} km: {desc(i_in)}")
+    print(f"  maximo MIROVA global: {desc(i_gl)}")
     print(f"  pixeles z>=4: {int((z >= 4).sum())} en la imagen, {int(((z >= 4) & m_in).sum())} dentro del inner; z>=8: {int((z >= 8).sum())} / {int(((z >= 8) & m_in).sum())}")
     marcas = {}
     for br, r in (("C0", rc), ("K", rk)):
@@ -140,7 +140,7 @@ for nombre, V, vol, sen, dt in ([] if __name__ != "__main__" else CASOS):
             if 0 <= rr < H and 0 <= cc < W:
                 zn = np.nanmax(z[max(0, rr-1):rr+2, max(0, cc-1):cc+2])
                 dpk = hav(la, lo, lat[i_in], lon[i_in])
-                print(f"     {etq}: ({la:.4f},{lo:.4f}) {hav(vlat, vlon, la, lo):.2f} km rumbo {rumbo(vlat, vlon, la, lo):.0f} | MIROVA z={z[rr, cc]:.1f} (max 3x3 {zn:.1f}) | a {dpk:.2f} km del pico interior")
+                print(f"     {etq}: ({la:.4f},{lo:.4f}) {hav(vlat, vlon, la, lo):.2f} km rumbo {rumbo(vlat, vlon, la, lo):.0f} | MIROVA z={z[rr, cc]:.1f} (max 3x3 {zn:.1f}) | a {dpk:.2f} km del maximo interior")
             else:
                 print(f"     {etq}: ({la:.4f},{lo:.4f}) {hav(vlat, vlon, la, lo):.2f} km, FUERA de la imagen")
     # figura: imagen entera (z) y ampliacion +-8 km

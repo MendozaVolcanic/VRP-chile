@@ -3,7 +3,7 @@
 
 POR QUE. El plan tiene que decir cuanto cuesta el laboratorio frente al NRT y las tandas que ya ocupan
 runners. El repo es publico: los minutos de runners estandar no se cobran, el limite real es la cantidad de
-jobs simultaneos de la cuenta. Por eso mide dos cosas: minutos-job por workflow y el pico de jobs a la vez.
+jobs simultaneos de la cuenta. Por eso mide dos cosas: minutos-job por workflow y el maximo de jobs a la vez.
 
 Uso: python experiments/_s190_experimental/medir_minutos_actions.py [dias]   (por defecto 7)
 Lee la API con `gh` (sin credenciales propias). Escribe salida_minutos_actions.json junto al script.
@@ -65,16 +65,16 @@ for r in runs:
             w["min_job"] += (b - a).total_seconds() / 60
             intervalos.append((a, b, r["name"]))
 
-# pico de jobs simultaneos (todos los workflows) y cuanto pesa cada uno en ese pico
+# maximo de jobs simultaneos (todos los workflows) y cuanto pesa cada uno en ese maximo
 eventos = sorted([(a, 1) for a, _, _ in intervalos] + [(b, -1) for _, b, _ in intervalos])
-vivo = pico = 0
+vivo = maximo = 0
 for _, d in eventos:
     vivo += d
-    pico = max(pico, vivo)
+    maximo = max(maximo, vivo)
 
 salida = {
     "ventana": {"desde": desde.isoformat(), "hasta": ahora.isoformat(), "dias": DIAS},
-    "pico_jobs_simultaneos": pico,
+    "pico_jobs_simultaneos": maximo,
     "runs_sin_jobs_legibles": errores,
     "por_workflow": {k: {"runs": v["runs"], "jobs": v["jobs"], "min_job": round(v["min_job"]),
                          "min_job_por_dia": round(v["min_job"] / DIAS)}
@@ -82,5 +82,5 @@ salida = {
 }
 salida["total_min_job_por_dia"] = round(sum(v["min_job"] for v in por_wf.values()) / DIAS)
 Path(__file__).with_name("salida_minutos_actions.json").write_text(json.dumps(salida, ensure_ascii=False, indent=1), encoding="utf-8")
-print(json.dumps({"pico": pico, "errores": len(errores), "total_dia": salida["total_min_job_por_dia"],
+print(json.dumps({"pico": maximo, "errores": len(errores), "total_dia": salida["total_min_job_por_dia"],
                   "top": {k: v["min_job_por_dia"] for k, v in list(salida["por_workflow"].items())[:10]}}, ensure_ascii=False))

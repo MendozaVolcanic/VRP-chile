@@ -3,8 +3,8 @@
 QUÉ MIDE. `keep_peak` (`pipeline/process_viirs.py:1777-1786`) reduce el footprint del
 Test 1 a un solo píxel, `argmax(BT)`, y ese píxel se publica como summit «a 0,0 km».
 Lo que ningún JSON persiste es el footprint ANTES del recorte. Este probe lo captura:
-cuántos píxeles del cráter había en `mask_contributing`, dónde cayó el pico, qué quedaba
-en (Test 1 ∩ dNTI_ctx) sin el pico, y el perfil BT-vs-distancia por octante (A70) que
+cuántos píxeles del cráter había en `mask_contributing`, dónde cayó el máximo, qué quedaba
+en (Test 1 ∩ dNTI_ctx) sin el máximo, y el perfil BT-vs-distancia por octante (A70) que
 distingue «borde del disco = cota baja» de «valle de un lado». Y para H2, los
 `newly_active` del second pass cuando el first pass quedó vacío.
 
@@ -263,7 +263,7 @@ def correr_pasada(vol, pasada_utc, platform, clase, extra=None):
               f"({kp['bt_menos_t_bg_global_k']} K vs fondo global), argmax del disco={kp['es_argmax_del_disco']}",
               flush=True)
         it = r["interseccion_sin_pico"]
-        print(f"    (Test1 ∩ dNTI_ctx) sin pico: {it['n']} px (dNTI_ctx total {it['n_dnti_ctx_total']}); "
+        print(f"    (Test1 ∩ dNTI_ctx) sin máximo: {it['n']} px (dNTI_ctx total {it['n_dnti_ctx_total']}); "
               f"salida del filtro: {it['n_mask_out']} px", flush=True)
     else:
         print("    keep_peak no aplicó (filtro contextual no corrió)", flush=True)
@@ -328,8 +328,8 @@ def main():
         print("PASO 0 (criterio pre-registrado en analisis.evaluar_paso0):", flush=True)
         print(f"  {p0['veredicto']}", flush=True)
         for d in p0["detalle"]:
-            print(f"    {d['volcan']} {d['pasada_utc']} [{d['clase']}] pico {d.get('pico_dist_vent_km')} km · "
-                  f"cráter en mask {d.get('n_crater')} · ∩ sin pico {d.get('n_interseccion_sin_pico')} · "
+            print(f"    {d['volcan']} {d['pasada_utc']} [{d['clase']}] máximo {d.get('pico_dist_vent_km')} km · "
+                  f"cráter en mask {d.get('n_crater')} · ∩ sin máximo {d.get('n_interseccion_sin_pico')} · "
                   f"OFF pierde={d.get('off_pierde')} · nube={d.get('nube_sospechada')}", flush=True)
     (OUT / "criterio.json").write_text(json.dumps(a_json(crit), indent=1, ensure_ascii=False),
                                        encoding="utf-8")
@@ -340,7 +340,7 @@ def main():
     print(f"  H2 second pass: {crit['h2']}", flush=True)
     for d in crit["detalle"]:
         print(f"    {d['volcan']} {d.get('pasada_utc')} [{d['clase']}] → {d.get('h1')} "
-              f"(cráter en mask: {d.get('n_crater')}, pico a {d.get('keep_peak_dist_vent_km')} km, "
+              f"(cráter en mask: {d.get('n_crater')}, máximo a {d.get('keep_peak_dist_vent_km')} km, "
               f"first pass {d.get('n_first_pass')})", flush=True)
 
 
