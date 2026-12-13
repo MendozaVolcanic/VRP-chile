@@ -1,0 +1,94 @@
+PREREGISTRO.md: OK
+leer_prereg.py: OK
+bajar_pages_por_dia.py: OK
+From https://github.com/MendozaVolcanic/VRP-chile
+   c889efcb1..6fa1cdb24  main       -> origin/main
+Preparing worktree (detached HEAD 6fa1cdb24)
+HEAD is now at 6fa1cdb24 data(mirova): sync CSV consolidado + OCR y JSONs por volcan (auto, F54/S146)
+523 runs en 16 d�as -> D:\vrp-trabajo\temporales\s223\modis_dia_prereg\seco\ensayo_final\pages_runs.json
+[VRP profile=mirova_equivalent] anomaly_K=5.0 nsigma_mir=3.0 vent_K=1.0 nti_k1=-0.8 nti_rel=off vent_path=off sensors=MODIS:True V375:True V750:True data_subdir=mirova_equivalent
+Lascar: 121 first_processed_utc, 121 con commit
+Lastarria: 119 first_processed_utc, 119 con commit
+Isluga: 114 first_processed_utc, 114 con commit
+Tupungatito: 132 first_processed_utc, 132 con commit
+PlanchonPeteroa: 131 first_processed_utc, 131 con commit
+NevadosDeChillan: 137 first_processed_utc, 137 con commit
+Llaima: 144 first_processed_utc, 144 con commit
+Villarrica: 144 first_processed_utc, 144 con commit
+Copahue: 142 first_processed_utc, 142 con commit
+PuyehueCordonCaulle: 151 first_processed_utc, 151 con commit
+Chaiten: 154 first_processed_utc, 154 con commit
+MODIS|noche      n=  135 nasa 1.73 repo 2.17 tablero 2.41 | pareadas 130 VRP 2.41 MIROVA 2.35 VRP primero 53
+MODIS|dia        n=  182 nasa 1.38 repo 3.89 tablero 3.96 | pareadas 178 VRP 3.96 MIROVA 1.94 VRP primero 6
+VIIRS375|noche   n=  421 nasa None repo 2.64 tablero 2.78 | pareadas 384 VRP 2.8 MIROVA 3.25 VRP primero 326
+VIIRS375|dia     n=  153 nasa None repo 3.43 tablero 3.5 | pareadas 141 VRP 3.51 MIROVA 3.72 VRP primero 77
+VIIRS750|noche   n=  439 nasa None repo 2.64 tablero 2.8 | pareadas 386 VRP 2.63 MIROVA 3.22 VRP primero 324
+VIIRS750|dia     n=  159 nasa None repo 3.43 tablero 3.5 | pareadas 132 VRP 3.5 MIROVA 3.27 VRP primero 65
+excluidos {'entrada_mas_de_48h': 557} | meta {'sin_commit': 0, 'sin_despliegue': 0}
+[VRP profile=mirova_equivalent] anomaly_K=5.0 nsigma_mir=3.0 vent_K=1.0 nti_k1=-0.8 nti_rel=off vent_path=off sensors=MODIS:True V375:True V750:True data_subdir=mirova_equivalent
+{
+ "ventana": [
+  "2026-11-29",
+  "2026-12-12"
+ ],
+ "n_pareadas": 178,
+ "n_dias_con_pareadas": 13,
+ "n_pasadas_modis_dia": 182,
+ "por_satelite": {
+  "MODIS_AQUA": 148,
+  "MODIS_TERRA": 34
+ },
+ "mediana_h": 1.53,
+ "resumen_json_diferencia": {
+  "n": 178,
+  "mediana_h": 1.53,
+  "p10_h": 0.05,
+  "p90_h": 6.69,
+  "min_h": -0.46,
+  "max_h": 29.35
+ },
+ "mirova_pasadas_modis_dia": 186,
+ "pareadas_por_vrp": 178,
+ "sin_pareo_vrp": 8,
+ "cobertura": 0.957,
+ "umbral_h": 0.25,
+ "semilla": 20261213,
+ "B": 10000,
+ "bloque_dias": 3,
+ "consistente_con_resumen": true,
+ "p90_h": 6.69,
+ "fraccion_mas_de_1h_atras": 0.612,
+ "fraccion_mirova_mas_de_4h": 0.0,
+ "mediana_por_dia": {
+  "2026-11-29": 1.17,
+  "2026-11-30": 6.69,
+  "2026-12-01": 29.35,
+  "2026-12-02": 3.2,
+  "2026-12-03": 2.74,
+  "2026-12-04": 1.75,
+  "2026-12-05": 2.42,
+  "2026-12-06": 0.61,
+  "2026-12-07": 1.53,
+  "2026-12-09": 0.05,
+  "2026-12-10": 0.1,
+  "2026-12-11": 0.29,
+  "2026-12-12": 0.35
+ },
+ "control_pages": "OK",
+ "ic90_h": [
+  0.29,
+  2.74
+ ],
+ "mediana_peor_caso_h": 1.67,
+ "ic90_peor_caso_h": [
+  0.29,
+  2.74
+ ],
+ "veredicto_pareadas": "ATRAS",
+ "veredicto_peor_caso": "ATRAS",
+ "veredicto": "ATRAS",
+ "a_la_par": "NO",
+ "frase": "MODIS de día, 2026-11-29 a 2026-12-12 UTC: ATRAS (a la par: NO); VRP menos MIROVA mediana 1.53 h, IC 90 % [0.29, 2.74], p90 6.69 h, 178 pasadas pareadas en 13 días; peor caso ATRAS con 8 pasadas de MIROVA sin pareo nuestro (cobertura 0.957).",
+ "sha256_pasadas_csv": "6c2230a13a25213fa2f353c4af8b12a692148e96623fbe0204e7efba3b370b12"
+}
+exit 0
