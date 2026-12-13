@@ -11,7 +11,7 @@ bitácora: ambos quedan aquí y en `tasks/LOOP_OBJETIVOS.md` §6). Cerró al umb
    `D:\vrp-trabajo\temporales\s222\cola\uno_1336.log`, `uno_1335.log`.
 2. #1337 (tarjetas: máximo de día, aviso de lago, nubosidad, rótulo en la línea del número, vocabulario, NRT cada
    hora): CI en curso; la parte 7 (cifra en saturadas) está DETENIDA esperando la decisión 1 de §b.
-3. Barrido de vocabulario fuera de `frontend/` (rama `s222-vocabulario-sin-pico`, worktrees
+3. Barrido de vocabulario fuera de `frontend/` (rama del barrido, #1338, worktrees
    `D:\vrp-trabajo\worktrees\sin_pico` y `sin_pico_base`): sin PR al cerrar.
 
 ## 0. Después del cierre (16:30 a 17:30 UTC del 13-dic, agregado por S222 antes de iniciar S223)
@@ -115,8 +115,8 @@ mil) y abrir sesiones paralelas cuando hagan falta. Pide request_keep_awake(sess
    con 0,422 MW (captura). Quitar los worktrees copahue_reproc y s195m-*. (b) #1337: aplicar la decisión 1 de §b
    (parte 7, coherente con D38), verificador limpio Sonnet de ese tramo, capturas, merge con uno.sh, verificación en el
    sitio publicado; quitar el worktree tarjetas_dia_agua. (c) Barrido de la palabra retirada fuera de frontend/: rama
-   s222-vocabulario-sin-pico (worktrees sin_pico y sin_pico_base): revisar si hay PR; si no, terminarlo (sellados con
-   sha256 y claves de datos quedan listados; en A45 sólo comentarios, tag pre-s222-sin-pico), verificador limpio,
+   la rama del barrido (#1338; worktrees en D:/vrp-trabajo/worktrees/): revisar si hay PR; si no, terminarlo (sellados con
+   sha256 y claves de datos quedan listados; en A45 sólo comentarios, tag defensivo 25b458cea), verificador limpio,
    merge; barrer también tasks/ de loop/activo y la memoria del proyecto.
 3. Pendientes con fecha: auto-audit semanal (lunes 14-dic); desde el 19-dic p3_cajas_registradas.py y
    p5_aviso_publicado.py (D:\vrp-trabajo\temporales\s220\swir_pcc_b10\); desde el 25-dic tanda 2 de la prospectiva de

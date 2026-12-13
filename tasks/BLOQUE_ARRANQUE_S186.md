@@ -44,7 +44,7 @@ Cerró por contexto (61 %). **La próxima sesión del loop es S186.** La bitáco
 |---|---|---|---|
 | 1 | Merges | «mergea #1013», «#1016», «#1017», «#1014» y luego «#1012» | Sí a los cinco, en ese orden para #1014 y #1012. #1013, #1016 y #1017 no cambian veredicto ni detección |
 | 2 | Guard A119 para todo VIIRS (parche B) | PR / no | Sí, en PR aparte tras #1017: el mecanismo es el mismo en NOAA-20 y NOAA-21 (CONFIRMADO, n chico) y no esconde pérdidas |
-| 3 | Regla de posición del punto caliente | formalizar «radiante» / probar otra | Formalizar «radiante», que ya corre: concuerda en clase con MIROVA 98,7 % (pico igual; cercano 93,6 %). La comparación con `Distancia_km` no sirve para elegir |
+| 3 | Regla de posición del punto caliente | formalizar «radiante» / probar otra | Formalizar «radiante», que ya corre: concuerda en clase con MIROVA 98,7 % (píxel más caliente igual; cercano 93,6 %). La comparación con `Distancia_km` no sirve para elegir |
 | 4 | Modal «Acerca de» del tablero con métricas de julio | arreglar / dejar | Arreglar (tag y sí): lo leen operadores |
 | 5 | Documentos con K como producción | iniciar la tarjeta / no | Iniciarla: incluye la ficha SDA, documento público ante el CPLT |
 | 6 | Divergencias de la vía sin documentar (5 km, 100 píxeles, 45 km, fila al norte, caja `sens` de Tupungatito, K1 y piso dNTI de V750 en MODIS) | documentar / medir / cambiar | Documentarlas ya en el catálogo y la ficha; medir costo antes de cambiar nada (A116) |

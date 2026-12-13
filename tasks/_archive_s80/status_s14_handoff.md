@@ -138,7 +138,7 @@ Crear `scripts/backfill_nov_2025.py` derivado de `run_pipeline.py` con:
 - Volcanes: Lascar, Villarrica, Copahue, Chaiten (4 contraste).
 - Fechas: 2025-11-01 a 2025-11-30 (30 días).
 - Solo VIIRS (MODIS roto en Windows por pyhdf — solo Linux Actions).
-- Patrón **fetch-process-delete** granule-por-granule para pico ~100 MB.
+- Patrón **fetch-process-delete** granule-por-granule para máximo ~100 MB.
 - Output: `data/mirova_equivalent_backfill_nov2025/*.json` (no toca
   operacional).
 

@@ -13,7 +13,7 @@
 | MxD03 en MODIS (MOD-B) | **en `main`, tres flags APAGADOS** (#920, `ab3ff9fe3`) más V165-03, la pasada «sin dato» como incidencia (#922, `7a17af8c4`) | probe de equivalencia run 40584157486: 18 de 18 iguales al brazo X de MOD-B con el flag encendido y 18 de 18 iguales a K apagado (vuelta 12) |
 | Integración `loop/activo` a `main` | **hecha** (#918, `cc16b3a7f`, merge commit); `main` vuelve a `loop/activo` en cada vuelta | `git rev-list origin/main..origin/loop/activo` era 0 tras #918 |
 | A/B diurno sobre K (D-10) | W1, W2 y W3 **terminadas con cobertura pareja**; **W4 en curso** (run 40545948109, 2026-08-13 a 08-31); faltan W5 y W6 | W2: 2.154 pasadas por brazo, 0 faltan; W3: 1.429, 0 faltan (vueltas 1 y 7) |
-| Regla de posición (radiante contra cercano) | **medida y verificada**. Nicolás decidió medirla como brazo (radiante, cercano y pico) en los A/B de cada sensor | `experiments/_s165_regla_posicion/INFORME.md` y `verificador/INFORME.md`; `docs/superpowers/specs/2026-10-24-programa-replica-por-sensor.md` §7 |
+| Regla de posición (radiante contra cercano) | **medida y verificada**. Nicolás decidió medirla como brazo (radiante, cercano y píxel más caliente) en los A/B de cada sensor | `experiments/_s165_regla_posicion/INFORME.md` y `verificador/INFORME.md`; `docs/superpowers/specs/2026-10-24-programa-replica-por-sensor.md` §7 |
 | #915 (auto-audit fuera de banda) | **clasificado entero**, issue abierto | Chillán MODIS: vuelta 1 (MOD-D recupera 2 de 3); resto: `experiments/_s165_issue915/INFORME.md` |
 | D-39 (scraper Mirova-v1 perdía filas) | **cerrado** por Nicolás (Mirova-v1#26, `7f4ea069b`); el consolidado ganó 2.648 filas el 2026-10-27 a las 12:41 UTC (A90) | sync de VRP Chile verde, run 40505762684 (vuelta 4) |
 | Medidor de V750-A | **completo**: 62 de 62 mutaciones atrapadas por aserción | `origin/claude/s162-viirs750-2-918174` `ac0987fc4` (vuelta 3) |
@@ -44,7 +44,7 @@ Proyecto (se enruta a `CLAUDE.md` o `docs/META_RULES_S80.md` en la próxima revi
   y se re-verifica. La cita de A100 se remapeó tres veces en un día (1172, 1259, 1350, 1356): cada PR que toca
   `process_modis.py` la mueve (A101).
 - **La regla de posición de la vía no es la de MIROVA, y tampoco está probada la contraria.** La distancia de la tabla
-  de MIROVA calza mejor con el píxel pico que con el centroide del cúmulo. Antes de fijar una regla de posición, medir
+  de MIROVA calza mejor con el píxel más caliente que con el centroide del cúmulo. Antes de fijar una regla de posición, medir
   los tres candidatos contra lo que publica MIROVA, incluidas las pasadas en que publicó una fuente lejana.
 
 Regla general del workspace:

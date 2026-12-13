@@ -25,7 +25,7 @@ no lo baja. C2 real = mecanismo NUEVO (peak-of-kernel de radiancia), no un flag 
 
 **Paso 0 (empezar acá, read-only, barato, DECIDE viabilidad)**: sobre los 41 records
 destapados (artifacts run 29582035729, o reproc), mirar la distribución de radiancia MIR
-por-píxel dentro del blob path-D. ¿Hay núcleo (1-2 píxeles pico + cola difusa → C2 viable)
+por-píxel dentro del blob path-D. ¿Hay núcleo (1-2 píxeles más calientes + cola difusa → C2 viable)
 o blob plano (sin núcleo → D12 irreducible a 1 km, A82, cerrar)? Script sobre `anomaly_pixels`.
 El resultado del Paso 0 decide si se invierte en código C2 o se cierra D12 honestamente.
 

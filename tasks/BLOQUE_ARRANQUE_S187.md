@@ -17,7 +17,7 @@ lanzó o usó terminaron (documentos #1023, paper y mazos, L1B). La sombra de lo
 | b.2: parche B, guard A119 para todo VIIRS (#1020) | INTEGRADO | merge `aa3f48a5a`; ventana 09-16 a 11-15: FUERA_DE_BANDA pasa a VERDE, recall y 206 protegidas iguales |
 | #1018 (probe L1B) | INTEGRADO y corrido | run 43724596931, 18 de 18; informe `D:\vrp-trabajo\temporales\s185_l1b\INFORME.md` |
 | b.4: modal «Acerca de» con desempeño en vivo (#1021) | INTEGRADO y publicado | merge `e2126d441`; en Pages lee `data/audit_continuous/latest.json` |
-| b.3: regla de posición «radiante» | DECIDIDA («Formalizar radiante») y PROTEGIDA | #1022, merge `5b16e9da5`: `tests/test_guard_regla_posicion_radiante_s186.py` atrapa «cercano» y «pico» |
+| b.3: regla de posición «radiante» | DECIDIDA («Formalizar radiante») y PROTEGIDA | #1022, merge `5b16e9da5`: `tests/test_guard_regla_posicion_radiante_s186.py` atrapa «cercano» y «píxel más caliente» |
 | b.5 y b.6: documentos al día con la vía, divergencias D36 | INTEGRADO, ficha **v1.31** | #1023, merge `19b21cd0d` (2026-11-16 00:02:12 UTC); 34 de 35 contradicciones; CLAUDE.md ya no dice que VIIRS es K |
 | b.7: `EARTHDATA_TOKEN` | ROTADO | secreto 2026-11-15 14:27 UTC, vence 2027-01-14 (rotar antes del 2027-01-04); NRT programado de 16:48 UTC verde con datos de los 11 |
 | #1004: sombra de los 34 | ARREGLADA, issue aún abierto | run 43751792916 verde 34 de 34 con datos (19:45 a 19:59 UTC); lo cierra `nrt-monitor.yml` en su próxima corrida (la última fue 19:01 UTC) |
@@ -45,7 +45,7 @@ lanzó o usó terminaron (documentos #1023, paper y mazos, L1B). La sombra de lo
   es proponerla como tarjeta (`own_initiative`) y que el usuario la inicie. No reintentar ni buscar rodeos.
 - **Regla general:** una prueba de guarda de una regla tiene que usar el escenario donde las reglas alternativas se
   separan; si el caso de prueba pone el foco donde todas coinciden, no protege nada. Probarlo con una mutación por cada
-  alternativa («cercano» y «pico»), no sólo con la más obvia: el verificador encontró que «pico» pasaba.
+  alternativa («cercano» y «píxel más caliente»), no sólo con la más obvia: el verificador encontró que «píxel más caliente» pasaba.
 - **Regla general:** `os.path.relpath` entre discos distintos en Windows lanza ValueError; pruebas que mezclan el
   worktree en D: con el temporal de pytest en C: fallan en local y pasan en CI (Linux). No es regresión.
 - **Regla general:** la «fecha del merge» de una versión se lee del `mergedAt` de GitHub (UTC), no de la hora local:
@@ -71,7 +71,7 @@ lanzó o usó terminaron (documentos #1023, paper y mazos, L1B). La sombra de lo
 ## e. Lo que ya está cerrado y no hay que rehacer
 
 - Decisiones b.1 a b.7 del bloque S186: integradas, con verificador limpio y CI verde (ver §a).
-- La regla de posición es «radiante» por decisión de Nicolás; no reabrir sin nueva medida. Cercano y pico ya medidos (S185).
+- La regla de posición es «radiante» por decisión de Nicolás; no reabrir sin nueva medida. Cercano y máximo ya medidos (S185).
 - Los documentos ya describen la vía en los tres sensores (#1023); D36 lista las divergencias propias de la vía.
 - El modal del tablero ya lee la auditoría en vivo; no hay que volver a escribir métricas a mano.
 - Token rotado y probado en NRT programado; la sombra de los 34 ya corre con #1007.

@@ -117,7 +117,7 @@
 | Apagar el Test 1 mueve el cúmulo publicado porque compite por el ancla | **CONFIRMADO** (96 de 532, fuente `ctx_cluster` en ambos brazos) |
 | El residual vive en el borde del barrido con fondo frío | **CONFIRMADO** sobre 20 días. Los cortes de 36 y 52 grados son la traducción a cenital de los cortes de agregación: **SOSPECHA** hasta cotejar con el User Guide de VIIRS |
 | La imagen de MIROVA y la nuestra son la misma | **CONFIRMADO** en mayo y en septiembre |
-| El remuestreo NO es lo que apaga el residual | **CONFIRMADO** (misma imagen, conserva picos de una celda) |
+| El remuestreo NO es lo que apaga el residual | **CONFIRMADO** (misma imagen, conserva máximos de una celda) |
 | La conectiva `max` apaga selectivamente el borde | **SOSPECHA**: lo decide el brazo F |
 | La caja de 5 × 5 km corta el residual una vez sacado el Test 1 | **SOSPECHA**: lo decide el brazo G. Pista en contra y a favor declaradas en el pre-registro |
 | El estadístico corregido evita los efectos de segundo orden de apagar el Test 1 | **SOSPECHA**, y con razón para dudar: para el 88 % de disparos que mueren igual, el efecto sobre el ancla es el mismo |

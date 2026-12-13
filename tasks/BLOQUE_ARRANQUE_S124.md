@@ -73,7 +73,7 @@ la cerca solo sirve donde el componente no se protege solo.
 
 ## Decisiones de Nicolás (bloquean trabajo)
 
-1. **D12** — cierre formal como irreducible. C2 peak-of-kernel refutado en S122 (el pico
+1. **D12** — cierre formal como irreducible. C2 peak-of-kernel refutado en S122 (el máximo
    del blob solapa con nevados); FN cubiertos 98% por VIIRS375. **Recomendado: cerrar.**
 2. **Contradicción per-volcán vs MISSION** — `enable_local_kernel_bg` (5 vols),
    `enable_test1_lbg_global`, `enable_test1_intermediate_bg` conmutan método por volcán,

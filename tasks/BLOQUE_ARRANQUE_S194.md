@@ -59,7 +59,7 @@ Preguntas de S193 sin respuesta explícita: ninguna. La consulta por el experime
 - Fondo nulo en MODIS: código (#1065) y datos viejos (#1069, 15 de 15). No reabrir (b) o (c).
 - «Radiante» se mantiene (#1085): la variante «cumbre primero» recupera 12 protegidas sólo OCR pero mueve 114 pasadas que la tabla pone lejos y baja la concordancia de 98,73 % a 93,59 %; idéntica en efecto a «cercano» (rechazada 2026-11-15).
 - Chaitén 2026-11-19 02:30: juzgada; ninguna variante la recupera en lugar y magnitud (celda al 36 % del umbral).
-- Lagos: no es falla del código de MIROVA (Coppola 2016a; el `.m` no tiene máscara de agua); 124 de 14.391 pasadas (0,9 %) con el pico sobre agua; máscara con margen cuesta 1.693 pasadas de cumbre (#1075, MEJ-8). El tablero ya marca «pico sobre agua» (#1079).
+- Lagos: no es falla del código de MIROVA (Coppola 2016a; el `.m` no tiene máscara de agua); 124 de 14.391 pasadas (0,9 %) con el máximo sobre agua; máscara con margen cuesta 1.693 pasadas de cumbre (#1075, MEJ-8). El tablero ya marca «máximo sobre agua» (#1079).
 - Bow-tie del marcador: separado (#1077); F2-V303 y F3-107 (#1078; el 0,0 por nulo de F3-107 no se cambió a propósito: tocaría 66.236 records).
 - Criterio de victoria: sólo nocturno mientras un sensor procese sólo de noche (#1082, MISSION).
 

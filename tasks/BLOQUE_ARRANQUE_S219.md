@@ -33,7 +33,7 @@
 |---|---|---|---|
 | 1 | Aprobar el acta de la ronda 15 (#1285): 5 arreglos con prueba (102 «mínimo» del aviso del cráter, 115 rótulo SWIR con saturadas, 104 mutantes de bit extra, 111 S2 sin offsets falla en voz alta, 117 + V15-701 comentario de la regla NASA), 103 cubierto por #1284, 107 va a la decisión 4, límites 101/108/109/110, cierres 105/106/113/114/116, 112 refutado | aprobar / revisar | **aprobar** |
 | 2 | Qué cifra publicar en pasadas V375 saturadas (F2-204): techo (iguala MIROVA, 116,74) o estimación con M13 (27,6 a 53,5 MW por vista) | techo / M13 / ambas | **techo en producción (A115), M13 al experimental** |
-| 3 | Picos de la Anomalía del Atlántico Sur (F2-203, MIROVA los publica igual) | filtrar / no | **no filtrar en producción; medir filtro con M13 en experimental** |
+| 3 | Destellos de la Anomalía del Atlántico Sur (F2-203, MIROVA los publica igual) | filtrar / no | **no filtrar en producción; medir filtro con M13 en experimental** |
 | 4 | 44 records MODIS de noviembre quedaron NRT con el Standard disponible (F5-451; MIROVA lee NRT; NRT y Standard difieren 8 % en Chillán por 146 m de geolocalización) | pasar a Standard / dejar | **medir primero cuál calza con MIROVA** |
 | 5 | Arreglar la guardia K (A45, `process_*.py`): F1-304 posición MODIS corrida 1,8 km, F1-306 tope 500 K | arreglar / documentar | **arreglar 304 y 306 con tag defensivo**; el resto documentar |
 | 6 | Día de VIIRS y MODIS en los 42 preliminares: MIROVA no los monitorea | encender / A/B / dejar de noche | **A/B de una semana (26-nov a 2-dic, 12 de los 42 + Chillán control) juzgado contra SWIR u OVDAS**, fijando antes la vara y el umbral de alertas por semana |
@@ -110,7 +110,7 @@ tokens; tope 700 mil). Pide request_keep_awake(session_idle) antes de procesos l
       frontend/crater_no_medido.js), 115 (rótulo SWIR con saturadas), 104 (prueba que mate los mutantes de bit extra;
       fixture C3a con bit 2), 111 (lector S2: baseline >= 04.00 sin RADIO_ADD_OFFSET falla en voz alta), 117 y V15-701
       (comentario de la regla NASA en pipeline/mirova_v750_codigo.py y D38). Si no aprobó, llévasela de nuevo.
-   b. Llevar a Nicolás las decisiones 2 a 6 del §b del bloque (cifra de las saturadas, picos SAA, 44 records NRT, guardia
+   b. Llevar a Nicolás las decisiones 2 a 6 del §b del bloque (cifra de las saturadas, destellos SAA, 44 records NRT, guardia
       K con A45, día en los 42) y 7 a 11 (titularidad, correo a Coppola, token de cron-job.org, pagefile, vigilancia).
       Con su sí en la 4: medir contra MIROVA si calzan mejor los NRT o los Standard antes de tocar los 44 records.
    c. Lunes 14-dic: auto-audit semanal (primera con día de VIIRS, con el piso de #1257 y con la historia saturada de

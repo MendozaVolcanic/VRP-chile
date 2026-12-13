@@ -1244,7 +1244,7 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
 
 ### 2026-11-15 20:31 UTC (S186): Nicolás decidió formalizar la regla radiante (b.3); #1022 abierto con CI verde
 - **Decisión b.3**: la regla de posición del record de la vía es «radiante» (centroide del cúmulo 8-conexo de la alertada de mayor M13; `pipeline/mirova_v750_codigo.py::_cumulo_del_mas_radiante`, única para los tres sensores vía `calcular_vrp_granulo`). Evidencia S185: `D:\vrp-trabajo\temporales\s185_posicion_medida\INFORME.md` (acuerdo de clase con MIROVA 98,7 % contra 93,6 % de cercano; cercano +9 pos y +114 far_ref).
-- **#1022** (rama `claude/s186-guard-radiante`, worktree `D:\vrp-trabajo\wt_s186_radiante`, head `9f609ad51`): sólo agrega `tests/test_guard_regla_posicion_radiante_s186.py`. Foco débil en el cráter y cúmulo de 2 px más radiante a 9,75 y 10,5 km: exige `far`, n 2 y centroide 10,125 km. Mutación «cercano»: 3 de 4 fallan por aserción; «pico»: 2 de 4 (el verificador Sonnet encontró en la primera vuelta que «pico» no fallaba; corregido y confirmado en la segunda). CI verde, CLEAN. Espera «mergea #1022».
+- **#1022** (rama `claude/s186-guard-radiante`, worktree `D:\vrp-trabajo\wt_s186_radiante`, head `9f609ad51`): sólo agrega `tests/test_guard_regla_posicion_radiante_s186.py`. Foco débil en el cráter y cúmulo de 2 px más radiante a 9,75 y 10,5 km: exige `far`, n 2 y centroide 10,125 km. Mutación «cercano»: 3 de 4 fallan por aserción; «píxel más caliente»: 2 de 4 (el verificador Sonnet encontró en la primera vuelta que «píxel más caliente» no fallaba; corregido y confirmado en la segunda). CI verde, CLEAN. Espera «mergea #1022».
 - **Texto de la regla**: lo escribe la sesión de documentos (b.5 y b.6, `local_cb1107fe`) en su PR: catálogo D8', ficha, MISSION y CLAUDE.md (commit `febdd0d79` en su rama); falta su verificador.
 
 ### 2026-11-15 20:01 UTC (S186): encargo de seguir con todo lo posible; sombra de los 34 verde con #1007
@@ -1335,7 +1335,7 @@ Encargos: iniciar sesiones paralelas si hacen falta, descargar el L1B desde un w
 
 ### 2026-11-15 11:24 UTC (S185): Nicolás autorizó lanzar más agentes en esta ocasión; segunda tanda (hasta 11 agentes a la vez)
 El tope de 5 agentes era regla del encargo (lecciones S169 y S175); Nicolás lo levantó para esta ventana. Todo de solo lectura en `D:\vrp-trabajo\temporales\s185_*`.
-- **Regla de posición: VERIFICADO.** Producción usa «radiante» en los tres sensores (`pipeline/mirova_v750_codigo.py` l. 670 a 742, sin parámetro por sensor). La regla del cercano (decisión de Nicolás, 2026-10-30) tenía alcance sólo en la sombra de V375-E; no hay decisión explícita posterior: el cruce lo resolvió la coordinadora y el merge de #974. Medido en producción (2026-03-01 a 11-15, tabla sola): clase igual a la etiqueta de MIROVA en radiante 98,7 %, pico 98,7 % (misma clase en 3.656 de 3.656) y cercano 93,6 % (rescata 9 de 10 `pos` y publica 114 `far_ref` más). Publicamos 16 de 425 `far_ref`. La comparación de distancias con `Distancia_km` NO sirve para elegir: MIROVA mide al píxel alertado más lejano desde el centro de su grilla (verificador, `docs/audit_s139/DISTANCIA_MIROVA_VS_TIF.md`). `D:\vrp-trabajo\temporales\s185_posicion\`, `_posicion_verif\`, `_posicion_medida\`, `_posicion_medida_verif\`.
+- **Regla de posición: VERIFICADO.** Producción usa «radiante» en los tres sensores (`pipeline/mirova_v750_codigo.py` l. 670 a 742, sin parámetro por sensor). La regla del cercano (decisión de Nicolás, 2026-10-30) tenía alcance sólo en la sombra de V375-E; no hay decisión explícita posterior: el cruce lo resolvió la coordinadora y el merge de #974. Medido en producción (2026-03-01 a 11-15, tabla sola): clase igual a la etiqueta de MIROVA en radiante 98,7 %, píxel más caliente 98,7 % (misma clase en 3.656 de 3.656) y cercano 93,6 % (rescata 9 de 10 `pos` y publica 114 `far_ref` más). Publicamos 16 de 425 `far_ref`. La comparación de distancias con `Distancia_km` NO sirve para elegir: MIROVA mide al píxel alertado más lejano desde el centro de su grilla (verificador, `docs/audit_s139/DISTANCIA_MIROVA_VS_TIF.md`). `D:\vrp-trabajo\temporales\s185_posicion\`, `_posicion_verif\`, `_posicion_medida\`, `_posicion_medida_verif\`.
 - **Cobertura vía contra K** (sin verificar todavía): 28.468 pares; 596 sólo en K (descarte de borde de la vía; 0 con alerta de MIROVA); 462 sólo en la vía. Recall fallido con la vía: 3 noches débiles, ninguna protegida (Villarrica MODIS 09-25 costura; Tupungatito V750 11-07 y PCC V375 11-04 bajo umbral).
 - **Costura de gránulo** (sin verificar): no unimos gránulos (CONFIRMADO); MIROVA probablemente tampoco (SIN DATO); 2 alertas perdidas en 8,3 meses, ninguna de 1 MW o más.
 - **Las 6 de Tupungatito V750** (sin verificar): margen del NTI 0,85 a 0,93; AUC 0,984 y error simétrico; SOSPECHA de NRT contra estándar y de celda vecina; cerrar exige L1B (0,9 a 4 GB).
@@ -1354,7 +1354,7 @@ Plan semanal en 87 % a las 10:47 UTC (se reinicia a las 12:00); Nicolás autoriz
 
 ### 2026-11-15 10:35 UTC (S185): Nicolás aprobó agregarla; §12.9 del programa por sensor
 - `docs/superpowers/specs/2026-10-24-programa-replica-por-sensor.md` §12.9 (commit `c61af222a`, sólo en `loop/activo`; main tiene la versión del 24-oct): PD4 cumplida en los tres sensores; guardias al 2026-11-15 02:07 a 02:22 UTC: MODIS 22 de 29, VIIRS 750 11 de 29, VIIRS 375 8 de 29, todas VERDE, 0 reversión.
-- Pendientes de la §12.8: (a) cirrus hecho (#944), (c) VPR939-03 hecho (#945, #947), (b) Tupungatito V750 con la vía SIN VERIFICAR. Regla de posición (radiante, cercano, pico): sin decisión final registrada (SIN DATO). Fase 5: V750-E (D-10), V375-F y MOD-E sin empezar; V750-D subsumido.
+- Pendientes de la §12.8: (a) cirrus hecho (#944), (c) VPR939-03 hecho (#945, #947), (b) Tupungatito V750 con la vía SIN VERIFICAR. Regla de posición (radiante, cercano, píxel más caliente): sin decisión final registrada (SIN DATO). Fase 5: V750-E (D-10), V375-F y MOD-E sin empezar; V750-D subsumido.
 - #998 cerrado (sombra código MIROVA verde). #1004 sigue abierto hasta la corrida de las 13:07 UTC.
 
 ### 2026-11-14 22:22 UTC (S185): Nicolás autorizó el merge de #1009 y #1010; los dos integrados; ficha v1.30
@@ -3414,7 +3414,7 @@ del PR 23 de 23 atrapadas, control de caída CAE; mutaciones propias 6 de 7. Inf
   (Sonnet 5.5, contexto limpio, re-corrida idéntica): **CONFIRMADA CON RESERVAS**, 0 de gravedad 3, 5 de gravedad 2
   (VL168-01 a 05). PID 15924 terminó: cupo pesado libre para MOD-D.
 - Cotejado contra `lectura_salida.txt` de la rama: l. 73 ELEGIDO CERCANO; l. 74 con el veto sólo sobre la tabla SE
-  QUEDA RADIANTE; l. 50 a 56 lejanas publicadas: radiante 13, cercano 104, pico 13, K 121 de 329; l. 94 PAQUETE CUMPLE
+  QUEDA RADIANTE; l. 50 a 56 lejanas publicadas: radiante 13, cercano 104, píxel más caliente 13, K 121 de 329; l. 94 PAQUETE CUMPLE
   (falta la sombra), brazo cercano.
 - La elección de cercano cuelga de 2 protegidas NOAA-21 sólo del OCR (Isluga 2026-06-17, Láscar 2026-10-01); T se
   queda radiante. Llevado a Nicolás con recomendación: cercano decide (regla sellada), radiante se informa al lado en
@@ -3443,7 +3443,7 @@ del PR 23 de 23 atrapadas, control de caída CAE; mutaciones propias 6 de 7. Inf
 - Rama `claude/s168-v375e-sello` en `7a548be11`: `experiments/_s168/v375e_lectura_lejana/`, lector sellado de
   19:57 a 20:56 UTC, `exit=0` (no aplica VA168-01). Salida cruda (sin verificar, lo dice el propio lector): veredicto de
   posición ELEGIDO CERCANO (único que pasa el veto); §5.2 M MEJORA en los tres brazos; §5.3 SIN SUSTRATO (esperado,
-  §9.6); §5.4 retrospectiva: cercano CUMPLE (falta la sombra), radiante y pico NO CUMPLE; PAQUETE CUMPLE (falta la
+  §9.6); §5.4 retrospectiva: cercano CUMPLE (falta la sombra), radiante y píxel más caliente NO CUMPLE; PAQUETE CUMPLE (falta la
   sombra), brazo cercano.
 - Un segundo `leer_posicion_v375e.py` corre desde las 20:59 UTC con salida a `D:/vrp-trabajo/temporales/s168_ver_lectura/`:
   por la ruta, el verificador de la sesión V375-E. No se duplica; se espera su informe.
@@ -3628,7 +3628,7 @@ del PR 23 de 23 atrapadas, control de caída CAE; mutaciones propias 6 de 7. Inf
   solo, 4,7 MB escritos) y las mutaciones de MOD-D fase 4 (`--paralelo 6`, PID 39988 y 6 hijos, desde las 05:04 UTC).
   Tras detenerlas no queda ningún Python de VRP vivo (sólo `run_ciclo.py`, PID 33160, del proyecto Autoscan, ajeno).
 - En la raíz de C: hay `pagefile.sys` de **40,5 GB** (última escritura 05:06 UTC) y `hiberfil.sys` de **12,7 GB** (04:56
-  UTC, la suspensión). `Win32_PageFileUsage`: asignado 28.717 MB, pico 7.689 MB; RAM libre 3,9 de 31,6 GB. **SOSPECHA
+  UTC, la suspensión). `Win32_PageFileUsage`: asignado 28.717 MB, máximo 7.689 MB; RAM libre 3,9 de 31,6 GB. **SOSPECHA
   fuerte**: el archivo de paginación administrado por el sistema crece con la presión de memoria de muchos procesos
   paralelos (6 mutaciones de MOD-D más el medidor de V750-A más los navegadores) y se come el disco; también explicaría
   el mínimo de 37 MB de las 23:47 y la recuperación en minutos. Los temporales `.tmp` con nombre GUID de `Temp` suman
@@ -3940,7 +3940,7 @@ del PR 23 de 23 atrapadas, control de caída CAE; mutaciones propias 6 de 7. Inf
 - W5 (40617142287): 2 jobs en verde, 3 corriendo, 17 en cola.
 
 ### 2026-10-28 02:00 UTC aprox. (S166, vuelta 7): V750-A con los tres brazos de posición (borrador)
-- Loop VIIRS 750 2: brazos radiante, cercano y pico en el analizador de V750-A, commit `8b9156476` (en el remoto,
+- Loop VIIRS 750 2: brazos radiante, cercano y píxel más caliente en el analizador de V750-A, commit `8b9156476` (en el remoto,
   comprobado; `experiments/_s162_v750b/` intacto desde `609fa1c88`). Lecturas L20 a L27 en
   `LECTURAS_EVALUAR_V750A.md`. Según el autor: 13 escenarios nuevos (E61 a E73), rojos 13 de 13 contra el analizador
   anterior; batería 74 de 74; mutaciones M63 a M80, 18 de 18 atrapadas, pero **corridas sólo sobre los 13
@@ -4037,7 +4037,7 @@ del PR 23 de 23 atrapadas, control de caída CAE; mutaciones propias 6 de 7. Inf
   - correo a Coppola en espera.
 
 ### 2026-10-27 22:22 UTC (S165, vuelta 13): regla de posición, DECIDIDO medirla como brazo
-- Decisión de Nicolás: no fijar la regla todavía y medirla como brazo (radiante, cercano y pico) en los A/B de cada
+- Decisión de Nicolás: no fijar la regla todavía y medirla como brazo (radiante, cercano y píxel más caliente) en los A/B de cada
   sensor contra lo que publica MIROVA. Queda anotado en `docs/superpowers/specs/2026-10-24-programa-replica-por-sensor.md`
   §7. Los A/B de fase 4 (V750-A, V375-E y MOD-D) llevan los tres brazos de posición; si su pre-registro ya está sellado,
   entran por adenda antes de ver los datos. Se avisó a Loop VIIRS 750 2 (V750-B y V750-A).
@@ -4060,7 +4060,7 @@ del PR 23 de 23 atrapadas, control de caída CAE; mutaciones propias 6 de 7. Inf
     lejana (338 en VIIRS 375 y 19 en VIIRS 750, sin grillas). Por eso los conteos de VIIRS son cota inferior.
   - **Cotejo con `Distancia_km` de MIROVA**: sólo 3 filas de la configuración que decide (2 a favor de «cercano» y 1
     de la vía). La regla de MIROVA sigue SIN DETERMINAR (V-2 de S159 abierta).
-  - **H2**: el «38 de 38» queda rebajado. El píxel pico calza mejor con la distancia de MIROVA (56 a 3) que el centroide
+  - **H2**: el «38 de 38» queda rebajado. El píxel más caliente calza mejor con la distancia de MIROVA (56 a 3) que el centroide
     de la vía (12 de 39 a media celda).
   - Decide Nicolás.
 - `probe-mxd03-equivalencia` (run 40584157486): success. 18 de 18 records con el flag encendido iguales al brazo X de
@@ -4443,7 +4443,7 @@ del PR 23 de 23 atrapadas, control de caída CAE; mutaciones propias 6 de 7. Inf
   archivos de más de 50 MB escritos en los últimos 90 min en `C:\Users\nmend`, `C:\vrp-trabajo`, `C:\ProgramData` y
   `C:\Windows\Temp`: sólo un log de 71 MB (`Empresas\Autoscan\...\programador.log`) y la caché de miniaturas; ningún
   worktree nuevo (24); temporales de `AppData\Local\Temp` de pocos MB. El archivo de paginación está asignado en 26,6 GB
-  (uso actual 4,1, pico 4,6) con 5,2 GB de RAM libre de 31,6: **SOSPECHA** (no medida) que Windows lo agrandó por la
+  (uso actual 4,1, máximo 4,6) con 5,2 GB de RAM libre de 31,6: **SOSPECHA** (no medida) que Windows lo agrandó por la
   carga de memoria de varias sesiones a la vez; no se toca (es configuración del sistema). Las tandas de MOD-D corren en
   GitHub, no en el disco local.
 - Regla vigente: bajo 3 GB en C: o D: se para. `loop-viirs750-2` detiene su medidor si C: baja de 3 GB.
@@ -8166,7 +8166,7 @@ del PR 23 de 23 atrapadas, control de caída CAE; mutaciones propias 6 de 7. Inf
 ### 2026-10-16 ~10:00 UTC (vuelta 91): verificador de la 1.20: PARCIAL; riesgo VIVO de saturación de I04 en Chillán
 - `experiments/_s151_techos_120/verificador/VERIFICADOR.md`. (1) Código: la cadena NaN-M15 → sin NTI ni caminos B y D
   es correcta, pero el Test 1 NO rescata en general (`process_viirs_mod.py:1196-1215`: sólo si es la única fuente o si
-  el pico contextual queda fuera del inner); con halo cerca del cráter, el píxel saturado queda como agujero también
+  el máximo contextual queda fuera del inner); con halo cerca del cráter, el píxel saturado queda como agujero también
   dentro de 3 km. (2) La cota física se sostiene (I05 de la gemela V375: máx 319,51 K), aunque con emisividad 0,7 a 0,9
   baja a 16 a 30 MW; el «M15 implícito» es una cota inferior. (3) **I04: el techo efectivo es ~354 K, no 359 K** (los
   máximos se amontonan en 353,3 a 354,2 K; el cálculo en centro de banda sobrestima 6 a 7 K), y **Suomi NPP ya dio
@@ -8464,7 +8464,7 @@ vuelta 85. Texto original:
   | estudio (scipy) | 98,5 % | 726, 0,08 / 0,64 km | 97,6 % | 40 de 1.353 |
   | port (orden estable) | 98,5 % | 722, 0,09 / 0,64 | 98,1 % | 40 |
   | port, centro de la meseta | 98,6 % | 726, 0,07 / 0,64 | 97,9 % (ancho mediano 0,41 km contra 0,54) | 41 |
-  El desempate de picos cambia marcadores sueltos pero no el control. Elegido el centro de la meseta por razón
+  El desempate de máximos cambia marcadores sueltos pero no el control. Elegido el centro de la meseta por razón
   física (el marcador está centrado en la distancia), no por la cifra. Tarea 1 HECHA (`cb72ac51`, local; suite de
   Mirova-v1 88 verde). El push por git a Mirova-v1 se corta en `send-pack`: al abrir el PR, subir por la API.
 - Próxima vuelta: tarea 2 del plan (calado del eje de tiempo sólo con la tabla).
@@ -8477,7 +8477,7 @@ vuelta 85. Texto original:
   `feat/distancia-aprox`, commit local `2a3e7121` (WIP, sin PR). scipy no está en `requirements.txt` de Mirova-v1,
   así que la correlación pasa a OpenCV (`cv2.filter2D` con ancla `((w-1)//2, (h-1)//2)`; la de por defecto corre un
   píxel en plantillas de lado par, lo atrapó el test de equivalencia). Tres tests en verde.
-- **Hallazgo:** el número de marcadores que lee el estudio depende del desempate de picos. El puntaje de un cuadrado
+- **Hallazgo:** el número de marcadores que lee el estudio depende del desempate de máximos. El puntaje de un cuadrado
   empata en filas vecinas y el ruido de punto flotante (1e-16) decide. El lector del estudio es estable consigo mismo
   (0 de 449 imágenes cambian), pero el port sin redondear cambia el número de marcadores en 118 de 449, y redondeado
   con orden estable en 42 de 449. **Las cifras del control (4,5 % de error, 98,5 % dibujadas) valen para el lector
@@ -8744,8 +8744,8 @@ vuelta 85. Texto original:
 
 ### 2026-10-14 (vuelta 41): estudio TIF de la 1.4 mergeado (#809 v3, `e1074caa`)
 - v3 con los arreglos del segundo verificador: dual ROI REFUTADO como mecanismo (ya encendido en los dos pases;
-  en 7 de 15 alertas el primer pase alertó el píxel lejano); no es factor único (logística n 53: pico lejano más
-  pico cráter AIC 30,7 contra 40,9 del lejano solo, p 0,0005), frontera blanda (z 18 a 26: 5 cerca, 10 lejos);
+  en 7 de 15 alertas el primer pase alertó el píxel lejano); no es factor único (logística n 53: máximo lejano más
+  máximo cráter AIC 30,7 contra 40,9 del lejano solo, p 0,0005), frontera blanda (z 18 a 26: 5 cerca, 10 lejos);
   tabla simétrica con prueba continua p 9e-5 y permutación por volcán p 0,0001. Sigue firme: el VRP de MIROVA
   calza con el cráter solo (+0,12 contra +0,55). Suite 1710 passed; CI verde; mergeado.
 - La 1.4 sigue `[~]`: el diseño del brazo A2 (anomalía mayor) espera el resultado de F/K, porque la SOSPECHA nueva

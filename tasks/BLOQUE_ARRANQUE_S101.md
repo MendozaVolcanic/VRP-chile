@@ -20,9 +20,9 @@ run 26984922901 (4×2 chunks) + `merge_promote_ctxpeak.py` con guard anti-underf
 1. **Llaima** quedó SKIP (guard: reproc trajo 416<421 det base = under-fetch en un chunk).
    Re-reproc Llaima abr-may (re-disparar `reproc-s100-promote-ctxpeak.yml`, o solo Llaima)
    y promover (el guard lo deja pasar si esta vez baja todas las det). Es menor (poca
-   actividad Test1). Su pico viejo 6.12× sigue en Diario hasta entonces.
+   actividad Test1). Su máximo viejo 6.12× sigue en Diario hasta entonces.
 2. **R8 público**: verificar en el sitio live (post-deploy #343) que la serie de Diario
-   de Tupungatito abr-may bajó (pico ~7→~0.3 MW). Junio se cura solo con NRT cron.
+   de Tupungatito abr-may bajó (máximo ~7→~0.3 MW). Junio se cura solo con NRT cron.
 
 ## §2 — FRENTE MODIS (próximo gran tema, acordado tras cerrar magnitud)
 Auditoría S100 lo dejó mapeado (`docs/S100_DASHBOARD_AUDIT.md` hallazgos #1+#4 +
