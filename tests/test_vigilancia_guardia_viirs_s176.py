@@ -248,7 +248,7 @@ def test_avisos_perfiles_con_la_guardia_de_viirs():
 
 # ------------------------------------------------------------------ la región sensible de VIIRS 750 (decisión 7)
 def test_la_lista_de_volcanes_sensibles_sale_de_la_grilla():
-    assert vv.volcanes_sens() == ["PuyehueCordonCaulle", "Tupungatito"]
+    assert vv.volcanes_sens() == ["Copahue", "PuyehueCordonCaulle", "Tupungatito"]   # S221: Copahue con circulo
 
 
 def test_informe_sens_cuenta_lo_que_la_guardia_publica_y_la_via_no_sin_disparar():
@@ -577,3 +577,18 @@ def test_cotas_selladas_son_las_de_la_regla_s178():
     fila750 = next(l for l in regla.splitlines() if l.startswith("| VIIRS 750 |"))
     assert "**más de 14**" in fila375 and "**más de 17**" in fila375
     assert "**más de 12**" in fila750 and "**más de 2**" in fila750
+
+
+def test_informe_sens_cuenta_copahue_solo_desde_su_caja_circulo():
+    """S221: la caja circulo de Copahue empezó con su PR, después del encendido de la vía; las pasadas anteriores (con
+    def) no entran en su informe de región sensible, y Tupungatito sigue contando desde el encendido."""
+    antes, despues = "2026-12-01", "2026-12-14"
+    prod = [_rec("Copahue", antes, "05:00", False, via=True, b="VIIRS750"),
+            _rec("Copahue", despues, "05:00", False, via=True, b="VIIRS750"),
+            _rec("Tupungatito", antes, "05:00", False, via=True, b="VIIRS750")]
+    guardia = [_rec("Copahue", antes, "05:00", True, b="VIIRS750"), _rec("Copahue", despues, "05:00", True, b="VIIRS750"),
+               _rec("Tupungatito", antes, "05:00", True, b="VIIRS750")]
+    inf = vv.informe_sens(prod, guardia, ENC, ["Copahue", "Tupungatito"])
+    assert inf["Copahue"]["pares"] == 1 and inf["Copahue"]["pasadas_solo_guardia"] == [f"{despues} 05:00"]
+    assert inf["Tupungatito"]["pares"] == 1
+    assert vv.REGION_SENSIBLE_DESDE == {"Copahue": "2026-12-13 00:00:00"}
