@@ -96,3 +96,25 @@ def test_lista_guardada_que_no_cubre_la_ventana_es_error():
     with pytest.raises(SystemExit):
         lat.verificar_cobertura_pages(runs, desde)
     lat.verificar_cobertura_pages(runs, HOY - timedelta(days=5))     # cubre: no dice nada
+
+
+class _ApiQueCrece(_ApiSimulada):
+    """Entre la consulta del total y la de las filas aparece un despliegue nuevo del día en curso (verificador de #1343)."""
+
+    def __call__(self, args, **kw):
+        q = args[args.index("-q") + 1] if "-q" in args else ""
+        r = super().__call__(args, **kw)
+        if q.strip() == ".total_count":
+            ultimo = max(self.runs, key=lambda x: x["id"])
+            c = HOY.strftime("%Y-%m-%dT%H:%M:%SZ")
+            self.runs.append(dict(ultimo, id=ultimo["id"] + 1, created_at=c, updated_at=c))
+        return r
+
+
+def test_despliegue_nuevo_entre_consultas_no_es_truncacion(monkeypatch, tmp_path):
+    """Un despliegue creado entre la consulta del total y la de las filas da más filas que el total: no es truncación
+    (la truncación siempre da menos) y no debe cortar la medición."""
+    runs = _runs_simulados(n_dias=3, por_dia=20)
+    monkeypatch.setattr(lat.subprocess, "run", _ApiQueCrece(runs))
+    bajados = lat.bajar_pages(HOY - timedelta(days=1), tmp_path / "pages_runs.json", hoy=HOY)
+    assert len({r["id"] for r in bajados}) == len(bajados)
