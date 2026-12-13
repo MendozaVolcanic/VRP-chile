@@ -7,7 +7,7 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
 <script src="periodo.js"></script><!-- S153: período (noche o rango) común a las tres vistas --> <script src="diurno.js"></script><!-- S193: qué pasada nuestra es diurna (MODIS de día) y su sol; misma línea por G8 --> <script src="etiqueta_sensor.js"></script><!-- S220: nombre del sensor con satélite y resolución (sólo display); misma línea por G8 -->
-<script src="cambio_detector.js"></script><!-- S153: marca de la fecha de adopción del detector K (aviso y línea vertical) --> <script>if (typeof CambioDetector === "undefined") console.error("VRP Chile: no cargó cambio_detector.js; los filtros de cirrus y campo difuso ocultan también los records de la vía «código MIROVA» (regla anterior a S173)");</script><!-- S173 S1 (VPR944-02): la exención de la vía cae a la regla anterior si el módulo no carga; esto lo dice en consola. Misma línea por el guard G8 --> <script src="cese_plataformas.js"></script><!-- S159: aviso del cese de Suomi NPP (NASA, 2026-11-02 13:00 UTC) y línea vertical; en la misma línea para no correr las citas archivo:línea del CLAUDE.md (guard G8) --> <script src="agua.js"></script><!-- S193: marca «pico sobre agua» (sólo display); misma línea por G8 --> <script src="cumbre.js"></script><!-- S194: marca «también hay calor en la cumbre» (sólo display); misma línea por G8 --> <script src="crater_no_medido.js"></script><!-- S194: marca «cráter no medido» (MIR perdida o saturada sobre el cráter; sólo display); misma línea por G8 --> <script src="provisorio_nrt.js"></script><!-- S219: conteo «provisorias (NRT)» del período (sólo display); misma línea por G8 --> <script>if (typeof ProvisorioNrt === "undefined") console.warn("VRP Chile: no cargó provisorio_nrt.js; las pasadas NRT se ven sin el rótulo «provisorio (NRT)»");</script> <script src="cobertura.js"></script><!-- S199 (F6-112): pasadas no medidas (data/cobertura/; sólo display); misma línea por G8 --> <script src="leyenda_comun.js"></script><!-- S205: una sola leyenda para los 11 gráficos (sólo display); misma línea por G8 --> <script src="azufral.js"></script><!-- S220: aviso «la potencia puede incluir el campo geotermal El Azufral» en Cordón Caulle (sólo display); misma línea por G8 --> <script>if (typeof AzufralTablero === "undefined") console.warn("VRP Chile: no cargó azufral.js; las pasadas de Cordón Caulle se ven sin el aviso del campo geotermal El Azufral");</script>
+<script src="cambio_detector.js"></script><!-- S153: marca de la fecha de adopción del detector K (aviso y línea vertical) --> <script>if (typeof CambioDetector === "undefined") console.error("VRP Chile: no cargó cambio_detector.js; los filtros de cirrus y campo difuso ocultan también los records de la vía «código MIROVA» (regla anterior a S173)");</script><!-- S173 S1 (VPR944-02): la exención de la vía cae a la regla anterior si el módulo no carga; esto lo dice en consola. Misma línea por el guard G8 --> <script src="cese_plataformas.js"></script><!-- S159: aviso del cese de Suomi NPP (NASA, 2026-11-02 13:00 UTC) y línea vertical; en la misma línea para no correr las citas archivo:línea del CLAUDE.md (guard G8) --> <script src="agua.js"></script><!-- S193: marca «píxel más caliente sobre agua» (sólo display); misma línea por G8 --> <script src="cumbre.js"></script><!-- S194: marca «también hay calor en la cumbre» (sólo display); misma línea por G8 --> <script src="crater_no_medido.js"></script><!-- S194: marca «cráter no medido» (MIR perdida o saturada sobre el cráter; sólo display); misma línea por G8 --> <script src="provisorio_nrt.js"></script><!-- S219: conteo «provisorias (NRT)» del período (sólo display); misma línea por G8 --> <script>if (typeof ProvisorioNrt === "undefined") console.warn("VRP Chile: no cargó provisorio_nrt.js; las pasadas NRT se ven sin el rótulo «provisorio (NRT)»");</script> <script src="cobertura.js"></script><!-- S199 (F6-112): pasadas no medidas (data/cobertura/; sólo display); misma línea por G8 --> <script src="leyenda_comun.js"></script><!-- S205: una sola leyenda para los 11 gráficos (sólo display); misma línea por G8 --> <script src="azufral.js"></script><!-- S220: aviso «la potencia puede incluir el campo geotermal El Azufral» en Cordón Caulle (sólo display); misma línea por G8 --> <script>if (typeof AzufralTablero === "undefined") console.warn("VRP Chile: no cargó azufral.js; las pasadas de Cordón Caulle se ven sin el aviso del campo geotermal El Azufral");</script>
 <style>
 :root {
   --bg: #0a1628; --panel: #0f1a2a; --border: #1a3a5c;
@@ -826,9 +826,9 @@ function computeStats(jsonData, mirovaForVolc, volcanoName) {
     return enPeriodo(t) && r.vrp > 0;
   });
   const ourMaxVrp = detRecs.reduce((a, r) => Math.max(a, eqVrpDisplay(r, volcanoName)), 0);
-  // S102 #5 — mediana del máximo DIARIO (robusta a un pico aislado, p.ej. un
+  // S102 #5: mediana del máximo DIARIO (robusta a un valor máximo aislado, p.ej. un
   // residuo path D MODIS capado a 5.00 MW que el "Max VRP" sí toma). Da el nivel
-  // térmico típico de la ventana, comparable con la lectura de MIROVA.
+  // térmico habitual de la ventana, comparable con la lectura de MIROVA.
   const dailyMax = new Map();
   for (const r of detRecs) {
     const v = eqVrpDisplay(r, volcanoName);
@@ -857,7 +857,7 @@ function computeStats(jsonData, mirovaForVolc, volcanoName) {
     // S220 (F3-301): la pasada de día de mayor potencia del período, para decir su número (textoMaxDiaDiario).
     max_dia: jsonData && typeof DiurnoTablero !== "undefined" ? DiurnoTablero.maximoDiurno(recs, r => eqVrpDisplay(r, volcanoName)) : null,
     max_us: ourMaxVrp, median_us: medianVrp,
-    det_recs: jsonData ? detRecs : null,   provisorias: jsonData && typeof ProvisorioNrt !== "undefined" ? ProvisorioNrt.contar(detRecs) : null,   // S219: detecciones sin su Standard   // S193: para contar las detecciones con el pico sobre agua (marcaAguaPeriodo)
+    det_recs: jsonData ? detRecs : null,   provisorias: jsonData && typeof ProvisorioNrt !== "undefined" ? ProvisorioNrt.contar(detRecs) : null,   // S219: detecciones sin su Standard   // S193: para contar las detecciones con el píxel más caliente sobre agua (marcaAguaPeriodo)
     // S194: pasadas lejanas del período con alertados también en la cumbre (frontend/cumbre.js); sólo para avisar.
     lejanas_cumbre: jsonData && typeof CumbreTablero !== "undefined"
       ? recs.filter(r => r._diurna !== true && isValidDetection(r) && CumbreTablero.calorEnCumbre(r, INNER_RADIUS_KM[volcanoName])).length : null,
@@ -946,7 +946,7 @@ function marcaAguaPeriodo(volc, recs) {
     let k = 0;
     for (const r of recs) { const m = AguaTablero.aguaDePasada(r, capa); if (m && m.sobreAgua) k++; }
     if (!k) return;
-    sp.textContent = " (💧 " + k + " con el pico sobre agua)";
+    sp.textContent = " (💧 " + k + " con el píxel más caliente sobre agua)";
     sp.title = k + " de las " + recs.length + " detecciones del período tienen su píxel más caliente en una celda de la que la " +
       "mitad o más es agua (" + AguaTablero.FUENTE + "). De noche un lago queda más tibio que la roca y el detector puede " +
       "alertarlo; no es un descarte. Míralas en el mapa de la página del volcán.";
@@ -1082,8 +1082,8 @@ function renderCard(volc, jsonData, mirovaForVolc) {
   const s3 = el("span", "stat");
   const _censurado = esValorCensurado(stats.max_us);
   s3.title = _censurado ? TXT_VALOR_CENSURADO
-    : "Máximo diario de la ventana. Puede estar dominado por un pico aislado " +
-      "(p.ej. un residuo path D MODIS capado a 5.00 MW). La mediana da el nivel típico.";
+    : "Máximo diario de la ventana. Puede estar dominado por un valor máximo aislado " +
+      "(p.ej. un residuo path D MODIS capado a 5.00 MW). La mediana da el nivel habitual.";
   s3.appendChild(document.createTextNode("Max VRP: "));
   const b3 = el("b"); b3.textContent = stats.max_us > 0 ? stats.max_us.toFixed(2) : "·";
   if (_censurado) b3.style.color = "var(--orange, #e8a33d)";
@@ -1103,10 +1103,10 @@ function renderCard(volc, jsonData, mirovaForVolc) {
     stRow.appendChild(document.createTextNode(" · "));
   }
 
-  // S102 #5 — Mediana VRP (nivel térmico típico, robusto a picos capados)
+  // S102 #5: Mediana VRP (nivel térmico habitual, robusto a máximos capados)
   const s4 = el("span", "stat");
-  s4.title = "Mediana del máximo diario en la ventana: nivel térmico típico, " +
-    "robusto a un pico aislado. Más comparable con la lectura de MIROVA.";
+  s4.title = "Mediana del máximo diario en la ventana: nivel térmico habitual, " +
+    "robusto a un valor máximo aislado. Más comparable con la lectura de MIROVA.";
   s4.appendChild(document.createTextNode("mediana: "));
   const b4 = el("b"); b4.textContent = stats.median_us > 0 ? stats.median_us.toFixed(2) : "·";
   s4.appendChild(b4);

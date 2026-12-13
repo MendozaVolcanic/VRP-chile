@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" /> <link rel="stylesheet" href="vista_volcan.css" /><!-- S180: tarjeta mínima y pestañas por sensor; en la misma línea para no correr las citas archivo:línea (guard G8) -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="periodo.js"></script><!-- S153: período (noche o rango) común a las tres vistas --> <script src="diurno.js"></script><!-- S193: qué pasada nuestra es diurna (MODIS de día) y su sol; misma línea por G8 --> <script src="etiqueta_sensor.js"></script><!-- S220: nombre del sensor con satélite y resolución (sólo display); misma línea por G8 -->
-<script src="volcanes.js"></script><!-- S221: lista de volcanes, compartida con mosaico.html --> <script src="cambio_detector.js"></script><!-- S153: marca de la fecha de adopción del detector K (aviso y línea vertical) --> <script>if (typeof CambioDetector === "undefined") console.error("VRP Chile: no cargó cambio_detector.js; los filtros de cirrus y campo difuso ocultan también los records de la vía «código MIROVA» (regla anterior a S173)");</script><!-- S173 S1 (VPR944-02): la exención de la vía cae a la regla anterior si el módulo no carga; esto lo dice en consola. Misma línea por el guard G8 --> <script src="cese_plataformas.js"></script><!-- S159: aviso del cese de Suomi NPP (NASA, 2026-11-02 13:00 UTC) y línea vertical; en la misma línea para no correr las citas archivo:línea del CLAUDE.md (guard G8) --> <script src="agua.js"></script><!-- S193: capa de cuerpos de agua y marca «pico sobre agua» (sólo display); misma línea por G8 --> <script src="cumbre.js"></script><!-- S194: marca «también hay calor en la cumbre» (sólo display); misma línea por G8 --> <script src="crater_no_medido.js"></script><!-- S194: marca «cráter no medido» (MIR perdida o saturada sobre el cráter; sólo display); misma línea por G8 --> <script src="miniaturas.js"></script><!-- S184: panel «Últimas 10 pasadas» (miniaturas por pasada); misma línea por el guard G8 --> <script src="cobertura.js"></script><!-- S199 (F6-112): pasadas no medidas (data/cobertura/; sólo display); misma línea por G8 --> <script src="descargas.js"></script><!-- S205: botones de descarga CSV de las tablas tal como se ven (sólo display); misma línea por G8 --> <script src="kmz_pixeles.js"></script><!-- S209: KMZ de los píxeles alertados para Google Earth (sólo display); misma línea por G8 --> <script src="vista_grafico.js"></script><!-- S205: un solo panel de evolución con selector de ventana y «Ampliar» (sólo display); misma línea por G8 --> <script src="tabla_pasadas.js"></script><!-- S205: «Mostrar 20 más» al pie de «Últimas pasadas» (sólo display); misma línea por G8 --> <script src="grilla_preliminares.js"></script><!-- S205: los 32 preliminares en un bloque plegable con tarjetas compactas (sólo display); misma línea por G8 --> <script src="historia_34.js"></script><!-- S205: historia de los 32 a pedido (data/historia_34/, sólo display); misma línea por G8 --> <script src="provisorio_nrt.js"></script><!-- S219: marca «provisorio (NRT)» en las pasadas sin su Standard (sólo display); misma línea por G8 --> <script>if (typeof ProvisorioNrt === "undefined") console.warn("VRP Chile: no cargó provisorio_nrt.js; las pasadas NRT se ven sin el rótulo «provisorio (NRT)»");</script> <script src="azufral.js"></script><!-- S220: aviso «la potencia puede incluir el campo geotermal El Azufral» en Cordón Caulle (sólo display); misma línea por G8 --> <script>if (typeof AzufralTablero === "undefined") console.warn("VRP Chile: no cargó azufral.js; las pasadas de Cordón Caulle se ven sin el aviso del campo geotermal El Azufral");</script> <script src="aviso_nuevo.js"></script><!-- S222: recuadro de dato nuevo en las tarjetas (sólo display); misma línea por G8 --> <script src="nubes.js"></script><!-- S222: nubosidad del modelo (Open-Meteo) en las tarjetas (sólo display); misma línea por G8 --> <script>if (typeof AvisoNuevo === "undefined") console.warn("VRP Chile: no cargó aviso_nuevo.js; las tarjetas no marcan las pasadas nuevas");</script>
+<script src="volcanes.js"></script><!-- S221: lista de volcanes, compartida con mosaico.html --> <script src="cambio_detector.js"></script><!-- S153: marca de la fecha de adopción del detector K (aviso y línea vertical) --> <script>if (typeof CambioDetector === "undefined") console.error("VRP Chile: no cargó cambio_detector.js; los filtros de cirrus y campo difuso ocultan también los records de la vía «código MIROVA» (regla anterior a S173)");</script><!-- S173 S1 (VPR944-02): la exención de la vía cae a la regla anterior si el módulo no carga; esto lo dice en consola. Misma línea por el guard G8 --> <script src="cese_plataformas.js"></script><!-- S159: aviso del cese de Suomi NPP (NASA, 2026-11-02 13:00 UTC) y línea vertical; en la misma línea para no correr las citas archivo:línea del CLAUDE.md (guard G8) --> <script src="agua.js"></script><!-- S193: capa de cuerpos de agua y marca «píxel más caliente sobre agua» (sólo display); misma línea por G8 --> <script src="cumbre.js"></script><!-- S194: marca «también hay calor en la cumbre» (sólo display); misma línea por G8 --> <script src="crater_no_medido.js"></script><!-- S194: marca «cráter no medido» (MIR perdida o saturada sobre el cráter; sólo display); misma línea por G8 --> <script src="miniaturas.js"></script><!-- S184: panel «Últimas 10 pasadas» (miniaturas por pasada); misma línea por el guard G8 --> <script src="cobertura.js"></script><!-- S199 (F6-112): pasadas no medidas (data/cobertura/; sólo display); misma línea por G8 --> <script src="descargas.js"></script><!-- S205: botones de descarga CSV de las tablas tal como se ven (sólo display); misma línea por G8 --> <script src="kmz_pixeles.js"></script><!-- S209: KMZ de los píxeles alertados para Google Earth (sólo display); misma línea por G8 --> <script src="vista_grafico.js"></script><!-- S205: un solo panel de evolución con selector de ventana y «Ampliar» (sólo display); misma línea por G8 --> <script src="tabla_pasadas.js"></script><!-- S205: «Mostrar 20 más» al pie de «Últimas pasadas» (sólo display); misma línea por G8 --> <script src="grilla_preliminares.js"></script><!-- S205: los 32 preliminares en un bloque plegable con tarjetas compactas (sólo display); misma línea por G8 --> <script src="historia_34.js"></script><!-- S205: historia de los 32 a pedido (data/historia_34/, sólo display); misma línea por G8 --> <script src="provisorio_nrt.js"></script><!-- S219: marca «provisorio (NRT)» en las pasadas sin su Standard (sólo display); misma línea por G8 --> <script>if (typeof ProvisorioNrt === "undefined") console.warn("VRP Chile: no cargó provisorio_nrt.js; las pasadas NRT se ven sin el rótulo «provisorio (NRT)»");</script> <script src="azufral.js"></script><!-- S220: aviso «la potencia puede incluir el campo geotermal El Azufral» en Cordón Caulle (sólo display); misma línea por G8 --> <script>if (typeof AzufralTablero === "undefined") console.warn("VRP Chile: no cargó azufral.js; las pasadas de Cordón Caulle se ven sin el aviso del campo geotermal El Azufral");</script> <script src="aviso_nuevo.js"></script><!-- S222: recuadro de dato nuevo en las tarjetas (sólo display); misma línea por G8 --> <script src="nubes.js"></script><!-- S222: nubosidad del modelo (Open-Meteo) en las tarjetas (sólo display); misma línea por G8 --> <script>if (typeof AvisoNuevo === "undefined") console.warn("VRP Chile: no cargó aviso_nuevo.js; las tarjetas no marcan las pasadas nuevas");</script>
   <style>
     .rango-ctl { display:inline-flex; gap:4px; align-items:center; }
     .rango-ctl[hidden] { display:none; }
@@ -1430,7 +1430,7 @@ function f5CoreMagnitude(r, innerKm) {
 // Magnitud "núcleo": mantiene EXACTO el gating de mirovaEqVrp (la detección no se
 // mueve — si mirovaEqVrp da 0, el core da 0). Solo cuando hay señal recomputa la
 // magnitud desde anomaly_pixels. Fallback a pc.vrp_mw si no hay pixels (legacy
-// pre-#297). D2-safe v2 conserva el píxel pico → core>0 siempre que base>0.
+// pre-#297). D2-safe v2 conserva el píxel más caliente → core>0 siempre que base>0.
 function mirovaEqVrpCore(r, innerKm = 10, includeFar = false) {
   const base = mirovaEqVrp(r, innerKm, includeFar);
   if (base <= 0) return base;
@@ -1493,7 +1493,7 @@ function isCirrusArtifact(r, innerKm = 10) {
 // Discriminante (usa t_max + geometría, NUNCA t_bg → no replica el gate refutado
 // S86 que mata Láscar bajo nube fría): n_px≥100 ∧ VRP/px<1.0 ∧ t_max<5 °C ∧ VRP≥50.
 // Validado en 45 vols (experiments/_s93_warmscene/validate_criterion.py): 0 reales
-// atrapadas; solo agrega 2 picos PCC a los que el filtro cirrus no llega.
+// atrapadas; solo agrega 2 máximos PCC a los que el filtro cirrus no llega.
 // Ver docs/superpowers/specs/2026-05-30-display-diffuse-field-artifact-design.md.
 function isDiffuseFieldArtifact(r, innerKm = 10) {
   if (!r || r._mirova_confirmed || (typeof CambioDetector !== "undefined" && CambioDetector.esViaCodigoMirova(r))) return false; // S173 S1: misma exención que isCirrusArtifact (la vía no tiene path D)
@@ -1930,7 +1930,7 @@ function latestDetection(records, includeFar = false, innerKm = 10, diurnas = fa
   // S90: devuelve la detección summit MÁS RECIENTE de las últimas 48h (no el
   // máximo del período) como {vrp, datetime_utc, ts}, o null si no hay ninguna.
   // Razón (encargo S90): la tarjeta debe mostrar la ÚLTIMA pasada con
-  // detección, no un pico viejo del período — un máximo desacopla el número del
+  // detección, no un valor máximo viejo del período: un máximo desacopla el número del
   // timestamp "Último" y puede dejar fijo un valor de hace 40h (incluido un
   // eventual artefacto A23 de cirrus). Mantiene la ventana de 48h ("actividad
   // actual"). Usa parseUtcMs, NO new Date(): un string "YYYY-MM-DD HH:MM" sin
@@ -1965,7 +1965,7 @@ function latestDetection(records, includeFar = false, innerKm = 10, diurnas = fa
       const pc = r.primary_cluster || {};
       const _honestSrc = esAnclaHonesta(
         r.final_hotspot_source);
-      best = { vrp: v, datetime_utc: r.datetime_utc, ts, sensor: r.sensor, rec: r,  // S180: sensor de la detección, para la tarjeta; S193: el record, para la marca «pico sobre agua»
+      best = { vrp: v, datetime_utc: r.datetime_utc, ts, sensor: r.sensor, rec: r,  // S180: sensor de la detección, para la tarjeta; S193: el record, para la marca «píxel más caliente sobre agua»
                dist: (_honestSrc ? r.final_hotspot_dist_km : null)
                      ?? pc.centroid_dist_km ?? null,
                npx: pc.n_pixels ?? null,
@@ -3311,7 +3311,7 @@ function buildCards() {
       px.title = (ultDia
                  ? "La frescura se mide con las pasadas nocturnas, que llegan en "
                  : "El canal MIR sólo sirve de noche, así que las pasadas útiles llegan en ")
-               + "racimo nocturno (hueco típico de este volcán ~" + prox.medianaH.toFixed(1)
+               + "racimo nocturno (hueco habitual de este volcán ~" + prox.medianaH.toFixed(1)
                + " h) y después hay medio día sin nada" + (ultDia ? " de noche (las pasadas de día no entran en " +   // S216: MODIS y VIIRS
                  "esta cuenta: pueden incluir reflejo solar)" : "") + ". Se avisa de atraso recién pasadas "
                + prox.toleranciaH.toFixed(1) + " h (su percentil 90), para no confundir el "
@@ -3351,7 +3351,7 @@ function buildCards() {
     if (act.firstChild) card.appendChild(act);
     if (pcEl) card.appendChild(pcEl);   // S183
     if (diaEl) card.appendChild(diaEl);   // S193: detección diurna, aparte
-    const aguaEl = det ? marcaAgua("vc-sobre-agua", v, det.rec) : null;   // S193: pico de la última detección sobre agua
+    const aguaEl = det ? marcaAgua("vc-sobre-agua", v, det.rec) : null;   // S193: píxel más caliente de la última detección sobre agua
     if (aguaEl) card.appendChild(aguaEl);
     // S222: aviso FIJO en los volcanes cuya fuente publicada es calor de lago (estudio de #1333; lista y texto en
     // frontend/agua.js). POR QUÉ además de la marca de arriba: esa sale sólo con una detección de 48 h sobre agua; este
@@ -4110,7 +4110,7 @@ function renderDetail() {
         if (i === 0) agregarMarcaDiurna(td, r);   // S193: ☀ en la hora de una pasada de día
         if (i === 1) { td.style.color = "var(--muted)"; ponerProvisorio(td, "marca-provisorio", r); }   // S219: sin su Standard todavía
         if (i === 2) { td.style.color = zoneColor; td.style.fontWeight = "600"; td.style.whiteSpace = "nowrap"; if (marca34) td.appendChild(marca34); }
-        if (i === 2) { const ma = marcaAgua("marca-agua", v, r); if (ma) td.appendChild(ma); }   // S193: pico sobre agua
+        if (i === 2) { const ma = marcaAgua("marca-agua", v, r); if (ma) td.appendChild(ma); }   // S193: píxel más caliente sobre agua
         if (i === 2) { const mc = marcaCumbre("marca-cumbre", v, r); if (mc) td.appendChild(mc); }   // S194: también calor en la cumbre
         if (i === 2) { const mn = marcaCraterNoMedido("marca-crater-no-medido", r); if (mn) td.appendChild(mn); }   // S194: cráter no medido (C1-V202)
         if (i === 2) { const mz = typeof AzufralTablero !== "undefined" ? AzufralTablero.marca(r, v.name, document) : null; if (mz) td.appendChild(mz); }   // S220: la potencia puede incluir El Azufral (frontend/azufral.js)
@@ -4144,7 +4144,7 @@ function renderDetail() {
     ["#00e676", "✓ Confirmado por MIROVA (anillo)"],
     ["#7c4dff", "Vent-path / POI investigación"], ["#ffc107", "Radio vent-path"], ["#7a8fa6", "Radio búsqueda 25 km"],
     ["#ffb74d", "Píxeles medidos (cuadros, color = temperatura)"],
-    ["#40c4ff", "💧 Agua (JRC); borde celeste discontinuo = pico sobre agua"]   // S193 (frontend/agua.js)
+    ["#40c4ff", "💧 Agua (JRC); borde celeste discontinuo = píxel más caliente sobre agua"]   // S193 (frontend/agua.js)
   ].forEach(([color, label]) => {
     const item = el("div", "map-legend-item");
     const dot = el("div", "map-legend-dot");
@@ -4305,7 +4305,7 @@ function renderDetail() {
     // Color violeta para no chocar con rojo (cráter)/gris (far)/amarillo (vent).
     if (v.points_of_interest && v.points_of_interest.length > 0) {
       v.points_of_interest.forEach(poi => {
-        // Círculo del radio match (3 km típico)
+        // Círculo del radio match (3 km habitual)
         if (poi.radius_km) {
           L.circle([poi.lat, poi.lon], {
             radius: poi.radius_km * 1000, color: "#b388ff", weight: 1,
@@ -4374,15 +4374,15 @@ function renderDetail() {
       // geo_class caen al comportamiento previo (gris si far).
       const isExtension = (r.primary_cluster && r.primary_cluster.geo_class === "extension");
       // S193: ¿el píxel más caliente de la pasada cae sobre agua? (frontend/agua.js). Borde celeste discontinuo y una
-      // línea en el popup, con el contraste del pico contra el fondo. Sólo display.
+      // línea en el popup, con el contraste del píxel más caliente contra el fondo. Sólo display.
       // (typeof: tests/test_mapa_todos_los_pixels_s175.py corre este bloque aislado, sin la capa)
       const ma = (typeof capaAgua !== "undefined" && capaAgua) ? AguaTablero.aguaDePasada(r, capaAgua) : null;
       const popupAgua = !ma ? "" :
         "<br>" + (ma.sobreAgua
           ? `<span style="color:${AguaTablero.COLOR_AGUA}" title="${AguaTablero.tituloAgua(ma)}">💧 ${AguaTablero.textoAgua(ma)}</span>` +
             `<br><small style="color:#888">De noche un lago queda más tibio que la roca: revisa si es el lago o un foco.</small>`
-          : `Agua en la celda del pico: ${Math.round(ma.fraccion * 100)} %`) +
-        (ma.dT != null ? `<br>Contraste del pico contra el fondo: ${ma.dT.toFixed(1)} K` +
+          : `Agua en la celda del píxel más caliente: ${Math.round(ma.fraccion * 100)} %`) +
+        (ma.dT != null ? `<br>Contraste del píxel más caliente contra el fondo: ${ma.dT.toFixed(1)} K` +
           (ma.n > 1 ? ` · ${ma.nAgua} de ${ma.n} píxeles sobre agua` : "") : "");
 
       // S194: pasada lejana con alertados también dentro del radio de la cumbre (frontend/cumbre.js). Sólo display.
@@ -4467,7 +4467,7 @@ function renderDetail() {
         // backed (más estricto que el recall, que va a ±60 min); naranja = extensión real
         // no-MIROVA. Excluyentes por construcción. Solo sobrescribe el borde,
         // el relleno (sensor/summit/far/extension) queda intacto.
-        if (isPrimary && ma && ma.sobreAgua) {   // S193: pico sobre agua (si MIROVA la confirmó, abajo gana el verde)
+        if (isPrimary && ma && ma.sobreAgua) {   // S193: píxel más caliente sobre agua (si MIROVA la confirmó, abajo gana el verde)
           markerStyle.color = AguaTablero.COLOR_AGUA;
           markerStyle.weight = Math.max(markerStyle.weight || 1, 2.2);
           markerStyle.dashArray = "3,2";
@@ -5208,7 +5208,7 @@ const NOTA_CENIT_EVOL = "El cenit es el ángulo entre la vertical del volcán y 
   "del píxel en el nadir, como en MIROVA, así que esa dilución no se compensa (es lo esperable por el método; no está " +
   "medido aparte). Medido en las pasadas nocturnas del 2026-03-01 al 2026-11-14, la caída es gradual, no un corte: en " +
   "Láscar, con VIIRS 375, la fracción de pasadas con calor publicado baja de 68 % cerca del nadir a 56 % entre 40 y 55° y " +
-  "a 17 % sobre 55°, y el VRP típico de 0,81 a 0,14 MW; MIROVA, en esas mismas pasadas, baja de 0,73 a 0,14 MW. Con MODIS, " +
+  "a 17 % sobre 55°, y el VRP habitual de 0,81 a 0,14 MW; MIROVA, en esas mismas pasadas, baja de 0,73 a 0,14 MW. Con MODIS, " +
   "en Láscar, ninguna pasada sobre 55° muestra calor. En Isluga, Lastarria y Planchón-Peteroa también baja la fracción de " +
   "pasadas con calor, aunque el VRP de lo que sí se ve no siempre baja (en Isluga se mantiene). En Chillán, con focos de " +
   "varios MW, no baja ni la fracción ni el VRP. Los números no separan cuánto es tamaño del píxel, atmósfera o nubes. " +

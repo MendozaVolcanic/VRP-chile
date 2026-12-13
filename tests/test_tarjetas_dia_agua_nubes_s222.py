@@ -10,7 +10,7 @@ POR QUÉ.
      cifras, no repetir lo que la tarjeta ya dice) pasa a frontend/diurno.js para que index la use sin copiarla.
   2. Aviso fijo de agua en Laguna del Maule y Carrán-Los Venados. El estudio de #1333
      (experiments/_s222_preliminares/INFORME.md) mostró que lo que publicamos ahí es calor de una fuente fija sobre un
-     lago: real, no volcánico. La marca por pasada «pico sobre agua» sólo sale con una detección de 48 h; el aviso fijo
+     lago: real, no volcánico. La marca por pasada «píxel más caliente sobre agua» sólo sale con una detección de 48 h; el aviso fijo
      dice lo que ya se sabe del volcán. La lista vive en frontend/agua.js, que cargan las tres vistas.
   3. Nubosidad. El infrarrojo no atraviesa las nubes: «sin anomalía» con cielo cubierto no descarta calor. Las tarjetas
      de index y mosaico muestran la nubosidad del modelo (Open-Meteo) en la última pasada nocturna y ahora. Si la API
@@ -22,6 +22,7 @@ QUÉ FIJA, con node sobre los módulos reales y funciones extraídas de las pág
 (2) AguaTablero.avisoFijo: sólo esos dos volcanes, con capa de agua y nombre de volcanes.js; las tres vistas lo usan.
 (3) NubesTablero: umbrales, consulta, lectura de una y varias coordenadas, hora más cercana, caché, falla silenciosa,
     texto y atribución; index y mosaico lo cargan y lo pintan; no lo usa ningún umbral ni el pipeline.
+(4) La palabra de cuatro letras que en Chile es vulgar (pi-co, pi-cos) no aparece en ningún texto del frontend.
 
 DATOS: los diagnósticos de Chillán son los de data/mirova_equivalent/NevadosDeChillan.json de origin/main del
 2026-12-13 (c4e386a37), copiados para no depender del NRT. Los demás records son sintéticos y se dicen como tales.
@@ -158,7 +159,7 @@ process.stdout.write(JSON.stringify({ lista: Object.keys(A.FUENTE_FIJA_AGUA).sor
         a = o[k]
         assert a["texto"] == "💧 calor de lago: la fuente fija de este volcán está sobre agua (no volcánica)"
         assert "experiments/_s222_preliminares/INFORME.md" in a["title"]
-        assert "no cambia" in a["title"] and "pico sobre agua" in a["title"]
+        assert "no cambia" in a["title"] and "píxel más caliente sobre agua" in a["title"]
         assert "—" not in a["title"] and "–" not in a["title"]
     assert "38 de las 39" in o["maule"]["title"] and "34 de las 50" in o["carran"]["title"]
     for n in o["lista"]:
@@ -295,3 +296,19 @@ def test_index_y_mosaico_cargan_y_pintan_con_atribucion():
     for p in list((RAIZ / "pipeline").rglob("*.py")) + list((RAIZ / "pipeline").rglob("*.yaml")):
         t = p.read_text(encoding="utf-8", errors="ignore")
         assert "nubes.js" not in t and "NubesTablero" not in t and "open-meteo" not in t.lower(), p
+
+
+# ── (4) vocabulario ─────────────────────────────────────────────────────────────────────────────────────────────────
+
+def test_ningun_texto_del_frontend_usa_la_palabra_vulgar():
+    """En español de Chile la palabra es vulgar; aprobado por Nicolás el 2026-12-13 quitarla de todo el frontend
+    (visible, globos y comentarios). Frontera de palabra ASCII, como `grep -w`: también caza el adjetivo que significa
+    «habitual» con tilde en la i, que grep -w parte en dos (la «í» no es letra para él); el frontend dice «habitual»."""
+    patron = re.compile(r"\b" + "pi" + r"cos?\b", re.IGNORECASE | re.ASCII)
+    hallados = []
+    for f in FRONT.rglob("*"):
+        if f.is_file() and f.suffix in (".html", ".js", ".css", ".json", ".geojson", ".md", ".txt"):
+            for i, linea in enumerate(f.read_text(encoding="utf-8", errors="ignore").splitlines(), 1):
+                if patron.search(linea):
+                    hallados.append(f"{f.relative_to(RAIZ)}:{i}")
+    assert hallados == [], hallados
