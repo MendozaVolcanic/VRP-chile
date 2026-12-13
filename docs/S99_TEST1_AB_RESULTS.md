@@ -68,12 +68,12 @@ Agotadas TODAS las vías fieles, cada una falla por una razón documentada:
 
 Es una **divergencia documentada y JUSTIFICADA** (MISSION "cuándo SÍ divergir"): el
 mecanismo literal de MIROVA fue probado y crea 31 FN; el proxy de compacidad (reportar
-el cluster activo compacto, R_core=0.75, conservando el pico=cráter) cura sin FN. El
+el cluster activo compacto, R_core=0.75, conservando el máximo=cráter) cura sin FN. El
 keep-peak es lo que lo salva del FN que mata a C.
 
 ## Refinamiento opcional (no necesario): híbrido C+keep-peak
 C da 1.22× pero pierde el cráter; B conserva el cráter pero queda en 2.46×. Un híbrido
-(filtro contextual PERO conservando siempre el pico) podría dar ~1.5× con 0 FN. Es
+(filtro contextual PERO conservando siempre el máximo) podría dar ~1.5× con 0 FN. Es
 mejora marginal sobre B (que ya cura con 0 FN); YAGNI salvo que se quiera apurar el ratio.
 
 ## Decisión pendiente (Nicolás + A45)

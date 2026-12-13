@@ -101,10 +101,10 @@ reprodujo exactos, pero ninguno se lee como patrón (§5).
 
 Lo que el v2 tiene que cambiar, según `VERIFICADOR.md` §6 (ocho puntos; el detalle y los umbrales están ahí), antes de pre-registrar un criterio nuevo:
 
-1. Filtrar la muestra por la **posición del foco de MIROVA**: su píxel caliente a ≤ 0,75 km de nuestro píxel pico o del cráter, reportando las pasadas excluidas.
+1. Filtrar la muestra por la **posición del foco de MIROVA**: su píxel caliente a ≤ 0,75 km de nuestro píxel más caliente o del cráter, reportando las pasadas excluidas.
 2. Rotular cada vecino **dentro de la ruta que publicó** (contextual o Test 1), no por una secuencia inventada; la máscara del Test 1 no cuenta como "marcado".
 3. Guardar los índices del **cúmulo publicado** (de qué llamada vino) y un booleano por etapa que corrió, en vez de inferirlo de un `None`.
-4. Tomar como centro **nuestro píxel pico del cúmulo publicado**, con la distancia al punto del OSF como variable de pareo.
+4. Tomar como centro **nuestro píxel más caliente del cúmulo publicado**, con la distancia al punto del OSF como variable de pareo.
 5. Medir el **núcleo F5 de hoy** (`f5_core_vrp_mw`, su conteo, `single_pixel_mode`) y calcular la brecha contra lo publicado **en la misma corrida**.
 6. Calcular el **fondo local con la máscara de alertas que se publicaría** (ruta ganadora), no con la unión de todas las etapas.
 7. **Contraste**: medir el exceso también sobre los vecinos restantes y sobre un píxel de control lejos del foco.

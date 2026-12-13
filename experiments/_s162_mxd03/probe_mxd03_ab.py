@@ -67,7 +67,7 @@ sys.path.insert(0, str(RAIZ / "experiments/_s151_mxd03_etiquetas"))
 sys.path.insert(0, str(RAIZ / "experiments/_s151_mxd03_cumulo_121"))
 P = _cargar("probe_etiquetas", "experiments/_s151_mxd03_etiquetas/probe_etiquetas.py")   # brazo, publica, E/S
 Q = _cargar("probe_cumulo", "experiments/_s151_mxd03_cumulo_121/probe_cumulo.py")        # trasladar, resumir
-S = _cargar("probe_sola", "experiments/_s151_mxd03_sola_123/probe_sola.py")              # nulo en km, pico
+S = _cargar("probe_sola", "experiments/_s151_mxd03_sola_123/probe_sola.py")              # nulo en km, máximo
 P151 = _cargar("probe151", "experiments/_s151_probe_mod03/probe_mod03.py")              # control 1 (geometria)
 
 from pipeline import process_modis as pm  # noqa: E402

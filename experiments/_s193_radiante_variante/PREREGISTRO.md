@@ -1,3 +1,5 @@
+> **Nota S222 (2026-12-13):** este documento se editó en S222 sólo para cambiar vocabulario: una palabra retirada del proyecto se reemplazó por sinónimos («máximo», «píxel más caliente»), sin cambio de sentido. La historia de git (`git show bbed6f6ab:experiments/_s193_radiante_variante/PREREGISTRO.md`) conserva el texto original, que manda si difieren.
+
 # Variante «cumbre primero» de la regla de posición: preregistro (S193)
 
 Escrito y commiteado antes de correr ninguna medición de la variante. Rama `claude/angry-banach-969875`, base `origin/main`
@@ -52,7 +54,7 @@ producción (`grilla_del_volcan` y `posicion_de`, ancla `get_detection_anchor`),
 distancias guardadas.
 
 Sólo cambian en el record los campos de posición: `primary_cluster.centroid_lat/lon/dist_km` y `n_pixels`,
-`distance_class`, `final_hotspot_*` y `hotspot_*` (pico del cúmulo elegido). `vrp_mw` y `primary_cluster.vrp_mw` quedan
+`distance_class`, `final_hotspot_*` y `hotspot_*` (máximo del cúmulo elegido). `vrp_mw` y `primary_cluster.vrp_mw` quedan
 iguales. El record modificado pasa por el mismo node.
 
 ## 4. Controles (si uno falla, se informa y el veredicto queda SIN DATO para lo que toque)

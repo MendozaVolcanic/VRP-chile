@@ -7,7 +7,7 @@ Copahue/Llaima/PP), EXCEPTO Lascar (foco real, coincide ~2 MW). MODIS (process_m
 S109) y VIIRS375 (process_viirs.py, contextual filter) YA tienen la cura; VIIRS750 quedó
 sin ella (asimetría de schema A46). El fix porta `cluster_focal_vrp_mw` (S109, ya testeada
 en test_focal_cluster_magnitude.py) al bloque Test1 de VIIRS750: suma SOLO los píxeles
-contextualmente anómalos (dnti_ctx ∪ {pico}, keep_peak protege el foco real de Lascar/
+contextualmente anómalos (dnti_ctx ∪ {máximo}, keep_peak protege el foco real de Lascar/
 lava lake). Usa un flag SEPARADO ENABLE_FOCAL_CLUSTER_MAGNITUDE_VIIRS750 (default OFF):
 el flag global ENABLE_FOCAL_CLUSTER_MAGNITUDE YA está ON (MODIS adoptado S109 #423), así
 que reusarlo dejaría V750 live sin A/B (violaría A45). El flag V750 separado mantiene el

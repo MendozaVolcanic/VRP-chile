@@ -191,7 +191,7 @@ def medir_pasada(f, fila_tif, rec, ancla, gc, lim, inner, rec_ajeno=None, hot_aj
             fh = T.foco_en(R, T.dist_desde(R, m["hot_lat"], m["hot_lon"]) <= tol)
             if fh:
                 m["z_hot"], m["e_hot"] = fh[0], T.energia_mw(R, fh[1], fh[2])
-                # exceso del pixel pico solo (sin la ventana 3 x 3, que en Isluga mezcla vecinos y no separa;
+                # exceso del pixel mas caliente solo (sin la ventana 3 x 3, que en Isluga mezcla vecinos y no separa;
                 # verificador 2 del PR #809). Lo mismo para el crater, para poder hacer la razon con la misma vara.
                 m["e_hot_pico"] = float(max(R["hp"][fh[1], fh[2]], 0.0) * T.K_WOOSTER_W[b] / 1e6)
                 if fc:
@@ -458,8 +458,8 @@ def main():
         P(f"      por satelite: cerca {dict(collections.Counter(A.sat))}; lejos {dict(collections.Counter(B.sat))}")
         for g in (A, B):
             g["ratio_pico"] = np.log10(g.e_hot_pico.clip(lower=1e-3) / g.e_cr_pico.clip(lower=1e-3))
-        for c, nom in (("e_hot_pico", "exceso del PIXEL PICO lejano, MW"), ("e_cr_pico", "exceso del pixel pico del crater, MW"),
-                       ("ratio_pico", "log10(pico lejano / pico crater)")):
+        for c, nom in (("e_hot_pico", "exceso del PIXEL MAS CALIENTE lejano, MW"), ("e_cr_pico", "exceso del pixel mas caliente del crater, MW"),
+                       ("ratio_pico", "log10(maximo lejano / maximo crater)")):
             P(f"      {nom:42s} {med(A, c):>16s} {med(B, c):>16s}")
         pv = {}
         if len(A) >= 3 and len(B) >= 3:
@@ -482,9 +482,9 @@ def main():
             pv["perm_dentro_volcan_z"] = round(float(p_perm), 4)
             # Regresion logistica (MIROVA informo lejos = 1), por maxima verosimilitud: fuerza absoluta, crater,
             # las dos, y la razon. AIC y prueba de razon de verosimilitud del termino del crater.
-            mods = {"z del lejano": ["lz"], "pico lejano": ["le"], "pico crater": ["lc"],
-                    "pico lejano + pico crater": ["le", "lc"], "z lejano + pico crater": ["lz", "lc"],
-                    "razon pico lejano / pico crater": ["lr"]}
+            mods = {"z del lejano": ["lz"], "maximo lejano": ["le"], "maximo crater": ["lc"],
+                    "maximo lejano + maximo crater": ["le", "lc"], "z lejano + maximo crater": ["lz", "lc"],
+                    "razon maximo lejano / maximo crater": ["lr"]}
             X = pd.DataFrame({"lz": np.log10(AB.z_hot), "le": np.log10(AB.e_hot_pico.clip(lower=1e-3)),
                               "lc": np.log10(AB.e_cr_pico.clip(lower=1e-3))})
             X["lr"] = X["le"] - X["lc"]
@@ -494,15 +494,15 @@ def main():
                 ll[nom], aic = logit_ll(X[cols].values, AB.y.values)
                 P(f"         {nom:34s} logL {ll[nom]:7.2f}  AIC {aic:6.1f}")
                 pv[f"AIC|{nom}"] = round(aic, 1)
-            p_cr = chi2.sf(2 * (ll["pico lejano + pico crater"] - ll["pico lejano"]), 1)
-            P(f"         el crater agregado al pico lejano: razon de verosimilitud p = {p_cr:.4g}")
+            p_cr = chi2.sf(2 * (ll["maximo lejano + maximo crater"] - ll["maximo lejano"]), 1)
+            P(f"         el crater agregado al maximo lejano: razon de verosimilitud p = {p_cr:.4g}")
             pv["LR_crater"] = float(p_cr)
             # frontera: pasadas con z del lejano entre 18 y 26
             fr = AB[(AB.z_hot >= 18) & (AB.z_hot <= 26)].sort_values("z_hot")
             P(f"      frontera z 18 a 26: cerca {int((fr.y == 0).sum())}, lejos {int((fr.y == 1).sum())}")
             for x in fr.itertuples():
-                P(f"         {x.vol:16s} {x.fecha_utc} {'lejos' if x.y else 'cerca'} z {x.z_hot:5.1f} pico lejano"
-                  f" {x.e_hot_pico:5.2f} MW pico crater {x.e_cr_pico:5.2f} MW")
+                P(f"         {x.vol:16s} {x.fecha_utc} {'lejos' if x.y else 'cerca'} z {x.z_hot:5.1f} maximo lejano"
+                  f" {x.e_hot_pico:5.2f} MW maximo crater {x.e_cr_pico:5.2f} MW")
         # en las alertas con foco: nuestro pixel lejano, lo alerto el primer pase o la recaptura del segundo?
         if len(A):
             P(f"      nuestras alertas con foco lejano: recaptura del segundo pase = 0 (el primer pase, Tests 2 y 3, lo"

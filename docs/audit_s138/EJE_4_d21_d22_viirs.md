@@ -94,8 +94,8 @@ Dos trampas del instrumento encontradas al medir (vale para cualquier auditoría
 - `anomaly_pixels` guarda sólo píxeles con VRP > 0, y cuando el Test 1 dispara, el bloque S94
   (`process_viirs.py:1898`, ídem `process_viirs_mod.py:1227`, `process_modis.py:1385`) los
   **reemplaza por el footprint del Test 1** aunque el ancla honesta después rotule la fuente como
-  `ctx_cluster`. Un "píxel pico" leído de ahí no es el pico del hot mask contextual en esos records.
-  Control: sin excluir `triggered_test1`, 489 records con `fp > 0` mostraban pico bajo el margen
+  `ctx_cluster`. Un "píxel más caliente" leído de ahí no es el máximo del hot mask contextual en esos records.
+  Control: sin excluir `triggered_test1`, 489 records con `fp > 0` mostraban máximo bajo el margen
   (imposible por construcción); excluyéndolos, 8 de 9.497.
 - `t_max_k` es el máximo de TODA la ROI (hasta 25 km; `diag_t_max_dist_km` llega a 26,7 km en el
   record leído), no del cráter. La métrica literal "t_max_k < t_bg_k + 3" no puede ver el fenómeno
@@ -126,11 +126,11 @@ no entra en ningún conteo. Diagnósticos `fp`/`sp` ausentes: 0 records (SIN DAT
 
 Ventana: toda la serie persistida, 2025-02-15 a 2026-09-13 (PP hasta 2026-09-12). `n_pc` =
 records con `primary_cluster.n_pixels > 0`; `pc0` = de esos, `vrp_mw == 0`. IC95 bootstrap de la
-proporción (5.000 remuestreos). `pico<=t_bg` = el píxel persistido más caliente no supera la
+proporción (5.000 remuestreos). `máximo<=t_bg` = el píxel persistido más caliente no supera la
 mediana del anillo (mecanismo del recorte a 0); `sin_pix` = `anomaly_pixels` vacío (1 píxel de
 `keep_peak` con VRP 0, que `build_anomaly_pixels` no guarda).
 
-| volcán | sensor | n_rec | n_pc | pc0 | frac | IC95 | pico<=t_bg | sin_pix |
+| volcán | sensor | n_rec | n_pc | pc0 | frac | IC95 | máximo<=t_bg | sin_pix |
 |---|---|---|---|---|---|---|---|---|
 | Lascar | VIIRS375 | 1868 | 1696 | 249 | 0,147 | 0,130 a 0,164 | 8 | 239 |
 | Lascar | VIIRS750 | 1852 | 1241 | 268 | 0,216 | 0,193 a 0,238 | 176 | 88 |
@@ -240,15 +240,15 @@ BT del píxel 250,39 / 252,70 / 252,32 K contra `t_bg_k` 256,38 / 256,55 / 257,2
 `PYTHONIOENCODING=utf-8 python experiments/_s138_audit/eje4/01_pc0_noches.py` (imprime esta
 noche entre los ejemplos).
 
-### 2.3 (b) Dependencia del segundo paso sin activos y margen del píxel pico
+### 2.3 (b) Dependencia del segundo paso sin activos y margen del píxel más caliente
 
 `n_vis` = records visibles en el dashboard (toda la serie); `solo2p` = visibles cuya única
-detección es el segundo paso sin activos (`ctx_cluster`, fp = 0, sp > 0); `pico<3K` = de esos, con
-píxel pico persistido bajo `t_bg + 3` (sólo medible cuando el Test 1 NO disparó, ver §1.3;
+detección es el segundo paso sin activos (`ctx_cluster`, fp = 0, sp > 0); `máximo<3K` = de esos, con
+píxel más caliente persistido bajo `t_bg + 3` (sólo medible cuando el Test 1 NO disparó, ver §1.3;
 `sin_instr.` = el resto). Régimen: clasificación del orquestador, coincidente con
 `experiments/_s136/medir_fenomeno_test1.py:26` y `_s135_ab_d1d2/evaluar_ab.py:91` donde ambas listan.
 
-| volcán | régimen | sensor | n_vis | solo2p | frac | IC95 | pico<3K | sin_instr. |
+| volcán | régimen | sensor | n_vis | solo2p | frac | IC95 | máximo<3K | sin_instr. |
 |---|---|---|---|---|---|---|---|---|
 | Lascar | focal | VIIRS375 | 1437 | 128 | 0,089 | 0,074 a 0,104 | 2 | 126 |
 | Lascar | focal | VIIRS750 | 935 | 202 | 0,216 | 0,190 a 0,243 | 103 | 99 |
@@ -278,7 +278,7 @@ MODIS: la fuente `ctx_cluster` no existe (ancla honesta apagada, `ENABLE_HONEST_
 False`); con cualquier fuente, 15 de 1.327 visibles tienen fp = 0 y sp > 0 (1,1 %). Sin el rótulo
 no se puede separar segundo paso de Test 1 en MODIS: SIN DATO, no "0".
 
-Donde el instrumento existe, el pico bajo el margen se cumple en el 96 a 100 % de los `solo2p`
+Donde el instrumento existe, el máximo bajo el margen se cumple en el 96 a 100 % de los `solo2p`
 (p. ej. Chaitén V750 104 de 104 medibles, Villarrica V750 83 de 83): la certeza de que fue la
 compuerta la que los eliminó del primer paso.
 
@@ -296,10 +296,10 @@ S135: "pierde noches 0" sobre 260 noches confirmadas de 6 volcanes
 (`experiments/_s135_ab_d1d2/RESULTADO_FINAL.md:14-20`). Ese A/B no midió VIIRS750 (SOSPECHA: lo
 infiero del `evaluar_ab.py`, que filtra I-band; no leí su yml de reproc entero).
 
-Margen del píxel pico (`max bt_k` de `anomaly_pixels` menos `t_bg_k`) en records visibles SIN
+Margen del píxel más caliente (`max bt_k` de `anomaly_pixels` menos `t_bg_k`) en records visibles SIN
 Test 1 disparado, por régimen y sensor:
 
-| régimen | sensor | pico < 3 K / medibles | frac | IC95 |
+| régimen | sensor | máximo < 3 K / medibles | frac | IC95 |
 |---|---|---|---|---|
 | focal | VIIRS375 | 22 / 37 | 0,595 | 0,432 a 0,757 |
 | focal | VIIRS750 | 330 / 484 | 0,682 | 0,640 a 0,725 |
@@ -313,7 +313,7 @@ Test 1 disparado, por régimen y sensor:
 Dos lecturas honestas de esta tabla: (i) en VIIRS375 casi todo record visible tiene el Test 1
 disparado, así que el instrumento cubre 37 de 4.319 records focales y 376 de 11.595 nevados; los
 IC son anchos y el sensor **no** permite concluir "nevado ≠ focal" con este eje. (ii) En VIIRS750
-el instrumento cubre 484 y 1.177 records, y la fracción con pico bajo el margen es mayor en los
+el instrumento cubre 484 y 1.177 records, y la fracción con máximo bajo el margen es mayor en los
 focales (0,64 a 0,73) que en los nevados (0,41 a 0,46), IC disjuntos: la clasificación
 nevado/focal no predice el fenómeno; lo que lo predice es cráter frío frente a un anillo tibio,
 que en Isluga (cráter 262,1 K contra anillo 262,4 K, 2026-08-03 05:24) pasa tanto como en
@@ -403,7 +403,7 @@ S137 sólo midió en MODIS. Controles pre-registrados en el docstring del script
   `ENABLE_SECOND_PASS_CONDITIONED = False`; guard `detection_context.py:887`. SCRIPT: `02_compuerta_margen.py` (b1, b2),
   `03_solo2p_sin_test1.py`.
 - QUÉ PASA: 9 a 26 % de los records visibles de VIIRS375 y 10 a 58 % de VIIRS750 vienen sólo del
-  segundo paso sin activos (fp = 0, sp > 0); donde el pico es medible, 96 a 100 % está bajo el
+  segundo paso sin activos (fp = 0, sp > 0); donde el máximo es medible, 96 a 100 % está bajo el
   margen de 3 K. La compuerta decide la magnitud (vía qué píxeles suman) pero ya casi no decide la
   detección. Cerrar D2 sin quitar D22 costaría en VIIRS750 entre 10 y 41 noches de 246.
 - CÓMO SE VE EN EL DASHBOARD: hoy, nada distinto; el riesgo es en el A/B (un brazo "sin
@@ -450,8 +450,8 @@ S137 sólo midió en MODIS. Controles pre-registrados en el docstring del script
   `process_modis.py:1385` (bloque S94 dentro de `if final_hotspot_source == "test1"`), seguido
   del re-rotulado del ancla honesta (`:1990-2020`, `resolve_honest_anchor`).
 - QUÉ PASA: el record dice `ctx_cluster` pero sus píxeles persistidos son el footprint del Test 1.
-  Una auditoría que lea "el píxel pico del cúmulo contextual" de ahí se equivoca; en esta sesión
-  produjo 489 falsos "pico bajo el margen con fp > 0" antes de detectarlo.
+  Una auditoría que lea "el píxel más caliente del cúmulo contextual" de ahí se equivoca; en esta sesión
+  produjo 489 falsos "máximo bajo el margen con fp > 0" antes de detectarlo.
 - CÓMO SE VE EN EL DASHBOARD: el mapa de píxeles de esos records muestra el píxel del Test 1, no
   el cúmulo que da la magnitud (SOSPECHA: no verifiqué el render).
 - CÓMO REPRODUCIRLO: `02_compuerta_margen.py` con `margen_pico` sin la exclusión de
@@ -488,7 +488,7 @@ S137 sólo midió en MODIS. Controles pre-registrados en el docstring del script
 - Loader `load_mirova_alertas`: 1.952 pasadas-ALERTA CONS ∪ OCR, 2026-01-11 a 2026-09-07, dedup
   por (timestamp, volcán, sensor); filtro diurno idéntico al del pipeline (110 excluidas).
 - Control positivo y negativo del cruce por noche pasan (script 01); control del instrumento del
-  pico: 8 de 9.497 tras excluir `triggered_test1` (residuo compatible con kernel local, no
+  máximo: 8 de 9.497 tras excluir `triggered_test1` (residuo compatible con kernel local, no
   investigado más: SOSPECHA de causa, no de efecto).
 - El criterio "visible" del script reproduce `mirovaEqVrp` (`frontend/index.html:1043-1064`) y
   `mirovaEqVrpCore` nunca borra una detección (`:1184`).

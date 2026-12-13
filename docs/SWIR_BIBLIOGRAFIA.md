@@ -44,10 +44,10 @@ contexto o comparación (A9: MIROVA es Torino, Firenze y Sapienza).
 - **NO aborda**: proceso automático (la región, la marca de píxeles y la verificación de falsos positivos por reflejo,
   azufre o roca alterada son manuales); Sentinel-2. El código del grupo no tiene licencia publicada y no se copia: se
   usa el método citado (el único repositorio público del grupo, `godiecl/varis`, no tiene licencia). Reemplazar el paso manual es una divergencia propia que el código declara.
-- **Aplicabilidad**: piso B sobre los mismos píxeles del piso A. Casos del paper para validar: Láscar, pico de SWIR1
+- **Aplicabilidad**: piso B sobre los mismos píxeles del piso A. Casos del paper para validar: Láscar, máximo de SWIR1
   del 2013-04-28 (372 W/m²/sr/µm; el de SWIR2 es del 2013-05-14; el paper no dice el sensor y en abril de 2013
   operaban ETM+ y OLI; p. 24, Fig. 10) y Villarrica, OLI del 2015-02-06 (Fig. 6, p. 18). S221: esas dos fechas son
-  de OLI (no hay ETM+ esos días en la órbita de Láscar), la Fig. 10 es una barra por imagen y pone los dos picos con
+  de OLI (no hay ETM+ esos días en la órbita de Láscar), la Fig. 10 es una barra por imagen y pone los dos máximos con
   las fechas cruzadas respecto del texto; comparación completa en `experiments/_s221_piso_b/INFORME.md`.
 
 ### Material suplementario S1 de Layana 2020: informe VIPS de ejemplo

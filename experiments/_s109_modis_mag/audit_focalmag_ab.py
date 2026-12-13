@@ -13,7 +13,7 @@ contra criterios PRE-REGISTRADOS (A66, design 2026-06-14 §8):
   C3. LÁSCAR control: el foco MODIS real NO se desinfla. mediana(ON/base) de pc.vrp_mw
       sobre Láscar (base pc.vrp>0) en [0.85, 1.15].
   C4. FOCO DISCRETO preservado (restricción Nicolás = los incendios se muestran): en
-      records con firma focal en base (píxel-pico ≥40% del cluster), ON debe preservar
+      records con firma focal en base (píxel más caliente ≥40% del cluster), ON debe preservar
       la magnitud (mediana ON/base ≥ 0.80). Si n bajo → underpowered, deferir a C3.
 
 USO (tras `gh run download <RUN> -D <staging>` + reproc_coverage_gate.py por brazo):
@@ -37,7 +37,7 @@ VOLS = ["Lascar", "Chaiten", "Villarrica", "PuyehueCordonCaulle", "Tupungatito",
 INFLATE_MW = 5.0
 CURE_FRACTION_MIN = 0.85
 LASCAR_RATIO_BAND = (0.85, 1.15)
-FOCAL_PEAK_FRAC = 0.40        # un record es "focal" si el píxel-pico aporta ≥40% del cluster
+FOCAL_PEAK_FRAC = 0.40        # un record es "focal" si el píxel más caliente aporta ≥40% del cluster
 C4_PRESERVE_MIN = 0.80        # ON debe preservar ≥80% de la magnitud focal
 DET_FIELDS = ["distance_class", "triggered_test1", "n_anomalous_pixels"]
 
@@ -77,7 +77,7 @@ def pc_vrp(r):
 
 
 def peak_frac(r):
-    """fracción del cluster que aporta el píxel-pico (proxy de focalidad). Usa
+    """fracción del cluster que aporta el píxel más caliente (proxy de focalidad). Usa
     anomaly_pixels cerca del centroide del cluster."""
     pc = r.get("primary_cluster") or {}
     vrp_c = float(pc.get("vrp_mw") or 0.0)
@@ -179,10 +179,10 @@ def main():
         print(f"  C4 foco preservado: {'PASS' if c4_pass else ('FAIL' if focal_ratios else 'N/A')} "
               f"(mediana ON/base = {med_focal:.3f} ≥ {C4_PRESERVE_MIN}, n={len(focal_ratios)}){c4_note}")
 
-        # focal_degraded diag (cuántos cayeron al solo-pico = sin foco contextual)
+        # focal_degraded diag (cuántos cayeron al solo-máximo = sin foco contextual)
         n_degraded = sum(1 for v in VOLS for r in data[arm][v].values()
                          if (r.get("primary_cluster") or {}).get("focal_degraded"))
-        print(f"  focal_degraded (solo-pico, sin foco contextual): {n_degraded} registros")
+        print(f"  focal_degraded (solo-máximo, sin foco contextual): {n_degraded} registros")
 
         results[name] = {"C1": c1_pass, "C2": c2_pass, "C3": c3_pass, "C4": c4_pass,
                          "cured_frac": frac, "med_reduction": med_red,

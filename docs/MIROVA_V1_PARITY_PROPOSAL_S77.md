@@ -53,7 +53,7 @@ Este documento compara ambos lado a lado y propone qué features portar.
   - Eje X: fecha (formato `dd Mmm`)
   - Eje Y: VRP en MW
   - Tooltip: sensor + volcán + fecha + VRP
-- **Anotación "MÁX: X.X MW"** automática sobre el pico del periodo (con flecha).
+- **Anotación "MÁX: X.X MW"** automática sobre el máximo del periodo (con flecha).
 - **Sombreado dinámico por umbrales MIROVA**: bandas de color de fondo (Muy Bajo, Bajo, Moderado, Alto, Muy Alto)
   **solo si la energía cruza el umbral** (evita "ruido visual" en volcanes en calma — V4.1).
 - **Confianza OCR**:
@@ -114,7 +114,7 @@ Campos típicos (inferidos del Plotly):
 |---|---|
 | **No hay vista panorámica multi-volcán** — siempre se ve UN volcán a la vez | **ALTA** |
 | Sin sombreado dinámico por umbrales MIROVA (bandas Muy Bajo→Muy Alto) | MEDIA |
-| Sin anotación automática de pico (MÁX X MW) en el chart | BAJA |
+| Sin anotación automática de máximo (MÁX X MW) en el chart | BAJA |
 | Sin toggle log/lineal global (existe per-chart pero no sincroniza) | MEDIA |
 | Sin badge confianza OCR (🟢/🟡) por evento | BAJA |
 | Sin tags de región (Tarapacá, Maule, etc.) | BAJA |
@@ -213,7 +213,7 @@ aplica a chart principal + mini-charts del mosaico.
 
 ---
 
-### F4 · Anotación automática del pico (MÁX X MW) — **VALOR MEDIO / ESFUERZO S**
+### F4 · Anotación automática del máximo (MÁX X MW) — **VALOR MEDIO / ESFUERZO S**
 
 **Por qué**: cuando un volcán tiene un evento puntual (ej. Villarrica 5 MW el martes pasado
 sobre baseline 0.3 MW), el ojo del operador busca **inmediatamente el máximo**. Una flecha
@@ -291,7 +291,7 @@ las 3 features integradas. Demo en GH Pages.
 
 ### Sprint S79 — "Lectura rápida"
 - **F3 toggle log/lineal global** (1h)
-- **F4 anotación pico** (30 min)
+- **F4 anotación del máximo** (30 min)
 - **F6 estado sistema unificado** (1h)
 
 → Entregable: refinamiento UX del mosaico + index. Lote chico, 1 PR.

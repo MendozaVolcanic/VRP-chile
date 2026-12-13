@@ -7,7 +7,7 @@ todas = json.load(open(os.path.join(D, "pareo_pasadas.json"), encoding="utf-8"))
 est = {(f["t"], f["b"]): f for f in json.load(open(os.path.join(D, "estratos.json"), encoding="utf-8"))}
 def n(x, d=2):
     return "-" if x is None or x != x else ("%." + str(d) + "f") % x
-L = ["| pasada UTC | grupo | satelite | cenit | MIROVA MW (fuente) | reg | publicado MW | R pub | R cumulo sin modo 1 px | R todo alertado <=5 km | R fondo -20 K | R fondo 0 | frac fondo pico | f req | fs | fa | modo 1 px | cumulos |",
+L = ["| pasada UTC | grupo | satelite | cenit | MIROVA MW (fuente) | reg | publicado MW | R pub | R cumulo sin modo 1 px | R todo alertado <=5 km | R fondo -20 K | R fondo 0 | frac fondo maximo | f req | fs | fa | modo 1 px | cumulos |",
      "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
 for f in sorted(todas, key=lambda f: (f["t"], f["b"])):
     m = f["mir"]

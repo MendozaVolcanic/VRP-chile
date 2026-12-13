@@ -136,7 +136,7 @@ seguridad de F3 SOLO se puede medir tras el reproc F2 con el pipeline vigente.**
 
 | Fase | Qué | Toca | Por qué / gate |
 |---|---|---|---|
-| **F2** | Reproc histórico local con el pipeline ACTUAL (cap D9 + vent_anchored + gates) | `data/` | Limpia deuda Salar de Láscar (recall MODIS/cráter) y picos 337/190 MW (A18). NO toca código. A47 secuencial. |
+| **F2** | Reproc histórico local con el pipeline ACTUAL (cap D9 + vent_anchored + gates) | `data/` | Limpia deuda Salar de Láscar (recall MODIS/cráter) y máximos 337/190 MW (A18). NO toca código. A47 secuencial. |
 | **F3** | Co-validación path D **solo MODIS** (flag por-sensor) | `process_modis.py` | **Evaluar SOLO sobre data reprocesada (§4).** A45: tag+OK Nicolás+TDD+reproc+R2. Confirmar 0 pérdida de evento-noche. |
 | **F4** | VIIRS750: atacar precisión de campo frío (no ocultar) | display y/o pipeline | Reformulado: NO es "no procesar". Opción display (cap/marcado) primero. |
 | **F5** | VIIRS375 reportar-foco (magnitud, ratio 2.0×→~1.5×) | `process_viirs.py` | Opcional. A45 completo. |

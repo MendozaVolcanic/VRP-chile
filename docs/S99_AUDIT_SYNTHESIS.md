@@ -37,7 +37,7 @@ Evidencia: `experiments/_s99_audit/tupun_mechanism.md` (verify.py: doc==JSON, 15
   mitigación. Fix candidato = **recorte espacial del cluster**, NO gate térmico ni
   co-validación por path.
 - TIF MIROVA (A24 reconfirmado): el TIF es el campo de radiancia de toda la grilla
-  51×51 km (escena/topografía), ~17,900 px positivos, pico a 13–35 km del cráter. NO
+  51×51 km (escena/topografía), ~17,900 px positivos, máximo a 13–35 km del cráter. NO
   es ground truth per-píxel. MIROVA reporta ~0.2 MW por selección de cluster compacto
   invisible en el TIF.
 
@@ -47,7 +47,7 @@ Evidencia: `experiments/_s99_audit/nucleo_vs_cluster.md`.
   publica VIIRS750 (0) y casi nada MODIS (12, ninguno matcheó) → la pregunta "por
   sensor" solo es medible en VIIRS375; en MODIS/V750 el Núcleo = Cluster por diseño.
 - **Cluster** mediana global 1.16×, 67% en banda [0.5,2] → mejor tendencia central,
-  PERO cola catastrófica (picos 58–90× en glaciar/campo frío).
+  PERO cola catastrófica (máximos 58–90× en glaciar/campo frío).
 - **Núcleo** mediana 1.53×, 57% en banda → doma la cola (Tupun 18.9→2.28×) pero
   sobre-corrige los sanos (Chaitén 1.49→2.99×, PCC 1.24→2.01×, PP 1.50→2.31×).
 - **Veredicto**: no hay ganador único. Cluster = mejor en volcanes sanos (Láscar,

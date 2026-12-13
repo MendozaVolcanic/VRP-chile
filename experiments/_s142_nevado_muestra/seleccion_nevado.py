@@ -5,7 +5,7 @@ POR QUÉ. En los volcanes de cumbre nevada el campo MIR nocturno está dominado 
 topográfico (A69), así que la pregunta "qué test deja fuera a los vecinos tibios del foco" puede
 tener otra respuesta que en los focales. La muestra v2 (S141) quedó sin candidatos nevados: los de
 Chaitén y Villarrica ya se habían mirado en el v1 y los de Nevados de Chillán tenían el foco de
-MIROVA lejos de nuestro pico. Nicolás decidió buscar otra ventana del OSF.
+MIROVA lejos de nuestro máximo. Nicolás decidió buscar otra ventana del OSF.
 
 QUÉ HACE. No reescribe criterio. Importa `seleccionar`, `resumen_muestra` y `_pico_persistido` de
 experiments/_s141_fase1_probe_v2/muestra.py y `cargar`, `build`, `nearest`, `crater` de
@@ -68,9 +68,9 @@ def correr(t0, t1, excluir, vents):
         return {"pasadas": [], "excluidas": []}, d
     osf = m.o[["t", "vol", "res", "LAT", "LON"]].rename(columns={"t": "t_osf", "LAT": "lat", "LON": "lon"})
     d = d.merge(osf, on=["t_osf", "vol", "res"], how="left").drop_duplicates(subset=["t_osf", "vol", "res"])
-    picos = [mv2._pico_persistido(m, x) for x in d.itertuples()]
-    d["pico_lat"] = [p[0] for p in picos]
-    d["pico_lon"] = [p[1] for p in picos]
+    maximos = [mv2._pico_persistido(m, x) for x in d.itertuples()]
+    d["pico_lat"] = [p[0] for p in maximos]
+    d["pico_lon"] = [p[1] for p in maximos]
     d["pico_lat"] = d["pico_lat"].astype(float)
     d["pico_lon"] = d["pico_lon"].astype(float)
     return mv2.seleccionar(d, vents, excluir, 6, 2), d

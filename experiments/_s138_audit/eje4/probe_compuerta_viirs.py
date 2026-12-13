@@ -301,7 +301,7 @@ def correr(vol, pasada_utc, sensor, clase, nota):
     if fila.get("magnitud_tres_fondos"):
         m = fila["magnitud_tres_fondos"]
         print(f"    magnitud: anillo={m['anillo_5_25km']:.3f} kernel3x3={m['kernel_3x3']:.3f} "
-              f"corona={m.get('corona_eq6')} (BT pico - t_bg = {m['bt_pico_menos_t_bg']})", flush=True)
+              f"corona={m.get('corona_eq6')} (BT maxima - t_bg = {m['bt_pico_menos_t_bg']})", flush=True)
     return fila
 
 

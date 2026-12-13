@@ -166,7 +166,7 @@ def main():
                 f = tab[(r["vol"], r["dt"])]
                 d = r["desplazamiento"]
                 pk = r.get("pico") or {}
-                print("      %s %s z=%.1f npx %s/%s t_max %s/%s first %s/%s recap %s/%s res %s | crater idx (%d,%d) pico idx (%s,%s)" % (
+                print("      %s %s z=%.1f npx %s/%s t_max %s/%s first %s/%s recap %s/%s res %s | crater idx (%d,%d) maximo idx (%s,%s)" % (
                     r["vol"][:7], r["dt"], r["z"], K["pc_n_pixels"], X["pc_n_pixels"], K["t_max_k"], X["t_max_k"],
                     K["diag_n_first_pass_pixels"], X["diag_n_first_pass_pixels"], K["diag_n_second_pass_recapture"],
                     X["diag_n_second_pass_recapture"], f["residuo_km"], d["linea"], d["frame"], pk.get("linea"), pk.get("frame")))
@@ -196,8 +196,8 @@ def main():
                 n_igual += 1
                 igual_npx_tdist += br["t_max_k"] != K["t_max_k"]
     print("   brazos con npx igual a K: %d; con t_max distinto: %d" % (n_igual, igual_npx_tdist))
-    # ruido del residuo en el grupo 1 (pixel conocido): contra cenit y separacion por indice crater-pico
-    print("   residuo en grupo 1 (mismo pixel por indice) contra cenit y separacion |crater-pico| en indices:")
+    # ruido del residuo en el grupo 1 (pixel conocido): contra cenit y separacion por indice crater-maximo
+    print("   residuo en grupo 1 (mismo pixel por indice) contra cenit y separacion |crater-maximo| en indices:")
     filas1 = []
     for r in P:
         if g[(r["vol"], r["dt"])] != 1:

@@ -143,7 +143,7 @@ El probe A75 especificado en la Fase 1 lo cubre si captura `ctx_cluster_anchor` 
 **G-47 y G-51 con G-41. Dos correcciones de magnitud apiladas en VIIRS 375 que se deshacen.** El modo de un
 píxel (pipeline) cambia la suma del cúmulo por su píxel máximo cuando hay menos de 5 MW y hasta 3 píxeles:
 está activo en 837 de 849 cúmulos VIIRS 375. Después el núcleo F5' (store y dashboard) vuelve a sumar los
-píxeles persistidos a 0,75 km del pico o con BT de 295 K o más, **incluidos píxeles que no son del cúmulo**.
+píxeles persistidos a 0,75 km del máximo o con BT de 295 K o más, **incluidos píxeles que no son del cúmulo**.
 Medido (`apilamiento_f5_single_pixel.json`): F5' difiere de `pc.vrp_mw` en 159 de 830, y en 152 es MAYOR; en
 los 82 records donde el modo de un píxel había cambiado el número, la mediana de F5'/pc es 1,74; en 80
 records el cúmulo tiene un solo píxel y F5' igual suma otros. Ninguno de los dos mecanismos figura en el

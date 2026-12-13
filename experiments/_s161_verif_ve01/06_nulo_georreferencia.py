@@ -1,7 +1,7 @@
 """VE01-V: nulo de la georreferencia de la miniatura (A110), con el instrumento de la otra sesion (rerun/03, funciones
 correl/hp/tifs_noche) pero placebos del MISMO volcan, que tienen la misma textura y la geometria equivocada:
  (a) TIF espejado izquierda-derecha y arriba-abajo y rotado 180 grados (misma estadistica de textura, posicion falsa);
- (b) superficie r(dy, dx) en +-6 px para la miniatura 04:54 contra el mejor TIF: anchura del pico y segundo maximo fuera de +-2 px;
+ (b) superficie r(dy, dx) en +-6 px para la miniatura 04:54 contra el mejor TIF: anchura del maximo y segundo maximo fuera de +-2 px;
  (c) placebo del punto caliente: z de pasa-alto (miniatura menos mediana 5x5, en MAD) en la posicion de nuestro pixel en las 10
      miniaturas del panel; si fuera textura del terreno saldria alto tambien en las otras pasadas despejadas.
 P1: si la georreferencia encajara por textura cualquiera, los espejos darian r parecido al del TIF correcto.
@@ -37,7 +37,7 @@ for col, nom in ((3, '04:54'), (2, '05:18')):
     lejos = np.ones_like(S, bool); lejos[4:9, 4:9] = False
     i, j = np.unravel_index(np.argmax(np.where(lejos, S, -9)), S.shape)
     print(f'   superficie r: max {S.max():.3f} en ({np.unravel_index(S.argmax(), S.shape)[0]-6},{np.unravel_index(S.argmax(), S.shape)[1]-6}); '
-          f'segundo max fuera de +-2 px {S[i, j]:.3f} en ({i-6},{j-6}); r a +-3 px del pico: '
+          f'segundo max fuera de +-2 px {S[i, j]:.3f} en ({i-6},{j-6}); r a +-3 px del maximo: '
           + ', '.join(f'{S[6+dd if 0<=6+dd<13 else 0, 6]:.2f}' for dd in (-3, 3)))
 # (c) placebo del punto caliente en las 10 miniaturas
 b = tifs[0][2]

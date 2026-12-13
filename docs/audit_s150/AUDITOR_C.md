@@ -125,7 +125,7 @@ pipeline.profile as p"`, volcado completo en `perfil_resuelto_mirova_equivalent.
 ## C-04. La magnitud focal MODIS ahueca las anomalías extendidas: ayuda en reposo y resta en erupción
 
 - **ARCHIVO:LÍNEA**: `pipeline/vrp_regimes.py:343-383` (`cluster_focal_vrp_mw`: suma sólo píxeles
-  `dnti_ctx` más el pico); llamada en `process_modis.py:1165-1169`. Perfil:
+  `dnti_ctx` más el máximo); llamada en `process_modis.py:1165-1169`. Perfil:
   `ENABLE_FOCAL_CLUSTER_MAGNITUDE = True`, `FOCAL_CLUSTER_KEEP_PEAK = True`.
 - **SCRIPT:SALIDA**: `c03_analisis.py` (C) y `c05_compuertas_magnitud.py` (2).
 - **QUÉ PASA**. El filtro deja sólo los píxeles que destacan contra el promedio de sus 8 vecinos. En un

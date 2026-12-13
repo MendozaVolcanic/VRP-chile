@@ -424,7 +424,7 @@ gates.append(gate_eval("G1 AND P2 (sensor!=VIIRS750 AND consec>=2)",
 gates.append(gate_eval("G1 AND P3 (sensor!=VIIRS750 AND NOT singleton)",
                        G1_TP & ~TP_DF["is_singleton_7d"],
                        G1_FP & ~FP_DF["is_singleton_7d"]))
-gates.append(gate_eval("G1 AND (P1 OR vrp>=50 MW)  -- preserva picos magnitud",
+gates.append(gate_eval("G1 AND (P1 OR vrp>=50 MW)  -- preserva máximos magnitud",
                        G1_TP & ((TP_DF["n_same_3d"] >= 1) | (TP_DF["pc_vrp_mw"] >= 50)),
                        G1_FP & ((FP_DF["n_same_3d"] >= 1) | (FP_DF["pc_vrp_mw"] >= 50))))
 

@@ -1,4 +1,4 @@
-| pasada UTC | grupo | satelite | cenit | MIROVA MW (fuente) | reg | publicado MW | R pub | R cumulo sin modo 1 px | R todo alertado <=5 km | R fondo -20 K | R fondo 0 | frac fondo pico | f req | fs | fa | modo 1 px | cumulos |
+| pasada UTC | grupo | satelite | cenit | MIROVA MW (fuente) | reg | publicado MW | R pub | R cumulo sin modo 1 px | R todo alertado <=5 km | R fondo -20 K | R fondo 0 | frac fondo maximo | f req | fs | fa | modo 1 px | cumulos |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 2026-09-28 04:42 | VIIRS375 | NOAA21 | 65.1 | 2.58 (cons) | K | 0.49 | 0.19 | 0.26 | 0.26 | 0.35 | 0.39 | 0.26 | 2.88 | 1.54 | 3.00 | si | 1 |
 | 2026-09-28 04:42 | VIIRS750 | NOAA21 | 65.1 | 0.23 (cons) | K | FN (sin cumulo) | - | - | 0.00 | - | 0.00 | - | - | 1.54 | 3.00 | - | 0 |

@@ -6,7 +6,7 @@ POR QUÉ: la descomposición (analizar_pares.py) da que alertamos menos píxeles
   H-halo (MIROVA suma vecinos más tibios del mismo foco: remuestreo lineal que reparte el foco, o segundo pase más
     sensible): entonces la SUMA de nuestros k = N_M píxeles más calientes ≈ la suma de MIROVA cuando tenemos >= k, y
     el píxel más caliente nuestro ≈ el de MIROVA cuando N_M = 1.
-  H-suavizado (el remuestreo baja el pico): cuando N_M = 1 el L_hot de MIROVA es MENOR que nuestro píxel más caliente.
+  H-suavizado (el remuestreo baja el máximo): cuando N_M = 1 el L_hot de MIROVA es MENOR que nuestro píxel más caliente.
   H-fondo (el déficit es el fondo restado): L_bk por píxel distinto, L_hot igual.
 Instrumento: (1) si el pareo estuviera roto, la razón de L_hot a igual k no tendría por qué estar cerca de 1: es su
 propio control; (2) se reporta cuántas pasadas tienen n_nuestro >= N_M (si ninguna, SIN DATO).

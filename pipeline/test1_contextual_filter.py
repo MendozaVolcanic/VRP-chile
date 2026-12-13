@@ -6,7 +6,7 @@
 #                 tibia rodeada de roca tibia NO es contextualmente anomala → se descarta del VRP.
 # Modelo/método : Regla determinista (Coppola 2016a SP426.5, criterio contextual). Funcion pura, sin I/O.
 # Datos entrada : Mascara Test 1 + mascara dNTI contextual (radiancia derivada). SIN datos personales.
-# Variables     : keep_peak_rc (conserva el pixel pico anti-FN aunque no sea contextual).
+# Variables     : keep_peak_rc (conserva el pixel más caliente anti-FN aunque no sea contextual).
 # Limitaciones  : Un crater EMBEBIDO en roca tibia puede no ser contextualmente anomalo → FN
 #                 (trade-off medido en A/B, no oculto; la forma pura existe para revelarlo).
 # Refs/datos    : Coppola 2016a SP426.5; docs/S99_AUDIT_SYNTHESIS.md. Entrenamiento: No aplica.
@@ -40,7 +40,7 @@ def apply_contextual_test1_filter(test1_mask: np.ndarray,
         test1_mask: bool 2-D, píxeles del Test 1 (test1_hot_filtered).
         dnti_ctx_mask: bool 2-D de píxeles contextualmente anómalos (dnti_ctx_hot),
             o None si no disponible (paths sin dNTI contextual).
-        keep_peak_rc: (row, col) opcional del píxel pico (cráter = más caliente). Si se
+        keep_peak_rc: (row, col) opcional del píxel más caliente (cráter = más caliente). Si se
             da y está en test1_mask, se CONSERVA aunque no sea contextualmente anómalo
             (guard anti-FN del cráter embebido). Híbrido C+keep-peak.
 
@@ -59,5 +59,5 @@ def apply_contextual_test1_filter(test1_mask: np.ndarray,
         r, c = int(keep_peak_rc[0]), int(keep_peak_rc[1])
         if test1_mask[r, c]:
             out = out.copy()
-            out[r, c] = True  # conservar el pico (cráter) — anti-FN
+            out[r, c] = True  # conservar el máximo (cráter) — anti-FN
     return out

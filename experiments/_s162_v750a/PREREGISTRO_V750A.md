@@ -1,4 +1,5 @@
 > **Nota S219 (2026-12-11):** este documento se editó en S219 sólo para quitar citas de mensajes de trabajo. El tag del sello, si lo tiene, y la historia de git (`git show f6d20ba05:experiments/_s162_v750a/PREREGISTRO_V750A.md`) conservan el texto original, que manda si difieren.
+> **Nota S222 (2026-12-13):** este documento se editó en S222 sólo para cambiar vocabulario: una palabra retirada del proyecto se reemplazó por sinónimos («máximo», «píxel más caliente»), sin cambio de sentido. La historia de git (`git show bbed6f6ab:experiments/_s162_v750a/PREREGISTRO_V750A.md`) conserva el texto original, que manda si difieren.
 # Pre-registro V750-A (S162): el paquete del código de MIROVA contra K en VIIRS 750
 
 Estado: **BORRADOR para el sello de Nicolás.** El sello espera la lectura de V750-B (la ROI elegida se incorpora antes
@@ -61,16 +62,16 @@ P = para cada pasada nocturna de VIIRS 750 y cada volcán Tier A:
 | **P-pico** | P con el record ubicado en el alertado de mayor M13 | brazo de posición (§6 bis) |
 
 **Brazos de posición (decisión de Nicolás del 2026-10-27, programa §7, rama `loop/activo` `72928820b`).** Decisión: no fijar
-la regla todavía y medirla como brazo (radiante, cercano y pico) en los A/B de cada sensor contra lo que
+la regla todavía y medirla como brazo (radiante, cercano y máximo) en los A/B de cada sensor contra lo que
 publica MIROVA. P, P-cercano y P-pico comparten **la misma detección y el mismo VRP** (la unión de los alertados del
 `.m`); sólo cambia el punto desde donde se mide la distancia del record al cráter, y con ella la clase `summit` o `far`
 que decide si el tablero publica. **P** (radiante) es lo que hace hoy la vía: el centroide del cúmulo 8-conexo del
 alertado más radiante. Físicamente, la regla decide sólo en una escena: un píxel débil junto al cráter y una fuente más
 radiante lejos (otro foco, borde de nube, incendio). Con radiante el record queda lejano y el tablero calla; con cercano
-queda en la cumbre y el tablero publica la suma, que viene sobre todo de la fuente lejana; con pico manda el píxel más
+queda en la cumbre y el tablero publica la suma, que viene sobre todo de la fuente lejana; con máximo manda el píxel más
 radiante solo, sin promediar su cúmulo. Medido por S165 (`experiments/_s165_regla_posicion/INFORME.md`, en
 `loop/activo`): en VIIRS 750 «cercano» cambia 1 a 2 de 5.640 pasadas, siempre publicando de más; la distancia de MIROVA
-calza mejor con el píxel pico que con el centroide. La población de §4.2 suma las pasadas `far_ref` (MIROVA publicó una
+calza mejor con el píxel más caliente que con el centroide. La población de §4.2 suma las pasadas `far_ref` (MIROVA publicó una
 fuente lejana: fila FALSO_POSITIVO de la tabla y ninguna ALERTA), que V750-B corre si Nicolás sella su adenda 2
 (`experiments/_s162_v750b/adenda2/ADENDA2_V750B.md`); sin ellas, el §6 bis se lee igual y se declara que la vara de
 las pasadas lejanas quedó SIN DATO.
@@ -197,7 +198,7 @@ Los tres brazos de posición se comparan contra lo que publica MIROVA. La vara e
 - **Elegible**: P1 = 0 en T y en O, con la tabla sola y con tabla más OCR (la misma condición de P1 del §6.2).
 - **Gana**: un elegible distinto de P (radiante) que en P2' contra P, sobre T ∪ O con el canal que decide, da GANA, y
   que con la tabla sola no es peor que P (GANA o EMPATE, o SIN SUSTRATO con el neto en 0 o a favor). Si ganan los dos,
-  el de menor E + E_lejana; a igual valor, P-pico (la distancia de MIROVA calza mejor con el pico, S165).
+  el de menor E + E_lejana; a igual valor, P-pico (la distancia de MIROVA calza mejor con el máximo, S165).
 - **Si ninguno gana**: P (radiante), si es elegible. Razón: es lo que hace hoy la vía y lo que midió el censo, y a igual
   desempeño no se cambia sin evidencia.
 - **Si P no es elegible**: el elegible que no es peor que P en P2' ni con el canal que decide ni con la tabla sola; si

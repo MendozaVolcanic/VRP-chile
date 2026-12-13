@@ -352,7 +352,7 @@ def cluster_focal_vrp_mw(
     dnti_ctx_mask: np.ndarray,
     keep_peak: bool = True,
 ) -> tuple[float, int, bool]:
-    """Magnitud del cluster sumando SOLO píxeles contextualmente anómalos ∪ {pico}.
+    """Magnitud del cluster sumando SOLO píxeles contextualmente anómalos ∪ {máximo}.
 
     S109 §1 — el campo difuso tibio uniforme (no anómalo vs sus 8 vecinos) se cae;
     el foco discreto (cráter activo / lava / incendio, anómalo vs vecinos) se conserva.
@@ -373,7 +373,7 @@ def cluster_focal_vrp_mw(
 
     Returns:
         (vrp_mw, n_focal, degraded). degraded=True ⟺ ningún píxel del cluster era
-        contextual (se cayó al solo-pico con keep_peak, o a 0 sin él) — transparencia,
+        contextual (se cayó al solo-máximo con keep_peak, o a 0 sin él) — transparencia,
         no fallback silencioso.
     """
     ctx = np.asarray(dnti_ctx_mask, dtype=bool)

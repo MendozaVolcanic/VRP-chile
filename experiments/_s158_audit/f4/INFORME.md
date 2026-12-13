@@ -111,7 +111,7 @@ Scripts: `02_osf_v25_por_sensor.py` (OSF), `03_jepv6_y_coef750.out` (jepv6 y VII
   los hay. (2) Control positivo en VIIRS 750, donde K1 = -0,7 es dato: 0 de 5.994 negativos sobre -0,7, como exige el
   código, así que nuestro `nti_max` no contradice al de MIROVA. Pero 0 también sobre -0,8: **el instrumento no tiene
   poder para distinguir -0,7 de -0,8** con negativos. Con positivos tampoco, porque un positivo puede venir del test
-  contextual. Lo que sí prueba es el tamaño del efecto: pequeño. Matiz: el remuestreo de MIROVA suaviza el pico, así
+  contextual. Lo que sí prueba es el tamaño del efecto: pequeño. Matiz: el remuestreo de MIROVA suaviza el máximo, así
   que su máximo es menor o igual que el nuestro y la cota es conservadora hacia arriba.
 - **CÓMO SE VE EN EL DASHBOARD**: invisible (las pasadas afectadas ya se publican por el camino contextual).
 - **REPRODUCIR**: el mismo script.

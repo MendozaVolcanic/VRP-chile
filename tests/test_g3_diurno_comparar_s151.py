@@ -228,7 +228,7 @@ def test_el_veredicto_no_depende_de_que_intento_conservo_la_union():
 @pytest.mark.skipif(not HAY_NODE, reason="sin node no corre el predicado del tablero")
 def test_predicado_real_atrapa_lo_que_comparar_admite():
     """Cúmulo en 0 MW: el lado rescatado queda con vrp_mw 0 y etiqueta de descarte, e isSummitDetection
-    (frontend/index.html:1596) lo baja de summit. comparar lo admite como hotspot_escena; el tablero no."""
+    de frontend/index.html lo baja de summit. comparar lo admite como hotspot_escena; el tablero no."""
     a = base(primary_cluster=dict(PC, vrp_mw=0.0), triggered_test1=False)
     b = rescatado(a)
     assert U.comparar(a, b)[0] == "hotspot_escena"

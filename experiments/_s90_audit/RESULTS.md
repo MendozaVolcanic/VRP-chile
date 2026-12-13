@@ -17,7 +17,7 @@ volcánico y **NO se grafica** — el dashboard usa `mirovaEqVrp` (= `pc.vrp_mw`
 cluster, summit-gated). Confirmado: el 892 MW observado = `pc.vrp_mw` de PCC,
 no la suma scene.
 
-## Hallazgo 2 — los picos de cientos/miles de MW en PCC son artefactos de cirrus (A23/D9)
+## Hallazgo 2 — los máximos de cientos/miles de MW en PCC son artefactos de cirrus (A23/D9)
 
 Records PCC con `pc.vrp_mw` 892–1362 MW:
 

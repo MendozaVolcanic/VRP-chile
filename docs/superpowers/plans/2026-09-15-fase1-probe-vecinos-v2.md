@@ -49,7 +49,7 @@ Perfil `mirova_equivalent`, flags leídos de `pipeline.process_viirs` y afirmado
 | primer pase Tests 2 y 3 | `process_viirs.py:1240-1263`; `detection_context.py:463-533` | `dNTI > combinar(C1, mu + C2 sigma)` y lo mismo con dETI, `combinar = min` hoy (`:510`), y `bt > t_bg + 3 K` (`:532`) |
 | segundo pase | `process_viirs.py:1287-1306`; `detection_context.py:884-948` | Tests 2 y 3 sin los activos en la media, **sin compuerta de BT** (`:939-940`); devuelve `active_mask \| newly_active` (`:948`) |
 | cúmulo contextual | `process_viirs.py:1467-1472` | `cluster_hotspots(hot_mask_2d, ...)` sin `connectivity=` |
-| filtro contextual con pico | `process_viirs.py:1788-1799` | Test 1 ∩ dNTI contextual, más el pico |
+| filtro contextual con máximo | `process_viirs.py:1788-1799` | Test 1 ∩ dNTI contextual, más el máximo |
 | cúmulo Test 1 | `process_viirs.py:1910-1914` | `connectivity=8`; si devuelve algo pisa `primary_cluster` (`:1939`) |
 | agrupamiento | `clustering.py:91-96` | `ndi_label` con estructura 3x3 completa: componentes 8-conexas |
 | filtro por distancia | `store.py:312-313` (`_filter_pixels_by_distance`, `:217-269`) | antes de F5; radio `radius_km` (`run_pipeline.py:250-251`), `dist_km` desde el centro del catálogo |
@@ -71,7 +71,7 @@ Perfil `mirova_equivalent`, flags leídos de `pipeline.process_viirs` y afirmado
    `test_imposible_por_construccion_la_compuerta_sola_tras_el_segundo_pase`. Por eso, en esa ruta la limitante
    sólo puede ser `dnti_2p`, `deti_2p` o ambas; la compuerta del primer pase se reporta aparte como
    `solo_compuerta_1p` (lente de D22), sin decidir nada.
-4. **En la ruta del Test 1, el pico siempre está incluido** (`keep_peak_rc`, `process_viirs.py:1792-1799`).
+4. **En la ruta del Test 1, el máximo siempre está incluido** (`keep_peak_rc`, `process_viirs.py:1792-1799`).
 
 Consecuencia: el rótulo de destino no distingue nada y se elimina. Lo que queda por medir es qué test falla y
 por cuánto.
@@ -87,7 +87,7 @@ mínimo y dejando uno fuera.
 
 **Cambios mínimos del verificador pre-corrida (§8), implementados:**
 
-1. **H1, foco contra nuestro centro.** `muestra.py` exige el punto del OSF a ≤ 0,75 km del píxel pico
+1. **H1, foco contra nuestro centro.** `muestra.py` exige el punto del OSF a ≤ 0,75 km del píxel más caliente
    persistido (sin rama del cráter; `sin_pico_persistido` es motivo de exclusión) y `foco_ok` en la corrida
    exige `dist_centro_osf_km <= 0,75`. La distancia al cráter queda sólo como descripción.
 2. **H2, C3 que puede fallar.** `alineacion_bt`: `len(indices) == primary_cluster.n_pixels` y la BT de la grilla
@@ -165,7 +165,7 @@ H11 sigue: el aporte con fondo local suma exceso positivo de vecinos, aunque aho
    código de hoy equivale a la fuente interna.
 2. **Fondo local en la ruta del Test 1** (§6.6 del v1): los Tests 2 y 3 no alimentan ese cúmulo
    (`:1798-1799`, `:1910`); la máscara de alertas es la entrada de la llamada que publicó.
-3. **H7, tres "picos"**: la muestra filtra con el pico del núcleo F5 persistido; la corrida centra en el máximo
+3. **H7, tres "máximos"**: la muestra filtra con el máximo del núcleo F5 persistido; la corrida centra en el máximo
    VRP del cúmulo publicado hoy; `n_publicado_hoy` cuenta el núcleo F5. No se unifican; `foco_ok` de la corrida
    usa el centro de hoy, que es el que decide.
 4. **H8**: en Isluga y Lastarria `vent_lat/vent_lon` es el punto del catálogo. Desde H1 no decide nada.
@@ -173,7 +173,7 @@ H11 sigue: el aporte con fondo local suma exceso positivo de vecinos, aunque aho
 ## 7. SOSPECHAS del instrumento (no verificadas)
 
 - **Memoria.** Los eventos guardan referencias (no copias) a los arreglos de escena completa que recibieron las
-  funciones de detección, y el segundo pase se recalcula sobre la escena entera. Puede subir el pico de memoria
+  funciones de detección, y el segundo pase se recalcula sobre la escena entera. Puede subir el máximo de memoria
   del runner; no medido.
 - **Cuantización de `LAT/LON` del OSF** (D15): ver §9.
 - **Ruta por `connectivity=`**: depende del código de hoy; `test_a89_llamadas_distinguibles_en_el_fuente` falla
@@ -184,7 +184,7 @@ H11 sigue: el aporte con fondo local suma exceso positivo de vecinos, aunque aho
 
 | archivo | rol |
 |---|---|
-| `experiments/_s141_fase1_probe_v2/muestra.py` | muestra con filtro por foco de MIROVA contra nuestro pico y exclusión del v1 |
+| `experiments/_s141_fase1_probe_v2/muestra.py` | muestra con filtro por foco de MIROVA contra nuestro máximo y exclusión del v1 |
 | `experiments/_s141_fase1_probe_v2/captura.py` | envoltorios por etapa, con los argumentos de los tests de detección |
 | `experiments/_s141_fase1_probe_v2/margenes.py` | margen a cada test, réplica contra la firma real, limitante |
 | `experiments/_s141_fase1_probe_v2/analisis_v2.py` | publicado, F5, C3, filtro de store, fondo, contraste, criterio |
@@ -205,7 +205,7 @@ controles por volcán como máximo.
 
 - **38 pasadas**: 30 candidatos, 6 por volcán en Isluga, Láscar, Lastarria, Planchón-Peteroa y Puyehue-Cordón
   Caulle; 8 controles.
-- **Excluidas por foco de MIROVA lejos de nuestro pico** (candidatos): Lastarria 15, Nevados de Chillán 10,
+- **Excluidas por foco de MIROVA lejos de nuestro máximo** (candidatos): Lastarria 15, Nevados de Chillán 10,
   Isluga 2, Puyehue-Cordón Caulle 1 (la 2025-07-18 05:24 que señaló H1). Las demás exclusiones son pasadas del v1.
   Respecto de la muestra con rama del cráter, en Puyehue salen 2025-07-04 04:48 y 2025-07-18 05:24 y entran
   2025-07-03 05:06 y 2025-07-18 05:00 (el espaciado en el tiempo se recalcula sobre las aptas).

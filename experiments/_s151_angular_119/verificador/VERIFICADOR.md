@@ -95,7 +95,7 @@ predice entero. El informe y el pre-registro tienen la física invertida.
 Los datos además no siguen la predicción subpíxel: por tercil de VRP dentro de cada volcán (`v2b_salida.txt` [3]) el
 salto de ln Npix es **más chico en el tercil débil** (−0,017 / −0,100, mediana 2 celdas) que en los fuertes (−0,11 /
 −0,26, medianas 4 y 7). Eso calza mejor con un remuestreo que suaviza (bilineal o similar) más un umbral: la fuente
-débil sólo alerta su celda pico, sin importar la huella. En ese caso **el VRP de MIROVA de las fuentes débiles también
+débil sólo alerta su celda más caliente, sin importar la huella. En ese caso **el VRP de MIROVA de las fuentes débiles también
 tendría diente de sierra**, y nuestra razón contra MIROVA no necesitaría la corrección entera justamente donde vive la
 mayoría de las alertas (81 a 88 % bajo 0,5 MW). Es hipótesis, no medida; pero la D17 ya cita a Aveni et al. 2023 (Remote
 Sens. 15, 2528, p. 15 §4.2.1) diciendo que el remuestreo de MIROVA corrige el cenit sólo «partially». El tercio no está

@@ -5,7 +5,7 @@ el tablero marca la pasada cuyo píxel más caliente cae sobre agua y dibuja los
 POR QUÉ. De noche un lago queda más tibio que la roca y la nieve que lo rodean, y el detector (como el de MIROVA, que
 no tiene máscara de agua) puede alertarlo: Coppola 2016a (documentacion/sp426_5.txt, l. 689 a 694) habla de falsas
 detecciones de menos de 5 MW en orillas, que el operador quita mirando el mapa. La sesión S193 «lagos»
-(experiments/_s193_lagos/INFORME.md) midió 124 de 14.391 pasadas de la vía con el pico sobre agua, 35 en Laguna del
+(experiments/_s193_lagos/INFORME.md) midió 124 de 14.391 pasadas de la vía con el máximo sobre agua, 35 en Laguna del
 Maule y 21 en Carrán-Los Venados. Sobre la imagen satelital nocturna el revisor no distinguía un lago de un cráter.
 La marca sólo informa: no cambia ninguna detección ni ningún valor publicado, porque una erupción también puede
 empezar en un lago (Laguna del Maule, maares de Carrán).

@@ -20,7 +20,7 @@ fuente lejana.
 
 - **Regla de la vía, importada, no reescrita.** `_cumulo_del_mas_radiante` y `procesar_grilla` de `pipeline/mirova_v750_codigo.py`;
   cada script imprime que su texto es idéntico al de `origin/main` (97ef53aa) y que los archivos importados no
-  difieren de `origin/main`. La vía mide desde el **centroide** del cúmulo (no desde el píxel pico) y la frontera es
+  difieren de `origin/main`. La vía mide desde el **centroide** del cúmulo (no desde el píxel más caliente) y la frontera es
   **inclusiva**: `summit` si `dcen <= inner_km`.
 - **Misma máscara para las dos reglas.** Sólo cambia la distancia: `distance_class`, `primary_cluster.centroid_dist_km`
   y `final_hotspot_dist_km` (`comun.variante`). Cada variante pasa por `store.append_record` (como en producción) y por

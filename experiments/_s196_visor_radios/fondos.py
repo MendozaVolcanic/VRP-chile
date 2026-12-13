@@ -113,7 +113,7 @@ def relieve(dem, lat0, z, lado_max):
     # Tamaño del píxel en metros: Web Mercator a esta latitud y zoom.
     px_m = 156543.03392 * math.cos(math.radians(lat0)) / 2 ** z
     from matplotlib.colors import LightSource, LinearSegmentedColormap
-    # Las teselas traen picos falsos muy negativos (Villarrica: -3.743 m junto al lago); se recorta al percentil 0,5
+    # Las teselas traen máximos falsos muy negativos (Villarrica: -3.743 m junto al lago); se recorta al percentil 0,5
     # para que no estiren la escala de color ni dibujen curvas espurias.
     dem = np.maximum(dem, np.nanpercentile(dem, 0.5))
     # Tinte hipsométrico apagado (verde grisáceo abajo, ocre, pardo, blanco en las cumbres) mezclado con el sombreado:

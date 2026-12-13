@@ -1,4 +1,5 @@
 > **Nota S219 (2026-12-11):** este documento se editó en S219 sólo para quitar citas de mensajes de trabajo. El tag del sello, si lo tiene, y la historia de git (`git show f6d20ba05:docs/PREREGISTRO_AB_D1_D2_S135.md`) conservan el texto original, que manda si difieren.
+> **Nota S222 (2026-12-13):** este documento se editó en S222 sólo para cambiar vocabulario: una palabra retirada del proyecto se reemplazó por sinónimos («máximo», «píxel más caliente»), sin cambio de sentido. La historia de git (`git show bbed6f6ab:docs/PREREGISTRO_AB_D1_D2_S135.md`) conserva el texto original, que manda si difieren.
 # Pre-registro del A/B de D1 y D2 — para la decisión de Nicolás
 
 > ⚠️ **S158 R2** (docs/AUDIT_S158_R2.md, marca A113; `experiments/_s158_audit_r2/a113/INFORME.md` n 2): este
@@ -84,7 +85,7 @@ Medido sobre **todos** los records de VIIRS 375 m, que es el denominador que no 
 
 D2 no es un parche nuestro: es volver a lo que dice el paper, y pasa la puerta 1 de MISSION con
 cita verbatim. D1 tampoco agrega nada: quita una regla que S100 introdujo con una justificación
-—«el pico es el cráter»— que el probe de S135 mostró falsa en los nevados de señal débil.
+—«el máximo es el cráter»— que el probe de S135 mostró falsa en los nevados de señal débil.
 
 ## Los brazos
 

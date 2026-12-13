@@ -75,7 +75,7 @@ simular con `t_bg_local`.
 - **Conclusión**: el TIF NO es VRP per-pixel sumable. Es producto de
   **visualización** del campo de radiancia. El "VRP" reportado viene de
   selección de cluster específico, NO suma del TIF.
-- Pico TIF (0.187 MW) está a **23 km del vent** (Salar Atacama), pero MIROVA
+- Máximo TIF (0.187 MW) está a **23 km del vent** (Salar Atacama), pero MIROVA
   reporta detección a 9.7 km — **otro cluster por criterio interno**.
 
 ### 5. ⚠️ MIROVA reporta clusters far — fix S33 diverge

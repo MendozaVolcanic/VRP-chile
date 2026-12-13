@@ -163,7 +163,7 @@ Diferencias de método que encontró, ninguna mueve un número:
   en los 6 empates de la variante el cúmulo y la clase salen iguales con cualquier desempate.
 - Ancla del cráter: aquí `vent` o `lat`/`lon`, como el procesador; `get_detection_anchor` pasa además por `mirova_center`.
   No cambia nada porque los 11 tienen `vent` (y C2 reproduce las distancias).
-- `t_max_k`: aquí se reescribe con el pico del cúmulo elegido, como haría producción (`procesar_grilla`); §3 no lo lista. No
+- `t_max_k`: aquí se reescribe con el máximo del cúmulo elegido, como haría producción (`procesar_grilla`); §3 no lo lista. No
   pesa: los filtros de artefacto térmico eximen a la vía, y para la vía el predicado lee sólo `distance_class`,
   `primary_cluster.centroid_dist_km` y `primary_cluster.vrp_mw`.
 - `veredicto()` omite la cláusula «G1 tabla ≥ 0 sin L1 tabla» del corte 3; es redundante con el veto (L1 = 0).

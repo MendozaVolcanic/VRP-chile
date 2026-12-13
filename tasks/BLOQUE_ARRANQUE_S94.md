@@ -59,7 +59,7 @@ Pasos S94:
 ## §3 — Sigue VÁLIDO de S93 (no re-derivar)
 - Diagnóstico raíz físico (Wooster sobre fondo gélido). Conclusión MODIS ("solo ve
   lo grande", co-validación-solo-MODIS segura: 74 TP MODIS 100% cubiertos por VIIRS375).
-- Cap D9 (5 MW) funciona desde ~05-23 (MODIS+VIIRS); picos viejos = deuda histórica (A18).
+- Cap D9 (5 MW) funciona desde ~05-23 (MODIS+VIIRS); máximos viejos = deuda histórica (A18).
 - Co-validación GLOBAL descartada (mata 93% recall). Display campo difuso + cirrus OK.
 
 ## §4 — Escudo anti-drift (vigente)

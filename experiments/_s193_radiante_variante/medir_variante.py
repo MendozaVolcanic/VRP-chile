@@ -105,15 +105,15 @@ def posicion(r, regla, g, pos, inner):
     fc = sum(b for _, b in cu) / len(cu)
     dcen = math.hypot(fr - pos[0], fc - pos[1]) * paso_km
     clat, clon = MV.latlon_de(g, fr, fc)
-    pico = max(cu, key=lambda c: bt[c])
-    plat, plon = MV.latlon_de(g, *pico)
-    dpico = math.hypot(pico[0] - pos[0], pico[1] - pos[1]) * paso_km
+    maximo = max(cu, key=lambda c: bt[c])
+    plat, plon = MV.latlon_de(g, *maximo)
+    dpico = math.hypot(maximo[0] - pos[0], maximo[1] - pos[1]) * paso_km
     campos = {"distance_class": "summit" if dcen <= inner else "far",
               "pc": {"n_pixels": len(cu), "centroid_lat": round(clat, 5), "centroid_lon": round(clon, 5),
                      "centroid_dist_km": round(dcen, 3)},
               "hotspot_lat": round(plat, 5), "hotspot_lon": round(plon, 5), "hotspot_dist_km": round(dpico, 3),
               "final_hotspot_lat": round(clat, 5), "final_hotspot_lon": round(clon, 5),
-              "final_hotspot_dist_km": round(dcen, 3), "t_max_k": round(bt[pico], 2)}
+              "final_hotspot_dist_km": round(dcen, 3), "t_max_k": round(bt[maximo], 2)}
     diag = {"empate": empate, "n_dentro": len(dentro), "dist_px": dist, "min_dist": min(dist.values())}
     return campos, diag
 

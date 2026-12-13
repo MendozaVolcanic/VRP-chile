@@ -27,18 +27,18 @@ for f in tab:
     if f["K_npx"] != f["X_npx"]:
         marca.append("npx")
     if f["K_npx"] == "1" and f["pico_es_pcK"] != "True":
-        marca.append("pico!=pcK")
+        marca.append("maximo!=pcK")
     if f["X_npx"] == "1" and f["pico_es_pcX"] != "True":
-        marca.append("pico!=pcX")
+        marca.append("maximo!=pcX")
     if not marca:
         continue
     r = idx[(f["vol"], f["dt"])]
     K, X, p = r["brazos"]["K"], r["brazos"]["X"], r["pico"]
-    print("  %s %s z=%s %s | %s | K dist %.2f npx %s vrp %s | X dist %.2f npx %s vrp %s | mov %s km res %s km | pico idx (%d,%d) exceso %.3f: dist crater C %s M %s; pico==pcK %s pico==pcX %s | t_bg K/X %s/%s | sigma K/X %s/%s" % (
+    print("  %s %s z=%s %s | %s | K dist %.2f npx %s vrp %s | X dist %.2f npx %s vrp %s | mov %s km res %s km | maximo idx (%d,%d) exceso %.3f: dist crater C %s M %s; maximo==pcK %s maximo==pcX %s | t_bg K/X %s/%s | sigma K/X %s/%s" % (
         f["vol"], f["dt"], f["z"], f["lado"], ",".join(marca), float(f["K_dist"]), f["K_npx"], f["K_vrp"], float(f["X_dist"]), f["X_npx"], f["X_vrp"],
         f["mov_km"], f["residuo_km"], p["linea"], p["frame"], p["exceso"], f["pico_C_dist"], f["pico_M_dist"], f["pico_es_pcK"], f["pico_es_pcX"],
         K["t_bg_k"], X["t_bg_k"], K["diag_sigma_bg_k"], X["diag_sigma_bg_k"]))
-    # distancia entre el centroide y el pico en cada grilla
+    # distancia entre el centroide y el maximo en cada grilla
     pc = p["pos_centro"]
     print("      |pcK - picoC| %.2f km | |pcX - picoM| %.2f km | first_pass K/X %s/%s summit %s/%s recaptura %s/%s | n_anom %s/%s | final_dist %s/%s" % (
         haversine_km(K["pc_lat"], K["pc_lon"], *pc["C"]), haversine_km(X["pc_lat"], X["pc_lon"], *pc["M"]),

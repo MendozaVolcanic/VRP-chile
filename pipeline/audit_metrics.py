@@ -50,7 +50,7 @@ DEFAULT_INNER_KM = 10  # Conservative fallback for non-Tier-A or unknown volcano
 
 
 # S126 — paridad con el frontend. Las 3 copias de `mirovaEqVrp`
-# (index.html:981/992, diario.html:256, mosaico.html:249/255) devuelven 0 por encima
+# (index.html, diario.html y mosaico.html) devuelven 0 por encima
 # de 50.000 MW y esta función no lo hacía. No es defensa teórica: Planchón-Peteroa
 # 2026-03-18 llegó a 695.431 MW antes del fix S41, y un fósil así contaría como
 # detección en un audit mientras el operador lo ve en cero. `store.py` ya capea

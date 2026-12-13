@@ -121,7 +121,7 @@ mediana de banda chico (60-90°: 0,32 a 0,26). En V750 no hay pares a menos de 0
 - **V5-06 (2, CONFIRMADO)**: F5' tiene su propia selección dependiente del ángulo. Su radio de núcleo es
   fijo en km (`F5_R_CORE_KM = 0.75`, `pipeline/f5_core.py`, pensado como «dos píxeles I-band» de nadir)
   y en el borde el píxel vecino ya está a más de 0,75 km. `v10_f5_excluidos.py`: 21 píxeles excluidos en
-  15 de 51 pasadas, 17 de ellos a 0,75-1,43 km del pico con BT bajo 295 K (2,05 MW contra 192,37 MW
+  15 de 51 pasadas, 17 de ellos a 0,75-1,43 km del máximo con BT bajo 295 K (2,05 MW contra 192,37 MW
   publicados, 1 %), 13 de esos 17 sobre 60°. Por pasada pesa: 2026-10-17 04:42 publica 0,84 y deja fuera
   0,61 (×1,73), 2026-09-28 04:42 publica 0,49 y deja 0,17. Va en sentido opuesto a V5-01.
 - **V5-02 (3, SOSPECHA)**: si los fragmentos V750 a 0,46-0,87 km son huellas solapadas (F5-02), sumar

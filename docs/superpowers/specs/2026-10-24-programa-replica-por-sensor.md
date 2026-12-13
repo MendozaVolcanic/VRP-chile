@@ -217,22 +217,22 @@ pieza va en la ablación local. Aislar lo separable con riesgo propio sobre las 
 geolocalización MODIS, D33, diurno, agrupación.
 
 **Regla de posición del record (decisión de Nicolás, 2026-10-27, S165).** No fijar la regla
-todavía; medirla como brazo (radiante, cercano y pico) en los A/B de cada sensor contra lo que publica MIROVA.
+todavía; medirla como brazo (radiante, cercano y máximo) en los A/B de cada sensor contra lo que publica MIROVA.
 - Los A/B de fase 4 (V750-A, V375-E y MOD-D) llevan tres brazos de posición sobre la misma detección:
   - **radiante**: centroide del cúmulo de la alertada más radiante, lo que hace hoy `procesar_grilla`;
   - **cercano**: el alertado más cercano al cráter;
-  - **pico**: el píxel de mayor radiancia.
+  - **máximo**: el píxel de mayor radiancia.
 - ⚠️ **S167 (A113)**: el «338 y 19» de abajo es el conteo del verificador de S165 sobre la copia del día. Con los
   insumos congelados de cada pre-registro son **330 en VIIRS 375** (329 de la tabla, `PREREGISTRO_E.md` §8.4) y **20 en
-  VIIRS 750** (adenda 2 de V750-B, §6). Y la frase del píxel pico quedó matizada: el pico calza a media celda en 20 de
+  VIIRS 750** (adenda 2 de V750-B, §6). Y la frase del píxel más caliente quedó matizada: el máximo calza a media celda en 20 de
   59 contra 12 de 39 del centroide (H2 del verificador de S165), y el verificador de MOD-D fase 4 (VF4-12) nota que la
-  comparación ganadora es pico contra cercano. Sigue siendo SOSPECHA. Hoy los tres brazos están cableados en V750-B
+  comparación ganadora es máximo contra cercano. Sigue siendo SOSPECHA. Hoy los tres brazos están cableados en V750-B
   (adenda 2 sellada), V375-E (adenda 2 sellada, con N-3), V750-A y MOD-D fase 4 (borradores). Texto original:
 - La vara es lo que publica MIROVA. Cuentan también las pasadas en que MIROVA publicó una fuente lejana
   (`FALSO_POSITIVO` de la tabla), que la medición de S165 no pudo mirar en VIIRS (338 en VIIRS 375 y 19 en VIIRS 750).
 - Evidencia: `experiments/_s165_regla_posicion/INFORME.md` y `verificador/INFORME.md`. «Cercano» cambia 8 de 2.012
   pasadas en VIIRS 375 (4 protegidas), 1 de 5.321 en MODIS (una publicación de más) y 1 a 2 de 5.640 en VIIRS 750.
-  La distancia de MIROVA calza mejor con el píxel pico que con el centroide.
+  La distancia de MIROVA calza mejor con el píxel más caliente que con el centroide.
 - Si un pre-registro ya está sellado, los brazos entran por adenda, antes de ver los datos.
 
 ## 8. Arreglos del instrumento antes de cualquier A/B nuevo
@@ -336,7 +336,7 @@ quedan como historia con sus marcas. Lo no medido va como SOSPECHA o SIN DATO.
   vía (`experiments/_s166/nrt_campos_s166.py`). Bit a bit del run 40683093630 (día 2026-10-26, cuatro volcanes, mismo
   runner): VERDE en VIIRS 375 y 750, 44 records por lado, con control ROJO y detecciones reales en los dos lados
   (`experiments/_s166/bitabit_40683093630/`). No se repite.
-- **Regla de posición como tres brazos** (radiante, cercano, pico; decisión de Nicolás del 2026-10-27, §7). Cableada en
+- **Regla de posición como tres brazos** (radiante, cercano, máximo; decisión de Nicolás del 2026-10-27, §7). Cableada en
   V750-B (adenda 2 sellada), V375-E (adenda 2 sellada) y en los borradores de V750-A y MOD-D fase 4. **Cada
   pre-registro elige su brazo por sensor** con su propia regla, escrita antes de ver los datos (V375-E §8.5, MOD-D
   fase 4 §6 bis, V750-A §6 bis). `procesar_grilla` sigue con «radiante» y es compartida por los tres sensores: si un
@@ -393,7 +393,7 @@ Lo que falta para PD4, en orden:
 3. Lectura local con `leer_posicion_v375e.py` sobre las poblaciones S159, S162, S162b y la corrida lejana: controles C1
    a C7, equivalencia por brazo (§8.6), regla de posición y después el §5 con el brazo elegido; verificador limpio.
 4. Riesgo escrito antes de medir: con «radiante», Isluga 2026-06-17 y Láscar 2026-10-01 (NOAA-21) vetan el §5.4 (a)
-   aun con N-3. Si gana «cercano» o «pico», es el PR compartido a `procesar_grilla` (§12.0).
+   aun con N-3. Si gana «cercano» o «máximo», es el PR compartido a `procesar_grilla` (§12.0).
 5. Sombra (30 noches o 40 alertas; perfil por crear, A45) y PD4 por A45. Después, V375-F.
 
 **Es el sensor más cerca de PD4**: tiene sellada la parte nueva y no necesita un run largo, sólo la corrida lejana
@@ -619,7 +619,7 @@ porque Suomi NPP dejó de producir records (cese informado en el issue #943).
      protegidas siguen publicando; el efecto cae sólo sobre 50° de cenit; no conviene tocar producción. Texto
      original: «ablación local, sin empezar; no cambia producción».
    - V750-D: subsumido, porque V750-A (la vía de VIIRS 750) se adoptó.
-5. **Regla de posición del record** (decisión de Nicolás del 2026-10-27: medir radiante, cercano y pico como brazos):
+5. **Regla de posición del record** (decisión de Nicolás del 2026-10-27: medir radiante, cercano y máximo como brazos):
    la bitácora no registra una decisión final después de las lecturas de fase 4 (SIN DATO). Antes de llevarla a
    Nicolás, reunir lo que dijeron los tres brazos en V750-B, V375-E y MOD-D.
 6. **Los 34 volcanes fuera del NRT:** la tanda de la historia con la vía (run 43633062404, otra sesión) iba en 136 de

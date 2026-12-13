@@ -16,10 +16,10 @@ P = out.append
 rec = pd.read_csv(os.path.join(D, "records.csv"))
 pix = pd.read_csv(os.path.join(D, "pixeles.csv"))
 
-P("== Pico sobre agua: BT MIR (K), todos los volcanes ==")
+P("== Maximo sobre agua: BT MIR (K), todos los volcanes ==")
 a = rec[rec.clase_pico == "agua"]
 P(a.bt_pico_k.describe(percentiles=[.1, .5, .9]).round(1).to_string())
-P("== Laguna del Maule, pico sobre agua: BT MIR y t_bg (K) ==")
+P("== Laguna del Maule, maximo sobre agua: BT MIR y t_bg (K) ==")
 x = a[a.volcan == "LagunaDelMaule"]
 P(pd.DataFrame({"bt": x.bt_pico_k.describe(), "t_bg": x.t_bg_k.describe()}).round(1).to_string())
 
@@ -31,7 +31,7 @@ for V in ["Tupungatito", "PlanchonPeteroa", "Copahue", "LagunaDelMaule", "Carran
       f"solo agua en el 3x3 {int(((s.frac_agua == 0) & (s.frac_agua_3x > 0)).sum())}")
     r = rec[rec.volcan == V]
     o = r[(r.clase_pico == "orilla")]
-    P(f"   pasadas con pico a la orilla: {len(o)}; a <=5 km {int((o.dist_km <= 5).sum())}; "
+    P(f"   pasadas con maximo a la orilla: {len(o)}; a <=5 km {int((o.dist_km <= 5).sum())}; "
       f">=1 MW {int((o.vrp_mw >= 1).sum())}; >=1 MW y <=5 km {int(((o.vrp_mw >= 1) & (o.dist_km <= 5)).sum())}")
 
 P("== Agua alrededor del punto de cada volcan (JRC, ocurrencia >=50 %) ==")

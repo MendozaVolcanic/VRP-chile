@@ -201,7 +201,7 @@ píxeles). El filtro contextual (`process_viirs.py:1775-1786`, flags efectivos
 lo intersecta con `dNTI_ctx`, que en estas noches está vacío (174/245 en Villarrica), y `keep_peak`
 conserva sólo `argmax(BT)`: **un píxel, el más caliente en MIR del disco**, que es el borde. Ese píxel
 es el `primary_cluster`, su ΔL la magnitud, y el ancla honesta (`anchor.py:89`) lo rotula
-`test1_roi` **en el vent a 0,0 km**. La suposición del docstring D10 «pico = cráter» es falsa en
+`test1_roi` **en el vent a 0,0 km**. La suposición del docstring D10 «máximo = cráter» es falsa en
 los nevados de señal débil.
 
 **La firma en los datos (Villarrica, n=289 summit publicados):** 245 son `test1_roi`, 243 con exactamente
@@ -223,7 +223,7 @@ Candidatas del brief: (a) selección de otro cúmulo — no, llega un solo píxe
 |---|---|---|
 | H1 `keep_peak` publica como «summit a 0,0 km» un píxel del borde del ROI más frío que el fondo, en los 11 Tier A, casi todas las noches. **TENSIÓN con A83/A84, no fix**: el mismo mecanismo devuelve pasadas MIROVA-confirmadas en Lastarria (60 %), Tupungatito (34 %), Isluga (30 %) | CONFIRMADO | 4 |
 | H2 `second_pass_adjacent` (`detection_context.py:876`) corre con máscara activa vacía y sin la compuerta `bt > t_bg + 3 K` del first pass (`:517-522`): segunda detección más permisiva, no recaptura. 424 records en los 11 (verificador: 438; Chaitén 89 exacto), 404 fallan esa compuerta; el «175 más fríos que el fondo» **no reproduce** (0 con `t_max_i04_k`; falta medirlo con el `bt_k` del píxel); 3,2-3,9 km; MIROVA 0 % en Villarrica/Llaima/Copahue | CONFIRMADO | 3 |
-| H3 un record, dos objetos: con `ENABLE_TEST1_PRIORITY_WEAK_CLUSTER` el `primary_cluster` es el pico del Test 1 (`:1926`) y la posición es el snapshot contextual (`:1521`, `anchor.py:82`): `pc ≠ final` en 19/44 Villarrica, 23/52 Llaima, 14/22 Tupungatito. S133 midió el objeto que no se dibuja (familia A46/A81) | CONFIRMADO | 3 |
+| H3 un record, dos objetos: con `ENABLE_TEST1_PRIORITY_WEAK_CLUSTER` el `primary_cluster` es el máximo del Test 1 (`:1926`) y la posición es el snapshot contextual (`:1521`, `anchor.py:82`): `pc ≠ final` en 19/44 Villarrica, 23/52 Llaima, 14/22 Tupungatito. S133 midió el objeto que no se dibuja (familia A46/A81) | CONFIRMADO | 3 |
 | H4 `anomaly_pixels[].dist_km`, `hotspot_dist_km`, `diag_t_max_dist_km` miden desde el catálogo (`process_viirs.py:723`): 0,85 km de sesgo en Villarrica | CONFIRMADO | 2 |
 | H5 centroide geométrico, no ponderado | CONFIRMADO, cosmético | 1 |
 | H6 comentario `mirova_equivalent.yaml:375` «[2,4] km» vs efectivo (1.5, 3.0) | **REFUTADO como defecto** por el verificador: la l. 379 del mismo bloque declara «Ring [1.5,3]»; es redacción | 1 |
@@ -407,9 +407,9 @@ pasadas de abajo son nocturnas (solar_zenith > 143°).
 | F3-1 | 2026-07-01 05:00 (NOAA-20) | Villarrica | en el dashboard, con «Todos los pixels»: el punto rojo *summit* en el cráter a «0,0 km» y el píxel real a 2,68 km, BT 263,9 K contra fondo 270,1 K, 0,130 MW | si ese píxel del flanco, más frío que el fondo, debe seguir publicándose como anomalía crateriana «Muy Bajo» (decisión D1) |
 | F3-2 | 2026-08-14 04:42 (NOAA-20) | Villarrica | ídem: píxel a 2,86 km, 266,3 K vs 262,8 K, 0,142 MW | ídem |
 | F3-3 | 2026-08-31 05:06 (NOAA-21) | Villarrica | 2 píxeles a 2,58 y 2,97 km, publicados a 0,0 km, 0,165 MW | ídem |
-| F3-4 | 2026-06-17 05:42 (SNPP) | Láscar | control positivo: 4 píxeles, pico a 0,10 km, 288,9 K vs 265,7 K, 0,550 MW | que el mecanismo sí pone el cúmulo en el cráter cuando hay foco |
-| F3-5 | 2026-07-09 05:48 (NOAA-20) | Láscar | ídem, pico 0,13 km, 279,8 K, 0,359 MW | ídem |
-| F3-6 | 2026-07-10 05:30 (NOAA-20) | Láscar | ídem, pico 0,26 km, 273,5 K, 0,249 MW | ídem |
+| F3-4 | 2026-06-17 05:42 (SNPP) | Láscar | control positivo: 4 píxeles, máximo a 0,10 km, 288,9 K vs 265,7 K, 0,550 MW | que el mecanismo sí pone el cúmulo en el cráter cuando hay foco |
+| F3-5 | 2026-07-09 05:48 (NOAA-20) | Láscar | ídem, máximo 0,13 km, 279,8 K, 0,359 MW | ídem |
+| F3-6 | 2026-07-10 05:30 (NOAA-20) | Láscar | ídem, máximo 0,26 km, 273,5 K, 0,249 MW | ídem |
 | F2-1 | 2026-08-21 06:36 (NOAA-21) | Puyehue-C. Caulle | nuestro cúmulo a 0,08 km del cráter; MIROVA declara 8,19 km **desde su centro de grilla, que está a 7,57 km del cráter** | que el «8 km» es el ancla, no un desacuerdo |
 | F2-2 | 2026-08-21 06:30 (NOAA-21) | Tupungatito | nuestro 2,89 km; MIROVA 5,21 km; offset del ancla 4,86 km | ídem |
 | F2-3 | 2026-08-20 06:00 (NOAA-20) | Láscar | máximo del TIF a 0,128 km y nuestro cúmulo a 0,14 km, los dos en el cráter | los tres puntos coinciden con foco fuerte |

@@ -44,7 +44,7 @@ el fix está identificado pero NO implementado aún (esperando review).
    - 3σ mediana = 15.24 K (vs floor de 5 K)
    - 100% (54/54) de records febrero confirman esto, 0% el p95
    - Causa A: nubes contaminan el background annulus (4 records con t_bg < 260 K)
-   - Causa B: heterogeneidad orográfica (Lascar 5592m, valles 3000m, picos vecinos 5704+m)
+   - Causa B: heterogeneidad orográfica (Lascar 5592m, valles 3000m, cumbres vecinas 5704+m)
 
 6. **Hot pixels casi nunca están en vent_radius=3km**: de 12 records febrero con
    dT > 8K, solo 2 tenían el hotspot dentro de 3km del cráter. Los otros 10

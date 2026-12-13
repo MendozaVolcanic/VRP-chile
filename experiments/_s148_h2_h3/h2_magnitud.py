@@ -2,7 +2,7 @@
 """H2: en las positivas V375 que publican los dos brazos, que pixel se pierde con max, cuanto
 aportaba, y a cual de los dos valores (B o F) se parece mas MIROVA, pasada por pasada y por volcan.
 
-La magnitud publicada de VIIRS 375 es el nucleo F5' (pipeline/f5_core.py): el pixel pico del
+La magnitud publicada de VIIRS 375 es el nucleo F5' (pipeline/f5_core.py): el pixel mas caliente del
 cumulo mas los pixeles a 0,75 km o menos de el. Aca se reconstruye ese nucleo en cada brazo desde
 anomaly_pixels (se comprueba contra f5_core_vrp_mw persistido) y se comparan los dos conjuntos.
 """
@@ -48,7 +48,7 @@ for k in baja:
     dcom = max([abs(sa[c]["vrp_mw"] - sb[c]["vrp_mw"]) for c in sa if c in sb] or [0])
     desap = [p for p in fuera if clave_px(p) not in todosF]      # no esta en ningun lado de F: dejo de detectarse
     reubic = [p for p in fuera if clave_px(p) in todosF]          # sigue detectado en F pero ya no entra al nucleo
-    tipo["mismo pico" if mismo_pico else "cambia el pico"] += 1
+    tipo["mismo maximo" if mismo_pico else "cambia el maximo"] += 1
     tipo["pierde pixeles que F ya no detecta"] += bool(desap)
     tipo["pierde pixeles que F detecta pero quedan fuera del nucleo"] += bool(reubic)
     tipo["gana pixeles"] += bool(nuevos)
@@ -61,7 +61,7 @@ for k in baja:
     print("  %-20s %s z %4.1f | B %.4f (%d px nucleo; fp %d sp %d) -> F %.4f (%d px; fp %d sp %d) | MIROVA %.3f | %s | dejan de detectarse %d, reubicados %d, nuevos %d | dif max en comunes %.4f" %
           (k[0], k[2], a["sensor_zenith_deg"], a["_disp"], len(na), a.get("diag_n_first_pass_pixels") or 0,
            a.get("diag_n_second_pass_recapture") or 0, b["_disp"], len(nb), b.get("diag_n_first_pass_pixels") or 0,
-           b.get("diag_n_second_pass_recapture") or 0, m, "mismo pico" if mismo_pico else "CAMBIA PICO",
+           b.get("diag_n_second_pass_recapture") or 0, m, "mismo maximo" if mismo_pico else "CAMBIA MAXIMO",
            len(desap), len(reubic), len(nuevos), dcom))
 print("  resumen:", dict(tipo))
 
@@ -70,11 +70,11 @@ if perdidos:
     ex = [p["ex"] for p in perdidos]
     print("   exceso BT sobre el fondo (K): min %.2f | mediana %.2f | max %.2f | bajo la compuerta de 3 K: %d de %d" %
           (min(ex), st.median(ex), max(ex), sum(e <= BT_GATE_K for e in ex), len(ex)))
-    print("   exceso BT del pixel PICO de esas pasadas (K): mediana %.2f" % st.median(p["pico_ex"] for p in perdidos))
-    print("   pixel perdido es mas frio que su pico en %d de %d" % (sum(p["ex"] < p["pico_ex"] for p in perdidos if not p["es_pico"]), sum(not p["es_pico"] for p in perdidos)))
-    print("   el pixel perdido ERA el pico de B en %d casos" % sum(p["es_pico"] for p in perdidos))
-    print("   distancia al pico (km): mediana %.2f max %.2f" % (st.median(p["d_pico"] for p in perdidos), max(p["d_pico"] for p in perdidos)))
-    print("   MW del pixel perdido: mediana %.4f | suma %.3f | razon perdido/pico mediana %.2f" %
+    print("   exceso BT del pixel MAS CALIENTE de esas pasadas (K): mediana %.2f" % st.median(p["pico_ex"] for p in perdidos))
+    print("   pixel perdido es mas frio que su maximo en %d de %d" % (sum(p["ex"] < p["pico_ex"] for p in perdidos if not p["es_pico"]), sum(not p["es_pico"] for p in perdidos)))
+    print("   el pixel perdido ERA el maximo de B en %d casos" % sum(p["es_pico"] for p in perdidos))
+    print("   distancia al maximo (km): mediana %.2f max %.2f" % (st.median(p["d_pico"] for p in perdidos), max(p["d_pico"] for p in perdidos)))
+    print("   MW del pixel perdido: mediana %.4f | suma %.3f | razon perdido/maximo mediana %.2f" %
           (st.median(p["vrp"] for p in perdidos), sum(p["vrp"] for p in perdidos), st.median(p["vrp"] / p["pico_vrp"] for p in perdidos)))
     por_pasada = collections.defaultdict(float)
     for p in perdidos:

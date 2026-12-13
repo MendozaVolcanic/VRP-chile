@@ -5,7 +5,7 @@ auditoría S125 identificó dos reducciones que se aplican SOBRE la suma final
 del cluster (no sobre el fondo que las motiva):
 
   R1 `cluster_focal_vrp_mw` (vrp_regimes.py) — suma solo pixeles contextualmente
-     anomalos; si ninguno lo es, colapsa al pixel pico ("degraded").
+     anomalos; si ninguno lo es, colapsa al pixel más caliente ("degraded").
   R2 `apply_single_pixel_mode` (single_pixel_mode.py) — si vrp<5MW y n<=3,
      reemplaza la SUMA por el MAXIMO per-pixel.
 

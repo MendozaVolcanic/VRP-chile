@@ -2,7 +2,7 @@
 """Tarea 1.13 (estudio C), pregunta 2, via imagen: que muestra el GeoTIFF MIR de MIROVA de dia en el crater.
 
 POR QUE. El GeoTIFF que MIROVA publica (I04, 3,74 um, para VIIRS 375) es el campo de radiancia MIR de la
-pasada (A24: no es VRP sumable). De noche, un crater con calor se ve como un pico local sobre un fondo
+pasada (A24: no es VRP sumable). De noche, un crater con calor se ve como un maximo local sobre un fondo
 frio y parejo. De dia el fondo es luz solar reflejada: si el crater se destaca IGUAL en todas las pasadas
 diurnas, tenga o no alerta, lo que se ve es una superficie que brilla o se calienta con el Sol (campo
 fumarolico, azufre, roca oscura), no un foco que aparece y desaparece.

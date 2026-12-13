@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Puede existir un pico de UNA sola celda en el campo de MIROVA?  Y correlacion espacial."""
+"""Puede existir un maximo de UNA sola celda en el campo de MIROVA?  Y correlacion espacial."""
 import json, numpy as np, rasterio, collections
 P=[p for p in json.load(open("pares.json")) if p["zen"] is not None]
 rows=[]

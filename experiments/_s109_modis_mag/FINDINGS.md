@@ -35,7 +35,7 @@ uniforme entre volcanes (Coppola 2024 cap.11:1135-1145). MISSION: (a) PASS, (d) 
 
 ## H4 (datos, DECISIVO): la magnitud inflada ES el campo difuso sumado.
 max_pixel/sum del cluster = 0.157-0.204 (el píxel más caliente aporta solo 16-20% de
-pc.vrp_mw; el 80-84% son ~8-13 píxeles de ~0.4-1.5 MW). BT pico ~283-287K, ΔT (t_max-t_bg)
+pc.vrp_mw; el 80-84% son ~8-13 píxeles de ~0.4-1.5 MW). BT máxima ~283-287K, ΔT (t_max-t_bg)
 ~10-14K: NINGÚN píxel sobresale como foco; toda la "anomalía" es el campo ~10K sobre fondo
 frío = firma del gradiente topográfico nocturno A69, NO lava. Control Lascar (n=1): max/sum
 0.253 (55% agregado), ΔT 14.9K → más foco-like (único MODIS-foco real). Cuantificación:

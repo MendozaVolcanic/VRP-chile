@@ -2,7 +2,7 @@
 
 > **⛔ ESTADO S122: CERRADO POR EL PASO 0 — C2 NO VIABLE.** El Paso 0 (read-only,
 > `experiments/_s122_c2_paso0/paso0.py`, veredicto `docs/AUDIT_S122_C2_PASO0.md`) mostró
-> que el blob path-D MODIS **no tiene núcleo separable**: el píxel pico aporta ~2-3% del
+> que el blob path-D MODIS **no tiene núcleo separable**: el píxel más caliente aporta ~2-3% del
 > total y solapa casi por completo entre la cura de Láscar [2.23,4.52] y el destape de los
 > nevados [1.42,4.26] MW. Un peak-of-kernel colapsa AMBOS <5 MW → destruiría la cura junto
 > con el artefacto. **D12 irreducible a 1 km (A82/A83 en magnitud); recall Láscar lo cubre
@@ -27,7 +27,7 @@ contextual** — TODOS sus píxeles ya están en `dnti_ctx_hot` → `focal == cl
 suma. El filtro de máscara contextual no puede bajarlo. Flipear el flag no hace nada (ya ON).
 
 **C2 real = un mecanismo NUEVO que no existe**: reducir el blob path-D contextual a su
-**núcleo/pico de radiancia** (peak-of-kernel), no solo filtrar por máscara. Es lógica a
+**núcleo/máximo de radiancia** (peak-of-kernel), no solo filtrar por máscara. Es lógica a
 diseñar+codear, no reusar `cluster_focal_vrp_mw`. Ref: los helpers actuales en
 `test1_contextual_filter.py:34-63` (VIIRS) y `vrp_regimes.py:214-254` (MODIS/V750) son
 filtros de MÁSCARA; ninguno hace peak-of-kernel de radiancia.
@@ -36,12 +36,12 @@ filtros de MÁSCARA; ninguno hace peak-of-kernel de radiancia.
 
 Que exista un núcleo de radiancia dentro del blob path-D que, aislado, dé magnitud <5 MW.
 ⚠️ **Riesgo físico (A82/A83)**: a 1 km el blob difuso y el foco real son el mismo objeto —
-el "pico" del blob difuso también puede ser alto. Puede que NO haya núcleo separable. Por
+el "máximo" del blob difuso también puede ser alto. Puede que NO haya núcleo separable. Por
 eso el paso 0 es una investigación de datos, NO codear a ciegas.
 
 ## Paso 0 (S122, ANTES de diseñar el mecanismo): ¿el blob TIENE núcleo separable?
 Sobre los 41 records destapados (artifacts run 29582035729 en scratchpad + reproc): mirar
-la distribución de radiancia MIR por-píxel dentro del blob path-D. ¿Hay 1-2 píxeles pico muy
+la distribución de radiancia MIR por-píxel dentro del blob path-D. ¿Hay 1-2 píxeles más calientes muy
 por encima (foco real) + cola difusa (bajar la cola cura)? ¿O es un blob plano (sin núcleo,
 C2 no puede funcionar → D12 irreducible a 1 km, confirma A82 y se cierra)? Script read-only
 sobre `anomaly_pixels`. **Este análisis decide si C2 es viable ANTES de invertir en código.**

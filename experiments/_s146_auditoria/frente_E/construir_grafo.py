@@ -59,7 +59,7 @@ nodo("P_S99", "Hecho canonico S99: MIROVA NRT = un algoritmo por sensor, uniform
      "verificado S99", "premisa")
 nodo("P_FENCE", "La cerca del frontend: mirovaEqVrp pone en cero todo record con distance_class != summit",
      [f"{DIV}:1475-1479"], "vigente (display)", "premisa")
-nodo("P_PICO", "D10: 'el pixel pico = el crater' (justificacion de keep_peak)", [f"{DIV}:1207"], "adoptado S100", "premisa",
+nodo("P_PICO", "D10: 'el pixel mas caliente = el crater' (justificacion de keep_peak)", [f"{DIV}:1207"], "adoptado S100", "premisa",
      caido=f"falso en los nevados de senal debil ({DIV}:2189-2192); keep_peak daba paridad por accidente ({CL}:1185)")
 nodo("P_A13", "A13: Distancia_km de Villarrica fija en 0,84 km", [f"{CL}:241-250"], "FALSA (S124)", "regla",
      caido=f"{CL}:241-246: vale 0,0 en 3284 de 3338; {DIV}:1138-1144")
@@ -195,7 +195,7 @@ ar("C_A85", "C_A82", "EXPLICITA", f"{DIV}:1447 'peor caso difuso A69/A82 no-MIRO
 ar("C_A85", "P_535", "INFERIDA", "A/B run 28312968093 y verificacion S119 son de junio-julio 2026: regimen previo a #535; no re-verificado despues")
 ar("C_A81", "C_A82", "INFERIDA", f"{CL}:940 '73 de NdC = artefacto A69 (NO destapar)': la clasificacion de artefacto es la de A69/A82")
 ar("C_A94", "C_A81", "EXPLICITA", f"{CL}:1138-1139 'de las 4 noches que destaparia 3 son el artefacto de NdC que S113 ya dijo no destapar'")
-ar("C_D10", "P_PICO", "EXPLICITA", f"{DIV}:1207 'conserva siempre el pixel pico (= crater)'; caida en {DIV}:2189-2192")
+ar("C_D10", "P_PICO", "EXPLICITA", f"{DIV}:1207 'conserva siempre el pixel mas caliente (= crater)'; caida en {DIV}:2189-2192")
 ar("P_A66", "C_D10", "EXPLICITA", f"{DIV}:1226-1228 'adoptar nadir + MANTENER ctxpeak'; {CL}:746-750")
 ar("C_D5", "P_A66", "EXPLICITA", f"{MI}:100 'D5 magnitud (nadir S102/103 + ctxpeak D10 S100)'")
 ar("C_D5", "C_D10", "EXPLICITA", f"{MI}:100")

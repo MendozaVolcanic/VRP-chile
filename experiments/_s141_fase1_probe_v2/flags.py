@@ -4,7 +4,7 @@
 POR QUÉ (VERIFICADOR_V2_PRE_CORRIDA.md H10). Las imposibilidades por construcción del plan (§4) valen
 con el código de hoy: nada filtra la máscara entre el segundo pase (process_viirs.py:1287) y el cúmulo
 contextual (:1467), el segundo pase no está condicionado, y la ruta del Test 1 publica
-Test 1 ∩ dNTI contextual más el pico. Si un flag cambia, las imposibilidades dejan de valer y los
+Test 1 ∩ dNTI contextual más el máximo. Si un flag cambia, las imposibilidades dejan de valer y los
 rótulos mienten en silencio; por eso el runner se detiene antes de bajar un solo granule.
 Los nombres se leen del namespace de `pipeline.process_viirs` (A89).
 """

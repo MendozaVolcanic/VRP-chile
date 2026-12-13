@@ -202,7 +202,7 @@ def main():
             why = "O sin píxeles"
         else:
             pk = max(o["pixeles"], key=lambda p: p[4])
-            why = f"O con píxeles, pico a {pk[3]} km > inner {inner[obj[i]['volcan']]}"
+            why = f"O con píxeles, máximo a {pk[3]} km > inner {inner[obj[i]['volcan']]}"
         sdet = alerta_o(s, inner[obj[i]["volcan"]])
         caja = None
         if s.get("npix"):
@@ -210,7 +210,7 @@ def main():
             caja = (pk[2], pk[3])
         mot[(obj[i]["volcan"], why.split(",")[0], "S detecta" if sdet else "S no", None if caja is None else caja[0])] += 1
     for k, v in sorted(mot.items(), key=lambda kv: -kv[1]):
-        pr(f"   {v:3d}  {k}  (último campo: valor de caja del píxel pico en S; 1 = anillo, 2 = cumbre)")
+        pr(f"   {v:3d}  {k}  (último campo: valor de caja del píxel más caliente en S; 1 = anillo, 2 = cumbre)")
     pcc_tup = [i for i in pos if obj[i]["volcan"] in ("PuyehueCordonCaulle", "Tupungatito")]
     pr(f"   PCC+Tupungatito en la población: {len(pcc_tup)}; detectadas por O: {sum(bool(O(i)) for i in pcc_tup)}")
     pr(f"   cenit de las no detectadas: <=25 {sum(Z[i] <= 25 for i in nd)}, 25-40 {sum(25 < Z[i] <= 40 for i in nd)},"

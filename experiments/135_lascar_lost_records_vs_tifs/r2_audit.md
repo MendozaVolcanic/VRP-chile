@@ -51,7 +51,7 @@ Ejemplo paradigmático (el caso F2.6.c bisección):
 | 2026-03-19 06:36 | VIIRS_NOAA21 | 388.0 | 1349 | **23.64 km** | **far** | (-23.38, **-67.96**) ← Salar de Atacama |
 
 La misma noche el cráter Lascar fue detectado bien (965 MW, 0.27 km). 48 minutos
-después S26 reportó otro pico 388 MW pero a 23.6 km al W — eso es **Salar de
+después S26 reportó otro máximo 388 MW pero a 23.6 km al W — eso es **Salar de
 Atacama**, no Lascar. S40 (`bt_path_hot=OFF`) eliminó esa detección
 correctamente.
 

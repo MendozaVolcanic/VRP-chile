@@ -12,13 +12,13 @@
 Para cada record con `primary_cluster` de **1 a 3 píxeles** se buscan, entre `anomaly_pixels` y
 `discarded_anomaly_pixels`, `n_pixels` píxeles cuyo promedio simple de lat y lon reproduzca el centroide
 persistido dentro de 2e-5 grados (el centroide se redondea a 5 decimales). Si existe, el cúmulo queda
-**identificado exacto** y de ahí salen el pico (`max`) y la suma. Si no existe, el record queda **no
+**identificado exacto** y de ahí salen el máximo (`max`) y la suma. Si no existe, el record queda **no
 reconstruible** y se informa aparte: no se le inventa una suma.
 
 El valor de entrada del modo ("pre") no siempre es la suma del cúmulo:
 - sin magnitud focal: pre = suma del cúmulo;
-- con `focal_magnitude` y `focal_degraded = true`: pre = el pico (el foco quedó en el píxel pico solo);
-- con `focal_magnitude` y `focal_degraded = false`: pre está entre el pico y la suma, y el record no dice cuál
+- con `focal_magnitude` y `focal_degraded = true`: pre = el máximo (el foco quedó en el píxel más caliente solo);
+- con `focal_magnitude` y `focal_degraded = false`: pre está entre el máximo y la suma, y el record no dice cuál
   (no guarda qué píxeles son contextuales). Se evalúa en los dos extremos y se informa si cambia la conclusión.
 
 Los cúmulos de más de 3 píxeles no los toca ninguna variante: conservan el `pc.vrp_mw` persistido.
@@ -36,11 +36,11 @@ identificación y los records que fallan, con sus marcas (`focal_magnitude`, `d9
 
 | id | regla para cúmulos de 1 a 3 píxeles |
 |---|---|
-| A | actual: pico si pre < 5 MW, si no pre |
+| A | actual: máximo si pre < 5 MW, si no pre |
 | B_off | el flag apagado: pre (en MODIS con magnitud focal NO es la suma) |
 | B_sum | suma de todos los píxeles del cúmulo, ignore el foco |
-| C | umbral 1 MW: pico si pre < 1 MW, si no pre |
-| D | umbral sobre el pico: pico si el pico < 1 MW, si no la suma del cúmulo |
+| C | umbral 1 MW: máximo si pre < 1 MW, si no pre |
+| D | umbral sobre el máximo: máximo si el máximo < 1 MW, si no la suma del cúmulo |
 
 D se declara porque el fenómeno sugiere que lo que distingue la erupción del reposo es que haya un píxel fuerte
 (el borde de un flujo o un cráter incandescente llena el píxel), no que la suma de vecinos marginales pase un

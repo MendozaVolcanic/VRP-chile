@@ -153,7 +153,7 @@ pasadas, con bootstrap por noche: VIIRS no tiene el corrimiento, y MODIS en el m
 [+0,91; +1,80]. El control de producción (−0,06 km [−0,11; −0,01] en 1.138 pasadas con alerta en los 11
 Tier A) es menos limpio. Ahí el Test 1 enmascara igual que en MODIS, así que vale sólo como indicio.
 
-**MIROVA** (`salidas/mirova_tif_resumen.txt`). El pico de MIROVA cae en las mismas celdas de su grilla con
+**MIROVA** (`salidas/mirova_tif_resumen.txt`). El máximo de MIROVA cae en las mismas celdas de su grilla con
 el volcán a cualquier lado de la traza:
 
 | satélite | dE mediano, lado del frame 0 | dE mediano, otro lado | diferencia MIROVA | diferencia con nuestra geolocalización |
@@ -161,7 +161,7 @@ el volcán a cualquier lado de la traza:
 | Aqua | +1,18 km (n = 15) | +2,16 km (n = 11) | −0,99 km | +3,00 km |
 | Terra | +0,19 km (n = 3) | +0,19 km (n = 4) | 0 | −2,44 km |
 
-MIROVA no muestra la firma del defecto. Terra tiene muy pocas pasadas, y que los picos de Aqua caigan 1 a
+MIROVA no muestra la firma del defecto. Terra tiene muy pocas pasadas, y que los máximos de Aqua caigan 1 a
 2 km al este del cráter con los dos lados por igual queda sin explicar.
 
 **Producción, 11 Tier A** (`salidas/consecuencias.txt`). El corrimiento que predice el modelo en los records
@@ -274,7 +274,7 @@ Además, el probe responde tres cosas que hoy están SIN VERIFICAR, sin que entr
 - **El tamaño exacto.** Entre 0,90 y 1,20 según el modelo, con un residuo que se aleja del sensor.
 - **La hora de los TIF de MIROVA.** Sale de `index.csv` del archivo, no del TIF.
 - **El sesgo de Aqua hacia el este en MIROVA**, de 1 a 2 km e igual en los dos lados, no está explicado.
-- **El pico de MIROVA** es un máximo local en un campo de radiancia, no su píxel de alerta.
+- **El máximo de MIROVA** es un máximo local en un campo de radiancia, no su píxel de alerta.
 
 ## Archivos
 
@@ -286,7 +286,7 @@ Además, el probe responde tres cosas que hoy están SIN VERIFICAR, sin que entr
 | `medir_corrimiento.py` | ajuste por pasada del píxel del cráter (producción o un brazo de A/B) |
 | `desplazamiento_por_familia.py` | correlación de mapas de densidad entre los dos lados de la traza |
 | `densidad_radial.py` | por qué el patrón de producción no sirve para medir |
-| `mirova_tif.py` | pico del cráter en los GeoTIFF MODIS de MIROVA |
+| `mirova_tif.py` | máximo del cráter en los GeoTIFF MODIS de MIROVA |
 | `consecuencias.py` | tamaño del corrimiento en producción, etiquetas, pérdidas de la caja |
 | `verificador/` | informe del verificador con contexto limpio y sus scripts `v1`, `v2` y `v5`, con salidas (rutas relativas) |
 | `salidas/` | salidas de lo anterior |

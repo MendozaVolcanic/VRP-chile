@@ -7,14 +7,14 @@ campo difuso). NO accionar (A55).**
 NO es un fix — el escudo anti-drift prohíbe gates nuevos (A55). Rastro
 metodológico para el paper.
 
-## 1. Qué son los picos (verificado sobre data/mirova_equivalent/PuyehueCordonCaulle.json)
+## 1. Qué son los máximos (verificado sobre data/mirova_equivalent/PuyehueCordonCaulle.json)
 
 Los "645 / 338 / 222 MW" del bloque S91 son `mirova_eq_vrp` (primary_cluster
 summit, lo que muestra el dashboard), NO el scene-wide `vrp_mw`.
 
 **CORRECCIÓN DE INTEGRIDAD (auditoría S91)**: una primera versión llamó "Record
-pico" al de 2026-01-31 (644.8 MW). Eso es el **top de los warm-scene con
-t_max≥273K** (lo que pide el bloque #2), NO el pico absoluto de PCC. Los números
+máximo" al de 2026-01-31 (644.8 MW). Eso es el **top de los warm-scene con
+t_max≥273K** (lo que pide el bloque #2), NO el máximo absoluto de PCC. Los números
 de abajo se reproducen con `audit_warmscene.py` (ver §6); NO transcribir a mano
 (en S91 hubo 2 transcripciones erróneas — correr el script es la fuente de verdad).
 
@@ -33,7 +33,7 @@ Snapshot `data/mirova_equivalent/PuyehueCordonCaulle.json` (n=1374 records;
 (El bloque S91 citaba "645/338/222": los TRES se reproducen — 644.8 / 337.7 /
 221.8. Mi primera "corrección" puso filas equivocadas; descartada.)
 
-**Picos ABSOLUTOS de PCC tienen t_max<273K** (caen en la categoría cirrus/A23
+**Máximos ABSOLUTOS de PCC tienen t_max<273K** (caen en la categoría cirrus/A23
 que maneja el frente display #259, NO son #2):
 
 | datetime_utc | mirova_eq_vrp | t_max | t_bg | dnti_ctx px | sensor |

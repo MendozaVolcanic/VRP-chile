@@ -61,12 +61,12 @@ pipeline.profile as p; ..."`), no leídos del YAML (A89).
 | 4 | píxeles y cúmulo contextual | `cluster_hotspots(hot_mask_2d, …, _vlat, _vlon, strategy=vent_anchored, inner)` | `process_viirs.py:1454-1459`; `anomaly_pixels` top-100 `:1416-1431` | `_vlat/_vlon = vent` (fallback catálogo) | `primary_cluster` → snapshot `ctx_cluster_anchor` `:1520-1521` |
 | 4' | `cluster_hotspots` | conectividad **8**, centroide **media aritmética** de lat/lon, `vent_anchored`: sólo cúmulos con `vrp_mw>0` son elegibles (S43), entre ellos gana el **más cercano al ancla** dentro del inner | `pipeline/clustering.py:96-104, 143-158` | `vent_lat/lon` | lista ordenada; `[0]` es el primario |
 | 5 | ¿gana el Test 1? | `resolve_test1_source_priority` | `process_viirs.py:1697-1703`; helper `test1_integrated.py:156`; **`ENABLE_TEST1_PRIORITY_WEAK_CLUSTER = True`** (cúmulo rival < 0,01 MW ⇒ gana el Test 1) | — | `_test1_wins` → `final_hotspot_source` interno `"test1"` |
-| 6 | **filtrado del Test 1** | `apply_contextual_test1_filter(test1_hot_filtered, dnti_ctx_hot, keep_peak_rc)` | `process_viirs.py:1775-1786`; pico = `argmax(bt)` sobre los píxeles Test 1 `:1782-1784`; helper `pipeline/test1_contextual_filter.py:57-62` | — | `(Test1 ∩ dNTI_ctx) ∪ {pico}`. **`ENABLE_TEST1_CONTEXTUAL_FILTER = True`, `ENABLE_TEST1_CONTEXTUAL_KEEP_PEAK = True`** (adoptados S100, #340 «ctxpeak») |
+| 6 | **filtrado del Test 1** | `apply_contextual_test1_filter(test1_hot_filtered, dnti_ctx_hot, keep_peak_rc)` | `process_viirs.py:1775-1786`; máximo = `argmax(bt)` sobre los píxeles Test 1 `:1782-1784`; helper `pipeline/test1_contextual_filter.py:57-62` | — | `(Test1 ∩ dNTI_ctx) ∪ {máximo}`. **`ENABLE_TEST1_CONTEXTUAL_FILTER = True`, `ENABLE_TEST1_CONTEXTUAL_KEEP_PEAK = True`** (adoptados S100, #340 «ctxpeak») |
 | 6b | fondo del recompute | `select_test1_effective_lbg` | `test1_integrated.py:147-153` | — | intermedio [1,5-3] km y global **sólo si `lbg_global_compatible`** (Láscar/NdC/Lastarria); Villarrica usa el **local** (mediana 1-3 km, la misma del paso 1) |
 | 7 | píxeles y cúmulo del Test 1 | `build_anomaly_pixels(t1_vrp_2d…)` sólo `vrp>0` (`pipeline/anomaly_pixels.py:31`); `cluster_hotspots(test1_hot_filtered, …, vent_lat, vent_lon, vent_anchored)` | `process_viirs.py:1889`, `:1897-1901` | `vent_lat/lon` | **pisa `primary_cluster`** `:1926-1932` (el snapshot contextual del paso 4 sobrevive aparte) |
 | 8 | single-pixel | `apply_single_pixel_mode` | `pipeline/single_pixel_mode.py:94`; `<5 MW` y `≤3 px` ⇒ `vrp = max(per_pixel)` | — | no toca posición |
 | 9 | posición honesta | `resolve_honest_anchor` | `pipeline/anchor.py:67-96`; caller `process_viirs.py:2002-2011`; `ENABLE_HONEST_ANCHOR = True`, modo `vent` | `ctx_cluster` si existe y no está far; si no y `test1_triggered` ⇒ **`(vent_lat, vent_lon, 0.0, "test1_roi")`** | `final_hotspot_*`, `distance_class` |
-| 10 | store | `append_record` | `pipeline/store.py:272`; filtro de píxeles por `dist_km` **del catálogo** `:215-270`; rescate F47 `:335-380` (no pisa posición si la fuente es honesta); guard A46 `:470-478`; `max_cluster_pixels` `:405-412`; F5' `f5_core_vrp_mw` (`pipeline/f5_core.py:234-277`, ancla en `pc.centroid`, pico = máx `vrp_mw`) | — | record persistido |
+| 10 | store | `append_record` | `pipeline/store.py:272`; filtro de píxeles por `dist_km` **del catálogo** `:215-270`; rescate F47 `:335-380` (no pisa posición si la fuente es honesta); guard A46 `:470-478`; `max_cluster_pixels` `:405-412`; F5' `f5_core_vrp_mw` (`pipeline/f5_core.py:234-277`, ancla en `pc.centroid`, máximo = máx `vrp_mw`) | — | record persistido |
 | 11 | dashboard | `frontend/index.html:1513-1518` (distancia mostrada = `final_hotspot_dist_km` si fuente honesta), `:2781-2790` (marker primario en `final_hotspot` para `test1_roi`), `:1160-1185` (`mirovaEqVrpCore` → `f5CoreMagnitude` para V375) | — | **punto rojo en el cráter, «0,0 km», magnitud del píxel del borde** |
 
 **Patrón «un arreglo que cubre un camino de dos»**: el `ctx_cluster` y el cúmulo del Test 1 usan la
@@ -98,20 +98,20 @@ frontend `index.html:2485-2489` puede mostrar `hotspot_dist_km` (catálogo) cuan
 ## 3. Hallazgos (peor primero)
 
 ### H1 · `keep_peak` publica como «summit a 0,0 km» un píxel del borde del ROI más frío que el fondo
-- **ARCHIVO:LÍNEA**: `pipeline/process_viirs.py:1775-1786` (filtro contextual + pico), `:1782-1784`
+- **ARCHIVO:LÍNEA**: `pipeline/process_viirs.py:1775-1786` (filtro contextual + máximo), `:1782-1784`
   (`argmax(bt)`), `pipeline/test1_contextual_filter.py:57-62`; `pipeline/anchor.py:89`
   (`test1_roi → (vent, 0.0)`); `pipeline/test1_integrated.py:376,412,420` (ROI 3 km, mediana, exceso).
   Flags efectivos `ENABLE_TEST1_CONTEXTUAL_FILTER=True`, `ENABLE_TEST1_CONTEXTUAL_KEEP_PEAK=True`
   (adopción S100, commit `5da0afdef`, «fix magnitud 19× Tupungatito»; `docs/MIROVA_DIVERGENCES.md:1201-1214`
-  D10 justifica el pico como «= cráter»).
+  D10 justifica el máximo como «= cráter»).
 - **QUÉ PASA**. Física: en un cono nevado la temperatura MIR nocturna sigue la altitud; el píxel más
   caliente de un disco de 3 km centrado en la cumbre es el borde del disco, no el cráter (A69). Código:
   el Test 1 integra el exceso sobre la **mediana** del anillo 1-3 km, así que por construcción marca
   ~la mitad del disco (mediana 67 píxeles); el filtro contextual lo intersecta con `dNTI_ctx`, que en
   estas noches está vacío (`n_dnti=0` en 174/245 Villarrica), y `keep_peak` conserva **sólo `argmax(BT)`**.
   Ese único píxel es el cúmulo, su `ΔL` la magnitud, y el ancla honesta lo rotula `test1_roi` en el
-  **vent a 0,0 km**. La suposición del docstring D10 «pico = cráter» es falsa en los nevados de señal
-  débil: el pico está a 2,5-3,0 km y **su BT es menor que `t_bg_k`** en 172/245 (Villarrica),
+  **vent a 0,0 km**. La suposición del docstring D10 «máximo = cráter» es falsa en los nevados de señal
+  débil: el máximo está a 2,5-3,0 km y **su BT es menor que `t_bg_k`** en 172/245 (Villarrica),
   169/202 (Tupungatito), 163/223 (Llaima), 171/266 (Copahue), 152/191 (PP).
 - **NÚMEROS** (publicados = `f5_core_vrp_mw`>0, summit, V375, desde 2026-06-01; `anillo_por_source.json`):
 
@@ -148,7 +148,7 @@ frontend `index.html:2485-2489` puede mostrar `hotspot_dist_km` (catálogo) cuan
 - **GRAVEDAD**: **4**. No tuerce una alerta alta; fabrica un nivel base falso «Muy Bajo» en el cráter
   de 6 volcanes nevados, 12 veces al día, y desplaza la magnitud comparada contra MIROVA a otro objeto.
 - **TENSIÓN con A84/A83, no fix**: el mismo mecanismo devuelve pasadas que MIROVA sí publica en
-  Lastarria (60 %), Tupungatito (34 %), Isluga (30 %) — ahí el «pico» puede ser Lazufre o el cráter
+  Lastarria (60 %), Tupungatito (34 %), Isluga (30 %) — ahí el «máximo» puede ser Lazufre o el cráter
   fumarólico real. Cualquier cambio a `keep_peak` es régimen-dependiente (A83) y debe medirse con FN
   sobre cat-b real, no sólo FP. No se propone acá.
 
@@ -177,12 +177,12 @@ frontend `index.html:2485-2489` puede mostrar `hotspot_dist_km` (catálogo) cuan
   nevados. Es drift respecto del paper (el second pass presupone activos) y ninguna regla lo protege hoy:
   la ficha de `second_pass_intra_radio.py:97` documenta otro drift, no este.
 
-### H3 · Un record, dos objetos: la posición viene del cúmulo contextual y la magnitud del píxel-pico del Test 1
+### H3 · Un record, dos objetos: la posición viene del cúmulo contextual y la magnitud del píxel más caliente del Test 1
 - **ARCHIVO:LÍNEA**: `process_viirs.py:1520-1521` (snapshot `ctx_cluster_anchor`), `:1699-1703`
   (`_test1_wins` con `ENABLE_TEST1_PRIORITY_WEAK_CLUSTER=True`, ε=0,01 MW), `:1926-1932` (el cúmulo Test 1
   **pisa** `primary_cluster`), `anchor.py:82-84` (posición = snapshot contextual).
 - **QUÉ PASA**. Cuando Tests 2∧3 dan un cúmulo débil (<0,01 MW) y el Test 1 dispara, el record queda
-  `source=ctx_cluster` (posición del contextual) pero `primary_cluster`/`f5_core_vrp_mw` son el píxel-pico
+  `source=ctx_cluster` (posición del contextual) pero `primary_cluster`/`f5_core_vrp_mw` son el píxel más caliente
   del Test 1 (H1), a otra distancia. `pc.centroid ≠ final_hotspot` en **19/44** Villarrica, **23/52**
   Llaima, **14/22** Tupungatito, 18/152 Láscar (>50 m). Mediana Villarrica: `d_pc` 2,48 vs `d_final` 3,23 km.
   Misma familia que A46/A81 (asimetría de schema hotspot↔cluster).
@@ -226,7 +226,7 @@ Pregunta 2 del instrumento: ¿`anomaly_pixels` está completo o truncado?
 | records sin `anomaly_pixels` | 0 | **79** | SIN DATO, excluidos de toda mediana; son `test1_roi` con `ΔL≤0` en todos los píxeles (magnitud 0, no publicados) |
 | records con lista al tope de 100 | 0 | 0 | no hay truncamiento en la ventana |
 | `len(ap) == n_anomalous_pixels` | 48 | 186 | el resto son `test1_roi`: `n_anomalous_pixels` cuenta `hot_mask_2d` (contextual) y `anomaly_pixels` viene de `t1_vrp_2d` — **dos máscaras distintas, no truncamiento** |
-| `len(ap) < n_test1_pixels` en `test1_roi` | 245/245 | 138/138 | `build_anomaly_pixels` sólo guarda `vrp>0` (`anomaly_pixels.py:31`) y el filtro del paso 6 ya redujo la máscara: **el footprint del Test 1 (67 px) NO se persiste**; sólo el pico |
+| `len(ap) < n_test1_pixels` en `test1_roi` | 245/245 | 138/138 | `build_anomaly_pixels` sólo guarda `vrp>0` (`anomaly_pixels.py:31`) y el filtro del paso 6 ya redujo la máscara: **el footprint del Test 1 (67 px) NO se persiste**; sólo el máximo |
 | centroide geométrico de mi grupo 8-vec reproduce `pc.centroid` (≤10 m) | 288/289 | 197/211 | confirma `clustering.py:102-103`; los fallos son mi reconstrucción por distancia (0,56 km) en píxeles off-nadir, no el pipeline |
 | centroide **ponderado** reproduce `pc` (multi-píxel) | 0/3 | 1/59 | `pc` NO es ponderado |
 
@@ -237,10 +237,10 @@ instrumento distingue.
 
 ## 5. Tabla etapa × pasada (6 pasadas; `tabla_6_pasadas.json`)
 
-d en km al vent. «pico» = píxel de mayor `vrp_mw` del grupo; «geo» = media lat/lon; «pond» = ponderado
+d en km al vent. «máximo» = píxel de mayor `vrp_mw` del grupo; «geo» = media lat/lon; «pond» = ponderado
 por `vrp_mw`; «pc» = `primary_cluster.centroid`; «final» = `final_hotspot`.
 
-| volcán · pasada UTC · sensor | source | n_test1 | n_ap | n_fp | n_sp | pico | geo | pond | pc | final | BT pico / t_bg | f5 MW |
+| volcán · pasada UTC · sensor | source | n_test1 | n_ap | n_fp | n_sp | máximo | geo | pond | pc | final | BT máxima / t_bg | f5 MW |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Villarrica 2026-08-31 05:06 NOAA21 | test1_roi | 49 | 2 | 0 | 0 | 2,58 | 2,58 | 2,58 | 2,76 | **0,00** | 267,5 / 262,3 | 0,165 |
 | Villarrica 2026-08-14 04:42 NOAA20 | test1_roi | 36 | 1 | 0 | 0 | 2,86 | 2,86 | 2,86 | 2,86 | **0,00** | 266,3 / 262,8 | 0,142 |
@@ -249,7 +249,7 @@ por `vrp_mw`; «pc» = `primary_cluster.centroid`; «final» = `final_hotspot`.
 | Láscar 2026-07-09 05:48 NOAA20 | ctx_cluster | 93 | 4 | 3 | 1 | 0,13 | 0,06 | 0,07 | 0,06 | 0,06 | 279,8 / 264,1 | 0,359 |
 | Láscar 2026-07-10 05:30 NOAA20 | ctx_cluster | 83 | 3 | 2 | 1 | 0,26 | 0,14 | 0,06 | 0,14 | 0,14 | 273,5 / 264,0 | 0,249 |
 
-En Láscar el pico está 8-23 K sobre el fondo y todo cae en <0,3 km. En Villarrica el «pico» está
+En Láscar el máximo está 8-23 K sobre el fondo y todo cae en <0,3 km. En Villarrica el «máximo» está
 1-5 K sobre el fondo o **debajo** de él, a 2,6-2,9 km, y el record se publica a 0,0 km. Nota: en la
 pasada 08-31 los 2 píxeles distan 0,6 km entre sí y el pipeline los agrupó (`pc_n=2`): la grilla
 regrillada de 375 m (`_regrid_viirs_granule`, `process_viirs.py:706`) es regular, así que mi umbral de
@@ -263,7 +263,7 @@ regrillada de 375 m (`_regrid_viirs_granule`, `process_viirs.py:706`) es regular
 - Láscar (n=290): `<1 km` n=182 → 74 % con primer pase; `2-3 km` n=101 → 17 %, 93 % `test1_roi`.
 - Rumbos y `pc≠final` (one-liner en la sesión, reproducible con `anillo_por_source.py` + este comando):
   ```
-  cd "…/VRP Chile" && python -c "<bloque 'Rumbo de los picos test1_roi' — ver F3_HALLAZGOS.md §3 H1/H3>"
+  cd "…/VRP Chile" && python -c "<bloque 'Rumbo de los máximos test1_roi' — ver F3_HALLAZGOS.md §3 H1/H3>"
   ```
   (los dos one-liners están transcritos en `resultados.json → comandos_auxiliares`).
 
@@ -271,7 +271,7 @@ regrillada de 375 m (`_regrid_viirs_granule`, `process_viirs.py:706`) es regular
 
 Los píxeles del Test 1 **anteriores** al filtro (los 67) no se persisten. Sin ellos no se puede medir
 (i) si el cráter está dentro de `mask_contributing` (y con qué exceso) antes de que `keep_peak` lo
-descarte, (ii) cuánto habría dado `(Test1 ∩ dNTI_ctx)` sin el pico, ni (iii) el perfil BT-vs-distancia
+descarte, (ii) cuánto habría dado `(Test1 ∩ dNTI_ctx)` sin el máximo, ni (iii) el perfil BT-vs-distancia
 que separa «borde del disco = cota baja» de «valle tibio de un lado». Eso es lo que el probe A75 debe
 capturar (`probe_etapas_ci.md`). Nada de eso cambia la afirmación central; la cuantifica.
 

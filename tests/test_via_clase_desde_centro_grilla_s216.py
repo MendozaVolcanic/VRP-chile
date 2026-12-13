@@ -60,8 +60,8 @@ def _celda_foco(g, pos_vent, d_vent_km=4.0):
 
 
 def _escena(g, foco):
-    """Foco de dos píxeles (el pico y un vecino al este, más tibio): el centroide y el pico no coinciden, así que una
-    prueba que confunda la distancia del centroide con la del pico cae."""
+    """Foco de dos píxeles (el máximo y un vecino al este, más tibio): el centroide y el máximo no coinciden, así que una
+    prueba que confunda la distancia del centroide con la del máximo cae."""
     rng = np.random.default_rng(216)
     n = g["n"]
     T15 = 265.0 + rng.normal(0, 0.3, (n, n))
@@ -146,8 +146,8 @@ def test_con_pos_clase_lo_que_el_tablero_rotula_del_crater_sigue_desde_el_vent()
     rec, (_, d_vent) = _record(True)
     g = MV.grilla_del_volcan(VOLCAN)
     assert abs(rec["final_hotspot_dist_km"] - d_vent) < 0.002
-    pico = max(rec["anomaly_pixels"], key=lambda p: p["bt_k"])
-    assert abs(rec["hotspot_dist_km"] - _dist_px(g, pico["fila"], pico["col"])[1]) < 0.002
+    maximo = max(rec["anomaly_pixels"], key=lambda p: p["bt_k"])
+    assert abs(rec["hotspot_dist_km"] - _dist_px(g, maximo["fila"], maximo["col"])[1]) < 0.002
     for p in rec["anomaly_pixels"]:
         dc, dv = _dist_px(g, p["fila"], p["col"])
         assert abs(p["dist_km"] - dv) < 0.01
@@ -155,7 +155,7 @@ def test_con_pos_clase_lo_que_el_tablero_rotula_del_crater_sigue_desde_el_vent()
 
 
 def test_encendido_y_apagado_difieren_solo_en_los_campos_declarados():
-    """Detección, potencia, posición radiante, pico y píxeles: idénticos. Sólo cambian la clase, su distancia y las
+    """Detección, potencia, posición radiante, máximo y píxeles: idénticos. Sólo cambian la clase, su distancia y las
     marcas de origen."""
     a, _ = _record(False)
     b, _ = _record(True)

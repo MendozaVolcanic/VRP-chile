@@ -34,10 +34,10 @@ La afirmación tiene cinco piezas, y cada una puede caer por separado:
   correspondencia color a valor y píxel a grilla puede no ser lineal.
 - El nulo con "otro volcán" puede ser demasiado fácil: un volcán distinto tiene otra textura, así que
   da correlación baja por construcción. El nulo que importa es el mismo volcán con desplazamientos
-  (¿cuán ancho es el pico de correlación? ¿hay picos secundarios a 5 a 10 km?), o el mismo volcán en
+  (¿cuán ancho es el máximo de correlación? ¿hay máximos secundarios a 5 a 10 km?), o el mismo volcán en
   otra fecha sin anomalía.
 - Comprobar: re-correr el script; medir la correlación en función del desplazamiento (anchura del
-  pico, segundo máximo); medir dónde caería la anomalía con el segundo mejor encaje.
+  máximo, segundo máximo); medir dónde caería la anomalía con el segundo mejor encaje.
 
 ## C3. La protegida es sólo OCR de Suomi NPP antes del 2026-10-09 (A119)
 - Si la alerta existe sólo en el canal OCR, su VRP de 1,86 MW y su distancia pueden venir de la imagen
@@ -80,7 +80,7 @@ La afirmación tiene cinco piezas, y cada una puede caer por separado:
 ## C6. "Está en el cráter" en la miniatura, pero a qué escala
 - Si la miniatura tiene píxeles de 375 m o más gruesos y está reescalada, "en el cráter" puede tener
   una incertidumbre de varios km. Hay que decir cuál es la incertidumbre de la posición (anchura del
-  pico de correlación más tamaño del píxel de la miniatura) antes de comparar con 9,42 km.
+  máximo de correlación más tamaño del píxel de la miniatura) antes de comparar con 9,42 km.
 - Además, si MIROVA y nosotros vemos el mismo píxel caliente, la distancia de MIROVA (CONS u OCR)
   debería ser compatible; si la tabla dice 9 km, la miniatura no la contradice, la mide mal.
 

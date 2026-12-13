@@ -328,11 +328,11 @@ def test_de_punta_a_punta_la_sombra_escribe_solo_en_su_carpeta_y_produccion_qued
     assert r["regimen"]["perfil"] == PERFIL                                     # marca de régimen del almacén
     # los tres brazos de posición de V375-E §8.8, desde el record tal como lo guardó el almacén
     radiante = r["primary_cluster"]["centroid_dist_km"]
-    pico = r["hotspot_dist_km"]
+    maximo = r["hotspot_dist_km"]
     cercano = min(p["dist_km"] for p in r["anomaly_pixels"])
     assert len(r["anomaly_pixels"]) == esperado["npix"]
-    # el pico es un píxel alertado, así que el cercano no puede quedar más lejos (el centroide sí puede quedar más cerca)
-    assert all(isinstance(x, float) for x in (radiante, pico, cercano)) and cercano <= pico + 0.01
+    # el máximo es un píxel alertado, así que el cercano no puede quedar más lejos (el centroide sí puede quedar más cerca)
+    assert all(isinstance(x, float) for x in (radiante, maximo, cercano)) and cercano <= maximo + 0.01
     assert r["distance_class"] in ("summit", "far")
 
 

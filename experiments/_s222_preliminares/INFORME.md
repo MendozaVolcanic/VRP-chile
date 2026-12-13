@@ -61,11 +61,11 @@ capa de incendios en el proyecto (FIRMS pide clave) y no se pudo aplicar.
 - **Controles** (Tier A, con MIROVA): Láscar (cráter activo), Villarrica (lago de lava), Lastarria (campo fumarólico) y
   Llaima (sin fuente térmica persistente en el periodo), extraídos de `data/mirova_equivalent/`.
 - **Criterios** (cabeceras de `s02_metricas.py` a `s05_aisladas.py`): posición del píxel más caliente; fuente fija (3
-  noches o más con el pico a 1 km) contra un nulo Monte Carlo de posiciones al azar (caja sensible de ±2,625 km, el más
+  noches o más con el máximo a 1 km) contra un nulo Monte Carlo de posiciones al azar (caja sensible de ±2,625 km, el más
   estricto, y disco de 5 km); réplica en otra pasada válida de la misma noche (A109) y en la otra banda del mismo paso;
-  fracción de agua JRC de la celda del pico (porte de `frontend/agua.js`); vecino; firmas S190 (borde de barrido,
+  fracción de agua JRC de la celda del máximo (porte de `frontend/agua.js`); vecino; firmas S190 (borde de barrido,
   escena incompleta, nieve); dependencia de la detección con el cenit; evidencia externa.
-- **Reglas de clase** (`s04_clasificar.py`, v2): c-agua si la celda del pico es 50 % o más agua, o si pertenece a una
+- **Reglas de clase** (`s04_clasificar.py`, v2): c-agua si la celda del máximo es 50 % o más agua, o si pertenece a una
   fuente fija cuya fracción de agua mediana es 0,5 o más; **a** si pertenece a una fuente fija cuyas noches superan el
   percentil 99 del nulo de su volcán y su centro cae a 1,5 km o menos de un rasgo térmico documentado con posición;
   d-fija si la fuente es significativa sin rasgo documentado; d-aislada todo lo demás.
@@ -130,7 +130,7 @@ más con un solo píxel), contra 0 % de las a.
 
 (`salidas\s05_salida.txt`, tabla «FORMA Y FIRMAS POR CLASE»)
 
-| Clase | n | VRP mediana (MW) | máx. (MW) | 1 píxel | ΔT pico mediana (K) | 1 MW o más |
+| Clase | n | VRP mediana (MW) | máx. (MW) | 1 píxel | ΔT máximo mediana (K) | 1 MW o más |
 |---|---|---|---|---|---|---|
 | a | 167 | 0,034 | 0,085 | 99 % | 2,8 | 0 % |
 | c-agua | 72 | 0,192 | 2,300 | 68 % | 4,4 | 11 % |
@@ -148,11 +148,11 @@ pasadas válidas de esa noche.
 
 ### 4.5 Artefactos conocidos
 
-- **Agua**: 57 publicadas con la celda del pico 50 % o más agua (Laguna del Maule 36, Carrán 21) y 15 más que pertenecen
+- **Agua**: 57 publicadas con la celda del máximo 50 % o más agua (Laguna del Maule 36, Carrán 21) y 15 más que pertenecen
   a una fuente fija sobre agua aunque su celda tenga menos agua (13 en Carrán, cuya fuente tiene agua mediana 0,80, y 2 en
   Laguna del Maule; `salidas\clasificacion_volcan.csv` contra `salidas\resumen_volcan.csv`). Coincide con S193 (`experiments/_s193_lagos/INFORME.md`): la
   coordenada de Laguna del Maule cae dentro del lago.
-- **Vecino**: ninguna publicada tiene el pico más cerca de otro volcán que del propio salvo 1 en Cerro Azul-Quizapú y 1
+- **Vecino**: ninguna publicada tiene el máximo más cerca de otro volcán que del propio salvo 1 en Cerro Azul-Quizapú y 1
   en Descabezado Grande (8,2 km entre sí; `salidas\resumen_volcan.csv`).
 - **Escena incompleta**: 7,7 % de las d-aisladas. **Nieve o gradiente** (firma S190): 16 % de las d-aisladas, 0 % de las a.
 - **Salares, faenas mineras, campos geotermales no volcánicos**: sin capa en el proyecto; no se aplicó. Ninguna fuente

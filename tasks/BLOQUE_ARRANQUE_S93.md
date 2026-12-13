@@ -40,9 +40,9 @@ cat tasks/BLOQUE_ARRANQUE_S93.md
   portado, #272). Verificado en preview. [[reference_s90_display_cirrus_suppression]].
 
 ### Auditoría PCC
-- El pico 337 MW que se vio en el dashboard es **warm-scene difuso real-pero-
+- El máximo 337 MW que se vio en el dashboard es **warm-scene difuso real-pero-
   sobreestimado** (860 px tibios sumados vs foco MIROVA 0.3 MW), NO cirrus (el
-  filtro cirrus sí oculta los 5 picos t_max<273). Deploy verificado OK.
+  filtro cirrus sí oculta los 5 máximos t_max<273). Deploy verificado OK.
 
 ## §2 — PENDIENTES S93 (en orden de valor)
 

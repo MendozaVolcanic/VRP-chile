@@ -111,8 +111,8 @@ for v, r, p in KP:
     porvol[v]["px"] += len(px); porvol[v]["px_fuera"] += len(fuera)
     if len(fuera) == len(px):
         tot["rec_todo_fuera"] += 1; porvol[v]["rec_todo_fuera"] += 1
-    pico = max(px, key=lambda x: x[1])
-    if pico[0] > 2.625:
+    maximo = max(px, key=lambda x: x[1])
+    if maximo[0] > 2.625:
         tot["rec_pico_fuera"] += 1; porvol[v]["rec_pico_fuera"] += 1
     tot["mw"] += sum(x[1] for x in px); tot["mw_fuera"] += sum(x[1] for x in fuera)
 print(f" publicados K con píxeles en el inner: {tot['n']} (SIN DATO {tot['sin_dato']})")
@@ -125,7 +125,7 @@ for v in VOLS:
     mlat, mlon = cf.get("mirova_center_lat", cf["lat"]), cf.get("mirova_center_lon", cf["lon"])
     dxv, dyv = dxdy_km(cf.get("vent_lat", mlat), cf.get("vent_lon", mlon), mlat, mlon)
     print(f"   {v:20s} inner {cf['inner_radius_km']:>2} km  cráter a {math.hypot(dxv,dyv):4.2f} km del centro de grilla | "
-          f"rec {c['n']:4d}  px {c['px']:5d}  px fuera {c['px_fuera']:5d}  rec todo fuera {c['rec_todo_fuera']:4d}  pico fuera {c['rec_pico_fuera']:4d}")
+          f"rec {c['n']:4d}  px {c['px']:5d}  px fuera {c['px_fuera']:5d}  rec todo fuera {c['rec_todo_fuera']:4d}  máximo fuera {c['rec_pico_fuera']:4d}")
 
 # ----------------------------------------------------------------------------------------------------------
 print("\n== 3. Fondo escalar del anillo y recorte a cero (MIROVA: fondo interpolado local, sin recorte) ==")

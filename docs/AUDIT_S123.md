@@ -34,7 +34,7 @@ dos caras); **D11 cara far→summit** (S114, irreducible A82); **gates intra-rad
 
 **Abierto con próximo paso**: **D12** (FN MODIS). El Paso 0 de C2 peak-of-kernel se
 ejecutó (S122, read-only, con refutación adversarial) y el veredicto es **no viable**: el
-pico del blob path-D solapa con el de los nevados (Láscar [2.23, 4.52] MW vs nevados
+máximo del blob path-D solapa con el de los nevados (Láscar [2.23, 4.52] MW vs nevados
 [1.42, 4.26]). Costo del FN: 71 noches, mediana 1.06 MW, con **98% de cobertura por
 VIIRS375** (A77: a 1 km MODIS es el instrumento equivocado para focos sub-píxel).
 `AUDIT_S122.md:143` deja el cierre formal **pendiente de Nicolás**.

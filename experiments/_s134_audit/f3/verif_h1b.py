@@ -26,7 +26,7 @@ for r in tr: ks|=set(r.keys())
 print([k for k in sorted(ks) if 'dist' in k or 't_bg' in k or 't_max' in k or 'bt' in k.lower()])
 ap=tr[0].get("anomaly_pixels")
 if ap: print("\nanomaly_pixels[0] keys:",sorted(ap[0].keys()))
-print("\n--- H1(d): BT del pico vs fondo ---")
+print("\n--- H1(d): BT del maximo vs fondo ---")
 tb=[];tm=[];cmp_lt=0;n=0
 for r in tr:
     a=r.get("diag_t_max_k") or r.get("t_max_i04") or r.get("diag_t_max_i04")

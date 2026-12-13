@@ -95,7 +95,7 @@ legibles y está listado ahí).
 sensores sobre los 11 Tier A una vez al día: unos 150 minutos-job por día. Un laboratorio sobre la vía con un umbral
 distinto en la zona A cuesta lo mismo, porque procesa los mismos gránulos. Es un 3 % del total.
 
-**Pico de jobs simultáneos en la semana: 20** (mismo archivo). 20 es el tope de jobs a la vez que GitHub documenta para
+**Máximo de jobs simultáneos en la semana: 20** (mismo archivo). 20 es el tope de jobs a la vez que GitHub documenta para
 cuentas Free; no verifiqué el plan de la cuenta, pero el dato dice que la semana ya tocó ese techo.
 
 **Qué significa el costo en este repo.** El repo es público (`gh api repos/MendozaVolcanic/VRP-chile --jq .visibility`),

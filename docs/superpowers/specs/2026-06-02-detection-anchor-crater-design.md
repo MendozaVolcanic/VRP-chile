@@ -86,7 +86,7 @@ Tupun/PCC/PP, el ancla se mueve al cráter.
 - Test de regresión verde; guard contra revert por consolidación.
 
 ## Pendiente para DESPUÉS (no en este fix)
-- El 44% que S65 no curó: selección de cluster por VRP sumado vs pico NTI (estilo MIROVA).
+- El 44% que S65 no curó: selección de cluster por VRP sumado vs máximo NTI (estilo MIROVA).
   Medir cuánto cura B primero; si queda gap, su propio brainstorm/fix.
 - Decisión de fondo C (sacar vent_anchored, replicar dual-ROI fiel) — objetivo mayor.
 - Gates intra-radio redundantes (A55) — revisar/remover por separado.

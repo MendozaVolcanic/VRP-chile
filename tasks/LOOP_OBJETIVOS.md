@@ -769,7 +769,7 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
   archivos de más de 50 MB escritos en los últimos 90 min en `C:\Users\nmend`, `C:\vrp-trabajo`, `C:\ProgramData` y
   `C:\Windows\Temp`: sólo un log de 71 MB (`Empresas\Autoscan\...\programador.log`) y la caché de miniaturas; ningún
   worktree nuevo (24); temporales de `AppData\Local\Temp` de pocos MB. El archivo de paginación está asignado en 26,6 GB
-  (uso actual 4,1, pico 4,6) con 5,2 GB de RAM libre de 31,6: **SOSPECHA** (no medida) que Windows lo agrandó por la
+  (uso actual 4,1, máximo 4,6) con 5,2 GB de RAM libre de 31,6: **SOSPECHA** (no medida) que Windows lo agrandó por la
   carga de memoria de varias sesiones a la vez; no se toca (es configuración del sistema). Las tandas de MOD-D corren en
   GitHub, no en el disco local.
 - Regla vigente: bajo 3 GB en C: o D: se para. `loop-viirs750-2` detiene su medidor si C: baja de 3 GB.
@@ -4492,7 +4492,7 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
 ### 2026-10-16 ~10:00 UTC (vuelta 91): verificador de la 1.20: PARCIAL; riesgo VIVO de saturación de I04 en Chillán
 - `experiments/_s151_techos_120/verificador/VERIFICADOR.md`. (1) Código: la cadena NaN-M15 → sin NTI ni caminos B y D
   es correcta, pero el Test 1 NO rescata en general (`process_viirs_mod.py:1196-1215`: sólo si es la única fuente o si
-  el pico contextual queda fuera del inner); con halo cerca del cráter, el píxel saturado queda como agujero también
+  el máximo contextual queda fuera del inner); con halo cerca del cráter, el píxel saturado queda como agujero también
   dentro de 3 km. (2) La cota física se sostiene (I05 de la gemela V375: máx 319,51 K), aunque con emisividad 0,7 a 0,9
   baja a 16 a 30 MW; el «M15 implícito» es una cota inferior. (3) **I04: el techo efectivo es ~354 K, no 359 K** (los
   máximos se amontonan en 353,3 a 354,2 K; el cálculo en centro de banda sobrestima 6 a 7 K), y **Suomi NPP ya dio
@@ -4790,7 +4790,7 @@ vuelta 85. Texto original:
   | estudio (scipy) | 98,5 % | 726, 0,08 / 0,64 km | 97,6 % | 40 de 1.353 |
   | port (orden estable) | 98,5 % | 722, 0,09 / 0,64 | 98,1 % | 40 |
   | port, centro de la meseta | 98,6 % | 726, 0,07 / 0,64 | 97,9 % (ancho mediano 0,41 km contra 0,54) | 41 |
-  El desempate de picos cambia marcadores sueltos pero no el control. Elegido el centro de la meseta por razón
+  El desempate de máximos cambia marcadores sueltos pero no el control. Elegido el centro de la meseta por razón
   física (el marcador está centrado en la distancia), no por la cifra. Tarea 1 HECHA (`cb72ac51`, local; suite de
   Mirova-v1 88 verde). El push por git a Mirova-v1 se corta en `send-pack`: al abrir el PR, subir por la API.
 - Próxima vuelta: tarea 2 del plan (calado del eje de tiempo sólo con la tabla).
@@ -4803,7 +4803,7 @@ vuelta 85. Texto original:
   `feat/distancia-aprox`, commit local `2a3e7121` (WIP, sin PR). scipy no está en `requirements.txt` de Mirova-v1,
   así que la correlación pasa a OpenCV (`cv2.filter2D` con ancla `((w-1)//2, (h-1)//2)`; la de por defecto corre un
   píxel en plantillas de lado par, lo atrapó el test de equivalencia). Tres tests en verde.
-- **Hallazgo:** el número de marcadores que lee el estudio depende del desempate de picos. El puntaje de un cuadrado
+- **Hallazgo:** el número de marcadores que lee el estudio depende del desempate de máximos. El puntaje de un cuadrado
   empata en filas vecinas y el ruido de punto flotante (1e-16) decide. El lector del estudio es estable consigo mismo
   (0 de 449 imágenes cambian), pero el port sin redondear cambia el número de marcadores en 118 de 449, y redondeado
   con orden estable en 42 de 449. **Las cifras del control (4,5 % de error, 98,5 % dibujadas) valen para el lector
@@ -5070,8 +5070,8 @@ vuelta 85. Texto original:
 
 ### 2026-10-14 (vuelta 41): estudio TIF de la 1.4 mergeado (#809 v3, `e1074caa`)
 - v3 con los arreglos del segundo verificador: dual ROI REFUTADO como mecanismo (ya encendido en los dos pases;
-  en 7 de 15 alertas el primer pase alertó el píxel lejano); no es factor único (logística n 53: pico lejano más
-  pico cráter AIC 30,7 contra 40,9 del lejano solo, p 0,0005), frontera blanda (z 18 a 26: 5 cerca, 10 lejos);
+  en 7 de 15 alertas el primer pase alertó el píxel lejano); no es factor único (logística n 53: máximo lejano más
+  máximo cráter AIC 30,7 contra 40,9 del lejano solo, p 0,0005), frontera blanda (z 18 a 26: 5 cerca, 10 lejos);
   tabla simétrica con prueba continua p 9e-5 y permutación por volcán p 0,0001. Sigue firme: el VRP de MIROVA
   calza con el cráter solo (+0,12 contra +0,55). Suite 1710 passed; CI verde; mergeado.
 - La 1.4 sigue `[~]`: el diseño del brazo A2 (anomalía mayor) espera el resultado de F/K, porque la SOSPECHA nueva

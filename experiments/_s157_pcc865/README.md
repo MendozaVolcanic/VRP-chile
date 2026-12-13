@@ -7,7 +7,7 @@ investigar.
 
 Esa madrugada MIROVA vio en Puyehue-Cordón Caulle una anomalía de 1,19 MW (alerta protegida; clase «Bajo» en su
 tabla, «Thermal anomaly: LOW» en la cabecera de la imagen) a 7,83 km del centro de su grilla. En el píxel de 750 m es
-una señal tenue: el NTI máximo de la escena es −0,906, cerca del piso, y el pico de la anomalía está a 277,7 K contra
+una señal tenue: el NTI máximo de la escena es −0,906, cerca del piso, y el máximo de la anomalía está a 277,7 K contra
 271,85 K del fondo (el píxel más tibio del ROI, 281,53 K, está a 13,38 km y no es la anomalía). Lo que la delata no es
 la temperatura sino el contraste con los vecinos: dos píxeles contiguos de la misma columna brillan un poco más en el
 infrarrojo medio que lo que su infrarrojo térmico predice.
@@ -39,7 +39,7 @@ pase, iguales en los cuatro brazos: dNTI 0,0028313, dETI 0,00083119):
 
 | píxel (fila, col) | BT (K) | dNTI | umbral K (max) | falta | dETI | umbral K | compuerta BT 274,85 |
 |---|---|---|---|---|---|---|---|
-| 2736, 1989 (pico, 0,22 km del ancla) | 277,70 | 0,01332 (4,70 sigma) | 0,01415 (5 sigma) | 0,00083 (5,9 %) | 0,00537 | 0,00416 pasa | pasa |
+| 2736, 1989 (máximo, 0,22 km del ancla) | 277,70 | 0,01332 (4,70 sigma) | 0,01415 (5 sigma) | 0,00083 (5,9 %) | 0,00537 | 0,00416 pasa | pasa |
 | 2735, 1989 (contiguo) | 276,20 | 0,01204 (4,25 sigma) | 0,01415 | 0,00211 (14,9 %) | 0,00725 | 0,00416 pasa | pasa |
 
 Con `min` el umbral es el piso C1 = 0,003 y los dos pasan holgados. **Lo único que falla en K es el Test 2 (dNTI) del

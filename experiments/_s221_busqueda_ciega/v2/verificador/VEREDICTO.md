@@ -63,7 +63,7 @@ Por dónde la lectura del resultado podría estar mal:
 - C11. Las cifras que el autor resumió (resumen.json, salida.txt) no coinciden con lo que se recalcula desde los recortes
   crudos (S, R, m4, m5, mX), o con lo que se recalcula desde `celdas.npz` (T, candidatas, sitios).
 - C12. Falsos esperados y densidad: el área del nulo se calcula con celdas analizables; el conteo de sitios es
-  «con alguna celda en el nulo» (cambio 2), que infla frente a «pico en el nulo»; distinguir.
+  «con alguna celda en el nulo» (cambio 2), que infla frente a «máximo en el nulo»; distinguir.
 - C13. Los recortes de Copahue vienen de otro computador con otra versión del lector (`lector_rango.py` contra
   `v1_leer.py`), con otra versión de h5py o con otro redondeo (float32 contra float64).
 - C14. La corrida de Lastarria o Copahue usó la ventana correcta pero los recortes en carpeta incluyen archivos de otra
@@ -121,13 +121,13 @@ resultado (secciones de re-cálculo más abajo).
 | 21 | §5 nulo: analizables a 3 km o más del calor conocido (punto más radio) y a (R cráter + 3 km), fuera de agua y margen | SÍ | `ciega2.py:139,237`; reproducido: nulo 16.840 y 16.840 en Lastarria; 15.090 propio contra 15.087 del autor en Copahue (observación 1) |
 | 22 | §5 región de prueba = analizables ni nulas ni agua | SÍ | `ciega2.py:238` (incluye las celdas del margen de agua, como dice el texto) |
 | 23 | §6 T = mediana + z x 1,4826 x MAD con z = Phi^-1(1 - 0,1 / N) | SÍ | `ciega2.py:247-253`; recalculado desde `celdas.npz`: Lastarria T 2,1246, Copahue 0,7768 (iguales al autor) |
-| 24 | §6 candidata K1 S > T, K2 R > 0, K3 centro no agua; sitios 8-conexos con pico en la celda de mayor S | SÍ | `ciega2.py:254,261-267` |
+| 24 | §6 candidata K1 S > T, K2 R > 0, K3 centro no agua; sitios 8-conexos con máximo en la celda de mayor S | SÍ | `ciega2.py:254,261-267` |
 | 25 | Cambio 2: sitio en el nulo = con al menos una celda en el nulo | SÍ, anotado antes de correr | `ciega2.py:269` |
 | 26 | §6 tasa de falsos medida: celdas y sitios en el nulo, densidad por 1.000 km², falsos esperados en la región de prueba, por nivel | SÍ | `ciega2.py:270-279` |
 | 27 | §6 comparación con el estadístico del v1 | SÍ | `ciega2.py:282-287` |
 | 28 | §7 «sale» si alguna celda del 3 x 3 es candidata | SÍ | `ciega2.py:293-295`. Orden: si hay candidata en el 3 x 3, el estado es SALE aunque la celda del punto no sea analizable (`:299-302`), mientras el preregistro dice que ahí es NO evaluable; no cambia nada en esta corrida (las celdas de los tres controles que deciden son analizables) |
 | 29 | §7 informar S, R, m4, m5, nulas con S mayor o igual, si supera el máximo del nulo | SÍ | `ciega2.py:310-314` |
-| 30 | §8 marcas por sitio | SÍ en lo que se puede | `ciega2.py:324-344`; no hay sitios. Desviación menor: «pendiente media > 25°» se calcula en la celda del pico y no como media del sitio (`:339`), sin efecto con 0 sitios |
+| 30 | §8 marcas por sitio | SÍ en lo que se puede | `ciega2.py:324-344`; no hay sitios. Desviación menor: «pendiente media > 25°» se calcula en la celda del máximo y no como media del sitio (`:339`), sin efecto con 0 sitios |
 | 31 | §9 costo | SÍ | `ciega2.py:348-351`; salidas última línea: Lastarria 14,14 GB leídos (35,4 MB por pasada), Copahue 16,72 GB (34,6 MB por pasada) |
 | 32 | §10 sha256 en el preregistro y en la salida; verificador limpio | SÍ | ver «Sello» |
 | 33 | Cambio 3 (lector en Actions), 4 (sha256, sólo el filtro de avisos de NumPy), 5 (procesos en vez de hilos), 6 (hecho) | SÍ | 3: `lector_rango.py` contra `v1_leer.py`, `diff` visto; 5: `bajar.py:62` usa `ProcessPoolExecutor`; 6: `bajar_resumen.json` Lastarria `"pasadas": 410` |
@@ -328,7 +328,7 @@ gránulo). El analizador no usa n para ninguna prueba estadística, así que no 
 
 **V7. Desviaciones menores del analizador respecto del texto (sin efecto aquí).** (a) `ciega2.py:299-302`: el estado SALE
 se decide antes que NO evaluable, y el preregistro dice que un control en celda no analizable es NO evaluable; (b)
-`ciega2.py:339`: «pendiente media > 25°» se evalúa en la celda del pico y no como media del sitio; (c) `ciega2.py:104-105`:
+`ciega2.py:339`: «pendiente media > 25°» se evalúa en la celda del máximo y no como media del sitio; (c) `ciega2.py:104-105`:
 distancias planas con 111,2 km por grado, 2 y 3 celdas de elegibilidad distintas respecto de geodesia (Lastarria y
 Copahue), a menos de 10 m de un umbral. Confianza alta. Gravedad 1.
 

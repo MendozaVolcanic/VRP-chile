@@ -1,4 +1,5 @@
 > **Nota S219 (2026-12-11):** este documento se editó en S219 sólo para quitar citas de mensajes de trabajo. El tag del sello, si lo tiene, y la historia de git (`git show f6d20ba05:experiments/_s162_v750b/adenda2/ADENDA2_V750B.md`) conservan el texto original, que manda si difieren.
+> **Nota S222 (2026-12-13):** este documento se editó en S222 sólo para cambiar vocabulario: una palabra retirada del proyecto se reemplazó por sinónimos («máximo», «píxel más caliente»), sin cambio de sentido. La historia de git (`git show bbed6f6ab:experiments/_s162_v750b/adenda2/ADENDA2_V750B.md`) conserva el texto original, que manda si difieren.
 # Adenda 2 de V750-B (propuesta 2026-10-27): posición del record como diagnóstico y pasadas lejanas de MIROVA
 
 Estado: **PROPUESTA, SIN SELLAR.** V750-B está sellado: esta adenda entra sólo si Nicolás la sella (decisión
@@ -10,7 +11,7 @@ que la adenda 1. Autor: sesión VIIRS 750 2 (`tasks/LOOP_VIIRS750.md`, R9).
 ## 1. Qué se decidió y por qué toca a V750-B
 
 Decisión de Nicolás del 2026-10-27 (programa §7, rama `loop/activo`, `72928820b`): no fijar la regla todavía y medirla
-como brazo (radiante, cercano y pico) en los A/B de cada sensor contra lo que publica MIROVA. El programa agrega que la vara
+como brazo (radiante, cercano y máximo) en los A/B de cada sensor contra lo que publica MIROVA. El programa agrega que la vara
 incluye las pasadas en que MIROVA publicó una fuente lejana (`FALSO_POSITIVO` de la tabla), y que si un pre-registro
 está sellado los brazos entran por adenda, antes de ver los datos.
 
@@ -26,8 +27,8 @@ La regla de posición sólo importa en una escena: un píxel débil junto al cr�
 foco del complejo, un borde de nube, un incendio). El analizador sellado ubica el record en el centroide del cúmulo
 del alertado más radiante (**radiante**). Si ese cúmulo cae fuera del radio interior, el record queda lejano y el
 tablero calla. Con **cercano**, el mismo record queda en la cumbre y el tablero publica la suma de todos los alertados,
-que en esa escena viene sobre todo de la fuente lejana. Con **pico**, manda el píxel más radiante solo, sin promediar
-su cúmulo: en un cúmulo que cruza el borde del radio interior, el centroide puede quedar adentro y el pico afuera.
+que en esa escena viene sobre todo de la fuente lejana. Con **máximo**, manda el píxel más radiante solo, sin promediar
+su cúmulo: en un cúmulo que cruza el borde del radio interior, el centroide puede quedar adentro y el máximo afuera.
 
 Las pasadas en que MIROVA publicó una fuente lejana son justo esa escena vista desde MIROVA: vio calor y lo ubicó lejos
 del cráter. Ahí lo correcto es no publicar como cumbre, y es donde «cercano» puede publicar de más. La medición de S165
@@ -72,7 +73,7 @@ VAD2-13, y el generador de esta adenda da 20 sobre su propia ventana, §6).
   como los arma el analizador sellado):
   - **radiante**: `record_cumulo` del analizador sellado, sin tocar;
   - **cercano**: el alertado más cercano al cráter (`pos_crater`, como mide producción);
-  - **pico**: el alertado de mayor M13, el mismo que siembra el cúmulo, con el mismo desempate.
+  - **máximo**: el alertado de mayor M13, el mismo que siembra el cúmulo, con el mismo desempate.
 - **Población**: la del analizador sellado, con su misma exclusión de las pasadas en que el K del probe no reproduce a
   producción (§7; VAD2-02). Así la fila «radiante» de cada caja es la del veredicto sellado: el verificador lo comprobó
   contra el analizador, con el cráter en el centro y corrido del centro.
@@ -89,7 +90,7 @@ VAD2-13, y el generador de esta adenda da 20 sobre su propia ventana, §6).
   referencia de MIROVA queda a hasta 0,35 km de ella, VAD2-12) contra la `Distancia_km` de MIROVA, en alertas y en
   pasadas lejanas: mediana de la diferencia y fracción a 1 km o menos. Del OCR sólo entran las filas desde el
   2026-06-13 (A119; VAD2-05). Es diferencia de radios, no de posiciones (A93): sirve para descartar un brazo, no para
-  afirmar que ve el mismo objeto que MIROVA. S165 encontró que la distancia de MIROVA calza mejor con el píxel pico que
+  afirmar que ve el mismo objeto que MIROVA. S165 encontró que la distancia de MIROVA calza mejor con el píxel más caliente que
   con el centroide; esto lo mide en VIIRS 750 con el código de MIROVA.
 - **Controles** (si uno cae, sale 3 y dice DIAGNÓSTICO NO LEGIBLE): C1, en las cajas con un solo alertado los tres
   brazos coinciden, con al menos un caso; C2, nulo del predicado (un record radiante publicado, pasado a lejano, deja
@@ -146,7 +147,7 @@ El veredicto de V750-B es el del segundo comando y sólo ése. El tercero inform
 
 - `adenda2/probar_adenda2.py` (`probar_adenda2_salida.txt`): **40 de 40** como se espera, con escenas sintéticas en el
   formato del probe: LEJANA (alertado débil junto al cráter y cúmulo brillante a 13 km), BORDE (cúmulo que cruza el
-  radio interior con el pico afuera), UNO (un solo alertado), PICOCERCA (el más radiante junto al cráter y un cúmulo
+  radio interior con el máximo afuera), UNO (un solo alertado), PICOCERCA (el más radiante junto al cráter y un cúmulo
   más débil lejos) y una pasada con el cráter 7,5 km al W del centro. Comprueba P1 y E por brazo en los dos canales,
   los cambios contra radiante con su etiqueta (exactos, sin las suplementarias), P2, la pasada lejana (sólo cercano
   publica; una con alertado y otra sin ninguno), la distancia desde el centro con el cráter corrido, la exclusión de K
@@ -163,7 +164,7 @@ El veredicto de V750-B es el del segundo comando y sólo ése. El tercero inform
   y las 6 del verificador corto (N1, su E4, y G10 a G13 sobre `generar()`). En G12 y G13 el `generar()` mutado lanza
   `FileExistsError` en vez de devolver 2: la batería lo registra como salida equivocada y la aserción del escenario lo
   ve. Quedan sin atrapar, declaradas: el predicado leyendo la columna del VRP de display en vez de la de publicación
-  (en todas las escenas probadas las dos coinciden: un record lejano da display 0), el desempate del pico y el cruce de
+  (en todas las escenas probadas las dos coinciden: un record lejano da display 0), el desempate del máximo y el cruce de
   filas y columnas del centroide (equivalentes en las escenas, sólo importan con empates o en la diagonal), la primera
   de las dos defensas del separador contra una carpeta ocupada (la segunda la ataja) y el chequeo de suma del
   separador (E9 del verificador corto: hoy inalcanzable, porque cada fila va a una de las dos partes).

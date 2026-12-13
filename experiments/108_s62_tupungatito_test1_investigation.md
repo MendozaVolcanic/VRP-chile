@@ -77,7 +77,7 @@ es mucho menor, ΔL_integrated es menor, VRP final menor. Verificar si paper
 documenta ROI variable per-volcán.
 
 **H3: MIROVA aplica filtro post-trigger por cluster connectivity**: solo cuenta
-pixels conectivamente al pico más caliente. Nuestro pipeline ya hace eso (línea
+pixels conectivamente al máximo más caliente. Nuestro pipeline ya hace eso (línea
 1143 `cluster_hotspots` con 8-connectivity), por lo que H3 menos probable.
 
 ## Recomendación S62

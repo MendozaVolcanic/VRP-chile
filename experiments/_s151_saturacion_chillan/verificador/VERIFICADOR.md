@@ -26,7 +26,7 @@ Sí, con tres pruebas independientes:
 
 - Los **348,31 K** son de una pasada **diurna** (2026-10-08 19:30, Suomi NPP), que producción no procesa; por eso no está en el JSON.
 - El máximo **nocturno** del probe en V375 es **347,12 K** (2026-10-15 06:36 Suomi NPP) y es **exactamente** el máximo `t_max_k` V375 de producción en la ventana (mismo record). Igual en V750 (326,89 K, 2026-10-15 06:00 NOAA-21) y en MODIS de noche (295,04 K, 2026-10-16 01:40 Terra). Los 307,08 K de MODIS son diurnos (2026-10-14 13:05).
-- Margen: el pico nocturno queda 14,7 K bajo el techo de la LUT de Suomi NPP (361,78 K) y 5,9 K bajo los 353 K de MIROVA. No hay ningún valor apilado contra el techo.
+- Margen: el máximo nocturno queda 14,7 K bajo el techo de la LUT de Suomi NPP (361,78 K) y 5,9 K bajo los 353 K de MIROVA. No hay ningún valor apilado contra el techo.
 - La coincidencia de `t_max_k` es por construcción (mismo lector), así que confirma que se midió lo mismo, no que no haya saturación; lo segundo lo dice el conteo crudo.
 
 ## 3. Pasadas que importan

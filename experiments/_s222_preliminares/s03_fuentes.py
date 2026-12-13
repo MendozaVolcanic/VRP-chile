@@ -3,7 +3,7 @@
 
 Entrada: salidas/det_publicadas.csv (s02), datos/volcanoes.yaml.
 
-1. Fuentes fijas por volcan: se toma la publicada con mas noches distintas a R_FIJA km de su pico; sus miembros (picos a
+1. Fuentes fijas por volcan: se toma la publicada con mas noches distintas a R_FIJA km de su maximo; sus miembros (maximos a
    R_FIJA km o menos) forman la fuente 1; se sacan y se repite (hasta 3 fuentes, con 3 noches o mas cada una).
    Por fuente: centro (mediana lat/lon), distancia al punto del volcan, noches, primera y ultima, familias, VRP mediana,
    fraccion sobre agua, meses (dic-mar contra resto) y ano.

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Frente B. M4: por que la tabla casi no lista Suomi NPP y desde cuando lista NOAA-21.
 (a) Es un artefacto del pareo a +-120 s? Distribucion del desfase a la fila de tabla MAS CERCANA
-    (mismo volcan y bucket) para pasadas SNPP sin fila: si fuera desfase de granulo habria un pico
+    (mismo volcan y bucket) para pasadas SNPP sin fila: si fuera desfase de granulo habria un maximo
     en +-6 min. Control: lo mismo para NOAA20 (debe estar en ~0).
 (b) Fecha de la primera fila de tabla que parea con un record NOAA-21; tasa semanal NOAA21 y SNPP.
 (c) La tasa SNPP depende del cenit del sensor, del volcan, o de si hubo otra pasada VIIRS cerca?

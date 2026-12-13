@@ -22,7 +22,7 @@ la pasada más brillante = comparación apples-to-apples. Reproduce exactamente 
 
 **Veredicto**: bajo el método canónico VIIRS está en **paridad baja (0.78–0.81×)**, dentro de la banda
 0.5–2.0 y cerca del target del nadir. **NO es bug de calibración.** El residuo ~0.8× (mostramos ~¾ de MIROVA
-en el pico de la noche) tiene causa probable en el **área nadir-fija** (S103/A66/A67: área menor → integral
+en el máximo de la noche) tiene causa probable en el **área nadir-fija** (S103/A66/A67: área menor → integral
 de radiancia Test1 baja). El coef Wooster está validado (S14, ≤0.17% vs OSF) → la causa NO es el coeficiente.
 
 **Acciones (hechas)**: (a) `per_sensor_metrics.json` **regenerado** (1.99→0.52 raw, fin del artefacto stale);

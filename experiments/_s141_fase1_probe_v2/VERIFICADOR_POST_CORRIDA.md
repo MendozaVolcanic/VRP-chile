@@ -77,7 +77,7 @@ espectral por encima del de sus propios vecinos.
 
 **Excluidas (6 candidatos, `estratificar.py`):** Lastarria 2025-05-11, 2025-07-21 y 2025-10-03 por
 `foco_mirova_lejos_hoy` (nuestro centro de hoy a 1,30, 1,74 y 1,21 km del punto OSF, aunque la muestra había filtrado
-con el pico persistido a ≤ 0,75 km); Planchón-Peteroa 2025-10-21 y Puyehue 2025-07-03 y 2025-10-01 por
+con el máximo persistido a ≤ 0,75 km); Planchón-Peteroa 2025-10-21 y Puyehue 2025-07-03 y 2025-10-01 por
 `ya_no_publica_menos` (hoy publicamos 4, 4 y 6 píxeles contra `Npix` 3, 4 y 3).
 
 **Peso de una pasada (`estratificar.py`):** ningún volcán depende de una sola. La pasada con más vecinos pesa entre
@@ -158,7 +158,7 @@ con el pico persistido a ≤ 0,75 km); Planchón-Peteroa 2025-10-21 y Puyehue 20
 ### G3.4 · En la ruta del Test 1, la compuerta `bt > t_bg + 3 K` se mide contra el anillo regional, más tibio que la cumbre
 
 - **Archivo:línea:** `pipeline/process_viirs.py:1034-1043` (`t_bg=t_bg_i04`, `bt_sanity_k=NTI_BT_SANITY_K` = 3,0),
-  `:1798-1799` (cúmulo del Test 1 = Test 1 ∩ dNTI contextual más el pico); `margenes.py:132`.
+  `:1798-1799` (cúmulo del Test 1 = Test 1 ∩ dNTI contextual más el máximo); `margenes.py:132`.
 - **Qué pasa.** De noche, el fondo del anillo de 5 a 25 km incluye terreno más bajo y más tibio que la cumbre (A69).
   Salida de `complementos.py`:
   ```

@@ -10,19 +10,19 @@
 ## Resumen para quien sólo lee esto
 
 **Veredicto pre-registrado: INTERMEDIA.** Ninguna de las 9 pasadas cat-b se pierde con
-`keep_peak` OFF teniendo el pico en el cráter; 4 se pierden con el pico en el borde del disco.
+`keep_peak` OFF teniendo el máximo en el cráter; 4 se pierden con el máximo en el borde del disco.
 Ninguna de las 12 tiene nube sospechada (el disco I04 queda a 3-9 K del fondo global, y el I05
 lo acompaña).
 
 **Corrección del verificador limpio (gravedad 5), incorporada**: `off_pierde` era una cota
 superior que ignoraba el second pass, y el second pass corre ANTES del filtro de `keep_peak` y
 no depende de él (`process_viirs.py:1277` vs `:1775-1786`). El propio artefacto lo muestra: en
-Lastarria 08-28 el second pass sin conjunto activo devuelve **el mismo píxel** del pico
+Lastarria 08-28 el second pass sin conjunto activo devuelve **el mismo píxel** del máximo
 (fila 1401, col 5624, 2,235 km); en Tupungatito 08-21 devuelve el cráter (0,197 km). Con el
 second pass **como está hoy** (D2 sin condicionar), apagar `keep_peak` pierde de verdad **1 de
-las 4**: Isluga 08-19, cuyo pico está 3,8 K bajo el fondo y a cota 2,56 km del hotspot de MIROVA,
+las 4**: Isluga 08-19, cuyo máximo está 3,8 K bajo el fondo y a cota 2,56 km del hotspot de MIROVA,
 o sea no es señal. Lastarria 08-27 es el caso discutible: lo que sobrevive por second pass
-(1,995 km) está al **S** del cráter y el pico al **N** (2,274 km, cota 0,08 con MIROVA): objetos
+(1,995 km) está al **S** del cráter y el máximo al **N** (2,274 km, cota 0,08 con MIROVA): objetos
 distintos, y el que MIROVA publicó es el del N. **Lectura honesta con D2 como está: TENSIÓN
 APARENTE salvo Lastarria 08-27.**
 
@@ -55,19 +55,19 @@ no los 0,4 que decía una versión anterior. cota = |d_pico/centro − d_MIROVA|
 separación entre los dos puntos (A93). Columna «OFF pierde» = `off_pierde` pre-registrado (cota
 superior: ignora el second pass); la lectura corregida está en §2 y §3.
 
-| pasada | clase | fp persist.→hoy | t_bg persist.→hoy | hoy: fuente, d_final | cráter en máscara (rango BT) | pico km vent / centro (ΔBT vs fondo) | (T1 ∩ dNTI) sin pico | MIROVA MW @ km | cota | OFF pierde |
+| pasada | clase | fp persist.→hoy | t_bg persist.→hoy | hoy: fuente, d_final | cráter en máscara (rango BT) | máximo km vent / centro (ΔBT vs fondo) | (T1 ∩ dNTI) sin máximo | MIROVA MW @ km | cota | OFF pierde |
 |---|---|---|---|---|---|---|---|---|---|---|
 | Lastarria 08-28 06:36 SNPP | cat-b | 0→0 | 263,5→262,4 | `ctx_cluster` 1,111 (second pass, 7 nuevos) | 0 | 2,235 / 2,188 (+0,43) | 0 | 0,06 @ 1,55 | 0,64 | pre-reg. sí; **real no**: el second pass devuelve el mismo píxel (1401,5624). Mismo campo que MIROVA (0,64 ≈ presupuesto 0,55) |
-| Lastarria 08-27 05:12 SNPP | cat-b | 0→0 | 263,8→262,9 | `ctx_cluster` 1,995 (second pass, 1 nuevo) | 0 | 2,274 / 2,317 (+0,14) | 0 | 0,05 @ 2,40 | **0,08** | pre-reg. sí; **discutible**: sobrevive por second pass un píxel al S (1,995 km); el pico (N) es el objeto de MIROVA. A46 viva: `final_hotspot` y `pc.centroid` en lados opuestos |
+| Lastarria 08-27 05:12 SNPP | cat-b | 0→0 | 263,8→262,9 | `ctx_cluster` 1,995 (second pass, 1 nuevo) | 0 | 2,274 / 2,317 (+0,14) | 0 | 0,05 @ 2,40 | **0,08** | pre-reg. sí; **discutible**: sobrevive por second pass un píxel al S (1,995 km); el máximo (N) es el objeto de MIROVA. A46 viva: `final_hotspot` y `pc.centroid` en lados opuestos |
 | Lastarria 08-25 06:12 N20 | cat-b | 1→4 | 262,7→260,1 | `ctx_cluster` 1,22 | 0 | 2,254 / 2,215 (+4,37) | **3** | 0,07 @ 1,55 | 0,66 | no (la intersección conserva 3 px) |
 | Tupungatito 08-24 05:36 N21 | cat-b | 0→1 | 262,8→259,5 | `ctx_cluster` 0,016 | 5 (**1**) | no aplicó | — | 0,14 @ 4,89 | — | no (contextual en el cráter) |
-| Tupungatito 08-22 05:30 N20 | cat-b | 0→2 | 263,7→259,5 | `ctx_cluster` 0,229 | 3 (**1**) | 0,193 / 5,022 (+4,61) | 1 | 0,12 @ 5,21 | **0,19** | no — y el pico ES el cráter y ES el objeto de MIROVA |
-| Tupungatito 08-21 06:30 N21 | cat-b | 0→0 | 262,7→257,9 | `ctx_cluster` **0,197** (second pass, 3 nuevos) | 4 (2) | 2,895 / 7,119 (+0,59) | 0 | 0,04 @ 5,21 | **1,91** | pre-reg. sí; **real no**: el second pass entrega el cráter (0,197). El pico NO es el objeto de MIROVA (ella vio el cráter: cráter→centro 4,86 km vs 5,21 publicado) |
+| Tupungatito 08-22 05:30 N20 | cat-b | 0→2 | 263,7→259,5 | `ctx_cluster` 0,229 | 3 (**1**) | 0,193 / 5,022 (+4,61) | 1 | 0,12 @ 5,21 | **0,19** | no — y el máximo ES el cráter y ES el objeto de MIROVA |
+| Tupungatito 08-21 06:30 N21 | cat-b | 0→0 | 262,7→257,9 | `ctx_cluster` **0,197** (second pass, 3 nuevos) | 4 (2) | 2,895 / 7,119 (+0,59) | 0 | 0,04 @ 5,21 | **1,91** | pre-reg. sí; **real no**: el second pass entrega el cráter (0,197). El máximo NO es el objeto de MIROVA (ella vio el cráter: cráter→centro 4,86 km vs 5,21 publicado) |
 | Isluga 08-25 05:12 N21 | cat-b | 0→2 | 265,3→259,7 | `ctx_cluster` 2,243 | 1 (40) | no aplicó | — | 0,57 @ 2,73 | — | no |
 | Isluga 08-21 05:24 SNPP | cat-b | 0→1 | 264,6→264,5 | `ctx_cluster` 0,63 | 0 | no aplicó | — | 0,28 @ 0,54 | — | no |
 | Isluga 08-19 06:18 N20 | cat-b | 0→0 | 266,7→266,6 | **`test1_roi` 0,0** (único que reproduce) | 0 | 2,975 / 3,245 (**−3,82**) | 0 | 0,04 @ 0,68 | **2,56** | **sí, la única pérdida limpia** (second pass vacío) — y no es señal: −3,8 K bajo el fondo; MIROVA vio el cráter (cráter→centro 0,37 km vs 0,68 publicado) |
 | Láscar 08-21 05:42 N20 | control | 0→1 | 268,6→259,4 | `ctx_cluster` 0,061 | 5 (1) | no aplicó | — | 0,24 @ 1,13 | — | no |
-| Láscar 08-21 05:24 SNPP | control | 0→3 | 268,9→259,0 | `ctx_cluster` 0,082 | 2 (1) | 0,137 / 0,863 (+9,4) | 2 | 0,37 @ 1,22 | 0,36 | no — pico en el cráter y en la intersección |
+| Láscar 08-21 05:24 SNPP | control | 0→3 | 268,9→259,0 | `ctx_cluster` 0,082 | 2 (1) | 0,137 / 0,863 (+9,4) | 2 | 0,37 @ 1,22 | 0,36 | no — máximo en el cráter y en la intersección |
 | Láscar 08-20 06:00 N20 | control | 0→1 | 265,0→261,0 | `ctx_cluster` 0,141 | 2 (1) | no aplicó | — | 0,14 @ 1,13 | — | no |
 
 Nube sospechada: 0/12 (disco I04 entre −3,0 y −9,0 K del fondo; I05 mediana dentro de ±3,4 K
@@ -77,20 +77,20 @@ del I04 en las 12).
 
 | condición | resultado |
 |---|---|
-| TENSIÓN REAL: ≥ 2 cat-b sin nube con `off_pierde` **y** pico a < 0,5 km del cráter | **0** cumplen |
+| TENSIÓN REAL: ≥ 2 cat-b sin nube con `off_pierde` **y** máximo a < 0,5 km del cráter | **0** cumplen |
 | TENSIÓN APARENTE: ninguna cat-b se pierde | **no**: 4 se pierden |
-| INTERMEDIA: se pierden pasadas con el pico fuera del cráter | **sí, 4/9** → el A/B decide con la distancia de MIROVA como referencia |
+| INTERMEDIA: se pierden pasadas con el máximo fuera del cráter | **sí, 4/9** → el A/B decide con la distancia de MIROVA como referencia |
 
 El veredicto formal es INTERMEDIA porque así se pre-registró `off_pierde`. Dos cosas que el
 criterio no anticipó: (a) el second pass (D2, permisivo) rescata 3 de las 4 «pérdidas» sin
-`keep_peak`; (b) la cota A93 muestra que en Tupungatito e Isluga el pico no era el objeto de
+`keep_peak`; (b) la cota A93 muestra que en Tupungatito e Isluga el máximo no era el objeto de
 MIROVA (ella vio el cráter: cráter→centro 4,86 y 0,37 km contra 5,21 y 0,68 publicados). El
-«0 pérdidas con pico en el cráter» se decide sobre **n=2** (sólo Tupungatito 08-22 y Láscar
-08-21 tienen el pico en el cráter): es consistente, no concluyente (A90).
+«0 pérdidas con máximo en el cráter» se decide sobre **n=2** (sólo Tupungatito 08-22 y Láscar
+08-21 tienen el máximo en el cráter): es consistente, no concluyente (A90).
 
 ## 3. Qué significa para D1 y D2
 
-1. **`keep_peak` OFF no destruye cráteres** en esta muestra: en los 2 casos con el pico en el
+1. **`keep_peak` OFF no destruye cráteres** en esta muestra: en los 2 casos con el máximo en el
    cráter (n=2) hay path contextual o intersección que lo conserva.
 2. **Con el second pass como está (D2 permisivo), apagar `keep_peak` es casi gratis**: 3 de las 4
    «pérdidas» las rescata el second pass (una de ellas con el píxel idéntico), la cuarta no es

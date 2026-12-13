@@ -7,7 +7,7 @@ datos/experiments/_s220_dia42_v2/juicio.json (git archive de origin/main).
 
 REGLAS (declaradas antes de leer el resultado por volcan; la evidencia externa esta en EXTERNO con su fuente):
   Por deteccion publicada nocturna, en este orden:
-  c-agua   la celda del pico es agua JRC en 50 % o mas (lago tibio de noche; Coppola et al. 2016a, sp426_5.txt
+  c-agua   la celda del maximo es agua JRC en 50 % o mas (lago tibio de noche; Coppola et al. 2016a, sp426_5.txt
            l. 689-694, reconoce estas falsas detecciones de < 5 MW en bordes de agua). Calor real del agua, no volcanico,
            y no sirve para vigilar el volcan: se cuenta como artefacto del detector (c).
   c-agua   (v2) tambien todo miembro de una fuente fija cuya fraccion de agua mediana es 0,5 o mas (la orilla del

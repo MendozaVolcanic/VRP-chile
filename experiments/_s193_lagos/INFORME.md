@@ -29,7 +29,7 @@ se regeneran con `medir_agua.py` en unos 4 minutos): `experiments/_s193_lagos/`.
 2. **Lo medido en la vía (producción):** de 14.391 pasadas con detección en 41 volcanes, 124 (0,9 %) tienen el píxel
    más caliente sobre agua (más de la mitad de la celda es agua en JRC). Todas son de noche (la vía no procesa el día),
    con potencia mediana de 0,29 MW y máxima de 5,3 MW, en línea con el «menos de 5 MW» de Coppola.
-3. **Laguna del Maule es el caso extremo, y por geometría:** 35 de sus 123 pasadas con detección (28,5 %) tienen el pico
+3. **Laguna del Maule es el caso extremo, y por geometría:** 35 de sus 123 pasadas con detección (28,5 %) tienen el máximo
    sobre el lago, 33 de ellas a 5 km o menos del punto del volcán. La razón es que la coordenada del volcán en
    `volcanoes.yaml` está dentro del lago (la celda de 1 km del centro es 100 % agua; en el cuadro de 10 km, 57 %): la
    «cumbre» de Laguna del Maule es agua. Las 9 detecciones MODIS que tiene en toda su historia caen sobre el lago.
@@ -54,7 +54,7 @@ mientras no se congele. Para el detector, un lago así es un conjunto de píxele
 justamente lo que busca: el NTI (MIR contra TIR) sube un poco y el contraste espacial (dNTI, el píxel contra la media de
 su 3 × 3) lo destaca, sobre todo en el borde, donde agua tibia y roca fría quedan lado a lado.
 
-Lo que dicen los datos de Laguna del Maule (35 pasadas con el pico sobre el lago):
+Lo que dicen los datos de Laguna del Maule (35 pasadas con el máximo sobre el lago):
 
 | | mediana | mínimo | máximo |
 |---|---|---|---|
@@ -69,7 +69,7 @@ estacionalidad marcada (hay detecciones de marzo a enero); la medición no separ
 máscara JRC es un promedio 1984 a 2021, no el estado de esa noche. Ese máximo de 295,7 K (23 °C) es raro para el lago a
 2.160 m y queda SIN EXPLICAR: puede ser una celda mixta con nube o con orilla; no se revisó la imagen.
 
-En los 124 casos sobre agua de todos los volcanes, el pico está 10,0 K (mediana) sobre el fondo, contra 12,3 K en las
+En los 124 casos sobre agua de todos los volcanes, el máximo está 10,0 K (mediana) sobre el fondo, contra 12,3 K en las
 detecciones sobre tierra: el contraste del agua es algo menor, pero se solapa con el de las detecciones reales, así que
 el contraste solo no las separa.
 
@@ -90,7 +90,7 @@ Limitación: la huella real fuera de nadir es más grande que la celda; se usa l
 2026-11-02), `data/sombra_34/` (desde 2026-11-03) y `data/mirova_equivalent/` de los 11 Tier A, deduplicados por
 sensor y hora. El `data/mirova_equivalent/LagunaDelMaule.json` es del detector anterior (abril 2026) y no entra.
 
-**Por sensor** (pico de la pasada; todas de noche):
+**Por sensor** (máximo de la pasada; todas de noche):
 
 | sensor | pasadas | sobre agua | % | a la orilla | % |
 |---|---|---|---|---|---|
@@ -102,7 +102,7 @@ Las 9 de MODIS son todas de Laguna del Maule.
 
 **Por volcán** (los que tienen alguna pasada sobre agua; lista completa en `resumen.txt`):
 
-| volcán | pasadas con detección | pico sobre agua | a 5 km o menos | VRP mediana sobre agua (MW) | máx. (MW) | distancia mediana (km) | qué agua |
+| volcán | pasadas con detección | máximo sobre agua | a 5 km o menos | VRP mediana sobre agua (MW) | máx. (MW) | distancia mediana (km) | qué agua |
 |---|---|---|---|---|---|---|---|
 | Laguna del Maule | 123 | 35 (28,5 %) | 33 | 0,29 | 2,30 | 2,5 | el lago, donde está el punto del volcán |
 | Carrán-Los Venados | 120 | 21 (17,5 %) | 20 | 0,21 | 2,18 | 1,8 | cuerpos de agua a menos de 2 km del punto (no identificados por nombre) |
@@ -160,7 +160,7 @@ volcán está en el lago. Dos caminos, los dos de geólogo (decisión D5 de los 
 **B. Regla general (sólo `experimental`): descartar un píxel alertado si su celda es mayoritariamente agua.**
 
 - Regla: `frac_agua(celda) >= 0,5` en JRC (ocurrencia de 50 % o más), sin margen de orilla.
-- Lo que sacaría en la historia de la vía: las 124 pasadas cuyo pico cae sobre agua (las pasadas con otros píxeles
+- Lo que sacaría en la historia de la vía: las 124 pasadas cuyo máximo cae sobre agua (las pasadas con otros píxeles
   sobre tierra conservan esos píxeles; hay que recalcular su VRP con el fondo del `.m`, cosa que esta medición no hace).
 - Lo que no sacaría: los lagos cratéricos chicos. En Tupungatito, Planchón-Peteroa y Copahue, de 3.926 píxeles
   alertados a 5 km o menos, ninguno tiene la mitad de su celda en agua (Tupungatito 0 de 2.576; Planchón-Peteroa 0 de
@@ -170,7 +170,7 @@ volcán está en el lago. Dos caminos, los dos de geólogo (decisión D5 de los 
   sublacustre. En Chile ningún lago cratérico activo de los monitoreados llena un píxel de 375 m (medido arriba), pero un
   evento nuevo en un lago grande (Laguna del Maule es justamente un sistema riolítico en reactivación) caería bajo la
   regla. Salvaguarda propuesta, a medir antes de adoptar: conservar el píxel de agua si su BT de MIR supera lo que un lago
-  sin aporte volcánico puede tener (en esta muestra el pico sobre agua tiene mediana 278,8 K, percentil 90 de 300,0 K y
+  sin aporte volcánico puede tener (en esta muestra el máximo sobre agua tiene mediana 278,8 K, percentil 90 de 300,0 K y
   máximo 315,5 K en todos los volcanes; en Laguna del Maule, máximo 295,7 K). El umbral sale de la referencia
   (A115), no se elige: con la serie de OVDAS y SWIR, no con este informe.
 - Máscara: JRC es fija (1984 a 2021) y no sabe si esa noche el lago estaba congelado o si un embalse creció. Para la

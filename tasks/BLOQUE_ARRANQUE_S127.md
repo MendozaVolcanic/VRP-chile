@@ -29,7 +29,7 @@ de MIROVA:
   2. los 24.235 píxeles que destapa el brazo E se reparten como el ÁREA de cada
      corona (obs/esp 0,71 · 0,74 · 0,75 · 0,96 · 1,10 · 1,16), con el cráter
      SUB-representado y rumbo uniforme — es terreno, no foco;
-  3. σ del anillo > 1,88 K: ni el pico REAL de Láscar (+5,65 K) cruza 3σ,
+  3. σ del anillo > 1,88 K: ni el máximo REAL de Láscar (+5,65 K) cruza 3σ,
      medido sobre el campo I04 de MIROVA;
   4. el 37 % de lo que la cerca del frontend apaga tiene esa misma firma.
 

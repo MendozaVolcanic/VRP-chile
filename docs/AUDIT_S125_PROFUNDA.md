@@ -32,7 +32,7 @@ del cluster.
 `..._viirs750` en **`true`** (verificado con `pipeline.profile`).
 
 Suma sólo los píxeles *contextualmente anómalos* del cluster. Si ninguno lo es,
-colapsa al píxel pico y marca `focal_degraded`.
+colapsa al píxel más caliente y marca `focal_degraded`.
 
 **Verificado por mí** — `experiments/_s125_magnitud/01_cuantificar_reducciones.py`
 sobre los 45 JSON operacionales, resultado persistido en `01_resultado.json`:

@@ -632,7 +632,7 @@ def append_record(volcano_name: str, record: dict,
     # la cifra publicada no era la cifra auditable. Aca se persiste para que lo sea.
     # NO cambia deteccion ni `vrp_mw`: es un campo descriptivo mas, como geo_class.
     # Solo I-band 375 m - en MODIS y VIIRS750 el pixel grueso hace saltar el ancla a
-    # fuentes ajenas (caso PCC MODIS 2026-05-30: pico a 12,82 km, 8 -> 22 MW).
+    # fuentes ajenas (caso PCC MODIS 2026-05-30: máximo a 12,82 km, 8 -> 22 MW).
     # S165 V375-E: no para un record de la vía «código MIROVA» (`via_codigo_mirova is True`). La vía informa la suma de
     # TODOS los alertados, que es lo que publica MIROVA (D32), y el núcleo F5 es un recorte de K. Sus píxeles no traen
     # vrp_mw por píxel, así que el núcleo daría 0,0: el tablero no lo usaría (cae a pc.vrp_mw con núcleo <= 0,

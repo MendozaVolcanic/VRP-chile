@@ -1,7 +1,7 @@
-"""S95 — barrido fino de D2 (radial desde el pico, anclado al vent).
+"""S95 — barrido fino de D2 (radial desde el máximo, anclado al vent).
 
 D2 fue la única variante que mordió el campo frío en el primer barrido (mediana
-5.64×→1.92×) sin romper Láscar. Acá barremos R_core (radio km desde el pico) y
+5.64×→1.92×) sin romper Láscar. Acá barremos R_core (radio km desde el máximo) y
 bt_ext (umbral de extensión por lava real) para acercar Tupungatito/Villarrica a
 ~1× sin sub-contar el cráter caliente (Láscar ≥0.9×) ni vaciar records reales.
 

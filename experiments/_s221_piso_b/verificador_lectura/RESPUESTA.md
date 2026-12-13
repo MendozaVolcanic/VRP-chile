@@ -8,10 +8,10 @@ Todo lo de la Fig. 10 sale de medir el raster incrustado de la p. 26 (2235 x 215
 
 | Fecha | SWIR1 | SWIR2 | Página y cita |
 |---|---|---|---|
-| Láscar 2013-04-28 | 372 (pico) | no dice | p. 24, "28 April 2013, and 14 May 2013" |
-| Láscar 2013-05-14 | no dice | 193 (pico) | p. 24, mismo párrafo |
-| Láscar 2016-03-03 | no dice | 190 (pico) | p. 24, "22 May (183...) and 3 March 2016 (190" |
-| Láscar 2016-05-22 | 183 (pico) | no dice | p. 24 |
+| Láscar 2013-04-28 | 372 (máximo) | no dice | p. 24, "28 April 2013, and 14 May 2013" |
+| Láscar 2013-05-14 | no dice | 193 (máximo) | p. 24, mismo párrafo |
+| Láscar 2016-03-03 | no dice | 190 (máximo) | p. 24, "22 May (183...) and 3 March 2016 (190" |
+| Láscar 2016-05-22 | 183 (máximo) | no dice | p. 24 |
 | Láscar 2015-04-02 | 0, "permanentemente" | no dice | p. 24, "zero permanently on 2 April" |
 | Láscar 2015-04-18 | no dice | 0, "permanentemente" | p. 24 |
 | Villarrica 2016-06-16 | 17 | 49 | p. 20, "lowest thermal radiances on 16 June 2016" |
@@ -43,9 +43,9 @@ Asignación de fechas (valores aproximados, error de lectura unos 1,5 unidades; 
 
 Ambigüedades: (a) la barra del 14-05 sale del recuadro, sólo sé que es >= 250. (b) La barra de 2013-04-02 sería 2013-03-19 si la serie incluyera LT08 (2013-03-10) y excluyera LC08 232/076; lo descarto porque el conteo de 6 imágenes del intervalo 03-05 a 22-07-2012 exige la escena LE07 232/076 del 2012-05-12. No afecta lo que sigue (índices desde el 12-04). (c) La asignación depende de que la serie sea la lista USGS sin LT08; no hay lista de escenas del paper.
 
-## 3. Consistencia con el texto: no, las fechas de los picos 2013 salen invertidas
+## 3. Consistencia con el texto: no, las fechas de los máximos 2013 salen invertidas
 
-Texto: SWIR1 pico 28-04 (372), SWIR2 pico 14-05 (193), es decir SWIR1 antes, 2 escenas (16 días) de diferencia. Figura: el máximo de SWIR2 (192) está en la barra del 28-04 y el de SWIR1 (cortado, >= 250) en la del 14-05. El valor de SWIR2 coincide (192 contra 193) y el de SWIR1 es compatible (372 cortado en 250), pero el orden está al revés. Esto no depende de la calibración de fechas: en la figura el pico de SWIR2 queda 2 barras antes que el de SWIR1; el texto los pone 2 escenas en el orden contrario. No puedo decir cuál de los dos está equivocado. Controles en otros ciclos: 2016, SWIR1 máx 182,9 y SWIR2 máx 189,3, con el de SWIR2 antes que el de SWIR1, igual que el texto (3 de marzo antes que 22 de mayo; no fechado por mí). Ciclo 3: ambos en la misma barra, 248,6 (en el límite del gráfico) y 240,0 contra 249 y 240 del texto.
+Texto: SWIR1 máximo 28-04 (372), SWIR2 máximo 14-05 (193), es decir SWIR1 antes, 2 escenas (16 días) de diferencia. Figura: el máximo de SWIR2 (192) está en la barra del 28-04 y el de SWIR1 (cortado, >= 250) en la del 14-05. El valor de SWIR2 coincide (192 contra 193) y el de SWIR1 es compatible (372 cortado en 250), pero el orden está al revés. Esto no depende de la calibración de fechas: en la figura el máximo de SWIR2 queda 2 barras antes que el de SWIR1; el texto los pone 2 escenas en el orden contrario. No puedo decir cuál de los dos está equivocado. Controles en otros ciclos: 2016, SWIR1 máx 182,9 y SWIR2 máx 189,3, con el de SWIR2 antes que el de SWIR1, igual que el texto (3 de marzo antes que 22 de mayo; no fechado por mí). Ciclo 3: ambos en la misma barra, 248,6 (en el límite del gráfico) y 240,0 contra 249 y 240 del texto.
 
 ## 4. Suplementario S1 (informe VIPS, LT04_L1TP_233076_19891214, TM)
 

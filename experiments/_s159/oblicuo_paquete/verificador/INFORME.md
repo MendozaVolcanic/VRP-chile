@@ -97,7 +97,7 @@ original se restituyó). Control positivo: K tiene que caer con el cenit y cae (
 
 - Las 36 son las 36 alertas de Cordón Caulle (28) y Tupungatito (8) de la población; su cenit (22/7/6/1) es
   exactamente el de esos dos volcanes, así que el ángulo no selecciona. En las 36 el oráculo no tiene **ningún píxel**
-  (no es el filtro de `inner`); el recuadro sensible detecta 30, con el píxel pico en la caja de valor 2 (`v1` §6).
+  (no es el filtro de `inner`); el recuadro sensible detecta 30, con el píxel más caliente en la caja de valor 2 (`v1` §6).
 - Matiz: 6 (Cordón Caulle 4, Tupungatito 2) no las detecta ni el recuadro sensible; ahí «es la caja» no alcanza.
   SOSPECHA: otra causa.
 

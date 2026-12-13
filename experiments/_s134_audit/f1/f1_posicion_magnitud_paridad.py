@@ -646,7 +646,7 @@ def main():
             if x["n"]:
                 print(f"  {vol:20s} {s:8s} n={x['n']:4d} d_crater med={x['d_crater_mediana']} (<=0.5: {x['frac_crater_<=0.5']}) "
                       f"d_pico med={x['d_pico_mediana']} (<=0.5: {x['frac_pico_<=0.5']}) "
-                      f"centro>1.5&pico<=0.5: {x['frac_centroide_>1.5_y_pico_<=0.5']} spm={x['frac_single_pixel_mode']}")
+                      f"centro>1.5&máximo<=0.5: {x['frac_centroide_>1.5_y_pico_<=0.5']} spm={x['frac_single_pixel_mode']}")
 
     print("\n== ESTRATO DOBLE (solo summit vs summit∪far con pc.vrp_mw) ==")
     for s in SENSORES:

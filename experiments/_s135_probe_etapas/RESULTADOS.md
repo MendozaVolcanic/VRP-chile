@@ -45,7 +45,7 @@ aplica»).
 Distancias al `vent_*` de `volcanoes.yaml` (= ancla de detección en los dos volcanes;
 verificado en el run). «vs fondo» = BT del píxel menos `t_bg_k` global del record del probe.
 
-| pasada | régimen | record hoy | Test 1: n máscara / disco | cráter <0,5 km en máscara (rango BT) | px más cercano al vent | `keep_peak` | (T1 ∩ dNTI) sin pico | second pass |
+| pasada | régimen | record hoy | Test 1: n máscara / disco | cráter <0,5 km en máscara (rango BT) | px más cercano al vent | `keep_peak` | (T1 ∩ dNTI) sin máximo | second pass |
 |---|---|---|---|---|---|---|---|---|
 | Villarrica 07-01 05:00 N20 | viejo (persistido `test1_roi` 0,0 km, t_bg 270,1) | **`ctx_cluster` 3,789 km**, t_bg **266,81**, fp 0 | 49 / 112 | **0** | 0,177 km · 239,49 K (**−27,3 K**) · fuera | 2,678 km W · 263,86 K (**−2,95 K**) · argmax del disco | 0 px (dNTI 0) → sale 1 px | active 0 → **2 nuevos, 2/2 ≤ 3 K** |
 | Villarrica 08-14 04:42 N20 | viejo (persistido `test1_roi` 0,0 km, t_bg 262,78) | **`ctx_cluster` 2,076 km**, t_bg **252,42**, fp **5** | 36 / 74 | 2 (rango 24) · 249,66 y 250,68 K (−2,8 / −1,7 K) | 0,188 km · en máscara | no aplicó | — | active 5 → 2 nuevos, 2/2 ≤ 3 K |
@@ -66,7 +66,7 @@ Distingue «borde del disco = cota baja en todas direcciones» de «valle de un 
 |---|---|---|---|
 | Villarrica 07-01 | 239,5 · 238,0 · 239,8 · 238,9 · 239,9 · 240,2 · 245,1 · 242,5 · 245,8 · 243,8 · 249,5 · 247,0 | N +10,4 · NE +12,1 · E +6,3 · SE +8,2 · S +5,6 · SW +6,5 · W +10,0 · NW +3,8 | **gradiente radial en los 8 octantes**: es el cono entero, no un valle. Pero 239 K en la cumbre son 27 K bajo el fondo global, más de lo que da la cota: **nube sobre la cumbre no descartada** (sin I05 en el probe) |
 | Villarrica 08-14 | 250,2 · — · 247,8 · 243,7 · 245,5 · 248,2 · 248,2 · 246,4 · 246,9 · 251,8 · 249,0 · 250,1 | N −3,7 · NE −4,1 · E −1,1 · SE +0,4 · S +12,6 · SW +12,7 · W −1,8 | asimétrico: sube sólo al S/SW (12,6-12,7 K). Un lado, no el cono entero |
-| Villarrica 08-31 | 260,3 · 261,0 · 260,3 · 261,4 · 260,5 · 260,1 · 260,4 · 256,9 · 260,4 · 261,8 · 260,4 · 260,5 | N −1,5 · NE +3,0 · **E +6,3** · SE +1,0 · S −0,6 · SW −2,1 · W −2,6 · NW +1,7 | **plano** (~260 K en todo el disco). El pico es un píxel discreto a 2,97 km E, +8 K sobre su entorno, contextualmente anómalo (dNTI): no es el gradiente |
+| Villarrica 08-31 | 260,3 · 261,0 · 260,3 · 261,4 · 260,5 · 260,1 · 260,4 · 256,9 · 260,4 · 261,8 · 260,4 · 260,5 | N −1,5 · NE +3,0 · **E +6,3** · SE +1,0 · S −0,6 · SW −2,1 · W −2,6 · NW +1,7 | **plano** (~260 K en todo el disco). El máximo es un píxel discreto a 2,97 km E, +8 K sobre su entorno, contextualmente anómalo (dNTI): no es el gradiente |
 | Láscar 06-17 | 288,8 · 266,5 · 260,3 · 258,9 · 260,4 · 259,2 · 259,1 · 258,9 · 258,8 · 259,3 · 259,8 · 260,2 | N −7,0 · NE −2,7 · E −3,1 · SE −31,1 · S −2,1 · SW +3,6 · W −6,0 · NW −4,2 | cráter caliente y aislado; el disco es plano a 259-260 K |
 | Láscar 07-09 | 279,8 · 264,2 · 260,1 · 258,4 · … · 261,0 | N −2,8 · NE −13,2 · E −3,6 · SE −18,8 · S +4,9 · SW +6,5 · W −2,3 · NW −3,3 | ídem |
 | Láscar 07-10 | 272,2 · 265,4 · 259,0 · 259,4 · … · 260,7 | N −6,2 · NE −6,1 · E −14,9 · SE +2,4 · S +4,3 · SW +4,7 · W −9,0 · NW +1,5 | ídem |
@@ -75,14 +75,14 @@ Distingue «borde del disco = cota baja en todas direcciones» de «valle de un 
 del disco, 3 K bajo el fondo»). Ese es el 07-01. El 08-14 es un flanco S tibio (y hoy dispara
 el first pass, no el Test 1). El 08-31 es un objeto discreto a 3 km E del cráter que sobrevive
 al filtro contextual por mérito propio: **`keep_peak` es inerte esa noche** (la intersección ya
-tenía sus 2 píxeles; agregar el pico no cambió nada). Qué es ese objeto a 3 km E (roca
+tenía sus 2 píxeles; agregar el máximo no cambió nada). Qué es ese objeto a 3 km E (roca
 expuesta, infraestructura, otra cosa) es pregunta para Nicolás: el probe no lo puede decir.
 
 ## 2. El criterio pre-registrado, aplicado tal cual
 
 | enunciado | condición | resultado |
 |---|---|---|
-| H1 confirmada | las 3 de Villarrica con ≥1 px de máscara a <0,5 km **y** pico a >2 km; las 3 de Láscar con pico <0,5 km si aplica | nevado **1/3** (sólo 08-31); control 3/3 («no aplica» en las tres) |
+| H1 confirmada | las 3 de Villarrica con ≥1 px de máscara a <0,5 km **y** máximo a >2 km; las 3 de Láscar con máximo <0,5 km si aplica | nevado **1/3** (sólo 08-31); control 3/3 («no aplica» en las tres) |
 | H1 refutada | en Villarrica el cráter no está en `mask_contributing` | **SÍ, 07-01** (0 px a <0,5 km; el más cercano, a 0,177 km, está 27 K bajo el fondo) |
 | H2 confirmada | ≥90 % de `newly_active` con first pass vacío tienen bt − t_bg ≤ 3 K | **2/2 = 100 %**, una sola pasada (07-01). n insuficiente para un umbral del 90 %: se reporta, no se cierra |
 
@@ -96,7 +96,7 @@ Qué significa la refutación, en el sentido exacto del diseño: *«el Test 1 ni
 cráter y el problema está antes, en el ROI/fondo del Test 1»*. Apagar `keep_peak` no
 recupera un cráter que no está en la máscara. Lo que apagarlo hace en estas noches:
 
-| noche | `keep_peak` ON (hoy) | `keep_peak` OFF (Test 1 ∩ dNTI, sin pico) |
+| noche | `keep_peak` ON (hoy) | `keep_peak` OFF (Test 1 ∩ dNTI, sin máximo) |
 |---|---|---|
 | 07-01 | pc = 1 px del borde W (0,13 MW); posición final del second pass a 3,789 km | **0 px del Test 1**: no se publica el nivel base falso. Quedan los 2 px del second pass sin activos (H2/D2) |
 | 08-14 | `keep_peak` no corre (first pass 5 px) | igual |
@@ -137,13 +137,13 @@ Lo que el probe cambia del A/B recomendado en AUDIT_S134 §D:
 
 1. **La pregunta ya no es «¿`keep_peak` descarta el cráter?»** (no: el cráter no está en la
    máscara, o está en el rango 24-33 y bajo el fondo). Es **«¿apagar `keep_peak` elimina el
-   nivel base falso sin perder las noches en que el pico sí es el cráter?»** — y esas noches
+   nivel base falso sin perder las noches en que el máximo sí es el cráter?»** — y esas noches
    están en **Lastarria (60 %), Tupungatito (34 %), Isluga (30 %)** de corroboración MIROVA
    (S134 F3), no en Villarrica. El probe no las miró: eran 6 pasadas, 3 y 3, por diseño.
 2. **Paso 0 antes del A/B**: correr este mismo probe sobre 3 pasadas `test1_roi` con alerta
    MIROVA de Lastarria y 3 de Tupungatito (la cara cat-b de la tensión A83/A84). Si en esas
-   noches el pico está a <0,5 km del cráter y es el rango 1 de la máscara, `keep_peak` OFF
-   las pierde y el A/B tiene que medir ese FN; si el pico también es el borde, la tensión
+   noches el máximo está a <0,5 km del cráter y es el rango 1 de la máscara, `keep_peak` OFF
+   las pierde y el A/B tiene que medir ese FN; si el máximo también es el borde, la tensión
    era aparente. Costo: el yml ya existe, 5 minutos de CI, sin tocar `pipeline/`. Dos exigencias que este
    probe no cumplió: **noches despejadas** (capturar también I05 y exigir que la mediana del
    disco no esté a más de ~10 K del fondo global, para no repetir el 07-01), y un **control que
@@ -164,7 +164,7 @@ Lo que el probe cambia del A/B recomendado en AUDIT_S134 §D:
    Lastarria/Tupungatito/Isluga **y** el nivel base falso cae ≥ 80 % en los nevados.
 
 **Actualización S135 (mismo día)**: el paso 0 del punto 2 ya corrió — `RESULTADOS_PASO0.md`.
-Veredicto INTERMEDIA: 0 pérdidas con el pico en el cráter, 2 reales en Lastarria (campo fumarólico,
+Veredicto INTERMEDIA: 0 pérdidas con el máximo en el cráter, 2 reales en Lastarria (campo fumarólico,
 A84), 2 coincidencias (Tupungatito/Isluga). D1 y D2 acoplados: 4 brazos.
 
 ## 5. Límites de lo medido

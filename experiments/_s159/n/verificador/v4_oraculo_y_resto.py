@@ -50,7 +50,7 @@ print("   fuente de mirova_vrp en las 145 de geo_linear:", dict(src))
 # las 36 que geo_linear no detecta
 nd = [i for i in pos if i not in det["geo_linear"]]
 print("   no detectadas por geo_linear:", len(nd), collections.Counter(obj[i]["volcan"] for i in nd),
-      "| motivo:", collections.Counter((res[i]["oraculo"]["geo_linear"].get("motivo_vacio") if not res[i]["oraculo"]["geo_linear"].get("npix") else "pico fuera de inner") for i in nd))
+      "| motivo:", collections.Counter((res[i]["oraculo"]["geo_linear"].get("motivo_vacio") if not res[i]["oraculo"]["geo_linear"].get("npix") else "maximo fuera de inner") for i in nd))
 # A3 oraculo como brazo
 print("\nA3. oraculo como brazo (ponderado como los brazos; E = bajo 1 MW perdidas + negativos publicados)")
 base = [i for i in ok if obj[i]["peso"] > 0]
@@ -78,7 +78,7 @@ for v in ("geo_linear", "geo_linear_anillo_sensible"):
         x = res[i]["oraculo"][v]
         pk = max(x["pixeles"], key=lambda p: p[4]) if x.get("npix") else None
         print(f"     pierde protegida id {i} {obj[i]['volcan']} {obj[i]['hora_utc']} MIROVA {obj[i]['mirova_vrp']} "
-              f"dist MIROVA {[m.get('dist_km') for m in obj[i]['mirova']]} | O {x.get('npix')}px pico a {pk[3] if pk else None} km "
+              f"dist MIROVA {[m.get('dist_km') for m in obj[i]['mirova']]} | O {x.get('npix')}px mas caliente a {pk[3] if pk else None} km "
               f"(inner {inner[obj[i]['volcan']]}) motivo {x.get('motivo_vacio')}")
 # A4
 print("\nA4. C contra K")

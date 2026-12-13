@@ -242,7 +242,7 @@ gránulo que nuestra detección (A109), así que describe el campo de MIROVA, no
   image», y llama no aptos a los del borde de la matriz remuestreada y a los de dNTI o dETI bajo -0,1
   (`documentacion/sp426.5.pdf`, páginas renderizadas 5 y 7 del PDF). Nosotros medimos sobre el gránulo nativo y en el
   borde del barrido el pozo tiene menos píxeles (mediana 12.021 con cenit de 50° o más contra 16.323 bajo 30°). El
-  TIF de MIROVA es suave (autocorrelación a una celda 0,968, S147 H3), lo que podría bajar la σ del ruido más que el pico.
+  TIF de MIROVA es suave (autocorrelación a una celda 0,968, S147 H3), lo que podría bajar la σ del ruido más que el máximo.
 - En contra: en MODIS el remuestreo al vecino más cercano **subió** la σ 13 a 15 % (`experiments/_s137/RESULTADO_SIGMA_DNTI.md`);
   y en la imagen de MIROVA 7 de 10 perdidas no superan 5 σ (§5). Para VIIRS 375 con interpolación nunca se midió.
 - **Medición que decide**: la sonda del §7 calcula, para las mismas pasadas, dNTI, dETI, μ y σ en (a) el gránulo nativo,

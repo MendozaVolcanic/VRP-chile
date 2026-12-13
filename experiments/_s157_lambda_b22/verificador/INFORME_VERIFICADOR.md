@@ -92,7 +92,7 @@ El script informa también `n_kernel_local = 10` de 24, dato que el README no me
 `anomaly_pixels` (que guarda `bt_k` y su `vrp_mw`) despejo el fondo efectivamente restado,
 L_bg,i = Planck21(bt) − vrp·10⁶/(18,9·10⁶), que vale también con kernel local (es el fondo por píxel), y
 F_i = (Planck22(bt) − Planck22(T_bk,i)) / (Planck21(bt) − L_bg,i). Sin suponer n_eff ni fondo:
-F del píxel pico mín **1,0514**, mediana **1,0575**, máx **1,0753**; F ponderado por VRP mín 1,0520, máx
+F del píxel más caliente mín **1,0514**, mediana **1,0575**, máx **1,0753**; F ponderado por VRP mín 1,0520, máx
 1,0753; rango de todos los píxeles 1,0514 a 1,0753. El extremo bajo (Chillán 2026-10-16 01:40, 9,25 MW, dos
 píxeles fuera del modo de un píxel) es 1,051 a 1,052, no 1,053: la aproximación del script con n_eff = n_pixels
 lo sobreestima 0,001 (su propio `F_si_n_eff_1` da 1,0501). En los 10 records con kernel local (PCC,
@@ -116,9 +116,9 @@ incompleta: el predicado del tablero también tiene umbrales de magnitud en los 
 743 records MODIS con K, escalando la magnitud: con F = 1,05, 1,0753 y 1,20, **0 cambios** (21 publicados, 0
 artefactos); control positivo con F = 100: 5 cambios (el instrumento ve). La conclusión del README se sostiene
 para el corpus de hoy; la razón no es general.
-(b) Ranking del píxel pico (`hotspot_*`, `final_hotspot`, `keep_peak`): con fondo escalar y área uniforme el VRP
+(b) Ranking del píxel más caliente (`hotspot_*`, `final_hotspot`, `keep_peak`): con fondo escalar y área uniforme el VRP
 por píxel es monótono en bt con cualquier λ; con kernel local podría reordenarse. Medido (`swap_top.py`): 11
-records con 2 o más píxeles de VRP > 0, **0 cambios de pico**. La selección de cúmulo `vent_anchored` sólo usa el
+records con 2 o más píxeles de VRP > 0, **0 cambios de máximo**. La selección de cúmulo `vent_anchored` sólo usa el
 signo del VRP y el VRP como desempate (`clustering.py:143-154`), y el signo no cambia (misma λ en píxel y fondo).
 (c) El caso borde del README §8 es **calculable**, no desconocido: Chillán 2026-10-01 01:45 tiene el segundo
 píxel del cúmulo con bt 266,93 K bajo t_bg 271,72 K, o sea VRP 0 con cualquier λ. Con el flag la suma pasa a

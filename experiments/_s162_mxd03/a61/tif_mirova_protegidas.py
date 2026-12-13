@@ -54,4 +54,4 @@ for vol, dt, fn in CASOS:
         print("   cumulo %s: lat %.5f lon %.5f, a %.2f km del crater (%s) | a %.2f km de la celda caliente de MIROVA | cae en la celda (%d,%d) del TIF" % (
             b, bl, bo, float(f[b + "_dist"]), f[b + "_rumbo"], haversine_km(bl, bo, lat[lm], lon[lm]),
             *np.unravel_index(np.argmin(np.vectorize(haversine_km)(bl, bo, lat, lon)), a.shape)))
-    print("   MIROVA en la tabla: VRP %s, Distancia_km %s | pixel mas caliente por indice (pico): C a %s km, M a %s km del crater" % (f["mirova_vrp"], f["mirova_dist"], f["pico_C_dist"], f["pico_M_dist"]))
+    print("   MIROVA en la tabla: VRP %s, Distancia_km %s | pixel mas caliente por indice (maximo): C a %s km, M a %s km del crater" % (f["mirova_vrp"], f["mirova_dist"], f["pico_C_dist"], f["pico_M_dist"]))

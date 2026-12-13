@@ -3,7 +3,7 @@
 Pregunta decisiva: ¿el NTI máximo CONCENTRADO en el núcleo (<1 km del cráter)
 separa las pasadas con lava (MIROVA ALERTA) de las pasadas de pura topografía
 (noche sin ALERTA)? El centroide promediado NO separa (pierde recall, S105 offline).
-La hipótesis es que el PICO de NTI sí: lava = NTI_max en el núcleo destaca sobre el
+La hipótesis es que el MÁXIMO de NTI sí: lava = NTI_max en el núcleo destaca sobre el
 anillo; topografía = el NTI_max cae en el anillo/valle, el núcleo no destaca.
 
 Si el discriminante existe → fix = gate de foco NTI en el inner-radius (Enfoque 1) o
@@ -81,9 +81,9 @@ def analyze(sat, l1b_path, geo_path):
         m = np.where(mask, nti, -np.inf)
         iy, ix = np.unravel_index(np.argmax(m), m.shape)
         return nti[iy, ix], dist[iy, ix], dN[iy, ix], dE[iy, ix]
-    nc, dc, ncN, ncE = maxat(core)   # pico del núcleo
-    nr, dr, nrN, nrE = maxat(ring)   # pico del anillo
-    sig_core = (nc - nti_bg) / nti_std   # cuántos σ destaca el pico del núcleo
+    nc, dc, ncN, ncE = maxat(core)   # máximo del núcleo
+    nr, dr, nrN, nrE = maxat(ring)   # máximo del anillo
+    sig_core = (nc - nti_bg) / nti_std   # cuántos σ destaca el máximo del núcleo
     sig_ring = (nr - nti_bg) / nti_std
     # discriminante: el núcleo destaca Y supera al anillo
     disc = sig_core - sig_ring
