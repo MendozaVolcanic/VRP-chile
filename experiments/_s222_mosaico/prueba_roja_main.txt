@@ -1,0 +1,40 @@
+Salida roja de tests/test_mosaico_alertas_s222.py sobre origin/main 625e4ad18 (2026-12-13), antes de cambiar frontend/:
+E       AssertionError: node:internal/modules/cjs/loader:1404
+E         Error: Cannot find module 'D:\vrp-trabajo\worktrees\mosaico_alertas\frontend\aviso_nuevo.js'
+E       AssertionError: node:internal/modules/cjs/loader:1404
+E         Error: Cannot find module 'D:\vrp-trabajo\worktrees\mosaico_alertas\frontend\aviso_nuevo.js'
+E       AssertionError: node:internal/modules/cjs/loader:1404
+E         Error: Cannot find module 'D:\vrp-trabajo\worktrees\mosaico_alertas\frontend\aviso_nuevo.js'
+E       AssertionError: node:internal/modules/cjs/loader:1404
+E         Error: Cannot find module 'D:\vrp-trabajo\worktrees\mosaico_alertas\frontend\aviso_nuevo.js'
+E       AssertionError: node:internal/modules/cjs/loader:1404
+E         Error: Cannot find module 'D:\vrp-trabajo\worktrees\mosaico_alertas\frontend\aviso_nuevo.js'
+E       AssertionError: node:internal/modules/cjs/loader:1404
+E         Error: Cannot find module 'D:\vrp-trabajo\worktrees\mosaico_alertas\frontend\aviso_nuevo.js'
+E       AssertionError: node:internal/modules/cjs/loader:1404
+E         Error: Cannot find module 'D:\vrp-trabajo\worktrees\mosaico_alertas\frontend\aviso_nuevo.js'
+E       AssertionError: el borde de la tarjeta ya no cambia con el nivel de 48 h
+E           AssertionError: la frescura no colorea: 
+E           AssertionError: no encontré la función colorPuntoDistancia
+E           AssertionError: no encontré la función colorPuntoDistancia
+E           AssertionError: no encontré la función colorPuntoDistancia
+E       AssertionError: la carga fija la línea base (no suena)
+FAILED tests/test_mosaico_alertas_s222.py::test_primera_visita_es_linea_base_sin_novedad
+FAILED tests/test_mosaico_alertas_s222.py::test_pasada_nueva_enciende_y_recargar_no_repite_pero_conserva_el_recuadro
+FAILED tests/test_mosaico_alertas_s222.py::test_acuse_apaga_y_persiste - Asse...
+FAILED tests/test_mosaico_alertas_s222.py::test_pasada_tardia_de_otro_sensor_cuenta_y_la_vieja_no
+FAILED tests/test_mosaico_alertas_s222.py::test_lectura_fallida_no_borra_lo_visto_y_almacen_ilegible
+FAILED tests/test_mosaico_alertas_s222.py::test_cuando_suena - AssertionError...
+FAILED tests/test_mosaico_alertas_s222.py::test_sonido_apagado_por_defecto_activar_bloqueado_y_silenciar
+FAILED tests/test_mosaico_alertas_s222.py::test_la_tarjeta_no_toma_el_color_del_nivel_y_hay_recuadro_de_dato_nuevo
+FAILED tests/test_mosaico_alertas_s222.py::test_la_frescura_no_pinta_y_queda_en_el_texto
+FAILED tests/test_mosaico_alertas_s222.py::test_una_pasada_por_punto_con_la_distancia_del_tablero
+FAILED tests/test_mosaico_alertas_s222.py::test_el_minigrafico_ya_no_es_de_barras_y_colorea_cada_punto
+FAILED tests/test_mosaico_alertas_s222.py::test_el_globo_de_la_pasada_dice_las_dos_cifras_de_la_saturacion
+FAILED tests/test_mosaico_alertas_s222.py::test_cableado_carga_linea_base_y_refresco_puede_sonar
+13 failed in 1.19s
+
+Nota: después de esta corrida la prueba cambió en dos detalles, ninguno de los cuales la hacía pasar sobre main:
+la cifra esperada del globo de la pasada pasó de «VRP: 2.50 MW» a «VRP: 2.5 MW» (el formato fmtVRP de siempre) y la
+extracción de funciones agrega nombreSensor. Sobre main sigue fallando entera: frontend/aviso_nuevo.js no existe y
+mosaico.html no tiene colorPuntoDistancia, textoFrescuraPie ni revisarNuevos.
