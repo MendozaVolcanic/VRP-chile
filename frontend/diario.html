@@ -1000,6 +1000,11 @@ function renderCard(volc, jsonData, mirovaForVolc) {
   if (!c1.falla) s1.appendChild(document.createTextNode(" det. nuestras"));
   const sAgua = marcaAguaPeriodo(volc, stats.det_recs);   // S193
   if (sAgua) s1.appendChild(sAgua);
+  // S222: aviso fijo de los volcanes cuya fuente publicada es calor de lago (frontend/agua.js, AguaTablero.avisoFijo). POR
+  // QUÉ aquí también: la lista vive en un solo lugar para las tres vistas; hoy esta vista muestra los 11 con MIROVA y
+  // ninguno está en la lista, así que no se ve, pero si el diario suma esos volcanes el aviso llega solo. Sólo display.
+  const fijaAgua = typeof AguaTablero !== "undefined" && AguaTablero.avisoFijo ? AguaTablero.avisoFijo(volc.name) : null;
+  if (fijaAgua) { const sf = el("span", "sobre-agua"); sf.textContent = " (" + fijaAgua.texto + ")"; sf.title = fijaAgua.title; s1.appendChild(sf); }
   const nAz = stats.det_recs && typeof AzufralTablero !== "undefined" ? AzufralTablero.contar(stats.det_recs, volc.name) : 0;   // S220: frontend/azufral.js; sólo display
   if (nAz) { const sAz = el("span", "azufral"); sAz.style.color = AzufralTablero.COLOR; sAz.textContent = " (" + AzufralTablero.SIMBOLO + " " + nAz + (nAz === 1 ? " puede incluir" : " pueden incluir") + " el campo geotermal El Azufral)"; sAz.title = AzufralTablero.notaFicha(volc.name).title; s1.appendChild(sAz); }
   if (stats.n_det_dia > 0) {   // S193: las de día, aparte y con su sol

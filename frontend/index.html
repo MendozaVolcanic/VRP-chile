@@ -3353,6 +3353,12 @@ function buildCards() {
     if (diaEl) card.appendChild(diaEl);   // S193: detección diurna, aparte
     const aguaEl = det ? marcaAgua("vc-sobre-agua", v, det.rec) : null;   // S193: pico de la última detección sobre agua
     if (aguaEl) card.appendChild(aguaEl);
+    // S222: aviso FIJO en los volcanes cuya fuente publicada es calor de lago (estudio de #1333; lista y texto en
+    // frontend/agua.js). POR QUÉ además de la marca de arriba: esa sale sólo con una detección de 48 h sobre agua; este
+    // aviso dice lo que ya se sabe del volcán, también sin detección, y una detección SIN la marca de arriba es la que
+    // se mira. En la tarjeta compacta de los preliminares se ve (clase vc-sobre-agua). Sólo display.
+    const fijaAgua = typeof AguaTablero !== "undefined" && AguaTablero.avisoFijo ? AguaTablero.avisoFijo(v.name) : null;
+    if (fijaAgua) { const fa = el("div", "vc-sobre-agua vc-agua-fija"); fa.textContent = fijaAgua.texto; fa.title = fijaAgua.title; card.appendChild(fa); }
     const cumbreEl = avisoCumbreTarjeta("vc-calor-cumbre", v, d.records, det, innerKm);   // S194: lejana con calor en la cumbre
     if (cumbreEl) card.appendChild(cumbreEl);
     const lcCrater = pasadaAvisoCrater(d.records, det);   // S222: su pasada, para no repetirla en el máximo de día

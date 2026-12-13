@@ -1219,6 +1219,11 @@ function renderMosaico() {
       });
       card.appendChild(ag);
     }
+    // S222: aviso FIJO de calor de lago (frontend/agua.js, AguaTablero.avisoFijo; igual que la tarjeta de index.html):
+    // Laguna del Maule y Carrán-Los Venados, donde lo publicado es una fuente fija sobre agua (estudio de #1333). La
+    // marca de arriba es de la pasada; ésta, del volcán, también sin detección. Sólo display.
+    const fijaAgua = typeof AguaTablero !== "undefined" && AguaTablero.avisoFijo ? AguaTablero.avisoFijo(v.name) : null;
+    if (fijaAgua) card.appendChild(el("div", { className: "mc-sobre-agua mc-agua-fija", textContent: fijaAgua.texto, title: fijaAgua.title }));
 
     // S193: detección DIURNA de las últimas 48 h, aparte y con ☀ (espejo de la tarjeta de index.html): el valor y el
     // nivel de arriba siguen siendo de la noche, porque de día la lectura puede ser reflejo solar.

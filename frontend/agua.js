@@ -193,9 +193,41 @@
   const ESTILO_CAPA = { color: "#40c4ff", weight: 1.2, fillColor: "#40c4ff", fillOpacity: 0.18, interactive: false };
   const COLOR_AGUA = "#40c4ff";
 
+  // S222 (aprobado por Nicolás el 2026-12-13): aviso FIJO en los volcanes cuya fuente publicada es calor de un lago.
+  // POR QUÉ. El estudio de las 624 anomalías publicadas en los 42 preliminares (experiments/_s222_preliminares/INFORME.md,
+  // #1333, verificado con contexto limpio) las clasificó como calor de agua en estos dos volcanes: real, porque de noche
+  // el agua queda más tibia que la roca, pero no volcánico. La marca por pasada («pico sobre agua», arriba) sale sólo con
+  // una detección de 48 h y no dice lo que ya se sabe del volcán; este aviso sí, siempre. POR QUÉ la lista aquí y no en
+  // volcanes.js: agua.js es el módulo del agua y lo cargan las tres vistas (index, mosaico, diario); volcanes.js no lo
+  // carga el diario. Un solo lugar (A102). Cifras de la tabla por volcán del informe (§5) y de §4.1. Sólo avisa: no
+  // cambia ninguna detección, valor ni nivel. Prueba: tests/test_tarjetas_dia_agua_nubes_s222.py
+  const FUENTE_FIJA_AGUA = {
+    LagunaDelMaule: "38 de las 39 anomalías publicadas en Laguna del Maule son calor de la laguna y forman una fuente " +
+      "fija (supera al azar aun con la corrección por 32 pruebas): el punto del volcán cae dentro del lago (lo mismo " +
+      "midió S193, experiments/_s193_lagos/INFORME.md).",
+    CarranLosVenados: "34 de las 50 anomalías publicadas en Carrán-Los Venados pertenecen a una fuente fija sobre un " +
+      "lago (en la mediana, el 80 % de su celda es agua), que se repite en 29 noches y no cambia con el ángulo de visión " +
+      "del sensor, como una superficie extensa y no un foco chico; ASTER (2000 a 2017) no vio un rasgo térmico ahí.",
+  };
+  const AVISO_FIJO = "calor de lago: la fuente fija de este volcán está sobre agua (no volcánica)";
+
+  // {texto, title} para la tarjeta del volcán, o null si no está en la lista.
+  function avisoFijo(volcan) {
+    const detalle = Object.prototype.hasOwnProperty.call(FUENTE_FIJA_AGUA, volcan) ? FUENTE_FIJA_AGUA[volcan] : null;
+    if (!detalle) return null;
+    return {
+      texto: "💧 " + AVISO_FIJO,
+      title: detalle + " Es el estudio de las anomalías publicadas en los 42 volcanes preliminares " +
+        "(experiments/_s222_preliminares/INFORME.md). El calor es real, porque de noche el agua queda más tibia que la " +
+        "roca a su alrededor, pero no es volcánico. Este aviso es fijo y no cambia ninguna detección, valor ni nivel. " +
+        "Una detección de este volcán sin la marca «pico sobre agua» tiene su píxel más caliente fuera del agua: esa se " +
+        "mira con atención (una erupción también puede empezar en el agua, así que tampoco la marca descarta).",
+    };
+  }
+
   const AguaTablero = {
     UMBRAL_CELDA, FUENTE, ESTILO_CAPA, COLOR_AGUA, ladoCeldaKm, fraccionAgua, pixelPico, aguaDePasada,
-    textoAgua, tituloAgua, cargarCapa, capaEnCache,
+    textoAgua, tituloAgua, cargarCapa, capaEnCache, FUENTE_FIJA_AGUA, avisoFijo,
   };
 
   if (typeof module !== "undefined" && module.exports) module.exports = AguaTablero;
