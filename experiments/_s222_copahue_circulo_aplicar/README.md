@@ -16,9 +16,9 @@ que no es del volcán. Reproceso de la historia aprobado por Nicolás el 2026-12
 | `aplicar_copahue_v750.py`, `aplicar_copahue_v750.sh` | Reemplazo sólo de VIIRS 750 de Copahue; reglas en el docstring; lo corre `.github/workflows/aplicar-reemplazo.yml` |
 | `ensayo/informe.json` | Ensayo (sin escribir) sobre la serie publicada de `origin/main` `c4e386a37` |
 | `ensayo/inventario_alertas_salida.txt` | `scripts/inventario_alertas_reemplazo.py` sobre una copia de esa serie, antes y después de aplicar |
-| `ensayo/chequeo_caja_salida.txt` | `chequeo_caja.py` sobre la copia ya aplicada |
+| `ensayo/chequeo_caja_salida.txt` | `chequeo_caja_copahue.py` sobre la copia ya aplicada |
 | `efecto_reemplazo.py`, `efecto_reemplazo_salida.txt` | Qué cambia en la serie, comprobado por fuera del script |
-| `chequeo_caja.py` | Cuenta las pasadas VIIRS 750 de Copahue por caja; sale con 1 si queda alguna sin `circulo` que no sea de día, anterior a #1327 y de 0 MW |
+| `chequeo_caja_copahue.py` | Cuenta las pasadas VIIRS 750 de Copahue por caja; sale con 1 si queda alguna sin `circulo` que no sea de día, anterior a #1327 y de 0 MW |
 
 Pruebas: `tests/test_aplicar_copahue_circulo_s222.py`.
 
@@ -57,4 +57,4 @@ De `ensayo/informe.json`, `efecto_reemplazo_salida.txt` y `ensayo/inventario_ale
 
 Con `aplicar-reemplazo.yml`: script `experiments/_s222_copahue_circulo_aplicar/aplicar_copahue_v750.sh`, pruebas
 `tests/test_aplicar_copahue_circulo_s222.py`, tag defensivo `pre-s222-copahue-circulo`. Después, sobre main:
-`python experiments/_s222_copahue_circulo_aplicar/chequeo_caja.py data/mirova_equivalent/Copahue.json`.
+`python experiments/_s222_copahue_circulo_aplicar/chequeo_caja_copahue.py data/mirova_equivalent/Copahue.json`.

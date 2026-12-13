@@ -40,7 +40,7 @@ REGLAS, y por qué:
   Una pasada publicada de día (`diag_codigo_mirova.dayflag == 1`) sin par no es una descarga fallida: se conserva con
   su caja, se lista aparte y no cuenta en el tope de sin par. No se reprocesan: son 0 MW, el día en la réplica es una
   decisión abierta (#813) y reprocesarlas pediría despachar desde una rama con un perfil que no está en main; desde
-  #1327 el NRT ya las escribe con `circulo`. `chequeo_caja.py` las cuenta aparte.
+  #1327 el NRT ya las escribe con `circulo`. `chequeo_caja_copahue.py` las cuenta aparte.
 - Sin par nocturno: el reproceso no tiene esa pasada; con el mismo código de la vía sólo pasa si una descarga falló.
   Se conserva y se lista; sobre el tope se rehúsa. Además se rehúsa todo día con VIIRS 750 nocturno por reemplazar y
   ningún VIIRS 750 en la unión (un trozo que no bajó esa familia). El tope del .sh es 0.

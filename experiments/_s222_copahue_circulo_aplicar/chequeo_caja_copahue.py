@@ -9,7 +9,7 @@ una sola caja salvo esas: cuenta por caja, separa las de día anteriores a #1327
 escribe la frase del informe con los números calculados aquí. Sale con 1 si queda alguna sin `circulo` que no sea de
 día, anterior a #1327 y de 0 MW; con 0 si no.
 
-Uso: python chequeo_caja.py <Copahue.json> [--desde 2025-02-15]
+Uso: python chequeo_caja_copahue.py <Copahue.json> [--desde 2025-02-15]
 """
 import argparse
 import collections

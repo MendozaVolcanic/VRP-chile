@@ -346,7 +346,7 @@ def test_el_commit_del_reproceso_tiene_la_caja_circulo_en_copahue():
 
 
 def test_chequeo_caja_cuenta_lo_que_no_es_circulo():
-    import chequeo_caja as cc
+    import chequeo_caja_copahue as cc
     s = op(pub("2025-02-14 05:00"), rec("2025-02-16 05:00", "VIIRS_NOAA20_750"),
            pub("2025-02-16 06:00", "VIIRS_NOAA21_750"), pub("2025-02-16 06:00", "VIIRS_NOAA21"))
     n, caja, otras = cc.contar(s, "2025-02-15")
@@ -355,7 +355,7 @@ def test_chequeo_caja_cuenta_lo_que_no_es_circulo():
 
 
 def test_chequeo_caja_separa_las_de_dia_anteriores_a_1327_con_0_mw():
-    import chequeo_caja as cc
+    import chequeo_caja_copahue as cc
     s = op(pub("2026-11-26 17:48", dayflag=1),                       # explicada
            rec("2026-12-13 18:00", "VIIRS_NOAA20_750", dayflag=1),   # ya circulo
            pub("2026-11-27 17:30", dayflag=1, vrp=0.5, celdas=[(1, 1)]),  # de día con potencia: sin explicar
