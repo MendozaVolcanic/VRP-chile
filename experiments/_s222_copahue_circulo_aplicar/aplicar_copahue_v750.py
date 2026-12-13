@@ -16,7 +16,9 @@ volcán. En Copahue esa región era el cuadro `def` de MIROVA; el PR #1327 la ca
 toda celda a 4 km o menos del centro de la grilla). Desde el merge, el NRT escribe con `circulo`; la serie anterior
 quedó con `def`. Una serie con dos cajas muestra un cambio que no es del volcán. Este script pasa a
 `data/mirova_equivalent/` el reproceso con `circulo` (run 49108404781, despachado desde main `13437f5ad`, perfil
-`_s172_retro_paquete`), unido en `historia_circulo/Copahue.json.gz`. Precedente: Cordón Caulle con `crater` (S184,
+`_s172_retro_paquete`; su trozo 34 falló sólo porque el 2026-12-13 no había terminado y se repitió para 2026-11-27 a
+2026-12-12 en el run 49126127887, desde el tag `s222-copahue-reproc-13437f5` del mismo commit), unido en
+`historia_circulo/Copahue.json.gz`. Las pasadas VIIRS 750 del 2026-12-13 ya las escribió el NRT con `circulo`. Precedente: Cordón Caulle con `crater` (S184,
 `experiments/_s184_pcc_crater_aplicar/`), del que este script es calco salvo las reglas marcadas «distinto de PCC».
 
 REGLAS, y por qué:
