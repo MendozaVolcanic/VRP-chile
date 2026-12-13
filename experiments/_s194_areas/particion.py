@@ -448,9 +448,9 @@ def imprimir(res):
           "área); de ésas, publicadas lejanas por la regla «radiante»; publicadas cumbre con calor también fuera; "
           "pasadas sin calor en el cráter; píxeles en borde de área.")
     print("Ojo (S221): «lejana» y «cumbre» son distance_class, que usa el radio interno de MIROVA; el cráter de la "
-          "partición es radio_crater_km donde existe (Cordón Caulle: 20 km contra 2,2 km). En Cordón Caulle los cruces "
-          "cráter y publicada lejana o cumbre no son comparables con los otros volcanes; la fila TODAS_sin_radio_propio "
-          "los deja fuera.")
+          "partición es radio_crater_km donde existe (Cordón Caulle 2,2 km contra 20; Lastarria 1,6 contra 3; Nevados de "
+          "Chillán 4,0 contra 5). En esos tres los cruces cráter y publicada lejana o cumbre no son comparables con los "
+          "otros volcanes; la fila TODAS_sin_radio_propio los deja fuera.")
     tot = collections.defaultdict(collections.Counter)
     for v, dv in res["volcanes"].items():
         for f, c in dv["por_familia"].items():
