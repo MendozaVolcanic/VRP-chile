@@ -46,13 +46,33 @@ contexto o comparación (A9: MIROVA es Torino, Firenze y Sapienza).
   usa el método citado (el único repositorio público del grupo, `godiecl/varis`, no tiene licencia). Reemplazar el paso manual es una divergencia propia que el código declara.
 - **Aplicabilidad**: piso B sobre los mismos píxeles del piso A. Casos del paper para validar: Láscar, pico de SWIR1
   del 2013-04-28 (372 W/m²/sr/µm; el de SWIR2 es del 2013-05-14; el paper no dice el sensor y en abril de 2013
-  operaban ETM+ y OLI: comprobarlo antes de usarlo; p. 19, Fig. 10) y Villarrica, OLI del 2015-02-06 (Fig. 6, p. 18).
+  operaban ETM+ y OLI; p. 24, Fig. 10) y Villarrica, OLI del 2015-02-06 (Fig. 6, p. 18). S221: esas dos fechas son
+  de OLI (no hay ETM+ esos días en la órbita de Láscar), la Fig. 10 es una barra por imagen y pone los dos picos con
+  las fechas cruzadas respecto del texto; comparación completa en `experiments/_s221_piso_b/INFORME.md`.
 
 ### Material suplementario S1 de Layana 2020: informe VIPS de ejemplo
 - **PDF**: `documentacion/Layana_2020_RemoteSens_suplementario_S1_VIPS.pdf` (5 p.).
 - **Rol**: muestra los parámetros por defecto del sistema VIPS (emisividad espectral, radiancia atmosférica
   ascendente, transmisividad) en un informe de Láscar (p. 1). Se citan como «valor por defecto de VIPS», no como
   constantes físicas generales.
+
+### Blackett 2014, USGS y Gerace y Montanaro 2017: el 0,29 de la banda 10 de Landsat 8 (S221)
+- **Referencias**: Blackett M. (2014). *Early Analysis of Landsat-8 Thermal Infrared Sensor Imagery of Volcanic
+  Activity*. Remote Sensing 6(3):2282. DOI 10.3390/rs6032282. Licencia CC BY. Gerace A., Montanaro M. (2017).
+  *Derivation and validation of the stray light correction algorithm for the thermal infrared sensor onboard Landsat
+  8*. Remote Sensing of Environment 191:246. DOI 10.1016/j.rse.2017.01.029. Barsi J. y otros (2017), SPIE,
+  DOI 10.1117/12.2276045 (sólo el resumen, en la página de USGS). USGS, *Landsat 8-9 OLI-TIRS Collection 2 Level 1
+  Data Format Control Book*, LSDS-1822 v7.0 (marzo de 2025). USGS, avisos de calibración de Landsat 8,
+  https://www.usgs.gov/landsat-missions/landsat-8-oli-and-tirs-calibration-notices.
+- **PDF**: sin versionar; copias locales en `documentacion/Blackett_2014_RemoteSens_Landsat8_TIRS.pdf`,
+  `documentacion/Gerace_Montanaro_2017_RSE_stray_light.pdf` (copia del repositorio de RIT; Elsevier, no redistribuir)
+  y `documentacion/USGS_LSDS-1822_C2_L1_DFCB_v7.pdf`.
+- **Rol**: deciden que el piso B no reste el 0,29 de Layana 2020 §2.5. Blackett (p. 7, Ec. 3) lo resta sobre una
+  escena del 2013-04-29 bajada antes de la corrección de USGS. Gerace y Montanaro (p. 247) dicen que el producto L1T
+  de entonces ya tenía quitado ese error medio de 0,29 en la banda 10. Los avisos de USGS: el offset se aplicó en el
+  procesamiento desde el 2014-02-03; el aviso del 2019-12-15 dice que esa corrección inicial se retiró al implantar
+  en la Colección 1 la corrección completa de luz parásita. El DFCB de Colección 2 (p. 34 del PDF) documenta el campo
+  `DATA_SOURCE_TIRS_STRAY_LIGHT_CORRECTION`, que el MTL de las escenas que lee el piso B trae con valor `"TIRS"`.
 
 ### Aguilera, Caro y Layana 2021: lagos del cráter del Peteroa, 1984 a 2020
 - **Referencia**: Aguilera F., Caro J., Layana S. (2021). *The Evolution of Peteroa Volcano (Chile-Argentina) Crater

@@ -62,7 +62,7 @@ reemplaza a la RT; una baseline nueva de S2 reemplaza a la vieja; nunca al revé
 
 | Campo | Qué es |
 |---|---|
-| `metodo`, `version` | `"layana2020_adaptado"`, entero |
+| `metodo`, `version` | `"layana2020_adaptado"`, entero. `version` 1 hasta S220: en Landsat 8 la banda 10 se corregía restando 0,29 W m⁻² sr⁻¹ µm⁻¹ (doble corrección en Colección 2); `version` 2 desde S221, sin esa resta. Sólo cambian los valores de `tir` de Landsat 8 (radiancia, temperatura y flujo; la detección no). El flujo diario no relee escenas ya registradas: conviven las dos versiones |
 | `experimental`, `rotulo` | siempre `true` y `"No es MIROVA"` (el registro rechaza otra cosa) |
 | `mascara_partida` | `"piso_a"`: los candidatos son los píxeles finales del piso A (divergencia propia) |
 | `swir1`, `swir2` | por banda: `n_pix`, `radiancia_w_m2_sr_um` (suma del exceso sobre los píxeles térmicos), `mu`, `sigma`, `k` (3, Ec. 10). `null` en los valores que no se pudieron medir |
