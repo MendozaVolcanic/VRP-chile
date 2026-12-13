@@ -1,0 +1,153 @@
+name: Vigilancia del sitio publicado (Pages)
+
+# S223. POR QUE: el 2026-12-13 el despliegue 49152348836 de pages-deploy.yml termino en verde y el sitio sirvio con
+# HTTP 200 y 0 bytes seis archivos .js (periodo.js, cumbre.js, crater_no_medido.js, descargas.js,
+# grilla_preliminares.js y cese_plataformas.js) aunque el artefacto los traia completos. index.html quedo en
+# «Cargando datos» y nada aviso. El redespliegue 49154364863 no lo arreglo: cambio que archivos salian vacios
+# (index.html, cobertura.js, JSON del tablero), de forma intermitente. Un despliegue verde no prueba que el sitio
+# sirva bien. Este workflow, al terminar cada despliegue exitoso, baja el artefacto que se subio y, tras esperar que
+# venza la cache del CDN (max-age=600; el CDN ignora el query string, asi que no hay atajo), compara con el sitio los
+# .js, .html y .css de primer nivel (contenido identico) y los JSON que lee el tablero (largo distinto de 0):
+# scripts/vigilar_pages_servido.py, probado en tests/test_vigilar_pages_servido_s223.py. Pide dos pasadas limpias
+# seguidas (la falla fue intermitente). Si no las logra: issue con etiqueta nrt-alert (el patron de vigilarCadencia
+# en scripts/nrt_monitor_decision.js) y job en rojo. Cuando una revision posterior sale bien, comenta «Recuperado» y
+# cierra el issue. No redespliega: el redespliegue de ese dia cambio que salia vacio en vez de arreglarlo.
+#
+# POR QUE APARTE Y NO COMO TERCER JOB DE pages-deploy.yml: ese workflow tiene `concurrency: pages` con
+# cancel-in-progress, y el despliegue siguiente (cada hora o menos) cancelaria la revision a medias y con ella la
+# alerta; ademas la revision dura de 13 a 18 minutos y alargaria cada despliegue. Aqui el grupo es otro y va a nivel
+# de job: no cancela despliegues ni es cancelado por ellos, y las corridas omitidas (despliegue cancelado o fallido)
+# no entran al grupo. Dentro del grupo NO se cancela la revision en curso: con despliegues exitosos cada menos de 13
+# minutos (pasa: 17:24, 17:33 y 17:45 UTC el 2026-12-13) ninguna terminaria. Queda a lo mas una pendiente (la mas
+# nueva). Una revision cuyo despliegue ya fue reemplazado no alerta: antes de abrir el issue se comprueba que no haya
+# un despliegue exitoso posterior con artefacto (su diferencia con el sitio puede ser legitima; la revision del nuevo
+# decide).
+#
+# PERMISOS: contents read (checkout del script); actions read (leer el artefacto de la corrida de despliegue);
+# issues write (la alerta). Ni pages ni id-token: no despliega nada.
+#
+# A43: "on" entre comillas (Norway Problem de YAML 1.1).
+"on":
+  workflow_run:
+    workflows: ["Deploy GitHub Pages"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      corrida:
+        description: "id de la corrida de pages-deploy a revisar (vacio: la ultima exitosa)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  actions: read
+  issues: write
+
+jobs:
+  revisar:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      # Las corridas que el if omitiria (despliegue cancelado o fallido) caen en un grupo propio, por si GitHub
+      # evalua la concurrencia antes del if: asi no le quitan el lugar a una revision real.
+      group: ${{ (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success') && 'vigilancia-pages' || format('vigilancia-pages-omitida-{0}', github.run_id) }}
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      SITIO: "https://mendozavolcanic.github.io/VRP-chile/"
+      TITULO: "Pages sirve archivos vacios o distintos a lo desplegado"
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          sparse-checkout: scripts/vigilar_pages_servido.py
+          sparse-checkout-cone-mode: false
+
+      - name: Elegir la corrida de despliegue y bajar su artefacto
+        id: art
+        env:
+          CORRIDA_EVENTO: ${{ github.event.workflow_run.id }}
+          CORRIDA_MANUAL: ${{ inputs.corrida }}
+        run: |
+          CORRIDA="${CORRIDA_EVENTO:-$CORRIDA_MANUAL}"
+          if [ -z "$CORRIDA" ]; then
+            CORRIDA=$(gh run list --workflow pages-deploy.yml --branch main --status success -L 1 --json databaseId --jq '.[0].databaseId')
+          fi
+          case "$CORRIDA" in ''|*[!0-9]*) echo "::error::corrida invalida: '$CORRIDA'"; exit 2;; esac
+          echo "corrida=$CORRIDA" >> "$GITHUB_OUTPUT"
+          N=$(gh api "repos/$GH_REPO/actions/runs/$CORRIDA/artifacts" \
+                --jq '[.artifacts[] | select(.name == "github-pages" and (.expired | not))] | length')
+          if [ "$N" = "0" ]; then
+            echo "La corrida $CORRIDA no tiene artefacto github-pages vigente (build omitido): nada que revisar."
+            echo "hay=no" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          gh run download "$CORRIDA" -n github-pages -D "$RUNNER_TEMP/artefacto"
+          ls -l "$RUNNER_TEMP/artefacto"
+          echo "hay=si" >> "$GITHUB_OUTPUT"
+
+      - name: Comparar el sitio con el artefacto
+        id: cmp
+        if: steps.art.outputs.hay == 'si'
+        run: |
+          set +e
+          python3 scripts/vigilar_pages_servido.py --tar "$RUNNER_TEMP/artefacto/artifact.tar" --base-url "$SITIO" \
+            --json-out "$RUNNER_TEMP/resultado.json"
+          echo "codigo=$?" >> "$GITHUB_OUTPUT"
+
+      - name: Abrir, comentar o cerrar el issue
+        if: steps.cmp.outcome == 'success'
+        env:
+          CORRIDA: ${{ steps.art.outputs.corrida }}
+          CODIGO: ${{ steps.cmp.outputs.codigo }}
+        run: |
+          N=$(gh issue list --state open --label nrt-alert --limit 100 --json number,title \
+                --jq '.[] | select(.title == $ENV.TITULO) | .number' | head -1)
+          URL_DESPLIEGUE="$GITHUB_SERVER_URL/$GH_REPO/actions/runs/$CORRIDA"
+          URL_REVISION="$GITHUB_SERVER_URL/$GH_REPO/actions/runs/$GITHUB_RUN_ID"
+          case "$CODIGO" in
+            0)
+              if [ -n "$N" ]; then
+                gh issue comment "$N" --body "## Recuperado
+
+          El despliegue $URL_DESPLIEGUE sirve todos los archivos de primer nivel iguales al artefacto (revision $URL_REVISION). Cierro automaticamente."
+                gh issue close "$N" --reason completed
+              fi
+              exit 0;;
+            1)
+              # Un despliegue exitoso posterior reemplazo el sitio: la diferencia puede ser legitima y su propia
+              # revision mira lo que esta vivo.
+              ULTIMA=$(gh run list --workflow pages-deploy.yml --branch main --status success -L 1 --json databaseId --jq '.[0].databaseId')
+              if [ -n "$ULTIMA" ] && [ "$ULTIMA" -gt "$CORRIDA" ]; then
+                M=$(gh api "repos/$GH_REPO/actions/runs/$ULTIMA/artifacts" \
+                      --jq '[.artifacts[] | select(.name == "github-pages")] | length')
+                if [ "$M" != "0" ]; then
+                  echo "::warning::El despliegue $ULTIMA reemplazo al $CORRIDA; su revision decide. Sin alerta."
+                  exit 0
+                fi
+              fi
+              LISTA=$(python3 -c 'import json,sys; r=json.load(open(sys.argv[1],encoding="utf-8")); print("\n".join("- `%s`: %s (mal en %d de %d pasadas)" % (p["archivo"], p["detalle"], p["pasadas_mal"], r["intentos"]) for p in r["problemas"]))' "$RUNNER_TEMP/resultado.json")
+              CUERPO="**Alerta automatica del sitio publicado.** Tras el despliegue $URL_DESPLIEGUE (verde), GitHub Pages sirve mal estos archivos, revisados despues de que vencio la cache del CDN (11 minutos) y sin dos pasadas limpias seguidas:
+
+          $LISTA
+
+          Los .js, .html y .css de primer nivel deben ser identicos al artefacto; los JSON del tablero no pueden llegar vacios ni con error. Un redespliegue no lo arreglo el 2026-12-13 (cambio que salia vacio): antes de redesplegar, mirar el estado de GitHub Pages (https://www.githubstatus.com).
+
+          Revision: $URL_REVISION. Generado por .github/workflows/vigilancia-pages.yml (scripts/vigilar_pages_servido.py)."
+              if [ -n "$N" ]; then
+                # Como vigilarCadencia: refrescar el cuerpo sin notificar, no un comentario por despliegue.
+                gh issue edit "$N" --body "$CUERPO"
+              else
+                gh issue create --title "$TITULO" --label nrt-alert --label priority-high --body "$CUERPO
+
+          Si la revision de un despliegue posterior sale bien, este issue se cierra solo."
+              fi
+              exit 1;;
+            *)
+              # Sin dato no es verde: ni se alerta ni se cierra, y el job queda rojo.
+              echo "::error::La comparacion no pudo mirar el sitio (codigo $CODIGO)."
+              exit 2;;
+          esac
