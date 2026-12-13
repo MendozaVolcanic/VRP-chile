@@ -4,8 +4,11 @@ Escrito y sellado el 2026-12-13 (UTC), antes de que exista ningún dato de la ve
 `PREREGISTRO.sha256`, en esta carpeta (`D:\vrp-trabajo\temporales\s223\modis_dia_prereg\`): cubre este archivo,
 `leer_prereg.py` y `bajar_pages_por_dia.py`. Para que el sello pruebe la fecha y no sólo el contenido, los cuatro
 archivos van además en un commit empujado el mismo día a la rama `s223-prereg-modis-dia` de
-MendozaVolcanic/VRP-chile, carpeta `experiments/_s223_prereg_modis_dia/` (el remoto fija la hora y nadie puede
-reescribir el sello local sin que no cuadre con el del remoto). Vale la última versión empujada a esa rama antes del 2026-12-14 00:00 UTC; nada de lo que sigue se cambia después; una
+MendozaVolcanic/VRP-chile, carpeta `experiments/_s223_prereg_modis_dia/` (PR #1339, sin mergear hasta que lo revise
+la coordinadora). La fecha la fija un comentario del PR que empieza con «SELLO S223» y lleva el sha256 de
+`PREREGISTRO.sha256`: GitHub pone su hora de creación y marca si se edita. Vale el primer comentario así creado antes
+del 2026-12-14 00:00 UTC y no editado; el bloque de lectura lo comprueba, y comprueba también que ningún commit
+posterior a esa hora tocó la carpeta. Nada de lo que sigue se cambia después; una
 corrección va en un archivo nuevo con su propio sello y la lectura dice cuál usó.
 
 ## Por qué
@@ -16,8 +19,8 @@ la segunda semana (12-06 a 12-12, +0,29 h) se eligió después de mirar: es una 
 Sólo una ventana fijada antes de que existan los datos, leída con una regla fijada antes, puede decir si los disparos
 de tarde del cron externo pusieron a MODIS de día a la par.
 
-La ventana de S222 además mezcla satélites: la primera semana tiene Terra (último record 2026-12-01; dos días de
-Terra con +6,69 h y +29,35 h) y Aqua; la segunda, sólo Aqua. Desde el 2026-12-02 el único MODIS que existe es Aqua
+La ventana de S222 además mezcla satélites: del 11-29 al 12-01 hay Terra y Aqua (Terra, último record el
+2026-12-01; las medianas diarias de esos días mixtos fueron 1,17, 6,69 y 29,35 h) y desde el 12-02, sólo Aqua. Desde el 2026-12-02 el único MODIS que existe es Aqua
 (verificado: en `data/mirova_equivalent/` de origin/main c889efcb1 los 192 records MODIS desde el 2026-12-02 son
 `MODIS_AQUA`; Terra cesó el 2026-12-01 según `reference_s202_cmr_congelado_lance_carpetas.md`). La ventana nueva es
 entera de Aqua.
@@ -69,8 +72,8 @@ con pasada pareada), B = 10.000, semilla 20261213, percentiles 5 y 95 de las 10.
    hora de MIROVA es la del scraper de Mirova-v1, que consulta cada 5 min (de 0 a 5 min del lado de MIROVA); la hora
    del tablero es el término del despliegue de Pages, sin caché de CDN ni de navegador (del orden de minutos del lado
    nuestro, INFORME de S222, línea 39). Una diferencia menor que eso no se puede atribuir a ninguno de los dos.
-2. Coherencia con lo ya dicho: MODIS de noche, mediana de la diferencia +0,16 h en S222 (INFORME, línea 13), se llamó
-   empate (líneas 20 y 38). Un umbral de 15 min mantiene ese criterio; uno más estrecho lo contradiría sin motivo nuevo.
+2. Coherencia con lo ya dicho: MODIS de noche se llamó empate en S222 (INFORME, líneas 20 y 38) con medianas de 2,41
+   contra 2,35 h y una mediana de la diferencia de +0,16 h (línea 10). Un umbral de 15 min mantiene ese criterio; uno más estrecho lo contradiría sin motivo nuevo.
 3. Se fija sin haber visto ningún dato de la ventana y no se ajusta a la potencia que muestre la corrida en seco.
 
 ## Regla de veredicto (sin grados de libertad)
@@ -144,6 +147,9 @@ RAMA_SELLO=s223-prereg-modis-dia
 git -C "$REPO" fetch origin --prune
 REF=origin/main; git -C "$REPO" cat-file -e "$REF:experiments/_s223_prereg_modis_dia/PREREGISTRO.sha256" 2>/dev/null || REF="origin/$RAMA_SELLO"
 git -C "$REPO" show "$REF:experiments/_s223_prereg_modis_dia/PREREGISTRO.sha256" | diff - "$P/PREREGISTRO.sha256"
+[ -z "$(git -C "$REPO" log "$REF" --since=2026-12-14T00:00:00Z --format=%H -- experiments/_s223_prereg_modis_dia)" ]
+SELLO_PR=$(gh api repos/MendozaVolcanic/VRP-chile/issues/1339/comments --paginate --jq '.[] | select(.body | startswith("SELLO S223")) | select(.created_at < "2026-12-14T00:00:00Z") | select(.created_at == .updated_at) | .body' | head -1 | grep -o '[0-9a-f]\{64\}' | head -1)
+[ -n "$SELLO_PR" ] && [ "$SELLO_PR" = "$(sha256sum "$P/PREREGISTRO.sha256" | cut -c1-64)" ]
 # 2. La salida no existe todavía: la corrida oficial es la primera que termina este bloque sin error.
 [ ! -e "$P/$SALIDA" ] || { echo "ya existe $P/$SALIDA: renombrarla a ${SALIDA}_intento_N sin leerla y repetir"; exit 1; }
 # 3. Worktree sparse desechable con los datos de hoy y el código sellado.
@@ -159,16 +165,18 @@ mkdir -p "$P/$SALIDA"; git rev-parse HEAD > "$P/$SALIDA/head_datos.txt"
 python "$P/bajar_pages_por_dia.py" 2026-12-14 "$P/$SALIDA/pages_runs.json"
 python experiments/_s196_latencia/latencia.py --desde 2026-12-14 --hasta "$HASTA" --hasta-dia-modis "$HASTA" \
     --pages "$P/$SALIDA/pages_runs.json" --bajar-mirova --out "$P/$SALIDA"
-python "$P/leer_prereg.py" --out "$P/$SALIDA" --repo "$WT" --desde 2026-12-14 --hasta "$HASTA"
 git log origin/main --since=2026-12-14 --until=2026-12-28 --format='%h %cI %s' \
     -- .github/workflows/nrt.yml .github/workflows/pages-deploy.yml > "$P/$SALIDA/cambios_transporte.txt"
+python "$P/leer_prereg.py" --out "$P/$SALIDA" --repo "$WT" --desde 2026-12-14 --hasta "$HASTA"
 sha256sum "$P/$SALIDA"/* > "$P/$SALIDA.sha256"
 ```
 
-Si un paso falla por una causa externa (GitHub o Mirova-v1 caídos), la carpeta de salida parcial se renombra a
-`lectura_intento_N` sin leer su contenido y el bloque se repite igual otro día; no se cambia ningún argumento. Si
-falla por un defecto del bloque o de los scripts, eso se informa como `SIN_LECTURA_INCONSISTENTE` y hace falta un
-preregistro corregido con sello nuevo, antes de mirar ninguna cifra. El veredicto es el campo `veredicto` de
+**Corrida oficial:** la primera en que existe `$SALIDA/veredicto.json`. `leer_prereg.py` es el último paso que puede
+fallar antes de escribirlo; lo que corre después (el hash de la salida) no anula el veredicto. Si el bloque falla
+antes, sea cual sea la causa, la carpeta de salida parcial se renombra a `lectura_intento_N` (se conserva, es el
+registro de los intentos) sin abrir su contenido, y el bloque se repite igual al día siguiente, sin cambiar ningún
+argumento. Si falla en tres días distintos, el resultado es `SIN_LECTURA_INCONSISTENTE` y hace falta un preregistro
+corregido con sello nuevo, antes de mirar ninguna cifra. El veredicto es el campo `veredicto` de
 `$SALIDA/veredicto.json`, y el texto a comunicar, su campo `frase`.
 
 ## Corrida en seco (2026-12-13, ventanas anteriores, ya vistas)
@@ -177,7 +185,9 @@ Todo en `D:\vrp-trabajo\temporales\s223\modis_dia_prereg\seco\`. Worktree sparse
 `D:\vrp-trabajo\worktrees\s223_prereg_modis_dia` en origin/main c889efcb1. Ningún dato con adquisición desde el
 2026-12-14 existía ni se leyó (el verificador comprobó que el record más nuevo es del 2026-12-13 08:50).
 
-1. **El bloque corre.** Una versión anterior del bloque (sin el paso 1 del sello y con `--bajar-pages`), copiada con
+1. **El bloque corre.** Los scripts y los resultados resumidos del seco (`ensayo_final.sh`, `ensayo_final.log`,
+   `controles.py`, `potencia.py`, `potencia_salida.txt` y los `veredicto.json`) van también en el commit, carpeta
+   `seco/`, fuera del sello: no son regla, son evidencia. Una versión anterior del bloque (sin el paso 1 del sello y con `--bajar-pages`), copiada con
    sólo fechas, worktree y salida cambiados (`seco\ensayo_bloque.sh`, log `seco\ensayo_bloque.log`), ventana 12-06 a
    12-12: exit 0 y `SIN_LECTURA` por 6 días (la suficiencia actúa como se escribió). La versión final del bloque se
    ensayó entera, sello y remoto incluidos, con la ventana 11-29 a 12-12 (`seco\ensayo_final.sh`,
@@ -193,9 +203,12 @@ Todo en `D:\vrp-trabajo\temporales\s223\modis_dia_prereg\seco\`. Worktree sparse
    cero, mismo ruido entre días) dan IC 90 % [-0,49; 1,73] y `INDETERMINADO`.
 4. **Potencia, dicha antes.** Ese nulo dice que si los días de la ventana varían como entre el 12-02 y el 12-12 (que
    incluye el cambio de régimen de los disparos de tarde), ni un efecto cero llega a `EMPATE`: el desenlace sería
-   `INDETERMINADO`. Si el régimen se mantiene estable como del 12-09 al 12-12 (medianas diarias 0,05 a 0,35 h), sí es
-   alcanzable (el verificador lo simuló remuestreando esos 4 días: `EMPATE` en 32 de 40 ventanas de 14 días). Se acepta
-   así: no se agranda el umbral ni la ventana por esto.
+   `INDETERMINADO`. Si el régimen se mantiene estable como del 12-09 al 12-12 (medianas diarias 0,05 a 0,35 h), es alcanzable
+   a medias: con la regla final, 200 ventanas de 14 días sorteadas de esos 4 días (`seco\potencia.py`, salida
+   `seco\potencia_salida.txt`) dan `EMPATE` en 108, `INDETERMINADO` en 92 (28 de ellas por el peor caso). Es
+   optimista (4 días de origen, sin dependencia entre vecinos). Se acepta así: no se agranda el umbral ni la ventana
+   por esto. Límite aceptado: los bloques circulares unen el último día con el primero y saltan los días sin pasada;
+   con 14 días seguidos es un efecto menor.
 
 ## Verificación independiente
 
@@ -205,4 +218,9 @@ por día (H2); marcas sin regla eliminadas, el peor caso entra a la regla y la l
 registro y acotada a dos archivos (H3, H4); cobertura sobre pasadas pareadas (H4); `set -euo pipefail`, corrida
 oficial única y fecha de lectura fija (H5); remuestreo por bloques de 3 días y límite del scraper declarado (H6);
 nulo con ruido real (H7); percentiles derivados de B y desacuerdo con `resumen.json` como `SIN_LECTURA_INCONSISTENTE`
-(H8). El informe del segundo paso está en `verificacion_sonnet_2.md`.
+(H8). Un segundo verificador (Sonnet, `verificacion_sonnet_2.md`) dio H2 a H7 por resueltos y encontró: el remoto
+no ataba la fecha (N1: ahora el comentario «SELLO S223» y la ausencia de commits posteriores), una cifra de potencia
+de la regla anterior (N2: rehecha con `seco\potencia.py`), finales de línea CRLF que rompían el sha256 fuera de este
+computador (N3: el documento va en LF), reglas de corrida oficial que dependían de un juicio (N4), dos citas de S222
+mal puestas (N7) y el seco fuera del commit (N8). Quedan aceptados y dichos arriba: el scraper sin control (N5) y los
+bloques circulares (N6).
