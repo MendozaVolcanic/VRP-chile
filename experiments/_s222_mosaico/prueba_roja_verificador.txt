@@ -1,0 +1,10 @@
+Salida roja de las pruebas nuevas del verificador de #1329 (puntos 1 y 2: localStorage bloqueado o lleno) sobre 65ae770f4, antes del arreglo:
+E         TypeError: A.cargar is not a function
+>           raise AssertionError("no encontré la función " + nombre)
+E           AssertionError: no encontré la función guardarAvisos
+>           raise AssertionError("no encontré la función " + nombre)
+E           AssertionError: no encontré la función guardarAvisos
+FAILED tests/test_mosaico_alertas_s222.py::test_modulo_guardar_dice_si_guardo_y_cargar_usa_la_memoria
+FAILED tests/test_mosaico_alertas_s222.py::test_pagina_sin_localstorage_util_avisa_una_vez[throw new Error('bloqueado');]
+FAILED tests/test_mosaico_alertas_s222.py::test_pagina_sin_localstorage_util_avisa_una_vez[return { getItem() { return null; }, setItem() { const e = new Error('cuota'); e.name = 'QuotaExceededError';
+3 failed, 13 passed in 1.38s
