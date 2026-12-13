@@ -6,14 +6,28 @@
 #
 # Áreas EXCLUYENTES, asignadas por la posición del píxel alertado y en este orden de precedencia (la primera que lo
 # contiene se lo queda):
-#   1. crater: dist_km del píxel <= inner_radius_km de volcanoes.yaml (KML de MIROVA). dist_km es la distancia que
-#      guarda la vía, medida en la grilla desde la celda del cráter; es la misma que decide distance_class, así que el
-#      cráter de esta partición coincide con la «cumbre» del tablero. Un lago cratérico (Copahue) queda aquí.
-#   2. agua: el centro del píxel cae dentro de un polígono de frontend/agua/<Volcan>.geojson (JRC Global Surface Water
+#   1. crater: dist_km del píxel <= radio_crater_km del volcán o, si no lo tiene, inner_radius_km de volcanoes.yaml
+#      (KML de MIROVA). dist_km es la distancia que guarda la vía, medida en la grilla desde vent_lat/vent_lon; es la
+#      misma que decide distance_class. Sin radio_crater_km, el cráter de esta partición coincide con la «cumbre» del
+#      tablero; con él (Cordón Caulle, Lastarria, Chillán) es más chico que la cumbre. Un lago cratérico (Copahue) queda
+#      aquí.
+#   2. geotermia: el centro del píxel cae dentro del círculo de un campo de la lista geotermia del volcán (centro en
+#      WGS84, radio en km, cada uno con su fuente). Va antes que agua y vegetación porque es una fuente de calor
+#      conocida y fija: un alertado ahí se explica primero por el campo. Va después del cráter porque el calor del
+#      cráter es el del volcán; los círculos se dibujan para no traslaparse con él, salvo Lastarria, donde se superponen
+#      unos 0,43 km y ahí manda el cráter.
+#   3. agua: el centro del píxel cae dentro de un polígono de frontend/agua/<Volcan>.geojson (JRC Global Surface Water
 #      v1.4, ocurrencia >= 50 %, la capa que dibuja el mapa desde #1079).
-#   3. flanco: inner_radius_km < dist_km <= radio_flanco_km.
-#   4. resto: lo demás de la grilla de 51 x 51 km.
-# Sin área de incendio (Nicolás, AR4): lo que sería incendio cae en flanco o resto.
+#   4. vegetacion: el centro del píxel cae dentro de un polígono de frontend/experimental/vegetacion/<Volcan>.geojson
+#      (ESA WorldCover 10 m 2021 v200, clase 10, árboles; Zanaga et al. 2022, doi 10.5281/zenodo.7254221, CC BY 4.0):
+#      celdas de 375 m de la grilla VIIRS 375 de MIROVA con >= 50 % de árboles, polígonos y huecos < 1 km2 fuera
+#      (experiments/_s194_areas/vegetacion.py). Un alertado en bosque es candidato a incendio. Va después del agua
+#      (un lago no se quema) y antes que flanco y resto. Costo: si una colada baja al bosque, su calor se rotula
+#      vegetación; en una erupción hay que leer esta área junto al cráter.
+#   5. flanco: radio del cráter < dist_km <= radio_flanco_km.
+#   6. resto: lo demás de la grilla de 51 x 51 km.
+# S221: geotermia y vegetación son áreas nuevas; el área de incendio que se descartó el 2026-11-22 (AR4) vuelve como
+# vegetación, pendiente de la revisión del geólogo de los polígonos.
 #
 # radio_flanco_km: PROVISIONAL, 10 km en todos mientras no se defina el edificio volcánico por volcán (AR3 sin
 # respuesta; el radio del edificio no está en el repo). Editable por volcán.
@@ -23,40 +37,106 @@
 # volcán sin radio_flanco_fijado_el sigue en el provisional. No editar a mano sin correr después
 # `python scripts/radios_laboratorio.py exportar` (lo vigila tests/test_lab_radios_s220.py).
 #
-# Puyehue Cordón Caulle queda fuera de esta primera tanda (radio interno de 20 km, como en D6 del plan S190).
+# Puyehue Cordón Caulle: decisión D-D, aprobada por Nicolás el 2026-12-12 (docs/PLAN_EXPERIMENTAL_MEJORAS_S196.md §14):
+# cráter 2011 a 2,2 km (el calor que irradia el lacolito 2011-2012; el radio interno de MIROVA, 20 km, toma toda la
+# caldera) y geotermia El Azufral 0,85 km y Las Sopas 0,5 km. Los radios de los campos cubren la extensión visible del
+# suelo alterado, con margen. Los Baños quedó bajo la colada 2011-2012 (sin área); Los Venados y Trahuilco, sin área
+# por ahora (S221 los agregó después, aprobados el 2026-12-13). En la pestaña de radios el borde interior del flanco es
+# el cráter del laboratorio (radio_crater_km), no el radio interno de MIROVA.
 
-version: 1
-precedencia: [crater, agua, flanco, resto]
+# S221 (aprobado por Nicolás el 2026-12-12 y el 2026-12-13): los 13 campos geotermales de abajo (sólo manifestaciones de
+# alta temperatura en superficie con coordenada citable; radio = extensión del suelo alterado visible en la imagen o área
+# relevada por la fuente) y cráteres del laboratorio más chicos que el radio interno de MIROVA donde un campo quedaba
+# dentro: Lastarria 1,6 km y Nevados de Chillán 4,0 km (además de Cordón Caulle 2,2 km, D-D). radio_crater_km es SÓLO
+# del laboratorio: no cambia inner_radius_km de volcanoes.yaml, distance_class ni nada de lo publicado. En Lastarria el
+# cráter (1,6 km) y el campo fumarólico 1 (0,9 km) se superponen unos 0,43 km (2,07 km entre centros): ahí manda el
+# cráter. El campo 1 nació con 0,5 km (la media extensión del suelo alterado visible) y se agrandó a 0,9 km, aprobado
+# por Nicolás el 2026-12-13: con 0,5 km quedaban 76 alertados nocturnos fuera del cráter y del campo a menos de 2 km del
+# centro del campo, con 0,7 km 26, con 0,9 km 9, con 1,0 km 8 y con 1,2 km 5 (quiebre en 0,9; medido con
+# experiments/_s222_lastarria_campo/radio_campo.py, salida en radio_campo_salida.txt). 0,9 km es del orden de la media extensión visible
+# (~0,35 km) más la media diagonal de un píxel VIIRS 750 (~0,53 km): un píxel cuyo centro cae a esa distancia todavía
+# puede ver el campo.
+version: 2
+precedencia: [crater, geotermia, agua, vegetacion, flanco, resto]
 radio_flanco_km_defecto: 10.0
 
 volcanes:
   Lascar:
     radio_flanco_km: 10.0
     agua: frontend/agua/Lascar.geojson
+    vegetacion: frontend/experimental/vegetacion/Lascar.geojson
   Isluga:
     radio_flanco_km: 10.0
     agua: frontend/agua/Isluga.geojson
+    vegetacion: frontend/experimental/vegetacion/Isluga.geojson
   Lastarria:
+    radio_crater_km: 1.6
     radio_flanco_km: 10.0
     agua: frontend/agua/Lastarria.geojson
+    vegetacion: frontend/experimental/vegetacion/Lastarria.geojson
+    geotermia:
+      - {nombre: Campo fumarólico 1 (flanco NW), lat: -25.15477, lon: -68.52147, radio_km: 0.9,
+         fuente: "Inostroza, M. et al. (2023), Front. Earth Sci., doi 10.3389/feart.2023.1197363, p. 3, 4 (Fig. 2A) y 6; azufre fundido 124 a 158 °C"}
   Tupungatito:
     radio_flanco_km: 10.0
     agua: frontend/agua/Tupungatito.geojson
+    vegetacion: frontend/experimental/vegetacion/Tupungatito.geojson
   PlanchonPeteroa:
     radio_flanco_km: 10.0
     agua: frontend/agua/PlanchonPeteroa.geojson
+    vegetacion: frontend/experimental/vegetacion/PlanchonPeteroa.geojson
+    geotermia:
+      - {nombre: El Azufre (flanco SE), lat: -35.32109, lon: -70.54102, radio_km: 0.35,
+         fuente: "Tassi, F. et al. (2016), Chem. Geol., doi 10.1016/j.chemgeo.2016.04.007, Tabla 1 p. 45 (Azf1 y Azf2, UTM 19 S WGS84; 88 °C)"}
   NevadosDeChillan:
+    radio_crater_km: 4.0
     radio_flanco_km: 10.0
     agua: frontend/agua/NevadosDeChillan.geojson
+    vegetacion: frontend/experimental/vegetacion/NevadosDeChillan.geojson
+    geotermia:
+      - {nombre: Termas de Chillán (grupo OM), lat: -36.90389, lon: -71.40149, radio_km: 0.45,
+         fuente: "Morata, D. et al. (2023), Minerals 13, 722, doi 10.3390/min13060722, Fig. 2 (posición leída de la gratícula, ~150 m); Lahsen, A. (1978), Comunicaciones 24, p. 39"}
+      - {nombre: Aguas Calientes (grupo AC), lat: -36.90555, lon: -71.37222, radio_km: 0.5,
+         fuente: "Morata, D. et al. (2023), Minerals 13, 722, doi 10.3390/min13060722, Fig. 2 (posición leída de la gratícula, ~150 m)"}
   Copahue:
     radio_flanco_km: 10.0
     agua: frontend/agua/Copahue.geojson
+    vegetacion: frontend/experimental/vegetacion/Copahue.geojson
+    geotermia:
+      - {nombre: Termas de Copahue, lat: -37.82046, lon: -71.09766, radio_km: 0.45,
+         fuente: "Chiodini, G. et al. (2015), J. Volcanol. Geotherm. Res., doi 10.1016/j.jvolgeores.2015.09.007, Tabla 2 p. 297 (área) y Fig. 3 p. 300 (posición leída del eje UTM WGS84)"}
+      - {nombre: Las Máquinas, lat: -37.83436, lon: -71.08422, radio_km: 0.35,
+         fuente: "Chiodini, G. et al. (2015), J. Volcanol. Geotherm. Res., doi 10.1016/j.jvolgeores.2015.09.007, Tabla 2 p. 297 (área) y Fig. 3 p. 300 (posición leída del eje UTM WGS84)"}
+      - {nombre: Las Maquinitas, lat: -37.81952, lon: -71.08878, radio_km: 0.25,
+         fuente: "Chiodini, G. et al. (2015), J. Volcanol. Geotherm. Res., doi 10.1016/j.jvolgeores.2015.09.007, Tabla 2 p. 297 (área) y Fig. 3 p. 300 (posición leída del eje UTM WGS84); I y II juntas"}
+      - {nombre: Anfiteatro, lat: -37.81829, lon: -71.11423, radio_km: 0.3,
+         fuente: "Chiodini, G. et al. (2015), J. Volcanol. Geotherm. Res., doi 10.1016/j.jvolgeores.2015.09.007, Tabla 2 p. 297 (área) y Fig. 3 p. 300 (posición leída del eje UTM WGS84)"}
   Llaima:
     radio_flanco_km: 10.0
     agua: frontend/agua/Llaima.geojson
+    vegetacion: frontend/experimental/vegetacion/Llaima.geojson
+    geotermia:
+      - {nombre: Baños del Toro (volcán Sierra Nevada), lat: -38.57478, lon: -71.61585, radio_km: 0.3,
+         fuente: "Muñoz, M. et al. (2011), GRC Transactions 35, 935-942, p. 936 (fumarolas 90 °C; UTM 19 S, datum no declarado)"}
   Villarrica:
     radio_flanco_km: 10.0
     agua: frontend/agua/Villarrica.geojson
+    vegetacion: frontend/experimental/vegetacion/Villarrica.geojson
+  PuyehueCordonCaulle:
+    radio_crater_km: 2.2
+    radio_flanco_km: 10.0
+    agua: frontend/agua/PuyehueCordonCaulle.geojson
+    vegetacion: frontend/experimental/vegetacion/PuyehueCordonCaulle.geojson
+    geotermia:
+      - {nombre: El Azufral, lat: -40.5456, lon: -72.1710, radio_km: 0.85,
+         fuente: "Dorsch, K. (2003), tesis LMU München, doi 10.5282/edoc.1828, sección 6.5.2 p. 83 impresa y Anexo 2 p. 138 impresa; UTM 18 S leído como PSAD56 (datum inferido) y convertido a WGS84, 739800 E 5508200 N"}
+      - {nombre: Las Sopas, lat: -40.4954, lon: -72.1608, radio_km: 0.5,
+         fuente: "Dorsch, K. (2003), tesis LMU München, doi 10.5282/edoc.1828, sección 6.5.2 p. 83 impresa y Anexo 2 p. 138 impresa; UTM 18 S leído como PSAD56 (datum inferido) y convertido a WGS84, 740846 E 5513741 N"}
+      - {nombre: Los Venados, lat: -40.47244, lon: -72.19473, radio_km: 0.6,
+         fuente: "Dorsch, K. (2003), tesis LMU München, doi 10.5282/edoc.1828, p. 84 y 140 impresas (fumarola 96 °C); 738051 E 5516387 N leído como PSAD56 (inferido)"}
+      - {nombre: Trahuilco, lat: -40.45191, lon: -72.25504, radio_km: 0.3,
+         fuente: "Dorsch, K. (2003), tesis LMU München, doi 10.5282/edoc.1828, p. 84, 138 y 140 impresas (géiseres 90 a 92 °C); centro de CC-04, CC-05 y CC-06 leídos como PSAD56 (inferido)"}
   Chaiten:
     radio_flanco_km: 10.0
     agua: frontend/agua/Chaiten.geojson
+    vegetacion: frontend/experimental/vegetacion/Chaiten.geojson

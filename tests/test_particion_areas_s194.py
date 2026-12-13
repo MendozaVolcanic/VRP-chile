@@ -32,10 +32,12 @@ def _punto(a, x_km, y_km):
 
 
 def _seco(a, r_km):
-    """Un punto a r_km del cráter que no cae en agua (barre rumbos)."""
+    """Un punto a r_km del cráter que no cae en agua (barre rumbos). S221: ni en bosque ni en un campo geotermal, que
+    desde entonces son áreas propias (tests/test_particion_areas_s221.py)."""
     for ang in range(0, 360, 5):
         la, lo = _punto(a, r_km * math.sin(math.radians(ang)), r_km * math.cos(math.radians(ang)))
-        if a.lago_de(la, lo) is None and not a._cerca_agua(la, lo, 0.5):
+        if (a.lago_de(la, lo) is None and not a._cerca_agua(la, lo, 0.5) and a.bosque_de(la, lo) is None
+                and a.campo_de(la, lo) is None):
             return la, lo
     raise AssertionError("sin punto seco")
 
@@ -73,7 +75,7 @@ def test_un_pixel_en_cada_area_cae_donde_debe():
     ]
     r = P.repartir(_record(a, pix), a)
     assert [q["area"] for q in r["pix"]] == ["crater", "agua", "flanco", "resto"]
-    assert all(r["areas"][k]["n"] == 1 for k in P.AREAS)
+    assert all(r["areas"][k]["n"] == (1 if k in ("crater", "agua", "flanco", "resto") else 0) for k in P.AREAS)
     assert r["areas"]["crater"]["max_bt_k"] == 300.0
     assert r["pix"][1]["lago"] is not None
 
@@ -141,15 +143,12 @@ def test_borde_a_media_celda():
     assert not r["pix"][0]["borde"]
 
 
-def test_config_cubre_los_diez_tier_a_sin_puyehue():
-    vols = set(CONF["volcanes"])
-    assert "PuyehueCordonCaulle" not in vols
-    assert vols == {"Lascar", "Isluga", "Lastarria", "Tupungatito", "PlanchonPeteroa", "NevadosDeChillan", "Copahue",
-                    "Llaima", "Villarrica", "Chaiten"}
-    assert CONF["precedencia"] == ["crater", "agua", "flanco", "resto"]
+def test_config_trae_agua_y_flanco_mas_alla_del_crater():
+    # S221: el config pasó a 11 volcanes (con Cordón Caulle, D-D) y seis áreas; la lista y la precedencia las vigila
+    # tests/test_particion_areas_s221.py::test_config_cubre_los_once_tier_a_con_cordon_caulle.
     for v, c in CONF["volcanes"].items():
         assert (RAIZ / c["agua"]).exists()
-        assert c["radio_flanco_km"] > VY[v]["inner_radius_km"]
+        assert c["radio_flanco_km"] > c.get("radio_crater_km", VY[v]["inner_radius_km"])
 
 
 def test_nocturna():

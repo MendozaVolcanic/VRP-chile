@@ -17,18 +17,19 @@
 #                 personales.
 # Variables     : K_SWIR = 3 y K_TIR = 2 (Ec. 10 y 33); cociente SWIR/NIR de fondo por mediana (decisión propia);
 #                 emisividad 0,82, transmisividad 0,97 y radiancia atmosférica ascendente 0,19 (valores por defecto
-#                 de VIPS, suplementario S1 de Layana 2020); 0,29 W m-2 sr-1 um-1 restado a la banda 10 de Landsat 8
-#                 (Layana 2020 §2.5, citando a Blackett; en Colección 2 puede ser doble corrección, sin comprobar).
+#                 de VIPS, suplementario S1 de Layana 2020). El 0,29 W m-2 sr-1 um-1 que Layana 2020 §2.5 resta a la
+#                 banda 10 de Landsat 8 NO se resta: en Colección 2 ya viene corregido (doble corrección; S221).
 # Limitaciones  : (1) Sin persona: la selección es la máscara del piso A y nadie desmarca; la marca de Planck es un
 #                 sustituto propio, no equivalente, sin validar con escenas reales. (2) Sobre roca con fondo nevado
 #                 (volcanes nevados) la marca no separa calor de reflejo: en lo sintético marca el 100 % de los dos;
 #                 por eso marca y no descarta (descartando se perdía todo foco débil sobre nieve). (3) Ladera muy
 #                 iluminada: algunos píxeles pasan sin marca (sintético, 0,8 a 3,9 de 100). (4) La suma de radiancias
 #                 depende del tamaño de píxel: 20 m (S2) y 30 m (Landsat) no se comparan directo. (5) El TIR se
-#                 evalúa sólo en los candidatos SWIR: subestima el área tibia. (6) Píxel saturado: cota inferior.
+#                 evalúa sólo en los candidatos SWIR: subestima el área tibia. (6) Píxel saturado: cota inferior;
+#                 el centro de lava saturado y reseteado (SWIR2 casi cero) no lo marca el piso A ni se mide (S221).
 # Refs/datos    : Layana S. et al. 2020, Remote Sensing 12:1589, DOI 10.3390/rs12101589 (Ec. 7 a 10, 31 a 33, 35,
-#                 36) y su suplementario S1 (informe VIPS, Láscar 1989). Validación pendiente: Láscar
-#                 2013-04-28 (el paper no dice el sensor; SWIR1 372 W m-2 sr-1 um-1, p. 24 y Fig. 10).
+#                 36) y su suplementario S1 (informe VIPS, Láscar 1989). Validación S221 contra lo publicado
+#                 (Láscar 2013 a 2016, Villarrica 2016; 11 escenas OLI): experiments/_s221_piso_b/INFORME.md.
 #                 Ficha: docs/FICHA_SDA_VRP_CHILE.md
 # ════════════════════════════════════════════════════════════════════
 """Piso B de la capa SWIR: radiancia térmica SWIR y TIR con el método de Layana et al. 2020, adaptado.
@@ -66,12 +67,14 @@ Adaptaciones declaradas (divergencias propias respecto del paper):
    columna «Default»), iguales para todos los volcanes y escenas. El paper recomienda ASTER GED y la calculadora de
    corrección atmosférica de NASA por volcán y fecha: no se hace (sin persona). S1 da la radiancia ascendente con
    unidad «-»; aquí se usa como W m-2 sr-1 um-1, porque la Ec. 32 la resta de una radiancia.
-8. El 0,29 W m-2 sr-1 um-1 de la banda 10 (Layana §2.5, Blackett) se resta sólo en Landsat 8, que es el sensor para
-   el que se propuso; en Landsat 9 no hay base en el paper (es posterior) y no se resta. SIN COMPROBAR si en
-   Colección 2 es una doble corrección: hay indicios secundarios de que el producto ya corrige ese sesgo (Gerace y
-   Montanaro 2017; documentos de NASA NTRS sobre la corrección de luz parásita de TIRS en las colecciones 1 y 2,
-   reunidos por el verificador del PR, no leídos aquí). Efecto: 0,29 / 0,7954 = 0,36 W m-2 sr-1 um-1 en la
-   radiancia corregida de cada píxel. Decide Nicolás.
+8. El 0,29 W m-2 sr-1 um-1 de la banda 10 (Layana §2.5, p. 8, citando a Blackett 2014) NO se resta (S221). Es el
+   offset medio de luz parásita que USGS empezó a quitar en el procesamiento desde el 3 de febrero de 2014 (Gerace y
+   Montanaro 2017, RSE 191:246, p. 247; Barsi et al. 2017, DOI 10.1117/12.2276045); Blackett 2014 (p. 7, Ec. 3) lo
+   restaba porque sus productos eran anteriores. En la Colección 1 USGS lo reemplazó por la corrección completa de
+   luz parásita (aviso de calibración de Landsat 8 del 2019-12-15) y la Colección 2 la trae (DFCB LSDS-1822 v7.0,
+   p. 34 del PDF, campo DATA_SOURCE_TIRS_STRAY_LIGHT_CORRECTION). El lector sólo lee Colección 2 nivel 1, así que
+   restarlo quitaría dos veces el mismo sesgo (0,29 / 0,7954 = 0,36 W m-2 sr-1 um-1 por píxel en la radiancia
+   corregida). Hasta S220 se restaba en Landsat 8. Prueba: tests/test_swir_piso_b_banda10_c2_s221.py.
 9. La corrección de ruido de TM/ETM+ (restar 3 y 5 DN a las bandas 5 y 7, §2.2) no aplica: el paper la declara
    innecesaria en OLI, y MSI de Sentinel-2 no es TM/ETM+.
 10. Sentinel-2: NIR = B8A (865 nm), SWIR1 = B11 (1610 nm), SWIR2 = B12 (2190 nm), todas nativas de 20 m, contra
@@ -130,7 +133,7 @@ from __future__ import annotations
 import numpy as np
 
 METODO = "layana2020_adaptado"
-VERSION = 1
+VERSION = 2  # 2 desde S221: la banda 10 de Landsat 8 ya no se corrige con -0,29 (punto 8); 1 hasta S220
 ROTULO = "No es MIROVA"
 
 # Ec. 10 (SWIR, Wooster y Rothery, citado por Layana 2020 p. 5) y Ec. 33 (sólo TIR, Blackett, Layana 2020 p. 9).
@@ -141,9 +144,6 @@ K_TIR = 2
 EMISIVIDAD_DEF = 0.82
 TRANSMISIVIDAD_DEF = 0.97
 UPWELLING_DEF = 0.19
-
-# Layana 2020 §2.5 (p. 8): restar 0,29 W m-2 sr-1 um-1 a la radiancia de la banda 10 de OLI/TIRS (Blackett).
-OFFSET_B10_L8 = 0.29
 
 # Constante de Stefan-Boltzmann (CODATA 2018), W m-2 K-4.
 SIGMA_SB = 5.670374419e-8
@@ -223,6 +223,8 @@ def marca_planck(e1, e2, mu1, mu2, t1, t2, sat1, sat2) -> np.ndarray:
 def radiancia_tir_termica(rad: np.ndarray, *, upwelling: float = UPWELLING_DEF, emisividad: float = EMISIVIDAD_DEF,
                           transmisividad: float = TRANSMISIVIDAD_DEF, offset_b10: float = 0.0) -> np.ndarray:
     """Ec. 32 (Layana 2020 p. 8): R_TIR,térmica = (R_TIR - R_TIR,U) / (eps x tau), con R_TIR ya menos offset_b10.
+
+    `offset_b10` (0 por defecto) es el 0,29 de Layana §2.5; medir() no lo usa con Colección 2 (punto 8).
 
     POR QUÉ: quita lo que la atmósfera agrega en el camino (radiancia ascendente) y deshace lo que se pierde por
     atmósfera y emisividad, para que la Ec. 35 dé una temperatura de la superficie y no del techo de la atmósfera.
@@ -317,9 +319,9 @@ def _medir_tir(esc, cand, hubo_candidatos, valido, nube, *, emisividad, transmis
     tir = np.asarray(tir, dtype=np.float64)
     if tir.shape != cand.shape:
         raise ValueError(f"tir_rad de forma {tir.shape}, se esperaba {cand.shape}")
-    offset = OFFSET_B10_L8 if getattr(esc, "plataforma", "") == "Landsat-8" else 0.0
-    r_term = radiancia_tir_termica(tir, upwelling=upwelling, emisividad=emisividad, transmisividad=transmisividad,
-                                   offset_b10=offset)
+    # POR QUÉ sin offset_b10 (punto 8): la Colección 2 ya trae la corrección de luz parásita de TIRS; el 0,29 de
+    # Layana 2020 §2.5 era para productos procesados antes del 2014-02-03 y restarlo aquí sería doble corrección.
+    r_term = radiancia_tir_termica(tir, upwelling=upwelling, emisividad=emisividad, transmisividad=transmisividad)
     fin = np.isfinite(r_term)
     # POR QUÉ: mismo criterio de fondo que en el SWIR (punto 3); el TIR no trae máscara de saturación en el contrato.
     no_termico = valido & fin & ~cand & ~nube

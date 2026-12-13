@@ -11,9 +11,20 @@ escenas de Sentinel-2 con el mismo número de píxeles, 0 alertas propias donde 
 declaradas con MOUNTS**: 3 detecciones de MOUNTS de 1 a 2 píxeles que no vemos, todas de la toma del 2026-11-23, sin
 explicar; Villarrica 2026-11-13 con 4 píxeles contra 3; y en los cúmulos grandes de Nevados de Chillán damos menos
 píxeles (por ejemplo 22 contra 36), porque ahí manda el recorte del paso 3, cuya lectura (D-A3) decide Nicolás. Control
-nulo (Isluga y Tupungatito, 39 escenas): 1 falso positivo por nube (caja 90 % nublada). El piso B no tiene todavía una
-vara externa: los casos de Layana 2020 quedan pendientes. Donde abajo una sección diga «pendiente» sobre la comparación
-con MOUNTS, rige este resumen.
+nulo (Isluga y Tupungatito, 39 escenas): 1 falso positivo por nube (caja 90 % nublada). Donde abajo una sección diga
+«pendiente» sobre la comparación con MOUNTS, rige este resumen.
+
+**Piso B contra lo publicado por Layana et al. 2020 (S221, 2026-12-13).** Detalle, scripts y salidas en
+`experiments/_s221_piso_b/INFORME.md`. 11 escenas Landsat 8 OLI de Colección 2 con valor publicado (Láscar 2013, 2015
+y 2016 en el texto y en la Fig. 10, digitalizada y fechada una barra por imagen; Villarrica 2016 en el texto), 19
+valores: el piso B da calor en los 14 donde la autora da calor y cero en los 5 donde da cero. En magnitud, SWIR2 queda
+siempre bajo lo publicado (mediana 0,79 en 7 casos; con todo píxel a 0,3 km del piso A como candidato, 0,96: la
+diferencia es la selección humana del borde tibio) y SWIR1 entre 0,29 y 1,46 veces, sin explicación por ahora. Las
+fechas del texto (372 en SWIR1 el 2013-04-28 y 193 en SWIR2 el 2013-05-14) son de OLI (no hay ETM+ esos días) y la
+Fig. 10 las pone al revés (193 el 04-28; la barra de SWIR1 recortada, el 05-14). Contra MOUNTS (30 escenas
+Sentinel-2): con calor de MOUNTS, piso B con calor en 7 de 7; sin calor de MOUNTS, cero en 23 de 23. En 127 escenas
+Sentinel-2 del invierno de 2026 sobre tres volcanes sin calor (Isluga, Llaima, Tupungatito), 1 falso positivo de 1
+píxel bajo nube fina, sin marca de Planck.
 
 ## Piso A: réplica del algoritmo SWIR de MIROVA (Massimetti et al. 2020)
 
@@ -151,8 +162,8 @@ Layana S. et al. 2020, Remote Sensing 12:1589, DOI 10.3390/rs12101589.
    queda marcado como dudoso. Descartarlo está disponible pero apagado, porque perdía calor real.
 4. **Radiancia publicada por banda**: suma del exceso de los píxeles térmicos, como el «Thermal Radiance» del
    informe VIPS (suplementario S1).
-5. **TIR** (§2.5, p. 8 y 9; Blackett): radiancia de la banda 10 menos 0,29 W m⁻² sr⁻¹ µm⁻¹ en Landsat 8;
-   corrección atmosférica y de emisividad (Ec. 32); umbral media más 2 desvíos (Ec. 33); temperatura de brillo
+5. **TIR** (§2.5, p. 8 y 9; Blackett): radiancia de la banda 10 de Colección 2, sin restar el 0,29 del paper (ver
+   divergencias); corrección atmosférica y de emisividad (Ec. 32); umbral media más 2 desvíos (Ec. 33); temperatura de brillo
    T = K2 / ln(K1/L + 1) (Ec. 35) con K1 y K2 del MTL; flujo radiativo Q = σ ε T⁴ A por píxel (Ec. 36), sumado. Temperatura y flujo
    salen de la radiancia ya corregida por la Ec. 32.
 6. Parámetros atmosféricos: emisividad 0,82, transmisividad 0,97 y radiancia ascendente 0,19, que son los valores
@@ -184,8 +195,14 @@ Layana S. et al. 2020, Remote Sensing 12:1589, DOI 10.3390/rs12101589.
   (12 MW con 334 a 357 K y 300 W m⁻² sr⁻¹ µm⁻¹ en el TIR) sólo cuadra con T⁴ y píxel de 30 m.
 - **Parámetros atmosféricos fijos** (los de VIPS por defecto) para todos los volcanes y fechas; el paper recomienda
   emisividad de ASTER por volcán y transmisividad de la calculadora de NASA por fecha.
-- **0,29 de la banda 10 sólo en Landsat 8**; en Landsat 9 no se resta (el paper es anterior). En Colección 2 puede
-  ser una doble corrección: pendiente de decisión.
+- **Sin el 0,29 de la banda 10** (desde S221). El paper (§2.5, p. 8) lo resta citando a Blackett 2014 (p. 7, Ec. 3),
+  que usó productos anteriores a la corrección de USGS: es el sesgo medio de luz parásita que USGS quitó en el
+  procesamiento desde febrero de 2014 (Gerace y Montanaro 2017, RSE 191:246, p. 247; avisos de calibración de Landsat
+  8) y que en la Colección 1 reemplazó por la corrección completa de luz parásita (aviso del 2019-12-15). La Colección
+  2 la trae (DFCB LSDS-1822 v7.0, p. 34 del PDF; el MTL de la escena de Láscar del 2013-04-28 dice
+  `DATA_SOURCE_TIRS_STRAY_LIGHT_CORRECTION = "TIRS"`). Restarlo era doble corrección: bajaba 0,36 W m⁻² sr⁻¹ µm⁻¹ la
+  radiancia corregida de cada píxel de Landsat 8. Los registros con `version` 1 del bloque lo tienen restado (sólo el
+  TIR de Landsat 8; la detección no cambia); los de `version` 2, no. Prueba: `tests/test_swir_piso_b_banda10_c2_s221.py`.
 - **Sentinel-2**: B8A, B11 y B12 a 20 m en vez de B5, B6 y B7 a 30 m; sin térmico. La suma de radiancias depende del
   tamaño de píxel, así que Sentinel-2 y Landsat no se comparan directo.
 - **No se implementa** la corrección de ruido de TM/ETM+ (no aplica a OLI ni a MSI), la integración de la Ec. 22 ni
@@ -194,11 +211,11 @@ Layana S. et al. 2020, Remote Sensing 12:1589, DOI 10.3390/rs12101589.
 
 ### Por qué es experimental
 
-El método no es el de MIROVA (no pasa las preguntas 1 y 2 de `docs/MISSION.md`), su paso manual se sustituyó por reglas automáticas propias,
-no equivalentes y sin validar con escenas reales, y no hay todavía comparación con el caso publicado por Layana (Láscar,
-2013-04-28: 372 W m⁻² sr⁻¹ µm⁻¹ en SWIR1, texto de la p. 24 y Fig. 10; el paper no dice el sensor, y en abril
-de 2013 operaban ETM+ y OLI; el pico de SWIR2, 193 W m⁻² sr⁻¹ µm⁻¹, es del 2013-05-14). Se valida contra OVDAS y contra el SWIR (regla A115), no contra
-MIROVA.
+El método no es el de MIROVA (no pasa las preguntas 1 y 2 de `docs/MISSION.md`) y su paso manual se sustituyó por reglas
+automáticas propias, no equivalentes. Contra los casos publicados por la autora detecta lo mismo y da magnitudes del
+mismo orden, con un sesgo medido por banda (ver «Validación medida», arriba), pero 11 escenas no bastan para usarlo en
+una decisión: falta su serie escena por escena y su criterio de desmarcado. Se valida contra OVDAS, contra el SWIR y
+contra lo publicado por la autora (regla A115), no contra MIROVA.
 
 ### Límites y falsos positivos conocidos
 
@@ -221,3 +238,23 @@ calor marcado entero por el piso A:
 - **TIR**: se mide sólo en los candidatos SWIR, así que subestima el área tibia alrededor del foco (la banda 10 es de
   100 m nativos, remuestreada a 30 m).
 - Una escena cada varios días, sólo de día y sin nubes sobre el cráter.
+
+Medido en escenas reales (S221, `experiments/_s221_piso_b/INFORME.md`):
+
+- **Selección**: con la máscara del piso A el piso B mide el núcleo de la anomalía. En SWIR2 da menos que la autora
+  (mediana 0,79 de lo publicado) porque ella marca también el borde tibio.
+- **SWIR1 sin explicar**: entre 0,29 y 1,46 veces lo publicado; ninguna de las divergencias declaradas lo explica.
+- **Centro de lava saturado y reseteado**: en Villarrica 2016-10-06 (lago de lava) el centro satura y el producto
+  entrega en SWIR2 valores de −2,0 y 3,5 W m⁻² sr⁻¹ µm⁻¹ con bandera de saturación (techo 31,1). El piso A no lo marca
+  y el piso B no lo mide: da 0,45 y 0,48 de lo publicado (1061 y 634). El paper (§2.6, p. 9) pide asignarle el valor
+  saturado; no se hace (decisión pendiente: la bandera de USGS también cae en vecinos con valores intermedios, y
+  llevarlos al techo sobrestima, por ejemplo 1,99 veces en Villarrica 2016-06-16).
+- **La marca de Planck marca calor real**: en un mes de registro marcó 4 de 6 píxeles térmicos en Villarrica Landsat,
+  2 de 15 en Villarrica Sentinel-2, 5 de 22 en Chillán Landsat y 1 de 71 en Chillán Sentinel-2 (lava y domo). No
+  separa calor de reflejo en volcanes nevados con lava.
+- **Falsos positivos**: el piso B sólo mide donde marcó el piso A, así que sus falsos positivos son a lo más los del
+  piso A (el umbral del piso B descarta algunos). En el mes de registro, 0 en los 9 volcanes sin calor. En el invierno
+  de 2026 en Sentinel-2 (Isluga, Llaima y Tupungatito, 127 escenas con nieve): 1 escena con 1 píxel (Isluga
+  2026-07-04, nube fina que la máscara de Sentinel-2 no recoge), **sin marca de Planck**: la marca no lo atrapa porque
+  su exceso es mayor en SWIR2.
+- **ETM+ (Landsat 7)**: no se lee; la serie de la autora mezcla ETM+ y OLI.
