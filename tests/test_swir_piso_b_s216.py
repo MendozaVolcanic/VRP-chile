@@ -20,7 +20,7 @@ from swir import detector_piso_b as pb
 # líneas 263 y 264: K1_CONSTANT_BAND_10 = 774.8853, K2_CONSTANT_BAND_10 = 1321.0789).
 K1_L8_B10 = 774.8853
 K2_L8_B10 = 1321.0789
-EPS, TAU, UP, OFF = 0.82, 0.97, 0.19, 0.29     # valores por defecto de VIPS (S1) y el 0,29 de la banda 10 (§2.5)
+EPS, TAU, UP = 0.82, 0.97, 0.19     # valores por defecto de VIPS (S1); el 0,29 de §2.5 ya no se resta (S221)
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -78,8 +78,11 @@ def _escena_umbral():
     return nir, swir1, swir2, cand
 
 
-def _tir_desde_termica(r_term, off=OFF):
-    """Invierte la Ec. 32 con los valores por defecto de VIPS: L = R_term x eps x tau + U + offset."""
+def _tir_desde_termica(r_term, off=0.0):
+    """Invierte la Ec. 32 con los valores por defecto de VIPS: L = R_term x eps x tau + U + offset.
+
+    Sin offset por defecto: desde S221 el piso B no resta el 0,29 a la banda 10 en Colección 2 (doble corrección;
+    tests/test_swir_piso_b_banda10_c2_s221.py)."""
     return r_term * EPS * TAU + UP + off
 
 
@@ -592,17 +595,17 @@ def test_sentinel2_sin_tir_da_tir_none():
     assert res["tir"] is None
 
 
-@pytest.mark.parametrize("plataforma,off", [("Landsat-8", OFF), ("Landsat-9", 0.0)])
-def test_tir_justo_sobre_y_justo_bajo_mu_mas_2_sigma(plataforma, off):
+@pytest.mark.parametrize("plataforma", ["Landsat-8", "Landsat-9"])
+def test_tir_justo_sobre_y_justo_bajo_mu_mas_2_sigma(plataforma):
     """Fondo de radiancia TIR térmica (Ec. 32) alternando 8 y 10 (media 9, desvío 1): umbral 9 + 2 = 11.
 
-    Se fabrica la radiancia del sensor invirtiendo la Ec. 32 con los valores por defecto de VIPS (S1); el 0,29 sólo
-    en Landsat 8 (en Landsat 9 no se resta, decisión propia). Candidato A: R_term 11,001; B: 10,999.
+    Se fabrica la radiancia del sensor invirtiendo la Ec. 32 con los valores por defecto de VIPS (S1); desde S221
+    no se resta el 0,29 en ninguno de los dos (Colección 2 ya lo corrige). Candidato A: R_term 11,001; B: 10,999.
     """
     nir, swir1, swir2, cand = _escena_umbral()
     r_term = _fondo_alterno(nir.shape, 9.0, 1.0)
     r_term[0, 0], r_term[0, 1] = 11.001, 10.999
-    res = pb.medir(_escena(nir, swir1, swir2, tir=_tir_desde_termica(r_term, off), plataforma=plataforma), cand)
+    res = pb.medir(_escena(nir, swir1, swir2, tir=_tir_desde_termica(r_term), plataforma=plataforma), cand)
     t = res["tir"]
     assert t["k"] == 2
     assert t["mu"] == pytest.approx(9.0)
@@ -684,7 +687,7 @@ def test_bloque_rotulado_experimental_no_es_mirova():
     assert res["experimental"] is True
     assert res["rotulo"] == "No es MIROVA"
     assert res["mascara_partida"] == "piso_a"
-    assert res["version"] == 1
+    assert res["version"] == 2   # 2 desde S221 (banda 10 sin 0,29; tests/test_swir_piso_b_banda10_c2_s221.py)
     assert "n_pix_dudosos_planck" in res
     assert set(res["swir1"]) == {"n_pix", "radiancia_w_m2_sr_um", "mu", "sigma", "k"}
     assert isinstance(res["advertencias"], list)
