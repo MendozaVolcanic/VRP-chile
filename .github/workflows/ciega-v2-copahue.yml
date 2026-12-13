@@ -1,0 +1,50 @@
+# Búsqueda ciega v2 (S221): baja recortes VIIRS 375 nocturnos de la grilla completa de Copahue (NOAA-20 y NOAA-21,
+# I04/I05, noches del 2025-12-15 al 2026-05-31) con el lector por rango, para el análisis fuera del repo y para medir
+# la velocidad de LAADS desde el runner. Corre sólo con push a la rama de corrida s221-ciega-v2-copahue, que no va a
+# main. Token: sólo EARTHDATA_TOKEN (el par usuario y clave está vencido y bloquea la cuenta, A71).
+name: ciega-v2-copahue
+"on":
+  push:
+    branches: [s221-ciega-v2-copahue]
+    paths:
+      - ".github/workflows/ciega-v2-copahue.yml"
+      - "experiments/_s221_ciega_v2/**"
+permissions:
+  contents: read
+concurrency:
+  group: ciega-v2-copahue
+  cancel-in-progress: false
+jobs:
+  bajar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            experiments/_s221_ciega_v2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Dependencias
+        run: pip install numpy h5py fsspec aiohttp requests
+      - name: Bajar recortes de Copahue
+        env:
+          EARTHDATA_TOKEN: ${{ secrets.EARTHDATA_TOKEN }}
+          LECTOR_V1: experiments/_s221_ciega_v2/lector_rango.py
+        run: |
+          if [ -z "$EARTHDATA_TOKEN" ]; then echo "EARTHDATA_TOKEN vacío"; exit 1; fi
+          umask 077
+          printf '%s' "$EARTHDATA_TOKEN" > ~/.earthdata_token
+          date -u
+          python -I experiments/_s221_ciega_v2/bajar.py Copahue -37.85656 -71.18373 recortes_copahue \
+            2025-12-15T12:00:00Z 2026-06-01T12:00:00Z 4
+          date -u
+          rm -f ~/.earthdata_token
+      - name: Subir recortes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: recortes_copahue
+          path: recortes_copahue/
+          retention-days: 7
