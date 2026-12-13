@@ -14,6 +14,18 @@ bitácora: ambos quedan aquí y en `tasks/LOOP_OBJETIVOS.md` §6). Cerró al umb
 3. Barrido de vocabulario fuera de `frontend/` (rama `s222-vocabulario-sin-pico`, worktrees
    `D:\vrp-trabajo\worktrees\sin_pico` y `sin_pico_base`): sin PR al cerrar.
 
+## 0. Después del cierre (16:30 a 17:30 UTC del 13-dic, agregado por S222 antes de iniciar S223)
+
+- #1336 MERGED (16:41 UTC). #1335 MERGED y reproceso de Copahue APLICADO: run 49138288036, 2.910 nocturnas, 2.909
+  iguales, 1 cambia (2026-08-10 05:54, 0 a 0,422 MW), 40 pruebas verdes, inventario 0 perdidas y 1 nueva. Falta:
+  despachar `pages-deploy.yml` (el push del bot no lo dispara), verificar en el tablero publicado esa pasada con 0,422 MW,
+  correr `chequeo_caja_copahue.py` y quitar el worktree `copahue_reproc`.
+- #1337 abierto con 6 de 7 partes, CI verde en a91b32ece. **Decisión 1 resuelta: opción 3, aprobada por Nicolás el
+  2026-12-13** (116,74 visible con «cifra con el tope de escala, como MIROVA; no es una medición y puede quedar sobre o
+  bajo el calor real»; en el globo, 43,66 como lo que el sensor alcanzó a contar, mínimo seguro, y que MIROVA publicó
+  113,55). Pedido nuevo aprobado por Nicolás el 2026-12-13: explicar los topes de los sensores en «Acerca de» y en el
+  globo del aviso de saturación (cifras sólo desde el catálogo, D21, D24, D38). Detalle en la nota viva.
+
 ## a. Todo en una pantalla
 
 | Qué | Estado | Evidencia |
@@ -35,7 +47,7 @@ bitácora: ambos quedan aquí y en `tasks/LOOP_OBJETIVOS.md` §6). Cerró al umb
 
 | # | Pregunta | Opciones | Recomendación |
 |---|---|---|---|
-| 1 | Cifra en pasadas VIIRS 375 saturadas en pantalla (parte 7 de #1337). Hecho verificado (D38): el archivo guarda la cuenta saturada real (unos 357 K): 43,66 MW en Chillán 2026-12-03 19:42 es la única cota mínima segura; el techo 4,65933 (unos 368 K) es el máximo de la escala informada, no cota ni medición, y reproduce MIROVA (116,74 contra 113,55); FRP de NASA con M13: 27,6 a 53,5 MW | (1) sólo 116,74 con «tope de escala, como MIROVA; puede exagerar»; (2) sólo 43,66 «mínimo medido»; (3) 116,74 visible y 43,66 en el globo como mínimo seguro | **(3)** |
+| 1 | RESUELTA (opción 3, ver §0). Cifra en pasadas VIIRS 375 saturadas en pantalla (parte 7 de #1337). Hecho verificado (D38): el archivo guarda la cuenta saturada real (unos 357 K): 43,66 MW en Chillán 2026-12-03 19:42 es la única cota mínima segura; el techo 4,65933 (unos 368 K) es el máximo de la escala informada, no cota ni medición, y reproduce MIROVA (116,74 contra 113,55); FRP de NASA con M13: 27,6 a 53,5 MW | (1) sólo 116,74 con «tope de escala, como MIROVA; puede exagerar»; (2) sólo 43,66 «mínimo medido»; (3) 116,74 visible y 43,66 en el globo como mínimo seguro | **(3)** |
 | 2 | Ventana del inventario de foco nuevo (#1336) | N 30 (13 entradas en el edificio) / N 60 (la de la regla sellada, 6) | **N 30**, sólo como inventario sin color de alerta; prospectiva antes de llamarlo aviso |
 | 3 | Búsqueda ciega v3 (pista post hoc del cenit) | v3 preregistrada en volcanes no vistos (~6,5 h runner los 11) / cerrar | **cerrar** |
 | 4 | Piso B SWIR: saturados al valor saturado (§2.6) y candidatos alrededor del piso A | cambiar código / preguntar antes a Layana | **enviar antes el resumen** `D:\vrp-trabajo\temporales\s221\piso_b\RESUMEN_PARA_SUSANA_LAYANA.md` (lo envía Nicolás) |
