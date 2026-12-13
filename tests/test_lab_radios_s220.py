@@ -60,6 +60,12 @@ def inner():
     return {v["name"]: v.get("inner_radius_km") for v in vols}
 
 
+def _de_la_pestana(conf: dict) -> list:
+    """Volcanes cuyo radio se fija en la pestaña: todos los del config. S221: los que traen radio_crater_km (Cordón
+    Caulle, Lastarria, Chillán) entran con el cráter del laboratorio, no con el radio interno de MIROVA."""
+    return list(conf["volcanes"])
+
+
 # ---------- 1. JSON publicado igual al config ----------
 
 def test_vigentes_json_es_el_config_de_hoy(R, conf_texto):
@@ -68,7 +74,7 @@ def test_vigentes_json_es_el_config_de_hoy(R, conf_texto):
     assert publicado == esperado, ("frontend/experimental/radios/vigentes.json no es el config: corre "
                                    "python scripts/radios_laboratorio.py exportar")
     conf = yaml.safe_load(conf_texto)
-    assert [v["nombre"] for v in publicado["volcanes"]] == list(conf["volcanes"])
+    assert [v["nombre"] for v in publicado["volcanes"]] == _de_la_pestana(conf)
     for v in publicado["volcanes"]:
         assert v["radio_flanco_km"] == float(conf["volcanes"][v["nombre"]]["radio_flanco_km"])
         assert v["inner_radius_km"] is not None
@@ -77,11 +83,27 @@ def test_vigentes_json_es_el_config_de_hoy(R, conf_texto):
 def test_calor_trae_los_mismos_volcanes_que_la_particion(conf_texto):
     calor = json.loads((CARPETA / "calor.json").read_text(encoding="utf-8"))
     fondos = json.loads((CARPETA / "fondos.json").read_text(encoding="utf-8"))
-    vols = list(yaml.safe_load(conf_texto)["volcanes"])
+    vols = _de_la_pestana(yaml.safe_load(conf_texto))
     assert sorted(v["nombre"] for v in calor["volcanes"]) == sorted(vols)
     assert sorted(fondos) == sorted(vols)
     for v in vols:
         assert (CARPETA / "fondos" / f"{v}_relieve.jpg").stat().st_size > 10_000
+
+
+def test_la_pestana_usa_el_crater_del_laboratorio(R, conf_texto):
+    """S221: el borde interior del flanco es el cráter del laboratorio (radio_crater_km si el volcán lo trae; si no, el
+    radio interno de MIROVA). vigentes.json trae los dos y aplicar valida contra el del laboratorio."""
+    vt = (RAIZ / "volcanoes.yaml").read_text(encoding="utf-8")
+    vig = {v["nombre"]: v for v in R.vigentes(conf_texto, vt)["volcanes"]}
+    assert (vig["Lastarria"]["radio_crater_km"], vig["Lastarria"]["inner_radius_km"]) == (1.6, 3)
+    assert (vig["NevadosDeChillan"]["radio_crater_km"], vig["NevadosDeChillan"]["inner_radius_km"]) == (4.0, 5)
+    assert (vig["PuyehueCordonCaulle"]["radio_crater_km"], vig["PuyehueCordonCaulle"]["inner_radius_km"]) == (2.2, 20)
+    assert vig["Lascar"]["radio_crater_km"] == vig["Lascar"]["inner_radius_km"] == 5
+    nuevo = R.aplicar(conf_texto, 'exportado: "2026-12-13"\nradios_flanco_km:\n  Lastarria: 2.5\n  PuyehueCordonCaulle: 8.0\n', vt)
+    d = yaml.safe_load(nuevo)["volcanes"]
+    assert d["Lastarria"]["radio_flanco_km"] == 2.5 and d["PuyehueCordonCaulle"]["radio_flanco_km"] == 8.0
+    with pytest.raises(ValueError, match="Lastarria"):
+        R.aplicar(conf_texto, 'exportado: "2026-12-13"\nradios_flanco_km:\n  Lastarria: 1.5\n', vt)
 
 
 # ---------- 2. aplicar ----------
@@ -257,6 +279,22 @@ def test_g1_la_pagina_toma_el_radio_interno_de_vigentes_no_de_la_foto_de_calor()
 
 
 @necesita_node
+def test_g1_la_pagina_toma_el_crater_del_laboratorio():
+    # S221: con radio_crater_km propio (Lastarria 1,6 km), la página dibuja y valida con ése, no con los 3 km de MIROVA.
+    calor = {"volcanes": [{"nombre": "Lastarria", "inner_km": 3.0, "casillas": []}]}
+    out = _node_modulo("unir", calor, _vigentes())["ok"]
+    assert out[0]["inner_km"] == 1.6
+
+
+@necesita_node
+def test_g2_limpiar_usa_el_crater_del_laboratorio():
+    # Verificador S221: nada fijaba la línea de limpiar() que usa radio_crater_km. Lastarria 2,5 km pasa del cráter del
+    # laboratorio (1,6 km) aunque no pase del radio interno de MIROVA (3 km): se conserva.
+    out = _node_modulo("limpiar", {"Lastarria": {"radio_flanco_km": 2.5}}, _vigentes())["ok"]
+    assert list(out) == ["Lastarria"] and out["Lastarria"]["radio_flanco_km"] == 2.5
+
+
+@necesita_node
 def test_g2_el_generador_descarta_lo_no_numerico_y_redondea_a_medio_km():
     guardados = {
         "Lascar": {"radio_flanco_km": None},                 # antes salía 0.0
@@ -264,7 +302,7 @@ def test_g2_el_generador_descarta_lo_no_numerico_y_redondea_a_medio_km():
         "Lastarria": {"radio_flanco_km": "12"},              # texto, aunque parezca número
         "Tupungatito": {"radio_flanco_km": True},
         "PlanchonPeteroa": {"radio_flanco_km": 12.3},        # 12.5
-        "NevadosDeChillan": {"radio_flanco_km": 5.1},        # 5.0: no pasa del radio interno (5 km), no sale
+        "NevadosDeChillan": {"radio_flanco_km": 3.9},        # 4.0: no pasa del cráter del laboratorio (4 km), no sale
         "Copahue": {"radio_flanco_km": 1e-7},                # 0: no sale
         "Llaima": {"radio_flanco_km": 31},                   # más de 30 km: no sale
         "Villarrica": {"radio_flanco_km": 12.2},             # 12.0

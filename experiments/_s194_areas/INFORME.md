@@ -1,5 +1,12 @@
 # Laboratorio por áreas, opción A: partición posterior de los alertados (S194)
 
+> ⚠️ **S221 (2026-12-12, A113): la partición pasó de cuatro a seis áreas** (cráter, geotermia, agua, vegetación, flanco,
+> resto) **y suma Cordón Caulle** con cráter de 2,2 km (decisión D-D, aprobada por Nicolás el 2026-12-12). Las cifras de
+> abajo son de la partición de cuatro áreas y diez volcanes; las vigentes están en `particion_salida.txt`,
+> `resumen.json` y `recurrencia_salida.txt`, regeneradas en S221. Los alertados sobre bosque ya no cuentan en flanco ni
+> resto. Series por sector: `experiments/_s221_series/`.
+
+
 Diseño: `docs/superpowers/specs/2026-11-22-laboratorio-areas-design.md` (rama `loop/activo`), con las respuestas de
 Nicolás del 2026-11-22 (AR1: empezar por A; AR2 y AR4: cráter, agua, flanco y resto, sin área de incendio). Sólo
 lectura de `data/mirova_equivalent/`: no toca `pipeline/`, perfiles, tablero ni ningún valor publicado.

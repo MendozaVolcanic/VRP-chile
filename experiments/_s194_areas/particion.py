@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
-"""S194, laboratorio por áreas, opción A (partición posterior): reparte entre cráter, agua, flanco y resto los
-alertados que cada record de la vía «código MIROVA» ya guarda, sin tocar la detección.
+"""S194, laboratorio por áreas, opción A (partición posterior): reparte entre cráter, geotermia, agua, vegetación,
+flanco y resto los alertados que cada record de la vía «código MIROVA» ya guarda, sin tocar la detección.
+S221: se agregan geotermia (campos con fuente citable, círculo por campo) y vegetación (bosque de ESA WorldCover), y
+Cordón Caulle con su cráter de 2,2 km (decisión D-D, aprobada por Nicolás el 2026-12-12).
 
 Diseño: docs/superpowers/specs/2026-11-22-laboratorio-areas-design.md (rama loop/activo). Áreas:
 config/areas_laboratorio.yaml. Informe: experiments/_s194_areas/INFORME.md.
@@ -44,7 +46,7 @@ RAIZ_DEF = AQUI.parents[1]
 sys.path.insert(0, str(RAIZ_DEF))
 from pipeline.mirova_v750_codigo import FAMILIAS, temperatura_a_radiancia  # noqa: E402
 
-AREAS = ("crater", "agua", "flanco", "resto")
+AREAS = ("crater", "geotermia", "agua", "vegetacion", "flanco", "resto")   # orden = precedencia del config
 DESDE = "2025-02-15"
 KM_LAT = 110.574          # km por grado de latitud (proyección local equirectangular, sólo para medir bordes en km)
 KM_LON_EQ = 111.320       # km por grado de longitud en el ecuador
@@ -121,6 +123,17 @@ def _dist_min(seg, x, y):
     return float(np.sqrt(np.min((x1 + t * dx - x) ** 2 + (y1 + t * dy - y) ** 2)))
 
 
+def _poligonos_km(gj: dict, a_km) -> list:
+    """Lago (polígono con huecos) en km locales por cada Polygon o parte de MultiPolygon de un GeoJSON."""
+    out = []
+    for f in gj["features"]:
+        g = f["geometry"]
+        polis = [g["coordinates"]] if g["type"] == "Polygon" else g["coordinates"]
+        for anillos in polis:
+            out.append(Lago([[a_km(la, lo) for lo, la in a] for a in anillos]))
+    return out
+
+
 class Areas:
     """Geometría de las áreas de un volcán. Coordenadas locales en km (x este, y norte) centradas en el cráter."""
 
@@ -129,19 +142,26 @@ class Areas:
         self.volcan = volcan
         self.inner_km = float(v["inner_radius_km"])
         c = conf["volcanes"][volcan]
+        # POR QUÉ radio_crater_km: en Cordón Caulle el radio interno de MIROVA (20 km) toma toda la caldera; el cráter
+        # del laboratorio es el calor que irradia el lacolito 2011-2012, a 2,2 km (D-D). Sin la clave, el de MIROVA.
+        self.crater_km = float(c.get("radio_crater_km", self.inner_km))
         self.flanco_km = float(c.get("radio_flanco_km", conf["radio_flanco_km_defecto"]))
         self.lat0 = float(v.get("vent_lat", v["lat"]))
         self.lon0 = float(v.get("vent_lon", v["lon"]))
         self.kx = KM_LON_EQ * math.cos(math.radians(self.lat0))
-        gj = json.loads((raiz / c["agua"]).read_text(encoding="utf-8"))
-        self.lagos = []
-        for f in gj["features"]:
-            g = f["geometry"]
-            polis = [g["coordinates"]] if g["type"] == "Polygon" else g["coordinates"]   # MultiPolygon, por si acaso
-            for anillos in polis:
-                self.lagos.append(Lago([[self.a_km(la, lo) for lo, la in a] for a in anillos]))
+        self.lagos = _poligonos_km(json.loads((raiz / c["agua"]).read_text(encoding="utf-8")), self.a_km)
         self.agua = bool(self.lagos)
         self._seg = _segmentos([a for L in self.lagos for a in L.anillos])
+        # Vegetación: celdas de 375 m con >= 50 % de árboles (ESA WorldCover 2021 v200), unidas en polígonos.
+        veg = c.get("vegetacion")
+        self.bosques = _poligonos_km(json.loads((raiz / veg).read_text(encoding="utf-8")), self.a_km) if veg else []
+        self._seg_bosque = _segmentos([a for L in self.bosques for a in L.anillos])
+        # Geotermia: un círculo por campo (centro y radio en el config, cada uno con su fuente). Si dos se tocan,
+        # gana el primero de la lista.
+        self.campos = []
+        for f in c.get("geotermia") or []:
+            x, y = self.a_km(float(f["lat"]), float(f["lon"]))
+            self.campos.append({"nombre": f["nombre"], "x": x, "y": y, "r": float(f["radio_km"])})
 
     def a_km(self, lat, lon):
         return (lon - self.lon0) * self.kx, (lat - self.lat0) * KM_LAT
@@ -153,29 +173,61 @@ class Areas:
                 return i
         return None
 
+    def bosque_de(self, lat, lon):
+        x, y = self.a_km(lat, lon)
+        for i, g in enumerate(self.bosques):
+            if g.contiene(x, y):
+                return i
+        return None
+
+    def campo_de(self, lat, lon):
+        """Índice del primer campo geotermal cuyo círculo contiene el punto, o None."""
+        x, y = self.a_km(lat, lon)
+        for i, f in enumerate(self.campos):
+            if math.hypot(x - f["x"], y - f["y"]) <= f["r"]:
+                return i
+        return None
+
+    def _cerca_campo(self, lat, lon, h):
+        x, y = self.a_km(lat, lon)
+        return any(abs(math.hypot(x - f["x"], y - f["y"]) - f["r"]) < h for f in self.campos)
+
     def asignar(self, lat: float, lon: float, dist_km: float, medio_paso_km: float):
-        """Devuelve (área, en_borde). Precedencia cráter > agua > flanco > resto (config/areas_laboratorio.yaml).
+        """Devuelve (área, en_borde, campo). Precedencia cráter > geotermia > agua > vegetación > flanco > resto
+        (config/areas_laboratorio.yaml); campo es el nombre del campo geotermal, o None.
 
         POR QUÉ el cráter usa dist_km y no la distancia geográfica: dist_km es la distancia que guarda la vía, medida en
-        la grilla desde la posición del cráter, y es la que decide distance_class; así el cráter de la partición es la
-        «cumbre» del tablero. en_borde: el píxel está a menos de media celda de un borde que le cambiaría el área (una
-        celda de 1 km, 750 m o 375 m no cabe entera en un área; crítica §9.2 del diseño)."""
-        if dist_km <= self.inner_km:
-            return "crater", abs(dist_km - self.inner_km) < medio_paso_km
-        cerca_crater = abs(dist_km - self.inner_km) < medio_paso_km
+        la grilla desde la posición del cráter (vent_lat/vent_lon), y es la que decide distance_class; así el cráter de
+        la partición es la «cumbre» del tablero salvo donde el config trae radio_crater_km (Cordón Caulle 2,2 km, Lastarria
+        1,6 km, Chillán 4,0 km: cráteres del laboratorio, más chicos que la cumbre). en_borde: el píxel está
+        a menos de media celda de un borde que le cambiaría el área, es decir, del borde de su área o de una de mayor
+        precedencia (una celda de 1 km, 750 m o 375 m no cabe entera en un área; crítica §9.2 del diseño)."""
+        h = medio_paso_km
+        cerca = abs(dist_km - self.crater_km) < h
+        if dist_km <= self.crater_km:
+            return "crater", cerca, None
+        cerca = cerca or self._cerca_campo(lat, lon, h)
+        i = self.campo_de(lat, lon)
+        if i is not None:
+            return "geotermia", cerca, self.campos[i]["nombre"]
+        cerca = cerca or (self.agua and self._cerca_agua(lat, lon, h))
         if self.lago_de(lat, lon) is not None:
-            return "agua", cerca_crater or self._cerca_agua(lat, lon, medio_paso_km)
-        cerca_agua = self.agua and self._cerca_agua(lat, lon, medio_paso_km)
-        if dist_km <= self.flanco_km:
-            return "flanco", cerca_crater or cerca_agua or abs(dist_km - self.flanco_km) < medio_paso_km
-        return "resto", cerca_agua or abs(dist_km - self.flanco_km) < medio_paso_km
+            return "agua", cerca, None
+        cerca = cerca or (bool(self.bosques) and _cerca_seg(self._seg_bosque, *self.a_km(lat, lon), h))
+        if self.bosque_de(lat, lon) is not None:
+            return "vegetacion", cerca, None
+        cerca = cerca or abs(dist_km - self.flanco_km) < h
+        return ("flanco" if dist_km <= self.flanco_km else "resto"), cerca, None
 
     def _cerca_agua(self, lat, lon, h):
-        x, y = self.a_km(lat, lon)
-        s = self._seg
-        m = ((np.minimum(s[:, 0], s[:, 2]) - h <= x) & (x <= np.maximum(s[:, 0], s[:, 2]) + h)
-             & (np.minimum(s[:, 1], s[:, 3]) - h <= y) & (y <= np.maximum(s[:, 1], s[:, 3]) + h))
-        return _dist_min(s[m], x, y) < h
+        return _cerca_seg(self._seg, *self.a_km(lat, lon), h)
+
+
+def _cerca_seg(s, x, y, h):
+    """¿El punto (x, y) está a menos de h km de alguno de los segmentos s? (filtro por caja antes de medir)."""
+    m = ((np.minimum(s[:, 0], s[:, 2]) - h <= x) & (x <= np.maximum(s[:, 0], s[:, 2]) + h)
+         & (np.minimum(s[:, 1], s[:, 3]) - h <= y) & (y <= np.maximum(s[:, 1], s[:, 3]) + h))
+    return _dist_min(s[m], x, y) < h
 
 
 def radiancia_pixel(bt_k: float, fam: str) -> float:
@@ -213,7 +265,7 @@ def repartir(rec: dict, areas: Areas) -> dict:
     for q in ap:
         L = radiancia_pixel(q["bt_k"], fam)
         suma_l += L
-        area, borde = areas.asignar(q["lat"], q["lon"], q["dist_km"], medio)
+        area, borde, campo = areas.asignar(q["lat"], q["lon"], q["dist_km"], medio)
         o = out[area]
         o["n"] += 1
         o["vrp_mw"] += coef * (L - bk_cada)
@@ -221,7 +273,7 @@ def repartir(rec: dict, areas: Areas) -> dict:
             o.update({"max_L": L, "max_bt_k": q["bt_k"], "max_dist_km": q["dist_km"]})
         lago = areas.lago_de(q["lat"], q["lon"]) if area == "agua" else None
         pix.append({"lat": q["lat"], "lon": q["lon"], "dist_km": q["dist_km"], "bt_k": q["bt_k"], "area": area,
-                    "borde": borde, "lago": lago, "vrp_px_mw": coef * (L - bk_cada)})
+                    "borde": borde, "lago": lago, "campo": campo, "vrp_px_mw": coef * (L - bk_cada)})
     suma = sum(o["vrp_mw"] for o in out.values())
     tol = tolerancia_cierre([q["bt_k"] for q in ap], fam)
     err = abs(suma - float(rec["vrp_mw"]))
@@ -270,7 +322,8 @@ def main():
     wp = csv.DictWriter(f_pasadas, fieldnames=cols_p)
     wp.writeheader()
     wx = csv.DictWriter(f_pix, fieldnames=["volcan", "sensor", "familia", "datetime_utc", "noche", "distance_class",
-                                           "lat", "lon", "dist_km", "bt_k", "area", "borde", "lago", "vrp_px_mw"])
+                                           "lat", "lon", "dist_km", "bt_k", "area", "borde", "lago", "campo",
+                                           "vrp_px_mw"])
     wx.writeheader()
 
     for volcan in conf["volcanes"]:
@@ -346,6 +399,7 @@ def main():
                              "noche": noche, "distance_class": r.get("distance_class"), "lat": q["lat"],
                              "lon": q["lon"], "dist_km": q["dist_km"], "bt_k": q["bt_k"], "area": q["area"],
                              "borde": int(q["borde"]), "lago": "" if q["lago"] is None else q["lago"],
+                             "campo": q["campo"] or "",
                              "vrp_px_mw": round(q["vrp_px_mw"], 5)})
         lagos_out = []
         for i, L in sorted(lagos.items(), key=lambda kv: -kv[1]["pasadas"]):
@@ -357,7 +411,9 @@ def main():
                               "pasadas": L["pasadas"], "noches": len(L["noches"]), "max_bt_k": L["max_bt_k"],
                               "vrp_mw_suma": round(L["vrp_mw"], 3), "pixeles_por_familia": dict(L["familias"])})
         resumen["volcanes"][volcan] = {
-            "inner_km": areas.inner_km, "flanco_km": areas.flanco_km, "n_lagos": len(areas.lagos),
+            "inner_km": areas.inner_km, "crater_km": areas.crater_km, "flanco_km": areas.flanco_km,
+            "n_lagos": len(areas.lagos), "n_bosques": len(areas.bosques),
+            "campos": [f["nombre"] for f in areas.campos],
             "por_familia": {f: dict(c) for f, c in sorted(porfam.items())},
             "vrp_por_area_mw": {f: {k: round(v, 3) for k, v in c.items()} for f, c in sorted(vrp_area.items())},
             "lagos_con_alertas": lagos_out}
@@ -377,31 +433,36 @@ def imprimir(res):
     print("Controles:", json.dumps({k: v for k, v in c.items() if k != "peores_cierres_err_sobre_tol"}, ensure_ascii=False))
     print("Peores cierres (err/tol):", json.dumps(c["peores_cierres_err_sobre_tol"], ensure_ascii=False))
     print()
-    hdr = ("volcan", "familia", "pasadas", "con_det", "crater%", "agua%", "flanco%", "resto%", "crat+otra",
-           "lejanas", "lej_con_crat", "px_borde%")
+    hdr = ("volcan", "familia", "pasadas", "con_det") + tuple(f"{a}%" for a in AREAS) + (
+        "crat+otra", "lejanas", "lej_con_crat", "px_borde%")
     print("\t".join(hdr))
     for v, dv in res["volcanes"].items():
         for f, c in dv["por_familia"].items():
             cd = c.get("con_deteccion", 0)
             pct = (lambda k: f"{100 * c.get(k, 0) / cd:.1f}" if cd else "-")
             pb = f"{100 * c.get('pixeles_borde', 0) / c['pixeles']:.1f}" if c.get("pixeles") else "-"
-            print("\t".join(map(str, (v, f, c.get("pasadas", 0), cd, pct("con_crater"), pct("con_agua"),
-                                      pct("con_flanco"), pct("con_resto"), c.get("crater_y_otra", 0),
-                                      c.get("lejanas", 0), c.get("lejana_con_crater", 0), pb))))
+            print("\t".join(map(str, (v, f, c.get("pasadas", 0), cd) + tuple(pct(f"con_{a}") for a in AREAS)
+                                + (c.get("crater_y_otra", 0), c.get("lejanas", 0), c.get("lejana_con_crater", 0), pb))))
     print()
-    print("Totales por familia (10 volcanes): pasadas con detección; con calor en el cráter y en otra área (y con qué "
+    print(f"Totales por familia ({len(res['volcanes'])} volcanes): pasadas con detección; con calor en el cráter y en otra área (y con qué "
           "área); de ésas, publicadas lejanas por la regla «radiante»; publicadas cumbre con calor también fuera; "
           "pasadas sin calor en el cráter; píxeles en borde de área.")
+    print("Ojo (S221): «lejana» y «cumbre» son distance_class, que usa el radio interno de MIROVA; el cráter de la "
+          "partición es radio_crater_km donde existe (Cordón Caulle 2,2 km contra 20; Lastarria 1,6 contra 3; Nevados de "
+          "Chillán 4,0 contra 5). En esos tres los cruces cráter y publicada lejana o cumbre no son comparables con los "
+          "otros volcanes; la fila TODAS_sin_radio_propio los deja fuera.")
     tot = collections.defaultdict(collections.Counter)
-    for dv in res["volcanes"].values():
+    for v, dv in res["volcanes"].items():
         for f, c in dv["por_familia"].items():
             tot[f].update(c)
             tot["TODAS"].update(c)
-    for f in ("MODIS", "VIIRS375", "VIIRS750", "TODAS"):
+            if dv["crater_km"] == dv["inner_km"]:
+                tot["TODAS_sin_radio_propio"].update(c)
+    for f in ("MODIS", "VIIRS375", "VIIRS750", "TODAS", "TODAS_sin_radio_propio"):
         c = tot[f]
-        print(f"  {f}\tpasadas {c['pasadas']}\tcon_det {c['con_deteccion']}\tcon_crater {c['con_crater']}\tcon_agua "
-              f"{c['con_agua']}\tcon_flanco {c['con_flanco']}\tcon_resto {c['con_resto']}\tcrater_y_otra {c['crater_y_otra']} (agua {c['crater_y_agua']}, "
-              f"flanco {c['crater_y_flanco']}, resto {c['crater_y_resto']})\tpublicada_lejana "
+        con = "\t".join(f"con_{a} {c[f'con_{a}']}" for a in AREAS)
+        y_otra = ", ".join(f"{a} {c[f'crater_y_{a}']}" for a in AREAS if a != "crater")
+        print(f"  {f}\tpasadas {c['pasadas']}\tcon_det {c['con_deteccion']}\t{con}\tcrater_y_otra {c['crater_y_otra']} ({y_otra})\tpublicada_lejana "
               f"{c['crater_y_otra_publicada_lejana']}\tpublicada_cumbre "
               f"{c['crater_y_otra'] - c['crater_y_otra_publicada_lejana']}\tsin_crater {c['sin_crater']}\t"
               f"lejanas {c['lejanas']}\tpixeles_borde {c['pixeles_borde']} de {c['pixeles']}\t"

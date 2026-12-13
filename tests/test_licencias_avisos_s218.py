@@ -96,3 +96,14 @@ def test_notice_conserva_el_aviso_mit_de_mirova():
 def test_el_port_de_mirova_conserva_su_copyright():
     """Mutación: borrar la línea de copyright de pipeline/mirova_v750_codigo.py."""
     assert "Copyright (c) 2026 Diego Coppola" in _leer("pipeline/mirova_v750_codigo.py")
+
+
+def test_vegetacion_del_laboratorio_cita_worldcover():
+    """S221 (verificador de #1323): los polígonos de bosque derivan de ESA WorldCover (CC BY 4.0): la página que los
+    dibuja y NOTICE citan el conjunto, la licencia y que el dato está modificado."""
+    pagina = _leer("frontend/experimental/sectores.html")
+    for texto in ("ESA WorldCover", "10.5281/zenodo.7254221", "CC BY 4.0", "modificada"):
+        assert texto in pagina, texto
+    notice = _leer("NOTICE")
+    for texto in ("ESA WorldCover", "10.5281/zenodo.7254221", "creativecommons.org/licenses/by/4.0"):
+        assert texto in notice, texto
