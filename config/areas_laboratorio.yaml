@@ -8,12 +8,14 @@
 # contiene se lo queda):
 #   1. crater: dist_km del píxel <= radio_crater_km del volcán o, si no lo tiene, inner_radius_km de volcanoes.yaml
 #      (KML de MIROVA). dist_km es la distancia que guarda la vía, medida en la grilla desde vent_lat/vent_lon; es la
-#      misma que decide distance_class, así que el cráter de esta partición coincide con la «cumbre» del tablero. Un
-#      lago cratérico (Copahue) queda aquí.
+#      misma que decide distance_class. Sin radio_crater_km, el cráter de esta partición coincide con la «cumbre» del
+#      tablero; con él (Cordón Caulle, Lastarria, Chillán) es más chico que la cumbre. Un lago cratérico (Copahue) queda
+#      aquí.
 #   2. geotermia: el centro del píxel cae dentro del círculo de un campo de la lista geotermia del volcán (centro en
 #      WGS84, radio en km, cada uno con su fuente). Va antes que agua y vegetación porque es una fuente de calor
 #      conocida y fija: un alertado ahí se explica primero por el campo. Va después del cráter porque el calor del
-#      cráter es el del volcán; los círculos se dibujan para no traslaparse con él.
+#      cráter es el del volcán; los círculos se dibujan para no traslaparse con él, salvo Lastarria, donde se tocan
+#      unos 0,03 km y ahí manda el cráter.
 #   3. agua: el centro del píxel cae dentro de un polígono de frontend/agua/<Volcan>.geojson (JRC Global Surface Water
 #      v1.4, ocurrencia >= 50 %, la capa que dibuja el mapa desde #1079).
 #   4. vegetacion: el centro del píxel cae dentro de un polígono de frontend/experimental/vegetacion/<Volcan>.geojson

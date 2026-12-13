@@ -35,7 +35,7 @@
 <h1 id="titulo">Calor nocturno por sector</h1>
 <p class="sub">VRP de cada noche repartida por sector (MW, escala logarítmica; máximo entre las pasadas de la noche).
   Los sectores no se traslapan: un píxel alertado va al primero que lo contiene, en el orden de las filas. El VRP
-  publicado no cambia: es la suma de todos los sectores.</p>
+  publicado no cambia: el VRP publicado de cada pasada es la suma de lo repartido a todos sus sectores.</p>
 <div class="filtros">
   <label>Volcán <select id="volcan"></select></label>
   <button id="verTabla" type="button" aria-pressed="false">Ver tabla</button>
@@ -113,7 +113,8 @@ function dibujar(v) {
     t.textContent = etq;
     if (a === "geotermia" && d.campos.length) {
       const t2 = el("text", {x: izq - 42, y: y0 + altoFila / 2 + 19, "text-anchor": "end", "font-size": 10.5, fill: "#666666"}, svg);
-      t2.textContent = d.campos.join(", ").slice(0, 34);
+      t2.textContent = d.campos.length > 2 ? d.campos.length + " campos (ver tooltip)" : d.campos.join(", ");
+      const tt = el("title", {}, t2); tt.textContent = d.campos.join(", ");
     }
     el("text", {x: izq + ancho + 8, y: y0 + altoFila / 2 + 4, "font-size": 12, fill: "#666666"}, svg).textContent = nn === 1 ? "1 noche" : nn + " noches";
   });

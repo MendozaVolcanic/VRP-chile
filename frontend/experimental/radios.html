@@ -149,7 +149,7 @@ code { font-family: var(--font-data); font-size: .8em; }
 
 <header class="cab">
   <h1>Radio del edificio volcánico</h1>
-  <p>El «flanco» es el anillo entre el cráter (radio de MIROVA) y el borde del edificio. El laboratorio (P0) vigila ahí, aparte del cráter, para que un calor conocido y constante no esconda un foco nuevo en otra parte del volcán. Mueve el círculo naranjo hasta donde termina el edificio, guárdalo y lleva el YAML al repositorio (pasos al final del panel).</p>
+  <p>El «flanco» es el anillo entre el cráter del laboratorio (el radio de MIROVA, salvo en Cordón Caulle, Lastarria y Chillán, que tienen uno propio más chico) y el borde del edificio. El laboratorio (P0) vigila ahí, aparte del cráter, para que un calor conocido y constante no esconda un foco nuevo en otra parte del volcán. Mueve el círculo naranjo hasta donde termina el edificio, guárdalo y lleva el YAML al repositorio (pasos al final del panel).</p>
   <p class="aviso" id="aviso" hidden></p>
 </header>
 
@@ -312,7 +312,7 @@ function iniciar(DATOS, FONDOS, VIGENTES) {
     if (c.agua) return "agua";
     return c.d <= r ? "flanco" : "resto";
   }
-  var NOMBRE_AREA = { crater: "Cráter (radio MIROVA)", agua: "Agua", flanco: "Flanco", resto: "Fuera del edificio" };
+  var NOMBRE_AREA = { crater: "Cráter (laboratorio)", agua: "Agua", flanco: "Flanco", resto: "Fuera del edificio" };
 
   function ponerFondo() {
     var f = FONDOS[actual.nombre];

@@ -198,7 +198,8 @@ class Areas:
 
         POR QUÉ el cráter usa dist_km y no la distancia geográfica: dist_km es la distancia que guarda la vía, medida en
         la grilla desde la posición del cráter (vent_lat/vent_lon), y es la que decide distance_class; así el cráter de
-        la partición es la «cumbre» del tablero (en Cordón Caulle, el círculo de 2,2 km de D-D). en_borde: el píxel está
+        la partición es la «cumbre» del tablero salvo donde el config trae radio_crater_km (Cordón Caulle 2,2 km, Lastarria
+        1,6 km, Chillán 4,0 km: cráteres del laboratorio, más chicos que la cumbre). en_borde: el píxel está
         a menos de media celda de un borde que le cambiaría el área, es decir, del borde de su área o de una de mayor
         precedencia (una celda de 1 km, 750 m o 375 m no cabe entera en un área; crítica §9.2 del diseño)."""
         h = medio_paso_km

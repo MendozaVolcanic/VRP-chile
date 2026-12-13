@@ -287,6 +287,14 @@ def test_g1_la_pagina_toma_el_crater_del_laboratorio():
 
 
 @necesita_node
+def test_g2_limpiar_usa_el_crater_del_laboratorio():
+    # Verificador S221: nada fijaba la línea de limpiar() que usa radio_crater_km. Lastarria 2,5 km pasa del cráter del
+    # laboratorio (1,6 km) aunque no pase del radio interno de MIROVA (3 km): se conserva.
+    out = _node_modulo("limpiar", {"Lastarria": {"radio_flanco_km": 2.5}}, _vigentes())["ok"]
+    assert list(out) == ["Lastarria"] and out["Lastarria"]["radio_flanco_km"] == 2.5
+
+
+@necesita_node
 def test_g2_el_generador_descarta_lo_no_numerico_y_redondea_a_medio_km():
     guardados = {
         "Lascar": {"radio_flanco_km": None},                 # antes salía 0.0
