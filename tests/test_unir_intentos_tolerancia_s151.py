@@ -182,7 +182,7 @@ def test_pixel_de_borde_con_decision_distinta_no_une(campo, valor):
 
 @pytest.mark.skipif(not HAY_NODE, reason="el predicado del tablero corre con node")
 def test_pixel_de_borde_mueve_vrp_mir_mw_con_cumulo_une():
-    """Con primary_cluster el predicado no lee vrp_mir_mw (frontend/index.html:1148-1149): es derivado."""
+    """Con primary_cluster el predicado no lee vrp_mir_mw (`mirovaEqVrp()` de frontend/index.html: sólo su rama sin `primary_cluster` lo lee): es derivado."""
     a = rec_modis()
     b = rec_modis(anomaly_pixels=empate(a), vrp_mir_mw=49.5)
     salida, inf = mezcla(a, b)
@@ -262,7 +262,7 @@ def test_orden_con_lista_corta_sigue_uniendo():
 
 def test_pixel_de_borde_en_viirs375_sin_nucleo_no_une():
     """En VIIRS 375 sin f5_core_vrp_mw el tablero recalcula la magnitud desde anomaly_pixels
-    (frontend/index.html:1238-1239 y 1289), asi que los pixeles deciden."""
+    (`f5CoreMagnitude()` y `mirovaEqVrpCore()` de frontend/index.html), asi que los pixeles deciden."""
     a = rec_modis(sensor="VIIRS_SNPP")
     b = rec_modis(sensor="VIIRS_SNPP", anomaly_pixels=empate(a))
     salida, inf = unir(doc(dict(SOLO1, sensor="VIIRS_SNPP"), a), doc(b, dict(SOLO2, sensor="VIIRS_SNPP")))
