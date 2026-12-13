@@ -22,7 +22,9 @@ siempre bajo lo publicado (mediana 0,79 en 7 casos; con todo píxel a 0,3 km del
 diferencia es la selección humana del borde tibio) y SWIR1 entre 0,29 y 1,46 veces, sin explicación por ahora. Las
 fechas del texto (372 en SWIR1 el 2013-04-28 y 193 en SWIR2 el 2013-05-14) son de OLI (no hay ETM+ esos días) y la
 Fig. 10 las pone al revés (193 el 04-28; la barra de SWIR1 recortada, el 05-14). Contra MOUNTS (30 escenas
-Sentinel-2): con calor de MOUNTS, piso B con calor en 7 de 7; sin calor de MOUNTS, cero en 23 de 23.
+Sentinel-2): con calor de MOUNTS, piso B con calor en 7 de 7; sin calor de MOUNTS, cero en 23 de 23. En 127 escenas
+Sentinel-2 del invierno de 2026 sobre tres volcanes sin calor (Isluga, Llaima, Tupungatito), 1 falso positivo de 1
+píxel bajo nube fina, sin marca de Planck.
 
 ## Piso A: réplica del algoritmo SWIR de MIROVA (Massimetti et al. 2020)
 
@@ -250,6 +252,9 @@ Medido en escenas reales (S221, `experiments/_s221_piso_b/INFORME.md`):
 - **La marca de Planck marca calor real**: en un mes de registro marcó 4 de 6 píxeles térmicos en Villarrica Landsat,
   2 de 15 en Villarrica Sentinel-2, 5 de 22 en Chillán Landsat y 1 de 71 en Chillán Sentinel-2 (lava y domo). No
   separa calor de reflejo en volcanes nevados con lava.
-- **Falsos positivos**: el piso B sólo mide donde marcó el piso A, así que sus falsos positivos son los del piso A. En
-  el mes de registro, 0 en los 9 volcanes sin calor.
+- **Falsos positivos**: el piso B sólo mide donde marcó el piso A, así que sus falsos positivos son a lo más los del
+  piso A (el umbral del piso B descarta algunos). En el mes de registro, 0 en los 9 volcanes sin calor. En el invierno
+  de 2026 en Sentinel-2 (Isluga, Llaima y Tupungatito, 127 escenas con nieve): 1 escena con 1 píxel (Isluga
+  2026-07-04, nube fina que la máscara de Sentinel-2 no recoge), **sin marca de Planck**: la marca no lo atrapa porque
+  su exceso es mayor en SWIR2.
 - **ETM+ (Landsat 7)**: no se lee; la serie de la autora mezcla ETM+ y OLI.
