@@ -73,7 +73,8 @@ def test_las_tres_vistas_usan_el_mismo_marcador_de_celda_vacia():
 
 
 def test_el_nombre_de_puyehue_es_el_mismo_en_las_tres_vistas():
-    for nombre in ("index.html", "diario.html", "mosaico.html", "experimental/index.html"):
+    # S221: index.html y mosaico.html toman el nombre de la lista compartida, frontend/volcanes.js
+    for nombre in ("volcanes.js", "diario.html", "experimental/index.html"):
         assert "Puyehue-Cordón Caulle" in (FRONT / nombre).read_text(encoding="utf-8"), nombre
 
 

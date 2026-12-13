@@ -739,8 +739,8 @@ function marcasCnmDiario(jsonData, volcanoName) {
 // S220 (auditoría S219, F3-301): el máximo de las pasadas de día del período, con su número (el gráfico lo dibuja como
 // un sol, sin número salvo al pasar el mouse, y «Max VRP» es de la noche). Si esa pasada tiene la MIR saturada, el aviso
 // de las otras vistas (CraterNoMedido.textoCrater): Chillán 2026-12-03 19:42 publica 116,736 MW con el techo del sensor.
-// Sólo la saturación al techo (CraterNoMedido.saturadaAlTecho): el cráter no medido tiene su conteo. La cifra con el
-// valor del archivo no está en el record (SIN DATO): no se muestra. {texto, title} o null. Sólo display.
+// Sólo la saturación al techo (CraterNoMedido.saturadaAlTecho): el cráter no medido tiene su conteo. S221: con la cifra
+// del valor del archivo (#1315) distinta, dice las dos (CraterNoMedido.cifraArchivo). {texto, title} o null. Sólo display.
 function textoMaxDiaDiario(maxDia) {
   if (!maxDia || !maxDia.rec) return null;
   const r = maxDia.rec, dt = String(r.datetime_utc).slice(0, 16);

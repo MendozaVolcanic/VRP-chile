@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VRP Chile: Mosaico panorámico Tier A</title>
+<title>VRP Chile: Mosaico panorámico</title>
 <!--
   F1/S78 — Vista panorámica multi-volcán (paridad Mirova-v1).
 
@@ -20,7 +20,7 @@
 -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
-<script src="periodo.js"></script><!-- S153: período (noche o rango) común a las tres vistas --> <script src="diurno.js"></script><!-- S193: qué pasada nuestra es diurna (MODIS de día) y su sol; misma línea por G8 --> <script src="etiqueta_sensor.js"></script><!-- S220: nombre del sensor con satélite y resolución (sólo display); misma línea por G8 -->
+<script src="volcanes.js"></script><!-- S221: lista de volcanes de index.html (los 53 activos) --> <script src="periodo.js"></script><!-- S153: período (noche o rango) común a las tres vistas --> <script src="diurno.js"></script><!-- S193: qué pasada nuestra es diurna (MODIS de día) y su sol; misma línea por G8 --> <script src="etiqueta_sensor.js"></script><!-- S220: nombre del sensor con satélite y resolución (sólo display); misma línea por G8 -->
 <script src="cambio_detector.js"></script><!-- S153: marca de la fecha de adopción del detector K (aviso y línea vertical) --> <script>if (typeof CambioDetector === "undefined") console.error("VRP Chile: no cargó cambio_detector.js; los filtros de cirrus y campo difuso ocultan también los records de la vía «código MIROVA» (regla anterior a S173)");</script><!-- S173 S1 (VPR944-02): la exención de la vía cae a la regla anterior si el módulo no carga; esto lo dice en consola. Misma línea por el guard G8 --> <script src="cese_plataformas.js"></script><!-- S159: aviso del cese de Suomi NPP (NASA, 2026-11-02 13:00 UTC) y línea vertical; en la misma línea para no correr las citas archivo:línea del CLAUDE.md (guard G8) --> <script src="agua.js"></script><!-- S193: marca «pico sobre agua» (sólo display); misma línea por G8 --> <script src="cumbre.js"></script><!-- S194: marca «también hay calor en la cumbre» (sólo display); misma línea por G8 --> <script src="crater_no_medido.js"></script><!-- S194: marca «cráter no medido» (MIR perdida o saturada sobre el cráter; sólo display); misma línea por G8 --> <script src="cobertura.js"></script><!-- S199 (F6-112): pasadas no medidas (data/cobertura/; sólo display); misma línea por G8 --> <script src="provisorio_nrt.js"></script><!-- S219: marca «provisorio (NRT)» en la detección sin su Standard (sólo display); misma línea por G8 --> <script>if (typeof ProvisorioNrt === "undefined") console.warn("VRP Chile: no cargó provisorio_nrt.js; las pasadas NRT se ven sin el rótulo «provisorio (NRT)»");</script> <script src="azufral.js"></script><!-- S220: aviso «la potencia puede incluir el campo geotermal El Azufral» en Cordón Caulle (sólo display); misma línea por G8 --> <script>if (typeof AzufralTablero === "undefined") console.warn("VRP Chile: no cargó azufral.js; las pasadas de Cordón Caulle se ven sin el aviso del campo geotermal El Azufral");</script>
 <style>
 :root {
@@ -87,6 +87,12 @@ main { padding: 12px 24px 32px; max-width: 1600px; margin: 0 auto; }
 .mini-card.alert-low  { border-left: 4px solid var(--yellow); }
 .mini-card.alert-vlow { border-left: 4px solid var(--green); }
 .mini-card.alert-none { border-left: 4px solid var(--border); }
+/* S221: los preliminares de la sombra diaria, con borde punteado como en index.html */
+.mini-card.preliminar { border-style: dashed; }
+.mc-preliminar { font-size: 0.6rem; color: var(--yellow); margin-top: 3px; letter-spacing: 0.2px; }
+.seccion-preliminares { margin-top: 26px; }
+.seccion-titulo { font-size: 1rem; font-weight: 700; margin: 0 0 4px; }
+.seccion-nota { font-size: 0.74rem; color: var(--muted); margin: 0 0 12px; line-height: 1.45; }
 
 .mc-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
 .mc-name { font-size: 0.95rem; font-weight: 700; line-height: 1.15; }
@@ -160,7 +166,7 @@ footer a:hover { text-decoration: underline; }
 <header>
   <div>
     <div class="logo">VRP<span>·</span>Chile</div>
-    <div class="header-sub">Mosaico panorámico · 11 volcanes Tier A · norte → sur</div>
+    <div class="header-sub" id="header-sub">Mosaico panorámico · norte → sur</div>
   </div>
   <div class="header-right">
     <span class="status-label"><span class="status-dot"></span><span id="updated-label">Cargando…</span></span>
@@ -174,6 +180,10 @@ footer a:hover { text-decoration: underline; }
       <span id="periodo-rango" hidden>
         <input type="date" id="periodo-desde" aria-label="Desde (fecha UTC)"> a <input type="date" id="periodo-hasta" aria-label="Hasta (fecha UTC)">
       </span>
+      <!-- S221: los 53 activos o sólo los 11 con MIROVA (también ?volcanes=11 en la URL, para capturar esa vista) -->
+      <select id="volcanes-sel" class="nav-link" style="background:transparent;color:inherit;font:inherit;" aria-label="Volcanes del mosaico">
+        <option value="todos">Todos los activos</option><option value="11">Sólo los con MIROVA</option>
+      </select>
       <a href="mosaico.html" class="nav-link active">🗺️ Mosaico</a>
     </div>
   </div>
@@ -191,10 +201,16 @@ footer a:hover { text-decoration: underline; }
 
 <main>
   <div id="mosaico" class="mosaico"></div>
+  <!-- S221: los preliminares de la sombra diaria, aparte de los del NRT -->
+  <section id="seccion-preliminares" class="seccion-preliminares" hidden>
+    <h2 class="seccion-titulo" id="titulo-preliminares">Otros volcanes activos (preliminares)</h2>
+    <p class="seccion-nota" id="nota-preliminares"></p>
+    <div id="mosaico-34" class="mosaico"></div>
+  </section>
 </main>
 
 <footer>
-  <div><b>VRP Chile</b> · Sistema independiente clon MIROVA · 11 volcanes Tier A NRT · auto-refresh 15 min</div>
+  <div><b>VRP Chile</b> · Sistema independiente clon MIROVA · <span id="pie-volcanes">volcanes activos</span> · auto-refresh 15 min</div>
   <div style="margin-top: 6px;">
     <a href="https://github.com/MendozaVolcanic/VRP-chile" target="_blank">GitHub</a> ·
     <a href="https://www.mirovaweb.it/" target="_blank">MIROVA Web</a> ·
@@ -213,22 +229,44 @@ const BASE_PATH = (() => {
   return '';
 })();
 
-// ─── 11 volcanes Tier A ordenados N→S por latitud ────────────────────────────
-// Fuente: index.html VOLCANOES_ALL (hasMirova: true). Ordenado por lat desc
-// (N negativo más cerca de 0 → S latitud más negativa).
-const TIER_A = [
-  { name: "Isluga",              display: "Isluga",              region: "Tarapacá",       lat: -19.150, lon: -68.830, inner_radius_km: 5 },
-  { name: "Lascar",              display: "Láscar",              region: "Antofagasta",    lat: -23.369, lon: -67.732, inner_radius_km: 5 },
-  { name: "Lastarria",           display: "Lastarria",           region: "Antofagasta",   lat: -25.168, lon: -68.507, inner_radius_km: 3 },
-  { name: "Tupungatito",         display: "Tupungatito",         region: "Metropolitana",   lat: -33.400, lon: -69.800, inner_radius_km: 7 },
-  { name: "PlanchonPeteroa",     display: "Planchón-Peteroa",    region: "Maule",          lat: -35.240, lon: -70.568, inner_radius_km: 3 },
-  { name: "NevadosDeChillan",    display: "Nevados de Chillán",  region: "Ñuble",          lat: -36.863, lon: -71.377, inner_radius_km: 5 },
-  { name: "Copahue",             display: "Copahue",             region: "Biobío",         lat: -37.856, lon: -71.183, inner_radius_km: 4 },
-  { name: "Llaima",              display: "Llaima",              region: "Araucanía",      lat: -38.692, lon: -71.729, inner_radius_km: 5 },
-  { name: "Villarrica",          display: "Villarrica",          region: "Araucanía",      lat: -39.420, lon: -71.940, inner_radius_km: 5 },
-  { name: "PuyehueCordonCaulle", display: "Puyehue-Cordón Caulle",region: "Los Ríos",      lat: -40.590, lon: -72.117, inner_radius_km: 20 },
-  { name: "Chaiten",             display: "Chaitén",             region: "Los Lagos",      lat: -42.833, lon: -72.646, inner_radius_km: 5 },
-];
+// ─── Volcanes: los 53 activos de frontend/volcanes.js, la misma lista de index.html ──────────────────────────────────
+// S221. POR QUÉ: el mosaico traía los 11 del NRT de 2 h escritos a mano y no veía los 42 que procesa una vez al día la
+// sombra (data/sombra_34, misma vía «código MIROVA», sin MIROVA con qué comparar); una segunda lista, además, se desfasa
+// de la de index. TIER_A son los 11 con MIROVA (data/mirova_equivalent, cada 2 h) y PRELIMINARES los 42 de la sombra,
+// los dos en el orden norte a sur de VOLCANOES. Los preliminares van en una sección propia, con el rótulo de index.
+// ?volcanes=11 (o el selector) deja sólo los 11, la vista de siempre. Prueba: tests/test_mosaico_53_s221.py
+const TIER_A = VOLCANOES.filter(v => v.hasMirova);
+const PRELIMINARES = VOLCANOES.filter(v => v.fuente === "sombra_34");
+// Como en index.html: la sombra se lee del repo público, porque pages-deploy.yml la saca del sitio (techo de 1 GB).
+const SOMBRA_34_BASE = "https://raw.githubusercontent.com/MendozaVolcanic/VRP-chile/main/data/sombra_34/";
+const ROTULO_PRELIMINAR = "Preliminar · paridad no medida";   // el de index.html (S191); la prueba exige que sea igual
+const TXT_PRELIMINAR = "Volcán fuera del NRT de 2 h: lo procesa una vez al día la sombra de los " + PRELIMINARES.length +
+  " preliminares con la misma vía «código MIROVA» que los " + TIER_A.length + ". MIROVA no publica este volcán, así que " +
+  "su paridad no está medida, y su calor todavía no tiene revisión experta (puede ser fumarola, lago tibio o campo " +
+  "geotermal). Cumbre: 5 km desde las coordenadas del volcán.";
+function esPreliminar(v) { return !!v && v.fuente === "sombra_34"; }
+// Verificador del PR del mosaico de 53: la sombra no trae distance_class (index.html lo explica en derivarClaseSombra), y
+// sin ella la tarjeta no publicaba nada (San Pedro, 1,43 MW el 2026-12-12 06:12, salía «sin anomalía»). La misma
+// función y el mismo radio que index.html (cada página con su copia, como mirovaEqVrp); la prueba exige que sean iguales.
+const RADIO_CUMBRE_SOMBRA_KM = 5;   // D5, el de index.html
+function derivarClaseSombra(records) {
+  for (const r of records || []) {
+    if (!r || r.distance_class) continue;
+    const pc = r.primary_cluster;
+    const d = pc ? pc.centroid_dist_km : null;
+    if (d == null) continue;
+    r.distance_class = d <= RADIO_CUMBRE_SOMBRA_KM ? "summit" : "far";
+    r._clase_derivada = true;
+  }
+}
+function soloLosOnce() { return new URLSearchParams(window.location.search).get("volcanes") === "11"; }
+function volcanesVisibles() { return soloLosOnce() ? TIER_A.slice() : TIER_A.concat(PRELIMINARES); }
+// Cabecera con las cuentas de la lista (no escritas a mano).
+function textoCabeceraMosaico(solo) {
+  return solo ? "Mosaico panorámico · " + TIER_A.length + " volcanes con MIROVA (NRT cada 2 h) · norte → sur"
+    : "Mosaico panorámico · " + VOLCANOES.length + " volcanes activos: " + TIER_A.length + " con MIROVA (NRT cada 2 h) y " +
+      PRELIMINARES.length + " preliminares (una vez al día) · norte → sur";
+}
 
 // Clasificación geográfica MIROVA: CVZ (~14-27°S), SVZ (~33-46°S), Austral (>46°S).
 // Para los 11 Tier A: 3 CVZ, 8 SVZ, ningún Austral todavía.
@@ -565,7 +603,8 @@ function initPeriodo() {
 // JSON congelado se leia fresco, que es justo lo contrario de lo que esa etiqueta
 // sirve. Ahora reporta el `updated` mas reciente de los once volcanes cargados.
 function _etiquetaActualizado() {
-  const stamps = Object.values(allData)
+  // S221: sólo los 11 del NRT: la sombra diaria puede seguir al día con el NRT detenido, y escondería el atraso.
+  const stamps = TIER_A.map(v => allData[v.name])
     .map(d => d && d.updated).filter(Boolean).sort();
   const el_ = document.getElementById("updated-label");
   if (!stamps.length) { el_.textContent = "Sin fecha de dato" + _sufijoFallas(); return; }
@@ -577,7 +616,7 @@ function _etiquetaActualizado() {
 // R4FEF-109: si faltó un archivo, la cabecera lo dice (el aviso de cada volcán va en su tarjeta).
 function _sufijoFallas() {
   const cob = typeof CoberturaTablero !== "undefined" && CoberturaTablero.fallas ? CoberturaTablero.fallas() : {};
-  const n = TIER_A.filter(v => (allData[v.name] && allData[v.name].falla) || v.name in cob).length;
+  const n = volcanesVisibles().filter(v => (allData[v.name] && allData[v.name].falla) || v.name in cob).length;   // S221
   return n ? " · archivos sin leer: " + n + (n === 1 ? " volcán" : " volcanes") : "";
 }
 window.addEventListener("vrp-falla-capa", () => { if (Object.keys(allData).length) _etiquetaActualizado(); });   // cobertura.js avisa al fallar o recuperarse
@@ -591,12 +630,15 @@ async function loadVolcano(v) {
   // había una lectura buena (refresco de 15 min) se conserva y la tarjeta avisa. Nada de esto rechaza.
   const anterior = allData[v.name] || null;
   const plazo = Periodo.necesitaHistoria(PERIODO) ? PLAZO_HISTORIA_MS : PLAZO_RESPUESTA_MS;   // H1 del verificador del PR #1171
-  let [lp, lm] = await Promise.all([
+  // S221: los preliminares, de la sombra diaria (como loadVolcano de index.html): sin `_recent` ni referencia de MIROVA.
+  const sombra = esPreliminar(v);
+  let [lp, lm] = sombra ? [await leerJSON(SOMBRA_34_BASE + v.name + ".json", plazo), { datos: null, falla: null }]
+    : await Promise.all([
     // S153: un período fuera de la ventana liviana pide el JSON completo.
     Periodo.necesitaHistoria(PERIODO) ? { datos: null, falla: null } : leerJSON(BASE_PATH + "data/mirova_equivalent/" + v.name + "_recent.json"),
     leerJSON(BASE_PATH + "data/mirova/" + v.name + ".json", plazo),
   ]);
-  if (!lp.datos && lp.falla !== FALLA_PLAZO) { const lc = await leerJSON(BASE_PATH + "data/mirova_equivalent/" + v.name + ".json", plazo); if (lc.datos || !lp.falla) lp = lc; }   // R7C-105: si el liviano no respondió, no esperar otros 60 s por el completo
+  if (!sombra && !lp.datos && lp.falla !== FALLA_PLAZO) { const lc = await leerJSON(BASE_PATH + "data/mirova_equivalent/" + v.name + ".json", plazo); if (lc.datos || !lp.falla) lp = lc; }   // R7C-105: si el liviano no respondió, no esperar otros 60 s por el completo
   const data = lp.datos, mirova = lm.datos;
   const hora = new Date().toISOString().slice(11, 16);
   const fallaPropio = data ? null : lp.falla, fallaMirova = mirova ? null : lm.falla;
@@ -611,6 +653,7 @@ async function loadVolcano(v) {
                                             mirovaConservado: conservaMirova, hora } : null,
   };
   try {
+    if (sombra) derivarClaseSombra(allData[v.name].records);   // S221: como index.html, la sombra no trae distance_class
     if (window.CambioDetector) CambioDetector.notarRecords(allData[v.name].records); // S172: marca de la vía de MODIS desde los datos
     // S193: `_diurna` en cada record (frontend/diurno.js, la regla de store.py), como en index.html.
     if (window.DiurnoTablero) DiurnoTablero.marcar(allData[v.name].records, v.lat, v.lon);
@@ -728,7 +771,9 @@ function fmtRelativeTime(iso) {
 // se procesa cada noche sin anomalía → debe verse "monitoreado", no "sin data" (estilo
 // MIROVA). Surfacea el gap de adquisición cuando el host NRT (LANCE) está intermitente.
 // Espejo de index.html buildCards. Umbrales: >30h atrasado, >72h sin pasadas.
-function monitoringFreshness(records) {
+// S221: `toleranciaH` como en index.html: la sombra corre una vez al día y su última pasada nocturna puede tener unas 37 h
+// sin que nada esté caído; se le dan 40 h antes de llamarlo atraso.
+function monitoringFreshness(records, toleranciaH = 30) {
   let last = null;
   for (const r of records) {
     if (r._diurna === true) continue;   // S193: la frescura se mide con las pasadas nocturnas (ver lastEventTime de index.html)
@@ -737,7 +782,7 @@ function monitoringFreshness(records) {
   if (!last) return { cls: "mon-none", txt: "sin datos en este tablero" };
   const h = (Date.now() - parseUtcMs(last)) / 3600000;
   const ago = h < 1 ? Math.round(h * 60) + " min" : h < 48 ? Math.round(h) + " h" : Math.round(h / 24) + " d";
-  if (h <= 30) return { cls: "mon-fresh",   txt: "monitoreado · última pasada hace " + ago };   // S217: mismas palabras que index y diario
+  if (h <= toleranciaH) return { cls: "mon-fresh",   txt: "monitoreado · última pasada hace " + ago };   // S217: mismas palabras que index y diario
   if (h <= 72) return { cls: "mon-lagging", txt: "datos atrasados · última pasada hace " + ago };
   return { cls: "mon-stale", txt: "sin pasadas hace " + ago };
 }
@@ -788,6 +833,9 @@ function buildSparklineData(records, innerKm) {
   // que el tooltip lo diga aunque la saturada no sea la máxima (Chillán 2026-11-26: el sol es 39,6 MW de VIIRS 750 y la
   // saturada, 21,5 MW de VIIRS 375; verificador de #1301).
   const satDia = new Array(nBins).fill(false);
+  // S221 (verificador del PR de la cifra con el valor del archivo): de noche, la pasada saturada al techo con esa cifra y
+  // de mayor potencia del día ({v, c}, c de CraterNoMedido.cifraArchivo), para que el globo de la barra nocturna la diga.
+  const satArchivo = new Array(nBins).fill(null);
   const diaM = new Array(nBins).fill(null);
   const diaSatOtra = new Array(nBins).fill(null);
   for (const r of records) {
@@ -809,6 +857,7 @@ function buildSparklineData(records, innerKm) {
     if (mc && mc.nSat > 0 && v > 0) {
       const s0 = sat[idx] || { techo: false, minimo: false };
       sat[idx] = { techo: s0.techo || mc.alTecho, minimo: s0.minimo || !mc.alTecho };
+      if (mc.archivo && (!satArchivo[idx] || v > satArchivo[idx].v)) satArchivo[idx] = { v, c: mc.archivo };   // S221
     }
     if (!vacia && v > 0 && typeof CraterNoMedido !== "undefined" && CraterNoMedido.fondoNoEstimado(r)) sinFondo[idx] = true;   // R3F3-V101
     if (v <= 0) continue;
@@ -824,7 +873,7 @@ function buildSparklineData(records, innerKm) {
     return Number.isFinite(t) && t >= dayStart && t <= now;
   });
   return { labels, values: bins.map((v, i) => (observado[i] || v > 0 ? v : null)), observado, dia, noMedido, sat, sinFondo,
-           satDia, diaM, diaSatOtra, maxDia };
+           satDia, diaM, diaSatOtra, maxDia, satArchivo };
 }
 
 // S220 (auditoría S219, F3-301): tooltip del sol del minigráfico. Si la pasada de día que fija el sol tiene la MIR
@@ -837,6 +886,13 @@ function etiquetaSolSparkline(v, m, otra) {
   if (!S) return base;
   if (m) return base + " · " + S + CraterNoMedido.textoCrater(m);
   return otra ? base + " · " + S + "otra pasada de día (" + fmtVRP(otra.v) + " MW): " + CraterNoMedido.textoCrater(otra.m) : base;
+}
+
+// S221: el globo del minigráfico parte su texto en líneas de 48 caracteres (CraterNoMedido.lineasGlobo). POR QUÉ: la
+// tarjeta es angosta y el globo no hace saltos de línea solo; con el aviso de saturación (#1301) la línea ya se cortaba
+// en el borde del gráfico, y con las dos cifras la parte que se perdía era justamente la cifra.
+function lineasGloboSparkline(texto) {
+  return typeof CraterNoMedido !== "undefined" ? CraterNoMedido.lineasGlobo(texto, 48) : [String(texto)];
 }
 
 // Raya naranja arriba del minigráfico (R3F5-101): llena si una pasada de la noche no midió el cráter, hueca si la MIR
@@ -865,8 +921,8 @@ function etiquetaSensorMosaico(s) {
 // era sólo un sol). De día la lectura puede incluir reflejo solar, así que no fija el valor ni el nivel de la tarjeta,
 // que siguen siendo de la noche. Si esa pasada tiene la MIR saturada al techo, el aviso de las otras vistas: Chillán
 // 2026-12-03 19:42 publica 116,736 MW con el techo del sensor. Sólo la saturación al techo (CraterNoMedido.saturadaAlTecho):
-// el cráter no medido tiene su propio aviso. La cifra con el valor del archivo no está en el record (SIN DATO): no se
-// muestra. Sin repetir (verificador de #1301): recCifra es la pasada de la línea «☀ de día» de 48 h y recAviso la del
+// el cráter no medido tiene su propio aviso. S221: si el record trae la cifra con el valor del archivo (#1315) y difiere
+// de la publicada, el aviso dice las dos (43,663 MW en esa pasada; CraterNoMedido.cifraArchivo). Sin repetir (verificador de #1301): recCifra es la pasada de la línea «☀ de día» de 48 h y recAviso la del
 // aviso ⊘ de la tarjeta; si el máximo es la misma pasada, no se repite su cifra ni su aviso. {texto, title} o null.
 // Sólo display.
 function textoMaxDiaMosaico(maxDia, recCifra, recAviso) {
@@ -890,10 +946,16 @@ function textoMaxDiaMosaico(maxDia, recCifra, recAviso) {
 // del sensor o un mínimo, R15FAC-102) el texto lo dice; un día cuya única pasada no midió el cráter no es «sin pasadas medidas» ni «sin detecciones».
 // R3F3-V101: con `sinFondo` (una pasada con calor del día suma alertados sin fondo estimado) el texto avisa que la potencia
 // puede estar sobreestimada.
-function etiquetaDiaSparkline(v, observado, noMedido, sat, sinFondo) {
+// S221: `archivo` ({v, c}) es la pasada nocturna saturada al techo con la cifra del valor del archivo: con ella el globo
+// dice las dos cifras (CraterNoMedido.textoCifraArchivo) en vez de la consecuencia sola, o además de ella si otra pasada
+// del día saturó sin el techo.
+function etiquetaDiaSparkline(v, observado, noMedido, sat, sinFondo, archivo) {
   const S = typeof CraterNoMedido !== "undefined" ? CraterNoMedido.SIMBOLO + " " : "";
-  if (v > 0) return "VRP: " + fmtVRP(v) + " MW" + (sat && S ? " · " + S + "MIR saturada en el cráter: " +
-                    CraterNoMedido.consecuenciaSat(sat.techo === true, sat === true || sat.minimo === true) : "") +
+  const minimo = sat === true || (sat && sat.minimo === true);
+  const cons = !sat || !S ? "" : archivo && archivo.c
+    ? (minimo ? CraterNoMedido.consecuenciaSat(sat.techo === true, true) + "; " : "") + CraterNoMedido.textoCifraArchivo(archivo.c)
+    : CraterNoMedido.consecuenciaSat(sat.techo === true, minimo);
+  if (v > 0) return "VRP: " + fmtVRP(v) + " MW" + (sat && S ? " · " + S + "MIR saturada en el cráter: " + cons : "") +
                     (sinFondo ? " · " + S + "fondo no estimado en una pasada: la potencia puede estar sobreestimada" : "") +
                     (noMedido ? " · " + S + "una pasada no midió el cráter" : "");
   if (observado) return "pasadas medidas, sin detecciones" + (noMedido ? " · " + S + "otra pasada no midió el cráter" : "");
@@ -987,11 +1049,12 @@ function renderSparkline(canvas, sparkData, level) {
               return d.toISOString().slice(0, 10);
             },
             label: (ctx) => {
-              if (ctx.dataset.diurna) return etiquetaSolSparkline(ctx.parsed.y, sparkData.diaM && sparkData.diaM[ctx.dataIndex],
-                                                                   sparkData.diaSatOtra && sparkData.diaSatOtra[ctx.dataIndex]);   // S193; S220: con la saturación
-              return etiquetaDiaSparkline(sparkData.values[ctx.dataIndex], sparkData.observado[ctx.dataIndex],
+              if (ctx.dataset.diurna) return lineasGloboSparkline(etiquetaSolSparkline(ctx.parsed.y, sparkData.diaM && sparkData.diaM[ctx.dataIndex],
+                                                                   sparkData.diaSatOtra && sparkData.diaSatOtra[ctx.dataIndex]));   // S193; S220: con la saturación; S221: en líneas
+              return lineasGloboSparkline(etiquetaDiaSparkline(sparkData.values[ctx.dataIndex], sparkData.observado[ctx.dataIndex],
                                           sparkData.noMedido && sparkData.noMedido[ctx.dataIndex], sparkData.sat && sparkData.sat[ctx.dataIndex],
-                                          sparkData.sinFondo && sparkData.sinFondo[ctx.dataIndex]);   // R3F3-V101
+                                          sparkData.sinFondo && sparkData.sinFondo[ctx.dataIndex],
+                                          sparkData.satArchivo && sparkData.satArchivo[ctx.dataIndex]));   // R3F3-V101; S221: en líneas y con la cifra del archivo
             },
           },
           // Una sola línea nocturna por día aunque las barras de noche y de «sin pasada» compartan el día (el texto sale
@@ -1018,17 +1081,24 @@ function renderSparkline(canvas, sparkData, level) {
 }
 
 // ─── Render mosaico ──────────────────────────────────────────────────────────
+// S221: los 11 con MIROVA en #mosaico y los preliminares en su sección (#mosaico-34), oculta con ?volcanes=11. Un
+// preliminar cuya sombra todavía no se leyó no se pinta (la nota de la sección dice que se están cargando).
 function renderMosaico() {
   const grid = document.getElementById("mosaico");
-  grid.innerHTML = "";
-  for (const v of TIER_A) {
+  const grid34 = document.getElementById("mosaico-34");
+  // S221: replaceChildren y no innerHTML = "": ahora se pinta dos veces en la carga (los 11 y después con los 42).
+  grid.replaceChildren();
+  if (grid34) grid34.replaceChildren();
+  pintarTextosVolcanes();
+  for (const v of volcanesVisibles()) {
+    if (esPreliminar(v) && !allData[v.name]) continue;
     const d = allData[v.name];
     const records = d?.records || [];
     const { max: vrp48, ts: latestTs, sensor: latestSensor, rec: latestRec } = latestVRP(records, v.inner_radius_km);
     const sensorTxt = etiquetaSensorMosaico(latestSensor);
     const level = getLevel(vrp48);
 
-    const card = el("div", { className: "mini-card " + level.cardCls });
+    const card = el("div", { className: "mini-card " + level.cardCls + (esPreliminar(v) ? " preliminar" : "") });
     card.addEventListener("click", () => {
       // S153: lleva la noche o el rango (una ventana móvil no, cada vista tiene la suya por defecto).
       window.location.href = "index.html?volcano=" + encodeURIComponent(v.name) +
@@ -1040,7 +1110,7 @@ function renderMosaico() {
       el("div", {}, [
         el("div", { className: "mc-name", textContent: v.display }),
         el("div", { className: "mc-region", textContent: v.region }),
-      ]),
+      ].concat(esPreliminar(v) ? [el("div", { className: "mc-preliminar", textContent: ROTULO_PRELIMINAR, title: TXT_PRELIMINAR })] : [])),
       el("div", { className: "mc-zone", textContent: zoneOf(v.lat) }),
     ]);
     card.appendChild(header);
@@ -1136,7 +1206,7 @@ function renderMosaico() {
 
     // S109 — frescura de MONITOREO (última pasada procesada), separada de la última
     // detección: que un volcán tranquilo no se lea como "sin data" + surfacea LANCE.
-    const fresh = monitoringFreshness(records);
+    const fresh = monitoringFreshness(records, esPreliminar(v) ? 40 : 30);   // S221
     const monRow = el("div", { className: "mc-monitor " + fresh.cls }, [
       el("span", { className: "mc-mon-dot", textContent: "●" }),
       el("span", { className: "mc-mon-txt", textContent: " " + fresh.txt }),
@@ -1152,8 +1222,63 @@ function renderMosaico() {
     }
     card.appendChild(monRow);
 
-    grid.appendChild(card);
+    (esPreliminar(v) && grid34 ? grid34 : grid).appendChild(card);
   }
+}
+
+// S221: cabecera, pie, selector y sección de preliminares con las cuentas de la lista y la vista pedida.
+function pintarTextosVolcanes() {
+  const solo = soloLosOnce();
+  const hs = document.getElementById("header-sub"); if (hs) hs.textContent = textoCabeceraMosaico(solo);
+  const pie = document.getElementById("pie-volcanes");
+  if (pie) pie.textContent = TIER_A.length + " volcanes con MIROVA en el NRT de 2 h" + (solo ? "" : " y " + PRELIMINARES.length + " preliminares diarios");
+  const sel = document.getElementById("volcanes-sel");
+  if (sel && sel.options && sel.options.length >= 2) {
+    sel.options[0].textContent = "Los " + VOLCANOES.length + " activos";
+    sel.options[1].textContent = "Sólo los " + TIER_A.length + " con MIROVA";
+    sel.value = solo ? "11" : "todos";
+  }
+  const sec = document.getElementById("seccion-preliminares");
+  const tit = document.getElementById("titulo-preliminares"), nota = document.getElementById("nota-preliminares");
+  if (!sec || !tit || !nota) return;
+  sec.hidden = solo;
+  const faltan = PRELIMINARES.filter(v => !allData[v.name]).length;
+  tit.textContent = "Otros " + PRELIMINARES.length + " volcanes activos: preliminares, sin referencia de MIROVA";
+  nota.textContent = (faltan ? "Cargando " + faltan + " de " + PRELIMINARES.length +
+    "… " : "") + "Los procesa una vez al día la sombra con la misma vía «código MIROVA» que los " + TIER_A.length +
+    " de arriba. MIROVA no los publica, así que su paridad no está medida, y su calor todavía no tiene revisión experta " +
+    "(puede ser fumarola, lago tibio o campo geotermal). Cumbre: 5 km desde las coordenadas del volcán.";
+}
+// S221: el selector cambia la vista y la deja en la URL (?volcanes=11), para que se pueda volver a ella o capturarla.
+function initVolcanesSel() {
+  const sel = document.getElementById("volcanes-sel");
+  if (!sel) return;
+  sel.addEventListener("change", async () => {
+    const q = new URLSearchParams(window.location.search);
+    if (sel.value === "11") q.set("volcanes", "11"); else q.delete("volcanes");
+    const qs = q.toString();
+    history.replaceState(null, "", window.location.pathname + (qs ? "?" + qs : "") + window.location.hash);
+    renderMosaico(); _etiquetaActualizado();
+    await cargarPreliminares();
+  });
+}
+// S221 (verificador): qué se relee en el refresco de 15 min. Los 11, siempre; los 42 de la sombra, que cambia una vez al
+// día, sólo si se ven y su última lectura tiene 6 h o más (antes bajaban unos 25 MB cada 15 min).
+let _prelimLeidosMs = 0;
+const REFRESCO_PRELIMINARES_MS = 6 * 3600 * 1000;
+function volcanesARefrescar(ahoraMs) {
+  if (soloLosOnce() || ahoraMs - _prelimLeidosMs < REFRESCO_PRELIMINARES_MS) return TIER_A.slice();
+  _prelimLeidosMs = ahoraMs;
+  return TIER_A.concat(PRELIMINARES);
+}
+// S221: los preliminares se leen después de pintar los 11, para que la vista de siempre no espere por los 42.
+async function cargarPreliminares() {
+  if (soloLosOnce()) return;
+  const faltan = PRELIMINARES.filter(v => !allData[v.name]);
+  if (!faltan.length) return;
+  await Promise.all(faltan.map(v => loadVolcano(v)));
+  _prelimLeidosMs = Date.now();
+  renderMosaico(); _etiquetaActualizado();
 }
 
 // S215 (acta de la auditoría S213, decisión 3, A-301): la misma línea que index.html bajo el encabezado, «MODIS: sin
@@ -1179,15 +1304,19 @@ async function init() {
 async function iniciarMosaico() {
   document.getElementById("updated-label").textContent = "Cargando…";
   initPeriodo();   // S153
+  initVolcanesSel();   // S221
   await Promise.all(TIER_A.map(v => loadVolcano(v)));
   renderMirovaFreshness();
   renderMosaico();
   _etiquetaActualizado();
   _avisoSinNoche();   // S215
+  // S221: los 42 después de pintar los 11, sin esperarlos: la carga de los 11 termina como siempre y los preliminares
+  // aparecen al llegar (con período largo, la sombra suma otra espera de lectura que no debe atrasar a los 11).
+  cargarPreliminares().catch(e => console.error("VRP Chile: no se pudieron cargar los preliminares del mosaico", e));
 
   // Auto-refresh 15 min (sync con index.html L2853).
   setInterval(async () => {
-    await Promise.all(TIER_A.map(v => loadVolcano(v)));
+    await Promise.all(volcanesARefrescar(Date.now()).map(v => loadVolcano(v)));   // S221: los preliminares, cada 6 h
     renderMirovaFreshness();
     renderMosaico();
     _etiquetaActualizado();

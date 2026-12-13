@@ -17,9 +17,8 @@ RAIZ = Path(__file__).resolve().parents[1]
 FRONT = RAIZ / "frontend"
 
 LISTAS = [
-    ("index.html", "const VOLCANOES_ALL = ["),
+    ("volcanes.js", "const VOLCANOES_ALL = ["),   # S221: la lista de index.html y mosaico.html (antes, una en cada una)
     ("diario.html", "const TIER_A = ["),
-    ("mosaico.html", "const TIER_A = ["),
     # S215 (s215-lab): el Laboratorio (frontend/experimental/index.html) tenía el mismo par Lonquimay antes de Tolhuaca.
     ("experimental/index.html", "const VOLCANOES = ["),
 ]

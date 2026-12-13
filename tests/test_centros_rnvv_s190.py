@@ -76,7 +76,7 @@ def test_grilla_sale_del_centro_nuevo(nombre):
 
 @pytest.mark.parametrize("nombre", sorted(CENTROS_S190))
 def test_tablero_lleva_el_centro_nuevo(nombre):
-    h = (REPO / "frontend" / "index.html").read_text(encoding="utf-8")
+    h = (REPO / "frontend" / "volcanes.js").read_text(encoding="utf-8")   # S221: la lista de index.html se movió ahí
     m = re.search(r'\{ name: "%s",[^\n]*?lat: (-[\d.]+), lon: (-[\d.]+),' % nombre, h)
     assert m, nombre
     assert (float(m.group(1)), float(m.group(2))) == pytest.approx(CENTROS_S190[nombre], abs=1e-6)

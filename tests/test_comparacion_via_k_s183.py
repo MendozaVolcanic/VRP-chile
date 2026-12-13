@@ -181,11 +181,14 @@ def test_sha_del_predicado_cubre_radio_runner_y_use_f5_core():
     ahora lee de la página en vez de fijarlo en true por su cuenta)."""
     html, cd = _html_cd()
     base = cv.sha_predicado(html, cd)
-    m = re.search(r'(\{ name: "Lascar",[^\n]*?inner_radius_km: )(\d+)', html)
+    # S221: la lista VOLCANOES se movió de index.html a frontend/volcanes.js; la firma lee los radios de ahí
+    vol = open(os.path.join(ROOT, "frontend", "volcanes.js"), encoding="utf-8").read()
+    assert cv.sha_predicado(html, cd, volcanes_js=vol) == base
+    m = re.search(r'(\{ name: "Lascar",[^\n]*?inner_radius_km: )(\d+)', vol)
     assert m, "no encontré la línea de Láscar en VOLCANOES"
-    radio = html[:m.start(2)] + str(int(m.group(2)) * 2) + html[m.end(2):]
-    assert cv.bp.inner_desde_html(radio)["Lascar"] == 2 * cv.bp.inner_desde_html(html)["Lascar"]
-    assert cv.sha_predicado(radio, cd) != base
+    radio = vol[:m.start(2)] + str(int(m.group(2)) * 2) + vol[m.end(2):]
+    assert cv.bp.inner_desde_html(radio)["Lascar"] == 2 * cv.bp.inner_desde_html(vol)["Lascar"]
+    assert cv.sha_predicado(html, cd, volcanes_js=radio) != base
     regla = "(summit && valid && !art && disp > 0) ? 1 : 0"
     assert cv.bp._JS.count(regla) == 1
     assert cv.sha_predicado(html, cd, runner=cv.bp._JS.replace(regla, "(valid && !art && disp > 0) ? 1 : 0")) != base
@@ -243,7 +246,7 @@ def test_tarjeta_publica_con_la_regla_del_banco(tmp_path):
         if not os.path.exists(p):
             pytest.skip("sin " + p)
         recs = json.load(open(p, encoding="utf-8"))["records"][-2500:]
-        inner = cv.bp.inner_desde_html(html)[vol]
+        inner = cv.bp.inner_desde_html()[vol]   # S221: los radios están en frontend/volcanes.js, no en index.html
         registros += [[r, inner] for r in recs]
     # cirrus sintético: cráter, válido, frío y sobre 10 MW (isCirrusArtifact), de K (sin la marca de la vía)
     cirrus = {"datetime_utc": "2026-11-01 05:00", "sensor": "VIIRS_NOAA20", "vrp_mw": 30.0, "distance_class": "summit",

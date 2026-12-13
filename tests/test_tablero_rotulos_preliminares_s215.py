@@ -68,9 +68,12 @@ def _linea(prefijo):
 
 def _node(tmp_path, cuerpo):
     """Corre en node el VOLCANOES real de index.html, esPreliminar, N_PRELIMINARES, TXT_PRELIMINAR y el pintor."""
-    ini = SRC.index("const VOLCANOES_ALL = [")
-    fin = SRC.index("\n];", ini) + 3
-    partes = [SRC[ini:fin], _linea("const VOLCANOES = VOLCANOES_ALL"), _fuente(SRC, "esPreliminar"),
+    vsrc = (FRONT / "volcanes.js").read_text(encoding="utf-8")   # S221: la lista se movió de index.html
+    ini = vsrc.index("const VOLCANOES_ALL = [")
+    fin = vsrc.index("\n];", ini) + 3
+    lv = [l for l in vsrc.split("\n") if l.startswith("const VOLCANOES = VOLCANOES_ALL")]
+    assert len(lv) == 1
+    partes = [vsrc[ini:fin], lv[0], _fuente(SRC, "esPreliminar"),
               re.search(r"const N_PRELIMINARES = [^;]*;", SRC).group(0), SRC[SRC.index("const TXT_PRELIMINAR"):SRC.index(";", SRC.index("const TXT_PRELIMINAR")) + 1],
               _fuente(SRC, "pintarConteoPreliminares"), cuerpo]
     f = tmp_path / "t.js"

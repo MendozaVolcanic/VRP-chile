@@ -39,7 +39,7 @@ def _yaml():
 
 
 def _tablero():
-    s = (RAIZ / "frontend" / "index.html").read_text(encoding="utf-8")
+    s = (RAIZ / "frontend" / "volcanes.js").read_text(encoding="utf-8")   # S221: antes en index.html
     i = s.index("const VOLCANOES_ALL = [")
     j = s.index("\n];", i)
     return {m.group(1): (float(m.group(2)), float(m.group(3)))

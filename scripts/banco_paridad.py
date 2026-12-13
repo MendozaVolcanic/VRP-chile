@@ -71,6 +71,8 @@ from referencia_mirova_unificada import (HISTORICO_RECUPERADAS,  # noqa: E402
 
 DATA = ROOT / "data" / "mirova_equivalent"
 HTML = ROOT / "frontend" / "index.html"
+# S221: la lista de volcanes (con inner_radius_km) se movió de index.html a frontend/volcanes.js, que comparten index y mosaico.
+VOLCANES_JS = ROOT / "frontend" / "volcanes.js"
 VOLS = ["Lascar", "Lastarria", "Isluga", "Tupungatito", "PlanchonPeteroa", "NevadosDeChillan",
         "Llaima", "Villarrica", "Copahue", "PuyehueCordonCaulle", "Chaiten"]
 BUCKETS = ["MODIS", "VIIRS375", "VIIRS750"]
@@ -114,9 +116,10 @@ def _hav_km(lat1, lon1, lat2, lon2):
 
 
 def inner_desde_html(src=None):
-    """inner_radius_km por volcan leido de la lista VOLCANOES de frontend/index.html (o del texto `src`, para que
-    scripts/comparacion_via_k.sha_predicado firme los radios del mismo texto que firma, F5-V302)."""
-    src = HTML.read_text(encoding="utf-8") if src is None else src
+    """inner_radius_km por volcan leido de la lista VOLCANOES del tablero, frontend/volcanes.js desde S221 (antes en
+    index.html), o del texto `src`, para que scripts/comparacion_via_k.sha_predicado firme los radios del mismo texto
+    que firma (F5-V302)."""
+    src = VOLCANES_JS.read_text(encoding="utf-8") if src is None else src
     out = {}
     for m in re.finditer(r'name:\s*"(\w+)".*?inner_radius_km:\s*([\d.]+)', src):
         out.setdefault(m.group(1), float(m.group(2)))
