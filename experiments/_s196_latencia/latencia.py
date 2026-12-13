@@ -168,7 +168,7 @@ def bajar_pages(desde, destino, hoy=None):
 
     POR QUÉ por día: la API entrega como máximo 1000 runs por búsqueda, los más nuevos primero; con una sola búsqueda
     `created>=` una ventana larga pierde los más antiguos sin aviso y `publicado()` les asigna un despliegue muy
-    posterior. Un día trae del orden de decenas. Cada día debe devolver exactamente su `total_count` (y menos de 1000),
+    posterior. Un día trae del orden de decenas. Cada día debe devolver al menos su `total_count` (y menos de 1000),
     y la suma de los días no puede quedar bajo el total de la ventana; si no, se sale con error."""
     q = ".workflow_runs[] | {id, created_at, updated_at, conclusion, head_sha}"
     d = (desde - timedelta(days=1)).date()
@@ -178,7 +178,9 @@ def bajar_pages(desde, destino, hoy=None):
     while d <= hoy:
         total = int(_gh_runs(d.isoformat(), ".total_count").split()[0])
         filas = [json.loads(l) for l in _gh_runs(d.isoformat(), q).splitlines() if l.strip()]
-        if total >= TOPE_API_GITHUB or len(filas) != total:
+        # Menos filas que el total es truncación; más filas es un despliegue creado entre las dos consultas (día en
+        # curso), que no corta la medición (verificador de #1343).
+        if total >= TOPE_API_GITHUB or len(filas) < total:
             sys.exit(f"ERROR despliegues de Pages truncados el {d}: total_count {total}, devueltos {len(filas)}")
         runs.extend(filas)
         d += timedelta(days=1)
