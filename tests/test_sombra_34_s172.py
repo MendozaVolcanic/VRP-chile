@@ -48,8 +48,13 @@ GRILLAS = ROOT / "pipeline" / "grillas_mirova.yaml"
 # vuelve a cambiar a propósito dos de esos bytes: la nota del brazo (B4 a B4c) y la ROI de Cordón Caulle (sens a
 # crater). El bloque nuevo es el de B4 más `scripts/roi_v750b_a_grillas.py --brazo B4c` (3.910 bytes; el resto del
 # archivo, los 34, byte a byte igual). Los valores de B4 quedan abajo por historia.
-GRILLAS_MAIN_LEN = 3910
-GRILLAS_MAIN_SHA256 = "7dac91bf79cc2404690385428ee4f48722aba36f666951e943c0fadb057baf26"
+# S221: la caja circulo en Copahue (B4d, adopción aprobada por Nicolás el 2026-12-13, A/B preregistrado de las cuatro
+# estaciones) cambia a propósito la nota del brazo (B4c a B4d) y la ROI de Copahue (def a circulo, 4 bytes más). El
+# bloque nuevo es el de B4c más `scripts/roi_v750b_a_grillas.py --brazo B4d` (3.914 bytes; el resto del archivo, los
+# 34, byte a byte igual). Los valores de B4c quedan abajo por historia.
+GRILLAS_MAIN_LEN = 3914
+GRILLAS_MAIN_SHA256 = "df52f4ca31ec6faaa35dd8b4d7487f1a0223cf49c3c605add3c6577927c399cc"
+GRILLAS_MAIN_LEN_B4C, GRILLAS_MAIN_SHA256_B4C = 3910, "7dac91bf79cc2404690385428ee4f48722aba36f666951e943c0fadb057baf26"
 GRILLAS_MAIN_LEN_B4, GRILLAS_MAIN_SHA256_B4 = 3907, "b1ad85fb7b0a4585e1c7ead8c541b79c12cb02192e5ccae814f2e834d333c4fe"
 GRILLAS_MAIN_LEN_S172, GRILLAS_MAIN_SHA256_S172 = 3805, "da755f3e7fc70bfec052bee7a35bcecc6a685e9f3b3c3b5a2c61c5e398c42636"
 

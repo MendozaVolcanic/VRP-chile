@@ -23,7 +23,8 @@ Qué fija cada bloque:
       lo cubre el bloque (c).
   (c) Los 45 y los tres sensores: el ancla de detección cae dentro de la grilla y la caja que arma
       calcular_vrp_granulo (caja_roi con la ROI del volcán en VIIRS 750 y MODIS, caja_v375 en VIIRS 375) tiene su
-      región sensible entera, sin recorte. Se llama a las funciones reales del port, con los mismos argumentos.
+      región sensible entera, sin recorte. S221: la caja circulo (Copahue en VIIRS 750) no es un cuadro; se compara
+      celda a celda con una armada de cero y se exige que no toque el borde de la grilla. Se llama a las funciones reales del port, con los mismos argumentos.
 
 Tolerancias (medidas el 2026-11-17 sobre main 736f3734e y sobre los yaml del commit 19ff4c3c9 de la sesión de
 coordenadas, que corrige 7 de los 34):
@@ -46,6 +47,7 @@ import os
 import sys
 from pathlib import Path
 
+import numpy as np
 import pytest
 import yaml
 
@@ -164,7 +166,30 @@ def _caja_de_la_via(familia, g, vent_lat, vent_lon, inner_km):
         return MV.caja_v375(g, vent_lat, vent_lon, lado_sensible=cfg["lado_sensible"], half_roi1_m=cfg["roi1_half_m"])
     celda = MV.celda_de(g, vent_lat, vent_lon)
     return MV.caja_roi(g.get("roi", "def"), n=g["n"], celda_crater=celda, inner_km=inner_km,
-                       lado_sensible=cfg["lado_sensible"], lado_anillo=cfg["lado_anillo"], paso_m=g["paso"])
+                       lado_sensible=cfg["lado_sensible"], lado_anillo=cfg["lado_anillo"], paso_m=g["paso"],
+                       pos_centro=MV.posicion_centro_grilla(g))
+
+
+def _circulo_de_cero(familia, g, inner_km):
+    """S221: las celdas sensibles de la caja circulo, armadas de cero: el cuadro def lado_sensible x lado_sensible al
+    centro más toda celda cuyo centro está a <= inner_km (más 1e-9 km) de (X0, Y0)."""
+    cfg = MV.FAMILIAS[familia]
+    n, paso, c, h = int(g["n"]), float(g["paso"]), int(g["n"]) // 2, cfg["lado_sensible"] // 2
+    s = np.zeros((n, n), bool)
+    s[c - h:c + h + 1, c - h:c + h + 1] = True
+    f0 = (g["ul_y"] - float(g["y0"])) / paso - 0.5
+    c0 = (float(g["x0"]) - g["ul_x"]) / paso - 0.5
+    r, q = np.indices((n, n))
+    return s | (np.hypot(r - f0, q - c0) * paso / 1000.0 <= inner_km + 1e-9)
+
+
+def _anillo(familia, g):
+    """El anillo conservador lado_anillo x lado_anillo al centro de la grilla (en él no puede quedar ninguna celda 0)."""
+    cfg = MV.FAMILIAS[familia]
+    n, c, h = int(g["n"]), int(g["n"]) // 2, cfg["lado_anillo"] // 2
+    a = np.zeros((n, n), bool)
+    a[c - h:c + h + 1, c - h:c + h + 1] = True
+    return a
 
 
 def _sensibles_esperadas(familia, roi):
@@ -175,6 +200,8 @@ def _sensibles_esperadas(familia, roi):
         return cfg["lado_sensible"] ** 2
     if roi == "sens":
         return cfg["lado_anillo"] ** 2
+    if roi == "circulo":
+        return None   # S221: no es un cuadro; se compara celda a celda con _circulo_de_cero
     pytest.fail(f"ROI {roi!r} sin regla en esta guarda: agregar su tamaño esperado antes de usarla")
 
 
@@ -194,6 +221,16 @@ def test_ancla_dentro_de_la_grilla_y_caja_entera(datos, familia):
         box = _caja_de_la_via(familia, g, vent_lat, vent_lon, v.get("inner_radius_km"))
         esperadas = _sensibles_esperadas(familia, g.get("roi", "def"))
         sens = box == 2
+        if esperadas is None:
+            # S221 (circulo): entera = idéntica a la armada de cero y sin tocar el borde de la grilla ni salir del anillo
+            if v.get("inner_radius_km") is None:
+                malos.append((nombre, "circulo sin inner_radius_km"))
+                continue
+            ref = _circulo_de_cero(familia, g, v["inner_radius_km"])
+            if not (np.array_equal(sens, ref) and not ref[[0, -1], :].any() and not ref[:, [0, -1]].any()
+                    and np.all(box[ref] == 2) and np.all((box == 1) | (box == 2) | ~_anillo(familia, g))):
+                malos.append((nombre, "caja circulo distinta de la armada de cero", int(sens.sum()), int(ref.sum())))
+            continue
         filas_s, cols_s = sens.any(axis=1).nonzero()[0], sens.any(axis=0).nonzero()[0]
         lado = int(round(math.sqrt(esperadas)))
         entera = (int(sens.sum()) == esperadas and len(filas_s) == lado and len(cols_s) == lado)

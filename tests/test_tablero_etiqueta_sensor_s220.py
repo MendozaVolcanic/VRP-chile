@@ -267,6 +267,8 @@ EXPLICITAS = [
      "se usa para decidir si la pasada es de día (MODIS), no se muestra"),
     ("mosaico.html", 'const s = String((r && r.sensor) || "").toUpperCase();',
      "se usa para decidir si la pasada es de día (MODIS), no se muestra"),
+    ("aviso_nuevo.js", 'return String((r && r.sensor) || "") + "|" + String((r && r.datetime_utc) || "");',
+     "S222: clave interna de la pasada vista (localStorage), no se muestra"),
     ("index.html", 'const s = r.sensor || r.Sensor || "";',
      "clave de MIROVA para sensorInfo y para la clave día|sensor; lo que se muestra es info.label"),
     ("index.html", 'const s = (r && (r.sensor || r.Sensor)) || "";',
