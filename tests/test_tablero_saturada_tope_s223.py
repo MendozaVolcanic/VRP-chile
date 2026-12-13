@@ -218,6 +218,7 @@ def test_tarjeta_de_index_sin_la_cifra_del_archivo():
 def test_mosaico_y_diario_sin_la_cifra_del_archivo_ni_la_de_mirova():
     mos, dia = MOSAICO.read_text(encoding="utf-8"), DIARIO.read_text(encoding="utf-8")
     previo = (_req("diurno.js", "DiurnoTablero") + "const CraterNoMedido = C;\n" + _req("etiqueta_sensor.js", "EtiquetaSensor")
+              + "function esValorCensurado() { return false; }\n"
               + "\n".join(_fuente(mos, f) for f in ("fmtVRP", "fmtLocalCL", "etiquetaSensorMosaico", "nombreSensor",
                                                     "textoMaxDiaMosaico"))
               + "\n" + _fuente(dia, "textoMaxDiaDiario").replace("nombreSensor(", "EtiquetaSensor.nombre(") + "\n")

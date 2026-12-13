@@ -477,6 +477,34 @@
       monitoreo.</p>
     </div>
 
+    <!-- S223 (parte 7b de #1337, aprobada por Nicolás el 2026-12-13): qué es saturar y el tope de cada canal. POR QUÉ:
+         en una pasada saturada la cifra publicada es una convención y el operador tiene que saber de dónde sale para no
+         leerla como una medición. Cada cifra sale de docs/MIROVA_DIVERGENCES.md (D38 para VIIRS 375 y 750, D21 y D24
+         para MODIS); el globo del aviso de saturación lo dice más corto (frontend/crater_no_medido.js, TOPES). -->
+    <div style="background:#1a1206;border-left:3px solid #ffab40;padding:12px 16px;margin:18px 0;border-radius:0 4px 4px 0;">
+      <b style="color:#ffcc80;">Cuando el sensor se satura</b>
+      <p style="margin:8px 0 0 0;">Cada canal infrarrojo cuenta la radiancia hasta un tope. Un foco muy caliente (un domo o
+      una colada recién emitida) puede llenarlo: el detector llega a su cuenta máxima y el calor real de ese píxel queda
+      sin medir. Sólo se sabe que fue <b>al menos</b> lo que el detector alcanzó a contar.</p>
+      <ul style="margin:8px 0 0 0;padding-left:20px;">
+        <li><b>VIIRS 375 m, canal I4 (3,74 µm).</b> El archivo de NASA guarda la muestra saturada con la cuenta saturada,
+        unos 357 K, bajo el tope de la escala que informa NASA (4,65933 W m-2 sr-1 µm-1). La potencia calculada con el
+        valor del archivo es el único mínimo seguro. La cifra publicada usa en esas muestras el tope de la escala, como
+        MIROVA, porque así reproduce sus cifras: no es una medición y puede quedar sobre o bajo el calor real.</li>
+        <li><b>VIIRS 750 m, canal M13.</b> Su escala informada llega a 605,77 y no saturó en ninguno de los records
+        medidos: no se le cambia nada.</li>
+        <li><b>MODIS 1 km.</b> La banda 22 es la principal; donde satura entra la banda 21, de ganancia baja, que llega a
+        unos 500 K. Si las dos saturan, el píxel queda sin dato y la pasada se marca «cráter no medido».</li>
+      </ul>
+      <p style="margin:8px 0 0 0;">Por eso la cifra de una pasada saturada es una <b>convención</b>: depende de cuántas
+      muestras saturan, del ángulo de visión (a cenit alto un píxel mide hasta 9 veces el de nadir) y del fondo, y no
+      calza exacta con la de MIROVA. Ejemplos de Nevados de Chillán: el 2026-12-03 a las 19:42 UTC la cifra publicada es
+      116,74 MW, MIROVA publicó 113,55 y con el valor del archivo da 43,66; el 2026-12-09 a las 19:30 UTC, 32,30 MW la
+      nuestra contra 31,57 la de MIROVA. El tablero muestra la cifra publicada con el rótulo «⊘ sensor saturado» y, al
+      pasar el mouse, el mínimo con el valor del archivo y, en la página principal, lo que publicó MIROVA para esa
+      pasada.</p>
+    </div>
+
     <!-- S132 R11 — transparencia algorítmica (Resolución CPLT N°372). -->
     <div style="background:#0a1320;border-left:3px solid #5b8dd6;padding:12px 16px;margin:18px 0;border-radius:0 4px 4px 0;">
       <b style="color:#a8c8f0;">Transparencia algorítmica</b><br>
@@ -1722,7 +1750,7 @@ function enrichWithMirovaConfirmation(ourRecords, mirovaRecords) {
     if (!Number.isFinite(t)) continue;
     const dist = parseFloat(m.distancia_km ?? m.Distancia_km ?? "");
     const minima = MIROVA_MINIMA_BUCKETS.includes(b) && vrp <= MIROVA_MINIMA_MW + 1e-9;
-    mByBucket[b].push({ t, dist: Number.isFinite(dist) ? dist : null, minima });
+    mByBucket[b].push({ t, dist: Number.isFinite(dist) ? dist : null, minima, vrp });
   }
   for (const k of Object.keys(mByBucket)) {  // D-9: una mínima sobrevive sólo con una alerta mayor a ±120 s
     const altas = mByBucket[k].filter(a => !a.minima).map(a => a.t);
@@ -1739,15 +1767,23 @@ function enrichWithMirovaConfirmation(ourRecords, mirovaRecords) {
     }
     return best;
   }
+  // S223 (parte 7 de #1337, aprobada por Nicolás el 2026-12-13): además, la cifra que MIROVA publicó para la pasada
+  // (_mirova_vrp_mw), para el globo de las pasadas VIIRS 375 saturadas al tope de escala (CraterNoMedido.cifraMirova).
+  // Es la mayor de las alertas que quedaron tras D-9 a ±120 s del gránulo: si MIROVA lista la pasada dos veces (CONS y
+  // OCR), no se elige al azar. No cambia _mirova_confirmed ni la distancia.
   for (const r of ourRecords) {
     r._mirova_confirmed = false;
     r._mirova_dist_km = null;
+    r._mirova_vrp_mw = null;
     const b = ourSensorBucket(r.sensor);
     if (!b) continue;
     const t = parseUtcMs(r.datetime_utc);
     if (!Number.isFinite(t)) continue;
     const idx = nearest(mByBucket[b], t);
-    if (idx >= 0) { r._mirova_confirmed = true; r._mirova_dist_km = mByBucket[b][idx].dist; }
+    if (idx >= 0) {
+      r._mirova_confirmed = true; r._mirova_dist_km = mByBucket[b][idx].dist;
+      for (const a of mByBucket[b]) if (Math.abs(a.t - t) <= MIROVA_PASADA_MS && !(a.vrp <= r._mirova_vrp_mw)) r._mirova_vrp_mw = a.vrp;
+    }
   }
 }
 
@@ -2998,11 +3034,12 @@ function datosMiniGrafico(records, innerKm) {
 
 // S222 (aprobado por Nicolás el 2026-12-13): máximo de día del período en la tarjeta. POR QUÉ: el minigráfico es el
 // máximo diario NOCTURNO y en Nevados de Chillán el mayor VRP de 30 días es una pasada de DÍA (2026-12-03 19:42 UTC,
-// VIIRS NOAA-21 375 m, 116,74 MW publicados con muestras al techo del sensor; 43,66 MW con el valor del archivo): la
+// VIIRS NOAA-21 375 m, 116,74 MW publicados con muestras al tope de escala; 43,66 MW con el valor del archivo): la
 // tarjeta no lo decía en ninguna parte y el diario y el mosaico sí. Mismas pasadas y mismo valor que las barras
 // (período, sensores visibles, artefacto en 0: la expresión de datosMiniGrafico), sólo las de día (diurno.js), y la
 // lógica del mosaico (DiurnoTablero.lineaMaximoDiurno): no repite la cifra de la línea ☀ de 48 h (recCifra) ni el
-// aviso de saturación de la tarjeta (recAviso). Breve: la cifra del archivo al lado; el porqué, en el globo. Sólo display.
+// aviso de saturación de la tarjeta (recAviso). Breve: la cifra y el día; S223 (parte 7): el aviso es el rótulo del tope
+// de escala, y la cifra del archivo (el mínimo seguro), la de MIROVA y el porqué van en el globo. Sólo display.
 function lineaMaxDiaTarjeta(records, innerKm, recCifra, recAviso) {
   if (typeof DiurnoTablero === "undefined" || !DiurnoTablero.lineaMaximoDiurno) return null;
   const eqVrp = (rec) => isThermalArtifact(rec, innerKm) ? 0 : mirovaEqVrpDisplay(rec, innerKm, includeFarDistance);
@@ -5561,7 +5598,8 @@ function armarEvolucion(host, v, d, innerKm, plugExtra) {
     "pasada. Rayas arriba, fila de arriba = no se pudo medir: blanca, escena sin datos (borde de la franja o nubes muy " +
     "frías); amarilla, reflejo solar; naranja, cráter no medido (el infrarrojo medio llegó sin dato o saturado sobre el " +
     "cráter, o el barrido que lo cruza vino sin posición: si tiene palito, la potencia puede ser mayor; con la MIR " +
-    "saturada y el techo del sensor, es una estimación que puede ser mayor o menor). Fila de abajo = " +
+    "saturada y el tope de escala del sensor, como MIROVA, no es una medición y puede quedar sobre o bajo el calor " +
+    "real). Fila de abajo = " +
     "se midió y no hay palito: gris, sin anomalía; celeste, anomalía no publicada (artefacto o descartada).";
   const cenitInfo = el("details", "evol-cenit");
   cenitInfo.open = evolCenitAbierto;   // se redibuja al llegar la historia o al cambiar de pestaña: que no se cierre solo

@@ -740,7 +740,8 @@ function marcasCnmDiario(jsonData, volcanoName) {
 // un sol, sin número salvo al pasar el mouse, y «Max VRP» es de la noche). Si esa pasada tiene la MIR saturada, el aviso
 // de las otras vistas (CraterNoMedido.textoCrater): Chillán 2026-12-03 19:42 publica 116,736 MW con el techo del sensor.
 // Sólo la saturación al techo (CraterNoMedido.saturadaAlTecho): el cráter no medido tiene su conteo. S221: con la cifra
-// del valor del archivo (#1315) distinta, dice las dos (CraterNoMedido.cifraArchivo). {texto, title} o null. Sólo display.
+// del valor del archivo (#1315) distinta, la dice (CraterNoMedido.cifraArchivo); S223 (parte 7): a la vista el rótulo
+// del tope de escala y la cifra del archivo, el mínimo seguro, en el globo. {texto, title} o null. Sólo display.
 function textoMaxDiaDiario(maxDia) {
   if (!maxDia || !maxDia.rec) return null;
   const r = maxDia.rec, dt = String(r.datetime_utc).slice(0, 16);
@@ -1030,9 +1031,8 @@ function renderCard(volc, jsonData, mirovaForVolc) {
     sN.title = "Pasadas del período (de noche o de día) en que el infrarrojo medio (MIR, la banda que ve el calor) llegó sin dato " +
       "sobre el cráter, el barrido que lo cruza llegó sin posición, o la MIR llegó saturada. Sin dato, la pasada puede salir " +
       "«sin anomalía» o con sólo una parte de la potencia aunque haya un foco: no es lo mismo que un cráter frío. Saturada, " +
-      "el detector llegó a su cuenta máxima: si la pasada se procesó con el techo del sensor (el máximo de su " +
-      "escala), la potencia de esos píxeles es una estimación, no una medición ni un mínimo (puede ser mayor o " +
-      "menor); si no, es un mínimo. La tabla de pasadas de la página del volcán dice cuál es cada una. Sólo avisa: no " +
+      "el detector llegó a su cuenta máxima: si la pasada se procesó con el tope de escala del sensor, como MIROVA, " +
+      "la cifra de esos píxeles no es una medición y puede quedar sobre o bajo el calor real; si no, es un mínimo. La tabla de pasadas de la página del volcán dice cuál es cada una. Sólo avisa: no " +
       "cambia el conteo ni el nivel.";
     s1.appendChild(sN);
   }

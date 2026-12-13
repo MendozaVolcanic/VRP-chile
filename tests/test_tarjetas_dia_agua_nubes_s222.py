@@ -17,7 +17,8 @@ POR QUÉ.
      no responde, el símbolo no aparece y nada más cambia.
 
 QUÉ FIJA, con node sobre los módulos reales y funciones extraídas de las páginas:
-(1) DiurnoTablero.lineaMaximoDiurno: texto del mosaico sin cambio, versión breve de index con las dos cifras, sin
+(1) DiurnoTablero.lineaMaximoDiurno: texto del mosaico sin cambio, versión breve de index (S223: con el rótulo del tope
+    de escala; la cifra del archivo, en el globo), sin
     repetir la cifra ni el aviso de la tarjeta; index la engancha en buildCards (también sin barras).
 (2) AguaTablero.avisoFijo: sólo esos dos volcanes, con capa de agua y nombre de volcanes.js; las tres vistas lo usan.
 (3) NubesTablero: umbrales, consulta, lectura de una y varias coordenadas, hora más cercana, caché, falla silenciosa,
@@ -105,7 +106,7 @@ def test_modulo_comparte_la_linea_del_maximo_de_dia():
     assert o == "function"
 
 
-def test_index_dice_el_maximo_de_dia_breve_con_las_dos_cifras():
+def test_index_dice_el_maximo_de_dia_breve_con_el_rotulo_del_tope():
     o = _node(_previo_index() + """
 const recs = DATOS;
 const t = lineaMaxDiaTarjeta(recs, 5, null, null);
@@ -117,17 +118,20 @@ process.stdout.write(JSON.stringify({ t,
   avisoYa: lineaMaxDiaTarjeta(recs, 5, null, recs[0]),
   ambas: lineaMaxDiaTarjeta(recs, 5, recs[0], recs[0]) }));""", [DIA_SAT, NOCHE_MAX, DIA_LIMPIA, NOCHE_OTRA])
     t = o["t"]
-    assert t["texto"] == "☀ máx. de día · 30 d: 116.74 MW el 2026-12-03 · ⊘ saturada; 43.66 MW con el valor del archivo"
-    assert "43.66 MW" in t["texto"] and "valor del archivo" in t["texto"]
-    assert len(t["texto"]) <= 100, t["texto"]   # breve: la hora, el sensor y la explicación van en el globo
-    assert "techo del sensor" in t["title"] and "43.66" in t["title"] and "reflejo solar" in t["title"]
+    # S223 (parte 7 de #1337, opción 3 aprobada por Nicolás el 2026-12-13): a la vista, la cifra publicada con el rótulo
+    # del tope de escala; la cifra del archivo (el mínimo seguro) pasa al globo
+    rotulo = ("sensor saturado: cifra con el tope de escala, como MIROVA; no es una medición y puede quedar sobre o bajo "
+              "el calor real")
+    assert t["texto"] == "☀ máx. de día · 30 d: 116.74 MW el 2026-12-03 · ⊘ " + rotulo
+    assert "43.66" not in t["texto"] and "valor del archivo" not in t["texto"]
+    assert "tope de la escala" in t["title"] and "al menos 43.66 MW" in t["title"] and "reflejo solar" in t["title"]
     assert "2026-12-03 19:42 UTC, VIIRS NOAA-21 375 m" in t["title"]
     # el control limpio no lleva aviso; sin pasadas de día, nada
     assert o["limpio"]["texto"] == "☀ máx. de día · 30 d: 4.97 MW el 2026-12-10"
     assert o["sinDia"] is None
     # sin repetir: la pasada limpia ya está en la línea ☀ de 48 h -> nada; saturada y ya arriba -> sólo el aviso
     assert o["mismaLimpia"] is None
-    assert "116.74" not in o["mismaSat"]["texto"].split("·")[0] and "43.66 MW" in o["mismaSat"]["texto"]
+    assert "116.74" not in o["mismaSat"]["texto"].split("·")[0] and o["mismaSat"]["texto"].endswith(rotulo)
     # el aviso de saturación ya lo da la tarjeta -> la cifra sí, el aviso no; las dos ya están -> nada
     assert "116.74 MW" in o["avisoYa"]["texto"] and "43.66" not in o["avisoYa"]["texto"]
     assert o["ambas"] is None

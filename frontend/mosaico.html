@@ -935,7 +935,7 @@ function colorPuntoDistancia(d) {
 }
 
 // S222: globo del punto de una pasada: su hora UTC y sensor, el texto de siempre del minigráfico con la saturación de esa
-// pasada (también las dos cifras del valor del archivo, #1321) y la distancia que fija el color.
+// pasada (S223: el rótulo del tope de escala y el mínimo con el valor del archivo) y la distancia que fija el color.
 function etiquetaPasadaSparkline(p) {
   if (!p) return "";
   const r = p.rec || {};
@@ -947,8 +947,8 @@ function etiquetaPasadaSparkline(p) {
 }
 
 // S220 (auditoría S219, F3-301): tooltip del sol del minigráfico. Si la pasada de día que fija el sol tiene la MIR
-// saturada al techo (m), lo dice con el texto de las otras vistas (CraterNoMedido.textoCrater: potencia estimada con el
-// techo del sensor, puede ser mayor o menor); si la saturada fue otra pasada de día del mismo día (otra: {v, m}), lo dice
+// saturada al techo (m), lo dice con el texto de las otras vistas (CraterNoMedido.textoCrater: S223, el rótulo del tope
+// de escala); si la saturada fue otra pasada de día del mismo día (otra: {v, m}), lo dice
 // con su cifra, para que la raya hueca de arriba tenga explicación. Sin saturación, el texto de siempre.
 function etiquetaSolSparkline(v, m, otra) {
   const S = typeof CraterNoMedido !== "undefined" ? CraterNoMedido.SIMBOLO + " " : "";
@@ -992,7 +992,7 @@ function etiquetaSensorMosaico(s) {
 // que siguen siendo de la noche. Si esa pasada tiene la MIR saturada al techo, el aviso de las otras vistas: Chillán
 // 2026-12-03 19:42 publica 116,736 MW con el techo del sensor. Sólo la saturación al techo (CraterNoMedido.saturadaAlTecho):
 // el cráter no medido tiene su propio aviso. S221: si el record trae la cifra con el valor del archivo (#1315) y difiere
-// de la publicada, el aviso dice las dos (43,663 MW en esa pasada; CraterNoMedido.cifraArchivo). Sin repetir (verificador de #1301): recCifra es la pasada de la línea «☀ de día» de 48 h y recAviso la del
+// de la publicada (43,663 MW en esa pasada; CraterNoMedido.cifraArchivo), S223 la pone en el globo como el mínimo seguro. Sin repetir (verificador de #1301): recCifra es la pasada de la línea «☀ de día» de 48 h y recAviso la del
 // aviso ⊘ de la tarjeta; si el máximo es la misma pasada, no se repite su cifra ni su aviso. {texto, title} o null.
 // Sólo display.
 function textoMaxDiaMosaico(maxDia, recCifra, recAviso) {
@@ -1008,16 +1008,17 @@ function textoMaxDiaMosaico(maxDia, recCifra, recAviso) {
 // del sensor o un mínimo, R15FAC-102) el texto lo dice; un día cuya única pasada no midió el cráter no es «sin pasadas medidas» ni «sin detecciones».
 // R3F3-V101: con `sinFondo` (una pasada con calor del día suma alertados sin fondo estimado) el texto avisa que la potencia
 // puede estar sobreestimada.
-// S221: `archivo` ({v, c}) es la pasada nocturna saturada al techo con la cifra del valor del archivo: con ella el globo
-// dice las dos cifras (CraterNoMedido.textoCifraArchivo) en vez de la consecuencia sola, o además de ella si otra pasada
-// del día saturó sin el techo.
+// S221: `archivo` ({v, c}) es la pasada nocturna saturada al techo con la cifra del valor del archivo. S223 (parte 7,
+// opción 3 aprobada por Nicolás el 2026-12-13): con el tope de escala, el rótulo de las otras vistas
+// (CraterNoMedido.consecuenciaSat, que ya dice «sensor saturado») y, con la cifra del archivo, el mínimo seguro
+// (CraterNoMedido.textoMinimo); sólo sin el tope, «MIR saturada en el cráter: la potencia puede ser mayor».
 function etiquetaDiaSparkline(v, observado, noMedido, sat, sinFondo, archivo) {
   const S = typeof CraterNoMedido !== "undefined" ? CraterNoMedido.SIMBOLO + " " : "";
   const minimo = sat === true || (sat && sat.minimo === true);
-  const cons = !sat || !S ? "" : archivo && archivo.c
-    ? (minimo ? CraterNoMedido.consecuenciaSat(sat.techo === true, true) + "; " : "") + CraterNoMedido.textoCifraArchivo(archivo.c)
-    : CraterNoMedido.consecuenciaSat(sat.techo === true, minimo);
-  if (v > 0) return "VRP: " + fmtVRP(v) + " MW" + (sat && S ? " · " + S + "MIR saturada en el cráter: " + cons : "") +
+  const tope = !!(sat && sat.techo === true);
+  const cons = !sat || !S ? "" : (tope ? "" : "MIR saturada en el cráter: ") + CraterNoMedido.consecuenciaSat(tope, minimo) +
+    (tope && archivo && archivo.c ? "; " + CraterNoMedido.textoMinimo(archivo.c) : "");
+  if (v > 0) return "VRP: " + fmtVRP(v) + " MW" + (sat && S ? " · " + S + cons : "") +
                     (sinFondo ? " · " + S + "fondo no estimado en una pasada: la potencia puede estar sobreestimada" : "") +
                     (noMedido ? " · " + S + "una pasada no midió el cráter" : "");
   if (observado) return "pasadas medidas, sin detecciones" + (noMedido ? " · " + S + "otra pasada no midió el cráter" : "");

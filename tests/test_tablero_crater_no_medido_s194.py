@@ -127,7 +127,10 @@ CHILLAN_TECHO = {"sensor": "VIIRS_NOAA21", "datetime_utc": "2026-12-03 19:42", "
                  "vrp_mw": 116.736, "distance_class": "summit", "n_anomalous_pixels": 21,
                  "diag_codigo_mirova": dict(D0, roi="c13_crater", px_saturados_crater=2, px_saturados_al_techo=2,
                                             px_saturados_radio_km=3.447)}
-TEXTO_TECHO = "potencia estimada con el techo del sensor (el máximo de su escala), puede ser mayor o menor"
+# S223 (parte 7 de #1337, opción 3 aprobada por Nicolás el 2026-12-13): a la vista, el rótulo del tope de escala solo; el
+# número de píxeles, el mínimo con el valor del archivo y los topes van al globo (tests/test_tablero_saturada_tope_s223.py).
+TEXTO_TECHO = ("sensor saturado: cifra con el tope de escala, como MIROVA; no es una medición y puede quedar sobre o bajo "
+               "el calor real")
 
 
 def _sin_techo(r):
@@ -145,21 +148,22 @@ def test_saturada_con_techo_no_dice_minimo():
               "return [m, C.textoCrater(m), C.tituloCrater(m)]; })));", casos)
     (m_t, corto_t, largo_t), (m_s, corto_s, largo_s), (m_f, _, _), (m_h, corto_h, largo_h), (m_n, _, _), (m_0, _, _) = o
     assert m_n["alTecho"] is False and m_0["alTecho"] is False and m_h["alTecho"] is True
-    # concordancia con 1 y con 2 o más píxeles; el techo se explica y la relación con MIROVA es de cifras, no de método
-    assert "Esos píxeles entran con el techo del sensor" in largo_t and "Ese píxel entra con el techo del sensor" in largo_h
-    assert "reproduce las cifras de MIROVA" in largo_t and "Como en las cifras de MIROVA" not in largo_t
-    assert "máximo de la escala de radiancia del canal" in largo_t
+    # concordancia con 1 y con 2 o más píxeles; el tope se explica y la relación con MIROVA es de cifras, no de método
+    assert "se saturó en 2 píxeles del cráter" in largo_t and "usa en esos píxeles el tope" in largo_t
+    assert "se saturó en 1 píxel del cráter" in largo_h and "usa en ese píxel el tope" in largo_h
+    assert "cuyas cifras reproduce" in largo_t and "Como en las cifras de MIROVA" not in largo_t
+    assert "tope de la escala del canal" in largo_t
     assert m_t == {"nMir": 0, "nSat": 2, "sinPosicion": False, "alTecho": True}
     assert m_s == {"nMir": 0, "nSat": 2, "sinPosicion": False, "alTecho": False}
     assert m_f is None
     # con el techo: una estimación que puede quedar por arriba o por abajo de la real, no un mínimo
-    assert corto_t == "MIR saturada en 2 píxeles del cráter: " + TEXTO_TECHO
-    assert "es un mínimo" not in largo_t and "ni un mínimo" in largo_t and "techo del sensor" in largo_t
-    assert "estimación" in largo_t and "cuenta máxima" in largo_t
+    assert corto_t == TEXTO_TECHO
+    assert "es un mínimo" not in largo_t and "no es una medición" in largo_t and "tope de la escala" in largo_t
+    assert "puede quedar sobre o bajo el calor real" in largo_t and "cuenta máxima" in largo_t
     # sin el techo: lo de siempre (la radiancia del archivo es una cota inferior)
     assert corto_s == "MIR saturada en 2 píxeles del cráter: la potencia puede ser mayor"
     assert "es un mínimo" in largo_s and "techo" not in largo_s
-    assert corto_h == "cráter no medido: MIR sin dato en 1 píxel; MIR saturada en 1 píxel del cráter: " + TEXTO_TECHO
+    assert corto_h == "cráter no medido: MIR sin dato en 1 píxel; " + TEXTO_TECHO
     for s in (corto_t, largo_t, corto_s, largo_s):
         assert chr(0x2014) not in s and chr(0x2013) not in s and '"' not in s
 
@@ -168,18 +172,18 @@ def test_saturada_con_techo_en_las_vistas():
     dia = (FRONT / "diario.html").read_text(encoding="utf-8")
     assert "la potencia de esos píxeles es un mínimo" not in dia
     # el texto entero del title del conteo (verificador de #1292: cambiar la condición no caía)
-    assert ('"el detector llegó a su cuenta máxima: si la pasada se procesó con el techo del sensor (el máximo de su " +\n'
-            '      "escala), la potencia de esos píxeles es una estimación, no una medición ni un mínimo (puede ser mayor o " +\n'
-            '      "menor); si no, es un mínimo.') in dia.replace("\r\n", "\n")
+    assert ('"el detector llegó a su cuenta máxima: si la pasada se procesó con el tope de escala del sensor, como MIROVA, " +\n'
+            '      "la cifra de esos píxeles no es una medición y puede quedar sobre o bajo el calor real; si no, es un mínimo.') \
+        in dia.replace("\r\n", "\n")   # S223: tope de escala, como el rótulo
     idx = (FRONT / "index.html").read_text(encoding="utf-8")
-    assert "techo del sensor" in idx
+    assert "tope de escala del sensor" in idx
     mos = (FRONT / "mosaico.html").read_text(encoding="utf-8")
     assert '"MIR saturada en el cráter: la potencia puede ser mayor"' not in mos
     assert "CraterNoMedido.consecuenciaSat(" in mos
     o = _node("process.stdout.write(JSON.stringify([C.consecuenciaSat(true, false), C.consecuenciaSat(false, true), "
               "C.consecuenciaSat(true, true), C.consecuenciaSat(false, false)]));")
     assert o[0] == TEXTO_TECHO and o[1] == "la potencia puede ser mayor"
-    assert "techo del sensor" in o[2] and "mínimo" in o[2] and o[3] == ""
+    assert "tope de escala" in o[2] and "mínimo" in o[2] and o[3] == ""
 
 
 def test_records_reales():
