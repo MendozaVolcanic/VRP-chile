@@ -155,8 +155,8 @@ def exportar(raiz: Path) -> Path:
 
 def calor(raiz: Path) -> None:
     """Recorta los datos del visor S196 (calor nocturno por casilla de 1 km y agua; fondos de relieve) a los volcanes
-    de la partición. POR QUÉ un recorte: los otros 45 volcanes no tienen radio en el config (Cordón Caulle está fuera
-    por D6 y los de la sombra no tienen radio interno), así que la página no puede fijarles uno todavía."""
+    de la partición. POR QUÉ un recorte: los otros 45 volcanes no tienen radio en el config (Cordón Caulle tiene cráter
+    propio desde S221, D-D, y los de la sombra no tienen radio interno), así que la página no puede fijarles uno todavía."""
     vols = en_pestana(yaml.safe_load((raiz / CONFIG).read_text(encoding="utf-8")))
     datos = json.loads((raiz / VISOR_S196 / "datos_visor.json").read_text(encoding="utf-8"))
     fondos = json.loads((raiz / VISOR_S196 / "fondos.json").read_text(encoding="utf-8"))

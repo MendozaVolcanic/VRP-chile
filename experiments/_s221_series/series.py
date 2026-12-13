@@ -16,15 +16,17 @@ Qué dibuja, por volcán:
       sin dato: sin pasada nocturna o sólo escenas inválidas (motivo_vacio).
     POR QUÉ ERA5: las pasadas vacías no guardan temperatura de fondo ni otra señal de nube (MIROVA no usa máscara de
     nubes). ERA5 (Hersbach et al. 2020, vía Open-Meteo, CC BY 4.0) es un reanálisis a 0,25°: no ve la nube sobre el
-    píxel, sólo el cielo de la región. Se midió que separa: pasadas VIIRS 375 con calor bajo 0 a 20 % de nubosidad
-    contra 80 a 100 %, Cordón Caulle 72 % contra 24 %, Tupungatito 60 % contra 24 %, Isluga 69 % contra 46 %, Láscar
-    71 % contra 46 %; en Chillán (15 % contra 13 %) manda el cambio de actividad (salida de prueba en
-    experiments/_s221_series/prueba_nube_salida.txt). NUBE_PCT = 80 es el tramo con menos detecciones.
+    píxel, sólo el cielo de la región. Medido en los 11 (experiments/_s221_series/prueba_nube_salida.txt), fracción de
+    pasadas VIIRS 375 con calor bajo 0 a 20 % de nubosidad contra 80 a 100 %: Cordón Caulle 72 contra 24 %,
+    Tupungatito 60 contra 24, Lastarria 57 contra 28, Láscar 71 contra 46, Isluga 69 contra 46, Planchón-Peteroa 33
+    contra 17, Chaitén 25 contra 5. Donde el calor es raro no se puede medir (Copahue 7 contra 5, Villarrica 7 contra
+    3, Llaima 4 contra 4) y en Chillán manda el cambio de actividad (15 contra 13): ahí la etiqueta se aplica igual,
+    sin validación propia. NUBE_PCT = 80 es el tramo con menos detecciones.
   * Una fila por sector: palito por noche con la VRP repartida a ese sector (máximo entre las pasadas de la noche, MW,
     escala logarítmica, como los gráficos de MIROVA). Máximo y no suma porque dos pasadas de la misma noche miden el
     mismo calor. Un sector con alertados pero VRP repartida <= 0 (el fondo de la escena se reparte por partes iguales
     entre los alertados, particion.repartir, y a un alertado débil le puede tocar más fondo que su radiancia) se dibuja
-    en el piso del eje: hubo alerta, la VRP repartida no es positiva.
+    en el piso del eje con un triángulo: hubo alerta, la VRP repartida no pasa de 0,01 MW.
 
 Uso (desde la raíz del repo):
     python experiments/_s221_series/series.py [--bajar-era5] [Volcan ...]
@@ -90,7 +92,8 @@ def era5(volcan, lat, lon, fin, bajar):
 def nube_de(t0, cc, datetime_utc):
     """Nubosidad ERA5 (%) en la hora más cercana a la pasada, o None si no hay dato."""
     t = dt.datetime.strptime(datetime_utc[:16], "%Y-%m-%d %H:%M")
-    i = int(round((t - t0).total_seconds() / 3600))
+    # Media hora redondea hacia arriba (como prueba_nube.py); round() de Python redondea al par y cambiaba la hora.
+    i = int((t - t0).total_seconds() + 1800) // 3600
     return cc[i] if 0 <= i < len(cc) else None
 
 
@@ -107,6 +110,8 @@ def noches_de(volcan, conf, vy, bajar):
                                          "campos": collections.Counter()})
     cierre = collections.Counter()
     for r in recs:
+        if P.noche_de(r["datetime_utc"]) < DESDE:      # la madrugada del 15 es la noche del 14: fuera de la serie
+            continue
         o = n[P.noche_de(r["datetime_utc"])]
         o["pasadas"] += 1
         if (r.get("diag_codigo_mirova") or {}).get("motivo_vacio"):
@@ -197,6 +202,8 @@ def dibujar(volcan, areas, noches, fin, ruta):
         xs = [dt.date.fromisoformat(k) + dt.timedelta(hours=12) for k, o in noches.items() if o["n"][a]]
         ys = [max(o["vrp"][a], ymin) for o in noches.values() if o["n"][a]]
         ax.vlines(xs, ymin, ys, color=COLOR[a], lw=1.1)
+        piso = [x for x, o in zip(xs, [o for o in noches.values() if o["n"][a]]) if o["vrp"][a] <= ymin]
+        ax.plot(piso, [ymin] * len(piso), ls="none", marker="^", ms=4, color=COLOR[a], clip_on=False)
         ax.set_yscale("log")
         ax.set_ylim(ymin, ymax)
         ax.yaxis.set_major_locator(matplotlib.ticker.LogLocator(base=10, numticks=6))

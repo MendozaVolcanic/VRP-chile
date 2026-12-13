@@ -37,10 +37,12 @@ Chaiten	VIIRS375	3043	288	92.7	0.0	1.4	4.5	0.3	2.4	2	23	2	1.4
 Chaiten	VIIRS750	3126	15	100.0	0.0	0.0	0.0	0.0	0.0	0	0	0	0.0
 
 Totales por familia (11 volcanes): pasadas con detección; con calor en el cráter y en otra área (y con qué área); de ésas, publicadas lejanas por la regla «radiante»; publicadas cumbre con calor también fuera; pasadas sin calor en el cráter; píxeles en borde de área.
+Ojo (S221): «lejana» y «cumbre» son distance_class, que usa el radio interno de MIROVA; el cráter de la partición es radio_crater_km donde existe (Cordón Caulle: 20 km contra 2,2 km). En Cordón Caulle los cruces cráter y publicada lejana o cumbre no son comparables con los otros volcanes; la fila TODAS_sin_radio_propio los deja fuera.
   MODIS	pasadas 15231	con_det 494	con_crater 461	con_geotermia 0	con_agua 0	con_vegetacion 22	con_flanco 0	con_resto 19	crater_y_otra 1 (geotermia 0, agua 0, vegetacion 0, flanco 0, resto 1)	publicada_lejana 1	publicada_cumbre 0	sin_crater 33	lejanas 34	pixeles_borde 38 de 1578	pasadas_con_pixel_borde 16
   VIIRS375	pasadas 29567	con_det 8079	con_crater 6970	con_geotermia 205	con_agua 19	con_vegetacion 336	con_flanco 165	con_resto 1333	crater_y_otra 846 (geotermia 193, agua 3, vegetacion 28, flanco 56, resto 577)	publicada_lejana 551	publicada_cumbre 295	sin_crater 1109	lejanas 1636	pixeles_borde 445 de 26915	pasadas_con_pixel_borde 236
   VIIRS750	pasadas 30914	con_det 2100	con_crater 1957	con_geotermia 6	con_agua 2	con_vegetacion 59	con_flanco 18	con_resto 85	crater_y_otra 7 (geotermia 1, agua 1, vegetacion 0, flanco 3, resto 2)	publicada_lejana 4	publicada_cumbre 3	sin_crater 143	lejanas 141	pixeles_borde 80 de 5743	pasadas_con_pixel_borde 49
   TODAS	pasadas 75712	con_det 10673	con_crater 9388	con_geotermia 211	con_agua 21	con_vegetacion 417	con_flanco 183	con_resto 1437	crater_y_otra 854 (geotermia 194, agua 4, vegetacion 28, flanco 59, resto 580)	publicada_lejana 556	publicada_cumbre 298	sin_crater 1285	lejanas 1811	pixeles_borde 563 de 34236	pasadas_con_pixel_borde 301
+  TODAS_sin_radio_propio	pasadas 68180	con_det 9275	con_crater 8028	con_geotermia 0	con_agua 19	con_vegetacion 383	con_flanco 177	con_resto 1431	crater_y_otra 640 (geotermia 0, agua 2, vegetacion 10, flanco 57, resto 577)	publicada_lejana 544	publicada_cumbre 96	sin_crater 1247	lejanas 1791	pixeles_borde 547 de 30275	pasadas_con_pixel_borde 287
 
 Lagos con alertas (pasadas, noches, max BT, VRP sumado):
   Lascar	lago 42	21.0 km	10.477 km2	pasadas 5	noches 5	maxBT 299.06	VRP 2.014	{'VIIRS375': 5}

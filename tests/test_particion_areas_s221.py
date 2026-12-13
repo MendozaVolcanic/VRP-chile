@@ -237,3 +237,57 @@ def test_borde_del_flanco_a_media_celda():
     q = dict(q, dist_km=a.flanco_km + 0.1)
     r = P.repartir(_record([q]), a)
     assert r["pix"][0]["area"] == "resto" and r["pix"][0]["borde"]
+
+
+def _haversine_km(a, b, c, d):
+    r = math.radians
+    h = math.sin(r(c - a) / 2) ** 2 + math.cos(r(a)) * math.cos(r(c)) * math.sin(r(d - b) / 2) ** 2
+    return 2 * 6371.0 * math.asin(math.sqrt(h))
+
+
+@pytest.mark.parametrize("volcan", ["Isluga", "Chaiten"])
+def test_la_longitud_se_escala_con_el_coseno_de_la_latitud(volcan):
+    """Verificador S221: quitar cos(lat) de kx no rompía ninguna prueba. A 5 km al este y al norte del cráter, la
+    distancia local tiene que ser la geodésica (al 1 %), en el volcán más al norte y en el más al sur."""
+    a = _areas(volcan)
+    for dlat, dlon in ((0.0, 5.0 / (111.32 * math.cos(math.radians(a.lat0)))), (5.0 / 110.574, 0.0)):
+        la, lo = a.lat0 + dlat, a.lon0 + dlon
+        assert abs(_km(a, la, lo) - _haversine_km(a.lat0, a.lon0, la, lo)) < 0.05
+
+
+def _cerca_y_lejos_del_borde(a, poligonos, h):
+    """Un punto dentro de un polígono a menos de h/2 de su borde, y otro a más de 3 h, ambos fuera de cráter y campos."""
+    cerca = lejos = None
+    for L in sorted(poligonos, key=lambda g: -g.area_km2()):
+        seg = P._segmentos(L.anillos)
+        b = L.bbox
+        for x in np.arange(b[0], b[2], 0.1):
+            for y in np.arange(b[1], b[3], 0.1):
+                if math.hypot(x, y) <= a.crater_km + 1 or not L.contiene(x, y):
+                    continue
+                la, lo = a.lat0 + y / P.KM_LAT, a.lon0 + x / a.kx
+                if a.campo_de(la, lo) is not None or (poligonos is a.bosques and a.lago_de(la, lo) is not None):
+                    continue
+                dmin = P._dist_min(seg, x, y)
+                if cerca is None and dmin < h / 2:
+                    cerca = (la, lo)
+                if lejos is None and dmin > 3 * h and P._dist_min(a._seg, x, y) > 3 * h:
+                    lejos = (la, lo)
+                if cerca and lejos:
+                    return cerca, lejos
+    raise AssertionError("sin puntos")
+
+
+@pytest.mark.parametrize("cual", ["bosques", "lagos"])
+def test_borde_de_vegetacion_y_de_agua_a_media_celda(cual):
+    """Verificador S221: nada probaba el borde de vegetación ni el del agua en la cadena de seis áreas."""
+    a = _areas("Villarrica")
+    h = P.FAMILIAS["VIIRS375"]["paso_m"] / 2000.0
+    area = {"bosques": "vegetacion", "lagos": "agua"}[cual]
+    cerca, lejos = _cerca_y_lejos_del_borde(a, getattr(a, cual), h)
+    for (la, lo), borde in ((cerca, True), (lejos, False)):
+        q = _pix(a, la, lo)
+        if abs(q["dist_km"] - a.flanco_km) < h + 0.05:
+            continue
+        r = P.repartir(_record([q]), a)
+        assert r["pix"][0]["area"] == area and r["pix"][0]["borde"] is borde, (area, borde, la, lo)

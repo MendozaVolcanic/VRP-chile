@@ -3,6 +3,7 @@
 import subprocess, sys
 from pathlib import Path
 PA = Path("experiments/_s194_areas/particion.py"); RA = Path("scripts/radios_laboratorio.py")
+SE = Path("experiments/_s221_series/series.py")
 M = [
  (PA, 'self.crater_km = float(c.get("radio_crater_km", self.inner_km))', 'self.crater_km = self.inner_km', "cráter ignora radio_crater_km"),
  (PA, 'return "geotermia", cerca, self.campos[i]["nombre"]', 'return "agua", cerca, self.campos[i]["nombre"]', "geotermia rotulada agua"),
@@ -16,10 +17,16 @@ M = [
  (PA, '        if self.lago_de(lat, lon) is not None:\n            return "agua", cerca, None\n        cerca = cerca or (bool(self.bosques) and _cerca_seg(self._seg_bosque, *self.a_km(lat, lon), h))\n        if self.bosque_de(lat, lon) is not None:\n            return "vegetacion", cerca, None',
   '        if self.bosque_de(lat, lon) is not None:\n            return "vegetacion", cerca, None\n        if self.lago_de(lat, lon) is not None:\n            return "agua", cerca, None', "vegetación antes que agua"),
  (PA, '        cerca = cerca or abs(dist_km - self.flanco_km) < h\n        return ("flanco"', '        return ("flanco"', "borde de flanco ignorado"),
+ (PA, 'self.kx = KM_LON_EQ * math.cos(math.radians(self.lat0))', 'self.kx = KM_LON_EQ', "longitud sin coseno"),
+ (PA, 'cerca = cerca or (bool(self.bosques) and _cerca_seg(self._seg_bosque, *self.a_km(lat, lon), h))', 'cerca = cerca', "borde de vegetación ignorado"),
+ (PA, 'cerca = cerca or (self.agua and self._cerca_agua(lat, lon, h))', 'cerca = cerca', "borde de agua ignorado"),
+ (SE, 'i = int((t - t0).total_seconds() + 1800) // 3600', 'i = int(round((t - t0).total_seconds() / 3600))', "hora ERA5 con round()"),
+ (SE, '    if o["nubladas"] == o["validas"]:\n        return "nublada"', '    if o["nubladas"] >= 1:\n        return "nublada"', "nublada con una pasada"),
  (RA, '    return [v for v, c in conf["volcanes"].items() if "radio_crater_km" not in c]', '    return list(conf["volcanes"])', "pestaña con Cordón Caulle"),
  (RA, '        if nombre not in en_pestana(conf):\n', '        if False:\n', "aplicar acepta Cordón Caulle"),
 ]
-PRUEBAS = ["tests/test_particion_areas_s221.py", "tests/test_particion_areas_s194.py", "tests/test_lab_radios_s220.py"]
+PRUEBAS = ["tests/test_particion_areas_s221.py", "tests/test_particion_areas_s194.py", "tests/test_lab_radios_s220.py",
+           "tests/test_series_sectores_s221.py"]
 muertas = 0
 for f, a, b, nombre in M:
     orig = f.read_text(encoding="utf-8")

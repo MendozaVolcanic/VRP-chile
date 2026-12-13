@@ -66,10 +66,22 @@ def densidades(vy, salida):
             m = (xy[:, 0] >= b0[0]) & (xy[:, 0] <= b0[2]) & (xy[:, 1] >= b0[1]) & (xy[:, 1] <= b0[3])
             if m.any():
                 en_agua[np.nonzero(m)[0][L.contiene_varios(xy[m])]] = True
-        crater = r <= a.inner_km
-        km_agua = float((en_agua & ~crater).sum()) * paso * paso
-        km_flanco = float((~crater & ~en_agua & (r <= a.flanco_km)).sum()) * paso * paso
-        km_resto = float((~en_agua & (r > a.flanco_km)).sum()) * paso * paso
+        # S221: cráter propio (Cordón Caulle 2,2 km, D-D) y, con la misma precedencia de la partición, geotermia y
+        # vegetación descontadas de la superficie de agua, flanco y resto (sus alertados ya no cuentan ahí).
+        crater = r <= a.crater_km
+        en_geo = np.zeros(len(xy), bool)
+        for f in a.campos:
+            en_geo |= np.hypot(xy[:, 0] - f["x"], xy[:, 1] - f["y"]) <= f["r"]
+        en_bosque = np.zeros(len(xy), bool)
+        for L in a.bosques:
+            b0 = L.bbox
+            m = (xy[:, 0] >= b0[0]) & (xy[:, 0] <= b0[2]) & (xy[:, 1] >= b0[1]) & (xy[:, 1] <= b0[3])
+            if m.any():
+                en_bosque[np.nonzero(m)[0][L.contiene_varios(xy[m])]] = True
+        libre = ~crater & ~en_geo
+        km_agua = float((en_agua & libre).sum()) * paso * paso
+        km_flanco = float((libre & ~en_agua & ~en_bosque & (r <= a.flanco_km)).sum()) * paso * paso
+        km_resto = float((libre & ~en_agua & ~en_bosque & (r > a.flanco_km)).sum()) * paso * paso
         npas = res["volcanes"][vol]["por_familia"].get("VIIRS375", {}).get("pasadas", 0)
         d = {}
         for area, km in (("agua", km_agua), ("flanco", km_flanco), ("resto", km_resto)):

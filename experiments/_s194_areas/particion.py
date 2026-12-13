@@ -446,12 +446,18 @@ def imprimir(res):
     print(f"Totales por familia ({len(res['volcanes'])} volcanes): pasadas con detección; con calor en el cráter y en otra área (y con qué "
           "área); de ésas, publicadas lejanas por la regla «radiante»; publicadas cumbre con calor también fuera; "
           "pasadas sin calor en el cráter; píxeles en borde de área.")
+    print("Ojo (S221): «lejana» y «cumbre» son distance_class, que usa el radio interno de MIROVA; el cráter de la "
+          "partición es radio_crater_km donde existe (Cordón Caulle: 20 km contra 2,2 km). En Cordón Caulle los cruces "
+          "cráter y publicada lejana o cumbre no son comparables con los otros volcanes; la fila TODAS_sin_radio_propio "
+          "los deja fuera.")
     tot = collections.defaultdict(collections.Counter)
-    for dv in res["volcanes"].values():
+    for v, dv in res["volcanes"].items():
         for f, c in dv["por_familia"].items():
             tot[f].update(c)
             tot["TODAS"].update(c)
-    for f in ("MODIS", "VIIRS375", "VIIRS750", "TODAS"):
+            if dv["crater_km"] == dv["inner_km"]:
+                tot["TODAS_sin_radio_propio"].update(c)
+    for f in ("MODIS", "VIIRS375", "VIIRS750", "TODAS", "TODAS_sin_radio_propio"):
         c = tot[f]
         con = "\t".join(f"con_{a} {c[f'con_{a}']}" for a in AREAS)
         y_otra = ", ".join(f"{a} {c[f'crater_y_{a}']}" for a in AREAS if a != "crater")
