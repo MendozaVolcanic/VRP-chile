@@ -75,6 +75,11 @@ SENSORES = {"v375": "VIIRS375", "v750": "VIIRS750"}
 # tests/test_vigilancia_guardia_viirs_s176.py::test_cotas_selladas_son_las_de_la_regla_s178.
 COTAS = {"VIIRS375": {"muy_bajo": 14, "sobrepublicacion": 17},
          "VIIRS750": {"muy_bajo": 12, "sobrepublicacion": 2}}
+# S221: desde cuándo rige la región sensible propia de un volcán que la estrenó después del encendido de la vía. POR QUÉ:
+# informe_sens cuenta desde el encendido, y en Copahue la caja circulo (adopción aprobada por Nicolás el 2026-12-13)
+# empezó con el merge de su PR; antes la vía buscaba allí con def. Se cuenta desde el día de la aprobación: las pasadas
+# de ese día anteriores al merge, si las hay, entran con def (unas horas; el informe no dispara nada).
+REGION_SENSIBLE_DESDE = {"Copahue": "2026-12-13 00:00:00"}
 
 
 def _hoy():
@@ -89,22 +94,27 @@ def leer_juzgadas(path=JUZGADAS, saltadas=None):
 def volcanes_sens(path=GRILLAS):
     """Los volcanes Tier A cuya ROI de VIIRS 750 no es la de ejemplo del .m (def), leídos de la grilla (no se copian
     aquí: A102). S182: Cordón Caulle pasó de sens a crater (B4c) y sigue con una región sensible propia, distinta de la
-    de la guardia, así que sigue en el informe; con «== sens» se habría caído de él sin aviso."""
+    de la guardia, así que sigue en el informe; con «== sens» se habría caído de él sin aviso. S221: Copahue entra con
+    circulo (B4d), desde REGION_SENSIBLE_DESDE."""
     with open(path, encoding="utf-8") as fh:
         volcanes = yaml.safe_load(fh)["volcanes"]
     return sorted(v for v, d in volcanes.items() if d.get("roi_v750", "def") != "def")
 
 
-def informe_sens(prod, guardia, encendido, vols):
+def informe_sens(prod, guardia, encendido, vols, desde=None):
     """POR QUÉ (decisión 7): en Cordón Caulle y Tupungatito la región sensible de la vía de VIIRS 750 corre desde #939, con
     pocas pasadas, y en Cordón Caulle la sombra publicó 1 vez contra 4 de producción sin saberse si esas 3 son
     sobre-publicación de K. Se cuenta, por volcán y desde el encendido, lo que publica cada uno en las mismas pasadas. No
-    dispara nada: no hay cota citable (A115) y la diferencia puede ser un acierto de la vía."""
+    dispara nada: no hay cota citable (A115) y la diferencia puede ser un acierto de la vía. S221: `desde` (por defecto
+    REGION_SENSIBLE_DESDE) atrasa el inicio de un volcán cuya región se estrenó después del encendido (Copahue)."""
     if not encendido:
         return {}
-    enc_dt = datetime.strptime(encendido, "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc)
+    desde = REGION_SENSIBLE_DESDE if desde is None else desde
+    enc_base = datetime.strptime(encendido, "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc)
     out = {}
     for v in vols:
+        enc_dt = max(enc_base, datetime.strptime(desde[v], "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc)) \
+            if v in desde else enc_base
         pares, solo_g, solo_p, pasadas = 0, 0, 0, []
         for p in prod:
             if p["vol"] != v or p["b"] != "VIIRS750" or p.get("via") is not True or p["dt"] < enc_dt:
