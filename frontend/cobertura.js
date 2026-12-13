@@ -142,7 +142,7 @@
   // una ventana de 8 días (scripts/ventana_sombra.py) y, desde #1215 (S214, decisión 8 del acta S213), el job `sombra`
   // de barrido-huecos.yml los barre los domingos, de 9 a 30 días atrás. S216 (R12FZ-107): el texto decía que no
   // tenían barrido, un plazo de recuperación falso. Prueba: tests/test_cobertura_preliminares_s214.py.
-  const REINTENTO_NRT = "El NRT vuelve a intentar cada 2 h durante 8 días y el barrido de los domingos, hasta 30 días " +
+  const REINTENTO_NRT = "El NRT vuelve a intentar cada hora durante 8 días y el barrido de los domingos, hasta 30 días " +
     "atrás; lo que se mida desaparece de aquí.";
   const REINTENTO_SOMBRA = "La sombra de los preliminares vuelve a intentar una vez al día durante 8 días y el barrido " +
     "de los domingos, de 9 a 30 días atrás; lo que se mida desaparece de aquí.";
@@ -250,7 +250,7 @@
   // cuando le falta la noche a MÁS DE LA MITAD de los volcanes juzgados. Umbral medido (A115) en los 30 días de
   // data/cobertura de origin/main 17c6b1897: las noches legítimas sin pasada (volcán en el borde de la franja de Aqua)
   // marcaron 1 o 2 de 11 (6 casos) y la caída de Aqua 11 de 11 (3 noches)
-  // (D:/vrp-trabajo/temporales/s215/s215-tablero/m01_racimos_sin_noche_salida.txt). Se agrupa por sensor: «MODIS: sin
+  // (medición de S215; su salida no está en el repo). Se agrupa por sensor: «MODIS: sin
   // pasadas nocturnas desde ...» si faltan todas sus plataformas activas; si falta una, se nombra y se dice cuál sigue.
   //
   // NO es el aviso de cese que se quitó en S178 (#984, encargo: los textos fijos de la vía, del detector K y

@@ -26,6 +26,12 @@ px_saturados_al_techo 2; data/mirova_equivalent/NevadosDeChillan.json de origin/
 (ficha v1.272, PR #1315; el record publicado todavía no trae el campo: lo recibe con el reproceso de los 32 records, así
 que aquí se le agrega con ese valor). Los casos 0,0, null e igual son sintéticos sobre el mismo record.
 
+S223 (parte 7 de #1337, opción 3 aprobada por Nicolás el 2026-12-13): la cifra del valor del archivo deja de estar a
+la vista. El aviso visible es el rótulo del tope de escala (ROTULO) y la cifra va al globo como el mínimo seguro («al
+menos 43.66 MW»); en el minigráfico del mosaico, al globo de la barra. Lo demás que fija esta prueba (cuándo hay cifra,
+null, 0,0, lejana, publicada en 0, escena no medida, redondeo, partidor de globos) sigue igual. El detalle nuevo lo fija
+tests/test_tablero_saturada_tope_s223.py.
+
 LAS DOS PREGUNTAS DEL INSTRUMENTO. (1) ¿Fallaría con el código mal? Contra origin/main (sin la cifra) fallan los casos
 con cifra; los controles (sin campo, igual, sin techo) fallan si la cifra se muestra siempre. (2) ¿Y si la carga
 muriera? `_node` exige returncode 0 y cada función se extrae del texto real: si no está, la prueba cae.
@@ -44,13 +50,11 @@ FRONT = RAIZ / "frontend"
 
 pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="las vistas se prueban con node")
 
-TECHO = "potencia estimada con el techo del sensor (el máximo de su escala), puede ser mayor o menor"
-SAT2 = "MIR saturada en 2 píxeles del cráter: "
-PUB = "publicada 116.74 MW con el techo del sensor (no es una medición); "
-CON_CIFRA = SAT2 + PUB + "con el valor del archivo, 43.66 MW (lo que el sensor alcanzó a contar, puede quedarse corta)"
-CON_CERO = SAT2 + PUB + "sin alerta con el valor del archivo"
-CON_NULL = SAT2 + PUB + "con el valor del archivo, no se pudo calcular"
-SIN_CIFRA = SAT2 + TECHO
+# S223: a la vista, el mismo rótulo con o sin la cifra del archivo; la cifra va al globo.
+ROTULO = ("sensor saturado: cifra con el tope de escala, como MIROVA; no es una medición y puede quedar sobre o bajo el "
+          "calor real")
+CON_CIFRA = CON_CERO = CON_NULL = SIN_CIFRA = ROTULO
+MINIMO_20 = "sólo se sabe que el calor fue al menos 20.00 MW (con el valor del archivo, lo que el sensor alcanzó a contar)"
 
 
 def _volcan(nombre):
@@ -146,9 +150,10 @@ def test_el_aviso_lleva_las_dos_cifras():
     assert o["real"]["texto"] == CON_CIFRA
     assert o["real"]["alTecho"] == CON_CIFRA                    # saturadaAlTecho conserva la cifra
     t = o["real"]["title"]
-    assert "116.74 MW" in t and "43.66 MW" in t
-    assert "reproduce" in t and "MIROVA" in t and "no es una medición" in t
-    assert "alcanzó a contar" in t and "puede quedarse corta" in t
+    assert "116.74 MW" in t and "al menos 43.66 MW" in t
+    assert "calza con la suya" in t and "MIROVA" in t and "no es una medición" in t
+    assert "alcanzó a contar" in t and "mínimo seguro" in t
+    assert "43.66" not in o["real"]["texto"]                     # S223: la cifra del archivo ya no va a la vista
 
 
 def test_cero_y_null_se_dicen_con_palabras():
@@ -163,7 +168,7 @@ def test_sin_campo_igual_o_sin_techo_el_aviso_es_el_de_antes():
     o = _modulo()
     for k in ("sinCampo", "igual"):
         assert o[k]["texto"] == SIN_CIFRA, k
-        assert "valor del archivo" not in o[k]["title"], k
+        assert "al menos" not in o[k]["title"] and "43.66" not in o[k]["title"], k
     assert "valor del archivo" not in o["sinTecho"]["texto"]
     assert not o["sinTecho"]["conCifra"] and not o["sinCampo"]["conCifra"] and not o["igual"]["conCifra"]
     assert o["real"]["conCifra"] and o["cero"]["conCifra"] and o["nulo"]["conCifra"]
@@ -174,10 +179,10 @@ def test_sin_cifra_donde_publicada_no_seria_la_que_se_ve():
     o = _modulo()
     for k in ("lejana", "pubCero", "vacia", "redondeo", "texto"):
         assert not o[k]["conCifra"], k
-        assert "valor del archivo" not in o[k]["texto"] and "valor del archivo" not in o[k]["title"], k
-    # sin vrp_mw: la consecuencia del techo y la cifra del archivo, sin inventar la publicada
-    assert o["sinVrp"]["texto"] == SAT2 + TECHO + "; con el valor del archivo, 43.66 MW (lo que el sensor alcanzó a " \
-                                              "contar, puede quedarse corta)"
+        assert "valor del archivo" not in o[k]["texto"] and "al menos" not in o[k]["title"], k
+    # sin vrp_mw: el rótulo y, en el globo, la cifra del archivo, sin inventar la publicada
+    assert o["sinVrp"]["texto"] == ROTULO
+    assert "al menos 43.66 MW" in o["sinVrp"]["title"] and "La cifra mostrada usa" in o["sinVrp"]["title"]
 
 
 def _previo_mosaico():
@@ -251,12 +256,12 @@ process.stdout.write(JSON.stringify({t, l: lineasGloboSparkline(t), corto: linea
               previo=_previo_mosaico() + _fuente(src, "lineasGloboSparkline") + _fuente(src, "etiquetaDiaSparkline") + "\n")
     assert len(o["l"]) > 2 and all(len(x) <= 48 for x in o["l"])
     assert " ".join(o["l"]) == o["t"]                            # el mismo texto, sólo partido entre palabras
-    assert any("43.66 MW" in x for x in o["l"])
+    assert o["t"].endswith(" · ⊘ " + ROTULO)                    # S223: el sol, el rótulo (la cifra va al globo entero)
     assert o["corto"] == ["VRP: 2.3 MW"]
-    # la barra nocturna también dice las dos cifras de su pasada saturada (sintético: la de noche del 12-03 con 20,0 MW)
-    assert o["n"] == "VRP: 38.3 MW · ⊘ MIR saturada en el cráter: publicada 38.26 MW con el techo del sensor (no es " \
-                     "una medición); con el valor del archivo, 20.00 MW (lo que el sensor alcanzó a contar, puede quedarse corta)"
-    assert o["n0"] == "VRP: 38.3 MW · ⊘ MIR saturada en el cráter: " + TECHO     # sin la cifra, el de antes
+    # la barra nocturna dice el rótulo y, en su globo, el mínimo de su pasada saturada (sintético: la de noche del 12-03
+    # con 20,0 MW); el globo de la barra es la única explicación que tiene, así que lleva el mínimo
+    assert o["n"] == "VRP: 38.3 MW · ⊘ " + ROTULO + "; " + MINIMO_20
+    assert o["n0"] == "VRP: 38.3 MW · ⊘ " + ROTULO                 # sin la cifra, sólo el rótulo
     # el globo usa el partidor para el sol y para la barra nocturna
     assert "return lineasGloboSparkline(etiquetaSolSparkline(ctx.parsed.y," in src
     assert "return lineasGloboSparkline(etiquetaDiaSparkline(sparkData.values[ctx.dataIndex]," in src

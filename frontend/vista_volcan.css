@@ -66,10 +66,10 @@
 .marca-34 { white-space: normal; font-weight: 500; font-style: normal; font-size: 0.7rem; line-height: 1.3; margin-top: 2px; }
 .marca-34-cumbre { color: var(--orange); }
 .marca-34-compartido { color: #9fb3c8; }
-/* S193: pico de la pasada sobre agua (frontend/agua.js). Sólo avisa al revisor; vacío (capa sin cargar o sin agua) no se ve. */
+/* S193: píxel más caliente de la pasada sobre agua (frontend/agua.js). Sólo avisa al revisor; vacío (capa sin cargar o sin agua) no se ve. */
 .vc-sobre-agua { font-size: 0.66rem; color: #40c4ff; margin-top: 3px; line-height: 1.35; }
 .marca-agua { white-space: normal; font-weight: 500; font-style: normal; font-size: 0.7rem; line-height: 1.3; margin-top: 2px; color: #40c4ff; }
-.vc-sobre-agua:empty, .marca-agua:empty { display: none; }
+.vc-sobre-agua:empty, .marca-agua:empty { display: none; } .vc-nubes { font-size: 0.66rem; color: #90a4ae; margin-top: 3px; line-height: 1.35; cursor: help; } .vc-nubes:empty { display: none; }   /* S222: nubosidad (nubes.js) */
 /* S194: pasada lejana con alertados también en la cumbre (frontend/cumbre.js). Sólo avisa; no cambia cifras ni nivel. */
 .vc-calor-cumbre { font-size: 0.66rem; color: #ff8a65; margin-top: 3px; line-height: 1.35; }
 .marca-cumbre { white-space: normal; font-weight: 500; font-style: normal; font-size: 0.7rem; line-height: 1.3; margin-top: 2px; color: #ff8a65; }
@@ -153,10 +153,19 @@ body.vg-sin-scroll { overflow: hidden; }
   font-size: 0.78rem; cursor: pointer; }
 .pixeles-kmz .btn-kmz:hover:not(:disabled) { border-color: #58a6ff; }
 .pixeles-kmz .btn-kmz:disabled { opacity: 0.45; cursor: default; }
-/* S222: en las 11 tarjetas completas el rótulo de nivel va siempre bajo el nombre, para que la fila se lea igual en todas
-   (con el ajuste de línea de .vc-header bajaba en unas y no en otras); en las compactas de los preliminares baja sólo si
-   no cabe. Antes se cortaba con nombres largos («SIN ANOMALÍ»). */
-.volcano-card:not(.vc-compacta) .vc-header > div:first-child { flex-basis: 100%; }
+/* S222 parte 5 (aprobado por Nicolás el 2026-12-13): en las 11 tarjetas completas el rótulo de nivel va en la línea del
+   número y su unidad, a la derecha; sin detección, solo y a la izquierda, en la línea donde iría el número. Antes tenía
+   una fila propia bajo el nombre (#1332), que a su vez había resuelto el rótulo cortado con nombres largos («SIN
+   ANOMALÍ»): aquí el nombre ya no comparte fila con el rótulo, y la línea del valor se parte si no cabe (375 px). En las
+   compactas de los preliminares el rótulo sigue al lado del nombre y baja sólo si no cabe. */
+.vc-fila-valor { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 2px 4px; margin-top: 4px; }
+/* La tarjeta mide unos 124 px por dentro (medido en el navegador, de 800 a 1440 px de ancho): con el número a 1,15 rem y
+   el rótulo a 0,56 rem, «0.16 MW» y «MUY BAJO» caben en una línea (59 + 4 + 59 px). Una cifra de tres enteros no cabe y
+   el rótulo baja entero a la línea siguiente: se parte, no se corta. */
+.vc-fila-valor .vc-valor { display: flex; align-items: baseline; gap: 3px; min-width: 0; }
+.vc-fila-valor .vc-vrp { margin-top: 0; font-size: 1.15rem; }
+.vc-fila-valor .alert-badge { margin-left: auto; font-size: 0.56rem; padding: 2px 5px; letter-spacing: 0.2px; }
+.vc-fila-valor .alert-badge:only-child { margin-left: 0; }
 /* S222 (aprobado por Nicolás el 2026-12-13): recuadro rojo que parpadea (cada 1,4 s, como el mosaico) en la tarjeta con
    una pasada con anomalía que este navegador no había visto; se apaga con «visto», con un clic en la tarjeta o a las
    12 h (frontend/aviso_nuevo.js). Va sobre el borde fijo de la tarjeta, que ya no toma el color del nivel.

@@ -21,7 +21,7 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
 <script src="volcanes.js"></script><!-- S221: lista de volcanes de index.html (los 53 activos) --> <script src="periodo.js"></script><!-- S153: período (noche o rango) común a las tres vistas --> <script src="diurno.js"></script><!-- S193: qué pasada nuestra es diurna (MODIS de día) y su sol; misma línea por G8 --> <script src="etiqueta_sensor.js"></script><!-- S220: nombre del sensor con satélite y resolución (sólo display); misma línea por G8 -->
-<script src="cambio_detector.js"></script><!-- S153: marca de la fecha de adopción del detector K (aviso y línea vertical) --> <script>if (typeof CambioDetector === "undefined") console.error("VRP Chile: no cargó cambio_detector.js; los filtros de cirrus y campo difuso ocultan también los records de la vía «código MIROVA» (regla anterior a S173)");</script><!-- S173 S1 (VPR944-02): la exención de la vía cae a la regla anterior si el módulo no carga; esto lo dice en consola. Misma línea por el guard G8 --> <script src="cese_plataformas.js"></script><!-- S159: aviso del cese de Suomi NPP (NASA, 2026-11-02 13:00 UTC) y línea vertical; en la misma línea para no correr las citas archivo:línea del CLAUDE.md (guard G8) --> <script src="agua.js"></script><!-- S193: marca «pico sobre agua» (sólo display); misma línea por G8 --> <script src="cumbre.js"></script><!-- S194: marca «también hay calor en la cumbre» (sólo display); misma línea por G8 --> <script src="crater_no_medido.js"></script><!-- S194: marca «cráter no medido» (MIR perdida o saturada sobre el cráter; sólo display); misma línea por G8 --> <script src="cobertura.js"></script><!-- S199 (F6-112): pasadas no medidas (data/cobertura/; sólo display); misma línea por G8 --> <script src="provisorio_nrt.js"></script><!-- S219: marca «provisorio (NRT)» en la detección sin su Standard (sólo display); misma línea por G8 --> <script>if (typeof ProvisorioNrt === "undefined") console.warn("VRP Chile: no cargó provisorio_nrt.js; las pasadas NRT se ven sin el rótulo «provisorio (NRT)»");</script> <script src="azufral.js"></script><!-- S220: aviso «la potencia puede incluir el campo geotermal El Azufral» en Cordón Caulle (sólo display); misma línea por G8 --> <script>if (typeof AzufralTablero === "undefined") console.warn("VRP Chile: no cargó azufral.js; las pasadas de Cordón Caulle se ven sin el aviso del campo geotermal El Azufral");</script> <script src="aviso_nuevo.js"></script><!-- S222: recuadro de dato nuevo y sonido (sólo display); misma línea por G8 --> <script>if (typeof AvisoNuevo === "undefined") console.warn("VRP Chile: no cargó aviso_nuevo.js; el mosaico no marca las pasadas nuevas ni suena");</script>
+<script src="cambio_detector.js"></script><!-- S153: marca de la fecha de adopción del detector K (aviso y línea vertical) --> <script>if (typeof CambioDetector === "undefined") console.error("VRP Chile: no cargó cambio_detector.js; los filtros de cirrus y campo difuso ocultan también los records de la vía «código MIROVA» (regla anterior a S173)");</script><!-- S173 S1 (VPR944-02): la exención de la vía cae a la regla anterior si el módulo no carga; esto lo dice en consola. Misma línea por el guard G8 --> <script src="cese_plataformas.js"></script><!-- S159: aviso del cese de Suomi NPP (NASA, 2026-11-02 13:00 UTC) y línea vertical; en la misma línea para no correr las citas archivo:línea del CLAUDE.md (guard G8) --> <script src="agua.js"></script><!-- S193: marca «píxel más caliente sobre agua» (sólo display); misma línea por G8 --> <script src="cumbre.js"></script><!-- S194: marca «también hay calor en la cumbre» (sólo display); misma línea por G8 --> <script src="crater_no_medido.js"></script><!-- S194: marca «cráter no medido» (MIR perdida o saturada sobre el cráter; sólo display); misma línea por G8 --> <script src="cobertura.js"></script><!-- S199 (F6-112): pasadas no medidas (data/cobertura/; sólo display); misma línea por G8 --> <script src="provisorio_nrt.js"></script><!-- S219: marca «provisorio (NRT)» en la detección sin su Standard (sólo display); misma línea por G8 --> <script>if (typeof ProvisorioNrt === "undefined") console.warn("VRP Chile: no cargó provisorio_nrt.js; las pasadas NRT se ven sin el rótulo «provisorio (NRT)»");</script> <script src="azufral.js"></script><!-- S220: aviso «la potencia puede incluir el campo geotermal El Azufral» en Cordón Caulle (sólo display); misma línea por G8 --> <script>if (typeof AzufralTablero === "undefined") console.warn("VRP Chile: no cargó azufral.js; las pasadas de Cordón Caulle se ven sin el aviso del campo geotermal El Azufral");</script> <script src="aviso_nuevo.js"></script><!-- S222: recuadro de dato nuevo y sonido (sólo display); misma línea por G8 --> <script src="nubes.js"></script><!-- S222: nubosidad del modelo (Open-Meteo) en las tarjetas (sólo display); misma línea por G8 --> <script>if (typeof AvisoNuevo === "undefined") console.warn("VRP Chile: no cargó aviso_nuevo.js; el mosaico no marca las pasadas nuevas ni suena");</script>
 <style>
 :root {
   --bg: #1a1a2e; --surface: #16213e; --card: #0f3460;
@@ -156,7 +156,7 @@ main { padding: 12px 24px 32px; max-width: 1600px; margin: 0 auto; }
 .mc-footer .last { color: var(--text); }
 /* S109 — frescura de monitoreo (última pasada procesada, estilo MIROVA) */
 .mc-sobre-agua { font-size: 0.66rem; color: #40c4ff; margin-top: 3px; } .mc-sobre-agua:empty { display: none; }   /* S193 */ .mc-calor-cumbre { font-size: 0.66rem; color: #ff8a65; margin-top: 3px; }   /* S194 */ .mc-crater-no-medido { font-size: 0.66rem; color: #ffab40; margin-top: 3px; }   /* S194: cráter no medido */ .mc-no-medido { font-size: 0.66rem; color: #ce93d8; margin-top: 3px; }   /* S199: pasadas no medidas */ .mc-provisorio { display: block; font-size: 0.66rem; color: #b39ddb; margin-top: 3px; cursor: help; } .mc-provisorio-dia { color: #b39ddb; cursor: help; }   /* S219: detección sin su Standard */ .mc-falla-carga { font-size: 0.66rem; color: #ff6b6b; font-weight: 600; margin-top: 3px; cursor: help; }   /* R4FEF-109: archivo sin leer */
-.mc-diurna { font-size: 0.66rem; color: #ffc400; margin-top: 3px; } .mc-mon-dia { color: #c9a227; }   /* S193: pasada de día */
+.mc-diurna { font-size: 0.66rem; color: #ffc400; margin-top: 3px; } .mc-mon-dia { color: #c9a227; }   /* S193: pasada de día */ .mc-nubes { font-size: 0.66rem; color: #90a4ae; margin-top: 3px; cursor: help; } .mc-nubes:empty { display: none; }   /* S222: nubosidad (nubes.js) */
 /* S222: la frescura ya no pinta la tarjeta (verde, ámbar, rojo); queda en las palabras del pie, con «⚠» y negrita
    cuando hay atraso (textoFrescuraPie), y en el resumen de la cabecera (resumenFrescura). */
 .mc-monitor { font-size: 0.68rem; margin-top: 4px; display: flex; align-items: center; gap: 4px; color: var(--muted); }
@@ -241,7 +241,7 @@ footer a:hover { text-decoration: underline; }
   <div style="margin-top: 6px;">
     <a href="https://github.com/MendozaVolcanic/VRP-chile" target="_blank">GitHub</a> ·
     <a href="https://www.mirovaweb.it/" target="_blank">MIROVA Web</a> ·
-    <a href="https://www.sernageomin.cl/" target="_blank">SERNAGEOMIN</a>
+    <a href="https://www.sernageomin.cl/" target="_blank">SERNAGEOMIN</a> · Nubosidad: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (modelo, CC BY 4.0)
   </div>
   <div style="margin-top: 6px; font-size: 0.78em;">
     © 2026 Nicolás Mendoza · Asistencia: Claude AI (Anthropic) · Metodología: Coppola et al. (Università di Torino)
@@ -257,9 +257,9 @@ const BASE_PATH = (() => {
 })();
 
 // ─── Volcanes: los 53 activos de frontend/volcanes.js, la misma lista de index.html ──────────────────────────────────
-// S221. POR QUÉ: el mosaico traía los 11 del NRT de 2 h escritos a mano y no veía los 42 que procesa una vez al día la
+// S221. POR QUÉ: el mosaico traía los 11 del NRT escritos a mano y no veía los 42 que procesa una vez al día la
 // sombra (data/sombra_34, misma vía «código MIROVA», sin MIROVA con qué comparar); una segunda lista, además, se desfasa
-// de la de index. TIER_A son los 11 con MIROVA (data/mirova_equivalent, cada 2 h) y PRELIMINARES los 42 de la sombra,
+// de la de index. TIER_A son los 11 con MIROVA (data/mirova_equivalent, cada hora) y PRELIMINARES los 42 de la sombra,
 // los dos en el orden norte a sur de VOLCANOES. Los preliminares van en una sección propia, con el rótulo de index.
 // ?volcanes=11 (o el selector) deja sólo los 11, la vista de siempre. Prueba: tests/test_mosaico_53_s221.py
 const TIER_A = VOLCANOES.filter(v => v.hasMirova);
@@ -267,7 +267,7 @@ const PRELIMINARES = VOLCANOES.filter(v => v.fuente === "sombra_34");
 // Como en index.html: la sombra se lee del repo público, porque pages-deploy.yml la saca del sitio (techo de 1 GB).
 const SOMBRA_34_BASE = "https://raw.githubusercontent.com/MendozaVolcanic/VRP-chile/main/data/sombra_34/";
 const ROTULO_PRELIMINAR = "Preliminar · paridad no medida";   // el de index.html (S191); la prueba exige que sea igual
-const TXT_PRELIMINAR = "Volcán fuera del NRT de 2 h: lo procesa una vez al día la sombra de los " + PRELIMINARES.length +
+const TXT_PRELIMINAR = "Volcán fuera del NRT horario: lo procesa una vez al día la sombra de los " + PRELIMINARES.length +
   " preliminares con la misma vía «código MIROVA» que los " + TIER_A.length + ". MIROVA no publica este volcán, así que " +
   "su paridad no está medida, y su calor todavía no tiene revisión experta (puede ser fumarola, lago tibio o campo " +
   "geotermal). Cumbre: 5 km desde las coordenadas del volcán.";
@@ -290,8 +290,8 @@ function soloLosOnce() { return new URLSearchParams(window.location.search).get(
 function volcanesVisibles() { return soloLosOnce() ? TIER_A.slice() : TIER_A.concat(PRELIMINARES); }
 // Cabecera con las cuentas de la lista (no escritas a mano).
 function textoCabeceraMosaico(solo) {
-  return solo ? "Mosaico panorámico · " + TIER_A.length + " volcanes con MIROVA (NRT cada 2 h) · norte → sur"
-    : "Mosaico panorámico · " + VOLCANOES.length + " volcanes activos: " + TIER_A.length + " con MIROVA (NRT cada 2 h) y " +
+  return solo ? "Mosaico panorámico · " + TIER_A.length + " volcanes con MIROVA (NRT cada hora) · norte → sur"
+    : "Mosaico panorámico · " + VOLCANOES.length + " volcanes activos: " + TIER_A.length + " con MIROVA (NRT cada hora) y " +
       PRELIMINARES.length + " preliminares (una vez al día) · norte → sur";
 }
 
@@ -545,7 +545,7 @@ function isSummitDetection(r) {
 // NIVEL DE ALERTA en el 19 % de las ventanas de 48 h (PCC el 50 %), y como la
 // tarjeta de mosaico ENLAZA a index, se hacía clic en "Bajo" y se aterrizaba en
 // "Muy Bajo". Manda index: la tarjeta refleja el estado ACTUAL del volcán, no un
-// pico que ya pasó.
+// máximo que ya pasó.
 //
 // No se porta isSensorVisible: mosaico no tiene toggle de sensores, así que en
 // index ese filtro es identidad para esta vista (A89 — trazar el efecto, no el
@@ -566,7 +566,7 @@ function latestVRP(records, innerKm, diurnas = false) {
     // Desempate ante igual timestamp (dos sensores en la misma pasada): la
     // lectura más fuerte de ESE instante. No es el máximo del período.
     if (!best || t > best.t || (t === best.t && v > best.max)) {
-      best = { max: v, ts: r.datetime_utc, t, sensor: r.sensor, rec: r };   // S193: el record, para la marca «pico sobre agua»
+      best = { max: v, ts: r.datetime_utc, t, sensor: r.sensor, rec: r };   // S193: el record, para la marca «píxel más caliente sobre agua»
     }
   }
   // S180: también el sensor de esa detección, para que la tarjeta diga de qué instrumento es el número (como index).
@@ -935,7 +935,7 @@ function colorPuntoDistancia(d) {
 }
 
 // S222: globo del punto de una pasada: su hora UTC y sensor, el texto de siempre del minigráfico con la saturación de esa
-// pasada (también las dos cifras del valor del archivo, #1321) y la distancia que fija el color.
+// pasada (S223: el rótulo del tope de escala y el mínimo con el valor del archivo) y la distancia que fija el color.
 function etiquetaPasadaSparkline(p) {
   if (!p) return "";
   const r = p.rec || {};
@@ -947,8 +947,8 @@ function etiquetaPasadaSparkline(p) {
 }
 
 // S220 (auditoría S219, F3-301): tooltip del sol del minigráfico. Si la pasada de día que fija el sol tiene la MIR
-// saturada al techo (m), lo dice con el texto de las otras vistas (CraterNoMedido.textoCrater: potencia estimada con el
-// techo del sensor, puede ser mayor o menor); si la saturada fue otra pasada de día del mismo día (otra: {v, m}), lo dice
+// saturada al techo (m), lo dice con el texto de las otras vistas (CraterNoMedido.textoCrater: S223, el rótulo del tope
+// de escala); si la saturada fue otra pasada de día del mismo día (otra: {v, m}), lo dice
 // con su cifra, para que la raya hueca de arriba tenga explicación. Sin saturación, el texto de siempre.
 function etiquetaSolSparkline(v, m, otra) {
   const S = typeof CraterNoMedido !== "undefined" ? CraterNoMedido.SIMBOLO + " " : "";
@@ -992,23 +992,15 @@ function etiquetaSensorMosaico(s) {
 // que siguen siendo de la noche. Si esa pasada tiene la MIR saturada al techo, el aviso de las otras vistas: Chillán
 // 2026-12-03 19:42 publica 116,736 MW con el techo del sensor. Sólo la saturación al techo (CraterNoMedido.saturadaAlTecho):
 // el cráter no medido tiene su propio aviso. S221: si el record trae la cifra con el valor del archivo (#1315) y difiere
-// de la publicada, el aviso dice las dos (43,663 MW en esa pasada; CraterNoMedido.cifraArchivo). Sin repetir (verificador de #1301): recCifra es la pasada de la línea «☀ de día» de 48 h y recAviso la del
+// de la publicada (43,663 MW en esa pasada; CraterNoMedido.cifraArchivo), S223 la pone en el globo como el mínimo seguro. Sin repetir (verificador de #1301): recCifra es la pasada de la línea «☀ de día» de 48 h y recAviso la del
 // aviso ⊘ de la tarjeta; si el máximo es la misma pasada, no se repite su cifra ni su aviso. {texto, title} o null.
 // Sólo display.
 function textoMaxDiaMosaico(maxDia, recCifra, recAviso) {
-  if (!maxDia || !maxDia.rec) return null;
-  const r = maxDia.rec, dt = String(r.datetime_utc).slice(0, 16);
-  const mc = typeof CraterNoMedido !== "undefined" ? CraterNoMedido.craterNoMedido(r) : null;
-  const st = mc && r !== recAviso ? CraterNoMedido.saturadaAlTecho(mc) : null;
-  if (r === recCifra && !st) return null;
-  const aviso = st ? " · " + CraterNoMedido.SIMBOLO + " " + CraterNoMedido.textoCrater(st) : "";
-  return {
-    texto: DiurnoTablero.SIMBOLO + " máx. de día del período: " + (r === recCifra ? "la pasada de día de arriba"
-      : fmtVRP(maxDia.v) + " MW · " + fmtLocalCL(dt) + ", " + (etiquetaSensorMosaico(r.sensor) || "sensor sin dato")) + aviso,
-    title: "Máximo de las pasadas de día del período: " + dt + " UTC, " + (nombreSensor(r.sensor) || "sensor sin dato") + ". " +
-      "De día la lectura puede incluir reflejo solar, así que no fija el valor ni el nivel de la tarjeta." +
-      (st ? " " + CraterNoMedido.tituloCrater(st) : ""),
-  };
+  // S222: el cuerpo pasó a DiurnoTablero.lineaMaximoDiurno (frontend/diurno.js) para que la tarjeta de index use la misma
+  // lógica sin copiarla; aquí quedan sólo los formatos del mosaico. El texto no cambia (tests/test_tablero_max_dia_saturada_s220.py).
+  if (typeof DiurnoTablero === "undefined" || !DiurnoTablero.lineaMaximoDiurno) return null;
+  return DiurnoTablero.lineaMaximoDiurno(maxDia, { recCifra, recAviso, cnm: typeof CraterNoMedido !== "undefined" ? CraterNoMedido : null,
+    mw: fmtVRP, hora: fmtLocalCL, sensorCorto: etiquetaSensorMosaico, sensorLargo: nombreSensor });
 }
 
 // F5-102: texto del tooltip de un día del minigráfico. Separa «se miró y no había calor» de «no hubo pasada medida».
@@ -1016,16 +1008,17 @@ function textoMaxDiaMosaico(maxDia, recCifra, recAviso) {
 // del sensor o un mínimo, R15FAC-102) el texto lo dice; un día cuya única pasada no midió el cráter no es «sin pasadas medidas» ni «sin detecciones».
 // R3F3-V101: con `sinFondo` (una pasada con calor del día suma alertados sin fondo estimado) el texto avisa que la potencia
 // puede estar sobreestimada.
-// S221: `archivo` ({v, c}) es la pasada nocturna saturada al techo con la cifra del valor del archivo: con ella el globo
-// dice las dos cifras (CraterNoMedido.textoCifraArchivo) en vez de la consecuencia sola, o además de ella si otra pasada
-// del día saturó sin el techo.
+// S221: `archivo` ({v, c}) es la pasada nocturna saturada al techo con la cifra del valor del archivo. S223 (parte 7,
+// opción 3 aprobada por Nicolás el 2026-12-13): con el tope de escala, el rótulo de las otras vistas
+// (CraterNoMedido.consecuenciaSat, que ya dice «sensor saturado») y, con la cifra del archivo, el mínimo seguro
+// (CraterNoMedido.textoMinimo); sólo sin el tope, «MIR saturada en el cráter: la potencia puede ser mayor».
 function etiquetaDiaSparkline(v, observado, noMedido, sat, sinFondo, archivo) {
   const S = typeof CraterNoMedido !== "undefined" ? CraterNoMedido.SIMBOLO + " " : "";
   const minimo = sat === true || (sat && sat.minimo === true);
-  const cons = !sat || !S ? "" : archivo && archivo.c
-    ? (minimo ? CraterNoMedido.consecuenciaSat(sat.techo === true, true) + "; " : "") + CraterNoMedido.textoCifraArchivo(archivo.c)
-    : CraterNoMedido.consecuenciaSat(sat.techo === true, minimo);
-  if (v > 0) return "VRP: " + fmtVRP(v) + " MW" + (sat && S ? " · " + S + "MIR saturada en el cráter: " + cons : "") +
+  const tope = !!(sat && sat.techo === true);
+  const cons = !sat || !S ? "" : (tope ? "" : "MIR saturada en el cráter: ") + CraterNoMedido.consecuenciaSat(tope, minimo) +
+    (tope && archivo && archivo.c ? "; " + CraterNoMedido.textoMinimo(archivo.c) : "");
+  if (v > 0) return "VRP: " + fmtVRP(v) + " MW" + (sat && S ? " · " + S + cons : "") +
                     (sinFondo ? " · " + S + "fondo no estimado en una pasada: la potencia puede estar sobreestimada" : "") +
                     (noMedido ? " · " + S + "una pasada no midió el cráter" : "");
   if (observado) return "pasadas medidas, sin detecciones" + (noMedido ? " · " + S + "otra pasada no midió el cráter" : "");
@@ -1227,6 +1220,11 @@ function renderMosaico() {
       });
       card.appendChild(ag);
     }
+    // S222: aviso FIJO de calor de lago (frontend/agua.js, AguaTablero.avisoFijo; igual que la tarjeta de index.html):
+    // Laguna del Maule y Carrán-Los Venados, donde lo publicado es una fuente fija sobre agua (estudio de #1333). La
+    // marca de arriba es de la pasada; ésta, del volcán, también sin detección. Sólo display.
+    const fijaAgua = typeof AguaTablero !== "undefined" && AguaTablero.avisoFijo ? AguaTablero.avisoFijo(v.name) : null;
+    if (fijaAgua) card.appendChild(el("div", { className: "mc-sobre-agua mc-agua-fija", textContent: fijaAgua.texto, title: fijaAgua.title }));
 
     // S193: detección DIURNA de las últimas 48 h, aparte y con ☀ (espejo de la tarjeta de index.html): el valor y el
     // nivel de arriba siguen siendo de la noche, porque de día la lectura puede ser reflejo solar.
@@ -1312,6 +1310,10 @@ function renderMosaico() {
       monRow.appendChild(pd);
     }
     card.appendChild(monRow);
+    // S222: nubosidad del modelo (frontend/nubes.js; igual que la tarjeta de index.html) en la hora de la última pasada
+    // nocturna (ultNoche) y ahora: con cielo cubierto «sin anomalía» no descarta calor. Misma lista de volcanes que index
+    // para compartir la caché; sin respuesta de la API la línea queda vacía y no se ve. Sólo display.
+    if (typeof NubesTablero !== "undefined" && records.length) { const nb = el("div", { className: "mc-nubes" }); card.appendChild(nb); NubesTablero.pintar(nb, v.name, ultNoche, VOLCANOES, fmtLocalCL); }
 
     (esPreliminar(v) && grid34 ? grid34 : grid).appendChild(card);
   }
@@ -1445,7 +1447,7 @@ function pintarTextosVolcanes() {
   const solo = soloLosOnce();
   const hs = document.getElementById("header-sub"); if (hs) hs.textContent = textoCabeceraMosaico(solo);
   const pie = document.getElementById("pie-volcanes");
-  if (pie) pie.textContent = TIER_A.length + " volcanes con MIROVA en el NRT de 2 h" + (solo ? "" : " y " + PRELIMINARES.length + " preliminares diarios");
+  if (pie) pie.textContent = TIER_A.length + " volcanes con MIROVA en el NRT horario" + (solo ? "" : " y " + PRELIMINARES.length + " preliminares diarios");
   const sel = document.getElementById("volcanes-sel");
   if (sel && sel.options && sel.options.length >= 2) {
     sel.options[0].textContent = "Los " + VOLCANOES.length + " activos";
