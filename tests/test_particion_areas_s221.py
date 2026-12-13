@@ -294,7 +294,9 @@ def test_borde_de_vegetacion_y_de_agua_a_media_celda(cual):
 
 
 def test_lastarria_y_chillan_crateres_del_laboratorio_aprobados():
-    """Radios aprobados por Nicolás el 2026-12-13: Lastarria cráter 1,6 km y campo fumarólico 1 de 0,5 km; Chillán
+    """Radios aprobados por Nicolás el 2026-12-13: Lastarria cráter 1,6 km y campo fumarólico 1 de 0,9 km (primero 0,5 km;
+    agrandarlo aprobado por Nicolás el 2026-12-13, 0,9 km por medición: es el quiebre de los alertados fuera del cráter y
+    del campo a <2 km de su centro, 76 con 0,5 km, 26 con 0,7, 9 con 0,9, 8 con 1,0 y 5 con 1,2; ver config/areas_laboratorio.yaml); Chillán
     cráter 4,0 km con Termas de Chillán y Aguas Calientes enteros fuera de él. Sólo del laboratorio: inner_radius_km de
     volcanoes.yaml (y con él distance_class y todo lo publicado) no cambia."""
     assert CONF["volcanes"]["Lastarria"]["radio_crater_km"] == 1.6
@@ -302,7 +304,7 @@ def test_lastarria_y_chillan_crateres_del_laboratorio_aprobados():
     assert (VY["Lastarria"]["inner_radius_km"], VY["NevadosDeChillan"]["inner_radius_km"],
             VY["PuyehueCordonCaulle"]["inner_radius_km"]) == (3, 5, 20)
     c1 = _campo(CONF, "Lastarria", "Campo fumarólico 1 (flanco NW)")
-    assert c1["radio_km"] == 0.5
+    assert c1["radio_km"] == 0.9
     ch = _areas("NevadosDeChillan")
     for n in ("Termas de Chillán (grupo OM)", "Aguas Calientes (grupo AC)"):
         f = _campo(CONF, "NevadosDeChillan", n)
@@ -310,12 +312,15 @@ def test_lastarria_y_chillan_crateres_del_laboratorio_aprobados():
 
 
 def test_donde_el_campo_1_toca_el_crater_de_lastarria_manda_el_crater():
-    """1,6 + 0,5 km contra 2,07 km entre centros: se tocan unos 0,03 km. En esa franja gana el cráter (precedencia)."""
+    """1,6 + 0,9 km contra 2,07 km entre centros: se superponen unos 0,43 km. En esa franja gana el cráter (precedencia);
+    el centro del campo queda fuera del cráter y sigue siendo geotermia."""
     a = _areas("Lastarria")
     f = _campo(CONF, "Lastarria", "Campo fumarólico 1 (flanco NW)")
     x, y = a.a_km(f["lat"], f["lon"])
     d = math.hypot(x, y)
-    assert d < a.crater_km + f["radio_km"]                       # se tocan
+    assert d < a.crater_km + f["radio_km"]                       # se superponen
+    assert abs((a.crater_km + f["radio_km"] - d) - 0.43) < 0.02    # unos 0,43 km
+    assert d > a.crater_km                                       # el centro del campo, fuera del cráter
     t = (a.crater_km - 0.01) / d                                 # punto sobre la recta, dentro del cráter y del campo
     la, lo = a.lat0 + y * t / P.KM_LAT, a.lon0 + x * t / a.kx
     assert a.campo_de(la, lo) is not None

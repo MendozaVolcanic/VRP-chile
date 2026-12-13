@@ -14,8 +14,8 @@
 #   2. geotermia: el centro del píxel cae dentro del círculo de un campo de la lista geotermia del volcán (centro en
 #      WGS84, radio en km, cada uno con su fuente). Va antes que agua y vegetación porque es una fuente de calor
 #      conocida y fija: un alertado ahí se explica primero por el campo. Va después del cráter porque el calor del
-#      cráter es el del volcán; los círculos se dibujan para no traslaparse con él, salvo Lastarria, donde se tocan
-#      unos 0,03 km y ahí manda el cráter.
+#      cráter es el del volcán; los círculos se dibujan para no traslaparse con él, salvo Lastarria, donde se superponen
+#      unos 0,43 km y ahí manda el cráter.
 #   3. agua: el centro del píxel cae dentro de un polígono de frontend/agua/<Volcan>.geojson (JRC Global Surface Water
 #      v1.4, ocurrencia >= 50 %, la capa que dibuja el mapa desde #1079).
 #   4. vegetacion: el centro del píxel cae dentro de un polígono de frontend/experimental/vegetacion/<Volcan>.geojson
@@ -49,7 +49,13 @@
 # relevada por la fuente) y cráteres del laboratorio más chicos que el radio interno de MIROVA donde un campo quedaba
 # dentro: Lastarria 1,6 km y Nevados de Chillán 4,0 km (además de Cordón Caulle 2,2 km, D-D). radio_crater_km es SÓLO
 # del laboratorio: no cambia inner_radius_km de volcanoes.yaml, distance_class ni nada de lo publicado. En Lastarria el
-# cráter (1,6 km) y el campo fumarólico 1 (0,5 km) se tocan unos 0,03 km (2,07 km entre centros): ahí manda el cráter.
+# cráter (1,6 km) y el campo fumarólico 1 (0,9 km) se superponen unos 0,43 km (2,07 km entre centros): ahí manda el
+# cráter. El campo 1 nació con 0,5 km (la media extensión del suelo alterado visible) y se agrandó a 0,9 km, aprobado
+# por Nicolás el 2026-12-13: con 0,5 km quedaban 76 alertados nocturnos fuera del cráter y del campo a menos de 2 km del
+# centro del campo, con 0,7 km 26, con 0,9 km 9, con 1,0 km 8 y con 1,2 km 5 (quiebre en 0,9; medido con
+# experiments/_s222_lastarria_campo/radio_campo.py, salida en radio_campo_salida.txt). 0,9 km es del orden de la media extensión visible
+# (~0,35 km) más la media diagonal de un píxel VIIRS 750 (~0,53 km): un píxel cuyo centro cae a esa distancia todavía
+# puede ver el campo.
 version: 2
 precedencia: [crater, geotermia, agua, vegetacion, flanco, resto]
 radio_flanco_km_defecto: 10.0
@@ -69,7 +75,7 @@ volcanes:
     agua: frontend/agua/Lastarria.geojson
     vegetacion: frontend/experimental/vegetacion/Lastarria.geojson
     geotermia:
-      - {nombre: Campo fumarólico 1 (flanco NW), lat: -25.15477, lon: -68.52147, radio_km: 0.5,
+      - {nombre: Campo fumarólico 1 (flanco NW), lat: -25.15477, lon: -68.52147, radio_km: 0.9,
          fuente: "Inostroza, M. et al. (2023), Front. Earth Sci., doi 10.3389/feart.2023.1197363, p. 3, 4 (Fig. 2A) y 6; azufre fundido 124 a 158 °C"}
   Tupungatito:
     radio_flanco_km: 10.0
