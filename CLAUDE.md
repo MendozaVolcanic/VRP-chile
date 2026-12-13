@@ -92,8 +92,9 @@ PDFs en `documentacion/` (el Vault tiene notas, no PDFs: A35); source of truth
 - Esquema dual «detectar amplio + clasificar visual»: dentro de `inner_radius_km` → `distance_class="summit"`;
   fuera → `"far"`. No se filtran, se clasifican.
 - En la vía la ROI de detección es la caja del `.m` sobre la grilla de MIROVA (`roi_v750` de
-  `pipeline/grillas_mirova.yaml`: `def`, `crater` en Cordón Caulle, `sens` en Tupungatito; VIIRS 375, caja C13 en el
-  cráter; MODIS `def`, 5 × 5 al centro); `inner_radius_km` sólo clasifica.
+  `pipeline/grillas_mirova.yaml`: `def`, `crater` en Cordón Caulle, `sens` en Tupungatito, `circulo` en Copahue, que es
+  `def` más 4 km alrededor del centro de la grilla, desde #1327; VIIRS 375, caja C13 en el cráter; MODIS `def`, 5 × 5 al
+  centro); `inner_radius_km` sólo clasifica.
 - **Posición «radiante»** (Nicolás, 2026-11-15): la del record de la vía es el centroide del cúmulo 8-conexo de la
   alertada de mayor radiancia MIR, aunque haya otra más débil en el cráter; de ahí salen `distance_class` y la
   publicación (el VRP no depende de ella). `Distancia_km` de MIROVA no sirve para elegir. Prueba:
