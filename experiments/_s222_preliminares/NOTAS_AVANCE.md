@@ -1,0 +1,23 @@
+# Avance S222 preliminares (bitacora para retomar si se corta)
+
+- datos/: git archive de origin/main 713b6df89 (data/historia_34, data/sombra_34, volcanoes.yaml, grillas, frontend/agua, index.html, vecinos.yaml S172, juicio.json y alertas_diurnas.json de S220).
+- Predicado de publicacion de preliminares (frontend/index.html mirovaEqVrp + RADIO_CUMBRE_SOMBRA_KM=5): pc.vrp_mw>0 y centroid_dist_km<=5.
+- Los 42 corren solo de noche (S220 dia42 cerrado: dia apagado); el dia se juzga con experiments/_s220_dia42_v2 (juicio.json).
+- Antecedentes: experiments/_s172_sombra34 (vecinos en la grilla: 13), _s190_escenarios_fp, _s193_lagos (Laguna del Maule: punto dentro del lago), _s220_dia42_v2.
+- [hecho] s01_extraer.py -> salidas/pasadas.csv, pixeles.csv. 624 publicadas nocturnas en 33 preliminares; 9 sin ninguna; 0 diurnas con deteccion en data/.
+- [hecho] s02_metricas.py -> salidas/det_publicadas.csv, resumen_volcan.csv, s02_salida.txt.
+- Hallazgos s02: fuentes fijas fuertes en Irruputuncu (104 noches a 1 km) y Guallatiri (63); Carran (21 de 50 sobre agua) y LdMaule (36 de 39 sobre agua). Replica independiente baja en todos los preliminares; control Villarrica (lago de lava real) tambien 0/95 (nubes en el sur): la falta de replica no prueba artefacto en el sur. Lastarria (real, norte seco) 671/840.
+- Leccion S221 busqueda ciega: un contraste de superficie da exceso persistente igual que un campo debil -> recurrencia sola no prueba calor.
+- Siguiente: s03_fuentes.py (fuentes fijas + nulo Monte Carlo + estacionalidad), luego contraste externo (GVP/SERNAGEOMIN), luego informe y verificador.
+- [hecho] s03_fuentes.py -> salidas/fuentes.csv, s03_salida.txt. Nulo Monte Carlo: Irruputuncu (104 noches), Guallatiri (63), Callaqui (8), Carran (29, agua) superan ambos nulos (p<0,001). Ollague, Mocho, Huequi, Mentolat, Yate, Tolhuaca, Hudson, LdMaule solo superan el nulo de disco (laxo).
+- Evidencia externa local: documentacion/AVTOD_Reath_2019_SupplementaryS1.md (ASTER 2000-2017, columna Apparent VTF): Y en Guallatiri, Irruputuncu, Ollague, Parinacota, San Pedro-San Pablo, Callaqui, Hudson, Calbuco, Cerro Azul, Descabezado Grande, Lonquimay, San Jose; N en LdMaule, Tinguiririca, Carran, Mocho, Osorno, Antuco, Lanin, Sollipulli, Tolhuaca, Quetrupillan, Taapaca, Huequi, Michinmahuida, Melimoyu, Mentolat, Maca, Corcovado, Yanteles, Yate, Antillanca, NdLongavi.
+- Siguiente: busqueda en linea acotada (GVP/SERNAGEOMIN 2025-2026), s04 (zenith/replica por fuente + ensamblar clasificacion), informe.
+- [hecho] s03 ahora escribe salidas/nulo.csv (salida identica al correrlo de nuevo, semilla fija). Web: Irruputuncu cumbre 20 43 55S 68 33 08W, crater S/SW activo 200 m (Wikipedia, cita GVP); Guallatiri cumbre 18 25 25S 69 05 23W, campos W (50 m bajo cumbre) y SSW (Wikipedia). GVP da 403 a WebFetch. Siguiente: s04_clasificar.py
+- [hecho] s04_clasificar.py -> salidas/det_publicadas_clasificadas.csv, clasificacion_volcan.csv, s04_salida.txt. Totales: a=173 (27,7 %; Irruputuncu 104, Guallatiri 69), d-fija=39, c-agua=57 (Carran 21, LdMaule 36), d-aislada=355 (56,9 %). Cenit: Irruputuncu y Guallatiri caen fuerte con el cenit como Villarrica (foco chico en crater); Carran plano (lago). Dia S220: 4 cercanas (3 FALSA, 1 SIN DATO).
+- Siguiente: s05 descriptivo de las d-aisladas (hora, mes, cenit contra disponibilidad), luego INFORME.md y verificador Sonnet.
+- [hecho] s05_aisladas.py -> salidas/s05_salida.txt. d-aislada: tasa plana con el cenit (1,2 a 1,9 por mil) contra "a" que cae de 3,08 a 0 por mil; plana por mes; 85 % V375; 31 % borde de barrido; replica independiente 2,3 %. Las >=1 MW son pasadas de borde con 3 a 11 pixeles sin replica.
+- ATBD VIIRS SDR Rev C (documentacion/), Tabla 21: agregacion a lo largo del barrido (borde 1 muestra por pixel).
+- Siguiente: escribir INFORME.md, luego verificador Sonnet en verificador/.
+- [hecho] verificador Sonnet termino (verificador/VEREDICTO.md). s04 v2: nulo por fuente (p99_caja) y fuente con agua mediana >=0,5 -> c-agua. Reejecutados s04, s05, s06 (s04 v1 guardada en salidas/s04_salida_v1.txt). Falta INFORME.md.
+- [hecho] INFORME.md escrito; s06 ampliado con cifras agregadas. Falta: VEREDICTO con nota de correcciones, revision final.
+- [hecho] VEREDICTO con anexo de correcciones. Tarea completa salvo respuesta final.
