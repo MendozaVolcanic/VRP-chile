@@ -22,7 +22,8 @@ QUÉ FIJA, ejecutando con node el módulo frontend/aviso_nuevo.js y funciones ex
 (2) cuándo suena; estados del sonido y que sonar() no finge.
 (3) la tarjeta no toma la clase del nivel y el CSS de frescura no pinta; textos del pie y de la cabecera.
 (4) buildSparklineData arma una pasada por punto con la distancia del tablero; renderSparkline ya no es de barras y
-    colorea cada punto por distancia; el globo de la pasada dice las dos cifras de la saturación (#1321).
+    colorea cada punto por distancia; el globo de la pasada dice la saturación (#1321; S223: el rótulo del tope de
+    escala y el mínimo con el valor del archivo).
 (5) cableado: la carga fija la línea base y el refresco es el que puede sonar.
 """
 import json
@@ -298,8 +299,9 @@ process.stdout.write(JSON.stringify({tipo: cfg.type, tipos: ds.map(d => d.type |
     assert "2025-12-10 03:00 UTC" in etq and "VRP: 2.5 MW" in etq and "0.8 km" in etq, etq
 
 
-def test_el_globo_de_la_pasada_dice_las_dos_cifras_de_la_saturacion():
-    """La pasada saturada al techo con la cifra del valor del archivo (#1315, #1321) lo dice en su punto."""
+def test_el_globo_de_la_pasada_dice_la_saturacion_y_el_minimo():
+    """La pasada saturada al techo con la cifra del valor del archivo (#1315, #1321) lo dice en su punto. S223 (parte 7 de
+    #1337): con el rótulo del tope de escala y la cifra del archivo como el mínimo seguro."""
     src = _src()
     d0 = {"motivo_vacio": None, "roi": "c13_crater", "crater_sin_posicion": False, "px_mir_invalido_crater": 0,
           "px_saturados_crater": 1, "px_bowtie_crater": 0, "px_mir_hueco_crater": 0, "px_tir_hueco_crater": 0,
@@ -312,7 +314,7 @@ def test_el_globo_de_la_pasada_dice_las_dos_cifras_de_la_saturacion():
 Date.now = () => Date.parse(DATOS.t1);
 const s = buildSparklineData(DATOS.recs, 5);
 process.stdout.write(JSON.stringify(etiquetaPasadaSparkline(s.pasadas[0])));""", dict(PER, recs=[rec]))
-    assert "con el valor del archivo, 20.00 MW" in o and "38.26 MW con el techo del sensor" in o, o
+    assert "sensor saturado: cifra con el tope de escala, como MIROVA" in o and "al menos 20.00 MW" in o, o
 
 
 # ── (5) cableado ───────────────────────────────────────────────────────────────────────────────────────────────────

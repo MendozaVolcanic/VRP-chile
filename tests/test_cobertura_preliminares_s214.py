@@ -259,7 +259,7 @@ def test_comentario_de_cobertura_js_al_dia():
 
 
 def test_tooltip_de_los_preliminares_no_promete_el_nrt():
-    """El title del aviso dice cómo se recupera lo no medido: para los 11, el NRT cada 2 h y el barrido; para los
+    """El title del aviso dice cómo se recupera lo no medido: para los 11, el NRT cada hora y el barrido; para los
     preliminares, la sombra una vez al día durante 8 días y, desde #1215 (S214, decisión 8 del acta S213), el barrido
     de los domingos, de 9 a 30 días atrás (job `sombra` de barrido-huecos.yml). S216 (R12FZ-107, ronda 12 de Codex): el texto
     decía «no tienen barrido de huecos», un plazo de recuperación falso para el operador."""
@@ -272,7 +272,7 @@ def test_tooltip_de_los_preliminares_no_promete_el_nrt():
     r = subprocess.run(["node", "-e", js], capture_output=True, text=True, encoding="utf-8", timeout=60)
     assert r.returncode == 0, r.stderr
     t = json.loads(r.stdout)
-    assert "El NRT vuelve a intentar cada 2 h" in t["nrt"] and "barrido de los domingos" in t["nrt"]
+    assert "El NRT vuelve a intentar cada hora" in t["nrt"] and "barrido de los domingos" in t["nrt"]
     assert "una vez al día durante 8 días" in t["sombra"], t["sombra"]
     # Verificador limpio de #1247: «del día 9 al 30» se lee como días del mes; la ventana es relativa a hoy.
     assert "barrido de los domingos, de 9 a 30 días atrás" in t["sombra"], t["sombra"]

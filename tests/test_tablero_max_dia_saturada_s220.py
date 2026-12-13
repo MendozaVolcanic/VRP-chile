@@ -49,7 +49,10 @@ FRONT = RAIZ / "frontend"
 
 pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="las vistas se prueban con node")
 
-TECHO = "potencia estimada con el techo del sensor (el máximo de su escala), puede ser mayor o menor"
+# S223 (parte 7 de #1337, aprobada por Nicolás el 2026-12-13): el aviso visible de la saturada al tope es el rótulo solo;
+# el número de píxeles y la cifra del archivo van al globo (tests/test_tablero_saturada_tope_s223.py).
+TECHO = ("sensor saturado: cifra con el tope de escala, como MIROVA; no es una medición y puede quedar sobre o bajo el "
+         "calor real")
 
 
 def _volcan(nombre):
@@ -160,22 +163,21 @@ process.stdout.write(JSON.stringify({
     # raya hueca también el 11-26 (la saturada no es la máxima) y el 12-09 (cuya única pasada saturada es de día,
     # F3-301); no el 12-05 (saturada en 0 para la vista), ni el 11-20 (fuera del período), ni el 12-10 limpio
     assert o["marcas"] == [["2026-11-26", False, True], ["2026-12-03", False, True], ["2026-12-09", False, True]]
-    assert o["sol"][0] == "☀ de día: 117 MW (pasada diurna: puede incluir reflejo solar) · ⊘ MIR saturada en 2 píxeles " \
-                          "del cráter: " + TECHO
+    assert o["sol"][0] == "☀ de día: 117 MW (pasada diurna: puede incluir reflejo solar) · ⊘ " + TECHO
     assert o["sol"][1].startswith("☀ de día: 32.3 MW") and o["sol"][1].endswith(TECHO)
     assert o["sol"][2] == "☀ de día: 5.0 MW (pasada diurna: puede incluir reflejo solar)"   # control sin aviso
     assert o["sol"][3] == "☀ de día: 39.6 MW (pasada diurna: puede incluir reflejo solar) · ⊘ otra pasada de día " \
-                          "(21.5 MW): MIR saturada en 1 píxel del cráter: " + TECHO
+                          "(21.5 MW): " + TECHO
     # la barra nocturna habla de su pasada: el 12-03 saturó también de noche (1 píxel); la noche del 12-09 no saturó,
     # aunque la pasada de día de ese día sí (control: la saturación de día no se le atribuye a la barra nocturna)
-    assert o["noche"][0] == "VRP: 38.3 MW · ⊘ MIR saturada en el cráter: " + TECHO
+    assert o["noche"][0] == "VRP: 38.3 MW · ⊘ " + TECHO
     assert o["noche"][1] == "VRP: 12.3 MW"
     # el máximo de día del período es 116,736: no el de 900 (fuera del período) ni el de 500 (0 para la vista)
     t = o["tarjeta"]
     assert t["texto"].startswith("☀ máx. de día del período: 117 MW · ")
     assert "VIIRS 375" in t["texto"] and "(Chile)" in t["texto"]
-    assert t["texto"].endswith(" · ⊘ MIR saturada en 2 píxeles del cráter: " + TECHO)
-    assert "2026-12-03 19:42 UTC" in t["title"] and "VIIRS NOAA-21 375 m" in t["title"] and "techo del sensor" in t["title"]
+    assert t["texto"].endswith(" · ⊘ " + TECHO)
+    assert "2026-12-03 19:42 UTC" in t["title"] and "VIIRS NOAA-21 375 m" in t["title"] and "tope de la escala" in t["title"]
     c = o["control"]
     assert c["texto"].startswith("☀ máx. de día del período: 39.6 MW · ") and "saturada" not in c["texto"]
     assert "saturad" not in c["title"]
@@ -194,8 +196,7 @@ process.stdout.write(JSON.stringify({
   hueco: [h.maxDia.v, textoMaxDiaMosaico(h.maxDia)]}));""",
               dict(PERIODO, recs=[DIA_1203, DIA_1210], hueco=[HUECO, DIA_1210]), previo=_previo_mosaico())
     assert o["ambas"] is None
-    assert o["cifra"]["texto"] == "☀ máx. de día del período: la pasada de día de arriba · ⊘ MIR saturada en 2 " \
-                                  "píxeles del cráter: " + TECHO
+    assert o["cifra"]["texto"] == "☀ máx. de día del período: la pasada de día de arriba · ⊘ " + TECHO
     assert o["aviso"]["texto"].startswith("☀ máx. de día del período: 117 MW · ") and "saturada" not in o["aviso"]["texto"]
     assert "saturad" not in o["aviso"]["title"]
     # la máxima de día con el cráter sin medir (sin saturación) lleva su número y ningún aviso nuevo
@@ -229,7 +230,7 @@ process.stdout.write(JSON.stringify({
                                                                                  "marcasCnmDiario", "textoMaxDiaDiario"))
               + "\nfunction enPeriodo() { return true; }\n")
     assert o["sol"][0] == "☀ de día: 50.0 MW (pasada diurna: puede incluir reflejo solar) · ⊘ otra pasada de día " \
-                          "(30.0 MW): MIR saturada en 1 píxel del cráter: " + TECHO
+                          "(30.0 MW): " + TECHO
     assert o["sol"][1] == "☀ de día: 70.0 MW (pasada diurna: puede incluir reflejo solar)"
     assert o["marcas"] == ["2026-12-07"] and o["marcasDiario"] == ["2026-12-07"]
     assert o["tarjeta"].startswith("☀ máx. de día del período: 70.0 MW · ") and "⊘" not in o["tarjeta"]
@@ -269,7 +270,7 @@ process.stdout.write(JSON.stringify({
     assert o["marcas"] == [{"x": "2026-11-26", "noMedido": False, "sat": True},
                            {"x": "2026-12-03", "noMedido": False, "sat": True},
                            {"x": "2026-12-09", "noMedido": False, "sat": True}]
-    assert o["max"]["texto"] == "☀ máx. de día: 116.74 MW · ⊘ MIR saturada en 2 píxeles del cráter: " + TECHO
+    assert o["max"]["texto"] == "☀ máx. de día: 116.74 MW · ⊘ " + TECHO
     assert "2026-12-03 19:42 UTC" in o["max"]["title"] and "VIIRS NOAA-21 375 m" in o["max"]["title"]
     assert o["ctrl"]["texto"] == "☀ máx. de día: 39.57 MW" and "saturad" not in o["ctrl"]["title"]
     # la máxima de día con el cráter sin medir (sin saturación): su número, sin aviso nuevo

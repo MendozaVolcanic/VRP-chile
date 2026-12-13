@@ -1,0 +1,156 @@
+Prueba roja sobre origin/main c4e386a37 (sin los cambios de S222 tarjetas: dia, agua, nubes)
+FFFFFFFFFF                                                               [100%]
+================================== FAILURES ===================================
+E   AssertionError: assert 'undefined' == 'function'
+      
+      - function
+      + undefined
+tests\test_tarjetas_dia_agua_nubes_s222.py:104: AssertionError: assert 'undefined' == 'function'
+E   AssertionError: no encontré la función lineaMaxDiaTarjeta
+tests\test_tarjetas_dia_agua_nubes_s222.py:49: AssertionError: no encontré la función lineaMaxDiaTarjeta
+E   assert 'DiurnoTablero.lineaMaximoDiurno(' in 'function textoMaxDiaMosaico(maxDia, recCifra, recAviso) {\n  if (!maxDia || !maxDia.rec) return null;\n  const r = ma... que no fija el valor ni el nivel de la tarjeta." +\n      (st ? " " + CraterNoMedido.tituloCrater(st) : ""),\n  };\n}'
+     +  where 'function textoMaxDiaMosaico(maxDia, recCifra, recAviso) {\n  if (!maxDia || !maxDia.rec) return null;\n  const r = ma... que no fija el valor ni el nivel de la tarjeta." +\n      (st ? " " + CraterNoMedido.tituloCrater(st) : ""),\n  };\n}' = _fuente('<!DOCTYPE html>\n<html lang="es">\
+tests\test_tarjetas_dia_agua_nubes_s222.py:136: assert 'DiurnoTablero.lineaMaximoDiurno(' in 'function textoMaxDiaMosaico(maxDia, recCifra, recAviso) {\n  if (!maxDia || !maxDia.rec) return null;\n  const r = ma... que no fija el valor ni el nivel de la tarjeta." +\n      (st ? " " + CraterNoMedido.
+E   AssertionError: [eval]:7
+      process.stdout.write(JSON.stringify({ lista: Object.keys(A.FUENTE_FIJA_AGUA).sort(),
+                                                          ^
+      
+      TypeError: Cannot convert undefined or null to object
+          at Function.keys (<anonymous>)
+          at [eval]:7:53
+          at runScriptInThisContext (node:internal/vm:209:10)
+          at node:internal/process/execution:449:12
+          at [eval]-wrapper:6:24
+          at runScriptInContext (node:internal/process/execution:447:60)
+          at evalFunction (node:internal/process/execution:87:30)
+          at evalScript (node:internal/process/execution:99:3)
+          at node:internal/main/eval_string:74:3
+      
+      Node.js v22.16.0
+      
+    assert 1 == 0
+     +  where 1 = CompletedProcess(args=['node', '-e', '\'use strict\';\nconst DATOS = JSON.parse(require(\'fs\').readFileSync(0, \'utf8...t evalScript (node:internal/process/execution:99:3)\n    at node:internal/main/eval_string:74:3\n\nNode.js v22.16.0\n').returncode
+tests\test_tarjetas_dia_agua_nubes_s222.py:66: AssertionError: [eval]:7
+E   assert 'AguaTablero.avisoFijo(' in 'function buildCards() {\n  _headerWorst = null; _atraso34 = 0;\n  for (const c of _miniGraficos) { try { c.destroy();...sPreliminar(v)).map(v => ({ volcan: v.name, nombre: v.display, records: (allData[v.name] || {}).records || [] })));\n}'
+     +  where 'function buildCards() {\n  _headerWorst = null; _atraso34 = 0;\n  for (const c of _miniGraficos) { try { c.destroy();...sPreliminar(v)).map(v => ({ volcan: v.name, nombre: v.display, records: (allData[v.name] || {}).records || [] })));\n}' = _fuente('<!DOCTYPE html>\n<html lang="es">\
+     +    where '<!DOCTYPE html>\n<html lang="es">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-wi...: 600px) { .evol-panel .chart-wrapper { height: 220px; } .evol-panel { padding: 8px; } }\n</style>\n</body>\n</html>\n' = read_text(encoding='utf-8')
+     +      where read_text = WindowsPath('frontend/index.html').read_text
+tests\test_tarjetas_dia_agua_nubes_s222.py:169: assert 'AguaTablero.avisoFijo(' in 'function buildCards() {\n  _headerWorst = null; _atraso34 = 0;\n  for (const c of _miniGraficos) { try { c.destroy();...sPreliminar(v)).map(v => ({ volcan: v.name, nombre: v.display, records: (allData[v.name] || {}).
+E   AssertionError: node:internal/modules/cjs/loader:1404
+        throw err;
+        ^
+      
+      Error: Cannot find module 'frontend\nubes.js'
+      Require stack:
+      - [eval]
+          at Function._resolveFilename (node:internal/modules/cjs/loader:1401:15)
+          at defaultResolveImpl (node:internal/modules/cjs/loader:1057:19)
+          at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1062:22)
+          at Function._load (node:internal/modules/cjs/loader:1211:37)
+          at TracingChannel.traceSync (node:diagnostics_channel:322:14)
+          at wrapModuleLoad (node:internal/modules/cjs/loader:235:24)
+          at Module.require (node:internal/modules/cjs/loader:1487:12)
+          at require (node:internal/modules/helpers:135:16)
+          at [eval]:3:11
+          at runScriptInThisContext (node:internal/vm:209:10) {
+        code: 'MODULE_NOT_FOUND',
+        requireStack: [ '[eval]' ]
+      }
+      
+      Node.js v22.16.0
+      
+    assert 1 == 0
+     +  where 1 = CompletedProcess(args=['node', '-e', '\'use strict\';\nconst DATOS = JSON.parse(require(\'fs\').readFileSync(0, \'utf8...FOUND',\n  requireStack: [ '[eval]' ]\n}\n\nNode.js v22.16.0\n").returncode
+tests\test_tarjetas_dia_agua_nubes_s222.py:66: AssertionError: node:internal/modules/cjs/loader:1404
+E   AssertionError: node:internal/modules/cjs/loader:1404
+        throw err;
+        ^
+      
+      Error: Cannot find module 'frontend\nubes.js'
+      Require stack:
+      - [eval]
+          at Function._resolveFilename (node:internal/modules/cjs/loader:1401:15)
+          at defaultResolveImpl (node:internal/modules/cjs/loader:1057:19)
+          at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1062:22)
+          at Function._load (node:internal/modules/cjs/loader:1211:37)
+          at TracingChannel.traceSync (node:diagnostics_channel:322:14)
+          at wrapModuleLoad (node:internal/modules/cjs/loader:235:24)
+          at Module.require (node:internal/modules/cjs/loader:1487:12)
+          at require (node:internal/modules/helpers:135:16)
+          at [eval]:3:11
+          at runScriptInThisContext (node:internal/vm:209:10) {
+        code: 'MODULE_NOT_FOUND',
+        requireStack: [ '[eval]' ]
+      }
+      
+      Node.js v22.16.0
+      
+    assert 1 == 0
+     +  where 1 = CompletedProcess(args=['node', '-e', '\'use strict\';\nconst DATOS = JSON.parse(require(\'fs\').readFileSync(0, \'utf8...FOUND',\n  requireStack: [ '[eval]' ]\n}\n\nNode.js v22.16.0\n").returncode
+tests\test_tarjetas_dia_agua_nubes_s222.py:66: AssertionError: node:internal/modules/cjs/loader:1404
+E   AssertionError: node:internal/modules/cjs/loader:1404
+        throw err;
+        ^
+      
+      Error: Cannot find module 'frontend\nubes.js'
+      Require stack:
+      - [eval]
+          at Function._resolveFilename (node:internal/modules/cjs/loader:1401:15)
+          at defaultResolveImpl (node:internal/modules/cjs/loader:1057:19)
+          at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1062:22)
+          at Function._load (node:internal/modules/cjs/loader:1211:37)
+          at TracingChannel.traceSync (node:diagnostics_channel:322:14)
+          at wrapModuleLoad (node:internal/modules/cjs/loader:235:24)
+          at Module.require (node:internal/modules/cjs/loader:1487:12)
+          at require (node:internal/modules/helpers:135:16)
+          at [eval]:3:11
+          at runScriptInThisContext (node:internal/vm:209:10) {
+        code: 'MODULE_NOT_FOUND',
+        requireStack: [ '[eval]' ]
+      }
+      
+      Node.js v22.16.0
+      
+    assert 1 == 0
+     +  where 1 = CompletedProcess(args=['node', '-e', '\'use strict\';\nconst DATOS = JSON.parse(require(\'fs\').readFileSync(0, \'utf8...FOUND',\n  requireStack: [ '[eval]' ]\n}\n\nNode.js v22.16.0\n").returncode
+tests\test_tarjetas_dia_agua_nubes_s222.py:66: AssertionError: node:internal/modules/cjs/loader:1404
+E   AssertionError: node:internal/modules/cjs/loader:1404
+        throw err;
+        ^
+      
+      Error: Cannot find module 'frontend\nubes.js'
+      Require stack:
+      - [eval]
+          at Function._resolveFilename (node:internal/modules/cjs/loader:1401:15)
+          at defaultResolveImpl (node:internal/modules/cjs/loader:1057:19)
+          at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1062:22)
+          at Function._load (node:internal/modules/cjs/loader:1211:37)
+          at TracingChannel.traceSync (node:diagnostics_channel:322:14)
+          at wrapModuleLoad (node:internal/modules/cjs/loader:235:24)
+          at Module.require (node:internal/modules/cjs/loader:1487:12)
+          at require (node:internal/modules/helpers:135:16)
+          at [eval]:3:11
+          at runScriptInThisContext (node:internal/vm:209:10) {
+        code: 'MODULE_NOT_FOUND',
+        requireStack: [ '[eval]' ]
+      }
+      
+      Node.js v22.16.0
+      
+    assert 1 == 0
+     +  where 1 = CompletedProcess(args=['node', '-e', '\'use strict\';\nconst DATOS = JSON.parse(require(\'fs\').readFileSync(0, \'utf8...FOUND',\n  requireStack: [ '[eval]' ]\n}\n\nNode.js v22.16.0\n").returncode
+tests\test_tarjetas_dia_agua_nubes_s222.py:66: AssertionError: node:internal/modules/cjs/loader:1404
+E   assert '<script src="nubes.js"></script>' in '<!DOCTYPE html>\n<html lang="es">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-wi...: 600px) { .evol-panel .chart-wrapper { height: 220px; } .evol-panel { padding: 8px; } }\n</style>\n</body>\n</html>\n'
+tests\test_tarjetas_dia_agua_nubes_s222.py:290: assert '<script src="nubes.js"></script>' in '<!DOCTYPE html>\n<html lang="es">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-wi...: 600px) { .evol-panel .chart-wrapper { height: 220px; } .evol-panel { padding: 8px; }
+=========================== short test summary info ===========================
+FAILED tests/test_tarjetas_dia_agua_nubes_s222.py::test_modulo_comparte_la_linea_del_maximo_de_dia
+FAILED tests/test_tarjetas_dia_agua_nubes_s222.py::test_index_dice_el_maximo_de_dia_breve_con_las_dos_cifras
+FAILED tests/test_tarjetas_dia_agua_nubes_s222.py::test_mosaico_delega_en_el_modulo_y_index_lo_engancha
+FAILED tests/test_tarjetas_dia_agua_nubes_s222.py::test_aviso_fijo_de_agua_solo_en_los_dos_lagos
+FAILED tests/test_tarjetas_dia_agua_nubes_s222.py::test_las_tres_vistas_usan_el_aviso_fijo
+FAILED tests/test_tarjetas_dia_agua_nubes_s222.py::test_umbrales_de_nubosidad
+FAILED tests/test_tarjetas_dia_agua_nubes_s222.py::test_consulta_y_lectura - ...
+FAILED tests/test_tarjetas_dia_agua_nubes_s222.py::test_cache_y_falla_silenciosa
+FAILED tests/test_tarjetas_dia_agua_nubes_s222.py::test_texto_del_simbolo - A...
+FAILED tests/test_tarjetas_dia_agua_nubes_s222.py::test_index_y_mosaico_cargan_y_pintan_con_atribucion
+10 failed in 0.96s
