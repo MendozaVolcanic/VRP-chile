@@ -2,7 +2,7 @@
 
 POR QUÉ por rango: un par VJ102IMG + VJ103IMG pesa ~232 MB; el recorte de ±12 km cabe en unas decenas de filas. Patrón
 tomado de Goes S36e (s36e_comun.py): CMR para los granos pareados, URL firmada con el token y lectura con fsspec +
-h5py por bloques. Token: SÓLO C:\\Users\\nmend\\.earthdata_token (Bearer), nunca impreso; requests con trust_env=False
+h5py por bloques. Token: SÓLO ~/.earthdata_token (Bearer), nunca impreso; requests con trust_env=False
 para no leer el _netrc con el par vencido (A71); no se siguen redirecciones a URS.
 
 Guarda en recortes/<plat>_<inicio>.npz: lat, lon, sensor_zenith, I04 y I05 en radiancia (factor de escala del
