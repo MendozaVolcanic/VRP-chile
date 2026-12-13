@@ -25,7 +25,7 @@ QUÉ FIJA, con node sobre frontend/aviso_nuevo.js y funciones extraídas de fron
 (2) qué pasada cuenta (el predicado del mosaico) y la revisión: línea base, novedad, archivo sin leer, memoria de respaldo.
 (3) la tarjeta no toma la clase del nivel; recuadro, «visto», clic y aviso de la fila; no hay sonido.
 (4) textos de cada estado.
-(5) rótulo con ajuste de línea; minigráfico de barras coloreado por el nivel de cada barra.
+(5) rótulo con ajuste de línea (desde la parte 5 de S222, en la línea del número en las tarjetas completas); minigráfico de barras coloreado por el nivel de cada barra.
 """
 import json
 import re
@@ -268,8 +268,17 @@ def test_el_rotulo_baja_de_linea_si_no_cabe():
     assert "flex-wrap: wrap" in regla, regla
     assert re.search(r"\.alert-badge\s*\{[^}]*max-width:\s*100%", src)
     css = CSS.read_text(encoding="utf-8")
-    assert ".volcano-card:not(.vc-compacta) .vc-header > div:first-child { flex-basis: 100%; }" in css, \
-        "en las 11 completas el rótulo va siempre bajo el nombre (la fila se lee igual)"
+    # S222 parte 5 (aprobado por Nicolás el 2026-12-13): en las 11 completas el rótulo va en la línea del número, a la
+    # derecha (sin detección, solo en esa línea); en las compactas, al lado del nombre. La línea del valor se parte si
+    # no cabe, así que el rótulo no se corta.
+    fila = re.search(r"\.vc-fila-valor\s*\{([^}]*)\}", css).group(1)
+    assert "flex-wrap: wrap" in fila, fila
+    assert ".vc-fila-valor .alert-badge { margin-left: auto; }" in css
+    assert ".vc-fila-valor .alert-badge:only-child { margin-left: 0; }" in css
+    bc = _fuente(src, "buildCards")
+    assert "if (compacta) hdr.appendChild(badge);" in bc
+    assert "val.append(vrpEl, vrpSub); filaValor.appendChild(val);" in bc and "filaValor.appendChild(badge);" in bc
+    assert "hdr.append(nameDiv, badge)" not in bc
 
 
 def test_minigrafico_de_barras_coloreado_por_su_nivel():

@@ -3014,6 +3014,7 @@ function lineaMaxDiaTarjeta(records, innerKm, recCifra, recAviso) {
   return DiurnoTablero.lineaMaximoDiurno(maxDia, { recCifra, recAviso, breve: true,
     cnm: typeof CraterNoMedido !== "undefined" ? CraterNoMedido : null,
     rotulo: "máx. de día · " + Periodo.rotuloCorto(currentPeriodo), mw: v => v.toFixed(2), hora: fmtLocalCL,
+    fecha: s => fmtLocalCL(s).split(" ")[0],   // el día en Chile («03-dic»); la hora y el sensor, en el globo
     sensorCorto: s => ETIQUETA_SENSOR[sensorGroup(s)] || nombreSensor(s), sensorLargo: nombreSensor });
 }
 
@@ -3234,7 +3235,13 @@ function buildCards() {
     // S131 A2/A3: la tarjeta clasifica la ÚLTIMA pasada; el detalle, el máximo del período.
     badge.title = vrp > 0 ? "Nivel de la ÚLTIMA detección (ventana 48 h). La página del volcán muestra el máximo del período, que puede ser mayor."
                           : "Sin detección en las últimas 48 h. " + (lastTime ? "La última pasada medida va en el pie." : "Sin pasadas en este tablero.");   // S222: «sin detección en 48 h» salió de la tarjeta; queda aquí
-    hdr.append(nameDiv, badge);
+    // S222 parte 5 (aprobado por Nicolás el 2026-12-13): en las tarjetas completas el rótulo de nivel va en la línea del
+    // número, a la derecha («0.16 MW  MUY BAJO»), y sin detección ocupa esa línea; antes tenía una fila propia bajo el
+    // nombre (#1332). POR QUÉ: una fila menos por tarjeta, y número y nivel se leen juntos. En las compactas de los
+    // preliminares sigue al lado del nombre: ahí ya comparten la fila y bajarlo agregaría una sin detección.
+    const compacta = !!(grid34 && esPreliminar(v));
+    hdr.appendChild(nameDiv);
+    if (compacta) hdr.appendChild(badge);
 
     // VRP
     const vrpEl = el("div", "vc-vrp");
@@ -3346,7 +3353,13 @@ function buildCards() {
       fila.append(t, visto);
       card.appendChild(fila);
     }
-    if (vrp > 0) card.append(vrpEl, vrpSub);
+    if (compacta) { if (vrp > 0) card.append(vrpEl, vrpSub); }
+    else {   // S222 parte 5: número, unidad y rótulo en una sola línea (sin detección, el rótulo solo)
+      const filaValor = el("div", "vc-fila-valor");
+      if (vrp > 0) { const val = el("div", "vc-valor"); val.append(vrpEl, vrpSub); filaValor.appendChild(val); }
+      filaValor.appendChild(badge);
+      card.appendChild(filaValor);
+    }
     if (d.falla) { const fc = el("div", "vc-falla-carga"); fc.textContent = "⚠ " + textoFallaCarga(d.falla); fc.title = TXT_FALLA_CARGA; card.appendChild(fc); }   // R4FEF-109
     if (act.firstChild) card.appendChild(act);
     if (pcEl) card.appendChild(pcEl);   // S183
@@ -3375,7 +3388,7 @@ function buildCards() {
     // ahora. POR QUÉ: el infrarrojo no atraviesa las nubes y «sin anomalía» con cielo cubierto no descarta calor. Llega
     // después de dibujar (una consulta para todos los volcanes, con caché); sin respuesta de la API la línea queda vacía y
     // no se ve. Sólo display.
-    if (typeof NubesTablero !== "undefined" && d.records && d.records.length) { const nb = el("div", "vc-nubes"); card.appendChild(nb); NubesTablero.pintar(nb, v.name, lastTime, VOLCANOES, fmtLocalCL); }
+    if (typeof NubesTablero !== "undefined" && d.records && d.records.length) { const nb = el("div", "vc-nubes"); card.appendChild(nb); NubesTablero.pintar(nb, v.name, lastTime, VOLCANOES, fmtLocalCL, compacta); }   // compacta: una sola cifra
 
     // S180: minigráfico del período (como mosaico.html), sólo si el volcán tiene datos en este tablero.
     if (d.records && d.records.length) {
