@@ -16,9 +16,11 @@ Qué fija:
      laboratorio y reprocesos), y en los otros 54 volcanes y en MODIS y VIIRS 375 entrega la misma caja que en main.
   4. Una escena sintética con la celda de MIROVA 2 K más tibia alerta esa celda en Copahue (en main, no).
 Las dos preguntas del instrumento: (1) mide la caja que usa la vía porque la captura en la llamada real a
-procesar_grilla; (2) puede fallar: contra main (Copahue en def) dan rojo 1, 3 y 4, y las mutaciones de la descripción
-del PR (centro en n // 2, radio estricto, sin la caja def, sin pos_centro) dan rojo por aserción.
+procesar_grilla; (2) puede fallar: contra main (Copahue en def) dan rojo 1, 2, 3 y 4, y las mutaciones de la descripción
+del PR (centro en n // 2, radio mayor, sin la caja def, sin pos_centro, otro volcán con circulo) dan rojo por aserción.
 """
+import hashlib
+import json
 import sys
 from pathlib import Path
 
@@ -33,6 +35,7 @@ from pipeline.geo_utils import get_detection_anchor  # noqa: E402
 
 GRILLAS = ROOT / "pipeline" / "grillas_mirova.yaml"
 VOLCANES = ROOT / "volcanoes.yaml"
+HUELLAS = ROOT / "tests" / "datos_s221_cajas_main.json"
 # roi_v750 en main fc2ceba20 (antes de este cambio): crater en Cordón Caulle, sens en Tupungatito, def en los demás.
 ROI_V750_MAIN = {"PuyehueCordonCaulle": "crater", "Tupungatito": "sens"}
 CELDA_MIROVA_2026_08_10 = (29, 30)
@@ -172,26 +175,23 @@ def test_la_celda_de_mirova_del_2026_08_10_alerta_en_copahue(monkeypatch):
 
 @pytest.mark.parametrize("familia", ("VIIRS750", "MODIS", "VIIRS375"))
 def test_los_demas_volcanes_y_sensores_reciben_la_caja_de_main(monkeypatch, familia):
-    """La caja que llega al detector, en los 55 volcanes, es la que armaba main con la misma regla (caja_roi con la ROI
-    de main en VIIRS 750 y MODIS, caja_v375 en VIIRS 375), salvo Copahue en VIIRS 750."""
-    cfg = MV.FAMILIAS[familia]
-    distintas, sin_caja = [], []
+    """La caja que llega al detector, en los 55 volcanes, es byte a byte la que entregaba main fc2ceba20 (huellas en
+    tests/datos_s221_cajas_main.json, sacadas corriendo la vía de main sobre esta misma pasada sintética; script
+    generar_cajas_main.py en la descripción del PR), salvo Copahue en VIIRS 750, que tiene que ser distinta. No usa
+    caja_roi para calcular lo esperado: un cambio de la función en otra rama de la caja también saldría aquí."""
+    main = json.loads(HUELLAS.read_text(encoding="utf-8"))["cajas"]
+    distintas, iguales_copahue = [], None
     for nombre, v in _volcanes().items():
-        if familia == "VIIRS750" and nombre == "Copahue":
-            continue
         box, rec, g = _caja_que_recibe_el_detector(monkeypatch, nombre, familia, v)
-        if box is None:
-            sin_caja.append(nombre)
+        assert box is not None, nombre
+        h = hashlib.sha256(np.ascontiguousarray(box, dtype="<f8").tobytes()).hexdigest()
+        ref = main[f"{nombre}|{familia}"]
+        if familia == "VIIRS750" and nombre == "Copahue":
+            iguales_copahue = h == ref["sha256"]
             continue
-        vlat, vlon = get_detection_anchor(v)
-        if cfg.get("roi1_half_m") is not None:
-            main = MV.caja_v375(g, vlat, vlon, lado_sensible=cfg["lado_sensible"], half_roi1_m=cfg["roi1_half_m"])
-        else:
-            roi = ROI_V750_MAIN.get(nombre, "def") if familia == "VIIRS750" else "def"
-            main = MV.caja_roi(roi, n=g["n"], celda_crater=MV.celda_de(g, vlat, vlon),
-                               inner_km=v.get("inner_radius_km"), lado_sensible=cfg["lado_sensible"],
-                               lado_anillo=cfg["lado_anillo"], paso_m=g["paso"])
-        if not np.array_equal(box, main):
+        if h != ref["sha256"] or list(box.shape) != ref["forma"]:
             distintas.append(nombre)
-    assert sin_caja == [], sin_caja
     assert distintas == [], (familia, distintas)
+    assert len(main) == 165
+    if familia == "VIIRS750":
+        assert iguales_copahue is False      # y en Copahue V750 sí cambió
