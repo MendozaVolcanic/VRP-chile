@@ -1,0 +1,41 @@
+volcan     fecha      banda publicado pisoA      prod (px)      sat   satcon   zona03    media       dn  fuente
+Lascar     2013-04-02 swir1      50.3     5       71.2 (5)     71.2     75.7     75.7     69.9     65.9  fig
+Lascar     2013-04-02 swir2     158.9     5      105.9 (5)    134.1    214.5    154.2    105.1    105.2  fig
+Lascar     2013-04-12 swir1       0.0     0        0.0 (0)      0.0      0.0     18.9      0.0      0.0  fig (sin barra)
+Lascar     2013-04-12 swir2       0.0     0        0.0 (0)      0.0      0.0      4.4      0.0      0.0  fig (sin barra)
+Lascar     2013-04-28 swir1      99.2     9      129.6 (8)    129.6    129.6    129.5    128.5    129.4  fig (texto: 372)
+Lascar     2013-04-28 swir2     192.7     9      168.9 (9)    238.7    238.7    182.1    168.2    168.6  fig (texto: 193 el 05-14)
+Lascar     2013-05-14 swir1     249.0     5      108.1 (5)    108.1    108.1    108.1    107.7    108.3  fig >=249 recortada (texto: 372 el 04-28)
+Lascar     2013-05-14 swir2     119.1     5      107.7 (5)    129.6    129.6    141.7    107.5    107.8  fig (texto: 193)
+Lascar     2013-05-30 swir1      67.2     5       87.2 (5)     87.2     87.2     87.2     75.2     93.2  fig
+Lascar     2013-05-30 swir2     156.2     5      106.7 (5)    145.8    145.8    152.3    106.1    113.6  fig
+Lascar     2013-06-15 swir1       0.0     0        0.0 (0)      0.0      0.0      0.0      0.0      0.0  fig (sin barra)
+Lascar     2013-06-15 swir2       0.0     0        0.0 (0)      0.0      0.0      0.0      0.0      0.0  fig (sin barra)
+Lascar     2015-04-02 swir1       0.0     5        0.0 (0)      0.0      0.0     38.0      0.0      0.0  texto p. 24
+Lascar     2016-03-03 swir2     190.0     7      151.0 (7)    182.9    182.9    175.8    150.3    150.8  texto p. 24
+Lascar     2016-05-22 swir1     183.0     9       53.9 (2)     53.9     53.9     53.9     54.3     54.2  texto p. 24
+Villarrica 2016-06-16 swir1      17.0     6       24.8 (3)     24.8     24.8     24.8     10.6      0.0  texto p. 20
+Villarrica 2016-06-16 swir2      49.0     6       45.6 (5)     97.7     97.7     47.2     43.7     45.3  texto p. 20
+Villarrica 2016-10-06 swir1    1061.0    12     472.5 (12)    732.8    914.8    648.4    464.1    527.5  texto p. 20
+Villarrica 2016-10-06 swir2     634.0    12     304.4 (12)    349.0    414.0    398.4    302.3    322.9  texto p. 20
+
+Casos publicados en cero (sin anomalía): piso B de producción en esas escenas:
+  Lascar 20130412 swir1: 0.0
+  Lascar 20130412 swir2: 0.0
+  Lascar 20130615 swir1: 0.0
+  Lascar 20130615 swir2: 0.0
+  Lascar 20150402 swir1: 0.0
+
+Razón piso B / publicado (sin ceros ni la barra recortada), por variante y banda:
+  prod    swir1: n=6 razones=[1.41, 1.31, 1.3, 0.29, 1.46, 0.45] mediana=1.30 mediana|ln|=0.36
+  prod    swir2: n=7 razones=[0.67, 0.88, 0.9, 0.68, 0.79, 0.93, 0.48] mediana=0.79 mediana|ln|=0.23
+  sat     swir1: n=6 razones=[1.41, 1.31, 1.3, 0.29, 1.46, 0.69] mediana=1.30 mediana|ln|=0.36
+  sat     swir2: n=7 razones=[0.84, 1.24, 1.09, 0.93, 0.96, 1.99, 0.55] mediana=0.96 mediana|ln|=0.17
+  satcon  swir1: n=6 razones=[1.5, 1.31, 1.3, 0.29, 1.46, 0.86] mediana=1.30 mediana|ln|=0.32
+  satcon  swir2: n=7 razones=[1.35, 1.24, 1.09, 0.93, 0.96, 1.99, 0.65] mediana=1.09 mediana|ln|=0.21
+  zona03  swir1: n=6 razones=[1.5, 1.31, 1.3, 0.29, 1.46, 0.61] mediana=1.30 mediana|ln|=0.39
+  zona03  swir2: n=7 razones=[0.97, 0.95, 1.19, 0.98, 0.93, 0.96, 0.63] mediana=0.96 mediana|ln|=0.06
+  media   swir1: n=6 razones=[1.39, 1.3, 1.12, 0.3, 0.62, 0.44] mediana=0.87 mediana|ln|=0.40
+  media   swir2: n=7 razones=[0.66, 0.87, 0.9, 0.68, 0.79, 0.89, 0.48] mediana=0.79 mediana|ln|=0.23
+  dn      swir1: n=6 razones=[1.31, 1.3, 1.39, 0.3, 0.0, 0.5] mediana=0.90 mediana|ln|=nan
+  dn      swir2: n=7 razones=[0.66, 0.87, 0.91, 0.73, 0.79, 0.92, 0.51] mediana=0.79 mediana|ln|=0.23

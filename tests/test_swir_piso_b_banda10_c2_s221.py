@@ -94,3 +94,17 @@ def test_la_ficha_ya_no_dice_que_se_resta_el_0_29():
     assert "menos 0,29 W m⁻² sr⁻¹ µm⁻¹ en Landsat 8" not in ficha
     assert "pendiente de decisión" not in ficha.split("Sin el 0,29 de la banda 10")[1].split("\n- ")[0]
     assert "Sin el 0,29 de la banda 10" in ficha and "doble corrección" in ficha
+
+
+def test_la_bibliografia_tiene_las_fuentes_del_arreglo():
+    """Las fuentes que citan el código y la ficha para el arreglo están en docs/SWIR_BIBLIOGRAFIA.md con su DOI."""
+    import re
+    from pathlib import Path
+    texto = (Path(__file__).resolve().parents[1] / "docs" / "SWIR_BIBLIOGRAFIA.md").read_text(encoding="utf-8")
+    m = re.search(r"^### Blackett 2014.*?(?=^### |\Z)", texto, flags=re.M | re.S)
+    assert m, "falta la sección de las fuentes de la banda 10"
+    sec = m.group(0)
+    for doi in ("10.3390/rs6032282", "10.1016/j.rse.2017.01.029", "10.1117/12.2276045"):
+        assert re.search(re.escape("DOI " + doi) + r"(?![\w/-])", sec), doi
+    assert "LSDS-1822" in sec and "DATA_SOURCE_TIRS_STRAY_LIGHT_CORRECTION" in sec
+    assert "landsat-8-oli-and-tirs-calibration-notices" in sec
