@@ -9,7 +9,7 @@ Volcanes:   Lascar, Villarrica, Copahue, Chaiten  (30 días × 4 = 120 combos)
 Sensores:   VIIRS SNPP + NOAA-20 (I-band 375m + M-band 750m). Sin MODIS
             (pyhdf roto en Windows — MODIS corre en Actions Linux).
 Patrón:     fetch-process-delete granule-por-granule (herencia de process_date).
-            Pico de disco ~100 MB. Tráfico total ~24 GB.
+            Máximo de disco ~100 MB. Tráfico total ~24 GB.
 
 Uso:
     python scripts/backfill_nov_2025.py               # 30 días × 4 volcanes

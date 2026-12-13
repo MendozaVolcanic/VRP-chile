@@ -37,7 +37,7 @@ VIIRS 375m ≈ 16×16 pixels):
 **Por qué detecta lo que per-pixel no:** un pixel caliente sub-pixel produce
 ΔL individual pequeño (apenas 1% de L_bg). Per-pixel exige ese pixel supere
 3σ local (σ de 1 pixel). Integrado junta el exceso de TODOS los pixeles de
-la ROI y compara contra σ integrado (que baja por sqrt(N)). Un pico de
+la ROI y compara contra σ integrado (que baja por sqrt(N)). Un máximo de
 0.5σ en 10 pixeles contiguos suma 5σ integrado. Captura señales
 espacialmente extendidas de baja amplitud que MIROVA clasifica NTI-only.
 

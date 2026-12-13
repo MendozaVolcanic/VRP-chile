@@ -100,7 +100,7 @@ PDFs en `documentacion/` (el Vault tiene notas, no PDFs: A35); source of truth
   publicación (el VRP no depende de ella). `Distancia_km` de MIROVA no sirve para elegir. Prueba:
   `tests/test_guard_regla_posicion_radiante_s186.py`; detalle en D8'.
 - Campo unificado `final_hotspot_lat/lon/dist_km`, el único que usan dashboard y auditorías (en K, fallback
-  eruption→vent; en la sombra, sin `vent_lat`, `get_detection_anchor` usa el catálogo). `hotspot_*` es el píxel pico;
+  eruption→vent; en la sombra, sin `vent_lat`, `get_detection_anchor` usa el catálogo). `hotspot_*` es el píxel más caliente;
   `vrp_mw` es la suma de todos los alertados, no la del cúmulo (D8', D32, D36).
 
 ## Reglas operacionales A1 a A119 (estado vigente)

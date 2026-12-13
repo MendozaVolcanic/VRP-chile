@@ -22,7 +22,7 @@ Razón "no cumple regla MIROVA literal":
 PCC summit+vrp>0 n=1254. **⚠️ El `centroid_dist_km` se mide desde el ancla LACOLITO**
 (`vent_lat/lon` PCC = −40.5255,−72.1461), NO desde el GVP Puyehue. Por eso la "mediana 1.41 km"
 NO significa que detectemos proximal — re-anclado al GVP (apples-to-apples con MIROVA `Distancia_km`)
-nuestra mediana es **7.78 km ≈ MIROVA 7.83 km**, y el centroide cae a 0.39 km del píxel-pico MIROVA
+nuestra mediana es **7.78 km ≈ MIROVA 7.83 km**, y el centroide cae a 0.39 km del píxel más caliente MIROVA
 en el TIF. **Nuestro cluster está ALINEADO con MIROVA en el lacolito Cordón Caulle (~7.8 km NNW de
 Puyehue); NO desalineado.** La cola >8.5 km (del ancla lacolito) = 219 records: ~73% artefacto
 dispersión VIIRS750, 21% cat-b plausible NW, 6% MIROVA-confirmada. 72/119 días de cola sin ALERTA
