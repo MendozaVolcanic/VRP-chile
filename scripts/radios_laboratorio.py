@@ -46,16 +46,31 @@ def _inner(volcanes_texto: str) -> dict:
     return {v["name"]: v.get("inner_radius_km") for v in vols}
 
 
+def en_pestana(conf: dict) -> list:
+    """Volcanes cuyo radio se fija en la pestaña: todos los de la partición."""
+    return list(conf["volcanes"])
+
+
+def crater_lab(conf: dict, inner: dict, nombre: str):
+    """Radio del cráter del laboratorio: radio_crater_km del volcán si lo trae (S221: Cordón Caulle, Lastarria,
+    Chillán), si no el radio interno de MIROVA. POR QUÉ: es el borde interior real del flanco en la partición; validar
+    contra el radio interno de MIROVA rechazaría radios válidos (Lastarria 2,5 km) y aceptaría otros que dejan el flanco
+    dentro del cráter. Sólo del laboratorio: no cambia inner_radius_km ni nada publicado."""
+    c = conf["volcanes"][nombre].get("radio_crater_km")
+    return float(c) if c is not None else inner.get(nombre)
+
+
 def vigentes(conf_texto: str, volcanes_texto: str) -> dict:
     """Lo que publica la página: radio vigente por volcán, si ya se fijó, y el radio interno de MIROVA."""
     conf = yaml.safe_load(conf_texto)
     inner = _inner(volcanes_texto)
     out = []
-    for nombre, c in conf["volcanes"].items():
+    for nombre in en_pestana(conf):
+        c = conf["volcanes"][nombre]
         r = c.get("radio_flanco_km", conf["radio_flanco_km_defecto"])
         f = c.get("radio_flanco_fijado_el")
         out.append({"nombre": nombre, "radio_flanco_km": float(r), "fijado_el": str(f) if f else None,
-                    "inner_radius_km": inner.get(nombre)})
+                    "inner_radius_km": inner.get(nombre), "radio_crater_km": crater_lab(conf, inner, nombre)})
     return {"fuente": CONFIG.as_posix(), "radio_flanco_km_defecto": float(conf["radio_flanco_km_defecto"]),
             "volcanes": out}
 
@@ -88,9 +103,9 @@ def _validar(pegado_texto: str, conf: dict, inner: dict):
         r = float(r)
         if not RADIO_MIN <= r <= RADIO_MAX:
             raise ValueError(f"{nombre}: {r} km fuera de {RADIO_MIN} a {RADIO_MAX} km")
-        ri = inner.get(nombre)
+        ri = crater_lab(conf, inner, nombre)
         if ri is None or r <= float(ri):
-            raise ValueError(f"{nombre}: {r} km no pasa del radio interno de MIROVA ({ri} km); el flanco quedaría vacío")
+            raise ValueError(f"{nombre}: {r} km no pasa del cráter del laboratorio ({ri} km); el flanco quedaría vacío")
         limpio[nombre] = r
     return fecha, limpio
 
@@ -145,9 +160,9 @@ def exportar(raiz: Path) -> Path:
 
 def calor(raiz: Path) -> None:
     """Recorta los datos del visor S196 (calor nocturno por casilla de 1 km y agua; fondos de relieve) a los volcanes
-    de la partición. POR QUÉ un recorte: los otros 45 volcanes no tienen radio en el config (Cordón Caulle está fuera
-    por D6 y los de la sombra no tienen radio interno), así que la página no puede fijarles uno todavía."""
-    vols = list(yaml.safe_load((raiz / CONFIG).read_text(encoding="utf-8"))["volcanes"])
+    de la partición. POR QUÉ un recorte: los otros 45 volcanes no tienen radio en el config (Cordón Caulle tiene cráter
+    propio desde S221, D-D, y los de la sombra no tienen radio interno), así que la página no puede fijarles uno todavía."""
+    vols = en_pestana(yaml.safe_load((raiz / CONFIG).read_text(encoding="utf-8")))
     datos = json.loads((raiz / VISOR_S196 / "datos_visor.json").read_text(encoding="utf-8"))
     fondos = json.loads((raiz / VISOR_S196 / "fondos.json").read_text(encoding="utf-8"))
     datos["volcanes"] = [v for v in datos["volcanes"] if v["nombre"] in vols]

@@ -27,8 +27,11 @@ RAIZ = AQUI.parents[1]
 sys.path.insert(0, str(AQUI))
 import particion as P  # noqa: E402
 
-COLORES = {"crater": "#d62728", "agua": "#1f77b4", "flanco": "#ff7f0e", "resto": "#7f3fbf"}
-NOMBRES = {"crater": "cráter", "agua": "agua", "flanco": "flanco", "resto": "resto"}
+# S221: geotermia y vegetación agregadas; el cráter es radio_crater_km si el volcán lo trae (Cordón Caulle, D-D).
+COLORES = {"crater": "#d62728", "geotermia": "#e6a700", "agua": "#1f77b4", "vegetacion": "#2ca02c", "flanco": "#ff7f0e",
+           "resto": "#7f3fbf"}
+NOMBRES = {"crater": "cráter", "geotermia": "geotermia", "agua": "agua", "vegetacion": "vegetación", "flanco": "flanco",
+           "resto": "resto"}
 FAMS = [("MODIS", "MODIS (1 km)"), ("VIIRS375", "VIIRS 375 m"), ("VIIRS750", "VIIRS 750 m")]
 
 
@@ -58,10 +61,12 @@ def main():
         for ax, (fam, titulo) in zip(axs, FAMS):
             _dibujar_lagos(ax, areas)
             ax.add_patch(Circle((0, 0), areas.flanco_km, fill=False, ls="--", lw=1.0, ec="#ff7f0e", zorder=2))
-            ax.add_patch(Circle((0, 0), areas.inner_km, fill=False, lw=1.2, ec="#d62728", zorder=2))
+            ax.add_patch(Circle((0, 0), areas.crater_km, fill=False, lw=1.2, ec="#d62728", zorder=2))
+            for f in areas.campos:
+                ax.add_patch(Circle((f["x"], f["y"]), f["r"], fill=False, lw=1.2, ec=COLORES["geotermia"], zorder=2))
             qs = pix.get((volcan, fam), [])
             cuenta = collections.Counter(q["area"] for q in qs)
-            for a in ("resto", "flanco", "agua", "crater"):
+            for a in ("resto", "flanco", "vegetacion", "agua", "geotermia", "crater"):
                 sel = [q for q in qs if q["area"] == a]
                 if not sel:
                     continue
@@ -79,7 +84,7 @@ def main():
                 ax.legend(loc="lower left", fontsize=8, framealpha=0.85, title="área (píxeles)", title_fontsize=8)
         axs[0].set_ylabel("km al norte del cráter")
         fig.suptitle(f"{vy[volcan].get('display_name', volcan)}: alertados nocturnos de la vía desde 2025-02-15 por área "
-                     f"(cráter {areas.inner_km:g} km, flanco hasta {areas.flanco_km:g} km, agua JRC ≥ 50 %)",
+                     f"(cráter {areas.crater_km:g} km, flanco hasta {areas.flanco_km:g} km, agua JRC ≥ 50 %)",
                      fontsize=11)
         out = dst / f"{volcan}.png"
         fig.savefig(out, dpi=110)
