@@ -118,7 +118,8 @@ def test_c_control_radio_propio_del_volcan_cordon_caulle(app):
 
 def test_radio_de_la_sombra_igual_al_del_tablero():
     html = (RAIZ / "frontend" / "index.html").read_text(encoding="utf-8")
-    m = re.search(r'fuente: "sombra_34", inner_radius_km: (\d+(?:\.\d+)?)', html)
+    vol = (RAIZ / "frontend" / "volcanes.js").read_text(encoding="utf-8")   # S221: la línea de VOLCANOES se movió de index.html
+    m = re.search(r'fuente: "sombra_34", inner_radius_km: (\d+(?:\.\d+)?)', vol)
     k = re.search(r"const RADIO_CUMBRE_SOMBRA_KM = (\d+(?:\.\d+)?);", html)
     assert m and k, "no encontré el radio de la sombra en frontend/index.html"
     assert float(m.group(1)) == float(k.group(1)) == getattr(store, "RADIO_CUMBRE_SOMBRA_KM", None)

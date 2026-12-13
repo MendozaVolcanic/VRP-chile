@@ -27,7 +27,7 @@ import yaml
 
 REPO = Path(__file__).resolve().parents[1]
 RENOMBRES = {"YateHornopiren": "Yate", "CorcovadoYanteles": "Corcovado"}
-VISTAS = ("frontend/index.html", "frontend/experimental/index.html")
+VISTAS = ("frontend/volcanes.js", "frontend/experimental/index.html")   # S221: la lista de index.html está en volcanes.js
 ENTRADA = re.compile(r'\{ name: "(\w+)",\s*display: "([^"]+)"')
 
 
@@ -84,7 +84,7 @@ def test_la_serie_sigue_llegando_a_la_tarjeta_con_el_nombre_nuevo(clave, nombre)
     """La tarjeta «Yate» lee data/sombra_34/<clave>.json y la historia de data/historia_34/<clave>.json (index.html:
     allData[v.name], Historia34.unirEnDatos(v.name, ...)). Si alguien renombrara la clave en el tablero sin mover los
     archivos, la tarjeta quedaría vacía: aquí falla."""
-    vista = _vista("frontend/index.html")
+    vista = _vista("frontend/volcanes.js")   # S221: la lista de index.html
     claves = [k for k, d in vista.items() if d == nombre]
     assert claves == [clave]
     for carpeta in ("sombra_34", "historia_34"):

@@ -127,7 +127,7 @@ def _tiene_magnitud(r):
 
 
 def radios_inner():
-    """inner_radius_km por volcán: el del tablero (frontend/index.html) para los 11 y el de volcanoes.yaml para el
+    """inner_radius_km por volcán: el del tablero (frontend/volcanes.js desde S221) para los 11 y el de volcanoes.yaml para el
     resto, que es de donde lo toma el tablero de los preliminares."""
     import yaml
     out = {}

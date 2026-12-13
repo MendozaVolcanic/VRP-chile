@@ -149,11 +149,12 @@ def _sin_comentarios_js(src):
     return "\n".join(l for l in lineas if l.strip())
 
 
-def sha_predicado(html, cambio_detector_js, runner=None):
+def sha_predicado(html, cambio_detector_js, runner=None, volcanes_js=None):
     """sha256 de lo que decide si una pasada se publica en la comparación, que es lo que banco_paridad ejecuta en node:
     las constantes y funciones que extrae de frontend/index.html (USE_F5_CORE incluida, F5-112), frontend/cambio_detector.js
     que ese código carga, el propio runner de node (la regla `summit && valid && !art && disp > 0`) y el radio del cráter
-    de cada volcán que lee de la lista VOLCANOES (F5-V302). Todo sin comentarios: un comentario no cambia lo que se
+    de cada volcán que lee de la lista VOLCANOES (F5-V302; desde S221 en frontend/volcanes.js, `volcanes_js`, que por
+    omisión se lee del árbol: los valores no cambiaron, así que la firma tampoco). Todo sin comentarios: un comentario no cambia lo que se
     publica y no debe avisar (F5-V302). V183-01: el sha de todo index.html cambiaba con un texto de la página (un modal)
     y el aviso de «predicado cambió» quedaba encendido sin motivo. La lista de nombres se lee de banco_paridad._JS para
     no tener dos listas.
@@ -182,13 +183,14 @@ def sha_predicado(html, cambio_detector_js, runner=None):
     partes.append(cambio_detector_js)
     partes.append(runner)
     texto = "\n".join(_sin_comentarios_js(x) for x in partes)
-    radios = json.dumps(sorted(bp.inner_desde_html(html).items()))
+    radios = json.dumps(sorted(bp.inner_desde_html(volcanes_js).items()))
     return hashlib.sha256((texto + "\n" + radios).encode("utf-8")).hexdigest()
 
 
 def sha_predicado_actual():
     cd = bp.HTML.parent / "cambio_detector.js"
-    return sha_predicado(bp.HTML.read_text(encoding="utf-8"), cd.read_text(encoding="utf-8") if cd.exists() else "")
+    return sha_predicado(bp.HTML.read_text(encoding="utf-8"), cd.read_text(encoding="utf-8") if cd.exists() else "",
+                         volcanes_js=bp.VOLCANES_JS.read_text(encoding="utf-8"))
 
 
 # ------------------------------------------------------------------ cuentas

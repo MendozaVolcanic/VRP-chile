@@ -361,9 +361,9 @@ def test_la_grafia_de_la_carpeta_no_apaga_la_clase_derivada(tmp_path, carpeta):
 
 def test_el_inner_por_defecto_es_el_del_tablero_para_los_34():
     import re
-    src = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+    src = (ROOT / "frontend" / "volcanes.js").read_text(encoding="utf-8")   # S221: la lista se movió de index.html
     m = re.search(r'fuente:\s*"sombra_34",\s*inner_radius_km:\s*([\d.]+)', src)
-    assert m, "no encontré el inner de los 34 en frontend/index.html"
+    assert m, "no encontré el inner de los 34 en frontend/volcanes.js"
     assert float(m.group(1)) == inv.INNER_DEFECTO
 
 

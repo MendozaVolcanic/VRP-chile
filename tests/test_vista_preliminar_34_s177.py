@@ -34,12 +34,16 @@ def test_el_tablero_principal_lee_la_sombra_solo_para_los_34():
     día». Lo que se sigue vigilando: (1) diario y mosaico, que son vistas de los 11 Tier A, no la leen; (2) index la
     lee en un solo lugar y sólo para los volcanes sin MIROVA, así que un Tier A nunca cae a la sombra. El resto de lo
     que index hace con los 34 está en tests/test_tablero_34_y_pixeles_s180.py."""
-    for pagina in ("diario.html", "mosaico.html"):
-        assert "data/sombra_34" not in (ROOT / "frontend" / pagina).read_text(encoding="utf-8"), pagina
+    # S221: el mosaico pasó a mostrar los 53 activos (los 42 en su sección de preliminares) y lee la sombra como index:
+    # en un solo lugar y sólo para los volcanes sin MIROVA (tests/test_mosaico_53_s221.py). El diario sigue con los 11.
+    assert "data/sombra_34" not in (ROOT / "frontend" / "diario.html").read_text(encoding="utf-8")
+    mos = (ROOT / "frontend" / "mosaico.html").read_text(encoding="utf-8")
+    assert mos.count("SOMBRA_34_BASE + v.name") == 1 and "const sombra = esPreliminar(v);" in mos
     src = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     assert src.count("SOMBRA_34_BASE + v.name") == 1
     assert 'const sombra = v.fuente === "sombra_34";' in src
-    assert 'v.hasMirova ? v : Object.assign({}, v, { fuente: "sombra_34"' in src
+    vol = (ROOT / "frontend" / "volcanes.js").read_text(encoding="utf-8")   # S221: la línea de VOLCANOES se movió ahí
+    assert 'v.hasMirova ? v : Object.assign({}, v, { fuente: "sombra_34"' in vol
 
 
 def test_la_pagina_aparte_se_retiro():
