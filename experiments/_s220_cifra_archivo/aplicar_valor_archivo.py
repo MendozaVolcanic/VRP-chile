@@ -31,17 +31,17 @@ def main():
     for p, r in sel:
         x = valores.get(llave(p.stem, r))
         if not x:
-            saltadas.append((llave(p.stem, r), "sin medicion"))
+            saltadas.append((llave(p.stem, r), "sin medicion", True))
             continue
         if not x.get("coincide"):
-            saltadas.append((llave(p.stem, r), f"lo recalculado no coincide con lo publicado (estado {x.get('estado')})"))
+            saltadas.append((llave(p.stem, r), f"lo recalculado no coincide con lo publicado (estado {x.get('estado')})", False))
             continue
         if x.get(CLAVE) is None:
-            saltadas.append((llave(p.stem, r), "la medición no trae la cifra (null)"))
+            saltadas.append((llave(p.stem, r), "la medición no trae la cifra (null)", False))
             continue
         # verificador de #1318 (C3): lo publicado que se midió tiene que seguir siendo el record de hoy
         if x.get("publicado") != firma(r):
-            saltadas.append((llave(p.stem, r), "el record publicado cambió desde la medición"))
+            saltadas.append((llave(p.stem, r), "el record publicado cambió desde la medición", True))
             continue
         por_archivo.setdefault(p, {})[(r["datetime_utc"], r["sensor"], r["granule"])] = x[CLAVE]
     for p, cambios in sorted(por_archivo.items()):
@@ -69,11 +69,13 @@ def main():
             p.write_text(nuevo, encoding="utf-8", newline="\n")
     for v, k, vrp, arch in aplicadas:
         print(f"{'SECO ' if a.seco else ''}aplica {v} {k[0]} {k[1]} vrp_mw={vrp} {CLAVE}={arch}")
-    for k, motivo in saltadas:
-        print(f"SALTA {k}: {motivo}")
+    for k, motivo, problema in saltadas:
+        print(f"SALTA {k}: {motivo}{' (REVISAR)' if problema else ''}")
     print(f"aplicadas {len(aplicadas)}, saltadas {len(saltadas)}, archivos {len(por_archivo)}")
-    # verificador de #1318 (C3): con records pendientes y ninguno aplicado, algo anda mal: no salir en verde
-    return 1 if sel and not aplicadas else 0
+    # verificador de #1318 (C3 y C5): sale con 1 sólo si hay un salto que pide revisar (record sin medición, o publicado
+    # que cambió desde la medición). Un record cuyo recálculo no coincidió o sin cifra es un salto legítimo y esperado:
+    # queda informado arriba y no pone rojo un reintento idempotente (aplicar-reemplazo.yml corre con set -e).
+    return 1 if any(problema for _, _, problema in saltadas) else 0
 
 
 if __name__ == "__main__":
