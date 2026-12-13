@@ -61,6 +61,7 @@ aa = vg.aa
 PRODUCCION = os.path.join(ROOT, "data", "mirova_equivalent")
 GUARDIA = os.path.join(ROOT, "data", "guardia_k_viirs")
 PERFIL_GUARDIA = "guardia_k_viirs"
+PERFIL_GUARDIA_YAML = os.path.join(ROOT, "pipeline", "profiles", "guardia_k_viirs.yaml")
 OUTDIR = aa.OUTDIR
 # S217: la ruta se declara en scripts/perdidas_aceptadas.py, que el audit semanal también lee (registro único).
 JUZGADAS = pa.JUZGADAS_GUARDIA_VIIRS
@@ -203,8 +204,12 @@ def evaluar(hoy, clave):
     d["nulo"] = vg.nulo_vigente(d["nulo"], sensor, encendido)
     if d["duracion"]["cumplida"]:
         out["fase"] = "plazo_cumplido"
+    # S221 (#1196): la frescura de la guardia se mide contra las pasadas que ella procesa (de noche), no por calendario
+    av_guardia, info_guardia = vg.frescura_guardia(guardia, prod, hoy, "guardia-k-viirs.yml", sensor=sensor,
+                                                   filas=filas,
+                                                   de_dia=vg.guardia_mira_de_dia(PERFIL_GUARDIA_YAML, sensor))
     ciegos = (vs.avisos_referencia(filas, hoy) + vg.avisos_referencia_modis(filas, hoy, sensor=sensor)
-              + vs._avisos_frescura(guardia, hoy, "la guardia (K)", "guardia-k-viirs.yml", sensores=[sensor])
+              + av_guardia
               + vs._avisos_frescura(prod, hoy, "producción", "nrt.yml", sensores=[sensor])
               + vg.avisos_perfiles(prod, guardia, n_via_g, perfil_guardia=PERFIL_GUARDIA)
               + vg.avisos_via(flag, encendido, prod, sensor=sensor) + vg.avisos_nulo(d["nulo"])
@@ -217,7 +222,7 @@ def evaluar(hoy, clave):
         out["region_sensible"] = informe_sens(prod, guardia, encendido, volcanes_sens())
     out.update({"veredicto": veredicto, "avisos": avisos,
                 # S185: informativo, aparte de `avisos` a propósito: no cambia el veredicto ni abre issue
-                "avisos_informativos": vg.avisos_ventana_nulo(d["nulo"]),
+                "avisos_informativos": vg.avisos_ventana_nulo(d["nulo"]) + info_guardia,
                 # S219: aparte de `avisos` a propósito: la vigilancia sí mira (no es ciega) y la pasada saltada vuelve a
                 # poder disparar. No cambia el veredicto; abre su propio issue
                 "juzgadas_saltadas": saltadas,
