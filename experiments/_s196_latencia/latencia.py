@@ -32,6 +32,8 @@ Uso:
   python experiments/_s196_latencia/latencia.py --desde 2026-11-09 --hasta 2026-11-22 \
       --cons <consolidado de Mirova-v1> --pages <pages_runs.json> --out experiments/_s196_latencia
   (--bajar-pages y --bajar-mirova los bajan con gh y guardan lo bajado en --out para repetir la cuenta.)
+  --bajar-pages baja día por día y sale con error si un día viene truncado; con --pages o --bajar-pages, una lista que
+  empieza después de --desde también es error (S223: la API corta en 1000 runs por búsqueda, sin aviso).
 """
 from __future__ import annotations
 
@@ -152,14 +154,50 @@ def primer_commit(vol, fps, desde):
     return out
 
 
-def bajar_pages(desde, destino):
-    q = (".workflow_runs[] | {id, created_at, updated_at, conclusion, head_sha}")
-    raw = subprocess.run(["gh", "api", "-X", "GET", f"repos/{REPO}/actions/workflows/pages-deploy.yml/runs",
-                          "-f", f"created=>={(desde - timedelta(days=1)).strftime('%Y-%m-%d')}", "-f", "per_page=100",
-                          "--paginate", "-q", q], capture_output=True, text=True, check=True).stdout
-    runs = [json.loads(l) for l in raw.splitlines() if l.strip()]
+TOPE_API_GITHUB = 1000   # runs por búsqueda filtrada; más allá la API corta sin error (S223: total_count 1910, devueltos 1000)
+
+
+def _gh_runs(filtro_created, q):
+    return subprocess.run(["gh", "api", "-X", "GET", f"repos/{REPO}/actions/workflows/pages-deploy.yml/runs",
+                           "-f", f"created={filtro_created}", "-f", "per_page=100", "--paginate", "-q", q],
+                          capture_output=True, text=True, check=True).stdout
+
+
+def bajar_pages(desde, destino, hoy=None):
+    """Despliegues de Pages creados desde `desde` menos un día hasta hoy, bajados día por día.
+
+    POR QUÉ por día: la API entrega como máximo 1000 runs por búsqueda, los más nuevos primero; con una sola búsqueda
+    `created>=` una ventana larga pierde los más antiguos sin aviso y `publicado()` les asigna un despliegue muy
+    posterior. Un día trae del orden de decenas. Cada día debe devolver exactamente su `total_count` (y menos de 1000),
+    y la suma de los días no puede quedar bajo el total de la ventana; si no, se sale con error."""
+    q = ".workflow_runs[] | {id, created_at, updated_at, conclusion, head_sha}"
+    d = (desde - timedelta(days=1)).date()
+    hoy = (hoy or datetime.now(timezone.utc)).date()
+    total_ventana = int(_gh_runs(f">={d.isoformat()}", ".total_count").split()[0])
+    runs = []
+    while d <= hoy:
+        total = int(_gh_runs(d.isoformat(), ".total_count").split()[0])
+        filas = [json.loads(l) for l in _gh_runs(d.isoformat(), q).splitlines() if l.strip()]
+        if total >= TOPE_API_GITHUB or len(filas) != total:
+            sys.exit(f"ERROR despliegues de Pages truncados el {d}: total_count {total}, devueltos {len(filas)}")
+        runs.extend(filas)
+        d += timedelta(days=1)
+    if len(runs) < total_ventana or len({r["id"] for r in runs}) != len(runs):
+        sys.exit(f"ERROR despliegues de Pages: {len(runs)} bajados por día contra total_count {total_ventana} de la "
+                 f"ventana, o ids repetidos")
     Path(destino).write_text(json.dumps(runs, indent=0), encoding="utf-8")
     return runs
+
+
+def verificar_cobertura_pages(runs, desde):
+    """Sale con error si la lista de despliegues empieza después de la ventana: señal de truncación (la API corta los
+    más antiguos), también en un pages_runs.json guardado. Con decenas de despliegues por día, el primero creado
+    desde `desde` menos un día queda horas antes de `desde`."""
+    creados = [datetime.fromisoformat(r["created_at"].replace("Z", "+00:00")) for r in runs]
+    if not creados or min(creados) > desde:
+        primero = min(creados).isoformat() if creados else "ninguno"
+        sys.exit(f"ERROR la lista de despliegues de Pages no cubre la ventana: primero {primero}, ventana desde "
+                 f"{desde.isoformat()} ({len(runs)} despliegues; ¿truncada por el tope de {TOPE_API_GITHUB} de la API?)")
 
 
 def indice_pages(runs):
@@ -250,6 +288,7 @@ def main(argv=None):
         runs = bajar_pages(desde, out / "pages_runs.json")
     else:
         runs = json.loads(Path(a.pages).read_text(encoding="utf-8"))
+    verificar_cobertura_pages(runs, desde)
     creados, terminados = indice_pages(runs)
 
     info_mirova = {"fuente": a.cons}
