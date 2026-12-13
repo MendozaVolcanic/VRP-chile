@@ -246,7 +246,7 @@ def test_tarjeta_publica_con_la_regla_del_banco(tmp_path):
         if not os.path.exists(p):
             pytest.skip("sin " + p)
         recs = json.load(open(p, encoding="utf-8"))["records"][-2500:]
-        inner = cv.bp.inner_desde_html(html)[vol]
+        inner = cv.bp.inner_desde_html()[vol]   # S221: los radios están en frontend/volcanes.js, no en index.html
         registros += [[r, inner] for r in recs]
     # cirrus sintético: cráter, válido, frío y sobre 10 MW (isCirrusArtifact), de K (sin la marca de la vía)
     cirrus = {"datetime_utc": "2026-11-01 05:00", "sensor": "VIIRS_NOAA20", "vrp_mw": 30.0, "distance_class": "summit",
