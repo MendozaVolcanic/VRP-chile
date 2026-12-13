@@ -1,0 +1,228 @@
+# -*- coding: utf-8 -*-
+"""Compara lo que sirve GitHub Pages con el artefacto que se acaba de desplegar (S223).
+
+POR QUÉ. El 2026-12-13 el despliegue 49152348836 de `pages-deploy.yml` terminó en verde y el sitio sirvió con HTTP
+200 y 0 bytes seis archivos .js (periodo.js, cumbre.js, crater_no_medido.js, descargas.js, grilla_preliminares.js y
+cese_plataformas.js, ETag «6b1ef0b3-0»). El tablero quedó en «Cargando datos» y nada avisó. El artefacto de esa
+corrida no traía ningún archivo vacío (periodo.js con 6608 bytes): la falla fue al servir. El redespliegue
+49154364863 no la arregló, sólo cambió qué archivos salían vacíos (index.html, mosaico.html, cobertura.js, JSON del
+tablero), y el mismo archivo con el mismo ETag llegó completo a las 19:31 y vacío a las 19:38 UTC: el origen de Pages
+fue inconsistente. Un despliegue verde no prueba que el sitio sirva bien.
+
+QUÉ SE MIRA.
+- Cada .js, .html y .css de primer nivel del artefacto: se baja entero y tiene que ser idéntico (SHA-256).
+- Cada .json de las carpetas que lee el tablero (data/mirova_equivalent, data/mirova, data/alerts, data/cobertura):
+  se pide sólo la cabecera (HEAD) y no puede llegar con error ni con largo 0. No se baja entero porque algunos
+  pesan más de 15 MB y se revisan cientos por pasada.
+Se pide con `Accept-Encoding: gzip`, como un navegador (Pages varía por esa cabecera), y se compara lo descomprimido.
+
+POR QUÉ SIN PARÁMETRO ANTI CACHÉ Y CON ESPERA. El CDN de Pages ignora el query string en su clave de caché (un
+`?a=<azar>` da HIT con Age de varios minutos) y guarda cada archivo 10 minutos (`Cache-Control: max-age=600`). Así
+que no hay forma de pedirle al origen: tras un despliegue, durante 600 s el CDN puede servir legítimamente la versión
+anterior. La primera pasada espera `--espera-inicial-s` (660 s por omisión); antes de eso una diferencia no prueba
+nada.
+
+PASADAS. Cada pasada revisa todo de nuevo y el veredicto es «ok» sólo con dos pasadas seguidas sin ningún problema.
+La falla del 2026-12-13 fue intermitente (otro juego de archivos vacíos en cada pedido): con «cada archivo salió bien
+alguna vez» habría pasado por verde. Si se acaban las pasadas sin dos limpias seguidas, es problema todo lo que falló
+en las últimas tres. LÍMITE: como la caché dura 600 s y las pasadas van cada 120 s, no son muestras independientes
+del origen: miden lo que el CDN entrega en ese momento desde el nodo que atiende al runner (lo que ve un usuario de
+esa zona) más las entradas que se renuevan durante la revisión. Un vacío que aparezca sólo en otro nodo, o después de
+la revisión, no se ve; lo verá la revisión del despliegue siguiente si sigue ahí.
+
+SIN DATO NO ES VERDE. Si el artefacto no trae index.html o ningún .js de primer nivel, no se baja nada y se sale con
+código 2: un control que no miró nada no puede decir que todo está bien.
+
+Salida: 0 todo bien, 1 algún archivo mal, 2 sin dato. Escribe el resultado en JSON (--json-out) para que el workflow
+arme el issue. Sólo biblioteca estándar.
+"""
+import argparse
+import gzip
+import hashlib
+import json
+import sys
+import tarfile
+import time
+import urllib.error
+import urllib.request
+import zlib
+
+EXTENSIONES = (".js", ".html", ".css")
+CARPETAS_JSON = ("data/mirova_equivalent", "data/mirova", "data/alerts", "data/cobertura")
+AGENTE = "vrp-chile-vigilancia-pages"
+
+
+def huella(datos, tipo="completo"):
+    """Tamaño y SHA-256 de un contenido; `tipo` dice cómo se revisa (completo: idéntico; no_vacio: sólo largo)."""
+    return {"bytes": len(datos), "sha256": hashlib.sha256(datos).hexdigest(), "tipo": tipo}
+
+
+def _tipo(nombre, carpetas_json):
+    if "/" not in nombre and nombre.endswith(EXTENSIONES):
+        return "completo"
+    carpeta, _, archivo = nombre.rpartition("/")
+    if carpeta in carpetas_json and archivo.endswith(".json"):
+        return "no_vacio"
+    return None
+
+
+def manifiesto_desde_tar(ruta_tar, carpetas_json=CARPETAS_JSON):
+    """Archivos a revisar del artifact.tar de upload-pages-artifact, con su huella y su tipo de revisión."""
+    manifiesto = {}
+    with tarfile.open(ruta_tar, "r") as t:
+        for miembro in t.getmembers():
+            if not miembro.isfile():
+                continue
+            nombre = miembro.name[2:] if miembro.name.startswith("./") else miembro.name
+            tipo = _tipo(nombre, carpetas_json)
+            if tipo == "completo":
+                manifiesto[nombre] = huella(t.extractfile(miembro).read(), tipo)
+            elif tipo:
+                # Sólo el largo: no hace falta leer (ni hashear) JSON de 15 MB que se revisan por cabecera.
+                manifiesto[nombre] = {"bytes": miembro.size, "sha256": None, "tipo": tipo}
+    return manifiesto
+
+
+def direccion(base, nombre):
+    """URL del archivo, sin parámetros (el CDN los ignora en su caché)."""
+    return base.rstrip("/") + "/" + nombre
+
+
+def decodificar(cuerpo, codificacion):
+    """Descomprime como lo haría el navegador."""
+    if codificacion and codificacion.lower() == "gzip":
+        return gzip.decompress(cuerpo)
+    if codificacion and codificacion.lower() == "deflate":
+        return zlib.decompress(cuerpo)
+    return cuerpo
+
+
+def revisar(esperado, respuesta):
+    """Devuelve None si la respuesta sirve, o el texto del problema.
+
+    `respuesta` trae "status" y "error", más "cuerpo" (bytes, para tipo completo) o "largo" (int, para no_vacio).
+    """
+    if respuesta.get("error"):
+        return "sin respuesta: %s" % respuesta["error"]
+    if respuesta.get("status") != 200:
+        return "HTTP %s" % respuesta.get("status")
+    cuerpo = respuesta.get("cuerpo")
+    largo = len(cuerpo) if cuerpo is not None else respuesta.get("largo")
+    if not largo and esperado["bytes"] == 0:
+        return None
+    if not largo:
+        return "HTTP 200 con 0 bytes (el artefacto trae %d)" % esperado["bytes"]
+    if esperado["tipo"] == "completo" and hashlib.sha256(cuerpo).hexdigest() != esperado["sha256"]:
+        return "contenido distinto al artefacto: %d bytes servidos, %d en el artefacto" % (len(cuerpo), esperado["bytes"])
+    return None
+
+
+def vigilar(manifiesto, bajar, intentos, espera_s, espera_inicial_s=0.0, dormir=time.sleep, log=print,
+            pasadas_limpias=2):
+    """Revisa todo el manifiesto en pasadas y decide ok, mal o sin_dato.
+
+    `bajar(nombre, tipo, intento)` devuelve la respuesta (ver `revisar`); se inyecta para probar sin red.
+    """
+    if "index.html" not in manifiesto or not any("/" not in n and n.endswith(".js") for n in manifiesto):
+        return {"estado": "sin_dato", "problemas": [], "intentos": 0, "revisados": len(manifiesto),
+                "motivo": "el artefacto no trae index.html o ningún .js de primer nivel"}
+    if espera_inicial_s:
+        log("espero %.0f s a que venza la caché del CDN" % espera_inicial_s)
+        dormir(espera_inicial_s)
+    nombres = sorted(manifiesto)
+    malas_por_pasada = []
+    ultimo = {}
+    seguidas = 0
+    hechos = 0
+    for intento in range(intentos):
+        hechos = intento + 1
+        malas = set()
+        for nombre in nombres:
+            problema = revisar(manifiesto[nombre], bajar(nombre, manifiesto[nombre]["tipo"], intento))
+            if problema:
+                ultimo[nombre] = problema
+                malas.add(nombre)
+        malas_por_pasada.append(malas)
+        seguidas = seguidas + 1 if not malas else 0
+        log("pasada %d de %d: %d de %d archivos mal" % (hechos, intentos, len(malas), len(nombres)))
+        if seguidas >= pasadas_limpias:
+            return {"estado": "ok", "problemas": [], "intentos": hechos, "revisados": len(nombres)}
+        if intento < intentos - 1:
+            dormir(espera_s)
+    recientes = set().union(*malas_por_pasada[-3:])
+    problemas = [{"archivo": n, "detalle": ultimo[n], "pasadas_mal": sum(n in s for s in malas_por_pasada)}
+                 for n in nombres if n in recientes]
+    return {"estado": "mal", "problemas": problemas, "intentos": hechos, "revisados": len(nombres)}
+
+
+def codigo_salida(resultado):
+    return {"ok": 0, "mal": 1}.get(resultado["estado"], 2)
+
+
+def bajar_de_la_red(base, timeout_s=60):
+    """Descarga real con urllib, pidiendo gzip como un navegador. no_vacio: HEAD y Content-Length (GET si falta)."""
+    def pedir(url, metodo):
+        req = urllib.request.Request(url, method=metodo,
+                                     headers={"User-Agent": AGENTE, "Accept-Encoding": "gzip"})
+        return urllib.request.urlopen(req, timeout=timeout_s)
+
+    def bajar(nombre, tipo, intento):
+        url = direccion(base, nombre)
+        try:
+            if tipo == "no_vacio":
+                with pedir(url, "HEAD") as r:
+                    largo = r.headers.get("Content-Length")
+                    if largo is not None:
+                        return {"status": r.status, "largo": int(largo), "error": None}
+            with pedir(url, "GET") as r:
+                cuerpo = decodificar(r.read(), r.headers.get("Content-Encoding"))
+                return {"status": r.status, "cuerpo": cuerpo, "error": None}
+        except urllib.error.HTTPError as e:
+            return {"status": e.code, "largo": 0, "error": None}
+        except Exception as e:  # noqa: BLE001 (red caída, timeout, gzip roto: todo es «sin respuesta»)
+            return {"status": None, "error": "%s: %s" % (type(e).__name__, e)}
+    return bajar
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument("--tar", required=True, help="artifact.tar del despliegue (artefacto github-pages)")
+    p.add_argument("--base-url", required=True, help="raíz del sitio, p. ej. https://usuario.github.io/repo/")
+    p.add_argument("--espera-inicial-s", type=float, default=660.0, help="más que el max-age=600 del CDN")
+    p.add_argument("--intentos", type=int, default=4)
+    p.add_argument("--espera-s", type=float, default=120.0)
+    p.add_argument("--json-out", default=None)
+    a = p.parse_args(argv)
+
+    try:
+        manifiesto = manifiesto_desde_tar(a.tar)
+    except (OSError, tarfile.TarError) as e:
+        manifiesto = {}
+        print("no pude leer el artefacto: %s" % e, flush=True)
+    completos = sum(v["tipo"] == "completo" for v in manifiesto.values())
+    print("a revisar: %d de primer nivel (contenido) y %d JSON del tablero (largo)" % (
+        completos, len(manifiesto) - completos), flush=True)
+    resultado = vigilar(manifiesto, bajar_de_la_red(a.base_url), a.intentos, a.espera_s, a.espera_inicial_s,
+                        log=lambda s: print(s, flush=True))
+    for prob in resultado["problemas"]:
+        print("MAL %s: %s (mal en %d de %d pasadas)" % (prob["archivo"], prob["detalle"], prob["pasadas_mal"],
+                                                        resultado["intentos"]), flush=True)
+    print("estado: %s" % resultado["estado"], flush=True)
+    if a.json_out:
+        with open(a.json_out, "w", encoding="utf-8") as f:
+            json.dump(resultado, f, ensure_ascii=False, indent=1)
+    return codigo_salida(resultado)
+
+
+def _main_seguro():
+    """Una excepción inesperada es «sin dato» (2), no «mal» (1): el workflow arma el issue con el JSON de salida."""
+    try:
+        return main()
+    except Exception:  # noqa: BLE001
+        import traceback
+        traceback.print_exc()
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(_main_seguro())
