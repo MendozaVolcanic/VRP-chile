@@ -323,7 +323,75 @@ def test_cableado_carga_linea_base_y_refresco_puede_sonar():
     assert "revisarNuevos(true)" in ini, "la carga fija la línea base (no suena)"
     assert "revisarNuevos(false)" in ini.split("setInterval", 1)[1], "el refresco de 15 min es el que puede sonar"
     rn = _fuente(src, "revisarNuevos")
-    assert "AvisoNuevo.revisar(" in rn and "AvisoNuevo.debeSonar(" in rn and "AvisoNuevo.guardar(" in rn
+    assert "AvisoNuevo.revisar(" in rn and "AvisoNuevo.debeSonar(" in rn and "guardarAvisos(" in rn
+    assert "AvisoNuevo.cargar(almacenAvisos(), _estadoAvisos)" in rn, "con la memoria como respaldo (verificador de #1329)"
+    assert "AvisoNuevo.guardar(" in _fuente(src, "guardarAvisos")
     assert 'id="btn-sonido"' in src and 'id="aviso-nuevos"' in src
     rm = _fuente(src, "renderMosaico")
     assert "AvisoNuevo.reconocer(" in rm and "stopPropagation" in rm, "acuse con clic en la tarjeta o en «visto»"
+
+
+# ── (6) verificador de #1329: localStorage bloqueado o lleno ───────────────────────────────────────────────────────
+# POR QUÉ. Sin localStorage (modo privado, política del navegador) cada refresco releía un almacén vacío y tomaba línea
+# base: nunca había recuadro ni sonido, una alerta perdida en silencio. Con la cuota llena setItem fallaba, lo visto no se
+# guardaba y la misma pasada volvía a ser nueva en cada refresco: sonaba cada 15 min. El estado en memoria de la página
+# es el respaldo: guardar() dice si guardó y cargar() usa la memoria cuando la última escritura falló.
+
+def test_modulo_guardar_dice_si_guardo_y_cargar_usa_la_memoria():
+    o = _node(_con_modulo("""
+const lleno = { m: JSON.stringify({ v: {} }), getItem() { return this.m; },   // lo que quedó antes de llenarse
+                setItem() { const e = new Error('cuota'); e.name = 'QuotaExceededError'; throw e; } };
+const bloqueado = { getItem() { throw new Error('bloqueado'); }, setItem() { throw new Error('bloqueado'); } };
+const res = {};
+for (const [nombre, s] of [['lleno', lleno], ['bloqueado', bloqueado]]) {
+  let mem = null; const nuevas = [];
+  for (const [i, pas] of [DATOS.base, DATOS.mas, DATOS.mas, DATOS.mas].entries()) {
+    const e = A.cargar(s, mem);
+    const r = A.revisar(e, 'Lascar', pas, %(a)d + i * 1000);
+    const ok = A.guardar(s, e);
+    e._almacenFallo = !ok; mem = e;
+    nuevas.push(r.nuevas.length);
+  }
+  res[nombre] = { nuevas, pend: A.pendiente(mem, 'Lascar', %(a)d + 5000), ok: A.guardar(s, mem) };
+}
+const bien = almacen(); const e0 = A.cargar(bien, null); res.okBien = A.guardar(bien, e0);
+process.stdout.write(JSON.stringify(res));""" % {"a": AHORA}),
+              {"base": [_p("VIIRS_NOAA20|2025-12-13 00:00", 4)],
+               "mas": [_p("VIIRS_NOAA20|2025-12-13 00:00", 4), _p("VIIRS_NOAA21|2025-12-13 03:00", 1)]})
+    for k in ("lleno", "bloqueado"):
+        assert o[k]["nuevas"] == [0, 1, 0, 0], (k, o[k])   # una sola vez nueva, no en cada refresco
+        assert o[k]["pend"] is True and o[k]["ok"] is False, (k, o[k])
+    assert o["okBien"] is True
+
+
+def _revisar_nuevos_js(src, almacen_js):
+    """revisarNuevos de la página, con su almacén y su helper de guardado, sobre un volcán con MIROVA."""
+    m = re.search(r"const _almacenVacio = [^\n]*\n", src)
+    assert m, "no encontré _almacenVacio"
+    return ("const A = require(" + json.dumps(str(MODULO)) + ");\nglobal.AvisoNuevo = A;\n"
+            + "global.window = { get localStorage() { " + almacen_js + " } };\n"
+            + "let _estadoAvisos = { v: {} };\nlet sonidos = 0;\n"
+            + "const _sonido = { sonar() { sonidos++; return true; }, estado() { return 'activo'; } };\n"
+            + "function pintarBotonSonido() {}\n"
+            + "const V = { name: 'Lascar', display: 'Láscar', inner_radius_km: 5 };\n"
+            + "function volcanesVisibles() { return [V]; }\nfunction esPreliminar() { return false; }\n"
+            + "const allData = { Lascar: { records: [], falla: null } };\n"
+            + "function pasadasParaAviso(v, recs) { return recs; }\n"
+            + m.group(0) + "\n".join(_fuente(src, f) for f in ("almacenAvisos", "guardarAvisos", "revisarNuevos")) + "\n")
+
+
+@pytest.mark.parametrize("almacen_js", [
+    "throw new Error('bloqueado');",   # acceder a localStorage lanza (modo privado, política)
+    "return { getItem() { return null; }, setItem() { const e = new Error('cuota'); e.name = 'QuotaExceededError'; throw e; } };",
+])
+def test_pagina_sin_localstorage_util_avisa_una_vez(almacen_js):
+    src = _src()
+    o = _node(_revisar_nuevos_js(src, almacen_js) + """
+const base = [DATOS.p0], mas = [DATOS.p0, DATOS.p1];
+const real = Date.now; Date.now = () => %(a)d;
+allData.Lascar.records = base; revisarNuevos(true);
+allData.Lascar.records = mas;
+revisarNuevos(false); const s1 = sonidos; revisarNuevos(false); revisarNuevos(false);
+process.stdout.write(JSON.stringify({ s1, total: sonidos, pend: A.pendiente(_estadoAvisos, 'Lascar', %(a)d) }));""" % {"a": AHORA},
+              {"p0": _p("VIIRS_NOAA20|2025-12-13 00:00", 4), "p1": _p("VIIRS_NOAA21|2025-12-13 03:00", 1)})
+    assert o == {"s1": 1, "total": 1, "pend": True}, o

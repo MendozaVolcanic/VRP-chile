@@ -2,9 +2,9 @@
 // parpadea en la tarjeta del volcán y, si se activa, un sonido. Sólo display: no cambia ninguna detección ni ningún valor.
 //
 // POR QUÉ. El mosaico se deja abierto en una pantalla y se refresca solo cada 15 min; sin aviso, una pasada con calor
-// que llega a las 4 de la mañana se ve sólo si alguien compara el gráfico con el de antes. El patrón viene de Mirova-v1
-// (index.html, «aviso de datos nuevos») y de C:\Users\nmend\OneDrive\Escritorio\claude\GUIA_ALERTAS_DATOS_NUEVOS.md;
-// las diferencias y su porqué están en el cuerpo del PR y en tests/test_mosaico_alertas_s222.py.
+// que llega a las 4 de la mañana se ve sólo si alguien compara el gráfico con el de antes. El patrón viene del «aviso de
+// datos nuevos» de Mirova-v1 (su index.html); las diferencias y su porqué están en el cuerpo del PR #1329 y en
+// tests/test_mosaico_alertas_s222.py.
 //
 // QUÉ ES NUEVO. Una pasada con anomalía (la que el mosaico dibuja como punto: nocturna con potencia publicada, o de
 // día con su sol) que este navegador no había visto. La clave de una pasada es «sensor|datetime_utc». Se guarda en
@@ -16,6 +16,15 @@
 //   * Lo visto se olvida a los 7 días (RETENCION_MS, mayor que la ventana, para que nada vuelva a parecer nuevo).
 //   * Una lectura que falla (archivo sin leer, cero pasadas) no borra lo visto.
 //   * El recuadro queda guardado (pendiente) hasta el acuse o DURACION_MS: recargar la página no lo apaga ni suena.
+//   * Un record ya visto sin anomalía que después pasa a tenerla (por ejemplo, el reemplazo del dato rápido NRT por el
+//     Standard de la misma pasada, con la misma clave) cuenta como nuevo si es de las últimas 48 h, y puede sonar: es una
+//     anomalía que la tarjeta no mostraba. El reemplazo de una pasada que ya tenía anomalía no repite (misma clave).
+//   * Sin localStorage útil (bloqueado o con la cuota llena), la memoria de la página es el respaldo: guardar() devuelve
+//     false y cargar() usa el último estado en memoria en vez de releer un almacén vacío o viejo (verificador de #1329:
+//     antes no avisaba nunca con el almacén bloqueado y, con la cuota llena, la misma pasada sonaba en cada refresco).
+//   * Varias pestañas comparten lo guardado: la pasada que una ya guardó como vista no es nueva para la otra (sólo
+//     suenan las dos si las dos ven la llegada antes de que cualquiera guarde), y el acuse de una llega a la otra por el
+//     evento «storage» del navegador (mosaico.html lo escucha).
 //
 // UN SOLO LUGAR para la lógica (A102); mosaico.html la usa. Prueba: tests/test_mosaico_alertas_s222.py
 (function (raiz) {
@@ -47,8 +56,25 @@
     return { v: {} };
   }
 
+  // Devuelve true si guardó. Sólo se guarda `v` (la marca _almacenFallo es de la página, no del almacén).
   function guardar(storage, estado) {
-    try { storage.setItem(CLAVE_VISTOS, JSON.stringify(estado)); } catch (e) { /* sin memoria: el aviso sigue en la página */ }
+    try { storage.setItem(CLAVE_VISTOS, JSON.stringify({ v: estado.v })); return true; } catch (e) { return false; }
+  }
+
+  // Estado de trabajo de un ciclo. `memoria` es el último estado de esta página (null en la carga). Si la última escritura
+  // falló (memoria._almacenFallo), lo guardado no sirve (vacío o viejo) y manda la memoria. Si no, manda lo guardado,
+  // porque trae el acuse de otra pestaña, unido con lo visto en memoria (lo visto sólo crece, así que unir no revive nada).
+  function cargar(storage, memoria) {
+    if (memoria && memoria._almacenFallo) return memoria;
+    const g = leer(storage);
+    if (!memoria || !memoria.v) return g;
+    for (const n of Object.keys(memoria.v)) {
+      const m = memoria.v[n];
+      if (!g.v[n]) { g.v[n] = { vistas: Object.assign({}, m.vistas) }; continue; }
+      if (!g.v[n].vistas || typeof g.v[n].vistas !== "object") g.v[n].vistas = {};
+      for (const k of Object.keys(m.vistas || {})) if (!(k in g.v[n].vistas)) g.v[n].vistas[k] = m.vistas[k];
+    }
+    return g;
   }
 
   // pasadas: [{clave, t (ms), nocturna}]. Devuelve {nuevas, lineaBase} y actualiza `estado`.
@@ -150,7 +176,7 @@
     return { estado, sonar, alternar, desbloquear };
   }
 
-  const api = { CLAVE_VISTOS, CLAVE_SONIDO, VENTANA_MS, RETENCION_MS, DURACION_MS, claveDePasada, leer, guardar, revisar,
+  const api = { CLAVE_VISTOS, CLAVE_SONIDO, VENTANA_MS, RETENCION_MS, DURACION_MS, claveDePasada, leer, guardar, cargar, revisar,
                 pendiente, pendientes, reconocer, debeSonar, crearSonido };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else raiz.AvisoNuevo = api;

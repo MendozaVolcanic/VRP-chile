@@ -110,6 +110,7 @@ main { padding: 12px 24px 32px; max-width: 1600px; margin: 0 auto; }
 .ctrl-sonido { font: inherit; font-size: 0.74rem; cursor: pointer; }
 .ctrl-sonido.activo { color: var(--text); border-color: var(--cyan); }
 .ctrl-sonido.bloqueado { color: #ffd97a; border-color: #ffc107; animation: pulse 2s infinite; }
+@media (prefers-reduced-motion: reduce) { .ctrl-sonido.bloqueado { animation: none; } }   /* el texto «⚠ Activar sonido» y el ámbar bastan */
 /* S221: los preliminares de la sombra diaria, con borde punteado como en index.html */
 .mini-card.preliminar { border-style: dashed; }
 .mc-preliminar { font-size: 0.6rem; color: var(--yellow); margin-top: 3px; letter-spacing: 0.2px; }
@@ -1172,8 +1173,8 @@ function renderMosaico() {
                              id: "tarjeta-" + v.name });
     // S222: acuse del dato nuevo. Se relee lo guardado (otra pestaña pudo cambiarlo) y se guarda sin este volcán.
     const marcarVisto = () => {
-      const st = almacenAvisos(), e = AvisoNuevo.leer(st);
-      AvisoNuevo.reconocer(e, v.name); AvisoNuevo.guardar(st, e); _estadoAvisos = e;
+      const e = AvisoNuevo.cargar(almacenAvisos(), _estadoAvisos);
+      AvisoNuevo.reconocer(e, v.name); guardarAvisos(e);
     };
     card.addEventListener("click", () => {
       if (nuevo) marcarVisto();   // S222: abrir el volcán es haberlo visto
@@ -1322,10 +1323,17 @@ function renderMosaico() {
 // POR QUÉ aquí y no en el módulo: qué pasada cuenta como anomalía es el predicado de la tarjeta de esta página
 // (isSummitDetection, isValidDetection y eqVrpDisplay mayor que cero, el de latestVRP), de noche y de día; el módulo
 // sólo compara contra lo ya visto. Una escena sin datos no es pasada.
-let _estadoAvisos = { v: {} }, _sonido = null;
-const _almacenVacio = { getItem: () => null, setItem: () => {} };
+let _estadoAvisos = null, _sonido = null;   // null hasta la primera revisión (verificador de #1329: es el respaldo en memoria)
+const _almacenVacio = { getItem: () => null, setItem: () => { throw new Error("sin localStorage"); } };   // guardar() devuelve false
 function almacenAvisos() {
   try { return window.localStorage || _almacenVacio; } catch (e) { return _almacenVacio; }   // bloqueado: sin memoria
+}
+// Verificador de #1329. POR QUÉ: con localStorage bloqueado o lleno, releer lo guardado en cada refresco daba un almacén
+// vacío (línea base cada vez: nunca avisaba) o viejo (la misma pasada nueva cada 15 min: sonaba sin parar). Si no se pudo
+// guardar, la marca _almacenFallo hace que AvisoNuevo.cargar use la memoria de la página en el ciclo siguiente.
+function guardarAvisos(e) {
+  e._almacenFallo = !AvisoNuevo.guardar(almacenAvisos(), e);
+  _estadoAvisos = e;
 }
 function pasadasParaAviso(v, records) {
   const out = [];
@@ -1341,7 +1349,7 @@ function pasadasParaAviso(v, records) {
 // que todo pareciera nuevo en la lectura siguiente.
 function revisarNuevos(cargaInicial) {
   if (typeof AvisoNuevo === "undefined") return;
-  const st = almacenAvisos(), estado = AvisoNuevo.leer(st), ahora = Date.now();
+  const estado = AvisoNuevo.cargar(almacenAvisos(), _estadoAvisos), ahora = Date.now();
   const sonoras = [];
   for (const v of volcanesVisibles()) {
     const d = allData[v.name];
@@ -1349,8 +1357,7 @@ function revisarNuevos(cargaInicial) {
     const r = AvisoNuevo.revisar(estado, v.name, pasadasParaAviso(v, d.records), ahora);
     if (AvisoNuevo.debeSonar(r.nuevas, { cargaInicial, preliminar: esPreliminar(v) })) sonoras.push(v.display);
   }
-  AvisoNuevo.guardar(st, estado);
-  _estadoAvisos = estado;
+  guardarAvisos(estado);
   // Un sonido por refresco aunque lleguen varios volcanes (la guía de alertas: por evento, no por pasada).
   if (sonoras.length && _sonido && !_sonido.sonar()) {
     console.warn("VRP Chile: pasada nueva con anomalía en " + sonoras.join(", ") + "; sonido no emitido (" + _sonido.estado() + ")");
@@ -1376,14 +1383,25 @@ function pintarAvisoNuevos() {
   }
   const todo = el("button", { type: "button", className: "btn-aviso", textContent: "visto todo", title: "Apagar el recuadro rojo de todas las tarjetas" });
   todo.addEventListener("click", () => {
-    const st = almacenAvisos(), e = AvisoNuevo.leer(st);
+    const e = AvisoNuevo.cargar(almacenAvisos(), _estadoAvisos);
     for (const n of lista) AvisoNuevo.reconocer(e, n);
-    AvisoNuevo.guardar(st, e); _estadoAvisos = e;
+    guardarAvisos(e);
     for (const n of lista) { const t = document.getElementById("tarjeta-" + n); if (t) { t.classList.remove("dato-nuevo"); const f = t.querySelector(".mc-dato-nuevo"); if (f) f.remove(); } }
     pintarAvisoNuevos();
   });
   caja.appendChild(todo);
 }
+// Verificador de #1329: el acuse hecho en otra pestaña llega por el evento «storage» y apaga aquí el recuadro sin esperar
+// el refresco. Sólo apaga: un dato nuevo visto por la otra pestaña aparece aquí en el refresco siguiente, ya sin sonar.
+window.addEventListener("storage", (ev) => {
+  if (typeof AvisoNuevo === "undefined" || ev.key !== AvisoNuevo.CLAVE_VISTOS || !_estadoAvisos) return;
+  _estadoAvisos = AvisoNuevo.cargar(almacenAvisos(), _estadoAvisos);
+  for (const c of document.querySelectorAll(".mini-card.dato-nuevo")) {
+    if (AvisoNuevo.pendiente(_estadoAvisos, c.id.replace(/^tarjeta-/, ""), Date.now())) continue;
+    c.classList.remove("dato-nuevo"); const f = c.querySelector(".mc-dato-nuevo"); if (f) f.remove();
+  }
+  pintarAvisoNuevos();
+});
 function pintarResumenFrescura() {
   const caja = document.getElementById("resumen-frescura");
   if (!caja) return;
