@@ -27,7 +27,9 @@ Pruebas: `tests/test_aplicar_copahue_circulo_s222.py`.
 - **Misma detección, mismo record.** Si el reproceso da el mismo número de píxeles, la misma potencia y las mismas
   celdas, se conserva el record publicado y sólo se anota `diag_codigo_mirova.roi = "circulo"`. Así no se aplican de
   rebote cambios de código posteriores a la publicación (la clase desde el centro de la grilla de S216 rige sólo hacia
-  adelante).
+  adelante). Consecuencia: esas pasadas dicen `roi = "circulo"` pero conservan el `regimen.codigo_sha` con que se
+  publicaron y no traen los campos de diagnóstico que el código agregó después; la caja anotada dice con qué región
+  quedó la detección, no qué código escribió el record (para eso, `regimen`).
 - **Lo que ya dice `circulo` no se toca.** Lo escribió el NRT con la detección vigente; además el script queda
   idempotente frente a un main que el NRT sigue escribiendo entre intentos del workflow.
 - **Las pasadas de día se conservan.** El perfil del reproceso no procesa VIIRS de día. Las 52 pasadas de día
@@ -39,12 +41,15 @@ Pruebas: `tests/test_aplicar_copahue_circulo_s222.py`.
 
 De `ensayo/informe.json`, `efecto_reemplazo_salida.txt` y `ensayo/inventario_alertas_salida.txt`:
 
-- 2.910 pasadas nocturnas VIIRS 750 en la ventana, 2.910 con par en el reproceso: 0 sin par, 0 agregadas.
+- 2.910 pasadas nocturnas VIIRS 750 en la ventana, 2.910 con par en el reproceso: 0 sin par, 0 agregadas (el .sh no
+  tolera ninguna de las dos).
 - 2.909 con la misma detección: se conservan y sólo cambia la caja anotada.
-- 1 cambia: 2026-08-10 05:54 NOAA-20, de 0 a 0,422 MW (1 píxel, clase `summit`, a 3,716 km). Es la misma que dio el A/B
-  de #1327 y pasa a ser una alerta nueva del tablero.
+- 1 cambia: 2026-08-10 05:54 NOAA-20, de 0 a 0,422 MW (1 píxel, clase `summit`, a 3,716 km). Es la pasada que cambió en
+  el A/B que motivó #1327, y pasa a ser una alerta nueva del tablero.
+- Quedan iguales 55: las 52 de día y 3 del 2026-12-13 que el NRT ya escribió con `circulo` (fuera de la ventana).
 - Alertas publicadas de Copahue VIIRS 750 intactas: 2026-01-19 05:06 NOAA-21 (5,074 MW) y 2026-10-19 05:24 SNPP
-  (0,912 MW). Inventario de alertas: 0 perdidas, 1 nueva.
+  (0,912 MW). Además, las 25 pasadas VIIRS 750 con potencia de la serie (las 2 alertas y otras 23 que el tablero no
+  publica como alerta) quedan con la misma potencia. Inventario de alertas: 0 perdidas, 1 nueva.
 - Los 4.377 records de MODIS y VIIRS 375 del archivo no cambian.
 - Tras aplicar, el chequeo de caja da: 52 sin circulo, las 52 de día anteriores a #1327, sin reproceso, todas 0 MW.
 

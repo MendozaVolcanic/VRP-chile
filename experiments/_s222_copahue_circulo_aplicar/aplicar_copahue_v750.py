@@ -44,11 +44,16 @@ REGLAS, y por qué:
 - Sin par nocturno: el reproceso no tiene esa pasada; con el mismo código de la vía sólo pasa si una descarga falló.
   Se conserva y se lista; sobre el tope se rehúsa. Además se rehúsa todo día con VIIRS 750 nocturno por reemplazar y
   ningún VIIRS 750 en la unión (un trozo que no bajó esa familia). El tope del .sh es 0.
-- Pasadas sólo del reproceso: se agregan (la vía las ve con la caja nueva y el NRT no las tenía).
+- Pasadas sólo del reproceso: se agregan (la vía las ve con la caja nueva y el NRT no las tenía), pero con tope: el
+  ensayo dio 0 y el .sh no tolera ninguna (verificador S222, hallazgo 1: sin tope, un reproceso con pasadas de más
+  entraba sin aviso mientras las sin par sí se rehúsan).
 - Todo record del reproceso tiene que venir del perfil `_s172_retro_paquete`, con `via_codigo_mirova` verdadero y con
   `regimen.codigo_sha` = `CODIGO_SHA` (el commit con `circulo`; lo vigila la prueba), y cada VIIRS 750 con
   `diag_codigo_mirova.roi` = `circulo`. La unión no puede tener huecos de calendario en la ventana.
-- TODO O NADA: si algo se rehúsa, no escribe y sale con 2. Por defecto es ENSAYO; `--aplicar` escribe.
+- TODO O NADA: si algo se rehúsa, no escribe y sale con 2. Por defecto es ENSAYO; `--aplicar` escribe, a un archivo
+  temporal que reemplaza al publicado sólo al terminar (verificador S222, hallazgo 3).
+- Los días cubiertos por la unión se leen de su informe; el rehúso por día con VIIRS 750 nocturno publicado y ninguno
+  en la unión lo comprueba además desde los records.
 
 Uso:
     python experiments/_s222_copahue_circulo_aplicar/aplicar_copahue_v750.py --max-sin-par 0 --informe <json> [--aplicar]
@@ -62,6 +67,7 @@ import copy
 import gzip
 import hashlib
 import json
+import os
 import sys
 from datetime import date
 from pathlib import Path
@@ -279,7 +285,7 @@ def reemplazar(operacional: dict, union: dict, desde: str, hasta: str) -> tuple[
 # una serie a medio reemplazar tendría dos cajas sin que nada lo diga.
 
 def correr(datos: Path, union_p: Path, informe_union_p: Path, hasta: str | None, max_sin_par: float,
-           aplicar: bool) -> dict:
+           aplicar: bool, max_agregados: int = 0) -> dict:
     union = json.loads(gzip.decompress(union_p.read_bytes()))
     inf_u = json.loads(informe_union_p.read_text(encoding="utf-8"))
     hasta = hasta or (inf_u.get("volcanes") or {}).get(VOLCAN, {}).get("hasta")
@@ -291,17 +297,22 @@ def correr(datos: Path, union_p: Path, informe_union_p: Path, hasta: str | None,
     sha_antes = _sha(ruta)
     operacional = json.loads(ruta.read_text(encoding="utf-8"))
     store, inf = reemplazar(operacional, union, DESDE, hasta)
-    inf.update({"aplicado": False, "max_sin_par": max_sin_par, "sha256_antes": sha_antes,
+    inf.update({"aplicado": False, "max_sin_par": max_sin_par, "max_agregados": max_agregados,
+                "sha256_antes": sha_antes,
                 "union_sha256": _sha(union_p), "codigo_sha_reproceso": CODIGO_SHA})
     if inf["dias_v750_publicados_sin_union"]:
         raise Rehusado(f"REHUSADO: días con VIIRS 750 nocturno publicado y ninguno en la unión: "
                        f"{inf['dias_v750_publicados_sin_union'][:10]}", inf)
     if inf["fraccion_sin_par"] > max_sin_par:
         raise Rehusado(f"REHUSADO: sin par {inf['fraccion_sin_par']:.2%} sobre el tope {max_sin_par:.2%}", inf)
+    if inf["agregados"] > max_agregados:
+        raise Rehusado(f"REHUSADO: {inf['agregados']} pasadas sólo del reproceso sobre el tope {max_agregados}", inf)
     if not aplicar:
         return inf
-    with open(ruta, "w", encoding="utf-8") as f:
+    tmp = ruta.with_name(ruta.name + ".tmp")
+    with open(tmp, "w", encoding="utf-8") as f:
         json.dump(store, f, indent=2)
+    os.replace(tmp, ruta)
     inf["sha256_despues"] = _sha(ruta)
     inf["aplicado"] = True
     return inf
@@ -317,12 +328,14 @@ def main(argv=None) -> int:
     ap.add_argument("--informe-union", default=str(INFORME_UNION))
     ap.add_argument("--hasta", default=None, help="último día de la ventana (por defecto, el de la unión)")
     ap.add_argument("--max-sin-par", type=float, required=True)
+    ap.add_argument("--max-agregados", type=int, default=0)
     ap.add_argument("--informe", required=True)
     ap.add_argument("--aplicar", action="store_true")
     a = ap.parse_args(argv)
     codigo = 0
     try:
-        inf = correr(Path(a.datos), Path(a.union), Path(a.informe_union), a.hasta, a.max_sin_par, a.aplicar)
+        inf = correr(Path(a.datos), Path(a.union), Path(a.informe_union), a.hasta, a.max_sin_par, a.aplicar,
+                     a.max_agregados)
     except Rehusado as e:
         print(e.args[0], file=sys.stderr)
         print("no se escribe nada", file=sys.stderr)

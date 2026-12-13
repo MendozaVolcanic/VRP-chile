@@ -308,6 +308,28 @@ def test_correr_valida_la_union_antes_de_escribir(tmp_path, cambio):
     assert (datos / f"{V}.json").read_bytes() == antes
 
 
+def test_agregados_sobre_el_tope_se_rehusan_y_no_escriben(tmp_path):
+    """Verificador S222, hallazgo 1: una pasada sólo del reproceso no entra sin aviso."""
+    pubs = [pub("2025-02-16 05:00")]
+    union = [rec("2025-02-16 05:00", "VIIRS_NOAA20_750"), rec("2025-02-17 05:00", "VIIRS_NOAA20_750", vrp=0.5)]
+    datos, u, iu = _arbol(tmp_path, pubs, union)
+    antes = (datos / f"{V}.json").read_bytes()
+    informe = tmp_path / "inf.json"
+    assert _main(datos, u, iu, informe, 0, True) == 2
+    assert (datos / f"{V}.json").read_bytes() == antes
+    assert json.loads(informe.read_text(encoding="utf-8"))["agregados"] == 1
+    assert ap.main(["--datos", str(datos), "--union", str(u), "--informe-union", str(iu), "--max-sin-par", "0",
+                    "--max-agregados", "1", "--informe", str(informe), "--aplicar"]) == 0
+
+
+def test_escribe_con_indent_2_sin_dejar_temporal(tmp_path):
+    datos, u, iu = _arbol(tmp_path, [pub("2025-02-16 05:00")], [rec("2025-02-16 05:00", "VIIRS_NOAA20_750")])
+    assert _main(datos, u, iu, tmp_path / "inf.json", 0, True) == 0
+    texto = (datos / f"{V}.json").read_text(encoding="utf-8")
+    assert texto == json.dumps(json.loads(texto), indent=2)
+    assert sorted(p.name for p in datos.iterdir()) == [f"{V}.json"]
+
+
 def test_el_sh_no_tolera_sin_par():
     sh = (CARPETA / "aplicar_copahue_v750.sh").read_text(encoding="utf-8")
     assert '"${MAX_SIN_PAR:-0}"' in sh and "--aplicar" in sh and "set -euo pipefail" in sh
