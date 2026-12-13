@@ -1,0 +1,41 @@
+ciega2.py sha256 cdae38a1a331d1790fd92a8a812709f11fba892c8a3d7268985147f1a3bafa43
+D:\vrp-trabajo\temporales\s221\busqueda_ciega_v2\ciega2.py:119: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  log(f"volcán {volcan}; ventana {VENTANA}; {datetime.utcnow().isoformat(timespec='seconds')}Z")
+volcán Copahue; ventana ('2025-12-15', '2026-05-31'); 2026-12-13T06:17:09Z
+grilla 134 x 134; agua 166 celdas, margen 1004; bosque 5037; elegibles como control 15930; nulo geográfico 15087
+controles: por nivel [48, 11495, 5936, 358, 119] (índice 0 = sin controles); mediana de controles 56; 9 s
+recortes en la ventana: 483 de 483
+  pasada 1 de 483 (14 s)
+  pasada 51 de 483 (201 s)
+  pasada 101 de 483 (390 s)
+  pasada 151 de 483 (578 s)
+  pasada 201 de 483 (777 s)
+  pasada 251 de 483 (980 s)
+  pasada 301 de 483 (1171 s)
+  pasada 351 de 483 (1361 s)
+  pasada 401 de 483 (1555 s)
+  pasada 451 de 483 (1742 s)
+celdas: sin controles 48; pocas pasadas 0; analizables 17908; nulo 15087; región de prueba 2656; agua analizable 165
+  no analizables cerca del calor conocido (< 3 km): sin controles 48, pocas pasadas 0
+umbral T = 0.777 K (mediana -0.104, MAD 0.136, z 4.36); máximo de S en el nulo +0.510 K
+candidatas: 0 celdas; en el nulo 0; en la región de prueba 0
+celdas nulas con S > T (sin pedir R): 0; esperado con el cuerpo del nulo: 0,1
+sitios: 0; con alguna celda en el nulo 0; área del nulo 2122 km², densidad 0.00 sitios por 1.000 km²; área de prueba 374 km², falsos esperados en la región de prueba 0.00
+  nivel 1: 9791 celdas nulas, 0 candidatas
+  nivel 2: 5113 celdas nulas, 0 candidatas
+  nivel 3: 183 celdas nulas, 0 candidatas
+  nivel 4: 0 celdas nulas, 0 candidatas
+comparación v1 (mX sólo, umbral 0.456 K): celdas nulas sobre el umbral 22, sitios con celda nula 7, sitios totales 34
+
+Controles positivos (vecindario 3 x 3):
+  LasMaquinas: NO sale; {"punto": {"S": 0.141, "R": 0.308, "m4": 0.39, "m5": 0.287, "mX": 0.141, "mX_baja": 0.331, "mX_alta": 0.023, "nulas_con_S_mayor_o_igual": 662, "supera_max_nulo": false, "candidata": false}, "mejor_vecindario": {"S": 0.199, "R": 0.255, "m4": 0.407, "m5": 0.199, "mX": 0.228, "mX_baja": 0.386, "mX_alta": 0.132, "nulas_con_S_mayor_o_igual": 284, "supera_max_nulo": false, "candidata": false}}
+  TermasDeCopahue: NO sale; {"punto": {"S": 0.391, "R": 0.439, "m4": 0.888, "m5": 0.391, "mX": 0.544, "mX_baja": 0.822, "mX_alta": 0.383, "nulas_con_S_mayor_o_igual": 11, "supera_max_nulo": false, "candidata": false}, "mejor_vecindario": {"S": 0.391, "R": 0.439, "m4": 0.888, "m5": 0.391, "mX": 0.544, "mX_baja": 0.822, "mX_alta": 0.383, "nulas_con_S_mayor_o_igual": 11, "supera_max_nulo": false, "candidata": false}}
+Informativos:
+  LasMaquinitas (informativo): NO sale; {"punto": {"S": 0.023, "R": 0.088, "m4": 0.523, "m5": 0.524, "mX": 0.023, "mX_baja": 0.078, "mX_alta": -0.01, "nulas_con_S_mayor_o_igual": 3129, "supera_max_nulo": false, "candidata": false}, "mejor_vecindario": {"S": 0.023, "R": 0.088, "m4": 0.523, "m5": 0.524, "mX": 0.023, "mX_baja": 0.078, "mX_alta": -0.01, "nulas_con_S_mayor_o_igual": 3129, "supera_max_nulo": false, "candidata": false}}
+  Anfiteatro (informativo): NO sale; {"punto": {"S": -0.642, "R": 0.032, "m4": -0.911, "m5": -0.642, "mX": -0.238, "mX_baja": -0.217, "mX_alta": -0.25, "nulas_con_S_mayor_o_igual": 13596, "supera_max_nulo": false, "candidata": false}, "mejor_vecindario": {"S": -0.146, "R": 0.044, "m4": -0.222, "m5": -0.006, "mX": -0.146, "mX_baja": -0.118, "mX_alta": -0.162, "nulas_con_S_mayor_o_igual": 8684, "supera_max_nulo": false, "candidata": false}}
+  Crater (informativo): NO evaluable (celda del punto no analizable); {"mejor_vecindario": {"S": -2.914, "R": 0.226, "m4": -3.255, "m5": -2.914, "mX": -0.345, "mX_baja": -0.201, "mX_alta": -0.427, "nulas_con_S_mayor_o_igual": 15087, "supera_max_nulo": false, "candidata": false}}
+
+Sitios candidatos (ordenados por S del pico):
+
+Tiempo de análisis: 1864 s
+Costo de los recortes usados: 16.72 GB leídos por red (34.6 MB por pasada), 19.0 s por pasada (tiempo de cada hilo), 174 MB en disco (0.36 MB por pasada)
