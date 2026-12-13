@@ -147,8 +147,9 @@ def test_las_coordenadas_de_las_vistas_son_las_de_volcanoes_yaml():
     vs = y["volcanoes"] if isinstance(y, dict) else y
     ref = {v["name"]: (v["lat"], v["lon"]) for v in vs}
     pat = r'name:\s*"(\w+)",[^\n]*?lat:\s*(-?[\d.]+),\s*lon:\s*(-?[\d.]+)'
-    vistas = {p: _coords((FRONT / p).read_text(encoding="utf-8"), pat) for p in ("index.html", "diario.html", "mosaico.html")}
-    assert len(vistas["index.html"]) >= 45 and len(vistas["diario.html"]) == 11 and len(vistas["mosaico.html"]) == 11, \
+    # S221: index.html y mosaico.html leen la lista de frontend/volcanes.js; el mosaico ya no trae coordenadas propias
+    vistas = {p: _coords((FRONT / p).read_text(encoding="utf-8"), pat) for p in ("volcanes.js", "diario.html", "mosaico.html")}
+    assert len(vistas["volcanes.js"]) >= 45 and len(vistas["diario.html"]) == 11 and len(vistas["mosaico.html"]) == 0, \
         {k: len(v) for k, v in vistas.items()}
     for pagina, cs in vistas.items():
         for nombre, (lat, lon) in cs.items():

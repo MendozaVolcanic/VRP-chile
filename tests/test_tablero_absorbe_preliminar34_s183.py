@@ -185,9 +185,10 @@ def _sombra_real():
 def _volcanes_de_la_pagina(tmp_path):
     """Los 45 tal como los arma index.html (VOLCANOES_ALL y VOLCANOES), evaluados en node. S190 (D1 1a): son 43, la
     línea de VOLCANOES filtra a Putana y OlcaParuma antes del map."""
-    m = re.search(r"const VOLCANOES_ALL = \[.*?\n\];", _SRC, re.S)
+    src = (RAIZ / "frontend" / "volcanes.js").read_text(encoding="utf-8")   # S221: la lista se movió de index.html
+    m = re.search(r"const VOLCANOES_ALL = \[.*?\n\];", src, re.S)
     assert m, "no encontré VOLCANOES_ALL"
-    linea = re.search(r"^const VOLCANOES = VOLCANOES_ALL\.[^\n]*", _SRC, re.M).group(0)
+    linea = re.search(r"^const VOLCANOES = VOLCANOES_ALL\.[^\n]*", src, re.M).group(0)
     return _node(tmp_path, "process.stdout.write(JSON.stringify(VOLCANOES));", None, nombres=[],
                  previo=m.group(0) + "\n" + linea + "\n")
 

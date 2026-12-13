@@ -151,7 +151,7 @@ process.stdout.write(JSON.stringify({
   fuera: VOLCANOES_ALL.filter(v => !VOLCANOES.some(w => w.name === v.name)).map(v => v.name).sort(),
 }));
 """
-    src = INDEX.read_text(encoding="utf-8")
+    src = (INDEX.parent / "volcanes.js").read_text(encoding="utf-8")   # S221: la lista se movió de index.html a volcanes.js
     m = re.search(r"const VOLCANOES_ALL = \[.*?\n\];", src, re.S)
     assert m, "no encontré VOLCANOES_ALL"
     assert LINEA_VOLCANOES in src

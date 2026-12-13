@@ -24,7 +24,8 @@ import pytest
 import yaml
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-VISTAS = ["frontend/index.html", "frontend/diario.html", "frontend/mosaico.html"]
+# S221: index.html y mosaico.html leen la lista de frontend/volcanes.js (el mosaico ya no tiene la suya)
+VISTAS = ["frontend/volcanes.js", "frontend/diario.html"]
 
 
 def _regiones_yaml():

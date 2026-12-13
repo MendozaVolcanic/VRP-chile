@@ -171,9 +171,9 @@ def test_se_marca_al_cargar_y_en_la_historia_completa():
 
 
 def test_no_corre_las_lineas_citadas_por_g8():
-    """index.html:1834 (isValidDetection) lo vigila tests/test_guard_declarado_vs_efectivo_s131.py: lo de arriba no
+    """index.html:1771 (isValidDetection; era 1834 antes de S221) lo vigila tests/test_guard_declarado_vs_efectivo_s131.py: lo de arriba no
     cambió de número de línea."""
-    assert "isValidDetection" in open(HTML, encoding="utf-8").read().splitlines()[1833]
+    assert "isValidDetection" in open(HTML, encoding="utf-8").read().splitlines()[1770]
 
 
 # ── S215, cambios del verificador (s215-tablero2) ───────────────────────────────────────────────────────────────────
