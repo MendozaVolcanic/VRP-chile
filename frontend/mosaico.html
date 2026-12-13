@@ -996,19 +996,11 @@ function etiquetaSensorMosaico(s) {
 // aviso ⊘ de la tarjeta; si el máximo es la misma pasada, no se repite su cifra ni su aviso. {texto, title} o null.
 // Sólo display.
 function textoMaxDiaMosaico(maxDia, recCifra, recAviso) {
-  if (!maxDia || !maxDia.rec) return null;
-  const r = maxDia.rec, dt = String(r.datetime_utc).slice(0, 16);
-  const mc = typeof CraterNoMedido !== "undefined" ? CraterNoMedido.craterNoMedido(r) : null;
-  const st = mc && r !== recAviso ? CraterNoMedido.saturadaAlTecho(mc) : null;
-  if (r === recCifra && !st) return null;
-  const aviso = st ? " · " + CraterNoMedido.SIMBOLO + " " + CraterNoMedido.textoCrater(st) : "";
-  return {
-    texto: DiurnoTablero.SIMBOLO + " máx. de día del período: " + (r === recCifra ? "la pasada de día de arriba"
-      : fmtVRP(maxDia.v) + " MW · " + fmtLocalCL(dt) + ", " + (etiquetaSensorMosaico(r.sensor) || "sensor sin dato")) + aviso,
-    title: "Máximo de las pasadas de día del período: " + dt + " UTC, " + (nombreSensor(r.sensor) || "sensor sin dato") + ". " +
-      "De día la lectura puede incluir reflejo solar, así que no fija el valor ni el nivel de la tarjeta." +
-      (st ? " " + CraterNoMedido.tituloCrater(st) : ""),
-  };
+  // S222: el cuerpo pasó a DiurnoTablero.lineaMaximoDiurno (frontend/diurno.js) para que la tarjeta de index use la misma
+  // lógica sin copiarla; aquí quedan sólo los formatos del mosaico. El texto no cambia (tests/test_tablero_max_dia_saturada_s220.py).
+  if (typeof DiurnoTablero === "undefined" || !DiurnoTablero.lineaMaximoDiurno) return null;
+  return DiurnoTablero.lineaMaximoDiurno(maxDia, { recCifra, recAviso, cnm: typeof CraterNoMedido !== "undefined" ? CraterNoMedido : null,
+    mw: fmtVRP, hora: fmtLocalCL, sensorCorto: etiquetaSensorMosaico, sensorLargo: nombreSensor });
 }
 
 // F5-102: texto del tooltip de un día del minigráfico. Separa «se miró y no había calor» de «no hubo pasada medida».

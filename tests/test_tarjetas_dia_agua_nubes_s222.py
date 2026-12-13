@@ -138,7 +138,7 @@ def test_mosaico_delega_en_el_modulo_y_index_lo_engancha():
     assert "DiurnoTablero.lineaMaximoDiurno(" in _fuente(src, "lineaMaxDiaTarjeta")
     bc = _fuente(src, "buildCards")
     # dos veces: con barras y en la rama sin barras (un volcán con sólo detecciones de día no tiene barras nocturnas)
-    assert bc.count("lineaMaxDiaTarjeta(") == 2
+    assert bc.count("lineaMaxDiaTarjeta(") == 1 and bc.count("if (mdEl) card.appendChild(mdEl)") == 2
     assert "pasadaAvisoCrater(" in bc and "pasadaAvisoCrater(" in _fuente(src, "avisoCraterTarjeta")
 
 

@@ -150,8 +150,45 @@
     return best;
   }
 
+  // S222 (aprobado por Nicolás el 2026-12-13): la línea de la tarjeta con el máximo de día del período, para el mosaico
+  // y para index. POR QUÉ aquí: era textoMaxDiaMosaico del mosaico (S220, #1301; S221, las dos cifras de #1321) y la
+  // tarjeta de index la necesita igual (Nevados de Chillán: el mayor VRP de 30 días es la pasada de día del 2026-12-03
+  // 19:42, 116,736 MW con el techo del sensor, y el minigráfico de index es nocturno). Una sola copia de qué pasada se
+  // dice, de su saturación al techo y de la regla de no repetir (verificador de #1301): recCifra es la pasada que la
+  // tarjeta ya dice con su cifra (la línea ☀ de 48 h) y recAviso la del aviso de saturación o cráter no medido; si el
+  // máximo es la misma pasada no se repite ni su cifra ni su aviso. Cada vista pone sus formatos (o.mw, o.hora,
+  // o.sensorCorto, o.sensorLargo), su rótulo (o.rotulo) y el módulo de crater_no_medido.js (o.cnm, que este módulo no
+  // carga). Con o.breve (index), el aviso de saturación es corto, con la cifra del valor del archivo; la explicación
+  // entera va al globo. {texto, title} o null. Sólo display.
+  function lineaMaximoDiurno(maxDia, o) {
+    o = o || {};
+    if (!maxDia || !maxDia.rec) return null;
+    const C = o.cnm || null, r = maxDia.rec, dt = String(r.datetime_utc).slice(0, 16);
+    const mc = C ? C.craterNoMedido(r) : null;
+    const st = mc && r !== o.recAviso ? C.saturadaAlTecho(mc) : null;
+    if (r === o.recCifra && !st) return null;
+    const mw = o.mw || (v => v.toFixed(2));
+    const nombre = (f, s) => (f ? f(s) : s) || "sensor sin dato";
+    const aviso = !st ? "" : " · " + C.SIMBOLO + " " + (o.breve ? textoSaturadaBreve(st, mw) : C.textoCrater(st));
+    return {
+      texto: SIMBOLO + " " + (o.rotulo || "máx. de día del período") + ": " + (r === o.recCifra ? "la pasada de día de arriba"
+        : mw(maxDia.v) + " MW · " + (o.hora ? o.hora(dt) : dt) + ", " + nombre(o.sensorCorto, r.sensor)) + aviso,
+      title: "Máximo de las pasadas de día del período: " + dt + " UTC, " + nombre(o.sensorLargo, r.sensor) + ". " +
+        "De día la lectura puede incluir reflejo solar, así que no fija el valor ni el nivel de la tarjeta." +
+        (st ? " " + C.tituloCrater(st) : ""),
+    };
+  }
+  // POR QUÉ corto: en la tarjeta de index la cifra publicada ya está al lado (es el máximo), así que basta la del valor
+  // del archivo; «techo del sensor», «no es una medición» y «puede quedarse corta» van en el globo (tituloCrater).
+  function textoSaturadaBreve(st, mw) {
+    const a = st.archivo;
+    if (a && typeof a.valor === "number") return a.valor > 0 ? "saturada; con el valor del archivo, " + mw(a.valor) + " MW"
+                                                              : "saturada; sin alerta con el valor del archivo";
+    return "saturada: cifra con el techo del sensor";
+  }
+
   const DiurnoTablero = { TEXTO, RAYOS, SIMBOLO, elevacionSolar, esDiurna, marcar, iconoSol, estiloPunto,
-                          puntosDiarios, dataset, maximoDiurno };
+                          puntosDiarios, dataset, maximoDiurno, lineaMaximoDiurno };
 
   if (typeof module !== "undefined" && module.exports) module.exports = DiurnoTablero;
   else raiz.DiurnoTablero = DiurnoTablero;
