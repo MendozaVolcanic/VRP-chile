@@ -1,0 +1,37 @@
+ciega2.py sha256 cdae38a1a331d1790fd92a8a812709f11fba892c8a3d7268985147f1a3bafa43
+D:\vrp-trabajo\temporales\s221\busqueda_ciega_v2\ciega2.py:119: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  log(f"volcán {volcan}; ventana {VENTANA}; {datetime.utcnow().isoformat(timespec='seconds')}Z")
+volcán Lastarria; ventana ('2025-12-15', '2026-05-31'); 2026-12-13T05:34:36Z
+grilla 134 x 134; agua 75 celdas, margen 312; bosque 0; elegibles como control 17287; nulo geográfico 16840
+controles: por nivel [0, 15255, 2404, 255, 42] (índice 0 = sin controles); mediana de controles 103; 7 s
+recortes en la ventana: 399 de 399
+  pasada 1 de 399 (11 s)
+  pasada 51 de 399 (210 s)
+  pasada 101 de 399 (408 s)
+  pasada 151 de 399 (612 s)
+  pasada 201 de 399 (808 s)
+  pasada 251 de 399 (1008 s)
+  pasada 301 de 399 (1208 s)
+  pasada 351 de 399 (1405 s)
+celdas: sin controles 0; pocas pasadas 0; analizables 17956; nulo 16840; región de prueba 1041; agua analizable 75
+  no analizables cerca del calor conocido (< 3 km): sin controles 0, pocas pasadas 0
+umbral T = 2.125 K (mediana -0.230, MAD 0.363, z 4.38); máximo de S en el nulo +1.394 K
+candidatas: 0 celdas; en el nulo 0; en la región de prueba 0
+celdas nulas con S > T (sin pedir R): 0; esperado con el cuerpo del nulo: 0,1
+sitios: 0; con alguna celda en el nulo 0; área del nulo 2368 km², densidad 0.00 sitios por 1.000 km²; área de prueba 146 km², falsos esperados en la región de prueba 0.00
+  nivel 1: 14334 celdas nulas, 0 candidatas
+  nivel 2: 2266 celdas nulas, 0 candidatas
+  nivel 3: 199 celdas nulas, 0 candidatas
+  nivel 4: 41 celdas nulas, 0 candidatas
+comparación v1 (mX sólo, umbral 1.153 K): celdas nulas sobre el umbral 25, sitios con celda nula 8, sitios totales 10
+
+Controles positivos (vecindario 3 x 3):
+  Campo1: NO sale; {"punto": {"S": 0.737, "R": 0.911, "m4": 2.018, "m5": 1.287, "mX": 0.737, "mX_baja": 1.298, "mX_alta": 0.387, "nulas_con_S_mayor_o_igual": 80, "supera_max_nulo": false, "candidata": false}, "mejor_vecindario": {"S": 1.081, "R": 1.368, "m4": 2.311, "m5": 1.081, "mX": 1.248, "mX_baja": 2.09, "mX_alta": 0.722, "nulas_con_S_mayor_o_igual": 20, "supera_max_nulo": false, "candidata": false}}
+Informativos:
+  Crater (informativo): NO sale; {"punto": {"S": -1.93, "R": 0.001, "m4": -2.557, "m5": -1.93, "mX": -0.653, "mX_baja": -0.652, "mX_alta": -0.653, "nulas_con_S_mayor_o_igual": 15824, "supera_max_nulo": false, "candidata": false}, "mejor_vecindario": {"S": -1.487, "R": 0.106, "m4": -1.82, "m5": -1.487, "mX": -0.372, "mX_baja": -0.307, "mX_alta": -0.412, "nulas_con_S_mayor_o_igual": 15194, "supera_max_nulo": false, "candidata": false}}
+  CeldaPersistenteSinFuente (informativo): NO sale; {"punto": {"S": 0.201, "R": 0.814, "m4": 1.67, "m5": 0.201, "mX": 1.435, "mX_baja": 1.935, "mX_alta": 1.121, "nulas_con_S_mayor_o_igual": 2076, "supera_max_nulo": false, "candidata": false}, "mejor_vecindario": {"S": 0.994, "R": 0.089, "m4": 2.407, "m5": 1.385, "mX": 0.994, "mX_baja": 1.049, "mX_alta": 0.96, "nulas_con_S_mayor_o_igual": 29, "supera_max_nulo": false, "candidata": false}}
+
+Sitios candidatos (ordenados por S del pico):
+
+Tiempo de análisis: 1596 s
+Costo de los recortes usados: 14.14 GB leídos por red (35.4 MB por pasada), 59.9 s por pasada (tiempo de cada hilo), 145 MB en disco (0.36 MB por pasada)
