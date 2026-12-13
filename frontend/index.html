@@ -408,7 +408,7 @@
 <header>
   <div>
     <div class="logo">VRP <span>Chile</span></div>
-    <div class="header-sub">Monitoreo Volcánico · MODIS + VIIRS · NASA Earthdata · <span style="color:#ffc107;">11 volcanes Tier A MIROVA</span></div>
+    <div class="header-sub">Monitoreo Volcánico · MODIS + VIIRS · NASA Earthdata · <span style="color:#ffc107;">11 volcanes con MIROVA y <span class="n-preliminares">42</span> preliminares</span></div><!-- S223: decía «11 volcanes Tier A MIROVA» con 53 en pantalla; la cuenta la pinta pintarConteoPreliminares desde VOLCANOES -->
   </div>
   <div class="header-right">
     <div class="status-label">
@@ -3743,8 +3743,8 @@ function renderDetail() {
           esValorCensurado(maxVrp) ? TXT_VALOR_CENSURADO : null);
   addStat("Promedio activo", meanVrp > 0 ? meanVrp.toFixed(2) : "·", "MW (>0)");
   addStat("VRE acumulada", vre_gj > 0 ? vre_gj.toFixed(1) : "·", "GJ", vre_gj > 0 ? "var(--cyan)" : null);
-  addStat("Detecciones", String(allVrp.length), "granules");
-  addStat("Total granules", String(filtered.length), "procesados");
+  addStat("Detecciones", String(allVrp.length), "pasadas");   // S223: «granules» en inglés
+  addStat("Pasadas", String(filtered.length), "procesadas");
   dp.appendChild(sr);
   // S193: si el período trae pasadas de día, decir que existen y que las cifras de arriba no las cuentan.
   if (filteredDia.length) {
@@ -4187,7 +4187,7 @@ function renderDetail() {
     ["#ff5252", "Radio cráter (🎯 summit)"], ["#8a8a8a", "Detección lejana (📍 far)"],
     ["#ff9800", "Extensión volcánica no-MIROVA"],
     ["#00e676", "✓ Confirmado por MIROVA (anillo)"],
-    ["#7c4dff", "Vent-path / POI investigación"], ["#ffc107", "Radio vent-path"], ["#7a8fa6", "Radio búsqueda 25 km"],
+    ["#7a8fa6", "Radio búsqueda 25 km"],   // S223: sin «Vent-path / POI investigación» ni «Radio vent-path»: la vía no usa vent-path (enable_vent_path: false); la capa queda en el control, apagada
     ["#ffb74d", "Píxeles medidos (cuadros, color = temperatura)"],
     ["#40c4ff", "💧 Agua (JRC); borde celeste discontinuo = píxel más caliente sobre agua"]   // S193 (frontend/agua.js)
   ].forEach(([color, label]) => {
@@ -4321,7 +4321,7 @@ function renderDetail() {
         fillColor: "#ffc107", fillOpacity: 0.06, dashArray: "2,4",
       }).bindTooltip(`Vent-path ${v.vent_radius_km} km`, { sticky: true })
         .addTo(ventPathLayer);
-      ventPathLayer.addTo(map);
+      // S223: ya no se enciende por defecto (ventPathLayer.addTo(map)): es geometría del detector anterior; queda en el control de capas
     }
 
     // S77 P5: control de capas — overlays toggleables MIROVA-equivalent.
