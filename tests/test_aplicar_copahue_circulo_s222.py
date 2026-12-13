@@ -332,6 +332,20 @@ def test_chequeo_caja_cuenta_lo_que_no_es_circulo():
     assert otras == [("2025-02-16 06:00", "VIIRS_NOAA21_750", "def")]
 
 
+def test_chequeo_caja_separa_las_de_dia_anteriores_a_1327_con_0_mw():
+    import chequeo_caja as cc
+    s = op(pub("2026-11-26 17:48", dayflag=1),                       # explicada
+           rec("2026-12-13 18:00", "VIIRS_NOAA20_750", dayflag=1),   # ya circulo
+           pub("2026-11-27 17:30", dayflag=1, vrp=0.5, celdas=[(1, 1)]),  # de día con potencia: sin explicar
+           pub("2026-12-13 18:30", dayflag=1),                       # de día posterior a #1327: sin explicar
+           pub("2026-11-27 05:00"))                                  # nocturna: sin explicar
+    explicadas, resto = cc.clasificar(s, "2025-02-15")
+    assert [e[0] for e in explicadas] == ["2026-11-26 17:48"]
+    assert [x[0] for x in resto] == ["2026-11-27 17:30", "2026-12-13 18:30", "2026-11-27 05:00"]
+    assert cc.frase(explicadas, []) == "1 sin circulo: 1 de día anteriores a #1327, sin reproceso, todas 0 MW"
+    assert cc.frase(explicadas, resto).endswith("; 3 SIN EXPLICAR")
+
+
 @pytest.mark.skipif(not ap.UNION.exists(), reason="unión aún no commiteada")
 def test_ensayo_sobre_los_datos_reales():
     """Vale antes y después de aplicar: en la ventana, toda pasada nocturna queda con `circulo`."""
