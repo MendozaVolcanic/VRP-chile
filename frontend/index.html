@@ -2524,20 +2524,16 @@ function lineasProvisorio(prov) {
 // Tarjeta: la pasada más reciente de las últimas 48 h con el cráter sin medir entero, si no es más vieja que la
 // detección que muestra la tarjeta. No exige detección: el caso peor es justamente el que sale «sin anomalía».
 // S216 (Codex R8FV-110): también la de día (era sólo nocturna); el texto dice el turno (CraterNoMedido.rotuloPasada).
-// S222: la pasada del aviso, aparte, para que la línea del máximo de día no repita su saturación (lineaMaxDiaTarjeta).
-function pasadaAvisoCrater(records, det) {
+function avisoCraterTarjeta(clase, records, det) {
   if (typeof CraterNoMedido === "undefined") return null;
   const lc = CraterNoMedido.ultimaPasadaNoMedida(records, Date.now() - 48 * 3600000,
     r => isSensorVisible(r), parseUtcMs);
-  return !lc || (det && det.rec !== lc.rec && det.ts > lc.t) ? null : lc;
-}
-function avisoCraterTarjeta(clase, records, det) {
-  const lc = pasadaAvisoCrater(records, det);
-  if (!lc) return null;
+  if (!lc || (det && det.rec !== lc.rec && det.ts > lc.t)) return null;
   const host = el("div", clase);
   host.textContent = CraterNoMedido.SIMBOLO + " " + CraterNoMedido.rotuloPasada(lc.rec) + fmtLocalCL(lc.rec.datetime_utc.slice(0, 16)) + ", " +   // A-315: hora de Chile como el resto de la tarjeta; la UTC va en el title
     (nombreSensor(lc.rec.sensor) || "sensor sin dato") + ": " + CraterNoMedido.textoCrater(lc.m);
   host.title = CraterNoMedido.rotuloPasada(lc.rec) + lc.rec.datetime_utc.slice(0, 16) + " UTC. " + CraterNoMedido.tituloCrater(lc.m);
+  host._rec = lc.rec;   // S222: la pasada del aviso, para que la línea del máximo de día no repita su saturación
   return host;
 }
 
@@ -3374,7 +3370,6 @@ function buildCards() {
     if (fijaAgua) { const fa = el("div", "vc-sobre-agua vc-agua-fija"); fa.textContent = fijaAgua.texto; fa.title = fijaAgua.title; card.appendChild(fa); }
     const cumbreEl = avisoCumbreTarjeta("vc-calor-cumbre", v, d.records, det, innerKm);   // S194: lejana con calor en la cumbre
     if (cumbreEl) card.appendChild(cumbreEl);
-    const lcCrater = pasadaAvisoCrater(d.records, det);   // S222: su pasada, para no repetirla en el máximo de día
     const craterEl = avisoCraterTarjeta("vc-crater-no-medido", d.records, det);   // S194: cráter no medido en la última pasada
     if (craterEl) card.appendChild(craterEl);
     const fondoEl = det ? marcaFondoNoEstimado("vc-crater-no-medido", det.rec) : null;   // R3F3-V101: la detección de la tarjeta suma alertados sin fondo
@@ -3396,7 +3391,7 @@ function buildCards() {
       const lbl = el("div", "vc-spark-lbl");
       // S222: el máximo de día del período, bajo el pie del minigráfico (también sin barras: un volcán con sólo
       // detecciones de día no tiene barras nocturnas).
-      const mdEl = (() => { const md = lineaMaxDiaTarjeta(d.records, innerKm, detDia && detDia.rec, lcCrater && lcCrater.rec);
+      const mdEl = (() => { const md = lineaMaxDiaTarjeta(d.records, innerKm, detDia && detDia.rec, craterEl && craterEl._rec);
         if (!md) return null; const x = el("div", "vc-diurna vc-max-dia"); x.textContent = md.texto; x.title = md.title; return x; })();
       if (!puntos.length) {   // sin barras que dibujar: decirlo en vez de dejar un recuadro vacío
         lbl.textContent = rotuloMiniGrafico(0, Periodo.rotuloCorto(currentPeriodo));   // S222

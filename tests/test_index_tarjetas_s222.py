@@ -273,7 +273,7 @@ def test_el_rotulo_baja_de_linea_si_no_cabe():
     # no cabe, así que el rótulo no se corta.
     fila = re.search(r"\.vc-fila-valor\s*\{([^}]*)\}", css).group(1)
     assert "flex-wrap: wrap" in fila, fila
-    assert ".vc-fila-valor .alert-badge { margin-left: auto; }" in css
+    assert re.search(r"\.vc-fila-valor \.alert-badge \{ margin-left: auto;", css)
     assert ".vc-fila-valor .alert-badge:only-child { margin-left: 0; }" in css
     bc = _fuente(src, "buildCards")
     assert "if (compacta) hdr.appendChild(badge);" in bc

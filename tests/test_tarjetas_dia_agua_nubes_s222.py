@@ -141,7 +141,8 @@ def test_mosaico_delega_en_el_modulo_y_index_lo_engancha():
     bc = _fuente(src, "buildCards")
     # dos veces: con barras y en la rama sin barras (un volcán con sólo detecciones de día no tiene barras nocturnas)
     assert bc.count("lineaMaxDiaTarjeta(") == 1 and bc.count("if (mdEl) card.appendChild(mdEl)") == 2
-    assert "pasadaAvisoCrater(" in bc and "pasadaAvisoCrater(" in _fuente(src, "avisoCraterTarjeta")
+    # la pasada del aviso de cráter viaja en su elemento: la línea del máximo de día no repite su saturación
+    assert "host._rec = lc.rec;" in _fuente(src, "avisoCraterTarjeta") and "craterEl && craterEl._rec" in bc
 
 
 # ── (2) aviso fijo de agua ──────────────────────────────────────────────────────────────────────────────────────────

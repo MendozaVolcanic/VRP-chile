@@ -169,12 +169,13 @@
     if (r === o.recCifra && !st) return null;
     const mw = o.mw || (v => v.toFixed(2));
     const nombre = (f, s) => (f ? f(s) : s) || "sensor sin dato";
+    const sCorto = nombre(o.sensorCorto, r.sensor), sLargo = nombre(o.sensorLargo, r.sensor);   // la vista traduce la clave
     const aviso = !st ? "" : " · " + C.SIMBOLO + " " + (o.breve ? textoSaturadaBreve(st, mw) : C.textoCrater(st));
     return {
       texto: SIMBOLO + " " + (o.rotulo || "máx. de día del período") + ": " + (r === o.recCifra ? "la pasada de día de arriba"
         : o.breve ? mw(maxDia.v) + " MW el " + (o.fecha ? o.fecha(dt) : dt.slice(0, 10))
-        : mw(maxDia.v) + " MW · " + (o.hora ? o.hora(dt) : dt) + ", " + nombre(o.sensorCorto, r.sensor)) + aviso,
-      title: "Máximo de las pasadas de día del período: " + dt + " UTC, " + nombre(o.sensorLargo, r.sensor) + ". " +
+        : mw(maxDia.v) + " MW · " + (o.hora ? o.hora(dt) : dt) + ", " + sCorto) + aviso,
+      title: "Máximo de las pasadas de día del período: " + dt + " UTC, " + sLargo + ". " +
         "De día la lectura puede incluir reflejo solar, así que no fija el valor ni el nivel de la tarjeta." +
         (st ? " " + C.tituloCrater(st) : ""),
     };
