@@ -32,13 +32,13 @@ def test_profile_on_in_phase2_profile(monkeypatch):
 
 def test_filter_drops_dnti_marginal_keeps_pico():
     """Simula caso Chaiten/PCC: pixels Path D dNTI con BT marginal entran al
-    OR pero filtro 5σ summit los elimina. Pixels-pico reales con BT >5σ
+    OR pero filtro 5σ summit los elimina. Pixels más calientes reales con BT >5σ
     sobreviven.
     """
     from pipeline.detection_context import dual_roi_bt_threshold
 
     bt = np.full((10, 10), 270.0)
-    # 2 pixels-pico (similar a hotspot real cráter)
+    # 2 pixels más calientes (similar a hotspot real cráter)
     bt[5, 5] = 280.0  # +10K (super pasa 5σ summit con std=0.5)
     bt[5, 6] = 278.0  # +8K
     # 8 pixels Path D dNTI marginales (NTI alto pero BT casi-bg, +1.5K)
@@ -66,7 +66,7 @@ def test_filter_drops_dnti_marginal_keeps_pico():
     n_kept = int(final_mask.sum())
 
     assert n_orig == 10, f"setup: 10 pixels in hot_mask, got {n_orig}"
-    # Solo los 2 picos (>5K) sobreviven; los 8 marginales caen
+    # Solo los 2 máximos (>5K) sobreviven; los 8 marginales caen
     assert n_kept == 2, (
         f"final filter should keep only 2 hot pixels (>5K above bg), "
         f"got {n_kept}. Marginal pixels with +1.5K should be filtered out."
@@ -121,5 +121,5 @@ def test_phase2_complementa_phase1_no_double_filter():
     )
     final = hot_mask & p2_mask
 
-    assert final[2, 2] == True, "pixel pico debe sobrevivir ambos filtros"
+    assert final[2, 2] == True, "pixel más caliente debe sobrevivir ambos filtros"
     assert int(final.sum()) == 1

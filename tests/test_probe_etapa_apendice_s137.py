@@ -21,12 +21,12 @@ def _mod():
     return importlib.import_module("probe_etapa_apendice")
 
 
-def _escena(n=11, fondo=-0.93, pico=None, bt_fondo=260.0, bt_pico=None):
+def _escena(n=11, fondo=-0.93, maximo=None, bt_fondo=260.0, bt_pico=None):
     nti = np.full((n, n), fondo)
     bt = np.full((n, n), bt_fondo)
     c = n // 2
-    if pico is not None:
-        nti[c, c] = pico
+    if maximo is not None:
+        nti[c, c] = maximo
     if bt_pico is not None:
         bt[c, c] = bt_pico
     yy, xx = np.mgrid[0:n, 0:n]
@@ -55,7 +55,7 @@ def test_escena_plana_no_tiene_candidatos():
 
 def test_un_pico_en_el_crater_pasa_las_cuatro_condiciones():
     m = _mod()
-    nti, bt, dist, roi = _escena(pico=-0.90, bt_pico=270.0)
+    nti, bt, dist, roi = _escena(maximo=-0.90, bt_pico=270.0)
     st = m.estadisticas_etapa(nti, nti.copy(), bt, dist, roi, 250.0, 1.0, inner_km=5.0, c1=0.003,
                               c2=5.0, mu_dnti=0.0, sd_dnti=0.001, mu_deti=0.0, sd_deti=0.001)
     mn = st["min"]
@@ -65,9 +65,9 @@ def test_un_pico_en_el_crater_pasa_las_cuatro_condiciones():
 
 
 def test_la_compuerta_de_temperatura_se_cuenta_aparte():
-    """Pico espectral real pero pixel frio: pasa dNTI y dETI y cae solo en la compuerta BT."""
+    """Maximo espectral real pero pixel frio: pasa dNTI y dETI y cae solo en la compuerta BT."""
     m = _mod()
-    nti, bt, dist, roi = _escena(pico=-0.90, bt_pico=240.0)
+    nti, bt, dist, roi = _escena(maximo=-0.90, bt_pico=240.0)
     st = m.estadisticas_etapa(nti, nti.copy(), bt, dist, roi, 250.0, 1.0, inner_km=5.0, c1=0.003,
                               c2=5.0, mu_dnti=0.0, sd_dnti=0.001, mu_deti=0.0, sd_deti=0.001)
     assert st["min"]["n_ambos"] == 1 and st["min"]["n_ambos_y_bt"] == 0
@@ -76,7 +76,7 @@ def test_la_compuerta_de_temperatura_se_cuenta_aparte():
 
 def test_fuera_del_radio_no_cuenta():
     m = _mod()
-    nti, bt, dist, roi = _escena(pico=-0.90, bt_pico=270.0)
+    nti, bt, dist, roi = _escena(maximo=-0.90, bt_pico=270.0)
     st = m.estadisticas_etapa(nti, nti.copy(), bt, dist, roi, 250.0, 1.0, inner_km=0.5, c1=0.003,
                               c2=5.0, mu_dnti=0.0, sd_dnti=0.001, mu_deti=0.0, sd_deti=0.001)
     assert st["n_inner"] == 1  # solo el pixel central cae a <= 0,5 km
@@ -84,7 +84,7 @@ def test_fuera_del_radio_no_cuenta():
 
 def test_la_prosa_usa_el_mayor_de_los_dos_umbrales():
     m = _mod()
-    nti, bt, dist, roi = _escena(pico=-0.90, bt_pico=270.0)
+    nti, bt, dist, roi = _escena(maximo=-0.90, bt_pico=270.0)
     st = m.estadisticas_etapa(nti, nti.copy(), bt, dist, roi, 250.0, 1.0, inner_km=5.0, c1=0.003,
                               c2=5.0, mu_dnti=0.0, sd_dnti=0.01, mu_deti=0.0, sd_deti=0.01)
     assert st["min"]["thr_dnti"] == pytest.approx(0.003)

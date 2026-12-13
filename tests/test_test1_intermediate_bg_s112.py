@@ -192,7 +192,7 @@ def test_intermediate_ring_robust_to_halo_overlap_at_3km():
     bt[dist <= 3.0] = 290.0          # halo crónico extendido a 3 km
     bt[(dist > 3.0) & (dist <= 5.0)] = 272.0
     # anillo [2,4] solapa halo (2-3km caliente) + terreno (3-4km) -> mediana entre ambos,
-    # acotada (no devuelve el pico ni un valor sin sentido)
+    # acotada (no devuelve el máximo ni un valor sin sentido)
     val24 = intermediate_ring_bg_bt(bt, dist, 2.0, 4.0, min_pixels=5)
     assert 272.0 <= val24 <= 290.0, f"fondo [2,4] acotado entre terreno y halo; got {val24}"
     # anillo [3,5] queda fuera del halo -> terreno limpio

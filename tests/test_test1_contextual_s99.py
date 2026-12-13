@@ -56,7 +56,7 @@ def test_keep_peak_rescues_embedded_crater():
     si se pasa su (r,c) como peak. Es el guard anti-FN que salva al recall del veto C."""
     from pipeline.test1_contextual_filter import apply_contextual_test1_filter
     test1 = np.zeros((6, 6), dtype=bool)
-    test1[3, 3] = True            # cráter (pico)
+    test1[3, 3] = True            # cráter (máximo)
     test1[3, 4] = True            # halo vecino
     dnti_ctx = np.zeros((6, 6), dtype=bool)  # nada contextualmente anómalo (embebido)
     # sin keep_peak → se cae (FN)
@@ -64,19 +64,19 @@ def test_keep_peak_rescues_embedded_crater():
     assert int(out0.sum()) == 0
     # con keep_peak=(3,3) → el cráter sobrevive
     out1 = apply_contextual_test1_filter(test1, dnti_ctx, keep_peak_rc=(3, 3))
-    assert out1[3, 3] and int(out1.sum()) == 1, "el pico debe conservarse (anti-FN)"
+    assert out1[3, 3] and int(out1.sum()) == 1, "el máximo debe conservarse (anti-FN)"
 
 
 def test_keep_peak_plus_contextual_union():
-    """keep-peak conserva el pico Y los contextualmente anómalos (unión)."""
+    """keep-peak conserva el máximo Y los contextualmente anómalos (unión)."""
     from pipeline.test1_contextual_filter import apply_contextual_test1_filter
     test1 = np.zeros((6, 6), dtype=bool)
     for rc in [(3, 3), (1, 1), (4, 4)]:
         test1[rc] = True
     dnti_ctx = np.zeros((6, 6), dtype=bool)
-    dnti_ctx[1, 1] = True  # un vecino-anómalo aparte del pico
+    dnti_ctx[1, 1] = True  # un vecino-anómalo aparte del máximo
     out = apply_contextual_test1_filter(test1, dnti_ctx, keep_peak_rc=(3, 3))
-    assert out[1, 1] and out[3, 3], "contextual ∪ pico"
+    assert out[1, 1] and out[3, 3], "contextual ∪ máximo"
     assert not out[4, 4]
     assert int(out.sum()) == 2
 

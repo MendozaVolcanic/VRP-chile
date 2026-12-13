@@ -82,9 +82,9 @@ def _correr(vista, casos):
 
 
 # Forma del caso Chillán 2026-11-11 06:54 UTC (NOAA-20, cúmulo de 31,889 MW junto al cráter), con VRP por
-# píxel inventada para que el núcleo difiera del cúmulo: pico de 10 MW en el centroide, un vecino de 5 MW a
+# píxel inventada para que el núcleo difiera del cúmulo: máximo de 10 MW en el centroide, un vecino de 5 MW a
 # 0,3 km (dentro del núcleo) y un píxel tibio de 6,889 MW a unos 2 km y 280 K (fuera, y con menos energía
-# que el pico para que el ancla sea el centroide). Núcleo = 15 MW; el cúmulo queda en 31,889 MW.
+# que el máximo para que el ancla sea el centroide). Núcleo = 15 MW; el cúmulo queda en 31,889 MW.
 LAT, LON = -36.8585, -71.3797
 CHILLAN = {"sensor": "VIIRS_NOAA20", "datetime_utc": "2026-11-11 06:54", "distance_class": "summit",
            "vrp_mw": 31.889,
