@@ -39,9 +39,15 @@
 # cráter 2011 a 2,2 km (el calor que irradia el lacolito 2011-2012; el radio interno de MIROVA, 20 km, toma toda la
 # caldera) y geotermia El Azufral 0,85 km y Las Sopas 0,5 km. Los radios de los campos cubren la extensión visible del
 # suelo alterado, con margen. Los Baños quedó bajo la colada 2011-2012 (sin área); Los Venados y Trahuilco, sin área
-# por ahora. No entra en la pestaña de radios (scripts/radios_laboratorio.py): su cráter no es el radio interno de
-# MIROVA.
+# por ahora (S221 los agregó después, aprobados el 2026-12-13). En la pestaña de radios el borde interior del flanco es
+# el cráter del laboratorio (radio_crater_km), no el radio interno de MIROVA.
 
+# S221 (aprobado por Nicolás el 2026-12-12 y el 2026-12-13): los 13 campos geotermales de abajo (sólo manifestaciones de
+# alta temperatura en superficie con coordenada citable; radio = extensión del suelo alterado visible en la imagen o área
+# relevada por la fuente) y cráteres del laboratorio más chicos que el radio interno de MIROVA donde un campo quedaba
+# dentro: Lastarria 1,6 km y Nevados de Chillán 4,0 km (además de Cordón Caulle 2,2 km, D-D). radio_crater_km es SÓLO
+# del laboratorio: no cambia inner_radius_km de volcanoes.yaml, distance_class ni nada de lo publicado. En Lastarria el
+# cráter (1,6 km) y el campo fumarólico 1 (0,5 km) se tocan unos 0,03 km (2,07 km entre centros): ahí manda el cráter.
 version: 2
 precedencia: [crater, geotermia, agua, vegetacion, flanco, resto]
 radio_flanco_km_defecto: 10.0
@@ -56,9 +62,13 @@ volcanes:
     agua: frontend/agua/Isluga.geojson
     vegetacion: frontend/experimental/vegetacion/Isluga.geojson
   Lastarria:
+    radio_crater_km: 1.6
     radio_flanco_km: 10.0
     agua: frontend/agua/Lastarria.geojson
     vegetacion: frontend/experimental/vegetacion/Lastarria.geojson
+    geotermia:
+      - {nombre: Campo fumarólico 1 (flanco NW), lat: -25.15477, lon: -68.52147, radio_km: 0.5,
+         fuente: "Inostroza, M. et al. (2023), Front. Earth Sci., doi 10.3389/feart.2023.1197363, p. 3, 4 (Fig. 2A) y 6; azufre fundido 124 a 158 °C"}
   Tupungatito:
     radio_flanco_km: 10.0
     agua: frontend/agua/Tupungatito.geojson
@@ -67,18 +77,39 @@ volcanes:
     radio_flanco_km: 10.0
     agua: frontend/agua/PlanchonPeteroa.geojson
     vegetacion: frontend/experimental/vegetacion/PlanchonPeteroa.geojson
+    geotermia:
+      - {nombre: El Azufre (flanco SE), lat: -35.32109, lon: -70.54102, radio_km: 0.35,
+         fuente: "Tassi, F. et al. (2016), Chem. Geol., doi 10.1016/j.chemgeo.2016.04.007, Tabla 1 p. 45 (Azf1 y Azf2, UTM 19 S WGS84; 88 °C)"}
   NevadosDeChillan:
+    radio_crater_km: 4.0
     radio_flanco_km: 10.0
     agua: frontend/agua/NevadosDeChillan.geojson
     vegetacion: frontend/experimental/vegetacion/NevadosDeChillan.geojson
+    geotermia:
+      - {nombre: Termas de Chillán (grupo OM), lat: -36.90389, lon: -71.40149, radio_km: 0.45,
+         fuente: "Morata, D. et al. (2023), Minerals 13, 722, doi 10.3390/min13060722, Fig. 2 (posición leída de la gratícula, ~150 m); Lahsen, A. (1978), Comunicaciones 24, p. 39"}
+      - {nombre: Aguas Calientes (grupo AC), lat: -36.90555, lon: -71.37222, radio_km: 0.5,
+         fuente: "Morata, D. et al. (2023), Minerals 13, 722, doi 10.3390/min13060722, Fig. 2 (posición leída de la gratícula, ~150 m)"}
   Copahue:
     radio_flanco_km: 10.0
     agua: frontend/agua/Copahue.geojson
     vegetacion: frontend/experimental/vegetacion/Copahue.geojson
+    geotermia:
+      - {nombre: Termas de Copahue, lat: -37.82046, lon: -71.09766, radio_km: 0.45,
+         fuente: "Chiodini, G. et al. (2015), J. Volcanol. Geotherm. Res., doi 10.1016/j.jvolgeores.2015.09.007, Tabla 2 p. 297 (área) y Fig. 3 p. 300 (posición leída del eje UTM WGS84)"}
+      - {nombre: Las Máquinas, lat: -37.83436, lon: -71.08422, radio_km: 0.35,
+         fuente: "Chiodini, G. et al. (2015), J. Volcanol. Geotherm. Res., doi 10.1016/j.jvolgeores.2015.09.007, Tabla 2 p. 297 (área) y Fig. 3 p. 300 (posición leída del eje UTM WGS84)"}
+      - {nombre: Las Maquinitas, lat: -37.81952, lon: -71.08878, radio_km: 0.25,
+         fuente: "Chiodini, G. et al. (2015), J. Volcanol. Geotherm. Res., doi 10.1016/j.jvolgeores.2015.09.007, Tabla 2 p. 297 (área) y Fig. 3 p. 300 (posición leída del eje UTM WGS84); I y II juntas"}
+      - {nombre: Anfiteatro, lat: -37.81829, lon: -71.11423, radio_km: 0.3,
+         fuente: "Chiodini, G. et al. (2015), J. Volcanol. Geotherm. Res., doi 10.1016/j.jvolgeores.2015.09.007, Tabla 2 p. 297 (área) y Fig. 3 p. 300 (posición leída del eje UTM WGS84)"}
   Llaima:
     radio_flanco_km: 10.0
     agua: frontend/agua/Llaima.geojson
     vegetacion: frontend/experimental/vegetacion/Llaima.geojson
+    geotermia:
+      - {nombre: Baños del Toro (volcán Sierra Nevada), lat: -38.57478, lon: -71.61585, radio_km: 0.3,
+         fuente: "Muñoz, M. et al. (2011), GRC Transactions 35, 935-942, p. 936 (fumarolas 90 °C; UTM 19 S, datum no declarado)"}
   Villarrica:
     radio_flanco_km: 10.0
     agua: frontend/agua/Villarrica.geojson
@@ -93,6 +124,10 @@ volcanes:
          fuente: "Dorsch, K. (2003), tesis LMU München, doi 10.5282/edoc.1828, sección 6.5.2 p. 83 impresa y Anexo 2 p. 138 impresa; UTM 18 S leído como PSAD56 (datum inferido) y convertido a WGS84, 739800 E 5508200 N"}
       - {nombre: Las Sopas, lat: -40.4954, lon: -72.1608, radio_km: 0.5,
          fuente: "Dorsch, K. (2003), tesis LMU München, doi 10.5282/edoc.1828, sección 6.5.2 p. 83 impresa y Anexo 2 p. 138 impresa; UTM 18 S leído como PSAD56 (datum inferido) y convertido a WGS84, 740846 E 5513741 N"}
+      - {nombre: Los Venados, lat: -40.47244, lon: -72.19473, radio_km: 0.6,
+         fuente: "Dorsch, K. (2003), tesis LMU München, doi 10.5282/edoc.1828, p. 84 y 140 impresas (fumarola 96 °C); 738051 E 5516387 N leído como PSAD56 (inferido)"}
+      - {nombre: Trahuilco, lat: -40.45191, lon: -72.25504, radio_km: 0.3,
+         fuente: "Dorsch, K. (2003), tesis LMU München, doi 10.5282/edoc.1828, p. 84, 138 y 140 impresas (géiseres 90 a 92 °C); centro de CC-04, CC-05 y CC-06 leídos como PSAD56 (inferido)"}
   Chaiten:
     radio_flanco_km: 10.0
     agua: frontend/agua/Chaiten.geojson

@@ -48,8 +48,8 @@
      "con_crater": 983,
      "pixeles": 2955,
      "pixeles_borde": 3,
-     "con_resto": 8,
      "con_agua": 1,
+     "con_resto": 8,
      "sin_crater": 7,
      "lejanas": 10,
      "pasadas_con_pixel_borde": 2,
@@ -77,8 +77,8 @@
     "VIIRS750": {
      "crater": 1725.187,
      "total_record": 1770.609,
-     "resto": 32.473,
      "agua": 2.0,
+     "resto": 32.473,
      "flanco": 10.933
     }
    },
@@ -154,8 +154,8 @@
      "con_crater": 271,
      "pixeles": 331,
      "pixeles_borde": 1,
-     "con_flanco": 1,
      "con_resto": 10,
+     "con_flanco": 1,
      "sin_crater": 10,
      "lejanas": 10,
      "pasadas_con_pixel_borde": 1
@@ -176,19 +176,21 @@
     "VIIRS750": {
      "crater": 76.146,
      "total_record": 90.61,
-     "flanco": 3.322,
-     "resto": 11.13
+     "resto": 11.13,
+     "flanco": 3.322
     }
    },
    "lagos_con_alertas": []
   },
   "Lastarria": {
    "inner_km": 3.0,
-   "crater_km": 3.0,
+   "crater_km": 1.6,
    "flanco_km": 10.0,
    "n_lagos": 9,
    "n_bosques": 0,
-   "campos": [],
+   "campos": [
+    "Campo fumarólico 1 (flanco NW)"
+   ],
    "por_familia": {
     "MODIS": {
      "pasadas": 1216
@@ -196,47 +198,50 @@
     "VIIRS375": {
      "pasadas": 2325,
      "con_deteccion": 1183,
-     "con_flanco": 50,
-     "sin_crater": 211,
+     "con_flanco": 126,
+     "sin_crater": 420,
      "lejanas": 346,
      "pixeles": 2665,
-     "pixeles_borde": 14,
-     "con_crater": 972,
+     "pixeles_borde": 650,
+     "con_crater": 763,
+     "con_geotermia": 544,
+     "crater_y_otra": 414,
+     "crater_y_geotermia": 349,
+     "pasadas_con_pixel_borde": 558,
      "con_resto": 306,
-     "crater_y_otra": 135,
-     "crater_y_flanco": 17,
-     "crater_y_otra_publicada_lejana": 135,
-     "lejana_con_crater": 135,
-     "crater_y_resto": 122,
-     "pasadas_con_pixel_borde": 12,
+     "crater_y_flanco": 64,
+     "crater_y_resto": 90,
+     "crater_y_otra_publicada_lejana": 98,
+     "lejana_con_crater": 98,
      "con_agua": 1
     },
     "VIIRS750": {
      "pasadas": 2543,
      "con_deteccion": 15,
-     "con_flanco": 3,
-     "sin_crater": 12,
+     "con_flanco": 5,
+     "sin_crater": 14,
      "lejanas": 12,
      "pixeles": 18,
-     "pixeles_borde": 1,
+     "pixeles_borde": 2,
      "con_resto": 9,
-     "con_crater": 3,
-     "pasadas_con_pixel_borde": 1
+     "con_crater": 1,
+     "pasadas_con_pixel_borde": 2
     }
    },
    "vrp_por_area_mw": {
     "VIIRS375": {
-     "flanco": 25.425,
+     "flanco": 31.851,
      "total_record": 344.348,
-     "crater": 100.031,
+     "crater": 51.777,
+     "geotermia": 41.828,
      "resto": 217.623,
      "agua": 1.272
     },
     "VIIRS750": {
-     "flanco": 3.222,
+     "flanco": 3.447,
      "total_record": 14.991,
      "resto": 11.373,
-     "crater": 0.397
+     "crater": 0.172
     }
    },
    "lagos_con_alertas": [
@@ -321,7 +326,9 @@
    "flanco_km": 10.0,
    "n_lagos": 99,
    "n_bosques": 10,
-   "campos": [],
+   "campos": [
+    "El Azufre (flanco SE)"
+   ],
    "por_familia": {
     "MODIS": {
      "pasadas": 1415,
@@ -405,11 +412,14 @@
   },
   "NevadosDeChillan": {
    "inner_km": 5.0,
-   "crater_km": 5.0,
+   "crater_km": 4.0,
    "flanco_km": 10.0,
    "n_lagos": 61,
    "n_bosques": 28,
-   "campos": [],
+   "campos": [
+    "Termas de Chillán (grupo OM)",
+    "Aguas Calientes (grupo AC)"
+   ],
    "por_familia": {
     "MODIS": {
      "pasadas": 1425,
@@ -427,19 +437,20 @@
      "pasadas": 2717,
      "con_deteccion": 386,
      "con_vegetacion": 141,
-     "sin_crater": 181,
+     "sin_crater": 182,
      "lejanas": 184,
      "pixeles": 3518,
-     "pixeles_borde": 171,
+     "pixeles_borde": 173,
      "pasadas_con_pixel_borde": 71,
      "con_resto": 67,
-     "con_crater": 205,
+     "con_crater": 204,
      "crater_y_otra": 6,
      "crater_y_vegetacion": 4,
      "crater_y_otra_publicada_lejana": 3,
      "lejana_con_crater": 3,
-     "con_flanco": 16,
-     "crater_y_resto": 3
+     "con_flanco": 17,
+     "crater_y_resto": 3,
+     "con_geotermia": 1
     },
     "VIIRS750": {
      "pasadas": 2920,
@@ -466,8 +477,9 @@
      "vegetacion": 1334.953,
      "total_record": 3804.998,
      "resto": 117.043,
-     "crater": 2328.631,
-     "flanco": 24.401
+     "crater": 2328.141,
+     "flanco": 24.554,
+     "geotermia": 0.337
     },
     "VIIRS750": {
      "vegetacion": 1146.555,
@@ -485,13 +497,18 @@
    "flanco_km": 10.0,
    "n_lagos": 45,
    "n_bosques": 36,
-   "campos": [],
+   "campos": [
+    "Termas de Copahue",
+    "Las Máquinas",
+    "Las Maquinitas",
+    "Anfiteatro"
+   ],
    "por_familia": {
     "MODIS": {
      "pasadas": 1442,
      "con_deteccion": 7,
-     "con_vegetacion": 3,
      "con_resto": 7,
+     "con_vegetacion": 3,
      "sin_crater": 7,
      "lejanas": 7,
      "pixeles": 22,
@@ -503,7 +520,7 @@
      "con_deteccion": 161,
      "con_crater": 47,
      "pixeles": 486,
-     "pixeles_borde": 96,
+     "pixeles_borde": 97,
      "con_vegetacion": 37,
      "sin_crater": 114,
      "lejanas": 115,
@@ -513,7 +530,8 @@
      "crater_y_resto": 1,
      "crater_y_otra_publicada_lejana": 1,
      "lejana_con_crater": 1,
-     "con_flanco": 8,
+     "con_flanco": 7,
+     "con_geotermia": 1,
      "con_agua": 1
     },
     "VIIRS750": {
@@ -530,8 +548,8 @@
    },
    "vrp_por_area_mw": {
     "MODIS": {
-     "vegetacion": 26.004,
      "resto": 104.065,
+     "vegetacion": 26.004,
      "total_record": 130.079
     },
     "VIIRS375": {
@@ -539,7 +557,8 @@
      "total_record": 547.566,
      "vegetacion": 40.823,
      "resto": 496.176,
-     "flanco": 5.293,
+     "flanco": 4.648,
+     "geotermia": 0.645,
      "agua": 0.302
     },
     "VIIRS750": {
@@ -571,7 +590,9 @@
    "flanco_km": 10.0,
    "n_lagos": 34,
    "n_bosques": 12,
-   "campos": [],
+   "campos": [
+    "Baños del Toro (volcán Sierra Nevada)"
+   ],
    "por_familia": {
     "MODIS": {
      "pasadas": 1439,
@@ -601,8 +622,8 @@
     "VIIRS750": {
      "pasadas": 2985,
      "con_deteccion": 10,
-     "con_vegetacion": 8,
      "con_resto": 4,
+     "con_vegetacion": 8,
      "sin_crater": 8,
      "lejanas": 8,
      "pixeles": 23,
@@ -626,8 +647,8 @@
      "flanco": 1.234
     },
     "VIIRS750": {
-     "vegetacion": 36.382,
      "resto": 14.832,
+     "vegetacion": 36.382,
      "total_record": 52.748,
      "crater": 1.526
     }
@@ -662,8 +683,8 @@
      "lejana_con_crater": 3,
      "lejanas": 40,
      "pasadas_con_pixel_borde": 12,
-     "con_resto": 6,
      "con_agua": 6,
+     "con_resto": 6,
      "sin_crater": 37
     },
     "VIIRS750": {
@@ -687,8 +708,8 @@
      "crater": 24.436,
      "total_record": 50.445,
      "vegetacion": 20.774,
-     "resto": 3.354,
-     "agua": 1.877
+     "agua": 1.877,
+     "resto": 3.354
     },
     "VIIRS750": {
      "crater": 5.996,
@@ -735,7 +756,9 @@
    "n_bosques": 5,
    "campos": [
     "El Azufral",
-    "Las Sopas"
+    "Las Sopas",
+    "Los Venados",
+    "Trahuilco"
    ],
    "por_familia": {
     "MODIS": {

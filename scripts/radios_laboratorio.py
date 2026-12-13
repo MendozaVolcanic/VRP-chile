@@ -47,10 +47,17 @@ def _inner(volcanes_texto: str) -> dict:
 
 
 def en_pestana(conf: dict) -> list:
-    """Volcanes cuyo radio se fija en la pestaña. POR QUÉ sin los que traen radio_crater_km (S221, Cordón Caulle,
-    D-D): la pestaña valida y dibuja el flanco contra el radio interno de MIROVA, que en Cordón Caulle (20 km) no es el
-    cráter de la partición (2,2 km); mostrarlo ahí haría guardar un radio contra el círculo equivocado."""
-    return [v for v, c in conf["volcanes"].items() if "radio_crater_km" not in c]
+    """Volcanes cuyo radio se fija en la pestaña: todos los de la partición."""
+    return list(conf["volcanes"])
+
+
+def crater_lab(conf: dict, inner: dict, nombre: str):
+    """Radio del cráter del laboratorio: radio_crater_km del volcán si lo trae (S221: Cordón Caulle, Lastarria,
+    Chillán), si no el radio interno de MIROVA. POR QUÉ: es el borde interior real del flanco en la partición; validar
+    contra el radio interno de MIROVA rechazaría radios válidos (Lastarria 2,5 km) y aceptaría otros que dejan el flanco
+    dentro del cráter. Sólo del laboratorio: no cambia inner_radius_km ni nada publicado."""
+    c = conf["volcanes"][nombre].get("radio_crater_km")
+    return float(c) if c is not None else inner.get(nombre)
 
 
 def vigentes(conf_texto: str, volcanes_texto: str) -> dict:
@@ -63,7 +70,7 @@ def vigentes(conf_texto: str, volcanes_texto: str) -> dict:
         r = c.get("radio_flanco_km", conf["radio_flanco_km_defecto"])
         f = c.get("radio_flanco_fijado_el")
         out.append({"nombre": nombre, "radio_flanco_km": float(r), "fijado_el": str(f) if f else None,
-                    "inner_radius_km": inner.get(nombre)})
+                    "inner_radius_km": inner.get(nombre), "radio_crater_km": crater_lab(conf, inner, nombre)})
     return {"fuente": CONFIG.as_posix(), "radio_flanco_km_defecto": float(conf["radio_flanco_km_defecto"]),
             "volcanes": out}
 
@@ -91,16 +98,14 @@ def _validar(pegado_texto: str, conf: dict, inner: dict):
     for nombre, r in radios.items():
         if nombre not in conf["volcanes"]:
             raise ValueError(f"{nombre} no está en la partición del laboratorio ({CONFIG.as_posix()})")
-        if nombre not in en_pestana(conf):
-            raise ValueError(f"{nombre} tiene radio_crater_km propio: su radio no se fija desde la pestaña")
         if isinstance(r, bool) or not isinstance(r, (int, float)):
             raise ValueError(f"{nombre}: el radio tiene que ser un número de km, no {r!r}")
         r = float(r)
         if not RADIO_MIN <= r <= RADIO_MAX:
             raise ValueError(f"{nombre}: {r} km fuera de {RADIO_MIN} a {RADIO_MAX} km")
-        ri = inner.get(nombre)
+        ri = crater_lab(conf, inner, nombre)
         if ri is None or r <= float(ri):
-            raise ValueError(f"{nombre}: {r} km no pasa del radio interno de MIROVA ({ri} km); el flanco quedaría vacío")
+            raise ValueError(f"{nombre}: {r} km no pasa del cráter del laboratorio ({ri} km); el flanco quedaría vacío")
         limpio[nombre] = r
     return fecha, limpio
 

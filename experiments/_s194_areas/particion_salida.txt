@@ -9,8 +9,8 @@ Isluga	MODIS	1167	3	33.3	0.0	0.0	0.0	0.0	66.7	0	2	0	0.0
 Isluga	VIIRS375	2311	1376	92.9	0.0	0.0	0.0	1.7	18.3	176	268	170	0.1
 Isluga	VIIRS750	2381	281	96.4	0.0	0.0	0.0	0.4	3.6	0	10	0	0.3
 Lastarria	MODIS	1216	0	-	-	-	-	-	-	0	0	0	-
-Lastarria	VIIRS375	2325	1183	82.2	0.0	0.1	0.0	4.2	25.9	135	346	135	0.5
-Lastarria	VIIRS750	2543	15	20.0	0.0	0.0	0.0	20.0	60.0	0	12	0	5.6
+Lastarria	VIIRS375	2325	1183	64.5	46.0	0.1	0.0	10.7	25.9	414	346	98	24.4
+Lastarria	VIIRS750	2543	15	6.7	0.0	0.0	0.0	33.3	60.0	0	12	0	11.1
 Tupungatito	MODIS	1351	0	-	-	-	-	-	-	0	0	0	-
 Tupungatito	VIIRS375	2630	1200	91.2	0.0	0.0	0.0	0.9	14.3	75	179	73	0.3
 Tupungatito	VIIRS750	2746	118	89.0	0.0	0.0	0.0	5.9	8.5	2	13	0	3.5
@@ -18,10 +18,10 @@ PlanchonPeteroa	MODIS	1415	15	86.7	0.0	0.0	0.0	0.0	13.3	0	2	0	0.0
 PlanchonPeteroa	VIIRS375	2689	694	83.1	0.0	0.1	1.6	2.2	19.5	38	153	36	1.4
 PlanchonPeteroa	VIIRS750	2768	66	84.8	0.0	0.0	0.0	1.5	13.6	0	10	0	0.0
 NevadosDeChillan	MODIS	1425	101	82.2	0.0	0.0	16.8	0.0	5.0	0	18	0	2.8
-NevadosDeChillan	VIIRS375	2717	386	53.1	0.0	0.0	36.5	4.1	17.4	6	184	3	4.9
+NevadosDeChillan	VIIRS375	2717	386	52.8	0.3	0.0	36.5	4.4	17.4	6	184	3	4.9
 NevadosDeChillan	VIIRS750	2920	215	76.3	0.0	0.0	21.4	1.9	5.6	0	51	0	2.2
 Copahue	MODIS	1442	7	0.0	0.0	0.0	42.9	0.0	100.0	0	7	0	72.7
-Copahue	VIIRS375	2802	161	29.2	0.0	0.6	23.0	5.0	53.4	1	115	1	19.8
+Copahue	VIIRS375	2802	161	29.2	0.6	0.6	23.0	4.3	53.4	1	115	1	20.0
 Copahue	VIIRS750	2910	25	0.0	0.0	0.0	12.0	0.0	92.0	0	25	0	31.1
 Llaima	MODIS	1439	4	25.0	0.0	0.0	50.0	0.0	25.0	0	3	0	50.0
 Llaima	VIIRS375	2873	107	9.3	0.0	0.0	67.3	2.8	31.8	0	97	0	31.8
@@ -39,10 +39,10 @@ Chaiten	VIIRS750	3126	15	100.0	0.0	0.0	0.0	0.0	0.0	0	0	0	0.0
 Totales por familia (11 volcanes): pasadas con detección; con calor en el cráter y en otra área (y con qué área); de ésas, publicadas lejanas por la regla «radiante»; publicadas cumbre con calor también fuera; pasadas sin calor en el cráter; píxeles en borde de área.
 Ojo (S221): «lejana» y «cumbre» son distance_class, que usa el radio interno de MIROVA; el cráter de la partición es radio_crater_km donde existe (Cordón Caulle: 20 km contra 2,2 km). En Cordón Caulle los cruces cráter y publicada lejana o cumbre no son comparables con los otros volcanes; la fila TODAS_sin_radio_propio los deja fuera.
   MODIS	pasadas 15231	con_det 494	con_crater 461	con_geotermia 0	con_agua 0	con_vegetacion 22	con_flanco 0	con_resto 19	crater_y_otra 1 (geotermia 0, agua 0, vegetacion 0, flanco 0, resto 1)	publicada_lejana 1	publicada_cumbre 0	sin_crater 33	lejanas 34	pixeles_borde 38 de 1578	pasadas_con_pixel_borde 16
-  VIIRS375	pasadas 29567	con_det 8079	con_crater 6970	con_geotermia 205	con_agua 19	con_vegetacion 336	con_flanco 165	con_resto 1333	crater_y_otra 846 (geotermia 193, agua 3, vegetacion 28, flanco 56, resto 577)	publicada_lejana 551	publicada_cumbre 295	sin_crater 1109	lejanas 1636	pixeles_borde 445 de 26915	pasadas_con_pixel_borde 236
-  VIIRS750	pasadas 30914	con_det 2100	con_crater 1957	con_geotermia 6	con_agua 2	con_vegetacion 59	con_flanco 18	con_resto 85	crater_y_otra 7 (geotermia 1, agua 1, vegetacion 0, flanco 3, resto 2)	publicada_lejana 4	publicada_cumbre 3	sin_crater 143	lejanas 141	pixeles_borde 80 de 5743	pasadas_con_pixel_borde 49
-  TODAS	pasadas 75712	con_det 10673	con_crater 9388	con_geotermia 211	con_agua 21	con_vegetacion 417	con_flanco 183	con_resto 1437	crater_y_otra 854 (geotermia 194, agua 4, vegetacion 28, flanco 59, resto 580)	publicada_lejana 556	publicada_cumbre 298	sin_crater 1285	lejanas 1811	pixeles_borde 563 de 34236	pasadas_con_pixel_borde 301
-  TODAS_sin_radio_propio	pasadas 68180	con_det 9275	con_crater 8028	con_geotermia 0	con_agua 19	con_vegetacion 383	con_flanco 177	con_resto 1431	crater_y_otra 640 (geotermia 0, agua 2, vegetacion 10, flanco 57, resto 577)	publicada_lejana 544	publicada_cumbre 96	sin_crater 1247	lejanas 1791	pixeles_borde 547 de 30275	pasadas_con_pixel_borde 287
+  VIIRS375	pasadas 29567	con_det 8079	con_crater 6760	con_geotermia 751	con_agua 19	con_vegetacion 336	con_flanco 241	con_resto 1333	crater_y_otra 1125 (geotermia 542, agua 3, vegetacion 28, flanco 103, resto 545)	publicada_lejana 514	publicada_cumbre 611	sin_crater 1319	lejanas 1636	pixeles_borde 1084 de 26915	pasadas_con_pixel_borde 782
+  VIIRS750	pasadas 30914	con_det 2100	con_crater 1955	con_geotermia 6	con_agua 2	con_vegetacion 59	con_flanco 20	con_resto 85	crater_y_otra 7 (geotermia 1, agua 1, vegetacion 0, flanco 3, resto 2)	publicada_lejana 4	publicada_cumbre 3	sin_crater 145	lejanas 141	pixeles_borde 81 de 5743	pasadas_con_pixel_borde 50
+  TODAS	pasadas 75712	con_det 10673	con_crater 9176	con_geotermia 757	con_agua 21	con_vegetacion 417	con_flanco 261	con_resto 1437	crater_y_otra 1133 (geotermia 543, agua 4, vegetacion 28, flanco 106, resto 548)	publicada_lejana 519	publicada_cumbre 614	sin_crater 1497	lejanas 1811	pixeles_borde 1203 de 34236	pasadas_con_pixel_borde 848
+  TODAS_sin_radio_propio	pasadas 55034	con_det 7375	con_crater 6601	con_geotermia 1	con_agua 18	con_vegetacion 179	con_flanco 103	con_resto 1032	crater_y_otra 499 (geotermia 0, agua 2, vegetacion 6, flanco 40, resto 452)	publicada_lejana 406	publicada_cumbre 93	sin_crater 774	lejanas 1180	pixeles_borde 311 de 21927	pasadas_con_pixel_borde 177
 
 Lagos con alertas (pasadas, noches, max BT, VRP sumado):
   Lascar	lago 42	21.0 km	10.477 km2	pasadas 5	noches 5	maxBT 299.06	VRP 2.014	{'VIIRS375': 5}

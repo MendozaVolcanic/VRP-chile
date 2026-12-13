@@ -5,8 +5,8 @@ Fracción del VRP sumado (MW) por área, por volcán y familia (reparto con fond
   Isluga	MODIS	total 4.5 MW	crater 4.5%	agua 0.0%	flanco 0.0%	resto 95.5%
   Isluga	VIIRS375	total 634.2 MW	crater 56.6%	agua 0.0%	flanco 4.0%	resto 39.4%
   Isluga	VIIRS750	total 90.6 MW	crater 84.0%	agua 0.0%	flanco 3.7%	resto 12.3%
-  Lastarria	VIIRS375	total 344.3 MW	crater 29.0%	agua 0.4%	flanco 7.4%	resto 63.2%
-  Lastarria	VIIRS750	total 15.0 MW	crater 2.6%	agua 0.0%	flanco 21.5%	resto 75.9%
+  Lastarria	VIIRS375	total 344.3 MW	crater 15.0%	agua 0.4%	flanco 9.2%	resto 63.2%
+  Lastarria	VIIRS750	total 15.0 MW	crater 1.1%	agua 0.0%	flanco 23.0%	resto 75.9%
   Tupungatito	VIIRS375	total 331.2 MW	crater 62.6%	agua 0.0%	flanco 1.9%	resto 35.5%
   Tupungatito	VIIRS750	total 45.5 MW	crater 61.4%	agua 0.0%	flanco 7.0%	resto 31.6%
   PlanchonPeteroa	MODIS	total 21.1 MW	crater 69.6%	agua 0.0%	flanco 0.0%	resto 30.3%
@@ -16,7 +16,7 @@ Fracción del VRP sumado (MW) por área, por volcán y familia (reparto con fond
   NevadosDeChillan	VIIRS375	total 3805.0 MW	crater 61.2%	agua 0.0%	flanco 0.6%	resto 3.1%
   NevadosDeChillan	VIIRS750	total 4405.1 MW	crater 69.5%	agua 0.0%	flanco 0.2%	resto 4.3%
   Copahue	MODIS	total 130.1 MW	crater 0.0%	agua 0.0%	flanco 0.0%	resto 80.0%
-  Copahue	VIIRS375	total 547.6 MW	crater 0.9%	agua 0.1%	flanco 1.0%	resto 90.6%
+  Copahue	VIIRS375	total 547.6 MW	crater 0.9%	agua 0.1%	flanco 0.8%	resto 90.6%
   Copahue	VIIRS750	total 326.2 MW	crater 0.0%	agua 0.0%	flanco 0.0%	resto 97.8%
   Llaima	MODIS	total 15.8 MW	crater 0.7%	agua 0.0%	flanco 0.0%	resto 24.6%
   Llaima	VIIRS375	total 134.4 MW	crater 1.5%	agua 0.0%	flanco 0.9%	resto 19.5%
@@ -44,6 +44,13 @@ Casillas de 1 km fuera del cráter que alertaron en 3 noches o más:
   Isluga	resto	23.5 km S	(5,-23)	noches 3	pasadas 3	{'VIIRS375': 5}	maxBT 293.36	VRP 1.868	2025-09-23 a 2026-09-08
   Lascar	flanco	6.1 km O	(-6,-1)	noches 3	pasadas 3	{'VIIRS375': 6}	maxBT 292.61	VRP 1.877	2025-07-07 a 2026-03-28
   Lascar	resto	22.7 km SO	(-15,-17)	noches 3	pasadas 3	{'VIIRS375': 3}	maxBT 317.65	VRP 2.929	2025-08-10 a 2026-06-02
+  Lastarria	flanco	2.8 km NO	(-2,2)	noches 44	pasadas 46	{'VIIRS375': 47}	maxBT 276.42	VRP 2.327	2025-02-18 a 2026-12-06
+  Lastarria	flanco	2.2 km NO	(-1,2)	noches 19	pasadas 19	{'VIIRS375': 20}	maxBT 274.09	VRP 1.089	2025-02-19 a 2026-09-24
+  Lastarria	flanco	2.0 km N	(0,2)	noches 3	pasadas 3	{'VIIRS375': 6}	maxBT 269.3	VRP 0.369	2025-12-04 a 2026-10-08
+  Lastarria	flanco	2.2 km SE	(1,-2)	noches 3	pasadas 3	{'VIIRS750': 2, 'VIIRS375': 1}	maxBT 266.93	VRP 0.403	2026-08-01 a 2026-12-11
+  Lastarria	geotermia	2.8 km NO	(-2,2)	noches 390	pasadas 513	{'VIIRS375': 513}	maxBT 277.6	VRP 31.047	2025-02-15 a 2026-12-07
+  Lastarria	geotermia	2.2 km NO	(-1,2)	noches 150	pasadas 156	{'VIIRS375': 156}	maxBT 276.46	VRP 10.032	2025-02-16 a 2026-11-23
+  Lastarria	geotermia	2.2 km NO	(-2,1)	noches 21	pasadas 21	{'VIIRS375': 21}	maxBT 271.61	VRP 0.749	2025-03-12 a 2026-11-03
   Lastarria	resto	23.5 km E	(23,-5)	noches 3	pasadas 3	{'VIIRS375': 5, 'VIIRS750': 1}	maxBT 285.88	VRP 1.892	2026-04-13 a 2026-08-28
   Llaima	resto	25.8 km SO	(-15,-21)	noches 3	pasadas 10	{'VIIRS375': 7, 'VIIRS750': 3}	maxBT 310.5	VRP 16.774	2026-05-01 a 2026-05-20
   Llaima	vegetacion	34.0 km SO	(-25,-23)	noches 3	pasadas 10	{'VIIRS375': 17, 'VIIRS750': 1}	maxBT 325.33	VRP 18.153	2025-07-01 a 2025-07-03
@@ -88,16 +95,16 @@ Densidad de alertados VIIRS 375 por km² y por 1000 pasadas (área de cada zona 
   volcan	km2_agua	km2_flanco	km2_resto	dens_agua	dens_flanco	dens_resto	agua/resto
   Lascar	30.5	235.7	2256.2	0.071	0.106	0.100	0.71
   Isluga	1.2	235.6	2285.6	0.000	0.075	0.101	0.00
-  Lastarria	10.7	282.1	2279.9	0.161	0.128	0.112	1.43
+  Lastarria	10.7	301.5	2279.9	0.161	0.245	0.112	1.43
   Tupungatito	0.1	160.5	2286.6	0.000	0.052	0.056	0.00
-  PlanchonPeteroa	11.1	277.6	2134.2	0.034	0.032	0.046	0.73
-  NevadosDeChillan	5.0	160.1	1241.3	0.000	0.087	0.039	0.00
-  Copahue	23.4	226.7	1598.4	0.015	0.022	0.078	0.20
+  PlanchonPeteroa	11.1	277.2	2134.2	0.034	0.032	0.046	0.73
+  NevadosDeChillan	5.0	187.1	1241.3	0.000	0.077	0.039	0.00
+  Copahue	23.4	225.2	1598.4	0.015	0.019	0.078	0.20
   Llaima	10.4	116.7	561.5	0.000	0.015	0.036	0.00
   Villarrica	287.5	63.7	451.4	0.008	0.000	0.008	1.00
-  PuyehueCordonCaulle	124.6	203.7	795.5	0.003	0.013	0.005	0.53
+  PuyehueCordonCaulle	124.6	202.6	795.5	0.003	0.013	0.005	0.53
   Chaiten	650.1	44.3	309.0	0.004	0.007	0.013	0.28
-  TODOS	-	-	-	0.008	0.056	0.068	0.11	(alertados: agua 26, flanco 295, resto 2823)
+  TODOS	-	-	-	0.008	0.071	0.068	0.11	(alertados: agua 26, flanco 382, resto 2823)
 
 Todos los alertados sobre agua (control negativo; lago = índice del polígono en frontend/agua/<Volcan>.geojson):
   Lascar	VIIRS_NOAA21_750	2025-06-04 04:54	lago 10	27.42 km	BT 277.91 K	borde 1	publicada far	VRP_px 2.00023
@@ -137,17 +144,17 @@ Resumen por volcán y área (casillas con alerta, recurrentes, noches en recurre
   Isluga/flanco	30	0	0
   Isluga/resto	353	1	3
   Lastarria/agua	3	0	0
-  Lastarria/flanco	60	0	0
+  Lastarria/flanco	74	4	69
   Lastarria/resto	398	1	3
   Tupungatito/flanco	19	1	4
   Tupungatito/resto	240	0	0
   PlanchonPeteroa/agua	1	0	0
   PlanchonPeteroa/flanco	20	0	0
   PlanchonPeteroa/resto	167	0	0
-  NevadosDeChillan/flanco	20	0	0
+  NevadosDeChillan/flanco	21	0	0
   NevadosDeChillan/resto	61	3	15
   Copahue/agua	1	0	0
-  Copahue/flanco	11	0	0
+  Copahue/flanco	9	0	0
   Copahue/resto	77	8	43
   Llaima/flanco	4	0	0
   Llaima/resto	40	1	3

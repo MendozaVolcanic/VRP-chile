@@ -34,7 +34,8 @@
     if (typeof r !== "number" || !isFinite(r) || !vig) return null;
     var x = Math.round(r * 2) / 2;
     if (x < RADIO_MIN || x > RADIO_MAX) return null;
-    if (vig.inner_radius_km == null || x <= vig.inner_radius_km) return null;
+    var cr = vig.radio_crater_km != null ? vig.radio_crater_km : vig.inner_radius_km;   // S221: cráter del laboratorio
+    if (cr == null || x <= cr) return null;
     return x;
   }
 
@@ -43,7 +44,7 @@
     return ((calor && calor.volcanes) || []).filter(function (v) { return vg[v.nombre]; }).map(function (v) {
       var c = {};
       Object.keys(v).forEach(function (k) { c[k] = v[k]; });
-      c.inner_km = vg[v.nombre].inner_radius_km;
+      c.inner_km = vg[v.nombre].radio_crater_km != null ? vg[v.nombre].radio_crater_km : vg[v.nombre].inner_radius_km;   // S221: cráter del laboratorio
       c.radio_actual_km = vg[v.nombre].radio_flanco_km;
       return c;
     });

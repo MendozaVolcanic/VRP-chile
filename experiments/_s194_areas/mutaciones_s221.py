@@ -22,8 +22,8 @@ M = [
  (PA, 'cerca = cerca or (self.agua and self._cerca_agua(lat, lon, h))', 'cerca = cerca', "borde de agua ignorado"),
  (SE, 'i = int((t - t0).total_seconds() + 1800) // 3600', 'i = int(round((t - t0).total_seconds() / 3600))', "hora ERA5 con round()"),
  (SE, '    if o["nubladas"] == o["validas"]:\n        return "nublada"', '    if o["nubladas"] >= 1:\n        return "nublada"', "nublada con una pasada"),
- (RA, '    return [v for v, c in conf["volcanes"].items() if "radio_crater_km" not in c]', '    return list(conf["volcanes"])', "pestaña con Cordón Caulle"),
- (RA, '        if nombre not in en_pestana(conf):\n', '        if False:\n', "aplicar acepta Cordón Caulle"),
+ (RA, '    return float(c) if c is not None else inner.get(nombre)', '    return inner.get(nombre)', "pestaña con el radio interno de MIROVA"),
+ (PA, 'self.crater_km = float(c.get("radio_crater_km", self.inner_km))', 'self.crater_km = float(self.inner_km if self.volcan != "PuyehueCordonCaulle" else c["radio_crater_km"])', "cráter propio sólo en Cordón Caulle"),
 ]
 PRUEBAS = ["tests/test_particion_areas_s221.py", "tests/test_particion_areas_s194.py", "tests/test_lab_radios_s220.py",
            "tests/test_series_sectores_s221.py"]
@@ -33,7 +33,7 @@ for f, a, b, nombre in M:
     assert orig.count(a) == 1, (nombre, orig.count(a))
     f.write_text(orig.replace(a, b), encoding="utf-8", newline="")
     try:
-        r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-x", *PRUEBAS], capture_output=True, text=True)
+        r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-x", *PRUEBAS], capture_output=True, text=True, encoding="utf-8", errors="replace")
     finally:
         f.write_text(orig, encoding="utf-8", newline="")
     ok = r.returncode != 0

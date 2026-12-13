@@ -239,7 +239,7 @@ def dibujar(volcan, areas, noches, fin, ruta):
              "suma de todos los sectores (perfil experimental, pestaña Laboratorio).", fontsize=10.5, color="#666666")
     ley = [Patch(facecolor=c, edgecolor="#9c9c9c", hatch=TRAMA.get(k), label=f"{t} ({cuenta[k]})")
            for k, t, c in ESTADOS if cuenta[k] or k not in ("sin_nube", "sin_dato")]
-    fig.legend(handles=ley, loc="lower left", bbox_to_anchor=(0.03, 0.022), ncol=3, frameon=False, fontsize=9.5,
+    fig.legend(handles=ley, loc="lower left", bbox_to_anchor=(0.03, 0.022), ncol=len(ley) if len(ley) <= 4 else 3, frameon=False, fontsize=9.5,
                handlelength=1.4, columnspacing=1.4)
     fig.text(0.985, 0.008, "Fuentes: VRP Chile, vía código MIROVA; vegetación ESA WorldCover 2021 v200; agua JRC "
              "GSW v1.4; nubosidad ERA5 (Open-Meteo)", ha="right", fontsize=7.5, color="#9c9c9c")
