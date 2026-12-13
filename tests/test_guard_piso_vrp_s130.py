@@ -17,7 +17,7 @@ Nicolas decidio quitarlo en S130. La razon es del canon, no de conveniencia:
 
 Medido antes del cambio (experiments/_s130_piso_vrp/):
   · 1.633 records pisados sobre 57.730; de esos, 582 quedaban INVISIBLES en el
-    dashboard, porque ``isValidDetection()`` (frontend/index.html:1372) arranca
+    dashboard, porque ``isValidDetection()`` de frontend/index.html arranca
     con ``vrp_mw > 0`` y solo cae a ``triggered_test1`` como segundo camino.
   · Quitarlo no pierde NINGUNA noche que MIROVA haya confirmado (0 de 1.218) y
     devuelve +5 noches de recall en VIIRS750 (82,52 % -> 84,55 %).

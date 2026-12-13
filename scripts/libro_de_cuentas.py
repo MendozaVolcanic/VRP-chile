@@ -127,7 +127,7 @@ def _tier_a_records():
 def r_piso_invisibles():
     """Records que el dashboard NO cuenta como detección por tener vrp_mw = 0.
 
-    DEFINICIÓN: replica isValidDetection() de frontend/index.html:1372 — un
+    DEFINICIÓN: replica isValidDetection() de frontend/index.html: un
     record cuenta si `vrp_mw > 0` O si trae `triggered_test1`. Se miran sólo los
     que alguna vez pasaron por el piso (`diag_vrp_raw_mw` presente), porque son
     los únicos que el piso pudo apagar.
@@ -170,7 +170,7 @@ def r_recall_v750_dash():
             valida = v > 0 or r.get("triggered_test1") is True
             if not valida:
                 continue
-            # isSummitDetection(), frontend/index.html:1378
+            # isSummitDetection() de frontend/index.html
             if v == 0 and r.get("discarded_reason") and not r.get("triggered_test1"):
                 continue
             dc = r.get("distance_class")
@@ -284,7 +284,7 @@ REGISTRO = [
       "PuyehueCordonCaulle": 20, "Villarrica": 5}, r_inner_radius, None),
     ("piso_invisibles", "records que el dashboard NO cuenta por vrp_mw = 0 — "
      "DEFINICIÓN: los que pasaron por el piso VRP (diag_vrp_raw_mw presente) y "
-     "fallan isValidDetection() de frontend/index.html:1372. Antes de quitar el "
+     "fallan isValidDetection() de frontend/index.html. Antes de quitar el "
      "piso en S130 eran 582; si vuelve a subir, el piso se repuso (A63) o el "
      "backfill se revirtió",
      "PR #571 / tests/test_guard_piso_vrp_s130.py", 0, r_piso_invisibles, (0, 0)),
