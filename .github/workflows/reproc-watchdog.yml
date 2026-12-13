@@ -83,6 +83,11 @@ name: "Reproc watchdog: avisa si un reproceso muere o se cuelga"
 # saltaron; si alguno corrio es fallida, y si no se pueden leer es SIN DATO. Un job saltado
 # porque fallo su `needs` deja la corrida en `failure`, asi que no se confunde.
 # Guard: `tests/test_reproc_watchdog_saltada_s220.py`.
+# Una saltada por diseno tampoco DECIDE (fix S221, g1 del verificador de #1313): no
+# corrio nada, asi que no prueba que una falla anterior se arreglo. Decide la mas
+# reciente que si corrio (o la viva); antes, una falla seguida de un despacho saltado
+# dejaba de reportarse y su issue se cerraba sola.
+# Guard: `tests/test_reproc_watchdog_falla_tras_saltada_s221.py`.
 
 "on":
   schedule:
@@ -112,6 +117,9 @@ jobs:
             const HORAS_COLGADO = 7;          // el techo de GitHub es 6 h por job
             const HORAS_ESTANCADA = 72;       // corrida viva sin ningun job corriendo
             const MAX_DIAS_ANTIGUEDAD = 14;   // mas viejo que esto ya no es accionable
+            // 10 corridas por reproceso (antes 5, fix S221): con varias saltadas por diseno
+            // seguidas, la que corrio antes tiene que quedar dentro de la pagina.
+            const POR_PAGINA = 10;
             const TITULO = 'Reproc: corrida fallida o colgada';
             const { owner, repo } = context.repo;
 
@@ -156,6 +164,47 @@ jobs:
               return r.status !== 'completed' || r.conclusion === 'skipped';
             }
 
+            // Saltada por diseno: terminada en `skipped` y la API confirma que TODOS
+            // sus jobs se saltaron (jobs null o vacios: no consta, no lo es).
+            function saltadaPorDiseno(r, jobs) {
+              return r.status === 'completed' && r.conclusion === 'skipped'
+                && Array.isArray(jobs) && jobs.length > 0
+                && jobs.every(j => j.conclusion === 'skipped');
+            }
+
+            // Que corridas mirar de un reproceso (de la mas nueva a la mas vieja). La
+            // mas reciente que corrio decide si hay falla vigente (una que termino bien
+            // dice que la de antes se arreglo; una viva es el relanzamiento en curso).
+            // Fix S221 (g1 del verificador de #1313): una saltada por diseno no corrio
+            // nada, asi que no decide: se baja hasta la siguiente. Antes, una falla
+            // seguida de un despacho con la compuerta en "no" dejaba de reportarse y su
+            // issue se cerraba sola. Las vivas se miran todas (job colgado por trozo).
+            // jobsDe(r): los jobs leidos de r ([] si no se pidieron, null si fallo la API).
+            function corridasAMirar(runs, jobsDe) {
+              const out = [];
+              let decidida = false;
+              for (const r of runs) {
+                if (r.status !== 'completed') { out.push(r); decidida = true; continue; }
+                if (decidida) continue;
+                out.push(r);
+                if (!saltadaPorDiseno(r, jobsDe(r))) decidida = true;
+              }
+              return out;
+            }
+
+            // Ninguna corrida de la pagina decide (todas saltadas por diseno), la pagina
+            // esta llena (puede haber mas atras) y la mas vieja de la pagina todavia es
+            // accionable: la que corrio antes quedo fuera y no se sabe si fallo. Es SIN
+            // DATO, nunca "no fallo" (verificador de #1320, hallazgo 1).
+            function faltaLaQueDecide(runs, jobsDe, porPagina, ahoraMs, maxDias) {
+              if (runs.length < porPagina) return false;
+              if (runs.some(r => r.status !== 'completed' || !saltadaPorDiseno(r, jobsDe(r))))
+                return false;
+              const u = runs[runs.length - 1];
+              const edad = (ahoraMs - new Date(u.run_started_at || u.created_at).getTime()) / 36e5;
+              return edad <= maxDias * 24;
+            }
+
             function evaluarCorrida(r, jobs, ahoraMs, horasColgado, maxDias,
                                     horasEstancada = 72, juzgadas = null) {
               // Desde el inicio del ultimo intento: un re-run de una corrida vieja
@@ -169,7 +218,7 @@ jobs:
                 // Saltada por diseno: la compuerta del despacho no dejo correr ningun job.
                 if (r.conclusion === 'skipped') {
                   if (!Array.isArray(jobs)) return { tipo: 'sin_dato' };
-                  if (jobs.length && jobs.every(j => j.conclusion === 'skipped')) return null;
+                  if (saltadaPorDiseno(r, jobs)) return null;
                   return { tipo: 'fallida' };
                 }
                 if (r.conclusion !== 'success' && r.conclusion !== 'cancelled')
@@ -206,7 +255,7 @@ jobs:
                   + `terminar y sin ningun job corriendo (techo ${HORAS_ESTANCADA_TXT}) `
                   + `· ${r.html_url}`;
               return `- **${w.name}**: SIN DATO, no pude leer los jobs de la corrida `
-                + `en curso · ${r.html_url}`;
+                + `${r.status === 'completed' ? 'saltada' : 'en curso'} · ${r.html_url}`;
             }
 
             const normalizar = t => String(t || '').replace(/\r\n/g, '\n')
@@ -260,23 +309,28 @@ jobs:
             const sinDato = [];
             for (const w of wfs) {
               const runs = (await github.rest.actions.listWorkflowRuns({
-                owner, repo, workflow_id: w.id, per_page: 5 })).data.workflow_runs;
+                owner, repo, workflow_id: w.id, per_page: POR_PAGINA })).data.workflow_runs;
               if (!runs.length) continue;
-              // La ultima corrida decide si hay falla vigente; ademas cualquier corrida
-              // en curso de las recientes puede tener un job colgado (dos trozos
-              // relanzados corren a la vez).
-              const aMirar = runs.filter((r, i) => i === 0 || r.status !== 'completed');
-              for (const r of aMirar) {
-                let jobs = [];
-                if (necesitaJobs(r)) {
-                  try {
-                    jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun,
-                      { owner, repo, run_id: r.id, filter: 'latest', per_page: 100 });
-                  } catch (e) {
-                    core.warning(`sin dato de jobs del run ${r.id}: ${e.message}`);
-                    jobs = null;
-                  }
+              // Jobs de las corridas que los necesitan (vivas y saltadas; las saltadas
+              // son pocas). Cuales se miran lo decide corridasAMirar.
+              const jobsPorRun = new Map();
+              for (const r of runs.filter(necesitaJobs)) {
+                try {
+                  jobsPorRun.set(r.id, await github.paginate(
+                    github.rest.actions.listJobsForWorkflowRun,
+                    { owner, repo, run_id: r.id, filter: 'latest', per_page: 100 }));
+                } catch (e) {
+                  core.warning(`sin dato de jobs del run ${r.id}: ${e.message}`);
+                  jobsPorRun.set(r.id, null);
                 }
+              }
+              const jobsDe = r => (jobsPorRun.has(r.id) ? jobsPorRun.get(r.id) : []);
+              if (faltaLaQueDecide(runs, jobsDe, POR_PAGINA, ahora, MAX_DIAS_ANTIGUEDAD))
+                sinDato.push(`- **${w.name}**: SIN DATO, las ${runs.length} corridas mas recientes `
+                  + `se saltaron por la compuerta del despacho y la ultima que corrio quedo `
+                  + `fuera de la pagina · ${runs[0].html_url}`);
+              for (const r of corridasAMirar(runs, jobsDe)) {
+                const jobs = jobsDe(r);
                 const v = evaluarCorrida(r, jobs, ahora, HORAS_COLGADO, MAX_DIAS_ANTIGUEDAD,
                   HORAS_ESTANCADA, juzgadas);
                 if (!v) continue;
@@ -298,7 +352,8 @@ jobs:
               for (const i of abiertos) {
                 await github.rest.issues.createComment({ owner, repo,
                   issue_number: i.number,
-                  body: `La ultima corrida de cada reproceso no fallo, ningun job pasa `
+                  body: `La ultima corrida que corrio de cada reproceso no fallo (un `
+                    + `despacho saltado por la compuerta no cuenta), ningun job pasa `
                     + `el techo de 6 h y ninguna corrida esta estancada (ventana de `
                     + `${MAX_DIAS_ANTIGUEDAD} dias). Cerrando.` });
                 await github.rest.issues.update({ owner, repo,

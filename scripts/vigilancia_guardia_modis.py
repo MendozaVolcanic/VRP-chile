@@ -79,6 +79,8 @@ import sys
 from collections import defaultdict
 from datetime import date, datetime, timedelta, timezone
 
+import yaml
+
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
@@ -99,6 +101,7 @@ FLAGS_VIA = {"MODIS": "ENABLE_MODIS_CODIGO_MIROVA", "VIIRS375": "ENABLE_V375_COD
 PRODUCCION = os.path.join(ROOT, "data", "mirova_equivalent")
 GUARDIA = os.path.join(ROOT, "data", "guardia_k_modis")
 PERFIL_GUARDIA = "guardia_k_modis"
+PERFIL_GUARDIA_YAML = os.path.join(ROOT, "pipeline", "profiles", "guardia_k_modis.yaml")
 PERFIL_PRODUCCION = "mirova_equivalent"
 OUTDIR = aa.OUTDIR
 PROTEGIDAS_OBJETIVO = vs.PROTEGIDAS_OBJETIVO   # 29: una pérdida de 1 de cada 10 se ve con 95 %, como con K
@@ -417,8 +420,98 @@ def disparadores(pasadas, prod, guardia, hoy, encendido=None, juzgadas=None, aho
             "juzgadas": [dict(p, juicio=juzgadas[vs._clave(p)]) for p in pasadas if vs.juzgada(p, juzgadas)]}
 
 
-def avisos_guardia(guardia, hoy):
-    return vs._avisos_frescura(guardia, hoy, "la guardia (K)", "guardia-k-modis.yml", sensores=[SENSOR])
+def guardia_mira_de_dia(perfil_yaml, sensor):
+    """S221 (#1196): ¿la guardia procesa pasadas de día en este sensor? Se lee del perfil de la guardia, que lo declara
+    (A117: `enable_daytime_modis` y `enable_daytime_viirs` en `paths:`). Sin la clave, o sin perfil legible, el perfil
+    hereda el día de producción: se responde True, el lado seguro (la frescura no excusa ninguna pasada de día)."""
+    clave = "enable_daytime_modis" if str(sensor).startswith("MODIS") else "enable_daytime_viirs"
+    try:
+        with open(perfil_yaml, encoding="utf-8") as fh:
+            paths = (yaml.safe_load(fh) or {}).get("paths") or {}
+    except (OSError, ValueError, yaml.YAMLError):
+        return True
+    v = paths.get(clave)
+    return True if v is None else bool(v)
+
+
+def frescura_guardia(guardia, prod, hoy, revisar, sensor=SENSOR, de_dia=False, coords=None, vols=None,
+                     nombre="la guardia (K)", filas=None):
+    """S221 (issue #1196). Frescura de la guardia POR VOLCÁN, medida contra las pasadas que la guardia debía procesar.
+    Devuelve (avisos, informativos).
+
+    POR QUÉ. La guardia K corre sólo de noche (su perfil no abre el día) y producción procesa día y noche. La regla vieja
+    (`vigilancia_sombra._avisos_frescura`) contaba días de calendario desde el último dato de la guardia: con Terra
+    cesado y Aqua sin noche sobre Isluga del 3 al 6-dic, dijo «la guardia no produce hace 4 días: ciego» sin que hubiera
+    ninguna noche que procesar (ni producción ni MIROVA tenían noche, sólo día). La guardia está ciega cuando producción
+    tiene pasadas que ella debía procesar y no tiene: el plazo (MAX_DIAS_SOMBRA_SIN_DATOS) corre desde la PRIMERA de
+    esas pasadas perdidas. Así, cuando Aqua vuelve, la guardia tiene el plazo de siempre para ponerse al día. Con
+    noches seguidas el aviso sale un día después que con la regla vieja (el plazo empieza en la primera noche perdida,
+    no en la última guardada): de 4 a 5 días desde el último dato.
+    Si producción TAMPOCO tiene esas noches, la excusa se corrobora con la referencia de MIROVA (`filas`), que anota una
+    fila por pasada y volcán aunque no haya anomalía: si MIROVA sí tiene noches que ni producción ni la guardia tienen
+    (falla compartida de la noche: descarga, filtro nocturno), es aviso (verificador de #1319, hallazgo 1). Sin noche en
+    ninguno de los tres no hubo noche que procesar: informativo, una sola línea por sensor (no cambia el veredicto).
+    Una pasada «de noche» es la que el pipeline no rechaza con el día cerrado (`_reject_daytime`, elevación solar <= 0).
+    Un volcán sin coordenadas cuenta todas sus pasadas (lado seguro). Lo vigila
+    tests/test_vigilancia_guardia_sin_noche_s221.py."""
+    vols = aa.VOLS if vols is None else vols
+    coords = aa._coords_por_volcan() if coords is None else coords
+
+    def la_procesa(vol, sen, dt):
+        if de_dia or vol not in coords:
+            return True
+        lat, lon = coords[vol]
+        return not aa._reject_daytime(str(sen or sensor), aa._solar_elevation(lat, lon, dt), False,
+                                      enable_daytime_viirs=False)
+
+    ref = []                                      # (volcán, día, instante) de las pasadas de MIROVA en el sensor
+    for f in filas or []:
+        t = str(f.get("fecha_utc") or "")
+        if f.get("sensor_bucket") != sensor or not t[:4].isdigit() or t[:10] > hoy:
+            continue                              # (una corrida con `hoy` fijado no mira filas posteriores)
+        try:
+            dt = datetime.strptime(t[:16], "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc)
+        except ValueError:
+            continue
+        ref.append((f.get("volcano"), t[:10], dt))
+
+    tipo = "pasadas" if de_dia else "pasadas nocturnas"
+    plazo = vs.MAX_DIAS_SOMBRA_SIN_DATOS
+    avisos, info, sin_noche = [], [], []
+    h = date.fromisoformat(hoy)
+    for v in vols:
+        u = max((r["noche"] for r in guardia if r["vol"] == v and r["b"] == sensor), default=None)
+        if u is not None and (h - date.fromisoformat(u)).days <= plazo:
+            continue
+        perdidas = sorted(r["noche"] for r in prod if r["vol"] == v and r["b"] == sensor
+                          and (u is None or r["noche"] > u) and la_procesa(v, r.get("sensor"), r["dt"]))
+        de_mirova = sorted({d for (vol, d, dt) in ref
+                            if vol == v and (u is None or d > u) and la_procesa(v, sensor, dt)})
+        dias = (h - date.fromisoformat(u)).days if u else None
+        sin = (f"no hay records de {nombre} de {v} en {sensor} en la ventana" if u is None
+               else f"{nombre} de {v} en {sensor} no produce hace {dias} días (último dato {u})")
+        if perdidas and (h - date.fromisoformat(perdidas[0])).days > plazo:
+            avisos.append(f"{sin} y producción tiene {len(perdidas)} {tipo} suyas desde el {perdidas[0]}: revisar "
+                          f"{revisar}; mientras tanto ese volcán y sensor están ciegos")
+        elif perdidas:
+            info.append(f"{sin}; producción tiene {len(perdidas)} {tipo} suyas desde el {perdidas[0]} que la guardia "
+                        f"no tiene, en plazo ({plazo} días desde esa primera) para ponerse al día. El veredicto no "
+                        "cambia")
+        elif de_mirova and (h - date.fromisoformat(de_mirova[0])).days > plazo:
+            avisos.append(f"{sin} y producción tampoco tiene {tipo} de {v} en {sensor} desde entonces, pero MIROVA "
+                          f"registra {len(de_mirova)} días con {tipo} desde el {de_mirova[0]}: la noche falla en "
+                          f"producción y en la guardia (descarga o filtro nocturno); revisar nrt.yml y {revisar}; "
+                          "mientras tanto ese volcán y sensor están ciegos")
+        elif de_mirova:
+            info.append(f"{sin}; MIROVA registra {tipo} de {v} en {sensor} desde el {de_mirova[0]} y producción "
+                        f"todavía no, en plazo ({plazo} días). El veredicto no cambia")
+        else:
+            sin_noche.append(f"{v} (último dato {u})" if u else f"{v} (sin records en la ventana)")
+    if sin_noche:
+        info.append(f"{nombre} no tiene datos recientes en {sensor} de {', '.join(sin_noche)}, pero ni producción ni "
+                    f"MIROVA tienen {tipo} de esos volcanes desde entonces: no hubo noche que procesar (mirar el "
+                    "catálogo CMR del satélite antes de buscar un bug); no es ceguera. El veredicto no cambia")
+    return avisos, info
 
 
 def avisos_produccion(prod, hoy):
@@ -631,7 +724,10 @@ def evaluar(hoy):
     d["nulo"] = nulo_vigente(d["nulo"], SENSOR, encendido)
     if d["duracion"]["cumplida"]:
         out["fase"] = "plazo_cumplido"
-    ciegos = (vs.avisos_referencia(filas, hoy) + avisos_referencia_modis(filas, hoy) + avisos_guardia(guardia, hoy)
+    # S221 (#1196): la frescura de la guardia se mide contra las pasadas que ella procesa (de noche), no por calendario
+    av_guardia, info_guardia = frescura_guardia(guardia, prod, hoy, "guardia-k-modis.yml", filas=filas,
+                                                de_dia=guardia_mira_de_dia(PERFIL_GUARDIA_YAML, SENSOR))
+    ciegos = (vs.avisos_referencia(filas, hoy) + avisos_referencia_modis(filas, hoy) + av_guardia
               + avisos_produccion(prod, hoy) + avisos_perfiles(prod, guardia, n_via_g)
               + avisos_via(flag, encendido, prod) + avisos_nulo(d["nulo"]))
     avisos = ciegos + avisos_caidas(flag, encendido, prod, hoy)
@@ -640,7 +736,7 @@ def evaluar(hoy):
         veredicto = "VIGILANCIA_CIEGA"      # un aviso no tapa una reversión: sólo impide leer la falta de disparos
     out.update({"veredicto": veredicto, "avisos": avisos,
                 # S185: informativo, aparte de `avisos` a propósito: no cambia el veredicto ni abre issue
-                "avisos_informativos": avisos_ventana_nulo(d["nulo"]),
+                "avisos_informativos": avisos_ventana_nulo(d["nulo"]) + info_guardia,
                 # S219: aparte de `avisos` a propósito: la vigilancia sí mira (no es ciega) y la pasada saltada vuelve a
                 # poder disparar. No cambia el veredicto; abre su propio issue
                 "juzgadas_saltadas": saltadas,
