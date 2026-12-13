@@ -190,6 +190,10 @@ def test_la_tarjeta_no_toma_el_color_del_nivel_y_hay_recuadro():
     assert "level.cardCls" not in bc, "el borde de la tarjeta ya no cambia con el nivel de 48 h"
     assert not re.search(r"\.volcano-card\.alert-\w+\s*\{", src + css), "sin reglas de color de borde por nivel"
     assert re.search(r"\.volcano-card\.dato-nuevo\s*\{[^}]*animation", css)
+    # verificador de #1332: el recuadro no cambia el ancho del borde (con 2 px la tarjeta saltaba 1 px al encender o apagar)
+    reglas = re.findall(r"\.volcano-card\.dato-nuevo\s*\{([^}]*)\}", css) + \
+             re.findall(r"@keyframes pulso-dato-nuevo\s*\{(.*?)\n\}", css, re.S)
+    assert reglas and not any(re.search(r"border(-width)?\s*:|border-\w+-width", r) for r in reglas), reglas
     assert re.search(r"@media \(prefers-reduced-motion: reduce\)\s*\{[^}]*\.volcano-card\.dato-nuevo", css)
     assert "AvisoNuevo.pendiente(_estadoAvisos, v.name" in bc and '" dato-nuevo"' in bc
     assert '"● dato nuevo"' in bc and '"visto"' in bc and "stopPropagation" in bc
