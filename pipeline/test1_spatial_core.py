@@ -3,7 +3,7 @@
 # Objetivo      : Conservar solo el foco compacto del Test 1 (no el halo difuso de 1-3 km), para que
 #                 la magnitud no se infle ~8-30× vs MIROVA sobre glaciar nevado.
 # Lógica        : Discriminante ESPACIAL (no termico): conserva el pixel de maxima energia (anti-FN),
-#                 los pixeles a ≤ r_core_km de ese pico, y la lava extendida genuina (bt ≥ bt_ext_k).
+#                 los pixeles a ≤ r_core_km de ese máximo, y la lava extendida genuina (bt ≥ bt_ext_k).
 # Modelo/método : Regla determinista (analogo pipeline del Nucleo F5' display). Funcion pura, sin I/O.
 # Datos entrada : Mascara hot, VRP por pixel, lat/lon/bt (radiancia derivada). SIN datos personales.
 # Variables     : r_core_km (radio del foco), bt_ext_k (umbral lava extendida).
@@ -26,7 +26,7 @@ compacto vs halo difuso — NO térmico (gate por t_bg refutado, A54/S86: los re
 correctos de marzo tienen el mismo t_bg que los inflados de invierno).
 
 `spatial_core_filter` conserva solo el foco compacto: el píxel de máxima energía
-(SIEMPRE, guard anti-falso-negativo), los píxeles a ≤ r_core_km de ese pico, y los
+(SIEMPRE, guard anti-falso-negativo), los píxeles a ≤ r_core_km de ese máximo, y los
 píxeles de lava extendida genuina (bt ≥ bt_ext_k). Es el análogo en pipeline del
 Núcleo F5' display (frontend `f5CoreMagnitude`, S95). Función pura, sin I/O.
 """
@@ -51,16 +51,16 @@ def spatial_core_filter(
     Args:
         hot_mask: bool 2-D, píxeles candidatos (p.ej. test1_hot_filtered).
         vrp_per_pixel: float 2-D, VRP MW por píxel (0 fuera de hot_mask). Define
-            el "pico de energía".
+            el "máximo de energía".
         lat, lon: float 2-D, coordenadas (deg) con la misma forma.
         bt: float 2-D, brightness temperature (K). Para preservar lava extendida.
-        r_core_km: radio del núcleo alrededor del pico (km).
+        r_core_km: radio del núcleo alrededor del máximo (km).
         bt_ext_k: BT mínima para conservar un píxel lejano como lava extendida real.
 
     Returns:
         dict con:
           mask (np.ndarray bool): máscara recortada.
-          peak_lat, peak_lon (float | None): coordenadas del píxel pico.
+          peak_lat, peak_lon (float | None): coordenadas del píxel más caliente.
           n_in (int): píxeles conservados. n_out (int): píxeles descartados.
     """
     hot_mask = np.asarray(hot_mask, dtype=bool)
@@ -79,14 +79,14 @@ def spatial_core_filter(
     peak_lat = float(lat[pr, pc])
     peak_lon = float(lon[pr, pc])
 
-    # Distancia de cada píxel candidato al pico.
+    # Distancia de cada píxel candidato al máximo.
     lat_c = lat[idx]
     lon_c = lon[idx]
     dist_to_peak = haversine_km(peak_lat, peak_lon, lat_c, lon_c)
     bt_c = np.asarray(bt, dtype=np.float64)[idx]
 
     keep = (dist_to_peak <= r_core_km) | (bt_c >= bt_ext_k)
-    keep[k_peak] = True  # el pico SIEMPRE se conserva (anti-FN)
+    keep[k_peak] = True  # el máximo SIEMPRE se conserva (anti-FN)
 
     new_mask = np.zeros_like(hot_mask)
     new_mask[idx[0][keep], idx[1][keep]] = True
