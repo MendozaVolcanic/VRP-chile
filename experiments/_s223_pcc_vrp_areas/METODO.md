@@ -123,3 +123,23 @@ magnitud (el cráter suma también los píxeles bajo el umbral, así que puede s
 6. **Tres meses (pedido de ampliación).** Mismo método, mismas áreas y mismos controles, noches del 2026-09-13 al
    2026-12-13 (`VRP_NOCHE_INI`, `VRP_NOCHE_FIN`). Septiembre a noviembre usan los recortes de S220, ya en disco; el piso
    P95 se toma sobre los tres meses. Las figuras del último mes se rehicieron con los cambios 4b y 5.
+7. **VIIRS 750 y MODIS (pedido de ampliación, escrito antes de medirlos).** Mismas áreas y misma suma, con el
+   coeficiente y la A_pix de nadir de la vía para cada sensor (`COEF_VRP_V750` = 19,7 × 0,5625 km², M13 a 4,05 µm y M15
+   a 10,763 µm; `COEF_VRP_MODIS` = 18,9 × 1 km², banda 22 a 3,959 µm, la 21 donde la 22 satura con 65533, D21 y A37, y
+   la 31 a 11,03 µm). El margen del anillo, la exclusión alrededor del calor conocido y la separación de los controles
+   crecen con el píxel: 2 píxeles de nadir (V375 0,75 km, como antes; V750 1,5 km; MODIS 2 km), con un anillo de
+   2,25 km de ancho; cobertura de los controles 12 km en V750 (mismo lector y recorte que V375) y 15 km en MODIS
+   (recorte de ±16 km). Recortes: V750 con el lector por rango de S220 (`lectores/v1_leer_750.py`); MODIS con
+   `bajar_modis.py` (gránulo entero, recortado y borrado). Nubes: la etiqueta de la noche se toma de VIIRS 375 (la regla
+   usa I4 − I5; en M13, al borde de la banda del CO₂, ese desfase no es 0). Para V750 es el mismo instrumento y la misma
+   pasada; para MODIS es la misma noche a otra hora (Terra ~01 a 03 UTC, Aqua ~06 a 09 UTC), una aproximación.
+   Resolución, dicho antes de mirar: con MODIS (1 km) Las Sopas (0,8 km²) no se resuelve, porque cae en 0 o 1 píxel por
+   pasada, y El Azufral no se separa del cráter, cuyos bordes quedan a 0,02 km. Se miden igual, pero las figuras las
+   muestran en gris, con la nota, y no se interpretan. Con V750, Las Sopas cae en 1 o 2 píxeles y El Azufral puede
+   recibir calor del borde del cráter.
+8. **Después del segundo verificador (VIIRS 750 y MODIS).** En MODIS se usa la banda 21 donde la 22 no tiene valor
+   válido, como `merge_mir_bands` de la vía, y no sólo con DN 65533 (en los 152 recortes no cambia ningún valor). Las
+   figuras dan el anillo de cada sensor, marcan en gris también en el apilado las áreas que el sensor no resuelve,
+   cuentan los discos de control que no se tocan para cada sensor, y la de tres sensores advierte que los MW no se
+   comparan entre sensores. La prueba de la hora de la noche queda sin conclusión: la diferencia Terra contra Aqua
+   mezcla la hora con el sensor.

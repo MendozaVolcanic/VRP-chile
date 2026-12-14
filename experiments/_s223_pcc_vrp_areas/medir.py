@@ -25,9 +25,10 @@ import comun as C  # noqa: E402
 
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", line_buffering=True)
 OUT = sys.argv[1]
-INS = os.path.join(OUT, "insumos")
+BASE = os.environ.get("VRP_BASE", OUT)        # carpeta con insumos/ y los recortes (V750 y MODIS escriben en subcarpetas)
+INS = os.path.join(BASE, "insumos")
 REC_NOV = "D:/vrp-trabajo/temporales/s220/senal_persistente/sopas_viirs/recortes"
-REC_DIC = os.path.join(OUT, "recortes375_dic")
+REC_DIC = os.path.join(BASE, "recortes375_dic")
 NOCHE_INI = os.environ.get("VRP_NOCHE_INI", "2026-11-13")   # período: METODO.md (los tres meses, cambio 6)
 NOCHE_FIN = os.environ.get("VRP_NOCHE_FIN", "2026-12-13")
 REC_DIC = os.environ.get("VRP_REC_DIC", REC_DIC)
@@ -46,8 +47,11 @@ def noche_de(t):
 
 def recortes():
     fs = {}
-    for d in (REC_NOV, REC_DIC):
-        for f in glob.glob(os.path.join(d, "VJ*.npz")):
+    dirs = {"V375": (REC_NOV, REC_DIC), "V750": (os.path.join(BASE, "recortes750"),),
+            "MODIS": (os.path.join(BASE, "recortes_modis"),)}[C.SENSOR]
+    dirs = [os.environ.get("VRP_REC_EXTRA", "")] + list(dirs) if os.environ.get("VRP_REC_EXTRA") else dirs
+    for d in dirs:
+        for f in glob.glob(os.path.join(d, "M*D_*.npz")) + glob.glob(os.path.join(d, "VJ*.npz")):
             fs.setdefault(os.path.basename(f), f)      # el mismo gránulo en las dos carpetas se lee una vez
     out = []
     for b, f in sorted(fs.items()):
@@ -113,14 +117,20 @@ def hora_era5(t):
     return x.replace(minute=0).strftime("%Y-%m-%dT%H:00")
 
 
+VIA_SENSORES = {"V375": ("VIIRS_NOAA20", "VIIRS_NOAA21"), "V750": ("VIIRS_NOAA20_750", "VIIRS_NOAA21_750"),
+                "MODIS": ("MODIS_AQUA", "MODIS_TERRA")}[C.SENSOR]
+MIROVA_SENSOR = {"V375": "VIIRS375", "V750": "VIIRS", "MODIS": "MODIS"}[C.SENSOR]
+HORA_NOCHE_MAX = 11   # pasadas nocturnas sobre Chile entre 00 y 10 UTC (Terra ~01-03, VIIRS ~04-08, Aqua ~06-09)
+
+
 def via_por_noche():
     d = json.load(open(os.path.join(INS, "PuyehueCordonCaulle.json"), encoding="utf-8"))
     out = {}
     for r in d["records"]:
-        if r.get("via_codigo_mirova") is not True or r["sensor"] not in ("VIIRS_NOAA20", "VIIRS_NOAA21"):
+        if r.get("via_codigo_mirova") is not True or r["sensor"] not in VIA_SENSORES:
             continue
         h = int(r["datetime_utc"][11:13])
-        if not 2 <= h <= 10:          # pasadas nocturnas VIIRS sobre Chile: ~04 a 08 UTC
+        if h >= HORA_NOCHE_MAX:
             continue
         n = noche_de(r["datetime_utc"])
         if not NOCHE_INI <= n <= NOCHE_FIN:
@@ -144,7 +154,7 @@ def via_fuera_del_crater():
     d = json.load(open(os.path.join(INS, "PuyehueCordonCaulle.json"), encoding="utf-8"))
     dentro, fuera = set(), set()
     for r in d["records"]:
-        if r.get("via_codigo_mirova") is not True or r["sensor"] not in ("VIIRS_NOAA20", "VIIRS_NOAA21"):
+        if r.get("via_codigo_mirova") is not True or r["sensor"] not in VIA_SENSORES:
             continue
         if not r.get("n_anomalous_pixels") or r.get("final_hotspot_lat") is None:
             continue
@@ -158,10 +168,10 @@ def mirova_por_noche():
     lejos = via_fuera_del_crater()
     for f in ("registro_vrp_consolidado.csv", "registro_vrp_ocr.csv"):
         for r in csv.DictReader(open(os.path.join(INS, f), encoding="utf-8")):
-            if "aulle" not in r["Volcan"] or r["Sensor"] != "VIIRS375":
+            if "aulle" not in r["Volcan"] or r["Sensor"] != MIROVA_SENSOR:
                 continue
             t = r["Fecha_Satelite_UTC"]
-            if not 2 <= int(t[11:13]) <= 10:
+            if int(t[11:13]) >= HORA_NOCHE_MAX:
                 continue
             n = noche_de(t)
             if not NOCHE_INI <= n <= NOCHE_FIN:
@@ -182,6 +192,8 @@ def mirova_por_noche():
 def main():
     polis = C.poligonos_agua(os.path.join(INS, "PuyehueCordonCaulle.geojson"))
     ctrl = {a[0]: C.controles(polis, a[4]) for a in C.AREAS}
+    log(f"sensor {C.SENSOR}: coef {C.COEF_MW:.4f} MW por unidad de radiancia; anillo {C.ANILLO_INT_KM} a {C.ANILLO_EXT_KM} km "
+        f"del borde; separación de controles {C.SEP_CTRL_KM} km")
     log(f"controles por radio (malla {C.MALLA_KM} km, lim {C.LIM_COBERTURA_KM} km): "
         + ", ".join(f"{k} R={a[4]} km: {len(ctrl[k])}" for k, a in zip(ctrl, C.AREAS)))
     era5, pron = nubes()
@@ -191,11 +203,8 @@ def main():
     for n, t, plat, f in rec:
         d = np.load(f)
         lat, lon = d["lat"].astype(float), d["lon"].astype(float)
-        L = d["I04_rad"].astype(float)
-        sat = (d["I04_qf"].astype(np.int64) & C.SAT_BIT) != 0
-        L[sat] = C.TECHO_I04
         zen = d["sensor_zenith"].astype(float)
-        B4, B5 = d["I04_bt"].astype(float), d["I05_bt"].astype(float)
+        L, sat, B4, B5 = C.bandas(d)
         dd = C.dist(lat, lon, C.PT[0], C.PT[1])
         borde = np.concatenate([dd[0], dd[-1], dd[:, 0], dd[:, -1]])
         cubierto = float(np.nanmin(borde))
@@ -241,11 +250,18 @@ def main():
     for r in filas:
         if r["tipo"] == "area" and r["clave"] == "crater":
             nub.setdefault(r["noche"], []).append((r["nube_pct"], r["nube_fuente"], r["despejada_imagen"]))
+    NUBES_V375 = {}
+    if C.SENSOR != "V375":
+        fv = os.environ.get("VRP_NUBES_V375", os.path.join(BASE, "noches.csv"))
+        NUBES_V375 = {r["noche"]: r["nubes"] for r in csv.DictReader(open(fv, encoding="utf-8")) if r["nubes"] != "sin pasada"}
+        log(f"nubes por noche desde VIIRS 375: {fv} ({len(NUBES_V375)} noches)")
     out = []
     for n in noches:
         cs = nub.get(n, [])
         if not cs:
             estado = "sin pasada"
+        elif C.SENSOR != "V375" and n in NUBES_V375:
+            estado = NUBES_V375[n]          # cambio 7: la noche según la imagen VIIRS 375 (la regla usa I4 - I5)
         else:
             estado = "despejada" if any(dj for _, _, dj in cs) else "nublada"   # cambio 5: según la imagen
         if not cs:
@@ -258,7 +274,7 @@ def main():
                     "nubes_era5": era5_estado,
                     "nube_min_pct": min((c for c, _, _ in cs if c is not None), default=None),
                     "nube_fuente": "/".join(sorted({f for _, f, _ in cs if f}))})
-    res = {"noches": len(noches), "pasadas": len(rec)}
+    res = {"sensor": C.SENSOR, "noches": len(noches), "pasadas": len(rec)}
     for med, suf in (("vrp_mw", ""), ("vrp_corr_mw", "_corr")):
         pn = {}
         for r in filas:
@@ -306,18 +322,18 @@ def main():
                 f"noches sobre el piso: {', '.join(f['noche'][5:] for f in sob)}")
     for fila in out:
         n = fila["noche"]
-        fila["via_v375_vrp_max_mw"] = via.get(n, {}).get("vrp_max")
-        fila["via_v375_pasadas"] = via.get(n, {}).get("pasadas", 0)
-        fila["via_v375_alertas"] = via.get(n, {}).get("alertas", 0)
-        fila["mirova_v375_vrp_max_mw"] = mir.get(n, {}).get("vrp_max")
-        fila["mirova_v375_pasadas"] = mir.get(n, {}).get("pasadas", 0)
+        fila["via_vrp_max_mw"] = via.get(n, {}).get("vrp_max")
+        fila["via_pasadas"] = via.get(n, {}).get("pasadas", 0)
+        fila["via_alertas"] = via.get(n, {}).get("alertas", 0)
+        fila["mirova_vrp_max_mw"] = mir.get(n, {}).get("vrp_max")
+        fila["mirova_pasadas"] = mir.get(n, {}).get("pasadas", 0)
     with open(os.path.join(OUT, "noches.csv"), "w", newline="", encoding="utf-8") as fo:
         w = csv.DictWriter(fo, list(out[0].keys()))
         w.writeheader()
         w.writerows(out)
     # control de sentido: cráter contra la vía y MIROVA las noches en que alertaron
     for suf in ("", "_corr"):
-        for etiqueta, col in (("vía", "via_v375_vrp_max_mw"), ("MIROVA", "mirova_v375_vrp_max_mw")):
+        for etiqueta, col in (("vía", "via_vrp_max_mw"), ("MIROVA", "mirova_vrp_max_mw")):
             al = [f for f in out if (f[col] or 0) > 0 and f[f"crater{suf}_vrp_mw"] is not None]
             sin = [f for f in out if f[col] == 0 and f[f"crater{suf}_vrp_mw"] is not None]
             if not al:
