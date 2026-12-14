@@ -4,14 +4,14 @@ lector por rango y el mismo recorte (PT Las Sopas, ±12 km) que los de noviembre
 (D:/vrp-trabajo/temporales/s220/senal_persistente/sopas_viirs/recortes), para que el mes entero salga de un solo lector.
 El lector se importa sin modificarlo. POR QUÉ procesos y no hilos: h5py serializa las llamadas a HDF5 (memoria
 reference_s221_lectura_rango_laads). Tanda chica (decenas de pasadas): no compite con el NRT por el token.
-Uso: python -I bajar_dic.py <carpeta_salida> <t0 ISO> <t1 ISO> [procesos]
+Uso: python -I bajar_dic.py <carpeta_salida> <t0 ISO> <t1 ISO> [procesos]   (VRP_LECTOR=<ruta a v1_leer_750.py> para VIIRS 750)
 """
 import importlib.util, io, os, sys, time
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", line_buffering=True)
-LECTOR = "D:/vrp-trabajo/temporales/s220/senal_persistente/sopas_viirs/v1_leer.py"
+LECTOR = os.environ.get("VRP_LECTOR", "D:/vrp-trabajo/temporales/s220/senal_persistente/sopas_viirs/v1_leer.py")  # VIIRS 750: v1_leer_750.py
 spec = importlib.util.spec_from_file_location("v1", LECTOR)
 V1 = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(V1)
