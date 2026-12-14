@@ -48,10 +48,28 @@ def parse_dt(s: str) -> datetime | None:
             return None
 
 
+# S223. POR QUÉ: `diag_codigo_mirova.s1` (media, desvío y umbrales de NTI y ETI de cada pasada de la vía, y la celda
+# decisiva) era el 68 % del texto de cada `_recent.json` (Villarrica, 2026-12-14: 1,67 MB sin comprimir, 118 KB con
+# gzip; sin s1, 1,19 MB y 65 KB) y ningún archivo del tablero lo lee. La carga inicial baja once de estos archivos. Se
+# quita sólo de la copia liviana del artefacto publicado: el `<vol>.json` completo del sitio y el del repo lo conservan.
+# Si una página empieza a leerlo, tests/test_build_recent_json.py falla y apunta aquí.
+CAMPOS_DIAG_SIN_USO_EN_TABLERO = ("s1",)
+
+
+def _sin_diag_pesado(r: dict) -> dict:
+    dg = r.get("diag_codigo_mirova")
+    if not isinstance(dg, dict) or not any(k in dg for k in CAMPOS_DIAG_SIN_USO_EN_TABLERO):
+        return r
+    r2 = dict(r)
+    r2["diag_codigo_mirova"] = {k: v for k, v in dg.items() if k not in CAMPOS_DIAG_SIN_USO_EN_TABLERO}
+    return r2
+
+
 def filter_recent(doc: dict, cutoff: datetime) -> dict:
-    """Devuelve una copia del doc con solo los records >= cutoff. Conserva metadata."""
+    """Devuelve una copia del doc con solo los records >= cutoff, sin los campos de diagnóstico que el tablero no lee
+    (CAMPOS_DIAG_SIN_USO_EN_TABLERO). Conserva metadata y no modifica `doc`."""
     recs = doc.get("records", []) if isinstance(doc, dict) else doc
-    kept = [r for r in recs
+    kept = [_sin_diag_pesado(r) for r in recs
             if (dt := parse_dt(r.get("datetime_utc", ""))) is not None and dt >= cutoff]
     if isinstance(doc, dict):
         out = dict(doc)
