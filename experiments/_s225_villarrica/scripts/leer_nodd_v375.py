@@ -18,7 +18,7 @@ borde de dos SDR, se apilan las filas de los gránulos consecutivos que la tocan
 tiempo), y luego se recorta.
 
 Saturación. El L1B marca la muestra saturada en el bit 2 de su quality flag (A37; comun_r.SAT_BIT). En el SDR el
-estado de saturación son los bits 2 y 3 de QF1_VIIRSISDR (0 ninguna, 1 alguna, 2 todas); se traduce a la misma
+estado de saturación son los bits 2 y 3 de QF1_VIIRSIBANDSDR (0 ninguna, 1 alguna, 2 todas); se traduce a la misma
 convención: I04_qf bit 2 = 1 si esos bits no son 0. Se guarda además QF1 sin traducir.
 
 Uso: python -I leer_nodd_v375.py <lista.json> <carpeta_salida> [procesos]
@@ -90,7 +90,7 @@ def leer_banda(h, nombre):
             x = raw.astype(np.float64) * float(f[0]) + float(f[1])
             x[raw >= 65528] = np.nan
         out[var] = x.astype(np.float32)
-    out["QF1"] = g["QF1_VIIRSISDR"][:]
+    out["QF1"] = g["QF1_VIIRSIBANDSDR"][:]
     return out
 
 
