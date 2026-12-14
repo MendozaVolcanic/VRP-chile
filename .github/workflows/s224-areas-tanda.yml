@@ -1,0 +1,90 @@
+# S224, laboratorio (perfil experimental): baja recortes nocturnos VIIRS 375 (NOAA-20 y NOAA-21, I04/I05) de Nevados de
+# Chillán, noches 2025-12-13 a 2026-09-12, para medir la VRP por área fuera del repo (ENMIENDA_3 del estudio
+# areas-mas-meses). Mismo lector por rango (v1_leer.py de S220, sin modificar) y mismo recorte de ±20 km alrededor del
+# vent que los meses ya medidos. Corre sólo con push a la rama de corrida s224-areas-tanda, que no va a main.
+# Token: SÓLO el secreto EARTHDATA_TOKEN_LAB (cuenta Earthdata del laboratorio, separada de la de producción), sin
+# respaldo al EARTHDATA_TOKEN del NRT. Una única petición de prueba antes de la tanda; con 401 o 403 se detiene (A71).
+name: s224-areas-tanda
+"on":
+  push:
+    branches: [s224-areas-tanda]
+    paths:
+      - ".github/workflows/s224-areas-tanda.yml"
+permissions:
+  contents: read
+concurrency:
+  group: s224-areas-tanda
+  cancel-in-progress: false
+jobs:
+  prueba:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            experiments/_s224_areas_tanda
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Dependencias
+        run: pip install numpy h5py fsspec aiohttp requests
+      - name: Token del laboratorio
+        env:
+          EARTHDATA_TOKEN_LAB: ${{ secrets.EARTHDATA_TOKEN_LAB }}
+        run: |
+          if [ -z "$EARTHDATA_TOKEN_LAB" ]; then echo "EARTHDATA_TOKEN_LAB vacío"; exit 1; fi
+          umask 077
+          printf '%s' "$EARTHDATA_TOKEN_LAB" > ~/.earthdata_token
+      - name: Una sola petición de prueba
+        run: python -I experiments/_s224_areas_tanda/prueba_token.py
+      - name: Borrar token
+        if: always()
+        run: rm -f ~/.earthdata_token
+  bajar:
+    needs: prueba
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        tramo:
+          - {nombre: verano, t0: "2025-12-13T12:00:00Z", t1: "2026-03-13T12:00:00Z"}
+          - {nombre: otono_invierno, t0: "2026-03-13T12:00:00Z", t1: "2026-09-13T12:00:00Z"}
+    env:
+      VRP_SIN_GUARDA: "1"
+      VRP_LECTOR: experiments/_s224_areas_tanda/lectores/v1_leer.py
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            experiments/_s224_areas_tanda
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Dependencias
+        run: pip install numpy h5py fsspec aiohttp requests
+      - name: Token del laboratorio
+        env:
+          EARTHDATA_TOKEN_LAB: ${{ secrets.EARTHDATA_TOKEN_LAB }}
+        run: |
+          if [ -z "$EARTHDATA_TOKEN_LAB" ]; then echo "EARTHDATA_TOKEN_LAB vacío"; exit 1; fi
+          umask 077
+          printf '%s' "$EARTHDATA_TOKEN_LAB" > ~/.earthdata_token
+      - name: VIIRS 375 Chillán
+        continue-on-error: true
+        run: |
+          date -u
+          python -I experiments/_s224_areas_tanda/bajar_otros_viirs.py 375 NevadosDeChillan -36.863 -71.377 ${{ matrix.tramo.t0 }} ${{ matrix.tramo.t1 }} v375_chillan 4
+          date -u
+      - name: Borrar token
+        if: always()
+        run: rm -f ~/.earthdata_token
+      - name: Subir recortes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v375_chillan_${{ matrix.tramo.nombre }}
+          path: v375_chillan/*.npz
+          retention-days: 7
