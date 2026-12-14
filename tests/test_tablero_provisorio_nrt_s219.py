@@ -253,7 +253,7 @@ def test_cada_lugar_que_muestra_el_valor_de_una_pasada_usa_la_marca():
     assert idx.count('ponerProvisorio(td, "marca-provisorio", r)') == 2            # las dos ramas de la tabla del volcán
     assert 'ponerProvisorio(tdSensor, "marca-provisorio", det.record)' in idx     # tabla principal «Detecciones NRT»
     assert 'ponerProvisorio(act, "vc-provisorio", det.rec)' in idx                # tarjeta, detección nocturna
-    assert 'ponerProvisorio(diaEl, "vc-provisorio", detDia.rec)' in idx           # tarjeta, detección diurna
+    assert "detDia" not in idx                                                    # S225: la detección diurna salió de la tarjeta
     assert 'ProvisorioNrt.esProvisorio(r)) p.prov = true;' in idx                             # evolución por pasada
     assert '.concat(p.prov && typeof ProvisorioNrt !== "undefined" ? ["  " + ProvisorioNrt.ROTULO] : [])' in idx
     assert ".concat(lineasProvisorio(p.prov)) : [];" in idx                                   # tooltip de distancia
@@ -263,7 +263,7 @@ def test_cada_lugar_que_muestra_el_valor_de_una_pasada_usa_la_marca():
     assert "(p.prov && typeof ProvisorioNrt" in idx                                          # recuadro de la última pasada
     mos = (FRONT / "mosaico.html").read_text(encoding="utf-8")
     assert "ponerProvisorioTarjeta(card, latestRec, latestTs)" in mos
-    assert 'ProvisorioNrt.poner(dd, dia48.rec, "mc-provisorio-dia")' in mos
+    assert "dia48" not in mos                                                     # S225: la línea ☀ salió de la tarjeta del mosaico
     dia = (FRONT / "diario.html").read_text(encoding="utf-8")
     assert "ProvisorioNrt.contar(detRecs)" in dia and "ponerProvisoriasDiario(s1, stats.provisorias)" in dia
     css = (FRONT / "vista_volcan.css").read_text(encoding="utf-8")

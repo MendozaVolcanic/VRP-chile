@@ -128,6 +128,6 @@ def test_control_el_extractor_ve_cada_camino_a_la_pantalla(tmp_path):
 def test_control_el_extractor_no_muere_en_silencio():
     idx = tvf.textos(FRONT / "index.html")
     assert sum(1 for *_, tipo in idx if tipo == "js") > 1000, "extractor de JS casi vacío en index.html"
-    for nombre, frase in (("index.html", "Ordenar volcanes"), ("diario.html", "Vista Diaria"),
+    for nombre, frase in (("index.html", "Ordenar volcanes"), ("diario.html", "Revisión por fecha"),   # S225: la sección se renombró
                           ("mosaico.html", "Mosaico panorámico")):
         assert any(frase in t for _, t, _ in tvf.textos(FRONT / nombre)), nombre

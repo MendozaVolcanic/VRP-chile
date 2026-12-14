@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VRP Chile: Vista Diaria · 11 Tier A</title>
+<title>VRP Chile: Revisión por fecha · 11 Tier A</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
 <script src="periodo.js"></script><!-- S153: período (noche o rango) común a las tres vistas --> <script src="diurno.js"></script><!-- S193: qué pasada nuestra es diurna (MODIS de día) y su sol; misma línea por G8 --> <script src="etiqueta_sensor.js"></script><!-- S220: nombre del sensor con satélite y resolución (sólo display); misma línea por G8 -->
@@ -97,7 +97,7 @@ footer a:hover { text-decoration: underline; }
 <div id="audit-bar">
   <div>
     <strong>VRP CHILE</strong>
-    <span class="status-badge" style="margin-left: 10px;">📊 Vista Diaria</span>
+    <span class="status-badge" style="margin-left: 10px;">📊 Revisión por fecha</span>
     <span style="margin-left: 14px; color: var(--muted); font-size: 0.92em;">
       vía «código MIROVA» (port del código operacional de MIROVA) <!-- S223: decía «Driver A + Driver B Phase 1 (Coppola 2016a Tabla 1)», de S33; producción es la vía desde noviembre de 2026 (D34, D36) -->
     </span>
@@ -123,7 +123,7 @@ footer a:hover { text-decoration: underline; }
 </div>
 
 <header>
-  <h1>VRP Diario por Volcán Tier A</h1>
+  <h1>Revisión por fecha: VRP por volcán Tier A</h1>   <!-- S225: la sección «Vista diaria» pasó a llamarse «Revisión por fecha»; el archivo sigue siendo diario.html para no romper enlaces -->
   <div class="sub">Comparación VRP MIROVA-equivalente nuestro vs MIROVA NRT (tabla publicada ▲ e imagen por OCR ◇; ✕ = VRP de su imagen con distancia desconocida, la imagen de MIROVA era de otra pasada; ☀ = alerta de MIROVA en pasada diurna, puede incluir reflejo solar; nuestras pasadas diurnas, MODIS y VIIRS, van aparte con ☀) · <span id="periodo-rotulo">ventana 90d</span></div>
   <div class="ts-note">⏰ Todas las horas en UTC · botón ⛶ para ampliar una tarjeta</div>
 </header>
@@ -928,7 +928,7 @@ function monitoringFreshness(records) {
   if (!last) return { cls: "mon-none", txt: "sin datos en este tablero" };
   const h = (Date.now() - parseUtcMs(last)) / 3600000;
   const ago = h < 1 ? Math.round(h * 60) + " min" : h < 48 ? Math.round(h) + " h" : Math.round(h / 24) + " d";
-  if (h <= 30) return { cls: "mon-fresh",   txt: "monitoreado · última pasada hace " + ago };
+  if (h <= 30) return { cls: "mon-fresh",   txt: "última pasada hace " + ago };   // S225: sin el prefijo de antes, como index y mosaico
   if (h <= 72) return { cls: "mon-lagging", txt: "datos atrasados · última pasada hace " + ago };
   return { cls: "mon-stale", txt: "sin pasadas hace " + ago };
 }

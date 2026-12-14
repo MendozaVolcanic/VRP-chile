@@ -9,6 +9,14 @@
 .vc-spark canvas { width: 100% !important; height: 38px !important; }
 .volcano-card .vc-monitor { display: block; line-height: 1.4; }   /* en tarjetas angostas el flex partía la frase en columnas */
 .vc-spark-lbl { font-size: 0.56rem; color: var(--muted); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.4px; }
+/* S225: eje del minigráfico. La raya punteada de arriba es el tope del eje y su rótulo dice cuántos MW vale; abajo, la
+   fecha de inicio, el rótulo y la fecha de fin. */
+.volcano-card .vc-spark { margin-top: 14px; border-top: 1px dashed rgba(122,143,166,0.35); }
+.vc-spark-tope { position: absolute; top: -12px; left: 0; font-size: 0.56rem; color: var(--muted); line-height: 1; }
+.vc-spark-eje { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-size: 0.56rem;
+                color: var(--muted); margin-top: 2px; }
+.vc-spark-eje > span { white-space: nowrap; }   /* la fecha («14-nov») no se parte */
+.vc-spark > .vc-spark-lbl { position: absolute; top: -12px; right: 0; margin-top: 0; line-height: 1; white-space: nowrap; }
 
 /* ── Página del volcán ─────────────────────────────────────────────────────── */
 .detail-sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }

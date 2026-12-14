@@ -231,7 +231,7 @@ def test_textos_sin_repeticion():
     assert 'vrpEl.textContent = vrp > 0 ? vrp.toFixed(2) : "·"' not in bc, "sin el «·» suelto bajo el rótulo"
     o = _node("const DiurnoTablero = {SIMBOLO: '☀'};\n" + "\n".join(_fuente(src, f) for f in (
         "fmtLocalCL", "textoMonitorTarjeta", "textoProximaPasada", "rotuloMiniGrafico")) + """
-const fresh = {cls: 'mon-fresh', txt: 'monitoreado · última pasada hace 5 h'};
+const fresh = {cls: 'mon-fresh', txt: 'última pasada hace 5 h'};   // S225: sin el prefijo de antes
 process.stdout.write(JSON.stringify({
   sinDet: textoMonitorTarjeta(fresh, '2025-12-13 08:50', false),
   conDet: textoMonitorTarjeta(fresh, '2025-12-13 08:50', true),
@@ -239,8 +239,8 @@ process.stdout.write(JSON.stringify({
   hueco: textoProximaPasada({estado: 'hueco_diurno'}, true), huecoSinDia: textoProximaPasada({estado: 'hueco_diurno'}, false),
   vencida: textoProximaPasada({estado: 'vencida', transcurridoH: 30, toleranciaH: 20}, false),
   conBarras: rotuloMiniGrafico(3, '30 d'), sinBarras: rotuloMiniGrafico(0, '30 d')}));""")
-    assert o["sinDet"] == "monitoreado · última pasada hace 5 h, 13-dic 05:50 (Chile)", o
-    assert o["conDet"] == "monitoreado · última pasada hace 5 h", "con detección la hora de la tarjeta es la de ella"
+    assert o["sinDet"] == "última pasada hace 5 h, 13-dic 05:50 (Chile)", o
+    assert o["conDet"] == "última pasada hace 5 h", "con detección la hora de la tarjeta es la de ella"
     assert o["sinDatos"] == "sin datos en este tablero"
     assert o["hueco"] == o["huecoSinDia"] == " · próxima pasada: de noche"
     assert o["vencida"] == " · pasada vencida hace 10 h"
@@ -248,8 +248,10 @@ process.stdout.write(JSON.stringify({
 
 
 def test_la_pasada_de_dia_no_se_repite_en_el_pie():
+    # S225 (2026-12-14, tarjeta simple): la línea ☀ y la pasada de día del pie salieron las dos de la tarjeta (están en
+    # la página del volcán y en la revisión por fecha), así que ya no hay repetición posible; queda que no vuelvan.
     bc = _fuente(_src(), "buildCards")
-    assert "!(detDia && detDia.datetime_utc === ultDia)" in bc, "la pasada de día con detección ya está en su línea ☀"
+    assert "vc-mon-dia" not in bc and "vc-diurna" not in bc and "detDia" not in bc
 
 
 def test_lo_que_no_se_toca_sigue():
@@ -286,7 +288,7 @@ def test_minigrafico_de_barras_coloreado_por_su_nivel():
     dm = _fuente(src, "dibujarMiniGrafico")
     assert 'type: "bar"' in dm, "el máximo diario se queda en barras: una por día"
     assert "colorBarraNivel(" in dm and "level.key" not in dm, "el color no depende de la última detección de 48 h"
-    assert "dibujarMiniGrafico(canvas, puntos)" in _fuente(src, "buildCards")
+    assert "dibujarMiniGrafico(canvas, puntos, eje.maxMW)" in _fuente(src, "buildCards")   # S225: con el tope rotulado
     o = _node("""const LEVELS = [{ key: "nd", max: 0 }, { key: "vlow", max: 1 }, { key: "low", max: 10 }, { key: "mod", max: 100 },
   { key: "high", max: 1000 }, { key: "vhigh", max: Infinity }];\n""" + _fuente(src, "getLevel") + "\n" + _fuente(src, "colorBarraNivel") + """
 process.stdout.write(JSON.stringify([0.3, 5, 50, 500].map(colorBarraNivel)));""")

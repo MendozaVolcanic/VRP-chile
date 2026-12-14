@@ -160,9 +160,11 @@ process.stdout.write(JSON.stringify({
   tarjeta: textoMaxDiaMosaico(s.maxDia), control: textoMaxDiaMosaico(buildSparklineData(sinSat, 5).maxDia),
   nada: textoMaxDiaMosaico(buildSparklineData([DATOS.recs[4]], 5).maxDia)}));""",
               dict(PERIODO, recs=TODOS), previo=_previo_mosaico())
-    # raya hueca también el 11-26 (la saturada no es la máxima) y el 12-09 (cuya única pasada saturada es de día,
-    # F3-301); no el 12-05 (saturada en 0 para la vista), ni el 11-20 (fuera del período), ni el 12-10 limpio
-    assert o["marcas"] == [["2026-11-26", False, True], ["2026-12-03", False, True], ["2026-12-09", False, True]]
+    # S225 (tarjeta simple): el minigráfico de la tarjeta del mosaico ya no lleva los soles de día, así que la raya hueca
+    # es sólo de la noche: el 12-03 (saturó también de noche). Ya no el 11-26 ni el 12-09, cuya saturación es de día
+    # (F3-301; la marca de día sigue en el diario, marcasCnmDiario); no el 12-05 (saturada en 0 para la vista), ni el
+    # 11-20 (fuera del período), ni el 12-10 limpio
+    assert o["marcas"] == [["2026-12-03", False, True]]
     assert o["sol"][0] == "☀ de día: 117 MW (pasada diurna: puede incluir reflejo solar) · ⊘ " + TECHO
     assert o["sol"][1].startswith("☀ de día: 32.3 MW") and o["sol"][1].endswith(TECHO)
     assert o["sol"][2] == "☀ de día: 5.0 MW (pasada diurna: puede incluir reflejo solar)"   # control sin aviso
@@ -232,7 +234,7 @@ process.stdout.write(JSON.stringify({
     assert o["sol"][0] == "☀ de día: 50.0 MW (pasada diurna: puede incluir reflejo solar) · ⊘ otra pasada de día " \
                           "(30.0 MW): " + TECHO
     assert o["sol"][1] == "☀ de día: 70.0 MW (pasada diurna: puede incluir reflejo solar)"
-    assert o["marcas"] == ["2026-12-07"] and o["marcasDiario"] == ["2026-12-07"]
+    assert o["marcas"] == [] and o["marcasDiario"] == ["2026-12-07"]   # S225: la del mosaico es sólo de noche; el diario sigue
     assert o["tarjeta"].startswith("☀ máx. de día del período: 70.0 MW · ") and "⊘" not in o["tarjeta"]
     assert o["diario"] == "☀ máx. de día: 70.00 MW"
 
@@ -280,7 +282,8 @@ process.stdout.write(JSON.stringify({
 
 def test_las_vistas_enganchan_el_maximo_de_dia():
     mos = (FRONT / "mosaico.html").read_text(encoding="utf-8")
-    assert "textoMaxDiaMosaico(sparkData.maxDia, dia48.rec, anm && anm.rec)" in mos
+    # S225 (tarjeta simple): el máximo de día salió de la tarjeta del mosaico; textoMaxDiaMosaico queda, probada arriba
+    assert "textoMaxDiaMosaico(" not in _fuente(mos, "renderMosaico")
     assert "return { rec: lnm.rec, title:" in mos
     assert "craterNoMedido: { marcas: marcasSparkline(sparkData) }" in mos
     assert "etiquetaSolSparkline(ctx.parsed.y, sparkData.diaM && sparkData.diaM[ctx.dataIndex]," in mos

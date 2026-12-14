@@ -186,36 +186,9 @@ def test_mosaico_la_tarjeta_usa_el_rotulo():
 def test_index_tarjeta_y_barra_usan_el_rotulo(tmp_path):
     src = (FRONT / "index.html").read_text(encoding="utf-8")
     assert "badge.textContent = rotuloNivel(level, lastTime, lastEventTime(d.records, true));" in _fuente(src, "buildCards")   # S216 (R8FV-110)
+    # S225 (2026-12-14): la barra ya no cuenta volcanes por nivel (sin casillas «Sin anomalía» ni «Sin datos»): resume
+    # las últimas detecciones. Se retiraron nivelEstado y contarEstadoTablero con sus dos pruebas; el criterio «Sin
+    # anomalía» sigue en rotuloNivel, que usan la tarjeta y mosaico. Prueba de la barra nueva:
+    # tests/test_barra_ultimas_detecciones_s225.py
     barra = _fuente(src, "buildAlertSummary")
-    assert re.search(r"\bnivelEstado\(", barra), "la barra no usa nivelEstado"
-    assert '"Sin anomalía"' in barra and "counts.na" in barra
-
-
-def test_index_nivel_de_la_barra(tmp_path):
-    previo = """
-const getLevel = v => (v > 0 ? { key: "low" } : { key: "nd" });
-const latestVRP = (recs) => recs.reduce((a, r) => Math.max(a, r.vrp || 0), 0);
-"""
-    cuerpo = """
-const ok = { datetime_utc: "2026-11-18 05:00", vrp: 0 };
-const det = { datetime_utc: "2026-11-18 05:00", vrp: 4 };
-const inval = { datetime_utc: "2026-11-19 05:00", vrp: 0, diag_codigo_mirova: { motivo_vacio: "escena_invalida" } };
-process.stdout.write(JSON.stringify([nivelEstado([ok], false, 5), nivelEstado([], false, 5),
-  nivelEstado([inval], false, 5), nivelEstado([det], false, 5)]));
-"""
-    # S207 (R7FT-110): nivelEstado pasa por rotuloNivel (pasada de 48 h); reloj fijo un día después.
-    previo += "Date.now = () => Date.parse('2026-11-19T05:00:00Z');"
-    out = _node(tmp_path, "index.html", ["escenaSinDato", "lastEventTime", "parseUtcMs", "rotuloNivel", "nivelEstado"], cuerpo, previo)
-    assert out == ["na", "nd", "nd", "low"], out
-
-
-def test_index_contar_separa_sin_anomalia_de_sin_datos(tmp_path):
-    vol = [{"name": "Lascar"}, {"name": "Llaima"}, {"name": "Isluga"},
-           {"name": "Antuco", "fuente": "sombra_34"}, {"name": "Hudson", "fuente": "sombra_34"}]
-    niveles = {"Lascar": "na", "Llaima": "nd", "Isluga": "low", "Antuco": "na", "Hudson": "mod"}
-    cuerpo = ("const DATOS = " + json.dumps(vol) + ", N = " + json.dumps(niveles) + ";\n"
-              "process.stdout.write(JSON.stringify(contarEstadoTablero(DATOS, v => N[v.name])));")
-    out = _node(tmp_path, "index.html", ["esPreliminar", "contarEstadoTablero"], cuerpo)
-    assert out["principales"] == {"high": 0, "mod": 0, "low": 1, "vlow": 0, "na": 1, "cnm": 0, "nd": 1}, out   # S216: cnm = cráter no medido
-    # un preliminar «sin anomalía» no cuenta como «con anomalía» (control: el de nivel moderado sí)
-    assert out["preliminares"] == {"con_anomalia": 1, "total": 2}, out
+    assert "nivelEstado(" not in barra and '"Sin anomalía"' not in barra and '"Sin datos"' not in barra

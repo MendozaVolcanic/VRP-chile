@@ -86,16 +86,12 @@ def test_sin_anomalia_exige_pasada_en_48h(pagina):
     assert r["bajo_viejo"] == "Bajo", r   # un nivel con valor no cambia
 
 
-def test_barra_estado_actual_mismo_criterio():
+def test_barra_ya_no_cuenta_sin_anomalia():
+    # S225 (2026-12-14): la barra resume las últimas detecciones y no cuenta volcanes «Sin anomalía», así que el
+    # criterio de las 48 h ya no pasa por ella (nivelEstado se retiró); sigue en rotuloNivel, probado arriba para
+    # index y mosaico. Aquí queda el control de que la barra no volvió a contar por nivel.
     src = (FRONT / "index.html").read_text(encoding="utf-8")
-    nombres = ("parseUtcMs", "rotuloNivel", "nivelEstado")
-    js = ("Date.now = () => Date.parse(%s);\n" % json.dumps(AHORA) +
-          "\n".join(_fuente(src, n) for n in nombres) + "\n"
-          "const getLevel = () => ({key: 'nd'}), latestVRP = () => 0;\n"
-          "let ULT = null; const lastEventTime = () => ULT;\n"
-          "const out = []; for (const u of ['2026-11-30 06:00', '2026-11-24 12:00', null]) { ULT = u; out.push(nivelEstado([], false, 5)); }\n"
-          "process.stdout.write(JSON.stringify(out));")
-    assert _node(js) == ["na", "nd", "nd"]
+    assert "function nivelEstado" not in src and "nivelEstado(" not in _fuente(src, "buildAlertSummary")
 
 
 def test_bloque_se_abre_con_datos_atrasados():

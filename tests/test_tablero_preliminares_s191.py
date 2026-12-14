@@ -10,9 +10,12 @@ tampoco los marcaba. Este cambio es SÓLO de presentación: ningún record, valo
 
 QUÉ FIJA, ejecutando en node las funciones reales de frontend/index.html:
 - esPreliminar: verdadero sólo para la sombra de los 34.
-- contarEstadoTablero: los 11 en las casillas de nivel; los 34 aparte (cuántos con anomalía, de cuántos), sin perder ni
-  duplicar volcanes.
 - que la página los usa: la barra, la tarjeta, el detalle y la tabla.
+
+S225 (2026-12-14): la barra dejó de contar volcanes por nivel y resume las últimas detecciones, una casilla por volcán
+(tests/test_barra_ultimas_detecciones_s225.py). contarEstadoTablero se retiró con sus dos pruebas (la cuenta aparte de
+los 34 ya no existe); un preliminar con detección entra en la barra con el borde punteado (ab-prelim) y su rótulo en el
+globo, que es lo que ahora fija la prueba de la página.
 
 LAS DOS PREGUNTAS DEL INSTRUMENTO. (1) ¿Fallaría si el código estuviera mal? Cada caso tiene control: un volcán de los
 11 nunca es preliminar, uno de los 34 nunca entra a las casillas de nivel, y la suma cuadra. (2) ¿Y si la extracción
@@ -48,7 +51,7 @@ def _fuente(src, nombre):
 
 
 def _node(tmp_path, cuerpo, datos):
-    js = "\n".join(_fuente(SRC, n) for n in ("esPreliminar", "contarEstadoTablero"))
+    js = _fuente(SRC, "esPreliminar")   # S225: sin contarEstadoTablero (retirada con la barra por niveles)
     js += "\nconst DATOS = " + json.dumps(datos) + ";\n" + cuerpo
     f = tmp_path / "t.js"
     f.write_text(js, encoding="utf-8")
@@ -69,26 +72,10 @@ def test_es_preliminar_solo_la_sombra(tmp_path):
     assert out == [False, False, True, True, True, False, False]
 
 
-def test_contar_separa_los_34_y_cuadra(tmp_path):
-    niveles = {"Lascar": "mod", "Llaima": "nd", "Antuco": "low", "Calbuco": "nd", "Hudson": "vhigh"}
-    cuerpo = ("const N = " + json.dumps(niveles) + ";\n"
-              "console.log(JSON.stringify(contarEstadoTablero(DATOS, v => N[v.name])));")
-    out = _node(tmp_path, cuerpo, ONCE + SOMBRA)
-    assert out["principales"] == {"high": 0, "mod": 1, "low": 0, "vlow": 0, "na": 0, "cnm": 0, "nd": 1}   # S192: na = sin anomalía (F5-101); S216: cnm
-    assert out["preliminares"] == {"con_anomalia": 2, "total": 3}
-    assert sum(out["principales"].values()) + out["preliminares"]["total"] == len(ONCE + SOMBRA)
-
-
-def test_un_volcan_de_los_34_en_alto_no_sube_la_casilla_alto(tmp_path):
-    cuerpo = "console.log(JSON.stringify(contarEstadoTablero(DATOS, v => 'high')));"
-    out = _node(tmp_path, cuerpo, ONCE + SOMBRA)
-    assert out["principales"]["high"] == 2
-    assert out["preliminares"] == {"con_anomalia": 3, "total": 3}
-
-
 def test_la_pagina_usa_el_rotulo_en_barra_tarjeta_detalle_y_tabla():
     barra = _fuente(SRC, "buildAlertSummary")
-    assert re.search(r"\bcontarEstadoTablero\(", barra), "la barra no separa a los 34"
+    # S225: la casilla de un preliminar con detección lleva el borde punteado y el rótulo en su globo
+    assert '(preliminar ? " ab-prelim" : "")' in barra, "la barra no marca a los preliminares"
     assert re.search(r"\bROTULO_PRELIMINAR\b|\bTXT_PRELIMINAR\b", barra), "la barra no rotula la casilla de los 34"
     tabla = _fuente(SRC, "buildNRTTable")
     assert re.search(r"\besPreliminar\(det\.volcano\)", tabla), "la tabla no marca las filas de los 34"

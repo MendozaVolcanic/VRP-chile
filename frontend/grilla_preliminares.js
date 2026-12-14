@@ -6,7 +6,7 @@
 // repetía 4 o 5 líneas de estado iguales («Preliminar · paridad no medida», «sin detección en 48 h», la última pasada,
 // «se actualiza 1 vez al día»). El turno vigila primero los 11. Ahora van primero los 11 y los 32 quedan en un bloque
 // plegable con el rótulo una sola vez en su título, cerrado salvo que alguno haya tenido anomalía en las últimas 48 h
-// (la misma cuenta que «Estado actual»: nivel nocturno distinto de cero). Dentro, tarjetas compactas: nombre, nivel y
+// (la misma detección que la barra «Últimas detecciones»: nivel nocturno distinto de cero). Dentro, tarjetas compactas: nombre, nivel y
 // barras del período; los avisos que dicen algo de una pasada concreta (falla de carga, píxel en la cumbre, de día,
 // sobre agua, cráter no medido) siguen a la vista. Lo que se oculta queda en la tarjeta, sólo que no se ve (CSS).
 // Guard: tests/test_tablero_grilla_preliminares_s205.py
