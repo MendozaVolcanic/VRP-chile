@@ -569,6 +569,19 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
 
 ## 6. Bitácora (la más nueva arriba; una entrada por vuelta)
 
+### 2026-12-14 07:10 UTC (S223): main v1.310 (18 PR); incidente de Pages con archivos vacíos y su vigilancia; laboratorio por áreas de Cordón Caulle con tres sensores para la charla AT8.7; estudios de métodos, SAA, I5, Callaqui y atraso de MIROVA
+
+- Mergeados: #1338 v1.293, #1337 v1.294 (parte 7: saturadas como tope de escala), #1339 v1.295, #1340 v1.296, #1341
+  v1.297, #1343 v1.298, #1342 v1.299, #1344 v1.300, #1345 v1.301, #1348 v1.302, #1346 v1.303, #1351 v1.304, #1347
+  v1.305, #1349 v1.306, #1352 v1.307, #1350 v1.308, #1353 v1.309, #1354 v1.310.
+- Incidente: el 13-dic de 19:23 a ~20:06 UTC Pages sirvió archivos vacíos con el artefacto completo; vigilancia nueva
+  (#1344) que además no corría tras los despliegues del bot hasta #1346.
+- Resultados: atraso de MIROVA desde el 8-dic (CONFIRMADO); destellos SAA 0,7 % de las publicadas; VRP TIR I5
+  negativo; cráter de Cordón Caulle sobre el ruido con los tres sensores, El Azufral no; Callaqui SOSPECHA.
+- Abierto: salto con ?volcano= al cargar no funciona; D3 y D38 por actualizar; Lastarria y Chillán en curso.
+- Bloque S224: `tasks/BLOQUE_ARRANQUE_S224.md`; nota viva `D:\vrp-trabajo\temporales\s223\s223_nota_viva.md`.
+
+
 ### 2026-12-13 16:30 UTC (S222): main v1.290 (10 PR); caja círculo de Copahue V750 en producción y reproceso de su historia en curso; mosaico y tarjetas con recuadro rojo de dato nuevo; tres estudios negativos o acotados (anticipación, búsqueda ciega, foco nuevo); plausibilidad de los 42 sin MIROVA
 
 - Mergeados: #1326 v1.281, #1328 v1.282, #1325 v1.283, #1327 v1.284 (cambio de detección), #1329 v1.285, #1330 v1.286,
