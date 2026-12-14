@@ -569,6 +569,20 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
 
 ## 6. Bitácora (la más nueva arriba; una entrada por vuelta)
 
+### 2026-12-14 19:05 UTC (S225): main v1.312 (#1356: tablero con «Últimas detecciones» y tarjetas simples); charla AT8.7 revisada y servida; el laboratorio no encuentra calor que la réplica no vea
+
+- Mergeado: #1356 v1.312 (tablero; verificador Sonnet; despliegue medido, 13 de 13 archivos sanos). Aprobado por
+  Nicolás el 2026-12-14.
+- Charla AT8.7: 6 correcciones a la r19; láminas de alertas de MIROVA que no son calor (destellos 5,5 % de las
+  nocturnas VIIRS 375), radios de Chillán, límite de detección, sensores y misiones, capturas del tablero; respuestas
+  L7, L9 y grises (41 % de las grises sí está en la imagen de MIROVA; desde septiembre 62 de 87 MIROVA no las mostró).
+- Laboratorio, todo con verificador: ni el área bien dibujada, ni la medida continua, ni el umbral bajo en toda la
+  escena encuentran calor del volcán que la réplica no vea (Chillán 57 de 58, Villarrica 0 de 78, Chillán desde marzo
+  0 de 114, escena 0 sostenidas); Aguas Calientes descartado (sigue al sol).
+- Hallazgos: documentacion/ perdió los PDF (texto en la Biblioteca); raspador Mirova-v1 descartaba pasadas del OCR
+  hasta el 7-oct; Suomi NPP cesó el 2-nov 15:40 UTC; pagefile de 34 GB por RAM llena.
+- Siguiente: bloque `tasks/BLOQUE_ARRANQUE_S226.md`.
+
 ### 2026-12-14 11:40 UTC (S224): main v1.311 (#1355: D3 con la Ec. 9 de Aveni 2025, D38 al día); laboratorio por áreas para la charla AT8.7 con más meses, radios desde imagen térmica y límite de detección (en curso); L8, L9 y L10 auditadas para el congreso
 
 - Mergeado: #1355 v1.311 (sólo documentación; verificador Sonnet aprobar con cambios, hechos).
