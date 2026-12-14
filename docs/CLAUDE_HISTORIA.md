@@ -2534,3 +2534,10 @@ Estado entre sesiones → memoria. No re-leer archivos sin cambios.
 
 - Frontend: el gráfico lee `primary_cluster.vrp_mw` (`vrpTablero` → `mirovaEqVrpDisplay` → `mirovaEqVrp`), o el
   núcleo F5 en records K; `r.vrp_mw` sólo sin `primary_cluster`; nunca `vrp_mir_mw`.
+
+## S224 (2026-12-14): texto que salió del CLAUDE.md
+
+- Reglas científicas, VRP TIR. Antes decía: «- **VRP TIR (I05)**: Stefan-Boltzmann puro (Ec. 5 de Aveni 2024); D3
+  abierta.» Salió porque la línea no decía que la VRP TIR no se publica (la vía publica sólo la MIR) ni que el mismo
+  grupo reemplazó la Ec. 5 de 2024 por la Ec. 9 de Aveni et al. 2025, que S223 usó en el laboratorio (VRP TIR con I5,
+  negativo en 7 áreas; la Ec. 5 dio 0,74 veces la Ec. 9). Marca en `docs/DRIFTS_S17.md` (D3) y `docs/HYPOTHESIS_LOG.md` (H14).

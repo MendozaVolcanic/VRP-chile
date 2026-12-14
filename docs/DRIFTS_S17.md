@@ -68,6 +68,20 @@ Métrica de decisión: recall/precision/F1 vs OSF v2.5 CSV consolidado. Adoptar 
 
 ## D3 — VRP TIR: Stefan-Boltzmann directo vs Aveni Eq.9
 
+> ⚠️ **S224 (2026-12-14, A113): el «RESUELTO S17» de abajo describe una decisión sobre la guardia, no la fórmula
+> vigente.** (i) La VRP TIR no se publica: la vía «código MIROVA» publica sólo la VRP MIR y ninguno de los 77.802
+> registros de los 11 Tier A de main (7e0c49702, 2026-12-14) trae `vrp_tir_mw`; la Stefan-Boltzmann de píxel puro
+> sólo corre en el camino VIIRS del detector anterior (`pipeline/process_viirs.py`, hoy la guardia K). (ii) La
+> formulación vigente del grupo MIROVA es la Ec. 9 de Aveni et al. 2025 (GRL 52, e2024GL113324, p. 4; k_TIR 60,17
+> µm·sr en I5, Fig. 2, p. 5; ±35 %; ~300 a 600 K), leída en la imagen del PDF por un verificador limpio en S223; el
+> resumen del paper dice que el supuesto de píxel puro (la forma de la Ec. 5 de Aveni 2024) subestima hasta ~90 % las
+> fuentes de ≲600 K. Que la Ec. 9 sea «refinamiento futuro, no operacional» es SOSPECHA (ya rebajado en S146). (iii) El
+> laboratorio S223 calculó la VRP TIR con la Ec. 9 en 7 áreas de Cordón Caulle, Lastarria y Nevados de Chillán: el TIR
+> nunca vio algo que el MIR no, y la Ec. 5 dio 0,74 veces la Ec. 9 en el mes apilado del cráter de Cordón Caulle y Aguas
+> Calientes, en el sentido que anuncia el paper (informe fuera del repo, `vrp_tir_i5\INFORME.md` de S223). Regla desde
+> S224: toda VRP TIR nueva, en laboratorio o en un perfil, usa la Ec. 9 (`pipeline/vrptir.py`, `enable_vrptir_aveni`);
+> la Ec. 5 queda sólo en la guardia. El texto que sigue se conserva tal cual.
+
 ### Evidencia
 - **Aveni 2025 GRL**: Eq.9 p.4 `VRP_TIR = A_pix · k_TIR · ΔL_TIR` con k_TIR=60.17 μm·sr para I5. Declara que Stefan-Boltzmann puro subestima hasta 90% bajo 600 K.
 - **Coppola 2024 cap Springer p.337**: Eq.16 literal `φ_rad = A_hot · σ · ε · (T_hot⁴ − T_bk⁴)` (Stefan-Boltzmann). Aplica a low-T VTFs como crater lakes.
