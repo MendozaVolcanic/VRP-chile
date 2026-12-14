@@ -6,7 +6,10 @@
 <title>Laboratorio: calor nocturno por sector</title>
 <!-- S221. Perfil experimental, no operacional: reparte entre sectores (cráter, geotermia, agua, vegetación, flanco,
      resto) la VRP que la vía ya publicó; el VRP publicado no cambia. Datos: areas/series.json, generado por
-     experiments/_s221_series/series.py desde config/areas_laboratorio.yaml. -->
+     experiments/_s221_series/series.py desde config/areas_laboratorio.yaml.
+     S223: una fila por campo geotermal (en Cordón Caulle, El Azufral, Las Sopas, Los Venados y Trahuilco por separado),
+     con su nombre y color en series.json (nombres y colores de cada volcán); series.json se rehace cada día en Actions
+     (.github/workflows/sectores-laboratorio.yml). -->
 <style>
   .viz-root { color-scheme: light; --surface-1: #ffffff; --text-primary: #191919; --text-secondary: #666666;
     --grid: #e6e6e6; --axis: #9c9c9c; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -34,14 +37,16 @@
   Para el monitoreo ir al <a href="../">tablero principal</a>.</p>
 <h1 id="titulo">Calor nocturno por sector</h1>
 <p class="sub">VRP de cada noche repartida por sector (MW, escala logarítmica; máximo entre las pasadas de la noche).
-  Los sectores no se traslapan: un píxel alertado va al primero que lo contiene, en el orden de las filas. El VRP
-  publicado no cambia: el VRP publicado de cada pasada es la suma de lo repartido a todos sus sectores.</p>
+  Los sectores no se traslapan: un píxel alertado va al primero que lo contiene, en el orden de las filas. Cada campo
+  geotermal conocido tiene su propia fila. El VRP publicado no cambia: el VRP publicado de cada pasada es la suma de lo
+  repartido a todos sus sectores.</p>
 <div class="filtros">
   <label>Volcán <select id="volcan"></select></label>
   <button id="verTabla" type="button" aria-pressed="false">Ver tabla</button>
 </div>
 <div id="grafico"><svg id="svg" role="img" aria-labelledby="titulo"></svg><div id="tip"></div></div>
 <div class="ley" id="ley"></div>
+<div class="ley" id="leySectores"></div>
 <div id="tabla" hidden></div>
 <p class="nota">Estado de la noche (noche local = UTC menos 12 h): «con calor» si alguna pasada nocturna tuvo un
   alertado; «probablemente nublada» si todas sus pasadas tuvieron nubosidad total de ERA5 (reanálisis a 0,25°, vía
@@ -69,6 +74,10 @@ function el(tag, attrs, padre) {
   if (padre) padre.appendChild(e);
   return e;
 }
+// S223: nombre y color de cada fila desde el volcán (campos geotermales incluidos); los globales quedan de respaldo.
+function nombreSector(d, a) { return (d.nombres && d.nombres[a]) || S.sectores[a] || a; }
+function colorSector(d, a) { return (d.colores && d.colores[a]) || S.colores[a] || "#9c9c9c"; }
+function esCampo(a) { return a.startsWith("geotermia:"); }
 function diasEntre(a, b) { return Math.round((Date.parse(b + "T00:00Z") - Date.parse(a + "T00:00Z")) / 864e5); }
 function sumarDias(a, n) { return new Date(Date.parse(a + "T00:00Z") + n * 864e5).toISOString().slice(0, 10); }
 
@@ -77,7 +86,7 @@ function dibujar(v) {
   document.getElementById("titulo").textContent = d.nombre + ": calor nocturno por sector, " + S.desde + " a " + d.hasta;
   const svg = document.getElementById("svg");
   svg.innerHTML = "";
-  const W = Math.max(760, document.getElementById("grafico").clientWidth), izq = 150, der = 92, sup = 6;
+  const W = Math.max(760, document.getElementById("grafico").clientWidth), izq = 178, der = 92, sup = 6;
   const altoEstado = 26, altoFila = 74, sep = 10, n = diasEntre(S.desde, d.hasta) + 1;
   const H = sup + altoEstado + sep + d.sectores.length * (altoFila + sep) + 26;
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("width", W); svg.setAttribute("height", H);
@@ -107,16 +116,17 @@ function dibujar(v) {
       if (o[a] === undefined) continue;
       nn++;
       const xi = x(diasEntre(S.desde, dia)) + dw / 2;
-      if (o[a] > ymin) el("line", {x1: xi, x2: xi, y1: y0 + altoFila, y2: y(o[a]), stroke: S.colores[a], "stroke-width": 1.4}, svg);
-      else el("path", {d: `M${xi - 3},${y0 + altoFila} L${xi + 3},${y0 + altoFila} L${xi},${y0 + altoFila - 5} Z`, fill: S.colores[a]}, svg);
+      if (o[a] > ymin) el("line", {x1: xi, x2: xi, y1: y0 + altoFila, y2: y(o[a]), stroke: colorSector(d, a), "stroke-width": 1.4}, svg);
+      else el("path", {d: `M${xi - 3},${y0 + altoFila} L${xi + 3},${y0 + altoFila} L${xi},${y0 + altoFila - 5} Z`, fill: colorSector(d, a)}, svg);
     }
-    let etq = S.sectores[a];
+    // Un campo geotermal se rotula con su nombre corto (sin el paréntesis) y debajo «campo geotermal».
+    const nombre = nombreSector(d, a);
     const t = el("text", {x: izq - 42, y: y0 + altoFila / 2 + 4, "text-anchor": "end", "font-size": 13, fill: "#191919"}, svg);
-    t.textContent = etq;
-    if (a === "geotermia" && d.campos.length) {
+    t.textContent = esCampo(a) ? nombre.split(" (")[0] : nombre;
+    el("title", {}, t).textContent = nombre;
+    if (esCampo(a)) {
       const t2 = el("text", {x: izq - 42, y: y0 + altoFila / 2 + 19, "text-anchor": "end", "font-size": 10.5, fill: "#666666"}, svg);
-      t2.textContent = d.campos.length > 2 ? d.campos.length + " campos (ver tooltip)" : d.campos.join(", ");
-      const tt = el("title", {}, t2); tt.textContent = d.campos.join(", ");
+      t2.textContent = "campo geotermal";
     }
     el("text", {x: izq + ancho + 8, y: y0 + altoFila / 2 + 4, "font-size": 12, fill: "#666666"}, svg).textContent = nn === 1 ? "1 noche" : nn + " noches";
   });
@@ -138,7 +148,7 @@ function dibujar(v) {
     const i = Math.min(n - 1, Math.max(0, Math.floor((px - izq) / ancho * n))), dia = sumarDias(S.desde, i), o = d.noches[dia];
     guia.setAttribute("x1", x(i) + dw / 2); guia.setAttribute("x2", x(i) + dw / 2); guia.setAttribute("visibility", "visible");
     let h = `<b>Noche del ${dia}</b><br>${NOMBRE_ESTADO[o ? o.e : "sin_dato"]}`;
-    if (o) for (const a of d.sectores) if (o[a] !== undefined) h += `<br>${S.sectores[a]}: ${o[a] > 0 ? fmt(o[a], 3) + " MW" : "alertado, VRP repartida no positiva"}`;
+    if (o) for (const a of d.sectores) if (o[a] !== undefined) h += `<br>${nombreSector(d, a)}: ${o[a] > 0 ? fmt(o[a], 3) + " MW" : "alertado, VRP repartida no positiva"}`;
     tip.innerHTML = h; tip.style.display = "block";
     const gx = ev.clientX - document.getElementById("grafico").getBoundingClientRect().left;
     tip.style.left = Math.min(gx + 14, W - 260) + "px"; tip.style.top = (ev.clientY - r.top + 10) + "px";
@@ -149,6 +159,9 @@ function dibujar(v) {
   for (let i = 0; i < n; i++) { const o = d.noches[sumarDias(S.desde, i)]; const e = o ? o.e : "sin_dato"; cuenta[e] = (cuenta[e] || 0) + 1; }
   document.getElementById("ley").innerHTML = ESTADOS.filter(e => cuenta[e[0]] || !["sin_nube", "sin_dato"].includes(e[0]))
     .map(e => `<span><i style="background:${e[2]}${e[0] === "sin_nube" ? ";background-image:repeating-linear-gradient(45deg,#9c9c9c 0 1px,#fff 1px 4px)" : ""}"></i>${e[1]} (${cuenta[e[0]] || 0})</span>`).join("");
+  // S223: leyenda de las filas, con cada campo geotermal por su nombre.
+  document.getElementById("leySectores").innerHTML = "<span>Filas:</span>" + d.sectores
+    .map(a => `<span><i style="background:${colorSector(d, a)}"></i>${nombreSector(d, a)}${esCampo(a) ? " (campo geotermal)" : ""}</span>`).join("");
   tabla(d);
 }
 
@@ -163,7 +176,7 @@ function tabla(d) {
     }
   }
   const t = document.createElement("table");
-  t.innerHTML = "<thead><tr><th>Mes</th><th>Noches con calor</th>" + d.sectores.map(a => `<th>${S.sectores[a]}: noches, VRP máx (MW)</th>`).join("") + "</tr></thead>";
+  t.innerHTML = "<thead><tr><th>Mes</th><th>Noches con calor</th>" + d.sectores.map(a => `<th>${nombreSector(d, a)}: noches, VRP máx (MW)</th>`).join("") + "</tr></thead>";
   const tb = document.createElement("tbody");
   for (const m of Object.keys(meses).sort()) {
     const r = meses[m];

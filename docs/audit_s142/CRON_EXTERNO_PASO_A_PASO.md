@@ -105,6 +105,13 @@ Si se mergea antes, o si un trabajo se apaga después, estos son los issues que 
 | `Cadencia: nrt-healthcheck.yml sin corrida en 26 h` | el chequeo de salud no corrió en 26 h | termina una corrida del chequeo |
 | `Cadencia: swir-diario.yml sin corrida en 26 h` | la capa SWIR no corrió en 26 h | termina una corrida de SWIR, verde o roja |
 | `Cadencia: barrido-nrt-standard.yml sin corrida en 192 h` | el barrido semanal de records NRT a Standard no terminó ninguna corrida en serio en 192 h (una semana más 24 h; un despacho en seco no cuenta) | termina una corrida del barrido que no sea en seco |
+| `Cadencia: pages-deploy.yml sin corrida verde en 4 h` | (S223) el sitio publicado no tuvo ningún despliegue VERDE en 4 h; una corrida roja no cuenta, porque deja el tablero con los datos de la última vez | termina un despliegue verde |
+| `Cadencia: vigilancia-pages.yml sin corrida en 5 h` | (S223) la revisión del sitio servido no terminó en 5 h (corre tras cada despliegue verde; los del bot la piden con un job propio) | termina una revisión |
+| `Cadencia: reproc-watchdog.yml sin corrida en 30 h` | (S223) el vigilante de reprocesos no corrió en 30 h (cron de GitHub cada hora; en 30 días llegó unas 2,5 veces al día) | termina una corrida del vigilante |
+| `Cadencia: vigilancia-guardia-modis.yml sin corrida en 32 h` | (S223) la vigilancia de la guardia K de MODIS no corrió en 32 h | termina una corrida de esa vigilancia |
+| `Cadencia: vigilancia-guardia-viirs.yml sin corrida en 32 h` | (S223) lo mismo para VIIRS | termina una corrida de esa vigilancia |
+| `Cadencia: vigilar-osf-mirova.yml sin corrida en 216 h` | (S223) la vigilancia semanal del OSF de MIROVA no corrió en 9 días | termina una corrida |
+| `Cadencia: audit-weekly.yml sin corrida en 192 h` | (S223) la auditoría semanal de paridad no corrió en 8 días | termina una corrida |
 | `Cadencia: vigilancia-cadencia.yml sin corrida en 3 h` | la abre `nrt-monitor.yml` si la vigilancia misma no corrió en 3 h (por ejemplo, si alguien renombró `nrt.yml`) | la vigilancia vuelve a correr al terminar una corrida del NRT |
 
 En cada caso el issue se cierra solo: la vigilancia siguiente que vea una corrida dentro de la ventana deja un

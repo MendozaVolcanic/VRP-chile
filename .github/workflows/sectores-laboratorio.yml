@@ -1,0 +1,101 @@
+name: Laboratorio, calor nocturno por sector (serie diaria)
+
+# S223. Rehace cada dia frontend/experimental/areas/series.json, los datos de la vista «Calor nocturno por sector» de la
+# pestana Laboratorio (frontend/experimental/sectores.html), con experiments/_s221_series/series.py.
+# POR QUE: hasta S222 la serie se generaba a mano y la vista quedaba dias atrasada; una vista atrasada no sirve para el
+# turno. Es perfil experimental: reparte por sector la VRP que la via ya publico (particion de
+# experiments/_s194_areas/particion.py) y no toca la deteccion, data/mirova_equivalent/ ni ningun valor publicado.
+#
+# DISPARO (el cron de GitHub entrega cerca del 22 % de los disparos programados del repo, auditoria S219):
+# - Principal: workflow_run al terminar la sombra «codigo MIROVA» de los 11 (sombra-codigo-mirova.yml), que cron-job.org
+#   despacha cada dia a las 11:40 UTC (bloque S217; vigilada por nrt-monitor.yml con esCorridaDiaria). A esa hora el NRT
+#   ya proceso las pasadas nocturnas de la noche (despachos hh:10, ultima pasada nocturna hacia las 08 UTC + latencia de
+#   NASA). Asi no hace falta un trabajo nuevo en cron-job.org. Si alguien renombra la sombra (su `name`), el workflow_run
+#   deja de llegar sin aviso: lo vigila tests/test_sectores_por_campo_s223.py.
+# - Respaldo: cron propio a las 14:37 UTC (minuto que no usa ningun otro cron del repo) y despacho a mano.
+# Correr dos veces el mismo dia no hace dano: si series.json no cambio, no hay commit.
+#
+# NUBOSIDAD: series.py --bajar-era5 rehace el cache experiments/_s221_series/era5/ desde Open-Meteo (ERA5, sin
+# credencial; llega con unos 5 dias de atraso, las horas que faltan vienen null y se leen como «sin dato de
+# nubosidad»). Si la API falla, series.py sigue con el cache commiteado y avisa en el log; nunca aborta por eso.
+#
+# PUBLICACION: un push con GITHUB_TOKEN no dispara el push de pages-deploy.yml; el sitio lo recoge el siguiente deploy
+# por workflow_run del NRT (cada hora) o su cron de las :50 cada 2 h.
+#
+# CONCURRENCIA: grupo PROPIO, no `push-main` (en `push-main` desplazaria una corrida del NRT en espera); el push se
+# protege con el bucle de reintentos pull --rebase (contrato G4, tests/test_guard_declarado_vs_efectivo_s131.py).
+# A43: "on" entre comillas (Norway Problem de YAML 1.1).
+"on":
+  workflow_run:
+    workflows: ["Sombra codigo MIROVA (vias V750, V375 y MODIS, 11 Tier A)"]
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: "37 14 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sectores-laboratorio
+  cancel-in-progress: false
+
+jobs:
+  serie:
+    runs-on: ubuntu-24.04
+    # 30: 11 pedidos ERA5 de hasta 60 s (ERA5_TIMEOUT_S) si Open-Meteo se cuelga, mas unos 5 min de serie y pruebas.
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          # Solo lo que series.py lee y escribe, mas las pruebas (el repo completo pesa varios GB). En modo cone entran
+          # tambien los archivos de la raiz (volcanoes.yaml) y los de frontend/ (las vistas operacionales que la prueba
+          # de la pestana revisa).
+          sparse-checkout: |
+            experiments/_s221_series
+            experiments/_s194_areas
+            config
+            frontend/agua
+            frontend/experimental
+            pipeline
+            data/mirova_equivalent
+            tests
+            .github/workflows
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Instalar dependencias
+        run: pip install "numpy>=1.24" "pyyaml>=6.0" "matplotlib>=3.7" pytest
+
+      - name: Rehacer la serie (ERA5 si responde; si no, el cache)
+        run: python experiments/_s221_series/series.py --bajar-era5 --sin-png
+
+      # POR QUE despues de generar: las pruebas revisan tambien el series.json recien hecho (volcanes, sectores y un
+      # campo geotermal por fila); si algo falla no se publica. --noconftest: el conftest del repo importa el perfil
+      # del pipeline, que estas pruebas no usan.
+      - name: Pruebas de la serie y de la particion
+        run: |
+          python -m pytest --noconftest -p no:cacheprovider -q \
+            tests/test_sectores_por_campo_s223.py tests/test_series_sectores_s221.py \
+            tests/test_lab_sectores_s221.py tests/test_particion_areas_s221.py
+
+      - name: Commit de la serie
+        run: |
+          set +e
+          git config user.name  "vrp-bot"
+          git config user.email "vrp-bot@github-actions"
+          git add frontend/experimental/areas/series.json experiments/_s221_series/series_salida.txt \
+            experiments/_s221_series/era5/*.json
+          git diff --staged --quiet && { echo "Sin cambios en la serie"; exit 0; }
+          git commit -m "Laboratorio: serie diaria de calor por sector $(date -u '+%Y-%m-%d %H:%M UTC')"
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase -X theirs origin main && git push && exit 0
+            echo "push attempt $attempt failed, sleeping $((attempt * 10))s"
+            git rebase --abort 2>/dev/null
+            sleep $((attempt * 10))
+          done
+          echo "all push attempts failed"; exit 1

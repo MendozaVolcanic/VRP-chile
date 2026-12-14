@@ -16,6 +16,11 @@ name: Vigilancia de cadencia (nrt-monitor, nrt-healthcheck, swir-diario)
 # como falla del NRT). A esta vigilancia la vigila nrt-monitor.yml con la misma regla (VIGILADOS_DEL_MONITOR): si
 # alguien renombra nrt.yml, el workflow_run deja de llegar sin ningun aviso.
 #
+# S223 (auditoria de vigilantes): la lista (VIGILADOS_CADENCIA) suma el despliegue del sitio (solo cuenta el VERDE),
+# la revision del sitio servido (vigilancia-pages.yml), reproc-watchdog.yml, las vigilancias de la guardia K y los dos
+# semanales (vigilar-osf-mirova.yml, audit-weekly.yml): cada uno avisa de algo y nadie miraba si corria. El nombre del
+# workflow no cambia. Prueba: tests/test_vigilancia_cadencia_vigilantes_s223.py.
+#
 # A43: "on" entre comillas (Norway Problem de YAML 1.1).
 "on":
   workflow_run:

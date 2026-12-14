@@ -1,23 +1,23 @@
 # ════════════════════════════════════════════════════════════════════
 # FICHA SDA · mirova_v750_codigo.py · SDA: VRP Chile (clon MIROVA) · ID: VRP-CL
-# Objetivo      : Vía de proceso «código MIROVA» para VIIRS 750 m (M13/M15) y para MODIS (B22 con B21 donde satura,
-#                 B31; S164, MOD-D fase 3): ver el volcán como lo ve MIROVA, interpolado a su grilla fija, con su
-#                 detector, su fondo y su suma. APAGADA por flag en cada sensor (enable_v750_codigo_mirova, S162;
-#                 enable_modis_codigo_mirova, S164); con los flags apagados no corre nada de este archivo.
+# Objetivo      : Vía de proceso «código MIROVA» en los tres sensores: VIIRS 750 m (M13/M15), VIIRS 375 m (I4/I5) y
+#                 MODIS (B22 con B21 donde satura, B31; S164): ver el volcán como lo ve MIROVA, interpolado a su grilla
+#                 fija, con su detector, su fondo y su suma. APAGADA por flag en cada sensor (enable_v750_codigo_mirova,
+#                 S162; enable_modis_codigo_mirova, S164; enable_v375_codigo_mirova); apagados, no corre nada de aquí.
 #                 ⚠️ S190 (F1M-113): APAGADA es el valor por defecto de profile.py; producción (mirova_equivalent)
-#                 la ENCIENDE en los tres sensores: MODIS desde S172, VIIRS 375 y 750 desde S186 (ficha v1.18 y v1.23 a v1.25).
+#                 la ENCIENDE en los tres: MODIS desde S172 (v1.18), VIIRS 375 y 750 desde el 2026-11-11 (#974, #983).
 # Lógica        : (1) remuestreo lineal del gránulo a la grilla UTM de MIROVA del volcán (regla GEO, S159);
 #                 (2) MIROVA_VIIRS750_hotspot_detection.m: NTI absoluto (K1 -0,7) + dos pasadas contextuales
 #                 de NTI y ETI con umbral max(mu + s*sd, piso) por región; (3) MIROVA_VIIRS750_VRP.m: fondo por
-#                 interpolación lineal bajo un halo dilatado, sin recorte, sumado sobre TODOS los alertados.
+#                 interpolación lineal bajo un halo dilatado, sin recorte, sumado sobre TODOS los alertados. De día (dayflag 1) el .m cambia a sus umbrales diurnos (NTI absoluto -0,5, s = 15 y pisos 0,02; l. 177-199).
 # Modelo/método : Port literal del código operacional de MIROVA (Coppola, OSF zm62w, MIT; aviso en NOTICE). Reglas físicas
 #                 deterministicas, sin ML (punto 5.5 Res.372).
-# Datos entrada : Radiancia VIIRS M13 (4,05 um) y M15 (10,76 um) del L1B y geolocalización del L1B GEO; en MODIS,
-#                 radiancia B22 (3,959 um, con B21 donde B22 satura) y B31 (11,03 um) del MxD021KM y geolocalización
-#                 de 1 km del MxD03. SIN datos personales.
+# Datos entrada : Radiancia VIIRS M13 (4,05 um) y M15 (10,76 um), o I4 (3,74 um) e I5 (11,45 um) en 375 m, del L1B con
+#                 su GEO; en MODIS, radiancia B22 (3,959 um, con B21 donde B22 satura) y B31 (11,03 um) del MxD021KM y
+#                 la geolocalización de 1 km del MxD03. SIN datos personales.
 # Variables     : NTI, contraste NTI y ETI contra la media 3 x 3, umbrales por región (BOX), fondo M13
-#                 interpolado, VRP = suma de (L - L_fondo) x 1,97e7 x 0,5625 / 1e6 (V750) o x 1,89e7 x 1,0 / 1e6
-#                 (MODIS, Coppola 2016a Ec. 7).
+#                 interpolado, VRP = suma de (L - L_fondo) x 1,97e7 x 0,5625 / 1e6 (V750), x 1,80e7 x 0,140625 / 1e6
+#                 (V375) o x 1,89e7 x 1,0 / 1e6 (MODIS, Coppola 2016a Ec. 7).
 #                 Diagnóstico sin efecto en la detección (S190): dato faltante sobre el cráter medido en los
 #                 píxeles del gránulo ANTES de interpolar (crater_sin_posicion, px_mir_invalido_crater,
 #                 px_saturados_crater). S193 (bow-tie de VIIRS): px_bowtie_crater separa el relleno que VIIRS
@@ -66,7 +66,7 @@
 #                 (experiments/_s214_acta6/INFORME.md), y el del KMZ reproduce mejor su Distancia_km en 9 de 11 volcanes.
 #                 fillmissing2 de MATLAB no documenta su triangulación; se reproduce con un Delaunay de desempate
 #                 simbólico que iguala a MATLAB R2026b en 166 de 166 escenas (S163 O2), sin que el mecanismo interno
-#                 de MATLAB esté verificado. La ROI por volcán la decide V750-B. El umbral contextual depende de la
+#                 de MATLAB esté verificado. La ROI por volcán la decide V750-B, salvo Copahue en V750 (caja circulo, S221, #1327). El umbral contextual depende de la
 #                 sigma de TODA la grilla (S-1). En MODIS es SOSPECHA que MIROVA use este mismo .m (lo publicado es
 #                 el de VIIRS 750): la vía es el paquete que midió el censo MOD-D (S162), umbrales del .m incluidos.
 # Refs/datos    : MIROVA_VIIRS750_hotspot_detection.m y MIROVA_VIIRS750_VRP.m (copia con hashes en
