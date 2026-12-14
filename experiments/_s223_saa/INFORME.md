@@ -8,7 +8,7 @@ Verificador limpio (Sonnet): `D:\vrp-trabajo\temporales\s223\ruido_saa\verificad
 ## Respuesta corta
 
 Sí hay destellos y se distinguen del calor en el dato crudo, pero casi no llegan a lo que ve el geólogo de turno. Censo
-de 91 días (15-sep a 13-dic de 2026; las 1.350 alertas nocturnas VIIRS 375 de la vía en 43 volcanes), con la
+de 90 días [S226: decía «91», que es la retención de NODD desde el 14-sep; el censo cubre 90 días calendario] (15-sep a 13-dic de 2026; las 1.350 alertas nocturnas VIIRS 375 de la vía en 43 volcanes), con la
 definición conservadora (salto de I4 de 15 K o más en un solo píxel, I5 plano, M13 sin respuesta):
 
 | Conjunto | Alertas | Destellos seguros | Techo (regla amplia) |
@@ -50,7 +50,7 @@ que el filtro pierde fuentes chicas sin señal en M13 (p. PDF 7).
 **Records (dos años).** 2.257 alertas aisladas de un píxel (606 en los 11, 1.651 en los 32). Las 1.524 de lugar único
 caen en cualquier parte de la grilla de 50 km (mediana a 19,5 km del cráter; 5,5 % a 2,5 km o menos); las 733 que repiten
 lugar están en el cráter (mediana 1,1 km). Tasa mensual estable, 9 a 17 por 1000 pasadas, sin tendencia
-(`tiempo_salida.txt`), lo que sugiere que la ventana de 91 días es representativa.
+(`tiempo_salida.txt`), lo que sugiere que la ventana de 90 días [S226: decía «91», que es la retención de NODD desde el 14-sep; el censo cubre 90 días calendario] es representativa.
 
 **Crudo: la firma de libro.** Las aisladas de lugar único (164) muestran un salto de I4 de 17,7 K en mediana, 15,7 K
 sobre el más caliente de sus 8 vecinos, I5 casi plano (0,24 K) y M13 sin señal (−1,4 K respecto de su vecino más tibio).
@@ -92,7 +92,7 @@ guardado como 4,3 y 4,1 MW en las dos grillas (un mismo píxel en dos volcanes; 
 ## Límites
 
 SDR de NOAA, no el L1B de NASA (misma cuenta digital, otra calibración); el filtro de NASA está emulado con el M13
-del SDR, no con su agregación por máximo. Ventana de 91 días. «Publicada» = clase «summit» en los 11 y distancia final
+del SDR, no con su agregación por máximo. Ventana de 90 días [S226: decía «91», que es la retención de NODD desde el 14-sep; el censo cubre 90 días calendario]. «Publicada» = clase «summit» en los 11 y distancia final
 de 5 km o menos en los 32. El dato no distingue la SAA de otro ruido del detector de I4 con la misma firma. 265 alertas
 no tienen cociente (206 con salto de I4 bajo 5 K, 59 por borde o dato faltante) y cuentan como no destello.
 

@@ -59,7 +59,7 @@ Por sensor: VIIRS 750 aporta 425, VIIRS 375 aporta 351 y MODIS 118.
 
 **Es un fenómeno de Cordón Caulle.** 532 de las 894 (el 60 %) son de un solo volcán, con mediana de
 **9,28 km**, y ahí no hay nada que arreglar: es el lacolito del Cordón Caulle, desplazado del
-cráter unos 7 km y con unos 707 km² de extensión, que ya está documentado como anomalía **real**
+cráter unos 7 km y con unos 707 km² [S226: cifra sin sustento, es el área de un círculo de 15 km (π·15² = 706,9 km²); Castro et al. 2016, Nat. Commun. 7:13585, dan ~12 km² de deformación] de extensión, que ya está documentado como anomalía **real**
 (A68). Su radio interno de 20 km existe justamente para no perderlo. De esas 532, MIROVA confirmó 2
 y miró sin ver nada en 319, que es exactamente el perfil de la categoría b de A54: señal
 volcánica real que MIROVA no publica por alcance operacional. **Filtrarla sería destruir el valor

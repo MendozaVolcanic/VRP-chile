@@ -148,7 +148,7 @@ pero **NO se valida en geometría con el método R2 estándar**. Razones:
    el patrón post-fix kernel-bg. ✓
 
 2. **Geometría**: el método R2 no aplica limpiamente a PCC porque la
-   anomalía es **difusa** (intrusión 2011 enfriándose en ~707 km²) en vez
+   anomalía es **difusa** (intrusión 2011 enfriándose en ~707 km² [S226: cifra sin sustento, es el área de un círculo de 15 km (π·15² = 706,9 km²); Castro et al. 2016, Nat. Commun. 7:13585, dan ~12 km² de deformación]) en vez
    de focal (cráter). NO se puede calcular un "drift de cluster" con TIFs
    donde los pixels no tienen un máximo claro.
 

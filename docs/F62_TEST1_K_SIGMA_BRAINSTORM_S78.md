@@ -109,7 +109,7 @@ fumarola crónica) o ruido genuino.
 
 PCC y NdC sospechosos. Centroides de Test 1 (último 30d):
 
-**PuyehueCordonCaulle** — center=(-40.582, -72.131) [lacolito 2011 S38 fix],
+**PuyehueCordonCaulle** — center=(-40.582, -72.131) [lacolito 2011 S38 fix] [S226: es el centroide térmico de 2 TIF MODIS de MIROVA, no la posición del lacolito; Castro et al. 2016, Fig. 3b, ponen su núcleo en -40,5243, -72,1427 (datum supuesto WGS84), 6,5 km al N],
 inner_radius=20 km:
 - 144 triggers, dist al centro: min=0.39, med=7.53, max=19.98 km.
 - Muestra: la mayoría a 0.4-0.8 km del centro (sobre el lacolito mismo).
