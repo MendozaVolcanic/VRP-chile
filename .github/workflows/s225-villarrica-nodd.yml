@@ -1,0 +1,42 @@
+# S225 (laboratorio, perfil experimental): recortes VIIRS 375 (I04, I05) de las pasadas nocturnas de Villarrica de los
+# últimos 91 días, desde los SDR de NOAA en NODD (AWS, anónimo, sin token), más 6 pasadas de Nevados de Chillán para la
+# prueba de identidad contra los recortes L1B del laboratorio. No toca datos publicados, ni LAADS, ni el token del NRT.
+# Patrón de .github/workflows/s223-saa-nodd.yml. Se dispara con un push a la rama s225-villarrica-nodd, que no va a main.
+# A43: "on" entre comillas.
+"on":
+  push:
+    branches: ["s225-villarrica-nodd"]
+    paths: ["experiments/_s225_villarrica/listas/**", ".github/workflows/s225-villarrica-nodd.yml"]
+
+concurrency:
+  group: s225-villarrica-nodd
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  recortes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        lista: [identidad_chillan, villarrica_0, villarrica_1, villarrica_2, villarrica_3]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: experiments/_s225_villarrica
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy h5py fsspec aiohttp requests
+      - name: Recortes desde NODD
+        run: python -I experiments/_s225_villarrica/scripts/leer_nodd_v375.py experiments/_s225_villarrica/listas/${{ matrix.lista }}.json crudo 8
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: s225-${{ matrix.lista }}
+          path: crudo/
+          retention-days: 7
