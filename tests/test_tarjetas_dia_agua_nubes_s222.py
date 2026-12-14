@@ -143,10 +143,11 @@ def test_mosaico_delega_en_el_modulo_y_index_lo_engancha():
     src = INDEX.read_text(encoding="utf-8")
     assert "DiurnoTablero.lineaMaximoDiurno(" in _fuente(src, "lineaMaxDiaTarjeta")
     bc = _fuente(src, "buildCards")
-    # dos veces: con barras y en la rama sin barras (un volcán con sólo detecciones de día no tiene barras nocturnas)
-    assert bc.count("lineaMaxDiaTarjeta(") == 1 and bc.count("if (mdEl) card.appendChild(mdEl)") == 2
-    # la pasada del aviso de cráter viaja en su elemento: la línea del máximo de día no repite su saturación
-    assert "host._rec = lc.rec;" in _fuente(src, "avisoCraterTarjeta") and "craterEl && craterEl._rec" in bc
+    # S225 (2026-12-14, tarjeta simple): el máximo de día salió de las tarjetas de index y del mosaico (está en la
+    # revisión por fecha); lineaMaxDiaTarjeta y textoMaxDiaMosaico quedan, probadas arriba, para volver a usarlas.
+    assert "lineaMaxDiaTarjeta(" not in bc and "mdEl" not in bc
+    assert "textoMaxDiaMosaico(" not in _fuente(mos, "renderMosaico")
+    assert "host._rec = lc.rec;" in _fuente(src, "avisoCraterTarjeta")
 
 
 # ── (2) aviso fijo de agua ──────────────────────────────────────────────────────────────────────────────────────────
@@ -299,10 +300,12 @@ process.stdout.write(JSON.stringify({
 
 
 def test_index_y_mosaico_cargan_y_pintan_con_atribucion():
+    # S225 (2026-12-14, tarjeta simple): las nubes salieron de las tarjetas de index y del mosaico. El módulo sigue
+    # cargado y con su atribución, para llevar el dato a la página del volcán; la tarjeta ya no lo pinta.
     for pag, func in ((INDEX, "buildCards"), (MOSAICO, "renderMosaico")):
         src = pag.read_text(encoding="utf-8")
         assert '<script src="nubes.js"></script>' in src
-        assert "NubesTablero.pintar(" in _fuente(src, func)
+        assert "NubesTablero.pintar(" not in _fuente(src, func)
         pie = src[src.index("<footer"):]
         assert "open-meteo.com" in pie and "CC BY 4.0" in pie
     # sólo display: nada del pipeline ni de los perfiles lo lee

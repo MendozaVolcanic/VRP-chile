@@ -238,9 +238,9 @@
     .alert-box.ab-vlow  { border-color: var(--green); }
     .alert-box.ab-vlow .ab-count { color: var(--green); }
     .alert-box.ab-nd .ab-count { color: var(--muted); }
-    /* S191: los 34 sin MIROVA van aparte, con borde punteado: preliminares, paridad no medida */
-    .alert-box.ab-prelim { border-style: dashed; margin-left: 8px; }
-    .alert-box.ab-prelim .ab-count { color: var(--muted); }
+    /* S225: una casilla por volcán con detección; un preliminar, con el borde punteado. En tres líneas para no correr las citas archivo:línea (G8) */
+    .alert-box.ab-prelim { border-style: dashed; } .alert-box.ab-det { cursor: pointer; min-width: 0; } .alert-box.ab-det:hover { background: var(--surface); }
+    .alert-box .ab-unit { font-size: 0.65rem; font-weight: 500; color: var(--muted); } .alert-box .ab-label b { color: var(--text); font-weight: 600; } .alert-summary .ab-vacio { font-size: 0.72rem; color: var(--muted); }
     .prelim-badge { font-size: 0.62rem; font-weight: 500; color: var(--muted); border: 1px dashed var(--border);
                     border-radius: 4px; padding: 0 4px; margin-left: 6px; white-space: nowrap; }
 
@@ -419,7 +419,7 @@
     <span id="updated-label"></span>
     <!-- F30 Bug 8 fix (S74): timestamp visible del último auto-refresh global. -->
     <span id="last-refresh-ts" style="font-size: 0.72rem; color: var(--muted); margin-left: 8px;" title="Último refresh automático global (15 min interval)"></span>
-    <a href="diario.html" id="link-diario" style="color:#93a6ba;text-decoration:none;border:1px solid #1a3a5c;padding:4px 10px;border-radius:4px;font-size:0.85rem;">📊 Vista Diaria</a> <a href="mosaico.html" id="link-mosaico" style="color:#93a6ba;text-decoration:none;border:1px solid #1a3a5c;padding:4px 10px;border-radius:4px;font-size:0.85rem;">▦ Mosaico</a>
+    <a href="diario.html" id="link-diario" style="color:#93a6ba;text-decoration:none;border:1px solid #1a3a5c;padding:4px 10px;border-radius:4px;font-size:0.85rem;">📊 Revisión por fecha</a> <a href="mosaico.html" id="link-mosaico" style="color:#93a6ba;text-decoration:none;border:1px solid #1a3a5c;padding:4px 10px;border-radius:4px;font-size:0.85rem;">▦ Mosaico</a>
     <a href="experimental/" style="color:#93a6ba;text-decoration:none;border:1px solid #1a3a5c;padding:4px 10px;border-radius:4px;font-size:0.85rem;">🧪 Laboratorio</a>
     <a href="comparacion.html" style="color:#93a6ba;text-decoration:none;border:1px solid #1a3a5c;padding:4px 10px;border-radius:4px;font-size:0.85rem;" title="Comparación con MIROVA: vía, guardia K y MIROVA, noche a noche y por volcán">⚖️ Comparación</a> <a href="swir.html" id="link-swir" style="color:#93a6ba;text-decoration:none;border:1px dashed #1a3a5c;padding:4px 10px;border-radius:4px;font-size:0.85rem;" title="Página aparte: réplica de la capa SWIR de MIROVA (Massimetti et al. 2020) y una capa experimental (Layana et al. 2020)">Capa SWIR 20 a 30 m (día). No es el VRP de MIROVA</a><!-- S216 (SWIR-P): enlace a la página aparte; misma línea por G8 -->
     <button id="btn-about" style="background:transparent;color:#93a6ba;border:1px solid #1a3a5c;padding:4px 10px;border-radius:4px;font-size:0.85rem;cursor:pointer;">ℹ️ Acerca de</button>
@@ -590,8 +590,8 @@
       viene de un solo detector, sin escalón por cambio de método, y por eso el gráfico ya no marca una fecha de
       cambio de detector. Los <span class="n-preliminares">42</span> volcanes activos sin MIROVA (32 de la lista original, Olca-Paruma y Putana salieron de la red, más 10 del ranking de riesgo 2023 de SERNAGEOMIN desde diciembre de 2026) se procesan una vez al
       día con la misma vía desde el 3 de noviembre y aparecen en el tablero como preliminares, marcados «Preliminar ·
-      paridad no medida»: MIROVA no los publica, así que no hay con qué medir su paridad, y la barra
-      «Estado actual» los cuenta aparte de los 11.</p>
+      paridad no medida»: MIROVA no los publica, así que no hay con qué medir su paridad, y en la barra
+      «Últimas detecciones» su casilla lleva el borde punteado.</p>
       <div id="about-desempeno">Cargando la última auditoría semanal…</div>
     </div>
 
@@ -902,11 +902,11 @@ function getLevel(vrp) {
 function rotuloNivel(level, ultimaPasada, ultimaConCrater) {   // S216 (Codex R8FV-110): «Sin anomalía» exige además una pasada de 48 h que SÍ midió el cráter (ultimaConCrater = lastEventTime(records, true)); sin ella, «Cráter no medido», como su fila. Sin el tercer argumento, el criterio de antes. En pocas líneas para no correr las citas archivo:línea (G8)
   const en48 = t => !!t && Date.now() - parseUtcMs(t) <= 48 * 3600000; if (level.key !== "nd" || !en48(ultimaPasada)) return level.label; return ultimaConCrater === undefined || en48(ultimaConCrater) ? "Sin anomalía" : "Cráter no medido";
 }
-// Clave de la barra «Estado actual»: el nivel, o "na" (sin anomalía) cuando el nivel es cero pero hay pasada medida en 48 h, o "cnm" (S216, R8FV-110) si las de 48 h no midieron el cráter.
-function nivelEstado(records, includeFar, innerKm) {
-  const k = getLevel(latestVRP(records, includeFar, innerKm)).key; if (k !== "nd") return k;
-  const rot = rotuloNivel({ key: "nd" }, lastEventTime(records), lastEventTime(records, true)); return rot === "Sin anomalía" ? "na" : rot === "Cráter no medido" ? "cnm" : k;
-}
+// S225 (aprobado por Nicolás el 2026-12-14): aquí estaba nivelEstado, la clave de cada volcán en la barra «Estado actual»
+// (nivel, «Sin anomalía», «Cráter no medido» o «Sin datos»). Se retiró con la barra por niveles: la barra resume ahora
+// las últimas detecciones (ultimasDeteccionesBarra). El criterio «Sin anomalía» y «Cráter no medido» sigue en rotuloNivel,
+// que usan la tarjeta, el detalle, el mapa y mosaico. En cinco líneas, las de la función, para no correr las citas
+// archivo:línea (guarda G8).
 
 // F2/S78 — Mirova-v1 parity plugin: sombreado horizontal por bandas
 // MIROVA (Muy Bajo / Bajo / Moderado / Alto / Muy Alto). Solo dibuja
@@ -2255,36 +2255,25 @@ const RADIO_CUMBRE_SOMBRA_KM = 5;   // D5: el de la antigua preliminar_34.js; la
 // S191 (decisión de Nicolás del 2026-11-20: preliminares y rotulados; N1 y D14 de tasks/DECISIONES_34_S187.md, opción b).
 // POR QUÉ. MIROVA no publica los 34, así que no hay con qué medir su paridad, y nadie revisó todavía si su calor es
 // volcánico (fumarola, lago tibio, campo geotermal, incendio). Quedan a la vista, pero rotulados como preliminares y
-// contados aparte de los 11 en la barra «Estado actual», para que un punto en un volcán nuevo no se lea con el mismo
-// peso que en Láscar. Sólo presentación: ningún record, valor ni detección cambia.
+// marcados aparte de los 11 (desde S225, con el borde punteado en la barra «Últimas detecciones»), para que un punto en
+// un volcán nuevo no se lea con el mismo peso que en Láscar. Sólo presentación: ningún record, valor ni detección cambia.
 // Guard: tests/test_tablero_preliminares_s191.py
 const ROTULO_PRELIMINAR = "Preliminar · paridad no medida"; const N_PRELIMINARES = VOLCANOES.filter(esPreliminar).length;   // S215 (A-305, F-810): la cifra de preliminares se cuenta, no se escribe a mano (eran 34 en el texto y 42 en VOLCANOES)
 const TXT_PRELIMINAR = "Volcán fuera del NRT horario: lo procesa una vez al día la sombra de los " + N_PRELIMINARES + " preliminares con la misma vía " +
   "«código MIROVA» que los 11. MIROVA no publica este volcán, así que su paridad no está medida, y su calor todavía " +
   "no tiene revisión experta (puede ser fumarola, lago tibio o campo geotermal). Cumbre: 5 km desde las coordenadas " +
-  "del volcán. Por eso se cuenta aparte de los 11 en la barra «Estado actual».";
+  "del volcán. Por eso su casilla en la barra «Últimas detecciones» lleva el borde punteado.";
 function esPreliminar(v) { return !!v && v.fuente === "sombra_34"; } function pintarConteoPreliminares(raiz, n) { for (const e of raiz.querySelectorAll(".n-preliminares")) e.textContent = String(n); }   // S215: cada span .n-preliminares (nota de orden, «Qué no ve», «Acerca de») muestra la cuenta de VOLCANOES
-// Cuenta los niveles de la barra «Estado actual»: los 11 en sus casillas y los 34 aparte (cuántos con anomalía, de
-// cuántos). nivelDe(v) devuelve la clave de getLevel ("nd", "vlow", "low", "mod", "high", "vhigh").
-function contarEstadoTablero(volcanes, nivelDe) {
-  const principales = { high: 0, mod: 0, low: 0, vlow: 0, na: 0, cnm: 0, nd: 0 };   // S192: na = sin anomalía (F5-101); S216: cnm = cráter no medido
-  const preliminares = { con_anomalia: 0, total: 0 };
-  for (const v of volcanes) {
-    const k = nivelDe(v);
-    if (esPreliminar(v)) {
-      preliminares.total++;
-      if (k !== "nd" && k !== "na" && k !== "cnm") preliminares.con_anomalia++;
-      continue;
-    }
-    if (k === "high" || k === "vhigh") principales.high++;
-    else if (k === "mod") principales.mod++;
-    else if (k === "low") principales.low++;
-    else if (k === "vlow") principales.vlow++;
-    else if (k === "na") principales.na++;
-    else if (k === "cnm") principales.cnm++;
-    else principales.nd++;
-  }
-  return { principales, preliminares };
+// S225 (aprobado por Nicolás el 2026-12-14). La barra de arriba resume las últimas detecciones; ya no cuenta volcanes por
+// nivel. POR QUÉ. Las casillas «Sin anomalía» y «Sin datos» se leían como «volcán tranquilo», y lo único que decían era
+// que la última detección NOCTURNA de 48 h no existía: un volcán nublado o uno con calor sólo de día caían ahí. Una
+// casilla por volcán con detección, de mayor a menor VRP, dice qué se vio, dónde, con qué sensor y cuándo, sin afirmar
+// nada de los demás. Es la misma detección que la tarjeta (latestDetection: nocturna, 48 h, sensores visibles, sin
+// artefacto). detDe(v) devuelve esa detección o null. Sólo presentación. Prueba: tests/test_barra_ultimas_detecciones_s225.py
+function ultimasDeteccionesBarra(volcanes, detDe) {
+  const out = [];
+  for (const v of volcanes) { const det = detDe(v); if (det && det.vrp > 0) out.push({ v, det, preliminar: esPreliminar(v) }); }
+  return out.sort((a, b) => b.det.vrp - a.det.vrp);
 }
 // POR QUÉ. Los 34 no tienen inner_radius_km en volcanoes.yaml, así que el pipeline deja `distance_class: null` en
 // sus records. mirovaEqVrp ya los decide por el centroide del cúmulo contra innerKm (5 km), pero la tabla y el mapa
@@ -2584,7 +2573,7 @@ function monitoringFreshness(lastTimeStr, toleranciaH = 30) {
             : Math.round(h / 24) + " d";
   // S180: la sombra de los 34 corre una vez al día (cron 13:07 UTC; sus datos llegan al repo entre las 18 y las 21 UTC),
   // así que su última pasada nocturna puede tener unas 37 h sin que nada esté caído; se le dan 40 h antes de llamarlo atraso.
-  if (h <= toleranciaH) return { cls: "mon-fresh",   txt: "monitoreado · última pasada hace " + ago, h };
+  if (h <= toleranciaH) return { cls: "mon-fresh",   txt: "última pasada hace " + ago, h };   // S225: sin el prefijo de antes (mismas palabras que mosaico y diario)
   if (h <= 72) return { cls: "mon-lagging", txt: "datos atrasados · última pasada hace " + ago, h };
   return { cls: "mon-stale", txt: "sin pasadas hace " + ago, h };
 }
@@ -3040,6 +3029,7 @@ function datosMiniGrafico(records, innerKm) {
 // lógica del mosaico (DiurnoTablero.lineaMaximoDiurno): no repite la cifra de la línea ☀ de 48 h (recCifra) ni el
 // aviso de saturación de la tarjeta (recAviso). Breve: la cifra y el día; S223 (parte 7): el aviso es el rótulo del tope
 // de escala, y la cifra del archivo (el mínimo seguro), la de MIROVA y el porqué van en el globo. Sólo display.
+// S225: la tarjeta ya no la muestra (tarjeta simple); el máximo de día del período está en la revisión por fecha.
 function lineaMaxDiaTarjeta(records, innerKm, recCifra, recAviso) {
   if (typeof DiurnoTablero === "undefined" || !DiurnoTablero.lineaMaximoDiurno) return null;
   const eqVrp = (rec) => isThermalArtifact(rec, innerKm) ? 0 : mirovaEqVrpDisplay(rec, innerKm, includeFarDistance);
@@ -3063,11 +3053,36 @@ function colorBarraNivel(y) {
        : k === "low" ? "rgba(255,193,7,0.85)"
        : k === "vlow" ? "rgba(76,175,80,0.85)" : "rgba(122,143,166,0.6)";
 }
-function dibujarMiniGrafico(canvas, puntos) {
+// Inicio y fin del eje x del minigráfico (ms): el período, con el fin en ahora como mucho.
+function intervaloMiniGrafico() {
   const ahora = Date.now();
   let [t0, t1] = Periodo.intervalo(currentPeriodo, ahora);
   if (!Number.isFinite(t0)) t0 = ahora - 365 * 86400000;
   if (!Number.isFinite(t1) || t1 > ahora) t1 = ahora;
+  return [t0, t1];
+}
+// S225: tope «redondo» del eje y (1, 2 o 5 por una potencia de diez, el primero que deja un 5 % de aire sobre el
+// máximo) y las fechas de inicio y fin en hora de Chile. Mismo cuerpo en mosaico.html (escalaMiniGrafico).
+function escalaMiniGrafico(maxV) {
+  if (!(maxV > 0)) return 1;
+  const obj = maxV * 1.05, p = Math.pow(10, Math.floor(Math.log10(obj)));
+  for (const m of [1, 2, 5, 10]) if (m * p >= obj) return Number((m * p).toPrecision(3));
+  return Number((10 * p).toPrecision(3));
+}
+// «14-nov»: el día y el mes de Chile de un instante (ms), armado con formatToParts para no depender del separador que
+// el navegador ponga entre día y mes. El guion es el que no corta línea (U+2011): la fecha del eje no se parte. Mismo
+// cuerpo en mosaico.html.
+function diaCortoCL(ms) {
+  const p = new Intl.DateTimeFormat("es-CL", { timeZone: "America/Santiago", day: "2-digit", month: "short" }).formatToParts(new Date(ms));
+  const v = t => (p.find(x => x.type === t) || {}).value || "";
+  return v("day") + "\u2011" + v("month").replace(".", "");
+}
+function ejeMiniGrafico(maxV, t0, t1) {
+  const maxMW = escalaMiniGrafico(maxV);
+  return { maxMW, tope: maxMW + " MW", desde: diaCortoCL(t0), hasta: diaCortoCL(t1) };
+}
+function dibujarMiniGrafico(canvas, puntos, maxMW) {
+  const [t0, t1] = intervaloMiniGrafico();
   const sinMarcas = { cesePlataformas: false, cambioDetector: false, cambioViaModis: false, cambioViaV375: false,
                       cambioViaV750: false, legend: { display: false } };
   return new Chart(canvas.getContext("2d"), {
@@ -3081,7 +3096,7 @@ function dibujarMiniGrafico(canvas, puntos) {
         label: ctx => "máx. " + ctx.parsed.y.toFixed(2) + " MW" } } }),
       scales: {
         x: { type: "time", min: t0, max: t1, time: { unit: "day" }, display: false, grid: { display: false } },
-        y: { display: false, beginAtZero: true, grid: { display: false } },
+        y: { display: false, beginAtZero: true, max: maxMW, grid: { display: false } },   // S225: el tope que rotula la tarjeta
       },
     },
   });
@@ -3099,6 +3114,7 @@ function textoMonitorTarjeta(fresh, lastTime, hayDeteccion) {
 // POR QUÉ «próxima pasada: de noche». En el hueco diurno normal (pasó la mediana de los huecos nocturnos del volcán y no
 // su percentil 90) el texto era «sin pasadas nocturnas hasta la noche», que no dice nada. Lo útil para el turno es que el
 // silencio es el esperado y cuándo vuelve a haber dato. El porqué largo sigue en el globo (title).
+// S225: la tarjeta ya no la muestra (tarjeta simple); queda para llevar la próxima pasada a la página del volcán.
 function textoProximaPasada(prox, ultDia) {
   if (prox.estado === "en_racimo") return " · próxima ~" + fmtLocalCL(new Date(prox.prox).toISOString().slice(0, 16).replace("T", " "));
   if (prox.estado === "hueco_diurno") return " · próxima pasada: de noche";
@@ -3232,15 +3248,17 @@ function buildCards() {
     const vrp = det ? det.vrp : 0;
     const level = getLevel(vrp);
     const lastTime = lastEventTime(d.records);
-    // S193: lo diurno (MODIS de día) va aparte: su última detección de 48 h y su última pasada, cada una con ☀.
-    const detDia = latestDetection(d.records, includeFarDistance, innerKm, true);
-    const ultDia = ultimaPasadaDiurna(d.records);
+    // S225 (aprobado por Nicolás el 2026-12-14): tarjeta simple. Lo diurno (línea ☀ de 48 h, pasada de día y máximo de día
+    // del período), las nubes y la próxima pasada salieron de la tarjeta: están en la página del volcán y en la revisión
+    // por fecha. POR QUÉ: la tarjeta es el estado nocturno del volcán de un vistazo; con siete u ocho líneas de avisos el
+    // valor y su hora se perdían. Los avisos que cambian cómo leer el valor (agua, cráter no medido, fondo, cobertura)
+    // se quedan: salen sólo cuando corresponden.
 
     // S222: el borde ya no toma el color del nivel (queda fijo); sólo lo cambia el recuadro rojo de dato nuevo.
     const nuevo = typeof AvisoNuevo !== "undefined" && AvisoNuevo.pendiente(_estadoAvisos, v.name, Date.now());
     const card = el("div", "volcano-card" + (v === currentVolcano ? " active" : "") + (nuevo ? " dato-nuevo" : ""));
     card.id = "tarjeta-" + v.name;   // S222: para el enlace del aviso «Dato nuevo» y el acuse desde otra pestaña
-    if (grid34 && esPreliminar(v)) { if (vrp > 0) n34Anom++; GrillaPreliminares.compactar(card, vrp > 0); }   // S205: misma cuenta que «Estado actual»
+    if (grid34 && esPreliminar(v)) { if (vrp > 0) n34Anom++; GrillaPreliminares.compactar(card, vrp > 0); }   // S205: la misma detección que la barra «Últimas detecciones»
     card.title = "Abrir " + v.display + ": cada sensor con sus gráficos, mapa y últimas pasadas";
     card.addEventListener("click", () => {
       marcarVistoTarjeta(v.name);   // S222: abrir el volcán es haberlo visto
@@ -3301,17 +3319,6 @@ function buildCards() {
       act.title = "Última detección: " + det.datetime_utc.slice(0, 16) + " UTC, " + nombreSensor(det.sensor) +
                   ". Distancia, contraste térmico y comparación con MIROVA, en la página del volcán.";
     }   // S222: sin detección, la última pasada (antes aquí, «última pasada 13-dic 05:50 (Chile)») va una vez, en el pie
-    // S193: detección DIURNA de las últimas 48 h, en su propia línea y con ☀. POR QUÉ: el valor grande y el nivel de la
-    // tarjeta siguen siendo de la noche (una pasada de día puede ser reflejo solar en una nube o en la nieve), pero una
-    // erupción vista de día no se puede esconder: se dice aparte, con su sensor, su hora y su valor.
-    const diaEl = detDia ? el("div", "vc-diurna") : null;
-    if (detDia) {
-      diaEl.textContent = DiurnoTablero.SIMBOLO + " de día: " + detDia.vrp.toFixed(2) + " MW · " +
-        (ETIQUETA_SENSOR[sensorGroup(detDia.sensor)] || nombreSensor(detDia.sensor)) + " · " + fmtLocalCL(detDia.datetime_utc);   ponerProvisorio(diaEl, "vc-provisorio", detDia.rec);   // S219
-      diaEl.title = "Última detección DIURNA (48 h): " + detDia.datetime_utc.slice(0, 16) + " UTC, " + nombreSensor(detDia.sensor) +
-        ". De día la lectura puede incluir reflejo solar, así que no fija el nivel " +
-        "ni el valor de la tarjeta, que son de la noche. Míralo en la página del volcán (sol en el gráfico).";
-    }
     // S183: en los 34, un píxel en la cumbre con el cúmulo mayor lejos (sólo rótulo; ver pixelEnCumbreSombra). Misma
     // ventana de 48 h que el valor de la tarjeta y los mismos sensores visibles.
     const pixCumbre = v.fuente === "sombra_34"
@@ -3336,43 +3343,9 @@ function buildCards() {
     const mon = el("div", "vc-monitor " + fresh.cls);
     const mdot = el("span", "vc-mon-dot"); mdot.textContent = "●";
     const mtxt = el("span", "vc-mon-txt"); mtxt.textContent = " " + textoMonitorTarjeta(fresh, lastTime, !!det);   // S222
-    mon.title = "Frescura del MONITOREO: última pasada satelital procesada (haya o no detección térmica). Verde = procesado recientemente; ámbar = falta data reciente (host NRT LANCE intermitente); rojo = sin pasadas." +
-      (ultDia ? " Se mide con las pasadas nocturnas: las pasadas de día (☀) no cuentan." : "");   // S193; S216: MODIS y VIIRS
-    // S132 R13: separar «el NRT se cayó» de «todavía no hay órbita». Si la próxima
-    // pasada esperada aún no llegó, el atraso es del cielo y no del sistema.
-    // S180: la próxima pasada sólo tiene sentido con el NRT horario; la sombra trae la noche entera de una vez al día.
-    const prox = v.fuente === "sombra_34" ? null : proximaPasadaEsperada(d.records);
-    if (v.fuente === "sombra_34" && fresh.h != null) {
-      const px = el("span", "vc-mon-next"); px.textContent = " · se actualiza 1 vez al día";
-      mon.append(mdot, mtxt, px);
-    } else if (prox && fresh.h != null) {
-      const px = el("span", "vc-mon-next" + (prox.estado === "vencida" ? " is-vencida" : ""));
-      px.textContent = textoProximaPasada(prox, ultDia);   // S222: «próxima pasada: de noche» en el hueco diurno
-      px.title = (ultDia
-                 ? "La frescura se mide con las pasadas nocturnas, que llegan en "
-                 : "El canal MIR sólo sirve de noche, así que las pasadas útiles llegan en ")
-               + "racimo nocturno (hueco habitual de este volcán ~" + prox.medianaH.toFixed(1)
-               + " h) y después hay medio día sin nada" + (ultDia ? " de noche (las pasadas de día no entran en " +   // S216: MODIS y VIIRS
-                 "esta cuenta: pueden incluir reflejo solar)" : "") + ". Se avisa de atraso recién pasadas "
-               + prox.toleranciaH.toFixed(1) + " h (su percentil 90), para no confundir el "
-               + "hueco diurno normal con una caída de la adquisición. Van "
-               + prox.transcurridoH.toFixed(1) + " h desde la última pasada" + (ultDia ? " nocturna" : "") + ".";
-      mon.append(mdot, mtxt, px);
-    } else {
-      mon.append(mdot, mtxt);
-    }
-    // S193: si hay una pasada DIURNA posterior a la última nocturna, se dice aquí, aparte de la frescura (que es nocturna:
-    // ver lastEventTime). Así el operador ve que el satélite pasó de día sin que eso cambie verde, ámbar o rojo.
-    // S222: si esa pasada de día es la de la detección diurna, ya está con su hora en la línea ☀: no se repite aquí.
-    if (ultDia && (!lastTime || ultDia > lastTime) && !(detDia && detDia.datetime_utc === ultDia)) {
-      const pd = el("span", "vc-mon-dia");
-      const hDia = (Date.now() - parseUtcMs(ultDia)) / 3600000;
-      pd.textContent = " · " + DiurnoTablero.SIMBOLO + " pasada de día hace " + (hDia < 1 ? Math.round(hDia * 60) + " min"
-                       : hDia < 48 ? Math.round(hDia) + " h" : Math.round(hDia / 24) + " d");
-      pd.title = "Pasada diurna (MODIS) " + ultDia.slice(0, 16) + " UTC. No cuenta para la frescura del monitoreo, que " +
-                 "se mide con las pasadas nocturnas, y la de día puede incluir reflejo solar.";
-      mon.appendChild(pd);
-    }
+    mon.title = "Frescura del MONITOREO: última pasada satelital NOCTURNA procesada (haya o no detección térmica). Verde = procesado recientemente; ámbar = falta data reciente (host NRT LANCE intermitente); rojo = sin pasadas." +
+      " Las pasadas de día no cuentan.";   // S225: la próxima pasada salió de la tarjeta
+    mon.append(mdot, mtxt);
 
     card.appendChild(hdr);
     // S222: la línea del dato nuevo con su botón «visto», que apaga el recuadro sin abrir el volcán.
@@ -3396,7 +3369,6 @@ function buildCards() {
     if (d.falla) { const fc = el("div", "vc-falla-carga"); fc.textContent = "⚠ " + textoFallaCarga(d.falla); fc.title = TXT_FALLA_CARGA; card.appendChild(fc); }   // R4FEF-109
     if (act.firstChild) card.appendChild(act);
     if (pcEl) card.appendChild(pcEl);   // S183
-    if (diaEl) card.appendChild(diaEl);   // S193: detección diurna, aparte
     const aguaEl = det ? marcaAgua("vc-sobre-agua", v, det.rec) : null;   // S193: píxel más caliente de la última detección sobre agua
     if (aguaEl) card.appendChild(aguaEl);
     // S222: aviso FIJO en los volcanes cuya fuente publicada es calor de lago (estudio de #1333; lista y texto en
@@ -3416,36 +3388,33 @@ function buildCards() {
     // .github/workflows/cobertura-sombra-34.yml al terminar cada corrida de la sombra.
     if (typeof CoberturaTablero !== "undefined") { const cobEl = el("div", "vc-no-medido"); card.appendChild(cobEl); CoberturaTablero.pintar(cobEl, v.name, { ventanaMs: 48 * 3600000, prefijo: "En 48 h,", reintento: esPreliminar(v) ? CoberturaTablero.REINTENTO_SOMBRA : null }); } if (typeof CoberturaTablero !== "undefined" && CoberturaTablero.pintarSinNocheVolcan) { const nocEl = el("div", "vc-no-medido"); card.appendChild(nocEl); CoberturaTablero.pintarSinNocheVolcan(nocEl, v.name, { records: () => (allData[v.name] || {}).records || [] }); }   // S199 (F6-112): pasadas no medidas (NASA caída, descarga o lectura fallida); sólo display. S217 (decisión 9 del bloque S216): y la plataforma sin su pasada nocturna en este volcán aunque el aviso global calle (pintarSinNocheVolcan)
     card.appendChild(mon);
-    // S222: nubosidad del modelo (frontend/nubes.js) en la hora de la última pasada nocturna (lastTime, la de la frescura) y
-    // ahora. POR QUÉ: el infrarrojo no atraviesa las nubes y «sin anomalía» con cielo cubierto no descarta calor. Llega
-    // después de dibujar (una consulta para todos los volcanes, con caché); sin respuesta de la API la línea queda vacía y
-    // no se ve. Sólo display.
-    if (typeof NubesTablero !== "undefined" && d.records && d.records.length) { const nb = el("div", "vc-nubes"); card.appendChild(nb); NubesTablero.pintar(nb, v.name, lastTime, VOLCANOES, fmtLocalCL, compacta); }   // compacta: una sola cifra
 
     // S180: minigráfico del período (como mosaico.html), sólo si el volcán tiene datos en este tablero.
     if (d.records && d.records.length) {
       const puntos = datosMiniGrafico(d.records, innerKm);
       const lbl = el("div", "vc-spark-lbl");
-      // S222: el máximo de día del período, bajo el pie del minigráfico (también sin barras: un volcán con sólo
-      // detecciones de día no tiene barras nocturnas).
-      const mdEl = (() => { const md = lineaMaxDiaTarjeta(d.records, innerKm, detDia && detDia.rec, craterEl && craterEl._rec);
-        if (!md) return null; const x = el("div", "vc-diurna vc-max-dia"); x.textContent = md.texto; x.title = md.title; return x; })();
       if (!puntos.length) {   // sin barras que dibujar: decirlo en vez de dejar un recuadro vacío
         lbl.textContent = rotuloMiniGrafico(0, Periodo.rotuloCorto(currentPeriodo));   // S222
         card.appendChild(lbl);
-        if (mdEl) card.appendChild(mdEl);
         gridDe(v).appendChild(card);
         return;
       }
+      // S225: el eje con sus fechas de inicio y fin y la escala en MW (el tope del eje). POR QUÉ: sin ellos el gráfico se
+      // leía como forma; con el tope y las fechas se lee cuánto y cuándo, y dos tarjetas se comparan.
+      const eje = ejeMiniGrafico(Math.max(...puntos.map(p => p.y)), ...intervaloMiniGrafico());
       const wrap = el("div", "vc-spark");
       const canvas = el("canvas");
-      wrap.appendChild(canvas);
+      const tope = el("span", "vc-spark-tope"); tope.textContent = eje.tope;
+      tope.title = "Tope del eje: el máximo diario más alto del período cabe bajo esta línea.";
       lbl.textContent = rotuloMiniGrafico(puntos.length, Periodo.rotuloCorto(currentPeriodo));   // S222
-      card.append(wrap, lbl);
-      if (mdEl) card.appendChild(mdEl);
+      wrap.append(canvas, tope, lbl);   // el rótulo, arriba a la derecha del tope: abajo sólo caben las fechas
+      const pie = el("div", "vc-spark-eje");
+      const ini = el("span"); ini.textContent = eje.desde; const fin = el("span"); fin.textContent = eje.hasta;
+      pie.append(ini, fin);
+      card.append(wrap, pie);
       requestAnimationFrame(() => {
         if (!canvas.isConnected) return;   // otra llamada a buildCards ya reemplazó esta tarjeta
-        _miniGraficos.push(dibujarMiniGrafico(canvas, puntos));   // S222: cada barra con el color de su nivel
+        _miniGraficos.push(dibujarMiniGrafico(canvas, puntos, eje.maxMW));   // S222: cada barra con el color de su nivel
       });
     }
     gridDe(v).appendChild(card);
@@ -5770,47 +5739,42 @@ function buildAlertSummary() {
   const bar = document.getElementById("alert-summary");
   while (bar.firstChild) bar.removeChild(bar.firstChild);
 
-  // S191: los 11 en las casillas de nivel; los 34 sin MIROVA en una casilla aparte (contarEstadoTablero).
-  const { principales: counts, preliminares } = contarEstadoTablero(VOLCANOES, v => {
-    const d = allData[v.name] || { records: [] };
-    // Bug 14 fix: respetar el toggle includeFarDistance.
-    // S33: pasar inner_radius_km del volcán para validar pc_dist.
-    const innerKm = v.inner_radius_km ?? 10;
-    return nivelEstado(d.records, includeFarDistance, innerKm);   // S192 (F5-101): «Sin anomalía» aparte de «Sin datos»
-  });
-
-  const lbl = el("span", "summary-label"); lbl.textContent = "Estado actual:";
+  // S225: una casilla por volcán con detección nocturna de 48 h, de mayor a menor VRP (ultimasDeteccionesBarra). La
+  // detección es la de su tarjeta: mismo toggle «incluir lejanas» (Bug 14) y mismo radio de cráter (S33).
+  const lista = ultimasDeteccionesBarra(VOLCANOES, v => latestDetection((allData[v.name] || {}).records || [], includeFarDistance, v.inner_radius_km ?? 10));
+  const lbl = el("span", "summary-label"); lbl.textContent = "Últimas detecciones (noche, 48 h):";
+  lbl.title = "Última detección nocturna de cada volcán en las últimas 48 h, la misma de su tarjeta, de mayor a menor VRP. " +
+    "Un volcán que no aparece no tuvo detección nocturna en esa ventana: puede estar tranquilo, nublado o sin pasadas; " +
+    "su tarjeta dice cuál. Las pasadas de día van en la página del volcán y en la revisión por fecha.";
   bar.appendChild(lbl);
-
-  [
-    ["ab-high", counts.high, ">100 MW", "Alto"],
-    ["ab-mod",  counts.mod,  "10 a 100 MW", "Moderado"],
-    ["ab-low",  counts.low,  "1 a 10 MW", "Bajo"],
-    ["ab-vlow", counts.vlow, "<1 MW", "Muy Bajo"],
-    ["ab-nd",   counts.na,   "", "Sin anomalía"],   // S192 (F5-101): con pasadas medidas, nada publicado en 48 h
-    ...(counts.cnm ? [["ab-nd", counts.cnm, "", "Cráter no medido"]] : []),   // S216 (R8FV-110): pasadas de 48 h sin medir el cráter
-    ["ab-nd",   counts.nd,   "", "Sin datos"],
-  ].forEach(([cls, count, range, label]) => {
-    const box = el("div", "alert-box " + cls);
-    const c = el("span", "ab-count"); c.textContent = count;
+  if (!lista.length) {
+    const vacio = el("span", "ab-vacio"); vacio.textContent = "Sin detecciones nocturnas en las últimas 48 h";
+    bar.appendChild(vacio);
+    return;
+  }
+  for (const { v, det, preliminar } of lista) {
+    const level = getLevel(det.vrp);
+    const cls = level.key === "vhigh" || level.key === "high" ? "ab-high" : level.key === "mod" ? "ab-mod" : level.key === "low" ? "ab-low" : "ab-vlow";
+    const box = el("div", "alert-box ab-det " + cls + (preliminar ? " ab-prelim" : ""));
+    const c = el("span", "ab-count"); c.textContent = det.vrp.toFixed(2);
+    const u = el("span", "ab-unit"); u.textContent = esValorCensurado(det.vrp) ? " MW (tope)" : " MW";
+    c.appendChild(u);
     const l = el("span", "ab-label");
-    l.textContent = label;
-    if (range) {
-      l.appendChild(document.createElement("br"));
-      l.appendChild(document.createTextNode(range));
-    }
+    const nombre = el("b"); nombre.textContent = v.display;
+    l.append(nombre, document.createElement("br"),
+             document.createTextNode((ETIQUETA_SENSOR[sensorGroup(det.sensor)] || nombreSensor(det.sensor)) + " · " + fmtLocalCL(det.datetime_utc)));
+    ponerProvisorio(l, "marca-provisorio", det.rec);   // S219: la detección sin su Standard, como en la tarjeta y la tabla
     box.append(c, l);
-    bar.appendChild(box);
-  });
-  if (preliminares.total > 0) {   // S191: casilla aparte para los 34, que no suman en los niveles de los 11
-    const box = el("div", "alert-box ab-prelim");
-    box.title = TXT_PRELIMINAR;
-    const c = el("span", "ab-count"); c.textContent = preliminares.con_anomalia;
-    const l = el("span", "ab-label");
-    l.textContent = "Preliminares con anomalía";
-    l.appendChild(document.createElement("br"));
-    l.appendChild(document.createTextNode("de " + preliminares.total + " · " + ROTULO_PRELIMINAR.replace("Preliminar · ", "")));
-    box.append(c, l);
+    box.title = v.display + ": " + level.label + ", " + det.vrp.toFixed(2) + " MW, " + nombreSensor(det.sensor) + ", " +
+      det.datetime_utc.slice(0, 16) + " UTC." + (esValorCensurado(det.vrp) ? " " + TXT_VALOR_CENSURADO : "") +
+      (preliminar ? " " + ROTULO_PRELIMINAR + ": " + TXT_PRELIMINAR : "") + " Clic para abrir el volcán.";
+    box.addEventListener("click", () => {   // como la tarjeta: abrir el volcán es haberlo visto
+      marcarVistoTarjeta(v.name);
+      currentVolcano = v;
+      buildCards();
+      renderDetail();
+      irAlDetalle();
+    });
     bar.appendChild(box);
   }
 }
@@ -6206,7 +6170,7 @@ function sincronizarControlesPeriodo() {
   else {
     franja.hidden = false;
     franja.textContent = "Viendo " + Periodo.rotulo(currentPeriodo) +
-      " en el detalle, su gráfico, su mapa y la capa Anomalías. Las tarjetas, la barra «Estado actual» y los íconos" +
+      " en el detalle, su gráfico, su mapa y la capa Anomalías. Las tarjetas, la barra «Últimas detecciones» y los íconos" +
       " del mapa general siguen mostrando el estado actual (48 h).";
   }
 }

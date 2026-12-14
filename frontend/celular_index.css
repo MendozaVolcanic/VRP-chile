@@ -35,12 +35,12 @@
   .header-right > a:nth-of-type(4), .header-right > #btn-about { grid-column: span 3; }
   /* S216: el rótulo «No es el VRP de MIROVA» tiene que leerse entero: fila propia al final y puede partirse. */
   .header-right > #link-swir { grid-column: 1 / -1; order: 1; white-space: normal; }
+  .header-right > #link-diario { white-space: normal; line-height: 1.15; }   /* S225: «Revisión por fecha» no cabe en una línea */
 
-  /* Resumen de niveles: tres por fila; los preliminares, que son otro universo, en su propia fila */
-  .alert-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 8px 12px; gap: 6px; }
-  .alert-summary .summary-label { grid-column: 1 / -1; }
-  .alert-box { min-width: 0; padding: 4px 8px; gap: 5px; }
-  .alert-box.ab-prelim { margin-left: 0; grid-column: 1 / -1; }
+  /* S225: últimas detecciones, una por fila (nombre, valor, sensor y hora no caben en un tercio de pantalla) */
+  .alert-summary { display: grid; grid-template-columns: minmax(0, 1fr); padding: 8px 12px; gap: 6px; }
+  .alert-box { min-width: 0; padding: 4px 8px; gap: 8px; }
+  .alert-box .ab-count { white-space: nowrap; min-width: 4.6em; }
   .controls { padding: 8px 12px; gap: 8px 12px; }
   .sensor-legend { margin-left: 0; gap: 6px 14px; }
 

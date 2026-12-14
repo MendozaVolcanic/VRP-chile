@@ -226,20 +226,9 @@ def test_ultima_pasada_con_crater_medido(tmp_path, pagina, extra):
     assert o == ["2026-11-19 05:00", "2026-11-17 05:00", None, "2026-11-16 05:00"], o   # la saturada sí midió
 
 
-def test_barra_estado_actual_cuenta_crater_no_medido(tmp_path):
-    datos = {"sinmir": [dict(_rec(**SIN_MIR), datetime_utc="2026-11-19 05:00")],
-             "limpio": [dict(_rec(), datetime_utc="2026-11-19 05:00")]}
-    previo = ("const getLevel = v => (v > 0 ? { key: 'low' } : { key: 'nd' });\n"
-              "const latestVRP = () => 0;\nDate.now = () => Date.parse('2026-11-20T05:00:00Z');\n")
-    cuerpo = ("const N = {Lascar: nivelEstado(DATOS.sinmir, false, 5), Llaima: nivelEstado(DATOS.limpio, false, 5),"
-              " Antuco: nivelEstado(DATOS.sinmir, false, 5)};\n"
-              "const V = [{name: 'Lascar'}, {name: 'Llaima'}, {name: 'Antuco', fuente: 'sombra_34'}];\n"
-              "process.stdout.write(JSON.stringify([N.Lascar, N.Llaima, contarEstadoTablero(V, v => N[v.name])]));")
-    o = _correr(tmp_path, "index.html", ["escenaSinDato", "lastEventTime", "rotuloNivel", "nivelEstado", "esPreliminar",
-                                         "contarEstadoTablero"], cuerpo, datos, previo=previo)
-    assert o[0] == "cnm" and o[1] == "na", o
-    assert o[2]["principales"]["cnm"] == 1 and o[2]["principales"]["na"] == 1 and o[2]["principales"]["nd"] == 0, o
-    assert o[2]["preliminares"] == {"con_anomalia": 0, "total": 1}, o          # cráter no medido no es «con anomalía»
+# S225 (2026-12-14): se retiró test_barra_estado_actual_cuenta_crater_no_medido. La barra ya no cuenta volcanes por
+# nivel (ni «Sin anomalía» ni «Cráter no medido»): resume las últimas detecciones (tests/test_barra_ultimas_detecciones_s225.py).
+# «Cráter no medido» sigue en el rótulo de la tarjeta, de mosaico, del detalle y del mapa (rotuloNivel, abajo).
 
 
 def test_cada_lugar_del_nivel_pasa_la_pasada_con_crater():
@@ -247,10 +236,9 @@ def test_cada_lugar_del_nivel_pasa_la_pasada_con_crater():
     assert "badge.textContent = rotuloNivel(level, lastTime, lastEventTime(d.records, true));" in _fuente(idx, "buildCards")
     assert "rotuloNivel(level, lastEventTime(filtered), lastEventTime(filtered, true))" in idx       # encabezado del detalle
     assert "rotuloNivel(lv, lastEventTime(d.records), lastEventTime(d.records, true))" in idx       # popup del mapa
-    assert "rotuloNivel({ key: \"nd\" }, lastEventTime(records), lastEventTime(records, true))" in _fuente(idx, "nivelEstado")
-    barra = _fuente(idx, "buildAlertSummary")
-    assert "counts.cnm" in barra and '"Cráter no medido"' in barra
-    assert idx.count("rotuloNivel(") == 5                                        # definición y cuatro usos, todos arriba
+    # S225: nivelEstado y su casilla «Cráter no medido» en la barra se retiraron (la barra resume las detecciones)
+    assert "function nivelEstado" not in idx and '"Cráter no medido"' not in _fuente(idx, "buildAlertSummary")
+    assert idx.count("rotuloNivel(") == 4                                        # definición y tres usos, todos arriba
     mos = (FRONT / "mosaico.html").read_text(encoding="utf-8")
     assert "rotuloNivel(level, lastEventTime(records), lastEventTime(records, true))" in mos
     assert mos.count("rotuloNivel(") == 2

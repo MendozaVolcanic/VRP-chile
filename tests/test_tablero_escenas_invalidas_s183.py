@@ -128,8 +128,10 @@ def test_la_tabla_y_la_tarjeta_usan_las_funciones():
     # las funciones con el filtro, no una copia en línea (A102)
     cards = _fuente(src, "buildCards")
     assert "const lastTime = lastEventTime(d.records);" in cards
-    assert 'const prox = v.fuente === "sombra_34" ? null : proximaPasadaEsperada(d.records);' in cards
+    assert "proximaPasadaEsperada(" not in cards
     assert "monitoringFreshness(lastTime," in cards
+    # S225 (tarjeta simple): la próxima pasada salió de la tarjeta; proximaPasadaEsperada (con su filtro, arriba) queda
+    # para la página del volcán
     # H7: la fila lleva su clase y la clase tiene estilo
     assert 'el("tr", "sin-anomalia" + (rot.sinDato ? " escena-sin-dato" : ""))' in detalle
     assert "tr.escena-sin-dato td" in (RAIZ / "frontend" / "vista_volcan.css").read_text(encoding="utf-8")

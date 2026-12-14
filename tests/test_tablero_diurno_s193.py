@@ -257,7 +257,10 @@ def test_index_las_cifras_y_barras_del_periodo_son_nocturnas():
     assert det.count("DiurnoTablero.dataset(diaPropios)") == 2             # soles propios en VRP y en comparación
     assert det.count("agregarMarcaDiurna(td, r)") == 2                     # las dos clases de fila de la tabla
     cards = _fuente(src, "buildCards")
-    assert "latestDetection(d.records, includeFarDistance, innerKm, true)" in cards
+    # S225 (tarjeta simple): la detección diurna salió de la tarjeta (está en la página del volcán y en la revisión por
+    # fecha); la tarjeta lee sólo la nocturna.
+    assert "latestDetection(d.records, includeFarDistance, innerKm, true)" not in cards
+    assert "latestDetection(d.records, includeFarDistance, innerKm)" in cards
 
 
 # ── (g): diario ─────────────────────────────────────────────────────────────────────────────────────────────────────
