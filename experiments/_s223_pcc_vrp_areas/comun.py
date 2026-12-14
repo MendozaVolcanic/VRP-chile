@@ -127,7 +127,8 @@ def bandas(d):
     # a la longitud central (3,959 y 11,03 um), como pipeline/mirova_v750_codigo.py.
     L = d["B22_rad"].astype(float)
     sat = d["B22_dn"].astype(np.int64) == 65533
-    L[sat] = d["B21_rad"].astype(float)[sat]
+    usar21 = ~np.isfinite(L) & np.isfinite(d["B21_rad"].astype(float))   # como merge_mir_bands de la vía: B21 donde B22 no vale
+    L[usar21] = d["B21_rad"].astype(float)[usar21]
     return L, sat, planck_inv(L, LAMBDA_I4_UM), planck_inv(d["B31_rad"].astype(float), SENSORES["MODIS"]["lam_tir"])
 
 

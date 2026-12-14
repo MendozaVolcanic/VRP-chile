@@ -72,8 +72,9 @@ fig.suptitle("Cordón Caulle: VRP de cada noche en tres áreas con tres sensores
 fig.text(0.01, 0.935, f"{d0.day}-{MESES[d0.month - 1]} a {d1.day}-{MESES[d1.month - 1]} {d1.year}. Medida total (todo el "
          "exceso MIR sobre el entorno, sin umbral; máximo de la noche)", fontsize=13.5, color=INK2, ha="left", va="bottom")
 fig.text(0.01, 0.005, "VRP = coef × A_pix de nadir × Σ (L_MIR − L_fondo): VIIRS 375 I4 18,0 × 0,14 km²; VIIRS 750 M13 19,7 × "
-         "0,56 km²; MODIS banda 22 18,9 × 1 km².\nEn el cráter la suma incluye el entibiamiento parejo del campo de lava. "
-         "MODIS sin Terra desde el 01-12 y sin noches de Aqua del 04 al 06-12.", fontsize=10.5, color=INK2, ha="left", va="bottom")
-fig.subplots_adjust(left=0.06, right=0.99, top=0.82, bottom=0.135, hspace=0.12)
+         "0,56 km²; MODIS banda 22 18,9 × 1 km².\nLos sensores no se comparan en magnitud (píxel, cenit y hora distintos), "
+         "sino en si sobrepasan su propio piso. En el cráter la suma incluye\nel entibiamiento parejo del campo de lava. "
+         "MODIS: Terra hasta la noche del 30-11; Aqua con huecos en diciembre.", fontsize=10.5, color=INK2, ha="left", va="bottom")
+fig.subplots_adjust(left=0.06, right=0.99, top=0.82, bottom=0.16, hspace=0.12)
 fig.savefig(SALIDA, dpi=DPI, facecolor="white")
 print("figura escrita en", SALIDA)

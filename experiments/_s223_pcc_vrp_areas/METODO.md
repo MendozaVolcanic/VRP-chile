@@ -137,3 +137,9 @@ magnitud (el cráter suma también los píxeles bajo el umbral, así que puede s
    pasada, y El Azufral no se separa del cráter, cuyos bordes quedan a 0,02 km. Se miden igual, pero las figuras las
    muestran en gris, con la nota, y no se interpretan. Con V750, Las Sopas cae en 1 o 2 píxeles y El Azufral puede
    recibir calor del borde del cráter.
+8. **Después del segundo verificador (VIIRS 750 y MODIS).** En MODIS se usa la banda 21 donde la 22 no tiene valor
+   válido, como `merge_mir_bands` de la vía, y no sólo con DN 65533 (en los 152 recortes no cambia ningún valor). Las
+   figuras dan el anillo de cada sensor, marcan en gris también en el apilado las áreas que el sensor no resuelve,
+   cuentan los discos de control que no se tocan para cada sensor, y la de tres sensores advierte que los MW no se
+   comparan entre sensores. La prueba de la hora de la noche queda sin conclusión: la diferencia Terra contra Aqua
+   mezcla la hora con el sensor.

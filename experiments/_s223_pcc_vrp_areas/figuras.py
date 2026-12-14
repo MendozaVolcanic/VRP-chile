@@ -23,7 +23,7 @@ ETQ = {"V375": dict(nombre="VIIRS 375 m", banda="banda I4 (3,74 µm)", coef="18,
                     tag=""),
        "V750": dict(nombre="VIIRS 750 m", banda="banda M13 (4,05 µm)", coef="19,7", mir="M13", tir="M15", lam="4,05",
                     tag="_v750"),
-       "MODIS": dict(nombre="MODIS 1 km", banda="banda 22 (3,96 µm; la 21 donde la 22 satura)", coef="18,9", mir="B22",
+       "MODIS": dict(nombre="MODIS 1 km", banda="banda 22 (3,96 µm; 21 si satura)", coef="18,9", mir="B22",
                      tir="B31", lam="3,96", tag="_modis")}[C.SENSOR]
 # Áreas que el píxel del sensor no separa (METODO.md, cambio 7): barras en gris y nota en el panel.
 NO_RESUELVE = {"V375": {},
@@ -93,7 +93,7 @@ def serie(suf, archivo, titulo, sub, formula="Σ (L − L_fondo)"):
                      f"{c['max_ratio']:.1f})".replace(".", ",") if c else "la vía no alertó en el cráter con este sensor en el período"))
             ax.text(0.005, 0.76, nota, transform=ax.transAxes, va="top", ha="left", fontsize=12.5 * FS, color=INK,
                     bbox=dict(fc="white", ec="none", alpha=0.8, pad=1.2), zorder=7)
-        ax.text(0.005, 0.95, f"{nom}  (radio {str(R).replace('.', ',')} km, ~{npix[k]} píxeles)", transform=ax.transAxes,
+        ax.text(0.005, 0.95, f"{nom}  (radio {str(R).replace('.', ',')} km, ~{npix[k]} {'píxel' if npix[k] == 1 else 'píxeles'})", transform=ax.transAxes,
                 va="top", ha="left", fontsize=16 * FS, fontweight="bold", color=INK,
                 bbox=dict(fc="white", ec="none", alpha=0.8, pad=1.5), zorder=7)
         ax.text(0.995, 0.95, f"sobre el ruido: {res[k + suf]['noches_sobre_ruido']} de {res[k + suf]['noches_con_dato']} noches",
@@ -113,7 +113,7 @@ def serie(suf, archivo, titulo, sub, formula="Σ (L − L_fondo)"):
     axs[-1].set_xlabel("noche (fecha local)" if LAMINA else
                        {"V375": "noche (fecha local de la tarde; pasadas de NOAA-20 y NOAA-21 entre 01 y 04 h)",
                         "V750": "noche (fecha local de la tarde; pasadas de NOAA-20 y NOAA-21 entre 01 y 04 h)",
-                        "MODIS": "noche (fecha local de la tarde; Terra ~22 a 00 h hasta el 01-12, Aqua ~03 a 06 h; sin noches de Aqua del 04 al 06-12)"}[C.SENSOR])
+                        "MODIS": "noche (fecha local de la tarde; Terra ~22 a 00 h, hasta la noche del 30-11; Aqua ~03 a 06 h, con huecos en diciembre)"}[C.SENSOR])
     hand = [Patch(color="#8c8c8c", label="VRP del área (máx. de la noche)"),
             Patch(color=GRIS, alpha=0.55, label="controles del flanco (P5 a P95)"),
             Line2D([], [], color=INK2, ls="--", lw=1.6, label="piso de ruido" if LAMINA else "piso de ruido (P95 del período)"),
@@ -151,7 +151,7 @@ if LAMINA:
 serie("_corr", "fig4_anexo_serie_foco_caliente.png",
       f"Cordón Caulle, {ETQ['nombre']}: exceso a {ETQ['lam']} µm que no explica la banda de 11 µm",
       f"{PERIODO}. Quita la mayor parte del entibiamiento parejo del suelo; no es sólo el foco (ver informe)",
-      formula=f"Σ (L_{ETQ['mir']} − B_{ETQ['lam']}(T_{ETQ['tir']} + desfase del anillo) − fondo)")
+      formula=f"Σ (L_{ETQ['mir']} − B(T_{ETQ['tir']} + desfase) − fondo)")
 
 # ---------- figura 2: apilado del mes, área contra controles
 fig, axs = plt.subplots(2, 3, figsize=(13.333, 7.5), dpi=150)
@@ -169,7 +169,12 @@ for fila, (med, nmed) in enumerate((("vrp_mw", "Medida total"), ("vrp_corr_mw", 
         assert abs(a["media_area"] - np.mean(v[k])) < 1e-9 and a["n_controles"] == ctl.size
         ax.scatter(rng.uniform(-0.28, 0.28, ctl.size), ctl, s=26, color=GRIS, edgecolor="none", zorder=2)
         ax.axhline(np.percentile(ctl, 95), color=INK2, ls="--", lw=1.4, zorder=1)
-        ax.scatter([0], [a["media_area"]], s=260, color=COL[k], edgecolor="white", linewidth=2, zorder=4)
+        ax.scatter([0], [a["media_area"]], s=260, color="#8c8c8c" if k in NO_RESUELVE else COL[k], edgecolor="white",
+                   linewidth=2, zorder=4)
+        if k in NO_RESUELVE and fila == 0:
+            ax.text(0.5, 0.97, "no se resuelve con este sensor" if k == "sopas" or C.SENSOR == "MODIS" else "puede mezclarse con el cráter",
+                    transform=ax.transAxes, ha="center", va="top", fontsize=12, color="#b00020", fontweight="bold",
+                    bbox=dict(fc="white", ec="none", alpha=0.85, pad=1.2), zorder=5)
         ax.set_xlim(-0.6, 0.6)
         ax.set_xticks([])
         ax.spines[["top", "right", "bottom"]].set_visible(False)
@@ -187,12 +192,26 @@ hand = [Line2D([], [], marker="o", ls="", color=GRIS, ms=7, label="un control de
         Line2D([], [], marker="o", ls="", color="#8c8c8c", ms=14, mec="white", label="el área"),
         Line2D([], [], color=INK2, ls="--", label="P95 de los controles")]
 fig.legend(handles=hand, loc="upper center", ncol=3, frameon=False, bbox_to_anchor=(0.5, 0.915), fontsize=13)
-fig.suptitle(f"{ETQ['nombre']}, {'un mes' if len(noches) <= 35 else 'tres meses'} apilados ({res['pasadas']} pasadas): ¿se distingue cada área del ruido?", x=0.01, ha="left", y=0.99,
+fig.suptitle(f"{ETQ['nombre']}, {'un mes apilado' if len(noches) <= 35 else 'tres meses apilados'} ({res['pasadas']} pasadas): ¿se distingue cada área del ruido?", x=0.01, ha="left", y=0.99,
              fontsize=20, fontweight="bold", color=INK)
-fig.text(0.01, 0.005, "Los controles se solapan (malla de 1 km): del radio del cráter hay sólo unos 3 discos independientes; "
-         "de 0,5 km, unos 70. El porcentaje no es una probabilidad.", fontsize=11, color=INK2, ha="left", va="bottom")
-fig.text(0.01, 0.925, f"Promedio de todas las pasadas nocturnas, {PERIODO}; cada punto gris es la misma cuenta en un "
-         "disco del mismo radio en el flanco", fontsize=13.5, color=INK2, ha="left", va="bottom")
+polis_ctl = C.poligonos_agua(os.path.join(os.environ.get("VRP_BASE", OUT), "insumos", "PuyehueCordonCaulle.geojson"))
+
+
+def disjuntos(R):
+    """Cuántos discos de control no se tocan entre sí (selección voraz en el orden de la malla)."""
+    ok = []
+    for la, lo in C.controles(polis_ctl, R):
+        if all(C.dist(la, lo, a, b) >= 2 * R for a, b in ok):
+            ok.append((la, lo))
+    return len(ok)
+
+
+ind = {k: disjuntos(R) for k, _, _, _, R in C.AREAS}
+fig.text(0.01, 0.005, f"Los controles se solapan (malla de 1 km): discos que no se tocan, unos {ind['crater']} del radio del cráter, "
+         f"{ind['azufral']} de El Azufral y {ind['sopas']} de Las Sopas. El porcentaje no es una probabilidad.",
+         fontsize=11, color=INK2, ha="left", va="bottom")
+fig.text(0.01, 0.925, f"Promedio de las pasadas nocturnas, {PERIODO}; cada punto gris: la misma cuenta en un disco del "
+         "mismo radio en el flanco", fontsize=13, color=INK2, ha="left", va="bottom")
 fig.subplots_adjust(left=0.09, right=0.99, top=0.82, bottom=0.07, hspace=0.18, wspace=0.28)
 guardar(fig, "fig2_apilado_mes.png")
 plt.close(fig)
@@ -244,7 +263,7 @@ ax.set_xlabel("km al este de Las Sopas")
 ax.set_ylabel("km al norte")
 cb = fig.colorbar(sc, ax=ax, shrink=0.85, pad=0.01)
 cb.set_label(f"temperatura de brillo {ETQ['mir']} menos la mediana de la escena (K)")
-hand = [Line2D([], [], color=INK2, lw=1.2, ls=":", label="anillo del fondo\n(0,75 a 3 km del borde)"),
+hand = [Line2D([], [], color=INK2, lw=1.2, ls=":", label=f"anillo del fondo\n({str(C.ANILLO_INT_KM).replace('.', ',')} a {str(C.ANILLO_EXT_KM).replace('.', ',')} km del borde)"),
         Line2D([], [], color=INK2, lw=1.2, ls="--", label="otro calor conocido\n(fuera del fondo)"),
         Line2D([], [], marker="+", ls="", color=INK2, ms=8, label="centros de control de 0,5 km"),
         Patch(facecolor="#9fb3c8", edgecolor="#6b8299", label="agua (excluida)"),

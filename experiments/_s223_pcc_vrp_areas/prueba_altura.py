@@ -41,6 +41,7 @@ for med in ("vrp_corr_mw", "vrp_mw"):
         res = y[ok] - (a + b * x[ok])
         xa, ya = dz(la0, lo0, R), np.mean(v[k])
         ra = ya - (a + b * xa)
-        print(f"{med:12s} {nom:17s} Δz área {xa:+5.0f} m (controles {np.percentile(x[ok], 5):+.0f} a {np.percentile(x[ok], 95):+.0f}); "
+        print(f"{med:12s} {nom:17s} Δz área {xa:+5.0f} m (controles P5 a P95 {np.percentile(x[ok], 5):+.0f} a {np.percentile(x[ok], 95):+.0f}, "
+              f"mín a máx {x[ok].min():+.0f} a {x[ok].max():+.0f}); "
               f"r = {np.corrcoef(x[ok], y[ok])[0, 1]:+.2f}, pendiente {b * 100:+.3f} MW por 100 m; área {ya:+.3f}, predicho "
               f"{a + b * xa:+.3f}, residuo {ra:+.3f} = z {ra / res.std(ddof=2):+.2f} (sobre el {100 * (res < ra).mean():.0f} % de los residuos)")
