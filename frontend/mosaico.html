@@ -25,7 +25,7 @@
 <style>
 :root {
   --bg: #1a1a2e; --surface: #16213e; --card: #0f3460;
-  --border: #1a3a5c; --text: #e0e6f0; --muted: #7a8fa6;
+  --border: #1a3a5c; --text: #e0e6f0; --muted: #93a6ba;
   --green: #00d084; --yellow: #ffc107; --orange: #ff7043; --red: #f44336;
   --blue: #2196f3; --cyan: #00bcd4; --purple: #9c27b0;
   --modis: #ff8c00; --v375: #e91e63; --v750: #00bcd4;
@@ -583,13 +583,13 @@ function latestVRP(records, innerKm, diurnas = false) {
 // largo las 22 lecturas van en paralelo detrás de cuerpos de 16 a 18 MB, así que esperan las cabeceras hasta 300 s.
 const PLAZO_RESPUESTA_MS = 60000, PLAZO_HISTORIA_MS = 300000, FALLA_PLAZO = "sin respuesta en 60 s";
 async function fetchConPlazo(url, ms = PLAZO_RESPUESTA_MS) {   // R7C-105: plazo sólo hasta las cabeceras; la bajada del cuerpo sigue sin plazo
-  if (typeof AbortController === "undefined") return fetch(url);
+  if (typeof AbortController === "undefined") return fetch(url, { cache: "no-cache" });   // S223 (P9): revalida con el servidor (304 sin cuerpo si no cambió) en vez de ?_=Date.now()
   const c = new AbortController(), t = setTimeout(() => c.abort(), ms);   // no AbortSignal.timeout: no se puede soltar
-  try { return await fetch(url, { signal: c.signal }); } finally { clearTimeout(t); }
+  try { return await fetch(url, { signal: c.signal, cache: "no-cache" }); } finally { clearTimeout(t); }
 }
 async function leerJSON(url, ms = PLAZO_RESPUESTA_MS) {
   try {
-    const r = await fetchConPlazo(url + "?_=" + Date.now(), ms);   // R7C-105: plazo de 60 s hasta las cabeceras; r.json() sin plazo
+    const r = await fetchConPlazo(url, ms);   // R7C-105: plazo de 60 s hasta las cabeceras; r.json() sin plazo. S223 (P9): sin ?_=Date.now(), que obligaba a bajar todo en cada visita; fetchConPlazo pide cache "no-cache"
     if (!r.ok) return { datos: null, falla: "HTTP " + r.status };
     return { datos: await r.json(), falla: null };
   } catch (e) { return { datos: null, falla: e && e.name === "SyntaxError" ? "JSON ilegible"

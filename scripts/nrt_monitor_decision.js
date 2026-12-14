@@ -244,6 +244,30 @@ const VIGILADOS_CADENCIA = [
   // el barrido haya trabajado: no cuenta (`excluirTitulo`, el run-name del workflow lo marca «(en seco)»).
   { wf: 'barrido-nrt-standard.yml', maxHoras: 192, excluirTitulo: '(en seco)',
     que: 'el barrido semanal de records NRT a Standard (miercoles 21:17 UTC, cron de GitHub)' },
+  // S223 (auditoria de vigilantes). POR QUE: cada uno de estos avisa de algo, y si deja de correr su issue no se abre
+  // nunca y el silencio se lee como «todo bien». Ventanas medidas sobre las corridas reales del 2026-11-14 al
+  // 2026-12-14 (API de GitHub): con ellas la regla no habria alertado nunca en ese tramo (nulo, A110) y un corte
+  // simulado de las corridas alerta dentro de la ventana (control positivo).
+  // El sitio publicado: cuenta solo el despliegue VERDE. Una roja deja el sitio con los datos de la ultima vez y,
+  // ademas, la revision de vigilancia-pages.yml se omite (corre solo tras un despliegue exitoso): sin esto, un
+  // despliegue que falla cada hora no abre ningun issue. 4 h: desde que cron-job.org despacha el NRT cada hora
+  // (2026-12-09) el mayor hueco entre despliegues verdes fue de menos de 3 h; tolera tres ciclos perdidos.
+  { wf: 'pages-deploy.yml', maxHoras: 4, eventos: ['workflow_run', 'schedule', 'push', 'workflow_dispatch'],
+    conclusiones: ['success'], que: 'el despliegue del sitio publicado (tras cada NRT; el tablero queda con datos viejos)' },
+  // La revision del sitio servido (S223, #1344): corre tras cada despliegue verde (workflow_run y, para los del bot,
+  // despachada por pages-deploy.yml). 5 h: la ventana del despliegue mas una hora de revision y cola.
+  { wf: 'vigilancia-pages.yml', maxHoras: 5, eventos: ['workflow_run', 'workflow_dispatch'],
+    que: 'la revision del sitio publicado contra lo desplegado (archivos vacios o distintos)' },
+  // Cron de GitHub cada hora: en 30 dias llego 76 veces (unas 2,5 al dia), con huecos de hasta 26,7 h. 30 h.
+  { wf: 'reproc-watchdog.yml', maxHoras: 30, que: 'el vigilante de reprocesos (corridas fallidas o colgadas)' },
+  // Tras cada guardia (workflow_run) y su cron de respaldo diario: huecos de hasta 29,8 h. 32 h.
+  { wf: 'vigilancia-guardia-modis.yml', maxHoras: 32, eventos: ['workflow_run', 'schedule', 'workflow_dispatch'],
+    que: 'la vigilancia de la guardia K de MODIS (alerta protegida sin publicar)' },
+  { wf: 'vigilancia-guardia-viirs.yml', maxHoras: 32, eventos: ['workflow_run', 'schedule', 'workflow_dispatch'],
+    que: 'la vigilancia de la guardia K de VIIRS (alerta protegida sin publicar)' },
+  // Semanales por cron de GitHub: huecos de hasta 184,6 h (OSF) y 169,6 h (auditoria). 216 h y 192 h.
+  { wf: 'vigilar-osf-mirova.yml', maxHoras: 216, que: 'la vigilancia semanal del OSF de MIROVA (codigo nuevo publicado)' },
+  { wf: 'audit-weekly.yml', maxHoras: 192, que: 'la auditoria semanal de paridad con MIROVA' },
 ];
 // vigilancia-cadencia.yml no tiene cron: la dispara workflow_run al terminar cada corrida de nrt.yml (unas 24 al dia).
 // Si alguien renombra nrt.yml, el workflow_run deja de llegar sin aviso; por eso la vigila nrt-monitor.yml. 3 h: una
@@ -253,11 +277,15 @@ const VIGILADOS_DEL_MONITOR = [
     que: 'la vigilancia de cadencia (corre al terminar cada corrida del NRT)' },
 ];
 
-function decidirCadencia(runs, ahoraMs, maxHoras, eventos = EVENTOS_CADENCIA, horasPendiente = 2) {
+// S223 (auditoria de vigilantes): `conclusiones` opcional. Para el despliegue del sitio (pages-deploy.yml) una corrida
+// roja no prueba nada: el sitio sigue con lo de la ultima vez y la revision de vigilancia-pages.yml se omite. Ahi solo
+// cuenta la verde (`['success']`). Sin `conclusiones`, la regla de S220 (verde, roja o vencida) no cambia.
+function decidirCadencia(runs, ahoraMs, maxHoras, eventos = EVENTOS_CADENCIA, horasPendiente = 2, conclusiones = null) {
   const ev = eventos || EVENTOS_CADENCIA;
+  const valen = conclusiones ? new Set(conclusiones) : CONCLUSION_CORRIO;
   const deMain = (runs || []).filter((r) => r && r.created_at && r.head_branch === RAMA_DIARIA && ev.includes(r.event));
   const terminadas = deMain
-    .filter((r) => r.status === 'completed' && CONCLUSION_CORRIO.has(r.conclusion))
+    .filter((r) => r.status === 'completed' && valen.has(r.conclusion))
     .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
   const ultima = terminadas[0] || null;
   if (ultima && (ahoraMs - Date.parse(ultima.created_at)) / 3.6e6 <= maxHoras) {
@@ -271,14 +299,16 @@ function decidirCadencia(runs, ahoraMs, maxHoras, eventos = EVENTOS_CADENCIA, ho
   }
   return {
     accion: 'alerta',
-    motivo: `ninguna corrida terminada en main (${ev.join(' o ')}) en las ultimas ${maxHoras} h; ultima: ` +
+    motivo: `ninguna corrida terminada${conclusiones ? ` en ${conclusiones.join(' o ')}` : ''} en main (${ev.join(' o ')}) ` +
+      `en las ultimas ${maxHoras} h; ultima: ` +
       (ultima ? `${ultima.created_at} (${ultima.event}, ${ultima.conclusion})` : 'ninguna en lo que entrego la API'),
     ultima,
   };
 }
 
 function tituloCadencia(v) {
-  return `Cadencia: ${v.wf} sin corrida en ${v.maxHoras} h`;
+  const verde = Array.isArray(v.conclusiones) && v.conclusiones.length === 1 && v.conclusiones[0] === 'success';
+  return `Cadencia: ${v.wf} sin corrida${verde ? ' verde' : ''} en ${v.maxHoras} h`;
 }
 
 // Lee las corridas de cada vigilado, decide y abre, refresca (sin notificar) o cierra su issue, con el patron de los
@@ -296,7 +326,7 @@ async function vigilarCadencia(github, owner, repo, vigilados, ahoraMs, log = ()
       continue;
     }
     if (v.excluirTitulo) runs = runs.filter((r) => !String(r.display_title || '').includes(v.excluirTitulo));
-    const d = decidirCadencia(runs, ahoraMs, v.maxHoras, v.eventos);
+    const d = decidirCadencia(runs, ahoraMs, v.maxHoras, v.eventos, undefined, v.conclusiones);
     log(`${v.wf}: ${d.accion} (${d.motivo})`);
     if (d.accion === 'pendiente') continue;
     const titulo = tituloCadencia(v);

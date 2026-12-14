@@ -35,8 +35,10 @@ def test_series_trae_los_volcanes_y_sectores_del_config():
     assert set(s["volcanes"]) == set(CONF["volcanes"])
     for v, d in s["volcanes"].items():
         assert d["sectores"][0] == "crater" and d["sectores"][-2:] == ["flanco", "resto"], v
-        assert set(d["sectores"]) <= set(CONF["precedencia"]), v
-        assert ("geotermia" in d["sectores"]) == bool(CONF["volcanes"][v].get("geotermia")), v
+        # S223: la geotermia va separada, una fila «geotermia:<campo>» por campo del config, en su orden.
+        assert {k.split(":")[0] for k in d["sectores"]} <= set(CONF["precedencia"]), v
+        campos = [c["nombre"] for c in CONF["volcanes"][v].get("geotermia") or []]
+        assert [k for k in d["sectores"] if k.startswith("geotermia")] == ["geotermia:" + c for c in campos], v
         for noche, o in d["noches"].items():
             assert o["e"] in ("calor", "despejada", "nublada", "sin_nube", "sin_dato"), (v, noche)
             assert (o["e"] == "calor") == any(k in o for k in d["sectores"]), (v, noche)

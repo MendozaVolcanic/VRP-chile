@@ -18,7 +18,7 @@
     .periodo-franja[hidden] { display:none; }
     :root {
       --bg: #1a1a2e; --surface: #16213e; --card: #0f3460;
-      --border: #1a3a5c; --text: #e0e6f0; --muted: #7a8fa6;
+      --border: #1a3a5c; --text: #e0e6f0; --muted: #93a6ba;
       --green: #00d084; --yellow: #ffc107; --orange: #ff7043; --red: #f44336;
       --blue: #2196f3; --cyan: #00bcd4; --purple: #9c27b0;
       --modis: #ff8c00; --v375: #e91e63; --v750: #00bcd4; --vent: #7c4dff;
@@ -58,7 +58,7 @@
       padding: 4px 14px; border-radius: 4px; border: 1px solid var(--border);
       background: var(--card); color: var(--muted); font-size: 0.75rem; cursor: pointer;
     }
-    .scale-btn.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .scale-btn.active { background: #1976d2; border-color: #1976d2; color: #fff; }
     .sensor-legend { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-left: auto; }
     .legend-item { display: flex; align-items: center; gap: 5px; font-size: 0.72rem; color: var(--muted); cursor: pointer; }
     .legend-dot { width: 10px; height: 10px; border-radius: 2px; }
@@ -187,7 +187,7 @@
       padding: 4px 14px; border-radius: 5px; border: 1px solid var(--border);
       background: var(--card); color: var(--muted); font-size: 0.75rem; cursor: pointer;
     }
-    .chart-tab.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .chart-tab.active { background: #1976d2; border-color: #1976d2; color: #fff; }
 
     /* ── Recent events table ── */
     .events-table { width: 100%; border-collapse: collapse; font-size: 0.75rem; margin-top: 16px; }
@@ -347,7 +347,7 @@
     .gallery-list-row .when { color: var(--muted); font-variant-numeric: tabular-nums; }
     .gallery-list-row .sensor { color: var(--text); font-weight: 600; font-size: 0.68rem; }
     .gallery-list-row a {
-      color: var(--blue); text-decoration: none; font-size: 0.68rem;
+      color: #64b5f6; text-decoration: none; font-size: 0.68rem;
       padding: 3px 8px; border: 1px solid var(--border); border-radius: 4px;
       text-align: center; transition: all 0.15s;
     }
@@ -419,10 +419,10 @@
     <span id="updated-label"></span>
     <!-- F30 Bug 8 fix (S74): timestamp visible del último auto-refresh global. -->
     <span id="last-refresh-ts" style="font-size: 0.72rem; color: var(--muted); margin-left: 8px;" title="Último refresh automático global (15 min interval)"></span>
-    <a href="diario.html" id="link-diario" style="color:#7a8fa6;text-decoration:none;border:1px solid #1a3a5c;padding:4px 10px;border-radius:4px;font-size:0.85rem;">📊 Vista Diaria</a> <a href="mosaico.html" id="link-mosaico" style="color:#7a8fa6;text-decoration:none;border:1px solid #1a3a5c;padding:4px 10px;border-radius:4px;font-size:0.85rem;">▦ Mosaico</a>
-    <a href="experimental/" style="color:#7a8fa6;text-decoration:none;border:1px solid #1a3a5c;padding:4px 10px;border-radius:4px;font-size:0.85rem;">🧪 Laboratorio</a>
-    <a href="comparacion.html" style="color:#7a8fa6;text-decoration:none;border:1px solid #1a3a5c;padding:4px 10px;border-radius:4px;font-size:0.85rem;" title="Comparación con MIROVA: vía, guardia K y MIROVA, noche a noche y por volcán">⚖️ Comparación</a> <a href="swir.html" id="link-swir" style="color:#7a8fa6;text-decoration:none;border:1px dashed #1a3a5c;padding:4px 10px;border-radius:4px;font-size:0.85rem;" title="Página aparte: réplica de la capa SWIR de MIROVA (Massimetti et al. 2020) y una capa experimental (Layana et al. 2020)">Capa SWIR 20 a 30 m (día). No es el VRP de MIROVA</a><!-- S216 (SWIR-P): enlace a la página aparte; misma línea por G8 -->
-    <button id="btn-about" style="background:transparent;color:#7a8fa6;border:1px solid #1a3a5c;padding:4px 10px;border-radius:4px;font-size:0.85rem;cursor:pointer;">ℹ️ Acerca de</button>
+    <a href="diario.html" id="link-diario" style="color:#93a6ba;text-decoration:none;border:1px solid #1a3a5c;padding:4px 10px;border-radius:4px;font-size:0.85rem;">📊 Vista Diaria</a> <a href="mosaico.html" id="link-mosaico" style="color:#93a6ba;text-decoration:none;border:1px solid #1a3a5c;padding:4px 10px;border-radius:4px;font-size:0.85rem;">▦ Mosaico</a>
+    <a href="experimental/" style="color:#93a6ba;text-decoration:none;border:1px solid #1a3a5c;padding:4px 10px;border-radius:4px;font-size:0.85rem;">🧪 Laboratorio</a>
+    <a href="comparacion.html" style="color:#93a6ba;text-decoration:none;border:1px solid #1a3a5c;padding:4px 10px;border-radius:4px;font-size:0.85rem;" title="Comparación con MIROVA: vía, guardia K y MIROVA, noche a noche y por volcán">⚖️ Comparación</a> <a href="swir.html" id="link-swir" style="color:#93a6ba;text-decoration:none;border:1px dashed #1a3a5c;padding:4px 10px;border-radius:4px;font-size:0.85rem;" title="Página aparte: réplica de la capa SWIR de MIROVA (Massimetti et al. 2020) y una capa experimental (Layana et al. 2020)">Capa SWIR 20 a 30 m (día). No es el VRP de MIROVA</a><!-- S216 (SWIR-P): enlace a la página aparte; misma línea por G8 -->
+    <button id="btn-about" style="background:transparent;color:#93a6ba;border:1px solid #1a3a5c;padding:4px 10px;border-radius:4px;font-size:0.85rem;cursor:pointer;">ℹ️ Acerca de</button>
   </div>
 </header>
 
@@ -434,7 +434,7 @@
   <div style="max-width:780px;margin:0 auto;background:#0f1a2a;color:#e0e7f0;border:1px solid #1a3a5c;border-radius:8px;padding:28px 32px;font-size:0.92rem;line-height:1.55;">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
       <h2 style="margin:0;color:#ff5722;">Acerca de VRP Chile</h2>
-      <button id="btn-close-about" style="background:transparent;color:#7a8fa6;border:none;font-size:1.4rem;cursor:pointer;padding:0 6px;">✕</button>
+      <button id="btn-close-about" style="background:transparent;color:#93a6ba;border:none;font-size:1.4rem;cursor:pointer;padding:0 6px;">✕</button>
     </div>
 
     <p><b>VRP Chile</b> es un sistema independiente de monitoreo térmico satelital
@@ -642,7 +642,7 @@
       <li>Código VRP Chile (este proyecto): <a href="https://github.com/MendozaVolcanic/VRP-chile" style="color:#4fc3f7;" target="_blank">github.com/MendozaVolcanic/VRP-chile</a></li>
     </ul>
 
-    <p style="color:#7a8fa6;font-size:0.82rem;margin-top:18px;border-top:1px solid #1a3a5c;padding-top:12px;">
+    <p style="color:#93a6ba;font-size:0.82rem;margin-top:18px;border-top:1px solid #1a3a5c;padding-top:12px;">
       VRP Chile es un proyecto independiente desarrollado en SERNAGEOMIN por Nicolás Mendoza (geólogo).
       No está afiliado a MIROVA ni a la Università di Torino. Todo aporte metodológico corresponde a
       los autores arriba citados. Cualquier discrepancia con el sistema oficial MIROVA es responsabilidad
@@ -844,7 +844,7 @@
 </main>
 
 <!-- S14: Footer persistente con créditos a MIROVA. -->
-<footer style="margin-top:32px;padding:18px 24px;border-top:1px solid #1a3a5c;color:#7a8fa6;font-size:0.82rem;text-align:center;background:#0a1320;">
+<footer style="margin-top:32px;padding:18px 24px;border-top:1px solid #1a3a5c;color:#93a6ba;font-size:0.82rem;text-align:center;background:#0a1320;">
   Basado en la metodología del sistema
   <b style="color:#ffab91;">MIROVA</b>
   (<a href="https://www.mirovaweb.it" style="color:#4fc3f7;" target="_blank">mirovaweb.it</a>)
@@ -984,13 +984,13 @@ function setPersistedJSON(key, value) {
 // error: se basó en un bug del loader que daba 0 alertas VIIRS750; MIROVA SÍ
 // publica VIIRS750, detecta menos que VIIRS375. Key v3 revierte el default v2.)
 const sensorVisible = persistedJSON("vrp_sensors_v3", { MODIS: true, VIIRS375: true, VIIRS750: true, MIROVA: true });
-let currentVolcano = VOLCANOES[0];
+let currentVolcano = VOLCANOES[0]; let volcanPedidoEnUrl = false;   // S223 (P8): si la URL trajo ?volcano= de un volcán que existe (renderDetail reescribe la URL después)
 // S120 (cacería de bugs): mosaico.html linkea index.html?volcano=<name> pero el
 // param era letra muerta — honrarlo como selección inicial.
 {
   const qsVol = new URLSearchParams(location.search).get("volcano");
   const qsMatch = qsVol && VOLCANOES.find(v => v.name === qsVol);
-  if (qsMatch) currentVolcano = qsMatch;
+  if (qsMatch) { currentVolcano = qsMatch; volcanPedidoEnUrl = true; }
 }
 // S153: el período es una ventana móvil ({dias: N}, por defecto 30 desde S26 D) o una noche o rango en fechas UTC
 // ({desde, hasta}), leído de la URL (?dias= / ?desde=&hasta=) por frontend/periodo.js. Sin parámetros, lo de siempre.
@@ -4885,19 +4885,19 @@ function renderDetail() {
         },
         onHover: (evt, els) => { if (evt.native && evt.native.target) evt.native.target.style.cursor = els && els.length ? "pointer" : ""; },
         plugins: { ...sinLineasDeVia,
-          legend: { labels: { color:"#7a8fa6", font:{size:11}, boxWidth:12, padding:12 } },
+          legend: { labels: { color:"#93a6ba", font:{size:11}, boxWidth:12, padding:12 } },
           tooltip: {
             backgroundColor:"#0f3460", borderColor:"#1a3a5c", borderWidth:1,
-            titleColor:"#e0e6f0", bodyColor:"#7a8fa6",
+            titleColor:"#e0e6f0", bodyColor:"#93a6ba",
             callbacks: { label: ctx => [" " + ctx.dataset.label + ": " + (ctx.parsed.y != null ? ctx.parsed.y.toFixed(3) : "\u00b7") + " MW" + mirovaSufijoSinGeo(ctx)].concat(mirovaLineasDia(ctx)).concat(lineasProvisorio(ctx.raw && ctx.raw.prov)) }
           }
         },
         scales: {
           x: { type:"time", time:{ unit:"day", tooltipFormat:"yyyy-MM-dd" },
-            grid:{ color:"rgba(26,58,92,0.6)" }, ticks:{ color:"#7a8fa6", font:{size:10}, maxRotation:45 } },
+            grid:{ color:"rgba(26,58,92,0.6)" }, ticks:{ color:"#93a6ba", font:{size:10}, maxRotation:45 } },
           y: { type: logScale ? "logarithmic" : "linear", min: logScale ? undefined : 0,
-            grid:{ color:"rgba(26,58,92,0.6)" }, ticks:{ color:"#7a8fa6", font:{size:10} },
-            title:{ display:true, text:"VRP (MW)", color:"#7a8fa6", font:{size:10} } }
+            grid:{ color:"rgba(26,58,92,0.6)" }, ticks:{ color:"#93a6ba", font:{size:10} },
+            title:{ display:true, text:"VRP (MW)", color:"#93a6ba", font:{size:10} } }
         }
       }
     });
@@ -4947,7 +4947,7 @@ function renderDetail() {
             legend: { display: false },
             tooltip: {
               backgroundColor:"#0f3460", borderColor:"#1a3a5c", borderWidth:1,
-              titleColor:"#e0e6f0", bodyColor:"#7a8fa6",
+              titleColor:"#e0e6f0", bodyColor:"#93a6ba",
               callbacks: {
                 title: items => items[0] ? distData[items[0].dataIndex]?.x || "" : "",
                 label: item => {
@@ -4960,9 +4960,9 @@ function renderDetail() {
           },
           scales: {
             x: { type:"time", time:{ unit:"day", tooltipFormat:"yyyy-MM-dd" },
-              grid:{ color:"rgba(26,58,92,0.6)" }, ticks:{ color:"#7a8fa6", font:{size:10}, maxRotation:45 } },
-            y: { min: 0, grid:{ color:"rgba(26,58,92,0.6)" }, ticks:{ color:"#7a8fa6", font:{size:10} },
-              title:{ display:true, text:"Distancia (km)", color:"#7a8fa6", font:{size:10} } }
+              grid:{ color:"rgba(26,58,92,0.6)" }, ticks:{ color:"#93a6ba", font:{size:10}, maxRotation:45 } },
+            y: { min: 0, grid:{ color:"rgba(26,58,92,0.6)" }, ticks:{ color:"#93a6ba", font:{size:10} },
+              title:{ display:true, text:"Distancia (km)", color:"#93a6ba", font:{size:10} } }
           }
         }
       });
@@ -4981,18 +4981,18 @@ function renderDetail() {
         options: {
           responsive: true, maintainAspectRatio: false,
           plugins: { ...sinLineasDeVia,
-            legend: { labels: { color:"#7a8fa6", font:{size:11}, boxWidth:12 } },
+            legend: { labels: { color:"#93a6ba", font:{size:11}, boxWidth:12 } },
             tooltip: {
               backgroundColor:"#0f3460", borderColor:"#1a3a5c", borderWidth:1,
-              titleColor:"#e0e6f0", bodyColor:"#7a8fa6",
+              titleColor:"#e0e6f0", bodyColor:"#93a6ba",
               callbacks: { label: ctx => " VRE: " + (ctx.parsed.y != null ? ctx.parsed.y.toFixed(1) : "0") + " GJ" }
             }
           },
           scales: {
             x: { type:"time", time:{ unit:"day", tooltipFormat:"yyyy-MM-dd" },
-              grid:{ color:"rgba(26,58,92,0.6)" }, ticks:{ color:"#7a8fa6", font:{size:10}, maxRotation:45 } },
-            y: { min: 0, grid:{ color:"rgba(26,58,92,0.6)" }, ticks:{ color:"#7a8fa6", font:{size:10} },
-              title:{ display:true, text:"VRE (GJ)", color:"#7a8fa6", font:{size:10} } }
+              grid:{ color:"rgba(26,58,92,0.6)" }, ticks:{ color:"#93a6ba", font:{size:10}, maxRotation:45 } },
+            y: { min: 0, grid:{ color:"rgba(26,58,92,0.6)" }, ticks:{ color:"#93a6ba", font:{size:10} },
+              title:{ display:true, text:"VRE (GJ)", color:"#93a6ba", font:{size:10} } }
           }
         }
       });
@@ -5008,19 +5008,19 @@ function renderDetail() {
           responsive: true, maintainAspectRatio: false,
           interaction: { mode:"indexMasSol", intersect:false },  // S151: "index" + el sol bajo el cursor
           plugins: { ...sinLineasDeVia,
-            legend: { labels: { color:"#7a8fa6", font:{size:11}, boxWidth:12, padding:12 } },
+            legend: { labels: { color:"#93a6ba", font:{size:11}, boxWidth:12, padding:12 } },
             tooltip: {
               backgroundColor:"#0f3460", borderColor:"#1a3a5c", borderWidth:1,
-              titleColor:"#e0e6f0", bodyColor:"#7a8fa6",
+              titleColor:"#e0e6f0", bodyColor:"#93a6ba",
               callbacks: { label: ctx => [" " + ctx.dataset.label + ": " + (ctx.parsed.y != null ? ctx.parsed.y.toFixed(3) : "\u00b7") + " MW" + mirovaSufijoSinGeo(ctx)].concat(mirovaLineasDia(ctx)).concat(lineasProvisorio(ctx.raw && ctx.raw.prov)) }
             }
           },
           scales: {
             x: { type:"time", time:{ unit:"day", tooltipFormat:"yyyy-MM-dd" },
-              grid:{ color:"rgba(26,58,92,0.6)" }, ticks:{ color:"#7a8fa6", font:{size:10}, maxRotation:45 } },
+              grid:{ color:"rgba(26,58,92,0.6)" }, ticks:{ color:"#93a6ba", font:{size:10}, maxRotation:45 } },
             y: { type: logScale ? "logarithmic" : "linear", min: logScale ? undefined : 0,
-              grid:{ color:"rgba(26,58,92,0.6)" }, ticks:{ color:"#7a8fa6", font:{size:10} },
-              title:{ display:true, text:"VRP (MW)", color:"#7a8fa6", font:{size:10} } }
+              grid:{ color:"rgba(26,58,92,0.6)" }, ticks:{ color:"#93a6ba", font:{size:10} },
+              title:{ display:true, text:"VRP (MW)", color:"#93a6ba", font:{size:10} } }
           }
         }
       });
@@ -5673,7 +5673,7 @@ function armarEvolucion(host, v, d, innerKm, plugExtra) {
                         limiteMw: !dist && detailSensor !== "COMB" ? EVOL_LIMITE_DETECCION_MW[detailSensor] : null },
           // Leyenda en los dos paneles (el largo puede tener series que el corto no) y apagar una serie la apaga en ambos.
           // S184 tanda 2: el cuadrito de la leyenda va lleno aunque el primer punto sea hueco (oblicuo).
-          legend: { labels: { color: "#7a8fa6", font: { size: 10 }, boxWidth: 9, padding: 7, sort: (a, b) => a.datasetIndex - b.datasetIndex,
+          legend: { labels: { color: "#93a6ba", font: { size: 10 }, boxWidth: 9, padding: 7, sort: (a, b) => a.datasetIndex - b.datasetIndex,
                               generateLabels: chart => Chart.defaults.plugins.legend.labels.generateLabels(chart).map(it => {
                                 const dsx = chart.data.datasets[it.datasetIndex];
                                 if (dsx && !dsx.mirovaDia && typeof dsx.backgroundColor === "string" && !String(dsx.label).startsWith("MIROVA")) it.fillStyle = dsx.backgroundColor;
@@ -5713,12 +5713,12 @@ function armarEvolucion(host, v, d, innerKm, plugExtra) {
         scales: {
           x: { type: "time", min: ejeX.min, max: ejeX.max,
                time: { minUnit: "day", tooltipFormat: "yyyy-MM-dd HH:mm" },
-               grid: { color: "rgba(26,58,92,0.6)" }, ticks: { color: "#7a8fa6", font: { size: 10 }, maxRotation: 0, autoSkip: true, maxTicksLimit: 7 } },
+               grid: { color: "rgba(26,58,92,0.6)" }, ticks: { color: "#93a6ba", font: { size: 10 }, maxRotation: 0, autoSkip: true, maxTicksLimit: 7 } },
           y: { type: yScale.type, min: yScale.min, max: yScale.max,
                grid: { color: "rgba(26,58,92,0.45)" },
-               ticks: { color: "#7a8fa6", font: { size: 10 },
+               ticks: { color: "#93a6ba", font: { size: 10 },
                         callback: yScale.type === "logarithmic" ? (val => { const e = Math.log10(val); return Math.abs(e - Math.round(e)) < 1e-9 ? String(val) : null; }) : undefined },
-               title: { display: true, text: yScale.title, color: "#7a8fa6", font: { size: 10 } } },
+               title: { display: true, text: yScale.title, color: "#93a6ba", font: { size: 10 } } },
         },
       },
     });
@@ -6444,7 +6444,7 @@ async function iniciarTablero() {
   buildCards();
   buildOverviewMap();
   buildNRTTable();
-  renderDetail();
+  renderDetail(); if (volcanPedidoEnUrl) irAlDetalle();   // S223 (P8): un enlace con ?volcano= (mosaico, chat) lleva al detalle, como el clic en la tarjeta; en el celular quedaba 7 pantallas más abajo. Misma línea por G8
 
   // F30 Bug 8 fix (S74): auto-refresh cada 15 min (antes 5 min). NRT cron
   // corría cada 2 h (hoy cada hora): polling 5min generaba ~540 fetches/h al CDN GitHub Pages
