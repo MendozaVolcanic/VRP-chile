@@ -28,9 +28,14 @@ Qué dibuja, por volcán:
     entre los alertados, particion.repartir, y a un alertado débil le puede tocar más fondo que su radiancia) se dibuja
     en el piso del eje con un triángulo: hubo alerta, la VRP repartida no pasa de 0,01 MW.
 
+S223: cada campo geotermal del config es su propio sector (clave «geotermia:<nombre>», en el lugar de la antigua fila
+«geotermia» y en el orden de la lista, que es la precedencia entre campos), y la serie se rehace cada día en Actions
+(.github/workflows/sectores-laboratorio.yml, con --bajar-era5 --sin-png).
+
 Uso (desde la raíz del repo):
-    python experiments/_s221_series/series.py [--bajar-era5] [Volcan ...]
---bajar-era5 rehace el caché experiments/_s221_series/era5/<Volcan>.json (red); sin él se usa el caché.
+    python experiments/_s221_series/series.py [--bajar-era5] [--sin-png] [Volcan ...]
+--bajar-era5 rehace el caché experiments/_s221_series/era5/<Volcan>.json (red); sin él se usa el caché. Si la red
+falla, se sigue con el caché que haya. --sin-png no rehace las láminas.
 Salidas: experiments/_s221_series/png/<Volcan>.png, series_salida.txt y frontend/experimental/areas/series.json.
 """
 from __future__ import annotations
@@ -54,6 +59,9 @@ _spec.loader.exec_module(P)
 
 NUBE_PCT = 80
 DESDE = P.DESDE
+# S223: 60 s por pedido. POR QUÉ: una respuesta normal tarda 3 a 9 s (medido el 2026-12-14); con 180 s, una API
+# colgada en los 11 volcanes pasaba de los 20 min del job diario y ese día no se publicaba nada.
+ERA5_TIMEOUT_S = 60
 ERA5_URL = ("https://archive-api.open-meteo.com/v1/archive?latitude={lat}&longitude={lon}&start_date={ini}"
             "&end_date={fin}&hourly=cloud_cover&models=era5&timezone=GMT")
 NOMBRE = {"crater": "Cráter", "geotermia": "Geotermia", "agua": "Agua", "vegetacion": "Vegetación",
@@ -61,6 +69,15 @@ NOMBRE = {"crater": "Cráter", "geotermia": "Geotermia", "agua": "Agua", "vegeta
 # Paleta validada con dataviz/scripts/validate_palette.js (modo claro, pares adyacentes: todas las pruebas pasan).
 COLOR = {"crater": "#ec4647", "geotermia": "#f2a600", "agua": "#257de0", "vegetacion": "#008a17",
          "flanco": "#6a4ce2", "resto": "#ee7fac"}
+# S223: un sector por campo geotermal, en el lugar de la fila «geotermia» y en el orden de la lista del config (que es
+# también la precedencia entre campos que se tocan: particion.Areas.campo_de). Colores en ese orden, validados con el
+# mismo script sobre las secuencias de filas que dan hoy los 11 volcanes: todas las que tienen campos pasan (peor par
+# adyacente con un campo: normal ΔE 20,5, CVD 11,8; piso 15 y meta 8). Falla, desde S221 y sin campos de por medio, agua
+# junto a flanco en los volcanes con agua y sin bosque (Láscar, Isluga, Lastarria y Tupungatito: normal 12,4,
+# CVD 4,9). Con 4 campos, sin agua y con bosque (ningún volcán hoy) el café queda junto al verde (CVD 2,5). En la vista
+# cada fila lleva su nombre escrito, así que el color nunca es la única marca de un sector.
+COLOR_CAMPO = ("#f2a600", "#00b894", "#f47230", "#8c5e14")
+PREFIJO_CAMPO = "geotermia:"
 ESTADOS = [("calor", "con calor", "#191919"), ("despejada", "sin calor, cielo despejado o parcial", "#d4d4d4"),
            ("nublada", f"sin calor, probablemente nublada (ERA5 >= {NUBE_PCT} %)", "#7d8b99"),
            ("sin_nube", "sin calor, sin dato de nubosidad", "#ffffff"),
@@ -73,17 +90,29 @@ NOMBRE_VOLCAN = {"Lascar": "Láscar", "Isluga": "Isluga", "Lastarria": "Lastarri
 
 
 def era5(volcan, lat, lon, fin, bajar):
+    """(t0, nubosidad horaria %, celda) del caché experiments/_s221_series/era5/<Volcan>.json; con bajar, lo rehace.
+
+    S223, POR QUÉ tolera la falta: la serie se rehace cada día en Actions (sectores-laboratorio.yml) y ERA5 llega con
+    unos 5 días de atraso; si la API no responde, se usa el caché que haya (las noches que no cubre quedan «sin dato de
+    nubosidad», la franja ya lo dibuja) y, sin caché, ninguna noche tiene nubosidad. Nunca se aborta la serie por esto.
+    Las horas que ERA5 todavía no tiene vienen como null y se leen igual: sin dato."""
     f = AQUI / "era5" / f"{volcan}.json"
     if bajar or not f.exists():
-        d = json.loads(urllib.request.urlopen(ERA5_URL.format(lat=lat, lon=lon, ini="2025-02-14", fin=fin),
-                                              timeout=180).read())
-        f.parent.mkdir(exist_ok=True)
-        t = d["hourly"]["time"]
-        f.write_text(json.dumps({"fuente": "ERA5 (Hersbach et al. 2020, doi 10.1002/qj.3803) vía Open-Meteo, "
-                                           "models=era5, CC BY 4.0", "celda_lat": d["latitude"],
-                                 "celda_lon": d["longitude"], "t0": t[0], "paso_h": 1,
-                                 "cloud_cover_pct": d["hourly"]["cloud_cover"]}, separators=(",", ":")),
-                     encoding="utf-8")
+        try:
+            d = json.loads(urllib.request.urlopen(ERA5_URL.format(lat=lat, lon=lon, ini="2025-02-14", fin=fin),
+                                                  timeout=ERA5_TIMEOUT_S).read())
+            t = d["hourly"]["time"]
+            texto = json.dumps({"fuente": "ERA5 (Hersbach et al. 2020, doi 10.1002/qj.3803) vía Open-Meteo, "
+                                          "models=era5, CC BY 4.0", "celda_lat": d["latitude"],
+                                "celda_lon": d["longitude"], "t0": t[0], "paso_h": 1,
+                                "cloud_cover_pct": d["hourly"]["cloud_cover"]}, separators=(",", ":"))
+            f.parent.mkdir(exist_ok=True)
+            f.write_text(texto, encoding="utf-8", newline="\n")
+        except Exception as ex:   # red, HTTP, JSON o respuesta sin las claves: se sigue con lo que haya
+            print(f"AVISO {volcan}: ERA5 no se pudo bajar ({type(ex).__name__}: {ex}); "
+                  + ("se usa el caché" if f.exists() else "sin caché, ninguna noche con nubosidad"), flush=True)
+    if not f.exists():
+        return dt.datetime.strptime(DESDE, "%Y-%m-%d"), [], (None, None)
     e = json.loads(f.read_text(encoding="utf-8"))
     t0 = dt.datetime.strptime(e["t0"], "%Y-%m-%dT%H:%M")
     return t0, e["cloud_cover_pct"], (e["celda_lat"], e["celda_lon"])
@@ -106,8 +135,7 @@ def noches_de(volcan, conf, vy, bajar):
     t0, cc, celda = era5(volcan, areas.lat0, areas.lon0, fin, bajar)
     n = collections.defaultdict(lambda: {"pasadas": 0, "validas": 0, "nubladas": 0, "sin_nube_dato": 0,
                                          "con_calor": 0, "vrp": collections.defaultdict(lambda: -1e9),
-                                         "n": collections.Counter(),
-                                         "campos": collections.Counter()})
+                                         "n": collections.Counter()})
     cierre = collections.Counter()
     for r in recs:
         if P.noche_de(r["datetime_utc"]) < DESDE:      # la madrugada del 15 es la noche del 14: fuera de la serie
@@ -127,13 +155,9 @@ def noches_de(volcan, conf, vy, bajar):
         o["con_calor"] += 1
         p = P.repartir(r, areas)
         cierre["ok" if p["cierre_ok"] else "falla"] += 1
-        for a in P.AREAS:
-            if p["areas"][a]["n"]:
-                o["n"][a] += p["areas"][a]["n"]
-                o["vrp"][a] = max(o["vrp"][a], p["areas"][a]["vrp_mw"])
-        for q in p["pix"]:
-            if q["campo"]:
-                o["campos"][q["campo"]] += 1
+        for a, s in por_sector(p).items():
+            o["n"][a] += s["n"]
+            o["vrp"][a] = max(o["vrp"][a], s["vrp_mw"])
     # La última noche es la de la última pasada (noche local): una fecha de calendario posterior aún no tiene noche.
     return areas, n, cierre, celda, max(n)
 
@@ -150,15 +174,58 @@ def estado(o):
     return "despejada"
 
 
+def clave_campo(nombre):
+    """Clave del sector de un campo geotermal en series.json: «geotermia:<nombre del config>»."""
+    return PREFIJO_CAMPO + nombre
+
+
+def por_sector(p):
+    """{sector: {"n", "vrp_mw"}} de una pasada, desde la salida de particion.repartir, con la geotermia separada por
+    campo y sólo los sectores con algún alertado.
+
+    POR QUÉ desde los píxeles: repartir ya decide un solo campo por píxel (el primero de la lista que lo contiene) y
+    guarda su VRP (vrp_px_mw = coef x (L - L_bk / n)); el área «geotermia» es la suma de esos mismos términos, en el
+    mismo orden. Separarla por campo no cambia ningún píxel de sector ni la suma de la pasada (el VRP publicado, D32)."""
+    out = {}
+    for a in P.AREAS:
+        if a == "geotermia":
+            for q in p["pix"]:
+                if q["area"] == "geotermia":
+                    s = out.setdefault(clave_campo(q["campo"]), {"n": 0, "vrp_mw": 0.0})
+                    s["n"] += 1
+                    s["vrp_mw"] += q["vrp_px_mw"]
+        elif p["areas"][a]["n"]:
+            out[a] = {"n": p["areas"][a]["n"], "vrp_mw": p["areas"][a]["vrp_mw"]}
+    return out
+
+
+def nombre_sector(areas, s):
+    return s[len(PREFIJO_CAMPO):] if s.startswith(PREFIJO_CAMPO) else NOMBRE[s]
+
+
+def color_sector(areas, s):
+    if not s.startswith(PREFIJO_CAMPO):
+        return COLOR[s]
+    nombres = [f["nombre"] for f in areas.campos]
+    if len(nombres) > len(COLOR_CAMPO):
+        raise ValueError(f"{areas.volcan}: {len(nombres)} campos geotermales y {len(COLOR_CAMPO)} colores validados")
+    return COLOR_CAMPO[nombres.index(s[len(PREFIJO_CAMPO):])]
+
+
 def sectores(areas):
-    out = ["crater"]
-    if areas.campos:
-        out.append("geotermia")
+    out = ["crater"] + [clave_campo(f["nombre"]) for f in areas.campos]
     if areas.lagos:
         out.append("agua")
     if areas.bosques:
         out.append("vegetacion")
     return out + ["flanco", "resto"]
+
+
+def contar_estados(noches, fin):
+    """Cuántas noches de cada estado hay entre DESDE y fin (las noches sin record cuentan como sin dato)."""
+    d0 = dt.date.fromisoformat(DESDE)
+    n = (dt.date.fromisoformat(fin) - d0).days + 1
+    return collections.Counter(estado(noches.get((d0 + dt.timedelta(days=i)).isoformat())) for i in range(n))
 
 
 def dibujar(volcan, areas, noches, fin, ruta):
@@ -182,10 +249,9 @@ def dibujar(volcan, areas, noches, fin, ruta):
                           bottom=0.125)
     ax0 = fig.add_subplot(gs[0])
     colores = {k: c for k, _, c in ESTADOS}
-    cuenta = collections.Counter()
+    cuenta = contar_estados(noches, fin)
     for dia in dias:
         e = estado(noches.get(dia.isoformat()))
-        cuenta[e] += 1
         if e in TRAMA:
             ax0.axvspan(dia, dia + dt.timedelta(days=1), facecolor=colores[e], edgecolor="#9c9c9c", hatch=TRAMA[e],
                         lw=0)
@@ -201,9 +267,10 @@ def dibujar(volcan, areas, noches, fin, ruta):
         ax = fig.add_subplot(gs[i + 1], sharex=ax0)
         xs = [dt.date.fromisoformat(k) + dt.timedelta(hours=12) for k, o in noches.items() if o["n"][a]]
         ys = [max(o["vrp"][a], ymin) for o in noches.values() if o["n"][a]]
-        ax.vlines(xs, ymin, ys, color=COLOR[a], lw=1.1)
+        col = color_sector(areas, a)
+        ax.vlines(xs, ymin, ys, color=col, lw=1.1)
         piso = [x for x, o in zip(xs, [o for o in noches.values() if o["n"][a]]) if o["vrp"][a] <= ymin]
-        ax.plot(piso, [ymin] * len(piso), ls="none", marker="^", ms=4, color=COLOR[a], clip_on=False)
+        ax.plot(piso, [ymin] * len(piso), ls="none", marker="^", ms=4, color=col, clip_on=False)
         ax.set_yscale("log")
         ax.set_ylim(ymin, ymax)
         ax.yaxis.set_major_locator(matplotlib.ticker.LogLocator(base=10, numticks=6))
@@ -214,9 +281,9 @@ def dibujar(volcan, areas, noches, fin, ruta):
         ax.set_axisbelow(True)
         for s in ("top", "right"):
             ax.spines[s].set_visible(False)
-        etq = NOMBRE[a]
-        if a == "geotermia":
-            etq += "\n" + ", ".join(f["nombre"] for f in areas.campos)
+        etq = nombre_sector(areas, a)
+        if a.startswith(PREFIJO_CAMPO):     # S223: una fila por campo; el nombre largo se corta en el paréntesis
+            etq = etq.split(" (")[0] + "\n(geotermia)"
         ax.set_ylabel(etq, rotation=0, ha="right", va="center", fontsize=11, color="#191919")
         nn = len(xs)
         ax.text(1.008, 0.5, f"{nn} noches" if nn != 1 else "1 noche", transform=ax.transAxes, va="center",
@@ -252,6 +319,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("volcanes", nargs="*")
     ap.add_argument("--bajar-era5", action="store_true")
+    ap.add_argument("--sin-png", action="store_true",
+                    help="no rehace las láminas PNG (la corrida diaria de Actions sólo publica series.json)")
     args = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
     conf = yaml.safe_load((RAIZ / "config" / "areas_laboratorio.yaml").read_text(encoding="utf-8"))
@@ -262,27 +331,25 @@ def main():
     web = {"desde": DESDE, "nube_pct": NUBE_PCT, "sectores": NOMBRE, "colores": COLOR, "volcanes": {}}
     for v in vols:
         areas, noches, cierre, celda, fin = noches_de(v, conf, vy, args.bajar_era5)
-        cuenta = dibujar(v, areas, noches, fin, AQUI / "png" / f"{v}.png")
+        cuenta = (contar_estados(noches, fin) if args.sin_png
+                  else dibujar(v, areas, noches, fin, AQUI / "png" / f"{v}.png"))
         secs = sectores(areas)
         lin = (f"{v}: hasta {fin}; celda ERA5 {celda}; cierre {dict(cierre)}; noches "
                + ", ".join(f"{k} {cuenta[k]}" for k, _, _ in ESTADOS) + "; noches con calor por sector: "
                + ", ".join(f"{a} {sum(1 for o in noches.values() if o['n'][a])} (VRP <= 0 en "
                             f"{sum(1 for o in noches.values() if o['n'][a] and o['vrp'][a] <= 0)})" for a in secs))
-        campos = collections.Counter()
-        for o in noches.values():
-            for c in o["campos"]:
-                campos[c] += 1
-        if campos:
-            lin += "; noches con calor por campo: " + ", ".join(f"{c} {k}" for c, k in campos.most_common())
         print(lin)
         salida.append(lin)
         web["volcanes"][v] = {"nombre": NOMBRE_VOLCAN.get(v, v), "hasta": fin, "sectores": secs,
                               "campos": [f["nombre"] for f in areas.campos],
+                              # S223: nombre y color de cada fila, campos geotermales incluidos (uno por campo).
+                              "nombres": {a: nombre_sector(areas, a) for a in secs},
+                              "colores": {a: color_sector(areas, a) for a in secs},
                               "noches": {k: {"e": estado(o), **{a: round(o["vrp"][a], 4) for a in secs
                                                                  if o["n"][a]}}
                                          for k, o in sorted(noches.items())}}
     if not args.volcanes:
-        (AQUI / "series_salida.txt").write_text("\n".join(salida) + "\n", encoding="utf-8")
+        (AQUI / "series_salida.txt").write_text("\n".join(salida) + "\n", encoding="utf-8", newline="\n")
         dest = RAIZ / "frontend" / "experimental" / "areas"
         dest.mkdir(parents=True, exist_ok=True)
         (dest / "series.json").write_text(json.dumps(web, ensure_ascii=False, separators=(",", ":")) + "\n",
