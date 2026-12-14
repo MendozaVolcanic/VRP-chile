@@ -57,11 +57,13 @@ PDFs en `documentacion/` (el Vault tiene notas, no PDFs: A35); source of truth
   `WOOSTER_COEFF=18.9`, VIIRS 750 M13 `19.7`, VIIRS 375 I4 `18.0`; A_pix nadir fijo en los 3. NO usar Di Bella
   2024 k=2,48×10⁷ para VIIRS 375.
 - **VRP TIR (I05)**: no se publica: la vía publica sólo la VRP MIR (0 de 77.802 registros de los 11 Tier A traen
-  `vrp_tir_mw`; main 7e0c49702, 2026-12-14). El camino VIIRS del detector anterior (`pipeline/process_viirs.py`, hoy
-  la guardia K) la calcula con Stefan-Boltzmann de píxel puro (Ec. 5 de Aveni 2024). La formulación vigente del grupo
-  es la Ec. 9 de Aveni et al. 2025 (GRL, p. 4; k_TIR 60,17 µm·sr en I5, Fig. 2, p. 5), cuyo resumen dice que el
-  supuesto de píxel puro subestima hasta ~90 % las fuentes de ≲600 K: toda VRP TIR nueva usa la Ec. 9
-  (`pipeline/vrptir.py`, `enable_vrptir_aveni`). D3 abierta (`docs/DRIFTS_S17.md`, marca S224).
+  `vrp_tir_mw`; main 7e0c49702, 2026-12-14). El código con Stefan-Boltzmann de píxel puro (Ec. 5 de Aveni 2024) está
+  en el camino VIIRS del detector anterior (`pipeline/process_viirs.py`), apagado por `enable_vrp_tir_output: false`
+  (`mirova_equivalent.yaml`, heredado por la guardia K). La formulación vigente del grupo es la Ec. 9 de Aveni et al.
+  2025 (GRL, p. 4; k_TIR 60,17 µm·sr en I5, Fig. 2, p. 5), cuyo resumen dice que el supuesto de píxel puro subestima
+  hasta ~90 % las fuentes de ≲600 K: toda VRP TIR nueva usa la Ec. 9 (`pipeline/vrptir.py`; diagnóstico opcional en
+  `process_viirs.py` con `enable_vrptir_aveni`, encendido sólo en `experimental_lowT`). D3 abierta
+  (`docs/DRIFTS_S17.md`, marca S224).
 - **Detector de producción (la vía)**: port del código operacional de MIROVA VIIRS 750 (OSF zm62w, D34,
   `docs/S158_CODIGO_MIROVA_VS_VRP_CHILE.md`), validado contra Octave y MATLAB y vigilado por
   `tests/test_mirova_v750_codigo_s162.py`: grilla fija (`pipeline/grillas_mirova.yaml`), K1 -0,7, dNTI mínimo 0,02

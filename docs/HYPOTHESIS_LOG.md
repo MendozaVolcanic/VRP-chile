@@ -776,8 +776,9 @@ Otros 6: stat "Detecciones" ≠ tabla events count, fallback legacy sin distance
 
 ## H14 — VRP TIR: Stefan-Boltzmann vs Aveni Eq.9 (drift D3)
 
-> ⚠️ **S224 (2026-12-14, A113): la «RESUELTA ALT B» de abajo vale sólo para la guardia K.** La VRP TIR no se publica
-> (la vía publica sólo la MIR) y la formulación vigente del grupo es la Ec. 9 de Aveni et al. 2025 (GRL p. 4), que
+> ⚠️ **S224 (2026-12-14, A113): la «RESUELTA ALT B» de abajo describe código que hoy no corre.** La VRP TIR no se
+> publica (la vía publica sólo la MIR; la Ec. 5 está apagada por `enable_vrp_tir_output: false`, también en la guardia) y la
+> formulación vigente del grupo es la Ec. 9 de Aveni et al. 2025 (GRL p. 4), que
 > el laboratorio S223 ya usó; toda VRP TIR nueva usa la Ec. 9. Detalle en la marca S224 de D3,
 > `docs/DRIFTS_S17.md`. El texto que sigue se conserva tal cual.
 
