@@ -93,6 +93,11 @@ jobs:
           # de la vía leen todo nombre de perfil en un workflow programado como perfil vivo). Una carpeta data/_sNNN_* nueva ya no se
           # publica sola. Imprime el tamaño del sitio antes y después (volver a medir en 3 meses).
           python scripts/podar_sitio_pages.py _site
+          # S223: sufijo ?v=<huella del contenido> en los <script> y <link> locales de las páginas del sitio. Pages
+          # sirve todo con max-age=600 y el navegador podía juntar un index.html nuevo con un .js viejo durante diez
+          # minutos tras un despliegue. Sólo cambia _site, nunca frontend/ (citas G8). Prueba:
+          # tests/test_versionar_recursos_s223.py.
+          python scripts/versionar_recursos.py _site
           # S120: generar los JSON "recientes" livianos (100 días) que el dashboard
           # carga por defecto. El backfill histórico llevó los completos a 13-17 MB
           # c/u (~171 MB los 11 Tier A) → en red real el navegador timeoutea y el
@@ -132,3 +137,27 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  # S223 (auditoria de vigilantes). POR QUE: la revision del sitio servido (vigilancia-pages.yml) corre por
+  # workflow_run al terminar este workflow, pero un despliegue disparado con el token del workflow no genera ese
+  # evento. Cada hora el que queda en el sitio es justamente ese: sync-mirova-csv.yml lo despacha con el token del
+  # workflow minuto y medio despues del de workflow_run, y el grupo `pages` cancela al primero. Medido el 2026-12-14:
+  # de 4 despliegues verdes del bot (23:25 a 02:16 UTC) ninguno tuvo revision. Este job le pide la revision con su
+  # numero de corrida (workflow_dispatch si crea corridas con el token del workflow). Solo para los del bot: los
+  # demas ya la reciben por workflow_run. No pinta rojo el despliegue si falla; su ausencia la ve
+  # vigilancia-cadencia.yml (vigilancia-pages.yml sin corrida en 5 h). Prueba:
+  # tests/test_vigilancia_cadencia_vigilantes_s223.py.
+  revision:
+    needs: deploy
+    if: ${{ github.triggering_actor == 'github-actions[bot]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    continue-on-error: true
+    permissions:
+      actions: write
+    steps:
+      - name: Pedir la revision del sitio servido
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run vigilancia-pages.yml --ref main -f corrida=${{ github.run_id }}
