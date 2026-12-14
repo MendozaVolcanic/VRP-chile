@@ -49,6 +49,9 @@ const Miniaturas = (() => {
   // repo es "/", porque la página cuelga de /frontend/ y los datos de /data/.
   const raiz = () => (typeof BASE_PATH === "string" ? BASE_PATH : "");
   let familiaElegida = null;
+  // S226 (verificador de #1358): el sondeo de index.html vuelve a montar el panel cada 5 minutos; las casillas marcadas
+  // se guardan aquí por volcán y sensor, con la clave de la pasada, y sobreviven mientras la pasada siga en el índice.
+  const marcadasGuardadas = {};
 
   // R4FEF-109 (Codex ronda 4, S199): un índice que no se pudo leer (red, JSON cortado, error del servidor) no se guarda
   // en caché y el panel lo dice; antes quedaba null toda la sesión y el panel desaparecía sin aviso. Un 404 sigue siendo
@@ -229,39 +232,55 @@ const Miniaturas = (() => {
     return KmzPixeles.nombreArchivo(label, entrada.sensor, entrada.datetime_utc, "png");
   }
 
-  // Lo que va al KMZ por cada entrada marcada: {record, pixeles, vrpMw, via, ladoKm, escena?, nota}. pngDe(entrada) da
-  // los bytes del PNG de la tarjeta (o null si no hay imagen o no cargó). POR QUÉ la nota: una carpeta sin escena o
-  // sin polígonos tiene que decir por qué, para que el turno no la lea como «no había nada».
+  // Lo que va al KMZ por las entradas marcadas: {pasadas: [{record, pixeles, vrpMw, via, ladoKm, escena?, nota}],
+  // excluidas: [{entrada, motivo}]}. pngDe(entrada) da los bytes del PNG de la tarjeta (o null si no hay imagen o no
+  // cargó). POR QUÉ la nota: una carpeta sin escena o sin polígonos tiene que decir por qué, para que el turno no la lea
+  // como «no había nada». S226 (verificador de #1358): una sola frase por caso (escena sí o no, record sí o no, píxeles
+  // sí o no) que dice sólo lo que la carpeta trae; una pasada sin escena ni polígonos no aporta nada al KMZ y queda
+  // fuera, con su motivo, que el documento y el panel informan.
   function pasadasKmz(entradas, fam, volcan, opts, pngDe) {
     const E = typeof EsquinasGrillas !== "undefined" ? EsquinasGrillas : null;
     const esq = E && E[volcan] && E[volcan][fam];
     const { label } = rotuloVolcan(volcan, opts);
-    return entradas.map(e => {
+    const pasadas = [], excluidas = [];
+    const PANEL = "como en el panel «Últimas 10 pasadas»";
+    const SIN_REC = "no se encontró esta pasada en los datos del volcán del tablero, así que la carpeta no lleva " +
+                    "polígonos ni VRP";
+    for (const e of entradas) {
       const rec = typeof opts.recordDe === "function" ? opts.recordDe(e) : null;
-      const notas = [];
       let p;
       if (rec && typeof opts.kmzDe === "function") p = Object.assign({}, opts.kmzDe(rec));
       else {
         p = { record: { datetime_utc: e.datetime_utc, sensor: e.sensor, granule: e.granule,
                         product_version: e.product_version, anomaly_pixels: [] },
               pixeles: [], vrpMw: null, via: e.via_codigo_mirova === true, ladoKm: PASO_KM[fam] || 1 };
-        notas.push("No se encontró esta pasada en los datos del volcán del tablero: la carpeta no lleva polígonos ni " +
-                   "VRP; los alertados se ven en rojo en la escena.");
       }
+      const nPix = (Array.isArray(p.pixeles) ? p.pixeles : ((p.record && p.record.anomaly_pixels) || []))
+        .filter(x => x && Number.isFinite(x.lat) && Number.isFinite(x.lon)).length;
       const png = e.archivo ? pngDe(e) : null;
+      // Por qué no hay escena, cuando no la hay.
+      const sinEscena = !e.archivo ? (SIN_IMAGEN[e.sin_imagen] || "Sin imagen")
+        : !esq ? "Sin las esquinas de la grilla de MIROVA de este volcán, la escena no se pudo ubicar"
+        : "La imagen de la pasada no cargó en el navegador";
+      const pix = nPix === 1 ? "su 1 píxel alertado" : "sus " + nPix + " píxeles alertados";
       if (png && esq) {
         p.escena = { archivo: "escenas/" + nombrePng(label, e), png, quad: esq.quad };
-        notas.unshift("Escena NTI de la pasada bajo sus píxeles alertados, como en el panel «Últimas 10 pasadas».");
-      } else if (!e.archivo) {
-        notas.unshift((SIN_IMAGEN[e.sin_imagen] || "Sin imagen") + ": la carpeta lleva sólo los píxeles alertados.");
-      } else if (!esq) {
-        notas.unshift("Sin las esquinas de la grilla de MIROVA de este volcán: la escena no se pudo ubicar.");
+        p.nota = !rec ? "Escena NTI de la pasada, " + PANEL + "; " + SIN_REC + " (los alertados, si los hubo, se ven en " +
+                        "rojo en la escena)."
+          : nPix > 0 ? "Escena NTI de la pasada, " + PANEL + ", y encima " + pix + "."
+          : "Escena NTI de la pasada, " + PANEL + "; la pasada no tiene píxeles medidos en los datos del tablero " +
+            "(sin píxeles alertados).";
+      } else if (rec && nPix > 0) {
+        p.nota = sinEscena + ": la carpeta lleva sólo " + pix + ", sin la escena.";
       } else {
-        notas.unshift("La imagen de la pasada no cargó en el navegador: la carpeta lleva sólo los píxeles alertados.");
+        excluidas.push({ entrada: e, motivo: sinEscena + (rec ? " y la pasada no tiene píxeles alertados" : "; " +
+                         "además, la pasada no se encontró en los datos del volcán del tablero") +
+                         ": quedó fuera del KMZ porque no aportaba ni escena ni polígonos." });
+        continue;
       }
-      p.nota = notas.join(" ");
-      return p;
-    });
+      pasadas.push(p);
+    }
+    return { pasadas, excluidas };
   }
 
   // PNG de la tarjeta tal como se ve (gris, tramado, rojos), agrandado por un factor entero sin suavizar, para que
@@ -449,7 +468,11 @@ const Miniaturas = (() => {
         // S226: casillas y botones de descarga (ver pasadasKmz). Se arman sólo si cargó frontend/kmz_pixeles.js.
         let ctl = null;
         if (descargaDisponible()) {
-          ctl = { marcadas: new Set(), casillas: [], lienzos: new Map(), label: () => rotuloVolcan(volcan, opts).label,
+          const llaveMarcas = volcan + "|" + fam;
+          const vigentes = new Set(lista.map(clave));
+          const marcadas = new Set([...(marcadasGuardadas[llaveMarcas] || [])].filter(k => vigentes.has(k)));
+          marcadasGuardadas[llaveMarcas] = marcadas;
+          ctl = { marcadas, casillas: [], lienzos: new Map(), label: () => rotuloVolcan(volcan, opts).label,
                   alCambiar: () => {} };
           const barra = nodo("div", "mini-descarga");
           const labT = nodo("label", "mini-todas-lab");
@@ -465,7 +488,10 @@ const Miniaturas = (() => {
             "puesta en el terreno y encima sus píxeles alertados (los del mapa del volcán). Las pasadas sin imagen van sólo " +
             "con sus píxeles, y el KMZ lo dice.";
           bk.disabled = true;
+          let armando = false;   // S226: mientras se arma, el botón queda deshabilitado (sin doble descarga)
+          const aviso = nodo("small", "mini-nota mini-excluidas");
           ctl.alCambiar = () => {
+            if (armando) return;
             const n = ctl.marcadas.size;
             bk.textContent = "⭳ KMZ de las marcadas (" + n + ")";
             bk.disabled = n === 0;
@@ -479,20 +505,41 @@ const Miniaturas = (() => {
             ctl.alCambiar();
           });
           bk.addEventListener("click", async () => {
+            if (armando) return;
             const marcadas = lista.filter(e => ctl.marcadas.has(clave(e)));
             if (!marcadas.length) return;
-            const pngs = new Map();
-            for (const e of marcadas) {
-              const cv = ctl.lienzos.get(clave(e));
-              if (cv) { try { pngs.set(clave(e), await pngDeCanvas(cv)); } catch (err) { console.error("VRP Chile: PNG de la miniatura", err); } }
+            armando = true;
+            bk.disabled = true;
+            bk.textContent = "armando…";
+            try {
+              const pngs = new Map();
+              for (const e of marcadas) {
+                const cv = ctl.lienzos.get(clave(e));
+                if (cv) { try { pngs.set(clave(e), await pngDeCanvas(cv)); } catch (err) { console.error("VRP Chile: PNG de la miniatura", err); } }
+              }
+              const { v } = rotuloVolcan(volcan, opts);
+              const { pasadas, excluidas } = pasadasKmz(marcadas, fam, volcan, opts, e => pngs.get(clave(e)) || null);
+              const fuera = excluidas.map(x => x.entrada.datetime_utc + " UTC (" + nombreSensor(x.entrada.sensor) + "): " + x.motivo);
+              aviso.textContent = excluidas.length
+                ? (excluidas.length === 1 ? "1 pasada marcada quedó" : excluidas.length + " pasadas marcadas quedaron") +
+                  " fuera del KMZ, sin escena ni píxeles que mostrar" + (pasadas.length ? "." : "; no se bajó nada.")
+                : "";
+              aviso.title = fuera.join("\n");
+              if (pasadas.length) {
+                const op = { volcan: v, generado: new Date().toISOString().slice(0, 16).replace("T", " ") + " UTC",
+                             nota: fuera.length ? "Pasadas marcadas que quedaron fuera: " + fuera.join(" ") : "" };
+                KmzPixeles.bajar(KmzPixeles.kmz(pasadas, op),
+                  KmzPixeles.nombreArchivo(ctl.label(), "ultimas_pasadas_" + fam, marcadas[0].datetime_utc));
+              }
+            } catch (err) {
+              console.error("VRP Chile: no se pudo armar el KMZ de las miniaturas", err);
+            } finally {
+              armando = false;
+              ctl.alCambiar();
             }
-            const { v } = rotuloVolcan(volcan, opts);
-            const pas = pasadasKmz(marcadas, fam, volcan, opts, e => pngs.get(clave(e)) || null);
-            const op = { volcan: v, generado: new Date().toISOString().slice(0, 16).replace("T", " ") + " UTC" };
-            KmzPixeles.bajar(KmzPixeles.kmz(pas, op),
-              KmzPixeles.nombreArchivo(ctl.label(), "ultimas_pasadas_" + fam, marcadas[0].datetime_utc));
           });
           barra.appendChild(bk);
+          barra.appendChild(aviso);
           barra.appendChild(nodo("small", "mini-nota",
             "Descargas: sólo las 10 últimas pasadas de cada sensor (las que guarda el tablero). «⭳ PNG» baja la imagen " +
             "tal como se ve; el KMZ pone en Google Earth la escena de cada pasada marcada bajo sus píxeles alertados."));
@@ -500,6 +547,7 @@ const Miniaturas = (() => {
         }
         const grilla = nodo("div", "mini-grilla");
         lista.forEach((e, i) => grilla.appendChild(tarjeta(base, e, lista[i + 1], opts, ctl)));
+        if (ctl) ctl.alCambiar();   // texto y estado del botón con las casillas que vienen del montaje anterior
         panel.appendChild(grilla);
         panel.appendChild(nodo("div", "mini-aviso",
           "Una anomalía puede deberse a incendios u otras fuentes no volcánicas. Una nube puede ocultarla o atenuarla. " +

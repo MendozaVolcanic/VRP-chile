@@ -229,7 +229,7 @@ function buscar(el, cls, out = []) {
 const tick = () => new Promise(r => setImmediate(r));
 (async () => {
   const document = { createElement: t => new El(t), getElementById: () => null, head: new El('head'), documentElement: {} };
-  const sb = { document, console, Date, String, Math, Number, JSON, Object, Array, Map, Set, Uint8Array, encodeURIComponent,
+  const sb = { document, console, Date, String, Math, Number, JSON, Object, Array, Map, Set, Uint8Array, TextEncoder, encodeURIComponent,
     setTimeout, Promise, Image: class { set src(v) { this._src = v; } }, getComputedStyle: () => ({ getPropertyValue: () => '' }),
     fetch: async () => ({ ok: true, json: async () => ({ n_ultimas: 10, familias: { MODIS: IN.entradas } }) }) };
   vm.createContext(sb);
@@ -260,11 +260,37 @@ const tick = () => new Promise(r => setImmediate(r));
   out.marcadasTrasTodas = buscar(p, 'mini-marcar').filter(c => c.checked).length;
   out.kmzTrasTodas = buscar(p, 'mini-kmz').map(b => ({ texto: b.textContent, disabled: b.disabled }));
   // la lista que va al KMZ (función pura), con un PNG falso por pasada con imagen
-  const lista = sb.Miniaturas._pasadasKmz(IN.entradas, 'MODIS', 'NevadosDeChillan', opts,
+  const resumen = (r) => ({ pasadas: r.pasadas.map(x => ({ pix: (x.pixeles || []).length, escena: x.escena ? {
+      archivo: x.escena.archivo, quad: x.escena.quad, nbytes: x.escena.png.length } : null, nota: x.nota || '',
+      vrp: x.vrpMw, via: x.via, dt: x.record.datetime_utc })),
+    excluidas: r.excluidas.map(x => ({ dt: x.entrada.datetime_utc, motivo: x.motivo })) });
+  const r1 = sb.Miniaturas._pasadasKmz(IN.entradas, 'MODIS', 'NevadosDeChillan', opts,
     e => e.archivo ? Uint8Array.from([1, 2, 3]) : null);
-  out.lista = lista.map(x => ({ pix: (x.pixeles || []).length, escena: x.escena ? { archivo: x.escena.archivo,
-    quad: x.escena.quad, nbytes: x.escena.png.length } : null, nota: x.nota || '', vrp: x.vrpMw, via: x.via,
-    dt: x.record.datetime_utc }));
+  out.lista = resumen(r1).pasadas;
+  out.excl1 = resumen(r1).excluidas;
+  // casos combinados (S226, verificador de #1358): cada nota dice sólo lo que la carpeta trae
+  const optsSinRec = Object.assign({}, opts, { recordDe: e => IN.extra.records.find(r => r.datetime_utc === e.datetime_utc) || null });
+  out.extra = resumen(sb.Miniaturas._pasadasKmz(IN.extra.entradas, 'MODIS', 'NevadosDeChillan', optsSinRec,
+    e => (e.archivo && !e.noCarga) ? Uint8Array.from([1]) : null));
+  // «armando…» mientras se arma el KMZ, y vuelta al estado normal al terminar
+  const descargas = [];
+  const bk = buscar(p, 'mini-kmz')[0];
+  // el estado «durante» se lee en el momento de bajar, y un segundo clic en ese momento no arma otro KMZ
+  sb.KmzPixeles.bajar = (bytes, nombre) => {
+    descargas.push(nombre);
+    out.durante = { texto: bk.textContent, disabled: bk.disabled };
+    bk.disparar('click');
+  };
+  bk.disparar('click');
+  for (let i = 0; i < 6; i++) await tick();
+  out.despues = { texto: bk.textContent, disabled: bk.disabled, descargas: descargas.length };
+  // el sondeo vuelve a montar el panel: las casillas marcadas se conservan por clave de pasada
+  const una = buscar(p, 'mini-todas')[0]; una.checked = false; una.disparar('change');
+  const cb = buscar(p, 'mini-marcar'); cb[2].checked = true; cb[2].disparar('change');
+  const p2 = sb.Miniaturas.montar(new El('div'), 'NevadosDeChillan', opts);
+  await tick(); await tick();
+  out.remontadas = buscar(p2, 'mini-marcar').map(c => c.checked);
+  out.kmzRemontado = buscar(p2, 'mini-kmz')[0].textContent;
   out.nombre = sb.Miniaturas._nombrePng('Nevados de Chillán', IN.entradas[0]);
   out.quadMODIS = sb.EsquinasGrillas.NevadosDeChillan.MODIS.quad;
   process.stdout.write(JSON.stringify(out));
@@ -300,7 +326,26 @@ def panel():
     if shutil.which("node") is None:
         pytest.skip("el frontend se prueba con node")
     return _node(HARNESS, {"kmz": str(KMZ), "esq": str(ESQUINAS), "mini": str(MINI),
-                           "entradas": _entradas(), "records": _records()})
+                           "entradas": _entradas(), "records": _records(), "extra": _extra()})
+
+
+def _extra():
+    """Casos combinados de escena, record y píxeles (verificador de #1358)."""
+    base = {"granule": "g", "product_version": "standard", "motivo_vacio": None, "dayflag": 0, "n": 51,
+            "sensor": "MODIS_AQUA", "alertadas": [], "n_anomalous_pixels": 0, "vrp_mw": 0.0}
+    entradas = [
+        dict(base, datetime_utc="2026-12-10 05:00", archivo="MODIS/a.png", sin_imagen=None),            # escena, record, 0 px
+        dict(base, datetime_utc="2026-12-09 05:00", archivo=None, sin_imagen="detector_k", n=None),     # nada: fuera
+        dict(base, datetime_utc="2026-12-08 05:00", archivo="MODIS/c.png", sin_imagen=None, noCarga=True),  # no cargó, sin record: fuera
+        dict(base, datetime_utc="2026-12-07 05:00", archivo="MODIS/d.png", sin_imagen=None, noCarga=True),  # no cargó, record con 2 px
+    ]
+    records = [
+        {"datetime_utc": "2026-12-10 05:00", "sensor": "MODIS_AQUA", "vrp_mw": 0.0, "anomaly_pixels": []},
+        {"datetime_utc": "2026-12-07 05:00", "sensor": "MODIS_AQUA", "vrp_mw": 3.0, "anomaly_pixels": [
+            {"lat": -36.86, "lon": -71.38, "bt_k": 330.0, "dist_km": 0.5},
+            {"lat": -36.87, "lon": -71.38, "bt_k": 320.0, "dist_km": 1.0}]},
+    ]
+    return {"entradas": entradas, "records": records}
 
 
 def test_cada_tarjeta_con_imagen_tiene_png_y_casilla(panel):
@@ -319,16 +364,45 @@ def test_el_panel_no_promete_mas_de_las_10(panel):
 
 def test_lista_del_kmz(panel):
     l0, l1, l2 = panel["lista"]
+    assert panel["excl1"] == []
     # con imagen y record: escena con las esquinas de la grilla MODIS y los polígonos del record
     assert l0["escena"] == {"archivo": "escenas/VRP_Nevados_de_Chillan_MODIS_AQUA_20261214_0750.png",
                             "quad": panel["quadMODIS"], "nbytes": 3}
-    assert l0["pix"] == 1 and l0["vrp"] == 19.7
+    assert l0["pix"] == 1 and l0["vrp"] == 19.7 and "bajo sus 1 píxel" not in l0["nota"]
+    assert "Escena" in l0["nota"] and "píxel alertado" in l0["nota"]
     # sin imagen (detector K): sólo los píxeles, y la nota lo dice
-    assert l1["escena"] is None and l1["pix"] == 1 and "Sin imagen" in l1["nota"]
-    # con imagen y sin record del tablero: escena sin polígonos, sin VRP, y la nota lo dice
+    assert l1["escena"] is None and l1["pix"] == 1 and "Sin imagen" in l1["nota"] and "sólo" in l1["nota"]
+    # con imagen y sin record del tablero: escena sin polígonos, sin VRP, y la nota lo dice sin hablar de píxeles traídos
     assert l2["escena"] is not None and l2["pix"] == 0 and l2["vrp"] is None
     assert "no se encontró esta pasada en los datos del volcán" in l2["nota"].lower()
+    assert "sólo los" not in l2["nota"] and "bajo sus" not in l2["nota"]
     assert panel["nombre"] == "VRP_Nevados_de_Chillan_MODIS_AQUA_20261214_0750.png"
+
+
+def test_notas_sin_contradiccion_y_exclusiones(panel):
+    """Verificador de #1358: una frase por caso, que diga sólo lo que la carpeta trae; sin escena ni polígonos, fuera."""
+    ps = {x["dt"]: x for x in panel["extra"]["pasadas"]}
+    ex = {x["dt"]: x["motivo"] for x in panel["extra"]["excluidas"]}
+    # escena con record y 0 píxeles: no dice «bajo sus píxeles alertados»
+    a = ps["2026-12-10 05:00"]
+    assert a["escena"] and a["pix"] == 0 and "píxeles alertados" not in a["nota"].replace("sin píxeles alertados", "")
+    assert "sin píxeles alertados" in a["nota"]
+    # sin imagen y sin record: no trae nada, queda fuera con su motivo
+    assert "2026-12-09 05:00" in ex and "2026-12-09 05:00" not in ps and "Sin imagen" in ex["2026-12-09 05:00"]
+    # imagen que no cargó y sin record: fuera
+    assert "2026-12-08 05:00" in ex and "no cargó" in ex["2026-12-08 05:00"]
+    # imagen que no cargó, con record y píxeles: sólo los píxeles, sin hablar de escena en rojo
+    b = ps["2026-12-07 05:00"]
+    assert b["escena"] is None and b["pix"] == 2 and "no cargó" in b["nota"] and "en rojo" not in b["nota"]
+    assert len(ps) == 2 and len(ex) == 2
+
+
+def test_boton_kmz_armando_y_casillas_tras_el_sondeo(panel):
+    assert panel["durante"] == {"texto": "armando…", "disabled": True}
+    assert panel["despues"]["descargas"] == 1, "el doble clic no baja dos veces"
+    assert panel["despues"]["disabled"] is False and panel["despues"]["texto"].startswith("⭳ KMZ de las marcadas")
+    assert panel["remontadas"] == [False, False, True]
+    assert panel["kmzRemontado"] == "⭳ KMZ de las marcadas (1)"
 
 
 # ── (5) cableado en index.html ─────────────────────────────────────────────────────────────────────────────────────

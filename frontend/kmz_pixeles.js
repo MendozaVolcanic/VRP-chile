@@ -128,7 +128,9 @@
       "sus píxeles alertados); el registro " +
       "no guarda el VRP de cada píxel. La distancia de cada píxel se mide desde el cráter de referencia (el vent del " +
       "volcán, marcado), que puede no coincidir con el centro del volcán en el tablero. Color: temperatura de brillo " +
-      "en el infrarrojo medio. Generado " + ((opciones && opciones.generado) || "") + ".") + "</description>");
+      "en el infrarrojo medio. Generado " + ((opciones && opciones.generado) || "") + "." +
+      // S226: lo que el armador del KMZ quiera avisar (por ejemplo, pasadas marcadas que quedaron fuera).
+      ((opciones && opciones.nota) ? " " + opciones.nota : "")) + "</description>");
     for (const c of CLASES_BT.concat([CLASE_SIN_BT])) {
       out.push('<Style id="' + c.id + '"><LineStyle><color>ffffffff</color><width>1</width></LineStyle>' +
                "<PolyStyle><color>" + colorKml(c.rgb, "8c") + "</color></PolyStyle></Style>");
