@@ -38,3 +38,10 @@ def test_cabecera_y_ultima_fila_nombran_la_misma_version():
     fila = re.search(r"^\| (v\d+\.\d+) \| \d{4}-\d{2}-\d{2} \|", t, flags=re.M)
     assert cab and fila, "no se encontró la cabecera de versión o la primera fila del historial"
     assert cab.group(1) == fila.group(1), f"cabecera {cab.group(1)} y última fila {fila.group(1)} no coinciden"
+
+
+def test_toda_fila_del_historial_tiene_su_trazabilidad():
+    """La fila sin la cuarta columna (v1.20 y v1.29 hasta S223) se ve vacía en la tabla publicada."""
+    filas = [l for l in _texto().splitlines() if re.match(r"^\| v\d+\.\d+ \| \d{4}-\d{2}-\d{2} \|", l)]
+    cortas = [l[:9] for l in filas if l.count(" | ") < 3 or len(l.rstrip(" |").rsplit(" | ", 1)[-1].strip()) < 4]
+    assert filas and not cortas, f"filas sin trazabilidad: {cortas}"
