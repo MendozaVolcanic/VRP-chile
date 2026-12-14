@@ -6,6 +6,8 @@
 "on":
   push:
     branches: ["s223-saa-nodd"]
+    # Sólo cuando cambia la lista de pasadas a leer: un push de documentos no relee NODD.
+    paths: ["experiments/_s223_saa/muestra.json"]
 
 concurrency:
   group: s223-saa-nodd
@@ -25,7 +27,7 @@ jobs:
           python-version: "3.12"
       - run: pip install numpy h5py fsspec aiohttp requests
       - name: Recortes desde NODD
-        run: python -I experiments/_s223_saa/c7_leer_nodd.py experiments/_s223_saa/muestra.json crudo 8
+        run: python -I experiments/_s223_saa/scripts/c7_leer_nodd.py experiments/_s223_saa/muestra.json crudo 8
       - uses: actions/upload-artifact@v4
         with:
           name: s223-saa-crudo
