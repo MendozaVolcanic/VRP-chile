@@ -17,7 +17,7 @@ detecciones de las que debería. A62: se asumió un error y se buscó con datos.
    cráter (solo 41% <3km). → REFUTA al subagente PCC que dijo "0.96km". El cráter (Puyehue)
    está a 7.57km del centro del grid; las detecciones están ~9-10km de AMBOS (cráter y centro)
    = esparcidas por el campo ancho. Consistente con el lacolito extendido Cordón Caulle (~707
-   km², offset del cráter, real) PERO también donde dispararía path-D cirrus. No separable limpio.
+   km² [S226: cifra sin sustento, es el área de un círculo de 15 km (π·15² = 706,9 km²); Castro et al. 2016, Nat. Commun. 7:13585, dan ~12 km² de deformación], offset del cráter, real) PERO también donde dispararía path-D cirrus. No separable limpio.
 3. **Villarrica: razonablemente anclado** — final_hotspot mediana 1.94km del cráter (60% <3km;
    VIIRS375 más ajustado, MODIS arrastra por deuda Salar/difuso). Coincide con el TIF MIROVA al
    cráter (~1.25km).

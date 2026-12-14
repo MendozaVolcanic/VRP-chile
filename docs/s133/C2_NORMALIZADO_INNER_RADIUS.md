@@ -64,7 +64,7 @@ repetir A91 con otro disfraz.
 
 **Normalizar no arregla Puyehue-Cordón Caulle.** Con inner de 20 km cualquier cúmulo sobre
 el edificio da `d_norm` chico y el criterio queda vacío ahí. Ese inner es una decisión de
-MIROVA sobre el lacolito difuso del Cordón Caulle, unos 707 km² a 7 km del vent; no es una
+MIROVA sobre el lacolito difuso del Cordón Caulle, unos 707 km² [S226: cifra sin sustento, es el área de un círculo de 15 km (π·15² = 706,9 km²); Castro et al. 2016, Nat. Commun. 7:13585, dan ~12 km² de deformación] a 7 km del vent; no es una
 medida de cercanía al cráter. Es la misma tensión que el marcador «extensión» que quedó
 esperando decisión volcanológica.
 

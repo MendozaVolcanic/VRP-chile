@@ -474,7 +474,7 @@ para cross-linking con conceptos volcanológicos pero NO contiene los PDFs.
 ## Reglas operacionales S70 (aprendizajes A20-A26)
 - **A20. R2 con centroide NO aplica a anomalías difusas** (S70-1 T4 PCC):
   el método R2 retroactivo (centroide ponderado top-N pixels TIF) asume cluster
-  focal puntiforme. Para vols con anomalía extendida (lacolito PCC ~707 km²,
+  focal puntiforme. Para vols con anomalía extendida (lacolito PCC ~707 km² [S226: cifra sin sustento, es el área de un círculo de 15 km (π·15² = 706,9 km²); Castro et al. 2016, Nat. Commun. 7:13585, dan ~12 km² de deformación],
   domos extensos, intrusiones) el centroide del campo sin foco no representa
   cluster discreto — drift resultante es artefacto del método (PCC 9.77 km),
   NO error del pipeline. Validar adopción por **magnitud agregada** (ratio

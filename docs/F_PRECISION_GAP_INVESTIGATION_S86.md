@@ -160,7 +160,7 @@ El gate propuesto cubre 46% de los FPs. El 54% residual de FPs es VIIRS375 con `
 | Vol | FP VIIRS375 residual | Hipótesis física |
 |---|---|---|
 | Copahue | 109 | Campo geotermal Las Máquinas + lago cráter Trapa-Trapa caliente. Catálogo C.1 S85 lo identificó. |
-| PCC | 48 | Lacolito 707 km² con cola térmica difusa (régimen A20 Tier A Muy Bajo). MIROVA puede aplicar coherencia temporal. |
+| PCC | 48 | Lacolito 707 km² [S226: cifra sin sustento, es el área de un círculo de 15 km (π·15² = 706,9 km²); Castro et al. 2016, Nat. Commun. 7:13585, dan ~12 km² de deformación] con cola térmica difusa (régimen A20 Tier A Muy Bajo). MIROVA puede aplicar coherencia temporal. |
 | Chaitén | 91 | Domo en degradación. Halo térmico residual? Verificar persistencia. |
 | Llaima | 97 | Glaciar Conguillío. Ring background frío con pixels mixtos. |
 | NdC | 57 | Intermitencia real + ruido entre episodios. |

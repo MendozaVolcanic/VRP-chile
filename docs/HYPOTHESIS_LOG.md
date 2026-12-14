@@ -67,7 +67,7 @@
 
 1. **Banda gates es régimen-dependiente**: la banda estricta `[0.5, 2.0]` ratio + drift `<2 km` (Lastarria-style) solo aplica a Tier A Alto (ΔT >20K) con cluster focal puro. Tier A Muy Bajo (Chaiten/Villarrica/PP, ΔT <12K) tiene ruido natural per-record que requiere banda revisada `[0.5, 3.0]` + drift `<3 km` para verdict honesto.
 2. **Sensitivity `max_km`**: el método es robusto a `top_n` (5/10/20 dan resultados similares) pero altamente sensible a `max_km` vol-dependiente. Lastarria: drift <1.1 km hasta max_km=3. Chaiten: max_km=2.0 da drift ~1 km (PASS estricto), max_km=3.0 da 2.15 km (FAIL marginal). Documentado en cada `results.json`.
-3. **R2 con centroide NO aplica a anomalías difusas**: PCC lacolito (intrusión 2011, ~707 km², sin máximo) genera drift artefacto 9.77 km porque el método compara centroides ponderados de campos sin foco. La adopción S63 PCC se valida por ratio per-record (0.575×) cercano al agregado S63 (0.29×) y por confirmación geométrica que el cluster nuestro está EN el lacolito (5.6-8.5 km del vent, coincidente con MIROVA @ 7.73 km).
+3. **R2 con centroide NO aplica a anomalías difusas**: PCC lacolito (intrusión 2011, ~707 km² [S226: cifra sin sustento, es el área de un círculo de 15 km (π·15² = 706,9 km²); Castro et al. 2016, Nat. Commun. 7:13585, dan ~12 km² de deformación], sin máximo) genera drift artefacto 9.77 km porque el método compara centroides ponderados de campos sin foco. La adopción S63 PCC se valida por ratio per-record (0.575×) cercano al agregado S63 (0.29×) y por confirmación geométrica que el cluster nuestro está EN el lacolito (5.6-8.5 km del vent, coincidente con MIROVA @ 7.73 km).
 
 ### Implicación operacional
 
@@ -1364,7 +1364,7 @@ Pasa MISSION.md Q1 literal. Implementación scope mediano (kernel filter per hot
 
 - **Formulada**: S51 (2026-05-17) post-reproc PCC --overwrite (run 25981141120).
 - **Contexto**: H_S48_PCC_COORD fixed via mirova_center_lat=-40.582,
-  mirova_center_lon=-72.131 (lacolito) en `volcanoes.yaml`. Validación
+  mirova_center_lon=-72.131 (lacolito) [S226: es el centroide térmico de 2 TIF MODIS de MIROVA, no la posición del lacolito; Castro et al. 2016, Fig. 3b, ponen su núcleo en -40,5243, -72,1427 (datum supuesto WGS84), 6,5 km al N] en `volcanoes.yaml`. Validación
   pendiente reproc empírico hasta S51.
 - **Método validación**:
   - Disparado `nrt.yml` workflow_dispatch con volcano=PuyehueCordonCaulle,
@@ -1405,7 +1405,7 @@ Pasa MISSION.md Q1 literal. Implementación scope mediano (kernel filter per hot
 - **Formulada**: S48 (2026-05-17) en deep dive D9 MODIS sub-issue post-S47 R2 expansion.
 - **Síntoma**: 4/4 casos PCC MODIS del R2 expansion mostraron drift centroid 11-18 km entre TIF MIROVA y nuestro `primary_cluster`. Mismo patrón en cluster selection diff de S48 audit (102 PCC reclasificados a `mirova_diff_cluster`).
 - **Causa raíz**: `volcanoes.yaml` PCC tenía `vent_lat=-40.5255, vent_lon=-72.1461` = cone morfológico Puyehue. Sin `mirova_center_*` set, `get_effective_vent()` devolvía el cone. Pero el TIF MIROVA centra en lacolito Cordón Caulle 2011 (~6 km SE del cone). `cluster_hotspots(strategy=vent_anchored)` ordenaba por proximidad al cone, eligiendo clusters al N del cone cuando el hotspot real está al SE en lacolito.
-- **Verificación empírica**: centroides ponderados de 2 TIFs MODIS PCC `n_pixels>2500` → promedio `(-40.582, -72.131)`.
+- **Verificación empírica**: centroides ponderados de 2 TIFs MODIS PCC `n_pixels>2500` → promedio `(-40.582, -72.131)`. [S226: es el centroide térmico de 2 TIF MODIS de MIROVA, no la posición del lacolito; Castro et al. 2016, Fig. 3b, ponen su núcleo en -40,5243, -72,1427 (datum supuesto WGS84), 6,5 km al N]
 - **Estado**: **CONFIRMADA y FIX APLICADO**.
 - **Fix S48** (`volcanoes.yaml`):
   - Agregadas líneas `mirova_center_lat: -40.582` y `mirova_center_lon: -72.131` al config PCC.

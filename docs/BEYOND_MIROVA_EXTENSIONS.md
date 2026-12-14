@@ -245,7 +245,7 @@ Este doc `BEYOND_MIROVA_EXTENSIONS.md` consolida ese tercer territorio. Tres cat
 **Origen**: S48 D9-MODIS fix derivó un centroide térmico empírico para
 PuyehueCordonCaulle promediando scenes MODIS con n_pixels>2500 del archive
 `mirova-tif-archive/data/tif/PuyehueCordonCaulle/*MODIS*.tif`. Resultado:
-`(-40.582, -72.131)` — aproximadamente la zona del **lacolito 2011 SE**
+`(-40.582, -72.131)` — aproximadamente la zona del **lacolito 2011 SE** [S226: es el centroide térmico de 2 TIF MODIS de MIROVA, no la posición del lacolito; Castro et al. 2016, Fig. 3b, ponen su núcleo en -40,5243, -72,1427 (datum supuesto WGS84), 6,5 km al N]
 del cone morfológico. El vent canonical (`vent_lat/vent_lon`) queda a
 ~6.7 km al N del centroide térmico.
 

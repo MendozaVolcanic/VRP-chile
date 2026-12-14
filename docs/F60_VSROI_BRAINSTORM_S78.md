@@ -83,7 +83,7 @@ geológico (revisado por Nicolás post-S77 para Villarrica).
 | # | Volcán | inner_radius | ¿captura agua/hielo dentro? | ¿VSROI sugerido? | Esfuerzo |
 |---|---|---:|---|---|---|
 | 1 | **Villarrica** | 5 km | **SÍ — Pichillancahue NW** | VSROI 1×1 km sobre cráter | bajo |
-| 2 | **PuyehueCordonCaulle** | 20 km | parcialmente — lago Ranco S a ~22 km (justo en borde); lacolito 2011 SE es el real "hot spot" | VSROI 2×2 km sobre lacolito SE (-40.582, -72.131) | bajo |
+| 2 | **PuyehueCordonCaulle** | 20 km | parcialmente — lago Ranco S a ~22 km (justo en borde); lacolito 2011 SE es el real "hot spot" | VSROI 2×2 km sobre lacolito SE (-40.582, -72.131) [S226: es el centroide térmico de 2 TIF MODIS de MIROVA, no la posición del lacolito; Castro et al. 2016, Fig. 3b, ponen su núcleo en -40,5243, -72,1427 (datum supuesto WGS84), 6,5 km al N] | bajo |
 | 3 | **Lascar** | 5 km | NO dentro de 5 km. Salar Atacama ya excluido vía `exclude_zones`. | Opcional — VSROI 1×1 sobre cráter V activo. Lascar funciona bien actualmente | bajo |
 | 4 | **Copahue** | 4 km | **SÍ — lago cráter ácido** activo dentro de 4 km del vent | VSROI 1×1 km sobre lago cráter + posible VSROI separado fumarolas N | medio (2 polígonos) |
 | 5 | **NevadosDeChillan** | 5 km | parcialmente — múltiples cráteres alineados N-S, área hidrotermal extensa | VSROI 2×2 km cubriendo línea de cráteres | medio |

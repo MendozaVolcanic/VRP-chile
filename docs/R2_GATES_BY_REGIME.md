@@ -47,7 +47,7 @@ publica como "ALERTA_TERMICA" sale de mecanismos físicos distintos según el vo
   Peteroa + Azufre): la ALERTA puede asignarse a cualquiera de los cráteres del complejo
   según la noche.
 - **Intrusión / lacolito difuso sin foco térmico** (PuyehueCordónCaulle lacolito 2011,
-  ~707 km²): no hay "cráter activo" puntual; la anomalía cubre un área grande sin máximo
+  ~707 km² [S226: cifra sin sustento, es el área de un círculo de 15 km (π·15² = 706,9 km²); Castro et al. 2016, Nat. Commun. 7:13585, dan ~12 km² de deformación]): no hay "cráter activo" puntual; la anomalía cubre un área grande sin máximo
   identificable.
 
 Cada uno de estos regímenes responde distinto a un gate "ratio in [0.5, 2.0] + drift
@@ -136,7 +136,7 @@ sobre N≥5 casos captura honestamente la mezcla de los dos modos.
 - Geológicamente: intrusión magmática, lacolito, domo extendido sin máximo térmico
   discreto, campo geotermal post-eruptivo.
 
-**Ejemplo**: PuyehueCordónCaulle (lacolito 2011, ~707 km², `inner_radius_km=20` por
+**Ejemplo**: PuyehueCordónCaulle (lacolito 2011, ~707 km² [S226: cifra sin sustento, es el área de un círculo de 15 km (π·15² = 706,9 km²); Castro et al. 2016, Nat. Commun. 7:13585, dan ~12 km² de deformación], `inner_radius_km=20` por
 ese motivo).
 
 **Banda gates R2 con drift**: **NO APLICA**. La intrusión cubre cientos de km² sin máximo

@@ -286,7 +286,7 @@ pixels del TIF como VRP. El patrón replicable de 5 pasos está documentado en
 **Casos observados (S70-1 T1-T4)**:
 - **Focales puros (Lastarria)**: R2 PASS limpio. Drift <1.1 km.
 - **Focales con cola térmica difusa (Chaiten, Villarrica, PP)**: R2 PASS bajo gates revisadas. Drift 2.0-2.2 km — el ruido es el halo termal del lava lake / domo activo, no error del cluster.
-- **No focales / difusos (PCC lacolito Cordón Caulle)**: R2 con drift NO APLICA. La intrusión 2011 cubre ~707 km² sin máximo claro; el centroide del campo está a 9-10 km del cluster MIROVA (que también es difuso).
+- **No focales / difusos (PCC lacolito Cordón Caulle)**: R2 con drift NO APLICA. La intrusión 2011 cubre ~707 km² [S226: cifra sin sustento, es el área de un círculo de 15 km (π·15² = 706,9 km²); Castro et al. 2016, Nat. Commun. 7:13585, dan ~12 km² de deformación] sin máximo claro; el centroide del campo está a 9-10 km del cluster MIROVA (que también es difuso).
 
 **Cómo identificar régimen del vol antes de aplicar R2**:
 - ΔT máxima del vol >20 K + cluster típico <2 km² → focal puro, R2 con drift `<2 km` aplicable.
