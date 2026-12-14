@@ -1,6 +1,6 @@
-# S224, laboratorio (perfil experimental): baja recortes nocturnos VIIRS 375 (NOAA-20 y NOAA-21, I04/I05) de Nevados de
-# Chillán, noches 2025-12-13 a 2026-09-12, para medir la VRP por área fuera del repo (ENMIENDA_3 del estudio
-# areas-mas-meses). Mismo lector por rango (v1_leer.py de S220, sin modificar) y mismo recorte de ±20 km alrededor del
+# S224, laboratorio (perfil experimental): baja recortes nocturnos VIIRS 375 (NOAA-20 y NOAA-21, I04/I05) para medir la
+# VRP por área fuera del repo (estudio areas-mas-meses). Segunda corrida: Lastarria, noches 2026-09-13 a 2026-11-12
+# (ENMIENDA_4, hipótesis H-L1); la primera bajó Nevados de Chillán, noches 2025-12-13 a 2026-09-12 (ENMIENDA_3). Mismo lector por rango (v1_leer.py de S220, sin modificar) y mismo recorte de ±20 km alrededor del
 # vent que los meses ya medidos. Corre sólo con push a la rama de corrida s224-areas-tanda, que no va a main.
 # Token: SÓLO el secreto EARTHDATA_TOKEN_LAB (cuenta Earthdata del laboratorio, separada de la de producción), sin
 # respaldo al EARTHDATA_TOKEN del NRT. Una única petición de prueba antes de la tanda; con 401 o 403 se detiene (A71).
@@ -50,8 +50,7 @@ jobs:
       max-parallel: 2
       matrix:
         tramo:
-          - {nombre: verano, t0: "2025-12-13T12:00:00Z", t1: "2026-03-13T12:00:00Z"}
-          - {nombre: otono_invierno, t0: "2026-03-13T12:00:00Z", t1: "2026-09-13T12:00:00Z"}
+          - {nombre: lastarria, t0: "2026-09-13T12:00:00Z", t1: "2026-11-13T12:00:00Z"}
     env:
       VRP_SIN_GUARDA: "1"
       VRP_LECTOR: experiments/_s224_areas_tanda/lectores/v1_leer.py
@@ -72,11 +71,11 @@ jobs:
           if [ -z "$EARTHDATA_TOKEN_LAB" ]; then echo "EARTHDATA_TOKEN_LAB vacío"; exit 1; fi
           umask 077
           printf '%s' "$EARTHDATA_TOKEN_LAB" > ~/.earthdata_token
-      - name: VIIRS 375 Chillán
+      - name: VIIRS 375 Lastarria
         continue-on-error: true
         run: |
           date -u
-          python -I experiments/_s224_areas_tanda/bajar_otros_viirs.py 375 NevadosDeChillan -36.863 -71.377 ${{ matrix.tramo.t0 }} ${{ matrix.tramo.t1 }} v375_chillan 4
+          python -I experiments/_s224_areas_tanda/bajar_otros_viirs.py 375 Lastarria -25.168 -68.507 ${{ matrix.tramo.t0 }} ${{ matrix.tramo.t1 }} v375_recortes 4
           date -u
       - name: Borrar token
         if: always()
@@ -85,6 +84,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: v375_chillan_${{ matrix.tramo.nombre }}
-          path: v375_chillan/*.npz
+          name: v375_${{ matrix.tramo.nombre }}
+          path: v375_recortes/*.npz
           retention-days: 7
