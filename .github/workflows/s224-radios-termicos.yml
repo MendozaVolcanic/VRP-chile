@@ -1,0 +1,52 @@
+# S224, laboratorio (perfil experimental): baja escenas ASTER L1T nocturnas (bandas TIR 10, 13 y 14) sobre Cordón
+# Caulle y Nevados de Chillán y las recorta a +-15 km, para delimitar el suelo tibio de las áreas del laboratorio de
+# VRP por área. Corre sólo con push a la rama de corrida s224-radios-termicos, que no va a main y se conserva.
+# Token: EARTHDATA_TOKEN_LAB (cuenta del laboratorio, fila 1c de REGISTRO_CREDENCIALES), nunca EARTHDATA_TOKEN del NRT.
+name: s224-radios-termicos
+"on":
+  push:
+    branches: [s224-radios-termicos]
+    paths:
+      - ".github/workflows/s224-radios-termicos.yml"
+      - "experiments/_s224_radios_termicos/**"
+permissions:
+  contents: read
+concurrency:
+  group: s224-radios-termicos
+  cancel-in-progress: false
+jobs:
+  bajar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            experiments/_s224_radios_termicos
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Dependencias
+        run: pip install requests rasterio pyproj
+      - name: Token del laboratorio
+        env:
+          EARTHDATA_TOKEN_LAB: ${{ secrets.EARTHDATA_TOKEN_LAB }}
+        run: |
+          if [ -z "$EARTHDATA_TOKEN_LAB" ]; then echo "EARTHDATA_TOKEN_LAB vacío"; exit 1; fi
+          umask 077
+          printf '%s' "$EARTHDATA_TOKEN_LAB" > ~/.earthdata_token
+      - name: ASTER nocturno
+        run: |
+          date -u
+          python -I experiments/_s224_radios_termicos/bajar_aster.py experiments/_s224_radios_termicos/lista_aster.txt aster
+          date -u
+      - name: Borrar token
+        if: always()
+        run: rm -f ~/.earthdata_token
+      - name: Subir recortes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aster_noche
+          path: aster/*.tif
+          retention-days: 7
