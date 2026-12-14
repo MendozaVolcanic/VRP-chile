@@ -43,7 +43,7 @@ def test_filter_recent_list_form():
     assert len(out["records"]) == 1
 
 
-# S223: la copia liviana no lleva diag_codigo_mirova.s1 (68 % de su texto, sin uso en el tablero).
+# S223: la copia liviana no lleva diag_codigo_mirova.s1 (28 % de su texto y 40 % de lo comprimido, sin uso en el tablero).
 def test_filter_recent_quita_s1_del_diag_sin_mutar_ni_tocar_lo_demas():
     cutoff = datetime(2026, 4, 7, tzinfo=timezone.utc)
     diag = {"s1": {"pasada1": {"sd_nti": 0.1}}, "motivo_vacio": None, "dayflag": 0, "vrp_mw_valor_archivo": 1.5}

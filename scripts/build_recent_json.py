@@ -49,10 +49,11 @@ def parse_dt(s: str) -> datetime | None:
 
 
 # S223. POR QUÉ: `diag_codigo_mirova.s1` (media, desvío y umbrales de NTI y ETI de cada pasada de la vía, y la celda
-# decisiva) era el 68 % del texto de cada `_recent.json` (Villarrica, 2026-12-14: 1,67 MB sin comprimir, 118 KB con
-# gzip; sin s1, 1,19 MB y 65 KB) y ningún archivo del tablero lo lee. La carga inicial baja once de estos archivos. Se
-# quita sólo de la copia liviana del artefacto publicado: el `<vol>.json` completo del sitio y el del repo lo conservan.
-# Si una página empieza a leerlo, tests/test_build_recent_json.py falla y apunta aquí.
+# decisiva) es el campo más pesado de cada `_recent.json`: en Villarrica (2026-12-14), 474 de 1674 KB sin comprimir
+# (28 %) y, con gzip, de 118 a 65 KB sin él (40 % de lo que viaja). Ningún archivo del tablero lo lee y la carga
+# inicial baja once de estos archivos. Se quita sólo de la copia liviana del artefacto publicado: el `<vol>.json`
+# completo del sitio y el del repo lo conservan. Si una página empieza a leerlo, tests/test_build_recent_json.py
+# falla y apunta aquí.
 CAMPOS_DIAG_SIN_USO_EN_TABLERO = ("s1",)
 
 
