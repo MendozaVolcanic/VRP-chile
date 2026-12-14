@@ -1,0 +1,50 @@
+== 1. Posición dentro de la caja C13 (distancia del píxel alertado al cráter, km)
+  al azar en la caja             n=200000  <=0,5 km 0.030  <=1 km 0.124  <=2 km 0.527
+  aisladas un píxel (c2)         n=  2257  <=0,5 km 0.078  <=1 km 0.126  <=2 km 0.228
+  un píxel con par (c1 no c2)    n=  1601  <=0,5 km 0.301  <=1 km 0.481  <=2 km 0.621
+  tres píxeles o más (máximo)    n=  5132  <=0,5 km 0.333  <=1 km 0.557  <=2 km 0.647
+  aisladas por grupo y franja de latitud:
+    centro (-28 a -39)     n=  901 <=1 km 0.140
+    norte (>-28)           n=  865 <=1 km 0.058
+    sur (<-39)             n=  491 <=1 km 0.222
+== 2 a 4. Tasa de aisladas por 1000 pasadas nocturnas, por satélite, lado del barrido y franja
+  por satélite y franja:
+    ('VIIRS_NOAA20', 'centro')               pasadas  15070 aisladas   311 tasa  20.64
+    ('VIIRS_NOAA20', 'norte')                pasadas   7081 aisladas   298 tasa  42.08
+    ('VIIRS_NOAA20', 'sur')                  pasadas  18606 aisladas   166 tasa   8.92
+    ('VIIRS_NOAA21', 'centro')               pasadas  14985 aisladas   318 tasa  21.22
+    ('VIIRS_NOAA21', 'norte')                pasadas   7025 aisladas   315 tasa  44.84
+    ('VIIRS_NOAA21', 'sur')                  pasadas  18489 aisladas   165 tasa   8.92
+    ('VIIRS_SNPP', 'centro')                 pasadas  13907 aisladas   272 tasa  19.56
+    ('VIIRS_SNPP', 'norte')                  pasadas   6510 aisladas   252 tasa  38.71
+    ('VIIRS_SNPP', 'sur')                    pasadas  17015 aisladas   160 tasa   9.40
+  por lado del barrido y franja (acimut del sensor: este = el satélite está al este del volcán):
+    ('centro', 'este')                       pasadas  22261 aisladas   472 tasa  21.20
+    ('centro', 'oeste')                      pasadas  21701 aisladas   429 tasa  19.77
+    ('norte', 'este')                        pasadas  10339 aisladas   510 tasa  49.33
+    ('norte', 'oeste')                       pasadas  10277 aisladas   355 tasa  34.54
+    ('sur', 'este')                          pasadas  27768 aisladas   262 tasa   9.44
+    ('sur', 'oeste')                         pasadas  26342 aisladas   229 tasa   8.69
+  por lado, franja y cenit:
+    ('centro', 'este', '30-50')              pasadas   5810 aisladas   139 tasa  23.92
+    ('centro', 'este', '>=50')               pasadas  10622 aisladas   114 tasa  10.73
+    ('centro', 'este', 'cenit<30')           pasadas   5829 aisladas   219 tasa  37.57
+    ('centro', 'oeste', '30-50')             pasadas   5798 aisladas   108 tasa  18.63
+    ('centro', 'oeste', '>=50')              pasadas  10039 aisladas    61 tasa   6.08
+    ('centro', 'oeste', 'cenit<30')          pasadas   5864 aisladas   260 tasa  44.34
+    ('norte', 'este', '30-50')               pasadas   2966 aisladas   154 tasa  51.92
+    ('norte', 'este', '>=50')                pasadas   4708 aisladas   142 tasa  30.16
+    ('norte', 'este', 'cenit<30')            pasadas   2665 aisladas   214 tasa  80.30
+    ('norte', 'oeste', '30-50')              pasadas   2589 aisladas    92 tasa  35.53
+    ('norte', 'oeste', '>=50')               pasadas   4709 aisladas    63 tasa  13.38
+    ('norte', 'oeste', 'cenit<30')           pasadas   2979 aisladas   200 tasa  67.14
+    ('sur', 'este', '30-50')                 pasadas   7074 aisladas    74 tasa  10.46
+    ('sur', 'este', '>=50')                  pasadas  13601 aisladas    83 tasa   6.10
+    ('sur', 'este', 'cenit<30')              pasadas   7093 aisladas   105 tasa  14.80
+    ('sur', 'oeste', '30-50')                pasadas   6967 aisladas    42 tasa   6.03
+    ('sur', 'oeste', '>=50')                 pasadas  12565 aisladas    48 tasa   3.82
+    ('sur', 'oeste', 'cenit<30')             pasadas   6810 aisladas   139 tasa  20.41
+  por satélite:
+    VIIRS_NOAA20                             pasadas  40757 aisladas   775 tasa  19.02
+    VIIRS_NOAA21                             pasadas  40499 aisladas   798 tasa  19.70
+    VIIRS_SNPP                               pasadas  37432 aisladas   684 tasa  18.27
