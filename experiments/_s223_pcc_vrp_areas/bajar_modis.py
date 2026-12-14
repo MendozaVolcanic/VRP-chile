@@ -82,7 +82,7 @@ def leer(fl1, fgeo):
     if not dentro.any() or np.nanmin(d) > 1.0:
         return None
     fil, col = np.where(dentro.any(1))[0], np.where(dentro.any(0))[0]
-    a, b, c0, c1 = fil[0], fil[-1] + 1, col[0], col[-1] + 1
+    a, b, c0, c1 = int(fil[0]), int(fil[-1] + 1), int(col[0]), int(col[-1] + 1)   # pyhdf no acepta enteros de numpy
     out = {"lat": lat[a:b, c0:c1].astype(np.float32), "lon": lon[a:b, c0:c1].astype(np.float32),
            "sensor_zenith": zen[a:b, c0:c1].astype(np.float32)}
     h = SD(fl1, SDC.READ)

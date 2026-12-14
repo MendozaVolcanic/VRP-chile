@@ -1,8 +1,9 @@
 # S223, laboratorio (perfil experimental): baja recortes nocturnos alrededor de Las Sopas (Cordón Caulle) para medir la
 # VRP por área fuera del repo: MODIS Terra y Aqua del 2026-09-13 al 2026-12-13 (gránulo entero, recortado y borrado en
 # el runner) y VIIRS 750 de NOAA-20 y NOAA-21 del 2026-09-13 al 2026-11-13 (lector por rango de S220, sin modificar).
-# Segunda corrida (S223): sólo VIIRS 750 del último mes, 2026-11-13 a 2026-12-13; la primera (run 49205711716)
-# bajó MODIS de los tres meses y VIIRS 750 de los dos meses anteriores.
+# Tercera corrida (S223): sólo MODIS de los tres meses, con el arreglo de índices de pyhdf (en la primera, run
+# 49205711716, MODIS falló entero; VIIRS 750 de los dos meses anteriores salió bien; la segunda bajó VIIRS 750 del
+# último mes).
 # Corre sólo con push a la rama de corrida s223-pcc-tanda, que no va a main. Los dos pasos van en serie para no duplicar
 # pedidos a LAADS con el mismo token. Token: sólo EARTHDATA_TOKEN (el par usuario y clave está vencido, A71).
 name: s223-pcc-tanda
@@ -37,20 +38,18 @@ jobs:
           if [ -z "$EARTHDATA_TOKEN" ]; then echo "EARTHDATA_TOKEN vacío"; exit 1; fi
           umask 077
           printf '%s' "$EARTHDATA_TOKEN" > ~/.earthdata_token
-      - name: VIIRS 750 último mes
-        env:
-          VRP_LECTOR: experiments/_s223_pcc_vrp_areas/lectores/v1_leer_750.py
+      - name: MODIS tres meses
         run: |
           date -u
-          python -I experiments/_s223_pcc_vrp_areas/bajar_dic.py recortes750 2026-11-13T12:00:00Z 2026-12-14T12:00:00Z 4
+          python -I experiments/_s223_pcc_vrp_areas/bajar_modis.py recortes_modis 2026-09-13T12:00:00Z 2026-12-14T12:00:00Z 4
           date -u
       - name: Borrar token
         if: always()
         run: rm -f ~/.earthdata_token
-      - name: Subir recortes VIIRS 750
+      - name: Subir recortes MODIS
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: recortes750_mes
-          path: recortes750/*.npz
+          name: recortes_modis
+          path: recortes_modis/*.npz
           retention-days: 7
