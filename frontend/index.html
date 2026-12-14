@@ -984,13 +984,13 @@ function setPersistedJSON(key, value) {
 // error: se basó en un bug del loader que daba 0 alertas VIIRS750; MIROVA SÍ
 // publica VIIRS750, detecta menos que VIIRS375. Key v3 revierte el default v2.)
 const sensorVisible = persistedJSON("vrp_sensors_v3", { MODIS: true, VIIRS375: true, VIIRS750: true, MIROVA: true });
-let currentVolcano = VOLCANOES[0];
+let currentVolcano = VOLCANOES[0]; let volcanPedidoEnUrl = false;   // S223 (P8): si la URL trajo ?volcano= de un volcán que existe (renderDetail reescribe la URL después)
 // S120 (cacería de bugs): mosaico.html linkea index.html?volcano=<name> pero el
 // param era letra muerta — honrarlo como selección inicial.
 {
   const qsVol = new URLSearchParams(location.search).get("volcano");
   const qsMatch = qsVol && VOLCANOES.find(v => v.name === qsVol);
-  if (qsMatch) currentVolcano = qsMatch;
+  if (qsMatch) { currentVolcano = qsMatch; volcanPedidoEnUrl = true; }
 }
 // S153: el período es una ventana móvil ({dias: N}, por defecto 30 desde S26 D) o una noche o rango en fechas UTC
 // ({desde, hasta}), leído de la URL (?dias= / ?desde=&hasta=) por frontend/periodo.js. Sin parámetros, lo de siempre.
@@ -4270,7 +4270,7 @@ function renderDetail() {
 
     // S14 → S77: outer search radius (grilla MIROVA 51×51 km efectiva).
     L.circle([v.lat, v.lon], {
-      radius: v.radius_km * 1000, color: "#93a6ba", weight: 1,
+      radius: v.radius_km * 1000, color: "#7a8fa6", weight: 1,
       fillColor: "#7a8fa6", fillOpacity: 0.05, dashArray: "5,5",
     }).bindTooltip(v.fuente === "sombra_34" ? `Grilla de la vía «código MIROVA», unos 51 × 51 km (radio ${v.radius_km} km)` : `Scene ${v.radius_km} km (grilla MIROVA UTM 51×51)`, { sticky: true })
       .addTo(sceneLayer);
@@ -4888,7 +4888,7 @@ function renderDetail() {
           legend: { labels: { color:"#93a6ba", font:{size:11}, boxWidth:12, padding:12 } },
           tooltip: {
             backgroundColor:"#0f3460", borderColor:"#1a3a5c", borderWidth:1,
-            titleColor:"#e0e6f0", bodyColor:"#7a8fa6",
+            titleColor:"#e0e6f0", bodyColor:"#93a6ba",
             callbacks: { label: ctx => [" " + ctx.dataset.label + ": " + (ctx.parsed.y != null ? ctx.parsed.y.toFixed(3) : "\u00b7") + " MW" + mirovaSufijoSinGeo(ctx)].concat(mirovaLineasDia(ctx)).concat(lineasProvisorio(ctx.raw && ctx.raw.prov)) }
           }
         },
@@ -4947,7 +4947,7 @@ function renderDetail() {
             legend: { display: false },
             tooltip: {
               backgroundColor:"#0f3460", borderColor:"#1a3a5c", borderWidth:1,
-              titleColor:"#e0e6f0", bodyColor:"#7a8fa6",
+              titleColor:"#e0e6f0", bodyColor:"#93a6ba",
               callbacks: {
                 title: items => items[0] ? distData[items[0].dataIndex]?.x || "" : "",
                 label: item => {
@@ -4984,7 +4984,7 @@ function renderDetail() {
             legend: { labels: { color:"#93a6ba", font:{size:11}, boxWidth:12 } },
             tooltip: {
               backgroundColor:"#0f3460", borderColor:"#1a3a5c", borderWidth:1,
-              titleColor:"#e0e6f0", bodyColor:"#7a8fa6",
+              titleColor:"#e0e6f0", bodyColor:"#93a6ba",
               callbacks: { label: ctx => " VRE: " + (ctx.parsed.y != null ? ctx.parsed.y.toFixed(1) : "0") + " GJ" }
             }
           },
@@ -5011,7 +5011,7 @@ function renderDetail() {
             legend: { labels: { color:"#93a6ba", font:{size:11}, boxWidth:12, padding:12 } },
             tooltip: {
               backgroundColor:"#0f3460", borderColor:"#1a3a5c", borderWidth:1,
-              titleColor:"#e0e6f0", bodyColor:"#7a8fa6",
+              titleColor:"#e0e6f0", bodyColor:"#93a6ba",
               callbacks: { label: ctx => [" " + ctx.dataset.label + ": " + (ctx.parsed.y != null ? ctx.parsed.y.toFixed(3) : "\u00b7") + " MW" + mirovaSufijoSinGeo(ctx)].concat(mirovaLineasDia(ctx)).concat(lineasProvisorio(ctx.raw && ctx.raw.prov)) }
             }
           },
@@ -5990,7 +5990,7 @@ function buildOverviewMap() {
     // Conteo summit/far 7d consistente con las tarjetas del grid (cambio C S18).
     const dc = distanceCounts(d.records, CARD_COUNT_WINDOW_DAYS);
     const dcLine = (dc.summit + dc.far > 0)
-      ? `<br><span style="color:#f44336">🎯 ${dc.summit}</span> · <span style="color:#93a6ba">📍 ${dc.far}</span> <small style="color:#556" title="Fijo ${CARD_COUNT_WINDOW_DAYS} días intencional">(${CARD_COUNT_WINDOW_DAYS}d)</small>`
+      ? `<br><span style="color:#f44336">🎯 ${dc.summit}</span> · <span style="color:#7a8fa6">📍 ${dc.far}</span> <small style="color:#556" title="Fijo ${CARD_COUNT_WINDOW_DAYS} días intencional">(${CARD_COUNT_WINDOW_DAYS}d)</small>`
       : "";
     // S214 (auditoría S213, A-303 y VA-01): el popup usa el rótulo de la tarjeta (rotuloNivel). POR QUÉ: decía «Sin
     // datos» a 47 de 53 volcanes con una pasada medida en 48 h. Sólo cambia el rótulo; color y tamaño siguen al nivel.
@@ -6444,7 +6444,7 @@ async function iniciarTablero() {
   buildCards();
   buildOverviewMap();
   buildNRTTable();
-  renderDetail(); if (new URLSearchParams(location.search).has("volcano")) irAlDetalle();   // S223 (P8): un enlace con ?volcano= (mosaico, chat) lleva al detalle, como el clic en la tarjeta; en el celular quedaba 7 pantallas más abajo. Misma línea por G8
+  renderDetail(); if (volcanPedidoEnUrl) irAlDetalle();   // S223 (P8): un enlace con ?volcano= (mosaico, chat) lleva al detalle, como el clic en la tarjeta; en el celular quedaba 7 pantallas más abajo. Misma línea por G8
 
   // F30 Bug 8 fix (S74): auto-refresh cada 15 min (antes 5 min). NRT cron
   // corría cada 2 h (hoy cada hora): polling 5min generaba ~540 fetches/h al CDN GitHub Pages

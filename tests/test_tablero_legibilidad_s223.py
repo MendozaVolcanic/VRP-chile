@@ -50,8 +50,13 @@ def test_p6_gris_secundario_pasa_aa_sobre_tarjeta_y_fondos():
 
 def test_p6_index_sin_texto_gris_viejo():
     src = (FE / "index.html").read_text(encoding="utf-8")
-    # el gris viejo queda sólo en marcas del mapa y rellenos, nunca como color de texto CSS ni de ejes
-    assert not re.search(r"\bcolor\s*:\s*[\"']?#7a8fa6", src), "texto con #7a8fa6 (3,75:1 sobre la tarjeta)"
+    # el gris viejo queda en marcas del mapa (trazo del círculo de búsqueda, igual a su leyenda) y en el popup de Leaflet,
+    # que tiene fondo blanco (ahí el gris claro nuevo se leería peor); nunca como texto sobre el fondo oscuro
+    restantes = [l.strip() for l in src.splitlines() if re.search(r"\b(color|bodyColor)\s*:\s*[\"']?#7a8fa6", l)]
+    permitidos = ('radius: v.radius_km * 1000, color: "#7a8fa6", weight: 1,', '<span style="color:#7a8fa6">📍 ${dc.far}</span>')
+    assert all(any(p in l for p in permitidos) for l in restantes), restantes
+    assert len(restantes) == 2, restantes
+    assert src.count('bodyColor:"#93a6ba"') == 4, "texto de los tooltips de los gráficos, sobre #0f3460"
 
 
 def test_p6_botones_activos_y_enlaces_de_descarga():
@@ -66,13 +71,17 @@ def test_p6_botones_activos_y_enlaces_de_descarga():
 
 def test_p8_enlace_con_volcan_baja_al_detalle_tras_el_primer_dibujo():
     src = (FE / "index.html").read_text(encoding="utf-8")
-    linea = next(l for l in src.splitlines() if l.strip().startswith("renderDetail(); if (new URLSearchParams"))
-    assert 'has("volcano")) irAlDetalle();' in linea
+    linea = next(l for l in src.splitlines() if l.strip().startswith("renderDetail(); if (volcanPedidoEnUrl)"))
+    # sólo si el volcán pedido existe: con un nombre que no está, la página abre el volcán por defecto y no se mueve
+    assert "if (volcanPedidoEnUrl) irAlDetalle();" in linea
+    # la bandera se fija al leer la URL, antes de que renderDetail la reescriba con el volcán por defecto
+    assert "if (qsMatch) { currentVolcano = qsMatch; volcanPedidoEnUrl = true; }" in src
+    assert "let volcanPedidoEnUrl = false;" in src
     # va en el arranque, justo después de la tabla NRT (no en el refresco automático, que no debe mover la página)
     lineas = src.splitlines()
     i = lineas.index(linea)
     assert lineas[i - 1].strip() == "buildNRTTable();"
-    assert src.count('has("volcano")) irAlDetalle();') == 1
+    assert src.count("if (volcanPedidoEnUrl) irAlDetalle();") == 1
 
 
 def test_p9_mosaico_revalida_en_vez_de_romper_la_cache():
