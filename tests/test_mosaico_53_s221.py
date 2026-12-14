@@ -161,8 +161,9 @@ def test_textos_sin_once_a_mano():
     o = _node(_previo_mosaico("") + _fuente(MOS, "textoCabeceraMosaico") + """
 const t = textoCabeceraMosaico(false), u = textoCabeceraMosaico(true);
 process.stdout.write(JSON.stringify({t, u}));""")
-    assert "53 volcanes activos" in o["t"] and "11" in o["t"] and "42" in o["t"]
-    assert "11 volcanes" in o["u"] and "42" not in o["u"]
+    # S225: la cabecera ya no desglosa «11 con MIROVA y 42 preliminares» (los preliminares van marcados en su sección)
+    assert o["t"] == "Mosaico panorámico · 53 volcanes activos · norte → sur", o["t"]
+    assert o["u"] == "Mosaico panorámico · 11 volcanes · norte → sur", o["u"]
 
 
 # ── Verificador del PR (S221): la tarjeta de un preliminar, los avisos sólo con los 11, refresco y secciones ─────────

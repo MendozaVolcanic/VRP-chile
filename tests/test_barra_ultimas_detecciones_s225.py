@@ -145,6 +145,19 @@ def test_frescura_sin_monitoreado(src):
     assert "monitoreado ·" not in f
 
 
+def test_encabezados_sin_el_desglose_y_entrada_del_mosaico_llana():
+    # El subtítulo de index y la cabecera del mosaico ya no dicen «11 con MIROVA y 42 preliminares»; la entrada del
+    # mosaico describe la tarjeta simple sin jerga.
+    sub = re.search(r'<div class="header-sub">([^<]*)</div>', IDX)
+    assert sub and sub.group(1) == "Monitoreo Volcánico · MODIS + VIIRS · NASA Earthdata", sub and sub.group(1)
+    intro = re.search(r'<div class="intro">([\s\S]*?)</div>', MOS).group(1)
+    intro_vista = re.sub(r"<!--[\s\S]*?-->", "", intro)
+    for jerga in ("Mirova-v1", "summit-only", "inner_radius_km", "MIROVA-equivalente"):
+        assert jerga not in intro_vista, jerga
+    assert "última detección nocturna de las últimas 48 h" in intro_vista and "cada pasada nocturna" in intro_vista
+    assert 'id="periodo-rotulo"' in intro_vista, "initPeriodo escribe el período en ese span"
+
+
 def test_revision_por_fecha_en_enlaces_y_titulo():
     assert re.search(r'<a href="diario\.html" id="link-diario"[^>]*>📊 Revisión por fecha</a>', IDX)
     assert re.search(r'<a href="diario\.html" class="nav-link" id="link-diario">📊 Revisión por fecha</a>', MOS)
