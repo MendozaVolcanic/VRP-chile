@@ -44,6 +44,10 @@ TRES = ("nrt-monitor.yml", "nrt-healthcheck.yml", "swir-diario.yml")
 # S220, arreglo menor 4: el barrido semanal NRT a Standard también se vigila (sin trabajo externo obligatorio; sus
 # pruebas propias en tests/test_vigilancia_cadencia_barrido_s220.py).
 VIGILADOS = TRES + ("barrido-nrt-standard.yml",)
+# S223 (auditoría de vigilantes): también el despliegue del sitio y los vigilantes que nadie miraba (pruebas propias en
+# tests/test_vigilancia_cadencia_vigilantes_s223.py).
+VIGILADOS = VIGILADOS + ("pages-deploy.yml", "vigilancia-pages.yml", "reproc-watchdog.yml", "vigilar-osf-mirova.yml",
+                         "audit-weekly.yml", "vigilancia-guardia-modis.yml", "vigilancia-guardia-viirs.yml")
 
 if shutil.which("node") is None:
     pytest.skip("sin node", allow_module_level=True)
@@ -187,6 +191,14 @@ def test_nulo_cadencia_sana_tres_dias_no_alerta_nunca():
         "swir-diario.yml": [corrida(f"{d}T04:40:20Z") for d in dias],
         "barrido-nrt-standard.yml": [corrida("2026-12-02T21:17:30Z", "schedule"),
                                      corrida("2026-12-09T21:17:30Z", "schedule")],
+        # S223: el despliegue del sitio y su revisión cada hora; los vigilantes con su cadencia real más lenta.
+        "pages-deploy.yml": [corrida(f"{d}T{h:02d}:25:00Z") for d in dias for h in range(24)],
+        "vigilancia-pages.yml": [corrida(f"{d}T{h:02d}:45:00Z", "workflow_run") for d in dias for h in range(24)],
+        "reproc-watchdog.yml": [corrida(f"{d}T20:20:00Z", "schedule") for d in dias],
+        "vigilancia-guardia-modis.yml": [corrida(f"{d}T03:45:00Z", "schedule") for d in dias],
+        "vigilancia-guardia-viirs.yml": [corrida(f"{d}T03:52:00Z", "workflow_run") for d in dias],
+        "vigilar-osf-mirova.yml": [corrida("2026-12-03T12:34:00Z", "schedule"), corrida("2026-12-10T00:53:00Z", "schedule")],
+        "audit-weekly.yml": [corrida("2026-11-30T22:05:00Z", "schedule"), corrida("2026-12-07T22:35:00Z", "schedule")],
     }
     t, instantes = datetime(2026, 12, 9, 0, 0, tzinfo=timezone.utc), []
     while t < datetime(2026, 12, 12, 0, 0, tzinfo=timezone.utc):
@@ -194,7 +206,7 @@ def test_nulo_cadencia_sana_tres_dias_no_alerta_nunca():
         t += timedelta(minutes=10)
     malas = _node(("const M = require(%s); const malas = []; for (const v of M.VIGILADOS_CADENCIA) "
                    "for (const a of D.instantes) { const d = M.decidirCadencia(D.runs[v.wf].filter((r) => "
-                   "r.created_at <= a), Date.parse(a), v.maxHoras, v.eventos); if (d.accion !== 'ok') "
+                   "r.created_at <= a), Date.parse(a), v.maxHoras, v.eventos, undefined, v.conclusiones); if (d.accion !== 'ok') "
                    "malas.push([v.wf, a, d.accion]); } console.log(JSON.stringify(malas));") % (json.dumps(str(JS)),),
                   {"runs": runs, "instantes": instantes})
     assert malas == [], malas[:5]
@@ -280,6 +292,13 @@ SANOS = {
     "nrt-healthcheck.yml": [corrida("2026-12-11T12:00:20Z")],
     "swir-diario.yml": [corrida("2026-12-11T04:40:20Z")],
     "barrido-nrt-standard.yml": [corrida("2026-12-09T21:17:30Z", "schedule")],
+    "pages-deploy.yml": [corrida("2026-12-11T12:25:00Z")],
+    "vigilancia-pages.yml": [corrida("2026-12-11T12:27:00Z", "workflow_run")],
+    "reproc-watchdog.yml": [corrida("2026-12-11T03:32:00Z", "schedule")],
+    "vigilar-osf-mirova.yml": [corrida("2026-12-10T00:53:07Z", "schedule")],
+    "audit-weekly.yml": [corrida("2026-12-07T22:35:24Z", "schedule")],
+    "vigilancia-guardia-modis.yml": [corrida("2026-12-11T09:45:50Z", "schedule")],
+    "vigilancia-guardia-viirs.yml": [corrida("2026-12-11T09:52:16Z", "workflow_run")],
 }
 AHORA = "2026-12-11T13:10:00Z"
 
