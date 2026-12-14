@@ -569,6 +569,19 @@ Las reglas del §1 siguen intactas: nada se adopta en producción sin pre-regist
 
 ## 6. Bitácora (la más nueva arriba; una entrada por vuelta)
 
+### 2026-12-14 11:40 UTC (S224): main v1.311 (#1355: D3 con la Ec. 9 de Aveni 2025, D38 al día); laboratorio por áreas para la charla AT8.7 con más meses, radios desde imagen térmica y límite de detección (en curso); L8, L9 y L10 auditadas para el congreso
+
+- Mergeado: #1355 v1.311 (sólo documentación; verificador Sonnet aprobar con cambios, hechos).
+- `?volcano=` al cargar: falso positivo de S223 (panel del navegador oculto sin cuadros de animación); 5 de 5 cargas
+  llegan al detalle con Chrome sin interfaz.
+- Laboratorio (fuera del repo): cráter de Chillán 43 de 91 noches y lacolito de Cordón Caulle replicado en el verano
+  2025-26 (19 de 62); Las Sopas no replicada; la prueba noche a noche mal calibrada en áreas chicas (tasa nula 8 a 23 %).
+- Congreso: L8 sólo con la tabla de MIROVA (0 no publicadas de 1 MW o más); L9 y L10 coinciden paso a paso (razón
+  1,00), la diferencia de las figuras viejas era comparar máximos de noche de pasos distintos.
+- Cuenta Earthdata del laboratorio (`EARTHDATA_TOKEN_LAB`) creada y registrada.
+- En curso al cierre: areas-mas-meses, radios-termicos y limite-deteccion (plazo 02:00 UTC del 15-12); bloque
+  `tasks/BLOQUE_ARRANQUE_S225.md`.
+
 ### 2026-12-14 07:10 UTC (S223): main v1.310 (18 PR); incidente de Pages con archivos vacíos y su vigilancia; laboratorio por áreas de Cordón Caulle con tres sensores para la charla AT8.7; estudios de métodos, SAA, I5, Callaqui y atraso de MIROVA
 
 - Mergeados: #1338 v1.293, #1337 v1.294 (parte 7: saturadas como tope de escala), #1339 v1.295, #1340 v1.296, #1341
