@@ -3945,6 +3945,19 @@ va a Nicolás el mismo día.
 
 ## D38: El L1B de NASA no guarda la muestra I04 saturada en el techo; la vía la llevaba con ese valor y subestimaba la VRP de los focos que saturan. **CORREGIDA detrás de flag (registrada S217, 2026-12-10; `enable_v375_saturadas_al_techo`, encendido sólo en producción; la historia publicada no se reprocesa en el mismo PR)** S217
 
+> ⚠️ **S224 (2026-12-14, A113): dos cosas que el título y los «Límites» daban por pendientes ya ocurrieron.**
+> (i) **La historia publicada se reprocesó (ficha v1.241, PR #1284, 2026-12-10):** las 32 pasadas VIIRS 375 de la
+> historia de los 11 Tier A (desde 2025-02-15) con alguna muestra I04 saturada en el recorte de 45 km se reprocesaron
+> con la regla de producción (Nevados de Chillán 23, Copahue 7, Isluga 1, Lastarria 1); cambian 24, aparece una alerta
+> (Chillán 2026-11-29 19:18, 11,58 MW; MIROVA 11,11) y no se pierde ninguna (cifras de la fila v1.241 de la ficha).
+> (ii) **La cifra de las pasadas saturadas se decidió y se rotula (ficha v1.294, PR #1337, 2026-12-13; aprobado por
+> Nicolás el 2026-12-13):** se publica la cifra con el techo, como MIROVA, y el tablero la rotula como tope de escala
+> («no es una medición y puede quedar sobre o bajo el calor real»); el globo agrega el mínimo seguro (la cifra con la
+> radiancia del archivo) y, en la página principal, lo que publicó MIROVA; «Acerca de» explica el tope de cada sensor
+> (D21, D24, D38). Por eso «la historia publicada no se reprocesa en el mismo PR», «La historia publicada se reprocesa
+> después del merge, con decisión aparte» y «Qué cifra publicar en las pasadas saturadas es una decisión abierta» de
+> abajo describen el estado al registrar D38. El texto que sigue se conserva tal cual.
+
 **Qué es, en lenguaje de geólogo.** Un foco de lava muy caliente (un domo o una colada recién emitida) puede llenar
 el canal de 3,74 µm de VIIRS (I4, 375 m): el detector llega a su cuenta máxima y la radiancia real queda sin medir;
 sólo se sabe que es al menos la que el detector alcanzó a contar. Lo que importa para la potencia es la radiancia en exceso sobre
