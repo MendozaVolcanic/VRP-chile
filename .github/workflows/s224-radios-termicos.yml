@@ -1,6 +1,7 @@
 # S224, laboratorio (perfil experimental): baja escenas ASTER L1T nocturnas (bandas TIR 10, 13 y 14) sobre Cordón
 # Caulle y Nevados de Chillán y las recorta a +-15 km, para delimitar el suelo tibio de las áreas del laboratorio de
 # VRP por área. Corre sólo con push a la rama de corrida s224-radios-termicos, que no va a main y se conserva.
+# Segunda tanda: AST_L1T nocturno de Lastarria y AST_05 (emisividad) de Cordón Caulle y Chillán.
 # Token: EARTHDATA_TOKEN_LAB (cuenta del laboratorio, fila 1c de REGISTRO_CREDENCIALES), nunca EARTHDATA_TOKEN del NRT.
 name: s224-radios-termicos
 "on":
@@ -17,7 +18,7 @@ concurrency:
 jobs:
   bajar:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
         with:
@@ -38,7 +39,7 @@ jobs:
       - name: ASTER nocturno
         run: |
           date -u
-          python -I experiments/_s224_radios_termicos/bajar_aster.py experiments/_s224_radios_termicos/lista_aster.txt aster
+          python -I experiments/_s224_radios_termicos/bajar_aster.py experiments/_s224_radios_termicos/lista_tanda2.txt aster 4
           date -u
       - name: Borrar token
         if: always()
@@ -47,6 +48,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: aster_noche
+          name: aster_tanda2
           path: aster/*.tif
           retention-days: 7

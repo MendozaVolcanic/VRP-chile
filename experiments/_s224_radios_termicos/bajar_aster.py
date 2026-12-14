@@ -3,14 +3,15 @@
 nocturnas (LP DAAC, COG de 90 m) sobre Cordón Caulle y Nevados de Chillán, y guarda un recorte de +-15 km alrededor de
 cada volcán. POR QUÉ: delimitar el suelo tibio de cada área del laboratorio con un sensor de 90 m, para redibujar sus
 radios. Token: EARTHDATA_TOKEN_LAB (cuenta del laboratorio), nunca el del NRT. Ante 401 o 403 se detiene sin
-reintentar. Uso: python -I bajar_aster.py lista_aster.txt salida/"""
+reintentar. Segunda tanda: también AST_05 (emisividad, TIR 10 a 14) y Lastarria; 4 hilos.
+Uso: python -I bajar_aster.py lista.txt salida/ [hilos]"""
 import base64, json, math, os, sys, time
 import requests
 import rasterio
 from rasterio.windows import from_bounds
 from pyproj import Transformer
 
-PTS = {"PCC": (-40.525499, -72.146137), "Chillan": (-36.863, -71.377)}
+PTS = {"PCC": (-40.525499, -72.146137), "Chillan": (-36.863, -71.377), "Lastarria": (-25.168, -68.507)}
 MEDIO_KM = 15.0
 lista, out = sys.argv[1], sys.argv[2]
 os.makedirs(out, exist_ok=True)
@@ -22,23 +23,29 @@ except Exception as e:
     print("no se pudo leer exp:", type(e).__name__, flush=True)
 s = requests.Session()
 s.headers["Authorization"] = f"Bearer {tok}"
-n_ok = n_err = 0
-for linea in open(lista):
-    if not linea.strip():
-        continue
+import threading
+from concurrent.futures import ThreadPoolExecutor
+ALTO = threading.Event()
+cuenta = {"ok": 0, "err": 0}
+
+
+def uno(linea):
+    if ALTO.is_set() or not linea.strip():
+        return
     k, url = linea.split()
     nom = os.path.basename(url)
     dst = os.path.join(out, f"{k}__{nom}")
     if os.path.exists(dst):
-        continue
+        return
     r = s.get(url, timeout=120, allow_redirects=True)
     if r.status_code in (401, 403):
         print(f"ALTO: HTTP {r.status_code} en {nom}; no se reintenta", flush=True)
-        sys.exit(2)
+        ALTO.set()
+        return
     if r.status_code != 200:
         print(f"error HTTP {r.status_code} {nom}", flush=True)
-        n_err += 1
-        continue
+        cuenta["err"] += 1
+        return
     tmp = dst + ".full.tif"
     open(tmp, "wb").write(r.content)
     with rasterio.open(tmp) as src:
@@ -55,6 +62,12 @@ for linea in open(lista):
         with rasterio.open(dst, "w", **prof) as d:
             d.write(a, 1)
     os.remove(tmp)
-    n_ok += 1
-    print(f"ok {k} {nom} {a.shape} no-cero {int((a > 0).sum())}", flush=True)
-print(f"listo: {n_ok} bajados, {n_err} con error", flush=True)
+    cuenta["ok"] += 1
+    print(f"ok {k} {nom} {a.shape}", flush=True)
+
+
+hilos = int(sys.argv[3]) if len(sys.argv) > 3 else 1
+with ThreadPoolExecutor(hilos) as ex:
+    list(ex.map(uno, open(lista).read().splitlines()))
+print(f"listo: {cuenta['ok']} bajados, {cuenta['err']} con error{', DETENIDO por 401/403' if ALTO.is_set() else ''}", flush=True)
+sys.exit(2 if ALTO.is_set() else 0)
