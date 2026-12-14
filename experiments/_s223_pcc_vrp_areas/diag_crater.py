@@ -10,7 +10,8 @@ import comun as C
 from scipy import ndimage
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", line_buffering=True)
 OUT = sys.argv[1]
-polis = C.poligonos_agua(os.path.join(OUT, "insumos", "PuyehueCordonCaulle.geojson"))
+BASE = os.environ.get("VRP_BASE", OUT)
+polis = C.poligonos_agua(os.path.join(BASE, "insumos", "PuyehueCordonCaulle.geojson"))
 filas = [r for r in csv.DictReader(open(os.path.join(OUT, "pasadas.csv"), encoding="utf-8"))
          if r["tipo"] == "area" and r["clave"] == "crater" and r["vrp_mw"]]
 filas.sort(key=lambda r: -float(r["vrp_mw"]))
@@ -18,17 +19,16 @@ la0, lo0, R = C.AREAS[0][2], C.AREAS[0][3], C.AREAS[0][4]
 print("t_utc plat VRP_disco top5_MW resto_MW dL4_resto_medio dBT4_resto dBT5_resto dBT5_top5 cenit")
 for r in filas[:12] + filas[-4:]:
     b = f"{r['plat']}_{r['t_utc'][:13]}{r['t_utc'][14:16]}.npz"
-    f = next(p for p in (os.path.join(OUT, "recortes375_dic", b),
-                         os.path.join("D:/vrp-trabajo/temporales/s220/senal_persistente/sopas_viirs/recortes", b)) if os.path.exists(p))
+    f = next(p for p in (os.path.join(x, b) for x in C.dirs_recortes(BASE)) if os.path.exists(p))
     d = np.load(f)
     lat, lon = d["lat"].astype(float), d["lon"].astype(float)
-    L, B4, B5 = d["I04_rad"].astype(float), d["I04_bt"].astype(float), d["I05_bt"].astype(float)
+    L, _, B4, B5 = C.bandas(d)
     dd = C.dist(lat, lon, la0, lo0)
     agua = C.en_agua(polis, np.nan_to_num(lat), np.nan_to_num(lon))
     excl = ndimage.binary_dilation(agua, structure=np.ones((3, 3), bool))
     for _, a, o, rr in C.CALOR:
         excl |= C.dist(lat, lon, a, o) < rr + C.MARGEN_FONDO_KM
-    an = np.isfinite(L) & (dd >= R + 0.75) & (dd <= R + 3) & ~excl
+    an = np.isfinite(L) & (dd >= R + C.ANILLO_INT_KM) & (dd <= R + C.ANILLO_EXT_KM) & ~excl
     x = L[an]; m = np.median(x); s = np.median(np.abs(x - m)) * 1.4826; k = an.copy(); k[an] = x <= m + 3 * s
     fondo = np.median(L[k]); b4 = np.median(B4[k]); b5 = np.median(B5[k])
     den = np.isfinite(L) & (dd <= R)
