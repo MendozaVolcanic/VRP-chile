@@ -1,0 +1,13 @@
+anillo 0.75 a 3.0 km del borde; margen del calor conocido 0.75 km; separación de controles 1.5 km
+cielo: regla completa de Cordón Caulle
+Villarrica_grande VIIRS 375 m: controles por área (malla 1.0 km, lím 18.0 km): crater R=5.0 km: 0
+pasadas nocturnas en disco, noches 2026-09-14 a 2026-12-13: 271
+Cumbre, R 5 (inner_radius_km de volcanoes.yaml, KML de MIROVA): mediana de píxeles del área 391.5; lo resuelve
+[vrp_mw] piso Cumbre, R 5 (inner_radius_km de volcanoes.yaml, KML de MIROVA): sin valores de control
+Traceback (most recent call last):
+  File "C:\vrp-trabajo\temporales\s225\villarrica\medir\scripts\medir_r.py", line 412, in <module>
+    main()
+  File "C:\vrp-trabajo\temporales\s225\villarrica\medir\scripts\medir_r.py", line 363, in main
+    "sobre_ruido_despejadas": int(sum(f[f"{k}{suf}_sobre_ruido"] for f in desp)),
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: unsupported operand type(s) for +: 'int' and 'NoneType'
