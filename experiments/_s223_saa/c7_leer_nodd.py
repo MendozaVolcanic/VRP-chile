@@ -70,6 +70,11 @@ def ident(key):
 def sdr_bt(h, banda_prod, nombre_all, f0, f1, c0, c1):
     g = h[f"All_Data/{nombre_all}"]
     raw = g["BrightnessTemperature"][f0:f1, c0:c1]
+    if raw.dtype.kind == "f":
+        # bandas M de doble ganancia (M13): float32 sin factores; relleno negativo (-999.x)
+        bt = raw.astype(np.float64)
+        bt[bt < 0] = np.nan
+        return bt.astype(np.float32)
     fac = g["BrightnessTemperatureFactors"][:]
     bt = raw.astype(np.float64) * float(fac[0]) + float(fac[1])
     bt[raw >= 65528] = np.nan
