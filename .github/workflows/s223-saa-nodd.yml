@@ -1,0 +1,35 @@
+# S223: recortes crudos VIIRS (SDR de NOAA en NODD, AWS anónimo) de I04, I05 y M13 alrededor de una muestra de alertas
+# nocturnas VIIRS 375 de la vía, para medir si son destellos de la Anomalía Magnética del Atlántico Sur (filtro M13 de
+# Schroeder et al. 2014, p. PDF 7). Sólo laboratorio: no toca datos publicados, ni LAADS, ni el token del NRT.
+# Se dispara con un push a la rama s223-saa-nodd (workflow_dispatch sólo existe en la rama por defecto).
+# A43: "on" entre comillas.
+"on":
+  push:
+    branches: ["s223-saa-nodd"]
+    # Sólo cuando cambia la lista de pasadas a leer: un push de documentos no relee NODD.
+    paths: ["experiments/_s223_saa/muestra.json"]
+
+concurrency:
+  group: s223-saa-nodd
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  recortes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy h5py fsspec aiohttp requests
+      - name: Recortes desde NODD
+        run: python -I experiments/_s223_saa/scripts/c7_leer_nodd.py experiments/_s223_saa/muestra.json crudo 8
+      - uses: actions/upload-artifact@v4
+        with:
+          name: s223-saa-crudo
+          path: crudo/
+          retention-days: 7
