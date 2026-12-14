@@ -18,6 +18,14 @@
 //
 // LO QUE EL RECORD NO TRAE: el VRP de cada píxel. El VRP de una pasada es la suma sobre los alertados; el KMZ da esa
 // suma (la que muestra el tablero) en cada polígono, y el VRP del píxel sólo si algún record lo trae (`vrp_mw`).
+//
+// S226 (descarga de las últimas pasadas desde el panel de miniaturas). POR QUÉ: MIROVA ofrece el TIF y el KMZ sólo de
+// la última pasada; el turno quiere ver bajo los píxeles alertados si había nubes o si la escena quedó cortada. Cada
+// pasada puede traer `escena` ({archivo, png, quad}): el PNG de la miniatura va dentro del KMZ y se pone en el terreno
+// con un GroundOverlay (gx:LatLonQuad) desde las cuatro esquinas de la grilla de MIROVA (frontend/esquinas_grillas.js),
+// en la carpeta de la pasada, antes que sus polígonos y semitransparente. `nota` va en la descripción de la carpeta
+// (por ejemplo, «sin imagen» o «sin record del tablero»). gx:LatLonQuad estira la imagen entre las esquinas en
+// lat/lon; dentro de 51 km eso se aparta de la grilla UTM en metros, mucho menos que una celda de 375 m.
 
 (function (raiz) {
   "use strict";
@@ -110,7 +118,7 @@
     const lon0 = meridianoCentral(zonaUtm(Number(v.lon)));
     const out = [];
     out.push('<?xml version="1.0" encoding="UTF-8"?>');
-    out.push('<kml xmlns="http://www.opengis.net/kml/2.2">');
+    out.push('<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2">');
     out.push("<Document>");
     out.push("<name>" + xml("VRP Chile, " + nombreV + ", píxeles alertados") + "</name>");
     out.push("<description>" + xml(
@@ -156,11 +164,25 @@
       const via = !!p.via;
       const sat = satelite(r.sensor);
       const vrp = Number.isFinite(p.vrpMw) ? p.vrpMw : r.vrp_mw;
+      // S226: sin VRP del tablero (pasada que no está en sus datos) se dice, en vez de dejar « MW» vacío.
       const tituloPasada = (r.datetime_utc || "") + " UTC, " + instrumento(r.sensor, ladoKm) + (sat ? ", " + sat : "") +
-        ", " + num(vrp, 3) + " MW, " + nTotal + " píxel" + (nTotal === 1 ? "" : "es") +
+        ", " + (Number.isFinite(vrp) ? num(vrp, 3) + " MW" : "VRP sin dato del tablero") + ", " + nTotal + " píxel" + (nTotal === 1 ? "" : "es") +
         (pix.length < nTotal ? " (se incluyen " + pix.length + ")" : "");
       out.push("<Folder><name>" + xml(tituloPasada) + "</name>");
+      if (p.nota) out.push("<description>" + xml(p.nota) + "</description>");
       out.push("<TimeStamp><when>" + xml(cuandoKml(r.datetime_utc)) + "</when></TimeStamp>");
+      // S226: la escena va primero y con drawOrder 0, para quedar debajo de los polígonos; color = blanco con alfa 0xb3
+      // (70 % opaca), para ver el terreno a través de ella.
+      const esc = p.escena;
+      if (esc && esc.archivo && Array.isArray(esc.quad) && esc.quad.length === 4) {
+        out.push("<GroundOverlay><name>" + xml("Escena NTI, " + (r.datetime_utc || "") + " UTC") + "</name>" +
+                 "<description>" + xml("NTI de la pasada en la grilla UTM fija de MIROVA del volcán, tal como la muestra el " +
+                 "panel «Últimas 10 pasadas»: frío oscuro, caliente claro, rojo = píxel alertado, tramado = sin dato.") +
+                 "</description><TimeStamp><when>" + xml(cuandoKml(r.datetime_utc)) + "</when></TimeStamp>" +
+                 "<color>b3ffffff</color><drawOrder>0</drawOrder><Icon><href>" + xml(esc.archivo) + "</href></Icon>" +
+                 "<gx:LatLonQuad><coordinates>" + esc.quad.map(([lo, la]) => Number(lo).toFixed(7) + "," + Number(la).toFixed(7)).join(" ") +
+                 "</coordinates></gx:LatLonQuad></GroundOverlay>");
+      }
       pix.forEach((px, i) => {
         const cl = claseBt(px.bt_k);
         const anillo = esquinasCelda(px.lat, px.lon, ladoM, lon0, via);
@@ -232,41 +254,64 @@
     return Uint8Array.from(Buffer.from(texto, "utf8"));
   }
 
-  function zipUnArchivo(nombre, datos) {
-    const nom = utf8(nombre), crc = crc32(datos), n = datos.length;
-    const local = new Uint8Array(30 + nom.length), central = new Uint8Array(46 + nom.length), fin = new Uint8Array(22);
-    const dl = new DataView(local.buffer), dc = new DataView(central.buffer), df = new DataView(fin.buffer);
-    // cabecera local: versión 2.0, bit 11 (nombre en UTF-8), método 0, fecha DOS 1980-01-01
-    dl.setUint32(0, 0x04034b50, true); dl.setUint16(4, 20, true); dl.setUint16(6, 0x0800, true); dl.setUint16(8, 0, true);
-    dl.setUint16(10, 0, true); dl.setUint16(12, 0x21, true); dl.setUint32(14, crc, true); dl.setUint32(18, n, true);
-    dl.setUint32(22, n, true); dl.setUint16(26, nom.length, true); dl.setUint16(28, 0, true); local.set(nom, 30);
-    dc.setUint32(0, 0x02014b50, true); dc.setUint16(4, 20, true); dc.setUint16(6, 20, true); dc.setUint16(8, 0x0800, true);
-    dc.setUint16(10, 0, true); dc.setUint16(12, 0, true); dc.setUint16(14, 0x21, true); dc.setUint32(16, crc, true);
-    dc.setUint32(20, n, true); dc.setUint32(24, n, true); dc.setUint16(28, nom.length, true); dc.setUint16(30, 0, true);
-    dc.setUint16(32, 0, true); dc.setUint16(34, 0, true); dc.setUint16(36, 0, true); dc.setUint32(38, 0, true);
-    dc.setUint32(42, 0, true); central.set(nom, 46);
-    const desdeCentral = local.length + n;
-    df.setUint32(0, 0x06054b50, true); df.setUint16(4, 0, true); df.setUint16(6, 0, true); df.setUint16(8, 1, true);
-    df.setUint16(10, 1, true); df.setUint32(12, central.length, true); df.setUint32(16, desdeCentral, true); df.setUint16(20, 0, true);
-    const zip = new Uint8Array(desdeCentral + central.length + fin.length);
-    zip.set(local, 0); zip.set(datos, local.length); zip.set(central, desdeCentral); zip.set(fin, desdeCentral + central.length);
+  // S226: zip de varios archivos (doc.kml más los PNG de las escenas). POR QUÉ uno propio y no una biblioteca: el
+  // tablero no tiene dependencias externas y el formato sin compresión es corto; el PNG ya viene comprimido.
+  // archivos: [[nombre, Uint8Array], ...] en el orden en que van al zip.
+  function zipArchivos(archivos) {
+    const partes = [], centrales = [];
+    let desplazamiento = 0;
+    for (const [nombre, datos] of archivos) {
+      const nom = utf8(nombre), crc = crc32(datos), n = datos.length;
+      const local = new Uint8Array(30 + nom.length), central = new Uint8Array(46 + nom.length);
+      const dl = new DataView(local.buffer), dc = new DataView(central.buffer);
+      // cabecera local: versión 2.0, bit 11 (nombre en UTF-8), método 0, fecha DOS 1980-01-01
+      dl.setUint32(0, 0x04034b50, true); dl.setUint16(4, 20, true); dl.setUint16(6, 0x0800, true); dl.setUint16(8, 0, true);
+      dl.setUint16(10, 0, true); dl.setUint16(12, 0x21, true); dl.setUint32(14, crc, true); dl.setUint32(18, n, true);
+      dl.setUint32(22, n, true); dl.setUint16(26, nom.length, true); dl.setUint16(28, 0, true); local.set(nom, 30);
+      dc.setUint32(0, 0x02014b50, true); dc.setUint16(4, 20, true); dc.setUint16(6, 20, true); dc.setUint16(8, 0x0800, true);
+      dc.setUint16(10, 0, true); dc.setUint16(12, 0, true); dc.setUint16(14, 0x21, true); dc.setUint32(16, crc, true);
+      dc.setUint32(20, n, true); dc.setUint32(24, n, true); dc.setUint16(28, nom.length, true); dc.setUint16(30, 0, true);
+      dc.setUint16(32, 0, true); dc.setUint16(34, 0, true); dc.setUint16(36, 0, true); dc.setUint32(38, 0, true);
+      dc.setUint32(42, desplazamiento, true); central.set(nom, 46);
+      partes.push(local, datos); centrales.push(central);
+      desplazamiento += local.length + n;
+    }
+    const largoCentral = centrales.reduce((t, c) => t + c.length, 0);
+    const fin = new Uint8Array(22), df = new DataView(fin.buffer);
+    df.setUint32(0, 0x06054b50, true); df.setUint16(4, 0, true); df.setUint16(6, 0, true);
+    df.setUint16(8, archivos.length, true); df.setUint16(10, archivos.length, true);
+    df.setUint32(12, largoCentral, true); df.setUint32(16, desplazamiento, true); df.setUint16(20, 0, true);
+    const zip = new Uint8Array(desplazamiento + largoCentral + fin.length);
+    let i = 0;
+    for (const t of partes.concat(centrales, [fin])) { zip.set(t, i); i += t.length; }
     return zip;
   }
 
-  function kmz(pasadas, opciones) { return zipUnArchivo("doc.kml", utf8(kml(pasadas, opciones))); }
+  function zipUnArchivo(nombre, datos) { return zipArchivos([[nombre, datos]]); }
 
-  // VRP_<volcán>_<alcance>_<AAAAMMDD>_<HHMM>.kmz, sin tildes ni espacios (mismo criterio que descargas.js).
-  function nombreArchivo(volcan, alcance, fechaUtc) {
+  // S226: con escenas, el zip lleva también sus PNG (un nombre repetido entra una sola vez).
+  function kmz(pasadas, opciones) {
+    const archivos = [["doc.kml", utf8(kml(pasadas, opciones))]], vistos = new Set(["doc.kml"]);
+    for (const p of pasadas || []) {
+      const e = p && p.escena;
+      if (e && e.archivo && e.png && !vistos.has(e.archivo)) { vistos.add(e.archivo); archivos.push([e.archivo, e.png]); }
+    }
+    return zipArchivos(archivos);
+  }
+
+  // VRP_<volcán>_<alcance>_<AAAAMMDD>_<HHMM>.kmz, sin tildes ni espacios (mismo criterio que descargas.js). S226: la
+  // extensión es un parámetro, para que el PNG de las miniaturas use el mismo nombre.
+  function nombreArchivo(volcan, alcance, fechaUtc, extension) {
     const limpio = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
       .replace(/[^A-Za-z0-9-]+/g, "_").replace(/^_+|_+$/g, "");
     const m = String(fechaUtc || "").match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
     const sello = m ? m[1] + m[2] + m[3] + "_" + m[4] + m[5] : limpio(fechaUtc);
-    return ["VRP", limpio(volcan), limpio(alcance), sello].filter(Boolean).join("_") + ".kmz";
+    return ["VRP", limpio(volcan), limpio(alcance), sello].filter(Boolean).join("_") + "." + (extension || "kmz");
   }
 
   // ── Desde aquí, sólo navegador ──────────────────────────────────────────────────────────────────────────────────
-  function bajar(bytes, nombre) {
-    const blob = new Blob([bytes], { type: "application/vnd.google-earth.kmz" });
+  function bajar(bytes, nombre, tipo) {
+    const blob = new Blob([bytes], { type: tipo || "application/vnd.google-earth.kmz" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = nombre;
@@ -275,8 +320,8 @@
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
 
-  const api = { zonaUtm, meridianoCentral, convergenciaRad, esquinasCelda, claseBt, kml, crc32, zipUnArchivo, kmz,
-                nombreArchivo };
+  const api = { zonaUtm, meridianoCentral, convergenciaRad, esquinasCelda, claseBt, kml, crc32, zipUnArchivo, zipArchivos,
+                kmz, nombreArchivo, utf8 };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
   raiz.KmzPixeles = Object.assign(api, { bajar });
 })(typeof window !== "undefined" ? window : this);

@@ -210,7 +210,74 @@ const Miniaturas = (() => {
     return { tipo: "nada", texto: "Sin anomalía", title: "", vrp: 0, avisos };
   }
 
-  function tarjeta(base, entrada, siguiente, opts) {
+  // ── S226: descarga de las miniaturas (PNG) y KMZ de las pasadas marcadas ─────────────────────────────────────────
+  // POR QUÉ. MIROVA ofrece el TIF y el KMZ sólo de la última pasada. El turno quiere bajar la escena de cualquiera de
+  // las últimas 10 y verla en Google Earth bajo los píxeles alertados, para saber si había nubes o si quedó cortada en
+  // el borde de la franja. Sólo display: el PNG es el canvas de la tarjeta, los polígonos y el VRP son los del mapa del
+  // volcán (opts.kmzDe, la misma conversión que su botón KMZ) y la escena se ubica con las esquinas de la grilla de
+  // MIROVA (frontend/esquinas_grillas.js). Ningún valor publicado cambia. Prueba: tests/test_miniaturas_descarga_s226.py
+  const PASO_KM = { VIIRS375: 0.375, VIIRS750: 0.75, MODIS: 1 };
+  const descargaDisponible = () => typeof KmzPixeles !== "undefined";
+  const clave = (e) => e.datetime_utc + "|" + e.sensor;
+  const rotuloVolcan = (volcan, opts) => {
+    const v = typeof opts.volcanKmz === "function" ? opts.volcanKmz() : null;
+    return { v: v || { name: volcan, label: volcan }, label: (v && (v.label || v.name)) || volcan };
+  };
+
+  // VRP_<volcán>_<sensor>_<AAAAMMDD>_<HHMM>.png, con el criterio de KmzPixeles.nombreArchivo (sin tildes ni espacios).
+  function nombrePng(label, entrada) {
+    return KmzPixeles.nombreArchivo(label, entrada.sensor, entrada.datetime_utc, "png");
+  }
+
+  // Lo que va al KMZ por cada entrada marcada: {record, pixeles, vrpMw, via, ladoKm, escena?, nota}. pngDe(entrada) da
+  // los bytes del PNG de la tarjeta (o null si no hay imagen o no cargó). POR QUÉ la nota: una carpeta sin escena o
+  // sin polígonos tiene que decir por qué, para que el turno no la lea como «no había nada».
+  function pasadasKmz(entradas, fam, volcan, opts, pngDe) {
+    const E = typeof EsquinasGrillas !== "undefined" ? EsquinasGrillas : null;
+    const esq = E && E[volcan] && E[volcan][fam];
+    const { label } = rotuloVolcan(volcan, opts);
+    return entradas.map(e => {
+      const rec = typeof opts.recordDe === "function" ? opts.recordDe(e) : null;
+      const notas = [];
+      let p;
+      if (rec && typeof opts.kmzDe === "function") p = Object.assign({}, opts.kmzDe(rec));
+      else {
+        p = { record: { datetime_utc: e.datetime_utc, sensor: e.sensor, granule: e.granule,
+                        product_version: e.product_version, anomaly_pixels: [] },
+              pixeles: [], vrpMw: null, via: e.via_codigo_mirova === true, ladoKm: PASO_KM[fam] || 1 };
+        notas.push("No se encontró esta pasada en los datos del volcán del tablero: la carpeta no lleva polígonos ni " +
+                   "VRP; los alertados se ven en rojo en la escena.");
+      }
+      const png = e.archivo ? pngDe(e) : null;
+      if (png && esq) {
+        p.escena = { archivo: "escenas/" + nombrePng(label, e), png, quad: esq.quad };
+        notas.unshift("Escena NTI de la pasada bajo sus píxeles alertados, como en el panel «Últimas 10 pasadas».");
+      } else if (!e.archivo) {
+        notas.unshift((SIN_IMAGEN[e.sin_imagen] || "Sin imagen") + ": la carpeta lleva sólo los píxeles alertados.");
+      } else if (!esq) {
+        notas.unshift("Sin las esquinas de la grilla de MIROVA de este volcán: la escena no se pudo ubicar.");
+      } else {
+        notas.unshift("La imagen de la pasada no cargó en el navegador: la carpeta lleva sólo los píxeles alertados.");
+      }
+      p.nota = notas.join(" ");
+      return p;
+    });
+  }
+
+  // PNG de la tarjeta tal como se ve (gris, tramado, rojos), agrandado por un factor entero sin suavizar, para que
+  // cada celda se vea como un cuadrado nítido al abrirla o al estirarla en Google Earth.
+  function pngDeCanvas(cv) {
+    const n = cv.width, f = Math.max(1, Math.ceil(512 / n));
+    const g = document.createElement("canvas");
+    g.width = n * f; g.height = n * f;
+    const ctx = g.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(cv, 0, 0, n * f, n * f);
+    return new Promise((ok, mal) => g.toBlob(b => b ? b.arrayBuffer().then(a => ok(new Uint8Array(a)), mal)
+                                                    : mal(new Error("toBlob vacío")), "image/png"));
+  }
+
+  function tarjeta(base, entrada, siguiente, opts, ctl) {
     const est = estado(entrada, opts);
     const vrp = est.vrp;
     const nivel = opts.getLevel && vrp > 0 ? opts.getLevel(vrp) : null;
@@ -223,12 +290,13 @@ const Miniaturas = (() => {
     fecha.title = entrada.datetime_utc + " UTC · " + (entrada.granule || "");
     t.appendChild(fecha);
     const marco = nodo("div", "mini-marco");
+    let cv = null;
     if (entrada.archivo) {
-      const cv = nodo("canvas", "mini-canvas");
+      cv = nodo("canvas", "mini-canvas");
       cv.setAttribute("role", "img");
       cv.setAttribute("aria-label", `NTI de la pasada ${entrada.datetime_utc} UTC, ${nombreSensor(entrada.sensor)}`);
       const img = new Image();
-      img.onload = () => pintar(cv, img, entrada);
+      img.onload = () => { pintar(cv, img, entrada); if (ctl) ctl.lienzos.set(clave(entrada), cv); };
       img.onerror = () => { marco.textContent = "No cargó la imagen"; };
       img.src = `${base}/${entrada.archivo}`;
       marco.appendChild(cv);
@@ -263,6 +331,35 @@ const Miniaturas = (() => {
       }
     }
     pie.appendChild(nodo("div", "mini-sat", l3));
+    // S226: casilla para el KMZ y, con imagen, «⭳ PNG».
+    if (ctl) {
+      const fila = nodo("div", "mini-bajar");
+      const lab = nodo("label", "mini-marcar-lab");
+      const cb = nodo("input", "mini-marcar");
+      cb.type = "checkbox";
+      cb.title = "Incluir esta pasada en el KMZ de las marcadas";
+      cb.checked = ctl.marcadas.has(clave(entrada));
+      cb.addEventListener("change", () => {
+        if (cb.checked) ctl.marcadas.add(clave(entrada)); else ctl.marcadas.delete(clave(entrada));
+        ctl.alCambiar();
+      });
+      ctl.casillas.push([cb, entrada]);
+      lab.appendChild(cb);
+      lab.appendChild(nodo("span", null, "KMZ"));
+      fila.appendChild(lab);
+      if (entrada.archivo) {
+        const b = nodo("button", "mini-png", "⭳ PNG");
+        b.type = "button";
+        b.title = "Bajar la imagen de esta pasada tal como se ve aquí (NTI en gris, tramado = sin dato, rojo = alertado)";
+        b.addEventListener("click", () => {
+          if (!cv || !cv.width) return;
+          pngDeCanvas(cv).then(bytes => KmzPixeles.bajar(bytes, nombrePng(ctl.label(), entrada), "image/png"))
+            .catch(e => console.error("VRP Chile: no se pudo armar el PNG de la miniatura", e));
+        });
+        fila.appendChild(b);
+      }
+      pie.appendChild(fila);
+    }
     t.appendChild(pie);
     return t;
   }
@@ -298,6 +395,12 @@ const Miniaturas = (() => {
       .mini-no-medida .mini-vrp { color: var(--muted, #7a8fa6); font-style: italic; }
       .mini-marca { color: #ffab40; font-size: .72rem; }
       .mini-aviso { color: var(--muted, #7a8fa6); font-size: .75rem; margin-top: 8px; }
+      .mini-bajar { display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 3px; }
+      .mini-bajar label, .mini-descarga label { cursor: pointer; color: var(--muted, #7a8fa6); }
+      .mini-png, .mini-kmz { background: transparent; border: 1px solid var(--border, #3a4a5c); color: inherit;
+        border-radius: 4px; padding: 1px 6px; cursor: pointer; font: inherit; font-size: .72rem; }
+      .mini-kmz[disabled] { opacity: .5; cursor: default; }
+      .mini-descarga { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 8px; font-size: .8rem; }
     `;
     document.head.appendChild(s);
   }
@@ -342,9 +445,61 @@ const Miniaturas = (() => {
         cab.appendChild(nodo("small", "mini-nota",
           "NTI de cada pasada, de la más nueva a la más vieja; frío oscuro, caliente claro; rojo = píxel alertado; tramado = sin dato"));
         panel.appendChild(cab);
-        const grilla = nodo("div", "mini-grilla");
         const lista = idx.familias[fam] || [];
-        lista.forEach((e, i) => grilla.appendChild(tarjeta(base, e, lista[i + 1], opts)));
+        // S226: casillas y botones de descarga (ver pasadasKmz). Se arman sólo si cargó frontend/kmz_pixeles.js.
+        let ctl = null;
+        if (descargaDisponible()) {
+          ctl = { marcadas: new Set(), casillas: [], lienzos: new Map(), label: () => rotuloVolcan(volcan, opts).label,
+                  alCambiar: () => {} };
+          const barra = nodo("div", "mini-descarga");
+          const labT = nodo("label", "mini-todas-lab");
+          const todas = nodo("input", "mini-todas");
+          todas.type = "checkbox";
+          todas.title = "Marcar o desmarcar todas las pasadas de este sensor";
+          labT.appendChild(todas);
+          labT.appendChild(nodo("span", null, "todas"));
+          barra.appendChild(labT);
+          const bk = nodo("button", "mini-kmz", "⭳ KMZ de las marcadas (0)");
+          bk.type = "button";
+          bk.title = "Bajar para Google Earth las pasadas marcadas: una carpeta por pasada con su hora, la escena NTI " +
+            "puesta en el terreno y encima sus píxeles alertados (los del mapa del volcán). Las pasadas sin imagen van sólo " +
+            "con sus píxeles, y el KMZ lo dice.";
+          bk.disabled = true;
+          ctl.alCambiar = () => {
+            const n = ctl.marcadas.size;
+            bk.textContent = "⭳ KMZ de las marcadas (" + n + ")";
+            bk.disabled = n === 0;
+            todas.checked = n > 0 && n === ctl.casillas.length;
+          };
+          todas.addEventListener("change", () => {
+            for (const [cb, e] of ctl.casillas) {
+              cb.checked = todas.checked;
+              if (todas.checked) ctl.marcadas.add(clave(e)); else ctl.marcadas.delete(clave(e));
+            }
+            ctl.alCambiar();
+          });
+          bk.addEventListener("click", async () => {
+            const marcadas = lista.filter(e => ctl.marcadas.has(clave(e)));
+            if (!marcadas.length) return;
+            const pngs = new Map();
+            for (const e of marcadas) {
+              const cv = ctl.lienzos.get(clave(e));
+              if (cv) { try { pngs.set(clave(e), await pngDeCanvas(cv)); } catch (err) { console.error("VRP Chile: PNG de la miniatura", err); } }
+            }
+            const { v } = rotuloVolcan(volcan, opts);
+            const pas = pasadasKmz(marcadas, fam, volcan, opts, e => pngs.get(clave(e)) || null);
+            const op = { volcan: v, generado: new Date().toISOString().slice(0, 16).replace("T", " ") + " UTC" };
+            KmzPixeles.bajar(KmzPixeles.kmz(pas, op),
+              KmzPixeles.nombreArchivo(ctl.label(), "ultimas_pasadas_" + fam, marcadas[0].datetime_utc));
+          });
+          barra.appendChild(bk);
+          barra.appendChild(nodo("small", "mini-nota",
+            "Descargas: sólo las 10 últimas pasadas de cada sensor (las que guarda el tablero). «⭳ PNG» baja la imagen " +
+            "tal como se ve; el KMZ pone en Google Earth la escena de cada pasada marcada bajo sus píxeles alertados."));
+          panel.appendChild(barra);
+        }
+        const grilla = nodo("div", "mini-grilla");
+        lista.forEach((e, i) => grilla.appendChild(tarjeta(base, e, lista[i + 1], opts, ctl)));
         panel.appendChild(grilla);
         panel.appendChild(nodo("div", "mini-aviso",
           "Una anomalía puede deberse a incendios u otras fuentes no volcánicas. Una nube puede ocultarla o atenuarla. " +
@@ -356,5 +511,6 @@ const Miniaturas = (() => {
     return panel;
   }
 
-  return { montar, cargarIndice, VIGENCIA_MS, fallasIndice: () => Object.assign({}, fallas), _pintar: pintar, _estado: estado };
+  return { montar, cargarIndice, VIGENCIA_MS, fallasIndice: () => Object.assign({}, fallas), _pintar: pintar, _estado: estado,
+           _pasadasKmz: pasadasKmz, _nombrePng: nombrePng };
 })();
