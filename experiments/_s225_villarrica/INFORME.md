@@ -57,7 +57,18 @@ Mapa: `figuras\mapa_Villarrica.png` (Sentinel-2 del 27-nov, la lava en rojo dent
   decisión sobre o bajo el piso coincidió en 99,7 % de las filas); las otras tres lecturas pasaron. Restando el
   corrimiento mediano por satélite las cuatro pasan (suma 0,067 MW, estimado y probado en las mismas 6 pasadas).
 * Se siguió con NODD tal como se selló y se repitió todo con la geolocalización corregida (cambio declarado 1): la
-  respuesta no cambia (0 de 78; `medir\salidas\Villarrica_v1_geoloc_nasa\analisis_salida.txt`).
+  respuesta no cambia (0 de 78; `medir\salidas\Villarrica_v1_geoloc_nasa\analisis_salida.txt`). Esa corrida es
+  secundaria: el corrimiento se estimó y se probó en las mismas 6 pasadas.
+* Suma del cráter de Chillán (círculo de 0,9 km) por pasada, L1B contra NODD (`salidas\identidad_salida.txt`):
+  26-nov 05:30 4,12 contra 4,67 MW (la única que difiere: pasada de NOAA-20, la del corrimiento mayor); 01-dic 8,80
+  contra 8,81; 10-dic 6,04 contra 6,03; 07-nov 10,92 contra 10,92; 12-nov 7,88 contra 7,88; 14-nov 11,96 contra
+  11,97. Con la geolocalización corregida, la del 26-nov da 4,12 contra 4,13.
+* Decisión de la coordinadora S225: seguir con NODD, declarado, porque el área y sus controles salen de la misma
+  fuente (la prueba calibrada es válida por dentro), la radiometría es idéntica y la decisión sobre o bajo el piso
+  coincide en el 99,7 % de las filas. Por la misma razón **no se comparan decimales de la suma de Villarrica (NODD)
+  con los de Chillán ni Cordón Caulle (L1B)**; sólo conclusiones.
+* El margen del círculo es de 0,375 km, unas 5 veces el corrimiento mayor (0,076 km, NOAA-20) y 20 veces el menor
+  (0,019 km, NOAA-21): el corrimiento no saca al lago de lava del círculo, sólo cambia qué píxeles del borde entran.
 
 ## 4. Resultado (círculo principal, 0,41 km; `medir\salidas\Villarrica_v1\analisis_salida.txt`)
 
@@ -122,6 +133,13 @@ así que no se cuentan como «el laboratorio ve lo que MIROVA no».
    midió con controles hasta 25 km (`VRP_LIM_KM=25`; los recortes cubren 25,5 km). Sólo sirve para el piso.
 3. Análisis posterior por distancia de las alertas de MIROVA (`scripts\mirova_distancia.py`), no preregistrado.
 4. El preregistro dice «hacia las 13:30 UTC»; el sello es de las 13:20:29.
+5. Condiciones de la coordinadora S225 para usar NODD, recibidas DESPUÉS de medir y de entregar el resultado (no se
+   pudieron sellar antes de mirar Villarrica; se cumplen así): (1) la diferencia de geolocalización ya estaba en el
+   preregistro sellado; que no se comparan decimales con Chillán ni Cordón Caulle se agrega aquí y en la sección 3,
+   y el informe no lo hace; (2) el margen de 0,375 km frente al corrimiento, con la cifra, en la sección 3; (3) la
+   comparación con MIROVA que decide es por noche y por categoría (alerta sí o no contra sobre el piso sí o no), como
+   estaba sellado; la de MW en la misma pasada es descriptiva y no decide nada; (4) la salida de identidad, la
+   decisión y la línea de 4,12 contra 4,67 MW, en la sección 3.
 
 ## 8. Verificador limpio
 
