@@ -11,7 +11,7 @@
 <style>
 :root {
   --bg: #0a1628; --panel: #0f1a2a; --border: #1a3a5c;
-  --text: #e0e7f0; --muted: #7a8fa6;
+  --text: #e0e7f0; --muted: #93a6ba;
   --green: #4caf50; --yellow: #ffc107; --orange: #ff9800; --red: #f44336;
   --cyan: #00bcd4; --pink: #e91e63;
 }
@@ -786,7 +786,7 @@ function chartConfig(datasets, marcasCnm, conLeyenda) {
       interaction: { mode: "indexMasSol", intersect: false },  // S151: "index" + el sol bajo el cursor
       plugins: {
         craterNoMedido: { marcas: marcasCnm || [] },   // R3F5-101
-        legend: { display: !!conLeyenda || typeof LeyendaComun === "undefined", labels: { color: "#7a8fa6", font: { size: 10 } } },   // S205
+        legend: { display: !!conLeyenda || typeof LeyendaComun === "undefined", labels: { color: "#93a6ba", font: { size: 10 } } },   // S205
         tooltip: { callbacks: {
           title: (items) => items[0].parsed.x ?
             new Date(items[0].parsed.x).toISOString().slice(0,10) : "",
@@ -796,12 +796,12 @@ function chartConfig(datasets, marcasCnm, conLeyenda) {
       scales: {
         x: { type: "time", time: { unit: "day", tooltipFormat: "yyyy-MM-dd" },
              grid: { color: "rgba(26,58,92,0.4)" },
-             ticks: { color: "#7a8fa6", font: { size: 9 }, maxRotation: 45 } },
+             ticks: { color: "#93a6ba", font: { size: 9 }, maxRotation: 45 } },
         y: { type: currentScale === "log" ? "logarithmic" : "linear",
              min: currentScale === "log" ? undefined : 0,
              grid: { color: "rgba(26,58,92,0.4)" },
-             ticks: { color: "#7a8fa6", font: { size: 9 } },
-             title: { display: true, text: "VRP (MW)", color: "#7a8fa6", font: { size: 10 } } }
+             ticks: { color: "#93a6ba", font: { size: 9 } },
+             title: { display: true, text: "VRP (MW)", color: "#93a6ba", font: { size: 10 } } }
       }
     }
   };
