@@ -59,6 +59,9 @@ _spec.loader.exec_module(P)
 
 NUBE_PCT = 80
 DESDE = P.DESDE
+# S223: 60 s por pedido. POR QUÉ: una respuesta normal tarda 3 a 9 s (medido el 2026-12-14); con 180 s, una API
+# colgada en los 11 volcanes pasaba de los 20 min del job diario y ese día no se publicaba nada.
+ERA5_TIMEOUT_S = 60
 ERA5_URL = ("https://archive-api.open-meteo.com/v1/archive?latitude={lat}&longitude={lon}&start_date={ini}"
             "&end_date={fin}&hourly=cloud_cover&models=era5&timezone=GMT")
 NOMBRE = {"crater": "Cráter", "geotermia": "Geotermia", "agua": "Agua", "vegetacion": "Vegetación",
@@ -97,7 +100,7 @@ def era5(volcan, lat, lon, fin, bajar):
     if bajar or not f.exists():
         try:
             d = json.loads(urllib.request.urlopen(ERA5_URL.format(lat=lat, lon=lon, ini="2025-02-14", fin=fin),
-                                                  timeout=180).read())
+                                                  timeout=ERA5_TIMEOUT_S).read())
             t = d["hourly"]["time"]
             texto = json.dumps({"fuente": "ERA5 (Hersbach et al. 2020, doi 10.1002/qj.3803) vía Open-Meteo, "
                                           "models=era5, CC BY 4.0", "celda_lat": d["latitude"],

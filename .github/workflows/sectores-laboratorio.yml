@@ -44,7 +44,8 @@ concurrency:
 jobs:
   serie:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    # 30: 11 pedidos ERA5 de hasta 60 s (ERA5_TIMEOUT_S) si Open-Meteo se cuelga, mas unos 5 min de serie y pruebas.
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
         with:
