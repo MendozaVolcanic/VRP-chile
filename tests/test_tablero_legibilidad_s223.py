@@ -56,7 +56,7 @@ def test_p6_index_sin_texto_gris_viejo():
     permitidos = ('radius: v.radius_km * 1000, color: "#7a8fa6", weight: 1,', '<span style="color:#7a8fa6">📍 ${dc.far}</span>')
     assert all(any(p in l for p in permitidos) for l in restantes), restantes
     assert len(restantes) == 2, restantes
-    assert src.count('bodyColor:"#93a6ba"') == 4, "texto de los tooltips de los gráficos, sobre #0f3460"
+    assert src.count('bodyColor:"#93a6ba"') == 3, "texto de los tooltips de los gráficos, sobre #0f3460"   # S226: 4 -> 3, sin «Comparar con MIROVA»
 
 
 def test_p6_botones_activos_y_enlaces_de_descarga():

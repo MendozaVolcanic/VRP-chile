@@ -245,7 +245,8 @@ process.stdout.write(JSON.stringify({ noche: latestDetection(R, false, 5).vrp, d
 
 
 def test_index_las_cifras_y_barras_del_periodo_son_nocturnas():
-    """Los llamadores: las barras, las cifras, la VRE y la comparación leen filteredNoche; la tabla, todas las pasadas."""
+    """Los llamadores: las barras, las cifras y la VRE leen filteredNoche; la tabla, todas las pasadas. S226: sin el gráfico
+    «Comparar con MIROVA» (la comparación pasó a comparacion.html), así que hay un sol propio menos."""
     src = (FRONT / "index.html").read_text(encoding="utf-8")
     det = _fuente(src, "renderDetail")
     assert "const filteredNoche = filtered.filter(r => r._diurna !== true);" in det
@@ -253,8 +254,8 @@ def test_index_las_cifras_y_barras_del_periodo_son_nocturnas():
     assert "for (const r of filteredNoche) {" in det                       # caja VRE
     assert "const modis = filteredNoche.filter(" in det                    # barras
     assert "const sorted = [...filteredNoche]" in det                      # curva VRE
-    assert "const ours = filteredNoche.filter(" in det                     # comparación
-    assert det.count("DiurnoTablero.dataset(diaPropios)") == 2             # soles propios en VRP y en comparación
+    assert "const ours = filteredNoche.filter(" not in det                 # S226: sin la pestaña de comparación
+    assert det.count("DiurnoTablero.dataset(diaPropios)") == 1             # soles propios en el gráfico de VRP
     assert det.count("agregarMarcaDiurna(td, r)") == 2                     # las dos clases de fila de la tabla
     cards = _fuente(src, "buildCards")
     # S225 (tarjeta simple): la detección diurna salió de la tarjeta (está en la página del volcán y en la revisión por

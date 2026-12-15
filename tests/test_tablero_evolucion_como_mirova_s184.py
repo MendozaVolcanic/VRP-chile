@@ -12,8 +12,11 @@ QUÉ FIJA, ejecutando en node las funciones reales de index.html (y cambio_detec
 - Paridad record por record con la expresión de eqVrp copiada de la página, sobre datos reales de tres volcanes
   (Chillán, Láscar y Puyehue-Cordón Caulle, cuyo cráter es de 20 km), con «Solo cráter» y con «Incluir lejanas».
 - Los casos sintéticos de cada regla (cráter, fuera, clase far, artefacto, cero, fecha mala) con su control.
-- Unir historia y ventana reciente, ventanas, ejes, clases de la escala (sacadas de LEVELS, sin umbrales nuevos),
-  una marca de MIROVA por pasada (no el máximo diario) y los datasets (rótulos que busca cambio_detector.js).
+- Unir historia y ventana reciente, ventanas, ejes, clases de la escala (sacadas de LEVELS, sin umbrales nuevos) y los
+  datasets (rótulos que busca cambio_detector.js).
+- S226 (aprobado por Nicolás el 2026-12-14): la evolución ya no dibuja la referencia de MIROVA (vive en comparacion.html,
+  tests/test_grafico_volcan_sin_mirova_s226.py). Se quitaron la prueba de la marca de MIROVA por pasada y las funciones de
+  MIROVA de la extracción; las pruebas de datasets y de datosEvol exigen ahora que no haya series de MIROVA.
 - Que la página baja la historia sólo del volcán abierto, y que el gráfico de distancia del período usa la misma
   distancia (A102).
 
@@ -45,13 +48,12 @@ FUNCIONES = ["parseUtcMs", "_havKm", "f5CoreMagnitude", "mirovaEqVrp", "mirovaEq
              "origenClaseDePasada", "distanciaClaseDePasada", "rotuloDistOrigen",   # S216: origen de la clase (decisión 6)
              "escenaSinDato", "isValidDetection", "esOblicuaEvol", "textoCenitEvol", "clasesGraficoEvol",
              "ultimaPasadaEvol", "vrpPublicadoEvol", "ultimaConCalorEvol", "mwEvol", "haceEvol", "textoUltimaPasadaEvol", "marcasEvol", "tMinRecords",
-             "unirHistoriaEvol", "enVentanaEvol", "puntosMirovaEvol", "clasesEscalaEvol", "ejeLogEvol",
+             "unirHistoriaEvol", "enVentanaEvol", "clasesEscalaEvol", "ejeLogEvol",
              "ejeDistEvol", "ejeXEvol", "rotuloFueraEvol", "inicioDatosEvol", "datosEvol", "datasetsEvol",
-             "fechaUtcEvol", "inicioMirovaEvol", "historiaEvol", "armarEvolucion", "mirovaEsDia", "mirovaPointStyle", "mirovaPointFill",
-             "mirovaPointRadius", "mirovaSufijoSinGeo", "mirovaLineasDia", "mirovaIconoSol", "mirovaDiaDataset",
+             "fechaUtcEvol", "historiaEvol", "armarEvolucion",
              "nombreSensor"]   # S220: nombre del sensor en el tooltip
 CONSTANTES = ["ORIGEN_CENTRO_MIROVA", "USE_F5_CORE", "F5_R_CORE_KM", "F5_BT_EXT_K", "LEVELS", "EVOL_DIAS", "EVOL_GRIS", "EVOL_LOG_MIN_MW",
-              "EVOL_LOG_MAX_MW", "EVOL_SERIES", "MIROVA_SIN_GEO_TXT", "MIROVA_DIA_TXT", "MIROVA_DIA_RAYOS", "_iconosSol",
+              "EVOL_LOG_MAX_MW", "EVOL_SERIES",
               "_historiaEvol", "_evolOcultas", "EVOL_MODOS", "palitosEvolPlugin", "lineasEvolPlugin", "EVOL_CENIT_OBLICUO",
               "NOTA_CENIT_EVOL", "EVOL_EXTREMO_MW", "EVOL_COLOR_LINEA", "EVOL_LIMITE_DETECCION_MW", "EVOL_COLOR_MARCA",
               "ETIQUETA_SENSOR", "EVOL_MISMA_PASADA_MS", "EVOL_PRIORIDAD_ESTADO", "EVOL_FILA_MARCA"]
@@ -301,26 +303,6 @@ console.log(JSON.stringify({ vacio: ejeLogEvol([]), debil: ejeLogEvol([0.003, 5]
     assert o["d25"] == {"min": 0, "max": 25} and o["dsin"] == {"min": 0, "max": 25}
 
 
-def test_mirova_una_marca_por_pasada(tmp_path):
-    recs = [
-        {"datetime_utc": "2026-10-01 05:00", "sensor": "VIIRS375", "VRP_MW": "3.5"},
-        {"datetime_utc": "2026-10-01 06:40", "sensor": "VIIRS375", "VRP_MW": "1.2", "source": "ocr"},  # mismo día
-        {"datetime_utc": "2026-10-01 07:00", "sensor": "VIIRS", "VRP_MW": "2", "sin_geometria": True},
-        {"datetime_utc": "2026-10-01 08:00", "sensor": "VIIRS375", "VRP_MW": "0"},        # cero: no se dibuja
-        {"datetime_utc": "2026-10-01 09:00", "sensor": "OTRO", "VRP_MW": "9"},            # sensor sin serie
-    ]
-    cuerpo = """
-const info = s => s === "VIIRS375" ? { color: "#e91e63", label: "VIIRS 375m" } : s === "VIIRS" ? { color: "#00bcd4", label: "VIIRS 750m" } : null;
-console.log(JSON.stringify({ noche: puntosMirovaEvol(DATOS, info, false), dia: puntosMirovaEvol(DATOS.slice(0, 1), info, true) }));
-"""
-    o = _node(tmp_path, cuerpo, recs)
-    n = o["noche"]
-    assert [p["y"] for p in n] == [3.5, 1.2, 2.0], n          # dos pasadas del mismo día: dos marcas
-    assert [p["ocr"] for p in n] == [False, True, False] and [p["sinGeo"] for p in n] == [False, False, True]
-    assert n[0]["x"] == T_20261001_0500Z and n[0]["dt"] == "2026-10-01 05:00" and n[2]["sensor"] == "VIIRS 750m"
-    assert all(p["dia"] is False for p in n) and o["dia"][0]["dia"] is True
-
-
 def test_datasets(tmp_path):
     pts = [
         {"t": 1, "grupo": "VIIRS375", "y": 2.0, "enCrater": True, "dist": 1.0, "sensor": "VIIRS_NOAA21"},
@@ -329,26 +311,25 @@ def test_datasets(tmp_path):
         {"t": 4, "grupo": "VIIRS750", "y": 0.5, "enCrater": False, "dist": 32.0, "sensor": "VIIRS_NOAA20_750"},
     ]
     cuerpo = """
-const m = [{ label: "MIROVA VIIRS 375m (ref.)", data: [] }];
 const f = ds => ds.map(d => ({ label: d.label, n: d.data.length, palitos: !!d.palitos, color: d.borderColor,
   ys: d.data.map(x => x.y === undefined ? null : x.y) }));
-const dd = datasetsEvol(DATOS, m, "dist", false, 25);
+const dd = datasetsEvol(DATOS, "dist", false, 25);
 const recorte = dd[1].data.map(x => [x.y, x.recortada, dd[1].pointStyle({ raw: x })]);
 _evolOcultas.add("VIIRS 375m");
-const oculta = datasetsEvol(DATOS, m, "log", false).map(d => [d.label, !!d.hidden]);
-console.log(JSON.stringify({ log: f(datasetsEvol(DATOS, m, "log", false)), lejanas: f(datasetsEvol(DATOS, m, "lin", true)),
+const oculta = datasetsEvol(DATOS, "log", false).map(d => [d.label, !!d.hidden]);
+console.log(JSON.stringify({ log: f(datasetsEvol(DATOS, "log", false)), lejanas: f(datasetsEvol(DATOS, "lin", true)),
   dist: f(dd), gris: EVOL_GRIS, recorte, oculta }));
 """
     o = _node(tmp_path, cuerpo, pts)
     log = o["log"]
-    assert [d["label"] for d in log] == ["MODIS", "VIIRS 375m", "Fuera del cráter: no publicada", "MIROVA VIIRS 375m (ref.)"]
+    assert [d["label"] for d in log] == ["MODIS", "VIIRS 375m", "Fuera del cráter: no publicada"]   # S226: sin MIROVA
     assert re.match(r"^MODIS", log[0]["label"]) and re.match(r"^VIIRS\b.*375", log[1]["label"])  # cambio_detector.js
     assert log[0]["ys"] == [5.0] and log[1]["ys"] == [2.0] and log[2]["ys"] == [1.0, 0.5]
     assert log[0]["palitos"] and log[2]["palitos"] and log[2]["color"] == o["gris"]
     assert log[1]["color"] == "#e91e63"
     assert o["lejanas"][2]["label"] == "Fuera del cráter (contada con «Incluir lejanas»)"
     d = o["dist"]
-    # distancia: sin MIROVA, sin palitos, y la pasada sin distancia no se dibuja
+    # distancia: sin palitos, y la pasada sin distancia no se dibuja
     assert [x["label"] for x in d] == ["VIIRS 375m", "Fuera del cráter: no publicada"], d
     assert d[0]["ys"] == [1.0] and d[1]["ys"] == [12.0, 25.0] and not any(x["palitos"] for x in d)
     # 32 km queda en el techo de 25 con triángulo; 12 km, en su lugar con círculo
@@ -427,7 +408,7 @@ def test_datos_evol_filtros(tmp_path):
 const d = DATOS;
 const visibles = { MODIS: true, VIIRS375: true, VIIRS750: true, MIROVA: true };
 const r = o => { const x = datosEvol(Object.assign({ d, histTodas: null, innerKm: 5, sensorKey: "COMB", visible: visibles, hasMirova: true }, o));
-  return { todos: x.todos.map(p => p.grupo + (p.enCrater ? "" : "*")), noche: x.mirovaNoche.map(p => p.sensor), dia: x.mirovaDia.map(p => p.sensor) }; };
+  return { todos: x.todos.map(p => p.grupo + (p.enCrater ? "" : "*")), claves: Object.keys(x).sort() }; };
 const hist = [{ t: 0, grupo: "MODIS", enCrater: true, y: 1 }, { t: Date.parse("2026-11-10T05:00:00Z"), grupo: "MODIS", enCrater: true, y: 1, viejo: true }];
 const u = datosEvol({ d, histTodas: hist, innerKm: 5, sensorKey: "COMB", visible: visibles, hasMirova: true }).todos;
 console.log(JSON.stringify({
@@ -438,11 +419,11 @@ console.log(JSON.stringify({
 """
     o = _node(tmp_path, cuerpo, _datos_d())
     assert o["comb"]["todos"] == ["MODIS", "VIIRS375", "VIIRS750", "VIIRS750*"], o["comb"]
-    assert o["comb"]["noche"] == ["MODIS", "VIIRS 375m"] and o["comb"]["dia"] == ["VIIRS 375m", "VIIRS 750m"], o["comb"]
-    assert o["v375"] == {"todos": ["VIIRS375"], "noche": ["VIIRS 375m"], "dia": ["VIIRS 375m"]}, o["v375"]
-    assert o["apagado"]["todos"] == ["MODIS", "VIIRS375"] and o["apagado"]["dia"] == ["VIIRS 375m"], o["apagado"]
-    assert o["sinMirova"]["noche"] == [] and o["sinMirova"]["dia"] == [] and len(o["sinMirova"]["todos"]) == 4
-    assert o["sombra"]["noche"] == [] and o["sombra"]["dia"] == []
+    # S226: con referencia de MIROVA en los datos y su botón prendido, datosEvol ya no la entrega (vive en comparacion.html)
+    assert o["comb"]["claves"] == ["pasadas", "todos"], o["comb"]
+    assert o["v375"]["todos"] == ["VIIRS375"], o["v375"]
+    assert o["apagado"]["todos"] == ["MODIS", "VIIRS375"], o["apagado"]
+    assert len(o["sinMirova"]["todos"]) == 4 and o["sombra"]["todos"] == o["comb"]["todos"]
     # de la historia sólo entra lo anterior al primer record reciente; lo reciente entra entero (4 pasadas)
     assert o["union"][0] == [True, False, "MODIS"] and not any(x[1] for x in o["union"]) and len(o["union"]) == 5, o["union"]
 
@@ -493,6 +474,7 @@ out.pedidos1 = PEDIDOS.slice(); out.cargando = titulos(host);
 await espera(); await espera();
 out.vivos = VIVOS.size; out.creados = CREADOS; out.lista = titulos(host);
 out.ejeX = [charts["evol-0"].options.scales.x.min, charts["evol-1"].options.scales.x.min];
+out.etiquetasConMirova = etiquetas("evol-0").concat(etiquetas("evol-1"));
 out.leyenda = [charts["evol-0"].options.plugins.legend.display !== false, charts["evol-1"].options.plugins.legend.display !== false];
 armarEvolucion(host, V11, d, 5, {}); out.pedidos2 = PEDIDOS.length; out.vivos2 = VIVOS.size;
 // leyenda: apagar una serie la apaga en los dos paneles y sigue apagada al rearmar
@@ -530,6 +512,7 @@ console.log(JSON.stringify(out));
     assert o["pedidos2"] == 1 and o["vivos2"] == 2             # una sola descarga por volcán y sesión
     assert o["apagadaEnAmbos"] == [True, True] and o["apagadaTrasRearmar"] is True
     assert "VIIRS 750m" not in o["sinV750"] and not any("MIROVA" in x for x in o["sinV750"]), o["sinV750"]
+    assert not any("MIROVA" in x for x in o["etiquetasConMirova"]), o["etiquetasConMirova"]   # S226: ni con su botón prendido
     assert o["grisLejanas"] == "Fuera del cráter (contada con «Incluir lejanas»)"
     assert o["tooltip"][1].endswith("fuera del cráter (contada con «Incluir lejanas»)"), o["tooltip"]
     assert o["dist"][0] == 0 and o["dist"][1] == 25 and o["dist"][2] == [[25, True]], o["dist"]
@@ -649,12 +632,12 @@ const f = ds => ds.map(d => ({ label: d.label, n: d.data.length,
   forma: d.data.map(x => typeof d.pointStyle === "function" ? d.pointStyle({ raw: x }) : d.pointStyle),
   relleno: d.data.map(x => typeof d.pointBackgroundColor === "function" ? d.pointBackgroundColor({ raw: x }) : d.pointBackgroundColor) }));
 console.log(JSON.stringify({
-  con: f(datasetsEvol(DATOS, [], "log", false, null, DATOS[1])),
-  sinAnomalia: f(datasetsEvol(DATOS, [], "log", false, null, { t: 9, y: undefined })),
+  con: f(datasetsEvol(DATOS, "log", false, null, DATOS[1])),
+  sinAnomalia: f(datasetsEvol(DATOS, "log", false, null, { t: 9, y: undefined })),
   // la última pasada no vio nada pero cae a la misma hora que una pasada con anomalía de otro satélite: sin estrella
-  mismaHora: f(datasetsEvol(DATOS, [], "log", false, null, { t: 1, y: undefined })),
-  fueraVentana: f(datasetsEvol(DATOS, [], "log", false, null, { t: 99, y: 5, dist: 1 })),
-  dist: f(datasetsEvol(DATOS, [], "dist", false, 25, DATOS[2])) }));
+  mismaHora: f(datasetsEvol(DATOS, "log", false, null, { t: 1, y: undefined })),
+  fueraVentana: f(datasetsEvol(DATOS, "log", false, null, { t: 99, y: 5, dist: 1 })),
+  dist: f(datasetsEvol(DATOS, "dist", false, 25, DATOS[2])) }));
 """
     o = _node(tmp_path, cuerpo, pts)
     con = {d["label"]: d for d in o["con"]}
@@ -738,7 +721,7 @@ console.log(JSON.stringify(out));
 """
     o = _arnes(tmp_path, cuerpo, _datos_d())
     assert not any("datos desde" in t for t in o["cargando"]), o["cargando"]
-    assert "MIROVA desde el 2026-11-01" in o["cargando"][1], o["cargando"]
+    assert not any("MIROVA desde" in t for t in o["cargando"]), o["cargando"]   # S226: el gráfico ya no dibuja a MIROVA
     assert o["fallo"][0] == "fallo" and "datos desde" not in o["fallo"][1] and "no se pudo" in o["fallo"][1], o["fallo"]
     assert o["sinReintento"] == 0 and o["reintento"] == 1, o
     assert o["lista"][0] == "lista" and "datos desde el 2026-11-10" in o["lista"][1][1], o["lista"]

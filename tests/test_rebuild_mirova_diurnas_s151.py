@@ -138,19 +138,11 @@ def _codigo(src):
 def test_frontend_el_ocr_diurno_solo_llega_al_dibujo():
     idx = _codigo((ROOT / "frontend" / "index.html").read_text(encoding="utf-8"))
     dia = _codigo((ROOT / "frontend" / "diario.html").read_text(encoding="utf-8"))
-    # index: records_dia_ocr se carga en mirovaDiaOcr, y mirovaDiaOcr solo entra a mDia (el dibujo del sol)
-    assert len(_usos(idx, "records_dia_ocr")) == 1
-    usos_idx = [ln.strip() for ln in idx.splitlines() if _usos(ln, "mirovaDiaOcr")]
-    # S180: 3 -> 2. Hasta S180 loadVolcano armaba dos objetos de allData (uno vacío para los 34 sin datos); desde que los
-    # 34 se leen de la sombra hay uno solo (con mirova null, mirovaDiaOcr queda []). Lo vigilado no cambia: fuera de
-    # cargarlo, el único uso es el filtro del dibujo (mDia), y ninguna métrica ni confirmación lo lee (abajo).
-    # S184: 2 -> 3. La evolución «como MIROVA» (datosEvol, que alimenta armarEvolucion) dibuja el mismo sol por pasada en
-    # sus dos paneles: es otro filtro de dibujo (`const mDia = conMirova ? ...`), que sólo va a puntosMirovaEvol.
-    assert len(usos_idx) == 3, usos_idx          # el objeto de allData y los dos filtros del dibujo
-    assert sum("const mDia" in ln for ln in usos_idx) == 2, usos_idx
-    cuerpo_evol = idx.split("function datosEvol(", 1)[1].split("\nfunction ", 1)[0]
-    assert len(_usos(cuerpo_evol, "mirovaDiaOcr")) == 1 and "puntosMirovaEvol(mDia," in cuerpo_evol
-    assert not any("computeMetrics" in ln or "enrichWithMirovaConfirmation" in ln for ln in usos_idx)
+    # S226 (aprobado por Nicolás el 2026-12-14): index ya no carga records_dia_ocr. Sólo servía para dibujar el sol de
+    # MIROVA en el gráfico del volcán, que dejó de mostrar a MIROVA (la comparación está en comparacion.html). Lo vigilado
+    # sigue: ninguna métrica ni confirmación de index lo lee, ahora porque nadie lo lee. Antes (S180 a S225): una carga en
+    # mirovaDiaOcr y los filtros de dibujo `const mDia` del período y de la evolución.
+    assert not _usos(idx, "records_dia_ocr") and not _usos(idx, "mirovaDiaOcr")
     # las metricas siguen recibiendo mFiltered, que sale de mirovaRecords (= records, sin cambio)
     assert "computeMetrics(filtered, mFiltered," in idx
     # diario: records_dia_ocr viaja en .diaOcr y solo lo lee buildDatasets

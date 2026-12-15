@@ -165,7 +165,7 @@ def test_la_pagina_cablea_el_panel():
     con = [i for i, l in enumerate(lineas, 1) if 'src="vista_grafico.js"' in l]
     assert con == [i for i, l in enumerate(lineas, 1) if 'src="descargas.js"' in l], "misma línea que los otros módulos (G8)"
     rd = _fuente(src, "renderDetail")
-    i_grid, i_montar = rd.index("dp.appendChild(chartsGrid);"), rd.index("VistaGrafico.montar(dp, { evolHost, tabs, chartsGrid, notaBarras: mirovaNota,")
+    i_grid, i_montar = rd.index("dp.appendChild(chartsGrid);"), rd.index("VistaGrafico.montar(dp, { evolHost, tabs, chartsGrid, notaBarras,")   # S226: la nota de barras ya no es de MIROVA
     assert i_grid < i_montar < rd.index("dp.appendChild(mapaHost);")
     ae = _fuente(src, "armarEvolucion")
     assert "host.append(hdr, caja, grid, leer);" in ae
