@@ -1,0 +1,46 @@
+# Pendiente: estudio de todas las pasadas que difieren de MIROVA
+
+Abierto por S228 el 2026-12-15, pedido por Nicolás el 2026-12-15. Sin fecha. Sólo lectura: no cambia la detección.
+
+## Por qué
+La mediana coincide (1,00 en los tres sensores), pero cada diferencia se ha explicado caso a caso, al prepararla para una
+lámina. Falta una tabla única que diga, para cada pasada distinta, qué tipo de diferencia es y cuál es su causa, con su
+grado de certeza. Sin ella no se sabe si quedan errores nuestros escondidos en la mediana.
+
+## Qué entra
+Los 11 volcanes con MIROVA, los tres sensores, desde que hay referencia utilizable (A119), noche y día por separado:
+
+1. MIROVA alerta y nosotros no publicamos.
+2. Publicamos y la tabla de MIROVA dice 0.
+3. Los dos miden calor, pero uno lo ubica en el cráter y el otro lejos (falso positivo en su tabla).
+4. Los dos publican con potencia distinta (fijar el corte antes de mirar; referencia: cuartiles por sensor).
+5. Imágenes nuestras que MIROVA no mostró en ninguna parte, y al revés.
+6. Valores dudosos aunque coincidan: saturados, escenas con muchas celdas sin dato, píxeles muy fríos.
+
+## Casos ya vistos, para empezar
+| Caso | Qué pasa | Estado |
+|---|---|---|
+| Láscar 2026-03-04 05:30, VIIRS 375 NOAA-20 | 2,76 MW nuestros; la tabla de MIROVA dice 0 | sin explicación |
+| Láscar 2026-03-29, 04-15, 05-20 y 08-08, VIIRS 375 | potencias parecidas en tres de los cuatro; MIROVA las ubica a 6, 22, 32 y 9 km | revisar la posición |
+| Láscar 2026-06-28, 08-17, 08-29 y 09-04, VIIRS 375 | alertas de 0,19 a 0,36 MW que no publicamos en la misma imagen | en tres (06-28, 08-29 y 09-04) hay un punto lejano más brillante |
+| Nevados de Chillán 2026-07-15 y 08-26, VIIRS 375 | 0,02 y 0,03 MW a 2,5 y 2,9 km del cráter sobre píxeles a 235 y 238 K | sospecha: nube o nieve |
+| Nevados de Chillán 2026-05-02, 09-15 y 09-18, VIIRS 375 | 0,03 a 0,05 MW junto al cráter; la tabla dice 0 | borde del umbral |
+| Villarrica MODIS 2026-09-25 | alerta de 0,90 MW de MIROVA; nuestra escena tiene 1.299 celdas sin dato | revisar el gránulo |
+| MODIS completo | cuartiles 0,87 a 1,14 a toda potencia y ángulo, también sólo en Láscar (0,88 a 1,14, contra 0,99 a 1,01 en VIIRS 375) | causa sin demostrar; sospecha: adaptación y remuestreo |
+| 9 alertas de cráter tapadas por un punto lejano | su valor calza con el cráter solo; MIROVA no habría alertado nuestro punto lejano | averiguar por qué lo alertamos |
+
+## Cómo
+- Preregistrar las categorías, el corte del punto 4 y la regla de pareo (por satélite y 7 minutos; MIROVA puede dar la hora
+  del gránulo siguiente) antes de contar.
+- La tabla de MIROVA es la referencia; la lectura de sus imágenes va aparte. Que falte una fila no prueba que MIROVA no
+  haya visto la imagen: se comprueba en Latest10NTI.
+- Cada causa lleva CONFIRMADO, SOSPECHA o SIN DATO. Los GeoTIFF de vrp-chile-geotiff (desde el 2026-12-14) permiten
+  comparar píxel a píxel hacia adelante.
+- Verificador independiente antes de sacar conclusiones.
+
+## Listo cuando
+Hay una tabla con todas las diferencias y su causa, una cifra de cuántas quedan sin explicación, y la lista de errores
+nuestros que convenga corregir, ordenada por cuántas pasadas afecta.
+
+Guiones de partida, en `C:\vrp-trabajo\temporales\s228\`: `lascar_noches.py`, `cinco_chillan.py`, `energia.py`,
+`dispersion_modis.py` y `crater\INFORME.md`.
