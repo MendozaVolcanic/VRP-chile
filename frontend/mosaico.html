@@ -211,7 +211,11 @@ footer a:hover { text-decoration: underline; }
       </span>
       <!-- S221: los 53 activos o sólo los 11 con MIROVA (también ?volcanes=11 en la URL, para capturar esa vista) -->
       <select id="volcanes-sel" class="nav-link" style="background:transparent;color:inherit;font:inherit;" aria-label="Volcanes del mosaico">
-        <option value="todos">Todos los activos</option><option value="11">Sólo los con MIROVA</option>
+        <option value="todos">Todos los activos</option><option value="11">Sólo los con MIROVA</option><option value="preliminares">Sólo los preliminares sin MIROVA</option>
+      </select>
+      <!-- S228: los criterios de orden de index.html, con la misma preferencia guardada -->
+      <select id="orden-sel" class="nav-link" style="background:transparent;color:inherit;font:inherit;" aria-label="Ordenar volcanes">
+        <option value="ns">Norte a sur</option><option value="sn">Sur a norte</option><option value="mirova">Comparables con MIROVA primero</option><option value="vrp">Mayor VRP ahora</option>
       </select>
       <a href="mosaico.html" class="nav-link active">🗺️ Mosaico</a>
     </div>
@@ -219,7 +223,7 @@ footer a:hover { text-decoration: underline; }
 </header>
 
 <div class="intro">
-  Un volcán por tarjeta, de norte a sur. El número es la última detección nocturna de las últimas 48 h, con su sensor
+  Un volcán por tarjeta. El número es la última detección nocturna de las últimas 48 h, con su sensor
   y su hora de Chile debajo; el gráfico muestra cada pasada nocturna con calor en <span id="periodo-rotulo">los últimos 30 días</span>
   (rojo a menos de 5 km del volcán, gris más lejos). Un clic en la tarjeta abre el volcán con el mismo período.
   <!-- S225: texto llano en lugar del de S78 («al estilo Mirova-v1», cluster summit-only, inner_radius_km), que no
@@ -261,7 +265,7 @@ const BASE_PATH = (() => {
 // sombra (data/sombra_34, misma vía «código MIROVA», sin MIROVA con qué comparar); una segunda lista, además, se desfasa
 // de la de index. TIER_A son los 11 con MIROVA (data/mirova_equivalent, cada hora) y PRELIMINARES los 42 de la sombra,
 // los dos en el orden norte a sur de VOLCANOES. Los preliminares van en una sección propia, con el rótulo de index.
-// ?volcanes=11 (o el selector) deja sólo los 11, la vista de siempre. Prueba: tests/test_mosaico_53_s221.py
+// ?volcanes=11 (o el selector) deja sólo los 11, la vista de siempre; ?volcanes=preliminares, sólo los otros (S228). Prueba: tests/test_mosaico_53_s221.py
 const TIER_A = VOLCANOES.filter(v => v.hasMirova);
 const PRELIMINARES = VOLCANOES.filter(v => v.fuente === "sombra_34");
 // Como en index.html: la sombra se lee del repo público, porque pages-deploy.yml la saca del sitio (techo de 1 GB).
@@ -287,11 +291,44 @@ function derivarClaseSombra(records) {
   }
 }
 function soloLosOnce() { return new URLSearchParams(window.location.search).get("volcanes") === "11"; }
-function volcanesVisibles() { return soloLosOnce() ? TIER_A.slice() : TIER_A.concat(PRELIMINARES); }
+function volcanesVisibles() {
+  if (new URLSearchParams(window.location.search).get("volcanes") === "preliminares") return PRELIMINARES.slice();   // S228
+  return soloLosOnce() ? TIER_A.slice() : TIER_A.concat(PRELIMINARES);
+}
+// S228 (aprobado por Nicolás el 2026-12-15): los mismos criterios de orden que index.html, con la misma función (la prueba
+// exige que sea igual) y la misma preferencia guardada, para que las dos vistas no se contradigan. Los dos filtros de
+// index («sólo los 11» y «sólo los preliminares») van en el selector de volcanes, que ya existía: dos controles para lo
+// mismo se pisarían. Prueba: tests/test_mosaico_orden_s228.py
+function ordenarVolcanes(lista, orden, vrpDe) {
+  const porLat = (a, b) => b.lat - a.lat;   // norte primero (latitud menos negativa)
+  const copia = lista.slice();
+  if (orden === "sn") return copia.sort((a, b) => a.lat - b.lat);
+  if (orden === "mirova") return copia.sort((a, b) => ((b.hasMirova ? 1 : 0) - (a.hasMirova ? 1 : 0)) || porLat(a, b));
+  if (orden === "vrp") return copia.sort((a, b) => (vrpDe(b) - vrpDe(a)) || porLat(a, b));
+  if (orden === "solo34") return copia.filter(v => !v.hasMirova).sort(porLat);
+  if (orden === "solo11") return copia.filter(v => v.hasMirova).sort(porLat);
+  return copia.sort(porLat);
+}
+const ORDENES_MOSAICO = ["ns", "sn", "mirova", "vrp"];
+let ordenTarjetas = (() => {
+  try { const o = localStorage.getItem("vrp_orden_tarjetas"); return ORDENES_MOSAICO.includes(o) ? o : "ns"; }
+  catch (e) { return "ns"; }
+})();
+function initOrdenSel() {
+  const sel = document.getElementById("orden-sel");
+  if (!sel) return;
+  sel.value = ordenTarjetas;
+  sel.addEventListener("change", () => {
+    ordenTarjetas = ORDENES_MOSAICO.includes(sel.value) ? sel.value : "ns";
+    try { localStorage.setItem("vrp_orden_tarjetas", ordenTarjetas); } catch (e) {}
+    renderMosaico();
+  });
+}
 // Cabecera con las cuentas de la lista (no escritas a mano).
-function textoCabeceraMosaico(solo) {
+function textoCabeceraMosaico(solo, orden = "ns", n = VOLCANOES.length) {
   // S225: sin el desglose «con MIROVA y preliminares»: los preliminares van marcados en su sección y en sus tarjetas.
-  return "Mosaico panorámico · " + (solo ? TIER_A.length + " volcanes" : VOLCANOES.length + " volcanes activos") + " · norte → sur";
+  return "Mosaico panorámico · " + (solo ? TIER_A.length + " volcanes" : n + " volcanes activos") + " · " +
+    ({ sn: "sur → norte", mirova: "comparables con MIROVA primero", vrp: "mayor VRP primero" }[orden] || "norte → sur");   // S228
 }
 
 // Clasificación geográfica MIROVA: CVZ (~14-27°S), SVZ (~33-46°S), Austral (>46°S).
@@ -1169,7 +1206,8 @@ function renderMosaico() {
   grid.replaceChildren();
   if (grid34) grid34.replaceChildren();
   pintarTextosVolcanes();
-  for (const v of volcanesVisibles()) {
+  const vrpAhora = v => latestVRP((allData[v.name] || {}).records || [], v.inner_radius_km).max;   // S228: el valor de la tarjeta
+  for (const v of ordenarVolcanes(volcanesVisibles(), ordenTarjetas, vrpAhora)) {
     if (esPreliminar(v) && !allData[v.name]) continue;
     const d = allData[v.name];
     const records = d?.records || [];
@@ -1440,14 +1478,14 @@ function initSonido() {
 // S221: cabecera, pie, selector y sección de preliminares con las cuentas de la lista y la vista pedida.
 function pintarTextosVolcanes() {
   const solo = soloLosOnce();
-  const hs = document.getElementById("header-sub"); if (hs) hs.textContent = textoCabeceraMosaico(solo);
+  const hs = document.getElementById("header-sub"); if (hs) hs.textContent = textoCabeceraMosaico(solo, ordenTarjetas, volcanesVisibles().length);
   const pie = document.getElementById("pie-volcanes");
   if (pie) pie.textContent = TIER_A.length + " volcanes con MIROVA en el NRT horario" + (solo ? "" : " y " + PRELIMINARES.length + " preliminares diarios");
   const sel = document.getElementById("volcanes-sel");
   if (sel && sel.options && sel.options.length >= 2) {
     sel.options[0].textContent = "Los " + VOLCANOES.length + " activos";
     sel.options[1].textContent = "Sólo los " + TIER_A.length + " con MIROVA";
-    sel.value = solo ? "11" : "todos";
+    sel.value = solo ? "11" : volcanesVisibles().length === PRELIMINARES.length ? "preliminares" : "todos";
   }
   const sec = document.getElementById("seccion-preliminares");
   const tit = document.getElementById("titulo-preliminares"), nota = document.getElementById("nota-preliminares");
@@ -1466,7 +1504,7 @@ function initVolcanesSel() {
   if (!sel) return;
   sel.addEventListener("change", async () => {
     const q = new URLSearchParams(window.location.search);
-    if (sel.value === "11") q.set("volcanes", "11"); else q.delete("volcanes");
+    if (sel.value !== "todos") q.set("volcanes", sel.value); else q.delete("volcanes");
     const qs = q.toString();
     history.replaceState(null, "", window.location.pathname + (qs ? "?" + qs : "") + window.location.hash);
     renderMosaico(); _etiquetaActualizado();
@@ -1517,6 +1555,7 @@ async function iniciarMosaico() {
   document.getElementById("updated-label").textContent = "Cargando…";
   initPeriodo();   // S153
   initVolcanesSel();   // S221
+  initOrdenSel();   // S228
   initSonido();   // S222
   await Promise.all(TIER_A.map(v => loadVolcano(v)));
   renderMirovaFreshness();
