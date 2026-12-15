@@ -66,6 +66,9 @@ pueden seguir pidiendo cosas hasta la charla.
 - Chillán en la figura L9 no pierde noches (38/33 salen de los conteos; «solo cráter» saca 35 noches lejanas sin alerta de MIROVA).
 - Licencia de MIROVA: MIT (OSF zm62w v1.0.0, Coppola); el repo la respeta en lo principal.
 - 15-02-2025 no es límite de NASA (LAADS desde 2000/2002/2012/2018/2023).
+- **CORREGIDO por S227 (2026-12-15):** la línea siguiente duplica MODIS (CMR trae las versiones 6.1 y 7 del mismo gránulo).
+  Lo correcto: 12,6 pasadas en octubre (MODIS 4,3, VIIRS 8,3) y 7,1 en diciembre (1,6 y 5,5); MIROVA publicó 12,1 y 7,0 en sus
+  Latest10NTI. Primera tarea CERRADA: `C:\vrp-trabajo\temporales\s227\pasadas\INFORME.md`.
 - Pasadas por volcán y día (CMR): antes 17 (MODIS 9, VIIRS 8), hoy 9 (MODIS 4, VIIRS 5); base de noche 5-7 antes, 3-4 hoy.
 - Audit semanal del 14-dic: VERDE.
 
