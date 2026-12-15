@@ -5,9 +5,9 @@
 
 **Near-Real-Time thermal monitoring of Chilean volcanoes using MODIS and VIIRS satellite data.**
 
-Independent implementation of the MIROVA algorithm (Coppola et al. 2016, SP 426.5) with
-automated satellite data processing, anomaly detection, and a web dashboard — all
-self-hosted on GitHub. Goal: a literal MIROVA clone for the Chilean Tier A volcanoes,
+Implementation of the MIROVA algorithm (Coppola et al. 2016, SP 426.5), whose detector ports MIROVA's
+operational code (Coppola, OSF zm62w, MIT; see NOTICE), with automated satellite data processing, anomaly
+detection, and a web dashboard, all self-hosted on GitHub. Goal: a literal MIROVA clone for the Chilean Tier A volcanoes,
 operationally independent of mirovaweb.it.
 
 **Live dashboard:** https://mendozavolcanic.github.io/VRP-chile/

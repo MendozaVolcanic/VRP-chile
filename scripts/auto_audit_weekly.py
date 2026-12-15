@@ -1191,6 +1191,18 @@ def linea_recall_por_pasada(det, s, rp):
             f"{pct(rp['recall_noche_misma_pasada_pct'])} (n={rp['n_noches']})")
 
 
+def _pasada_propia_descartada(b, latlon, fecha):
+    """¿Nuestra pasada es diurna y anterior a la frontera del día de su sensor? Fecha ilegible o volcán sin coordenadas:
+    no se descarta (S228)."""
+    if not latlon:
+        return False
+    try:
+        dt = datetime.strptime(fecha[:16], "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc)
+    except ValueError:
+        return False
+    return es_pasada_diurna_descartada(b, latlon[0], latlon[1], dt)
+
+
 def nuestros_por_noche(records_por_volcan, win, frontera, via_modis=None):
     """Records por noche con los criterios cráter/dash del eje 2 de S119, cada noche SÓLO con los de su
     detector. Los demás se cuentan en `fuera_de_detector` (p. ej. «sin_marca en noche K»; S172: «K en noche
@@ -1201,6 +1213,7 @@ def nuestros_por_noche(records_por_volcan, win, frontera, via_modis=None):
     """
     from banco_paridad import es_escena_invalida  # noqa: E402  (S185: la misma regla que el banco; import en runtime)
     ours = defaultdict(lambda: {"crater": [], "dash": [], "pub": [], "npix": [], "z_pub": [], "dt_pub": []})
+    coords = _coords_por_volcan()
     vistos, dias = set(), set()
     fuera, n_det = defaultdict(int), defaultdict(int)
     pasadas = defaultdict(list)
@@ -1213,6 +1226,13 @@ def nuestros_por_noche(records_por_volcan, win, frontera, via_modis=None):
             if b is None:
                 continue
             dias.add(dt[:10])   # S150: hubo dato, haya o no detección, sea del detector que sea
+            # S228: la pasada diurna NUESTRA anterior a la frontera del día de su sensor se salta, igual que la de MIROVA
+            # (`es_pasada_diurna_descartada`). POR QUÉ: la «noche» es la fecha UTC, así que un record diurno de antes de
+            # la frontera (los reprocesos del día histórico, #1278) entraba en la noche de esa fecha, podía tapar una
+            # alerta nocturna perdida y movía la razón de magnitud. Prueba: tests/test_audit_dia_propio_s228.py.
+            if _pasada_propia_descartada(b, coords.get(vol), dt):
+                fuera["diurna antes de la frontera"] += 1
+                continue
             # S185 (b.1): la escena que la vía no pudo medir (banco_paridad.es_escena_invalida) no marca la noche como
             # vista ni entra al recall por pasada: es «no miramos», no «no vimos» (S150). Sí cuenta el día (el
             # pipeline corrió). Se informan en `fuera_de_detector["escena_invalida"]`.
