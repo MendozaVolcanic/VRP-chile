@@ -261,6 +261,8 @@ INTERNAS = {"sensorGroup", "ourSensorBucket", "mirovaSensorBucket", "mirovaBucke
             "grupoSensor"}   # S220 (#1310): azufral.js agrupa la clave para elegir el radio del aviso de El Azufral; no se muestra
 # Lecturas que no son ninguna de las clases automáticas, una por una con su motivo. (archivo, fragmento de la línea).
 EXPLICITAS = [
+    ("miniaturas.js", 'return KmzPixeles.nombreArchivo(label, entrada.sensor, entrada.datetime_utc, "png");',
+     "S226: la clave va en el nombre del archivo descargado (sin tildes ni espacios), no en el texto del tablero"),
     ("diario.html", 'const s = String((r && r.sensor) || "").toUpperCase();',
      "se usa para decidir si la pasada es de día (MODIS), no se muestra"),
     ("index.html", 'const s = String((r && r.sensor) || "").toUpperCase();',
