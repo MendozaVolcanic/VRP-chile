@@ -65,7 +65,8 @@ jobs:
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
-      max-parallel: 6
+      # S228 (rama de corrida, sin merge): 4 y no 6. La tanda dura horas y comparte runners con el NRT (11 jobs a la vez).
+      max-parallel: 4
       matrix:
         job: ${{ fromJson(needs.plan.outputs.jobs) }}
     timeout-minutes: 180
