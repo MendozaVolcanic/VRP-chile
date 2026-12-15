@@ -52,7 +52,11 @@ def test_las_pestanas_retiradas_no_vuelven():
         assert not re.search(r"\bfunction\s+" + f + r"\b", src), f
     cargas = re.findall(r'<(?:script|link)\b[^>]*(?:src|href)="([^"]+)"', src)
     assert "comparacion_via_k.js" in cargas, "control: la lectura de cargas ve los módulos de la página"
-    assert not [c for c in cargas if re.search(r"chart\.js|leaflet", c, re.I)], "sólo las usaban las pestañas retiradas"
+    # S226: Chart.js vuelve sólo para «Volcán en el tiempo» (comparacion_tiempo.js, aprobado por Nicolás el 2026-12-14);
+    # Leaflet sigue fuera.
+    assert not [c for c in cargas if re.search(r"leaflet", c, re.I)], "sólo lo usaban las pestañas retiradas"
+    assert [c for c in cargas if re.search(r"chart\.js", c, re.I)] == \
+        ["https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"] and "comparacion_tiempo.js" in cargas
 
 
 def test_la_pestana_via_k_sigue_entera():

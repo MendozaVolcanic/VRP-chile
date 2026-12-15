@@ -182,18 +182,9 @@ process.stdout.write(JSON.stringify([td.textContent, td.hijos[0] && td.hijos[0].
     assert o[5] is True and o[6] is False
 
 
-def test_index_maximo_diario_dice_si_su_pasada_es_provisoria():
-    # Gráfico «VRP Chile (max diario)» (y su copia en «Comparación»): el tooltip dice «provisorio (NRT)» si la pasada que
-    # da el máximo del día lo es. El mismo día con una NRT menor y una Standard mayor: no; con la NRT mayor: sí.
-    nrt_men = dict(CHILLAN_NRT, datetime_utc="2026-12-01 05:00", vrp_mw=3.0)
-    std_may = dict(CHILLAN_STD, datetime_utc="2026-12-01 07:00", vrp_mw=9.0)
-    nrt_may = dict(CHILLAN_NRT, datetime_utc="2026-12-02 05:00", vrp_mw=9.0)
-    std_men = dict(CHILLAN_STD, datetime_utc="2026-12-02 07:00", vrp_mw=3.0)
-    cero = dict(CHILLAN_NRT, datetime_utc="2026-12-03 05:00", vrp_mw=0)
-    o = _node("process.stdout.write(JSON.stringify(maxDiarioProv(DATOS, r => r.vrp_mw)));",
-              [std_men, nrt_may, std_may, nrt_men, cero],
-              previo=_pagina("index.html", "maxDiarioProv", "esProvisorioSeguro"))
-    assert o == [{"x": "2026-12-01", "y": 9.0, "prov": False}, {"x": "2026-12-02", "y": 9.0, "prov": True}]
+# S226: se quitó test_index_maximo_diario_dice_si_su_pasada_es_provisoria. Su función (maxDiarioProv) sólo la usaba la
+# serie «VRP Chile (max diario)» del gráfico «Comparar con MIROVA» de la página del volcán, que salió (la comparación pasó a
+# comparacion.html, aprobado por Nicolás el 2026-12-14). Las barras por sensor nunca la usaron.
 
 
 def test_mosaico_pone_el_rotulo_en_la_tarjeta():
@@ -258,8 +249,8 @@ def test_cada_lugar_que_muestra_el_valor_de_una_pasada_usa_la_marca():
     assert '.concat(p.prov && typeof ProvisorioNrt !== "undefined" ? ["  " + ProvisorioNrt.ROTULO] : [])' in idx
     assert ".concat(lineasProvisorio(p.prov)) : [];" in idx                                   # tooltip de distancia
     assert "prov: esProvisorioSeguro(r) });" in idx                                          # distancia por pasada
-    assert idx.count("lineasProvisorio(ctx.raw && ctx.raw.prov)") == 2                       # máximo diario (2 gráficos)
-    assert "data: maxDiarioProv(ours, eqVrp)," in idx
+    assert idx.count("lineasProvisorio(ctx.raw && ctx.raw.prov)") == 1                       # S226: 2 -> 1, sin «Comparar con MIROVA»
+    assert "maxDiarioProv" not in idx
     assert "(p.prov && typeof ProvisorioNrt" in idx                                          # recuadro de la última pasada
     mos = (FRONT / "mosaico.html").read_text(encoding="utf-8")
     assert "ponerProvisorioTarjeta(card, latestRec, latestTs)" in mos

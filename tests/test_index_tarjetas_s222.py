@@ -96,10 +96,10 @@ process.stdout.write(JSON.stringify({ok, claves: Object.keys(s._m).sort(), otro:
 def test_index_carga_el_modulo_y_usa_su_clave_y_no_suena():
     src = _src()
     lineas = src.splitlines()
-    # G8: en la línea de los scripts, para no correr las citas archivo:línea (isValidDetection en la 1807 desde S223, parte 7)
+    # G8: en la línea de los scripts, para no correr las citas archivo:línea (isValidDetection en la 1706 desde S226; 1807 desde S223, parte 7)
     assert [i for i, l in enumerate(lineas, 1) if '<script src="aviso_nuevo.js">' in l] == \
            [i for i, l in enumerate(lineas, 1) if 'src="provisorio_nrt.js"' in l]
-    assert lineas[1806].startswith("function isValidDetection("), "isValidDetection sigue en la línea 1807 (G8)"
+    assert lineas[1705].startswith("function isValidDetection("), "isValidDetection sigue en la línea 1706 (G8)"
     assert "AvisoNuevo.CLAVE_VISTOS_INDEX" in src
     for f in ("revisarNuevos", "guardarAvisos", "pintarAvisoNuevos", "marcarVistoTarjeta"):
         cuerpo = _fuente(src, f)

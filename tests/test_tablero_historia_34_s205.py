@@ -160,7 +160,7 @@ def test_la_pagina_cablea_la_historia():
     assert "const ahora = Date.now(), inicioPeriodo = Periodo.intervalo(currentPeriodo, ahora)[0];" in rd
     assert "preparar: recs => { derivarClaseSombra(recs); if (window.DiurnoTablero) DiurnoTablero.marcar(recs, v.lat, v.lon); }" in rd
     assert rd.index("pedirHistoria34();") < rd.index('el("div", "historia-34-estado")')
-    assert "alCambiar: pedirHistoria34 });" in rd
+    assert "alCambiar: pedirHistoria34 }) : null;" in rd   # S226: montar devuelve el panel (enlace a la comparación)
     js = MODULO.read_text(encoding="utf-8")
     assert 'HISTORIA_34_BASE = "https://raw.githubusercontent.com/MendozaVolcanic/VRP-chile/main/data/historia_34/"' in js
     assert "notarRecords" not in js.split("(function (raiz)")[1], "el módulo no toca las marcas globales de cambio de detector"

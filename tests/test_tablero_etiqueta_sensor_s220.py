@@ -273,14 +273,10 @@ EXPLICITAS = [
      "S222: lineaMaximoDiurno pasa la clave a los formatos de la vista (etiquetaSensorMosaico o ETIQUETA_SENSOR y nombreSensor), que la traducen"),
     ("aviso_nuevo.js", 'return String((r && r.sensor) || "") + "|" + String((r && r.datetime_utc) || "");',
      "S222: clave interna de la pasada vista (localStorage), no se muestra"),
-    ("index.html", 'const s = r.sensor || r.Sensor || "";',
-     "clave de MIROVA para sensorInfo y para la clave día|sensor; lo que se muestra es info.label"),
+    # S226: salieron tres entradas de index.html (toMirovaDiaPoints, mirovaLineasDia y la serie de MIROVA de la evolución):
+    # el gráfico del volcán ya no dibuja a MIROVA.
     ("index.html", 'const s = (r && (r.sensor || r.Sensor)) || "";',
      "sensorGroupMirova: agrupa la clave de MIROVA"),
-    ("index.html", 'return ["    " + p.sensor + " · " + p.dt',
-     "p.sensor ya es el rótulo de sensorInfo (MODIS, VIIRS 375m, VIIRS 750m), no la clave"),
-    ("index.html", 'const sp = noche.filter(p => p.sensor === s.label);',
-     "compara con el rótulo de la serie"),
     ("index.html", '"pasada_" + pasadaMedida.sensor',
      "nombre del archivo KMZ: sin espacios, la clave sirve"),
     ("index.html", "EVOL_DIAS.sensor",

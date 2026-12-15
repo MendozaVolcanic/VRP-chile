@@ -164,7 +164,7 @@ CITAS_CLAUDE_MD = [
     # S221: 1834 -> 1771, -63 por mover VOLCANOES_ALL y VOLCANOES a frontend/volcanes.js (compartido con mosaico.html).
     # S223 (parte 7 de #1337): 1771 -> 1807, +36 por el recuadro «Cuando el sensor se satura» del modal «Acerca de» y la
     # cifra de MIROVA de la pasada en enrichWithMirovaConfirmation.
-    ("frontend/index.html", 1807, "isValidDetection"),
+    ("frontend/index.html", 1706, "isValidDetection"),
     # S151: predicado del tope D9, citado en la marca S151 de A23.
     # S164: 1056 -> 1094, +1 por el import de ENABLE_MODIS_CODIGO_MIROVA y +37 por el bloque de la vía «código MIROVA».
     # S165: 1094 -> 1185 (+91): imports y cabecera FICHA de los flags MxD03, sus funciones nuevas y su cableado.

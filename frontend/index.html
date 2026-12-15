@@ -874,7 +874,6 @@ const SENSORS = [
   { key: "MODIS",    label: "MODIS (1km)",     color: "#ff8c00" },
   { key: "VIIRS375", label: "VIIRS 375m",      color: "#e91e63" },
   { key: "VIIRS750", label: "VIIRS 750m",      color: "#00bcd4" },
-  { key: "MIROVA",   label: "MIROVA ref.",     color: "#ffc107" },
 ];
 
 // MIROVA energy scale (MW)
@@ -983,7 +982,7 @@ function setPersistedJSON(key, value) {
 // S93: los 3 sensores visibles por default. (El "VIIRS750 oculto" de F1 fue un
 // error: se basó en un bug del loader que daba 0 alertas VIIRS750; MIROVA SÍ
 // publica VIIRS750, detecta menos que VIIRS375. Key v3 revierte el default v2.)
-const sensorVisible = persistedJSON("vrp_sensors_v3", { MODIS: true, VIIRS375: true, VIIRS750: true, MIROVA: true });
+const sensorVisible = persistedJSON("vrp_sensors_v3", { MODIS: true, VIIRS375: true, VIIRS750: true });   // S226: sin «MIROVA ref.»: la página del volcán ya no dibuja a MIROVA (comparacion.html)
 let currentVolcano = VOLCANOES[0]; let volcanPedidoEnUrl = false;   // S223 (P8): si la URL trajo ?volcano= de un volcán que existe (renderDetail reescribe la URL después)
 // S120 (cacería de bugs): mosaico.html linkea index.html?volcano=<name> pero el
 // param era letra muerta — honrarlo como selección inicial.
@@ -1139,9 +1138,8 @@ async function loadVolcano(v, opts = {}) {
   allData[v.name] = {
     records:       conservaPropio ? anterior.records : (data?.records || []),
     mirovaRecords: conservaMirova ? anterior.mirovaRecords : (mirova?.records || []),
-    // S151: alertas diurnas del OCR de MIROVA, SOLO para dibujar (con un sol). Van aparte de mirovaRecords
-    // para que ninguna metrica, confirmacion ni tarjeta cambie (ver toMirovaDiaPoints).
-    mirovaDiaOcr:  conservaMirova ? anterior.mirovaDiaOcr : (mirova?.records_dia_ocr || []),
+    // S226: ya no se carga `records_dia_ocr` (alertas diurnas del OCR de MIROVA): sólo servía para dibujar su sol en el
+    // gráfico del volcán, que dejó de mostrar a MIROVA.
     mirovaPasadas: conservaMirova ? anterior.mirovaPasadas : (mirova?.pasadas_tabla || null), mirovaGenerado: conservaMirova ? anterior.mirovaGenerado : (mirova?.generated_at || null),   // S215 (A-302): hora de la copia de la referencia;   // F7-301: pasadas sin alerta de la tabla (null = JSON viejo)
     updated:       conservaPropio ? anterior.updated : (data?.updated || null),
     falla: (fallaPropio || fallaMirova) ? { propio: fallaPropio, propioConservado: conservaPropio, mirova: fallaMirova,
@@ -1186,103 +1184,10 @@ function toDailyMax(records, keyOrFn) {
   return [...m.entries()].sort().map(([x, y]) => ({ x, y }));
 }
 
-function toMirovaDaily(records) {
-  // Usado para registros que vienen del CSV consolidado MIROVA NRT (campo
-  // VRP_MW directo). NO aplica mirovaEqVrp — los records MIROVA ya son
-  // cluster-contiguos por construcción.
-  // S150 (decision de Nicolas, opcion a): la referencia incluye alertas leidas de la IMAGEN de MIROVA
-  // (source "ocr"). Cada punto diario recuerda si su valor maximo vino de ahi, para dibujarlo distinto
-  // (rombo hueco): un valor del OCR puede venir de la imagen de otra pasada (docs/S150_IMAGENES_SNPP.md).
-  const m = new Map();
-  for (const r of records) {
-    const d = (r.datetime_utc || "").slice(0, 10); if (!d) continue;
-    const v = parseFloat(r.VRP_MW ?? r.vrp_mw ?? 0);
-    if (!m.has(d) || v > m.get(d).y) m.set(d, { y: v, ocr: r.source === "ocr", sinGeo: r.sin_geometria === true });
-  }
-  return [...m.entries()].sort().map(([x, p]) => ({ x, y: p.y, ocr: p.ocr, sinGeo: p.sinGeo }));
-}
-
-// S150: estilo de los puntos de MIROVA segun su origen (tabla: triangulo lleno; imagen/OCR: rombo hueco).
-// V31.1 (Mirova-v1, 2026-10-15): una pasada con VRP leido de su imagen pero SIN distancia propia (la imagen de
-// distancia de MIROVA ya era de otra pasada) se dibuja con una X y lo dice el tooltip. Su distancia es
-// desconocida, no 0: no entra a ningun calculo por distancia.
-function mirovaPointStyle(ctx) {
-  if (ctx.raw && ctx.raw.sinGeo) return "crossRot";
-  return ctx.raw && ctx.raw.ocr ? "rectRot" : "triangle";
-}
-function mirovaPointFill(color) { return (ctx) => (ctx.raw && ctx.raw.ocr ? "transparent" : color); }
-// La X es de trazo fino: un poco mas grande para que se distinga del rombo a simple vista.
-function mirovaPointRadius(base) { return (ctx) => (ctx.raw && ctx.raw.sinGeo ? base + 3 : base); }
-const MIROVA_SIN_GEO_TXT = "distancia desconocida (la imagen de MIROVA era de otra pasada)";
-function mirovaSufijoSinGeo(ctx) { return ctx && ctx.raw && ctx.raw.sinGeo ? " · " + MIROVA_SIN_GEO_TXT : ""; }
-
-// ⚠️ S193: «la replica es solo nocturna» dejó de valer para MODIS cuando se encienda su rama diurna (issue #813, PR
-// #1084); VIIRS sigue sólo de noche (⚠️ S216, A113: ya no, D-10 del 2026-12-09; VIIRS también de día). Nuestras pasadas diurnas se marcan con frontend/diurno.js y se dibujan con su propio
-// sol (cuadrado al centro). Texto S151 conservado:
-// S151 (aprobado por Nicolas, 2026-10-15): alertas DIURNAS de MIROVA, como referencia marcada con un sol. La
-// replica es solo nocturna (la rama diurna VIIRS esta apagada y en A/B, D-10). De dia el infrarrojo medio suma
-// luz solar reflejada, y parte de estas alertas son reflejo en nubes y no calor (A76: Lascar 2026-06-15, 760 MW
-// al mediodia; experiments/_s151_alertas_diurnas/README.md: 40 de 94 pasadas protegidas diurnas con magnitud
-// desproporcionada). Por eso no se mezclan con la linea nocturna de MIROVA. Vienen de data/mirova/<Volcan>.json
-// por dos lados: las de la tabla, en `records` con `dia: true` (siempre estuvieron ahi, sin marca), y las del
-// OCR, en `records_dia_ocr` (nuevas, fuera de `records` para que ninguna metrica cambie).
-const MIROVA_DIA_TXT = "pasada diurna: puede incluir reflejo solar";
-const MIROVA_DIA_RAYOS = "#ffc400";
-function mirovaEsDia(r) { return !!r && r.dia === true; }
-// Sol: rayos dorados alrededor de un disco del color del sensor. Mismas convenciones que la serie nocturna:
-// disco lleno = tabla, disco hueco = OCR, X dentro = distancia desconocida.
-const _iconosSol = new Map();
-function mirovaIconoSol(color, hueco, sinGeo) {
-  const k = color + "|" + hueco + "|" + sinGeo;
-  if (_iconosSol.has(k)) return _iconosSol.get(k);
-  const n = 20, c = n / 2, cv = document.createElement("canvas");
-  cv.width = n; cv.height = n;
-  const g = cv.getContext("2d");
-  g.strokeStyle = MIROVA_DIA_RAYOS; g.lineWidth = 1.6; g.lineCap = "round";
-  for (let i = 0; i < 8; i++) {
-    const a = i * Math.PI / 4;
-    g.beginPath(); g.moveTo(c + 6 * Math.cos(a), c + 6 * Math.sin(a));
-    g.lineTo(c + 9.2 * Math.cos(a), c + 9.2 * Math.sin(a)); g.stroke();
-  }
-  g.beginPath(); g.arc(c, c, 4.2, 0, 2 * Math.PI);
-  g.lineWidth = 1.8; g.strokeStyle = color;
-  if (!hueco) { g.fillStyle = color; g.fill(); }
-  g.stroke();
-  if (sinGeo) {
-    g.lineWidth = 1.4; g.strokeStyle = hueco ? color : "#ffffff";
-    g.beginPath(); g.moveTo(c - 2.4, c - 2.4); g.lineTo(c + 2.4, c + 2.4);
-    g.moveTo(c + 2.4, c - 2.4); g.lineTo(c - 2.4, c + 2.4); g.stroke();
-  }
-  _iconosSol.set(k, cv);
-  return cv;
-}
-// Un punto por dia y sensor (el maximo diurno). Guarda la hora y el sensor: con interaction "index" el tooltip
-// puede juntar puntos de distintas fechas, asi que la etiqueta del sol se describe sola.
-// sensorInfo(s) -> { color, label } del sensor del CSV de MIROVA, o null para no dibujarlo.
-function toMirovaDiaPoints(records, sensorInfo) {
-  const m = new Map();
-  for (const r of records) {
-    const d = (r.datetime_utc || "").slice(0, 10); if (!d) continue;
-    const s = r.sensor || r.Sensor || "";
-    const info = sensorInfo(s); if (!info) continue;
-    const v = parseFloat(r.VRP_MW ?? r.vrp_mw ?? 0);
-    if (!(v > 0)) continue;
-    const k = d + "|" + s;
-    if (!m.has(k) || v > m.get(k).y) {
-      m.set(k, { x: d, y: v, dt: r.datetime_utc, sensor: info.label, color: info.color,
-                 ocr: r.source === "ocr", sinGeo: r.sin_geometria === true, dia: true });
-    }
-  }
-  return [...m.values()].sort((a, b) => (a.x < b.x ? -1 : a.x > b.x ? 1 : 0));
-}
-function mirovaDiaDataset(points) {
-  return {
-    label: "☀ MIROVA pasada diurna (ref.)", data: points, type: "line", showLine: false, order: 0,
-    borderColor: MIROVA_DIA_RAYOS, backgroundColor: MIROVA_DIA_RAYOS,
-    pointRadius: 8, pointHoverRadius: 9, mirovaDia: true,
-    pointStyle: (ctx) => (ctx.raw ? mirovaIconoSol(ctx.raw.color, ctx.raw.ocr, ctx.raw.sinGeo) : "circle"),
-  };
-}
+// S226 (aprobado por Nicolás el 2026-12-14): aquí vivían los ayudantes que dibujaban la referencia de MIROVA en los
+// gráficos del volcán (toMirovaDaily, toMirovaDiaPoints, mirovaDiaDataset, mirovaPointStyle y compañía: ▲ tabla, ◇ OCR,
+// ✕ sin distancia, ☀ diurna). La página del volcán ya no dibuja a MIROVA: la comparación en el tiempo está en
+// comparacion.html (frontend/comparacion_tiempo.js). Su código queda en el historial de git, commit anterior a S226.
 // El modo "index" de Chart.js alinea los puntos por POSICION en el arreglo, no por fecha, y la serie del sol tiene
 // pocas fechas: con "index" su tooltip mostraba el sol de otro dia o ninguno. Este modo es "index" para todo lo
 // demas (sin cambio) y agrega el sol solo cuando el cursor esta encima de el.
@@ -1293,12 +1198,6 @@ if (typeof Chart !== "undefined" && !Chart.Interaction.modes.indexMasSol) {
     const sol = Chart.Interaction.modes.point(chart, e, { intersect: true }, useFinalPosition).filter(esSol);
     return base.concat(sol);
   };
-}
-// Lineas extra del tooltip del sol (en lineas aparte para que no se corten en un grafico angosto).
-function mirovaLineasDia(ctx) {
-  const p = ctx && ctx.raw;
-  if (!p || !p.dia) return [];
-  return ["    " + p.sensor + " · " + p.dt + " UTC" + (p.ocr ? " (OCR)" : ""), "    " + MIROVA_DIA_TXT];
 }
 
 // ⚠️ S191 (A113; auditoría Codex ronda 2, F2-111, verificada): texto S32 superado, ver la nota S191 al final de este párrafo. S32 P2 — VRP "MIROVA-equivalent": cluster contiguo del cráter, no integrated
@@ -2530,18 +2429,6 @@ function ponerProvisorio(host, clase, r) {
 function esProvisorioSeguro(r) {
   return typeof ProvisorioNrt !== "undefined" && ProvisorioNrt.esProvisorio(r);
 }
-// Máximo diario (día UTC) de la potencia, con `prov` = la pasada de ese máximo es provisoria; el tooltip del gráfico
-// lo dice (S219). Mismo cálculo que el bucle que reemplaza: se salta v <= 0 y, a igual valor, queda la primera.
-function maxDiarioProv(recs, vrpDe) {
-  const max = new Map();
-  for (const r of recs) {
-    const v = vrpDe(r);
-    if (v <= 0) continue;
-    const d = r.datetime_utc.slice(0, 10);
-    if (!max.has(d) || v > max.get(d).y) max.set(d, { x: d, y: v, prov: esProvisorioSeguro(r) });
-  }
-  return [...max.keys()].sort().map(d => max.get(d));
-}
 function lineasProvisorio(prov) {
   return prov && typeof ProvisorioNrt !== "undefined" ? ["  " + ProvisorioNrt.ROTULO] : [];
 }
@@ -3552,17 +3439,12 @@ function renderDetail() {
   const enPeriodo  = Periodo.filtrar(d.records, currentPeriodo);        // S153: noche o rango
   const filtered   = enPeriodo.filter(enSensor);
   const mFiltered  = Periodo.filtrar(d.mirovaRecords, currentPeriodo).filter(enSensorMirova);
-  // S151: la linea de MIROVA es solo nocturna (como la replica); lo diurno va aparte, con un sol. Lo diurno
-  // junta las filas de la tabla marcadas `dia` y las del OCR de `records_dia_ocr`.
-  const mNoche     = mFiltered.filter(r => !mirovaEsDia(r));
-  const mDia       = mFiltered.filter(mirovaEsDia).concat(Periodo.filtrar(d.mirovaDiaOcr || [], currentPeriodo).filter(enSensorMirova));
   // S193: lo NUESTRO también se separa por turno (`_diurna`, frontend/diurno.js). Las cifras del período (máximo,
   // promedio, VRE, detecciones, nivel) y las barras son de la noche, como siempre; las pasadas MODIS de día se dibujan
   // con su sol y se listan marcadas, para que una posible lectura de reflejo solar no se sume en silencio a la noche.
   // Sin pasadas diurnas, filteredNoche es filtered y todo queda igual que antes.
   const filteredNoche = filtered.filter(r => r._diurna !== true);
   const filteredDia   = filtered.filter(r => r._diurna === true);
-  const hayDiurnas    = d.records.some(r => r._diurna === true);
   // Color y rótulo del sol de una pasada nuestra: los de su sensor, y nada si su sensor está apagado en la leyenda.
   const infoSolPropio = r => {
     const g = sensorGroup(r.sensor);
@@ -3835,9 +3717,9 @@ function renderDetail() {
   const evolHost = el("div", "evol");
   dp.appendChild(evolHost);
   armarEvolucion(evolHost, v, d, innerKm, sinLineasDeVia);
-  // S180: los 34 no tienen MIROVA con qué comparar, así que no llevan esa pestaña.
-  const tabNames = ["VRP lineal", "VRP log", "Distancia", "VRE acumulada", "Comparar con MIROVA"].slice(0, v.hasMirova ? 5 : 4);
-  if (detailChartTab == null || detailChartTab <= 1) detailChartTab = logScale ? 1 : 0;
+  // S226: sin la pestaña «Comparar con MIROVA»: la comparación vive en comparacion.html (enlace bajo el panel).
+  const tabNames = ["VRP lineal", "VRP log", "Distancia", "VRE acumulada"];
+  if (detailChartTab == null || detailChartTab <= 1 || detailChartTab >= tabNames.length) detailChartTab = logScale ? 1 : 0;
   const tabBtns = tabNames.map((name, i) => {
     const btn = el("button", "chart-tab" + (i === detailChartTab ? " active" : ""));
     btn.textContent = name;
@@ -3856,19 +3738,13 @@ function renderDetail() {
   const vrpCanvas = el("canvas"); vrpCanvas.id = "main-chart";
   vrpCW.appendChild(vrpCanvas);
   vrpPanel.appendChild(vrpCW);
-  // S150: que significa cada simbolo de MIROVA (decision de Nicolas, opcion a).
-  const mirovaNota = el("div");
-  mirovaNota.style.cssText = "font-size:0.75rem;color:#9aa;margin-top:4px;";
-  mirovaNota.innerHTML = "MIROVA: ▲ valor de su tabla publicada · ◇ hueco = valor leído de su imagen por OCR " +
-    "(puede corresponder a otra pasada de la misma noche; no usarlo para calibrar magnitud) · " +
-    "✕ = VRP leído de su imagen con " + MIROVA_SIN_GEO_TXT + " · " +
-    "☀ = alerta de MIROVA en " + MIROVA_DIA_TXT + (hayDiurnas
-      // S193: con pasadas MODIS de día propias, la réplica ya no es sólo nocturna; sin ellas, el texto de siempre.
-      // ⚠️ S216 (A113): VIIRS también de día. Texto anterior: «(sólo MODIS; VIIRS se procesa sólo de noche)».
-      ? " (disco lleno = tabla, hueco = OCR) · ☀ con un cuadrado al centro = pasada diurna NUESTRA (MODIS o VIIRS), " +
-        "aparte de las barras, que son de la noche."
-      : " (sin pasadas diurnas nuestras en este período; disco lleno = tabla, hueco = OCR).");   // S216: antes «nuestra réplica es sólo nocturna»
-  vrpPanel.appendChild(mirovaNota);
+  // S226: la leyenda de barras dice sólo lo nuestro; los símbolos de MIROVA (▲ tabla, ◇ OCR, ✕ sin distancia, ☀ diurna)
+  // se explican en comparacion.html, donde ahora se dibujan.
+  const notaBarras = el("div");
+  notaBarras.style.cssText = "font-size:0.75rem;color:#9aa;margin-top:4px;";
+  notaBarras.textContent = "Barras: máximo diario de la noche por sensor (VRP publicado). ☀ con un cuadrado al centro = " +
+    "pasada diurna nuestra (MODIS o VIIRS), aparte de las barras. La referencia de MIROVA está en «Comparar con MIROVA →».";
+  vrpPanel.appendChild(notaBarras);
   chartsGrid.appendChild(vrpPanel);
 
   const secPanel = el("div", "chart-panel");
@@ -3884,7 +3760,19 @@ function renderDetail() {
   dp.appendChild(chartsGrid);
   // S205 POR QUÉ: la evolución y el gráfico del período mostraban la misma serie dos veces; vista_grafico.js los junta en un
   // panel con un selector de ventana (uno a la vez) y «Ampliar». Sólo mueve nodos: los gráficos se dibujan igual que antes.
-  if (typeof VistaGrafico !== "undefined") VistaGrafico.montar(dp, { evolHost, tabs, chartsGrid, notaBarras: mirovaNota, evol: ventanasEvol(detailSensor), rotuloPeriodo: Periodo.rotuloCorto(currentPeriodo), alCambiar: pedirHistoria34 });
+  const panelGrafico = typeof VistaGrafico !== "undefined" ? VistaGrafico.montar(dp, { evolHost, tabs, chartsGrid, notaBarras, evol: ventanasEvol(detailSensor), rotuloPeriodo: Periodo.rotuloCorto(currentPeriodo), alCambiar: pedirHistoria34 }) : null;
+  // S226 (aprobado por Nicolás el 2026-12-14): el gráfico del volcán muestra sólo lo de VRP Chile; la comparación con
+  // MIROVA en el tiempo vive en comparacion.html, que abre con este volcán y este sensor elegidos (frontend/comparacion_tiempo.js).
+  // Los preliminares no tienen referencia de MIROVA, así que no llevan el enlace. Guard: tests/test_grafico_volcan_sin_mirova_s226.py
+  if (v.hasMirova) {
+    const comparar = el("a", "enlace-comparar");
+    comparar.href = "comparacion.html?volcano=" + encodeURIComponent(v.name) + (detailSensor === "COMB" ? "" : "&sensor=" + detailSensor) + "#vk-tiempo";
+    comparar.textContent = "Comparar con MIROVA →";
+    comparar.title = "Nuestras pasadas y las alertas de MIROVA de este volcán en el mismo gráfico (página de comparación)";
+    comparar.style.cssText = "color:#4fc3f7;font-size:0.8rem;text-decoration:none;border:1px solid #1a3a5c;border-radius:4px;padding:3px 9px;white-space:nowrap;";
+    const cab = panelGrafico && panelGrafico.querySelector ? panelGrafico.querySelector(".vg-cab") : null;
+    (cab || dp).appendChild(comparar);
+  }
   if (typeof Miniaturas !== "undefined") Miniaturas.montar(dp, v.name, { sensor: detailSensor, getLevel, fmtHora: fmtLocalCL, radioKm: innerKm, recordDe: (e) => d.records.find(x => x.datetime_utc === e.datetime_utc && x.sensor === e.sensor) || null, vrpDe: (e, r) => r ? eqVrp(r) : null, kmzDe: (r) => { const pm = pixelesMedidos(r); return { record: r, pixeles: pm.pixeles, vrpMw: eqVrp(r), via: pm.via, ladoKm: pm.ladoKm }; }, volcanKmz: () => ({ name: v.name, label: v.display || v.name, lat: v.lat, lon: v.lon, vent_lat: v.vent_lat, vent_lon: v.vent_lon }) });   // S226: kmzDe y volcanKmz para «⭳ KMZ de las marcadas» (la misma conversión que el KMZ del mapa, A102). S184: «Últimas 10 pasadas» (frontend/miniaturas.js); S205: justo bajo el gráfico, antes del mapa y la tabla (es lo primero que el turno mira después de la curva); una sola línea por el guard G8. R4FB-V202 (S199): sin record no se cae a e.vrp_mw (suma de todos los alertados, lejanas incluidas): la tarjeta dice «Sin dato del tablero»
 
   // S180: el mapa de píxeles va antes de la tabla, como en MIROVA (gráfico, mapa, últimas pasadas); se arma más abajo.
@@ -4666,58 +4554,6 @@ function renderDetail() {
     if (sensorVisible.VIIRS375 && v375.length) {
       ds.push({ label:"VIIRS 375m", data:toDailyMax(v375, eqVrp), backgroundColor:"#e91e63cc", borderColor:"#e91e63", borderWidth:1, borderRadius:2, borderSkipped:false });
     }
-    if (sensorVisible.MIROVA && (mNoche.length || mDia.length)) {
-      // S76 P1 — separar referencia MIROVA por sensor con paleta apareada a la
-      // nuestra + dash + triángulos. Permite leer side-by-side: "MODIS Aqua
-      // naranja sólida" (nuestro) vs "MIROVA MODIS naranja discontinua con
-      // triángulos" (referencia mismo sensor). El toggle de sensor por banda
-      // también apaga la referencia MIROVA correspondiente (coherencia).
-      // Sensor labels en CSV consolidado: "MODIS", "VIIRS375" (I-band),
-      // "VIIRS" (= M-band 750m, naming histórico MIROVA).
-      // S151: las lineas son solo nocturnas (mNoche); las diurnas van al dataset del sol, abajo.
-      const mByS = { MODIS: [], VIIRS375: [], VIIRS750: [] };
-      for (const r of mNoche) {
-        const s = r.sensor || r.Sensor || "";
-        if (s === "MODIS") mByS.MODIS.push(r);
-        else if (s === "VIIRS375") mByS.VIIRS375.push(r);
-        else if (s === "VIIRS") mByS.VIIRS750.push(r);
-      }
-      if (sensorVisible.MODIS && mByS.MODIS.length) {
-        ds.push({
-          label:"MIROVA MODIS (ref.)", data:toMirovaDaily(mByS.MODIS),
-          type:"line", order:0,
-          borderColor:"#ff8c00", borderDash:[5,3], backgroundColor:"transparent",
-          borderWidth:2, pointRadius:mirovaPointRadius(4), pointStyle:mirovaPointStyle, pointBorderColor:"#ff8c00",
-          pointBackgroundColor:mirovaPointFill("#ff8c00"), tension:0,
-        });
-      }
-      if (sensorVisible.VIIRS375 && mByS.VIIRS375.length) {
-        ds.push({
-          label:"MIROVA VIIRS 375m (ref.)", data:toMirovaDaily(mByS.VIIRS375),
-          type:"line", order:0,
-          borderColor:"#e91e63", borderDash:[5,3], backgroundColor:"transparent",
-          borderWidth:2, pointRadius:mirovaPointRadius(4), pointStyle:mirovaPointStyle, pointBorderColor:"#e91e63",
-          pointBackgroundColor:mirovaPointFill("#e91e63"), tension:0,
-        });
-      }
-      if (sensorVisible.VIIRS750 && mByS.VIIRS750.length) {
-        ds.push({
-          label:"MIROVA VIIRS 750m (ref.)", data:toMirovaDaily(mByS.VIIRS750),
-          type:"line", order:0,
-          borderColor:"#00bcd4", borderDash:[5,3], backgroundColor:"transparent",
-          borderWidth:2, pointRadius:mirovaPointRadius(4), pointStyle:mirovaPointStyle, pointBorderColor:"#00bcd4",
-          pointBackgroundColor:mirovaPointFill("#00bcd4"), tension:0,
-        });
-      }
-      // S151: alertas diurnas de MIROVA, un sol por dia y sensor, con el color del sensor y el mismo toggle.
-      const diaPts = toMirovaDiaPoints(mDia, (s) => {
-        if (s === "MODIS")    return sensorVisible.MODIS    ? { color: "#ff8c00", label: "MODIS" } : null;
-        if (s === "VIIRS375") return sensorVisible.VIIRS375 ? { color: "#e91e63", label: "VIIRS 375m" } : null;
-        if (s === "VIIRS")    return sensorVisible.VIIRS750 ? { color: "#00bcd4", label: "VIIRS 750m" } : null;
-        return null;
-      });
-      if (diaPts.length) ds.push(mirovaDiaDataset(diaPts));
-    }
     // S193: nuestras pasadas de día, un sol por día y sensor (máximo diurno de eqVrp), con el color del sensor y su toggle.
     const diaPropios = DiurnoTablero.puntosDiarios(filteredDia, eqVrp, infoSolPropio);
     if (diaPropios.length) ds.push(DiurnoTablero.dataset(diaPropios));
@@ -4777,60 +4613,6 @@ function renderDetail() {
     });
   }
 
-  // ── MIROVA comparison data ──
-  function buildComparisonData() {
-    const ds = [];
-    // Our data (daily max, all sensors combined)
-    // S29 fix bug 6: filtrar records descartados (vrp_mw=0 con discarded_reason).
-    // Antes usaba `?? r.vrp_mir_mw` que metía records donde el pipeline ya
-    // descartó la detección — distorsionaba la comparación con MIROVA.
-    // S74 F30 Bug 9: comparación MIROVA respeta toggle de sensores (apagar
-    // MODIS recalcula el max diario solo con VIIRS).
-    const ours = filteredNoche.filter(r => isValidDetection(r) && isSensorVisible(r));  // H3 (S77); S193: de la noche, como la línea de MIROVA
-    if (ours.length) {
-      // S68 fix bug S33 regression: usar eqVrp (= mirovaEqVrp con innerKm + includeFarDistance)
-      // que valida pc.centroid_dist_km > innerKm. Antes usaba pc.vrp_mw sin validar →
-      // clusters far inflaban VRP en comparación con MIROVA (= bug original S33 que llevó a
-      // adoptar Driver B Phase 1 falsamente). Esto unifica source-of-truth con alert bar,
-      // stat boxes y cards: TODO usa la misma lógica de magnitud. S219: el máximo por día va en maxDiarioProv.
-      ds.push({
-        label: "VRP Chile (max diario)",
-        data: maxDiarioProv(ours, eqVrp),
-        type: "bar",
-        backgroundColor: "#2196f3aa", borderColor: "#2196f3", borderWidth: 1,
-        borderRadius: 2, borderSkipped: false, order: 1,
-      });
-    }
-    // MIROVA reference — S76 P1: split por sensor para comparación side-by-side.
-    // Aquí mantengo un único agregado además, porque el panel "comparison"
-    // ya muestra nuestra serie agregada (max diario all-sensors) y conviene
-    // una sola línea MIROVA de referencia agregada para no saturar el panel
-    // secundario. El detalle per-sensor vive en el chart principal.
-    // S151: la linea agregada tambien es solo nocturna; las diurnas, con su sol (todos los sensores, igual que
-    // la linea).
-    if (mNoche.length && sensorVisible.MIROVA !== false) {
-      ds.push({
-        label: "MIROVA (referencia, max diario all-sensors)",
-        data: toMirovaDaily(mNoche),
-        type: "line", order: 0,
-        borderColor: "#ffc107", borderDash:[5,3], backgroundColor: "transparent",
-        borderWidth: 2.5, pointRadius: mirovaPointRadius(4), pointStyle:mirovaPointStyle, pointBorderColor:"#ffc107",
-        pointBackgroundColor:mirovaPointFill("#ffc107"), tension: 0,
-      });
-    }
-    if (mDia.length && sensorVisible.MIROVA !== false) {
-      const diaPts = toMirovaDiaPoints(mDia, (s) => (
-        s === "MODIS" ? { color: "#ff8c00", label: "MODIS" }
-        : s === "VIIRS375" ? { color: "#e91e63", label: "VIIRS 375m" }
-        : s === "VIIRS" ? { color: "#00bcd4", label: "VIIRS 750m" } : null));
-      if (diaPts.length) ds.push(mirovaDiaDataset(diaPts));
-    }
-    // S193: nuestras pasadas de día, con su sol, aparte de la barra «VRP Chile (max diario)», que es de la noche.
-    const diaPropios = DiurnoTablero.puntosDiarios(filteredDia.filter(r => isValidDetection(r)), eqVrp, infoSolPropio);
-    if (diaPropios.length) ds.push(DiurnoTablero.dataset(diaPropios));
-    return ds;
-  }
-
   function drawChart() {
     if (charts["main-chart"]) { charts["main-chart"].destroy(); delete charts["main-chart"]; }
     const c = document.getElementById("main-chart");
@@ -4858,7 +4640,7 @@ function renderDetail() {
           tooltip: {
             backgroundColor:"#0f3460", borderColor:"#1a3a5c", borderWidth:1,
             titleColor:"#e0e6f0", bodyColor:"#93a6ba",
-            callbacks: { label: ctx => [" " + ctx.dataset.label + ": " + (ctx.parsed.y != null ? ctx.parsed.y.toFixed(3) : "\u00b7") + " MW" + mirovaSufijoSinGeo(ctx)].concat(mirovaLineasDia(ctx)).concat(lineasProvisorio(ctx.raw && ctx.raw.prov)) }
+            callbacks: { label: ctx => [" " + ctx.dataset.label + ": " + (ctx.parsed.y != null ? ctx.parsed.y.toFixed(3) : "\u00b7") + " MW"].concat(lineasProvisorio(ctx.raw && ctx.raw.prov)) }
           }
         },
         scales: {
@@ -4966,38 +4748,11 @@ function renderDetail() {
         }
       });
 
-    } else if (mode === 3) { // MIROVA Comparison
-      secT.textContent = "Comparacion VRP Chile vs MIROVA";
-      const compDS = buildComparisonData();
-      charts["sec-chart"] = new Chart(secC.getContext("2d"), {
-        type: "bar",
-        data: { datasets: compDS },
-        plugins: [mirovaBandsPlugin],
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          interaction: { mode:"indexMasSol", intersect:false },  // S151: "index" + el sol bajo el cursor
-          plugins: { ...sinLineasDeVia,
-            legend: { labels: { color:"#93a6ba", font:{size:11}, boxWidth:12, padding:12 } },
-            tooltip: {
-              backgroundColor:"#0f3460", borderColor:"#1a3a5c", borderWidth:1,
-              titleColor:"#e0e6f0", bodyColor:"#93a6ba",
-              callbacks: { label: ctx => [" " + ctx.dataset.label + ": " + (ctx.parsed.y != null ? ctx.parsed.y.toFixed(3) : "\u00b7") + " MW" + mirovaSufijoSinGeo(ctx)].concat(mirovaLineasDia(ctx)).concat(lineasProvisorio(ctx.raw && ctx.raw.prov)) }
-            }
-          },
-          scales: {
-            x: { type:"time", time:{ unit:"day", tooltipFormat:"yyyy-MM-dd" },
-              grid:{ color:"rgba(26,58,92,0.6)" }, ticks:{ color:"#93a6ba", font:{size:10}, maxRotation:45 } },
-            y: { type: logScale ? "logarithmic" : "linear", min: logScale ? undefined : 0,
-              grid:{ color:"rgba(26,58,92,0.6)" }, ticks:{ color:"#93a6ba", font:{size:10} },
-              title:{ display:true, text:"VRP (MW)", color:"#93a6ba", font:{size:10} } }
-          }
-        }
-      });
     }
   }
 
   // Tab switching
-  // S180: 0 = VRP lineal, 1 = VRP log (sólo el gráfico de VRP), 2..4 = VRP más Distancia, VRE o Comparar.
+  // S180: 0 = VRP lineal, 1 = VRP log (sólo el gráfico de VRP), 2 y 3 = VRP más Distancia o VRE (S226: sin «Comparar»).
   const mostrarTab = (i) => { drawChart(); drawSecondary(i <= 1 ? 0 : i - 1); };
   tabBtns.forEach((btn, i) => {
     btn.addEventListener("click", () => {
@@ -5161,22 +4916,6 @@ function unirHistoriaEvol(histPts, recPts, t0Recientes) {
 function enVentanaEvol(pts, ahoraMs, dias) {
   const desde = ahoraMs - dias * 86400000;
   return pts.filter(p => (p.t ?? p.x) >= desde);
-}
-
-// Referencia de MIROVA, una marca por pasada (no el máximo diario): las convenciones de siempre (▲ tabla, ◇ OCR, ✕ sin
-// distancia, ☀ diurna), puestas en la hora de la pasada.
-function puntosMirovaEvol(records, sensorInfo, dia) {
-  const out = [];
-  for (const r of records || []) {
-    const info = sensorInfo(r.sensor || r.Sensor || ""); if (!info) continue;
-    const y = parseFloat(r.VRP_MW ?? r.vrp_mw ?? 0);
-    if (!(y > 0)) continue;
-    const t = parseUtcMs(r.datetime_utc);
-    if (!Number.isFinite(t)) continue;
-    out.push({ x: t, y, dt: r.datetime_utc, sensor: info.label, color: info.color,
-               ocr: r.source === "ocr", sinGeo: r.sin_geometria === true, dia: !!dia });
-  }
-  return out.sort((a, b) => a.x - b.x);
 }
 
 // Bandas de clase de la escala log, sacadas de LEVELS (las de getLevel y la «Escala MIROVA» del detalle): nada de
@@ -5463,29 +5202,20 @@ let evolModo = (() => { try { return sessionStorage.getItem("vrp_evol_modo") || 
 const EVOL_MODOS = [["log", "Log VRP"], ["lin", "VRP"], ["dist", "Distancia"]];
 const _evolOcultas = new Set();   // series apagadas en la leyenda: sobreviven a la llegada de la historia y al cambio de modo
 
-// Lo que dibujan los paneles, ya acotado a la pestaña de sensor, a los sensores prendidos y al botón de MIROVA.
-// o = { d, histTodas, innerKm, sensorKey, visible, hasMirova }; d = allData del volcán. `pasadas` son todas las pasadas
-// (todasPasadasEvol) y `todos` sólo las con anomalía dibujable.
+// Lo que dibujan los paneles, ya acotado a la pestaña de sensor y a los sensores prendidos.
+// o = { d, histTodas, innerKm, sensorKey, visible, volcan }; d = allData del volcán. `pasadas` son todas las pasadas
+// (todasPasadasEvol) y `todos` sólo las con anomalía dibujable. S226: sin la referencia de MIROVA (vive en comparacion.html).
 function datosEvol(o) {
   const d = o.d || {};
   const enPestana = p => (o.sensorKey === "COMB" || p.grupo === o.sensorKey) && (!p.grupo || o.visible[p.grupo] !== false);
   const pasadas = unirHistoriaEvol(o.histTodas, todasPasadasEvol(d.records, o.innerKm, o.volcan), tMinRecords(d.records)).filter(enPestana);
   const todos = pasadas.filter(p => p.y > 0);
-  // MIROVA: una marca por pasada, del mismo sensor que la pestaña y con el mismo botón que el gráfico del período.
-  const infoMirova = s => {
-    const serie = EVOL_SERIES.find(x => x.bucketMirova === s);
-    if (!serie || !(o.sensorKey === "COMB" || serie.grupo === o.sensorKey) || o.visible[serie.grupo] === false) return null;
-    return { color: serie.color, label: serie.label };
-  };
-  const conMirova = !!o.hasMirova && o.visible.MIROVA !== false;
-  const mNoche = conMirova ? (d.mirovaRecords || []).filter(r => !mirovaEsDia(r)) : [];
-  const mDia = conMirova ? (d.mirovaRecords || []).filter(mirovaEsDia).concat(d.mirovaDiaOcr || []) : [];
-  return { pasadas, todos, mirovaNoche: puntosMirovaEvol(mNoche, infoMirova, false), mirovaDia: puntosMirovaEvol(mDia, infoMirova, true) };
+  return { pasadas, todos };
 }
 
 // Datasets de un panel. `pts` ya viene acotado al sensor de la pestaña, a los sensores prendidos y a la ventana. En
 // distancia, lo que pasa del techo del eje (`distMax`) queda en el borde con un triángulo.
-function datasetsEvol(pts, mirovaPts, modo, includeFar, distMax, ultima) {
+function datasetsEvol(pts, modo, includeFar, distMax, ultima) {
   const ds = [];
   const dist = modo === "dist";
   const tope = distMax || 25;
@@ -5516,7 +5246,6 @@ function datasetsEvol(pts, mirovaPts, modo, includeFar, distMax, ultima) {
               pointStyle: c => (c.raw && c.raw.p ? DiurnoTablero.iconoSol(colorDia(c.raw.p)) : "rect"),
               pointRadius: 7, pointHoverRadius: 9, pointHitRadius: 6, palitos: !dist, order: 1 });
   }
-  if (!dist) for (const m of mirovaPts) ds.push(m);
   // Estrella en la última pasada, como MIROVA, sólo si tuvo anomalía dibujable y cae en la ventana.
   if (ultima && ultima.y > 0 && (!dist || ultima.dist != null) && pts.some(p => p.t === ultima.t)) {
     ds.push({ label: "★ Última pasada", type: "scatter", data: [aDato(ultima)], ultimaPasada: true, order: 0,
@@ -5528,12 +5257,6 @@ function datasetsEvol(pts, mirovaPts, modo, includeFar, distMax, ultima) {
 }
 
 function fechaUtcEvol(ms) { return new Date(ms).toISOString().slice(0, 10); }
-function inicioMirovaEvol(listas) {
-  let t0 = Infinity;
-  for (const l of listas) for (const r of l || []) { const t = parseUtcMs(r && r.datetime_utc); if (t < t0) t0 = t; }
-  return t0;
-}
-
 function armarEvolucion(host, v, d, innerKm, plugExtra) {
   for (const k of ["evol-0", "evol-1"]) if (charts[k]) { charts[k].destroy(); delete charts[k]; }
   while (host.firstChild) host.removeChild(host.firstChild);
@@ -5578,15 +5301,11 @@ function armarEvolucion(host, v, d, innerKm, plugExtra) {
   cenitInfo.append(cenitSum, cenitTxt);
   const grid = el("div", "evol-grid");
   const hist = historiaEvol(v, innerKm);
-  const datos = datosEvol({ d, histTodas: hist.todas, innerKm, sensorKey: detailSensor, visible: sensorVisible, hasMirova: v.hasMirova, volcan: v.name });
+  const datos = datosEvol({ d, histTodas: hist.todas, innerKm, sensorKey: detailSensor, visible: sensorVisible, volcan: v.name });
   // Sólo se sabe dónde empiezan los datos con la historia completa (o cuando allData ya la tiene). Mientras baja, o si
   // falló, la ventana de 100 días no dice nada del comienzo: no se sombrea (revisión S185, punto 3).
   const inicio = hist.estado === "lista" ? Math.min(hist.t0, tMinRecords(d.records))
                : hist.estado === "no_hace_falta" ? tMinRecords(d.records) : null;
-  // Desde cuándo hay referencia de MIROVA: el primer registro guardado entre todos los volcanes (el scraper no guarda
-  // antes), para que el 2025 sin triángulos no se lea como «MIROVA no vio nada» (revisión S185, punto 4).
-  const inicioMirova = v.hasMirova && sensorVisible.MIROVA !== false
-    ? inicioMirovaEvol(Object.values(allData).map(x => (x && x.mirovaRecords) || [])) : NaN;
   const ahora = Date.now();
   const ultima = ultimaPasadaEvol(datos.pasadas, includeFarDistance);
   const ult = textoUltimaPasadaEvol(ultima, ahora, includeFarDistance, ultimaConCalorEvol(datos.pasadas, includeFarDistance));
@@ -5600,38 +5319,26 @@ function armarEvolucion(host, v, d, innerKm, plugExtra) {
   // El mismo eje Y en los dos paneles (el largo contiene al corto): se comparan de un vistazo, como en MIROVA.
   const largo = enVentanaEvol(datos.todos, ahora, ventanas[1].dias);
   const ejeY = dist ? ejeDistEvol(v.radius_km || 25)
-             : evolModo === "log" ? ejeLogEvol(largo.map(p => p.y).concat(enVentanaEvol(datos.mirovaNoche.concat(datos.mirovaDia), ahora, ventanas[1].dias).map(p => p.y)))
+             : evolModo === "log" ? ejeLogEvol(largo.map(p => p.y))
              : null;
   ventanas.forEach((w, i) => {
     const panel = el("div", "chart-panel evol-panel evol-panel-" + (i === 0 ? "corto" : "largo"));   // S205: el selector de vista_grafico.js muestra uno (CSS)
     const t = el("h5");
     const sinDatosHasta = inicioDatosEvol(inicio, ahora, w.dias);
-    const sinMirovaHasta = dist ? null : inicioDatosEvol(inicioMirova, ahora, w.dias);
     t.textContent = w.rotulo + (dist ? " · distancia al volcán" : " · VRP por pasada") +
-      (sinDatosHasta != null ? " · datos desde el " + fechaUtcEvol(sinDatosHasta) : "") +
-      (sinMirovaHasta != null ? " · MIROVA desde el " + fechaUtcEvol(sinMirovaHasta) : "");
+      (sinDatosHasta != null ? " · datos desde el " + fechaUtcEvol(sinDatosHasta) : "");
     if (i === 1 && hist.estado === "cargando") t.textContent += " (bajando la historia del volcán…)";
     if (i === 1 && hist.estado === "fallo") t.textContent += " (no se pudo bajar la historia: sólo los últimos 100 días)";
     const cw = el("div", "chart-wrapper"); const cv = el("canvas"); cw.appendChild(cv);
     panel.append(t, cw); grid.appendChild(panel);
     const pts = enVentanaEvol(datos.todos, ahora, w.dias);
-    const mPts = [];
-    const noche = enVentanaEvol(datos.mirovaNoche, ahora, w.dias);
-    for (const s of EVOL_SERIES) {
-      const sp = noche.filter(p => p.sensor === s.label);
-      if (sp.length) mPts.push({ label: "MIROVA " + s.label + " (ref.)", type: "scatter", data: sp, order: 1, borderColor: s.color,
-        pointRadius: mirovaPointRadius(3.5), pointHoverRadius: 6, pointStyle: mirovaPointStyle, pointBorderColor: s.color,
-        pointBackgroundColor: mirovaPointFill(s.color), pointBorderWidth: 1.4 });
-    }
-    const dia = enVentanaEvol(datos.mirovaDia, ahora, w.dias);
-    if (dia.length) mPts.push(mirovaDiaDataset(dia));
     const yScale = dist ? { type: "linear", min: ejeY.min, max: ejeY.max, title: "Distancia (km)" }
                  : evolModo === "log" ? { type: "logarithmic", min: ejeY.min, max: ejeY.max, title: "VRP (MW)" }
                  : { type: "linear", min: 0, title: "VRP (MW)" };
     const ejeX = ejeXEvol(ahora, w.dias);
     charts["evol-" + i] = new Chart(cv.getContext("2d"), {
       type: "scatter",
-      data: { datasets: datasetsEvol(pts, mPts, evolModo, includeFarDistance, dist ? ejeY.max : null, ultima && ultima.p) },
+      data: { datasets: datasetsEvol(pts, evolModo, includeFarDistance, dist ? ejeY.max : null, ultima && ultima.p) },
       plugins: [palitosEvolPlugin, lineasEvolPlugin],
       options: {
         responsive: true, maintainAspectRatio: false, animation: false,
@@ -5645,7 +5352,7 @@ function armarEvolucion(host, v, d, innerKm, plugExtra) {
           legend: { labels: { color: "#93a6ba", font: { size: 10 }, boxWidth: 9, padding: 7, sort: (a, b) => a.datasetIndex - b.datasetIndex,
                               generateLabels: chart => Chart.defaults.plugins.legend.labels.generateLabels(chart).map(it => {
                                 const dsx = chart.data.datasets[it.datasetIndex];
-                                if (dsx && !dsx.mirovaDia && typeof dsx.backgroundColor === "string" && !String(dsx.label).startsWith("MIROVA")) it.fillStyle = dsx.backgroundColor;
+                                if (dsx && typeof dsx.backgroundColor === "string") it.fillStyle = dsx.backgroundColor;
                                 return it; }) },
                     onClick: (e, item, legend) => {
                       const dsx = legend && legend.chart ? legend.chart.data.datasets[item.datasetIndex] : null;
@@ -5664,7 +5371,7 @@ function armarEvolucion(host, v, d, innerKm, plugExtra) {
               title: items => { const r = items[0] && items[0].raw; const dt = r && (r.p ? r.p.dt : r.dt); return dt ? dt + " UTC" : ""; },
               label: ctx => {
                 const p = ctx.raw && ctx.raw.p;
-                if (!p) return [" " + ctx.dataset.label + ": " + (ctx.parsed.y != null ? ctx.parsed.y.toFixed(3) + " MW" : "sin dato") + mirovaSufijoSinGeo(ctx)].concat(mirovaLineasDia(ctx));
+                if (!p) return [" " + ctx.dataset.label + ": " + (ctx.parsed.y != null ? ctx.parsed.y.toFixed(3) + " MW" : "sin dato")];
                 const fuera = rotuloFueraEvol(includeFarDistance);
                 return [" " + nombreSensor(p.sensor) + ": " + p.y.toFixed(3) + " MW",
                         "  distancia " + (p.dist != null ? rotuloDistOrigen(p.dist, p.origenDist) + (ctx.raw.recortada ? " (fuera del eje)" : "") : "sin dato") + " · " +
