@@ -2,6 +2,10 @@
 """S159 frente N: brazos K, K2, C, F y FC de la función de producción y el oráculo de MIROVA sobre el MISMO gránulo
 de VIIRS 750, para las pasadas de objetivos_n.json. Sólo lectura: no escribe en data/, no commitea, no hace push.
 
+Incluye piezas traducidas de MIROVA_VIIRS750_hotspot_detection.m y MIROVA_VIIRS750_VRP.m, Copyright (c) 2026 Diego Coppola, licencia MIT
+(OSF, doi 10.17605/OSF.IO/ZM62W, v1.0.0). Texto de la licencia: experiments/_s158_d17_diseno/osf_codigo_mirova/LICENSE.txt
+y NOTICE de la raíz. Esta traducción se distribuye bajo AGPL-3.0-or-later y conserva ese aviso.
+
 QUÉ ES CADA BRAZO (ninguno edita pipeline/; todo es reemplazo en memoria del módulo, patrón A75):
   K   pipeline.process_viirs_mod.calculate_vrp tal cual (detector K de producción), y el record pasado por
       pipeline.store.append_record en una carpeta temporal (store.DATA_DIR reemplazado): es lo que se publicaría.
