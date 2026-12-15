@@ -5,9 +5,9 @@ Abierto por S228 el 2026-12-15, pedido por Nicolás el 2026-12-15. Sin fecha. S�
 > **Al día el 2026-12-15 (S228, revisión de lo anterior, sin verificador aparte): gran parte ya estaba hecha.** Manda esta
 > sección; lo de abajo es el planteo original y se conserva.
 >
-> **Ya hecho con el detector de hoy (no repetir):** conteo y potencia de marzo al 1-nov (`s224\\L8\\RESPUESTA_L8.md`); causas de
-> las no publicadas (S220, `sin_pixel_46` y `sin_publicar_114`); regla de posición (S193 y `s228\\crater`); imágenes que MIROVA
-> no mostró en Láscar y Nevados de Chillán (`s227\\grises`); NRT contra Standard. Lo medido con K no sirve: `_s147_residual`,
+> **Ya hecho con el detector de hoy (no repetir):** conteo y potencia de marzo al 1-nov (`s224\L8\RESPUESTA_L8.md`); causas de
+> las no publicadas (S220, `sin_pixel_46` y `sin_publicar_114`); regla de posición (S193 y `s228\crater`); imágenes que MIROVA
+> no mostró en Láscar y Nevados de Chillán (`s227\grises`); NRT contra Standard. Lo medido con K no sirve: `_s147_residual`,
 > `_s151_ocr_perdidas`, `R3_RESIDUAL_BY_PATH`, `S124_LA_PARIDAD...`, `PLAN_PARIDAD...S146` y casi todo `_s179_perdidas`.
 >
 > **Queda:** (1) unir todo en una tabla y extenderla desde el 1-nov; (2) explicar las 41 pasadas que publicamos y cuya tabla
