@@ -406,7 +406,7 @@ def test_mosaico_cableado_en_la_carga_y_en_el_refresco():
               "async function loadVolcano(v) { allData[v.name] = { records: DATOS[ronda].find(x => x.volcan === v.name).records }; }\n"
               "function initPeriodo() {} function renderMirovaFreshness() {} function renderMosaico() {} function _etiquetaActualizado() {}\n"
               # S221: el mosaico con los 53 activos (selector, preliminares después de los 11, refresco de los visibles)
-              "function initVolcanesSel() {} async function cargarPreliminares() {} function volcanesARefrescar() { return TIER_A; }\n"
+              "function initVolcanesSel() {} function initOrdenSel() {} async function cargarPreliminares() {} function volcanesARefrescar() { return TIER_A; }\n"
               "function initSonido() {} function revisarNuevos() {}\n"   # S222: el aviso de dato nuevo, fuera de esta prueba
               "let tic = null; global.setInterval = (f, ms) => { tic = { f, ms }; return 1; };\n" + fn + "\n"
               "await iniciarMosaico(); await espera(); const carga = aviso();\n"
