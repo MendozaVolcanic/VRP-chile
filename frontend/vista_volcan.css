@@ -66,6 +66,15 @@
 .orden-tarjetas label { color: var(--text); font-weight: 600; }
 .orden-tarjetas select { font-size: 0.76rem; padding: 3px 8px; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 5px; }
 .orden-tarjetas .orden-nota { font-size: 0.7rem; }
+/* S228: un CSV con todos los volcanes (frontend/descarga_todo.js), plegado bajo «Ordenar volcanes». */
+.descarga-todo { margin: 0 0 12px; font-size: 0.76rem; color: var(--muted); line-height: 1.45; }
+.descarga-todo > summary { cursor: pointer; color: #4fc3f7; font-weight: 600; width: fit-content; }
+.descarga-todo p { margin: 6px 0; max-width: 95ch; }
+.descarga-todo-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
+.descarga-todo-fila [hidden] { display: none; }
+.descarga-todo-fila progress { width: 180px; max-width: 100%; }
+.descarga-todo-txt { color: var(--text); }
+@media (max-width: 1100px) and (pointer: coarse) { .descarga-todo > summary { min-height: 40px; display: flex; align-items: center; } }
 .vc-sombra { font-size: 0.6rem; color: var(--yellow); margin-top: 2px; letter-spacing: 0.2px; }
 .pixeles-nota { font-size: 0.74rem; color: #9fb3c8; margin: 4px 0 8px; line-height: 1.4; }
 
@@ -105,6 +114,22 @@
 .vg-titulo { font-size: 0.85rem; font-weight: 600; margin: 0; color: var(--text); }
 .vg-ventanas { display: flex; flex-wrap: wrap; gap: 6px; }
 .vg-ampliar { margin-left: auto; }
+/* S228: botones de sensor y de día. Apagado se distingue por tres cosas y no sólo por el color: círculo vacío, texto tachado
+   y borde punteado. */
+.vg-filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 8px; }
+.vg-filtros-rotulo { font-size: 0.74rem; color: var(--muted); }
+.vg-filtro { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 3px 10px; border-radius: 14px;
+  border: 1px solid var(--muted); background: var(--card); color: var(--text); font: inherit; font-size: 0.76rem; cursor: pointer; }
+.vg-filtro:hover { border-color: #4fc3f7; }
+.vg-filtro:focus-visible { outline: 2px solid #4fc3f7; outline-offset: 2px; }
+.vg-filtro-color { width: 10px; height: 10px; border-radius: 50%; border: 2px solid currentColor; background: currentColor; box-sizing: border-box; }
+.vg-filtro[data-clave="DIA"] .vg-filtro-color { width: auto; height: auto; border: 0; background: none; line-height: 1; }
+.vg-filtro.apagado { background: transparent; border-style: dashed; color: var(--muted); }
+.vg-filtro.apagado .vg-filtro-txt { text-decoration: line-through; }
+.vg-filtro.apagado .vg-filtro-color { background: transparent; }
+.vg-filtro.apagado[data-clave="DIA"] .vg-filtro-color { opacity: 0.45; }
+.vg-filtros-nota { flex-basis: 100%; font-size: 0.74rem; color: var(--yellow); line-height: 1.35; }
+@media (max-width: 1100px) and (pointer: coarse) { .vg-filtro { min-height: 40px; } }
 .vista-grafico .evol { margin: 0; }
 .vista-grafico .evol-hdr h4 { display: none; }   /* el título lo pone el panel */
 .vista-grafico .evol-panel .chart-wrapper { height: 300px; }
