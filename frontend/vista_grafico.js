@@ -124,7 +124,7 @@
       b.type = "button";
       b.setAttribute("data-clave", op.clave);
       b.title = op.clave === "barras"
-        ? "Máximo diario del período elegido arriba, con sus pestañas (lineal, log, distancia, energía, MIROVA)"
+        ? "Máximo diario del período elegido arriba, con sus pestañas (lineal, log, distancia, energía)"
         : "Una marca por pasada en su hora real, como los gráficos por volcán de MIROVA (no cambia con el período)";
       b.addEventListener("click", () => {
         if (ventana === op.clave) return;

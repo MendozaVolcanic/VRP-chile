@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>VRP Chile: comparación con MIROVA</title>
 <!-- S205: sin Chart.js ni Leaflet: sólo los usaban las pestañas 1 a 3, retiradas (la de la vía dibuja tablas y SVG). -->
+<!-- S226: Chart.js vuelve, sólo para «Volcán en el tiempo» (frontend/comparacion_tiempo.js); las mismas versiones que index.html. -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
 <style>
   :root { --bg:#0a1929; --panel:#0e2236; --blue:#4fc3f7; --muted:#7a8fa6; --line:#1a3a5c; }
   * { box-sizing: border-box; }
@@ -47,6 +50,8 @@
   #vk-franja { width:100%; height:auto; background:var(--panel); border:1px solid var(--line); border-radius:8px; }
   #vk-franja .vk-et { fill:var(--muted); font-size:10px; } #vk-franja .vk-eje { stroke:var(--line); }
   #vk-franja .vk-mes { stroke:#1a3a5c; stroke-dasharray:2 3; }
+  /* S226: «Volcán en el tiempo» (frontend/comparacion_tiempo.js) */
+  .ct-caja { position:relative; height:360px; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:8px; }
   a.back { color:var(--muted); text-decoration:none; border:1px solid var(--line); padding:4px 10px; border-radius:4px; font-size:0.78rem; }
 </style><link rel="stylesheet" href="celular_comparacion.css" /><!-- S213: celular (sólo @media; escritorio no cambia); misma línea para no correr ninguna línea -->
 </head>
@@ -92,6 +97,20 @@
   <div class="explain">Verde: vía. Naranjo: K. En cada celda, alertas de MIROVA publicadas (de cuántas) y, después del
   punto, falsas alarmas.</div>
   <div class="vk-scroll"><table class="vk-grid" id="vk-grid" data-descarga="volcan_por_volcan"></table></div>
+  <!-- S226 (aprobado por Nicolás el 2026-12-14): la comparación en el tiempo que antes estaba en el gráfico de la página
+       del volcán. La página del volcán enlaza aquí con ?volcano= y &sensor=. -->
+  <section id="vk-tiempo">
+  <h2 class="vk-h2">Volcán en el tiempo: VRP Chile y MIROVA</h2>
+  <div class="explain">Lo que antes se veía en el gráfico de cada volcán, ahora aquí: nuestras noches publicadas
+  (círculos, color del sensor) y las alertas de MIROVA (triángulos huecos del mismo color, «(ref.)»; grande si es protegida), en la misma escala
+  logarítmica y con las mismas clases. Una marca por noche-satélite, con el máximo de esa noche: la hora de cada pasada
+  está en la página del volcán. Sólo cuenta lo que publicó la vía (producción), juzgado con el mismo criterio del tablero.
+  Pasa el puntero sobre una marca para ver la noche, el satélite y qué hizo el otro.</div>
+  <div class="controls"><label>Volcán:</label><select id="ct-vol"></select><label>Sensor:</label><select id="ct-sens"></select>
+  <label>Referencia:</label><select id="ct-ref"></select><label>Ventana:</label><select id="ct-vent"></select></div>
+  <div class="ct-caja"><canvas id="ct-grafico" role="img" aria-label="VRP por noche de VRP Chile y de MIROVA"></canvas></div>
+  <div class="stat" id="ct-nota"></div>
+  </section>
   <h2 class="vk-h2">Noche a noche</h2>
   <div class="explain">Una fila por fuente. Arriba, MIROVA: punto rojo = alerta (grande si es protegida), círculo gris =
   miró y no vio nada. Abajo, cada detector: punto = publicó; cruz roja = calló una alerta de MIROVA. Sólo se dibujan las
@@ -122,6 +141,6 @@ const BASE_PATH = (() => {
   return '';
 })();
 </script>
-<script src="comparacion_via_k.js"></script> <script src="descargas.js"></script><!-- S205: botones de descarga CSV de las tablas (sólo display) -->
+<script src="comparacion_via_k.js"></script> <script src="comparacion_tiempo.js"></script><!-- S226: volcán en el tiempo (sólo display) --> <script src="descargas.js"></script><!-- S205: botones de descarga CSV de las tablas (sólo display) -->
 </body>
 </html>
