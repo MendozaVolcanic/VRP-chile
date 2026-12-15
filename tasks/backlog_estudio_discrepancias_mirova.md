@@ -7,6 +7,14 @@ La mediana coincide (1,00 en los tres sensores), pero cada diferencia se ha expl
 lámina. Falta una tabla única que diga, para cada pasada distinta, qué tipo de diferencia es y cuál es su causa, con su
 grado de certeza. Sin ella no se sabe si quedan errores nuestros escondidos en la mediana.
 
+## Antes de empezar
+- **Ojo con la regla D-9:** los bancos pasan a 0 las alertas VIIRS 375 de MIROVA de 0,05 MW o menos, así que `mir_filas` dice
+  RUTINA y 0 donde la tabla tiene una alerta. Para decir que MIROVA dio 0 hay que abrir el CSV original. Corregido en S228: las 5
+  noches de Nevados de Chillán y 5 de las 11 de Láscar que parecían sólo nuestras tienen alerta de MIROVA, con casi el mismo valor.
+- **Partir por lo ya hecho en sesiones anteriores** y hacer sólo lo que falte: `experiments/_s147_residual`,
+  `experiments/_s151_ocr_perdidas`, `experiments/_s179_perdidas`, `docs/R3_RESIDUAL_BY_PATH.md`,
+  `docs/S124_LA_PARIDAD_ESCONDE_UN_PROBLEMA.md` y `docs/PLAN_PARIDAD_POST_AUDITORIA_S146.md`.
+
 ## Qué entra
 Los 11 volcanes con MIROVA, los tres sensores, desde que hay referencia utilizable (A119), noche y día por separado:
 
@@ -20,11 +28,10 @@ Los 11 volcanes con MIROVA, los tres sensores, desde que hay referencia utilizab
 ## Casos ya vistos, para empezar
 | Caso | Qué pasa | Estado |
 |---|---|---|
-| Láscar 2026-03-04 05:30, VIIRS 375 NOAA-20 | 2,76 MW nuestros; la tabla de MIROVA dice 0 | sin explicación |
+| Láscar 2026-03-04 05:30, VIIRS 375 NOAA-20 | 2,76 MW nuestros; la tabla de MIROVA dice 0 | sin explicación; Latest10NTI también la muestra sin anomalía |
 | Láscar 2026-03-29, 04-15, 05-20 y 08-08, VIIRS 375 | potencias parecidas en tres de los cuatro; MIROVA las ubica a 6, 22, 32 y 9 km | revisar la posición |
 | Láscar 2026-06-28, 08-17, 08-29 y 09-04, VIIRS 375 | alertas de 0,19 a 0,36 MW que no publicamos en la misma imagen | en tres (06-28, 08-29 y 09-04) hay un punto lejano más brillante |
-| Nevados de Chillán 2026-07-15 y 08-26, VIIRS 375 | 0,02 y 0,03 MW a 2,5 y 2,9 km del cráter sobre píxeles a 235 y 238 K | sospecha: nube o nieve |
-| Nevados de Chillán 2026-05-02, 09-15 y 09-18, VIIRS 375 | 0,03 a 0,05 MW junto al cráter; la tabla dice 0 | borde del umbral |
+| Nevados de Chillán 2026-07-15 y 08-26, VIIRS 375 | 0,02 y 0,03 MW a 2,5 y 2,9 km del cráter sobre píxeles a 235 y 238 K; MIROVA da lo mismo | valor dudoso aunque coincida; sospecha: nube o nieve |
 | Villarrica MODIS 2026-09-25 | alerta de 0,90 MW de MIROVA; nuestra escena tiene 1.299 celdas sin dato | revisar el gránulo |
 | MODIS completo | cuartiles 0,87 a 1,14 a toda potencia y ángulo, también sólo en Láscar (0,88 a 1,14, contra 0,99 a 1,01 en VIIRS 375) | causa sin demostrar; sospecha: adaptación y remuestreo |
 | 9 alertas de cráter tapadas por un punto lejano | su valor calza con el cráter solo; MIROVA no habría alertado nuestro punto lejano | averiguar por qué lo alertamos |
