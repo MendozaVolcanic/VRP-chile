@@ -29,8 +29,10 @@ def _escena(familia):
     rng = np.random.default_rng(7)
     mir, tir = 0.3 + 0.05 * rng.random((n, n)), 7.0 + rng.random((n, n))
     mir[0, :3] = np.nan          # borde de franja, fila del norte
-    mir[n // 2, n // 2 + 1] = 3.21
-    return mir, tir, [[n // 2, n // 2 + 1]]
+    al = [[0, n - 1], [n // 2, n // 2 + 1], [n - 1, 0]]      # dos esquinas opuestas: cazan filas o columnas volteadas
+    for f, c in al:
+        mir[f, c] = 3.21
+    return mir, tir, al
 
 
 def _record(familia, **k):
@@ -83,6 +85,33 @@ def test_valores_alertados_y_esquina_son_los_del_detector(tmp_path, monkeypatch,
     assert (m["epsg"], m["ul_x"], m["ul_y"], m["paso_m"], m["n"]) == (g["epsg"], g["ul_x"], g["ul_y"], g["paso"], g["n"])
 
 
+@pytest.mark.parametrize("familia", list(PASOS))
+def test_por_el_camino_real_el_record_no_cambia_y_la_grilla_es_la_del_remuestreo(monkeypatch, familia):
+    """El gránulo entra por la vía completa: la grilla guardada es la que sale de remuestrear_grilla, calculada aparte, y
+    el record y la imagen son los mismos que con la grilla apagada."""
+    from tests.test_miniaturas_por_pasada import _granulo_sintetico, _villarrica
+    monkeypatch.setattr(MV, "GENERAR_MINIATURA", True)
+    v = _villarrica()
+
+    def correr(encendida):
+        monkeypatch.setattr(MV, "GUARDAR_GRILLA", encendida)
+        rad, la, lo, ang = _granulo_sintetico(v["lat"], v["lon"], familia)
+        rec = MV.calcular_vrp_granulo(rad, la, lo, ang, v["name"], v["lat"], v["lon"], 5.0, "SINTETICO", familia=familia)
+        return rec, rec.pop(MINI.CLAVE), (rad, la, lo)
+
+    rec0, mini0, _ = correr(False)
+    rec1, mini1, (rad, la, lo) = correr(True)
+    mir, tir = mini1.pop("grilla")
+    assert json.dumps(rec0, sort_keys=True, default=str) == json.dumps(rec1, sort_keys=True, default=str)
+    assert rec1["vrp_mw"] > 0
+    assert np.array_equal(mini0.pop("u8"), mini1.pop("u8")) and mini0 == mini1
+    cfg = MV.FAMILIAS[familia]
+    g = MV.grilla_del_volcan(v["name"], paso_m=cfg["paso_m"], clave_roi=cfg["clave_roi"])
+    espera = MV.remuestrear_grilla(la, lo, rad[cfg["bandas"][0]], rad[cfg["bandas"][1]], g)
+    np.testing.assert_array_equal(mir, espera[0])
+    np.testing.assert_array_equal(tir, espera[1])
+
+
 def test_metadatos_de_la_pasada(tmp_path, monkeypatch):
     rc, rec, *_ = _recolector(monkeypatch, "VIIRS375")
     _, m = _leer(GP.exportar("NevadosDeChillan", rc, [rec], tmp_path)[0])
@@ -123,5 +152,8 @@ def test_nrt_sube_las_grillas_sin_poder_botar_ni_atrasar_la_corrida():
     assert p["continue-on-error"] is True and p["timeout-minutes"] <= 3
     assert p["with"]["if-no-files-found"] == "ignore" and p["with"]["name"] == "grillas-${{ matrix.volcano }}"
     corrida = next(p for p in pasos if p.get("id") == "pipeline_mireq")["run"]
-    assert "--grillas-dir" in corrida
+    # la carpeta que se escribe es la que se sube: si no, todo queda verde y no llega ninguna grilla
+    carpeta = re.search(r"--grillas-dir (\S+)", corrida).group(1)
+    assert p["with"]["path"] == f"{carpeta}/*.npz"
+    assert p["if"] == next(q for q in pasos if q.get("name") == "Subir resumen de cobertura")["if"]
     assert "grillas_nrt/" in (RAIZ / ".gitignore").read_text(encoding="utf-8").splitlines()
