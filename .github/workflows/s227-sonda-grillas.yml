@@ -1,0 +1,54 @@
+name: "Sonda S227: grillas de tres días reales para los GeoTIFF (sólo lectura)"
+# Vive sólo en la rama de la sonda. No escribe en data/ del repositorio, no hace push y no usa el grupo push-main. Corre
+# de a un día y no parte si el NRT está corriendo, porque comparten EARTHDATA_TOKEN.
+"on":
+  push:
+    branches: ["claude/s227-geotiff-sonda"]
+    paths: [".github/workflows/s227-sonda-grillas.yml"]
+concurrency:
+  group: s227-sonda-grillas
+  cancel-in-progress: false
+permissions:
+  contents: read
+  actions: read
+jobs:
+  sonda:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - {volcan: NevadosDeChillan, fecha: "2026-12-14"}
+          - {volcan: PuyehueCordonCaulle, fecha: "2026-09-14"}
+          - {volcan: Lascar, fecha: "2026-09-15"}
+    steps:
+      - name: No correr junto al NRT
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(gh run list -R "$GITHUB_REPOSITORY" -w nrt.yml -L 5 --json status --jq '[.[]|select(.status!="completed")]|length')
+          m=$((10#$(date -u +%M))); echo "NRT activos: $n, minuto $m"
+          if [ "$n" != "0" ] || [ "$m" -lt 16 ]; then echo "el NRT corre o parte pronto"; exit 1; fi
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.11"}
+      - run: |
+          sudo apt-get install -y libhdf4-dev
+          pip install pyhdf earthaccess numpy h5py scipy pyyaml pyproj -c constraints-produccion.txt
+      - env:
+          EARTHDATA_TOKEN: ${{ secrets.EARTHDATA_TOKEN }}
+        run: |
+          set -o pipefail
+          if [ -z "$EARTHDATA_TOKEN" ]; then echo "EARTHDATA_TOKEN vacio (A71)"; exit 1; fi
+          python scripts/run_pipeline.py --profile mirova_equivalent --volcano ${{ matrix.volcan }} --date ${{ matrix.fecha }} \
+            --overwrite --miniaturas --grillas-dir grillas_nrt 2>&1 | tee sonda.log
+          mkdir -p salida && cp grillas_nrt/*.npz sonda.log salida/
+          cp data/mirova_equivalent/${{ matrix.volcan }}.json salida/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sonda-${{ matrix.volcan }}
+          path: salida/
+          retention-days: 14
