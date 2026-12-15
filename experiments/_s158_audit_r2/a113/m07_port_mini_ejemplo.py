@@ -1,3 +1,6 @@
+# Traduce MIROVA_VIIRS750_hotspot_detection.m, Copyright (c) 2026 Diego Coppola, licencia MIT
+# (OSF, doi 10.17605/OSF.IO/ZM62W, v1.0.0). Texto de la licencia: experiments/_s158_d17_diseno/osf_codigo_mirova/LICENSE.txt
+# y NOTICE de la raíz. Esta traducción se distribuye bajo AGPL-3.0-or-later y conserva ese aviso.
 # M07: port minimo (escrito desde cero) de MIROVA_VIIRS750_hotspot_detection.m sobre la matriz de ejemplo,
 # para medir (a) cuantas alertas da cada pase y en que clase de BOX, (b) que con el primer pase contextual vacio el
 # segundo devuelve lo mismo (condicion (a) del paper nula en efecto), (c) VRP con y sin recorte de deltaL.

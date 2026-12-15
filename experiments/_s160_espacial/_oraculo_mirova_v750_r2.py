@@ -1,5 +1,9 @@
 """Segundo oráculo de MIROVA VIIRS 750 (segunda ronda S158), escrito sin ver experiments/_s158_oraculo_mirova/.
 
+Traduce MIROVA_VIIRS750_hotspot_detection.m y MIROVA_VIIRS750_VRP.m, Copyright (c) 2026 Diego Coppola, licencia MIT
+(OSF, doi 10.17605/OSF.IO/ZM62W, v1.0.0). Texto de la licencia: experiments/_s158_d17_diseno/osf_codigo_mirova/LICENSE.txt
+y NOTICE de la raíz. Esta traducción se distribuye bajo AGPL-3.0-or-later y conserva ese aviso.
+
 Port literal de experiments/_s158_d17_diseno/osf_codigo_mirova/MIROVA_VIIRS750_hotspot_detection.m y
 MIROVA_VIIRS750_VRP.m. Cada bloque cita la línea del .m que traduce.
 

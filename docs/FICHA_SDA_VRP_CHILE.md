@@ -11,7 +11,7 @@
 ## Subítem 1: Sistemas de decisiones (CPLT 6.5)
 - **Canal de consulta/reclamación:** `<completar: sí/no; vía OVDAS u otra>`
 - **¿Permite oposición a decisión automatizada?:** No aplica: el SDA no decide sobre personas (no perfila individuos).
-- **Titularidad:** Organismo / Estado (desarrollo propio, código en repositorio MendozaVolcanic/VRP-chile). `<confirmar titularidad institucional>` **Licencia:** código bajo AGPL-3.0-or-later (`LICENSE`, `NOTICE`); datos y documentos propios bajo CC BY 4.0; el código y los datos de MIROVA, los de NASA, Copernicus, USGS, JRC y MOUNTS quedan con sus propias condiciones (`NOTICE`); la nubosidad que el tablero pide a Open-Meteo, con las suyas (datos CC BY 4.0, atribuidos en la página; ⚠️ S223: aún no figura en `NOTICE`); cita en `CITATION.cff`.
+- **Titularidad:** Organismo / Estado (desarrollo propio, código en repositorio MendozaVolcanic/VRP-chile). `<confirmar titularidad institucional>` **Licencia:** código bajo AGPL-3.0-or-later (`LICENSE`, `NOTICE`); datos y documentos propios bajo CC BY 4.0; el código y los datos de MIROVA, los de NASA, Copernicus, USGS, JRC y MOUNTS quedan con sus propias condiciones (`NOTICE`); el detector traduce el código operacional de MIROVA de Diego Coppola (OSF zm62w, v1.0.0, licencia MIT), cuyo aviso de copyright y licencia se conserva en `NOTICE` y en la cabecera de `pipeline/mirova_v750_codigo.py`; la nubosidad que el tablero pide a Open-Meteo, con las suyas (datos CC BY 4.0, atribuidos en la página; ⚠️ S223: aún no figura en `NOTICE`); cita en `CITATION.cff`.
 - **Proveedor:** No aplica (desarrollo propio).
 - **Más información:** `<enlace institucional>`
 

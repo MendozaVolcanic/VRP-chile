@@ -2,6 +2,10 @@
 """VA, hallazgo 9 (y base del 10): port minimo propio del .m de MIROVA V750 sobre la matriz de ejemplo de Etna,
 escrito desde MIROVA_VIIRS750_hotspot_detection.m y MIROVA_VIIRS750_VRP.m (no desde mirova_v750_r2.py).
 
+Traduce MIROVA_VIIRS750_hotspot_detection.m y MIROVA_VIIRS750_VRP.m, Copyright (c) 2026 Diego Coppola, licencia MIT
+(OSF, doi 10.17605/OSF.IO/ZM62W, v1.0.0). Texto de la licencia: experiments/_s158_d17_diseno/osf_codigo_mirova/LICENSE.txt
+y NOTICE de la raíz. Esta traducción se distribuye bajo AGPL-3.0-or-later y conserva ese aviso.
+
 Pregunta 1: si mi port estuviera roto, Npix y Tot_Lmir_hot no coincidirian con la fila del OSF (Etna 19/05/2023 00:54,
 Resolution 750, Satellite 4: Npix 5, hot 1,96534218, bk 1,072886152, VRP 9.889.528,362 W). Control negativo: con el
 segundo pase apagado o con los ROI intercambiados se imprime cuanto cambia.

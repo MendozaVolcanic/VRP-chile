@@ -1,6 +1,10 @@
 # -*- coding: utf-8 -*-
 """Piezas de la vía «código MIROVA» de MODIS (MOD-D, pipeline/mirova_v750_codigo.py) reemplazables de a una.
 
+Incluye piezas traducidas de MIROVA_VIIRS750_hotspot_detection.m y MIROVA_VIIRS750_VRP.m, Copyright (c) 2026 Diego Coppola, licencia MIT
+(OSF, doi 10.17605/OSF.IO/ZM62W, v1.0.0). Texto de la licencia: experiments/_s158_d17_diseno/osf_codigo_mirova/LICENSE.txt
+y NOTICE de la raíz. Esta traducción se distribuye bajo AGPL-3.0-or-later y conserva ese aviso.
+
 POR QUÉ. Cuando el satélite mira el domo de lado, el píxel nativo de MODIS crece (a 58° de cenit cubre del orden de 6
 veces el suelo del nadir) y el calor de un foco pequeño queda repartido en ese píxel grande: el exceso de radiancia
 por píxel baja en la misma proporción en que crece el píxel. K suma ese exceso con el área del nadir (1 km²) y por eso

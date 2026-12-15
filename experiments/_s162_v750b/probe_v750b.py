@@ -2,6 +2,10 @@
 """S162 V750-B (y confirmación de V750-C): la ROI del código de MIROVA por volcán en VIIRS 750, y el código sobre la
 geometría nativa del gránulo. Sólo lectura: no escribe en data/, no commitea, no hace push.
 
+Incluye piezas traducidas de MIROVA_VIIRS750_hotspot_detection.m y MIROVA_VIIRS750_VRP.m, Copyright (c) 2026 Diego Coppola, licencia MIT
+(OSF, doi 10.17605/OSF.IO/ZM62W, v1.0.0). Texto de la licencia: experiments/_s158_d17_diseno/osf_codigo_mirova/LICENSE.txt
+y NOTICE de la raíz. Esta traducción se distribuye bajo AGPL-3.0-or-later y conserva ese aviso.
+
 POR QUÉ. Pre-registro: experiments/_s162_v750b/PREREGISTRO_V750B.md. El código de MIROVA (port de R2, validado contra
 Octave) corre sobre la grilla GEO lineal de cada pasada con cuatro matrices BOX (B0 caja del .m, B1 21 x 21 sensible,
 B2 caja de 7 x 7 en el cráter de volcanoes.yaml, B3 círculo inner_radius_km sensible; B4 se arma en el analizador con

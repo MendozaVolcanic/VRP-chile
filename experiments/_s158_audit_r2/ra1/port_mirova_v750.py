@@ -1,6 +1,10 @@
 # -*- coding: utf-8 -*-
 """RA1 (S158 ronda 2): port propio, desde cero, de los dos .m de MIROVA para VIIRS 750 (OSF zm62w).
 
+Traduce MIROVA_VIIRS750_hotspot_detection.m y MIROVA_VIIRS750_VRP.m, Copyright (c) 2026 Diego Coppola, licencia MIT
+(OSF, doi 10.17605/OSF.IO/ZM62W, v1.0.0). Texto de la licencia: experiments/_s158_d17_diseno/osf_codigo_mirova/LICENSE.txt
+y NOTICE de la raíz. Esta traducción se distribuye bajo AGPL-3.0-or-later y conserva ese aviso.
+
 Fuente: experiments/_s158_d17_diseno/osf_codigo_mirova/MIROVA_VIIRS750_hotspot_detection.m y
 MIROVA_VIIRS750_VRP.m, leidos linea a linea en esta sesion. No se leyo ningun port anterior.
 
