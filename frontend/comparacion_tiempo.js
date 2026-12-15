@@ -87,6 +87,34 @@
     return propias.concat(mirova);
   }
 
+  // Primera noche del JSON (hoy, 2026-03-01: el cálculo empieza ahí). Las ventanas largas lo dicen y el eje no empieza
+  // antes, para que «Todo» y «Último año» no den a entender más historia que la que hay (revisión del verificador de #1359).
+  function inicioNoches(lista) {
+    let m = null;
+    for (const n of lista || []) if (n && n.noche && (m === null || n.noche < m)) m = n.noche;
+    return m;
+  }
+  function rotuloVentana(dias, inicio) {
+    const base = (VENTANAS.find(v => v[0] === dias) || [dias, dias + " días"])[1];
+    return (dias === 0 || dias >= 365) && inicio ? base + " (noches desde el " + inicio + ")" : base;
+  }
+  function ejeXMin(dias, ahoraMs, inicio) {
+    const t0 = inicio ? Date.parse(inicio + "T00:00:00Z") : -Infinity;
+    const desde = dias ? ahoraMs - dias * DIA_MS : -Infinity;
+    const m = Math.max(t0, desde);
+    return Number.isFinite(m) ? m : ahoraMs - 365 * DIA_MS;
+  }
+  // Texto bajo el gráfico; sin datos, el aviso reemplaza al gráfico vacío.
+  function nota(ds, inicio) {
+    const desde = inicio ? " (noches desde el " + inicio + ")" : "";
+    if (!ds || !ds.length) return "Sin noches con dato para este volcán y sensor en la ventana" + desde +
+      ": ni publicación nuestra ni alerta de MIROVA.";
+    const nN = ds.filter(d => !d.mirova).reduce((a, d) => a + d.data.length, 0);
+    const nM = ds.filter(d => d.mirova).reduce((a, d) => a + d.data.length, 0);
+    return nN + " noches-satélite con publicación nuestra y " + nM + " con alerta de MIROVA en la ventana" +
+      (inicio ? ", noches desde el " + inicio : "") + ". Triángulo grande = alerta protegida (1 MW o más).";
+  }
+
   function ejeLog(valores) {
     let min = LOG_MIN_MW;
     for (const v of valores) if (v > 0 && v < min) min = Math.pow(10, Math.floor(Math.log10(v)));
@@ -136,6 +164,7 @@
     llenar($("ct-sens"), SENSORES, est.sens);
     llenar($("ct-ref"), [["tabla", "Tabla de MIROVA (lo más creíble)"], ["combinado", "Tabla más lectura de imagen (OCR)"]], est.ref);
     llenar($("ct-vent"), VENTANAS, est.dias);
+    let inicio = null;
 
     function escribirUrl() {
       try {
@@ -150,13 +179,12 @@
       const ahora = Date.now();
       const ds = datasets(lista, { vol: est.vol, sensor: est.sens, ref: est.ref, dias: est.dias || null, ahoraMs: ahora });
       const eje = ejeLog(ds.flatMap(d => d.data.map(p => p.y)));
-      const xs = ds.flatMap(d => d.data.map(p => p.x));
-      const xmin = est.dias ? ahora - est.dias * DIA_MS : (xs.length ? Math.min(...xs) - DIA_MS : ahora - 365 * DIA_MS);
+      const xmin = ejeXMin(est.dias, ahora, inicio);
       if (grafico) { grafico.destroy(); grafico = null; }
-      const nN = ds.filter(d => !d.mirova).reduce((a, d) => a + d.data.length, 0);
-      const nM = ds.filter(d => d.mirova).reduce((a, d) => a + d.data.length, 0);
-      $("ct-nota").textContent = nN + " noches-satélite con publicación nuestra y " + nM + " con alerta de MIROVA en la ventana. " +
-        "Triángulo grande = alerta protegida (1 MW o más).";
+      $("ct-nota").textContent = nota(ds, inicio);
+      const caja = $("ct-grafico").parentNode;
+      caja.style.display = ds.length ? "" : "none";
+      if (!ds.length) return;
       if (!raiz.Chart) { $("ct-nota").textContent += " No cargó Chart.js: el gráfico no se puede dibujar."; return; }
       grafico = new raiz.Chart($("ct-grafico").getContext("2d"), {
         type: "scatter",
@@ -203,6 +231,8 @@
     raiz.fetch(urlJson, { cache: "no-cache" }).then(r => (r.ok ? r.json() : null)).then(d => {
       if (!d || !d.noches) { $("ct-nota").textContent = "No se pudo leer " + urlJson + "."; return; }
       lista = filas(d.noches);
+      inicio = inicioNoches(lista);
+      llenar($("ct-vent"), VENTANAS.map(([v]) => [v, rotuloVentana(v, inicio)]), est.dias);
       pintar();
       if (desdeUrl(raiz.location.search).vol && raiz.location.hash === "#vk-tiempo") {
         const sec = $("vk-tiempo"); if (sec && sec.scrollIntoView) sec.scrollIntoView({ block: "start" });
@@ -210,7 +240,7 @@
     }).catch(() => { $("ct-nota").textContent = "No se pudo leer " + urlJson + "."; });
   }
 
-  const api = { SERIES, SENSORES, VOLCANES, CLASES, filas, desdeUrl, datasets, ejeLog };
+  const api = { SERIES, SENSORES, VOLCANES, CLASES, filas, desdeUrl, datasets, ejeLog, inicioNoches, rotuloVentana, ejeXMin, nota };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
   raiz.ComparacionTiempo = Object.assign(api, { montar });
   // Se monta solo si la página tiene el gráfico (comparacion.html define BASE_PATH antes de cargar este módulo).

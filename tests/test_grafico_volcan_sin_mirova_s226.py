@@ -189,3 +189,51 @@ def test_campos_del_modulo_en_el_script():
     assert usados, "el módulo no lee ningún campo (¿cambió la convención n.campo?)"
     for c in usados:
         assert '"%s"' % c in script.split("CAMPOS_NOCHE = ", 1)[1].split("]", 1)[0], c
+
+
+# ── (6) Revisión del verificador de #1359 ────────────────────────────────────────────────────────────────────────────
+# POR QUÉ. El JSON de comparación cubre noches desde el 2026-03-01: «Todo» y «Último año» no pueden dar a entender más.
+# El texto de la sección prometía lo mismo que el gráfico del volcán, y es otra cosa: una marca por noche y satélite (el
+# máximo de la noche), sólo de noche, sin distinguir el OCR en el símbolo. Una combinación sin datos (Copahue con MODIS)
+# dejaba un gráfico vacío sin explicación.
+
+@necesita_node
+def test_inicio_de_las_noches_ventanas_y_eje():
+    noches = {"campos": CAMPOS, "filas": [_fila(noche="2026-03-01"), _fila(noche="2026-11-20")]}
+    js = "const M = require(" + json.dumps(str(MODULO)) + ");\n" + "const N = " + json.dumps(noches) + ";\n" + """
+const AHORA = Date.parse("2026-12-14T12:00:00Z");
+const ini = M.inicioNoches(M.filas(N));
+console.log(JSON.stringify({ ini, vacio: M.inicioNoches([]),
+  rot: [M.rotuloVentana(0, ini), M.rotuloVentana(365, ini), M.rotuloVentana(30, ini)],
+  x: [M.ejeXMin(365, AHORA, ini), M.ejeXMin(30, AHORA, ini), M.ejeXMin(0, AHORA, ini)] }));
+"""
+    r = _node(js)
+    assert r["ini"] == "2026-03-01" and r["vacio"] is None
+    assert r["rot"] == ["Todo (noches desde el 2026-03-01)", "Último año (noches desde el 2026-03-01)", "Último mes"], r["rot"]
+    t0 = 1772323200000                                   # 2026-03-01 00:00 UTC
+    assert r["x"][0] == t0 and r["x"][2] == t0, r["x"]   # el eje no empieza antes de los datos
+    assert r["x"][1] == 1794657600000, r["x"]            # último mes: 30 días antes de ahora (los datos lo cubren)
+
+
+@necesita_node
+def test_aviso_sin_datos_y_nota():
+    js = "const M = require(" + json.dumps(str(MODULO)) + ");\n" + """
+console.log(JSON.stringify([M.nota([], "2026-03-01"),
+  M.nota([{ data: [1, 2] }, { mirova: true, data: [1] }], "2026-03-01")]));
+"""
+    vacio, lleno = _node(js)
+    assert vacio.startswith("Sin noches con dato para este volcán y sensor en la ventana"), vacio
+    assert "2026-03-01" in vacio
+    assert lleno.startswith("2 noches-satélite con publicación nuestra y 1 con alerta de MIROVA"), lleno
+    assert "noches desde el 2026-03-01" in lleno
+
+
+def test_texto_de_la_seccion_honesto_y_aviso_cableado():
+    html = COMPARACION.read_text(encoding="utf-8")
+    sec = html[html.index('<section id="vk-tiempo">'):html.index("</section>", html.index('<section id="vk-tiempo">'))]
+    assert "Lo que antes se veía" not in sec
+    for frase in ["una marca por noche y satélite", "el máximo de la noche", "sólo de noche", "selector de referencia",
+                  "desde marzo de 2026"]:
+        assert frase in sec, frase
+    mod = MODULO.read_text(encoding="utf-8")
+    assert 'caja.style.display = ds.length ? "" : "none";' in mod   # sin datos: aviso en vez de un gráfico vacío
