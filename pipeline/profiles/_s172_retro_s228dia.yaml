@@ -1,0 +1,12 @@
+# S228 (rama de corrida s228-diahist, NO se mergea). POR QUÉ: el tablero muestra pasadas diurnas de MODIS sólo desde el
+# 2026-10-31 y de VIIRS desde el 2026-11-26, y el gráfico de 3 meses se lee como si el calor de día hubiera empezado en
+# noviembre. Reproceso del 2026-09-01 al 2026-11-25 de los 11 Tier A, aprobado por Nicolás el 2026-12-15.
+# Mismo camino que #1278 (S217): reproc-historia-via.yml no hace push y usa sólo EARTHDATA_TOKEN, pero su perfil sellado
+# (_s172_retro_paquete) tiene el día apagado. Este perfil es producción tal cual (extends mirova_equivalent, con el día
+# de MODIS y de VIIRS encendido) y sólo cambia la carpeta de salida, para no escribir en data/mirova_equivalent (A47).
+# Trae también la noche: sirve de control de igualdad contra lo publicado. La integración agrega sólo los records
+# diurnos que faltan.
+extends: mirova_equivalent
+profile: _s172_retro_s228dia
+output:
+  data_subdir: _s172_retro_s228dia
