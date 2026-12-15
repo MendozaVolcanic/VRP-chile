@@ -1111,22 +1111,22 @@ async function loadVolcano(v, opts = {}) {
   // S180: los 34 sin MIROVA (v.fuente "sombra_34") se leen de la sombra diaria desde el repo (S183: la página aparte preliminar_34.html se retiró):
   // pages-deploy.yml saca las sombras del sitio (techo de 1 GB). No tienen refs de MIROVA ni ventana `_recent`.
   const sombra = v.fuente === "sombra_34";
-  const suffix = full ? "" : "_recent";
+  const fuentes = fuentesVolcan(v, full ? "" : "_recent");   // S228: de dónde se lee cada volcán, en un solo lugar
   const plazo = full ? PLAZO_HISTORIA_MS : PLAZO_RESPUESTA_MS;   // H1 del verificador del PR #1171: en historia completa todo va en cola
   // R4FEF-109: un archivo que no se lee afecta sólo a su volcán y a su capa (datos propios o MIROVA), y queda dicho en
   // `falla`. Si ya había una lectura buena (sondeo de 5 min), se conserva y la tarjeta avisa que no se pudo releer; si
   // no, el volcán queda sin datos y la tarjeta dice «no se pudo leer» (no «sin anomalía»). Nada de esto rechaza.
   const anterior = allData[v.name] || null;
   let [lp, lm] = sombra
-    ? [await leerJSON(SOMBRA_34_BASE + v.name + ".json", plazo), { datos: null, falla: null }]
+    ? [await leerJSON(fuentes.propia, plazo), { datos: null, falla: null }]
     : await Promise.all([
-    leerJSON(BASE_PATH + "data/mirova_equivalent/" + v.name + suffix + ".json", plazo),
-    leerJSON(BASE_PATH + "data/mirova/" + v.name + ".json", plazo),
+    leerJSON(fuentes.propia, plazo),
+    leerJSON(fuentes.mirova, plazo),
   ]);
   // Fallback robusto: deploy viejo sin `_recent` → usar el completo (nunca romper). La sombra no cae ahí: en
   // data/mirova_equivalent quedó de los 34 una semana de abril de 2026 (2.843 records del detector de entonces, sin marca de régimen, 476 con VRP > 0; F8-V201), que no es su estado.
   if (!lp.datos && !full && !sombra && lp.falla !== FALLA_PLAZO) {   // R7C-105: si el liviano no respondió, no esperar otros 60 s por el completo, de 5 a 10 veces más pesado
-    const lc = await leerJSON(BASE_PATH + "data/mirova_equivalent/" + v.name + ".json");
+    const lc = await leerJSON(fuentesVolcan(v).propia);
     if (lc.datos) lp = lc;
   }
   const data = lp.datos, mirova = lm.datos;
@@ -2150,6 +2150,14 @@ function anomaliaRelativa(records, det, innerKm) {
 // una vez al día en data/sombra_34 (vía «código MIROVA» en los tres sensores, desde el 2026-11-03). Se leen desde el repo
 // público (S183: la página aparte preliminar_34.html se retiró), porque pages-deploy.yml saca las sombras del sitio para cuidar el techo de 1 GB.
 const SOMBRA_34_BASE = "https://raw.githubusercontent.com/MendozaVolcanic/VRP-chile/main/data/sombra_34/";
+// S228. El único lugar que arma las direcciones de los datos de un volcán; lo usan loadVolcano y el CSV de todos los
+// volcanes. POR QUÉ uno solo: la condición de preliminar va pegada a la ruta de la sombra, así un volcán de los 11 nunca cae
+// a ella. `sufijo` es "_recent" para la ventana liviana, que sólo existe en los 11. Guard: tests/test_vista_preliminar_34_s177.py
+function fuentesVolcan(v, sufijo = "") {
+  if (esPreliminar(v)) return { propia: SOMBRA_34_BASE + v.name + ".json", mirova: null,
+                                historia: typeof Historia34 !== "undefined" ? Historia34.HISTORIA_34_BASE + v.name + ".json" : null };
+  return { propia: BASE_PATH + "data/mirova_equivalent/" + v.name + sufijo + ".json", mirova: BASE_PATH + "data/mirova/" + v.name + ".json", historia: null };
+}
 const RADIO_CUMBRE_SOMBRA_KM = 5;   // D5: el de la antigua preliminar_34.js; la cumbre no está medida cráter por cráter
 // S191 (decisión de Nicolás del 2026-11-20: preliminares y rotulados; N1 y D14 de tasks/DECISIONES_34_S187.md, opción b).
 // POR QUÉ. MIROVA no publica los 34, así que no hay con qué medir su paridad, y nadie revisó todavía si su calor es
@@ -6232,7 +6240,7 @@ const COLUMNAS_CSV = (() => {
     "pasada_diurna"   // S193: al final, para no correr las columnas de siempre; «si» = Sol sobre el horizonte (diurno.js)
   ];
 })();
-function valoresCsv(r) {
+function valoresCsv(r) {   // valores sin comillas: las pone Descargas.campoCsv al escribir, una sola vez
     // Aplanar primary_cluster (objeto anidado) para el CSV
     const pc = r.primary_cluster || {};
     // M5 (S77 audit): flag F46 — vrp_tir_mw alto sin soporte MIR ni pixels
@@ -6254,16 +6262,11 @@ function valoresCsv(r) {
       primary_cluster_dist_origen: origenClaseDePasada(r),   // S216 (R4): «centro» (de MIROVA) o «crater»
       pasada_diurna: r._diurna === true ? "si" : "no",
     };
-    return COLUMNAS_CSV.map(h => {
-      const v = flat[h];
-      if (v == null) return "";
-      if (typeof v === "string" && v.includes(",")) return '"' + v + '"';
-      return String(v);
-    });
+    return COLUMNAS_CSV.map(h => flat[h]);
 }
 function exportCSV(volcano, records) {
   const rows = [COLUMNAS_CSV.join(",")];
-  for (const r of records) rows.push(valoresCsv(r).join(","));
+  for (const r of records) rows.push(valoresCsv(r).map(Descargas.campoCsv).join(","));
   const csv = rows.join("\n");
   const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
@@ -6280,20 +6283,20 @@ function exportCSV(volcano, records) {
 // Aquí va lo que depende de las reglas de esta página: de dónde se lee cada volcán y qué se publica de cada pasada.
 // `estado` es el de todasPasadasEvol, el mismo del gráfico, y «publicada» es estar en el cráter: lo que muestra el tablero
 // con «Solo cráter», sin depender de los botones que el visitante tenga apretados al bajar el archivo.
-const COLUMNAS_TODO = ["volcan", "volcan_nombre", "serie", "turno", "publicada", "estado", "vrp_tablero_mw"].concat(COLUMNAS_CSV);
+const COLUMNAS_TODO = ["volcan", "volcan_nombre", "serie", "turno", "publicada", "estado", "vrp_publicado_mw", "vrp_incluyendo_lejanas_mw"].concat(COLUMNAS_CSV);
 async function leerSerieCompleta(v) {
   const leer = async url => { const a = await leerJSON(url, PLAZO_HISTORIA_MS); return a.datos || a.falla === "HTTP 404" ? a : leerJSON(url, PLAZO_HISTORIA_MS); };   // un reintento
   const recs = a => (a.datos && Array.isArray(a.datos.records) ? a.datos.records : null);
-  const faltas = [];
+  const faltas = [], fuentes = fuentesVolcan(v);
   let records;
   if (esPreliminar(v)) {
-    const s = await leer(SOMBRA_34_BASE + v.name + ".json"), h = await leer(Historia34.HISTORIA_34_BASE + v.name + ".json");
+    const s = await leer(fuentes.propia), h = await leer(fuentes.historia);
     if (!recs(s)) faltas.push("sombra diaria: " + (s.falla || "sin pasadas"));
     if (!recs(h) && h.falla !== "HTTP 404") faltas.push("historia: " + (h.falla || "sin pasadas"));   // 404: todavía no hay historia de ese volcán
     records = Historia34.unir(recs(h) || [], recs(s) || []);
     derivarClaseSombra(records);
   } else {
-    const s = await leer(BASE_PATH + "data/mirova_equivalent/" + v.name + ".json");
+    const s = await leer(fuentes.propia);
     if (!recs(s)) faltas.push(s.falla || "sin pasadas");
     records = recs(s) || [];
     enrichWithMirovaConfirmation(records, (allData[v.name] || {}).mirovaRecords || []);   // como loadVolcano: exime de los filtros de artefacto
@@ -6303,10 +6306,13 @@ async function leerSerieCompleta(v) {
 }
 function filaDeTodo(v, r) {
   const p = todasPasadasEvol([r], v.inner_radius_km ?? 10)[0] || { estado: "sin_fecha" };
-  // Vacío y no 0 cuando no se pudo medir: un 0 se leería como un volcán tranquilo.
-  const vrp = p.y > 0 ? p.y : p.estado === "nada" || p.estado === "no_publicada" ? 0 : "";
+  // Dos potencias y no una: con una sola columna, quien la sumara contaba también el calor de fuera del cráter, que el
+  // tablero no publica. La publicada vale 0 si la pasada se midió y no se publica; la otra es la que se ve con «Incluir
+  // lejanas». Las dos van vacías, y no en 0, si no se pudo medir: un 0 se leería como un volcán tranquilo.
+  const medida = ["crater", "fuera", "nada", "no_publicada"].includes(p.estado);
+  const conLejanas = !medida ? "" : p.y > 0 ? p.y : 0, publicado = !medida ? "" : p.estado === "crater" ? p.y : 0;
   return [v.name, v.display, esPreliminar(v) ? "preliminar" : "referencia_mirova", r._diurna === true ? "dia" : "noche",
-          p.estado === "crater" ? "si" : "no", p.estado, vrp].concat(valoresCsv(r));
+          p.estado === "crater" ? "si" : "no", p.estado, publicado, conLejanas].concat(valoresCsv(r));
 }
 if (typeof DescargaTodo !== "undefined") document.addEventListener("DOMContentLoaded", () => DescargaTodo.montar({
   volcanes: VOLCANOES, esPreliminar, columnas: COLUMNAS_TODO, leer: leerSerieCompleta, fila: filaDeTodo }));
