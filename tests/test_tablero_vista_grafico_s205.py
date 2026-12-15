@@ -8,7 +8,7 @@ dos párrafos y una leyenda larga antes de llegar al dato. El módulo sólo muev
 los dibujan armarEvolucion, drawChart y drawSecondary como antes. Sólo display: ningún valor publicado cambia.
 
 QUÉ FIJA:
-(1) Funciones puras: rótulos del selector (2 meses y 2 años en «Combinado», 1 mes y 1 año por sensor, el período en
+(1) Funciones puras: rótulos del selector (1 mes, 3 meses y 1 año desde S227, el período en
     barras), la ventana por defecto («corto», el estilo de MIROVA) y desde cuándo muestra datos cada ventana.
 (2) montar() en un DOM mínimo: el panel queda en el lugar de la evolución y contiene, en orden, la cabecera, la
     evolución, las pestañas del período y su gráfico, y la leyenda de barras plegada; el selector cambia `data-ventana`
@@ -57,20 +57,20 @@ def _fuente(src, nombre):
 @necesita_node
 def test_rotulos_y_ventana_por_defecto():
     js = "const V = require(" + json.dumps(str(MODULO)) + ");\n" + """
-const comb = V.opciones([{ dias: 60 }, { dias: 730 }], "30 d").map(o => o.rotulo);
-const sensor = V.opciones([{ dias: 30 }, { dias: 365 }], "24 h").map(o => o.rotulo);
+const comb = V.opciones([{ dias: 30 }, { dias: 90 }, { dias: 365 }], "30 d").map(o => o.rotulo);
+const sensor = V.opciones([{ dias: 30 }, { dias: 90 }, { dias: 365 }], "24 h").map(o => o.rotulo);
 console.log(JSON.stringify({ comb, sensor, todo: V.rotuloBarras("todo"), uno: V.rotuloBarras("1 d"),
   rango: V.rotuloBarras("3 nov a 5 nov"), defecto: V.POR_DEFECTO, malo: V.normalizar("x"), bueno: V.normalizar("barras"),
-  desdeCorto: V.desdeMs("corto", V.opciones([{ dias: 60 }, { dias: 730 }], "30 d"), 100 * 86400000, 5),
-  desdeBarras: V.desdeMs("barras", V.opciones([{ dias: 60 }, { dias: 730 }], "30 d"), 100 * 86400000, 5) }));
+  desdeCorto: V.desdeMs("corto", V.opciones([{ dias: 30 }, { dias: 90 }, { dias: 365 }], "30 d"), 100 * 86400000, 5),
+  desdeBarras: V.desdeMs("barras", V.opciones([{ dias: 30 }, { dias: 90 }, { dias: 365 }], "30 d"), 100 * 86400000, 5) }));
 """
     o = _node(js)
-    assert o["comb"] == ["2 meses", "2 años", "30 días (barras)"]
-    assert o["sensor"] == ["1 mes", "1 año", "24 h (barras)"]
+    assert o["comb"] == ["1 mes", "3 meses", "1 año", "30 días (barras)"]
+    assert o["sensor"] == ["1 mes", "3 meses", "1 año", "24 h (barras)"]
     assert o["todo"] == "Todo el período (barras)" and o["uno"] == "1 día (barras)"
     assert o["rango"] == "3 nov a 5 nov (barras)"
     assert o["defecto"] == "corto" and o["malo"] == "corto" and o["bueno"] == "barras"
-    assert o["desdeCorto"] == 40 * 86400000          # 100 días menos 60
+    assert o["desdeCorto"] == 70 * 86400000          # 100 días menos 30
     assert o["desdeBarras"] == 5                      # el comienzo del período, tal cual
 
 
@@ -121,7 +121,7 @@ chartsGrid.appendChild(nota);
 const mapa = mk("div"); mapa.className = "mapa";
 dp.append(antes, evolHost, tabs, chartsGrid, mapa);
 const avisos = [];
-const sec = VistaGrafico.montar(dp, { evolHost, tabs, chartsGrid, notaBarras: nota, evol: [{ dias: 60 }, { dias: 730 }],
+const sec = VistaGrafico.montar(dp, { evolHost, tabs, chartsGrid, notaBarras: nota, evol: [{ dias: 30 }, { dias: 90 }, { dias: 365 }],
                                        rotuloPeriodo: "30 d", alCambiar: v => avisos.push(v) });
 const out = {};
 out.ordenDp = dp.children.map(c => c.className);
@@ -130,9 +130,9 @@ out.notaEnLeer = nota.parentNode.className + "|" + nota.parentNode.open;
 out.ventana0 = sec.getAttribute("data-ventana");
 const botones = sec.querySelectorAll(".vg-ventana");
 out.botones = botones.map(b => [b.textContent, b.classList.contains("active")]);
-botones[2].oyentes.click();
+botones[3].oyentes.click();
 out.ventana1 = [sec.getAttribute("data-ventana"), botones.map(b => b.classList.contains("active")), avisos.slice(), ALMACEN.vrp_vista_ventana];
-botones[2].oyentes.click();                       // la misma ventana otra vez: no avisa de nuevo
+botones[3].oyentes.click();                       // la misma ventana otra vez: no avisa de nuevo
 out.avisos2 = avisos.length;
 const amp = sec.querySelector(".vg-ampliar");
 REDIM.length = 0; amp.oyentes.click();
@@ -150,8 +150,8 @@ console.log(JSON.stringify(out));
     assert o["ordenSec"] == ["vg-cab", "evol", "chart-tabs", "charts-grid", "vg-leer vg-leer-barras"], o["ordenSec"]
     assert o["notaEnLeer"] == "vg-leer vg-leer-barras|false"      # la leyenda de barras queda plegada
     assert o["ventana0"] == "corto"
-    assert o["botones"] == [["2 meses", True], ["2 años", False], ["30 días (barras)", False]]
-    assert o["ventana1"] == ["barras", [False, False, True], ["barras"], "barras"]
+    assert o["botones"] == [["1 mes", True], ["3 meses", False], ["1 año", False], ["30 días (barras)", False]]
+    assert o["ventana1"] == ["barras", [False, False, False, True], ["barras"], "barras"]
     assert o["avisos2"] == 1
     assert o["ampliado"] == [True, True, "✕ Cerrar", ["evol-0", "main-chart"]]   # Chart.js se redimensiona al abrir
     assert o["trasEnter"] is True
@@ -171,9 +171,13 @@ def test_la_pagina_cablea_el_panel():
     assert "host.append(hdr, caja, grid, leer);" in ae
     assert "leer.append(leerSum, nota, claves, cenitInfo);" in ae
     assert 'leerSum.textContent = "¿Cómo leer este gráfico?"' in ae
-    assert '"chart-panel evol-panel evol-panel-" + (i === 0 ? "corto" : "largo")' in ae
+    assert '"chart-panel evol-panel evol-panel-" + EVOL_CLASES[i]' in ae
     css = (FRONT / "vista_volcan.css").read_text(encoding="utf-8")
     for regla in ['.vista-grafico[data-ventana="corto"] .evol-panel-largo',
+                  '.vista-grafico[data-ventana="corto"] .evol-panel-medio',
+                  '.vista-grafico[data-ventana="medio"] .evol-panel-corto',
+                  '.vista-grafico[data-ventana="medio"] .evol-panel-largo',
+                  '.vista-grafico[data-ventana="largo"] .evol-panel-medio',
                   '.vista-grafico[data-ventana="largo"] .evol-panel-corto',
                   '.vista-grafico[data-ventana="barras"] .evol-grid',
                   '.vista-grafico:not([data-ventana="barras"]) > .charts-grid',

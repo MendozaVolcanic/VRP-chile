@@ -146,7 +146,7 @@ const out = {};
 for (const sensor of ["VIIRS_NOAA20", "VIIRS_NOAA20_750", "MODIS_AQUA"]) {
   const d = { records: [Object.assign(_rec0(), { sensor })], mirovaRecords: [], mirovaDiaOcr: [] };
   const h = mk("div"); armarEvolucion(h, V34, d, 5, {});
-  const c = charts["evol-1"];
+  const c = charts["evol-2"];
   const ds = c.data.datasets.find(x => (x.data || []).some(p => p.p && p.p.dt === "2026-11-19 05:54"));
   out[sensor] = c.options.plugins.tooltip.callbacks.label({ raw: ds.data.find(p => p.p && p.p.dt === "2026-11-19 05:54"),
                                                             dataset: ds, parsed: { y: 0.024 } });
@@ -279,8 +279,6 @@ EXPLICITAS = [
      "sensorGroupMirova: agrupa la clave de MIROVA"),
     ("index.html", '"pasada_" + pasadaMedida.sensor',
      "nombre del archivo KMZ: sin espacios, la clave sirve"),
-    ("index.html", "EVOL_DIAS.sensor",
-     "propiedad «sensor» de la constante de ventanas del gráfico, no la clave de un record"),
     ("index.html", "}, r.sensor).addTo(overviewHotspotGroup)",
      "último argumento de makeHotspotMarker (la llamada ocupa varias líneas): elige el ícono"),
     ("index.html", 'const _s = String(r.sensor || "").toUpperCase();',

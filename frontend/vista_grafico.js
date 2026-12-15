@@ -4,9 +4,9 @@
 // POR QUÉ (tarea del 2026-11-29, S205: gráficos con menos información a la vez). La página del
 // volcán mostraba la misma serie dos veces: arriba «Evolución, como MIROVA» (mes y año lado a lado, dos párrafos de
 // explicación y una leyenda de unos 10 ítems) y debajo el gráfico del período con sus pestañas. El turno lee una cosa
-// a la vez. Este módulo deja los dos en UN panel con un selector de ventana: corto (2 meses en «Combinado», 1 mes por
-// sensor, como MIROVA), largo (2 años o 1 año) y el período elegido en barras. Por defecto el corto, que es el estilo
-// de MIROVA. Las explicaciones quedan plegadas en «¿Cómo leer este gráfico?», y «Ampliar» lleva el panel a pantalla
+// a la vez. Este módulo deja los dos en UN panel con un selector de ventana: corto (1 mes), medio (3 meses), largo (1 año)
+// y el período elegido en barras (S227; antes 2 meses y 2 años en «Combinado», 1 mes y 1 año por sensor). Por defecto
+// el corto. Las explicaciones quedan plegadas en «¿Cómo leer este gráfico?», y «Ampliar» lleva el panel a pantalla
 // completa para mirar una pasada sin lupa.
 // CÓMO, y por qué así. Los gráficos los siguen dibujando armarEvolucion, drawChart y drawSecondary de index.html, sin
 // cambios: aquí sólo se mueven nodos y se marca `data-ventana` en el panel; lo que no corresponde lo oculta la hoja
@@ -17,7 +17,8 @@
 (function (raiz) {
   "use strict";
 
-  const VENTANAS = ["corto", "largo", "barras"];
+  const FIJAS = ["corto", "medio", "largo"];
+  const VENTANAS = FIJAS.concat("barras");
   const POR_DEFECTO = "corto";
   const DIA_MS = 86400000;
 
@@ -25,7 +26,7 @@
 
   // Texto corto de una ventana fija de la evolución, para el botón del selector.
   function rotuloDias(dias) {
-    return ({ 30: "1 mes", 60: "2 meses", 365: "1 año", 730: "2 años" })[dias] || (dias + " días");
+    return ({ 30: "1 mes", 90: "3 meses", 365: "1 año" })[dias] || (dias + " días");
   }
 
   // El período del gráfico de barras, tal como lo da Periodo.rotuloCorto («30 d», «24 h», «todo», un rango).
@@ -36,14 +37,11 @@
     return (txt || "Período") + " (barras)";
   }
 
-  // Las tres opciones del selector. `evol` es lo que devuelve ventanasEvol(sensor) en index.html ([{dias}, {dias}]).
+  // Las opciones del selector. `evol` es lo que devuelve ventanasEvol() en index.html ([{dias}, {dias}, {dias}]).
   function opciones(evol, rotuloCorto) {
     const e = evol || [];
-    return [
-      { clave: "corto", rotulo: rotuloDias(e[0] && e[0].dias), dias: e[0] ? e[0].dias : null },
-      { clave: "largo", rotulo: rotuloDias(e[1] && e[1].dias), dias: e[1] ? e[1].dias : null },
-      { clave: "barras", rotulo: rotuloBarras(rotuloCorto), dias: null },
-    ];
+    return FIJAS.map((clave, i) => ({ clave, rotulo: rotuloDias(e[i] && e[i].dias), dias: e[i] ? e[i].dias : null }))
+      .concat({ clave: "barras", rotulo: rotuloBarras(rotuloCorto), dias: null });
   }
 
   // Desde cuándo muestra datos la ventana visible (para saber si hace falta la historia de un volcán de los 32).

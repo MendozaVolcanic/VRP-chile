@@ -52,7 +52,7 @@ FUNCIONES = ["parseUtcMs", "_havKm", "f5CoreMagnitude", "mirovaEqVrp", "mirovaEq
              "ejeDistEvol", "ejeXEvol", "rotuloFueraEvol", "inicioDatosEvol", "datosEvol", "datasetsEvol",
              "fechaUtcEvol", "historiaEvol", "armarEvolucion",
              "nombreSensor"]   # S220: nombre del sensor en el tooltip
-CONSTANTES = ["ORIGEN_CENTRO_MIROVA", "USE_F5_CORE", "F5_R_CORE_KM", "F5_BT_EXT_K", "LEVELS", "EVOL_DIAS", "EVOL_GRIS", "EVOL_LOG_MIN_MW",
+CONSTANTES = ["ORIGEN_CENTRO_MIROVA", "USE_F5_CORE", "F5_R_CORE_KM", "F5_BT_EXT_K", "LEVELS", "EVOL_DIAS", "EVOL_PANELES", "EVOL_CLASES", "EVOL_GRIS", "EVOL_LOG_MIN_MW",
               "EVOL_LOG_MAX_MW", "EVOL_SERIES",
               "_historiaEvol", "_evolOcultas", "EVOL_MODOS", "palitosEvolPlugin", "lineasEvolPlugin", "EVOL_CENIT_OBLICUO",
               "NOTA_CENIT_EVOL", "EVOL_EXTREMO_MW", "EVOL_COLOR_LINEA", "EVOL_LIMITE_DETECCION_MW", "EVOL_COLOR_MARCA",
@@ -247,7 +247,7 @@ console.log(JSON.stringify({
   vent: enVentanaEvol([{t: 0}, {t: 86400000}, {t: 2 * 86400000}], 3 * 86400000, 2).map(p => p.t),
   ventX: enVentanaEvol([{x: 0}, {x: 2 * 86400000}], 3 * 86400000, 2).map(p => p.x),
   sens: ventanasEvol("VIIRS375"), comb: ventanasEvol("COMB"), modis: ventanasEvol("MODIS"),
-  otro: rotuloVentanaEvol(90),
+  otro: rotuloVentanaEvol(45),
 }));
 """
     o = _node(tmp_path, cuerpo, [hist, rec])
@@ -256,10 +256,10 @@ console.log(JSON.stringify({
     assert o["t0"] == T_20261001_0500Z
     assert o["t0vacio"] is True
     assert o["vent"] == [86400000, 2 * 86400000] and o["ventX"] == [2 * 86400000]
-    assert o["sens"] == [{"dias": 30, "rotulo": "Último mes"}, {"dias": 365, "rotulo": "Último año"}]
+    assert o["sens"] == [{"dias": 30, "rotulo": "Último mes"}, {"dias": 90, "rotulo": "Últimos 3 meses"}, {"dias": 365, "rotulo": "Último año"}]
     assert o["modis"] == o["sens"]
-    assert o["comb"] == [{"dias": 60, "rotulo": "Últimos 2 meses"}, {"dias": 730, "rotulo": "Últimos 2 años"}]
-    assert o["otro"] == "Últimos 90 días"
+    assert o["comb"] == o["sens"]   # S227: las mismas tres ventanas en todas las pestañas
+    assert o["otro"] == "Últimos 45 días"
 
 
 def test_tmin_es_utc(tmp_path):
@@ -468,55 +468,55 @@ def test_armar_evolucion_ejecutado(tmp_path):
     cuerpo = """
 const d = DATOS; const host = mk("div"); const out = {};
 // historia: un volcán de los 11 baja SU archivo completo, una vez
-FETCH = () => Promise.resolve({ records: [_r("2025-03-01 05:00", 2.0, 1.0)].concat(d.records) });
+FETCH = () => Promise.resolve({ records: [_r("2026-03-01 05:00", 2.0, 1.0)].concat(d.records) });
 armarEvolucion(host, V11, d, 5, {});
 out.pedidos1 = PEDIDOS.slice(); out.cargando = titulos(host);
 await espera(); await espera();
 out.vivos = VIVOS.size; out.creados = CREADOS; out.lista = titulos(host);
-out.ejeX = [charts["evol-0"].options.scales.x.min, charts["evol-1"].options.scales.x.min];
-out.etiquetasConMirova = etiquetas("evol-0").concat(etiquetas("evol-1"));
-out.leyenda = [charts["evol-0"].options.plugins.legend.display !== false, charts["evol-1"].options.plugins.legend.display !== false];
+out.ejeX = [charts["evol-0"].options.scales.x.min, charts["evol-2"].options.scales.x.min];
+out.etiquetasConMirova = etiquetas("evol-0").concat(etiquetas("evol-2"));
+out.leyenda = [charts["evol-0"].options.plugins.legend.display !== false, charts["evol-2"].options.plugins.legend.display !== false];
 armarEvolucion(host, V11, d, 5, {}); out.pedidos2 = PEDIDOS.length; out.vivos2 = VIVOS.size;
 // leyenda: apagar una serie la apaga en los dos paneles y sigue apagada al rearmar
 charts["evol-0"].options.plugins.legend.onClick({}, { text: "MODIS", datasetIndex: charts["evol-0"].data.datasets.findIndex(x => x.label === "MODIS") }, { chart: charts["evol-0"] });
-out.apagadaEnAmbos = ["evol-0", "evol-1"].map(k => charts[k].data.datasets.find(x => x.label === "MODIS").hidden);
+out.apagadaEnAmbos = ["evol-0", "evol-2"].map(k => charts[k].data.datasets.find(x => x.label === "MODIS").hidden);
 armarEvolucion(host, V11, d, 5, {});
-out.apagadaTrasRearmar = charts["evol-1"].data.datasets.find(x => x.label === "MODIS").hidden;
+out.apagadaTrasRearmar = charts["evol-2"].data.datasets.find(x => x.label === "MODIS").hidden;
 charts["evol-0"].options.plugins.legend.onClick({}, { text: "MODIS", datasetIndex: charts["evol-0"].data.datasets.findIndex(x => x.label === "MODIS") }, { chart: charts["evol-0"] });
 // sensores y MIROVA apagados en la leyenda de arriba
 sensorVisible.VIIRS750 = false; sensorVisible.MIROVA = false; armarEvolucion(host, V11, d, 5, {});
-out.sinV750 = etiquetas("evol-1"); sensorVisible.VIIRS750 = true; sensorVisible.MIROVA = true;
+out.sinV750 = etiquetas("evol-2"); sensorVisible.VIIRS750 = true; sensorVisible.MIROVA = true;
 // «Incluir lejanas»: rótulo del gris y tooltip con la mayúscula de «Incluir lejanas» intacta
 includeFarDistance = true; armarEvolucion(host, V11, d, 5, {});
-const gris = charts["evol-1"].data.datasets.find(x => x.fueraCrater);
+const gris = charts["evol-2"].data.datasets.find(x => x.fueraCrater);
 out.grisLejanas = gris.label;
-out.tooltip = charts["evol-1"].options.plugins.tooltip.callbacks.label({ raw: gris.data[0], dataset: gris, parsed: { y: gris.data[0].y } });
+out.tooltip = charts["evol-2"].options.plugins.tooltip.callbacks.label({ raw: gris.data[0], dataset: gris, parsed: { y: gris.data[0].y } });
 includeFarDistance = false;
 // distancia: eje fijo 0 a 25 y lo de 32 km en el techo
 evolModo = "dist"; armarEvolucion(host, V11, d, 5, {});
-out.dist = [charts["evol-1"].options.scales.y.min, charts["evol-1"].options.scales.y.max,
-            charts["evol-1"].data.datasets.find(x => x.fueraCrater).data.map(p => [p.y, !!p.recortada])];
+out.dist = [charts["evol-2"].options.scales.y.min, charts["evol-2"].options.scales.y.max,
+            charts["evol-2"].data.datasets.find(x => x.fueraCrater).data.map(p => [p.y, !!p.recortada])];
 evolModo = "log";
 out.vivosFin = VIVOS.size;
 console.log(JSON.stringify(out));
 """
     o = _arnes(tmp_path, cuerpo, _datos_d())
     assert o["pedidos1"] == ["data/mirova_equivalent/X.json"], o["pedidos1"]
-    assert o["cargando"][1].endswith("(bajando la historia del volcán…)"), o["cargando"]
-    assert o["vivos"] == 2 and o["creados"] == 4, o            # se redibujó al llegar la historia, sin fugas
-    assert "bajando" not in o["lista"][1] and "datos desde el 2025-03-01" in o["lista"][1], o["lista"]
-    assert "datos desde" not in o["lista"][0], o["lista"]      # los 2 meses están cubiertos por los datos
+    assert o["cargando"][2].endswith("(bajando la historia del volcán…)"), o["cargando"]
+    assert o["vivos"] == 3 and o["creados"] == 6, o            # se redibujó al llegar la historia, sin fugas
+    assert "bajando" not in o["lista"][2] and "datos desde el 2026-03-01" in o["lista"][2], o["lista"]
+    assert "datos desde" not in o["lista"][0], o["lista"]      # el mes está cubierto por los datos
     ahora = int(datetime(2026, 11, 14, 12, tzinfo=timezone.utc).timestamp() * 1000)
-    assert o["ejeX"] == [ahora - 60 * 86400000, ahora - 730 * 86400000], o["ejeX"]
+    assert o["ejeX"] == [ahora - 30 * 86400000, ahora - 365 * 86400000], o["ejeX"]
     assert o["leyenda"] == [True, True]
-    assert o["pedidos2"] == 1 and o["vivos2"] == 2             # una sola descarga por volcán y sesión
+    assert o["pedidos2"] == 1 and o["vivos2"] == 3             # una sola descarga por volcán y sesión
     assert o["apagadaEnAmbos"] == [True, True] and o["apagadaTrasRearmar"] is True
     assert "VIIRS 750m" not in o["sinV750"] and not any("MIROVA" in x for x in o["sinV750"]), o["sinV750"]
     assert not any("MIROVA" in x for x in o["etiquetasConMirova"]), o["etiquetasConMirova"]   # S226: ni con su botón prendido
     assert o["grisLejanas"] == "Fuera del cráter (contada con «Incluir lejanas»)"
     assert o["tooltip"][1].endswith("fuera del cráter (contada con «Incluir lejanas»)"), o["tooltip"]
     assert o["dist"][0] == 0 and o["dist"][1] == 25 and o["dist"][2] == [[25, True]], o["dist"]
-    assert o["vivosFin"] == 2
+    assert o["vivosFin"] == 3
 
 
 def test_armar_evolucion_fallo_sombra_y_otro_volcan(tmp_path):
@@ -525,7 +525,7 @@ const d = DATOS; const out = {};
 // JSON cortado: fetchJSON rechaza; el panel no queda «bajando» para siempre
 FETCH = () => Promise.reject(new SyntaxError("JSON cortado"));
 const h1 = mk("div"); armarEvolucion(h1, V11, d, 5, {}); await espera(); await espera();
-out.fallo = titulos(h1)[1]; out.estado = _historiaEvol.X.estado;
+out.fallo = titulos(h1)[2]; out.estado = _historiaEvol.X.estado;
 // la sombra de los 34 no baja nada; su año dice desde cuándo hay datos
 const n0 = PEDIDOS.length; currentVolcano = V34; const h2 = mk("div"); armarEvolucion(h2, V34, d, 5, {});
 out.sombraPedidos = PEDIDOS.length - n0; out.sombra = titulos(h2);
@@ -663,8 +663,8 @@ out.v375 = charts["evol-0"].options.plugins.lineasEvol.limiteMw;
 evolModo = "dist"; armarEvolucion(h, V34, d, 5, {});
 out.dist = [charts["evol-0"].options.plugins.lineasEvol.limiteMw, charts["evol-0"].options.plugins.lineasEvol.clases];
 evolModo = "log"; detailSensor = "COMB";
-const ds = charts["evol-1"].data.datasets; const v = ds.find(x => x.label === "VIIRS 375m");
-out.tooltip = charts["evol-1"].options.plugins.tooltip.callbacks.label({ raw: v.data[0], dataset: v, parsed: { y: v.data[0].y } });
+const ds = charts["evol-2"].data.datasets; const v = ds.find(x => x.label === "VIIRS 375m");
+out.tooltip = charts["evol-2"].options.plugins.tooltip.callbacks.label({ raw: v.data[0], dataset: v, parsed: { y: v.data[0].y } });
 console.log(JSON.stringify(out));
 """
     datos = _datos_d()
@@ -712,7 +712,7 @@ let resolver; FETCH = () => new Promise(r => { resolver = r; });
 const h = mk("div"); armarEvolucion(h, V11, d, 5, {});
 out.cargando = titulos(h);                       // mientras baja: sin «datos desde» (no se sabe dónde empiezan)
 resolver(null); await espera(); await espera();
-out.fallo = [_historiaEvol.X.estado, titulos(h)[1]];
+out.fallo = [_historiaEvol.X.estado, titulos(h)[2]];
 const n0 = PEDIDOS.length; armarEvolucion(h, V11, d, 5, {}); out.sinReintento = PEDIDOS.length - n0;   // antes del minuto
 _historiaEvol.X.reintentarMs = 0; FETCH = () => Promise.resolve({ records: d.records });
 armarEvolucion(h, V11, d, 5, {}); out.reintento = PEDIDOS.length - n0;
@@ -732,11 +732,11 @@ def test_s185_serie_gris_con_clave_estable(tmp_path):
 const d = DATOS; const out = {}; currentVolcano = V34;
 const h = mk("div"); armarEvolucion(h, V34, d, 5, {});
 const gris = k => charts[k].data.datasets.find(x => x.fueraCrater);
-const i = charts["evol-1"].data.datasets.indexOf(gris("evol-1"));
-charts["evol-1"].options.plugins.legend.onClick({}, { text: gris("evol-1").label, datasetIndex: i }, { chart: charts["evol-1"] });
-out.antes = ["evol-0", "evol-1"].map(k => gris(k).hidden);
+const i = charts["evol-2"].data.datasets.indexOf(gris("evol-2"));
+charts["evol-2"].options.plugins.legend.onClick({}, { text: gris("evol-2").label, datasetIndex: i }, { chart: charts["evol-2"] });
+out.antes = ["evol-0", "evol-2"].map(k => gris(k).hidden);
 includeFarDistance = true; armarEvolucion(h, V34, d, 5, {});
-out.despues = [gris("evol-1").label, gris("evol-1").hidden];
+out.despues = [gris("evol-2").label, gris("evol-2").hidden];
 includeFarDistance = false;
 console.log(JSON.stringify(out));
 """

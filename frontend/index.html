@@ -854,7 +854,7 @@
   Calibrado contra la base de datos pública MIROVA v2.5
   (<a href="https://osf.io/zm62w/" style="color:#4fc3f7;" target="_blank">OSF</a>,
   Coppola et al. 2023).
-  Click <b>ℹ️ Acerca de</b> arriba para la lista completa de papers y agradecimientos. <br>Nubosidad de las tarjetas: modelo meteorológico de <a href="https://open-meteo.com/" style="color:#4fc3f7;" target="_blank" rel="noopener">Open-Meteo</a> (datos CC BY 4.0), no una observación del píxel.
+  Click <b>ℹ️ Acerca de</b> arriba para la lista completa de papers y agradecimientos. <br>Nubosidad del gráfico: modelo meteorológico de <a href="https://open-meteo.com/" style="color:#4fc3f7;" target="_blank" rel="noopener">Open-Meteo</a> (datos CC BY 4.0), no una observación del píxel.
 </footer>
 
 <script>
@@ -4780,7 +4780,9 @@ function renderDetail() {
 // Incluir lejanas» si ese botón está prendido). No cambia mirovaEqVrp ni lo que cuentan las estadísticas. Los
 // artefactos térmicos (cirrus, campo difuso) no se dibujan, igual que en el gráfico del período.
 // Guard: tests/test_tablero_evolucion_como_mirova_s184.py
-const EVOL_DIAS = { sensor: [30, 365], COMB: [60, 730] };   // como MIROVA: mes y año por sensor; 2 meses y 2 años combinado
+const EVOL_DIAS = [30, 90, 365];   // S227 (aprobado por Nicolás el 2026-12-15): 1 mes, 3 meses y 1 año en todas las pestañas; antes, como MIROVA, mes y año por sensor y 2 meses y 2 años en el combinado
+const EVOL_PANELES = ["evol-0", "evol-1", "evol-2"];   // una clave por ventana de EVOL_DIAS
+const EVOL_CLASES = ["corto", "medio", "largo"];
 const EVOL_GRIS = "#8a94a3";
 const EVOL_LOG_MIN_MW = 0.01;   // 10^4 W: un decenio bajo el piso de MIROVA (10^5 W) para no esconder lo débil de VIIRS 375
 const EVOL_LOG_MAX_MW = 1e5;    // 10^11 W, el techo de MIROVA
@@ -4791,10 +4793,10 @@ const EVOL_SERIES = [   // rótulos que busca cambio_detector.js (/^MODIS/, /^VI
 ];
 
 function rotuloVentanaEvol(dias) {
-  return ({ 30: "Último mes", 60: "Últimos 2 meses", 365: "Último año", 730: "Últimos 2 años" })[dias] || ("Últimos " + dias + " días");
+  return ({ 30: "Último mes", 90: "Últimos 3 meses", 365: "Último año" })[dias] || ("Últimos " + dias + " días");
 }
-function ventanasEvol(sensorKey) {
-  return (sensorKey === "COMB" ? EVOL_DIAS.COMB : EVOL_DIAS.sensor).map(dias => ({ dias, rotulo: rotuloVentanaEvol(dias) }));
+function ventanasEvol() {
+  return EVOL_DIAS.map(dias => ({ dias, rotulo: rotuloVentanaEvol(dias) }));
 }
 
 // Distancia de la pasada al volcán: el ancla oficial cuando existe (S106), luego el resto de la cadena. Es la misma que
@@ -5258,7 +5260,7 @@ function datasetsEvol(pts, modo, includeFar, distMax, ultima) {
 
 function fechaUtcEvol(ms) { return new Date(ms).toISOString().slice(0, 10); }
 function armarEvolucion(host, v, d, innerKm, plugExtra) {
-  for (const k of ["evol-0", "evol-1"]) if (charts[k]) { charts[k].destroy(); delete charts[k]; }
+  for (const k of EVOL_PANELES) if (charts[k]) { charts[k].destroy(); delete charts[k]; }
   while (host.firstChild) host.removeChild(host.firstChild);
   host.className = "evol";
   const hdr = el("div", "evol-hdr");
@@ -5316,19 +5318,21 @@ function armarEvolucion(host, v, d, innerKm, plugExtra) {
   host.append(hdr, caja, grid, leer);
   const dist = evolModo === "dist";
   const ventanas = ventanasEvol(detailSensor);
-  // El mismo eje Y en los dos paneles (el largo contiene al corto): se comparan de un vistazo, como en MIROVA.
-  const largo = enVentanaEvol(datos.todos, ahora, ventanas[1].dias);
+  // El mismo eje Y en los tres paneles (el largo contiene a los otros): se comparan de un vistazo, como en MIROVA.
+  const iLargo = ventanas.length - 1;
+  const largo = enVentanaEvol(datos.todos, ahora, ventanas[iLargo].dias);
+  let serieNubes = null;   // S227: nubosidad del modelo, llega después (frontend/nubes.js); la leen el globo y la franja
   const ejeY = dist ? ejeDistEvol(v.radius_km || 25)
              : evolModo === "log" ? ejeLogEvol(largo.map(p => p.y))
              : null;
   ventanas.forEach((w, i) => {
-    const panel = el("div", "chart-panel evol-panel evol-panel-" + (i === 0 ? "corto" : "largo"));   // S205: el selector de vista_grafico.js muestra uno (CSS)
+    const panel = el("div", "chart-panel evol-panel evol-panel-" + EVOL_CLASES[i]);   // S205: el selector de vista_grafico.js muestra uno (CSS)
     const t = el("h5");
     const sinDatosHasta = inicioDatosEvol(inicio, ahora, w.dias);
     t.textContent = w.rotulo + (dist ? " · distancia al volcán" : " · VRP por pasada") +
       (sinDatosHasta != null ? " · datos desde el " + fechaUtcEvol(sinDatosHasta) : "");
-    if (i === 1 && hist.estado === "cargando") t.textContent += " (bajando la historia del volcán…)";
-    if (i === 1 && hist.estado === "fallo") t.textContent += " (no se pudo bajar la historia: sólo los últimos 100 días)";
+    if (i === iLargo && hist.estado === "cargando") t.textContent += " (bajando la historia del volcán…)";
+    if (i === iLargo && hist.estado === "fallo") t.textContent += " (no se pudo bajar la historia: sólo los últimos 100 días)";
     const cw = el("div", "chart-wrapper"); const cv = el("canvas"); cw.appendChild(cv);
     panel.append(t, cw); grid.appendChild(panel);
     const pts = enVentanaEvol(datos.todos, ahora, w.dias);
@@ -5339,9 +5343,10 @@ function armarEvolucion(host, v, d, innerKm, plugExtra) {
     charts["evol-" + i] = new Chart(cv.getContext("2d"), {
       type: "scatter",
       data: { datasets: datasetsEvol(pts, evolModo, includeFarDistance, dist ? ejeY.max : null, ultima && ultima.p) },
-      plugins: [palitosEvolPlugin, lineasEvolPlugin],
+      plugins: [palitosEvolPlugin, lineasEvolPlugin].concat(typeof NubesTablero !== "undefined" ? [NubesTablero.franjaPlugin] : []),
       options: {
         responsive: true, maintainAspectRatio: false, animation: false,
+        layout: { padding: { bottom: typeof NubesTablero !== "undefined" ? NubesTablero.ALTO_FRANJA : 0 } },   // S227: lugar de la franja de nubes
         interaction: { mode: "nearest", intersect: true },
         plugins: { ...plugExtra,
           lineasEvol: { clases: dist ? null : clasesGraficoEvol(LEVELS), radioKm: dist ? innerKm : null, ahoraMs: ahora,
@@ -5358,7 +5363,7 @@ function armarEvolucion(host, v, d, innerKm, plugExtra) {
                       const dsx = legend && legend.chart ? legend.chart.data.datasets[item.datasetIndex] : null;
                       const clave = (dsx && dsx.claveLeyenda) || item.text;
                       if (_evolOcultas.has(clave)) _evolOcultas.delete(clave); else _evolOcultas.add(clave);
-                      for (const k of ["evol-0", "evol-1"]) {
+                      for (const k of EVOL_PANELES) {
                         const c = charts[k]; if (!c) continue;
                         const j = c.data.datasets.findIndex(x => (x.claveLeyenda || x.label) === clave);
                         if (j >= 0) c.setDatasetVisibility(j, !_evolOcultas.has(clave));
@@ -5381,6 +5386,7 @@ function armarEvolucion(host, v, d, innerKm, plugExtra) {
                   .concat(p.dia ? ["  " + DiurnoTablero.SIMBOLO + " " + DiurnoTablero.TEXTO] : [])   // S193
                   .concat(p.prov && typeof ProvisorioNrt !== "undefined" ? ["  " + ProvisorioNrt.ROTULO] : []).concat(p.cnm ? CraterNoMedido.lineasGlobo(CraterNoMedido.SIMBOLO + " " + CraterNoMedido.textoCrater(p.cnm), 90).map((l, i) => (i ? "    " : "  ") + l) : [])   // R3F5-101; S219: provisoria; S221: en líneas (con las dos cifras de la saturada pasa de 190 caracteres)
                   .concat(p.azu ? ["  " + AzufralTablero.SIMBOLO + " " + AzufralTablero.textoAzufral(p.azu)] : [])   // S220: El Azufral (frontend/azufral.js)
+                  .concat(serieNubes ? NubesTablero.lineaGlobo(serieNubes, p.t) : [])   // S227
                   .concat(p.fne ? ["  " + CraterNoMedido.SIMBOLO + " " + CraterNoMedido.textoFondo(p.fne)] : []);   // R3F3-V101
               },
             },
@@ -5398,6 +5404,18 @@ function armarEvolucion(host, v, d, innerKm, plugExtra) {
         },
       },
     });
+  });
+  // S227: franja de nubosidad bajo las fechas, una celda por noche. POR QUÉ: un hueco sin palitos puede ser un volcán
+  // tranquilo o una noche tapada. Sin respuesta de la fuente no se dibuja y el gráfico queda igual. Sólo display.
+  if (typeof NubesTablero !== "undefined") NubesTablero.cargarAnio(v).then(serie => {
+    if (!serie || !host.isConnected) return;
+    serieNubes = serie;
+    const noches = NubesTablero.noches(serie, datos.pasadas);
+    EVOL_PANELES.forEach(k => {
+      const c = charts[k]; if (!c || !host.contains(c.canvas)) return;
+      c.options.plugins.franjaNubes = { noches }; c.update("none");
+    });
+    if (noches.length) grid.after(NubesTablero.leyendaFranja(document, serie));
   });
   // La historia llega después: se redibuja sólo este bloque (no toda la página), si sigue a la vista el mismo volcán.
   if (hist.estado === "cargando" && hist.promesa) {
