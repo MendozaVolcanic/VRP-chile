@@ -1455,8 +1455,16 @@ def miniatura_nti(m13g, m15g, alertadas, familia):
     p2 = p98 = None
     if ok.any():
         p2, p98 = (round(float(x), 5) for x in np.percentile(nti[ok], (2, 98)))
-    return {"u8": u8, "n": int(u8.shape[0]), "escala_nti": [round(lo, 6), round(hi, 6)],
-            "alertadas": [[int(f), int(c)] for f, c in alertadas], "nti_p2": p2, "nti_p98": p98}
+    out = {"u8": u8, "n": int(u8.shape[0]), "escala_nti": [round(lo, 6), round(hi, 6)],
+           "alertadas": [[int(f), int(c)] for f, c in alertadas], "nti_p2": p2, "nti_p98": p98}
+    if GUARDAR_GRILLA:
+        out["grilla"] = (m13g, m15g)
+    return out
+
+
+# S227: con True la miniatura lleva además la grilla MIR y TIR en radiancia, para los GeoTIFF (pipeline/grillas_pasada.py).
+# Apagada por defecto; la enciende sólo `run_pipeline.py --grillas-dir`. No decide nada: corre después del detector.
+GUARDAR_GRILLA = False
 
 
 # ---------------------------------------------------------------------------------------------------- MODIS (S164)
