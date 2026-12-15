@@ -80,7 +80,7 @@ if _early_args.profile:
     os.environ["VRP_PROFILE"] = _early_args.profile
 
 from pipeline import fetch, process_modis, process_viirs, process_viirs_mod, store, diurno  # S151 D-10
-from pipeline import profile as vrp_profile; from pipeline import mirova_v750_codigo, miniaturas  # S184: miniaturas por pasada, en la misma línea para no correr las citas archivo:línea (guard G8)
+from pipeline import profile as vrp_profile; from pipeline import grillas_pasada, mirova_v750_codigo, miniaturas  # S184: miniaturas por pasada, en la misma línea para no correr las citas archivo:línea (guard G8)
 from pipeline.geo_utils import get_detection_anchor
 
 
@@ -697,6 +697,9 @@ def main():
     parser.add_argument("--miniaturas", action="store_true",
                         help="S184: escribe data/miniaturas/<volcan>/ con las 10 pasadas más nuevas de cada sensor "
                              "(sólo el NRT de producción, nrt.yml; docs/DISENO_MINIATURAS_POR_PASADA.md)")
+    parser.add_argument("--grillas-dir", default=None,
+                        help="S227: con --miniaturas, escribe en esta carpeta la grilla de cada pasada nueva de los 11 "
+                             "con MIROVA, para los GeoTIFF (pipeline/grillas_pasada.py)")
     parser.add_argument("--estricto-cobertura", action="store_true",
                         help="S157: sale con código 3 si hubo búsquedas o descargas fallidas "
                              "(reprocesos; el NRT no lo usa)")
@@ -787,6 +790,8 @@ def main():
     if args.miniaturas:
         mirova_v750_codigo.GENERAR_MINIATURA = True
         print(f"Miniaturas por pasada ON: {miniaturas.RAIZ_DEFECTO}")
+        if args.grillas_dir:
+            mirova_v750_codigo.GUARDAR_GRILLA = True
 
     # S157: una búsqueda a CMR por producto y por ventana, no una por día (pipeline/fetch.py).
     ventana_env = _ventana_del_entorno(dates)
@@ -841,6 +846,13 @@ def main():
                       f"de esta corrida")
             except Exception as e:  # una falla de display no tumba el NRT ni el commit de los datos
                 print(f"  ERROR miniaturas {volcano['name']}: {e!r}")
+            if args.grillas_dir:
+                try:
+                    rutas = grillas_pasada.exportar(volcano["name"], _MINIATURAS, store.get_records(volcano["name"]),
+                                                    args.grillas_dir)
+                    print(f"  Grillas {volcano['name']}: {len(rutas)} pasadas")
+                except Exception as e:  # S227: una falla del GeoTIFF no tumba el NRT ni el commit de los datos
+                    print(f"  AVISO grillas {volcano['name']}: {e!r}")
 
     codigo = informar_cobertura(fetch.fallas_de_cobertura(), ruta_json=args.cobertura_json,
                                 estricto=args.estricto_cobertura,

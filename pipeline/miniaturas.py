@@ -122,6 +122,10 @@ class Recolector:
         llave = (record.get("datetime_utc"), record.get("sensor"))
         self._m.setdefault(volcan, {})[llave] = (record.get("granule"), mini)
 
+    def pasadas(self, volcan):
+        """{(datetime_utc, sensor): (gránulo, miniatura)} de la corrida (S227, pipeline/grillas_pasada.py)."""
+        return dict(self._m.get(volcan, {}))
+
     def cantidad(self, volcan):
         return len(self._m.get(volcan, {}))
 
