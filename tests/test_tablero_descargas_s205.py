@@ -83,3 +83,36 @@ def test_solo_texto_de_pantalla():
     js = MODULO.read_text(encoding="utf-8")
     for campo in ("vrp_mw", "primary_cluster", "datetime_utc", "eqVrp", "mirovaEqVrp"):
         assert campo not in js, f"descargas.js no debe leer {campo}: baja lo que muestra la tabla"
+
+
+@necesita_node
+def test_el_boton_baja_las_celdas_que_se_ven():
+    """R7FT-105 (auditoría Codex, ronda 7): nada ejecutaba filasDeTabla, la que lee la tabla, y se podía cambiar el
+    valor de las celdas del CSV con todas las pruebas en verde. Aquí se monta una tabla mínima en la página, se aprieta
+    su botón y se compara el archivo entero: el valor, la celda de dos renglones, la que ocupa dos columnas (no corre a
+    las de su derecha) y la fila oculta (no se baja)."""
+    js = r"""
+const celda = (tag, innerText, colSpan) => ({ tagName: tag, innerText, colSpan: colSpan || 1 });
+const fila = (cs, oculta) => ({ children: cs, offsetParent: oculta ? null : {}, getClientRects: () => (oculta ? [] : [1]) });
+const filas = [fila([celda("TH", "FECHA UTC"), celda("TH", "SENSOR"), celda("TH", "VRP (MW)"), celda("TH", "DIST")]),
+  fila([celda("TD", "2026-11-29 05:18"), celda("TD", "VIIRS\n 375  m"), celda("TD", "18.639"), celda("TD", "0,4 km")]),
+  fila([celda("TD", "2026-11-28 05:36"), celda("TD", "sin dato", 2), celda("TD", "1.2")]),
+  fila([celda("TD", "2026-11-27 05:54"), celda("TD", "oculta"), celda("TD", "99"), celda("TD", "9")], true)];
+const puestos = [], clics = [], archivos = [];
+const nodo = () => ({ style: {}, hijos: [], appendChild(c) { this.hijos.push(c); }, addEventListener(t, f) { if (t === "click") clics.push(f); },
+                      click() { archivos.push(this.download); }, remove() {} });
+const tabla = { dataset: { descarga: "noches" }, rows: filas, previousElementSibling: null, closest: () => null,
+  querySelectorAll: s => (s === "tr" ? filas : []), parentNode: { insertBefore: n => puestos.push(n) } };
+globalThis.document = { readyState: "complete", body: nodo(), createElement: nodo, querySelector: () => null,
+  querySelectorAll: s => (s === "table[data-descarga]" ? [tabla] : []) };
+globalThis.window = globalThis;
+let blob = null; URL.createObjectURL = b => { blob = b; return "blob:x"; }; URL.revokeObjectURL = () => {};
+new Function("module", require("fs").readFileSync(MODULO, "utf8"))(undefined);
+clics[0]();
+blob.arrayBuffer().then(b => console.log(JSON.stringify({ txt: Buffer.from(b).toString("utf8"), botones: clics.length, puestos: puestos.length, archivos })));
+"""
+    o = _node("const MODULO = " + json.dumps(str(MODULO)) + ";\n" + js)
+    assert o["botones"] == 1 and o["puestos"] == 1
+    assert len(o["archivos"]) == 1 and re.fullmatch(r"VRP_noches_\d{4}-\d\d-\d\d\.csv", o["archivos"][0])
+    assert o["txt"] == ("\ufeffFECHA UTC,SENSOR,VRP (MW),DIST\r\n2026-11-29 05:18,VIIRS | 375 m,18.639,\"0,4 km\"\r\n"
+                        "2026-11-28 05:36,sin dato,,1.2\r\n")
