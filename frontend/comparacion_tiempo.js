@@ -30,7 +30,7 @@
     ["PlanchonPeteroa", "Planchón-Peteroa"], ["NevadosDeChillan", "Nevados de Chillán"], ["Llaima", "Llaima"],
     ["Villarrica", "Villarrica"], ["Copahue", "Copahue"], ["PuyehueCordonCaulle", "Puyehue-Cordón Caulle"],
     ["Chaiten", "Chaitén"]];
-  const VENTANAS = [[30, "Último mes"], [60, "Últimos 2 meses"], [365, "Último año"], [0, "Todo"]];
+  const VENTANAS = [[30, "Último mes"], [90, "Últimos 3 meses"], [365, "Último año"], [0, "Todo"]];
   // Clases del eje log: las de LEVELS de index.html (Muy Bajo < 1 MW, Bajo < 10, Moderado < 100, Alto < 1000, Muy Alto) y
   // «Extremo (MIROVA)» desde 10^4 MW, con los colores de línea de MIROVA (EVOL_COLOR_LINEA). Si index cambia, la prueba cae.
   const CLASES = [

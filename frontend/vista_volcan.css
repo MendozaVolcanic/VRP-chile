@@ -108,8 +108,15 @@
 .vista-grafico .evol { margin: 0; }
 .vista-grafico .evol-hdr h4 { display: none; }   /* el título lo pone el panel */
 .vista-grafico .evol-panel .chart-wrapper { height: 300px; }
+.vista-grafico[data-ventana="corto"] .evol-panel-medio,
 .vista-grafico[data-ventana="corto"] .evol-panel-largo,
+.vista-grafico[data-ventana="medio"] .evol-panel-corto,
+.vista-grafico[data-ventana="medio"] .evol-panel-largo,
+.vista-grafico[data-ventana="largo"] .evol-panel-medio,
 .vista-grafico[data-ventana="largo"] .evol-panel-corto { display: none; }
+.evol-nubes { font-size: 0.72rem; color: #93a6ba; margin: 6px 2px 0; display: flex; flex-wrap: wrap; gap: 4px 12px; cursor: help; }
+.evol-nubes i { display: inline-block; width: 12px; height: 8px; margin-right: 5px; border-radius: 1px; }
+.vista-grafico[data-ventana="barras"] .evol-nubes { display: none; }
 .vista-grafico[data-ventana="barras"] .evol-hdr,
 .vista-grafico[data-ventana="barras"] .evol-grid,
 .vista-grafico[data-ventana="barras"] .evol-leer { display: none; }

@@ -1,5 +1,8 @@
 // nubes.js (S222, aprobado por Nicolás el 2026-12-13). Símbolo de nubosidad en las tarjetas de index.html y mosaico.html:
-// la del modelo meteorológico en la hora de la última pasada nocturna del volcán y la de ahora.
+// la del modelo meteorológico en la hora de la última pasada nocturna del volcán y la de ahora. Las tarjetas dejaron de
+// mostrarla en S225 (#1356); desde S227 (aprobado por Nicolás el 2026-12-15) va en el gráfico del volcán: una franja bajo
+// las fechas, una celda por noche, con la nubosidad a la hora de las pasadas nocturnas de esa noche (promedio). La serie
+// del año sale del archivo de pronósticos de Open-Meteo (historical-forecast), el mismo tipo de modelo.
 //
 // POR QUÉ. El infrarrojo medio y el térmico no atraviesan las nubes: con el cielo cubierto el satélite ve la cima de la
 // nube, no el cráter, y la pasada sale «sin anomalía» aunque haya calor debajo. MIROVA no usa máscara de nubes y la vía
@@ -97,7 +100,7 @@
 
   // ── caché y consulta ─────────────────────────────────────────────────────────────────────────────────────────────
   let _mem = null, _pend = null, _fallaHasta = 0;
-  function _reiniciar() { _mem = null; _pend = null; _fallaHasta = 0; }
+  function _reiniciar() { _mem = null; _pend = null; _fallaHasta = 0; for (const k of Object.keys(_anio)) delete _anio[k]; }
 
   function aMapa(guardado) {
     const m = new Map();
@@ -200,7 +203,93 @@
     });
   }
 
-  const NubesTablero = { UMBRAL_DESPEJADO, UMBRAL_CUBIERTO, ATRIBUCION, CLASES, clase, urlConsulta, parsear, nubeEn, horaDe,
+  // ── S227: franja del gráfico del volcán ──────────────────────────────────────────────────────────────────────────
+  const URL_ANIO = "https://historical-forecast-api.open-meteo.com/v1/forecast";
+  const DIAS_ANIO = 366, DIA = 24 * H;
+  const ALTO_FRANJA = 16;   // px bajo el eje: 8 de franja y el aire
+  const COLOR = { despejado: "#2f78b7", parcial: "#8496a8", cubierto: "#e6ebf1" };
+  // Las pasadas nocturnas de Chile van de 01 a 10 UTC: la celda se corre para que la noche quede al medio (cerca de 05 UTC).
+  const CORRIMIENTO = 7 * H;
+  const _anio = {};
+
+  function urlAnio(v, ahora) {
+    const f = ms => new Date(ms).toISOString().slice(0, 10);
+    return URL_ANIO + "?latitude=" + Number(v.lat).toFixed(3) + "&longitude=" + Number(v.lon).toFixed(3) +
+      "&hourly=cloud_cover&start_date=" + f(ahora - DIAS_ANIO * DIA) + "&end_date=" + f(ahora) + "&timezone=GMT";
+  }
+  // Promise<serie|null>; nunca rechaza. Una consulta por volcán y media hora; tras una falla espera antes de reintentar.
+  function cargarAnio(v, o) {
+    o = o || {};
+    const ahora = Number.isFinite(o.ahora) ? o.ahora : Date.now();
+    if (!v || !Number.isFinite(v.lat) || !Number.isFinite(v.lon)) return Promise.resolve(null);
+    const g = _anio[v.name];
+    if (g && ahora < g.hasta) return g.p;
+    const f = o.fetch || (typeof fetch !== "undefined" ? fetch : null);
+    if (!f) return Promise.resolve(null);
+    const e = _anio[v.name] = { hasta: ahora + VIGENCIA_MS };
+    const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const reloj = ctl ? setTimeout(() => ctl.abort(), 20000) : null;
+    e.p = Promise.resolve().then(() => f(urlAnio(v, ahora), ctl ? { signal: ctl.signal } : undefined))
+      .then(r => (r && r.ok ? r.json() : null))
+      .then(j => { const m = parsear(j, [v.name]); return m ? m.get(v.name) : null; })
+      .catch(() => null)
+      .then(s => { if (reloj) clearTimeout(reloj); if (!s) e.hasta = ahora + ESPERA_FALLA_MS; return s; });
+    return e.p;
+  }
+  // Una celda por fecha UTC con pasadas nocturnas: [{ t0, t1, pct, clase }]. Las de día (p.dia) no cuentan: lo publicado
+  // es de la noche. Una fecha sin pasadas nocturnas o sin dato del modelo no lleva celda (no se adivina).
+  function noches(serie, pasadas) {
+    const m = new Map();
+    for (const p of pasadas || []) {
+      if (!p || p.dia) continue;
+      const n = nubeEn(serie, p.t);
+      if (n === null) continue;
+      const d = Math.floor(p.t / DIA) * DIA;
+      if (!m.has(d)) m.set(d, []);
+      m.get(d).push(n);
+    }
+    return [...m.keys()].sort((a, b) => a - b).map(d => {
+      const l = m.get(d), x = l.reduce((a, b) => a + b, 0) / l.length;
+      return { t0: d - CORRIMIENTO, t1: d - CORRIMIENTO + DIA, pct: x, clase: clase(x).clave };
+    });
+  }
+  const franjaPlugin = {
+    id: "franjaNubes",
+    afterDraw(chart, args, o) {
+      const a = chart.chartArea, x = chart.scales && chart.scales.x;
+      if (!a || !x || !o || !o.noches || !o.noches.length) return;
+      const ctx = chart.ctx, y = chart.height - 10;
+      ctx.save();
+      for (const n of o.noches) {
+        if (n.t1 <= x.min || n.t0 >= x.max) continue;
+        const x0 = Math.max(a.left, x.getPixelForValue(n.t0)), x1 = Math.min(a.right, x.getPixelForValue(n.t1));
+        ctx.fillStyle = COLOR[n.clase];
+        ctx.fillRect(x0, y, Math.max(0.8, x1 - x0 - (x1 - x0 > 5 ? 1 : 0)), 8);
+      }
+      ctx.fillStyle = "#93a6ba"; ctx.font = "10px system-ui, sans-serif"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      ctx.fillText("nubes", a.left - 4, y + 4);
+      ctx.restore();
+    },
+  };
+  function lineaGlobo(serie, tMs) {
+    const n = nubeEn(serie, tMs);
+    return n === null ? [] : ["  nubes " + pct(n) + " (" + clase(n).texto + ", modelo)"];
+  }
+  function leyendaFranja(doc, serie) {
+    const d = doc.createElement("div"); d.className = "evol-nubes";
+    const t = doc.createElement("span"); t.textContent = "Nubes a la hora de las pasadas de cada noche, según un modelo:"; d.appendChild(t);
+    for (const [k, txt] of [["despejado", "despejado (menos de " + UMBRAL_DESPEJADO + " %)"], ["parcial", "parcial"], ["cubierto", "cubierto (" + UMBRAL_CUBIERTO + " % o más)"]]) {
+      const s = doc.createElement("span"), i = doc.createElement("i");
+      i.style.background = COLOR[k]; s.appendChild(i); s.appendChild(doc.createTextNode(txt)); d.appendChild(s);
+    }
+    d.title = "El infrarrojo no atraviesa las nubes: una noche cubierta sin anomalía no dice que no haya calor. Es la nubosidad " +
+      "total de un modelo meteorológico regional (" + ATRIBUCION + ") en la celda que contiene al volcán (" + fmtCoord(serie.lat) + ", " +
+      fmtCoord(serie.lon) + "), no una observación del cráter: puede no coincidir con lo que vio el satélite. Sin celda: sin pasadas " +
+      "nocturnas esa noche. No cambia ninguna detección ni valor.";
+    return d;
+  }
+
+  const NubesTablero = { urlAnio, cargarAnio, noches, franjaPlugin, lineaGlobo, leyendaFranja, ALTO_FRANJA, COLOR, UMBRAL_DESPEJADO, UMBRAL_CUBIERTO, ATRIBUCION, CLASES, clase, urlConsulta, parsear, nubeEn, horaDe,
                          cargar, linea, pintar, _reiniciar };
   if (typeof module !== "undefined" && module.exports) module.exports = NubesTablero;
   else raiz.NubesTablero = NubesTablero;
