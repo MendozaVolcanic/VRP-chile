@@ -2,6 +2,25 @@
 
 Abierto por S228 el 2026-12-15, pedido por Nicolás el 2026-12-15. Sin fecha. Sólo lectura: no cambia la detección.
 
+> **Al día el 2026-12-15 (S228, revisión de lo anterior, sin verificador aparte): gran parte ya estaba hecha.** Manda esta
+> sección; lo de abajo es el planteo original y se conserva.
+>
+> **Ya hecho con el detector de hoy (no repetir):** conteo y potencia de marzo al 1-nov (`s224\\L8\\RESPUESTA_L8.md`); causas de
+> las no publicadas (S220, `sin_pixel_46` y `sin_publicar_114`); regla de posición (S193 y `s228\\crater`); imágenes que MIROVA
+> no mostró en Láscar y Nevados de Chillán (`s227\\grises`); NRT contra Standard. Lo medido con K no sirve: `_s147_residual`,
+> `_s151_ocr_perdidas`, `R3_RESIDUAL_BY_PATH`, `S124_LA_PARIDAD...`, `PLAN_PARIDAD...S146` y casi todo `_s179_perdidas`.
+>
+> **Queda:** (1) unir todo en una tabla y extenderla desde el 1-nov; (2) explicar las 41 pasadas que publicamos y cuya tabla
+> dice 0 de verdad (23 VIIRS 375, 14 VIIRS 750 y 4 MODIS; 7 llegan a 0,5 MW); (3) las 14 lejanas que publicamos; (4) las
+> imágenes no mostradas en los otros 9 volcanes, MODIS y VIIRS 750; (5) la causa de la dispersión de MODIS, con los
+> GeoTIFF; (6) las 9 sin determinar y Villarrica 2026-09-25 (S185 la da por detector y S220 por costura); (7) inventario del día;
+> (8) un verificador para S220, S227 y S228.
+>
+> **Casos de la tabla de abajo que cambian:** Láscar 2026-03-04 05:30 es calor real: en la misma pasada MIROVA alertó en VIIRS 750
+> (2,3 MW; nosotros 2,70), y falta saber por qué su VIIRS 375 dio 0. Láscar 03-29, 04-15 y 05-20 quedan explicadas: MIROVA
+> publica la distancia del píxel alertado más lejano, y nosotros tenemos ese mismo píxel. Láscar 09-04 no es un punto lejano:
+> es el mismo píxel con otro origen de distancia.
+
 ## Por qué
 La mediana coincide (1,00 en los tres sensores), pero cada diferencia se ha explicado caso a caso, al prepararla para una
 lámina. Falta una tabla única que diga, para cada pasada distinta, qué tipo de diferencia es y cuál es su causa, con su
