@@ -133,6 +133,7 @@ const orden = sec.children.map(c => c.className);
 detailSensor = "MODIS";
 console.log(JSON.stringify({ b: b.map(x => [x.attrs["data-clave"], x.attrs["aria-pressed"], x.querySelector(".vg-filtro-txt").textContent]), clics, orden,
   nota: sec.querySelector(".vg-filtros-nota").textContent, soloModis: filtrosGrafico().map(f => f.clave),
+  tres: VistaGrafico.textoApagados(["MODIS", "VIIRS 750", "VIIRS 375"].map(r => ({ clave: r, rotulo: r, encendido: false }))),
   sinNota: VistaGrafico.textoApagados([{ clave: "MODIS", encendido: true }]), dia: VistaGrafico.textoApagados([{ clave: "DIA", encendido: false }]) }));""",
               tmp_path)
     assert sorted(o["b"]) == sorted([["MODIS", "true", "MODIS"], ["VIIRS750", "true", "VIIRS 750"],
@@ -140,6 +141,7 @@ console.log(JSON.stringify({ b: b.map(x => [x.attrs["data-clave"], x.attrs["aria
     assert o["clics"] == [o["b"][1][0]]
     assert o["orden"][1] == "vg-filtros"   # entre la cabecera y el gráfico
     assert "VIIRS 375" in o["nota"] and "VRE" in o["nota"] and "siguen contando" in o["nota"]
+    assert o["tres"].startswith("Apagado: MODIS, VIIRS 750 y VIIRS 375. ")
     assert o["soloModis"] == ["MODIS", "DIA"]
     assert o["sinNota"] == "" and o["dia"] == "Las pasadas de día no se dibujan."
 
