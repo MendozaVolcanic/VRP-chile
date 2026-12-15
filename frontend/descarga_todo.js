@@ -32,6 +32,7 @@
       let serie;
       try { serie = await o.leer(v); } catch (e) { serie = { records: [], faltas: [String(e && e.message || e)] }; }
       for (const f of serie.faltas || []) out.faltas.push({ volcan: v, falta: f });
+      if (o.cancelado && o.cancelado()) { out.cancelado = true; return out; }   // también si se canceló leyendo el último
       const trozos = [];
       let t0 = ahora();
       for (const r of serie.records || []) {
@@ -85,8 +86,9 @@
       "en diciembre de 2026); toma desde un minuto, según la conexión. Puedes seguir usando el tablero, sin cerrar esta pestaña."));
     caja.appendChild(nodo("p", null, "Cómo distinguir cada fila: «serie» dice referencia_mirova o preliminar; «turno», dia " +
       "(puede incluir reflejo solar) o noche; «publicada», si la anomalía está en el cráter y el tablero la cuenta; " +
-      "«vrp_tablero_mw» es la potencia del tablero (vacía si no se pudo medir) y «estado» dice por qué una pasada no se " +
-      "publica: fuera (del cráter), no_publicada (artefacto o descartada), nada, sin_datos, reflejo o no_medido. Horas en " +
+      "«vrp_publicado_mw» es la potencia que publica el tablero (0 si la pasada no se publica) y " +
+      "«vrp_incluyendo_lejanas_mw» suma la que cae fuera del cráter; las dos van vacías si no se pudo medir. «estado» dice " +
+      "por qué una pasada no se publica: fuera (del cráter), no_publicada (artefacto o descartada), nada, sin_datos, reflejo o no_medido. Horas en " +
       "UTC, separador coma y punto decimal: en un Excel en español ábrelo con Datos > Desde texto/CSV."));
     const fila = nodo("div", "descarga-todo-fila");
     const bajar = nodo("button", "scale-btn descarga-btn", "Preparar y descargar"), parar = nodo("button", "scale-btn descarga-btn", "Cancelar");
