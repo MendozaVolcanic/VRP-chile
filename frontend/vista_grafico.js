@@ -117,7 +117,7 @@
   function textoApagados(filtros) {
     const f = (filtros || []).filter(x => !x.encendido), sens = f.filter(x => x.clave !== "DIA").map(x => x.rotulo);
     const out = [];
-    if (sens.length) out.push("Apagado: " + sens.join(" y ") + ". Tampoco cuenta en la última pasada de abajo, el mapa, la VRE acumulada ni las tarjetas de la " +
+    if (sens.length) out.push("Apagado: " + sens.join(", ").replace(/, ([^,]*)$/, " y $1") + ". Tampoco cuenta en la última pasada de abajo, el mapa, la VRE acumulada ni las tarjetas de la " +
       "portada; las cajas de máximo, promedio y detecciones lo siguen contando.");
     if (f.length > sens.length) out.push("Las pasadas de día no se dibujan.");
     return out.join(" ");
