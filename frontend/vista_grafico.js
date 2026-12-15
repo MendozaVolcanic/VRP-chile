@@ -104,8 +104,54 @@
     redimensionar(sec);
   }
 
+  // S228 (aprobado por Nicolás el 2026-12-15). Botones para apagar un sensor o las pasadas de día. POR QUÉ: la leyenda de
+  // Chart.js se podía tocar, pero nada lo decía, y al apagar VIIRS 375 sus soles seguían dibujados porque el sol juntaba a
+  // los tres sensores. Los botones valen para las cuatro ventanas y reemplazan en la leyenda a las series que controlan.
+  // El estado no vive aquí: es `sensorVisible` de index.html, el mismo de la leyenda de la cabecera.
+  function tieneBoton(ds) {
+    return !!ds && (ds.claveLeyenda === "diurna" || /^(MODIS|VIIRS (375|750)m)$/.test(ds.label || ""));
+  }
+
+  // Qué dice la nota cuando hay algo apagado. POR QUÉ: un sensor apagado también sale de otras partes de la página, y un
+  // gráfico con menos marcas no debe leerse como un volcán más tranquilo.
+  function textoApagados(filtros) {
+    const f = (filtros || []).filter(x => !x.encendido), sens = f.filter(x => x.clave !== "DIA").map(x => x.rotulo);
+    const out = [];
+    if (sens.length) out.push("Apagado: " + sens.join(", ").replace(/, ([^,]*)$/, " y $1") + ". Tampoco cuenta en la última pasada de abajo, el mapa, la VRE acumulada ni las tarjetas de la " +
+      "portada; las cajas de máximo, promedio y detecciones lo siguen contando.");
+    if (f.length > sens.length) out.push("Las pasadas de día no se dibujan.");
+    return out.join(" ");
+  }
+
+  let enfocar = null;   // el botón recién tocado: la página se redibuja entera y el teclado perdería su lugar
+  function filaFiltros(filtros, alFiltrar) {
+    const fila = nodo("div", "vg-filtros");
+    fila.setAttribute("role", "group");
+    fila.setAttribute("aria-label", "Series del gráfico");
+    fila.appendChild(nodo("span", "vg-filtros-rotulo", "Mostrar:"));
+    for (const f of filtros) {
+      const b = nodo("button", "vg-filtro" + (f.encendido ? "" : " apagado"));
+      b.type = "button";
+      b.setAttribute("data-clave", f.clave);
+      b.setAttribute("aria-pressed", f.encendido ? "true" : "false");
+      b.title = (f.encendido ? "Encendido: clic para ocultar " : "Apagado: clic para mostrar ") +
+        (f.clave === "DIA" ? "las pasadas de día de todos los sensores" : "las pasadas de " + f.rotulo + ", de noche y de día");
+      const marca = nodo("span", "vg-filtro-color", f.clave === "DIA" ? "☀" : "");
+      marca.setAttribute("aria-hidden", "true");
+      if (marca.style) marca.style.color = f.color;   // el círculo toma currentColor (vista_volcan.css)
+      b.append(marca, nodo("span", "vg-filtro-txt", f.rotulo));
+      b.addEventListener("click", () => { enfocar = f.clave; alFiltrar(f.clave); });
+      fila.appendChild(b);
+      if (enfocar === f.clave) { enfocar = null; if (typeof setTimeout === "function") setTimeout(() => { if (b.focus) b.focus({ preventScroll: true }); }, 0); }
+    }
+    const nota = textoApagados(filtros);
+    if (nota) fila.appendChild(nodo("span", "vg-filtros-nota", nota));
+    return fila;
+  }
+
   // Arma el panel en el lugar de `o.evolHost` dentro de `dp` y mueve ahí la evolución, las pestañas y el gráfico del
-  // período. o = { evolHost, tabs, chartsGrid, notaBarras, evol (ventanasEvol), rotuloPeriodo, alCambiar(ventana) }.
+  // período. o = { evolHost, tabs, chartsGrid, notaBarras, evol (ventanasEvol), rotuloPeriodo, alCambiar(ventana),
+  // filtros: [{clave, rotulo, color, encendido}], alFiltrar(clave) }.
   // `alCambiar` avisa a la página (index.html pide ahí la historia de los 32 si la ventana nueva la necesita).
   function montar(dp, o) {
     if (!dp || !o || !o.evolHost) return null;
@@ -138,6 +184,7 @@
     cab.append(sel, amp);
     dp.insertBefore(sec, o.evolHost);
     sec.appendChild(cab);
+    if (o.filtros && o.filtros.length && typeof o.alFiltrar === "function") sec.appendChild(filaFiltros(o.filtros, o.alFiltrar));   // S228
     sec.appendChild(o.evolHost);
     if (o.tabs) sec.appendChild(o.tabs);
     if (o.chartsGrid) sec.appendChild(o.chartsGrid);
@@ -155,7 +202,7 @@
     return sec;
   }
 
-  const api = { VENTANAS, POR_DEFECTO, normalizar, rotuloDias, rotuloBarras, opciones, desdeMs };
+  const api = { VENTANAS, POR_DEFECTO, normalizar, rotuloDias, rotuloBarras, opciones, desdeMs, tieneBoton, textoApagados };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
   raiz.VistaGrafico = Object.assign(api, { montar, ventana: () => ventana });
 })(typeof window !== "undefined" ? window : this);
