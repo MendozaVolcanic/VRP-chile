@@ -213,7 +213,7 @@ jobs:
           # S211: no volver a bajar lo que ya dejo record (sin overwrite, store.py lo descarta). Con overwrite no va.
           if [ "$VRP_OVERWRITE" != "true" ]; then ARGS+=(--omitir-repetidos); fi
           python scripts/run_pipeline.py --profile mirova_equivalent \
-            --volcano ${{ matrix.volcano }} --miniaturas \
+            --volcano ${{ matrix.volcano }} --miniaturas --grillas-dir grillas_nrt \
             --cobertura-json "cobertura_nrt/${{ matrix.volcano }}.json" \
             "${ARGS[@]}" 2>&1 | tee -a pipeline.log
 
@@ -438,6 +438,21 @@ jobs:
             sleep $((attempt * 5 + RANDOM % 16))
           done
           echo "all push attempts failed"; exit 1
+
+      # S227: la grilla de cada pasada nueva, para los GeoTIFF del repositorio vrp-chile-geotiff, que la recoge de este
+      # artefacto con su propio GITHUB_TOKEN. Despues del commit, con tope de tiempo y continue-on-error: si falla, se
+      # pierden esos GeoTIFF y nada mas. Prueba: tests/test_grillas_pasada_s227.py.
+      - name: Subir grillas de las pasadas nuevas
+        if: ${{ !cancelled() && (steps.pipeline_mireq.outcome == 'success' || steps.pipeline_mireq.outcome == 'failure') }}
+        continue-on-error: true
+        timeout-minutes: 3
+        uses: actions/upload-artifact@v4
+        with:
+          name: grillas-${{ matrix.volcano }}
+          path: grillas_nrt/*.npz
+          if-no-files-found: ignore
+          retention-days: 7
+          overwrite: true
 
       # S173 (hallazgo 209, V2-02): con la via «codigo MIROVA» de MODIS encendida, una excepcion de la via en un
       # granulo no cae a K; run_pipeline la atrapa, imprime `ERROR processing <archivo>` y sigue, y el job saldria verde
