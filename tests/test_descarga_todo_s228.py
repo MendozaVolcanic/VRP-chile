@@ -110,6 +110,28 @@ console.log(JSON.stringify([await leerBlob(new Blob(r.partes)), await leerBlob(b
     assert len(uno) == 6 and all(f["discarded_reason"] == raro and f["vrp_mw"] == "7" for f in uno)
 
 
+def test_los_csv_dicen_por_que_una_escena_quedo_vacia_y_si_el_volcan_es_preliminar():
+    """R5FB-105 (auditoría Codex, ronda 5). POR QUÉ: una escena que no se pudo medir se guarda con 0 MW, igual que una
+    noche tranquila; sin el motivo, en la planilla no se distinguen. El de todos los volcanes ya trae «serie»; el de uno
+    trae «preliminar». Las dos columnas van al final, para no correr las de siempre."""
+    o = _node(PREVIO + _reglas() + """
+let blob = null; globalThis.URL.createObjectURL = b => { blob = b; return "blob:x"; }; globalThis.URL.revokeObjectURL = () => {};
+globalThis.document = { createElement: () => ({ click() {} }), body: { appendChild() {}, removeChild() {} } };
+const b = { datetime_utc: "2026-12-01 06:00", sensor: "VIIRS_NOAA20_750", vrp_mw: 0, n_anomalous_pixels: 0 };
+const R = [Object.assign({ e: "sin_datos", diag_codigo_mirova: { motivo_vacio: "escena_invalida" } }, b),
+           Object.assign({ e: "nada", diag_codigo_mirova: { motivo_vacio: null } }, b), Object.assign({ e: "nada" }, b)];
+const uno = async v => { exportCSV(v, R); return Buffer.from(await blob.arrayBuffer()).toString("utf8"); };
+const prel = { name: "Osorno", display: "Osorno", fuente: "sombra_34" }, once = { name: "Lascar", display: "Láscar" };
+console.log(JSON.stringify({ prel: await uno(prel), once: await uno(once), todo: R.map(r => filaDeTodo(prel, r)), c: COLUMNAS_TODO }));""")
+    for cual, marca in (("prel", "si"), ("once", "no")):
+        filas = list(csv.reader(io.StringIO(o[cual].lstrip("\ufeff"), newline="")))
+        assert filas[0][-3:] == ["pasada_diurna", "motivo_vacio", "preliminar"]
+        assert [f[-2:] for f in filas[1:]] == [["escena_invalida", marca], ["", marca], ["", marca]]
+        assert all(len(f) == len(filas[0]) for f in filas)
+    i = o["c"].index("motivo_vacio")
+    assert [f[i] or "" for f in o["todo"]] == ["escena_invalida", "", ""] and {f[o["c"].index("serie")] for f in o["todo"]} == {"preliminar"}
+
+
 def test_cancelar_dentro_de_un_volcan_no_guarda():
     """montar() real con una página mínima: se aprieta Cancelar mientras se arman las filas del único volcán, o mientras se
     lee; no se crea ni se baja ningún archivo. Control: sin cancelar, sí."""

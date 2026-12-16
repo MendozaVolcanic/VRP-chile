@@ -409,6 +409,17 @@ against clean refs in `AUDIT_S9_baseline.md`.
 
 ## L12.1 — LANCE NRT vs Standard: gap de datos operacional y mezcla de productos
 
+> ⚠️ **S228 (2026-12-15, ronda 8 de Codex, R8FU-118; marca A113):** lo que esta lección dice del impacto («<1%»,
+> «despreciable», «no invalida nada») es FALSO para la pregunta que importa, si hay alerta o no. La detección es un
+> umbral: si el píxel está cerca del corte, una diferencia chica entre el dato rápido (NRT) y el definitivo (Standard)
+> lo pasa de un lado al otro, y la potencia no cambia 1 %, cambia de 0 a su valor entero. Caso publicado: Chillán,
+> MODIS Aqua, 2026-11-28 21:10 UTC: 16,45 MW con el Standard, sin alerta con el NRT, y MIROVA dijo RUTINA. En
+> noviembre de 2026 el Standard hizo nacer 2 alertas en 1.391 reemplazos (acta de la ronda 8; la otra, Láscar con
+> 0,246 MW). También puede cambiar la magnitud (R15FAC-107: Chillán 30,14 contra 32,77 MW sólo por la geolocalización).
+> Qué hacer: comparar con MIROVA el mismo producto que ella usó, el NRT, y no suponer que cambiar de producto es
+> neutro. Desde #1177 y #1185 `pipeline/store.py` no deja que un Standard borre ni dé vuelta una alerta NRT medida: el
+> punto 3 de abajo (auto-upgrade) vale con esa excepción. El texto de abajo se conserva como estaba.
+
 **Contexto**: en S12, al investigar por qué MIROVA mostraba data hasta Apr 14
 para Isluga mientras nuestra DB cortaba en Apr 9, descubrí un bug de
 configuración silencioso en `fetch.py`.

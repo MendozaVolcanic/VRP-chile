@@ -164,3 +164,15 @@ def test_la_pagina_cablea_la_historia():
     js = MODULO.read_text(encoding="utf-8")
     assert 'HISTORIA_34_BASE = "https://raw.githubusercontent.com/MendozaVolcanic/VRP-chile/main/data/historia_34/"' in js
     assert "notarRecords" not in js.split("(function (raiz)")[1], "el módulo no toca las marcas globales de cambio de detector"
+
+
+@necesita_node
+def test_unir_no_confunde_sensores_de_la_misma_hora():
+    """R7FT-105 (auditoría Codex, ronda 7): el choque de test_unir_y_necesita traía el mismo sensor en los dos lados, así
+    que la clave podía perder el sensor, o juntar VIIRS 375 con 750, y la prueba seguía en verde. Una pasada VIIRS da dos
+    records con la misma hora (375 y 750 m): que la sombra traiga uno no borra el otro de la historia."""
+    o = _node("const H = require(" + json.dumps(str(MODULO)) + ");\n" + """
+const r = (sensor, f, dt) => ({ datetime_utc: dt || "2026-11-03 01:55", sensor, f });
+const u = H.unir([r("VIIRS_NOAA20", "h"), r("VIIRS_NOAA20_750", "h"), r("VIIRS_NOAA20", "h", "2026-11-02 06:18")], [r("VIIRS_NOAA20", "s")]);
+console.log(JSON.stringify(u.map(x => x.datetime_utc + "|" + x.sensor + "|" + x.f).sort()));""")
+    assert o == ["2026-11-02 06:18|VIIRS_NOAA20|h", "2026-11-03 01:55|VIIRS_NOAA20_750|h", "2026-11-03 01:55|VIIRS_NOAA20|s"]
