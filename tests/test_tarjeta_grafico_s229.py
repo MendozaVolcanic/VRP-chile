@@ -222,3 +222,9 @@ def test_encabezado_en_dos_lineas():
     assert 'metrics.appendChild(el("div", { className: "mc-actual"' in r and "header.insertBefore(monRow, header.lastChild)" in r
     assert 'metrics.appendChild(el("div", { className: "mc-preliminar", textContent: ROTULO_PRELIMINAR' in r
     assert "periodos.concat(leyenda, der)" in g
+
+
+def test_el_aviso_de_preliminar_se_ve_en_modo_foco():
+    css = (FRONT / "tarjetas_mosaico.css").read_text(encoding="utf-8")
+    ocultos = re.findall(r"body\.foco[^{]*\{ display: none; \}", css)
+    assert ocultos and not any(".mc-preliminar" in o for o in ocultos), ocultos
