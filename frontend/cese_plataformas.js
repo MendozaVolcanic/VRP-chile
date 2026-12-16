@@ -106,7 +106,7 @@
   }
 
   // Dibuja la línea de un cese; true si cayó dentro del rango visible de un eje de tiempo.
-  function dibujarLinea(chart, utc, plataforma) {
+  function dibujarLinea(chart, utc, plataforma, renglon) {
     const t = ms(utc);
     const x = chart && chart.scales ? chart.scales.x : null;
     if (t == null || !x || x.type !== "time") return false;
@@ -126,7 +126,12 @@
     if (ctx.setLineDash) ctx.setLineDash([]);
     ctx.fillStyle = COLOR;
     ctx.font = "10px sans-serif";
-    ctx.fillText("sin " + plataforma, px + 3, area.top + 22);
+    // S229: si el rótulo no cabe a la derecha va a la izquierda de su línea, y cada cese en su renglón. En un gráfico angosto
+    // con un año o más, los dos ceses de noviembre y diciembre de 2026 quedan pegados al borde y se escribían encima.
+    const txt = "sin " + plataforma, ancho = ctx.measureText ? ctx.measureText(txt).width : 0;
+    const cabe = px + 3 + ancho <= area.right || !(area.right > area.left);
+    ctx.textAlign = cabe ? "left" : "right";
+    ctx.fillText(txt, cabe ? px + 3 : px - 3, area.top + 22 + (cabe ? 0 : 11 * (renglon || 0)));
     ctx.restore();
     return true;
   }
@@ -139,7 +144,7 @@
       id: "cesePlataformas",
       afterDatasetsDraw(chart) {
         let alguna = false;
-        for (const c of lista) alguna = dibujarLinea(chart, c.utc, c.plataforma) || alguna;
+        lista.forEach((c, i) => { alguna = dibujarLinea(chart, c.utc, c.plataforma, i) || alguna; });
         return alguna;
       },
     };

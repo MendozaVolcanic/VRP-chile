@@ -14,7 +14,7 @@ leyendo el código cuando es texto de la página:
 - ultimasDeteccionesBarra: ordena de mayor a menor, deja fuera a los sin detección o con 0 MW, marca los preliminares.
 - buildAlertSummary: el rótulo nuevo, la frase sin detecciones, la detección de la tarjeta (latestDetection) y nada de
   «Sin anomalía», «Sin datos» ni «paridad no medida».
-- escalaMiniGrafico: mismo cuerpo en index y mosaico y topes redondos que dejan aire sobre el máximo.
+- escalaMiniGrafico (index; desde S229 los ejes del mosaico son de tarjeta_grafico.js): topes redondos con aire.
 - tarjetas: lo que salió no vuelve, y el eje con fechas y tope está.
 - las tres copias de monitoringFreshness dicen «última pasada hace», sin «monitoreado ·».
 - «Revisión por fecha» en el enlace de index, el del mosaico y el título de diario.html; el archivo sigue siendo diario.html.
@@ -100,16 +100,10 @@ def test_barra_dice_lo_que_resume_y_no_cuenta_volcanes_sin_nada():
 
 
 @requiere_node
-@pytest.mark.parametrize("src", [IDX, MOS], ids=["index", "mosaico"])
-def test_tope_del_eje_redondo_con_aire(tmp_path, src):
+def test_tope_del_eje_redondo_con_aire(tmp_path, src=IDX):   # S229: el mosaico usa TarjetaGrafico.ejeY
     cuerpo = ("process.stdout.write(JSON.stringify([0, -1, 0.16, 0.95, 0.97, 1, 4.9, 19.2, 47, 116.74].map(escalaMiniGrafico)));")
     out = _node(tmp_path, src, ["escalaMiniGrafico"], cuerpo)
     assert out == [1, 1, 0.2, 1, 2, 2, 10, 50, 50, 200]
-
-
-def test_tope_del_eje_mismo_cuerpo_en_index_y_mosaico():
-    assert _fuente(IDX, "escalaMiniGrafico") == _fuente(MOS, "escalaMiniGrafico")
-    assert _fuente(IDX, "diaCortoCL") == _fuente(MOS, "diaCortoCL")
 
 
 @requiere_node
@@ -133,9 +127,10 @@ def test_tarjeta_del_mosaico_simple_y_con_eje():
     tarjeta = _fuente(MOS, "renderMosaico")
     for fuera in ("mc-diurna", "NubesTablero", "mc-mon-dia", "textoMaxDiaMosaico(", "Últ. detección", "mc-footer"):
         assert fuera not in tarjeta, fuera
-    assert "mc-actual" in tarjeta and "ejeSparkline(" in tarjeta and "mc-eje-tope" in tarjeta
+    # S229: los ejes completos reemplazan al tope y las dos fechas de S225 (tests/test_tarjeta_grafico_s229.py).
+    assert "mc-actual" in tarjeta and "armarGrafico(v, false" in tarjeta and "mc-avisos" in tarjeta
     graf = _fuente(MOS, "renderSparkline")
-    assert "max: maxMW" in graf and "iconoSol" not in graf, "el gráfico de la tarjeta lleva soles o un tope distinto"
+    assert "max: ejeY.max" in graf and "iconoSol" not in graf, "el gráfico de la tarjeta lleva soles o un tope distinto"
 
 
 @pytest.mark.parametrize("src", [IDX, MOS, DIA], ids=["index", "mosaico", "diario"])

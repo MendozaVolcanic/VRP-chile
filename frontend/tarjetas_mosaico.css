@@ -1,0 +1,79 @@
+/* S229: barra de control, gráfico con ejes, modo foco y vista ampliada de las tarjetas del mosaico. Sólo presentación. */
+#barra-tarjetas {
+  position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap;
+  padding: 7px 24px; background: #0d1b2a; border-bottom: 1px solid var(--border); font-size: 0.78rem; color: var(--muted);
+}
+#barra-tarjetas .grupo { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.btn-tarjeta {
+  font: inherit; cursor: pointer; background: var(--card); color: #b8c7d8; border: 1px solid #27466b; border-radius: 4px; padding: 3px 9px;
+}
+.btn-tarjeta:hover { color: #fff; border-color: #5b87b5; }
+.btn-tarjeta.activo { background: #1f6feb; border-color: #1f6feb; color: #fff; }
+.btn-tarjeta:focus-visible, .mc-ley button:focus-visible, .mc-name a:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+#clave-tarjetas { display: inline-flex; gap: 6px 12px; flex-wrap: wrap; font-size: 0.72rem; }
+#clave-tarjetas span { display: inline-flex; align-items: center; gap: 4px; }
+#clave-tarjetas i { width: 12px; height: 12px; border-radius: 2px; display: inline-block; }
+#clave-tarjetas i.redondo { border-radius: 50%; }
+#formas-foco { display: none; gap: 10px; color: var(--text); }
+#formas-foco span { display: inline-flex; align-items: center; gap: 4px; }
+#foco-estado { display: none; align-items: center; gap: 10px; margin-left: auto; flex-wrap: wrap; }
+
+.mosaico { grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr)); }
+.mini-card { min-width: 0; }
+.mc-name a { color: inherit; text-decoration: none; }
+.mc-name a:hover { text-decoration: underline; }
+.mc-ctl { display: flex; gap: 3px; align-items: center; font-size: 0.68rem; margin-top: 6px; cursor: default; }
+.mc-ctl .btn-tarjeta { padding: 1px 7px; }
+.mc-ctl .der { margin-left: auto; display: flex; gap: 3px; }
+.mc-ley { display: flex; gap: 12px; font-size: 0.68rem; margin: 5px 0 0 46px; min-height: 14px; cursor: default; }
+.mc-ley button { font: inherit; background: none; border: none; padding: 0; color: var(--text); display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+.mc-ley button.apagado { opacity: 0.45; text-decoration: line-through; }
+.mc-chart-wrap { flex: 1 1 auto; height: 215px; min-height: 0; margin-top: 2px; border-top: none; cursor: default; }
+.mc-nota-serie { font-size: 0.66rem; color: #ffd97a; }
+.mc-nota-serie:empty { display: none; }
+
+#tarjeta-ampliada { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,0.85); padding: 2vh 2vw; display: flex; }
+#tarjeta-ampliada[hidden] { display: none; }
+#tarjeta-ampliada .caja {
+  flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--surface); border: 1px solid #58a6ff;
+  border-radius: 8px; padding: 12px 16px;
+}
+#tarjeta-ampliada h2 { font-size: 1.05rem; }
+#tarjeta-ampliada .mc-chart-wrap { height: auto; }
+
+/* Modo foco: los 11 en una pantalla, para la sala. Los avisos de la tarjeta no se quitan: quedan en una línea. */
+body.foco { height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+body.foco header, body.foco footer, body.foco .intro, body.foco #clave-tarjetas, body.foco .seccion-titulo, body.foco .seccion-nota { display: none; }
+body.foco #barra-tarjetas { padding: 3px 8px; font-size: 0.72rem; }
+body.foco #formas-foco, body.foco #foco-estado { display: inline-flex; }
+body.foco main { flex: 1; min-height: 0; max-width: none; width: 100%; padding: 4px; }
+body.foco .mosaico { height: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 4px; }
+body.foco.foco-scroll { height: auto; min-height: 100vh; overflow: visible; }
+body.foco.foco-scroll .mosaico { height: auto; grid-auto-rows: 270px; }
+body.foco.foco-scroll .seccion-preliminares { margin-top: 0; }
+body.foco.foco-scroll #mosaico { display: none; }
+body.foco .mini-card {
+  min-height: 0; padding: 4px 6px 2px; display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto auto auto minmax(0, 1fr); grid-template-areas: "cab val" "nue nue" "avi avi" "ctl ctl" "gra gra";
+}
+body.foco .mini-card:hover { transform: none; }
+body.foco .mini-card > * { display: none; }
+body.foco .mini-card > .mc-header { display: block; grid-area: cab; margin: 0; }
+body.foco .mini-card .mc-zone, body.foco .mini-card .mc-region { display: none; }
+body.foco .mini-card .mc-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.88rem; }
+body.foco .mini-card > .mc-metrics { display: flex; grid-area: val; margin: 0; gap: 5px; white-space: nowrap; }
+body.foco .mini-card .mc-vrp { font-size: 1rem; }
+body.foco .mini-card > .mc-dato-nuevo { display: flex; grid-area: nue; margin: 0; }
+body.foco .mini-card > .mc-avisos { display: block; grid-area: avi; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; }
+body.foco .mini-card > .mc-avisos > * { display: inline; margin: 0 8px 0 0 !important; }
+body.foco .mini-card > .mc-avisos > *:empty { display: none; }
+body.foco .mini-card > .mc-ctl { display: flex; grid-area: ctl; margin: 1px 0 0; }
+body.foco .mini-card > .mc-chart-wrap, body.foco .mini-card > .mc-no-data { display: block; grid-area: gra; height: auto; margin: 0; }
+
+@media (max-width: 1100px) { body.foco .mosaico { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 900px) {
+  #barra-tarjetas { position: static; padding: 7px 12px; }
+  body.foco { height: auto; overflow: visible; }
+  body.foco .mosaico { height: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 250px; }
+}
+@media (max-width: 600px) { body.foco .mosaico { grid-template-columns: minmax(0, 1fr); } }

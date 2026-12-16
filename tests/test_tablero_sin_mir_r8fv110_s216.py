@@ -156,9 +156,9 @@ process.stdout.write(JSON.stringify([a && a.texto, a && a.title.length > 0,
 
 def test_mosaico_la_tarjeta_usa_la_funcion():
     src = (FRONT / "mosaico.html").read_text(encoding="utf-8")
-    # La llamada en la tarjeta (no la definición) y que el resultado se pinte.
+    # La llamada en la tarjeta (no la definición) y que el resultado se pinte (S229: en el bloque de avisos de la tarjeta).
     assert "const anm = avisoCraterMosaico(records, latestRec, latestTs);" in src
-    assert 'if (anm) card.appendChild(el("div", { className: "mc-crater-no-medido", title: anm.title, textContent: anm.texto }));' in src
+    assert 'if (anm) avisos.appendChild(el("div", { className: "mc-crater-no-medido", title: anm.title, textContent: anm.texto }));' in src
 
 
 # ── (4) diario: el conteo ──────────────────────────────────────────────────────────────────────────────────────────

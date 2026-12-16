@@ -269,6 +269,8 @@ EXPLICITAS = [
      "se usa para decidir si la pasada es de día (MODIS), no se muestra"),
     ("mosaico.html", 'const s = String((r && r.sensor) || "").toUpperCase();',
      "se usa para decidir si la pasada es de día (MODIS), no se muestra"),
+    ("tarjeta_grafico.js", "function familiaDe(pasada) { return familia(pasada && pasada.rec && pasada.rec.sensor); }",
+     "S229: agrupa la pasada en MODIS, VIIRS 375 o VIIRS 750 para su forma y su leyenda; la clave no se muestra"),
     ("diurno.js", "const sCorto = nombre(o.sensorCorto, r.sensor), sLargo = nombre(o.sensorLargo, r.sensor);",
      "S222: lineaMaximoDiurno pasa la clave a los formatos de la vista (etiquetaSensorMosaico o ETIQUETA_SENSOR y nombreSensor), que la traducen"),
     ("aviso_nuevo.js", 'return String((r && r.sensor) || "") + "|" + String((r && r.datetime_utc) || "");',
