@@ -45,13 +45,13 @@ L_ORIGINAL = "const L = new Proxy(function () {}, { get: (t, k) => (k === 'then'
 L_CON_POPUPS = ("estado.popups = [];\n  const L = new Proxy(function () {}, { get: (t, k) => (k === 'then' ? undefined : "
                 "k === 'bindPopup' ? (h => { estado.popups.push(String(h)); return L; }) : L), apply: () => L, construct: () => L });")
 ANTES_DE_LEER = "  leer();\n  if (caso.detalle) {"
-CON_POPUPS = "  leer();\n  out.popups = estado.popups;\n  if (caso.detalle) {"
+CON_POPUPS = "  leer();\n  if (caso.focos) P.ev('showHotspots = true; updateHotspotLayer()');\n  out.popups = estado.popups;\n  if (caso.detalle) {"
 # El caso puede cambiarle campos al record de Llaima (`llaima`): una detección con potencia o una escena sin datos.
 REC_ORIGINAL = "records: [record('VIIRS_NOAA20', /sombra_34\\//.test(u) ? estado.edadSombraH : null)] });"
 REC_LLAIMA = ("records: [Object.assign(record('VIIRS_NOAA20', /sombra_34\\//.test(u) ? estado.edadSombraH : null), "
-              "(/mirova_equivalent\\/Llaima/.test(u) && estado.llaima) || {})] });")
+              "(/mirova_equivalent\\/Llaima/.test(u) && estado.llaima) || (/sombra_34\\/Antuco/.test(u) && estado.antuco) || {})] });")
 ESTADO_ORIGINAL = "search: caso.search };"
-ESTADO_LLAIMA = "search: caso.search, llaima: caso.llaima };"
+ESTADO_LLAIMA = "search: caso.search, llaima: caso.llaima, antuco: caso.antuco };"
 
 
 def _correr(casos):
@@ -86,6 +86,7 @@ def _encabezado(detalle):
 DETECCION = {"vrp_mw": 0.5, "n_anomalous_pixels": 2, "distance_class": "summit", "t_max_k": 330.0,
              "primary_cluster": {"vrp_mw": 0.5, "centroid_dist_km": 1.0, "n_pixels": 2,
                                  "centroid_lat": -38.69, "centroid_lon": -71.73}}
+FOCO = {"hotspot_lat": -38.69, "hotspot_lon": -71.73}   # con posición, la detección también tiene globo en el mapa general
 # Llaima con su única pasada reciente como escena sin datos (S183): no es pasada medida.
 ESCENA_SIN_DATOS = {"diag_codigo_mirova": {"motivo_vacio": "escena_invalida"}}
 
@@ -96,6 +97,7 @@ def pagina():
         "llaima": arnes._index(detalle="Llaima"),
         "antuco_detenida": arnes._index(detalle="Antuco", edadSombraH=6 * 24),
         "llaima_deteccion": arnes._index(detalle="Llaima", llaima=DETECCION),
+        "ambos_detectan": arnes._index(detalle="Antuco", llaima=dict(DETECCION, **FOCO), antuco=dict(DETECCION, **FOCO), focos=True),   # R5FB-106
         "llaima_escena_sin_datos": arnes._index(detalle="Llaima", llaima=ESCENA_SIN_DATOS),
     })
 
@@ -158,3 +160,18 @@ def test_escena_sin_datos_no_cuenta_como_pasada(pagina):
     assert "Sin datos" in p and "Sin anomalía" not in p, p
     enc = _encabezado(c["detalle"])
     assert "Sin datos · máx" in enc, enc
+
+
+def test_los_globos_del_mapa_general_dicen_preliminar(pagina):
+    """R5FB-106 (auditoría Codex, ronda 5). POR QUÉ: un preliminar usa el mismo símbolo y los mismos colores que los 11,
+    así que sin el rótulo su potencia se lee con la misma confianza. Van los dos globos del mapa general: el del volcán y
+    el de cada detección. Control: los de Llaima, uno de los 11, no lo dicen."""
+    c = pagina["ambos_detectan"]
+    for display, espera in (("Antuco", True), ("Llaima", False)):
+        globos = [x for x in c["popups"] if x.startswith("<b>" + display + "</b>")]
+        volcan = [x for x in globos if "<small>" in x and "VRP (tablero)" not in x]
+        deteccion = [x for x in globos if "VRP (tablero)" in x]
+        assert volcan and deteccion, (display, globos)
+        for x in volcan + deteccion:
+            assert ("Preliminar · paridad no medida" in x) is espera, x
+            assert "0.50" in x, x   # la potencia no cambia

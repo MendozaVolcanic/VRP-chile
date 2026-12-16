@@ -2170,7 +2170,7 @@ const TXT_PRELIMINAR = "Volcán fuera del NRT horario: lo procesa una vez al dí
   "«código MIROVA» que los 11. MIROVA no publica este volcán, así que su paridad no está medida, y su calor todavía " +
   "no tiene revisión experta (puede ser fumarola, lago tibio o campo geotermal). Cumbre: 5 km desde las coordenadas " +
   "del volcán. Por eso su casilla en la barra «Últimas detecciones» lleva el borde punteado.";
-function esPreliminar(v) { return !!v && v.fuente === "sombra_34"; } function pintarConteoPreliminares(raiz, n) { for (const e of raiz.querySelectorAll(".n-preliminares")) e.textContent = String(n); }   // S215: cada span .n-preliminares (nota de orden, «Qué no ve», «Acerca de») muestra la cuenta de VOLCANOES
+function esPreliminar(v) { return !!v && v.fuente === "sombra_34"; } function globoPreliminar(v) { return esPreliminar(v) ? "<br><em>" + ROTULO_PRELIMINAR + "</em>" : ""; }   /* R5FB-106 (S228): bajo el nombre en los globos del mapa general, donde un preliminar lleva el mismo símbolo que los 11 */ function pintarConteoPreliminares(raiz, n) { for (const e of raiz.querySelectorAll(".n-preliminares")) e.textContent = String(n); }   // S215: cada span .n-preliminares (nota de orden, «Qué no ve», «Acerca de») muestra la cuenta de VOLCANOES
 // S225 (aprobado por Nicolás el 2026-12-14). La barra de arriba resume las últimas detecciones; ya no cuenta volcanes por
 // nivel. POR QUÉ. Las casillas «Sin anomalía» y «Sin datos» se leían como «volcán tranquilo», y lo único que decían era
 // que la última detección NOCTURNA de 48 h no existía: un volcán nublado o uno con calor sólo de día caían ahí. Una
@@ -5567,7 +5567,7 @@ function updateHotspotLayer() {
     const d = allData[v.name];
     if (!d) return;
     const recs = Periodo.filtrar(d.records, currentPeriodo);   // S153: noche o rango
-    const innerKmV = v.inner_radius_km ?? 10;
+    const innerKmV = v.inner_radius_km ?? 10, avisoPreliminar = globoPreliminar(v);
     // S153: la misma magnitud y el mismo criterio que el gráfico del detalle (respeta «Solo cráter» y no muestra
     // artefactos térmicos). Antes la capa usaba `r.vrp_mw`, la suma de toda la escena (A10), e ignoraba «Solo cráter».
     const vrpTablero = (r) => isThermalArtifact(r, innerKmV) ? 0 : mirovaEqVrpDisplay(r, innerKmV, includeFarDistance);
@@ -5633,7 +5633,7 @@ function updateHotspotLayer() {
         fillColor: color, fillOpacity: isFiltered ? recency * 0.5 : recency,
         dashArray: isFiltered ? "3,3" : null,
       }, r.sensor).addTo(overviewHotspotGroup).bindPopup(
-        `<b>${v.display}</b>${isFiltered ? ' <span style="color:#f44;font-size:.8em">(filtrado)</span>' : ''}<br>` +
+        `<b>${v.display}</b>${avisoPreliminar}${isFiltered ? ' <span style="color:#f44;font-size:.8em">(filtrado)</span>' : ''}<br>` +
         `${r.datetime_utc} UTC<br>` + (typeof ProvisorioNrt !== "undefined" ? ProvisorioNrt.htmlPopup(r) : "") + (r._diurna === true ? '<span style="color:#ffc400">☀ Pasada de día: puede incluir reflejo solar.</span><br>' : '') +   // S193
         `<span style="color:${color}">${nombreSensor(r.sensor)}</span><br>` +
         `VRP (tablero): <b>${vrpFinal.toFixed(3)} MW</b><br>` +
@@ -5718,7 +5718,7 @@ function buildOverviewMap() {
     // S214 (auditoría S213, A-303 y VA-01): el popup usa el rótulo de la tarjeta (rotuloNivel). POR QUÉ: decía «Sin
     // datos» a 47 de 53 volcanes con una pasada medida en 48 h. Sólo cambia el rótulo; color y tamaño siguen al nivel.
     marker.bindPopup(
-      "<b>" + v.display + "</b><br>" +
+      "<b>" + v.display + "</b>" + globoPreliminar(v) + "<br>" +
       rotuloNivel(lv, lastEventTime(d.records), lastEventTime(d.records, true)) + (vrp > 0 ? ", " + vrp.toFixed(2) + " MW" : "") + "<br>" +
       "<small>" + v.region + "</small>" + dcLine
     );
@@ -6237,7 +6237,7 @@ const COLUMNAS_CSV = (() => {
     "triggered_test1","n_test1_pixels","test1_k_observed",
     "primary_cluster_n_pixels","primary_cluster_vrp_mw","primary_cluster_dist_km","primary_cluster_dist_origen",
     "discarded_reason","granule",
-    "pasada_diurna"   // S193: al final, para no correr las columnas de siempre; «si» = Sol sobre el horizonte (diurno.js)
+    "pasada_diurna", "motivo_vacio"   // S193: al final, para no correr las columnas de siempre; «si» = Sol sobre el horizonte (diurno.js). R5FB-105 (S228): por qué la vía no midió la escena; sin él, su 0 MW se lee como noche tranquila
   ];
 })();
 function valoresCsv(r) {   // valores sin comillas: las pone Descargas.campoCsv al escribir, una sola vez
@@ -6260,13 +6260,13 @@ function valoresCsv(r) {   // valores sin comillas: las pone Descargas.campoCsv 
       primary_cluster_vrp_mw: pc.vrp_mw,
       primary_cluster_dist_km: pc.centroid_dist_km,
       primary_cluster_dist_origen: origenClaseDePasada(r),   // S216 (R4): «centro» (de MIROVA) o «crater»
-      pasada_diurna: r._diurna === true ? "si" : "no",
+      pasada_diurna: r._diurna === true ? "si" : "no", motivo_vacio: r.diag_codigo_mirova ? r.diag_codigo_mirova.motivo_vacio : null,
     };
     return COLUMNAS_CSV.map(h => flat[h]);
 }
 function exportCSV(volcano, records) {
-  const rows = [COLUMNAS_CSV.join(",")];
-  for (const r of records) rows.push(valoresCsv(r).map(Descargas.campoCsv).join(","));
+  const rows = [COLUMNAS_CSV.concat("preliminar").join(",")], preliminar = esPreliminar(volcano) ? "si" : "no";   // R5FB-105 (S228): en el CSV de todos lo dice «serie»
+  for (const r of records) rows.push(valoresCsv(r).concat(preliminar).map(Descargas.campoCsv).join(","));
   const csv = rows.join("\n");
   const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);

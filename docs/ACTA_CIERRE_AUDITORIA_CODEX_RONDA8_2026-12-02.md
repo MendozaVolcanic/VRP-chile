@@ -83,7 +83,7 @@ y llevar sus pruebas a `tests/`. Tocar `store.py` es A45.
 | R8FU-109 = R8C-116 | la primera aparición del record antecede a la primera alerta | ABIERTA, semántica declarada | `pipeline/store.py` |
 | R8FU-111 = R8C-117 | dos mutaciones de identidad sobreviven las pruebas | [2026-12-06: CERRADA. #1177 mató sólo la clave sin sensor (M1); el reemplazo NRT sobre NRT (M4) siguió vivo en 20 archivos de prueba (auditoría S213, E-703, confirmado por su verificador) y lo mató #1202 (`tests/test_store_nrt_sobre_nrt_r8fu111_s214.py`)] ABIERTA, se cierra con las pruebas del arreglo | `tests/` |
 | R8FU-117 = R8C-119 | la aparición de 16,45 MW no cuenta como publicación falsa | ABIERTA, métrica por noche declarada | `scripts/banco_paridad.py:349` |
-| R8FU-118 = R8C-120 | la lección S12 minimiza el cambio de producto | ABIERTA, documental | `tasks/lessons.md:426-428` |
+| R8FU-118 = R8C-120 | la lección S12 minimiza el cambio de producto | [2026-12-15, S228: CERRADO en #1366: nota fechada en la lección L12.1] ABIERTA, documental | `tasks/lessons.md:426-428` |
 | R8FV-103 = R8C-101 | «diez» pérdidas diurnas | CORREGIDA EN LA LECTURA: son tres, juzgadas | #1163, #1168 |
 | R8FV-109, V201 = R8C-104, 109 | K1 diurno -0,5 contra -0,6 | DECLARADA | D36 (`docs/MIROVA_DIVERGENCES.md`), #1168 |
 | R8FV-V202 = R8C-110 | MIROVA publica calor que la vía anula por reflejo | DECLARADA, hoy sin alertas perdidas | D36 |

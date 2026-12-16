@@ -139,3 +139,16 @@ def test_la_pagina_cablea_el_bloque():
     # los avisos de una pasada concreta NO se ocultan en la tarjeta compacta
     for aviso in ("vc-falla-carga", "vc-pixel-cumbre", "vc-diurna", "vc-sobre-agua", "vc-calor-cumbre", "vc-crater-no-medido", "vc-no-medido"):
         assert ".vc-compacta ." + aviso not in css, aviso
+
+
+@necesita_node
+def test_la_tarjeta_compacta_con_anomalia_conserva_su_numero():
+    """R7FT-105 (auditoría Codex, ronda 7): compactar() no la ejecutaba ninguna prueba, y se podía quitar la clase que
+    deja ver la potencia de un preliminar con anomalía con todo en verde. Va con la regla de la hoja: el número de una
+    tarjeta compacta se esconde salvo que lleve esa clase."""
+    o = _node("global.window = global;\nnew Function('module', require('fs').readFileSync(" + json.dumps(str(MODULO)) + """, 'utf8'))(undefined);
+const clases = con => { const s = new Set(); GrillaPreliminares.compactar({ classList: { add: c => s.add(c) } }, con); return [...s]; };
+console.log(JSON.stringify([clases(true), clases(false)]));""")
+    assert o == [["vc-compacta", "vc-con-valor"], ["vc-compacta"]]
+    css = (FRONT / "vista_volcan.css").read_text(encoding="utf-8")
+    assert re.search(r"\.vc-compacta:not\(\.vc-con-valor\) \.vc-vrp\b[^{}]*\{\s*display:\s*none", css)
