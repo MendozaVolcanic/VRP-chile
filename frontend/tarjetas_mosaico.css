@@ -20,12 +20,24 @@
 
 .mosaico { grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr)); }
 .mini-card { min-width: 0; }
+/* Encabezado en dos líneas (antes cinco o seis): nombre, región y última pasada; valor, nivel, sensor y hora. Lo que no
+   cabe pasa a la línea siguiente, nunca se corta. */
+.mini-card { padding: 9px 12px 8px; min-height: 0; }
+.mc-header { align-items: baseline; gap: 4px 10px; margin-bottom: 3px; }
+.mc-header > div:first-child { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; flex: 1 1 auto; min-width: 0; }
+.mc-header .mc-region, .mc-metrics .mc-preliminar { margin-top: 0; }
+.mc-header .mc-monitor { margin-top: 0; white-space: nowrap; }
+.mc-header .mon-lagging, .mc-header .mon-stale { white-space: normal; text-align: right; }
+.mc-metrics { flex-wrap: wrap; gap: 2px 10px; margin: 0; }
+.mc-metrics > div:has(> .lvl-nd) { display: none; }   /* sin detección el número era un punto suelto: lo dice la etiqueta */
+.mc-metrics .mc-actual { margin-top: 0; font-size: 0.72rem; }
+.mc-metrics > .mc-provisorio { margin-top: 0; }
 .mc-name a { color: inherit; text-decoration: none; }
 .mc-name a:hover { text-decoration: underline; }
-.mc-ctl { display: flex; gap: 3px; align-items: center; font-size: 0.68rem; margin-top: 6px; cursor: default; }
+.mc-ctl { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; font-size: 0.68rem; margin-top: 5px; cursor: default; }
 .mc-ctl .btn-tarjeta { padding: 1px 7px; }
 .mc-ctl .der { margin-left: auto; display: flex; gap: 3px; }
-.mc-ley { display: flex; gap: 12px; font-size: 0.68rem; margin: 5px 0 0 46px; min-height: 14px; cursor: default; }
+.mc-ley { display: flex; gap: 10px; margin-left: 10px; }
 .mc-ley button { font: inherit; background: none; border: none; padding: 0; color: var(--text); display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
 .mc-ley button.apagado { opacity: 0.45; text-decoration: line-through; }
 .mc-chart-wrap { flex: 1 1 auto; height: 215px; min-height: 0; margin-top: 2px; border-top: none; cursor: default; }
@@ -59,7 +71,11 @@ body.foco .mini-card {
 body.foco .mini-card:hover { transform: none; }
 body.foco .mini-card > * { display: none; }
 body.foco .mini-card > .mc-header { display: block; grid-area: cab; margin: 0; }
-body.foco .mini-card .mc-zone, body.foco .mini-card .mc-region { display: none; }
+body.foco .mini-card :is(.mc-zone, .mc-region, .mc-monitor, .mc-actual, .mc-provisorio, .mc-ley) { display: none; }
+/* «Preliminar · paridad no medida» se ve también en foco: cambia cómo leer el valor. */
+body.foco .mini-card.preliminar { position: relative; }
+body.foco .mini-card.preliminar > .mc-metrics { padding-bottom: 13px; }
+body.foco .mini-card .mc-preliminar { position: absolute; left: 8px; top: 23px; margin: 0; white-space: nowrap; }
 body.foco .mini-card .mc-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.88rem; }
 body.foco .mini-card > .mc-metrics { display: flex; grid-area: val; margin: 0; gap: 5px; white-space: nowrap; }
 body.foco .mini-card .mc-vrp { font-size: 1rem; }
@@ -76,4 +92,10 @@ body.foco .mini-card > .mc-chart-wrap, body.foco .mini-card > .mc-no-data { disp
   body.foco { height: auto; overflow: visible; }
   body.foco .mosaico { height: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 250px; }
 }
+/* Pantallas táctiles: botones de las tarjetas de al menos 36 px */
+@media (max-width: 1100px) and (pointer: coarse) {
+  .mc-ctl .btn-tarjeta, #barra-tarjetas .btn-tarjeta { min-height: 36px; min-width: 40px; }
+  .mc-ley button { min-height: 36px; }
+}
+@media (max-width: 600px) { .mc-header { flex-wrap: wrap; } .mc-header .mc-monitor { margin-left: auto; } }
 @media (max-width: 600px) { body.foco .mosaico { grid-template-columns: minmax(0, 1fr); } }

@@ -199,7 +199,7 @@ const h = card.hijos[0];
 process.stdout.write(JSON.stringify([card.hijos.length, h && h.className, h && h.textContent, h && h.title.indexOf(P.TITULO) >= 0,
   h && h.title.indexOf('2026-11-23 07:40 UTC') >= 0, card2.hijos.length, card3.hijos.length]));""",
               [CHILLAN_NRT, CHILLAN_STD], previo=_pagina("mosaico.html", "ponerProvisorioTarjeta"))
-    assert o == [1, "mc-provisorio", "Valor provisorio (NRT)", True, True, 0, 0]
+    assert o == [1, "mc-provisorio", "provisorio (NRT)", True, True, 0, 0]
 
 
 def test_diario_pone_el_conteo_en_las_estadisticas():
@@ -253,7 +253,7 @@ def test_cada_lugar_que_muestra_el_valor_de_una_pasada_usa_la_marca():
     assert "maxDiarioProv" not in idx
     assert "(p.prov && typeof ProvisorioNrt" in idx                                          # recuadro de la última pasada
     mos = (FRONT / "mosaico.html").read_text(encoding="utf-8")
-    assert "ponerProvisorioTarjeta(card, latestRec, latestTs)" in mos
+    assert "ponerProvisorioTarjeta(metrics, latestRec, latestTs)" in mos
     assert "dia48" not in mos                                                     # S225: la línea ☀ salió de la tarjeta del mosaico
     dia = (FRONT / "diario.html").read_text(encoding="utf-8")
     assert "ProvisorioNrt.contar(detRecs)" in dia and "ponerProvisoriasDiario(s1, stats.provisorias)" in dia

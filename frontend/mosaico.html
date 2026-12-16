@@ -234,7 +234,7 @@ footer a:hover { text-decoration: underline; }
 
 <div class="intro">
   Un volcán por tarjeta. El número es la última detección nocturna de las últimas 48 h, con su sensor
-  y su hora de Chile debajo; el gráfico muestra cada pasada nocturna con calor en <span id="periodo-rotulo">los últimos 30 días</span>.
+  y su hora de Chile al lado; el gráfico muestra cada pasada nocturna con calor en <span id="periodo-rotulo">los últimos 30 días</span>.
   El color del punto es la distancia (rojo a menos de 5 km del volcán, gris más lejos) y la forma, el sensor. Un clic en el
   nombre o en el valor abre el volcán; un clic en la leyenda apaga o enciende un sensor en esa tarjeta.
   <!-- S225: texto llano en lugar del de S78 («al estilo Mirova-v1», cluster summit-only, inner_radius_km), que no
@@ -1129,7 +1129,7 @@ function etiquetaDiaSparkline(v, observado, noMedido, sat, sinFondo, archivo) {
 // cambiar unos puntos (frontend/provisorio_nrt.js). Sólo avisa. Guard: tests/test_tablero_provisorio_nrt_s219.py.
 function ponerProvisorioTarjeta(card, rec, ts) {
   if (typeof ProvisorioNrt === "undefined") return null;
-  const s = ProvisorioNrt.poner(card, rec, "mc-provisorio", "Valor " + ProvisorioNrt.ROTULO);
+  const s = ProvisorioNrt.poner(card, rec, "mc-provisorio", ProvisorioNrt.ROTULO);
   if (s) s.title = "Detección " + String(ts).slice(0, 16) + " UTC. " + ProvisorioNrt.TITULO;
   return s;
 }
@@ -1287,7 +1287,7 @@ function armarGrafico(v, ampliada, alAmpliar) {
   const der = el("span", { className: "der" }, [csv, boton(ampliada ? "✕" : "⛶", ampliada ? "Cerrar (también con Esc)" : "Ampliar el gráfico", alAmpliar)]);
   const leyenda = el("div", { className: "mc-ley" });
   const canvas = el("canvas"), wrap = el("div", { className: "mc-chart-wrap" }, [canvas]), nota = el("div", { className: "mc-nota-serie" });
-  g.partes = [el("div", { className: "mc-ctl" }, periodos.concat(der)), leyenda, wrap, nota];
+  g.partes = [el("div", { className: "mc-ctl" }, periodos.concat(leyenda, der)), wrap, nota];
   // El clic se corta aquí y no con closest() en la tarjeta: la leyenda se rehace en su propio clic, el botón tocado ya no
   // está en la tarjeta cuando el evento sube, y la página saltaba al volcán.
   for (const p of g.partes) p.addEventListener("click", ev => ev.stopPropagation());
@@ -1438,7 +1438,7 @@ function renderMosaico() {
       el("div", {}, [
         el("div", { className: "mc-name" }, [el("a", { href: urlVolcan, textContent: v.display, title: "Abrir la página del volcán" })]),
         el("div", { className: "mc-region", textContent: v.region }),
-      ].concat(esPreliminar(v) ? [el("div", { className: "mc-preliminar", textContent: ROTULO_PRELIMINAR, title: TXT_PRELIMINAR })] : [])),
+      ]),
       el("div", { className: "mc-zone", textContent: zoneOf(v.lat) }),
     ]);
     card.appendChild(header);
@@ -1463,15 +1463,17 @@ function renderMosaico() {
       ]),
       el("span", { className: "mc-level " + level.cls, textContent: rotuloNivel(level, lastEventTime(records), lastEventTime(records, true)) }),   // S192 (F5-101)
     ]);
+    if (esPreliminar(v)) metrics.appendChild(el("div", { className: "mc-preliminar", textContent: ROTULO_PRELIMINAR, title: TXT_PRELIMINAR }));
     card.appendChild(metrics);
     // S225 (aprobado por Nicolás el 2026-12-14): tarjeta simple. Bajo el valor, el sensor y la hora de Chile de la última
     // detección nocturna de 48 h (antes «· 48 h» junto al valor y la hora en el pie de la tarjeta). Salieron de la
     // tarjeta la línea ☀ de día, el máximo de día del período con su nota de saturación, los soles del gráfico, la pasada de
     // día del pie y las nubes: están en la página del volcán y en la revisión por fecha. POR QUÉ: la tarjeta es el estado
     // nocturno de un vistazo; los avisos que cambian cómo leer el valor (agua, cráter no medido, fondo) se quedan.
-    if (latestTs) card.appendChild(el("div", { className: "mc-actual", title: "Última detección nocturna: " + String(latestTs).slice(0, 16) + " UTC, hace " + fmtRelativeTime(latestTs) + ", " + nombreSensor(latestSensor) + "." },
+    // S229: en la misma línea del valor; el nombre, la región y la última pasada comparten la primera.
+    if (latestTs) metrics.appendChild(el("div", { className: "mc-actual", title: "Última detección nocturna: " + String(latestTs).slice(0, 16) + " UTC, hace " + fmtRelativeTime(latestTs) + ", " + nombreSensor(latestSensor) + "." },
                                       [el("b", { textContent: sensorTxt }), " · " + fmtLocalCL(latestTs)]));
-    ponerProvisorioTarjeta(card, latestRec, latestTs);   // S219: la detección de la tarjeta, sin su Standard
+    ponerProvisorioTarjeta(metrics, latestRec, latestTs);   // S219: la detección de la tarjeta, sin su Standard
     // S229: los avisos que cambian cómo leer el valor van juntos; en modo foco quedan en una sola línea, no se quitan.
     const avisos = el("div", { className: "mc-avisos" });
     card.appendChild(avisos);
@@ -1540,7 +1542,7 @@ function renderMosaico() {
     monRow.title = "Frescura del MONITOREO: última pasada satelital procesada (haya o no detección). «última pasada hace…» = reciente; «⚠ datos atrasados» = la última pasada tiene más de " +
       (esPreliminar(v) ? 40 : 30) + " h (host NRT LANCE intermitente); «⚠ sin pasadas» = más de 72 h. La cabecera junta los volcanes atrasados.";   // S222: sin colores
     monRow.title += " Se mide con las pasadas nocturnas: las pasadas de día no cuentan.";   // S225: la pasada de día salió del pie
-    card.appendChild(monRow);
+    header.insertBefore(monRow, header.lastChild);   // S229: en la primera línea, junto a la zona
 
     (esPreliminar(v) && grid34 ? grid34 : grid).appendChild(card);
   }

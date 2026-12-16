@@ -213,3 +213,18 @@ process.stdout.write(JSON.stringify(out));""")
 def test_el_vigilante_del_sitio_mira_las_series():
     v = (RAIZ / "scripts" / "vigilar_pages_servido.py").read_text(encoding="utf-8")
     assert re.search(r'^CARPETAS_JSON = \([^)]*"data/serie"', v, re.M)
+
+
+def test_encabezado_en_dos_lineas():
+    """Nombre, región y última pasada comparten la primera línea; valor, nivel, sensor y hora la segunda; la leyenda va en
+    la fila de los botones. Antes eran seis filas antes del gráfico."""
+    r, g = M._fuente(M.MOS, "renderMosaico"), M._fuente(M.MOS, "armarGrafico")
+    assert 'metrics.appendChild(el("div", { className: "mc-actual"' in r and "header.insertBefore(monRow, header.lastChild)" in r
+    assert 'metrics.appendChild(el("div", { className: "mc-preliminar", textContent: ROTULO_PRELIMINAR' in r
+    assert "periodos.concat(leyenda, der)" in g
+
+
+def test_el_aviso_de_preliminar_se_ve_en_modo_foco():
+    css = (FRONT / "tarjetas_mosaico.css").read_text(encoding="utf-8")
+    ocultos = re.findall(r"body\.foco[^{]*\{ display: none; \}", css)
+    assert ocultos and not any(".mc-preliminar" in o for o in ocultos), ocultos

@@ -105,7 +105,7 @@
       if (Y < a.top + 2 || Y + h > a.bottom - 2) continue;
       if (cajas.some(b => X < b[0] + b[2] + 3 && X + w + 3 > b[0] && Y < b[1] + b[3] + 3 && Y + h + 3 > b[1])) continue;
       const tapa = puntos.filter(k => k[0] > X - 4 && k[0] < X + w + 4 && k[1] > Y - 4 && k[1] < Y + h + 4).length;
-      const costo = tapa * 10 + Math.abs(dy) / 10 + Math.abs(dx) / 12;
+      const costo = tapa * 10 + Math.abs(dy) / 10 + Math.abs(dx) / 12 + (Y < a.top + 28 ? 6 : 0);   // arriba van «sin Terra» y las marcas del cráter
       if (!mejor || costo < mejor[0]) mejor = [costo, X, Y];
     }
     return mejor ? [mejor[1], mejor[2]] : null;
