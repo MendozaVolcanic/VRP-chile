@@ -166,7 +166,7 @@
 
   const api = { textoCelda, campoCsv, filasACsv, nombreArchivo };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
-  raiz.Descargas = Object.assign(api, { armarTodo });
+  raiz.Descargas = Object.assign(api, { armarTodo, bajar });
   // Las tablas se redibujan al cambiar de volcán, sensor o período: se vuelve a armar cuando el DOM cambia.
   let pendiente = false;
   // setTimeout y no requestAnimationFrame: éste se pausa en una pestaña en segundo plano y la tabla quedaba sin botón.

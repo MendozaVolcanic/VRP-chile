@@ -105,6 +105,10 @@ jobs:
           # inicial; la historia completa se baja bajo demanda (>90 días). NO toca
           # los JSON completos del repo ni el pipeline — solo el artefacto publicado.
           python scripts/build_recent_json.py --data-dir _site/data/mirova_equivalent
+          # S229: toda la historia de cada volcán con sólo lo que dibuja la tarjeta del mosaico (27 MB los 53, 1,8 MB
+          # comprimidos), para 6 meses y «Todo». Lee data/ del repo, no _site (la sombra y la historia ya salieron de
+          # ahí). Si falla, el sitio se publica igual: la tarjeta dice que no pudo leer la historia y muestra lo reciente.
+          python scripts/build_serie_json.py --data data --salida _site/data/serie || echo "::warning::no se armaron todas las series livianas del mosaico (data/serie)"
           # S33: copiar CSV consolidado MIROVA NRT para que diario.html pueda
           # mostrar la curva de referencia MIROVA en el chart timeline.
           # S73 (dehardcode): copiar latest_consolidado.csv (alias al CSV más

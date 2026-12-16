@@ -162,15 +162,24 @@ def test_liviano_colgado_se_corta_a_los_60_s(r):
     assert r["mosaico"]["tFin"] == 60000, r["mosaico"]["tFin"]
 
 
-@pytest.mark.parametrize("caso,tarjetas,t_fin", [("index_cola", 53, 90000), ("mosaico_cola", 11, 180000)])
+@pytest.mark.parametrize("caso,tarjetas,t_fin", [("index_cola", 53, 90000)])
 def test_historia_completa_en_cola_90_s_monta_con_datos(h, caso, tarjetas, t_fin):
     """Todas las lecturas de la carga de historia completa reciben cabeceras a los 90 s: montan con datos, sin falla.
-    mosaico.html con período largo lee MIROVA y después el JSON completo (dos esperas seguidas de 90 s)."""
+    S229: mosaico.html ya no baja el JSON completo al cargar; ver la prueba siguiente."""
     c = h[caso]
     assert c["termino"] and c["rechazo"] is None, c
     assert c["tFin"] == t_fin, c["tFin"]
     assert c["tarjetas"] == tarjetas and c["conFalla"] == 0, (c["tarjetas"], c["conFalla"], c["porVolcan"]["Llaima"])
     assert "no se pudo" not in c["porVolcan"]["Llaima"] and "sin datos en este tablero" not in c["porVolcan"]["Llaima"]
+
+
+def test_mosaico_con_periodo_largo_ya_no_baja_la_historia_completa(h):
+    """S229. Con ?dias=365 el mosaico lee los mismos archivos livianos de siempre, con su plazo de 60 s: la historia de la
+    tarjeta llega aparte (data/serie, cargarSerie) y no puede retener la carga. Si esperara los 90 s de la cola, tFin sería
+    180000 como antes."""
+    c = h["mosaico_cola"]
+    assert c["termino"] and c["rechazo"] is None and c["tFin"] == 60000, (c["termino"], c["tFin"])
+    assert c["tarjetas"] == 11
 
 
 def test_historia_completa_colgada_se_corta_a_los_300_s(h):
