@@ -62,6 +62,8 @@ def test_franjas_con_los_cortes_y_nombres_de_los_niveles():
 def test_maxima_y_ultima():
     o = _tg("[TarjetaGrafico.rotulos([{t: 1, v: 3, dist: 0.5}, {t: 2, v: 9, dist: null}, {t: 3, v: 1, dist: 6.04}], v => v.toFixed(1)).map(r => r.texto),"
             " TarjetaGrafico.rotulos([{t: 1, v: 3, dist: 0.5}], v => v.toFixed(1)).map(r => r.texto), TarjetaGrafico.rotulos([], null)]")
+    empate = _tg("TarjetaGrafico.maximaYUltima([{t: 1, v: 9}, {t: 2, v: 9}, {t: 3, v: 1}]).max.t")
+    assert empate == 2, "con dos máximas iguales, la más nueva"
     assert o == [["MÁX.: 9.0 MW", "ÚLTIMA: 1.0 MW · 6.0 km"], ["MÁX. Y ÚLTIMA: 3.0 MW · 0.5 km"], []]
 
 
@@ -90,7 +92,8 @@ const R = [['2026-12-10 05:00', 'VIIRS_NOAA20', 2, 0.5], ['2026-12-11 05:00', 'M
   .map(([datetime_utc, sensor, _y, final_hotspot_dist_km]) => ({datetime_utc, sensor, _y, final_hotspot_dist_km}));
 renderSparkline({}, buildSparklineData(R, 5), null, """ + opc + """);
 const p = cfg.data.datasets.find(d => d.pasada), y = cfg.options.scales.y;
-process.stdout.write(JSON.stringify({y: p.data.map(d => d.y), formas: p.data.map((_, i) => p.pointStyle({dataIndex: i})),
+const ex = cfg.options.scales.x, e = {}; ex.afterBuildTicks(e);
+process.stdout.write(JSON.stringify({y: p.data.map(d => d.y), xmax: ex.max, xmin: ex.min, fechas: (e.ticks || []).map((m, i) => ex.ticks.callback(m.value, i)), formas: p.data.map((_, i) => p.pointStyle({dataIndex: i})),
   colores: p.data.map((_, i) => p.pointBackgroundColor({dataIndex: i})), tipo: y.type, min: y.min, max: y.max, ejes: [y.display, cfg.options.scales.x.display],
   rotulados: cfg.options.plugins.tarjetaGrafico.pasadas.length, plugins: cfg.plugins.map(x => x.id),
   piso: cfg.data.datasets[0].data.every(d => d.y >= y.min), rayas: cfg.data.datasets[1].data.every(d => d.y == null || (d.y >= y.min && d.y < y.max / 10))}));""")
@@ -102,6 +105,9 @@ def test_grafico_con_ejes_forma_por_sensor_y_color_por_distancia():
     assert o["y"] == [2, 9, 4] and o["formas"] == ["rect", "triangle", "circle"], o
     assert o["colores"] == ["#f44336", "#f44336", "#cfd8dc"] and o["ejes"] == [True, True] and o["tipo"] == "linear"
     assert o["plugins"] == ["tarjetaGrafico"] and o["rayas"]
+    assert o["fechas"][0] == "15 nov" and o["fechas"][-1] == "16 dic" and len(o["fechas"]) == 5, o["fechas"]
+    ahora = 1797422400000   # 2026-12-16 12:00 UTC, el reloj de _grafico
+    assert ahora < o["xmax"] < ahora + 86400000, "el eje termina ahora, no al final del día"
 
 
 def test_en_logaritmica_nada_vale_cero():
@@ -165,3 +171,45 @@ def test_la_pagina_carga_el_modulo_antes_del_script_principal():
     for a in ("descargas.js", "tarjeta_grafico.js"):
         assert M.MOS.index(f'<script src="{a}"></script>') < M.MOS.index("<script>\n"), a
     assert 'href="tarjetas_mosaico.css"' in M.MOS
+
+
+def test_el_csv_lleva_solo_los_sensores_encendidos_y_el_foco_solo_los_once():
+    f, r = M._fuente(M.MOS, "armarGrafico"), M._fuente(M.MOS, "renderMosaico")
+    assert "pasadas = datos.pasadas.filter(p => !TG || !ocultos.has(TG.familiaDe(p)));" in f and "TG.filasCsv(pasadas," in f
+    assert "(!allData[v.name] || (TARJETAS.foco && !soloPreliminares()))) continue;" in r
+    assert "\n  soltarGraficos();" in r, "los gráficos viejos de Chart.js se quedan en memoria"
+    assert "\n  if (_ampliada) _ampliada.g.dibujar();" in r, "el refresco no llega a la vista ampliada"
+    assert 'if (!en("a")) window.location.href = urlVolcan;' in r
+
+
+def test_escala_y_foco_se_recuerdan_y_sin_localstorage_no_falla():
+    linea = M._linea(M.MOS, "const TARJETAS = ")
+    js = "globalThis.localStorage = {getItem: k => ({vrp_mosaico_escala: 'log', vrp_mosaico_foco: 'si'})[k]};\n" + M._fuente(M.MOS, "preferencia") + "\n" + linea
+    assert M._node(js + "\nprocess.stdout.write(JSON.stringify([TARJETAS.log, TARJETAS.foco]));") == [True, True]
+    roto = js.replace("getItem: k =>", "getItem: k => { throw new Error('bloqueado'); }, otro: k =>")
+    assert M._node(roto + "\nprocess.stdout.write(JSON.stringify([TARJETAS.log, TARJETAS.foco]));") == [False, False]
+
+
+def test_una_tanda_nueva_cancela_la_anterior():
+    o = M._node("let _graficos = [], n = 0; const cola = []; const requestAnimationFrame = f => cola.push(f);\n" + M._linea(M.MOS, "let _tanda = ") + "\n"
+                + M._fuente(M.MOS, "dibujarPorTandas") + """
+_graficos = Array.from({length: 10}, () => ({dibujar() { n++; }}));
+dibujarPorTandas(); cola.shift()(); dibujarPorTandas(); while (cola.length) cola.shift()();
+process.stdout.write(JSON.stringify(n));""")
+    assert o == 4 + 10, "los primeros 4, y después los 10 de la tanda nueva"
+
+
+def test_rotulo_del_cese_no_se_sale_del_grafico():
+    o = M._node("const C = require(" + json.dumps(str(FRONT / "cese_plataformas.js")) + """);
+const t0 = Date.parse('2026-01-01T00:00:00Z'), t1 = Date.parse('2026-12-16T00:00:00Z'), out = [];
+const ctx = new Proxy({measureText: s => ({width: s.length * 5}), fillText(s, x, y) { out.push([s, x, y, this.textAlign]); }}, {get: (o, k) => (k in o ? o[k] : () => {}), set: (o, k, v) => { o[k] = v; return true; }});
+C.crearPlugin(C.CESES).afterDatasetsDraw({ctx, chartArea: {left: 46, right: 346, top: 0, bottom: 190}, scales: {x: {type: 'time', min: t0, max: t1, getPixelForValue: t => 46 + 300 * (t - t0) / (t1 - t0)}}});
+process.stdout.write(JSON.stringify(out));""")
+    assert [x[0] for x in o] == ["sin Suomi NPP", "sin Terra"]
+    assert all(x[3] == "right" and x[1] <= 346 for x in o), o
+    assert o[0][2] != o[1][2], "los dos rótulos en el mismo renglón se escriben encima"
+
+
+def test_el_vigilante_del_sitio_mira_las_series():
+    v = (RAIZ / "scripts" / "vigilar_pages_servido.py").read_text(encoding="utf-8")
+    assert re.search(r'^CARPETAS_JSON = \([^)]*"data/serie"', v, re.M)

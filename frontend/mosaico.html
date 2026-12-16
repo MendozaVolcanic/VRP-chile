@@ -1324,16 +1324,19 @@ function ampliarTarjeta(v) {
   const g = armarGrafico(v, true, cerrarAmpliada);
   caja.replaceChildren(el("div", { className: "caja" }, [el("h2", { textContent: v.display + " · " + v.region })].concat(g.partes)));
   caja.hidden = false;
-  _ampliada = { v, g };
+  _ampliada = { v, g, foco: document.activeElement };
   g.dibujar();
+  // El teclado entra a la vista ampliada y al cerrar vuelve al botón que la abrió.
+  const cerrar = caja.querySelector(".der button:last-child"); if (cerrar) cerrar.focus();
 }
 // Al cerrar se redibuja la tarjeta: el período o los sensores pudieron cambiar en la vista ampliada.
 function cerrarAmpliada() {
   if (!_ampliada) return;
-  const { v, g } = _ampliada; _ampliada = null;
+  const { v, g, foco } = _ampliada; _ampliada = null;
   soltar(g);
   const caja = document.getElementById("tarjeta-ampliada"); caja.hidden = true; caja.replaceChildren();
   const t = _graficos.find(x => x.nombre === v.name); if (t) t.dibujar();
+  if (foco && foco.isConnected) foco.focus();
 }
 
 // S229: escala, foco, pantalla completa y clave de colores de la barra.
@@ -1380,7 +1383,13 @@ function initBarraTarjetas() {
     if (si) { focoPrevio = TARJETAS.foco; if (!focoPrevio) fijarFoco(true, false); }
     else if (focoPrevio !== null) { const f = focoPrevio; focoPrevio = null; if (f !== TARJETAS.foco) fijarFoco(f, false); }
   });
-  document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") cerrarAmpliada(); });
+  document.addEventListener("keydown", (ev) => {
+    if (!_ampliada) return;
+    if (ev.key === "Escape") return cerrarAmpliada();
+    if (ev.key !== "Tab") return;   // el tabulador da la vuelta dentro de la vista ampliada, que tapa la página
+    const bs = [...document.querySelectorAll("#tarjeta-ampliada button")].filter(b => !b.hidden), i = bs.indexOf(document.activeElement);
+    if (bs.length && (i < 0 || i === (ev.shiftKey ? 0 : bs.length - 1))) { ev.preventDefault(); bs[ev.shiftKey ? bs.length - 1 : 0].focus(); }
+  });
   document.getElementById("tarjeta-ampliada").addEventListener("click", (ev) => { if (ev.target.id === "tarjeta-ampliada") cerrarAmpliada(); });
   pintarBarraTarjetas();
 }

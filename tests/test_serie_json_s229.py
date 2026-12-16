@@ -107,6 +107,8 @@ def test_pesa_poco_y_conserva_todas_las_pasadas():
     assert [(r["datetime_utc"], r["sensor"]) for r in corto] == [(r["datetime_utc"], r["sensor"]) for r in CASOS]
     vacia = S.liviano(_r("2026-10-14 05:00", vrp=0))
     assert vacia == {"datetime_utc": "2026-10-14 05:00", "sensor": "VIIRS_NOAA20", "vrp_mw": 0}
+    solo_cumulo = S.liviano(_r("2026-10-14 05:00", vrp=0, primary_cluster={"vrp_mw": 0.4, "centroid_dist_km": 0.2}))
+    assert solo_cumulo["primary_cluster"]["vrp_mw"] == 0.4, "la potencia puede estar sólo en el cúmulo"
     assert "granule" not in json.dumps(corto) and "regimen" not in json.dumps(corto) and "s1" not in json.dumps(corto)
 
 
