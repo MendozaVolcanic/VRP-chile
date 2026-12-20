@@ -1359,12 +1359,22 @@ function fijarFoco(si, guardar = true) {
   if (guardar) guardarPreferencia("vrp_mosaico_foco", si ? "si" : "no");
   pintarBarraTarjetas(); renderMosaico();
 }
+// S230: la clave explicaba niveles y distancia, pero no las rayas naranjas de arriba del gráfico (plugin de
+// crater_no_medido.js): el operador veía una marca sin saber si era un problema del volcán o de la medición. Llena: una
+// pasada de esa noche no midió el cráter; hueca: la MIR saturó en el cráter (la potencia es un mínimo). Sólo display.
+function claveRayasCrater() {
+  if (typeof CraterNoMedido === "undefined") return "";
+  const c = CraterNoMedido.COLOR;
+  return "<b>Arriba</b>" +
+    '<span><i class="raya" style="background:' + c + '"></i>una pasada no midió el cráter</span>' +
+    '<span><i class="raya hueca" style="border-color:' + c + '"></i>sensor saturado en el cráter</span>';
+}
 function initBarraTarjetas() {
   if (typeof TarjetaGrafico !== "undefined") {
     document.getElementById("clave-tarjetas").innerHTML = "<b>Nivel</b>" + TarjetaGrafico.NIVELES.map(n =>
       '<span><i style="background:rgba(' + n.rgb + ',0.6)"></i>' + n.rotulo + "</span>").join("") + "<b>Distancia</b>" +
       '<span><i class="redondo" style="background:' + colorPuntoDistancia(0) + '"></i>a menos de 5 km</span><span><i class="redondo" style="background:' +
-      colorPuntoDistancia(5) + '"></i>5 km o más</span>';
+      colorPuntoDistancia(5) + '"></i>5 km o más</span>' + claveRayasCrater();
     document.getElementById("formas-foco").innerHTML = TarjetaGrafico.FAMILIAS.map(f => "<span>" + TarjetaGrafico.iconoForma(f) + f + "</span>").join("");
   }
   for (const b of document.querySelectorAll("#barra-tarjetas [data-escala]")) b.addEventListener("click", () => {

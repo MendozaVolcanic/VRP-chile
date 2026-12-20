@@ -136,7 +136,11 @@
         }
         ctx.restore(); return;
       }
-      const alto = a.bottom - a.top < 150 ? 10 : 11, h = alto + 7, cajas = [];
+      // S230: los rótulos «sin Terra» y «sin Suomi NPP» (cese_plataformas.js) entran como cajas ya ocupadas, para que la
+      // máxima o la última no se escriban encima; antes sólo pagaban un costo por ir arriba y a veces lo rozaban.
+      const raizG = typeof window !== "undefined" ? window : globalThis;
+      const ceses = raizG.CesePlataformas && raizG.CesePlataformas.cajasRotulos ? raizG.CesePlataformas.cajasRotulos(c) : [];
+      const alto = a.bottom - a.top < 150 ? 10 : 11, h = alto + 7, cajas = ceses.slice();
       const puntos = o.pasadas.map(p => [x.getPixelForValue(p.t), y.getPixelForValue(p.v)]);
       ctx.font = "600 " + alto + "px 'Segoe UI', sans-serif"; ctx.textBaseline = "middle"; ctx.textAlign = "left";
       for (const r of rotulos(o.pasadas, o.fmt || (v => v.toFixed(2)))) {

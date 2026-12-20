@@ -105,15 +105,36 @@
     return div;
   }
 
-  // Dibuja la línea de un cese; true si cayó dentro del rango visible de un eje de tiempo.
-  function dibujarLinea(chart, utc, plataforma, renglon) {
+  // Dónde cae la línea de un cese y su rótulo «sin <plataforma>» en un gráfico: {px, area, txt, cabe, xTexto, yTexto,
+  // caja: [x, y, ancho, alto]} o null si el cese no cae en el rango visible de un eje de tiempo. S230: la usan el dibujo y
+  // cajasRotulos, para que los rótulos de máxima y última de las tarjetas (tarjeta_grafico.js) no se escriban encima.
+  function geometria(chart, utc, plataforma, renglon) {
     const t = ms(utc);
     const x = chart && chart.scales ? chart.scales.x : null;
-    if (t == null || !x || x.type !== "time") return false;
-    if (t < x.min || t > x.max) return false;
+    if (t == null || !x || x.type !== "time") return null;
+    if (t < x.min || t > x.max) return null;
     const px = x.getPixelForValue(t);
     const area = chart.chartArea;
-    if (!isFinite(px) || !area) return false;
+    if (!isFinite(px) || !area) return null;
+    const ctx = chart.ctx;
+    ctx.save();
+    ctx.font = "10px sans-serif";
+    // S229: si el rótulo no cabe a la derecha va a la izquierda de su línea, y cada cese en su renglón. En un gráfico angosto
+    // con un año o más, los dos ceses de noviembre y diciembre de 2026 quedan pegados al borde y se escribían encima.
+    const txt = "sin " + plataforma, ancho = ctx.measureText ? ctx.measureText(txt).width : 0;
+    ctx.restore();
+    const cabe = px + 3 + ancho <= area.right || !(area.right > area.left);
+    const xTexto = cabe ? px + 3 : px - 3, yTexto = area.top + 22 + (cabe ? 0 : 11 * (renglon || 0));
+    // Línea base alfabética con letra de 10 px: el texto ocupa unos 10 px sobre yTexto y 3 bajo ella.
+    const caja = [cabe ? xTexto : xTexto - ancho, yTexto - 10, ancho, 13];
+    return { px, area, txt, cabe, xTexto, yTexto, caja };
+  }
+
+  // Dibuja la línea de un cese; true si cayó dentro del rango visible de un eje de tiempo.
+  function dibujarLinea(chart, utc, plataforma, renglon) {
+    const g = geometria(chart, utc, plataforma, renglon);
+    if (!g) return false;
+    const { px, area } = g;
     const ctx = chart.ctx;
     ctx.save();
     ctx.strokeStyle = COLOR;
@@ -126,14 +147,19 @@
     if (ctx.setLineDash) ctx.setLineDash([]);
     ctx.fillStyle = COLOR;
     ctx.font = "10px sans-serif";
-    // S229: si el rótulo no cabe a la derecha va a la izquierda de su línea, y cada cese en su renglón. En un gráfico angosto
-    // con un año o más, los dos ceses de noviembre y diciembre de 2026 quedan pegados al borde y se escribían encima.
-    const txt = "sin " + plataforma, ancho = ctx.measureText ? ctx.measureText(txt).width : 0;
-    const cabe = px + 3 + ancho <= area.right || !(area.right > area.left);
-    ctx.textAlign = cabe ? "left" : "right";
-    ctx.fillText(txt, cabe ? px + 3 : px - 3, area.top + 22 + (cabe ? 0 : 11 * (renglon || 0)));
+    ctx.textAlign = g.cabe ? "left" : "right";
+    ctx.fillText(g.txt, g.xTexto, g.yTexto);
     ctx.restore();
     return true;
+  }
+
+  // S230: cajas [x, y, ancho, alto] en píxeles de los rótulos de cese visibles en `chart` (los de CESES, en el orden del
+  // plugin), para que otro rótulo las esquive. Sólo display.
+  function cajasRotulos(chart, lista) {
+    const ceses = lista || CESES;
+    const out = [];
+    ceses.forEach((c, i) => { const g = geometria(chart, c.utc, c.plataforma, i); if (g) out.push(g.caja); });
+    return out;
   }
 
   // Plugin de Chart.js: línea vertical punteada en la fecha del cese, sólo en ejes de tiempo y dentro del rango visible.
@@ -151,7 +177,7 @@
   }
 
   const CesePlataformas = { PLATAFORMA, CESE_UTC, FUENTE_URL, CESES, DIAS_AVISO_DESPUES, textoAviso, insertarAviso,
-    crearPlugin };
+    crearPlugin, cajasRotulos };
 
   if (typeof module !== "undefined" && module.exports) {
     module.exports = CesePlataformas;
