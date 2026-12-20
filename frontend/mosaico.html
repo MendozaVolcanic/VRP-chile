@@ -733,7 +733,7 @@ function _etiquetaActualizado() {
   const ultimo = stamps[stamps.length - 1];
   const horas = (Date.now() - parseUtcMs(ultimo)) / 36e5;
   el_.textContent = "Dato al " + String(ultimo).slice(0, 16).replace("T", " ") + " UTC"
-    + (horas > 6 ? " · " + horas.toFixed(0) + " h de antiguedad" : "") + _sufijoFallas();
+    + (horas > 6 ? " · " + horas.toFixed(0) + " h de antigüedad" : "") + _sufijoFallas();
 }
 // R4FEF-109: si faltó un archivo, la cabecera lo dice (el aviso de cada volcán va en su tarjeta).
 function _sufijoFallas() {
@@ -1705,7 +1705,7 @@ function pintarTextosVolcanes() {
   const faltan = PRELIMINARES.filter(v => !allData[v.name]).length;
   tit.textContent = "Otros " + PRELIMINARES.length + " volcanes activos: preliminares, sin referencia de MIROVA";
   nota.textContent = (faltan ? "Cargando " + faltan + " de " + PRELIMINARES.length +
-    "… " : "") + "Los procesa una vez al día la sombra con la misma vía «código MIROVA» que los " + TIER_A.length +
+    "… " : "") + "Se procesan una vez al día con el mismo detector que los " + TIER_A.length +
     " de arriba. MIROVA no los publica, así que su paridad no está medida, y su calor todavía no tiene revisión experta " +
     "(puede ser fumarola, lago tibio o campo geotermal). Cumbre: 5 km desde las coordenadas del volcán.";
 }

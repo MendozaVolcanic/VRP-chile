@@ -762,7 +762,7 @@
   <div>
     <label for="days-select">Período </label>
     <select id="days-select">
-      <option value="1">Últimas 24h</option>
+      <option value="1">Últimas 24 h</option>
       <option value="3">3 días</option>
       <option value="7">7 días</option>
       <option value="14">14 días</option>
@@ -819,7 +819,7 @@
             <option value="">Todos los volcanes</option>
           </select>
           <button id="hotspot-layer-btn" class="scale-btn">🔥 Anomalías</button>
-          <button id="footprint-btn" class="scale-btn" title="Dibujar cada detección como el cuadrado del footprint del píxel del sensor (375m VIIRS-I / 750m VIIRS-M / 1km MODIS) en vez del punto. Comunica que la anomalía es sub-píxel.">⬚ Footprint</button>
+          <button id="footprint-btn" class="scale-btn" title="Dibuja cada detección como el cuadrado que cubre el píxel del sensor (375 m VIIRS I, 750 m VIIRS M, 1 km MODIS) en vez de un punto. Recuerda que la anomalía puede ser más chica que el píxel.">⬚ Tamaño del píxel</button>
         </div>
       </div>
       <div class="overview-map-container" id="overview-map"></div>
@@ -834,7 +834,7 @@
     <div class="nrt-table-container">
       <h3>Últimas detecciones NRT (todos los volcanes)</h3>
       <table class="nrt-table">
-        <thead><tr><th>Fecha UTC</th><th>Volcán</th><th>VRP (MW)</th><th title="¿MIROVA publicó una alerta térmica en esa misma pasada? Es la referencia externa. Que no lo haya hecho NO invalida la detección: la mayoría de esos casos son anomalías térmicas reales por debajo del umbral que MIROVA publica (A54).">MIROVA</th><th>Sensor</th></tr></thead>
+        <thead><tr><th>Fecha UTC</th><th>Volcán</th><th>VRP (MW)</th><th title="¿MIROVA publicó una alerta térmica en esa misma pasada? Es la referencia externa. Que no lo haya hecho no invalida la detección: la mayoría de esos casos son anomalías térmicas reales por debajo del umbral que MIROVA publica.">MIROVA</th><th>Sensor</th></tr></thead>
         <tbody id="nrt-tbody"></tbody>
       </table>
     </div>
@@ -854,7 +854,7 @@
   Calibrado contra la base de datos pública MIROVA v2.5
   (<a href="https://osf.io/zm62w/" style="color:#4fc3f7;" target="_blank">OSF</a>,
   Coppola et al. 2023).
-  Click <b>ℹ️ Acerca de</b> arriba para la lista completa de papers y agradecimientos. <br>Nubosidad del gráfico: modelo meteorológico de <a href="https://open-meteo.com/" style="color:#4fc3f7;" target="_blank" rel="noopener">Open-Meteo</a> (datos CC BY 4.0), no una observación del píxel.
+  En <b>ℹ️ Acerca de</b>, arriba, está la lista completa de trabajos citados y agradecimientos. <br>Nubosidad del gráfico: modelo meteorológico de <a href="https://open-meteo.com/" style="color:#4fc3f7;" target="_blank" rel="noopener">Open-Meteo</a> (datos CC BY 4.0), no una observación del píxel.
 </footer>
 
 <script>
@@ -1782,9 +1782,9 @@ function filaMirovaTarjeta(det) {
   mrow.title = det.mirova
     ? "MIROVA publicó una alerta térmica para este volcán en la misma pasada (universo CONS ∪ OCR)."
     : det.mirovaPendiente ? textoReferenciaPendiente(det.mirovaHorizonteMs)
-    : "Sin alerta de MIROVA a ±2 min de este gránulo, o sólo una de 0,05 MW o menos (su banner la llama NONE). La misma pasada pudo salir en el gránulo vecino: si hay otra fila del mismo satélite a 5 o 6 min, mírala. No significa que la detección sea falsa: "
+    : "Sin alerta de MIROVA a ±2 min de esta pasada, o sólo una de 0,05 MW o menos. La misma pasada pudo salir en el tramo vecino de la órbita: si hay otra fila del mismo satélite a 5 o 6 min, mírala. No significa que la detección sea falsa: "
     + "la mayoría de estos casos son anomalías térmicas reales por debajo del umbral que "
-    + "MIROVA publica (regla A54). Sí conviene mirarlos con el ΔT a la vista.";
+    + "MIROVA publica. Sí conviene mirarlos con el ΔT a la vista.";
   return mrow;
 }
 
@@ -1802,8 +1802,8 @@ function celdaMirovaTabla(rec) {
        + (rec._mirova_dist_km != null
           ? " (a " + textoDistanciaMirova(rec, 1) + " según ellos)" : " (" + textoDistanciaMirova(rec, 1) + ": MIROVA no la informó)") + ".")
     : pendRef ? textoReferenciaPendiente(rec._mirova_horizonte_ms)
-    : "Sin alerta de MIROVA a ±2 min de este gránulo, o sólo una de 0,05 MW o menos (su banner la llama NONE). La misma pasada pudo salir en el gránulo vecino: si hay otra fila del mismo satélite a 5 o 6 min, mírala. No la invalida: la mayoría de estos casos son "
-      + "anomalías térmicas reales bajo el umbral que MIROVA publica (A54).";
+    : "Sin alerta de MIROVA a ±2 min de esta pasada, o sólo una de 0,05 MW o menos. La misma pasada pudo salir en el tramo vecino de la órbita: si hay otra fila del mismo satélite a 5 o 6 min, mírala. No la invalida: la mayoría de estos casos son "
+      + "anomalías térmicas reales bajo el umbral que MIROVA publica.";
   return tdMir;
 }
 
@@ -3602,7 +3602,7 @@ function renderDetail() {
           esValorCensurado(maxVrp) ? "MW (tope, no medido)" : "MW",
           level.key !== "nd" ? "var(--green)" : null,
           esValorCensurado(maxVrp) ? TXT_VALOR_CENSURADO : null);
-  addStat("Promedio activo", meanVrp > 0 ? meanVrp.toFixed(2) : "·", "MW (>0)");
+  addStat("VRP promedio", meanVrp > 0 ? meanVrp.toFixed(2) : "·", "MW (pasadas con detección)");
   addStat("VRE acumulada", vre_gj > 0 ? vre_gj.toFixed(1) : "·", "GJ", vre_gj > 0 ? "var(--cyan)" : null);
   addStat("Detecciones", String(allVrp.length), "pasadas");   // S223: «granules» en inglés
   addStat("Pasadas", String(filtered.length), "procesadas");
@@ -3984,7 +3984,7 @@ function renderDetail() {
       // en "Solo cráter", atenuar toda la fila (opacity baja) pero dejarla
       // visible: se encargó conservar la evidencia.
       const isSummit = isSummitDetection(r);
-      const zoneLabel = isSummit ? "🎯 Dentro" : "📍 Fuera";
+      const zoneLabel = isSummit ? "🎯 Cumbre" : "📍 Lejana";
       const zoneColor = isSummit ? "#f44336" : "#7a8fa6";
       if (!isSummit && !includeFarDistance) {
         row.style.opacity = "0.45";
@@ -4051,7 +4051,7 @@ function renderDetail() {
   const mapLeg = el("div", "map-legend");
   [
     ["#e91e63", "VIIRS 375m"], ["#00bcd4", "VIIRS 750m"], ["#ff8c00", "MODIS"],
-    ["#ff5252", "Radio cráter (🎯 summit)"], ["#8a8a8a", "Detección lejana (📍 far)"],
+    ["#ff5252", "Radio del cráter (🎯 cumbre)"], ["#8a8a8a", "Detección lejana (📍)"],
     ["#ff9800", "Extensión volcánica no-MIROVA"],
     ["#00e676", "✓ Confirmado por MIROVA (anillo)"],
     ["#7a8fa6", "Radio búsqueda 25 km"],   // S223: sin «Vent-path / POI investigación» ni «Radio vent-path»: la vía no usa vent-path (enable_vent_path: false); la capa queda en el control, apagada
