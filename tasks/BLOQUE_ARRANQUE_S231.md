@@ -73,6 +73,13 @@ la palabra retirada, nunca citas ni paráfrasis del dueño en git o GitHub. date
 | #1381 archivo de detecciones al estilo Explore_Archive | sesión `archivo-historico` (local_ddddf000) | CI |
 | Cordón Caulle: VRP de Los Venados y Trahuilco, píxeles por zona | sesión `caulle-venados` (local_588febe2) | rebajando recortes (S230 los borró al limpiar D:) |
 | Series SWIR, Landsat y NHI junto al VRP | sesión independiente (local_a0889b3b) | reporta directo al dueño |
-| Textos del tablero | sesión `textos-tablero` (local_8db77499) | fase A (propuesta) y luego PR de redacción |
+| Textos del tablero | sesión `textos-tablero` (local_8db77499) | #1382 (ficha v1.328) en CI; luego el enlace a la página del archivo tras #1381 |
+| Visor de píxeles SWIR/NHI en el tablero (como la lámina de Villarrica) | sesión independiente local_a0889b3b | encargado como entregable principal |
+| Variantes de NHI (desgasificación, nubes) | sesión `nhi-variantes` (local_4090cb62), en la carpeta NHI-Tool | informe en `C:\vrp-trabajo\temporales\s230\nhi_variantes\INFORME.md` |
+| Los 69 falsos negativos contra MIROVA y Tupungatito 2026-07-31 | sesión `fn-69` (local_924de160) | informe en `C:\vrp-trabajo\temporales\s230\fn69\INFORME.md` |
+| Cifras de la presentación de VRP Chile en el congreso, verificadas contra hoy | sesión `verif-presentaciones` (local_ea12a0fc) | informe en `C:\vrp-trabajo\temporales\s230\presentaciones\INFORME.md` |
+
+Todas las sesiones hijas de S230 se separaron a primer nivel al cerrar S230: ya no reportan a nadie automáticamente;
+S231 revisa su estado con `mcp__ccd_session_mgmt__list_sessions` y sus informes.
 
 Las fichas de esos PR se numeran al mergear y pueden chocar: quien choque une main y renumera.
