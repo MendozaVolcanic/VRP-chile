@@ -109,6 +109,12 @@ jobs:
           # comprimidos), para 6 meses y «Todo». Lee data/ del repo, no _site (la sombra y la historia ya salieron de
           # ahí). Si falla, el sitio se publica igual: la tarjeta dice que no pudo leer la historia y muestra lo reciente.
           python scripts/build_serie_json.py --data data --salida _site/data/serie || echo "::warning::no se armaron todas las series livianas del mosaico (data/serie)"
+          # S230: qué es cada detección publicada de los volcanes preliminares (agua, borde del barrido, sin réplica,
+          # VIIRS 750 sin la banda I) y la clase de cada volcán, con los criterios de la auditoría S230 recalculados en
+          # cada despliegue. Lee data/ y frontend/ del repo (corre el predicado del tablero en node). Sólo rotula: no
+          # cambia ninguna detección. Si falla, el sitio se publica igual y el tablero usa su tabla fija.
+          # Prueba: tests/test_marcas_preliminares_s230.py.
+          python scripts/build_marcas_preliminares.py --data data --frontend frontend --salida _site/data/marcas_preliminares.json || echo "::warning::no se armaron las marcas de los preliminares (data/marcas_preliminares.json)"
           # S33: copiar CSV consolidado MIROVA NRT para que diario.html pueda
           # mostrar la curva de referencia MIROVA en el chart timeline.
           # S73 (dehardcode): copiar latest_consolidado.csv (alias al CSV más

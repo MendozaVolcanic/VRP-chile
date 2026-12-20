@@ -168,7 +168,13 @@ def test_el_commit_del_reproceso_tiene_la_caja_del_crater_en_pcc():
 
 @pytest.mark.skipif(not ap.UNION.exists(), reason="unión aún no commiteada")
 def test_ensayo_sobre_los_datos_reales(tmp_path):
-    inf = ap.correr(RAIZ / "data" / "mirova_equivalent", ap.UNION, ap.INFORME_UNION, None, 0.02, aplicar=False)
+    # S230 (#1378): la unión del cráter es sólo de noche (horas 4 a 7 UTC) y el día histórico agregó pasadas diurnas de
+    # 2026-09-01 a 2026-11-25, todas del perfil `_s172_retro_s228dia`. Esas no tienen par por construcción, no por una
+    # descarga fallida, que es lo que el tope de sin par vigila; el ensayo sobre los datos reales se hace sin ellas.
+    src = json.loads((RAIZ / "data" / "mirova_equivalent" / f"{V}.json").read_text(encoding="utf-8"))
+    src["records"] = [r for r in src["records"] if (r.get("regimen") or {}).get("perfil") != "_s172_retro_s228dia"]
+    (tmp_path / f"{V}.json").write_text(json.dumps(src, indent=2), encoding="utf-8")
+    inf = ap.correr(tmp_path, ap.UNION, ap.INFORME_UNION, None, 0.02, aplicar=False)
     assert inf["aplicado"] is False
     assert inf["fraccion_sin_par"] <= 0.02
     assert inf["reemplazados"] > 0
