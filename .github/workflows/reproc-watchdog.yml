@@ -89,9 +89,16 @@ name: "Reproc watchdog: avisa si un reproceso muere o se cuelga"
 # dejaba de reportarse y su issue se cerraba sola.
 # Guard: `tests/test_reproc_watchdog_falla_tras_saltada_s221.py`.
 
+# 2026-12-20: GitHub corrio 3,1 de las 24 corridas diarias del cron (13 al 20-dic); hueco mediano 6,0 h,
+# maximo 21,3 h, el mismo atraso de S129. Ahora tambien corre al terminar cada NRT, que dispara
+# cron-job.org cada hora: el aviso llega en ~1 h sin token nuevo. El cron queda de respaldo si el
+# disparo externo se apaga.
 "on":
   schedule:
     - cron: "20 * * * *"
+  workflow_run:
+    workflows: ["NRT VRP Pipeline (both profiles)"]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
