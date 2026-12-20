@@ -1,6 +1,6 @@
 # Bloque de arranque S231 (escrito por S230, 2026-12-20)
 
-S230 coordinó el loop el 2026-12-20 de 06:07 a 11:30 UTC. Bitácora: `C:\vrp-trabajo\temporales\s230\NOTA_VIVA.md`.
+S230 coordinó el loop el 2026-12-20 desde las 06:07 UTC (cierre ~10:50 UTC, sin trabajo en vuelo). Bitácora: `C:\vrp-trabajo\temporales\s230\NOTA_VIVA.md`.
 Informe entregado: `C:\vrp-trabajo\temporales\s230\INFORME_NICOLAS_S230.md`.
 
 ## a. Estado verificado al cerrar
@@ -43,8 +43,11 @@ intento más alto (copia original `despues\consolidar_s228_original.py`). Artefa
 1. Decisiones del dueño (§6 del informe S230): rótulo de los 42, orden por potencia, marca V750 sin banda I, Guallatiri y
    D8', Longaví, casos para OVDAS, Tupungatito 07-31, #1376, ronda 16 de Codex, carpetas `congreso_*` de D: (son del
    proyecto del congreso, no de VRP), integrar el día histórico.
+   Ojo con la decisión 2 (orden por potencia y barra «Últimas detecciones»): la barra que mezcla preliminares y los 11 por
+   potencia la aprobó el dueño el 2026-12-14 (S225) y la fija `tests/test_barra_ultimas_detecciones_s225.py`; no se cambia
+   sin su sí explícito.
 2. Con fecha: 25-dic tanda 2 de umbrales (`CALENDARIO_PROSPECTIVA.md`); 30-dic preregistro MODIS de día (#1339).
-3. Mosaico: `marcasSparkline` ignora `satDia` (verificador de #1375, gravedad 1, ya estaba en main).
+3. (Revisado y descartado: que `marcasSparkline` ignore `satDia` es intencional desde S225, la tarjeta simple grafica sólo la noche.)
 
 ## e. Prompt para S231
 
