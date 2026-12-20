@@ -1,0 +1,43 @@
+# S230 (laboratorio, perfil experimental): recortes VIIRS 375 (I04, I05) de las pasadas nocturnas de Puyehue Cordón
+# Caulle del 13-sep al 13-dic 2026 alrededor de Las Sopas (±17 km), desde los SDR de NOAA en NODD (AWS, anónimo, sin
+# token), para medir Los Venados y Trahuilco junto al cráter, El Azufral y Las Sopas con el método de
+# experiments/_s223_pcc_vrp_areas. Rehace los recortes L1B de S220 y S223 que se borraron del disco el 2026-12-20.
+# No toca datos publicados, ni LAADS, ni el token del NRT. Patrón de s225-villarrica-nodd.yml. Se dispara con un push a
+# la rama s230-caulle-venados-nodd, que no va a main. A43: "on" entre comillas.
+"on":
+  push:
+    branches: ["s230-caulle-venados-nodd"]
+    paths: ["experiments/_s230_caulle_venados/listas/**", ".github/workflows/s230-caulle-venados-nodd.yml"]
+
+concurrency:
+  group: s230-caulle-venados-nodd
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  recortes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        lista: [caulle_0, caulle_1, caulle_2, caulle_3]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: experiments/_s230_caulle_venados
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy h5py fsspec aiohttp requests
+      - name: Recortes desde NODD
+        run: python -I experiments/_s230_caulle_venados/scripts/leer_nodd_v375.py experiments/_s230_caulle_venados/listas/${{ matrix.lista }}.json crudo 8
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: s230-${{ matrix.lista }}
+          path: crudo/
+          retention-days: 7
