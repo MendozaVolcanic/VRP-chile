@@ -66,5 +66,6 @@ def test_las_paginas_cargan_el_modulo_y_lo_muestran():
         assert "EvaluacionPreliminares.evaluacionDe(" in s
     assert "vc-evaluacion" in idx and "mc-evaluacion" in mos
     # el globo del mapa general también lo dice
-    m = re.search(r"function globoPreliminar\(v\)\s*\{[^}]*\}", idx)
-    assert m and "evaluacionDe" in m.group(0)
+    i = idx.index("function globoPreliminar(v)")
+    j = idx.index("function ", i + 10)   # la función siguiente, misma línea o no
+    assert "evaluacionDe" in idx[i:j]
