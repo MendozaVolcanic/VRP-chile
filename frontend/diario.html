@@ -99,7 +99,7 @@ footer a:hover { text-decoration: underline; }
     <strong>VRP CHILE</strong>
     <span class="status-badge" style="margin-left: 10px;">📊 Revisión por fecha</span>
     <span style="margin-left: 14px; color: var(--muted); font-size: 0.92em;">
-      detector «código MIROVA» (adaptación del código operacional de MIROVA) <!-- S223: decía «Driver A + Driver B Phase 1 (Coppola 2016a Tabla 1)», de S33; producción es la vía desde noviembre de 2026 (D34, D36) -->
+      detector «código MIROVA» (traducción del código operacional de MIROVA) <!-- S223: decía «Driver A + Driver B Phase 1 (Coppola 2016a Tabla 1)», de S33; producción es la vía desde noviembre de 2026 (D34, D36) -->
     </span>
   </div>
   <div>
@@ -1056,7 +1056,7 @@ function renderCard(volc, jsonData, mirovaForVolc) {
   s2.appendChild(document.createTextNode("MIROVA: "));
   const c2 = textoConteo(stats.n_det_mirova);   // S192 (F5-105)
   const b2 = el("b"); b2.textContent = c2.texto;
-  if (c2.falla) { b2.className = "falla-carga"; s2.title = "No cargó la referencia de MIROVA de este volcán: el conteo no es cero, es desconocido. Recarga la página."; }
+  if (c2.falla) { b2.className = "falla-carga"; s2.title = "No cargó la referencia de MIROVA de este volcán (data/mirova/): el conteo no es cero, es desconocido. Recarga la página."; }
   s2.appendChild(b2);
   if (!c2.falla) s2.appendChild(document.createTextNode(" alertas"));
   const noche = textoNocturnas(desgloseMirova(stats.mirova_ventana));   // S192 (F5-V201)
@@ -1082,8 +1082,8 @@ function renderCard(volc, jsonData, mirovaForVolc) {
   const s3 = el("span", "stat");
   const _censurado = esValorCensurado(stats.max_us);
   s3.title = _censurado ? TXT_VALOR_CENSURADO
-    : "Mayor valor diario del período. Puede estar dominado por un valor aislado " +
-      "(por ejemplo, uno recortado al tope de 5,00 MW). La mediana da el nivel habitual.";
+    : "Máximo diario del período. Puede estar dominado por un valor máximo aislado " +
+      "(p. ej. un residuo path D MODIS capado a 5.00 MW). La mediana da el nivel habitual.";
   s3.appendChild(document.createTextNode("Máx. VRP: "));
   const b3 = el("b"); b3.textContent = stats.max_us > 0 ? stats.max_us.toFixed(2) : "·";
   if (_censurado) b3.style.color = "var(--orange, #e8a33d)";

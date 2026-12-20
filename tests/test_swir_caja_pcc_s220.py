@@ -169,9 +169,9 @@ process.stdout.write(JSON.stringify([
   S.textoCentroCaja({{centro_lat: -23.3, centro_lon: -67.7}}, l),
   S.textoCentroCaja(null, v)]));""")
     vieja, nueva, lascar, propia, sin = out
-    assert "punto del catálogo" in vieja and "anterior al cambio de centro" in vieja and "Las Sopas" in vieja
+    assert "punto del catálogo" in vieja and "anterior al cambio de caja" in vieja and "Las Sopas" in vieja
     assert "cráter de 2011" in nueva and "no el punto del catálogo" in nueva and "El Azufral" in nueva
-    assert "anterior al cambio de centro" not in nueva
+    assert "anterior al cambio de caja" not in nueva
     assert lascar.startswith("La cruz es el punto del catálogo") and "Cordón Caulle" not in lascar
     assert "centro propio" in propia
     assert sin.startswith("La cruz es el punto del catálogo")

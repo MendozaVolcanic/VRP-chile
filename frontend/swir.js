@@ -231,7 +231,7 @@
     const pcc = !!volcan && volcan.nombre === "PuyehueCordonCaulle";
     if (enCatalogo) {
       let t = "La cruz es el punto del catálogo del volcán (volcanoes.yaml), centro de la caja, no necesariamente el cráter activo.";
-      if (pcc) t += " En Puyehue-Cordón Caulle ese punto queda a 7,6 km del cráter de 2011 y esta caja (la anterior al cambio de centro) deja afuera el cráter y Las Sopas.";
+      if (pcc) t += " En Puyehue-Cordón Caulle ese punto queda a 7,6 km del cráter de 2011 y esta caja (la anterior al cambio de caja) deja afuera el cráter y Las Sopas.";
       return t;
     }
     if (pcc) return "La cruz es el centro de la caja: el cráter de 2011 (vent de volcanoes.yaml), no el punto del catálogo. La caja cubre también los campos geotermales El Azufral y Las Sopas.";
