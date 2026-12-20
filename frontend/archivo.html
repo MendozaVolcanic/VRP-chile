@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VRP Chile: archivo de detecciones (formato del archivo de MIROVA)</title>
+  <!-- S230. FICHA (Resolución CPLT N°372): página de presentación. No detecta, no clasifica ni cambia ningún valor
+       publicado. POR QUÉ: el explorador del archivo de MIROVA termina el 2025-12-31; aquí está la misma función con
+       nuestras detecciones, en las columnas del OSF v2.5. Las filas: scripts/build_archivo_json.py (al desplegar,
+       data/archivo/); filtros, agregados y CSV: archivo.js. Prueba: tests/test_archivo_s230.py -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="volcanes.js"></script>
+  <script src="archivo.js"></script>
+  <style>
+    :root { --bg: #1a1a2e; --surface: #16213e; --card: #0f3460; --border: #1a3a5c; --text: #e0e6f0; --muted: #7a8fa6;
+            --orange: #ff7043; --yellow: #ffc107; --blue: #2196f3; --cyan: #00bcd4; --red: #f44336; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; font-size: 14px; }
+    header { background: linear-gradient(135deg, #0d1b2a 0%, #1a2744 100%); border-bottom: 2px solid #1e3a5f; padding: 12px 20px;
+             display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .logo { font-size: 1.25rem; font-weight: 700; } .logo span { color: var(--orange); }
+    header a { color: var(--cyan); text-decoration: none; margin-left: auto; } header a + a { margin-left: 0; }
+    .aviso { margin: 12px 20px 0; padding: 10px 14px; border: 1px solid #8a6d1a; background: #2a2410; border-radius: 6px; line-height: 1.5; }
+    .aviso b { color: var(--yellow); }
+    main { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 14px; padding: 14px 20px; }
+    aside, section.panel { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+    aside h3, .panel h3 { font-size: .78rem; letter-spacing: 1px; color: var(--muted); text-transform: uppercase; margin: 10px 0 6px; }
+    aside h3:first-child { margin-top: 0; }
+    label { display: block; font-size: .75rem; color: var(--muted); margin: 6px 0 2px; }
+    select, input { width: 100%; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 4px; padding: 5px 6px; font: inherit; }
+    .par { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    button { background: var(--blue); color: #fff; border: 0; border-radius: 4px; padding: 7px 10px; cursor: pointer; font: inherit; }
+    button.sec { background: #3a4a63; } button:disabled { opacity: .5; cursor: default; }
+    aside button { width: 100%; margin-top: 8px; }
+    .derecha { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    .controles { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; }
+    .controles > div { min-width: 120px; } .controles .exp { margin-left: auto; display: flex; gap: 6px; }
+    .grafico { position: relative; height: 340px; } .grafico.bajo { height: 240px; }
+    .fila2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+    .panel { min-width: 0; }
+    #mapa { height: 320px; border-radius: 6px; }
+    #estado { color: var(--muted); font-size: .85rem; }
+    table { border-collapse: collapse; width: 100%; font-size: .78rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 3px 6px; text-align: right; white-space: nowrap; }
+    th { color: var(--muted); position: sticky; top: 0; background: var(--surface); } td:first-child, th:first-child { text-align: left; }
+    .tabla { max-height: 320px; overflow: auto; }
+    .modo button { padding: 3px 8px; font-size: .75rem; } .modo button.on { background: var(--orange); }
+    .leyenda { font-size: .72rem; color: var(--muted); margin-top: 4px; }
+    @media (max-width: 900px) { main, .fila2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<header>
+  <div class="logo">VRP <span>Chile</span> · archivo de detecciones</div>
+  <a href="index.html">Vista principal</a> <a href="mosaico.html">Mosaico</a>
+</header>
+
+<div class="aviso">
+  <b>Estos datos no son de MIROVA.</b> MIROVA publica su archivo histórico (OSF v2.5) hasta el 2025-12-31. Esta página
+  ofrece la misma consulta con las detecciones de <b>VRP Chile</b>, la réplica que corre el código operacional de MIROVA,
+  desde el 2025-02-15 en adelante, en las mismas columnas del archivo de MIROVA (más cuatro nuestras al final).
+  Los <b>42 volcanes preliminares</b> están <b>sin referencia de MIROVA</b>: nadie ha comparado aún sus detecciones con
+  una fuente independiente. Diferencias con el archivo de MIROVA: las pasadas diurnas con potencia empiezan el 2026-11-02
+  y sólo en los 11 volcanes que MIROVA vigila; el satélite 5 es NOAA-21, que su archivo no tiene; la clase volcánica sale
+  del radio interior (cumbre o lejana) y en los preliminares de un radio de 5 km (columna Clase_derivada); MIROVA no publicó
+  su regla de clase. Detalle de cada columna en <code>scripts/build_archivo_json.py</code> del repositorio.
+</div>
+
+<main>
+  <aside>
+    <h3>Volcán</h3>
+    <label for="volcan">Volcán 1</label><select id="volcan"></select>
+    <label for="volcan2">Comparar con volcán 2</label><select id="volcan2"></select>
+    <h3>Fechas</h3>
+    <div class="par"><div><label for="desde">Desde</label><input type="date" id="desde"></div>
+      <div><label for="hasta">Hasta</label><input type="date" id="hasta"></div></div>
+    <div class="par"><button class="sec" id="b2026" type="button">2026</button><button class="sec" id="btodo" type="button">Todo</button></div>
+    <h3>Filtros</h3>
+    <div class="par">
+      <div><label for="satelite">Satélite</label><select id="satelite"><option value="">Todos</option><option value="1">MODIS/Terra</option>
+        <option value="2">MODIS/Aqua</option><option value="3">VIIRS/Suomi</option><option value="4">VIIRS/NOAA-20</option><option value="5">VIIRS/NOAA-21</option></select></div>
+      <div><label for="resolucion">Resolución</label><select id="resolucion"><option value="">Todas</option><option value="375">375 m</option>
+        <option value="750">750 m</option><option value="1000">1 km</option></select></div>
+      <div><label for="clase">Clase</label><select id="clase"><option value="">Todas</option><option value="1" selected>Volcánica</option><option value="0">Otra</option></select></div>
+      <div><label for="dia">Día o noche</label><select id="dia"><option value="">Todas</option><option value="0">Noche</option><option value="1">Día</option></select></div>
+    </div>
+    <label>Cenit del satélite (°)</label><div class="par"><input id="zenMin" type="number" placeholder="mín"><input id="zenMax" type="number" placeholder="máx"></div>
+    <label>Azimut del satélite (°)</label><div class="par"><input id="aziMin" type="number" placeholder="mín"><input id="aziMax" type="number" placeholder="máx"></div>
+    <label>VRP (MW)</label><div class="par"><input id="vrpMin" type="number" step="any" placeholder="mín"><input id="vrpMax" type="number" step="any" placeholder="máx"></div>
+    <label>Distancia máxima (km)</label><div class="par"><input id="distMin" type="number" step="any" placeholder="mín"><input id="distMax" type="number" step="any" placeholder="máx"></div>
+    <label>Latitud</label><div class="par"><input id="latMin" type="number" step="any" placeholder="mín"><input id="latMax" type="number" step="any" placeholder="máx"></div>
+    <label>Longitud</label><div class="par"><input id="lonMin" type="number" step="any" placeholder="mín"><input id="lonMax" type="number" step="any" placeholder="máx"></div>
+    <button id="aplicar" type="button">Aplicar filtros</button>
+    <button class="sec" id="limpiar" type="button">Limpiar filtros</button>
+  </aside>
+
+  <div class="derecha">
+    <section class="panel">
+      <div class="controles">
+        <div><label for="param">Parámetro</label><select id="param"><option value="VRP">VRP</option><option value="Npix">Npix</option>
+          <option value="Max_Dist">Max_Dist</option><option value="LAT">LAT</option><option value="LON">LON</option><option value="SatZen">SatZen</option></select></div>
+        <div><label for="tipo">Gráfico</label><select id="tipo"><option value="barras">Barras</option><option value="lineapuntos">Línea y puntos</option>
+          <option value="linea">Línea</option><option value="puntos">Puntos</option></select></div>
+        <div><label for="escala">Escala Y</label><select id="escala"><option value="log">Logarítmica</option><option value="linear">Lineal</option></select></div>
+        <div><label for="agg">Agregación</label><select id="agg"><option value="ninguna">Ninguna</option><option value="diaria">Máximo diario</option>
+          <option value="semanal" selected>Media semanal</option><option value="mensual">Media mensual</option></select></div>
+        <div class="exp"><button id="xcrudo" type="button">Crudo (.csv)</button><button id="xagg" type="button">Agregado (.csv)</button><button id="xest" type="button">Estadísticas (.csv)</button></div>
+      </div>
+      <p id="estado">Cargando…</p>
+      <div class="grafico"><canvas id="g1"></canvas></div>
+      <p class="leyenda">Agregación: el máximo diario es la mayor VRP del día; la media semanal, la de todas las pasadas de lunes a
+        domingo; la mensual, la de las medias semanales que empiezan en el mes. La energía acumulada suma el máximo de cada día
+        × 86.400 s (la misma cuenta del archivo de MIROVA, comprobada contra su explorador).</p>
+    </section>
+    <div class="fila2">
+      <section class="panel"><h3>Mapa</h3>
+        <div class="modo"><button id="mPuntos" class="on" type="button">Puntos</button> <button id="mGrilla" type="button">Grilla</button></div>
+        <div id="mapa"></div>
+        <p class="leyenda" id="leyMapa"></p></section>
+      <section class="panel"><h3>Energía acumulada (J)</h3><div class="grafico bajo"><canvas id="g2"></canvas></div></section>
+    </div>
+    <div class="fila2">
+      <section class="panel"><h3>Estadísticas</h3><div class="tabla"><table id="test"></table></div></section>
+      <section class="panel"><h3>Últimas 300 filas filtradas</h3><div class="tabla"><table id="tfilas"></table></div></section>
+    </div>
+  </div>
+</main>
+
+<script>
+"use strict";
+const BASE_PATH = window.location.pathname.includes("/frontend/") ? "/" : "";
+const R = window.ArchivoVrp;
+const COLORES = ["#ff7043", "#00bcd4"];
+const CLASES_VRP = [[10, "#2e7d32", "< 10"], [100, "#fbc02d", "10 a 100"], [1000, "#ef6c00", "100 a 1.000"], [10000, "#c62828", "1.000 a 10.000"], [Infinity, "#6a1b9a", "≥ 10.000"]];
+const cache = {};
+let indice = null, g1 = null, g2 = null, mapa = null, capa = null, modoMapa = "puntos";
+const $ = id => document.getElementById(id);
+
+async function leer(url) {
+  const r = await fetch(url, { cache: "no-cache" });
+  if (!r.ok) throw new Error("HTTP " + r.status + " en " + url);
+  return r.json();
+}
+async function filasDe(nombre) {
+  if (!cache[nombre]) {
+    const d = await leer(BASE_PATH + "data/archivo/" + encodeURIComponent(nombre) + ".json");
+    d.objetos = d.filas.map(f => Object.fromEntries(d.columnas.map((c, i) => [c, f[i]])));
+    cache[nombre] = d;
+  }
+  return cache[nombre];
+}
+function filtros() {
+  const f = {};
+  for (const k of ["desde", "hasta", "satelite", "resolucion", "clase", "dia", "zenMin", "zenMax", "aziMin", "aziMax",
+                   "vrpMin", "vrpMax", "distMin", "distMax", "latMin", "latMax", "lonMin", "lonMax"]) f[k] = $(k).value;
+  return f;
+}
+function etiqueta(v) { return v.display + (v.preliminar ? " (preliminar)" : ""); }
+function llenarSelectores() {
+  const grupos = [["Con referencia de MIROVA", indice.filter(v => !v.preliminar)], ["Preliminares, sin referencia de MIROVA", indice.filter(v => v.preliminar)]];
+  for (const id of ["volcan", "volcan2"]) {
+    const s = $(id);
+    if (id === "volcan2") s.add(new Option("Ninguno", ""));
+    for (const [nom, vs] of grupos) {
+      const g = document.createElement("optgroup"); g.label = nom;
+      for (const v of vs) g.appendChild(new Option(etiqueta(v) + " · " + v.n + " filas", v.name));
+      s.appendChild(g);
+    }
+  }
+  const q = new URLSearchParams(location.search);
+  $("volcan").value = q.get("volcan") && indice.some(v => v.name === q.get("volcan")) ? q.get("volcan") : "Lascar";
+  $("volcan2").value = q.get("volcan2") || "";
+}
+function valorParam(r, p) {
+  const v = r[p];
+  if (v === "" || v == null) return null;
+  if (p === "VRP") return v / 1e6;
+  if (p === "Max_Dist") return v / 1000;
+  return Number(v);
+}
+const UNIDAD = { VRP: "VRP (MW)", Npix: "Npix", Max_Dist: "Max_Dist (km)", LAT: "LAT (°)", LON: "LON (°)", SatZen: "SatZen (°)" };
+
+function serie(filas, p, agg) {
+  if (agg === "ninguna" || !["VRP", "Npix", "Max_Dist", "SatZen"].includes(p)) {
+    return filas.map(r => ({ x: Date.parse(r.timeUTC.replace(" ", "T") + "Z"), y: valorParam(r, p) })).filter(o => o.y != null);
+  }
+  // agregación de cualquier parámetro numérico: máximo por día, media por semana (lunes) y mensual de semanas
+  const conV = filas.map(r => ({ d: r.timeUTC.slice(0, 10), v: valorParam(r, p) })).filter(o => o.v != null);
+  const por = {};
+  if (agg === "diaria") { for (const o of conV) por[o.d] = Math.max(por[o.d] ?? -Infinity, o.v); }
+  else {
+    const sem = {};
+    for (const o of conV) (sem[R.lunes(o.d)] = sem[R.lunes(o.d)] || []).push(o.v);
+    const med = a => a.reduce((x, y) => x + y, 0) / a.length;
+    if (agg === "semanal") for (const w in sem) por[w] = med(sem[w]);
+    else { const mes = {}; for (const w in sem) (mes[w.slice(0, 7) + "-01"] = mes[w.slice(0, 7) + "-01"] || []).push(med(sem[w])); for (const m in mes) por[m] = med(mes[m]); }
+  }
+  return Object.keys(por).sort().map(d => ({ x: Date.parse(d + "T00:00:00Z"), y: por[d] }));
+}
+
+function dibujar(sets) {
+  const p = $("param").value, tipo = $("tipo").value;
+  // LAT y LON son negativas en Chile: no caben en escala logarítmica y no se agregan (sólo el valor de cada pasada)
+  const sinAgg = !["VRP", "Npix", "Max_Dist", "SatZen"].includes(p);
+  const esc = sinAgg ? "linear" : $("escala").value, agg = sinAgg ? "ninguna" : $("agg").value;
+  const ds = sets.map((s, i) => ({
+    label: s.nombre + (agg === "ninguna" ? "" : " · " + $("agg").selectedOptions[0].text.toLowerCase()),
+    data: serie(s.filas, p, agg).filter(o => esc !== "log" || o.y > 0),
+    type: tipo === "barras" ? "bar" : "line", backgroundColor: COLORES[i], borderColor: COLORES[i],
+    showLine: tipo === "linea" || tipo === "lineapuntos", pointRadius: tipo === "linea" ? 0 : 2, borderWidth: 1,
+    barThickness: 2,
+  }));
+  if (g1) g1.destroy();
+  g1 = new Chart($("g1"), { data: { datasets: ds }, options: { animation: false, maintainAspectRatio: false, parsing: false,
+    scales: { x: { type: "time", time: { tooltipFormat: "yyyy-MM-dd HH:mm" }, ticks: { color: "#7a8fa6" } },
+              y: { type: esc === "log" ? "logarithmic" : "linear", title: { display: true, text: UNIDAD[p], color: "#7a8fa6" }, ticks: { color: "#7a8fa6" } } },
+    plugins: { legend: { labels: { color: "#e0e6f0" } } } } });
+  if (g2) g2.destroy();
+  g2 = new Chart($("g2"), { type: "line", data: { datasets: sets.map((s, i) => ({ label: s.nombre, borderColor: COLORES[i], pointRadius: 0, borderWidth: 1.5,
+      data: R.agregar(s.filas).filter(a => a.cum_energy_daily_J !== "").map(a => ({ x: Date.parse(a.date + "T00:00:00Z"), y: a.cum_energy_daily_J })) })) },
+    options: { animation: false, maintainAspectRatio: false, parsing: false,
+      scales: { x: { type: "time", ticks: { color: "#7a8fa6" } }, y: { ticks: { color: "#7a8fa6", callback: v => Number(v).toExponential(1) } } }, plugins: { legend: { labels: { color: "#e0e6f0" } } } } });
+}
+
+function colorVrp(mw) { return CLASES_VRP.find(c => mw < c[0])[1]; }
+function dibujarMapa(sets) {
+  if (!sets.length) return;
+  const v = (typeof VOLCANOES_ALL !== "undefined" ? VOLCANOES_ALL : []).find(x => x.name === sets[0].name);
+  const f0 = sets[0].filas.find(r => r.Volc_LAT !== "");
+  const centro = f0 ? [f0.Volc_LAT, f0.Volc_LON] : (v ? [v.lat, v.lon] : [-30, -70]);
+  if (!mapa) {
+    mapa = L.map("mapa");
+    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+      { attribution: "Esri", maxZoom: 17 }).addTo(mapa);
+  }
+  if (capa) capa.remove();
+  capa = L.layerGroup().addTo(mapa);
+  const radio = sets[0].preliminar ? 5 : (v && v.inner_radius_km);
+  if (radio) L.circle(centro, { radius: radio * 1000, color: "#fff", weight: 1, fill: false, dashArray: "4 4" }).addTo(capa);
+  L.circleMarker(centro, { radius: 4, color: "#fff", fillOpacity: 1 }).addTo(capa);
+  const filas = sets[0].filas.filter(r => r.LAT !== "" && r.LON !== "");
+  if (modoMapa === "puntos") {
+    for (const r of filas) L.circleMarker([r.LAT, r.LON], { radius: 4, weight: 0, fillOpacity: .8, fillColor: colorVrp(r.VRP / 1e6) })
+      .bindTooltip(r.timeUTC + " UTC · " + (r.VRP / 1e6).toFixed(2) + " MW · " + r.Sensor).addTo(capa);
+    $("leyMapa").textContent = "Píxel alertado más caliente de cada pasada, por VRP en MW: " + CLASES_VRP.map(c => c[2]).join(", ") +
+      " (verde a morado). Círculo: radio de la clase volcánica (" + (radio || "sin radio") + " km).";
+  } else {
+    const paso = 0.005, cel = {};
+    for (const r of filas) { const k = Math.floor(r.LAT / paso) + "," + Math.floor(r.LON / paso); cel[k] = (cel[k] || 0) + 1; }
+    const max = Math.max(1, ...Object.values(cel));
+    for (const [k, n] of Object.entries(cel)) {
+      const [i, j] = k.split(",").map(Number);
+      L.rectangle([[i * paso, j * paso], [(i + 1) * paso, (j + 1) * paso]], { weight: 0, fillOpacity: .25 + .6 * n / max, fillColor: n / max > .5 ? "#c62828" : "#ffc107" })
+        .bindTooltip(n + " pasadas").addTo(capa);
+    }
+    $("leyMapa").textContent = "Número de pasadas por celda de 0,005° (unos 550 m): más rojo, más pasadas. Círculo: radio de la clase volcánica.";
+  }
+  mapa.setView(centro, 12);
+}
+
+function tabla(id, cab, filas) {
+  const t = $(id); t.innerHTML = "";
+  const h = t.insertRow(); for (const c of cab) { const th = document.createElement("th"); th.textContent = c; h.appendChild(th); }
+  for (const f of filas) { const tr = t.insertRow(); for (const c of f) tr.insertCell().textContent = c === "" || c == null ? "" : String(c); }
+}
+const fmt = x => typeof x === "number" ? (Number.isInteger(x) ? String(x) : x.toPrecision(5)) : x;
+
+let actual = [], turno = 0;
+async function actualizar() {
+  const mio = ++turno;   // una respuesta lenta de una consulta anterior no pisa a la nueva
+  const nombres = [$("volcan").value, $("volcan2").value].filter((x, i, a) => x && a.indexOf(x) === i);
+  $("estado").textContent = "Cargando…";
+  try {
+    const docs = await Promise.all(nombres.map(filasDe));
+    if (mio !== turno) return;
+    const f = filtros();
+    actual = docs.map(d => ({ name: d.volcano, nombre: d.display, preliminar: d.preliminar, doc: d, filas: R.filtrar(d.objetos, f) }));
+    const q = new URLSearchParams({ volcan: nombres[0] }); if (nombres[1]) q.set("volcan2", nombres[1]);
+    history.replaceState(null, "", "?" + q);
+    $("estado").textContent = actual.map(s => s.nombre + (s.preliminar ? " (preliminar, sin referencia de MIROVA)" : "") + ": " +
+      s.filas.length + " de " + s.doc.filas.length + " filas" + (s.filas.length ? ", " + s.filas[0].timeUTC.slice(0, 10) + " a " +
+      s.filas[s.filas.length - 1].timeUTC.slice(0, 10) : "")).join(" · ") +
+      (actual.length > 1 ? ". El mapa y la tabla de filas muestran el volcán 1; el gráfico, la energía, las estadísticas y las descargas, los dos." : "");
+    dibujar(actual);
+    dibujarMapa(actual);
+    const est = actual.map(s => [s.nombre, R.estadisticas(s.filas)]);
+    const base = est.reduce((a, e) => (e[1].length > a.length ? e[1] : a), []);
+    tabla("test", ["Métrica", ...est.map(e => e[0])], base.map(([k]) => [k, ...est.map(e => fmt((e[1].find(x => x[0] === k) || [])[1]))]));
+    const s0 = actual[0], cols = s0.doc.columnas;
+    tabla("tfilas", cols, s0.filas.slice(-300).reverse().map(r => cols.map(c => fmt(r[c]))));
+  } catch (e) {
+    if (mio !== turno) return;
+    actual = [];
+    $("estado").textContent = "No se pudo leer el archivo (" + e.message + "). Vuelve a intentarlo en unos minutos.";
+  }
+}
+function bajar(texto, nombre) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\uFEFF" + texto], { type: "text/csv;charset=utf-8" }));
+  a.download = nombre; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+const hayDatos = () => { if (actual.length) return true; $("estado").textContent = "Todavía no hay datos cargados para descargar."; return false; };
+const sufijo = () => actual.map(s => s.name).join("_") + "_" + new Date().toISOString().slice(0, 10);
+$("xcrudo").onclick = () => {
+  if (!hayDatos()) return;
+  const cols = actual[0].doc.columnas;
+  bajar(R.csvCrudo(cols, actual.flatMap(s => s.filas.map(r => cols.map(c => r[c])))), "vrpchile_archivo_crudo_" + sufijo() + ".csv");
+};
+$("xagg").onclick = () => hayDatos() && bajar(actual.map(s => (actual.length > 1 ? "# " + s.nombre + "\n" : "") + R.csvAgregado(R.agregar(s.filas))).join(""),
+  "vrpchile_archivo_agregado_" + sufijo() + ".csv");
+$("xest").onclick = () => hayDatos() && bajar(R.csvEstadisticas(actual.map(s => [s.nombre, R.estadisticas(s.filas)])), "vrpchile_archivo_estadisticas_" + sufijo() + ".csv");
+$("aplicar").onclick = actualizar;
+$("limpiar").onclick = () => { for (const el of document.querySelectorAll("aside input")) el.value = "";
+  for (const id of ["satelite", "resolucion", "dia"]) $(id).value = ""; $("clase").value = "1"; $("desde").value = "2026-01-01"; actualizar(); };
+$("b2026").onclick = () => { $("desde").value = "2026-01-01"; $("hasta").value = ""; actualizar(); };
+$("btodo").onclick = () => { $("desde").value = ""; $("hasta").value = ""; actualizar(); };
+for (const id of ["volcan", "volcan2", "param", "tipo", "escala", "agg", "satelite", "resolucion", "clase", "dia"]) $(id).onchange = actualizar;
+$("mPuntos").onclick = () => { modoMapa = "puntos"; $("mPuntos").classList.add("on"); $("mGrilla").classList.remove("on"); dibujarMapa(actual); };
+$("mGrilla").onclick = () => { modoMapa = "grilla"; $("mGrilla").classList.add("on"); $("mPuntos").classList.remove("on"); dibujarMapa(actual); };
+
+(async () => {
+  $("desde").value = "2026-01-01";
+  try { indice = (await leer(BASE_PATH + "data/archivo/indice.json")).volcanes; }
+  catch (e) { $("estado").textContent = "No se pudo leer el índice del archivo (" + e.message + ")."; return; }
+  llenarSelectores();
+  actualizar();
+})();
+</script>
+</body>
+</html>
