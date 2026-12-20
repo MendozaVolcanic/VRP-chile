@@ -136,14 +136,29 @@
         }
         ctx.restore(); return;
       }
-      const alto = a.bottom - a.top < 150 ? 10 : 11, h = alto + 7, cajas = [];
+      // S230: los rótulos «sin Terra» y «sin Suomi NPP» (cese_plataformas.js) entran como cajas ya ocupadas, para que la
+      // máxima o la última no se escriban encima; antes sólo pagaban un costo por ir arriba y a veces lo rozaban.
+      const raizG = typeof window !== "undefined" ? window : globalThis;
+      const ceses = raizG.CesePlataformas && raizG.CesePlataformas.cajasRotulos ? raizG.CesePlataformas.cajasRotulos(c) : [];
+      const alto = a.bottom - a.top < 150 ? 10 : 11, h = alto + 7, cajas = ceses.slice();
       const puntos = o.pasadas.map(p => [x.getPixelForValue(p.t), y.getPixelForValue(p.v)]);
       ctx.font = "600 " + alto + "px 'Segoe UI', sans-serif"; ctx.textBaseline = "middle"; ctx.textAlign = "left";
-      for (const r of rotulos(o.pasadas, o.fmt || (v => v.toFixed(2)))) {
-        const px = x.getPixelForValue(r.p.t), py = y.getPixelForValue(r.p.v), w = ctx.measureText(r.texto).width + 10;
-        const lugar = lugarRotulo(px, py, w, h, a, puntos, cajas);
-        if (!lugar) continue;
-        const [X, Y] = lugar; cajas.push([X, Y, w, h]);
+      // Ubica todos los rótulos partiendo de las cajas ocupadas `base`; devuelve [{r, px, py, w, X, Y}] de los que caben.
+      const ubicar = base => {
+        const ocupadas = base.slice(), res = [];
+        for (const r of rotulos(o.pasadas, o.fmt || (v => v.toFixed(2)))) {
+          const px = x.getPixelForValue(r.p.t), py = y.getPixelForValue(r.p.v), w = ctx.measureText(r.texto).width + 10;
+          const lugar = lugarRotulo(px, py, w, h, a, puntos, ocupadas);
+          if (!lugar) continue;
+          ocupadas.push([lugar[0], lugar[1], w, h]); res.push({ r, px, py, w, X: lugar[0], Y: lugar[1] });
+        }
+        return res;
+      };
+      // S230 (verificador de #1375): si esquivando el cese cabe un rótulo menos (tarjeta baja), se ubican como antes:
+      // un rótulo que roza «sin Terra» es mejor que una máxima sin rótulo.
+      let ubicados = ubicar(cajas);
+      if (ceses.length) { const sinCese = ubicar([]); if (sinCese.length > ubicados.length) ubicados = sinCese; }
+      for (const { r, px, py, w, X, Y } of ubicados) {
         const bx = Math.min(Math.max(px, X + 6), X + w - 6), by = Y > py ? Y : Y + h;
         const an = Math.atan2(py - by, px - bx), ex = px - 6 * Math.cos(an), ey = py - 6 * Math.sin(an);
         ctx.strokeStyle = ctx.fillStyle = "#fff"; ctx.lineWidth = 1.2;

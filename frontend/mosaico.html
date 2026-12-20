@@ -43,14 +43,14 @@ header {
 .logo { font-size: 1.4rem; font-weight: 700; letter-spacing: 1px; }
 .logo span { color: var(--orange); }
 .header-sub { font-size: 0.78rem; color: var(--muted); }
-.header-right { margin-left: auto; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.header-right { margin-left: auto; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; max-width: 100%; min-width: 0; }
 .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); animation: pulse 2s infinite; display: inline-block; }
 @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
 .status-label { font-size: 0.75rem; color: var(--green); display: flex; align-items: center; gap: 6px; }
 #updated-label { font-size: 0.72rem; color: var(--muted); }
 
 /* ── Nav (triple link) ── */
-.nav-links { display: flex; gap: 6px; }
+.nav-links { display: flex; gap: 6px; flex-wrap: wrap; }   /* S230: entre 720 y unos 860 px los dos selectores no cabían y la cabecera se corría de lado */
 .nav-link {
   background: var(--card); color: var(--muted); border: 1px solid var(--border);
   padding: 5px 12px; border-radius: 4px; font-size: 0.78rem; text-decoration: none;
@@ -1359,12 +1359,23 @@ function fijarFoco(si, guardar = true) {
   if (guardar) guardarPreferencia("vrp_mosaico_foco", si ? "si" : "no");
   pintarBarraTarjetas(); renderMosaico();
 }
+// S230: la clave explicaba niveles y distancia, pero no las rayas naranjas de arriba del gráfico (plugin de
+// crater_no_medido.js): el operador veía una marca sin saber si era un problema del volcán o de la medición. Llena: una
+// pasada de esa noche no midió el cráter; hueca: la MIR saturó en el cráter de noche (la potencia es un mínimo o el
+// techo del sensor, según el record: CraterNoMedido.consecuenciaSat). Sólo display.
+function claveRayasCrater() {
+  if (typeof CraterNoMedido === "undefined") return "";
+  const c = CraterNoMedido.COLOR;
+  return "<b>Arriba</b>" +
+    '<span><i class="raya" style="background:' + c + '"></i>una pasada no midió el cráter</span>' +
+    '<span><i class="raya hueca" style="border-color:' + c + '"></i>sensor saturado en el cráter</span>';
+}
 function initBarraTarjetas() {
   if (typeof TarjetaGrafico !== "undefined") {
     document.getElementById("clave-tarjetas").innerHTML = "<b>Nivel</b>" + TarjetaGrafico.NIVELES.map(n =>
       '<span><i style="background:rgba(' + n.rgb + ',0.6)"></i>' + n.rotulo + "</span>").join("") + "<b>Distancia</b>" +
       '<span><i class="redondo" style="background:' + colorPuntoDistancia(0) + '"></i>a menos de 5 km</span><span><i class="redondo" style="background:' +
-      colorPuntoDistancia(5) + '"></i>5 km o más</span>';
+      colorPuntoDistancia(5) + '"></i>5 km o más</span>' + claveRayasCrater();
     document.getElementById("formas-foco").innerHTML = TarjetaGrafico.FAMILIAS.map(f => "<span>" + TarjetaGrafico.iconoForma(f) + f + "</span>").join("");
   }
   for (const b of document.querySelectorAll("#barra-tarjetas [data-escala]")) b.addEventListener("click", () => {
