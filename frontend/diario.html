@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VRP Chile: Revisión por fecha · 11 Tier A</title>
+<title>VRP Chile: Revisión por fecha · 11 volcanes con MIROVA</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
 <script src="periodo.js"></script><!-- S153: período (noche o rango) común a las tres vistas --> <script src="diurno.js"></script><!-- S193: qué pasada nuestra es diurna (MODIS de día) y su sol; misma línea por G8 --> <script src="etiqueta_sensor.js"></script><!-- S220: nombre del sensor con satélite y resolución (sólo display); misma línea por G8 -->
@@ -99,7 +99,7 @@ footer a:hover { text-decoration: underline; }
     <strong>VRP CHILE</strong>
     <span class="status-badge" style="margin-left: 10px;">📊 Revisión por fecha</span>
     <span style="margin-left: 14px; color: var(--muted); font-size: 0.92em;">
-      vía «código MIROVA» (port del código operacional de MIROVA) <!-- S223: decía «Driver A + Driver B Phase 1 (Coppola 2016a Tabla 1)», de S33; producción es la vía desde noviembre de 2026 (D34, D36) -->
+      detector «código MIROVA» (traducción del código operacional de MIROVA) <!-- S223: decía «Driver A + Driver B Phase 1 (Coppola 2016a Tabla 1)», de S33; producción es la vía desde noviembre de 2026 (D34, D36) -->
     </span>
   </div>
   <div>
@@ -117,14 +117,14 @@ footer a:hover { text-decoration: underline; }
     <span id="periodo-rango" hidden>
       <input type="date" id="periodo-desde" aria-label="Desde (fecha UTC)"> a <input type="date" id="periodo-hasta" aria-label="Hasta (fecha UTC)">
     </span>
-    <a href="index.html" class="btn-ui" id="link-index">🏠 Dashboard principal</a>
+    <a href="index.html" class="btn-ui" id="link-index">🏠 Vista principal</a>
     <a href="mosaico.html" class="btn-ui" id="link-mosaico">▦ Mosaico</a>
   </div>
 </div>
 
 <header>
-  <h1>Revisión por fecha: VRP por volcán Tier A</h1>   <!-- S225: la sección «Vista diaria» pasó a llamarse «Revisión por fecha»; el archivo sigue siendo diario.html para no romper enlaces -->
-  <div class="sub">Comparación VRP MIROVA-equivalente nuestro vs MIROVA NRT (tabla publicada ▲ e imagen por OCR ◇; ✕ = VRP de su imagen con distancia desconocida, la imagen de MIROVA era de otra pasada; ☀ = alerta de MIROVA en pasada diurna, puede incluir reflejo solar; nuestras pasadas diurnas, MODIS y VIIRS, van aparte con ☀) · <span id="periodo-rotulo">ventana 90d</span></div>
+  <h1>Revisión por fecha: VRP de los 11 volcanes con MIROVA</h1>   <!-- S225: la sección «Vista diaria» pasó a llamarse «Revisión por fecha»; el archivo sigue siendo diario.html para no romper enlaces -->
+  <div class="sub">Nuestro VRP comparado con el de MIROVA. Símbolos de MIROVA: ▲ de su tabla publicada · ◇ leído de su imagen · ✕ leído de su imagen con distancia desconocida (era de otra pasada) · ☀ pasada de día, puede incluir reflejo solar. Nuestras pasadas de día (MODIS y VIIRS) van aparte, con ☀ · <span id="periodo-rotulo">ventana 90d</span></div>
   <div class="ts-note">⏰ Todas las horas en UTC · botón ⛶ para ampliar una tarjeta</div>
 </header>
 
@@ -146,7 +146,7 @@ footer a:hover { text-decoration: underline; }
 </div>
 
 <footer>
-  <div><b>VRP Chile</b> · Sistema independiente clon MIROVA · Tier A 11 volcanes monitoreados por MIROVA NRT</div>
+  <div><b>VRP Chile</b> · Réplica independiente de MIROVA · los 11 volcanes que MIROVA publica en tiempo casi real</div>
   <div style="margin-top: 8px;">
     <a href="https://github.com/MendozaVolcanic/VRP-chile" target="_blank">GitHub</a> ·
     <a href="https://www.mirovaweb.it/" target="_blank">MIROVA Web</a> ·
@@ -750,7 +750,7 @@ function textoMaxDiaDiario(maxDia) {
     texto: DiurnoTablero.SIMBOLO + " máx. de día: " + maxDia.v.toFixed(2) + " MW" +
       (m ? " · " + CraterNoMedido.SIMBOLO + " " + CraterNoMedido.textoCrater(m) : ""),
     title: "Máximo de las pasadas de día del período: " + dt + " UTC, " + (nombreSensor(r.sensor) || "sensor sin dato") + ". " +
-      "De día la lectura puede incluir reflejo solar, así que no entra en «Max VRP» ni en la mediana, que son de la noche." +
+      "De día la lectura puede incluir reflejo solar, así que no entra en «Máx. VRP» ni en la mediana, que son de la noche." +
       (m ? " " + CraterNoMedido.tituloCrater(m) : ""),
   };
 }
@@ -903,9 +903,9 @@ function desgloseMirova(lista) {
 function textoNocturnas(d) {
   if (!d || d.diurnas === 0) return null;
   return { texto: " (" + d.nocturnas + " de noche)",
-    title: "«det. nuestras» cuenta pasadas nocturnas (las pasadas de día de MODIS y VIIRS, si las " +   // S216
+    title: "«detecciones nuestras» cuenta pasadas nocturnas (las pasadas de día de MODIS y VIIRS, si las " +   // S216
       "hay, se cuentan aparte con ☀). De las " + (d.nocturnas + d.diurnas) + " alertas de MIROVA en la ventana, " +
-      d.diurnas + " son de pasadas diurnas; lo comparable con «det. nuestras» son las " + d.nocturnas + " nocturnas." };
+      d.diurnas + " son de pasadas diurnas; lo comparable con «detecciones nuestras» son las " + d.nocturnas + " nocturnas." };
 }
 // Aviso del recuadro sin gráfico: no decir «sin detecciones» cuando lo que pasó es que un archivo no cargó.
 function mensajeSinGrafico(jsonData, mirovaForVolc, rotuloPeriodo) {
@@ -996,9 +996,9 @@ function renderCard(volc, jsonData, mirovaForVolc) {
   const c1 = textoConteo(stats.n_det_us);   // S192 (F5-105): «no cargó» en vez de un 0 falso
   const b1 = el("b"); b1.textContent = c1.texto;
   if (c1.falla) { b1.className = "falla-carga"; s1.title = "No cargó el archivo de nuestros datos de este volcán: el conteo no es cero, es desconocido. Recarga la página."; }
-  if (c1.falla) s1.appendChild(document.createTextNode("det. nuestras: "));
+  if (c1.falla) s1.appendChild(document.createTextNode("detecciones nuestras: "));
   s1.appendChild(b1);
-  if (!c1.falla) s1.appendChild(document.createTextNode(" det. nuestras"));
+  if (!c1.falla) s1.appendChild(document.createTextNode(" detecciones nuestras"));
   const sAgua = marcaAguaPeriodo(volc, stats.det_recs);   // S193
   if (sAgua) s1.appendChild(sAgua);
   // S222: aviso fijo de los volcanes cuya fuente publicada es calor de lago (frontend/agua.js, AguaTablero.avisoFijo). POR
@@ -1012,7 +1012,7 @@ function renderCard(volc, jsonData, mirovaForVolc) {
     const sDia = el("span", "det-diurnas");
     sDia.textContent = " (+" + stats.n_det_dia + " " + DiurnoTablero.SIMBOLO + " de día)";
     sDia.title = stats.n_det_dia + " detecciones del período son de pasadas diurnas (MODIS), que pueden incluir reflejo solar." +
-      " No entran en «det. nuestras», el máximo ni la mediana, que son de la noche; en el gráfico van con su sol.";
+      " No entran en «detecciones nuestras», el máximo ni la mediana, que son de la noche; en el gráfico van con su sol.";
     s1.appendChild(sDia);
   }
   if (stats.lejanas_cumbre) {   // S194: la regla «radiante» (D8') las ubica lejos; esta vista no tiene mapa ni lista
@@ -1082,9 +1082,9 @@ function renderCard(volc, jsonData, mirovaForVolc) {
   const s3 = el("span", "stat");
   const _censurado = esValorCensurado(stats.max_us);
   s3.title = _censurado ? TXT_VALOR_CENSURADO
-    : "Máximo diario de la ventana. Puede estar dominado por un valor máximo aislado " +
-      "(p.ej. un residuo path D MODIS capado a 5.00 MW). La mediana da el nivel habitual.";
-  s3.appendChild(document.createTextNode("Max VRP: "));
+    : "Máximo diario del período. Puede estar dominado por un valor máximo aislado " +
+      "(p. ej. un residuo path D MODIS capado a 5.00 MW). La mediana da el nivel habitual.";
+  s3.appendChild(document.createTextNode("Máx. VRP: "));
   const b3 = el("b"); b3.textContent = stats.max_us > 0 ? stats.max_us.toFixed(2) : "·";
   if (_censurado) b3.style.color = "var(--orange, #e8a33d)";
   s3.appendChild(b3);
