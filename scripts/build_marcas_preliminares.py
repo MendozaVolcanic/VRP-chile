@@ -1,0 +1,377 @@
+#!/usr/bin/env python3
+"""Marcas de las detecciones publicadas en los volcanes preliminares y clase de cada volcán, recalculadas en cada despliegue.
+
+POR QUÉ. El detector de los preliminares es el de MIROVA. En un volcán sin actividad conocida marca también lo que MIROVA
+marcaría: el agua de un lago, que de noche queda más tibia que la roca; el píxel del borde del barrido, unas tres veces
+más grande y más ruidoso que el del nadir; y detecciones sueltas que no se repiten. La auditoría S230 del 2026-12-20
+separó a mano las 629 publicadas de los 42 preliminares con criterios físicos; sólo Irruputuncu y Guallatiri mostraron un
+foco fijo en la cumbre que se apaga hacia el borde del barrido, la firma de un foco chico real. Esa evaluación era una
+foto. Este guion la deja viva: el tablero puede decir qué es cada detección nueva sin que nadie rehaga la auditoría.
+
+QUÉ HACE Y QUÉ NO. Sólo rotula: no cambia ninguna detección, ningún valor publicado ni el nivel de alerta, y no toca el
+detector ni los JSON del repo. Una marca invita a mirar, no descarta: una erupción puede empezar en un lago o en una
+sola pasada. Corre en pages-deploy.yml y escribe un archivo del sitio (data/marcas_preliminares.json).
+
+CÓMO. Los criterios y umbrales son los de la auditoría, copiados como código con cita a su origen (fuera del repo, en
+C:\\vrp-trabajo\\temporales\\s230\\auditoria_42\\scripts\\):
+  publicada    = predicado literal del tablero, vista «Solo cráter» (scripts/marcas_preliminares_predicado.js, copia de
+                 a01_predicado_literal.js). Posición = píxel de mayor temperatura de brillo; sin píxeles, final_hotspot.
+  agua         = AguaTablero.aguaDePasada literal (el píxel más caliente con la mitad o más de su celda sobre la capa
+                 JRC), o fuente fija cuya fracción de agua mediana es 0,5 o más (a03_clasificar.py).
+  fuente fija  = agrupación voraz a 1 km, 3 noches o más; significativa si sus noches superan el cuantil 1 - 0,05/N del
+                 nulo Monte Carlo (las n publicadas al azar en un disco de 5,5 km, 2000 sorteos), con N = número de
+                 preliminares (Bonferroni; 42 en la auditoría) (a03_clasificar.py).
+  firma de foco= tasa de detección VIIRS 375 por pasada válida entre 0 y 20° de cenit de 0,02 o más y al menos 3 veces la
+                 tasa entre 40 y 75° (a03_clasificar.py).
+  borde        = sin fuente significativa ni agua, cenit 55° o más y un solo píxel (a03_clasificar.py).
+  sin_replica  = ninguna OTRA pasada válida de la misma noche (fecha UTC menos 12 h) tiene una detección a 2 km o menos;
+                 la otra banda del mismo paso no cuenta como pasada independiente (a04_lo_que_se_ve.py, con la
+                 exclusión del mismo paso que el informe aplica en H2).
+  v750_sin_banda_i = VIIRS 750 cuyo registro de la banda I del mismo paso existe y es válido pero no tiene ninguna
+                 detección a 2 km o menos (a07_v750_sin_banda_i.py). null si no es V750 o no hay registro I válido.
+Clase de la detección: agua, real_volc, fuente_dudosa, borde o aislada (las de a03). Clase del volcán: «volcanico» si
+tiene alguna real_volc; si no, «agua» si la mitad o más de sus publicadas es agua; si no, «fuente_dudosa» si tiene
+alguna; si no, «aislada»; «sin_publicadas» si no tiene ninguna. Nevado de Longaví queda fijo en «incendio_lejano»: esa
+clase salió de imagen óptica (incendios de verano a 18-31 km), que este guion no puede mirar.
+
+Diferencias con la auditoría, a propósito: el nulo usa random de Python con semilla por tamaño n (230000 + n), no la
+secuencia de numpy, para que la clase de un volcán no cambie cuando otro suma una detección; las pasadas se cuentan sobre
+la unión deduplicada historia + sombra (la auditoría sumaba ambas). Sobre los datos de la auditoría (commit 67e2a4b)
+coinciden 623 de las 629 clases. Las 6 distintas son la fuente de Mocho-Choshuenco: 5 noches en 11 publicadas, contra un
+umbral del nulo de 4,62 en la auditoría y de 5 aquí. Con 2000 sorteos, el cuantil 1 - 0,05/42 se apoya en 2 o 3 sorteos
+de la cola, y una fuente justo en el umbral cambia de lado con la semilla (el verificador del PR #1380 midió 5, 4, 4, 5,
+5 con cinco semillas). Por eso cada volcán publica las noches de su fuente mayor y el umbral: una fuente con noches
+iguales o cercanas al umbral está al borde y su clase no es firme.
+
+Uso: python scripts/build_marcas_preliminares.py --data data --frontend frontend --salida _site/data/marcas_preliminares.json
+Salida: 0 bien; 2 sin datos o si el predicado del tablero no corrió.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import random
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from datetime import datetime, timedelta, timezone
+from functools import lru_cache
+from pathlib import Path
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
+RAIZ = Path(__file__).resolve().parents[1]
+PREDICADO_JS = Path(__file__).resolve().parent / "marcas_preliminares_predicado.js"
+
+# Umbrales de la auditoría S230 (a03, a04, a07). No cambiarlos sin rehacer la auditoría.
+RADIO_FUENTE_KM = 1.0
+NOCHES_FUENTE = 3
+DISCO_NULO_KM = 5.5
+SORTEOS_NULO = 2000
+ALFA = 0.05
+FRANJAS_CENIT = ((0, 20), (20, 40), (40, 75))
+TASA_NADIR_MIN = 0.02
+RAZON_NADIR_BORDE = 3.0
+AGUA_FUENTE_MED = 0.5
+CENIT_BORDE = 55.0
+RADIO_REPLICA_KM = 2.0
+RADIO_BANDA_I_KM = 2.0
+CLASE_FIJA = {"NevadoDeLongavi": ("incendio_lejano", "imagen óptica de la auditoría S230: incendios de verano a 18-31 km")}
+
+
+def hav(a1, o1, a2, o2):
+    r = math.pi / 180
+    x = math.sin((a2 - a1) * r / 2) ** 2 + math.cos(a1 * r) * math.cos(a2 * r) * math.sin((o2 - o1) * r / 2) ** 2
+    return 2 * 6371.0 * math.asin(math.sqrt(x))
+
+
+def valida(r: dict) -> bool:
+    return not ((r.get("diag_codigo_mirova") or {}).get("motivo_vacio"))
+
+
+@lru_cache(maxsize=None)
+def noche_de(dt: str) -> str:
+    return (datetime.strptime(dt[:16], "%Y-%m-%d %H:%M") - timedelta(hours=12)).date().isoformat()
+
+
+def franja(c):
+    if c is None:
+        return None
+    for k, (a, b) in enumerate(FRANJAS_CENIT):
+        if a <= c < b:
+            return k
+    return None
+
+
+# ---------- nulo Monte Carlo (a03) ----------
+def _max_vecinos(pts):
+    """Máximo de puntos (incluido él mismo) a RADIO_FUENTE_KM o menos de un punto. Grilla de celdas de 1 km."""
+    celdas = {}
+    for i, (x, y) in enumerate(pts):
+        celdas.setdefault((math.floor(x), math.floor(y)), []).append(i)
+    mejor = 0
+    r2 = RADIO_FUENTE_KM ** 2
+    for i, (x, y) in enumerate(pts):
+        cx, cy = math.floor(x), math.floor(y)
+        n = 0
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                for j in celdas.get((cx + dx, cy + dy), ()):
+                    if (pts[j][0] - x) ** 2 + (pts[j][1] - y) ** 2 <= r2:
+                        n += 1
+        mejor = max(mejor, n)
+    return mejor
+
+
+def _cuantil(valores, q):
+    s = sorted(valores)
+    pos = q * (len(s) - 1)
+    lo = math.floor(pos)
+    hi = min(lo + 1, len(s) - 1)
+    return s[lo] + (s[hi] - s[lo]) * (pos - lo)
+
+
+_UMBRALES: dict = {}
+
+
+def umbral_nulo(n: int, n_volcanes: int) -> float:
+    clave = (n, n_volcanes)
+    if clave not in _UMBRALES:
+        if n <= 1:
+            _UMBRALES[clave] = 1.0
+        else:
+            rnd = random.Random(230000 + n)
+            st = []
+            for _ in range(SORTEOS_NULO):
+                pts = []
+                for _ in range(n):
+                    rr, th = DISCO_NULO_KM * math.sqrt(rnd.random()), 2 * math.pi * rnd.random()
+                    pts.append((rr * math.cos(th), rr * math.sin(th)))
+                st.append(_max_vecinos(pts))
+            _UMBRALES[clave] = _cuantil(st, 1 - ALFA / n_volcanes)
+    return _UMBRALES[clave]
+
+
+# ---------- fuentes y clases (a03) ----------
+def agrupar(filas):
+    """Agrupación voraz: semilla = la posición con más noches distintas a 1 km; se repite con las libres."""
+    libres = set(range(len(filas)))
+    fuentes = []
+    while libres:
+        best = None
+        for i in sorted(libres):
+            vec = [j for j in sorted(libres)
+                   if hav(filas[i]["lat"], filas[i]["lon"], filas[j]["lat"], filas[j]["lon"]) <= RADIO_FUENTE_KM]
+            nn = len({filas[j]["noche"] for j in vec})
+            if best is None or nn > best[1]:
+                best = (i, nn, vec)
+        fuentes.append((best[2], best[1]))
+        libres -= set(best[2])
+    return fuentes
+
+
+def _mediana(xs):
+    xs = sorted(x for x in xs if x is not None)
+    if not xs:
+        return None
+    m = len(xs) // 2
+    return xs[m] if len(xs) % 2 else (xs[m - 1] + xs[m]) / 2
+
+
+def clasificar(filas, pasadas_v375, n_volcanes):
+    """filas: publicadas (dicts con volcan, noche, lat, lon, familia, cenit, n_pix, sobre_agua, agua_frac).
+    pasadas_v375: {volcan: [pasadas V375 válidas por franja de cenit]}. Devuelve las filas con 'clase' y 'fuente_noches'."""
+    out = [dict(f) for f in filas]
+    por_v = {}
+    for i, f in enumerate(out):
+        por_v.setdefault(f["volcan"], []).append(i)
+    for v in sorted(por_v):
+        idx = por_v[v]
+        sub = [out[i] for i in idx]
+        pas = pasadas_v375.get(v, [0, 0, 0])
+        for vec, nn in agrupar(sub):
+            s2 = [sub[j] for j in vec]
+            umbral = umbral_nulo(len(sub), n_volcanes) if nn >= NOCHES_FUENTE else None   # el nulo, sólo si hace falta
+            sig = umbral is not None and nn > umbral
+            tasa = []
+            for k in range(3):
+                num = sum(1 for f in s2 if f["familia"] == "V375" and franja(f["cenit"]) == k)
+                tasa.append(num / pas[k] if pas[k] else None)
+            agua_med = _mediana([f.get("agua_frac") for f in s2])
+            for f in s2:
+                if f.get("sobre_agua") == 1 or (nn >= NOCHES_FUENTE and agua_med is not None and agua_med >= AGUA_FUENTE_MED):
+                    c = "agua"
+                elif sig:
+                    t0, t2 = tasa[0], tasa[2]
+                    c = ("real_volc" if t0 is not None and t0 >= TASA_NADIR_MIN and (t2 is None or t0 >= RAZON_NADIR_BORDE * t2)
+                         else "fuente_dudosa")
+                elif f["cenit"] is not None and f["cenit"] >= CENIT_BORDE and f["n_pix"] == 1:
+                    c = "borde"
+                else:
+                    c = "aislada"
+                f["clase"] = c
+                f["fuente_noches"] = nn
+                f["fuente_significativa"] = bool(sig)
+                f["umbral_nulo"] = umbral
+    return out
+
+
+def clase_volcan(clases, nombre):
+    if nombre in CLASE_FIJA:
+        return CLASE_FIJA[nombre][0]
+    if not clases:
+        return "sin_publicadas"
+    if "real_volc" in clases:
+        return "volcanico"
+    if sum(c == "agua" for c in clases) >= 0.5 * len(clases):
+        return "agua"
+    if "fuente_dudosa" in clases:
+        return "fuente_dudosa"
+    return "aislada"
+
+
+# ---------- réplica (a04) y banda I (a07) ----------
+def _detecta_cerca(r, lat, lon, radio):
+    return any(p.get("lat") is not None and p.get("lon") is not None and hav(lat, lon, p["lat"], p["lon"]) <= radio
+               for p in (r.get("anomaly_pixels") or []))
+
+
+def sin_replica(lat, lon, rec, recs_volcan):
+    noche = noche_de(rec["datetime_utc"])
+    for r in recs_volcan:
+        if r["datetime_utc"] == rec["datetime_utc"]:      # el mismo paso (también la otra banda) no es independiente
+            continue
+        if noche_de(r["datetime_utc"]) != noche or not valida(r):
+            continue
+        if not (((r.get("primary_cluster") or {}).get("vrp_mw") or 0) > 0):
+            continue
+        if _detecta_cerca(r, lat, lon, RADIO_REPLICA_KM):
+            return False
+    return True
+
+
+def v750_sin_banda_i(lat, lon, dt, sensor, indice):
+    if not sensor.endswith("_750"):
+        return None
+    ri = indice.get((dt, sensor[:-4]))
+    if ri is None or not valida(ri):
+        return None
+    return not _detecta_cerca(ri, lat, lon, RADIO_BANDA_I_KM)
+
+
+def contar_pasadas_v375(recs: dict):
+    """Pasadas VIIRS 375 válidas por franja de cenit (denominador de la firma de foco, a03)."""
+    cnt = [0, 0, 0]
+    for r in recs.values():
+        s = r.get("sensor") or ""
+        if s.startswith("VIIRS") and not s.endswith("_750") and valida(r):
+            k = franja(r.get("sensor_zenith_deg"))
+            if k is not None:
+                cnt[k] += 1
+    return cnt
+
+
+# ---------- armado ----------
+def _cargar(data: Path, nombre: str):
+    recs = {}
+    for dn in ("historia_34", "sombra_34"):       # la sombra gana, como Historia34.unir
+        p = data / dn / f"{nombre}.json"
+        if p.exists():
+            for r in json.loads(p.read_text(encoding="utf-8")).get("records") or []:
+                recs[(r["datetime_utc"], r["sensor"])] = r
+    return recs
+
+
+def correr_predicado(data: Path, frontend: Path):
+    node = shutil.which("node")
+    if node is None:
+        raise RuntimeError("no hay node")
+    with tempfile.TemporaryDirectory() as td:
+        sal = Path(td) / "pred.json"
+        cp = subprocess.run([node, str(PREDICADO_JS), str(data), str(frontend), str(sal)], capture_output=True, text=True,
+                            encoding="utf-8")
+        if cp.returncode != 0:
+            raise RuntimeError("el predicado del tablero falló: " + (cp.stderr or "")[-800:])
+        return json.loads(sal.read_text(encoding="utf-8"))
+
+
+def armar(data: Path, frontend: Path):
+    pred = correr_predicado(data, frontend)
+    prel = pred["preliminares"]
+    filas = [f for f in pred["filas"] if f.get("lat") is not None and f.get("lon") is not None]
+    recs = {v["name"]: _cargar(data, v["name"]) for v in prel}
+    pas = {v: contar_pasadas_v375(rr) for v, rr in recs.items()}
+    clas = clasificar(filas, pas, n_volcanes=len(prel))
+    por_noche = {}
+    for v, rr in recs.items():
+        g = por_noche[v] = {}
+        for r in rr.values():
+            g.setdefault(noche_de(r["datetime_utc"]), []).append(r)
+    det = {}
+    por_v = {}
+    for f in clas:
+        v = f["volcan"]
+        rr = recs[v]
+        rec = rr.get((f["datetime_utc"], f["sensor"]), {"datetime_utc": f["datetime_utc"], "sensor": f["sensor"]})
+        det[f"{v}|{f['datetime_utc']}|{f['sensor']}"] = {
+            "clase": f["clase"],
+            "agua": f["clase"] == "agua",
+            "borde": f["clase"] == "borde",
+            "sin_replica": sin_replica(f["lat"], f["lon"], rec, por_noche[v].get(f["noche"], [])),
+            "v750_sin_banda_i": v750_sin_banda_i(f["lat"], f["lon"], f["datetime_utc"], f["sensor"], rr),
+            "fuente_noches": f["fuente_noches"],
+            "vrp_mw": round(f["pub_crater"], 4),
+        }
+        por_v.setdefault(v, []).append(f)
+    vol = {}
+    for v in prel:
+        fs = por_v.get(v["name"], [])
+        clases = [f["clase"] for f in fs]
+        conteo = {c: clases.count(c) for c in sorted(set(clases))}
+        e = {"clase": clase_volcan(clases, v["name"]), "n_publicadas": len(fs), "por_clase": conteo,
+             "ultima_publicada": max((f["datetime_utc"] for f in fs), default=None),
+             "primer_record": min((k[0] for k in recs[v["name"]]), default=None),
+             "fuente_max_noches": max((f["fuente_noches"] for f in fs), default=None),
+             "umbral_nulo": (round(umbral_nulo(len(fs), len(prel)), 3) if fs else None)}
+        if v["name"] in CLASE_FIJA:
+            e["clase_calculada"] = clase_volcan(clases, "")
+            e["clase_fija_por"] = CLASE_FIJA[v["name"]][1]
+        vol[v["name"]] = e
+    return {"calculado_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M"),
+            "origen": "auditoría S230 (2026-12-20), scripts/build_marcas_preliminares.py",
+            "n_preliminares": len(prel), "volcanes": vol, "detecciones": det}
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--data", default="data")
+    ap.add_argument("--frontend", default=str(RAIZ / "frontend"))
+    ap.add_argument("--salida", required=True)
+    a = ap.parse_args(argv)
+    data = Path(a.data)
+    if not (data / "sombra_34").is_dir() and not (data / "historia_34").is_dir():
+        print(f"sin datos de preliminares en {data}", file=sys.stderr)
+        return 2
+    t0 = time.time()
+    try:
+        J = armar(data, Path(a.frontend))
+    except RuntimeError as e:
+        print(str(e), file=sys.stderr)
+        return 2
+    sal = Path(a.salida)
+    sal.parent.mkdir(parents=True, exist_ok=True)
+    sal.write_text(json.dumps(J, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    cl = {}
+    for e in J["volcanes"].values():
+        cl[e["clase"]] = cl.get(e["clase"], 0) + 1
+    print(f"marcas_preliminares: {len(J['detecciones'])} publicadas en {J['n_preliminares']} preliminares; "
+          f"clases {cl}; {time.time() - t0:.1f} s")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
