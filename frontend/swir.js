@@ -231,7 +231,7 @@
     const pcc = !!volcan && volcan.nombre === "PuyehueCordonCaulle";
     if (enCatalogo) {
       let t = "La cruz es el punto del catálogo del volcán (volcanoes.yaml), centro de la caja, no necesariamente el cráter activo.";
-      if (pcc) t += " En Puyehue-Cordón Caulle ese punto queda a 7,6 km del cráter de 2011 y esta caja (anterior a S220) deja afuera el cráter y Las Sopas.";
+      if (pcc) t += " En Puyehue-Cordón Caulle ese punto queda a 7,6 km del cráter de 2011 y esta caja (la anterior al cambio de centro) deja afuera el cráter y Las Sopas.";
       return t;
     }
     if (pcc) return "La cruz es el centro de la caja: el cráter de 2011 (vent de volcanoes.yaml), no el punto del catálogo. La caja cubre también los campos geotermales El Azufral y Las Sopas.";
@@ -250,7 +250,7 @@
     const pcc = !!volcan && volcan.nombre === "PuyehueCordonCaulle";
     if (pcc && viejas.length) {
       return `Esta serie mezcla dos cajas. Las ${viejas.length} escenas entre ${fecha(viejas[0])} y ${fecha(viejas[viejas.length - 1])} ` +
-        "usan la caja anterior, centrada en el punto del catálogo, que deja afuera el cráter de 2011 y Las Sopas. Desde S220 la caja " +
+        "usan la caja anterior, centrada en el punto del catálogo, que deja afuera el cráter de 2011 y Las Sopas. Desde el cambio, la caja " +
         "se centra en el cráter de 2011 y cubre también El Azufral y Las Sopas (primera escena con la caja nueva: " +
         `${nuevas.length ? fecha(nuevas[0]) : "todavía ninguna"}). Las cuentas de antes y después no se comparan.`;
     }
@@ -413,7 +413,7 @@
     });
     return "<thead><tr><th>Fecha (UTC)</th><th>Satélite (píxel)</th><th>Nivel</th><th>Nube en la caja</th><th>Dato válido en la caja</th>" +
       "<th>Píxeles alertados</th><th>Cúmulos</th><th>TI máx.</th>" +
-      "<th>Dist. al centro de la caja (punto del catálogo; en Cordón Caulle desde S220, cráter de 2011) (km)</th><th>Error</th></tr></thead><tbody>" +
+      "<th>Dist. al centro de la caja (punto del catálogo; en Cordón Caulle, desde el cambio de caja, cráter de 2011) (km)</th><th>Error</th></tr></thead><tbody>" +
       filas.join("") + "</tbody>";
   }
 

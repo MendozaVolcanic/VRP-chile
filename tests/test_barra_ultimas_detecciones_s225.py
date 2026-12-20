@@ -156,6 +156,6 @@ def test_encabezados_sin_el_desglose_y_entrada_del_mosaico_llana():
 def test_revision_por_fecha_en_enlaces_y_titulo():
     assert re.search(r'<a href="diario\.html" id="link-diario"[^>]*>📊 Revisión por fecha</a>', IDX)
     assert re.search(r'<a href="diario\.html" class="nav-link" id="link-diario">📊 Revisión por fecha</a>', MOS)
-    assert "<title>VRP Chile: Revisión por fecha · 11 Tier A</title>" in DIA
+    assert "<title>VRP Chile: Revisión por fecha · 11 volcanes con MIROVA</title>" in DIA
     for nombre, src in (("index", IDX), ("mosaico", MOS), ("diario", DIA)):
         assert "Vista Diaria" not in src and ">📊 Diario<" not in src, nombre
