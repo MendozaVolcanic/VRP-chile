@@ -36,8 +36,12 @@ clase salió de imagen óptica (incendios de verano a 18-31 km), que este guion 
 
 Diferencias con la auditoría, a propósito: el nulo usa random de Python con semilla por tamaño n (230000 + n), no la
 secuencia de numpy, para que la clase de un volcán no cambie cuando otro suma una detección; las pasadas se cuentan sobre
-la unión deduplicada historia + sombra (la auditoría sumaba ambas). Sobre los datos de la auditoría, las clases salen
-iguales (lo comprobó el PR que agregó este guion).
+la unión deduplicada historia + sombra (la auditoría sumaba ambas). Sobre los datos de la auditoría (commit 67e2a4b)
+coinciden 623 de las 629 clases. Las 6 distintas son la fuente de Mocho-Choshuenco: 5 noches en 11 publicadas, contra un
+umbral del nulo de 4,62 en la auditoría y de 5 aquí. Con 2000 sorteos, el cuantil 1 - 0,05/42 se apoya en 2 o 3 sorteos
+de la cola, y una fuente justo en el umbral cambia de lado con la semilla (el verificador del PR #1380 midió 5, 4, 4, 5,
+5 con cinco semillas). Por eso cada volcán publica las noches de su fuente mayor y el umbral: una fuente con noches
+iguales o cercanas al umbral está al borde y su clase no es firme.
 
 Uso: python scripts/build_marcas_preliminares.py --data data --frontend frontend --salida _site/data/marcas_preliminares.json
 Salida: 0 bien; 2 sin datos o si el predicado del tablero no corrió.
@@ -191,7 +195,8 @@ def clasificar(filas, pasadas_v375, n_volcanes):
         pas = pasadas_v375.get(v, [0, 0, 0])
         for vec, nn in agrupar(sub):
             s2 = [sub[j] for j in vec]
-            sig = nn >= NOCHES_FUENTE and nn > umbral_nulo(len(sub), n_volcanes)   # el nulo, sólo si hace falta
+            umbral = umbral_nulo(len(sub), n_volcanes) if nn >= NOCHES_FUENTE else None   # el nulo, sólo si hace falta
+            sig = umbral is not None and nn > umbral
             tasa = []
             for k in range(3):
                 num = sum(1 for f in s2 if f["familia"] == "V375" and franja(f["cenit"]) == k)
@@ -211,6 +216,7 @@ def clasificar(filas, pasadas_v375, n_volcanes):
                 f["clase"] = c
                 f["fuente_noches"] = nn
                 f["fuente_significativa"] = bool(sig)
+                f["umbral_nulo"] = umbral
     return out
 
 
@@ -257,6 +263,18 @@ def v750_sin_banda_i(lat, lon, dt, sensor, indice):
     return not _detecta_cerca(ri, lat, lon, RADIO_BANDA_I_KM)
 
 
+def contar_pasadas_v375(recs: dict):
+    """Pasadas VIIRS 375 válidas por franja de cenit (denominador de la firma de foco, a03)."""
+    cnt = [0, 0, 0]
+    for r in recs.values():
+        s = r.get("sensor") or ""
+        if s.startswith("VIIRS") and not s.endswith("_750") and valida(r):
+            k = franja(r.get("sensor_zenith_deg"))
+            if k is not None:
+                cnt[k] += 1
+    return cnt
+
+
 # ---------- armado ----------
 def _cargar(data: Path, nombre: str):
     recs = {}
@@ -286,15 +304,7 @@ def armar(data: Path, frontend: Path):
     prel = pred["preliminares"]
     filas = [f for f in pred["filas"] if f.get("lat") is not None and f.get("lon") is not None]
     recs = {v["name"]: _cargar(data, v["name"]) for v in prel}
-    pas = {}
-    for v, rr in recs.items():
-        cnt = [0, 0, 0]
-        for (dt, s), r in rr.items():
-            if s.startswith("VIIRS") and not s.endswith("_750") and valida(r):
-                k = franja(r.get("sensor_zenith_deg"))
-                if k is not None:
-                    cnt[k] += 1
-        pas[v] = cnt
+    pas = {v: contar_pasadas_v375(rr) for v, rr in recs.items()}
     clas = clasificar(filas, pas, n_volcanes=len(prel))
     por_noche = {}
     for v, rr in recs.items():
@@ -324,7 +334,9 @@ def armar(data: Path, frontend: Path):
         conteo = {c: clases.count(c) for c in sorted(set(clases))}
         e = {"clase": clase_volcan(clases, v["name"]), "n_publicadas": len(fs), "por_clase": conteo,
              "ultima_publicada": max((f["datetime_utc"] for f in fs), default=None),
-             "primer_record": min((k[0] for k in recs[v["name"]]), default=None)}
+             "primer_record": min((k[0] for k in recs[v["name"]]), default=None),
+             "fuente_max_noches": max((f["fuente_noches"] for f in fs), default=None),
+             "umbral_nulo": (round(umbral_nulo(len(fs), len(prel)), 3) if fs else None)}
         if v["name"] in CLASE_FIJA:
             e["clase_calculada"] = clase_volcan(clases, "")
             e["clase_fija_por"] = CLASE_FIJA[v["name"]][1]

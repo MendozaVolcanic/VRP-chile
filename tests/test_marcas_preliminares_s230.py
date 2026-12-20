@@ -187,3 +187,47 @@ def test_paso_en_el_despliegue():
             "--salida _site/data/marcas_preliminares.json || echo")
     assert paso in yml
     assert yml.index("podar_sitio_pages.py _site") < yml.index("build_marcas_preliminares.py")
+
+
+def test_umbrales_son_los_de_la_auditoria():
+    """Los umbrales vienen de a03, a04 y a07 de la auditoría S230; cambiarlos exige rehacerla (verificador del PR #1380:
+    16 mutaciones de umbral sobrevivían a las pruebas de comportamiento)."""
+    assert (M.RADIO_FUENTE_KM, M.NOCHES_FUENTE, M.DISCO_NULO_KM, M.SORTEOS_NULO, M.ALFA) == (1.0, 3, 5.5, 2000, 0.05)
+    assert M.FRANJAS_CENIT == ((0, 20), (20, 40), (40, 75))
+    assert (M.TASA_NADIR_MIN, M.RAZON_NADIR_BORDE, M.AGUA_FUENTE_MED, M.CENIT_BORDE) == (0.02, 3.0, 0.5, 55.0)
+    assert (M.RADIO_REPLICA_KM, M.RADIO_BANDA_I_KM) == (2.0, 2.0)
+
+
+def test_noche_es_la_fecha_utc_menos_12_horas():
+    assert M.noche_de("2026-05-02 06:00") == "2026-05-01"
+    assert M.noche_de("2026-05-01 13:00") == "2026-05-01"
+    assert M.noche_de("2026-05-01 11:59") == "2026-04-30"
+
+
+def test_replica_exige_deteccion_en_la_otra_pasada():
+    lat, lon = -20.73, -68.55
+    base = _rec("2026-05-01 06:00", "VIIRS_NOAA20", [(lat, lon)])
+    sin_det = _rec("2026-05-01 07:40", "VIIRS_NOAA21", [(lat, lon)], vrp=0)
+    assert M.sin_replica(lat, lon, base, [base, sin_det]) is True
+
+
+def test_pasadas_v375_por_franja_sin_v750_ni_invalidas():
+    recs = {("a", "VIIRS_NOAA20"): {"sensor": "VIIRS_NOAA20", "sensor_zenith_deg": 5.0},
+            ("a", "VIIRS_NOAA20_750"): {"sensor": "VIIRS_NOAA20_750", "sensor_zenith_deg": 5.0},
+            ("b", "VIIRS_SNPP"): {"sensor": "VIIRS_SNPP", "sensor_zenith_deg": 30.0,
+                                  "diag_codigo_mirova": {"motivo_vacio": "x"}},
+            ("c", "VIIRS_SNPP"): {"sensor": "VIIRS_SNPP", "sensor_zenith_deg": 50.0},
+            ("d", "MODIS_AQUA"): {"sensor": "MODIS_AQUA", "sensor_zenith_deg": 5.0},
+            ("e", "VIIRS_NOAA21"): {"sensor": "VIIRS_NOAA21", "sensor_zenith_deg": 80.0}}
+    assert M.contar_pasadas_v375(recs) == [1, 0, 1]
+
+
+def test_bonferroni_por_numero_de_volcanes():
+    assert M.umbral_nulo(40, 42) > M.umbral_nulo(40, 1)
+
+
+def test_volcan_informa_su_fuente_y_el_umbral_del_nulo():
+    filas = [_fila("A", dt, -20.73, -68.55) for dt in _dias(5)]
+    clas = M.clasificar(filas, {"A": [100, 100, 100]}, n_volcanes=42)
+    assert all(f["umbral_nulo"] == M.umbral_nulo(5, 42) for f in clas)
+    assert {f["fuente_noches"] for f in clas} == {5}
