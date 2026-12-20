@@ -67,7 +67,7 @@ la palabra retirada, nunca citas ni paráfrasis del dueño en git o GitHub. date
 
 | Qué | Dónde | Estado |
 |---|---|---|
-| #1378 día histórico (ficha v1.327) | S230, worktree `C:\vrp-trabajo\worktrees\s230-diahist-pr` | CI corriendo; aprobado por el dueño; verificador Sonnet sin bloqueos (efecto esperado: la auditoría semanal MODIS evalúa el día desde el 1-sep). Si el NRT lo deja atrás: unir main, rehacer `verificar.py` e inventario, mergear con `mergear_verdes.sh 1378`; después quitar el worktree |
+| #1378 día histórico (ficha v1.327) | S230, worktree `C:\vrp-trabajo\worktrees\s230-diahist-pr` | primer CI rojo en `test_aplicar_pcc_crater_s184` (ensayo sobre datos reales: 325 diurnas V750 de Cordón Caulle sin par porque la unión S184 es sólo de noche); arreglado en 042017148 filtrando el perfil `_s172_retro_s228dia`; CI de nuevo; aprobado por el dueño; verificador Sonnet sin bloqueos (efecto esperado: la auditoría semanal MODIS evalúa el día desde el 1-sep). Si el NRT lo deja atrás: unir main, rehacer `verificar.py` e inventario, mergear con `mergear_verdes.sh 1378`; después quitar el worktree |
 | #1379 comentario por volcán preliminar | sesión `prelim-tablero` (local_bc00ca7e) | CI; textos aprobados por el dueño; sigue la fase 2 (marca sin réplica) |
 | #1380 marcas automáticas al desplegar | sesión `prelim-marcas-datos` (local_70f69da9) | CI |
 | #1381 archivo de detecciones al estilo Explore_Archive | sesión `archivo-historico` (local_ddddf000) | CI |
