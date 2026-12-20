@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="volcanes.js"></script>
+  <script src="etiqueta_sensor.js"></script>
   <script src="archivo.js"></script>
   <style>
     :root { --bg: #1a1a2e; --surface: #16213e; --card: #0f3460; --border: #1a3a5c; --text: #e0e6f0; --muted: #7a8fa6;
@@ -225,6 +226,8 @@ function dibujar(sets) {
       scales: { x: { type: "time", ticks: { color: "#7a8fa6" } }, y: { ticks: { color: "#7a8fa6", callback: v => Number(v).toExponential(1) } } }, plugins: { legend: { labels: { color: "#e0e6f0" } } } } });
 }
 
+// Nombre del sensor para leer (etiqueta_sensor.js, el de las otras páginas); sin el módulo, la clave tal cual.
+function nombreSensor(c) { return typeof EtiquetaSensor !== "undefined" ? EtiquetaSensor.nombre(c) : String(c == null ? "" : c); }
 function colorVrp(mw) { return CLASES_VRP.find(c => mw < c[0])[1]; }
 function dibujarMapa(sets) {
   if (!sets.length) return;
@@ -234,7 +237,7 @@ function dibujarMapa(sets) {
   if (!mapa) {
     mapa = L.map("mapa");
     L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-      { attribution: "Esri", maxZoom: 17 }).addTo(mapa);
+      { attribution: 'Powered by <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a> | Sources: Esri, Vantor, Earthstar Geographics, and the GIS User Community', maxZoom: 17 }).addTo(mapa);
   }
   if (capa) capa.remove();
   capa = L.layerGroup().addTo(mapa);
@@ -244,7 +247,7 @@ function dibujarMapa(sets) {
   const filas = sets[0].filas.filter(r => r.LAT !== "" && r.LON !== "");
   if (modoMapa === "puntos") {
     for (const r of filas) L.circleMarker([r.LAT, r.LON], { radius: 4, weight: 0, fillOpacity: .8, fillColor: colorVrp(r.VRP / 1e6) })
-      .bindTooltip(r.timeUTC + " UTC · " + (r.VRP / 1e6).toFixed(2) + " MW · " + r.Sensor).addTo(capa);
+      .bindTooltip(r.timeUTC + " UTC · " + (r.VRP / 1e6).toFixed(2) + " MW · " + nombreSensor(r.Sensor)).addTo(capa);
     $("leyMapa").textContent = "Píxel alertado más caliente de cada pasada, por VRP en MW: " + CLASES_VRP.map(c => c[2]).join(", ") +
       " (verde a morado). Círculo: radio de la clase volcánica (" + (radio || "sin radio") + " km).";
   } else {
