@@ -43,14 +43,14 @@ header {
 .logo { font-size: 1.4rem; font-weight: 700; letter-spacing: 1px; }
 .logo span { color: var(--orange); }
 .header-sub { font-size: 0.78rem; color: var(--muted); }
-.header-right { margin-left: auto; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.header-right { margin-left: auto; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; max-width: 100%; min-width: 0; }
 .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); animation: pulse 2s infinite; display: inline-block; }
 @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
 .status-label { font-size: 0.75rem; color: var(--green); display: flex; align-items: center; gap: 6px; }
 #updated-label { font-size: 0.72rem; color: var(--muted); }
 
 /* ── Nav (triple link) ── */
-.nav-links { display: flex; gap: 6px; }
+.nav-links { display: flex; gap: 6px; flex-wrap: wrap; }   /* S230: entre 720 y unos 860 px los dos selectores no cabían y la cabecera se corría de lado */
 .nav-link {
   background: var(--card); color: var(--muted); border: 1px solid var(--border);
   padding: 5px 12px; border-radius: 4px; font-size: 0.78rem; text-decoration: none;
