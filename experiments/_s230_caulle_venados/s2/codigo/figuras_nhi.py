@@ -2,7 +2,7 @@
 """S230, laboratorio: (1) mosaico por zona de recortes Sentinel-2 por fecha con los píxeles NHI pintados por intensidad
 (baja-media amarillo, alta rojo, extrema magenta), al estilo de la herramienta NHI; (2) serie por zona de cuántos
 píxeles de cada intensidad tiene cada escena, junto a los discos de control del flanco.
-Fondo de cada recorte: falso color R = B12, G = B11, B = B8A en radiancia TOA, con estiramiento fijo (percentiles 2 y
+Fondo de cada recorte: gris, media de B12, B11 y B8A en radiancia TOA, cada una estirada (percentiles 2 y
 98 de la propia caja de la escena), para que se vea si hay nube o nieve. Fechas del mosaico: la primera escena despejada
 en la zona de cada mes (y, aparte, todas las escenas con algún píxel NHI en la zona, si las hay).
 Uso: python -I figuras_nhi.py <carpeta recortes> <zonas.csv> <carpeta salida>"""
@@ -42,8 +42,8 @@ def recorte(f, la, lo, R):
         a = d[b]
         lo_, hi_ = np.nanpercentile(a, [2, 98])
         rgb.append(np.clip((a[sl] - lo_) / (hi_ - lo_ + 1e-9), 0, 1))
-    rgb = np.dstack(rgb)
-    rgb = np.nan_to_num(rgb)
+    g = np.nan_to_num(np.mean(rgb, axis=0))
+    rgb = np.dstack([g, g, g])  # fondo gris: en falso color un píxel caliente ya se ve amarillo y se confunde con la clase
     cl = d["clase"][sl]
     yy, xx = np.mgrid[sl[0], sl[1]]
     dist_km = np.hypot((xx + 0.5 - c0) * abs(t[1]), (yy + 0.5 - f0) * abs(t[5])) / 1000
