@@ -89,3 +89,33 @@ def test_la_clave_explica_las_rayas_con_el_color_del_plugin():
     sin = M._node(M._fuente(M.MOS, "claveRayasCrater") + "\nprocess.stdout.write(JSON.stringify(claveRayasCrater()));")
     assert sin == ""
     assert "claveRayasCrater()" in M._fuente(M.MOS, "initBarraTarjetas")
+
+
+def _rotulos_por_caso(ancho, alto, con_cese):
+    # Cuántos rótulos (máxima y última) se dibujan en cada caso del barrido, en una tarjeta de ancho × alto px.
+    return M._node(("globalThis.CesePlataformas = require(" + CESE + ");\n" if con_cese else "")
+                   + "const T = require(" + json.dumps(str(FRONT / "tarjeta_grafico.js")) + ");\n" + f"""
+const t0 = Date.parse('2026-01-01T00:00:00Z'), t1 = Date.parse('2026-12-16T00:00:00Z');
+const a = {{left: 46, right: {46 + ancho}, top: 0, bottom: {alto}}};
+const x = {{type: 'time', min: t0, max: t1, getPixelForValue: t => 46 + {ancho} * (t - t0) / (t1 - t0)}};
+const y = {{min: 0, max: 100, getPixelForValue: v => {alto} - {alto} * v / 100}};
+""" + """
+const tc = Date.parse('2026-11-25T00:00:00Z'), n = [];
+for (let vm = 20; vm <= 99; vm += 2) for (let vd = 1; vd < vm; vd += 3) {
+  let k = 0;
+  const ctx = new Proxy({measureText: s => ({width: s.length * 5}), fillText() {}, fillRect() { k++; }},
+    {get: (o, q) => (q in o ? o[q] : () => {}), set: (o, q, v) => { o[q] = v; return true; }});
+  T.plugin.afterDatasetsDraw({ctx, chartArea: a, scales: {x, y}}, {}, {pasadas: [{t: tc, v: vm, dist: 0.3}, {t: t1 - 86400000, v: vd, dist: 0.2}], fmt: v => v.toFixed(1)});
+  n.push(k);
+}
+process.stdout.write(JSON.stringify(n));""")
+
+
+def test_en_una_tarjeta_baja_no_se_pierde_ningun_rotulo():
+    # Verificador de #1375: tomar el cese como ocupado dejaba sin lugar a la máxima o la última en tarjetas bajas (153 de
+    # 787 casos a 180 × 100 px). Con el respaldo, nunca se dibujan menos rótulos que sin esquivar el cese.
+    for ancho, alto in ((180, 100), (300, 120), (300, 190)):
+        con, sin = _rotulos_por_caso(ancho, alto, True), _rotulos_por_caso(ancho, alto, False)
+        assert len(con) == len(sin) > 500
+        menos = [i for i, (c, s) in enumerate(zip(con, sin)) if c < s]
+        assert menos == [], (ancho, alto, len(menos))

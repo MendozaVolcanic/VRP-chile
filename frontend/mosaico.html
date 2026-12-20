@@ -1361,7 +1361,8 @@ function fijarFoco(si, guardar = true) {
 }
 // S230: la clave explicaba niveles y distancia, pero no las rayas naranjas de arriba del gráfico (plugin de
 // crater_no_medido.js): el operador veía una marca sin saber si era un problema del volcán o de la medición. Llena: una
-// pasada de esa noche no midió el cráter; hueca: la MIR saturó en el cráter (la potencia es un mínimo). Sólo display.
+// pasada de esa noche no midió el cráter; hueca: la MIR saturó en el cráter de noche (la potencia es un mínimo o el
+// techo del sensor, según el record: CraterNoMedido.consecuenciaSat). Sólo display.
 function claveRayasCrater() {
   if (typeof CraterNoMedido === "undefined") return "";
   const c = CraterNoMedido.COLOR;
