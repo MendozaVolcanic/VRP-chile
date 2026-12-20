@@ -1,6 +1,7 @@
 # Bloque de arranque S231 (escrito por S230, 2026-12-20)
 
-S230 coordinó el loop el 2026-12-20 desde las 06:07 UTC (cierre ~10:50 UTC, sin trabajo en vuelo). Bitácora: `C:\vrp-trabajo\temporales\s230\NOTA_VIVA.md`.
+S230 coordinó el loop el 2026-12-20 desde las 06:07 UTC. A las 11:33 UTC quedaba trabajo en vuelo (ver §f): el dueño siguió
+pidiendo cosas en paralelo después de la hora de cierre. Bitácora: `C:\vrp-trabajo\temporales\s230\NOTA_VIVA.md`.
 Informe entregado: `C:\vrp-trabajo\temporales\s230\INFORME_NICOLAS_S230.md`.
 
 ## a. Estado verificado al cerrar
@@ -10,7 +11,7 @@ Informe entregado: `C:\vrp-trabajo\temporales\s230\INFORME_NICOLAS_S230.md`.
 | `main` | ficha **v1.325** | `git show origin/main:docs/FICHA_SDA_VRP_CHILE.md` |
 | #1375 (v1.324) | MERGEADO 20-dic 06:52Z: la clave del mosaico explica las rayas del cráter; los rótulos esquivan «sin Terra» | verificador Sonnet (arreglado su hallazgo de tarjetas bajas); .js medidos en el sitio |
 | #1377 (v1.325) | MERGEADO 07:15Z: la cabecera del mosaico no se corre de lado a 768 px | verificador Sonnet; sitio medido |
-| #1376 | ABIERTO, de otra sesión (cron externo, `local_65397622`): reproc-watchdog también tras cada NRT | verificador Sonnet sin hallazgos de peso; **espera el sí del dueño del repo**; al mergear, ficha v1.326 |
+| #1376 (v1.326) | MERGEADO 11:03Z (de la sesión del cron externo; aprobado por el dueño): reproc-watchdog también tras cada NRT | verificador Sonnet |
 | #913 | ABIERTO (plan antiguo), no tocar | |
 | Día histórico | tanda 1 (run 49618672733) y tanda 2 (run 49928956946, 36 de 36 tras relanzar 12 trozos caídos por descargas de NASA) TERMINADAS. **Veredicto: DETIENE** sólo por C2 (6 pasadas cambian de clase; tope sellado 5) | `C:\vrp-trabajo\temporales\s230\diahist_sal\`, `C:\vrp-trabajo\temporales\s230\diahist_correr_todo.txt`; ver §c |
 | Disco | D: 20 GB libres (S230 borró 18,7 GB de temporales con el sí del dueño); C: 17 GB | `df -h` |
@@ -61,3 +62,17 @@ la palabra retirada, nunca citas ni paráfrasis del dueño en git o GitHub. date
 3. Día histórico: si el dueño aprueba integrarlo, sigue §c de este bloque.
 4. Reglas duras: A45, git add por archivo, medir los .js tras cada despliegue, D: bajo 3 GB = no usarlo.
 ```
+
+## f. En vuelo a las 11:33 UTC (revisar primero)
+
+| Qué | Dónde | Estado |
+|---|---|---|
+| #1378 día histórico (ficha v1.327) | S230, worktree `C:\vrp-trabajo\worktrees\s230-diahist-pr` | CI corriendo; aprobado por el dueño; verificador Sonnet sin bloqueos (efecto esperado: la auditoría semanal MODIS evalúa el día desde el 1-sep). Si el NRT lo deja atrás: unir main, rehacer `verificar.py` e inventario, mergear con `mergear_verdes.sh 1378`; después quitar el worktree |
+| #1379 comentario por volcán preliminar | sesión `prelim-tablero` (local_bc00ca7e) | CI; textos aprobados por el dueño; sigue la fase 2 (marca sin réplica) |
+| #1380 marcas automáticas al desplegar | sesión `prelim-marcas-datos` (local_70f69da9) | CI |
+| #1381 archivo de detecciones al estilo Explore_Archive | sesión `archivo-historico` (local_ddddf000) | CI |
+| Cordón Caulle: VRP de Los Venados y Trahuilco, píxeles por zona | sesión `caulle-venados` (local_588febe2) | rebajando recortes (S230 los borró al limpiar D:) |
+| Series SWIR, Landsat y NHI junto al VRP | sesión independiente (local_a0889b3b) | reporta directo al dueño |
+| Textos del tablero | sesión `textos-tablero` (local_8db77499) | fase A (propuesta) y luego PR de redacción |
+
+Las fichas de esos PR se numeran al mergear y pueden chocar: quien choque une main y renumera.
