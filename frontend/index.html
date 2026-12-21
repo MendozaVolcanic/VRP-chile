@@ -419,7 +419,7 @@
     <span id="updated-label"></span>
     <!-- F30 Bug 8 fix (S74): timestamp visible del último auto-refresh global. -->
     <span id="last-refresh-ts" style="font-size: 0.72rem; color: var(--muted); margin-left: 8px;" title="Último refresh automático global (15 min interval)"></span>
-    <a href="diario.html" id="link-diario" style="color:#93a6ba;text-decoration:none;border:1px solid #1a3a5c;padding:4px 10px;border-radius:4px;font-size:0.85rem;">📊 Revisión por fecha</a> <a href="mosaico.html" id="link-mosaico" style="color:#93a6ba;text-decoration:none;border:1px solid #1a3a5c;padding:4px 10px;border-radius:4px;font-size:0.85rem;">▦ Mosaico</a> <a href="archivo.html" id="link-archivo" style="color:#93a6ba;text-decoration:none;border:1px solid #1a3a5c;padding:4px 10px;border-radius:4px;font-size:0.85rem;" title="Todas las detecciones guardadas, con filtros, gráficos, mapa y descargas, en el formato del archivo de MIROVA">🗄 Archivo</a>
+    <a href="diario.html" id="link-diario" style="color:#93a6ba;text-decoration:none;border:1px solid #1a3a5c;padding:4px 10px;border-radius:4px;font-size:0.85rem;">📊 Revisión por fecha</a> <a href="mosaico.html" id="link-mosaico" style="color:#93a6ba;text-decoration:none;border:1px solid #1a3a5c;padding:4px 10px;border-radius:4px;font-size:0.85rem;">▦ Mosaico</a> <a href="archivo.html" id="link-archivo" style="color:#93a6ba;text-decoration:none;border:1px solid #1a3a5c;padding:4px 10px;border-radius:4px;font-size:0.85rem;" title="Todas las detecciones guardadas, con filtros, gráficos, mapa y descargas, en el formato del archivo de MIROVA">📁 Archivo</a>
     <a href="experimental/" style="color:#93a6ba;text-decoration:none;border:1px solid #1a3a5c;padding:4px 10px;border-radius:4px;font-size:0.85rem;">🧪 Laboratorio</a>
     <a href="comparacion.html" style="color:#93a6ba;text-decoration:none;border:1px solid #1a3a5c;padding:4px 10px;border-radius:4px;font-size:0.85rem;" title="Comparación con MIROVA: vía, guardia K y MIROVA, noche a noche y por volcán">⚖️ Comparación</a> <a href="swir.html" id="link-swir" style="color:#93a6ba;text-decoration:none;border:1px dashed #1a3a5c;padding:4px 10px;border-radius:4px;font-size:0.85rem;" title="Página aparte: réplica de la capa SWIR de MIROVA (Massimetti et al. 2020) y una capa experimental (Layana et al. 2020)">Capa SWIR 20 a 30 m (día). No es el VRP de MIROVA</a><!-- S216 (SWIR-P): enlace a la página aparte; misma línea por G8 -->
     <button id="btn-about" style="background:transparent;color:#93a6ba;border:1px solid #1a3a5c;padding:4px 10px;border-radius:4px;font-size:0.85rem;cursor:pointer;">ℹ️ Acerca de</button>
@@ -4823,7 +4823,7 @@ function distanciaDePasada(r) {
 
 // S216 (decisión 6 del acta S213; re-verificación de #1251, R1 a R4). POR QUÉ: desde el cambio de origen la vía decide
 // cumbre o lejana midiendo desde el centro de la grilla de MIROVA (el record lo dice en origen_dist_clase); la historia
-// publicada se clasificó desde el cráter y no se reprocesa, así que conviven los dos orígenes. Regla: todo lo que se
+// publicada de los 11 se reclasificó desde ese centro el 2026-12-21 (S231, experiments/_s231_clase); un record sin ese campo (la sombra de los 34) mide desde el cráter. Regla: todo lo que se
 // compara con el radio de la cumbre (gráfico de distancia, su filtro, el círculo del mapa, la tarjeta) usa el origen de
 // la clase de CADA pasada y dice cuál es; lo rotulado «del cráter» mide desde el cráter. Nunca un número de un origen con
 // el juicio del otro. Prueba: tests/test_tablero_origen_clase_s216.py
@@ -4850,7 +4850,7 @@ function textoDistTarjeta(det) {
     (det.dist != null ? " (" + det.dist.toFixed(1) + " km del cráter)" : "");
 }
 // Círculos del radio de la cumbre en el mapa: en el origen de la clase. Si el volcán ya tiene pasadas clasificadas desde
-// el centro de MIROVA, ése es el círculo que decide y el del cráter queda aparte, tenue, para las pasadas anteriores.
+// el centro de MIROVA, ése es el círculo que decide y el del cráter queda aparte, tenue, sólo como referencia.
 function circulosCumbre(v, records) {
   if (!v || !v.inner_radius_km) return [];
   const km = v.inner_radius_km;
@@ -4863,9 +4863,9 @@ function circulosCumbre(v, records) {
   }
   if (!o) return [crater];
   return [{ lat: o.origen_clase_lat, lon: o.origen_clase_lon, origen: "centro", estilo: crater.estilo,
-            rotulo: `Radio de la cumbre, ${km} km medidos desde el centro de MIROVA: decide cumbre o lejana en las pasadas nuevas (decisión 6, 2026-12)` },
+            rotulo: `Radio de la cumbre, ${km} km medidos desde el centro de MIROVA: decide cumbre o lejana en toda la serie (decisión 6, 2026-12)` },
           Object.assign({}, crater, { estilo: { color: "#ff8a80", weight: 1, fill: false, dashArray: "1,5" },
-            rotulo: `${km} km medidos desde el cráter: así se decidía cumbre o lejana en las pasadas anteriores al cambio de origen` })];
+            rotulo: `${km} km medidos desde el cráter: sólo referencia, la clase ya no se mide desde aquí` })];
 }
 
 // Una entrada por pasada con anomalía dibujable. `y` es el valor que se publicaría con «Incluir lejanas» y `enCrater` dice

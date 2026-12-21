@@ -267,9 +267,20 @@ def test_rutina_no_observada_no_cuenta():
 
 
 # ------------------------------------------------------------------ carga real (verificador de #904, hallazgo 4)
+def _frontera_dia_viirs_fija(monkeypatch):
+    """S231 (A113): estas pruebas usan una pasada VIIRS de día del 2026-10-12 como «de día: fuera». Antes la frontera del
+    día de VIIRS salía de los datos reales con piso el 2026-12-02; con el piso propio de la auditoría en el 2026-09-01
+    (scripts/auto_audit_weekly.py, PISO_DIA_AUDITORIA) esa pasada ya entra. Lo que se prueba es que el evaluador filtre el
+    día igual que el banco, así que la frontera se fija aquí en la de entonces y la prueba no depende de los datos."""
+    from datetime import timezone
+    import auto_audit_weekly as aa
+    monkeypatch.setattr(aa, "inicio_dia_viirs", lambda directorio=None: datetime(2026, 12, 2, 17, 36, tzinfo=timezone.utc))
+
+
 def test_cargar_lado_filtra_ventana_sensor_y_dia_e_informa_volcanes_sin_archivo(tmp_path, monkeypatch):
     import json
     import banco_paridad as bp
+    _frontera_dia_viirs_fija(monkeypatch)
     vistos = []
 
     def node_falso(casos):
@@ -291,8 +302,9 @@ def test_cargar_lado_filtra_ventana_sensor_y_dia_e_informa_volcanes_sin_archivo(
     assert "Lascar" not in faltan and len(faltan) == len(bp.VOLS) - 1
 
 
-def test_pasadas_nocturnas_filtra_igual_que_los_records():
+def test_pasadas_nocturnas_filtra_igual_que_los_records(monkeypatch):
     import banco_paridad as bp
+    _frontera_dia_viirs_fija(monkeypatch)
     filas = [fila("2026-10-12 05:18:02", "ALERTA_TERMICA", 2.0, vol="Lascar"),
              fila("2026-10-12 17:30:00", "ALERTA_TERMICA", 2.0, vol="Lascar"),
              fila("2026-10-12 05:18:02", "ALERTA_TERMICA", 2.0, vol="Lascar", sensor="MODIS"),

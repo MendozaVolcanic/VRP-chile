@@ -16,6 +16,11 @@ scripts/run_pipeline.py). La frontera sigue saliendo de los datos (S155). Sólo 
 datos (2026-10-31 12:35) cae antes de su piso (2026-11-14) y el piso sacaría de la semanal 9 alertas diurnas de MIROVA de
 Chillán que sí tienen record nuestro (D:/vrp-trabajo/temporales/s216/r13fix/102/impacto_piso_modis.txt); el acta lo deja
 para decisión de Nicolás, así que MODIS queda como estaba y la última prueba lo fija.
+
+⚠️ S231 (A113; aprobado por Nicolás el 2026-12-21): en producción el piso de VIIRS ya no sale de `DIA_DESDE` menos 7
+días sino de `PISO_DIA_AUDITORIA` (2026-09-01, donde empieza la historia diurna reprocesada;
+tests/test_piso_dia_viirs_auditoria_s231.py). Estas pruebas siguen midiendo la regla derivada, que rige para todo perfil
+sin piso propio: el fixture vacía `PISO_DIA_AUDITORIA`. Texto conservado.
 """
 from __future__ import annotations
 
@@ -43,6 +48,7 @@ def aa(monkeypatch):
     from pipeline import profile as prof
     monkeypatch.setattr(mod, "_INICIO_DIA_VIIRS", {})
     monkeypatch.setattr(mod, "_INICIO_DIA_MODIS", {})
+    monkeypatch.setattr(mod, "PISO_DIA_AUDITORIA", {})   # S231: se prueba la regla derivada de DIA_DESDE
     monkeypatch.setattr(prof, "PROFILE_NAME", "mirova_equivalent")
     # Encendido de VIIRS el 2026-12-09 (el registrado hoy): piso 2026-12-02 00:00 UTC.
     monkeypatch.setitem(corte.DIA_DESDE, ("mirova_equivalent", "VIIRS"), date(2026, 12, 9))
