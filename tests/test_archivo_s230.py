@@ -261,5 +261,11 @@ def test_el_aviso_lee_la_primera_pasada_diurna_de_los_datos(tmp_path):
     assert A.main(["--data", str(d), "--volcanes", str(tmp_path / "volcanoes.yaml"), "--salida", str(sal)]) == 0
     assert json.loads((sal / "indice.json").read_text(encoding="utf-8"))["primera_diurna"] == "2026-08-15 18:00:00"
     html = (RAIZ / "frontend" / "archivo.html").read_text(encoding="utf-8")
-    assert '<span id="primeraDiurna">' in html and "primera_diurna" in html
-    assert not re.search(r"diurnas con potencia empiezan el \d{4}-", html), "la fecha no va escrita en el texto"
+    aviso = re.search(r'<div class="aviso">(.*?)</div>', html, re.S).group(1)
+    # verificador #1388: no basta con vigilar una redacción. En el aviso no queda ninguna fecha ni conteo escrito salvo el
+    # fin del archivo de MIROVA, que es un hecho fijo; los demás los pinta el script desde indice.json.
+    assert re.findall(r"\d{4}-\d{2}-\d{2}", aviso) == ["2025-12-31"], re.findall(r"\d{4}-\d{2}-\d{2}", aviso)
+    assert not re.search(r"\b\d+ volcanes", aviso), "el número de preliminares sale del índice"
+    for span in ("desdeArchivo", "nPrelim", "fraseDiurna"):
+        assert f'<span id="{span}">' in aviso and f'$("{span}")' in html, span
+    assert "ind.primera_diurna" in html and "avisoSinIndice()" in html

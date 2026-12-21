@@ -62,10 +62,9 @@
 <div class="aviso">
   <b>Estos datos no son de MIROVA.</b> MIROVA publica su archivo histórico (OSF v2.5) hasta el 2025-12-31. Esta página
   ofrece la misma consulta con las detecciones de <b>VRP Chile</b>, la réplica que corre el código operacional de MIROVA,
-  desde el 2025-02-15 en adelante, en las mismas columnas del archivo de MIROVA (más cuatro nuestras al final).
-  Los <b>42 volcanes preliminares</b> están <b>sin referencia de MIROVA</b>: nadie ha comparado aún sus detecciones con
-  una fuente independiente. Diferencias con el archivo de MIROVA: las pasadas diurnas con potencia empiezan el <span id="primeraDiurna">(leyendo…)</span>
-  (hasta entonces, sólo de noche); el satélite 5 es NOAA-21, que su archivo no tiene; la clase volcánica sale
+  desde el <span id="desdeArchivo">(leyendo…)</span> en adelante, en las mismas columnas del archivo de MIROVA (más cuatro nuestras al final).
+  Los <b><span id="nPrelim">(leyendo…)</span> volcanes preliminares</b> están <b>sin referencia de MIROVA</b>: nadie ha comparado aún sus detecciones con
+  una fuente independiente. Diferencias con el archivo de MIROVA: <span id="fraseDiurna">(leyendo las pasadas diurnas…)</span>; el satélite 5 es NOAA-21, que su archivo no tiene; la clase volcánica sale
   del radio interior (cumbre o lejana) y en los preliminares de un radio de 5 km (columna Clase_derivada); MIROVA no publicó
   su regla de clase. Detalle de cada columna en <code>scripts/build_archivo_json.py</code> del repositorio.
 </div>
@@ -326,10 +325,18 @@ $("mGrilla").onclick = () => { modoMapa = "grilla"; $("mGrilla").classList.add("
 
 (async () => {
   $("desde").value = "2026-01-01";
-  // la fecha de la primera pasada diurna sale de los datos (indice.json, primera_diurna): el día histórico la va adelantando
+  // Las fechas y conteos del aviso salen de los datos (indice.json), no del texto: el día histórico adelantó la primera
+  // pasada diurna y la red de preliminares crece. Prueba: tests/test_archivo_s230.py
+  const avisoSinIndice = () => { for (const id of ["desdeArchivo", "nPrelim"]) $(id).textContent = "(no se pudo leer)";
+    $("fraseDiurna").textContent = "no se pudo leer desde cuándo hay pasadas diurnas"; };
   try { const ind = await leer(BASE_PATH + "data/archivo/indice.json"); indice = ind.volcanes;
-        $("primeraDiurna").textContent = ind.primera_diurna ? ind.primera_diurna.slice(0, 10) : "(sin pasadas diurnas)"; }
-  catch (e) { $("estado").textContent = "No se pudo leer el índice del archivo (" + e.message + ")."; return; }
+        const desdes = indice.map(v => v.desde).filter(Boolean).sort();
+        $("desdeArchivo").textContent = desdes.length ? desdes[0].slice(0, 10) : "(sin filas)";
+        $("nPrelim").textContent = String(indice.filter(v => v.preliminar).length);
+        $("fraseDiurna").textContent = ind.primera_diurna
+          ? "las pasadas diurnas con potencia empiezan el " + ind.primera_diurna.slice(0, 10) + " (hasta entonces, sólo de noche)"
+          : "todavía no hay pasadas diurnas con potencia (sólo de noche)"; }
+  catch (e) { avisoSinIndice(); $("estado").textContent = "No se pudo leer el índice del archivo (" + e.message + ")."; return; }
   llenarSelectores();
   actualizar();
 })();
