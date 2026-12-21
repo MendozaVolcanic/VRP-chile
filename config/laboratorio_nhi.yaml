@@ -14,6 +14,11 @@
 #   tesela       tesela MGRS preferida cuando una toma sale en dos (cambia el conteo en 1 a 3 píxeles entre grillas).
 #   desde        primera fecha de la serie (la historia se llena una vez en local con --desde).
 #   fuente_centro de dónde sale el centro.
+#   foco         qué fuente caliente mira el área: lago_de_lava, respiradero, crater_activo, domo o campo_geotermal.
+#   fuente_radio de dónde sale el radio (dato medido o cita). POR QUÉ un radio por volcán (S231): el área es la del
+#                foco activo; 100 m sólo donde el foco es un lago de lava o un respiradero chico. Criterio de datos,
+#                igual para todos: el círculo que en 9 de cada 10 tomas contiene el 95 % de sus píxeles NHI
+#                (experiments/_s231_nhi_centros/, s01_centro_y_extension.py y sus JSON).
 version: 1
 areas:
   - id: villarrica_crater
@@ -29,7 +34,13 @@ areas:
     fuente_centro: >-
       Medido en S230 sobre 156 escenas Sentinel-2 L1C de 2022-2024: mediana del centroide pesado por la radiancia de
       2,2 um de los píxeles NHI, dispersión mediana 11 m; queda a 850 m del punto de volcanoes.yaml (-39,42, -71,93).
-      Lo recalculó un verificador independiente con código propio (S230).
+      Lo recalculó un verificador independiente con código propio (S230). Repetido en S231 con 128 tomas de
+      2022-09 a 2024-10: a 0,4 m (experiments/_s231_nhi_centros/s01_Villarrica.json).
+    foco: lago_de_lava
+    fuente_radio: >-
+      Lago de lava: 100 m, el círculo de la lámina que el laboratorio reproduce. Dato (S231, 128 tomas 2022-2024): en la
+      toma típica el 95 % de los píxeles NHI cae a 79 m o menos del centro; en las fases fuertes hay píxeles hasta
+      unos 250 m (el criterio de 9 de cada 10 tomas da 252 m), que quedan fuera a propósito.
 
   # Puyehue Cordón Caulle (S231): el cráter 2011-2012 y los cuatro campos geotermales del laboratorio de áreas, con el
   # mismo centro y radio que config/areas_laboratorio.yaml (aprobados el 2026-12-12 y el 2026-12-13). Las cinco áreas
@@ -50,6 +61,10 @@ areas:
     fuente_centro: >-
       vent_lat y vent_lon de volcanoes.yaml (cráter 2011-2012); radio 2,2 km de radio_crater_km de
       config/areas_laboratorio.yaml (decisión D-D, docs/PLAN_EXPERIMENTAL_MEJORAS_S196.md).
+    foco: crater_activo
+    fuente_radio: >-
+      radio_crater_km 2,2 de config/areas_laboratorio.yaml (decisión D-D): el calor que irradia el lacolito 2011-2012;
+      deja el círculo sin traslape con El Azufral.
   - id: caulle_azufral
     volcan: PuyehueCordonCaulle
     nombre: "Cordón Caulle, El Azufral (círculo de 850 m)"
@@ -63,6 +78,10 @@ areas:
     fuente_centro: >-
       Campo geotermal de config/areas_laboratorio.yaml: Dorsch, K. (2003), tesis LMU München, doi 10.5282/edoc.1828,
       Anexo 2 p. 138 impresa; UTM 18 S leído como PSAD56 (datum inferido) y convertido a WGS84.
+    foco: campo_geotermal
+    fuente_radio: >-
+      Radio del campo en config/areas_laboratorio.yaml: extensión del suelo alterado visible en la imagen o área
+      relevada por la fuente (Dorsch 2003, doi 10.5282/edoc.1828), con margen.
   - id: caulle_sopas
     volcan: PuyehueCordonCaulle
     nombre: "Cordón Caulle, Las Sopas (círculo de 500 m)"
@@ -76,6 +95,10 @@ areas:
     fuente_centro: >-
       Campo geotermal de config/areas_laboratorio.yaml: Dorsch, K. (2003), doi 10.5282/edoc.1828, Anexo 2 p. 138
       impresa; PSAD56 inferido, convertido a WGS84.
+    foco: campo_geotermal
+    fuente_radio: >-
+      Radio del campo en config/areas_laboratorio.yaml: extensión del suelo alterado visible en la imagen o área
+      relevada por la fuente (Dorsch 2003, doi 10.5282/edoc.1828), con margen.
   - id: caulle_venados
     volcan: PuyehueCordonCaulle
     nombre: "Cordón Caulle, Los Venados (círculo de 600 m)"
@@ -89,6 +112,10 @@ areas:
     fuente_centro: >-
       Campo geotermal de config/areas_laboratorio.yaml: Dorsch, K. (2003), doi 10.5282/edoc.1828, p. 84 y 140
       impresas (fumarola de 96 °C); PSAD56 inferido, convertido a WGS84.
+    foco: campo_geotermal
+    fuente_radio: >-
+      Radio del campo en config/areas_laboratorio.yaml: extensión del suelo alterado visible en la imagen o área
+      relevada por la fuente (Dorsch 2003, doi 10.5282/edoc.1828), con margen.
   - id: caulle_trahuilco
     volcan: PuyehueCordonCaulle
     nombre: "Cordón Caulle, Trahuilco (círculo de 300 m)"
@@ -102,3 +129,48 @@ areas:
     fuente_centro: >-
       Campo geotermal de config/areas_laboratorio.yaml: Dorsch, K. (2003), doi 10.5282/edoc.1828, p. 84, 138 y 140
       impresas (géiseres de 90 a 92 °C); centro de CC-04, CC-05 y CC-06, PSAD56 inferido.
+    foco: campo_geotermal
+    fuente_radio: >-
+      Radio del campo en config/areas_laboratorio.yaml: extensión del suelo alterado visible en la imagen o área
+      relevada por la fuente (Dorsch 2003, doi 10.5282/edoc.1828), con margen.
+
+  # Láscar y Nevados de Chillán (S231): centro del cráter activo medido en los datos con el método de Villarrica
+  # (mediana del centroide de los píxeles NHI ponderado por la radiancia de 2,2 um, en tomas con 5 o más píxeles NHI a
+  # menos de 1200 m del punto de partida); experiments/_s231_nhi_centros/s01_centro_y_extension.py.
+  - id: lascar_crater
+    volcan: Lascar
+    nombre: "Láscar, cráter activo (círculo de 150 m)"
+    lat: -23.362818
+    lon: -67.731242
+    forma: circulo
+    radio_m: 150
+    recorte_m: 400
+    tesela: 19KFQ
+    desde: "2022-09-01"
+    fuente_centro: >-
+      Medido en S231 sobre 39 tomas Sentinel-2 L1C con píxeles NHI (2025-02 a 2026-06; 341 tomas de 2022-09 a 2026-12
+      leídas): dispersión mediana 6 m; a 22 m del vent de volcanoes.yaml (experiments/_s231_nhi_centros/s01_Lascar.json).
+    foco: crater_activo
+    fuente_radio: >-
+      Cráter interior de unos 300 m de diámetro y 150 m de profundidad antes de la erupción de diciembre de 2022 (Ai,
+      Walter, Aguilera y Ureta 2025, Communications Earth and Environment, doi 10.1038/s43247-025-03011-8, p. 3).
+      Dato (S231): el 99 % de los píxeles NHI cae a 84 m o menos del centro; el criterio de 9 de cada 10 tomas da 74 m.
+  - id: chillan_crater
+    volcan: NevadosDeChillan
+    nombre: "Nevados de Chillán, cráter Nicanor y domo (círculo de 250 m)"
+    lat: -36.866968
+    lon: -71.377597
+    forma: circulo
+    radio_m: 250
+    recorte_m: 500
+    tesela: 19HBV
+    desde: "2020-01-01"
+    fuente_centro: >-
+      Medido en S231 sobre 110 tomas Sentinel-2 L1C con píxeles NHI (2020-04 a 2022-05; 335 tomas de 2020 a 2023 con
+      menos de 5 % de nubes leídas): dispersión mediana 20 m; a 363 m del punto de MIROVA de volcanoes.yaml
+      (experiments/_s231_nhi_centros/s01_NevadosDeChillan.json).
+    foco: domo
+    fuente_radio: >-
+      Dato (S231, 110 tomas 2020-2022): el círculo que en 9 de cada 10 tomas contiene el 95 % de sus píxeles NHI mide
+      253 m. Las coladas de 2020-2022 llevan píxeles hasta 819 m (P99) y quedan fuera a propósito: el área mira el
+      domo. No se localizó una cita con el diámetro del cráter Nicanor.

@@ -570,7 +570,7 @@ def test_lugar_de_grupo_cubre_todas_las_areas():
         dy = abs(a["lat"] - g["lat"]) * 111_320.0
         dx = abs(a["lon"] - g["lon"]) * 111_320.0 * math.cos(math.radians(g["lat"]))
         assert max(dx, dy) + a["recorte_m"] + lab.MARGEN_M <= g["recorte_m"] + 1
-    assert [len(x) for x in lab.grupos(lab.cargar_areas())] == [1, 5]
+    assert [len(x) for x in lab.grupos(lab.cargar_areas())] == [1, 5, 1, 1]
     # En la grilla UTM 19 S (girada unos 2 grados ahí) cada recorte cae dentro de la ventana del grupo.
     from pyproj import Transformer
     tr = Transformer.from_crs("EPSG:4326", "EPSG:32719", always_xy=True)
@@ -941,3 +941,23 @@ def test_el_checkout_parcial_del_workflow_trae_todo_lo_que_leen_las_pruebas():
         en_raiz = "/" not in r and "." in r                       # archivo de la raíz (modo cone los trae)
         assert en_raiz or any(r == d or r.startswith(d + "/") or d.startswith(r + "/") for d in traidas), \
             f"{r} no viene en el checkout parcial del flujo ({traidas})"
+
+
+# ── S231: Nevados de Chillán, Láscar y radio por volcán ──
+def test_chillan_y_lascar_en_el_visor():
+    from swir import laboratorio_nhi as lab
+    vol = {a["volcan"] for a in lab.cargar_areas()}
+    assert {"NevadosDeChillan", "Lascar"} <= vol
+
+
+def test_cada_area_dice_que_foco_mira_y_de_donde_sale_su_radio():
+    """El radio de cada área es el del foco caliente que mira (el cráter activo, el domo, el campo geotermal); 100 m
+    sólo donde el foco es un lago de lava o un respiradero chico. Cada radio con su dato o cita (fuente_radio)."""
+    from swir import laboratorio_nhi as lab
+    focos = {"lago_de_lava", "respiradero", "crater_activo", "domo", "campo_geotermal"}
+    for a in lab.cargar_areas():
+        assert a.get("foco") in focos, (a["id"], a.get("foco"))
+        assert len(str(a.get("fuente_radio", ""))) > 40, (a["id"], "radio sin dato ni cita")
+        if a.get("radio_m") == 100:
+            assert a["foco"] in ("lago_de_lava", "respiradero"), a["id"]
+        assert a["recorte_m"] >= a.get("radio_m", a.get("semilado_m", 0)) + 100, a["id"]
