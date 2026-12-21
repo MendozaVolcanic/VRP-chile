@@ -543,7 +543,7 @@ process.stdout.write(JSON.stringify([S.filasTablaA(it, 1), S.filasTablaB(it), S.
     assert 'class="fila alerta seleccionada"' in ta
     # dist_crater_km lo calcula swir/correr.py contra el centro de la caja (H8): el lat, lon de volcanoes.yaml, salvo
     # Cordón Caulle desde S220, que usa el vent (cráter de 2011; swir/volcanes_swir.yaml, centro: vent).
-    assert ("<th>Dist. al centro de la caja (punto del catálogo; en Cordón Caulle desde S220, cráter de 2011) (km)</th>"
+    assert ("<th>Dist. al centro de la caja (punto del catálogo; en Cordón Caulle, desde el cambio de caja, cráter de 2011) (km)</th>"
             in ta)
     filas_b = [f for f in re.findall(r"<tr>(.*?)</tr>", tb) if "<td" in f]
     assert len(filas_b) == 5

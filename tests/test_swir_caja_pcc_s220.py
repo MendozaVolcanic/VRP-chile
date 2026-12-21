@@ -169,9 +169,9 @@ process.stdout.write(JSON.stringify([
   S.textoCentroCaja({{centro_lat: -23.3, centro_lon: -67.7}}, l),
   S.textoCentroCaja(null, v)]));""")
     vieja, nueva, lascar, propia, sin = out
-    assert "punto del catálogo" in vieja and "anterior a S220" in vieja and "Las Sopas" in vieja
+    assert "punto del catálogo" in vieja and "anterior al cambio de caja" in vieja and "Las Sopas" in vieja
     assert "cráter de 2011" in nueva and "no el punto del catálogo" in nueva and "El Azufral" in nueva
-    assert "anterior a S220" not in nueva
+    assert "anterior al cambio de caja" not in nueva
     assert lascar.startswith("La cruz es el punto del catálogo") and "Cordón Caulle" not in lascar
     assert "centro propio" in propia
     assert sin.startswith("La cruz es el punto del catálogo")
@@ -207,4 +207,4 @@ def test_el_aviso_de_cajas_esta_en_la_pagina_y_la_nota_no_dice_centrada_en_el_vo
     assert 'id="aviso-cajas"' in html
     assert '$("aviso-cajas").textContent = avisoCajas(' in js
     assert "caja de 10 km centrada en el volcán que" not in html
-    assert "en Cordón Caulle, desde S220, el cráter de 2011" in html
+    assert "en Cordón Caulle, desde el cambio de caja, el cráter de 2011" in html

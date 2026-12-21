@@ -113,6 +113,13 @@ de D25 queda dependencia con el cenit); D32; D33 (encendido); D24.
 - El auto-audit mezclaba C0 y K (AUDIT_S155 F3-02); desde #862 informa por detector; el issue #864 sigue abierto.
 - Regla SN (D-9): las alertas V375 de 0,05 MW o menos cuentan como «MIROVA no vio nada»
   (`scripts/clase_mirova.py::aplicar_regla_minimas`; `docs/MISSION.md`, criterio de victoria).
+- **Artefacto aceptado (S231; aprobado por Nicolás el 2026-12-21)**: Tupungatito, NOAA-21 VIIRS 750, 2026-07-31 06:24
+  UTC, 1,362 MW publicados con 8 píxeles de 234 a 244 K. No es calor volcánico: los píxeles caen sobre el macizo del
+  Tupungato (4.949 a 6.488 m, SRTM), a 5,4 a 7,5 km del cráter; la banda I4 de 375 m del mismo barrido no muestra nada
+  tibio y 42 minutos antes, casi desde el nadir, ese lugar era de lo más frío de la escena. Mecanismo probable (certeza
+  media): la cumbre vista de canto (cenit 59°) en el M13 remuestreado supera el piso de 0,003 de la caja `sens` de
+  Tupungatito. El record no se toca; se deja como falso positivo conocido. Estudio y verificador:
+  `experiments/_s231_fn69/d1_y_tupungatito/INFORME.md` §4.
 
 **Abierto**: D26 bajo `max` (sin medir); D25 en M-band como riesgo de sobre-publicación; D9/A23 en su cara de
 co-validación del path D sobre fondo frío; la sombra de K (tarea 1.28, rama `loop/activo`; vigilancia diaria #863).
@@ -171,6 +178,12 @@ operador es la **noche** (A94).
   VIIRS 375 publicó esas noches (AUDIT_S155 F3-04 y F5-05).
 - D25 en noches: el cráter en 0,0 MW de VIIRS 750 no pierde noches de volcán (0 de 33, sección D25).
 - Estratos fuera de las etiquetas del evaluador pueden esconder el costo (A118 punto 2).
+- S230 y S231 (`experiments/_s231_fn69/`): las 69 alertas de MIROVA del 1-mar al 19-dic que no publicamos se explican
+  caso a caso; ninguna es un error demostrado del detector. 40 son borde de umbral (nuestra celda del cráter entre 84 y
+  99,9 % del umbral). En 8, MIROVA y nosotros alertamos el cráter pero la regla de posición radiante (D8') rotuló la
+  pasada por un píxel lejano nuestro que MIROVA no alertó; en 6 de esas 8 el píxel lejano tiene en el crudo la firma de
+  un destello de la Anomalía del Atlántico Sur (salto aislado de I4 de 13 a 25 K con I5 plano; 4 cumplen la definición
+  conservadora de S223 sin el M13, que NODD ya no guarda). La regla no se cambió; queda medido.
 
 **Abierto**: issue #865 (PCC V750, K pierde lo que la sombra publica); reversión pre-autorizada de K si se pierde
 una protegida A que MIROVA y la sombra publican y producción calla, confirmada en la cabecera de la imagen (tarea
