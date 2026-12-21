@@ -56,7 +56,9 @@ BANDAS = {"b703": ("rededge1", 4), "b800": ("nir08", 8), "b1600": ("swir16", 11)
 # Landsat 8/9 OLI: banda NHI -> número de banda del MTL y del archivo (B1 443 nm, B5 865 nm, B6 1610 nm, B7 2200 nm;
 # las del NHI Tool, Genzano et al. 2020, Tabla 1).
 BANDAS_LANDSAT = {"b400": 1, "b800": 5, "b1600": 6, "b2200": 7}
-ARCHIVOS_LANDSAT = {**{n: f"_B{b}.TIF" for n, b in BANDAS_LANDSAT.items()}, "mtl": "_MTL.txt"}
+ARCHIVOS_LANDSAT = {**{n: f"_B{b}.TIF" for n, b in BANDAS_LANDSAT.items()}, "qa": "_QA_PIXEL.TIF", "mtl": "_MTL.txt"}
+# QA_PIXEL de Landsat C2 (USGS, «Landsat Collection 2 Quality Assessment Bands»): bit 2 cirro, bit 3 nube, bit 5 nieve.
+BITS_TAPADO_LANDSAT = (2, 3, 5)
 MARGEN_M = 60.0
 COLOR = {"media": (230, 194, 0), "alta": (232, 55, 27), "extrema": (155, 31, 168)}
 
@@ -226,7 +228,10 @@ def _renovar_sesion(cliente, error):
     if cliente is None or not any(k in texto for k in ("AUTH_INVALID", "AUTH_KEY", "UNAUTHORIZED", "EXPIRED", "HTTP 401")):
         return
     with _SESION_M2M:
-        cliente.salir(); cliente.entrar()
+        try:
+            cliente.salir(); cliente.entrar()
+        except Exception:          # USGS no responde: el próximo intento falla con su propio error y se anota
+            pass
 
 
 def procesar_toma_con_reintentos(item, areas, cache_prod, carpetas, cliente=None, intentos=3, espera_s=5):
@@ -267,6 +272,7 @@ def leer_toma_landsat(item, lugar, cliente):
         dn, v, crs = ll._leer_ventana_url(urls[n], f"B{b}", v, lugar["lat"], lugar["lon"], lugar["recorte_m"] / 1000.0)
         rad[n] = ll.dn_a_radiancia_landsat(dn, ll.valor_mtl(mtl, f"RADIANCE_MULT_BAND_{b}"),
                                            ll.valor_mtl(mtl, f"RADIANCE_ADD_BAND_{b}"))
+    rad["qa"], _, _ = ll._leer_ventana_url(urls["qa"], "QA_PIXEL", v)
     pid = str(ll.valor_mtl(mtl, "LANDSAT_PRODUCT_ID"))
     d = ll.describir_id(pid)
     partes = pid.split("_")
@@ -315,12 +321,22 @@ def procesar_radiancias(item_id, props, rad, transform, crs, meta, area, carpeta
     else:
         mascara = nhi.mascara_caja(forma, transform, crs, area["lat"], area["lon"], area["semilado_m"])
     r = nhi.resumen_area(media, alta, extrema, rad["b1600"], rad["b2200"], valido, mascara)
-    # POR QUÉ: un cero con el área tapada no es un cero térmico. El NHI Tool descarta como nube o nieve iluminada los
-    # píxeles con b703 >= 70 (705 nm brillante); la fracción del área en esa condición dice si la toma vio el cráter.
-    # POR QUÉ: en S2 el NHI Tool descarta nube y nieve iluminada con b703 >= 70; en Landsat, con la banda costera
-    # (b400 >= 70, filtro de su píxel extremo). La fracción del área en esa condición dice si la toma vio el cráter.
-    r["frac_area_brillante"] = nhi.fraccion_705_brillante(rad[brillo], mascara, valido)
-    r["banda_brillo"] = "B1 443 nm" if landsat else "B5 705 nm"
+    # POR QUÉ: un cero con el área tapada no es un cero térmico; la fracción del área tapada dice si la toma vio el
+    # cráter. En Sentinel-2 se usa el filtro de nube y nieve iluminada del propio NHI Tool (b703 >= 70). En Landsat la
+    # banda costera (b400 >= 70, que el NHI Tool usa sólo en el píxel extremo) pasa el umbral con cielo claro sobre la
+    # cumbre nevada (Rayleigh y nieve; verificador S231, V5), así que se usa la máscara de USGS: QA_PIXEL nube, cirro o
+    # nieve. Sin QA (tomas de prueba) queda la banda costera, rotulada como tal.
+    if landsat and "qa" in rad:
+        qa = np.asarray(rad["qa"]).astype(np.uint32)
+        tapado = np.zeros(qa.shape, bool)
+        for b in BITS_TAPADO_LANDSAT:
+            tapado |= (qa >> b) & 1 == 1
+        sel = mascara & valido
+        r["frac_area_brillante"] = round(float((tapado & sel).sum()) / max(int(sel.sum()), 1), 3)
+        r["banda_brillo"] = "QA_PIXEL nube, cirro o nieve"
+    else:
+        r["frac_area_brillante"] = nhi.fraccion_705_brillante(rad[brillo], mascara, valido)
+        r["banda_brillo"] = "B1 443 nm" if landsat else "B5 705 nm"
     fondo = imagen_falso_color(rad["b800"], rad["b1600"], rad["b2200"])
     dentro = lambda m: m & mascara & valido
     (carpeta / "recortes").mkdir(parents=True, exist_ok=True)
@@ -360,6 +376,12 @@ def vrp_vrp_chile(volcan, raiz=RAIZ):
     return sorted(out)
 
 
+# POR QUÉ: latest_consolidado.csv (scraper de mirovaweb.it) escribe tres volcanes con otro nombre que volcanoes.yaml
+# (regla A14); sin traducir, la tabla de MIROVA sale vacía y parece que MIROVA no vio nada (verificador S231, V3).
+NOMBRE_TABLA_MIROVA = {"PuyehueCordonCaulle": "Puyehue-Cordon Caulle", "NevadosDeChillan": "Nevados de Chillan",
+                       "PlanchonPeteroa": "PlanchonPeteroa"}
+
+
 def vrp_mirova_tabla(volcan, lat, lon, raiz=RAIZ):
     import csv
     ruta = raiz / "latest_consolidado.csv"
@@ -368,7 +390,7 @@ def vrp_mirova_tabla(volcan, lat, lon, raiz=RAIZ):
     out = []
     with open(ruta, encoding="utf-8") as f:
         for r in csv.DictReader(f):
-            if r.get("Volcan") != volcan:
+            if r.get("Volcan") != NOMBRE_TABLA_MIROVA.get(volcan, volcan):
                 continue
             try:
                 mw = float(r["VRP_MW"]); t = dt.datetime.strptime(r["Fecha_Satelite_UTC"][:16], "%Y-%m-%d %H:%M")
@@ -499,7 +521,7 @@ def correr_grupo(areas, desde, hasta, raiz=RAIZ, osf=None, solo_vrp=False, hilos
                         fallo(fut[f], e)
         if "landsat" in sensores:
             # Una sola sesión M2M para el grupo; cada escena pide sus URL con download-request.
-            dl = max(desde, desde_landsat or desde)
+            dl = desde_landsat or desde
             try:
                 escenas = [e for e in buscar_landsat(lugar, dl, hasta, cliente) if e["id_escena"] not in ya]
             except Exception as e:
@@ -612,15 +634,16 @@ def main(argv=None):
         print(f"área desconocida: {a.area}"); return 2
     cliente, caido = None, False
     if "landsat" in sensores and not a.solo_vrp:
-        # Sin USGS_USERNAME o USGS_M2M_TOKEN (o vacías: un secret ausente en Actions llega vacío) corta con SystemExit
-        # antes de tocar nada: falla en voz alta en vez de terminar verde sin Landsat.
+        # Sin USGS_USERNAME o USGS_M2M_TOKEN (o vacías: un secret ausente en Actions llega vacío) ClienteM2M sale con
+        # SystemExit: aquí se anota y la corrida termina en rojo, nunca verde sin Landsat.
         from swir.lector_landsat import ClienteM2M
-        cliente = ClienteM2M()
-        # POR QUÉ: USGS M2M tiene mantenciones programadas (el 2026-12-21 respondía 503 «Application Offline»); con
-        # USGS caído Sentinel-2 sigue y la corrida termina en rojo al final, en vez de quedarse sin ninguno de los dos.
+        # POR QUÉ: USGS M2M tiene mantenciones programadas (el 2026-12-21 respondía 503 «Application Offline») y una
+        # credencial puede faltar; en los dos casos Sentinel-2 sigue y la corrida termina en rojo al final, en vez de
+        # quedarse sin ninguno de los dos (verificador S231, V4).
         try:
+            cliente = ClienteM2M()
             cliente.entrar()
-        except Exception as e:
+        except (Exception, SystemExit) as e:
             print(f"::warning::USGS M2M no responde ({str(e)[:80]}); esta corrida sigue sólo con Sentinel-2", flush=True)
             cliente, caido = None, True
             sensores = tuple(x for x in sensores if x != "landsat")

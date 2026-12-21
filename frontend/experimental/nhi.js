@@ -5,9 +5,9 @@
 "use strict";
 const BASE = "../data/laboratorio_nhi/";
 const COL = { media: "#e6c200", alta: "#e8371b", extrema: "#9b1fa8", total: "#d0d6de", b11: "#4f7bff", b12: "#2fbf5a" };
-// Un cero con el área tapada se marca como «posible nube», no como frío: la mitad o más del área con la banda de brillo
-// del propio NHI Tool sobre 70 (705 nm en Sentinel-2, 443 nm en Landsat: su filtro de nube y nieve) o, en tomas sin
-// ese dato, la escena más de 50 % nublada.
+// Un cero con el área tapada se marca como «posible nube», no como frío: la mitad o más del área tapada (Sentinel-2: 705
+// nm sobre 70, el filtro de nube y nieve del propio NHI Tool; Landsat: nube, cirro o nieve en QA_PIXEL de USGS) o, en
+// tomas sin ese dato, la escena más de 50 % nublada.
 const NUBE_PCT = 50, FRAC_705 = 0.5;
 const estado = { serie: null, area: null, todas: [], tomas: [], visibles: [], sel: -1, sinPintar: false, graficos: {},
                  sensor: "s2", unidad: "px" };
@@ -107,7 +107,7 @@ async function abrir(i) {
   $("m-det").innerHTML = `<b>${t.fecha_utc.replace("T", " ")}</b> · ${t.plataforma} · ${esLandsat(t) ? "ruta y fila" : "tesela"} ${t.tesela}
     · píxel de ${pm} m · nubes de la escena ${(t.nubes_escena_pct ?? 0).toFixed(0)} %<br>
     Píxeles NHI en el área: <b>${t.n_total}</b> de ${t.n_pix_area} (alta ${t.n_alta}, media-baja ${t.n_media_baja}, extrema ${t.n_extrema}) = ${ha(t.n_total)} ha<br>
-    Área tapada por nube o nieve (${t.banda_brillo || "B5 705 nm"} brillante): ${t.frac_area_brillante != null ? Math.round(100 * t.frac_area_brillante) + " %" : "sin dato"}<br>
+    Área tapada por nube o nieve (${(t.banda_brillo || "B5 705 nm").startsWith("QA") ? "máscara QA_PIXEL de USGS" : (t.banda_brillo || "B5 705 nm") + " brillante"}): ${t.frac_area_brillante != null ? Math.round(100 * t.frac_area_brillante) + " %" : "sin dato"}<br>
     Radiancia sumada: ${esLandsat(t) ? "B6" : "B11"} ${t.suma_b1600.toFixed(0)} · ${esLandsat(t) ? "B7" : "B12"} ${t.suma_b2200.toFixed(0)} W m⁻² sr⁻¹ µm⁻¹${t.href_l2a_corregido ? "<br>Ruta del catálogo corregida al bucket L1C." : ""}`;
   $("modal").style.display = "flex";
   marcarFecha(t);

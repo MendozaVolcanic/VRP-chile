@@ -78,6 +78,7 @@ jobs:
         run: pip install -r swir/requirements-swir.txt pytest==9.0.3
 
       - name: Pruebas del laboratorio NHI (antes de procesar)
+        id: pruebas
         run: python -m pytest --noconftest -p no:cacheprovider -q tests/test_lab_nhi_s230.py
 
       - name: Serie de los últimos días (Sentinel-2 L1C sin credencial; Landsat 8/9 por USGS M2M)
@@ -86,7 +87,10 @@ jobs:
           USGS_M2M_TOKEN: ${{ secrets.USGS_M2M_TOKEN }}
         run: python -m swir.laboratorio_nhi --dias "$DIAS"
 
+      # POR QUÉ always(): si USGS falla (mantención, credencial) la serie termina en rojo pero lo de Sentinel-2 ya está
+      # calculado y se guarda igual; sólo se salta si fallaron las pruebas previas (verificador S231, V4).
       - name: Commit de data/laboratorio_nhi
+        if: always() && steps.pruebas.outcome == 'success'
         run: |
           set +e
           git config user.name  "vrp-bot"
@@ -107,7 +111,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+        # Un issue abierto por falla, no uno por corrida: una mantención de USGS de varios días suma comentarios.
         run: |
-          gh issue create --title "Laboratorio NHI: la serie diaria falló $(date -u '+%Y-%m-%d')" \
-            --body "La corrida ${{ github.run_id }} de laboratorio-nhi.yml falló. Es laboratorio: el tablero operacional no se afecta. Revisar el log." \
-            || echo "::error::no se pudo abrir el issue"
+          abierto=$(gh issue list --state open --search "Laboratorio NHI: la serie diaria falló in:title" --json number --jq '.[0].number')
+          cuerpo="La corrida ${{ github.run_id }} de laboratorio-nhi.yml falló. Es laboratorio: el tablero operacional no se afecta. Revisar el log."
+          if [ -n "$abierto" ]; then
+            gh issue comment "$abierto" --body "$cuerpo" || echo "::error::no se pudo comentar el issue"
+          else
+            gh issue create --title "Laboratorio NHI: la serie diaria falló $(date -u '+%Y-%m-%d')" --body "$cuerpo" \
+              || echo "::error::no se pudo abrir el issue"
+          fi
