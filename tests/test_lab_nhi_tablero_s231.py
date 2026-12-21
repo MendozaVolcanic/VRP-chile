@@ -177,3 +177,76 @@ def test_rehacer_vuelve_a_leer_tomas_ya_vistas(tmp_path, monkeypatch):
     assert llamadas == ["S2A_19HBS_20240202_0_L1C"], "sin --rehacer una toma vista no se vuelve a leer"
     lab.correr_grupo([area], "2024-01-01", "2024-03-01", raiz=tmp_path, hilos=1, rehacer=True)
     assert llamadas == ["S2A_19HBS_20240202_0_L1C"] * 2
+
+
+# ── Tarea 5: frescura ──
+def _serie_con(tmp_path, aid, fechas_s2=(), fechas_l=()):
+    tomas = [{"id": f"s{i}", "fecha_utc": f, "sensor": "S2"} for i, f in enumerate(fechas_s2)]
+    tomas += [{"id": f"l{i}", "fecha_utc": f, "sensor": "L9"} for i, f in enumerate(fechas_l)]
+    d = tmp_path / "data" / "laboratorio_nhi" / aid
+    d.mkdir(parents=True)
+    (d / "serie.json").write_text(json.dumps({"tomas": tomas}), encoding="utf-8")
+
+
+def test_frescura_nulo_y_positivo(tmp_path):
+    import datetime as dt
+    from swir import frescura_nhi as fr
+    ahora = dt.datetime(2026, 12, 21, 12, tzinfo=dt.timezone.utc)
+    _serie_con(tmp_path, "fresca", ["2026-12-15T14:40:00Z"], ["2026-12-05T14:30:00Z"])
+    _serie_con(tmp_path, "vieja", ["2026-12-01T14:40:00Z"])
+    _serie_con(tmp_path, "landsat_vieja", ["2026-12-20T14:40:00Z"], ["2026-11-01T14:30:00Z"])
+    _serie_con(tmp_path, "sin_landsat", ["2026-12-20T14:40:00Z"])
+    areas = [{"id": x} for x in ("fresca", "vieja", "landsat_vieja", "sin_landsat", "sin_serie")]
+    pr = fr.evaluar(areas, tmp_path, ahora, 12, 24)
+    assert not any(p.startswith("fresca:") or p.startswith("sin_landsat:") for p in pr), pr
+    assert any(p.startswith("vieja: última toma Sentinel-2 del 2026-12-01") for p in pr), pr
+    assert any(p.startswith("landsat_vieja: última toma Landsat del 2026-11-01") for p in pr), pr
+    assert "sin_serie: no tiene serie.json" in pr
+    assert len(pr) == 3
+
+
+def test_frescura_main_filtra_por_volcan_y_sale_1(tmp_path, monkeypatch):
+    import datetime as dt
+    from swir import frescura_nhi as fr
+    _serie_con(tmp_path, "a1", ["2020-01-01T14:40:00Z"])
+    cfg = {"frescura": {"max_dias_s2": 12, "max_dias_landsat": 24},
+           "areas": [{"id": "a1", "volcan": "Lascar"}, {"id": "a2", "volcan": "Villarrica"}]}
+    monkeypatch.setattr(fr, "leer_config", lambda: cfg)
+    monkeypatch.setattr(fr, "RAIZ", tmp_path)
+    assert fr.main(["--volcan", "Lascar"]) == 1
+    assert fr.main(["--volcan", "Nadie"]) == 2
+
+
+# ── Tarea 7: guardia de disco e importaciones ──
+def _foto(raiz):
+    return {p.relative_to(raiz).as_posix(): p.read_bytes() for p in raiz.rglob("*") if p.is_file()}
+
+
+def test_correr_grupo_solo_escribe_en_data_laboratorio_nhi(tmp_path, monkeypatch):
+    from swir import laboratorio_nhi as lab
+    area, rad, t, crs = _escena()
+    (tmp_path / "data" / "mirova_equivalent").mkdir(parents=True)
+    (tmp_path / "data" / "mirova_equivalent" / "Villarrica.json").write_text(
+        json.dumps({"records": [{"datetime_utc": "2024-02-02 06:12", "vrp_mw": 1.5, "solar_zenith_deg": 120,
+                                 "sensor": "VIIRS_750"}]}), encoding="utf-8")
+    (tmp_path / "pipeline").mkdir()
+    (tmp_path / "pipeline" / "store.py").write_text("# no tocar\n", encoding="utf-8")
+    (tmp_path / "latest_consolidado.csv").write_text("Fecha_Satelite_UTC,Volcan,Sensor,VRP_MW\n", encoding="utf-8")
+    antes = _foto(tmp_path)
+    items = [_Item("S2A_19HBS_20240202_0_L1C", "2024-02-02T14:43:55Z", "sentinel-2a")]
+    monkeypatch.setattr(lab, "buscar", lambda a, d, h: list(items))
+    monkeypatch.setattr(lab, "leer_toma", lambda item, lugar, cache: (rad, t, crs, dict(META)))
+    res, n, _ = lab.correr_grupo([area], "2024-01-01", "2024-03-01", raiz=tmp_path, hilos=1)
+    assert n == 1 and res["prueba"][0]["tomas"], "control: la corrida tiene que haber escrito algo"
+    despues = _foto(tmp_path)
+    cambiados = {k for k in set(antes) | set(despues) if antes.get(k) != despues.get(k)}
+    assert cambiados and all(k.startswith("data/laboratorio_nhi/") for k in cambiados), cambiados
+
+
+def test_el_laboratorio_no_importa_la_deteccion():
+    import ast
+    for nombre in ("laboratorio_nhi.py", "nhi.py", "frescura_nhi.py"):
+        arbol = ast.parse((RAIZ / "swir" / nombre).read_text(encoding="utf-8"))
+        mods = {n.module for n in ast.walk(arbol) if isinstance(n, ast.ImportFrom) and n.module}
+        mods |= {a.name for n in ast.walk(arbol) if isinstance(n, ast.Import) for a in n.names}
+        assert not any(m == "pipeline" or m.startswith("pipeline.") or m == "store" for m in mods), (nombre, mods)
