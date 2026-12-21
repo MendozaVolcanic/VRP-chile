@@ -13,10 +13,10 @@ QUÉ SE MIRA.
 - Cada .js, .html y .css de primer nivel del artefacto: se baja entero y tiene que ser idéntico (SHA-256).
 - Cada .json de las carpetas que lee el tablero (data/mirova_equivalent, data/mirova, data/alerts, data/cobertura, data/serie,
   data/archivo) y los JSON sueltos que lee (data/marcas_preliminares.json): se pide sólo la cabecera (HEAD) y no puede
-  llegar con error ni con largo 0. S231 (R16FAD-108): data/archivo (archivo.html, #1381) y data/marcas_preliminares.json
-  (marcas de los preliminares en index.html, #1380) se agregaron al sitio sin entrar a esta lista; servidos vacíos,
-  la revisión quedaba en verde sin pedirlos. Prueba: tests/test_vigilar_pages_nuevos_json_r16_s231.py. No se baja entero porque algunos
-  pesan más de 15 MB y se revisan cientos por pasada.
+  llegar con error ni con largo 0. No se baja entero porque algunos pesan más de 15 MB y se revisan cientos por pasada.
+  S231 (R16FAD-108): data/archivo (archivo.html, #1381) y data/marcas_preliminares.json (marcas de los preliminares en
+  index.html, #1380) se agregaron al sitio sin entrar a esta lista; servidos vacíos, la revisión quedaba en verde sin
+  pedirlos. Prueba: tests/test_vigilar_pages_nuevos_json_r16_s231.py.
 Se pide con `Accept-Encoding: gzip`, como un navegador (Pages varía por esa cabecera), y se compara lo descomprimido.
 
 POR QUÉ SIN PARÁMETRO ANTI CACHÉ Y CON ESPERA. El CDN de Pages ignora el query string en su clave de caché (un
