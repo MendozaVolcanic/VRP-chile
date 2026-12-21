@@ -504,3 +504,19 @@ def test_correr_area_ids_vistos_huerfanos_y_sin_commit_vacio(tmp_path, monkeypat
     lab.correr_area(area, "2024-01-01", "2024-03-01", raiz=tmp_path, hilos=1)
     assert llamadas == [], "una toma ya vista (también el duplicado descartado) se volvió a bajar"
     assert ruta.read_bytes() == antes, "sin tomas nuevas la serie cambió (commit vacío)"
+
+
+def test_workflow_no_toca_lo_operacional():
+    """El flujo del laboratorio sólo escribe data/laboratorio_nhi: no agrega nada de data/mirova_equivalent ni usa
+    credenciales (Sentinel-2 L1C es público; el token del NRT no debe aparecer)."""
+    import yaml
+    ruta = RAIZ / ".github" / "workflows" / "laboratorio-nhi.yml"
+    texto = ruta.read_text(encoding="utf-8")
+    wf = yaml.safe_load(texto)
+    assert "on" in wf, "Norway Problem: 'on' tiene que ir entre comillas"
+    pasos = wf["jobs"]["serie"]["steps"]
+    adds = [l.strip() for p in pasos for l in str(p.get("run", "")).splitlines() if l.strip().startswith("git add")]
+    assert adds == ["git add data/laboratorio_nhi"], adds
+    for prohibido in ("EARTHDATA", "secrets.", "data/mirova_equivalent/", "pipeline/"):
+        assert prohibido not in "".join(str(p.get("run", "")) + str(p.get("env", "")) for p in pasos), prohibido
+    assert "secrets" not in str(wf["jobs"]["serie"].get("env", ""))
