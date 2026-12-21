@@ -116,8 +116,9 @@ Veredicto: `C:\vrp-trabajo\temporales\s231\fn69_seguimiento\verificador\VEREDICT
 
 ## 5. Decisiones que quedan para el dueño
 
-0. **Antes del merge de #1389**: dejar que la semanal se ponga FUERA_DE_BANDA y abra el issue por las 4 pérdidas diurnas
-   de Chillán, o agregarlas antes a `PERDIDAS_ACEPTADAS` como borde diurno (es la decisión 2 de abajo, adelantada).
+0. Resuelto por la coordinadora S231: #1389 se mergea tal cual y la semanal abre su issue. **Las 4 pérdidas diurnas de
+   Chillán (V750 10-24, V375 11-04, V750 11-18, V375 11-28) esperan la decisión del dueño**; no se agregaron a
+   `PERDIDAS_ACEPTADAS`.
 
 1. Si la regla de posición radiante debe impedir que un cúmulo de un píxel con firma de destello gane la clase (en 4 a 6
    de 8 pérdidas fue eso). Pide primero el M13 o una regla sin M13 validada.
