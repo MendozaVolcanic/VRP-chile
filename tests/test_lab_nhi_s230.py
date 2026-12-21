@@ -769,3 +769,18 @@ def test_reintento_landsat_no_renueva_la_sesion_compartida_por_un_500(monkeypatc
     with pytest.raises(RuntimeError):
         lab.procesar_toma_con_reintentos({"entity_id": "E"}, [], None, {}, cli, intentos=4)
     assert n["k"] == 4 and cli.renovaciones == 1
+
+
+def test_main_con_usgs_caido_sigue_con_sentinel2_y_termina_en_rojo(monkeypatch):
+    from swir import laboratorio_nhi as lab
+    from swir import lector_landsat as ll
+    monkeypatch.setenv("USGS_USERNAME", "u"); monkeypatch.setenv("USGS_M2M_TOKEN", "t")
+    def caido(self): raise RuntimeError("M2M login-token: HTTP 503")
+    monkeypatch.setattr(ll.ClienteM2M, "entrar", caido)
+    vistos = []
+    def grupo(g, d, h, **k):
+        vistos.append(k["sensores"]); return {a["id"]: ({"tomas": []}, []) for a in g}, 0, False
+    monkeypatch.setattr(lab, "correr_grupo", grupo)
+    monkeypatch.setattr(lab, "indice", lambda: None)
+    assert lab.main(["--dias", "1"]) == 1
+    assert vistos and all(s == ("s2",) for s in vistos)

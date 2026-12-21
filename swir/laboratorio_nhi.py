@@ -610,16 +610,23 @@ def main(argv=None):
     areas = [x for x in cargar_areas() if not a.area or a.area in (x["id"], x["volcan"])]   # un área o un volcán
     if not areas:
         print(f"área desconocida: {a.area}"); return 2
-    cliente = None
+    cliente, caido = None, False
     if "landsat" in sensores and not a.solo_vrp:
         # Sin USGS_USERNAME o USGS_M2M_TOKEN (o vacías: un secret ausente en Actions llega vacío) corta con SystemExit
         # antes de tocar nada: falla en voz alta en vez de terminar verde sin Landsat.
         from swir.lector_landsat import ClienteM2M
-        cliente = ClienteM2M(); cliente.entrar()
+        cliente = ClienteM2M()
+        # POR QUÉ: USGS M2M tiene mantenciones programadas (el 2026-12-21 respondía 503 «Application Offline»); con
+        # USGS caído Sentinel-2 sigue y la corrida termina en rojo al final, en vez de quedarse sin ninguno de los dos.
+        try:
+            cliente.entrar()
+        except Exception as e:
+            print(f"::warning::USGS M2M no responde ({str(e)[:80]}); esta corrida sigue sólo con Sentinel-2", flush=True)
+            cliente, caido = None, True
+            sensores = tuple(x for x in sensores if x != "landsat")
     # POR QUÉ: una toma rota (un 404 del bucket, un recorte truncado) no debe frenar la serie ni teñir de rojo la
     # corrida; queda en errores_ultima_corrida de su serie. Falla en voz alta sólo si se intentaron 3 o más tomas y
-    # fallaron todas (el lector o la red están caídos) o si no se pudo buscar en Landsat.
-    caido = False
+    # fallaron todas (el lector o la red están caídos), si no se pudo buscar en Landsat o si USGS no respondió.
     try:
         for g in grupos(areas):
             d0 = max(desde, min(str(x["desde"]) for x in g))
