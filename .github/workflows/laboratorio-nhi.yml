@@ -1,0 +1,104 @@
+name: Laboratorio, píxeles calientes NHI de Sentinel-2 (serie diaria)
+
+# S230. Rehace cada día data/laboratorio_nhi/<id>/serie.json y los recortes PNG de cada área de
+# config/laboratorio_nhi.yaml, con swir/laboratorio_nhi.py: píxeles de 20 m por intensidad NHI (NHI Tool v1.5,
+# Genzano et al. 2020) dentro de un área chica sobre el cráter, su radiancia SWIR y el VRP nocturno de VRP Chile y de
+# MIROVA del mismo volcán. Lo muestra frontend/experimental/nhi.html (pestaña Laboratorio).
+# POR QUE: es laboratorio; no toca la detección, data/mirova_equivalent/ ni ningún valor publicado del tablero. La
+# historia (desde 2022 en Villarrica) se carga una vez en local; este flujo sólo agrega las tomas de los últimos días.
+#
+# DISPARO (el cron de GitHub entrega cerca del 22 % de los disparos programados del repo, auditoría S219):
+# - Principal: workflow_run al terminar la sombra «código MIROVA» de los 11, que cron-job.org despacha cada día a las
+#   11:40 UTC. Sentinel-2 pasa sobre Chile hacia las 14:30 UTC y el L1C llega horas después: la toma de un día entra al
+#   día siguiente; la ventana de 15 días recoge las que lleguen tarde.
+# - Respaldo: cron propio a las 15:23 UTC (minuto que no usa ningún otro cron del repo) y despacho a mano.
+# Correr dos veces el mismo día no hace daño: las tomas ya procesadas se saltan por id; sin cambios, no hay commit.
+#
+# PUBLICACION: un push con GITHUB_TOKEN no dispara pages-deploy.yml; el sitio lo recoge el siguiente deploy por
+# workflow_run del NRT o su cron.
+#
+# CONCURRENCIA: grupo PROPIO, no `push-main`; el push se protege con el bucle de reintentos pull --rebase (contrato
+# G4, tests/test_guard_declarado_vs_efectivo_s131.py).
+# A43: "on" entre comillas (Norway Problem de YAML 1.1).
+"on":
+  workflow_run:
+    workflows: ["Sombra codigo MIROVA (vias V750, V375 y MODIS, 11 Tier A)"]
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: "23 15 * * *"
+  workflow_dispatch:
+    inputs:
+      dias:
+        description: "Días hacia atrás que se revisan"
+        required: false
+        default: "15"
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: laboratorio-nhi
+  cancel-in-progress: false
+
+jobs:
+  serie:
+    runs-on: ubuntu-24.04
+    # 30: con 15 días y un área son unas 10 tomas de 4 bandas leídas por rangos (unos 2 min); el margen cubre un
+    # Earth Search lento y nuevas áreas.
+    timeout-minutes: 30
+    env:
+      DIAS: ${{ github.event.inputs.dias || '15' }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          # Sólo lo que el flujo lee y escribe. En modo cone entran también los archivos de la raíz
+          # (latest_consolidado.csv, la tabla de MIROVA del scraper).
+          sparse-checkout: |
+            swir
+            config
+            data/laboratorio_nhi
+            data/mirova_equivalent
+            tests
+
+      - uses: actions/setup-python@v6
+        with:
+          # 3.12: rasterio 1.5.0 (swir/requirements-swir.txt) exige Python 3.12.
+          python-version: "3.12"
+
+      - name: Instalar dependencias (versiones fijas)
+        run: pip install -r swir/requirements-swir.txt pytest==9.0.3
+
+      - name: Pruebas del laboratorio NHI (antes de procesar)
+        run: python -m pytest --noconftest -p no:cacheprovider -q tests/test_lab_nhi_s230.py
+
+      - name: Serie de los últimos días (Sentinel-2 L1C, sin credencial)
+        run: python -m swir.laboratorio_nhi --dias "$DIAS"
+
+      - name: Commit de data/laboratorio_nhi
+        run: |
+          set +e
+          git config user.name  "vrp-bot"
+          git config user.email "vrp-bot@github-actions"
+          git add data/laboratorio_nhi
+          git diff --staged --quiet && { echo "sin tomas nuevas"; exit 0; }
+          git commit -m "Laboratorio NHI: tomas Sentinel-2 nuevas $(date -u '+%Y-%m-%d %H:%M UTC')"
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase -X theirs origin main && git push && exit 0
+            echo "push attempt $attempt failed, sleeping $((attempt * 10))s"
+            git rebase --abort 2>/dev/null
+            sleep $((attempt * 10))
+          done
+          echo "all push attempts failed"; exit 1
+
+      - name: Falla en voz alta
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh issue create --title "Laboratorio NHI: la serie diaria falló $(date -u '+%Y-%m-%d')" \
+            --body "La corrida ${{ github.run_id }} de laboratorio-nhi.yml falló. Es laboratorio: el tablero operacional no se afecta. Revisar el log." \
+            || echo "::error::no se pudo abrir el issue"
