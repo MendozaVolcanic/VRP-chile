@@ -442,3 +442,65 @@ console.log(JSON.stringify(c));"""
 def test_s2_media_exige_nhi_swir_estrictamente_positivo():
     # b2200 igual a b1600: NHI_SWIR = 0, no es fuente caliente (la regla GEE es gt(0))
     assert not _cls(b703=20, b800=1.0, b1600=10.0, b2200=10.0)[0]
+
+
+# ── Verificador 2 del PR #1394 (gravedad 3): correr_area y procesar_radiancias con prueba propia ──
+AREA_PRUEBA = {"id": "prueba", "volcan": "Villarrica", "nombre": "prueba", "lat": None, "lon": None, "forma": "circulo",
+               "radio_m": 100, "recorte_m": 300, "tesela": "19HBS", "desde": "2024-01-01", "fuente_centro": "sintético"}
+
+
+def _area_y_escena():
+    forma, t, crs = (30, 30), (240000.0, 20.0, 0.0, 5633000.0, 0.0, -20.0), "EPSG:32719"
+    lat, lon = nhi.xy_a_latlon(crs, 240300.0, 5632700.0)              # centro del recorte
+    area = {**AREA_PRUEBA, "lat": lat, "lon": lon}
+    rad = {b: np.full(forma, v) for b, v in (("b703", 20.0), ("b800", 30.0), ("b1600", 10.0), ("b2200", 5.0))}
+    rad["b800"][14:16, 14:16] = 12.0; rad["b1600"][14:16, 14:16] = 40.0; rad["b2200"][14:16, 14:16] = 30.0   # 4 altas
+    return area, rad, t, crs
+
+
+def test_procesar_radiancias_cuenta_escribe_png_y_fila(tmp_path):
+    from swir import laboratorio_nhi as lab
+    area, rad, t, crs = _area_y_escena()
+    meta = {"producto": "P", "cenit_solar_deg": 40.0, "href_l2a_corregido": False,
+            "centro_px": lab.centro_en_pixeles(t, 240300.0, 5632700.0), "pixel_m": 20.0}
+    fila = lab.procesar_radiancias("S2A_19HBS_20240202_0_L1C", {"datetime": "2024-02-02T14:43:55Z", "platform": "sentinel-2a",
+                                   "eo:cloud_cover": 5.0}, rad, t, crs, meta, area, tmp_path)
+    assert (fila["n_alta"], fila["n_media_baja"], fila["n_extrema"], fila["n_total"]) == (4, 0, 0, 4)
+    assert fila["suma_b1600"] == pytest.approx(160.0) and fila["frac_area_705_brillante"] == 0.0
+    assert fila["centro_px"] == [15.0, 15.0] and fila["area_completa"] is True
+    for n in ("S2A_19HBS_20240202_0_L1C.png", "S2A_19HBS_20240202_0_L1C_img.png"):
+        assert (tmp_path / "recortes" / n).read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+
+
+class _Item:
+    def __init__(self, id_, fecha, plat):
+        self.id = id_; self.properties = {"datetime": fecha, "platform": plat, "eo:cloud_cover": 0.0}
+
+
+def test_correr_area_ids_vistos_huerfanos_y_sin_commit_vacio(tmp_path, monkeypatch):
+    from swir import laboratorio_nhi as lab
+    area, rad, t, crs = _area_y_escena()
+    items = [_Item("S2A_19HBS_20240202_0_L1C", "2024-02-02T14:43:55Z", "sentinel-2a"),
+             _Item("S2A_19HBS_20240202_1_L1C", "2024-02-02T14:44:01Z", "sentinel-2a"),     # duplicado de la misma toma
+             _Item("S2B_19HBS_20240204_0_L1C", "2024-02-04T14:33:00Z", "sentinel-2b")]
+    llamadas = []
+
+    def leer_falso(item, area_, cache):
+        llamadas.append(item.id)
+        return rad, t, crs, {"producto": "P", "cenit_solar_deg": 40.0, "href_l2a_corregido": False,
+                             "centro_px": [15.0, 15.0], "pixel_m": 20.0}
+    monkeypatch.setattr(lab, "buscar", lambda a, d, h: list(items))
+    monkeypatch.setattr(lab, "leer_toma", leer_falso)
+    serie, err, n = lab.correr_area(area, "2024-01-01", "2024-03-01", raiz=tmp_path, hilos=1)
+    assert n == 3 and not err
+    assert [x["id"] for x in serie["tomas"]] == ["S2A_19HBS_20240202_0_L1C", "S2B_19HBS_20240204_0_L1C"]
+    rec = tmp_path / "data" / "laboratorio_nhi" / "prueba" / "recortes"
+    assert not list(rec.glob("S2A_19HBS_20240202_1_L1C*")), "PNG huérfano del duplicado"
+    ruta = tmp_path / "data" / "laboratorio_nhi" / "prueba" / "serie.json"
+    d = json.loads(ruta.read_text(encoding="utf-8")); d["generado_utc"] = "2000-01-01T00:00:00Z"   # hora vieja
+    ruta.write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    antes = ruta.read_bytes()
+    llamadas.clear()
+    lab.correr_area(area, "2024-01-01", "2024-03-01", raiz=tmp_path, hilos=1)
+    assert llamadas == [], "una toma ya vista (también el duplicado descartado) se volvió a bajar"
+    assert ruta.read_bytes() == antes, "sin tomas nuevas la serie cambió (commit vacío)"
