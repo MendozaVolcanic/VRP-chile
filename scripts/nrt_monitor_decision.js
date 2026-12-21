@@ -281,6 +281,13 @@ const VIGILADOS_CADENCIA = [
     que: 'la vigilancia de la guardia K de MODIS (alerta protegida sin publicar)' },
   { wf: 'vigilancia-guardia-viirs.yml', maxHoras: 32, eventos: ['workflow_run', 'schedule', 'workflow_dispatch'],
     que: 'la vigilancia de la guardia K de VIIRS (alerta protegida sin publicar)' },
+  // S231: la serie diaria del laboratorio NHI (laboratorio-nhi.yml). POR QUE: corre tras la sombra (workflow_run) con
+  // un cron de respaldo; si deja de correr, el visor se congela sin aviso (es laboratorio, el tablero operacional no
+  // depende de ella). 36 h: la sombra que la dispara tuvo un hueco maximo de 31,5 h entre corridas terminadas en main
+  // (65 corridas desde el 2026-10-30, medido en S231), mas 4 h de margen. Una corrida roja cuenta: su falla abre su
+  // propio issue («Laboratorio NHI: la serie diaria fallo»), incluida la de frescura (datos viejos con corrida verde).
+  { wf: 'laboratorio-nhi.yml', maxHoras: 36, eventos: ['workflow_run', 'schedule', 'workflow_dispatch'],
+    que: 'la serie diaria del laboratorio NHI (Sentinel-2 y Landsat por volcan; no toca el tablero operacional)' },
   // Semanales por cron de GitHub: huecos de hasta 184,6 h (OSF) y 169,6 h (auditoria). 216 h y 192 h.
   { wf: 'vigilar-osf-mirova.yml', maxHoras: 216, que: 'la vigilancia semanal del OSF de MIROVA (codigo nuevo publicado)' },
   { wf: 'audit-weekly.yml', maxHoras: 192, que: 'la auditoria semanal de paridad con MIROVA' },
