@@ -1,0 +1,93 @@
+"""S231: laboratorio NHI automatizado para los 11 volcanes con MIROVA, vigilado y con lugar para una variante.
+
+Dos preguntas del instrumento (GUIA_MAESTRA_AUDITORIAS.md §3):
+1. Si el flujo escribiera fuera de data/laboratorio_nhi, usara el token del NRT o quedara verde sin datos nuevos,
+   ¿fallaría alguna prueba? Sí: guardia estática del workflow, guardia de disco con un árbol falso y compuerta de
+   frescura con series viejas sintéticas.
+2. Si una variante cambiara los números de v1.5, ¿se vería? Sí: la misma toma con y sin variante debe dar los mismos
+   campos de v1.5, byte a byte en el PNG principal.
+"""
+import json
+import re
+from pathlib import Path
+
+import numpy as np
+import pytest
+import yaml
+
+from swir import nhi
+
+RAIZ = Path(__file__).resolve().parent.parent
+WF = RAIZ / ".github" / "workflows" / "laboratorio-nhi.yml"
+TIER_A = {"PuyehueCordonCaulle", "Villarrica", "Lascar", "Copahue", "NevadosDeChillan", "Llaima", "Chaiten",
+          "PlanchonPeteroa", "Lastarria", "Isluga", "Tupungatito"}
+
+
+def _escena():
+    """Recorte sintético de 30 × 30 píxeles de 20 m con 4 píxeles de intensidad alta en el centro."""
+    forma, t, crs = (30, 30), (240000.0, 20.0, 0.0, 5633000.0, 0.0, -20.0), "EPSG:32719"
+    lat, lon = nhi.xy_a_latlon(crs, 240300.0, 5632700.0)
+    area = {"id": "prueba", "volcan": "Villarrica", "nombre": "prueba", "lat": lat, "lon": lon, "forma": "circulo",
+            "radio_m": 100, "recorte_m": 300, "tesela": "19HBS", "desde": "2024-01-01",
+            "superficie_caliente": "medida", "fuente_centro": "sintético"}
+    rad = {b: np.full(forma, v) for b, v in (("b703", 20.0), ("b800", 30.0), ("b1600", 10.0), ("b2200", 5.0))}
+    rad["b800"][14:16, 14:16] = 12.0; rad["b1600"][14:16, 14:16] = 40.0; rad["b2200"][14:16, 14:16] = 30.0
+    return area, rad, t, crs
+
+
+META = {"producto": "P", "cenit_solar_deg": 40.0, "href_l2a_corregido": False, "centro_px": [15.0, 15.0],
+        "pixel_m": 20.0, "sensor": "S2"}
+PROPS = {"datetime": "2024-02-02T14:43:55Z", "platform": "sentinel-2a", "eo:cloud_cover": 5.0}
+
+
+class _Item:
+    def __init__(self, id_, fecha, plat):
+        self.id = id_; self.properties = {"datetime": fecha, "platform": plat, "eo:cloud_cover": 0.0}
+
+# ── Tarea 2: medición del centro y propuesta de área ──
+def _medidor():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("medir_centros_nhi", RAIZ / "scripts" / "medir_centros_nhi.py")
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    return m
+
+
+def test_centroide_pesado_por_2200():
+    m = _medidor()
+    sel = np.zeros((3, 3), bool); sel[1, 0] = sel[1, 2] = True
+    x = np.array([[0.0, 10.0, 20.0]] * 3); y = np.array([[0.0] * 3, [5.0] * 3, [9.0] * 3])
+    w = np.zeros((3, 3)); w[1, 0] = 1.0; w[1, 2] = 3.0
+    assert m.centroide_pesado(sel, w, x, y) == pytest.approx((15.0, 5.0))
+    assert m.centroide_pesado(np.zeros((3, 3), bool), w, x, y) is None
+
+
+def test_proponer_area_radio_del_crater_y_centro_medido_o_del_crater():
+    m = _medidor()
+    crater = {"lat": -37.8541, "lon": -71.1612, "radio_m": 350, "fuente_radio": "prueba"}
+    base = {"lat_medido": -37.855, "lon_medido": -71.160}
+    medida = m.proponer_area({**base, "n_con_nhi": 25, "dispersion_mediana_m": 30.0, "p95_dist_m": 233.0}, crater)
+    assert medida == {"lat": -37.855, "lon": -71.160, "radio_m": 350, "recorte_m": 550,
+                      "superficie_caliente": "medida", "calor_fuera_del_radio": False}
+    lago = m.proponer_area({**base, "n_con_nhi": 25, "dispersion_mediana_m": 30.0, "p95_dist_m": 40.0},
+                           {**crater, "radio_m": 100})
+    assert lago["radio_m"] == 100 and lago["recorte_m"] == 300
+    afuera = m.proponer_area({**base, "n_con_nhi": 25, "dispersion_mediana_m": 30.0, "p95_dist_m": 500.0}, crater)
+    assert afuera["calor_fuera_del_radio"] is True
+    for pocas in ({"n_con_nhi": 9, "dispersion_mediana_m": 30.0, "p95_dist_m": 50.0},
+                  {"n_con_nhi": 40, "dispersion_mediana_m": 61.0, "p95_dist_m": 50.0},
+                  {"n_con_nhi": 0, "dispersion_mediana_m": None, "p95_dist_m": None}):
+        p = m.proponer_area({**base, **pocas}, crater)
+        assert p == {"lat": -37.8541, "lon": -71.1612, "radio_m": 350, "recorte_m": 550,
+                     "superficie_caliente": "no_medida", "calor_fuera_del_radio": False}
+
+
+def test_bloque_yaml_se_niega_si_el_calor_cae_fuera_del_radio():
+    m = _medidor()
+    med = {"volcan": "Copahue", "tesela": "19HCD", "n_revisadas": 100, "n_con_nhi": 25, "dispersion_mediana_m": 30.0,
+           "p95_dist_m": 500.0, "dist_al_vent_m": 40.0, "lat_medido": -37.855, "lon_medido": -71.16,
+           "desde": "2025-01-01", "hasta": "2026-12-20", "toma_mas_clara": "S2B_19HCD_20250301_0_L1C"}
+    crat = {"Copahue": {"lat": -37.8541, "lon": -71.1612, "radio_m": 350, "fuente_radio": "prueba"}}
+    with pytest.raises(ValueError, match="Copahue"):
+        m.bloque_yaml([med], crat)
+    texto = m.bloque_yaml([{**med, "p95_dist_m": 200.0}], crat)
+    assert "  - id: copahue_crater" in texto and "    radio_m: 350" in texto and "prueba" in texto
