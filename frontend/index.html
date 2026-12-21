@@ -4823,7 +4823,7 @@ function distanciaDePasada(r) {
 
 // S216 (decisión 6 del acta S213; re-verificación de #1251, R1 a R4). POR QUÉ: desde el cambio de origen la vía decide
 // cumbre o lejana midiendo desde el centro de la grilla de MIROVA (el record lo dice en origen_dist_clase); la historia
-// publicada se clasificó desde el cráter y no se reprocesa, así que conviven los dos orígenes. Regla: todo lo que se
+// publicada de los 11 se reclasificó desde ese centro el 2026-12-21 (S231, experiments/_s231_clase); un record sin ese campo (la sombra de los 34) mide desde el cráter. Regla: todo lo que se
 // compara con el radio de la cumbre (gráfico de distancia, su filtro, el círculo del mapa, la tarjeta) usa el origen de
 // la clase de CADA pasada y dice cuál es; lo rotulado «del cráter» mide desde el cráter. Nunca un número de un origen con
 // el juicio del otro. Prueba: tests/test_tablero_origen_clase_s216.py
@@ -4850,7 +4850,7 @@ function textoDistTarjeta(det) {
     (det.dist != null ? " (" + det.dist.toFixed(1) + " km del cráter)" : "");
 }
 // Círculos del radio de la cumbre en el mapa: en el origen de la clase. Si el volcán ya tiene pasadas clasificadas desde
-// el centro de MIROVA, ése es el círculo que decide y el del cráter queda aparte, tenue, para las pasadas anteriores.
+// el centro de MIROVA, ése es el círculo que decide y el del cráter queda aparte, tenue, sólo como referencia.
 function circulosCumbre(v, records) {
   if (!v || !v.inner_radius_km) return [];
   const km = v.inner_radius_km;
@@ -4863,9 +4863,9 @@ function circulosCumbre(v, records) {
   }
   if (!o) return [crater];
   return [{ lat: o.origen_clase_lat, lon: o.origen_clase_lon, origen: "centro", estilo: crater.estilo,
-            rotulo: `Radio de la cumbre, ${km} km medidos desde el centro de MIROVA: decide cumbre o lejana en las pasadas nuevas (decisión 6, 2026-12)` },
+            rotulo: `Radio de la cumbre, ${km} km medidos desde el centro de MIROVA: decide cumbre o lejana en toda la serie (decisión 6, 2026-12)` },
           Object.assign({}, crater, { estilo: { color: "#ff8a80", weight: 1, fill: false, dashArray: "1,5" },
-            rotulo: `${km} km medidos desde el cráter: así se decidía cumbre o lejana en las pasadas anteriores al cambio de origen` })];
+            rotulo: `${km} km medidos desde el cráter: sólo referencia, la clase ya no se mide desde aquí` })];
 }
 
 // Una entrada por pasada con anomalía dibujable. `y` es el valor que se publicaría con «Incluir lejanas» y `enCrater` dice
