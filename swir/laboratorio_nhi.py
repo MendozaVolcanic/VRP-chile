@@ -33,6 +33,7 @@ import json
 import os
 import struct
 import sys
+import threading
 import time
 import urllib.request
 import zlib
@@ -213,18 +214,32 @@ def armar_fila(item_id, props, meta, r, forma):
     }
 
 
+_SESION_M2M = threading.Lock()
+
+
+def _renovar_sesion(cliente, error):
+    """Abre otra sesión M2M sólo si el error es de la sesión (la clave vence a las 2 horas en una carga histórica).
+    POR QUÉ no en cada reintento: la sesión es compartida entre hilos; renovarla por un 500 pasajero de un hilo
+    corta las descargas de los otros y, en cadena, USGS responde RATE_LIMIT_USER_AUTH (S231: 278 de 378 escenas
+    perdidas así en la primera carga de Villarrica)."""
+    texto = str(error).upper()
+    if cliente is None or not any(k in texto for k in ("AUTH_INVALID", "AUTH_KEY", "UNAUTHORIZED", "EXPIRED", "HTTP 401")):
+        return
+    with _SESION_M2M:
+        cliente.salir(); cliente.entrar()
+
+
 def procesar_toma_con_reintentos(item, areas, cache_prod, carpetas, cliente=None, intentos=3, espera_s=5):
-    """POR QUÉ: una falla de red pasajera (DNS, lectura cortada) no es una toma mala; se reintenta antes de anotarla.
-    En Landsat el reintento abre otra sesión M2M (la clave de sesión vence a las 2 horas en una carga histórica)."""
+    """POR QUÉ: una falla de red pasajera (DNS, lectura cortada, un 500 de USGS) no es una toma mala; se reintenta
+    antes de anotarla. Una toma que falla igual queda fuera de ids_vistos y se reintenta en la corrida siguiente."""
     for k in range(intentos):
         try:
             return procesar_toma(item, areas, cache_prod, carpetas, cliente)
-        except Exception:
+        except Exception as e:
             if k == intentos - 1:
                 raise
-            time.sleep(espera_s * (k + 1))
-            if cliente is not None:
-                cliente.salir(); cliente.entrar()
+            time.sleep(espera_s * (k + 1) * (3 if cliente is not None else 1))
+            _renovar_sesion(cliente, e)
 
 
 def es_landsat(item):
@@ -443,7 +458,7 @@ def elegir_escenas(escenas, tomas):
 
 
 def correr_grupo(areas, desde, hasta, raiz=RAIZ, osf=None, solo_vrp=False, hilos=8, sensores=("s2",), cliente=None,
-                 desde_landsat=None, hilos_landsat=4):
+                 desde_landsat=None, hilos_landsat=2):
     """Áreas del mismo volcán y tesela: una búsqueda y una lectura por toma para todas, un recorte por área.
     Devuelve ({id: (serie, errores)}, intentadas, fallo_busqueda)."""
     carpetas = {a["id"]: raiz / "data" / "laboratorio_nhi" / a["id"] for a in areas}
@@ -496,7 +511,8 @@ def correr_grupo(areas, desde, hasta, raiz=RAIZ, osf=None, solo_vrp=False, hilos
             vistos |= repetidas
             intentadas += len(escenas)
             print(f"{'+'.join(carpetas)}: {len(escenas)} escenas Landsat nuevas entre {dl} y {hasta}", flush=True)
-            # Pocas a la vez (hilos_landsat): cada escena espera su download-request de USGS.
+            # Pocas a la vez (hilos_landsat, 2): cada escena espera su download-request de USGS, y con 4 USGS
+            # respondía HTTP 500 en download-request (S231).
             with ThreadPoolExecutor(max_workers=hilos_landsat) as ex:
                 fut = {ex.submit(procesar_toma_con_reintentos, e, areas, None, carpetas, cliente): e["id_escena"] for e in escenas}
                 for f in as_completed(fut):

@@ -750,3 +750,22 @@ def test_elegir_escenas_una_por_paso_t1_antes_que_rt_y_salta_lo_ya_leido():
     assert [x["id_escena"] for x in elegidas] == ["LC08_L1TP_232087_20240114_20240123_02_T1", "LC09_L1TP_232087_20240122_20240130_02_T1"]
     assert repetidas == {"LC08_L1TP_232088_20240114_20240123_02_T1", "LC09_L1TP_232087_20240122_20240122_02_RT",
                          "LC09_L1TP_233087_20240113_20240113_02_T1"}
+
+
+def test_reintento_landsat_no_renueva_la_sesion_compartida_por_un_500(monkeypatch):
+    """S231: renovar la sesión M2M en cada reintento cortaba a los otros hilos y terminaba en RATE_LIMIT_USER_AUTH."""
+    from swir import laboratorio_nhi as lab
+
+    class Cli(_ClienteFalso):
+        def __init__(self): super().__init__(); self.renovaciones = 0
+        def entrar(self): self.renovaciones += 1
+    cli = Cli(); n = {"k": 0}
+
+    def falla(item, areas, cache, carpetas, cliente):
+        n["k"] += 1
+        raise RuntimeError("M2M download-request: HTTP 500" if n["k"] < 3 else "M2M scene-search: AUTH_INVALID")
+    monkeypatch.setattr(lab, "procesar_toma", falla)
+    monkeypatch.setattr(lab.time, "sleep", lambda s: None)
+    with pytest.raises(RuntimeError):
+        lab.procesar_toma_con_reintentos({"entity_id": "E"}, [], None, {}, cli, intentos=4)
+    assert n["k"] == 4 and cli.renovaciones == 1
