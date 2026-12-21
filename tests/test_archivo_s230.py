@@ -246,3 +246,26 @@ def test_la_media_mensual_del_mes_anterior_no_se_pierde_en_el_borde():
     por = {a["date"]: a for a in o}
     assert por["2026-11-01"]["monthly_avg_VRP_W"] == pytest.approx(2e6)
     assert por["2026-12-01"]["monthly_avg_VRP_W"] == pytest.approx(4e6)
+
+
+
+def test_el_aviso_lee_la_primera_pasada_diurna_de_los_datos(tmp_path):
+    # S230: el día histórico (#1378) adelantó la primera pasada diurna con potencia y el aviso, con la fecha escrita, quedó
+    # diciendo otra; y vendrá día anterior al 1-sep. La fecha sale de los datos: el índice la trae y la página la pinta.
+    d, sal = _arbol(tmp_path), tmp_path / "archivo"
+    f = d / "mirova_equivalent" / "Lascar.json"
+    recs = json.loads(f.read_text(encoding="utf-8"))["records"]
+    recs.append(_r("2026-08-15 18:00", diag_codigo_mirova={"dayflag": 1, "L_hot": 1, "L_bk": 0.5}))
+    recs.append(_r("2026-08-10 18:00", vrp=0, diag_codigo_mirova={"dayflag": 1}))   # sin potencia: no cuenta
+    f.write_text(json.dumps({"records": recs}), encoding="utf-8")
+    assert A.main(["--data", str(d), "--volcanes", str(tmp_path / "volcanoes.yaml"), "--salida", str(sal)]) == 0
+    assert json.loads((sal / "indice.json").read_text(encoding="utf-8"))["primera_diurna"] == "2026-08-15 18:00:00"
+    html = (RAIZ / "frontend" / "archivo.html").read_text(encoding="utf-8")
+    aviso = re.search(r'<div class="aviso">(.*?)</div>', html, re.S).group(1)
+    # verificador #1388: no basta con vigilar una redacción. En el aviso no queda ninguna fecha ni conteo escrito salvo el
+    # fin del archivo de MIROVA, que es un hecho fijo; los demás los pinta el script desde indice.json.
+    assert re.findall(r"\d{4}-\d{2}-\d{2}", aviso) == ["2025-12-31"], re.findall(r"\d{4}-\d{2}-\d{2}", aviso)
+    assert not re.search(r"\b\d+ volcanes", aviso), "el número de preliminares sale del índice"
+    for span in ("desdeArchivo", "nPrelim", "fraseDiurna"):
+        assert f'<span id="{span}">' in aviso and f'$("{span}")' in html, span
+    assert "ind.primera_diurna" in html and "avisoSinIndice()" in html
