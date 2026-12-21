@@ -197,7 +197,11 @@ function pintarGraficos() {
     puntos("MIROVA, archivo OSF v2.5 (hasta 2025)", v.mirova_osf, "#11a5c9"),
   ], {}, true);
   const f = estado.serie.fuentes || {};
-  $("fuentes").innerHTML = `Área: ${area.nombre} (${area.lat.toFixed(5)}, ${area.lon.toFixed(5)}). Fuentes: ${Object.values(f).join(" · ")}.
+  // S231: cada área dice qué foco mira y de dónde sale su radio (config/laboratorio_nhi.yaml, foco y fuente_radio).
+  const FOCO = { lago_de_lava: "lago de lava", respiradero: "respiradero", crater_activo: "cráter activo", domo: "domo",
+                 campo_geotermal: "campo geotermal" };
+  const radio = area.fuente_radio ? ` Foco: ${FOCO[area.foco] || area.foco}. Radio: ${area.fuente_radio}` : "";
+  $("fuentes").innerHTML = `Área: ${area.nombre} (${area.lat.toFixed(5)}, ${area.lon.toFixed(5)}).${radio} Fuentes: ${Object.values(f).join(" · ")}.
     El VRP está en escala logarítmica. Clic en un gráfico abre la toma más cercana. Generado ${estado.serie.generado_utc || "?"}.`;
 }
 
