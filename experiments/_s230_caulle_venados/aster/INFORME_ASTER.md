@@ -6,9 +6,13 @@ por el dueño el 2026-12-21. Laboratorio: no cambia la detección ni lo publicad
 
 ## En una pantalla
 
+0. **Rótulo de todo lo que sigue: resultado con control positivo fallido por la letra del preregistro** (el lago de
+   lava de Villarrica salió en 8 de 16 escenas y la regla pedía más de la mitad; el preregistro decía que entonces no se
+   informaba veredicto). Se informa igual porque el método ve la lava con decenas de kelvin cuando el lago está expuesto
+   y el verificador reprodujo todo; tómese como resultado de laboratorio condicional, no como medida cerrada.
 1. **Con térmico de 90 m (ASTER, de noche) Los Venados sí se ve**, como un foco de 1 a 3 píxeles que se repite en el
    mismo lugar: su píxel más caliente queda sobre el 95 % de los discos de control en 6 de 10 escenas utilizables
-   (2024 a 2026), con mediana de +6,0 K sobre su entorno. En el promedio del disco sigue más frío que su entorno
+   (2024 a 2026); en esas 6, con mediana de +8,5 K sobre su entorno (mediana de las 10: +6,0 K). En el promedio del disco sigue más frío que su entorno
    (como en VIIRS): es un foco chico en un terreno frío.
 2. **No es la zona más caliente.** En las 10 escenas en que los cuatro campos tienen dato, Los Venados nunca tiene el
    foco más intenso: Las Sopas en 5, El Azufral en 4 y Trahuilco en 1. El exceso de su píxel más caliente sobre el de
@@ -27,13 +31,14 @@ por el dueño el 2026-12-21. Laboratorio: no cambia la detección ni lo publicad
 > **Los Venados, Puyehue Cordón Caulle.** En los satélites que vigilan el volcán de noche (MODIS y VIIRS, píxel de 375 m
 > a 1 km), el campo geotermal Los Venados no se distingue del terreno que lo rodea: en tres meses de pasadas nocturnas
 > VIIRS (septiembre a diciembre de 2026) ninguna noche quedó sobre el ruido. Con el térmico de ASTER, de 90 m, en 10
-> escenas nocturnas utilizables de 2024 a 2026, sí aparece un foco caliente de pocas hectáreas en 6 de ellas, unos 6 °C
+> escenas nocturnas utilizables de 2024 a 2026, sí aparece un foco caliente de pocas hectáreas en 6 de ellas, unos 8 °C
 > sobre su entorno. Los campos Las Sopas y El Azufral muestran focos más intensos en casi todas las escenas, y el
 > cráter de 2011-2012 sigue siendo lo más caliente del sistema (de 8 a 36 °C sobre su entorno). La fumarola de 96 °C
 > medida en terreno (Dorsch, 2003) es un punto de pocos metros: a la resolución de estos satélites se ve la temperatura
 > de superficie promediada en 90 m o más, que es otra cosa. Las imágenes de Sentinel-2 (de día) no ven ninguno de los
 > campos: su banda infrarroja sólo detecta superficies de cientos de grados. ASTER dejó de adquirir en enero de 2026, así
-> que para seguir este campo a 90 a 100 m habría que pedir tomas nocturnas de Landsat.
+> que para seguir este campo a 90 a 100 m habría que pedir tomas nocturnas de Landsat. Es un resultado de laboratorio:
+> el control con el lago de lava de Villarrica quedó al límite, así que estas cifras son orientativas.
 
 ## Inventario de escenas nocturnas de 90 a 100 m (2024 a 2026)
 
@@ -54,7 +59,11 @@ por el dueño el 2026-12-21. Laboratorio: no cambia la detección ni lo publicad
 * Factor 0,1 K: el manual de usuario v4 y el manual de ASTER consultados no lo dan; se infiere del rango (valores de
   2720 a 3063, el único factor decimal que da temperaturas posibles de noche). El manual da precisión relativa de
   0,3 K. QA: 144 coincide exactamente con el relleno fuera de la franja (valor 2000); 48, 176 y 192 marcan pocos
-  píxeles más fríos (probable nube o dudosos). Se usa sólo QA 0.
+  píxeles, en Cordón Caulle más fríos que su escena (probable nube), pero en Villarrica la QA 48 marcó también el píxel
+  más caliente del lago de lava en dos escenas (370 y 347 K, verificador del PR #1391, hallazgo H3): no es sólo nube.
+  Se usa sólo QA 0. Dentro de las cinco zonas de Cordón Caulle no hay ningún píxel con QA distinta de 0 fuera del
+  relleno en ninguna escena (`codigo\qa_en_zonas.py`, `qa_en_zonas_salida.txt`), así que esa exclusión no esconde
+  calor allí; en Villarrica el conteo de 8 de 16 no cambia.
 * Por escena y zona: ΔT medio (media del disco menos mediana del anillo de 0,75 a 3,0 km, sin calor conocido ni agua)
   y ΔT máximo (píxel más caliente del disco menos la misma mediana), contra los discos de control de S223 del mismo
   radio en la misma escena; escena utilizable si disco y anillo tienen 90 % de píxeles buenos y hay 10 controles o más.
@@ -69,7 +78,11 @@ por el dueño el 2026-12-21. Laboratorio: no cambia la detección ni lo publicad
 | El Azufral (0,85 km) | 10 | 9 | +9,9 K | +0,7 K | SE VE |
 | Las Sopas (0,5 km) | 12 | 9 | +9,1 K | -2,5 K | SE VE |
 | **Los Venados (0,6 km)** | **10** | **6** | **+6,0 K** | **-1,2 K** | **SE VE** |
-| Trahuilco (0,3 km) | 11 | 4 (y 2 en ΔT medio) | +2,6 K | +0,8 K | SE VE |
+| Trahuilco (0,3 km) | 11 | 4 (y 2 en ΔT medio) | +2,6 K | +0,8 K | SE VE (débil: mediana del exceso sobre el P95 de sus controles -0,7 K) |
+
+En las escenas que superan el fondo, la mediana del píxel más caliente es +8,5 K en Los Venados, +9,9 K en Las Sopas,
++10,6 K en El Azufral y +4,5 K en Trahuilco (`mediana_sobre_salida.txt`). Trahuilco pasa la regla 2 por poco y su foco
+no se distingue con claridad: «foco en los cuatro campos» vale para El Azufral, Las Sopas y Los Venados.
 
 (La regla 2 exigía 3 escenas o más y más de un tercio de las utilizables, contando ΔT medio o máximo; por azar se
 espera una de cada veinte.)
@@ -107,11 +120,26 @@ sin focos en ninguna zona (probable nube fina que la QA no marcó).
 
 ## Verificador limpio
 
-(ver la sección del PR: el verificador revisa el PR entero, incluido ASTER)
+Claude Sonnet 5.5 con contexto limpio y código propio
+(`D:\vrp-trabajo\temporales\s231\caulle_aster\verificador_pr\INFORME_VERIFICADOR.md`, caminos sellados antes de leer
+resultados). Reprodujo desde los GeoTIFF crudos 53 ΔT máximos (diferencia máxima 0,1 K) y los P95 de controles; confirmó
+la geolocalización con la afín completa (el lago de Villarrica a 0,04 a 0,38 km del píxel más caliente; sin los términos
+de giro, a 3 a 4 km); recalculó los 339 recortes de Sentinel-2 con las reglas del código GEE de la herramienta NHI v1.5
+(0 diferencias, 0 píxeles) y los 6 y 2 de Villarrica; y comprobó que el preregistro de ASTER es el primer commit del PR
+y no cambió. Con otra vara, un nulo de pares fijos de controles que conserva los desvíos persistentes de cada sitio,
+también Las Sopas y El Azufral superan a Los Venados (posiciones 99,4 % y 98,6 % del nulo) y Los Venados supera a todos
+sus controles. Hallazgos corregidos aquí: H1 (gravedad 3: el rótulo del control positivo fallido no llegaba al
+resumen, al texto para comunicar, al LEEME ni al PR), «foco en los cuatro campos» no vale para Trahuilco, «unos 6 °C»
+mezclaba las 10 escenas con las 6 que superan el fondo (8,5 K) y la QA 48 no es sólo nube.
 
 ## PR y visor
 
-(ver abajo, se completa al abrir el PR)
+* PR [MendozaVolcanic/VRP-chile#1391](https://github.com/MendozaVolcanic/VRP-chile/pull/1391), rama
+  `s231-caulle-venados`: sólo `experiments/_s230_caulle_venados/` (VIIRS, Sentinel-2, ASTER, informes, preregistros y
+  salidas chicas); no toca lo publicado, así que no lleva fila en la ficha SDA. Sin mergear: espera el visto bueno de
+  S231 (cola de fichas).
+* Visor NHI: pedido a la sesión de las series SWIR y NHI (PR de la rama `s230-swir-nhi`) que sume las cinco zonas a su
+  `config/laboratorio_nhi.yaml` con los centros y radios del laboratorio; sin respuesta al cierre de este informe.
 
 ## Lo que necesita decisión del dueño
 
