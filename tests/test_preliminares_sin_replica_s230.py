@@ -90,7 +90,8 @@ def test_barra_pinta_la_marca_sin_tocar_el_orden():
 
 def test_globo_del_punto_lleva_la_marca():
     capa = _fuente(IDX, "updateHotspotLayer")
-    assert "EvaluacionPreliminares.sinReplica(" in capa
+    # S231: el globo pinta todas las marcas con htmlMarcas, que incluye «sin réplica» (prueba en test_preliminares_fase3_s231.py)
+    assert "EvaluacionPreliminares.htmlMarcas(" in capa
 
 
 def test_la_carga_pide_el_archivo_y_repinta():

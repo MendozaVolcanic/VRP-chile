@@ -2170,7 +2170,7 @@ const TXT_PRELIMINAR = "Volcán fuera del NRT horario: lo procesa una vez al dí
   "«código MIROVA» que los 11. MIROVA no publica este volcán, así que su paridad no está medida, y su calor todavía " +
   "no tiene revisión experta (puede ser fumarola, lago tibio o campo geotermal). Cumbre: 5 km desde las coordenadas " +
   "del volcán. Por eso su casilla en la barra «Últimas detecciones» lleva el borde punteado.";
-function esPreliminar(v) { return !!v && v.fuente === "sombra_34"; } function globoPreliminar(v) { const ev = esPreliminar(v) && typeof EvaluacionPreliminares !== "undefined" ? EvaluacionPreliminares.evaluacionDe(v) : null; return esPreliminar(v) ? "<br><em>" + ROTULO_PRELIMINAR + "</em>" + (ev ? "<br><em>" + ev.corto + "</em>" : "") : ""; }   /* R5FB-106 (S228): bajo el nombre en los globos del mapa general, donde un preliminar lleva el mismo símbolo que los 11 */ function pintarConteoPreliminares(raiz, n) { for (const e of raiz.querySelectorAll(".n-preliminares")) e.textContent = String(n); }   // S215: cada span .n-preliminares (nota de orden, «Qué no ve», «Acerca de») muestra la cuenta de VOLCANOES
+function esPreliminar(v) { return !!v && v.fuente === "sombra_34"; } function globoPreliminar(v) { const ev = esPreliminar(v) && typeof EvaluacionPreliminares !== "undefined" ? EvaluacionPreliminares.evaluacionDe(v, EvaluacionPreliminares.marcas) : null; return esPreliminar(v) ? "<br><em>" + ROTULO_PRELIMINAR + "</em>" + (ev ? "<br><em>" + ev.corto + "</em>" : "") : ""; }   /* R5FB-106 (S228): bajo el nombre en los globos del mapa general, donde un preliminar lleva el mismo símbolo que los 11 */ function pintarConteoPreliminares(raiz, n) { for (const e of raiz.querySelectorAll(".n-preliminares")) e.textContent = String(n); }   // S215: cada span .n-preliminares (nota de orden, «Qué no ve», «Acerca de») muestra la cuenta de VOLCANOES
 // S225 (aprobado por Nicolás el 2026-12-14). La barra de arriba resume las últimas detecciones; ya no cuenta volcanes por
 // nivel. POR QUÉ. Las casillas «Sin anomalía» y «Sin datos» se leían como «volcán tranquilo», y lo único que decían era
 // que la última detección NOCTURNA de 48 h no existía: un volcán nublado o uno con calor sólo de día caían ahí. Una
@@ -3173,8 +3173,10 @@ function buildCards() {
       const tag = el("div", "vc-sombra"); tag.textContent = ROTULO_PRELIMINAR;   // S191 («1 vez al día» va en el title y en el detalle)
       tag.title = TXT_PRELIMINAR;
       nameDiv.appendChild(tag);
-      const ev = typeof EvaluacionPreliminares !== "undefined" ? EvaluacionPreliminares.evaluacionDe(v) : null;   // S230: qué es lo publicado aquí, según la auditoría (sólo display)
+      const ev = typeof EvaluacionPreliminares !== "undefined" ? EvaluacionPreliminares.evaluacionDe(v, EvaluacionPreliminares.marcas) : null;   // S230: qué es lo publicado aquí, según la auditoría (sólo display)
       if (ev) { const e = el("div", "vc-evaluacion vc-ev-" + ev.clase); e.textContent = ev.corto; e.title = ev.largo; nameDiv.appendChild(e); }
+      const av = typeof EvaluacionPreliminares !== "undefined" ? EvaluacionPreliminares.avisoFijoDe(v) : null;   // S231: lo que el recálculo no ve (Longaví: incendios)
+      if (av) { const a = el("div", "vc-aviso-fijo"); a.textContent = "⚠ " + av.corto; a.title = av.largo; nameDiv.appendChild(a); }
     }
     const badge = el("span", "alert-badge " + level.cls);
     // S180: «Sin datos» sólo si no hay pasadas; con pasadas y sin anomalía publicada en 48 h, decirlo así (con los 34 ya
@@ -4406,7 +4408,7 @@ function renderDetail() {
           `<b>${nombreSensor(r.sensor)}</b>` +
           (ventOnly ? " (vent-path)" : "") +
           (isFar ? ' <span style="color:#888">(far)</span>' : (distClass === "summit" ? ' <span style="color:#ff5252">(summit)</span>' : '')) + `<br>` +
-          `${r.datetime_utc} UTC<br>` + (typeof EvaluacionPreliminares !== "undefined" && EvaluacionPreliminares.sinReplica(EvaluacionPreliminares.marcas, currentVolcano, r) ? '<span style="color:#ffb347" title="' + EvaluacionPreliminares.TXT_SIN_REPLICA.largo + '">Sin réplica en otra pasada de la noche</span><br>' : "") + (typeof ProvisorioNrt !== "undefined" ? ProvisorioNrt.htmlPopup(r) : "") + (r._diurna === true ? '<span style="color:#ffc400">☀ Pasada de día: puede incluir reflejo solar.</span><br>' : '') +   // S193
+          `${r.datetime_utc} UTC<br>` + (typeof EvaluacionPreliminares !== "undefined" ? EvaluacionPreliminares.htmlMarcas(EvaluacionPreliminares.marcas, currentVolcano, r) : "") + (typeof ProvisorioNrt !== "undefined" ? ProvisorioNrt.htmlPopup(r) : "") + (r._diurna === true ? '<span style="color:#ffc400">☀ Pasada de día: puede incluir reflejo solar.</span><br>' : '') +   // S193
           (r._mirova_confirmed
             ? `<span style="color:#00e676">✓ Confirmado por MIROVA</span>` +
               ` <small style="color:#888">(MIROVA ${r._mirova_dist_km != null ? "@ " : ""}${textoDistanciaMirova(r, 2)})</small>` + `<br>`
@@ -5639,7 +5641,7 @@ function updateHotspotLayer() {
         dashArray: isFiltered ? "3,3" : null,
       }, r.sensor).addTo(overviewHotspotGroup).bindPopup(
         `<b>${v.display}</b>${avisoPreliminar}${isFiltered ? ' <span style="color:#f44;font-size:.8em">(filtrado)</span>' : ''}<br>` +
-        `${r.datetime_utc} UTC<br>` + (typeof EvaluacionPreliminares !== "undefined" && EvaluacionPreliminares.sinReplica(EvaluacionPreliminares.marcas, v, r) ? '<span style="color:#ffb347" title="' + EvaluacionPreliminares.TXT_SIN_REPLICA.largo + '">Sin réplica en otra pasada de la noche</span><br>' : "") + (typeof ProvisorioNrt !== "undefined" ? ProvisorioNrt.htmlPopup(r) : "") + (r._diurna === true ? '<span style="color:#ffc400">☀ Pasada de día: puede incluir reflejo solar.</span><br>' : '') +   // S193
+        `${r.datetime_utc} UTC<br>` + (typeof EvaluacionPreliminares !== "undefined" ? EvaluacionPreliminares.htmlMarcas(EvaluacionPreliminares.marcas, v, r) : "") + (typeof ProvisorioNrt !== "undefined" ? ProvisorioNrt.htmlPopup(r) : "") + (r._diurna === true ? '<span style="color:#ffc400">☀ Pasada de día: puede incluir reflejo solar.</span><br>' : '') +   // S193
         `<span style="color:${color}">${nombreSensor(r.sensor)}</span><br>` +
         `VRP (tablero): <b>${vrpFinal.toFixed(3)} MW</b><br>` +
         (Math.abs(vrpEscena - vrpFinal) > 1e-6 ? `VRP escena completa: ${vrpEscena.toFixed(3)} MW<br>` : '') +
@@ -6167,7 +6169,7 @@ async function iniciarTablero() {
     hotspotFilter.value = hotspotFilter.options[0].value;
   }
 
-  if (typeof EvaluacionPreliminares !== "undefined") EvaluacionPreliminares.cargarMarcas(BASE_PATH + "data/marcas_preliminares.json").then(J => { if (J) { buildAlertSummary(); updateHotspotLayer(); } });   // S230 (fase 2): marcas de los preliminares; si no cargan, nada se marca
+  if (typeof EvaluacionPreliminares !== "undefined") EvaluacionPreliminares.cargarMarcas(BASE_PATH + "data/marcas_preliminares.json").then(J => { if (J) { buildCards(); buildAlertSummary(); updateHotspotLayer(); } });   // S230 (fase 2): marcas de los preliminares; si no cargan, nada se marca
   buildAlertSummary();
   revisarNuevos();   // S222: la carga fija la línea base contra lo ya visto y enciende los recuadros pendientes
   buildCards();
