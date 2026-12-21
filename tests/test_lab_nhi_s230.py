@@ -925,8 +925,8 @@ def test_v10_si_falla_la_renovacion_de_sesion_siguen_los_reintentos(monkeypatch)
 def test_el_checkout_parcial_del_workflow_trae_todo_lo_que_leen_las_pruebas():
     """S231: el flujo corre estas pruebas antes de procesar, sobre su checkout parcial (modo cone: carpetas listadas
     más los archivos de la raíz). Dos pruebas leían .github/workflows/laboratorio-nhi.yml y la carpeta no estaba: la
-    primera corrida falló sin procesar nada (run 50840790068). Cada ruta RAIZ / "..." de este archivo y del guion
-    tiene que caer dentro de lo que el checkout trae."""
+    primera corrida falló sin procesar nada (run 50840790068). Cada ruta armada desde RAIZ en este archivo y en el
+    guion tiene que caer dentro de lo que el checkout trae."""
     import yaml
     wf = yaml.safe_load((RAIZ / ".github" / "workflows" / "laboratorio-nhi.yml").read_text(encoding="utf-8"))
     co = next(p for p in wf["jobs"]["serie"]["steps"] if "checkout" in str(p.get("uses", "")))
