@@ -246,3 +246,16 @@ def test_la_media_mensual_del_mes_anterior_no_se_pierde_en_el_borde():
     por = {a["date"]: a for a in o}
     assert por["2026-11-01"]["monthly_avg_VRP_W"] == pytest.approx(2e6)
     assert por["2026-12-01"]["monthly_avg_VRP_W"] == pytest.approx(4e6)
+
+
+def test_la_fecha_de_la_primera_pasada_diurna_del_aviso_es_la_de_los_datos():
+    # S230: el día histórico (#1378) adelantó la primera pasada diurna con potencia y el aviso quedó diciendo otra fecha
+    primera = None
+    for v in A.ONCE:
+        for r in A.leer(RAIZ / "data" / "mirova_equivalent" / f"{v}.json"):
+            if (r.get("vrp_mw") or 0) > 0 and (r.get("diag_codigo_mirova") or {}).get("dayflag") == 1:
+                d = r["datetime_utc"][:10]
+                primera = d if primera is None or d < primera else primera
+    assert primera, "sin pasadas diurnas con potencia: la prueba no mide nada"
+    html = (RAIZ / "frontend" / "archivo.html").read_text(encoding="utf-8")
+    assert "pasadas diurnas con potencia empiezan el " + primera in html
