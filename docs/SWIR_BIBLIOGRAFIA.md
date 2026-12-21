@@ -92,6 +92,24 @@ contexto o comparación (A9: MIROVA es Torino, Firenze y Sapienza).
 - **Rol**: índices normalizados NIR y SWIR sobre radiancias de MSI y OLI, de día (resumen, p. 1); lo corre el repo
   `MendozaVolcanic/NHI-v1`. Sólo comparación: la auditoría S131 lo descartó como compuerta, y el proyecto
   Chillan-Landsat-Termico obtuvo falsos positivos masivos con un índice de ese tipo sobre reflectancia de superficie.
+- **DOI que no es del NHI**: 10.1016/j.rse.2019.05.024 es Qiu, Zhu y He 2019, *Fmask 4.0* (Remote Sensing of
+  Environment 231:111205), una máscara de nubes y no el NHI. En `MendozaVolcanic/NHI-v1` hay un PDF con ese nombre
+  que contiene Fmask, y por eso se ha citado mal como fuente del NHI (verificado el 2026-12-21).
+
+### Genzano, Pergola y Marchese 2020: NHI tool en Google Earth Engine (comparación, no MIROVA)
+- **Referencia**: Genzano N., Pergola N., Marchese F. (2020). *A Google Earth Engine Tool to Investigate, Map and
+  Monitor Volcanic Thermal Anomalies at Global Scale by Means of Mid-High Spatial Resolution Satellite Data*. Remote
+  Sensing 12(19):3232. DOI 10.3390/rs12193232. Licencia CC BY. CNR-IMAA (no es MIROVA).
+- **PDF**: `documentacion/rs12193232.pdf` (22 p.).
+- **Rol**: describe la app pública del NHI y sus versiones v1.1 a v1.4 (Tabla 1, p. 5): radiancia mínima en
+  2,2 µm, píxeles extremos por saturación a 1,6 µm y un filtro con bandas visibles y el índice normalizado B12/B8A
+  contra el desregistro multiespectral de Sentinel-2 en bordes de nube. La v1.5 que replica `NHI-v1` está sólo en el
+  código GEE, sin paper propio.
+- **Variantes para pluma o nubes**: el grupo CNR-IMAA no publicó un NHI con máscara de pluma ni de nubes. Lo
+  publicado son reglas de lectura: bajo nube o pluma NHI_SWNIR se vuelve negativo (Marchese et al. 2022, Remote Sens.
+  14:3136, p. 7), y los píxeles marcados sólo por NHI_SWIR bajo nubes resultaron artefactos (Genzano et al. 2023, JAG
+  doi 10.1016/j.jag.2023.103388, p. 6). Los umbrales negativos de NHI_SWIR de SLSTR, Himawari y GOES son para
+  píxeles de 500 m a 2 km y no se trasladan a Sentinel-2 ni a Landsat.
 
 ### Ai et al. 2023: dron térmico del cráter de Láscar
 - **Referencia**: Ai L., Walter T.R., Aguilera F., Layana S. y otros (2023). *Crater morphology, nested ring
