@@ -11,8 +11,11 @@ fue inconsistente. Un despliegue verde no prueba que el sitio sirva bien.
 
 QUÉ SE MIRA.
 - Cada .js, .html y .css de primer nivel del artefacto: se baja entero y tiene que ser idéntico (SHA-256).
-- Cada .json de las carpetas que lee el tablero (data/mirova_equivalent, data/mirova, data/alerts, data/cobertura, data/serie):
-  se pide sólo la cabecera (HEAD) y no puede llegar con error ni con largo 0. No se baja entero porque algunos
+- Cada .json de las carpetas que lee el tablero (data/mirova_equivalent, data/mirova, data/alerts, data/cobertura, data/serie,
+  data/archivo) y los JSON sueltos que lee (data/marcas_preliminares.json): se pide sólo la cabecera (HEAD) y no puede
+  llegar con error ni con largo 0. S231 (R16FAD-108): data/archivo (archivo.html, #1381) y data/marcas_preliminares.json
+  (marcas de los preliminares en index.html, #1380) se agregaron al sitio sin entrar a esta lista; servidos vacíos,
+  la revisión quedaba en verde sin pedirlos. Prueba: tests/test_vigilar_pages_nuevos_json_r16_s231.py. No se baja entero porque algunos
   pesan más de 15 MB y se revisan cientos por pasada.
 Se pide con `Accept-Encoding: gzip`, como un navegador (Pages varía por esa cabecera), y se compara lo descomprimido.
 
@@ -48,7 +51,8 @@ import urllib.request
 import zlib
 
 EXTENSIONES = (".js", ".html", ".css")
-CARPETAS_JSON = ("data/mirova_equivalent", "data/mirova", "data/alerts", "data/cobertura", "data/serie")
+CARPETAS_JSON = ("data/mirova_equivalent", "data/mirova", "data/alerts", "data/cobertura", "data/serie", "data/archivo")
+JSON_SUELTOS = ("data/marcas_preliminares.json",)
 AGENTE = "vrp-chile-vigilancia-pages"
 
 
@@ -60,6 +64,8 @@ def huella(datos, tipo="completo"):
 def _tipo(nombre, carpetas_json):
     if "/" not in nombre and nombre.endswith(EXTENSIONES):
         return "completo"
+    if nombre in JSON_SUELTOS:
+        return "no_vacio"
     carpeta, _, archivo = nombre.rpartition("/")
     if carpeta in carpetas_json and archivo.endswith(".json"):
         return "no_vacio"
