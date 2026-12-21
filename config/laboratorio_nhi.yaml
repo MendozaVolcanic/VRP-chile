@@ -21,7 +21,22 @@
 #                cada 10 tomas contiene el 95 % de sus píxeles NHI (Chillán; experiments/_s231_nhi_centros/). El lago
 #                de lava de Villarrica queda en 100 m por la regla y la lámina, y Cordón Caulle con los radios del
 #                laboratorio de áreas. El criterio de datos se mide en todos y se anota en fuente_radio.
+#   superficie_caliente  medida (el centro sale de píxeles NHI de la serie) o no_medida (centro del cráter, sin calor
+#                visto por el NHI en el período medido).
 version: 1
+# S231. Compuerta de frescura (swir/frescura_nhi.py): una corrida del flujo diario queda ROJA si la última toma de un
+# área es más vieja que esto. POR QUÉ: un flujo verde que no produce es un pipeline zombie (regla global 6). Sentinel-2:
+# 12 días; el hueco real más largo entre tomas de 2025-2026 es de 5 días en Villarrica y en las 5 áreas de Cordón
+# Caulle (medido en S231, tras recuperar 27 tomas de Caulle perdidas por lecturas rotas), así que 12 tolera una toma
+# perdida y un catálogo atrasado. Landsat: 58 días, el hueco real más largo (55 días en Villarrica, 2025-04-22 a
+# 2025-06-16) más 3; la historia Landsat está cargada a medias (mantención de USGS M2M), así que este máximo se vuelve a
+# medir cuando la carga esté completa. Landsat sólo se exige en áreas que ya tuvieron alguna toma Landsat.
+frescura:
+  max_dias_s2: 12
+  max_dias_landsat: 58
+# S231. Variantes del NHI que se calculan además de v1.5, en las mismas tomas (swir/nhi_variantes.py). Vacía: la
+# variante de la lámina de Villarrica no tiene código entregado; se activa en su propio PR (plan S231, Tarea 15).
+variantes_activas: []
 areas:
   - id: villarrica_crater
     volcan: Villarrica
@@ -33,6 +48,7 @@ areas:
     recorte_m: 300
     tesela: 19HBS
     desde: "2022-09-01"
+    superficie_caliente: medida
     fuente_centro: >-
       Medido en S230 sobre 156 escenas Sentinel-2 L1C de 2022-2024: mediana del centroide pesado por la radiancia de
       2,2 um de los píxeles NHI, dispersión mediana 11 m; queda a 850 m del punto de volcanoes.yaml (-39,42, -71,93).
@@ -60,6 +76,7 @@ areas:
     recorte_m: 2400
     tesela: 19GBR
     desde: "2025-01-01"
+    superficie_caliente: no_medida
     fuente_centro: >-
       vent_lat y vent_lon de volcanoes.yaml (cráter 2011-2012); radio 2,2 km de radio_crater_km de
       config/areas_laboratorio.yaml (decisión D-D, docs/PLAN_EXPERIMENTAL_MEJORAS_S196.md).
@@ -77,6 +94,7 @@ areas:
     recorte_m: 1000
     tesela: 19GBR
     desde: "2025-01-01"
+    superficie_caliente: no_medida
     fuente_centro: >-
       Campo geotermal de config/areas_laboratorio.yaml: Dorsch, K. (2003), tesis LMU München, doi 10.5282/edoc.1828,
       Anexo 2 p. 138 impresa; UTM 18 S leído como PSAD56 (datum inferido) y convertido a WGS84.
@@ -94,6 +112,7 @@ areas:
     recorte_m: 700
     tesela: 19GBR
     desde: "2025-01-01"
+    superficie_caliente: no_medida
     fuente_centro: >-
       Campo geotermal de config/areas_laboratorio.yaml: Dorsch, K. (2003), doi 10.5282/edoc.1828, Anexo 2 p. 138
       impresa; PSAD56 inferido, convertido a WGS84.
@@ -111,6 +130,7 @@ areas:
     recorte_m: 800
     tesela: 19GBR
     desde: "2025-01-01"
+    superficie_caliente: no_medida
     fuente_centro: >-
       Campo geotermal de config/areas_laboratorio.yaml: Dorsch, K. (2003), doi 10.5282/edoc.1828, p. 84 y 140
       impresas (fumarola de 96 °C); PSAD56 inferido, convertido a WGS84.
@@ -128,6 +148,7 @@ areas:
     recorte_m: 500
     tesela: 19GBR
     desde: "2025-01-01"
+    superficie_caliente: no_medida
     fuente_centro: >-
       Campo geotermal de config/areas_laboratorio.yaml: Dorsch, K. (2003), doi 10.5282/edoc.1828, p. 84, 138 y 140
       impresas (géiseres de 90 a 92 °C); centro de CC-04, CC-05 y CC-06, PSAD56 inferido.
@@ -149,6 +170,7 @@ areas:
     recorte_m: 400
     tesela: 19KFQ
     desde: "2022-09-01"
+    superficie_caliente: medida
     fuente_centro: >-
       Medido en S231 sobre 39 tomas Sentinel-2 L1C con píxeles NHI (2025-02 a 2026-06; 341 tomas de 2022-09 a 2026-12
       leídas): dispersión mediana 6 m; a 22 m del vent de volcanoes.yaml (experiments/_s231_nhi_centros/s01_Lascar.json).
@@ -167,6 +189,7 @@ areas:
     recorte_m: 500
     tesela: 19HBV
     desde: "2020-01-01"
+    superficie_caliente: medida
     fuente_centro: >-
       Medido en S231 sobre 110 tomas Sentinel-2 L1C con píxeles NHI (2020-04 a 2022-05; 335 tomas de 2020 a 2023 con
       menos de 5 % de nubes leídas): dispersión mediana 20 m; a 363 m del punto de MIROVA de volcanoes.yaml
