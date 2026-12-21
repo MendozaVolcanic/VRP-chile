@@ -1,9 +1,13 @@
-name: Laboratorio, píxeles calientes NHI de Sentinel-2 (serie diaria)
+name: Laboratorio, píxeles calientes NHI de Sentinel-2 y Landsat (serie diaria)
 
 # S230. Rehace cada día data/laboratorio_nhi/<id>/serie.json y los recortes PNG de cada área de
 # config/laboratorio_nhi.yaml, con swir/laboratorio_nhi.py: píxeles de 20 m por intensidad NHI (NHI Tool v1.5,
 # Genzano et al. 2020) dentro de un área chica sobre el cráter, su radiancia SWIR y el VRP nocturno de VRP Chile y de
-# MIROVA del mismo volcán. Lo muestra frontend/experimental/nhi.html (pestaña Laboratorio).
+# MIROVA del mismo volcán. Lo muestra frontend/experimental/nhi.html (pestaña Laboratorio). S231: agrega Landsat 8/9
+# (píxel de 30 m) por la API M2M de USGS y las cinco áreas de Cordón Caulle.
+# CREDENCIALES: sólo USGS_USERNAME y USGS_M2M_TOKEN, en el paso de la serie (los mismos de swir-diario.yml; fila 7 de
+# REGISTRO_CREDENCIALES). Ningún token de Earthdata ni del NRT. Si un secret falta llega vacío y el guion corta con
+# SystemExit antes de escribir nada: falla en voz alta (paso final) en vez de quedar verde sin Landsat.
 # POR QUE: es laboratorio; no toca la detección, data/mirova_equivalent/ ni ningún valor publicado del tablero. La
 # historia (desde 2022 en Villarrica) se carga una vez en local; este flujo sólo agrega las tomas de los últimos días.
 #
@@ -45,8 +49,8 @@ concurrency:
 jobs:
   serie:
     runs-on: ubuntu-24.04
-    # 30: con 15 días y un área son unas 10 tomas de 4 bandas leídas por rangos (unos 2 min); el margen cubre un
-    # Earth Search lento y nuevas áreas.
+    # 30: con 15 días son unas 10 tomas Sentinel-2 por grupo de áreas, de 4 bandas leídas por rangos (unos 2 min), y
+    # unas 6 escenas Landsat de 30 días (hasta 1 min cada una con su download-request); el margen cubre un catálogo lento.
     timeout-minutes: 30
     env:
       DIAS: ${{ github.event.inputs.dias || '15' }}
@@ -74,19 +78,26 @@ jobs:
         run: pip install -r swir/requirements-swir.txt pytest==9.0.3
 
       - name: Pruebas del laboratorio NHI (antes de procesar)
+        id: pruebas
         run: python -m pytest --noconftest -p no:cacheprovider -q tests/test_lab_nhi_s230.py
 
-      - name: Serie de los últimos días (Sentinel-2 L1C, sin credencial)
+      - name: Serie de los últimos días (Sentinel-2 L1C sin credencial; Landsat 8/9 por USGS M2M)
+        env:
+          USGS_USERNAME: ${{ secrets.USGS_USERNAME }}
+          USGS_M2M_TOKEN: ${{ secrets.USGS_M2M_TOKEN }}
         run: python -m swir.laboratorio_nhi --dias "$DIAS"
 
+      # POR QUÉ always(): si USGS falla (mantención, credencial) la serie termina en rojo pero lo de Sentinel-2 ya está
+      # calculado y se guarda igual; sólo se salta si fallaron las pruebas previas (verificador S231, V4).
       - name: Commit de data/laboratorio_nhi
+        if: always() && steps.pruebas.outcome == 'success'
         run: |
           set +e
           git config user.name  "vrp-bot"
           git config user.email "vrp-bot@github-actions"
           git add data/laboratorio_nhi
           git diff --staged --quiet && { echo "sin tomas nuevas"; exit 0; }
-          git commit -m "Laboratorio NHI: tomas Sentinel-2 nuevas $(date -u '+%Y-%m-%d %H:%M UTC')"
+          git commit -m "Laboratorio NHI: tomas Sentinel-2 y Landsat nuevas $(date -u '+%Y-%m-%d %H:%M UTC')"
           for attempt in 1 2 3 4 5; do
             git pull --rebase -X theirs origin main && git push && exit 0
             echo "push attempt $attempt failed, sleeping $((attempt * 10))s"
@@ -100,7 +111,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+        # Un issue abierto por falla, no uno por corrida: una mantención de USGS de varios días suma comentarios.
         run: |
-          gh issue create --title "Laboratorio NHI: la serie diaria falló $(date -u '+%Y-%m-%d')" \
-            --body "La corrida ${{ github.run_id }} de laboratorio-nhi.yml falló. Es laboratorio: el tablero operacional no se afecta. Revisar el log." \
-            || echo "::error::no se pudo abrir el issue"
+          abierto=$(gh issue list --state open --search "Laboratorio NHI: la serie diaria falló in:title" --json number --jq '.[0].number')
+          cuerpo="La corrida ${{ github.run_id }} de laboratorio-nhi.yml falló. Es laboratorio: el tablero operacional no se afecta. Revisar el log."
+          if [ -n "$abierto" ]; then
+            gh issue comment "$abierto" --body "$cuerpo" || echo "::error::no se pudo comentar el issue"
+          else
+            gh issue create --title "Laboratorio NHI: la serie diaria falló $(date -u '+%Y-%m-%d')" --body "$cuerpo" \
+              || echo "::error::no se pudo abrir el issue"
+          fi

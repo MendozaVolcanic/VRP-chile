@@ -183,6 +183,21 @@ def test_png_rgb_es_png_valido_y_conserva_los_pixeles():
     assert tuple(fila1[6:9]) == (232, 55, 27)
 
 
+def test_png_rgb_filtro_up_sin_perdida_en_imagen_al_azar():
+    """S231: el PNG usa el filtro Up; deshacerlo (como cualquier lector de PNG) devuelve los mismos píxeles."""
+    import struct, zlib
+    from swir import laboratorio_nhi as lab
+    rgb = np.random.default_rng(3).integers(0, 256, (17, 23, 3), dtype=np.uint8)
+    b = lab.png_rgb(rgb)
+    i = b.index(b"IDAT"); n = struct.unpack(">I", b[i - 4:i])[0]
+    crudo = np.frombuffer(zlib.decompress(b[i + 4:i + 4 + n]), np.uint8).reshape(17, 1 + 23 * 3)
+    assert set(crudo[:, 0]) == {2}
+    out = np.zeros((17, 23 * 3), np.uint8)
+    for k in range(17):
+        out[k] = crudo[k, 1:] + (out[k - 1] if k else 0)
+    assert np.array_equal(out.reshape(17, 23, 3), rgb)
+
+
 def test_pintar_clases_respeta_colores_del_nhi_tool():
     from swir import laboratorio_nhi as lab
     fondo = np.zeros((2, 2, 3), np.uint8)
@@ -258,7 +273,8 @@ def test_datos_publicados_cumplen_el_esquema():
         pytest.skip("sin data/laboratorio_nhi en este checkout (sparse)")
     for s in series:
         d = json.loads(s.read_text(encoding="utf-8"))
-        assert d["esquema"] == "lab-nhi-v1" and d["tomas"]
+        # Un área sin tomas todavía (recién agregada, nubes) no debe frenar a las demás (verificador S231, V1).
+        assert d["esquema"] == "lab-nhi-v1"
         ids = [t["id"] for t in d["tomas"]]
         assert len(ids) == len(set(ids))
         claves = [(t["fecha_utc"][:10], t["plataforma"]) for t in d["tomas"]]
@@ -267,7 +283,10 @@ def test_datos_publicados_cumplen_el_esquema():
             assert t["area_completa"] is True
             assert t["n_total"] == t["n_media_baja"] + t["n_alta"] + t["n_extrema"] <= t["n_pix_area"]
             assert (s.parent / "recortes" / f"{t['id']}.png").exists()
-            assert (s.parent / "recortes" / f"{t['id']}_img.png").exists()
+            # POR QUÉ: sin píxeles NHI la imagen sin pintar es igual a la pintada y se guarda una sola (png_sin_pintar false).
+            assert (s.parent / "recortes" / f"{t['id']}_img.png").exists() == t["png_sin_pintar"]
+            assert t["png_sin_pintar"] or t["n_total"] == 0, "toma con píxeles NHI sin su imagen sin pintar"
+            assert t.get("sensor", "S2") in ("S2", "L8", "L9") and "frac_area_brillante" in t
 
 
 # ── S230, verificador del PR #1394 (H4, H5): cada umbral y cada pieza con su propia prueba de borde ──
@@ -405,7 +424,7 @@ def test_fila_toma_trae_todo_lo_que_lee_el_visor():
     js = (RAIZ / "frontend" / "experimental" / "nhi.js").read_text(encoding="utf-8")
     leidos = set(_re.findall(r"\bt\.([a-z_0-9]+)", js)) | set(_re.findall(r'serieTomas\("([a-z_0-9]+)"\)', js))
     r = nhi.resumen_area(*(np.zeros((3, 3), bool),) * 3, np.zeros((3, 3)), np.zeros((3, 3)), np.ones((3, 3), bool), np.ones((3, 3), bool))
-    r["frac_area_705_brillante"] = 0.0
+    r["frac_area_brillante"] = 0.0; r["banda_brillo"] = "B5 705 nm"; r["png_sin_pintar"] = False   # de procesar_radiancias
     meta = {"producto": "P", "cenit_solar_deg": 40.0, "href_l2a_corregido": False, "centro_px": [1.5, 1.5], "pixel_m": 20.0}
     fila = lab.armar_fila("S2A_19HBS_20240202_0_L1C", {"datetime": "2024-02-02T14:43:55.1Z", "platform": "sentinel-2a",
                                                        "eo:cloud_cover": 10.0}, meta, r, (3, 3))
@@ -430,9 +449,9 @@ def test_visor_es_nube_en_node():
     js = (RAIZ / "frontend" / "experimental" / "nhi.js").read_text(encoding="utf-8")
     ini = js.index("const NUBE_PCT"); fin = js.index("function fecha(")
     prueba = js[ini:fin] + """
-const c = [esNube({n_total:0, frac_area_705_brillante:0.5}), esNube({n_total:0, frac_area_705_brillante:0.49}),
-  esNube({n_total:3, frac_area_705_brillante:1}), esNube({n_total:0, nubes_escena_pct:60}),
-  esNube({n_total:0, nubes_escena_pct:40}), esNube({n_total:0, frac_area_705_brillante:null, nubes_escena_pct:60})];
+const c = [esNube({n_total:0, frac_area_brillante:0.5}), esNube({n_total:0, frac_area_brillante:0.49}),
+  esNube({n_total:3, frac_area_brillante:1}), esNube({n_total:0, nubes_escena_pct:60}),
+  esNube({n_total:0, nubes_escena_pct:40}), esNube({n_total:0, frac_area_brillante:null, nubes_escena_pct:60})];
 console.log(JSON.stringify(c));"""
     out = subprocess.run(["node", "-e", prueba], capture_output=True, text=True, timeout=30)
     assert out.returncode == 0, out.stderr
@@ -466,7 +485,7 @@ def test_procesar_radiancias_cuenta_escribe_png_y_fila(tmp_path):
     fila = lab.procesar_radiancias("S2A_19HBS_20240202_0_L1C", {"datetime": "2024-02-02T14:43:55Z", "platform": "sentinel-2a",
                                    "eo:cloud_cover": 5.0}, rad, t, crs, meta, area, tmp_path)
     assert (fila["n_alta"], fila["n_media_baja"], fila["n_extrema"], fila["n_total"]) == (4, 0, 0, 4)
-    assert fila["suma_b1600"] == pytest.approx(160.0) and fila["frac_area_705_brillante"] == 0.0
+    assert fila["suma_b1600"] == pytest.approx(160.0) and fila["frac_area_brillante"] == 0.0
     assert fila["centro_px"] == [15.0, 15.0] and fila["area_completa"] is True
     for n in ("S2A_19HBS_20240202_0_L1C.png", "S2A_19HBS_20240202_0_L1C_img.png"):
         assert (tmp_path / "recortes" / n).read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
@@ -517,6 +536,387 @@ def test_workflow_no_toca_lo_operacional():
     pasos = wf["jobs"]["serie"]["steps"]
     adds = [l.strip() for p in pasos for l in str(p.get("run", "")).splitlines() if l.strip().startswith("git add")]
     assert adds == ["git add data/laboratorio_nhi"], adds
-    for prohibido in ("EARTHDATA", "secrets.", "data/mirova_equivalent/", "pipeline/"):
+    for prohibido in ("EARTHDATA", "data/mirova_equivalent/", "pipeline/"):
         assert prohibido not in "".join(str(p.get("run", "")) + str(p.get("env", "")) for p in pasos), prohibido
+    assert "EARTHDATA" not in texto and "TOKEN_NRT" not in texto
     assert "secrets" not in str(wf["jobs"]["serie"].get("env", ""))
+    # S231: el único secreto es el de USGS (Landsat), y sólo en el paso que corre la serie.
+    usados = sorted(set(_re.findall(r"secrets\.([A-Za-z0-9_]+)", texto)))
+    assert usados == ["USGS_M2M_TOKEN", "USGS_USERNAME"], usados
+    con_secretos = [p.get("name") for p in pasos if "secrets." in str(p.get("env", "")) + str(p.get("run", ""))]
+    assert len(con_secretos) == 1 and "swir.laboratorio_nhi" in str(next(p for p in pasos if p.get("name") == con_secretos[0])["run"])
+
+
+# ── S231: Landsat 8/9 y áreas agrupadas (Cordón Caulle) ──
+def test_recortar_toma_la_subventana_del_area_en_la_misma_grilla():
+    from swir import laboratorio_nhi as lab
+    area, rad, t, crs = _area_y_escena()                  # 30 x 30 píxeles de 20 m, área al centro
+    grande = {b: np.pad(v, 10, constant_values=7.0) for b, v in rad.items()}          # ventana de grupo, 50 x 50
+    tg = (t[0] - 200.0, 20.0, 0.0, t[3] + 200.0, 0.0, -20.0)
+    sub, ts, centro = lab.recortar(grande, tg, crs, area["lat"], area["lon"], 300)
+    assert ts == pytest.approx(t) and centro == [15.0, 15.0]
+    for b in rad:
+        assert np.array_equal(sub[b], rad[b])
+    assert lab.recortar(rad, t, crs, area["lat"], area["lon"], 400) is None, "fuera de la ventana leída"
+
+
+def test_lugar_de_grupo_cubre_todas_las_areas():
+    from swir import laboratorio_nhi as lab
+    areas = [a for a in lab.cargar_areas() if a["volcan"] == "PuyehueCordonCaulle"]
+    assert len(areas) == 5 and len({a["tesela"] for a in areas}) == 1
+    g = lab.lugar_de_grupo(areas)
+    import math
+    for a in areas:
+        dy = abs(a["lat"] - g["lat"]) * 111_320.0
+        dx = abs(a["lon"] - g["lon"]) * 111_320.0 * math.cos(math.radians(g["lat"]))
+        assert max(dx, dy) + a["recorte_m"] + lab.MARGEN_M <= g["recorte_m"] + 1
+    assert [len(x) for x in lab.grupos(lab.cargar_areas())] == [1, 5]
+    # En la grilla UTM 19 S (girada unos 2 grados ahí) cada recorte cae dentro de la ventana del grupo.
+    from pyproj import Transformer
+    tr = Transformer.from_crs("EPSG:4326", "EPSG:32719", always_xy=True)
+    gx, gy = tr.transform(g["lon"], g["lat"])
+    for a in areas:
+        x, y = tr.transform(a["lon"], a["lat"])
+        assert max(abs(x - gx), abs(y - gy)) + a["recorte_m"] + 2 * 30 <= g["recorte_m"], a["id"]
+
+
+def test_caulle_cinco_areas_con_los_centros_y_radios_del_laboratorio_de_areas():
+    """Mismos centros y radios que config/areas_laboratorio.yaml (cráter: vent de volcanoes.yaml y radio_crater_km)."""
+    import yaml
+    from swir import laboratorio_nhi as lab
+    cfg = yaml.safe_load((RAIZ / "config" / "areas_laboratorio.yaml").read_text(encoding="utf-8"))["volcanes"]["PuyehueCordonCaulle"]
+    areas = {a["id"]: a for a in lab.cargar_areas() if a["volcan"] == "PuyehueCordonCaulle"}
+    campos = {"caulle_azufral": "El Azufral", "caulle_sopas": "Las Sopas", "caulle_venados": "Los Venados", "caulle_trahuilco": "Trahuilco"}
+    for aid, nombre in campos.items():
+        g = next(x for x in cfg["geotermia"] if x["nombre"] == nombre)
+        assert (areas[aid]["lat"], areas[aid]["lon"], areas[aid]["radio_m"]) == (g["lat"], g["lon"], round(g["radio_km"] * 1000))
+    assert areas["caulle_crater"]["radio_m"] == round(cfg["radio_crater_km"] * 1000)
+    assert (areas["caulle_crater"]["lat"], areas["caulle_crater"]["lon"]) == (-40.525499, -72.146137)
+    for a in areas.values():
+        assert a["recorte_m"] > a["radio_m"]
+
+
+class _ClienteFalso:
+    def __init__(self): self.pedidos = []
+    def urls(self, entity_id, display_id, sufijos):
+        self.pedidos.append(sorted(sufijos.values()))
+        return {n: f"https://firmada.invalid/{n}?x-firma=SECRETO" for n in sufijos}
+    def salir(self): pass
+    def entrar(self): pass
+
+
+MTL = """GROUP = LANDSAT_METADATA_FILE
+  GROUP = PRODUCT_CONTENTS
+    LANDSAT_PRODUCT_ID = "LC09_L1TP_233087_20240203_20240203_02_T1"
+  END_GROUP = PRODUCT_CONTENTS
+  GROUP = IMAGE_ATTRIBUTES
+    DATE_ACQUIRED = 2024-02-03
+    SCENE_CENTER_TIME = "14:35:10.1234Z"
+    SUN_ELEVATION = 55.0
+  END_GROUP = IMAGE_ATTRIBUTES
+  GROUP = LEVEL1_RADIOMETRIC_RESCALING
+""" + "".join(f"    RADIANCE_MULT_BAND_{b} = 0.01\n    RADIANCE_ADD_BAND_{b} = -1.0\n" for b in (1, 5, 6, 7)) + """  END_GROUP = LEVEL1_RADIOMETRIC_RESCALING
+END_GROUP = LANDSAT_METADATA_FILE
+"""
+
+
+def test_leer_toma_landsat_radiancia_ml_al_y_metadatos(monkeypatch):
+    from swir import laboratorio_nhi as lab
+    from swir import lector_landsat as ll
+    t = (240000.0, 30.0, 0.0, 5633000.0, 0.0, -30.0)
+    leidas = []
+
+    def ventana(url, nombre, v, lat=None, lon=None, semilado_km=None):
+        leidas.append(nombre)
+        assert v is not None or semilado_km == pytest.approx(0.36)
+        dn = np.full((20, 20), 1100, dtype=np.uint16); dn[0, 0] = 0                       # un relleno
+        return dn, (v or {"transform": t, "_grilla": t}), "EPSG:32719"
+    monkeypatch.setattr(ll, "_leer_ventana_url", ventana)
+    monkeypatch.setattr(ll, "_bajar_mtl", lambda url, i: MTL)
+    item = {"id_escena": "LC09_L1TP_233087_20240203_20240203_02_T1", "entity_id": "E", "nubosidad_escena": 12.0}
+    cli = _ClienteFalso()
+    rad, tr, crs, meta, props = lab.leer_toma_landsat(item, {"lat": -39.42, "lon": -71.94, "recorte_m": 360}, cli)
+    assert leidas == ["B1", "B5", "B6", "B7", "QA_PIXEL"]
+    assert cli.pedidos == [sorted(["_B1.TIF", "_B5.TIF", "_B6.TIF", "_B7.TIF", "_QA_PIXEL.TIF", "_MTL.txt"])]
+    assert rad["b2200"][1, 1] == pytest.approx(10.0) and np.isnan(rad["b2200"][0, 0])       # 0,01 * 1100 - 1
+    assert meta["sensor"] == "L9" and meta["pixel_m"] == 30.0 and meta["tesela"] == "233087" and meta["categoria"] == "T1"
+    assert meta["cenit_solar_deg"] == pytest.approx(35.0)
+    assert props == {"datetime": "2024-02-03T14:35:10Z", "platform": "landsat-9", "eo:cloud_cover": 12.0}
+
+
+def test_landsat_reglas_y_fila_con_pixel_de_30_m(tmp_path):
+    from swir import laboratorio_nhi as lab
+    forma, t, crs = (20, 20), (240000.0, 30.0, 0.0, 5633000.0, 0.0, -30.0), "EPSG:32719"
+    lat, lon = nhi.xy_a_latlon(crs, 240300.0, 5632700.0)
+    area = {**AREA_PRUEBA, "lat": lat, "lon": lon}
+    rad = {b: np.full(forma, v) for b, v in (("b400", 20.0), ("b800", 30.0), ("b1600", 10.0), ("b2200", 1.0))}
+    rad["b800"][9:11, 9:11] = 12.0; rad["b1600"][9:11, 9:11] = 40.0; rad["b2200"][9:11, 9:11] = 30.0    # 4 altas
+    rad["b400"][0:5, :] = 90.0                       # banda costera brillante fuera del área
+    meta = {"producto": "P", "cenit_solar_deg": 35.0, "href_l2a_corregido": False, "pixel_m": 30.0, "sensor": "L9",
+            "tesela": "233087", "categoria": "T1", "centro_px": lab.centro_en_pixeles(t, 240300.0, 5632700.0)}
+    fila = lab.procesar_radiancias("LC09_L1TP_233087_20240203_20240203_02_T1", {"datetime": "2024-02-03T14:35:10Z",
+                                   "platform": "landsat-9", "eo:cloud_cover": 1.0}, rad, t, crs, meta, area, tmp_path)
+    assert (fila["n_alta"], fila["n_total"]) == (4, 4) and fila["sensor"] == "L9" and fila["tesela"] == "233087"
+    assert fila["banda_brillo"] == "B1 443 nm" and fila["frac_area_brillante"] == 0.0 and fila["png_sin_pintar"] is True
+    # un círculo de 100 m tiene unos 35 píxeles de 30 m (pi * 100^2 / 900) contra unos 80 de 20 m
+    assert 28 <= fila["n_pix_area"] <= 40
+
+
+def test_sin_pixeles_nhi_se_guarda_una_sola_imagen(tmp_path):
+    from swir import laboratorio_nhi as lab
+    area, rad, t, crs = _area_y_escena()
+    rad["b2200"][:] = 1.0                                                          # nada caliente
+    meta = {"producto": "P", "cenit_solar_deg": 40.0, "href_l2a_corregido": False, "pixel_m": 20.0, "centro_px": [15.0, 15.0]}
+    fila = lab.procesar_radiancias("S2A_19HBS_X", {"datetime": "2024-02-02T14:43:55Z", "platform": "sentinel-2a"}, rad, t, crs, meta, area, tmp_path)
+    assert fila["n_total"] == 0 and fila["png_sin_pintar"] is False
+    assert sorted(p.name for p in (tmp_path / "recortes").iterdir()) == ["S2A_19HBS_X.png"]
+
+
+def test_unir_tomas_landsat_prefiere_t1_sobre_rt():
+    from swir import laboratorio_nhi as lab
+    rt = {"id": "LC09_L1TP_233087_20240203_20240203_02_RT", "fecha_utc": "2024-02-03T14:35:10Z", "plataforma": "landsat-9",
+          "tesela": "233087", "categoria": "RT"}
+    t1 = {**rt, "id": "LC09_L1TP_233087_20240203_20240220_02_T1", "categoria": "T1"}
+    s2 = {"id": "S2A_19HBS_20240203_0_L1C", "fecha_utc": "2024-02-03T14:43:55Z", "plataforma": "sentinel-2a", "tesela": "19HBS"}
+    assert [x["id"] for x in lab.unir_tomas([rt, s2], [t1], "19HBS")] == [t1["id"], s2["id"]]
+
+
+def test_correr_grupo_una_lectura_por_toma_para_todas_las_areas(tmp_path, monkeypatch):
+    from swir import laboratorio_nhi as lab
+    area, rad, t, crs = _area_y_escena()
+    a1 = {**area, "id": "uno", "recorte_m": 200, "radio_m": 60}
+    a2 = {**area, "id": "dos", "recorte_m": 300}
+    items = [_Item("S2A_19HBS_20240202_0_L1C", "2024-02-02T14:43:55Z", "sentinel-2a")]
+    llamadas = []
+
+    def leer_falso(item, lugar, cache):
+        llamadas.append(lugar)
+        return rad, t, crs, {"producto": "P", "cenit_solar_deg": 40.0, "href_l2a_corregido": False, "pixel_m": 20.0, "sensor": "S2"}
+    monkeypatch.setattr(lab, "buscar", lambda a, d, h: list(items))
+    monkeypatch.setattr(lab, "leer_toma", leer_falso)
+    res, n, fallo = lab.correr_grupo([a1, a2], "2024-01-01", "2024-03-01", raiz=tmp_path, hilos=1)
+    assert n == 1 and not fallo and len(llamadas) == 1
+    assert res["uno"][0]["tomas"][0]["recorte_px"] == [20, 20] and res["dos"][0]["tomas"][0]["recorte_px"] == [30, 30]
+    assert res["uno"][0]["tomas"][0]["centro_px"] == [10.0, 10.0]
+
+
+def test_correr_grupo_landsat_falla_de_busqueda_es_ruidosa_y_no_borra_s2(tmp_path, monkeypatch):
+    from swir import laboratorio_nhi as lab
+    area, rad, t, crs = _area_y_escena()
+    monkeypatch.setattr(lab, "buscar", lambda a, d, h: [])
+    def caido(*a, **k): raise RuntimeError("M2M scene-search: HTTP 503")
+    monkeypatch.setattr(lab, "buscar_landsat", caido)
+    res, n, fallo = lab.correr_grupo([area], "2024-01-01", "2024-03-01", raiz=tmp_path, sensores=("s2", "landsat"), cliente=_ClienteFalso())
+    assert fallo is True and res["prueba"][1][0][0] == "busqueda-landsat"
+
+
+def test_main_rechaza_un_sensor_desconocido(monkeypatch):
+    """La credencial ausente ya no corta todo: ver test_v4_sin_credencial_usgs_sentinel2_sigue_y_termina_en_rojo."""
+    from swir import laboratorio_nhi as lab
+    monkeypatch.setattr(lab, "correr_grupo", lambda *a, **k: pytest.fail("no debió correr"))
+    assert lab.main(["--dias", "1", "--sensores", "radar"]) == 2
+
+
+def test_visor_por_area_y_sensor_en_node():
+    """Hectáreas: un píxel de 30 m pesa 2,25 veces uno de 20 m; la imagen sin pintar cae a la pintada si no existe."""
+    import shutil, subprocess
+    if not shutil.which("node"):
+        pytest.skip("sin node")
+    js = (RAIZ / "frontend" / "experimental" / "nhi.js").read_text(encoding="utf-8")
+    ini = js.index("const NUBE_PCT"); fin = js.index("async function pintarMosaico")
+    prueba = js[ini:fin].replace("const BASE", "var _b") + """
+const BASE = "B/"; estado.area = "a";
+estado.unidad = "ha";
+const c = [porArea({pixel_m: 30}, 4), porArea({pixel_m: 20}, 9), radPorArea({pixel_m: 30}, 10), esLandsat({sensor: "L8"}),
+  esLandsat({}), urlRecorte({id: "X", png_sin_pintar: false}, true), urlRecorte({id: "X", png_sin_pintar: true}, true),
+  urlRecorte({id: "X"}, true)];
+estado.unidad = "px"; c.push(porArea({pixel_m: 30}, 4));
+console.log(JSON.stringify(c));"""
+    out = subprocess.run(["node", "-e", prueba], capture_output=True, text=True, timeout=30)
+    assert out.returncode == 0, out.stderr
+    assert json.loads(out.stdout) == [0.36, 0.36, 9.0, True, False, "B/a/recortes/X.png", "B/a/recortes/X_img.png",
+                                      "B/a/recortes/X_img.png", 4]
+
+
+def test_elegir_escenas_una_por_paso_t1_antes_que_rt_y_salta_lo_ya_leido():
+    from swir import laboratorio_nhi as lab
+    def e(i): return {"id_escena": i, "fecha": i.split("_")[3], "categoria": i.split("_")[6]}
+    esc = [e("LC08_L1TP_232088_20240114_20240123_02_T1"), e("LC08_L1TP_232087_20240114_20240123_02_T1"),
+           e("LC09_L1TP_232087_20240122_20240122_02_RT"), e("LC09_L1TP_232087_20240122_20240130_02_T1"),
+           e("LC09_L1TP_233087_20240113_20240113_02_T1")]
+    ya = [{"fecha_utc": "2024-01-13T14:40:00Z", "plataforma": "landsat-9", "categoria": "T1"}]
+    elegidas, repetidas = lab.elegir_escenas(esc, ya)
+    assert [x["id_escena"] for x in elegidas] == ["LC08_L1TP_232087_20240114_20240123_02_T1", "LC09_L1TP_232087_20240122_20240130_02_T1"]
+    assert repetidas == {"LC08_L1TP_232088_20240114_20240123_02_T1", "LC09_L1TP_232087_20240122_20240122_02_RT",
+                         "LC09_L1TP_233087_20240113_20240113_02_T1"}
+
+
+def test_reintento_landsat_no_renueva_la_sesion_compartida_por_un_500(monkeypatch):
+    """S231: renovar la sesión M2M en cada reintento cortaba a los otros hilos y terminaba en RATE_LIMIT_USER_AUTH."""
+    from swir import laboratorio_nhi as lab
+
+    class Cli(_ClienteFalso):
+        def __init__(self): super().__init__(); self.renovaciones = 0
+        def entrar(self): self.renovaciones += 1
+    cli = Cli(); n = {"k": 0}
+
+    def falla(item, areas, cache, carpetas, cliente):
+        n["k"] += 1
+        raise RuntimeError("M2M download-request: HTTP 500" if n["k"] < 3 else "M2M scene-search: AUTH_INVALID")
+    monkeypatch.setattr(lab, "procesar_toma", falla)
+    monkeypatch.setattr(lab.time, "sleep", lambda s: None)
+    with pytest.raises(RuntimeError):
+        lab.procesar_toma_con_reintentos({"entity_id": "E"}, [], None, {}, cli, intentos=4)
+    assert n["k"] == 4 and cli.renovaciones == 1
+
+
+def test_main_con_usgs_caido_sigue_con_sentinel2_y_termina_en_rojo(monkeypatch):
+    from swir import laboratorio_nhi as lab
+    from swir import lector_landsat as ll
+    monkeypatch.setenv("USGS_USERNAME", "u"); monkeypatch.setenv("USGS_M2M_TOKEN", "t")
+    def caido(self): raise RuntimeError("M2M login-token: HTTP 503")
+    monkeypatch.setattr(ll.ClienteM2M, "entrar", caido)
+    vistos = []
+    def grupo(g, d, h, **k):
+        vistos.append(k["sensores"]); return {a["id"]: ({"tomas": []}, []) for a in g}, 0, False
+    monkeypatch.setattr(lab, "correr_grupo", grupo)
+    monkeypatch.setattr(lab, "indice", lambda: None)
+    assert lab.main(["--dias", "1"]) == 1
+    assert vistos and all(s == ("s2",) for s in vistos)
+
+
+# ── Verificador del PR de Landsat y Caulle (S231): V2 a V6 y V10, cada una con su prueba ──
+def test_v2_landsat_mira_30_dias_en_la_corrida_diaria(monkeypatch):
+    import datetime as dt
+    from swir import laboratorio_nhi as lab
+    from swir import lector_landsat as ll
+    monkeypatch.setenv("USGS_USERNAME", "u"); monkeypatch.setenv("USGS_M2M_TOKEN", "t")
+    monkeypatch.setattr(ll.ClienteM2M, "entrar", lambda self: None)
+    monkeypatch.setattr(ll.ClienteM2M, "salir", lambda self: None)
+    pedidos = []
+    monkeypatch.setattr(lab, "buscar", lambda a, d, h: pedidos.append(("S2", d)) or [])
+    monkeypatch.setattr(lab, "buscar_landsat", lambda lugar, d, h, c: pedidos.append(("L", d)) or [])
+    monkeypatch.setattr(lab, "cerrar_serie", lambda *a, **k: None)
+    monkeypatch.setattr(lab, "indice", lambda: None)
+    hoy = dt.datetime.now(dt.timezone.utc).date()
+    assert lab.main(["--dias", "15", "--area", "villarrica_crater"]) == 0
+    assert ("S2", (hoy - dt.timedelta(days=15)).isoformat()) in pedidos
+    assert ("L", (hoy - dt.timedelta(days=30)).isoformat()) in pedidos
+
+
+def test_v3_tabla_de_mirova_con_el_nombre_del_csv(tmp_path):
+    from swir import laboratorio_nhi as lab
+    (tmp_path / "latest_consolidado.csv").write_text(
+        "Volcan,Fecha_Satelite_UTC,VRP_MW,Sensor\nPuyehue-Cordon Caulle,2025-03-01 05:42,1.5,VIIRS375\n"
+        "Nevados de Chillan,2025-03-01 05:42,2.5,VIIRS375\n", encoding="utf-8")
+    assert lab.vrp_mirova_tabla("PuyehueCordonCaulle", -40.5255, -72.1461, tmp_path) == [["2025-03-01 05:42", 1.5, "VIIRS375"]]
+    assert lab.vrp_mirova_tabla("NevadosDeChillan", -36.86, -71.38, tmp_path) == [["2025-03-01 05:42", 2.5, "VIIRS375"]]
+
+
+def test_v4_sin_credencial_usgs_sentinel2_sigue_y_termina_en_rojo(monkeypatch):
+    from swir import laboratorio_nhi as lab
+    monkeypatch.setenv("USGS_USERNAME", ""); monkeypatch.setenv("USGS_M2M_TOKEN", "")
+    vistos = []
+    monkeypatch.setattr(lab, "correr_grupo", lambda g, d, h, **k: vistos.append(k["sensores"]) or ({}, 0, False))
+    monkeypatch.setattr(lab, "indice", lambda: None)
+    assert lab.main(["--dias", "1"]) == 1
+    assert vistos and all(s == ("s2",) for s in vistos)
+
+
+def test_v4_workflow_guarda_lo_calculado_aunque_la_serie_termine_en_rojo():
+    import yaml
+    wf = yaml.safe_load((RAIZ / ".github" / "workflows" / "laboratorio-nhi.yml").read_text(encoding="utf-8"))
+    pasos = {p.get("name", ""): p for p in wf["jobs"]["serie"]["steps"]}
+    commit = next(p for n, p in pasos.items() if n.startswith("Commit"))
+    pruebas = next(p for n, p in pasos.items() if n.startswith("Pruebas"))
+    assert "always()" in str(commit.get("if", "")) and pruebas.get("id") and pruebas["id"] in str(commit["if"])
+    falla = next(p for n, p in pasos.items() if n.startswith("Falla"))
+    assert "gh issue list" in falla["run"], "una mantención de USGS no debe abrir un issue por corrida"
+
+
+def _toma_landsat(monkeypatch, mtl=None, qa=None):
+    from swir import laboratorio_nhi as lab
+    from swir import lector_landsat as ll
+    t = (240000.0, 30.0, 0.0, 5633000.0, 0.0, -30.0)
+    def ventana(url, nombre, v, lat=None, lon=None, semilado_km=None):
+        dn = np.full((20, 20), 1100, dtype=np.uint16)
+        if nombre == "QA_PIXEL":
+            dn = np.full((20, 20), 21824, dtype=np.uint16) if qa is None else qa      # 21824: despejado (bit 6)
+        return dn, (v or {"transform": t, "_grilla": t}), "EPSG:32719"
+    monkeypatch.setattr(ll, "_leer_ventana_url", ventana)
+    monkeypatch.setattr(ll, "_bajar_mtl", lambda url, i: mtl or MTL)
+    item = {"id_escena": "LC09_L1TP_233087_20240203_20240203_02_T1", "entity_id": "E", "nubosidad_escena": 1.0}
+    return lab.leer_toma_landsat(item, {"lat": -39.42, "lon": -71.94, "recorte_m": 360}, _ClienteFalso())
+
+
+def test_v6_landsat_rechaza_escena_nocturna_y_mtl_de_otra_escena(monkeypatch):
+    with pytest.raises(ValueError, match="nocturna"):
+        _toma_landsat(monkeypatch, MTL.replace("SUN_ELEVATION = 55.0", "SUN_ELEVATION = -5.0"))
+    with pytest.raises(RuntimeError, match="otra escena"):
+        _toma_landsat(monkeypatch, MTL.replace("LC09_L1TP_233087_20240203_20240203_02_T1", "LC08_L1TP_233087_20240204_20240204_02_T1"))
+
+
+def test_v5_landsat_tapado_por_qa_pixel_y_no_por_la_banda_costera(monkeypatch, tmp_path):
+    """La fracción tapada de Landsat sale de QA_PIXEL de USGS (nube bit 3, cirro bit 2, nieve bit 5): la banda costera
+    pasa 70 con cielo claro sobre la cumbre (Rayleigh y nieve), verificador V5."""
+    from swir import laboratorio_nhi as lab
+    qa = np.full((20, 20), 21824, dtype=np.uint16)
+    qa[:, :10] = 1 << 3                                         # nube en la mitad oeste
+    rad, t, crs, meta, props = _toma_landsat(monkeypatch, qa=qa)
+    rad["b400"][:] = 90.0                                       # banda costera brillante en todo el recorte
+    lat, lon = nhi.xy_a_latlon(crs, t[0] + 300.0, t[3] - 300.0)
+    area = {**AREA_PRUEBA, "lat": lat, "lon": lon, "radio_m": 200}
+    fila = lab.procesar_radiancias("LC09_L1TP_233087_20240203_20240203_02_T1", props, rad, t, crs,
+                                   {**meta, "centro_px": [10.0, 10.0]}, area, tmp_path)
+    assert 0.35 < fila["frac_area_brillante"] < 0.65 and fila["banda_brillo"].startswith("QA_PIXEL")
+
+
+def test_v6_toma_con_area_incompleta_no_entra_y_con_error_se_reintenta(tmp_path, monkeypatch):
+    from swir import laboratorio_nhi as lab
+    area, rad, t, crs = _area_y_escena()
+    rad = {b: v.copy() for b, v in rad.items()}; rad["b2200"][14, 14] = np.nan          # hueco dentro del área
+    items = [_Item("S2A_19HBS_20240202_0_L1C", "2024-02-02T14:43:55Z", "sentinel-2a"),
+             _Item("S2B_19HBS_20240204_0_L1C", "2024-02-04T14:33:00Z", "sentinel-2b")]
+    def leer(item, lugar, cache):
+        if item.id.startswith("S2B"):
+            raise RuntimeError("lectura cortada")
+        return rad, t, crs, {"producto": "P", "cenit_solar_deg": 40.0, "href_l2a_corregido": False, "pixel_m": 20.0, "sensor": "S2"}
+    monkeypatch.setattr(lab, "buscar", lambda a, d, h: list(items))
+    monkeypatch.setattr(lab, "leer_toma", leer)
+    monkeypatch.setattr(lab.time, "sleep", lambda s: None)
+    serie, err, n = lab.correr_area(area, "2024-01-01", "2024-03-01", raiz=tmp_path, hilos=1)
+    assert serie["tomas"] == [], "una toma con el área incompleta entró a la serie"
+    assert "S2A_19HBS_20240202_0_L1C" in serie["ids_vistos"] and "S2B_19HBS_20240204_0_L1C" not in serie["ids_vistos"]
+    assert [e[0] for e in err] == ["S2B_19HBS_20240204_0_L1C"]
+
+
+def test_v6_la_url_firmada_no_queda_en_los_errores(tmp_path, monkeypatch):
+    from swir import laboratorio_nhi as lab
+    from swir import lector_landsat as ll
+    area, rad, t, crs = _area_y_escena()
+    def ventana(url, nombre, v, lat=None, lon=None, semilado_km=None):
+        raise RuntimeError(f"no se pudo leer {nombre} (ConnectionError)")
+    monkeypatch.setattr(ll, "_leer_ventana_url", ventana)
+    monkeypatch.setattr(ll, "_bajar_mtl", lambda url, i: MTL)
+    monkeypatch.setattr(lab, "buscar", lambda a, d, h: [])
+    monkeypatch.setattr(lab, "buscar_landsat", lambda lugar, d, h, c: [{"id_escena": "LC09_L1TP_233087_20240203_20240203_02_T1",
+                        "entity_id": "E", "fecha": "20240203", "categoria": "T1", "nubosidad_escena": 1.0}])
+    monkeypatch.setattr(lab.time, "sleep", lambda s: None)
+    lab.correr_grupo([area], "2024-01-01", "2024-03-01", raiz=tmp_path, sensores=("s2", "landsat"), cliente=_ClienteFalso())
+    texto = (tmp_path / "data" / "laboratorio_nhi" / "prueba" / "serie.json").read_text(encoding="utf-8")
+    assert "SECRETO" not in texto and "firmada" not in texto and "no se pudo leer B1" in texto
+
+
+def test_v10_si_falla_la_renovacion_de_sesion_siguen_los_reintentos(monkeypatch):
+    from swir import laboratorio_nhi as lab
+    class Cli(_ClienteFalso):
+        def entrar(self): raise RuntimeError("M2M login-token: HTTP 503")
+    n = {"k": 0}
+    def falla(item, areas, cache, carpetas, cliente):
+        n["k"] += 1
+        raise RuntimeError("M2M scene-search: AUTH_INVALID")
+    monkeypatch.setattr(lab, "procesar_toma", falla)
+    monkeypatch.setattr(lab.time, "sleep", lambda s: None)
+    with pytest.raises(RuntimeError, match="AUTH_INVALID"):
+        lab.procesar_toma_con_reintentos({"entity_id": "E"}, [], None, {}, Cli(), intentos=3)
+    assert n["k"] == 3
