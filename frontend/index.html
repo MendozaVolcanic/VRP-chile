@@ -239,7 +239,7 @@
     .alert-box.ab-vlow .ab-count { color: var(--green); }
     .alert-box.ab-nd .ab-count { color: var(--muted); }
     /* S225: una casilla por volcán con detección; un preliminar, con el borde punteado. En tres líneas para no correr las citas archivo:línea (G8) */
-    .alert-box.ab-prelim { border-style: dashed; } .alert-box.ab-det { cursor: pointer; min-width: 0; } .alert-box.ab-det:hover { background: var(--surface); }
+    .alert-box.ab-prelim { border-style: dashed; } .ab-sin-replica { font-size: .72em; color: #ffb347; font-style: italic; } .alert-box.ab-det { cursor: pointer; min-width: 0; } .alert-box.ab-det:hover { background: var(--surface); }
     .alert-box .ab-unit { font-size: 0.65rem; font-weight: 500; color: var(--muted); } .alert-box .ab-label b { color: var(--text); font-weight: 600; } .alert-summary .ab-vacio { font-size: 0.72rem; color: var(--muted); }
     .prelim-badge { font-size: 0.62rem; font-weight: 500; color: var(--muted); border: 1px dashed var(--border);
                     border-radius: 4px; padding: 0 4px; margin-left: 6px; white-space: nowrap; }
@@ -4406,7 +4406,7 @@ function renderDetail() {
           `<b>${nombreSensor(r.sensor)}</b>` +
           (ventOnly ? " (vent-path)" : "") +
           (isFar ? ' <span style="color:#888">(far)</span>' : (distClass === "summit" ? ' <span style="color:#ff5252">(summit)</span>' : '')) + `<br>` +
-          `${r.datetime_utc} UTC<br>` + (typeof ProvisorioNrt !== "undefined" ? ProvisorioNrt.htmlPopup(r) : "") + (r._diurna === true ? '<span style="color:#ffc400">☀ Pasada de día: puede incluir reflejo solar.</span><br>' : '') +   // S193
+          `${r.datetime_utc} UTC<br>` + (typeof EvaluacionPreliminares !== "undefined" && EvaluacionPreliminares.sinReplica(EvaluacionPreliminares.marcas, currentVolcano, r) ? '<span style="color:#ffb347" title="' + EvaluacionPreliminares.TXT_SIN_REPLICA.largo + '">Sin réplica en otra pasada de la noche</span><br>' : "") + (typeof ProvisorioNrt !== "undefined" ? ProvisorioNrt.htmlPopup(r) : "") + (r._diurna === true ? '<span style="color:#ffc400">☀ Pasada de día: puede incluir reflejo solar.</span><br>' : '') +   // S193
           (r._mirova_confirmed
             ? `<span style="color:#00e676">✓ Confirmado por MIROVA</span>` +
               ` <small style="color:#888">(MIROVA ${r._mirova_dist_km != null ? "@ " : ""}${textoDistanciaMirova(r, 2)})</small>` + `<br>`
@@ -5525,10 +5525,13 @@ function buildAlertSummary() {
     l.append(nombre, document.createElement("br"),
              document.createTextNode((ETIQUETA_SENSOR[sensorGroup(det.sensor)] || nombreSensor(det.sensor)) + " · " + fmtLocalCL(det.datetime_utc)));
     ponerProvisorio(l, "marca-provisorio", det.rec);   // S219: la detección sin su Standard, como en la tarjeta y la tabla
+    const EP = typeof EvaluacionPreliminares !== "undefined" ? EvaluacionPreliminares : null;   // S230 (fase 2): sólo rotula; el orden es el de ultimasDeteccionesBarra
+    const sinRep = !!EP && EP.sinReplica(EP.marcas, v, det);
+    if (sinRep) { const s = el("span", "ab-sin-replica"); s.textContent = EP.TXT_SIN_REPLICA.corto; s.title = EP.TXT_SIN_REPLICA.largo; l.append(document.createElement("br"), s); }
     box.append(c, l);
     box.title = v.display + ": " + level.label + ", " + det.vrp.toFixed(2) + " MW, " + nombreSensor(det.sensor) + ", " +
       det.datetime_utc.slice(0, 16) + " UTC." + (esValorCensurado(det.vrp) ? " " + TXT_VALOR_CENSURADO : "") +
-      (preliminar ? " " + ROTULO_PRELIMINAR + ": " + TXT_PRELIMINAR : "") + " Clic para abrir el volcán.";
+      (preliminar ? " " + ROTULO_PRELIMINAR + ": " + TXT_PRELIMINAR : "") + (sinRep ? " Sin réplica: " + EP.TXT_SIN_REPLICA.largo : "") + " Clic para abrir el volcán.";
     box.addEventListener("click", () => {   // como la tarjeta: abrir el volcán es haberlo visto
       marcarVistoTarjeta(v.name);
       currentVolcano = v;
@@ -5636,7 +5639,7 @@ function updateHotspotLayer() {
         dashArray: isFiltered ? "3,3" : null,
       }, r.sensor).addTo(overviewHotspotGroup).bindPopup(
         `<b>${v.display}</b>${avisoPreliminar}${isFiltered ? ' <span style="color:#f44;font-size:.8em">(filtrado)</span>' : ''}<br>` +
-        `${r.datetime_utc} UTC<br>` + (typeof ProvisorioNrt !== "undefined" ? ProvisorioNrt.htmlPopup(r) : "") + (r._diurna === true ? '<span style="color:#ffc400">☀ Pasada de día: puede incluir reflejo solar.</span><br>' : '') +   // S193
+        `${r.datetime_utc} UTC<br>` + (typeof EvaluacionPreliminares !== "undefined" && EvaluacionPreliminares.sinReplica(EvaluacionPreliminares.marcas, v, r) ? '<span style="color:#ffb347" title="' + EvaluacionPreliminares.TXT_SIN_REPLICA.largo + '">Sin réplica en otra pasada de la noche</span><br>' : "") + (typeof ProvisorioNrt !== "undefined" ? ProvisorioNrt.htmlPopup(r) : "") + (r._diurna === true ? '<span style="color:#ffc400">☀ Pasada de día: puede incluir reflejo solar.</span><br>' : '') +   // S193
         `<span style="color:${color}">${nombreSensor(r.sensor)}</span><br>` +
         `VRP (tablero): <b>${vrpFinal.toFixed(3)} MW</b><br>` +
         (Math.abs(vrpEscena - vrpFinal) > 1e-6 ? `VRP escena completa: ${vrpEscena.toFixed(3)} MW<br>` : '') +
@@ -6164,6 +6167,7 @@ async function iniciarTablero() {
     hotspotFilter.value = hotspotFilter.options[0].value;
   }
 
+  if (typeof EvaluacionPreliminares !== "undefined") EvaluacionPreliminares.cargarMarcas(BASE_PATH + "data/marcas_preliminares.json").then(J => { if (J) { buildAlertSummary(); updateHotspotLayer(); } });   // S230 (fase 2): marcas de los preliminares; si no cargan, nada se marca
   buildAlertSummary();
   revisarNuevos();   // S222: la carga fija la línea base contra lo ya visto y enciende los recuadros pendientes
   buildCards();
