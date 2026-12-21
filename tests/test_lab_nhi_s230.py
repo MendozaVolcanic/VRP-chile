@@ -920,3 +920,24 @@ def test_v10_si_falla_la_renovacion_de_sesion_siguen_los_reintentos(monkeypatch)
     with pytest.raises(RuntimeError, match="AUTH_INVALID"):
         lab.procesar_toma_con_reintentos({"entity_id": "E"}, [], None, {}, Cli(), intentos=3)
     assert n["k"] == 3
+
+
+def test_el_checkout_parcial_del_workflow_trae_todo_lo_que_leen_las_pruebas():
+    """S231: el flujo corre estas pruebas antes de procesar, sobre su checkout parcial (modo cone: carpetas listadas
+    más los archivos de la raíz). Dos pruebas leían .github/workflows/laboratorio-nhi.yml y la carpeta no estaba: la
+    primera corrida falló sin procesar nada (run 50840790068). Cada ruta armada desde RAIZ en este archivo y en el
+    guion tiene que caer dentro de lo que el checkout trae."""
+    import yaml
+    wf = yaml.safe_load((RAIZ / ".github" / "workflows" / "laboratorio-nhi.yml").read_text(encoding="utf-8"))
+    co = next(p for p in wf["jobs"]["serie"]["steps"] if "checkout" in str(p.get("uses", "")))
+    traidas = co["with"]["sparse-checkout"].split()
+    textos = [Path(__file__).read_text(encoding="utf-8"), (RAIZ / "swir" / "laboratorio_nhi.py").read_text(encoding="utf-8")]
+    rutas = set()
+    for t in textos:
+        for m in _re.finditer(r'(?:RAIZ|raiz)((?:\s*/\s*"[^"]+")+)', t):
+            rutas.add("/".join(_re.findall(r'"([^"]+)"', m.group(1))))
+    assert rutas, "no se encontraron rutas"
+    for r in sorted(rutas):
+        en_raiz = "/" not in r and "." in r                       # archivo de la raíz (modo cone los trae)
+        assert en_raiz or any(r == d or r.startswith(d + "/") or d.startswith(r + "/") for d in traidas), \
+            f"{r} no viene en el checkout parcial del flujo ({traidas})"

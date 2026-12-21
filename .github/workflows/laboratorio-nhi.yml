@@ -61,7 +61,10 @@ jobs:
           # Sólo lo que el flujo lee y escribe, más el visor (frontend/experimental), que las pruebas revisan antes de
           # procesar: sin él dos pruebas fallan y la serie no se actualiza (verificador del PR #1394). En modo cone entran también los archivos de la raíz
           # (latest_consolidado.csv, la tabla de MIROVA del scraper).
+          # .github/workflows: dos pruebas leen este mismo yml (sin él la primera corrida falló antes de procesar,
+          # run 50840790068; lo vigila test_el_checkout_parcial_del_workflow_trae_todo_lo_que_leen_las_pruebas).
           sparse-checkout: |
+            .github/workflows
             swir
             config
             frontend/experimental
