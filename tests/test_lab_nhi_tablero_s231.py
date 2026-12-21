@@ -91,3 +91,44 @@ def test_bloque_yaml_se_niega_si_el_calor_cae_fuera_del_radio():
         m.bloque_yaml([med], crat)
     texto = m.bloque_yaml([{**med, "p95_dist_m": 200.0}], crat)
     assert "  - id: copahue_crater" in texto and "    radio_m: 350" in texto and "prueba" in texto
+
+
+# ── Tarea 13a: una banda entera vacía con las otras con datos es una lectura rota, no una toma sin dato ──
+# POR QUÉ: con la red inestable, 8 lecturas JP2 de unos 120 recortes quedaron con una banda entera en 0 sin error
+# (informe de causas S231, §8d). DN 0 pasa a NaN, el área queda incompleta y la toma se anotaba en ids_vistos: se
+# perdía para siempre sin aviso. Ahora se reintenta, y si sigue rota queda como error (se reintenta mañana).
+def test_banda_vacia_se_reintenta_y_queda_como_error(tmp_path, monkeypatch):
+    from swir import laboratorio_nhi as lab
+    area, rad, t, crs = _escena()
+    rota = {**rad, "b1600": np.full_like(rad["b1600"], np.nan)}
+    llamadas = []
+
+    def leer(item, lugar, cache):
+        llamadas.append(item.id)
+        return rota, t, crs, dict(META)
+    monkeypatch.setattr(lab, "buscar", lambda a, d, h: [_Item("S2A_19HBS_20240202_0_L1C", "2024-02-02T14:43:55Z", "sentinel-2a")])
+    monkeypatch.setattr(lab, "leer_toma", leer)
+    monkeypatch.setattr(lab.time, "sleep", lambda s: None)
+    serie, err, n = lab.correr_area(area, "2024-01-01", "2024-03-01", raiz=tmp_path, hilos=1)
+    assert len(llamadas) == 3, "la banda vacía no se reintentó"
+    assert serie["tomas"] == [] and "S2A_19HBS_20240202_0_L1C" not in serie.get("ids_vistos", [])
+    assert err and "b1600" in err[0][1]
+
+
+def test_todas_las_bandas_vacias_no_es_lectura_rota(tmp_path, monkeypatch):
+    """Fuera de la huella de la tesela todas las bandas vienen vacías a la vez: eso es «sin dato», no corrupción."""
+    from swir import laboratorio_nhi as lab
+    area, rad, t, crs = _escena()
+    vacia = {b: np.full_like(v, np.nan) for b, v in rad.items()}
+    monkeypatch.setattr(lab, "buscar", lambda a, d, h: [_Item("S2A_19HBS_20240202_0_L1C", "2024-02-02T14:43:55Z", "sentinel-2a")])
+    monkeypatch.setattr(lab, "leer_toma", lambda i, l, c: (vacia, t, crs, dict(META)))
+    serie, err, n = lab.correr_area(area, "2024-01-01", "2024-03-01", raiz=tmp_path, hilos=1)
+    assert not err and serie["tomas"] == [] and serie["ids_vistos"] == ["S2A_19HBS_20240202_0_L1C"]
+
+
+def test_bandas_vacias_funcion_pura():
+    from swir import laboratorio_nhi as lab
+    llena = np.ones((3, 3)); vacia = np.full((3, 3), np.nan)
+    assert lab.bandas_vacias({"b703": llena, "b800": vacia, "b1600": llena, "b2200": llena}) == ["b800"]
+    assert lab.bandas_vacias({"b703": vacia, "b800": vacia}) == []
+    assert lab.bandas_vacias({"b703": llena, "qa": np.zeros((3, 3))}) == []      # la máscara QA de Landsat no cuenta

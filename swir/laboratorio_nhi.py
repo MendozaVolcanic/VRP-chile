@@ -284,6 +284,13 @@ def leer_toma_landsat(item, lugar, cliente):
     return rad, tuple(v["transform"]), crs, meta, props
 
 
+def bandas_vacias(rad):
+    """Bandas de radiancia sin ningún valor finito cuando alguna otra banda de la misma ventana sí tiene datos (la
+    máscara QA de Landsat no cuenta). Lista vacía si todas tienen datos o si todas vienen vacías."""
+    llenas = {b: bool(np.isfinite(v).any()) for b, v in rad.items() if b != "qa"}
+    return sorted(b for b, ok in llenas.items() if not ok) if any(llenas.values()) else []
+
+
 def procesar_toma(item, areas, cache_prod, carpetas, cliente=None):
     """Una lectura por toma para todas las áreas del grupo (mismo volcán y tesela) y un recorte por área. Devuelve
     {id de área: fila, o None si el recorte del área cae fuera de la ventana leída}."""
@@ -294,6 +301,14 @@ def procesar_toma(item, areas, cache_prod, carpetas, cliente=None):
     else:
         rad, transform, crs, meta = leer_toma(item, lugar, cache_prod)
         item_id, props = item.id, item.properties
+    # POR QUÉ: con la red inestable, un JP2 cortado se leyó como una banda entera en 0 sin error (8 de unos 120
+    # recortes, informe de causas S231, §8d). DN 0 es «sin dato», el área quedaba incompleta y la toma pasaba a
+    # ids_vistos: se perdía sin aviso. Las bandas de una misma tesela cubren la misma huella, así que una banda vacía
+    # con las otras llenas es una lectura rota: se levanta un error para que procesar_toma_con_reintentos la repita y,
+    # si sigue rota, quede como error y se intente en la corrida siguiente. Todas vacías a la vez es fuera de huella.
+    vacias = bandas_vacias(rad)
+    if vacias:
+        raise RuntimeError(f"{item_id}: banda vacía con las otras con datos (lectura rota): {', '.join(vacias)}")
     out = {}
     for a in areas:
         rec = recortar(rad, transform, crs, a["lat"], a["lon"], a["recorte_m"])
