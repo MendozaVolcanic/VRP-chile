@@ -24,8 +24,10 @@
    desde el piso nuevo), con un piso propio de la auditoría (`PISO_DIA_AUDITORIA`) separado de `DIA_DESDE` del barrido.
    Entran a la paridad 93 alertas VIIRS diurnas de MIROVA (88 de 1 MW o más) y publicamos 89 (84). Las 4 de 1 MW o más sin
    publicar son de Chillán y de borde (ya diagnosticadas en S230: margen 76 a 98,5 %).
-4. **Efecto a avisar**: con esas 4 pérdidas protegidas diurnas dentro de la cuenta, la auditoría semanal puede marcar
-   pérdidas que antes no veía. No es un cambio del detector, sino de lo que la auditoría mira.
+4. **Efecto que bloquea el merge hasta decidir** (verificador V1): con los datos de hoy, la auditoría semanal completa pasa
+   de VERDE a FUERA_DE_BANDA con 4 banderas (las 4 pérdidas diurnas de Chillán, que no están en `PERDIDAS_ACEPTADAS`) y
+   el workflow abre un issue solo. No es un cambio del detector, sino de lo que la auditoría mira; hay que decidir antes
+   si se aceptan como borde o se deja que el issue se abra.
 
 ## 1. (a) ¿Los píxeles lejanos de las 8 K2 son destellos?
 
@@ -90,9 +92,32 @@ con las 21 del 26-nov al 2-dic suman 88 (84).
 
 ## 4. Verificador limpio
 
-(se completa al terminar)
+Subagente Sonnet (`effort: high` fijado al lanzarlo), contexto limpio; escribió sus caminos antes de abrir este informe
+(`verificador\CAMINOS.md`) y corrió todo con código propio en árboles privados (1.424 s, 277.972 tokens, 62 llamadas).
+Veredicto: `C:\vrp-trabajo\temporales\s231\fn69_seguimiento\verificador\VEREDICTO.md`.
+
+- **Confirma**: la frontera pasa del 2026-12-02 17:36 al 2026-09-01 17:12; 93 alertas (88 de 1 MW o más), publicamos 89
+  (84). Cobertura: 0 días sin record diurno en 110 días, en los 11 volcanes y en 375 y 750 por separado. Las pruebas matan
+  7 de 7 mutaciones por aserción y el ajuste del fixture es necesario. Los 5 archivos de prueba relacionados pasan (53
+  pruebas). Destellos: sus dT4, dT4min y dT5 coinciden con los míos (diferencia máxima 0,005 K) y la lectura 4 / 2 / 2 se
+  sostiene.
+- **V1 (confianza 5)**: la semanal real de hoy pasa de VERDE a FUERA_DE_BANDA con 4 banderas y abriría un issue. Corregido
+  arriba («puede marcar» decía yo).
+- **V2 (4)**: mis 93 son de la tabla sola; con el universo de la auditoría (tabla más filas OCR) son 98 (93 de 1 MW o
+  más), con 8 sin publicar; las 4 extra son OCR de septiembre con clase lejana, fuera de la ventana semanal de hoy.
+- **V3 (sin medir)**: el piso cambia también la cuenta de otros 6 scripts que usan `es_pasada_diurna_descartada`
+  (banco, clasificación, evaluador común y las vigilancias de la guardia K y de la sombra). En las vigilancias el efecto
+  es SIN DATO: sus datos no estaban en disco.
+- **V4**: el tramo del 1-sep al 25-nov es Standard, no NRT; si las 4 pérdidas se repiten con NRT es SIN DATO.
+- **V5**: nada obliga a correr el piso hacia atrás cuando se reprocese el día anterior al 1-sep; lo dice el comentario,
+  no una prueba.
+- **V6 (2)**: en el recorte de Lastarria 08-09 hay otro píxel aislado con dT4 de 21 K a unos 2,6 km del objetivo; no
+  cambia la lectura del píxel alertado.
 
 ## 5. Decisiones que quedan para el dueño
+
+0. **Antes del merge de #1389**: dejar que la semanal se ponga FUERA_DE_BANDA y abra el issue por las 4 pérdidas diurnas
+   de Chillán, o agregarlas antes a `PERDIDAS_ACEPTADAS` como borde diurno (es la decisión 2 de abajo, adelantada).
 
 1. Si la regla de posición radiante debe impedir que un cúmulo de un píxel con firma de destello gane la clase (en 4 a 6
    de 8 pérdidas fue eso). Pide primero el M13 o una regla sin M13 validada.
