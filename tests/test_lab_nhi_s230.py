@@ -183,6 +183,21 @@ def test_png_rgb_es_png_valido_y_conserva_los_pixeles():
     assert tuple(fila1[6:9]) == (232, 55, 27)
 
 
+def test_png_rgb_filtro_up_sin_perdida_en_imagen_al_azar():
+    """S231: el PNG usa el filtro Up; deshacerlo (como cualquier lector de PNG) devuelve los mismos píxeles."""
+    import struct, zlib
+    from swir import laboratorio_nhi as lab
+    rgb = np.random.default_rng(3).integers(0, 256, (17, 23, 3), dtype=np.uint8)
+    b = lab.png_rgb(rgb)
+    i = b.index(b"IDAT"); n = struct.unpack(">I", b[i - 4:i])[0]
+    crudo = np.frombuffer(zlib.decompress(b[i + 4:i + 4 + n]), np.uint8).reshape(17, 1 + 23 * 3)
+    assert set(crudo[:, 0]) == {2}
+    out = np.zeros((17, 23 * 3), np.uint8)
+    for k in range(17):
+        out[k] = crudo[k, 1:] + (out[k - 1] if k else 0)
+    assert np.array_equal(out.reshape(17, 23, 3), rgb)
+
+
 def test_pintar_clases_respeta_colores_del_nhi_tool():
     from swir import laboratorio_nhi as lab
     fondo = np.zeros((2, 2, 3), np.uint8)

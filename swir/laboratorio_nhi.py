@@ -69,7 +69,11 @@ def cargar_areas(ruta=CONFIG):
 def png_rgb(rgb: np.ndarray) -> bytes:
     rgb = np.ascontiguousarray(rgb, dtype=np.uint8)
     h, w, _ = rgb.shape
-    crudo = b"".join(b"\x00" + rgb[i].tobytes() for i in range(h))
+    # POR QUÉ el filtro Up de PNG (cada fila menos la de arriba, módulo 256): sin pérdida, y en recortes grandes (el
+    # cráter de Cordón Caulle, 240 x 240 px) el archivo queda unos 30 % más chico que sin filtro (S231).
+    arriba = np.vstack([np.zeros((1, w, 3), np.uint8), rgb[:-1]])
+    filas = (rgb - arriba).astype(np.uint8)
+    crudo = b"".join(b"\x02" + filas[i].tobytes() for i in range(h))
 
     def trozo(tipo, datos):
         return struct.pack(">I", len(datos)) + tipo + datos + struct.pack(">I", zlib.crc32(tipo + datos) & 0xFFFFFFFF)
