@@ -443,11 +443,25 @@ _INICIO_DIA_VIIRS = {}
 # semanal; eso lo decide Nicolás. Prueba: tests/test_frontera_dia_viirs_piso_r13faa102_s216.py.
 RELLENO_NRT_DIAS = 7
 
+# S231 (aprobado por Nicolás el 2026-12-21): piso propio de la auditoría para el día de VIIRS, separado de `DIA_DESDE`.
+# POR QUÉ: `DIA_DESDE` decide qué pasadas diurnas baja el barrido (2026-12-09) y no se toca; pero la historia diurna de
+# VIIRS ya está reprocesada y pareja en los 11 volcanes desde el 2026-09-01 (#1378 del 1-sep al 25-nov y el reproceso
+# s217dia del 26-nov en adelante): del 1-sep al 19-dic, 4 a 12 records diurnos por volcán y día y ningún día sin record.
+# Con el piso derivado (2026-12-02) las alertas VIIRS diurnas de MIROVA del 1-sep al 2-dic quedaban fuera de la paridad
+# aunque tenemos sus pasadas. Fecha fija y no derivada de la cobertura: lo que protege R13FAA-102 es justamente que un
+# record suelto no mueva la frontera. Cuando se reprocese el día anterior al 1-sep (sesión diahist-antes-sep), esta fecha
+# se corre hacia atrás en el mismo cambio. Prueba: tests/test_piso_dia_viirs_auditoria_s231.py.
+PISO_DIA_AUDITORIA = {("mirova_equivalent", "VIIRS"): datetime(2026, 9, 1, tzinfo=timezone.utc)}
+
 
 def _piso_dia(sensor):
-    """Instante UTC desde el que un record diurno de `sensor` puede marcar la frontera, o None sin fecha registrada."""
+    """Instante UTC desde el que un record diurno de `sensor` puede marcar la frontera, o None sin fecha registrada.
+    Si el perfil tiene piso propio de la auditoría (`PISO_DIA_AUDITORIA`), manda ese; si no, el de R13FAA-102."""
     import corte_dia_barrido as _corte
     from pipeline import profile as _perfil
+    fijo = PISO_DIA_AUDITORIA.get((_perfil.PROFILE_NAME, sensor))
+    if fijo is not None:
+        return fijo
     desde = _corte.DIA_DESDE.get((_perfil.PROFILE_NAME, sensor))
     return None if desde is None else datetime(desde.year, desde.month, desde.day, tzinfo=timezone.utc) - timedelta(
         days=RELLENO_NRT_DIAS)
