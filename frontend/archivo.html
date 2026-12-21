@@ -64,8 +64,8 @@
   ofrece la misma consulta con las detecciones de <b>VRP Chile</b>, la réplica que corre el código operacional de MIROVA,
   desde el 2025-02-15 en adelante, en las mismas columnas del archivo de MIROVA (más cuatro nuestras al final).
   Los <b>42 volcanes preliminares</b> están <b>sin referencia de MIROVA</b>: nadie ha comparado aún sus detecciones con
-  una fuente independiente. Diferencias con el archivo de MIROVA: las pasadas diurnas con potencia empiezan el 2026-09-01
-  y sólo en los 11 volcanes que MIROVA vigila; el satélite 5 es NOAA-21, que su archivo no tiene; la clase volcánica sale
+  una fuente independiente. Diferencias con el archivo de MIROVA: las pasadas diurnas con potencia empiezan el <span id="primeraDiurna">(leyendo…)</span>
+  (hasta entonces, sólo de noche); el satélite 5 es NOAA-21, que su archivo no tiene; la clase volcánica sale
   del radio interior (cumbre o lejana) y en los preliminares de un radio de 5 km (columna Clase_derivada); MIROVA no publicó
   su regla de clase. Detalle de cada columna en <code>scripts/build_archivo_json.py</code> del repositorio.
 </div>
@@ -326,7 +326,9 @@ $("mGrilla").onclick = () => { modoMapa = "grilla"; $("mGrilla").classList.add("
 
 (async () => {
   $("desde").value = "2026-01-01";
-  try { indice = (await leer(BASE_PATH + "data/archivo/indice.json")).volcanes; }
+  // la fecha de la primera pasada diurna sale de los datos (indice.json, primera_diurna): el día histórico la va adelantando
+  try { const ind = await leer(BASE_PATH + "data/archivo/indice.json"); indice = ind.volcanes;
+        $("primeraDiurna").textContent = ind.primera_diurna ? ind.primera_diurna.slice(0, 10) : "(sin pasadas diurnas)"; }
   catch (e) { $("estado").textContent = "No se pudo leer el índice del archivo (" + e.message + ")."; return; }
   llenarSelectores();
   actualizar();
