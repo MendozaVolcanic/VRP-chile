@@ -101,15 +101,15 @@ contexto o comparación (A9: MIROVA es Torino, Firenze y Sapienza).
   Monitor Volcanic Thermal Anomalies at Global Scale by Means of Mid-High Spatial Resolution Satellite Data*. Remote
   Sensing 12(19):3232. DOI 10.3390/rs12193232. Licencia CC BY. CNR-IMAA (no es MIROVA).
 - **PDF**: `documentacion/rs12193232.pdf` (22 p.).
-- **Rol**: describe la app pública del NHI y sus versiones v1.1 a v1.4 (Tabla 1, p. 5): radiancia mínima en
+- **Rol**: describe la app pública del NHI y sus versiones v1.1 a v1.4 (Tabla 1, p. 4): radiancia mínima en
   2,2 µm, píxeles extremos por saturación a 1,6 µm y un filtro con bandas visibles y el índice normalizado B12/B8A
   contra el desregistro multiespectral de Sentinel-2 en bordes de nube. La v1.5 que replica `NHI-v1` está sólo en el
   código GEE, sin paper propio.
-- **Variantes para pluma o nubes**: el grupo CNR-IMAA no publicó un NHI con máscara de pluma ni de nubes. Lo
-  publicado son reglas de lectura: bajo nube o pluma NHI_SWNIR se vuelve negativo (Marchese et al. 2022, Remote Sens.
-  14:3136, p. 7), y los píxeles marcados sólo por NHI_SWIR bajo nubes resultaron artefactos (Genzano et al. 2023, JAG
-  doi 10.1016/j.jag.2023.103388, p. 6). Los umbrales negativos de NHI_SWIR de SLSTR, Himawari y GOES son para
-  píxeles de 500 m a 2 km y no se trasladan a Sentinel-2 ni a Landsat.
+- **Variantes para pluma o nubes**: en la revisión del 2026-12-21 no se encontró un NHI publicado con máscara de
+  pluma ni de nubes. Lo publicado son reglas de lectura: bajo nube o pluma NHI_SWNIR se vuelve negativo (Marchese et al. 2022, Remote Sens.
+  14:3136, p. 7), y en una escena de Mauna Loa los píxeles marcados sólo por NHI_SWIR bajo nubes resultaron artefactos (Genzano et al. 2023, JAG
+  doi 10.1016/j.jag.2023.103388, p. 6). Los umbrales negativos de NHI_SWIR de SLSTR, Himawari y GOES (Falconieri et al. 2022, Remote Sens. 14:5481,
+  p. 11; Filizzola et al. 2026, Sensors 26:4262, Tabla 2) son para píxeles de 500 m a 2 km y no se trasladan a Sentinel-2 ni a Landsat.
 
 ### Ai et al. 2023: dron térmico del cráter de Láscar
 - **Referencia**: Ai L., Walter T.R., Aguilera F., Layana S. y otros (2023). *Crater morphology, nested ring
