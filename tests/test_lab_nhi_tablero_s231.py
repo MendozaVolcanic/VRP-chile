@@ -250,3 +250,74 @@ def test_el_laboratorio_no_importa_la_deteccion():
         mods = {n.module for n in ast.walk(arbol) if isinstance(n, ast.ImportFrom) and n.module}
         mods |= {a.name for n in ast.walk(arbol) if isinstance(n, ast.Import) for a in n.names}
         assert not any(m == "pipeline" or m.startswith("pipeline.") or m == "store" for m in mods), (nombre, mods)
+
+
+# ── Tarea 6: el flujo no toca lo operacional ──
+def _wf():
+    texto = WF.read_text(encoding="utf-8")
+    return texto, yaml.safe_load(texto)
+
+
+def _runs(job):
+    return [str(p.get("run", "")) for p in job.get("steps", [])]
+
+
+def test_workflow_matriz_por_volcan_indice_al_final_y_aviso():
+    texto, wf = _wf()
+    assert "on" in wf, "Norway Problem: 'on' tiene que ir entre comillas (A43)"
+    j = wf["jobs"]
+    assert set(j) == {"lista", "serie", "indice", "aviso"}
+    assert j["serie"]["needs"] == "lista"
+    est = j["serie"]["strategy"]
+    assert est["fail-fast"] is False and est["max-parallel"] == 2
+    assert "fromJson(needs.lista.outputs.volcanes)" in str(est["matrix"]["volcan"])
+    serie = "\n".join(_runs(j["serie"]))
+    assert "--volcan" in serie and "--sin-indice" in serie and "swir.frescura_nhi" in serie
+    assert "--solo-indice" in "\n".join(_runs(j["indice"]))
+    assert "serie" in (j["indice"]["needs"] if isinstance(j["indice"]["needs"], list) else [j["indice"]["needs"]])
+    assert j["aviso"]["if"].replace("${{", "").replace("}}", "").strip() == "failure()"
+
+
+def test_workflow_solo_agrega_data_laboratorio_nhi_y_vigila_lo_escrito():
+    _, wf = _wf()
+    for nombre in ("serie", "indice"):
+        runs = _runs(wf["jobs"][nombre])
+        adds = [l.strip() for r in runs for l in r.splitlines() if l.strip().startswith("git add")]
+        assert adds == ["git add data/laboratorio_nhi"], (nombre, adds)
+        guardia = next(i for i, r in enumerate(runs) if "fuera de data/laboratorio_nhi" in r)
+        commit = next(i for i, r in enumerate(runs) if "git commit" in r)
+        assert guardia < commit, f"{nombre}: la guardia de escritura va antes del commit"
+    for r in _runs(wf["jobs"]["serie"]) + _runs(wf["jobs"]["indice"]):
+        for prohibido in ("git rm", "git checkout --", "git reset", "data/mirova_equivalent/*", "pipeline/"):
+            assert prohibido not in r, prohibido
+
+
+def test_workflow_sin_token_del_nrt_ni_pipeline():
+    texto, wf = _wf()
+    assert "EARTHDATA" not in texto, "el token del NRT no se usa en el laboratorio"
+    assert set(re.findall(r"secrets\.(\w+)", texto)) <= {"USGS_USERNAME", "USGS_M2M_TOKEN"}
+    grupos = [str((wf.get("concurrency") or {}).get("group", ""))]
+    grupos += [str((j.get("concurrency") or {}).get("group", "")) for j in wf["jobs"].values()]
+    assert "push-main" not in grupos, "contrato G4: reintento propio, no el grupo push-main"
+    assert wf["permissions"] == {"contents": "write", "issues": "write"}
+    for job in wf["jobs"].values():
+        for p in job.get("steps", []):
+            sparse = str((p.get("with") or {}).get("sparse-checkout", ""))
+            assert not re.search(r"(?m)^\s*pipeline\b", sparse), "el flujo no baja pipeline/"
+            if "USGS" in str(p.get("env", "")):
+                assert "swir.laboratorio_nhi" in str(p.get("run", "")), "la credencial va sólo al paso de la serie"
+
+
+def test_workflow_guardia_antes_del_commit_aunque_la_serie_termine_en_rojo():
+    """El commit corre aunque la serie termine en rojo (lo de Sentinel-2 ya calculado se guarda, verificador S231 V4),
+    así que la guardia de escritura tiene que correr en las mismas condiciones y el commit exige que haya pasado: si no,
+    una serie roja saltaría la guardia y el commit subiría lo que haya escrito."""
+    _, wf = _wf()
+    for nombre in ("serie", "indice"):
+        pasos = wf["jobs"][nombre]["steps"]
+        guardia = next(p for p in pasos if "fuera de data/laboratorio_nhi" in str(p.get("run", "")))
+        commit = next(p for p in pasos if "git commit" in str(p.get("run", "")))
+        assert guardia.get("id"), nombre
+        assert f"steps.{guardia['id']}.outcome == 'success'" in str(commit.get("if", "")), (nombre, commit.get("if"))
+        if nombre == "serie":
+            assert "always()" in str(guardia.get("if", "")) and "always()" in str(commit.get("if", ""))

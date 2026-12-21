@@ -18,6 +18,14 @@ name: Laboratorio, píxeles calientes NHI de Sentinel-2 y Landsat (serie diaria)
 # - Respaldo: cron propio a las 15:23 UTC (minuto que no usa ningún otro cron del repo) y despacho a mano.
 # Correr dos veces el mismo día no hace daño: las tomas ya procesadas se saltan por id; sin cambios, no hay commit.
 #
+# FORMA (S231): `lista` saca los volcanes de la configuración; `serie` es una matriz por volcán (las carpetas no se
+# pisan; 2 en paralelo por el límite de descargas simultáneas de USGS M2M; cada job corre antes las pruebas sobre su
+# propio checkout); `indice` reescribe indice.json al final, una sola vez; `aviso` abre o comenta UN issue si algo falla.
+# POR QUE la matriz: con 11 volcanes y Landsat secuencial, un solo job pasaría de 60 minutos.
+# ZOMBIE: cada job de `serie` termina con swir/frescura_nhi.py: si la última toma de un área es más vieja que el máximo
+# de la configuración, el job queda rojo aunque todo lo demás haya andado. A este flujo lo vigila además
+# vigilancia-cadencia.yml (VIGILADOS_CADENCIA en scripts/nrt_monitor_decision.js, 36 h).
+#
 # PUBLICACION: un push con GITHUB_TOKEN no dispara pages-deploy.yml; el sitio lo recoge el siguiente deploy por
 # workflow_run del NRT o su cron.
 #
@@ -47,26 +55,55 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  serie:
+  lista:
     runs-on: ubuntu-24.04
-    # 30: con 15 días son unas 10 tomas Sentinel-2 por grupo de áreas, de 4 bandas leídas por rangos (unos 2 min), y
-    # unas 6 escenas Landsat de 30 días (hasta 1 min cada una con su download-request); el margen cubre un catálogo lento.
-    timeout-minutes: 30
-    env:
-      DIAS: ${{ github.event.inputs.dias || '15' }}
+    timeout-minutes: 10
+    outputs:
+      volcanes: ${{ steps.lista.outputs.volcanes }}
     steps:
       - uses: actions/checkout@v5
         with:
           ref: main
-          # Sólo lo que el flujo lee y escribe, más el visor (frontend/experimental), que las pruebas revisan antes de
-          # procesar: sin él dos pruebas fallan y la serie no se actualiza (verificador del PR #1394). En modo cone entran también los archivos de la raíz
-          # (latest_consolidado.csv, la tabla de MIROVA del scraper).
-          # .github/workflows: dos pruebas leen este mismo yml (sin él la primera corrida falló antes de procesar,
-          # run 50840790068; lo vigila test_el_checkout_parcial_del_workflow_trae_todo_lo_que_leen_las_pruebas).
+          sparse-checkout: |
+            config
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Volcanes de la configuración
+        id: lista
+        run: |
+          pip install pyyaml==6.0.3
+          v=$(python -c "import json,yaml; a=yaml.safe_load(open('config/laboratorio_nhi.yaml',encoding='utf-8'))['areas']; print(json.dumps(sorted({x['volcan'] for x in a})))")
+          echo "volcanes=$v" >> "$GITHUB_OUTPUT"
+          echo "$v"
+
+  serie:
+    needs: lista
+    runs-on: ubuntu-24.04
+    # 30: por volcán, unas 10 tomas Sentinel-2 en 15 días (unos 2 min) y hasta 6 escenas Landsat en 30 días (hasta
+    # 1 min cada una con su download-request); el margen cubre un catálogo lento. A15.
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        volcan: ${{ fromJson(needs.lista.outputs.volcanes) }}
+    env:
+      DIAS: ${{ github.event.inputs.dias || '15' }}
+      VOLCAN: ${{ matrix.volcan }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          # Sólo lo que el flujo lee y escribe, más lo que leen las pruebas previas (frontend/experimental,
+          # .github/workflows, scripts y tests; lo vigila test_el_checkout_parcial_del_workflow_trae_todo_lo_que_leen_las_pruebas,
+          # que falló la primera corrida, run 50840790068). En modo cone entran también los archivos de la raíz
+          # (volcanoes.yaml y latest_consolidado.csv, la tabla de MIROVA del scraper).
           sparse-checkout: |
             .github/workflows
             swir
             config
+            scripts
             frontend/experimental
             data/laboratorio_nhi
             data/mirova_equivalent
@@ -82,25 +119,33 @@ jobs:
 
       - name: Pruebas del laboratorio NHI (antes de procesar)
         id: pruebas
-        run: python -m pytest --noconftest -p no:cacheprovider -q tests/test_lab_nhi_s230.py
+        run: python -m pytest --noconftest -p no:cacheprovider -q tests/test_lab_nhi_s230.py tests/test_lab_nhi_tablero_s231.py
 
-      - name: Serie de los últimos días (Sentinel-2 L1C sin credencial; Landsat 8/9 por USGS M2M)
+      - name: Serie del volcán (Sentinel-2 L1C sin credencial; Landsat 8/9 por USGS M2M)
         env:
           USGS_USERNAME: ${{ secrets.USGS_USERNAME }}
           USGS_M2M_TOKEN: ${{ secrets.USGS_M2M_TOKEN }}
-        run: python -m swir.laboratorio_nhi --dias "$DIAS"
+        run: python -m swir.laboratorio_nhi --dias "$DIAS" --volcan "$VOLCAN" --sin-indice
 
       # POR QUÉ always(): si USGS falla (mantención, credencial) la serie termina en rojo pero lo de Sentinel-2 ya está
-      # calculado y se guarda igual; sólo se salta si fallaron las pruebas previas (verificador S231, V4).
-      - name: Commit de data/laboratorio_nhi
+      # calculado y se guarda igual (verificador S231, V4). La guardia corre en las mismas condiciones que el commit y el
+      # commit exige que haya pasado: una serie roja no puede saltarse la guardia.
+      - name: Guardia, sólo se escribió en data/laboratorio_nhi
+        id: guardia
         if: always() && steps.pruebas.outcome == 'success'
+        run: |
+          fuera=$(git status --porcelain --untracked-files=all | cut -c4- | grep -v '^data/laboratorio_nhi/' || true)
+          if [ -n "$fuera" ]; then echo "::error::el laboratorio escribió fuera de data/laboratorio_nhi:"; echo "$fuera"; exit 1; fi
+
+      - name: Commit de data/laboratorio_nhi
+        if: always() && steps.pruebas.outcome == 'success' && steps.guardia.outcome == 'success'
         run: |
           set +e
           git config user.name  "vrp-bot"
           git config user.email "vrp-bot@github-actions"
           git add data/laboratorio_nhi
           git diff --staged --quiet && { echo "sin tomas nuevas"; exit 0; }
-          git commit -m "Laboratorio NHI: tomas Sentinel-2 y Landsat nuevas $(date -u '+%Y-%m-%d %H:%M UTC')"
+          git commit -m "Laboratorio NHI ($VOLCAN): tomas nuevas $(date -u '+%Y-%m-%d %H:%M UTC')"
           for attempt in 1 2 3 4 5; do
             git pull --rebase -X theirs origin main && git push && exit 0
             echo "push attempt $attempt failed, sleeping $((attempt * 10))s"
@@ -109,15 +154,66 @@ jobs:
           done
           echo "all push attempts failed"; exit 1
 
+      - name: Frescura (una corrida verde exige tomas recientes)
+        run: python -m swir.frescura_nhi --volcan "$VOLCAN"
+
+  indice:
+    needs: serie
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          sparse-checkout: |
+            swir
+            config
+            data/laboratorio_nhi
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencias (versiones fijas)
+        run: pip install -r swir/requirements-swir.txt
+      - name: Índice de áreas
+        run: python -m swir.laboratorio_nhi --solo-indice
+      - name: Guardia, sólo se escribió en data/laboratorio_nhi
+        id: guardia
+        run: |
+          fuera=$(git status --porcelain --untracked-files=all | cut -c4- | grep -v '^data/laboratorio_nhi/' || true)
+          if [ -n "$fuera" ]; then echo "::error::el laboratorio escribió fuera de data/laboratorio_nhi:"; echo "$fuera"; exit 1; fi
+      - name: Commit de data/laboratorio_nhi
+        if: steps.guardia.outcome == 'success'
+        run: |
+          set +e
+          git config user.name  "vrp-bot"
+          git config user.email "vrp-bot@github-actions"
+          git add data/laboratorio_nhi
+          git diff --staged --quiet && { echo "índice sin cambios"; exit 0; }
+          git commit -m "Laboratorio NHI: índice $(date -u '+%Y-%m-%d %H:%M UTC')"
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase -X theirs origin main && git push && exit 0
+            echo "push attempt $attempt failed, sleeping $((attempt * 10))s"
+            git rebase --abort 2>/dev/null
+            sleep $((attempt * 10))
+          done
+          echo "all push attempts failed"; exit 1
+
+  aviso:
+    needs: [lista, serie, indice]
+    if: ${{ failure() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
       - name: Falla en voz alta
-        if: failure()
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        # Un issue abierto por falla, no uno por corrida: una mantención de USGS de varios días suma comentarios.
+        # Un issue abierto por falla, no uno por corrida ni por volcán: una mantención de USGS de varios días suma
+        # comentarios.
         run: |
           abierto=$(gh issue list --state open --search "Laboratorio NHI: la serie diaria falló in:title" --json number --jq '.[0].number')
-          cuerpo="La corrida ${{ github.run_id }} de laboratorio-nhi.yml falló. Es laboratorio: el tablero operacional no se afecta. Revisar el log."
+          cuerpo="La corrida ${{ github.run_id }} de laboratorio-nhi.yml falló: pruebas, lectura, escritura fuera de data/laboratorio_nhi o un área sin tomas recientes (frescura). Es laboratorio: el tablero operacional no se afecta. Revisar el log."
           if [ -n "$abierto" ]; then
             gh issue comment "$abierto" --body "$cuerpo" || echo "::error::no se pudo comentar el issue"
           else

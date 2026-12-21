@@ -830,7 +830,8 @@ def test_v4_workflow_guarda_lo_calculado_aunque_la_serie_termine_en_rojo():
     commit = next(p for n, p in pasos.items() if n.startswith("Commit"))
     pruebas = next(p for n, p in pasos.items() if n.startswith("Pruebas"))
     assert "always()" in str(commit.get("if", "")) and pruebas.get("id") and pruebas["id"] in str(commit["if"])
-    falla = next(p for n, p in pasos.items() if n.startswith("Falla"))
+    # S231: con la matriz por volcán, el aviso es un job aparte (un issue por corrida, no por volcán).
+    falla = next(p for j in wf["jobs"].values() for p in j["steps"] if p.get("name", "").startswith("Falla"))
     assert "gh issue list" in falla["run"], "una mantención de USGS no debe abrir un issue por corrida"
 
 
@@ -931,7 +932,10 @@ def test_el_checkout_parcial_del_workflow_trae_todo_lo_que_leen_las_pruebas():
     wf = yaml.safe_load((RAIZ / ".github" / "workflows" / "laboratorio-nhi.yml").read_text(encoding="utf-8"))
     co = next(p for p in wf["jobs"]["serie"]["steps"] if "checkout" in str(p.get("uses", "")))
     traidas = co["with"]["sparse-checkout"].split()
-    textos = [Path(__file__).read_text(encoding="utf-8"), (RAIZ / "swir" / "laboratorio_nhi.py").read_text(encoding="utf-8")]
+    # S231: el flujo corre también las pruebas del plan del tablero y la compuerta de frescura.
+    textos = [Path(__file__).read_text(encoding="utf-8"), (RAIZ / "swir" / "laboratorio_nhi.py").read_text(encoding="utf-8"),
+              (RAIZ / "tests" / "test_lab_nhi_tablero_s231.py").read_text(encoding="utf-8"),
+              (RAIZ / "swir" / "frescura_nhi.py").read_text(encoding="utf-8")]
     rutas = set()
     for t in textos:
         for m in _re.finditer(r'(?:RAIZ|raiz)((?:\s*/\s*"[^"]+")+)', t):
