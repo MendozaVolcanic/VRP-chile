@@ -1,0 +1,15 @@
+[VRP profile=mirova_equivalent] anomaly_K=5.0 nsigma_mir=3.0 vent_K=1.0 nti_k1=-0.8 nti_rel=off vent_path=off sensors=MODIS:True V375:True V750:True data_subdir=mirova_equivalent
+total 119
+('1-sep a 25-nov (PR #1378)', 'MODIS', '>=1MW') 6
+('1-sep a 25-nov (PR #1378)', 'VIIRS375', '<1MW') 5
+('1-sep a 25-nov (PR #1378)', 'VIIRS375', '>=1MW') 37
+('1-sep a 25-nov (PR #1378)', 'VIIRS750', '>=1MW') 30
+('antes del 1-sep', 'MODIS', '<1MW') 3
+('antes del 1-sep', 'MODIS', '>=1MW') 2
+('antes del 1-sep', 'VIIRS375', '<1MW') 8
+('antes del 1-sep', 'VIIRS375', '>=1MW') 6
+('antes del 1-sep', 'VIIRS750', '<1MW') 1
+('despues del 25-nov', 'VIIRS375', '>=1MW') 12
+('despues del 25-nov', 'VIIRS750', '>=1MW') 9
+maximo por tramo {'antes del 1-sep': 1.96, '1-sep a 25-nov (PR #1378)': 93.62, 'despues del 25-nov': 56.07}
+>=1 MW por volcan {('1-sep a 25-nov (PR #1378)', 'Lascar'): 1, ('1-sep a 25-nov (PR #1378)', 'NevadosDeChillan'): 72, ('antes del 1-sep', 'Lascar'): 5, ('antes del 1-sep', 'NevadosDeChillan'): 1, ('antes del 1-sep', 'Villarrica'): 2, ('despues del 25-nov', 'NevadosDeChillan'): 21}

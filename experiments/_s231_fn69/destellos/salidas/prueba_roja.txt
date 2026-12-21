@@ -1,0 +1,15 @@
+        lat, lon = aa._coords_por_volcan()["NevadosDeChillan"]
+        with patch.object(prof, "ENABLE_DAYTIME_VIIRS", True):
+>           assert aa.es_pasada_diurna_descartada("VIIRS750", lat, lon, _utc("2026-10-24T18:12:00")) is False
+E           AssertionError: assert True is False
+E            +  where True = <function es_pasada_diurna_descartada at 0x000002497A522980>('VIIRS750', -36.863, -71.377, datetime.datetime(2026, 10, 24, 18, 12, tzinfo=datetime.timezone.utc))
+E            +    where <function es_pasada_diurna_descartada at 0x000002497A522980> = <module 'scripts.auto_audit_weekly' from 'C:\\vrp-trabajo\\worktrees\\s231-fn69-dia-viirs\\scripts\\auto_audit_weekly.py'>.es_pasada_diurna_descartada
+E            +    and   datetime.datetime(2026, 10, 24, 18, 12, tzinfo=datetime.timezone.utc) = _utc('2026-10-24T18:12:00')
+
+tests\test_piso_dia_viirs_auditoria_s231.py:77: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_piso_dia_viirs_auditoria_s231.py::test_piso_de_la_auditoria_es_el_1_sep_y_no_depende_del_barrido
+FAILED tests/test_piso_dia_viirs_auditoria_s231.py::test_la_frontera_es_el_primer_record_diurno_desde_el_1_sep
+FAILED tests/test_piso_dia_viirs_auditoria_s231.py::test_un_record_anterior_al_piso_sigue_sin_mover_la_frontera
+FAILED tests/test_piso_dia_viirs_auditoria_s231.py::test_la_alerta_diurna_de_chillan_750_del_24_oct_entra_a_la_paridad
+4 failed, 1 passed in 7.81s

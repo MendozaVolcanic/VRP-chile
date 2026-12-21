@@ -19,7 +19,7 @@ def _enlace(pagina):
 
 
 def test_las_dos_vistas_enlazan_el_archivo_con_el_mismo_texto():
-    assert _enlace("index.html") == _enlace("mosaico.html") == "🗄 Archivo"
+    assert _enlace("index.html") == _enlace("mosaico.html") == "📁 Archivo"
 
 
 def test_el_enlace_apunta_a_una_pagina_que_existe():
