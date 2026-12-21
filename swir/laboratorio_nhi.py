@@ -98,12 +98,21 @@ def _http(url, reintentos=4):
             time.sleep(2 * (k + 1))
 
 
-def buscar(area, desde, hasta):
+def buscar(area, desde, hasta, intentos=4, espera_s=10):
+    """Tomas de la tesela del área. POR QUÉ los reintentos: una falla pasajera de DNS o del catálogo no es «sin
+    tomas»; sin ellos la corrida entera cae (pasó en S230 con el DNS local)."""
     import pystac_client
-    cat = pystac_client.Client.open(STAC)
-    items = cat.search(collections=["sentinel-2-l1c"], intersects={"type": "Point", "coordinates": [area["lon"], area["lat"]]},
-                       datetime=f"{desde}/{hasta}").items()
-    return [i for i in items if i.id.split("_")[1] == area["tesela"]]
+    for k in range(intentos):
+        try:
+            cat = pystac_client.Client.open(STAC)
+            items = list(cat.search(collections=["sentinel-2-l1c"],
+                                    intersects={"type": "Point", "coordinates": [area["lon"], area["lat"]]},
+                                    datetime=f"{desde}/{hasta}").items())
+            return [i for i in items if i.id.split("_")[1] == area["tesela"]]
+        except Exception:
+            if k == intentos - 1:
+                raise
+            time.sleep(espera_s * (k + 1))
 
 
 def leer_toma(item, area, cache_prod):
