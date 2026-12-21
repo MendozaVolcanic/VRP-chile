@@ -1,0 +1,32 @@
+# Áreas del laboratorio NHI (S230): dónde se cuentan los píxeles calientes de Sentinel-2 por intensidad.
+#
+# POR QUÉ un área chica y fija: el NHI de 20 m resuelve la superficie caliente que el VRP de 375 a 1000 m promedia en
+# un píxel. Contar dentro de un círculo fijo sobre el cráter da una serie comparable de toma en toma (como la lámina
+# «Sentinel-2 resuelve la superficie caliente que MIROVA promedia»: Villarrica, círculo de 100 m, 2022-2024).
+#
+# Campos por área:
+#   id           carpeta de salida en data/laboratorio_nhi/<id>/ (minúsculas, sin espacios).
+#   volcan       nombre de volcanoes.yaml (para el VRP de VRP Chile y de MIROVA de la misma serie).
+#   nombre       rótulo en el visor.
+#   lat, lon     centro del área (WGS84). Se MIDE en los datos o sale de una fuente citada; nunca se adivina.
+#   forma        circulo (radio_m) o caja (semilado_m).
+#   recorte_m    semilado del recorte que se baja y se dibuja (mayor que el área, para ver el contexto).
+#   tesela       tesela MGRS preferida cuando una toma sale en dos (cambia el conteo en 1 a 3 píxeles entre grillas).
+#   desde        primera fecha de la serie (la historia se llena una vez en local con --desde).
+#   fuente_centro de dónde sale el centro.
+version: 1
+areas:
+  - id: villarrica_crater
+    volcan: Villarrica
+    nombre: "Villarrica, cráter (círculo de 100 m)"
+    lat: -39.42015
+    lon: -71.93989
+    forma: circulo
+    radio_m: 100
+    recorte_m: 300
+    tesela: 19HBS
+    desde: "2022-09-01"
+    fuente_centro: >-
+      Medido en S230 sobre 156 escenas Sentinel-2 L1C de 2022-2024: mediana del centroide pesado por la radiancia de
+      2,2 um de los píxeles NHI, dispersión mediana 11 m; queda a 850 m del punto de volcanoes.yaml (-39,42, -71,93).
+      Lo recalculó un verificador independiente con código propio (S230).
