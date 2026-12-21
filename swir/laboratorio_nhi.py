@@ -136,11 +136,26 @@ def leer_toma(item, area, cache_prod):
                 t = src.window_transform(win)
                 transform = (t.c, t.a, t.b, t.f, t.d, t.e)       # orden GDAL
                 crs = src.crs.to_string()
-    # centro del área en coordenadas de píxel del recorte (fraccionario): el visor dibuja ahí el círculo
-    x0, dx, _, y0, _, dy = transform
-    centro_px = [round((xs[0] - x0) / dx, 3), round((ys[0] - y0) / dy, 3)]
     return rad, transform, crs, {"producto": info["name"], "cenit_solar_deg": zen, "href_l2a_corregido": corregido,
-                                 "centro_px": centro_px, "pixel_m": abs(dx)}
+                                 "centro_px": centro_en_pixeles(transform, xs[0], ys[0]), "pixel_m": abs(transform[1])}
+
+
+def centro_en_pixeles(transform, x, y):
+    """Centro del área en coordenadas de píxel del recorte (columna, fila; fraccionario, origen en la esquina
+    noroeste). El visor dibuja ahí el círculo. transform en orden GDAL (x0, dx, 0, y0, 0, dy), dy negativo."""
+    x0, dx, _, y0, _, dy = transform
+    return [round((x - x0) / dx, 3), round((y - y0) / dy, 3)]
+
+
+def armar_fila(item_id, props, meta, r, forma):
+    """Fila de una toma en serie.json: lo que el visor lee (prueba test_campos_que_lee_el_visor...)."""
+    return {
+        "id": item_id, "fecha_utc": props["datetime"][:19] + "Z", "plataforma": props.get("platform"),
+        "tesela": item_id.split("_")[1], "nubes_escena_pct": props.get("eo:cloud_cover"),
+        **meta, **r,
+        "suma_b1600": round(r["suma_b1600"], 3), "suma_b2200": round(r["suma_b2200"], 3),
+        "recorte_px": list(forma),
+    }
 
 
 def procesar_toma_con_reintentos(item, area, cache_prod, carpeta, intentos=3, espera_s=5):
@@ -156,6 +171,11 @@ def procesar_toma_con_reintentos(item, area, cache_prod, carpeta, intentos=3, es
 
 def procesar_toma(item, area, cache_prod, carpeta):
     rad, transform, crs, meta = leer_toma(item, area, cache_prod)
+    return procesar_radiancias(item.id, item.properties, rad, transform, crs, meta, area, carpeta)
+
+
+def procesar_radiancias(item_id, props, rad, transform, crs, meta, area, carpeta):
+    """Clases, resumen del área y PNG de una toma ya leída (radiancia TOA de b703, b800, b1600 y b2200)."""
     valido = np.all([np.isfinite(rad[n]) for n in BANDAS], axis=0)
     media, alta, extrema = nhi.clases_nhi_s2(rad["b703"], rad["b800"], rad["b1600"], rad["b2200"])
     forma = rad["b2200"].shape
@@ -166,21 +186,13 @@ def procesar_toma(item, area, cache_prod, carpeta):
     r = nhi.resumen_area(media, alta, extrema, rad["b1600"], rad["b2200"], valido, mascara)
     # POR QUÉ: un cero con el área tapada no es un cero térmico. El NHI Tool descarta como nube o nieve iluminada los
     # píxeles con b703 >= 70 (705 nm brillante); la fracción del área en esa condición dice si la toma vio el cráter.
-    with np.errstate(invalid="ignore"):
-        brillante = (rad["b703"] >= 70) & mascara & valido
-    r["frac_area_705_brillante"] = round(float(brillante.sum()) / max(int((mascara & valido).sum()), 1), 3)
+    r["frac_area_705_brillante"] = nhi.fraccion_705_brillante(rad["b703"], mascara, valido)
     fondo = imagen_falso_color(rad["b800"], rad["b1600"], rad["b2200"])
     dentro = lambda m: m & mascara & valido
     (carpeta / "recortes").mkdir(parents=True, exist_ok=True)
-    (carpeta / "recortes" / f"{item.id}.png").write_bytes(png_rgb(pintar_clases(fondo, dentro(media), dentro(alta), dentro(extrema))))
-    (carpeta / "recortes" / f"{item.id}_img.png").write_bytes(png_rgb(fondo))
-    return {
-        "id": item.id, "fecha_utc": item.properties["datetime"][:19] + "Z", "plataforma": item.properties.get("platform"),
-        "tesela": item.id.split("_")[1], "nubes_escena_pct": item.properties.get("eo:cloud_cover"),
-        **meta, **r,
-        "suma_b1600": round(r["suma_b1600"], 3), "suma_b2200": round(r["suma_b2200"], 3),
-        "recorte_px": list(forma),
-    }
+    (carpeta / "recortes" / f"{item_id}.png").write_bytes(png_rgb(pintar_clases(fondo, dentro(media), dentro(alta), dentro(extrema))))
+    (carpeta / "recortes" / f"{item_id}_img.png").write_bytes(png_rgb(fondo))
+    return armar_fila(item_id, props, meta, r, forma)
 
 
 # ── VRP del mismo volcán (noche, VRP > 0) ──
@@ -258,6 +270,18 @@ def unir_tomas(previas, nuevas, tesela):
     return sorted(elegidas.values(), key=lambda t: t["fecha_utc"])
 
 
+def borrar_recortes_huerfanos(carpeta, ids):
+    """Quita los PNG de tomas que no quedaron en la serie (descartadas por duplicado o área incompleta)."""
+    d = carpeta / "recortes"
+    if not d.exists():
+        return 0
+    n = 0
+    for f in d.glob("*.png"):
+        if f.stem.removesuffix("_img") not in ids:
+            f.unlink(); n += 1
+    return n
+
+
 def leer_serie(carpeta):
     ruta = carpeta / "serie.json"
     if ruta.exists():
@@ -275,7 +299,9 @@ def correr_area(area, desde, hasta, raiz=RAIZ, osf=None, solo_vrp=False, hilos=8
     serie = leer_serie(carpeta)
     errores, intentadas = [], 0
     if not solo_vrp:
-        ya = {t["id"] for t in serie["tomas"]}
+        # POR QUÉ ids_vistos: una toma descartada (duplicado _1 de la misma tesela y día, o área incompleta) no está en
+        # tomas; sin esta lista se volvería a bajar cada día de la ventana. Las tomas con error NO entran: se reintentan.
+        ya = {t["id"] for t in serie["tomas"]} | set(serie.get("ids_vistos", []))
         items = [i for i in buscar(area, desde, hasta) if i.id not in ya]
         intentadas = len(items)
         print(f"{area['id']}: {len(items)} tomas nuevas entre {desde} y {hasta}", flush=True)
@@ -289,7 +315,10 @@ def correr_area(area, desde, hasta, raiz=RAIZ, osf=None, solo_vrp=False, hilos=8
                         nuevas.append(t)
                 except Exception as e:                                    # una toma rota no frena la serie
                     errores.append([fut[f], repr(e)[:200]])
+        vistos = set(serie.get("ids_vistos", [])) | {i.id for i in items if i.id not in {e[0] for e in errores}}
         serie["tomas"] = unir_tomas(serie["tomas"], nuevas, area["tesela"])
+        serie["ids_vistos"] = sorted(vistos)
+        borrar_recortes_huerfanos(carpeta, {t["id"] for t in serie["tomas"]})
     vrp = serie.get("vrp", {})
     vc = vrp_vrp_chile(area["volcan"], raiz)
     if vc is not None:
@@ -299,6 +328,7 @@ def correr_area(area, desde, hasta, raiz=RAIZ, osf=None, solo_vrp=False, hilos=8
         vrp["mirova_tabla"] = mt
     if osf:
         vrp["mirova_osf"] = vrp_mirova_osf(osf, area["volcan"], area["lat"], area["lon"], str(area["desde"]))
+    previo = json.dumps({k: v for k, v in leer_serie(carpeta).items() if k != "generado_utc"}, sort_keys=True, ensure_ascii=False)
     serie.update({
         "esquema": ESQUEMA, "area": {k: area[k] for k in area if k != "fuente_centro"},
         "generado_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -311,6 +341,10 @@ def correr_area(area, desde, hasta, raiz=RAIZ, osf=None, solo_vrp=False, hilos=8
         },
         "vrp": vrp, "errores_ultima_corrida": errores,
     })
+    # POR QUÉ: sin tomas ni VRP nuevos, la serie no cambia y no hay commit (la hora sola no es un cambio).
+    nuevo = json.dumps({k: v for k, v in serie.items() if k != "generado_utc"}, sort_keys=True, ensure_ascii=False)
+    if nuevo == previo:
+        serie["generado_utc"] = leer_serie(carpeta).get("generado_utc", serie["generado_utc"])
     escribir_serie(carpeta, serie)
     print(f"{area['id']}: {len(serie['tomas'])} tomas en la serie, {len(errores)} con error", flush=True)
     return serie, errores, intentadas

@@ -137,6 +137,16 @@ def resumen_area(media, alta, extrema, b1600, b2200, valido, area):
     }
 
 
+# POR QUÉ: un cero con el área tapada no es un cero térmico. El NHI Tool descarta como nube o nieve iluminada los
+# píxeles con b703 >= 70 (705 nm brillante, umbral de la regla alta y de la extrema); la fracción del área válida en
+# esa condición dice si la toma vio el cráter.
+def fraccion_705_brillante(b703, area, valido):
+    sel = area & valido
+    with np.errstate(invalid="ignore"):
+        brillante = (np.asarray(b703) >= 70) & sel
+    return round(float(brillante.sum()) / max(int(sel.sum()), 1), 3)
+
+
 # POR QUÉ esta corrección: en Earth Search, los ítems de la colección sentinel-2-l1c de septiembre de 2022 a julio
 # de 2023 apuntan al bucket de L2A (222 de 636 en Villarrica, medido en S230). Leerlos como L1C mezclaría
 # reflectancia de superficie con radiancia TOA. El L1C existe en la misma ruta de tesela del bucket sentinel-s2-l1c.

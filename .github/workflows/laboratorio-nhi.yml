@@ -54,11 +54,13 @@ jobs:
       - uses: actions/checkout@v5
         with:
           ref: main
-          # Sólo lo que el flujo lee y escribe. En modo cone entran también los archivos de la raíz
+          # Sólo lo que el flujo lee y escribe, más el visor (frontend/experimental), que las pruebas revisan antes de
+          # procesar: sin él dos pruebas fallan y la serie no se actualiza (verificador del PR #1394). En modo cone entran también los archivos de la raíz
           # (latest_consolidado.csv, la tabla de MIROVA del scraper).
           sparse-checkout: |
             swir
             config
+            frontend/experimental
             data/laboratorio_nhi
             data/mirova_equivalent
             tests

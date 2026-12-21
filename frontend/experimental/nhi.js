@@ -12,7 +12,7 @@ const $ = (id) => document.getElementById(id);
 
 function esNube(t) {
   if (t.n_total !== 0) return false;
-  if (t.frac_area_705_brillante !== undefined) return t.frac_area_705_brillante >= FRAC_705;
+  if (t.frac_area_705_brillante != null) return t.frac_area_705_brillante >= FRAC_705;
   return (t.nubes_escena_pct ?? 0) > NUBE_PCT;
 }
 function fecha(t) { return t.fecha_utc.slice(0, 10); }
@@ -90,7 +90,7 @@ async function abrir(i) {
   } catch (e) { $("m-det").textContent = "No se pudo cargar el recorte."; }
   $("m-det").innerHTML = `<b>${t.fecha_utc.replace("T", " ")}</b> · ${t.plataforma} · tesela ${t.tesela} · nubes de la escena ${(t.nubes_escena_pct ?? 0).toFixed(0)} %<br>
     Píxeles NHI en el área: <b>${t.n_total}</b> de ${t.n_pix_area} (alta ${t.n_alta}, media-baja ${t.n_media_baja}, extrema ${t.n_extrema})<br>
-    Área tapada por nube o nieve (705 nm brillante): ${t.frac_area_705_brillante !== undefined ? Math.round(100 * t.frac_area_705_brillante) + " %" : "sin dato"}<br>
+    Área tapada por nube o nieve (705 nm brillante): ${t.frac_area_705_brillante != null ? Math.round(100 * t.frac_area_705_brillante) + " %" : "sin dato"}<br>
     Radiancia sumada: B11 ${t.suma_b1600.toFixed(0)} · B12 ${t.suma_b2200.toFixed(0)} W m⁻² sr⁻¹ µm⁻¹${t.href_l2a_corregido ? "<br>Ruta del catálogo corregida al bucket L1C." : ""}`;
   $("modal").style.display = "flex";
   marcarFecha(t);
