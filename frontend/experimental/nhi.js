@@ -172,13 +172,17 @@ function pintarGraficos() {
   const nubes = estado.visibles.filter(esNube).map((t) => ({ x: Date.parse(t.fecha_utc), y: 0 }));
   const area = estado.serie.area;
   const t0 = estado.visibles[0];
+  // Techo del eje: el área entera si es chica (Villarrica, 80 píxeles); en áreas grandes (el cráter de Cordón Caulle,
+  // unos 38 mil) el área entera aplastaría la serie, así que se usa el máximo observado con margen.
+  const maxObs = Math.max(0, ...estado.visibles.map((t) => porArea(t, t.n_total)));
+  const techo = t0 ? Math.min(porArea(t0, t0.n_pix_area), Math.max(porArea(t0, 20), 1.3 * maxObs)) : 80;
   grafico("g-pix", [
     ...porSensor("media-baja", "n_media_baja", COL.media),
     ...porSensor("alta", "n_alta", COL.alta),
     ...porSensor("extrema", "n_extrema", COL.extrema),
     ...porSensor("total", "n_total", COL.total),
     linea("no observable (cero con el área tapada por nube o nieve)", nubes, "#777", { showLine: false, pointStyle: "crossRot", pointRadius: 3 }),
-  ], { min: 0, suggestedMax: t0 ? porArea(t0, t0.n_pix_area) : 80 });
+  ], { min: 0, suggestedMax: techo });
   grafico("g-rad", [...porSensor("1,6 µm", "suma_b1600", COL.b11, radPorArea), ...porSensor("2,2 µm", "suma_b2200", COL.b12, radPorArea)], { min: 0 });
   $("tit-pix").textContent = `(a) ${estado.unidad === "ha" ? "Hectáreas" : "Píxeles"} NHI en el área, por intensidad`;
   $("tit-rad").textContent = estado.unidad === "ha"
