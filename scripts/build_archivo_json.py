@@ -37,6 +37,8 @@ Fuentes, como scripts/build_serie_json.py: los 11 de data/mirova_equivalent/; lo
 data/sombra_34/, unidos por (datetime_utc, sensor) con la sombra encima. Sólo pasadas con vrp_mw > 0, como el OSF.
 
 Corre en pages-deploy.yml. Uso: python scripts/build_archivo_json.py --data data --volcanes volcanoes.yaml --salida _site/data/archivo
+indice.json trae además primera_diurna: la primera pasada diurna con potencia, que el aviso de la página muestra
+(escrita a mano quedó vieja cuando entró el día histórico, #1378).
 Salida: 0 bien; 2 si no escribió ningún volcán o faltó alguno de los 11.
 Prueba: tests/test_archivo_s230.py
 """
@@ -124,7 +126,7 @@ def main(argv=None) -> int:
     for p in sorted((a.data / "sombra_34").glob("*.json")):
         if p.stem not in fuentes:
             fuentes[p.stem] = (a.data / "historia_34" / p.name, p)
-    indice, faltan, total = [], [], 0
+    indice, faltan, total, diurnas = [], [], 0, []
     for v, rutas in fuentes.items():
         try:
             partes = [leer(p) for p in rutas]
@@ -142,13 +144,14 @@ def main(argv=None) -> int:
         volc = catalogo.get(v, {"name": v})
         pre = v not in ONCE
         filas = [fila(r, volc, pre, i + 1) for i, r in enumerate(recs)]
+        diurnas += [f[1] for f in filas if f[3] == 1][:1]   # la primera diurna con potencia de este volcán (filas en orden)
         doc = {"volcano": v, "display": volc.get("display_name") or v, "preliminar": pre, "columnas": COLUMNAS, "filas": filas}
         txt = json.dumps(doc, ensure_ascii=False, separators=(",", ":"))
         (a.salida / f"{v}.json").write_text(txt, encoding="utf-8")
         total += len(txt.encode("utf-8"))
         indice.append({"name": v, "display": doc["display"], "preliminar": pre, "n": len(filas),
                        "desde": filas[0][1] if filas else None, "hasta": filas[-1][1] if filas else None})
-    (a.salida / "indice.json").write_text(json.dumps({"columnas": COLUMNAS, "volcanes": indice}, ensure_ascii=False),
+    (a.salida / "indice.json").write_text(json.dumps({"columnas": COLUMNAS, "primera_diurna": min(diurnas) if diurnas else None, "volcanes": indice}, ensure_ascii=False),
                                           encoding="utf-8")
     print(f"archivo: {len(indice)} de {len(fuentes)} volcanes, {sum(x['n'] for x in indice)} filas, {total / 1048576:.1f} MB")
     return 2 if not indice or any(v in ONCE for v in faltan) else 0
