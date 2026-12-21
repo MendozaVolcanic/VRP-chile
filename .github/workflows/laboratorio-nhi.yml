@@ -1,9 +1,13 @@
-name: Laboratorio, píxeles calientes NHI de Sentinel-2 (serie diaria)
+name: Laboratorio, píxeles calientes NHI de Sentinel-2 y Landsat (serie diaria)
 
 # S230. Rehace cada día data/laboratorio_nhi/<id>/serie.json y los recortes PNG de cada área de
 # config/laboratorio_nhi.yaml, con swir/laboratorio_nhi.py: píxeles de 20 m por intensidad NHI (NHI Tool v1.5,
 # Genzano et al. 2020) dentro de un área chica sobre el cráter, su radiancia SWIR y el VRP nocturno de VRP Chile y de
-# MIROVA del mismo volcán. Lo muestra frontend/experimental/nhi.html (pestaña Laboratorio).
+# MIROVA del mismo volcán. Lo muestra frontend/experimental/nhi.html (pestaña Laboratorio). S231: agrega Landsat 8/9
+# (píxel de 30 m) por la API M2M de USGS y las cinco áreas de Cordón Caulle.
+# CREDENCIALES: sólo USGS_USERNAME y USGS_M2M_TOKEN, en el paso de la serie (los mismos de swir-diario.yml; fila 7 de
+# REGISTRO_CREDENCIALES). Ningún token de Earthdata ni del NRT. Si un secret falta llega vacío y el guion corta con
+# SystemExit antes de escribir nada: falla en voz alta (paso final) en vez de quedar verde sin Landsat.
 # POR QUE: es laboratorio; no toca la detección, data/mirova_equivalent/ ni ningún valor publicado del tablero. La
 # historia (desde 2022 en Villarrica) se carga una vez en local; este flujo sólo agrega las tomas de los últimos días.
 #
@@ -45,8 +49,8 @@ concurrency:
 jobs:
   serie:
     runs-on: ubuntu-24.04
-    # 30: con 15 días y un área son unas 10 tomas de 4 bandas leídas por rangos (unos 2 min); el margen cubre un
-    # Earth Search lento y nuevas áreas.
+    # 30: con 15 días son unas 10 tomas Sentinel-2 por grupo de áreas, de 4 bandas leídas por rangos (unos 2 min), y
+    # unas 6 escenas Landsat de 30 días (hasta 1 min cada una con su download-request); el margen cubre un catálogo lento.
     timeout-minutes: 30
     env:
       DIAS: ${{ github.event.inputs.dias || '15' }}
@@ -76,7 +80,10 @@ jobs:
       - name: Pruebas del laboratorio NHI (antes de procesar)
         run: python -m pytest --noconftest -p no:cacheprovider -q tests/test_lab_nhi_s230.py
 
-      - name: Serie de los últimos días (Sentinel-2 L1C, sin credencial)
+      - name: Serie de los últimos días (Sentinel-2 L1C sin credencial; Landsat 8/9 por USGS M2M)
+        env:
+          USGS_USERNAME: ${{ secrets.USGS_USERNAME }}
+          USGS_M2M_TOKEN: ${{ secrets.USGS_M2M_TOKEN }}
         run: python -m swir.laboratorio_nhi --dias "$DIAS"
 
       - name: Commit de data/laboratorio_nhi
@@ -86,7 +93,7 @@ jobs:
           git config user.email "vrp-bot@github-actions"
           git add data/laboratorio_nhi
           git diff --staged --quiet && { echo "sin tomas nuevas"; exit 0; }
-          git commit -m "Laboratorio NHI: tomas Sentinel-2 nuevas $(date -u '+%Y-%m-%d %H:%M UTC')"
+          git commit -m "Laboratorio NHI: tomas Sentinel-2 y Landsat nuevas $(date -u '+%Y-%m-%d %H:%M UTC')"
           for attempt in 1 2 3 4 5; do
             git pull --rebase -X theirs origin main && git push && exit 0
             echo "push attempt $attempt failed, sleeping $((attempt * 10))s"

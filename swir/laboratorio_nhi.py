@@ -1,15 +1,18 @@
 # ════════════════════════════════════════════════════════════════════
 # FICHA SDA · swir/laboratorio_nhi.py · SDA: VRP Chile (clon MIROVA), laboratorio · ID: VRP-CL
 # Objetivo      : Mantener al día, por área de config/laboratorio_nhi.yaml, la serie de píxeles calientes de
-#                 Sentinel-2 por intensidad NHI (swir/nhi.py), su radiancia SWIR y un recorte PNG por toma, junto
-#                 al VRP nocturno de VRP Chile y de MIROVA del mismo volcán. Alimenta el visor de laboratorio
-#                 frontend/experimental/nhi.html. No decide alertas ni cambia ningún valor publicado.
-# Lógica        : busca en Earth Search (colección sentinel-2-l1c, sin credencial) las tomas que cubren el área,
-#                 lee por rangos HTTP sólo el recorte de B5, B8A, B11 y B12, pasa a radiancia TOA con el metadato
-#                 del producto y de la tesela, clasifica con swir/nhi.py, deduplica las tomas que salen en dos
-#                 teselas y escribe data/laboratorio_nhi/<id>/serie.json y los PNG del recorte.
+#                 Sentinel-2 (20 m) y Landsat 8/9 (30 m, S231) por intensidad NHI (swir/nhi.py), su radiancia SWIR
+#                 y un recorte PNG por toma, junto al VRP nocturno de VRP Chile y de MIROVA del mismo volcán.
+#                 Alimenta el visor de laboratorio frontend/experimental/nhi.html. No decide alertas ni cambia
+#                 ningún valor publicado.
+# Lógica        : agrupa las áreas del mismo volcán y tesela; por grupo busca en Earth Search (sentinel-2-l1c, sin
+#                 credencial) y en USGS M2M (Landsat C2 L1, credencial USGS) las tomas que lo cubren, lee una sola
+#                 ventana por toma por rangos HTTP (S2: B5, B8A, B11, B12; Landsat: B1, B5, B6, B7), pasa a radiancia
+#                 TOA (metadato del producto y la tesela; en Landsat ML * DN + AL del MTL), recorta cada área,
+#                 clasifica con las reglas de cada sensor de swir/nhi.py, deja una toma por paso (tesela preferida,
+#                 T1 antes que RT, una fila WRS) y escribe data/laboratorio_nhi/<id>/serie.json y los PNG.
 # Modelo/método : el de swir/nhi.py (NHI Tool v1.5; Genzano et al. 2020, Remote Sensing 12:3232).
-# Datos entrada : Sentinel-2 L1C de ESA en el bucket público sentinel-s2-l1c; VRP de data/mirova_equivalent/ (VRP
+# Datos entrada : Sentinel-2 L1C de ESA en el bucket público sentinel-s2-l1c; Landsat 8/9 OLI C2 L1 de USGS; VRP de data/mirova_equivalent/ (VRP
 #                 Chile), latest_consolidado.csv (tabla de MIROVA del scraper) y, sólo en la carga histórica, el
 #                 archivo OSF v2.5 de MIROVA (doi 10.17605/OSF.IO/ZM62W, CC BY 4.0). SIN datos personales.
 # Responsable   : laboratorio VRP Chile (S230). Ficha del sistema: docs/FICHA_SDA_VRP_CHILE.md.
@@ -19,6 +22,7 @@
 Uso:
   python -m swir.laboratorio_nhi --dias 15                         (diario, en Actions)
   python -m swir.laboratorio_nhi --area villarrica_crater --desde 2022-09-01 --hasta 2024-10-31   (historia, local)
+  python -m swir.laboratorio_nhi --area PuyehueCordonCaulle --desde 2025-01-01 --sensores s2,landsat (las 5 áreas)
   python -m swir.laboratorio_nhi --solo-vrp --osf <VRP_GLOBAL_ARCHIVE_2025.csv>                   (VRP de MIROVA OSF)
 """
 from __future__ import annotations
@@ -48,6 +52,11 @@ STAC = "https://earth-search.aws.element84.com/v1"
 BUCKET_HTTP = "https://sentinel-s2-l1c.s3.eu-central-1.amazonaws.com/"
 # banda NHI -> (asset de Earth Search, índice de banda en el metadato del producto L1C)
 BANDAS = {"b703": ("rededge1", 4), "b800": ("nir08", 8), "b1600": ("swir16", 11), "b2200": ("swir22", 12)}
+# Landsat 8/9 OLI: banda NHI -> número de banda del MTL y del archivo (B1 443 nm, B5 865 nm, B6 1610 nm, B7 2200 nm;
+# las del NHI Tool, Genzano et al. 2020, Tabla 1).
+BANDAS_LANDSAT = {"b400": 1, "b800": 5, "b1600": 6, "b2200": 7}
+ARCHIVOS_LANDSAT = {**{n: f"_B{b}.TIF" for n, b in BANDAS_LANDSAT.items()}, "mtl": "_MTL.txt"}
+MARGEN_M = 60.0
 COLOR = {"media": (230, 194, 0), "alta": (232, 55, 27), "extrema": (155, 31, 168)}
 
 
@@ -115,8 +124,9 @@ def buscar(area, desde, hasta, intentos=4, espera_s=10):
             time.sleep(espera_s * (k + 1))
 
 
-def leer_toma(item, area, cache_prod):
-    """Recorte de las 4 bandas en radiancia TOA, con su grilla y metadatos. Lanza si falta algo."""
+def leer_toma(item, lugar, cache_prod):
+    """Ventana de las 4 bandas de Sentinel-2 en radiancia TOA alrededor de `lugar` (lat, lon, recorte_m), con su grilla y
+    metadatos. Un grupo de áreas del mismo volcán y tesela comparte una sola lectura (ver lugar_de_grupo)."""
     import rasterio
     from rasterio.warp import transform as warp_transform
     from rasterio.windows import from_bounds
@@ -133,11 +143,11 @@ def leer_toma(item, area, cache_prod):
     if info["path"] not in cache_prod:
         cache_prod[info["path"]] = nhi.parsear_producto(_http(BUCKET_HTTP + info["path"] + "/metadata.xml"))
     pm = cache_prod[info["path"]]
-    s = area["recorte_m"]
+    s = lugar["recorte_m"]
     rad = {}
     for n, (_, ib) in BANDAS.items():
         with rasterio.open(hrefs[n]) as src:
-            xs, ys = warp_transform("EPSG:4326", src.crs, [area["lon"]], [area["lat"]])
+            xs, ys = warp_transform("EPSG:4326", src.crs, [lugar["lon"]], [lugar["lat"]])
             win = from_bounds(xs[0] - s, ys[0] - s, xs[0] + s, ys[0] + s, src.transform).round_offsets().round_lengths()
             dn = src.read(1, window=win, boundless=True, fill_value=0)
             rad[n] = nhi.radiancia_toa_s2(dn, pm["offset"].get(ib, 0.0), pm["cuantificacion"], pm["irradiancia"][ib], pm["U"], zen)
@@ -146,7 +156,39 @@ def leer_toma(item, area, cache_prod):
                 transform = (t.c, t.a, t.b, t.f, t.d, t.e)       # orden GDAL
                 crs = src.crs.to_string()
     return rad, transform, crs, {"producto": info["name"], "cenit_solar_deg": zen, "href_l2a_corregido": corregido,
-                                 "centro_px": centro_en_pixeles(transform, xs[0], ys[0]), "pixel_m": abs(transform[1])}
+                                 "pixel_m": abs(transform[1]), "sensor": "S2"}
+
+
+# POR QUÉ una función pura: el grupo lee una ventana grande una vez y cada área toma de ahí su recorte, en la misma
+# grilla de la escena y con el mismo redondeo que una lectura propia (rasterio from_bounds + round_offsets).
+def recortar(rad, transform, crs, lat, lon, recorte_m):
+    """Sub-ventana de semilado recorte_m centrada en (lat, lon). Devuelve (rad, transform GDAL, centro_px) o None si
+    la sub-ventana se sale de la ventana leída."""
+    from pyproj import Transformer
+    x0, dx, _, y0, _, dy = transform
+    cx, cy = Transformer.from_crs("EPSG:4326", crs, always_xy=True).transform(lon, lat)
+    col = int(round((cx - recorte_m - x0) / dx)); fila = int(round((cy + recorte_m - y0) / dy))
+    n = int(round(2 * recorte_m / abs(dx)))
+    forma = next(iter(rad.values())).shape
+    if col < 0 or fila < 0 or col + n > forma[1] or fila + n > forma[0]:
+        return None
+    sub = {b: v[fila:fila + n, col:col + n] for b, v in rad.items()}
+    t = (x0 + col * dx, dx, 0.0, y0 + fila * dy, 0.0, dy)
+    return sub, t, centro_en_pixeles(t, cx, cy)
+
+
+def lugar_de_grupo(areas, margen_m=MARGEN_M):
+    """Centro y semilado de la ventana que cubre todas las áreas de un grupo con su recorte (en metros, aproximado en
+    grados locales). POR QUÉ el margen: el recorte de cada área se redondea a la grilla de la escena (2 píxeles de
+    Landsat) y la grilla UTM está girada respecto de los meridianos (convergencia: unos 2 grados en Cordón Caulle,
+    que cae al oeste del borde de la zona 19 en la tesela 19GBR); el giro corre un área lejana del centro hasta un 4 %
+    de su distancia, y se le da el 10 %. Sin él, Trahuilco (a 6 km del centro del grupo) quedaba fuera de la ventana."""
+    import math
+    lat0 = sum(a["lat"] for a in areas) / len(areas); lon0 = sum(a["lon"] for a in areas) / len(areas)
+    my = 111_320.0; mx = 111_320.0 * math.cos(math.radians(lat0))
+    lejos = max(math.hypot((a["lat"] - lat0) * my, (a["lon"] - lon0) * mx) for a in areas)
+    semi = max(max(abs(a["lat"] - lat0) * my, abs(a["lon"] - lon0) * mx) + a["recorte_m"] for a in areas) + margen_m + 0.1 * lejos
+    return {"lat": lat0, "lon": lon0, "recorte_m": math.ceil(semi)}
 
 
 def centro_en_pixeles(transform, x, y):
@@ -160,33 +202,94 @@ def armar_fila(item_id, props, meta, r, forma):
     """Fila de una toma en serie.json: lo que el visor lee (prueba test_campos_que_lee_el_visor...)."""
     return {
         "id": item_id, "fecha_utc": props["datetime"][:19] + "Z", "plataforma": props.get("platform"),
-        "tesela": item_id.split("_")[1], "nubes_escena_pct": props.get("eo:cloud_cover"),
+        "tesela": item_id.split("_")[1], "sensor": "S2", "nubes_escena_pct": props.get("eo:cloud_cover"),
         **meta, **r,
         "suma_b1600": round(r["suma_b1600"], 3), "suma_b2200": round(r["suma_b2200"], 3),
         "recorte_px": list(forma),
     }
 
 
-def procesar_toma_con_reintentos(item, area, cache_prod, carpeta, intentos=3, espera_s=5):
-    """POR QUÉ: una falla de red pasajera (DNS, lectura cortada) no es una toma mala; se reintenta antes de anotarla."""
+def procesar_toma_con_reintentos(item, areas, cache_prod, carpetas, cliente=None, intentos=3, espera_s=5):
+    """POR QUÉ: una falla de red pasajera (DNS, lectura cortada) no es una toma mala; se reintenta antes de anotarla.
+    En Landsat el reintento abre otra sesión M2M (la clave de sesión vence a las 2 horas en una carga histórica)."""
     for k in range(intentos):
         try:
-            return procesar_toma(item, area, cache_prod, carpeta)
+            return procesar_toma(item, areas, cache_prod, carpetas, cliente)
         except Exception:
             if k == intentos - 1:
                 raise
             time.sleep(espera_s * (k + 1))
+            if cliente is not None:
+                cliente.salir(); cliente.entrar()
 
 
-def procesar_toma(item, area, cache_prod, carpeta):
-    rad, transform, crs, meta = leer_toma(item, area, cache_prod)
-    return procesar_radiancias(item.id, item.properties, rad, transform, crs, meta, area, carpeta)
+def es_landsat(item):
+    return isinstance(item, dict) and "entity_id" in item
+
+
+def leer_toma_landsat(item, lugar, cliente):
+    """Ventana de B1, B5, B6 y B7 de Landsat 8/9 C2 L1 en radiancia TOA (ML * DN + AL del MTL, la radiancia calibrada
+    que usa el NHI Tool) alrededor de `lugar`. Devuelve (rad, transform GDAL, crs, meta, props). Las URL de descarga
+    llevan firma: nunca se registran (los errores de swir.lector_landsat sólo dicen banda y tipo)."""
+    from swir import lector_landsat as ll
+    urls = cliente.urls(item["entity_id"], item["id_escena"], ARCHIVOS_LANDSAT)
+    faltan = sorted(set(ARCHIVOS_LANDSAT) - set(urls))
+    if faltan:
+        raise RuntimeError(f"{item['id_escena']}: USGS no entregó {faltan}")
+    texto = ll._bajar_mtl(urls["mtl"], item["id_escena"])
+    if item["id_escena"] not in texto:
+        raise RuntimeError(f"{item['id_escena']}: el MTL bajado es de otra escena")
+    mtl = ll.parsear_mtl(texto)
+    elev = float(ll.valor_mtl(mtl, "SUN_ELEVATION"))
+    if elev <= 0:
+        raise ValueError(f"{item['id_escena']}: escena nocturna (SUN_ELEVATION {elev})")
+    v, rad = None, {}
+    for n, b in BANDAS_LANDSAT.items():
+        dn, v, crs = ll._leer_ventana_url(urls[n], f"B{b}", v, lugar["lat"], lugar["lon"], lugar["recorte_m"] / 1000.0)
+        rad[n] = ll.dn_a_radiancia_landsat(dn, ll.valor_mtl(mtl, f"RADIANCE_MULT_BAND_{b}"),
+                                           ll.valor_mtl(mtl, f"RADIANCE_ADD_BAND_{b}"))
+    pid = str(ll.valor_mtl(mtl, "LANDSAT_PRODUCT_ID"))
+    d = ll.describir_id(pid)
+    partes = pid.split("_")
+    meta = {"producto": pid, "cenit_solar_deg": round(90.0 - elev, 3), "href_l2a_corregido": False,
+            "pixel_m": abs(v["transform"][1]), "sensor": "L8" if partes[0] == "LC08" else "L9",
+            "tesela": partes[2], "categoria": d["categoria"]}
+    props = {"datetime": ll.fecha_utc_mtl(mtl), "platform": d["plataforma"].lower(),
+             "eo:cloud_cover": item.get("nubosidad_escena")}
+    return rad, tuple(v["transform"]), crs, meta, props
+
+
+def procesar_toma(item, areas, cache_prod, carpetas, cliente=None):
+    """Una lectura por toma para todas las áreas del grupo (mismo volcán y tesela) y un recorte por área. Devuelve
+    {id de área: fila, o None si el recorte del área cae fuera de la ventana leída}."""
+    lugar = lugar_de_grupo(areas)
+    if es_landsat(item):
+        rad, transform, crs, meta, props = leer_toma_landsat(item, lugar, cliente)
+        item_id = item["id_escena"]
+    else:
+        rad, transform, crs, meta = leer_toma(item, lugar, cache_prod)
+        item_id, props = item.id, item.properties
+    out = {}
+    for a in areas:
+        rec = recortar(rad, transform, crs, a["lat"], a["lon"], a["recorte_m"])
+        if rec is None:
+            out[a["id"]] = None
+            continue
+        sub, t, centro = rec
+        out[a["id"]] = procesar_radiancias(item_id, props, sub, t, crs, {**meta, "centro_px": centro}, a, carpetas[a["id"]])
+    return out
 
 
 def procesar_radiancias(item_id, props, rad, transform, crs, meta, area, carpeta):
-    """Clases, resumen del área y PNG de una toma ya leída (radiancia TOA de b703, b800, b1600 y b2200)."""
-    valido = np.all([np.isfinite(rad[n]) for n in BANDAS], axis=0)
-    media, alta, extrema = nhi.clases_nhi_s2(rad["b703"], rad["b800"], rad["b1600"], rad["b2200"])
+    """Clases, resumen del área y PNG de una toma ya recortada al área. Sentinel-2 (meta["sensor"] == "S2"): radiancia
+    TOA de b703, b800, b1600 y b2200. Landsat ("L8" o "L9"): b400, b800, b1600 y b2200."""
+    landsat = meta.get("sensor", "S2") != "S2"
+    brillo = "b400" if landsat else "b703"
+    valido = np.all([np.isfinite(rad[n]) for n in (brillo, "b800", "b1600", "b2200")], axis=0)
+    if landsat:
+        media, alta, extrema = nhi.clases_nhi_landsat(rad["b400"], rad["b800"], rad["b1600"], rad["b2200"])
+    else:
+        media, alta, extrema = nhi.clases_nhi_s2(rad["b703"], rad["b800"], rad["b1600"], rad["b2200"])
     forma = rad["b2200"].shape
     if area["forma"] == "circulo":
         mascara = nhi.mascara_circulo(forma, transform, crs, area["lat"], area["lon"], area["radio_m"])
@@ -195,12 +298,18 @@ def procesar_radiancias(item_id, props, rad, transform, crs, meta, area, carpeta
     r = nhi.resumen_area(media, alta, extrema, rad["b1600"], rad["b2200"], valido, mascara)
     # POR QUÉ: un cero con el área tapada no es un cero térmico. El NHI Tool descarta como nube o nieve iluminada los
     # píxeles con b703 >= 70 (705 nm brillante); la fracción del área en esa condición dice si la toma vio el cráter.
-    r["frac_area_705_brillante"] = nhi.fraccion_705_brillante(rad["b703"], mascara, valido)
+    # POR QUÉ: en S2 el NHI Tool descarta nube y nieve iluminada con b703 >= 70; en Landsat, con la banda costera
+    # (b400 >= 70, filtro de su píxel extremo). La fracción del área en esa condición dice si la toma vio el cráter.
+    r["frac_area_brillante"] = nhi.fraccion_705_brillante(rad[brillo], mascara, valido)
+    r["banda_brillo"] = "B1 443 nm" if landsat else "B5 705 nm"
     fondo = imagen_falso_color(rad["b800"], rad["b1600"], rad["b2200"])
     dentro = lambda m: m & mascara & valido
     (carpeta / "recortes").mkdir(parents=True, exist_ok=True)
     (carpeta / "recortes" / f"{item_id}.png").write_bytes(png_rgb(pintar_clases(fondo, dentro(media), dentro(alta), dentro(extrema))))
-    (carpeta / "recortes" / f"{item_id}_img.png").write_bytes(png_rgb(fondo))
+    # Sin píxeles NHI la imagen pintada es igual a la sin pintar: se guarda una sola (ahorra la mitad en áreas grandes).
+    r["png_sin_pintar"] = r["n_total"] > 0
+    if r["png_sin_pintar"]:
+        (carpeta / "recortes" / f"{item_id}_img.png").write_bytes(png_rgb(fondo))
     return armar_fila(item_id, props, meta, r, forma)
 
 
@@ -269,11 +378,12 @@ def vrp_mirova_osf(ruta_csv, volcan, lat, lon, desde="1900-01-01"):
 
 # ── Serie ──
 def unir_tomas(previas, nuevas, tesela):
-    """Una fila por toma (fecha y plataforma); si una toma sale en dos teselas, gana la preferida del área."""
+    """Una fila por toma (fecha y plataforma); si una toma sale en dos teselas, gana la preferida del área. En Landsat
+    gana el producto T1 (o T2) sobre el RT de tiempo casi real de la misma escena, que USGS reemplaza a las semanas."""
     por_id = {t["id"]: t for t in previas}
     por_id.update({t["id"]: t for t in nuevas})
     elegidas = {}
-    for t in sorted(por_id.values(), key=lambda t: (t["tesela"] != tesela, t["id"])):
+    for t in sorted(por_id.values(), key=lambda t: (t["tesela"] != tesela, t.get("categoria") == "RT", t["id"])):
         clave = (t["fecha_utc"][:10], t["plataforma"])
         elegidas.setdefault(clave, t)
     return sorted(elegidas.values(), key=lambda t: t["fecha_utc"])
@@ -303,31 +413,111 @@ def escribir_serie(carpeta, serie):
     (carpeta / "serie.json").write_text(json.dumps(serie, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
-def correr_area(area, desde, hasta, raiz=RAIZ, osf=None, solo_vrp=False, hilos=8):
-    carpeta = raiz / "data" / "laboratorio_nhi" / area["id"]
-    serie = leer_serie(carpeta)
-    errores, intentadas = [], 0
+def _ids_ya(serie):
+    return {t["id"] for t in serie["tomas"]} | set(serie.get("ids_vistos", []))
+
+
+def buscar_landsat(lugar, desde, hasta, cliente):
+    """Escenas diurnas Landsat 8/9 C2 L1 cuya huella contiene el centro del grupo (swir.lector_landsat.buscar)."""
+    from swir import lector_landsat as ll
+    volcan = {"nombre": "grupo", "lat": lugar["lat"], "lon": lugar["lon"], "semilado_km": lugar["recorte_m"] / 1000.0}
+    return ll.buscar(volcan, desde, hasta, cliente)
+
+
+def elegir_escenas(escenas, tomas):
+    """Una escena Landsat por paso (fecha y satélite): T1 o T2 antes que RT, la fila WRS menor. Se salta el paso que ya
+    tiene una toma T1 o T2 en la serie. Devuelve (elegidas, ids que quedan vistos sin leer)."""
+    ya = {(t["fecha_utc"][:10].replace("-", ""), t["plataforma"]) for t in tomas if t.get("categoria") in ("T1", "T2")}
+    elegidas, repetidas = {}, set()
+    for e in sorted(escenas, key=lambda e: (e["categoria"] == "RT", e["id_escena"].split("_")[2], e["id_escena"])):
+        clave = (e["fecha"], "landsat-8" if e["id_escena"].startswith("LC08") else "landsat-9")
+        if clave in elegidas or clave in ya:
+            repetidas.add(e["id_escena"])
+        else:
+            elegidas[clave] = e
+    return sorted(elegidas.values(), key=lambda e: e["id_escena"]), repetidas
+
+
+def correr_grupo(areas, desde, hasta, raiz=RAIZ, osf=None, solo_vrp=False, hilos=8, sensores=("s2",), cliente=None,
+                 desde_landsat=None, hilos_landsat=4):
+    """Áreas del mismo volcán y tesela: una búsqueda y una lectura por toma para todas, un recorte por área.
+    Devuelve ({id: (serie, errores)}, intentadas, fallo_busqueda)."""
+    carpetas = {a["id"]: raiz / "data" / "laboratorio_nhi" / a["id"] for a in areas}
+    series = {a["id"]: leer_serie(carpetas[a["id"]]) for a in areas}
+    errores = {a["id"]: [] for a in areas}
+    intentadas, fallo_busqueda = 0, False
     if not solo_vrp:
         # POR QUÉ ids_vistos: una toma descartada (duplicado _1 de la misma tesela y día, o área incompleta) no está en
         # tomas; sin esta lista se volvería a bajar cada día de la ventana. Las tomas con error NO entran: se reintentan.
-        ya = {t["id"] for t in serie["tomas"]} | set(serie.get("ids_vistos", []))
-        items = [i for i in buscar(area, desde, hasta) if i.id not in ya]
-        intentadas = len(items)
-        print(f"{area['id']}: {len(items)} tomas nuevas entre {desde} y {hasta}", flush=True)
-        nuevas, cache = [], {}
-        with ThreadPoolExecutor(max_workers=hilos) as ex:
-            fut = {ex.submit(procesar_toma_con_reintentos, i, area, cache, carpeta): i.id for i in items}
-            for f in as_completed(fut):
-                try:
-                    t = f.result()
-                    if t["area_completa"]:
-                        nuevas.append(t)
-                except Exception as e:                                    # una toma rota no frena la serie
-                    errores.append([fut[f], repr(e)[:200]])
-        vistos = set(serie.get("ids_vistos", [])) | {i.id for i in items if i.id not in {e[0] for e in errores}}
-        serie["tomas"] = unir_tomas(serie["tomas"], nuevas, area["tesela"])
-        serie["ids_vistos"] = sorted(vistos)
-        borrar_recortes_huerfanos(carpeta, {t["id"] for t in serie["tomas"]})
+        # Una toma se lee si es nueva para alguna de las áreas del grupo.
+        ya = set.intersection(*(_ids_ya(series[a["id"]]) for a in areas))
+        nuevas = {a["id"]: [] for a in areas}
+        vistos, fallidas = set(), set()
+        lugar = lugar_de_grupo(areas)
+
+        def anotar(item_id, res):
+            vistos.add(item_id)
+            for aid, t in res.items():
+                if t is not None and t["area_completa"]:
+                    nuevas[aid].append(t)
+
+        def fallo(item_id, e):
+            fallidas.add(item_id)
+            for aid in errores:                                   # una toma rota no frena la serie
+                errores[aid].append([item_id, repr(e)[:200]])
+
+        if "s2" in sensores:
+            items = [i for i in buscar({**lugar, "tesela": areas[0]["tesela"]}, desde, hasta) if i.id not in ya]
+            intentadas += len(items)
+            print(f"{'+'.join(carpetas)}: {len(items)} tomas Sentinel-2 nuevas entre {desde} y {hasta}", flush=True)
+            cache = {}
+            with ThreadPoolExecutor(max_workers=hilos) as ex:
+                fut = {ex.submit(procesar_toma_con_reintentos, i, areas, cache, carpetas): i.id for i in items}
+                for f in as_completed(fut):
+                    try:
+                        anotar(fut[f], f.result())
+                    except Exception as e:
+                        fallo(fut[f], e)
+        if "landsat" in sensores:
+            # Una sola sesión M2M para el grupo; cada escena pide sus URL con download-request.
+            dl = max(desde, desde_landsat or desde)
+            try:
+                escenas = [e for e in buscar_landsat(lugar, dl, hasta, cliente) if e["id_escena"] not in ya]
+            except Exception as e:
+                escenas, fallo_busqueda = [], True
+                fallo("busqueda-landsat", e)
+            # POR QUÉ: un mismo paso sale en dos filas WRS que se traslapan (Villarrica, 087 y 088) y como RT y T1;
+            # es la misma toma. Se lee una sola (T1 o T2 antes que RT, la fila menor) y la otra queda vista.
+            escenas, repetidas = elegir_escenas(escenas, [t for s_ in series.values() for t in s_["tomas"]])
+            vistos |= repetidas
+            intentadas += len(escenas)
+            print(f"{'+'.join(carpetas)}: {len(escenas)} escenas Landsat nuevas entre {dl} y {hasta}", flush=True)
+            # Pocas a la vez (hilos_landsat): cada escena espera su download-request de USGS.
+            with ThreadPoolExecutor(max_workers=hilos_landsat) as ex:
+                fut = {ex.submit(procesar_toma_con_reintentos, e, areas, None, carpetas, cliente): e["id_escena"] for e in escenas}
+                for f in as_completed(fut):
+                    try:
+                        anotar(fut[f], f.result())
+                    except Exception as e:
+                        fallo(fut[f], e)
+        for a in areas:
+            serie = series[a["id"]]
+            serie["tomas"] = unir_tomas(serie["tomas"], nuevas[a["id"]], a["tesela"])
+            serie["ids_vistos"] = sorted(set(serie.get("ids_vistos", [])) | (vistos - fallidas))
+            borrar_recortes_huerfanos(carpetas[a["id"]], {t["id"] for t in serie["tomas"]})
+    for a in areas:
+        cerrar_serie(a, series[a["id"]], carpetas[a["id"]], errores[a["id"]], raiz, osf)
+    return {a["id"]: (series[a["id"]], errores[a["id"]]) for a in areas}, intentadas, fallo_busqueda
+
+
+def correr_area(area, desde, hasta, raiz=RAIZ, osf=None, solo_vrp=False, hilos=8, sensores=("s2",), cliente=None):
+    """Un área sola (grupo de uno)."""
+    res, intentadas, _ = correr_grupo([area], desde, hasta, raiz, osf, solo_vrp, hilos, sensores, cliente)
+    serie, errores = res[area["id"]]
+    return serie, errores, intentadas
+
+
+def cerrar_serie(area, serie, carpeta, errores, raiz=RAIZ, osf=None):
     vrp = serie.get("vrp", {})
     vc = vrp_vrp_chile(area["volcan"], raiz)
     if vc is not None:
@@ -343,6 +533,7 @@ def correr_area(area, desde, hasta, raiz=RAIZ, osf=None, solo_vrp=False, hilos=8
         "generado_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "fuentes": {
             "sentinel2": "Sentinel-2 L1C (ESA Copernicus), Earth Search de Element84, sin credencial",
+            "landsat": "Landsat 8/9 OLI Collection 2 nivel 1 (USGS), API M2M de USGS",
             "metodo": "NHI Tool v1.5, Genzano et al. 2020, Remote Sensing 12:3232",
             "vrp_chile": "data/mirova_equivalent (vía código MIROVA), noche, VRP > 0",
             "mirova_tabla": "latest_consolidado.csv (scraper de mirovaweb.it), noche, VRP > 0",
@@ -355,8 +546,16 @@ def correr_area(area, desde, hasta, raiz=RAIZ, osf=None, solo_vrp=False, hilos=8
     if nuevo == previo:
         serie["generado_utc"] = leer_serie(carpeta).get("generado_utc", serie["generado_utc"])
     escribir_serie(carpeta, serie)
-    print(f"{area['id']}: {len(serie['tomas'])} tomas en la serie, {len(errores)} con error", flush=True)
-    return serie, errores, intentadas
+    n_l = sum(1 for t in serie["tomas"] if t.get("sensor", "S2") != "S2")
+    print(f"{area['id']}: {len(serie['tomas'])} tomas en la serie ({n_l} Landsat), {len(errores)} con error", flush=True)
+
+
+def grupos(areas):
+    """Áreas agrupadas por volcán y tesela, en el orden de la configuración."""
+    out = {}
+    for a in areas:
+        out.setdefault((a["volcan"], a["tesela"]), []).append(a)
+    return list(out.values())
 
 
 def indice(raiz=RAIZ, areas=None):
@@ -377,22 +576,43 @@ def main(argv=None):
     p.add_argument("--dias", type=int, default=15)
     p.add_argument("--desde"); p.add_argument("--hasta")
     p.add_argument("--osf"); p.add_argument("--solo-vrp", action="store_true")
+    p.add_argument("--sensores", default="s2,landsat", help="s2, landsat o ambos separados por coma")
     a = p.parse_args(argv)
+    sensores = tuple(x.strip() for x in a.sensores.split(",") if x.strip())
+    if not set(sensores) <= {"s2", "landsat"}:
+        print(f"sensor desconocido: {a.sensores}"); return 2
     hoy = dt.datetime.now(dt.timezone.utc).date()
     hasta = a.hasta or hoy.isoformat()
     desde = a.desde or (hoy - dt.timedelta(days=a.dias)).isoformat()
-    areas = [x for x in cargar_areas() if not a.area or x["id"] == a.area]
+    # POR QUÉ 30 días en Landsat aunque la ventana sea más corta: USGS publica primero el producto RT y lo reemplaza por
+    # el T1 a las dos o tres semanas; la ventana larga recoge el T1, que unir_tomas prefiere.
+    desde_landsat = a.desde or (hoy - dt.timedelta(days=max(a.dias, 30))).isoformat()
+    areas = [x for x in cargar_areas() if not a.area or a.area in (x["id"], x["volcan"])]   # un área o un volcán
     if not areas:
         print(f"área desconocida: {a.area}"); return 2
+    cliente = None
+    if "landsat" in sensores and not a.solo_vrp:
+        # Sin USGS_USERNAME o USGS_M2M_TOKEN (o vacías: un secret ausente en Actions llega vacío) corta con SystemExit
+        # antes de tocar nada: falla en voz alta en vez de terminar verde sin Landsat.
+        from swir.lector_landsat import ClienteM2M
+        cliente = ClienteM2M(); cliente.entrar()
     # POR QUÉ: una toma rota (un 404 del bucket, un recorte truncado) no debe frenar la serie ni teñir de rojo la
     # corrida; queda en errores_ultima_corrida de su serie. Falla en voz alta sólo si se intentaron 3 o más tomas y
-    # fallaron todas (el lector o la red están caídos).
+    # fallaron todas (el lector o la red están caídos) o si no se pudo buscar en Landsat.
     caido = False
-    for area in areas:
-        _, err, intentadas = correr_area(area, max(desde, str(area["desde"])), hasta, osf=a.osf, solo_vrp=a.solo_vrp)
-        if err:
-            print(f"::warning::{area['id']}: {len(err)} de {intentadas} tomas con error (ver errores_ultima_corrida)", flush=True)
-        caido |= intentadas >= 3 and len(err) == intentadas
+    try:
+        for g in grupos(areas):
+            d0 = max(desde, min(str(x["desde"]) for x in g))
+            res, intentadas, fallo_busqueda = correr_grupo(g, d0, hasta, osf=a.osf, solo_vrp=a.solo_vrp,
+                                                           sensores=sensores, cliente=cliente,
+                                                           desde_landsat=max(desde_landsat, min(str(x["desde"]) for x in g)))
+            err = {e[0] for _, (_, es) in res.items() for e in es}
+            if err:
+                print(f"::warning::{'+'.join(res)}: {len(err)} de {intentadas} tomas con error (ver errores_ultima_corrida)", flush=True)
+            caido |= fallo_busqueda or (intentadas >= 3 and len(err) >= intentadas)
+    finally:
+        if cliente is not None:
+            cliente.salir()
     indice()
     return 1 if caido else 0
 
