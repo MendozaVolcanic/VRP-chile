@@ -132,3 +132,48 @@ def test_bandas_vacias_funcion_pura():
     assert lab.bandas_vacias({"b703": llena, "b800": vacia, "b1600": llena, "b2200": llena}) == ["b800"]
     assert lab.bandas_vacias({"b703": vacia, "b800": vacia}) == []
     assert lab.bandas_vacias({"b703": llena, "qa": np.zeros((3, 3))}) == []      # la máscara QA de Landsat no cuenta
+
+
+# ── Tarea 4: línea de comandos ──
+def _areas_falsas():
+    return [{"id": "a1", "volcan": "Lascar", "tesela": "19KFQ", "desde": "2025-01-01"},
+            {"id": "a2", "volcan": "Villarrica", "tesela": "19HBS", "desde": "2022-09-01"}]
+
+
+def test_main_volcan_y_sin_indice(monkeypatch):
+    from swir import laboratorio_nhi as lab
+    llamados, indices = [], []
+    monkeypatch.setattr(lab, "cargar_areas", lambda *a, **k: _areas_falsas())
+    monkeypatch.setattr(lab, "correr_grupo", lambda g, *a, **k: (llamados.append([x["id"] for x in g]) or ({}, 0, False)))
+    monkeypatch.setattr(lab, "indice", lambda *a, **k: indices.append(1))
+    assert lab.main(["--volcan", "Lascar", "--sin-indice", "--sensores", "s2"]) == 0
+    assert llamados == [["a1"]] and indices == []
+    assert lab.main(["--volcan", "Nadie", "--sensores", "s2"]) == 2
+
+
+def test_main_solo_indice_no_procesa(monkeypatch):
+    from swir import laboratorio_nhi as lab
+    llamados, indices = [], []
+    monkeypatch.setattr(lab, "cargar_areas", lambda *a, **k: _areas_falsas())
+    monkeypatch.setattr(lab, "correr_grupo", lambda g, *a, **k: (llamados.append(g) or ({}, 0, False)))
+    monkeypatch.setattr(lab, "indice", lambda *a, **k: indices.append(1))
+    assert lab.main(["--solo-indice"]) == 0
+    assert llamados == [] and indices == [1]
+
+
+def test_rehacer_vuelve_a_leer_tomas_ya_vistas(tmp_path, monkeypatch):
+    from swir import laboratorio_nhi as lab
+    area, rad, t, crs = _escena()
+    items = [_Item("S2A_19HBS_20240202_0_L1C", "2024-02-02T14:43:55Z", "sentinel-2a")]
+    llamadas = []
+
+    def leer_falso(item, lugar, cache):
+        llamadas.append(item.id)
+        return rad, t, crs, dict(META)
+    monkeypatch.setattr(lab, "buscar", lambda a, d, h: list(items))
+    monkeypatch.setattr(lab, "leer_toma", leer_falso)
+    lab.correr_grupo([area], "2024-01-01", "2024-03-01", raiz=tmp_path, hilos=1)
+    lab.correr_grupo([area], "2024-01-01", "2024-03-01", raiz=tmp_path, hilos=1)
+    assert llamadas == ["S2A_19HBS_20240202_0_L1C"], "sin --rehacer una toma vista no se vuelve a leer"
+    lab.correr_grupo([area], "2024-01-01", "2024-03-01", raiz=tmp_path, hilos=1, rehacer=True)
+    assert llamadas == ["S2A_19HBS_20240202_0_L1C"] * 2

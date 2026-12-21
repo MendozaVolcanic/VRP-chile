@@ -495,7 +495,7 @@ def elegir_escenas(escenas, tomas):
 
 
 def correr_grupo(areas, desde, hasta, raiz=RAIZ, osf=None, solo_vrp=False, hilos=8, sensores=("s2",), cliente=None,
-                 desde_landsat=None, hilos_landsat=2):
+                 desde_landsat=None, hilos_landsat=2, rehacer=False):
     """Áreas del mismo volcán y tesela: una búsqueda y una lectura por toma para todas, un recorte por área.
     Devuelve ({id: (serie, errores)}, intentadas, fallo_busqueda)."""
     carpetas = {a["id"]: raiz / "data" / "laboratorio_nhi" / a["id"] for a in areas}
@@ -506,7 +506,9 @@ def correr_grupo(areas, desde, hasta, raiz=RAIZ, osf=None, solo_vrp=False, hilos
         # POR QUÉ ids_vistos: una toma descartada (duplicado _1 de la misma tesela y día, o área incompleta) no está en
         # tomas; sin esta lista se volvería a bajar cada día de la ventana. Las tomas con error NO entran: se reintentan.
         # Una toma se lee si es nueva para alguna de las áreas del grupo.
-        ya = set.intersection(*(_ids_ya(series[a["id"]]) for a in areas))
+        # POR QUÉ rehacer: al activar una variante, las tomas ya procesadas no tienen su bloque; para compararla con v1.5
+        # en las mismas tomas hay que volver a leerlas (sólo en local, con --desde y --hasta acotados).
+        ya = set() if rehacer else set.intersection(*(_ids_ya(series[a["id"]]) for a in areas))
         nuevas = {a["id"]: [] for a in areas}
         vistos, fallidas = set(), set()
         lugar = lugar_de_grupo(areas)
@@ -638,7 +640,14 @@ def main(argv=None):
     p.add_argument("--desde"); p.add_argument("--hasta")
     p.add_argument("--osf"); p.add_argument("--solo-vrp", action="store_true")
     p.add_argument("--sensores", default="s2,landsat", help="s2, landsat o ambos separados por coma")
+    p.add_argument("--volcan", help="sólo las áreas de este volcán (nombre de volcanoes.yaml); lo usa la matriz")
+    p.add_argument("--sin-indice", action="store_true", help="no reescribe indice.json (lo hace el job final)")
+    p.add_argument("--solo-indice", action="store_true", help="sólo reescribe indice.json")
+    p.add_argument("--rehacer", action="store_true", help="vuelve a leer tomas ya vistas (local, para variantes)")
     a = p.parse_args(argv)
+    if a.solo_indice:
+        indice()
+        return 0
     sensores = tuple(x.strip() for x in a.sensores.split(",") if x.strip())
     if not set(sensores) <= {"s2", "landsat"}:
         print(f"sensor desconocido: {a.sensores}"); return 2
@@ -648,9 +657,10 @@ def main(argv=None):
     # POR QUÉ 30 días en Landsat aunque la ventana sea más corta: USGS publica primero el producto RT y lo reemplaza por
     # el T1 a las dos o tres semanas; la ventana larga recoge el T1, que unir_tomas prefiere.
     desde_landsat = a.desde or (hoy - dt.timedelta(days=max(a.dias, 30))).isoformat()
-    areas = [x for x in cargar_areas() if not a.area or a.area in (x["id"], x["volcan"])]   # un área o un volcán
+    areas = [x for x in cargar_areas() if (not a.area or a.area in (x["id"], x["volcan"]))   # un área o un volcán
+             and (not a.volcan or x["volcan"] == a.volcan)]
     if not areas:
-        print(f"área desconocida: {a.area}"); return 2
+        print(f"área o volcán sin áreas: {a.area or a.volcan}"); return 2
     cliente, caido = None, False
     if "landsat" in sensores and not a.solo_vrp:
         # Sin USGS_USERNAME o USGS_M2M_TOKEN (o vacías: un secret ausente en Actions llega vacío) ClienteM2M sale con
@@ -674,7 +684,8 @@ def main(argv=None):
             d0 = max(desde, min(str(x["desde"]) for x in g))
             res, intentadas, fallo_busqueda = correr_grupo(g, d0, hasta, osf=a.osf, solo_vrp=a.solo_vrp,
                                                            sensores=sensores, cliente=cliente,
-                                                           desde_landsat=max(desde_landsat, min(str(x["desde"]) for x in g)))
+                                                           desde_landsat=max(desde_landsat, min(str(x["desde"]) for x in g)),
+                                                           rehacer=a.rehacer)
             err = {e[0] for _, (_, es) in res.items() for e in es}
             if err:
                 print(f"::warning::{'+'.join(res)}: {len(err)} de {intentadas} tomas con error (ver errores_ultima_corrida)", flush=True)
@@ -682,7 +693,8 @@ def main(argv=None):
     finally:
         if cliente is not None:
             cliente.salir()
-    indice()
+    if not a.sin_indice:
+        indice()
     return 1 if caido else 0
 
 
