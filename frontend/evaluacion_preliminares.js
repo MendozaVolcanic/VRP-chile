@@ -16,10 +16,10 @@
   // Cuando la clase viene del recálculo, el texto dice sólo el criterio con que el guion la decide
   // (scripts/build_marcas_preliminares.py, clase_volcan y clasificar), que vale para cualquier volcán y cualquier fecha.
   const TEXTOS_RECALCULO = {
-    volcanico: "Hay un punto junto al cráter que se repite más noches de las que daría el azar y que se ve más cuando el satélite pasa encima que cuando mira de lado: así se comporta un foco real, como una fumarola. Lo demás que se publique aquí se mira con la misma cautela que en el resto.",
-    agua: "La mitad o más de las detecciones publicadas caen sobre agua (lago): de noche el agua queda más tibia que la roca vecina y el detector la marca. No es calor volcánico.",
-    fuente_dudosa: "Hay un punto que se repite más noches de las que daría el azar, pero no se ve más cuando el satélite pasa encima que cuando mira de lado, como haría un foco real. Falta confirmarlo.",
-    aislada: "Las detecciones publicadas no forman un punto que se repita más de lo que daría el azar ni caen sobre agua: son sueltas o de borde del barrido. No se distinguen del ruido del detector.",
+    volcanico: "Hay un punto en la zona de la cumbre que se repite más noches de las que daría el azar y que se ve más cuando el satélite pasa encima que cuando mira de lado: así se comporta un foco real, como una fumarola. Lo demás que se publique aquí se mira con la misma cautela que en el resto.",
+    agua: "La mitad o más de las detecciones publicadas se clasifican como agua (caen sobre un lago o pertenecen a un punto que está mayormente sobre agua): de noche el agua queda más tibia que la roca vecina y el detector puede marcarla. No descarta calor volcánico, por ejemplo en un lago de cráter.",
+    fuente_dudosa: "Hay un punto que se repite más noches de las que daría el azar, pero no tiene la firma de un foco real: verse con frecuencia cuando el satélite pasa encima y al menos tres veces más que cuando mira de lado. Falta confirmarlo.",
+    aislada: "Fuera de las clasificadas como agua (menos de la mitad), ninguna detección publicada pertenece a un punto que se repita más noches de las que daría el azar: son sueltas o de borde del barrido, sin evidencia de un foco.",
     sin_publicadas: "El tablero no ha publicado ninguna detección en «Solo cráter» desde que empieza su serie",
   };
   const CORTO_SIN_PUBLICADAS = "Sin detecciones publicadas";
@@ -73,10 +73,10 @@
   // sin la banda de 375 m, la banda más fina del mismo paso no ve calor ahí, firma de un artefacto de la banda M (51 de
   // 60 en la auditoría). null en v750_sin_banda_i (no es VIIRS 750 o no hay banda I válida) no marca.
   const TXT_MARCA = {
-    agua: { corto: "calor de lago", largo: "El píxel más caliente cae sobre agua, o el punto que se repite está mayormente sobre agua: de noche el lago queda más tibio que la roca vecina y el detector lo marca." },
-    borde: { corto: "borde del barrido, un píxel", largo: "El satélite miraba muy de lado (55° o más desde la vertical) y la detección es un solo píxel, sin punto que se repita ni agua; en el borde del barrido el píxel es más grande y ruidoso que bajo el satélite." },
+    agua: { corto: "sobre agua", largo: "El píxel más caliente cae sobre agua, o el punto que se repite está mayormente sobre agua: de noche el agua queda más tibia que la roca vecina y puede ser lo que el detector marca. No descarta calor volcánico." },
+    borde: { corto: "borde del barrido, un píxel", largo: "El satélite miraba muy de lado (55° o más desde la vertical) y la detección es un solo píxel que no cae sobre agua ni pertenece a un punto que se repita más noches de las que daría el azar; en el borde del barrido el píxel es más grande y ruidoso que bajo el satélite." },
     sin_replica: TXT_SIN_REPLICA,
-    v750_sin_banda_i: { corto: "VIIRS 750 sin respaldo de la banda de 375 m", largo: "La banda de 375 m del mismo paso, más fina, no ve calor en ese lugar: es la firma de un artefacto de la banda de 750 m." },
+    v750_sin_banda_i: { corto: "VIIRS 750 sin respaldo de la banda de 375 m", largo: "La banda de 375 m del mismo paso, más fina, no detecta calor a 2 km o menos: puede ser un artefacto de la banda de 750 m." },
   };
   function marcasDeteccion(J, v, r) {
     if (!J || !J.detecciones || !v || v.fuente !== "sombra_34" || !r) return [];
