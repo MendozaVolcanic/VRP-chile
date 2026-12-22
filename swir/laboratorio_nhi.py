@@ -604,6 +604,10 @@ def indice(raiz=RAIZ, areas=None):
     areas = areas or cargar_areas()
     filas = []
     for a in areas:
+        # POR QUÉ: un área recién agregada no tiene serie.json hasta su primera corrida; listarla haría que el visor
+        # pidiera un archivo que no existe (S231, Láscar y Chillán).
+        if not (raiz / "data" / "laboratorio_nhi" / a["id"] / "serie.json").exists():
+            continue
         s = leer_serie(raiz / "data" / "laboratorio_nhi" / a["id"])
         filas.append({"id": a["id"], "nombre": a["nombre"], "volcan": a["volcan"], "n_tomas": len(s["tomas"]),
                       "ultima": s["tomas"][-1]["fecha_utc"] if s["tomas"] else None})
