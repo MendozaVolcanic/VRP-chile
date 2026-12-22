@@ -95,7 +95,7 @@ Si `pip install` falla en `pyhdf` (se usa sólo para MODIS), corre antes `conda 
   [código de MIROVA](https://doi.org/10.17605/OSF.IO/ZM62W). Después, este proyecto con [`CITATION.cff`](CITATION.cff) («Cite this repository» en GitHub).
 - **Nuestro código** es AGPL-3.0-or-later. **Nuestros datos y documentos** son CC BY 4.0.
 - **El material de MIROVA no es nuestro y no lo licenciamos.** Su código conserva la licencia MIT. Las tablas, imágenes y mapas copiados de su sitio para comparar siguen las
-  [condiciones de MIROVA](https://www.mirovaweb.it/NRT/credits.php): uso no comercial, con atribución; modificarlos o transformarlos requiere permiso. Algunas de nuestras tablas se extrajeron de sus páginas y todavía no tenemos ese permiso. [`NOTICE`](NOTICE) detalla
+  [condiciones de MIROVA](https://www.mirovaweb.it/NRT/credits.php): uso no comercial, con atribución, y límites para modificarlos o transformarlos. Algunas de nuestras tablas se extrajeron de sus páginas y ese uso no está confirmado con MIROVA. [`NOTICE`](NOTICE) detalla
   todas las fuentes.
 
 ## Contacto

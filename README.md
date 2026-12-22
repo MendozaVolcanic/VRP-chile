@@ -97,8 +97,8 @@ Most internal documents and code comments are in Spanish.
   [MIROVA code](https://doi.org/10.17605/OSF.IO/ZM62W). Then cite this project with [`CITATION.cff`](CITATION.cff) ("Cite this repository" on GitHub).
 - **Our code** is AGPL-3.0-or-later. **Our data and documents** are CC BY 4.0.
 - **MIROVA material is not ours to license.** Its code keeps the MIT license. The tables, images and maps copied from its website for comparison follow
-  [MIROVA's terms](https://www.mirovaweb.it/NRT/credits.php): non-commercial use, with attribution; altering or transforming them requires permission. Some of our tables were extracted from its pages, and we do not
-  have that permission yet. [`NOTICE`](NOTICE) (in Spanish) lists every source.
+  [MIROVA's terms](https://www.mirovaweb.it/NRT/credits.php): non-commercial use, with attribution, and limits on altering or transforming them. Some of our tables were extracted from its pages, and that use
+  has not been confirmed with MIROVA. [`NOTICE`](NOTICE) (in Spanish) lists every source.
 
 ## Contact
 
