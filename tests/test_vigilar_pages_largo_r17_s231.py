@@ -202,3 +202,26 @@ def test_workflow_pasa_el_fin_del_job_deploy():
     cmp_ = next(p for p in pasos if p.get("id") == "cmp")
     assert 'select(.name == "deploy")' in art and "completed_at" in art and "desplegado_hasta=" in art
     assert "--desplegado-hasta" in cmp_["run"] and "desplegado_hasta" in cmp_["env"]["DESPLEGADO_HASTA"]
+
+
+# ── segunda verificación de #1406: holgura, registro del salto y saneo del fin del despliegue ─────────────────────
+
+def test_dentro_de_la_holgura_se_compara():
+    """Una réplica que sincroniza unos segundos después del fin del job deploy sigue siendo del despliegue revisado."""
+    r = {"status": 200, "largo": 300, "largo_real": 10, "modificado": FIN_DEPLOY + V.HOLGURA_POSTERIOR_S, "error": None}
+    assert V.revisar(ESPERADO, r, FIN_DEPLOY)
+
+
+def test_el_resultado_cuenta_los_json_saltados():
+    man = {"index.html": V.huella(b"<html></html>"), "periodo.js": V.huella(b"var a;"), JSON: ESPERADO}
+    resp = {"index.html": {"status": 200, "cuerpo": b"<html></html>", "error": None},
+            "periodo.js": {"status": 200, "cuerpo": b"var a;", "error": None},
+            JSON: {"status": 200, "largo": 300, "largo_real": 99, "modificado": FIN_DEPLOY + 180, "error": None}}
+    r = V.vigilar(man, lambda n, t, i: resp[n], intentos=3, espera_s=0, dormir=lambda s: None, log=lambda *_: None,
+                  desplegado_hasta=FIN_DEPLOY)
+    assert r["estado"] == "ok" and r["json_posteriores"] == 1
+
+
+def test_workflow_sanea_el_fin_del_despliegue():
+    wf = (RAIZ / ".github" / "workflows" / "vigilancia-pages.yml").read_text(encoding="utf-8")
+    assert '|| HASTA=""' in wf and 'case "$HASTA" in *[!0-9TZ:-]*) HASTA="";; esac' in wf

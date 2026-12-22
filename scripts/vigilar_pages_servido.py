@@ -26,9 +26,11 @@ QUÉ SE MIRA.
   POR QUÉ SE SALTA UN ARCHIVO MÁS NUEVO: los JSON del tablero cambian con cada commit del NRT y hay despliegues cada
   pocos minutos; en 21 de 62 revisiones verdes llegó otro despliegue mientras corrían (verificador de #1406). Su JSON
   tiene otro largo con todo derecho. Si el `Last-Modified` servido es posterior al fin del job `deploy` revisado
-  (`--desplegado-hasta`), el archivo ya es de un despliegue posterior: no se compara su largo (sí que no llegue vacío)
-  y lo revisa la revisión de ese despliegue. Pages pone `Last-Modified` al desplegar (medido: 10:19:55 a 10:20:00 con
-  el job `deploy` terminado a las 10:20:09 del 2026-12-22; el tar del artefacto traía 10:18:49).
+  (`--desplegado-hasta`) más `HOLGURA_POSTERIOR_S`, el archivo ya es de un despliegue posterior: no se compara su largo
+  (sí que no llegue vacío), se cuenta en `json_posteriores` y lo revisa la revisión de ese despliegue. Pages pone
+  `Last-Modified` al desplegar (medido en 64 cabeceras: 10:19:35 a 10:20:03 con el job `deploy` terminado a las
+  10:20:09 del 2026-12-22; el tar del artefacto traía 10:18:49). La holgura de 60 s cubre una réplica que sincronice
+  tarde; un despliegue siguiente no puede quedar dentro porque antes construye unos 2 minutos.
 Se pide con `Accept-Encoding: gzip`, como un navegador (Pages varía por esa cabecera), y se compara lo descomprimido.
 
 POR QUÉ SIN PARÁMETRO ANTI CACHÉ Y CON ESPERA. El CDN de Pages ignora el query string en su clave de caché (un
@@ -64,6 +66,7 @@ import urllib.request
 import zlib
 
 EXTENSIONES = (".js", ".html", ".css")
+HOLGURA_POSTERIOR_S = 60
 CARPETAS_JSON = ("data/mirova_equivalent", "data/mirova", "data/alerts", "data/cobertura", "data/serie", "data/archivo")
 JSON_SUELTOS = ("data/marcas_preliminares.json",)
 AGENTE = "vrp-chile-vigilancia-pages"
@@ -132,6 +135,12 @@ def _epoch(texto):
         return None
 
 
+def es_posterior(respuesta, desplegado_hasta):
+    """El archivo servido es de un despliegue posterior al revisado (S231, verificadores de #1406)."""
+    return (desplegado_hasta is not None and respuesta.get("modificado") is not None and
+            respuesta["modificado"] > desplegado_hasta + HOLGURA_POSTERIOR_S)
+
+
 def revisar(esperado, respuesta, desplegado_hasta=None):
     """Devuelve None si la respuesta sirve, o el texto del problema.
 
@@ -154,8 +163,7 @@ def revisar(esperado, respuesta, desplegado_hasta=None):
         return "contenido distinto al artefacto: %d bytes servidos, %d en el artefacto" % (len(cuerpo), esperado["bytes"])
     if esperado["tipo"] == "no_vacio":
         real = len(cuerpo) if cuerpo is not None else respuesta.get("largo_real")
-        posterior = (desplegado_hasta is not None and respuesta.get("modificado") is not None and
-                     respuesta["modificado"] > desplegado_hasta)
+        posterior = es_posterior(respuesta, desplegado_hasta)
         if real is not None and real != esperado["bytes"] and not posterior:
             return "largo distinto al artefacto: %d bytes servidos sin comprimir, %d en el artefacto" % (
                 real, esperado["bytes"])
@@ -179,26 +187,33 @@ def vigilar(manifiesto, bajar, intentos, espera_s, espera_inicial_s=0.0, dormir=
     ultimo = {}
     seguidas = 0
     hechos = 0
+    posteriores = 0
     for intento in range(intentos):
         hechos = intento + 1
         malas = set()
+        posteriores = 0
         for nombre in nombres:
-            problema = revisar(manifiesto[nombre], bajar(nombre, manifiesto[nombre]["tipo"], intento),
-                               desplegado_hasta)
+            respuesta = bajar(nombre, manifiesto[nombre]["tipo"], intento)
+            if manifiesto[nombre]["tipo"] == "no_vacio" and es_posterior(respuesta, desplegado_hasta):
+                posteriores += 1
+            problema = revisar(manifiesto[nombre], respuesta, desplegado_hasta)
             if problema:
                 ultimo[nombre] = problema
                 malas.add(nombre)
         malas_por_pasada.append(malas)
         seguidas = seguidas + 1 if not malas else 0
-        log("pasada %d de %d: %d de %d archivos mal" % (hechos, intentos, len(malas), len(nombres)))
+        log("pasada %d de %d: %d de %d archivos mal; %d JSON ya de un despliegue posterior (largo sin comparar)" % (
+            hechos, intentos, len(malas), len(nombres), posteriores))
         if seguidas >= pasadas_limpias:
-            return {"estado": "ok", "problemas": [], "intentos": hechos, "revisados": len(nombres)}
+            return {"estado": "ok", "problemas": [], "intentos": hechos, "revisados": len(nombres),
+                    "json_posteriores": posteriores}
         if intento < intentos - 1:
             dormir(espera_s)
     recientes = set().union(*malas_por_pasada[-3:])
     problemas = [{"archivo": n, "detalle": ultimo[n], "pasadas_mal": sum(n in s for s in malas_por_pasada)}
                  for n in nombres if n in recientes]
-    return {"estado": "mal", "problemas": problemas, "intentos": hechos, "revisados": len(nombres)}
+    return {"estado": "mal", "problemas": problemas, "intentos": hechos, "revisados": len(nombres),
+            "json_posteriores": posteriores}
 
 
 def codigo_salida(resultado):
@@ -229,6 +244,8 @@ def bajar_de_la_red(base, timeout_s=60):
                     with pedir(url, "HEAD", "identity") as r2:
                         real = r2.headers.get("Content-Length")
                         enc2 = (r2.headers.get("Content-Encoding") or "identity").lower()
+                        # La fecha de la misma variante cuyo largo se compara (verificador de #1406, H3).
+                        modificado = _epoch(r2.headers.get("Last-Modified")) or modificado
                     if real is not None and enc2 == "identity":
                         return {"status": status, "largo": int(largo), "largo_real": int(real),
                                 "modificado": modificado, "error": None}

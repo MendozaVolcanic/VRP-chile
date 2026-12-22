@@ -81,7 +81,8 @@ jobs:
           case "$CORRIDA" in ''|*[!0-9]*) echo "::error::corrida invalida: '$CORRIDA'"; exit 2;; esac
           echo "corrida=$CORRIDA" >> "$GITHUB_OUTPUT"
           # S231 (C-06): fin del job deploy, para no comparar el largo de un JSON que ya es de un despliegue posterior.
-          HASTA=$(gh api "repos/$GH_REPO/actions/runs/$CORRIDA/jobs" --jq '[.jobs[] | select(.name == "deploy") | .completed_at][0] // ""' || true)
+          HASTA=$(gh api "repos/$GH_REPO/actions/runs/$CORRIDA/jobs" --jq '[.jobs[] | select(.name == "deploy") | .completed_at][0] // ""') || HASTA=""
+          case "$HASTA" in *[!0-9TZ:-]*) HASTA="";; esac
           echo "desplegado_hasta=$HASTA" >> "$GITHUB_OUTPUT"
           N=$(gh api "repos/$GH_REPO/actions/runs/$CORRIDA/artifacts" \
                 --jq '[.artifacts[] | select(.name == "github-pages" and (.expired | not))] | length')
