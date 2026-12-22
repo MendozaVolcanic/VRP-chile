@@ -28,15 +28,15 @@ This project is not affiliated with MIROVA, and MIROVA has not reviewed it. Any 
 
 ## How well it matches MIROVA
 
-Satellite passes over the 11 volcanoes, counting only alerts near the crater, from the [weekly audit of 21 December 2026](https://github.com/MendozaVolcanic/VRP-chile/blob/75bbee0a350af08c0894f2649e50745855baae4f/data/audit_continuous/latest.json):
+Satellite passes over the 11 volcanoes from 22 October to 21 December 2026, counting only alerts near the crater:
 
-| Sensor | MIROVA alerts we also published, day and night | We published, MIROVA reported no heat all night |
-|---|---|---|
-| VIIRS 375 m | 98.2% of 400 passes | 13 of 1,257 passes |
-| VIIRS 750 m | 98.2% of 167 passes | 1 of 2,111 passes |
-| MODIS | 91.7% of 12 passes (too few to judge) | 0 of 308 passes |
+| Sensor | Night: MIROVA alerts we also published | Day: MIROVA alerts we also published | We published, MIROVA reported no heat |
+|---|---|---|---|
+| VIIRS 375 m | 98.6% of 424 passes | 96.4% of 55 passes | 13 of 1,257 passes |
+| VIIRS 750 m | 98.1% of 156 passes | 95.8% of 48 passes | 1 of 2,111 passes |
+| MODIS | 97.2% of 71 passes | 80.0% of 20 passes | 0 of 308 passes |
 
-The first column of figures covers 3 November to 21 December (MODIS from 2 December); the second, night passes from 22 October to 21 December. When both detect heat, the typical (median) power is within 3% of MIROVA's for every volcano and sensor with at least 10 nights. MIROVA alerts of 0.05 MW or less count
+The first two columns come from [`experiments/_s232_portada/`](experiments/_s232_portada/), and the last one, day and night together, from the [weekly audit of 21 December](https://github.com/MendozaVolcanic/VRP-chile/blob/75bbee0a350af08c0894f2649e50745855baae4f/data/audit_continuous/latest.json). When both detect heat, the typical (median) power is within 3% of MIROVA's for every volcano and sensor with at least 10 nights. MIROVA alerts of 0.05 MW or less count
 as "no heat". MIROVA's values come from its public pages, partly read from images, so they can contain reading errors. The [latest audit](data/audit_continuous/latest.json)
 is replaced every week.
 
