@@ -6169,13 +6169,13 @@ async function iniciarTablero() {
     hotspotFilter.value = hotspotFilter.options[0].value;
   }
 
-  if (typeof EvaluacionPreliminares !== "undefined") EvaluacionPreliminares.cargarMarcas(BASE_PATH + "data/marcas_preliminares.json").then(J => { if (J) { buildCards(); buildAlertSummary(); buildOverviewMap(); updateHotspotLayer(); if (currentVolcano && esPreliminar(currentVolcano)) renderDetail(); } });   // S230 (fase 2): marcas de los preliminares; si no cargan, nada se marca
   buildAlertSummary();
   revisarNuevos();   // S222: la carga fija la línea base contra lo ya visto y enciende los recuadros pendientes
   buildCards();
   buildOverviewMap();
   buildNRTTable();
   renderDetail(); if (volcanPedidoEnUrl) irAlDetalle();   // S223 (P8): un enlace con ?volcano= (mosaico, chat) lleva al detalle, como el clic en la tarjeta; en el celular quedaba 7 pantallas más abajo. Misma línea por G8
+  if (typeof EvaluacionPreliminares !== "undefined") EvaluacionPreliminares.cargarMarcas(BASE_PATH + "data/marcas_preliminares.json").then(J => { if (J) { buildCards(); buildAlertSummary(); buildOverviewMap(); updateHotspotLayer(); if (currentVolcano && esPreliminar(currentVolcano)) renderDetail(); } });   // S230 (fase 2): marcas de los preliminares; si no cargan, nada se marca
 
   // F30 Bug 8 fix (S74): auto-refresh cada 15 min (antes 5 min). NRT cron
   // corría cada 2 h (hoy cada hora): polling 5min generaba ~540 fetches/h al CDN GitHub Pages
