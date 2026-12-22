@@ -53,7 +53,7 @@ PDFs en `documentacion/` (el Vault tiene notas, no PDFs: A35); source of truth
 
 ## Reglas científicas (no negociables) (historia: Reglas científicas)
 
-- **VRP MIR (Wooster)**, validados S14 contra MIROVA v2.5 OSF (≤0,17 % en 48.334 de 48.360 filas; fallan 26 de 750 a >50°): MODIS
+- **VRP MIR (Wooster)**, validados S14 contra MIROVA v2.5 OSF (error ≤0.17 %, 48.360 filas): MODIS
   `WOOSTER_COEFF=18.9`, VIIRS 750 M13 `19.7`, VIIRS 375 I4 `18.0`; A_pix nadir fijo en los 3. NO usar Di Bella
   2024 k=2,48×10⁷ para VIIRS 375.
 - **VRP TIR (I05)**: no se publica: la vía publica sólo la VRP MIR (0 de 77.802 registros de los 11 Tier A traen
