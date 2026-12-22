@@ -138,15 +138,17 @@ def bloque_yaml(medidas, crateres):
                       f"mediana {m['dispersion_mediana_m']} m, a {m['dist_al_vent_m']} m del punto vent de volcanoes.yaml; "
                       f"percentil 95 de la distancia de los píxeles NHI al centro, {m['p95_dist_m']} m.")
         else:
-            fuente = (f"Centro del cráter activo: {c['fuente_centro']}. Sin superficie caliente medida: {m['n_con_nhi']} "
+            fuente = (f"{c['fuente_centro']}. Sin superficie caliente medida: {m['n_con_nhi']} "
                       f"tomas con píxeles NHI de {m['n_revisadas']} revisadas ({m['desde']} a {m['hasta']}, "
                       f"scripts/medir_centros_nhi.py, S231).")
-        fuente += f" Radio del cráter activo: {c['fuente_radio']}."
+        # S231: foco y fuente_radio como campos propios, igual que lascar_crater y chillan_crater (#1404).
+        que = {"domo": "complejo de domos", "lago_de_lava": "lago de lava"}.get(c["foco"], "cráter activo")
         lineas += [f"  - id: {aid}", f"    volcan: {m['volcan']}",
-                   f'    nombre: "{nombre}, cráter activo (círculo de {p["radio_m"]} m)"',
+                   f'    nombre: "{nombre}, {que} (círculo de {p["radio_m"]} m)"',
                    f"    lat: {p['lat']}", f"    lon: {p['lon']}", "    forma: circulo", f"    radio_m: {p['radio_m']}",
                    f"    recorte_m: {p['recorte_m']}", f"    tesela: {m['tesela']}", '    desde: "2025-01-01"',
-                   f"    superficie_caliente: {p['superficie_caliente']}", "    fuente_centro: >-", f"      {fuente}"]
+                   f"    superficie_caliente: {p['superficie_caliente']}", "    fuente_centro: >-", f"      {fuente}",
+                   f"    foco: {c['foco']}", "    fuente_radio: >-", f"      {c['fuente_radio']}."]
     if revisar:
         raise ValueError("revisar a mano antes de escribir la configuración: " + "; ".join(revisar))
     return "\n".join(lineas) + "\n"
