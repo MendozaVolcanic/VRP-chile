@@ -11,8 +11,18 @@
     incendio_lejano: { corto: "Lejanas: incendios", largo: "Las detecciones lejanas de verano son incendios forestales (frentes de fuego y humo en Sentinel-2). Las de cráter no tienen respaldo." },
     fuente_dudosa: { corto: "Fuente repetida, sin confirmar", largo: "Hay un punto que se repite, pero se ve igual o más cuando el satélite mira de lado, que es más propio de un artefacto que de un foco. Falta confirmarlo en terreno." },
     aislada: { corto: "Detecciones sueltas", largo: "Lo publicado aquí son detecciones aisladas o de borde de barrido: no se repiten en otra pasada de la noche ni dejan rastro en la imagen de día. No se distinguen del ruido del detector." },
-    sin_publicadas: { corto: "Sin detecciones publicadas", largo: "En «Solo cráter» no hay ninguna detección publicada en su historia (desde el 2025-02-15): el detector no ha marcado nada junto al cráter." },   // S231: clase que sólo da el recálculo
   };
+  // S231 (verificador de #1405): los textos de arriba describen la foto de S230 (cifras, meses, imagen de Sentinel-2).
+  // Cuando la clase viene del recálculo, el texto dice sólo el criterio con que el guion la decide
+  // (scripts/build_marcas_preliminares.py, clase_volcan y clasificar), que vale para cualquier volcán y cualquier fecha.
+  const TEXTOS_RECALCULO = {
+    volcanico: "Hay un punto junto al cráter que se repite más noches de las que daría el azar y que se ve más cuando el satélite pasa encima que cuando mira de lado: así se comporta un foco real, como una fumarola. Lo demás que se publique aquí se mira con la misma cautela que en el resto.",
+    agua: "La mitad o más de las detecciones publicadas caen sobre agua (lago): de noche el agua queda más tibia que la roca vecina y el detector la marca. No es calor volcánico.",
+    fuente_dudosa: "Hay un punto que se repite más noches de las que daría el azar, pero no se ve más cuando el satélite pasa encima que cuando mira de lado, como haría un foco real. Falta confirmarlo.",
+    aislada: "Las detecciones publicadas no forman un punto que se repita más de lo que daría el azar ni caen sobre agua: son sueltas o de borde del barrido. No se distinguen del ruido del detector.",
+    sin_publicadas: "El tablero no ha publicado ninguna detección en «Solo cráter» desde que empieza su serie",
+  };
+  const CORTO_SIN_PUBLICADAS = "Sin detecciones publicadas";
   const CLASE = {
     Irruputuncu: "volcanico", Guallatiri: "volcanico",
     LagunaDelMaule: "agua", CarranLosVenados: "agua",
@@ -26,10 +36,12 @@
   // clase sin texto, se usa la tabla fija. El texto largo dice la fecha del recálculo.
   function evaluacionDe(v, J) {
     if (!v || v.fuente !== "sombra_34") return null;
-    const deJ = J && J.volcanes && J.volcanes[v.name] ? J.volcanes[v.name].clase : null;
-    if (deJ && TEXTOS[deJ]) {
-      const t = TEXTOS[deJ];
-      return { clase: deJ, corto: t.corto, largo: t.largo + " Evaluación recalculada el " + J.calculado_utc + " UTC con lo publicado hasta entonces.", calculado_utc: J.calculado_utc };
+    const reg = J && J.volcanes && J.volcanes[v.name] ? J.volcanes[v.name] : null, deJ = reg ? reg.clase : null;
+    const corto = deJ === "sin_publicadas" ? CORTO_SIN_PUBLICADAS : (deJ && TEXTOS[deJ] ? TEXTOS[deJ].corto : null);
+    if (corto) {
+      let largo = TEXTOS_RECALCULO[deJ] || TEXTOS[deJ].largo;   // incendio_lejano viene fijo de la imagen óptica de S230
+      if (deJ === "sin_publicadas") largo += reg.primer_record ? " (" + String(reg.primer_record).slice(0, 10) + ")." : ".";
+      return { clase: deJ, corto, largo: largo + " Evaluación recalculada el " + J.calculado_utc + " UTC con lo publicado hasta entonces.", calculado_utc: J.calculado_utc };
     }
     const clase = CLASE[v.name] || "aislada";
     return Object.assign({ clase }, TEXTOS[clase]);
@@ -61,8 +73,8 @@
   // sin la banda de 375 m, la banda más fina del mismo paso no ve calor ahí, firma de un artefacto de la banda M (51 de
   // 60 en la auditoría). null en v750_sin_banda_i (no es VIIRS 750 o no hay banda I válida) no marca.
   const TXT_MARCA = {
-    agua: { corto: "calor de lago", largo: "El píxel cae sobre agua: de noche el lago queda más tibio que la roca vecina y el detector lo marca." },
-    borde: { corto: "borde del barrido, un píxel", largo: "El satélite miraba muy de lado y la detección es un solo píxel; en el borde del barrido el píxel es más grande y ruidoso que bajo el satélite." },
+    agua: { corto: "calor de lago", largo: "El píxel más caliente cae sobre agua, o el punto que se repite está mayormente sobre agua: de noche el lago queda más tibio que la roca vecina y el detector lo marca." },
+    borde: { corto: "borde del barrido, un píxel", largo: "El satélite miraba muy de lado (55° o más desde la vertical) y la detección es un solo píxel, sin punto que se repita ni agua; en el borde del barrido el píxel es más grande y ruidoso que bajo el satélite." },
     sin_replica: TXT_SIN_REPLICA,
     v750_sin_banda_i: { corto: "VIIRS 750 sin respaldo de la banda de 375 m", largo: "La banda de 375 m del mismo paso, más fina, no ve calor en ese lugar: es la firma de un artefacto de la banda de 750 m." },
   };

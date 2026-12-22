@@ -29,7 +29,7 @@ MOS = (FRONT / "mosaico.html").read_text(encoding="utf-8")
 requiere_node = pytest.mark.skipif(shutil.which("node") is None, reason="node no disponible")
 
 J = {"calculado_utc": "2026-12-21 02:50",
-     "volcanes": {"MochoChoshuenco": {"clase": "aislada"}, "Taapaca": {"clase": "sin_publicadas"},
+     "volcanes": {"MochoChoshuenco": {"clase": "aislada"}, "Taapaca": {"clase": "sin_publicadas", "primer_record": "2026-11-14 05:30"},
                   "Antuco": {"clase": "clase_que_no_existe"}, "Lascar": {"clase": "volcanico"}},
      "detecciones": {
          "Antuco|2026-12-19 05:42|VIIRS_NOAA21_750": {"agua": True, "borde": True, "sin_replica": True, "v750_sin_banda_i": True},
@@ -72,6 +72,18 @@ def test_clase_del_json_y_caida_a_la_tabla_fija():
 
 
 @requiere_node
+def test_texto_recalculado_dice_el_criterio_y_no_la_foto():
+    # verificador de #1405: el texto de la foto S230 afirmaba cifras e imágenes que el recálculo no mira
+    out = _node(
+        "const P = n => ({name: n, fuente: 'sombra_34'});"
+        "process.stdout.write(JSON.stringify([E.evaluacionDe(P('Taapaca'), J).largo, E.evaluacionDe(P('MochoChoshuenco'), J).largo,"
+        " E.evaluacionDe(P('MochoChoshuenco'), null).largo]));")
+    assert "2026-11-14" in out[0] and "2025-02-15" not in out[0]
+    assert "imagen" not in out[1] and "Sentinel" not in out[1]
+    assert out[2] == _node("process.stdout.write(JSON.stringify(E.TEXTOS.fuente_dudosa.largo));")   # sin archivo, la foto aprobada
+
+
+@requiere_node
 def test_marcas_por_deteccion():
     out = _node(
         "const A = {name: 'Antuco', fuente: 'sombra_34'};"
@@ -95,9 +107,15 @@ def test_aviso_fijo_solo_en_longavi():
 
 def test_paginas_pasan_las_marcas_repintan_y_avisan():
     for s in (IDX, MOS):
-        assert "EvaluacionPreliminares.evaluacionDe(v, EvaluacionPreliminares.marcas)" in s
         assert "EvaluacionPreliminares.avisoFijoDe(v)" in s
-    assert re.search(r'cargarMarcas\(BASE_PATH \+ "data/marcas_preliminares\.json"\)[^\n]*?buildCards\(\)', IDX)
+    assert IDX.count("EvaluacionPreliminares.evaluacionDe(v, EvaluacionPreliminares.marcas)") == 2   # tarjeta y globo
+    assert "EvaluacionPreliminares.evaluacionDe(v)" not in IDX and "EvaluacionPreliminares.evaluacionDe(v)" not in MOS
+    assert MOS.count("EvaluacionPreliminares.evaluacionDe(v, EvaluacionPreliminares.marcas)") == 1
+    assert re.search(r'const a = el\("div", "vc-aviso-fijo"\);[^\n]*nameDiv\.appendChild\(a\)', IDX), "el aviso no llega a la tarjeta"
+    assert re.search(r'metrics\.appendChild\(el\("div", \{ className: "mc-aviso-fijo"', MOS), "el aviso no llega al mosaico"
+    llegada = re.search(r'cargarMarcas\(BASE_PATH \+ "data/marcas_preliminares\.json"\)[^\n]*', IDX).group(0)
+    for f in ("buildCards()", "buildOverviewMap()", "updateHotspotLayer()", "renderDetail()"):
+        assert f in llegada, f + " no se repinta al llegar las marcas"
     assert re.search(r'cargarMarcas\(BASE_PATH \+ "data/marcas_preliminares\.json"\)[^\n]*?renderMosaico\(\)', MOS)
     assert _fuente(IDX, "updateHotspotLayer").count("EvaluacionPreliminares.htmlMarcas(") == 1
     assert _fuente(IDX, "renderDetail").count("EvaluacionPreliminares.htmlMarcas(") == 1

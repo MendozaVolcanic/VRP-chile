@@ -6169,7 +6169,7 @@ async function iniciarTablero() {
     hotspotFilter.value = hotspotFilter.options[0].value;
   }
 
-  if (typeof EvaluacionPreliminares !== "undefined") EvaluacionPreliminares.cargarMarcas(BASE_PATH + "data/marcas_preliminares.json").then(J => { if (J) { buildCards(); buildAlertSummary(); updateHotspotLayer(); } });   // S230 (fase 2): marcas de los preliminares; si no cargan, nada se marca
+  if (typeof EvaluacionPreliminares !== "undefined") EvaluacionPreliminares.cargarMarcas(BASE_PATH + "data/marcas_preliminares.json").then(J => { if (J) { buildCards(); buildAlertSummary(); buildOverviewMap(); updateHotspotLayer(); if (currentVolcano && esPreliminar(currentVolcano)) renderDetail(); } });   // S230 (fase 2): marcas de los preliminares; si no cargan, nada se marca
   buildAlertSummary();
   revisarNuevos();   // S222: la carga fija la línea base contra lo ya visto y enciende los recuadros pendientes
   buildCards();
