@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VRP Chile: LABORATORIO, superficie caliente con Sentinel-2 y Landsat (NHI)</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+  <style>
+    :root { --bg:#1a1a2e; --surface:#16213e; --card:#0f3460; --border:#1a3a5c; --text:#e0e6f0; --muted:#8fa3ba;
+            --media:#e6c200; --alta:#e8371b; --extrema:#9b1fa8; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font-family:'Segoe UI',system-ui,sans-serif; }
+    header { padding:12px 22px; background:linear-gradient(135deg,#0d1b2a,#1a2744); border-bottom:2px solid #1e3a5f; }
+    header h1 { margin:0; font-size:1.15rem; }
+    header .sub { font-size:.78rem; color:var(--muted); margin-top:3px; }
+    header a { color:#ffd54f; }
+    .controles { display:flex; flex-wrap:wrap; gap:14px; align-items:center; padding:10px 22px; background:var(--surface);
+                 border-bottom:1px solid var(--border); font-size:.8rem; }
+    select, button { background:var(--card); color:var(--text); border:1px solid var(--border); border-radius:5px;
+                     padding:4px 9px; font-size:.8rem; cursor:pointer; }
+    main { padding:16px 22px; max-width:1700px; margin:0 auto; }
+    .aviso { background:#2a2440; border-left:4px solid #ffd54f; padding:9px 13px; font-size:.8rem; line-height:1.45;
+             margin-bottom:14px; color:#d9d2ef; }
+    .rejilla { display:grid; grid-template-columns:minmax(330px,1fr) minmax(420px,1.25fr); gap:18px; }
+    @media (max-width: 900px) { .rejilla { grid-template-columns:1fr; } }
+    .panel { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:10px 12px; }
+    .panel h2 { font-size:.9rem; margin:0 0 8px; color:#cfe0f5; }
+    .leyenda { display:flex; gap:12px; flex-wrap:wrap; font-size:.75rem; color:var(--muted); margin-bottom:8px; }
+    .leyenda i { display:inline-block; width:11px; height:11px; margin-right:4px; vertical-align:-1px; }
+    #mosaico { display:grid; grid-template-columns:repeat(auto-fill,minmax(112px,1fr)); gap:8px; max-height:1100px; overflow:auto; }
+    .ficha { background:#0c1a2e; border:1px solid var(--border); border-radius:6px; padding:4px; cursor:pointer; text-align:center; }
+    .ficha.sel { border-color:#ffd54f; }
+    .ficha canvas { width:100%; image-rendering:pixelated; display:block; border-radius:6px; }
+    .ficha .f { font-size:.68rem; color:var(--muted); margin-top:3px; }
+    .ficha .n { font-size:.72rem; }
+    .ficha.nube { opacity:.55; }
+    .ficha.landsat { border-color:#2f6f8f; }
+    .graf { position:relative; height:230px; margin-bottom:10px; }
+    #modal { position:fixed; inset:0; background:rgba(0,0,0,.82); display:none; align-items:center; justify-content:center; z-index:9; }
+    #modal .caja { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:14px; max-width:96vw; }
+    #modal canvas { image-rendering:pixelated; width:min(560px,86vw); height:auto; display:block; }
+    #modal .det { font-size:.8rem; color:var(--muted); margin-top:8px; line-height:1.5; }
+    .vacio { color:var(--muted); font-size:.85rem; padding:20px; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Laboratorio: superficie caliente con Sentinel-2 y Landsat 8/9 (índice NHI, píxel de 20 y 30 m)</h1>
+  <div class="sub">Píxeles calientes por intensidad dentro de un área chica sobre el cráter, su radiancia SWIR y el VRP
+    nocturno del mismo volcán. Experimental: no entra al VRP ni a las alertas. <a href="./">Volver al Laboratorio</a></div>
+</header>
+<div class="controles">
+  <label>Área <select id="sel-area"></select></label>
+  <label>Desde <select id="sel-periodo">
+    <option value="0">toda la serie</option><option value="730">2 años</option><option value="365">1 año</option>
+    <option value="90">90 días</option></select></label>
+  <label>Satélite <select id="sel-sensor"><option value="s2">Sentinel-2 (20 m)</option>
+    <option value="landsat">Landsat 8/9 (30 m)</option><option value="ambos">los dos</option></select></label>
+  <label>Unidad <select id="sel-unidad"><option value="px">píxeles</option><option value="ha">hectáreas</option></select></label>
+  <label><input type="checkbox" id="chk-solo-nhi"> sólo tomas con píxeles NHI</label>
+  <label><input type="checkbox" id="chk-sin-pintar"> imagen sin pintar</label>
+  <span id="estado" style="color:var(--muted)"></span>
+</div>
+<main>
+  <div class="aviso">
+    <b>Cómo leerlo.</b> Sentinel-2 mira de día en el infrarrojo de onda corta (1,6 y 2,2 µm) con píxeles de 20 m: un lago
+    de lava o un respiradero incandescente de pocas decenas de metros emite ahí más que la luz solar que refleja la roca.
+    El índice NHI (NHI Tool v1.5; Genzano et al. 2020, Remote Sensing 12:3232) los separa en tres intensidades:
+    <span style="color:var(--media)">media-baja</span> (2,2 µm supera a 1,6 µm),
+    <span style="color:var(--alta)">alta</span> (además 1,6 µm supera a 0,86 µm) y
+    <span style="color:#c45bd6">extrema</span> (1,6 µm casi saturado). El VRP de VRP Chile y de MIROVA mide de noche, a 4 µm,
+    con píxeles de 375 a 1000 m. <b>No se comparan valor a valor:</b> el SWIR es de día y suma luz solar reflejada; la suma
+    de radiancia no es potencia (no hay MW sin suponer temperatura y área); el SWIR ve sobre todo lo muy caliente y el
+    infrarrojo medio también lo tibio; B11 y B12 saturan sobre lava expuesta (píxel sin clase en el centro); y un cero con
+    nube o pluma sobre el cráter es «no observable», no «frío». Se comparan tendencias.<br>
+    <b>Landsat 8/9</b> (OLI, mismas longitudes de onda, mismo índice con las reglas de Landsat del NHI Tool) agrega
+    tomas en días sin Sentinel-2, pero con píxel de 30 m: cada píxel cubre 2,25 veces el área de uno de 20 m, así que la
+    misma fuente da menos píxeles y más mezclados con roca fría; una fuente de pocos metros que en 20 m pasa el umbral
+    puede quedar bajo él en 30 m. Por eso, con Landsat a la vista, (a) y (b) se miden por área (hectáreas y radiancia
+    por el área del píxel) y no se compara píxel a píxel. Se usan todas las escenas diurnas de Landsat 8 y 9 (T1, T2 y,
+    mientras llega el T1, la RT), un conjunto algo más amplio que el que carga el NHI Tool.<br>
+    <b>Historia Landsat parcial.</b> La carga inicial se cortó el 2026-12-21 por una mantención programada de la API de
+    USGS: Villarrica tiene 104 escenas Landsat de 2022 a 2026 (de unas 380) y Cordón Caulle sólo Sentinel-2. La serie
+    diaria agrega las escenas de los últimos 30 días; las anteriores se completan con una carga en local, una vez que
+    USGS responda, y esta nota se quita entonces.
+  </div>
+  <div class="rejilla">
+    <div class="panel">
+      <h2 id="tit-mosaico">Recortes por fecha</h2>
+      <div class="leyenda"><span><i style="background:var(--media)"></i>media-baja</span><span><i style="background:var(--alta)"></i>alta</span>
+        <span><i style="background:var(--extrema)"></i>extrema</span><span>círculo: área contada · barra: 100 m · fondo: falso color 2,2-1,6-0,86 µm (B12-B11-B8A; en Landsat B7-B6-B5) · borde azul y rótulo: Landsat</span></div>
+      <div id="mosaico"></div>
+    </div>
+    <div class="panel">
+      <h2 id="tit-pix">(a) Píxeles NHI en el área, por intensidad</h2><div class="graf"><canvas id="g-pix"></canvas></div>
+      <h2 id="tit-rad">(b) Radiancia SWIR sumada de esos píxeles (de día, emitida y reflejada)</h2><div class="graf"><canvas id="g-rad"></canvas></div>
+      <h2>(c) VRP nocturno en el infrarrojo medio (MW)</h2><div class="graf"><canvas id="g-vrp"></canvas></div>
+      <div id="fuentes" style="font-size:.72rem;color:var(--muted);line-height:1.45"></div>
+    </div>
+  </div>
+</main>
+<div id="modal"><div class="caja"><canvas id="m-canvas"></canvas><div class="det" id="m-det"></div>
+  <div style="margin-top:8px"><button id="m-ant">◀ anterior</button> <button id="m-sig">siguiente ▶</button>
+  <button id="m-pintar">pintar / sin pintar</button> <button id="m-cerrar">cerrar</button></div></div></div>
+<script src="nhi.js"></script>
+</body>
+</html>

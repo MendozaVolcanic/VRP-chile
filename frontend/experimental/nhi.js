@@ -1,0 +1,255 @@
+// S230. Visor de laboratorio: píxeles calientes de Sentinel-2 (20 m) y Landsat 8/9 (30 m, S231) por intensidad NHI y
+// VRP nocturno del mismo volcán.
+// Lee data/laboratorio_nhi/indice.json y data/laboratorio_nhi/<id>/serie.json (esquema lab-nhi-v1, los escribe
+// swir/laboratorio_nhi.py) y los recortes PNG de cada toma. Sólo muestra: no calcula detecciones.
+"use strict";
+const BASE = "../data/laboratorio_nhi/";
+const COL = { media: "#e6c200", alta: "#e8371b", extrema: "#9b1fa8", total: "#d0d6de", b11: "#4f7bff", b12: "#2fbf5a" };
+// Un cero con el área tapada se marca como «posible nube», no como frío: la mitad o más del área tapada (Sentinel-2: 705
+// nm sobre 70, el filtro de nube y nieve del propio NHI Tool; Landsat: nube, cirro o nieve en QA_PIXEL de USGS) o, en
+// tomas sin ese dato, la escena más de 50 % nublada.
+const NUBE_PCT = 50, FRAC_705 = 0.5;
+const estado = { serie: null, area: null, todas: [], tomas: [], visibles: [], sel: -1, sinPintar: false, graficos: {},
+                 sensor: "s2", unidad: "px" };
+const $ = (id) => document.getElementById(id);
+
+function esNube(t) {
+  if (t.n_total !== 0) return false;
+  if (t.frac_area_brillante != null) return t.frac_area_brillante >= FRAC_705;
+  return (t.nubes_escena_pct ?? 0) > NUBE_PCT;
+}
+function fecha(t) { return t.fecha_utc.slice(0, 10); }
+function esLandsat(t) { return (t.sensor || "S2") !== "S2"; }
+// POR QUÉ hectáreas: un píxel de Landsat (30 m) cubre 2,25 veces el área de uno de Sentinel-2 (20 m); contar píxeles
+// de los dos en el mismo eje compara cosas distintas. En hectáreas (píxeles por su área) y la radiancia por su área
+// (suma por el área del píxel, en kW sr-1 µm-1) quedan en la misma escala, aunque Landsat mezcla más (ver la página).
+function porArea(t, v) { return estado.unidad === "ha" ? v * (t.pixel_m || 20) ** 2 / 1e4 : v; }
+function radPorArea(t, v) { return estado.unidad === "ha" ? v * (t.pixel_m || 20) ** 2 / 1e3 : v; }
+
+async function json(url) {
+  const r = await fetch(url, { cache: "no-cache" });
+  if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
+  return r.json();
+}
+
+function cargarImagen(src) {
+  return new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = mal; i.src = src; });
+}
+
+// Dibuja el recorte agrandado sin suavizar, el círculo del área y una barra de 100 m. Con `mediaVentanaM`, sólo una
+// ventana de ese semilado alrededor del centro del área (el mosaico la usa para acercarse al cráter, como la lámina).
+function dibujar(canvas, img, t, ancho, mediaVentanaM) {
+  const area = estado.serie.area, pm = t.pixel_m || 20;
+  let [cx, cy] = t.centro_px || [img.width / 2, img.height / 2];
+  let sx = 0, sy = 0, sw = img.width, sh = img.height;
+  if (mediaVentanaM) {
+    const h = Math.min(Math.ceil(mediaVentanaM / pm), Math.floor(img.width / 2));
+    sx = Math.max(0, Math.round(cx) - h); sy = Math.max(0, Math.round(cy) - h);
+    sw = Math.min(img.width - sx, 2 * h); sh = Math.min(img.height - sy, 2 * h);
+    cx -= sx; cy -= sy;
+  }
+  // Escala entera (píxeles nítidos) para que el lienzo quede cerca de `ancho` sea cual sea el tamaño del recorte.
+  const escala = Math.max(1, Math.round(ancho / sw));
+  canvas.width = sw * escala; canvas.height = sh * escala;
+  const c = canvas.getContext("2d");
+  c.imageSmoothingEnabled = false;
+  c.drawImage(img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+  c.strokeStyle = "rgba(255,255,255,.85)"; c.lineWidth = Math.max(1, escala / 4);
+  c.beginPath();
+  if (area.forma === "circulo") c.arc(cx * escala, cy * escala, (area.radio_m / pm) * escala, 0, 2 * Math.PI);
+  else { const s = (area.semilado_m / pm) * escala; c.rect(cx * escala - s, cy * escala - s, 2 * s, 2 * s); }
+  c.stroke();
+  const barraM = sw * pm > 1500 ? 1000 : 100;
+  const largo = (barraM / pm) * escala, y = canvas.height - 2.5 * escala, letra = Math.max(10, Math.round(canvas.width / 28));
+  c.fillStyle = "#fff"; c.fillRect(canvas.width - largo - 2 * escala, y, largo, Math.max(2, escala / 2));
+  if (canvas.width >= 300) { c.font = `${letra}px sans-serif`; c.fillText(barraM === 1000 ? "1 km" : "100 m", canvas.width - largo - 2 * escala, y - letra / 2); }
+  if (esLandsat(t) && canvas.width >= 120) { c.font = `bold ${letra}px sans-serif`; c.fillStyle = "#7fd3ff"; c.fillText(t.sensor, 4, letra + 2); }
+}
+
+// Semilado de la ventana del mosaico: 1,6 veces el área, al menos 120 m.
+function ventanaMosaico() {
+  const a = estado.serie.area;
+  return Math.max(120, 1.6 * (a.forma === "circulo" ? a.radio_m : a.semilado_m));
+}
+
+function urlRecorte(t, sinPintar) {
+  // Sin píxeles NHI se guarda una sola imagen (pintada y sin pintar son iguales): png_sin_pintar false.
+  const img = sinPintar && t.png_sin_pintar !== false;
+  return `${BASE}${estado.area}/recortes/${t.id}${img ? "_img" : ""}.png`;
+}
+
+async function pintarMosaico() {
+  const m = $("mosaico"); m.innerHTML = "";
+  const lista = estado.visibles.slice().reverse();          // lo más nuevo arriba
+  if (!lista.length) { m.innerHTML = '<div class="vacio">Sin tomas en este período.</div>'; return; }
+  for (const t of lista) {
+    const d = document.createElement("div");
+    d.className = "ficha" + (esLandsat(t) ? " landsat" : "") + (esNube(t) ? " nube" : "") + (estado.tomas.indexOf(t) === estado.sel ? " sel" : "");
+    const cv = document.createElement("canvas");
+    d.appendChild(cv);
+    d.insertAdjacentHTML("beforeend", `<div class="f">${fecha(t)}</div><div class="n">${esNube(t) ? "nube o nieve" :
+      `${t.n_total} px <span style="color:${COL.alta}">${t.n_alta}</span>/<span style="color:${COL.media}">${t.n_media_baja}</span>/<span style="color:#c45bd6">${t.n_extrema}</span>`}</div>`);
+    d.onclick = () => abrir(estado.tomas.indexOf(t));
+    m.appendChild(d);
+    cargarImagen(urlRecorte(t, estado.sinPintar)).then((img) => dibujar(cv, img, t, 240, ventanaMosaico())).catch(() => { cv.height = 0; });
+  }
+}
+
+async function abrir(i) {
+  if (i < 0 || i >= estado.tomas.length) return;
+  estado.sel = i;
+  const t = estado.tomas[i];
+  try {
+    const img = await cargarImagen(urlRecorte(t, estado.sinPintar));
+    dibujar($("m-canvas"), img, t, 560);
+  } catch (e) { $("m-det").textContent = "No se pudo cargar el recorte."; }
+  const pm = t.pixel_m || 20, ha = (n) => (n * pm * pm / 1e4).toFixed(2);
+  $("m-det").innerHTML = `<b>${t.fecha_utc.replace("T", " ")}</b> · ${t.plataforma} · ${esLandsat(t) ? "ruta y fila" : "tesela"} ${t.tesela}
+    · píxel de ${pm} m · nubes de la escena ${(t.nubes_escena_pct ?? 0).toFixed(0)} %<br>
+    Píxeles NHI en el área: <b>${t.n_total}</b> de ${t.n_pix_area} (alta ${t.n_alta}, media-baja ${t.n_media_baja}, extrema ${t.n_extrema}) = ${ha(t.n_total)} ha<br>
+    Área tapada por nube o nieve (${(t.banda_brillo || "B5 705 nm").startsWith("QA") ? "máscara QA_PIXEL de USGS" : (t.banda_brillo || "B5 705 nm") + " brillante"}): ${t.frac_area_brillante != null ? Math.round(100 * t.frac_area_brillante) + " %" : "sin dato"}<br>
+    Radiancia sumada: ${esLandsat(t) ? "B6" : "B11"} ${t.suma_b1600.toFixed(0)} · ${esLandsat(t) ? "B7" : "B12"} ${t.suma_b2200.toFixed(0)} W m⁻² sr⁻¹ µm⁻¹${t.href_l2a_corregido ? "<br>Ruta del catálogo corregida al bucket L1C." : ""}`;
+  $("modal").style.display = "flex";
+  marcarFecha(t);
+}
+
+function marcarFecha(t) {
+  for (const g of Object.values(estado.graficos)) {
+    g.options.plugins.lineaFecha = { x: Date.parse(t.fecha_utc) };
+    g.update("none");
+  }
+}
+
+const pluginLinea = {
+  id: "lineaFecha",
+  afterDraw(ch) {
+    const o = ch.options.plugins.lineaFecha; if (!o || !o.x) return;
+    const x = ch.scales.x.getPixelForValue(o.x); if (x < ch.chartArea.left || x > ch.chartArea.right) return;
+    const c = ch.ctx; c.save(); c.strokeStyle = "#ffd54f"; c.setLineDash([4, 3]);
+    c.beginPath(); c.moveTo(x, ch.chartArea.top); c.lineTo(x, ch.chartArea.bottom); c.stroke(); c.restore();
+  },
+};
+
+function grafico(id, datasets, opcionesY, logY) {
+  if (estado.graficos[id]) estado.graficos[id].destroy();
+  const x0 = estado.visibles.length ? Date.parse(estado.visibles[0].fecha_utc) : undefined;
+  const x1 = estado.visibles.length ? Date.parse(estado.visibles[estado.visibles.length - 1].fecha_utc) : undefined;
+  estado.graficos[id] = new Chart($(id), {
+    type: "line", data: { datasets },
+    options: {
+      animation: false, maintainAspectRatio: false, parsing: false, normalized: true,
+      onClick: (ev, els, ch) => {
+        const x = ch.scales.x.getValueForPixel(ev.x); let mejor = -1, d = Infinity;
+        estado.tomas.forEach((t, i) => { const dd = Math.abs(Date.parse(t.fecha_utc) - x); if (dd < d) { d = dd; mejor = i; } });
+        abrir(mejor);
+      },
+      scales: { x: { type: "time", min: x0, max: x1, ticks: { color: "#8fa3ba" }, grid: { color: "#22344c" } },
+                y: Object.assign({ type: logY ? "logarithmic" : "linear", ticks: { color: "#8fa3ba" }, grid: { color: "#22344c" } }, opcionesY) },
+      plugins: { legend: { labels: { color: "#cfd8e3", boxWidth: 10, font: { size: 10 } } }, lineaFecha: {} },
+    },
+    plugins: [pluginLinea],
+  });
+}
+
+// Una serie por sensor: Sentinel-2 con línea continua y círculos, Landsat con línea cortada y cuadrados.
+function serieTomas(campo, landsat, f) {
+  return estado.visibles.filter((t) => !esNube(t) && esLandsat(t) === landsat)
+    .map((t) => ({ x: Date.parse(t.fecha_utc), y: (f || porArea)(t, t[campo]) }));
+}
+function porSensor(label, campo, color, f) {
+  const out = [];
+  if (estado.sensor !== "landsat") out.push(linea(label + (estado.sensor === "ambos" ? " (S2)" : ""), serieTomas(campo, false, f), color));
+  if (estado.sensor !== "s2") out.push(linea(label + (estado.sensor === "ambos" ? " (Landsat)" : ""), serieTomas(campo, true, f), color,
+    { borderDash: [5, 3], pointStyle: "rect", pointRadius: 2.6 }));
+  return out;
+}
+
+function linea(label, data, color, extra) {
+  return Object.assign({ label, data, borderColor: color, backgroundColor: color, borderWidth: 1.2, pointRadius: 1.8, tension: 0 }, extra || {});
+}
+
+function pintarGraficos() {
+  const nubes = estado.visibles.filter(esNube).map((t) => ({ x: Date.parse(t.fecha_utc), y: 0 }));
+  const area = estado.serie.area;
+  const t0 = estado.visibles[0];
+  // Techo del eje: el área entera si es chica (Villarrica, 80 píxeles); en áreas grandes (el cráter de Cordón Caulle,
+  // unos 38 mil) el área entera aplastaría la serie, así que se usa el máximo observado con margen.
+  const maxObs = Math.max(0, ...estado.visibles.map((t) => porArea(t, t.n_total)));
+  const techo = t0 ? Math.min(porArea(t0, t0.n_pix_area), Math.max(porArea(t0, 20), 1.3 * maxObs)) : 80;
+  grafico("g-pix", [
+    ...porSensor("media-baja", "n_media_baja", COL.media),
+    ...porSensor("alta", "n_alta", COL.alta),
+    ...porSensor("extrema", "n_extrema", COL.extrema),
+    ...porSensor("total", "n_total", COL.total),
+    linea("no observable (cero con el área tapada por nube o nieve)", nubes, "#777", { showLine: false, pointStyle: "crossRot", pointRadius: 3 }),
+  ], { min: 0, suggestedMax: techo });
+  grafico("g-rad", [...porSensor("1,6 µm", "suma_b1600", COL.b11, radPorArea), ...porSensor("2,2 µm", "suma_b2200", COL.b12, radPorArea)], { min: 0 });
+  $("tit-pix").textContent = `(a) ${estado.unidad === "ha" ? "Hectáreas" : "Píxeles"} NHI en el área, por intensidad`;
+  $("tit-rad").textContent = estado.unidad === "ha"
+    ? "(b) Radiancia SWIR de esos píxeles por su área (kW sr⁻¹ µm⁻¹; de día, emitida y reflejada)"
+    : "(b) Radiancia SWIR sumada de esos píxeles (W m⁻² sr⁻¹ µm⁻¹; de día, emitida y reflejada)";
+  const v = estado.serie.vrp || {}, x0 = estado.visibles.length ? estado.visibles[0].fecha_utc.slice(0, 10) : "0000";
+  const pts = (arr) => (arr || []).filter((r) => r[0] >= x0).map((r) => ({ x: Date.parse(r[0].replace(" ", "T") + "Z"), y: Math.max(r[1], 0.01) }));
+  const puntos = (label, arr, color, estilo) => linea(label, pts(arr), color, { showLine: false, pointRadius: 2.2, pointStyle: estilo || "circle" });
+  grafico("g-vrp", [
+    puntos("VRP Chile (vía código MIROVA)", v.vrp_chile, "#ff7a45"),
+    puntos("MIROVA, tabla del sitio (2026)", v.mirova_tabla, "#9aa4ad", "crossRot"),
+    puntos("MIROVA, archivo OSF v2.5 (hasta 2025)", v.mirova_osf, "#11a5c9"),
+  ], {}, true);
+  const f = estado.serie.fuentes || {};
+  $("fuentes").innerHTML = `Área: ${area.nombre} (${area.lat.toFixed(5)}, ${area.lon.toFixed(5)}). Fuentes: ${Object.values(f).join(" · ")}.
+    El VRP está en escala logarítmica. Clic en un gráfico abre la toma más cercana. Generado ${estado.serie.generado_utc || "?"}.`;
+}
+
+function filtrar() {
+  const dias = Number($("sel-periodo").value), solo = $("chk-solo-nhi").checked;
+  estado.tomas = estado.todas.filter((t) => estado.sensor === "ambos" || esLandsat(t) === (estado.sensor === "landsat"));
+  const ultimo = estado.tomas.length ? Date.parse(estado.tomas[estado.tomas.length - 1].fecha_utc) : 0;
+  estado.visibles = estado.tomas.filter((t) => (!dias || Date.parse(t.fecha_utc) >= ultimo - dias * 864e5) && (!solo || t.n_total > 0));
+  const conNhi = estado.visibles.filter((t) => t.n_total > 0).length;
+  $("tit-mosaico").textContent = `Recortes por fecha (${estado.visibles.length} tomas, ${conNhi} con píxeles NHI)`;
+  pintarMosaico(); pintarGraficos();
+}
+
+async function cargarArea(id) {
+  $("estado").textContent = "cargando…";
+  estado.area = id;
+  estado.serie = await json(`${BASE}${id}/serie.json`);
+  estado.todas = (estado.serie.tomas || []).slice().sort((a, b) => a.fecha_utc.localeCompare(b.fecha_utc));
+  estado.sel = -1;
+  const nl = estado.todas.filter(esLandsat).length;
+  $("estado").textContent = `${estado.todas.length - nl} tomas Sentinel-2 y ${nl} Landsat`;
+  const p = new URLSearchParams(location.search); p.set("area", id); history.replaceState(null, "", "?" + p);
+  filtrar();
+}
+
+async function iniciar() {
+  try {
+    const ind = await json(`${BASE}indice.json`);
+    const sel = $("sel-area");
+    for (const a of ind.areas) sel.insertAdjacentHTML("beforeend", `<option value="${a.id}">${a.nombre} (${a.n_tomas} tomas)</option>`);
+    const pedida = new URLSearchParams(location.search).get("area");
+    if (pedida && ind.areas.some((a) => a.id === pedida)) sel.value = pedida;
+    sel.onchange = () => cargarArea(sel.value);
+    $("sel-periodo").onchange = filtrar; $("chk-solo-nhi").onchange = filtrar;
+    // Al mirar Landsat (solo o junto a Sentinel-2) el eje pasa a hectáreas; se puede volver a píxeles a mano.
+    $("sel-sensor").onchange = (e) => { estado.sensor = e.target.value; estado.unidad = estado.sensor === "s2" ? "px" : "ha";
+      $("sel-unidad").value = estado.unidad; filtrar(); };
+    $("sel-unidad").onchange = (e) => { estado.unidad = e.target.value; pintarGraficos(); };
+    $("chk-sin-pintar").onchange = (e) => { estado.sinPintar = e.target.checked; pintarMosaico(); };
+    $("m-cerrar").onclick = () => { $("modal").style.display = "none"; };
+    $("modal").onclick = (e) => { if (e.target.id === "modal") $("modal").style.display = "none"; };
+    $("m-ant").onclick = () => abrir(estado.sel - 1); $("m-sig").onclick = () => abrir(estado.sel + 1);
+    $("m-pintar").onclick = () => { estado.sinPintar = !estado.sinPintar; $("chk-sin-pintar").checked = estado.sinPintar; abrir(estado.sel); pintarMosaico(); };
+    document.addEventListener("keydown", (e) => {
+      if ($("modal").style.display !== "flex") return;
+      if (e.key === "Escape") $("modal").style.display = "none";
+      if (e.key === "ArrowLeft") abrir(estado.sel - 1);
+      if (e.key === "ArrowRight") abrir(estado.sel + 1);
+    });
+    await cargarArea(sel.value);
+  } catch (e) {
+    $("estado").textContent = "No se pudieron leer los datos del laboratorio NHI: " + e.message;
+  }
+}
+iniciar();

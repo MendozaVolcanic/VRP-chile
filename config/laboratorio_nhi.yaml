@@ -1,0 +1,104 @@
+# Áreas del laboratorio NHI (S230): dónde se cuentan los píxeles calientes de Sentinel-2 por intensidad.
+#
+# POR QUÉ un área chica y fija: el NHI de 20 m resuelve la superficie caliente que el VRP de 375 a 1000 m promedia en
+# un píxel. Contar dentro de un círculo fijo sobre el cráter da una serie comparable de toma en toma (como la lámina
+# «Sentinel-2 resuelve la superficie caliente que MIROVA promedia»: Villarrica, círculo de 100 m, 2022-2024).
+#
+# Campos por área:
+#   id           carpeta de salida en data/laboratorio_nhi/<id>/ (minúsculas, sin espacios).
+#   volcan       nombre de volcanoes.yaml (para el VRP de VRP Chile y de MIROVA de la misma serie).
+#   nombre       rótulo en el visor.
+#   lat, lon     centro del área (WGS84). Se MIDE en los datos o sale de una fuente citada; nunca se adivina.
+#   forma        circulo (radio_m) o caja (semilado_m).
+#   recorte_m    semilado del recorte que se baja y se dibuja (mayor que el área, para ver el contexto).
+#   tesela       tesela MGRS preferida cuando una toma sale en dos (cambia el conteo en 1 a 3 píxeles entre grillas).
+#   desde        primera fecha de la serie (la historia se llena una vez en local con --desde).
+#   fuente_centro de dónde sale el centro.
+version: 1
+areas:
+  - id: villarrica_crater
+    volcan: Villarrica
+    nombre: "Villarrica, cráter (círculo de 100 m)"
+    lat: -39.42015
+    lon: -71.93989
+    forma: circulo
+    radio_m: 100
+    recorte_m: 300
+    tesela: 19HBS
+    desde: "2022-09-01"
+    fuente_centro: >-
+      Medido en S230 sobre 156 escenas Sentinel-2 L1C de 2022-2024: mediana del centroide pesado por la radiancia de
+      2,2 um de los píxeles NHI, dispersión mediana 11 m; queda a 850 m del punto de volcanoes.yaml (-39,42, -71,93).
+      Lo recalculó un verificador independiente con código propio (S230).
+
+  # Puyehue Cordón Caulle (S231): el cráter 2011-2012 y los cuatro campos geotermales del laboratorio de áreas, con el
+  # mismo centro y radio que config/areas_laboratorio.yaml (aprobados el 2026-12-12 y el 2026-12-13). Las cinco áreas
+  # comparten volcán y tesela: se leen juntas, una vez por toma (swir/laboratorio_nhi.py, correr_grupo).
+  # POR QUÉ se miran aunque el NHI casi no vea un campo geotermal: de día, a 1,6 y 2,2 µm, un suelo a 96 °C emite mucho
+  # menos de lo que refleja del sol (0 píxeles NHI en 339 tomas de 2025-2026, sesión S230 de Cordón Caulle); el visor
+  # deja ver la imagen de cada toma y marcaría cualquier fuente de cientos de grados que aparezca.
+  - id: caulle_crater
+    volcan: PuyehueCordonCaulle
+    nombre: "Cordón Caulle, cráter 2011-2012 (círculo de 2,2 km)"
+    lat: -40.525499
+    lon: -72.146137
+    forma: circulo
+    radio_m: 2200
+    recorte_m: 2400
+    tesela: 19GBR
+    desde: "2025-01-01"
+    fuente_centro: >-
+      vent_lat y vent_lon de volcanoes.yaml (cráter 2011-2012); radio 2,2 km de radio_crater_km de
+      config/areas_laboratorio.yaml (decisión D-D, docs/PLAN_EXPERIMENTAL_MEJORAS_S196.md).
+  - id: caulle_azufral
+    volcan: PuyehueCordonCaulle
+    nombre: "Cordón Caulle, El Azufral (círculo de 850 m)"
+    lat: -40.5456
+    lon: -72.1710
+    forma: circulo
+    radio_m: 850
+    recorte_m: 1000
+    tesela: 19GBR
+    desde: "2025-01-01"
+    fuente_centro: >-
+      Campo geotermal de config/areas_laboratorio.yaml: Dorsch, K. (2003), tesis LMU München, doi 10.5282/edoc.1828,
+      Anexo 2 p. 138 impresa; UTM 18 S leído como PSAD56 (datum inferido) y convertido a WGS84.
+  - id: caulle_sopas
+    volcan: PuyehueCordonCaulle
+    nombre: "Cordón Caulle, Las Sopas (círculo de 500 m)"
+    lat: -40.4954
+    lon: -72.1608
+    forma: circulo
+    radio_m: 500
+    recorte_m: 700
+    tesela: 19GBR
+    desde: "2025-01-01"
+    fuente_centro: >-
+      Campo geotermal de config/areas_laboratorio.yaml: Dorsch, K. (2003), doi 10.5282/edoc.1828, Anexo 2 p. 138
+      impresa; PSAD56 inferido, convertido a WGS84.
+  - id: caulle_venados
+    volcan: PuyehueCordonCaulle
+    nombre: "Cordón Caulle, Los Venados (círculo de 600 m)"
+    lat: -40.47244
+    lon: -72.19473
+    forma: circulo
+    radio_m: 600
+    recorte_m: 800
+    tesela: 19GBR
+    desde: "2025-01-01"
+    fuente_centro: >-
+      Campo geotermal de config/areas_laboratorio.yaml: Dorsch, K. (2003), doi 10.5282/edoc.1828, p. 84 y 140
+      impresas (fumarola de 96 °C); PSAD56 inferido, convertido a WGS84.
+  - id: caulle_trahuilco
+    volcan: PuyehueCordonCaulle
+    nombre: "Cordón Caulle, Trahuilco (círculo de 300 m)"
+    lat: -40.45191
+    lon: -72.25504
+    forma: circulo
+    radio_m: 300
+    recorte_m: 500
+    tesela: 19GBR
+    desde: "2025-01-01"
+    fuente_centro: >-
+      Campo geotermal de config/areas_laboratorio.yaml: Dorsch, K. (2003), doi 10.5282/edoc.1828, p. 84, 138 y 140
+      impresas (géiseres de 90 a 92 °C); centro de CC-04, CC-05 y CC-06, PSAD56 inferido.
