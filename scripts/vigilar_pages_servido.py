@@ -17,6 +17,11 @@ QUÉ SE MIRA.
   S231 (R16FAD-108): data/archivo (archivo.html, #1381) y data/marcas_preliminares.json (marcas de los preliminares en
   index.html, #1380) se agregaron al sitio sin entrar a esta lista; servidos vacíos, la revisión quedaba en verde sin
   pedirlos. Prueba: tests/test_vigilar_pages_nuevos_json_r16_s231.py.
+  S231 (ronda 17 de Codex, C-06): además el largo SIN COMPRIMIR tiene que ser el del artefacto. Antes bastaba que no
+  fuera 0, y un JSON cortado, una versión vieja de otro tamaño o una página de error servida con 200 pasaban. Como
+  con gzip el `Content-Length` es el comprimido (Fui.json: 365 contra 4255 sin comprimir, medido en el sitio), si la
+  respuesta viene comprimida se pide una segunda cabecera con `Accept-Encoding: identity`. No atrapa un contenido
+  distinto del mismo largo. Prueba: tests/test_vigilar_pages_largo_r17_s231.py.
 Se pide con `Accept-Encoding: gzip`, como un navegador (Pages varía por esa cabecera), y se compara lo descomprimido.
 
 POR QUÉ SIN PARÁMETRO ANTI CACHÉ Y CON ESPERA. El CDN de Pages ignora el query string en su clave de caché (un
@@ -57,7 +62,8 @@ AGENTE = "vrp-chile-vigilancia-pages"
 
 
 def huella(datos, tipo="completo"):
-    """Tamaño y SHA-256 de un contenido; `tipo` dice cómo se revisa (completo: idéntico; no_vacio: sólo largo)."""
+    """Tamaño y SHA-256 de un contenido; `tipo` dice cómo se revisa (completo: idéntico; no_vacio: largo distinto de 0
+    e igual al del artefacto, sin comprimir)."""
     return {"bytes": len(datos), "sha256": hashlib.sha256(datos).hexdigest(), "tipo": tipo}
 
 
@@ -106,7 +112,8 @@ def decodificar(cuerpo, codificacion):
 def revisar(esperado, respuesta):
     """Devuelve None si la respuesta sirve, o el texto del problema.
 
-    `respuesta` trae "status" y "error", más "cuerpo" (bytes, para tipo completo) o "largo" (int, para no_vacio).
+    `respuesta` trae "status" y "error", más "cuerpo" (bytes, ya descomprimido) o "largo" (int, para no_vacio: lo que
+    recibe el navegador) y "largo_real" (int, el largo sin comprimir; S231, C-06).
     """
     if respuesta.get("error"):
         return "sin respuesta: %s" % respuesta["error"]
@@ -120,6 +127,11 @@ def revisar(esperado, respuesta):
         return "HTTP 200 con 0 bytes (el artefacto trae %d)" % esperado["bytes"]
     if esperado["tipo"] == "completo" and hashlib.sha256(cuerpo).hexdigest() != esperado["sha256"]:
         return "contenido distinto al artefacto: %d bytes servidos, %d en el artefacto" % (len(cuerpo), esperado["bytes"])
+    if esperado["tipo"] == "no_vacio":
+        real = len(cuerpo) if cuerpo is not None else respuesta.get("largo_real")
+        if real is not None and real != esperado["bytes"]:
+            return "largo distinto al artefacto: %d bytes servidos sin comprimir, %d en el artefacto" % (
+                real, esperado["bytes"])
     return None
 
 
@@ -167,9 +179,9 @@ def codigo_salida(resultado):
 
 def bajar_de_la_red(base, timeout_s=60):
     """Descarga real con urllib, pidiendo gzip como un navegador. no_vacio: HEAD y Content-Length (GET si falta)."""
-    def pedir(url, metodo):
+    def pedir(url, metodo, codificacion="gzip"):
         req = urllib.request.Request(url, method=metodo,
-                                     headers={"User-Agent": AGENTE, "Accept-Encoding": "gzip"})
+                                     headers={"User-Agent": AGENTE, "Accept-Encoding": codificacion})
         return urllib.request.urlopen(req, timeout=timeout_s)
 
     def bajar(nombre, tipo, intento):
@@ -178,8 +190,19 @@ def bajar_de_la_red(base, timeout_s=60):
             if tipo == "no_vacio":
                 with pedir(url, "HEAD") as r:
                     largo = r.headers.get("Content-Length")
-                    if largo is not None:
-                        return {"status": r.status, "largo": int(largo), "error": None}
+                    comprimido = (r.headers.get("Content-Encoding") or "identity").lower() != "identity"
+                    status = r.status
+                if largo is not None and not comprimido:
+                    return {"status": status, "largo": int(largo), "largo_real": int(largo), "error": None}
+                if largo is not None and status == 200 and int(largo) > 0:
+                    # S231 (C-06): el largo comprimido no se compara con el artefacto; se pide el sin comprimir.
+                    with pedir(url, "HEAD", "identity") as r2:
+                        real = r2.headers.get("Content-Length")
+                        enc2 = (r2.headers.get("Content-Encoding") or "identity").lower()
+                    if real is not None and enc2 == "identity":
+                        return {"status": status, "largo": int(largo), "largo_real": int(real), "error": None}
+                elif largo is not None:
+                    return {"status": status, "largo": int(largo), "largo_real": None, "error": None}
             with pedir(url, "GET") as r:
                 cuerpo = decodificar(r.read(), r.headers.get("Content-Encoding"))
                 return {"status": r.status, "cuerpo": cuerpo, "error": None}

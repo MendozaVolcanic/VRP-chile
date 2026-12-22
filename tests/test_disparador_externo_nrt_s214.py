@@ -52,7 +52,8 @@ def decidir(runs, ahora):
 
 
 def corrida(creada, evento="workflow_dispatch", login="MendozaVolcanic", tipo="User"):
-    return {"created_at": creada, "event": evento, "status": "completed", "conclusion": "success",
+    # S231 (ronda 17, A-02): los despachos de cron-job.org son de main; desde entonces sólo main cuenta.
+    return {"created_at": creada, "event": evento, "status": "completed", "conclusion": "success", "head_branch": "main",
             "triggering_actor": {"login": login, "type": tipo}, "actor": {"login": login, "type": tipo},
             "html_url": "https://x/" + creada}
 
