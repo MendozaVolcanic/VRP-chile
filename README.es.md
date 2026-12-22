@@ -28,15 +28,15 @@ Este proyecto no está afiliado a MIROVA, y MIROVA no lo ha revisado. Cualquier 
 
 ## Cuánto coincide con MIROVA
 
-Pasadas nocturnas (un satélite, un sobrevuelo) de los 11 volcanes, contando sólo alertas cercanas al cráter, según la [auditoría semanal del 21 de diciembre de 2026](https://github.com/MendozaVolcanic/VRP-chile/blob/75bbee0a350af08c0894f2649e50745855baae4f/data/audit_continuous/latest.json):
+Pasadas de satélite sobre los 11 volcanes, contando sólo alertas cercanas al cráter, según la [auditoría semanal del 21 de diciembre de 2026](https://github.com/MendozaVolcanic/VRP-chile/blob/75bbee0a350af08c0894f2649e50745855baae4f/data/audit_continuous/latest.json):
 
-| Sensor | Alertas de MIROVA que también publicamos | Publicamos y MIROVA no informó calor en toda la noche |
+| Sensor | Alertas de MIROVA que también publicamos, de día y de noche | Publicamos y MIROVA no informó calor en toda la noche |
 |---|---|---|
 | VIIRS 375 m | 98,2 % de 400 pasadas | 13 de 1.257 pasadas |
 | VIIRS 750 m | 98,2 % de 167 pasadas | 1 de 2.111 pasadas |
 | MODIS | 91,7 % de 12 pasadas (muy pocas para juzgar) | 0 de 308 pasadas |
 
-La primera columna va del 3 de noviembre al 21 de diciembre (MODIS, desde el 2 de diciembre); la segunda, del 22 de octubre al 21 de diciembre. Cuando los dos detectan calor, la potencia típica (mediana) queda a menos de 3 % de la de MIROVA en cada volcán y sensor con al menos 10 noches. Las alertas de MIROVA de 0,05 MW o menos
+La primera columna de cifras va del 3 de noviembre al 21 de diciembre (MODIS, desde el 2 de diciembre); la segunda, sólo de noche, del 22 de octubre al 21 de diciembre. Cuando los dos detectan calor, la potencia típica (mediana) queda a menos de 3 % de la de MIROVA en cada volcán y sensor con al menos 10 noches. Las alertas de MIROVA de 0,05 MW o menos
 cuentan como «sin calor». Los valores de MIROVA salen de sus páginas públicas, en parte leídos desde imágenes, así que pueden traer errores de lectura. La
 [última auditoría](data/audit_continuous/latest.json) se reemplaza cada semana.
 
@@ -46,8 +46,8 @@ los registros de MODIS y VIIRS 375 m, y en el 99,0 % de los de VIIRS 750 m. Los 
 
 ## Límites
 
-- **De día es más débil.** Del 22 de octubre al 21 de diciembre no publicamos varias pasadas diurnas con alertas de MIROVA de 3 a 10 MW en Nevados de Chillán, aunque sí otra pasada de la misma
-  fecha. Una alerta nocturna se perdió por completo (Chaitén, 19 de noviembre, 1,07 MW).
+- **De día es más débil.** Del 22 de octubre al 21 de diciembre, MIROVA publicó 434 alertas de 1 MW o más en estos volcanes y se nos escaparon 9. Ocho fueron pasadas diurnas en Nevados de Chillán (3 a 10 MW), donde
+  sí publicamos otra pasada de la misma fecha. La otra fue una pasada nocturna en Chaitén (1,07 MW), que se perdió por completo.
 - Las nubes tapan el calor. Una noche sin detecciones no prueba que el volcán esté tranquilo.
 - Una detección puede ser un incendio u otra fuente caliente, no el volcán.
 - Las diferencias conocidas con MIROVA están en [`docs/MIROVA_DIVERGENCES.md`](docs/MIROVA_DIVERGENCES.md).

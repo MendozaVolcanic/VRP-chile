@@ -28,15 +28,15 @@ This project is not affiliated with MIROVA, and MIROVA has not reviewed it. Any 
 
 ## How well it matches MIROVA
 
-Night passes (one satellite, one overflight) over the 11 volcanoes, counting only alerts near the crater, from the [weekly audit of 21 December 2026](https://github.com/MendozaVolcanic/VRP-chile/blob/75bbee0a350af08c0894f2649e50745855baae4f/data/audit_continuous/latest.json):
+Satellite passes over the 11 volcanoes, counting only alerts near the crater, from the [weekly audit of 21 December 2026](https://github.com/MendozaVolcanic/VRP-chile/blob/75bbee0a350af08c0894f2649e50745855baae4f/data/audit_continuous/latest.json):
 
-| Sensor | MIROVA alerts we also published | We published, MIROVA reported no heat all night |
+| Sensor | MIROVA alerts we also published, day and night | We published, MIROVA reported no heat all night |
 |---|---|---|
 | VIIRS 375 m | 98.2% of 400 passes | 13 of 1,257 passes |
 | VIIRS 750 m | 98.2% of 167 passes | 1 of 2,111 passes |
 | MODIS | 91.7% of 12 passes (too few to judge) | 0 of 308 passes |
 
-The first column covers 3 November to 21 December (MODIS from 2 December); the second, 22 October to 21 December. When both detect heat, the typical (median) power is within 3% of MIROVA's for every volcano and sensor with at least 10 nights. MIROVA alerts of 0.05 MW or less count
+The first column of figures covers 3 November to 21 December (MODIS from 2 December); the second, night passes from 22 October to 21 December. When both detect heat, the typical (median) power is within 3% of MIROVA's for every volcano and sensor with at least 10 nights. MIROVA alerts of 0.05 MW or less count
 as "no heat". MIROVA's values come from its public pages, partly read from images, so they can contain reading errors. The [latest audit](data/audit_continuous/latest.json)
 is replaced every week.
 
@@ -46,8 +46,8 @@ MODIS and VIIRS 375 m records and 99.0% of VIIRS 750 m records. The other 26 wer
 
 ## Limits
 
-- **Daytime is weaker.** From 22 October to 21 December we missed several daytime passes with MIROVA alerts of 3 to 10 MW at Nevados de Chillán, although another pass of the same date was
-  published. One night alert was missed entirely (Chaitén, 19 November, 1.07 MW).
+- **Daytime is weaker.** From 22 October to 21 December MIROVA published 434 alerts of 1 MW or more for these volcanoes and we missed 9. Eight were daytime passes at Nevados de Chillán (3 to 10 MW), where
+  another pass of the same date was published. The other was a night pass at Chaitén (1.07 MW), missed entirely.
 - Clouds hide heat. A night without detections is not proof of a quiet volcano.
 - A detection can be a fire or another hot source, not the volcano.
 - Known differences with MIROVA are listed in [`docs/MIROVA_DIVERGENCES.md`](docs/MIROVA_DIVERGENCES.md) (in Spanish).
