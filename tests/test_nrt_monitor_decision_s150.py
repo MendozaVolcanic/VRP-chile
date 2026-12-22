@@ -28,7 +28,9 @@ def decidir(runs, ahora=AHORA, max_horas=12):
 
 
 def corrida(creada, conclusion, evento="schedule"):
-    return {"created_at": creada, "conclusion": conclusion, "event": evento, "html_url": "https://x/" + creada}
+    # S231 (ronda 17, V16-A2-701): sólo deciden las corridas de main.
+    return {"created_at": creada, "conclusion": conclusion, "event": evento, "head_branch": "main",
+            "html_url": "https://x/" + creada}
 
 
 def test_tres_fallas_recientes_alertan():

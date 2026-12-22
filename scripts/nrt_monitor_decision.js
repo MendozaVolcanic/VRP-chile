@@ -20,10 +20,16 @@
 // Prueba: tests/test_nrt_monitor_canceladas_s190.py.
 const CONCLUSION_VERDE = new Set(['success']);
 const CONCLUSION_FALLA = new Set(['failure', 'timed_out', 'startup_failure']);
+// S231 (auditoria de Codex, ronda 17, V16-A2-701, confirmado por el verificador limpio A2): listWorkflowRuns trae
+// corridas de todas las ramas, y tres verdes de una rama de trabajo cerraban el issue del apagon de main como
+// «Recuperado». Solo deciden las corridas de main (RAMA_DIARIA, la del cron y del disparador externo). Prueba:
+// tests/test_monitor_rama_y_actor_r17_s231.py.
+const RAMA_NRT = 'main';
 
 function decidir(runs, ahoraMs, maxHoras) {
   const completas = (runs || [])
-    .filter((r) => r && r.created_at && (CONCLUSION_VERDE.has(r.conclusion) || CONCLUSION_FALLA.has(r.conclusion)))
+    .filter((r) => r && r.created_at && r.head_branch === RAMA_NRT &&
+      (CONCLUSION_VERDE.has(r.conclusion) || CONCLUSION_FALLA.has(r.conclusion)))
     .slice()
     .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
   const usadas = completas.slice(0, 3);
@@ -172,6 +178,16 @@ function esBot(r) {
   return a.type === 'Bot' || String(a.login || '').endsWith('[bot]');
 }
 
+// S231 (auditoria de Codex, ronda 17, A-02, confirmado por el verificador limpio A2): un despacho prueba que el
+// disparador externo vive solo si es de main (cron-job.org despacha `ref: main`; un despacho a mano en una rama de
+// trabajo en el minuto 10 a 14 cerraba el issue con el disparador muerto) y trae un usuario identificado (sin
+// `actor` ni `triggering_actor`, esBot decia «no es bot» y contaba). Prueba: tests/test_monitor_rama_y_actor_r17_s231.py.
+function esDespachoExterno(r) {
+  const a = (r && (r.triggering_actor || r.actor)) || {};
+  return !!r && r.event === 'workflow_dispatch' && r.head_branch === RAMA_NRT && typeof a.login === 'string' &&
+    a.login !== '' && !esBot(r);
+}
+
 function esDeRanura(ms, minutosDespacho) {
   const d = new Date(ms);
   const m = d.getUTCMinutes();
@@ -192,7 +208,7 @@ function decidirDisparador(runs, ahoraMs, ranuras = 3, toleranciaMin = 20, minut
   }
   const desde = Math.min(...vencidas) - tol;
   const externos = (runs || [])
-    .filter((r) => r && r.event === 'workflow_dispatch' && r.created_at && !esBot(r) &&
+    .filter((r) => r && esDespachoExterno(r) && r.created_at &&
       Date.parse(r.created_at) <= ahoraMs && esDeRanura(Date.parse(r.created_at), minutosDespacho))
     .slice()
     .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
