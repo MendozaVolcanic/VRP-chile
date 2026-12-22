@@ -7,7 +7,9 @@ name: Vigilancia del sitio publicado (Pages)
 # (index.html, cobertura.js, JSON del tablero), de forma intermitente. Un despliegue verde no prueba que el sitio
 # sirva bien. Este workflow, al terminar cada despliegue exitoso, baja el artefacto que se subio y, tras esperar que
 # venza la cache del CDN (max-age=600; el CDN ignora el query string, asi que no hay atajo), compara con el sitio los
-# .js, .html y .css de primer nivel (contenido identico) y los JSON que lee el tablero (largo distinto de 0):
+# .js, .html y .css de primer nivel (contenido identico) y los JSON que lee el tablero (largo distinto de 0; S231,
+# ronda 17 de Codex, C-06: y largo sin comprimir igual al del artefacto, salvo que el archivo servido sea de un
+# despliegue posterior, que se reconoce por su Last-Modified contra el fin del job deploy revisado):
 # scripts/vigilar_pages_servido.py, probado en tests/test_vigilar_pages_servido_s223.py. Pide dos pasadas limpias
 # seguidas (la falla fue intermitente). Si no las logra: issue con etiqueta nrt-alert (el patron de vigilarCadencia
 # en scripts/nrt_monitor_decision.js) y job en rojo. Cuando una revision posterior sale bien, comenta «Recuperado» y
@@ -78,6 +80,10 @@ jobs:
           fi
           case "$CORRIDA" in ''|*[!0-9]*) echo "::error::corrida invalida: '$CORRIDA'"; exit 2;; esac
           echo "corrida=$CORRIDA" >> "$GITHUB_OUTPUT"
+          # S231 (C-06): fin del job deploy, para no comparar el largo de un JSON que ya es de un despliegue posterior.
+          HASTA=$(gh api "repos/$GH_REPO/actions/runs/$CORRIDA/jobs" --jq '[.jobs[] | select(.name == "deploy") | .completed_at][0] // ""') || HASTA=""
+          case "$HASTA" in *[!0-9TZ:-]*) HASTA="";; esac
+          echo "desplegado_hasta=$HASTA" >> "$GITHUB_OUTPUT"
           N=$(gh api "repos/$GH_REPO/actions/runs/$CORRIDA/artifacts" \
                 --jq '[.artifacts[] | select(.name == "github-pages" and (.expired | not))] | length')
           if [ "$N" = "0" ]; then
@@ -92,10 +98,12 @@ jobs:
       - name: Comparar el sitio con el artefacto
         id: cmp
         if: steps.art.outputs.hay == 'si'
+        env:
+          DESPLEGADO_HASTA: ${{ steps.art.outputs.desplegado_hasta }}
         run: |
           set +e
           python3 scripts/vigilar_pages_servido.py --tar "$RUNNER_TEMP/artefacto/artifact.tar" --base-url "$SITIO" \
-            --json-out "$RUNNER_TEMP/resultado.json"
+            --json-out "$RUNNER_TEMP/resultado.json" --desplegado-hasta "$DESPLEGADO_HASTA"
           echo "codigo=$?" >> "$GITHUB_OUTPUT"
 
       - name: Abrir, comentar o cerrar el issue
@@ -134,7 +142,7 @@ jobs:
 
           $LISTA
 
-          Los .js, .html y .css de primer nivel deben ser identicos al artefacto; los JSON del tablero no pueden llegar vacios ni con error. Un redespliegue no lo arreglo el 2026-12-13 (cambio que salia vacio): antes de redesplegar, mirar el estado de GitHub Pages (https://www.githubstatus.com).
+          Los .js, .html y .css de primer nivel deben ser identicos al artefacto; los JSON del tablero no pueden llegar vacios, con error ni con un largo distinto del artefacto. Un redespliegue no lo arreglo el 2026-12-13 (cambio que salia vacio): antes de redesplegar, mirar el estado de GitHub Pages (https://www.githubstatus.com).
 
           Revision: $URL_REVISION. Generado por .github/workflows/vigilancia-pages.yml (scripts/vigilar_pages_servido.py)."
               if [ -n "$N" ]; then

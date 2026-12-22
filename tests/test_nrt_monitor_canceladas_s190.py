@@ -32,7 +32,9 @@ def decidir(runs, ahora=AHORA, max_horas=12):
 
 def corrida(hora, conclusion):
     creada = f"2026-11-19T{hora}:00Z"
-    return {"created_at": creada, "conclusion": conclusion, "event": "workflow_dispatch", "html_url": "https://x/" + creada}
+    # S231 (ronda 17, V16-A2-701): sólo deciden las corridas de main.
+    return {"created_at": creada, "conclusion": conclusion, "event": "workflow_dispatch", "head_branch": "main",
+            "html_url": "https://x/" + creada}
 
 
 def test_tres_canceladas_no_cierran_la_alerta():
