@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-21T01:47:04Z",
+ "generated_utc": "2026-12-22T02:19:37Z",
  "sensor": "VIIRS375",
  "regla": "experiments/_s176_v375e_adopcion/REGLA_REVERSION_V375E_BORRADOR.md §4",
  "encendido_utc": "2026-11-11 13:45:35",
@@ -7,7 +7,7 @@
  "flag_produccion": true,
  "ventana": [
   "2026-10-28",
-  "2026-12-21"
+  "2026-12-22"
  ],
  "fase": "plazo_cumplido",
  "veredicto": "VERDE",
@@ -18,14 +18,14 @@
  "juzgadas_saltadas": [],
  "solo_caidas_a_k": false,
  "guardia_desde": "2026-11-03",
- "guardia_hasta": "2026-12-20",
- "n_pasadas_alerta": 429,
- "n_pasadas_alerta_con_guardia": 379,
+ "guardia_hasta": "2026-12-21",
+ "n_pasadas_alerta": 473,
+ "n_pasadas_alerta_con_guardia": 385,
  "reversion": [],
  "fuera_de_plazo": [],
  "muy_bajo": {
   "k": 1,
-  "n": 205,
+  "n": 210,
   "cota": 14,
   "dispara": false,
   "pasadas": [
@@ -48,10 +48,39 @@
  "protegidas_sin_record_produccion": [],
  "espera_sin_record_h": 24,
  "protegidas_calladas_por_k_de_produccion": [],
- "protegidas_sin_publicar_sin_aviso": [],
+ "protegidas_sin_publicar_sin_aviso": [
+  {
+   "volcano": "NevadosDeChillan",
+   "sensor": "VIIRS375",
+   "fecha_utc": "2026-11-04 18:48",
+   "instante_utc": "2026-11-04 18:48:02",
+   "vrp_mirova_mw": 4.4,
+   "protegida": true,
+   "minima": false,
+   "referencia_sospechosa": false,
+   "prod_pub": false,
+   "guardia_pub": null,
+   "prod_via": true,
+   "prod_caida_k": null
+  },
+  {
+   "volcano": "NevadosDeChillan",
+   "sensor": "VIIRS375",
+   "fecha_utc": "2026-11-28 18:54",
+   "instante_utc": "2026-11-28 18:54:01",
+   "vrp_mirova_mw": 3.58,
+   "protegida": true,
+   "minima": false,
+   "referencia_sospechosa": false,
+   "prod_pub": false,
+   "guardia_pub": null,
+   "prod_via": true,
+   "prod_caida_k": null
+  }
+ ],
  "sobrepublicacion": {
   "k": 3,
-  "n": 547,
+  "n": 561,
   "cota": 17,
   "dispara": false,
   "pasadas": [
@@ -76,9 +105,10 @@
    "2026-W48": 5,
    "2026-W49": 7,
    "2026-W50": 6,
-   "2026-W51": 3
+   "2026-W51": 3,
+   "2026-W52": 1
   },
-  "total": 31,
+  "total": 32,
   "pasadas": [
    {
     "volcano": "Lascar",
@@ -149,6 +179,11 @@
     "volcano": "Tupungatito",
     "sensor": "VIIRS_NOAA21",
     "fecha_utc": "2026-12-16 04:54"
+   },
+   {
+    "volcano": "Tupungatito",
+    "sensor": "VIIRS_NOAA21",
+    "fecha_utc": "2026-12-21 06:42"
    },
    {
     "volcano": "PlanchonPeteroa",
@@ -271,10 +306,39 @@
  },
  "retrospectivo": {
   "nota": "anterior al encendido: se informa y no dispara la reversión (§4, decisión (b) de K)",
-  "n_pasadas": 111,
+  "n_pasadas": 128,
   "protegidas_que_la_guardia_publica_y_prod_calla": []
  },
  "juzgadas": [],
  "caidas_a_k": [],
- "protegidas_sin_publicar_produccion": []
+ "protegidas_sin_publicar_produccion": [
+  {
+   "volcano": "NevadosDeChillan",
+   "sensor": "VIIRS375",
+   "fecha_utc": "2026-11-04 18:48",
+   "instante_utc": "2026-11-04 18:48:02",
+   "vrp_mirova_mw": 4.4,
+   "protegida": true,
+   "minima": false,
+   "referencia_sospechosa": false,
+   "prod_pub": false,
+   "guardia_pub": null,
+   "prod_via": true,
+   "prod_caida_k": null
+  },
+  {
+   "volcano": "NevadosDeChillan",
+   "sensor": "VIIRS375",
+   "fecha_utc": "2026-11-28 18:54",
+   "instante_utc": "2026-11-28 18:54:01",
+   "vrp_mirova_mw": 3.58,
+   "protegida": true,
+   "minima": false,
+   "referencia_sospechosa": false,
+   "prod_pub": false,
+   "guardia_pub": null,
+   "prod_via": true,
+   "prod_caida_k": null
+  }
+ ]
 }
