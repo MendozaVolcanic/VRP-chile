@@ -961,3 +961,35 @@ def test_cada_area_dice_que_foco_mira_y_de_donde_sale_su_radio():
         if a.get("radio_m") == 100:
             assert a["foco"] in ("lago_de_lava", "respiradero"), a["id"]
         assert a["recorte_m"] >= a.get("radio_m", a.get("semilado_m", 0)) + 100, a["id"]
+
+
+# Valores medidos (experiments/_s231_nhi_centros/, s01_<volcán>.json) y radios con su fuente. POR QUÉ fijarlos: un
+# centro corrido o un radio cambiado sin una medición nueva cambia lo que la serie mide (verificador del PR #1404).
+AREAS_MEDIDAS = {
+    "villarrica_crater": (-39.42015, -71.93989, 100, "19HBS"),
+    "lascar_crater": (-23.362818, -67.731242, 150, "19KFQ"),
+    "chillan_crater": (-36.866968, -71.377597, 250, "19HBV"),
+}
+
+
+def test_centros_radios_y_teselas_son_los_medidos():
+    from swir import laboratorio_nhi as lab
+    import math
+    areas = {a["id"]: a for a in lab.cargar_areas()}
+    for aid, (lat, lon, radio, tesela) in AREAS_MEDIDAS.items():
+        a = areas[aid]
+        d = math.hypot((a["lat"] - lat) * 111_320, (a["lon"] - lon) * 111_320 * math.cos(math.radians(lat)))
+        assert d < 1.0, (aid, "centro corrido", round(d, 1))
+        assert (a["radio_m"], a["tesela"]) == (radio, tesela), aid
+        # el recorte deja ver el entorno: al menos 100 m más que el radio y al menos 1,5 veces el radio
+        assert a["recorte_m"] >= max(radio + 100, 1.5 * radio), aid
+
+
+def test_indice_no_lista_areas_sin_serie(tmp_path):
+    from swir import laboratorio_nhi as lab
+    area, _, _, _ = _area_y_escena()
+    otra = {**area, "id": "sin_serie"}
+    lab.escribir_serie(tmp_path / "data" / "laboratorio_nhi" / "prueba", {"esquema": lab.ESQUEMA, "tomas": [], "vrp": {}})
+    lab.indice(tmp_path, [area, otra])
+    ind = json.loads((tmp_path / "data" / "laboratorio_nhi" / "indice.json").read_text(encoding="utf-8"))
+    assert [a["id"] for a in ind["areas"]] == ["prueba"]

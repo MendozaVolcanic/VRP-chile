@@ -7,23 +7,24 @@ Punto de partida: vent_lat/vent_lon de volcanoes.yaml en Láscar; en Chillán (s
 Extensión (para el radio): distancia al centro de cada píxel NHI de esas tomas; P50, P90, P95 y P99 de todos los
 píxeles, y el radio por toma que contiene el 95 % de sus píxeles.
 Lee con swir.laboratorio_nhi.leer_toma (radiancia TOA, corrección L2A->L1C) y clasifica con swir.nhi.clases_nhi_s2.
-Sólo tomas con nubosidad de escena < 60 %. Salida: s01_<volcan>.json y s01_salida.txt.
+Sólo tomas con nubosidad de escena bajo nubes_max_pct (60 % por defecto; Chillán se midió con 5 %, ver su JSON).
+Salida: s01_<volcan>.json y s01_salida.txt en la carpeta del guion.
 Uso: python s01_centro_y_extension.py <volcan> <desde> <hasta> [nubes_max_pct, 60 por defecto]
 """
 import json, sys, time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 import numpy as np
-W = Path(r"C:\vrp-trabajo\worktrees\swir-nhi"); sys.path.insert(0, str(W))
+W = Path(__file__).resolve().parents[2]; sys.path.insert(0, str(W))          # raíz del repo
 from swir import laboratorio_nhi as lab, nhi
-SAL = Path(r"C:\vrp-trabajo\temporales\s231\nhi_chillan_lascar")
+SAL = Path(__file__).resolve().parent
 VOL = {"Lascar": {"lat": -23.36293, "lon": -67.731416, "tesela": "19KFQ", "partida": "vent de volcanoes.yaml"},
        "Villarrica": {"lat": -39.42015, "lon": -71.93989, "tesela": "19HBS", "partida": "centro medido en S230 (config/laboratorio_nhi.yaml)"},
        "NevadosDeChillan": {"lat": -36.86483, "lon": -71.38068, "tesela": "19HBV", "partida": "mirova_center de volcanoes.yaml"}}
 volcan, desde, hasta = sys.argv[1:4]
 v = VOL[volcan]
 lugar = {"lat": v["lat"], "lon": v["lon"], "recorte_m": 1500, "tesela": v["tesela"]}
-NUBES_MAX = float(sys.argv[4]) if len(sys.argv) > 4 else 60.0      # Chillán: 20 (muestra; 1035 tomas con < 60 %)
+NUBES_MAX = float(sys.argv[4]) if len(sys.argv) > 4 else 60.0      # Chillán: 5 (muestra; 1035 tomas con < 60 %)
 items = [i for i in lab.buscar(lugar, desde, hasta) if (i.properties.get("eo:cloud_cover") or 0) < NUBES_MAX]
 print(volcan, len(items), f"tomas con nubes < {NUBES_MAX:g} %", flush=True)
 

@@ -14,7 +14,7 @@ clasifica con `swir/nhi.py` y mide:
 |---|---|---|---|---|---|---|---|
 | Láscar (2022-09 a 2026-12) | 341 | 39 | -23,362818, -67,731242 | 22 m del vent | 6 m | 74 m | 150 m (cráter interior, Ai et al. 2025) |
 | Nevados de Chillán (2020 a 2023, nubes < 5 %) | 335 | 110 | -36,866968, -71,377597 | 363 m del punto de MIROVA | 20 m | 253 m | 250 m (dato) |
-| Villarrica (2022-09 a 2024-10) | 181 | 128 | -39,420153, -71,939892 | 0,4 m del centro de S230 | 10,5 m | 252 m | 100 m (lago de lava, lámina) |
+| Villarrica (2022-09 a 2024-10) | 181 | 128 | -39,420153, -71,939892 | 0,4 m del centro de S230 | 10,5 m | 252 m | 100 m (lago de lava, lámina; píxeles hasta unos 290 m en fases fuertes, P99 287 m) |
 
 Las cifras de la tabla salen de los JSON de esta carpeta (`s01_<volcán>.json`). Uso:
 `python s01_centro_y_extension.py <Volcan> <desde> <hasta> [nubes_max_pct]`.

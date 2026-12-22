@@ -16,9 +16,11 @@
 #   fuente_centro de dónde sale el centro.
 #   foco         qué fuente caliente mira el área: lago_de_lava, respiradero, crater_activo, domo o campo_geotermal.
 #   fuente_radio de dónde sale el radio (dato medido o cita). POR QUÉ un radio por volcán (S231): el área es la del
-#                foco activo; 100 m sólo donde el foco es un lago de lava o un respiradero chico. Criterio de datos,
-#                igual para todos: el círculo que en 9 de cada 10 tomas contiene el 95 % de sus píxeles NHI
-#                (experiments/_s231_nhi_centros/, s01_centro_y_extension.py y sus JSON).
+#                foco activo; 100 m sólo donde el foco es un lago de lava o un respiradero chico. Orden de la fuente:
+#                una cita del tamaño del foco si existe (Láscar); si no, el criterio de datos, el círculo que en 9 de
+#                cada 10 tomas contiene el 95 % de sus píxeles NHI (Chillán; experiments/_s231_nhi_centros/). El lago
+#                de lava de Villarrica queda en 100 m por la regla y la lámina, y Cordón Caulle con los radios del
+#                laboratorio de áreas. El criterio de datos se mide en todos y se anota en fuente_radio.
 version: 1
 areas:
   - id: villarrica_crater
@@ -40,7 +42,7 @@ areas:
     fuente_radio: >-
       Lago de lava: 100 m, el círculo de la lámina que el laboratorio reproduce. Dato (S231, 128 tomas 2022-2024): en la
       toma típica el 95 % de los píxeles NHI cae a 79 m o menos del centro; en las fases fuertes hay píxeles hasta
-      unos 250 m (el criterio de 9 de cada 10 tomas da 252 m), que quedan fuera a propósito.
+      unos 290 m (P99 de 287 m; el criterio de 9 de cada 10 tomas da 252 m), que quedan fuera a propósito.
 
   # Puyehue Cordón Caulle (S231): el cráter 2011-2012 y los cuatro campos geotermales del laboratorio de áreas, con el
   # mismo centro y radio que config/areas_laboratorio.yaml (aprobados el 2026-12-12 y el 2026-12-13). Las cinco áreas
