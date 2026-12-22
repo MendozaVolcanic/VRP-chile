@@ -343,9 +343,9 @@ def test_los_11_de_la_config_son_los_tier_a_de_volcanoes_yaml():
 
 
 # POR QUÉ una lista de pendientes con nombre: en Copahue, Llaima y Lastarria (sin píxeles NHI en 2025-2026) no se
-# distingue con certeza el borde del cráter activo en la imagen (nieve, hielo o varios cráteres) y en Tupungatito la
-# medición no terminó; no se adivina un centro ni un radio (plan S231, Tarea 2). Al agregar uno, sale de la lista.
-PENDIENTES = {"Copahue", "Llaima", "Lastarria", "Tupungatito"}
+# distingue con certeza el borde del cráter activo en la imagen (nieve, hielo o varios cráteres); no se adivina un
+# centro ni un radio (plan S231, Tarea 2). Al agregar uno, sale de la lista.
+PENDIENTES = {"Copahue", "Llaima", "Lastarria"}
 
 
 def test_config_cubre_los_11_volcanes_con_mirova():
