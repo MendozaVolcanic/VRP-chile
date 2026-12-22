@@ -12,17 +12,47 @@
     fuente_dudosa: { corto: "Fuente repetida, sin confirmar", largo: "Hay un punto que se repite, pero se ve igual o más cuando el satélite mira de lado, que es más propio de un artefacto que de un foco. Falta confirmarlo en terreno." },
     aislada: { corto: "Detecciones sueltas", largo: "Lo publicado aquí son detecciones aisladas o de borde de barrido: no se repiten en otra pasada de la noche ni dejan rastro en la imagen de día. No se distinguen del ruido del detector." },
   };
+  // S231 (verificador de #1405): los textos de arriba describen la foto de S230 (cifras, meses, imagen de Sentinel-2).
+  // Cuando la clase viene del recálculo, el texto dice sólo el criterio con que el guion la decide
+  // (scripts/build_marcas_preliminares.py, clase_volcan y clasificar), que vale para cualquier volcán y cualquier fecha.
+  const TEXTOS_RECALCULO = {
+    volcanico: "Hay un punto en la zona de la cumbre que se repite más noches de las que daría el azar y que se ve más cuando el satélite pasa encima que cuando mira de lado: así se comporta un foco real, como una fumarola. Lo demás que se publique aquí se mira con la misma cautela que en el resto.",
+    agua: "La mitad o más de las detecciones publicadas se clasifican como agua (caen sobre un lago o pertenecen a un punto que está mayormente sobre agua): de noche el agua queda más tibia que la roca vecina y el detector puede marcarla. No descarta calor volcánico, por ejemplo en un lago de cráter.",
+    fuente_dudosa: "Hay un punto que se repite más noches de las que daría el azar, pero no tiene la firma de un foco real: verse con frecuencia cuando el satélite pasa encima y al menos tres veces más que cuando mira de lado. Falta confirmarlo.",
+    aislada: "Fuera de las clasificadas como agua (menos de la mitad), ninguna detección publicada pertenece a un punto que se repita más noches de las que daría el azar: son sueltas o de borde del barrido, sin evidencia de un foco.",
+    sin_publicadas: "El tablero no ha publicado ninguna detección en «Solo cráter» desde que empieza su serie",
+  };
+  const CORTO_SIN_PUBLICADAS = "Sin detecciones publicadas";
   const CLASE = {
     Irruputuncu: "volcanico", Guallatiri: "volcanico",
     LagunaDelMaule: "agua", CarranLosVenados: "agua",
     NevadoDeLongavi: "incendio_lejano",
     Callaqui: "fuente_dudosa", Ollague: "fuente_dudosa", MochoChoshuenco: "fuente_dudosa",
   };
-  function evaluacionDe(v) {
+  // S231 (aprobado por Nicolás el 2026-12-21): la clase sale de data/marcas_preliminares.json, que
+  // scripts/build_marcas_preliminares.py recalcula en cada despliegue con los criterios de la auditoría S230 (J es lo que
+  // devuelve cargarMarcas). POR QUÉ: la tabla de arriba es una foto del 2026-12-20; un volcán que empieza o deja de
+  // publicar cambia de clase sin que nadie edite este archivo. Si el archivo no cargó, no trae el volcán o trae una
+  // clase sin texto, se usa la tabla fija. El texto largo dice la fecha del recálculo.
+  function evaluacionDe(v, J) {
     if (!v || v.fuente !== "sombra_34") return null;
+    const reg = J && J.volcanes && J.volcanes[v.name] ? J.volcanes[v.name] : null, deJ = reg ? reg.clase : null;
+    const corto = deJ === "sin_publicadas" ? CORTO_SIN_PUBLICADAS : (deJ && TEXTOS[deJ] ? TEXTOS[deJ].corto : null);
+    if (corto) {
+      let largo = TEXTOS_RECALCULO[deJ] || TEXTOS[deJ].largo;   // incendio_lejano viene fijo de la imagen óptica de S230
+      if (deJ === "sin_publicadas") largo += reg.primer_record ? " (" + String(reg.primer_record).slice(0, 10) + ")." : ".";
+      return { clase: deJ, corto, largo: largo + " Evaluación recalculada el " + J.calculado_utc + " UTC con lo publicado hasta entonces.", calculado_utc: J.calculado_utc };
+    }
     const clase = CLASE[v.name] || "aislada";
     return Object.assign({ clase }, TEXTOS[clase]);
   }
+  // S231: aviso fijo por volcán, lo que el recálculo no puede ver. Nevado de Longaví: las lejanas de verano (18 a 31 km
+  // de la cumbre) son incendios forestales, según la imagen óptica de la auditoría S230 (frentes de fuego y humo en
+  // Sentinel-2); el guion no mira imágenes, así que la tarjeta lo dice siempre.
+  const AVISO_FIJO = {
+    NevadoDeLongavi: { corto: "Las lejanas de verano son incendios forestales", largo: "Las detecciones lejanas de verano de este volcán, a 18 a 31 km de la cumbre, son incendios forestales (frentes de fuego y humo en Sentinel-2), no calor volcánico." },
+  };
+  function avisoFijoDe(v) { return v && v.fuente === "sombra_34" && AVISO_FIJO[v.name] ? AVISO_FIJO[v.name] : null; }
   // S230 (fase 2): marca «sin réplica» por detección. POR QUÉ: un foco real dura horas y se repite en otra pasada de la
   // misma noche; un artefacto (borde del barrido, ruido) dura una pasada. De las 36 publicadas de 1 MW o más en los
   // preliminares, sólo una se repite. El cálculo lo hace al desplegar scripts/build_marcas_preliminares.py
@@ -37,6 +67,26 @@
     const m = J.detecciones[claveDeteccion(v.name, r)];
     return !!m && m.sin_replica === true;
   }
+  // S231 (aprobado por Nicolás el 2026-12-21): las cuatro marcas por detección que publica el guion. POR QUÉ cada una:
+  // agua, el lago queda de noche más tibio que la roca vecina; borde, con el satélite mirando muy de lado el píxel es
+  // grande y ruidoso, y una detección de un solo píxel ahí no se distingue del ruido; sin réplica, ver arriba; VIIRS 750
+  // sin la banda de 375 m, la banda más fina del mismo paso no ve calor ahí, firma de un artefacto de la banda M (51 de
+  // 60 en la auditoría). null en v750_sin_banda_i (no es VIIRS 750 o no hay banda I válida) no marca.
+  const TXT_MARCA = {
+    agua: { corto: "sobre agua", largo: "El píxel más caliente cae sobre agua, o el punto que se repite está mayormente sobre agua: de noche el agua queda más tibia que la roca vecina y puede ser lo que el detector marca. No descarta calor volcánico." },
+    borde: { corto: "borde del barrido, un píxel", largo: "El satélite miraba muy de lado (55° o más desde la vertical) y la detección es un solo píxel que no cae sobre agua ni pertenece a un punto que se repita más noches de las que daría el azar; en el borde del barrido el píxel es más grande y ruidoso que bajo el satélite." },
+    sin_replica: TXT_SIN_REPLICA,
+    v750_sin_banda_i: { corto: "VIIRS 750 sin respaldo de la banda de 375 m", largo: "La banda de 375 m del mismo paso, más fina, no detecta calor a 2 km o menos: puede ser un artefacto de la banda de 750 m." },
+  };
+  function marcasDeteccion(J, v, r) {
+    if (!J || !J.detecciones || !v || v.fuente !== "sombra_34" || !r) return [];
+    const m = J.detecciones[claveDeteccion(v.name, r)];
+    if (!m) return [];
+    return ["agua", "borde", "sin_replica", "v750_sin_banda_i"].filter(k => m[k] === true).map(k => Object.assign({ clave: k }, TXT_MARCA[k]));
+  }
+  function htmlMarcas(J, v, r) {   // una línea por marca para los globos de los mapas; textos fijos de este módulo
+    return marcasDeteccion(J, v, r).map(x => '<span style="color:#ffb347" title="' + x.largo + '">' + x.corto.charAt(0).toUpperCase() + x.corto.slice(1) + "</span><br>").join("");
+  }
   let promesa = null;
   function cargarMarcas(url) {   // una sola vez; null si falla (404, red, JSON inválido), sin lanzar
     if (!promesa) {
@@ -48,6 +98,6 @@
     }
     return promesa;
   }
-  const api = { TEXTOS, CLASE, evaluacionDe, TXT_SIN_REPLICA, claveDeteccion, sinReplica, cargarMarcas, marcas: null };
+  const api = { TEXTOS, CLASE, evaluacionDe, AVISO_FIJO, avisoFijoDe, TXT_SIN_REPLICA, TXT_MARCA, claveDeteccion, sinReplica, marcasDeteccion, htmlMarcas, cargarMarcas, marcas: null };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else raiz.EvaluacionPreliminares = api;
 })(typeof window !== "undefined" ? window : this);

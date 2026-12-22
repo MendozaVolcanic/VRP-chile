@@ -113,7 +113,7 @@ main { padding: 12px 24px 32px; max-width: 1600px; margin: 0 auto; }
 @media (prefers-reduced-motion: reduce) { .ctrl-sonido.bloqueado { animation: none; } }   /* el texto «⚠ Activar sonido» y el ámbar bastan */
 /* S221: los preliminares de la sombra diaria, con borde punteado como en index.html */
 .mini-card.preliminar { border-style: dashed; }
-.mc-preliminar { font-size: 0.6rem; color: var(--yellow); margin-top: 3px; letter-spacing: 0.2px; } .mc-evaluacion { font-size: 0.62rem; color: var(--muted); margin-top: 2px; font-style: italic; } .mc-ev-volcanico { color: var(--green); } .mc-ev-agua { color: var(--cyan); }
+.mc-preliminar { font-size: 0.6rem; color: var(--yellow); margin-top: 3px; letter-spacing: 0.2px; } .mc-evaluacion { font-size: 0.62rem; color: var(--muted); margin-top: 2px; font-style: italic; } .mc-ev-volcanico { color: var(--green); } .mc-ev-agua { color: var(--cyan); } .mc-aviso-fijo { font-size: 0.62rem; color: var(--orange); margin-top: 2px; }
 .seccion-preliminares { margin-top: 26px; }
 .seccion-titulo { font-size: 1rem; font-weight: 700; margin: 0 0 4px; }
 .seccion-nota { font-size: 0.74rem; color: var(--muted); margin: 0 0 12px; line-height: 1.45; }
@@ -1475,8 +1475,10 @@ function renderMosaico() {
       el("span", { className: "mc-level " + level.cls, textContent: rotuloNivel(level, lastEventTime(records), lastEventTime(records, true)) }),   // S192 (F5-101)
     ]);
     if (esPreliminar(v)) metrics.appendChild(el("div", { className: "mc-preliminar", textContent: ROTULO_PRELIMINAR, title: TXT_PRELIMINAR }));
-    const ev = esPreliminar(v) && typeof EvaluacionPreliminares !== "undefined" ? EvaluacionPreliminares.evaluacionDe(v) : null;   // S230: qué es lo publicado aquí, según la auditoría (sólo display)
+    const ev = esPreliminar(v) && typeof EvaluacionPreliminares !== "undefined" ? EvaluacionPreliminares.evaluacionDe(v, EvaluacionPreliminares.marcas) : null;   // S230: qué es lo publicado aquí, según la auditoría (sólo display)
     if (ev) metrics.appendChild(el("div", { className: "mc-evaluacion mc-ev-" + ev.clase, textContent: ev.corto, title: ev.largo }));
+    const av = esPreliminar(v) && typeof EvaluacionPreliminares !== "undefined" ? EvaluacionPreliminares.avisoFijoDe(v) : null;   // S231: lo que el recálculo no ve (Longaví: incendios)
+    if (av) metrics.appendChild(el("div", { className: "mc-aviso-fijo", textContent: "⚠ " + av.corto, title: av.largo }));
     card.appendChild(metrics);
     // S225 (aprobado por Nicolás el 2026-12-14): tarjeta simple. Bajo el valor, el sensor y la hora de Chile de la última
     // detección nocturna de 48 h (antes «· 48 h» junto al valor y la hora en el pie de la tarjeta). Salieron de la
@@ -1778,6 +1780,7 @@ async function iniciarMosaico() {
   // S221: los 42 después de pintar los 11, sin esperarlos: la carga de los 11 termina como siempre y los preliminares
   // aparecen al llegar (con período largo, la sombra suma otra espera de lectura que no debe atrasar a los 11).
   cargarPreliminares().catch(e => console.error("VRP Chile: no se pudieron cargar los preliminares del mosaico", e));
+  if (typeof EvaluacionPreliminares !== "undefined") EvaluacionPreliminares.cargarMarcas(BASE_PATH + "data/marcas_preliminares.json").then(J => { if (J) renderMosaico(); });   // S231: clase recalculada de los preliminares; si no carga, la tabla fija
 
   // Auto-refresh 15 min (sync con index.html L2853).
   setInterval(async () => {
