@@ -142,3 +142,63 @@ def test_vigilar_completo_con_json_cortado_alerta(sitio, tmp_path):
 
     r = V.vigilar(man, bajar, intentos=3, espera_s=0, dormir=lambda s: None, log=lambda *_: None)
     assert r["estado"] == "mal" and [p["archivo"] for p in r["problemas"]] == [JSON], r
+
+
+# ── despliegue posterior durante la revisión (verificador de #1406, H1) ────────────────────────────────────────────
+# Los JSON cambian con cada commit del NRT y hay despliegues cada pocos minutos: en 21 de 62 revisiones verdes llegó
+# otro mientras corrían. Un JSON servido con Last-Modified posterior al fin del job deploy revisado es de ese
+# despliegue nuevo: su largo distinto es legítimo y no puede volver «mal» la revisión. Uno modificado antes o igual,
+# sí se compara.
+FIN_DEPLOY = 1797934809.0   # 2026-12-22T10:20:09Z, job deploy de la corrida 51031891801
+
+
+def test_json_de_un_despliegue_posterior_no_es_problema():
+    r = {"status": 200, "largo": 300, "largo_real": len(DATOS) + 500, "modificado": FIN_DEPLOY + 180, "error": None}
+    assert V.revisar(ESPERADO, r, FIN_DEPLOY) is None
+
+
+def test_json_del_despliegue_revisado_con_otro_largo_es_problema():
+    r = {"status": 200, "largo": 300, "largo_real": 10, "modificado": FIN_DEPLOY - 9, "error": None}
+    assert V.revisar(ESPERADO, r, FIN_DEPLOY)
+
+
+def test_json_viejo_de_otro_largo_es_problema():
+    r = {"status": 200, "largo": 300, "largo_real": len(DATOS) - 48, "modificado": FIN_DEPLOY - 3600, "error": None}
+    assert V.revisar(ESPERADO, r, FIN_DEPLOY)
+
+
+def test_json_posterior_vacio_sigue_siendo_problema():
+    r = {"status": 200, "largo": 0, "largo_real": 0, "modificado": FIN_DEPLOY + 180, "error": None}
+    assert "0 bytes" in V.revisar(ESPERADO, r, FIN_DEPLOY)
+
+
+def test_sin_fin_de_despliegue_se_compara_todo():
+    r = {"status": 200, "largo": 300, "largo_real": 10, "modificado": FIN_DEPLOY + 180, "error": None}
+    assert V.revisar(ESPERADO, r, None)
+
+
+def test_epoch_lee_last_modified_y_iso():
+    assert V._epoch("Tue, 22 Dec 2026 10:20:09 GMT") == FIN_DEPLOY
+    assert V._epoch("2026-12-22T10:20:09Z") == FIN_DEPLOY
+    assert V._epoch("") is None and V._epoch("basura") is None
+
+
+def test_vigilar_pasa_el_fin_del_despliegue_a_revisar():
+    man = {"index.html": V.huella(b"<html></html>"), "periodo.js": V.huella(b"var a;"), JSON: ESPERADO}
+    resp = {"index.html": {"status": 200, "cuerpo": b"<html></html>", "error": None},
+            "periodo.js": {"status": 200, "cuerpo": b"var a;", "error": None},
+            JSON: {"status": 200, "largo": 300, "largo_real": 99, "modificado": FIN_DEPLOY + 180, "error": None}}
+    bajar = lambda n, t, i: resp[n]  # noqa: E731
+    kw = dict(intentos=3, espera_s=0, dormir=lambda s: None, log=lambda *_: None)
+    assert V.vigilar(man, bajar, desplegado_hasta=FIN_DEPLOY, **kw)["estado"] == "ok"
+    assert V.vigilar(man, bajar, **kw)["estado"] == "mal"
+
+
+def test_workflow_pasa_el_fin_del_job_deploy():
+    import yaml
+    wf = (RAIZ / ".github" / "workflows" / "vigilancia-pages.yml").read_text(encoding="utf-8")
+    pasos = yaml.safe_load(wf)["jobs"]["revisar"]["steps"]
+    art = next(p for p in pasos if p.get("id") == "art")["run"]
+    cmp_ = next(p for p in pasos if p.get("id") == "cmp")
+    assert 'select(.name == "deploy")' in art and "completed_at" in art and "desplegado_hasta=" in art
+    assert "--desplegado-hasta" in cmp_["run"] and "desplegado_hasta" in cmp_["env"]["DESPLEGADO_HASTA"]
