@@ -30,7 +30,8 @@ Source: MIROVA, University of Turin, <https://www.mirovaweb.it>. Used only for c
 Fuente: MIROVA, Universidad de Turín. Se usa sólo para comparar, según [sus condiciones](https://www.mirovaweb.it/NRT/credits.php). Ver [`NOTICE`](../NOTICE).
 
 `data/mirova/`, `data/mirova_reference/`, `data/clasificacion_referencia/`, `kmz/`, `imagenes/`, `Pruebas/mirova_real/`, `Pruebas/bajadas por mi/`, `latest_consolidado.csv`,
-`01_05_2026_registro_vrp_consolidado.csv`.
+`01_05_2026_registro_vrp_consolidado.csv`, and some copies inside `experiments/` listed in `NOTICE` / y algunas copias dentro de `experiments/` que detalla `NOTICE`.
+`data/mirova_reference/campus2024_vulcano/` comes from another published dataset / viene de otro conjunto publicado (`NOTICE`, 4).
 
 ## Working history / Historia de trabajo
 
