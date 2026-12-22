@@ -44,3 +44,37 @@ def test_pagina_llena_sin_total_falla_en_voz_alta():
     cli = _Falso(1500, sin_total=True)
     with pytest.raises(RuntimeError, match="totalHits"):
         cli.buscar_escenas(0, 0, 1, 1, "2020-01-01", "2026-12-22")
+
+
+class _Roto(_Falso):
+    """Página 2 vacía, nula o con nextRecord que no avanza (verificador del PR)."""
+    def __init__(self, modo):
+        super().__init__(2300); self.modo = modo
+
+    def _post(self, endpoint, cuerpo):
+        ini = cuerpo.get("startingNumber", 1)
+        if ini > 1 and self.modo == "vacia":
+            self.pedidos.append(ini); return {"results": [], "recordsReturned": 0, "totalHits": 2300, "nextRecord": ini}
+        if ini > 1 and self.modo == "nula":
+            self.pedidos.append(ini); return None
+        d = super()._post(endpoint, cuerpo)
+        if self.modo == "no_avanza":
+            d["nextRecord"] = 1
+        return d
+
+
+@pytest.mark.parametrize("modo", ["vacia", "nula", "no_avanza"])
+def test_pagina_rota_falla_en_voz_alta(modo):
+    """Si la API corta antes de totalHits, la búsqueda no puede devolver una serie corta como si estuviera completa."""
+    cli = _Roto(modo)
+    with pytest.raises(RuntimeError):
+        cli.buscar_escenas(0, 0, 1, 1, "2020-01-01", "2026-12-22")
+    assert len(cli.pedidos) <= 3
+
+
+def test_primera_respuesta_nula_falla():
+    class _Nula(_Falso):
+        def _post(self, endpoint, cuerpo):
+            return None
+    with pytest.raises(RuntimeError):
+        _Nula(0).buscar_escenas(0, 0, 1, 1, "2020-01-01", "2026-12-22")
