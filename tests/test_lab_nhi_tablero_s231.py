@@ -86,11 +86,19 @@ def test_bloque_yaml_se_niega_si_el_calor_cae_fuera_del_radio():
     med = {"volcan": "Copahue", "tesela": "19HCD", "n_revisadas": 100, "n_con_nhi": 25, "dispersion_mediana_m": 30.0,
            "p95_dist_m": 500.0, "dist_al_vent_m": 40.0, "lat_medido": -37.855, "lon_medido": -71.16,
            "desde": "2025-01-01", "hasta": "2026-12-20", "toma_mas_clara": "S2B_19HCD_20250301_0_L1C"}
-    crat = {"Copahue": {"lat": -37.8541, "lon": -71.1612, "radio_m": 350, "fuente_radio": "prueba"}}
+    crat = {"Copahue": {"lat": -37.8541, "lon": -71.1612, "radio_m": 350, "fuente_radio": "prueba",
+                        "foco": "crater_activo", "fuente_centro": "cita del centro"}}
     with pytest.raises(ValueError, match="Copahue"):
         m.bloque_yaml([med], crat)
     texto = m.bloque_yaml([{**med, "p95_dist_m": 200.0}], crat)
-    assert "  - id: copahue_crater" in texto and "    radio_m: 350" in texto and "prueba" in texto
+    assert "  - id: copahue_crater" in texto and "    radio_m: 350" in texto and "Prueba" in texto
+    # S231: misma convención que lascar_crater y chillan_crater (#1404): foco y fuente_radio como campos propios.
+    import yaml as _y
+    area = _y.safe_load("areas:\n" + texto)["areas"][0]
+    assert area["foco"] == "crater_activo" and area["fuente_radio"].strip() == "Prueba."
+    assert area["superficie_caliente"] == "medida" and "Radio" not in area["fuente_centro"]
+    sin = _y.safe_load("areas:\n" + m.bloque_yaml([{**med, "p95_dist_m": None, "n_con_nhi": 2}], crat))["areas"][0]
+    assert sin["superficie_caliente"] == "no_medida" and sin["fuente_centro"].startswith("Cita del centro")
 
 
 # ── Tarea 13a: una banda entera vacía con las otras con datos es una lectura rota, no una toma sin dato ──
@@ -321,3 +329,44 @@ def test_workflow_guardia_antes_del_commit_aunque_la_serie_termine_en_rojo():
         assert f"steps.{guardia['id']}.outcome == 'success'" in str(commit.get("if", "")), (nombre, commit.get("if"))
         if nombre == "serie":
             assert "always()" in str(guardia.get("if", "")) and "always()" in str(commit.get("if", ""))
+
+
+# ── Tarea 3: configuración ──
+def _config():
+    return yaml.safe_load((RAIZ / "config" / "laboratorio_nhi.yaml").read_text(encoding="utf-8"))
+
+
+def test_los_11_de_la_config_son_los_tier_a_de_volcanoes_yaml():
+    d = yaml.safe_load((RAIZ / "volcanoes.yaml").read_text(encoding="utf-8"))
+    vs = d["volcanoes"] if isinstance(d, dict) else d
+    assert {v["name"] for v in vs if v.get("radius_km") == 25} == TIER_A
+
+
+# POR QUÉ una lista de pendientes con nombre: en Copahue, Llaima y Lastarria (sin píxeles NHI en 2025-2026) no se
+# distingue con certeza el borde del cráter activo en la imagen (nieve, hielo o varios cráteres) y en Tupungatito la
+# medición no terminó; no se adivina un centro ni un radio (plan S231, Tarea 2). Al agregar uno, sale de la lista.
+PENDIENTES = {"Copahue", "Llaima", "Lastarria", "Tupungatito"}
+
+
+def test_config_cubre_los_11_volcanes_con_mirova():
+    vistos = {a["volcan"] for a in _config()["areas"]}
+    assert TIER_A - PENDIENTES <= vistos
+    assert not (PENDIENTES & vistos), "un pendiente ya tiene área: sacarlo de PENDIENTES"
+
+
+def test_cada_area_dice_de_donde_sale_su_centro_su_tesela_y_si_vio_calor():
+    ids = set()
+    for a in _config()["areas"]:
+        assert a["id"] not in ids and re.fullmatch(r"[a-z0-9_]+", a["id"]); ids.add(a["id"])
+        assert a["fuente_centro"].strip(), a["id"]
+        assert re.fullmatch(r"\d{2}[A-Z]{3}", a["tesela"]), a["id"]
+        assert a["superficie_caliente"] in ("medida", "no_medida"), a["id"]
+        assert a["forma"] in ("circulo", "caja"), a["id"]
+        semi = a["radio_m"] if a["forma"] == "circulo" else a["semilado_m"]
+        assert a["recorte_m"] >= semi, a["id"]
+
+
+def test_frescura_y_variantes_declaradas():
+    c = _config()
+    assert c["frescura"]["max_dias_s2"] > 0 and c["frescura"]["max_dias_landsat"] > 0
+    assert c["variantes_activas"] == [], "ninguna variante se activa sin su código y su PR propio (Tarea 15)"

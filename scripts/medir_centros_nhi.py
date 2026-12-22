@@ -23,6 +23,7 @@ import collections
 import json
 import math
 import sys
+import textwrap
 from pathlib import Path
 
 import numpy as np
@@ -138,8 +139,9 @@ def bloque_yaml(medidas, crateres):
                       f"mediana {m['dispersion_mediana_m']} m, a {m['dist_al_vent_m']} m del punto vent de volcanoes.yaml; "
                       f"percentil 95 de la distancia de los píxeles NHI al centro, {m['p95_dist_m']} m.")
         else:
-            fuente = (f"{c['fuente_centro']}. Sin superficie caliente medida: {m['n_con_nhi']} "
-                      f"tomas con píxeles NHI de {m['n_revisadas']} revisadas ({m['desde']} a {m['hasta']}, "
+            n = m["n_con_nhi"]
+            fuente = (f"{c['fuente_centro'][:1].upper()}{c['fuente_centro'][1:]}. Sin superficie caliente medida: {n} "
+                      f"{'toma' if n == 1 else 'tomas'} con píxeles NHI de {m['n_revisadas']} revisadas ({m['desde']} a {m['hasta']}, "
                       f"scripts/medir_centros_nhi.py, S231).")
         # S231: foco y fuente_radio como campos propios, igual que lascar_crater y chillan_crater (#1404).
         que = {"domo": "complejo de domos", "lago_de_lava": "lago de lava"}.get(c["foco"], "cráter activo")
@@ -147,8 +149,11 @@ def bloque_yaml(medidas, crateres):
                    f'    nombre: "{nombre}, {que} (círculo de {p["radio_m"]} m)"',
                    f"    lat: {p['lat']}", f"    lon: {p['lon']}", "    forma: circulo", f"    radio_m: {p['radio_m']}",
                    f"    recorte_m: {p['recorte_m']}", f"    tesela: {m['tesela']}", '    desde: "2025-01-01"',
-                   f"    superficie_caliente: {p['superficie_caliente']}", "    fuente_centro: >-", f"      {fuente}",
-                   f"    foco: {c['foco']}", "    fuente_radio: >-", f"      {c['fuente_radio']}."]
+                   f"    superficie_caliente: {p['superficie_caliente']}", "    fuente_centro: >-",
+                   *textwrap.wrap(fuente, 118, initial_indent="      ", subsequent_indent="      "),
+                   f"    foco: {c['foco']}", "    fuente_radio: >-",
+                   *textwrap.wrap(c["fuente_radio"][:1].upper() + c["fuente_radio"][1:] + ".", 118,
+                                  initial_indent="      ", subsequent_indent="      ")]
     if revisar:
         raise ValueError("revisar a mano antes de escribir la configuración: " + "; ".join(revisar))
     return "\n".join(lineas) + "\n"

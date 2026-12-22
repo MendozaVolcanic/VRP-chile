@@ -570,7 +570,9 @@ def test_lugar_de_grupo_cubre_todas_las_areas():
         dy = abs(a["lat"] - g["lat"]) * 111_320.0
         dx = abs(a["lon"] - g["lon"]) * 111_320.0 * math.cos(math.radians(g["lat"]))
         assert max(dx, dy) + a["recorte_m"] + lab.MARGEN_M <= g["recorte_m"] + 1
-    assert [len(x) for x in lab.grupos(lab.cargar_areas())] == [1, 5, 1, 1]
+    # S231: un solo grupo de varias áreas (las 5 de Cordón Caulle); cada otro volcán es un grupo de una.
+    tam = sorted(len(x) for x in lab.grupos(lab.cargar_areas()))
+    assert tam[-1] == 5 and set(tam[:-1]) == {1}, tam
     # En la grilla UTM 19 S (girada unos 2 grados ahí) cada recorte cae dentro de la ventana del grupo.
     from pyproj import Transformer
     tr = Transformer.from_crs("EPSG:4326", "EPSG:32719", always_xy=True)
