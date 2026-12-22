@@ -30,13 +30,13 @@ Este proyecto no está afiliado a MIROVA, y MIROVA no lo ha revisado. Cualquier 
 
 Pasadas de satélite sobre los 11 volcanes del 22 de octubre al 21 de diciembre de 2026, contando sólo alertas cercanas al cráter:
 
-| Sensor | De noche: alertas de MIROVA que también publicamos | De día: alertas de MIROVA que también publicamos | Publicamos y MIROVA no informó calor |
+| Sensor | De noche: alertas de MIROVA que también publicamos | De día: alertas de MIROVA que también publicamos | Publicamos y MIROVA no informó calor en esa fecha |
 |---|---|---|---|
 | VIIRS 375 m | 98,6 % de 424 pasadas | 96,4 % de 55 pasadas | 13 de 1.257 pasadas |
 | VIIRS 750 m | 98,1 % de 156 pasadas | 95,8 % de 48 pasadas | 1 de 2.111 pasadas |
 | MODIS | 97,2 % de 71 pasadas | 80,0 % de 20 pasadas | 0 de 308 pasadas |
 
-Las dos primeras columnas salen de [`experiments/_s232_portada/`](experiments/_s232_portada/), y la última, de día y de noche juntos, de la [auditoría semanal del 21 de diciembre](https://github.com/MendozaVolcanic/VRP-chile/blob/75bbee0a350af08c0894f2649e50745855baae4f/data/audit_continuous/latest.json). Cuando los dos detectan calor, la potencia típica (mediana) queda a menos de 3 % de la de MIROVA en cada volcán y sensor con al menos 10 noches. Las alertas de MIROVA de 0,05 MW o menos
+Las dos primeras columnas salen de [`experiments/_s232_portada/`](experiments/_s232_portada/), y la última, de día y de noche juntos y desde el 3 de noviembre (VIIRS) o el 2 de diciembre (MODIS), de la [auditoría semanal del 21 de diciembre](https://github.com/MendozaVolcanic/VRP-chile/blob/75bbee0a350af08c0894f2649e50745855baae4f/data/audit_continuous/latest.json). Cuando los dos detectan calor, la potencia típica (mediana) queda a menos de 3 % de la de MIROVA en cada volcán y sensor con al menos 10 noches. Las alertas de MIROVA de 0,05 MW o menos
 cuentan como «sin calor». Los valores de MIROVA salen de sus páginas públicas, en parte leídos desde imágenes, así que pueden traer errores de lectura. La
 [última auditoría](data/audit_continuous/latest.json) se reemplaza cada semana.
 
