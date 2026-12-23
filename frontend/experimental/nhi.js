@@ -100,7 +100,7 @@ function detalleVariante(t) {
   if (!estado.variante) return "";
   const v = (t.variantes || {})[estado.variante];
   return v ? `Variante de laboratorio: <b>${v.n_total}</b> (alta ${v.n_alta}, media-baja ${v.n_media_baja}, extrema ${v.n_extrema}); los de arriba son del NHI Tool v1.5<br>`
-    : "Variante de laboratorio: no se calcula en esta toma (sólo Sentinel-2)<br>";
+    : `Variante de laboratorio: ${esLandsat(t) ? "no aplica a Landsat" : "todavía sin calcular en esta toma"}<br>`;
 }
 
 async function abrir(i) {
