@@ -421,7 +421,11 @@ def vrp_mirova_tabla(volcan, lat, lon, raiz=RAIZ):
 def vrp_mirova_osf(ruta_csv, volcan, lat, lon, desde="1900-01-01"):
     import pandas as pd
     d = pd.read_csv(ruta_csv, low_memory=False)
-    nombre = {"PuyehueCordonCaulle": "Puyehue-Cordón Caulle"}.get(volcan, volcan)
+    # Nombres tal como los escribe el archivo v2.5 (S234: sin la tilde, Láscar salía vacío y sin aviso).
+    nombre = {"PuyehueCordonCaulle": "Puyehue-Cordón Caulle", "Lascar": "Láscar", "PlanchonPeteroa": "Planchón-Peteroa",
+              "NevadosDeChillan": "Chillán, Nevados de"}.get(volcan, volcan)
+    if not (d.Volc_Name == nombre).any():
+        print(f"::warning::el archivo de MIROVA no trae filas de {nombre}", flush=True)
     v = d[(d.Volc_Name == nombre) & (d.Dayflag == 0)].copy()
     v["t"] = pd.to_datetime(v.timeUTC, dayfirst=True)
     v = v[v.t >= pd.Timestamp(desde)]                     # sólo el período de la serie del área
