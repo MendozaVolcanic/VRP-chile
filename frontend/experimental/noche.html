@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VRP Chile: LABORATORIO, segunda mirada nocturna con Landsat (Villarrica)</title>
+<style>
+:root{--bg:#1a1a2e;--sup:#16213e;--card:#0c1a2e;--bor:#27466b;--tx:#e6ecf5;--mu:#a3b4c9;--av:#ffd54f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 'Segoe UI',system-ui,sans-serif}
+a{color:var(--av)}
+header{padding:13px 20px;background:#0d1b2a;border-bottom:1px solid var(--bor)}
+header h1{margin:0;font-size:18px;line-height:1.3}
+header p{margin:3px 0 0;font-size:14px;color:var(--mu)}
+.rotulo{color:var(--av);font-weight:600}
+main{max-width:1120px;margin:0 auto;padding:16px}
+button,select{background:var(--card);color:var(--tx);border:1px solid var(--bor);border-radius:5px;padding:8px 11px;font:inherit;font-size:14px}
+button{cursor:pointer}button:disabled{opacity:.4;cursor:default}
+button:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--av);outline-offset:2px}
+.elige{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:end;margin-bottom:12px}
+.elige label{display:grid;gap:3px;font-size:13px;color:var(--mu);min-width:0;flex:0 1 auto}.elige select{width:100%}
+.avisos p{margin:0 0 12px;padding:9px 13px;border:1px solid var(--av);border-radius:6px;font-size:14px}
+.ficha{background:var(--sup);border:1px solid var(--bor);border-radius:8px;overflow:hidden}
+.cab{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 20px;padding:11px 20px;font-size:14px;color:var(--mu);border-bottom:1px solid var(--bor)}.cab b{color:var(--tx)}
+.resp{padding:18px 20px 14px;display:flex;gap:15px;align-items:flex-start}.resp>svg{flex:none;margin-top:3px}
+.resp h2{font-size:25px;line-height:1.25;margin:0 0 5px;font-weight:600;text-wrap:balance}.resp p{margin:0;max-width:70ch}.resp button{margin-top:10px}
+.cue{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:26px;padding:4px 20px 18px}
+.img{position:relative;aspect-ratio:1;background:#05070d}.img img{width:100%;height:100%;image-rendering:pixelated;display:block}.img svg{position:absolute;inset:0;width:100%;height:100%}
+.vacia{aspect-ratio:auto;min-height:150px;display:grid;place-items:center;text-align:center;color:var(--mu);border:1px dashed var(--bor);padding:30px}
+.pie{font-size:13px;color:var(--mu);margin:7px 0 0}
+.esc{height:9px;border-radius:2px;background:linear-gradient(90deg,#05070d,#3b1508,#a63d08,#f28c1e,#ffe9b0);margin-top:9px;border:1px solid var(--bor)}
+.escn{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--mu)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:7px 16px;margin:0 0 16px}dt{color:var(--mu)}dd{margin:0;font-variant-numeric:tabular-nums}
+h3{font-size:15.5px;margin:0 0 5px}.no{margin:0;padding-left:18px}.no li{margin-bottom:3px}
+.ctx{display:flex;gap:13px;align-items:center;margin:0 0 16px;font-size:14px;color:var(--mu)}.ctx .img{width:150px;flex:none}
+.serie{border-top:1px solid var(--bor);padding:14px 20px 16px;position:relative}
+.sc{overflow-x:auto}.sc>div{display:flex;min-width:760px}.sc svg{height:auto;display:block}/* el eje queda fijo al desplazar en celular: 112 de 1060 */.sc .eje{width:10.566%;flex:none;position:sticky;left:0;background:var(--sup);z-index:1}.sc .datos{width:89.434%;flex:none}.sc .h{cursor:pointer}
+.ley{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--mu);margin:2px 0 6px}.ley svg{width:14px;height:14px;vertical-align:-2px;margin-right:4px}
+#tip{position:absolute;pointer-events:none;background:#0d1b2a;border:1px solid var(--bor);border-radius:5px;padding:5px 9px;font-size:13px;display:none;max-width:calc(100% - 16px)}
+details{font-size:14px;color:var(--mu);margin-top:8px}summary{cursor:pointer;padding:3px 0}
+.tabla{overflow-x:auto}table{border-collapse:collapse;margin-top:6px;font-variant-numeric:tabular-nums}td,th{text-align:left;padding:3px 16px 3px 0;font-weight:400}th{color:var(--tx)}
+#limites{margin:14px 0 0;padding:14px 20px;background:var(--sup);border:1px solid var(--bor);border-radius:8px}
+#limites h2{font-size:15.5px;margin:0 0 5px}#limites ul{margin:0;padding-left:18px;max-width:120ch}#limites li{margin-bottom:4px}
+footer{font-size:13px;color:var(--mu);margin-top:14px;max-width:100ch;overflow-wrap:anywhere}
+@media(max-width:800px){.cue{grid-template-columns:1fr}.resp h2{font-size:21px}.resp,.cue,.serie,.cab,#limites{padding-left:14px;padding-right:14px}main{padding:12px 10px}.elige label{flex:0 0 100%}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Villarrica: ¿el calor del aviso está en el cráter?</h1>
+  <p><span class="rotulo">Laboratorio. No es MIROVA ni una alerta.</span> Segunda mirada nocturna con Landsat 8 y 9, píxel de 30 m.
+  En prueba: ubica bien, pero no pasó su criterio completo. <a href="#limites">Ver hasta dónde creerle</a> · <a href="./">Volver al Laboratorio</a></p>
+</header>
+<main>
+  <div class="elige">
+    <label>Mostrar <select id="filtro"><option value="avisos">noches con aviso</option><option value="respondidos">avisos con toma de esa noche</option><option value="sinaviso">tomas sin aviso</option></select></label>
+    <label>Noche <select id="noche"></select></label>
+    <button id="ant">Anterior</button><button id="sig">Siguiente</button>
+  </div>
+  <div class="avisos" id="avisos" role="status"></div>
+  <article class="ficha" id="ficha" aria-live="polite"><div class="resp"><p>Cargando la ficha.</p></div></article>
+  <section id="limites" aria-labelledby="tl">
+    <h2 id="tl">Hasta dónde creerle</h2>
+    <ul>
+      <li><b>La prueba en Villarrica no pasó el criterio escrito antes de mirar las imágenes.</b> Pedía ubicar bien el calor y casi no ver luz en noches sin calor publicado. Cumplió sólo lo primero.</li>
+      <li>Ubica bien: con 1 MW o más y cielo despejado, puso el calor en el cráter en 66 de 67 noches.</li>
+      <li>También vio luz en 4 de 25 noches despejadas sin calor publicado; el máximo aceptado era 10 %. Puede ser calor débil real, pero nadie lo comprobó en terreno.</li>
+      <li>Sólo cerca de una de cada cuatro noches con aviso tiene una toma de esa noche. Landsat pasa de noche dos veces cada 8 días, y a veces USGS no programa la toma.</li>
+      <li>Bajo 1 MW no se ha medido cuántas veces acierta, y nunca se probó con calor fuera del cráter.</li>
+    </ul>
+  </section>
+  <footer id="pie"></footer>
+</main>
+<script src="noche.js"></script>
+</body>
+</html>
