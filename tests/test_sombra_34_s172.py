@@ -456,6 +456,9 @@ def _correr_vigilancia(tmp_path, ahora, viejo=None, script_roto=False):
             es_viejo = (n == viejo) != invertir if viejo else invertir
             (repo / "data" / carpeta / f"{n}.json").write_text(
                 json.dumps({"records": _records(rancio if es_viejo else fresco)}), encoding="utf-8")
+    (repo / "data" / "cobertura").mkdir()   # S235: la vigilancia también lee las pasadas no medidas
+    for n in _matriz(WF):
+        (repo / "data" / "cobertura" / f"{n}.json").write_text('{"no_medidas": []}', encoding="utf-8")
     bin_ = tmp_path / "bin"
     bin_.mkdir()
     (bin_ / "gh").write_text(_GH_FALSO, encoding="utf-8", newline="\n")

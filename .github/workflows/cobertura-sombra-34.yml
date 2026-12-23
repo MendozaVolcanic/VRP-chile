@@ -63,7 +63,7 @@ jobs:
           gh api --paginate "repos/${{ github.repository }}/actions/runs/$RID/jobs?per_page=100" \
             --jq '.jobs[] | {name, steps: [.steps[] | {name, conclusion}]}' > jobs.jsonl
           mkdir -p artefactos
-          gh run download "$RID" -R "${{ github.repository }}" --pattern 'sombra34-*' --dir artefactos || echo "::warning::la corrida $RID no dejo artefactos"
+          gh run download "$RID" -R "${{ github.repository }}" --pattern 'sombra34-*' --dir artefactos || { echo "::error::la corrida $RID no dejo artefactos que bajar: no hay cobertura que publicar (S235)"; exit 1; }
 
       - name: Publicar pasadas no medidas
         run: python scripts/cobertura_sombra_34.py --jobs jobs.jsonl --artefactos artefactos --lista publicados.txt
