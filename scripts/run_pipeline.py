@@ -675,6 +675,27 @@ def _ventana_del_entorno(dates: list) -> tuple | None:
 _MINIATURAS = miniaturas.Recolector()
 
 
+def _escribir_imagenes(volcan: str, args) -> None:
+    """Miniaturas (S184) y grillas (S227) de lo que va de la corrida, desde el store ya guardado. Se puede repetir: sólo
+    reescribe lo que cambió. POR QUÉ desde la corrida: el NRT procesa 8 días, más que las 10 últimas pasadas (~3,4
+    noches), así que trae casi todas las imágenes; las que falten se conservan de la corrida anterior si el gránulo es
+    el mismo (pipeline/miniaturas.py)."""
+    if not args.miniaturas:
+        return
+    try:
+        idx = _MINIATURAS.escribir_volcan(volcan, store.get_records(volcan))
+        n_img = sum(1 for es in idx["familias"].values() for e in es if e["archivo"])
+        print(f"  Miniaturas {volcan}: {n_img} imágenes, {_MINIATURAS.cantidad(volcan)} de esta corrida")
+    except Exception as e:  # una falla de display no tumba el NRT ni el commit de los datos
+        print(f"  ERROR miniaturas {volcan}: {e!r}")
+    if args.grillas_dir:
+        try:
+            rutas = grillas_pasada.exportar(volcan, _MINIATURAS, store.get_records(volcan), args.grillas_dir)
+            print(f"  Grillas {volcan}: {len(rutas)} pasadas")
+        except Exception as e:  # S227: una falla del GeoTIFF no tumba el NRT ni el commit de los datos
+            print(f"  AVISO grillas {volcan}: {e!r}")
+
+
 def main():
     parser = argparse.ArgumentParser(description="VRP Chile pipeline")
     parser.add_argument("--profile", default=None, choices=_VALID_PROFILES,
@@ -706,6 +727,9 @@ def main():
     parser.add_argument("--omitir-repetidos", action="store_true",
                         help="S211: no volver a bajar un archivo que ya dejó su record (ver fetch._ARCHIVOS_VISTOS). "
                              "Lo usa el NRT; no se combina con --overwrite")
+    parser.add_argument("--dia-nuevo-primero", action="store_true",
+                        help="S234 (R9FW-111): procesa hoy primero y retrocede. Lo usa el NRT: así un archivo de hace una "
+                             "semana que NASA rechaza no corta la corrida antes de la noche que se está vigilando")
     parser.add_argument("--solo-sin-record", action="store_true",
                         help="S198 (F6-114): baja y procesa sólo las pasadas que todavía no tienen record en el "
                              "JSON del volcán (barrido semanal de huecos, .github/workflows/barrido-huecos.yml)")
@@ -824,7 +848,12 @@ def main():
             fetch.configurar_pasadas_objetivo(None)
         fetch.configurar_archivos_vistos(
             archivos_con_record(store.get_records(volcano["name"])) if args.omitir_repetidos else None)   # S211
-        for date in dates:
+        # S234 (R9FW-111) POR QUÉ: del día más viejo al más nuevo, un 401 en un archivo que LANCE ya retiró (guarda cerca de
+        # una semana) o la espera por un servidor caído terminaban la corrida antes de llegar a hoy. Del 2026-11-05 al
+        # 2026-12-22 fue así en 83 de 87 trabajos caídos por 401. El resultado no depende del orden: store.py ordena al
+        # guardar. La ventana de búsqueda se arma arriba con las fechas en su orden de siempre.
+        for date in (sorted(dates, reverse=True) if args.dia_nuevo_primero else dates):
+            n_imagenes = _MINIATURAS.cantidad(volcano["name"])
             # S120 (cacería): los breakers de fetch son per-día; sin reset, un
             # timeout transitorio del día 1 silenciaba todos los días restantes
             # de un reproceso multi-día (backfill).
@@ -835,24 +864,11 @@ def main():
             with (corte_dia_barrido.aplicar(date) if args.solo_sin_record else contextlib.nullcontext()):
                 process_date(volcano, date, nighttime_only=nighttime_only,
                             skip_noaa20=args.skip_noaa20, overwrite=args.overwrite)
-        if args.miniaturas:
-            # S184: al terminar el volcán, con el store ya guardado. POR QUÉ aquí: el NRT procesa 8 días por corrida,
-            # más que las 10 últimas pasadas (~3,4 noches), así que la corrida trae casi todas las imágenes; las que
-            # falten se conservan de la corrida anterior si el gránulo es el mismo (pipeline/miniaturas.py).
-            try:
-                idx = _MINIATURAS.escribir_volcan(volcano["name"], store.get_records(volcano["name"]))
-                n_img = sum(1 for es in idx["familias"].values() for e in es if e["archivo"])
-                print(f"  Miniaturas {volcano['name']}: {n_img} imágenes, {_MINIATURAS.cantidad(volcano['name'])} "
-                      f"de esta corrida")
-            except Exception as e:  # una falla de display no tumba el NRT ni el commit de los datos
-                print(f"  ERROR miniaturas {volcano['name']}: {e!r}")
-            if args.grillas_dir:
-                try:
-                    rutas = grillas_pasada.exportar(volcano["name"], _MINIATURAS, store.get_records(volcano["name"]),
-                                                    args.grillas_dir)
-                    print(f"  Grillas {volcano['name']}: {len(rutas)} pasadas")
-                except Exception as e:  # S227: una falla del GeoTIFF no tumba el NRT ni el commit de los datos
-                    print(f"  AVISO grillas {volcano['name']}: {e!r}")
+            # S234: por día y no sólo al final. Si la corrida falla después, lo ya guardado se publica, y como
+            # --omitir-repetidos no vuelve a bajar esas pasadas, ésta es la única ocasión de escribir sus imágenes.
+            if _MINIATURAS.cantidad(volcano["name"]) > n_imagenes:
+                _escribir_imagenes(volcano["name"], args)
+        _escribir_imagenes(volcano["name"], args)   # cierre: el índice sigue al store aunque la corrida no trajera nada
 
     codigo = informar_cobertura(fetch.fallas_de_cobertura(), ruta_json=args.cobertura_json,
                                 estricto=args.estricto_cobertura,

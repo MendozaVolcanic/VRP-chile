@@ -269,7 +269,7 @@ def test_run_pipeline_reinicia_el_plazo_por_volcan():
     import re
     from pathlib import Path
     src = (Path(__file__).resolve().parent.parent / "scripts" / "run_pipeline.py").read_text(encoding="utf-8")
-    bloque = src[src.index("for volcano in volcanoes:"):src.index("for date in dates:")]
+    bloque = src[src.index("for volcano in volcanoes:"):src.index("for date in (sorted(dates")]
     # Sin comentarios: una llamada comentada no reinicia nada (verificador limpio S206, gravedad 1).
     codigo = "\n".join(linea.split("#", 1)[0] for linea in bloque.splitlines())
     assert re.search(r"^\s*fetch\.reiniciar_plazo_cmr\(\)\s*$", codigo, re.M), \
