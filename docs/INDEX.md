@@ -16,6 +16,8 @@
 
 | Doc | Qué es | Desde |
 |---|---|---|
+| GUIA_CARPETAS.md | Qué contiene cada carpeta del repositorio, en inglés y español | S232 |
+| archivo/README_HASTA_S231.md | Portada del repositorio hasta S231, histórica (STATUS de la sesión 6 y monitor.bat están en tasks/_archive_s80/) | S232 |
 | MISSION.md | Misión vinculante: clon literal MIROVA, 3 preguntas | S22 |
 | MIROVA_DIVERGENCES.md | Catálogo vivo de divergencias vs MIROVA | S71+ |
 | **FICHA_SDA_VRP_CHILE.md** | **Ficha de transparencia algorítmica ante el CPLT (Resolución 372), documento público: cómo funciona el detector de producción (desde S186 la vía «código MIROVA» en los tres sensores, descrita al inicio de «Funcionamiento/lógica»), sesgos y el historial de versiones. La versión se numera al mergear (regla de CLAUDE.md, #1009)** | S110 |

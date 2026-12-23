@@ -210,7 +210,7 @@ que ningún número de VIIRS 750 vale por sí solo para VIIRS 375:
 Para MODIS, además, la Tabla 1 del paper es de 2016; que siga vigente en el operacional de hoy es supuesto. **[LECTURA
 PROPIA]** El orden de trabajo que se desprende: (1) adoptar lo estructural en los tres sensores, que tiene cita; (2) los
 números de VIIRS 750 sólo en VIIRS 750; (3) para VIIRS 375 y MODIS, medir los números contra la referencia de MIROVA
-(A115) o pedirlos (el autor da su correo en la web).
+(A115).
 
 ### 5.1 Lo que dicen de VIIRS 375 los datos publicados de Vulcano (OSF jepv6)
 
@@ -258,8 +258,7 @@ detector. Separa los dos problemas por primera vez.
    de ejemplo y con el VRP impreso por `run_example.m` como control, si alguien con MATLAB puede correrlo una vez (el
    repositorio no trae la salida esperada).
 4. **Un A/B «código MIROVA» en VIIRS 750**: lo estructural más los números del código, contra K. Pre-registro aparte.
-5. **Preguntar al autor** por los números de MODIS y VIIRS 375 (§5), y por el interpolador del remuestreo: el
-   borrador de S139 queda actualizado (Anexo A). Mandarlo es decisión tuya.
+5. **Números de MODIS y VIIRS 375** (§5) e interpolador del remuestreo: no están publicados (Anexo A).
 6. **Vigilar el historial de OSF** (§1) para enterarse de la próxima publicación.
 7. **Bajar los datos de jepv6** (Vulcano en VIIRS 375 procesado por MIROVA): puede traer conteos o posiciones por
    píxel de VIIRS 375, lo que más falta para la paridad de ese sensor. Pide tu permiso de descarga.
@@ -285,12 +284,10 @@ fondo de MIROVA»; implementar D17 antes del oráculo.
 
 Todo lo que toque `pipeline/` sigue necesitando tag defensivo, pre-registro sellado y tu «sí» (A45).
 
-## Anexo A. El correo al autor
+## Anexo A. Preguntas técnicas abiertas
 
-Ya existía un borrador (`docs/audit_s139/BORRADOR_CORREO_COPPOLA.md`, S139, ajustado en S142 y S146, 14 preguntas, sin
-enviar). En S158 se le agregó un ajuste: qué preguntas contesta ya el código de VIIRS 750, cómo reformularlas para
-MODIS y VIIRS 375, y tres preguntas nuevas (números de MODIS y VIIRS 375, interpolador y origen de la grilla, media
-local de 3 × 3). Enviarlo es decisión de Nicolás, desde su cuenta.
+Había una lista de preguntas técnicas de septiembre de 2026, retirada el 2026-12-22 porque el código publicado contesta la
+mayoría para VIIRS 750. `docs/audit_s139/BORRADOR_CORREO_COPPOLA.md` dice en qué entrada del catálogo sigue cada tema.
 
 ## 8. Lo que no se pudo verificar
 
