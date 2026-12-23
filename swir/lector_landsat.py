@@ -210,9 +210,31 @@ class ClienteM2M:
         filtro = {"acquisitionFilter": {"start": desde, "end": hasta},
                   "spatialFilter": {"filterType": "mbr", "lowerLeft": {"latitude": lat0, "longitude": lon0},
                                     "upperRight": {"latitude": lat1, "longitude": lon1}}}
-        r = self._post("scene-search", {"datasetName": DATASET_L1, "maxResults": 1000, "sceneFilter": filtro,
-                                        "metadataType": "full"}) or {}
-        return r.get("results", [])
+        # POR QUÉ por páginas (S233): scene-search entrega como máximo maxResults escenas (también las nocturnas, que se
+        # descartan después). En Nevados de Chillán, de 2020 a 2026, hay más de 1000 y la API devolvía sólo las más
+        # nuevas: la serie Landsat empezaba en 2022 sin aviso. Se pide desde startingNumber hasta totalHits; si una
+        # página llega llena sin totalHits, no se sabe si faltan y se falla en voz alta.
+        # Una respuesta nula, una página vacía antes de totalHits o un nextRecord que no avanza también fallan: son la
+        # misma serie corta sin aviso que se quiere evitar (verificador del PR).
+        tam, ini, todas = 1000, 1, []
+        while True:
+            r = self._post("scene-search", {"datasetName": DATASET_L1, "maxResults": tam, "startingNumber": ini,
+                                            "sceneFilter": filtro, "metadataType": "full"})
+            if r is None:
+                raise RuntimeError(f"M2M scene-search: respuesta vacía en startingNumber {ini}")
+            res = r.get("results") or []
+            todas += res
+            total = r.get("totalHits")
+            if total is None:
+                if len(res) >= tam:
+                    raise RuntimeError("M2M scene-search: página llena sin totalHits; no se sabe si faltan escenas")
+                return todas
+            if len(todas) >= total:
+                return todas
+            sig = r.get("nextRecord") or ini + len(res)
+            if not res or sig <= ini:
+                raise RuntimeError(f"M2M scene-search: cortó en {len(todas)} de {total} escenas (startingNumber {ini})")
+            ini = sig
 
     def urls(self, entity_id: str, display_id: str, sufijos: dict, esperas: int = 6) -> dict:
         """URL de descarga de cada archivo pedido. La URL no trae el nombre del archivo: se empareja por el entityId
