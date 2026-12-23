@@ -971,6 +971,39 @@ def test_403_en_varios_hilos_a_la_vez_renueva_una_sola_vez(monkeypatch):
     assert cli.renovaciones == 1
 
 
+def test_renovacion_que_falla_no_se_repite_en_cadena(monkeypatch):
+    """Si USGS rechaza el ingreso, cada escena volvía a intentarlo: muchos ingresos seguidos terminan en RATE_LIMIT."""
+    from swir import laboratorio_nhi as lab
+
+    class Cli(_ClienteConEdad):
+        def entrar(self):
+            self.renovaciones += 1; raise RuntimeError("M2M login-token: HTTP 503")
+    cli = Cli(3 * 3600)
+    for m in ("M2M download-options: HTTP 403", "M2M download-options: AUTH_INVALID") * 5:
+        assert lab._renovar_sesion(cli, RuntimeError(m)) is False
+    assert cli.renovaciones == 1
+    cli.renovacion_fallida_en -= lab.ESPERA_TRAS_FALLA_S + 1
+    lab._renovar_sesion(cli, RuntimeError("M2M download-options: HTTP 403"))
+    assert cli.renovaciones == 2, "pasada la espera se vuelve a intentar"
+
+
+def test_busqueda_landsat_con_sesion_vencida_renueva_y_reintenta(tmp_path, monkeypatch):
+    """En una carga de varios volcanes la sesión puede vencer justo en la búsqueda del siguiente: quedaba sin Landsat."""
+    from swir import laboratorio_nhi as lab
+    area, _, _, _ = _area_y_escena()
+    for edad, busquedas, fallo_esperado in ((3 * 3600, 2, False), (60, 1, True)):
+        cli, n = _ClienteConEdad(edad), []
+
+        def buscar(lugar, desde, hasta, cliente):
+            n.append(1)
+            if not cliente.renovaciones:
+                raise RuntimeError("M2M scene-search: HTTP 403")
+            return []
+        monkeypatch.setattr(lab, "buscar_landsat", buscar)
+        _, _, fallo = lab.correr_grupo([area], "2024-01-01", "2024-02-01", raiz=tmp_path, sensores=("landsat",), cliente=cli)
+        assert (len(n), fallo) == (busquedas, fallo_esperado), edad
+
+
 def test_cliente_m2m_anota_cuando_abrio_la_sesion(monkeypatch):
     import time as _t
     from swir import lector_landsat as ll

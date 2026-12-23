@@ -226,6 +226,8 @@ _SESION_M2M = threading.Lock()
 # Una sesión M2M dura 2 horas. Un 403 con la sesión abierta hace menos de esto no es vencimiento (es permiso, límite, o
 # otro hilo la acaba de renovar).
 EDAD_MIN_403_S = 3600
+# Si USGS rechaza el ingreso, no se vuelve a intentar antes de esto: un ingreso por escena llevaría a RATE_LIMIT.
+ESPERA_TRAS_FALLA_S = 300
 
 
 def _renovar_sesion(cliente, error):
@@ -235,7 +237,7 @@ def _renovar_sesion(cliente, error):
     perdidas así en la primera carga de Villarrica)."""
     texto = str(error).upper()
     if cliente is None:
-        return
+        return False
     vencida = any(k in texto for k in ("AUTH_INVALID", "AUTH_KEY", "UNAUTHORIZED", "EXPIRED", "HTTP 401"))
     # POR QUÉ también el 403, y sólo con sesión vieja (S234): tras una suspensión del computador USGS respondió HTTP 403 en
     # download-options con la sesión vencida, y la carga perdió 15 escenas de Tupungatito. Pero un 403 también puede ser
@@ -243,15 +245,19 @@ def _renovar_sesion(cliente, error):
     # firmada (MTL o banda) no es de la sesión: el reintento pide otra URL.
     prohibido = texto.startswith("M2M ") and "HTTP 403" in texto
     if not vencida and not prohibido:
-        return
+        return False
     with _SESION_M2M:
         # Se mira dentro del candado: si otro hilo ya la renovó por el mismo vencimiento, la edad es de segundos.
         if not vencida and time.time() - getattr(cliente, "abierta_en", 0.0) < EDAD_MIN_403_S:
-            return
+            return False
+        if time.time() - getattr(cliente, "renovacion_fallida_en", 0.0) < ESPERA_TRAS_FALLA_S:
+            return False
         try:
             cliente.salir(); cliente.entrar()
+            return True
         except Exception:          # USGS no responde: el próximo intento falla con su propio error y se anota
-            pass
+            cliente.renovacion_fallida_en = time.time()
+            return False
 
 
 def procesar_toma_con_reintentos(item, areas, cache_prod, carpetas, cliente=None, intentos=3, espera_s=5):
@@ -579,11 +585,18 @@ def correr_grupo(areas, desde, hasta, raiz=RAIZ, osf=None, solo_vrp=False, hilos
         if "landsat" in sensores:
             # Una sola sesión M2M para el grupo; cada escena pide sus URL con download-request.
             dl = desde_landsat or desde
-            try:
-                escenas = [e for e in buscar_landsat(lugar, dl, hasta, cliente) if e["id_escena"] not in ya]
-            except Exception as e:
-                escenas, fallo_busqueda = [], True
-                fallo("busqueda-landsat", e)
+            # POR QUÉ dos intentos: en una carga de varios volcanes la sesión puede vencer entre un grupo y el siguiente, y
+            # la búsqueda es lo primero que se pide; se repite sólo si la sesión se renovó.
+            for intento in (1, 2):
+                try:
+                    escenas = [e for e in buscar_landsat(lugar, dl, hasta, cliente) if e["id_escena"] not in ya]
+                    break
+                except Exception as e:
+                    if intento == 1 and _renovar_sesion(cliente, e):
+                        continue
+                    escenas, fallo_busqueda = [], True
+                    fallo("busqueda-landsat", e)
+                    break
             # POR QUÉ: un mismo paso sale en dos filas WRS que se traslapan (Villarrica, 087 y 088) y como RT y T1;
             # es la misma toma. Se lee una sola (T1 o T2 antes que RT, la fila menor) y la otra queda vista.
             escenas, repetidas = elegir_escenas(escenas, [t for s_ in series.values() for t in s_["tomas"]])

@@ -405,7 +405,7 @@ def test_registro_solo_la_variante_de_laboratorio_con_fuente_y_limite():
     assert list(nv.REGISTRO) == ["junto_a_calor"]
     v = nv.REGISTRO["junto_a_calor"]
     assert v.id == "junto_a_calor" and v.sensores == ("S2",)
-    assert "no es la fórmula del autor" in v.nombre and "nube" in v.limite and "si v1.5 marca 0" in v.limite and len(v.fuente) > 40
+    assert "no es la fórmula del autor" in v.nombre and "nube" in v.limite and "si v1.5 no marca nada en el recorte" in v.limite and "18HYB" in v.limite and len(v.fuente) > 40
 
 
 def test_sin_variantes_la_fila_no_cambia(tmp_path, monkeypatch):
@@ -427,6 +427,29 @@ def test_variante_igual_a_v15_da_lo_mismo_y_no_toca_v15(tmp_path, monkeypatch):
     assert fila["variantes"]["igual"]["png"] is False and fila["variantes"]["todo"]["png"] is True
     assert not (tmp_path / "b" / "recortes" / f"{nombre}__igual.png").exists()
     assert (tmp_path / "b" / "recortes" / f"{nombre}__todo.png").exists()
+
+
+def test_png_de_la_variante_mira_las_clases_y_solo_dentro_del_area(tmp_path, monkeypatch):
+    """Mismo total con otra clase se ve distinto; una diferencia fuera del círculo no se ve ni se cuenta."""
+    def reclasifica(rad):
+        m, a, e = _v15(rad)
+        return m, e, a
+
+    def fuera(rad):
+        m, a, e = _v15(rad); m = m.copy(); m[0, 0] = True
+        return m, a, e
+    fila = _procesar(tmp_path, monkeypatch, ["reclasifica", "fuera"],
+                     registro={"reclasifica": _var("reclasifica", reclasifica), "fuera": _var("fuera", fuera)})
+    v = fila["variantes"]
+    assert v["reclasifica"]["n_total"] == fila["n_total"] and v["reclasifica"]["png"] is True
+    assert v["fuera"]["n_total"] == fila["n_total"] and v["fuera"]["png"] is False
+
+    def ambas(rad):
+        m, a, e = reclasifica(rad); m = m.copy(); m[0, 0] = True
+        return m, a, e
+    _procesar(tmp_path / "c", monkeypatch, ["ambas"], registro={"ambas": _var("ambas", ambas)})
+    n = "S2A_19HBS_20240202_0_L1C__"
+    assert (tmp_path / "c" / "recortes" / f"{n}ambas.png").read_bytes() == (tmp_path / "recortes" / f"{n}reclasifica.png").read_bytes()
 
 
 def test_al_rehacer_una_toma_no_queda_un_recorte_viejo_de_la_variante(tmp_path, monkeypatch):
@@ -534,13 +557,13 @@ def test_comparar_limpias_tapadas_y_sin_superficie_caliente():
     from swir import comparar_variantes_nhi as cv
     caliente = {"id": "c", "superficie_caliente": "medida"}
     fria = {"id": "f", "superficie_caliente": "no_medida"}
-    series = {"c": (caliente, {"tomas": [_t(10, 12, 0.0), _t(0, 0, 0.1), _t(5, 0, 0.2), _t(0, 7, 0.9),
+    series = {"c": (caliente, {"tomas": [_t(10, 12, 0.0), _t(0, 0, 0.1), _t(5, 0, 0.2), _t(0, 7, 0.9), _t(4, 4, 0.9),
                                          {"fecha_utc": "x", "n_total": 3, "frac_area_brillante": 0.0}]}),
               "f": (fria, {"tomas": [_t(0, 0, 0.0), _t(0, 2, 0.0), _t(1, 0, 0.0)]})}
     filas = {f["area"]: f for f in cv.comparar(series, "v")}
     c = filas["c"]
-    assert c["tomas_comunes"] == 4 and c["limpias"] == 3
-    assert c["pixeles_v15"] == 15 and c["pixeles_variante"] == 19 and c["tomas_con_diferencia"] == 3
+    assert c["tomas_comunes"] == 5 and c["limpias"] == 3
+    assert c["pixeles_v15"] == 19 and c["pixeles_variante"] == 23 and c["tomas_con_diferencia"] == 3
     assert c["acuerdo_presencia_limpias"] == round(2 / 3, 3) and c["mediana_dif_n_total_limpias"] == 0
     assert c["tapadas_v15"] == 1 and c["tapadas_con_pixeles_variante"] == 1
     assert c["con_pixeles_variante_sin_superficie_caliente"] is None
@@ -611,6 +634,25 @@ console.log(JSON.stringify([
     assert r[7] == "última toma hace 10 días" and r[8] == "sin tomas todavía" and r[9] == "última toma hace 1 día"
     assert r[10:13] == [1, 3, 4]
     assert r[13:] == ["", "__v", "", ""], "sin variante, sin diferencia o sin bloque se muestra el recorte de v1.5"
+
+
+def test_visor_recorte_y_detalle_de_la_variante_en_node():
+    js = (FRONT / "experimental" / "nhi.js").read_text(encoding="utf-8")
+    trozo = js[js.index("const NUBE_PCT"):js.index("async function pintarMosaico")] \
+        + js[js.index("function detalleVariante"):js.index("async function abrir")]
+    extra = json.dumps(str(FRONT / "experimental" / "nhi_extra.js"))
+    r = _node(f"""const NHIX = require({extra}); const BASE = "B/";
+{trozo}
+estado.area = "a";
+const t = {{id: "X", sensor: "S2", n_total: 1, variantes: {{junto_a_calor: {{n_total: 3, n_alta: 2, n_media_baja: 0, n_extrema: 1, png: true}}}}}};
+const c = [estado.variante, urlRecorte(t, false), detalleVariante(t)];
+estado.variante = "junto_a_calor";
+c.push(urlRecorte(t, false), urlRecorte(t, true), detalleVariante(t), detalleVariante({{sensor: "L8", variantes: {{}}}}), detalleVariante({{sensor: "S2"}}));
+console.log(JSON.stringify(c));""")
+    assert r[:3] == [None, "B/a/recortes/X.png", ""], "al abrir la página se ve v1.5"
+    assert r[3:5] == ["B/a/recortes/X__junto_a_calor.png", "B/a/recortes/X_img.png"]
+    assert "Variante de laboratorio: <b>3</b>" in r[5] and "son del NHI Tool v1.5" in r[5]
+    assert "no aplica a Landsat" in r[6] and "sin calcular" in r[7]
 
 
 def test_visor_v15_por_defecto_y_variante_apagada_con_su_limite():

@@ -40,7 +40,7 @@ class Variante:
 # nube; la que emite en 1,6 um con poca luz a 0,86 um queda sin clase. Los dos filtros existen para sacar nube, nieve y
 # errores de corregistro, así que quitarlos en todas partes es un riesgo: el píxel nuevo se acepta sólo si una cadena de
 # píxeles vecinos (8-conexos) lo une a uno de v1.5. El costo está medido (S234, verificador con código propio): en 7 de 333
-# tomas de Villarrica de 2022 a 2024 hay en el cráter un foco compacto en 1,6 y 2,2 um, compatible con lava (juicio visual,
+# tomas de Villarrica de 2022 a 2024 (tesela 18HYB) hay en el cráter un foco compacto en 1,6 y 2,2 um, compatible con lava (juicio visual,
 # sin contrastar con reportes), entre nube o sobre nieve; v1.5 no marca ningún píxel y esta variante tampoco (150 píxeles).
 def clases_junto_a_calor(rad):
     b703, b800, b1600, b2200 = (np.asarray(rad[k], dtype=np.float64) for k in ("b703", "b800", "b1600", "b2200"))
@@ -62,8 +62,8 @@ REGISTRO: dict = {
         nombre="«junto a calor» (variante de laboratorio, no es la fórmula del autor)",
         fuente="análisis propio de VRP Chile (2026-12-22): NHI Tool v1.5 sin b800 > 10 en la clase alta ni b703 < 70 en la "
                "extrema, sólo en cúmulos que contienen un píxel v1.5",
-        limite="Sólo crece desde un píxel que v1.5 ya marcó: si v1.5 marca 0, la variante también. En 7 de 333 tomas de "
-               "Villarrica de 2022 a 2024 eso dejó fuera 150 píxeles de un foco compacto en el cráter, compatible con lava "
+        limite="Sólo crece desde un píxel que v1.5 ya marcó: si v1.5 no marca nada en el recorte, la variante tampoco. En 7 "
+               "de 333 tomas de Villarrica de 2022 a 2024 (medidas en la tesela vecina, 18HYB) eso dejó fuera 150 píxeles de un foco compacto en el cráter, compatible con lava "
                "(juicio visual, sin contrastar con reportes). Y una nube brillante pegada a un píxel caliente podría sumar "
                "píxeles que no son calor.",
         sensores=("S2",), bandas=("b703", "b800", "b1600", "b2200"), clases=clases_junto_a_calor),
