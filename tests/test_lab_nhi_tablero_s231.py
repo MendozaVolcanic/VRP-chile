@@ -274,7 +274,7 @@ def test_workflow_matriz_por_volcan_indice_al_final_y_aviso():
     texto, wf = _wf()
     assert "on" in wf, "Norway Problem: 'on' tiene que ir entre comillas (A43)"
     j = wf["jobs"]
-    assert set(j) == {"lista", "serie", "indice", "aviso"}
+    assert set(j) == {"lista", "serie", "indice", "noche", "aviso"}   # noche: S234, tests/test_lab_noche_landsat_s234.py
     assert j["serie"]["needs"] == "lista"
     est = j["serie"]["strategy"]
     assert est["fail-fast"] is False and est["max-parallel"] == 2
@@ -313,7 +313,7 @@ def test_workflow_sin_token_del_nrt_ni_pipeline():
             sparse = str((p.get("with") or {}).get("sparse-checkout", ""))
             assert not re.search(r"(?m)^\s*pipeline\b", sparse), "el flujo no baja pipeline/"
             if "USGS" in str(p.get("env", "")):
-                assert "swir.laboratorio_nhi" in str(p.get("run", "")), "la credencial va sólo al paso de la serie"
+                assert re.search(r"swir\.(laboratorio_nhi|noche_landsat)\b", str(p.get("run", ""))), "la credencial va sólo al paso que lee Landsat"
 
 
 def test_workflow_guardia_antes_del_commit_aunque_la_serie_termine_en_rojo():
