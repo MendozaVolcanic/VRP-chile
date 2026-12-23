@@ -37,9 +37,11 @@ class Variante:
 
 
 # POR QUÉ crecer desde v1.5: la lava más caliente del lago también brilla a 0,7 um, y v1.5 la descarta como si fuera
-# nube; la que emite en 1,6 um con poca luz a 0,86 um queda sin clase. Quitar esos dos filtros en todas partes enciende
-# la nube gruesa. La lava que v1.5 pierde está pegada a lava que v1.5 sí ve: por eso el píxel nuevo se acepta sólo si una
-# cadena de píxeles vecinos (8-conexos) lo une a uno de v1.5.
+# nube; la que emite en 1,6 um con poca luz a 0,86 um queda sin clase. Los dos filtros existen para sacar nube, nieve y
+# errores de corregistro, así que quitarlos en todas partes es un riesgo: el píxel nuevo se acepta sólo si una cadena de
+# píxeles vecinos (8-conexos) lo une a uno de v1.5. El costo está medido (S234, verificador con código propio): en 7 de 333
+# tomas de Villarrica de 2022 a 2024 el lago brilla a través de la nube o sobre la nieve, v1.5 no marca ningún píxel y
+# esta variante tampoco, aunque hay calor.
 def clases_junto_a_calor(rad):
     b703, b800, b1600, b2200 = (np.asarray(rad[k], dtype=np.float64) for k in ("b703", "b800", "b1600", "b2200"))
     # Un píxel sin dato en alguna banda no se clasifica ni une a otros.
@@ -60,7 +62,9 @@ REGISTRO: dict = {
         nombre="«junto a calor» (variante de laboratorio, no es la fórmula del autor)",
         fuente="análisis propio de VRP Chile (2026-12-22): NHI Tool v1.5 sin b800 > 10 en la clase alta ni b703 < 70 en la "
                "extrema, sólo en cúmulos que contienen un píxel v1.5",
-        limite="Una nube pegada a un píxel caliente también entra y suma píxeles que no son lava.",
+        limite="Sólo crece desde un píxel que v1.5 ya marcó: si v1.5 marca 0, la variante también, aunque el lago de lava "
+               "brille a través de la nube (7 de 333 tomas de Villarrica de 2022 a 2024). Y una nube brillante pegada a un "
+               "píxel caliente podría sumar píxeles que no son lava.",
         sensores=("S2",), bandas=("b703", "b800", "b1600", "b2200"), clases=clases_junto_a_calor),
 }
 

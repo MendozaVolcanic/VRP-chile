@@ -405,7 +405,7 @@ def test_registro_solo_la_variante_de_laboratorio_con_fuente_y_limite():
     assert list(nv.REGISTRO) == ["junto_a_calor"]
     v = nv.REGISTRO["junto_a_calor"]
     assert v.id == "junto_a_calor" and v.sensores == ("S2",)
-    assert "no es la fórmula del autor" in v.nombre and "nube" in v.limite and len(v.fuente) > 40
+    assert "no es la fórmula del autor" in v.nombre and "nube" in v.limite and "si v1.5 marca 0" in v.limite and len(v.fuente) > 40
 
 
 def test_sin_variantes_la_fila_no_cambia(tmp_path, monkeypatch):
