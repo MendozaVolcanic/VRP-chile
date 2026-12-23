@@ -175,10 +175,8 @@ jobs:
           python-version: "3.12"
       - name: Instalar dependencias (versiones fijas)
         run: pip install -r swir/requirements-swir.txt
-      - name: Índice de áreas y comparación de variantes
-        run: |
-          python -m swir.laboratorio_nhi --solo-indice
-          python -m swir.comparar_variantes_nhi
+      - name: Índice de áreas
+        run: python -m swir.laboratorio_nhi --solo-indice
       - name: Guardia, sólo se escribió en data/laboratorio_nhi
         id: guardia
         run: |

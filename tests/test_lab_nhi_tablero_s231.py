@@ -165,6 +165,7 @@ def test_main_solo_indice_no_procesa(monkeypatch):
     monkeypatch.setattr(lab, "cargar_areas", lambda *a, **k: _areas_falsas())
     monkeypatch.setattr(lab, "correr_grupo", lambda g, *a, **k: (llamados.append(g) or ({}, 0, False)))
     monkeypatch.setattr(lab, "indice", lambda *a, **k: indices.append(1))
+    monkeypatch.setattr("swir.comparar_variantes_nhi.main", lambda argv=None: 0)      # no escribir en los datos reales
     assert lab.main(["--solo-indice"]) == 0
     assert llamados == [] and indices == [1]
 
@@ -563,8 +564,16 @@ def test_comparar_main_sin_variantes_no_escribe_y_sin_cambios_no_toca_la_hora(tm
     assert json.loads(ruta.read_text(encoding="utf-8"))["generado_utc"] == "antes", "sin cambios no hay commit diario"
 
 
-def test_workflow_compara_variantes_en_el_job_indice():
-    assert any("python -m swir.comparar_variantes_nhi" in r for r in _runs(_wf()[1]["jobs"]["indice"]))
+def test_solo_indice_tambien_compara_las_variantes(monkeypatch):
+    """El job final del flujo corre --solo-indice, con todas las series ya al día: ahí se rehace la comparación."""
+    from swir import comparar_variantes_nhi as cv
+    from swir import laboratorio_nhi as lab
+    orden = []
+    monkeypatch.setattr(lab, "indice", lambda *a, **k: orden.append("indice"))
+    monkeypatch.setattr(cv, "main", lambda argv=None: orden.append(("comparar", argv)) or 0)
+    assert lab.main(["--solo-indice"]) == 0
+    assert orden == ["indice", ("comparar", [])]
+    assert any("--solo-indice" in r for r in _runs(_wf()[1]["jobs"]["indice"]))
 
 
 # ── Tarea 11 (S234): visor ──

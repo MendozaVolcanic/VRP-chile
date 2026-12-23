@@ -678,12 +678,14 @@ def main(argv=None):
     p.add_argument("--sensores", default="s2,landsat", help="s2, landsat o ambos separados por coma")
     p.add_argument("--volcan", help="sólo las áreas de este volcán (nombre de volcanoes.yaml); lo usa la matriz")
     p.add_argument("--sin-indice", action="store_true", help="no reescribe indice.json (lo hace el job final)")
-    p.add_argument("--solo-indice", action="store_true", help="sólo reescribe indice.json")
+    p.add_argument("--solo-indice", action="store_true", help="sólo reescribe indice.json y la comparación de variantes")
     p.add_argument("--rehacer", action="store_true", help="vuelve a leer tomas ya vistas (local, para variantes)")
     a = p.parse_args(argv)
     if a.solo_indice:
         indice()
-        return 0
+        # Con todas las series al día se rehace también la comparación de variantes contra v1.5.
+        from swir import comparar_variantes_nhi
+        return comparar_variantes_nhi.main([])
     sensores = tuple(x.strip() for x in a.sensores.split(",") if x.strip())
     if not set(sensores) <= {"s2", "landsat"}:
         print(f"sensor desconocido: {a.sensores}"); return 2
