@@ -48,6 +48,8 @@ VIGILADOS = TRES + ("barrido-nrt-standard.yml",)
 # tests/test_vigilancia_cadencia_vigilantes_s223.py).
 VIGILADOS = VIGILADOS + ("pages-deploy.yml", "vigilancia-pages.yml", "reproc-watchdog.yml", "vigilar-osf-mirova.yml",
                          "audit-weekly.yml", "vigilancia-guardia-modis.yml", "vigilancia-guardia-viirs.yml")
+# S231: la serie diaria del laboratorio NHI (pruebas propias en tests/test_vigilancia_laboratorio_nhi_s231.py).
+VIGILADOS = VIGILADOS + ("laboratorio-nhi.yml",)
 
 if shutil.which("node") is None:
     pytest.skip("sin node", allow_module_level=True)
@@ -199,6 +201,8 @@ def test_nulo_cadencia_sana_tres_dias_no_alerta_nunca():
         "vigilancia-guardia-viirs.yml": [corrida(f"{d}T03:52:00Z", "workflow_run") for d in dias],
         "vigilar-osf-mirova.yml": [corrida("2026-12-03T12:34:00Z", "schedule"), corrida("2026-12-10T00:53:00Z", "schedule")],
         "audit-weekly.yml": [corrida("2026-11-30T22:05:00Z", "schedule"), corrida("2026-12-07T22:35:00Z", "schedule")],
+        # S231: tras la sombra de las 11:40 UTC, por workflow_run.
+        "laboratorio-nhi.yml": [corrida(f"{d}T12:10:00Z", "workflow_run") for d in dias],
     }
     t, instantes = datetime(2026, 12, 9, 0, 0, tzinfo=timezone.utc), []
     while t < datetime(2026, 12, 12, 0, 0, tzinfo=timezone.utc):
@@ -299,6 +303,7 @@ SANOS = {
     "audit-weekly.yml": [corrida("2026-12-07T22:35:24Z", "schedule")],
     "vigilancia-guardia-modis.yml": [corrida("2026-12-11T09:45:50Z", "schedule")],
     "vigilancia-guardia-viirs.yml": [corrida("2026-12-11T09:52:16Z", "workflow_run")],
+    "laboratorio-nhi.yml": [corrida("2026-12-11T12:10:00Z", "workflow_run")],
 }
 AHORA = "2026-12-11T13:10:00Z"
 

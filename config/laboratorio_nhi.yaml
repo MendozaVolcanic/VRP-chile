@@ -21,7 +21,22 @@
 #                cada 10 tomas contiene el 95 % de sus píxeles NHI (Chillán; experiments/_s231_nhi_centros/). El lago
 #                de lava de Villarrica queda en 100 m por la regla y la lámina, y Cordón Caulle con los radios del
 #                laboratorio de áreas. El criterio de datos se mide en todos y se anota en fuente_radio.
+#   superficie_caliente  medida (el centro sale de píxeles NHI de la serie) o no_medida (centro del cráter, sin calor
+#                visto por el NHI en el período medido).
 version: 1
+# S231. Compuerta de frescura (swir/frescura_nhi.py): una corrida del flujo diario queda ROJA si la última toma de un
+# área es más vieja que esto. POR QUÉ: un flujo verde que no produce es un pipeline zombie (regla global 6). Los máximos
+# se midieron contra el hueco real más largo entre tomas de 2025-2026 (S231 y S233, 12 áreas). Sentinel-2: 15 días en
+# Láscar (5 en las demás), y el máximo es ese hueco más 3, 18. Landsat: el hueco real es de 8 días como máximo con la
+# historia completa (Villarrica, Láscar, Isluga); se deja el valor del plan, 24, más holgado que 8 + 3 porque Landsat
+# pasa cada 8 días con dos satélites y una sola nube o escena faltante duplica el hueco. Landsat sólo se exige en áreas
+# que ya tuvieron alguna toma Landsat.
+frescura:
+  max_dias_s2: 18
+  max_dias_landsat: 24
+# S231. Variantes del NHI que se calculan además de v1.5, en las mismas tomas (swir/nhi_variantes.py). Vacía: la
+# variante de la lámina de Villarrica no tiene código entregado; se activa en su propio PR (plan S231, Tarea 15).
+variantes_activas: []
 areas:
   - id: villarrica_crater
     volcan: Villarrica
@@ -33,6 +48,7 @@ areas:
     recorte_m: 300
     tesela: 19HBS
     desde: "2022-09-01"
+    superficie_caliente: medida
     fuente_centro: >-
       Medido en S230 sobre 156 escenas Sentinel-2 L1C de 2022-2024: mediana del centroide pesado por la radiancia de
       2,2 um de los píxeles NHI, dispersión mediana 11 m; queda a 850 m del punto de volcanoes.yaml (-39,42, -71,93).
@@ -60,6 +76,7 @@ areas:
     recorte_m: 2400
     tesela: 19GBR
     desde: "2025-01-01"
+    superficie_caliente: no_medida
     fuente_centro: >-
       vent_lat y vent_lon de volcanoes.yaml (cráter 2011-2012); radio 2,2 km de radio_crater_km de
       config/areas_laboratorio.yaml (decisión D-D, docs/PLAN_EXPERIMENTAL_MEJORAS_S196.md).
@@ -77,6 +94,7 @@ areas:
     recorte_m: 1000
     tesela: 19GBR
     desde: "2025-01-01"
+    superficie_caliente: no_medida
     fuente_centro: >-
       Campo geotermal de config/areas_laboratorio.yaml: Dorsch, K. (2003), tesis LMU München, doi 10.5282/edoc.1828,
       Anexo 2 p. 138 impresa; UTM 18 S leído como PSAD56 (datum inferido) y convertido a WGS84.
@@ -94,6 +112,7 @@ areas:
     recorte_m: 700
     tesela: 19GBR
     desde: "2025-01-01"
+    superficie_caliente: no_medida
     fuente_centro: >-
       Campo geotermal de config/areas_laboratorio.yaml: Dorsch, K. (2003), doi 10.5282/edoc.1828, Anexo 2 p. 138
       impresa; PSAD56 inferido, convertido a WGS84.
@@ -111,6 +130,7 @@ areas:
     recorte_m: 800
     tesela: 19GBR
     desde: "2025-01-01"
+    superficie_caliente: no_medida
     fuente_centro: >-
       Campo geotermal de config/areas_laboratorio.yaml: Dorsch, K. (2003), doi 10.5282/edoc.1828, p. 84 y 140
       impresas (fumarola de 96 °C); PSAD56 inferido, convertido a WGS84.
@@ -128,6 +148,7 @@ areas:
     recorte_m: 500
     tesela: 19GBR
     desde: "2025-01-01"
+    superficie_caliente: no_medida
     fuente_centro: >-
       Campo geotermal de config/areas_laboratorio.yaml: Dorsch, K. (2003), doi 10.5282/edoc.1828, p. 84, 138 y 140
       impresas (géiseres de 90 a 92 °C); centro de CC-04, CC-05 y CC-06, PSAD56 inferido.
@@ -149,6 +170,7 @@ areas:
     recorte_m: 400
     tesela: 19KFQ
     desde: "2022-09-01"
+    superficie_caliente: medida
     fuente_centro: >-
       Medido en S231 sobre 39 tomas Sentinel-2 L1C con píxeles NHI (2025-02 a 2026-06; 341 tomas de 2022-09 a 2026-12
       leídas): dispersión mediana 6 m; a 22 m del vent de volcanoes.yaml (experiments/_s231_nhi_centros/s01_Lascar.json).
@@ -167,6 +189,7 @@ areas:
     recorte_m: 500
     tesela: 19HBV
     desde: "2020-01-01"
+    superficie_caliente: medida
     fuente_centro: >-
       Medido en S231 sobre 110 tomas Sentinel-2 L1C con píxeles NHI (2020-04 a 2022-05; 335 tomas de 2020 a 2023 con
       menos de 5 % de nubes leídas): dispersión mediana 20 m; a 363 m del punto de MIROVA de volcanoes.yaml
@@ -176,3 +199,82 @@ areas:
       Dato (S231, 110 tomas 2020-2022): el círculo que en 9 de cada 10 tomas contiene el 95 % de sus píxeles NHI mide
       253 m. Las coladas de 2020-2022 llevan píxeles hasta 819 m (P99) y quedan fuera a propósito: el área mira el
       domo. No se localizó una cita con el diámetro del cráter Nicanor.
+  - id: peteroa_crater
+    volcan: PlanchonPeteroa
+    nombre: "Planchón-Peteroa, cráter activo (círculo de 150 m)"
+    lat: -35.24151
+    lon: -70.577295
+    forma: circulo
+    radio_m: 150
+    recorte_m: 350
+    tesela: 19HCA
+    desde: "2025-01-01"
+    superficie_caliente: no_medida
+    fuente_centro: >-
+      Medido en S231 sobre la toma S2C_19HCA_20260221_1_L1C (color verdadero de 10 m), punto medio de los bordes del
+      cráter con emisión blanca; los 3 centroides NHI de 2025-2026 caen en su pared este. Sin superficie caliente
+      medida: 3 tomas con píxeles NHI de 290 revisadas (2025-01-01 a 2026-12-20, scripts/medir_centros_nhi.py, S231).
+    foco: crater_activo
+    fuente_radio: >-
+      Medido en S231 sobre la toma S2C_19HCA_20260221_1_L1C, unos 350 m E-O y 255 m N-S de borde a borde (35 y 26
+      píxeles de 10 m); dentro del rango 150 a 500 m de los cráteres con laguna del Peteroa (Aguilera et al. 2021,
+      Front. Earth Sci. 9:722056).
+  - id: chaiten_domo
+    volcan: Chaiten
+    nombre: "Chaitén, complejo de domos (círculo de 900 m)"
+    lat: -42.833583
+    lon: -72.65105
+    forma: circulo
+    radio_m: 900
+    recorte_m: 1100
+    tesela: 18GXT
+    desde: "2025-01-01"
+    superficie_caliente: no_medida
+    fuente_centro: >-
+      Medido en S231 sobre la toma S2C_18GXT_20260721_0_L1C (color verdadero de 10 m), centro del complejo de domos
+      2008-2011 dentro de la caldera. Sin superficie caliente medida: 0 tomas con píxeles NHI de 143 revisadas
+      (2025-01-01 a 2026-12-20, scripts/medir_centros_nhi.py, S231).
+    foco: domo
+    fuente_radio: >-
+      Medido en S231 sobre la toma S2C_18GXT_20260721_0_L1C, unos 1900 m E-O y 1600 m N-S de extensión del complejo de
+      domos; menor que el complejo de unos 2 x 3 km de Pallister et al. 2013 (Andean Geology 40(2)), que incluye los
+      flujos del domo de 2008.
+  - id: isluga_crater
+    volcan: Isluga
+    nombre: "Isluga, cráter activo (círculo de 200 m)"
+    lat: -19.155929
+    lon: -68.834374
+    forma: circulo
+    radio_m: 200
+    recorte_m: 400
+    tesela: 19KEU
+    desde: "2025-01-01"
+    superficie_caliente: no_medida
+    fuente_centro: >-
+      Medido en S231 sobre la toma S2B_19KEU_20260629_0_L1C (color verdadero de 10 m), punto medio de los bordes del
+      cráter de la cumbre, a unos 800 m al SO del punto de volcanoes.yaml (-19,15; -68,83, redondeado). Sin superficie
+      caliente medida: 1 toma con píxeles NHI de 314 revisadas (2025-01-01 a 2026-12-20, scripts/medir_centros_nhi.py,
+      S231), con su centroide a unos 840 m del centro elegido, fuera del círculo.
+    foco: crater_activo
+    fuente_radio: >-
+      Medido en S231 sobre la toma S2B_19KEU_20260629_0_L1C, unos 400 m de borde a borde en las dos direcciones; igual
+      al cráter de la cumbre de 400 m de la ficha del Global Volcanism Program.
+  - id: tupungatito_crater
+    volcan: Tupungatito
+    nombre: "Tupungatito, cráter activo (círculo de 240 m)"
+    lat: -33.389134
+    lon: -69.826804
+    forma: circulo
+    radio_m: 240
+    recorte_m: 440
+    tesela: 19HDD
+    desde: "2025-01-01"
+    superficie_caliente: no_medida
+    fuente_centro: >-
+      Medido en S231 sobre la toma S2C_19HDD_20260303_0_L1C (color verdadero de 10 m), punto medio de los bordes del
+      cráter que contiene la laguna verde de unos 80 m, junto al punto de volcanoes.yaml. Sin superficie caliente
+      medida: 0 tomas con píxeles NHI de 295 revisadas (2025-01-01 a 2026-12-20, scripts/medir_centros_nhi.py, S231).
+    foco: crater_activo
+    fuente_radio: >-
+      Medido en S231 sobre la toma S2C_19HDD_20260303_0_L1C, unos 480 m E-O y 440 m N-S de borde a borde, con el borde
+      sur poco nítido.

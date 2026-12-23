@@ -112,6 +112,7 @@ Si se mergea antes, o si un trabajo se apaga después, estos son los issues que 
 | `Cadencia: vigilancia-guardia-viirs.yml sin corrida en 32 h` | (S223) lo mismo para VIIRS | termina una corrida de esa vigilancia |
 | `Cadencia: vigilar-osf-mirova.yml sin corrida en 216 h` | (S223) la vigilancia semanal del OSF de MIROVA no corrió en 9 días | termina una corrida |
 | `Cadencia: audit-weekly.yml sin corrida en 192 h` | (S223) la auditoría semanal de paridad no corrió en 8 días | termina una corrida |
+| `Cadencia: laboratorio-nhi.yml sin corrida en 36 h` | (S231) la serie diaria del laboratorio NHI (Sentinel-2 y Landsat, no toca el tablero operacional) no corrió en 36 h; corre tras la sombra de las 11:40 UTC, con cron de respaldo a las 15:23 UTC | termina una corrida, verde o roja (una roja abre su propio issue) |
 | `Cadencia: vigilancia-cadencia.yml sin corrida en 3 h` | la abre `nrt-monitor.yml` si la vigilancia misma no corrió en 3 h (por ejemplo, si alguien renombró `nrt.yml`) | la vigilancia vuelve a correr al terminar una corrida del NRT |
 
 En cada caso el issue se cierra solo: la vigilancia siguiente que vea una corrida dentro de la ventana deja un
