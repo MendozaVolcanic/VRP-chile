@@ -212,7 +212,8 @@ jobs:
           # tablero; docs/DISENO_MINIATURAS_POR_PASADA.md). Solo aqui: tests/test_miniaturas_por_pasada.py lo vigila.
           # S211: no volver a bajar lo que ya dejo record (sin overwrite, store.py lo descarta). Con overwrite no va.
           if [ "$VRP_OVERWRITE" != "true" ]; then ARGS+=(--omitir-repetidos); fi
-          python scripts/run_pipeline.py --profile mirova_equivalent \
+          # S234 (R9FW-111): hoy primero, para que un archivo viejo que NASA rechaza no deje sin publicar la última noche.
+          python scripts/run_pipeline.py --profile mirova_equivalent --dia-nuevo-primero \
             --volcano ${{ matrix.volcano }} --miniaturas --grillas-dir grillas_nrt \
             --cobertura-json "cobertura_nrt/${{ matrix.volcano }}.json" \
             "${ARGS[@]}" 2>&1 | tee -a pipeline.log
@@ -295,6 +296,15 @@ jobs:
             --entrada "cobertura_nrt/${{ matrix.volcano }}.json" --volcan "${{ matrix.volcano }}" \
             --archivo "data/cobertura/${{ matrix.volcano }}.json" \
             --records "data/mirova_equivalent/${{ matrix.volcano }}.json"
+
+      # S234 (R9FW-111): si el pipeline falló, lo que alcanzó a procesar se publica igual, siempre que el JSON sea válido y no
+      # pierda ninguna pasada publicada. El trabajo sigue ROJO (el paso del pipeline falló): nrt-retry y los avisos no
+      # cambian. Con overwrite no corre: ahí manda el inventario de alertas perdidas. El commit normal queda como estaba.
+      # Prueba: tests/test_nrt_dia_nuevo_primero_r9fw111_s234.py.
+      - name: Publicar lo procesado antes de la falla
+        if: ${{ !cancelled() && steps.filter.outputs.skip != 'true' && steps.pipeline_mireq.outcome == 'failure'
+             && github.event.inputs.overwrite != 'true' }}
+        run: bash scripts/publicar_parcial_nrt.sh "${{ matrix.volcano }}"
 
       # S70-0 T2: detectar NASA_AUTH_UNREACHABLE en pipeline.log para etiquetar
       # el run como [NASA_DOWN]. NO cambia exit code — el badge sigue en rojo
