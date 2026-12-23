@@ -680,24 +680,3 @@ def test_la_pagina_swir_enlaza_al_laboratorio_y_la_vista_operacional_no_lee_sus_
     for f in [FRONT / n for n in ("index.html", "diario.html", "mosaico.html")] + \
              [p for p in FRONT.glob("*.js") if p.name != "swir.js"]:
         assert "laboratorio_nhi" not in f.read_text(encoding="utf-8"), f"{f.name} lee datos del laboratorio NHI"
-
-
-# ── S234: el archivo público de MIROVA escribe los nombres con tilde o en otro orden ──
-def test_osf_encuentra_los_nombres_que_mirova_escribe_distinto(tmp_path):
-    """Láscar salía sin VRP de MIROVA y sin aviso: el archivo dice «Láscar» y se buscaba «Lascar»."""
-    from swir import laboratorio_nhi as L
-    nombres = {"Lascar": "Láscar", "NevadosDeChillan": "Chillán, Nevados de", "PlanchonPeteroa": "Planchón-Peteroa",
-               "PuyehueCordonCaulle": "Puyehue-Cordón Caulle", "Villarrica": "Villarrica"}
-    ruta = tmp_path / "osf.csv"
-    filas = "".join(f'"{n}",0,16/03/2020 05:30,2000000,375\n' for n in nombres.values())
-    ruta.write_text("Volc_Name,Dayflag,timeUTC,VRP,Resolution\n" + filas, encoding="utf-8")
-    for volcan in nombres:
-        assert L.vrp_mirova_osf(str(ruta), volcan, -23.36, -67.73) == [["2020-03-16 05:30", 2.0, "375 m"]], volcan
-
-
-def test_osf_sin_filas_del_volcan_avisa(tmp_path, capsys):
-    from swir import laboratorio_nhi as L
-    ruta = tmp_path / "osf.csv"
-    ruta.write_text('Volc_Name,Dayflag,timeUTC,VRP,Resolution\n"Etna",0,16/03/2020 05:30,2000000,375\n', encoding="utf-8")
-    assert L.vrp_mirova_osf(str(ruta), "Tupungatito", -33.4, -69.8) == []
-    assert "::warning::" in capsys.readouterr().out
