@@ -41,6 +41,8 @@
     #modal .caja { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:14px; max-width:96vw; }
     #modal canvas { image-rendering:pixelated; width:min(560px,86vw); height:auto; display:block; }
     #modal .det { font-size:.8rem; color:var(--muted); margin-top:8px; line-height:1.5; }
+    #nota-variante { background:#3a2a10; border-left:4px solid #ff9f43; padding:9px 22px; font-size:.8rem; line-height:1.45; color:#ffe3c2; }
+    #nota-variante[hidden] { display:none; }
     .vacio { color:var(--muted); font-size:.85rem; padding:20px; }
   </style>
 </head>
@@ -49,7 +51,8 @@
   <h1>Laboratorio: superficie caliente con Sentinel-2 y Landsat 8/9 (índice NHI, píxel de 20 y 30 m)</h1>
   <div class="sub">Píxeles calientes por intensidad dentro de un área sobre el foco caliente de cada volcán (lago de lava, cráter
     activo, domo o campo geotermal; el radio de cada una va con su fuente al pie de los gráficos), su radiancia SWIR y el VRP
-    nocturno del mismo volcán. Experimental: no entra al VRP ni a las alertas. <a href="./">Volver al Laboratorio</a></div>
+    nocturno del mismo volcán. <b>Laboratorio. No es MIROVA ni el VRP:</b> el índice NHI es de CNR-IMAA (Marchese et al.
+    2019; NHI Tool v1.5, Genzano et al. 2020); no entra al VRP ni a las alertas. <a href="./">Volver al Laboratorio</a></div>
 </header>
 <div class="controles">
   <label>Área <select id="sel-area"></select></label>
@@ -61,8 +64,11 @@
   <label>Unidad <select id="sel-unidad"><option value="px">píxeles</option><option value="ha">hectáreas</option></select></label>
   <label><input type="checkbox" id="chk-solo-nhi"> sólo tomas con píxeles NHI</label>
   <label><input type="checkbox" id="chk-sin-pintar"> imagen sin pintar</label>
+  <label title="Se compara con el NHI Tool v1.5 en las mismas tomas de Sentinel-2. Apagada, el visor muestra v1.5">
+    <input type="checkbox" id="chk-variante"> variante «junto a calor» (de laboratorio)</label>
   <span id="estado" style="color:var(--muted)"></span>
 </div>
+<div id="nota-variante" hidden></div>
 <main>
   <div class="aviso">
     <b>Cómo leerlo.</b> Sentinel-2 mira de día en el infrarrojo de onda corta (1,6 y 2,2 µm) con píxeles de 20 m: un lago
@@ -84,7 +90,8 @@
     <b>Historia Landsat.</b> Se procesaron todas las pasadas diurnas que lista USGS desde el inicio de cada serie
     (comprobado el 2026-12-22): Villarrica y Láscar desde 2022-09, Nevados de Chillán desde 2020 y Cordón Caulle desde
     2025. En Villarrica, Chillán, Trahuilco y Los Venados falta una pasada porque la escena no trae datos en toda el
-    área.
+    área. En Planchón-Peteroa, Chaitén, Isluga y Tupungatito la historia Landsat cargada empieza en enero de 2026; la de
+    Sentinel-2, en enero de 2025.
   </div>
   <div class="rejilla">
     <div class="panel">
@@ -104,6 +111,7 @@
 <div id="modal"><div class="caja"><canvas id="m-canvas"></canvas><div class="det" id="m-det"></div>
   <div style="margin-top:8px"><button id="m-ant">◀ anterior</button> <button id="m-sig">siguiente ▶</button>
   <button id="m-pintar">pintar / sin pintar</button> <button id="m-cerrar">cerrar</button></div></div></div>
+<script src="nhi_extra.js"></script>
 <script src="nhi.js"></script>
 </body>
 </html>

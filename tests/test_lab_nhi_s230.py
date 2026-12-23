@@ -424,7 +424,7 @@ def test_fila_toma_trae_todo_lo_que_lee_el_visor():
     js = (RAIZ / "frontend" / "experimental" / "nhi.js").read_text(encoding="utf-8")
     leidos = set(_re.findall(r"\bt\.([a-z_0-9]+)", js)) | set(_re.findall(r'serieTomas\("([a-z_0-9]+)"\)', js))
     r = nhi.resumen_area(*(np.zeros((3, 3), bool),) * 3, np.zeros((3, 3)), np.zeros((3, 3)), np.ones((3, 3), bool), np.ones((3, 3), bool))
-    r["frac_area_brillante"] = 0.0; r["banda_brillo"] = "B5 705 nm"; r["png_sin_pintar"] = False   # de procesar_radiancias
+    r["frac_area_brillante"] = 0.0; r["banda_brillo"] = "B5 705 nm"; r["png_sin_pintar"] = False; r["variantes"] = {}   # de procesar_radiancias
     meta = {"producto": "P", "cenit_solar_deg": 40.0, "href_l2a_corregido": False, "centro_px": [1.5, 1.5], "pixel_m": 20.0}
     fila = lab.armar_fila("S2A_19HBS_20240202_0_L1C", {"datetime": "2024-02-02T14:43:55.1Z", "platform": "sentinel-2a",
                                                        "eo:cloud_cover": 10.0}, meta, r, (3, 3))
@@ -923,6 +923,64 @@ def test_v10_si_falla_la_renovacion_de_sesion_siguen_los_reintentos(monkeypatch)
     with pytest.raises(RuntimeError, match="AUTH_INVALID"):
         lab.procesar_toma_con_reintentos({"entity_id": "E"}, [], None, {}, Cli(), intentos=3)
     assert n["k"] == 3
+
+
+class _ClienteConEdad(_ClienteFalso):
+    """Cliente falso que recuerda cuándo abrió su sesión, como ClienteM2M."""
+    def __init__(self, edad_s):
+        super().__init__(); self.renovaciones = 0; self.abierta_en = __import__("time").time() - edad_s
+
+    def entrar(self):
+        self.renovaciones += 1; self.abierta_en = __import__("time").time()
+
+
+def _reintentar_con(monkeypatch, cli, mensaje, intentos=3):
+    from swir import laboratorio_nhi as lab
+
+    def falla(item, areas, cache, carpetas, cliente):
+        raise RuntimeError(mensaje)
+    monkeypatch.setattr(lab, "procesar_toma", falla)
+    monkeypatch.setattr(lab.time, "sleep", lambda s: None)
+    with pytest.raises(RuntimeError):
+        lab.procesar_toma_con_reintentos({"entity_id": "E"}, [], None, {}, cli, intentos=intentos)
+
+
+def test_403_de_m2m_con_sesion_vieja_la_renueva_una_vez(monkeypatch):
+    """S234: tras 2 horas (o una suspensión del computador) USGS responde HTTP 403 en download-options, no 401: la carga
+    de Tupungatito perdió así 15 de 90 escenas."""
+    cli = _ClienteConEdad(3 * 3600)
+    _reintentar_con(monkeypatch, cli, "M2M download-options: HTTP 403")
+    assert cli.renovaciones == 1, "el segundo 403 llega con la sesión recién abierta: no es vencimiento"
+
+
+def test_403_con_sesion_nueva_o_que_no_es_de_m2m_no_renueva(monkeypatch):
+    nueva = _ClienteConEdad(60)
+    _reintentar_con(monkeypatch, nueva, "M2M download-options: HTTP 403")
+    assert nueva.renovaciones == 0, "un 403 con sesión nueva es permiso o límite: renovar en cadena trae RATE_LIMIT"
+    vieja = _ClienteConEdad(3 * 3600)
+    _reintentar_con(monkeypatch, vieja, "LC08_X: MTL HTTP 403")
+    assert vieja.renovaciones == 0, "una URL firmada vencida se arregla pidiendo otra, no con otra sesión"
+
+
+def test_403_en_varios_hilos_a_la_vez_renueva_una_sola_vez(monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    from swir import laboratorio_nhi as lab
+    cli = _ClienteConEdad(3 * 3600)
+    with ThreadPoolExecutor(4) as ex:
+        list(ex.map(lambda _: lab._renovar_sesion(cli, RuntimeError("M2M download-options: HTTP 403")), range(8)))
+    assert cli.renovaciones == 1
+
+
+def test_cliente_m2m_anota_cuando_abrio_la_sesion(monkeypatch):
+    import time as _t
+    from swir import lector_landsat as ll
+    monkeypatch.setenv("USGS_USERNAME", "u"); monkeypatch.setenv("USGS_M2M_TOKEN", "t")
+    pytest.importorskip("requests")
+    c = ll.ClienteM2M()
+    assert c.abierta_en == 0.0
+    monkeypatch.setattr(c, "_post", lambda e, b: "clave")
+    c.entrar()
+    assert abs(_t.time() - c.abierta_en) < 5
 
 
 def test_el_checkout_parcial_del_workflow_trae_todo_lo_que_leen_las_pruebas():

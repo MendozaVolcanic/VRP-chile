@@ -10,7 +10,7 @@ const COL = { media: "#e6c200", alta: "#e8371b", extrema: "#9b1fa8", total: "#d0
 // tomas sin ese dato, la escena más de 50 % nublada.
 const NUBE_PCT = 50, FRAC_705 = 0.5;
 const estado = { serie: null, area: null, todas: [], tomas: [], visibles: [], sel: -1, sinPintar: false, graficos: {},
-                 sensor: "s2", unidad: "px" };
+                 sensor: "s2", unidad: "px", variante: null };   // variante: null es el NHI Tool v1.5
 const $ = (id) => document.getElementById(id);
 
 function esNube(t) {
@@ -75,7 +75,7 @@ function ventanaMosaico() {
 function urlRecorte(t, sinPintar) {
   // Sin píxeles NHI se guarda una sola imagen (pintada y sin pintar son iguales): png_sin_pintar false.
   const img = sinPintar && t.png_sin_pintar !== false;
-  return `${BASE}${estado.area}/recortes/${t.id}${img ? "_img" : ""}.png`;
+  return `${BASE}${estado.area}/recortes/${t.id}${img ? "_img" : sinPintar ? "" : NHIX.sufijoRecorte(t, estado.variante)}.png`;
 }
 
 async function pintarMosaico() {
@@ -85,14 +85,22 @@ async function pintarMosaico() {
   for (const t of lista) {
     const d = document.createElement("div");
     d.className = "ficha" + (esLandsat(t) ? " landsat" : "") + (esNube(t) ? " nube" : "") + (estado.tomas.indexOf(t) === estado.sel ? " sel" : "");
-    const cv = document.createElement("canvas");
+    const cv = document.createElement("canvas"), n = NHIX.conteos(t, estado.variante);
     d.appendChild(cv);
     d.insertAdjacentHTML("beforeend", `<div class="f">${fecha(t)}</div><div class="n">${esNube(t) ? "nube o nieve" :
-      `${t.n_total} px <span style="color:${COL.alta}">${t.n_alta}</span>/<span style="color:${COL.media}">${t.n_media_baja}</span>/<span style="color:#c45bd6">${t.n_extrema}</span>`}</div>`);
+      `${n.n_total} px <span style="color:${COL.alta}">${n.n_alta}</span>/<span style="color:${COL.media}">${n.n_media_baja}</span>/<span style="color:#c45bd6">${n.n_extrema}</span>${n.n_total !== t.n_total ? ` <span style="color:var(--muted)">(v1.5: ${t.n_total})</span>` : ""}`}</div>`);
     d.onclick = () => abrir(estado.tomas.indexOf(t));
     m.appendChild(d);
     cargarImagen(urlRecorte(t, estado.sinPintar)).then((img) => dibujar(cv, img, t, 240, ventanaMosaico())).catch(() => { cv.height = 0; });
   }
+}
+
+// Línea del detalle con lo que marca la variante encendida; el conteo principal del detalle es siempre el de v1.5.
+function detalleVariante(t) {
+  if (!estado.variante) return "";
+  const v = (t.variantes || {})[estado.variante];
+  return v ? `Variante de laboratorio: <b>${v.n_total}</b> (alta ${v.n_alta}, media-baja ${v.n_media_baja}, extrema ${v.n_extrema}); los de arriba son del NHI Tool v1.5<br>`
+    : "Variante de laboratorio: no se calcula en esta toma (sólo Sentinel-2)<br>";
 }
 
 async function abrir(i) {
@@ -107,7 +115,7 @@ async function abrir(i) {
   $("m-det").innerHTML = `<b>${t.fecha_utc.replace("T", " ")}</b> · ${t.plataforma} · ${esLandsat(t) ? "ruta y fila" : "tesela"} ${t.tesela}
     · píxel de ${pm} m · nubes de la escena ${(t.nubes_escena_pct ?? 0).toFixed(0)} %<br>
     Píxeles NHI en el área: <b>${t.n_total}</b> de ${t.n_pix_area} (alta ${t.n_alta}, media-baja ${t.n_media_baja}, extrema ${t.n_extrema}) = ${ha(t.n_total)} ha<br>
-    Área tapada por nube o nieve (${(t.banda_brillo || "B5 705 nm").startsWith("QA") ? "máscara QA_PIXEL de USGS" : (t.banda_brillo || "B5 705 nm") + " brillante"}): ${t.frac_area_brillante != null ? Math.round(100 * t.frac_area_brillante) + " %" : "sin dato"}<br>
+    ${detalleVariante(t)}Área tapada por nube o nieve (${(t.banda_brillo || "B5 705 nm").startsWith("QA") ? "máscara QA_PIXEL de USGS" : (t.banda_brillo || "B5 705 nm") + " brillante"}): ${t.frac_area_brillante != null ? Math.round(100 * t.frac_area_brillante) + " %" : "sin dato"}<br>
     Radiancia sumada: ${esLandsat(t) ? "B6" : "B11"} ${t.suma_b1600.toFixed(0)} · ${esLandsat(t) ? "B7" : "B12"} ${t.suma_b2200.toFixed(0)} W m⁻² sr⁻¹ µm⁻¹${t.href_l2a_corregido ? "<br>Ruta del catálogo corregida al bucket L1C." : ""}`;
   $("modal").style.display = "flex";
   marcarFecha(t);
@@ -168,19 +176,37 @@ function linea(label, data, color, extra) {
   return Object.assign({ label, data, borderColor: color, backgroundColor: color, borderWidth: 1.2, pointRadius: 1.8, tension: 0 }, extra || {});
 }
 
+// Total de la variante encendida, junto a las líneas de v1.5 (que no cambian).
+function lineaVariante() {
+  if (!estado.variante) return [];
+  const con = estado.visibles.filter((t) => !esNube(t) && t.variantes && t.variantes[estado.variante]);
+  return [linea("total, variante de laboratorio (Sentinel-2)", con.map((t) => ({ x: Date.parse(t.fecha_utc), y: porArea(t, t.variantes[estado.variante].n_total) })),
+    "#4dd0e1", { borderDash: [2, 2], pointStyle: "triangle" })];
+}
+
+// Aviso de la variante encendida: qué es y su límite, tal como vienen en la serie (swir/nhi_variantes.py).
+function pintarNotaVariante() {
+  const v = estado.variante && (estado.serie.variantes || {})[estado.variante], n = $("nota-variante");
+  n.hidden = !estado.variante;
+  if (estado.variante) n.innerHTML = v ? `<b>Variante ${v.nombre}.</b> Fórmula: ${v.fuente}. <b>Límite:</b> ${v.limite}
+    Sólo Sentinel-2. El mosaico pinta la variante; en (a) va como línea aparte y (b) sigue siendo el NHI Tool v1.5.`
+    : "Esta área no tiene la variante calculada: se muestra el NHI Tool v1.5.";
+}
+
 function pintarGraficos() {
   const nubes = estado.visibles.filter(esNube).map((t) => ({ x: Date.parse(t.fecha_utc), y: 0 }));
   const area = estado.serie.area;
   const t0 = estado.visibles[0];
   // Techo del eje: el área entera si es chica (Villarrica, 80 píxeles); en áreas grandes (el cráter de Cordón Caulle,
   // unos 38 mil) el área entera aplastaría la serie, así que se usa el máximo observado con margen.
-  const maxObs = Math.max(0, ...estado.visibles.map((t) => porArea(t, t.n_total)));
+  const maxObs = Math.max(0, ...estado.visibles.map((t) => porArea(t, Math.max(t.n_total, NHIX.conteos(t, estado.variante).n_total))));
   const techo = t0 ? Math.min(porArea(t0, t0.n_pix_area), Math.max(porArea(t0, 20), 1.3 * maxObs)) : 80;
   grafico("g-pix", [
     ...porSensor("media-baja", "n_media_baja", COL.media),
     ...porSensor("alta", "n_alta", COL.alta),
     ...porSensor("extrema", "n_extrema", COL.extrema),
     ...porSensor("total", "n_total", COL.total),
+    ...lineaVariante(),
     linea("no observable (cero con el área tapada por nube o nieve)", nubes, "#777", { showLine: false, pointStyle: "crossRot", pointRadius: 3 }),
   ], { min: 0, suggestedMax: techo });
   grafico("g-rad", [...porSensor("1,6 µm", "suma_b1600", COL.b11, radPorArea), ...porSensor("2,2 µm", "suma_b2200", COL.b12, radPorArea)], { min: 0 });
@@ -201,7 +227,9 @@ function pintarGraficos() {
   const FOCO = { lago_de_lava: "lago de lava", respiradero: "respiradero", crater_activo: "cráter activo", domo: "domo",
                  campo_geotermal: "campo geotermal" };
   const radio = area.fuente_radio ? ` Foco: ${FOCO[area.foco] || area.foco}. Radio: ${area.fuente_radio}` : "";
-  $("fuentes").innerHTML = `Área: ${area.nombre} (${area.lat.toFixed(5)}, ${area.lon.toFixed(5)}).${radio} Fuentes: ${Object.values(f).join(" · ")}.
+  // La tesela y el centro mueven el conteo de 0 a 7 píxeles por toma (informe de causas S231): el visor dice cuáles usa.
+  const centro = ` Centro: ${area.lat.toFixed(5)}, ${area.lon.toFixed(5)}${area.fuente_centro ? ` (${area.fuente_centro.trim().replace(/\.$/, "")})` : ""}.`;
+  $("fuentes").innerHTML = `<b>${area.nombre}.</b> Tesela Sentinel-2: ${area.tesela}.${centro}${radio} Fuentes: ${Object.values(f).join(" · ")}.
     El VRP está en escala logarítmica. Clic en un gráfico abre la toma más cercana. Generado ${estado.serie.generado_utc || "?"}.`;
 }
 
@@ -212,7 +240,7 @@ function filtrar() {
   estado.visibles = estado.tomas.filter((t) => (!dias || Date.parse(t.fecha_utc) >= ultimo - dias * 864e5) && (!solo || t.n_total > 0));
   const conNhi = estado.visibles.filter((t) => t.n_total > 0).length;
   $("tit-mosaico").textContent = `Recortes por fecha (${estado.visibles.length} tomas, ${conNhi} con píxeles NHI)`;
-  pintarMosaico(); pintarGraficos();
+  pintarNotaVariante(); pintarMosaico(); pintarGraficos();
 }
 
 async function cargarArea(id) {
@@ -223,7 +251,7 @@ async function cargarArea(id) {
   estado.sel = -1;
   const nl = estado.todas.filter(esLandsat).length;
   $("estado").textContent = `${estado.todas.length - nl} tomas Sentinel-2 y ${nl} Landsat`;
-  const p = new URLSearchParams(location.search); p.set("area", id); history.replaceState(null, "", "?" + p);
+  const p = new URLSearchParams(location.search); p.set("area", id); p.delete("volcan"); history.replaceState(null, "", "?" + p);
   filtrar();
 }
 
@@ -231,9 +259,10 @@ async function iniciar() {
   try {
     const ind = await json(`${BASE}indice.json`);
     const sel = $("sel-area");
-    for (const a of ind.areas) sel.insertAdjacentHTML("beforeend", `<option value="${a.id}">${a.nombre} (${a.n_tomas} tomas)</option>`);
-    const pedida = new URLSearchParams(location.search).get("area");
-    if (pedida && ind.areas.some((a) => a.id === pedida)) sel.value = pedida;
+    for (const a of ind.areas) sel.insertAdjacentHTML("beforeend", `<option value="${a.id}">${a.nombre} (${a.n_tomas} tomas, ${NHIX.textoFrescura(a, Date.now())})</option>`);
+    const pedida = NHIX.areaPedida(location.search, ind.areas), sinArea = NHIX.volcanSinArea(location.search, ind.areas);
+    if (pedida) sel.value = pedida;
+    $("chk-variante").onchange = (e) => { estado.variante = e.target.checked ? "junto_a_calor" : null; filtrar(); };
     sel.onchange = () => cargarArea(sel.value);
     $("sel-periodo").onchange = filtrar; $("chk-solo-nhi").onchange = filtrar;
     // Al mirar Landsat (solo o junto a Sentinel-2) el eje pasa a hectáreas; se puede volver a píxeles a mano.
@@ -252,6 +281,8 @@ async function iniciar() {
       if (e.key === "ArrowRight") abrir(estado.sel + 1);
     });
     await cargarArea(sel.value);
+    // textContent, no innerHTML: el nombre viene de la dirección.
+    if (sinArea && !pedida) $("estado").textContent = `«${sinArea}» no tiene área en el laboratorio NHI; se muestra ${sel.selectedOptions[0].textContent}`;
   } catch (e) {
     $("estado").textContent = "No se pudieron leer los datos del laboratorio NHI: " + e.message;
   }
