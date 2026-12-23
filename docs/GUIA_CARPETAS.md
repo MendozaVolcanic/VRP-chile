@@ -20,7 +20,7 @@ Parte por la primera tabla. Lo demás es material de trabajo, guardado para pode
 |---|---|---|
 | `data/mirova_equivalent/` | Our results for the 11 volcanoes that MIROVA also follows. The name means "calculated with the MIROVA method"; these are not MIROVA data | Nuestros resultados de los 11 volcanes que MIROVA también sigue. El nombre significa «calculado con el método de MIROVA»; no son datos de MIROVA |
 | `data/sombra_34/`, `data/historia_34/` | Preliminary results for the other volcanoes: daily and past | Resultados preliminares de los demás volcanes: diarios e historia |
-| `data/swir/`, `data/laboratorio_nhi/` | Experimental, from Sentinel-2 and Landsat | Experimental, con Sentinel-2 y Landsat |
+| `data/swir/`, `data/laboratorio_nhi/`, `data/laboratorio_noche/` | Experimental, from Sentinel-2 and Landsat | Experimental, con Sentinel-2 y Landsat |
 | `data/audit_continuous/` | Weekly comparison with MIROVA | Comparación semanal con MIROVA |
 | `data/guardia_k_modis/`, `data/guardia_k_viirs/` | Previous detector, kept running only as a check | Detector anterior, que sigue corriendo sólo como control |
 
