@@ -370,3 +370,24 @@ def test_frescura_y_variantes_declaradas():
     c = _config()
     assert c["frescura"]["max_dias_s2"] > 0 and c["frescura"]["max_dias_landsat"] > 0
     assert c["variantes_activas"] == [], "ninguna variante se activa sin su código y su PR propio (Tarea 15)"
+
+
+# ── S234: el archivo público de MIROVA escribe los nombres con tilde o en otro orden ──
+def test_osf_encuentra_los_nombres_que_mirova_escribe_distinto(tmp_path):
+    """Láscar salía sin VRP de MIROVA y sin aviso: el archivo dice «Láscar» y se buscaba «Lascar»."""
+    from swir import laboratorio_nhi as L
+    nombres = {"Lascar": "Láscar", "NevadosDeChillan": "Chillán, Nevados de", "PlanchonPeteroa": "Planchón-Peteroa",
+               "PuyehueCordonCaulle": "Puyehue-Cordón Caulle", "Villarrica": "Villarrica"}
+    ruta = tmp_path / "osf.csv"
+    filas = "".join(f'"{n}",0,16/03/2020 05:30,2000000,375\n' for n in nombres.values())
+    ruta.write_text("Volc_Name,Dayflag,timeUTC,VRP,Resolution\n" + filas, encoding="utf-8")
+    for volcan in nombres:
+        assert L.vrp_mirova_osf(str(ruta), volcan, -23.36, -67.73) == [["2020-03-16 05:30", 2.0, "375 m"]], volcan
+
+
+def test_osf_sin_filas_del_volcan_avisa(tmp_path, capsys):
+    from swir import laboratorio_nhi as L
+    ruta = tmp_path / "osf.csv"
+    ruta.write_text('Volc_Name,Dayflag,timeUTC,VRP,Resolution\n"Etna",0,16/03/2020 05:30,2000000,375\n', encoding="utf-8")
+    assert L.vrp_mirova_osf(str(ruta), "Tupungatito", -33.4, -69.8) == []
+    assert "::warning::" in capsys.readouterr().out
