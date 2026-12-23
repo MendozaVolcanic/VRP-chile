@@ -26,9 +26,11 @@
 version: 1
 # S231. Compuerta de frescura (swir/frescura_nhi.py): una corrida del flujo diario queda ROJA si la última toma de un
 # área es más vieja que esto. POR QUÉ: un flujo verde que no produce es un pipeline zombie (regla global 6). Los máximos
-# son el hueco real más largo entre tomas de 2025-2026 más 3 días (medido en S231 y S233 sobre las 12 áreas): Sentinel-2,
-# 15 días en Láscar (5 en las demás), así que 18; Landsat, 8 días con la historia completa (Villarrica, Láscar, Isluga),
-# así que 24, el valor del plan. Landsat sólo se exige en áreas que ya tuvieron alguna toma Landsat.
+# se midieron contra el hueco real más largo entre tomas de 2025-2026 (S231 y S233, 12 áreas). Sentinel-2: 15 días en
+# Láscar (5 en las demás), y el máximo es ese hueco más 3, 18. Landsat: el hueco real es de 8 días como máximo con la
+# historia completa (Villarrica, Láscar, Isluga); se deja el valor del plan, 24, más holgado que 8 + 3 porque Landsat
+# pasa cada 8 días con dos satélites y una sola nube o escena faltante duplica el hueco. Landsat sólo se exige en áreas
+# que ya tuvieron alguna toma Landsat.
 frescura:
   max_dias_s2: 18
   max_dias_landsat: 24
@@ -252,7 +254,7 @@ areas:
       Medido en S231 sobre la toma S2B_19KEU_20260629_0_L1C (color verdadero de 10 m), punto medio de los bordes del
       cráter de la cumbre, a unos 800 m al SO del punto de volcanoes.yaml (-19,15; -68,83, redondeado). Sin superficie
       caliente medida: 1 toma con píxeles NHI de 314 revisadas (2025-01-01 a 2026-12-20, scripts/medir_centros_nhi.py,
-      S231).
+      S231), con su centroide a unos 840 m del centro elegido, fuera del círculo.
     foco: crater_activo
     fuente_radio: >-
       Medido en S231 sobre la toma S2B_19KEU_20260629_0_L1C, unos 400 m de borde a borde en las dos direcciones; igual
