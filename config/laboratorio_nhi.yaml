@@ -25,15 +25,13 @@
 #                visto por el NHI en el período medido).
 version: 1
 # S231. Compuerta de frescura (swir/frescura_nhi.py): una corrida del flujo diario queda ROJA si la última toma de un
-# área es más vieja que esto. POR QUÉ: un flujo verde que no produce es un pipeline zombie (regla global 6). Sentinel-2:
-# 12 días; el hueco real más largo entre tomas de 2025-2026 es de 5 días en Villarrica y en las 5 áreas de Cordón
-# Caulle (medido en S231, tras recuperar 27 tomas de Caulle perdidas por lecturas rotas), así que 12 tolera una toma
-# perdida y un catálogo atrasado. Landsat: 58 días, el hueco real más largo (55 días en Villarrica, 2025-04-22 a
-# 2025-06-16) más 3; la historia Landsat está cargada a medias (mantención de USGS M2M), así que este máximo se vuelve a
-# medir cuando la carga esté completa. Landsat sólo se exige en áreas que ya tuvieron alguna toma Landsat.
+# área es más vieja que esto. POR QUÉ: un flujo verde que no produce es un pipeline zombie (regla global 6). Los máximos
+# son el hueco real más largo entre tomas de 2025-2026 más 3 días (medido en S231 y S233 sobre las 12 áreas): Sentinel-2,
+# 15 días en Láscar (5 en las demás), así que 18; Landsat, 8 días con la historia completa (Villarrica, Láscar, Isluga),
+# así que 24, el valor del plan. Landsat sólo se exige en áreas que ya tuvieron alguna toma Landsat.
 frescura:
-  max_dias_s2: 12
-  max_dias_landsat: 58
+  max_dias_s2: 18
+  max_dias_landsat: 24
 # S231. Variantes del NHI que se calculan además de v1.5, en las mismas tomas (swir/nhi_variantes.py). Vacía: la
 # variante de la lámina de Villarrica no tiene código entregado; se activa en su propio PR (plan S231, Tarea 15).
 variantes_activas: []
