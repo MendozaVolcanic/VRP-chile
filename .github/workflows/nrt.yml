@@ -300,10 +300,11 @@ jobs:
       # S234 (R9FW-111): si el pipeline falló, lo que alcanzó a procesar se publica igual, siempre que el JSON sea válido y no
       # pierda ninguna pasada publicada. El trabajo sigue ROJO (el paso del pipeline falló): nrt-retry y los avisos no
       # cambian. Con overwrite no corre: ahí manda el inventario de alertas perdidas. El commit normal queda como estaba.
+      # Sólo en main: despachado desde otra rama, subiría a main los commits de esa rama sin revisar (verificador limpio).
       # Prueba: tests/test_nrt_dia_nuevo_primero_r9fw111_s234.py.
       - name: Publicar lo procesado antes de la falla
         if: ${{ !cancelled() && steps.filter.outputs.skip != 'true' && steps.pipeline_mireq.outcome == 'failure'
-             && github.event.inputs.overwrite != 'true' }}
+             && github.event.inputs.overwrite != 'true' && github.ref == 'refs/heads/main' }}
         run: bash scripts/publicar_parcial_nrt.sh "${{ matrix.volcano }}"
 
       # S70-0 T2: detectar NASA_AUTH_UNREACHABLE en pipeline.log para etiquetar

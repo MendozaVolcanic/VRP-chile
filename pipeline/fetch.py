@@ -686,8 +686,8 @@ def _quedar_pasadas_objetivo(platform: str, granules: list) -> list:
 # --omitir-repetidos. Prueba: tests/test_nrt_omitir_repetidos_s211.py.
 # Un archivo repetido sólo se salta si su servidor YA entregó algo en esta corrida (_HOSTS_DESCARGA_BUENA, S210): el
 # primero de cada servidor se baja siempre y sirve de control del token. Sin ese control, un 401 o un 403 pasajero de la
-# primera pasada nueva botaría el trabajo entero (verificador limpio de S211, D1: la corrida va del día más viejo al más
-# nuevo y lo de hoy queda al final).
+# primera pasada nueva botaría el trabajo entero (verificador limpio de S211, D1). S234: el NRT
+# parte por hoy (--dia-nuevo-primero); el control sigue haciendo falta para el resto de los días.
 _ARCHIVOS_VISTOS: set | None = None
 
 
@@ -1247,7 +1247,7 @@ _CMR_DIA_ESPERAS_S = list(_VENTANA_ESPERAS_S)   # [0, 20]: la misma espera que l
 # consulta a CMR (por día o por ventana, intentos y esperas del reintento incluidos) gasta de un plazo por volcán y
 # proceso; al agotarse, las búsquedas de esos días no salen a la red, quedan como falla de cobertura (SEARCH_SIN_PLAZO)
 # y, en los productos NRT, el respaldo LANCE puede completarlas con su propio plazo (#1147). Dos bolsas, como LANCE: el
-# NRT busca de lo más viejo a hoy, y una caída larga no puede gastar en los días viejos el tiempo de hoy y ayer. Un
+# NRT buscaba de lo más viejo a hoy (desde S234 parte por hoy; los demás no), y una caída larga no puede gastar en los días viejos el tiempo de hoy y ayer. Un
 # reproceso de historia (días más viejos que LANCE_DIAS) no tiene plazo: su búsqueda es la de antes. 600 s por bolsa:
 # en 176 procesos del NRT del 26 al 30-nov un volcán gastó buscando a lo más 29 s en los días viejos y 49 s en hoy y
 # ayer (LANCE incluido), y el paso entero duró a lo más 718 s (experiments/_s206_cmr_plazo/salida_medir.txt). Peor caso

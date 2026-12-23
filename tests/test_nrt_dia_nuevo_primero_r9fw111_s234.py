@@ -223,7 +223,7 @@ def test_el_paso_parcial_solo_corre_si_el_pipeline_fallo_y_sin_overwrite():
     pasos, i = _paso_parcial()
     cond = re.sub(r"\s", "", pasos[i]["if"])
     assert cond == ("${{!cancelled()&&steps.filter.outputs.skip!='true'&&steps.pipeline_mireq.outcome=='failure'"
-                    "&&github.event.inputs.overwrite!='true'}}")
+                    "&&github.event.inputs.overwrite!='true'&&github.ref=='refs/heads/main'}}")
     assert "continue-on-error" not in pasos[i]
     nombres = [p.get("name") for p in pasos]
     assert nombres.index("Publicar pasadas no medidas") < i < nombres.index("Subir grillas de las pasadas nuevas")
@@ -257,6 +257,10 @@ def repo(tmp_path):
     (clon / "scripts").mkdir()
     for n in ("validar_parcial_nrt.py", "publicar_parcial_nrt.sh"):
         shutil.copy(ROOT / "scripts" / n, clon / "scripts" / n)
+    guion = clon / "scripts/publicar_parcial_nrt.sh"   # sin la espera entre intentos: sólo alarga la prueba
+    sin_espera = re.sub(rb"\n  sleep [^\n]+", b"", guion.read_bytes().replace(b"\r\n", b"\n"))
+    assert b"sleep" not in sin_espera
+    guion.write_bytes(sin_espera)
     _git(clon, "checkout", "-q", "-B", "main")
     _git(clon, "add", ".")
     _git(clon, "commit", "-qm", "base")
@@ -276,9 +280,16 @@ def test_publica_lo_valido_y_llega_al_remoto(repo):
     clon, remoto = repo
     nuevo = {"records": A["records"] + [_r("2026-12-22 05:10")]}
     (clon / "data/mirova_equivalent/Isluga.json").write_text(json.dumps(nuevo), encoding="utf-8")
+    (clon / "data/miniaturas/Isluga/nueva.png").write_bytes(b"png")
+    (clon / "data/cobertura").mkdir()
+    (clon / "data/cobertura/Isluga.json").write_text("{}", encoding="utf-8")
+    (clon / "data/ajeno.txt").write_text("no va", encoding="utf-8")
     r = _publicar(clon)
     assert r.returncode == 0, r.stdout + r.stderr
     assert json.loads(_git(remoto, "show", "main:data/mirova_equivalent/Isluga.json")) == nuevo
+    subidos = _git(remoto, "ls-tree", "-r", "--name-only", "main").split()
+    assert {"data/miniaturas/Isluga/nueva.png", "data/cobertura/Isluga.json"} <= set(subidos)
+    assert "data/ajeno.txt" not in subidos, "sólo los archivos de este volcán"
     assert "parcial" in _git(remoto, "log", "-1", "--format=%s", "main")
 
 
@@ -289,6 +300,66 @@ def test_no_publica_un_json_que_pierde_pasadas(repo):
     (clon / "data/mirova_equivalent/Isluga.json").write_text(json.dumps({"records": A["records"][:1]}), encoding="utf-8")
     r = _publicar(clon)
     assert r.returncode != 0 and _git(remoto, "rev-parse", "main") == antes
+
+
+@pytest.mark.skipif(BASH is None, reason="sin bash")
+def test_desde_otra_rama_no_sube_nada_a_main(repo):
+    """Verificador limpio, gravedad 4: el push va a main y arrastraba los commits sin revisar de la rama despachada."""
+    clon, remoto = repo
+    antes = _git(remoto, "rev-parse", "main")
+    _git(clon, "checkout", "-q", "-b", "prueba")
+    (clon / "codigo.py").write_text("sin revisar", encoding="utf-8")
+    _git(clon, "add", "codigo.py")
+    _git(clon, "commit", "-qm", "sin revisar")
+    (clon / "data/mirova_equivalent/Isluga.json").write_text(
+        json.dumps({"records": A["records"] + [_r("2026-12-22 05:10")]}), encoding="utf-8")
+    r = _publicar(clon)
+    assert r.returncode != 0 and _git(remoto, "rev-parse", "main") == antes
+
+
+def _otro_clon(remoto, destino):
+    subprocess.run(["git", "clone", "-q", str(remoto), str(destino)], check=True, capture_output=True)
+    for k, v in (("user.name", "o"), ("user.email", "o@o"), ("core.autocrlf", "false")):
+        _git(destino, "config", k, v)
+    return destino
+
+
+@pytest.mark.skipif(BASH is None, reason="sin bash")
+def test_otro_volcan_que_sube_en_medio_no_se_pierde(repo, tmp_path):
+    """Los 11 volcanes suben casi juntos. El primer push se rechaza a propósito (como si otro ganara la carrera justo
+    ahí): tiene que reintentar, y quedan los dos volcanes."""
+    clon, remoto = repo
+    otro = _otro_clon(remoto, tmp_path / "otro")
+    (otro / "data/mirova_equivalent/Llaima.json").write_text(json.dumps(A), encoding="utf-8")
+    _git(otro, "add", ".")
+    _git(otro, "commit", "-qm", "otro volcán")
+    _git(otro, "push", "-q", "origin", "HEAD:main")
+    gancho = remoto / "hooks" / "pre-receive"
+    gancho.write_bytes(b'#!/bin/sh\nif [ ! -f usado ]; then touch usado; echo "rechazo de prueba"; exit 1; fi\nexit 0\n')
+    gancho.chmod(0o755)
+    nuevo = {"records": A["records"] + [_r("2026-12-22 05:10")]}
+    (clon / "data/mirova_equivalent/Isluga.json").write_text(json.dumps(nuevo), encoding="utf-8")
+    r = _publicar(clon)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert (remoto / "usado").exists(), "el rechazo de prueba no se ejecutó"
+    assert json.loads(_git(remoto, "show", "main:data/mirova_equivalent/Isluga.json")) == nuevo
+    assert json.loads(_git(remoto, "show", "main:data/mirova_equivalent/Llaima.json")) == A
+
+
+@pytest.mark.skipif(BASH is None, reason="sin bash")
+def test_choque_en_el_mismo_archivo_se_resuelve_solo(repo, tmp_path):
+    """`-X theirs`: si el mismo JSON cambió en main mientras tanto, el rebase no se queda pegado y la pasada nueva llega."""
+    clon, remoto = repo
+    otro = _otro_clon(remoto, tmp_path / "otro")
+    ajeno = {"records": A["records"] + [_r("2026-12-22 05:10", nota="otra corrida")]}
+    (otro / "data/mirova_equivalent/Isluga.json").write_text(json.dumps(ajeno), encoding="utf-8")
+    _git(otro, "commit", "-qam", "otra corrida")
+    _git(otro, "push", "-q", "origin", "HEAD:main")
+    nuevo = {"records": A["records"] + [_r("2026-12-22 05:10")]}
+    (clon / "data/mirova_equivalent/Isluga.json").write_text(json.dumps(nuevo), encoding="utf-8")
+    r = _publicar(clon)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert json.loads(_git(remoto, "show", "main:data/mirova_equivalent/Isluga.json")) == nuevo
 
 
 @pytest.mark.skipif(BASH is None, reason="sin bash")

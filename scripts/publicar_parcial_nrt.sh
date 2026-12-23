@@ -4,6 +4,8 @@
 # Prueba: tests/test_nrt_dia_nuevo_primero_r9fw111_s234.py
 set -u
 VOLCAN="$1"
+# Segundo candado, además del `if` de nrt.yml: el push de abajo va a main, así que desde otra rama subiría su código.
+[ "$(git rev-parse --abbrev-ref HEAD)" = "main" ] || { echo "::error::sólo se publica desde main"; exit 1; }
 python scripts/validar_parcial_nrt.py "$VOLCAN" || exit 1
 # Un corte por tiempo puede dejar el índice de miniaturas a medias: se vuelve al publicado, el dato sale igual.
 MINI="data/miniaturas/$VOLCAN"
