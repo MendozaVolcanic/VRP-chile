@@ -1,0 +1,17 @@
+# S234. Ficha nocturna de Landsat (laboratorio): ¿el calor de un aviso está en el cráter? Sólo Villarrica.
+# La lee swir/noche_landsat.py; la muestra frontend/experimental/noche.html.
+# POR QUÉ un solo volcán: es el único donde se midió la regla. Agregar otro exige su centro, su relieve, sus círculos de
+# control y una prueba propia antes de mostrarlo. Los umbrales NO van aquí: están sellados en swir/noche_landsat.py.
+id: villarrica
+volcan: Villarrica
+# Centro del cráter: el mismo de config/laboratorio_nhi.yaml (villarrica_crater, medido en S230 con Sentinel-2).
+lat: -39.42015
+lon: -71.93989
+desde: "2022-09-02"
+# Un VRP cuenta como aviso de la cumbre si su foco cae a esta distancia o menos (inner_radius_km de Villarrica).
+max_dist_km: 5.0
+# Más días que esto sin tomas nocturnas nuevas: la página avisa que USGS no las tiene (no es una falla propia). Lo
+# normal son dos noches seguidas cada 8 días; el valor es el mismo de frescura.max_dias_landsat del laboratorio NHI.
+max_dias_sin_toma: 24
+# Más horas que esto sin poder revisar el catálogo de USGS: la página avisa que la falla es nuestra (corre a diario).
+max_horas_sin_revisar: 60

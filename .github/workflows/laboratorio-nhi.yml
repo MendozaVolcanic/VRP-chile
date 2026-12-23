@@ -199,8 +199,67 @@ jobs:
           done
           echo "all push attempts failed"; exit 1
 
+  # S234. Ficha nocturna de Landsat (Villarrica; swir/noche_landsat.py, frontend/experimental/noche.html). POR QUÉ aquí y no
+  # en un flujo propio: la cuenta de USGS M2M es una sola y dos cargas a la vez la bloquean (S231); con `needs: serie` y el
+  # grupo de concurrencia de este flujo, las tomas nocturnas se piden siempre después de las diurnas. Corre aunque `serie`
+  # termine en rojo. Sin tomas nocturnas nuevas NO falla (USGS no siempre las programa): eso lo avisa la página.
+  noche:
+    needs: serie
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    # 20: en 30 días hay hasta 8 tomas nocturnas y cada una tarda unos 15 s; el margen cubre los reintentos. A15.
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          sparse-checkout: |
+            .github/workflows
+            swir
+            config
+            frontend/experimental
+            data/laboratorio_noche
+            data/mirova_equivalent
+            tests
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencias (versiones fijas)
+        run: pip install -r swir/requirements-swir.txt pytest==9.0.3
+      - name: Pruebas de la ficha nocturna (antes de procesar)
+        id: pruebas
+        run: python -m pytest --noconftest -p no:cacheprovider -q tests/test_lab_noche_landsat_s234.py
+      - name: Tomas nocturnas nuevas y cruce con los avisos
+        env:
+          USGS_USERNAME: ${{ secrets.USGS_USERNAME }}
+          USGS_M2M_TOKEN: ${{ secrets.USGS_M2M_TOKEN }}
+        run: python -m swir.noche_landsat
+      # Igual que en `serie`: si USGS falla, el cruce con el VRP nuevo y la hora de la falla se guardan igual.
+      - name: Guardia, sólo se escribió en data/laboratorio_noche
+        id: guardia
+        if: always() && steps.pruebas.outcome == 'success'
+        run: |
+          fuera=$(git status --porcelain --untracked-files=all | cut -c4- | grep -v '^data/laboratorio_noche/' || true)
+          if [ -n "$fuera" ]; then echo "::error::la ficha nocturna escribió fuera de data/laboratorio_noche:"; echo "$fuera"; exit 1; fi
+      - name: Commit de data/laboratorio_noche
+        if: always() && steps.pruebas.outcome == 'success' && steps.guardia.outcome == 'success'
+        run: |
+          set +e
+          git config user.name  "vrp-bot"
+          git config user.email "vrp-bot@github-actions"
+          git add data/laboratorio_noche
+          git diff --staged --quiet && { echo "sin cambios"; exit 0; }
+          git commit -m "Laboratorio, ficha nocturna de Villarrica: revisión $(date -u '+%Y-%m-%d %H:%M UTC')"
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase -X theirs origin main && git push && exit 0
+            echo "push attempt $attempt failed, sleeping $((attempt * 10))s"
+            git rebase --abort 2>/dev/null
+            sleep $((attempt * 10))
+          done
+          echo "all push attempts failed"; exit 1
+
   aviso:
-    needs: [lista, serie, indice]
+    needs: [lista, serie, indice, noche]
     if: ${{ failure() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -213,7 +272,7 @@ jobs:
         # comentarios.
         run: |
           abierto=$(gh issue list --state open --search "Laboratorio NHI: la serie diaria falló in:title" --json number --jq '.[0].number')
-          cuerpo="La corrida ${{ github.run_id }} de laboratorio-nhi.yml falló: pruebas, lectura, escritura fuera de data/laboratorio_nhi o un área sin tomas recientes (frescura). Es laboratorio: el tablero operacional no se afecta. Revisar el log."
+          cuerpo="La corrida ${{ github.run_id }} de laboratorio-nhi.yml falló: pruebas, lectura, escritura fuera de su carpeta, la ficha nocturna de Villarrica o un área sin tomas recientes (frescura). Es laboratorio: el tablero operacional no se afecta. Revisar el log."
           if [ -n "$abierto" ]; then
             gh issue comment "$abierto" --body "$cuerpo" || echo "::error::no se pudo comentar el issue"
           else
