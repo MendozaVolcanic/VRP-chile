@@ -30,6 +30,14 @@ dos veces al día) y el veredicto es PERDIDA, que abre su propio issue. POR QUÉ
 entrada de los 42 pasó de 20 h, y en los 11 del NRT, con caídas reales de NASA, dos pasaron de 26 h y ninguna de 30.
 Sólo se miran los días de la ventana de la sombra (8 días): lo más viejo ya no lo reintenta ella sino el barrido semanal.
 Cuenta también MODIS: aquí no es un hueco del catálogo sino una pasada que existía y no se pudo bajar.
+También es PERDIDA un día de la ventana sin ningún record de VIIRS 375 o de VIIRS 750 (verificador de #1418): un
+catálogo vacío o un gránulo procesado sin record no dejan entrada no medida, y antes sólo los delataba el color de la
+corrida. POR QUÉ sólo VIIRS: del 6 al 23-dic-2026 los 42 volcanes tuvieron las dos familias todos los días (0 huecos),
+mientras MODIS tuvo 137 días-volcán sin pasada por Aqua. El día se juzga 30 h después de cerrada su noche (12 UTC, como
+scripts/revisar_sombra.py) y nunca antes del primer record del volcán. Las entradas que salen de la ventana sin haberse
+medido van aparte (`vencidas`): no se llaman recuperadas.
+LÍMITES. Un día sin MODIS por una causa que no sea una descarga o búsqueda fallida no avisa. `desde_utc` es por día y
+plataforma: si una pasada se mide y otra del mismo día falla después, hereda la hora y puede avisar antes de las 30 h.
 Una cobertura ausente o ilegible también es PERDIDA: quien no puede leer su insumo no puede decir OK.
 
 CUÁNDO EMPIEZA: no antes de --horas después de max(2026-11-03, --alta). --alta es la fecha en que el workflow de la
@@ -116,27 +124,51 @@ def ultimas_pasadas(ruta_json):
 
 
 HORAS_PERDIDA = 30     # ver el docstring, PASADAS PERDIDAS
+CIERRE_NOCHE_UTC_H = 12   # = scripts/revisar_sombra.py::HORA_NOCHE_CERRADA_UTC
 DIAS_VENTANA = 8       # la de scripts/ventana_sombra.py: hoy y 7 días atrás
 
 
+def dias_sin_viirs(ruta_json, volcan, ahora, horas=HORAS_PERDIDA):
+    """Días de la ventana ya juzgables sin record de la vía en alguna familia VIIRS (ver el docstring)."""
+    dias = {f: set() for f in FAMILIAS_VIGILADAS}
+    try:
+        for r in json.loads(Path(ruta_json).read_text(encoding="utf-8"))["records"]:
+            f, t = familia(r.get("sensor")), _utc(r.get("datetime_utc"))
+            if r.get("via_codigo_mirova") is True and (r.get("regimen") or {}).get("perfil") == PERFIL and t and f in dias:
+                dias[f].add(t.date())
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return []          # un JSON ilegible ya lo marca ultimas_pasadas como ciego
+    todos = set().union(*dias.values())
+    out = []
+    for k in range(DIAS_VENTANA):
+        d = ahora.date() - timedelta(days=k)
+        cierre = datetime(d.year, d.month, d.day, CIERRE_NOCHE_UTC_H, tzinfo=timezone.utc)
+        if not todos or d < min(todos) or ahora - cierre <= timedelta(hours=horas):
+            continue
+        out += [{"volcano": volcan, "plataforma": f, "fecha": d.isoformat(), "pasadas": [], "desde_utc": None,
+                 "motivo": "día sin ningún record"} for f in FAMILIAS_VIGILADAS if d not in dias[f]]
+    return out
+
+
 def pasadas_perdidas(dir_cobertura, volcan, ahora, horas=HORAS_PERDIDA):
-    """Entradas no medidas de la ventana publicadas hace más de `horas`. Un insumo que no se puede leer es una entrada."""
-    malo = lambda m: [{"volcano": volcan, "plataforma": None, "fecha": None, "pasadas": [], "desde_utc": None, "motivo": m}]
+    """(perdidas, vencidas): entradas no medidas publicadas hace más de `horas`, dentro y fuera de la ventana. Un insumo
+    que no se puede leer es una pérdida."""
+    malo = lambda m: ([{"volcano": volcan, "plataforma": None, "fecha": None, "pasadas": [], "desde_utc": None, "motivo": m}], [])
     try:
         entradas = json.loads((Path(dir_cobertura) / f"{volcan}.json").read_text(encoding="utf-8"))["no_medidas"]
         if not isinstance(entradas, list):
             return malo("cobertura sin lista `no_medidas`")
-        out = []
+        out, vencidas = [], []
         for e in entradas:
             dia = datetime.strptime(e["fecha"], "%Y-%m-%d").date()
             desde = _utc(e["desde_utc"])
             if desde is None:
                 return malo("cobertura con `desde_utc` ilegible")
-            if (ahora.date() - dia).days >= DIAS_VENTANA or ahora - desde <= timedelta(hours=horas):
+            if ahora - desde <= timedelta(hours=horas):
                 continue
-            out.append({"volcano": volcan, "plataforma": e["plataforma"], "fecha": e["fecha"], "motivo": e["motivo"],
+            (vencidas if (ahora.date() - dia).days >= DIAS_VENTANA else out).append({"volcano": volcan, "plataforma": e["plataforma"], "fecha": e["fecha"], "motivo": e["motivo"],
                         "pasadas": [p["minuto"] for p in e.get("pasadas") or []], "desde_utc": e["desde_utc"]})
-        return out
+        return out, vencidas
     except FileNotFoundError:
         return malo("sin archivo de cobertura")
     except (OSError, ValueError, KeyError, TypeError) as e:
@@ -146,7 +178,7 @@ def pasadas_perdidas(dir_cobertura, volcan, ahora, horas=HORAS_PERDIDA):
 def vigilar(dir_datos, volcanes, ahora, horas=48, alta=None, dir_cobertura=None):
     inicio = max(FECHA_MINIMA, alta or FECHA_MINIMA) + timedelta(hours=horas)
     out = {"ahora": ahora.strftime("%Y-%m-%dT%H:%M:%SZ"), "horas": horas,
-           "vigila_desde": inicio.strftime("%Y-%m-%dT%H:%M:%SZ"), "n_volcanes": len(volcanes), "ciegos": [], "perdidas": []}
+           "vigila_desde": inicio.strftime("%Y-%m-%dT%H:%M:%SZ"), "n_volcanes": len(volcanes), "ciegos": [], "perdidas": [], "vencidas": []}
     if not volcanes:
         out["veredicto"] = "CIEGA"
         out["ciegos"].append({"volcano": None, "motivo": "la matriz del workflow de la sombra no trae volcanes"})
@@ -169,7 +201,9 @@ def vigilar(dir_datos, volcanes, ahora, horas=48, alta=None, dir_cobertura=None)
                     "motivo": (f"última pasada {f} hace más de {horas:g} h" if t else f"ninguna pasada {f}")}
             out["avisos" if f == FAMILIA_AVISO else "ciegos"].append(item)
         if dir_cobertura is not None:
-            out["perdidas"] += pasadas_perdidas(dir_cobertura, v, ahora)
+            perdidas, vencidas = pasadas_perdidas(dir_cobertura, v, ahora)
+            out["perdidas"] += perdidas + dias_sin_viirs(Path(dir_datos) / f"{v}.json", v, ahora)
+            out["vencidas"] += vencidas
     out["veredicto"] = "CIEGA" if out["ciegos"] else "PERDIDA" if out["perdidas"] else "OK"
     return out
 
@@ -198,9 +232,11 @@ def main(argv=None):
     print(f"{d['veredicto']}: {len(volcanes)} volcanes, vigila desde {d['vigila_desde']}, ventana {a.horas:g} h")
     for c in d["ciegos"]:
         print(f"  - {c['volcano']}: {c['motivo']}" + (f" (último {c['ultimo']})" if c.get("ultimo") else ""))
-    if d["perdidas"]:
-        print(f"PASADAS PERDIDAS: {len(d['perdidas'])} (no medidas hace más de {HORAS_PERDIDA} h)")
-        for c in d["perdidas"]:
+    for clave, rotulo in (("perdidas", f"PASADAS PERDIDAS (no medidas hace más de {HORAS_PERDIDA} h)"),
+                          ("vencidas", "SALIERON DE LA VENTANA SIN MEDIRSE (siguen «no medido» en el tablero)")):
+        if d[clave]:
+            print(f"{rotulo}: {len(d[clave])}")
+        for c in d[clave]:
             print(f"  - {c['volcano']}: {c['plataforma'] or ''} {', '.join(c['pasadas']) or c['fecha'] or ''} {c['motivo']}"
                   + (f" (desde {c['desde_utc']})" if c["desde_utc"] else ""))
     if d.get("avisos"):

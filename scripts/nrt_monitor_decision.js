@@ -315,6 +315,11 @@ const VIGILADOS_CADENCIA = [
   // propio issue («Laboratorio NHI: la serie diaria fallo»), incluida la de frescura (datos viejos con corrida verde).
   { wf: 'laboratorio-nhi.yml', maxHoras: 36, eventos: ['workflow_run', 'schedule', 'workflow_dispatch'],
     que: 'la serie diaria del laboratorio NHI (Sentinel-2 y Landsat por volcan; no toca el tablero operacional)' },
+  // S235 (verificador de #1418): publica las pasadas no medidas de los 42 (data/cobertura/), que es lo que mira la
+  // alarma de la sombra. POR QUE: si deja de publicar, esos archivos quedan congelados y la alarma dice OK. Solo la
+  // verde: una roja no publico. 36 h: corre tras cada sombra y su mayor hueco entre verdes fue de 23,7 h (100 corridas).
+  { wf: 'cobertura-sombra-34.yml', maxHoras: 36, eventos: ['workflow_run', 'workflow_dispatch'],
+    conclusiones: ['success'], que: 'la publicacion de pasadas no medidas de la sombra de los 34 (data/cobertura)' },
   // Semanales por cron de GitHub: huecos de hasta 184,6 h (OSF) y 169,6 h (auditoria). 216 h y 192 h.
   { wf: 'vigilar-osf-mirova.yml', maxHoras: 216, que: 'la vigilancia semanal del OSF de MIROVA (codigo nuevo publicado)' },
   { wf: 'audit-weekly.yml', maxHoras: 192, que: 'la auditoria semanal de paridad con MIROVA' },

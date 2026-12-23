@@ -237,3 +237,78 @@ def test_la_salida_del_script_nombra_volcan_pasada_y_codigo_1(tmp_path):
     r = subprocess.run([sys.executable, str(ROOT / "scripts/vigilar_sombra_34.py"), "--dir", str(datos), "--cobertura", str(cob),
                         "--workflow", str(wf), "--ahora", AHORA.strftime(FMT)], capture_output=True, text=True, encoding="utf-8")
     assert r.returncode == 1 and "PERDIDA" in r.stdout and "Hudson" in r.stdout and "2026-12-22 07:12" in r.stdout, r.stdout + r.stderr
+
+
+# ------------------------------------------------------------------- (c) hallazgos del verificador limpio de #1418
+def _dias(datos, volcan, dias, sensores=("VIIRS_NOAA20", "VIIRS_NOAA20_750")):
+    regs = [{"via_codigo_mirova": True, "regimen": {"perfil": "sombra_34"}, "sensor": s, "datetime_utc": f"2026-12-{d:02d} 06:30"}
+            for d in dias for s in sensores]
+    (datos / f"{volcan}.json").write_text(json.dumps({"records": regs}), encoding="utf-8")
+
+
+def test_un_dia_sin_viirs_avisa_aunque_la_cobertura_este_limpia(tmp_path):
+    """Un catálogo vacío o un procesamiento sin record no dejan entrada no medida; antes sólo lo decía el color."""
+    datos, cob = _armar(tmp_path)
+    _dias(datos, "Hudson", range(10, 24))
+    assert _vigilar(datos, cob)["veredicto"] == "OK"
+    _dias(datos, "Hudson", [d for d in range(10, 24) if d != 20])
+    d = _vigilar(datos, cob)
+    assert d["veredicto"] == "PERDIDA"
+    assert {(p["fecha"], p["plataforma"]) for p in d["perdidas"]} == {("2026-12-20", "VIIRS375"), ("2026-12-20", "VIIRS750")}
+
+
+def test_una_sola_familia_viirs_ausente_tambien_avisa(tmp_path):
+    datos, cob = _armar(tmp_path)
+    _dias(datos, "Hudson", range(10, 24), ("VIIRS_NOAA20",))
+    regs = json.loads((datos / "Hudson.json").read_text(encoding="utf-8"))["records"]
+    regs += [{**r, "sensor": "VIIRS_NOAA20_750"} for r in regs if "12-19" not in r["datetime_utc"]]
+    (datos / "Hudson.json").write_text(json.dumps({"records": regs}), encoding="utf-8")
+    assert [(p["fecha"], p["plataforma"]) for p in _vigilar(datos, cob)["perdidas"]] == [("2026-12-19", "VIIRS750")]
+
+
+@pytest.mark.parametrize("falta,veredicto", [(23, "OK"), (22, "OK"), (21, "PERDIDA"), (16, "PERDIDA"), (15, "OK")])
+def test_el_dia_se_juzga_30_h_despues_de_su_noche_y_dentro_de_la_ventana(tmp_path, falta, veredicto):
+    """La noche del día d cierra a las 12 UTC (revisar_sombra.py). El 23 a las 12:30, el 22 recién lleva 24,5 h."""
+    datos, cob = _armar(tmp_path)
+    _dias(datos, "Hudson", [d for d in range(10, 24) if d != falta])
+    assert _vigilar(datos, cob)["veredicto"] == veredicto
+
+
+def test_un_volcan_recien_agregado_no_avisa_por_los_dias_anteriores(tmp_path):
+    datos, cob = _armar(tmp_path)
+    _dias(datos, "Hudson", [22, 23])
+    assert _vigilar(datos, cob)["veredicto"] == "OK"
+
+
+def test_un_dia_sin_modis_no_avisa_por_esta_via(tmp_path):
+    """Aqua tiene noches sin pasada en el borde de su franja y huecos de NASA: si eso abre aviso, es otra decisión."""
+    datos, cob = _armar(tmp_path)
+    _dias(datos, "Hudson", range(10, 24))
+    assert _vigilar(datos, cob)["perdidas"] == []
+
+
+def test_lo_que_sale_de_la_ventana_no_se_llama_medido(tmp_path):
+    datos, cob = _armar(tmp_path)
+    _cobertura(cob, "Hudson", 200, fecha="2026-12-14")
+    d = _vigilar(datos, cob)
+    assert d["veredicto"] == "OK" and [v["fecha"] for v in d["vencidas"]] == ["2026-12-14"]
+    issue = next(p for p in yaml.safe_load((ROOT / ".github/workflows/vigilancia-sombra-34.yml").read_text(encoding="utf-8"))
+                 ["jobs"]["vigilar"]["steps"] if p.get("name") == "Open issue")["run"]
+    cierre = next(ln for ln in issue.splitlines() if "gh issue close" in ln)
+    assert "detalle.txt" in cierre and "se midieron o salieron" in cierre
+
+
+def test_el_publicador_de_la_cobertura_tiene_vigilante():
+    """Si deja de publicar, data/cobertura queda congelada y esta vigilancia diría OK."""
+    codigo = "const M = require(%s); console.log(JSON.stringify(M.VIGILADOS_CADENCIA));" % json.dumps(str(JS))
+    v = json.loads(subprocess.run(["node", "-e", codigo], capture_output=True, text=True, check=True, encoding="utf-8").stdout)
+    c = [x for x in v if x["wf"] == "cobertura-sombra-34.yml"]
+    assert len(c) == 1 and c[0]["conclusiones"] == ["success"] and c[0]["maxHoras"] == 36
+    assert set(c[0]["eventos"]) == {"workflow_run", "workflow_dispatch"}
+
+
+def test_sin_artefactos_la_publicacion_queda_roja():
+    pasos = yaml.safe_load((ROOT / ".github/workflows/cobertura-sombra-34.yml").read_text(encoding="utf-8"))["jobs"]["publicar"]["steps"]
+    run = next(p for p in pasos if p.get("id") == "bajar")["run"]
+    linea = next(ln for ln in run.splitlines() if "gh run download" in ln)
+    assert "exit 1" in linea and "::warning::" not in linea
