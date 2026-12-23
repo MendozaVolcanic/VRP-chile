@@ -143,6 +143,33 @@ function decidirAusencia(runs, ahoraMs, fijo, altaIso, maxHoras = 26, margenAlta
   return decidirSombra(runs, ahoraMs, desdeConAlta(fijo, altaIso, margenAltaHoras), maxHoras);
 }
 
+// S235 (#1396): la corrida diaria de la sombra de los 34 cuenta por lo que midio, no por su color. POR QUE: son 42
+// volcanes en trabajos separados y una descarga cortada en uno pone roja la corrida entera. Del 20 al 23-dic-2026 hubo
+// cinco rojas seguidas (1 a 9 volcanes de 42) sin una sola pasada perdida: cada pendiente se midio en la corrida
+// siguiente. REGLA: una roja cuenta si menos de la mitad de la matriz cayo. Media matriz caida es una causa comun
+// (token, dependencia, NASA caida) y sigue alertando a las 26 h. Las pasadas que de verdad se pierden las avisa
+// scripts/vigilar_sombra_34.py (data/cobertura/). Sin recuento, o con una matriz corta, la roja NO cuenta: sin dato no
+// es sano. `trabajos` = {total, caidos} lo agrega nrt-monitor.yml con contarTrabajos. Prueba:
+// tests/test_sombra_datos_perdidos_s235.py.
+const SOMBRA_34_MATRIZ_MINIMA = 30;
+
+function contarTrabajos(jobs) {
+  const m = (jobs || []).filter((j) => j && /^process \(/.test(j.name || ''));
+  return { total: m.length, caidos: m.filter((j) => j.conclusion !== 'success').length };
+}
+
+function decidirSombra34(runs, ahoraMs, altaIso, maxHoras = 26) {
+  const cumple = (r) => r && r.conclusion === 'failure' && r.trabajos &&
+    Number.isInteger(r.trabajos.total) && Number.isInteger(r.trabajos.caidos) &&
+    r.trabajos.total >= SOMBRA_34_MATRIZ_MINIMA && r.trabajos.caidos * 2 < r.trabajos.total;
+  const d = decidirAusencia((runs || []).map((r) => (cumple(r) ? { ...r, conclusion: 'success' } : r)),
+    ahoraMs, SOMBRA_34_DESDE, altaIso, maxHoras);
+  const cuenta = (r) => (r && r.trabajos && Number.isInteger(r.trabajos.caidos)
+    ? `; en la del ${r.created_at} cayeron ${r.trabajos.caidos} de ${r.trabajos.total} volcanes` : '');
+  const ultima = d.accion === 'ok' ? d.ultima_verde : (runs || []).find((r) => esCorridaDiaria(r) && r.trabajos);
+  return { ...d, motivo: d.motivo.replace(/diaria verde/, 'diaria util (menos de la mitad de los volcanes caidos)') + cuenta(ultima) };
+}
+
 // S214 (auditoria integral S213, C-508; experiments/_s213_audit/vc/VEREDICTO.md en loop/activo). Vigilancia del
 // disparador externo del NRT (cron-job.org), probada en tests/test_disparador_externo_nrt_s214.py y llamada desde
 // nrt-monitor.yml.
@@ -385,5 +412,6 @@ async function vigilarCadencia(github, owner, repo, vigilados, ahoraMs, log = ()
 }
 
 module.exports = { decidir, decidirSombra, esCorridaDiaria, SOMBRA_DESDE, decidirAusencia, desdeConAlta, SOMBRA_34_DESDE,
+  decidirSombra34, contarTrabajos,
   VIGILANCIA_34_DESDE, decidirDisparador, decidirCadencia, tituloCadencia, vigilarCadencia, VIGILADOS_CADENCIA,
   VIGILADOS_DEL_MONITOR };

@@ -22,15 +22,26 @@ sin cambiar el veredicto: hoy MODIS es sólo Aqua, con huecos de NASA conocidos 
 decisión de Nicolás (VEREDICTO F-801). En los 42 JSON de la base el mayor hueco entre pasadas VIIRS de un mismo
 volcán fue 23,7 h, la mitad del umbral (D:/vrp-trabajo/temporales/s214-vigilancia/f801/huecos_por_familia_salida.txt).
 
+PASADAS PERDIDAS (S235, #1396). Un volcán puede estar fresco y haber perdido una pasada: NASA cortó una descarga y las
+corridas siguientes tampoco la bajaron. data/cobertura/<Volcán>.json (scripts/cobertura_publicada.py) guarda cada
+pasada no medida con la hora en que se publicó por primera vez (`desde_utc`) y la borra cuando una corrida posterior la
+mide. Con --cobertura, una entrada que lleva más de 30 h así ya resistió al menos un reintento (la sombra corre una o
+dos veces al día) y el veredicto es PERDIDA, que abre su propio issue. POR QUÉ 30 h: del 6 al 23-dic-2026 ninguna
+entrada de los 42 pasó de 20 h, y en los 11 del NRT, con caídas reales de NASA, dos pasaron de 26 h y ninguna de 30.
+Sólo se miran los días de la ventana de la sombra (8 días): lo más viejo ya no lo reintenta ella sino el barrido semanal.
+Cuenta también MODIS: aquí no es un hueco del catálogo sino una pasada que existía y no se pudo bajar.
+Una cobertura ausente o ilegible también es PERDIDA: quien no puede leer su insumo no puede decir OK.
+
 CUÁNDO EMPIEZA: no antes de --horas después de max(2026-11-03, --alta). --alta es la fecha en que el workflow de la
 sombra llegó a main (el workflow de vigilancia la pide a la API de GitHub); sin ella, se usa sólo el 2026-11-03.
 Antes de eso imprime ESPERA y no hay issue.
 
-Salida: imprime el veredicto (ESPERA, OK o CIEGA), el detalle y los avisos MODIS; con --salida, el mismo veredicto en JSON. Sale 0 en
-ESPERA y OK, 1 en CIEGA. Un insumo ilegible no termina en traceback: cuenta como ciego para ese volcán.
+Salida: imprime el veredicto (ESPERA, OK, PERDIDA o CIEGA; CIEGA manda), el detalle y los avisos MODIS; con --salida, el mismo veredicto en JSON. Sale 0 en
+ESPERA y OK, 1 en CIEGA y PERDIDA. Un insumo ilegible no termina en traceback: cuenta como ciego para ese volcán.
 
 Uso: python scripts/vigilar_sombra_34.py [--dir data/sombra_34] [--workflow .github/workflows/sombra-34.yml]
-       [--ahora AAAA-MM-DDTHH:MM:SSZ] [--alta AAAA-MM-DDTHH:MM:SSZ] [--horas 48] [--salida veredicto.json]
+       [--ahora AAAA-MM-DDTHH:MM:SSZ] [--alta AAAA-MM-DDTHH:MM:SSZ] [--horas 48] [--cobertura data/cobertura]
+       [--salida veredicto.json]
 """
 from __future__ import annotations
 
@@ -104,10 +115,38 @@ def ultimas_pasadas(ruta_json):
     return mejor, (None if mejor else "ningún record de la vía del perfil sombra_34")
 
 
-def vigilar(dir_datos, volcanes, ahora, horas=48, alta=None):
+HORAS_PERDIDA = 30     # ver el docstring, PASADAS PERDIDAS
+DIAS_VENTANA = 8       # la de scripts/ventana_sombra.py: hoy y 7 días atrás
+
+
+def pasadas_perdidas(dir_cobertura, volcan, ahora, horas=HORAS_PERDIDA):
+    """Entradas no medidas de la ventana publicadas hace más de `horas`. Un insumo que no se puede leer es una entrada."""
+    malo = lambda m: [{"volcano": volcan, "plataforma": None, "fecha": None, "pasadas": [], "desde_utc": None, "motivo": m}]
+    try:
+        entradas = json.loads((Path(dir_cobertura) / f"{volcan}.json").read_text(encoding="utf-8"))["no_medidas"]
+        if not isinstance(entradas, list):
+            return malo("cobertura sin lista `no_medidas`")
+        out = []
+        for e in entradas:
+            dia = datetime.strptime(e["fecha"], "%Y-%m-%d").date()
+            desde = _utc(e["desde_utc"])
+            if desde is None:
+                return malo("cobertura con `desde_utc` ilegible")
+            if (ahora.date() - dia).days >= DIAS_VENTANA or ahora - desde <= timedelta(hours=horas):
+                continue
+            out.append({"volcano": volcan, "plataforma": e["plataforma"], "fecha": e["fecha"], "motivo": e["motivo"],
+                        "pasadas": [p["minuto"] for p in e.get("pasadas") or []], "desde_utc": e["desde_utc"]})
+        return out
+    except FileNotFoundError:
+        return malo("sin archivo de cobertura")
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        return malo(f"cobertura ilegible ({type(e).__name__})")
+
+
+def vigilar(dir_datos, volcanes, ahora, horas=48, alta=None, dir_cobertura=None):
     inicio = max(FECHA_MINIMA, alta or FECHA_MINIMA) + timedelta(hours=horas)
     out = {"ahora": ahora.strftime("%Y-%m-%dT%H:%M:%SZ"), "horas": horas,
-           "vigila_desde": inicio.strftime("%Y-%m-%dT%H:%M:%SZ"), "n_volcanes": len(volcanes), "ciegos": []}
+           "vigila_desde": inicio.strftime("%Y-%m-%dT%H:%M:%SZ"), "n_volcanes": len(volcanes), "ciegos": [], "perdidas": []}
     if not volcanes:
         out["veredicto"] = "CIEGA"
         out["ciegos"].append({"volcano": None, "motivo": "la matriz del workflow de la sombra no trae volcanes"})
@@ -129,7 +168,9 @@ def vigilar(dir_datos, volcanes, ahora, horas=48, alta=None):
             item = {"volcano": v, "familia": f, "ultimo": t.strftime("%Y-%m-%dT%H:%M:%SZ") if t else None,
                     "motivo": (f"última pasada {f} hace más de {horas:g} h" if t else f"ninguna pasada {f}")}
             out["avisos" if f == FAMILIA_AVISO else "ciegos"].append(item)
-    out["veredicto"] = "CIEGA" if out["ciegos"] else "OK"
+        if dir_cobertura is not None:
+            out["perdidas"] += pasadas_perdidas(dir_cobertura, v, ahora)
+    out["veredicto"] = "CIEGA" if out["ciegos"] else "PERDIDA" if out["perdidas"] else "OK"
     return out
 
 
@@ -141,6 +182,7 @@ def main(argv=None):
     ap.add_argument("--ahora", default=os.environ.get("VIGILAR_SOMBRA_34_AHORA") or None)
     ap.add_argument("--alta", default=None)
     ap.add_argument("--horas", type=float, default=48)
+    ap.add_argument("--cobertura", default=None, help="carpeta de data/cobertura; sin ella no se miran pasadas perdidas")
     ap.add_argument("--salida", default=None)
     a = ap.parse_args(argv)
     ahora = _utc(a.ahora) if a.ahora else datetime.now(timezone.utc)
@@ -152,10 +194,15 @@ def main(argv=None):
     except (OSError, ValueError, KeyError, TypeError, yaml.YAMLError) as e:
         print(f"CIEGA: no se pudo leer la matriz de {a.workflow} ({type(e).__name__})")
         volcanes = []
-    d = vigilar(a.dir, volcanes, ahora, a.horas, _utc(a.alta))
+    d = vigilar(a.dir, volcanes, ahora, a.horas, _utc(a.alta), a.cobertura)
     print(f"{d['veredicto']}: {len(volcanes)} volcanes, vigila desde {d['vigila_desde']}, ventana {a.horas:g} h")
     for c in d["ciegos"]:
         print(f"  - {c['volcano']}: {c['motivo']}" + (f" (último {c['ultimo']})" if c.get("ultimo") else ""))
+    if d["perdidas"]:
+        print(f"PASADAS PERDIDAS: {len(d['perdidas'])} (no medidas hace más de {HORAS_PERDIDA} h)")
+        for c in d["perdidas"]:
+            print(f"  - {c['volcano']}: {c['plataforma'] or ''} {', '.join(c['pasadas']) or c['fecha'] or ''} {c['motivo']}"
+                  + (f" (desde {c['desde_utc']})" if c["desde_utc"] else ""))
     if d.get("avisos"):
         print(f"AVISO {FAMILIA_AVISO}: {len(d['avisos'])} de {len(volcanes)} volcanes sin pasada {FAMILIA_AVISO} en "
               f"{a.horas:g} h (no abre issue: el umbral {FAMILIA_AVISO} lo decide Nicolás)")
@@ -163,7 +210,7 @@ def main(argv=None):
             print(f"  - {c['volcano']}: {c['motivo']}" + (f" (último {c['ultimo']})" if c.get("ultimo") else ""))
     if a.salida:
         Path(a.salida).write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
-    return 1 if d["veredicto"] == "CIEGA" else 0
+    return 1 if d["veredicto"] in ("CIEGA", "PERDIDA") else 0
 
 
 if __name__ == "__main__":

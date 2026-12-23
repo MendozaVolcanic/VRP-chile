@@ -212,7 +212,9 @@ jobs:
       # dependen del mismo cron de GitHub: si el evento `schedule` deja de llegar, caen juntas y sólo un tercero lo ve.
       # La decision es decidirAusencia (scripts/nrt_monitor_decision.js, probada en tests/test_sombra_34_s172.py): desde
       # max(fecha fija, llegada del workflow a main + 30 h), sin corrida diaria verde (S217: programada o despachada
-      # completa, esCorridaDiaria) en 26 h se abre el issue; con una verde se cierra. `if: always()`: un paso previo en
+      # completa, esCorridaDiaria) en 26 h se abre el issue; con una verde se cierra. S235: en la sombra de los 34 tambien
+      # cuenta una roja con menos de la mitad de los volcanes caidos (decidirSombra34); las pasadas perdidas las avisa
+      # vigilancia-sombra-34.yml. `if: always()`: un paso previo en
       # rojo no debe apagar esta vigilancia.
       - name: Vigilar la sombra de los 34 y su vigilancia
         if: always()
@@ -223,7 +225,7 @@ jobs:
             const M = require(`${process.env.GITHUB_WORKSPACE}/scripts/nrt_monitor_decision.js`);
             const { owner, repo } = context.repo;
             const VIGILADOS = [
-              { wf: 'sombra-34.yml', desde: M.SOMBRA_34_DESDE, titulo: 'Sombra de los 34: sin corrida verde en 26 h' },
+              { wf: 'sombra-34.yml', desde: M.SOMBRA_34_DESDE, titulo: 'Sombra de los 34: sin corrida util en 26 h', trabajos: true },
               { wf: 'vigilancia-sombra-34.yml', desde: M.VIGILANCIA_34_DESDE,
                 titulo: 'Vigilancia de la sombra de los 34: sin corrida verde en 26 h' },
             ];
@@ -237,12 +239,19 @@ jobs:
                 runs = ((await github.rest.actions.listWorkflowRuns({
                   owner, repo, workflow_id: v.wf, per_page: 30 })).data.workflow_runs || [])
                   .map(r => ({ ...r, nombre_workflow: wf.name }));
+                // S235: cuantos volcanes cayeron en cada corrida diaria roja de las ultimas 26 h (las que deciden).
+                if (v.trabajos) for (const r of runs) {
+                  if (!M.esCorridaDiaria(r) || r.conclusion !== 'failure' ||
+                      Date.now() - Date.parse(r.created_at) > 26 * 3.6e6) continue;
+                  r.trabajos = M.contarTrabajos(await github.paginate(github.rest.actions.listJobsForWorkflowRun,
+                    { owner, repo, run_id: r.id, filter: 'latest', per_page: 100 }));
+                }
               } catch (e) {
                 // Sin dato no es verde: ni se alerta ni se cierra, y el job queda rojo al final.
                 sinDato.push(`${v.wf}: ${e.message}`);
                 continue;
               }
-              const d = M.decidirAusencia(runs, Date.now(), v.desde, alta);
+              const d = v.trabajos ? M.decidirSombra34(runs, Date.now(), alta) : M.decidirAusencia(runs, Date.now(), v.desde, alta);
               console.log(`${v.wf}: ${d.accion} (${d.motivo})`);
               if (d.accion === 'inactivo' || d.accion === 'pendiente') continue;
               const abierto = (await github.rest.issues.listForRepo({

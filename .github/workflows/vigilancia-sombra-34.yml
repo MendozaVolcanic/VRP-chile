@@ -51,7 +51,7 @@ jobs:
         id: vigilancia
         continue-on-error: true
         run: |
-          python scripts/vigilar_sombra_34.py --dir data/sombra_34 --workflow .github/workflows/sombra-34.yml --alta "${{ steps.alta.outputs.alta }}" --salida "$RUNNER_TEMP/veredicto.json" | tee "$RUNNER_TEMP/detalle.txt"
+          python scripts/vigilar_sombra_34.py --dir data/sombra_34 --cobertura data/cobertura --workflow .github/workflows/sombra-34.yml --alta "${{ steps.alta.outputs.alta }}" --salida "$RUNNER_TEMP/veredicto.json" | tee "$RUNNER_TEMP/detalle.txt"
 
       # Un issue por clase: si ya hay uno abierto con el mismo prefijo de titulo, se comenta en vez de abrir otro
       # (mismo patron que vigilancia-sombra.yml). always(): se evalua aunque la vigilancia haya fallado.
@@ -74,7 +74,14 @@ jobs:
           VEREDICTO=$(python -c "import json; print(json.load(open('$RUNNER_TEMP/veredicto.json'))['veredicto'])" 2>/dev/null || echo "SIN_VEREDICTO")
           echo "veredicto: $VEREDICTO (outcome $OUTCOME)"
           case "$VEREDICTO" in
-            OK|ESPERA) echo "sin issue" ;;
+            OK)
+              # S235: sin pasadas perdidas ni volcanes ciegos, el issue de perdidas se cierra solo
+              PERD=$(gh issue list --state open --limit 200 --json number,title --jq '[.[] | select(.title | startswith("Sombra de los 34: pasadas perdidas"))][0].number // empty')
+              if [ -n "$PERD" ]; then gh issue close "$PERD" --comment "Ya no quedan pasadas perdidas en la ventana de la sombra. Run: $RUN"; fi
+              echo "sin issue" ;;
+            ESPERA) echo "sin issue" ;;
+            PERDIDA)
+              abrir "Sombra de los 34: pasadas perdidas" "$(printf 'Hay pasadas que NASA ofrecio y la sombra de los 34 no pudo medir en mas de 30 h, con al menos un reintento:\n\n```\n%s\n```\n\nEl tablero las muestra como «no medido». Revisar el log del volcan en sombra-34.yml y, si el archivo ya baja, despachar ese volcan a mano. Run: %s' "$(cat "$RUNNER_TEMP/detalle.txt")" "$RUN")" ;;
             CIEGA)
               abrir "Sombra de los 34: vigilancia ciega" "$(printf 'La sombra de los 34 (sombra-34.yml, data/sombra_34/) no tiene datos frescos de la via:\n\n```\n%s\n```\n\nUna vigilancia ciega no da error, da VERDE: por eso este issue. Revisar las corridas de sombra-34.yml (cron, token, jobs rojos) y scripts/revisar_sombra.py en el job del volcan. Run: %s' "$(cat "$RUNNER_TEMP/detalle.txt")" "$RUN")" ;;
             *)
