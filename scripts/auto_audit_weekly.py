@@ -785,6 +785,135 @@ def pasadas_mirova(alertas, coords, win):
     return out
 
 
+# --- S235 (B-01, B-03 y B-05 del acta de la ronda 17 de Codex): paridad por pasada pareada, SIN decidir nada ---
+# POR QUÉ: MIROVA y nosotros miramos la misma escena cada vez que pasa un satélite. La vara vigente es esa pasada, del
+# mismo sensor, de día y de noche. Lo que decide la banda cuenta por fecha UTC: con cuatro a seis pasadas por fecha, un
+# acierto a otra hora tapa la pérdida de una pasada (B-01) y la razón de máximos cancela dos errores opuestos (B-05). El
+# recall por pasada de S175 no gasta los records (uno puede cubrir dos pasadas de MIROVA, B-03) y junta día y noche, que
+# son problemas físicos distintos: de día el Sol reflejado obliga a un umbral mucho más alto. Aquí cada pasada de MIROVA
+# se compara con un solo record nuestro y cada record se usa una vez. Se calcula después del veredicto: qué decide la
+# banda y cuándo se avisa no cambian hasta que el dueño lo apruebe, con umbrales medidos para esta vara (A115).
+LUCES = ("noche", "dia")
+
+
+def parear_uno_a_uno(a, b, tol_s):
+    """Pares (i, j) de dos listas de instantes en segundos a `tol_s` o menos, cada elemento en un solo par: el mayor
+    número de pares y, entre esos, el de menor diferencia total. Tomar primero el más cercano puede perder un par."""
+    puntos = sorted([(t, 0, i) for i, t in enumerate(a)] + [(t, 1, j) for j, t in enumerate(b)])
+    grupos, pares = [], []
+    for k, p in enumerate(puntos):
+        if not k or p[0] - puntos[k - 1][0] > tol_s:
+            grupos.append(([], []))
+        grupos[-1][p[1]].append((p[0], p[2]))
+    for ga, gb in grupos:   # grupos chicos: las pasadas de un sensor están a decenas de minutos
+        mejor = [[(0, 0.0, ())] * (len(gb) + 1) for _ in range(len(ga) + 1)]
+        for i in range(1, len(ga) + 1):
+            for j in range(1, len(gb) + 1):
+                opciones = [mejor[i - 1][j], mejor[i][j - 1]]
+                d = abs(ga[i - 1][0] - gb[j - 1][0])
+                if d <= tol_s:
+                    n, costo, previos = mejor[i - 1][j - 1]
+                    opciones.append((n + 1, costo - d, previos + ((ga[i - 1][1], gb[j - 1][1]),)))
+                mejor[i][j] = max(opciones, key=lambda o: o[:2])
+        pares.extend(mejor[-1][-1][2])
+    return pares
+
+
+def pasadas_mirova_con_vrp(alertas, coords, win):
+    """Las pasadas de pasadas_mirova con su VRP: {(volcán, sensor): [(datetime, vrp, techo), ...]}. El VRP es el mayor de
+    las filas de la pasada y `techo` la cota de clase_mirova.techo_vrp (mayor que el VRP si éste es sólo un piso)."""
+    por_vb = defaultdict(list)
+    for a in alertas:
+        if a["sensor_bucket"] in SENSORS and a["fecha_utc"]:
+            por_vb[(a["volcano"], a["sensor_bucket"])].append(a)
+    out = {}
+    for k, instantes in pasadas_mirova(alertas, coords, win).items():
+        out[k] = []
+        for t_txt in instantes:
+            t = datetime.fromisoformat(t_txt)
+            filas = [a for a in por_vb[k]
+                     if 0 <= (datetime.fromisoformat(a["fecha_utc"][:19]) - t).total_seconds() <= TOL_PASADA_S]
+            out[k].append((t, max(a["vrp_mw"] or 0.0 for a in filas), max(cm.techo_vrp(a) or 0.0 for a in filas)))
+    return out
+
+
+def paridad_por_pasada(pasadas_mir, pasadas_pub, coords, incluir=None):
+    """Recall y razón de potencia por pasada pareada, por sensor y por volcán, con día y noche aparte.
+
+    `pasadas_mir`: pasadas_mirova_con_vrp; `pasadas_pub`: {(volcán, sensor): [('YYYY-MM-DD HH:MM', publica, MW), ...]}
+    (nuestros_por_noche). `incluir(volcán, sensor, fecha)` recorta las pasadas de MIROVA que se cuentan, después de parear.
+    Sin record nuestro a ±TOL_PASADA_S la pasada va aparte: es «no miramos», no «no vimos» (S150). La razón usa sólo
+    pasadas que publicamos, con VRP de MIROVA conocido (el piso del OCR se cuenta aparte, decisión 9 de S175)."""
+    def nuevo():
+        return {"n_pasadas": 0, "pasadas_sin_record": 0, "publicadas": 0, "razones_vrp_piso": 0, "razones": []}
+    cont = defaultdict(nuevo)
+    perdidas = []
+    seg = lambda t: (t - datetime(2000, 1, 1)).total_seconds()  # noqa: E731
+    for (vol, b), pas in sorted(pasadas_mir.items()):
+        if b not in SENSORS or vol not in VOLS or vol not in coords:
+            continue
+        nuestras = pasadas_pub.get((vol, b), [])
+        par = dict(parear_uno_a_uno([seg(p[0]) for p in pas],
+                                    [seg(datetime.fromisoformat(x[0][:16])) for x in nuestras], TOL_PASADA_S))
+        for i, (t, vrp, techo) in enumerate(pas):
+            if incluir and not incluir(vol, b, t.strftime("%Y-%m-%d")):
+                continue
+            luz = "dia" if _solar_elevation(*coords[vol], t.replace(tzinfo=timezone.utc)) > 0 else "noche"
+            celdas = [cont[(b, luz)], cont[(f"{vol}|{b}", luz)]]
+            if i not in par:
+                for c in celdas:
+                    c["pasadas_sin_record"] += 1
+                continue
+            _, publica, mw = nuestras[par[i]]
+            piso = techo > vrp + 1e-9   # OCR truncado: el VRP real está entre `vrp` y `techo`
+            for c in celdas:
+                c["n_pasadas"] += 1
+                c["publicadas"] += bool(publica)
+                if publica and piso:
+                    c["razones_vrp_piso"] += 1
+                elif publica and vrp > 0 and mw:
+                    c["razones"].append(mw / vrp)
+            if not publica:
+                perdidas.append({"volcano": vol, "sensor": b, "luz": luz, "fecha_utc": t.strftime("%Y-%m-%d %H:%M"),
+                                 "vrp_mirova_mw": round(vrp, 3), "vrp_es_piso": piso})
+
+    def bloque(c):
+        n, rs = c["n_pasadas"], c["razones"]
+        dentro = sum(RATIO_BAND_MEDIAN[0] <= r <= RATIO_BAND_MEDIAN[1] for r in rs)
+        return {"n_pasadas": n, "pasadas_sin_record": c["pasadas_sin_record"], "publicadas": c["publicadas"],
+                "perdidas": n - c["publicadas"], "recall_pct": round(c["publicadas"] / n * 100, 1) if n else None,
+                "n_razones": len(rs), "razones_vrp_piso": c["razones_vrp_piso"],
+                "razon_mediana": _mediana(rs) if rs else None,
+                "razon_min": round(min(rs), 3) if rs else None, "razon_max": round(max(rs), 3) if rs else None,
+                # Reparto de pasadas sueltas entre 0,7 y 1,4: describe la dispersión. NO es la banda de la mediana (S124): que
+                # una pasada caiga fuera es normal.
+                "entre_07_y_14_pct": round(dentro / len(rs) * 100, 1) if rs else None,
+                "fuera_banda_individual": (sum(not RATIO_BAND_INDIVIDUAL[0] <= r <= RATIO_BAND_INDIVIDUAL[1] for r in rs)
+                                           if rs else None)}
+    volsens = sorted({k for k, _ in cont if "|" in k})
+    return {"por_sensor": {s: {z: bloque(cont[(s, z)]) for z in LUCES} for s in SENSORS},
+            "por_volcan_sensor": {k: {z: bloque(cont[(k, z)]) for z in LUCES if (k, z) in cont} for k in volsens},
+            "perdidas": sorted(perdidas, key=lambda p: (-p["vrp_mirova_mw"], p["fecha_utc"]))}
+
+
+def lineas_paridad_por_pasada(p):
+    """Líneas de la salida del workflow. Una celda sin pasadas dice «sin dato»."""
+    out = []
+    for s in SENSORS:
+        for z in LUCES:
+            c = p["por_sensor"][s][z]
+            if not c["n_pasadas"]:
+                out.append(f"  {s} {z}: sin dato (0 pasadas con record, {c['pasadas_sin_record']} sin record)")
+                continue
+            razon = ("sin dato" if c["razon_mediana"] is None else
+                     f"mediana {c['razon_mediana']}x, {c['entre_07_y_14_pct']}% de las pasadas entre "
+                     f"{RATIO_BAND_MEDIAN[0]} y {RATIO_BAND_MEDIAN[1]}, {c['fuera_banda_individual']} fuera de {RATIO_BAND_INDIVIDUAL[0]} a "
+                     f"{RATIO_BAND_INDIVIDUAL[1]} (n={c['n_razones']})")
+            out.append(f"  {s} {z}: publicamos {c['publicadas']} de {c['n_pasadas']} ({c['recall_pct']}%), "
+                       f"{c['pasadas_sin_record']} sin record; razón nuestro/MIROVA {razon}")
+    return out
+
+
 def recall_por_sensor(mir, vistos, ours, sensores, vols):
     """Recall sobre noches con alerta de MIROVA EN QUE TENEMOS ALGUN RECORD. Las noches sin ningun record
     nuestro del mismo sensor (apagon, gránulo no bajado) se informan aparte: no miramos != no vimos."""
@@ -1231,6 +1360,7 @@ def nuestros_por_noche(records_por_volcan, win, frontera, via_modis=None):
     vistos, dias = set(), set()
     fuera, n_det = defaultdict(int), defaultdict(int)
     pasadas = defaultdict(list)
+    pasadas_pub = defaultdict(list)   # S235: cada pasada con la magnitud que publica, para paridad_por_pasada
     for vol, records in records_por_volcan.items():
         for rec in records:
             dt = rec.get("datetime_utc")
@@ -1267,6 +1397,7 @@ def nuestros_por_noche(records_por_volcan, win, frontera, via_modis=None):
             # S175: cada pasada nuestra con su criterio dash, para el recall por pasada (recall_por_pasada).
             pasadas[(vol, b)].append((dt[:16], bool((0 < vrp <= CAP) and cdist is not None
                                                     and cdist <= INNER[vol] and (not dclass or dclass == "summit"))))
+            pasadas_pub[(vol, b)].append((*pasadas[(vol, b)][-1], None))
             if (0 < vrp <= CAP) and (cdist is not None and cdist <= INNER[vol]):
                 ours[key]["crater"].append(vrp)
                 if not dclass or dclass == "summit":
@@ -1274,6 +1405,7 @@ def nuestros_por_noche(records_por_volcan, win, frontera, via_modis=None):
                     core = rec.get("f5_core_vrp_mw")
                     ours[key]["pub"].append(core if (b == "VIIRS375" and isinstance(core, (int, float))
                                                      and core > 0) else vrp)
+                    pasadas_pub[(vol, b)][-1] = (dt[:16], True, ours[key]["pub"][-1])
                     # S157: cenit y hora de CADA publicación, en paralelo a `pub` (estratos de agregar_estratos).
                     ours[key]["z_pub"].append(rec.get("sensor_zenith_deg"))
                     ours[key]["dt_pub"].append(dt[:16])
@@ -1281,7 +1413,8 @@ def nuestros_por_noche(records_por_volcan, win, frontera, via_modis=None):
                     # los DOS modos de falla (ver bloque de estratificación).
                     ours[key]["npix"].append(len(rec.get("anomaly_pixels") or []))
     return {"ours": ours, "vistos": vistos, "dias_con_datos": dias, "fuera_de_detector": dict(fuera),
-            "n_records_por_detector": dict(n_det), "pasadas": dict(pasadas)}
+            "n_records_por_detector": dict(n_det), "pasadas": dict(pasadas),
+            "pasadas_pub": dict(pasadas_pub)}
 
 
 def cargar_records():
@@ -2021,6 +2154,27 @@ def main():
                                                  falsas)
     except Exception as e:  # noqa: BLE001
         out["variantes_d9"] = {"error": f"{type(e).__name__}: {str(e)[:300]}"}
+    # S235: paridad por pasada pareada, después del veredicto y sin tocarlo (mismo trato que variantes_d9). `ventana` son
+    # los 60 días completos: una plataforma retirada no baja un recall por pasada, porque sólo se cuentan pasadas que
+    # miramos. `desde_cese` es la población que hoy decide la banda, para comparar las dos varas.
+    try:
+        pas_vrp = pasadas_mirova_con_vrp(alertas_d9, coords, win)
+
+        def _del_vigente(vol, b, fecha):
+            return detector_de_noche(fecha, frontera, b, via_modis) == detector_vigente_de(b, vigente, via_modis)
+        out["paridad_por_pasada"] = {
+            "nota": ("cada pasada de alerta de MIROVA contra un solo record nuestro del mismo sensor a "
+                     f"{TOL_PASADA_S} s o menos, cada record una vez, D-9 {REGLA_MINIMAS}; razón = MW nuestros / MW de MIROVA; "
+                     "informa, no decide"),
+            "decide": {"recall": False, "magnitud": False},
+            "ventana": paridad_por_pasada(pas_vrp, nuestros["pasadas_pub"], coords, incluir=_del_vigente),
+            "desde_cese": paridad_por_pasada(
+                pas_vrp, nuestros["pasadas_pub"], coords,
+                incluir=lambda v, b, f: _del_vigente(v, b, f) and not es_aparte(b, f, desde_plat))}
+        lineas_pasada = lineas_paridad_por_pasada(out["paridad_por_pasada"]["ventana"])
+    except Exception as e:  # noqa: BLE001
+        out["paridad_por_pasada"] = {"error": f"{type(e).__name__}: {str(e)[:300]}"}
+        lineas_pasada = [f"  no se calculó: {out['paridad_por_pasada']['error']}"]
     os.makedirs(OUTDIR, exist_ok=True)
     with open(os.path.join(OUTDIR, "latest.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, indent=1, ensure_ascii=False)
@@ -2042,6 +2196,12 @@ def main():
             print(f"  [{det}] {s:<9} recall crater {r['recall_crater_pct']}% "
                   f"publicación {r['recall_dash_pct']}% (n={r['n_noches']})")
             print(linea_recall_por_pasada(det, s, e["recall_por_pasada"]["por_sensor"][s]))
+    print(f"PARIDAD POR PASADA (informa, no decide; ventana completa {win[0]} a {win[1]}, incluye lo anterior a un cese de "
+          "plataforma, así que sus n no son los de las líneas de arriba):")
+    if "error" in out["paridad_por_pasada"]:
+        print(f"::warning::paridad por pasada: {out['paridad_por_pasada']['error']}")
+    for linea in lineas_pasada:
+        print(linea)
     for k, m in ev["magnitud_publicada_by_vol_sensor"].items():
         print(f"  [{detector_vigente_de(k.split('|')[-1], vigente, via_modis)}] magnitud publicada {k:<30} "
               f"{m['ratio_mediano']}x (n={m['n_noches']})")
