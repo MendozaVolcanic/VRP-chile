@@ -8,7 +8,10 @@ record una sola vez y separa día y noche. Por ahora sólo informa: ni la banda 
 """
 import json
 import sys
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -21,6 +24,18 @@ COORDS = aa._coords_por_volcan()
 FR = "2026-09-18"
 WIN = ("2026-11-01", "2026-11-30")
 CH = ("NevadosDeChillan", "VIIRS750")
+
+
+@pytest.fixture(autouse=True)
+def _dia_desde_septiembre():
+    """La frontera del día sale de los JSON de data/: se fija para que la prueba no dependa de ellos."""
+    from pipeline import profile
+    clave = str(Path(aa.ROOT) / "data" / profile.DATA_SUBDIR)
+    antes = dict(aa._INICIO_DIA_VIIRS)
+    aa.fijar_inicio_dia_viirs(datetime(2026, 9, 1, tzinfo=timezone.utc), clave)
+    yield
+    aa._INICIO_DIA_VIIRS.clear()
+    aa._INICIO_DIA_VIIRS.update(antes)
 
 
 def _al(fecha, vrp, source="CONS", k=CH):
@@ -40,7 +55,7 @@ def test_un_acierto_a_otra_hora_no_tapa_la_perdida():
     n = r["por_sensor"]["VIIRS750"]["noche"]
     assert (n["n_pasadas"], n["publicadas"], n["recall_pct"]) == (2, 1, 50.0)
     assert r["perdidas"] == [{"volcano": CH[0], "sensor": CH[1], "luz": "noche", "fecha_utc": "2026-11-10 06:00",
-                              "vrp_mirova_mw": 4.0}]
+                              "vrp_mirova_mw": 4.0, "vrp_es_piso": False}]
 
 
 def test_dia_y_noche_van_separados():
@@ -59,6 +74,7 @@ def test_la_pasada_sin_record_va_aparte_y_no_baja_el_recall():
     assert (n["n_pasadas"], n["pasadas_sin_record"], n["recall_pct"]) == (1, 1, 100.0)
     vacio = r["por_sensor"]["MODIS"]["dia"]
     assert (vacio["n_pasadas"], vacio["recall_pct"], vacio["razon_mediana"]) == (0, None, None)
+    assert vacio["fuera_banda_individual"] is None
 
 
 # ------------------------------------------------------------------ consumo uno a uno
@@ -85,7 +101,7 @@ def test_dos_errores_opuestos_no_se_cancelan():
                  [("2026-11-10 05:00", True, 2.0), ("2026-11-10 06:00", True, 10.0)])
     n = r["por_sensor"]["VIIRS750"]["noche"]
     assert (n["n_razones"], n["razon_min"], n["razon_max"], n["fuera_banda_individual"]) == (2, 0.2, 5.0, 2)
-    assert n["dentro_banda_mediana_pct"] == 0.0
+    assert n["entre_07_y_14_pct"] == 0.0
 
 
 def test_el_piso_del_ocr_cuenta_en_recall_y_no_en_magnitud():
@@ -121,12 +137,14 @@ def test_main_la_publica_y_la_imprime_sin_mover_el_veredicto(correr, monkeypatch
     assert (v["n_pasadas"], v["recall_pct"], v["razon_mediana"]) == (16, 100.0, 1.0)   # sólo K, con D-9
     assert set(out["paridad_por_pasada"]["decide"]) == {"recall", "magnitud"}
     assert not any(out["paridad_por_pasada"]["decide"].values())
-    assert "PARIDAD POR PASADA" in texto and "VIIRS375 noche" in texto
+    assert "PARIDAD POR PASADA" in texto and "VIIRS375 noche: publicamos 16 de 16 (100.0%)" in texto
+    assert "::warning::paridad por pasada" not in texto
 
     def rota(*a, **k):
         raise RuntimeError("a propósito")
     monkeypatch.setattr(aa, "paridad_por_pasada", rota)
     aa.main()
+    assert "::warning::paridad por pasada: RuntimeError" in capsys.readouterr().out
     roto = json.loads((Path(aa.OUTDIR) / "latest.json").read_text(encoding="utf-8"))
     assert roto["paridad_por_pasada"] == {"error": "RuntimeError: a propósito"}
     fuera = ("paridad_por_pasada", "generated_utc")
@@ -137,9 +155,56 @@ def test_una_perdida_por_pasada_no_crea_flags(correr, monkeypatch):  # noqa: F81
     """El recall por pasada en 0 no puede cambiar flags ni veredicto mientras el dueño no decida que mande."""
     antes, _ = correr()
     cero = {"por_sensor": {s: {z: {"n_pasadas": 99, "recall_pct": 0.0} for z in ("noche", "dia")} for s in aa.SENSORS},
-            "por_volcan_sensor": {}, "perdidas": []}
+            "por_volcan_sensor": {}, "perdidas": [{"volcano": "Villarrica", "sensor": "VIIRS375", "luz": "noche",
+                                                 "fecha_utc": "2026-11-10 05:00", "vrp_mirova_mw": 50.0, "vrp_es_piso": False}]}
     monkeypatch.setattr(aa, "paridad_por_pasada", lambda *a, **k: cero)
     monkeypatch.setattr(aa, "lineas_paridad_por_pasada", lambda *a, **k: [])
     aa.main()
     despues = json.loads((Path(aa.OUTDIR) / "latest.json").read_text(encoding="utf-8"))
     assert (despues["flags"], despues["verdict"]) == (antes["flags"], antes["verdict"])
+
+
+# ------------------------------------------------------------------ mutaciones que sobrevivieron al verificador
+def test_mediana_banda_y_bordes_de_la_razon():
+    """Razones 1, 1 y 4: mediana 1 (la media sería 2). 1,4 entra y 1,5 no entra en el tramo 0,7 a 1,4."""
+    r = _paridad([_al(f"2026-11-{d} 05:00:02", 1.0) for d in (10, 11, 12)],
+                 [(f"2026-11-{d} 05:00", True, mw) for d, mw in ((10, 1.0), (11, 1.0), (12, 4.0))])
+    assert r["por_sensor"]["VIIRS750"]["noche"]["razon_mediana"] == 1.0
+    r = _paridad([_al(f"2026-11-{d} 05:00:02", 1.0) for d in (10, 11)],
+                 [("2026-11-10 05:00", True, 1.4), ("2026-11-11 05:00", True, 1.5)])
+    assert r["por_sensor"]["VIIRS750"]["noche"]["entre_07_y_14_pct"] == 50.0
+
+
+def test_el_vrp_de_la_pasada_es_el_mayor_de_sus_filas():
+    """Dos filas de la misma pasada, la mayor después: vale 4, no la primera ni la menor. En el otro orden, igual."""
+    for a, b in ((2.0, 4.0), (4.0, 2.0)):
+        pm = aa.pasadas_mirova_con_vrp([_al("2026-11-10 05:00:00", a), _al("2026-11-10 05:00:40", b)], COORDS, WIN)
+        assert [(v, t) for _, v, t in pm[CH]] == [(4.0, 4.0)]
+
+
+def test_el_crepusculo_es_noche():
+    """Día es Sol sobre el horizonte, la regla de store: a las 00:00 UTC de noviembre en Chillán ya se puso, por poco."""
+    t = datetime(2026, 11, 10, 23, 30, tzinfo=timezone.utc)
+    while aa._solar_elevation(*COORDS[CH[0]], t) > -1:
+        t += timedelta(minutes=1)
+    assert -3 < aa._solar_elevation(*COORDS[CH[0]], t) < 0
+    r = _paridad([_al(t.strftime("%Y-%m-%d %H:%M:00"), 3.0)], [(t.strftime("%Y-%m-%d %H:%M"), True, 3.0)])
+    s = r["por_sensor"]["VIIRS750"]
+    assert (s["noche"]["n_pasadas"], s["dia"]["n_pasadas"]) == (1, 0)
+
+
+def test_las_perdidas_van_de_mayor_a_menor_y_dicen_si_el_vrp_es_piso():
+    r = _paridad([_al("2026-11-10 05:00:02", 1.0), _al("2026-11-11 05:00:02", 9.0, source="OCR")],
+                 [("2026-11-10 05:00", False, None), ("2026-11-11 05:00", False, None)])
+    assert [(p["vrp_mirova_mw"], p["vrp_es_piso"]) for p in r["perdidas"]] == [(9.0, True), (1.0, False)]
+
+
+def test_desde_cese_recorta_y_ventana_no(correr, monkeypatch):  # noqa: F811
+    """Con un cese hace 6 días, `ventana` sigue contando las 16 pasadas y `desde_cese` sólo las posteriores."""
+    correr()
+    hoy = datetime.now(timezone.utc).date()
+    monkeypatch.setattr(aa, "juzga_desde", lambda ceses, h: {s: (hoy - timedelta(days=5)).isoformat() for s in aa.SENSORS})
+    aa.main()
+    p = json.loads((Path(aa.OUTDIR) / "latest.json").read_text(encoding="utf-8"))["paridad_por_pasada"]
+    n = {k: p[k]["por_sensor"]["VIIRS375"]["noche"]["n_pasadas"] for k in ("ventana", "desde_cese")}
+    assert n == {"ventana": 16, "desde_cese": 6}

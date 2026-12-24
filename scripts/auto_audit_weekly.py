@@ -865,7 +865,7 @@ def paridad_por_pasada(pasadas_mir, pasadas_pub, coords, incluir=None):
                     c["pasadas_sin_record"] += 1
                 continue
             _, publica, mw = nuestras[par[i]]
-            piso = techo > vrp + 1e-9
+            piso = techo > vrp + 1e-9   # OCR truncado: el VRP real está entre `vrp` y `techo`
             for c in celdas:
                 c["n_pasadas"] += 1
                 c["publicadas"] += bool(publica)
@@ -875,7 +875,7 @@ def paridad_por_pasada(pasadas_mir, pasadas_pub, coords, incluir=None):
                     c["razones"].append(mw / vrp)
             if not publica:
                 perdidas.append({"volcano": vol, "sensor": b, "luz": luz, "fecha_utc": t.strftime("%Y-%m-%d %H:%M"),
-                                 "vrp_mirova_mw": round(vrp, 3)})
+                                 "vrp_mirova_mw": round(vrp, 3), "vrp_es_piso": piso})
 
     def bloque(c):
         n, rs = c["n_pasadas"], c["razones"]
@@ -885,8 +885,11 @@ def paridad_por_pasada(pasadas_mir, pasadas_pub, coords, incluir=None):
                 "n_razones": len(rs), "razones_vrp_piso": c["razones_vrp_piso"],
                 "razon_mediana": _mediana(rs) if rs else None,
                 "razon_min": round(min(rs), 3) if rs else None, "razon_max": round(max(rs), 3) if rs else None,
-                "dentro_banda_mediana_pct": round(dentro / len(rs) * 100, 1) if rs else None,
-                "fuera_banda_individual": sum(not RATIO_BAND_INDIVIDUAL[0] <= r <= RATIO_BAND_INDIVIDUAL[1] for r in rs)}
+                # Reparto de pasadas sueltas entre 0,7 y 1,4: describe la dispersión. NO es la banda de la mediana (S124): que
+                # una pasada caiga fuera es normal.
+                "entre_07_y_14_pct": round(dentro / len(rs) * 100, 1) if rs else None,
+                "fuera_banda_individual": (sum(not RATIO_BAND_INDIVIDUAL[0] <= r <= RATIO_BAND_INDIVIDUAL[1] for r in rs)
+                                           if rs else None)}
     volsens = sorted({k for k, _ in cont if "|" in k})
     return {"por_sensor": {s: {z: bloque(cont[(s, z)]) for z in LUCES} for s in SENSORS},
             "por_volcan_sensor": {k: {z: bloque(cont[(k, z)]) for z in LUCES if (k, z) in cont} for k in volsens},
@@ -903,11 +906,11 @@ def lineas_paridad_por_pasada(p):
                 out.append(f"  {s} {z}: sin dato (0 pasadas con record, {c['pasadas_sin_record']} sin record)")
                 continue
             razon = ("sin dato" if c["razon_mediana"] is None else
-                     f"mediana {c['razon_mediana']}x, {c['dentro_banda_mediana_pct']}% dentro de {RATIO_BAND_MEDIAN[0]} a "
-                     f"{RATIO_BAND_MEDIAN[1]}, {c['fuera_banda_individual']} fuera de {RATIO_BAND_INDIVIDUAL[0]} a "
+                     f"mediana {c['razon_mediana']}x, {c['entre_07_y_14_pct']}% de las pasadas entre "
+                     f"{RATIO_BAND_MEDIAN[0]} y {RATIO_BAND_MEDIAN[1]}, {c['fuera_banda_individual']} fuera de {RATIO_BAND_INDIVIDUAL[0]} a "
                      f"{RATIO_BAND_INDIVIDUAL[1]} (n={c['n_razones']})")
             out.append(f"  {s} {z}: publicamos {c['publicadas']} de {c['n_pasadas']} ({c['recall_pct']}%), "
-                       f"{c['pasadas_sin_record']} sin record; razón de potencia {razon}")
+                       f"{c['pasadas_sin_record']} sin record; razón nuestro/MIROVA {razon}")
     return out
 
 
@@ -2161,7 +2164,8 @@ def main():
             return detector_de_noche(fecha, frontera, b, via_modis) == detector_vigente_de(b, vigente, via_modis)
         out["paridad_por_pasada"] = {
             "nota": ("cada pasada de alerta de MIROVA contra un solo record nuestro del mismo sensor a "
-                     f"{TOL_PASADA_S} s o menos, cada record una vez, D-9 {REGLA_MINIMAS}; informa, no decide"),
+                     f"{TOL_PASADA_S} s o menos, cada record una vez, D-9 {REGLA_MINIMAS}; razón = MW nuestros / MW de MIROVA; "
+                     "informa, no decide"),
             "decide": {"recall": False, "magnitud": False},
             "ventana": paridad_por_pasada(pas_vrp, nuestros["pasadas_pub"], coords, incluir=_del_vigente),
             "desde_cese": paridad_por_pasada(
@@ -2192,7 +2196,10 @@ def main():
             print(f"  [{det}] {s:<9} recall crater {r['recall_crater_pct']}% "
                   f"publicación {r['recall_dash_pct']}% (n={r['n_noches']})")
             print(linea_recall_por_pasada(det, s, e["recall_por_pasada"]["por_sensor"][s]))
-    print("PARIDAD POR PASADA (informa, no decide):")
+    print(f"PARIDAD POR PASADA (informa, no decide; ventana completa {win[0]} a {win[1]}, incluye lo anterior a un cese de "
+          "plataforma, así que sus n no son los de las líneas de arriba):")
+    if "error" in out["paridad_por_pasada"]:
+        print(f"::warning::paridad por pasada: {out['paridad_por_pasada']['error']}")
     for linea in lineas_pasada:
         print(linea)
     for k, m in ev["magnitud_publicada_by_vol_sensor"].items():
