@@ -52,6 +52,7 @@ VIGILADOS = VIGILADOS + ("pages-deploy.yml", "vigilancia-pages.yml", "reproc-wat
 VIGILADOS = VIGILADOS + ("laboratorio-nhi.yml",)
 VIGILADOS = VIGILADOS + ("cobertura-sombra-34.yml",)      # S235: el insumo de la alarma de pasadas perdidas
 VIGILADOS = VIGILADOS + ("barrido-huecos.yml",)           # S235, ronda 18 de Codex (A-04)
+VIGILADOS = VIGILADOS + ("controles-datos.yml",)          # S236
 
 if shutil.which("node") is None:
     pytest.skip("sin node", allow_module_level=True)
@@ -207,6 +208,7 @@ def test_nulo_cadencia_sana_tres_dias_no_alerta_nunca():
         "laboratorio-nhi.yml": [corrida(f"{d}T12:10:00Z", "workflow_run") for d in dias],
         "cobertura-sombra-34.yml": [corrida(f"{d}T12:02:00Z", "workflow_run") for d in dias],   # S235
         "barrido-huecos.yml": [corrida("2026-12-07T02:04:44Z", "schedule")],                    # S235
+        "controles-datos.yml": [corrida("2026-12-07T22:45:00Z", "workflow_run")],               # S236
     }
     t, instantes = datetime(2026, 12, 9, 0, 0, tzinfo=timezone.utc), []
     while t < datetime(2026, 12, 12, 0, 0, tzinfo=timezone.utc):
@@ -310,6 +312,7 @@ SANOS = {
     "laboratorio-nhi.yml": [corrida("2026-12-11T12:10:00Z", "workflow_run")],
     "cobertura-sombra-34.yml": [corrida("2026-12-11T12:02:00Z", "workflow_run")],
     "barrido-huecos.yml": [corrida("2026-12-07T02:04:44Z", "schedule")],
+    "controles-datos.yml": [corrida("2026-12-07T22:45:00Z", "workflow_run")],               # S236
 }
 AHORA = "2026-12-11T13:10:00Z"
 
