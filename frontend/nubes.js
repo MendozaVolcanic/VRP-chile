@@ -225,7 +225,7 @@
   function tituloCubierto(nombre, pasadas, ahoraMs) {
     const c = cubiertoEn48(nombre, pasadas, ahoraMs);
     return !c ? "" : (c.n === 1 ? "La única pasada nocturna" : "Las " + c.n + " pasadas nocturnas") + " de las últimas 48 h " +
-      (c.n === 1 ? "tuvo" : "tuvieron") + " " + pct(c.min) + " o más de nube a esa hora, según un modelo meteorológico regional (" + ATRIBUCION +
+      (c.n === 1 ? "tuvo" : "tuvieron") + " " + pct(c.min) + (c.min < 99.5 ? " o más" : "") + " de nube a esa hora, según un modelo meteorológico regional (" + ATRIBUCION +
       "; cubierto desde " + UMBRAL_CUBIERTO + " %). El infrarrojo no atraviesa las nubes: que no haya detección no dice que el volcán esté " +
       "tranquilo. Es un modelo, no una observación del cráter: puede haber estado despejado.";
   }

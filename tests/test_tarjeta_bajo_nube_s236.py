@@ -156,6 +156,7 @@ def test_tienen_que_estar_tapadas_todas_las_pasadas_de_48_h():
     assert o["todas"] == [2, 80] and o["vieja_despejada"] == [2, 100]
     assert o["una_despejada"] is o["sin_dato"] is o["sin_pasadas"] is o["solo_viejas"] is o["otro"] is None
     assert o["rotulos"] == [CUBIERTO, "Cráter no medido", "Bajo"] and o["sin_serie"] == "Sin anomalía"
+    assert "100 % de nube" in o["titulo"], "no dice «100 % o más»"
     for t in ("modelo meteorológico", "no una observación", "80 %", "no dice que el volcán esté tranquilo", "Open-Meteo"):
         assert t in o["titulo"], t
 
