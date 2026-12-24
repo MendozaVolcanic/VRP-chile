@@ -9,7 +9,7 @@ const COL = { media: "#e6c200", alta: "#e8371b", extrema: "#9b1fa8", total: "#d0
 // nm sobre 70, el filtro de nube y nieve del propio NHI Tool; Landsat: nube, cirro o nieve en QA_PIXEL de USGS) o, en
 // tomas sin ese dato, la escena más de 50 % nublada.
 const NUBE_PCT = 50, FRAC_705 = 0.5;
-const estado = { serie: null, area: null, todas: [], tomas: [], visibles: [], sel: -1, sinPintar: false, graficos: {},
+const estado = { serie: null, area: null, todas: [], tomas: [], visibles: [], rango: [0, 0], sel: -1, sinPintar: false, graficos: {},
                  sensor: "s2", unidad: "px", variante: null };   // variante: null es el NHI Tool v1.5
 const $ = (id) => document.getElementById(id);
 
@@ -18,6 +18,9 @@ function esNube(t) {
   if (t.frac_area_brillante != null) return t.frac_area_brillante >= FRAC_705;
   return (t.nubes_escena_pct ?? 0) > NUBE_PCT;
 }
+// S235 (auditoría de Codex, ronda 18, B-01) POR QUÉ: bajo la mitad tapada el conteo se muestra, pero un cero con 49 % del
+// área bajo nube no dice lo mismo que uno despejado. El porcentaje va en la ficha y esos ceros llevan su marca en (a).
+function pctTapado(t) { return esNube(t) || t.frac_area_brillante == null ? 0 : Math.round(100 * t.frac_area_brillante); }
 function fecha(t) { return t.fecha_utc.slice(0, 10); }
 function esLandsat(t) { return (t.sensor || "S2") !== "S2"; }
 // POR QUÉ hectáreas: un píxel de Landsat (30 m) cubre 2,25 veces el área de uno de Sentinel-2 (20 m); contar píxeles
@@ -88,10 +91,11 @@ async function pintarMosaico() {
     const cv = document.createElement("canvas"), n = NHIX.conteos(t, estado.variante);
     d.appendChild(cv);
     d.insertAdjacentHTML("beforeend", `<div class="f">${fecha(t)}</div><div class="n">${esNube(t) ? "nube o nieve" :
-      `${n.n_total} px <span style="color:${COL.alta}">${n.n_alta}</span>/<span style="color:${COL.media}">${n.n_media_baja}</span>/<span style="color:#c45bd6">${n.n_extrema}</span>${n.n_total !== t.n_total ? ` <span style="color:var(--muted)">(v1.5: ${t.n_total})</span>` : ""}`}</div>`);
+      `${n.n_total} px <span style="color:${COL.alta}">${n.n_alta}</span>/<span style="color:${COL.media}">${n.n_media_baja}</span>/<span style="color:#c45bd6">${n.n_extrema}</span>${n.n_total !== t.n_total ? ` <span style="color:var(--muted)">(v1.5: ${t.n_total})</span>` : ""}${pctTapado(t) ? ` · ${pctTapado(t)} % tapado` : ""}`}</div>`);
     d.onclick = () => abrir(estado.tomas.indexOf(t));
     m.appendChild(d);
-    cargarImagen(urlRecorte(t, estado.sinPintar)).then((img) => dibujar(cv, img, t, 240, ventanaMosaico())).catch(() => { cv.height = 0; });
+    cargarImagen(urlRecorte(t, estado.sinPintar)).then((img) => dibujar(cv, img, t, 240, ventanaMosaico()))
+      .catch(() => { cv.height = 0; d.insertAdjacentHTML("beforeend", '<div class="n">recorte no disponible</div>'); });
   }
 }
 
@@ -103,16 +107,19 @@ function detalleVariante(t) {
     : `Variante de laboratorio: ${esLandsat(t) ? "no aplica a Landsat" : "todavía sin calcular en esta toma"}<br>`;
 }
 
+let turnoToma = 0, turnoArea = 0;   // S235: sólo la última petición pinta
 async function abrir(i) {
   if (i < 0 || i >= estado.tomas.length) return;
   estado.sel = i;
-  const t = estado.tomas[i];
-  try {
-    const img = await cargarImagen(urlRecorte(t, estado.sinPintar));
-    dibujar($("m-canvas"), img, t, 560);
-  } catch (e) { $("m-det").textContent = "No se pudo cargar el recorte."; }
+  const t = estado.tomas[i], cv = $("m-canvas"), url = urlRecorte(t, estado.sinPintar), mio = ++turnoToma;
+  let img = null;
+  try { img = await cargarImagen(url); } catch (e) { /* se dice abajo, junto a los datos de la toma */ }
+  // S235 (B-04) POR QUÉ: la imagen y las cifras del detalle son siempre de la misma toma. Si el recorte no carga, el
+  // lienzo queda vacío (antes seguía el de la toma anterior y el aviso se borraba); si llega tarde, no pisa al siguiente.
+  if (mio !== turnoToma) return;
+  if (img) dibujar(cv, img, t, 560); else cv.width = cv.height = 0;
   const pm = t.pixel_m || 20, ha = (n) => (n * pm * pm / 1e4).toFixed(2);
-  $("m-det").innerHTML = `<b>${t.fecha_utc.replace("T", " ")}</b> · ${t.plataforma} · ${esLandsat(t) ? "ruta y fila" : "tesela"} ${t.tesela}
+  $("m-det").innerHTML = `${img ? "" : "<b>No se pudo cargar el recorte de esta toma.</b><br>"}<b>${t.fecha_utc.replace("T", " ")}</b> · ${t.plataforma} · ${esLandsat(t) ? "ruta y fila" : "tesela"} ${t.tesela}
     · píxel de ${pm} m · nubes de la escena ${(t.nubes_escena_pct ?? 0).toFixed(0)} %<br>
     Píxeles NHI en el área: <b>${t.n_total}</b> de ${t.n_pix_area} (alta ${t.n_alta}, media-baja ${t.n_media_baja}, extrema ${t.n_extrema}) = ${ha(t.n_total)} ha<br>
     ${detalleVariante(t)}Área tapada por nube o nieve (${(t.banda_brillo || "B5 705 nm").startsWith("QA") ? "máscara QA_PIXEL de USGS" : (t.banda_brillo || "B5 705 nm") + " brillante"}): ${t.frac_area_brillante != null ? Math.round(100 * t.frac_area_brillante) + " %" : "sin dato"}<br>
@@ -140,8 +147,7 @@ const pluginLinea = {
 
 function grafico(id, datasets, opcionesY, logY) {
   if (estado.graficos[id]) estado.graficos[id].destroy();
-  const x0 = estado.visibles.length ? Date.parse(estado.visibles[0].fecha_utc) : undefined;
-  const x1 = estado.visibles.length ? Date.parse(estado.visibles[estado.visibles.length - 1].fecha_utc) : undefined;
+  const [x0, x1] = estado.rango;
   estado.graficos[id] = new Chart($(id), {
     type: "line", data: { datasets },
     options: {
@@ -151,7 +157,7 @@ function grafico(id, datasets, opcionesY, logY) {
         estado.tomas.forEach((t, i) => { const dd = Math.abs(Date.parse(t.fecha_utc) - x); if (dd < d) { d = dd; mejor = i; } });
         abrir(mejor);
       },
-      scales: { x: { type: "time", min: x0, max: x1, ticks: { color: "#8fa3ba" }, grid: { color: "#22344c" } },
+      scales: { x: { type: "time", min: x0, max: x1, time: { tooltipFormat: "dd-MM-yyyy HH:mm", displayFormats: { day: "dd-MM-yy", week: "dd-MM-yy", month: "MM-yyyy", quarter: "MM-yyyy" } }, ticks: { color: "#8fa3ba" }, grid: { color: "#22344c" } },
                 y: Object.assign({ type: logY ? "logarithmic" : "linear", ticks: { color: "#8fa3ba" }, grid: { color: "#22344c" } }, opcionesY) },
       plugins: { legend: { labels: { color: "#cfd8e3", boxWidth: 10, font: { size: 10 } } }, lineaFecha: {} },
     },
@@ -195,6 +201,7 @@ function pintarNotaVariante() {
 
 function pintarGraficos() {
   const nubes = estado.visibles.filter(esNube).map((t) => ({ x: Date.parse(t.fecha_utc), y: 0 }));
+  const parciales = estado.visibles.filter((t) => t.n_total === 0 && pctTapado(t)).map((t) => ({ x: Date.parse(t.fecha_utc), y: 0 }));
   const area = estado.serie.area;
   const t0 = estado.visibles[0];
   // Techo del eje: el área entera si es chica (Villarrica, 80 píxeles); en áreas grandes (el cráter de Cordón Caulle,
@@ -208,13 +215,15 @@ function pintarGraficos() {
     ...porSensor("total", "n_total", COL.total),
     ...lineaVariante(),
     linea("no observable (cero con el área tapada por nube o nieve)", nubes, "#777", { showLine: false, pointStyle: "crossRot", pointRadius: 3 }),
+    linea("cero con parte del área tapada", parciales, "#c9a26b", { showLine: false, pointStyle: "triangle", pointRadius: 3 }),
   ], { min: 0, suggestedMax: techo });
-  grafico("g-rad", [...porSensor("1,6 µm", "suma_b1600", COL.b11, radPorArea), ...porSensor("2,2 µm", "suma_b2200", COL.b12, radPorArea)], { min: 0 });
+  grafico("g-rad", [...porSensor("1,6 µm", "suma_b1600", COL.b11, radPorArea), ...porSensor("2,2 µm", "suma_b2200", COL.b12, radPorArea),
+    linea("no observable", nubes, "#777", { showLine: false, pointStyle: "crossRot", pointRadius: 3 })], { min: 0 });
   $("tit-pix").textContent = `(a) ${estado.unidad === "ha" ? "Hectáreas" : "Píxeles"} NHI en el área, por intensidad`;
   $("tit-rad").textContent = estado.unidad === "ha"
     ? "(b) Radiancia SWIR de esos píxeles por su área (kW sr⁻¹ µm⁻¹; de día, emitida y reflejada)"
     : "(b) Radiancia SWIR sumada de esos píxeles (W m⁻² sr⁻¹ µm⁻¹; de día, emitida y reflejada)";
-  const v = estado.serie.vrp || {}, x0 = estado.visibles.length ? estado.visibles[0].fecha_utc.slice(0, 10) : "0000";
+  const v = estado.serie.vrp || {}, x0 = new Date(estado.rango[0]).toISOString().slice(0, 10);
   const pts = (arr) => (arr || []).filter((r) => r[0] >= x0).map((r) => ({ x: Date.parse(r[0].replace(" ", "T") + "Z"), y: Math.max(r[1], 0.01) }));
   const puntos = (label, arr, color, estilo) => linea(label, pts(arr), color, { showLine: false, pointRadius: 2.2, pointStyle: estilo || "circle" });
   grafico("g-vrp", [
@@ -236,29 +245,50 @@ function pintarGraficos() {
 function filtrar() {
   const dias = Number($("sel-periodo").value), solo = $("chk-solo-nhi").checked;
   estado.tomas = estado.todas.filter((t) => estado.sensor === "ambos" || esLandsat(t) === (estado.sensor === "landsat"));
-  const ultimo = estado.tomas.length ? Date.parse(estado.tomas[estado.tomas.length - 1].fecha_utc) : 0;
-  estado.visibles = estado.tomas.filter((t) => (!dias || Date.parse(t.fecha_utc) >= ultimo - dias * 864e5) && (!solo || t.n_total > 0));
+  // S235 (ronda 18, V18-B2-702 y B-08) POR QUÉ el eje de los tres gráficos va del inicio del período hasta HOY: antes iba de
+  // la primera a la última toma visible, y el VRP nocturno posterior quedaba fuera sin aviso (en Planchón-Peteroa, con
+  // «sólo tomas con píxeles NHI», un año entero). «90 días» son los últimos 90 días, no los 90 previos a la última toma.
+  const hoy = Date.now(), inicio = estado.todas.length ? Date.parse(estado.todas[0].fecha_utc) : hoy - 90 * 864e5;
+  estado.rango = [dias ? hoy - dias * 864e5 : inicio, hoy];
+  estado.visibles = estado.tomas.filter((t) => Date.parse(t.fecha_utc) >= estado.rango[0] && (!solo || t.n_total > 0));
   const conNhi = estado.visibles.filter((t) => t.n_total > 0).length;
   $("tit-mosaico").textContent = `Recortes por fecha (${estado.visibles.length} tomas, ${conNhi} con píxeles NHI)`;
   pintarNotaVariante(); pintarMosaico(); pintarGraficos();
 }
 
+// S235 (B-02 y B-03) POR QUÉ: el área y su serie se cambian juntas y sólo cuando la serie llegó. Antes el selector podía
+// decir un volcán y las cifras ser del anterior, si la bajada fallaba o si dos respuestas llegaban en desorden.
 async function cargarArea(id) {
+  const mio = ++turnoArea;
   $("estado").textContent = "cargando…";
-  estado.area = id;
-  estado.serie = await json(`${BASE}${id}/serie.json`);
+  let serie;
+  try {
+    serie = await json(`${BASE}${id}/serie.json`);
+    if (!serie || !serie.area) throw new Error("la serie vino vacía");
+  } catch (e) {
+    if (mio !== turnoArea) return;
+    if (!estado.serie) throw e;      // primera carga: lo dice iniciar()
+    $("sel-area").value = estado.area;
+    $("estado").textContent = `No se pudo leer ${nombres[id] || id} (${e.message}). Se sigue mostrando ${estado.serie.area.nombre}.`;
+    return;
+  }
+  if (mio !== turnoArea) return;
+  estado.area = id; estado.serie = serie;
   estado.todas = (estado.serie.tomas || []).slice().sort((a, b) => a.fecha_utc.localeCompare(b.fecha_utc));
   estado.sel = -1;
-  const nl = estado.todas.filter(esLandsat).length;
-  $("estado").textContent = `${estado.todas.length - nl} tomas Sentinel-2 y ${nl} Landsat`;
+  // S235 (B-08): la frescura va por satélite; con una sola fecha, uno al día escondía que el otro dejó de llegar.
+  const resumen = (nombre, tomas) => `${tomas.length} tomas ${nombre} (${NHIX.textoFrescura({ ultima: (tomas[tomas.length - 1] || {}).fecha_utc }, Date.now())})`;
+  $("estado").textContent = `${resumen("Sentinel-2", estado.todas.filter((t) => !esLandsat(t)))} y ${resumen("Landsat", estado.todas.filter(esLandsat))}`;
   const p = new URLSearchParams(location.search); p.set("area", id); p.delete("volcan"); history.replaceState(null, "", "?" + p);
   filtrar();
 }
 
+const nombres = {};   // id del área: su nombre en el selector
 async function iniciar() {
   try {
     const ind = await json(`${BASE}indice.json`);
     const sel = $("sel-area");
+    for (const a of ind.areas) nombres[a.id] = a.nombre;
     for (const a of ind.areas) sel.insertAdjacentHTML("beforeend", `<option value="${a.id}">${a.nombre} (${a.n_tomas} tomas, ${NHIX.textoFrescura(a, Date.now())})</option>`);
     const pedida = NHIX.areaPedida(location.search, ind.areas), sinArea = NHIX.volcanSinArea(location.search, ind.areas);
     if (pedida) sel.value = pedida;

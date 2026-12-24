@@ -401,7 +401,7 @@ const BASE_PATH = (() => {
 async function fetchJSON(url) {
   try {
     const r = await fetch(url + "?_=" + Date.now());
-    return r.ok ? r.json() : null;
+    return r.ok ? await r.json() : null;   // S235 (B-12): sin await, un JSON cortado se saltaba este catch
   } catch { return null; }
 }
 
@@ -531,6 +531,13 @@ function el(tag, cls) {
   return e;
 }
 
+// S235 (auditoría de Codex, ronda 18, B-11) POR QUÉ: «sin detección» se dice sólo si hubo alguna pasada que mirar en 48 h.
+function textoTarjeta(d, vrp, sensors) {
+  if (vrp > 0) return "MW (48h max)";
+  if (d.loadFailed) return "no se pudo leer";
+  return sensors.size ? "sin detección" : "sin datos en 48 h";
+}
+
 // ── Volcano cards ─────────────────────────────────────────────────────────────
 function buildCards() {
   const grid = document.getElementById("volcano-grid");
@@ -567,7 +574,7 @@ function buildCards() {
                                    level.key === "low"  ? "var(--yellow)" :
                                    level.key === "mod"  ? "var(--orange)" : "var(--red)") : "var(--muted)";
     vrpEl.textContent = vrp > 0 ? vrp.toFixed(2) : "·";
-    const vrpSub = el("div", "vc-vrp-sub"); vrpSub.textContent = vrp > 0 ? "MW (48h max)" : "sin detección";
+    const vrpSub = el("div", "vc-vrp-sub"); vrpSub.textContent = textoTarjeta(d, vrp, sensors);
 
     // Sensor pills
     const pills = el("div", "vc-sensors");
@@ -1346,6 +1353,7 @@ async function init() {
   // Auto-refresh every 5 minutes
   setInterval(async () => {
     await Promise.all(VOLCANOES.map(v => loadVolcano(v)));
+    reportDataAvailability();   // S235 (V18-B2-703): el aviso también se pone al día
     buildAlertSummary();
     buildCards();
     buildOverviewMap();
