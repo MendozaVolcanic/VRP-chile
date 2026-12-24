@@ -532,10 +532,12 @@ function el(tag, cls) {
 }
 
 // S235 (auditoría de Codex, ronda 18, B-11) POR QUÉ: «sin detección» se dice sólo si hubo alguna pasada que mirar en 48 h.
-function textoTarjeta(d, vrp, sensors) {
+// Se cuentan las pasadas y no latestSensors, que sólo trae las que tuvieron calor.
+function textoTarjeta(d, vrp) {
   if (vrp > 0) return "MW (48h max)";
   if (d.loadFailed) return "no se pudo leer";
-  return sensors.size ? "sin detección" : "sin datos en 48 h";
+  const desde = Date.now() - 48 * 3600000;
+  return d.records.some(r => new Date(r.datetime_utc).getTime() >= desde) ? "sin detección" : "sin datos en 48 h";
 }
 
 // ── Volcano cards ─────────────────────────────────────────────────────────────
@@ -574,7 +576,7 @@ function buildCards() {
                                    level.key === "low"  ? "var(--yellow)" :
                                    level.key === "mod"  ? "var(--orange)" : "var(--red)") : "var(--muted)";
     vrpEl.textContent = vrp > 0 ? vrp.toFixed(2) : "·";
-    const vrpSub = el("div", "vc-vrp-sub"); vrpSub.textContent = textoTarjeta(d, vrp, sensors);
+    const vrpSub = el("div", "vc-vrp-sub"); vrpSub.textContent = textoTarjeta(d, vrp);
 
     // Sensor pills
     const pills = el("div", "vc-sensors");

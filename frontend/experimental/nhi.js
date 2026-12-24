@@ -20,7 +20,12 @@ function esNube(t) {
 }
 // S235 (auditoría de Codex, ronda 18, B-01) POR QUÉ: bajo la mitad tapada el conteo se muestra, pero un cero con 49 % del
 // área bajo nube no dice lo mismo que uno despejado. El porcentaje va en la ficha y esos ceros llevan su marca en (a).
-function pctTapado(t) { return esNube(t) || t.frac_area_brillante == null ? 0 : Math.round(100 * t.frac_area_brillante); }
+// Bajo la mitad nunca dice «50 %», ni «0 %» si algo había tapado.
+function pctTapado(t) {
+  const f = t.frac_area_brillante;
+  if (esNube(t) || !f) return 0;
+  return f < FRAC_705 ? Math.min(100 * FRAC_705 - 1, Math.max(1, Math.round(100 * f))) : Math.round(100 * f);
+}
 function fecha(t) { return t.fecha_utc.slice(0, 10); }
 function esLandsat(t) { return (t.sensor || "S2") !== "S2"; }
 // POR QUÉ hectáreas: un píxel de Landsat (30 m) cubre 2,25 veces el área de uno de Sentinel-2 (20 m); contar píxeles
@@ -260,6 +265,7 @@ function filtrar() {
 // decir un volcán y las cifras ser del anterior, si la bajada fallaba o si dos respuestas llegaban en desorden.
 async function cargarArea(id) {
   const mio = ++turnoArea;
+  turnoToma++;                       // un detalle del área anterior que venía en camino ya no se abre
   $("estado").textContent = "cargando…";
   let serie;
   try {
@@ -267,12 +273,13 @@ async function cargarArea(id) {
     if (!serie || !serie.area) throw new Error("la serie vino vacía");
   } catch (e) {
     if (mio !== turnoArea) return;
-    if (!estado.serie) throw e;      // primera carga: lo dice iniciar()
+    if (!estado.serie) { $("estado").textContent = `No se pudieron leer los datos del laboratorio NHI (${nombres[id] || id}): ${e.message}`; return; }
     $("sel-area").value = estado.area;
     $("estado").textContent = `No se pudo leer ${nombres[id] || id} (${e.message}). Se sigue mostrando ${estado.serie.area.nombre}.`;
     return;
   }
   if (mio !== turnoArea) return;
+  turnoToma++; $("modal").style.display = "none";   // ni se queda abierto uno abierto mientras cargaba
   estado.area = id; estado.serie = serie;
   estado.todas = (estado.serie.tomas || []).slice().sort((a, b) => a.fecha_utc.localeCompare(b.fecha_utc));
   estado.sel = -1;
@@ -312,7 +319,7 @@ async function iniciar() {
     });
     await cargarArea(sel.value);
     // textContent, no innerHTML: el nombre viene de la dirección.
-    if (sinArea && !pedida) $("estado").textContent = `«${sinArea}» no tiene área en el laboratorio NHI; se muestra ${sel.selectedOptions[0].textContent}`;
+    if (sinArea && !pedida && estado.serie) $("estado").textContent = `«${sinArea}» no tiene área en el laboratorio NHI; se muestra ${sel.selectedOptions[0].textContent}`;
   } catch (e) {
     $("estado").textContent = "No se pudieron leer los datos del laboratorio NHI: " + e.message;
   }

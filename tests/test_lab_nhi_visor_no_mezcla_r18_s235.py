@@ -166,7 +166,7 @@ def test_la_radiancia_tambien_marca_lo_no_observable():
 def _portal(prueba):
     html = (EXP / "index.html").read_text(encoding="utf-8")
     funciones = "".join(html[html.index(ini):html.index("\n}\n", html.index(ini)) + 3]
-                        for ini in ("async function fetchJSON(", "async function loadVolcano(", "function textoTarjeta("))
+                        for ini in ("async function fetchJSON(", "async function loadVolcano(", "function latestVRP(", "function textoTarjeta("))
     if not shutil.which("node"):
         pytest.skip("sin node")
     js = f"const BASE_PATH = '', allData = {{}}; {funciones} (async () => {{ {prueba} }})().then((x) => console.log(JSON.stringify(x)));"
@@ -176,9 +176,12 @@ def _portal(prueba):
 
 
 def test_el_portal_no_dice_sin_deteccion_donde_no_hay_datos():
-    assert _portal('const S = new Set(), M = new Set(["MODIS"]), ok = { loadFailed: false };'
-                   'return [textoTarjeta(ok, 0, M), textoTarjeta(ok, 0, S), textoTarjeta({ loadFailed: true }, 0, S), textoTarjeta(ok, 3, M)];') == \
-        ["sin detección", "sin datos en 48 h", "no se pudo leer", "MW (48h max)"]
+    """Parte de los records, como la tarjeta: una pasada sin calor en 48 h es «sin detección»; ninguna pasada, no."""
+    r = _portal('const h = (n) => new Date(Date.now() - n * 3.6e6).toISOString(), t = (records, extra) => textoTarjeta({ records, ...extra }, latestVRP(records));'
+                'return [t([{ datetime_utc: h(5), sensor: "MODIS_AQUA", vrp_mw: 0 }]), t([{ datetime_utc: h(5), sensor: "VIIRS_NOAA20" }]),'
+                't([{ datetime_utc: h(60), sensor: "MODIS_AQUA", vrp_mw: 0 }]), t([]), t([], { loadFailed: true }),'
+                't([{ datetime_utc: h(5), sensor: "MODIS_AQUA", vrp_mw: 3 }])];')
+    assert r == ["sin detección", "sin detección", "sin datos en 48 h", "sin datos en 48 h", "no se pudo leer", "MW (48h max)"]
 
 
 def test_un_json_cortado_del_portal_cuenta_como_falla_de_carga():
@@ -189,3 +192,30 @@ def test_un_json_cortado_del_portal_cuenta_como_falla_de_carga():
 def test_el_refresco_del_portal_pone_al_dia_el_aviso():
     html = (EXP / "index.html").read_text(encoding="utf-8")
     assert "reportDataAvailability();" in html[html.index("setInterval(async () => {\n    await Promise.all(VOLCANOES"):][:300]
+
+
+def test_cambiar_de_volcan_cancela_el_detalle_que_venia_en_camino():
+    """Clic en una toma con recorte lento y cambio de volcán: el detalle del anterior no se abre sobre el nuevo."""
+    r = _node('red.imgEspera["a1.png"] = 60; const p = vm.runInContext("abrir(0)", ctx); await dormir(5); await elegir("b"); await p; await dormir(80);'
+              'return [E().area, els["modal"] ? els["modal"].style.display || "" : "", els["m-det"] ? els["m-det"]._h : ""];')
+    assert r[0] == "b" and r[1] != "flex" and "2026-12-01" not in r[2], r
+
+
+def test_un_detalle_abierto_mientras_carga_el_otro_volcan_se_cierra():
+    r = _node('red.espera.b = 60; const p = elegir("b"); await dormir(5); await vm.runInContext("abrir(0)", ctx); const antes = els["modal"].style.display;'
+              'await p; return [antes, els["modal"].style.display];')
+    assert r == ["flex", "none"]
+
+
+def test_si_no_hay_nada_cargado_y_falla_el_segundo_pedido_se_dice():
+    r = _node('vm.runInContext("estado.serie = null", ctx); red.espera.a = 60; const p = vm.runInContext(\'cargarArea("a")\', ctx); await dormir(5);'
+              'red.falla.b = true; let escapo = false; try { await elegir("b"); } catch (e) { escapo = true; } const texto = els["estado"].textContent; await p;'
+              'return [escapo, texto, els["estado"].textContent];')
+    assert r[0] is False and r[1] == r[2] and r[1].startswith("No se pudieron leer los datos"), r
+
+
+@pytest.mark.parametrize("frac,texto", [(0.4999, "49 % tapado"), (0.495, "49 % tapado"), (0.004, "1 % tapado"), (0.2, "20 % tapado")])
+def test_el_porcentaje_no_se_redondea_a_la_mitad_ni_a_cero(frac, texto):
+    r = _node(f'series.b.tomas = [toma("b1", "2026-12-03T14:00:00Z", 0, {frac})]; await elegir("b");'
+              'return [fichas()[0], graficos["g-pix"].data.datasets.find((d) => d.label.includes("parte del área")).data.length];')
+    assert texto in r[0] and r[1] == 1, r
