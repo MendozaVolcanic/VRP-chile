@@ -73,6 +73,15 @@ SIEMBRAS = [
     ("sol_fuera_de_efemerides", {"solar_zenith_deg": 100.0}),
     ("dia_y_noche_cambiados", {D: {"dayflag": 1}}),
     ("reflejo_solar_mal_declarado", {D: {"dayflag": 1, "sunglint": 5.0}}),
+    ("campo_ausente", {D: None}),
+    ("campo_ausente", {D: {"L_hot": None}}),
+    ("campo_ausente", {D: {"n_p1": None}}),
+    ("campo_ausente", {D: {"dayflag": None}}),
+    ("campo_ausente", {"primary_cluster": None}),
+    ("campo_ausente", {"t_max_k": None}),
+    ("campo_ausente", {"t_bg_k": None}),
+    ("fondo_imposible", {"t_bg_k": 5000.0, "vrp_mw": 1.266, D: {"L_bk": 0.0}}),
+    ("cumulo_distinto_a_la_suma", {"vrp_mw": 0.0, "primary_cluster": {"vrp_mw": 500.0}, D: {"L_bk": 0.6}}),
     ("alerta_sin_posicion", {"final_hotspot_lat": None}),
     ("distancia_no_calza_con_la_posicion", {"final_hotspot_dist_km": 3.0}),
     ("posicion_distinta_a_la_del_cumulo", {"primary_cluster": {"centroid_lat": V["lat"] + 0.01}}),
@@ -105,13 +114,20 @@ def test_hay_siembra_para_todos_los_controles():
 @pytest.mark.parametrize("cambio,codigo,causa", [
     ({"vrp_mw": 0.0, "n_anomalous_pixels": 0, "anomaly_pixels": [], D: {"L_bk": 0.0, "motivo_vacio": "fondo_no_estimado"}},
      "potencia_distinta_a_sus_radiancias", "vacia"),
-    ({"vrp_mw": 0.0, D: {"L_bk": 0.6}}, "alerta_sin_potencia_o_al_reves", "exceso_no_positivo"),
-    ({"vrp_mw": 1.266, D: {"L_bk": 0.0}}, "fondo_imposible", "fondo_cero"),
+    ({"vrp_mw": 0.0, "primary_cluster": {"vrp_mw": -0.76}, D: {"L_bk": 0.6}}, "alerta_sin_potencia_o_al_reves", "exceso_no_positivo"),
+    ({"vrp_mw": 1.266, "t_bg_k": 0.0, D: {"L_bk": 0.0}}, "fondo_imposible", "fondo_cero"),
 ])
 def test_las_causas_conocidas_se_reconocen_y_excusan_solo_lo_suyo(cambio, codigo, causa):
     r = sembrar(cambio)
     assert codigo in codigos(r) and cd.causa(r, codigo) == causa
     assert cd.causa(r, "distancia_no_calza_con_la_posicion") is None and cd.causa(r, "record_repetido") is None
+
+
+@pytest.fixture(autouse=True)
+def _sin_minimo_mensual(monkeypatch, request):
+    """Los archivos de prueba traen uno o dos records; el mínimo por mes tiene su propia prueba."""
+    if "mes_que_perdio" not in request.node.name:
+        monkeypatch.setattr(cd, "meses_pobres", lambda *a: [])
 
 
 def _archivo(tmp_path, recs, volcan="Lascar", conocidos=frozenset()):
@@ -131,6 +147,45 @@ def _otro():
     (lambda: [sano()], "Villarrica", "archivo_de_otro_volcan")])
 def test_controles_del_archivo_entero(tmp_path, recs, volcan, codigo):
     assert codigo in {x[1] for x in _archivo(tmp_path, recs(), volcan)[3]}
+
+
+@pytest.mark.parametrize("cambio", [{"nti_max": float("nan")}, {D: {"L_hot": float("nan")}}, {"anomaly_pixels": [{"bt_k": float("inf")}]}])
+def test_un_valor_no_finito_se_avisa_donde_este(tmp_path, cambio):
+    """json de Python acepta NaN; JSON.parse del navegador no, y el tablero de ese volcán no cargaría."""
+    nuevos = _archivo(tmp_path, [_otro(), sembrar(cambio)])[3]
+    assert [(x[1], x[4]) for x in nuevos] == [("valor_no_finito", "2026-12-20 05:42")]
+
+
+def test_un_record_ilegible_no_tumba_el_control(tmp_path):
+    nuevos = _archivo(tmp_path, [_otro(), sembrar({"t_max_k": "x"}), "basura"])[3]
+    assert [x[1] for x in nuevos] == ["record_ilegible", "record_ilegible"]
+
+
+def test_una_causa_conocida_deja_de_excusar_si_es_masiva(tmp_path):
+    """Un fondo en 0 aislado es D36; en muchas pasadas del mismo volcán es una falla."""
+    def r(i):
+        m = f"{i + 38:02d}"
+        return sembrar({"vrp_mw": 1.266, "t_bg_k": 0.0, "primary_cluster": {"vrp_mw": 1.266}, D: {"L_bk": 0.0},
+                        "datetime_utc": f"2026-12-20 05:{m}", "granule": f"VJ102IMG.A2026354.05{m}.021.2026354120000.nc"})
+    assert _archivo(tmp_path, [r(i) for i in range(5)])[3] == []
+    assert "causa_conocida_demasiado_frecuente" in {x[1] for x in _archivo(tmp_path, [r(i) for i in range(6)])[3]}
+
+
+def _meses(quitar=(), por_mes=20):
+    """Records mínimos de Aqua, de marzo de 2025 a noviembre de 2026."""
+    ms = [(2025, m) for m in range(3, 13)] + [(2026, m) for m in range(1, 12)]
+    return [("MODIS_AQUA", f"{a}-{m:02d}") for a, m in ms if (a, m) not in quitar for _ in range(por_mes)]
+
+
+def test_un_mes_que_perdio_sus_records_se_avisa():
+    from collections import Counter
+    f = lambda pares, corpus="mirova_equivalent": cd.meses_pobres(corpus, Counter(pares), "2025-02", AHORA, {**CESES, **{
+        s: datetime(2025, 2, 1) for s in cd.PREFIJOS.values() if s != "MODIS_AQUA"}})
+    assert f(_meses()) == []
+    assert f(_meses({(2026, 7)})) == [("MODIS_AQUA", "2026-07: 0 records")]
+    assert len(f(_meses(por_mes=5))) == 21
+    assert f(_meses({(2026, 11)}), "historia_34") == [], "la historia termina el 2-nov"
+    assert len(f([])) == 21, "un satélite entero que falta"
 
 
 def test_un_archivo_sano_no_da_nada(tmp_path):
