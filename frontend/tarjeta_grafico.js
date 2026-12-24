@@ -67,11 +67,12 @@
     });
   }
 
-  // La máxima (la más nueva si empatan) y la última de las pasadas a la vista.
+  // La máxima (la más nueva si empatan) y la última de las pasadas a la vista. S235: con dos sensores en el mismo minuto,
+  // la última es la más fuerte, como el número de la tarjeta (latestVRP); antes el rótulo podía decir otra cifra.
   function maximaYUltima(pasadas) {
     if (!pasadas || !pasadas.length) return null;
     let max = pasadas[0], ult = pasadas[0];
-    for (const p of pasadas) { if (p.v >= max.v) max = p; if (p.t >= ult.t) ult = p; }
+    for (const p of pasadas) { if (p.v >= max.v) max = p; if (p.t > ult.t || (p.t === ult.t && p.v >= ult.v)) ult = p; }
     return { max, ult };
   }
 

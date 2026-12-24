@@ -12,7 +12,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="volcanes.js"></script>
+  <script src="periodo.js"></script> <script src="volcanes.js"></script>
   <script src="etiqueta_sensor.js"></script>
   <script src="archivo.js"></script>
   <style>
@@ -215,14 +215,14 @@ function dibujar(sets) {
   }));
   if (g1) g1.destroy();
   g1 = new Chart($("g1"), { data: { datasets: ds }, options: { animation: false, maintainAspectRatio: false, parsing: false,
-    scales: { x: { type: "time", time: { tooltipFormat: "yyyy-MM-dd HH:mm" }, ticks: { color: "#7a8fa6" } },
+    scales: { x: { type: "time", time: { tooltipFormat: "yyyy-MM-dd HH:mm" }, ticks: { color: "#7a8fa6", callback(ms) { return Periodo.marcaFecha.call(this, ms); } } },
               y: { type: esc === "log" ? "logarithmic" : "linear", title: { display: true, text: UNIDAD[p], color: "#7a8fa6" }, ticks: { color: "#7a8fa6" } } },
     plugins: { legend: { labels: { color: "#e0e6f0" } } } } });
   if (g2) g2.destroy();
   g2 = new Chart($("g2"), { type: "line", data: { datasets: sets.map((s, i) => ({ label: s.nombre, borderColor: COLORES[i], pointRadius: 0, borderWidth: 1.5,
       data: R.agregar(s.filas).filter(a => a.cum_energy_daily_J !== "").map(a => ({ x: Date.parse(a.date + "T00:00:00Z"), y: a.cum_energy_daily_J })) })) },
     options: { animation: false, maintainAspectRatio: false, parsing: false,
-      scales: { x: { type: "time", ticks: { color: "#7a8fa6" } }, y: { ticks: { color: "#7a8fa6", callback: v => Number(v).toExponential(1) } } }, plugins: { legend: { labels: { color: "#e0e6f0" } } } } });
+      scales: { x: { type: "time", ticks: { color: "#7a8fa6", callback(ms) { return Periodo.marcaFecha.call(this, ms); } } }, y: { ticks: { color: "#7a8fa6", callback: v => Number(v).toExponential(1) } } }, plugins: { legend: { labels: { color: "#e0e6f0" } } } } });
 }
 
 // Nombre del sensor para leer (etiqueta_sensor.js, el de las otras páginas); sin el módulo, la clave tal cual.
