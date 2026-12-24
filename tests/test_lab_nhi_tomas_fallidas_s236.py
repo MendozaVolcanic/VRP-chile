@@ -52,18 +52,18 @@ def _roto(i):
 def test_la_toma_que_falla_queda_anotada_y_conserva_la_primera_fecha(tmp_path, monkeypatch):
     s = _correr(tmp_path, monkeypatch, [ID], _roto)
     f = s["tomas_fallidas"][ID]
-    assert f["veces"] == 1 and "404" in f["error"] and f["primera_utc"] == f["ultima_utc"]
+    assert f["dias"] == 1 and "404" in f["error"] and f["primera_utc"] == f["ultima_utc"]
     ruta = tmp_path / "data/laboratorio_nhi/prueba/serie.json"
     s["tomas_fallidas"][ID].update(primera_utc="2024-02-03T12:00:00Z", ultima_utc="2024-02-03T12:00:00Z")
     ruta.write_text(json.dumps(s), encoding="utf-8")
     f = _correr(tmp_path, monkeypatch, [ID], _roto)["tomas_fallidas"][ID]
-    assert f["veces"] == 2 and f["primera_utc"] == "2024-02-03T12:00:00Z" and f["ultima_utc"] > "2024-02-03T12:00:00Z"
+    assert f["dias"] == 2 and f["primera_utc"] == "2024-02-03T12:00:00Z" and f["ultima_utc"] > "2024-02-03T12:00:00Z"
 
 
 def test_el_rastro_sigue_cuando_la_toma_sale_de_la_ventana(tmp_path, monkeypatch):
     _correr(tmp_path, monkeypatch, [ID], _roto)
     s = _correr(tmp_path, monkeypatch, [], _roto)
-    assert s["errores_ultima_corrida"] == [] and s["tomas_fallidas"][ID]["veces"] == 1
+    assert s["errores_ultima_corrida"] == [] and s["tomas_fallidas"][ID]["dias"] == 1
 
 
 def test_se_borra_al_leerla_bien(tmp_path, monkeypatch):
@@ -96,6 +96,38 @@ def test_se_borra_si_se_leyo_bien_pero_no_cubre_el_area(tmp_path, monkeypatch):
     assert s["tomas"] == [] and s["tomas_fallidas"] == {}
 
 
+def test_dos_corridas_el_mismo_dia_no_cambian_el_rastro(tmp_path, monkeypatch):
+    """Si no, cada corrida con la misma falla sería un commit más."""
+    from swir import laboratorio_nhi as lab
+    s = {"tomas": []}
+    lab.actualizar_fallidas(s, [[ID, "404"]], set(), "2026-12-24T12:00:00Z")
+    antes = json.dumps(s)
+    lab.actualizar_fallidas(s, [[ID, "404"]], set(), "2026-12-24T15:00:00Z")
+    assert json.dumps(s) == antes
+    lab.actualizar_fallidas(s, [[ID, "404"]], set(), "2026-12-25T12:00:00Z")
+    assert s["tomas_fallidas"][ID]["dias"] == 2
+
+
+RT, T1 = "LC09_L1TP_232087_20261201_20261201_02_RT", "LC09_L1TP_232087_20261201_20261215_02_T1"
+
+
+def test_un_rt_que_fallaba_no_se_borra_porque_aparezca_un_t1_que_tambien_falla():
+    from swir import laboratorio_nhi as lab
+    s = {"tomas": []}
+    lab.actualizar_fallidas(s, [[RT, "500"]], set(), "2026-12-02T12:00:00Z")
+    s["ids_vistos"] = [RT]                                         # elegir_escenas lo da por repetido, sin leerlo
+    lab.actualizar_fallidas(s, [[T1, "500"]], set(), "2026-12-15T12:00:00Z")
+    assert set(s["tomas_fallidas"]) == {RT, T1}
+
+
+def test_un_rt_se_borra_si_su_t1_se_leyo_aunque_no_cubra_el_area():
+    from swir import laboratorio_nhi as lab
+    s = {"tomas": []}
+    lab.actualizar_fallidas(s, [[RT, "500"]], set(), "2026-12-02T12:00:00Z")
+    lab.actualizar_fallidas(s, [], {T1}, "2026-12-15T12:00:00Z")
+    assert s["tomas_fallidas"] == {}
+
+
 def test_paso_de_landsat_rt_reemplazado_por_t1():
     from swir import laboratorio_nhi as lab
     assert lab.paso_de_id("LC09_L1TP_232087_20240122_20240122_02_RT") == ("2024-01-22", "landsat-9")
@@ -113,13 +145,14 @@ def test_una_busqueda_caida_no_es_una_toma(tmp_path, monkeypatch):
 
 # ── Aviso (swir/frescura_nhi.py) ──
 AHORA = dt.datetime(2026, 12, 24, 16, tzinfo=UTC)
+RECIENTE = "S2A_19HBS_20261218_0_L1C"
 
 
 def _con_fallida(tmp_path, primera, ultima):
     d = tmp_path / "data/laboratorio_nhi/a1"
     d.mkdir(parents=True, exist_ok=True)
     (d / "serie.json").write_text(json.dumps({"tomas": [{"fecha_utc": "2026-12-23T14:40:00Z"}], "tomas_fallidas": {
-        ID: {"primera_utc": primera, "ultima_utc": ultima, "veces": 6, "error": "HTTP 404"}}}), encoding="utf-8")
+        RECIENTE: {"primera_utc": primera, "ultima_utc": ultima, "dias": 6, "error": "HTTP 404"}}}), encoding="utf-8")
 
 
 @pytest.mark.parametrize("primera,ultima,avisa,perdida", [
@@ -132,7 +165,28 @@ def test_aviso_de_toma_que_sigue_fallando(tmp_path, primera, ultima, avisa, perd
     _con_fallida(tmp_path, primera, ultima)
     siguen, perdidas = fr.fallidas([{"id": "a1"}], tmp_path, AHORA, 5)
     assert (len(siguen), len(perdidas)) == (int(avisa), int(perdida))
-    assert all(ID in x and "a1" in x for x in siguen + perdidas)
+    assert all(RECIENTE in x and "a1" in x for x in siguen + perdidas)
+
+
+@pytest.mark.parametrize("item,avisa", [
+    ("S2A_19HBS_20261211_0_L1C", True),                              # 13 días: sale de la ventana en 2
+    ("S2A_19HBS_20261216_0_L1C", False),                             # 8 días: todavía hay plazo
+    ("LC09_L1TP_232087_20261211_20261211_02_RT", False),             # Landsat se busca 30 días
+    ("LC09_L1TP_232087_20261126_20261211_02_T1", True)])             # 28 días
+def test_avisa_desde_el_primer_dia_si_la_toma_esta_por_salir_de_la_ventana(tmp_path, item, avisa):
+    """Una toma que llega tarde al catálogo no alcanza a fallar 5 días antes de perderse."""
+    from swir import frescura_nhi as fr
+    d = tmp_path / "data/laboratorio_nhi/a1"; d.mkdir(parents=True)
+    (d / "serie.json").write_text(json.dumps({"tomas_fallidas": {item: {
+        "primera_utc": "2026-12-24T12:00:00Z", "ultima_utc": "2026-12-24T12:00:00Z", "dias": 1, "error": "404"}}}), encoding="utf-8")
+    assert [len(x) for x in fr.fallidas([{"id": "a1"}], tmp_path, AHORA, 5)] == [int(avisa), 0]
+
+
+def test_las_ventanas_de_la_compuerta_son_las_del_lector():
+    from swir import frescura_nhi as fr
+    y = (RAIZ / ".github/workflows/laboratorio-nhi.yml").read_text(encoding="utf-8")
+    assert f"inputs.dias || '{fr.DIAS_VENTANA_S2}'" in y
+    assert f"max(a.dias, {fr.DIAS_VENTANA_LANDSAT})" in (RAIZ / "swir/laboratorio_nhi.py").read_text(encoding="utf-8")
 
 
 def test_main_queda_rojo_por_una_toma_que_sigue_fallando(tmp_path, monkeypatch, capsys):

@@ -537,22 +537,32 @@ def paso_de_id(item_id):
     return f"{f[:4]}-{f[4:6]}-{f[6:]}", plataforma
 
 
-def actualizar_fallidas(serie, errores, ahora=None):
-    """Rastro de las tomas que no se pudieron leer: {id: primera_utc, ultima_utc, veces, error}.
+def _escena(item_id):
+    """En Landsat, la escena sin su procesamiento (el T1 reemplaza al RT); en Sentinel-2, el id completo: _0 y _1 pueden
+    cubrir partes distintas de la tesela."""
+    p = item_id.split("_")
+    return item_id if p[0].startswith("S2") else (p[0], p[2], p[3])
+
+
+def actualizar_fallidas(serie, errores, leidas, ahora=None):
+    """Rastro de las tomas que no se pudieron leer: {id: primera_utc, ultima_utc, dias (con falla), error}.
 
     POR QUÉ (S236): errores_ultima_corrida se sobrescribe y el flujo diario sólo mira los últimos días. Una toma que
-    falla hasta salir de esa ventana se perdía sin dejar huella. Aquí queda anotada para siempre, salvo que se lea bien
-    después o que otra versión del mismo paso (duplicado de la tesela, T1 en vez de RT) haya entrado a la serie.
+    falla hasta salir de esa ventana se perdía sin dejar huella. Aquí queda anotada para siempre, salvo que ella o su
+    T1 se lea bien después (`leidas`, los ids leídos en esta corrida) o que otra versión del mismo paso esté en la serie.
+    Que un RT quede como repetido en ids_vistos no lo borra: nadie lo leyó. Se anota una vez por día, para que dos
+    corridas con la misma falla no sean dos commits.
     swir/frescura_nhi.py avisa mientras todavía se está a tiempo de recuperarla."""
     ahora = ahora or dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     f = dict(serie.get("tomas_fallidas", {}))
     for item_id, error in errores:
         if item_id == "busqueda-landsat":                         # no es una toma: ya deja la corrida en rojo
             continue
-        previa = f.get(item_id, {"primera_utc": ahora, "veces": 0})
-        f[item_id] = {"primera_utc": previa["primera_utc"], "ultima_utc": ahora, "veces": previa["veces"] + 1, "error": error}
-    ids, pasos = _ids_ya(serie), {(t["fecha_utc"][:10], t["plataforma"]) for t in serie["tomas"]}
-    serie["tomas_fallidas"] = {i: f[i] for i in sorted(f) if i not in ids and paso_de_id(i) not in pasos}
+        previa = f.get(item_id, {"primera_utc": ahora, "ultima_utc": "", "dias": 0})
+        if previa["ultima_utc"][:10] != ahora[:10]:
+            f[item_id] = {"primera_utc": previa["primera_utc"], "ultima_utc": ahora, "dias": previa["dias"] + 1, "error": error}
+    escenas, pasos = {_escena(i) for i in leidas}, {(t["fecha_utc"][:10], t["plataforma"]) for t in serie["tomas"]}
+    serie["tomas_fallidas"] = {i: f[i] for i in sorted(f) if _escena(i) not in escenas and paso_de_id(i) not in pasos}
 
 
 def elegir_escenas(escenas, tomas):
@@ -585,11 +595,11 @@ def correr_grupo(areas, desde, hasta, raiz=RAIZ, osf=None, solo_vrp=False, hilos
         # en las mismas tomas hay que volver a leerlas (sólo en local, con --desde y --hasta acotados).
         ya = set() if rehacer else set.intersection(*(_ids_ya(series[a["id"]]) for a in areas))
         nuevas = {a["id"]: [] for a in areas}
-        vistos, fallidas = set(), set()
+        vistos, fallidas, leidas = set(), set(), set()
         lugar = lugar_de_grupo(areas)
 
         def anotar(item_id, res):
-            vistos.add(item_id)
+            vistos.add(item_id); leidas.add(item_id)
             for aid, t in res.items():
                 if t is not None and t["area_completa"]:
                     nuevas[aid].append(t)
@@ -645,7 +655,7 @@ def correr_grupo(areas, desde, hasta, raiz=RAIZ, osf=None, solo_vrp=False, hilos
             serie = series[a["id"]]
             serie["tomas"] = unir_tomas(serie["tomas"], nuevas[a["id"]], a["tesela"])
             serie["ids_vistos"] = sorted(set(serie.get("ids_vistos", [])) | (vistos - fallidas))
-            actualizar_fallidas(serie, errores[a["id"]])
+            actualizar_fallidas(serie, errores[a["id"]], leidas)
             borrar_recortes_huerfanos(carpetas[a["id"]], {t["id"] for t in serie["tomas"]})
     for a in areas:
         cerrar_serie(a, series[a["id"]], carpetas[a["id"]], errores[a["id"]], raiz, osf)
