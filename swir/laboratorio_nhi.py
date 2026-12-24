@@ -262,7 +262,8 @@ def _renovar_sesion(cliente, error):
 
 def procesar_toma_con_reintentos(item, areas, cache_prod, carpetas, cliente=None, intentos=3, espera_s=5):
     """POR QUÉ: una falla de red pasajera (DNS, lectura cortada, un 500 de USGS) no es una toma mala; se reintenta
-    antes de anotarla. Una toma que falla igual queda fuera de ids_vistos y se reintenta en la corrida siguiente."""
+    antes de anotarla. Una toma que falla igual queda fuera de ids_vistos, se anota en tomas_fallidas y se reintenta en la
+    corrida siguiente mientras siga dentro de la ventana."""
     for k in range(intentos):
         try:
             return procesar_toma(item, areas, cache_prod, carpetas, cliente)
@@ -526,6 +527,44 @@ def buscar_landsat(lugar, desde, hasta, cliente):
     return ll.buscar(volcan, desde, hasta, cliente)
 
 
+def paso_de_id(item_id):
+    """(fecha, plataforma) de un id de Sentinel-2 (S2A_19HBS_20240202_0_L1C) o Landsat (LC09_L1TP_..._20240122_..._RT)."""
+    p = item_id.split("_")
+    if p[0].startswith("S2"):
+        f, plataforma = p[2], "sentinel-" + p[0][1:].lower()
+    else:
+        f, plataforma = p[3], f"landsat-{int(p[0][2:])}"
+    return f"{f[:4]}-{f[4:6]}-{f[6:]}", plataforma
+
+
+def _escena(item_id):
+    """En Landsat, la escena sin su procesamiento (el T1 reemplaza al RT); en Sentinel-2, el id completo: _0 y _1 pueden
+    cubrir partes distintas de la tesela."""
+    p = item_id.split("_")
+    return item_id if p[0].startswith("S2") else (p[0], p[2], p[3])
+
+
+def actualizar_fallidas(serie, errores, leidas, ahora=None):
+    """Rastro de las tomas que no se pudieron leer: {id: primera_utc, ultima_utc, dias (con falla), error}.
+
+    POR QUÉ (S236): errores_ultima_corrida se sobrescribe y el flujo diario sólo mira los últimos días. Una toma que
+    falla hasta salir de esa ventana se perdía sin dejar huella. Aquí queda anotada para siempre, salvo que ella o su
+    T1 se lea bien después (`leidas`, los ids leídos en esta corrida) o que otra versión del mismo paso esté en la serie.
+    Que un RT quede como repetido en ids_vistos no lo borra: nadie lo leyó. Se anota una vez por día, para que dos
+    corridas con la misma falla no sean dos commits.
+    swir/frescura_nhi.py avisa mientras todavía se está a tiempo de recuperarla."""
+    ahora = ahora or dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    f = dict(serie.get("tomas_fallidas", {}))
+    for item_id, error in errores:
+        if item_id == "busqueda-landsat":                         # no es una toma: ya deja la corrida en rojo
+            continue
+        previa = f.get(item_id, {"primera_utc": ahora, "ultima_utc": "", "dias": 0})
+        if previa["ultima_utc"][:10] != ahora[:10]:
+            f[item_id] = {"primera_utc": previa["primera_utc"], "ultima_utc": ahora, "dias": previa["dias"] + 1, "error": error}
+    escenas, pasos = {_escena(i) for i in leidas}, {(t["fecha_utc"][:10], t["plataforma"]) for t in serie["tomas"]}
+    serie["tomas_fallidas"] = {i: f[i] for i in sorted(f) if _escena(i) not in escenas and paso_de_id(i) not in pasos}
+
+
 def elegir_escenas(escenas, tomas):
     """Una escena Landsat por paso (fecha y satélite): T1 o T2 antes que RT, la fila WRS menor. Se salta el paso que ya
     tiene una toma T1 o T2 en la serie. Devuelve (elegidas, ids que quedan vistos sin leer)."""
@@ -556,11 +595,11 @@ def correr_grupo(areas, desde, hasta, raiz=RAIZ, osf=None, solo_vrp=False, hilos
         # en las mismas tomas hay que volver a leerlas (sólo en local, con --desde y --hasta acotados).
         ya = set() if rehacer else set.intersection(*(_ids_ya(series[a["id"]]) for a in areas))
         nuevas = {a["id"]: [] for a in areas}
-        vistos, fallidas = set(), set()
+        vistos, fallidas, leidas = set(), set(), set()
         lugar = lugar_de_grupo(areas)
 
         def anotar(item_id, res):
-            vistos.add(item_id)
+            vistos.add(item_id); leidas.add(item_id)
             for aid, t in res.items():
                 if t is not None and t["area_completa"]:
                     nuevas[aid].append(t)
@@ -616,6 +655,7 @@ def correr_grupo(areas, desde, hasta, raiz=RAIZ, osf=None, solo_vrp=False, hilos
             serie = series[a["id"]]
             serie["tomas"] = unir_tomas(serie["tomas"], nuevas[a["id"]], a["tesela"])
             serie["ids_vistos"] = sorted(set(serie.get("ids_vistos", [])) | (vistos - fallidas))
+            actualizar_fallidas(serie, errores[a["id"]], leidas)
             borrar_recortes_huerfanos(carpetas[a["id"]], {t["id"] for t in serie["tomas"]})
     for a in areas:
         cerrar_serie(a, series[a["id"]], carpetas[a["id"]], errores[a["id"]], raiz, osf)
@@ -732,7 +772,7 @@ def main(argv=None):
             cliente, caido = None, True
             sensores = tuple(x for x in sensores if x != "landsat")
     # POR QUÉ: una toma rota (un 404 del bucket, un recorte truncado) no debe frenar la serie ni teñir de rojo la
-    # corrida; queda en errores_ultima_corrida de su serie. Falla en voz alta sólo si se intentaron 3 o más tomas y
+    # corrida; queda en errores_ultima_corrida y en tomas_fallidas de su serie. Falla en voz alta sólo si se intentaron 3 o más tomas y
     # fallaron todas (el lector o la red están caídos), si no se pudo buscar en Landsat o si USGS no respondió.
     try:
         for g in grupos(areas):
