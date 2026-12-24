@@ -6,7 +6,7 @@
 <title>VRP Chile: Revisión por fecha · 11 volcanes con MIROVA</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
-<script src="periodo.js"></script><!-- S153: período (noche o rango) común a las tres vistas --> <script src="diurno.js"></script><!-- S193: qué pasada nuestra es diurna (MODIS de día) y su sol; misma línea por G8 --> <script src="etiqueta_sensor.js"></script><!-- S220: nombre del sensor con satélite y resolución (sólo display); misma línea por G8 -->
+<script id="guardia-carga">/* S235: si un .js del tablero no llega, la página se detenía en «Cargando» sin decirlo; al terminar bien, la carga reescribe este texto. Prueba: tests/test_tablero_presentacion_s235.py */ window.addEventListener("error", e => { if (!e.message) return; const t = document.getElementById("status-text") || document.getElementById("updated-label"), g = document.getElementById("grid"), m = "No se pudo cargar el tablero; recarga la página"; if (t && /Cargando/.test(t.textContent)) { t.textContent = m; if (t.previousElementSibling) t.previousElementSibling.className = "status-dot mon-stale"; } else if (!t && g && !g.children.length) g.textContent = m; });</script> <script src="periodo.js"></script><!-- S153: período (noche o rango) común a las tres vistas --> <script src="diurno.js"></script><!-- S193: qué pasada nuestra es diurna (MODIS de día) y su sol; misma línea por G8 --> <script src="etiqueta_sensor.js"></script><!-- S220: nombre del sensor con satélite y resolución (sólo display); misma línea por G8 -->
 <script src="cambio_detector.js"></script><!-- S153: marca de la fecha de adopción del detector K (aviso y línea vertical) --> <script>if (typeof CambioDetector === "undefined") console.error("VRP Chile: no cargó cambio_detector.js; los filtros de cirrus y campo difuso ocultan también los records de la vía «código MIROVA» (regla anterior a S173)");</script><!-- S173 S1 (VPR944-02): la exención de la vía cae a la regla anterior si el módulo no carga; esto lo dice en consola. Misma línea por el guard G8 --> <script src="cese_plataformas.js"></script><!-- S159: aviso del cese de Suomi NPP (NASA, 2026-11-02 13:00 UTC) y línea vertical; en la misma línea para no correr las citas archivo:línea del CLAUDE.md (guard G8) --> <script src="agua.js"></script><!-- S193: marca «píxel más caliente sobre agua» (sólo display); misma línea por G8 --> <script src="cumbre.js"></script><!-- S194: marca «también hay calor en la cumbre» (sólo display); misma línea por G8 --> <script src="crater_no_medido.js"></script><!-- S194: marca «cráter no medido» (MIR perdida o saturada sobre el cráter; sólo display); misma línea por G8 --> <script src="provisorio_nrt.js"></script><!-- S219: conteo «provisorias (NRT)» del período (sólo display); misma línea por G8 --> <script>if (typeof ProvisorioNrt === "undefined") console.warn("VRP Chile: no cargó provisorio_nrt.js; las pasadas NRT se ven sin el rótulo «provisorio (NRT)»");</script> <script src="cobertura.js"></script><!-- S199 (F6-112): pasadas no medidas (data/cobertura/; sólo display); misma línea por G8 --> <script src="leyenda_comun.js"></script><!-- S205: una sola leyenda para los 11 gráficos (sólo display); misma línea por G8 --> <script src="azufral.js"></script><!-- S220: aviso «la potencia puede incluir el campo geotermal El Azufral» en Cordón Caulle (sólo display); misma línea por G8 --> <script>if (typeof AzufralTablero === "undefined") console.warn("VRP Chile: no cargó azufral.js; las pasadas de Cordón Caulle se ven sin el aviso del campo geotermal El Azufral");</script>
 <style>
 :root {
@@ -161,7 +161,7 @@ footer a:hover { text-decoration: underline; }
 // S193: lat y lon de volcanoes.yaml, sólo para saber qué pasada es diurna (frontend/diurno.js, la regla de store.py).
 const TIER_A = [
   { name: "Isluga",              region: "Tarapacá",     csv: "Isluga", lat: -19.15, lon: -68.83 },
-  { name: "Lascar",              region: "Antofagasta",  csv: "Lascar", lat: -23.369, lon: -67.732 },
+  { name: "Lascar",              region: "Antofagasta",  csv: "Lascar", display: "Láscar", lat: -23.369, lon: -67.732 },
   { name: "Lastarria",           region: "Antofagasta",  csv: "Lastarria", lat: -25.168, lon: -68.507 },
   { name: "Tupungatito",         region: "Metropolitana",csv: "Tupungatito", lat: -33.4, lon: -69.8 },
   { name: "PlanchonPeteroa",     region: "Maule",        csv: "PlanchonPeteroa", display: "Planchón-Peteroa", lat: -35.24, lon: -70.568 },
@@ -796,7 +796,7 @@ function chartConfig(datasets, marcasCnm, conLeyenda) {
       scales: {
         x: { type: "time", time: { unit: "day", tooltipFormat: "yyyy-MM-dd" },
              grid: { color: "rgba(26,58,92,0.4)" },
-             ticks: { color: "#93a6ba", font: { size: 9 }, maxRotation: 45 } },
+             ticks: { color: "#93a6ba", font: { size: 9 }, maxRotation: 45, callback(ms) { return Periodo.marcaFecha.call(this, ms); } } },
         y: { type: currentScale === "log" ? "logarithmic" : "linear",
              min: currentScale === "log" ? undefined : 0,
              grid: { color: "rgba(26,58,92,0.4)" },
