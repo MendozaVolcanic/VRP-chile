@@ -105,7 +105,7 @@ def test_un_401_del_catalogo_queda_como_busqueda_fallida(nasa, tmp_path, monkeyp
     monkeypatch.setattr(fetch, "search_granules", rechazo)
     with pytest.raises(fetch.EarthdataCredentialError):
         fetch.fetch_for_volcano(VOLCAN, DIA, tmp_path, nighttime_only=False)
-    assert _fallas() == [("MODIS_TERRA", None, "busqueda", VOLCAN["name"])]
+    assert _fallas() == [("MODIS_AQUA", None, "busqueda", VOLCAN["name"]), ("MODIS_TERRA", None, "busqueda", VOLCAN["name"])]
     assert [b["ok"] for b in fetch.busquedas_de_cobertura()] == [False]
 
 
@@ -126,9 +126,11 @@ def test_run_pipeline_escribe_la_cobertura_y_sigue_en_rojo(nasa, tmp_path, monke
 
     cob = _correr_pipeline(monkeypatch, tmp_path, process_date, "2026-12-11", "2026-12-12")
     assert cob is not None, "el corte tiene que dejar su cobertura.json"
-    assert {(f["fecha"], f["plataforma"]) for f in cob["fallas"]} == {("2026-12-11", "MODIS_AQUA"), ("2026-12-11", "MODIS_TERRA")}
+    assert {(f["fecha"], f["plataforma"]) for f in cob["fallas"] if f["etapa"] == "descarga"} == \
+        {("2026-12-11", "MODIS_AQUA"), ("2026-12-11", "MODIS_TERRA")}
+    assert {f["fecha"] for f in cob["fallas"]} == {"2026-12-11"}, "el 12 se midió entero"
     e = cp.actualizar(None, cob, "Lascar", datetime.fromisoformat("2026-12-24T00:00:00+00:00"), records=[])
-    assert [(x["fecha"], x["plataforma"], [p["minuto"][-5:] for p in x["pasadas"]]) for x in e["no_medidas"]] == \
+    assert [(x["fecha"], x["plataforma"], [p["minuto"][-5:] for p in x["pasadas"]]) for x in e["no_medidas"] if "MODIS" in x["plataforma"]] == \
         [("2026-12-11", "MODIS_TERRA", ["05:00"]), ("2026-12-11", "MODIS_AQUA", ["06:00", "07:35"])]
     assert "2026-12-11" not in e["dias_cerrados"] and "MODIS_TERRA" in e["dias_cerrados"]["2026-12-12"]
 
@@ -177,3 +179,60 @@ def test_la_sombra_publica_las_deudas_de_un_volcan_caido_sin_cerrar_dias(tmp_pat
     assert e["no_medidas"][0]["desde_utc"] == "2026-12-11T09:00:00Z" and e["dias_cerrados"] == {}, \
         "sus records no llegaron a main: nada se da por medido"
     assert lista.read_text(encoding="utf-8").split() == ["Fui"]
+
+
+def test_un_corte_no_borra_una_pasada_pendiente_que_nadie_proceso(nasa, tmp_path, monkeypatch):
+    """Verificador limpio del PR: con otro error (no un 401) después de una descarga fallida, la plataforma tiene fallas y
+    su búsqueda ofrecía también la pasada pendiente. Ofrecerla no es haberla medido."""
+    nasa["rechaza"] = False
+
+    def process_date(volcano, date, **k):
+        fetch.fetch_for_volcano(volcano, date, tmp_path / "x", nighttime_only=False)
+        fetch._registrar_falla("MODIS_AQUA_L1B", "2026-12-11", "corte de red", etapa="descarga", plataforma="MODIS_AQUA",
+                               pasada="2026-12-11 07:35")
+        fetch._FALLAS[-1]["volcan"] = volcano["name"]
+        raise MemoryError("corte sintético")
+
+    cob = _correr_pipeline(monkeypatch, tmp_path, process_date, "2026-12-11", "2026-12-11")
+    pend = {"no_medidas": [{"fecha": "2026-12-11", "plataforma": "MODIS_AQUA", "motivo": "pasadas_no_medidas",
+                            "pasadas": [{"minuto": "2026-12-11 06:00", "etapa": "descarga"}], "desde_utc": "2026-12-11T09:00:00Z"}]}
+    e = cp.actualizar(pend, cob, "Lascar", datetime.fromisoformat("2026-12-24T00:00:00+00:00"), records=[])
+    assert [p["minuto"][-5:] for p in e["no_medidas"][0]["pasadas"]] == ["06:00", "07:35"], e["no_medidas"]
+
+
+def test_las_plataformas_que_no_se_alcanzaron_a_buscar_quedan_dichas(nasa, tmp_path, monkeypatch):
+    """Un 401 en Terra corta antes de buscar Aqua: Aqua queda como búsqueda no hecha. Una plataforma retirada, no."""
+    original = fetch.download_granules
+
+    def bajar(granulos, local_path):
+        if "MOD021KM" in granulos[0].data_links()[0]:
+            e = fetch.EarthdataCredentialError("EARTHDATA_CREDENTIAL_INVALID [download]: HTTP 401")
+            e.codigo, e.donde = 401, "download"
+            raise e
+        return original(granulos, local_path)
+
+    monkeypatch.setattr(fetch, "download_granules", bajar)
+    volcan = {**VOLCAN, "sensors": ["MODIS", "VIIRS"]}
+    monkeypatch.setattr(fetch, "cese_cumplido", lambda p, d: datetime(2026, 11, 2) if "SNPP" in p else None)
+    with pytest.raises(fetch.EarthdataCredentialError):
+        fetch.fetch_for_volcano(volcan, DIA, tmp_path, nighttime_only=False)
+    por = {f["plataforma"]: (f["etapa"], f["volcan"]) for f in fetch.fallas_de_cobertura()}
+    assert por.pop("MODIS_TERRA") == ("descarga", "Lascar")
+    assert por == {p: ("busqueda", "Lascar") for p in ("MODIS_AQUA", "VIIRS_NOAA20", "VIIRS_NOAA21", "VIIRS_NOAA20_750", "VIIRS_NOAA21_750")}
+    assert [(b["plataforma"], b["ok"]) for b in fetch.busquedas_de_cobertura()] == [("MODIS_TERRA", True)], \
+        "la búsqueda de Terra sí respondió: las que no se hicieron no la ensucian"
+
+
+def test_una_pasada_que_ya_habia_fallado_no_se_anota_dos_veces(nasa, tmp_path, monkeypatch):
+    original = fetch.download_granules
+
+    def bajar(granulos, local_path):
+        if "0600" in granulos[0].data_links()[0]:
+            raise RuntimeError("corte de red")            # falla propia; la de las 07:35 es la que corta con 401
+        return original(granulos, local_path)
+
+    monkeypatch.setattr(fetch, "download_granules", bajar)
+    with pytest.raises(fetch.EarthdataCredentialError):
+        fetch.fetch_for_volcano(VOLCAN, DIA, tmp_path, nighttime_only=False)
+    aqua = [(f["pasada"][-5:], f["motivo"][:12]) for f in fetch.fallas_de_cobertura() if f["plataforma"] == "MODIS_AQUA"]
+    assert aqua == [("06:00", "RuntimeError"), ("07:35", "corrida cort")]

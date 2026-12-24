@@ -1088,14 +1088,16 @@ def _registrar_falla(producto, fecha, motivo, etapa="busqueda", plataforma=None,
     _FALLAS.append(f)
 
 
-def _anotar_corte(producto, fecha: str, etapa: str, plataforma: str, pares: list, bajados: dict) -> None:
+def _anotar_corte(producto, fecha: str, etapa: str, plataforma: str, pares: list, bajados: dict,
+                  sin_buscar: list) -> None:
     """S235 (auditoría de Codex, ronda 18, A-05 y A-06; V18-A1-703 del verificador limpio). La credencial rechazada corta
     la corrida; registra como fallas las pasadas de ese día que por eso quedan sin medir.
 
     POR QUÉ: el procesamiento empieza cuando el día entero está bajado. Con el corte se pierden la pasada rechazada, las
     que venían después en su plataforma y las ya bajadas de las anteriores, y ninguna quedaba escrita: el tablero
     mostraba ese día sin anomalía cuando nadie lo había mirado. `pares` son los (L1B, geolocalización) de la plataforma
-    que se cortaba; `bajados`, lo entregado por las anteriores. Prueba: tests/test_corte_deja_cobertura_r18_s235.py."""
+    que se cortaba; `bajados`, lo entregado por las anteriores; `sin_buscar`, las plataformas vigentes que venían después
+    (quedan como búsqueda no hecha). Prueba: tests/test_corte_deja_cobertura_r18_s235.py."""
     if etapa != "descarga":
         _registrar_falla(producto, fecha, "corrida cortada: credencial rechazada en la búsqueda", etapa=etapa)
     ya = {(f["plataforma"] or plataforma, f.get("pasada")) for f in _FALLAS if f["fecha"] == fecha}
@@ -1106,6 +1108,9 @@ def _anotar_corte(producto, fecha: str, etapa: str, plataforma: str, pares: list
         if minuto and (plat, minuto) not in ya:
             _registrar_falla(producto if plat == plataforma else None, fecha, "corrida cortada por credencial rechazada "
                              "antes de procesar esta pasada", etapa="descarga", plataforma=plat, pasada=minuto)
+    for plat in sin_buscar:
+        _registrar_falla(None, fecha, "corrida cortada por credencial rechazada antes de buscar esta plataforma",
+                         etapa="busqueda", plataforma=plat)
 
 
 def fallas_de_cobertura() -> list[dict]:
@@ -1127,7 +1132,9 @@ def _registrar_busqueda(volcan, fecha, plataforma, n_fallas_antes: int, ofrecida
     S212 (auditoría de Codex, ronda 11, R11FY-103 y R11FY-V201) POR QUÉ `ofrecidas`: los minutos de las pasadas que el
     catálogo devolvió. scripts/cobertura_publicada.py sólo da por medida una pasada pendiente si la búsqueda la ofreció;
     una corrida que no la vio (CMR con huecos) no la midió. None si la búsqueda no respondió."""
-    ok = not any(f.get("etapa") == "busqueda" for f in _FALLAS[n_fallas_antes:])
+    # S235: sólo las de ESTA plataforma; un corte anota además las que no se alcanzaron a buscar (_anotar_corte).
+    ok = not any(f.get("etapa") == "busqueda" and f.get("plataforma") in (None, plataforma)
+                 for f in _FALLAS[n_fallas_antes:])
     _BUSQUEDAS.append({"volcan": volcan, "fecha": fecha, "plataforma": plataforma, "ok": ok,
                        "utc": datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
                        "ofrecidas": sorted(set(ofrecidas)) if ok and ofrecidas is not None else None})
@@ -2150,7 +2157,9 @@ def fetch_for_volcano(volcano: dict, date: datetime,
             # está muerta, todas las plataformas van a fallar igual: que el run
             # muera ruidoso y con la causa en el mensaje.
             # S235 (auditoría de Codex, ronda 18): antes de morir deja escrito qué no se midió.
-            _anotar_corte(producto, fecha_str, etapa, platform, matched if etapa == "descarga" else [], results)
+            despues = [p for p, _, _ in all_platforms][[p for p, _, _ in all_platforms].index(platform) + 1:]
+            _anotar_corte(producto, fecha_str, etapa, platform, matched if etapa == "descarga" else [], results,
+                          [p for p in despues if cese_cumplido(p, date) is None])
             raise
         except Exception as e:
             if etapa == "descarga" and _is_credential_dead(e)[1] == 403:

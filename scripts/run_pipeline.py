@@ -687,7 +687,9 @@ def _cobertura_de_un_corte(volcan: str, fecha: str, args) -> None:
     try:
         fallas = fetch.fallas_de_cobertura()
         con_falla = {f["plataforma"] for f in fallas if f["volcan"] == volcan and f["fecha"] == fecha}
-        busquedas = [b for b in fetch.busquedas_de_cobertura()
+        # `ofrecidas` vacía en el día cortado: que el catálogo ofreciera una pasada pendiente no es haberla medido.
+        busquedas = [b if (b["volcan"], b["fecha"]) != (volcan, fecha) else {**b, "ofrecidas": []}
+                     for b in fetch.busquedas_de_cobertura()
                      if (b["volcan"], b["fecha"]) != (volcan, fecha) or b["plataforma"] in con_falla]
         print(f"Corrida cortada en {volcan} {fecha}: se escribe la cobertura de lo que alcanzó a hacer.")
         informar_cobertura(fallas, ruta_json=args.cobertura_json, plataformas=fetch.cobertura_por_plataforma(),
