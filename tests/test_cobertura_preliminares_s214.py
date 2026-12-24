@@ -147,7 +147,11 @@ def test_script_publica_solo_los_volcanes_que_commitearon(escenario):
     raiz, art, jobs = escenario
     assert _correr_script(raiz, art, jobs) == 0
     escritos = sorted(p.name for p in (raiz / "data" / "cobertura").glob("*.json"))
-    assert escritos == ["Antuco.json", "Osorno.json"], escritos
+    # S235: Fui no commiteó sus datos (su job falló), pero sí se publica lo que dijo que no midió; ningún día se cierra.
+    # Hudson fue una corrida `medir` (commit saltado sin falla): sigue sin publicarse.
+    assert escritos == ["Antuco.json", "Fui.json", "Osorno.json"], escritos
+    fui = json.loads((raiz / "data" / "cobertura" / "Fui.json").read_text(encoding="utf-8"))
+    assert fui["dias_cerrados"] == {} and len(fui["no_medidas"]) == 1, fui
     a = json.loads((raiz / "data" / "cobertura" / "Antuco.json").read_text(encoding="utf-8"))
     assert a["volcan"] == "Antuco"
     assert [(x["fecha"], x["plataforma"], x["motivo"]) for x in a["no_medidas"]] == \
@@ -166,7 +170,7 @@ def test_script_anota_la_lista_que_lee_el_commit(escenario, tmp_path):
     lista = tmp_path / "publicados.txt"
     mod.main(["--jobs", str(jobs), "--artefactos", str(art), "--raiz", str(raiz), "--lista", str(lista),
               "--ahora", "2026-12-06T22:00:00Z"])
-    assert lista.read_bytes() == b"Antuco\nOsorno\n", lista.read_bytes()
+    assert lista.read_bytes() == b"Antuco\nFui\nOsorno\n", lista.read_bytes()
 
 
 def test_script_toma_el_ultimo_intento(escenario):

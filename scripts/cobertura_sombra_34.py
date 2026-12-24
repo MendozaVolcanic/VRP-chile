@@ -29,7 +29,8 @@ sombra, en un solo commit para los 42. sombra-34.yml se prueba paso a paso contr
 
 QUÉ PUBLICA. Sólo los volcanes cuyo paso «Commit sombra data» terminó en `success`: en esos los records ya están en main
 y lo que la corrida midió se puede cruzar con ellos. Una corrida `medir` salta ese paso (no escribe records) y no
-publica. De cada volcán se toma el artefacto del último intento. Los nombres se aceptan sólo si son un volcán con su
+publica. S235: de un volcán cuyo pipeline cayó se publica sólo lo que dejó escrito como no medido (solo_deudas), sin
+cerrar ningún día. De cada volcán se toma el artefacto del último intento. Los nombres se aceptan sólo si son un volcán con su
 archivo en data/sombra_34/ (nada de rutas raras desde un nombre de artefacto).
 
 Uso (cobertura-sombra-34.yml):
@@ -94,6 +95,20 @@ def legible(ruta: Path) -> bool:
     return isinstance(d, dict) and isinstance(d.get("busquedas"), list)
 
 
+def solo_deudas(cobertura: dict) -> dict:
+    """La cobertura de un volcán cuyo pipeline cayó, reducida a lo que NO midió.
+
+    POR QUÉ: sus records no llegaron a main, así que nada de esa corrida puede cerrar un día ni borrar una pasada
+    pendiente. Quedan las fallas, las incidencias y las búsquedas de esos mismos día y plataforma, sin `ofrecidas`
+    (una pasada que no se ofreció no se da por medida)."""
+    fallas, incid = cobertura.get("fallas") or [], cobertura.get("incidencias") or []
+    con_deuda = {(x.get("volcan"), x.get("fecha"), x.get("plataforma")) for x in fallas + [
+        i for i in incid if i.get("tipo") in cobertura_publicada.ETAPA_DE_INCIDENCIA] + [
+        b for b in cobertura["busquedas"] if not b.get("ok")]}
+    return {**cobertura, "busquedas": [{**b, "ofrecidas": []} for b in cobertura["busquedas"]
+                                       if (b.get("volcan"), b.get("fecha"), b.get("plataforma")) in con_deuda]}
+
+
 def coberturas(artefactos: Path) -> dict:
     """{volcán: ruta del cobertura.json del último intento}."""
     mejor: dict = {}
@@ -121,12 +136,17 @@ def main(argv=None) -> int:
     lineas = Path(a.jobs).read_text(encoding="utf-8").splitlines()
     commiteados, caidos = volcanes_commiteados(lineas), pipelines_caidos(lineas)
     if caidos:   # su corrida ya quedó roja en la sombra; aquí sólo se nombra a quién no se le actualizó la cobertura
-        print(f"::warning title=Cobertura sin actualizar::{len(caidos)} volcanes cuyo pipeline cayó conservan la "
-              f"cobertura de su corrida anterior: {', '.join(sorted(caidos))}")
+        print(f"::warning title=Cobertura sin actualizar::cayó el pipeline de {len(caidos)} volcanes: "
+              f"{', '.join(sorted(caidos))}. De ellos se publica sólo lo que dejaron escrito como no medido.")
     cobs = coberturas(Path(a.artefactos))
     publicados, errores = [], []
     for v in sorted(set(cobs) | commiteados):
-        if v not in commiteados:
+        if v in caidos and v in cobs and legible(cobs[v]):
+            # S235 (V18-A1-703): el pipeline cayó, pero alcanzó a decir qué no midió. Eso se publica; nada se cierra.
+            ruta = cobs[v].with_name("deudas.json")
+            ruta.write_text(json.dumps(solo_deudas(json.loads(cobs[v].read_text(encoding="utf-8")))), encoding="utf-8")
+            cobs[v] = ruta
+        elif v not in commiteados:
             print(f"{v}: su commit no terminó bien (o fue una corrida de medición); no se publica su cobertura.")
             continue
         # S235 (auditoría de Codex, ronda 18, A-02) POR QUÉ es un error y no un aviso: los datos del volcán ya se

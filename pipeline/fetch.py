@@ -1088,6 +1088,26 @@ def _registrar_falla(producto, fecha, motivo, etapa="busqueda", plataforma=None,
     _FALLAS.append(f)
 
 
+def _anotar_corte(producto, fecha: str, etapa: str, plataforma: str, pares: list, bajados: dict) -> None:
+    """S235 (auditoría de Codex, ronda 18, A-05 y A-06; V18-A1-703 del verificador limpio). La credencial rechazada corta
+    la corrida; registra como fallas las pasadas de ese día que por eso quedan sin medir.
+
+    POR QUÉ: el procesamiento empieza cuando el día entero está bajado. Con el corte se pierden la pasada rechazada, las
+    que venían después en su plataforma y las ya bajadas de las anteriores, y ninguna quedaba escrita: el tablero
+    mostraba ese día sin anomalía cuando nadie lo había mirado. `pares` son los (L1B, geolocalización) de la plataforma
+    que se cortaba; `bajados`, lo entregado por las anteriores. Prueba: tests/test_corte_deja_cobertura_r18_s235.py."""
+    if etapa != "descarga":
+        _registrar_falla(producto, fecha, "corrida cortada: credencial rechazada en la búsqueda", etapa=etapa)
+    ya = {(f["plataforma"] or plataforma, f.get("pasada")) for f in _FALLAS if f["fecha"] == fecha}
+    pendientes = [(plataforma, _minuto_granulo(l1b)) for l1b, _ in pares]
+    for otra, rutas in bajados.items():
+        pendientes += [(otra, _minuto_granulo({"umm": {"GranuleUR": Path(r).name}})) for r in rutas]
+    for plat, minuto in dict.fromkeys(pendientes):
+        if minuto and (plat, minuto) not in ya:
+            _registrar_falla(producto if plat == plataforma else None, fecha, "corrida cortada por credencial rechazada "
+                             "antes de procesar esta pasada", etapa="descarga", plataforma=plat, pasada=minuto)
+
+
 def fallas_de_cobertura() -> list[dict]:
     """Búsquedas y descargas que no se pudieron hacer desde el último limpiar_fallas()."""
     return [dict(f) for f in _FALLAS]
@@ -2129,6 +2149,8 @@ def fetch_for_volcano(volcano: dict, date: datetime,
             # cero granules — 13 días de cron "verde" sin datos. Si la credencial
             # está muerta, todas las plataformas van a fallar igual: que el run
             # muera ruidoso y con la causa en el mensaje.
+            # S235 (auditoría de Codex, ronda 18): antes de morir deja escrito qué no se midió.
+            _anotar_corte(producto, fecha_str, etapa, platform, matched if etapa == "descarga" else [], results)
             raise
         except Exception as e:
             if etapa == "descarga" and _is_credential_dead(e)[1] == 403:
