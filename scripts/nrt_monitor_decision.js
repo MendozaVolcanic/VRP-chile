@@ -329,6 +329,9 @@ const VIGILADOS_CADENCIA = [
   // Semanales por cron de GitHub: huecos de hasta 184,6 h (OSF) y 169,6 h (auditoria). 216 h y 192 h.
   { wf: 'vigilar-osf-mirova.yml', maxHoras: 216, que: 'la vigilancia semanal del OSF de MIROVA (codigo nuevo publicado)' },
   { wf: 'audit-weekly.yml', maxHoras: 192, que: 'la auditoria semanal de paridad con MIROVA' },
+  // S236: corre al terminar la auditoria semanal y con cron de respaldo; la misma ventana que ella.
+  { wf: 'controles-datos.yml', maxHoras: 192, eventos: ['workflow_run', 'schedule', 'workflow_dispatch'],
+    que: 'los controles semanales de los datos publicados (records imposibles o incoherentes)' },
 ];
 // vigilancia-cadencia.yml no tiene cron: la dispara workflow_run al terminar cada corrida de nrt.yml (unas 24 al dia).
 // Si alguien renombra nrt.yml, el workflow_run deja de llegar sin aviso; por eso la vigila nrt-monitor.yml. 3 h: una

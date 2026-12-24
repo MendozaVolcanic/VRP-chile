@@ -1,0 +1,94 @@
+name: Controles semanales de los datos publicados
+
+# S236 (propuesta de la auditoría de datos S235). Recalcula lo que ya está escrito en data/mirova_equivalent, data/sombra_34
+# y data/historia_34: potencia contra radiancias, ángulos, horas, posiciones, repetidos (scripts/controles_datos_publicados.py).
+# POR QUÉ: los demás vigilantes miran si llegan datos, si calzan con MIROVA o si el sitio sirve lo desplegado; un
+# reproceso a medias o una mezcla de git pueden dejar records imposibles con todo en verde.
+# SÓLO LEE: no commitea nada (contents: read). Si aparece un defecto sin causa conocida, o faltan datos que revisar, abre
+# UN issue y queda rojo; cuando vuelve a dar limpio, lo cierra.
+# DISPARO: al terminar la auditoría semanal, con un cron de respaldo los martes. Correr dos veces no hace daño. Que corra
+# lo vigila vigilancia-cadencia.yml (VIGILADOS_CADENCIA en scripts/nrt_monitor_decision.js, 192 h).
+# A43: "on" entre comillas (Norway Problem de YAML 1.1).
+"on":
+  workflow_run:
+    workflows: ["Auto-audit semanal paridad MIROVA"]
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: "53 16 * * 2"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: controles-datos
+  cancel-in-progress: false
+
+jobs:
+  controles:
+    runs-on: ubuntu-24.04
+    # 10: el control demora segundos; el resto es bajar unos 640 MB de JSON. A15.
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          sparse-checkout: |
+            .github/workflows
+            config
+            pipeline
+            scripts
+            tests
+            data/mirova_equivalent
+            data/sombra_34
+            data/historia_34
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias (versiones fijas)
+        run: pip install pyyaml==6.0.3 pytest==9.0.3
+
+      # Un control que dejó de ver los defectos daría verde para siempre: primero se le siembra cada uno.
+      - name: Pruebas del control (defectos sembrados)
+        run: python -m pytest --noconftest -p no:cacheprovider -q tests/test_controles_datos_publicados_s236.py
+
+      - name: Controles
+        id: ctl
+        run: |
+          set +e
+          python scripts/controles_datos_publicados.py --resumen-out "$RUNNER_TEMP/resumen.txt" --json-out "$RUNNER_TEMP/controles.json"
+          echo "codigo=$?" >> "$GITHUB_OUTPUT"
+          cat "$RUNNER_TEMP/resumen.txt" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Detalle completo
+        if: always() && steps.ctl.outcome == 'success'
+        uses: actions/upload-artifact@v5
+        with:
+          name: controles-datos
+          path: ${{ runner.temp }}/controles.json
+          if-no-files-found: ignore
+          retention-days: 60
+
+      # always(): si fallan el checkout, las pruebas o el guion, el aviso sale igual.
+      - name: Abrir, comentar o cerrar el issue
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          CODIGO: ${{ steps.ctl.outputs.codigo }}
+          TITULO: "Controles semanales de los datos publicados: hay algo que revisar"
+        run: |
+          N=$(gh issue list --state open --limit 200 --json number,title --jq '[.[] | select(.title == env.TITULO)][0].number // empty')
+          CORRIDA="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          if [ "$CODIGO" = "0" ]; then
+            [ -z "$N" ] || gh issue close "$N" --comment "Sin defectos nuevos en la corrida $CORRIDA. Se cierra solo."
+            exit 0
+          fi
+          RES=$(cat "$RUNNER_TEMP/resumen.txt" 2>/dev/null || echo "El control no terminó: ver la corrida.")
+          CUERPO=$(printf 'Corrida %s\n\n%s\n\nCada caso es carpeta, control, volcán, sensor y pasada UTC. Antes de agregarlo a config/controles_datos_conocidos.json hay que encontrar su causa. El detalle completo está en el artefacto controles-datos.' "$CORRIDA" "$RES")
+          if [ -n "$N" ]; then gh issue comment "$N" --body "$CUERPO"; else gh issue create --title "$TITULO" --body "$CUERPO"; fi
+          exit 1
