@@ -675,6 +675,29 @@ def _ventana_del_entorno(dates: list) -> tuple | None:
 _MINIATURAS = miniaturas.Recolector()
 
 
+def _cobertura_de_un_corte(volcan: str, fecha: str, args) -> None:
+    """S235 (auditoría de Codex, ronda 18, A-05): la corrida se corta en `fecha`; escribe igual el JSON de cobertura.
+
+    POR QUÉ: se escribía sólo al terminar bien, así que un rechazo de NASA no dejaba rastro de lo que faltó medir y el
+    tablero lo mostraba como un día sin anomalía. Del día cortado van sólo las búsquedas de las plataformas con fallas
+    anotadas: las demás no alcanzaron a procesarse y una búsqueda sin fallas daría el día por medido (o borraría una
+    pasada pendiente) en scripts/cobertura_publicada.py. Los días que no se intentaron no aparecen: conservan su estado."""
+    if not args.cobertura_json:
+        return
+    try:
+        fallas = fetch.fallas_de_cobertura()
+        con_falla = {f["plataforma"] for f in fallas if f["volcan"] == volcan and f["fecha"] == fecha}
+        # `ofrecidas` vacía en el día cortado: que el catálogo ofreciera una pasada pendiente no es haberla medido.
+        busquedas = [b if (b["volcan"], b["fecha"]) != (volcan, fecha) else {**b, "ofrecidas": []}
+                     for b in fetch.busquedas_de_cobertura()
+                     if (b["volcan"], b["fecha"]) != (volcan, fecha) or b["plataforma"] in con_falla]
+        print(f"Corrida cortada en {volcan} {fecha}: se escribe la cobertura de lo que alcanzó a hacer.")
+        informar_cobertura(fallas, ruta_json=args.cobertura_json, plataformas=fetch.cobertura_por_plataforma(),
+                           incidencias=fetch.incidencias_de_cobertura(), busquedas=busquedas)
+    except Exception as e:   # nunca tapa el error que cortó la corrida
+        print(f"  AVISO: no se pudo escribir la cobertura del corte: {type(e).__name__}")
+
+
 def _escribir_imagenes(volcan: str, args) -> None:
     """Miniaturas (S184) y grillas (S227) de lo que va de la corrida, desde el store ya guardado. Se puede repetir: sólo
     reescribe lo que cambió. POR QUÉ desde la corrida: el NRT procesa 8 días, más que las 10 últimas pasadas (~3,4
@@ -862,8 +885,12 @@ def main():
             # la fecha en que ese sensor empezó a procesar de día (scripts/corte_dia_barrido.py). Fuera del barrido,
             # nada cambia. Prueba: tests/test_corte_dia_barrido_s214.py.
             with (corte_dia_barrido.aplicar(date) if args.solo_sin_record else contextlib.nullcontext()):
-                process_date(volcano, date, nighttime_only=nighttime_only,
-                            skip_noaa20=args.skip_noaa20, overwrite=args.overwrite)
+                try:
+                    process_date(volcano, date, nighttime_only=nighttime_only,
+                                 skip_noaa20=args.skip_noaa20, overwrite=args.overwrite)
+                except BaseException:   # S235: el error sigue su camino; sólo se deja escrito qué no se midió
+                    _cobertura_de_un_corte(volcano["name"], date.strftime("%Y-%m-%d"), args)
+                    raise
             # S234: por día y no sólo al final. Si la corrida falla después, lo ya guardado se publica, y como
             # --omitir-repetidos no vuelve a bajar esas pasadas, ésta es la única ocasión de escribir sus imágenes.
             if _MINIATURAS.cantidad(volcano["name"]) > n_imagenes:
