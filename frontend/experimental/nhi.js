@@ -265,7 +265,6 @@ function filtrar() {
 // decir un volcán y las cifras ser del anterior, si la bajada fallaba o si dos respuestas llegaban en desorden.
 async function cargarArea(id) {
   const mio = ++turnoArea;
-  turnoToma++;                       // un detalle del área anterior que venía en camino ya no se abre
   $("estado").textContent = "cargando…";
   let serie;
   try {
@@ -279,7 +278,7 @@ async function cargarArea(id) {
     return;
   }
   if (mio !== turnoArea) return;
-  turnoToma++; $("modal").style.display = "none";   // ni se queda abierto uno abierto mientras cargaba
+  turnoToma++; $("modal").style.display = "none";   // el detalle del área anterior ni queda abierto ni llega tarde
   estado.area = id; estado.serie = serie;
   estado.todas = (estado.serie.tomas || []).slice().sort((a, b) => a.fecha_utc.localeCompare(b.fecha_utc));
   estado.sel = -1;
