@@ -89,7 +89,7 @@
     .alert-badge {
       font-size: 0.60rem; font-weight: 700; padding: 2px 7px; border-radius: 10px;
       white-space: nowrap; text-transform: uppercase; letter-spacing: 0.5px; max-width: 100%;
-    }
+    } .alert-badge.rotulo-nube { white-space: normal; line-height: 1.3; }   /* S236: rótulo largo, baja de línea */
     .badge-vlow  { background: rgba(0,208,132,0.15); color: var(--green); border: 1px solid var(--green); }
     .badge-low   { background: rgba(255,193,7,0.15);  color: var(--yellow); border: 1px solid var(--yellow); }
     .badge-mod   { background: rgba(255,112,67,0.15); color: var(--orange); border: 1px solid var(--orange); }
@@ -2046,6 +2046,15 @@ function agregarMarcaDiurna(td, r) {
   td.appendChild(s);
 }
 
+// S236: el rótulo del volcán con la nube (nubes.js, rotulo): «Sin anomalía» pasa a «Sin detección, cubierto (nube según
+// modelo)» si el modelo dio 80 % o más en todas las pasadas de 48 h que midieron el cráter. Las mismas que cuenta lastEventTime.
+function pasadasQueMidieron(records) { return (records || []).filter(r => lastEventTime([r], true)).map(r => r.datetime_utc); }
+function rotuloVolcan(level, records, nombre) {
+  const base = rotuloNivel(level, lastEventTime(records), lastEventTime(records, true));
+  return typeof NubesTablero === "undefined" ? base : NubesTablero.rotulo(base, nombre, pasadasQueMidieron(records), Date.now());
+}
+function tituloNube(records, nombre) { return typeof NubesTablero === "undefined" ? "" : NubesTablero.tituloCubierto(nombre, pasadasQueMidieron(records), Date.now()); }
+
 // S193: la última pasada DIURNA medida (MODIS de día), para decirla junto a la frescura sin mezclarla con ella.
 function ultimaPasadaDiurna(records) {
   let latest = null;
@@ -3181,10 +3190,10 @@ function buildCards() {
     const badge = el("span", "alert-badge " + level.cls);
     // S180: «Sin datos» sólo si no hay pasadas; con pasadas y sin anomalía publicada en 48 h, decirlo así (con los 34 ya
     // en la página, casi todos estaban procesados y la tarjeta decía «sin datos»). Mismo nivel y color: sólo cambia el rótulo.
-    badge.textContent = rotuloNivel(level, lastTime, lastEventTime(d.records, true));   // S192: el criterio de S180, compartido con la barra y mosaico
+    badge.textContent = rotuloVolcan(level, d.records, v.name); badge.classList.toggle("rotulo-nube", badge.textContent.includes("cubierto"));   // S236   // S192: el criterio de S180, compartido con la barra y mosaico
     // S131 A2/A3: la tarjeta clasifica la ÚLTIMA pasada; el detalle, el máximo del período.
     badge.title = vrp > 0 ? "Nivel de la ÚLTIMA detección (ventana 48 h). La página del volcán muestra el máximo del período, que puede ser mayor."
-                          : "Sin detección en las últimas 48 h. " + (lastTime ? "La última pasada medida va en el pie." : "Sin pasadas en este tablero.");   // S222: «sin detección en 48 h» salió de la tarjeta; queda aquí
+                          : "Sin detección en las últimas 48 h. " + (lastTime ? "La última pasada medida va en el pie." : "Sin pasadas en este tablero.") + (vrp > 0 ? "" : " " + tituloNube(d.records, v.name));   // S222: «sin detección en 48 h» salió de la tarjeta; queda aquí
     // S222 parte 5 (aprobado por Nicolás el 2026-12-13): en las tarjetas completas el rótulo de nivel va en la línea del
     // número, a la derecha («0.16 MW  MUY BAJO»), y sin detección ocupa esa línea; antes tenía una fila propia bajo el
     // nombre (#1332). POR QUÉ: una fila menos por tarjeta, y número y nivel se leen juntos. En las compactas de los
@@ -3496,8 +3505,8 @@ function renderDetail() {
   // S214 (auditoría S213, A-303 y VA-01): mismo rótulo que la tarjeta (rotuloNivel). POR QUÉ: con el nivel cero el
   // encabezado decía «Sin datos» a un volcán con pasadas medidas, y la tarjeta de al lado «Sin anomalía». La pasada que
   // cuenta es la del sensor y el período que se miran: «Sin anomalía» sólo si ESA vista tiene una pasada de las últimas 48 h.
-  badge.textContent = rotuloNivel(level, lastEventTime(filtered), lastEventTime(filtered, true)) + " · máx " + Periodo.rotuloCorto(currentPeriodo);
-  badge.title = "Nivel del MÁXIMO del período (" + Periodo.rotulo(currentPeriodo) + "). La tarjeta muestra la última detección publicada (48 h), que puede ser de una pasada anterior a la última.";   // S192 (F5-114): antes decía «la última pasada»
+  badge.textContent = rotuloVolcan(level, filtered, v.name) + " · máx " + Periodo.rotuloCorto(currentPeriodo);
+  badge.title = "Nivel del MÁXIMO del período (" + Periodo.rotulo(currentPeriodo) + "). La tarjeta muestra la última detección publicada (48 h), que puede ser de una pasada anterior a la última." + (level.key === "nd" ? " " + tituloNube(filtered, v.name) : "");   // S192 (F5-114): antes decía «la última pasada»
   // S180: región y enlace directo a la página de MIROVA del mismo volcán y sensor (volcano_id = GVP, comprobado).
   const tWrap = el("div");
   const sub = el("div", "detail-sub"); sub.textContent = v.region + (v.hasMirova ? "" : v.fuente === "sombra_34"
@@ -5726,7 +5735,7 @@ function buildOverviewMap() {
     // datos» a 47 de 53 volcanes con una pasada medida en 48 h. Sólo cambia el rótulo; color y tamaño siguen al nivel.
     marker.bindPopup(
       "<b>" + v.display + "</b>" + globoPreliminar(v) + "<br>" +
-      rotuloNivel(lv, lastEventTime(d.records), lastEventTime(d.records, true)) + (vrp > 0 ? ", " + vrp.toFixed(2) + " MW" : "") + "<br>" +
+      rotuloVolcan(lv, d.records, v.name) + (vrp > 0 ? ", " + vrp.toFixed(2) + " MW" : "") + "<br>" +
       "<small>" + v.region + "</small>" + dcLine
     );
 
@@ -6176,6 +6185,12 @@ async function iniciarTablero() {
   buildNRTTable();
   renderDetail(); if (volcanPedidoEnUrl) irAlDetalle();   // S223 (P8): un enlace con ?volcano= (mosaico, chat) lleva al detalle, como el clic en la tarjeta; en el celular quedaba 7 pantallas más abajo. Misma línea por G8
   if (typeof EvaluacionPreliminares !== "undefined") EvaluacionPreliminares.cargarMarcas(BASE_PATH + "data/marcas_preliminares.json").then(J => { if (J) { buildCards(); buildAlertSummary(); buildOverviewMap(); updateHotspotLayer(); if (currentVolcano && esPreliminar(currentVolcano)) renderDetail(); } });   // S230 (fase 2): marcas de los preliminares; si no cargan, nada se marca
+  // S236: al llegar la nubosidad del modelo se repintan los rótulos; el detalle, sólo si el volcán abierto cambia de rótulo.
+  const pedirNubes = () => { if (typeof NubesTablero !== "undefined") NubesTablero.alLlegar(VOLCANOES, () => {
+    buildCards(); buildOverviewMap();
+    if (currentVolcano && tituloNube((allData[currentVolcano.name] || {}).records, currentVolcano.name)) renderDetail();
+  }); };
+  pedirNubes(); setInterval(pedirNubes, 31 * 60 * 1000);   // la respuesta vale media hora (nubes.js)
 
   // F30 Bug 8 fix (S74): auto-refresh cada 15 min (antes 5 min). NRT cron
   // corría cada 2 h (hoy cada hora): polling 5min generaba ~540 fetches/h al CDN GitHub Pages

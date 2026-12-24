@@ -233,12 +233,15 @@ def test_ultima_pasada_con_crater_medido(tmp_path, pagina, extra):
 
 def test_cada_lugar_del_nivel_pasa_la_pasada_con_crater():
     idx = (FRONT / "index.html").read_text(encoding="utf-8")
-    assert "badge.textContent = rotuloNivel(level, lastTime, lastEventTime(d.records, true));" in _fuente(idx, "buildCards")
-    assert "rotuloNivel(level, lastEventTime(filtered), lastEventTime(filtered, true))" in idx       # encabezado del detalle
-    assert "rotuloNivel(lv, lastEventTime(d.records), lastEventTime(d.records, true))" in idx       # popup del mapa
+    # S236: los tres lugares llaman a rotuloVolcan, que es la que pasa la pasada con cráter a rotuloNivel.
+    con_crater = "rotuloNivel(level, lastEventTime(records), lastEventTime(records, true))"
+    assert con_crater in _fuente(idx, "rotuloVolcan")
+    assert "badge.textContent = rotuloVolcan(level, d.records, v.name);" in _fuente(idx, "buildCards")
+    assert "rotuloVolcan(level, filtered, v.name)" in idx       # encabezado del detalle
+    assert "rotuloVolcan(lv, d.records, v.name)" in idx       # popup del mapa
     # S225: nivelEstado y su casilla «Cráter no medido» en la barra se retiraron (la barra resume las detecciones)
     assert "function nivelEstado" not in idx and '"Cráter no medido"' not in _fuente(idx, "buildAlertSummary")
-    assert idx.count("rotuloNivel(") == 4                                        # definición y tres usos, todos arriba
+    assert idx.count("rotuloNivel(") == 2 and idx.count("rotuloVolcan(") == 4   # definición y usos, todos arriba
     mos = (FRONT / "mosaico.html").read_text(encoding="utf-8")
-    assert "rotuloNivel(level, lastEventTime(records), lastEventTime(records, true))" in mos
-    assert mos.count("rotuloNivel(") == 2
+    assert con_crater in _fuente(mos, "rotuloVolcan")
+    assert mos.count("rotuloNivel(") == 2 and mos.count("rotuloVolcan(") == 2
