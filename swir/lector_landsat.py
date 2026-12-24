@@ -176,6 +176,7 @@ class ClienteM2M:
         self._usuario, self._token = credenciales()
         self._s = requests.Session()
         self._clave = None
+        self.abierta_en = 0.0          # hora (epoch) del último ingreso; la usa quien decide si un 403 es vencimiento
 
     def _post(self, endpoint: str, cuerpo: dict):
         h = {"X-Auth-Token": self._clave} if self._clave else {}
@@ -191,6 +192,7 @@ class ClienteM2M:
         self._clave = self._post("login-token", {"username": self._usuario, "token": self._token})
         if not self._clave:
             raise RuntimeError("M2M login-token no devolvió clave de sesión")
+        self.abierta_en = time.time()
 
     def salir(self):
         try:
