@@ -23,7 +23,8 @@ name: Laboratorio, píxeles calientes NHI de Sentinel-2 y Landsat (serie diaria)
 # propio checkout); `indice` reescribe indice.json al final, una sola vez; `aviso` abre o comenta UN issue si algo falla.
 # POR QUE la matriz: con 11 volcanes y Landsat secuencial, un solo job pasaría de 60 minutos.
 # ZOMBIE: cada job de `serie` termina con swir/frescura_nhi.py: si la última toma de un área es más vieja que el máximo
-# de la configuración, el job queda rojo aunque todo lo demás haya andado. A este flujo lo vigila además
+# de la configuración, el job queda rojo aunque todo lo demás haya andado; también si una toma lleva 5 días sin poder
+# leerse (S236: antes se perdía en silencio al salir de la ventana de 15 días). A este flujo lo vigila además
 # vigilancia-cadencia.yml (VIGILADOS_CADENCIA en scripts/nrt_monitor_decision.js, 36 h).
 #
 # PUBLICACION: un push con GITHUB_TOKEN no dispara pages-deploy.yml; el sitio lo recoge el siguiente deploy por
@@ -119,7 +120,7 @@ jobs:
 
       - name: Pruebas del laboratorio NHI (antes de procesar)
         id: pruebas
-        run: python -m pytest --noconftest -p no:cacheprovider -q tests/test_lab_nhi_s230.py tests/test_lab_nhi_tablero_s231.py
+        run: python -m pytest --noconftest -p no:cacheprovider -q tests/test_lab_nhi_s230.py tests/test_lab_nhi_tablero_s231.py tests/test_lab_nhi_tomas_fallidas_s236.py
 
       - name: Serie del volcán (Sentinel-2 L1C sin credencial; Landsat 8/9 por USGS M2M)
         env:
@@ -272,7 +273,7 @@ jobs:
         # comentarios.
         run: |
           abierto=$(gh issue list --state open --search "Laboratorio NHI: la serie diaria falló in:title" --json number --jq '.[0].number')
-          cuerpo="La corrida ${{ github.run_id }} de laboratorio-nhi.yml falló: pruebas, lectura, escritura fuera de su carpeta, la ficha nocturna de Villarrica o un área sin tomas recientes (frescura). Es laboratorio: el tablero operacional no se afecta. Revisar el log."
+          cuerpo="La corrida ${{ github.run_id }} de laboratorio-nhi.yml falló: pruebas, lectura, escritura fuera de su carpeta, la ficha nocturna de Villarrica, un área sin tomas recientes o una toma que lleva días sin poder leerse (frescura). Es laboratorio: el tablero operacional no se afecta. Revisar el log."
           if [ -n "$abierto" ]; then
             gh issue comment "$abierto" --body "$cuerpo" || echo "::error::no se pudo comentar el issue"
           else
