@@ -94,8 +94,9 @@ jobs:
               case "$ACCION" in
                 crear) gh issue create --title "Sombra de los 34: pasadas perdidas: $(date -u +%F)" --body-file "$RUNNER_TEMP/cuerpo.md" ;;
                 refrescar)
-                  gh issue edit "$PERD" --body-file "$RUNNER_TEMP/cuerpo.md"
-                  if [ -f "$RUNNER_TEMP/comentario.md" ]; then gh issue comment "$PERD" --body "$(cat "$RUNNER_TEMP/comentario.md")"; fi ;;
+                  # primero el comentario: si falla, el estado guardado en el cuerpo no avanza y manana se repite
+                  if [ -f "$RUNNER_TEMP/comentario.md" ]; then gh issue comment "$PERD" --body "$(cat "$RUNNER_TEMP/comentario.md")"; fi
+                  gh issue edit "$PERD" --body-file "$RUNNER_TEMP/cuerpo.md" ;;
                 cerrar) gh issue close "$PERD" --comment "$(cat "$RUNNER_TEMP/comentario.md")" ;;
               esac ;;
           esac

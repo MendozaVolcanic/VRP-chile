@@ -27,7 +27,9 @@ corridas siguientes tampoco la bajaron. data/cobertura/<Volcán>.json (scripts/c
 pasada no medida con la hora en que se publicó por primera vez (`desde_utc`) y la borra cuando una corrida posterior la
 mide. Con --cobertura, una entrada que lleva más de 30 h así ya resistió al menos un reintento (la sombra corre una o
 dos veces al día) y el veredicto es PERDIDA, que abre su propio issue. POR QUÉ 30 h: del 6 al 23-dic-2026 ninguna
-entrada de los 42 pasó de 20 h, y en los 11 del NRT, con caídas reales de NASA, dos pasaron de 26 h y ninguna de 30.
+entrada de los 42 pasó de 20 h. En los 11 del NRT, medidos hasta el 24-dic-2026 (S236), 9 pasadas de 336 pasaron de 30 h: ocho duraron 73 a 76 h y la de Tupungatito
+(Aqua, 11-dic 21:15) seguía sin medir a las 144 h. Las 9 aparecieron unos 7 días después de la pasada, en días ya
+cerrados sin fallas.
 Cuenta también MODIS: aquí no es un hueco del catálogo sino una pasada que existía y no se pudo bajar.
 También es PERDIDA un día sin ningún record de VIIRS 375 o de VIIRS 750 (verificador de #1418): un catálogo vacío o un
 gránulo procesado sin record no dejan entrada no medida, y antes sólo los delataba el color de la corrida. POR QUÉ sólo
@@ -292,6 +294,10 @@ def componer_aviso(d, previo, abierto, run):
     pend = {_clave(p): p["pasadas"] for p in d["perdidas"]}
     rec = {_clave(p): p["pasadas"] for p in d["recientes"]}
     mudas = {(v, f) for v, f in d["sin_comprobar"]}
+    # POR QUÉ: sin su cobertura legible, o con la matriz de volcanes ilegible, no se puede decir que una pasada se midió.
+    mudas |= {(p["volcano"], None) for p in d["perdidas"] if p["plataforma"] is None}
+    if not d.get("n_volcanes", 1):
+        mudas |= {(k.split("|")[0], None) for k in antes}
     dudosas, vencidas, medidas = {}, [], []
     for k, minutos in antes.items():
         if k in pend or k in rec:
@@ -387,7 +393,7 @@ def main(argv=None):
         if d[clave]:
             print(f"{rotulo}: {len(d[clave])}")
         for c in d[clave]:
-            print(f"  - {c['volcano']}: {c['plataforma'] or ''} {', '.join(c['pasadas']) or c['fecha'] or ''} {c['motivo']}"
+            print(f"  - {c['volcano']}: {c['plataforma'] or ''} {', '.join(m for m in c['pasadas'] if m) or c['fecha'] or ''} {c['motivo']}"
                   + (f" (desde {c['desde_utc']})" if c["desde_utc"] else ""))
     if d.get("avisos"):
         print(f"AVISO {FAMILIA_AVISO}: {len(d['avisos'])} de {len(volcanes)} volcanes sin pasada {FAMILIA_AVISO} en "

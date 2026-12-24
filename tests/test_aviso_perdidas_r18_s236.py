@@ -243,3 +243,66 @@ def test_paso_real_la_vigilancia_ciega_recorta_su_cuerpo(tmp_path):
     v["veredicto"] = "CIEGA"
     log, _, texto = _paso_real(tmp_path, v)
     assert log == ["issue create --title"] and len(texto) <= 60000 and "actions/runs/1" in texto
+
+
+# ------------------------------------------------------------------------------------------ propuestas del verificador
+@pytest.mark.parametrize("muda,otra", [("VIIRS_NOAA20", "VIIRS750"), ("VIIRS_NOAA20_750", "VIIRS375")])
+def test_los_dias_de_una_familia_muda_los_dice_la_vigilancia_ciega_y_no_este_aviso(tmp_path, muda, otra):
+    """Una familia callada hace 5 días ya abre el issue de vigilancia ciega; aquí sólo cuenta el día de la otra familia."""
+    datos, cob = _armar(tmp_path)
+    p = datos / "Hudson.json"
+    regs = [r for r in json.loads(p.read_text(encoding="utf-8"))["records"]
+            if not (r["sensor"] == muda and r["datetime_utc"] >= "2026-12-19")
+            and not (r["sensor"] != muda and r["datetime_utc"].startswith("2026-12-10"))]
+    p.write_text(json.dumps({"records": regs}), encoding="utf-8")
+    d = VG.vigilar(datos, list(VOLC), AHORA, dir_cobertura=cob)
+    assert d["veredicto"] == "CIEGA"
+    assert [(x["plataforma"], x["fecha"]) for x in d["perdidas"]] == [(otra, "2026-12-10")]
+    assert d["sin_comprobar"] == [["Hudson", VG.familia(muda)]]
+
+
+def test_una_cobertura_ilegible_no_cuenta_como_medida(tmp_path):
+    previo = _aviso(tmp_path, entradas=E1)["cuerpo"]
+    datos, cob = _armar(tmp_path, entradas=E1)
+    (cob / "Hudson.json").write_text("{", encoding="utf-8")
+    a = VG.componer_aviso(VG.vigilar(datos, list(VOLC), AHORA, dir_cobertura=cob), previo, True, RUN)
+    assert a["accion"] == "refrescar" and "Hudson VIIRS_NOAA20 2026-12-20" in a["cuerpo"]
+    assert _aviso(tmp_path, a["cuerpo"], entradas=E1)["comentario"] is None      # al volver a leerse no es «nueva»
+
+
+def test_una_matriz_ilegible_no_cierra_el_aviso(tmp_path):
+    previo = _aviso(tmp_path, entradas=E1)["cuerpo"]
+    datos, cob = _armar(tmp_path, entradas=E1)
+    a = VG.componer_aviso(VG.vigilar(datos, [], AHORA, dir_cobertura=cob), previo, True, RUN)
+    assert a["accion"] == "refrescar" and "2026-12-20" in a["cuerpo"]
+
+
+def test_una_pasada_sin_minuto_no_tumba_la_vigilancia(tmp_path, capsys):
+    """cobertura_publicada publica `minuto: null` cuando la falla es agregada (sin_geolocalizacion, «N de M L1B»)."""
+    datos, cob = _armar(tmp_path, entradas=E1)
+    e = E1["Hudson"][0]
+    (cob / "Hudson.json").write_text(json.dumps({"no_medidas": [{**e, "pasadas": [{"minuto": None, "etapa": "x"}]}]}),
+                                     encoding="utf-8")
+    wf = tmp_path / "m.yml"
+    wf.write_text(json.dumps({"jobs": {"process": {"strategy": {"matrix": {"volcano": list(VOLC)}}}}}), encoding="utf-8")
+    sal = tmp_path / "v.json"
+    assert VG.main(["--dir", str(datos), "--cobertura", str(cob), "--workflow", str(wf), "--ahora", AHORA.strftime(FMT),
+                    "--salida", str(sal)]) == 1
+    assert json.loads(sal.read_text(encoding="utf-8"))["veredicto"] == "PERDIDA"
+
+
+def test_dos_dias_ciegos_seguidos_no_cierran_ni_olvidan(tmp_path):
+    falta = {("Hudson", "2026-12-15")}
+    cuerpo = _aviso(tmp_path, dias=falta)["cuerpo"]
+    datos, cob = _armar(tmp_path, dias=falta)
+    (datos / "Hudson.json").write_text("{", encoding="utf-8")
+    for _ in range(3):
+        a = VG.componer_aviso(VG.vigilar(datos, list(VOLC), AHORA, dir_cobertura=cob), cuerpo, True, RUN)
+        assert a["accion"] == "refrescar" and "2026-12-15" in a["cuerpo"]
+        cuerpo = a["cuerpo"]
+
+
+def test_medida_en_su_dia_30_se_dice_medida(tmp_path):
+    previo = _aviso(tmp_path, entradas={"Hudson": [_entrada("2026-11-23", 500)]})["cuerpo"]
+    a = _aviso(tmp_path, previo)
+    assert a["accion"] == "cerrar" and "Medidas desde el aviso anterior: 1" in a["comentario"]
