@@ -237,7 +237,7 @@ def test_cada_lugar_del_nivel_pasa_la_pasada_con_crater():
     con_crater = "rotuloNivel(level, lastEventTime(records), lastEventTime(records, true))"
     assert con_crater in _fuente(idx, "rotuloVolcan")
     assert "badge.textContent = rotuloVolcan(level, d.records, v.name);" in _fuente(idx, "buildCards")
-    assert "rotuloVolcan(level, filtered, v.name)" in idx       # encabezado del detalle
+    assert "rotuloVolcan(level, filtered, v.name, d.records)" in idx       # encabezado del detalle
     assert "rotuloVolcan(lv, d.records, v.name)" in idx       # popup del mapa
     # S225: nivelEstado y su casilla «Cráter no medido» en la barra se retiraron (la barra resume las detecciones)
     assert "function nivelEstado" not in idx and '"Cráter no medido"' not in _fuente(idx, "buildAlertSummary")

@@ -2049,10 +2049,12 @@ function agregarMarcaDiurna(td, r) {
 // S236: el rótulo del volcán con la nube (nubes.js, rotulo): «Sin anomalía» pasa a «Sin detección, cubierto (nube según
 // modelo)» si el modelo dio 80 % o más en todas las pasadas de 48 h que midieron el cráter. Las mismas que cuenta lastEventTime.
 function pasadasQueMidieron(records) { return (records || []).filter(r => lastEventTime([r], true)).map(r => r.datetime_utc); }
-function rotuloVolcan(level, records, nombre) {
+// `todas`: en el detalle, las pasadas del volcán y no sólo las de la vista (sensor, período): si una pudo ver el cráter, no estaba cubierto.
+function rotuloVolcan(level, records, nombre, todas) {
   const base = rotuloNivel(level, lastEventTime(records), lastEventTime(records, true));
-  return typeof NubesTablero === "undefined" ? base : NubesTablero.rotulo(base, nombre, pasadasQueMidieron(records), Date.now());
+  return typeof NubesTablero === "undefined" ? base : NubesTablero.rotulo(base, nombre, pasadasQueMidieron(todas || records), Date.now());
 }
+let _pintarRotuloDetalle = null;   // el rótulo del detalle abierto
 function tituloNube(records, nombre) { return typeof NubesTablero === "undefined" ? "" : NubesTablero.tituloCubierto(nombre, pasadasQueMidieron(records), Date.now()); }
 
 // S193: la última pasada DIURNA medida (MODIS de día), para decirla junto a la frescura sin mezclarla con ella.
@@ -3505,8 +3507,11 @@ function renderDetail() {
   // S214 (auditoría S213, A-303 y VA-01): mismo rótulo que la tarjeta (rotuloNivel). POR QUÉ: con el nivel cero el
   // encabezado decía «Sin datos» a un volcán con pasadas medidas, y la tarjeta de al lado «Sin anomalía». La pasada que
   // cuenta es la del sensor y el período que se miran: «Sin anomalía» sólo si ESA vista tiene una pasada de las últimas 48 h.
-  badge.textContent = rotuloVolcan(level, filtered, v.name) + " · máx " + Periodo.rotuloCorto(currentPeriodo);
-  badge.title = "Nivel del MÁXIMO del período (" + Periodo.rotulo(currentPeriodo) + "). La tarjeta muestra la última detección publicada (48 h), que puede ser de una pasada anterior a la última." + (level.key === "nd" ? " " + tituloNube(filtered, v.name) : "");   // S192 (F5-114): antes decía «la última pasada»
+  _pintarRotuloDetalle = () => {   // S236: también al llegar la nube, sin redibujar el detalle (el mapa que la persona movió se queda)
+    badge.textContent = rotuloVolcan(level, filtered, v.name, d.records) + " · máx " + Periodo.rotuloCorto(currentPeriodo); badge.classList.toggle("rotulo-nube", badge.textContent.includes("cubierto"));
+    badge.title = "Nivel del MÁXIMO del período (" + Periodo.rotulo(currentPeriodo) + "). La tarjeta muestra la última detección publicada (48 h), que puede ser de una pasada anterior a la última." + (level.key === "nd" ? " " + tituloNube(d.records, v.name) : "");   // S192 (F5-114): antes decía «la última pasada»
+  };
+  _pintarRotuloDetalle();
   // S180: región y enlace directo a la página de MIROVA del mismo volcán y sensor (volcano_id = GVP, comprobado).
   const tWrap = el("div");
   const sub = el("div", "detail-sub"); sub.textContent = v.region + (v.hasMirova ? "" : v.fuente === "sombra_34"
@@ -6185,10 +6190,14 @@ async function iniciarTablero() {
   buildNRTTable();
   renderDetail(); if (volcanPedidoEnUrl) irAlDetalle();   // S223 (P8): un enlace con ?volcano= (mosaico, chat) lleva al detalle, como el clic en la tarjeta; en el celular quedaba 7 pantallas más abajo. Misma línea por G8
   if (typeof EvaluacionPreliminares !== "undefined") EvaluacionPreliminares.cargarMarcas(BASE_PATH + "data/marcas_preliminares.json").then(J => { if (J) { buildCards(); buildAlertSummary(); buildOverviewMap(); updateHotspotLayer(); if (currentVolcano && esPreliminar(currentVolcano)) renderDetail(); } });   // S230 (fase 2): marcas de los preliminares; si no cargan, nada se marca
-  // S236: al llegar la nubosidad del modelo se repintan los rótulos; el detalle, sólo si el volcán abierto cambia de rótulo.
+  // S236: al llegar la nubosidad del modelo se repintan los rótulos, sólo si algún volcán entró o salió de «cubierto» (el
+  // mapa general cierra el globo abierto al rehacerse).
+  let cubiertos = "";
   const pedirNubes = () => { if (typeof NubesTablero !== "undefined") NubesTablero.alLlegar(VOLCANOES, () => {
-    buildCards(); buildOverviewMap();
-    if (currentVolcano && tituloNube((allData[currentVolcano.name] || {}).records, currentVolcano.name)) renderDetail();
+    const ahora = VOLCANOES.filter(v => tituloNube((allData[v.name] || {}).records, v.name)).map(v => v.name).join();
+    if (ahora === cubiertos) return;
+    cubiertos = ahora; buildCards(); buildOverviewMap();
+    if (_pintarRotuloDetalle) _pintarRotuloDetalle();
   }); };
   pedirNubes(); setInterval(pedirNubes, 31 * 60 * 1000);   // la respuesta vale media hora (nubes.js)
 

@@ -27,16 +27,29 @@ CON_NUBES = CUERPO + """  if (/api\\.open-meteo\\.com/.test(u) && estado.nubes) 
     const t0 = Date.UTC(2026, 10, 21), horas = [...Array(120).keys()];
     return JSON.stringify(lat.map((x, i) => { const p = estado.nubes[x] === undefined ? estado.nubes.otros : estado.nubes[x];
       return { latitude: +x, longitude: +lon[i], hourly: { time: horas.map(h => new Date(t0 + h * 3600000).toISOString().slice(0, 16)),
-        cloud_cover: horas.map(h => p) } }; }));
+        cloud_cover: horas.map(h => (Array.isArray(p) ? (h < p[0] ? p[1] : p[2]) : p)) } }; }));
   }
 """
+
+
+# Después de pintar, llega otra respuesta del modelo: `luego` reemplaza la nube y se dispara su reloj de 31 minutos.
+FIN = "  return out;\n}\n(async () => {"
+CON_LUEGO = """  if (caso.luego) {
+    const panel = P.doc.getElementById('detail'), nodo = panel.children[0];
+    const foto = () => { leer(); return { tarjeta: out.porVolcan.Llaima, detalle: panel.textContent.slice(0, 400), mismo: panel.children[0] === nodo }; };
+    out.f1 = foto();
+    estado.nubes = caso.luego; estado.ahora += 31 * 60000;
+    P.intervalos.find(x => x.ms === 31 * 60 * 1000).f(); await flush(); out.f2 = foto();
+  }
+""" + FIN
 
 
 def _correr(casos):
     h = arnes.HARNESS
     for viejo, nuevo in ((mapa.L_ORIGINAL, mapa.L_CON_POPUPS), (mapa.ANTES_DE_LEER, mapa.CON_POPUPS), (CUERPO, CON_NUBES),
-                         (mapa.REC_ORIGINAL, mapa.REC_LLAIMA),
-                         (mapa.ESTADO_ORIGINAL, mapa.ESTADO_LLAIMA.replace("search: caso.search,", "search: caso.search, nubes: caso.nubes,"))):
+                         (FIN, CON_LUEGO),
+                         (mapa.REC_ORIGINAL, "records: estado.recs ? estado.recs.map(([s, h]) => record(s, h)) : " + mapa.REC_LLAIMA[len("records: "):]),
+                         (mapa.ESTADO_ORIGINAL, mapa.ESTADO_LLAIMA.replace("search: caso.search,", "search: caso.search, nubes: caso.nubes, recs: caso.recs,"))):
         assert h.count(viejo) == 1, "el arnés cambió: " + viejo[:60]
         h = h.replace(viejo, nuevo)
     datos = {"front": str(arnes.FRONT), "ahora": "2026-11-25T07:00:00Z", "casos": casos}
@@ -63,6 +76,11 @@ def paginas():
         "sin_api": arnes._index(detalle="Llaima"),
         "deteccion": arnes._index(detalle="Llaima", nubes=nubes, llaima=mapa.DETECCION),
         "vacia": arnes._index(detalle="Llaima", nubes=nubes, llaima=mapa.ESCENA_SIN_DATOS),
+        # Verificador de #1427: la nube llega o se va con el detalle abierto; y una vista de un solo sensor.
+        "se_despeja": arnes._index(detalle="Llaima", nubes={"otros": 95}, luego={"otros": 5}),
+        "se_nubla": arnes._index(detalle="Llaima", nubes={"otros": 5}, luego={"otros": 95}),
+        "un_sensor": arnes._index(detalle="Llaima", search="?volcano=Llaima&sensor=VIIRS375", nubes={"otros": [90, 5, 95]},
+                                  recs=[["VIIRS_NOAA20", 6], ["MODIS_AQUA", 30]]),
         "mosaico": dict(mos, nubes=nubes), "mosaico_sin_api": dict(mos),
     })
 
@@ -89,6 +107,20 @@ def test_sin_respuesta_del_modelo_nada_cambia(paginas):
     c = paginas["sin_api"]
     for texto in (c["porVolcan"]["Llaima"], c["detalle"][:400], mapa._popup(c, "Llaima"), paginas["mosaico_sin_api"]["porVolcan"]["Llaima"]):
         assert "Sin anomalía" in texto and "cubierto" not in texto, texto
+
+
+def test_el_detalle_abierto_cambia_junto_con_la_tarjeta_sin_redibujarse(paginas):
+    for caso, antes, despues in (("se_despeja", CUBIERTO, "Sin anomalía"), ("se_nubla", "Sin anomalía", CUBIERTO)):
+        f1, f2 = paginas[caso]["f1"], paginas[caso]["f2"]
+        assert antes in f1["tarjeta"] and antes in f1["detalle"], (caso, f1)
+        assert despues in f2["tarjeta"] and despues in f2["detalle"] and antes not in f2["detalle"], (caso, f2)
+        assert f2["mismo"] is True, "se redibujó el detalle entero: el mapa que la persona movió se pierde"
+
+
+def test_la_vista_de_un_sensor_no_contradice_a_la_tarjeta(paginas):
+    """VIIRS tapado hace 6 h y MODIS despejado hace 30 h: hubo una pasada que sí pudo ver el cráter."""
+    c = paginas["un_sensor"]
+    assert "Sin anomalía" in c["porVolcan"]["Llaima"] and "Sin anomalía" in c["detalle"][:400] and "cubierto" not in c["detalle"][:400]
 
 
 def test_una_deteccion_y_una_escena_sin_datos_conservan_su_rotulo(paginas):
