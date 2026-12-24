@@ -391,6 +391,14 @@ function lastEventTime(records, conCrater = false) {
   }
   return latest;
 }
+// S236: el rótulo del volcán con la nube (nubes.js, rotulo): «Sin anomalía» pasa a «Sin detección, cubierto (nube según
+// modelo)» si el modelo dio 80 % o más en todas las pasadas de 48 h que midieron el cráter. Las mismas que cuenta lastEventTime.
+function pasadasQueMidieron(records) { return (records || []).filter(r => lastEventTime([r], true)).map(r => r.datetime_utc); }
+function rotuloVolcan(level, records, nombre) {
+  const base = rotuloNivel(level, lastEventTime(records), lastEventTime(records, true));
+  return typeof NubesTablero === "undefined" ? base : NubesTablero.rotulo(base, nombre, pasadasQueMidieron(records), Date.now());
+}
+function tituloNube(records, nombre) { return typeof NubesTablero === "undefined" ? "" : NubesTablero.tituloCubierto(nombre, pasadasQueMidieron(records), Date.now()); }
 // S193: la última pasada DIURNA medida (MODIS de día), para decirla aparte de la frescura (espejo de index.html).
 function ultimaPasadaDiurna(records) {
   let latest = null;
@@ -1472,7 +1480,7 @@ function renderMosaico() {
         el("span", { className: "mc-vrp lvl-" + level.key, textContent: fmtVRP(vrp48) }),
         el("span", { className: "mc-vrp-unit", textContent: vrp48 > 0 ? " MW" : "" }),
       ]),
-      el("span", { className: "mc-level " + level.cls, textContent: rotuloNivel(level, lastEventTime(records), lastEventTime(records, true)) }),   // S192 (F5-101)
+      el("span", { className: "mc-level " + level.cls, textContent: rotuloVolcan(level, records, v.name), title: vrp48 > 0 ? "" : tituloNube(records, v.name) }),   // S192 (F5-101)
     ]);
     if (esPreliminar(v)) metrics.appendChild(el("div", { className: "mc-preliminar", textContent: ROTULO_PRELIMINAR, title: TXT_PRELIMINAR }));
     const ev = esPreliminar(v) && typeof EvaluacionPreliminares !== "undefined" ? EvaluacionPreliminares.evaluacionDe(v, EvaluacionPreliminares.marcas) : null;   // S230: qué es lo publicado aquí, según la auditoría (sólo display)
@@ -1781,6 +1789,10 @@ async function iniciarMosaico() {
   // aparecen al llegar (con período largo, la sombra suma otra espera de lectura que no debe atrasar a los 11).
   cargarPreliminares().catch(e => console.error("VRP Chile: no se pudieron cargar los preliminares del mosaico", e));
   if (typeof EvaluacionPreliminares !== "undefined") EvaluacionPreliminares.cargarMarcas(BASE_PATH + "data/marcas_preliminares.json").then(J => { if (J) renderMosaico(); });   // S231: clase recalculada de los preliminares; si no carga, la tabla fija
+
+  // S236: al llegar la nubosidad del modelo se repintan los rótulos («Sin anomalía» bajo nube).
+  const pedirNubes = () => { if (typeof NubesTablero !== "undefined") NubesTablero.alLlegar(VOLCANOES, renderMosaico); };
+  pedirNubes(); setInterval(pedirNubes, 31 * 60 * 1000);   // la respuesta vale media hora (nubes.js)
 
   // Auto-refresh 15 min (sync con index.html L2853).
   setInterval(async () => {

@@ -179,13 +179,14 @@ process.stdout.write(JSON.stringify([lastEventTime([ok, inval]), lastEventTime([
 def test_mosaico_la_tarjeta_usa_el_rotulo():
     src = (FRONT / "mosaico.html").read_text(encoding="utf-8")
     tarjeta = _fuente(src, "renderMosaico")
-    assert "rotuloNivel(level, lastEventTime(records), lastEventTime(records, true))" in tarjeta   # S216 (R8FV-110): + pasada con cráter
+    assert "rotuloVolcan(level, records, v.name)" in tarjeta   # S236: rotuloVolcan pasa a rotuloNivel la pasada con cráter
+    assert "rotuloNivel(level, lastEventTime(records), lastEventTime(records, true))" in _fuente(src, "rotuloVolcan")   # S216 (R8FV-110)
     assert "textContent: level.label" not in tarjeta
 
 
 def test_index_tarjeta_y_barra_usan_el_rotulo(tmp_path):
     src = (FRONT / "index.html").read_text(encoding="utf-8")
-    assert "badge.textContent = rotuloNivel(level, lastTime, lastEventTime(d.records, true));" in _fuente(src, "buildCards")   # S216 (R8FV-110)
+    assert "badge.textContent = rotuloVolcan(level, d.records, v.name);" in _fuente(src, "buildCards")   # S236
     # S225 (2026-12-14): la barra ya no cuenta volcanes por nivel (sin casillas «Sin anomalía» ni «Sin datos»): resume
     # las últimas detecciones. Se retiraron nivelEstado y contarEstadoTablero con sus dos pruebas; el criterio «Sin
     # anomalía» sigue en rotuloNivel, que usan la tarjeta y mosaico. Prueba de la barra nueva:

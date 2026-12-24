@@ -99,6 +99,45 @@ def test_sin_datos_en_el_crater_no_es_una_respuesta():
     assert nl.estado(nl.medir(b7, tb, GEO)) == "sin_datos"
 
 
+# Enmienda del 2026-12-24 (S236): sin la corona y los 21 controles completos, la toma no responde.
+# Nulo del instrumento: con todo completo la misma escena sí responde, así que «sin datos» no sale siempre.
+@pytest.mark.parametrize("disco", range(21))
+@pytest.mark.parametrize("entero", [True, False])
+def test_un_control_sin_dato_deja_la_toma_sin_datos(disco, entero):
+    # POR QUÉ los 21, uno por uno: si faltaba el primero, max() devolvía NaN y un cráter brillante salía «despejado, sin
+    # luz»; si faltaba otro, se ignoraba y podía salir «luz» contra menos controles que los declarados.
+    b7, tb = _escena([(30, 0, 5.0)])
+    completa = nl.medir(b7, tb, GEO)
+    assert nl.estado(completa) == "luz" and completa["n_controles"] == 21 and "faltan" not in completa
+    k = GEO.discos[disco]
+    if entero:
+        b7[k] = np.nan
+    else:
+        i, j = np.argwhere(k)[0]; b7[i, j] = np.nan
+    m = nl.medir(b7, tb, GEO)
+    assert nl.estado(m) == "sin_datos" and m["n_controles"] == 20 and m["faltan"] == ["controles"]
+    assert not {"v", "control", "detecta", "despejada"} & set(m), "sin medida no hay nada que se lea como calma"
+
+
+@pytest.mark.parametrize("px", [1, None])
+def test_corona_sin_dato_deja_la_toma_sin_datos(px):
+    b7, tb = _escena([(30, 0, 5.0)])
+    for i, j in np.argwhere(GEO.corona)[:px]:
+        tb[i, j] = np.nan
+    m = nl.medir(b7, tb, GEO)
+    assert nl.estado(m) == "sin_datos" and m["faltan"] == ["corona"] and m["n_controles"] == 21
+
+
+def test_causas_juntas_y_toma_guardada():
+    b7 = np.full(GEO.z.shape, np.nan); m = nl.medir(b7, b7, GEO)
+    assert m["faltan"] == ["termico", "crater", "corona", "controles"] and m["n_controles"] == 0
+    t = nl.armar_toma("x", "landsat-8", "T2", "2026-11-27T03:25:10Z", m)
+    assert t["estado"] == "sin_datos" and t["n_controles"] == 0 and t["faltan"] == m["faltan"]
+    json.dumps(t, allow_nan=False)
+    t = nl.armar_toma("x", "landsat-8", "T2", "2026-11-27T03:25:10Z", nl.medir(*_escena(), GEO))
+    assert t["n_controles"] == 21 and "faltan" not in t
+
+
 def test_luz_lejos_del_crater_queda_sin_anunciar():
     m = nl.medir(*_escena([(3000, 0, 9.0)]), GEO)
     assert nl.estado(m) == "sin_luz"
@@ -268,6 +307,81 @@ def test_toma_que_falla_queda_pendiente_y_se_reintenta(tmp_path, monkeypatch):
     assert rc == 0 and s["pendientes"] == [] and s["fichas"][0]["respuesta"] == "luz"
 
 
+def _lector(estados, leidas):
+    """Lector falso: por escena, «ok» (cráter brillando) o «roto» (el mismo cráter, con un control sin dato)."""
+    def leer(item, cliente, geo):
+        id_ = item["id_escena"]; leidas.append(id_)
+        b7, tb = _escena([(30, 0, 5.0)])
+        if estados[id_] == "falla":
+            raise RuntimeError("no se pudo leer B7 (RasterioIOError)")
+        if estados[id_] == "roto":
+            b7[GEO.discos[0]] = np.nan
+        f = item["fecha"]
+        return b7, tb, f"{f[:4]}-{f[4:6]}-{f[6:]}T03:25:10Z"
+    return leer
+
+
+def test_sin_datos_se_guarda_con_su_causa_y_se_reintenta(tmp_path, monkeypatch):
+    _arbol(tmp_path); est, n = {N1D: "roto"}, []
+    rec = tmp_path / nl.SALIDA / "recortes"
+    for _ in range(2):
+        rc, s, e, _x = _correr(tmp_path, monkeypatch, [_esc(N1D)], _lector(est, n))
+        t = s["tomas"][0]
+        assert rc == 0 and t["estado"] == "sin_datos" and t["n_controles"] == 20 and t["faltan"] == ["controles"]
+        assert s["fichas"][0]["respuesta"] == "sin_datos" and not list(rec.glob("*.png"))
+    assert n == [N1D, N1D], "cada corrida la vuelve a leer"
+    est[N1D] = "falla"        # una relectura que falla no borra lo que ya se sabía de esa noche
+    rc, s, e, _x = _correr(tmp_path, monkeypatch, [_esc(N1D)], _lector(est, n))
+    assert rc == 1 and s["tomas"][0]["estado"] == "sin_datos"
+    est[N1D] = "ok"; n.clear()
+    rc, s, e, _x = _correr(tmp_path, monkeypatch, [_esc(N1D)], _lector(est, n))
+    assert rc == 0 and s["fichas"][0]["respuesta"] == "luz" and (rec / f"{N1D}.png").exists()
+    _correr(tmp_path, monkeypatch, [_esc(N1D)], _lector(est, n))
+    assert n == [N1D], "con respuesta ya no se relee"
+
+
+def test_sin_datos_prueba_la_otra_escena_del_mismo_paso(tmp_path, monkeypatch):
+    _arbol(tmp_path); otra, n = N1D.replace("_120157_", "_120158_"), []
+    _, s, _, _x = _correr(tmp_path, monkeypatch, [_esc(N1D), _esc(otra)], _lector({N1D: "roto", otra: "ok"}, n))
+    assert n == [N1D, otra] and [t["id"] for t in s["tomas"]] == [otra] and s["fichas"][0]["respuesta"] == "luz"
+    n.clear(); _correr(tmp_path, monkeypatch, [_esc(N1D), _esc(otra)], _lector({}, n))
+    assert n == []
+
+
+def test_definitiva_sin_datos_no_borra_la_respuesta_de_la_preliminar(tmp_path, monkeypatch):
+    _arbol(tmp_path); est, n = {N1: "ok", N1D: "roto"}, []
+    _correr(tmp_path, monkeypatch, [_esc(N1)], _lector(est, n))
+    _, s, _, _x = _correr(tmp_path, monkeypatch, [_esc(N1), _esc(N1D)], _lector(est, n))
+    assert [t["id"] for t in s["tomas"]] == [N1] and s["fichas"][0]["respuesta"] == "luz"
+    est[N1D] = "ok"
+    _, s, _, _x = _correr(tmp_path, monkeypatch, [_esc(N1), _esc(N1D)], _lector(est, n))
+    assert [t["id"] for t in s["tomas"]] == [N1D] and n == [N1, N1D, N1D]
+
+
+def test_la_serie_nunca_se_escribe_con_nan(tmp_path, monkeypatch):
+    _arbol(tmp_path); _correr(tmp_path, monkeypatch, [_esc(N1)])
+    c = tmp_path / nl.SALIDA; antes = {p: p.read_bytes() for p in c.rglob("*") if p.is_file()}
+    s = nl.leer_serie(c); s["tomas"] = [{**s["tomas"][0], "id": "otro", "control": float("nan")}]
+    with pytest.raises(ValueError):
+        nl.cerrar(nl.cargar_config(), s, c, tmp_path)
+    assert {p: p.read_bytes() for p in c.rglob("*") if p.is_file()} == antes, "ni la serie ni los recortes cambian"
+
+
+def test_serie_publicada_es_json_estricto_y_las_tomas_viejas_no_se_reescriben():
+    """Las tomas leídas antes de la enmienda no guardan cuántos controles tenían dato: conservan su estado, y una nueva
+    sólo puede tener respuesta con los 21."""
+    ruta = RAIZ / nl.SALIDA / "serie.json"
+    if not ruta.exists():
+        pytest.skip("sin la serie en este árbol")
+
+    def malo(x):
+        raise AssertionError(f"{x} en serie.json")
+    s = json.loads(ruta.read_text(encoding="utf-8"), parse_constant=malo)
+    for t in s["tomas"]:
+        if t["estado"] != "sin_datos":
+            assert t.get("n_controles", 21) == 21 and "faltan" not in t, t["id"]
+
+
 def test_limite_de_usgs_para_de_inmediato(tmp_path, monkeypatch):
     _arbol(tmp_path); n = []
 
@@ -406,6 +520,28 @@ def test_no_respuestas_se_dicen_como_tales():
 
 
 @node
+def test_sin_datos_dice_su_causa_y_si_se_vuelve_a_leer():
+    f, t = _ficha("sin_datos")
+    t = {"id": "a", "fecha_utc": t["fecha_utc"], "estado": "sin_datos", "n_controles": 20, "faltan": ["controles"]}
+    r = lambda t, rev: _js(f"M.textos({json.dumps(f)}, {json.dumps(t)}, {{}}, {json.dumps({'revisado_utc': rev})})")
+    x = r(t, "2026-11-28T12:00:00Z")
+    assert x["titulo"] == "Todavía sin respuesta" and "20 de los 21 círculos de control" in x["texto"]
+    assert "vuelve a leer" in x["texto"] and "El aviso sigue en pie" in x["texto"]
+    assert "vuelve a leer" not in r(t, "2027-01-15T12:00:00Z")["texto"], "fuera de los 30 días ya no se reintenta"
+    x = r({**t, "n_controles": 21, "faltan": ["termico", "corona"]}, "2026-11-28T12:00:00Z")["texto"]
+    assert "corona" in x and "térmica" in x and "círculos" not in x
+    for y in (x, r(t, "2026-11-28T12:00:00Z")["texto"]):
+        assert "brillaba" not in y and "despejado" not in y
+    assert _js("M.NOM.sin_datos") == "toma sin datos"
+
+
+@node
+def test_controles_con_dato_en_los_datos_tecnicos():
+    assert "21 de 21" in _js("M.controles({n_controles: 21})")
+    assert "no quedó guardado" in _js("M.controles({})").lower()
+
+
+@node
 def test_toma_con_luz_sin_aviso_lo_dice():
     f, t = _ficha("luz", mw=None)
     r = _js(f"M.textos({json.dumps(f)}, {json.dumps(t)}, {{}}, {{}})")
@@ -536,7 +672,8 @@ def test_datos_publicados():
     for t in s["tomas"]:
         assert t["estado"] in nl.ESTADOS_TOMA
         for suf in ("", "_10km"):
-            assert (ruta.parent / "recortes" / f"{t['id']}{suf}.png").exists()
+            # Una toma sin datos no lleva imagen: un hueco se vería igual que un terreno oscuro.
+            assert (ruta.parent / "recortes" / f"{t['id']}{suf}.png").exists() == (t["estado"] != "sin_datos")
     for f in s["fichas"]:
         assert f["respuesta"] in nl.ESTADOS_TOMA + ("sin_toma", "sin_leer") and (f["toma"] is None or f["toma"] in ids)
         assert f["aviso"] or f["toma"] or f["respuesta"] == "sin_leer"
