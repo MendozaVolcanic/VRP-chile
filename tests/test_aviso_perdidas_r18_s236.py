@@ -224,7 +224,7 @@ def test_paso_real_crea_refresca_comenta_y_cierra(tmp_path):
     log, cuerpo2, _ = _paso_real(tmp_path, v1, abierto=cuerpo)
     assert log == ["issue edit 7"] and "Siguen pendientes: 1" in cuerpo2
     log, _, texto = _paso_real(tmp_path, _vigilar(tmp_path / "v", entradas=E2), abierto=cuerpo)
-    assert log == ["issue edit 7", "issue comment 7"] and "Lanin" in texto
+    assert log == ["issue comment 7", "issue edit 7"] and "Lanin" in texto   # el comentario va primero (H6)
     log, _, texto = _paso_real(tmp_path, _vigilar(tmp_path / "v"), abierto=cuerpo)
     assert log == ["issue close 7"] and "para siempre" in texto
 
