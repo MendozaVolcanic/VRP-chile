@@ -3,7 +3,9 @@
 # Objetivo      : Que una corrida verde del laboratorio NHI garantice datos recientes: si la última toma de un
 #                 área es más vieja que el máximo de config/laboratorio_nhi.yaml, la corrida queda roja.
 # Lógica        : lee data/laboratorio_nhi/<id>/serie.json de cada área, toma la fecha de la última toma
-#                 Sentinel-2 y la de la última Landsat (sólo si el área ya tuvo alguna) y las compara con ahora.
+#                 Sentinel-2 y la de la última Landsat (sólo si el área ya tuvo alguna) y las compara con ahora. S236:
+#                 también queda roja si una toma lleva max_dias_toma_fallando días sin poder leerse y se sigue
+#                 reintentando; las que ya salieron de la ventana se listan como advertencia.
 # Modelo/método : regla de vigilancia determinística, sin ML. No decide alertas volcánicas.
 # Datos entrada : las series del laboratorio. SIN datos personales.
 # Responsable   : laboratorio VRP Chile (S231). Ficha del sistema: docs/FICHA_SDA_VRP_CHILE.md.
@@ -59,6 +61,29 @@ def evaluar(areas, raiz, ahora, max_dias_s2, max_dias_landsat=None):
     return problemas
 
 
+# POR QUÉ dos listas: la que se sigue reintentando todavía se puede salvar (rojo); la que salió de la ventana diaria ya no
+# se reintenta sola, y un rojo permanente por ella taparía las fallas nuevas. Esa queda anotada y como advertencia, y se
+# recupera a mano con --desde y --hasta.
+DIAS_SIN_REINTENTO = 3
+
+
+def fallidas(areas, raiz, ahora, max_dias):
+    """(siguen fallando hace max_dias o más, ya no se reintentan), un texto por toma y área."""
+    siguen, perdidas = [], []
+    hace = lambda s: (ahora - dt.datetime.fromisoformat(s.replace("Z", "+00:00"))).total_seconds() / 86400
+    for a in areas:
+        ruta = Path(raiz) / "data" / "laboratorio_nhi" / a["id"] / "serie.json"
+        if not ruta.exists():
+            continue
+        for i, f in json.loads(ruta.read_text(encoding="utf-8")).get("tomas_fallidas", {}).items():
+            texto = f"{a['id']}: la toma {i} falla desde el {f['primera_utc'][:10]} ({f['veces']} veces, última el {f['ultima_utc'][:10]}): {f['error']}"
+            if hace(f["ultima_utc"]) > DIAS_SIN_REINTENTO:
+                perdidas.append(texto + ". Ya no se reintenta sola")
+            elif hace(f["primera_utc"]) >= max_dias:
+                siguen.append(texto)
+    return siguen, perdidas
+
+
 def main(argv=None):
     p = argparse.ArgumentParser()
     p.add_argument("--volcan")
@@ -69,7 +94,12 @@ def main(argv=None):
         print(f"volcán sin áreas: {a.volcan}")
         return 2
     fr = cfg["frescura"]
-    pr = evaluar(areas, RAIZ, dt.datetime.now(dt.timezone.utc), fr["max_dias_s2"], fr.get("max_dias_landsat"))
+    ahora = dt.datetime.now(dt.timezone.utc)
+    pr = evaluar(areas, RAIZ, ahora, fr["max_dias_s2"], fr.get("max_dias_landsat"))
+    siguen, perdidas = fallidas(areas, RAIZ, ahora, fr.get("max_dias_toma_fallando", 5))
+    pr += siguen
+    for x in perdidas:
+        print(f"::warning::{x}", flush=True)
     for x in pr:
         print(f"::error::{x}", flush=True)
     print(f"frescura: {len(areas)} áreas, {len(pr)} con problema", flush=True)
