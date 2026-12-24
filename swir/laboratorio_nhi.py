@@ -43,7 +43,7 @@ from pathlib import Path
 import numpy as np
 import yaml
 
-from swir import nhi
+from swir import nhi, nhi_variantes
 
 RAIZ = Path(__file__).resolve().parent.parent
 CONFIG = RAIZ / "config" / "laboratorio_nhi.yaml"
@@ -66,6 +66,12 @@ COLOR = {"media": (230, 194, 0), "alta": (232, 55, 27), "extrema": (155, 31, 168
 def cargar_areas(ruta=CONFIG):
     with open(ruta, encoding="utf-8") as f:
         return yaml.safe_load(f)["areas"]
+
+
+def variantes_activas(ruta=CONFIG):
+    """Ids de variantes del NHI que se calculan además de v1.5 (config/laboratorio_nhi.yaml, variantes_activas)."""
+    with open(ruta, encoding="utf-8") as f:
+        return list(yaml.safe_load(f).get("variantes_activas") or [])
 
 
 # ── PNG sin dependencias (zlib del estándar): el visor los agranda con image-rendering: pixelated ──
@@ -217,6 +223,11 @@ def armar_fila(item_id, props, meta, r, forma):
 
 
 _SESION_M2M = threading.Lock()
+# Una sesión M2M dura 2 horas. Un 403 con la sesión abierta hace menos de esto no es vencimiento (es permiso, límite, o
+# otro hilo la acaba de renovar).
+EDAD_MIN_403_S = 3600
+# Si USGS rechaza el ingreso, no se vuelve a intentar antes de esto: un ingreso por escena llevaría a RATE_LIMIT.
+ESPERA_TRAS_FALLA_S = 300
 
 
 def _renovar_sesion(cliente, error):
@@ -225,13 +236,28 @@ def _renovar_sesion(cliente, error):
     corta las descargas de los otros y, en cadena, USGS responde RATE_LIMIT_USER_AUTH (S231: 278 de 378 escenas
     perdidas así en la primera carga de Villarrica)."""
     texto = str(error).upper()
-    if cliente is None or not any(k in texto for k in ("AUTH_INVALID", "AUTH_KEY", "UNAUTHORIZED", "EXPIRED", "HTTP 401")):
-        return
+    if cliente is None:
+        return False
+    vencida = any(k in texto for k in ("AUTH_INVALID", "AUTH_KEY", "UNAUTHORIZED", "EXPIRED", "HTTP 401"))
+    # POR QUÉ también el 403, y sólo con sesión vieja (S234): tras una suspensión del computador USGS respondió HTTP 403 en
+    # download-options con la sesión vencida, y la carga perdió 15 escenas de Tupungatito. Pero un 403 también puede ser
+    # falta de permiso o un límite: renovar por cada uno llevaría otra vez a RATE_LIMIT_USER_AUTH. El 403 de una URL
+    # firmada (MTL o banda) no es de la sesión: el reintento pide otra URL.
+    prohibido = texto.startswith("M2M ") and "HTTP 403" in texto
+    if not vencida and not prohibido:
+        return False
     with _SESION_M2M:
+        # Se mira dentro del candado: si otro hilo ya la renovó por el mismo vencimiento, la edad es de segundos.
+        if not vencida and time.time() - getattr(cliente, "abierta_en", 0.0) < EDAD_MIN_403_S:
+            return False
+        if time.time() - getattr(cliente, "renovacion_fallida_en", 0.0) < ESPERA_TRAS_FALLA_S:
+            return False
         try:
             cliente.salir(); cliente.entrar()
+            return True
         except Exception:          # USGS no responde: el próximo intento falla con su propio error y se anota
-            pass
+            cliente.renovacion_fallida_en = time.time()
+            return False
 
 
 def procesar_toma_con_reintentos(item, areas, cache_prod, carpetas, cliente=None, intentos=3, espera_s=5):
@@ -360,6 +386,22 @@ def procesar_radiancias(item_id, props, rad, transform, crs, meta, area, carpeta
     r["png_sin_pintar"] = r["n_total"] > 0
     if r["png_sin_pintar"]:
         (carpeta / "recortes" / f"{item_id}_img.png").write_bytes(png_rgb(fondo))
+    # POR QUÉ un bloque aparte: la variante se compara contra v1.5 en la misma toma y la misma área, sin cambiar ningún
+    # campo de v1.5 ni sus PNG. Su recorte (<toma>__<id>.png) se guarda sólo si se ve distinto del de v1.5; `png` le
+    # dice al visor cuál mostrar.
+    activas = variantes_activas()
+    if activas:
+        r["variantes"] = {}
+        for vid, (rv, clases) in nhi_variantes.resumen_variantes(activas, meta.get("sensor", "S2"), rad, valido, mascara).items():
+            distinta = any((dentro(a) != dentro(b)).any() for a, b in zip(clases, (media, alta, extrema)))
+            png = carpeta / "recortes" / f"{item_id}__{vid}.png"
+            if distinta:
+                png.write_bytes(png_rgb(pintar_clases(fondo, *(dentro(m) for m in clases))))
+            else:
+                png.unlink(missing_ok=True)
+            r["variantes"][vid] = {**{k: rv[k] for k in ("n_media_baja", "n_alta", "n_extrema", "n_total")},
+                                   "suma_b1600": round(rv["suma_b1600"], 3), "suma_b2200": round(rv["suma_b2200"], 3),
+                                   "png": distinta}
     return armar_fila(item_id, props, meta, r, forma)
 
 
@@ -456,7 +498,7 @@ def borrar_recortes_huerfanos(carpeta, ids):
         return 0
     n = 0
     for f in d.glob("*.png"):
-        if f.stem.removesuffix("_img") not in ids:
+        if f.stem.split("__")[0].removesuffix("_img") not in ids:      # <toma>__<variante>.png es de la toma
             f.unlink(); n += 1
     return n
 
@@ -543,11 +585,18 @@ def correr_grupo(areas, desde, hasta, raiz=RAIZ, osf=None, solo_vrp=False, hilos
         if "landsat" in sensores:
             # Una sola sesión M2M para el grupo; cada escena pide sus URL con download-request.
             dl = desde_landsat or desde
-            try:
-                escenas = [e for e in buscar_landsat(lugar, dl, hasta, cliente) if e["id_escena"] not in ya]
-            except Exception as e:
-                escenas, fallo_busqueda = [], True
-                fallo("busqueda-landsat", e)
+            # POR QUÉ dos intentos: en una carga de varios volcanes la sesión puede vencer entre un grupo y el siguiente, y
+            # la búsqueda es lo primero que se pide; se repite sólo si la sesión se renovó.
+            for intento in (1, 2):
+                try:
+                    escenas = [e for e in buscar_landsat(lugar, dl, hasta, cliente) if e["id_escena"] not in ya]
+                    break
+                except Exception as e:
+                    if intento == 1 and _renovar_sesion(cliente, e):
+                        continue
+                    escenas, fallo_busqueda = [], True
+                    fallo("busqueda-landsat", e)
+                    break
             # POR QUÉ: un mismo paso sale en dos filas WRS que se traslapan (Villarrica, 087 y 088) y como RT y T1;
             # es la misma toma. Se lee una sola (T1 o T2 antes que RT, la fila menor) y la otra queda vista.
             escenas, repetidas = elegir_escenas(escenas, [t for s_ in series.values() for t in s_["tomas"]])
@@ -592,7 +641,7 @@ def cerrar_serie(area, serie, carpeta, errores, raiz=RAIZ, osf=None):
         vrp["mirova_osf"] = vrp_mirova_osf(osf, area["volcan"], area["lat"], area["lon"], str(area["desde"]))
     previo = json.dumps({k: v for k, v in leer_serie(carpeta).items() if k != "generado_utc"}, sort_keys=True, ensure_ascii=False)
     serie.update({
-        "esquema": ESQUEMA, "area": {k: area[k] for k in area if k != "fuente_centro"},
+        "esquema": ESQUEMA, "area": dict(area),
         "generado_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "fuentes": {
             "sentinel2": "Sentinel-2 L1C (ESA Copernicus), Earth Search de Element84, sin credencial",
@@ -602,7 +651,7 @@ def cerrar_serie(area, serie, carpeta, errores, raiz=RAIZ, osf=None):
             "mirova_tabla": "latest_consolidado.csv (scraper de mirovaweb.it), noche, VRP > 0",
             "mirova_osf": "MIROVA Global VRP Database v2.5, doi 10.17605/OSF.IO/ZM62W, CC BY 4.0; noche, VRP > 0",
         },
-        "vrp": vrp, "errores_ultima_corrida": errores,
+        "vrp": vrp, "errores_ultima_corrida": errores, "variantes": nhi_variantes.descripcion(variantes_activas()),
     })
     # POR QUÉ: sin tomas ni VRP nuevos, la serie no cambia y no hay commit (la hora sola no es un cambio).
     nuevo = json.dumps({k: v for k, v in serie.items() if k != "generado_utc"}, sort_keys=True, ensure_ascii=False)
@@ -646,12 +695,14 @@ def main(argv=None):
     p.add_argument("--sensores", default="s2,landsat", help="s2, landsat o ambos separados por coma")
     p.add_argument("--volcan", help="sólo las áreas de este volcán (nombre de volcanoes.yaml); lo usa la matriz")
     p.add_argument("--sin-indice", action="store_true", help="no reescribe indice.json (lo hace el job final)")
-    p.add_argument("--solo-indice", action="store_true", help="sólo reescribe indice.json")
+    p.add_argument("--solo-indice", action="store_true", help="sólo reescribe indice.json y la comparación de variantes")
     p.add_argument("--rehacer", action="store_true", help="vuelve a leer tomas ya vistas (local, para variantes)")
     a = p.parse_args(argv)
     if a.solo_indice:
         indice()
-        return 0
+        # Con todas las series al día se rehace también la comparación de variantes contra v1.5.
+        from swir import comparar_variantes_nhi
+        return comparar_variantes_nhi.main([])
     sensores = tuple(x.strip() for x in a.sensores.split(",") if x.strip())
     if not set(sensores) <= {"s2", "landsat"}:
         print(f"sensor desconocido: {a.sensores}"); return 2

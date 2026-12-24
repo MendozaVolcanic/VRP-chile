@@ -165,6 +165,7 @@ def test_main_solo_indice_no_procesa(monkeypatch):
     monkeypatch.setattr(lab, "cargar_areas", lambda *a, **k: _areas_falsas())
     monkeypatch.setattr(lab, "correr_grupo", lambda g, *a, **k: (llamados.append(g) or ({}, 0, False)))
     monkeypatch.setattr(lab, "indice", lambda *a, **k: indices.append(1))
+    monkeypatch.setattr("swir.comparar_variantes_nhi.main", lambda argv=None: 0)      # no escribir en los datos reales
     assert lab.main(["--solo-indice"]) == 0
     assert llamados == [] and indices == [1]
 
@@ -253,7 +254,7 @@ def test_correr_grupo_solo_escribe_en_data_laboratorio_nhi(tmp_path, monkeypatch
 
 def test_el_laboratorio_no_importa_la_deteccion():
     import ast
-    for nombre in ("laboratorio_nhi.py", "nhi.py", "frescura_nhi.py"):
+    for nombre in ("laboratorio_nhi.py", "nhi.py", "frescura_nhi.py", "nhi_variantes.py", "comparar_variantes_nhi.py"):
         arbol = ast.parse((RAIZ / "swir" / nombre).read_text(encoding="utf-8"))
         mods = {n.module for n in ast.walk(arbol) if isinstance(n, ast.ImportFrom) and n.module}
         mods |= {a.name for n in ast.walk(arbol) if isinstance(n, ast.Import) for a in n.names}
@@ -369,4 +370,313 @@ def test_cada_area_dice_de_donde_sale_su_centro_su_tesela_y_si_vio_calor():
 def test_frescura_y_variantes_declaradas():
     c = _config()
     assert c["frescura"]["max_dias_s2"] > 0 and c["frescura"]["max_dias_landsat"] > 0
-    assert c["variantes_activas"] == [], "ninguna variante se activa sin su código y su PR propio (Tarea 15)"
+    # S234: la única variante es la de laboratorio «junto a calor», verificada aparte; una del autor de la lámina exige su
+    # código y su PR propio (plan S231, Tarea 15).
+    assert c["variantes_activas"] == ["junto_a_calor"]
+
+
+# ── Tarea 9 (S234): registro de variantes y la variante «junto a calor» ──
+def _v15(rad):
+    return nhi.clases_nhi_s2(rad["b703"], rad["b800"], rad["b1600"], rad["b2200"])
+
+
+def _todo(rad):
+    m = np.ones_like(rad["b2200"], dtype=bool)
+    return m, np.zeros_like(m), np.zeros_like(m)
+
+
+def _var(vid, clases, bandas=("b703", "b800", "b1600", "b2200")):
+    from swir import nhi_variantes as nv
+    return nv.Variante(id=vid, nombre=vid, fuente="prueba", limite="prueba", sensores=("S2",), bandas=bandas, clases=clases)
+
+
+def _procesar(tmp_path, monkeypatch, activas, rad=None, registro=None, meta=META):
+    from swir import laboratorio_nhi as lab
+    from swir import nhi_variantes as nv
+    area, r0, t, crs = _escena()
+    if registro is not None:
+        monkeypatch.setattr(nv, "REGISTRO", registro)
+    monkeypatch.setattr(lab, "variantes_activas", lambda: list(activas))
+    return lab.procesar_radiancias("S2A_19HBS_20240202_0_L1C", PROPS, rad or r0, t, crs, dict(meta), area, tmp_path)
+
+
+def test_registro_solo_la_variante_de_laboratorio_con_fuente_y_limite():
+    from swir import nhi_variantes as nv
+    assert list(nv.REGISTRO) == ["junto_a_calor"]
+    v = nv.REGISTRO["junto_a_calor"]
+    assert v.id == "junto_a_calor" and v.sensores == ("S2",)
+    assert "no es la fórmula del autor" in v.nombre and "nube" in v.limite and "si v1.5 no marca nada en el recorte" in v.limite and "18HYB" in v.limite and len(v.fuente) > 40
+
+
+def test_sin_variantes_la_fila_no_cambia(tmp_path, monkeypatch):
+    assert "variantes" not in _procesar(tmp_path, monkeypatch, [])
+
+
+def test_variante_igual_a_v15_da_lo_mismo_y_no_toca_v15(tmp_path, monkeypatch):
+    nombre = "S2A_19HBS_20240202_0_L1C"
+    base = _procesar(tmp_path / "a", monkeypatch, [])
+    fila = _procesar(tmp_path / "b", monkeypatch, ["igual", "todo"],
+                     registro={"igual": _var("igual", _v15), "todo": _var("todo", _todo)})
+    assert {k: v for k, v in fila.items() if k != "variantes"} == base
+    for n in (f"{nombre}.png", f"{nombre}_img.png"):
+        assert (tmp_path / "b" / "recortes" / n).read_bytes() == (tmp_path / "a" / "recortes" / n).read_bytes()
+    campos = ("n_media_baja", "n_alta", "n_extrema", "n_total", "suma_b1600", "suma_b2200")
+    assert {k: fila["variantes"]["igual"][k] for k in campos} == {k: base[k] for k in campos}
+    assert fila["variantes"]["todo"]["n_total"] == base["n_pix_area"] != base["n_total"]
+    # El recorte de la variante se guarda sólo si se ve distinto del de v1.5; `png` le dice al visor cuál mostrar.
+    assert fila["variantes"]["igual"]["png"] is False and fila["variantes"]["todo"]["png"] is True
+    assert not (tmp_path / "b" / "recortes" / f"{nombre}__igual.png").exists()
+    assert (tmp_path / "b" / "recortes" / f"{nombre}__todo.png").exists()
+
+
+def test_png_de_la_variante_mira_las_clases_y_solo_dentro_del_area(tmp_path, monkeypatch):
+    """Mismo total con otra clase se ve distinto; una diferencia fuera del círculo no se ve ni se cuenta."""
+    def reclasifica(rad):
+        m, a, e = _v15(rad)
+        return m, e, a
+
+    def fuera(rad):
+        m, a, e = _v15(rad); m = m.copy(); m[0, 0] = True
+        return m, a, e
+    fila = _procesar(tmp_path, monkeypatch, ["reclasifica", "fuera"],
+                     registro={"reclasifica": _var("reclasifica", reclasifica), "fuera": _var("fuera", fuera)})
+    v = fila["variantes"]
+    assert v["reclasifica"]["n_total"] == fila["n_total"] and v["reclasifica"]["png"] is True
+    assert v["fuera"]["n_total"] == fila["n_total"] and v["fuera"]["png"] is False
+
+    def ambas(rad):
+        m, a, e = reclasifica(rad); m = m.copy(); m[0, 0] = True
+        return m, a, e
+    _procesar(tmp_path / "c", monkeypatch, ["ambas"], registro={"ambas": _var("ambas", ambas)})
+    n = "S2A_19HBS_20240202_0_L1C__"
+    assert (tmp_path / "c" / "recortes" / f"{n}ambas.png").read_bytes() == (tmp_path / "recortes" / f"{n}reclasifica.png").read_bytes()
+
+
+def test_al_rehacer_una_toma_no_queda_un_recorte_viejo_de_la_variante(tmp_path, monkeypatch):
+    f = tmp_path / "recortes" / "S2A_19HBS_20240202_0_L1C__igual.png"
+    f.parent.mkdir(parents=True); f.write_bytes(b"viejo")
+    _procesar(tmp_path, monkeypatch, ["igual"], registro={"igual": _var("igual", _v15)})
+    assert not f.exists()
+
+
+def test_variante_mal_hecha_falla_en_voz_alta():
+    from swir import nhi_variantes as nv
+    _, rad, _, _ = _escena()
+    todo = np.ones((30, 30), bool)
+    with pytest.raises(KeyError, match="sin registrar"):
+        nv.resumen_variantes(["nadie"], "S2", rad, todo, todo, registro={})
+    with pytest.raises(KeyError, match="b490"):
+        nv.resumen_variantes(["b"], "S2", rad, todo, todo, registro={"b": _var("b", _v15, ("b490",))})
+    solapa = {"s": _var("s", lambda r: (_todo(r)[0], _todo(r)[0], _todo(r)[1]))}
+    with pytest.raises(ValueError, match="solapan"):
+        nv.resumen_variantes(["s"], "S2", rad, todo, todo, registro=solapa)
+    assert nv.resumen_variantes(["s"], "L8", rad, todo, todo, registro=solapa) == {}, "otro sensor: no aplica"
+
+
+def _rad_variante():
+    """5 × 9 píxeles de roca con sol. Fila 2: (2,1) rojo v1.5; (2,2) rojo sólo sin `b800 > 10`; (1,3) violeta sólo sin
+    `b703 < 70`, pegado en diagonal a (2,2); (2,7) violeta suelto (nube gruesa), sin v1.5 al lado."""
+    rad = {b: np.full((5, 9), v) for b, v in (("b703", 20.0), ("b800", 30.0), ("b1600", 10.0), ("b2200", 5.0))}
+    def pon(f, c, b703, b800, b1600, b2200):
+        for b, v in zip(("b703", "b800", "b1600", "b2200"), (b703, b800, b1600, b2200)):
+            rad[b][f, c] = v
+    pon(2, 1, 20, 12, 40, 30); pon(2, 2, 20, 9, 40, 30); pon(1, 3, 100, 300, 80, 60); pon(2, 7, 120, 139, 72, 28)
+    return rad
+
+
+def _clases_jc(rad):
+    from swir import nhi_variantes as nv
+    return nv.clases_junto_a_calor(rad)
+
+
+def test_junto_a_calor_agrega_lo_pegado_a_v15_y_no_la_nube_suelta():
+    rad = _rad_variante()
+    assert [int(x.sum()) for x in _v15(rad)] == [0, 1, 0], "control: v1.5 ve un solo píxel"
+    media, alta, extrema = _clases_jc(rad)
+    assert not media.any()
+    assert sorted(zip(*np.nonzero(alta))) == [(2, 1), (2, 2)]
+    assert sorted(zip(*np.nonzero(extrema))) == [(1, 3)], "el violeta entra por la cadena; el (2,7), suelto, no"
+
+
+def test_junto_a_calor_sin_v15_no_marca_nada():
+    rad = _rad_variante()
+    rad["b1600"][2, 1] = 10.0; rad["b2200"][2, 1] = 5.0
+    assert not any(x.any() for x in _clases_jc(rad))
+
+
+def test_junto_a_calor_mantiene_los_otros_umbrales_y_contiene_a_v15():
+    rad = _rad_variante()
+    rad["b1600"][1, 3] = 69.9                                   # el violeta sigue exigiendo 70 en 1,6 um
+    assert not _clases_jc(rad)[2].any()
+    for b, v in (("b703", 70.0), ("b2200", 2.0)):                # el rojo conserva b703 < 70 y b2200 > 2
+        r = _rad_variante(); r[b][2, 2] = v
+        assert not _clases_jc(r)[1][2, 2], b
+    rng = np.random.default_rng(234)
+    r = {b: rng.uniform(0, t, (60, 60)) for b, t in (("b703", 120), ("b800", 60), ("b1600", 100), ("b2200", 60))}
+    v15 = np.any(_v15(r), axis=0)
+    assert v15.sum() > 100 and not (v15 & ~np.any(_clases_jc(r), axis=0)).any(), "nunca pierde un píxel de v1.5"
+
+
+def test_junto_a_calor_un_pixel_sin_dato_no_hace_de_puente():
+    rad = _rad_variante()
+    rad["b703"][2, 2] = np.nan
+    media, alta, extrema = _clases_jc(rad)
+    assert sorted(zip(*np.nonzero(alta))) == [(2, 1)] and not extrema.any()
+    rad = _rad_variante()                                       # sin dato en b703 tampoco es violeta, aunque 1,6 um pase 70
+    rad["b703"][1, 3] = np.nan
+    assert not _clases_jc(rad)[2].any()
+
+
+def test_huerfanos_respetan_los_recortes_de_variantes(tmp_path):
+    from swir import laboratorio_nhi as lab
+    rec = tmp_path / "recortes"; rec.mkdir()
+    for n in ("A.png", "A_img.png", "A__v.png", "B.png", "B__v.png"):
+        (rec / n).write_bytes(b"x")
+    assert lab.borrar_recortes_huerfanos(tmp_path, {"A"}) == 2
+    assert sorted(p.name for p in rec.iterdir()) == ["A.png", "A__v.png", "A_img.png"]
+
+
+def test_la_serie_lleva_el_limite_de_la_variante_y_la_fuente_del_centro(tmp_path, monkeypatch):
+    from swir import laboratorio_nhi as lab
+    area, _, _, _ = _escena()
+    monkeypatch.setattr(lab, "variantes_activas", lambda: ["junto_a_calor"])
+    serie = {"tomas": [], "vrp": {}}
+    lab.cerrar_serie(area, serie, tmp_path / "x", [], raiz=tmp_path)
+    s = lab.leer_serie(tmp_path / "x")
+    assert "nube" in s["variantes"]["junto_a_calor"]["limite"] and s["variantes"]["junto_a_calor"]["nombre"]
+    assert s["area"]["fuente_centro"] == "sintético"
+
+
+# ── Tarea 10 (S234): comparación contra v1.5 en las mismas tomas ──
+def _t(n15, nv, frac, vid="v"):
+    return {"fecha_utc": "2025-01-01T14:00:00Z", "n_total": n15, "frac_area_brillante": frac,
+            "variantes": {vid: {"n_total": nv}}}
+
+
+def test_comparar_limpias_tapadas_y_sin_superficie_caliente():
+    from swir import comparar_variantes_nhi as cv
+    caliente = {"id": "c", "superficie_caliente": "medida"}
+    fria = {"id": "f", "superficie_caliente": "no_medida"}
+    series = {"c": (caliente, {"tomas": [_t(10, 12, 0.0), _t(0, 0, 0.1), _t(5, 0, 0.2), _t(0, 7, 0.9), _t(4, 4, 0.9),
+                                         {"fecha_utc": "x", "n_total": 3, "frac_area_brillante": 0.0}]}),
+              "f": (fria, {"tomas": [_t(0, 0, 0.0), _t(0, 2, 0.0), _t(1, 0, 0.0)]})}
+    filas = {f["area"]: f for f in cv.comparar(series, "v")}
+    c = filas["c"]
+    assert c["tomas_comunes"] == 5 and c["limpias"] == 3
+    assert c["pixeles_v15"] == 19 and c["pixeles_variante"] == 23 and c["tomas_con_diferencia"] == 3
+    assert c["acuerdo_presencia_limpias"] == round(2 / 3, 3) and c["mediana_dif_n_total_limpias"] == 0
+    assert c["tapadas_v15"] == 1 and c["tapadas_con_pixeles_variante"] == 1
+    assert c["con_pixeles_variante_sin_superficie_caliente"] is None
+    f = filas["f"]
+    assert f["con_pixeles_variante_sin_superficie_caliente"] == 1 and f["con_pixeles_v15_sin_superficie_caliente"] == 1
+
+
+def test_comparar_main_sin_variantes_no_escribe_y_sin_cambios_no_toca_la_hora(tmp_path, monkeypatch):
+    from swir import comparar_variantes_nhi as cv
+    ruta = tmp_path / "data" / "laboratorio_nhi" / "comparacion_variantes.json"
+    monkeypatch.setattr(cv, "RAIZ", tmp_path)
+    monkeypatch.setattr(cv, "leer_config", lambda: {"variantes_activas": [], "areas": []})
+    assert cv.main([]) == 0 and not ruta.exists()
+    (tmp_path / "data" / "laboratorio_nhi" / "c").mkdir(parents=True)
+    (tmp_path / "data" / "laboratorio_nhi" / "c" / "serie.json").write_text(json.dumps({"tomas": [_t(1, 2, 0.0)]}), encoding="utf-8")
+    monkeypatch.setattr(cv, "leer_config", lambda: {"variantes_activas": ["v"], "areas": [{"id": "c"}, {"id": "sin_serie"}]})
+    assert cv.main([]) == 0
+    d = json.loads(ruta.read_text(encoding="utf-8")); d["generado_utc"] = "antes"
+    ruta.write_text(json.dumps(d), encoding="utf-8")
+    assert cv.main([]) == 0
+    assert json.loads(ruta.read_text(encoding="utf-8"))["generado_utc"] == "antes", "sin cambios no hay commit diario"
+
+
+def test_solo_indice_tambien_compara_las_variantes(monkeypatch):
+    """El job final del flujo corre --solo-indice, con todas las series ya al día: ahí se rehace la comparación."""
+    from swir import comparar_variantes_nhi as cv
+    from swir import laboratorio_nhi as lab
+    orden = []
+    monkeypatch.setattr(lab, "indice", lambda *a, **k: orden.append("indice"))
+    monkeypatch.setattr(cv, "main", lambda argv=None: orden.append(("comparar", argv)) or 0)
+    assert lab.main(["--solo-indice"]) == 0
+    assert orden == ["indice", ("comparar", [])]
+    assert any("--solo-indice" in r for r in _runs(_wf()[1]["jobs"]["indice"]))
+
+
+# ── Tarea 11 (S234): visor ──
+FRONT = RAIZ / "frontend"
+
+
+def _node(prueba):
+    import shutil, subprocess
+    if not shutil.which("node"):
+        pytest.skip("sin node")
+    out = subprocess.run(["node", "-e", prueba], capture_output=True, text=True, encoding="utf-8", timeout=30)
+    assert out.returncode == 0, out.stderr
+    return json.loads(out.stdout)
+
+
+def test_visor_extra_en_node():
+    js = json.dumps(str(FRONT / "experimental" / "nhi_extra.js"))
+    r = _node(f"""const X = require({js});
+const areas = [{{id: "lascar_crater", volcan: "Lascar", ultima: "2026-12-10T14:30:00Z"}},
+               {{id: "villarrica_crater", volcan: "Villarrica", ultima: null}}];
+const ahora = Date.parse("2026-12-21T12:00:00Z");
+const t = {{id: "T", n_total: 1, n_alta: 1, n_media_baja: 0, n_extrema: 0, png_sin_pintar: true,
+           variantes: {{v: {{n_total: 3, n_alta: 2, n_media_baja: 0, n_extrema: 1, png: true}}}}}};
+const igual = {{id: "I", n_total: 1, variantes: {{v: {{n_total: 1, png: false}}}}}}, sin = {{id: "L", n_total: 4}};
+console.log(JSON.stringify([
+  X.areaPedida("?volcan=Lascar", areas), X.areaPedida("?area=villarrica_crater&volcan=Lascar", areas),
+  X.areaPedida("?volcan=Nadie", areas), X.areaPedida("", areas),
+  X.volcanSinArea("?volcan=Nadie", areas), X.volcanSinArea("?volcan=Lascar", areas), X.volcanSinArea("", areas),
+  X.textoFrescura(areas[0], ahora), X.textoFrescura(areas[1], ahora),
+  X.textoFrescura({{ultima: "2026-12-20T14:30:00Z"}}, ahora + 36e5 * 5),
+  X.conteos(t, null).n_total, X.conteos(t, "v").n_total, X.conteos(sin, "v").n_total,
+  X.sufijoRecorte(t, null), X.sufijoRecorte(t, "v"), X.sufijoRecorte(igual, "v"), X.sufijoRecorte(sin, "v")]));""")
+    assert r[:4] == ["lascar_crater", "villarrica_crater", None, None]
+    assert r[4:7] == ["Nadie", None, None]
+    assert r[7] == "última toma hace 10 días" and r[8] == "sin tomas todavía" and r[9] == "última toma hace 1 día"
+    assert r[10:13] == [1, 3, 4]
+    assert r[13:] == ["", "__v", "", ""], "sin variante, sin diferencia o sin bloque se muestra el recorte de v1.5"
+
+
+def test_visor_recorte_y_detalle_de_la_variante_en_node():
+    js = (FRONT / "experimental" / "nhi.js").read_text(encoding="utf-8")
+    trozo = js[js.index("const NUBE_PCT"):js.index("async function pintarMosaico")] \
+        + js[js.index("function detalleVariante"):js.index("async function abrir")]
+    extra = json.dumps(str(FRONT / "experimental" / "nhi_extra.js"))
+    r = _node(f"""const NHIX = require({extra}); const BASE = "B/";
+{trozo}
+estado.area = "a";
+const t = {{id: "X", sensor: "S2", n_total: 1, variantes: {{junto_a_calor: {{n_total: 3, n_alta: 2, n_media_baja: 0, n_extrema: 1, png: true}}}}}};
+const c = [estado.variante, urlRecorte(t, false), detalleVariante(t)];
+estado.variante = "junto_a_calor";
+c.push(urlRecorte(t, false), urlRecorte(t, true), detalleVariante(t), detalleVariante({{sensor: "L8", variantes: {{}}}}), detalleVariante({{sensor: "S2"}}));
+console.log(JSON.stringify(c));""")
+    assert r[:3] == [None, "B/a/recortes/X.png", ""], "al abrir la página se ve v1.5"
+    assert r[3:5] == ["B/a/recortes/X__junto_a_calor.png", "B/a/recortes/X_img.png"]
+    assert "Variante de laboratorio: <b>3</b>" in r[5] and "son del NHI Tool v1.5" in r[5]
+    assert "no aplica a Landsat" in r[6] and "sin calcular" in r[7]
+
+
+def test_visor_v15_por_defecto_y_variante_apagada_con_su_limite():
+    html = (FRONT / "experimental" / "nhi.html").read_text(encoding="utf-8")
+    js = (FRONT / "experimental" / "nhi.js").read_text(encoding="utf-8")
+    assert "No es MIROVA ni el VRP" in html and "CNR-IMAA" in html
+    assert html.index('src="nhi_extra.js"') < html.index('src="nhi.js"')
+    casilla = re.search(r'<input type="checkbox" id="chk-variante"[^>]*>', html).group(0)
+    assert "checked" not in casilla and re.search(r"\bvariante: null", js), "apagada por defecto"
+    assert 'id="nota-variante"' in html and ".limite" in js, "al encenderla se lee su límite"
+
+
+def test_historia_landsat_nombra_todos_los_volcanes_con_landsat():
+    """El párrafo decía cuatro volcanes cuando la serie ya tenía ocho."""
+    html = (FRONT / "experimental" / "nhi.html").read_text(encoding="utf-8")
+    p = re.sub(r"\s+", " ", html[html.index("<b>Historia Landsat.</b>"):html.index("</div>", html.index("<b>Historia Landsat.</b>"))])
+    rotulo = {"Villarrica": "Villarrica", "Lascar": "Láscar", "NevadosDeChillan": "Chillán", "PuyehueCordonCaulle": "Cordón Caulle",
+              "PlanchonPeteroa": "Planchón-Peteroa", "Chaiten": "Chaitén", "Isluga": "Isluga", "Tupungatito": "Tupungatito"}
+    for v in sorted({a["volcan"] for a in _config()["areas"]}):
+        assert rotulo[v] in p, v
+
+
+def test_la_pagina_swir_enlaza_al_laboratorio_y_la_vista_operacional_no_lee_sus_datos():
+    assert 'href="experimental/nhi.html"' in (FRONT / "swir.html").read_text(encoding="utf-8")
+    for f in [FRONT / n for n in ("index.html", "diario.html", "mosaico.html")] + \
+             [p for p in FRONT.glob("*.js") if p.name != "swir.js"]:
+        assert "laboratorio_nhi" not in f.read_text(encoding="utf-8"), f"{f.name} lee datos del laboratorio NHI"

@@ -34,9 +34,10 @@ version: 1
 frescura:
   max_dias_s2: 18
   max_dias_landsat: 24
-# S231. Variantes del NHI que se calculan además de v1.5, en las mismas tomas (swir/nhi_variantes.py). Vacía: la
-# variante de la lámina de Villarrica no tiene código entregado; se activa en su propio PR (plan S231, Tarea 15).
-variantes_activas: []
+# S234. Variantes del NHI que se calculan además de v1.5, en las mismas tomas (swir/nhi_variantes.py). El visor muestra
+# v1.5 y deja la variante como opción apagada, con su límite. «junto_a_calor» es de laboratorio, propia; la del autor de
+# la lámina de Villarrica no tiene código entregado y se activa en su propio PR (plan S231, Tarea 15).
+variantes_activas: [junto_a_calor]
 areas:
   - id: villarrica_crater
     volcan: Villarrica
