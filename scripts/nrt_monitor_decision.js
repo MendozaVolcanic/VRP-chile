@@ -287,6 +287,12 @@ const VIGILADOS_CADENCIA = [
   // el barrido haya trabajado: no cuenta (`excluirTitulo`, el run-name del workflow lo marca «(en seco)»).
   { wf: 'barrido-nrt-standard.yml', maxHoras: 192, excluirTitulo: '(en seco)',
     que: 'el barrido semanal de records NRT a Standard (miercoles 21:17 UTC, cron de GitHub)' },
+  // S235 (auditoria de Codex, ronda 18, A-04): el barrido semanal de huecos (barrido-huecos.yml, domingos 20:43 UTC, cron
+  // de GitHub). POR QUE: es lo unico que vuelve a buscar una pasada que salio de la ventana de 8 dias sin medirse, en los
+  // 11 y en los preliminares; si no llega, a los 30 dias esa pasada deja de figurar como no medida. 192 h = una semana
+  // mas 24 h: el mayor hueco entre sus 4 corridas programadas (2026-11-30 a 12-20) fue de 175,1 h.
+  { wf: 'barrido-huecos.yml', maxHoras: 192,
+    que: 'el barrido semanal de huecos de 9 a 30 dias (domingos 20:43 UTC, cron de GitHub)' },
   // S223 (auditoria de vigilantes). POR QUE: cada uno de estos avisa de algo, y si deja de correr su issue no se abre
   // nunca y el silencio se lee como «todo bien». Ventanas medidas sobre las corridas reales del 2026-11-14 al
   // 2026-12-14 (API de GitHub): con ellas la regla no habria alertado nunca en ese tramo (nulo, A110) y un corte

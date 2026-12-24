@@ -105,6 +105,7 @@ Si se mergea antes, o si un trabajo se apaga después, estos son los issues que 
 | `Cadencia: nrt-healthcheck.yml sin corrida en 26 h` | el chequeo de salud no corrió en 26 h | termina una corrida del chequeo |
 | `Cadencia: swir-diario.yml sin corrida en 26 h` | la capa SWIR no corrió en 26 h | termina una corrida de SWIR, verde o roja |
 | `Cadencia: barrido-nrt-standard.yml sin corrida en 192 h` | el barrido semanal de records NRT a Standard no terminó ninguna corrida en serio en 192 h (una semana más 24 h; un despacho en seco no cuenta) | termina una corrida del barrido que no sea en seco |
+| `Cadencia: barrido-huecos.yml sin corrida en 192 h` | (S235) el barrido semanal de huecos (domingos 20:43 UTC) no corrió en 8 días: nadie vuelve a buscar las pasadas de 9 a 30 días atrás que quedaron sin medir | termina una corrida del barrido, programada o despachada |
 | `Cadencia: pages-deploy.yml sin corrida verde en 4 h` | (S223) el sitio publicado no tuvo ningún despliegue VERDE en 4 h; una corrida roja no cuenta, porque deja el tablero con los datos de la última vez | termina un despliegue verde |
 | `Cadencia: vigilancia-pages.yml sin corrida en 5 h` | (S223) la revisión del sitio servido no terminó en 5 h (corre tras cada despliegue verde; los del bot la piden con un job propio) | termina una revisión |
 | `Cadencia: reproc-watchdog.yml sin corrida en 30 h` | (S223) el vigilante de reprocesos no corrió en 30 h (cron de GitHub cada hora; en 30 días llegó unas 2,5 veces al día) | termina una corrida del vigilante |
