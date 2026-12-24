@@ -34,6 +34,9 @@ version: 1
 frescura:
   max_dias_s2: 18
   max_dias_landsat: 24
+  # S236. Una toma que lleva estos días fallando deja la corrida roja. Criterio elegido, no medido: una falla de red se
+  # resuelve en la corrida siguiente, y con 5 quedan unos 10 días para arreglarla antes de que salga de la ventana de 15.
+  max_dias_toma_fallando: 5
 # S234. Variantes del NHI que se calculan además de v1.5, en las mismas tomas (swir/nhi_variantes.py). El visor muestra
 # v1.5 y deja la variante como opción apagada, con su límite. «junto_a_calor» es de laboratorio, propia; la del autor de
 # la lámina de Villarrica no tiene código entregado y se activa en su propio PR (plan S231, Tarea 15).
