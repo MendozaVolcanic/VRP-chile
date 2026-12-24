@@ -135,10 +135,20 @@
     return null;
   }
 
+  // S235: marca de un eje de fechas de Chart.js, en español (su adaptador trae sólo inglés: «Dec 24»). Chart.js la llama con
+  // el eje como `this`; `_unit` es la unidad que eligió. Hora local del navegador, la misma de las marcas del adaptador.
+  // Va también en archivo.html. Sólo texto del eje. Prueba: tests/test_tablero_presentacion_s235.py
+  function marcaFecha(ms) {
+    const d = new Date(ms), u = this && this._unit, dia = d.getDate() + " " + MESES[d.getMonth()];
+    if (u === "month" || u === "quarter") return MESES[d.getMonth()] + " " + d.getFullYear();
+    if (u === "year") return String(d.getFullYear());
+    return u === "hour" || u === "minute" ? dia + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") : dia;
+  }
+
   function noche(f) { return { desde: f, hasta: f }; }
 
   const Periodo = { desdeURL, aURL, esRango, esPorDefecto, intervalo, filtrar, necesitaHistoria, rotulo,
-                    rotuloCorto, desplazar, fechaDeX, noche, fechaValida, DIAS_LIVIANOS };
+                    rotuloCorto, desplazar, fechaDeX, marcaFecha, noche, fechaValida, DIAS_LIVIANOS };
   if (typeof module !== "undefined" && module.exports) module.exports = Periodo;
   else raiz.Periodo = Periodo;
 })(typeof window !== "undefined" ? window : this);
