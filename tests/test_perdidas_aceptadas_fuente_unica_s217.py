@@ -49,6 +49,14 @@ ACEPTADAS_S216 = {
     ("NevadosDeChillan", "MODIS", "2026-11-30 20:50"): 8.17,
     ("NevadosDeChillan", "MODIS", "2026-12-06 21:20"): 8.14,
 }
+# S237: las cuatro VIIRS diurnas de Chillán, límite aceptado (D39; tests/test_juzgadas_chillan_viirs_dia_s237.py).
+ACEPTADAS_S237 = {
+    ("NevadosDeChillan", "VIIRS750", "2026-10-24 18:12"): 8.41,
+    ("NevadosDeChillan", "VIIRS375", "2026-11-04 18:48"): 4.4,
+    ("NevadosDeChillan", "VIIRS750", "2026-11-18 18:42"): 3.36,
+    ("NevadosDeChillan", "VIIRS375", "2026-11-28 18:54"): 3.58,
+}
+ACEPTADAS = {**ACEPTADAS_S216, **ACEPTADAS_S237}
 CHILLAN = ("NevadosDeChillan", "MODIS", "2026-12-06 21:20")
 
 
@@ -61,8 +69,8 @@ def test_las_vigilancias_leen_los_archivos_del_modulo():
 
 
 def test_el_audit_acepta_lo_mismo_que_antes():
-    assert aw.PERDIDAS_ACEPTADAS_VRP == ACEPTADAS_S216
-    assert set(aw.PERDIDAS_ACEPTADAS) == set(ACEPTADAS_S216)
+    assert aw.PERDIDAS_ACEPTADAS_VRP == ACEPTADAS
+    assert set(aw.PERDIDAS_ACEPTADAS) == set(ACEPTADAS)
 
 
 def test_el_audit_acepta_exactamente_las_juzgadas():
@@ -115,7 +123,7 @@ def _ambos(rutas):
 
 def test_copias_sin_mutar_dan_lo_de_hoy(copias):
     audit, vig = _ambos(copias)
-    assert audit == vig == ACEPTADAS_S216
+    assert audit == vig == ACEPTADAS
 
 
 def test_quitar_una_entrada_la_saca_de_los_dos(copias):
@@ -123,7 +131,7 @@ def test_quitar_una_entrada_la_saca_de_los_dos(copias):
     _editar(modis, lambda ps: ps.remove(next(p for p in ps if (p["volcano"], p["sensor"], p["fecha_utc"]) == CHILLAN)))
     audit, vig = _ambos(copias)
     assert CHILLAN not in audit and CHILLAN not in vig
-    assert audit == vig == {k: v for k, v in ACEPTADAS_S216.items() if k != CHILLAN}
+    assert audit == vig == {k: v for k, v in ACEPTADAS.items() if k != CHILLAN}
 
 
 def test_cambiar_el_sensor_cambia_la_clave_en_los_dos(copias):
@@ -193,7 +201,7 @@ def test_una_entrada_mal_escrita_no_se_acepta_ni_hace_caer(copias):
         ps[0]["fecha_utc"] = "2026-11-19T02:30"
     _editar(modis, mala)
     motivos, vrp, avisos = pa.aceptadas_con_avisos(copias)
-    assert ("Chaiten", "MODIS", "2026-11-19 02:30") not in vrp and len(vrp) == len(ACEPTADAS_S216) - 1
+    assert ("Chaiten", "MODIS", "2026-11-19 02:30") not in vrp and len(vrp) == len(ACEPTADAS) - 1
     assert len(avisos) == 1 and "2026-11-19T02:30" in avisos[0]
 
 
@@ -422,7 +430,7 @@ def test_archivo_ausente_no_aporta_nada_y_avisa(copias, tmp_path):
     falta = str(tmp_path / "no_existe.json")
     rutas = [falta if r == copias[pa.FUENTES.index(pa.JUZGADAS_GUARDIA_MODIS)] else r for r in copias]
     motivos, vrp, avisos = pa.aceptadas_con_avisos(rutas)
-    assert vrp == {PCC: 1.19}
+    assert vrp == {PCC: 1.19, **ACEPTADAS_S237}
     assert len(avisos) == 1 and "no_existe.json" in avisos[0]
 
 
