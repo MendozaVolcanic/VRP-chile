@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" /> <link rel="stylesheet" href="vista_volcan.css" /><!-- S180: tarjeta mínima y pestañas por sensor; en la misma línea para no correr las citas archivo:línea (guard G8) -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script id="guardia-carga">/* S235: si un .js del tablero no llega, la página se detenía en «Cargando» sin decirlo; al terminar bien, la carga reescribe este texto. Prueba: tests/test_tablero_presentacion_s235.py */ window.addEventListener("error", e => { if (!e.message) return; const t = document.getElementById("status-text") || document.getElementById("updated-label"), g = document.getElementById("grid"), m = "No se pudo cargar el tablero; recarga la página"; if (t && /Cargando/.test(t.textContent)) { t.textContent = m; if (t.previousElementSibling) t.previousElementSibling.className = "status-dot mon-stale"; } else if (!t && g && !g.children.length) g.textContent = m; });</script> <script src="periodo.js"></script><!-- S153: período (noche o rango) común a las tres vistas --> <script src="diurno.js"></script><!-- S193: qué pasada nuestra es diurna (MODIS de día) y su sol; misma línea por G8 --> <script src="etiqueta_sensor.js"></script><!-- S220: nombre del sensor con satélite y resolución (sólo display); misma línea por G8 -->
-<script src="volcanes.js"></script><!-- S221: lista de volcanes, compartida con mosaico.html --> <script src="cambio_detector.js"></script><!-- S153: marca de la fecha de adopción del detector K (aviso y línea vertical) --> <script>if (typeof CambioDetector === "undefined") console.error("VRP Chile: no cargó cambio_detector.js; los filtros de cirrus y campo difuso ocultan también los records de la vía «código MIROVA» (regla anterior a S173)");</script><!-- S173 S1 (VPR944-02): la exención de la vía cae a la regla anterior si el módulo no carga; esto lo dice en consola. Misma línea por el guard G8 --> <script src="cese_plataformas.js"></script><!-- S159: aviso del cese de Suomi NPP (NASA, 2026-11-02 13:00 UTC) y línea vertical; en la misma línea para no correr las citas archivo:línea del CLAUDE.md (guard G8) --> <script src="agua.js"></script><!-- S193: capa de cuerpos de agua y marca «píxel más caliente sobre agua» (sólo display); misma línea por G8 --> <script src="cumbre.js"></script><!-- S194: marca «también hay calor en la cumbre» (sólo display); misma línea por G8 --> <script src="crater_no_medido.js"></script><!-- S194: marca «cráter no medido» (MIR perdida o saturada sobre el cráter; sólo display); misma línea por G8 --> <script src="miniaturas.js"></script><!-- S184: panel «Últimas 10 pasadas» (miniaturas por pasada); misma línea por el guard G8 --> <script src="cobertura.js"></script><!-- S199 (F6-112): pasadas no medidas (data/cobertura/; sólo display); misma línea por G8 --> <script src="descargas.js"></script><!-- S205: botones de descarga CSV de las tablas tal como se ven (sólo display); misma línea por G8 --> <script src="descarga_todo.js"></script><!-- S228: un CSV con todas las pasadas de todos los volcanes (sólo display); misma línea por G8 --> <script src="kmz_pixeles.js"></script><!-- S209: KMZ de los píxeles alertados para Google Earth (sólo display); misma línea por G8 --> <script src="esquinas_grillas.js"></script><!-- S226: esquinas de la grilla de MIROVA para poner las miniaturas en Google Earth (generado por scripts/generar_esquinas_grillas.py; sólo display); misma línea por G8 --> <script src="vista_grafico.js"></script><!-- S205: un solo panel de evolución con selector de ventana y «Ampliar» (sólo display); misma línea por G8 --> <script src="tabla_pasadas.js"></script><!-- S205: «Mostrar 20 más» al pie de «Últimas pasadas» (sólo display); misma línea por G8 --> <script src="grilla_preliminares.js"></script><!-- S205: los 32 preliminares en un bloque plegable con tarjetas compactas (sólo display); misma línea por G8 --> <script src="historia_34.js"></script><!-- S205: historia de los 32 a pedido (data/historia_34/, sólo display); misma línea por G8 --> <script src="provisorio_nrt.js"></script><!-- S219: marca «provisorio (NRT)» en las pasadas sin su Standard (sólo display); misma línea por G8 --> <script>if (typeof ProvisorioNrt === "undefined") console.warn("VRP Chile: no cargó provisorio_nrt.js; las pasadas NRT se ven sin el rótulo «provisorio (NRT)»");</script> <script src="azufral.js"></script><!-- S220: aviso «la potencia puede incluir el campo geotermal El Azufral» en Cordón Caulle (sólo display); misma línea por G8 --> <script>if (typeof AzufralTablero === "undefined") console.warn("VRP Chile: no cargó azufral.js; las pasadas de Cordón Caulle se ven sin el aviso del campo geotermal El Azufral");</script> <script src="aviso_nuevo.js"></script><!-- S222: recuadro de dato nuevo en las tarjetas (sólo display); misma línea por G8 --> <script src="nubes.js"></script><!-- S222: nubosidad del modelo (Open-Meteo) en las tarjetas (sólo display); misma línea por G8 --> <script>if (typeof AvisoNuevo === "undefined") console.warn("VRP Chile: no cargó aviso_nuevo.js; las tarjetas no marcan las pasadas nuevas");</script> <script src="evaluacion_preliminares.js"></script><!-- S230: evaluación por volcán preliminar de la auditoría S230 (sólo display); misma línea por G8 -->
+<script src="volcanes.js"></script><!-- S221: lista de volcanes, compartida con mosaico.html --> <script src="cambio_detector.js"></script><!-- S153: marca de la fecha de adopción del detector K (aviso y línea vertical) --> <script>if (typeof CambioDetector === "undefined") console.error("VRP Chile: no cargó cambio_detector.js; los filtros de cirrus y campo difuso ocultan también los records de la vía «código MIROVA» (regla anterior a S173)");</script><!-- S173 S1 (VPR944-02): la exención de la vía cae a la regla anterior si el módulo no carga; esto lo dice en consola. Misma línea por el guard G8 --> <script src="cese_plataformas.js"></script><!-- S159: aviso del cese de Suomi NPP (NASA, 2026-11-02 13:00 UTC) y línea vertical; en la misma línea para no correr las citas archivo:línea del CLAUDE.md (guard G8) --> <script src="agua.js"></script><!-- S193: capa de cuerpos de agua y marca «píxel más caliente sobre agua» (sólo display); misma línea por G8 --> <script src="cumbre.js"></script><!-- S194: marca «también hay calor en la cumbre» (sólo display); misma línea por G8 --> <script src="crater_no_medido.js"></script><!-- S194: marca «cráter no medido» (MIR perdida o saturada sobre el cráter; sólo display); misma línea por G8 --> <script src="miniaturas.js"></script><!-- S184: panel «Últimas 10 pasadas» (miniaturas por pasada); misma línea por el guard G8 --> <script src="cobertura.js"></script><!-- S199 (F6-112): pasadas no medidas (data/cobertura/; sólo display); misma línea por G8 --> <script src="descargas.js"></script><!-- S205: botones de descarga CSV de las tablas tal como se ven (sólo display); misma línea por G8 --> <script src="descarga_todo.js"></script><!-- S228: un CSV con todas las pasadas de todos los volcanes (sólo display); misma línea por G8 --> <script src="kmz_pixeles.js"></script><!-- S209: KMZ de los píxeles alertados para Google Earth (sólo display); misma línea por G8 --> <script src="esquinas_grillas.js"></script><!-- S226: esquinas de la grilla de MIROVA para poner las miniaturas en Google Earth (generado por scripts/generar_esquinas_grillas.py; sólo display); misma línea por G8 --> <script src="vista_grafico.js"></script><!-- S205: un solo panel de evolución con selector de ventana y «Ampliar» (sólo display); misma línea por G8 --> <script src="tabla_pasadas.js"></script><!-- S205: «Mostrar 20 más» al pie de «Últimas pasadas» (sólo display); misma línea por G8 --> <script src="grilla_preliminares.js"></script><!-- S205: los 32 preliminares en un bloque plegable con tarjetas compactas (sólo display); misma línea por G8 --> <script src="historia_34.js"></script><!-- S205: historia de los 32 a pedido (data/historia_34/, sólo display); misma línea por G8 --> <script src="provisorio_nrt.js"></script><!-- S219: marca «provisorio (NRT)» en las pasadas sin su Standard (sólo display); misma línea por G8 --> <script>if (typeof ProvisorioNrt === "undefined") console.warn("VRP Chile: no cargó provisorio_nrt.js; las pasadas NRT se ven sin el rótulo «provisorio (NRT)»");</script> <script src="azufral.js"></script><!-- S220: aviso «la potencia puede incluir el campo geotermal El Azufral» en Cordón Caulle (sólo display); misma línea por G8 --> <script>if (typeof AzufralTablero === "undefined") console.warn("VRP Chile: no cargó azufral.js; las pasadas de Cordón Caulle se ven sin el aviso del campo geotermal El Azufral");</script> <script src="aviso_nuevo.js"></script><!-- S222: recuadro de dato nuevo en las tarjetas (sólo display); misma línea por G8 --> <script src="nubes.js"></script><script src="anoche.js"></script><!-- S222: nubosidad del modelo (Open-Meteo) en las tarjetas (sólo display); misma línea por G8 --> <script>if (typeof AvisoNuevo === "undefined") console.warn("VRP Chile: no cargó aviso_nuevo.js; las tarjetas no marcan las pasadas nuevas");</script> <script src="evaluacion_preliminares.js"></script><!-- S230: evaluación por volcán preliminar de la auditoría S230 (sólo display); misma línea por G8 -->
   <style>
     .rango-ctl { display:inline-flex; gap:4px; align-items:center; }
     .rango-ctl[hidden] { display:none; }
@@ -401,7 +401,7 @@
     }
     .chart-panel h4 { font-size: 0.78rem; font-weight: 600; margin-bottom: 8px; color: var(--text); }
     .chart-panel .chart-wrapper { height: 280px; }
-  </style><link rel="stylesheet" href="celular_index.css" /><!-- S213: celular y tablet (sólo @media; escritorio no cambia); después del <style> para ganar en el orden, y en la misma línea por el guard G8 -->
+  </style><link rel="stylesheet" href="celular_index.css" /><link rel="stylesheet" href="anoche.css" /><!-- S213: celular y tablet (sólo @media; escritorio no cambia); después del <style> para ganar en el orden, y en la misma línea por el guard G8 -->
 </head>
 <body>
 
@@ -756,7 +756,7 @@
   });
 </script>
 
-<div class="alert-summary" id="alert-summary"></div>
+<div class="linea-anoche" id="anoche" hidden></div><!-- S237: anoche.js --><div class="alert-summary" id="alert-summary"></div>
 
 <div class="controls">
   <div>
@@ -3132,6 +3132,19 @@ window.addEventListener("storage", (ev) => {
   pintarAvisoNuevos();
 });
 
+// S237 (aprobado por Nicolás el 2026-12-24): línea «Anoche» (anoche.js). Decide con las funciones de la tarjeta de esta página, sobre
+// las pasadas de la última noche. Se repinta con las tarjetas y cada vez que llega la nubosidad del modelo.
+function pintarAnoche() {
+  if (typeof AnocheTablero === "undefined") return;
+  AnocheTablero.pintar(document.getElementById("anoche"), { volcanes: VOLCANOES, datosDe: v => allData[v.name], ahoraMs: Date.now(),
+    detDe: (v, recs) => latestDetection(recs, includeFarDistance, v.inner_radius_km ?? 10),
+    rotuloDe: (vrp, recs, v) => rotuloVolcan(getLevel(vrp), recs, v.name),
+    cumbreDe: (v, recs) => typeof CumbreTablero !== "undefined" && !!CumbreTablero.ultimaLejanaConCumbre(recs, v.inner_radius_km, -Infinity, r => isValidDetection(r) && isSensorVisible(r) && !isThermalArtifact(r, v.inner_radius_km ?? 10), parseUtcMs),
+    noMidio: r => typeof CraterNoMedido !== "undefined" && !(r.diag_codigo_mirova && r.diag_codigo_mirova.motivo_vacio) && CraterNoMedido.esNoMedido(CraterNoMedido.craterNoMedido(r)),
+    filtro: [SENSORS.filter(s => !sensorVisible[s.key]).map(s => s.label + " apagado en la leyenda: no cuenta.").join(" "), includeFarDistance ? "Incluye detecciones lejanas." : ""].filter(Boolean).join(" "),
+    sinNube: (v, recs) => typeof NubesTablero === "undefined" || !NubesTablero.hayDato(v.name, pasadasQueMidieron(recs)),
+    cobertura: typeof CoberturaTablero === "undefined" ? null : CoberturaTablero, mw: x => x.toFixed(2) + (esValorCensurado(x) ? " MW (tope)" : " MW") });
+}
 function buildCards() {
   _headerWorst = null; _atraso34 = 0;
   for (const c of _miniGraficos) { try { c.destroy(); } catch (e) {} }
@@ -3331,6 +3344,7 @@ function buildCards() {
   });
   if (grid34) GrillaPreliminares.ajustar(document.getElementById("grilla-34"), { n: VOLCANOES.filter(esPreliminar).length, conAnomalia: n34Anom, atrasados: n34Atraso, orden: ordenTarjetas, rotulo: ROTULO_PRELIMINAR, ayuda: TXT_PRELIMINAR });
   pintarAvisoNuevos();   // S222: el aviso «Dato nuevo» junto a «Ordenar volcanes», con las tarjetas recién armadas
+  pintarAnoche();   // S237
   _atraso34 = n34Atraso; avisoFallasEncabezado();   // R4FEF-109: el encabezado no dice «Sistema Operativo» si faltó un archivo
   // S215 (acta S213, decisión 3, A-301): «MODIS: sin pasadas nocturnas desde ...» bajo el encabezado mientras una plataforma
   // no da noche en más de la mitad de los Tier A (frontend/cobertura.js, pintarSinNoche; el sondeo lo rejuzga con
@@ -3799,6 +3813,14 @@ function renderDetail() {
     const cab = panelGrafico && panelGrafico.querySelector ? panelGrafico.querySelector(".vg-cab") : null;
     (cab || dp).appendChild(comparar);
   }
+  // S237 (aprobado por Nicolás el 2026-12-25) POR QUÉ: aquí se ve sólo el VRP; en series.html este volcán con todas sus
+  // series (MIROVA, NHI, temperatura, luz nocturna, nubes) sobre el mismo eje de fechas. Prueba: tests/test_series_volcan_s237.py
+  const juntas = el("a", "enlace-series");
+  juntas.href = "series.html?volcano=" + encodeURIComponent(v.name);
+  juntas.textContent = "Ver todas las series juntas →";
+  juntas.title = "Todas las series de tiempo que hay de este volcán, una sobre otra con el mismo eje de fechas";
+  juntas.style.cssText = "color:#4fc3f7;font-size:0.8rem;text-decoration:none;border:1px solid #1a3a5c;border-radius:4px;padding:3px 9px;white-space:nowrap;";
+  ((panelGrafico && panelGrafico.querySelector && panelGrafico.querySelector(".vg-cab")) || dp).appendChild(juntas);
   if (typeof Miniaturas !== "undefined") Miniaturas.montar(dp, v.name, { sensor: detailSensor, getLevel, fmtHora: fmtLocalCL, radioKm: innerKm, recordDe: (e) => d.records.find(x => x.datetime_utc === e.datetime_utc && x.sensor === e.sensor) || null, vrpDe: (e, r) => r ? eqVrp(r) : null, kmzDe: (r) => { const pm = pixelesMedidos(r); return { record: r, pixeles: pm.pixeles, vrpMw: eqVrp(r), via: pm.via, ladoKm: pm.ladoKm }; }, volcanKmz: () => ({ name: v.name, label: v.display || v.name, lat: v.lat, lon: v.lon, vent_lat: v.vent_lat, vent_lon: v.vent_lon }) });   // S226: kmzDe y volcanKmz para «⭳ KMZ de las marcadas» (la misma conversión que el KMZ del mapa, A102). S184: «Últimas 10 pasadas» (frontend/miniaturas.js); S205: justo bajo el gráfico, antes del mapa y la tabla (es lo primero que el turno mira después de la curva); una sola línea por el guard G8. R4FB-V202 (S199): sin record no se cae a e.vrp_mw (suma de todos los alertados, lejanas incluidas): la tarjeta dice «Sin dato del tablero»
 
   // S180: el mapa de píxeles va antes de la tabla, como en MIROVA (gráfico, mapa, últimas pasadas); se arma más abajo.
@@ -6195,7 +6217,7 @@ async function iniciarTablero() {
   let cubiertos = "";
   const pedirNubes = () => { if (typeof NubesTablero !== "undefined") NubesTablero.alLlegar(VOLCANOES, () => {
     const ahora = VOLCANOES.filter(v => tituloNube((allData[v.name] || {}).records, v.name)).map(v => v.name).join();
-    if (ahora === cubiertos) return;
+    if (ahora === cubiertos) { pintarAnoche(); return; }   // S237: la noche puede cambiar aunque ninguna tarjeta cambie
     cubiertos = ahora; buildCards(); buildOverviewMap();
     if (_pintarRotuloDetalle) _pintarRotuloDetalle();
   }); };
@@ -6235,6 +6257,7 @@ async function iniciarTablero() {
     const changed = VOLCANOES.filter(v => firma(v) !== prev[v.name]);
     if (changed.length === 0) {   // sin datos nuevos → no re-renderizar
       if (typeof CoberturaTablero !== "undefined" && CoberturaTablero.repintar) CoberturaTablero.repintar();   // R4FEF-106: un hueco nuevo de NASA aparece igual
+      pintarAnoche();   // S237: a las 11 UTC cambia la noche aunque no haya datos nuevos
       return;
     }
     buildAlertSummary();
