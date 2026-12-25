@@ -171,6 +171,30 @@ def test_otra_pasada_del_mismo_dia_no_hereda_la_hora():
     assert _lista(e) == [(M1, P, "sin_explicacion", T1)]
 
 
+def test_cada_pasada_guarda_su_propia_hora():
+    """Verificador de #1440: `desde_utc` de no_medidas es del día entero; una pasada no hereda ni pierde su hora por otra."""
+    e = _act(None, _cob(_b([M1, M2], T1), fallas=[_falla(M1)]), records=())
+    assert e["primera_hora"] == {P: {M1: T1}} and _lista(e) == [(M2, P, "sin_explicacion", T1)]
+    e = _act({**e, "sin_record": []}, _cob(_b([M1, M2], T2), fallas=[_falla(M1), _falla(M2)]), records=())
+    assert e["no_medidas"][0]["desde_utc"] == T1 and e["primera_hora"] == {P: {M1: T1, M2: T2}}
+    e = _act(e, _cob(_b([M1, M2], T3)), records=())
+    assert _lista(e) == [(M2, P, "sin_explicacion", T2), (M1, P, "sin_explicacion", T1)] and e["primera_hora"] == {}
+
+
+def test_no_pierde_la_hora_si_otra_pasada_del_dia_fallo_antes():
+    e = _act(None, _cob(_b([M1, M2], T1)), records=())
+    e = _act({**e, "sin_record": [x for x in e["sin_record"] if x["minuto"] == M1]},
+             _cob(_b([M1, M2], T2), fallas=[_falla(M2)]), records=())
+    e = _act(e, _cob(_b([M1, M2], T3), fallas=[_falla(M1), _falla(M2)]), records=())
+    assert e["primera_hora"] == {P: {M1: T1, M2: T2}}
+    assert (M1, P, "sin_explicacion", T1) in _lista(_act(e, _cob(_b([M1, M2], T3)), records=()))
+
+
+def test_si_el_procesador_la_leyo_cuenta_aunque_diga_que_no_se_procesa():
+    e = _act(None, _cob(_b([M1, M2], no_procesa=[M1]), incidencias=[_inc(M1)]))
+    assert [x["minuto"] for x in e["sin_record"]] == [M1]
+
+
 def test_el_motivo_del_procesador_no_se_pierde_por_una_corrida_que_no_explica():
     e = _act(None, _cob(_b([M1, M2], T1), incidencias=[_inc(M1)]))
     assert _lista(_act(e, _cob(_b([M1, M2], T2)))) == [(M1, P, "otro", T1)]

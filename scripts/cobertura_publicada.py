@@ -71,7 +71,9 @@ No entran las que el perfil no procesa a propósito (`no_procesa`: de día en la
 Es una lista APARTE porque `no_medidas` es lo que el tablero pinta como «sin medir»: medido en la historia hasta el
 2026-12-25, dejar ahí las pendientes hasta que hubiera record habría mostrado de más 201 pasadas en los 11. Una pendiente
 que se vuelve a bajar y no deja record sale de `no_medidas`, como siempre, y pasa a esta lista con su primera hora; si
-falla de nuevo, vuelve a `no_medidas` con esa misma hora. Pruebas: tests/test_pasadas_sin_record_s237.py y tests/test_borde_pasada_s237.py.
+falla de nuevo, vuelve a `no_medidas` con esa misma hora. `primera_hora` ({plataforma: {minuto: hora}}) guarda la de cada
+pasada de `no_medidas`, porque su `desde_utc` es del día entero. Pruebas: tests/test_pasadas_sin_record_s237.py y
+tests/test_borde_pasada_s237.py.
 
 Sólo biblioteca estándar. Uso (nrt.yml y barrido-huecos.yml):
 
@@ -189,10 +191,11 @@ def _siguen_sin_medir(previo: dict, o: dict) -> list:
     return quedan
 
 
-def _pasadas_de(no_medidas) -> dict:
-    """{(plataforma, minuto): primera hora} de las pasadas con minuto de una lista `no_medidas`."""
-    return {(it["plataforma"], p["minuto"]): it.get("desde_utc") for it in no_medidas
-            for p in it.get("pasadas") or [] if p.get("minuto")}
+def _pasadas_de(no_medidas, horas: dict | None = None) -> dict:
+    """{(plataforma, minuto): primera hora} de las pasadas con minuto de una lista `no_medidas`. `horas` es el
+    `primera_hora` publicado; sin él (archivo anterior a S237) vale la hora del día entero."""
+    return {(it["plataforma"], p["minuto"]): ((horas or {}).get(it["plataforma"]) or {}).get(p["minuto"]) or it.get("desde_utc")
+            for it in no_medidas for p in it.get("pasadas") or [] if p.get("minuto")}
 
 
 def pasadas_sin_record(anteriores: dict, antes: dict, no_medidas: list, cobertura: dict, volcan: str,
@@ -244,7 +247,7 @@ def actualizar(estado: dict | None, cobertura: dict, volcan: str, ahora: datetim
     cerrados = {f: set(ps) for f, ps in (estado.get("dias_cerrados") or {}).items()}
 
     obs = observaciones(cobertura, volcan)
-    antes = _pasadas_de(pendientes.values())
+    antes = _pasadas_de(pendientes.values(), estado.get("primera_hora"))
     anteriores = {(x["plataforma"], x["minuto"]): x for x in estado.get("sin_record") or []}   # S237
     # S237 POR QUÉ: que el satélite pase de lado no cambia al volver a bajar el archivo. Las nueve pasadas que en diciembre
     # de 2026 quedaron más de 30 h «no medidas» se habían descartado una semana antes, y falló la segunda descarga.
@@ -312,6 +315,12 @@ def actualizar(estado: dict | None, cobertura: dict, volcan: str, ahora: datetim
     desde = (ahora.astimezone(timezone.utc) - timedelta(days=VENTANA_DIAS)).strftime("%Y-%m-%d")
     no_medidas = sorted((it for it in pendientes.values() if it["fecha"] >= desde),
                         key=lambda it: (it["fecha"], it["plataforma"]), reverse=True)
+    # S237 POR QUÉ: `desde_utc` de no_medidas es del día y plataforma. Si una pasada falta desde el 19 y otra del mismo día
+    # falla recién el 24, la segunda heredaba el 19. `primera_hora` guarda la de cada una, sin cambiar `no_medidas`.
+    primera_hora: dict = {}
+    for (plat, m) in sorted(_pasadas_de(no_medidas)):
+        primera_hora.setdefault(plat, {})[m] = (antes.get((plat, m)) or (anteriores.get((plat, m)) or {}).get("desde_utc")
+                                                or (obs.get((m[:10], plat)) or {}).get("utc") or _iso(ahora))
     dias_cerrados = {f: sorted(ps) for f, ps in sorted(cerrados.items()) if f >= desde and ps}
     # S214 (VC-03): se juzga sólo lo que los records permiten; lo demás conserva su marca anterior dentro de la ventana
     # y de los días cerrados (ver sin_pasada_nocturna).
@@ -320,6 +329,7 @@ def actualizar(estado: dict | None, cobertura: dict, volcan: str, ahora: datetim
             "no_medidas": no_medidas,
             "dias_cerrados": dias_cerrados,
             "sin_pasada_nocturna": dict(sorted(sin_noche.items())),
+            "primera_hora": primera_hora,
             "sin_record": pasadas_sin_record(anteriores, antes, no_medidas, cobertura, volcan, obs, records, desde)}
 
 
