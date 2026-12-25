@@ -4005,3 +4005,54 @@ mismo lector y podría tener el mismo defecto, pero no saturó en ninguno de los
 marca, y su techo es otro (Reported Range 605,77): no se cambia. MODIS no tiene este defecto: la saturación de la banda
 22 es un DN de bandera (65533) y el lector cae a la banda 21 (la doble saturación es D24). La historia publicada se
 reprocesa después del merge, con decisión aparte.
+
+## D39: Alertas diurnas de MIROVA que la vía no reproduce: seis VIIRS de Nevados de Chillán y cinco MODIS. **LÍMITE ACEPTADO, causa desconocida (aprobado por Nicolás el 2026-12-24; nada cambia en el código)** S231/S232/S234/S237
+
+**Qué es, en lenguaje de geólogo.** De día el Sol se refleja en roca, nieve y nube, y en 4 µm ese brillo se parece al calor.
+Por eso de día no basta con que un píxel esté más brillante que su entorno: tiene que superarlo por mucho (15 desviaciones del
+fondo, en NTI y en ETI a la vez, y nunca menos de 0,02). Un foco chico dentro de un píxel de 375, 750 o 1000 m queda justo en ese borde, y MIROVA y
+nosotros podemos caer a lados distintos mirando la misma escena.
+
+**Las VIIRS de Nevados de Chillán** (issues #1399, #1401 y #1402). Son calor volcánico real: en cinco de las seis
+publicamos la otra banda de la misma pasada, y la imagen de MIROVA de la del 28 de noviembre muestra el foco en el cráter. La vía midió las
+seis y no alertó ninguna celda. El margen es el contraste sobre el umbral; alerta si los dos llegan a 1.
+
+| Pasada (UTC) | Sensor | MIROVA | Margen NTI | Margen ETI | Canal |
+|---|---|---|---|---|---|
+| 2026-10-24 18:12 | VIIRS 750 | 8,41 MW | 0,985 | 1,031 | tabla |
+| 2026-11-04 18:48 | VIIRS 375 | 4,40 MW | 0,761 | 0,836 | tabla |
+| 2026-11-18 18:42 | VIIRS 750 | 3,36 MW | 1,000 | 0,936 | tabla |
+| 2026-11-28 18:54 | VIIRS 375 | 3,58 MW | 0,957 | 1,017 | tabla |
+| 2026-10-14 18:42 | VIIRS 375 | 4,24 MW | 1,111 | 0,986 | sólo OCR |
+| 2026-11-07 18:48 | VIIRS 375 | 1,9 MW | 0,801 | 1,368 | sólo OCR |
+
+Descartado: el código de hoy, la caja, la grilla y la geolocalización (la imagen de MIROVA calza con la nuestra, la de NASA, y no con la de
+NOAA; S232) y, en VIIRS 750, la versión del producto. Queda la decisión de MIROVA, que no se puede comprobar con lo que publica: no
+publica su código de VIIRS 375 ni su ETI. La del 4 de noviembre queda al 76 % y la del 7 de noviembre al 80 %: no son casos de borde y tampoco tienen explicación.
+
+**Las cinco MODIS de día** (S234). Son débiles y con el Sol bajo. A diferencia de las de Chillán, **no hay prueba de que ninguna
+sea calor volcánico**, y la de Chaitén del 27 de agosto casi seguro no lo es: la celda está a 223 K, la cima de una nube fría.
+
+| Pasada (UTC) | Volcán | MIROVA |
+|---|---|---|
+| 2026-03-17 13:15 | Nevados de Chillán | 1,06 MW a 1,41 km |
+| 2026-05-28 20:55 | Chaitén | 0,74 MW a 3,61 km |
+| 2026-05-29 19:55 | Villarrica | 1,83 MW a 2,0 km |
+| 2026-06-19 20:05 | Chaitén | 0,46 MW a 3,16 km |
+| 2026-08-27 13:00 | Chaitén | 0,14 MW a 1,41 km |
+
+La explicación que mejor calza es que MIROVA procese algunos gránulos de día con la vara de la noche (certeza media en Chaitén 27 de
+agosto, media a baja en Villarrica, baja en Chillán); ninguna prueba sellada la confirmó, y Chaitén 28 de mayo y 19 de junio quedan sin explicar.
+
+**Por qué se acepta.** Bajar el umbral diurno no acerca a MIROVA. En VIIRS, recuperar tres de las de Chillán enciende al menos 8
+pasadas que MIROVA no publica. En MODIS, usar siempre la vara de la noche sumaría 72 pasadas con alerta desde septiembre, y en 67 de ellas
+MIROVA dijo RUTINA.
+
+**Qué lo reabre.** Que MIROVA publique o cuente cómo decide de día; que una alerta diurna de MIROVA se pierda lejos del umbral con calor
+confirmado por otra banda, como la del 4 de noviembre; o que el número de pérdidas diurnas crezca. Aceptar estas pasadas no acepta
+las que vengan: cada alerta diurna nueva de 1 MW o más en la tabla de MIROVA sigue avisando con nombre y fecha. Las que llegan sólo por el
+OCR sin distancia, como las dos de arriba, no avisan: tampoco avisaban antes. Las cuatro MODIS de Chillán de noviembre y diciembre y la
+nocturna de Chaitén del 19 de noviembre son otras, ya anotadas en `experiments/_s171_modd_adopcion/sombra_pasadas_juzgadas_modis.json`.
+
+**Evidencia (fuera del repo).** `C:\vrp-trabajo\temporales\s231\chillan_4_diurnas\INFORME.md`, `C:\vrp-trabajo\temporales\s232\chillan\INFORME.md`
+(corrige a S231: la geolocalización no es la causa) y `C:\vrp-trabajo\temporales\s234\modis_diurno\INFORME.md`, los tres con verificador limpio.

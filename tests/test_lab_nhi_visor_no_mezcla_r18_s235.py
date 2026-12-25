@@ -56,7 +56,7 @@ for (const f of ["nhi_extra.js", "nhi.js"]) vm.runInContext(fs.readFileSync(DIR 
 const E = () => vm.runInContext("({area: estado.area, serie: estado.serie && estado.serie.area.nombre})", ctx);
 const fichas = () => els.mosaico.hijos.map((d) => d._h.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim());
 const elegir = (id) => { els["sel-area"].value = id; return els["sel-area"].onchange(); };
-(async () => { await dormir(30); const R = await (async () => { PRUEBA })(); console.log(JSON.stringify(R)); })().catch((e) => { console.error(e); process.exit(1); });
+(async () => { for (let i = 0; i < 500 && !E().serie; i++) await dormir(10); await dormir(10); const R = await (async () => { PRUEBA })(); console.log(JSON.stringify(R)); })().catch((e) => { console.error(e); process.exit(1); });
 """
 
 

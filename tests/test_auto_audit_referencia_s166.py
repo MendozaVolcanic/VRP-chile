@@ -165,6 +165,8 @@ def _correr_main(tmp_path, monkeypatch, con_normal):
     monkeypatch.setattr(aa, "datetime", _Reloj)
     monkeypatch.setattr(aa, "leer_frontera_k", lambda *a, **k: FRONTERA)
     monkeypatch.setattr(aa, "alertas_mirova", lambda *a, **k: [])
+    # S237: 60 días sin una alerta de VIIRS 375 degradan (tabla sospechosa). Aquí la lista vacía es del escenario, no de la tabla.
+    monkeypatch.setattr(aa, "aviso_tabla_noche", lambda *a, **k: ({"error": "fuera de esta prueba"}, [], []))
     monkeypatch.setattr(aa, "cargar_filas_referencia", lambda: None)
     monkeypatch.setattr(aa, "cargar_records",
                         lambda: (copy.deepcopy(records), {"parse_errors": [], "duplicates_total": 0}))
