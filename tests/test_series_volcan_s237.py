@@ -449,6 +449,17 @@ def test_enlace_desde_la_pagina_del_volcan():
     assert "\n  }\n" in trozo                         # fuera de la condición: también en los preliminares
 
 
+def test_el_menu_de_arriba_lleva_a_las_series():
+    # S238 POR QUÉ: el único enlace estaba a mitad de una página muy larga y no se encontraba.
+    for pag in ("index.html", "mosaico.html", "diario.html", "archivo.html"):
+        cab = _txt(pag)[:_txt(pag).index("Ver estos volcanes en MIROVA")] if pag != "archivo.html" else _txt(pag)
+        assert re.search(r'<a href="series\.html"[^>]*>(?:📈 )?Series por volcán</a>', cab), pag
+    s = _txt("index.html")
+    assert 'const enMenu = document.getElementById("link-series"); if (enMenu) enMenu.href = juntas.href;' in s   # el volcán elegido
+    css = _txt("celular_index.css")   # S239: en celular el rótulo se cortaba y quedaba una columna vacía
+    assert re.search(r'#link-series \{ white-space: normal', css) and "a:nth-of-type(" not in css
+
+
 def test_los_recursos_existen_y_no_se_baja_el_archivo_pesado():
     html = _txt("series.html")
     for r in re.findall(r'(?:src|href)="([^"#?:]+\.(?:js|css|html))"', html):
