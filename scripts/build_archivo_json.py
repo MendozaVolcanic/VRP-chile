@@ -31,7 +31,12 @@ QUÉ VA EN CADA COLUMNA (esquema del OSF v2.5, «MIROVA Global VRP Database, Dat
                 el KML de MIROVA, y caídas a K), la regla del tablero: el centroide del cúmulo contra el radio interior
                 (RADIO_CUMBRE_SOMBRA_KM = 5 km de index.html en los preliminares); queda marcada en Clase_derivada. Sin
                 centroide no se clasifica. La regla automática de clase de MIROVA no está publicada: SIN DATO.
-Columnas agregadas al final: Sensor (el nuestro), Via_codigo_MIROVA, Preliminar y Clase_derivada (1 o 0).
+Columnas agregadas al final: Sensor (el nuestro), Via_codigo_MIROVA, Preliminar y Clase_derivada (1 o 0), y
+  origen_dist_clase  desde dónde se midió la clase, tal como lo dice el record: centro_grilla_x0y0 es el centro de la grilla
+                de MIROVA; vacío, el punto del que mide el record (el cráter o el del catálogo, Volc_LAT/LON). S238
+                (R16FAD-106, aprobado por Nicolás el 2026-12-25). POR QUÉ: ese centro y el cráter pueden estar a cientos
+                de metros, y cerca del radio eso cambia la clase; Max_Dist se sigue midiendo desde Volc_LAT/LON. El
+                documento trae centro_clase, [lat, lon] de ese centro, para el círculo del mapa. No reclasifica nada.
 
 Fuentes, como scripts/build_serie_json.py: los 11 de data/mirova_equivalent/; los preliminares de data/historia_34/ más
 data/sombra_34/, unidos por (datetime_utc, sensor) con la sombra encima. Sólo pasadas con vrp_mw > 0, como el OSF.
@@ -62,7 +67,7 @@ ONCE, leer, unir = _S.ONCE, _S.leer, _S.unir
 
 COLUMNAS = ["id", "timeUTC", "IDvolc", "Dayflag", "Satellite", "Resolution", "SatZen", "SatAzi", "Npix", "Tot_Lmir_hot",
             "Tot_Lmir_bk", "VRP", "LAT", "LON", "Max_Dist", "Volc_Name", "Volc_LAT", "Volc_LON", "class",
-            "Sensor", "Via_codigo_MIROVA", "Preliminar", "Clase_derivada"]
+            "Sensor", "Via_codigo_MIROVA", "Preliminar", "Clase_derivada", "origen_dist_clase"]
 RADIO_PRELIMINAR_KM = 5.0   # RADIO_CUMBRE_SOMBRA_KM de frontend/index.html (la prueba exige que coincidan)
 SATELITE = {"MODIS_TERRA": 1, "MODIS_AQUA": 2, "VIIRS_SNPP": 3, "VIIRS_NOAA20": 4, "VIIRS_NOAA21": 5}
 
@@ -90,6 +95,15 @@ def clase(r: dict, radio_km):
     return (1 if d <= radio_km else 0), 1
 
 
+def centro_clase(recs: list):
+    """[lat, lon] del centro de la grilla que trae el record más nuevo que lo declara (la regla de circulosCumbre de
+    index.html); None si ninguno lo trae, y entonces el círculo va en el punto del que mide el record."""
+    for r in reversed(recs):
+        if r.get("origen_dist_clase") == "centro_grilla_x0y0" and r.get("origen_clase_lat") is not None and r.get("origen_clase_lon") is not None:
+            return [r["origen_clase_lat"], r["origen_clase_lon"]]
+    return None
+
+
 def fila(r: dict, volc: dict, preliminar: bool, id_=None) -> list:
     dg = r.get("diag_codigo_mirova") if isinstance(r.get("diag_codigo_mirova"), dict) else {}
     pix = [p for p in (r.get("anomaly_pixels") or []) if isinstance(p, dict)]
@@ -111,6 +125,7 @@ def fila(r: dict, volc: dict, preliminar: bool, id_=None) -> list:
         _v(dg.get("L_hot")), _v(dg.get("L_bk")), round(float(r.get("vrp_mw") or 0) * 1e6, 3), _v(lat), _v(lon),
         round(max(dists) * 1000, 1) if dists else "", volc.get("display_name") or volc.get("name"), _v(vlat), _v(vlon), c,
         r.get("sensor") or "", 1 if r.get("via_codigo_mirova") is True else 0, 1 if preliminar else 0, derivada,
+        _v(r.get("origen_dist_clase")),
     ]
 
 
@@ -145,7 +160,8 @@ def main(argv=None) -> int:
         pre = v not in ONCE
         filas = [fila(r, volc, pre, i + 1) for i, r in enumerate(recs)]
         diurnas += [f[1] for f in filas if f[3] == 1][:1]   # la primera diurna con potencia de este volcán (filas en orden)
-        doc = {"volcano": v, "display": volc.get("display_name") or v, "preliminar": pre, "columnas": COLUMNAS, "filas": filas}
+        doc = {"volcano": v, "display": volc.get("display_name") or v, "preliminar": pre, "centro_clase": centro_clase(recs),
+               "columnas": COLUMNAS, "filas": filas}
         txt = json.dumps(doc, ensure_ascii=False, separators=(",", ":"))
         (a.salida / f"{v}.json").write_text(txt, encoding="utf-8")
         total += len(txt.encode("utf-8"))
