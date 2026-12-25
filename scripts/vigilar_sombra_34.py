@@ -57,7 +57,7 @@ record (`sin_record` con motivo «otro» o «sin_explicacion»). POR QUÉ no se 
   - una pasada ya medida con el gránulo vecino: NASA corta la órbita en archivos de 5 o 6 minutos y el volcán puede quedar
     en la juntura. Vale un record de la misma plataforma a 10 minutos o menos. En 750 m se exige además el record de 375 m
     de ese vecino: 750 m no pide un píxel a menos de 5 km del cráter, y su vecino puede haber visto sólo la ladera.
-Un vecino que no alcanzó a medir la escena no cuenta. Tampoco avisa por `sin_juicio`, anotadas antes de que existiera el
+Un vecino que no alcanzó a medir la escena, o que tiene el cráter en su orilla (`crater_sin_posicion`), no cuenta. Tampoco avisa por `sin_juicio`, anotadas antes de que existiera el
 motivo. Insumo malo es aviso, no silencio: cobertura ausente, ilegible, sin la lista `sin_record` o sin cambios en más de
 48 h (cada día cierra un día, así que cambia siempre: el mayor hueco de diciembre fue de 22 h), records ilegibles o matriz
 vacía. No mira días sin VIIRS ni si el NRT corre: eso lo vigilan otros flujos. Prueba: tests/test_aviso_11_s237.py.
@@ -224,10 +224,11 @@ def _minuto(texto):
 
 
 def _pasadas_medidas(ruta_json):
-    """{plataforma: {minutos con record que midió la escena}}. Lanza si el archivo no se puede leer."""
+    """{plataforma: {minutos con record que midió la escena y vio el cráter entero}}. Lanza si el archivo no se puede leer."""
     out = {}
     for r in json.loads(Path(ruta_json).read_text(encoding="utf-8"))["records"]:
-        if (r.get("diag_codigo_mirova") or {}).get("motivo_vacio") in VECINO_MEDIDO:
+        diag = r.get("diag_codigo_mirova") or {}
+        if diag.get("motivo_vacio") in VECINO_MEDIDO and not diag.get("crater_sin_posicion"):
             out.setdefault(r["sensor"], set()).add(_minuto(r["datetime_utc"]))
     return out
 
@@ -392,7 +393,7 @@ def componer_aviso(d, previo, abierto, run):
     hoy = _utc(d["ahora"]).date()
     los_11 = d.get("grupo") == "11"
     antes, siempre = _estado_de(previo) if abierto else ({}, [])
-    info = {_clave(p): p for p in d["perdidas"] + d["recientes"]}
+    info = {_clave(p): p for p in d["recientes"] + d["perdidas"]}
     pend = {_clave(p): p["pasadas"] for p in d["perdidas"]}
     rec = {_clave(p): p["pasadas"] for p in d["recientes"]}
     mudas = {(v, f) for v, f in d["sin_comprobar"]}
@@ -419,7 +420,8 @@ def componer_aviso(d, previo, abierto, run):
     else:
         accion = "refrescar" if pend or rec or dudosas else "cerrar"
 
-    lin = lambda claves, fuente: [_linea(k, fuente.get(k, []), hoy, (info.get(k) or {}).get("motivo", "")
+    info_rec = {_clave(p): p for p in d["recientes"]}   # S237: un mismo día puede tener una pérdida y otra reciente
+    lin = lambda claves, fuente, info=info: [_linea(k, fuente.get(k, []), hoy, (info.get(k) or {}).get("motivo", "")
                                          .replace("pasadas_no_medidas", "")) for k in claves]
     estado = base64.b64encode(zlib.compress(json.dumps(
         {"a": {**dudosas, **pend}, "x": siempre}, separators=(",", ":")).encode(), 9)).decode()
@@ -433,7 +435,7 @@ def componer_aviso(d, previo, abierto, run):
          ("Quedaron sin medir para siempre", lin(siempre, {})),
          ("Siguen pendientes", lin(siguen, pend)),
          ("Sin poder comprobar (vigilancia ciega)", lin(sorted(dudosas), dudosas)),
-         (f"Con menos de {HORAS_PERDIDA} h, todavía sin alarma", lin(sorted(rec), rec))],
+         (f"Con menos de {HORAS_PERDIDA} h, todavía sin alarma", lin(sorted(rec), rec, info_rec))],
         ("\nEl tablero muestra como «no medido» sólo las que no se pudieron bajar o procesar." if los_11 else
          "\nEl tablero muestra las pasadas como «no medido».") + f"\n<!-- estado-vigilancia:{estado} -->", run)
     comentario = None

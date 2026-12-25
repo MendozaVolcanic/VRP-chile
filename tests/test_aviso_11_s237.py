@@ -120,6 +120,26 @@ def test_en_750_el_vecino_vale_solo_si_su_375_vio_el_crater(tmp_path):
     assert _vig(tmp_path, **k, records=[_rec(m, p), _rec(m, P)])["veredicto"] == "OK"
 
 
+@pytest.mark.parametrize("plataforma,marcado", [(P, P), (P + "_750", P), (P + "_750", P + "_750")])
+def test_un_vecino_que_vio_solo_parte_del_crater_no_excusa(tmp_path, plataforma, marcado):
+    """Verificador de #1442: el píxel más cercano al cráter cae en la orilla del vecino; la pasada perdida era la que lo
+    veía entero (real: Villarrica 2026-09-20 12:15 excusaba la de 12:10)."""
+    m = D + " 07:00"
+    recs = [_rec(m, s) for s in {P, plataforma}]
+    k = {"sin_record": [_sin("otro", plataforma=plataforma)]}
+    assert _vig(tmp_path, **k, records=recs)["veredicto"] == "OK"
+    for r in recs:
+        r["diag_codigo_mirova"]["crater_sin_posicion"] = r["sensor"] == marcado
+    assert _vig(tmp_path, **k, records=recs)["veredicto"] == "PERDIDA"
+
+
+def test_cada_pasada_lleva_su_propio_motivo_aunque_sean_del_mismo_dia(tmp_path):
+    d = _vig(tmp_path, sin_record=[_sin("sin_explicacion"), _sin("otro", 5, D + " 08:36")])
+    lineas = VG.componer_aviso(d, None, False, "RUN")["cuerpo"].split("\n")
+    vieja, nueva = (next(x for x in lineas if h in x) for h in ("06:54", "08:36"))
+    assert "no quedó rastro" in vieja and "no dejó record" in nueva
+
+
 def test_solo_se_quita_la_pasada_que_midio_el_vecino(tmp_path):
     otra = D + " 08:36"
     d = _vig(tmp_path, no_medidas=[_falla((M, otra))], records=[_rec(D + " 07:00")])
