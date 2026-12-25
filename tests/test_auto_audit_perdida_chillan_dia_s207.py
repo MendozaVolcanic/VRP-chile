@@ -7,7 +7,7 @@ Chillán MODIS 2026-11-13 12:55 (10,26 MW) y 2026-11-29 21:50 (3,46 MW), las dos
 #1158 diagnosticó (experiments/_s206_modis_dia_1158/): la vía las midió al 97 % y al 88 % de su umbral de contraste
 diurno; el umbral absoluto de NTI no alertó en ninguna pasada diurna de Chillán y la regla «o» del texto del paper las
 recuperaría a cambio de 34 falsas alarmas o más. Nicolás decidió anotarlas como alertas marginales no reproducibles
-(2026-11-30, «Sí, anótalas»; #1159, ficha v1.133), pero esa anotación sólo llegó a la vigilancia de la guardia de MODIS
+(aprobado por Nicolás el 2026-11-30; #1159, ficha v1.133), pero esa anotación sólo llegó a la vigilancia de la guardia de MODIS
 (experiments/_s171_modd_adopcion/sombra_pasadas_juzgadas_modis.json), no al audit, que tiene su propio registro. Sin la
 entrada, el flag vuelve cada semana hasta que las pasadas salgan de la ventana de 60 días (fines de enero).
 Control: cualquier otra pasada (otro minuto, otro día, otro sensor, otro volcán) sigue siendo flag.
