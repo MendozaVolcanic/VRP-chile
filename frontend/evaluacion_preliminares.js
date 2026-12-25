@@ -56,18 +56,20 @@
   // S230 (fase 2): marca «sin réplica» por detección. POR QUÉ: un foco real dura horas y se repite en otra pasada de la
   // misma noche; un artefacto (borde del barrido, ruido) dura una pasada. De las 36 publicadas de 1 MW o más en los
   // preliminares, sólo una se repite. El cálculo lo hace al desplegar scripts/build_marcas_preliminares.py
-  // (data/marcas_preliminares.json, clave «volcán|datetime_utc|sensor»: ninguna otra pasada válida de la noche con
+  // (data/marcas_preliminares.json, clave «volcán|datetime_utc|sensor»: hubo otra pasada válida de la noche y ninguna con
   // detección a 2 km o menos, sin contar la otra banda del mismo paso); aquí sólo se lee, para tener un solo criterio.
+  // S238 (R16FAD-102, aprobado por Nicolás el 2026-12-25): si no hubo otra pasada válida nadie más miró, y eso no hace
+  // dudar de la detección; lleva su propia marca, «sin otra pasada esa noche» (sin_otra_pasada).
   // Si el archivo no carga, o la pasada es más nueva que el despliegue, no se marca nada. Sólo display.
   // Prueba: tests/test_preliminares_sin_replica_s230.py
-  const TXT_SIN_REPLICA = { corto: "sin réplica", largo: "Ninguna otra pasada de esa noche ve calor a 2 km o menos. Un foco real suele durar horas y repetirse; una detección de una sola pasada puede ser un artefacto." };
+  const TXT_SIN_REPLICA = { corto: "sin réplica", largo: "Hubo al menos otra pasada válida esa noche y ninguna ve calor a 2 km o menos. Un foco real suele durar horas y repetirse; una detección de una sola pasada puede ser un artefacto." };
   function claveDeteccion(nombre, r) { return nombre + "|" + r.datetime_utc + "|" + r.sensor; }
   function sinReplica(J, v, r) {
     if (!J || !J.detecciones || !v || v.fuente !== "sombra_34" || !r) return false;
     const m = J.detecciones[claveDeteccion(v.name, r)];
     return !!m && m.sin_replica === true;
   }
-  // S231 (aprobado por Nicolás el 2026-12-21): las cuatro marcas por detección que publica el guion. POR QUÉ cada una:
+  // S231 (aprobado por Nicolás el 2026-12-21; S238, cinco): las marcas por detección que publica el guion. POR QUÉ cada una:
   // agua, el lago queda de noche más tibio que la roca vecina; borde, con el satélite mirando muy de lado el píxel es
   // grande y ruidoso, y una detección de un solo píxel ahí no se distingue del ruido; sin réplica, ver arriba; VIIRS 750
   // sin la banda de 375 m, la banda más fina del mismo paso no ve calor ahí, firma de un artefacto de la banda M (51 de
@@ -76,13 +78,14 @@
     agua: { corto: "sobre agua", largo: "El píxel más caliente cae sobre agua, o el punto que se repite está mayormente sobre agua: de noche el agua queda más tibia que la roca vecina y puede ser lo que el detector marca. No descarta calor volcánico." },
     borde: { corto: "borde del barrido, un píxel", largo: "El satélite miraba muy de lado (55° o más desde la vertical) y la detección es un solo píxel que no cae sobre agua ni pertenece a un punto que se repita más noches de las que daría el azar; en el borde del barrido el píxel es más grande y ruidoso que bajo el satélite." },
     sin_replica: TXT_SIN_REPLICA,
+    sin_otra_pasada: { corto: "sin otra pasada esa noche", largo: "Ningún otro satélite midió este volcán esa noche: no se puede saber si el calor se repite. No es una señal a favor ni en contra." },
     v750_sin_banda_i: { corto: "VIIRS 750 sin respaldo de la banda de 375 m", largo: "La banda de 375 m del mismo paso, más fina, no detecta calor a 2 km o menos: puede ser un artefacto de la banda de 750 m." },
   };
   function marcasDeteccion(J, v, r) {
     if (!J || !J.detecciones || !v || v.fuente !== "sombra_34" || !r) return [];
     const m = J.detecciones[claveDeteccion(v.name, r)];
     if (!m) return [];
-    return ["agua", "borde", "sin_replica", "v750_sin_banda_i"].filter(k => m[k] === true).map(k => Object.assign({ clave: k }, TXT_MARCA[k]));
+    return ["agua", "borde", "sin_replica", "sin_otra_pasada", "v750_sin_banda_i"].filter(k => m[k] === true).map(k => Object.assign({ clave: k }, TXT_MARCA[k]));
   }
   function htmlMarcas(J, v, r) {   // una línea por marca para los globos de los mapas; textos fijos de este módulo
     return marcasDeteccion(J, v, r).map(x => '<span style="color:#ffb347" title="' + x.largo + '">' + x.corto.charAt(0).toUpperCase() + x.corto.slice(1) + "</span><br>").join("");
