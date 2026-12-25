@@ -78,7 +78,7 @@
     agua: { corto: "sobre agua", largo: "El píxel más caliente cae sobre agua, o el punto que se repite está mayormente sobre agua: de noche el agua queda más tibia que la roca vecina y puede ser lo que el detector marca. No descarta calor volcánico." },
     borde: { corto: "borde del barrido, un píxel", largo: "El satélite miraba muy de lado (55° o más desde la vertical) y la detección es un solo píxel que no cae sobre agua ni pertenece a un punto que se repita más noches de las que daría el azar; en el borde del barrido el píxel es más grande y ruidoso que bajo el satélite." },
     sin_replica: TXT_SIN_REPLICA,
-    sin_otra_pasada: { corto: "sin otra pasada esa noche", largo: "Ningún otro satélite midió este volcán esa noche: no se puede saber si el calor se repite. No es una señal a favor ni en contra." },
+    sin_otra_pasada: { corto: "sin otra pasada esa noche", largo: "No hay otra pasada válida de este volcán esa noche entre las procesadas hasta ahora: no se puede saber si el calor se repite. No es una señal a favor ni en contra." },
     v750_sin_banda_i: { corto: "VIIRS 750 sin respaldo de la banda de 375 m", largo: "La banda de 375 m del mismo paso, más fina, no detecta calor a 2 km o menos: puede ser un artefacto de la banda de 750 m." },
   };
   function marcasDeteccion(J, v, r) {

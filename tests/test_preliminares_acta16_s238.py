@@ -188,6 +188,46 @@ def test_el_circulo_va_en_el_centro_de_la_clase():
     assert f.count("leyCirculo") == 3, "las dos vistas del mapa dicen desde dónde se mide el círculo"
 
 
+def test_el_generador_escribe_el_centro_en_el_documento(tmp_path):
+    d = tmp_path / "data"
+    (d / "mirova_equivalent").mkdir(parents=True)
+    for v in A.ONCE:
+        extra = CENTRO if v == "Lascar" else {}
+        (d / "mirova_equivalent" / f"{v}.json").write_text(json.dumps({"records": [_det(**extra)]}), encoding="utf-8")
+    (tmp_path / "v.yaml").write_text("volcanoes:\n- name: Lascar\n", encoding="utf-8")
+    assert A.main(["--data", str(d), "--volcanes", str(tmp_path / "v.yaml"), "--salida", str(tmp_path / "s")]) == 0
+    doc = {v: json.loads((tmp_path / "s" / f"{v}.json").read_text(encoding="utf-8"))["centro_clase"] for v in ("Lascar", "Isluga")}
+    assert doc == {"Lascar": [-23.37001, -67.73], "Isluga": None}
+
+
+@requiere_node
+def test_el_mapa_dibuja_y_explica_el_circulo():
+    f = HTML[HTML.index("function dibujarMapa(sets) {"):HTML.index("function tabla(")]
+    js = '''const cir = [], ley = {textContent: ""}, $ = () => ley, CLASES_VRP = [], nombreSensor = x => x, colorVrp = x => x;
+let mapa = {setView() {}}, capa = null, modoMapa = "puntos";
+const capaFalsa = {addTo() { return this; }, bindTooltip() { return this; }, remove() {}};
+const L = {layerGroup: () => capaFalsa, circle: (c, o) => { cir.push([c, o.radius]); return capaFalsa; },
+  circleMarker: (c, o) => { if (o.color) cir.push([c]); return capaFalsa; }, rectangle: () => capaFalsa};
+const VOLCANOES_ALL = [{name: "Lascar", lat: 1, lon: 2, vent_lat: 3, vent_lon: 4, inner_radius_km: 5}];
+''' + f + '''
+const fila = {Volc_LAT: 3, Volc_LON: 4, LAT: 3, LON: 4, VRP: 1e6, timeUTC: ""};
+const ver = (doc, filas, preliminar, modo) => { cir.length = 0; modoMapa = modo; dibujarMapa([{name: "Lascar", doc, filas, preliminar}]); return [...cir, ley.textContent]; };
+console.log(JSON.stringify([ver({centro_clase: [7, 8]}, [fila], false, "puntos"), ver({centro_clase: null}, [fila], true, "grilla"), ver({centro_clase: null}, [], false, "puntos")]));'''
+    con, sin, vacio = json.loads(subprocess.run([NODE, "-e", js], capture_output=True, text=True, encoding="utf-8", check=True).stdout)
+    assert con[:2] == [[[7, 8], 5000], [[3, 4]]] and "desde el centro de la grilla de MIROVA. Punto blanco: cráter." in con[2]
+    assert sin[:2] == [[[3, 4], 5000], [[3, 4]]] and "desde el punto blanco. Punto blanco: posición del catálogo." in sin[2]
+    assert vacio[0] == [[3, 4], 5000], "sin filas, el punto blanco sigue siendo el cráter que dice la leyenda"
+
+
+@requiere_node
+def test_las_tasas_por_cenit_no_cuentan_el_dia(tmp_path, monkeypatch):
+    vistas = []
+    real = M.contar_pasadas_v375
+    monkeypatch.setattr(M, "contar_pasadas_v375", lambda recs: vistas.append(sorted(k[0] for k in recs)) or real(recs))
+    M.armar(_datos(tmp_path, [_det("2026-03-02 06:00"), _det("2026-03-01 18:00", "VIIRS_NOAA21")]), FRONT)
+    assert [v for v in vistas if v] == [["2026-03-02 06:00"]]
+
+
 def test_el_aviso_cuenta_bien_las_columnas_propias():
     assert len(A.COLUMNAS) - 19 == 5 and "más cinco nuestras al final" in HTML
 

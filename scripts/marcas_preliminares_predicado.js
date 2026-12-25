@@ -9,9 +9,9 @@
 // Uso: node marcas_preliminares_predicado.js <carpeta data> <carpeta frontend> <salida.json>
 // Escribe {"preliminares": [{name, lat, lon}], "filas": [...], "diurnas": [clave]}: una fila por detección nocturna
 // publicada en «Solo cráter», y las claves «volcán|datetime_utc|sensor» de todas las pasadas de día.
-// S238 (R16FAD-105, aprobado por Nicolás el 2026-12-25): «publicada» pasa por los mismos filtros con que el tablero elige
-// la última detección (latestDetection de index.html): turno, isValidDetection, isSensorVisible, isThermalArtifact y el
-// valor. POR QUÉ: si el tablero esconde un artefacto o muestra aparte una pasada de día y esta lista no, la marca y la
+// S238 (R16FAD-105, aprobado por Nicolás el 2026-12-25): «publicada» pasa por los filtros del tablero: turno,
+// isValidDetection, isSensorVisible, isThermalArtifact y el valor. No usa isSummitDetection, que latestDetection (la
+// tarjeta y la barra) sí aplica: el mapa dibuja también esas detecciones y su globo tiene que llevar la marca. POR QUÉ: si el tablero esconde un artefacto o muestra aparte una pasada de día y esta lista no, la marca y la
 // clase del volcán hablarían de detecciones que nadie ve. Prueba: tests/test_preliminares_acta16_s238.py.
 // LAS DOS PREGUNTAS DEL INSTRUMENTO. (1) Si el predicado publicara todo o nada, ¿se vería? Sí: los controles C+ y C-
 // abortan (un record a 20 km tiene que dar 0 con «Solo cráter» y 0,7 con «Incluir lejanas»; a 2 km, 0,7; un artefacto
@@ -51,7 +51,7 @@ eval(CONSTS.map(constante).join('\n') + '\n' + FUNCS.map(extraer).join('\n') +
   '\nglobalThis.__f = {mirovaEqVrpDisplay, derivarClaseSombra, escenaSinDato, isValidDetection, isSensorVisible, isThermalArtifact};');
 const F = globalThis.__f;
 void CambioDetector; void persistedJSON;
-// MW que el tablero publica de noche para esta pasada, o 0 si la esconde: los filtros de latestDetection, en su orden.
+// MW que el tablero publica de noche para esta pasada, o 0 si la esconde.
 function publicado(r, innerKm, lejanas) {
   if (r._diurna === true || !F.isValidDetection(r) || !F.isSensorVisible(r) || F.isThermalArtifact(r, innerKm)) return 0;
   return F.mirovaEqVrpDisplay(r, innerKm, lejanas);

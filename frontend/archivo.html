@@ -233,7 +233,7 @@ function dibujarMapa(sets) {
   if (!sets.length) return;
   const v = (typeof VOLCANOES_ALL !== "undefined" ? VOLCANOES_ALL : []).find(x => x.name === sets[0].name);
   const f0 = sets[0].filas.find(r => r.Volc_LAT !== "");
-  const centro = f0 ? [f0.Volc_LAT, f0.Volc_LON] : (v ? [v.lat, v.lon] : [-30, -70]);
+  const centro = f0 ? [f0.Volc_LAT, f0.Volc_LON] : (v ? [v.vent_lat ?? v.lat, v.vent_lon ?? v.lon] : [-30, -70]);
   if (!mapa) {
     mapa = L.map("mapa");
     L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
