@@ -11,6 +11,7 @@
 #                 (data/mirova_equivalent/<volcan>.json, solo sensor y fecha). SIN datos personales.
 # Variables     : fecha, plataforma, busqueda ok o fallida, pasadas no medidas (minuto y etapa), ventana de 30 dias;
 #                 S214: dia-plataforma cerrado sin pasada nocturna (cenit solar del record > 90 grados).
+#                 S237: pasadas ofrecidas por el catalogo que no dejaron record (minuto, motivo y primera hora).
 # Limitaciones  : No cambia ninguna deteccion ni ningun valor publicado: solo dice que no se midio. Una busqueda
 #                 fallida no dice si habia pasada (el catalogo no respondio). Si la corrida muere antes de escribir
 #                 su cobertura, no deja nada (el healthcheck y la corrida roja lo avisan por su lado).
@@ -31,7 +32,8 @@ QUÉ ES «NO MEDIDA». Por día UTC y plataforma (MODIS_TERRA, VIIRS_NOAA20_750.
   - pasadas_no_medidas: la búsqueda respondió, pero alguna pasada no se pudo bajar (etapa «descarga»), se bajó y el
     procesador falló («procesamiento»), o llegó sin su archivo de geolocalización («geolocalizacion»).
 NO cuentan: la búsqueda que respondió vacía (sin_granulos: puede ser que el satélite no pasó), el día en curso
-(dia_parcial), el gránulo procesado sin record (sin_record: casi siempre el descarte de borde legítimo, 171-01) y la
+(dia_parcial), el gránulo procesado sin record (casi siempre el descarte de borde legítimo, 171-01; desde S237 va en su
+propia lista, ver abajo) y la
 plataforma retirada por cese anunciado (el tablero ya lo dice con frontend/cese_plataformas.js).
 
 CÓMO SE RESUELVE. Cada corrida deja, por día y plataforma que intentó, una observación. Una observación sin fallas
@@ -54,6 +56,19 @@ ilegibles, vacíos o sin ese campo) queda lo que había, y un día con un record
 muestra como aviso por sensor bajo el encabezado (frontend/cobertura.js, sinNoche; tests/test_aviso_sin_noche_s215.py). Puede marcar también noches legítimas sin pasada (un
 volcán en el borde de la franja de Aqua, S211): el dato dice que no hubo noche medida, no por qué.
 Prueba: tests/test_cobertura_sin_noche_s214.py.
+
+PASADA OFRECIDA SIN RECORD (S237, auditoría de Codex, ronda 18, R18-A-01 y R18-A-03; aprobado por Nicolás el
+2026-12-24). POR QUÉ: el satélite barre una franja y a veces el volcán queda en la orilla; hay imagen, pero no hay
+píxeles encima, y no queda record. No es una noche tranquila ni una falla: nadie pudo mirar. Esa pasada desaparecía sin
+minuto, y una pasada buena perdida por un defecto nuestro se habría visto igual. Ahora `sin_record` guarda cada pasada que
+el catálogo ofreció y que no tiene record, con su minuto, plataforma, motivo y la primera hora en que faltó:
+  - sin_juicio: el procesador la leyó y no devolvió record (casi siempre el borde de la franja, sin comprobarlo aquí);
+  - sin_explicacion: se ofreció y nadie dice por qué no está. Es lo que delataría una pérdida nuestra.
+No entran las que el perfil no procesa a propósito (`no_procesa`: de día en la sombra) ni las que ya van en `no_medidas`.
+Es una lista APARTE porque `no_medidas` es lo que el tablero pinta como «sin medir»: medido en la historia hasta el
+2026-12-25, dejar ahí las pendientes hasta que hubiera record habría mostrado de más 201 pasadas en los 11. Una pendiente
+que se vuelve a bajar y no deja record sale de `no_medidas`, como siempre, y pasa a esta lista con su primera hora; si
+falla de nuevo, vuelve a `no_medidas` con esa misma hora. Prueba: tests/test_pasadas_sin_record_s237.py.
 
 Sólo biblioteca estándar. Uso (nrt.yml y barrido-huecos.yml):
 
@@ -171,6 +186,52 @@ def _siguen_sin_medir(previo: dict, o: dict) -> list:
     return quedan
 
 
+def _pasadas_de(no_medidas) -> dict:
+    """{(plataforma, minuto): primera hora} de las pasadas con minuto de una lista `no_medidas`."""
+    return {(it["plataforma"], p["minuto"]): it.get("desde_utc") for it in no_medidas
+            for p in it.get("pasadas") or [] if p.get("minuto")}
+
+
+def pasadas_sin_record(anteriores: dict, antes: dict, no_medidas: list, cobertura: dict, volcan: str,
+                       obs: dict, records: list | None, desde: str) -> list:
+    """La lista `sin_record` (ver el docstring del módulo). `anteriores`: la lista previa por (plataforma, minuto);
+    `antes`: las pasadas que estaban en `no_medidas` antes de esta corrida, con su primera hora."""
+    con_record = {(r.get("sensor"), str(r.get("datetime_utc") or "")[:16]) for r in (records or [])}
+    ahora_fallan = _pasadas_de(no_medidas)
+    # POR QUÉ: una falla sin minuto («2 de 5 sin geolocalización») puede ser cualquiera de las pasadas del día; ya está
+    # publicada en `no_medidas` y no se le inventa una segunda causa a ninguna.
+    dudosas = {(it["fecha"], it["plataforma"]) for it in no_medidas
+               if any(not p.get("minuto") for p in it.get("pasadas") or [])}
+    motivos = {(i.get("plataforma"), i["pasada"]): "sin_juicio" for i in cobertura.get("incidencias") or []
+               if i.get("tipo") == "sin_record" and i.get("volcan") == volcan and i.get("pasada")}
+    fuera = {(b.get("plataforma"), m) for b in cobertura.get("busquedas") or [] if b.get("volcan") == volcan
+             for m in b.get("no_procesa") or []}
+
+    faltan = {k: dict(v) for k, v in anteriores.items()}
+    hora = {}
+    # Lo que salió de `no_medidas` en esta corrida sin que se le conozca record.
+    for k, primera in antes.items():
+        if k not in ahora_fallan:
+            hora[k] = primera
+    for (fecha, plat), o in obs.items():
+        # Sin poder leer los records no se compara: marcaría como faltante todo el catálogo.
+        if not o["busqueda_ok"] or records is None:
+            continue
+        for m in o["ofrecidas"] or ():
+            if (fecha, plat) not in dudosas or (plat, m) in motivos:
+                hora.setdefault((plat, m), o["utc"])
+    for k, h in hora.items():
+        if k in fuera and k not in motivos:
+            continue
+        previo = faltan.get(k) or {}
+        faltan[k] = {"minuto": k[1], "plataforma": k[0],
+                     # una corrida que no explica no borra lo que otra sí explicó
+                     "motivo": motivos.get(k) or previo.get("motivo") or "sin_explicacion",
+                     "desde_utc": previo.get("desde_utc") or h}
+    return sorted((v for k, v in faltan.items() if k not in con_record and k not in ahora_fallan and k[1][:10] >= desde),
+                  key=lambda v: (v["minuto"], v["plataforma"]), reverse=True)
+
+
 def actualizar(estado: dict | None, cobertura: dict, volcan: str, ahora: datetime,
                records: list | None = None) -> dict:
     """El estado nuevo de data/cobertura/<volcan>.json después de una corrida (sin la hora de actualización)."""
@@ -179,7 +240,10 @@ def actualizar(estado: dict | None, cobertura: dict, volcan: str, ahora: datetim
                   if it.get("fecha") and it.get("plataforma")}
     cerrados = {f: set(ps) for f, ps in (estado.get("dias_cerrados") or {}).items()}
 
-    for (fecha, plat), o in sorted(observaciones(cobertura, volcan).items()):
+    obs = observaciones(cobertura, volcan)
+    antes = _pasadas_de(pendientes.values())
+    anteriores = {(x["plataforma"], x["minuto"]): x for x in estado.get("sin_record") or []}   # S237
+    for (fecha, plat), o in sorted(obs.items()):
         # S210 (auditoría de Codex, ronda 9, R9FW-103; acta de la ronda 9, decisión 4). POR QUÉ un día cerrado deja
         # pasar las pasadas: el cierre existe para que una caída de CMR no vuelva a marcar los días ya medidos, no para
         # tapar una pasada que una corrida posterior (el barrido de las pasadas sin record, o una pasada que NASA publicó
@@ -216,7 +280,11 @@ def actualizar(estado: dict | None, cobertura: dict, volcan: str, ahora: datetim
             # En un día cerrado lo que falta es la pasada, no la búsqueda: el día ya se había buscado entero.
             "motivo": "busqueda_fallida" if not o["busqueda_ok"] and not cerrado else "pasadas_no_medidas",
             "pasadas": [{"minuto": p.get("minuto"), "etapa": p.get("etapa")} for p in pasadas],
-            "desde_utc": previo.get("desde_utc") or o["utc"],
+            # S237: una pasada que salió sin dejar record y vuelve a fallar conserva su primera hora.
+            "desde_utc": previo.get("desde_utc") or min(
+                (anteriores[(plat, p["minuto"])]["desde_utc"] for p in pasadas
+                 if (anteriores.get((plat, p.get("minuto"))) or {}).get("desde_utc")),
+                default=o["utc"]),
         }
 
     # Una pasada pendiente cuyo record ya está en los datos (un reproceso o el barrido la rellenó) se midió.
@@ -240,7 +308,8 @@ def actualizar(estado: dict | None, cobertura: dict, volcan: str, ahora: datetim
     return {"volcan": volcan, "esquema": ESQUEMA, "ventana_dias": VENTANA_DIAS,
             "no_medidas": no_medidas,
             "dias_cerrados": dias_cerrados,
-            "sin_pasada_nocturna": dict(sorted(sin_noche.items()))}
+            "sin_pasada_nocturna": dict(sorted(sin_noche.items())),
+            "sin_record": pasadas_sin_record(anteriores, antes, no_medidas, cobertura, volcan, obs, records, desde)}
 
 
 def _sza(r):
