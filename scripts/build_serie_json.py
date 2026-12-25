@@ -17,7 +17,8 @@ Los 11 salen de data/mirova_equivalent/<V>.json. Los preliminares, de data/histo
 Corre en pages-deploy.yml sobre el artefacto que se publica, nunca sobre el repo.
 
 Uso: python scripts/build_serie_json.py --data data --salida _site/data/serie
-Salida: 0 bien; 2 si no pudo escribir ninguna serie o faltó la de alguno de los 11.
+Salida: 0 bien; 2 si faltó la serie de algún volcán, también de un preliminar (S238, R16FAD-109: salía de la lista con
+código 0). Las demás se escriben igual.
 """
 from __future__ import annotations
 
@@ -76,7 +77,10 @@ def leer(ruta: Path) -> list:
     if not ruta.is_file():
         return []
     doc = json.loads(ruta.read_text(encoding="utf-8"))
-    return doc.get("records", []) if isinstance(doc, dict) else doc
+    recs = doc.get("records", []) if isinstance(doc, dict) else doc
+    if not isinstance(recs, list):
+        raise ValueError(f"{ruta.name}: records no es una lista")
+    return recs
 
 
 def unir(historia: list, sombra: list) -> list:
@@ -86,25 +90,38 @@ def unir(historia: list, sombra: list) -> list:
     return [r for r in historia if clave(r) not in nuevas] + sombra
 
 
+def fuentes_de(data: Path) -> dict:
+    """{volcán: rutas}. Los preliminares salen de las dos carpetas: con sólo la sombra, perderla borraba al volcán."""
+    out = {v: (data / "mirova_equivalent" / f"{v}.json",) for v in ONCE}
+    for n in sorted({p.name for c in ("historia_34", "sombra_34") for p in (data / c).glob("*.json")}):
+        out.setdefault(n[:-5], (data / "historia_34" / n, data / "sombra_34" / n))
+    return out
+
+
+def leer_volcan(rutas) -> list:
+    """Records de un volcán. POR QUÉ falla si no está la última ruta (la serie viva): con sólo la historia, el volcán se
+    vería tranquilo desde que ella termina. Sin historia es normal: los preliminares nuevos no la tienen."""
+    if not rutas[-1].is_file():
+        raise FileNotFoundError(f"no está {rutas[-1].name} en {rutas[-1].parent.name}")
+    partes = [leer(p) for p in rutas]
+    return partes[0] if len(partes) == 1 else unir(*partes)
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", required=True, type=Path)
     ap.add_argument("--salida", required=True, type=Path)
     a = ap.parse_args(argv)
     a.salida.mkdir(parents=True, exist_ok=True)
-    fuentes = {v: (a.data / "mirova_equivalent" / f"{v}.json",) for v in ONCE}
-    for p in sorted((a.data / "sombra_34").glob("*.json")):
-        if p.stem not in fuentes:
-            fuentes[p.stem] = (a.data / "historia_34" / p.name, p)
+    fuentes = fuentes_de(a.data)
     total, faltan = 0, []
     for v, rutas in fuentes.items():
         try:
-            partes = [leer(p) for p in rutas]
-        except (json.JSONDecodeError, OSError) as e:
+            recs = leer_volcan(rutas)
+        except (ValueError, OSError) as e:   # ValueError: JSON cortado, texto mal codificado u otra forma
             print(f"  {v}: no se pudo leer ({e})", file=sys.stderr)
             faltan.append(v)
             continue
-        recs = partes[0] if len(partes) == 1 else unir(*partes)
         recs = [r for r in recs if isinstance(r, dict) and r.get("datetime_utc")]
         if not recs:
             print(f"  {v}: sin records", file=sys.stderr)
@@ -116,7 +133,7 @@ def main(argv=None) -> int:
         total += len(txt.encode("utf-8"))
     n = len(fuentes) - len(faltan)
     print(f"series livianas: {n} de {len(fuentes)} volcanes, {total / 1048576:.1f} MB")
-    return 2 if n == 0 or any(v in ONCE for v in faltan) else 0
+    return 2 if faltan else 0
 
 
 if __name__ == "__main__":

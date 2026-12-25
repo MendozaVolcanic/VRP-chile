@@ -145,6 +145,8 @@ async function leer(url) {
   return r.json();
 }
 async function filasDe(nombre) {
+  // S238 (R16FAD-109): un volcán ilegible al desplegar se dice, no se muestra como volcán sin detecciones.
+  if ((indice || []).some(v => v.name === nombre && v.sin_dato)) throw new Error("sin dato de " + nombre + ": el último despliegue no pudo leer sus detecciones; no significa que no las haya");
   if (!cache[nombre]) {
     const d = await leer(BASE_PATH + "data/archivo/" + encodeURIComponent(nombre) + ".json");
     d.objetos = d.filas.map(f => Object.fromEntries(d.columnas.map((c, i) => [c, f[i]])));
@@ -166,7 +168,7 @@ function llenarSelectores() {
     if (id === "volcan2") s.add(new Option("Ninguno", ""));
     for (const [nom, vs] of grupos) {
       const g = document.createElement("optgroup"); g.label = nom;
-      for (const v of vs) g.appendChild(new Option(etiqueta(v) + " · " + v.n + " filas", v.name));
+      for (const v of vs) g.appendChild(new Option(etiqueta(v) + (v.sin_dato ? " · sin dato" : " · " + v.n + " filas"), v.name));
       s.appendChild(g);
     }
   }

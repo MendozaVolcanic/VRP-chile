@@ -9,7 +9,8 @@ name: Vigilancia del sitio publicado (Pages)
 # venza la cache del CDN (max-age=600; el CDN ignora el query string, asi que no hay atajo), compara con el sitio los
 # .js, .html y .css de primer nivel (contenido identico) y los JSON que lee el tablero (largo distinto de 0; S231,
 # ronda 17 de Codex, C-06: y largo sin comprimir igual al del artefacto, salvo que el archivo servido sea de un
-# despliegue posterior, que se reconoce por su Last-Modified contra el fin del job deploy revisado):
+# despliegue posterior, que se reconoce por su Last-Modified contra el fin del job deploy revisado), y exige los que
+# el despliegue tenia que armar aunque no vengan en el artefacto (S238, V16-C-701):
 # scripts/vigilar_pages_servido.py, probado en tests/test_vigilar_pages_servido_s223.py. Pide dos pasadas limpias
 # seguidas (la falla fue intermitente). Si no las logra: issue con etiqueta nrt-alert (el patron de vigilarCadencia
 # en scripts/nrt_monitor_decision.js) y job en rojo. Cuando una revision posterior sale bien, comenta «Recuperado» y
@@ -138,11 +139,11 @@ jobs:
                 fi
               fi
               LISTA=$(python3 -c 'import json,sys; r=json.load(open(sys.argv[1],encoding="utf-8")); print("\n".join("- `%s`: %s (mal en %d de %d pasadas)" % (p["archivo"], p["detalle"], p["pasadas_mal"], r["intentos"]) for p in r["problemas"]))' "$RUNNER_TEMP/resultado.json")
-              CUERPO="**Alerta automatica del sitio publicado.** Tras el despliegue $URL_DESPLIEGUE (verde), GitHub Pages sirve mal estos archivos, revisados despues de que vencio la cache del CDN (11 minutos) y sin dos pasadas limpias seguidas:
+              CUERPO="**Alerta automatica del sitio publicado.** Tras el despliegue $URL_DESPLIEGUE (verde), el sitio tiene mal o le faltan estos archivos, revisados despues de que vencio la cache del CDN (11 minutos) y sin dos pasadas limpias seguidas:
 
           $LISTA
 
-          Los .js, .html y .css de primer nivel deben ser identicos al artefacto; los JSON del tablero no pueden llegar vacios, con error ni con un largo distinto del artefacto. Un redespliegue no lo arreglo el 2026-12-13 (cambio que salia vacio): antes de redesplegar, mirar el estado de GitHub Pages (https://www.githubstatus.com).
+          Los .js, .html y .css de primer nivel deben ser identicos al artefacto; los JSON del tablero no pueden llegar vacios, con error ni con un largo distinto del artefacto. Si dice «no está en el artefacto», Pages no tiene la culpa: el despliegue no logro armar ese archivo; el motivo esta en los avisos de su paso «Prepare Pages artifact». Un redespliegue no lo arreglo el 2026-12-13 (cambio que salia vacio): antes de redesplegar, mirar el estado de GitHub Pages (https://www.githubstatus.com).
 
           Revision: $URL_REVISION. Generado por .github/workflows/vigilancia-pages.yml (scripts/vigilar_pages_servido.py)."
               if [ -n "$N" ]; then

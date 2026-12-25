@@ -99,13 +99,15 @@ def main() -> int:
     cutoff = now - timedelta(days=args.days)
 
     total_in = total_out = n_files = 0
+    saltados = []
     for jf in sorted(data_dir.glob("*.json")):
         if jf.stem.endswith("_recent"):
             continue
         try:
             doc = json.loads(jf.read_text(encoding="utf-8"))
-        except (json.JSONDecodeError, OSError) as e:
+        except (ValueError, OSError) as e:   # ValueError: JSON cortado o texto mal codificado
             print(f"  skip {jf.name}: {e}", file=sys.stderr)
+            saltados.append(jf.name)
             continue
         recent = filter_recent(doc, cutoff)
         out_path = jf.with_name(f"{jf.stem}_recent.json")
@@ -123,6 +125,11 @@ def main() -> int:
 
     print(f"\n{n_files} archivos · {total_out}/{total_in} records retenidos "
           f"(ventana {args.days}d, cutoff {cutoff:%Y-%m-%d})")
+    if saltados:
+        # S238 (V16-A3-703, aprobado por Nicolás el 2026-12-25). POR QUÉ: el tablero abre con el archivo reciente; sin él el
+        # volcán queda sin datos y el paso terminaba en verde. Los legibles ya se escribieron; el despliegue sigue y avisa.
+        print(f"ERROR: {len(saltados)} sin archivo reciente: {', '.join(saltados)}", file=sys.stderr)
+        return 1
     return 0
 
 
