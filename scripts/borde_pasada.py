@@ -19,8 +19,8 @@ POR QUÉ. El satélite barre una franja y a veces el volcán queda en la orilla:
 no es una pérdida. Si desapareciera una pasada que sí cubría el volcán, por un defecto nuestro, desde fuera se vería
 igual. La geometría las separa. El error grave es llamar «borde» a una pérdida real, porque «borde» no avisa nunca; por
 eso sale «otro» si la vía no estaba encendida, el volcán no tiene grilla, el archivo no se puede leer, a algún píxel le
-falta la posición (el hueco pudo caer sobre el volcán) o pasa cualquier otra cosa. También si el volcán queda más allá de
-la primera o la última línea y no al costado: un archivo que llegó cortado se ve igual, y esa pasada sí se perdió. Si el
+falta la posición (el hueco pudo caer sobre el volcán) o pasa cualquier otra cosa. También si el archivo
+no trae los barridos que pasan a la altura del volcán: pudo llegar cortado, y esa pasada sí se perdió. Si el
 volcán estaba en la juntura, lo mide el gránulo vecino, y de eso se ocupa el aviso (vigilar_sombra_34.py).
 
 ES UNA COPIA de la regla de la vía, que devuelve «nada» sin decir por qué (A102). La prueba
@@ -55,47 +55,45 @@ def no_cubre(lat, lon, grilla: dict, fam: str) -> bool:
     return d.size < MIN_PIXELES or (tope is not None and bool(d.min() > tope))
 
 
-# Líneas por barrido (detectores en el sentido del vuelo): los barridos vecinos se solapan hacia la orilla, así que se
-# comparan líneas del mismo detector.
-LINEAS_BARRIDO = {"MODIS": 10, "VIIRS375": 32, "VIIRS750": 16}
-BARRIDOS = (5, 30)        # mínimo y máximo de barridos para trazar la orilla
-MAX_ADELANTE_KM = 150.0   # más lejos que esto en el sentido del vuelo no se extrapola la orilla
-HOLGURA = 0.02            # km de duda por km extrapolado (medido con una órbita simulada, ver la prueba)
+LINEAS_BARRIDO = {"MODIS": 10, "VIIRS375": 32, "VIIRS750": 16}   # detectores en el sentido del vuelo
+PASO_MAX_KM = 15.0        # entre barridos seguidos el satélite avanza 10 km (MODIS) o 12 (VIIRS); más es un barrido ausente
 
 
 def paso_de_lado(lat, lon, grilla: dict, fam: str) -> bool:
-    """¿El volcán queda al costado de la franja, y no delante, detrás o en medio de lo que trae el archivo?
+    """¿Trae el archivo, completos y seguidos, los barridos que pasan a la altura del volcán?
 
     POR QUÉ: a un archivo que llegó cortado le faltan líneas, no posiciones, y desde fuera se ve igual que uno que no cubre
-    el volcán. Se traza la orilla de la franja como un círculo máximo y se mide a qué distancia de ella, hacia afuera, está
-    el volcán: si la órbita siguiera y aun así no lo cubriera, pasó de lado. Se mide desde la orilla y no desde el píxel más
-    cercano, que en una franja inclinada cae varias columnas adentro (verificador limpio de #1441)."""
+    el volcán. Si los barridos de antes y de después del volcán están y aun así ningún píxel lo cubre, pasó de lado. Si no
+    están, no se sabe. No se extrapola la orilla de la franja: la geolocalización de NASA corrige por relieve y la corre
+    varios km (verificador limpio de #1441). El relieve mueve los píxeles a lo largo del barrido, así que no cambia de qué
+    lado del barrido queda el volcán, que es lo único que se mira."""
     from pipeline import mirova_v750_codigo as via
     n, m = lat.shape
     s = LINEAS_BARRIDO[fam]
+    # En 750 m la vía cuenta píxeles a 45 km: hacen falta los barridos de todo ese tramo. En los otros, los vecinos bastan.
+    margen = 2 if via.FAMILIAS[fam]["dist_max_centro_km"] else 5
+    if n % s:
+        return False
     x = (lon - grilla["centro_lon"]) * (GRADO_KM * np.cos(np.radians(grilla["centro_lat"])))
     y = (lat - grilla["centro_lat"]) * GRADO_KM
-    i, j = np.unravel_index(int(np.argmin(x * x + y * y)), x.shape)
-    orilla = 0 if j < m // 2 else m - 1
-    sentido = 1 if i < n // 2 else -1
-    barridos = min((n - 1 - i if sentido > 0 else i) // s, BARRIDOS[1])
-    if barridos < BARRIDOS[0]:
-        return False
+    columna = int(np.argmin(x * x + y * y)) % m
+    filas = np.arange(s // 2, n, s)
 
     def punto(la, lo):
-        la, lo = np.radians(float(la)), np.radians(float(lo))
-        return np.array([np.cos(la) * np.cos(lo), np.cos(la) * np.sin(lo), np.sin(la)])
-    a = punto(lat[i, orilla], lon[i, orilla])
-    k = i + sentido * barridos * s
-    normal = np.cross(a, punto(lat[k, orilla], lon[k, orilla]))
-    normal /= np.linalg.norm(normal)
-    if float(punto(lat[i, m // 2], lon[i, m // 2]) @ normal) > 0:      # que apunte hacia afuera
-        normal = -normal
-    volcan = punto(grilla["centro_lat"], grilla["centro_lon"])
-    costado = 6371.0 * float(np.arcsin(volcan @ normal))
-    adelante = 6371.0 * abs(float(np.arcsin(np.clip(volcan @ np.cross(normal, a), -1, 1))))
-    tope = via.FAMILIAS[fam]["dist_max_centro_km"] or via.RADIO_RECORTE_KM
-    return adelante <= MAX_ADELANTE_KM and costado > tope + HOLGURA * adelante
+        la, lo = np.radians(np.asarray(la, float)), np.radians(np.asarray(lo, float))
+        return np.stack([np.cos(la) * np.cos(lo), np.cos(la) * np.sin(lo), np.sin(la)], -1)
+    centro = punto(lat[filas, m // 2], lon[filas, m // 2])
+    orilla = 0 if columna < m // 2 else m - 1
+    # Cada barrido es un círculo máximo; el signo dice de qué lado del barrido queda el volcán.
+    lado = np.cross(centro, punto(lat[filas, orilla], lon[filas, orilla])) @ punto(grilla["centro_lat"], grilla["centro_lon"])
+    cruces = np.flatnonzero(np.sign(lado[:-1]) != np.sign(lado[1:]))
+    if cruces.size != 1:
+        return False
+    a, b = int(cruces[0]) - margen, int(cruces[0]) + 1 + margen
+    if a < 0 or b >= len(filas):
+        return False
+    pasos = 6371.0 * np.linalg.norm(np.diff(centro[a:b + 1], axis=0), axis=1)
+    return bool(pasos.max() <= PASO_MAX_KM)
 
 
 def _posiciones(fam: str, geo):
