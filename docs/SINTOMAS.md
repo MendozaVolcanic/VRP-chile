@@ -87,9 +87,9 @@ atrás cuando se aplique el reproceso histórico con K (marca S157 de `docs/MISS
 
 - S238 (`experiments/_s238_potencia/INFORME.md`, con la vía): **una pasada con más del doble o menos de la mitad que MIROVA, para
   cualquiera de los dos lados.** Son 17 de 1.142 pares desde el 2026-09-01 (1,5 %); 16 tienen cuatro celdas alertadas o menos y 8 son de
-  Cordón Caulle. Se estudiaron ocho: lo que mejor calza en seis es que MIROVA y la vía suman distinto número de celdas,
-  casi siempre al borde del umbral (probado en uno, probable en cinco); dos MODIS de Chillán (7 y 29-nov) quedan sin explicar. Con
-  dos celdas, perder una cambia la potencia 1,3 a 2,9 veces. No es el cenit ni la saturación. **Cómo mirarlo:** la distancia
+  Cordón Caulle. Se estudiaron ocho: lo que mejor calza en cinco es que MIROVA y la vía suman distinto número de celdas,
+  casi siempre al borde del umbral (probado en uno, probable en cuatro); tres quedan sin explicar (MODIS de Chillán del 7 y 29-nov y Cordón Caulle del 1-nov). Con
+  dos celdas, perder una cambia la potencia 1,3 a 2,9 veces. El cenit no es la causa principal. **Cómo mirarlo:** la distancia
   que publica MIROVA dice qué celda alertó (marca S238 de D15); comparar con nuestras celdas antes de buscar una palanca.
 
 **Abierto**: D25 (fondo = mediana del anillo, no media de vecinos; pre-registro sobre K en PR #871, borrador,
