@@ -15,9 +15,12 @@
   <div class="logo">VRP <span>Chile</span> · todas las series de un volcán</div>
   <nav><a id="principal" href="index.html">Vista principal</a> <a href="mosaico.html">Mosaico</a> <a href="comparacion.html">Comparación</a></nav>
 </header><!-- credito-mirova --><div class="credito-mirova" style="padding:6px 20px;border-bottom:1px solid #1a3a5c;background:#0a1320;color:#b8c7d6;font-size:0.82rem;line-height:1.5;">Basado en el método <a href="https://www.mirovaweb.it/" target="_blank" rel="noopener" style="color:#4fc3f7;">MIROVA</a> (Coppola et al.), Universidad de Turín. Este tablero no es de MIROVA ni está afiliado a ella. <details style="display:inline-block;"><summary style="cursor:pointer;">Ver estos volcanes en MIROVA</summary><a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=355030" target="_blank" rel="noopener" style="color:#4fc3f7;">Isluga</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=355100" target="_blank" rel="noopener" style="color:#4fc3f7;">Láscar</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=355120" target="_blank" rel="noopener" style="color:#4fc3f7;">Lastarria</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357010" target="_blank" rel="noopener" style="color:#4fc3f7;">Tupungatito</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357040" target="_blank" rel="noopener" style="color:#4fc3f7;">Planchón-Peteroa</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357070" target="_blank" rel="noopener" style="color:#4fc3f7;">Nevados de Chillán</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357090" target="_blank" rel="noopener" style="color:#4fc3f7;">Copahue</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357110" target="_blank" rel="noopener" style="color:#4fc3f7;">Llaima</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357120" target="_blank" rel="noopener" style="color:#4fc3f7;">Villarrica</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357150" target="_blank" rel="noopener" style="color:#4fc3f7;">Puyehue-Cordón Caulle</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=358041" target="_blank" rel="noopener" style="color:#4fc3f7;">Chaitén</a></details></div><!-- /credito-mirova -->
-<main>
+<main id="contenido">
   <p id="aviso-carga" class="falla"></p>
   <h1 id="nombre">Leyendo…</h1>
+  <div class="pestanas" role="tablist" aria-label="Vistas del volcán">
+    <button type="button" role="tab" id="tab-series" aria-controls="paneles">Series de tiempo</button><button type="button" role="tab" id="tab-crater" aria-controls="crater">Cráter por fecha</button>
+  </div>
   <div class="barra" role="toolbar" aria-label="Volcán y período">
     <label class="vol">Volcán <select id="volcan"></select></label>
     <details class="elegir"><summary id="cuantos">Paneles</summary><div id="lista-paneles"></div></details>
@@ -45,6 +48,13 @@
   <p id="notas" class="nota falla"></p>
   <div id="paneles"></div>
   <details id="tabla"><summary>Ver los datos en una tabla</summary><p class="nota"><span id="tabla-nota"></span> <button type="button" id="csv">Bajar CSV</button></p><div id="tabla-caja"></div></details>
+  <section id="crater" role="tabpanel" aria-labelledby="tab-crater" hidden>
+    <p class="nota">Cómo cambia la superficie caliente del cráter, vista de día con Sentinel-2 (píxel de 20 m): un recorte por mes y, al lado, los
+      píxeles calientes, su radiancia y el VRP de noche. <span class="etiqueta">Laboratorio</span> No es MIROVA ni entra al VRP o a las alertas.
+      Un cero con nube o nieve no quiere decir que esté frío. <a id="crater-completa" href="experimental/nhi.html">Página completa y cómo leerlo</a></p>
+    <p id="crater-falta" class="nota" hidden></p>
+    <iframe id="crater-visor" title="Recortes del cráter por fecha y sus gráficos" hidden></iframe>
+  </section>
   <section class="pie">
     <h2>Lo que este volcán no tiene</h2><ul id="faltan"></ul>
     <h2>Cómo leerlo</h2>

@@ -11,7 +11,7 @@
   const $ = id => document.getElementById(id);
   const crear = (tag, clase, texto) => { const e = document.createElement(tag); if (clase) e.className = clase; if (texto != null) e.textContent = texto; return e; };
   const est = { v: null, periodo: { dias: DIAS_INICIO }, log: true, ocultos: new Set(), t0: 0, t1: 1, sel: null, fija: false,
-                defs: [], datos: {}, fallas: {}, notas: {}, nodos: {}, turno: 0, areas: [], pedidos: {}, faltaIndice: null, leyendo: {} };
+                defs: [], datos: {}, fallas: {}, notas: {}, nodos: {}, turno: 0, areas: [], pedidos: {}, faltaIndice: null, leyendo: {}, crater: false, sinArmar: false };
 
   // ── Lectura de archivos: cada uno una vez, y sólo si un panel a la vista lo necesita ──────────────────────
   async function leer(url) {
@@ -146,6 +146,7 @@
     const q = new URLSearchParams(Periodo.aURL(est.periodo, location.search, DIAS_INICIO));
     q.set("volcano", est.v.name);
     if (est.ocultos.size) q.set("ocultos", [...est.ocultos].join(",")); else q.delete("ocultos");
+    if (est.crater) q.set("vista", "crater"); else q.delete("vista");
     if (est.log) q.delete("escala"); else q.set("escala", "lineal");
     try { history.replaceState(null, "", location.pathname + "?" + q); } catch (e) { /* sin history la página funciona igual */ }
   }
@@ -318,8 +319,32 @@
     $("volcan").value = v.name; document.title = "VRP Chile: todas las series de " + v.display; $("nombre").textContent = v.display;
     $("principal").href = "index.html?volcano=" + encodeURIComponent(v.name);
     $("faltan").replaceChildren(...faltan.map(t => crear("li", null, t)));
-    armarLista(); armarPaneles(); escribirUrl();
+    armarLista(); est.sinArmar = true; pintarVista(); escribirUrl();
   }
+
+  // ── Pestaña «Cráter por fecha» ────────────────────────────────────────────────────────────────────────
+  // S239 POR QUÉ: la serie dice cuánto; el recorte muestra la forma y el tamaño del foco, y juntos dejan ver si un aumento es
+  // un lago de lava que crece o un respiradero nuevo. Es el mismo visor del Laboratorio, incrustado: una sola fuente de los
+  // conteos. Cada pestaña carga lo suyo al abrirse, y los gráficos se arman sólo a la vista (oculto, un lienzo mide 0).
+  function pintarVista() {
+    const c = est.crater, area = est.areas.find(a => a.volcan === est.v.name), marco = $("crater-visor"), falta = $("crater-falta");
+    $("contenido").className = c ? "en-crater" : ""; $("crater").hidden = !c;
+    $("tab-series").setAttribute("aria-selected", String(!c)); $("tab-crater").setAttribute("aria-selected", String(c));
+    if (!c) { if (est.sinArmar) { est.sinArmar = false; armarPaneles(); } else pintar(); return; }
+    marco.hidden = !area; falta.hidden = !!area;
+    if (area) {
+      const url = "experimental/nhi.html?incrustado=1&area=" + encodeURIComponent(area.id);
+      if (marco.dataset.area !== area.id) { marco.dataset.area = area.id; marco.src = url; }
+      $("crater-completa").href = "experimental/nhi.html?area=" + encodeURIComponent(area.id);
+      return;
+    }
+    $("crater-completa").href = "experimental/nhi.html";
+    if (est.faltaIndice) { falta.textContent = "No se pudo leer la lista de cráteres con recortes (" + est.faltaIndice + "). Recarga para volver a intentar."; return; }
+    const con = VOLCANOES.filter(v => est.areas.some(a => a.volcan === v.name));
+    falta.replaceChildren(est.v.display + " todavía no tiene recortes del cráter. Los tienen: ", ...con.flatMap((v, i) => {
+      const a = crear("a", null, v.display); a.href = "series.html?vista=crater&volcano=" + encodeURIComponent(v.name); return i ? [", ", a] : [a]; }), ".");
+  }
+  function verCrater(si) { est.crater = si; pintarVista(); escribirUrl(); }
 
   // ── Cursor, zoom y teclado ────────────────────────────────────────────────────────────────────────────
   const diaEn = (caja, ev) => { const b = caja.getBoundingClientRect(), x = Math.min(Math.max(ev.clientX - b.left, IZQ), b.width - DER); return Math.min(S.diaDe(est.t0 + (x - IZQ) / (b.width - IZQ - DER) * (est.t1 - est.t0)), est.t1 - DIA); };
@@ -372,10 +397,11 @@
       const g = document.createElement("optgroup"); g.label = rotulo; for (const v of l) { const o = crear("option", null, v.display); o.value = v.name; g.append(o); } sel.append(g);
     }
     est.periodo = Periodo.desdeURL(location.search, DIAS_INICIO);
-    if (Periodo.esRango(est.periodo) && est.periodo.desde < PRIMER_DIA) est.periodo = { dias: DIAS_INICIO }; est.log = q.get("escala") !== "lineal";
+    if (Periodo.esRango(est.periodo) && est.periodo.desde < PRIMER_DIA) est.periodo = { dias: DIAS_INICIO }; est.log = q.get("escala") !== "lineal"; est.crater = q.get("vista") === "crater";
     est.ocultos = new Set((q.get("ocultos") || "").split(",").filter(Boolean));
     for (const c of document.querySelectorAll("[data-estado]")) { const k = 2; c.width = 16 * k; c.height = ALTO_BANDA * k; const x = c.getContext("2d"); x.scale(k, k); dibujarEstado(x, c.dataset.estado, 0, 0, 16, null); }
     sel.addEventListener("change", () => abrirVolcan(sel.value));
+    $("tab-series").addEventListener("click", () => verCrater(false)); $("tab-crater").addEventListener("click", () => verCrater(true));
     for (const b of document.querySelectorAll("[data-dias]")) b.addEventListener("click", () => fijarPeriodo({ dias: +b.dataset.dias }));
     const rango = () => { const a = Periodo.fechaValida($("desde").value), b = Periodo.fechaValida($("hasta").value); if (a && b && a >= PRIMER_DIA && a <= b) fijarPeriodo({ desde: a, hasta: b }); };
     $("desde").addEventListener("change", rango); $("hasta").addEventListener("change", rango);
@@ -387,7 +413,7 @@
     $("escala").addEventListener("click", () => { est.log = !est.log; pintar(); escribirUrl(); });
     $("tabla").addEventListener("toggle", () => { if ($("tabla").open) pintarTabla(); }); $("csv").addEventListener("click", bajarCsv);
     document.addEventListener("keydown", e => {
-      if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (est.crater || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === "ArrowLeft") mover(-1); else if (e.key === "ArrowRight") mover(1); else if (e.key === "Escape") elegir(null, false); else return;
       e.preventDefault();
     });
