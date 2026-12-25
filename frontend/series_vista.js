@@ -136,11 +136,14 @@
     else c.arc(x, y, r, 0, 2 * Math.PI);
   }
   function dibujar(def, nodo, valoresMw) {
-    const cv = nodo.lienzo, w = nodo.caja.clientWidth, banda = def.banda ? ALTO_BANDA + 5 : 0, h = ALTO + banda + ALTO_EJE, k = window.devicePixelRatio || 1;
+    const p = est.datos[def.id], pts = p ? S.puntosEnVista(p, est.t0, est.t1) : [];
+    // Un período sin puntos no necesita ejes: queda la banda, que dice si se miró. Así cinco áreas quietas caben en pantalla.
+    const quieto = !!p && !pts.length && def.eje !== "pct", alto = quieto ? 22 : ALTO;
+    const cv = nodo.lienzo, w = nodo.caja.clientWidth, banda = def.banda ? ALTO_BANDA + 5 : 0, h = alto + banda + ALTO_EJE, k = window.devicePixelRatio || 1;
     if (!w) return;
     cv.width = Math.round(w * k); cv.height = Math.round(h * k); cv.style.height = h + "px";
     const c = cv.getContext("2d"); c.scale(k, k); c.font = "11px 'Segoe UI', system-ui, sans-serif";
-    const p = est.datos[def.id], base = ALTO - 4, der = w - DER;
+    const base = alto - 4, der = w - DER;
     c.strokeStyle = "#24395a"; c.fillStyle = "#93a6ba"; c.lineWidth = 1;
     for (const m of S.marcasX(est.t0, est.t1, der - IZQ)) {
       const x = Math.round(X(m.t, w)) + .5; c.beginPath(); c.moveTo(x, ARRIBA); c.lineTo(x, base); c.stroke();
@@ -148,11 +151,11 @@
       c.fillText(m.texto, Math.min(Math.max(x, IZQ + a - 8), der - a + 8), h - 5);
     }
     if (!p) return;
-    const pts = S.puntosEnVista(p, est.t0, est.t1), e = S.ejeY(def, pts, valoresMw, est.log, TarjetaGrafico);
+    const e = S.ejeY(def, pts, valoresMw, est.log, TarjetaGrafico);
     const f = e.log ? Math.log10 : (v => v), y = v => base - (f(Math.max(v, e.min)) - f(e.min)) / (f(e.max) - f(e.min)) * (base - ARRIBA - 5);
     c.textAlign = "right"; c.textBaseline = "middle";
     let previo = Infinity;
-    for (const v of e.marcas) {
+    for (const v of quieto ? [] : e.marcas) {
       const py = Math.round(y(v)) + .5; c.beginPath(); c.moveTo(IZQ, py); c.lineTo(der, py); c.stroke();
       if (previo - py >= 13) { c.fillText(String(v).replace(".", ","), IZQ - 6, py); previo = py; }
     }
@@ -163,7 +166,11 @@
       for (let x = IZQ - h; x < x1; x += 9) { c.beginPath(); c.moveTo(x, h); c.lineTo(x + h, 0); c.stroke(); }
       c.restore();
       const txt = "la serie empieza el " + S.fecha(p.desde), a = c.measureText(txt).width;
-      if (a + 14 < x1 - IZQ) { c.fillStyle = "#16213e"; c.fillRect((IZQ + x1 - a) / 2 - 5, ALTO / 2 - 10, a + 10, 20); c.fillStyle = "#b8c7d8"; c.textAlign = "center"; c.fillText(txt, (IZQ + x1) / 2, ALTO / 2); }
+      if (a + 14 < x1 - IZQ) { c.fillStyle = "#16213e"; c.fillRect((IZQ + x1 - a) / 2 - 5, alto / 2 - 10, a + 10, 20); c.fillStyle = "#b8c7d8"; c.textAlign = "center"; c.fillText(txt, (IZQ + x1) / 2, alto / 2); }
+    }
+    if (quieto) {
+      const x0 = p.desde === null ? IZQ : Math.max(IZQ, X(p.desde, w)), txt = p.desde === null ? "sin datos" : def.banda ? "sin calor detectado en este período" : "sin puntos en este período";
+      if (der - x0 > c.measureText(txt).width + 10) { c.fillStyle = "#b8c7d8"; c.textAlign = "left"; c.fillText(txt, x0 + 5, alto / 2); }
     }
     const ancho = (der - IZQ) * DIA / (est.t1 - est.t0), r = pts.length > 350 ? 2.2 : pts.length > 120 ? 3 : 4;
     c.save(); c.beginPath(); c.rect(IZQ - 5, 0, der - IZQ + 10, h); c.clip();
@@ -176,7 +183,7 @@
       marca(c, s.forma, x, py, r); c.fillStyle = s.color; c.fill(); c.strokeStyle = "#16213e"; c.lineWidth = r > 2.5 ? 1.2 : .6; c.stroke(); c.lineWidth = 1;
     }
     if (def.banda) {
-      const y0 = ALTO + 2, por = new Map();
+      const y0 = alto + 2, por = new Map();
       for (const x of p.dias) {
         const a = X(x.d, w), b = X(x.d + DIA, w); if (b <= IZQ || a >= der) continue;
         const px = ancho < 2 ? Math.round(a) : a, o = por.get(px);
@@ -260,23 +267,26 @@
   }
   function armarPaneles() {
     est.nodos = {}; $("paneles").replaceChildren(...visibles().map(armarPanel));
+    pedir(); ajustar();
+  }
+  function armarLista() {
     $("lista-paneles").replaceChildren(...est.defs.map(d => {
       const l = crear("label"), i = document.createElement("input"); i.type = "checkbox"; i.checked = !est.ocultos.has(d.id);
       i.addEventListener("change", () => { if (i.checked) est.ocultos.delete(d.id); else est.ocultos.add(d.id); armarPaneles(); escribirUrl(); });
       l.append(i, d.titulo + (d.lab ? " (laboratorio)" : "")); return l;
     }));
-    pedir(); ajustar();
   }
   function abrirVolcan(nombre) {
-    const v = VOLCANOES.find(x => x.name === nombre) || VOLCANOES.find(x => x.name === "Lascar");
+    const pedido = VOLCANOES.find(x => x.name === nombre), v = pedido || VOLCANOES.find(x => x.name === "Lascar");
     est.turno++; est.v = v; est.nube = null; est.datos = {}; est.fallas = {}; est.notas = {}; est.pedidos = {}; rearmarMirova = () => {};
+    if (nombre && !pedido) est.notas.volcan = "El volcán pedido en la dirección (" + nombre + ") no está en la lista: se muestra Láscar.";
     if (est.faltaIndice) est.notas.nhi = "No se pudo leer la lista de áreas NHI (" + est.faltaIndice + "): si este volcán tiene NHI, aquí no aparece.";
     const c = S.catalogo(v, est.areas); est.defs = c.paneles.map(d => Object.assign(d, { banda: !["temp", "mocr", "nubes"].includes(d.id) }));
     const faltan = est.faltaIndice ? c.faltan.filter(x => !x.startsWith("NHI")) : c.faltan;
     $("volcan").value = v.name; document.title = "VRP Chile: todas las series de " + v.display; $("nombre").textContent = v.display;
     $("principal").href = "index.html?volcano=" + encodeURIComponent(v.name);
     $("faltan").replaceChildren(...faltan.map(t => crear("li", null, t)));
-    armarPaneles(); escribirUrl();
+    armarLista(); armarPaneles(); escribirUrl();
   }
 
   // ── Cursor, zoom y teclado ────────────────────────────────────────────────────────────────────────────
@@ -351,5 +361,6 @@
     try { est.areas = (await leer(RAIZ + "data/laboratorio_nhi/indice.json")).areas || []; } catch (e) { est.faltaIndice = e.message; }
     abrirVolcan(q.get("volcano"));
   }
+  window.SeriesVista = true;   // series.html comprueba que el módulo llegó
   iniciar();
 })();
