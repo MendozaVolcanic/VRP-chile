@@ -6,7 +6,10 @@ name: Vigilancia de la sombra de los 34
 # de la via para cada volcan de la matriz (scripts/vigilar_sombra_34.py) y, si no, abre un issue.
 # No escribe en el repo: no hace push (por eso no necesita grupo push-main ni reintento, guard G4).
 # Corre a las 23:27 UTC: la sombra de los 34 tiene cron a las 13:07 y aun con horas de atraso termina antes; la
-# ventana de 48 h tolera un dia de atraso sin falsas alarmas. A43: "on" entre comillas.
+# ventana de 48 h tolera un dia de atraso sin falsas alarmas.
+# S237 (aprobado por Nicolas el 2026-12-25): el trabajo `vigilar-11` da el mismo aviso para los 11 con MIROVA. Va aqui y no
+# en un flujo nuevo porque ya se vigila que este corra (nrt-monitor.yml). Trabajo aparte: si uno cae, el otro avisa igual.
+# A43: "on" entre comillas.
 "on":
   workflow_dispatch:
   schedule:
@@ -99,4 +102,58 @@ jobs:
                   gh issue edit "$PERD" --body-file "$RUNNER_TEMP/cuerpo.md" ;;
                 cerrar) gh issue close "$PERD" --comment "$(cat "$RUNNER_TEMP/comentario.md")" ;;
               esac ;;
+          esac
+
+  vigilar-11:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Install deps
+        run: pip install pyyaml
+
+      - name: Vigilancia de los 11
+        id: vigilancia
+        continue-on-error: true
+        run: |
+          python scripts/vigilar_sombra_34.py --grupo 11 --dir data/mirova_equivalent --cobertura data/cobertura --workflow .github/workflows/nrt.yml --salida "$RUNNER_TEMP/veredicto.json"
+
+      # Un solo issue: se crea, se reescribe cada dia, se comenta solo lo nuevo y se cierra (componer_aviso). Sin veredicto
+      # se abre otro: mientras no corra, nadie sabe si a los 11 les falta una pasada.
+      - name: Open issue
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          RUN="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          abierto() { PREFIJO="$1" gh issue list --state open --limit 200 --json number,title --jq '[.[] | select(.title | startswith(env.PREFIJO))][0].number // empty'; }
+          VEREDICTO=$(python -c "import json; print(json.load(open('$RUNNER_TEMP/veredicto.json'))['veredicto'])" 2>/dev/null || echo "SIN_VEREDICTO")
+          echo "veredicto: $VEREDICTO"
+          TITULO="Los 11 con MIROVA: pasadas sin medir"
+          FALLO="Los 11 con MIROVA: la vigilancia de pasadas fallo"
+          case "$VEREDICTO" in
+            OK|PERDIDA)
+              NUM=$(abierto "$TITULO")
+              if [ -n "$NUM" ]; then gh issue view "$NUM" --json body --jq .body > "$RUNNER_TEMP/previo.md"; fi
+              ACCION=$(python scripts/vigilar_sombra_34.py --aviso "$RUNNER_TEMP/veredicto.json" --run "$RUN" --salida-aviso "$RUNNER_TEMP" ${NUM:+--previo "$RUNNER_TEMP/previo.md"})
+              echo "issue de los 11: $ACCION ${NUM:+#$NUM}"
+              case "$ACCION" in
+                crear) gh issue create --title "$TITULO: $(date -u +%F)" --body-file "$RUNNER_TEMP/cuerpo.md" ;;
+                refrescar)
+                  # primero el comentario: si falla, el estado guardado en el cuerpo no avanza y manana se repite
+                  if [ -f "$RUNNER_TEMP/comentario.md" ]; then gh issue comment "$NUM" --body "$(cat "$RUNNER_TEMP/comentario.md")"; fi
+                  gh issue edit "$NUM" --body-file "$RUNNER_TEMP/cuerpo.md" ;;
+                cerrar) gh issue close "$NUM" --comment "$(cat "$RUNNER_TEMP/comentario.md")" ;;
+              esac ;;
+            *)
+              TEXTO="scripts/vigilar_sombra_34.py --grupo 11 no dejo veredicto (run $RUN). Mientras no corra, nadie sabe si a los 11 les falta una pasada."
+              NUM=$(abierto "$FALLO")
+              if [ -z "$NUM" ]; then gh issue create --title "$FALLO: $(date -u +%F)" --body "$TEXTO"; else gh issue comment "$NUM" --body "$TEXTO"; fi ;;
           esac
