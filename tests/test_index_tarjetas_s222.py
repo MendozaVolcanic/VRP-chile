@@ -257,7 +257,7 @@ def test_la_pasada_de_dia_no_se_repite_en_el_pie():
 def test_lo_que_no_se_toca_sigue():
     bc = _fuente(_src(), "buildCards")
     assert "avisoCraterTarjeta(" in bc and "marcaFondoNoEstimado(" in bc and "vc-falla-carga" in bc   # #1321 y demás
-    assert "badge.textContent = rotuloNivel(level, lastTime, lastEventTime(d.records, true));" in bc
+    assert "badge.textContent = rotuloVolcan(level, d.records, v.name);" in bc
     assert "ordenarVolcanes(VOLCANOES, ordenTarjetas, vrpAhora)" in bc
     assert "renderDetail();" in bc and "irAlDetalle();" in bc
 
