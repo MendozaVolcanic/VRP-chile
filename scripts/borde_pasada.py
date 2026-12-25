@@ -55,35 +55,47 @@ def no_cubre(lat, lon, grilla: dict, fam: str) -> bool:
     return d.size < MIN_PIXELES or (tope is not None and bool(d.min() > tope))
 
 
-# Líneas por barrido (detectores en el sentido del vuelo): los barridos vecinos se solapan, así que se comparan líneas del
-# mismo detector.
+# Líneas por barrido (detectores en el sentido del vuelo): los barridos vecinos se solapan hacia la orilla, así que se
+# comparan líneas del mismo detector.
 LINEAS_BARRIDO = {"MODIS": 10, "VIIRS375": 32, "VIIRS750": 16}
+BARRIDOS = (5, 30)        # mínimo y máximo de barridos para trazar la orilla
+MAX_ADELANTE_KM = 150.0   # más lejos que esto en el sentido del vuelo no se extrapola la orilla
+HOLGURA = 0.02            # km de duda por km extrapolado (medido con una órbita simulada, ver la prueba)
 
 
 def paso_de_lado(lat, lon, grilla: dict, fam: str) -> bool:
-    """¿El volcán queda al costado de la franja, y no delante o detrás de lo que trae el archivo?"""
+    """¿El volcán queda al costado de la franja, y no delante, detrás o en medio de lo que trae el archivo?
+
+    POR QUÉ: a un archivo que llegó cortado le faltan líneas, no posiciones, y desde fuera se ve igual que uno que no cubre
+    el volcán. Se traza la orilla de la franja como un círculo máximo y se mide a qué distancia de ella, hacia afuera, está
+    el volcán: si la órbita siguiera y aun así no lo cubriera, pasó de lado. Se mide desde la orilla y no desde el píxel más
+    cercano, que en una franja inclinada cae varias columnas adentro (verificador limpio de #1441)."""
     from pipeline import mirova_v750_codigo as via
     n, m = lat.shape
-    s, c = LINEAS_BARRIDO[fam], 10
-    if n <= 2 * s or m <= 2 * c:
-        return False
-    # Plano local en km, con el volcán en el origen.
+    s = LINEAS_BARRIDO[fam]
     x = (lon - grilla["centro_lon"]) * (GRADO_KM * np.cos(np.radians(grilla["centro_lat"])))
     y = (lat - grilla["centro_lat"]) * GRADO_KM
     i, j = np.unravel_index(int(np.argmin(x * x + y * y)), x.shape)
-    if 2 < j < m - 3:
-        return False                 # el más cercano no está en la orilla de la franja
-    if s <= i < n - s:
-        return True
-    # En la primera o la última pasada del barredor: si la órbita siguiera, ¿a qué distancia pasaría la orilla?
-    en = lambda a, b: np.array([float(x[a, b]), float(y[a, b])])
-    p = en(i, j)
-    vuelo = p - en(i + s if i < s else i - s, j)
-    afuera = p - en(i, j + c if j < c else j - c)
-    vuelo = vuelo / np.linalg.norm(vuelo)
-    afuera = afuera - vuelo * float(afuera @ vuelo)
-    costado = float(-p @ afuera) / float(np.linalg.norm(afuera))
-    return costado > (via.FAMILIAS[fam]["dist_max_centro_km"] or via.RADIO_RECORTE_KM)
+    orilla = 0 if j < m // 2 else m - 1
+    sentido = 1 if i < n // 2 else -1
+    barridos = min((n - 1 - i if sentido > 0 else i) // s, BARRIDOS[1])
+    if barridos < BARRIDOS[0]:
+        return False
+
+    def punto(la, lo):
+        la, lo = np.radians(float(la)), np.radians(float(lo))
+        return np.array([np.cos(la) * np.cos(lo), np.cos(la) * np.sin(lo), np.sin(la)])
+    a = punto(lat[i, orilla], lon[i, orilla])
+    k = i + sentido * barridos * s
+    normal = np.cross(a, punto(lat[k, orilla], lon[k, orilla]))
+    normal /= np.linalg.norm(normal)
+    if float(punto(lat[i, m // 2], lon[i, m // 2]) @ normal) > 0:      # que apunte hacia afuera
+        normal = -normal
+    volcan = punto(grilla["centro_lat"], grilla["centro_lon"])
+    costado = 6371.0 * float(np.arcsin(volcan @ normal))
+    adelante = 6371.0 * abs(float(np.arcsin(np.clip(volcan @ np.cross(normal, a), -1, 1))))
+    tope = via.FAMILIAS[fam]["dist_max_centro_km"] or via.RADIO_RECORTE_KM
+    return adelante <= MAX_ADELANTE_KM and costado > tope + HOLGURA * adelante
 
 
 def _posiciones(fam: str, geo):
