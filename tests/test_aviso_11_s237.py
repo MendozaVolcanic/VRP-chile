@@ -90,6 +90,15 @@ def test_varias_del_mismo_dia_van_en_una_entrada_con_la_hora_mas_vieja(tmp_path)
     assert _claves(d) == [(P, D, [M, otra])] and d["perdidas"][0]["desde_utc"] == _iso(50)
 
 
+def test_cada_pasada_cuenta_sus_30_h_desde_su_propia_hora(tmp_path):
+    """Verificador de #1440: la hora de no_medidas es del día; una pasada que falla hoy no hereda la de otra más vieja."""
+    otra, k = D + " 08:36", {"no_medidas": [_falla((M, D + " 08:36"), horas=60)]}
+    d = _vig(tmp_path, **k, primera_hora={P: {M: _iso(60), otra: _iso(4)}})
+    assert _claves(d) == [(P, D, [M])] and _claves(d, "recientes") == [(P, D, [otra])]
+    assert _claves(_vig(tmp_path, **k)) == [(P, D, [M, otra])]           # cobertura anterior a S237: la del día
+    assert _vig(tmp_path, **k, primera_hora={P: {M: "x"}})["perdidas"][0]["plataforma"] is None
+
+
 def test_pasados_30_dias_es_vencida(tmp_path):
     d = _vig(tmp_path, sin_record=[_sin("otro", 500, "2026-11-19 06:54")])
     assert d["veredicto"] == "OK" and len(d["vencidas"]) == 1

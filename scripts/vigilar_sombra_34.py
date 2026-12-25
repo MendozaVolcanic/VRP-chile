@@ -253,6 +253,18 @@ def perdidas_de_los_11(dir_datos, dir_cobertura, volcan, ahora, horas=HORAS_PERD
         al_dia = _utc(cob.get("actualizado_utc"))
         if al_dia is None or ahora - al_dia > timedelta(hours=HORAS_CONGELADA):
             return malo(f"cobertura sin cambios desde {cob.get('actualizado_utc')}")
+        # `desde_utc` de no_medidas es del día entero; `primera_hora`, de cada pasada (cobertura_publicada.py).
+        propias, grupos = grupos, ([], [], [])
+        for n, p in ((n, p) for n, g in enumerate(propias) for p in g):
+            horas_p = (cob.get("primera_hora") or {}).get(p["plataforma"]) or {}
+            con_hora = [m for m in p["pasadas"] if m in horas_p]
+            for m in con_hora:
+                desde = _utc(horas_p[m])
+                if desde is None:
+                    return malo("cobertura con `primera_hora` ilegible")
+                grupos[_destino(_minuto(m).date(), desde, ahora, horas)].append({**p, "pasadas": [m], "desde_utc": horas_p[m]})
+            if len(con_hora) < len(p["pasadas"]) or not p["pasadas"]:
+                grupos[n].append({**p, "pasadas": [m for m in p["pasadas"] if m not in horas_p]})
         for x in cob["sin_record"]:
             if x["motivo"] in ("borde", "sin_juicio"):
                 continue
