@@ -24,15 +24,20 @@ C:\\vrp-trabajo\\temporales\\s230\\auditoria_42\\scripts\\):
   firma de foco= tasa de detección VIIRS 375 por pasada válida entre 0 y 20° de cenit de 0,02 o más y al menos 3 veces la
                  tasa entre 40 y 75° (a03_clasificar.py).
   borde        = sin fuente significativa ni agua, cenit 55° o más y un solo píxel (a03_clasificar.py).
-  sin_replica  = ninguna OTRA pasada válida de la misma noche (fecha UTC menos 12 h) tiene una detección a 2 km o menos;
-                 la otra banda del mismo paso no cuenta como pasada independiente (a04_lo_que_se_ve.py, con la
-                 exclusión del mismo paso que el informe aplica en H2).
+  sin_replica  = hubo OTRA pasada válida de la misma noche (fecha UTC menos 12 h) y ninguna tiene una detección a 2 km o
+                 menos; la otra banda del mismo paso no cuenta como pasada independiente (a04_lo_que_se_ve.py, con la
+                 exclusión del mismo paso que el informe aplica en H2). null si no hubo otra pasada válida: ahí nadie
+                 más miró y no se puede decir que no se repite; va con sin_otra_pasada = true (S238, R16FAD-102).
   v750_sin_banda_i = VIIRS 750 cuyo registro de la banda I del mismo paso existe y es válido pero no tiene ninguna
                  detección a 2 km o menos (a07_v750_sin_banda_i.py). null si no es V750 o no hay registro I válido.
 Clase de la detección: agua, real_volc, fuente_dudosa, borde o aislada (las de a03). Clase del volcán: «volcanico» si
 tiene alguna real_volc; si no, «agua» si la mitad o más de sus publicadas es agua; si no, «fuente_dudosa» si tiene
 alguna; si no, «aislada»; «sin_publicadas» si no tiene ninguna. Nevado de Longaví queda fijo en «incendio_lejano»: esa
 clase salió de imagen óptica (incendios de verano a 18-31 km), que este guion no puede mirar.
+
+Sólo pasadas nocturnas (S238, R16FAD-105): una pasada de día (diurno.js, la regla del tablero) no recibe marca, no cuenta
+como otra pasada de la noche ni entra a las tasas por cenit. POR QUÉ: los criterios de arriba se midieron de noche; de día
+el sol reflejado calienta la escena y el tablero muestra esas detecciones aparte, con su propio aviso.
 
 Diferencias con la auditoría, a propósito: el nulo usa random de Python con semilla por tamaño n (230000 + n), no la
 secuencia de numpy, para que la clase de un volcán no cambie cuando otro suma una detección; las pasadas se cuentan sobre
@@ -241,17 +246,24 @@ def _detecta_cerca(r, lat, lon, radio):
 
 
 def sin_replica(lat, lon, rec, recs_volcan):
+    """True: otra pasada válida de la noche miró y no ve calor ahí. False: otra lo ve. None: no hubo otra pasada válida.
+
+    POR QUÉ tres valores (S238, R16FAD-102): un foco real dura horas, así que no verlo en otra pasada hace pensar en un
+    artefacto; pero si ningún otro satélite miró esa noche no se sabe nada, y decir «sin réplica» le restaría crédito a
+    una detección que nadie pudo confirmar ni descartar."""
     noche = noche_de(rec["datetime_utc"])
+    otra = False
     for r in recs_volcan:
         if r["datetime_utc"] == rec["datetime_utc"]:      # el mismo paso (también la otra banda) no es independiente
             continue
         if noche_de(r["datetime_utc"]) != noche or not valida(r):
             continue
+        otra = True
         if not (((r.get("primary_cluster") or {}).get("vrp_mw") or 0) > 0):
             continue
         if _detecta_cerca(r, lat, lon, RADIO_REPLICA_KM):
             return False
-    return True
+    return True if otra else None
 
 
 def v750_sin_banda_i(lat, lon, dt, sensor, indice):
@@ -303,7 +315,9 @@ def armar(data: Path, frontend: Path):
     pred = correr_predicado(data, frontend)
     prel = pred["preliminares"]
     filas = [f for f in pred["filas"] if f.get("lat") is not None and f.get("lon") is not None]
-    recs = {v["name"]: _cargar(data, v["name"]) for v in prel}
+    todos = {v["name"]: _cargar(data, v["name"]) for v in prel}
+    dia = set(pred["diurnas"])   # las marca diurno.js, la regla del tablero
+    recs = {v: {k: r for k, r in rr.items() if f"{v}|{k[0]}|{k[1]}" not in dia} for v, rr in todos.items()}
     pas = {v: contar_pasadas_v375(rr) for v, rr in recs.items()}
     clas = clasificar(filas, pas, n_volcanes=len(prel))
     por_noche = {}
@@ -317,11 +331,13 @@ def armar(data: Path, frontend: Path):
         v = f["volcan"]
         rr = recs[v]
         rec = rr.get((f["datetime_utc"], f["sensor"]), {"datetime_utc": f["datetime_utc"], "sensor": f["sensor"]})
+        sr = sin_replica(f["lat"], f["lon"], rec, por_noche[v].get(f["noche"], []))
         det[f"{v}|{f['datetime_utc']}|{f['sensor']}"] = {
             "clase": f["clase"],
             "agua": f["clase"] == "agua",
             "borde": f["clase"] == "borde",
-            "sin_replica": sin_replica(f["lat"], f["lon"], rec, por_noche[v].get(f["noche"], [])),
+            "sin_replica": sr,
+            "sin_otra_pasada": sr is None,
             "v750_sin_banda_i": v750_sin_banda_i(f["lat"], f["lon"], f["datetime_utc"], f["sensor"], rr),
             "fuente_noches": f["fuente_noches"],
             "vrp_mw": round(f["pub_crater"], 4),
@@ -334,7 +350,7 @@ def armar(data: Path, frontend: Path):
         conteo = {c: clases.count(c) for c in sorted(set(clases))}
         e = {"clase": clase_volcan(clases, v["name"]), "n_publicadas": len(fs), "por_clase": conteo,
              "ultima_publicada": max((f["datetime_utc"] for f in fs), default=None),
-             "primer_record": min((k[0] for k in recs[v["name"]]), default=None),
+             "primer_record": min((k[0] for k in todos[v["name"]]), default=None),
              "fuente_max_noches": max((f["fuente_noches"] for f in fs), default=None),
              "umbral_nulo": (round(umbral_nulo(len(fs), len(prel)), 3) if fs else None)}
         if v["name"] in CLASE_FIJA:
