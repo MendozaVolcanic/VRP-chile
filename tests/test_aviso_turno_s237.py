@@ -43,6 +43,7 @@ def _rec(t, mw=0.0, sensor="VIIRS_NOAA20", dc="summit", **kw):
 class GitHubFalso:
     def __init__(self):
         self.issues, self.log, self.falla_lista = [], [], False
+        self.falla_crear = self.falla_editar = lambda x: False
 
     def listar(self, etiqueta):
         if self.falla_lista:
@@ -50,12 +51,19 @@ class GitHubFalso:
         return [copy.deepcopy(i) for i in self.issues if etiqueta in i["etiquetas"]]
 
     def crear(self, titulo, cuerpo, etiqueta):
+        if self.falla_crear(titulo):
+            raise RuntimeError("gh issue create: HTTP 403 límite")
         n = len(self.issues) + 1
         self.issues.append({"number": n, "title": titulo, "body": cuerpo, "state": "OPEN", "etiquetas": [etiqueta]})
         self.log.append(("crear", titulo))
         return n
 
+    def comentar(self, n, texto):
+        self.log.append(("comentar", texto))
+
     def editar(self, n, cuerpo):
+        if self.falla_editar(n):
+            raise RuntimeError("gh issue edit: HTTP 502")
         self.issues[n - 1]["body"] = cuerpo
         self.log.append(("editar", n))
 
@@ -74,7 +82,7 @@ class GitHubFalso:
 
 @pytest.fixture
 def mundo(tmp_path):
-    """Los 11 volcanes con 14 días sanos: VIIRS 375 y 750 cada 12 h y MODIS cada día, sin calor."""
+    """Los 11 volcanes con 14 días sanos (VIIRS 375 y 750 cada 12 h, MODIS cada día) y antes una medida por día, sin calor."""
     class M:
         gh, data, filas, ahora = GitHubFalso(), tmp_path / "data", [], AHORA
 
@@ -82,9 +90,11 @@ def mundo(tmp_path):
             self.data.mkdir()
             self.recs = {v: [_rec(_t(d, h), sensor=s) for d in range(14) for h in ("05:30", "18:00")
                              for s in ("VIIRS_NOAA20", "VIIRS_NOAA20_750") if _t(d, h) < AHORA]
+                         + [_rec(_t(d, "05:30")) for d in range(14, 60)]
                          + [_rec(_t(d, "02:00"), sensor="MODIS_AQUA") for d in range(14)] for v in at.VOLCANES}
 
         def correr(self, **kw):
+            kw.setdefault("encendido", AHORA - timedelta(days=7))
             for v, rs in self.recs.items():
                 f = self.data / f"{v}.json"
                 if rs is None:
@@ -191,12 +201,21 @@ def test_el_estado_sobrevive_a_un_record_que_se_va(mundo):
 def test_una_novedad_posterior_si_avisa_aunque_el_issue_anterior_siga_abierto_o_cerrado(mundo):
     mundo.recs[V].append(_rec(_t(10), 2.4))
     mundo.ahora = _t(10, "12:00")
-    mundo.correr()
+    mundo.correr(encendido=_t(20))
     mundo.gh.issues[0]["state"] = "CLOSED"
     mundo.recs[V].append(_rec(_t(0), 3.3))
     mundo.ahora = AHORA
     mundo.correr()
     assert len(mundo.gh.avisos) == 2
+    mundo.recs[V].append(_rec(_t(0, "08:00"), 3.5))      # con dos issues manda lo último visto, no lo primero
+    mundo.correr()
+    assert len(mundo.gh.avisos) == 2
+
+
+def test_los_dias_son_fechas_utc_y_no_bloques_de_24_horas(mundo):
+    mundo.recs[V] += [_rec(_t(7, "00:10"), 5.0), _rec(_t(0, "11:00"), 3.0)]      # 7,45 días, pero 6 días completos entre medio
+    mundo.correr()
+    assert not [i for i in mundo.gh.avisos if "3 MW" in i["title"]]
 
 
 def test_sin_poder_leer_los_issues_no_crea_y_queda_en_rojo(mundo):
@@ -293,7 +312,7 @@ def test_un_volcan_sin_datos_se_dice(mundo, romper, dice):
     assert len(mundo.gh.ciegos) == 1 and "Villarrica" in mundo.gh.ciegos[0]["body"] and dice in mundo.gh.ciegos[0]["body"]
     assert "no significa calma" in mundo.gh.ciegos[0]["body"]
     assert len(mundo.gh.avisos) == 1 and "Lascar" in mundo.gh.avisos[0]["title"].replace("á", "a")   # los demás siguen avisando
-    assert "Villarrica" in mundo.gh.avisos[0]["body"]                      # y el aviso dice de quién no hay datos
+    assert "al avisar:** Villarrica" in mundo.gh.avisos[0]["body"]         # y el aviso dice de quién no hay datos
     assert "sin datos" in r["resumen"] and "calma" not in r["resumen"].replace("no significa calma", "")
 
 
@@ -331,6 +350,138 @@ def test_en_seco_no_escribe(mundo):
     assert mundo.gh.issues == [] and "Villarrica" in r["resumen"]
 
 
+# ------------------------------------------------------------------ fallas a medias (verificador de #1443)
+def test_dos_novedades_y_falla_la_segunda_se_reintenta(mundo):
+    mundo.recs[V] += [_rec(_t(9), 2.4), _rec(_t(0), 3.3)]
+    mundo.gh.falla_crear = lambda t: "3,3 MW" in t
+    r = mundo.correr(encendido=_t(20))
+    assert r["codigo"] == 1 and "FALLA" in r["resumen"] and len(mundo.gh.avisos) == 1
+    mundo.gh.falla_crear = lambda t: False
+    assert mundo.correr(encendido=_t(20))["codigo"] == 0
+    assert ["2,4 MW" in mundo.gh.avisos[0]["title"], "3,3 MW" in mundo.gh.avisos[1]["title"], len(mundo.gh.avisos)] == [True, True, 2]
+
+
+def test_si_falla_la_primera_novedad_no_se_salta_ni_se_da_por_vista(mundo):
+    """Con un issue anterior: si no se pudo crear la novedad de hace 9 días, la de hoy espera y el issue viejo no avanza."""
+    mundo.recs[V].append(_rec(_t(20), 2.1))
+    mundo.ahora = _t(20, "12:00")
+    mundo.correr(encendido=_t(30))
+    mundo.recs[V] += [_rec(_t(9), 2.4), _rec(_t(0), 3.3)]
+    mundo.ahora = AHORA
+    mundo.gh.falla_crear = lambda t: "2,4 MW" in t
+    assert mundo.correr()["codigo"] == 1 and len(mundo.gh.avisos) == 1
+    mundo.gh.falla_crear = lambda t: False
+    mundo.correr()
+    assert [i["title"].split("Villarrica, ")[1][:6] for i in mundo.gh.avisos] == ["2,1 MW", "2,4 MW", "3,3 MW"]
+
+
+def test_una_falla_en_un_volcan_no_calla_a_los_demas(mundo):
+    mundo.recs["Lascar"].append(_rec(_t(0), 4.0))
+    mundo.correr()
+    mundo.filas = [{**_fila(_t(0), 4.1), "volcano": "Lascar"}]          # obliga a corregir el issue de Láscar
+    mundo.recs[V].append(_rec(_t(0), 9.0))
+    mundo.recs["Isluga"] = None
+    mundo.gh.falla_editar = lambda n: True
+    r = mundo.correr()
+    assert r["codigo"] == 1 and len(mundo.gh.ciegos) == 1 and "Villarrica, 9 MW" in mundo.gh.avisos[1]["title"]
+    mundo.recs["Llaima"].append(_rec(_t(0), 5.0))
+    mundo.gh.falla_crear = lambda t: "Llaima" in t
+    mundo.recs["Copahue"].append(_rec(_t(0), 6.0))                      # Copahue va después de Llaima en la lista
+    assert mundo.correr()["codigo"] == 1 and "Copahue, 6 MW" in mundo.gh.avisos[-1]["title"]
+
+
+@pytest.mark.parametrize("despues", ["sin_tabla", "dos_meses"])
+def test_lo_que_mirova_ya_dijo_no_se_borra(mundo, despues):
+    mundo.recs[V].append(_rec(_t(0), 2.4))
+    mundo.filas = [_fila(_t(0), 2.2)]
+    mundo.correr()
+    mundo.filas = None if despues == "sin_tabla" else []
+    mundo.ahora = AHORA if despues == "sin_tabla" else AHORA + timedelta(days=62)
+    mundo.correr()
+    assert "también la publicó, con 2,2 MW" in mundo.gh.avisos[0]["body"]
+
+
+# ------------------------------------------------------------------ apagones largos
+def test_tras_un_apagon_largo_avisa_aunque_la_actividad_lleve_semanas(mundo):
+    """El flujo estuvo detenido 20 días; un volcán sin issue previo se activó hace 15 y sigue: avisa una vez y dice que llegó tarde."""
+    mundo.recs[V] += [_rec(_t(d), 8.0) for d in range(0, 16)]
+    mundo.correr(encendido=_t(40))
+    assert len(mundo.gh.avisos) == 1 and "hace 15 días" in mundo.gh.avisos[0]["body"]
+
+
+def test_un_hueco_de_datos_no_se_cuenta_como_silencio_comprobado(mundo):
+    mundo.recs[V] = [r for r in mundo.recs[V] if r["datetime_utc"] < _t(20).strftime("%Y-%m-%d")]
+    mundo.recs[V] += [_rec(_t(20), 5.0), _rec(_t(0), 5.0), _rec(_t(0), 0.0, "VIIRS_NOAA20_750")]
+    mundo.correr()
+    c = mundo.gh.avisos[0]["body"]
+    assert "que vemos en 19 días" in c and "En 19 de esos días no hubo ninguna medida VIIRS" in c
+
+
+def test_sin_huecos_no_habla_de_huecos(mundo):
+    mundo.recs[V].append(_rec(_t(0), 2.4))
+    mundo.correr()
+    assert "no hubo ninguna medida" not in mundo.gh.avisos[0]["body"]
+
+
+def test_un_segundo_volcan_sin_datos_se_dice_con_un_comentario(mundo):
+    mundo.recs[V] = None
+    mundo.correr()
+    mundo.recs["Lascar"] = None
+    mundo.correr()
+    mundo.correr()
+    assert [t for q, t in mundo.gh.log if q == "comentar"] == [f"También sin datos al día: Láscar. {at.NO_CALMA}"]
+
+
+@pytest.mark.parametrize("malo,ciego", [
+    ({"datetime_utc": "2026-10-30 6:00"}, False), ({"datetime_utc": "2026-12-20 6:00"}, True), ({"datetime_utc": None}, True),
+    ({"datetime_utc": "2026-12-20 06:00", "sensor": "VIIRS_NOAA20", "primary_cluster": [1]}, True), (None, True)])
+def test_records_raros_no_tumban_la_corrida(mundo, malo, ciego):
+    mundo.recs[V].append(malo)
+    r = mundo.correr()
+    assert (r["ciegos"] == [V]) is ciego
+
+
+@pytest.mark.parametrize("horas,ciego", [(23, False), (25, True)])
+@pytest.mark.parametrize("falta", ["VIIRS_NOAA20", "VIIRS_NOAA20_750"])
+def test_el_plazo_sin_medidas_es_24_h(mundo, horas, ciego, falta):
+    corte = (AHORA - timedelta(hours=horas)).strftime("%Y-%m-%d %H:%M")
+    mundo.recs[V] = [r for r in mundo.recs[V] if r["sensor"] != falta or r["datetime_utc"] < corte]
+    mundo.recs[V].append(_rec(AHORA - timedelta(hours=horas), sensor=falta))
+    assert (mundo.correr()["ciegos"] == [V]) is ciego
+
+
+def test_en_seco_tampoco_dice_sin_datos(mundo):
+    mundo.recs[V] = None
+    mundo.correr(en_seco=True)
+    assert mundo.gh.issues == []
+
+
+# ------------------------------------------------------------------ el GitHub real y la referencia
+def test_la_lista_no_usa_la_busqueda_y_trae_los_cerrados(monkeypatch):
+    """`gh issue list --label` pasa por el índice de búsqueda, que se atrasa. La API REST no, y se pide paginada."""
+    vistos = []
+
+    class R:
+        returncode, stderr = 0, ""
+        stdout = '{"number":2,"title":"a","body":null,"state":"closed"}\n{"number":1,"title":"b","body":"x","state":"open"}\n'
+    monkeypatch.setattr(at.subprocess, "run", lambda a, **k: vistos.append((a, k.get("input"))) or R)
+    assert [i["number"] for i in at.GitHub().listar("aviso-turno")] == [2, 1]
+    a = vistos[0][0]
+    assert a[:3] == ["gh", "api", "--paginate"] and "labels=aviso-turno&state=all" in a[3] and "search" not in " ".join(a)
+    at.GitHub().crear("t", "c", "e")
+    assert vistos[1] == (["gh", "issue", "create", "--title", "t", "--label", "e", "--body-file", "-"], "c")
+    R.returncode = 1
+    with pytest.raises(RuntimeError):
+        at.GitHub().listar("aviso-turno")
+
+
+def test_una_referencia_atrasada_no_sirve_para_decir_pendiente(monkeypatch):
+    import referencia_mirova_unificada as rmu
+    for dias, sirve in ((1, True), (3, False)):
+        monkeypatch.setattr(rmu, "cargar_referencia_unificada", lambda d=dias: [_fila(_t(d), 0.0, "RUTINA")])
+        assert (at.filas_mirova(AHORA) is not None) is sirve
+
+
 # ------------------------------------------------------------------ el flujo
 WF = RAIZ / ".github" / "workflows" / "aviso-turno.yml"
 
@@ -346,6 +497,12 @@ def test_el_flujo_corre_tras_el_nrt_y_solo_escribe_issues():
     bajados = pasos[0]["with"]["sparse-checkout"].split()
     assert {"scripts", "pipeline", "frontend", "data/mirova_equivalent", "data/mirova_reference"} <= set(bajados)
     assert pasos[0]["with"]["ref"] == "main"
+    aviso = next(p for p in pasos if p.get("name") == "Aviso")
+    assert "set -o pipefail" in aviso["run"] and aviso["timeout-minutes"] < y["jobs"]["aviso"]["timeout-minutes"]
+    assert aviso["env"]["EN_SECO"] == "${{ github.event_name == 'workflow_dispatch' && inputs.en_seco && '--en-seco' || '' }}"
+    assert y["jobs"]["aviso"]["env"]["GH_REPO"] and texto.count(".author.is_bot") == 2      # un issue ajeno no tapa la caída
+    import perdidas_aceptadas as pa
+    assert {Path(f).parent.relative_to(RAIZ).as_posix() for f in pa.FUENTES} <= set(bajados)
     falla = pasos[-1]
     assert pasos[-2]["name"].startswith("Cerrar") and "if" not in pasos[-2]      # sólo tras una corrida que terminó bien
     assert falla["if"] == "failure()" and "no significa calma" in falla["run"]

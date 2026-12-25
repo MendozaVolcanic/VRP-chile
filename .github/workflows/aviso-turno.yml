@@ -65,6 +65,7 @@ jobs:
           gh label create aviso-turno-sin-datos --force --color FBCA04 --description "El aviso al turno no puede mirar algún volcán"
 
       - name: Aviso
+        timeout-minutes: 5   # menos que el del job: si se cuelga, el paso de falla alcanza a correr
         env:
           EN_SECO: ${{ github.event_name == 'workflow_dispatch' && inputs.en_seco && '--en-seco' || '' }}
         run: |
@@ -74,7 +75,7 @@ jobs:
       - name: Cerrar el aviso de guion caido
         run: |
           T="PRUEBA, aviso al turno: el guion no terminó"
-          N=$(gh issue list --state open --limit 500 --json number,title --jq "[.[] | select(.title == \"$T\")][0].number // empty")
+          N=$(gh issue list --state open --limit 500 --json number,title,author --jq "[.[] | select(.title == \"$T\" and .author.is_bot)][0].number // empty")
           [ -z "$N" ] || gh issue close "$N" --comment "El aviso al turno volvió a terminar bien. Se cierra solo."
 
       # Si algo de arriba cae, nadie miro los volcanes: se dice con un solo issue abierto.
@@ -83,6 +84,6 @@ jobs:
         run: |
           T="PRUEBA, aviso al turno: el guion no terminó"
           C="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-          N=$(gh issue list --state open --limit 500 --json number,title --jq "[.[] | select(.title == \"$T\")][0].number // empty")
+          N=$(gh issue list --state open --limit 500 --json number,title,author --jq "[.[] | select(.title == \"$T\" and .author.is_bot)][0].number // empty")
           if [ -n "$N" ]; then echo "ya esta abierto el #$N"; exit 0; fi
           gh issue create --title "$T" --body "$(printf 'El aviso al turno (en prueba) cayó en la corrida %s y no se sabe si algún volcán superó el umbral: que no lleguen correos no significa calma. Es una falla del guion o de GitHub, no una alerta. Se cierra solo cuando vuelva a terminar bien.' "$C")"

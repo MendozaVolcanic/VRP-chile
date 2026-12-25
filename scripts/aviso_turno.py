@@ -21,11 +21,13 @@ pasadas tiene que haber 7 días completos sin ninguna.
 POR QUÉ NO SE REPITE. Lo ya avisado vive en los propios issues, en una marca invisible con la hora de la pasada y la última vez
 que el volcán superó el umbral (`ultimo`). Esa hora sólo avanza: si el record pasa de NRT a Standard y cambia de potencia, se
 corre un minuto o desaparece, lo visto sigue visto. Si no se puede leer la lista de issues no se crea nada y la corrida cae:
-un aviso atrasado una hora es mejor que uno repetido cada hora.
+un aviso atrasado una hora es mejor que uno repetido cada hora. Si falla crear o corregir un issue, los demás volcanes se
+atienden igual, la corrida termina en rojo y lo que faltó se reintenta en la siguiente.
 
 UN DATO QUE FALTA NO ES CALMA. Si un volcán no tiene medidas recientes de VIIRS 375 m y de 750 m, o su archivo no se puede
 leer, se abre UN issue «sin datos», que se cierra solo al recuperarse, y cada aviso dice de qué volcanes no se sabe. MODIS no
-abre issue: con un solo satélite pasa hasta 61 h sin medir en condiciones normales; se dice en el resumen.
+abre issue: con un solo satélite pasa hasta 61 h sin medir en condiciones normales; se dice en el resumen. Los días sin
+ninguna medida VIIRS entre dos pasadas tampoco son silencio comprobado: el aviso sale igual y dice cuántos fueron.
 
 Prueba: tests/test_aviso_turno_s237.py. Flujo: .github/workflows/aviso-turno.yml.
 Uso: python scripts/aviso_turno.py [--en-seco]
@@ -54,8 +56,9 @@ UTC = timezone.utc
 UMBRAL_MW = 2.0            # aprobado por Nicolás el 2026-12-25
 DIAS_SILENCIO = 7          # días completos sin superar el umbral para que vuelva a ser novedad
 VENTANA_DIAS = 60          # historia que se relee en cada corrida
-# Al encenderlo, o si el flujo estuvo detenido, un volcán sin issue previo sólo avisa si la novedad es de estos días.
-RECIENTE = timedelta(days=7)
+# Lo anterior a esta fecha no se avisa: es actividad que ya estaba cuando se encendió. Después no hay plazo: si el NRT o este
+# flujo se detienen semanas, la novedad sale al volver, dicha como dato que llegó tarde.
+ENCENDIDO = datetime(2026, 12, 25, tzinfo=UTC)
 # Mayor hueco normal entre pasadas medidas de cada VIIRS en los 11 (2026-09-02 al 2026-12-24): 12,6 h; la entrega de NASA
 # agrega unas horas. MODIS (sólo Aqua desde el 2026-12-02): 61,2 h.
 MAX_H = {"VIIRS375": 24, "VIIRS750": 24, "MODIS": 72}
@@ -107,31 +110,37 @@ def _finito(x):
 
 
 def leer_volcan(ruta, desde, ahora):
-    """(records legibles de la ventana, problemas, última medida por sensor). Un archivo ilegible no detiene a los demás."""
-    ultima = dict.fromkeys(MAX_H)
+    """(records legibles, problemas, última medida por sensor, días con medida VIIRS). Un archivo ilegible no detiene a los demás."""
+    ultima, medidos = dict.fromkeys(MAX_H), set()
     try:
         with open(ruta, encoding="utf-8") as f:
             records = json.load(f)["records"]
         if not isinstance(records, list):
             raise TypeError("records no es una lista")
     except (OSError, ValueError, KeyError, TypeError) as e:
-        return [], [f"no se pudo leer su archivo ({type(e).__name__})"], ultima
+        return [], [f"no se pudo leer su archivo ({type(e).__name__})"], ultima, medidos
     buenos, ilegibles = [], 0
     for r in records:
         try:
             t = _dt(r["datetime_utc"])
             b = bp.bucket(r.get("sensor"))
         except (KeyError, ValueError, TypeError, AttributeError):
-            ilegibles += 1
+            # Con el día legible y viejo ya no esconde nada nuevo; sin él, puede ser de hoy.
+            dia = str(r.get("datetime_utc") if isinstance(r, dict) else "")[:10]
+            viejo = re.fullmatch(r"20\d\d-[01]\d-[0-3]\d", dia) and dia < f"{ahora - timedelta(hours=max(MAX_H.values())):%Y-%m-%d}"
+            ilegibles += not viejo
             continue
         if b is None or t < desde or t > ahora + FUTURO:
             continue
-        if not _finito({k: r.get(k) for k in bp.CAMPOS_JS}):
+        pc = r.get("primary_cluster")
+        if not (pc is None or isinstance(pc, dict)) or not _finito({k: r.get(k) for k in bp.CAMPOS_JS}):
             ilegibles += t >= ahora - timedelta(hours=MAX_H[b])   # uno viejo ya no esconde nada nuevo
             continue
         buenos.append(r)
         if not bp.es_escena_invalida(r):
             ultima[b] = max(ultima[b] or t, t)
+            if b != "MODIS":
+                medidos.add(t.date())
     problemas = [f"{ilegibles} records recientes ilegibles"] if ilegibles else []
     viirs = ("VIIRS375", "VIIRS750")
     if all(ultima[b] is None for b in viirs):
@@ -143,7 +152,7 @@ def leer_volcan(ruta, desde, ahora):
             elif ahora - ultima[b] > timedelta(hours=MAX_H[b]):
                 problemas.append(f"última medida {NOMBRE_SENSOR[b]} hace {(ahora - ultima[b]).total_seconds() / 3600:.0f} h "
                                  f"({ultima[b]:%Y-%m-%d %H:%M} UTC)")
-    return buenos, problemas, ultima
+    return buenos, problemas, ultima, medidos
 
 
 @contextlib.contextmanager
@@ -161,12 +170,13 @@ def _dia_encendido():
 
 
 def leer(data, ahora, dias=VENTANA_DIAS):
-    """({volcán: [pasadas publicadas sobre el umbral, por hora]}, {volcán: problemas}, {volcán: última medida por sensor})."""
+    """({volcán: [pasadas publicadas sobre el umbral, por hora]}, {volcán: problemas}, {volcán: última medida por sensor}, {volcán: días
+    con alguna medida VIIRS})."""
     desde = ahora - timedelta(days=dias)
-    problemas, ultimas = {}, {}
+    problemas, ultimas, medidos = {}, {}, {}
     with tempfile.TemporaryDirectory() as tmp:
         for v in VOLCANES:
-            buenos, problemas[v], ultimas[v] = leer_volcan(Path(data) / f"{v}.json", desde, ahora)
+            buenos, problemas[v], ultimas[v], medidos[v] = leer_volcan(Path(data) / f"{v}.json", desde, ahora)
             (Path(tmp) / f"{v}.json").write_text(json.dumps({"records": buenos}), encoding="utf-8")
         with _dia_encendido():
             recs = bp.cargar_nuestros(_coords(), bp.inner_desde_html(),
@@ -177,7 +187,7 @@ def leer(data, ahora, dias=VENTANA_DIAS):
             sobre[r["vol"]].append({"t": r["dt"], "b": r["b"], "sensor": r["sensor"], "mw": r["disp"]})
     for v in sobre:
         sobre[v].sort(key=lambda p: (p["t"], -p["mw"], p["b"]))
-    return sobre, problemas, ultimas
+    return sobre, problemas, ultimas, medidos
 
 
 # ------------------------------------------------------------------ la regla
@@ -194,11 +204,15 @@ def novedades(pasadas, ultimo=None):
 
 
 # ------------------------------------------------------------------ MIROVA en la misma pasada
-def dice_mirova(volcan, b, t, filas, ahora):
+def dice_mirova(volcan, b, t, filas, ahora, previo=None):
+    """`previo`: lo que ya decía el issue. Una corrida sin tabla, o sin esa fila (la referencia se lee sólo VENTANA_DIAS atrás), no
+    puede borrar lo que MIROVA ya había dicho."""
     if filas is None:
-        return "no se pudo consultar su tabla en esta corrida."
+        return previo or "no se pudo consultar su tabla al avisar."
     cerca = [f for f in filas if f["volcano"] == volcan and f["sensor_bucket"] == b
              and abs((cm._instante(f["fecha_utc"]).replace(tzinfo=UTC) - t).total_seconds()) <= cm.VENTANA_S]
+    if not cerca and previo and not previo.startswith(("pendiente", "no se pudo", "no tiene")):
+        return previo
     if not cerca:
         if ahora - t < ESPERA_MIROVA:
             return "pendiente, esa pasada todavía no está en su tabla."
@@ -225,18 +239,21 @@ def titulo(m, nom):
             f"({NOMBRE_SENSOR[m['b']]}, {m['t']} UTC)")
 
 
-def cuerpo(m, nom, mirova):
+def cuerpo(m, nom):
     t, visto = _dt(m["t"]), _dt(m["visto"])
     plat = next((n for k, n in SATELITE.items() if k in (m["sensor"] or "")), m["sensor"])
     de_dia = aa._solar_elevation(*_coords()[m["volcan"]], t) > 0
     luz = "de día: el Sol reflejado en nieve, nube o roca puede parecer calor" if de_dia else "de noche"
-    antes = (f"Es la primera pasada de {_mw(UMBRAL_MW)} MW o más en al menos {m['dias']} días." if m["dias"] is not None
-             else f"Es la primera pasada de {_mw(UMBRAL_MW)} MW o más de los últimos {VENTANA_DIAS} días.")
+    tramo = m["dias"] if m["dias"] is not None else VENTANA_DIAS
+    antes = f"Es la primera pasada de {_mw(UMBRAL_MW)} MW o más que vemos en {tramo} días."
+    if m["sin_medir"]:
+        antes += (f" En {m['sin_medir']} de esos días no hubo ninguna medida VIIRS: pudo superarlo sin que se viera, y no es "
+                  "seguro que la actividad sea nueva.")
     atraso = (visto - t).days
     lineas = [PRUEBA, "", f"- **Volcán:** {nom[m['volcan']]}",
               f"- **Hora de la pasada:** {m['t']} UTC ({t.astimezone(ZoneInfo('America/Santiago')):%H:%M} en Chile), {luz}",
               f"- **Sensor:** {NOMBRE_SENSOR[m['b']]}, satélite {plat}", f"- **Potencia al avisar:** {_mw(m['mw'])} MW",
-              f"- **MIROVA:** {mirova}", "", antes]
+              f"- **MIROVA:** {m['mirova']}", "", antes]
     if atraso >= 1:
         lineas.append(f"**El dato llegó tarde:** la pasada fue hace {atraso} {'día' if atraso == 1 else 'días'} cuando se avisó.")
     if m["ciegos"]:
@@ -254,7 +271,8 @@ def leer_marca(issue, nom):
             m = json.loads(texto)
             _dt(m["t"]), _dt(m["ultimo"]), _dt(m["visto"])
             if m["volcan"] in VOLCANES and m["b"] in NOMBRE_SENSOR and isinstance(m["mw"], (int, float)) and "dias" in m \
-                    and isinstance(m["ciegos"], list) and "sensor" in m:
+                    and isinstance(m["ciegos"], list) and "sensor" in m \
+                    and isinstance(m["sin_medir"], int) and isinstance(m["mirova"], str):
                 return m, True
         except (ValueError, KeyError, TypeError):
             pass
@@ -264,7 +282,7 @@ def leer_marca(issue, nom):
 
 
 # ------------------------------------------------------------------ una corrida
-def correr(gh, ahora, data=None, filas=None, en_seco=False):
+def correr(gh, ahora, data=None, filas=None, en_seco=False, encendido=ENCENDIDO):
     data = bp.DATA if data is None else data
     nom = nombres()
     previos = {}
@@ -274,36 +292,56 @@ def correr(gh, ahora, data=None, filas=None, en_seco=False):
             print(f"::warning::el issue #{i['number']} tiene la etiqueta {ETIQUETA} y no se entiende de qué volcán es")
             continue
         previos.setdefault(m["volcan"], []).append((i, m, entera))
-    sobre, problemas, ultimas = leer(data, ahora)
+    sobre, problemas, ultimas, medidos = leer(data, ahora)
     ciegos = [v for v in VOLCANES if problemas[v]]
-    avisados, sin_avisar = [], []
+    avisados, sin_avisar, fallas, editar = [], [], [], []
     for v in VOLCANES:
         visto = max((_dt(m["ultimo"]) for _, m, _ in previos.get(v, [])), default=None)
         nuevas, ultimo = novedades(sobre[v], visto)
         for p in nuevas:
             texto = f"{nom[v]} {_mw(p['mw'])} MW {NOMBRE_SENSOR[p['b']]} {p['t']:%Y-%m-%d %H:%M} UTC"
-            if visto is None and ahora - p["t"] > RECIENTE:
+            if visto is None and p["t"] < encendido:
                 sin_avisar.append(texto)
                 continue
+            tramo = [p["t"].date() - timedelta(days=k + 1) for k in range(VENTANA_DIAS if p["dias"] is None else p["dias"])]
+            tramo = [d for d in tramo if d > (ahora - timedelta(days=VENTANA_DIAS)).date()]   # lo de antes no se leyó
+            # `ultimo` nace en la propia pasada, no en la última de la ventana: si falla crear una segunda novedad del mismo
+            # volcán, la corrida siguiente todavía la ve como nueva.
             m = {"volcan": v, "t": p["t"].strftime(FMT), "b": p["b"], "sensor": p["sensor"], "mw": round(p["mw"], 3),
-                 "dias": p["dias"], "ultimo": ultimo.strftime(FMT), "visto": ahora.strftime(FMT),
-                 "ciegos": [c for c in ciegos if c != v]}
-            avisados.append(texto)
+                 "dias": p["dias"], "sin_medir": sum(d not in medidos[v] for d in tramo), "ultimo": p["t"].strftime(FMT),
+                 "visto": ahora.strftime(FMT), "ciegos": [c for c in ciegos if c != v],
+                 "mirova": dice_mirova(v, p["b"], p["t"], filas, ahora)}
             if not en_seco:
-                gh.crear(titulo(m, nom), cuerpo(m, nom, dice_mirova(v, p["b"], p["t"], filas, ahora)), ETIQUETA)
+                try:
+                    gh.crear(titulo(m, nom), cuerpo(m, nom), ETIQUETA)
+                except Exception as e:  # noqa: BLE001  un volcán no puede dejar sin aviso a los demás
+                    fallas.append(f"no se pudo crear el aviso de {texto}: {type(e).__name__}: {str(e)[:200]}")
+                    break            # las novedades siguientes de este volcán esperan, en orden, a la próxima corrida
+            avisados.append(texto)
         # Lo avisado antes: avanza `ultimo` y pone al día lo que dice MIROVA. Editar un issue no manda correo.
+        # Con una novedad recién creada (o fallida) el estado lo lleva ella: el issue anterior no avanza.
         enteros = [(i, m) for i, m, entera in previos.get(v, []) if entera]
         if enteros and not en_seco:
             i, m = max(enteros, key=lambda x: x[1]["t"])
-            nuevo = {**m, "ultimo": max(_dt(m["ultimo"]), ultimo or _dt(m["ultimo"])).strftime(FMT)}
-            texto = cuerpo(nuevo, nom, dice_mirova(v, m["b"], _dt(m["t"]), filas, ahora))
+            nuevo = {**m, "mirova": dice_mirova(v, m["b"], _dt(m["t"]), filas, ahora, m["mirova"])}
+            if not nuevas:
+                nuevo["ultimo"] = max(_dt(m["ultimo"]), ultimo or _dt(m["ultimo"])).strftime(FMT)
+            texto = cuerpo(nuevo, nom)
             if texto != (i["body"] or "").replace("\r\n", "\n"):
-                gh.editar(i["number"], texto)
+                editar.append((i["number"], texto))
+    # Los avisos nuevos y el «sin datos» van antes que las correcciones, y cada paso falla por separado.
     if not en_seco:
-        _issue_sin_datos(gh, ciegos, problemas, nom)
+        pasos = [("poner al día el issue «sin datos»", lambda: _issue_sin_datos(gh, ciegos, problemas, nom))]
+        pasos += [(f"corregir el issue #{n}", functools.partial(gh.editar, n, t)) for n, t in editar]
+        for que, paso in pasos:
+            try:
+                paso()
+            except Exception as e:  # noqa: BLE001
+                fallas.append(f"no se pudo {que}: {type(e).__name__}: {str(e)[:200]}")
     lineas = [f"Aviso al turno (prueba), {ahora:%Y-%m-%d %H:%M} UTC: {len(avisados)} novedades desde {_mw(UMBRAL_MW)} MW.",
               f"{len(VOLCANES) - len(ciegos)} de {len(VOLCANES)} volcanes con datos al día."]
     lineas += [f"- NOVEDAD: {a}" for a in avisados]
+    lineas += [f"- FALLA, se reintenta en la próxima corrida: {f}" for f in fallas]
     lineas += [f"- Actividad anterior al encendido, no se avisa: {a}" for a in sin_avisar]
     lineas += [f"- {nom[v]}: sin datos al día ({'; '.join(problemas[v])})." for v in ciegos]
     if ciegos:
@@ -313,7 +351,7 @@ def correr(gh, ahora, data=None, filas=None, en_seco=False):
         lineas.append(f"- MODIS sin medidas en {MAX_H['MODIS']} h: {', '.join(viejos)}.")
     if filas is None:
         lineas.append("- No se pudo consultar la tabla de MIROVA en esta corrida.")
-    return {"codigo": 0, "avisados": avisados, "sin_avisar": sin_avisar, "ciegos": ciegos, "resumen": "\n".join(lineas)}
+    return {"codigo": int(bool(fallas)), "avisados": avisados, "sin_avisar": sin_avisar, "ciegos": ciegos, "resumen": "\n".join(lineas)}
 
 
 def _issue_sin_datos(gh, ciegos, problemas, nom):
@@ -328,13 +366,20 @@ def _issue_sin_datos(gh, ciegos, problemas, nom):
                        "Se cierra solo cuando vuelvan los datos."])
     if not abiertos:
         gh.crear("PRUEBA, aviso al turno: volcanes sin datos al día", texto, ETIQUETA_CIEGO)
-    elif texto != (abiertos[0]["body"] or "").replace("\r\n", "\n"):
-        gh.editar(abiertos[0]["number"], texto)
+        return
+    antes = (abiertos[0]["body"] or "").replace("\r\n", "\n")
+    if texto == antes:
+        return
+    nuevos = [nom[v] for v in ciegos if f"**{nom[v]}:**" not in antes]
+    if nuevos:                     # editar no manda correo: un volcán más sin datos se dice con un comentario
+        gh.comentar(abiertos[0]["number"], f"También sin datos al día: {', '.join(nuevos)}. {NO_CALMA}")
+    gh.editar(abiertos[0]["number"], texto)
 
 
 # ------------------------------------------------------------------ GitHub y línea de comandos
 class GitHub:
-    """`gh` con el token del flujo. Lista por etiqueta (no por búsqueda, que se indexa con atraso)."""
+    """`gh` con el token del flujo. Lista por la API REST: `gh issue list --label` pasa por la búsqueda de GitHub, que se indexa
+    con atraso, y un aviso recién creado podría no aparecer y repetirse (verificador de #1443, H1)."""
 
     @staticmethod
     def _gh(*args, entrada=None):
@@ -344,14 +389,18 @@ class GitHub:
         return r.stdout
 
     def listar(self, etiqueta):
-        return json.loads(self._gh("issue", "list", "--label", etiqueta, "--state", "all", "--limit", "1000",
-                                   "--json", "number,title,body,state"))
+        o = self._gh("api", "--paginate", f"repos/{{owner}}/{{repo}}/issues?labels={etiqueta}&state=all&per_page=100",
+                     "--jq", ".[] | select(.pull_request | not) | {number, title, body, state} | tojson")
+        return [json.loads(ln) for ln in o.splitlines() if ln.strip()]
 
     def crear(self, titulo_, cuerpo_, etiqueta):
         self._gh("issue", "create", "--title", titulo_, "--label", etiqueta, "--body-file", "-", entrada=cuerpo_)
 
     def editar(self, n, cuerpo_):
         self._gh("issue", "edit", str(n), "--body-file", "-", entrada=cuerpo_)
+
+    def comentar(self, n, texto):
+        self._gh("issue", "comment", str(n), "--body-file", "-", entrada=texto)
 
     def cerrar(self, n, comentario):
         self._gh("issue", "close", str(n), "--comment", comentario)
