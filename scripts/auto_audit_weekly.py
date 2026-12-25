@@ -1339,10 +1339,12 @@ def noches_vrp_piso(mir, techo):
 # imagen de otra pasada y mete pérdidas que no son. De día no hay banda: son pocas alertas y casi todas de un volcán.
 # DE DÓNDE SALEN: medición S235 sobre la ventana de 60 días que termina el 2026-12-21, con 411, 155 y 70 alertas nocturnas de
 # la tabla y la tasa histórica de acierto desde el 2026-03-01 (98,0, 95,7 y 97,0 %). 17, 14 y 7 son la primera cuenta que el
-# azar da menos de una vez en cien con esos n. LÍMITE: son cuentas fijas, no una tasa. Si las alertas de MIROVA bajan mucho,
+# azar da menos de una vez en cien con esos n; lo aprobado es avisar SOBRE ellas, o sea desde 18, 15 y 8. LÍMITE: son cuentas fijas, no una tasa. Si las alertas de MIROVA bajan mucho,
 # el aviso pierde fuerza (con 7 alertas MODIS no puede darse nunca) y ese caso se informa «sin juzgar», no «en banda».
 # UN CERO NO ES UN VERDE: una tabla vacía, cortada o con NaN, o una caída nuestra, también dan pocas pérdidas. Las pasadas sin
-# record y las filas ilegibles se suman como si fueran pérdidas: si así se pasa el umbral, el audit queda DEGRADADO. Que la
+# record y las filas ilegibles se suman como si fueran pérdidas: si así se pasa el umbral, el audit queda DEGRADADO. También
+# si la tabla no trae ninguna alerta de VIIRS 375 en 60 días: es el sensor que más ve y, medido por semanas desde marzo de
+# 2026, nunca bajó de 175, así que un cero es una tabla mal escrita y no once volcanes en calma. Que la
 # tabla esté atrasada lo dicen el aviso global y avisos_referencia_por_par. Prueba: tests/test_auto_audit_aviso_tabla_noche_s237.py
 PERDIDAS_MAX_TABLA_NOCHE = {"VIIRS375": 17, "VIIRS750": 14, "MODIS": 7}   # avisa con MÁS de esto
 TIPOS_TABLA = ("RUTINA", "ALERTA_TERMICA", "FALSO_POSITIVO")
@@ -1352,9 +1354,10 @@ def lectura_tabla(win, path=None):
     """Cuánto de la tabla de MIROVA (consolidado crudo) se puede leer en la ventana, por sensor, o None si no hay nada.
 
     `ilegibles`: filas donde falta algo sin lo cual no se sabe si esconden una alerta (tipo, volcán, sensor, VRP o fecha). Si
-    lo que falta es el sensor o la fecha, la fila cuenta donde podría estar. `dias_con_filas` se mide hasta la fila más nueva
+    lo que falta es el sensor o la fecha, la fila cuenta donde podría estar. Un volcán con otro nombre no es ilegible: si es
+    uno nuevo no es de los 11, y si es uno de los 11 renombrado lo ve avisos_referencia_por_par. `dias_con_filas` se mide hasta la fila más nueva
     del archivo, no hasta hoy: el atraso ya tiene su aviso y así la medida no depende de la edad del checkout."""
-    from pipeline.mirova_csv_loader import normalize_sensor, normalize_volcano_name  # noqa: E402
+    from pipeline.mirova_csv_loader import normalize_sensor  # noqa: E402
     try:
         with open(path or CONS, encoding="utf-8", errors="replace") as fh:
             filas = list(csv.DictReader(fh))
@@ -1372,12 +1375,15 @@ def lectura_tabla(win, path=None):
             if not win[0] <= dia <= win[1]:
                 continue
         s = normalize_sensor(f.get("Sensor"))
+        tipo = (f.get("Tipo_Registro") or "").strip()
         try:
-            vrp_ok = math.isfinite(float(f.get("VRP_MW") or "nan"))
+            vrp = float(f.get("VRP_MW") or "nan")
         except ValueError:
-            vrp_ok = False
-        legible = (dia and s in SENSORS and vrp_ok and normalize_volcano_name(f.get("Volcan"))
-                   and (f.get("Tipo_Registro") or "").strip() in TIPOS_TABLA)
+            vrp = math.nan
+        # Una alerta de 0 MW no existe (0 de 2.572 en la tabla): D-9 la tomaría por mínima y la sacaría de la cuenta.
+        vrp_ok = math.isfinite(vrp) and (vrp > 0 or tipo != "ALERTA_TERMICA")
+        legible = (dia and s in SENSORS and vrp_ok and (f.get("Volcan") or "").strip().lower() not in ("", "nan", "none")
+                   and tipo in TIPOS_TABLA)
         for k in ([s] if s in SENSORS else SENSORS):
             if legible:
                 por[k]["dias"].add(dia)
@@ -1395,8 +1401,9 @@ def aviso_tabla_noche(alertas, pasadas_pub, coords, win, tabla, incluir=None):
     """(bloque para latest.json, flags, avisos de cobertura) de la paridad por pasada con la tabla sola, de noche.
 
     `alertas`: las de MIROVA con D-9 aplicada; las del OCR se quitan aquí. La cuenta es la de paridad_por_pasada (S235)."""
-    par = paridad_por_pasada(pasadas_mirova_con_vrp([a for a in alertas if a.get("source") != "OCR"], coords, win),
-                             pasadas_pub, coords, incluir=incluir)
+    pas = pasadas_mirova_con_vrp([a for a in alertas if a.get("source") != "OCR"], coords, win)
+    par = paridad_por_pasada(pas, pasadas_pub, coords, incluir=incluir)
+    hay_375 = any(v for (_, b), v in pas.items() if b == "VIIRS375")   # sin `incluir`: un cambio de detector no vacía la tabla
     perdidas = [p for p in par["perdidas"] if p["luz"] == "noche"]
     por, flags, avisos = {}, [], []
     for s in SENSORS:
@@ -1406,6 +1413,8 @@ def aviso_tabla_noche(alertas, pasadas_pub, coords, win, tabla, incluir=None):
         problema = None
         if t is None:
             problema = "no se pudo leer la tabla de MIROVA"
+        elif s == "VIIRS375" and not hay_375:
+            problema = "la tabla de MIROVA no trae ninguna alerta en toda la ventana"
         elif 100.0 * t["dias_con_filas"] / tabla["dias"] < MIN_COVERAGE_PCT:
             problema = f"la tabla de MIROVA sólo tiene filas legibles en {t['dias_con_filas']} de {tabla['dias']} días"
         elif mal + sin + t["ilegibles"] > lim:

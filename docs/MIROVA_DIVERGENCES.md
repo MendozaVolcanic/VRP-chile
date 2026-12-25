@@ -4028,7 +4028,7 @@ seis y no alertó ninguna celda. El margen es el contraste sobre el umbral; aler
 
 Descartado: el código de hoy, la caja, la grilla y la geolocalización (la imagen de MIROVA calza con la nuestra, la de NASA, y no con la de
 NOAA; S232) y, en VIIRS 750, la versión del producto. Queda la decisión de MIROVA, que no se puede comprobar con lo que publica: no
-publica su código de VIIRS 375 ni su ETI. La del 4 de noviembre queda al 76 %: no es un caso de borde y tampoco tiene explicación.
+publica su código de VIIRS 375 ni su ETI. La del 4 de noviembre queda al 76 % y la del 7 de noviembre al 80 %: no son casos de borde y tampoco tienen explicación.
 
 **Las cinco MODIS de día** (S234). Son débiles y con el Sol bajo. A diferencia de las de Chillán, **no hay prueba de que ninguna
 sea calor volcánico**, y la de Chaitén del 27 de agosto casi seguro no lo es: la celda está a 223 K, la cima de una nube fría.
@@ -4050,7 +4050,8 @@ MIROVA dijo RUTINA.
 
 **Qué lo reabre.** Que MIROVA publique o cuente cómo decide de día; que una alerta diurna de MIROVA se pierda lejos del umbral con calor
 confirmado por otra banda, como la del 4 de noviembre; o que el número de pérdidas diurnas crezca. Aceptar estas pasadas no acepta
-las que vengan: cada alerta diurna nueva de 1 MW o más sigue avisando con nombre y fecha. Las cuatro MODIS de Chillán de noviembre y diciembre y la
+las que vengan: cada alerta diurna nueva de 1 MW o más en la tabla de MIROVA sigue avisando con nombre y fecha. Las que llegan sólo por el
+OCR sin distancia, como las dos de arriba, no avisan: tampoco avisaban antes. Las cuatro MODIS de Chillán de noviembre y diciembre y la
 nocturna de Chaitén del 19 de noviembre son otras, ya anotadas en `experiments/_s171_modd_adopcion/sombra_pasadas_juzgadas_modis.json`.
 
 **Evidencia (fuera del repo).** `C:\vrp-trabajo\temporales\s231\chillan_4_diurnas\INFORME.md`, `C:\vrp-trabajo\temporales\s232\chillan\INFORME.md`

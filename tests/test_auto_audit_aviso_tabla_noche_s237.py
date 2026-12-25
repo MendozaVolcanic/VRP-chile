@@ -4,7 +4,8 @@
 POR QUÉ: MIROVA y nosotros miramos la misma escena en cada pasada nocturna. Unas pocas pérdidas en el borde del umbral son
 normales; muchas a la vez dicen que algo se rompió. El aviso cuenta esas pérdidas y se dispara sobre 17 en VIIRS 375, 14 en
 VIIRS 750 y 7 en MODIS. Una referencia vacía, congelada o ilegible también da «pocas pérdidas»: ese cero no puede salir
-VERDE. Las pruebas de siembra rompen una COPIA de los datos reales del checkout y exigen el cambio de veredicto.
+VERDE. Las pruebas de siembra rompen una COPIA de la tabla real en una ventana fija ya cerrada, con records nuestros sanos armados
+desde ella: así no dependen de la salud del NRT del día (verificador S237: un apagón dejaba rojo el CI de todo PR).
 """
 import copy
 import csv
@@ -56,9 +57,12 @@ def _ev(al, pub, tabla=TABLA_OK, **kw):
 # ------------------------------------------------------------------ el umbral
 @pytest.mark.parametrize("sensor,limite", [("VIIRS375", 17), ("VIIRS750", 14), ("MODIS", 7)])
 def test_avisa_sobre_el_umbral_y_no_en_el(sensor, limite):
-    en, flags, avisos = _ev(*_caso(sensor, 50, limite))
+    v375 = [] if sensor == "VIIRS375" else _caso("VIIRS375", 1, 0)[0]   # una tabla sin VIIRS 375 sería sospechosa
+    al, pub = _caso(sensor, 50, limite)
+    en, flags, avisos = _ev(al + v375, pub)
     assert (en["por_sensor"][sensor]["estado"], flags, avisos) == ("en_banda", [], [])
-    sobre, flags, avisos = _ev(*_caso(sensor, 50, limite + 1))
+    al, pub = _caso(sensor, 50, limite + 1)
+    sobre, flags, avisos = _ev(al + v375, pub)
     assert sobre["por_sensor"][sensor]["estado"] == "avisa" and avisos == []
     assert len(flags) == 1 and sensor in flags[0] and f"{limite + 1} pérdidas de 50" in flags[0] and CH in flags[0]
 
@@ -87,20 +91,27 @@ def test_filas_ilegibles_o_tabla_a_medias_degradan():
     malo = copy.deepcopy(TABLA_OK)
     malo["por_sensor"]["MODIS"]["ilegibles"] = 8
     r, flags, avisos = _ev(*_caso("MODIS", 30, 0), tabla=malo)
-    assert r["por_sensor"]["MODIS"]["estado"] == "no_interpretable" and len(avisos) == 1 and "8 filas ilegibles" in avisos[0]
+    assert r["por_sensor"]["MODIS"]["estado"] == "no_interpretable" and any("8 filas ilegibles" in a for a in avisos)
     corto = copy.deepcopy(TABLA_OK)
     corto["por_sensor"]["MODIS"]["dias_con_filas"] = 48      # 78,7 % de 61
     r, flags, avisos = _ev(*_caso("MODIS", 30, 0), tabla=corto)
-    assert r["por_sensor"]["MODIS"]["estado"] == "no_interpretable" and "48 de 61 días" in avisos[0]
+    assert r["por_sensor"]["MODIS"]["estado"] == "no_interpretable" and any("48 de 61 días" in a for a in avisos)
+    justo = {"dias": 50, "por_sensor": {s: {"dias_con_filas": 40, "ilegibles": 0} for s in aa.SENSORS}}   # 80 % exacto pasa
+    assert _ev(*_caso("MODIS", 30, 0), tabla=justo)[0]["por_sensor"]["MODIS"]["estado"] == "en_banda"
     r, flags, avisos = _ev(*_caso("MODIS", 30, 0), tabla=None)
     assert {c["estado"] for c in r["por_sensor"].values()} == {"no_interpretable"} and len(avisos) == 3
 
 
 def test_con_pocas_pasadas_dice_sin_juzgar():
     """Con 7 alertas o menos MODIS no puede pasar de 7 pérdidas: no está en banda, no se juzgó."""
-    r, flags, avisos = _ev(*_caso("MODIS", 7, 7))
+    v375, _ = _caso("VIIRS375", 1, 0)
+    al, pub = _caso("MODIS", 7, 7)
+    r, flags, avisos = _ev(al + v375, pub)
     assert (r["por_sensor"]["MODIS"]["estado"], flags, avisos) == ("sin_juzgar", [], [])
     assert _ev(*_caso("MODIS", 8, 0))[0]["por_sensor"]["MODIS"]["estado"] == "en_banda"
+    # sin ninguna alerta de VIIRS 375 la tabla es sospechosa; que `incluir` las deje fuera (cambio de detector) no lo es
+    assert _ev(al, pub)[0]["por_sensor"]["VIIRS375"]["estado"] == "no_interpretable"
+    assert _ev(al + v375, pub, incluir=lambda *a: False)[2] == []
     assert "sin juzgar" in "\n".join(aa.lineas_aviso_tabla_noche(r))
 
 
@@ -119,11 +130,14 @@ def test_lectura_de_la_tabla_cuenta_lo_ilegible(tmp_path):
     filas = [ok, ("2026-12-01 06:00:00", "Lascar", "MODIS", "NaN", "ALERTA_TERMICA"),
              ("2026-12-02 06:00:00", "Lascar", "MODIS", "1.0", "NaN"), ("2026-12-02 07:00:00", "NaN", "MODIS", "1.0", "RUTINA"),
              ("2026-12-02 07:00:00", "Lascar", "NaN", "1.0", "RUTINA"), ("NaN", "Lascar", "VIIRS375", "1.0", "RUTINA"),
+             ("2026-12-02 08:00:00", "Lascar", "MODIS", "", "RUTINA"),            # VRP vacío: ilegible
+             ("2026-12-02 09:00:00", "Lascar", "VIIRS375", "0.0", "ALERTA_TERMICA"),   # alerta de 0 MW: ilegible
+             ("2026-12-02 08:00:00", "Volcan Nuevo", "MODIS", "0.0", "RUTINA"),   # otro volcán: legible, no es de los 11
              ("2026-01-05 07:00:00", "Lascar", "MODIS", "NaN", "NaN")]   # fuera de la ventana: no cuenta
     t = aa.lectura_tabla(WIN, _csv(tmp_path, filas))
     # el sensor ilegible puede ser cualquiera y la fecha ilegible puede caer en la ventana: suman donde pueden esconder algo
-    assert {s: t["por_sensor"][s]["ilegibles"] for s in aa.SENSORS} == {"MODIS": 4, "VIIRS375": 2, "VIIRS750": 1}
-    assert t["por_sensor"]["MODIS"]["dias_con_filas"] == 1      # sólo el 1-dic tiene una fila legible
+    assert {s: t["por_sensor"][s]["ilegibles"] for s in aa.SENSORS} == {"MODIS": 5, "VIIRS375": 3, "VIIRS750": 1}
+    assert t["por_sensor"]["MODIS"]["dias_con_filas"] == 2
     assert aa.lectura_tabla(WIN, str(tmp_path / "no_existe.csv")) is None
     assert aa.lectura_tabla(WIN, _csv(tmp_path, [])) is None
 
@@ -168,15 +182,20 @@ def test_si_la_cuenta_se_cae_no_sale_verde(correr, monkeypatch):  # noqa: F811
 # ------------------------------------------------------------------ siembra sobre datos reales
 @pytest.fixture(scope="module")
 def real():
-    """La tabla y los records del checkout, con la ventana que termina en la fila más nueva de la tabla."""
-    hasta = aa._csv_ultima_fecha(aa.CONS)
-    if hasta is None:
+    """La tabla real en la ventana de donde salen los umbrales, y un record nuestro que publica por cada alerta suya."""
+    if not Path(aa.CONS).exists():
         pytest.skip("checkout sin la tabla de MIROVA")
-    win = ((datetime.fromisoformat(hasta) - timedelta(days=aa.WINDOW_DAYS)).strftime("%Y-%m-%d"), hasta)
-    records, _ = aa.cargar_records()
     with open(aa.CONS, encoding="utf-8") as f:
-        filas = [r for r in csv.DictReader(f) if win[0] <= r["Fecha_Satelite_UTC"][:10] <= win[1]]
-    return win, {v: [r for r in rs if win[0] <= r["datetime_utc"][:10] <= win[1]] for v, rs in records.items()}, filas
+        filas = [r for r in csv.DictReader(f) if WIN[0] <= r["Fecha_Satelite_UTC"][:10] <= WIN[1]]
+    plat = {"MODIS": "MODIS_AQUA", "VIIRS750": "VIIRS_NOAA20_750", "VIIRS375": "VIIRS_NOAA20"}
+    records = {v: [] for v in aa.VOLS}
+    for a in aa.alertas_mirova(ocr=None, historico=None):
+        if WIN[0] <= a["fecha_utc"][:10] <= WIN[1]:
+            records[a["volcano"]].append({
+                "datetime_utc": a["fecha_utc"][:16], "sensor": plat[a["sensor_bucket"]], "distance_class": "summit",
+                "primary_cluster": {"vrp_mw": a["vrp_mw"] or 1.0, "centroid_dist_km": 0.5}, "anomaly_pixels": [{}],
+                "via_codigo_mirova": True, "regimen": {"codigo_sha": "f" * 40}})
+    return WIN, records, filas
 
 
 def _medir(real, tmp_path, filas=None, records=None):
@@ -196,8 +215,8 @@ def _medir(real, tmp_path, filas=None, records=None):
 
 def test_real_sin_tocar_es_control(real, tmp_path):
     r, flags, avisos = _medir(real, tmp_path)
-    assert avisos == [] and all(c["estado"] != "no_interpretable" for c in r["por_sensor"].values())
-    assert r["por_sensor"]["VIIRS375"]["n_pasadas"] > 17
+    assert (flags, avisos) == ([], []) and {c["estado"] for c in r["por_sensor"].values()} == {"en_banda"}
+    assert r["por_sensor"]["VIIRS375"]["n_pasadas"] > 300
 
 
 @pytest.mark.parametrize("columna", ["Tipo_Registro", "Fecha_Satelite_UTC", "Volcan", "Sensor", "VRP_MW"])
@@ -211,6 +230,15 @@ def test_real_con_nan_en_una_columna_no_sale_en_banda(real, tmp_path, columna):
     assert {c["estado"] for c in r["por_sensor"].values()} <= {"no_interpretable", "avisa"} and avisos
 
 
+@pytest.mark.parametrize("cambio", [{"Tipo_Registro": "RUTINA"}, {"VRP_MW": "0.0"}])
+def test_real_sin_ninguna_alerta_no_sale_en_banda(real, tmp_path, cambio):
+    """Todo en RUTINA o con 0 MW: 60 días sin una alerta de VIIRS 375 en once volcanes no ha pasado nunca."""
+    r, _, avisos = _medir(real, tmp_path, filas=[{**f, **cambio} for f in real[2]])
+    assert r["por_sensor"]["VIIRS375"]["estado"] == "no_interpretable" and avisos
+    if "VRP_MW" in cambio:      # una alerta de 0 MW es ilegible: los tres sensores quedan sin interpretar
+        assert {c["estado"] for c in r["por_sensor"].values()} == {"no_interpretable"}
+
+
 def test_real_con_la_tabla_vacia_o_cortada(real, tmp_path):
     assert {c["estado"] for c in _medir(real, tmp_path, filas=[])[0]["por_sensor"].values()} == {"no_interpretable"}
     corte = (datetime.fromisoformat(real[0][1]) - timedelta(days=20)).strftime("%Y-%m-%d")
@@ -219,7 +247,7 @@ def test_real_con_la_tabla_vacia_o_cortada(real, tmp_path):
 
 
 def test_real_con_nuestros_datos_vacios_o_con_nan(real, tmp_path):
-    """Sin records, VIIRS no es verde: no miramos. Con la potencia en NaN, cada pasada es una pérdida y avisa."""
+    """Sin records, no es verde: no miramos. Con la potencia en NaN, cada pasada es una pérdida y avisa."""
     r, flags, avisos = _medir(real, tmp_path, records={v: [] for v in real[1]})
     assert flags == [] and r["por_sensor"]["VIIRS375"]["estado"] == "no_interpretable" and avisos
     nan = {v: [{**x, "primary_cluster": {**(x.get("primary_cluster") or {}), "vrp_mw": float("nan")}} for x in rs]
