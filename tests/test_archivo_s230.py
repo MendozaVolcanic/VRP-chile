@@ -52,7 +52,7 @@ def _d(fila):
 
 def test_las_primeras_19_columnas_son_las_del_osf_v25():
     assert A.COLUMNAS[:19] == OSF_V25
-    assert A.COLUMNAS[19:] == ["Sensor", "Via_codigo_MIROVA", "Preliminar", "Clase_derivada"]
+    assert A.COLUMNAS[19:] == ["Sensor", "Via_codigo_MIROVA", "Preliminar", "Clase_derivada", "origen_dist_clase"]
 
 
 def test_cada_columna_lleva_el_dato_que_define_el_esquema():
