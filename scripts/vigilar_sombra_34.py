@@ -27,17 +27,26 @@ corridas siguientes tampoco la bajaron. data/cobertura/<Volcán>.json (scripts/c
 pasada no medida con la hora en que se publicó por primera vez (`desde_utc`) y la borra cuando una corrida posterior la
 mide. Con --cobertura, una entrada que lleva más de 30 h así ya resistió al menos un reintento (la sombra corre una o
 dos veces al día) y el veredicto es PERDIDA, que abre su propio issue. POR QUÉ 30 h: del 6 al 23-dic-2026 ninguna
-entrada de los 42 pasó de 20 h, y en los 11 del NRT, con caídas reales de NASA, dos pasaron de 26 h y ninguna de 30.
-Sólo se miran los días de la ventana de la sombra (8 días): lo más viejo ya no lo reintenta ella sino el barrido semanal.
+entrada de los 42 pasó de 20 h. En los 11 del NRT, medidos hasta el 24-dic-2026 (S236), 9 pasadas de 336 pasaron de 30 h: ocho duraron 73 a 76 h y la de Tupungatito
+(Aqua, 11-dic 21:15) seguía sin medir a las 144 h. Las 9 aparecieron unos 7 días después de la pasada, en días ya
+cerrados sin fallas.
 Cuenta también MODIS: aquí no es un hueco del catálogo sino una pasada que existía y no se pudo bajar.
-También es PERDIDA un día de la ventana sin ningún record de VIIRS 375 o de VIIRS 750 (verificador de #1418): un
-catálogo vacío o un gránulo procesado sin record no dejan entrada no medida, y antes sólo los delataba el color de la
-corrida. POR QUÉ sólo VIIRS: del 6 al 23-dic-2026 los 42 volcanes tuvieron las dos familias todos los días (0 huecos),
-mientras MODIS tuvo 137 días-volcán sin pasada por Aqua. El día se juzga 30 h después de cerrada su noche (12 UTC, como
-scripts/revisar_sombra.py) y nunca antes del primer record del volcán. Las entradas que salen de la ventana sin haberse
-medido van aparte (`vencidas`): no se llaman recuperadas.
+También es PERDIDA un día sin ningún record de VIIRS 375 o de VIIRS 750 (verificador de #1418): un catálogo vacío o un
+gránulo procesado sin record no dejan entrada no medida, y antes sólo los delataba el color de la corrida. POR QUÉ sólo
+VIIRS: del 6 al 23-dic-2026 los 42 volcanes tuvieron las dos familias todos los días (0 huecos), mientras MODIS tuvo 137
+días-volcán sin pasada por Aqua. El día se juzga 30 h después de cerrada su noche (12 UTC, como
+scripts/revisar_sombra.py) y nunca antes del primer record del volcán.
+HASTA CUÁNDO (S236, auditoría de Codex ronda 18: A-04, V18-A1-701, V18-A3-701; aprobado por Nicolás el 2026-12-24). La
+sombra reintenta sólo 8 días, pero el barrido de los domingos mira hasta 30: mientras algo sin medir esté dentro de esos
+30 días sigue siendo una pérdida y el issue no se cierra. Una entrada anotada cuando ya no alcanzará a cumplir 30 h
+antes de salir de los 30 días avisa de inmediato. Lo que pasa los 30 días va aparte (`vencidas`): no se llama recuperado.
+EL AVISO (--aviso, lo usa el paso «Open issue»). El cuerpo del issue se refresca cada día y separa pérdidas nuevas de las
+que siguen pendientes; sólo se comenta cuando hay una nueva o una que ya no se medirá. Lo ya avisado viaja comprimido en
+un comentario oculto del cuerpo (el script no guarda estado propio). El cuerpo no pasa de 60.000 caracteres (V18-A3-702).
 LÍMITES. Un día sin MODIS por una causa que no sea una descarga o búsqueda fallida no avisa. `desde_utc` es por día y
 plataforma: si una pasada se mide y otra del mismo día falla después, hereda la hora y puede avisar antes de las 30 h.
+Un día sin record no tiene marca en el tablero: queda sólo en el issue. Si alguien cierra el issue a mano con pérdidas
+pendientes, la corrida siguiente abre otro.
 Una cobertura ausente o ilegible también es PERDIDA: quien no puede leer su insumo no puede decir OK.
 
 CUÁNDO EMPIEZA: no antes de --horas después de max(2026-11-03, --alta). --alta es la fecha en que el workflow de la
@@ -54,9 +63,12 @@ Uso: python scripts/vigilar_sombra_34.py [--dir data/sombra_34] [--workflow .git
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 import os
+import re
 import sys
+import zlib
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -126,10 +138,12 @@ def ultimas_pasadas(ruta_json):
 HORAS_PERDIDA = 30     # ver el docstring, PASADAS PERDIDAS
 CIERRE_NOCHE_UTC_H = 12   # = scripts/revisar_sombra.py::HORA_NOCHE_CERRADA_UTC
 DIAS_VENTANA = 8       # la de scripts/ventana_sombra.py: hoy y 7 días atrás
+DIAS_SEGUIMIENTO = 30  # = cobertura_publicada.VENTANA_DIAS y el alcance del barrido de los domingos
+MAX_CUERPO = 60000     # caracteres; GitHub rechaza cuerpos más largos que 65536
 
 
 def dias_sin_viirs(ruta_json, volcan, ahora, horas=HORAS_PERDIDA):
-    """Días de la ventana ya juzgables sin record de la vía en alguna familia VIIRS (ver el docstring)."""
+    """Días de los últimos 30 ya juzgables sin record de la vía en alguna familia VIIRS (ver el docstring)."""
     dias = {f: set() for f in FAMILIAS_VIGILADAS}
     try:
         for r in json.loads(Path(ruta_json).read_text(encoding="utf-8"))["records"]:
@@ -140,7 +154,7 @@ def dias_sin_viirs(ruta_json, volcan, ahora, horas=HORAS_PERDIDA):
         return []          # un JSON ilegible ya lo marca ultimas_pasadas como ciego
     todos = set().union(*dias.values())
     out = []
-    for k in range(DIAS_VENTANA):
+    for k in range(DIAS_SEGUIMIENTO + 1):
         d = ahora.date() - timedelta(days=k)
         cierre = datetime(d.year, d.month, d.day, CIERRE_NOCHE_UTC_H, tzinfo=timezone.utc)
         if not todos or d < min(todos) or ahora - cierre <= timedelta(hours=horas):
@@ -151,24 +165,32 @@ def dias_sin_viirs(ruta_json, volcan, ahora, horas=HORAS_PERDIDA):
 
 
 def pasadas_perdidas(dir_cobertura, volcan, ahora, horas=HORAS_PERDIDA):
-    """(perdidas, vencidas): entradas no medidas publicadas hace más de `horas`, dentro y fuera de la ventana. Un insumo
-    que no se puede leer es una pérdida."""
-    malo = lambda m: ([{"volcano": volcan, "plataforma": None, "fecha": None, "pasadas": [], "desde_utc": None, "motivo": m}], [])
+    """(perdidas, vencidas, recientes): entradas no medidas de los últimos 30 días publicadas hace más de `horas`, las que
+    ya salieron de esos 30 días y las que todavía no cumplen `horas`. Un insumo que no se puede leer es una pérdida.
+
+    POR QUÉ: la pasada sigue sin medirse aunque la sombra (8 días) ya no la reintente; el barrido semanal mira hasta 30."""
+    malo = lambda m: ([{"volcano": volcan, "plataforma": None, "fecha": None, "pasadas": [], "desde_utc": None, "motivo": m}], [], [])
     try:
         entradas = json.loads((Path(dir_cobertura) / f"{volcan}.json").read_text(encoding="utf-8"))["no_medidas"]
         if not isinstance(entradas, list):
             return malo("cobertura sin lista `no_medidas`")
-        out, vencidas = [], []
+        out, vencidas, recientes = [], [], []
         for e in entradas:
             dia = datetime.strptime(e["fecha"], "%Y-%m-%d").date()
             desde = _utc(e["desde_utc"])
             if desde is None:
                 return malo("cobertura con `desde_utc` ilegible")
-            if ahora - desde <= timedelta(hours=horas):
-                continue
-            (vencidas if (ahora.date() - dia).days >= DIAS_VENTANA else out).append({"volcano": volcan, "plataforma": e["plataforma"], "fecha": e["fecha"], "motivo": e["motivo"],
-                        "pasadas": [p["minuto"] for p in e.get("pasadas") or []], "desde_utc": e["desde_utc"]})
-        return out, vencidas
+            # cobertura_publicada deja de publicarla al empezar el día `fecha` + 31
+            sale = datetime(dia.year, dia.month, dia.day, tzinfo=timezone.utc) + timedelta(days=DIAS_SEGUIMIENTO + 1)
+            if (ahora.date() - dia).days > DIAS_SEGUIMIENTO:
+                destino = vencidas
+            elif ahora - desde > timedelta(hours=horas) or sale - desde <= timedelta(hours=horas):
+                destino = out
+            else:
+                destino = recientes
+            destino.append({"volcano": volcan, "plataforma": e["plataforma"], "fecha": e["fecha"], "motivo": e["motivo"],
+                            "pasadas": [p["minuto"] for p in e.get("pasadas") or []], "desde_utc": e["desde_utc"]})
+        return out, vencidas, recientes
     except FileNotFoundError:
         return malo("sin archivo de cobertura")
     except (OSError, ValueError, KeyError, TypeError) as e:
@@ -178,7 +200,8 @@ def pasadas_perdidas(dir_cobertura, volcan, ahora, horas=HORAS_PERDIDA):
 def vigilar(dir_datos, volcanes, ahora, horas=48, alta=None, dir_cobertura=None):
     inicio = max(FECHA_MINIMA, alta or FECHA_MINIMA) + timedelta(hours=horas)
     out = {"ahora": ahora.strftime("%Y-%m-%dT%H:%M:%SZ"), "horas": horas,
-           "vigila_desde": inicio.strftime("%Y-%m-%dT%H:%M:%SZ"), "n_volcanes": len(volcanes), "ciegos": [], "perdidas": [], "vencidas": []}
+           "vigila_desde": inicio.strftime("%Y-%m-%dT%H:%M:%SZ"), "n_volcanes": len(volcanes), "ciegos": [], "perdidas": [], "vencidas": [],
+           "recientes": [], "sin_comprobar": []}
     if not volcanes:
         out["veredicto"] = "CIEGA"
         out["ciegos"].append({"volcano": None, "motivo": "la matriz del workflow de la sombra no trae volcanes"})
@@ -190,22 +213,149 @@ def vigilar(dir_datos, volcanes, ahora, horas=48, alta=None, dir_cobertura=None)
     out["avisos"] = []
     for v in volcanes:
         ult, motivo = ultimas_pasadas(Path(dir_datos) / f"{v}.json")
+        mudas = []      # familias VIIRS sin datos frescos: sus días vacíos ya los dice el issue de vigilancia ciega
         if not ult:
             out["ciegos"].append({"volcano": v, "familia": None, "motivo": motivo, "ultimo": None})
-            continue
-        for f in FAMILIAS_VIGILADAS + (FAMILIA_AVISO,):
-            t = ult.get(f)
-            if t is not None and t >= corte:
-                continue
-            item = {"volcano": v, "familia": f, "ultimo": t.strftime("%Y-%m-%dT%H:%M:%SZ") if t else None,
-                    "motivo": (f"última pasada {f} hace más de {horas:g} h" if t else f"ninguna pasada {f}")}
-            out["avisos" if f == FAMILIA_AVISO else "ciegos"].append(item)
+            mudas = [None]
+        else:
+            for f in FAMILIAS_VIGILADAS + (FAMILIA_AVISO,):
+                t = ult.get(f)
+                if t is not None and t >= corte:
+                    continue
+                item = {"volcano": v, "familia": f, "ultimo": t.strftime("%Y-%m-%dT%H:%M:%SZ") if t else None,
+                        "motivo": (f"última pasada {f} hace más de {horas:g} h" if t else f"ninguna pasada {f}")}
+                out["avisos" if f == FAMILIA_AVISO else "ciegos"].append(item)
+                if f != FAMILIA_AVISO:
+                    mudas.append(f)
         if dir_cobertura is not None:
-            perdidas, vencidas = pasadas_perdidas(dir_cobertura, v, ahora)
-            out["perdidas"] += perdidas + dias_sin_viirs(Path(dir_datos) / f"{v}.json", v, ahora)
+            # también para un volcán ciego: lo que ya estaba anotado como no medido sigue sin medir
+            perdidas, vencidas, recientes = pasadas_perdidas(dir_cobertura, v, ahora)
+            out["perdidas"] += perdidas
             out["vencidas"] += vencidas
+            out["recientes"] += recientes
+            if None not in mudas:
+                out["perdidas"] += [p for p in dias_sin_viirs(Path(dir_datos) / f"{v}.json", v, ahora)
+                                    if p["plataforma"] not in mudas]
+            out["sin_comprobar"] += [[v, f] for f in mudas]
     out["veredicto"] = "CIEGA" if out["ciegos"] else "PERDIDA" if out["perdidas"] else "OK"
     return out
+
+
+_ESTADO = re.compile(r"<!-- estado-vigilancia:([A-Za-z0-9+/=]+) -->")
+
+
+def _clave(item):
+    return f"{item['volcano']}|{item['plataforma'] or '-'}|{item['fecha'] or '-'}"
+
+
+def _estado_de(cuerpo):
+    """{"a": {clave: [minutos]} ya avisadas y pendientes, "x": [claves que ya no se medirán]} del cuerpo anterior."""
+    try:
+        d = json.loads(zlib.decompress(base64.b64decode(_ESTADO.search(cuerpo or "").group(1))))
+        return dict(d["a"]), list(d["x"])
+    except (AttributeError, ValueError, KeyError, TypeError, zlib.error):
+        return {}, []
+
+
+def _linea(clave, minutos, hoy, extra=""):
+    volcan, plataforma, fecha = clave.split("|")
+    if plataforma == "-":
+        return f"- {volcan}: {extra or 'cobertura ilegible'}"
+    horas = ", ".join(sorted(str(m)[11:16] for m in minutos if m))
+    texto = f"- {volcan} {plataforma} {fecha}" + (f" ({horas} UTC)" if horas else "") + (f": {extra}" if extra else "")
+    edad = (hoy - datetime.strptime(fecha, "%Y-%m-%d").date()).days
+    return texto + (" [sólo la puede medir el barrido del domingo]" if DIAS_VENTANA <= edad <= DIAS_SEGUIMIENTO else "")
+
+
+def _armar_texto(cabeza, secciones, pie, run):
+    """Junta las secciones sin pasar de MAX_CUERPO; los conteos van siempre completos y lo recortado enlaza la corrida."""
+    queda = MAX_CUERPO - len(cabeza) - len(pie) - sum(len(t) + 200 for t, _ in secciones)
+    partes = [cabeza]
+    for titulo, lineas in secciones:
+        partes.append(f"\n**{titulo}: {len(lineas)}**")
+        for n, ln in enumerate(lineas):
+            if len(ln) + 1 > queda:
+                partes.append(f"- y {len(lineas) - n} más: la lista completa está en el log de {run}")
+                queda = 0
+                break
+            partes.append(ln)
+            queda -= len(ln) + 1
+    return "\n".join(partes + [pie])
+
+
+def componer_aviso(d, previo, abierto, run):
+    """Qué hacer con el issue de pasadas perdidas: {"accion": crear|refrescar|cerrar|nada, "cuerpo", "comentario"}.
+
+    POR QUÉ: una pérdida de hace tres semanas y una de anoche piden cosas distintas a quien lo mira, y un comentario
+    diario que repite lo mismo se deja de leer. El cuerpo dice el estado de hoy; el comentario, sólo lo que cambió."""
+    hoy = _utc(d["ahora"]).date()
+    antes, siempre = _estado_de(previo) if abierto else ({}, [])
+    info = {_clave(p): p for p in d["perdidas"] + d["recientes"]}
+    pend = {_clave(p): p["pasadas"] for p in d["perdidas"]}
+    rec = {_clave(p): p["pasadas"] for p in d["recientes"]}
+    mudas = {(v, f) for v, f in d["sin_comprobar"]}
+    # POR QUÉ: sin su cobertura legible, o con la matriz de volcanes ilegible, no se puede decir que una pasada se midió.
+    mudas |= {(p["volcano"], None) for p in d["perdidas"] if p["plataforma"] is None}
+    if not d.get("n_volcanes", 1):
+        mudas |= {(k.split("|")[0], None) for k in antes}
+    dudosas, vencidas, medidas = {}, [], []
+    for k, minutos in antes.items():
+        if k in pend or k in rec:
+            continue
+        volcan, plataforma, fecha = k.split("|")
+        if (volcan, None) in mudas or (volcan, plataforma) in mudas:
+            dudosas[k] = minutos          # sin poder leerlo no se puede decir que se midió
+        elif fecha != "-" and (hoy - datetime.strptime(fecha, "%Y-%m-%d").date()).days > DIAS_SEGUIMIENTO:
+            vencidas.append(k)
+        else:
+            medidas.append(k)
+    nuevas = sorted(k for k in pend if k not in antes or set(pend[k]) - set(antes[k]))
+    siguen = sorted(k for k in pend if k not in nuevas)
+    siempre = sorted(set(siempre) | set(vencidas))
+    if not abierto:
+        accion = "crear" if pend else "nada"
+    else:
+        accion = "refrescar" if pend or rec or dudosas else "cerrar"
+
+    lin = lambda claves, fuente: [_linea(k, fuente.get(k, []), hoy, (info.get(k) or {}).get("motivo", "")
+                                         .replace("pasadas_no_medidas", "")) for k in claves]
+    estado = base64.b64encode(zlib.compress(json.dumps(
+        {"a": {**dudosas, **pend}, "x": siempre}, separators=(",", ":")).encode(), 9)).decode()
+    cuerpo = _armar_texto(
+        "A la sombra de los 34 le faltan medidas: una pasada que no se pudo bajar o procesar (más de "
+        f"{HORAS_PERDIDA} h así), o un día sin VIIRS. Este texto se reescribe en cada vigilancia; el issue se cierra al "
+        f"medirse todo o al cumplir {DIAS_SEGUIMIENTO} días. Última: {d['ahora']}. Run: {run}",
+        [("Pérdidas nuevas", lin(nuevas, pend)),
+         ("Quedaron sin medir para siempre", lin(siempre, {})),
+         ("Siguen pendientes", lin(siguen, pend)),
+         ("Sin poder comprobar (vigilancia ciega)", lin(sorted(dudosas), dudosas)),
+         (f"Con menos de {HORAS_PERDIDA} h, todavía sin alarma", lin(sorted(rec), rec))],
+        f"\nEl tablero muestra las pasadas como «no medido».\n<!-- estado-vigilancia:{estado} -->", run)
+    comentario = None
+    if accion == "cerrar":
+        comentario = _armar_texto(
+            f"Se cierra: no queda nada sin medir dentro de los {DIAS_SEGUIMIENTO} días. Run: {run}",
+            [("Medidas desde el aviso anterior", lin(sorted(medidas), antes)),
+             ("Salieron de los 30 días y quedan sin medir para siempre", lin(siempre, antes))], "", run)
+    elif accion == "refrescar" and (nuevas or vencidas):
+        comentario = _armar_texto(
+            f"Cambios del {d['ahora'][:10]}. Run: {run}",
+            [(t, x) for t, x in (("Pérdidas nuevas", lin(nuevas, pend)),
+                                 ("Ya no se medirán (más de 30 días)", lin(vencidas, antes))) if x], "", run)
+    return {"accion": accion, "cuerpo": cuerpo, "comentario": comentario}
+
+
+def _main_aviso(a):
+    d = json.loads(Path(a.aviso).read_text(encoding="utf-8"))
+    previo = Path(a.previo).read_text(encoding="utf-8") if a.previo else None
+    r = componer_aviso(d, previo, a.previo is not None, a.run)
+    carpeta = Path(a.salida_aviso)
+    (carpeta / "cuerpo.md").write_text(r["cuerpo"], encoding="utf-8", newline="\n")
+    (carpeta / "comentario.md").unlink(missing_ok=True)
+    if r["comentario"]:
+        (carpeta / "comentario.md").write_text(r["comentario"], encoding="utf-8", newline="\n")
+    sys.stdout.write(r["accion"])      # sin salto de línea: el paso lo compara tal cual
+    return 0
 
 
 def main(argv=None):
@@ -218,7 +368,13 @@ def main(argv=None):
     ap.add_argument("--horas", type=float, default=48)
     ap.add_argument("--cobertura", default=None, help="carpeta de data/cobertura; sin ella no se miran pasadas perdidas")
     ap.add_argument("--salida", default=None)
+    ap.add_argument("--aviso", default=None, help="veredicto.json: compone el aviso de pasadas perdidas y termina")
+    ap.add_argument("--previo", default=None, help="cuerpo del issue abierto; sin él no hay issue abierto")
+    ap.add_argument("--run", default="", help="enlace a la corrida")
+    ap.add_argument("--salida-aviso", default=".", help="carpeta para cuerpo.md y comentario.md")
     a = ap.parse_args(argv)
+    if a.aviso:
+        return _main_aviso(a)
     ahora = _utc(a.ahora) if a.ahora else datetime.now(timezone.utc)
     if ahora is None:
         print("ERROR: --ahora ilegible", file=sys.stderr)
@@ -233,11 +389,11 @@ def main(argv=None):
     for c in d["ciegos"]:
         print(f"  - {c['volcano']}: {c['motivo']}" + (f" (último {c['ultimo']})" if c.get("ultimo") else ""))
     for clave, rotulo in (("perdidas", f"PASADAS PERDIDAS (no medidas hace más de {HORAS_PERDIDA} h)"),
-                          ("vencidas", "SALIERON DE LA VENTANA SIN MEDIRSE (siguen «no medido» en el tablero)")):
+                          ("vencidas", f"SALIERON DE LOS {DIAS_SEGUIMIENTO} DÍAS SIN MEDIRSE")):
         if d[clave]:
             print(f"{rotulo}: {len(d[clave])}")
         for c in d[clave]:
-            print(f"  - {c['volcano']}: {c['plataforma'] or ''} {', '.join(c['pasadas']) or c['fecha'] or ''} {c['motivo']}"
+            print(f"  - {c['volcano']}: {c['plataforma'] or ''} {', '.join(m for m in c['pasadas'] if m) or c['fecha'] or ''} {c['motivo']}"
                   + (f" (desde {c['desde_utc']})" if c["desde_utc"] else ""))
     if d.get("avisos"):
         print(f"AVISO {FAMILIA_AVISO}: {len(d['avisos'])} de {len(volcanes)} volcanes sin pasada {FAMILIA_AVISO} en "
