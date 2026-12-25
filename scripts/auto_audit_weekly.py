@@ -27,14 +27,18 @@ Bandas (referencia S119 − margen 5pp; magnitud: banda de la mediana [0.7, 1.4]
     documentada: Lastarria sub-banda es cat-b Lazufre conocido (AUDIT_S119 §2.3),
     solo flaggea si ratio > 2.0 (sobre-estimación, que sí sería nuevo).»]
   - integridad: parse errors o duplicados (datetime_utc, sensor) > 0 → flag.
+  - S237: pérdidas pasada a pasada contra la tabla de MIROVA sola, de noche: más de 17 en VIIRS 375, 14 en
+    VIIRS 750 o 7 en MODIS → flag (PERDIDAS_MAX_TABLA_NOCHE).
 """
 import bisect
+import csv
 import sys
 import io
 import json
+import math
 import os
 import statistics
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 
 if hasattr(sys.stdout, "reconfigure"):
@@ -793,6 +797,8 @@ def pasadas_mirova(alertas, coords, win):
 # son problemas físicos distintos: de día el Sol reflejado obliga a un umbral mucho más alto. Aquí cada pasada de MIROVA
 # se compara con un solo record nuestro y cada record se usa una vez. Se calcula después del veredicto: qué decide la
 # banda y cuándo se avisa no cambian hasta que el dueño lo apruebe, con umbrales medidos para esta vara (A115).
+# S237: aprobado por Nicolás el 2026-12-24 sólo para la tabla sola y de noche (aviso_tabla_noche); esta cuenta, con OCR y día,
+# sigue informando.
 LUCES = ("noche", "dia")
 
 
@@ -1324,6 +1330,113 @@ def noches_vrp_piso(mir, techo):
     hace este código mientras no se decida (decisión 9: lo que no se puede es usar v como magnitud); (b) excluir sólo
     si v y v + 1 caen a lados distintos de la banda, o usar v + 0,5 y declararlo."""
     return {k for k, v in mir.items() if (techo or {}).get(k, v) > v + 1e-9}
+
+
+# --- S237 (decisión 3, aprobada por Nicolás el 2026-12-24): esa cuenta avisa, con la tabla sola y de noche ---
+# POR QUÉ: de noche no hay Sol reflejado que confunda, y una pasada que MIROVA marca en su tabla es la misma escena que
+# medimos. Unas pocas pérdidas son focos chicos en el borde del umbral; muchas a la vez dicen que algo se rompió (el lector,
+# un producto de NASA, un cambio nuestro). Se usa la tabla sola porque el OCR anterior al 2026-10-09 leía la distancia en la
+# imagen de otra pasada y mete pérdidas que no son. De día no hay banda: son pocas alertas y casi todas de un volcán.
+# DE DÓNDE SALEN: medición S235 sobre la ventana de 60 días que termina el 2026-12-21, con 411, 155 y 70 alertas nocturnas de
+# la tabla y la tasa histórica de acierto desde el 2026-03-01 (98,0, 95,7 y 97,0 %). 17, 14 y 7 son la primera cuenta que el
+# azar da menos de una vez en cien con esos n. LÍMITE: son cuentas fijas, no una tasa. Si las alertas de MIROVA bajan mucho,
+# el aviso pierde fuerza (con 7 alertas MODIS no puede darse nunca) y ese caso se informa «sin juzgar», no «en banda».
+# UN CERO NO ES UN VERDE: una tabla vacía, cortada o con NaN, o una caída nuestra, también dan pocas pérdidas. Las pasadas sin
+# record y las filas ilegibles se suman como si fueran pérdidas: si así se pasa el umbral, el audit queda DEGRADADO. Que la
+# tabla esté atrasada lo dicen el aviso global y avisos_referencia_por_par. Prueba: tests/test_auto_audit_aviso_tabla_noche_s237.py
+PERDIDAS_MAX_TABLA_NOCHE = {"VIIRS375": 17, "VIIRS750": 14, "MODIS": 7}   # avisa con MÁS de esto
+TIPOS_TABLA = ("RUTINA", "ALERTA_TERMICA", "FALSO_POSITIVO")
+
+
+def lectura_tabla(win, path=None):
+    """Cuánto de la tabla de MIROVA (consolidado crudo) se puede leer en la ventana, por sensor, o None si no hay nada.
+
+    `ilegibles`: filas donde falta algo sin lo cual no se sabe si esconden una alerta (tipo, volcán, sensor, VRP o fecha). Si
+    lo que falta es el sensor o la fecha, la fila cuenta donde podría estar. `dias_con_filas` se mide hasta la fila más nueva
+    del archivo, no hasta hoy: el atraso ya tiene su aviso y así la medida no depende de la edad del checkout."""
+    from pipeline.mirova_csv_loader import normalize_sensor, normalize_volcano_name  # noqa: E402
+    try:
+        with open(path or CONS, encoding="utf-8", errors="replace") as fh:
+            filas = list(csv.DictReader(fh))
+    except OSError:
+        return None
+    por = {s: {"dias": set(), "ilegibles": 0} for s in SENSORS}
+    dias_todos = []
+    for f in filas:
+        try:
+            dia = datetime.fromisoformat((f.get("Fecha_Satelite_UTC") or "")[:19]).strftime("%Y-%m-%d")
+        except ValueError:
+            dia = None
+        if dia:
+            dias_todos.append(dia)
+            if not win[0] <= dia <= win[1]:
+                continue
+        s = normalize_sensor(f.get("Sensor"))
+        try:
+            vrp_ok = math.isfinite(float(f.get("VRP_MW") or "nan"))
+        except ValueError:
+            vrp_ok = False
+        legible = (dia and s in SENSORS and vrp_ok and normalize_volcano_name(f.get("Volcan"))
+                   and (f.get("Tipo_Registro") or "").strip() in TIPOS_TABLA)
+        for k in ([s] if s in SENSORS else SENSORS):
+            if legible:
+                por[k]["dias"].add(dia)
+            else:
+                por[k]["ilegibles"] += 1
+    if not dias_todos:
+        return None
+    fin = min(win[1], max(dias_todos))
+    dias = max((datetime.fromisoformat(fin) - datetime.fromisoformat(win[0])).days + 1, 1)
+    return {"dias": dias, "por_sensor": {s: {"dias_con_filas": len(c["dias"]), "ilegibles": c["ilegibles"]}
+                                         for s, c in por.items()}}
+
+
+def aviso_tabla_noche(alertas, pasadas_pub, coords, win, tabla, incluir=None):
+    """(bloque para latest.json, flags, avisos de cobertura) de la paridad por pasada con la tabla sola, de noche.
+
+    `alertas`: las de MIROVA con D-9 aplicada; las del OCR se quitan aquí. La cuenta es la de paridad_por_pasada (S235)."""
+    par = paridad_por_pasada(pasadas_mirova_con_vrp([a for a in alertas if a.get("source") != "OCR"], coords, win),
+                             pasadas_pub, coords, incluir=incluir)
+    perdidas = [p for p in par["perdidas"] if p["luz"] == "noche"]
+    por, flags, avisos = {}, [], []
+    for s in SENSORS:
+        c, lim = par["por_sensor"][s]["noche"], PERDIDAS_MAX_TABLA_NOCHE[s]
+        n, mal, sin = c["n_pasadas"], c["perdidas"], c["pasadas_sin_record"]
+        t = tabla["por_sensor"][s] if tabla else None
+        problema = None
+        if t is None:
+            problema = "no se pudo leer la tabla de MIROVA"
+        elif 100.0 * t["dias_con_filas"] / tabla["dias"] < MIN_COVERAGE_PCT:
+            problema = f"la tabla de MIROVA sólo tiene filas legibles en {t['dias_con_filas']} de {tabla['dias']} días"
+        elif mal + sin + t["ilegibles"] > lim:
+            problema = f"{mal} pérdidas, {sin} sin record nuestro y {t['ilegibles']} filas ilegibles de la tabla suman más de {lim}"
+        if mal > lim:
+            estado = "avisa"
+            cuenta = Counter(p["volcano"] for p in perdidas if p["sensor"] == s).most_common()
+            flags.append(f"paridad pasada a pasada {s}, tabla sola, de noche: {mal} pérdidas de {n} pasadas con alerta de MIROVA "
+                         f"(avisa sobre {lim}); " + ", ".join(f"{v} {k}" for v, k in cuenta))
+        elif problema:
+            estado = "no_interpretable"
+        else:
+            estado = "en_banda" if n > lim else "sin_juzgar"
+        if problema and estado != "avisa":   # con un flag puesto, el problema no tapa el aviso
+            avisos.append(f"paridad pasada a pasada {s} de noche sin interpretar: {problema}")
+        por[s] = {"n_pasadas": n, "perdidas": mal, "pasadas_sin_record": sin, "recall_pct": c["recall_pct"], "estado": estado,
+                  "filas_ilegibles": t["ilegibles"] if t else None, "dias_con_filas": t["dias_con_filas"] if t else None}
+    return ({"nota": "tabla de MIROVA sin OCR, sólo pasadas nocturnas; decide: sobre umbral_perdidas hay flag",
+             "umbral_perdidas": dict(PERDIDAS_MAX_TABLA_NOCHE), "ventana": list(win), "dias_tabla": tabla["dias"] if tabla else None,
+             "por_sensor": por, "perdidas": perdidas}, flags, avisos)
+
+
+def lineas_aviso_tabla_noche(b):
+    """Líneas de la salida del workflow."""
+    if "error" in b:
+        return [f"  no se calculó: {b['error']}"]
+    txt = {"avisa": "AVISA", "en_banda": "en banda", "sin_juzgar": "sin juzgar (muy pocas alertas para pasar el umbral)",
+           "no_interpretable": "SIN INTERPRETAR"}
+    return [f"  {s}: {c['perdidas']} pérdidas de {c['n_pasadas']} (avisa sobre {b['umbral_perdidas'][s]}), "
+            f"{c['pasadas_sin_record']} sin record, {c['filas_ilegibles']} filas ilegibles: {txt[c['estado']]}"
+            for s, c in b["por_sensor"].items()]
 
 
 def linea_recall_por_pasada(det, s, rp):
@@ -1907,6 +2020,9 @@ def linea_historial(out, cobertura_pct, gt_stale_dias):
             # S175: el recall por pasada, al lado (None en las líneas de un audit que no lo calculaba).
             "recall_por_pasada": {s: ((out.get("recall_por_pasada") or {}).get("por_sensor") or {}).get(s, {})
                                   .get("recall_pasada_pct") for s in SENSORS},
+            # S237: pérdidas nocturnas contra la tabla sola, lo que decide el aviso por pasada (None si no se calculó).
+            "perdidas_tabla_noche": {s: (((out.get("paridad_tabla_noche") or {}).get("por_sensor") or {}).get(s) or {})
+                                     .get("perdidas") for s in SENSORS},
             "n_flags": len(out["flags"]),
             "falsas_pub_pct": {s: (por_sensor.get(s) or {}).get("falsas_pub_pct") for s in SENSORS},
             "n_neg_limpio": {s: (por_sensor.get(s) or {}).get("n_neg_limpio") for s in SENSORS},
@@ -2011,6 +2127,17 @@ def main():
         avisos_detector.append(f"el banco de paridad no trae la marca de detector (sha) y hay {n_k_nuestros} "
                                "records de K en la ventana: las falsas por detector no se pueden separar")
 
+    # S237: aviso por pérdidas pasada a pasada, tabla sola, de noche. Si la cuenta se cae, el veredicto no puede ser verde.
+    def _del_vigente(vol, b, fecha):
+        return detector_de_noche(fecha, frontera, b, via_modis) == detector_vigente_de(b, vigente, via_modis)
+    try:
+        tabla_noche, flags_tabla, avisos_tabla = aviso_tabla_noche(alertas_d9, nuestros["pasadas_pub"], coords, win,
+                                                                   lectura_tabla(win), incluir=_del_vigente)
+        flags.extend(flags_tabla)
+    except Exception as e:  # noqa: BLE001
+        tabla_noche = {"error": f"{type(e).__name__}: {str(e)[:300]}"}
+        avisos_tabla = [f"no se pudo calcular la paridad pasada a pasada contra la tabla: {tabla_noche['error']}"]
+
     # --- S124: cobertura de la ventana, ANTES de interpretar los flags ---
     # S150 (D-02): dias con DATOS (no con deteccion) y la cola sin datos al final de la ventana.
     cob = cobertura_de_ventana(nuestros["dias_con_datos"], win, today)
@@ -2048,6 +2175,7 @@ def main():
         cobertura_avisos.extend(avisos_protegidas_sin_record(protegidas, vigente, via_modis))
     # S216 (verificador de #1254, D2): el día de VIIRS encendido sin records diurnos es una ceguera, no un verde.
     cobertura_avisos.extend(avisos_dia_viirs_sin_records(records_por_volcan, win, today, coords))
+    cobertura_avisos.extend(avisos_tabla)   # S237
 
     cobertura = {
         "cobertura_propia_pct": cobertura_pct,
@@ -2108,6 +2236,7 @@ def main():
         "recall": ev["recall"],
         # S175 (hallazgos 304, 308, V2-02): al lado del recall por noche; informa, no decide flags.
         "recall_por_pasada": ev["recall_por_pasada"],
+        "paridad_tabla_noche": tabla_noche,   # S237: decide flags (PERDIDAS_MAX_TABLA_NOCHE)
         "recall_regla_original": recall_original,
         "magnitud_ratio_by_vol": ev["magnitud_ratio_by_vol"],
         "magnitud_publicada_by_vol_sensor": ev["magnitud_publicada_by_vol_sensor"],
@@ -2159,13 +2288,10 @@ def main():
     # miramos. `desde_cese` es la población que hoy decide la banda, para comparar las dos varas.
     try:
         pas_vrp = pasadas_mirova_con_vrp(alertas_d9, coords, win)
-
-        def _del_vigente(vol, b, fecha):
-            return detector_de_noche(fecha, frontera, b, via_modis) == detector_vigente_de(b, vigente, via_modis)
         out["paridad_por_pasada"] = {
             "nota": ("cada pasada de alerta de MIROVA contra un solo record nuestro del mismo sensor a "
                      f"{TOL_PASADA_S} s o menos, cada record una vez, D-9 {REGLA_MINIMAS}; razón = MW nuestros / MW de MIROVA; "
-                     "informa, no decide"),
+                     "informa, no decide; lo que decide es paridad_tabla_noche (tabla sola, de noche, S237)"),
             "decide": {"recall": False, "magnitud": False},
             "ventana": paridad_por_pasada(pas_vrp, nuestros["pasadas_pub"], coords, incluir=_del_vigente),
             "desde_cese": paridad_por_pasada(
@@ -2196,6 +2322,9 @@ def main():
             print(f"  [{det}] {s:<9} recall crater {r['recall_crater_pct']}% "
                   f"publicación {r['recall_dash_pct']}% (n={r['n_noches']})")
             print(linea_recall_por_pasada(det, s, e["recall_por_pasada"]["por_sensor"][s]))
+    print("PÉRDIDAS PASADA A PASADA, TABLA SOLA, DE NOCHE (decide, S237):")
+    for linea in lineas_aviso_tabla_noche(tabla_noche):
+        print(linea)
     print(f"PARIDAD POR PASADA (informa, no decide; ventana completa {win[0]} a {win[1]}, incluye lo anterior a un cese de "
           "plataforma, así que sus n no son los de las líneas de arriba):")
     if "error" in out["paridad_por_pasada"]:
