@@ -37,7 +37,7 @@
       titulo: "Bajar para QGIS la escena de esta pasada: unos 50 x 50 km con la radiancia infrarroja, el NTI y los píxeles alertados. Si la escena no se pudo medir, el archivo viene sin datos." };
     const dia = x => x.split("_")[1], primero = [...nombres].map(dia).sort()[0];
     return { tipo: "falta", titulo: primero && dia(n) < primero
-      ? "Sin GeoTIFF: se guardan los de los últimos 45 días, y el más antiguo de este volcán es del " + primero.replace(/(\d{4})(\d\d)(\d\d)/, "$3-$2-$1") + "."
+      ? "El GeoTIFF más antiguo de este volcán es del " + primero.replace(/(\d{4})(\d\d)(\d\d)/, "$3-$2-$1") + " (se guardan hasta 45 días)."
       : "Esta pasada no tiene GeoTIFF publicado. Los de las pasadas nuevas aparecen algunas horas después." };
   }
 

@@ -117,6 +117,15 @@ def test_una_respuesta_tardia_no_pinta_una_pasada_que_ya_no_se_muestra():
 
 
 @necesita_node
+def test_la_lista_vence_a_los_diez_minutos():
+    """Con la página abierta toda la noche, una pasada nueva no aparecería nunca si la lista no se volviera a pedir."""
+    assert _node("""let n = 0, t = 1e12; Date.now = () => t;
+      const pedir = async () => { n++; return { ok: true, json: async () => ({ assets: [] }) }; };
+      await T.lista('Copahue', pedir); t += 9 * 60000; await T.lista('Copahue', pedir); const antes = n;
+      t += 2 * 60000; await T.lista('Copahue', pedir); console.log(JSON.stringify([antes, n]));""") == [1, 2]
+
+
+@necesita_node
 def test_la_consulta_lleva_plazo():
     """Sin plazo, una red que no contesta dejaría el botón en «Buscando» para siempre."""
     assert _node("""let s; await T.lista('Llaima', async (u, o) => { s = o && o.signal; return { ok: false }; });
