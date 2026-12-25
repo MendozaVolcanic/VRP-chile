@@ -139,7 +139,7 @@ def test_commitea_solo_los_json_del_volcan_con_reintento_y_sin_push_main():
     commit = next(s for s in _pasos() if "git push" in s["run"])
     assert re.findall(r'git add "([^"]+)"', commit["run"]) == ["data/sombra_34/${{ matrix.volcano }}.json",
                                                               "data/cobertura/${{ matrix.volcano }}.json"]
-    assert "pull --rebase" in commit["run"] and "for attempt in" in commit["run"]
+    assert "git rebase -X theirs --onto FETCH_HEAD" in commit["run"] and "for attempt in" in commit["run"]
     assert "!cancelled()" in commit["if"]
     d = _y(WF)
     assert d["concurrency"]["group"] == "barrido-huecos"

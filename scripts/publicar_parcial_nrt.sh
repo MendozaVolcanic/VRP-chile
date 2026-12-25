@@ -24,7 +24,8 @@ git commit -q -m "NRT update $VOLCAN $(date -u '+%Y-%m-%d %H:%M UTC') (parcial, 
 # vuelve a comprobar contra la punta remota tras cada rebase (en un rebase, -X theirs hace ganar al commit propio).
 PROPIO=$(git rev-parse HEAD)
 for attempt in 1 2 3 4 5 6 7 8; do
-  git pull --rebase -X theirs origin main && python scripts/validar_tras_rebase.py "$PROPIO" && git push origin HEAD:main && exit 0
+  # S238: sólo la punta de main (un merge ajeno bajaba 1 GB de historia), y encima el commit propio.
+  git fetch --no-tags --depth=1 origin main && git reset -q --keep "$PROPIO" && git rebase -X theirs --onto FETCH_HEAD "$PROPIO^" && python scripts/validar_tras_rebase.py "$PROPIO" && git push origin HEAD:main && exit 0
   git rebase --abort 2>/dev/null
   sleep $((attempt * 5 + RANDOM % 16))
 done

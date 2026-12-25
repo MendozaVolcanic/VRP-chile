@@ -147,8 +147,10 @@ jobs:
           git add data/laboratorio_nhi
           git diff --staged --quiet && { echo "sin tomas nuevas"; exit 0; }
           git commit -m "Laboratorio NHI ($VOLCAN): tomas nuevas $(date -u '+%Y-%m-%d %H:%M UTC')"
+          PROPIO=$(git rev-parse HEAD)
           for attempt in 1 2 3 4 5; do
-            git pull --rebase -X theirs origin main && git push && exit 0
+            # S238: sólo la punta de main (un merge ajeno bajaba 1 GB de historia), y encima el commit propio.
+            git fetch --no-tags --depth=1 origin main && git reset -q --keep "$PROPIO" && git rebase -X theirs --onto FETCH_HEAD "$PROPIO^" && git push && exit 0
             echo "push attempt $attempt failed, sleeping $((attempt * 10))s"
             git rebase --abort 2>/dev/null
             sleep $((attempt * 10))
@@ -192,8 +194,10 @@ jobs:
           git add data/laboratorio_nhi
           git diff --staged --quiet && { echo "índice sin cambios"; exit 0; }
           git commit -m "Laboratorio NHI: índice $(date -u '+%Y-%m-%d %H:%M UTC')"
+          PROPIO=$(git rev-parse HEAD)
           for attempt in 1 2 3 4 5; do
-            git pull --rebase -X theirs origin main && git push && exit 0
+            # S238: sólo la punta de main (un merge ajeno bajaba 1 GB de historia), y encima el commit propio.
+            git fetch --no-tags --depth=1 origin main && git reset -q --keep "$PROPIO" && git rebase -X theirs --onto FETCH_HEAD "$PROPIO^" && git push && exit 0
             echo "push attempt $attempt failed, sleeping $((attempt * 10))s"
             git rebase --abort 2>/dev/null
             sleep $((attempt * 10))
@@ -251,8 +255,10 @@ jobs:
           git add data/laboratorio_noche
           git diff --staged --quiet && { echo "sin cambios"; exit 0; }
           git commit -m "Laboratorio, ficha nocturna de Villarrica: revisión $(date -u '+%Y-%m-%d %H:%M UTC')"
+          PROPIO=$(git rev-parse HEAD)
           for attempt in 1 2 3 4 5; do
-            git pull --rebase -X theirs origin main && git push && exit 0
+            # S238: sólo la punta de main (un merge ajeno bajaba 1 GB de historia), y encima el commit propio.
+            git fetch --no-tags --depth=1 origin main && git reset -q --keep "$PROPIO" && git rebase -X theirs --onto FETCH_HEAD "$PROPIO^" && git push && exit 0
             echo "push attempt $attempt failed, sleeping $((attempt * 10))s"
             git rebase --abort 2>/dev/null
             sleep $((attempt * 10))

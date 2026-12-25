@@ -23,7 +23,7 @@ S238: data/cobertura/<volcán>.json (qué pasadas no se pudieron medir) se une i
 scripts/unir_cobertura.py. Si ese archivo no se puede leer o unir, avisa y sube el propio: una lista de lo no medido nunca
 detiene pasadas ya medidas (la misma regla del paso que la escribe, continue-on-error).
 
-Uso, justo después de `git pull --rebase -X theirs origin main`:
+Uso, justo después de traer la punta de main y volver a aplicar encima el commit propio (S238, `git rebase --onto`):
     python scripts/validar_tras_rebase.py <commit propio antes del rebase>
 Pruebas: tests/test_dos_escritores_s236.py y tests/test_escrituras_cobertura_s238.py
 """
@@ -152,7 +152,7 @@ def rehacer(ruta: str, nuevo: bytes | None) -> None:
 def main(propio: str) -> int:
     ruta = "(sin archivo)"
     try:
-        remoto = _git("rev-parse", "FETCH_HEAD").decode().strip()     # la punta que acaba de bajar `git pull`
+        remoto = _git("rev-parse", "FETCH_HEAD").decode().strip()     # la punta que acaba de bajar `git fetch`
         rutas = [x for x in _git("diff", "--name-only", propio + "^", propio).decode("utf-8").splitlines()
                  if RECORDS.fullmatch(x) or COBERTURA.fullmatch(x)]
         # Primero se revisan todos y recién después se escribe: si uno no se puede asegurar, no queda otro a medias en el
