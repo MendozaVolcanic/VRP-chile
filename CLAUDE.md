@@ -53,9 +53,9 @@ PDFs en `documentacion/` (el Vault tiene notas, no PDFs: A35); source of truth
 
 ## Reglas científicas (no negociables) (historia: Reglas científicas)
 
-- **VRP MIR (Wooster)**, validados S14 contra MIROVA v2.5 OSF (error ≤0.17 %, 48.360 filas): MODIS
-  `WOOSTER_COEFF=18.9`, VIIRS 750 M13 `19.7`, VIIRS 375 I4 `18.0`; A_pix nadir fijo en los 3. NO usar Di Bella
-  2024 k=2,48×10⁷ para VIIRS 375.
+- **VRP MIR (Wooster)**, validados S14 contra MIROVA v2.5 OSF (error ≤0,17 % en 48.334 de 48.360 filas; las otras 26
+  son VIIRS 750 a más de 50° de cenit; `scripts/verificar_coeficientes_osf.py`): MODIS `WOOSTER_COEFF=18.9`, VIIRS 750
+  M13 `19.7`, VIIRS 375 I4 `18.0`; A_pix nadir fijo en los 3. NO usar Di Bella 2024 k=2,48×10⁷ para VIIRS 375.
 - **VRP TIR (I05)**: no se publica: la vía publica sólo la VRP MIR (0 de 77.802 registros de los 11 Tier A traen
   `vrp_tir_mw`; main 7e0c49702, 2026-12-14). El código con Stefan-Boltzmann de píxel puro (Ec. 5 de Aveni 2024) está
   en el camino VIIRS del detector anterior (`pipeline/process_viirs.py`), apagado por `enable_vrp_tir_output: false`

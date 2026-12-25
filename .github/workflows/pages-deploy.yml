@@ -92,6 +92,8 @@ jobs:
           # la del A/B del Test 1 de S99, que lee experimental/beyond-mirova.html; no se nombra aquí porque las guardias
           # de la vía leen todo nombre de perfil en un workflow programado como perfil vivo). Una carpeta data/_sNNN_* nueva ya no se
           # publica sola. Imprime el tamaño del sitio antes y después (volver a medir en 3 meses).
+          # S237 (decisión 6 de S236, aprobada por Nicolás el 2026-12-24): también salen los 34 JSON de abril de 2026 que
+          # quedaron en data/mirova_equivalent con el detector anterior; ninguna página los lee y siguen en el repositorio.
           python scripts/podar_sitio_pages.py _site
           # S223: sufijo ?v=<huella del contenido> en los <script> y <link> locales de las páginas del sitio. Pages
           # sirve todo con max-age=600 y el navegador podía juntar un index.html nuevo con un .js viejo durante diez
