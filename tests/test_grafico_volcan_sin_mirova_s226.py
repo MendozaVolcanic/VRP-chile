@@ -232,7 +232,7 @@ def test_texto_de_la_seccion_honesto_y_aviso_cableado():
     html = COMPARACION.read_text(encoding="utf-8")
     sec = html[html.index('<section id="vk-tiempo">'):html.index("</section>", html.index('<section id="vk-tiempo">'))]
     assert "Lo que antes se veía" not in sec
-    for frase in ["una marca por noche y satélite", "el máximo de la noche", "sólo de noche", "selector de referencia",
+    for frase in ["Una marca por noche y satélite", "máximo de la noche", "sólo de noche", "selector de referencia",
                   "desde marzo de 2026"]:
         assert frase in sec, frase
     mod = MODULO.read_text(encoding="utf-8")

@@ -108,7 +108,7 @@ async function panel(caso) {
   sb.includeFar = !!caso.includeFar;
   sb.innerKm = caso.innerKm || 5;
   sb.detailSensor = caso.familia;
-  sb.fmtLocalCL = s => s;
+  sb.fmtLocalCL = s => s; sb.horaTarjeta = s => s;
   sb.getLevel = v => ({ key: v > 0 ? 'low' : 'none' });
   sb.eqVrp = r => (r.distance_class === 'far' && !sb.includeFar) ? 0
     : (r.primary_cluster ? (r.primary_cluster.vrp_mw || 0) : (r.vrp_mw || 0));

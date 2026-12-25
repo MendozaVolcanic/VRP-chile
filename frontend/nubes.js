@@ -209,7 +209,7 @@
   // «Sin anomalía» se lee como volcán tranquilo y nadie lo pudo ver. Se exige que TODAS estén tapadas y con dato del
   // modelo: con una sola más despejada hubo oportunidad de ver calor y vale el rótulo de siempre. Sólo cambia el texto; el
   // nivel, el color y la detección no.
-  const TEXTO_CUBIERTO = "Sin detección, cubierto (nube según modelo)";
+  const TEXTO_CUBIERTO = "Nublado, sin detección"   /* S239: que es un modelo y no una observación va en el globo (tituloCubierto) */;
   // pasadas: fechas UTC («AAAA-MM-DD HH:MM») de las pasadas nocturnas que midieron el cráter. {n, min} o null.
   function cubiertoEn48(nombre, pasadas, ahoraMs) {
     const serie = _mem && _mem.series.get(nombre);

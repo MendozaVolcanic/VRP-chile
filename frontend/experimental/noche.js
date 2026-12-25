@@ -42,7 +42,7 @@ function causa(t) {
 }
 // Las tomas leídas antes del 2026-12-24 no guardaron el conteo: se dice, no se supone.
 const controles = (t) => (t.n_controles != null ? `Controles completos: ${t.n_controles} de 21.`
-  : "No quedó guardado cuántos controles estaban completos: la toma se leyó antes de exigir los 21.");
+  : "No quedó guardado cuántos controles estaban completos: la toma se leyó antes de exigir los 21. De las 320 tomas leídas así, en 157 se comprobó con los datos originales que estaban completas; en las otras 163 no se ha comprobado.");
 
 // La respuesta en una frase. Seis respuestas posibles; si la toma existe y no se pudo leer, o el catálogo no se ha revisado
 // desde el aviso, se dice que falta la respuesta en vez de «no hay toma».
@@ -166,13 +166,13 @@ function pintar(datos, f) {
   const img = t && t.estado !== "sin_datos", png = (s) => `${BASE}recortes/${t.id}${s}.png`;
   const conToma = !t && datos.serie.fichas.filter((q) => q.aviso && q.toma && q.noche < f.noche).pop();
   document.getElementById("ficha").innerHTML = `
-<div class="cab"><span><b>Villarrica</b>, ${av ? "aviso" : "noche"} del ${fechaLarga(f.noche)}</span><span class="rotulo">Laboratorio. No es MIROVA ni una alerta</span></div>
+<div class="cab"><span><b>Villarrica</b>, ${av ? "aviso" : "noche"} del ${fechaLarga(f.noche)}</span><span class="rotulo">Laboratorio</span></div>
 <div class="resp">${icono(x.titulo === "Todavía sin respuesta" ? "sin_leer" : f.respuesta, 34)}<div><h2>${x.titulo}</h2><p>${x.texto}</p>${usada ? `<p class="usada">${usada}</p>` : ""}
 ${conToma ? `<button data-ir="${conToma.noche}">Ver el aviso anterior con toma: ${fechaLarga(conToma.noche)}</button>` : ""}</div></div>
 <div class="cue"><div>${img ? `<div class="img"><img src="${png("")}" alt="Imagen nocturna de onda corta, 2 km alrededor del cráter: ${NOM[t.estado]}">${mapa(t)}</div>
 <div class="esc"></div><div class="escn"><span>0,01</span><span>brillo en 2,2 µm (W/m²/sr/µm)</span><span>30 o más</span></div>
 <p class="pie">Píxel de 30 m. Círculo azul: cráter, 250 m de radio. Cuadro punteado: tamaño de un píxel de VIIRS de 375 m, para comparar.${t.foco ? " Marcas amarillas: centro de la luz." : ""}${t.foco && t.foco.v > 25 ? " El brillo llega al máximo del sensor: el centro puede verse más oscuro de lo que es, y el halo no indica lava fuera del cráter." : ""}${t.estado === "sin_luz" && t.v > .02 ? " Se insinúa un brillo en el cráter, demasiado débil para distinguirlo del ruido: no cuenta como luz." : ""}</p>`
-    : `<div class="img vacia"><span>${t ? "Toma sin datos: no se muestra la imagen, porque un hueco se vería igual que un terreno oscuro" : "Sin imagen de esa noche"}</span></div>`}</div>
+    : `<div class="img vacia"><span>${t ? "Toma sin datos: no se muestra la imagen, porque un hueco se vería igual que un terreno oscuro" : "Sin imagen"}</span></div>`}</div>
 <div><dl><dt>Aviso</dt><dd>${av ? `${mw(av.mw)} MW, ${av.t.slice(11)} UTC<br>${fuente(av)}` : "Sin calor publicado esa noche"}</dd>
 ${f.otra ? `<dt>También</dt><dd>${mw(f.otra.mw)} MW, ${f.otra.t.slice(11)} UTC<br>${fuente(f.otra)}</dd>` : ""}
 ${t ? `<dt>Landsat</dt><dd>${t.fecha_utc.slice(11, 16)} UTC, Landsat ${t.plataforma.slice(-1)}${t.categoria === "RT" ? "<br>Versión preliminar de USGS" : ""}</dd>` : ""}

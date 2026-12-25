@@ -74,7 +74,7 @@ def test_incrustado_muestra_solo_el_volcan_pedido_y_un_recorte_por_mes():
 
 def test_el_laboratorio_sigue_igual_sin_incrustar():
     r = _visor("?area=a", "return [clases, els['sel-area']._h, fichas().length, els['tit-mosaico'].textContent];")
-    assert r[0] == [] and 'value="b"' in r[1] and r[2] == 4 and r[3].startswith("Recortes por fecha (4 tomas")
+    assert r[0] == [] and 'value="b"' in r[1] and r[2] == 4 and r[3].startswith("Recortes por fecha, ") and "con calor" in r[3]
 
 
 def test_la_pestana_abre_el_crater_del_volcan_y_no_pide_las_series_hasta_verlas():

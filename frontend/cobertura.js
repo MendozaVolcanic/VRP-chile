@@ -222,7 +222,7 @@
         "esta lista. Sólo avisa: no cambia ninguna potencia, nivel ni clase.";
       host.appendChild(p);
     } else {
-      host.textContent = (o.antes || "") + SIMBOLO + " " + (o.prefijo ? o.prefijo + " " : "") + textoCorto(items) + (o.despues || "");
+      host.textContent = (o.antes || "") + SIMBOLO + " " + (o.prefijo ? o.prefijo + " " : "") + (o.prefijo ? textoCorto(items).replace(/^no medido: (\d+ pasadas? sin medir)$/, "$1") : textoCorto(items)) + (o.despues || "");
       host.title = titulo(items, o.reintento);
       host.style.cursor = "help";
     }

@@ -148,7 +148,7 @@ def test_el_filtro_solo_con_pixeles_deja_toda_toma_con_al_menos_uno():
     r = _visor('series.b.tomas = [0, 1, 10, 11].map((n) => toma("b" + n, `2026-12-${10 + n}T14:00:00Z`, n, 0)); '
                'els["chk-solo-nhi"].checked = true; await elegir("b"); return [fichas(), els["tit-mosaico"].textContent];')
     assert [f.split()[1] for f in r[0]] == ["11", "10", "1"], r[0]
-    assert "3 tomas, 3 con píxeles NHI" in r[1]
+    assert r[1] == "Recortes por fecha, 3 con calor", r[1]   # S239: el total de tomas va sólo en la línea de estado
 
 
 # ── 9. el paso de frescura del laboratorio ──────────────────────────────────────────────────────────────────────

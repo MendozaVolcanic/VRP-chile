@@ -122,8 +122,14 @@ def test_dice_quien_tuvo_calor_quien_estuvo_cubierto_y_quien_no_se_miro(p, pagin
     c = p[pagina]
     assert c["rechazo"] is None and not c["errores"], (c["rechazo"], c["errores"])
     f = c["linea"]["frase"]
-    assert f.startswith("Anoche (24 al 25 nov): 1 de 53 volcanes con detección: Láscar 0.56 MW"), f
-    assert "Copahue" not in f and "Tupungatito" not in f, "calor de otra noche o de día"
+    assert f.startswith("Anoche (24 al 25 nov): 1 de 53 volcanes con detección"), f
+    # S239: en index los nombres abren «Ver cuáles», porque las casillas de abajo ya los muestran; en el mosaico siguen en la frase
+    if pagina == "index":
+        assert "Láscar" not in f and _lista(c, "Con detección").startswith("Con detección: Láscar 0.56 MW"), f
+    else:
+        assert "con detección: Láscar 0.56 MW" in f and not [t for t in c["linea"]["listas"] if t.startswith("Con detección")], f
+    quienes = f if pagina == "mosaico" else _lista(c, "Con detección")   # S239: donde esta página nombra a los que tuvieron calor
+    assert "Copahue" not in quienes and "Tupungatito" not in quienes, "calor de otra noche o de día"
     assert "3 no se pudieron mirar" in f and "1 aún sin procesar" in f, f
     assert "47 cubiertos (nube según modelo)" in f and "1 sin anomalía (1 con pasadas sin medir)" in f, f
     assert not c["linea"]["oculta"]
@@ -164,7 +170,8 @@ def test_se_repinta_cuando_llega_otra_nube(p):
 
 def test_sigue_el_boton_de_lejanas(p):
     c = p["lejana"]
-    assert "Láscar" not in c["linea"]["frase"] and "Láscar 0.56 MW" in c["despues"]["frase"], c["despues"]["frase"]
+    assert "0 de 53 volcanes con detección" in c["linea"]["frase"] and "1 de 53 volcanes con detección" in c["despues"]["frase"], c["despues"]["frase"]
+    assert any(t.startswith("Con detección: Láscar 0.56 MW") for t in c["despues"]["listas"]), c["despues"]["listas"]
 
 
 def test_a_las_11_utc_cambia_la_noche_aunque_no_lleguen_datos(p):
@@ -177,7 +184,7 @@ def test_a_las_11_utc_cambia_la_noche_aunque_no_lleguen_datos(p):
 def test_calor_en_la_cumbre_de_una_pasada_lejana_no_es_calma(p, caso):
     """Verificador de #1435 (H1): Lastarria, 24-dic, salía «Sin anomalía» y su tarjeta avisaba calor en la cumbre."""
     c = p[caso]
-    assert "1 con calor en la cumbre en una pasada lejana, sin detección publicada" in c["linea"]["frase"], c["linea"]["frase"]
+    assert "1 con calor en la cumbre, sin potencia publicada" in c["linea"]["frase"], c["linea"]["frase"]
     assert "Lastarria" in _lista(c, "Calor en la cumbre") and not [t for t in c["linea"]["listas"] if t.startswith(("Sin", "Cub")) and "Lastarria" in t]
 
 
@@ -189,8 +196,8 @@ def test_una_pasada_que_no_midio_el_crater_se_dice(p):
 
 def test_nombra_el_filtro_que_cambia_la_cuenta(p):
     s, l = p["sensor"], p["lejana"]
-    assert "VIIRS 375m apagado" not in s["linea"]["frase"] and "Láscar" in s["linea"]["frase"]
-    assert "Láscar" not in s["despues"]["frase"] and "VIIRS 375m apagado en la leyenda" in s["despues"]["frase"], s["despues"]["frase"]
+    assert "VIIRS 375m apagado" not in s["linea"]["frase"] and "1 de 53 volcanes con detección" in s["linea"]["frase"]
+    assert "0 de 53 volcanes con detección" in s["despues"]["frase"] and "VIIRS 375m apagado en la leyenda" in s["despues"]["frase"], s["despues"]["frase"]
     assert "lejanas" not in l["linea"]["frase"] and "Incluye detecciones lejanas" in l["despues"]["frase"], l["despues"]["frase"]
 
 

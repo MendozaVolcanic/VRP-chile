@@ -180,8 +180,7 @@ def test_saturada_con_techo_en_minigrafico_y_recuadro():
     # R15FAC-102 (Codex ronda 15, decisión 1 del acta; S219): con px_saturados_al_techo la potencia es una estimación con
     # el techo del sensor, no un mínimo. Control: el mismo día sin la clave sigue diciendo «puede ser mayor».
     # S223 (parte 7 de #1337): con el tope, el rótulo de las otras vistas, que ya dice «sensor saturado».
-    techo = ("sensor saturado: cifra con el tope de escala, como MIROVA; no es una medición y puede quedar sobre o bajo "
-             "el calor real")
+    techo = ("sensor saturado: la cifra no es una medición")
     o = _node("""
 const s = buildSparklineData(DATOS.recs, 5);
 const i = (d) => s.labels.findIndex(x => x.toISOString().slice(0, 10) === d);

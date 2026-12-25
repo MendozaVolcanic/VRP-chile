@@ -55,7 +55,7 @@ FUNCIONES = ["parseUtcMs", "_havKm", "f5CoreMagnitude", "mirovaEqVrp", "mirovaEq
 CONSTANTES = ["ORIGEN_CENTRO_MIROVA", "USE_F5_CORE", "F5_R_CORE_KM", "F5_BT_EXT_K", "LEVELS", "EVOL_DIAS", "EVOL_PANELES", "EVOL_CLASES", "EVOL_GRIS", "EVOL_LOG_MIN_MW",
               "EVOL_LOG_MAX_MW", "EVOL_SERIES",
               "_historiaEvol", "_evolOcultas", "EVOL_MODOS", "palitosEvolPlugin", "lineasEvolPlugin", "EVOL_CENIT_OBLICUO",
-              "NOTA_CENIT_EVOL", "EVOL_EXTREMO_MW", "EVOL_COLOR_LINEA", "EVOL_LIMITE_DETECCION_MW", "EVOL_COLOR_MARCA",
+              "NOTA_CENIT_EVOL", "TXT_NIVELES", "EVOL_EXTREMO_MW", "EVOL_COLOR_LINEA", "EVOL_LIMITE_DETECCION_MW", "EVOL_COLOR_MARCA",
               "ETIQUETA_SENSOR", "EVOL_MISMA_PASADA_MS", "EVOL_PRIORIDAD_ESTADO", "EVOL_FILA_MARCA"]
 T_20261001_0500Z = int(datetime(2026, 10, 1, 5, tzinfo=timezone.utc).timestamp() * 1000)
 # La expresión de eqVrp de renderDetail, tal como está en la página (test_tablero_por_sensor_s180 vigila que sea una).

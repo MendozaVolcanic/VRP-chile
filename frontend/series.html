@@ -32,6 +32,7 @@
     <button type="button" id="escala">VRP: escala logarítmica</button>
   </div>
   <div class="cursor-barra"><button type="button" id="dia-antes" aria-label="Día anterior">◀</button><b id="fecha" aria-live="polite"></b><button type="button" id="dia-despues" aria-label="Día siguiente">▶</button><button type="button" id="soltar" hidden>Soltar</button></div>
+  <p class="nota">Las fechas son UTC: la noche chilena cae en la fecha de su mañana.</p>
   <div class="leyenda">
     <span>Banda bajo cada gráfico, un día por celda:</span>
     <span><canvas data-estado="calor"></canvas>con calor (en el color de la serie)</span>
@@ -49,18 +50,17 @@
   <div id="paneles"></div>
   <details id="tabla"><summary>Ver los datos en una tabla</summary><p class="nota"><span id="tabla-nota"></span> <button type="button" id="csv">Bajar CSV</button></p><div id="tabla-caja"></div></details>
   <section id="crater" aria-label="Cráter por fecha" hidden>
-    <p class="nota">Cómo cambia la superficie caliente del cráter (en Cordón Caulle, también de sus campos geotermales), vista de día con Sentinel-2
-      o Landsat: un recorte por mes, los píxeles calientes, su radiancia y el VRP de noche. <span class="etiqueta">Laboratorio</span> No es MIROVA ni entra al VRP o a las alertas.
+    <p class="nota">Superficie caliente vista de día con Sentinel-2 o Landsat. <span class="etiqueta">Laboratorio</span> No es MIROVA ni entra al VRP o a las alertas.
       Un cero con nube o nieve no quiere decir que esté frío. <a id="crater-completa" href="experimental/nhi.html">Página completa y cómo leerlo</a></p>
     <p id="crater-falta" class="nota" hidden></p>
     <iframe id="crater-visor" title="Recortes del cráter por fecha y sus gráficos" hidden></iframe>
   </section>
   <section class="pie">
     <h2>Lo que este volcán no tiene</h2><ul id="faltan"></ul>
-    <h2>Cómo leerlo</h2>
+    <details><summary>Cómo leerlo</summary>
     <p>Arrastra sobre un gráfico para acercar ese período. Un clic deja fija la fecha; con las flechas del teclado pasas de un día a otro.
       El VRP es el mismo de la tarjeta del volcán: sólo pasadas de noche y calor en la cumbre. Las pasadas de día están en la vista principal.
-      Las fechas son UTC: la noche chilena cae en la fecha de su mañana, igual que la toma de Sentinel-2 o Landsat de ese día.</p>
+      La noche chilena cae en la fecha UTC de su mañana, igual que la toma de Sentinel-2 o Landsat de ese día.</p></details>
   </section>
 </main>
 <script src="volcanes.js"></script>

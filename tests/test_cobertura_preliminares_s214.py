@@ -81,7 +81,7 @@ def test_control_tier_a_sigue_igual_y_sin_hueco_no_hay_aviso(pagina):
     assert "No medido en el período" in pagina["llaima"]["detalle"]
     assert "no medido" not in pagina["sano"]["porVolcan"]["Antuco"]
     assert "No medido en el período" not in pagina["sano"]["detalle"]
-    assert pagina["sano"]["semaforo"] == "Sistema Operativo"
+    assert pagina["sano"]["semaforo"] == "Datos al día"
 
 
 def test_index_no_salta_la_cobertura_de_los_preliminares():

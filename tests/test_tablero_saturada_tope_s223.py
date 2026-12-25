@@ -8,8 +8,7 @@ sin medir. El archivo de NASA guarda la cuenta saturada (unos 357 K): la potenci
 mínimo. Producción usa en esas muestras el tope de la escala informada (4,65933), que no es medición ni cota pero
 reproduce la cifra de MIROVA (D38). Hasta aquí el tablero mostraba las dos cifras a la vista («publicada 116.74 MW con
 el techo del sensor (no es una medición); con el valor del archivo, 43.66 MW ...»), lo que confundía. Ahora: a la vista,
-la cifra publicada con «sensor saturado: cifra con el tope de escala, como MIROVA; no es una medición y puede quedar sobre
-o bajo el calor real»; en el globo, en cuántos píxeles saturó, que el calor fue al menos la cifra del archivo, que la
+la cifra publicada con «sensor saturado: la cifra no es una medición»; en el globo, en cuántos píxeles saturó, que el calor fue al menos la cifra del archivo, que la
 mostrada usa el tope de escala, lo que publicó MIROVA para esa pasada (sólo donde la vista ya empareja la referencia: la
 página principal) y los topes de cada sensor según D38, D21 y D24. Sólo display: no cambia ninguna cifra publicada.
 
@@ -47,8 +46,7 @@ DIARIO = FRONT / "diario.html"
 
 pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="se prueba con node")
 
-ROTULO = ("sensor saturado: cifra con el tope de escala, como MIROVA; no es una medición y puede quedar sobre o bajo el "
-          "calor real")
+ROTULO = ("sensor saturado: la cifra no es una medición")
 
 
 def _fuente(src, nombre):
@@ -219,7 +217,7 @@ def test_mosaico_y_diario_sin_la_cifra_del_archivo_ni_la_de_mirova():
     mos, dia = MOSAICO.read_text(encoding="utf-8"), DIARIO.read_text(encoding="utf-8")
     previo = (_req("diurno.js", "DiurnoTablero") + "const CraterNoMedido = C;\n" + _req("etiqueta_sensor.js", "EtiquetaSensor")
               + "function esValorCensurado() { return false; }\n"
-              + "\n".join(_fuente(mos, f) for f in ("fmtVRP", "fmtLocalCL", "etiquetaSensorMosaico", "nombreSensor",
+              + "\n".join(_fuente(mos, f) for f in ("fmtVRP", "fmtLocalCL", "horaTarjeta", "etiquetaSensorMosaico", "nombreSensor",
                                                     "textoMaxDiaMosaico"))
               + "\n" + _fuente(dia, "textoMaxDiaDiario").replace("nombreSensor(", "EtiquetaSensor.nombre(") + "\n")
     rec = SIN_MIROVA   # mosaico y diario no emparejan la referencia: el record no trae _mirova_vrp_mw

@@ -359,7 +359,11 @@ def test_cada_tarjeta_con_imagen_tiene_png_y_casilla(panel):
 
 
 def test_el_panel_no_promete_mas_de_las_10(panel):
-    assert "sólo las 10 últimas pasadas de cada sensor" in panel["texto"]
+    # S239: el tope va en el globo del botón KMZ; el título del bloque ya dice «Últimas 10 pasadas»
+    assert "Últimas 10 pasadas" in panel["texto"] and "Descargas:" not in panel["texto"]
+    src = (FRONT / "miniaturas.js").read_text(encoding="utf-8")
+    globo = src[src.index("bk.title ="):src.index("bk.disabled = true;")]
+    assert "sólo las 10 últimas pasadas de cada sensor" in globo
 
 
 def test_lista_del_kmz(panel):

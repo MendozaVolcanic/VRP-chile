@@ -158,7 +158,7 @@ def test_escena_que_no_se_pudo_medir_no_es_perdida():
 
 def test_el_panel_muestra_sin_record_y_dice_120_segundos():
     src = (RAIZ / "frontend" / "index.html").read_text(encoding="utf-8")
-    assert "sin record ${m.sin_record || 0}" in src
+    assert 'm.sin_record ? m.sin_record + " más sin pasada nuestra medida"' in src   # S239: en palabras, y sólo si hay
     assert "tolerancia temporal ±60 min" not in src and "misma pasada (±2 min)" in src
 
 

@@ -339,7 +339,7 @@ const Miniaturas = (() => {
     // S220: con el módulo, satélite y resolución (antes «NOAA20», sin decir 375 o 750); sin él, el texto corto de antes.
     let l3 = (typeof EtiquetaSensor !== "undefined" ? EtiquetaSensor.nombre(entrada.sensor)
               : String(entrada.sensor || "").replace(/^VIIRS_|^MODIS_/, "").replace(/_750$/, "")) +
-             (entrada.product_version === "nrt" ? " · NRT" : "");
+             (entrada.product_version === "nrt" ? " · provisorio" : "")   // S239: la palabra de la tabla y las tarjetas;
     // S198: desde que main abrió el día de MODIS (S193) el store trae pasadas diurnas; de día el MIR suma luz solar
     // reflejada y la imagen sale más clara sin que haya calor, así que se dice.
     if (entrada.dayflag === 1) l3 += " · de día";
@@ -461,8 +461,10 @@ const Miniaturas = (() => {
           tabs.appendChild(b);
         }
         cab.appendChild(tabs);
-        cab.appendChild(nodo("small", "mini-nota",
-          "NTI de cada pasada, de la más nueva a la más vieja; frío oscuro, caliente claro; rojo = píxel alertado; tramado = sin dato"));
+        const comoLeer = nodo("small", "mini-nota",
+          "Más claro = más caliente · rojo = píxel alertado · tramado = sin dato" + (opts.fmtHora ? " · Horas de Chile" : ""));   // S239
+        comoLeer.title = "NTI (índice térmico normalizado) de cada pasada, de la más nueva a la más vieja.";
+        cab.appendChild(comoLeer);
         panel.appendChild(cab);
         const lista = idx.familias[fam] || [];
         // S226: casillas y botones de descarga (ver pasadasKmz). Se arman sólo si cargó frontend/kmz_pixeles.js.
@@ -486,7 +488,7 @@ const Miniaturas = (() => {
           bk.type = "button";
           bk.title = "Bajar para Google Earth las pasadas marcadas: una carpeta por pasada con su hora, la escena NTI " +
             "puesta en el terreno y encima sus píxeles alertados (los del mapa del volcán). Las pasadas sin imagen van sólo " +
-            "con sus píxeles, y el KMZ lo dice.";
+            "con sus píxeles, y el KMZ lo dice. Hay sólo las 10 últimas pasadas de cada sensor, las que guarda el tablero.";
           bk.disabled = true;
           let armando = false;   // S226: mientras se arma, el botón queda deshabilitado (sin doble descarga)
           const aviso = nodo("small", "mini-nota mini-excluidas");
@@ -540,9 +542,6 @@ const Miniaturas = (() => {
           });
           barra.appendChild(bk);
           barra.appendChild(aviso);
-          barra.appendChild(nodo("small", "mini-nota",
-            "Descargas: sólo las 10 últimas pasadas de cada sensor (las que guarda el tablero). «⭳ PNG» baja la imagen " +
-            "tal como se ve; el KMZ pone en Google Earth la escena de cada pasada marcada bajo sus píxeles alertados."));
           panel.appendChild(barra);
         }
         const grilla = nodo("div", "mini-grilla");
@@ -550,9 +549,9 @@ const Miniaturas = (() => {
         if (ctl) ctl.alCambiar();   // texto y estado del botón con las casillas que vienen del montaje anterior
         panel.appendChild(grilla);
         panel.appendChild(nodo("div", "mini-aviso",
-          "Una anomalía puede deberse a incendios u otras fuentes no volcánicas. Una nube puede ocultarla o atenuarla. " +
+          "Una anomalía puede ser un incendio u otra fuente no volcánica, y una nube puede ocultarla. " +
           // S216 (D-10, verificador de #1254): VIIRS también de día. Texto anterior: «VIIRS: sólo pasadas de noche. MODIS: también de día (...)».
-          "MODIS y VIIRS: también pasadas de día en los 11 volcanes con MIROVA (marcadas «de día»; el sol aclara la imagen sin que haya calor)."));
+          "De día el sol aclara la imagen aunque no haya calor."));
       };
       dibujar();
     });

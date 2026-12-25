@@ -162,8 +162,8 @@ def test_textos_sin_once_a_mano():
 const t = textoCabeceraMosaico(false), u = textoCabeceraMosaico(true);
 process.stdout.write(JSON.stringify({t, u}));""")
     # S225: la cabecera ya no desglosa «11 con MIROVA y 42 preliminares» (los preliminares van marcados en su sección)
-    assert o["t"] == "Mosaico panorámico · 53 volcanes activos · norte → sur", o["t"]
-    assert o["u"] == "Mosaico panorámico · 11 volcanes · norte → sur", o["u"]
+    # S239: ni la cuenta ni el orden, que están escritos en los dos selectores de al lado
+    assert o["t"] == o["u"] == "Mosaico", o
 
 
 # ── Verificador del PR (S221): la tarjeta de un preliminar, los avisos sólo con los 11, refresco y secciones ─────────
@@ -232,7 +232,8 @@ def test_las_secciones_y_el_valor_de_un_preliminar():
     assert o["once"]["secOculta"] is True and o["todos"]["secOculta"] is False   # ni muestra el título de la sección
     sp = o["seccion"]["porVolcan"]["San Pedro"]
     assert "1.4" in sp and "Sin anomalía" not in sp, sp                          # la tarjeta publica el cúmulo de la cumbre
-    assert "Preliminar · paridad no medida" in sp
+    assert "Preliminar" in sp and "paridad" not in sp                            # S239: el resto, en el globo
+    assert 'title: ROTULO_PRELIMINAR + ". " + TXT_PRELIMINAR' in _fuente(MOS, "renderMosaico")
     assert "Sin anomalía" in o["seccion"]["porVolcan"]["Taapaca"]                # control: el arnés sin calor
     # la cabecera dice la fecha de los 11 (1 h antes del reloj), no la de la sombra
     assert "Dato al 2026-11-25 06:00 UTC" in o["todos"]["cabecera"], o["todos"]["cabecera"]

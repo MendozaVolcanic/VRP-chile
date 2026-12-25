@@ -107,7 +107,7 @@ def test_fila_de_index_no_dice_sin_anomalia(tmp_path):
 def _previo_index():
     src = (FRONT / "index.html").read_text(encoding="utf-8")
     return ("function el(tag, cls) { return {tag, className: cls || '', textContent: '', title: ''}; }\n"
-            "function isSensorVisible(r) { return !r.oculto; }\n" + _fuente(src, "fmtLocalCL") + "\n")
+            "function isSensorVisible(r) { return !r.oculto; }\n" + _fuente(src, "fmtLocalCL") + "\n" + _fuente(src, "horaTarjeta") + "\n")
 
 
 def test_tarjeta_de_index_avisa_la_pasada_de_dia(tmp_path):
@@ -122,9 +122,9 @@ process.stdout.write(JSON.stringify([txt(avisoCraterTarjeta('vc', [dia, noche, o
   avisoCraterTarjeta('vc', [dia], null) ? avisoCraterTarjeta('vc', [dia], null).title : null]));"""
     o = _correr(tmp_path, "index.html", ["avisoCraterTarjeta"], cuerpo,
                 {"dia": _rec(dia=True, **SIN_MIR), "noche": _rec(**SIN_MIR), "limpio": _rec()}, previo=_previo_index())
-    assert re.fullmatch(r"⊘ Pasada de día del \d\d-\w+\.? \d\d:\d\d \(Chile\), MODIS Aqua 1 km: cráter no medido: "
+    assert re.fullmatch(r"⊘ Pasada de día del \d\d-\w+\.? \d\d:\d\d, MODIS Aqua 1 km: cráter no medido: "
                         r"MIR sin dato en 1 píxel", o[0] or ""), o[0]
-    assert re.fullmatch(r"⊘ Pasada del \d\d-\w+\.? \d\d:\d\d \(Chile\), MODIS Aqua 1 km: cráter no medido: MIR sin dato en "
+    assert re.fullmatch(r"⊘ Pasada del \d\d-\w+\.? \d\d:\d\d, MODIS Aqua 1 km: cráter no medido: MIR sin dato en "
                         r"1 píxel", o[1] or ""), o[1]                            # la nocturna, como antes
     assert o[2] is None                                                          # sensor oculto: calla
     assert o[3].startswith("Pasada de día del ") and " UTC. " in o[3], o[3]
@@ -142,13 +142,13 @@ const a = avisoCraterMosaico([dia, noche, limpio], null, null);
 process.stdout.write(JSON.stringify([a && a.texto, a && a.title.length > 0,
   (avisoCraterMosaico([noche, limpio], null, null) || {}).texto || null,
   avisoCraterMosaico([limpio], null, null), avisoCraterMosaico([dia, det], det, det.datetime_utc)]));"""
-    o = _correr(tmp_path, "mosaico.html", ["fmtLocalCL", "avisoCraterMosaico"], cuerpo,
+    o = _correr(tmp_path, "mosaico.html", ["fmtLocalCL", "horaTarjeta", "avisoCraterMosaico"], cuerpo,
                 {"dia": _rec(dia=True, **SIN_MIR), "noche": _rec(**SIN_MIR), "limpio": _rec()})
     # S217: la tarjeta del mosaico da la hora como la de index.html (hora de Chile; la UTC, en el title).
-    assert re.fullmatch(r"⊘ Pasada de día del \d\d-\w+\.? \d\d:\d\d \(Chile\), MODIS Aqua 1 km: cráter no medido: MIR sin "
+    assert re.fullmatch(r"⊘ Pasada de día del \d\d-\w+\.? \d\d:\d\d, MODIS Aqua 1 km: cráter no medido: MIR sin "
                         r"dato en 1 píxel", o[0] or ""), o[0]
     assert o[1] is True
-    assert re.fullmatch(r"⊘ Pasada del \d\d-\w+\.? \d\d:\d\d \(Chile\), MODIS Aqua 1 km: cráter no medido: MIR sin dato en "
+    assert re.fullmatch(r"⊘ Pasada del \d\d-\w+\.? \d\d:\d\d, MODIS Aqua 1 km: cráter no medido: MIR sin dato en "
                         r"1 píxel", o[2] or ""), o[2]
     assert o[3] is None                                                          # control
     assert o[4] is None                                                          # detección más nueva de otra pasada

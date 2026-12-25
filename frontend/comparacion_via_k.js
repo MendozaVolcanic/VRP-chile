@@ -21,6 +21,8 @@
   const st = { ref: "tabla", vent: "adopcion", vol: "NevadosDeChillan", sens: "MODIS", soloProt: false, d: null };   // S223: abre en «Desde la adopción». POR QUÉ: quien mira la página de turno necesita primero cómo anda hoy el detector de producción; la historia de marzo a noviembre queda a un clic
   const $ = id => document.getElementById(id);
   const pct = x => x == null ? "sin dato" : (100 * x).toFixed(1).replace(".", ",") + " %";
+  // S239: la alerta de 1 MW o más (protegida) va en negrita; los MW están escritos, la palabra se repetía en cada fila.
+  const alerta = (x, prot) => { const t = "alerta " + num(x) + " MW"; return prot ? `<b title="Protegida: 1 MW o más">${t}</b>` : t; };
   const num = x => x == null ? "sin dato" : Number(x).toFixed(2).replace(".", ",");
   const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const lugar = (dc, km) => dc == null ? "sin foco" : (dc === "summit" ? "cumbre" : "lejos") + (km == null ? "" : " a " + num(km) + " km");
@@ -159,7 +161,7 @@
       filas.slice(0, MAX).map(([nom, n, l]) => {
         const acierta = l === "pos" ? (n.via_pub ? "vía" : "K") : (n.via_pub ? "K" : "vía");
         return `<tr><td>${n.noche}</td><td>${esc(NOMBRE_VOL[n.vol] || n.vol)}</td><td>${esc(n.sat)}</td>
-        <td>${l === "pos" ? "alerta " + num(n.vrp_mirova) + " MW" + (prot(n) ? " (protegida)" : "") : "miró y no vio nada"}</td>
+        <td>${l === "pos" ? alerta(n.vrp_mirova, prot(n)) : "miró y no vio nada"}</td>
         <td class="${n.via_pub ? "vk-si" : "vk-no"}">${n.via_pub ? "publica " + num(n.via_vrp) + " MW" : "calla"} · ${lugar(n.via_dc, n.via_dmc)}</td>
         <td class="${n.k_pub ? "vk-si" : "vk-no"}">${n.k_pub ? "publica " + num(n.k_vrp) + " MW" : "calla"} · ${lugar(n.k_dc, n.k_dmc)}</td>
         <td style="color:${acierta === "vía" ? COLOR.via : COLOR.k}">${acierta}</td></tr>`;
@@ -211,7 +213,7 @@
     $("vk-dia").innerHTML = filas.length ? "<tr><th>Día</th><th>Volcán</th><th>Satélite</th><th>Hora UTC</th><th>MIROVA</th><th>vía</th><th>¿Coinciden?</th></tr>" +
       filas.map(n => {
         const l = lb(n);
-        const mir = l === "pos" ? "alerta " + num(n.vrp_mirova) + " MW" + (pr(n) ? " (protegida)" : "") : l === "neg" ? "miró y no vio nada" : "sin juicio";
+        const mir = l === "pos" ? alerta(n.vrp_mirova, pr(n)) : l === "neg" ? "miró y no vio nada" : "sin juicio";
         const ok = l === "pos" ? (n.via_pub ? "sí" : "no: la vía calla") : l === "neg" ? (n.via_pub ? "no: falsa alarma" : "sí") : "sin juicio";
         return `<tr><td>${n.dia}</td><td>${esc(NOMBRE_VOL[n.vol] || n.vol)}</td><td>${esc(n.sat)}</td><td>${esc((n.horas || []).join(", "))}</td>
         <td>${mir}</td><td class="${n.via_pub ? "vk-si" : "vk-no"}">${n.via_pub ? "publica " + num(n.via_vrp) + " MW" : "calla"} · ${lugar(n.via_dc, n.via_dmc)}</td>

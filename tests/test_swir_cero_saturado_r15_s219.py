@@ -132,7 +132,7 @@ def test_el_motivo_cuenta_los_saturados_y_no_inventa_uno_sin_el_campo():
         # una alerta con saturados sigue siendo alerta: el número no cambia
         ["alerta", "5"],
         # con nube y saturados se dice la nube primero, como antes: ningún rótulo publicado cambia de texto
-        ["cero_dudoso", "0 (nube 40 %)"]]
+        ["cero_dudoso", "0 (con nube)"]]
 
 
 @NODE
@@ -150,4 +150,4 @@ def test_los_dos_pisos_rotulan_igual_el_cero_saturado():
 def test_la_leyenda_y_el_resumen_nombran_la_saturacion():
     js, html = JS.read_text(encoding="utf-8"), HTML.read_text(encoding="utf-8")
     assert "dato parcial o con píxeles saturados: no descarta calor" in html
-    assert "con dato parcial o con píxeles saturados, ${cuenta.sin_dato} sin dato" in js
+    assert "dudosas (nube, sin máscara de nube, dato parcial o saturación)" in js and "cuenta.sin_dato ?" in js

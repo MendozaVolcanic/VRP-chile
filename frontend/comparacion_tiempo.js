@@ -112,7 +112,7 @@
     const nN = ds.filter(d => !d.mirova).reduce((a, d) => a + d.data.length, 0);
     const nM = ds.filter(d => d.mirova).reduce((a, d) => a + d.data.length, 0);
     return nN + " noches-satélite con publicación nuestra y " + nM + " con alerta de MIROVA en la ventana" +
-      (inicio ? ", noches desde el " + inicio : "") + ". Triángulo grande = alerta protegida (1 MW o más).";
+      (inicio ? ", noches desde el " + inicio : "") + ".";
   }
 
   function ejeLog(valores) {

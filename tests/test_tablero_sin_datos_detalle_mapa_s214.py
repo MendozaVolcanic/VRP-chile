@@ -76,10 +76,11 @@ def _popup(caso, display):
 
 
 def _encabezado(detalle):
-    """Texto del detalle hasta el rótulo «· máx», donde va el nivel del período."""
-    i = detalle.find(" · máx")
+    """Nombre, región y rótulo del nivel: el detalle hasta el enlace a MIROVA o la primera pestaña de sensor. S239: sin nivel
+    el rótulo ya no lleva «· máx», así que esa marca no sirve para cortar."""
+    i = detalle.find("MODIS(")
     assert i > 0, detalle[:300]
-    return detalle[max(0, i - 40):i + 12]
+    return detalle[:i]
 
 
 # Llaima con una detección de 0,5 MW en el cráter (nivel «Muy Bajo»): el rótulo del nivel no se toca.
@@ -112,7 +113,7 @@ def test_control_la_pagina_monta(pagina):
 
 def test_detalle_de_un_volcan_tranquilo_dice_sin_anomalia(pagina):
     enc = _encabezado(pagina["llaima"]["detalle"])
-    assert "Sin anomalía · máx" in enc, enc
+    assert "Sin anomalía" in enc and "máx" not in enc, enc
     assert "Sin datos" not in enc, enc
 
 
@@ -124,7 +125,7 @@ def test_popup_de_un_volcan_tranquilo_dice_sin_anomalia(pagina):
 def test_sin_pasada_en_48h_sigue_sin_datos(pagina):
     c = pagina["antuco_detenida"]
     enc = _encabezado(c["detalle"])
-    assert "Sin datos · máx" in enc, enc
+    assert "Sin datos" in enc and "máx" not in enc, enc
     p = _popup(c, "Antuco")
     assert "Sin datos" in p and "Sin anomalía" not in p, p
     # Los 11 siguen al día en el mismo caso: su popup no cambia por la sombra.
@@ -159,7 +160,7 @@ def test_escena_sin_datos_no_cuenta_como_pasada(pagina):
     p = _popup(c, "Llaima")
     assert "Sin datos" in p and "Sin anomalía" not in p, p
     enc = _encabezado(c["detalle"])
-    assert "Sin datos · máx" in enc, enc
+    assert "Sin datos" in enc and "máx" not in enc, enc
 
 
 def test_los_globos_del_mapa_general_dicen_preliminar(pagina):
