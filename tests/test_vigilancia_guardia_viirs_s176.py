@@ -477,10 +477,12 @@ def test_main_exige_el_sensor():
 
 
 # ------------------------------------------------------------------ archivo de juzgadas y workflow
-def test_el_archivo_de_juzgadas_nace_vacio_y_se_lee():
+def test_el_archivo_de_juzgadas_se_lee_entero():
+    # Nació vacío (S176); desde S237 trae las cuatro diurnas de Chillán (tests/test_juzgadas_chillan_viirs_dia_s237.py).
     d = json.loads(Path(vv.JUZGADAS).read_text(encoding="utf-8"))
-    assert d["pasadas"] == [] and "esquema" in d
-    assert vv.leer_juzgadas(vv.JUZGADAS) == {}
+    assert "esquema" in d
+    saltadas = []
+    assert len(vv.leer_juzgadas(vv.JUZGADAS, saltadas)) == len(d["pasadas"]) == 4 and saltadas == []
 
 
 def _wf():
@@ -527,6 +529,10 @@ def test_no_se_toca_la_regla_sellada_de_modis():
             archivo = l[6:] if l.startswith("+++ b/") else l[4:]
         elif l.startswith("-") and not l.startswith("---"):
             if archivo and archivo.endswith("sombra_pasadas_juzgadas_modis.json") and l.strip() == '- "pasadas": []':
+                continue
+            # S237: la aprobación se anota sin citar a nadie; esa línea del registro se puede reescribir. Qué pasadas calla lo
+            # fija tests/test_juzgadas_chillan_viirs_dia_s237.py.
+            if archivo and archivo.endswith("sombra_pasadas_juzgadas_modis.json") and l[1:].strip().startswith('"quien": '):
                 continue
             quitadas.append(l)
     assert quitadas == [], quitadas[:5]

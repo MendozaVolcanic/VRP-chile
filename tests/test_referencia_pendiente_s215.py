@@ -297,7 +297,7 @@ def _sondeo(cambia_copia):
           "async function loadVolcano(v) { if (CAMBIA && v.name === 'Chillan') allData[v.name] = Object.assign({}, allData[v.name], { mirovaGenerado: '2026-12-07T12:43:00Z' }); }\n"
           "let _fullHistoryLoaded = false; const llamadas = [];\n"
           "function textoFallaCarga() { return ''; } function _updateRefreshTimestamp() {}\n"
-          "for (const f of ['buildAlertSummary', 'buildCards', 'buildOverviewMap', 'buildNRTTable', 'renderDetail']) global[f] = () => llamadas.push(f);\n"
+          "for (const f of ['buildAlertSummary', 'buildCards', 'buildOverviewMap', 'buildNRTTable', 'renderDetail', 'pintarAnoche']) global[f] = () => llamadas.push(f);\n"
           "global.revisarNuevos = () => {};\n"   # S222: el sondeo revisa las pasadas nuevas antes de buildCards (tests/test_index_tarjetas_s222.py)
           "global.CoberturaTablero = { repintar: () => llamadas.push('repintar') };\n"
           "global.document = { getElementById: () => null };\n"
@@ -310,4 +310,4 @@ def _sondeo(cambia_copia):
 
 def test_el_sondeo_redibuja_cuando_solo_cambio_la_copia_de_mirova():
     assert "buildCards" in _sondeo(True) and "buildNRTTable" in _sondeo(True)
-    assert _sondeo(False) == ["repintar"]
+    assert _sondeo(False) == ["repintar", "pintarAnoche"]   # S237: la línea «Anoche» cambia de noche a las 11 UTC sin datos nuevos

@@ -241,7 +241,7 @@ def test_cada_lugar_del_nivel_pasa_la_pasada_con_crater():
     assert "rotuloVolcan(lv, d.records, v.name)" in idx       # popup del mapa
     # S225: nivelEstado y su casilla «Cráter no medido» en la barra se retiraron (la barra resume las detecciones)
     assert "function nivelEstado" not in idx and '"Cráter no medido"' not in _fuente(idx, "buildAlertSummary")
-    assert idx.count("rotuloNivel(") == 2 and idx.count("rotuloVolcan(") == 4   # definición y usos, todos arriba
+    assert idx.count("rotuloNivel(") == 2 and idx.count("rotuloVolcan(") == 5   # definición y usos: los de arriba y la línea «Anoche» (S237)
     mos = (FRONT / "mosaico.html").read_text(encoding="utf-8")
     assert con_crater in _fuente(mos, "rotuloVolcan")
-    assert mos.count("rotuloNivel(") == 2 and mos.count("rotuloVolcan(") == 2
+    assert mos.count("rotuloNivel(") == 2 and mos.count("rotuloVolcan(") == 3   # la tarjeta y la línea «Anoche» (S237)
