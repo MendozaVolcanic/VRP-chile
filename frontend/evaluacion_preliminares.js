@@ -61,7 +61,7 @@
   const txtRepetido = (r, hasta) => "Calor que se repite: " + r.noches + " noches del " + r.desde.slice(0, 10) + " al " + hasta.slice(0, 10) + " (UTC), hasta " + num(r.vrp_max) + " MW";
   const txtFuerte = (mw, dt) => "Calor fuerte: " + num(mw) + " MW el " + dt + " UTC";
   function largoDespertar(c, rep, fue) {
-    return [rep ? "Al menos " + c.noches + " noches en " + c.dias + " días con " + num(c.mw_repetido) + " MW o más en el mismo punto (1 km): un foco que despierta vuelve al mismo lugar, pero también una laguna tibia." : "",
+    return [rep ? "Al menos " + c.noches + " noches en " + c.dias + " días con " + num(c.mw_repetido) + " MW o más en el mismo punto (" + num(c.radio_km) + " km o menos): un foco que despierta vuelve al mismo lugar, pero también una laguna tibia." : "",
       fue ? "Una sola pasada con " + num(c.mw_fuerte) + " MW o más: puede ser una erupción, un incendio o un artefacto." : "",
       "Es una marca automática para ir a mirar; nadie la ha confirmado y no cambia la evaluación del volcán."].filter(Boolean).join(" ");
   }

@@ -37,7 +37,7 @@ clase salió de imagen óptica (incendios de verano a 18-31 km), que este guion 
 
 Marca de despertar (S238, R16FAD-103), aparte de la clase, que no cambia:
   calor_repetido = con esta pasada hay DESPERTAR["noches"] noches distintas dentro de DESPERTAR["dias"] días con
-                 DESPERTAR["mw_repetido"] MW o más a 1 km o menos. Mira sólo hacia atrás: lo que se sabía en esa pasada.
+                 DESPERTAR["mw_repetido"] MW o más a DESPERTAR["radio_km"] km o menos de ella. Mira sólo hacia atrás: lo que se sabía en esa pasada.
   calor_fuerte = la pasada publica DESPERTAR["mw_fuerte"] MW o más.
 POR QUÉ: la clase no mira la potencia, así que un volcán que despierta seguía «sin confirmar». Un foco que crece vuelve al
 mismo punto; un artefacto dura una pasada. El mínimo sale de los 11 volcanes con MIROVA: 0,5 MW dejaba fuera a los de calor
@@ -95,8 +95,9 @@ AGUA_FUENTE_MED = 0.5
 CENIT_BORDE = 55.0
 RADIO_REPLICA_KM = 2.0
 RADIO_BANDA_I_KM = 2.0
-# S238: los números de la marca de despertar, sólo aquí; el tablero los lee del JSON (criterio_despertar).
-DESPERTAR = {"mw_repetido": 0.1, "noches": 3, "dias": 7, "mw_fuerte": 10.0, "vigente_dias": 30}
+# S238: los números de la marca de despertar, sólo aquí; el tablero los lee del JSON (criterio_despertar). PROPUESTOS: el
+# umbral y los 30 días están por confirmar.
+DESPERTAR = {"mw_repetido": 0.1, "noches": 3, "dias": 7, "radio_km": 1.0, "mw_fuerte": 10.0, "vigente_dias": 30}
 CLASE_FIJA = {"NevadoDeLongavi": ("incendio_lejano", "imagen óptica de la auditoría S230: incendios de verano a 18-31 km")}
 
 
@@ -261,7 +262,7 @@ def despertar(filas):
         if f["pub_crater"] >= DESPERTAR["mw_repetido"]:
             junto = [j for j, g in enumerate(filas) if g["pub_crater"] >= DESPERTAR["mw_repetido"]
                      and 0 <= dia[i] - dia[j] < DESPERTAR["dias"] and g["datetime_utc"] <= f["datetime_utc"]
-                     and hav(f["lat"], f["lon"], g["lat"], g["lon"]) <= RADIO_FUENTE_KM]
+                     and hav(f["lat"], f["lon"], g["lat"], g["lon"]) <= DESPERTAR["radio_km"]]
         noches = len({dia[j] for j in junto})
         out.append({"calor_repetido": {"noches": noches, "desde": min(filas[j]["datetime_utc"] for j in junto),
                                        "vrp_max": round(max(filas[j]["pub_crater"] for j in junto), 4)}
@@ -271,11 +272,13 @@ def despertar(filas):
 
 
 def resumen_despertar(filas, marcas, ahora):
-    """Lo último de cada marca en el volcán. «vigente» si pasó hace DESPERTAR["vigente_dias"] días o menos: la tarjeta habla
+    """Por volcán: el último calor que se repite, y el calor fuerte más intenso de los vigentes (si no hay vigentes, el
+    último): con dos pasadas fuertes en el mes, la menor no puede tapar a la mayor. «vigente» si pasó hace DESPERTAR["vigente_dias"] días o menos: la tarjeta habla
     de ahora, y una marca de hace meses se leería como un despertar en curso. En el globo y en el JSON queda siempre."""
     limite = (ahora - timedelta(days=DESPERTAR["vigente_dias"])).strftime("%Y-%m-%d %H:%M")
-    ultimo = lambda k: max(((f, m) for f, m in zip(filas, marcas) if m[k]), key=lambda x: x[0]["datetime_utc"], default=None)
-    r, u = ultimo("calor_repetido"), ultimo("calor_fuerte")
+    r = max(((f, m) for f, m in zip(filas, marcas) if m["calor_repetido"]), key=lambda x: x[0]["datetime_utc"], default=None)
+    u = max(((f, m) for f, m in zip(filas, marcas) if m["calor_fuerte"]), default=None, key=lambda x: (
+        x[0]["datetime_utc"] >= limite, x[0]["pub_crater"] if x[0]["datetime_utc"] >= limite else 0, x[0]["datetime_utc"]))
     return {"repetido": r and dict(r[1]["calor_repetido"], hasta=r[0]["datetime_utc"], vigente=r[0]["datetime_utc"] >= limite),
             "fuerte": u and {"datetime_utc": u[0]["datetime_utc"], "sensor": u[0]["sensor"],
                              "vrp_mw": round(u[0]["pub_crater"], 4), "vigente": u[0]["datetime_utc"] >= limite}}

@@ -72,6 +72,28 @@ def test_resumen_del_volcan_y_vigencia():
     assert M.resumen_despertar([], [], datetime(2026, 4, 5)) == {"repetido": None, "fuerte": None}
 
 
+def test_la_noche_no_es_la_fecha_utc():
+    # 02:00 y 14:00 UTC del mismo día son dos noches; 23:00 y 05:00 del día siguiente, una
+    assert _rep([_f("2026-03-02 02:00"), _f("2026-03-02 14:00"), _f("2026-03-03 14:00")])[2]["noches"] == 3
+    assert _rep([_f("2026-03-02 23:00"), _f("2026-03-03 05:00"), _f("2026-03-03 23:00"), _f("2026-03-04 05:00")]) == [None] * 4
+
+
+def test_la_potencia_es_la_del_grupo_y_no_la_del_volcan():
+    fs = [_f("2026-01-02 05:00", 50.0), _f("2026-03-02 05:00"), _f("2026-03-03 05:00", 30.0, dlat=5), _f("2026-03-04 05:00", 0.3), _f("2026-03-06 05:00")]
+    assert _rep(fs)[4] == {"noches": 3, "desde": "2026-03-02 05:00", "vrp_max": 0.3}
+
+
+def test_el_resumen_toma_el_ultimo_repetido_y_el_mayor_fuerte_vigente():
+    fs = [_f(f"2026-03-0{d} 05:00") for d in (1, 2, 3)] + [_f(f"2026-06-0{d} 05:00", mw) for d, mw in ((1, 0.2), (2, 500.0), (5, 10.2))]
+    r = M.resumen_despertar(fs, M.despertar(fs), datetime(2026, 6, 10))
+    assert r["repetido"]["hasta"] == "2026-06-05 05:00" and r["repetido"]["vigente"] is True
+    assert r["fuerte"]["vrp_mw"] == 500.0, "la pasada menor y más nueva no tapa a la mayor"
+    assert M.resumen_despertar(fs, M.despertar(fs), datetime(2026, 7, 3, 5))["fuerte"]["vrp_mw"] == 10.2, "la mayor ya no es vigente"
+    assert M.resumen_despertar(fs, M.despertar(fs), datetime(2026, 7, 5, 5))["fuerte"]["vigente"] is True, "30 días justos"
+    f = M.resumen_despertar(fs, M.despertar(fs), datetime(2026, 9, 1))["fuerte"]
+    assert (f["vrp_mw"], f["vigente"]) == (10.2, False), "sin vigentes, la última"
+
+
 def _rec(dt, mw=0.2):
     return {"datetime_utc": dt, "sensor": "VIIRS_NOAA20", "via_codigo_mirova": True, "vrp_mw": mw, "sensor_zenith_deg": 30.0, "t_bg_k": 270.0,
             "t_max_k": 300.0, "distance_class": None, "diag_codigo_mirova": {"motivo_vacio": None},
@@ -124,7 +146,7 @@ def test_la_tarjeta_dice_fechas_potencia_y_que_no_esta_confirmado():
 
 @requiere_node
 def test_la_tarjeta_calla_lo_viejo_lo_ausente_y_a_los_once():
-    viejo = {"repetido": dict(REP, vigente=False), "fuerte": None}
+    viejo = {"repetido": dict(REP, vigente=False), "fuerte": dict(FUE, vigente=False)}
     assert _js("[E.avisoFijoDe(P('Antuco')), E.avisoFijoDe(P('Lascar'))]", viejo) == [None, None]
     assert _js("E.avisoFijoDe(P('Lascar'))", {"repetido": REP, "fuerte": FUE}) is None
     assert _js("(E.marcas = null, E.avisoFijoDe(P('Antuco')))", {"repetido": REP, "fuerte": FUE}) is None
@@ -147,9 +169,9 @@ def test_el_globo_lleva_la_marca():
 
 @requiere_node
 def test_el_texto_lee_los_numeros_del_json():
-    c = dict(M.DESPERTAR, mw_repetido=0.25, noches=4, dias=9, mw_fuerte=20)
+    c = dict(M.DESPERTAR, mw_repetido=0.25, noches=4, dias=9, mw_fuerte=20, radio_km=1.5)
     largo = _js("E.avisoFijoDe(P('Antuco')).largo", {"repetido": REP, "fuerte": FUE}, c)
-    for t in ("0,25 MW", "4 noches", "9 días", "20 MW"):
+    for t in ("0,25 MW", "4 noches", "9 días", "20 MW", "1,5 km"):
         assert t in largo, t
 
 
