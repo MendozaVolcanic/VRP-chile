@@ -73,7 +73,7 @@ def limpio():
 
 
 def test_la_incidencia_sin_record_lleva_el_minuto(limpio):
-    rp._sin_record({"name": "Lascar"}, datetime(2026, 12, 18), P, Path("VJ202IMG.A2026352.0524.021.nc"), 0)
+    rp._sin_record({"name": "Lascar", "lat": -23.37, "lon": -67.73}, datetime(2026, 12, 18), P, Path("VJ202IMG.A2026352.0524.021.nc"), 0, Path("no_existe.nc"))
     i, = fetch.incidencias_de_cobertura()
     assert (i["tipo"], i["pasada"], i["plataforma"]) == ("sin_record", M1, P)
 
@@ -123,7 +123,7 @@ def test_un_error_al_anotar_no_corta_la_corrida(limpio, monkeypatch, capsys):
 
 def test_descartada_por_el_procesador_y_sin_explicacion():
     e = _act(None, _cob(_b([M1, M2]), incidencias=[_inc(M1)]))
-    assert _lista(e) == [(M1, P, "sin_juicio", T1)]
+    assert _lista(e) == [(M1, P, "otro", T1)]
     e = _act(None, _cob(_b([M1, M2])))
     assert _lista(e) == [(M1, P, "sin_explicacion", T1)]
     assert e["no_medidas"] == [] and e["dias_cerrados"] == {D: [P]}      # el tablero no ve nada nuevo
@@ -173,9 +173,9 @@ def test_otra_pasada_del_mismo_dia_no_hereda_la_hora():
 
 def test_el_motivo_del_procesador_no_se_pierde_por_una_corrida_que_no_explica():
     e = _act(None, _cob(_b([M1, M2], T1), incidencias=[_inc(M1)]))
-    assert _lista(_act(e, _cob(_b([M1, M2], T2)))) == [(M1, P, "sin_juicio", T1)]
+    assert _lista(_act(e, _cob(_b([M1, M2], T2)))) == [(M1, P, "otro", T1)]
     e = _act(None, _cob(_b([M1, M2], T1)))
-    assert _lista(_act(e, _cob(_b([M1, M2], T2), incidencias=[_inc(M1)]))) == [(M1, P, "sin_juicio", T1)]
+    assert _lista(_act(e, _cob(_b([M1, M2], T2), incidencias=[_inc(M1)]))) == [(M1, P, "otro", T1)]
 
 
 def test_el_record_la_retira_y_la_ventana_tambien():
