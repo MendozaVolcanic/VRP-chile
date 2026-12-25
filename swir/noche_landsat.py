@@ -467,7 +467,6 @@ def correr(cfg, desde, hasta, raiz=RAIZ, cliente=None, ahora=None, osf=None, int
                 b7, tb, f_utc = leer_escena(e, cliente, geo)
                 t = armar_toma(id_, e["plataforma"].lower(), e["categoria"], f_utc, medir(b7, tb, geo))
                 motivo = None
-                pend.pop(id_, None)                 # se pudo leer, aunque venga incompleta
                 if t["estado"] != "sin_datos":
                     guardar_recortes(b7, geo, carpeta, id_)
                     tomas[paso] = con_respuesta[paso] = t
@@ -502,7 +501,6 @@ def correr(cfg, desde, hasta, raiz=RAIZ, cliente=None, ahora=None, osf=None, int
     for paso, malas in no_sirvieron.items():
         t = tomas.get(paso)
         if t and (t["id"] in leidas or t["estado"] == "sin_datos"):
-            t.pop("en_lugar_de", None)
             if otras_malas := [m for m in malas if m["id"] != t["id"]]:
                 t["en_lugar_de"] = otras_malas
     serie["tomas"] = sorted(tomas.values(), key=lambda t: t["fecha_utc"])

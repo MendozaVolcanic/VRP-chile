@@ -378,7 +378,7 @@ def test_si_ninguna_sirve_es_no_medido_y_nunca_calma(tmp_path, monkeypatch, prim
         assert set(n) == {N1D, N1V}
         f = s["fichas"][0]
         assert f["respuesta"] == respuesta and f["por_que"].startswith("No medido: ")
-        assert N1D in f["por_que"] and N1V in f["por_que"]
+        assert f["por_que"].count(N1D) == f["por_que"].count(N1V) == 1, f["por_que"]
         assert not any(t["estado"] in ("sin_luz", "tapado") for t in s["tomas"])
         # La lectura que falló queda a la vista aunque la otra haya llegado incompleta: si dura, la corrida se pone roja.
         assert {p["id"] for p in s["pendientes"]} == {i for i, x in est.items() if x == "falla"}
@@ -405,6 +405,7 @@ def test_definitiva_que_falla_no_cambia_la_preliminar_por_otra_preliminar(tmp_pa
     est = {N1D: "falla", otra: "ok", N1V: "falla"}
     _, s, _, _x = _correr(tmp_path, monkeypatch, [_esc(N1), _esc(otra), _esc(N1D)], _lector(est, n))
     assert set(n) == {N1D} and s["tomas"][0]["id"] == N1 and s["pendientes"] == []
+    assert "en_lugar_de" not in s["tomas"][0] and "por_que" not in s["fichas"][0], "la preliminar no reemplazó a nadie"
     n.clear(); est[N1V] = "ok"                    # con la otra definitiva disponible, sí se mejora la preliminar
     _, s, _, _x = _correr(tmp_path, monkeypatch, [_esc(N1), _esc(N1D), _esc(N1V)], _lector(est, n))
     assert set(n) == {N1D, N1V} and s["tomas"][0]["id"] == N1V
@@ -417,6 +418,7 @@ def test_el_limite_de_usgs_no_prueba_la_otra(tmp_path, monkeypatch):
         n.append(item["id_escena"]); raise RuntimeError("M2M download-options: RATE_LIMIT_USER_AUTH")
     rc, s, _, _x = _correr(tmp_path, monkeypatch, [_esc(N1D), _esc(N1V)], limite)
     assert rc == 1 and n == [N1D] and s["fichas"][0]["respuesta"] == "sin_leer"
+    assert [p["id"] for p in s["pendientes"]] == [N1D], "la otra no se pidió: no se anota como fallida"
 
 
 def test_definitiva_sin_datos_no_borra_la_respuesta_de_la_preliminar(tmp_path, monkeypatch):
