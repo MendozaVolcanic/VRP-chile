@@ -165,7 +165,7 @@
       c.save(); c.beginPath(); c.rect(IZQ, ARRIBA, x1 - IZQ, h - ALTO_EJE - ARRIBA); c.clip(); c.strokeStyle = "rgba(120,140,165,.22)";
       for (let x = IZQ - h; x < x1; x += 9) { c.beginPath(); c.moveTo(x, h); c.lineTo(x + h, 0); c.stroke(); }
       c.restore();
-      const txt = "la serie empieza el " + S.fecha(p.desde), a = c.measureText(txt).width;
+      const txt = (def.inicio || "la serie empieza el") + " " + S.fecha(p.desde), a = c.measureText(txt).width;
       if (a + 14 < x1 - IZQ) { c.fillStyle = "#16213e"; c.fillRect((IZQ + x1 - a) / 2 - 5, alto / 2 - 10, a + 10, 20); c.fillStyle = "#b8c7d8"; c.textAlign = "center"; c.fillText(txt, (IZQ + x1) / 2, alto / 2); }
     }
     if (quieto) {

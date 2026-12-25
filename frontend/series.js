@@ -135,14 +135,15 @@
   // Temperatura de brillo del píxel más caliente y de su fondo, sólo en las pasadas que publican VRP. POR QUÉ sólo esas: el
   // detector no guarda temperatura cuando no alerta, y en una pasada lejana la que guarda es la del foco lejano.
   function panelTemperatura(records, m) {
-    const puntos = [];
+    const puntos = []; let desde = null;   // desde: la primera noche mirada, no la primera con temperatura
     for (const r of records || []) {
+      if (r && r._diurna !== true) { const d = diaDe(msUtc(r.datetime_utc)); if (Number.isFinite(d) && (desde === null || d < desde)) desde = d; }
       if (!r || r._diurna === true || !(r.t_max_k > 0) || !(m.vrp(r) > 0)) continue;
       const bg = m.crater.fondoK(r), t = msUtc(r.datetime_utc);
       puntos.push({ t, v: r.t_max_k - 273.15, v0: bg === null ? null : bg - 273.15, s: m.familia(r.sensor), quien: m.nombre(r.sensor) });
     }
     puntos.sort((a, b) => a.t - b.t);
-    return { puntos, dias: [], desde: puntos.length ? diaDe(puntos[0].t) : null, ultima: puntos.length ? puntos[puntos.length - 1].t : null };
+    return { puntos, dias: [], desde, ultima: puntos.length ? puntos[puntos.length - 1].t : null };
   }
 
   // Nube o nieve sobre el área: copia de esNube de experimental/nhi.js (la prueba exige que sea igual).
@@ -224,7 +225,7 @@
     }
     if (c) return { e: c.e, valor: ESTADOS[c.e].nombre, detalle: c.txt || "" };
     if (panel.desde === null) return { e: "", valor: "sin datos", detalle: "" };
-    if (d < panel.desde) return { e: "", valor: "sin serie", detalle: "empieza el " + fecha(panel.desde) };
+    if (d < panel.desde) return { e: "", valor: "sin serie", detalle: (def.inicio || "la serie empieza el") + " " + fecha(panel.desde) };
     // Sin banda (OCR, temperatura) un día vacío es sólo eso: no se sabe si falta por llegar.
     if (!def.sinCelda && panel.ultima !== null && d > diaDe(panel.ultima)) return { e: "", valor: "todavía sin dato", detalle: "" };
     return { e: "", valor: def.sinCelda || "sin toma ese día", detalle: "" };
@@ -274,7 +275,7 @@
     if (v.hasMirova) {
       out.push({ id: "mtabla", datos: "mirova", origen: "consolidado", eje: "mw", unidad: "MW", titulo: "VRP de MIROVA, su tabla", fuente: "MIROVA (latest.php)", sensores: Object.keys(SENSOR) });
       out.push({ id: "mocr", datos: "mirova", origen: "ocr", eje: "mw", unidad: "MW", titulo: "VRP de MIROVA, leído de sus imágenes", fuente: "MIROVA por lectura automática de imagen (OCR), menos segura que la tabla",
-        sensores: Object.keys(SENSOR), sinCelda: "sin alerta leída", nota: "Sólo guarda alertas: un día vacío no dice si MIROVA miró." });
+        sensores: Object.keys(SENSOR), sinCelda: "sin alerta leída", inicio: "la primera alerta leída es del", nota: "Sólo guarda alertas: un día vacío no dice si MIROVA miró." });
     }
     out.push({ id: "temp", datos: "vrp", eje: "temp", unidad: "°C", lab: true, titulo: "Temperatura del píxel más caliente", fuente: "VRP Chile, brillo en infrarrojo medio de cada pasada con VRP",
       sensores: Object.keys(SENSOR), sinCelda: "sin temperatura guardada", nota: "Punto: píxel más caliente; raya: hasta su fondo. No es la temperatura de la lava: el píxel mezcla el foco con el terreno. Sin detección no se guarda temperatura: un hueco no es frío." });

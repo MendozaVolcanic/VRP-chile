@@ -201,6 +201,12 @@ def test_temperatura_solo_de_las_pasadas_que_publican():
     assert r == [["VIIRS 375", 10.0, -10.0]]      # ni la lejana (330 K) ni la de día
 
 
+def test_el_comienzo_de_la_temperatura_es_la_primera_noche_mirada():
+    # La primera temperatura es del 9 de octubre; antes se miró y no hubo calor: no es que la serie no existiera.
+    assert _js(PREP + "sal(new Date(S.panelTemperatura(R, mod(5)).desde).toISOString().slice(0, 10));") == "2026-10-01"
+    assert next(p for p in _catalogo("Villarrica", True)["paneles"] if p["id"] == "mocr")["inicio"] == "la primera alerta leída es del"
+
+
 def test_la_serie_liviana_trae_el_fondo():
     assert SERIE.liviano(CASOS._r("2026-10-01 05:00"))["t_bg_k"] == 270.0
 
@@ -246,7 +252,7 @@ def test_lectura_de_una_fecha():
             "sal([d('2026-10-09'), d('2026-10-04'), d('2026-09-01'), d('2026-12-01'),"
             "S.lectura({eje: 'mw', unidad: 'MW', sinCelda: 'sin alerta leída'}, o, Date.parse('2026-12-01T00:00:00Z'))].map(x => x.valor + '|' + x.detalle));")
     assert r == ["0,50 MW|VIIRS NOAA-20 375 m, 05:00 UTC", "no se midió|la búsqueda en NASA no respondió",
-                 "sin serie|empieza el 1 oct 2026", "todavía sin dato|", "sin alerta leída|"]
+                 "sin serie|la serie empieza el 1 oct 2026", "todavía sin dato|", "sin alerta leída|"]
 
 
 def test_los_paneles_en_mw_comparten_escala():
