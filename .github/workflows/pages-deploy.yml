@@ -36,6 +36,8 @@ name: Deploy GitHub Pages
       # S214 (decisión 11 del acta S213): los experimentos data/_*/ tampoco van al sitio (scripts/podar_sitio_pages.py);
       # un commit que sólo toca uno no dispara el deploy. Prueba: tests/test_pages_sin_experimentos_s214.py.
       - "!data/_*/**"
+      # S237: ni la serie vieja del laboratorio, que tampoco va al sitio (podar_sitio_pages.py).
+      - "!data/experimental/**"
       - "imagenes/**"
       - "01_05_2026_registro_vrp_consolidado.csv"
       - "latest_consolidado.csv"

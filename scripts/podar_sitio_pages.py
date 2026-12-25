@@ -10,8 +10,8 @@ REGLA. Del árbol del sitio (`_site/`, ya armado por pages-deploy.yml) se borra 
 página del sitio nombre. Las que una página nombra (`data/_s99_test1_eq16/`, que lee
 frontend/experimental/beyond-mirova.html) se quedan, para no romper ninguna página. La lista no se escribe a mano: se
 lee de los archivos del propio sitio (html y js), así que una página nueva que lea un experimento lo conserva sola.
-Las carpetas sin guion bajo (mirova, experimental_v2, cobertura, ...) no se tocan, porque son las que lee el tablero, con una
-excepción:
+Las carpetas sin guion bajo (mirova, experimental_v2, cobertura, ...) no se tocan, porque son las que lee el tablero, con dos
+excepciones:
 
 VOLCANES SIN PUBLICACIÓN PROPIA (S237, decisión 6 de S236, aprobada por Nicolás el 2026-12-24). data/mirova_equivalent/
 guarda, además de los 11 con MIROVA, una semana de abril de 2026 de otros 34 volcanes, medida con el detector de entonces.
@@ -20,6 +20,10 @@ por su dirección creería ver el estado del volcán. Del sitio sale todo `<volc
 `hasMirova: true` en volcanes.js (la misma marca con que el tablero elige la carpeta) y que ninguna página pida por su
 nombre. En el repositorio se quedan. Si la lista no se puede leer, o nombra un volcán sin archivo, no se saca ninguno y se
 avisa: publicar de más no daña, y dejar al tablero sin un volcán sí.
+
+SERIE RETIRADA (S237, aprobado por Nicolás el 2026-12-25). data/experimental/ (84 MB) es la serie del laboratorio con la
+configuración anterior a S124. El laboratorio lee data/experimental_v2/ y a la vieja sólo la nombra en un texto. Sale del
+sitio y se queda en el repositorio. Si una página vuelve a pedirla, se publica y se avisa.
 
 Imprime el tamaño del sitio antes y después, para volver a medir (se vuelve a medir en 3 meses).
 
@@ -37,6 +41,9 @@ from pathlib import Path
 
 PATRON = re.compile(r"data/(_[A-Za-z0-9_\-]+)")
 CARPETA_11 = "mirova_equivalent"
+RETIRADAS = ("experimental",)
+# Un pedido, no una mención: tras la carpeta sigue un nombre, una variable o el cierre de la cadena de texto.
+PEDIDO_CARPETA = r"data/%s(?:[\"'`]|/[\"'`$\w])"
 CON_MIROVA = re.compile(r'\{[^{}]*?\bname:\s*"(\w+)"[^{}]*?\bhasMirova:\s*true\b[^{}]*\}')
 PEDIDO = re.compile(r"data/" + CARPETA_11 + r"/(\w+?)(?:_recent)?\.json")
 
@@ -85,6 +92,12 @@ def sobrantes(sitio: Path):
     return [p for v, p in archivos.items() if v not in lee], None
 
 
+def retiradas_que_se_piden(sitio: Path) -> set:
+    """Carpetas de RETIRADAS que alguna página pide (nombrarlas en un texto o un comentario no cuenta)."""
+    textos = [p.read_text(encoding="utf-8", errors="ignore") for p in paginas(sitio)]
+    return {c for c in RETIRADAS if any(re.search(PEDIDO_CARPETA % c, t) for t in textos)}
+
+
 def podar(sitio: Path, medir: bool = False):
     """(borradas, conservadas, bytes_antes, bytes_despues). Con medir=True no borra nada.
 
@@ -109,6 +122,11 @@ def podar(sitio: Path, medir: bool = False):
         borradas.append(p.name)
         if not medir:
             shutil.rmtree(p)
+    for c in set(RETIRADAS) - retiradas_que_se_piden(sitio):
+        if (data / c).is_dir():
+            liberado += tamano(data / c)
+            if not medir:
+                shutil.rmtree(data / c)
     for p in sobrantes(sitio)[0]:
         liberado += tamano(p)
         if not medir:
@@ -128,6 +146,10 @@ def main(argv=None):
     fuera, aviso = sobrantes(sitio)
     if aviso:
         print(f"::warning::{aviso}")
+    pedidas = retiradas_que_se_piden(sitio)
+    for c in sorted(pedidas):
+        print(f"::warning::una página pide data/{c}/, una serie retirada: se publica igual")
+    retiradas = [c for c in RETIRADAS if c not in pedidas and (sitio / "data" / c).is_dir()]
     try:
         borradas, conservadas, antes, despues = podar(sitio, a.medir)
     except RuntimeError as e:
@@ -139,6 +161,7 @@ def main(argv=None):
     print(f"Conservados porque una página los lee: {', '.join(conservadas) or 'ninguno'}")
     print(f"Volcanes que el tablero no lee de data/{CARPETA_11}, {'que se sacarían' if a.medir else 'sacados'} del sitio: "
           f"{len(fuera)} ({', '.join(p.stem for p in fuera) or 'ninguno'})")
+    print(f"Series retiradas {'que se sacarían' if a.medir else 'sacadas'} del sitio: {', '.join(retiradas) or 'ninguna'}")
     print(f"Tamaño del sitio sin comprimir: antes {mb(antes)}, después {mb(despues)} (techo de GitHub Pages: 1 GB)")
     return 0
 
