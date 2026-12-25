@@ -105,7 +105,7 @@ async function pintarMosaico() {
     const cv = document.createElement("canvas"), n = NHIX.conteos(t, estado.variante);
     d.appendChild(cv);
     d.insertAdjacentHTML("beforeend", `<div class="f">${fecha(t)}</div><div class="n">${esNube(t) ? "nube o nieve" :
-      `${n.n_total} px <span style="color:${COL.alta}">${n.n_alta}</span>/<span style="color:${COL.media}">${n.n_media_baja}</span>/<span style="color:#c45bd6">${n.n_extrema}</span>${n.n_total !== t.n_total ? ` <span style="color:var(--muted)">(v1.5: ${t.n_total})</span>` : ""}${pctTapado(t) ? ` · ${pctTapado(t)} % tapado` : ""}`}</div>`);
+      `${n.n_total} px${n.n_total ? ` <span style="color:${COL.alta}">${n.n_alta}</span>/<span style="color:${COL.media}">${n.n_media_baja}</span>/<span style="color:#c45bd6">${n.n_extrema}</span>` : ""}${n.n_total !== t.n_total ? ` <span style="color:var(--muted)">(v1.5: ${t.n_total})</span>` : ""}${pctTapado(t) ? ` · ${pctTapado(t)} % tapado` : ""}`}</div>`);
     d.onclick = () => abrir(estado.tomas.indexOf(t));
     m.appendChild(d);
     cargarImagen(urlRecorte(t, estado.sinPintar)).then((img) => dibujar(cv, img, t, 240, ventanaMosaico()))
@@ -271,8 +271,10 @@ function pintarGraficos() {
   const radio = area.fuente_radio ? ` Foco: ${FOCO[area.foco] || area.foco}. Radio: ${area.fuente_radio}` : "";
   // La tesela y el centro mueven el conteo de 0 a 7 píxeles por toma (informe de causas S231): el visor dice cuáles usa.
   const centro = ` Centro: ${area.lat.toFixed(5)}, ${area.lon.toFixed(5)}${area.fuente_centro ? ` (${area.fuente_centro.trim().replace(/\.$/, "")})` : ""}.`;
-  $("fuentes").innerHTML = `<b>${area.nombre}.</b> Tesela Sentinel-2: ${area.tesela}.${centro}${radio} Fuentes: ${Object.values(f).join(" · ")}.
-    El VRP está en escala logarítmica. Clic en un gráfico abre la toma más cercana. Generado ${estado.serie.generado_utc || "?"}.`;
+  // S239: cómo se eligió el área es bitácora del laboratorio: plegada (se queda abierta al cambiar de área). Las fuentes, a la vista.
+  const abierto = !!$("fuentes").querySelector && !!$("fuentes").querySelector("details[open]");
+  $("fuentes").innerHTML = `Fuentes: ${Object.values(f).join(" · ")}. El VRP está en escala logarítmica. Clic en un gráfico abre la toma más cercana. Generado ${estado.serie.generado_utc || "?"}.
+    <details${abierto ? " open" : ""}><summary>Cómo se eligió el área</summary><b>${area.nombre}.</b> Tesela Sentinel-2: ${area.tesela}.${centro}${radio}</details>`;
 }
 
 function filtrar() {
@@ -287,7 +289,7 @@ function filtrar() {
   estado.visibles = estado.tomas.filter((t) => Date.parse(t.fecha_utc) >= estado.rango[0] && (!solo || t.n_total > 0));
   estado.huecosVisibles = estado.huecos.filter((h) => (estado.sensor === "ambos" || h.landsat === (estado.sensor === "landsat")) && h.x >= estado.rango[0]);
   const conNhi = estado.visibles.filter((t) => t.n_total > 0).length;
-  $("tit-mosaico").textContent = `Recortes por fecha (${estado.visibles.length} tomas, ${conNhi} con píxeles NHI${estado.huecosVisibles.length ? `; además, ${estado.huecosVisibles.length} sin medición` : ""})`;
+  $("tit-mosaico").textContent = `Recortes por fecha, ${conNhi} con calor${estado.huecosVisibles.length ? ` (${estado.huecosVisibles.length} sin medición)` : ""}`;
   if ($("sel-recortes").value === "mes") $("tit-mosaico").textContent = "Un recorte por mes: la toma con más superficie caliente de cada uno";
   pintarNotaVariante(); pintarMosaico(); pintarGraficos();
 }
@@ -335,7 +337,7 @@ async function iniciar() {
       $("sel-recortes").value = "mes"; $("sel-periodo").value = "730";
     }
     for (const a of ind.areas) nombres[a.id] = a.nombre;
-    for (const a of ind.areas) sel.insertAdjacentHTML("beforeend", `<option value="${a.id}">${a.nombre} (${a.n_tomas} tomas, ${NHIX.textoFrescura(a, Date.now())})</option>`);
+    for (const a of ind.areas) sel.insertAdjacentHTML("beforeend", `<option value="${a.id}">${a.nombre}</option>`);
     const pedida = NHIX.areaPedida(location.search, ind.areas), sinArea = NHIX.volcanSinArea(location.search, ind.areas);
     if (pedida) sel.value = pedida;
     $("chk-variante").onchange = (e) => { estado.variante = e.target.checked ? "junto_a_calor" : null; filtrar(); };

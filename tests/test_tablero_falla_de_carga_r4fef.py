@@ -338,7 +338,7 @@ def test_index_control_sin_fallas(index):
     assert c["tarjetas"] == 53
     assert c["porGrilla"] == [11, 42], c["porGrilla"]   # S205: primero los 11; los preliminares en su bloque (42 desde S212)
     assert c["conFalla"] == 0
-    assert c["semaforo"] == "Sistema Operativo"
+    assert c["semaforo"] == "Datos al día"
 
 
 @pytest.mark.parametrize("caso,volcan,texto", [
@@ -354,7 +354,7 @@ def test_index_un_json_cortado_afecta_solo_a_su_volcan(index, caso, volcan, text
     assert texto in r["porVolcan"][volcan], r["porVolcan"][volcan]
     otro = "Villarrica" if volcan != "Villarrica" else "Llaima"
     assert "no se pudo" not in r["porVolcan"][otro]
-    assert r["semaforo"] != "Sistema Operativo", r["semaforo"]
+    assert r["semaforo"] != "Datos al día", r["semaforo"]
 
 
 def test_index_cobertura_ilegible_lo_dice_la_tarjeta_y_el_encabezado(index):
@@ -384,9 +384,9 @@ def test_index_falla_en_el_sondeo_conserva_lo_leido_y_lo_avisa(index):
     assert "no se pudo releer sus datos (JSON ilegible" in f["porVolcan"]["Llaima"], f["porVolcan"]["Llaima"]
     assert "lectura anterior" in f["porVolcan"]["Llaima"]
     assert f["records"] == 1, "los datos ya leídos se conservan"
-    assert f["semaforo"] != "Sistema Operativo"
+    assert f["semaforo"] != "Datos al día"
     s = r["tras_sana"]
-    assert "no se pudo" not in s["porVolcan"]["Llaima"] and s["semaforo"] == "Sistema Operativo"
+    assert "no se pudo" not in s["porVolcan"]["Llaima"] and s["semaforo"] == "Datos al día"
 
 
 def test_mosaico_y_diario_montan_con_un_json_cortado():

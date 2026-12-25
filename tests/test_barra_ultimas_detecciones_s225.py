@@ -89,10 +89,10 @@ def test_barra_vacia_sin_ninguna_deteccion(tmp_path):
 
 def test_barra_dice_lo_que_resume_y_no_cuenta_volcanes_sin_nada():
     barra = _fuente(IDX, "buildAlertSummary")
-    assert '"Últimas detecciones (noche, 48 h):"' in barra
+    assert '"Últimas detecciones (noche, 48 h, hora de Chile):"' in barra
     assert '"Sin detecciones nocturnas en las últimas 48 h"' in barra
     assert re.search(r"\bultimasDeteccionesBarra\(VOLCANOES,\s*v => latestDetection\(", barra), "no usa la detección de la tarjeta"
-    assert "ab-prelim" in barra and "fmtLocalCL(det.datetime_utc)" in barra and "v.display" in barra
+    assert "ab-prelim" in barra and "horaTarjeta(det.datetime_utc)" in barra and "v.display" in barra
     assert 'ponerProvisorio(l, "marca-provisorio", det.rec)' in barra, "la barra no marca el dato provisorio (S219)"
     for viejo in ('"Sin anomalía"', '"Sin datos"', "paridad no medida", "Preliminares con anomalía", "Estado actual"):
         assert viejo not in barra, viejo
@@ -144,12 +144,12 @@ def test_encabezados_sin_el_desglose_y_entrada_del_mosaico_llana():
     # El subtítulo de index y la cabecera del mosaico ya no dicen «11 con MIROVA y 42 preliminares»; la entrada del
     # mosaico describe la tarjeta simple sin jerga.
     sub = re.search(r'<div class="header-sub">([^<]*)</div>', IDX)
-    assert sub and sub.group(1) == "Monitoreo Volcánico · MODIS + VIIRS · NASA Earthdata", sub and sub.group(1)
+    assert sub and sub.group(1) == "Monitoreo térmico de volcanes por satélite", sub and sub.group(1)
     intro = re.search(r'<div class="intro">([\s\S]*?)</div>', MOS).group(1)
     intro_vista = re.sub(r"<!--[\s\S]*?-->", "", intro)
     for jerga in ("Mirova-v1", "summit-only", "inner_radius_km", "MIROVA-equivalente"):
         assert jerga not in intro_vista, jerga
-    assert "última detección nocturna de las últimas 48 h" in intro_vista and "cada pasada nocturna" in intro_vista
+    assert "última detección de noche en 48 h, hora de Chile" in intro_vista and "cada pasada nocturna" in intro_vista
     assert 'id="periodo-rotulo"' in intro_vista, "initPeriodo escribe el período en ese span"
 
 

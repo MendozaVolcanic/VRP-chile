@@ -184,7 +184,7 @@ body.vg-sin-scroll { overflow: hidden; }
 .vc-compacta .vc-monitor.mon-fresh, .vc-compacta .vc-spark-lbl { display: none; }   /* S207 (R7FT-110): la frescura atrasada se ve */
 .vc-compacta:not(.vc-con-valor) .vc-vrp { display: none; }
 .vc-compacta .vc-vrp { font-size: 1rem; margin-top: 2px; }
-.vc-compacta .vc-spark { height: 28px; margin-top: 6px; }
+.vc-compacta .vc-spark { height: 28px; margin-top: 16px; }   /* S239: el rótulo del tope va 12 px sobre el gráfico; con 6 px se escribía encima del nivel o del valor */
 .vc-compacta .vc-spark canvas { height: 28px !important; }
 /* S205: estado de la historia de los 32 (frontend/historia_34.js): «cargando historia…» o la falla, bajo el nombre. */
 .historia-34-estado { font-size: 0.72rem; color: var(--yellow); margin-top: 2px; }
@@ -221,7 +221,9 @@ body.vg-sin-scroll { overflow: hidden; }
   50%      { border-color: #ff6b6b; box-shadow: 0 0 0 1px #ff6b6b, 0 0 22px rgba(255,45,45,.95), inset 0 0 10px rgba(255,45,45,.4); }
 }
 @media (prefers-reduced-motion: reduce) { .volcano-card.dato-nuevo { animation: none; box-shadow: 0 0 0 1px #ff2d2d, 0 0 14px rgba(255,45,45,.8); } }
-.vc-dato-nuevo { display: flex; align-items: center; gap: 8px; font-size: 0.66rem; color: #ff6b6b; font-weight: 700; margin: 2px 0 4px; }
+.vc-dato-nuevo { position: absolute; top: 8px; right: 8px; z-index: 2; }   /* S239: sólo el botón ✓; el parpadeo ya dice «dato nuevo» */
+.vc-dato-nuevo .vc-visto { min-width: 26px; min-height: 24px; } .volcano-card.dato-nuevo .vc-header { padding-right: 30px; }
+@media (pointer: coarse) { .vc-dato-nuevo .vc-visto { min-width: 40px; min-height: 40px; } .volcano-card.dato-nuevo .vc-header { padding-right: 44px; } }
 .vc-visto, #aviso-nuevos .btn-aviso {
   background: rgba(255,45,45,0.12); color: #ffb3b3; border: 1px solid #ff2d2d; border-radius: 4px;
   font: inherit; font-size: 0.66rem; padding: 1px 8px; cursor: pointer;

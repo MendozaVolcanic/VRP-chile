@@ -17,7 +17,7 @@
 (function (raiz) {
   "use strict";
 
-  const ROTULO = "provisorio (NRT)";
+  const ROTULO = "provisorio";   // S239: qué es (dato NRT) va en el globo
   const TITULO = "Pasada procesada con el dato rápido de NASA (NRT). Cuando NASA publica la versión definitiva " +
     "(Standard), horas o días después, esta pasada se reemplaza por esa versión y su potencia puede cambiar unos " +
     "puntos, por ejemplo por una posición más precisa de los píxeles. Esta marca no cambia el valor ni el nivel: sólo avisa.";
@@ -28,10 +28,10 @@
     return v !== "" && v !== "standard";
   }
 
-  // Conteo para una vista sin lista de pasadas (diario.html): «N detecciones provisorias (NRT)».
+  // Conteo para una vista sin lista de pasadas (diario.html): «N provisorias»; que es el dato NRT va en el globo (S239).
   function textoConteo(n) {
     if (!n) return "";
-    return n === 1 ? "1 detección provisoria (NRT)" : n + " detecciones provisorias (NRT)";
+    return n === 1 ? "1 provisoria" : n + " provisorias";
   }
 
   function tituloConteo(n) {

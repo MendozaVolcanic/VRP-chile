@@ -41,4 +41,4 @@ process.stdout.write(JSON.stringify({ n: vis.length, mirova: vis.filter(v => v.h
   vrp: ordenarVolcanes(vis, "vrp", v => vrp[v.name] || 0).slice(0, 2).map(v => v.name), sn: ordenarVolcanes(vis, "sn")[0].name,
   t: textoCabeceraMosaico(false, "vrp", vis.length) }));""")
     assert o == {"n": 42, "mirova": 0, "vrp": ["Hudson", "Osorno"], "sn": "MonteBurney",
-                 "t": "Mosaico panorámico · 42 volcanes activos · mayor VRP primero"}
+                 "t": "Mosaico"}   # S239: la cuenta y el orden los dicen los selectores

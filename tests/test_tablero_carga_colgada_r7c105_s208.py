@@ -77,7 +77,7 @@ def test_index_encabezado_neutro_mientras_carga(r, caso):
     """Con Llaima colgado la carga sigue pendiente: lo que se ve es el encabezado fijo del HTML (R7C-V203)."""
     d = r[caso]["durante"]
     assert not d["termino"], d
-    assert d["semaforo"] != "Sistema Operativo", d
+    assert d["semaforo"] != "Datos al día", d
     assert not _punto_verde(d["punto"]), d
 
 
@@ -90,14 +90,14 @@ def test_index_un_archivo_colgado_vence_y_afecta_solo_a_su_volcan(r, caso):
     assert c["conFalla"] == 1
     assert "sin datos: no se pudo leer su archivo (sin respuesta en 60 s" in c["porVolcan"]["Llaima"], c["porVolcan"]["Llaima"]
     assert "no se pudo" not in c["porVolcan"]["Villarrica"]
-    assert c["semaforo"] != "Sistema Operativo" and not _punto_verde(c["punto"]), (c["semaforo"], c["punto"])
+    assert c["semaforo"] != "Datos al día" and not _punto_verde(c["punto"]), (c["semaforo"], c["punto"])
 
 
 def test_index_control_sin_fallas_termina_en_sistema_operativo(r):
     c = r["index_control"]
     assert c["termino"] and c["rechazo"] is None and not c["errores"], c
     assert c["tarjetas"] == 53 and c["conFalla"] == 0
-    assert c["semaforo"] == "Sistema Operativo" and c["punto"] == "status-dot mon-fresh", (c["semaforo"], c["punto"])
+    assert c["semaforo"] == "Datos al día" and c["punto"] == "status-dot mon-fresh", (c["semaforo"], c["punto"])
 
 
 def test_mosaico_un_archivo_colgado_vence(r):
@@ -132,7 +132,7 @@ def test_bajada_lenta_pero_viva_no_se_corta(r, caso, tarjetas):
     llaima = c["porVolcan"]["Llaima"]
     assert "no se pudo" not in llaima and "no cargó" not in llaima and "sin datos en este tablero" not in llaima, llaima
     if caso == "index_lento":
-        assert c["semaforo"] == "Sistema Operativo", c["semaforo"]
+        assert c["semaforo"] == "Datos al día", c["semaforo"]
 
 
 # ── Ajuste tras el verificador del PR #1171 (S208): H1 (cola del navegador) y H2 (init que lanza) ───────────────────
@@ -187,7 +187,7 @@ def test_historia_completa_colgada_se_corta_a_los_300_s(h):
     assert c["termino"] and c["tFin"] == 300000, (c["termino"], c["tFin"])
     assert c["tarjetas"] == 53 and c["conFalla"] == 1
     assert "sin datos: no se pudo leer su archivo (sin respuesta en 300 s" in c["porVolcan"]["Llaima"], c["porVolcan"]["Llaima"]
-    assert c["semaforo"] != "Sistema Operativo"
+    assert c["semaforo"] != "Datos al día"
 
 
 def test_index_init_que_lanza_dice_que_la_carga_fallo(h):

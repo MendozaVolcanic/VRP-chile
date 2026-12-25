@@ -35,12 +35,14 @@
     return "Otros " + n + " volcanes (preliminares, sin referencia de MIROVA)";
   }
 
-  function detalleTitulo(rotulo, conAnomalia, atrasados) {
+  // S239: sin «preliminar, paridad no medida» ni «una vez al día»: lo dicen el título de este bloque y la nota de «Ordenar
+  // volcanes», y el porqué va en el globo. El aviso de atraso se queda.
+  function detalleTitulo(conAnomalia, atrasados) {
     const anom = conAnomalia > 0
       ? conAnomalia + " con anomalía en las últimas 48 h"
-      : "ninguno con anomalía en las últimas 48 h";
+      : "Ninguno con anomalía en las últimas 48 h";
     const atr = atrasados > 0 ? " · " + atrasados + " sin pasadas recientes (la sombra diaria puede estar detenida)" : "";
-    return rotulo + " · se actualizan una vez al día · " + anom + atr;
+    return anom + atr;
   }
 
   // ── Desde aquí, sólo navegador ──────────────────────────────────────────────────────────────────────────────────
@@ -51,7 +53,7 @@
     if (conValor) card.classList.add("vc-con-valor");
   }
 
-  // Título, apertura y visibilidad del bloque. o = { n, conAnomalia, orden, rotulo, ayuda }.
+  // Título, apertura y visibilidad del bloque. o = { n, conAnomalia, atrasados, orden, ayuda }.
   function ajustar(bloque, o) {
     if (!bloque || !o) return;
     const sum = bloque.querySelector ? bloque.querySelector("summary") : null;
@@ -62,7 +64,7 @@
       t.textContent = titulo(o.n);
       const s = document.createElement("small");
       s.className = "g34-detalle" + (o.atrasados > 0 ? " g34-atraso" : "");
-      s.textContent = detalleTitulo(o.rotulo || "Preliminar", o.conAnomalia, o.atrasados);
+      s.textContent = detalleTitulo(o.conAnomalia, o.atrasados);
       if (o.ayuda) s.title = o.ayuda;
       sum.append(t, s);
     }

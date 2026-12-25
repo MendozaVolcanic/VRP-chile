@@ -76,12 +76,18 @@
     return { max, ult };
   }
 
-  function rotulos(pasadas, fmt) {
+  // S239 (aprobado por Nicolás el 2026-12-25): `numero` = {t, v} de la detección del número grande de la tarjeta. POR QUÉ: si
+  // la última del gráfico es esa misma, sus MW ya están arriba en grande y el rótulo sólo agrega la distancia; si es más vieja
+  // que las 48 h de la tarjeta (o hay sensores apagados), los MW son el dato y se escriben. En la vista ampliada no hay número
+  // grande: no se pasa `numero` y van siempre.
+  function rotulos(pasadas, fmt, numero) {
     const m = maximaYUltima(pasadas);
     if (!m) return [];
     const txt = p => fmt(p.v) + " MW" + (p.dist == null ? "" : " · " + p.dist.toFixed(1) + " km");
-    if (m.max === m.ult) return [{ p: m.max, texto: "MÁX. Y ÚLTIMA: " + txt(m.max), color: "#58a6ff" }];
-    return [{ p: m.max, texto: "MÁX.: " + txt(m.max), color: "#58a6ff" }, { p: m.ult, texto: "ÚLTIMA: " + txt(m.ult), color: "#f0883e" }];
+    const arriba = !!numero && numero.t === m.ult.t && numero.v === m.ult.v;
+    const txtUlt = titulo => (arriba ? titulo + (m.ult.dist == null ? "" : " · " + m.ult.dist.toFixed(1) + " km") : titulo + ": " + txt(m.ult));
+    if (m.max === m.ult) return [{ p: m.max, texto: txtUlt("MÁX. Y ÚLTIMA"), color: "#58a6ff" }];
+    return [{ p: m.max, texto: "MÁX.: " + txt(m.max), color: "#58a6ff" }, { p: m.ult, texto: txtUlt("ÚLTIMA"), color: "#f0883e" }];
   }
 
   // Historia más lo reciente, por (hora, sensor); en un choque gana lo reciente, que es la lectura más nueva.
@@ -112,7 +118,7 @@
     return mejor ? [mejor[1], mejor[2]] : null;
   }
 
-  // Plugin de Chart.js; opciones en options.plugins.tarjetaGrafico: {pasadas, fmt, vacio}.
+  // Plugin de Chart.js; opciones en options.plugins.tarjetaGrafico: {pasadas, fmt, vacio, numero}.
   const plugin = {
     id: "tarjetaGrafico",
     beforeDatasetsDraw(c, args, o) {
@@ -147,7 +153,7 @@
       // Ubica todos los rótulos partiendo de las cajas ocupadas `base`; devuelve [{r, px, py, w, X, Y}] de los que caben.
       const ubicar = base => {
         const ocupadas = base.slice(), res = [];
-        for (const r of rotulos(o.pasadas, o.fmt || (v => v.toFixed(2)))) {
+        for (const r of rotulos(o.pasadas, o.fmt || (v => v.toFixed(2)), o.numero)) {
           const px = x.getPixelForValue(r.p.t), py = y.getPixelForValue(r.p.v), w = ctx.measureText(r.texto).width + 10;
           const lugar = lugarRotulo(px, py, w, h, a, puntos, ocupadas);
           if (!lugar) continue;

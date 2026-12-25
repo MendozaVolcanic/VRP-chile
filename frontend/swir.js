@@ -56,7 +56,7 @@
   //   saturación (posible reflejo; sobre nieve la marca no separa focos reales de reflejo): se dice cuántos.
   // efecto «aviso»: sólo explicación al lado.
   const ADVERTENCIAS_B = {
-    sin_candidatos_piso_a: { efecto: "cero", corto: "", texto: "sin candidatos del piso A: el piso B no busca calor por su cuenta (donde la banda se midió, su cero es medido)" },
+    sin_candidatos_piso_a: { efecto: "cero", corto: "", texto: "sin píxeles calientes en el piso A" },
     sin_fondo: { efecto: "sin_dato", corto: "", texto: "sin fondo para el umbral: la banda que dice «sin dato» no se pudo medir (no es cero)" },
     sin_radiancia: { efecto: "sin_dato", corto: "", texto: "la escena no trae radiancia: el piso B no se midió (sin dato)" },
     saturado: { efecto: "cota_inferior", corto: "saturado", texto: "algún píxel caliente está saturado: la suma es una cota inferior" },
@@ -134,7 +134,8 @@
     if (st === "sin_dato") return { tipo: "sin_dato", valor: null, texto: SIN_DATO };
     const n = e.piso_a.n_pix_alerta;
     if (st === "alerta") return { tipo: "alerta", valor: n, texto: String(n) };
-    const motivo = motivoCeroDudoso(e);
+    let motivo = motivoCeroDudoso(e);
+    if (motivo && motivo.startsWith("nube ")) motivo = "con nube";   // S239: el porcentaje va en la columna «Nube en la caja» de la misma fila
     return motivo ? { tipo: "cero_dudoso", valor: 0, texto: `0 (${motivo})` } : { tipo: "cero", valor: 0, texto: "0" };
   }
 
@@ -147,7 +148,7 @@
   // caja) o «medido». El valor es la SUMA de la radiancia térmica de los píxeles calientes (detector_piso_b.py, punto
   // 11), no la radiancia de un píxel.
   function marcaBandaB(e, banda) {
-    if (banda === "tir" && e && !esLandsat(e)) return { tipo: "no_aplica", valor: null, texto: "· (Sentinel-2 no tiene térmico)" };
+    if (banda === "tir" && e && !esLandsat(e)) return { tipo: "no_aplica", valor: null, texto: "no aplica" };
     const nada = { tipo: "sin_dato", valor: null, texto: SIN_DATO };
     if (!e || e.error || !e.piso_b) return nada;
     const b = e.piso_b[banda];
@@ -180,8 +181,9 @@
 
   // Texto de la columna de advertencias del bloque piso_b; para la marca de Planck agrega cuántos píxeles marcó y
   // cuántos térmicos hubo en cada banda (el detector no publica la unión de las dos).
-  function textoAdvertencias(pb) {
-    const lista = pb && Array.isArray(pb.advertencias) ? pb.advertencias : [];
+  // sinNube (S239): la fila ya dice «con nube en la caja» junto a su cero; no se repite al lado.
+  function textoAdvertencias(pb, sinNube) {
+    const lista = (pb && Array.isArray(pb.advertencias) ? pb.advertencias : []).filter((a) => !(sinNube && a === "nube"));
     if (!lista.length) return "·";
     return lista.map((a) => {
       if (!ADVERTENCIAS_B[a]) return String(a);
@@ -230,8 +232,8 @@
     const enCatalogo = cajaEnCatalogo(caja, volcan);
     const pcc = !!volcan && volcan.nombre === "PuyehueCordonCaulle";
     if (enCatalogo) {
-      let t = "La cruz es el punto del catálogo del volcán (volcanoes.yaml), centro de la caja, no necesariamente el cráter activo.";
-      if (pcc) t += " En Puyehue-Cordón Caulle ese punto queda a 7,6 km del cráter de 2011 y esta caja (la anterior al cambio de caja) deja afuera el cráter y Las Sopas.";
+      let t = "La cruz es el centro de la caja, no necesariamente el cráter activo.";
+      if (pcc) t = "La cruz es el punto del catálogo del volcán, centro de la caja, no necesariamente el cráter activo." + " En Puyehue-Cordón Caulle ese punto queda a 7,6 km del cráter de 2011 y esta caja (la anterior al cambio de caja) deja afuera el cráter y Las Sopas.";
       return t;
     }
     if (pcc) return "La cruz es el centro de la caja: el cráter de 2011 (vent de volcanoes.yaml), no el punto del catálogo. La caja cubre también los campos geotermales El Azufral y Las Sopas.";
@@ -413,7 +415,7 @@
     });
     return "<thead><tr><th>Fecha (UTC)</th><th>Satélite (píxel)</th><th>Nivel</th><th>Nube en la caja</th><th>Dato válido en la caja</th>" +
       "<th>Píxeles alertados</th><th>Cúmulos</th><th>TI máx.</th>" +
-      "<th>Dist. al centro de la caja (punto del catálogo; en Cordón Caulle, desde el cambio de caja, cráter de 2011) (km)</th><th>Error</th></tr></thead><tbody>" +
+      "<th>Distancia al centro de la caja (km)</th><th>Error</th></tr></thead><tbody>" +
       filas.join("") + "</tbody>";
   }
 
@@ -426,7 +428,7 @@
         tTxt += `; Tb máx. ${num(tir.tb_max_k) ? fmtNum(tir.tb_max_k) + " K" : SIN_DATO}; ` +
           `flujo ${num(tir.flujo_radiativo_mw) ? fmtNum(tir.flujo_radiativo_mw) + " MW (experimental)" : SIN_DATO}`;
       }
-      const adv = e.error ? e.error : textoAdvertencias(b);
+      const adv = e.error ? e.error : textoAdvertencias(b, [s1, s2, mt].some((m) => m.texto.includes(ADVERTENCIAS_B.nube.corto)));
       return "<tr>" + celda(fechaCorta(e.fecha_utc)) + celda(`${e.plataforma} ${e.sensor} (${e.pixel_m} m)`) +
         celda(s1.texto, claseMarca(s1)) + celda(s2.texto, claseMarca(s2)) + celda(tTxt, claseMarca(mt)) +
         celda(adv, e.error ? "error" : "adv") + "</tr>";
@@ -529,7 +531,8 @@
     if (m.tipo === "sin_dato") txt += "Sin dato: la escena no se pudo procesar" + (e.error ? ` (${e.error}).` : ".");
     else if (m.tipo === "cero") txt += "Procesada, cero píxeles alertados, con la caja despejada.";
     else if (m.tipo === "cero_dudoso") txt += `Procesada, cero píxeles alertados, pero ${m.texto.slice(3, -1)}: no descarta calor.`;
-    else txt += `${n} de ${a.n_pix_alerta} píxeles alertados dibujados (el archivo guarda a lo más 200, los de mayor TI).`;
+    else txt += n === a.n_pix_alerta ? `${n} ${n === 1 ? "píxel alertado" : "píxeles alertados"}.` :
+      `${n} de ${a.n_pix_alerta} píxeles alertados dibujados (el archivo guarda a lo más 200, los de mayor TI).`;   // S239: el tope, sólo si faltan
     const w = semianchoVista(e), cajaSl = e.caja && num(e.caja.semilado_km) ? e.caja.semilado_km : 5;
     txt += w < cajaSl ? ` Vista acercada: ${w} km a cada lado del centro (la caja completa es de ${cajaSl} km a cada lado).` :
       ` Vista: la caja completa, ${cajaSl} km a cada lado del centro.`;
@@ -548,7 +551,7 @@
     $("sin-escenas-sensor").hidden = it.length > 0;
     $("vista-escenas").hidden = it.length === 0;
     if (!it.length) return;
-    $("grafico-a").innerHTML = svgPalitos(it, [SERIE_A], "Píxeles alertados (n_pix_alerta)");
+    $("grafico-a").innerHTML = svgPalitos(it, [SERIE_A], "Píxeles alertados");
     $("grafico-b").innerHTML = svgPalitos(it, SERIES_B, "Suma de radiancia térmica SWIR (W/m²/sr/µm)");
     if (!it.some(({ i }) => i === estado.sel)) {
       const conAlerta = it.filter(({ e }) => estadoPisoA(e) === "alerta");
@@ -567,10 +570,9 @@
     const cuenta = { alerta: 0, cero: 0, cero_dudoso: 0, sin_dato: 0 };
     es.forEach((e) => { cuenta[marcaPisoA(e).tipo]++; });
     $("estado-carga").textContent = es.length ?
-      `${es.length} escenas entre ${fechaCorta(es[0].fecha_utc)} y ${fechaCorta(es[es.length - 1].fecha_utc)}: ` +
-      `${cuenta.alerta} con píxeles alertados, ${cuenta.cero} sin alerta con la caja despejada, ` +
-      `${cuenta.cero_dudoso} sin alerta pero con nube, sin máscara de nube, con dato parcial o con píxeles saturados, ${cuenta.sin_dato} sin dato. ` +
-      `Archivo generado ${fechaCorta(doc.generado_utc)}.` :
+      `${es.length} escenas, del ${String(es[0].fecha_utc).slice(0, 10)} al ${String(es[es.length - 1].fecha_utc).slice(0, 10)}: ` +
+      `${cuenta.alerta} con calor, ${cuenta.cero} despejadas sin calor, ${cuenta.cero_dudoso} dudosas (nube, sin máscara de nube, dato parcial o saturación)` +
+      `${cuenta.sin_dato ? `, ${cuenta.sin_dato} sin dato` : ""}. Datos al ${fechaCorta(doc.generado_utc)}.` :
       `${mensajeCarga(404, estado.volcan.display)}`;
     $("contenido").hidden = !es.length;
     if (!es.length) return;
@@ -583,7 +585,6 @@
   async function cargar(v) {
     estado = { volcan: v, doc: null, sel: null, sensor: $("sel-sensor").value };
     $("anio-copernicus").textContent = ANIO_HTML;
-    $("titulo-volcan").textContent = v.display;
     $("aviso-prueba").hidden = true;
     $("contenido").hidden = true;
     $("estado-carga").textContent = `Leyendo las escenas de ${v.display}...`;

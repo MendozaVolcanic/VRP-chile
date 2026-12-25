@@ -88,7 +88,7 @@ def test_los_textos_no_llaman_ultima_pasada_a_la_ultima_deteccion():
     idx = (FRONT / "index.html").read_text(encoding="utf-8")
     assert "es la última pasada de 48 h" not in mos
     # S225: la entrada del mosaico se reescribió en texto llano; sigue diciendo detección, no pasada
-    assert re.search(r"El número es la última detección nocturna de las últimas 48 h", mos), "intro de mosaico"
+    assert re.search(r"Número: última detección de noche en 48 h", mos), "intro de mosaico"
     detalle = _fuente(idx, "renderDetail")
     assert "La tarjeta muestra la última pasada (48 h)" not in detalle
     assert "La tarjeta muestra la última detección publicada (48 h)" in detalle

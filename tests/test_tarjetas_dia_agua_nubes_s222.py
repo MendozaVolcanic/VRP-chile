@@ -120,8 +120,7 @@ process.stdout.write(JSON.stringify({ t,
     t = o["t"]
     # S223 (parte 7 de #1337, opción 3 aprobada por Nicolás el 2026-12-13): a la vista, la cifra publicada con el rótulo
     # del tope de escala; la cifra del archivo (el mínimo seguro) pasa al globo
-    rotulo = ("sensor saturado: cifra con el tope de escala, como MIROVA; no es una medición y puede quedar sobre o bajo "
-              "el calor real")
+    rotulo = ("sensor saturado: la cifra no es una medición")
     assert t["texto"] == "☀ máx. de día · 30 d: 116.74 MW el 2026-12-03 · ⊘ " + rotulo
     assert "43.66" not in t["texto"] and "valor del archivo" not in t["texto"]
     assert "tope de la escala" in t["title"] and "al menos 43.66 MW" in t["title"] and "reflejo solar" in t["title"]
@@ -164,7 +163,7 @@ process.stdout.write(JSON.stringify({ lista: Object.keys(A.FUENTE_FIJA_AGUA).sor
     assert o["enTablero"] is True and o["otros"] == 0 and o["nada"] is None
     for k in ("maule", "carran"):
         a = o[k]
-        assert a["texto"] == "💧 calor de lago: la fuente fija de este volcán está sobre agua (no volcánica)"
+        assert a["texto"] == "💧 calor de lago, no volcánico"
         # el observador no abre rutas del repo: el globo da el enlace al estudio (verificador de #1337)
         assert "https://github.com/MendozaVolcanic/VRP-chile/blob/main/experiments/_s222_preliminares/INFORME.md" in a["title"]
         assert "(experiments/" not in a["title"] and ", experiments/" not in a["title"]

@@ -133,7 +133,7 @@ def test_la_pagina_no_deja_a_la_vista_el_volcan_anterior():
 const indice = [{name: "Longavi", display: "Nevado de Longaví", sin_dato: true}], leer = async () => { throw new Error("se pidió igual"); };
 let actual = [1], turno = 0, rotos = 0; const viejo = () => ({destroy() { rotos++; }, remove() { rotos++; }});
 let g1 = viejo(), g2 = viejo(), capa = viejo(); const tabla = (id, c, f) => limpias.push([id, c.length, f.length]);
-''' + f + "\n" + a + '''
+''' + re.search(r"const LEY_AGG = \{.*?\};", html, re.S).group(0) + f + "\n" + a + '''
 $("volcan").value = "Longavi"; $("leyMapa").textContent = "vieja";
 actualizar().then(() => console.log(JSON.stringify([el.estado.textContent, rotos, actual.length, el.leyMapa.textContent, limpias])));'''
     estado, rotos, n, ley, limpias = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, encoding="utf-8", check=True).stdout)

@@ -272,7 +272,7 @@ def test_tarjeta_del_mosaico_sin_horas_utc_a_la_vista():
              if re.search(r'"[^"]*\bUTC\b[^"]*"', l) and not re.search(r"\btitle\s*[:=]", l)]
     assert not malos, "horas UTC a la vista en la tarjeta del mosaico:\n" + "\n".join(malos)
     # S225 (tarjeta simple): el pie «Últ. detección» pasó a la línea bajo el valor (sensor y hora), con la misma hora de Chile
-    assert '[el("b", { textContent: sensorTxt }), " · " + fmtLocalCL(latestTs)]' in cuerpo, \
+    assert '[el("b", { textContent: sensorTxt }), " · " + horaTarjeta(latestTs)]' in cuerpo, \
         "la detección de la tarjeta con su hora de Chile, como la tarjeta de index"
 
 

@@ -314,7 +314,7 @@ def test_el_globo_de_la_pasada_dice_la_saturacion_y_el_minimo():
 Date.now = () => Date.parse(DATOS.t1);
 const s = buildSparklineData(DATOS.recs, 5);
 process.stdout.write(JSON.stringify(etiquetaPasadaSparkline(s.pasadas[0])));""", dict(PER, recs=[rec]))
-    assert "sensor saturado: cifra con el tope de escala, como MIROVA" in o and "al menos 20.00 MW" in o, o
+    assert "sensor saturado: la cifra no es una medición" in o and "al menos 20.00 MW" in o, o
 
 
 # ── (5) cableado ───────────────────────────────────────────────────────────────────────────────────────────────────

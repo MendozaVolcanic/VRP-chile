@@ -51,8 +51,7 @@ pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="las vistas
 
 # S223 (parte 7 de #1337, aprobada por Nicolás el 2026-12-13): el aviso visible de la saturada al tope es el rótulo solo;
 # el número de píxeles y la cifra del archivo van al globo (tests/test_tablero_saturada_tope_s223.py).
-TECHO = ("sensor saturado: cifra con el tope de escala, como MIROVA; no es una medición y puede quedar sobre o bajo el "
-         "calor real")
+TECHO = ("sensor saturado: la cifra no es una medición")
 
 
 def _volcan(nombre):
@@ -141,7 +140,7 @@ def _previo_mosaico():
     src = (FRONT / "mosaico.html").read_text(encoding="utf-8")
     return ("const Periodo = {intervalo: () => [Date.parse(DATOS.t0), Date.parse(DATOS.t1)]};\nconst PERIODO = null;\n"
             "function eqVrpDisplay(r) { return r._y || 0; }\nfunction esValorCensurado() { return false; }\n"
-            + "\n".join(_fuente(src, f) for f in ("fmtVRP", "fmtLocalCL", "etiquetaSensorMosaico", "buildSparklineData",
+            + "\n".join(_fuente(src, f) for f in ("fmtVRP", "fmtLocalCL", "horaTarjeta", "etiquetaSensorMosaico", "buildSparklineData",
                                                   "etiquetaDiaSparkline", "etiquetaSolSparkline", "marcasSparkline",
                                                   "textoMaxDiaMosaico", "nombreSensor")) + "\n")
 

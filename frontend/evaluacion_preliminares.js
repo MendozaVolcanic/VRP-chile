@@ -8,7 +8,7 @@
   const TEXTOS = {
     volcanico: { corto: "Calor volcánico respaldado", largo: "Fuente fija y débil (unos 0,03 MW) junto a la cumbre, vista durante 22 meses y más clara cuando el satélite pasa encima: así se comporta una fumarola. Lo demás que se publique aquí se mira con la misma cautela que en el resto." },
     agua: { corto: "Lo del cráter es un lago", largo: "Casi todas las detecciones de cráter caen sobre agua (lago): de noche el agua queda más tibia que la roca vecina y el detector la marca. No es calor volcánico." },
-    incendio_lejano: { corto: "Lejanas: incendios", largo: "Las detecciones lejanas de verano son incendios forestales (frentes de fuego y humo en Sentinel-2). Las de cráter no tienen respaldo." },
+    incendio_lejano: { corto: "Lejanas: incendios", largo: "Las detecciones lejanas de verano, a 18 a 31 km de la cumbre, son incendios forestales (frentes de fuego y humo en Sentinel-2). Las de cráter no tienen respaldo." },
     fuente_dudosa: { corto: "Fuente repetida, sin confirmar", largo: "Hay un punto que se repite, pero se ve igual o más cuando el satélite mira de lado, que es más propio de un artefacto que de un foco. Falta confirmarlo en terreno." },
     aislada: { corto: "Detecciones sueltas", largo: "Lo publicado aquí son detecciones aisladas o de borde de barrido: no se repiten en otra pasada de la noche ni dejan rastro en la imagen de día. No se distinguen del ruido del detector." },
   };
@@ -74,10 +74,20 @@
              largo: largoDespertar(J.criterio_despertar, rep, fue) };
   }
   // Los avisos de la tarjeta (index y mosaico): el fijo del volcán y la marca de despertar, juntos si están los dos.
-  function avisoFijoDe(v) {
+  // S239: con la clase «incendio_lejano» a la vista, el aviso fijo de los incendios la repite; la marca de despertar nunca se
+  // omite. `ev` es evaluacionDe(v) si la tarjeta la muestra.
+  function avisoFijoDe(v, ev) {
     if (!v || v.fuente !== "sombra_34") return null;
-    const a = [despertarDe(v, api.marcas), AVISO_FIJO[v.name]].filter(Boolean);
+    const a = [despertarDe(v, api.marcas), ev && ev.clase === "incendio_lejano" ? null : AVISO_FIJO[v.name]].filter(Boolean);
     return a.length ? { corto: a.map(x => x.corto).join(". "), largo: a.map(x => x.largo).join(" ") } : null;
+  }
+  // S239 (aprobado por Nicolás el 2026-12-25): qué clases no se escriben en la tarjeta porque otra línea ya lo dice; van en el
+  // globo del nombre. «Sin detecciones publicadas» repite «Sin anomalía» o «Nublado, sin detección»; «Lo del cráter es un
+  // lago» repite el aviso fijo de agua.js, y sólo se omite si ese aviso existe para el volcán.
+  function enTarjeta(v, ev) {
+    if (!ev || ev.clase === "sin_publicadas") return false;
+    const A = typeof AguaTablero !== "undefined" ? AguaTablero : null;
+    return !(ev.clase === "agua" && A && A.avisoFijo && A.avisoFijo(v.name));
   }
   // S230 (fase 2): marca «sin réplica» por detección. POR QUÉ: un foco real dura horas y se repite en otra pasada de la
   // misma noche; un artefacto (borde del barrido, ruido) dura una pasada. De las 36 publicadas de 1 MW o más en los
@@ -133,6 +143,6 @@
     }
     return promesa;
   }
-  const api = { TEXTOS, CLASE, evaluacionDe, AVISO_FIJO, avisoFijoDe, TXT_SIN_REPLICA, TXT_MARCA, claveDeteccion, sinReplica, marcasDeteccion, htmlMarcas, cargarMarcas, marcas: null };
+  const api = { TEXTOS, CLASE, evaluacionDe, AVISO_FIJO, avisoFijoDe, enTarjeta, TXT_SIN_REPLICA, TXT_MARCA, claveDeteccion, sinReplica, marcasDeteccion, htmlMarcas, cargarMarcas, marcas: null };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else raiz.EvaluacionPreliminares = api;
 })(typeof window !== "undefined" ? window : this);

@@ -130,6 +130,17 @@
     return { px, area, txt, cabe, xTexto, yTexto, caja };
   }
 
+  // S239 (aprobado por Nicolás el 2026-12-25): en las grillas de tarjetas (mosaico, diario) el rótulo «sin Terra» se repetía en
+  // cada gráfico. Con options.plugins.cesePlataformas.sinRotulo queda la línea, y la clave de la página dice una vez qué es.
+  function sinRotulo(chart) {
+    const o = chart && chart.options && chart.options.plugins && chart.options.plugins.cesePlataformas;
+    return !!(o && o.sinRotulo);
+  }
+  // La frase de esa clave, con los satélites y fechas de CESES (no escritos a mano).
+  function textoClave() {
+    return "línea punteada: desde ahí ya no hay satélite " + CESES.map(c => c.plataforma + " (" + dia(ms(c.utc)) + ")").join(" o ");
+  }
+
   // Dibuja la línea de un cese; true si cayó dentro del rango visible de un eje de tiempo.
   function dibujarLinea(chart, utc, plataforma, renglon) {
     const g = geometria(chart, utc, plataforma, renglon);
@@ -148,7 +159,7 @@
     ctx.fillStyle = COLOR;
     ctx.font = "10px sans-serif";
     ctx.textAlign = g.cabe ? "left" : "right";
-    ctx.fillText(g.txt, g.xTexto, g.yTexto);
+    if (!sinRotulo(chart)) ctx.fillText(g.txt, g.xTexto, g.yTexto);
     ctx.restore();
     return true;
   }
@@ -156,6 +167,7 @@
   // S230: cajas [x, y, ancho, alto] en píxeles de los rótulos de cese visibles en `chart` (los de CESES, en el orden del
   // plugin), para que otro rótulo las esquive. Sólo display.
   function cajasRotulos(chart, lista) {
+    if (sinRotulo(chart)) return [];   // S239: sin rótulo no hay caja que esquivar
     const ceses = lista || CESES;
     const out = [];
     ceses.forEach((c, i) => { const g = geometria(chart, c.utc, c.plataforma, i); if (g) out.push(g.caja); });
@@ -177,7 +189,7 @@
   }
 
   const CesePlataformas = { PLATAFORMA, CESE_UTC, FUENTE_URL, CESES, DIAS_AVISO_DESPUES, textoAviso, insertarAviso,
-    crearPlugin, cajasRotulos };
+    crearPlugin, cajasRotulos, textoClave };
 
   if (typeof module !== "undefined" && module.exports) {
     module.exports = CesePlataformas;

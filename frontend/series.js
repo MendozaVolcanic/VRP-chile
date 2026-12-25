@@ -316,12 +316,12 @@
 
   // ── Qué paneles lleva un volcán y cuáles no existen ───────────────────────────────────────────────────
   function catalogo(v, areas) {
-    const nuestro = v.hasMirova ? "VRP Chile" : "VRP Chile, preliminar (sin referencia de MIROVA)", out = [];
+    const nuestro = v.hasMirova ? "VRP Chile" : "VRP Chile, preliminar", out = [];
     for (const [id, fam] of [["v375", "VIIRS 375"], ["v750", "VIIRS 750"], ["modis", "MODIS"]])
       out.push({ id, datos: "vrp", fam, eje: "mw", unidad: "MW", titulo: "VRP " + SENSOR[fam].nombre, fuente: nuestro, sensores: [fam] });
     if (v.hasMirova) {
-      out.push({ id: "mtabla", datos: "mirova", origen: "consolidado", eje: "mw", unidad: "MW", titulo: "VRP de MIROVA, su tabla", fuente: "MIROVA (latest.php)", sensores: Object.keys(SENSOR) });
-      out.push({ id: "mocr", datos: "mirova", origen: "ocr", eje: "mw", unidad: "MW", titulo: "VRP de MIROVA, leído de sus imágenes", fuente: "MIROVA por lectura automática de imagen (OCR), menos segura que la tabla",
+      out.push({ id: "mtabla", datos: "mirova", origen: "consolidado", eje: "mw", unidad: "MW", titulo: "VRP de MIROVA, su tabla", fuente: "tabla de su sitio", sensores: Object.keys(SENSOR) });
+      out.push({ id: "mocr", datos: "mirova", origen: "ocr", eje: "mw", unidad: "MW", titulo: "VRP de MIROVA, leído de sus imágenes", fuente: "lectura automática, menos segura que la tabla",
         sensores: Object.keys(SENSOR), sinCelda: "sin alerta leída", inicio: "la primera alerta leída es del", ultimo: "última alerta leída", nota: "Sólo guarda alertas: un día vacío no dice si MIROVA miró. Marca hueca: distancia desconocida, el calor puede no ser del volcán." });
     }
     out.push({ id: "temp", datos: "vrp", eje: "temp", unidad: "°C", lab: true, titulo: "Temperatura del píxel más caliente", fuente: "VRP Chile, brillo en infrarrojo medio de cada pasada con VRP",
@@ -331,7 +331,7 @@
         enlace: "experimental/nhi.html?area=" + a.id, nota: "Superficie con píxeles calientes en infrarrojo de onda corta." });
     if (v.name === "Villarrica")
       out.push({ id: "noche", datos: "noche", eje: "rad", unidad: "W/m²/sr/µm", lab: true, titulo: "Luz nocturna del cráter", fuente: "Landsat de noche, 2,2 µm", sensores: ["luz"], enlace: "experimental/noche.html" });
-    out.push({ id: "nubes", datos: "vrp", eje: "pct", unidad: "%", titulo: "Nubes sobre el volcán", fuente: "modelo meteorológico (Open-Meteo), a la hora de las pasadas", sensores: [], sinCelda: "sin dato del modelo", nota: "Un modelo regional, no una observación del cráter." });
+    out.push({ id: "nubes", datos: "vrp", eje: "pct", unidad: "%", titulo: "Nubes sobre el volcán", fuente: "modelo meteorológico (Open-Meteo), a la hora de las pasadas", sensores: [], sinCelda: "sin dato del modelo", nota: "No es una observación del cráter." });
     const faltan = [];
     if (!v.hasMirova) faltan.push("VRP de MIROVA: MIROVA no publica este volcán.");
     if (!areas.some(a => a.volcan === v.name)) faltan.push("NHI (Sentinel-2 y Landsat): el laboratorio todavía no tiene un área en este volcán. No significa que no haya calor.");

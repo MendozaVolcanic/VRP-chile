@@ -303,7 +303,7 @@ def test_pagina_ficha_y_marca_de_la_toma_sin_medicion():
     assert len(r[0]) == 3 and "sin medición" in r[0][1] and "2026-12-07" in r[0][1] and "30 %" in r[0][1]
     assert "px" not in r[0][1] and "sinmedir" in r[3][1]
     assert r[1] == [["2026-12-07"]]
-    assert "2 tomas" in r[2] and "1 sin medición" in r[2]
+    assert "1 con calor" in r[2] and "1 sin medición" in r[2]
 
 
 def test_pagina_el_filtro_de_satelite_y_de_periodo_vale_para_las_sin_medicion():

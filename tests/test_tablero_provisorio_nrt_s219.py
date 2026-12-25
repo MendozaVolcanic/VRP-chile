@@ -132,15 +132,15 @@ def test_textos_para_el_operador():
     o = _node("process.stdout.write(JSON.stringify([P.ROTULO, P.TITULO, P.textoConteo(0), P.textoConteo(1), "
               "P.textoConteo(3), P.tituloConteo(2), P.htmlPopup(DATOS[0]), P.htmlPopup(DATOS[1]), P.lineas(DATOS[0]), "
               "P.lineas(DATOS[1])]));", [CHILLAN_NRT, CHILLAN_STD])
-    assert o[0] == "provisorio (NRT)"
+    assert o[0] == "provisorio"
     assert "Standard" in o[1] and "puede cambiar" in o[1] and "no cambia" in o[1]
     assert o[2] == ""
-    assert o[3] == "1 detección provisoria (NRT)"
-    assert o[4] == "3 detecciones provisorias (NRT)"
+    assert o[3] == "1 provisoria"
+    assert o[4] == "3 provisorias"
     assert "Standard" in o[5] and "puede cambiar" in o[5]
-    assert o[6].startswith("<span") and ">provisorio (NRT)</span><br>" in o[6] and 'title="' + o[1] + '"' in o[6]
+    assert o[6].startswith("<span") and ">provisorio</span><br>" in o[6] and 'title="' + o[1] + '"' in o[6]
     assert o[7] == ""
-    assert o[8] == ["  provisorio (NRT)"] and o[9] == []
+    assert o[8] == ["  provisorio"] and o[9] == []
     for t in o[:7]:
         assert "\u2014" not in t and "\u2013" not in t
 
@@ -158,7 +158,7 @@ const td3 = document.createElement('div');
 P.poner(td3, DATOS[0], 'mc-provisorio', 'Valor provisorio (NRT)');
 process.stdout.write(JSON.stringify([td.textContent, td.hijos.length, a && a.className, a && a.title === P.TITULO,
   td2.textContent, td2.hijos.length, b, c, td3.textContent]));""", [CHILLAN_NRT, CHILLAN_STD])
-    assert o[0] == "MODIS_AQUA · provisorio (NRT)" and o[1] == 1 and o[2] == "marca-provisorio" and o[3] is True
+    assert o[0] == "MODIS_AQUA · provisorio" and o[1] == 1 and o[2] == "marca-provisorio" and o[3] is True
     assert o[4] == "MODIS_AQUA" and o[5] == 0 and o[6] is None and o[7] is None
     assert o[8] == "Valor provisorio (NRT)"
 
@@ -176,9 +176,9 @@ process.stdout.write(JSON.stringify([td.textContent, td.hijos[0] && td.hijos[0].
   lineasProvisorio(false), esProvisorioSeguro(DATOS[0]), esProvisorioSeguro(DATOS[1])]));""",
               [CHILLAN_NRT, CHILLAN_STD],
               previo=_pagina("index.html", "ponerProvisorio", "lineasProvisorio", "esProvisorioSeguro"))
-    assert o[0] == "MODIS_AQUA · provisorio (NRT)" and o[1] == "marca-provisorio"
+    assert o[0] == "MODIS_AQUA · provisorio" and o[1] == "marca-provisorio"
     assert o[2] == "MODIS_AQUA"
-    assert o[3] == ["  provisorio (NRT)"] and o[4] == []
+    assert o[3] == ["  provisorio"] and o[4] == []
     assert o[5] is True and o[6] is False
 
 
@@ -199,7 +199,7 @@ const h = card.hijos[0];
 process.stdout.write(JSON.stringify([card.hijos.length, h && h.className, h && h.textContent, h && h.title.indexOf(P.TITULO) >= 0,
   h && h.title.indexOf('2026-11-23 07:40 UTC') >= 0, card2.hijos.length, card3.hijos.length]));""",
               [CHILLAN_NRT, CHILLAN_STD], previo=_pagina("mosaico.html", "ponerProvisorioTarjeta"))
-    assert o == [1, "mc-provisorio", "provisorio (NRT)", True, True, 0, 0]
+    assert o == [1, "mc-provisorio", "provisorio", True, True, 0, 0]
 
 
 def test_diario_pone_el_conteo_en_las_estadisticas():
@@ -213,7 +213,7 @@ ponerProvisoriasDiario(s3, null);
 const h = s1.hijos[0];
 process.stdout.write(JSON.stringify([s1.hijos.length, h && h.className, h && h.textContent, h && h.title === P.tituloConteo(4),
   s2.hijos.length, s3.hijos.length]));""", None, previo=_pagina("diario.html", "ponerProvisoriasDiario"))
-    assert o == [1, "provisorio", " · 4 detecciones provisorias (NRT)", True, 0, 0]
+    assert o == [1, "provisorio", " · 4 provisorias", True, 0, 0]
 
 
 # ── (5) aviso si el módulo no carga ──────────────────────────────────────────────────────────────────────────────────

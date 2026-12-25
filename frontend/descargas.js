@@ -98,7 +98,7 @@
     return s;
   }
 
-  // «Últimas detecciones NRT (todos los volcanes)»
+  // «Detecciones pasada por pasada»
   function armarNrt() {
     const cont = document.querySelector(".nrt-table-container");
     if (!cont || cont.querySelector(".descargas")) return;
@@ -127,7 +127,8 @@
         bajar(filasACsv(filasDeTabla(tabla)), nombreArchivo([v && v.name, "pasadas"], hoyUtc()))));
       const tecnico = [...panel.querySelectorAll(".action-row button")].find(b => /Exportar CSV \(per/.test(b.textContent));
       if (tecnico) {
-        g.appendChild(boton("⭳ CSV del período", "Todas las pasadas del período y sensor elegidos, con todas las columnas del pipeline (es el botón «Exportar CSV» del pie de la tabla)",
+        if (tecnico.style) tecnico.style.display = "none";   // S239: mismo archivo en dos botones; se oculta (no se quita) porque éste le hace clic
+        g.appendChild(boton("⭳ CSV del período", "Todas las pasadas del período y sensor elegidos, con todas las columnas del pipeline ",
           () => tecnico.click()));
       }
       const url = v && urlJsonVolcan(v);

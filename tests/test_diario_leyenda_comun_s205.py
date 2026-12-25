@@ -205,10 +205,10 @@ console.log(JSON.stringify([chartConfig([], []).options.plugins.legend.display,
 def test_orden_usa_los_rotulos_de_build_datasets():
     out = _pagina(r"""console.log(JSON.stringify([ORDEN_LEYENDA, DiurnoTablero.dataset([]).label]));""")
     orden, sol_propio = out
-    assert orden == ["MODIS (1 km)", "VIIRS 750m", "VIIRS 375m", "MIROVA MODIS (ref.)", "MIROVA VIIRS 750m (ref.)",
-                     "MIROVA VIIRS 375m (ref.)", "☀ MIROVA pasada diurna (ref.)", sol_propio]
+    assert orden == ["MODIS (1 km)", "VIIRS 750m", "VIIRS 375m", "MIROVA MODIS", "MIROVA VIIRS 750m",
+                     "MIROVA VIIRS 375m", "☀ MIROVA de día", sol_propio]
     cuerpo = _fuente(DIARIO.read_text(encoding="utf-8"), "buildDatasets")
-    assert "label: SENSOR_LABEL[b]" in cuerpo and "label: `MIROVA ${MIROVA_SENSOR_LABEL[b]} (ref.)`" in cuerpo
+    assert "label: SENSOR_LABEL[b]" in cuerpo and "label: `MIROVA ${MIROVA_SENSOR_LABEL[b]}`" in cuerpo
     assert "label: MIROVA_DIA_LABEL" in cuerpo and "DiurnoTablero.dataset(diaPropios)" in cuerpo
 
 

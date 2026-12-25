@@ -64,20 +64,22 @@
 
 <!-- S205: queda sólo esta pestaña (las 1 a 3, previews de S115, se retiraron). La barra se conserva como rótulo de la
      vista y para que una pestaña nueva se agregue sin rehacer el diseño; el botón no necesita manejador. -->
-<nav class="tabs">
+<nav class="tabs" style="display:none"><!-- S239: con una sola pestaña no hay nada que elegir -->
   <button class="tab-btn active" data-tab="viak">Vía, K y MIROVA</button>
 </nav>
 
 <!-- S183: pestaña «Vía, K y MIROVA» (lógica en comparacion_via_k.js; datos de scripts/comparacion_via_k.py) -->
 <section class="pane active" id="pane-viak">
-  <div class="explain">Cada noche, cada satélite que pasa sobre un volcán es una pregunta: ¿hay calor anómalo en el
+  <div class="explain">Vía: el detector en uso. K: el anterior, que sigue como control. Silencio: MIROVA alertó y no publicamos, lo
+  más grave. Falsa alarma: publicamos y MIROVA no vio nada. Protegida: alerta de 1 MW o más (en negrita en las tablas).
+  <details><summary>Cómo leerlo</summary>Cada noche, cada satélite que pasa sobre un volcán es una pregunta: ¿hay calor anómalo en el
   cráter? MIROVA da su respuesta y nosotros la nuestra con dos detectores: la <b style="color:#66bb6a">vía «código
-  MIROVA»</b> (en producción desde el 2 de noviembre de 2026 en MODIS y el 11 en VIIRS) y <b style="color:#ffb74d">K</b>
+  MIROVA»</b> (en producción) y <b style="color:#ffb74d">K</b>
   (el detector anterior, que sigue corriendo aparte como guardia). Sólo cuentan las pasadas que <b>los dos</b> procesaron,
   juzgadas con el mismo criterio del tablero. <b>Acierto</b>: MIROVA alertó y publicamos. <b>Silencio</b>: MIROVA alertó y
   no publicamos, lo más grave. <b>Falsa alarma</b>: MIROVA miró y no vio nada, y publicamos. Las alertas de 1 MW o más son
   las <b>protegidas</b>: no se puede perder ninguna. Las noches en que MIROVA no miró o vio calor fuera del volcán no se
-  juzgan. La tabla de MIROVA es lo más creíble; la lectura de su imagen (OCR) a veces toma la distancia de otra pasada.</div>
+  juzgan. La tabla de MIROVA es lo más creíble; la lectura de su imagen (OCR) a veces toma la distancia de otra pasada.</details></div>
   <div id="vk-avisos"></div>
   <div class="stat" id="vk-estado"></div>
   <div class="controls" id="vk-ctl-ref"></div>
@@ -85,11 +87,8 @@
   <div class="vk-cards" id="vk-cards"></div>
   <!-- S196 (E3 de docs/CAMINO_INDEPENDENCIA_MIROVA.md): la franja diurna de MODIS, aparte de la nocturna. -->
   <h2 class="vk-h2">☀ MODIS de día</h2>
-  <div class="explain">La vía procesa MODIS también de día (desde qué día hay pasadas diurnas en esta comparación lo dice la nota de abajo, calculada con los datos), y desde diciembre de 2026
-  también VIIRS, pero esta sección compara por ahora sólo MODIS (las pasadas VIIRS de día quedan fuera de las cifras nocturnas). De día el infrarrojo medio suma la luz del sol reflejada en nubes, salares o nieve, así que una pasada diurna es
-  otra pregunta y se cuenta aparte: nada de lo que pasa de día entra en las cifras nocturnas de arriba. Día es una pasada
-  con el Sol sobre el horizonte del volcán. Sólo se compara la vía con MIROVA: K, la guardia, no procesa de día. Cada
-  pregunta es un día-satélite; las ventanas de arriba no se aplican aquí.</div>
+  <div class="explain">De día la luz del sol reflejada en nubes, salares o nieve se suma al calor, así que estas pasadas se cuentan aparte de
+  la noche. Por ahora sólo MODIS; K no procesa de día. Las ventanas de arriba no se aplican aquí.</div>
   <div class="stat" id="vk-dia-nota"></div>
   <div class="vk-cards" id="vk-dia-cards"></div>
   <div class="vk-scroll"><table class="vk-disc" id="vk-dia" data-descarga="MODIS_de_dia"></table></div>
@@ -101,13 +100,13 @@
        del volcán. La página del volcán enlaza aquí con ?volcano= y &sensor=. -->
   <section id="vk-tiempo">
   <h2 class="vk-h2">Volcán en el tiempo: VRP Chile y MIROVA</h2>
-  <div class="explain">Nuestras noches publicadas (círculos, color del sensor) y las alertas de MIROVA (triángulos huecos
-  del mismo color, «(ref.)»; grande si es protegida), en la escala logarítmica y con las clases del gráfico de cada volcán.
-  No es el mismo gráfico: aquí va una marca por noche y satélite, con el máximo de la noche, sólo de noche, y con noches
-  desde marzo de 2026 (el cálculo de esta página empieza el 1 de marzo); cada pasada con su hora, de día y de noche, está
-  en la página del volcán. El símbolo no distingue el valor de la tabla de MIROVA del leído de su imagen (OCR): eso lo
-  elige el selector de referencia. Sólo cuenta lo que publicó la vía (producción), juzgado con el mismo criterio del
-  tablero. Pasa el puntero sobre una marca para ver la noche, el satélite y qué hizo el otro.</div>
+  <div class="explain">Círculos: nuestras noches. Triángulos huecos: MIROVA (grande, 1 MW o más). Una marca por noche y satélite, con el
+  máximo de la noche, desde marzo de 2026.
+  <details><summary>Cómo leerlo</summary>Aquí va sólo de noche. El color es el del sensor; la escala es logarítmica, con las clases del gráfico de cada
+  volcán. Cada pasada con su hora, de día y de noche, está en la página del volcán. El símbolo no distingue el valor de la tabla
+  de MIROVA del leído de su imagen (OCR): eso lo elige el selector de referencia. Sólo cuenta lo que publicó la vía (producción),
+  juzgado con el mismo criterio del tablero. Pasa el puntero sobre una marca para ver la noche, el satélite y qué hizo el
+  otro.</details></div>
   <div class="controls"><label>Volcán:</label><select id="ct-vol"></select><label>Sensor:</label><select id="ct-sens"></select>
   <label>Referencia:</label><select id="ct-ref"></select><label>Ventana:</label><select id="ct-vent"></select></div>
   <div class="ct-caja"><canvas id="ct-grafico" role="img" aria-label="VRP por noche de VRP Chile y de MIROVA"></canvas></div>

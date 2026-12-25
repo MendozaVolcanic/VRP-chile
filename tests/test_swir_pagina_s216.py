@@ -192,16 +192,15 @@ def _panel(html, ident):
     return html[ini:html.index("</section>", ini)]
 
 
-def test_la_pagina_tiene_los_tres_rotulos_arriba_y_en_cada_panel():
+def test_cada_panel_abre_con_su_rotulo():
+    # S239: las tres tarjetas de arriba repetían estos rótulos palabra por palabra; cada dato sigue con el suyo al lado.
     html = _lee(PAGINA)
     visibles = " \n ".join(_texto_visible(PAGINA))
     for rot in (ROT_A, ROT_B, ROT_CH):
-        assert visibles.count(rot) >= 2, f"rótulo ausente o sólo una vez (arriba y en su panel): {rot}"
-    cab = html[:html.index('id="panel-piso-a"')]
-    for rot in (ROT_A, ROT_B, ROT_CH):
-        assert rot in cab, f"rótulo no está arriba: {rot}"
+        assert visibles.count(rot) == 1, f"rótulo ausente o repetido: {rot}"
     for ident, rot in (("panel-piso-a", ROT_A), ("panel-piso-b", ROT_B), ("panel-chillan", ROT_CH)):
-        assert rot in _panel(html, ident), f"{ident} no repite su rótulo"
+        p = _panel(html, ident)
+        assert rot in p and p.index(rot) < p.index('class="nota"'), f"{ident} no abre con su rótulo"
 
 
 def test_los_rotulos_no_estan_ocultos():
@@ -413,7 +412,7 @@ def test_marca_del_piso_a_sin_dato_cero_y_cero_que_no_descarta_calor():
 process.stdout.write(JSON.stringify([...D.escenas, ...extra].map(e => { const m = S.marcaPisoA(e); return [m.tipo, m.valor, m.texto]; })));""")
     assert out == [
         ["alerta", 9, "9"], ["alerta", 5, "5"], ["cero", 0, "0"], ["sin_dato", None, "sin dato"],
-        ["cero_dudoso", 0, "0 (nube 62 %)"],
+        ["cero_dudoso", 0, "0 (con nube)"],
         ["sin_dato", None, "sin dato"], ["sin_dato", None, "sin dato"], ["sin_dato", None, "sin dato"],
         ["cero", 0, "0"], ["cero_dudoso", 0, "0 (dato en 80 % de la caja)"],
         ["cero_dudoso", 0, "0 (sin máscara de nube)"]]
@@ -473,9 +472,9 @@ process.stdout.write(JSON.stringify([...casos.map(e => S.marcaBandaB(e, "swir1")
         ["medido_dudoso", "≥ 40.1 (saturado; 6 píxeles con posible reflejo)"],
         ["medido_dudoso", "40.1 (píxeles con posible reflejo)"],
         # tir en el ejemplo: S2 no tiene térmico; Landsat-9 medido con candidatos bajo nube; Landsat-8 sin fondo.
-        ["no_aplica", "· (Sentinel-2 no tiene térmico)"],
+        ["no_aplica", "no aplica"],
         ["medido", "≥ 12.4 (candidatos sin dato; candidatos bajo nube)"],
-        ["no_aplica", "· (Sentinel-2 no tiene térmico)"], ["no_aplica", "· (Sentinel-2 no tiene térmico)"],
+        ["no_aplica", "no aplica"], ["no_aplica", "no aplica"],
         ["sin_dato", "sin dato"]]
 
 
@@ -539,11 +538,11 @@ process.stdout.write(JSON.stringify([S.filasTablaA(it, 1), S.filasTablaB(it), S.
     filas = dict(re.findall(r'<tr data-i="(\d+)" class="fila ([a-z_]+)', ta))
     assert filas == {"0": "alerta", "1": "alerta", "2": "cero", "3": "sin_dato", "4": "cero_dudoso"}
     celdas = {i: re.findall(r"<td[^>]*>(.*?)</td>", f) for i, f in re.findall(r'<tr data-i="(\d+)"[^>]*>(.*?)</tr>', ta)}
-    assert celdas["3"][5] == "sin dato" and celdas["2"][5] == "0" and celdas["4"][5] == "0 (nube 62 %)"
+    assert celdas["3"][5] == "sin dato" and celdas["2"][5] == "0" and celdas["4"][5] == "0 (con nube)"
     assert 'class="fila alerta seleccionada"' in ta
     # dist_crater_km lo calcula swir/correr.py contra el centro de la caja (H8): el lat, lon de volcanoes.yaml, salvo
     # Cordón Caulle desde S220, que usa el vent (cráter de 2011; swir/volcanes_swir.yaml, centro: vent).
-    assert ("<th>Dist. al centro de la caja (punto del catálogo; en Cordón Caulle, desde el cambio de caja, cráter de 2011) (km)</th>"
+    assert ("<th>Distancia al centro de la caja (km)</th>"
             in ta)
     filas_b = [f for f in re.findall(r"<tr>(.*?)</tr>", tb) if "<td" in f]
     assert len(filas_b) == 5
@@ -554,14 +553,14 @@ process.stdout.write(JSON.stringify([S.filasTablaA(it, 1), S.filasTablaB(it), S.
         celdas_b[c[0]] = c[2:5]
     assert celdas_b == {
         "2026-12-02 14:31 UTC": ["sin dato", "sin dato", "sin dato"],
-        "2026-11-28 14:37 UTC": ["sin dato", "sin dato", "· (Sentinel-2 no tiene térmico)"],
-        "2026-11-26 14:37 UTC": ["0 (sin píxeles)", "0 (sin píxeles)", "· (Sentinel-2 no tiene térmico)"],
+        "2026-11-28 14:37 UTC": ["sin dato", "sin dato", "no aplica"],
+        "2026-11-26 14:37 UTC": ["0 (sin píxeles)", "0 (sin píxeles)", "no aplica"],
         "2026-11-24 14:31 UTC": ["≥ 61.2 (candidatos sin dato; candidatos bajo nube)",
                                  "≥ 80.5 (candidatos sin dato; candidatos bajo nube)",
                                  "≥ 12.4 (candidatos sin dato; candidatos bajo nube); Tb máx. 318.2 K; "
                                  "flujo 1.7 MW (experimental)"],
         "2026-11-21 14:37 UTC": ["40.1 (2 píxeles con posible reflejo)", "55 (2 píxeles con posible reflejo)",
-                                 "· (Sentinel-2 no tiene térmico)"],
+                                 "no aplica"],
     }
     # La columna de advertencias dice cuántos píxeles marcó la prueba de Planck y de cuántos térmicos por banda.
     fila_s2b = [f for f in filas_b if "2026-11-21" in f][0]
@@ -671,7 +670,7 @@ const b = (f) => ({error: null, plataforma: "Landsat-9", calidad: c(f).calidad,
 const fr = [0, 0.0001, 0.0049, 0.006, 0.62, 1];
 process.stdout.write(JSON.stringify([fr.map(f => S.marcaPisoA(c(f)).texto), fr.map(f => S.marcaPisoA(c(f)).tipo),
   fr.map(f => S.marcaBandaB(b(f), "swir1").texto), fr.map(f => S.textoNube(c(f)))]));""")
-    assert out[0] == ["0", "0 (nube <1 %)", "0 (nube <1 %)", "0 (nube 1 %)", "0 (nube 62 %)", "0 (nube 100 %)"]
+    assert out[0] == ["0"] + ["0 (con nube)"] * 5   # S239: el porcentaje, en la columna de al lado (out[3])
     assert out[1] == ["cero"] + ["cero_dudoso"] * 5
     assert out[2][:2] == ["0 (sin píxeles)", "0 (sin píxeles; nube <1 %)"]
     # la columna de nube de la tabla tampoco dice «0 %» con nube (Láscar, Landsat 2026-12-04, 0,29 %, lo decía)

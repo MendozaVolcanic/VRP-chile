@@ -8,7 +8,7 @@
 //
 // CÓMO DECIDE. No tiene criterio propio: aplica las funciones de la tarjeta de cada página (última detección y
 // rotuloVolcan, que incluye la nube de nubes.js) a las pasadas de esa noche. Esa noche cabe siempre en las 48 h de la
-// tarjeta (empezó hace 17 a 41 h), así que si la tarjeta dice «cubierto», «cráter no medido» o «sin datos», aquí nunca
+// tarjeta (empezó hace 17 a 41 h), así que si la tarjeta dice «Nublado», «cráter no medido» o «sin datos», aquí nunca
 // sale «sin anomalía». Al revés sí puede pasar: la tarjeta mira dos noches y ésta una. Un rótulo que este módulo no
 // conoce cuenta como «no se pudo mirar», no como calma.
 //
@@ -61,7 +61,7 @@
         const k = o.noMidio ? recs.filter(o.noMidio).length : 0;   // otra pasada sí lo midió; ésta pudo perder un foco chico
         r.sinAnomalia.push({ v, sinNube: !!(o.sinNube && o.sinNube(v, recs)), hueco: k, nota: k ? "cráter no medido en " + plural(k, "pasada", "pasadas") : "" });
       }
-      else if (/cubierto/.test(rotulo)) r.cubiertos.push({ v });
+      else if (/^Nublado/.test(rotulo)) r.cubiertos.push({ v });
       // Sin ninguna pasada y con el archivo escrito antes de que terminara la noche: todavía no le toca (los preliminares
       // se procesan una vez al día, cerca de las 13 UTC). No es lo mismo que haber buscado y no encontrar pasada.
       else if (!recs.length && !(Date.parse(d.updated || "") >= n.fin)) r.porProcesar.push({ v });
@@ -73,14 +73,18 @@
 
   const TITULO = "Última noche terminada, de las 18 a las 18 UTC, sólo pasadas nocturnas; cambia a la noche siguiente a las 11 UTC. " +
     "Mismo criterio que las tarjetas, pero ellas miran 48 h: una tarjeta puede mostrar calor de la noche anterior o de una pasada más nueva. " +
+    "«Calor en la cumbre» es una pasada lejana: su potencia quedó ubicada fuera del cráter, pero tuvo píxeles alertados en la cumbre. " +
     "«Cubierto» es la nubosidad de un modelo meteorológico (80 % o más en todas las pasadas de la noche), no una observación del cráter. " +
     "El valor es la última detección de la noche, no la mayor. Sin detección no quiere decir que el volcán esté tranquilo. Puede cambiar mientras llegan pasadas atrasadas.";
 
+  function nombres(r, mw) { return r.detecciones.map(x => x.v.display + " " + mw(x.vrp) + (x.v.fuente === "sombra_34" ? " (preliminar)" : "")).join(", "); }
+
   // cob: Map nombre -> texto del aviso de cobertura de esa noche (vacío o ausente: nada que decir)
   // filtro: lo que la persona apagó o encendió y cambia la cuenta (sensores, lejanas), o ""
-  function frase(r, cob, mw, filtro) {
+  // aparte (S239, index): los volcanes con detección no se nombran en la frase, porque están en las casillas de abajo
+  function frase(r, cob, mw, filtro, aparte) {
     const p = [];
-    if (r.cumbre.length) p.push(r.cumbre.length + " con calor en la cumbre en una pasada lejana, sin detección publicada");
+    if (r.cumbre.length) p.push(r.cumbre.length + " con calor en la cumbre, sin potencia publicada");
     if (r.cubiertos.length) p.push(plural(r.cubiertos.length, "cubierto", "cubiertos") + " (nube según modelo)");
     if (r.noMirados.length) p.push(plural(r.noMirados.length, "no se pudo mirar", "no se pudieron mirar"));
     if (r.porProcesar.length) p.push(r.porProcesar.length + " aún sin procesar");
@@ -93,21 +97,22 @@
     if (r.cargando) p.push("cargando " + r.cargando + " más");
     const medidos = r.total - r.noMirados.length - r.porProcesar.length;   // con 0, «0 con detección» se leería como calma
     return "Anoche (" + rotuloNoche(r.noche) + "): " + (!medidos ? "ningún volcán con pasadas medidas todavía" : r.detecciones.length + " de " + plural(r.total, "volcán", "volcanes") + " con detección" +
-      (r.detecciones.length ? ": " + r.detecciones.map(x => x.v.display + " " + mw(x.vrp) + (x.v.fuente === "sombra_34" ? " (preliminar)" : "")).join(", ") : "")) +
+      (r.detecciones.length && !aparte ? ": " + nombres(r, mw) : "")) +
       (p.length ? ". El resto: " + p.join(", ") : "") + "." + (filtro ? " " + filtro : "");
   }
-  function listas(r, cob) {   // los que no se pudieron mirar, una lista por motivo
+  function listas(r, cob, mw) {   // mw sólo si los nombres van aparte: entonces abren la lista
+      // los que no se pudieron mirar, una lista por motivo
     const motivos = [...new Set(r.noMirados.map(x => x.motivo))].map(m => ["No se pudieron mirar, " + m, r.noMirados.filter(x => x.motivo === m)]);
     const con = x => { const c = [x.nota, cob.get(x.v.name)].filter(Boolean).join("; "); return x.v.display + (c ? " (" + c + ")" : ""); };
-    return [["Calor en la cumbre en una pasada lejana, sin detección publicada", r.cumbre], ["Cubiertos, nube según modelo", r.cubiertos], ...motivos, ["Aún sin procesar", r.porProcesar], ["Sin anomalía", r.sinAnomalia]]
-      .filter(g => g[1].length).map(g => g[0] + ": " + g[1].map(con).join(", "));
+    return (mw && r.detecciones.length ? ["Con detección: " + nombres(r, mw)] : []).concat([["Calor en la cumbre, sin potencia publicada", r.cumbre], ["Cubiertos, nube según modelo", r.cubiertos], ...motivos, ["Aún sin procesar", r.porProcesar], ["Sin anomalía", r.sinAnomalia]]
+      .filter(g => g[1].length).map(g => g[0] + ": " + g[1].map(con).join(", ")));
   }
 
   function dibujar(host, r, cob, o) {
     const doc = host.ownerDocument || document;
     const hacer = (tag, cls, txt) => { const e = doc.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
-    const f = hacer("div", "anoche-frase", frase(r, cob, o.mw, o.filtro)), d = hacer("details", "anoche-detalle"), ls = listas(r, cob);
-    f.title = TITULO;
+    const f = hacer("div", "anoche-frase", frase(r, cob, o.mw, o.filtro, o.nombresAparte)), d = hacer("details", "anoche-detalle"), ls = listas(r, cob, o.nombresAparte ? o.mw : null);
+    // S239: el criterio va sólo en el plegado, no también en el globo de la frase
     d.open = host._anocheAbierto === true;   // se redibuja con cada dato nuevo: no cerrarle la lista a quien la está leyendo
     d.addEventListener("toggle", () => { host._anocheAbierto = d.open; });
     d.appendChild(hacer("summary", "", "Ver cuáles"));

@@ -51,8 +51,7 @@ FRONT = RAIZ / "frontend"
 pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="las vistas se prueban con node")
 
 # S223: a la vista, el mismo rótulo con o sin la cifra del archivo; la cifra va al globo.
-ROTULO = ("sensor saturado: cifra con el tope de escala, como MIROVA; no es una medición y puede quedar sobre o bajo el "
-          "calor real")
+ROTULO = ("sensor saturado: la cifra no es una medición")
 CON_CIFRA = CON_CERO = CON_NULL = SIN_CIFRA = ROTULO
 MINIMO_20 = "sólo se sabe que el calor fue al menos 20.00 MW (con el valor del archivo, lo que el sensor alcanzó a contar)"
 
@@ -189,7 +188,7 @@ def _previo_mosaico():
     src = (FRONT / "mosaico.html").read_text(encoding="utf-8")
     return ("const Periodo = {intervalo: () => [Date.parse(DATOS.t0), Date.parse(DATOS.t1)]};\nconst PERIODO = null;\n"
             "function eqVrpDisplay(r) { return r._y || 0; }\nfunction esValorCensurado() { return false; }\n"
-            + "\n".join(_fuente(src, f) for f in ("fmtVRP", "fmtLocalCL", "etiquetaSensorMosaico", "buildSparklineData",
+            + "\n".join(_fuente(src, f) for f in ("fmtVRP", "fmtLocalCL", "horaTarjeta", "etiquetaSensorMosaico", "buildSparklineData",
                                                   "etiquetaSolSparkline", "textoMaxDiaMosaico", "nombreSensor",
                                                   "avisoCraterMosaico")) + "\n")
 
