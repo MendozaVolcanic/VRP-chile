@@ -1528,7 +1528,7 @@ def aviso_recall_dia(alertas, pasadas_pub, coords, win, incluir=None):
     """(bloque para latest.json, flags, avisos de cobertura) del recall de día por pasada pareada (paridad_por_pasada).
 
     Una pasada sin record nuestro no es pérdida, pero tampoco puede dar un verde: si contarlas como perdidas cruzaría el límite,
-    o si no miramos ninguna, el audit queda DEGRADADO (el criterio de aviso_tabla_noche)."""
+    o si faltan más de las que miramos, el audit queda DEGRADADO (el criterio de aviso_tabla_noche)."""
     par = paridad_por_pasada(pasadas_mirova_con_vrp(alertas, coords, win), pasadas_pub, coords, incluir=incluir,
                              preferir_publicada=True)
     por, flags, avisos = {}, [], []
@@ -1542,11 +1542,12 @@ def aviso_recall_dia(alertas, pasadas_pub, coords, win, incluir=None):
         if n >= MIN_N_DIA and m and pct < lim:
             estado = "avisa"
             flags.append(f"recall {s} {pct:.1f}% < banda {lim}% (de día, {ok} de {m} pasadas; {_txt_descuento(k)})")
-        elif sin and (n == 0 or (n + sin >= MIN_N_DIA and 100.0 * ok / (m + sin) < lim)):
+        elif sin and (sin > n or (n + sin >= MIN_N_DIA and 100.0 * ok / (m + sin) < lim)):
             estado, motivo = "no_interpretable", f"{sin} pasadas de día con alerta de MIROVA sin record nuestro, contra {n} con record"
             avisos.append(f"recall de día {s} sin interpretar: {motivo}")
         elif n < MIN_N_DIA:
             estado, motivo = "sin_juzgar", f"publicamos {ok} de {n} pasadas de día con alerta de MIROVA, bajo el mínimo de {MIN_N_DIA}"
+            motivo += f" ({sin} más sin record nuestro)" if sin else ""
         elif not m:
             estado, motivo = "sin_juzgar", f"las {n} pasadas de día con alerta de MIROVA son pérdidas ya aceptadas"
         else:

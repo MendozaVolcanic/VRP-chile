@@ -118,9 +118,30 @@ def test_un_apagon_a_medias_que_puede_tapar_el_aviso_degrada():
     assert _medir(19, 1, sin_record=1)[0]["estado"] == "en_banda"                 # control: una suelta no cambia nada
 
 
+# ── Casos que pidió el verificador limpio ──
+def test_si_faltan_mas_pasadas_de_las_que_miramos_no_es_verde():
+    r, _, avisos = _medir(1, 0, sin_record=13)
+    assert r["estado"] == "no_interpretable" and len(avisos) == 1 and "13" in avisos[0]
+    r, _, avisos = _medir(5, 1, sin_record=2)
+    assert r["estado"] == "sin_juzgar" and avisos == [] and "2 más sin record nuestro" in r["motivo"]
+
+
+def test_el_apagon_cuenta_para_el_minimo():
+    assert _medir(9, 1, sin_record=5)[0]["estado"] == "no_interpretable"      # 10 miradas y 5 que faltan: 9 de 15
+
+
+def test_un_record_sin_calor_no_tapa_al_que_publica():
+    t = "2026-11-10 18:00"
+    al = [{"volcano": V, "sensor_bucket": "MODIS", "fecha_utc": t + ":00", "vrp_mw": 3.0, "source": "CONS"}]
+    pub = {(V, "MODIS"): [(t, False, None), ("2026-11-10 18:01", True, 3.0)]}
+    assert aa.aviso_recall_dia(al, pub, aa._coords_por_volcan(), WIN)[0]["por_sensor"]["MODIS"]["publicadas"] == 1
+
+
 def test_modis_sin_ningun_record_de_dia_avisa():
     recs = {V: [{"sensor": "MODIS_AQUA", "datetime_utc": "2026-12-10 05:00"}]}
     c = aa._coords_por_volcan()
+    assert len(aa.avisos_dia_modis_sin_records(recs, WIN, HOY, c, flag=True)) == 1
+    recs[V].append({"sensor": "MODIS_AQUA", "datetime_utc": "2026-10-20 18:00"})      # de día, pero fuera de la ventana
     assert len(aa.avisos_dia_modis_sin_records(recs, WIN, HOY, c, flag=True)) == 1
     recs[V].append({"sensor": "MODIS_AQUA", "datetime_utc": "2026-12-10 18:00"})
     assert aa.avisos_dia_modis_sin_records(recs, WIN, HOY, c, flag=True) == []
@@ -164,3 +185,30 @@ def test_main_si_la_cuenta_del_dia_falla_no_es_verde(correr, monkeypatch):  # no
     monkeypatch.setattr(aa, "aviso_recall_dia", cae)
     out, _ = correr()
     assert out["verdict"] == "DEGRADADO" and "error" in out["recall_dia"]
+
+
+def test_main_juzga_el_dia_desde_el_cese_y_vigila_modis(correr, monkeypatch):  # noqa: F811
+    """El recorte por cese es el de la noche, y la ceguera de MODIS llega al veredicto."""
+    visto, real = {}, aa.aviso_recall_dia
+    monkeypatch.setattr(aa, "aviso_recall_dia", lambda *a, **k: visto.update(k) or real(*a, **k))
+    hoy = aa.datetime.now(aa.timezone.utc).date()
+    corte = (hoy - timedelta(days=10)).isoformat()
+    original = aa.main
+
+    def con_cese():
+        monkeypatch.setattr(aa, "juzga_desde", lambda ceses, h: {"MODIS": None, "VIIRS750": None, "VIIRS375": corte})
+        monkeypatch.setattr(aa, "avisos_dia_modis_sin_records", lambda *a, **k: ["MODIS ciego de día"])
+        original()
+    monkeypatch.setattr(aa, "main", con_cese)
+    out, hist = correr()
+    dentro, antes = (hoy - timedelta(days=5)).isoformat(), (hoy - timedelta(days=11)).isoformat()
+    assert visto["incluir"](V, "VIIRS375", dentro) is True and visto["incluir"](V, "VIIRS375", antes) is False
+    assert out["verdict"] == "DEGRADADO" and "MODIS ciego de día" in out["cobertura"]["avisos"]
+    assert set(hist[-1]["recall_dia"].values()) == {None}
+
+
+def test_la_lista_conserva_el_motivo_del_cese():
+    rec = {s: {"n_noches": 3} for s in aa.SENSORS}
+    x = aa.lista_sin_juzgar(rec, {"MODIS": {"aviso": "MODIS sin juzgar: cese de Terra"}}, {})
+    assert [i["aviso"] for i in x if i["sensor"] == "MODIS"] == ["MODIS sin juzgar: cese de Terra"]
+    assert "3 noches" in next(i["aviso"] for i in x if i["sensor"] == "VIIRS375")
