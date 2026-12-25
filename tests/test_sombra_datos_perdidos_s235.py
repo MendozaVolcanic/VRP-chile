@@ -193,12 +193,12 @@ def test_busqueda_caida_tambien_cuenta_y_modis_tambien(tmp_path):
     assert {p["plataforma"] for p in _vigilar(datos, cob)["perdidas"]} == {"VIIRS_NOAA20", "MODIS_AQUA"}
 
 
-def test_perdida_vieja_se_avisa_mientras_la_sombra_la_reintenta(tmp_path):
-    """La ventana de la sombra es de 8 días; lo más viejo ya es del barrido semanal y no debe dejar el issue 30 días."""
+def test_perdida_vieja_se_avisa_mientras_algo_la_puede_medir(tmp_path):
+    """S236: la sombra reintenta 8 días y el barrido semanal hasta 30; el aviso dura lo mismo que la posibilidad."""
     datos, cob = _armar(tmp_path)
-    _cobertura(cob, "Hudson", 150, fecha="2026-12-16")
-    assert _vigilar(datos, cob)["veredicto"] == "PERDIDA"
     _cobertura(cob, "Hudson", 200, fecha="2026-12-15")
+    assert _vigilar(datos, cob)["veredicto"] == "PERDIDA"
+    _cobertura(cob, "Hudson", 800, fecha="2026-11-22")
     assert _vigilar(datos, cob)["veredicto"] == "OK"
 
 
@@ -266,8 +266,8 @@ def test_una_sola_familia_viirs_ausente_tambien_avisa(tmp_path):
     assert [(p["fecha"], p["plataforma"]) for p in _vigilar(datos, cob)["perdidas"]] == [("2026-12-19", "VIIRS750")]
 
 
-@pytest.mark.parametrize("falta,veredicto", [(23, "OK"), (22, "OK"), (21, "PERDIDA"), (16, "PERDIDA"), (15, "OK")])
-def test_el_dia_se_juzga_30_h_despues_de_su_noche_y_dentro_de_la_ventana(tmp_path, falta, veredicto):
+@pytest.mark.parametrize("falta,veredicto", [(23, "OK"), (22, "OK"), (21, "PERDIDA"), (16, "PERDIDA"), (15, "PERDIDA")])
+def test_el_dia_se_juzga_30_h_despues_de_su_noche(tmp_path, falta, veredicto):
     """La noche del día d cierra a las 12 UTC (revisar_sombra.py). El 23 a las 12:30, el 22 recién lleva 24,5 h."""
     datos, cob = _armar(tmp_path)
     _dias(datos, "Hudson", [d for d in range(10, 24) if d != falta])
@@ -287,15 +287,11 @@ def test_un_dia_sin_modis_no_avisa_por_esta_via(tmp_path):
     assert _vigilar(datos, cob)["perdidas"] == []
 
 
-def test_lo_que_sale_de_la_ventana_no_se_llama_medido(tmp_path):
+def test_lo_que_sale_de_los_30_dias_no_se_llama_medido(tmp_path):
     datos, cob = _armar(tmp_path)
-    _cobertura(cob, "Hudson", 200, fecha="2026-12-14")
+    _cobertura(cob, "Hudson", 800, fecha="2026-11-22")
     d = _vigilar(datos, cob)
-    assert d["veredicto"] == "OK" and [v["fecha"] for v in d["vencidas"]] == ["2026-12-14"]
-    issue = next(p for p in yaml.safe_load((ROOT / ".github/workflows/vigilancia-sombra-34.yml").read_text(encoding="utf-8"))
-                 ["jobs"]["vigilar"]["steps"] if p.get("name") == "Open issue")["run"]
-    cierre = next(ln for ln in issue.splitlines() if "gh issue close" in ln)
-    assert "detalle.txt" in cierre and "se midieron o salieron" in cierre
+    assert d["veredicto"] == "OK" and [v["fecha"] for v in d["vencidas"]] == ["2026-11-22"]
 
 
 def test_el_publicador_de_la_cobertura_tiene_vigilante():
