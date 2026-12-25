@@ -38,7 +38,17 @@ dentro del cráter, en el mismo lugar, sobre un entorno brillante. Ninguna parec
 
 - **Falsos positivos:** con 0 en 681, la tasa real queda bajo 0,6 % (límite superior de 95 %); con sol alto, 0 en 131, bajo 2,8 %.
 - **Por qué no se encendió:** la nube más brillante de los controles llegó a 59 en 1,6 um (Isluga, 2025-12-05; `s04_mirar.py`), bajo el corte de 70.
+- **Qué prueba el cero, y qué no:** ninguna toma de control llegó a la zona donde actúan los filtros quitados: ni un píxel con 1,6 um de 70 o
+  más, ni uno oscuro (0,86 um de 10 o menos) con 2,2 um sobre 2 (el máximo fue 1,16). Dice que en estos volcanes y fechas la nube no alcanza
+  el corte; no dice qué pasaría si lo alcanza. La prueba de superficies oscuras, en particular, casi no exigió a la variante.
 - **Lo que gana es poco:** 4 tomas de 743 en Láscar y Chillán, un píxel cada una. En esas 4 tomas v1.5 daba 0.
 - **El acuerdo de 4 en 4 no prueba nada por sí solo:** en Láscar, 35 % de las tomas en cero también tiene VRP mayor que 1 MW en un día.
 - **No se cambia el criterio después de ver esto.** Para concluir harían falta tomas que nadie haya visto, con un criterio escrito antes.
 - Tomas de días seguidos no son independientes. En 2025 la calma de los controles descansa sólo en VRP Chile.
+
+## Verificación independiente
+
+Otro modelo, con código propio, repitió las 1.871 tomas: cero diferencias en píxeles, marcadas y resultado de cada prueba. Volvió a bajar
+de la fuente las 4 marcadas y 16 de control, y las radiancias coinciden. Sembró píxeles sobre el corte en tomas reales y se marcan: el cero no es un
+instrumento muerto. También ve foco caliente compacto en las cuatro. No comprobó las otras 1.851 lecturas ni las fuentes de VRP contra
+su origen.
