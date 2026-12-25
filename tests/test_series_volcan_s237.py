@@ -456,6 +456,8 @@ def test_el_menu_de_arriba_lleva_a_las_series():
         assert re.search(r'<a href="series\.html"[^>]*>(?:📈 )?Series por volcán</a>', cab), pag
     s = _txt("index.html")
     assert 'const enMenu = document.getElementById("link-series"); if (enMenu) enMenu.href = juntas.href;' in s   # el volcán elegido
+    css = _txt("celular_index.css")   # S239: en celular el rótulo se cortaba y quedaba una columna vacía
+    assert re.search(r'#link-series \{ white-space: normal', css) and "a:nth-of-type(" not in css
 
 
 def test_los_recursos_existen_y_no_se_baja_el_archivo_pesado():
