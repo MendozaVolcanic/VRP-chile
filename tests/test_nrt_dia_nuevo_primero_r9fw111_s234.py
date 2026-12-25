@@ -255,7 +255,7 @@ def repo(tmp_path):
     (clon / "data/mirova_equivalent/Isluga.json").write_text(json.dumps(A), encoding="utf-8")
     (clon / "data/miniaturas/Isluga/indice.json").write_text("{}", encoding="utf-8")
     (clon / "scripts").mkdir()
-    for n in ("validar_parcial_nrt.py", "publicar_parcial_nrt.sh"):
+    for n in ("validar_parcial_nrt.py", "validar_tras_rebase.py", "publicar_parcial_nrt.sh"):
         shutil.copy(ROOT / "scripts" / n, clon / "scripts" / n)
     guion = clon / "scripts/publicar_parcial_nrt.sh"   # sin la espera entre intentos: sólo alarga la prueba
     sin_espera = re.sub(rb"\n  sleep [^\n]+", b"", guion.read_bytes().replace(b"\r\n", b"\n"))
