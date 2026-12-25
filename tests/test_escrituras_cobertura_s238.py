@@ -218,6 +218,15 @@ def test_motivo_explicado_gana_y_queda_la_primera_hora(u):
     assert _dos(u, vacia, a, b)["sin_record"] == [_sr(m, AQUA, "borde", "2026-12-06T00:00:00Z")]
 
 
+def test_si_uno_la_quita_y_el_otro_la_cambia_la_marca_se_queda(u):
+    m = "2026-12-05 07:40"
+    base = _cob([_falla("2026-12-05", AQUA, "07:45")], primera_hora={}, sin_record=[_sr(m, AQUA, "sin_explicacion")])
+    b = _cob([_falla("2026-12-05", AQUA, "07:45", etapa="procesamiento")], primera_hora={}, sin_record=[_sr(m, AQUA, "borde")])
+    d = _dos(u, base, _cob(primera_hora={}, sin_record=[]), b)
+    assert d["sin_record"] == b["sin_record"] and d["no_medidas"] == b["no_medidas"]
+    assert d["primera_hora"] == {AQUA: {"2026-12-05 07:45": "2026-12-24T01:00:00Z"}}, "sin hora propia vale la del día"
+
+
 def test_marca_de_noche_sin_pasada_solo_en_dias_cerrados(u):
     base = _cob(cerrados={"2026-12-04": [AQUA]}, sin_noche={"2026-12-04": [AQUA]})
     a = _cob(cerrados={"2026-12-04": [AQUA], "2026-12-05": [AQUA]}, sin_noche={"2026-12-04": [AQUA], "2026-12-05": [AQUA]})
@@ -225,6 +234,9 @@ def test_marca_de_noche_sin_pasada_solo_en_dias_cerrados(u):
     d = _dos(u, base, a, b)
     assert d["sin_pasada_nocturna"] == {"2026-12-05": [AQUA]}
     assert d["dias_cerrados"] == {"2026-12-04": [AQUA, N20], "2026-12-05": [AQUA]}
+    # Uno sacó el día 4 por antiguo y el otro recién le puso la marca: sin día cerrado no hay marca.
+    base = _cob(cerrados={"2026-12-04": [AQUA]})
+    assert _dos(u, base, _cob(), _cob(cerrados={"2026-12-04": [AQUA]}, sin_noche={"2026-12-04": [AQUA]}))["sin_pasada_nocturna"] == {}
 
 
 @pytest.mark.parametrize("con_lista", itertools.product([False, True], repeat=3))
