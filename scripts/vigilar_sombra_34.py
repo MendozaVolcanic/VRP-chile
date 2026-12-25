@@ -49,6 +49,19 @@ Un día sin record no tiene marca en el tablero: queda sólo en el issue. Si alg
 pendientes, la corrida siguiente abre otro.
 Una cobertura ausente o ilegible también es PERDIDA: quien no puede leer su insumo no puede decir OK.
 
+LOS 11 CON MIROVA (S237, --grupo 11; aprobado por Nicolás el 2026-12-25). El mismo aviso para los volcanes de nrt.yml:
+una pasada que lleva más de 30 h sin medirse. Cuenta lo que está en `no_medidas` y también lo que NASA ofreció y no dejó
+record (`sin_record` con motivo «otro» o «sin_explicacion»). POR QUÉ no se repite la regla de la sombra tal cual: en los
+11, casi todo lo que pasó de 30 h en diciembre no era una pérdida. No avisa por:
+  - una pasada de borde (scripts/borde_pasada.py): el satélite pasó de lado y no había volcán que medir;
+  - una pasada ya medida con el gránulo vecino: NASA corta la órbita en archivos de 5 o 6 minutos y el volcán puede quedar
+    en la juntura. Vale un record de la misma plataforma a 10 minutos o menos. En 750 m se exige además el record de 375 m
+    de ese vecino: 750 m no pide un píxel a menos de 5 km del cráter, y su vecino puede haber visto sólo la ladera.
+Un vecino que no alcanzó a medir la escena, o que tiene el cráter en su orilla (`crater_sin_posicion`), no cuenta. Las `sin_juicio`, anotadas antes de que existiera el motivo, esperan 8
+días: en ese plazo las vuelve a leer el NRT o el barrido del domingo y reciben el suyo; si no, avisan. Insumo malo es aviso, no silencio: cobertura ausente, ilegible, sin la lista `sin_record` o sin cambios en más de
+48 h (cada día cierra un día, así que cambia siempre: el mayor hueco de diciembre fue de 22 h), records ilegibles o matriz
+vacía. No mira días sin VIIRS ni si el NRT corre: eso lo vigilan otros flujos. Prueba: tests/test_aviso_11_s237.py.
+
 CUÁNDO EMPIEZA: no antes de --horas después de max(2026-11-03, --alta). --alta es la fecha en que el workflow de la
 sombra llegó a main (el workflow de vigilancia la pide a la API de GitHub); sin ella, se usa sólo el 2026-11-03.
 Antes de eso imprime ESPERA y no hay issue.
@@ -58,7 +71,7 @@ ESPERA y OK, 1 en CIEGA y PERDIDA. Un insumo ilegible no termina en traceback: c
 
 Uso: python scripts/vigilar_sombra_34.py [--dir data/sombra_34] [--workflow .github/workflows/sombra-34.yml]
        [--ahora AAAA-MM-DDTHH:MM:SSZ] [--alta AAAA-MM-DDTHH:MM:SSZ] [--horas 48] [--cobertura data/cobertura]
-       [--salida veredicto.json]
+       [--salida veredicto.json] [--grupo 11]
 """
 from __future__ import annotations
 
@@ -164,6 +177,15 @@ def dias_sin_viirs(ruta_json, volcan, ahora, horas=HORAS_PERDIDA):
     return out
 
 
+def _destino(dia, desde, ahora, horas):
+    """A cuál de las tres listas de pasadas_perdidas va algo del día `dia` que falta desde `desde`: 0, 1 o 2."""
+    # cobertura_publicada deja de publicarla al empezar el día `fecha` + 31
+    sale = datetime(dia.year, dia.month, dia.day, tzinfo=timezone.utc) + timedelta(days=DIAS_SEGUIMIENTO + 1)
+    if (ahora.date() - dia).days > DIAS_SEGUIMIENTO:
+        return 1
+    return 0 if ahora - desde > timedelta(hours=horas) or sale - desde <= timedelta(hours=horas) else 2
+
+
 def pasadas_perdidas(dir_cobertura, volcan, ahora, horas=HORAS_PERDIDA):
     """(perdidas, vencidas, recientes): entradas no medidas de los últimos 30 días publicadas hace más de `horas`, las que
     ya salieron de esos 30 días y las que todavía no cumplen `horas`. Un insumo que no se puede leer es una pérdida.
@@ -180,14 +202,7 @@ def pasadas_perdidas(dir_cobertura, volcan, ahora, horas=HORAS_PERDIDA):
             desde = _utc(e["desde_utc"])
             if desde is None:
                 return malo("cobertura con `desde_utc` ilegible")
-            # cobertura_publicada deja de publicarla al empezar el día `fecha` + 31
-            sale = datetime(dia.year, dia.month, dia.day, tzinfo=timezone.utc) + timedelta(days=DIAS_SEGUIMIENTO + 1)
-            if (ahora.date() - dia).days > DIAS_SEGUIMIENTO:
-                destino = vencidas
-            elif ahora - desde > timedelta(hours=horas) or sale - desde <= timedelta(hours=horas):
-                destino = out
-            else:
-                destino = recientes
+            destino = (out, vencidas, recientes)[_destino(dia, desde, ahora, horas)]
             destino.append({"volcano": volcan, "plataforma": e["plataforma"], "fecha": e["fecha"], "motivo": e["motivo"],
                             "pasadas": [p["minuto"] for p in e.get("pasadas") or []], "desde_utc": e["desde_utc"]})
         return out, vencidas, recientes
@@ -195,6 +210,107 @@ def pasadas_perdidas(dir_cobertura, volcan, ahora, horas=HORAS_PERDIDA):
         return malo("sin archivo de cobertura")
     except (OSError, ValueError, KeyError, TypeError) as e:
         return malo(f"cobertura ilegible ({type(e).__name__})")
+
+
+HORAS_CONGELADA = 48        # ver el docstring, LOS 11 CON MIROVA
+MINUTOS_VECINO = 10
+MOTIVO_SIN_RECORD = {"otro": "se bajó y no dejó record", "sin_explicacion": "NASA la ofreció y no quedó rastro",
+                     "sin_juicio": "no dejó record y sigue sin saber por qué"}
+# Con cualquier otro motivo_vacio la escena no se midió (pipeline/mirova_v750_codigo.py); el reflejo solar sí se miró.
+VECINO_MEDIDO = (None, "sunglint")
+
+
+def _minuto(texto):
+    return datetime.strptime(str(texto)[:16], "%Y-%m-%d %H:%M")
+
+
+def _pasadas_medidas(ruta_json):
+    """{plataforma: {minutos con record que midió la escena y vio el cráter entero}}. Lanza si el archivo no se puede leer."""
+    out = {}
+    for r in json.loads(Path(ruta_json).read_text(encoding="utf-8"))["records"]:
+        diag = r.get("diag_codigo_mirova") or {}
+        if diag.get("motivo_vacio") in VECINO_MEDIDO and not diag.get("crater_sin_posicion"):
+            out.setdefault(r["sensor"], set()).add(_minuto(r["datetime_utc"]))
+    return out
+
+
+def medida_por_el_vecino(plataforma, minuto, medidas):
+    """¿Hay record del gránulo vecino, de la misma plataforma, que haya visto el cráter? (ver el docstring)"""
+    t = _minuto(minuto)
+    de_375 = medidas.get(plataforma.removesuffix("_750"), set())
+    return any(abs(t - x) <= timedelta(minutes=MINUTOS_VECINO) and x in de_375 for x in medidas.get(plataforma, ()))
+
+
+def perdidas_de_los_11(dir_datos, dir_cobertura, volcan, ahora, horas=HORAS_PERDIDA):
+    """(perdidas, vencidas, recientes) de un volcán del NRT, una entrada por día y plataforma (ver el docstring)."""
+    malo = lambda m: ([{"volcano": volcan, "plataforma": None, "fecha": None, "pasadas": [], "desde_utc": None, "motivo": m}], [], [])
+    grupos = pasadas_perdidas(dir_cobertura, volcan, ahora, horas)
+    if any(p["plataforma"] is None for p in grupos[0]):
+        return grupos
+    try:
+        cob = json.loads((Path(dir_cobertura) / f"{volcan}.json").read_text(encoding="utf-8"))
+        if not isinstance(cob.get("sin_record"), list):
+            return malo("cobertura sin la lista `sin_record`")
+        al_dia = _utc(cob.get("actualizado_utc"))
+        if al_dia is None or ahora - al_dia > timedelta(hours=HORAS_CONGELADA):
+            return malo(f"cobertura sin cambios desde {cob.get('actualizado_utc')}")
+        # `desde_utc` de no_medidas es del día entero; `primera_hora`, de cada pasada (cobertura_publicada.py).
+        propias, grupos = grupos, ([], [], [])
+        for n, p in ((n, p) for n, g in enumerate(propias) for p in g):
+            horas_p = (cob.get("primera_hora") or {}).get(p["plataforma"]) or {}
+            con_hora = [m for m in p["pasadas"] if m in horas_p]
+            for m in con_hora:
+                desde = _utc(horas_p[m])
+                if desde is None:
+                    return malo("cobertura con `primera_hora` ilegible")
+                grupos[_destino(_minuto(m).date(), desde, ahora, horas)].append({**p, "pasadas": [m], "desde_utc": horas_p[m]})
+            if len(con_hora) < len(p["pasadas"]) or not p["pasadas"]:
+                grupos[n].append({**p, "pasadas": [m for m in p["pasadas"] if m not in horas_p]})
+        for x in cob["sin_record"]:
+            t, desde = _minuto(x["minuto"]), _utc(x["desde_utc"])
+            if desde is None:
+                return malo("cobertura con `desde_utc` ilegible")
+            if x["motivo"] == "borde" or (x["motivo"] == "sin_juicio" and ahora - desde <= timedelta(days=DIAS_VENTANA)):
+                continue
+            grupos[_destino(t.date(), desde, ahora, horas)].append(
+                {"volcano": volcan, "plataforma": x["plataforma"], "fecha": t.date().isoformat(), "pasadas": [x["minuto"]],
+                 "desde_utc": x["desde_utc"], "motivo": MOTIVO_SIN_RECORD.get(x["motivo"], x["motivo"])})
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+        return malo(f"cobertura ilegible ({type(e).__name__})")
+    try:
+        medidas = _pasadas_medidas(Path(dir_datos) / f"{volcan}.json")
+        if not medidas:
+            return malo("archivo de records vacío")
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+        return malo(f"records ilegibles ({type(e).__name__})")
+    out = []
+    for grupo in grupos:
+        juntas = {}
+        for p in grupo:
+            quedan = [m for m in p["pasadas"] if not m or not medida_por_el_vecino(p["plataforma"], m, medidas)]
+            if p["pasadas"] and not quedan and p["motivo"] != "busqueda_fallida":
+                continue
+            j = juntas.setdefault((p["fecha"], p["plataforma"]), {**p, "pasadas": [], "motivo": []})
+            j["pasadas"] = sorted({*j["pasadas"], *quedan}, key=str)
+            j["desde_utc"] = min(j["desde_utc"], p["desde_utc"])
+            j["motivo"] += [m for m in [p["motivo"].replace("pasadas_no_medidas", "no se pudo bajar o procesar")
+                                        .replace("busqueda_fallida", "la búsqueda en NASA no respondió")]
+                            if m not in j["motivo"]]
+        out.append([{**j, "motivo": "; ".join(j["motivo"])} for j in juntas.values()])
+    return tuple(out)
+
+
+def vigilar_11(dir_datos, volcanes, ahora, dir_cobertura):
+    out = {"grupo": "11", "ahora": ahora.strftime("%Y-%m-%dT%H:%M:%SZ"), "n_volcanes": len(volcanes), "ciegos": [],
+           "perdidas": [], "vencidas": [], "recientes": [], "sin_comprobar": []}
+    for v in volcanes:
+        for clave, xs in zip(("perdidas", "vencidas", "recientes"), perdidas_de_los_11(dir_datos, dir_cobertura, v, ahora)):
+            out[clave] += xs
+    if not volcanes:
+        out["perdidas"].append({"volcano": "los 11", "plataforma": None, "fecha": None, "pasadas": [], "desde_utc": None,
+                                "motivo": "la matriz de nrt.yml no trae volcanes: no se vigila ninguno"})
+    out["veredicto"] = "PERDIDA" if out["perdidas"] else "OK"
+    return out
 
 
 def vigilar(dir_datos, volcanes, ahora, horas=48, alta=None, dir_cobertura=None):
@@ -289,8 +405,9 @@ def componer_aviso(d, previo, abierto, run):
     POR QUÉ: una pérdida de hace tres semanas y una de anoche piden cosas distintas a quien lo mira, y un comentario
     diario que repite lo mismo se deja de leer. El cuerpo dice el estado de hoy; el comentario, sólo lo que cambió."""
     hoy = _utc(d["ahora"]).date()
+    los_11 = d.get("grupo") == "11"
     antes, siempre = _estado_de(previo) if abierto else ({}, [])
-    info = {_clave(p): p for p in d["perdidas"] + d["recientes"]}
+    info = {_clave(p): p for p in d["recientes"] + d["perdidas"]}
     pend = {_clave(p): p["pasadas"] for p in d["perdidas"]}
     rec = {_clave(p): p["pasadas"] for p in d["recientes"]}
     mudas = {(v, f) for v, f in d["sin_comprobar"]}
@@ -317,25 +434,29 @@ def componer_aviso(d, previo, abierto, run):
     else:
         accion = "refrescar" if pend or rec or dudosas else "cerrar"
 
-    lin = lambda claves, fuente: [_linea(k, fuente.get(k, []), hoy, (info.get(k) or {}).get("motivo", "")
+    info_rec = {_clave(p): p for p in d["recientes"]}   # S237: un mismo día puede tener una pérdida y otra reciente
+    lin = lambda claves, fuente, info=info: [_linea(k, fuente.get(k, []), hoy, (info.get(k) or {}).get("motivo", "")
                                          .replace("pasadas_no_medidas", "")) for k in claves]
     estado = base64.b64encode(zlib.compress(json.dumps(
         {"a": {**dudosas, **pend}, "x": siempre}, separators=(",", ":")).encode(), 9)).decode()
     cuerpo = _armar_texto(
-        "A la sombra de los 34 le faltan medidas: una pasada que no se pudo bajar o procesar (más de "
-        f"{HORAS_PERDIDA} h así), o un día sin VIIRS. Este texto se reescribe en cada vigilancia; el issue se cierra al "
+        ("A los 11 volcanes con MIROVA les faltan medidas: pasadas que NASA ofreció, que cubrían el volcán o no se pudo "
+         f"probar que no, y que llevan más de {HORAS_PERDIDA} h sin medirse" if los_11 else
+         "A la sombra de los 34 le faltan medidas: una pasada que no se pudo bajar o procesar (más de "
+         f"{HORAS_PERDIDA} h así), o un día sin VIIRS") + ". Este texto se reescribe en cada vigilancia; el issue se cierra al "
         f"medirse todo o al cumplir {DIAS_SEGUIMIENTO} días. Última: {d['ahora']}. Run: {run}",
         [("Pérdidas nuevas", lin(nuevas, pend)),
          ("Quedaron sin medir para siempre", lin(siempre, {})),
          ("Siguen pendientes", lin(siguen, pend)),
          ("Sin poder comprobar (vigilancia ciega)", lin(sorted(dudosas), dudosas)),
-         (f"Con menos de {HORAS_PERDIDA} h, todavía sin alarma", lin(sorted(rec), rec))],
-        f"\nEl tablero muestra las pasadas como «no medido».\n<!-- estado-vigilancia:{estado} -->", run)
+         (f"Con menos de {HORAS_PERDIDA} h, todavía sin alarma", lin(sorted(rec), rec, info_rec))],
+        ("\nEl tablero muestra como «no medido» sólo las que no se pudieron bajar o procesar." if los_11 else
+         "\nEl tablero muestra las pasadas como «no medido».") + f"\n<!-- estado-vigilancia:{estado} -->", run)
     comentario = None
     if accion == "cerrar":
         comentario = _armar_texto(
             f"Se cierra: no queda nada sin medir dentro de los {DIAS_SEGUIMIENTO} días. Run: {run}",
-            [("Medidas desde el aviso anterior", lin(sorted(medidas), antes)),
+            [("Medidas, o de borde, desde el aviso anterior" if los_11 else "Medidas desde el aviso anterior", lin(sorted(medidas), antes)),
              ("Salieron de los 30 días y quedan sin medir para siempre", lin(siempre, antes))], "", run)
     elif accion == "refrescar" and (nuevas or vencidas):
         comentario = _armar_texto(
@@ -360,6 +481,7 @@ def _main_aviso(a):
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
+    ap.add_argument("--grupo", choices=("34", "11"), default="34", help="11: los volcanes de nrt.yml (S237)")
     ap.add_argument("--dir", default="data/sombra_34")
     ap.add_argument("--workflow", default=".github/workflows/sombra-34.yml")
     # VIGILAR_SOMBRA_34_AHORA: sólo para que la prueba ejecute el paso real del workflow con un reloj fijo (VS34-02)
@@ -384,8 +506,14 @@ def main(argv=None):
     except (OSError, ValueError, KeyError, TypeError, yaml.YAMLError) as e:
         print(f"CIEGA: no se pudo leer la matriz de {a.workflow} ({type(e).__name__})")
         volcanes = []
-    d = vigilar(a.dir, volcanes, ahora, a.horas, _utc(a.alta), a.cobertura)
-    print(f"{d['veredicto']}: {len(volcanes)} volcanes, vigila desde {d['vigila_desde']}, ventana {a.horas:g} h")
+    if a.grupo == "11":
+        if not a.cobertura:
+            ap.error("--grupo 11 exige --cobertura")
+        d = vigilar_11(a.dir, volcanes, ahora, a.cobertura)
+        print(f"{d['veredicto']}: {len(volcanes)} volcanes con MIROVA, pasadas sin medir hace más de {HORAS_PERDIDA} h")
+    else:
+        d = vigilar(a.dir, volcanes, ahora, a.horas, _utc(a.alta), a.cobertura)
+        print(f"{d['veredicto']}: {len(volcanes)} volcanes, vigila desde {d['vigila_desde']}, ventana {a.horas:g} h")
     for c in d["ciegos"]:
         print(f"  - {c['volcano']}: {c['motivo']}" + (f" (último {c['ultimo']})" if c.get("ultimo") else ""))
     for clave, rotulo in (("perdidas", f"PASADAS PERDIDAS (no medidas hace más de {HORAS_PERDIDA} h)"),
