@@ -10,7 +10,9 @@
 #                 ventana por toma por rangos HTTP (S2: B5, B8A, B11, B12; Landsat: B1, B5, B6, B7), pasa a radiancia
 #                 TOA (metadato del producto y la tesela; en Landsat ML * DN + AL del MTL), recorta cada área,
 #                 clasifica con las reglas de cada sensor de swir/nhi.py, deja una toma por paso (tesela preferida,
-#                 T1 antes que RT, una fila WRS) y escribe data/laboratorio_nhi/<id>/serie.json y los PNG.
+#                 T1 antes que RT, una fila WRS) y escribe data/laboratorio_nhi/<id>/serie.json y los PNG. S237: las
+#                 tomas que no entran a la serie quedan en tomas_descartadas con su causa (y en tomas_fallidas las que
+#                 no se pudieron leer), para que el visor no deje el día vacío sin explicación.
 # Modelo/método : el de swir/nhi.py (NHI Tool v1.5; Genzano et al. 2020, Remote Sensing 12:3232).
 # Datos entrada : Sentinel-2 L1C de ESA en el bucket público sentinel-s2-l1c; Landsat 8/9 OLI C2 L1 de USGS; VRP de data/mirova_equivalent/ (VRP
 #                 Chile), latest_consolidado.csv (tabla de MIROVA del scraper) y, sólo en la carga histórica, el
@@ -347,6 +349,11 @@ def procesar_toma(item, areas, cache_prod, carpetas, cliente=None):
     return out
 
 
+def pct_con_dato(valido, mascara):
+    """Porcentaje entero del área con dato en todas las bandas, hacia abajo: nunca dice 100 si falta un píxel."""
+    return int(100 * int((valido & mascara).sum()) // max(int(mascara.sum()), 1))
+
+
 def procesar_radiancias(item_id, props, rad, transform, crs, meta, area, carpeta):
     """Clases, resumen del área y PNG de una toma ya recortada al área. Sentinel-2 (meta["sensor"] == "S2"): radiancia
     TOA de b703, b800, b1600 y b2200. Landsat ("L8" o "L9"): b400, b800, b1600 y b2200."""
@@ -363,6 +370,8 @@ def procesar_radiancias(item_id, props, rad, transform, crs, meta, area, carpeta
     else:
         mascara = nhi.mascara_caja(forma, transform, crs, area["lat"], area["lon"], area["semilado_m"])
     r = nhi.resumen_area(media, alta, extrema, rad["b1600"], rad["b2200"], valido, mascara)
+    if not r["area_completa"]:
+        r["pct_area_con_dato"] = pct_con_dato(valido, mascara)
     # POR QUÉ: un cero con el área tapada no es un cero térmico; la fracción del área tapada dice si la toma vio el
     # cráter. En Sentinel-2 se usa el filtro de nube y nieve iluminada del propio NHI Tool (b703 >= 70). En Landsat la
     # banda costera (b400 >= 70, que el NHI Tool usa sólo en el píxel extremo) pasa el umbral con cielo claro sobre la
@@ -565,6 +574,24 @@ def actualizar_fallidas(serie, errores, leidas, ahora=None):
     serie["tomas_fallidas"] = {i: f[i] for i in sorted(f) if _escena(i) not in escenas and paso_de_id(i) not in pasos}
 
 
+def actualizar_descartadas(serie, causas):
+    """Rastro de las tomas vistas que no quedaron en la serie: {id: {causa, ...}}. Causas: area_incompleta (la escena no
+    trae datos en toda el área; con fecha_utc y pct_area_con_dato), fuera_de_ventana (el recorte del área se sale de lo leído)
+    y repetida (otra versión de la misma pasada; `queda` es el id de la que está en la serie). `causas` son las de esta corrida.
+
+    POR QUÉ (S237): el satélite pasó y la toma se botó en silencio. Ese día quedaba vacío, igual que uno sin pasada, y se
+    podía leer como calma. Se recalcula entero cada vez: si después llega una versión completa de la misma pasada, la
+    incompleta pasa a repetida y deja de ser un hueco. De las tomas vistas antes de S237 no se guardó la causa y no se
+    inventa: el visor las reconoce porque están en ids_vistos y su pasada no está en la serie."""
+    quedan = {(t["fecha_utc"][:10], t["plataforma"]): t["id"] for t in serie["tomas"]}
+    ids = set(quedan.values())
+    d = dict(serie.get("tomas_descartadas", {}))
+    # En un grupo, una toma puede darse por repetida porque otra área la tiene: no borra la causa propia de ésta.
+    d.update({i: c for i, c in causas.items() if c["causa"] != "repetida" or i not in d})
+    serie["tomas_descartadas"] = {i: {"causa": "repetida", "queda": quedan[paso_de_id(i)]} if paso_de_id(i) in quedan else d[i]
+                                  for i in sorted(d) if i not in ids}
+
+
 def elegir_escenas(escenas, tomas):
     """Una escena Landsat por paso (fecha y satélite): T1 o T2 antes que RT, la fila WRS menor. Se salta el paso que ya
     tiene una toma T1 o T2 en la serie. Devuelve (elegidas, ids que quedan vistos sin leer)."""
@@ -595,14 +622,22 @@ def correr_grupo(areas, desde, hasta, raiz=RAIZ, osf=None, solo_vrp=False, hilos
         # en las mismas tomas hay que volver a leerlas (sólo en local, con --desde y --hasta acotados).
         ya = set() if rehacer else set.intersection(*(_ids_ya(series[a["id"]]) for a in areas))
         nuevas = {a["id"]: [] for a in areas}
+        # Lo que ya estaba en la serie también puede salir de ella: el T1 reemplaza a su RT.
+        causas = {a["id"]: {t["id"]: {"causa": "repetida"} for t in series[a["id"]]["tomas"]} for a in areas}
         vistos, fallidas, leidas = set(), set(), set()
         lugar = lugar_de_grupo(areas)
 
         def anotar(item_id, res):
             vistos.add(item_id); leidas.add(item_id)
             for aid, t in res.items():
-                if t is not None and t["area_completa"]:
+                if t is None:
+                    causas[aid][item_id] = {"causa": "fuera_de_ventana"}
+                elif t["area_completa"]:
                     nuevas[aid].append(t)
+                    causas[aid][item_id] = {"causa": "repetida"}          # sólo queda si otra versión le gana el lugar
+                else:
+                    causas[aid][item_id] = {"causa": "area_incompleta",
+                                            **{k: t[k] for k in ("fecha_utc", "pct_area_con_dato") if k in t}}
 
         def fallo(item_id, e):
             fallidas.add(item_id)
@@ -640,6 +675,8 @@ def correr_grupo(areas, desde, hasta, raiz=RAIZ, osf=None, solo_vrp=False, hilos
             # es la misma toma. Se lee una sola (T1 o T2 antes que RT, la fila menor) y la otra queda vista.
             escenas, repetidas = elegir_escenas(escenas, [t for s_ in series.values() for t in s_["tomas"]])
             vistos |= repetidas
+            for c in causas.values():
+                c.update({i: {"causa": "repetida"} for i in repetidas})
             intentadas += len(escenas)
             print(f"{'+'.join(carpetas)}: {len(escenas)} escenas Landsat nuevas entre {dl} y {hasta}", flush=True)
             # Pocas a la vez (hilos_landsat, 2): cada escena espera su download-request de USGS, y con 4 USGS
@@ -656,6 +693,7 @@ def correr_grupo(areas, desde, hasta, raiz=RAIZ, osf=None, solo_vrp=False, hilos
             serie["tomas"] = unir_tomas(serie["tomas"], nuevas[a["id"]], a["tesela"])
             serie["ids_vistos"] = sorted(set(serie.get("ids_vistos", [])) | (vistos - fallidas))
             actualizar_fallidas(serie, errores[a["id"]], leidas)
+            actualizar_descartadas(serie, causas[a["id"]])
             borrar_recortes_huerfanos(carpetas[a["id"]], {t["id"] for t in serie["tomas"]})
     for a in areas:
         cerrar_serie(a, series[a["id"]], carpetas[a["id"]], errores[a["id"]], raiz, osf)
