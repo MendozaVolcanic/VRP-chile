@@ -351,6 +351,14 @@ def test_no_regresion_contra_el_codigo_de_main_previo(tmp_path, monkeypatch):
     assert {c["estado"] for c in despues.pop("paridad_tabla_noche")["por_sensor"].values()} <= {"en_banda", "sin_juzgar"}
     for h in hist_d:
         h.pop("perdidas_tabla_noche")
+        assert set(h.pop("recall_por_luz")) == {"noche", "dia"}
+        assert set(h.pop("recall_dia").values()) == {None} and h.pop("sin_juzgar")
+    # S238: noche y día aparte; la noche decide la banda. El insumo es todo nocturno: da lo mismo que la cuenta de siempre.
+    por_luz = despues.pop("recall_por_luz")
+    assert por_luz["noche"] == despues["recall"] and all(c["n_noches"] == 0 for c in por_luz["dia"].values())
+    # S238: el día decide con su límite; sin alertas de día queda «sin juzgar», que se dice y no cambia el veredicto.
+    assert {c["estado"] for c in despues.pop("recall_dia")["por_sensor"].values()} == {"sin_juzgar"}
+    assert {x["sensor"] for x in despues.pop("sin_juzgar") if x["luz"] == "dia"} == set(aa.SENSORS)
     # S177: el conteo informativo de la regla de la tabla; el insumo no descarta ninguna fila.
     assert despues["cobertura"].pop("ocr_descartadas_por_tabla") == {}
     assert _sin_claves_nuevas(_sin_claves_s166(despues)) == antes

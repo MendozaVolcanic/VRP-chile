@@ -145,6 +145,7 @@ def test_main_la_publica_y_la_imprime_sin_mover_el_veredicto(correr, monkeypatch
     # S237: el aviso de la tabla sola usa la misma cuenta y sí decide (tests/test_auto_audit_aviso_tabla_noche_s237.py).
     # Se deja fijo para mirar aquí sólo la cuenta combinada, que sigue informando.
     monkeypatch.setattr(aa, "aviso_tabla_noche", lambda *a, **k: (out["paridad_tabla_noche"], [], []))
+    monkeypatch.setattr(aa, "aviso_recall_dia", lambda *a, **k: (out["recall_dia"], [], []))   # S238: también decide
     monkeypatch.setattr(aa, "paridad_por_pasada", rota)
     aa.main()
     assert "::warning::paridad por pasada: RuntimeError" in capsys.readouterr().out
@@ -158,6 +159,7 @@ def test_una_perdida_por_pasada_no_crea_flags(correr, monkeypatch):  # noqa: F81
     """El recall por pasada combinado (con OCR y día) en 0 no cambia flags ni veredicto: sólo decide la tabla sola, de noche (S237)."""
     antes, _ = correr()
     monkeypatch.setattr(aa, "aviso_tabla_noche", lambda *a, **k: (antes["paridad_tabla_noche"], [], []))
+    monkeypatch.setattr(aa, "aviso_recall_dia", lambda *a, **k: (antes["recall_dia"], [], []))   # S238: también decide
     cero = {"por_sensor": {s: {z: {"n_pasadas": 99, "recall_pct": 0.0} for z in ("noche", "dia")} for s in aa.SENSORS},
             "por_volcan_sensor": {}, "perdidas": [{"volcano": "Villarrica", "sensor": "VIIRS375", "luz": "noche",
                                                  "fecha_utc": "2026-11-10 05:00", "vrp_mirova_mw": 50.0, "vrp_es_piso": False}]}
