@@ -1,12 +1,12 @@
 {
- "generated_utc": "2026-12-24T16:56:02Z",
+ "generated_utc": "2026-12-25T10:08:32Z",
  "window": [
-  "2026-10-25",
-  "2026-12-24"
+  "2026-10-26",
+  "2026-12-25"
  ],
  "ventana_falsas": [
-  "2026-10-25",
-  "2026-12-24"
+  "2026-10-26",
+  "2026-12-25"
  ],
  "detector": {
   "vigente": "VIA_MODIS+VIA_V750+VIA_V375",
@@ -28,9 +28,9 @@
   "cobertura_propia_pct": 100.0,
   "dias_con_datos": 61,
   "dias_ventana": 61,
-  "ultimo_dia_con_datos": "2026-12-24",
+  "ultimo_dia_con_datos": "2026-12-25",
   "cola_sin_datos_dias": 0,
-  "gt_ultima_fecha_csv": "2026-12-24",
+  "gt_ultima_fecha_csv": "2026-12-25",
   "gt_stale_dias": 0,
   "alertas_diurnas_excluidas": 0,
   "ocr_descartadas_por_tabla": {},
@@ -39,48 +39,152 @@
  "criteria": "eje2 S119 (crater A10 + dash), loader canónico CONS∪OCR, referencia filtrada a pasadas nocturnas con la misma regla del pipeline (_reject_daytime, S124); S156: cada noche con records de su detector, flags sólo del vigente, D-9 SN, magnitud publicada por volcán y sensor, alertas protegidas (lectura A) nominales",
  "recall": {
   "MODIS": {
-   "n_noches": 14,
+   "n_noches": 15,
    "noches_sin_datos": 0,
-   "recall_crater_pct": 92.9,
-   "recall_dash_pct": 92.9
+   "recall_crater_pct": 93.3,
+   "recall_dash_pct": 93.3,
+   "noches_descontadas": 1,
+   "recall_crater_sin_aceptadas_pct": 100.0
   },
   "VIIRS750": {
-   "n_noches": 82,
+   "n_noches": 84,
    "noches_sin_datos": 0,
    "recall_crater_pct": 97.6,
-   "recall_dash_pct": 97.6
+   "recall_dash_pct": 97.6,
+   "noches_descontadas": 1,
+   "recall_crater_sin_aceptadas_pct": 98.8
   },
   "VIIRS375": {
-   "n_noches": 236,
+   "n_noches": 240,
    "noches_sin_datos": 0,
    "recall_crater_pct": 99.6,
    "recall_dash_pct": 99.6
   }
  },
+ "recall_por_luz": {
+  "noche": {
+   "MODIS": {
+    "n_noches": 12,
+    "noches_sin_datos": 0,
+    "recall_crater_pct": 100.0,
+    "recall_dash_pct": 100.0
+   },
+   "VIIRS750": {
+    "n_noches": 80,
+    "noches_sin_datos": 0,
+    "recall_crater_pct": 98.8,
+    "recall_dash_pct": 98.8
+   },
+   "VIIRS375": {
+    "n_noches": 237,
+    "noches_sin_datos": 0,
+    "recall_crater_pct": 99.2,
+    "recall_dash_pct": 99.2
+   }
+  },
+  "dia": {
+   "MODIS": {
+    "n_noches": 4,
+    "noches_sin_datos": 0,
+    "recall_crater_pct": 75.0,
+    "recall_dash_pct": 75.0,
+    "noches_descontadas": 1,
+    "recall_crater_sin_aceptadas_pct": 100.0
+   },
+   "VIIRS750": {
+    "n_noches": 28,
+    "noches_sin_datos": 0,
+    "recall_crater_pct": 96.4,
+    "recall_dash_pct": 96.4,
+    "noches_descontadas": 1,
+    "recall_crater_sin_aceptadas_pct": 100.0
+   },
+   "VIIRS375": {
+    "n_noches": 29,
+    "noches_sin_datos": 0,
+    "recall_crater_pct": 100.0,
+    "recall_dash_pct": 100.0
+   }
+  }
+ },
+ "recall_dia": {
+  "nota": "pasadas de día, desde el último cese de cada sensor; decide: bajo limite_pct hay flag",
+  "por_sensor": {
+   "MODIS": {
+    "n_pasadas": 4,
+    "publicadas": 3,
+    "descontadas": 1,
+    "pasadas_sin_record": 0,
+    "recall_pct": 100.0,
+    "limite_pct": 70.0,
+    "minimo": 15,
+    "estado": "sin_juzgar",
+    "motivo": "publicamos 3 de 4 pasadas de día con alerta de MIROVA, bajo el mínimo de 15"
+   },
+   "VIIRS750": {
+    "n_pasadas": 42,
+    "publicadas": 41,
+    "descontadas": 1,
+    "pasadas_sin_record": 0,
+    "recall_pct": 100.0,
+    "limite_pct": 80.0,
+    "minimo": 15,
+    "estado": "en_banda",
+    "motivo": null
+   },
+   "VIIRS375": {
+    "n_pasadas": 46,
+    "publicadas": 44,
+    "descontadas": 2,
+    "pasadas_sin_record": 0,
+    "recall_pct": 100.0,
+    "limite_pct": 80.0,
+    "minimo": 15,
+    "estado": "en_banda",
+    "motivo": null
+   }
+  }
+ },
+ "sin_juzgar": [
+  {
+   "luz": "noche",
+   "sensor": "MODIS",
+   "n": 12,
+   "minimo": 15,
+   "aviso": "MODIS sin juzgar: 12 noches con alerta nocturna de MIROVA desde el cese de Terra (se juzga desde 2026-12-02), bajo el mínimo de 15; su recall no puede dar flag y eso no es estar en banda. Lo anterior al cese (32 noches) está en plataformas.aparte y no decide"
+  },
+  {
+   "luz": "dia",
+   "sensor": "MODIS",
+   "n": 4,
+   "minimo": 15,
+   "aviso": "MODIS sin juzgar de día: publicamos 3 de 4 pasadas de día con alerta de MIROVA, bajo el mínimo de 15; eso no es estar en banda"
+  }
+ ],
  "recall_por_pasada": {
   "por_sensor": {
    "MODIS": {
-    "n_pasadas": 15,
+    "n_pasadas": 16,
     "pasadas_sin_record": 0,
-    "recall_pasada_pct": 93.3,
-    "n_noches": 14,
-    "noches_misma_pasada": 13,
-    "recall_noche_misma_pasada_pct": 92.9
+    "recall_pasada_pct": 93.8,
+    "n_noches": 15,
+    "noches_misma_pasada": 14,
+    "recall_noche_misma_pasada_pct": 93.3
    },
    "VIIRS750": {
-    "n_pasadas": 174,
+    "n_pasadas": 177,
     "pasadas_sin_record": 0,
     "recall_pasada_pct": 98.3,
-    "n_noches": 82,
-    "noches_misma_pasada": 80,
+    "n_noches": 84,
+    "noches_misma_pasada": 82,
     "recall_noche_misma_pasada_pct": 97.6
    },
    "VIIRS375": {
-    "n_pasadas": 413,
+    "n_pasadas": 419,
     "pasadas_sin_record": 0,
     "recall_pasada_pct": 98.3,
-    "n_noches": 236,
-    "noches_misma_pasada": 234,
+    "n_noches": 240,
+    "noches_misma_pasada": 238,
     "recall_noche_misma_pasada_pct": 99.2
    }
   },
@@ -118,11 +222,11 @@
     "recall_noche_misma_pasada_pct": 100.0
    },
    "Lascar|VIIRS375": {
-    "n_pasadas": 48,
+    "n_pasadas": 50,
     "pasadas_sin_record": 0,
     "recall_pasada_pct": 100.0,
-    "n_noches": 39,
-    "noches_misma_pasada": 39,
+    "n_noches": 40,
+    "noches_misma_pasada": 40,
     "recall_noche_misma_pasada_pct": 100.0
    },
    "Lascar|VIIRS750": {
@@ -134,11 +238,11 @@
     "recall_noche_misma_pasada_pct": 100.0
    },
    "Lastarria|VIIRS375": {
-    "n_pasadas": 24,
+    "n_pasadas": 25,
     "pasadas_sin_record": 0,
     "recall_pasada_pct": 100.0,
-    "n_noches": 23,
-    "noches_misma_pasada": 23,
+    "n_noches": 24,
+    "noches_misma_pasada": 24,
     "recall_noche_misma_pasada_pct": 100.0
    },
    "Lastarria|VIIRS750": {
@@ -150,28 +254,28 @@
     "recall_noche_misma_pasada_pct": 100.0
    },
    "NevadosDeChillan|MODIS": {
-    "n_pasadas": 15,
+    "n_pasadas": 16,
     "pasadas_sin_record": 0,
-    "recall_pasada_pct": 93.3,
-    "n_noches": 14,
-    "noches_misma_pasada": 13,
-    "recall_noche_misma_pasada_pct": 92.9
+    "recall_pasada_pct": 93.8,
+    "n_noches": 15,
+    "noches_misma_pasada": 14,
+    "recall_noche_misma_pasada_pct": 93.3
    },
    "NevadosDeChillan|VIIRS375": {
-    "n_pasadas": 153,
+    "n_pasadas": 156,
     "pasadas_sin_record": 0,
     "recall_pasada_pct": 98.7,
-    "n_noches": 48,
-    "noches_misma_pasada": 48,
+    "n_noches": 50,
+    "noches_misma_pasada": 50,
     "recall_noche_misma_pasada_pct": 100.0
    },
    "NevadosDeChillan|VIIRS750": {
-    "n_pasadas": 133,
+    "n_pasadas": 136,
     "pasadas_sin_record": 0,
-    "recall_pasada_pct": 99.2,
-    "n_noches": 47,
-    "noches_misma_pasada": 46,
-    "recall_noche_misma_pasada_pct": 97.9
+    "recall_pasada_pct": 99.3,
+    "n_noches": 49,
+    "noches_misma_pasada": 48,
+    "recall_noche_misma_pasada_pct": 98.0
    },
    "PlanchonPeteroa|VIIRS375": {
     "n_pasadas": 31,
@@ -223,21 +327,145 @@
    }
   }
  },
+ "paridad_tabla_noche": {
+  "nota": "tabla de MIROVA sin OCR, sólo pasadas nocturnas; decide: sobre umbral_perdidas hay flag",
+  "umbral_perdidas": {
+   "VIIRS375": 17,
+   "VIIRS750": 14,
+   "MODIS": 7
+  },
+  "ventana": [
+   "2026-10-26",
+   "2026-12-25"
+  ],
+  "dias_tabla": 61,
+  "por_sensor": {
+   "MODIS": {
+    "n_pasadas": 71,
+    "perdidas": 2,
+    "pasadas_sin_record": 0,
+    "recall_pct": 97.2,
+    "estado": "en_banda",
+    "filas_ilegibles": 0,
+    "dias_con_filas": 59
+   },
+   "VIIRS750": {
+    "n_pasadas": 154,
+    "perdidas": 3,
+    "pasadas_sin_record": 0,
+    "recall_pct": 98.1,
+    "estado": "en_banda",
+    "filas_ilegibles": 0,
+    "dias_con_filas": 61
+   },
+   "VIIRS375": {
+    "n_pasadas": 402,
+    "perdidas": 5,
+    "pasadas_sin_record": 0,
+    "recall_pct": 98.8,
+    "estado": "en_banda",
+    "filas_ilegibles": 0,
+    "dias_con_filas": 61
+   }
+  },
+  "perdidas": [
+   {
+    "volcano": "Chaiten",
+    "sensor": "MODIS",
+    "luz": "noche",
+    "fecha_utc": "2026-11-19 02:30",
+    "vrp_mirova_mw": 1.07,
+    "vrp_es_piso": false
+   },
+   {
+    "volcano": "PuyehueCordonCaulle",
+    "sensor": "VIIRS750",
+    "luz": "noche",
+    "fecha_utc": "2026-12-15 05:18",
+    "vrp_mirova_mw": 0.51,
+    "vrp_es_piso": false
+   },
+   {
+    "volcano": "PuyehueCordonCaulle",
+    "sensor": "VIIRS750",
+    "luz": "noche",
+    "fecha_utc": "2026-10-27 04:54",
+    "vrp_mirova_mw": 0.46,
+    "vrp_es_piso": false
+   },
+   {
+    "volcano": "NevadosDeChillan",
+    "sensor": "MODIS",
+    "luz": "noche",
+    "fecha_utc": "2026-11-12 01:15",
+    "vrp_mirova_mw": 0.44,
+    "vrp_es_piso": false
+   },
+   {
+    "volcano": "PuyehueCordonCaulle",
+    "sensor": "VIIRS375",
+    "luz": "noche",
+    "fecha_utc": "2026-11-07 06:30",
+    "vrp_mirova_mw": 0.36,
+    "vrp_es_piso": false
+   },
+   {
+    "volcano": "Tupungatito",
+    "sensor": "VIIRS375",
+    "luz": "noche",
+    "fecha_utc": "2026-12-03 05:00",
+    "vrp_mirova_mw": 0.18,
+    "vrp_es_piso": false
+   },
+   {
+    "volcano": "Tupungatito",
+    "sensor": "VIIRS750",
+    "luz": "noche",
+    "fecha_utc": "2026-11-07 05:30",
+    "vrp_mirova_mw": 0.11,
+    "vrp_es_piso": false
+   },
+   {
+    "volcano": "PuyehueCordonCaulle",
+    "sensor": "VIIRS375",
+    "luz": "noche",
+    "fecha_utc": "2026-11-04 05:42",
+    "vrp_mirova_mw": 0.09,
+    "vrp_es_piso": false
+   },
+   {
+    "volcano": "PlanchonPeteroa",
+    "sensor": "VIIRS375",
+    "luz": "noche",
+    "fecha_utc": "2026-12-07 05:24",
+    "vrp_mirova_mw": 0.07,
+    "vrp_es_piso": false
+   },
+   {
+    "volcano": "PlanchonPeteroa",
+    "sensor": "VIIRS375",
+    "luz": "noche",
+    "fecha_utc": "2026-11-05 05:24",
+    "vrp_mirova_mw": 0.06,
+    "vrp_es_piso": false
+   }
+  ]
+ },
  "recall_regla_original": {
   "MODIS": {
-   "n_noches": 14,
+   "n_noches": 15,
    "noches_sin_datos": 0,
-   "recall_crater_pct": 92.9,
-   "recall_dash_pct": 92.9
+   "recall_crater_pct": 93.3,
+   "recall_dash_pct": 93.3
   },
   "VIIRS750": {
-   "n_noches": 82,
+   "n_noches": 84,
    "noches_sin_datos": 0,
    "recall_crater_pct": 97.6,
    "recall_dash_pct": 97.6
   },
   "VIIRS375": {
-   "n_noches": 252,
+   "n_noches": 256,
    "noches_sin_datos": 0,
    "recall_crater_pct": 99.2,
    "recall_dash_pct": 99.2
@@ -253,15 +481,15 @@
    "ratio_mediano": 0.998
   },
   "Lascar": {
-   "n_noches": 54,
-   "ratio_mediano": 1.001
+   "n_noches": 55,
+   "ratio_mediano": 1.0
   },
   "Lastarria": {
-   "n_noches": 24,
-   "ratio_mediano": 0.983
+   "n_noches": 25,
+   "ratio_mediano": 0.982
   },
   "NevadosDeChillan": {
-   "n_noches": 107,
+   "n_noches": 112,
    "ratio_mediano": 1.0
   },
   "PlanchonPeteroa": {
@@ -303,9 +531,9 @@
    "pasadas_publicadas_por_noche": 1
   },
   "Lascar|VIIRS375": {
-   "n_noches": 39,
+   "n_noches": 40,
    "ratio_mediano": 1.0,
-   "pasadas_publicadas_por_noche": 1
+   "pasadas_publicadas_por_noche": 1.0
   },
   "Lascar|VIIRS750": {
    "n_noches": 15,
@@ -313,9 +541,9 @@
    "pasadas_publicadas_por_noche": 1
   },
   "Lastarria|VIIRS375": {
-   "n_noches": 23,
+   "n_noches": 24,
    "ratio_mediano": 0.983,
-   "pasadas_publicadas_por_noche": 1
+   "pasadas_publicadas_por_noche": 1.0
   },
   "Lastarria|VIIRS750": {
    "n_noches": 1,
@@ -323,19 +551,19 @@
    "pasadas_publicadas_por_noche": 1
   },
   "NevadosDeChillan|MODIS": {
-   "n_noches": 13,
-   "ratio_mediano": 0.982,
-   "pasadas_publicadas_por_noche": 1
+   "n_noches": 14,
+   "ratio_mediano": 0.994,
+   "pasadas_publicadas_por_noche": 1.0
   },
   "NevadosDeChillan|VIIRS375": {
-   "n_noches": 48,
+   "n_noches": 50,
    "ratio_mediano": 1.0,
    "pasadas_publicadas_por_noche": 4.0
   },
   "NevadosDeChillan|VIIRS750": {
-   "n_noches": 46,
-   "ratio_mediano": 0.999,
-   "pasadas_publicadas_por_noche": 3.5
+   "n_noches": 48,
+   "ratio_mediano": 1.0,
+   "pasadas_publicadas_por_noche": 3.0
   },
   "PlanchonPeteroa|VIIRS375": {
    "n_noches": 24,
@@ -370,19 +598,19 @@
  },
  "magnitud_ratio_by_npix": {
   "1px": {
-   "n_noches": 61,
-   "ratio_mediano": 0.991
+   "n_noches": 62,
+   "ratio_mediano": 0.99
   },
   "2px": {
-   "n_noches": 85,
-   "ratio_mediano": 0.995
+   "n_noches": 87,
+   "ratio_mediano": 0.997
   },
   "3-5px": {
-   "n_noches": 87,
+   "n_noches": 89,
    "ratio_mediano": 1.006
   },
   "6+px": {
-   "n_noches": 95,
+   "n_noches": 97,
    "ratio_mediano": 1.0
   }
  },
@@ -392,10 +620,12 @@
    "detector": "VIA_MODIS",
    "recall": {
     "MODIS": {
-     "n_noches": 14,
+     "n_noches": 15,
      "noches_sin_datos": 0,
-     "recall_crater_pct": 92.9,
-     "recall_dash_pct": 92.9
+     "recall_crater_pct": 93.3,
+     "recall_dash_pct": 93.3,
+     "noches_descontadas": 1,
+     "recall_crater_sin_aceptadas_pct": 100.0
     },
     "VIIRS750": {
      "n_noches": 0,
@@ -412,15 +642,15 @@
    },
    "magnitud_ratio_by_vol": {
     "NevadosDeChillan": {
-     "n_noches": 13,
-     "ratio_mediano": 0.982
+     "n_noches": 14,
+     "ratio_mediano": 0.994
     }
    },
    "magnitud_publicada_by_vol_sensor": {
     "NevadosDeChillan|MODIS": {
-     "n_noches": 13,
-     "ratio_mediano": 0.982,
-     "pasadas_publicadas_por_noche": 1
+     "n_noches": 14,
+     "ratio_mediano": 0.994,
+     "pasadas_publicadas_por_noche": 1.0
     }
    },
    "magnitud_ratio_by_npix": {
@@ -429,8 +659,8 @@
      "ratio_mediano": 1.325
     },
     "2px": {
-     "n_noches": 1,
-     "ratio_mediano": 2.188
+     "n_noches": 2,
+     "ratio_mediano": 1.597
     },
     "3-5px": {
      "n_noches": 2,
@@ -445,12 +675,12 @@
    "recall_por_pasada": {
     "por_sensor": {
      "MODIS": {
-      "n_pasadas": 15,
+      "n_pasadas": 16,
       "pasadas_sin_record": 0,
-      "recall_pasada_pct": 93.3,
-      "n_noches": 14,
-      "noches_misma_pasada": 13,
-      "recall_noche_misma_pasada_pct": 92.9
+      "recall_pasada_pct": 93.8,
+      "n_noches": 15,
+      "noches_misma_pasada": 14,
+      "recall_noche_misma_pasada_pct": 93.3
      },
      "VIIRS750": {
       "n_pasadas": 0,
@@ -471,12 +701,12 @@
     },
     "por_volcan_sensor": {
      "NevadosDeChillan|MODIS": {
-      "n_pasadas": 15,
+      "n_pasadas": 16,
       "pasadas_sin_record": 0,
-      "recall_pasada_pct": 93.3,
-      "n_noches": 14,
-      "noches_misma_pasada": 13,
-      "recall_noche_misma_pasada_pct": 92.9
+      "recall_pasada_pct": 93.8,
+      "n_noches": 15,
+      "noches_misma_pasada": 14,
+      "recall_noche_misma_pasada_pct": 93.3
      }
     }
    }
@@ -497,7 +727,7 @@
      "recall_dash_pct": null
     },
     "VIIRS375": {
-     "n_noches": 236,
+     "n_noches": 240,
      "noches_sin_datos": 0,
      "recall_crater_pct": 99.6,
      "recall_dash_pct": 99.6
@@ -513,15 +743,15 @@
      "ratio_mediano": 1.0
     },
     "Lascar": {
-     "n_noches": 39,
+     "n_noches": 40,
      "ratio_mediano": 1.0
     },
     "Lastarria": {
-     "n_noches": 23,
+     "n_noches": 24,
      "ratio_mediano": 0.983
     },
     "NevadosDeChillan": {
-     "n_noches": 48,
+     "n_noches": 50,
      "ratio_mediano": 1.0
     },
     "PlanchonPeteroa": {
@@ -553,17 +783,17 @@
      "pasadas_publicadas_por_noche": 1
     },
     "Lascar|VIIRS375": {
-     "n_noches": 39,
+     "n_noches": 40,
      "ratio_mediano": 1.0,
-     "pasadas_publicadas_por_noche": 1
+     "pasadas_publicadas_por_noche": 1.0
     },
     "Lastarria|VIIRS375": {
-     "n_noches": 23,
+     "n_noches": 24,
      "ratio_mediano": 0.983,
-     "pasadas_publicadas_por_noche": 1
+     "pasadas_publicadas_por_noche": 1.0
     },
     "NevadosDeChillan|VIIRS375": {
-     "n_noches": 48,
+     "n_noches": 50,
      "ratio_mediano": 1.0,
      "pasadas_publicadas_por_noche": 4.0
     },
@@ -590,20 +820,20 @@
    },
    "magnitud_ratio_by_npix": {
     "1px": {
-     "n_noches": 36,
-     "ratio_mediano": 0.985
+     "n_noches": 37,
+     "ratio_mediano": 0.983
     },
     "2px": {
-     "n_noches": 73,
+     "n_noches": 74,
      "ratio_mediano": 0.994
     },
     "3-5px": {
-     "n_noches": 72,
+     "n_noches": 73,
      "ratio_mediano": 1.007
     },
     "6+px": {
-     "n_noches": 54,
-     "ratio_mediano": 1.012
+     "n_noches": 55,
+     "ratio_mediano": 1.013
     }
    },
    "magnitud_noches_vrp_piso": {},
@@ -626,11 +856,11 @@
       "recall_noche_misma_pasada_pct": null
      },
      "VIIRS375": {
-      "n_pasadas": 413,
+      "n_pasadas": 419,
       "pasadas_sin_record": 0,
       "recall_pasada_pct": 98.3,
-      "n_noches": 236,
-      "noches_misma_pasada": 234,
+      "n_noches": 240,
+      "noches_misma_pasada": 238,
       "recall_noche_misma_pasada_pct": 99.2
      }
     },
@@ -652,27 +882,27 @@
       "recall_noche_misma_pasada_pct": 100.0
      },
      "Lascar|VIIRS375": {
-      "n_pasadas": 48,
+      "n_pasadas": 50,
       "pasadas_sin_record": 0,
       "recall_pasada_pct": 100.0,
-      "n_noches": 39,
-      "noches_misma_pasada": 39,
+      "n_noches": 40,
+      "noches_misma_pasada": 40,
       "recall_noche_misma_pasada_pct": 100.0
      },
      "Lastarria|VIIRS375": {
-      "n_pasadas": 24,
+      "n_pasadas": 25,
       "pasadas_sin_record": 0,
       "recall_pasada_pct": 100.0,
-      "n_noches": 23,
-      "noches_misma_pasada": 23,
+      "n_noches": 24,
+      "noches_misma_pasada": 24,
       "recall_noche_misma_pasada_pct": 100.0
      },
      "NevadosDeChillan|VIIRS375": {
-      "n_pasadas": 153,
+      "n_pasadas": 156,
       "pasadas_sin_record": 0,
       "recall_pasada_pct": 98.7,
-      "n_noches": 48,
-      "noches_misma_pasada": 48,
+      "n_noches": 50,
+      "noches_misma_pasada": 50,
       "recall_noche_misma_pasada_pct": 100.0
      },
      "PlanchonPeteroa|VIIRS375": {
@@ -720,10 +950,12 @@
      "recall_dash_pct": null
     },
     "VIIRS750": {
-     "n_noches": 82,
+     "n_noches": 84,
      "noches_sin_datos": 0,
      "recall_crater_pct": 97.6,
-     "recall_dash_pct": 97.6
+     "recall_dash_pct": 97.6,
+     "noches_descontadas": 1,
+     "recall_crater_sin_aceptadas_pct": 98.8
     },
     "VIIRS375": {
      "n_noches": 0,
@@ -750,8 +982,8 @@
      "ratio_mediano": 0.975
     },
     "NevadosDeChillan": {
-     "n_noches": 46,
-     "ratio_mediano": 0.999
+     "n_noches": 48,
+     "ratio_mediano": 1.0
     },
     "PuyehueCordonCaulle": {
      "n_noches": 13,
@@ -784,9 +1016,9 @@
      "pasadas_publicadas_por_noche": 1
     },
     "NevadosDeChillan|VIIRS750": {
-     "n_noches": 46,
-     "ratio_mediano": 0.999,
-     "pasadas_publicadas_por_noche": 3.5
+     "n_noches": 48,
+     "ratio_mediano": 1.0,
+     "pasadas_publicadas_por_noche": 3.0
     },
     "PuyehueCordonCaulle|VIIRS750": {
      "n_noches": 13,
@@ -809,11 +1041,11 @@
      "ratio_mediano": 1.039
     },
     "3-5px": {
-     "n_noches": 13,
-     "ratio_mediano": 1.001
+     "n_noches": 14,
+     "ratio_mediano": 1.002
     },
     "6+px": {
-     "n_noches": 33,
+     "n_noches": 34,
      "ratio_mediano": 1.0
     }
    },
@@ -829,11 +1061,11 @@
       "recall_noche_misma_pasada_pct": null
      },
      "VIIRS750": {
-      "n_pasadas": 174,
+      "n_pasadas": 177,
       "pasadas_sin_record": 0,
       "recall_pasada_pct": 98.3,
-      "n_noches": 82,
-      "noches_misma_pasada": 80,
+      "n_noches": 84,
+      "noches_misma_pasada": 82,
       "recall_noche_misma_pasada_pct": 97.6
      },
      "VIIRS375": {
@@ -879,12 +1111,12 @@
       "recall_noche_misma_pasada_pct": 100.0
      },
      "NevadosDeChillan|VIIRS750": {
-      "n_pasadas": 133,
+      "n_pasadas": 136,
       "pasadas_sin_record": 0,
-      "recall_pasada_pct": 99.2,
-      "n_noches": 47,
-      "noches_misma_pasada": 46,
-      "recall_noche_misma_pasada_pct": 97.9
+      "recall_pasada_pct": 99.3,
+      "n_noches": 49,
+      "noches_misma_pasada": 48,
+      "recall_noche_misma_pasada_pct": 98.0
      },
      "PuyehueCordonCaulle|VIIRS750": {
       "n_pasadas": 18,
@@ -907,7 +1139,7 @@
   }
  },
  "fuera_de_detector": {
-  "escena_invalida": 465
+  "escena_invalida": 466
  },
  "avisos_detector": [],
  "plataformas": {
@@ -942,78 +1174,76 @@
     "plataformas": [
      "Terra"
     ],
-    "detector": "VIA_MODIS",
-    "motivo": "cambio_de_detector",
-    "n_noches": 14,
+    "n_noches": 12,
     "minimo": 15,
-    "n_noches_aparte": 33,
-    "aviso": "MODIS sin juzgar: 14 noches con alerta de MIROVA desde el cambio de detector a la vía «código MIROVA» (VIA_MODIS, se juzga desde 2026-12-02), bajo el mínimo de 15; su recall no puede dar flag y eso no es estar en banda. Las noches anteriores son de otro detector, están en por_detector y no deciden"
+    "n_noches_aparte": 32,
+    "aviso": "MODIS sin juzgar: 12 noches con alerta nocturna de MIROVA desde el cese de Terra (se juzga desde 2026-12-02), bajo el mínimo de 15; su recall no puede dar flag y eso no es estar en banda. Lo anterior al cese (32 noches) está en plataformas.aparte y no decide"
    }
   },
   "avisos": [
-   "MODIS sin juzgar: 14 noches con alerta de MIROVA desde el cambio de detector a la vía «código MIROVA» (VIA_MODIS, se juzga desde 2026-12-02), bajo el mínimo de 15; su recall no puede dar flag y eso no es estar en banda. Las noches anteriores son de otro detector, están en por_detector y no deciden"
+   "MODIS sin juzgar: 12 noches con alerta nocturna de MIROVA desde el cese de Terra (se juzga desde 2026-12-02), bajo el mínimo de 15; su recall no puede dar flag y eso no es estar en banda. Lo anterior al cese (32 noches) está en plataformas.aparte y no decide"
   ],
   "aparte": {
    "detector": "VIA_MODIS+VIA_V750+VIA_V375",
    "recall": {
     "MODIS": {
-     "n_noches": 33,
+     "n_noches": 32,
      "noches_sin_datos": 0,
-     "recall_crater_pct": 97.0,
-     "recall_dash_pct": 97.0
+     "recall_crater_pct": 96.9,
+     "recall_dash_pct": 96.9
     },
     "VIIRS750": {
-     "n_noches": 12,
+     "n_noches": 10,
      "noches_sin_datos": 0,
      "recall_crater_pct": 100.0,
      "recall_dash_pct": 100.0
     },
     "VIIRS375": {
-     "n_noches": 37,
+     "n_noches": 31,
      "noches_sin_datos": 0,
-     "recall_crater_pct": 97.3,
-     "recall_dash_pct": 97.3
+     "recall_crater_pct": 96.8,
+     "recall_dash_pct": 96.8
     }
    },
    "magnitud_ratio_by_vol": {
     "Chaiten": {
-     "n_noches": 2,
-     "ratio_mediano": 1.514
+     "n_noches": 1,
+     "ratio_mediano": 2.056
     },
     "Isluga": {
      "n_noches": 4,
      "ratio_mediano": 0.99
     },
     "Lascar": {
-     "n_noches": 4,
-     "ratio_mediano": 1.173
+     "n_noches": 3,
+     "ratio_mediano": 1.333
     },
     "Lastarria": {
      "n_noches": 2,
      "ratio_mediano": 1.204
     },
     "NevadosDeChillan": {
-     "n_noches": 47,
-     "ratio_mediano": 1.035
+     "n_noches": 44,
+     "ratio_mediano": 1.036
     },
     "PlanchonPeteroa": {
-     "n_noches": 6,
-     "ratio_mediano": 1.124
+     "n_noches": 5,
+     "ratio_mediano": 1.238
     },
     "PuyehueCordonCaulle": {
-     "n_noches": 9,
+     "n_noches": 7,
      "ratio_mediano": 1.042
     },
     "Tupungatito": {
-     "n_noches": 6,
-     "ratio_mediano": 1.019
+     "n_noches": 5,
+     "ratio_mediano": 1.009
     }
    },
    "magnitud_publicada_by_vol_sensor": {
     "Chaiten|VIIRS375": {
-     "n_noches": 2,
-     "ratio_mediano": 1.514,
-     "pasadas_publicadas_por_noche": 2.0
+     "n_noches": 1,
+     "ratio_mediano": 2.056,
+     "pasadas_publicadas_por_noche": 3
     },
     "Isluga|VIIRS375": {
      "n_noches": 4,
@@ -1026,9 +1256,9 @@
      "pasadas_publicadas_por_noche": 1
     },
     "Lascar|VIIRS375": {
-     "n_noches": 3,
-     "ratio_mediano": 1.333,
-     "pasadas_publicadas_por_noche": 2
+     "n_noches": 2,
+     "ratio_mediano": 1.41,
+     "pasadas_publicadas_por_noche": 2.5
     },
     "Lastarria|VIIRS375": {
      "n_noches": 2,
@@ -1036,56 +1266,56 @@
      "pasadas_publicadas_por_noche": 1.5
     },
     "NevadosDeChillan|MODIS": {
-     "n_noches": 31,
-     "ratio_mediano": 1.043,
-     "pasadas_publicadas_por_noche": 3
+     "n_noches": 30,
+     "ratio_mediano": 1.04,
+     "pasadas_publicadas_por_noche": 3.0
     },
     "NevadosDeChillan|VIIRS375": {
-     "n_noches": 8,
-     "ratio_mediano": 1.012,
-     "pasadas_publicadas_por_noche": 6.0
+     "n_noches": 7,
+     "ratio_mediano": 1.018,
+     "pasadas_publicadas_por_noche": 6
     },
     "NevadosDeChillan|VIIRS750": {
-     "n_noches": 8,
-     "ratio_mediano": 1.022,
-     "pasadas_publicadas_por_noche": 5.5
+     "n_noches": 7,
+     "ratio_mediano": 1.034,
+     "pasadas_publicadas_por_noche": 5
     },
     "PlanchonPeteroa|VIIRS375": {
-     "n_noches": 6,
-     "ratio_mediano": 1.124,
-     "pasadas_publicadas_por_noche": 2.0
+     "n_noches": 5,
+     "ratio_mediano": 1.238,
+     "pasadas_publicadas_por_noche": 2
     },
     "PuyehueCordonCaulle|VIIRS375": {
-     "n_noches": 5,
-     "ratio_mediano": 1.003,
-     "pasadas_publicadas_por_noche": 4
+     "n_noches": 4,
+     "ratio_mediano": 0.961,
+     "pasadas_publicadas_por_noche": 3.5
     },
     "PuyehueCordonCaulle|VIIRS750": {
-     "n_noches": 4,
-     "ratio_mediano": 1.18,
-     "pasadas_publicadas_por_noche": 2.0
+     "n_noches": 3,
+     "ratio_mediano": 1.318,
+     "pasadas_publicadas_por_noche": 2
     },
     "Tupungatito|VIIRS375": {
-     "n_noches": 6,
-     "ratio_mediano": 1.019,
-     "pasadas_publicadas_por_noche": 2.5
+     "n_noches": 5,
+     "ratio_mediano": 1.009,
+     "pasadas_publicadas_por_noche": 3
     }
    },
    "magnitud_ratio_by_npix": {
     "1px": {
-     "n_noches": 5,
-     "ratio_mediano": 0.963
+     "n_noches": 4,
+     "ratio_mediano": 0.798
     },
     "2px": {
-     "n_noches": 13,
-     "ratio_mediano": 1.011
+     "n_noches": 12,
+     "ratio_mediano": 1.084
     },
     "3-5px": {
-     "n_noches": 16,
-     "ratio_mediano": 1.023
+     "n_noches": 13,
+     "ratio_mediano": 1.029
     },
     "6+px": {
-     "n_noches": 46,
+     "n_noches": 42,
      "ratio_mediano": 1.04
     }
    },
@@ -1093,28 +1323,28 @@
    "recall_por_pasada": {
     "por_sensor": {
      "MODIS": {
-      "n_pasadas": 79,
+      "n_pasadas": 77,
       "pasadas_sin_record": 0,
-      "recall_pasada_pct": 93.7,
-      "n_noches": 33,
-      "noches_misma_pasada": 32,
-      "recall_noche_misma_pasada_pct": 97.0
+      "recall_pasada_pct": 93.5,
+      "n_noches": 32,
+      "noches_misma_pasada": 31,
+      "recall_noche_misma_pasada_pct": 96.9
      },
      "VIIRS750": {
-      "n_pasadas": 33,
+      "n_pasadas": 28,
       "pasadas_sin_record": 0,
-      "recall_pasada_pct": 97.0,
-      "n_noches": 12,
-      "noches_misma_pasada": 12,
+      "recall_pasada_pct": 96.4,
+      "n_noches": 10,
+      "noches_misma_pasada": 10,
       "recall_noche_misma_pasada_pct": 100.0
      },
      "VIIRS375": {
-      "n_pasadas": 65,
+      "n_pasadas": 52,
       "pasadas_sin_record": 0,
-      "recall_pasada_pct": 98.5,
-      "n_noches": 37,
-      "noches_misma_pasada": 36,
-      "recall_noche_misma_pasada_pct": 97.3
+      "recall_pasada_pct": 98.1,
+      "n_noches": 31,
+      "noches_misma_pasada": 30,
+      "recall_noche_misma_pasada_pct": 96.8
      }
     },
     "por_volcan_sensor": {
@@ -1127,12 +1357,12 @@
       "recall_noche_misma_pasada_pct": 0.0
      },
      "Chaiten|VIIRS375": {
-      "n_pasadas": 3,
+      "n_pasadas": 2,
       "pasadas_sin_record": 0,
-      "recall_pasada_pct": 66.7,
-      "n_noches": 3,
-      "noches_misma_pasada": 2,
-      "recall_noche_misma_pasada_pct": 66.7
+      "recall_pasada_pct": 50.0,
+      "n_noches": 2,
+      "noches_misma_pasada": 1,
+      "recall_noche_misma_pasada_pct": 50.0
      },
      "Isluga|VIIRS375": {
       "n_pasadas": 4,
@@ -1151,11 +1381,11 @@
       "recall_noche_misma_pasada_pct": 100.0
      },
      "Lascar|VIIRS375": {
-      "n_pasadas": 3,
+      "n_pasadas": 2,
       "pasadas_sin_record": 0,
       "recall_pasada_pct": 100.0,
-      "n_noches": 3,
-      "noches_misma_pasada": 3,
+      "n_noches": 2,
+      "noches_misma_pasada": 2,
       "recall_noche_misma_pasada_pct": 100.0
      },
      "Lastarria|VIIRS375": {
@@ -1167,59 +1397,59 @@
       "recall_noche_misma_pasada_pct": 100.0
      },
      "NevadosDeChillan|MODIS": {
-      "n_pasadas": 77,
+      "n_pasadas": 75,
       "pasadas_sin_record": 0,
-      "recall_pasada_pct": 94.8,
-      "n_noches": 31,
-      "noches_misma_pasada": 31,
+      "recall_pasada_pct": 94.7,
+      "n_noches": 30,
+      "noches_misma_pasada": 30,
       "recall_noche_misma_pasada_pct": 100.0
      },
      "NevadosDeChillan|VIIRS375": {
-      "n_pasadas": 29,
+      "n_pasadas": 24,
       "pasadas_sin_record": 0,
       "recall_pasada_pct": 100.0,
-      "n_noches": 8,
-      "noches_misma_pasada": 8,
+      "n_noches": 7,
+      "noches_misma_pasada": 7,
       "recall_noche_misma_pasada_pct": 100.0
      },
      "NevadosDeChillan|VIIRS750": {
-      "n_pasadas": 28,
+      "n_pasadas": 24,
       "pasadas_sin_record": 0,
       "recall_pasada_pct": 100.0,
-      "n_noches": 8,
-      "noches_misma_pasada": 8,
+      "n_noches": 7,
+      "noches_misma_pasada": 7,
       "recall_noche_misma_pasada_pct": 100.0
      },
      "PlanchonPeteroa|VIIRS375": {
-      "n_pasadas": 7,
-      "pasadas_sin_record": 0,
-      "recall_pasada_pct": 100.0,
-      "n_noches": 6,
-      "noches_misma_pasada": 6,
-      "recall_noche_misma_pasada_pct": 100.0
-     },
-     "PuyehueCordonCaulle|VIIRS375": {
-      "n_pasadas": 10,
+      "n_pasadas": 5,
       "pasadas_sin_record": 0,
       "recall_pasada_pct": 100.0,
       "n_noches": 5,
       "noches_misma_pasada": 5,
       "recall_noche_misma_pasada_pct": 100.0
      },
-     "PuyehueCordonCaulle|VIIRS750": {
-      "n_pasadas": 5,
+     "PuyehueCordonCaulle|VIIRS375": {
+      "n_pasadas": 7,
       "pasadas_sin_record": 0,
-      "recall_pasada_pct": 80.0,
+      "recall_pasada_pct": 100.0,
       "n_noches": 4,
       "noches_misma_pasada": 4,
       "recall_noche_misma_pasada_pct": 100.0
      },
+     "PuyehueCordonCaulle|VIIRS750": {
+      "n_pasadas": 4,
+      "pasadas_sin_record": 0,
+      "recall_pasada_pct": 75.0,
+      "n_noches": 3,
+      "noches_misma_pasada": 3,
+      "recall_noche_misma_pasada_pct": 100.0
+     },
      "Tupungatito|VIIRS375": {
-      "n_pasadas": 7,
+      "n_pasadas": 6,
       "pasadas_sin_record": 0,
       "recall_pasada_pct": 100.0,
-      "n_noches": 6,
-      "noches_misma_pasada": 6,
+      "n_noches": 5,
+      "noches_misma_pasada": 5,
       "recall_noche_misma_pasada_pct": 100.0
      }
     }
@@ -1230,174 +1460,6 @@
   "lectura": "A",
   "umbral_mw": 1.0,
   "lista": [
-   {
-    "volcano": "NevadosDeChillan",
-    "sensor": "VIIRS375",
-    "fecha_utc": "2026-10-25 04:36",
-    "vrp_mirova_mw": 9.94,
-    "detector": "VIA_V375",
-    "estado": "publicada",
-    "detector_records": [
-     "VIA_V375"
-    ],
-    "noche_publicada_otra_pasada": true,
-    "referencia_sospechosa": false,
-    "perdida_aceptada": false
-   },
-   {
-    "volcano": "NevadosDeChillan",
-    "sensor": "VIIRS750",
-    "fecha_utc": "2026-10-25 04:36",
-    "vrp_mirova_mw": 4.79,
-    "detector": "VIA_V750",
-    "estado": "publicada",
-    "detector_records": [
-     "VIA_V750"
-    ],
-    "noche_publicada_otra_pasada": true,
-    "referencia_sospechosa": false,
-    "perdida_aceptada": false
-   },
-   {
-    "volcano": "NevadosDeChillan",
-    "sensor": "VIIRS375",
-    "fecha_utc": "2026-10-25 05:30",
-    "vrp_mirova_mw": 11.3,
-    "detector": "VIA_V375",
-    "estado": "publicada",
-    "detector_records": [
-     "VIA_V375"
-    ],
-    "noche_publicada_otra_pasada": true,
-    "referencia_sospechosa": false,
-    "perdida_aceptada": false
-   },
-   {
-    "volcano": "NevadosDeChillan",
-    "sensor": "VIIRS750",
-    "fecha_utc": "2026-10-25 05:30",
-    "vrp_mirova_mw": 40.29,
-    "detector": "VIA_V750",
-    "estado": "publicada",
-    "detector_records": [
-     "VIA_V750"
-    ],
-    "noche_publicada_otra_pasada": true,
-    "referencia_sospechosa": false,
-    "perdida_aceptada": false
-   },
-   {
-    "volcano": "PuyehueCordonCaulle",
-    "sensor": "VIIRS750",
-    "fecha_utc": "2026-10-25 05:30",
-    "vrp_mirova_mw": 1.48,
-    "detector": "VIA_V750",
-    "estado": "publicada",
-    "detector_records": [
-     "VIA_V750"
-    ],
-    "noche_publicada_otra_pasada": true,
-    "referencia_sospechosa": false,
-    "perdida_aceptada": false
-   },
-   {
-    "volcano": "NevadosDeChillan",
-    "sensor": "VIIRS375",
-    "fecha_utc": "2026-10-25 06:12",
-    "vrp_mirova_mw": 13.71,
-    "detector": "VIA_V375",
-    "estado": "publicada",
-    "detector_records": [
-     "VIA_V375"
-    ],
-    "noche_publicada_otra_pasada": true,
-    "referencia_sospechosa": false,
-    "perdida_aceptada": false
-   },
-   {
-    "volcano": "NevadosDeChillan",
-    "sensor": "VIIRS750",
-    "fecha_utc": "2026-10-25 06:12",
-    "vrp_mirova_mw": 14.23,
-    "detector": "VIA_V750",
-    "estado": "publicada",
-    "detector_records": [
-     "VIA_V750"
-    ],
-    "noche_publicada_otra_pasada": true,
-    "referencia_sospechosa": false,
-    "perdida_aceptada": false
-   },
-   {
-    "volcano": "NevadosDeChillan",
-    "sensor": "VIIRS375",
-    "fecha_utc": "2026-10-25 06:54",
-    "vrp_mirova_mw": 5.42,
-    "detector": "VIA_V375",
-    "estado": "publicada",
-    "detector_records": [
-     "VIA_V375"
-    ],
-    "noche_publicada_otra_pasada": true,
-    "referencia_sospechosa": false,
-    "perdida_aceptada": false
-   },
-   {
-    "volcano": "NevadosDeChillan",
-    "sensor": "MODIS",
-    "fecha_utc": "2026-10-25 07:20",
-    "vrp_mirova_mw": 3.79,
-    "detector": "VIA_MODIS",
-    "estado": "publicada",
-    "detector_records": [
-     "VIA_MODIS"
-    ],
-    "noche_publicada_otra_pasada": true,
-    "referencia_sospechosa": false,
-    "perdida_aceptada": false
-   },
-   {
-    "volcano": "NevadosDeChillan",
-    "sensor": "VIIRS375",
-    "fecha_utc": "2026-10-25 19:30",
-    "vrp_mirova_mw": 39.47,
-    "detector": "VIA_V375",
-    "estado": "publicada",
-    "detector_records": [
-     "VIA_V375"
-    ],
-    "noche_publicada_otra_pasada": true,
-    "referencia_sospechosa": false,
-    "perdida_aceptada": false
-   },
-   {
-    "volcano": "NevadosDeChillan",
-    "sensor": "VIIRS750",
-    "fecha_utc": "2026-10-25 19:30",
-    "vrp_mirova_mw": 26.75,
-    "detector": "VIA_V750",
-    "estado": "publicada",
-    "detector_records": [
-     "VIA_V750"
-    ],
-    "noche_publicada_otra_pasada": true,
-    "referencia_sospechosa": false,
-    "perdida_aceptada": false
-   },
-   {
-    "volcano": "NevadosDeChillan",
-    "sensor": "MODIS",
-    "fecha_utc": "2026-10-25 21:00",
-    "vrp_mirova_mw": 20.11,
-    "detector": "VIA_MODIS",
-    "estado": "publicada",
-    "detector_records": [
-     "VIA_MODIS"
-    ],
-    "noche_publicada_otra_pasada": true,
-    "referencia_sospechosa": false,
-    "perdida_aceptada": false
-   },
    {
     "volcano": "NevadosDeChillan",
     "sensor": "MODIS",
@@ -2503,7 +2565,7 @@
     ],
     "noche_publicada_otra_pasada": true,
     "referencia_sospechosa": false,
-    "perdida_aceptada": false
+    "perdida_aceptada": true
    },
    {
     "volcano": "NevadosDeChillan",
@@ -4240,7 +4302,7 @@
     ],
     "noche_publicada_otra_pasada": true,
     "referencia_sospechosa": false,
-    "perdida_aceptada": false
+    "perdida_aceptada": true
    },
    {
     "volcano": "Chaiten",
@@ -5360,7 +5422,7 @@
     ],
     "noche_publicada_otra_pasada": true,
     "referencia_sospechosa": false,
-    "perdida_aceptada": false
+    "perdida_aceptada": true
    },
    {
     "volcano": "NevadosDeChillan",
@@ -7391,14 +7453,115 @@
     "noche_publicada_otra_pasada": true,
     "referencia_sospechosa": false,
     "perdida_aceptada": false
+   },
+   {
+    "volcano": "NevadosDeChillan",
+    "sensor": "VIIRS375",
+    "fecha_utc": "2026-12-24 18:06",
+    "vrp_mirova_mw": 3.68,
+    "detector": "VIA_V375",
+    "estado": "publicada",
+    "detector_records": [
+     "VIA_V375"
+    ],
+    "noche_publicada_otra_pasada": true,
+    "referencia_sospechosa": false,
+    "perdida_aceptada": false
+   },
+   {
+    "volcano": "NevadosDeChillan",
+    "sensor": "VIIRS750",
+    "fecha_utc": "2026-12-24 18:06",
+    "vrp_mirova_mw": 26.67,
+    "detector": "VIA_V750",
+    "estado": "publicada",
+    "detector_records": [
+     "VIA_V750"
+    ],
+    "noche_publicada_otra_pasada": true,
+    "referencia_sospechosa": false,
+    "perdida_aceptada": false
+   },
+   {
+    "volcano": "NevadosDeChillan",
+    "sensor": "VIIRS750",
+    "fecha_utc": "2026-12-24 19:06",
+    "vrp_mirova_mw": 34.4,
+    "detector": "VIA_V750",
+    "estado": "publicada",
+    "detector_records": [
+     "VIA_V750"
+    ],
+    "noche_publicada_otra_pasada": true,
+    "referencia_sospechosa": false,
+    "perdida_aceptada": false
+   },
+   {
+    "volcano": "NevadosDeChillan",
+    "sensor": "MODIS",
+    "fecha_utc": "2026-12-24 21:15",
+    "vrp_mirova_mw": 19.29,
+    "detector": "VIA_MODIS",
+    "estado": "publicada",
+    "detector_records": [
+     "VIA_MODIS"
+    ],
+    "noche_publicada_otra_pasada": true,
+    "referencia_sospechosa": false,
+    "perdida_aceptada": false
+   },
+   {
+    "volcano": "NevadosDeChillan",
+    "sensor": "VIIRS375",
+    "fecha_utc": "2026-12-25 04:48",
+    "vrp_mirova_mw": 1.42,
+    "detector": "VIA_V375",
+    "estado": "publicada",
+    "detector_records": [
+     "VIA_V375"
+    ],
+    "noche_publicada_otra_pasada": true,
+    "referencia_sospechosa": false,
+    "perdida_aceptada": false
+   },
+   {
+    "volcano": "NevadosDeChillan",
+    "sensor": "VIIRS375",
+    "fecha_utc": "2026-12-25 05:30",
+    "vrp_mirova_mw": 4.9,
+    "detector": "VIA_V375",
+    "estado": "publicada",
+    "detector_records": [
+     "VIA_V375"
+    ],
+    "noche_publicada_otra_pasada": true,
+    "referencia_sospechosa": false,
+    "perdida_aceptada": false
+   },
+   {
+    "volcano": "NevadosDeChillan",
+    "sensor": "VIIRS750",
+    "fecha_utc": "2026-12-25 05:30",
+    "vrp_mirova_mw": 4.65,
+    "detector": "VIA_V750",
+    "estado": "publicada",
+    "detector_records": [
+     "VIA_V750"
+    ],
+    "noche_publicada_otra_pasada": true,
+    "referencia_sospechosa": false,
+    "perdida_aceptada": false
    }
   ],
   "error": null
  },
  "informado_aparte": {
   "protegidas": [
+   "protegida sin publicar, sin flag: NevadosDeChillan VIIRS375 2026-11-04 18:48 UTC, MIROVA 4.4 MW (detector VIA_V375; la noche sí se publicó en otra pasada; pérdida aceptada: alerta diurna de MIROVA (4,4 MW) que la vía no reproduce, con NTI y ETI a 0,761 y 0,836 de su umbral diurno; causa desconocida; límite aceptado (D39), issues #1399 y #1401)",
    "protegida sin publicar, sin flag: NevadosDeChillan MODIS 2026-11-13 12:55 UTC, MIROVA 10.26 MW (detector VIA_MODIS; la noche sí se publicó en otra pasada; pérdida aceptada: alerta marginal diurna de MIROVA (10,26 MW), la vía al 97 % de su umbral de contraste diurno; diagnóstico en #1158, juzgada en #1159; aceptada en el issue #1162)",
+   "protegida sin publicar, sin flag: NevadosDeChillan VIIRS750 2026-11-18 18:42 UTC, MIROVA 3.36 MW (detector VIA_V750; la noche sí se publicó en otra pasada; pérdida aceptada: alerta diurna de MIROVA (3,36 MW) que la vía no reproduce, con NTI y ETI a 1,000 y 0,936 de su umbral diurno; causa desconocida; límite aceptado (D39), issues #1399 y #1402)",
    "protegida sin publicar, sin flag: Chaiten MODIS 2026-11-19 02:30 UTC, MIROVA 1.07 MW (detector VIA_MODIS; ninguna otra pasada de esa noche se publicó; pérdida aceptada: borde de la caja sensible y del ETI en MODIS, sin atribuir; diagnóstico en #1107, A/B de la caja sin cambios en #1108; aceptada en el issue #1106)",
+   "protegida sin publicar, sin flag: NevadosDeChillan VIIRS375 2026-11-28 18:54 UTC, MIROVA 3.58 MW (detector VIA_V375; la noche sí se publicó en otra pasada; pérdida aceptada: alerta diurna de MIROVA (3,58 MW) que la vía no reproduce, con NTI y ETI a 0,957 y 1,017 de su umbral diurno; causa desconocida; límite aceptado (D39), issues #1399 y #1401)",
    "protegida sin publicar, sin flag: NevadosDeChillan MODIS 2026-11-29 21:50 UTC, MIROVA 3.46 MW (detector VIA_MODIS; la noche sí se publicó en otra pasada; pérdida aceptada: alerta marginal diurna de MIROVA (3,46 MW), la vía al 88 % de su umbral de contraste diurno; diagnóstico en #1158, juzgada en #1159; aceptada en el issue #1162)",
    "protegida sin publicar, sin flag: NevadosDeChillan MODIS 2026-11-30 20:50 UTC, MIROVA 8.17 MW (detector VIA_MODIS; la noche sí se publicó en otra pasada; pérdida aceptada: alerta marginal diurna de MIROVA (8,17 MW), la vía al 77 % de su umbral de contraste diurno; diagnóstico con L1B en #1166 y #1168; aceptada en el issue #1166)",
    "protegida sin publicar, sin flag: NevadosDeChillan MODIS 2026-12-06 21:20 UTC, MIROVA 8.14 MW (detector VIA_MODIS; la noche sí se publicó en otra pasada; pérdida aceptada: alerta marginal diurna de MIROVA (8,14 MW), la vía con NTI 1,105 y ETI 0,919 de su umbral (Standard); diagnóstico en #1216; aceptada por Nicolás el 2026-12-09 (decisión 5 del bloque S216), cierra #1232)"
@@ -7408,62 +7571,62 @@
  "falsas_publicaciones": {
   "por_sensor": {
    "MODIS": {
-    "n_neg_limpio": 357,
+    "n_neg_limpio": 366,
     "n_publica": 0,
     "falsas_pub_pct": 0.0
    },
    "VIIRS750": {
-    "n_neg_limpio": 2239,
+    "n_neg_limpio": 2285,
     "n_publica": 1,
     "falsas_pub_pct": 0.0
    },
    "VIIRS375": {
-    "n_neg_limpio": 1350,
+    "n_neg_limpio": 1383,
     "n_publica": 13,
-    "falsas_pub_pct": 1.0
+    "falsas_pub_pct": 0.9
    }
   },
   "por_regimen": {
    "focal": {
     "MODIS": {
-     "n_neg_limpio": 164,
+     "n_neg_limpio": 169,
      "n_publica": 0,
      "falsas_pub_pct": 0.0,
      "banda_terminado_pct": 10.0,
      "sobre_banda_terminado": false
     },
     "VIIRS750": {
-     "n_neg_limpio": 962,
+     "n_neg_limpio": 984,
      "n_publica": 0,
      "falsas_pub_pct": 0.0,
      "banda_terminado_pct": 10.0,
      "sobre_banda_terminado": false
     },
     "VIIRS375": {
-     "n_neg_limpio": 360,
+     "n_neg_limpio": 369,
      "n_publica": 10,
-     "falsas_pub_pct": 2.8,
+     "falsas_pub_pct": 2.7,
      "banda_terminado_pct": 10.0,
      "sobre_banda_terminado": false
     }
    },
    "nevado": {
     "MODIS": {
-     "n_neg_limpio": 193,
+     "n_neg_limpio": 197,
      "n_publica": 0,
      "falsas_pub_pct": 0.0,
      "banda_terminado_pct": 15.0,
      "sobre_banda_terminado": false
     },
     "VIIRS750": {
-     "n_neg_limpio": 1277,
+     "n_neg_limpio": 1301,
      "n_publica": 1,
      "falsas_pub_pct": 0.1,
      "banda_terminado_pct": 15.0,
      "sobre_banda_terminado": false
     },
     "VIIRS375": {
-     "n_neg_limpio": 990,
+     "n_neg_limpio": 1014,
      "n_publica": 3,
      "falsas_pub_pct": 0.3,
      "banda_terminado_pct": 15.0,
@@ -7477,17 +7640,17 @@
   "regla_minimas": "SN",
   "por_sensor_regla_original": {
    "MODIS": {
-    "n_neg_limpio": 357,
+    "n_neg_limpio": 366,
     "n_publica": 0,
     "falsas_pub_pct": 0.0
    },
    "VIIRS750": {
-    "n_neg_limpio": 2239,
+    "n_neg_limpio": 2285,
     "n_publica": 1,
     "falsas_pub_pct": 0.0
    },
    "VIIRS375": {
-    "n_neg_limpio": 1303,
+    "n_neg_limpio": 1336,
     "n_publica": 1,
     "falsas_pub_pct": 0.1
    }
@@ -7495,7 +7658,7 @@
   "por_detector": {
    "VIA_MODIS": {
     "MODIS": {
-     "n_neg_limpio": 357,
+     "n_neg_limpio": 366,
      "n_publica": 0,
      "falsas_pub_pct": 0.0
     },
@@ -7522,9 +7685,9 @@
      "falsas_pub_pct": null
     },
     "VIIRS375": {
-     "n_neg_limpio": 1350,
+     "n_neg_limpio": 1383,
      "n_publica": 13,
-     "falsas_pub_pct": 1.0
+     "falsas_pub_pct": 0.9
     }
    },
    "VIA_V750": {
@@ -7534,7 +7697,7 @@
      "falsas_pub_pct": null
     },
     "VIIRS750": {
-     "n_neg_limpio": 2239,
+     "n_neg_limpio": 2285,
      "n_publica": 1,
      "falsas_pub_pct": 0.0
     },
@@ -7547,22 +7710,22 @@
   },
   "cenital_VIIRS375": {
    "z30-50": {
-    "n_neg_limpio": 348,
+    "n_neg_limpio": 357,
     "n_publica": 4,
     "falsas_pub_pct": 1.1
    },
    "z50-60": {
-    "n_neg_limpio": 277,
+    "n_neg_limpio": 282,
     "n_publica": 1,
     "falsas_pub_pct": 0.4
    },
    "z<30": {
-    "n_neg_limpio": 321,
+    "n_neg_limpio": 330,
     "n_publica": 7,
-    "falsas_pub_pct": 2.2
+    "falsas_pub_pct": 2.1
    },
    "z>=60": {
-    "n_neg_limpio": 404,
+    "n_neg_limpio": 414,
     "n_publica": 1,
     "falsas_pub_pct": 0.2
    }
@@ -7570,12 +7733,12 @@
   "por_cenit": {
    "MODIS": {
     "z<30": {
-     "n_neg_limpio": 112,
+     "n_neg_limpio": 118,
      "n_publica": 0,
      "falsas_pub_pct": 0.0
     },
     "z30-50": {
-     "n_neg_limpio": 116,
+     "n_neg_limpio": 117,
      "n_publica": 0,
      "falsas_pub_pct": 0.0
     },
@@ -7585,51 +7748,51 @@
      "falsas_pub_pct": 0.0
     },
     "z>=60": {
-     "n_neg_limpio": 58,
+     "n_neg_limpio": 60,
      "n_publica": 0,
      "falsas_pub_pct": 0.0
     }
    },
    "VIIRS750": {
     "z<30": {
-     "n_neg_limpio": 538,
+     "n_neg_limpio": 551,
      "n_publica": 1,
      "falsas_pub_pct": 0.2
     },
     "z30-50": {
-     "n_neg_limpio": 598,
+     "n_neg_limpio": 610,
      "n_publica": 0,
      "falsas_pub_pct": 0.0
     },
     "z50-60": {
-     "n_neg_limpio": 476,
+     "n_neg_limpio": 483,
      "n_publica": 0,
      "falsas_pub_pct": 0.0
     },
     "z>=60": {
-     "n_neg_limpio": 627,
+     "n_neg_limpio": 641,
      "n_publica": 0,
      "falsas_pub_pct": 0.0
     }
    },
    "VIIRS375": {
     "z<30": {
-     "n_neg_limpio": 321,
+     "n_neg_limpio": 330,
      "n_publica": 7,
-     "falsas_pub_pct": 2.2
+     "falsas_pub_pct": 2.1
     },
     "z30-50": {
-     "n_neg_limpio": 348,
+     "n_neg_limpio": 357,
      "n_publica": 4,
      "falsas_pub_pct": 1.1
     },
     "z50-60": {
-     "n_neg_limpio": 277,
+     "n_neg_limpio": 282,
      "n_publica": 1,
      "falsas_pub_pct": 0.4
     },
     "z>=60": {
-     "n_neg_limpio": 404,
+     "n_neg_limpio": 414,
      "n_publica": 1,
      "falsas_pub_pct": 0.2
     }
@@ -7640,12 +7803,8 @@
   "parse_errors": [],
   "duplicates_total": 0
  },
- "flags": [
-  "alerta protegida sin publicar: NevadosDeChillan VIIRS375 2026-11-04 18:48 UTC, MIROVA 4.4 MW (detector VIA_V375; la noche sí se publicó en otra pasada)",
-  "alerta protegida sin publicar: NevadosDeChillan VIIRS750 2026-11-18 18:42 UTC, MIROVA 3.36 MW (detector VIA_V750; la noche sí se publicó en otra pasada)",
-  "alerta protegida sin publicar: NevadosDeChillan VIIRS375 2026-11-28 18:54 UTC, MIROVA 3.58 MW (detector VIA_V375; la noche sí se publicó en otra pasada)"
- ],
- "verdict": "FUERA_DE_BANDA",
+ "flags": [],
+ "verdict": "VERDE",
  "magnitud_publicada_by_vol_sensor_cenit": {
   "Chaiten|VIIRS375": {
    "z<30": {
@@ -7702,9 +7861,9 @@
   },
   "Lascar|VIIRS375": {
    "z<30": {
-    "n_noches": 21,
+    "n_noches": 22,
     "ratio_mediano": 0.997,
-    "n_misma_pasada": 20
+    "n_misma_pasada": 21
    },
    "z30-50": {
     "n_noches": 18,
@@ -7726,9 +7885,9 @@
   },
   "Lastarria|VIIRS375": {
    "z<30": {
-    "n_noches": 8,
+    "n_noches": 9,
     "ratio_mediano": 1.0,
-    "n_misma_pasada": 7
+    "n_misma_pasada": 8
    },
    "z30-50": {
     "n_noches": 9,
@@ -7755,9 +7914,9 @@
   },
   "NevadosDeChillan|MODIS": {
    "z<30": {
-    "n_noches": 5,
-    "ratio_mediano": 1.233,
-    "n_misma_pasada": 5
+    "n_noches": 6,
+    "ratio_mediano": 1.12,
+    "n_misma_pasada": 6
    },
    "z30-50": {
     "n_noches": 7,
@@ -7777,13 +7936,13 @@
     "n_misma_pasada": 7
    },
    "z30-50": {
-    "n_noches": 12,
-    "ratio_mediano": 0.979,
-    "n_misma_pasada": 11
+    "n_noches": 13,
+    "ratio_mediano": 0.983,
+    "n_misma_pasada": 12
    },
    "z50-60": {
-    "n_noches": 8,
-    "ratio_mediano": 1.013,
+    "n_noches": 9,
+    "ratio_mediano": 1.021,
     "n_misma_pasada": 8
    },
    "z>=60": {
@@ -7799,12 +7958,12 @@
     "n_misma_pasada": 15
    },
    "z30-50": {
-    "n_noches": 16,
-    "ratio_mediano": 0.984,
-    "n_misma_pasada": 12
+    "n_noches": 17,
+    "ratio_mediano": 0.993,
+    "n_misma_pasada": 13
    },
    "z50-60": {
-    "n_noches": 5,
+    "n_noches": 6,
     "ratio_mediano": 1.0,
     "n_misma_pasada": 4
    },
@@ -7986,14 +8145,14 @@
   },
   "Lascar|VIIRS375": {
    "VIA_V375": {
-    "n_noches": 39,
+    "n_noches": 40,
     "ratio_mediano": 1.0,
-    "n_misma_pasada": 36,
+    "n_misma_pasada": 37,
     "por_cenit": {
      "z<30": {
-      "n_noches": 21,
+      "n_noches": 22,
       "ratio_mediano": 0.997,
-      "n_misma_pasada": 20
+      "n_misma_pasada": 21
      },
      "z30-50": {
       "n_noches": 18,
@@ -8024,14 +8183,14 @@
   },
   "Lastarria|VIIRS375": {
    "VIA_V375": {
-    "n_noches": 23,
+    "n_noches": 24,
     "ratio_mediano": 0.983,
-    "n_misma_pasada": 22,
+    "n_misma_pasada": 23,
     "por_cenit": {
      "z<30": {
-      "n_noches": 8,
+      "n_noches": 9,
       "ratio_mediano": 1.0,
-      "n_misma_pasada": 7
+      "n_misma_pasada": 8
      },
      "z30-50": {
       "n_noches": 9,
@@ -8067,14 +8226,14 @@
   },
   "NevadosDeChillan|MODIS": {
    "VIA_MODIS": {
-    "n_noches": 13,
-    "ratio_mediano": 0.982,
-    "n_misma_pasada": 12,
+    "n_noches": 14,
+    "ratio_mediano": 0.994,
+    "n_misma_pasada": 13,
     "por_cenit": {
      "z<30": {
-      "n_noches": 5,
-      "ratio_mediano": 1.233,
-      "n_misma_pasada": 5
+      "n_noches": 6,
+      "ratio_mediano": 1.12,
+      "n_misma_pasada": 6
      },
      "z30-50": {
       "n_noches": 7,
@@ -8091,9 +8250,9 @@
   },
   "NevadosDeChillan|VIIRS375": {
    "VIA_V375": {
-    "n_noches": 48,
+    "n_noches": 50,
     "ratio_mediano": 1.0,
-    "n_misma_pasada": 45,
+    "n_misma_pasada": 46,
     "por_cenit": {
      "z<30": {
       "n_noches": 7,
@@ -8101,13 +8260,13 @@
       "n_misma_pasada": 7
      },
      "z30-50": {
-      "n_noches": 12,
-      "ratio_mediano": 0.979,
-      "n_misma_pasada": 11
+      "n_noches": 13,
+      "ratio_mediano": 0.983,
+      "n_misma_pasada": 12
      },
      "z50-60": {
-      "n_noches": 8,
-      "ratio_mediano": 1.013,
+      "n_noches": 9,
+      "ratio_mediano": 1.021,
       "n_misma_pasada": 8
      },
      "z>=60": {
@@ -8120,9 +8279,9 @@
   },
   "NevadosDeChillan|VIIRS750": {
    "VIA_V750": {
-    "n_noches": 46,
-    "ratio_mediano": 0.999,
-    "n_misma_pasada": 35,
+    "n_noches": 48,
+    "ratio_mediano": 1.0,
+    "n_misma_pasada": 36,
     "por_cenit": {
      "z<30": {
       "n_noches": 21,
@@ -8130,12 +8289,12 @@
       "n_misma_pasada": 15
      },
      "z30-50": {
-      "n_noches": 16,
-      "ratio_mediano": 0.984,
-      "n_misma_pasada": 12
+      "n_noches": 17,
+      "ratio_mediano": 0.993,
+      "n_misma_pasada": 13
      },
      "z50-60": {
-      "n_noches": 5,
+      "n_noches": 6,
       "ratio_mediano": 1.0,
       "n_misma_pasada": 4
      },
@@ -8286,19 +8445,19 @@
     "umbral_minima_mw": 0.05,
     "recall": {
      "MODIS": {
-      "n_noches": 14,
+      "n_noches": 15,
       "noches_sin_datos": 0,
-      "recall_crater_pct": 92.9,
-      "recall_dash_pct": 92.9
+      "recall_crater_pct": 93.3,
+      "recall_dash_pct": 93.3
      },
      "VIIRS750": {
-      "n_noches": 82,
+      "n_noches": 84,
       "noches_sin_datos": 0,
       "recall_crater_pct": 97.6,
       "recall_dash_pct": 97.6
      },
      "VIIRS375": {
-      "n_noches": 236,
+      "n_noches": 240,
       "noches_sin_datos": 0,
       "recall_crater_pct": 99.6,
       "recall_dash_pct": 99.6
@@ -8306,21 +8465,21 @@
     },
     "falsas_por_sensor": {
      "MODIS": {
-      "n_neg_limpio": 357,
+      "n_neg_limpio": 366,
       "n_publica": 0,
       "falsas_pub_pct": 0.0,
       "n_minima": 0
      },
      "VIIRS750": {
-      "n_neg_limpio": 2239,
+      "n_neg_limpio": 2285,
       "n_publica": 1,
       "falsas_pub_pct": 0.0,
       "n_minima": 0
      },
      "VIIRS375": {
-      "n_neg_limpio": 1350,
+      "n_neg_limpio": 1383,
       "n_publica": 13,
-      "falsas_pub_pct": 1.0,
+      "falsas_pub_pct": 0.9,
       "n_minima": 0
      }
     }
@@ -8330,19 +8489,19 @@
     "umbral_minima_mw": 0.05,
     "recall": {
      "MODIS": {
-      "n_noches": 14,
+      "n_noches": 15,
       "noches_sin_datos": 0,
-      "recall_crater_pct": 92.9,
-      "recall_dash_pct": 92.9
+      "recall_crater_pct": 93.3,
+      "recall_dash_pct": 93.3
      },
      "VIIRS750": {
-      "n_noches": 82,
+      "n_noches": 84,
       "noches_sin_datos": 0,
       "recall_crater_pct": 97.6,
       "recall_dash_pct": 97.6
      },
      "VIIRS375": {
-      "n_noches": 236,
+      "n_noches": 240,
       "noches_sin_datos": 0,
       "recall_crater_pct": 99.6,
       "recall_dash_pct": 99.6
@@ -8350,19 +8509,19 @@
     },
     "falsas_por_sensor": {
      "MODIS": {
-      "n_neg_limpio": 357,
+      "n_neg_limpio": 366,
       "n_publica": 0,
       "falsas_pub_pct": 0.0,
       "n_minima": 0
      },
      "VIIRS750": {
-      "n_neg_limpio": 2239,
+      "n_neg_limpio": 2285,
       "n_publica": 1,
       "falsas_pub_pct": 0.0,
       "n_minima": 0
      },
      "VIIRS375": {
-      "n_neg_limpio": 1303,
+      "n_neg_limpio": 1336,
       "n_publica": 1,
       "falsas_pub_pct": 0.1,
       "n_minima": 29
@@ -8374,19 +8533,19 @@
     "umbral_minima_mw": 0.05,
     "recall": {
      "MODIS": {
-      "n_noches": 14,
+      "n_noches": 15,
       "noches_sin_datos": 0,
-      "recall_crater_pct": 92.9,
-      "recall_dash_pct": 92.9
+      "recall_crater_pct": 93.3,
+      "recall_dash_pct": 93.3
      },
      "VIIRS750": {
-      "n_noches": 82,
+      "n_noches": 84,
       "noches_sin_datos": 0,
       "recall_crater_pct": 97.6,
       "recall_dash_pct": 97.6
      },
      "VIIRS375": {
-      "n_noches": 252,
+      "n_noches": 256,
       "noches_sin_datos": 0,
       "recall_crater_pct": 99.2,
       "recall_dash_pct": 99.2
@@ -8394,19 +8553,19 @@
     },
     "falsas_por_sensor": {
      "MODIS": {
-      "n_neg_limpio": 357,
+      "n_neg_limpio": 366,
       "n_publica": 0,
       "falsas_pub_pct": 0.0,
       "n_minima": 0
      },
      "VIIRS750": {
-      "n_neg_limpio": 2239,
+      "n_neg_limpio": 2285,
       "n_publica": 1,
       "falsas_pub_pct": 0.0,
       "n_minima": 0
      },
      "VIIRS375": {
-      "n_neg_limpio": 1303,
+      "n_neg_limpio": 1336,
       "n_publica": 1,
       "falsas_pub_pct": 0.1,
       "n_minima": 0
@@ -8418,19 +8577,19 @@
     "umbral_minima_mw": 0.04,
     "recall": {
      "MODIS": {
-      "n_noches": 14,
+      "n_noches": 15,
       "noches_sin_datos": 0,
-      "recall_crater_pct": 92.9,
-      "recall_dash_pct": 92.9
+      "recall_crater_pct": 93.3,
+      "recall_dash_pct": 93.3
      },
      "VIIRS750": {
-      "n_noches": 82,
+      "n_noches": 84,
       "noches_sin_datos": 0,
       "recall_crater_pct": 97.6,
       "recall_dash_pct": 97.6
      },
      "VIIRS375": {
-      "n_noches": 241,
+      "n_noches": 245,
       "noches_sin_datos": 0,
       "recall_crater_pct": 99.6,
       "recall_dash_pct": 99.6
@@ -8438,19 +8597,19 @@
     },
     "falsas_por_sensor": {
      "MODIS": {
-      "n_neg_limpio": 357,
+      "n_neg_limpio": 366,
       "n_publica": 0,
       "falsas_pub_pct": 0.0,
       "n_minima": 0
      },
      "VIIRS750": {
-      "n_neg_limpio": 2239,
+      "n_neg_limpio": 2285,
       "n_publica": 1,
       "falsas_pub_pct": 0.0,
       "n_minima": 0
      },
      "VIIRS375": {
-      "n_neg_limpio": 1332,
+      "n_neg_limpio": 1365,
       "n_publica": 8,
       "falsas_pub_pct": 0.6,
       "n_minima": 0
@@ -8462,19 +8621,19 @@
     "umbral_minima_mw": 0.04,
     "recall": {
      "MODIS": {
-      "n_noches": 14,
+      "n_noches": 15,
       "noches_sin_datos": 0,
-      "recall_crater_pct": 92.9,
-      "recall_dash_pct": 92.9
+      "recall_crater_pct": 93.3,
+      "recall_dash_pct": 93.3
      },
      "VIIRS750": {
-      "n_noches": 82,
+      "n_noches": 84,
       "noches_sin_datos": 0,
       "recall_crater_pct": 97.6,
       "recall_dash_pct": 97.6
      },
      "VIIRS375": {
-      "n_noches": 241,
+      "n_noches": 245,
       "noches_sin_datos": 0,
       "recall_crater_pct": 99.6,
       "recall_dash_pct": 99.6
@@ -8482,19 +8641,19 @@
     },
     "falsas_por_sensor": {
      "MODIS": {
-      "n_neg_limpio": 357,
+      "n_neg_limpio": 366,
       "n_publica": 0,
       "falsas_pub_pct": 0.0,
       "n_minima": 0
      },
      "VIIRS750": {
-      "n_neg_limpio": 2239,
+      "n_neg_limpio": 2285,
       "n_publica": 1,
       "falsas_pub_pct": 0.0,
       "n_minima": 0
      },
      "VIIRS375": {
-      "n_neg_limpio": 1303,
+      "n_neg_limpio": 1336,
       "n_publica": 1,
       "falsas_pub_pct": 0.1,
       "n_minima": 21
@@ -8510,7 +8669,7 @@
   }
  },
  "paridad_por_pasada": {
-  "nota": "cada pasada de alerta de MIROVA contra un solo record nuestro del mismo sensor a 120 s o menos, cada record una vez, D-9 SN; razón = MW nuestros / MW de MIROVA; informa, no decide",
+  "nota": "cada pasada de alerta de MIROVA contra un solo record nuestro del mismo sensor a 120 s o menos, cada record una vez, D-9 SN; razón = MW nuestros / MW de MIROVA; informa, no decide; lo que decide es paridad_tabla_noche (tabla sola, de noche, S237)",
   "decide": {
    "recall": false,
    "magnitud": false
@@ -8519,17 +8678,17 @@
    "por_sensor": {
     "MODIS": {
      "noche": {
-      "n_pasadas": 73,
+      "n_pasadas": 72,
       "pasadas_sin_record": 0,
-      "publicadas": 71,
+      "publicadas": 70,
       "perdidas": 2,
-      "recall_pct": 97.3,
-      "n_razones": 70,
+      "recall_pct": 97.2,
+      "n_razones": 69,
       "razones_vrp_piso": 1,
-      "razon_mediana": 1.013,
+      "razon_mediana": 1.016,
       "razon_min": 0.533,
       "razon_max": 2.352,
-      "entre_07_y_14_pct": 77.1,
+      "entre_07_y_14_pct": 78.3,
       "fuera_banda_individual": 1
      },
      "dia": {
@@ -8549,42 +8708,42 @@
     },
     "VIIRS750": {
      "noche": {
-      "n_pasadas": 158,
+      "n_pasadas": 155,
       "pasadas_sin_record": 0,
-      "publicadas": 155,
+      "publicadas": 152,
       "perdidas": 3,
       "recall_pct": 98.1,
-      "n_razones": 154,
+      "n_razones": 151,
       "razones_vrp_piso": 1,
       "razon_mediana": 1.0,
       "razon_min": 0.47,
       "razon_max": 4.081,
-      "entre_07_y_14_pct": 95.5,
+      "entre_07_y_14_pct": 95.4,
       "fuera_banda_individual": 2
      },
      "dia": {
-      "n_pasadas": 49,
+      "n_pasadas": 50,
       "pasadas_sin_record": 0,
-      "publicadas": 48,
+      "publicadas": 49,
       "perdidas": 1,
       "recall_pct": 98.0,
-      "n_razones": 48,
+      "n_razones": 49,
       "razones_vrp_piso": 0,
       "razon_mediana": 1.0,
       "razon_min": 0.74,
       "razon_max": 1.714,
-      "entre_07_y_14_pct": 93.8,
+      "entre_07_y_14_pct": 93.9,
       "fuera_banda_individual": 0
      }
     },
     "VIIRS375": {
      "noche": {
-      "n_pasadas": 422,
+      "n_pasadas": 415,
       "pasadas_sin_record": 0,
-      "publicadas": 416,
+      "publicadas": 409,
       "perdidas": 6,
       "recall_pct": 98.6,
-      "n_razones": 416,
+      "n_razones": 409,
       "razones_vrp_piso": 0,
       "razon_mediana": 0.997,
       "razon_min": 0.471,
@@ -8600,10 +8759,10 @@
       "recall_pct": 96.4,
       "n_razones": 54,
       "razones_vrp_piso": 0,
-      "razon_mediana": 1.0,
+      "razon_mediana": 1.001,
       "razon_min": 0.803,
-      "razon_max": 1.514,
-      "entre_07_y_14_pct": 96.3,
+      "razon_max": 1.589,
+      "entre_07_y_14_pct": 94.4,
       "fuera_banda_individual": 0
      }
     }
@@ -8627,17 +8786,17 @@
     },
     "Chaiten|VIIRS375": {
      "noche": {
-      "n_pasadas": 10,
+      "n_pasadas": 9,
       "pasadas_sin_record": 0,
-      "publicadas": 9,
+      "publicadas": 8,
       "perdidas": 1,
-      "recall_pct": 90.0,
-      "n_razones": 9,
+      "recall_pct": 88.9,
+      "n_razones": 8,
       "razones_vrp_piso": 0,
-      "razon_mediana": 1.0,
+      "razon_mediana": 1.019,
       "razon_min": 0.929,
       "razon_max": 1.822,
-      "entre_07_y_14_pct": 77.8,
+      "entre_07_y_14_pct": 75.0,
       "fuera_banda_individual": 0
      }
     },
@@ -8707,17 +8866,17 @@
     },
     "Lascar|VIIRS375": {
      "noche": {
-      "n_pasadas": 50,
+      "n_pasadas": 51,
       "pasadas_sin_record": 0,
-      "publicadas": 50,
+      "publicadas": 51,
       "perdidas": 0,
       "recall_pct": 100.0,
-      "n_razones": 50,
+      "n_razones": 51,
       "razones_vrp_piso": 0,
       "razon_mediana": 1.0,
       "razon_min": 0.571,
       "razon_max": 1.489,
-      "entre_07_y_14_pct": 96.0,
+      "entre_07_y_14_pct": 96.1,
       "fuera_banda_individual": 0
      },
      "dia": {
@@ -8753,17 +8912,17 @@
     },
     "Lastarria|VIIRS375": {
      "noche": {
-      "n_pasadas": 25,
+      "n_pasadas": 26,
       "pasadas_sin_record": 0,
-      "publicadas": 25,
+      "publicadas": 26,
       "perdidas": 0,
       "recall_pct": 100.0,
-      "n_razones": 25,
+      "n_razones": 26,
       "razones_vrp_piso": 0,
-      "razon_mediana": 0.982,
+      "razon_mediana": 0.977,
       "razon_min": 0.54,
       "razon_max": 1.044,
-      "entre_07_y_14_pct": 96.0,
+      "entre_07_y_14_pct": 96.2,
       "fuera_banda_individual": 0
      },
      "dia": {
@@ -8799,17 +8958,17 @@
     },
     "NevadosDeChillan|MODIS": {
      "noche": {
-      "n_pasadas": 71,
+      "n_pasadas": 70,
       "pasadas_sin_record": 0,
-      "publicadas": 70,
+      "publicadas": 69,
       "perdidas": 1,
       "recall_pct": 98.6,
-      "n_razones": 69,
+      "n_razones": 68,
       "razones_vrp_piso": 1,
-      "razon_mediana": 1.016,
+      "razon_mediana": 1.025,
       "razon_min": 0.533,
       "razon_max": 2.352,
-      "entre_07_y_14_pct": 78.3,
+      "entre_07_y_14_pct": 79.4,
       "fuera_banda_individual": 1
      },
      "dia": {
@@ -8829,12 +8988,12 @@
     },
     "NevadosDeChillan|VIIRS375": {
      "noche": {
-      "n_pasadas": 129,
+      "n_pasadas": 127,
       "pasadas_sin_record": 0,
-      "publicadas": 129,
+      "publicadas": 127,
       "perdidas": 0,
       "recall_pct": 100.0,
-      "n_razones": 129,
+      "n_razones": 127,
       "razones_vrp_piso": 0,
       "razon_mediana": 0.993,
       "razon_min": 0.7,
@@ -8852,19 +9011,19 @@
       "razones_vrp_piso": 0,
       "razon_mediana": 1.0,
       "razon_min": 0.803,
-      "razon_max": 1.514,
-      "entre_07_y_14_pct": 98.0,
+      "razon_max": 1.589,
+      "entre_07_y_14_pct": 96.1,
       "fuera_banda_individual": 0
      }
     },
     "NevadosDeChillan|VIIRS750": {
      "noche": {
-      "n_pasadas": 112,
+      "n_pasadas": 110,
       "pasadas_sin_record": 0,
-      "publicadas": 112,
+      "publicadas": 110,
       "perdidas": 0,
       "recall_pct": 100.0,
-      "n_razones": 111,
+      "n_razones": 109,
       "razones_vrp_piso": 1,
       "razon_mediana": 0.999,
       "razon_min": 0.565,
@@ -8873,76 +9032,76 @@
       "fuera_banda_individual": 0
      },
      "dia": {
-      "n_pasadas": 49,
+      "n_pasadas": 50,
       "pasadas_sin_record": 0,
-      "publicadas": 48,
+      "publicadas": 49,
       "perdidas": 1,
       "recall_pct": 98.0,
-      "n_razones": 48,
+      "n_razones": 49,
       "razones_vrp_piso": 0,
       "razon_mediana": 1.0,
       "razon_min": 0.74,
       "razon_max": 1.714,
-      "entre_07_y_14_pct": 93.8,
+      "entre_07_y_14_pct": 93.9,
       "fuera_banda_individual": 0
      }
     },
     "PlanchonPeteroa|VIIRS375": {
      "noche": {
-      "n_pasadas": 38,
+      "n_pasadas": 36,
       "pasadas_sin_record": 0,
-      "publicadas": 36,
+      "publicadas": 34,
       "perdidas": 2,
-      "recall_pct": 94.7,
-      "n_razones": 36,
+      "recall_pct": 94.4,
+      "n_razones": 34,
       "razones_vrp_piso": 0,
-      "razon_mediana": 0.978,
+      "razon_mediana": 0.981,
       "razon_min": 0.529,
       "razon_max": 1.09,
-      "entre_07_y_14_pct": 91.7,
+      "entre_07_y_14_pct": 91.2,
       "fuera_banda_individual": 0
      }
     },
     "PuyehueCordonCaulle|VIIRS375": {
      "noche": {
-      "n_pasadas": 60,
+      "n_pasadas": 57,
       "pasadas_sin_record": 0,
-      "publicadas": 58,
+      "publicadas": 55,
       "perdidas": 2,
-      "recall_pct": 96.7,
-      "n_razones": 58,
+      "recall_pct": 96.5,
+      "n_razones": 55,
       "razones_vrp_piso": 0,
-      "razon_mediana": 1.002,
+      "razon_mediana": 1.003,
       "razon_min": 0.477,
       "razon_max": 1.913,
-      "entre_07_y_14_pct": 84.5,
+      "entre_07_y_14_pct": 83.6,
       "fuera_banda_individual": 1
      }
     },
     "PuyehueCordonCaulle|VIIRS750": {
      "noche": {
-      "n_pasadas": 23,
+      "n_pasadas": 22,
       "pasadas_sin_record": 0,
-      "publicadas": 21,
+      "publicadas": 20,
       "perdidas": 2,
-      "recall_pct": 91.3,
-      "n_razones": 21,
+      "recall_pct": 90.9,
+      "n_razones": 20,
       "razones_vrp_piso": 0,
       "razon_mediana": 1.007,
       "razon_min": 0.47,
       "razon_max": 4.081,
-      "entre_07_y_14_pct": 71.4,
+      "entre_07_y_14_pct": 70.0,
       "fuera_banda_individual": 2
      }
     },
     "Tupungatito|VIIRS375": {
      "noche": {
-      "n_pasadas": 54,
+      "n_pasadas": 53,
       "pasadas_sin_record": 0,
-      "publicadas": 53,
+      "publicadas": 52,
       "perdidas": 1,
       "recall_pct": 98.1,
-      "n_razones": 53,
+      "n_razones": 52,
       "razones_vrp_piso": 0,
       "razon_mediana": 0.994,
       "razon_min": 0.7,
@@ -9163,28 +9322,28 @@
       "fuera_banda_individual": 0
      },
      "dia": {
-      "n_pasadas": 3,
+      "n_pasadas": 4,
       "pasadas_sin_record": 0,
-      "publicadas": 2,
+      "publicadas": 3,
       "perdidas": 1,
-      "recall_pct": 66.7,
-      "n_razones": 2,
+      "recall_pct": 75.0,
+      "n_razones": 3,
       "razones_vrp_piso": 0,
-      "razon_mediana": 1.71,
-      "razon_min": 1.233,
+      "razon_mediana": 1.233,
+      "razon_min": 1.006,
       "razon_max": 2.188,
-      "entre_07_y_14_pct": 50.0,
+      "entre_07_y_14_pct": 66.7,
       "fuera_banda_individual": 1
      }
     },
     "VIIRS750": {
      "noche": {
-      "n_pasadas": 134,
+      "n_pasadas": 135,
       "pasadas_sin_record": 0,
-      "publicadas": 132,
+      "publicadas": 133,
       "perdidas": 2,
       "recall_pct": 98.5,
-      "n_razones": 131,
+      "n_razones": 132,
       "razones_vrp_piso": 1,
       "razon_mediana": 1.0,
       "razon_min": 0.47,
@@ -9193,47 +9352,47 @@
       "fuera_banda_individual": 2
      },
      "dia": {
-      "n_pasadas": 40,
+      "n_pasadas": 42,
       "pasadas_sin_record": 0,
-      "publicadas": 39,
+      "publicadas": 41,
       "perdidas": 1,
-      "recall_pct": 97.5,
-      "n_razones": 39,
+      "recall_pct": 97.6,
+      "n_razones": 41,
       "razones_vrp_piso": 0,
       "razon_mediana": 1.0,
       "razon_min": 0.807,
       "razon_max": 1.714,
-      "entre_07_y_14_pct": 94.9,
+      "entre_07_y_14_pct": 95.1,
       "fuera_banda_individual": 0
      }
     },
     "VIIRS375": {
      "noche": {
-      "n_pasadas": 368,
+      "n_pasadas": 373,
       "pasadas_sin_record": 0,
-      "publicadas": 363,
+      "publicadas": 368,
       "perdidas": 5,
-      "recall_pct": 98.6,
-      "n_razones": 363,
+      "recall_pct": 98.7,
+      "n_razones": 368,
       "razones_vrp_piso": 0,
-      "razon_mediana": 0.998,
+      "razon_mediana": 0.996,
       "razon_min": 0.471,
       "razon_max": 1.913,
       "entre_07_y_14_pct": 95.9,
       "fuera_banda_individual": 1
      },
      "dia": {
-      "n_pasadas": 45,
+      "n_pasadas": 46,
       "pasadas_sin_record": 0,
-      "publicadas": 43,
+      "publicadas": 44,
       "perdidas": 2,
-      "recall_pct": 95.6,
-      "n_razones": 43,
+      "recall_pct": 95.7,
+      "n_razones": 44,
       "razones_vrp_piso": 0,
       "razon_mediana": 1.001,
       "razon_min": 0.803,
-      "razon_max": 1.514,
-      "entre_07_y_14_pct": 97.7,
+      "razon_max": 1.589,
+      "entre_07_y_14_pct": 95.5,
       "fuera_banda_individual": 0
      }
     }
@@ -9305,17 +9464,17 @@
     },
     "Lascar|VIIRS375": {
      "noche": {
-      "n_pasadas": 48,
+      "n_pasadas": 50,
       "pasadas_sin_record": 0,
-      "publicadas": 48,
+      "publicadas": 50,
       "perdidas": 0,
       "recall_pct": 100.0,
-      "n_razones": 48,
+      "n_razones": 50,
       "razones_vrp_piso": 0,
       "razon_mediana": 1.0,
       "razon_min": 0.571,
       "razon_max": 1.489,
-      "entre_07_y_14_pct": 95.8,
+      "entre_07_y_14_pct": 96.0,
       "fuera_banda_individual": 0
      }
     },
@@ -9337,17 +9496,17 @@
     },
     "Lastarria|VIIRS375": {
      "noche": {
-      "n_pasadas": 23,
+      "n_pasadas": 24,
       "pasadas_sin_record": 0,
-      "publicadas": 23,
+      "publicadas": 24,
       "perdidas": 0,
       "recall_pct": 100.0,
-      "n_razones": 23,
+      "n_razones": 24,
       "razones_vrp_piso": 0,
-      "razon_mediana": 0.982,
+      "razon_mediana": 0.977,
       "razon_min": 0.54,
       "razon_max": 1.044,
-      "entre_07_y_14_pct": 95.7,
+      "entre_07_y_14_pct": 95.8,
       "fuera_banda_individual": 0
      },
      "dia": {
@@ -9397,77 +9556,77 @@
       "fuera_banda_individual": 0
      },
      "dia": {
-      "n_pasadas": 3,
+      "n_pasadas": 4,
       "pasadas_sin_record": 0,
-      "publicadas": 2,
+      "publicadas": 3,
       "perdidas": 1,
-      "recall_pct": 66.7,
-      "n_razones": 2,
+      "recall_pct": 75.0,
+      "n_razones": 3,
       "razones_vrp_piso": 0,
-      "razon_mediana": 1.71,
-      "razon_min": 1.233,
+      "razon_mediana": 1.233,
+      "razon_min": 1.006,
       "razon_max": 2.188,
-      "entre_07_y_14_pct": 50.0,
+      "entre_07_y_14_pct": 66.7,
       "fuera_banda_individual": 1
      }
     },
     "NevadosDeChillan|VIIRS375": {
      "noche": {
-      "n_pasadas": 110,
+      "n_pasadas": 112,
       "pasadas_sin_record": 0,
-      "publicadas": 110,
+      "publicadas": 112,
       "perdidas": 0,
       "recall_pct": 100.0,
-      "n_razones": 110,
+      "n_razones": 112,
       "razones_vrp_piso": 0,
-      "razon_mediana": 0.99,
+      "razon_mediana": 0.989,
       "razon_min": 0.7,
       "razon_max": 1.215,
       "entre_07_y_14_pct": 100.0,
       "fuera_banda_individual": 0
      },
      "dia": {
-      "n_pasadas": 43,
+      "n_pasadas": 44,
       "pasadas_sin_record": 0,
-      "publicadas": 41,
+      "publicadas": 42,
       "perdidas": 2,
-      "recall_pct": 95.3,
-      "n_razones": 41,
+      "recall_pct": 95.5,
+      "n_razones": 42,
       "razones_vrp_piso": 0,
       "razon_mediana": 1.001,
       "razon_min": 0.803,
-      "razon_max": 1.514,
-      "entre_07_y_14_pct": 97.6,
+      "razon_max": 1.589,
+      "entre_07_y_14_pct": 95.2,
       "fuera_banda_individual": 0
      }
     },
     "NevadosDeChillan|VIIRS750": {
      "noche": {
-      "n_pasadas": 93,
+      "n_pasadas": 94,
       "pasadas_sin_record": 0,
-      "publicadas": 93,
+      "publicadas": 94,
       "perdidas": 0,
       "recall_pct": 100.0,
-      "n_razones": 92,
+      "n_razones": 93,
       "razones_vrp_piso": 1,
-      "razon_mediana": 0.999,
+      "razon_mediana": 0.998,
       "razon_min": 0.719,
       "razon_max": 1.317,
       "entre_07_y_14_pct": 100.0,
       "fuera_banda_individual": 0
      },
      "dia": {
-      "n_pasadas": 40,
+      "n_pasadas": 42,
       "pasadas_sin_record": 0,
-      "publicadas": 39,
+      "publicadas": 41,
       "perdidas": 1,
-      "recall_pct": 97.5,
-      "n_razones": 39,
+      "recall_pct": 97.6,
+      "n_razones": 41,
       "razones_vrp_piso": 0,
       "razon_mediana": 1.0,
       "razon_min": 0.807,
       "razon_max": 1.714,
-      "entre_07_y_14_pct": 94.9,
+      "entre_07_y_14_pct": 95.1,
       "fuera_banda_individual": 0
      }
     },

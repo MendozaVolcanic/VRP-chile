@@ -302,7 +302,7 @@ def test_workflow_commitea_solo_su_carpeta_con_reintento_y_revisa():
     run = _paso("Commit sombra data")["run"]
     adds = [ln.strip() for ln in run.splitlines() if ln.strip().startswith("git add")]
     assert adds == ['git add "data/sombra_34/${{ matrix.volcano }}.json" 2>/dev/null'], adds
-    assert "git pull --rebase" in run and "for attempt in 1 2 3 4 5" in run
+    assert "git rebase -X theirs --onto FETCH_HEAD" in run and "for attempt in 1 2 3 4 5" in run
     rev = _paso("Revisar que salieron records de la via")["run"]
     assert 'scripts/revisar_sombra.py --json "data/sombra_34/${{ matrix.volcano }}.json"' in rev
 

@@ -397,7 +397,7 @@ def test_workflow_commitea_solo_el_json_con_grupo_propio_y_reintento():
     txt, d = _wf()
     commit = next(s for s in d["jobs"]["reprocesar"]["steps"] if "git push" in s.get("run", ""))
     assert re.findall(r'git add "([^"]+)"', commit["run"]) == ["data/${{ matrix.carpeta }}/${{ matrix.volcano }}.json"]
-    assert "for attempt in 1 2 3 4 5" in commit["run"] and "pull --rebase" in commit["run"]
+    assert "for attempt in 1 2 3 4 5" in commit["run"] and "git rebase -X theirs --onto FETCH_HEAD" in commit["run"]
     assert d["concurrency"]["group"] not in ("push-main", "barrido-huecos")
     assert d["concurrency"]["cancel-in-progress"] is False
     assert d["jobs"]["reprocesar"]["strategy"]["fail-fast"] is False

@@ -60,7 +60,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 os.environ.setdefault("VRP_PROFILE", "mirova_equivalent")
 
-from auto_audit_weekly import _coords_por_volcan, es_pasada_diurna_descartada  # noqa: E402
+from auto_audit_weekly import _coords_por_volcan, _solar_elevation, es_pasada_diurna_descartada  # noqa: E402
 from clase_mirova import (MODO_MINIMAS, TIPO_MINIMA_SE, VENTANA_S,  # noqa: E402
                           aplicar_regla_minimas)
 from referencia_mirova_unificada import (HISTORICO_RECUPERADAS,  # noqa: E402
@@ -82,6 +82,7 @@ INICIO_DEFECTO = "2026-03-01"  # spec §7.5: cobertura CONS >= 99 % y OCR confia
 TOL_S = VENTANA_S
 N_BARAJADOS = 50
 N_MIN_AUC = 5
+LUCES = ("noche", "dia")
 
 
 def bucket(sensor):
@@ -309,6 +310,11 @@ def parear(lista, t, tol=TOL_S):
 
 
 # ---------------------------------------------------------------- nuestros records
+def luz_de(lat, lon, dt):
+    """'dia' si el Sol esta sobre el horizonte del volcan en la pasada; si no, 'noche' (el corte de paridad_por_pasada)."""
+    return "dia" if _solar_elevation(lat, lon, dt) > 0 else "noche"
+
+
 def es_escena_invalida(r):
     """S185: la via «codigo MIROVA» no pudo medir la escena (mitad o mas de la grilla sin dato util, o reflejo solar;
     `pipeline/mirova_v750_codigo.py`) y la guarda con 0 MW y sin pixeles, anotada en `diag_codigo_mirova.motivo_vacio`.
@@ -349,7 +355,7 @@ def cargar_nuestros(coords, inner, ventana, data=None, excluir_escenas_invalidas
             if excluir_escenas_invalidas and es_escena_invalida(r):
                 continue
             pc = r.get("primary_cluster") or {}
-            recs.append({"vol": vol, "b": b, "dt": dt, "noche": dt.strftime("%Y-%m-%d"),
+            recs.append({"vol": vol, "b": b, "dt": dt, "noche": dt.strftime("%Y-%m-%d"), "luz": luz_de(lat, lon, dt),
                          "dc": r.get("distance_class"), "pc_vrp": pc.get("vrp_mw"),
                          "pc_dist": pc.get("centroid_dist_km"), "z": r.get("sensor_zenith_deg"),
                          # S156: aditivo. El codigo que escribio el record (marca de S151): el auto-audit
@@ -447,6 +453,27 @@ def _tasa(a, n):
     return round(a / n, 4) if n else None
 
 
+def _noches_de_volcan(sel):
+    """Recall y publicaciones en negativas contando cada (volcan, fecha UTC) una vez."""
+    noches = collections.defaultdict(lambda: {"labs": set(), "pub": 0})
+    for r in sel:
+        e = noches[(r["vol"], r["noche"])]
+        e["labs"].add(r["lab"])
+        e["pub"] = max(e["pub"], r["pub"])
+    nc = collections.Counter()
+    for e in noches.values():
+        if "pos" in e["labs"]:
+            lab = "pos"
+        elif "neg_limpio" in e["labs"] and "far_ref" not in e["labs"]:
+            lab = "neg"
+        else:
+            continue
+        nc[lab] += 1
+        nc[lab + "_pub"] += e["pub"]
+    return {"n_pos": nc["pos"], "recall_pos": _tasa(nc["pos_pub"], nc["pos"]),
+            "n_neg": nc["neg"], "tasa_pub_neg": _tasa(nc["neg_pub"], nc["neg"])}
+
+
 def metricas(recs, sin_record, filtro):
     """Pasada y noche de volcan para el subconjunto `filtro(rec)`."""
     sel = [r for r in recs if filtro(r)]
@@ -468,23 +495,12 @@ def metricas(recs, sin_record, filtro):
         # negativos; la clave solo aparece si hay alguna, asi la salida sin estas filas queda igual.
         pasada["n_sin_geometria"] = c["sin_geometria"]
         pasada["tasa_pub_sin_geometria"] = _tasa(c["sin_geometria_pub"], c["sin_geometria"])
-    noches =collections.defaultdict(lambda: {"labs": set(), "pub": 0})
-    for r in sel:
-        e = noches[(r["vol"], r["noche"])]
-        e["labs"].add(r["lab"])
-        e["pub"] = max(e["pub"], r["pub"])
-    nc = collections.Counter()
-    for e in noches.values():
-        if "pos" in e["labs"]:
-            lab = "pos"
-        elif "neg_limpio" in e["labs"] and "far_ref" not in e["labs"]:
-            lab = "neg"
-        else:
-            continue
-        nc[lab] += 1
-        nc[lab + "_pub"] += e["pub"]
-    noche = {"n_pos": nc["pos"], "recall_pos": _tasa(nc["pos_pub"], nc["pos"]),
-             "n_neg": nc["neg"], "tasa_pub_neg": _tasa(nc["neg_pub"], nc["neg"])}
+    noche = _noches_de_volcan(sel)
+    # S238 (R16FAD-104, decision 5 del acta 16, aprobado por Nicolas el 2026-12-25). POR QUE: la «noche» es la fecha UTC y
+    # junta pasadas de dia y de noche. De dia el Sol reflejado obliga a un umbral mucho mas alto: son dos problemas fisicos, y
+    # un acierto nocturno tapaba la alerta diurna perdida de la misma fecha. La cifra de siempre queda igual.
+    if sel and all("luz" in r for r in sel):
+        noche["por_luz"] = {z: _noches_de_volcan([r for r in sel if r["luz"] == z]) for z in LUCES}
     return pasada, noche
 
 
@@ -619,6 +635,7 @@ def main(argv=None):
                      "neg_estricto_noche_volcan": "neg_limpio y sin ALERTA ni FP en la noche del volcan (verificador S139)",
                      "sin_info": "resto, fuera de todo denominador",
                      "noche_volcan": "pos si alguna pasada pos; neg si hay neg_limpio y ninguna pos ni far_ref; publica si alguna pasada publica",
+                     "por_luz": "lo mismo con cada fecha partida en pasadas de noche y de dia (elevacion solar > 0)",
                      "nocturna": "store._reject_daytime por elevacion solar (auto_audit_weekly.es_pasada_diurna_descartada)"}},
         "por_sensor": por_sensor,
         "por_volcan": por_volcan,
@@ -637,7 +654,9 @@ def main(argv=None):
         p, n = por_sensor[b]["pasada"], por_sensor[b]["noche_volcan"]
         print(f"{b:10s} pasada: recall {p['recall_pos']} (n {p['n_pos']}) pub_neg {p['tasa_pub_neg']} (n {p['n_neg_limpio']}) "
               f"estricto {p['tasa_pub_neg_estricto_noche_volcan']} (n {p['n_neg_estricto_noche_volcan']}) | "
-              f"noche: recall {n['recall_pos']} (n {n['n_pos']}) pub_neg {n['tasa_pub_neg']} (n {n['n_neg']})")
+              f"noche: recall {n['recall_pos']} (n {n['n_pos']}) pub_neg {n['tasa_pub_neg']} (n {n['n_neg']})"
+              + "".join(f" | sólo {z}: recall {x['recall_pos']} (n {x['n_pos']}) pub_neg {x['tasa_pub_neg']} (n {x['n_neg']})"
+                        for z, x in n.get("por_luz", {}).items()))
     print("controles:", {k: v for k, v in banco["controles"].items() if k not in ("todo_publica", "nada_publica")})
     print(f"listo en {banco['meta']['segundos']} s -> {a.out}")
     return 0

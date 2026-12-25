@@ -450,4 +450,4 @@ def test_workflow_diario_corre_el_script_y_commitea_solo_su_salida():
     assert "scripts/comparacion_via_k.py" in txt
     adds = [ln.strip() for ln in txt.splitlines() if ln.strip().startswith("git add")]
     assert adds == ["git add data/audit_continuous/comparacion_via_k.json"]
-    assert "group: push-main" not in txt and "pull --rebase" in txt
+    assert "group: push-main" not in txt and "git rebase -X theirs --onto FETCH_HEAD" in txt

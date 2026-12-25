@@ -18,7 +18,7 @@
 
 /* ── Celular (hasta 600 px) ────────────────────────────────────────────────── */
 @media (max-width: 600px) {
-  /* C01: cabecera. Logo arriba; estado y horas en dos renglones; los cinco enlaces en dos filas parejas y, al final,
+  /* C01: cabecera. Logo arriba; estado y horas en dos renglones; los seis enlaces en dos filas parejas y, al final,
      el de la capa SWIR solo en su fila (S216, verificador de #1264, H1). */
   header { flex-direction: column; align-items: stretch; gap: 6px; padding: 10px 12px; }
   header .logo { font-size: 1.2rem; }
@@ -32,10 +32,10 @@
   .header-right > a, .header-right > button { grid-column: span 2; display: inline-flex; align-items: center;
     justify-content: center; text-align: center; min-height: 40px; padding: 4px 4px !important;
     font-size: 0.8rem !important; white-space: nowrap; overflow: hidden; }
-  .header-right > a:nth-of-type(4), .header-right > #btn-about { grid-column: span 3; }
+  .header-right > #btn-about { grid-column: 1 / -1; }   /* S239: con «Series por volcán» son seis enlaces, dos filas de tres */
   /* S216: el rótulo «No es el VRP de MIROVA» tiene que leerse entero: fila propia al final y puede partirse. */
   .header-right > #link-swir { grid-column: 1 / -1; order: 1; white-space: normal; }
-  .header-right > #link-diario { white-space: normal; line-height: 1.15; }   /* S225: «Revisión por fecha» no cabe en una línea */
+  .header-right > #link-diario, .header-right > #link-series { white-space: normal; line-height: 1.15; }   /* S225: «Revisión por fecha» no cabe en una línea; S239: «Series por volcán» tampoco */
 
   /* S225: últimas detecciones, una por fila (nombre, valor, sensor y hora no caben en un tercio de pantalla) */
   .alert-summary { display: grid; grid-template-columns: minmax(0, 1fr); padding: 8px 12px; gap: 6px; }

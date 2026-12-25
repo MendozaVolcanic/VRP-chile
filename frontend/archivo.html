@@ -56,16 +56,16 @@
 <body>
 <header>
   <div class="logo">VRP <span>Chile</span> · archivo de detecciones</div>
-  <a href="index.html">Vista principal</a> <a href="mosaico.html">Mosaico</a>
+  <a href="index.html">Vista principal</a> <a href="mosaico.html">Mosaico</a> <a href="series.html" title="Todas las series de tiempo de un volcán, una sobre otra: VRP, MIROVA, temperatura, NHI, luz nocturna y nubes">Series por volcán</a>
 </header><!-- credito-mirova --><div class="credito-mirova" style="padding:6px 20px;border-bottom:1px solid #1a3a5c;background:#0a1320;color:#b8c7d6;font-size:0.82rem;line-height:1.5;">Basado en el método <a href="https://www.mirovaweb.it/" target="_blank" rel="noopener" style="color:#4fc3f7;">MIROVA</a> (Coppola et al.), Universidad de Turín. Este tablero no es de MIROVA ni está afiliado a ella. <details style="display:inline-block;"><summary style="cursor:pointer;">Ver estos volcanes en MIROVA</summary><a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=355030" target="_blank" rel="noopener" style="color:#4fc3f7;">Isluga</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=355100" target="_blank" rel="noopener" style="color:#4fc3f7;">Láscar</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=355120" target="_blank" rel="noopener" style="color:#4fc3f7;">Lastarria</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357010" target="_blank" rel="noopener" style="color:#4fc3f7;">Tupungatito</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357040" target="_blank" rel="noopener" style="color:#4fc3f7;">Planchón-Peteroa</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357070" target="_blank" rel="noopener" style="color:#4fc3f7;">Nevados de Chillán</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357090" target="_blank" rel="noopener" style="color:#4fc3f7;">Copahue</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357110" target="_blank" rel="noopener" style="color:#4fc3f7;">Llaima</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357120" target="_blank" rel="noopener" style="color:#4fc3f7;">Villarrica</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357150" target="_blank" rel="noopener" style="color:#4fc3f7;">Puyehue-Cordón Caulle</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=358041" target="_blank" rel="noopener" style="color:#4fc3f7;">Chaitén</a></details></div><!-- /credito-mirova -->
 
 <div class="aviso">
   <b>Estos datos no son de MIROVA.</b> MIROVA publica su archivo histórico (OSF v2.5) hasta el 2025-12-31. Esta página
   ofrece la misma consulta con las detecciones de <b>VRP Chile</b>, la réplica que corre el código operacional de MIROVA,
-  desde el <span id="desdeArchivo">(leyendo…)</span> en adelante, en las mismas columnas del archivo de MIROVA (más cuatro nuestras al final).
+  desde el <span id="desdeArchivo">(leyendo…)</span> en adelante, en las mismas columnas del archivo de MIROVA (más cinco nuestras al final).
   Los <b><span id="nPrelim">(leyendo…)</span> volcanes preliminares</b> están <b>sin referencia de MIROVA</b>: nadie ha comparado aún sus detecciones con
   una fuente independiente. Diferencias con el archivo de MIROVA: <span id="fraseDiurna">(leyendo las pasadas diurnas…)</span>; el satélite 5 es NOAA-21, que su archivo no tiene; la clase volcánica sale
-  del radio interior (cumbre o lejana) y en los preliminares de un radio de 5 km (columna Clase_derivada); MIROVA no publicó
+  del radio interior (cumbre o lejana) y en los preliminares de un radio de 5 km (columna Clase_derivada); la columna origen_dist_clase dice si ese radio se midió desde el centro de la grilla de MIROVA; MIROVA no publicó
   su regla de clase. Detalle de cada columna en <code>scripts/build_archivo_json.py</code> del repositorio.
 </div>
 
@@ -120,7 +120,8 @@
         <div class="modo"><button id="mPuntos" class="on" type="button">Puntos</button> <button id="mGrilla" type="button">Grilla</button></div>
         <div id="mapa"></div>
         <p class="leyenda" id="leyMapa"></p></section>
-      <section class="panel"><h3>Energía acumulada (J)</h3><div class="grafico bajo"><canvas id="g2"></canvas></div></section>
+      <section class="panel"><h3>Energía acumulada (J)</h3><div class="grafico bajo"><canvas id="g2"></canvas></div>
+        <p class="leyenda">Es una aproximación: suma el máximo de cada día como si durara 24 horas; no integra entre pasadas, y un día sin detección suma 0 (las columnas semanal y mensual del CSV agregado usan medias de calendario). Sumar máximos diarios es la convención del archivo de MIROVA.</p></section>
     </div>
     <div class="fila2">
       <section class="panel"><h3>Estadísticas</h3><div class="tabla"><table id="test"></table></div></section>
@@ -145,6 +146,9 @@ async function leer(url) {
   return r.json();
 }
 async function filasDe(nombre) {
+  // S238 (R16FAD-109): un volcán ilegible al desplegar se dice, no se muestra como volcán sin detecciones.
+  if ((indice || []).some(v => v.name === nombre && v.sin_dato)) throw Object.assign(new Error("Sin dato de " + indice.find(v => v.name === nombre).display +
+    ": el último despliegue no pudo leer sus detecciones; no significa que no las haya."), { sinDato: true });
   if (!cache[nombre]) {
     const d = await leer(BASE_PATH + "data/archivo/" + encodeURIComponent(nombre) + ".json");
     d.objetos = d.filas.map(f => Object.fromEntries(d.columnas.map((c, i) => [c, f[i]])));
@@ -166,7 +170,7 @@ function llenarSelectores() {
     if (id === "volcan2") s.add(new Option("Ninguno", ""));
     for (const [nom, vs] of grupos) {
       const g = document.createElement("optgroup"); g.label = nom;
-      for (const v of vs) g.appendChild(new Option(etiqueta(v) + " · " + v.n + " filas", v.name));
+      for (const v of vs) g.appendChild(new Option(etiqueta(v) + (v.sin_dato ? " · sin dato" : " · " + v.n + " filas"), v.name));
       s.appendChild(g);
     }
   }
@@ -232,7 +236,7 @@ function dibujarMapa(sets) {
   if (!sets.length) return;
   const v = (typeof VOLCANOES_ALL !== "undefined" ? VOLCANOES_ALL : []).find(x => x.name === sets[0].name);
   const f0 = sets[0].filas.find(r => r.Volc_LAT !== "");
-  const centro = f0 ? [f0.Volc_LAT, f0.Volc_LON] : (v ? [v.lat, v.lon] : [-30, -70]);
+  const centro = f0 ? [f0.Volc_LAT, f0.Volc_LON] : (v ? [v.vent_lat ?? v.lat, v.vent_lon ?? v.lon] : [-30, -70]);
   if (!mapa) {
     mapa = L.map("mapa");
     L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
@@ -241,14 +245,19 @@ function dibujarMapa(sets) {
   if (capa) capa.remove();
   capa = L.layerGroup().addTo(mapa);
   const radio = sets[0].preliminar ? 5 : (v && v.inner_radius_km);
-  if (radio) L.circle(centro, { radius: radio * 1000, color: "#fff", weight: 1, fill: false, dashArray: "4 4" }).addTo(capa);
+  // S238 (V16-B-701, aprobado por Nicolás el 2026-12-25). POR QUÉ: cumbre o lejana se decide midiendo desde el centro de la
+  // grilla de MIROVA cuando el record lo dice; el círculo dibujado en el cráter dejaba puntos del lado equivocado.
+  const origenClase = sets[0].doc.centro_clase || centro;
+  const leyCirculo = "Círculo: radio de la clase volcánica (" + (radio ? radio + " km" : "sin radio") + "), medido desde " +
+    (sets[0].doc.centro_clase ? "el centro de la grilla de MIROVA" : "el punto blanco") + ". Punto blanco: " + (sets[0].preliminar ? "posición del catálogo." : "cráter.");
+  if (radio) L.circle(origenClase, { radius: radio * 1000, color: "#fff", weight: 1, fill: false, dashArray: "4 4" }).addTo(capa);
   L.circleMarker(centro, { radius: 4, color: "#fff", fillOpacity: 1 }).addTo(capa);
   const filas = sets[0].filas.filter(r => r.LAT !== "" && r.LON !== "");
   if (modoMapa === "puntos") {
     for (const r of filas) L.circleMarker([r.LAT, r.LON], { radius: 4, weight: 0, fillOpacity: .8, fillColor: colorVrp(r.VRP / 1e6) })
       .bindTooltip(r.timeUTC + " UTC · " + (r.VRP / 1e6).toFixed(2) + " MW · " + nombreSensor(r.Sensor)).addTo(capa);
     $("leyMapa").textContent = "Píxel alertado más caliente de cada pasada, por VRP en MW: " + CLASES_VRP.map(c => c[2]).join(", ") +
-      " (verde a morado). Círculo: radio de la clase volcánica (" + (radio || "sin radio") + " km).";
+      " (verde a morado). " + leyCirculo;
   } else {
     const paso = 0.005, cel = {};
     for (const r of filas) { const k = Math.floor(r.LAT / paso) + "," + Math.floor(r.LON / paso); cel[k] = (cel[k] || 0) + 1; }
@@ -258,7 +267,7 @@ function dibujarMapa(sets) {
       L.rectangle([[i * paso, j * paso], [(i + 1) * paso, (j + 1) * paso]], { weight: 0, fillOpacity: .25 + .6 * n / max, fillColor: n / max > .5 ? "#c62828" : "#ffc107" })
         .bindTooltip(n + " pasadas").addTo(capa);
     }
-    $("leyMapa").textContent = "Número de pasadas por celda de 0,005° (unos 550 m): más rojo, más pasadas. Círculo: radio de la clase volcánica.";
+    $("leyMapa").textContent = "Número de pasadas por celda de 0,005° (unos 550 m): más rojo, más pasadas. " + leyCirculo;
   }
   mapa.setView(centro, 12);
 }
@@ -296,7 +305,10 @@ async function actualizar() {
   } catch (e) {
     if (mio !== turno) return;
     actual = [];
-    $("estado").textContent = "No se pudo leer el archivo (" + e.message + "). Vuelve a intentarlo en unos minutos.";
+    $("estado").textContent = e.sinDato ? e.message : "No se pudo leer el archivo (" + e.message + "). Vuelve a intentarlo en unos minutos.";
+    // S238: sin esto quedaban a la vista el gráfico, el mapa y las tablas del volcán anterior.
+    if (g1) g1.destroy(); if (g2) g2.destroy(); if (capa) capa.remove();
+    g1 = g2 = capa = null; $("leyMapa").textContent = ""; tabla("test", [], []); tabla("tfilas", [], []);
   }
 }
 function bajar(texto, nombre) {

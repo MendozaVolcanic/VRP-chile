@@ -12,5 +12,54 @@
   "motivo_audit": "S217: el texto que el audit semanal (scripts/auto_audit_weekly.py) muestra como motivo de la pérdida aceptada, con su issue. Desde S217 una pasada juzgada aquí es también pérdida aceptada del audit (scripts/perdidas_aceptadas.py): se anota una sola vez. Opcional: sin él, el audit arma el motivo con decision, quien, fecha_decision y evidencia",
   "evidencia": "dónde está la evidencia (cabecera de la imagen de MIROVA, informe, issue)"
  },
- "pasadas": []
+ "pasadas": [
+  {
+   "volcano": "NevadosDeChillan",
+   "sensor": "VIIRS750",
+   "fecha_utc": "2026-10-24 18:12",
+   "motivo_audit": "alerta diurna de MIROVA (8,41 MW) que la vía no reproduce, con NTI y ETI a 0,985 y 1,031 de su umbral diurno; causa desconocida; límite aceptado (D39), issue #1399",
+   "vrp_mirova_mw": 8.41,
+   "protegida": true,
+   "decision": "límite aceptado, causa desconocida (pasada diurna): no revertir ni cambiar el detector",
+   "quien": "aprobado por Nicolás el 2026-12-24",
+   "fecha_decision": "2026-12-24",
+   "evidencia": "docs/MIROVA_DIVERGENCES.md, D39; diagnóstico S231 en los comentarios de #1399: fila de la tabla latest.php 8,41 MW, ningún píxel alertado por la vía"
+  },
+  {
+   "volcano": "NevadosDeChillan",
+   "sensor": "VIIRS375",
+   "fecha_utc": "2026-11-04 18:48",
+   "motivo_audit": "alerta diurna de MIROVA (4,4 MW) que la vía no reproduce, con NTI y ETI a 0,761 y 0,836 de su umbral diurno; causa desconocida; límite aceptado (D39), issues #1399 y #1401",
+   "vrp_mirova_mw": 4.4,
+   "protegida": true,
+   "decision": "límite aceptado, causa desconocida (pasada diurna): no revertir ni cambiar el detector",
+   "quien": "aprobado por Nicolás el 2026-12-24",
+   "fecha_decision": "2026-12-24",
+   "evidencia": "docs/MIROVA_DIVERGENCES.md, D39; diagnóstico S231 en los comentarios de #1399: fila de la tabla latest.php 4,4 MW, ningún píxel alertado por la vía"
+  },
+  {
+   "volcano": "NevadosDeChillan",
+   "sensor": "VIIRS750",
+   "fecha_utc": "2026-11-18 18:42",
+   "motivo_audit": "alerta diurna de MIROVA (3,36 MW) que la vía no reproduce, con NTI y ETI a 1,000 y 0,936 de su umbral diurno; causa desconocida; límite aceptado (D39), issues #1399 y #1402",
+   "vrp_mirova_mw": 3.36,
+   "protegida": true,
+   "decision": "límite aceptado, causa desconocida (pasada diurna): no revertir ni cambiar el detector",
+   "quien": "aprobado por Nicolás el 2026-12-24",
+   "fecha_decision": "2026-12-24",
+   "evidencia": "docs/MIROVA_DIVERGENCES.md, D39; diagnóstico S231 en los comentarios de #1399: fila de la tabla latest.php 3,36 MW, ningún píxel alertado por la vía"
+  },
+  {
+   "volcano": "NevadosDeChillan",
+   "sensor": "VIIRS375",
+   "fecha_utc": "2026-11-28 18:54",
+   "motivo_audit": "alerta diurna de MIROVA (3,58 MW) que la vía no reproduce, con NTI y ETI a 0,957 y 1,017 de su umbral diurno; causa desconocida; límite aceptado (D39), issues #1399 y #1401",
+   "vrp_mirova_mw": 3.58,
+   "protegida": true,
+   "decision": "límite aceptado, causa desconocida (pasada diurna): no revertir ni cambiar el detector",
+   "quien": "aprobado por Nicolás el 2026-12-24",
+   "fecha_decision": "2026-12-24",
+   "evidencia": "docs/MIROVA_DIVERGENCES.md, D39; diagnóstico S231 en los comentarios de #1399: fila de la tabla latest.php 3,58 MW, ningún píxel alertado por la vía"
+  }
+ ]
 }

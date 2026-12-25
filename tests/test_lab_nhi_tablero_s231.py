@@ -297,6 +297,8 @@ def test_workflow_solo_agrega_data_laboratorio_nhi_y_vigila_lo_escrito():
         commit = next(i for i, r in enumerate(runs) if "git commit" in r)
         assert guardia < commit, f"{nombre}: la guardia de escritura va antes del commit"
     for r in _runs(wf["jobs"]["serie"]) + _runs(wf["jobs"]["indice"]):
+        # S238: el único `git reset` permitido vuelve al commit propio antes de reintentar; `--keep` se niega si perdería algo.
+        r = r.replace('git reset -q --keep "$PROPIO" && git rebase -X theirs --onto FETCH_HEAD "$PROPIO^"', "")
         for prohibido in ("git rm", "git checkout --", "git reset", "data/mirova_equivalent/*", "pipeline/"):
             assert prohibido not in r, prohibido
 
@@ -678,5 +680,8 @@ def test_historia_landsat_nombra_todos_los_volcanes_con_landsat():
 def test_la_pagina_swir_enlaza_al_laboratorio_y_la_vista_operacional_no_lee_sus_datos():
     assert 'href="experimental/nhi.html"' in (FRONT / "swir.html").read_text(encoding="utf-8")
     for f in [FRONT / n for n in ("index.html", "diario.html", "mosaico.html")] + \
-             [p for p in FRONT.glob("*.js") if p.name != "swir.js"]:
+             [p for p in FRONT.glob("*.js") if p.name not in ("swir.js", "series_vista.js")]:
         assert "laboratorio_nhi" not in f.read_text(encoding="utf-8"), f"{f.name} lee datos del laboratorio NHI"
+    # S237: series.html pone juntas todas las series de un volcán, también las del laboratorio, cada una en su panel y
+    # rotulada (tests/test_series_volcan_s237.py). Sólo esa página puede cargar el módulo que las lee.
+    assert [p.name for p in FRONT.rglob("*.html") if "series_vista.js" in p.read_text(encoding="utf-8")] == ["series.html"]

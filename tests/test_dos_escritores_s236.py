@@ -34,7 +34,7 @@ con_bash = pytest.mark.skipif(BASH is None, reason="sin bash")
 
 def _bloque(flujo, trabajo):
     pasos = yaml.safe_load((WF / flujo).read_text(encoding="utf-8"))["jobs"][trabajo]["steps"]
-    return next(p["run"] for p in pasos if p.get("name") == "Commit updated data files")
+    return next(p["run"] for p in pasos if "git push" in (p.get("run") or ""))
 
 
 def _guion(via):
@@ -54,7 +54,11 @@ RUTAS = {"nrt": ("nrt.yml", "process", "mirova_equivalent"),
          "parcial": (None, None, "mirova_equivalent"),
          "huecos": ("barrido-huecos.yml", "process", "mirova_equivalent"),
          "huecos_sombra": ("barrido-huecos.yml", "sombra", "sombra_34"),
-         "standard": ("barrido-nrt-standard.yml", "reprocesar", "mirova_equivalent")}
+         "standard": ("barrido-nrt-standard.yml", "reprocesar", "mirova_equivalent"),
+         # S238: la sombra diaria choca con los dos barridos; los rellenos a mano, con los barridos del mismo volcán.
+         "sombra": ("sombra-34.yml", "process", "sombra_34"),
+         "tier_a": ("backfill-tier-a.yml", "backfill", "mirova_equivalent"),
+         "geometria": ("backfill-geometry.yml", "geometry", "mirova_equivalent")}
 
 
 def _r(i, **k):
@@ -83,7 +87,7 @@ class Juguete:
         _git(base, "init", "-q", "--bare", "-b", "main", str(self.remoto))
         self.otro = self._clon("otro")
         (self.otro / "scripts").mkdir()
-        for n in ("validar_parcial_nrt.py", "validar_tras_rebase.py"):
+        for n in ("validar_parcial_nrt.py", "validar_tras_rebase.py", "unir_cobertura.py"):
             if (ROOT / "scripts" / n).exists():
                 shutil.copy(ROOT / "scripts" / n, self.otro / "scripts" / n)
         self.escribir(self.otro, records, "2026-12-24T00:00:00Z")
@@ -111,7 +115,7 @@ class Juguete:
         _git(clon, "push", "-q", "origin", "HEAD:main")
 
     def correr(self, antes=""):
-        env = dict(os.environ, PATH=str(Path(sys.executable).parent) + os.pathsep + os.environ["PATH"],
+        env = dict(os.environ, VRP_START="2026-12-01", VRP_END="2026-12-03", PATH=str(Path(sys.executable).parent) + os.pathsep + os.environ["PATH"],
                    PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1")
         g = self.dir / "bloque.sh"
         g.write_bytes((antes + _guion(self.via)).replace("\r\n", "\n").encode("utf-8"))
@@ -297,8 +301,8 @@ def test_si_la_union_falla_la_guarda_no_deja_subir(juguete):
 def test_toda_ruta_valida_entre_el_rebase_y_el_push():
     for via in RUTAS:
         t = _guion(via)
-        assert re.search(r'git pull --rebase -X theirs origin main && python scripts/validar_tras_rebase\.py "\$PROPIO" '
-                         r"&& git push( origin HEAD:main)? && exit 0", t), via
+        assert re.search(r'git fetch --no-tags --depth=1 origin main && \{ \[ "\$\(git rev-parse FETCH_HEAD\)" != "\$SUBI" \] \|\| exit 0; \} && git reset -q --keep "\$PROPIO" && git rebase -X theirs --onto FETCH_HEAD "\$PROPIO\^" && python scripts/validar_tras_rebase\.py "\$PROPIO" '
+                         r"&& SUBI=\$\(git rev-parse HEAD\) && git push( origin HEAD:main)? && exit 0", t), via
         assert t.index("git commit") < t.index("PROPIO=$(git rev-parse HEAD)") < t.index("for attempt in"), via
 
 
