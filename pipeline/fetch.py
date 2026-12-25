@@ -1187,15 +1187,15 @@ LATENCIA_MINIMA_NRT_H = 3
 _INCIDENCIAS: list = []
 
 
-def registrar_incidencia(tipo: str, volcan, fecha, plataforma=None, motivo: str = "", pasada=None) -> None:
+def registrar_incidencia(tipo: str, volcan, fecha, plataforma=None, motivo: str = "", pasada=None, geometria=None) -> None:
     """Anota una incidencia de cobertura (TIPOS_INCIDENCIA). No es una falla: no entra en fallas_de_cobertura().
-    S199 (F6-112): `pasada`, el minuto de inicio de la pasada, va sólo cuando se conoce (ver _registrar_falla)."""
+    S199 (F6-112): `pasada`, minuto de inicio, va sólo si se conoce. S237: `geometria`, ver scripts/borde_pasada.py."""
     if tipo not in TIPOS_INCIDENCIA:
         raise ValueError("tipo de incidencia desconocido: %r" % tipo)
     i = {"tipo": tipo, "cuenta_estricto": TIPOS_INCIDENCIA[tipo], "volcan": volcan,
          "fecha": fecha, "plataforma": plataforma, "motivo": str(motivo)[:200]}
-    if pasada:
-        i["pasada"] = pasada
+    i.update({k: v for k, v in (("pasada", pasada), ("geometria", geometria)) if v})
+
     _INCIDENCIAS.append(i)
 
 

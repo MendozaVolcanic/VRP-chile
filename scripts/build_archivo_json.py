@@ -31,7 +31,12 @@ QUÉ VA EN CADA COLUMNA (esquema del OSF v2.5, «MIROVA Global VRP Database, Dat
                 el KML de MIROVA, y caídas a K), la regla del tablero: el centroide del cúmulo contra el radio interior
                 (RADIO_CUMBRE_SOMBRA_KM = 5 km de index.html en los preliminares); queda marcada en Clase_derivada. Sin
                 centroide no se clasifica. La regla automática de clase de MIROVA no está publicada: SIN DATO.
-Columnas agregadas al final: Sensor (el nuestro), Via_codigo_MIROVA, Preliminar y Clase_derivada (1 o 0).
+Columnas agregadas al final: Sensor (el nuestro), Via_codigo_MIROVA, Preliminar y Clase_derivada (1 o 0), y
+  origen_dist_clase  desde dónde se midió la clase, tal como lo dice el record: centro_grilla_x0y0 es el centro de la grilla
+                de MIROVA; vacío, el punto del que mide el record (el cráter o el del catálogo, Volc_LAT/LON). S238
+                (R16FAD-106, aprobado por Nicolás el 2026-12-25). POR QUÉ: ese centro y el cráter pueden estar a cientos
+                de metros, y cerca del radio eso cambia la clase; Max_Dist se sigue midiendo desde Volc_LAT/LON. El
+                documento trae centro_clase, [lat, lon] de ese centro, para el círculo del mapa. No reclasifica nada.
 
 Fuentes, como scripts/build_serie_json.py: los 11 de data/mirova_equivalent/; los preliminares de data/historia_34/ más
 data/sombra_34/, unidos por (datetime_utc, sensor) con la sombra encima. Sólo pasadas con vrp_mw > 0, como el OSF.
@@ -39,7 +44,10 @@ data/sombra_34/, unidos por (datetime_utc, sensor) con la sombra encima. Sólo p
 Corre en pages-deploy.yml. Uso: python scripts/build_archivo_json.py --data data --volcanes volcanoes.yaml --salida _site/data/archivo
 indice.json trae además primera_diurna: la primera pasada diurna con potencia, que el aviso de la página muestra
 (escrita a mano quedó vieja cuando entró el día histórico, #1378).
-Salida: 0 bien; 2 si no escribió ningún volcán o faltó alguno de los 11.
+Un volcán que no se pudo leer (también un preliminar) queda en indice.json con sin_dato = true y sin archivo propio.
+POR QUÉ (S238, R16FAD-109, aprobado por Nicolás el 2026-12-25): antes salía de la lista sin aviso, y un volcán que no
+aparece se lee como uno sin detecciones.
+Salida: 0 bien; 2 si algún volcán quedó sin dato (los demás se escriben igual).
 Prueba: tests/test_archivo_s230.py
 """
 from __future__ import annotations
@@ -58,11 +66,11 @@ if hasattr(sys.stdout, "reconfigure"):
 _s = importlib.util.spec_from_file_location("serie_s229", Path(__file__).with_name("build_serie_json.py"))
 _S = importlib.util.module_from_spec(_s)
 _s.loader.exec_module(_S)
-ONCE, leer, unir = _S.ONCE, _S.leer, _S.unir
+ONCE, fuentes_de, leer_volcan = _S.ONCE, _S.fuentes_de, _S.leer_volcan
 
 COLUMNAS = ["id", "timeUTC", "IDvolc", "Dayflag", "Satellite", "Resolution", "SatZen", "SatAzi", "Npix", "Tot_Lmir_hot",
             "Tot_Lmir_bk", "VRP", "LAT", "LON", "Max_Dist", "Volc_Name", "Volc_LAT", "Volc_LON", "class",
-            "Sensor", "Via_codigo_MIROVA", "Preliminar", "Clase_derivada"]
+            "Sensor", "Via_codigo_MIROVA", "Preliminar", "Clase_derivada", "origen_dist_clase"]
 RADIO_PRELIMINAR_KM = 5.0   # RADIO_CUMBRE_SOMBRA_KM de frontend/index.html (la prueba exige que coincidan)
 SATELITE = {"MODIS_TERRA": 1, "MODIS_AQUA": 2, "VIIRS_SNPP": 3, "VIIRS_NOAA20": 4, "VIIRS_NOAA21": 5}
 
@@ -90,6 +98,15 @@ def clase(r: dict, radio_km):
     return (1 if d <= radio_km else 0), 1
 
 
+def centro_clase(recs: list):
+    """[lat, lon] del centro de la grilla que trae el record más nuevo que lo declara (la regla de circulosCumbre de
+    index.html); None si ninguno lo trae, y entonces el círculo va en el punto del que mide el record."""
+    for r in reversed(recs):
+        if r.get("origen_dist_clase") == "centro_grilla_x0y0" and r.get("origen_clase_lat") is not None and r.get("origen_clase_lon") is not None:
+            return [r["origen_clase_lat"], r["origen_clase_lon"]]
+    return None
+
+
 def fila(r: dict, volc: dict, preliminar: bool, id_=None) -> list:
     dg = r.get("diag_codigo_mirova") if isinstance(r.get("diag_codigo_mirova"), dict) else {}
     pix = [p for p in (r.get("anomaly_pixels") or []) if isinstance(p, dict)]
@@ -111,6 +128,7 @@ def fila(r: dict, volc: dict, preliminar: bool, id_=None) -> list:
         _v(dg.get("L_hot")), _v(dg.get("L_bk")), round(float(r.get("vrp_mw") or 0) * 1e6, 3), _v(lat), _v(lon),
         round(max(dists) * 1000, 1) if dists else "", volc.get("display_name") or volc.get("name"), _v(vlat), _v(vlon), c,
         r.get("sensor") or "", 1 if r.get("via_codigo_mirova") is True else 0, 1 if preliminar else 0, derivada,
+        _v(r.get("origen_dist_clase")),
     ]
 
 
@@ -122,30 +140,24 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     a.salida.mkdir(parents=True, exist_ok=True)
     catalogo = {v["name"]: v for v in yaml.safe_load(a.volcanes.read_text(encoding="utf-8"))["volcanoes"]}
-    fuentes = {v: (a.data / "mirova_equivalent" / f"{v}.json",) for v in ONCE}
-    for p in sorted((a.data / "sombra_34").glob("*.json")):
-        if p.stem not in fuentes:
-            fuentes[p.stem] = (a.data / "historia_34" / p.name, p)
-    indice, faltan, total, diurnas = [], [], 0, []
+    fuentes = fuentes_de(a.data)
+    indice, total, diurnas = [], 0, []
     for v, rutas in fuentes.items():
         try:
-            partes = [leer(p) for p in rutas]
-        except (json.JSONDecodeError, OSError) as e:
+            recs = leer_volcan(rutas)
+            recs = sorted((r for r in recs if r.get("datetime_utc") and (r.get("vrp_mw") or 0) > 0),
+                          key=lambda r: (r["datetime_utc"], r.get("sensor") or ""))
+            volc = catalogo.get(v, {"name": v})
+            pre = v not in ONCE
+            filas = [fila(r, volc, pre, i + 1) for i, r in enumerate(recs)]
+        except (ValueError, TypeError, KeyError, AttributeError, OSError) as e:   # JSON cortado, mal codificado o con otra forma
             print(f"  {v}: no se pudo leer ({e})", file=sys.stderr)
-            faltan.append(v)
+            indice.append({"name": v, "display": catalogo.get(v, {}).get("display_name") or v, "preliminar": v not in ONCE,
+                           "n": None, "desde": None, "hasta": None, "sin_dato": True})
             continue
-        recs = partes[0] if len(partes) == 1 else unir(*partes)
-        if not recs and v in ONCE:
-            print(f"  {v}: sin records", file=sys.stderr)
-            faltan.append(v)
-            continue
-        recs = sorted((r for r in recs if isinstance(r, dict) and r.get("datetime_utc") and (r.get("vrp_mw") or 0) > 0),
-                      key=lambda r: (r["datetime_utc"], r.get("sensor") or ""))
-        volc = catalogo.get(v, {"name": v})
-        pre = v not in ONCE
-        filas = [fila(r, volc, pre, i + 1) for i, r in enumerate(recs)]
         diurnas += [f[1] for f in filas if f[3] == 1][:1]   # la primera diurna con potencia de este volcán (filas en orden)
-        doc = {"volcano": v, "display": volc.get("display_name") or v, "preliminar": pre, "columnas": COLUMNAS, "filas": filas}
+        doc = {"volcano": v, "display": volc.get("display_name") or v, "preliminar": pre, "centro_clase": centro_clase(recs),
+               "columnas": COLUMNAS, "filas": filas}
         txt = json.dumps(doc, ensure_ascii=False, separators=(",", ":"))
         (a.salida / f"{v}.json").write_text(txt, encoding="utf-8")
         total += len(txt.encode("utf-8"))
@@ -153,8 +165,9 @@ def main(argv=None) -> int:
                        "desde": filas[0][1] if filas else None, "hasta": filas[-1][1] if filas else None})
     (a.salida / "indice.json").write_text(json.dumps({"columnas": COLUMNAS, "primera_diurna": min(diurnas) if diurnas else None, "volcanes": indice}, ensure_ascii=False),
                                           encoding="utf-8")
-    print(f"archivo: {len(indice)} de {len(fuentes)} volcanes, {sum(x['n'] for x in indice)} filas, {total / 1048576:.1f} MB")
-    return 2 if not indice or any(v in ONCE for v in faltan) else 0
+    con = [x for x in indice if not x.get("sin_dato")]
+    print(f"archivo: {len(con)} de {len(fuentes)} volcanes, {sum(x['n'] for x in con)} filas, {total / 1048576:.1f} MB")
+    return 0 if len(con) == len(fuentes) else 2
 
 
 if __name__ == "__main__":

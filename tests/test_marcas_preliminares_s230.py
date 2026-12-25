@@ -110,15 +110,15 @@ def test_replica_solo_de_otra_pasada_de_la_noche():
     d = 1.5 / 111.0
     base = _rec("2026-05-01 06:00", "VIIRS_NOAA20", [(lat, lon)])
     otra_banda = _rec("2026-05-01 06:00", "VIIRS_NOAA20_750", [(lat, lon)])
-    assert M.sin_replica(lat, lon, base, [base, otra_banda]) is True
+    assert M.sin_replica(lat, lon, base, [base, otra_banda]) is None   # S238: nadie más miró esa noche
     otra = _rec("2026-05-01 07:40", "VIIRS_NOAA21", [(lat + d, lon)])
     assert M.sin_replica(lat, lon, base, [base, otra]) is False
     lejos = _rec("2026-05-01 07:40", "VIIRS_NOAA21", [(lat + 3 * d, lon)])
     assert M.sin_replica(lat, lon, base, [base, lejos]) is True
     invalida = _rec("2026-05-01 07:40", "VIIRS_NOAA21", [(lat, lon)], valida=False)
-    assert M.sin_replica(lat, lon, base, [base, invalida]) is True
+    assert M.sin_replica(lat, lon, base, [base, invalida]) is None
     otra_noche = _rec("2026-05-02 06:00", "VIIRS_NOAA21", [(lat, lon)])
-    assert M.sin_replica(lat, lon, base, [base, otra_noche]) is True
+    assert M.sin_replica(lat, lon, base, [base, otra_noche]) is None
 
 
 def test_v750_sin_banda_i():
