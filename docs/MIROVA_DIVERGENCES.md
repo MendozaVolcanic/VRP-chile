@@ -1554,7 +1554,7 @@ Cuando S62+S63 completen:
 > que «radiante» calla son todas sólo OCR (Isluga 2026-03-20, 03-24 y 10-03; Láscar 2026-03-15 y 10-01). ⚠️ **S193 (A113; auditoría Codex ronda 2, F12-104, F12-V301 y R18, verificadas): las 5 existen y son sólo OCR, pero no son todas.** Del 2026-03-01 al 2026-11-18, con la lectura A (tabla y OCR, regla SN), 23 protegidas nocturnas no se publican en su propia pasada: 12 con el mecanismo de «radiante» (un alertado a 0,11 a 1,07 km del cráter, el cúmulo más radiante lejos y el record `far`), 8 sin ningún alertado en el cráter (apunta a una distancia del OCR tomada de otra imagen, A119, no a la regla) y 3 en el hueco de gránulos SNPP de marzo. Las 7 de «radiante» que este párrafo no nombra: Cordón Caulle 2026-05-09 06:18, Láscar 2026-04-25 05:00 y 2026-06-12 05:00, Isluga 2026-04-07 06:12, 2026-06-17 05:06 y 2026-09-28 05:12, Lastarria 2026-05-30 06:18. Las 23 son sólo OCR; con la tabla sola la pérdida es 0, y la comparación diaria del proyecto ya las cuenta (`data/audit_continuous/comparacion_via_k.json`, combinado, historia, VIIRS 375: 18 protegidas perdidas por la vía contra 3 de K). Límite: el criterio del verificador para el mecanismo («algún alertado dentro de `inner_radius_km`») puede no coincidir con el instrumento de S185, que está fuera del repo. Fuente: `D:\codex-vrp\_salida\ronda2\f12_verificacion\instrumentos\i02_protegidas_lectura_a_salida.txt` (línea «mecanismo») y `D:\codex-vrp\_salida\ronda2\f12_verificacion\instrumentos\i10_post_sello_resumen_23_salida.txt`, fuera del repo. Si se acepta este costo o se mide una variante que publique la cumbre cuando hay un alertado en el cráter lo decide Nicolás (código de detección, A45). Texto anterior conservado. Que la
 > `Distancia_km` de MIROVA calce mejor con el píxel alertado más lejano es un sesgo de construcción (se comporta como
 > la distancia al alertado más lejano desde el centro de su grilla, `docs/audit_s139/DISTANCIA_MIROVA_VS_TIF.md`,
-> SOSPECHA fuerte) y no sirve para elegir la regla. Cómo elige MIROVA su posición sigue siendo SIN DATO; la diferencia
+> SOSPECHA fuerte; ⚠️ S238: ya medido, desde la celda que dice la marca S238 de D15) y no sirve para elegir la regla. Cómo elige MIROVA su posición sigue siendo SIN DATO; la diferencia
 > en posición y distancia queda registrada en D36.
 >
 > ⚠️ **S191 (A113; auditoría Codex ronda 2, F2-110 y R1, verificadas en parte):** el «SIN DATO» de arriba vale para el
@@ -2284,6 +2284,19 @@ Evidencia: `docs/S126_CLOUDMASK_RESULTADO.md` (veredicto) y
 
 ## D15 — `Distancia_km` de MIROVA está CUANTIZADO a celdas de su grilla — **HALLAZGO** S124
 
+> ⚠️ **S238 (2026-12-25, A113): la celda de referencia ya se conoce.** Contradice, más abajo, «su POSICIÓN queda
+> indeterminada» y cierra el «Frente restante». MIROVA mide desde la misma celda entera de su grilla en cada
+> volcán con seis pares o más (nueve en VIIRS 375, tres en VIIRS 750, uno en MODIS): **(25, 25) en MODIS, (67, 66) en VIIRS 375 y (33, 33) en VIIRS 750** (fila y columna desde cero, fila 0 al
+> norte), y publica la distancia a su celda alertada **más lejana**, no a la más caliente. En 553 pares de la misma pasada con
+> potencia igual (3 % o menos), calza a menos de 0,02 km en 539; ajustada con la mitad, acierta en 259 de los 269 de la otra
+> mitad; y donde las dos lecturas difieren, la más lejana calza en 316 de 328 y la más caliente en 3.
+> **Para qué sirve:** la distancia dice qué celda alertó MIROVA, y con eso se explica una potencia distinta (`docs/SINTOMAS.md` §1).
+> **Límites:** supone que a igual potencia las celdas son las mismas; dos celdas pueden quedar a la misma distancia (A107); no
+> hay pares suficientes en Copahue ni Llaima, y en MODIS son 17 pares, todos de Nevados de Chillán (barajando las distancias ya calzan 9). **Diferencia con lo nuestro, sin medir
+> su costo:** la clase cumbre o lejana se mide desde (X0, Y0), posición (66,33; 66,67) en VIIRS 375 y (32,67; 33,33) en VIIRS 750:
+> a unos 0,35 km de la celda de MIROVA. En MODIS coinciden. Evidencia: `experiments/_s238_potencia/INFORME.md` §1. Texto de
+> abajo conservado.
+
 **Origen.** Encargo: aclarar desde qué punto miden las distancias
 de MIROVA. Yo había **asumido** que medían desde la coordenada GVP.
 Auditar en vez de asumir dio algo mejor que la respuesta buscada.
@@ -2354,6 +2367,8 @@ los TIF de `../mirova-tif-archive` están georreferenciados (EPSG:4326). De
   requiere trabajar en UTM (pendiente menor).
 - El KMZ es solo un PNG georreferenciado (GroundOverlay), mismo extent, sin
   vectores: no agrega sobre el TIF.
+
+> ⚠️ **S238: respondido; ver la marca del inicio de D15.** Texto conservado.
 
 **Frente restante (menor) — la celda de referencia exacta del Distancia_km.** La
 pregunta *"¿dónde caen sus bordes de celda?"* es respondible con los datos que
@@ -3812,7 +3827,9 @@ el efecto no se ha medido.
 **Otras diferencias de la vía con MIROVA que tampoco estaban registradas** (misma auditoría):
 
 - **Posición y distancia.** ⚠️ **S191 (A113; auditoría Codex ronda 2, F2-110 y R1, verificadas en parte):** el
-  CONFIRMADO vale para lo nuestro, no para MIROVA. De MIROVA está escrita la definición de su archivo (esquema del OSF
+  CONFIRMADO vale para lo nuestro, no para MIROVA. ⚠️ **S238 (2026-12-25): la `Distancia_km` del NRT es la de la celda alertada más
+  lejana, y su origen ya está medido (marca S238 de D15); lo que sigue sobre «SOSPECHA» y «origen no demostrado» quedó viejo. Cómo elige
+  MIROVA su latitud y longitud sigue SIN DATO, y nuestra regla de posición no cambia.** De MIROVA está escrita la definición de su archivo (esquema del OSF
   v2.5, `experiments/_s139_audit/eje6/schema_v25.md`: latitud y longitud del píxel alertado más caliente; `Max_Dist`,
   distancia máxima entre la cumbre y el alertado más lejano). Que la `Distancia_km` de su NRT sea esa es SOSPECHA
   fuerte (`docs/audit_s139/DISTANCIA_MIROVA_VS_TIF.md` §0), y su origen no está demostrado: el esquema dice la cumbre,
