@@ -60,7 +60,7 @@ function describirFallas(runs) {
   const fallas = (runs || []).filter((r) => CONCLUSION_FALLA.has(r.conclusion));
   const noParten = fallas.filter((r) => r.conclusion === 'startup_failure').length;
   const nota = noParten === 0 ? '' : `\n\n**${noParten} de ellas no ${noParten === 1 ? 'partió' : 'partieron'}** ` +
-    '(`startup_failure`): GitHub no arrancó ningún trabajo, casi siempre porque `.github/workflows/nrt.yml` quedó ' +
+    '(`startup_failure`): GitHub no arrancó ningún trabajo, como pasa cuando `.github/workflows/nrt.yml` queda ' +
     'inválido. Revisa primero el último cambio de ese archivo.';
   return { n: fallas.length, texto: fallas.map((r) => `- [${r.created_at}](${r.html_url}): ${r.conclusion}`).join('\n') + nota };
 }

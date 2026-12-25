@@ -1504,7 +1504,7 @@ function computeMetrics(ourRecords, mirovaRecords, innerKm, includeFar, pasadasT
   const ourByBucket = { MODIS: [], VIIRS375: [], VIIRS750: [] };
   for (const r of ourRecords) {
     const b = ourSensorBucket(r.sensor);
-    if (!b) continue;
+    if (!b || r.diag_codigo_mirova?.motivo_vacio) continue;   // S238: escena que no se pudo medir = no miramos
     const t = parseUtcMs(r.datetime_utc);
     if (!Number.isFinite(t)) continue;
     ourByBucket[b].push({ t, v: eqVrp(r) });
@@ -1526,9 +1526,9 @@ function computeMetrics(ourRecords, mirovaRecords, innerKm, includeFar, pasadasT
   }
   // S238 (ronda 17 de Codex, B-04, B-08 y V17-B1-702; aprobado por Nicolás el 2026-12-25). POR QUÉ: dos pasadas de la misma
   // noche son dos fotos distintas; ver calor en una no dice que se vio en la otra. Una fila de MIROVA (o dos a ±120 s, tabla
-  // y OCR) es una pasada, y se compara con un solo record nuestro de esa pasada, que se usa una vez. Entre los pareos
+  // y OCR) es una pasada, y se compara con un solo record nuestro que la haya medido (sin motivo_vacio), usado una vez. Entre los pareos
   // posibles gana el de más pares, después el de más publicadas (un record sin calor no tapa al que publica) y al final el
-  // más cercano. Misma vara que paridad_por_pasada (scripts/auto_audit_weekly.py).
+  // más cercano. Es la vara de paridad_por_pasada (scripts/auto_audit_weekly.py), que no prefiere la publicada.
   // Lo que esta cuenta no puede saber: el satélite, porque la referencia de MIROVA no lo trae (B-03); lo sustituye la
   // tolerancia de 120 s. Y no aplica D-9: una alerta de MIROVA de 0,05 MW o menos cuenta aquí como alerta, a diferencia de
   // _mirova_confirmed.
@@ -1578,7 +1578,7 @@ function computeMetrics(ourRecords, mirovaRecords, innerKm, includeFar, pasadasT
   const enPasada = (lista, t) => lista.some(x => Math.abs(x - t) <= MIROVA_PASADA_MS);
   for (const bucket of Object.keys(mByBucket)) {
     const pasadas = mByBucket[bucket], ours = ourByBucket[bucket];
-    const pares = parear(pasadas, ours), usados = new Set(pares.values());
+    const pares = parear(pasadas, ours), usados = new Set(pares.values()), horas = pasadas.map(p => p.t);
     pasadas.forEach((p, i) => {
       const o = ours[pares.get(i)];
       if (!o) per[bucket].sin_record++;              // no miramos: ni acierto ni pérdida
@@ -1588,7 +1588,7 @@ function computeMetrics(ourRecords, mirovaRecords, innerKm, includeFar, pasadasT
     // Nuestras publicaciones sin par: ¿qué dijo MIROVA de ESA pasada?
     ours.forEach((o, i) => {
       if (usados.has(i) || !(o.v > 0)) return;
-      if (enPasada(pasadas.map(p => p.t), o.t)) return;                       // sobra un record de una pasada con alerta
+      if (enPasada(horas, o.t)) return;                       // sobra un record de una pasada con alerta
       if (!rutinaMs) per[bucket].fp++;                                        // JSON viejo: como antes
       else if (enPasada(lejosMs[bucket], o.t)) per[bucket].fuera_radio++;     // F7-V401: calor fuera del radio
       else if (enPasada(rutinaMs[bucket], o.t)) per[bucket].fp++;             // MIROVA miró y no vio nada
@@ -3687,7 +3687,7 @@ function renderDetail() {
                       "«Sin dato» = MIROVA no tiene fila de esa pasada; «fuera de radio» = MIROVA vio calor fuera de su " +
                       "radio (FALSO_POSITIVO). Ninguna de las dos entra a la precisión. "
                     : "FP = detección nuestra sin alerta de MIROVA cerca (este JSON de MIROVA aún no trae las pasadas sin alerta). ") +
-                  "Se compara la misma pasada (±2 min) del mismo sensor y cada record cuenta una vez; «sin record» = MIROVA alertó y no tenemos esa pasada (no entra al recall). " +
+                  "Se compara la misma pasada (±2 min) del mismo sensor y cada record cuenta una vez; «sin record» = MIROVA alertó y no tenemos esa pasada o no se pudo medir (no entra al recall). " +
                   "MIROVA publica los 3 sensores (VIIRS375 I-band detecta más; " +
                   "VIIRS750 M-band menos; MODIS solo anomalías grandes).";
   const hdr = el("div", "metrics-header");

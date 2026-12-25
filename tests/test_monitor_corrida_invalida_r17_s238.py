@@ -72,6 +72,11 @@ def test_mezcla_cuenta_todas():
     assert "Las últimas 3 corridas" in cuerpo and "1 de ellas no partió" in cuerpo
 
 
+def test_dos_que_no_parten_van_en_plural():
+    (_, cuerpo), = _correr(["startup_failure", "failure", "startup_failure"])
+    assert "2 de ellas no partieron" in cuerpo
+
+
 def test_control_fallas_comunes_no_hablan_de_flujo_invalido():
     (accion, cuerpo), = _correr(["failure", "timed_out", "failure"])
     assert accion == "create" and "Las últimas 3 corridas" in cuerpo

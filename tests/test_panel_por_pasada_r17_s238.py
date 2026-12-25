@@ -8,7 +8,7 @@ daba el mismo record por acierto de dos alertas, y contaba como pérdida una pas
 miramos», no «miramos y no vimos». Además, un record sin calor más cercano tapaba una publicación.
 
 LA REGLA. La misma pasada (±120 s, MIROVA_PASADA_MS), cada record una sola vez, y «sin record» aparte del recall. Es la
-vara de paridad_por_pasada (scripts/auto_audit_weekly.py). computeMetrics vive sólo en index.html: diario.html y
+vara de paridad_por_pasada (scripts/auto_audit_weekly.py), que además no prefiere la publicada entre dos records de la pasada. computeMetrics vive sólo en index.html: diario.html y
 mosaico.html no tienen copia, y lo fija la última prueba.
 
 LAS DOS PREGUNTAS DEL INSTRUMENTO. (1) Contra origin/main sin el arreglo caen los casos marcados con (rojo antes). (2) Los
@@ -33,7 +33,7 @@ eval(consts.replace(/^const /gm, 'var ') + '\n' + ['parseUtcMs', 'sensorGroup', 
 const casos = JSON.parse(fs.readFileSync(process.argv[3], 'utf8'));
 console.log(JSON.stringify(casos.map(([ours, mir, pasadas]) => {
   const m = computeMetrics(ours, mir, 5, false, pasadas), b = m.byBucket.VIIRS375;
-  return { tp: b.tp, fn: b.fn, fp: b.fp, sin_record: b.sin_record, sin_ref: b.sin_ref, recall: b.recall,
+  return { global: m, fuera_radio: b.fuera_radio, tp: b.tp, fn: b.fn, fp: b.fp, sin_record: b.sin_record, sin_ref: b.sin_ref, recall: b.recall,
            pares: b.pairs, razon: b.ratio_med, global_sin_record: m.sin_record };
 })));
 """
@@ -64,7 +64,7 @@ def test_otra_pasada_no_es_acierto_y_va_a_sin_record():
     assert m["recall"] is None and m["pares"] == 0
 
 
-@pytest.mark.parametrize("hora,esperado", [("05:02", 1), ("05:03", 0)])
+@pytest.mark.parametrize("hora,esperado", [("04:57", 0), ("04:58", 1), ("05:02", 1), ("05:03", 0)])
 def test_el_borde_son_120_segundos(hora, esperado):
     assert medir([nuestro(hora, 1.0)], [alerta("05:00")])["tp"] == esperado
 
@@ -115,6 +115,45 @@ def test_dos_filas_de_mirova_de_la_misma_pasada_cuentan_una():
     una pasada inventada. El VRP es el mayor de las dos, como en la auditoría semanal."""
     m = medir([nuestro("05:00", 2.0)], [alerta("05:00", 2.0), alerta("05:01", 4.0)])
     assert (m["tp"], m["fn"], m["sin_record"], m["razon"]) == (1, 0, 0, 0.5)
+
+
+# ── Casos que pidió el verificador limpio de #1446 (mutaciones que sobrevivían) ──
+
+def test_record_sin_calor_y_sin_par_no_cuenta_en_nada():
+    pas = {"rutina": {"VIIRS375": ["2026-12-01 05:50"]}, "fuera_radio": {}}
+    m = medir([nuestro("05:50", 0.0), nuestro("07:00", 0.0)], [], pas)
+    assert (m["tp"], m["fn"], m["fp"], m["sin_ref"], m["sin_record"]) == (0, 0, 0, 0, 0)
+
+
+def test_entre_dos_publicadas_gana_la_mas_cercana():
+    assert medir([nuestro("04:58", 9.0), nuestro("05:01", 1.0)], [alerta("05:00")])["razon"] == 0.5
+    assert medir([nuestro("05:01", 1.0), nuestro("05:02", 9.0)], [alerta("05:00")])["razon"] == 0.5
+
+
+def test_preferir_la_publicada_no_pierde_pares():
+    """Preferir la publicada no deja sin par al record sin calor de la otra pasada: esa pasada sí se miró, y es pérdida."""
+    m = medir([nuestro("05:01", 0.0), nuestro("05:03", 1.0)], [alerta("05:00", 1.0), alerta("05:03", 1.0)])
+    assert (m["tp"], m["fn"], m["sin_record"]) == (1, 1, 0)
+
+
+def test_la_pasada_se_agrupa_desde_su_primera_fila_no_en_cadena():
+    """Filas a 0, 1 y 3 minutos: la tercera está a 2 de la segunda pero a 3 de la primera, así que es otra pasada."""
+    m = medir([], [alerta("05:00"), alerta("05:01"), alerta("05:03")])
+    assert m["sin_record"] == 2
+    assert medir([], [alerta("05:00"), alerta("05:02")])["sin_record"] == 1   # 120 s exactos: la misma
+
+
+def test_fuera_de_radio_manda_sobre_rutina_y_llega_al_global():
+    pas = {"rutina": {"VIIRS375": ["2026-12-01 05:50"]}, "fuera_radio": {"VIIRS375": ["2026-12-01 05:50"]}}
+    m = medir([nuestro("05:50", 1.0)], [], pas)
+    assert (m["fuera_radio"], m["fp"], m["global"]["fuera_radio"]) == (1, 0, 1)
+
+
+def test_escena_que_no_se_pudo_medir_no_es_perdida():
+    """La vía guarda con 0 MW la escena sin dato útil (motivo_vacio): no miramos. Igual que la auditoría semanal (S185)."""
+    r = dict(nuestro("05:00", 0.0), diag_codigo_mirova={"motivo_vacio": "sin_dato"})
+    m = medir([r], [alerta("05:00")])
+    assert (m["fn"], m["sin_record"]) == (0, 1)
 
 
 def test_el_panel_muestra_sin_record_y_dice_120_segundos():
