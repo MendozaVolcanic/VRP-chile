@@ -40,11 +40,13 @@
     let recs = doc.records || [];
     const preparar = () => { if (!v.hasMirova) VrpPublicado.derivarClaseSombra(recs); DiurnoTablero.marcar(recs, v.lat, v.lon); };
     preparar();
-    const m = { vrp: r => VrpPublicado.eqVrpDisplay(r, v.inner_radius_km), familia: TarjetaGrafico.familia, crater: CraterNoMedido, nombre: EtiquetaSensor.nombre };
+    const m = { radio: v.inner_radius_km, esDia: f => DiurnoTablero.esDiurna(f, v.lat, v.lon), vrp: r => VrpPublicado.eqVrpDisplay(r, v.inner_radius_km), familia: TarjetaGrafico.familia, crater: CraterNoMedido, nombre: EtiquetaSensor.nombre };
     let faltas = [], nube = null;
-    const armar = () => guardar(turno, defs, d => {
+    // Mientras no llegan las nubes ese panel no se toca: sigue «Leyendo…» o con su falla a la vista.
+    est.notas.nube = "Leyendo las nubes: mientras tanto, las noches sin detección dicen «nube sin dato».";
+    const armar = () => guardar(turno, defs.filter(d => d.id !== "nubes" || nube), d => {
       if (d.id === "temp") return S.panelTemperatura(recs, m);
-      if (d.id === "nubes") return nube ? S.panelNubes(nube.celdas) : { puntos: [], dias: [], desde: null, ultima: null };
+      if (d.id === "nubes") return S.panelNubes(NubesTablero.noches(nube.serie, recs.map(r => ({ t: S.msUtc(r.datetime_utc), dia: r._diurna }))));
       const p = S.panelVrp(recs, d.fam, m, faltas);
       if (nube) p.dias = S.conNubes(p.dias, nube.en, NubesTablero.UMBRAL_CUBIERTO); else p.dias = S.conNubes(p.dias, () => null, 80);
       return p;
@@ -64,9 +66,9 @@
     });
     NubesTablero.cargarAnio({ name: v.name, lat: v.lat, lon: v.lon }).then(serie => {
       if (turno !== est.turno) return;
+      delete est.notas.nube;
       if (!serie) { est.fallas.nubes = "Open-Meteo no respondió. Sin ese dato no se distingue una noche cubierta de una despejada"; return pintar(); }
-      const pasadas = recs.map(r => ({ t: S.msUtc(r.datetime_utc), dia: r._diurna }));
-      nube = { en: t => NubesTablero.nubeEn(serie, t), celdas: NubesTablero.noches(serie, pasadas) }; est.nube = nube;
+      nube = { serie, en: t => NubesTablero.nubeEn(serie, t) }; est.nube = nube;
       armar(); rearmarMirova(turno);
     });
   }
@@ -185,7 +187,7 @@
       const s = estiloDe(q.s), x = X(q.t, w), py = y(q.v);
       const piso = def.eje === "temp" ? (q.v0 == null ? null : y(q.v0)) : e.log ? null : base;   // en log no hay cero: sin palito
       if (piso !== null) { c.globalAlpha = .45; c.strokeStyle = s.color; c.beginPath(); c.moveTo(x, piso); c.lineTo(x, py); c.stroke(); c.globalAlpha = 1; }
-      marca(c, s.forma, x, py, r); c.fillStyle = s.color; c.fill(); c.strokeStyle = "#16213e"; c.lineWidth = r > 2.5 ? 1.2 : .6; c.stroke(); c.lineWidth = 1;
+      marca(c, s.forma, x, py, r); c.fillStyle = q.sinDist ? "#16213e" : s.color; c.fill(); c.strokeStyle = q.sinDist ? s.color : "#16213e"; c.lineWidth = r > 2.5 ? 1.2 : .6; c.stroke(); c.lineWidth = 1;
     }
     if (def.banda) {
       const y0 = alto + 2, por = new Map();
@@ -202,8 +204,10 @@
     const col = es === "calor" ? (def ? estiloDe(def.sensores[0]).color : "#e91e63") : S.ESTADOS[es].color;
     c.fillStyle = c.strokeStyle = col;
     if (es === "sin_pasada") c.fillRect(x, y0 + ALTO_BANDA - 1.5, an, 1.5);
-    else if (es === "nada" || es === "sin_nube") c.fillRect(x, y0 + ALTO_BANDA / 2, an, ALTO_BANDA / 2);
+    else if (es === "nada" || es === "sin_nube" || es === "parcial") c.fillRect(x, y0 + ALTO_BANDA / 2, an, ALTO_BANDA / 2);
+    else if (es === "lejos") c.fillRect(x, y0, an, ALTO_BANDA / 2);
     else if (es === "fallo" && an >= 5) { c.lineWidth = 1.4; c.strokeRect(x + .7, y0 + .7, an - 1.4, ALTO_BANDA - 1.4); c.beginPath(); c.moveTo(x + 1, y0 + ALTO_BANDA - 1); c.lineTo(x + an - 1, y0 + 1); c.stroke(); c.lineWidth = 1; }
+    else if (es === "fallo") { c.fillRect(x, y0, an, 3); c.fillRect(x, y0 + ALTO_BANDA - 3, an, 3); }   // angosta: hueca al medio, para no parecer calor
     else c.fillRect(x, y0, an, ALTO_BANDA);
   }
 
@@ -218,7 +222,7 @@
       n.aviso.textContent = f ? "No se pudo leer. " + f + ". No es calma: no se sabe." : p ? "" : "Leyendo…";
       n.aviso.className = "aviso-panel" + (f ? " falla" : "");
       dibujar(d, n, mw);
-      n.meta.textContent = d.fuente + (p && p.ultima !== null ? " · último dato " + S.fecha(p.ultima) + (d.eje === "pct" ? "" : ", " + new Date(p.ultima).toISOString().slice(11, 16) + " UTC") : "");
+      n.meta.textContent = d.fuente + (p && p.ultima !== null ? " · " + (d.ultimo || "último dato") + " " + S.fecha(p.ultima) + (d.eje === "pct" ? "" : ", " + new Date(p.ultima).toISOString().slice(11, 16) + " UTC") : "");
       const nv = p ? S.puntosEnVista(p, est.t0, est.t1).length : 0;
       n.lienzo.setAttribute("aria-label", d.titulo + ", " + d.unidad + ": " + nv + " puntos entre " + S.fecha(est.t0) + " y " + S.fecha(est.t1 - DIA) + ". Los valores están en la tabla del final.");
     }
@@ -242,6 +246,9 @@
     for (const b of document.querySelectorAll("[data-dias]")) b.setAttribute("aria-pressed", String(!rango && +b.dataset.dias === p.dias));
     $("desde").value = iso(est.t0); $("hasta").value = iso(est.t1 - DIA);
     $("escala").textContent = est.log ? "VRP: escala logarítmica" : "VRP: escala lineal";
+    // La leyenda muestra sólo los estados que hay a la vista.
+    const hay = new Set(visibles().filter(d => d.banda && est.datos[d.id]).flatMap(d => est.datos[d.id].dias.filter(x => x.d >= est.t0 - DIA && x.d < est.t1).map(x => x.e)));
+    for (const c of document.querySelectorAll("[data-estado]")) c.parentNode.hidden = !hay.has(c.dataset.estado);
     const total = est.defs.length, n = visibles().length;
     $("cuantos").textContent = "Paneles (" + n + " de " + total + ")";
     $("notas").textContent = Object.values(est.notas).join(" ");
@@ -325,7 +332,7 @@
   }
 
   // ── Tabla y descarga ──────────────────────────────────────────────────────────────────────────────────
-  const filas = () => S.filasTabla(visibles(), est.datos, est.t0, est.t1 - 1);
+  const filas = () => S.filasTabla(visibles(), est.datos, est.t0, est.t1 - 1, est.fallas);
   const titulos = () => ["fecha UTC"].concat(visibles().map(d => d.titulo + " (" + d.unidad + ")"));
   function pintarTabla() {
     const f = filas(), t = document.createElement("table"), fila = (l, tag) => { const r = document.createElement("tr"); for (const x of l) r.append(crear(tag, null, x)); return r; };

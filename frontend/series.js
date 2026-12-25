@@ -32,14 +32,17 @@
   // Estados de la banda. `alto` es la fracción de la banda que ocupa: la forma también distingue, no sólo el color.
   const ESTADOS = {
     calor: { nombre: "con calor (punto arriba)", color: null },
+    cumbre: { nombre: "calor débil en la cumbre, sin potencia publicada", color: "#ffe14d" },
+    lejos: { nombre: "calor sólo lejos de la cumbre", color: "#c9a27e" },
     nada: { nombre: "se miró, sin calor detectado", color: "#3d7fc0" },
+    parcial: { nombre: "se miró con parte tapada, sin calor detectado", color: "#86a9c9" },
     sin_nube: { nombre: "se miró sin detectar calor, nube sin dato", color: "#2b4f78" },
     cubierto: { nombre: "cubierto", color: "#d5dde6" },
     fallo: { nombre: "no se midió", color: "#ffab40" },
     sin_pasada: { nombre: "sin pasada guardada", color: "#5b6b80" },
   };
   // Si varias fechas caen en el mismo píxel, manda la primera de esta lista: el calor y lo que no se midió no se esconden.
-  const PRIORIDAD = ["calor", "fallo", "nada", "sin_nube", "cubierto", "sin_pasada"];
+  const PRIORIDAD = ["calor", "cumbre", "fallo", "lejos", "nada", "parcial", "sin_nube", "cubierto", "sin_pasada"];
 
   const diaDe = t => Math.floor(t / DIA) * DIA;
   const msUtc = s => { let x = String(s).replace(" ", "T"); if (!/[zZ]$|[+-]\d\d:?\d\d$/.test(x)) x += "Z"; return Date.parse(x); };
@@ -53,13 +56,24 @@
   const plural = (n, s, p) => n + " " + (n === 1 ? s : p);
 
   // ── De los records a las series ────────────────────────────────────────────────────────────────────────
-  // `m` = {vrp(r) → MW publicados, familia(sensor), crater (CraterNoMedido), nombre(sensor)}: los módulos del tablero.
+  // `m` = {vrp(r) → MW publicados, radio (km de la cumbre), familia(sensor), crater (CraterNoMedido), nombre(sensor),
+  // esDia(fecha UTC)}: los módulos del tablero.
   // Sólo pasadas nocturnas (r._diurna !== true), como el número de la tarjeta.
 
   function noches(desde, hasta, porDia, estadoDe) {
     const out = [];
     for (let d = desde; d <= hasta; d += DIA) out.push(Object.assign({ d }, estadoDe(d, porDia.get(d))));
     return out;
+  }
+
+  // POR QUÉ. Si el foco más fuerte de la pasada está lejos, la tarjeta no publica su potencia; pero esa noche sí se detectó
+  // calor, y a veces también en la cumbre, más débil (cumbre.js). Decir «sin calor» sería falso. "cumbre", "lejos" o null.
+  function calorNoPublicado(r, m) {
+    const pc = r.primary_cluster;
+    if (!pc || !(pc.vrp_mw > 0) || !(r.distance_class === "far" || pc.centroid_dist_km > m.radio)) return null;
+    let d = r.cumbre_km;   // la serie liviana trae sólo la distancia del píxel alertado más cercano (build_serie_json.py)
+    if (d == null) for (const p of r.anomaly_pixels || []) { const x = p.dist_clase_km != null ? p.dist_clase_km : p.dist_km; if (x != null && (d == null || x < d)) d = x; }
+    return r.via_codigo_mirova === true && d != null && d <= m.radio ? "cumbre" : "lejos";
   }
 
   function panelVrp(records, fam, m, faltas) {
@@ -69,22 +83,28 @@
       const t = msUtc(r.datetime_utc);
       if (!Number.isFinite(t)) continue;
       const d = diaDe(t);
-      if (!porDia.has(d)) porDia.set(d, { mide: [], falla: [], calor: 0 });
+      if (!porDia.has(d)) porDia.set(d, { mide: [], falla: [], calor: 0, otro: null });
       const n = porDia.get(d), vacia = !!(r.diag_codigo_mirova && r.diag_codigo_mirova.motivo_vacio), v = m.vrp(r);
       if (v > 0) { puntos.push({ t, v, s: fam, quien: m.nombre(r.sensor), rec: r }); n.calor++; }
+      else if (!vacia && n.otro !== "cumbre") n.otro = calorNoPublicado(r, m) || n.otro;
       const c = vacia ? null : m.crater.craterNoMedido(r);
       if (vacia || m.crater.esNoMedido(c)) n.falla.push(t); else { n.mide.push(t); if (ultima === null || t > ultima) ultima = t; }
     }
     puntos.sort((a, b) => a.t - b.t);
-    const dias = [...porDia.keys()];
-    if (!dias.length) return { puntos, dias: [], desde: null, ultima: null };
-    const desde = Math.min(...dias), hasta = Math.max(...dias), falta = new Map();
+    const falta = new Map();
     for (const it of faltas || []) {
       if (m.familia(it.plataforma) !== fam) continue;
+      // Una pasada de día que no se midió no dice nada de la noche.
+      if (it.motivo === "pasadas_no_medidas" && (it.pasadas || []).length && it.pasadas.every(p => p.minuto && m.esDia(p.minuto))) continue;
       falta.set(msUtc(it.fecha + "T00:00"), it.motivo === "pasadas_no_medidas" ? "la pasada no se pudo bajar o leer" : "la búsqueda en NASA no respondió");
     }
+    // Las faltas también corren el final: si NASA falla justo en las últimas noches, no hay record y es cuando más importa.
+    const dias = [...porDia.keys(), ...falta.keys()];
+    if (!dias.length) return { puntos, dias: [], desde: null, ultima: null };
+    const desde = Math.min(...dias), hasta = Math.max(...dias);
     return { puntos, desde, ultima, dias: noches(desde, hasta, porDia, (d, n) => {
       if (n && n.calor) return { e: "calor" };
+      if (n && n.otro) return { e: n.otro, txt: n.otro === "cumbre" ? "el foco más fuerte está lejos: la tarjeta no publica esa potencia" : "la tarjeta no lo publica" };
       if (n && n.mide.length) return { e: "nada", ts: n.mide };
       if (n) return { e: "fallo", txt: "la escena llegó sin datos sobre el cráter" };
       if (falta.has(d)) return { e: "fallo", txt: falta.get(d) };
@@ -117,7 +137,8 @@
       if (r.source !== fuente || r.dia === true || !(r.VRP_MW > 0) || !FAM_MIROVA[r.sensor]) continue;
       const t = msUtc(r.datetime_utc);
       if (!Number.isFinite(t) || esDia(r.datetime_utc)) continue;
-      puntos.push({ t, v: r.VRP_MW, s: FAM_MIROVA[r.sensor], quien: "MIROVA " + SENSOR[FAM_MIROVA[r.sensor]].nombre }); nota(t, "calor");
+      puntos.push({ t, v: r.VRP_MW, s: FAM_MIROVA[r.sensor], sinDist: r.distancia_km == null,
+        quien: "MIROVA " + SENSOR[FAM_MIROVA[r.sensor]].nombre + (r.distancia_km == null ? ", distancia desconocida" : "") }); nota(t, "calor");
     }
     puntos.sort((a, b) => a.t - b.t);
     // La lectura de imagen sólo guarda alertas: de un día sin alerta no se sabe si miró. Por eso no lleva banda.
@@ -129,7 +150,7 @@
     if (!ds.length) return { puntos, dias: [], desde: null, ultima: null };
     return { puntos, desde: Math.min(...ds), ultima, dias: noches(Math.min(...ds), Math.max(...ds), porDia, (d, n) =>
       !n ? { e: "sin_pasada", txt: "la tabla no trae pasadas de esa noche" } : n.calor ? { e: "calor" }
-        : n.rutina.length ? { e: "nada", ts: n.rutina } : { e: "nada", txt: "sólo calor fuera de su radio" }) };
+        : n.rutina.length ? { e: "nada", ts: n.rutina } : { e: "lejos", txt: "fuera del radio de MIROVA" }) };
   }
 
   // Temperatura de brillo del píxel más caliente y de su fondo, sólo en las pasadas que publican VRP. POR QUÉ sólo esas: el
@@ -153,6 +174,13 @@
     if (t.frac_area_brillante != null) return t.frac_area_brillante >= FRAC_705;
     return (t.nubes_escena_pct ?? 0) > NUBE_PCT;
   }
+  // Porcentaje tapado de una toma que igual se cuenta (copia de pctTapado de experimental/nhi.js). Un cero con 45 % del área
+  // bajo nube no dice lo mismo que uno despejado.
+  function pctTapado(t) {
+    const f = t.frac_area_brillante;
+    if (esNube(t) || !f) return 0;
+    return f < FRAC_705 ? Math.min(100 * FRAC_705 - 1, Math.max(1, Math.round(100 * f))) : Math.round(100 * f);
+  }
   // POR QUÉ hectáreas: un píxel de Landsat cubre 2,25 veces uno de Sentinel-2; contar píxeles compararía cosas distintas.
   // `sinPunto`: las pasadas sin medición (NHIX.pasosSinPunto).
   function panelNhi(serie, sinPunto) {
@@ -169,14 +197,14 @@
         puntos.push({ t, v: x.n_total * (x.pixel_m || 20) ** 2 / 1e4, s: landsat ? "L" : "S2", quien: quien + ", " + plural(x.n_total, "píxel", "píxeles") });
         poner(t, "calor");
       } else if (esNube(x)) poner(t, "cubierto", quien + ", nube o nieve sobre el área");
-      else poner(t, "nada", quien);
+      else { const k = pctTapado(x); poner(t, k ? "parcial" : "nada", quien + (k ? ", " + k + " % del área tapada" : "")); }
     }
     for (const h of sinPunto || []) poner(h.x, "fallo", h.plataforma + ": " + h.texto);
     puntos.sort((a, b) => a.t - b.t);
     const dias = [...porDia.values()].sort((a, b) => a.d - b.d);
     return { puntos, dias, desde: dias.length ? dias[0].d : null, ultima };
   }
-  const PRIORIDAD_TOMA = ["calor", "nada", "cubierto", "fallo"];
+  const PRIORIDAD_TOMA = ["calor", "nada", "parcial", "cubierto", "fallo"];
 
   // Luz del cráter de noche (laboratorio_noche). El estado de cada toma ya viene decidido en el archivo.
   const ESTADO_NOCHE = { luz: ["calor"], luz_nube: ["calor"], sin_luz: ["nada", "despejado, sin luz"], tapado: ["cubierto", "cráter tapado"],
@@ -275,10 +303,10 @@
     if (v.hasMirova) {
       out.push({ id: "mtabla", datos: "mirova", origen: "consolidado", eje: "mw", unidad: "MW", titulo: "VRP de MIROVA, su tabla", fuente: "MIROVA (latest.php)", sensores: Object.keys(SENSOR) });
       out.push({ id: "mocr", datos: "mirova", origen: "ocr", eje: "mw", unidad: "MW", titulo: "VRP de MIROVA, leído de sus imágenes", fuente: "MIROVA por lectura automática de imagen (OCR), menos segura que la tabla",
-        sensores: Object.keys(SENSOR), sinCelda: "sin alerta leída", inicio: "la primera alerta leída es del", nota: "Sólo guarda alertas: un día vacío no dice si MIROVA miró." });
+        sensores: Object.keys(SENSOR), sinCelda: "sin alerta leída", inicio: "la primera alerta leída es del", ultimo: "última alerta leída", nota: "Sólo guarda alertas: un día vacío no dice si MIROVA miró. Marca hueca: distancia desconocida, el calor puede no ser del volcán." });
     }
     out.push({ id: "temp", datos: "vrp", eje: "temp", unidad: "°C", lab: true, titulo: "Temperatura del píxel más caliente", fuente: "VRP Chile, brillo en infrarrojo medio de cada pasada con VRP",
-      sensores: Object.keys(SENSOR), sinCelda: "sin temperatura guardada", nota: "Punto: píxel más caliente; raya: hasta su fondo. No es la temperatura de la lava: el píxel mezcla el foco con el terreno. Sin detección no se guarda temperatura: un hueco no es frío." });
+      sensores: Object.keys(SENSOR), sinCelda: "sin temperatura guardada", ultimo: "última guardada", nota: "Punto: píxel más caliente; raya: hasta su fondo. No es la temperatura de la lava: el píxel mezcla el foco con el terreno. Sin detección no se guarda temperatura: un hueco no es frío." });
     for (const a of areas.filter(x => x.volcan === v.name))
       out.push({ id: "nhi:" + a.id, datos: "nhi", area: a.id, eje: "ha", unidad: "ha", lab: true, titulo: "NHI: " + a.nombre.replace(/^[^,]*, /, ""), fuente: "Sentinel-2 y Landsat, de día", sensores: ["S2", "L"],
         enlace: "experimental/nhi.html?area=" + a.id, nota: "Superficie con píxeles calientes en infrarrojo de onda corta." });
@@ -294,18 +322,19 @@
   }
 
   // Filas de la tabla y del CSV: una por fecha a la vista en que algún panel tenga celda o punto, la más nueva arriba.
-  function filasTabla(defs, datos, t0, t1) {
+  // `fallas`: {id del panel: motivo}. Una columna vacía sin explicación se leería como calma.
+  function filasTabla(defs, datos, t0, t1, fallas) {
     const ds = new Set();
     for (const f of defs) { const p = datos[f.id]; if (!p) continue;
       for (const x of p.puntos) if (x.t >= t0 && x.t <= t1) ds.add(diaDe(x.t));
       for (const x of p.dias) if (x.d >= diaDe(t0) && x.d <= t1) ds.add(x.d); }
     return [...ds].sort((a, b) => b - a).map(d => [iso(d)].concat(defs.map(f => {
-      if (!datos[f.id]) return "";
+      if (!datos[f.id]) return (fallas || {})[f.id] ? "no se pudo leer" : "sin leer todavía";
       const l = lectura(f, datos[f.id], d); return l.valor + (l.detalle ? " (" + l.detalle + ")" : "");
     })));
   }
 
-  const api = { DIA, SENSOR, ESTADOS, PRIORIDAD, diaDe, msUtc, fecha, num, panelVrp, conNubes, panelMirova, panelTemperatura, esNube, panelNhi,
+  const api = { DIA, SENSOR, ESTADOS, PRIORIDAD, diaDe, msUtc, fecha, num, panelVrp, conNubes, panelMirova, panelTemperatura, calorNoPublicado, esNube, panelNhi,
     panelNoche, panelNubes, lectura, marcasX, ejeLineal, ejeY, puntosEnVista, catalogo, filasTabla, S2, LANDSAT, LUZ };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
   raiz.SeriesVolcan = api;

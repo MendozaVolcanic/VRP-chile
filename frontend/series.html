@@ -32,7 +32,10 @@
   <div class="leyenda">
     <span>Banda bajo cada gráfico, un día por celda:</span>
     <span><canvas data-estado="calor"></canvas>con calor (en el color de la serie)</span>
+    <span title="El foco más fuerte de la pasada está lejos y la tarjeta no publica su potencia, pero hubo píxeles con calor en la cumbre"><canvas data-estado="cumbre"></canvas>calor débil en la cumbre, sin potencia publicada</span>
+    <span title="Se detectó calor fuera del radio de la cumbre: la tarjeta no lo publica"><canvas data-estado="lejos"></canvas>calor sólo lejos de la cumbre</span>
     <span><canvas data-estado="nada"></canvas>se miró, sin calor detectado</span>
+    <span title="NHI: menos de la mitad del área estaba bajo nube o nieve; el porcentaje sale al leer la fecha"><canvas data-estado="parcial"></canvas>se miró con parte tapada, sin calor detectado</span>
     <span title="Nube de 80 % o más según un modelo meteorológico en todas las pasadas de la noche; en NHI y luz nocturna, medida en la propia imagen"><canvas data-estado="cubierto"></canvas>cubierto</span>
     <span title="El modelo de nubes que usa esta página cubre sólo el último año"><canvas data-estado="sin_nube"></canvas>se miró sin detectar calor, nube sin dato</span>
     <span><canvas data-estado="fallo"></canvas>no se midió</span>
