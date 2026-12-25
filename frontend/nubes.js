@@ -1,6 +1,7 @@
 // nubes.js (S222, aprobado por Nicolás el 2026-12-13). Símbolo de nubosidad en las tarjetas de index.html y mosaico.html:
 // la del modelo meteorológico en la hora de la última pasada nocturna del volcán y la de ahora. Las tarjetas dejaron de
-// mostrarla en S225 (#1356); desde S227 (aprobado por Nicolás el 2026-12-15) va en el gráfico del volcán: una franja bajo
+// mostrarla en S225 (#1356). Desde S236 la leen otra vez, sólo para no decir «Sin anomalía» si la nube tapó todas las
+// pasadas de 48 h (rotulo). Desde S227 (aprobado por Nicolás el 2026-12-15) va en el gráfico del volcán: una franja bajo
 // las fechas, una celda por noche, con la nubosidad a la hora de las pasadas nocturnas de esa noche (promedio). La serie
 // del año sale del archivo de pronósticos de Open-Meteo (historical-forecast), el mismo tipo de modelo.
 //
@@ -203,6 +204,41 @@
     });
   }
 
+  // ── S236: «Sin anomalía» bajo nube (aprobado por Nicolás el 2026-12-24; reabre en parte lo de S225) ───────────────
+  // POR QUÉ. Con la nube encima el satélite ve su cima y no el cráter. Si eso pasó en todas las pasadas de 48 h, decir
+  // «Sin anomalía» se lee como volcán tranquilo y nadie lo pudo ver. Se exige que TODAS estén tapadas y con dato del
+  // modelo: con una sola más despejada hubo oportunidad de ver calor y vale el rótulo de siempre. Sólo cambia el texto; el
+  // nivel, el color y la detección no.
+  const TEXTO_CUBIERTO = "Sin detección, cubierto (nube según modelo)";
+  // pasadas: fechas UTC («AAAA-MM-DD HH:MM») de las pasadas nocturnas que midieron el cráter. {n, min} o null.
+  function cubiertoEn48(nombre, pasadas, ahoraMs) {
+    const serie = _mem && _mem.series.get(nombre);
+    if (!serie) return null;
+    const ts = (pasadas || []).map(f => Date.parse(String(f).slice(0, 16).replace(" ", "T") + "Z")).filter(t => t <= ahoraMs && ahoraMs - t <= 48 * H);
+    const ns = ts.map(t => nubeEn(serie, t));
+    if (!ns.length || ns.some(n => n === null || n < UMBRAL_CUBIERTO)) return null;
+    return { n: ns.length, min: Math.min(...ns) };
+  }
+  function rotulo(base, nombre, pasadas, ahoraMs) {
+    return base === "Sin anomalía" && cubiertoEn48(nombre, pasadas, ahoraMs) ? TEXTO_CUBIERTO : base;
+  }
+  function tituloCubierto(nombre, pasadas, ahoraMs) {
+    const c = cubiertoEn48(nombre, pasadas, ahoraMs);
+    return !c ? "" : (c.n === 1 ? "La única pasada nocturna" : "Las " + c.n + " pasadas nocturnas") + " de las últimas 48 h " +
+      (c.n === 1 ? "tuvo" : "tuvieron") + " " + pct(c.min) + (c.min < 99.5 ? " o más" : "") + " de nube a esa hora, según un modelo meteorológico regional (" + ATRIBUCION +
+      "; cubierto desde " + UMBRAL_CUBIERTO + " %). El infrarrojo no atraviesa las nubes: que no haya detección no dice que el volcán esté " +
+      "tranquilo. Es un modelo, no una observación del cráter: puede haber estado despejado.";
+  }
+  // Pide la nubosidad de los volcanes de la página y llama a `redibujar` una vez por respuesta nueva. Si no llega, nada cambia.
+  let _avisada = null;
+  function alLlegar(volcanes, redibujar, o) {
+    return cargar((volcanes || []).map(v => ({ nombre: v.name, lat: v.lat, lon: v.lon })), o).then(series => {
+      if (!series || series === _avisada) return;
+      _avisada = series;
+      redibujar();
+    });
+  }
+
   // ── S227: franja del gráfico del volcán ──────────────────────────────────────────────────────────────────────────
   const URL_ANIO = "https://historical-forecast-api.open-meteo.com/v1/forecast";
   const DIAS_ANIO = 366, DIA = 24 * H;
@@ -289,7 +325,7 @@
     return d;
   }
 
-  const NubesTablero = { urlAnio, cargarAnio, noches, franjaPlugin, lineaGlobo, leyendaFranja, ALTO_FRANJA, COLOR, UMBRAL_DESPEJADO, UMBRAL_CUBIERTO, ATRIBUCION, CLASES, clase, urlConsulta, parsear, nubeEn, horaDe,
+  const NubesTablero = { TEXTO_CUBIERTO, cubiertoEn48, rotulo, tituloCubierto, alLlegar, urlAnio, cargarAnio, noches, franjaPlugin, lineaGlobo, leyendaFranja, ALTO_FRANJA, COLOR, UMBRAL_DESPEJADO, UMBRAL_CUBIERTO, ATRIBUCION, CLASES, clase, urlConsulta, parsear, nubeEn, horaDe,
                          cargar, linea, pintar, _reiniciar };
   if (typeof module !== "undefined" && module.exports) module.exports = NubesTablero;
   else raiz.NubesTablero = NubesTablero;

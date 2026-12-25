@@ -47,6 +47,10 @@ ARCHIVOS = {"b7": "_B7.TIF", "b10": "_B10.TIF", "mtl": "_MTL.txt"}
 
 # Umbrales sellados en S232 antes de leer ninguna imagen (preregistro, versión 3). No se ajustan aquí: cambiarlos
 # invalida las cifras que muestra la página.
+# Enmienda del 2026-12-24 (S236), aprobada por Nicolás el 2026-12-24: cambia sólo cuándo una toma es válida, no los
+# umbrales. Antes bastaba con el 90 % de B10 a 6 km y el cráter completo en B7. Ahora también tienen que estar completos la
+# corona (B10) y los 21 controles (B7); si falta algo, la toma es «sin datos» y se vuelve a leer. Detalle y comprobación:
+# experiments/_s234_ficha_nocturna/ENMIENDA_S236.md.
 RADIO_CRATER_M = 250.0
 RADIO_BUSQUEDA_M = 5000.0
 RADIO_UBICA_M = 300.0
@@ -98,10 +102,20 @@ def medir(b7, tb10, geo):
     """Mide una noche. b7: radiancia de 2,2 um; tb10: temperatura de brillo de B10 en grados C; NaN sin dato.
 
     POR QUÉ el cielo se juzga con el relieve: de noche y despejado el terreno se enfría con la altura; una nube borra esa
-    relación. La corona de la cumbre se mira aparte por si hay nube posada sólo arriba. Ninguna usa el cráter."""
-    valido = float(np.isfinite(tb10[geo.d <= 6000]).mean())
-    if valido < 0.9 or not np.isfinite(b7[geo.crater]).all():
-        return {"util": False}
+    relación. La corona de la cumbre se mira aparte por si hay nube posada sólo arriba. Ninguna usa el cráter.
+
+    POR QUÉ se exigen la corona y los 21 controles completos (enmienda S236): un control vacío no es terreno oscuro, es
+    terreno que no se miró. Con el primero vacío la comparación daba siempre «no detecta», y un cráter brillante salía
+    «despejado, sin luz»; con otro vacío, la luz se comparaba con menos terreno que el declarado. Sin corona no se sabe si
+    había nube en la cumbre. En esos casos la toma no responde: guarda qué faltó y cuántos controles tenían dato."""
+    n_ctl = sum(bool(np.isfinite(b7[k]).all()) for k in geo.discos)
+    faltan = [nombre for nombre, falta in (
+        ("termico", float(np.isfinite(tb10[geo.d <= 6000]).mean()) < 0.9),
+        ("crater", not np.isfinite(b7[geo.crater]).all()),
+        ("corona", not np.isfinite(tb10[geo.corona]).all()),
+        ("controles", n_ctl < len(geo.discos))) if falta]
+    if faltan:
+        return {"util": False, "n_controles": n_ctl, "faltan": faltan}
     m = geo.anillo & np.isfinite(tb10)
     a, b = np.polyfit(geo.z[m] / 1000, tb10[m], 1)
     corona = float(np.nanmedian((tb10 - (a * geo.z / 1000 + b))[geo.corona]))
@@ -109,7 +123,7 @@ def medir(b7, tb10, geo):
     ctl = max(float(np.nanmax(b7[k])) for k in geo.discos)
     busca = np.where(geo.d <= RADIO_BUSQUEDA_M, b7, np.nan)
     dist = float(geo.d[np.unravel_index(np.nanargmax(busca), busca.shape)])
-    out = {"util": True, "grad": round(float(a), 2), "corona": round(corona, 1),
+    out = {"util": True, "n_controles": n_ctl, "grad": round(float(a), 2), "corona": round(corona, 1),
            "despejada": bool(a <= GRAD_DESPEJADO and corona >= CORONA_MIN),
            "v": round(v, 3), "control": round(ctl, 3), "detecta": bool(v > ctl and v > UMBRAL_B7)}
     out["ubica"] = bool(out["detecta"] and dist <= RADIO_UBICA_M)
@@ -130,7 +144,7 @@ def foco(b7, geo):
 
 
 def estado(m):
-    """Estado de una toma. Una toma con el cráter sin datos no es una respuesta: la mira una persona."""
+    """Estado de una toma. Sin el cráter, la corona o algún control no hay respuesta: es «sin datos», nunca calma."""
     if not m["util"]:
         return "sin_datos"
     if m["ubica"]:
@@ -338,7 +352,7 @@ def leer_escena(item, cliente, geo):
 # ── Corrida ──
 def armar_toma(id_, plataforma, categoria, fecha_utc, m):
     fila = {"id": id_, "fecha_utc": fecha_utc, "plataforma": plataforma, "categoria": categoria, "estado": estado(m)}
-    fila.update({k: m[k] for k in ("grad", "corona", "v", "control", "foco") if k in m})
+    fila.update({k: m[k] for k in ("grad", "corona", "v", "control", "foco", "n_controles", "faltan") if k in m})
     return fila
 
 
@@ -358,15 +372,17 @@ def cerrar(cfg, serie, carpeta, raiz, osf=None):
     vrp["mirova_tabla"] = vrp_mirova(raiz, cfg)
     if osf:
         vrp["mirova_osf"] = vrp_osf(osf, cfg)
+    serie.update(esquema=ESQUEMA, volcan=cfg["volcan"], lat=cfg["lat"], lon=cfg["lon"], desde=cfg["desde"],
+                 max_dias_sin_toma=cfg["max_dias_sin_toma"], max_horas_sin_revisar=cfg["max_horas_sin_revisar"],
+                 fichas=armar_fichas(vrp, serie["tomas"], serie["pendientes"]))
+    # allow_nan=False: un NaN no es JSON y dejaría la página entera sin datos. Falla aquí, antes de tocar ningún archivo.
+    texto = json.dumps(serie, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
     ids = {t["id"] for t in serie["tomas"]}
     for p in (carpeta / "recortes").glob("*.png") if (carpeta / "recortes").exists() else []:
         if p.stem.removesuffix("_10km") not in ids:
             p.unlink()
-    serie.update(esquema=ESQUEMA, volcan=cfg["volcan"], lat=cfg["lat"], lon=cfg["lon"], desde=cfg["desde"],
-                 max_dias_sin_toma=cfg["max_dias_sin_toma"], max_horas_sin_revisar=cfg["max_horas_sin_revisar"],
-                 fichas=armar_fichas(vrp, serie["tomas"], serie["pendientes"]))
     carpeta.mkdir(parents=True, exist_ok=True)
-    (carpeta / "serie.json").write_text(json.dumps(serie, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (carpeta / "serie.json").write_text(texto, encoding="utf-8")
 
 
 def correr(cfg, desde, hasta, raiz=RAIZ, cliente=None, ahora=None, osf=None, intentos=3):
@@ -383,36 +399,50 @@ def correr(cfg, desde, hasta, raiz=RAIZ, cliente=None, ahora=None, osf=None, int
     tomas = {_paso(t): t for t in serie["tomas"]}
     pend = {p["id"]: p for p in serie["pendientes"]}
     desde = min([desde] + [p["fecha"] for p in pend.values() if p["fecha"] >= hace(DIAS_REINTENTO)])
-    rc, escenas = 0, []
+    rc, escenas, otras = 0, [], {}
+    clave = lambda e: (f"{e['fecha'][:4]}-{e['fecha'][4:6]}-{e['fecha'][6:]}", e["plataforma"].lower())
+    # POR QUÉ una toma «sin datos» no cuenta como leída: el hueco puede ser de la lectura y no de la escena. Se vuelve a
+    # pedir en cada corrida mientras siga entre las fechas que se buscan (30 días en la diaria).
+    con_respuesta = {k: t for k, t in tomas.items() if t["estado"] != "sin_datos"}
     try:
         if cliente is None:
             raise RuntimeError("sin sesión de USGS M2M")
-        ids = {t["id"] for t in serie["tomas"]}
+        ids = {t["id"] for t in con_respuesta.values()}
         cand = [e for e in buscar_noches(cliente, cfg, desde, hasta) if e["id_escena"] not in ids]
         # POR QUÉ: USGS publica primero una versión preliminar (RT) y después la definitiva, con otro nombre. Un paso
         # con la definitiva ya leída no se vuelve a leer; una preliminar se cambia por la definitiva.
-        escenas, _ = elegir_escenas(cand, serie["tomas"])
+        escenas, _ = elegir_escenas(cand, list(con_respuesta.values()))
         # Preliminar ya leída que sigue listada junto a otra preliminar del mismo paso: se queda la leída.
-        escenas = [e for e in escenas if not (e["categoria"] == "RT" and any(
-            k == (f"{e['fecha'][:4]}-{e['fecha'][4:6]}-{e['fecha'][6:]}", e["plataforma"].lower()) for k in tomas))]
+        escenas = [e for e in escenas if not (e["categoria"] == "RT" and clave(e) in con_respuesta)]
+        # Las otras escenas de cada paso (la fila vecina o la preliminar): se leen sólo si la elegida viene sin datos.
+        for e in sorted(cand, key=lambda e: (e["categoria"] == "RT", e["id_escena"])):
+            if e not in escenas:
+                otras.setdefault(clave(e), []).append(e)
         est["revisado_utc"] = ahora
     except Exception as e:
         est["error"], rc = str(e)[:160], 1
         print(f"::warning::USGS: {est['error']}", flush=True)
     print(f"{len(escenas)} tomas nocturnas nuevas entre {desde} y {hasta}", flush=True)
     geo = cargar_geometria() if escenas else None
-    fallas, parar = 0, False
-    for n, e in enumerate(escenas, 1):
-        id_ = e["id_escena"]
-        fecha = f"{e['fecha'][:4]}-{e['fecha'][4:6]}-{e['fecha'][6:]}"
+    fallas, parar, elegidas = 0, False, {e["id_escena"] for e in escenas}
+    for n, e in enumerate(escenas, 1):            # la lista crece si hay que probar otra escena del mismo paso
+        id_, paso = e["id_escena"], clave(e)
+        fecha = paso[0]
         motivo = "corrida detenida por el límite de USGS" if parar else None
         for k in range(0 if parar else intentos):
             try:
                 b7, tb, f_utc = leer_escena(e, cliente, geo)
                 t = armar_toma(id_, e["plataforma"].lower(), e["categoria"], f_utc, medir(b7, tb, geo))
-                guardar_recortes(b7, geo, carpeta, id_)
-                tomas[_paso(t)] = t
                 motivo = None
+                if t["estado"] != "sin_datos":
+                    guardar_recortes(b7, geo, carpeta, id_)
+                    tomas[paso] = con_respuesta[paso] = t
+                elif paso not in con_respuesta:     # nunca borra una respuesta ya leída de ese paso
+                    if paso not in tomas or id_ in elegidas:
+                        tomas[paso] = t
+                    if otras.get(paso):
+                        escenas.append(otras[paso].pop(0))
+                    print(f"::warning::{id_}: sin datos ({', '.join(t['faltan'])}; {t['n_controles']} de {len(geo.discos)} controles)", flush=True)
                 print(f"[{n}/{len(escenas)}] {id_}: {t['estado']}", flush=True)
                 break
             except Exception as x:
@@ -436,7 +466,7 @@ def correr(cfg, desde, hasta, raiz=RAIZ, cliente=None, ahora=None, osf=None, int
         est["error"], rc = f"{len(viejas)} tomas llevan más de {DIAS_PENDIENTE_ROJA} días sin poder leerse", 1
         print(f"::error::{est['error']}", flush=True)
     cerrar(cfg, serie, carpeta, raiz, osf)
-    ruta_estado.write_text(json.dumps(est, ensure_ascii=False), encoding="utf-8")
+    ruta_estado.write_text(json.dumps(est, ensure_ascii=False, allow_nan=False), encoding="utf-8")
     return rc
 
 

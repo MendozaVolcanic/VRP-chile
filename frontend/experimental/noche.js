@@ -15,7 +15,7 @@ const ICO = {
 };
 ICO.sin_datos = ICO.sin_leer;
 const NOM = { luz: "luz en el cráter", luz_nube: "luz en el cráter, con nube", sin_luz: "despejado, sin luz", tapado: "tapado",
-  revisar: "para revisar", sin_toma: "sin toma esa noche", sin_leer: "toma sin leer", sin_datos: "toma sin datos en el cráter" };
+  revisar: "para revisar", sin_toma: "sin toma esa noche", sin_leer: "toma sin leer", sin_datos: "toma sin datos" };
 const MES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 const DIA = 864e5;
 
@@ -30,6 +30,19 @@ function diferencia(min) {
   return `${a === 1 ? "1 minuto" : a < 90 ? `${a} minutos` : `${coma(a / 60, 1)} horas`} ${min > 0 ? "después" : "antes"} del aviso`;
 }
 const nd = (d) => (d === 1 ? "1 día" : `${d} días`);
+
+// Por qué una toma no responde. Un control sin dato es terreno que no se miró: sin él no se sabe si el cráter destaca.
+const FALTA = { termico: "la banda térmica alrededor del volcán", crater: "el cráter", corona: "la corona de la cumbre, que dice si había nube" };
+function causa(t) {
+  if (!t || !t.faltan || !t.faltan.length) return "La toma de esa noche viene sin datos suficientes.";
+  const zonas = t.faltan.filter((k) => FALTA[k]).map((k) => FALTA[k]), out = [];
+  if (zonas.length) out.push(`falta ${zonas.join("; ")}`);
+  if (t.faltan.includes("controles")) out.push(`sólo ${t.n_controles} de los 21 círculos de control están completos`);
+  return `La toma de esa noche llegó incompleta: ${out.join("; además, ")}. Así no se puede decir si había luz en el cráter.`;
+}
+// Las tomas leídas antes del 2026-12-24 no guardaron el conteo: se dice, no se supone.
+const controles = (t) => (t.n_controles != null ? `Controles completos: ${t.n_controles} de 21.`
+  : "No quedó guardado cuántos controles estaban completos: la toma se leyó antes de exigir los 21.");
 
 // La respuesta en una frase. Seis respuestas posibles; si la toma existe y no se pudo leer, o el catálogo no se ha revisado
 // desde el aviso, se dice que falta la respuesta en vez de «no hay toma».
@@ -48,7 +61,8 @@ function textos(f, t, porId, estado) {
     case "revisar": return { titulo: "Hay brillo, pero no se puede ubicar",
       texto: `Hay luz en el cráter, pero el punto más brillante está en otra parte. Puede ser nube, pluma o ruido. Una persona tiene que mirar la imagen.${sinAviso}` };
     case "sin_leer": return { titulo: "Todavía sin respuesta", texto: "USGS tiene una toma de esa noche, pero no se ha podido leer." + sigue };
-    case "sin_datos": return { titulo: "Todavía sin respuesta", texto: "La toma de esa noche viene sin datos en el cráter. Una persona tiene que mirarla." + sigue };
+    case "sin_datos": return { titulo: "Todavía sin respuesta", texto: causa(t) + (t && estado && estado.revisado_utc && ms(estado.revisado_utc) - ms(t.fecha_utc) < 30 * DIA
+      ? " Se vuelve a leer en cada corrida, hasta 30 días después de la toma." : " Ya pasaron los 30 días en que se reintenta: una persona tiene que mirarla.") + sigue };
   }
   if (av && !(estado && estado.revisado_utc && ms(estado.revisado_utc) > ms(av.t)))
     return { titulo: "Todavía sin respuesta", texto: "El catálogo de USGS no se ha revisado desde este aviso." };
@@ -139,7 +153,7 @@ ${conToma ? `<button data-ir="${conToma.noche}">Ver el aviso anterior con toma: 
 <div class="cue"><div>${img ? `<div class="img"><img src="${png("")}" alt="Imagen nocturna de onda corta, 2 km alrededor del cráter: ${NOM[t.estado]}">${mapa(t)}</div>
 <div class="esc"></div><div class="escn"><span>0,01</span><span>brillo en 2,2 µm (W/m²/sr/µm)</span><span>30 o más</span></div>
 <p class="pie">Píxel de 30 m. Círculo azul: cráter, 250 m de radio. Cuadro punteado: tamaño de un píxel de VIIRS de 375 m, para comparar.${t.foco ? " Marcas amarillas: centro de la luz." : ""}${t.foco && t.foco.v > 25 ? " El brillo llega al máximo del sensor: el centro puede verse más oscuro de lo que es, y el halo no indica lava fuera del cráter." : ""}${t.estado === "sin_luz" && t.v > .02 ? " Se insinúa un brillo en el cráter, demasiado débil para distinguirlo del ruido: no cuenta como luz." : ""}</p>`
-    : `<div class="img vacia"><span>Sin imagen de esa noche</span></div>`}</div>
+    : `<div class="img vacia"><span>${t ? "Toma sin datos: no se muestra la imagen, porque un hueco se vería igual que un terreno oscuro" : "Sin imagen de esa noche"}</span></div>`}</div>
 <div><dl><dt>Aviso</dt><dd>${av ? `${mw(av.mw)} MW, ${av.t.slice(11)} UTC<br>${fuente(av)}` : "Sin calor publicado esa noche"}</dd>
 ${f.otra ? `<dt>También</dt><dd>${mw(f.otra.mw)} MW, ${f.otra.t.slice(11)} UTC<br>${fuente(f.otra)}</dd>` : ""}
 ${t ? `<dt>Landsat</dt><dd>${t.fecha_utc.slice(11, 16)} UTC, Landsat ${t.plataforma.slice(-1)}${t.categoria === "RT" ? "<br>Versión preliminar de USGS" : ""}</dd>` : ""}
@@ -152,7 +166,7 @@ ${av && av.mw < 1 ? `<p class="pie" style="margin-bottom:14px">Aviso de menos de
 <div class="serie"><h3>Contexto: 90 días</h3><div class="ley"><span><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="4" fill="${AVISO}"/></svg>VRP más alto de la noche</span>${c.vistos.map((s) => `<span>${icono(s)}${NOM[s]}</span>`).join("")}</div>
 <div class="sc"><div>${c.svg}</div></div><div id="tip"></div>
 <details><summary>Ver las tomas en tabla</summary><div class="tabla"><table><tr><th>Toma (UTC)</th><th>Qué se vio</th></tr>${c.tomas.map((q) => `<tr><td>${q.t.replace(" UTC", "")}</td><td>${NOM[q.e]}</td></tr>`).join("")}</table></div></details>
-${t ? `<details><summary>Datos técnicos</summary>Escena ${t.id}. Banda B7, 2,2 µm. Hay luz si el cráter supera 0,1 W/m²/sr/µm y también a los 21 círculos de control del cono; está en el cráter si además es lo más brillante en 5 km.${t.v != null ? ` Máximo en el cráter: ${coma(t.v, 3)}; en los controles: ${coma(t.control, 3)}.` : ""} Despejado: el terreno se enfría 5 °C o más por km y la cumbre no está más de 5 °C bajo lo esperado.</details>` : ""}</div>`;
+${t ? `<details><summary>Datos técnicos</summary>Escena ${t.id}. Banda B7, 2,2 µm. Hay luz si el cráter supera 0,1 W/m²/sr/µm y también a los 21 círculos de control del cono; está en el cráter si además es lo más brillante en 5 km.${t.v != null ? ` Máximo en el cráter: ${coma(t.v, 3)}; en los controles: ${coma(t.control, 3)}.` : ""} ${controles(t)} Despejado: el terreno se enfría 5 °C o más por km y la cumbre no está más de 5 °C bajo lo esperado.</details>` : ""}</div>`;
   const z = document.querySelector(".serie"), tip = document.getElementById("tip"), sc = document.querySelector(".sc");
   sc.scrollLeft = c.x * sc.scrollWidth - sc.clientWidth * 0.6;
   z.querySelectorAll(".h").forEach((e) => {
@@ -215,5 +229,5 @@ Fuentes: Landsat 8 and 9 data courtesy of the U.S. Geological Survey; VRP de VRP
     $("ficha").innerHTML = `<div class="resp"><p>No se pudieron leer los datos de la ficha (${String(e.message).replace(/</g, "")}). Eso no dice nada sobre el volcán.</p></div>`;
   }
 }
-if (typeof module !== "undefined") module.exports = { textos, frescura, ventana, diferencia, sensor, NOM };
+if (typeof module !== "undefined") module.exports = { textos, frescura, ventana, diferencia, sensor, controles, NOM };
 else iniciar();
