@@ -337,11 +337,11 @@ class El {
   addEventListener(e, f) { this.oye[e] = f; }
 }
 function pagina(url, red, nubes) {
-  const ids = {}, pedidos = [], w = {devicePixelRatio: 1, addEventListener() {}, location: {pathname: '/series.html', search: url}};
+  const ids = {}, pedidos = [], urls = [], w = {devicePixelRatio: 1, addEventListener() {}, location: {pathname: '/series.html', search: url}};
   const document = {hidden: true, createElement: t => new El(t), getElementById: i => ids[i] || (ids[i] = new El(i)), querySelectorAll: () => [], addEventListener() {}};
   const sup = x => new Date(x).toISOString().slice(0, 16).replace('T', ' ');
   const fetch = async u => { pedidos.push(u); const r = await red(u, sup); if (!r) throw new Error('x'); return r === 404 ? {ok: false, status: 404} : {ok: true, json: async () => r}; };
-  Object.assign(w, {window: w, document, fetch, history: {replaceState() {}}, URLSearchParams, URL, AbortController, setTimeout, clearTimeout, console, Intl, Date});
+  Object.assign(w, {window: w, document, fetch, history: {replaceState(a, b, u) { urls.push(u); }}, URLSearchParams, URL, AbortController, setTimeout, clearTimeout, console, Intl, Date});
   const c = vm.createContext(w);
   for (const f of ['volcanes', 'periodo', 'cambio_detector', 'diurno', 'crater_no_medido', 'etiqueta_sensor', 'tarjeta_grafico', 'cobertura', 'nubes', 'experimental/nhi_extra', 'vrp_publicado', 'series'])
     vm.runInContext(fs.readFileSync(path.join(FRONT, f + '.js'), 'utf8'), c);
@@ -349,7 +349,7 @@ function pagina(url, red, nubes) {
   if (nubes) w.NubesTablero.cargarAnio = nubes;
   vm.runInContext(fs.readFileSync(path.join(FRONT, 'series_vista.js'), 'utf8'), c);
   const texto = e => typeof e === 'string' ? e : e.textContent + e.hijos.map(texto).join('');
-  return {ids, pedidos, document, paneles: () => Object.fromEntries(ids.paneles.hijos.map(s => [texto(s.hijos[0].hijos[0].hijos[0]).split(' ').slice(0, 3).join(' '), s.hijos[1].textContent]))};
+  return {ids, pedidos, urls, document, paneles: () => Object.fromEntries(ids.paneles.hijos.map(s => [texto(s.hijos[0].hijos[0].hijos[0]).split(' ').slice(0, 3).join(' '), s.hijos[1].textContent]))};
 }
 const espera = ms => new Promise(r => setTimeout(r, ms));
 const base = (u, sup) => u.includes('indice.json') ? {areas: []} : u.includes('data/serie/') ? {records: [{datetime_utc: sup(Date.now() - 864e5).slice(0, 10) + ' 05:00', sensor: 'VIIRS_NOAA20', vrp_mw: 0}]}
@@ -390,6 +390,18 @@ def test_escribir_una_fecha_no_destruye_el_periodo():
       const q = pagina('?volcano=Lascar&desde=0002-01-01&hasta=0020-02-29', base, async () => null); await espera(200); ver.push(q.ids.desde.value > '2026');
       process.stdout.write(JSON.stringify(ver), () => process.exit(0));""")
     assert r == ["2026-10-31", "0002-11-15", "2026-10-01", "0020-11-15", "2026-10-01", "0202-11-15", "2026-10-01", "2026-11-15", "2026-10-01", True]
+
+
+def test_teclear_el_desde_no_pasa_por_anios_absurdos():
+    r = _pagina("""
+      const p = pagina('?volcano=Lascar&desde=2026-10-01&hasta=2026-12-20', base, async () => null); await espera(200);
+      const d = p.ids.desde; p.document.activeElement = d; p.urls.length = 0;
+      for (const x of ['0002-11-15', '0020-11-15']) { d.value = x; d.oye.change(); }
+      p.ids.escala.oye.click(); await espera(60);            // otra cosa redibuja mientras se escribe
+      const aMedias = d.value; d.value = '2026-11-15'; d.oye.change(); await espera(60);
+      process.stdout.write(JSON.stringify([aMedias, p.urls]), () => process.exit(0));""")
+    assert r[0] == "0020-11-15"
+    assert "desde=2026-11-15&hasta=2026-12-20" in r[1][-1] and not any("desde=00" in u for u in r[1])
 
 
 def test_mirova_sola_tambien_pide_las_nubes():
