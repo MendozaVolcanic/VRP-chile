@@ -88,10 +88,11 @@ jobs:
           git add "data/experimental_v2/${{ matrix.volcano }}.json" 2>/dev/null
           git diff --staged --quiet && { echo "Sin cambios para ${{ matrix.volcano }}"; exit 0; }
           git commit -m "Experimental update ${{ matrix.volcano }} $(date -u '+%Y-%m-%d %H:%M UTC')"
-          PROPIO=$(git rev-parse HEAD)
+          PROPIO=$(git rev-parse HEAD); SUBI=
           for attempt in 1 2 3 4 5; do
-            # S238: sólo la punta de main (un merge ajeno bajaba 1 GB de historia), y encima el commit propio.
-            git fetch --no-tags --depth=1 origin main && git reset -q --keep "$PROPIO" && git rebase -X theirs --onto FETCH_HEAD "$PROPIO^" && git push && exit 0
+            # S238: sólo la punta de main (un merge ajeno bajaba 1 GB de historia), y encima el commit propio. SUBI: si la punta
+            # es lo que ya se intentó subir, la subida llegó aunque respondiera error.
+            git fetch --no-tags --depth=1 origin main && { [ "$(git rev-parse FETCH_HEAD)" != "$SUBI" ] || exit 0; } && git reset -q --keep "$PROPIO" && git rebase -X theirs --onto FETCH_HEAD "$PROPIO^" && SUBI=$(git rev-parse HEAD) && git push && exit 0
             echo "push attempt $attempt failed, sleeping $((attempt * 10))s"
             git rebase --abort 2>/dev/null
             sleep $((attempt * 10))

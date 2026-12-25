@@ -442,12 +442,13 @@ jobs:
           git diff --staged --quiet && { echo "No changes to commit for ${{ matrix.volcano }}"; exit 0; }
           git commit -m "NRT update ${{ matrix.volcano }} $(date -u '+%Y-%m-%d %H:%M UTC')"
           # S211: con 11 trabajos que terminan casi juntos los choques crecen: 8 intentos y espera con azar (eran 5 y fija).
-          PROPIO=$(git rev-parse HEAD)
+          PROPIO=$(git rev-parse HEAD); SUBI=
           for attempt in 1 2 3 4 5 6 7 8; do
             # -X theirs: en un conflicto gana el commit propio, para que el rebase no se quede pegado. Lo que eso le
             # quite a otro escritor del mismo volcán lo repone validar_tras_rebase.py antes del push (S236).
-            # S238: sólo la punta de main (un merge ajeno bajaba 1 GB de historia), y encima el commit propio.
-            git fetch --no-tags --depth=1 origin main && git reset -q --keep "$PROPIO" && git rebase -X theirs --onto FETCH_HEAD "$PROPIO^" && python scripts/validar_tras_rebase.py "$PROPIO" && git push && exit 0
+            # S238: sólo la punta de main (un merge ajeno bajaba 1 GB de historia), y encima el commit propio. SUBI: si la punta
+            # es lo que ya se intentó subir, la subida llegó aunque respondiera error.
+            git fetch --no-tags --depth=1 origin main && { [ "$(git rev-parse FETCH_HEAD)" != "$SUBI" ] || exit 0; } && git reset -q --keep "$PROPIO" && git rebase -X theirs --onto FETCH_HEAD "$PROPIO^" && python scripts/validar_tras_rebase.py "$PROPIO" && SUBI=$(git rev-parse HEAD) && git push && exit 0
             echo "push attempt $attempt failed, sleeping $((attempt * 5))s a $((attempt * 5 + 15))s"
             # Si rebase falla a mitad, abortarlo antes del próximo intento
             git rebase --abort 2>/dev/null

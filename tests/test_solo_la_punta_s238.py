@@ -22,7 +22,8 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_dos_escritores_s236 import RECS, ROOT, WF, Juguete, _git, con_bash  # noqa: E402
 
-FORMA = ('git fetch --no-tags --depth=1 origin main && git reset -q --keep "$PROPIO" '
+FORMA = ('git fetch --no-tags --depth=1 origin main && { [ "$(git rev-parse FETCH_HEAD)" != "$SUBI" ] || exit 0; } '
+         '&& git reset -q --keep "$PROPIO" '
          '&& git rebase -X theirs --onto FETCH_HEAD "$PROPIO^" && ')
 # Sin programar o semanal, y sin apuro por publicar: siguen como estaban.
 APARTE = {"audit-weekly.yml", "reproc-s120-eq16-villarrica.yml", "reproc-s124-ndc-focus.yml", "reproc-s124-villarrica-op-ab.yml"}
@@ -78,7 +79,9 @@ def test_si_el_primer_push_falla_el_segundo_intento_parte_del_commit_propio(tmp_
     base = [r for n, r in enumerate(RECS) if n not in (58, 59)]
     j = Juguete(tmp_path, "nrt", base)
     j.escribir(j.otro, base + [RECS[58]], "2026-12-24T01:00:00Z")
+    (j.otro / "ajeno.txt").write_text("x\n")
     j.subir(j.otro, "otro 1")
+    # Cambia un archivo que ya estaba: si el reintento volviera a aplicar la punta del intento anterior, lo desharía.
     (j.otro / "ajeno.txt").write_text("y\n")
     _git(j.otro, "add", ".")
     _git(j.otro, "commit", "-qm", "otro 2")
@@ -88,6 +91,29 @@ def test_si_el_primer_push_falla_el_segundo_intento_parte_del_commit_propio(tmp_
     assert (j.yo / ".git/ya").exists() and r.returncode == 0, r.stdout + r.stderr
     assert j.publicado() == final and _git(j.remoto, "show", "main:ajeno.txt") == "y\n"
     assert int(_git(j.remoto, "rev-list", "--count", "main")) == (4 if mio == 59 else 3)
+
+
+@con_bash
+@pytest.mark.parametrize("via", ["nrt", "parcial"])
+def test_si_la_subida_llego_pero_respondio_error_termina_bien(tmp_path, via):
+    """GitHub recibe el commit y la respuesta se corta. La punta de main pasa a ser el commit propio, sin padre a la vista:
+    antes de reintentar hay que reconocerlo, o el trabajo queda rojo en todos los intentos con el dato ya publicado."""
+    j = Juguete(tmp_path, via, RECS[:59])
+    j.escribir(j.yo, RECS, "2026-12-24T02:00:00Z")
+    r = j.correr('git() { if [ "$1" = push ] && [ ! -f .git/ya ]; then touch .git/ya; command git "$@"; return 1; fi; command git "$@"; }\n')
+    assert (j.yo / ".git/ya").exists() and r.returncode == 0, r.stdout + r.stderr
+    assert j.publicado() == RECS and int(_git(j.remoto, "rev-list", "--count", "main")) == 2
+
+
+@con_bash
+def test_si_no_se_pudo_validar_nunca_termina_bien(tmp_path):
+    """Lo propio ya estaba en main (queda vacío) y la revisión falla: no se intentó subir, así que no vale como publicado."""
+    j = Juguete(tmp_path, "nrt", RECS[:58])
+    j.escribir(j.otro, RECS[:59], "2026-12-24T02:00:00Z")
+    j.subir(j.otro, "otro, idéntico")
+    j.escribir(j.yo, RECS[:59], "2026-12-24T02:00:00Z")
+    r = j.correr('python() { return 1; }\n')
+    assert r.returncode != 0
 
 
 @con_bash
@@ -113,7 +139,7 @@ def test_todo_flujo_programado_trae_solo_la_punta():
                 continue
             vistos += 1
             assert FORMA in bucle, f.name
-        assert t.count(FORMA) == t.count("PROPIO=$(git rev-parse HEAD)"), f.name
+        assert t.count(FORMA) == t.count("PROPIO=$(git rev-parse HEAD); SUBI=\n") == len(re.findall(r"&& SUBI=\$\(git rev-parse HEAD\) && git push( origin HEAD:main)? && exit 0", t)), f.name
     assert vistos == 22, vistos
 
 
