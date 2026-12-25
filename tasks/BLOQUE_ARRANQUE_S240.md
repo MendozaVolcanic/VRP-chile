@@ -15,13 +15,14 @@ Bitácora: `C:\vrp-trabajo\temporales\s239\NOTA_VIVA.md`. **Verificar todo antes
 | Botón TIF | aprobado, sin empezar | repo `MendozaVolcanic/vrp-chile-geotiff`, su recolector verde a las 11:08 UTC; 0 enlaces en `frontend/` |
 | Codex, ronda 19 | preparada, sin lanzar | `local_b234ab14-7613-42dd-a240-4d7241a892db`; alarma 26-dic 20:07 de Chile |
 | NRT | verde a las 18:10 UTC | |
-| Disco | **C: 7,8 GB libres** (21 a las 13:45); D: 16 GB | causa sin medir; S238 la halló en `pagefile.sys` |
+| Disco | **C: 7,8 GB libres** (21 a las 13:45); D: 16 GB | `pagefile.sys` ocupa 23,5 GB y usa 2,2 (medido 18:50 UTC) |
 
 **El estado se fijó con trabajo en curso:** las dos tandas, el relleno y la sesión de textos.
 
 ## b. Cola, en orden
 
-1. **Disco:** medir C: al partir. Bajo 3 GB, detener lo local. Reiniciar el PC lo recupera, pero corta el relleno y la sesión de textos.
+1. **Disco:** medir C: al partir. Bajo 3 GB, detener lo local. Reiniciar el PC recupera el `pagefile`, pero corta el relleno y la sesión de textos.
+   **Limpieza pedida por el dueño el 2026-12-25:** buscar lo guardado que ya no se usará. Partir del inventario `s236\INVENTARIO_LIMPIEZA.md` (A: sin pérdida; B: dudoso, unos 15 GB; C: conservar) y ver qué del A sigue en disco. Lo más grande medido en `C:\vrp-trabajo\temporales\`: s225 1,6 GB; s229, s226 y s228 unos 0,6 cada uno; s162_v375 0,24. Antes de proponer cada ítem: `git grep` de la ruta, qué contiene y si se puede volver a obtener. Presentar la lista con tamaños y esperar su sí antes de borrar; nada que sea dato crudo o irreemplazable. Ojo con los enlaces de carpeta.
 2. **Sesión de textos:** avisarle el relevo. Al tener verificador en APROBAR sobre el sha final y CI verde: ficha, merge y mirar el sitio (tarjetas, línea «Anoche», mosaico). El dueño aprobó la lista completa, con las 14 filas marcadas D.
 3. **Botón TIF** junto al KMZ de cada pasada. Los archivos están en Releases del repo aparte, una por volcán, últimos 45 días, nombre `<Volcan>_<AAAAMMDD>_<HHMM>_<SENSOR>.tif` en UTC; sólo los 11 con MIROVA. Comprobar que un enlace abre antes de mostrarlo: el recolector corre cada varias horas y la pasada más nueva puede no estar. Abrir un TIF de verdad: S239 no lo hizo. Hacerlo DESPUÉS de mergear los textos: tocan los mismos archivos.
 4. **Historia de los 10.** Plan `docs/superpowers/plans/2026-11-13-historia-34-volcanos-via.md`, tareas 5 y 6; bitácora `experiments/_historia_34/TANDAS.md` (agregar piloto y tandas 8 y 9); worktree limpio `s239-historia`.
@@ -67,7 +68,7 @@ Sólo él puede: revocar el token de GitHub de `settings.json` (sigue ahí), ini
 
 - Variante NHI: 0 marcadas en 830 controles y 4 tomas nuevas de 10 pedidas. No bajar el mínimo.
 - El correo al turno, cancelado (#1443).
-- 24 worktrees quitados hoy, todos subidos. Quedan `s228-diahist` (no tocar), `s239-historia` y `s239-textos`.
+- 24 worktrees quitados hoy, todos subidos. Quedan `s228-diahist` (no tocar), `s239-historia`, `s239-textos` y `s239-textos-base` (de la sesión de textos).
 - Sesiones archivadas: potencia, acta 17, escrituras y NHI.
 
 ## g. Lecciones (en memoria: `feedback_s239_lecciones.md`)
