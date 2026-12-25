@@ -51,7 +51,7 @@ def _grilla(fam):
 def _franja(fam, dist_km):
     """Una franja cuya orilla oeste queda a dist_km al este del centro de la grilla (negativo: lo cubre)."""
     g, paso = _grilla(fam), max(via.FAMILIAS[fam]["paso_m"], 750.0) / 1000
-    x, y = np.arange(dist_km, dist_km + 60, paso), np.arange(-30, 30.01, paso)   # y pasa por 0: la fila del centro
+    x, y = np.arange(dist_km, dist_km + 60, paso), np.arange(-130, 130.01, paso)   # y pasa por 0: la fila del centro
     y = y - y[np.abs(y).argmin()]
     lon = g["centro_lon"] + x / (KM_GRADO * np.cos(np.radians(g["centro_lat"])))
     return tuple(np.meshgrid(lon, g["centro_lat"] + y / KM_GRADO))[::-1]
@@ -103,7 +103,7 @@ def test_dice_borde_donde_la_via_devuelve_nada_y_solo_ahi(monkeypatch, fam, form
 def _corrida(fam, costado_km, largo_km, giro=0.0, volteada=False):
     """Una franja con su orilla a costado_km y su última línea a largo_km antes del volcán, girada como la órbita."""
     g, paso = _grilla(fam), max(via.FAMILIAS[fam]["paso_m"], 750.0) / 1000
-    x, y = np.meshgrid(np.arange(costado_km, costado_km + 60, paso), np.arange(largo_km, largo_km + 75, paso))
+    x, y = np.meshgrid(np.arange(costado_km, costado_km + 60, paso), np.arange(largo_km, largo_km + 260, paso))
     c, s = np.cos(np.radians(giro)), np.sin(np.radians(giro))
     lat = g["centro_lat"] + (s * x + c * y) / KM_GRADO
     lon = g["centro_lon"] + (c * x - s * y) / (KM_GRADO * np.cos(np.radians(g["centro_lat"])))
@@ -114,7 +114,7 @@ def _corrida(fam, costado_km, largo_km, giro=0.0, volteada=False):
 @pytest.mark.parametrize("giro", [0.0, 13.0, -13.0])
 @pytest.mark.parametrize("fam", list(PLATAFORMA))
 @pytest.mark.parametrize("costado,largo,esperado", [
-    (50, -35, "borde"),          # de lado
+    (50, -130, "borde"),          # de lado
     (50, 20, "borde"),           # más allá de la esquina, pero igual fuera de la franja aunque siguiera
     (-30, 50, "otro"),           # justo delante: el archivo pudo llegar cortado y la siguiente línea lo cubriría
     (2, 50, "otro")])            # en la orilla, pero dentro de lo que la vía mide
@@ -123,6 +123,62 @@ def test_un_archivo_cortado_antes_del_volcan_no_es_borde(monkeypatch, fam, giro,
     lat, lon = _corrida(fam, costado, largo, giro, volteada)
     assert _la_via_descarta(fam, lat, lon) is True
     assert _motivo(monkeypatch, fam, lat, lon) == esperado
+
+
+# ── la misma pregunta con una órbita simulada: inclinación, giro de la Tierra, solape de barridos ──────────────────
+
+def _orbita(lat0, sube, k0):
+    """Franja MODIS de 5 minutos (203 barridos) cuyo barrido k0 pasa por la latitud lat0. Órbita circular a 705 km,
+    inclinación 98,2 grados, barrido de 55 grados. Devuelve lat, lon y una función con el punto a `km` fuera de la orilla."""
+    R, h, inc, per, ts, giro = 6371.0, 705.0, np.radians(98.2), 5933.0, 1.477, 7.2921e-5
+    u = np.arcsin(np.sin(np.radians(lat0)) / np.sin(inc))
+    u0 = (u if sube else np.pi - u) - 2 * np.pi * k0 * ts / per
+    th = np.radians(np.linspace(-55, 55, 1354))[np.r_[0:100, 677, 1254:1354]]     # las dos orillas y el centro: basta y es rápido
+    al = np.arcsin((R + h) / R * np.sin(th)) - th
+    alcance = np.sqrt(R ** 2 + (R + h) ** 2 - 2 * R * (R + h) * np.cos(al))
+
+    def suelo(k, al, off):
+        t = np.asarray(k, float) * ts
+        a = (u0 + 2 * np.pi * t / per)[..., None]
+        r = np.concatenate([np.cos(a), np.sin(a) * np.cos(inc), np.sin(a) * np.sin(inc)], -1)
+        v = np.concatenate([-np.sin(a), np.cos(a) * np.cos(inc), np.cos(a) * np.sin(inc)], -1)
+        p = r * np.cos(al)[..., None] + np.cross(r, v) * np.sin(al)[..., None]
+        p = p * np.cos(off)[..., None] + v * np.sin(off)[..., None]
+        lon = np.degrees(np.arctan2(p[..., 1], p[..., 0]) - giro * t)
+        return np.degrees(np.arcsin(p[..., 2])), (lon + 180) % 360 - 180
+    k, d, c = np.meshgrid(np.arange(203), np.arange(10), np.arange(201), indexing="ij")
+    lat, lon = suelo(k, al[c], (d - 4.5) * (alcance / h)[c] / R)
+    return lat.reshape(2030, 201), lon.reshape(2030, 201), lambda lado, km: tuple(
+        float(z) for z in suelo(np.float64(k0), np.float64(lado * (al[-1] + km / R)), np.float64(0.0)))
+
+
+@pytest.mark.parametrize("lat0,sube", [(-18, True), (-23, False), (-39, True), (-39, False), (-52, True), (-52, False)])
+def test_en_una_orbita_simulada_ningun_archivo_cortado_sale_borde(lat0, sube):
+    """Verificador de #1441: el volcán a 3 km de la orilla, dentro, y el archivo que empieza 120 km después daba «borde»."""
+    lat, lon, punto = _orbita(lat0, sube, 100)
+    n_cortes = 0
+    for lado in (-1, 1):
+        for km in (-12, -6, -3, -1, 1, 3, 4.5, 7, 15, 35):
+            g = dict(zip(("centro_lat", "centro_lon"), punto(lado, km)))
+            if bp.no_cubre(lat, lon, g, "MODIS"):
+                assert km > 4 and bp.paso_de_lado(lat, lon, g, "MODIS"), (lado, km)
+                continue
+            assert km < 7
+            for falta in (6, 12):
+                fin, ini = (100 - falta) * 10, (100 + falta) * 10
+                for q in (slice(0, fin), slice(ini, None), np.r_[0:fin, ini:2030]):     # al final, al principio, en medio
+                    if bp.no_cubre(lat[q], lon[q], g, "MODIS"):
+                        n_cortes += 1
+                        assert not bp.paso_de_lado(lat[q], lon[q], g, "MODIS"), (lado, km, falta)
+    assert n_cortes > 50
+
+
+def test_sin_barridos_para_trazar_la_orilla_es_otro(monkeypatch):
+    lat, lon = _corrida("MODIS", 50, 20)
+    assert _motivo(monkeypatch, "MODIS", lat[:70], lon[:70]) == "borde"
+    assert _motivo(monkeypatch, "MODIS", lat[:50], lon[:50]) == "otro"
+    lejos = _corrida("MODIS", 50, 170)                     # empieza 170 km después: no se extrapola tanto
+    assert _motivo(monkeypatch, "MODIS", *lejos) == "otro"
 
 
 @pytest.mark.parametrize("filas,esperado", [(2030, True), (2020, False)])
