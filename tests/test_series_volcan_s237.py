@@ -139,6 +139,28 @@ def test_una_falla_de_las_ultimas_noches_se_ve():
     assert r[1] == {"10-13": "fallo", "10-14": "fallo"}
 
 
+def test_la_pasada_lejana_de_mirova_manda_sobre_la_de_rutina():
+    d = {"records": [], "pasadas_tabla": {"rutina": {"VIIRS": ["2026-10-05 05:00", "2026-10-06 05:00"]}, "fuera_radio": {"VIIRS375": ["2026-10-05 05:00"]}}}
+    assert _js("sal(estados(S.panelMirova(%s, 'consolidado', () => false)));" % json.dumps(d)) == {"10-05": "lejos", "10-06": "nada"}
+
+
+def test_una_cifra_con_reparo_lo_dice():
+    b = {"datetime_utc": "2026-10-01 05:00", "sensor": "VIIRS_NOAA20", "vrp_mw": 29, "distance_class": "summit", "via_codigo_mirova": True, "t_max_k": 360,
+         "t_bg_k": 270, "n_anomalous_pixels": 3, "primary_cluster": {"vrp_mw": 29, "centroid_dist_km": 0.4}}
+    dg = [{"px_saturados_crater": 1, "px_saturados_al_techo": 1}, {"px_saturados_crater": 1}, {"alertados_sin_fondo": 1}, {"px_mir_hueco_crater": 1}, {"alertados_sin_fondo": 0}]
+    r = _js("const l = %s; sal(l.map(x => [S.panelVrp([x], 'VIIRS 375', mod(5), []).puntos[0].aviso, S.panelTemperatura([x], mod(5)).puntos[0].aviso]));"
+            % json.dumps([SERIE.liviano(dict(b, diag_codigo_mirova=dict({"motivo_vacio": None, "L_bk": 0.4}, **x))) for x in dg]))
+    assert [x[0] for x in r] == ["sensor saturado: no es una medición", "sensor saturado: puede ser mayor", "fondo sin estimar: puede estar inflada", "parte del cráter sin medir", ""]
+    assert all(a == b for a, b in r)
+    t = _js("const p = {puntos: [{t: 0, v: 29, quien: 'X', aviso: 'sensor saturado: no es una medición'}], dias: [], desde: 0, ultima: 0}; sal(S.lectura({eje: 'mw', unidad: 'MW'}, p, 0).detalle);")
+    assert t == "X, 00:00 UTC. ⊘ sensor saturado: no es una medición"
+
+
+def test_una_pasada_sin_medir_junto_a_otra_medida_se_menciona():
+    r = _js(PREP + "sal(p.dias.slice(0, 1).map(x => [x.e, x.txt]));")
+    assert r == [["nada", "otra pasada de esa noche no se midió"]]
+
+
 def test_cubierto_exige_nube_en_todas_las_pasadas():
     nube = "const N = {'10-01': [95], '10-06': [80, 100], '10-07': [95, 40], '10-08': [null], '10-09': [100]};" \
            "const v = {}; const en = t => { const k = new Date(t).toISOString().slice(5, 10); v[k] = v[k] || 0; const l = N[k]; return l ? l[v[k]++] : null; };"
@@ -222,6 +244,8 @@ def test_luz_nocturna():
     assert r["p"] == [30.5, 2]
     assert r["e"] == {"10-01": "calor", "10-02": "nada", "10-03": "cubierto", "10-04": "fallo", "10-05": "fallo", "10-06": "calor",
                       "10-07": "fallo", "10-08": "fallo"}
+    v = _js("const p = S.panelNoche(%s); sal(S.lectura({}, p, Date.parse('2026-10-04T00:00:00Z')).valor);" % json.dumps(s))
+    assert v == "hay brillo por revisar"             # la toma se midió: no puede decir «no se midió»
 
 
 def test_temperatura_solo_de_las_pasadas_que_publican():
@@ -321,10 +345,11 @@ function pagina(url, red, nubes) {
   const c = vm.createContext(w);
   for (const f of ['volcanes', 'periodo', 'cambio_detector', 'diurno', 'crater_no_medido', 'etiqueta_sensor', 'tarjeta_grafico', 'cobertura', 'nubes', 'experimental/nhi_extra', 'vrp_publicado', 'series'])
     vm.runInContext(fs.readFileSync(path.join(FRONT, f + '.js'), 'utf8'), c);
+  w.document = document;
   if (nubes) w.NubesTablero.cargarAnio = nubes;
   vm.runInContext(fs.readFileSync(path.join(FRONT, 'series_vista.js'), 'utf8'), c);
   const texto = e => typeof e === 'string' ? e : e.textContent + e.hijos.map(texto).join('');
-  return {ids, pedidos, paneles: () => Object.fromEntries(ids.paneles.hijos.map(s => [texto(s.hijos[0].hijos[0].hijos[0]).split(' ').slice(0, 3).join(' '), s.hijos[1].textContent]))};
+  return {ids, pedidos, document, paneles: () => Object.fromEntries(ids.paneles.hijos.map(s => [texto(s.hijos[0].hijos[0].hijos[0]).split(' ').slice(0, 3).join(' '), s.hijos[1].textContent]))};
 }
 const espera = ms => new Promise(r => setTimeout(r, ms));
 const base = (u, sup) => u.includes('indice.json') ? {areas: []} : u.includes('data/serie/') ? {records: [{datetime_utc: sup(Date.now() - 864e5).slice(0, 10) + ' 05:00', sensor: 'VIIRS_NOAA20', vrp_mw: 0}]}
@@ -348,6 +373,37 @@ def test_la_falla_de_las_nubes_no_se_borra_cuando_llega_otro_archivo():
     assert "Leyendo las nubes" in r[3]
 
 
+def test_lo_que_no_llega_se_dice():
+    r = _pagina("""
+      const p = pagina('?volcano=Lascar', async (u, s) => u.includes('cobertura') ? new Promise(() => {}) : base(u, s), async () => null); await espera(250);
+      const q = pagina('?volcano=Osorno', async (u, s) => u.includes('raw.github') ? new Promise(() => {}) : base(u, s), async () => null); await espera(250);
+      process.stdout.write(JSON.stringify([p.ids.notas.textContent, q.ids.notas.textContent]), () => process.exit(0));""")
+    assert "Leyendo las pasadas que no se midieron" in r[0]
+    assert "Leyendo lo más reciente de este volcán" in r[1]
+
+
+def test_escribir_una_fecha_no_destruye_el_periodo():
+    r = _pagina("""
+      const p = pagina('?volcano=Lascar&desde=2026-10-01&hasta=2026-10-31', base, async () => null); await espera(200);
+      const h = p.ids.hasta, ver = [h.value]; p.document.activeElement = h;
+      for (const x of ['0002-11-15', '0020-11-15', '0202-11-15', '2026-11-15']) { h.value = x; h.oye.change(); await espera(20); ver.push(h.value, p.ids.desde.value); }
+      const q = pagina('?volcano=Lascar&desde=0002-01-01&hasta=0020-02-29', base, async () => null); await espera(200); ver.push(q.ids.desde.value > '2026');
+      process.stdout.write(JSON.stringify(ver), () => process.exit(0));""")
+    assert r == ["2026-10-31", "0002-11-15", "2026-10-01", "0020-11-15", "2026-10-01", "0202-11-15", "2026-10-01", "2026-11-15", "2026-10-01", True]
+
+
+def test_mirova_sola_tambien_pide_las_nubes():
+    r = _pagina("""
+      let n = 0; pagina('?volcano=Lascar&ocultos=v375,v750,modis,temp,nubes', base, async () => { n++; return null; }); await espera(200);
+      pagina('?volcano=Lascar&ocultos=v375,v750,modis,temp,nubes,mtabla', base, async () => { n += 10; return null; }); await espera(200);
+      process.stdout.write(JSON.stringify(n), () => process.exit(0));""")
+    assert r == 1
+
+
+def test_la_tabla_y_el_csv_rotulan_el_laboratorio():
+    assert '(d.lab ? " [laboratorio, no operacional]" : "")' in _txt("series_vista.js")
+
+
 def test_un_panel_oculto_no_pide_sus_datos():
     r = _pagina("""
       const p = pagina('?volcano=Lascar&ocultos=mtabla,mocr', base, async () => null); await espera(200);
@@ -368,7 +424,7 @@ def test_lo_que_llega_tarde_de_otro_volcan_no_se_mezcla():
 
 def test_la_tabla_dice_lo_que_no_se_pudo_leer():
     r = _js(PREP + "const d = [{id: 'a', eje: 'mw', unidad: 'MW'}, {id: 'b'}, {id: 'c'}]; sal(S.filasTabla(d, {a: p}, p.desde, p.desde, {b: 'x'}));")
-    assert r == [["2026-10-01", "se miró, sin calor detectado", "no se pudo leer", "sin leer todavía"]]
+    assert r == [["2026-10-01", "se miró, sin calor detectado (otra pasada de esa noche no se midió)", "no se pudo leer", "sin leer todavía"]]
 
 
 # ── La página ────────────────────────────────────────────────────────────────────────────────────────────────

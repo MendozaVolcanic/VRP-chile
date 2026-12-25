@@ -76,6 +76,16 @@
     return r.via_codigo_mirova === true && d != null && d <= m.radio ? "cumbre" : "lejos";
   }
 
+  // POR QUÉ. Con el sensor saturado la cifra sale del tope de su escala, no de una medición; sin fondo estimado, puede estar
+  // inflada. La tarjeta lo avisa en largo (crater_no_medido.js, los mismos criterios); aquí, en corto y con borde naranja.
+  function avisoDe(r, m) {
+    const c = m.crater.craterNoMedido(r), out = [];
+    if (c && c.nSat) out.push(c.alTecho ? "sensor saturado: no es una medición" : "sensor saturado: puede ser mayor");
+    if (c && (c.nMir || c.sinPosicion)) out.push("parte del cráter sin medir");
+    if (m.crater.fondoNoEstimado(r)) out.push("fondo sin estimar: puede estar inflada");
+    return out.join("; ");
+  }
+
   function panelVrp(records, fam, m, faltas) {
     const puntos = [], porDia = new Map(); let ultima = null;
     for (const r of records || []) {
@@ -85,7 +95,7 @@
       const d = diaDe(t);
       if (!porDia.has(d)) porDia.set(d, { mide: [], falla: [], calor: 0, otro: null });
       const n = porDia.get(d), vacia = !!(r.diag_codigo_mirova && r.diag_codigo_mirova.motivo_vacio), v = m.vrp(r);
-      if (v > 0) { puntos.push({ t, v, s: fam, quien: m.nombre(r.sensor), rec: r }); n.calor++; }
+      if (v > 0) { puntos.push({ t, v, s: fam, quien: m.nombre(r.sensor), aviso: avisoDe(r, m) }); n.calor++; }
       else if (!vacia && n.otro !== "cumbre") n.otro = calorNoPublicado(r, m) || n.otro;
       const c = vacia ? null : m.crater.craterNoMedido(r);
       if (vacia || m.crater.esNoMedido(c)) n.falla.push(t); else { n.mide.push(t); if (ultima === null || t > ultima) ultima = t; }
@@ -105,7 +115,7 @@
     return { puntos, desde, ultima, dias: noches(desde, hasta, porDia, (d, n) => {
       if (n && n.calor) return { e: "calor" };
       if (n && n.otro) return { e: n.otro, txt: n.otro === "cumbre" ? "el foco más fuerte está lejos: la tarjeta no publica esa potencia" : "la tarjeta no lo publica" };
-      if (n && n.mide.length) return { e: "nada", ts: n.mide };
+      if (n && n.mide.length) return { e: "nada", ts: n.mide, txt: n.falla.length || falta.has(d) ? "otra pasada de esa noche no se midió" : "" };
       if (n) return { e: "fallo", txt: "la escena llegó sin datos sobre el cráter" };
       if (falta.has(d)) return { e: "fallo", txt: falta.get(d) };
       return { e: "sin_pasada" };
@@ -150,7 +160,8 @@
     if (!ds.length) return { puntos, dias: [], desde: null, ultima: null };
     return { puntos, desde: Math.min(...ds), ultima, dias: noches(Math.min(...ds), Math.max(...ds), porDia, (d, n) =>
       !n ? { e: "sin_pasada", txt: "la tabla no trae pasadas de esa noche" } : n.calor ? { e: "calor" }
-        : n.rutina.length ? { e: "nada", ts: n.rutina } : { e: "lejos", txt: "fuera del radio de MIROVA" }) };
+        // Casi todas las noches traen además una pasada sin alerta: no puede tapar a la que sí vio calor.
+        : n.lejos ? { e: "lejos", txt: "MIROVA lo listó fuera de su radio" } : { e: "nada", ts: n.rutina }) };
   }
 
   // Temperatura de brillo del píxel más caliente y de su fondo, sólo en las pasadas que publican VRP. POR QUÉ sólo esas: el
@@ -161,7 +172,7 @@
       if (r && r._diurna !== true) { const d = diaDe(msUtc(r.datetime_utc)); if (Number.isFinite(d) && (desde === null || d < desde)) desde = d; }
       if (!r || r._diurna === true || !(r.t_max_k > 0) || !(m.vrp(r) > 0)) continue;
       const bg = m.crater.fondoK(r), t = msUtc(r.datetime_utc);
-      puntos.push({ t, v: r.t_max_k - 273.15, v0: bg === null ? null : bg - 273.15, s: m.familia(r.sensor), quien: m.nombre(r.sensor) });
+      puntos.push({ t, v: r.t_max_k - 273.15, v0: bg === null ? null : bg - 273.15, s: m.familia(r.sensor), quien: m.nombre(r.sensor), aviso: avisoDe(r, m) });
     }
     puntos.sort((a, b) => a.t - b.t);
     return { puntos, dias: [], desde, ultima: puntos.length ? puntos[puntos.length - 1].t : null };
@@ -208,16 +219,16 @@
 
   // Luz del cráter de noche (laboratorio_noche). El estado de cada toma ya viene decidido en el archivo.
   const ESTADO_NOCHE = { luz: ["calor"], luz_nube: ["calor"], sin_luz: ["nada", "despejado, sin luz"], tapado: ["cubierto", "cráter tapado"],
-    revisar: ["fallo", "hay brillo que no se puede ubicar: falta que lo mire una persona"], sin_datos: ["fallo", "la toma llegó sin datos suficientes"] };
+    revisar: ["fallo", "no se puede ubicar: falta que lo mire una persona", "hay brillo por revisar"], sin_datos: ["fallo", "la toma llegó sin datos suficientes"] };
   function panelNoche(serie) {
     const puntos = [], porDia = new Map(); let ultima = null;
-    const poner = (d, e, txt) => { const a = porDia.get(d); if (!a || PRIORIDAD_TOMA.indexOf(e) < PRIORIDAD_TOMA.indexOf(a.e)) porDia.set(d, { d, e, txt }); };
+    const poner = (d, e, txt, nombre) => { const a = porDia.get(d); if (!a || PRIORIDAD_TOMA.indexOf(e) < PRIORIDAD_TOMA.indexOf(a.e)) porDia.set(d, { d, e, txt, nombre }); };
     for (const x of (serie && serie.tomas) || []) {
-      const t = Date.parse(x.fecha_utc), [e, txt] = ESTADO_NOCHE[x.estado] || ["fallo", "estado desconocido: " + x.estado];
+      const t = Date.parse(x.fecha_utc), [e, txt, nombre] = ESTADO_NOCHE[x.estado] || ["fallo", "estado desconocido: " + x.estado];
       if (!Number.isFinite(t)) continue;
       if (ultima === null || t > ultima) ultima = t;
       if (e === "calor") puntos.push({ t, v: x.v, s: "luz", quien: x.plataforma.replace("landsat-", "Landsat ") + (x.estado === "luz_nube" ? ", con nube" : "") });
-      poner(diaDe(t), e, txt);
+      poner(diaDe(t), e, txt, nombre);
     }
     for (const p of (serie && serie.pendientes) || []) poner(msUtc(String(p.fecha).slice(0, 10) + "T00:00"), "fallo", "la toma existe y no se ha podido leer");
     puntos.sort((a, b) => a.t - b.t);
@@ -249,9 +260,9 @@
     if (pts) {
       const x = pts.reduce((a, b) => (b.v > a.v ? b : a));
       if (def.eje === "pct") return { e: "pct", valor: valorTexto(def, x), detalle: x.quien };
-      return { e: "calor", valor: valorTexto(def, x), detalle: x.quien + ", " + hora(x.t) + (pts.length > 1 ? ", la mayor de " + pts.length : "") };
+      return { e: "calor", valor: valorTexto(def, x), detalle: x.quien + ", " + hora(x.t) + (pts.length > 1 ? ", la mayor de " + pts.length : "") + (x.aviso ? ". ⊘ " + x.aviso : "") };
     }
-    if (c) return { e: c.e, valor: ESTADOS[c.e].nombre, detalle: c.txt || "" };
+    if (c) return { e: c.e, valor: c.nombre || ESTADOS[c.e].nombre, detalle: c.txt || "" };
     if (panel.desde === null) return { e: "", valor: "sin datos", detalle: "" };
     if (d < panel.desde) return { e: "", valor: "sin serie", detalle: (def.inicio || "la serie empieza el") + " " + fecha(panel.desde) };
     // Sin banda (OCR, temperatura) un día vacío es sólo eso: no se sabe si falta por llegar.
@@ -342,7 +353,7 @@
     })));
   }
 
-  const api = { DIA, SENSOR, ESTADOS, PRIORIDAD, diaDe, msUtc, fecha, num, panelVrp, conNubes, panelMirova, panelTemperatura, calorNoPublicado, esNube, panelNhi,
+  const api = { DIA, SENSOR, ESTADOS, PRIORIDAD, diaDe, msUtc, fecha, num, panelVrp, conNubes, panelMirova, panelTemperatura, calorNoPublicado, avisoDe, esNube, panelNhi,
     panelNoche, panelNubes, lectura, marcasX, ejeLineal, ejeY, puntosEnVista, textoQuieto, catalogo, filasTabla, S2, LANDSAT, LUZ };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
   raiz.SeriesVolcan = api;

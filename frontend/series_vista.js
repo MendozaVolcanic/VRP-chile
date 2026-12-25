@@ -7,20 +7,32 @@
   const RAIZ = window.location.pathname.includes("/frontend/") ? "/" : "";
   const SOMBRA = "https://raw.githubusercontent.com/MendozaVolcanic/VRP-chile/main/data/sombra_34/";   // la sombra no va en el sitio
   const DIAS_INICIO = 180, IZQ = 50, DER = 12, ALTO = 104, ALTO_BANDA = 9, ALTO_EJE = 18, ARRIBA = 6;
+  const PRIMER_DIA = "2012-01-01";   // antes no hay ninguna serie; además, al teclear un año pasa por 0002, 0020 y 0202
   const $ = id => document.getElementById(id);
   const crear = (tag, clase, texto) => { const e = document.createElement(tag); if (clase) e.className = clase; if (texto != null) e.textContent = texto; return e; };
   const est = { v: null, periodo: { dias: DIAS_INICIO }, log: true, ocultos: new Set(), t0: 0, t1: 1, sel: null, fija: false,
-                defs: [], datos: {}, fallas: {}, notas: {}, nodos: {}, turno: 0, areas: [], pedidos: {}, faltaIndice: null };
+                defs: [], datos: {}, fallas: {}, notas: {}, nodos: {}, turno: 0, areas: [], pedidos: {}, faltaIndice: null, leyendo: {} };
 
   // ── Lectura de archivos: cada uno una vez, y sólo si un panel a la vista lo necesita ──────────────────────
   async function leer(url) {
-    const c = new AbortController(), reloj = setTimeout(() => c.abort(), 60000);   // sin cabeceras en 60 s, es una falla
-    let r;
-    try { r = await fetch(url, { cache: "no-cache", signal: c.signal }); }
-    catch (e) { throw new Error(e.name === "AbortError" ? "sin respuesta en 60 s" : "falla de red"); }
-    finally { clearTimeout(reloj); }
-    if (!r.ok) throw new Error("HTTP " + r.status);
-    try { return await r.json(); } catch (e) { throw new Error("archivo ilegible"); }
+    // Sin cabeceras en 60 s, o con la bajada a medias a los 3 minutos, es una falla: nunca «Leyendo…» para siempre.
+    const c = new AbortController(), reloj = setTimeout(() => c.abort(), 60000), total = setTimeout(() => c.abort(), 180000);
+    try {
+      let r;
+      try { r = await fetch(url, { cache: "no-cache", signal: c.signal }); }
+      catch (e) { throw new Error(e.name === "AbortError" ? "sin respuesta en 60 s" : "falla de red"); }
+      finally { clearTimeout(reloj); }
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      try { return await r.json(); } catch (e) { throw new Error(e.name === "AbortError" ? "la bajada no terminó" : "archivo ilegible"); }
+    } finally { clearTimeout(total); }
+  }
+  // Un archivo que afina la banda y todavía no llega se dice arriba (est.leyendo) hasta que llegue, falle o pase el plazo.
+  function esperar(turno, clave, promesa, seg) {
+    est.leyendo[clave] = true;
+    let reloj;
+    return Promise.race([promesa, new Promise(ok => { reloj = setTimeout(() => ok(null), seg * 1000); })]).then(x => {
+      clearTimeout(reloj); if (turno === est.turno) delete est.leyendo[clave]; return x;
+    });
   }
   const visibles = () => est.defs.filter(d => !est.ocultos.has(d.id));
   function guardar(turno, defs, f) {
@@ -41,38 +53,42 @@
     const preparar = () => { if (!v.hasMirova) VrpPublicado.derivarClaseSombra(recs); DiurnoTablero.marcar(recs, v.lat, v.lon); };
     preparar();
     const m = { radio: v.inner_radius_km, esDia: f => DiurnoTablero.esDiurna(f, v.lat, v.lon), vrp: r => VrpPublicado.eqVrpDisplay(r, v.inner_radius_km), familia: TarjetaGrafico.familia, crater: CraterNoMedido, nombre: EtiquetaSensor.nombre };
-    let faltas = [], nube = null;
+    let faltas = [];
     // Mientras no llegan las nubes ese panel no se toca: sigue «Leyendo…» o con su falla a la vista.
-    est.notas.nube = "Leyendo las nubes: mientras tanto, las noches sin detección dicen «nube sin dato».";
-    const armar = () => guardar(turno, defs.filter(d => d.id !== "nubes" || nube), d => {
+    const armar = rearmarVrp = () => guardar(turno, defs.filter(d => d.id !== "nubes" || est.nube), d => {
       if (d.id === "temp") return S.panelTemperatura(recs, m);
-      if (d.id === "nubes") return S.panelNubes(NubesTablero.noches(nube.serie, recs.map(r => ({ t: S.msUtc(r.datetime_utc), dia: r._diurna }))));
+      if (d.id === "nubes") return S.panelNubes(NubesTablero.noches(est.nube.serie, recs.map(r => ({ t: S.msUtc(r.datetime_utc), dia: r._diurna }))));
       const p = S.panelVrp(recs, d.fam, m, faltas);
-      if (nube) p.dias = S.conNubes(p.dias, nube.en, NubesTablero.UMBRAL_CUBIERTO); else p.dias = S.conNubes(p.dias, () => null, 80);
+      p.dias = S.conNubes(p.dias, est.nube ? est.nube.en : () => null, NubesTablero.UMBRAL_CUBIERTO);
       return p;
     });
     armar();
     // Como la tarjeta del mosaico: la serie del despliegue más la sombra recién leída; en un choque gana la sombra. Llega
     // de otro servidor y puede tardar: mientras tanto se ve la del despliegue.
-    if (pSombra) pSombra.then(s => {
+    if (pSombra) esperar(turno, "lo más reciente de este volcán", pSombra, 60).then(s => {
       if (turno !== est.turno) return;
       if (!s || !Array.isArray(s.records)) { est.notas.sombra = "No se pudo leer lo más reciente de este volcán: puede faltar la última pasada."; return pintar(); }
       recs = TarjetaGrafico.unir(recs, s.records); preparar(); armar();
     });
-    CoberturaTablero.cargar(v.name, RAIZ).then(c => {
+    esperar(turno, "las pasadas que no se midieron", CoberturaTablero.cargar(v.name, RAIZ), 60).then(c => {
       if (turno !== est.turno) return;
-      if (c.estado === "ok") faltas = c.datos.no_medidas; else est.notas.cobertura = "No se pudo leer qué pasadas quedaron sin medir (" + c.motivo + "): algunas pueden aparecer como «sin pasada guardada».";
+      if (c && c.estado === "ok") faltas = c.datos.no_medidas; else est.notas.cobertura = "No se pudo leer qué pasadas quedaron sin medir (" + (c ? c.motivo : "sin respuesta en 60 s") + "): algunas pueden aparecer como «sin pasada guardada».";
       armar();
     });
-    NubesTablero.cargarAnio({ name: v.name, lat: v.lat, lon: v.lon }).then(serie => {
+  }
+  let rearmarVrp = () => {}, rearmarMirova = () => {};
+  // Aparte de los records: también la usa la banda de MIROVA con nuestros paneles ocultos.
+  function cargarNubes(turno, v) {
+    esperar(turno, "las nubes", NubesTablero.cargarAnio({ name: v.name, lat: v.lat, lon: v.lon }), 60).then(serie => {
       if (turno !== est.turno) return;
-      delete est.notas.nube;
-      if (!serie) { est.fallas.nubes = "Open-Meteo no respondió. Sin ese dato no se distingue una noche cubierta de una despejada"; return pintar(); }
-      nube = { serie, en: t => NubesTablero.nubeEn(serie, t) }; est.nube = nube;
-      armar(); rearmarMirova(turno);
+      if (!serie) {
+        est.notas.nube = "Sin datos de nubes: no se distingue una noche cubierta de una despejada.";
+        est.fallas.nubes = "Open-Meteo no respondió"; return pintar();
+      }
+      est.nube = { serie, en: t => NubesTablero.nubeEn(serie, t) };
+      rearmarVrp(); rearmarMirova(turno);
     });
   }
-  let rearmarMirova = () => {};
   function cargarMirova(turno, v) {
     const defs = est.defs.filter(d => d.datos === "mirova"), archivo = "data/mirova/" + v.name + ".json";
     return leer(RAIZ + archivo).then(doc => {
@@ -94,6 +110,7 @@
   function pedir() {
     const t = est.turno, v = est.v, una = (clave, f) => { if (!est.pedidos[clave]) { est.pedidos[clave] = true; f(); } };
     for (const d of visibles()) {
+      if (d.datos === "vrp" || d.id === "mtabla") una("nubes", () => cargarNubes(t, v));
       if (d.datos === "vrp") una("vrp", () => cargarVrp(t, v));
       else if (d.datos === "mirova") una("mirova", () => cargarMirova(t, v));
       else if (d.datos === "nhi") una(d.id, () => cargarNhi(t, d));
@@ -187,7 +204,7 @@
       const s = estiloDe(q.s), x = X(q.t, w), py = y(q.v);
       const piso = def.eje === "temp" ? (q.v0 == null ? null : y(q.v0)) : e.log ? null : base;   // en log no hay cero: sin palito
       if (piso !== null) { c.globalAlpha = .45; c.strokeStyle = s.color; c.beginPath(); c.moveTo(x, piso); c.lineTo(x, py); c.stroke(); c.globalAlpha = 1; }
-      marca(c, s.forma, x, py, r); c.fillStyle = q.sinDist ? "#16213e" : s.color; c.fill(); c.strokeStyle = q.sinDist ? s.color : "#16213e"; c.lineWidth = r > 2.5 ? 1.2 : .6; c.stroke(); c.lineWidth = 1;
+      marca(c, s.forma, x, py, r); c.fillStyle = q.sinDist ? "#16213e" : s.color; c.fill(); c.strokeStyle = q.aviso ? CraterNoMedido.COLOR : q.sinDist ? s.color : "#16213e"; c.lineWidth = r > 2.5 ? 1.2 : .6; c.stroke(); c.lineWidth = 1;
     }
     if (def.banda) {
       const y0 = alto + 2, por = new Map();
@@ -244,14 +261,17 @@
   function pintarBarra() {
     const p = est.periodo, rango = Periodo.esRango(p);
     for (const b of document.querySelectorAll("[data-dias]")) b.setAttribute("aria-pressed", String(!rango && +b.dataset.dias === p.dias));
-    $("desde").value = iso(est.t0); $("hasta").value = iso(est.t1 - DIA);
+    // El campo que se está escribiendo no se toca: cambiarlo a media fecha la destruye.
+    for (const [id, t] of [["desde", est.t0], ["hasta", est.t1 - DIA]]) if (document.activeElement !== $(id)) $(id).value = iso(t);
     $("escala").textContent = est.log ? "VRP: escala logarítmica" : "VRP: escala lineal";
     // La leyenda muestra sólo los estados que hay a la vista.
     const hay = new Set(visibles().filter(d => d.banda && est.datos[d.id]).flatMap(d => est.datos[d.id].dias.filter(x => x.d >= est.t0 - DIA && x.d < est.t1).map(x => x.e)));
     for (const c of document.querySelectorAll("[data-estado]")) c.parentNode.hidden = !hay.has(c.dataset.estado);
+    $("clave-aviso").hidden = !visibles().some(d => est.datos[d.id] && S.puntosEnVista(est.datos[d.id], est.t0, est.t1).some(p => p.aviso));
     const total = est.defs.length, n = visibles().length;
     $("cuantos").textContent = "Paneles (" + n + " de " + total + ")";
-    $("notas").textContent = Object.values(est.notas).join(" ");
+    const faltan = Object.keys(est.leyendo);
+    $("notas").textContent = Object.values(est.notas).concat(faltan.length ? ["Leyendo " + faltan.join(", ") + ": la banda todavía puede cambiar."] : []).join(" ");
   }
 
   // ── Armado de la página para un volcán ────────────────────────────────────────────────────────────────
@@ -290,7 +310,7 @@
   }
   function abrirVolcan(nombre) {
     const pedido = VOLCANOES.find(x => x.name === nombre), v = pedido || VOLCANOES.find(x => x.name === "Lascar");
-    est.turno++; est.v = v; est.nube = null; est.datos = {}; est.fallas = {}; est.notas = {}; est.pedidos = {}; rearmarMirova = () => {};
+    est.turno++; est.v = v; est.nube = null; est.datos = {}; est.fallas = {}; est.notas = {}; est.pedidos = {}; est.leyendo = {}; rearmarVrp = rearmarMirova = () => {};
     if (nombre && !pedido) est.notas.volcan = "El volcán pedido en la dirección (" + nombre + ") no está en la lista: se muestra Láscar.";
     if (est.faltaIndice) est.notas.nhi = "No se pudo leer la lista de áreas NHI (" + est.faltaIndice + "): si este volcán tiene NHI, aquí no aparece.";
     const c = S.catalogo(v, est.areas); est.defs = c.paneles.map(d => Object.assign(d, { banda: !["temp", "mocr", "nubes"].includes(d.id) }));
@@ -333,7 +353,7 @@
 
   // ── Tabla y descarga ──────────────────────────────────────────────────────────────────────────────────
   const filas = () => S.filasTabla(visibles(), est.datos, est.t0, est.t1 - 1, est.fallas);
-  const titulos = () => ["fecha UTC"].concat(visibles().map(d => d.titulo + " (" + d.unidad + ")"));
+  const titulos = () => ["fecha UTC"].concat(visibles().map(d => d.titulo + " (" + d.unidad + ")" + (d.lab ? " [laboratorio, no operacional]" : "")));
   function pintarTabla() {
     const f = filas(), t = document.createElement("table"), fila = (l, tag) => { const r = document.createElement("tr"); for (const x of l) r.append(crear(tag, null, x)); return r; };
     const cab = document.createElement("thead"), cuerpo = document.createElement("tbody"); cab.append(fila(titulos(), "th")); for (const x of f.slice(0, 120)) cuerpo.append(fila(x, "td"));
@@ -351,13 +371,15 @@
     for (const [rotulo, l] of [["Con referencia de MIROVA", VOLCANOES.filter(v => v.hasMirova)], ["Preliminares", VOLCANOES.filter(v => !v.hasMirova)]]) {
       const g = document.createElement("optgroup"); g.label = rotulo; for (const v of l) { const o = crear("option", null, v.display); o.value = v.name; g.append(o); } sel.append(g);
     }
-    est.periodo = Periodo.desdeURL(location.search, DIAS_INICIO); est.log = q.get("escala") !== "lineal";
+    est.periodo = Periodo.desdeURL(location.search, DIAS_INICIO);
+    if (Periodo.esRango(est.periodo) && est.periodo.desde < PRIMER_DIA) est.periodo = { dias: DIAS_INICIO }; est.log = q.get("escala") !== "lineal";
     est.ocultos = new Set((q.get("ocultos") || "").split(",").filter(Boolean));
     for (const c of document.querySelectorAll("[data-estado]")) { const k = 2; c.width = 16 * k; c.height = ALTO_BANDA * k; const x = c.getContext("2d"); x.scale(k, k); dibujarEstado(x, c.dataset.estado, 0, 0, 16, null); }
     sel.addEventListener("change", () => abrirVolcan(sel.value));
     for (const b of document.querySelectorAll("[data-dias]")) b.addEventListener("click", () => fijarPeriodo({ dias: +b.dataset.dias }));
-    const rango = () => { const a = Periodo.fechaValida($("desde").value), b = Periodo.fechaValida($("hasta").value); if (a && b) fijarPeriodo(a <= b ? { desde: a, hasta: b } : { desde: b, hasta: a }); };
+    const rango = () => { const a = Periodo.fechaValida($("desde").value), b = Periodo.fechaValida($("hasta").value); if (a && b && a >= PRIMER_DIA && a <= b) fijarPeriodo({ desde: a, hasta: b }); };
     $("desde").addEventListener("change", rango); $("hasta").addEventListener("change", rango);
+    for (const id of ["desde", "hasta"]) $(id).addEventListener("blur", () => setTimeout(pintarBarra, 0));   // al salir, el campo vuelve a lo que se ve
     $("mas").addEventListener("click", () => acercar(.5)); $("menos").addEventListener("click", () => acercar(2));
     $("antes").addEventListener("click", () => correr(-1)); $("despues").addEventListener("click", () => correr(1));
     $("dia-antes").addEventListener("click", () => mover(-1)); $("dia-despues").addEventListener("click", () => mover(1));
