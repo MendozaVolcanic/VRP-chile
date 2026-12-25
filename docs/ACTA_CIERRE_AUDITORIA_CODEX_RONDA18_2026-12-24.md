@@ -1,7 +1,8 @@
 # Acta de la auditoría externa con Codex, ronda 18
 
-**Aprobada por Nicolás el 2026-12-24** en las filas 1 a 8 y 10 de la tabla «Acta», cada una con su recomendación; la 9
-(menores) no tiene una decisión propia y su PR de pruebas está abierto. Escrita por S235 a partir de los pases ciegos y las
+**Aprobada por Nicolás el 2026-12-24** en las filas 1, 2, 4 a 7 y 10 de la tabla «Acta», con su recomendación. La 3 está
+aprobada sólo en lo que no toca `pipeline/process_*.py`. De la 8 se aprobó medir primero cuántos avisos daría; aplicar la
+alarma está sin decidir. La 9 (menores) no tiene decisión propia y su PR de pruebas está abierto. Escrita por S235 a partir de los pases ciegos y las
 confrontaciones de Codex de los frentes A y B y de los veredictos de seis verificadores Claude de contexto limpio, y subida al
 repo por S237 el mismo día. En `docs/ESTADO_HALLAZGOS_CODEX.md` sus hallazgos llevan el prefijo de la ronda (R18-A-01 es el
 A-01 de esta acta), porque la ronda 17 usó los mismos números. El estado de cada hallazgo se comprobó contra `main`
@@ -102,7 +103,7 @@ Gravedad del verificador, peor caso / alcanzable hoy; entre paréntesis, la de C
 | B-17 | Las pruebas del laboratorio dejan pasar roturas. | 3/1 (4/2) | VIGENTE en parte: #1424 agregó pruebas del visor; las que faltan, en #1428 (abierto al 2026-12-24) | `tests/test_lab_nhi_visor_no_mezcla_r18_s235.py` |
 | B-18 | Un área hermana que ya tiene la toma impide completar Landsat en otra. 0 casos atribuibles. | 3/1 (4/2) | VIGENTE; aprobado por Nicolás el 2026-12-24 guardar y mostrar las descartadas, sin PR | `swir/laboratorio_nhi.py:641` |
 | V18-A1-701 | En los preliminares, un día sin ningún record VIIRS sale de la ventana sin quedar en ninguna parte. 0 de 4.064 días. | 4/1 | VIGENTE; arreglo en #1431 (abierto al 2026-12-24): queda en el aviso, no en el tablero | `scripts/vigilar_sombra_34.py:131` |
-| V18-A1-702 | Los 11 volcanes con MIROVA no tienen alarma de pasada no medida, sólo la marca del tablero. | 3/2 | VIGENTE; medir antes de aplicarla está aprobado por Nicolás el 2026-12-24. Medido en diciembre: 9 de 336 pasadas anotadas pasaron de 30 h y habría habido 1 aviso | `scripts/vigilar_sombra_34.py:153` |
+| V18-A1-702 | Los 11 volcanes con MIROVA no tienen alarma de pasada no medida, sólo la marca del tablero. | 3/2 | VIGENTE; medir antes de aplicarla está aprobado por Nicolás el 2026-12-24. Medido en diciembre: 9 de 336 pasadas anotadas pasaron de 30 h y habría habido 1 aviso | `scripts/vigilar_sombra_34.py:153` (la regla de los preliminares; para los 11 no existe) |
 | V18-A1-703 | Una corrida cortada por un rechazo de NASA no dejaba escrito qué faltó medir. | 4/3 | CERRADO en #1423 (dd0186f47, 1fc9496cb); el corte por tiempo del paso puede no alcanzar a escribirlo | `pipeline/fetch.py:1081` |
 | V18-A2-701 | Dos comentarios de `nrt.yml` dicen al revés quién gana en un choque de publicación. | 2/2 | VIGENTE; arreglo en #1430 (abierto al 2026-12-24) | `.github/workflows/nrt.yml:443` |
 | V18-A3-701 | Una pérdida anotada cuando al día le quedan menos de 30 h de ventana no abre aviso. 0 de 52. | 3/1 | VIGENTE; arreglo en #1431 (abierto al 2026-12-24) | `scripts/vigilar_sombra_34.py:169` |
@@ -117,11 +118,11 @@ Los que empiezan con V18 son propios de los verificadores. V18-B2-703 es el mism
 
 ## Acta
 
-Aprobada el 2026-12-24 en las filas 1 a 8 y 10. La parte de la 3 que toca `pipeline/process_*.py` NO está aprobada: se presenta aparte. La columna «Estado» es del mismo día. Ninguna fila cambia la detección ni un VRP publicado. Sólo la parte de la 3 que separa el borde de franja toca `pipeline/process_*.py` (A45).
+Aprobadas el 2026-12-24 las filas 1, 2, 4 a 7 y 10; la 3, sin la parte que toca `pipeline/process_*.py`, que se presenta aparte; de la 8, sólo medir. La 9 no tiene decisión propia. La columna «Estado» es del mismo día. Ninguna fila cambia la detección ni un VRP publicado. Sólo la parte de la 3 que separa el borde de franja toca `pipeline/process_*.py` (A45).
 
 | # | Decisión | Recomendación | Qué implica | Estado |
 |---|---|---|---|---|
-| 1 | #1423 y #1424 | mergear cuando pasen su verificador | Con #1423 el tablero dirá «no medido» en más días: es lo correcto. Con #1424 hay que mirar el laboratorio publicado | hecho: los dos mergeados el 2026-12-24 |
+| 1 | #1423 y #1424 | mergear cuando pasen su verificador | Con #1423 el tablero dirá «no medido» en más días: es lo correcto. Con #1424 hay que mirar el laboratorio publicado | aprobada y hecha: los dos mergeados el 2026-12-24 |
 | 2 | Ficha nocturna de Villarrica (B-07, B-15, B-16, V18-B2-701) | **exigir corona y 21 controles con dato; si falta uno, «sin datos», y reintentar** | Cambia la regla de validez, que está sellada: la decide Nicolás. Un solo PR. No basta cambiar el valor inválido por vacío: hoy ese valor rompe la página y eso tapa la falsa calma | #1429, abierto al 2026-12-24 |
 | 3 | Pasada ofrecida que no deja record (A-01, A-03) | anotar cada una con su minuto y motivo, y conservar la hora de la primera falla | Separar el borde de franja de los demás casos pide tocar `process_*.py` | sin PR; aprobado sólo lo que no toca `pipeline/process_*.py` |
 | 4 | Cierre del issue de pasadas perdidas (A-04, V18-A1-701, V18-A3-701) | no cerrarlo mientras quede algo sin medir dentro de los 30 días que mira el barrido | Revierte un diseño de #1418; el issue puede quedar abierto semanas | #1431, abierto al 2026-12-24 |

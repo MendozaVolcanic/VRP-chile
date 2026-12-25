@@ -135,7 +135,7 @@ publicado y cómo se mide la paridad.
 
 ## Los hallazgos y su estado
 
-Gravedad del verificador; entre paréntesis, la de Codex. Líneas de `origin/main` de hoy, según el verificador.
+Gravedad del verificador; entre paréntesis, la de Codex. Líneas de `origin/main` del 2026-12-22, según el verificador; las de hoy están en `docs/ESTADO_HALLAZGOS_CODEX.md`.
 
 | ID | Qué | Gravedad | Estado | Dónde |
 |---|---|---|---|---|
