@@ -5,7 +5,7 @@ confrontaciones de Codex de los frentes A y B, de la corrida sin encargo de las 
 verificadores Claude de contexto limpio, y subida al repo por S237 el 2026-12-24. Nicolás decide cada fila de la tabla «Acta»;
 hasta su sí, los hallazgos abiertos figuran como VIGENTES en `docs/ESTADO_HALLAZGOS_CODEX.md`, donde llevan el prefijo de la
 ronda (R17-A-01 es el A-01 de esta acta), porque la ronda 18 repite los números. [2026-12-24, S237: entre la propuesta y esta
-subida se mergearon arreglos aprobados por separado; el estado de cada fila se comprobó contra `main` `1cfd9e784` y va al
+subida se mergearon arreglos aprobados por separado; el estado de cada fila se comprobó contra `main` `a6c2693fb` y va al
 inicio de la celda, con el texto de la propuesta conservado.]
 
 ## Por qué existe este documento
@@ -142,7 +142,7 @@ Gravedad del verificador; entre paréntesis, la de Codex. Líneas de `origin/mai
 | R9FW-111 | si el pipeline del NRT falla o se corta, lo procesado no se publica hasta la corrida verde siguiente; ocurrió el 17 y 18 de diciembre (4 volcanes 7 h 41 min o más) | 3 (2) | [2026-12-24, S237: CERRADO en #1411 (0ecaf5ee2, 02e819c89), mergeado el 2026-12-23, ficha v1.350: el NRT parte por el día más nuevo y, si falla, publica lo procesado tras validarlo] VIGENTE (límite de la ronda 9); decisión 1 | `.github/workflows/nrt.yml:403`, `:193`, `:337` |
 | C-06 | la revisión del sitio no compara el largo de los JSON con el artefacto | 2 (2) | CERRADO en #1406 (mergeado el 2026-12-22 11:53 UTC, ficha v1.342; la primera revisión del sitio, 51057845352, dio ok con 273 JSON comparados por largo) | `scripts/vigilar_pages_servido.py:88`, `:111` |
 | A-02 | un despacho de otra rama o sin actor acredita al disparador externo | 2 (3) | CERRADO en #1406 (mergeado el 2026-12-22, ficha v1.342) | `scripts/nrt_monitor_decision.js:194`, `:170` |
-| B-01 | el recall que decide la banda es por fecha UTC, no por pasada | 2 (4) | [2026-12-24, S237: sigue VIGENTE: #1420 informa la paridad pasada a pasada, pero la banda se sigue decidiendo por fecha; que el aviso use la paridad por pasada quedó aprobado por Nicolás el 2026-12-24 y está en #1437, abierto al 2026-12-25] VIGENTE; decisión 3 | `scripts/auto_audit_weekly.py:1261`, `:802`, `:1557` |
+| B-01 | el recall que decide la banda es por fecha UTC, no por pasada | 2 (4) | [2026-12-24, S237: CERRADO de noche en #1437 (e1451807d, 94dbe9f9d): la auditoría semanal avisa por pérdidas contadas pasada a pasada, contra la tabla de MIROVA; la banda por fecha sigue al lado y de día no hay aviso por pasada] VIGENTE; decisión 3 | `scripts/auto_audit_weekly.py:1261`, `:802`, `:1557` |
 | B-05 | la razón de magnitud es de máximos por fecha, no por pasada | 2 (3) | [2026-12-24, S237: sigue VIGENTE: #1420 informa la razón por pasada pareada, sin decidir con ella] VIGENTE; decisión 3 | `scripts/auto_audit_weekly.py:1346`, `:1564` |
 | A-01 | con CMR en falla, el respaldo parcialmente ilegible cierra la búsqueda y borra la falla de CMR | 2 (2) | [2026-12-24, S237: sigue VIGENTE] VIGENTE (R13FAA-101, límite del acta 13); decisión 6 | `pipeline/fetch.py:1403`, `:1404` (hoy `:1430`, `:1431`) |
 | A-05 | la alarma por plataforma tarda 77 a 89 horas | 2 (2) | [2026-12-24, S237: sigue VIGENTE] VIGENTE; propuesto LÍMITE medido (decisión 7) | `scripts/vigilar_plataformas.py` |
@@ -151,7 +151,7 @@ Gravedad del verificador; entre paréntesis, la de Codex. Líneas de `origin/mai
 | B-04 | el panel acepta otra pasada a 60 minutos y reutiliza records | 1 (4) | [2026-12-24, S237: sigue VIGENTE] VIGENTE; decisión 4 | `frontend/index.html:1529`, `:1573` |
 | B-06 | un record sobre el tope marcado sale de la magnitud y cuenta como pérdida en la auditoría | 1 (4) | [2026-12-24, S237: sigue VIGENTE] VIGENTE; decisión 5 | `scripts/auto_audit_weekly.py:1268`, `:1270` |
 | B-02 | la pasada sin record sale del denominador del recall por pasada | 1 (2) | [2026-12-24, S237: sin decisión, sigue VIGENTE] propuesto LÍMITE (regla declarada, se informa aparte) | `scripts/auto_audit_weekly.py:737`, `:752` |
-| B-03 | el pareo no consume records ni identifica satélite | 1 (3) | [2026-12-24, S237: sigue VIGENTE: el pareo uno a uno existe sólo en la paridad informativa de #1420] VIGENTE en parte; decisión 3 (consumo) y decisión 8 (satélite) | `scripts/auto_audit_weekly.py:735`, `:1617`; `scripts/banco_paridad.py:300` |
+| B-03 | el pareo no consume records ni identifica satélite | 1 (3) | [2026-12-24, S237: sigue VIGENTE en parte: el aviso de #1437 usa cada record una sola vez; el satélite sigue sin poder identificarse] VIGENTE en parte; decisión 3 (consumo) y decisión 8 (satélite) | `scripts/auto_audit_weekly.py:735`, `:1617`; `scripts/banco_paridad.py:300` |
 | B-07 | el panel descarta una referencia NULO de 2 MW | 1 (2) | [2026-12-24, S237: sin decisión, sigue VIGENTE] propuesto LÍMITE (inalcanzable: el generador no deja pasar NULO) | `frontend/index.html:1517` |
 | B-08 | un negativo más cercano tapa una publicación en el panel | 1 (2) | [2026-12-24, S237: sigue VIGENTE] VIGENTE; se corrige con la decisión 4 | `frontend/index.html:1573`, `:1574` |
 | A-04 | 0 bytes en artefacto y sitio da «ok» | 1 (3) | [2026-12-24, S237: sin decisión, sigue VIGENTE] propuesto LÍMITE (a propósito; documentar el porqué en la prueba) | `scripts/vigilar_pages_servido.py:117` |
@@ -169,7 +169,7 @@ Los verificadores de A numeraron sus hallazgos con el prefijo V16 del encargo he
 
 ## Acta
 
-Propuesta el 2026-12-22. [2026-12-24, S237: la 1 se aprobó el 2026-12-23 y quedó hecha en #1411; la 2 ya estaba mergeada (#1406); de la 3, #1420 calcula la paridad por pasada sin decidir, y que el aviso la use quedó aprobado por Nicolás el 2026-12-24 (#1437, abierto). Las demás siguen sin decisión.] Sólo R17-03 toca `pipeline/store.py` (A45, sólo propuesta). Ninguna otra
+Propuesta el 2026-12-22. [2026-12-24, S237: la 1 se aprobó el 2026-12-23 y quedó hecha en #1411; la 2 ya estaba mergeada (#1406); de la 3, #1420 calcula la paridad por pasada sin decidir, y que el aviso la use quedó aprobado por Nicolás el 2026-12-24: lo hace #1437, de noche. Las demás siguen sin decisión.] Sólo R17-03 toca `pipeline/store.py` (A45, sólo propuesta). Ninguna otra
 decisión cambia la detección ni un VRP publicado: la 1 cambia **cuándo** llega lo publicado; las 3 a 5 cambian cifras de la
 auditoría semanal y del panel de métricas, no de producción. Cada arreglo va en su PR con prueba que falla antes y
 verificador limpio. Los costos son estimaciones del tamaño del cambio, no mediciones.

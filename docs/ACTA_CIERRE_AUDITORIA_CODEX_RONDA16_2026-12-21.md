@@ -5,7 +5,7 @@ confrontación de Codex del frente AD y de los veredictos de cuatro verificadore
 por S237 el 2026-12-24. Como las rondas 10 a 15, la ronda 16 tuvo un solo frente y no hizo cierre informado aparte: esta acta
 lo reemplaza. Nicolás decide cada fila de la tabla «Acta»; hasta su sí, los hallazgos abiertos figuran como VIGENTES en
 `docs/ESTADO_HALLAZGOS_CODEX.md`. [2026-12-24, S237: entre la propuesta y esta subida se mergearon arreglos aprobados por
-separado; el estado de cada fila se comprobó contra `main` `1cfd9e784` y va al inicio de la celda, con el texto de la
+separado; el estado de cada fila se comprobó contra `main` `a6c2693fb` y va al inicio de la celda, con el texto de la
 propuesta conservado.]
 
 ## Por qué existe este documento
@@ -115,7 +115,7 @@ Gravedad del verificador; entre paréntesis, la de Codex. Líneas de la base `6c
 | R16FAD-103 | la potencia y su crecimiento no entran a la clasificación de un preliminar | 3 (3) | [2026-12-24, S237: sigue VIGENTE] VIGENTE; decisión 2 | `scripts/build_marcas_preliminares.py:185`, `:206` |
 | R16FAD-102 | «sin réplica» no distingue falta de observación de observación negativa | 2 (3) | [2026-12-24, S237: sigue VIGENTE] VIGENTE; decisión 3 | `scripts/build_marcas_preliminares.py:243` |
 | R16FAD-105 | el predicado de las marcas no aplica los filtros de validez, visibilidad, artefacto ni día del tablero | 2 (3) | [2026-12-24, S237: sigue VIGENTE] VIGENTE; decisión 4 | `scripts/marcas_preliminares_predicado.js:83` |
-| R16FAD-104 | el recall por noche mezcla pasadas de día y de noche | 2 (4) | [2026-12-24, S237: sigue VIGENTE; #1420 agregó a la auditoría semanal una paridad pasada a pasada con día y noche aparte, que sólo informa] VIGENTE; decisión 5 | `scripts/auto_audit_weekly.py:417`, `:1233`; `scripts/banco_paridad.py:347` |
+| R16FAD-104 | el recall por noche mezcla pasadas de día y de noche | 2 (4) | [2026-12-24, S237: sigue VIGENTE en parte: #1420 separa día y noche en la auditoría semanal y #1437 avisa sólo con las nocturnas; el banco de paridad los sigue juntando] VIGENTE; decisión 5 | `scripts/auto_audit_weekly.py:417`, `:1233`; `scripts/banco_paridad.py:347` |
 | R16FAD-108 | la revisión del sitio no pedía el archivo ni las marcas | 2 (3) | CERRADO en #1393 (mergeado el 2026-12-21 06:28 UTC, ficha v1.338; la revisión siguiente, 50744157412, pasó de 260 a 315 archivos y dio ok) | `scripts/vigilar_pages_servido.py:51` |
 | R16FAD-109 | un preliminar sin sombra legible sale del archivo sin aviso | 2 (3) | [2026-12-24, S237: sigue VIGENTE] VIGENTE; decisión 7 | `scripts/build_archivo_json.py:124`, `:154`; `scripts/build_serie_json.py:96` |
 | R16FAD-106 | dos orígenes de la clase cráter o lejana sin columna en el archivo | 2 (2) | [2026-12-24, S237: sigue VIGENTE en esa parte] [2026-12-21: #1392 midió toda la serie publicada desde el centro de la grilla (35 pasadas cambian de clase); el doble origen deja de existir en lo publicado y queda sólo la parte de mostrar el origen en el archivo y el círculo de V16-B-701] VIGENTE; decisión 8 | `scripts/build_archivo_json.py:61`, `:81` |
