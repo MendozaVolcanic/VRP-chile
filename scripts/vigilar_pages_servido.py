@@ -12,7 +12,9 @@ fue inconsistente. Un despliegue verde no prueba que el sitio sirva bien.
 QUÉ SE MIRA.
 - Cada .js, .html y .css de primer nivel del artefacto: se baja entero y tiene que ser idéntico (SHA-256).
 - Cada .json de las carpetas que lee el tablero (data/mirova_equivalent, data/mirova, data/alerts, data/cobertura, data/serie,
-  data/archivo) y los JSON sueltos que lee (data/marcas_preliminares.json): se pide sólo la cabecera (HEAD) y no puede
+  data/archivo), la serie de cada área del laboratorio NHI (data/laboratorio_nhi) y los JSON sueltos que lee
+  (data/marcas_preliminares.json; S238, V16-A3-702: también latest.json y comparacion_via_k.json de
+  data/audit_continuous, los únicos de esa carpeta que pide una página): se pide sólo la cabecera (HEAD) y no puede
   llegar con error ni con largo 0. No se baja entero porque algunos pesan más de 15 MB y se revisan cientos por pasada.
   S231 (R16FAD-108): data/archivo (archivo.html, #1381) y data/marcas_preliminares.json (marcas de los preliminares en
   index.html, #1380) se agregaron al sitio sin entrar a esta lista; servidos vacíos, la revisión quedaba en verde sin
@@ -31,6 +33,11 @@ QUÉ SE MIRA.
   `Last-Modified` al desplegar (medido en 64 cabeceras: 10:19:35 a 10:20:03 con el job `deploy` terminado a las
   10:20:09 del 2026-12-22; el tar del artefacto traía 10:18:49). La holgura de 60 s cubre una réplica que sincronice
   tarde; un despliegue siguiente no puede quedar dentro porque antes construye unos 2 minutos.
+- S238 (V16-C-701, aprobado por Nicolás el 2026-12-25): lo que el despliegue TENÍA que armar y no está en el artefacto
+  (las marcas, el índice del archivo, y el archivo, la serie y el reciente de cada volcán). POR QUÉ: esos pasos avisan y
+  siguen, para no dejar al sitio sin publicar; como la lista de arriba sale del artefacto, lo que no se armó no se
+  revisaba y el volcán o las marcas desaparecían en verde. Los volcanes salen de volcanes.js, lo que el tablero muestra;
+  si no se pueden leer también es problema. Prueba: tests/test_sitio_faltantes_acta16_s238.py.
 Se pide con `Accept-Encoding: gzip`, como un navegador (Pages varía por esa cabecera), y se compara lo descomprimido.
 
 POR QUÉ SIN PARÁMETRO ANTI CACHÉ Y CON ESPERA. El CDN de Pages ignora el query string en su clave de caché (un
@@ -58,6 +65,7 @@ import email.utils
 import gzip
 import hashlib
 import json
+import re
 import sys
 import tarfile
 import time
@@ -68,7 +76,10 @@ import zlib
 EXTENSIONES = (".js", ".html", ".css")
 HOLGURA_POSTERIOR_S = 60
 CARPETAS_JSON = ("data/mirova_equivalent", "data/mirova", "data/alerts", "data/cobertura", "data/serie", "data/archivo")
-JSON_SUELTOS = ("data/marcas_preliminares.json",)
+JSON_SUELTOS = ("data/marcas_preliminares.json", "data/audit_continuous/latest.json",
+                "data/audit_continuous/comparacion_via_k.json", "data/laboratorio_nhi/indice.json")
+SERIE_LABORATORIO = re.compile(r"data/laboratorio_nhi/[^/]+/serie\.json")
+FALTA = "no está en el artefacto: el despliegue no lo armó (ver los avisos de su paso «Prepare Pages artifact»)"
 AGENTE = "vrp-chile-vigilancia-pages"
 
 
@@ -81,7 +92,7 @@ def huella(datos, tipo="completo"):
 def _tipo(nombre, carpetas_json):
     if "/" not in nombre and nombre.endswith(EXTENSIONES):
         return "completo"
-    if nombre in JSON_SUELTOS:
+    if nombre in JSON_SUELTOS or SERIE_LABORATORIO.fullmatch(nombre):
         return "no_vacio"
     carpeta, _, archivo = nombre.rpartition("/")
     if carpeta in carpetas_json and archivo.endswith(".json"):
@@ -104,6 +115,42 @@ def manifiesto_desde_tar(ruta_tar, carpetas_json=CARPETAS_JSON):
                 # Sólo el largo: no hace falta leer (ni hashear) JSON de 15 MB que se revisan por cabecera.
                 manifiesto[nombre] = {"bytes": miembro.size, "sha256": None, "tipo": tipo}
     return manifiesto
+
+
+def volcanes_del_tablero(texto):
+    """{volcán: tiene MIROVA} de volcanes.js, como arma VOLCANOES; {} si no se entiende."""
+    texto = re.sub(r"(?m)(?<!:)//.*$", "", texto)
+    fuera = re.search(r"VOLCANOES_ALL\.filter\(v => !\[([^\]]*)\]\.includes\(v\.name\)\)", texto)
+    if not fuera:
+        return {}
+    fuera = set(re.findall(r'"(\w+)"', fuera.group(1)))
+    entradas = list(re.finditer(r'\{\s*name:\s*"(\w+)"[^{}]*\}', texto))
+    if len(entradas) != len(re.findall(r"\bname:", texto)):   # una entrada escrita de otra forma se perdería sin aviso
+        return {}
+    return {m.group(1): bool(re.search(r"\bhasMirova:\s*true\b", m.group(0))) for m in entradas if m.group(1) not in fuera}
+
+
+def exigidos(volcanes):
+    """Lo que pages-deploy.yml arma y una página lee: tiene que estar en el artefacto."""
+    return (["data/marcas_preliminares.json", "data/archivo/indice.json"] +
+            ["data/%s/%s.json" % (c, v) for v in volcanes for c in ("archivo", "serie")] +
+            ["data/mirova_equivalent/%s_recent.json" % v for v, mirova in volcanes.items() if mirova])
+
+
+def faltantes(ruta_tar, manifiesto):
+    """[{archivo, detalle}] de lo exigido que no viene en el artefacto."""
+    texto = ""
+    if "volcanes.js" in manifiesto:
+        with tarfile.open(ruta_tar, "r") as t:
+            for miembro in t:
+                if miembro.isfile() and miembro.name in ("volcanes.js", "./volcanes.js"):
+                    texto = t.extractfile(miembro).read().decode("utf-8", "replace")
+                    break
+    volcanes = volcanes_del_tablero(texto)
+    out = [{"archivo": n, "detalle": FALTA} for n in exigidos(volcanes) if n not in manifiesto]
+    if not any(volcanes.values()) or all(volcanes.values()):
+        out.append({"archivo": "volcanes.js", "detalle": "no se pudo leer la lista de volcanes del tablero: no se sabe qué archivos exigir"})
+    return out
 
 
 def direccion(base, nombre):
@@ -171,11 +218,14 @@ def revisar(esperado, respuesta, desplegado_hasta=None):
 
 
 def vigilar(manifiesto, bajar, intentos, espera_s, espera_inicial_s=0.0, dormir=time.sleep, log=print,
-            pasadas_limpias=2, desplegado_hasta=None):
+            pasadas_limpias=2, desplegado_hasta=None, faltan=()):
     """Revisa todo el manifiesto en pasadas y decide ok, mal o sin_dato.
 
     `bajar(nombre, tipo, intento)` devuelve la respuesta (ver `revisar`); se inyecta para probar sin red.
+    `faltan` (ver `faltantes`): con algo exigido ausente el veredicto es «mal» aunque todo lo demás se sirva bien.
     """
+    def ausentes(n):
+        return [dict(f, pasadas_mal=n) for f in faltan]
     if "index.html" not in manifiesto or not any("/" not in n and n.endswith(".js") for n in manifiesto):
         return {"estado": "sin_dato", "problemas": [], "intentos": 0, "revisados": len(manifiesto),
                 "motivo": "el artefacto no trae index.html o ningún .js de primer nivel"}
@@ -205,13 +255,13 @@ def vigilar(manifiesto, bajar, intentos, espera_s, espera_inicial_s=0.0, dormir=
         log("pasada %d de %d: %d de %d archivos mal; %d JSON ya de un despliegue posterior (largo sin comparar)" % (
             hechos, intentos, len(malas), len(nombres), posteriores))
         if seguidas >= pasadas_limpias:
-            return {"estado": "ok", "problemas": [], "intentos": hechos, "revisados": len(nombres),
+            return {"estado": "mal" if faltan else "ok", "problemas": ausentes(hechos), "intentos": hechos, "revisados": len(nombres),
                     "json_posteriores": posteriores}
         if intento < intentos - 1:
             dormir(espera_s)
     recientes = set().union(*malas_por_pasada[-3:])
-    problemas = [{"archivo": n, "detalle": ultimo[n], "pasadas_mal": sum(n in s for s in malas_por_pasada)}
-                 for n in nombres if n in recientes]
+    problemas = ausentes(hechos) + [
+        {"archivo": n, "detalle": ultimo[n], "pasadas_mal": sum(n in s for s in malas_por_pasada)} for n in nombres if n in recientes]
     return {"estado": "mal", "problemas": problemas, "intentos": hechos, "revisados": len(nombres),
             "json_posteriores": posteriores}
 
@@ -276,8 +326,9 @@ def main(argv=None):
 
     try:
         manifiesto = manifiesto_desde_tar(a.tar)
+        faltan = faltantes(a.tar, manifiesto)
     except (OSError, tarfile.TarError) as e:
-        manifiesto = {}
+        manifiesto, faltan = {}, []
         print("no pude leer el artefacto: %s" % e, flush=True)
     completos = sum(v["tipo"] == "completo" for v in manifiesto.values())
     print("a revisar: %d de primer nivel (contenido) y %d JSON del tablero (largo)" % (
@@ -285,7 +336,7 @@ def main(argv=None):
     hasta = _epoch(a.desplegado_hasta)
     print("fin del despliegue revisado: %s" % (a.desplegado_hasta or "sin dato (se compara el largo de todo)"), flush=True)
     resultado = vigilar(manifiesto, bajar_de_la_red(a.base_url), a.intentos, a.espera_s, a.espera_inicial_s,
-                        log=lambda s: print(s, flush=True), desplegado_hasta=hasta)
+                        log=lambda s: print(s, flush=True), desplegado_hasta=hasta, faltan=faltan)
     for prob in resultado["problemas"]:
         print("MAL %s: %s (mal en %d de %d pasadas)" % (prob["archivo"], prob["detalle"], prob["pasadas_mal"],
                                                         resultado["intentos"]), flush=True)

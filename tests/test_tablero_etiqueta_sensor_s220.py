@@ -303,6 +303,12 @@ EXPLICITAS = [
      "respaldo de la miniatura sin etiqueta_sensor.js: el texto corto de antes («NOAA20»), no la clave entera"),
     ("miniaturas.js", "let fam = FAMILIAS.some(f => f.key === opts.sensor) ? opts.sensor : familiaElegida;",
      "familia elegida para el panel, no se muestra"),
+    ("series.js", "quien: m.nombre(r.sensor)",
+     "m.nombre es EtiquetaSensor.nombre (series_vista.js); m.familia sólo elige color y forma"),
+    ("series.js", 'landsat = (x.sensor || "S2") !== "S2"',
+     "toma de Sentinel-2 o Landsat del laboratorio: se muestra «Landsat 8» o «Sentinel-2»"),
+    ("vrp_publicado.js", 'const s = String((r && r.sensor) || "").toUpperCase();',
+     "mirovaEqVrpCore, copia de mosaico.html: decide si aplica el núcleo, no se muestra"),
 ]
 
 _LECTURA = re.compile(r"(?<=[\w$\)\]\?])\.(?:sensor|Sensor)\b(?![\w-])")

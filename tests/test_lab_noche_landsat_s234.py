@@ -348,6 +348,123 @@ def test_sin_datos_prueba_la_otra_escena_del_mismo_paso(tmp_path, monkeypatch):
     assert n == []
 
 
+# ── S238: la escena elegida no se puede leer ──
+# POR QUÉ. Cuando el satélite pasa sobre Villarrica, el volcán suele quedar en dos escenas vecinas de la misma noche. Si el
+# archivo de una falla, la otra vio el mismo cráter a la misma hora: no mirarla deja sin respuesta una noche que sí la tenía.
+N1V = N1D.replace("_120157_", "_120158_")        # la fila vecina, misma noche y mismo satélite
+
+
+def test_si_la_elegida_falla_se_lee_la_otra_de_la_misma_noche(tmp_path, monkeypatch):
+    _arbol(tmp_path); n = []
+    rc, s, e, _x = _correr(tmp_path, monkeypatch, [_esc(N1D), _esc(N1V)], _lector({N1D: "falla", N1V: "ok"}, n))
+    assert n == [N1D] * 3 + [N1V], "primero se insiste con la elegida"
+    assert rc == 0 and e["error"] is None and s["pendientes"] == []
+    t, f = s["tomas"][0], s["fichas"][0]
+    assert t["id"] == N1V and t["en_lugar_de"] == [{"id": N1D, "causa": "no se pudo leer B7 (RasterioIOError)"}]
+    assert f["respuesta"] == "luz" and f["toma"] == N1V
+    assert f["por_que"] == f"Se usó {N1V} porque la elegida no sirvió: {N1D}, no se pudo leer B7 (RasterioIOError)."
+    # Con respuesta, la noche queda cerrada: no se vuelve a pedir nada y la explicación sigue ahí.
+    n.clear(); _, s, _, _x = _correr(tmp_path, monkeypatch, [_esc(N1D), _esc(N1V)], _lector({}, n))
+    assert n == [] and s["fichas"][0] == f
+
+
+@pytest.mark.parametrize("primera,segunda,respuesta", [("falla", "falla", "sin_leer"), ("falla", "roto", "sin_datos"),
+                                                       ("roto", "falla", "sin_datos"), ("roto", "roto", "sin_datos")])
+def test_si_ninguna_sirve_es_no_medido_y_nunca_calma(tmp_path, monkeypatch, primera, segunda, respuesta):
+    _arbol(tmp_path); n, est = [], {N1D: primera, N1V: segunda}
+    for _ in range(2):                            # la segunda corrida las vuelve a intentar a las dos
+        n.clear()
+        rc, s, e, _x = _correr(tmp_path, monkeypatch, [_esc(N1D), _esc(N1V)], _lector(est, n))
+        assert set(n) == {N1D, N1V}
+        assert n.count(N1V) == 1, "la otra va con un solo intento por corrida"
+        f = s["fichas"][0]
+        assert f["respuesta"] == respuesta and f["por_que"].startswith("No medido: ")
+        assert f["por_que"].count(N1D) == f["por_que"].count(N1V) == 1, f["por_que"]
+        assert not any(t["estado"] in ("sin_luz", "tapado") for t in s["tomas"])
+        # La lectura que falló queda a la vista aunque la otra haya llegado incompleta: si dura, la corrida se pone roja.
+        assert {p["id"] for p in s["pendientes"]} == {i for i, x in est.items() if x == "falla"}
+        assert rc == (1 if "falla" in est.values() else 0), e
+    est.update({N1D: "ok"})
+    rc, s, _, _x = _correr(tmp_path, monkeypatch, [_esc(N1D), _esc(N1V)], _lector(est, []))
+    assert rc == 0 and s["pendientes"] == [] and s["fichas"][0]["respuesta"] == "luz"
+    assert "por_que" not in s["fichas"][0], "se usó la elegida: no hay nada que explicar"
+
+
+def test_cadena_de_tres_escenas_prueba_todas(tmp_path, monkeypatch):
+    """La preliminar es la última que se prueba, y sólo si las dos definitivas no sirvieron."""
+    _arbol(tmp_path); n = []
+    est = {N1D: "falla", N1V: "roto", N1: "ok"}
+    _, s, _, _x = _correr(tmp_path, monkeypatch, [_esc(N1), _esc(N1V), _esc(N1D)], _lector(est, n))
+    assert list(dict.fromkeys(n)) == [N1D, N1V, N1] and s["tomas"][0]["id"] == N1
+    assert [x["id"] for x in s["tomas"][0]["en_lugar_de"]] == [N1D, N1V]
+    assert s["tomas"][0]["en_lugar_de"][1]["causa"] == "llegó incompleta (controles)"
+
+
+def test_definitiva_que_falla_no_cambia_la_preliminar_por_otra_preliminar(tmp_path, monkeypatch):
+    _arbol(tmp_path); n, otra = [], N1.replace("_120157_", "_120158_")
+    _correr(tmp_path, monkeypatch, [_esc(N1)], _lector({N1: "ok"}, []))
+    est = {N1D: "falla", otra: "ok", N1V: "falla"}
+    _, s, _, _x = _correr(tmp_path, monkeypatch, [_esc(N1), _esc(otra), _esc(N1D)], _lector(est, n))
+    assert set(n) == {N1D} and s["tomas"][0]["id"] == N1 and s["pendientes"] == []
+    assert "en_lugar_de" not in s["tomas"][0] and "por_que" not in s["fichas"][0], "la preliminar no reemplazó a nadie"
+    n.clear(); est[N1V] = "ok"                    # con la otra definitiva disponible, sí se mejora la preliminar
+    _, s, _, _x = _correr(tmp_path, monkeypatch, [_esc(N1), _esc(N1D), _esc(N1V)], _lector(est, n))
+    assert set(n) == {N1D, N1V} and s["tomas"][0]["id"] == N1V
+
+
+def test_la_que_fallo_sigue_pendiente_aunque_un_dia_no_se_pueda_releer(tmp_path, monkeypatch):
+    """Una falló y la otra llegó incompleta; al día siguiente USGS no responde. Si la noche dejara de estar pendiente, al
+    pasar los 30 días de búsqueda nadie la volvería a pedir y quedaría sin medir para siempre, en verde."""
+    _arbol(tmp_path); est = {N1D: "falla", N1V: "roto"}
+    _correr(tmp_path, monkeypatch, [_esc(N1D), _esc(N1V)], _lector(est, []))
+    rc = nl.correr(nl.cargar_config(), "2026-12-20", "2026-12-24", tmp_path, None, dt.datetime(2026, 12, 24, 12, tzinfo=dt.timezone.utc))
+    s = nl.leer_serie(tmp_path / nl.SALIDA)
+    assert rc == 1 and [p["id"] for p in s["pendientes"]] == [N1D]
+    pedido = []
+
+    class Cli(_Cliente):
+        def buscar_escenas(self, *a):
+            pedido.append(a[4]); return self.escenas
+    monkeypatch.setattr(nl, "leer_escena", _lector({N1D: "ok"}, []))
+    rc = nl.correr(nl.cargar_config(), "2026-12-29", "2027-01-28", tmp_path, Cli([_esc(N1D)]), dt.datetime(2027, 1, 28, 12, tzinfo=dt.timezone.utc))
+    s = nl.leer_serie(tmp_path / nl.SALIDA)
+    assert pedido == ["2026-11-27"] and rc == 0 and s["pendientes"] == [] and s["fichas"][0]["respuesta"] == "luz"
+
+
+def test_una_preliminar_que_usgs_ya_retiro_no_queda_pendiente(tmp_path, monkeypatch):
+    """La preliminar falló; después sólo existe la definitiva, incompleta. Lo que falta es de la escena, no una lectura."""
+    _arbol(tmp_path); est = {N1: "falla", N1D: "roto"}
+    _correr(tmp_path, monkeypatch, [_esc(N1)], _lector(est, []))
+    rc, s, _, _x = _correr(tmp_path, monkeypatch, [_esc(N1D)], _lector(est, []))
+    assert rc == 0 and s["pendientes"] == [] and s["fichas"][0]["respuesta"] == "sin_datos"
+
+
+def test_un_error_sin_texto_tambien_es_una_falla(tmp_path, monkeypatch):
+    _arbol(tmp_path); n = []; ok = _lector({N1V: "ok"}, n)
+
+    def leer(item, cliente, geo):
+        if item["id_escena"] == N1D:
+            raise TimeoutError()
+        return ok(item, cliente, geo)
+    _, s, _, _x = _correr(tmp_path, monkeypatch, [_esc(N1D), _esc(N1V)], leer)
+    assert n == [N1V] and s["tomas"][0]["en_lugar_de"] == [{"id": N1D, "causa": "TimeoutError"}]
+
+
+def test_la_frase_nombra_cada_escena_una_vez():
+    p = [{"id": "a", "motivo": "a: USGS no entregó ['b7']", "fecha": "x"}]
+    assert nl.por_que(None, p) == "No medido: a, USGS no entregó ['b7']."
+
+
+def test_el_limite_de_usgs_no_prueba_la_otra(tmp_path, monkeypatch):
+    _arbol(tmp_path); n = []
+
+    def limite(item, cliente, geo):
+        n.append(item["id_escena"]); raise RuntimeError("M2M download-options: RATE_LIMIT_USER_AUTH")
+    rc, s, _, _x = _correr(tmp_path, monkeypatch, [_esc(N1D), _esc(N1V)], limite)
+    assert rc == 1 and n == [N1D] and s["fichas"][0]["respuesta"] == "sin_leer"
+    assert [p["id"] for p in s["pendientes"]] == [N1D], "la otra no se pidió: no se anota como fallida"
+
+
 def test_definitiva_sin_datos_no_borra_la_respuesta_de_la_preliminar(tmp_path, monkeypatch):
     _arbol(tmp_path); est, n = {N1: "ok", N1D: "roto"}, []
     _correr(tmp_path, monkeypatch, [_esc(N1)], _lector(est, n))

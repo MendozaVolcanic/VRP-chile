@@ -1,6 +1,7 @@
 # Acta de la auditoría externa con Codex, ronda 16
 
-**Propuesta el 2026-12-21; el acta completa no tiene decisión tomada.** Escrita por S231 a partir del pase ciego y la
+**Aprobada por Nicolás el 2026-12-25 con sus recomendaciones**; en la fila 2 se aprobó que haya un criterio, y falta fijar el umbral
+[antes: «Propuesta el 2026-12-21; el acta completa no tiene decisión tomada»]. Escrita por S231 a partir del pase ciego y la
 confrontación de Codex del frente AD y de los veredictos de cuatro verificadores Claude de contexto limpio, y subida al repo
 por S237 el 2026-12-24. Como las rondas 10 a 15, la ronda 16 tuvo un solo frente y no hizo cierre informado aparte: esta acta
 lo reemplaza. Nicolás decide cada fila de la tabla «Acta»; hasta su sí, los hallazgos abiertos figuran como VIGENTES en
@@ -129,7 +130,7 @@ Hallazgos propios de los verificadores: **V16-A-701** (SOSPECHA, gravedad 2) ent
 
 ## Acta
 
-Propuesta el 2026-12-21. [2026-12-24, S237: la 1 se aprobó el 2026-12-21 y quedó hecha en #1405; la 6 tiene #1393 mergeado y V16-C-701 sin decidir; la 10 va en el PR de esta acta; la 11 está hecha. Las demás siguen sin decisión.] Ninguna decisión toca `pipeline/process_*.py`, `pipeline/store.py` ni
+Propuesta el 2026-12-21. [2026-12-24, S237: la 1 se aprobó el 2026-12-21 y quedó hecha en #1405; la 6 tiene #1393 mergeado y V16-C-701 sin decidir; la 10 va en el PR de esta acta; la 11 está hecha. Las demás siguen sin decisión.] [2026-12-25, S238: aprobada con sus recomendaciones; en la 2 falta fijar el umbral. El estado de cada hallazgo desde hoy está en `docs/ESTADO_HALLAZGOS_CODEX.md`.] Ninguna decisión toca `pipeline/process_*.py`, `pipeline/store.py` ni
 `pipeline/profiles/mirova_equivalent.yaml` (ninguna pide A45) y ninguna cambia la detección ni un valor publicado. Las 1 a
 4 cambian cómo se rotula a los preliminares, cuyos textos y criterios se aprobaron el 2026-12-20: por eso son decisiones
 y no arreglos directos. Cada arreglo va en su PR con prueba que falla antes y verificador limpio. Los costos son

@@ -243,6 +243,26 @@ def noche(s):
 FUENTE = {"vrp_chile": "VRP Chile", "mirova_tabla": "MIROVA", "mirova_osf": "MIROVA"}
 
 
+def causa_sin_datos(t):
+    return f"llegó incompleta ({', '.join(t.get('faltan') or ['sin detalle'])})"
+
+
+def por_que(t, pendientes=()):
+    """Una frase sólo cuando hay algo que explicar: se usó otra escena de la misma noche, o ninguna sirvió. S238.
+
+    POR QUÉ: el volcán suele quedar en dos escenas vecinas del mismo paso, con el mismo cráter a la misma hora. Quien lee la
+    ficha tiene que saber cuál se miró; y si ninguna sirvió, que esa noche no se midió, que no es lo mismo que «sin luz»."""
+    lista = lambda xs: "; ".join(f"{x['id']}, {x['causa'].removeprefix(x['id'] + ': ')}" for x in xs)
+    if t is None:
+        return "No medido: " + lista([{"id": p["id"], "causa": p["motivo"]} for p in pendientes]) + "."
+    otras = t.get("en_lugar_de") or []
+    if t["estado"] == "sin_datos":
+        return "No medido: " + lista([{"id": t["id"], "causa": causa_sin_datos(t)}] + otras) + "."
+    if otras:
+        return f"Se usó {t['id']} porque {'la elegida no sirvió' if len(otras) == 1 else 'las anteriores no sirvieron'}: {lista(otras)}."
+    return None
+
+
 def armar_fichas(vrp, tomas, pendientes):
     """Una ficha por noche con aviso o con toma. El aviso es el VRP más alto de la noche; `otra`, el más alto de la
     otra fuente. La toma responde sólo si está a 12 h o menos; las vecinas van como contexto (id, días)."""
@@ -265,8 +285,11 @@ def armar_fichas(vrp, tomas, pendientes):
             t = min(cerca, key=lambda t: (t["estado"] == "sin_datos", abs((_t(t["fecha_utc"]) - ta).total_seconds())))
             usadas.add(t["id"])
             f.update(toma=t["id"], dif_min=round((_t(t["fecha_utc"]) - ta).total_seconds() / 60), respuesta=t["estado"])
+            if por_que(t):
+                f["por_que"] = por_que(t)
         elif any(p["fecha"] == n for p in pendientes):
             f["respuesta"] = "sin_leer"      # la toma existe y falta leerla: no es «no hay toma»
+            f["por_que"] = por_que(None, [p for p in pendientes if p["fecha"] == n])
         else:
             f["respuesta"] = "sin_toma"
             dias = lambda t: abs((_t(t["fecha_utc"]).date() - ta.date()).days)
@@ -279,7 +302,7 @@ def armar_fichas(vrp, tomas, pendientes):
         # Una segunda toma de una noche con aviso no abre otra ficha: diría «sin calor publicado», y lo hay.
         if t["id"] not in usadas and noche(t["fecha_utc"]) not in por_noche:
             fichas.append({"noche": noche(t["fecha_utc"]), "aviso": None, "otra": None, "toma": t["id"], "dif_min": None,
-                           "respuesta": t["estado"]})
+                           "respuesta": t["estado"], **({"por_que": por_que(t)} if por_que(t) else {})})
     return sorted(fichas, key=lambda f: (f["noche"], f["aviso"] is not None))
 
 
@@ -399,7 +422,7 @@ def correr(cfg, desde, hasta, raiz=RAIZ, cliente=None, ahora=None, osf=None, int
     tomas = {_paso(t): t for t in serie["tomas"]}
     pend = {p["id"]: p for p in serie["pendientes"]}
     desde = min([desde] + [p["fecha"] for p in pend.values() if p["fecha"] >= hace(DIAS_REINTENTO)])
-    rc, escenas, otras = 0, [], {}
+    rc, escenas, otras, listadas = 0, [], {}, None
     clave = lambda e: (f"{e['fecha'][:4]}-{e['fecha'][4:6]}-{e['fecha'][6:]}", e["plataforma"].lower())
     # POR QUÉ una toma «sin datos» no cuenta como leída: el hueco puede ser de la lectura y no de la escena. Se vuelve a
     # pedir en cada corrida mientras siga entre las fechas que se buscan (30 días en la diaria).
@@ -409,12 +432,14 @@ def correr(cfg, desde, hasta, raiz=RAIZ, cliente=None, ahora=None, osf=None, int
             raise RuntimeError("sin sesión de USGS M2M")
         ids = {t["id"] for t in con_respuesta.values()}
         cand = [e for e in buscar_noches(cliente, cfg, desde, hasta) if e["id_escena"] not in ids]
+        listadas = {e["id_escena"] for e in cand}
         # POR QUÉ: USGS publica primero una versión preliminar (RT) y después la definitiva, con otro nombre. Un paso
         # con la definitiva ya leída no se vuelve a leer; una preliminar se cambia por la definitiva.
         escenas, _ = elegir_escenas(cand, list(con_respuesta.values()))
         # Preliminar ya leída que sigue listada junto a otra preliminar del mismo paso: se queda la leída.
         escenas = [e for e in escenas if not (e["categoria"] == "RT" and clave(e) in con_respuesta)]
-        # Las otras escenas de cada paso (la fila vecina o la preliminar): se leen sólo si la elegida viene sin datos.
+        # Las otras escenas de cada paso (la fila vecina o la preliminar): se leen sólo si la elegida viene sin datos o no
+        # se puede leer.
         for e in sorted(cand, key=lambda e: (e["categoria"] == "RT", e["id_escena"])):
             if e not in escenas:
                 otras.setdefault(clave(e), []).append(e)
@@ -425,11 +450,22 @@ def correr(cfg, desde, hasta, raiz=RAIZ, cliente=None, ahora=None, osf=None, int
     print(f"{len(escenas)} tomas nocturnas nuevas entre {desde} y {hasta}", flush=True)
     geo = cargar_geometria() if escenas else None
     fallas, parar, elegidas = 0, False, {e["id_escena"] for e in escenas}
+    no_sirvieron, fallidas = {}, set()            # S238: por paso, qué escena no sirvió en esta corrida y por qué
+
+    def probar_otra(paso):
+        """Agrega la siguiente escena del mismo paso. POR QUÉ no una preliminar si ya hay respuesta: no la mejora."""
+        while otras.get(paso):
+            o = otras[paso].pop(0)
+            if paso not in con_respuesta or o["categoria"] != "RT":
+                escenas.append(o)
+                return
     for n, e in enumerate(escenas, 1):            # la lista crece si hay que probar otra escena del mismo paso
         id_, paso = e["id_escena"], clave(e)
         fecha = paso[0]
         motivo = "corrida detenida por el límite de USGS" if parar else None
-        for k in range(0 if parar else intentos):
+        # La otra escena del paso va con un solo intento: con USGS caído, tres por escena pasarían el tope del flujo.
+        veces = 0 if parar else intentos if id_ in elegidas else 1
+        for k in range(veces):
             try:
                 b7, tb, f_utc = leer_escena(e, cliente, geo)
                 t = armar_toma(id_, e["plataforma"].lower(), e["categoria"], f_utc, medir(b7, tb, geo))
@@ -437,30 +473,48 @@ def correr(cfg, desde, hasta, raiz=RAIZ, cliente=None, ahora=None, osf=None, int
                 if t["estado"] != "sin_datos":
                     guardar_recortes(b7, geo, carpeta, id_)
                     tomas[paso] = con_respuesta[paso] = t
-                elif paso not in con_respuesta:     # nunca borra una respuesta ya leída de ese paso
-                    if paso not in tomas or id_ in elegidas:
+                else:
+                    # Nunca borra una respuesta ya leída de ese paso.
+                    if paso not in con_respuesta and (paso not in tomas or id_ in elegidas):
                         tomas[paso] = t
-                    if otras.get(paso):
-                        escenas.append(otras[paso].pop(0))
+                    no_sirvieron.setdefault(paso, []).append({"id": id_, "causa": causa_sin_datos(t)})
+                    probar_otra(paso)
                     print(f"::warning::{id_}: sin datos ({', '.join(t['faltan'])}; {t['n_controles']} de {len(geo.discos)} controles)", flush=True)
                 print(f"[{n}/{len(escenas)}] {id_}: {t['estado']}", flush=True)
                 break
             except Exception as x:
-                motivo = str(x)[:160]
+                motivo = str(x)[:160] or type(x).__name__
                 # La cuenta de USGS es compartida: ante su límite se para, no se insiste (S231).
                 if "RATE_LIMIT" in motivo.upper():
                     parar = True
                     break
-                if k < intentos - 1:
+                if k < veces - 1:
                     time.sleep(15 * (k + 1))
         if motivo:
             fallas += 1
+            fallidas.add(id_)
+            no_sirvieron.setdefault(paso, []).append({"id": id_, "causa": motivo})
+            if not parar:                         # ante el límite de USGS no se pide nada más
+                probar_otra(paso)
             pend[id_] = {"id": id_, "fecha": fecha, "plataforma": e["plataforma"].lower(), "motivo": motivo}
             print(f"::warning::{id_}: {motivo}", flush=True)
     if escenas and fallas == len(escenas) or parar:
         est["error"], rc = f"{fallas} de {len(escenas)} tomas sin leer", 1
+    leidas = {e["id_escena"] for e in escenas} - fallidas
+    for paso, malas in no_sirvieron.items():
+        t = tomas.get(paso)
+        if t and (t["id"] in leidas or t["estado"] == "sin_datos"):
+            if otras_malas := [m for m in malas if m["id"] != t["id"]]:
+                t["en_lugar_de"] = otras_malas
     serie["tomas"] = sorted(tomas.values(), key=lambda t: t["fecha_utc"])
-    serie["pendientes"] = sorted((p for p in pend.values() if (p["fecha"], p["plataforma"]) not in tomas), key=lambda p: p["id"])
+    # Un paso leído ya no está pendiente. POR QUÉ la excepción: si una escena falló y la otra llegó incompleta, la noche
+    # sigue sin medir y la falla es nuestra; queda pendiente hasta leerla, tener respuesta o que USGS deje de listarla.
+    # Mientras esté pendiente se vuelve a pedir hasta 90 días y envejece a rojo.
+    def sigue(p):
+        paso = (p["fecha"], p["plataforma"])
+        return paso not in tomas or (paso not in con_respuesta and p["id"] not in leidas
+                                     and (listadas is None or p["id"] in listadas))
+    serie["pendientes"] = sorted(filter(sigue, pend.values()), key=lambda p: p["id"])
     viejas = [p for p in serie["pendientes"] if hace(DIAS_REINTENTO) <= p["fecha"] < hace(DIAS_PENDIENTE_ROJA)]
     if viejas and not rc:
         est["error"], rc = f"{len(viejas)} tomas llevan más de {DIAS_PENDIENTE_ROJA} días sin poder leerse", 1

@@ -1449,10 +1449,10 @@ function isThermalArtifact(r, innerKm = 10) {
 //     filtering descarta records sin VRP útil → no cuentan como FN), buscar
 //     match en nuestros records con mismo sensor bucket (MODIS ↔ MODIS,
 //     VIIRS375 ↔ VIIRS_SNPP/NOAA20/NOAA21 I-band 375m, VIIRS ↔ VIIRS_*_750
-//     M-band 750m) dentro de ±60 min.
+//     M-band 750m) de la MISMA pasada, a ±120 s (S238; antes ±60 min). Cada record se usa una vez.
 //   - Match con mirovaEqVrp(r) > 0  → TP.
-//   - MIROVA sin match (o match sin VRP nuestro > 0) → FN.
-//   - Nuestros con mirovaEqVrp > 0 sin alerta MIROVA en ventana ±60 min en
+//   - Match sin VRP nuestro > 0 → FN. Sin record nuestro de esa pasada → `sin_record`, fuera del recall (S238).
+//   - Nuestros con mirovaEqVrp > 0 en una pasada que MIROVA miró sin alerta, en
 //     el mismo sensor bucket → FP.
 //   - ratio_med = mediana de (ours/mirova) sobre pares matcheados (calibración).
 //
@@ -1504,10 +1504,10 @@ function computeMetrics(ourRecords, mirovaRecords, innerKm, includeFar, pasadasT
   const ourByBucket = { MODIS: [], VIIRS375: [], VIIRS750: [] };
   for (const r of ourRecords) {
     const b = ourSensorBucket(r.sensor);
-    if (!b) continue;
+    if (!b || r.diag_codigo_mirova?.motivo_vacio) continue;   // S238: escena que no se pudo medir = no miramos
     const t = parseUtcMs(r.datetime_utc);
     if (!Number.isFinite(t)) continue;
-    ourByBucket[b].push({ t, r });
+    ourByBucket[b].push({ t, v: eqVrp(r) });
   }
   for (const k of Object.keys(ourByBucket)) ourByBucket[k].sort((a,b) => a.t - b.t);
 
@@ -1524,23 +1524,35 @@ function computeMetrics(ourRecords, mirovaRecords, innerKm, includeFar, pasadasT
     if (!Number.isFinite(t)) continue;
     mByBucket[b].push({ t, m, vrp });
   }
-  for (const k of Object.keys(mByBucket)) mByBucket[k].sort((a,b) => a.t - b.t);
-
-  const TOL_MS = 60 * 60000;
-  function findNearest(list, t) {
-    // búsqueda binaria + chequeo de vecinos (lista ordenada por t)
-    if (!list.length) return -1;
-    let lo = 0, hi = list.length - 1;
-    while (lo < hi) {
-      const mid = (lo + hi) >> 1;
-      if (list[mid].t < t) lo = mid + 1; else hi = mid;
-    }
-    let best = -1, bestDt = TOL_MS + 1;
-    for (let i = Math.max(0, lo - 1); i <= Math.min(list.length - 1, lo + 1); i++) {
-      const dt = Math.abs(list[i].t - t);
-      if (dt <= TOL_MS && dt < bestDt) { best = i; bestDt = dt; }
-    }
-    return best;
+  // S238 (ronda 17 de Codex, B-04, B-08 y V17-B1-702; aprobado por Nicolás el 2026-12-25). POR QUÉ: dos pasadas de la misma
+  // noche son dos fotos distintas; ver calor en una no dice que se vio en la otra. Una fila de MIROVA (o dos a ±120 s, tabla
+  // y OCR) es una pasada, y se compara con un solo record nuestro que la haya medido (sin motivo_vacio), usado una vez. Entre los pareos
+  // posibles gana el de más pares, después el de más publicadas (un record sin calor no tapa al que publica) y al final el
+  // más cercano. Es la vara de paridad_por_pasada (scripts/auto_audit_weekly.py), que no prefiere la publicada.
+  // Lo que esta cuenta no puede saber: el satélite, porque la referencia de MIROVA no lo trae (B-03); lo sustituye la
+  // tolerancia de 120 s. Y no aplica D-9: una alerta de MIROVA de 0,05 MW o menos cuenta aquí como alerta, a diferencia de
+  // _mirova_confirmed.
+  for (const k of Object.keys(mByBucket)) mByBucket[k] = mByBucket[k].sort((a, b) => a.t - b.t).reduce((ps, m) => {
+    const p = ps[ps.length - 1];
+    if (p && m.t - p.t <= MIROVA_PASADA_MS) p.vrp = Math.max(p.vrp, m.vrp); else ps.push({ t: m.t, vrp: m.vrp });
+    return ps;
+  }, []);
+  const mejorPareo = (a, b) => b.n - a.n || b.pub - a.pub || a.dt - b.dt;
+  function parear(pasadas, ours) {   // Map: índice de la pasada de MIROVA → índice del record nuestro
+    let estados = [{ ult: -1, n: 0, pub: 0, dt: 0 }], lo = 0;
+    pasadas.forEach((p, i) => {
+      while (lo < ours.length && ours[lo].t < p.t - MIROVA_PASADA_MS) lo++;
+      estados = [estados.filter(e => e.ult < lo).sort(mejorPareo)[0], ...estados.filter(e => e.ult >= lo)];
+      const nuevos = [];
+      for (let k = lo; k < ours.length && ours[k].t <= p.t + MIROVA_PASADA_MS; k++) {
+        const e = estados.filter(x => x.ult < k).sort(mejorPareo)[0];
+        nuevos.push({ ult: k, n: e.n + 1, pub: e.pub + (ours[k].v > 0 ? 1 : 0), dt: e.dt + Math.abs(ours[k].t - p.t), i, previo: e });
+      }
+      estados = estados.concat(nuevos);
+    });
+    const pares = new Map();
+    for (let e = estados.sort(mejorPareo)[0]; e.previo; e = e.previo) pares.set(e.i, e.ult);
+    return pares;
   }
 
   // S93 F1 — acumular POR SENSOR (MIROVA reporta cada satélite por separado).
@@ -1548,9 +1560,9 @@ function computeMetrics(ourRecords, mirovaRecords, innerKm, includeFar, pasadasT
   // estos volcanes (0 alertas en 5 meses), así que incluirlo en la precisión la
   // hundía con FP de un sensor que el clon no debe reportar. Ver AUDIT_S93.
   const per = {
-    MODIS:    { tp: 0, fn: 0, fp: 0, sin_ref: 0, fuera_radio: 0, ratios: [] },
-    VIIRS375: { tp: 0, fn: 0, fp: 0, sin_ref: 0, fuera_radio: 0, ratios: [] },
-    VIIRS750: { tp: 0, fn: 0, fp: 0, sin_ref: 0, fuera_radio: 0, ratios: [] },
+    MODIS:    { tp: 0, fn: 0, fp: 0, sin_record: 0, sin_ref: 0, fuera_radio: 0, ratios: [] },
+    VIIRS375: { tp: 0, fn: 0, fp: 0, sin_record: 0, sin_ref: 0, fuera_radio: 0, ratios: [] },
+    VIIRS750: { tp: 0, fn: 0, fp: 0, sin_record: 0, sin_ref: 0, fuera_radio: 0, ratios: [] },
   };
   // F7-301: horas (ms) de las pasadas que la tabla lista sin alerta, por bucket; null = JSON viejo.
   const pasadasMs = (grupo) => {
@@ -1564,36 +1576,24 @@ function computeMetrics(ourRecords, mirovaRecords, innerKm, includeFar, pasadasT
   const rutinaMs = pasadasTabla ? pasadasMs("rutina") : null;
   const lejosMs = pasadasTabla ? pasadasMs("fuera_radio") : null;
   const enPasada = (lista, t) => lista.some(x => Math.abs(x - t) <= MIROVA_PASADA_MS);
-  const matchedOurIdx = { MODIS: new Set(), VIIRS375: new Set(), VIIRS750: new Set() };
-
-  // Loop MIROVA → buscar nuestro con eqVrp > 0
   for (const bucket of Object.keys(mByBucket)) {
-    const ours = ourByBucket[bucket];
-    for (const { t, vrp: mVrp } of mByBucket[bucket]) {
-      const idx = findNearest(ours, t);
-      if (idx >= 0 && eqVrp(ours[idx].r) > 0) {
-        per[bucket].tp++;
-        matchedOurIdx[bucket].add(idx);
-        per[bucket].ratios.push(eqVrp(ours[idx].r) / mVrp);
-      } else {
-        per[bucket].fn++;
-      }
-    }
-  }
-  // Loop nuestros → FP si tienen eqVrp > 0 y no hay MIROVA cercano
-  for (const bucket of Object.keys(ourByBucket)) {
-    const mirovas = mByBucket[bucket];
-    const ours = ourByBucket[bucket];
-    for (let i = 0; i < ours.length; i++) {
-      if (matchedOurIdx[bucket].has(i)) continue;
-      if (!(eqVrp(ours[i].r) > 0)) continue;
-      const idx = findNearest(mirovas, ours[i].t);
-      if (idx >= 0) continue;
-      if (!rutinaMs) per[bucket].fp++;                                         // JSON viejo: como antes
-      else if (enPasada(lejosMs[bucket], ours[i].t)) per[bucket].fuera_radio++; // F7-V401: calor fuera del radio
-      else if (enPasada(rutinaMs[bucket], ours[i].t)) per[bucket].fp++;         // MIROVA miró y no vio nada
-      else per[bucket].sin_ref++;                                              // F7-301: sin fila de MIROVA
-    }
+    const pasadas = mByBucket[bucket], ours = ourByBucket[bucket];
+    const pares = parear(pasadas, ours), usados = new Set(pares.values()), horas = pasadas.map(p => p.t);
+    pasadas.forEach((p, i) => {
+      const o = ours[pares.get(i)];
+      if (!o) per[bucket].sin_record++;              // no miramos: ni acierto ni pérdida
+      else if (o.v > 0) { per[bucket].tp++; per[bucket].ratios.push(o.v / p.vrp); }
+      else per[bucket].fn++;                         // miramos y no publicamos
+    });
+    // Nuestras publicaciones sin par: ¿qué dijo MIROVA de ESA pasada?
+    ours.forEach((o, i) => {
+      if (usados.has(i) || !(o.v > 0)) return;
+      if (enPasada(horas, o.t)) return;                       // sobra un record de una pasada con alerta
+      if (!rutinaMs) per[bucket].fp++;                                        // JSON viejo: como antes
+      else if (enPasada(lejosMs[bucket], o.t)) per[bucket].fuera_radio++;     // F7-V401: calor fuera del radio
+      else if (enPasada(rutinaMs[bucket], o.t)) per[bucket].fp++;             // MIROVA miró y no vio nada
+      else per[bucket].sin_ref++;                                             // F7-301: sin fila de MIROVA
+    });
   }
 
   function metricsOf(o) {
@@ -1607,7 +1607,7 @@ function computeMetrics(ourRecords, mirovaRecords, innerKm, includeFar, pasadasT
       const mid = s.length >> 1;
       ratio_med = (s.length % 2) ? s[mid] : 0.5 * (s[mid - 1] + s[mid]);
     }
-    return { tp: o.tp, fn: o.fn, fp: o.fp, sin_ref: o.sin_ref, fuera_radio: o.fuera_radio,
+    return { tp: o.tp, fn: o.fn, fp: o.fp, sin_record: o.sin_record, sin_ref: o.sin_ref, fuera_radio: o.fuera_radio,
              pairs: o.ratios.length, recall, precision, f1, ratio_med };
   }
   const byBucket = {};
@@ -1615,10 +1615,10 @@ function computeMetrics(ourRecords, mirovaRecords, innerKm, includeFar, pasadasT
   // Global = los 3 sensores. MIROVA publica MODIS, VIIRS375 (I-band) y VIIRS750
   // (M-band); este último detecta MENOS pero NO es nulo (fix S93: el loader
   // buggeado lo daba en 0 → falso "MIROVA no usa VIIRS750").
-  const agg = { tp: 0, fn: 0, fp: 0, sin_ref: 0, fuera_radio: 0, ratios: [] };
+  const agg = { tp: 0, fn: 0, fp: 0, sin_record: 0, sin_ref: 0, fuera_radio: 0, ratios: [] };
   for (const b of ["MODIS", "VIIRS375", "VIIRS750"]) {
     agg.tp += per[b].tp; agg.fn += per[b].fn; agg.fp += per[b].fp;
-    agg.sin_ref += per[b].sin_ref; agg.fuera_radio += per[b].fuera_radio;
+    agg.sin_record += per[b].sin_record; agg.sin_ref += per[b].sin_ref; agg.fuera_radio += per[b].fuera_radio;
     agg.ratios.push(...per[b].ratios);
   }
   return { ...metricsOf(agg), byBucket };
@@ -1630,8 +1630,8 @@ function computeMetrics(ourRecords, mirovaRecords, innerKm, includeFar, pasadasT
 // en esta pasada», y hasta S175 bastaba cualquier alerta del mismo sensor a ±60 min (otra pasada, otro satélite)
 // o de 0,04 MW, que el banner de MIROVA llama NONE. Ahora es la vara del banco: la MISMA pasada a ±120 s
 // (scripts/clase_mirova.py::VENTANA_S) con D-9 (#811): en VIIRS 375 una alerta de 0,05 MW o menos cuenta como
-// «MIROVA no vio nada», salvo otra mayor del mismo sensor a ±120 s de ella (aplicar_regla_minimas). Ya NO es el
-// TP de computeMetrics ni corroboracionMirova (siguen a ±60 min sin D-9: el panel de recall es otra decisión).
+// «MIROVA no vio nada», salvo otra mayor del mismo sensor a ±120 s de ella (aplicar_regla_minimas). No es el
+// TP de computeMetrics (misma pasada desde S238, pero sin D-9) ni corroboracionMirova (cuenta alertas, no parea).
 // Exime de los filtros de artefacto: 0 cambian (experiments/_s175_confirmo_pasada/). Constantes = clase_mirova (guard s175).
 const MIROVA_PASADA_MS = 120 * 1000;
 const MIROVA_MINIMA_MW = 0.05;
@@ -3687,7 +3687,7 @@ function renderDetail() {
                       "«Sin dato» = MIROVA no tiene fila de esa pasada; «fuera de radio» = MIROVA vio calor fuera de su " +
                       "radio (FALSO_POSITIVO). Ninguna de las dos entra a la precisión. "
                     : "FP = detección nuestra sin alerta de MIROVA cerca (este JSON de MIROVA aún no trae las pasadas sin alerta). ") +
-                  "Match por sensor bucket con tolerancia temporal ±60 min. " +
+                  "Se compara la misma pasada (±2 min) del mismo sensor y cada record cuenta una vez; «sin record» = MIROVA alertó y no tenemos esa pasada o no se pudo medir (no entra al recall). " +
                   "MIROVA publica los 3 sensores (VIIRS375 I-band detecta más; " +
                   "VIIRS750 M-band menos; MODIS solo anomalías grandes).";
   const hdr = el("div", "metrics-header");
@@ -3719,7 +3719,7 @@ function renderDetail() {
       box.append(l, vEl, u);
       mr.appendChild(box);
     };
-    addMetric("Recall",    fmt(m.recall),    `TP=${m.tp} FN=${m.fn}`,
+    addMetric("Recall",    fmt(m.recall),    `TP=${m.tp} FN=${m.fn} · sin record ${m.sin_record || 0}`,
               m.recall    != null && m.recall    >= 0.6 ? "var(--green)" : null);
     addMetric("Precision", fmt(m.precision), `TP=${m.tp} FP=${m.fp}` +
               (d.mirovaPasadas ? ` · sin dato ${m.sin_ref || 0} · fuera de radio ${m.fuera_radio || 0}` : ""),
@@ -3813,6 +3813,14 @@ function renderDetail() {
     const cab = panelGrafico && panelGrafico.querySelector ? panelGrafico.querySelector(".vg-cab") : null;
     (cab || dp).appendChild(comparar);
   }
+  // S237 (aprobado por Nicolás el 2026-12-25) POR QUÉ: aquí se ve sólo el VRP; en series.html este volcán con todas sus
+  // series (MIROVA, NHI, temperatura, luz nocturna, nubes) sobre el mismo eje de fechas. Prueba: tests/test_series_volcan_s237.py
+  const juntas = el("a", "enlace-series");
+  juntas.href = "series.html?volcano=" + encodeURIComponent(v.name);
+  juntas.textContent = "Ver todas las series juntas →";
+  juntas.title = "Todas las series de tiempo que hay de este volcán, una sobre otra con el mismo eje de fechas";
+  juntas.style.cssText = "color:#4fc3f7;font-size:0.8rem;text-decoration:none;border:1px solid #1a3a5c;border-radius:4px;padding:3px 9px;white-space:nowrap;";
+  ((panelGrafico && panelGrafico.querySelector && panelGrafico.querySelector(".vg-cab")) || dp).appendChild(juntas);
   if (typeof Miniaturas !== "undefined") Miniaturas.montar(dp, v.name, { sensor: detailSensor, getLevel, fmtHora: fmtLocalCL, radioKm: innerKm, recordDe: (e) => d.records.find(x => x.datetime_utc === e.datetime_utc && x.sensor === e.sensor) || null, vrpDe: (e, r) => r ? eqVrp(r) : null, kmzDe: (r) => { const pm = pixelesMedidos(r); return { record: r, pixeles: pm.pixeles, vrpMw: eqVrp(r), via: pm.via, ladoKm: pm.ladoKm }; }, volcanKmz: () => ({ name: v.name, label: v.display || v.name, lat: v.lat, lon: v.lon, vent_lat: v.vent_lat, vent_lon: v.vent_lon }) });   // S226: kmzDe y volcanKmz para «⭳ KMZ de las marcadas» (la misma conversión que el KMZ del mapa, A102). S184: «Últimas 10 pasadas» (frontend/miniaturas.js); S205: justo bajo el gráfico, antes del mapa y la tabla (es lo primero que el turno mira después de la curva); una sola línea por el guard G8. R4FB-V202 (S199): sin record no se cae a e.vrp_mw (suma de todos los alertados, lejanas incluidas): la tarjeta dice «Sin dato del tablero»
 
   // S180: el mapa de píxeles va antes de la tabla, como en MIROVA (gráfico, mapa, últimas pasadas); se arma más abajo.
@@ -4406,7 +4414,7 @@ function renderDetail() {
         }));
         // S89 #3: anillo verde si MIROVA confirmó esta detección (misma pasada,
         // ±120 s con D-9, S175 decisión 7). Convención: anillo verde = MIROVA-
-        // backed (más estricto que el recall, que va a ±60 min); naranja = extensión real
+        // backed (misma pasada que el recall desde S238; el recall no aplica D-9); naranja = extensión real
         // no-MIROVA. Excluyentes por construcción. Solo sobrescribe el borde,
         // el relleno (sensor/summit/far/extension) queda intacto.
         if (isPrimary && ma && ma.sobreAgua) {   // S193: píxel más caliente sobre agua (si MIROVA la confirmó, abajo gana el verde)

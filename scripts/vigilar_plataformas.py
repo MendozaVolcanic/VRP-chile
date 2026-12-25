@@ -168,8 +168,9 @@ def evaluar(registros, ahora: datetime, ceses: list[dict], ventana_h: int = VENT
                 fila["sensores"].append(s)
             else:
                 alarma_por_plat[PLATAFORMA[s]].append(s)
-        elif cumplido:
+        elif cumplido and ultimo[s] >= c["desde"]:
             # El cese anunciado ya debió ocurrir y la plataforma sigue entregando: NASA pudo mover la fecha.
+            # S238 (V16-A1-701): sólo con una pasada posterior al cese. Las últimas anteriores siguen 72 h en la ventana.
             fila = pendiente_por_plat.setdefault(c["plataforma"], {"plataforma": c["plataforma"], "sensores": [],
                                                                    "desde_utc": c["desde_utc"]})
             fila["sensores"].append(s)
