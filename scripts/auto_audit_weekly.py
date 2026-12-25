@@ -19,7 +19,8 @@ Criterios (idénticos a S119, regla S91 — no re-derivar):
 
 Bandas (referencia S119 − margen 5pp; magnitud: banda de la mediana [0.7, 1.4], S124):
   - recall crater VIIRS375 >= 93.4 (ref 98.4), VIIRS750 >= 79.5 (ref 84.5),
-    MODIS >= 95.0 (ref 100), solo si n_noches >= MIN_N_RECALL. S238: cuentan sólo las pasadas de noche; el día se informa.
+    MODIS >= 95.0 (ref 100), solo si n_noches >= MIN_N_RECALL. S238: cuentan sólo las pasadas de noche.
+  - S238: recall de día, por pasada, con su propio límite (RECALL_DIA_MIN) y al menos MIN_N_DIA pasadas.
   - magnitud: mediana de un volcán y sensor fuera de banda con n>=5 → flag, sin
     excepción por volcán (S215, R5FCD-107: ver el comentario junto a RATIO_BAND_MEDIAN).
     [SUPERADO en S215 por R5FCD-107 y en S124 por la banda de la mediana, texto
@@ -580,6 +581,23 @@ def avisos_dia_viirs_sin_records(records_por_volcan, win, hoy, coords=None, flag
             for b, k in sorted(n.items()) if k == 0]
 
 
+def avisos_dia_modis_sin_records(records_por_volcan, win, hoy, coords, flag=None, desde=None):
+    """Lo mismo para MODIS (S238): con el día encendido y ningún record MODIS diurno en la ventana, el límite del día no mira
+    nada. Es una ceguera y degrada; no es «sin juzgar» por pocas alertas. Misma fecha de encendido y gracia que en VIIRS."""
+    from pipeline import profile as _perfil
+    if not (bool(_perfil.ENABLE_DAYTIME_MODIS) if flag is None else flag):
+        return []
+    if desde is None:
+        import corte_dia_barrido as _corte
+        desde = _corte.DIA_DESDE.get((_perfil.PROFILE_NAME, "MODIS"))
+    if desde is not None and hoy < desde + timedelta(days=GRACIA_DIA_VIIRS_DIAS):
+        return []
+    hay = any(str(r.get("sensor") or "").startswith("MODIS") and win[0] <= str(r.get("datetime_utc") or "")[:10] <= win[1]
+              and _luz(coords.get(v), r.get("datetime_utc")) == "dia" for v, rs in (records_por_volcan or {}).items() for r in rs or [])
+    return [] if hay else [f"día de MODIS encendido y ningún record diurno en la ventana {win[0]} a {win[1]}: el recall de día "
+                           "no mira nada; revisar que el NRT procese y guarde las pasadas diurnas"]
+
+
 def _coords_por_volcan():
     with open(VOLCANOES_YAML, encoding="utf-8") as fh:
         return {v["name"]: (v["lat"], v["lon"])
@@ -928,6 +946,12 @@ def lineas_paridad_por_pasada(p):
     return out
 
 
+def _pasada_aceptada(vol, b, t, vrp):
+    """¿La pasada de MIROVA (`t` a ±TOL_PASADA_S) es una pérdida aceptada que sigue vigente con su VRP de hoy?"""
+    return any(k[:2] == (vol, b) and abs((datetime.fromisoformat(k[2]) - t.replace(second=0)).total_seconds()) <= TOL_PASADA_S
+               and perdida_aceptada_vigente(k, vrp) for k in PERDIDAS_ACEPTADAS)
+
+
 def noches_aceptadas(alertas, coords, win):
     """{(volcán, sensor, fecha)} de la ventana en que TODAS las pasadas de alerta de MIROVA son pérdidas aceptadas.
 
@@ -935,11 +959,8 @@ def noches_aceptadas(alertas, coords, win):
     con más potencia que la aceptada, deja de valer (perdida_aceptada_vigente)."""
     por_noche = defaultdict(list)
     for (vol, b), pasadas in pasadas_mirova_con_vrp(alertas, coords, win).items():
-        claves = [k for k in PERDIDAS_ACEPTADAS if k[:2] == (vol, b)]
         for t, vrp, _ in pasadas:
-            por_noche[(vol, b, t.strftime("%Y-%m-%d"))].append(any(
-                abs((datetime.fromisoformat(k[2]) - t.replace(second=0)).total_seconds()) <= TOL_PASADA_S
-                and perdida_aceptada_vigente(k, vrp) for k in claves))
+            por_noche[(vol, b, t.strftime("%Y-%m-%d"))].append(_pasada_aceptada(vol, b, t, vrp))
     return {k for k, v in por_noche.items() if all(v)}
 
 
@@ -1487,6 +1508,89 @@ def lineas_aviso_tabla_noche(b):
             for s, c in b["por_sensor"].items()]
 
 
+# --- S238 (aprobado por Nicolás el 2026-12-25): el día decide con su propio límite ---
+# POR QUÉ: de día el Sol reflejado obliga a un umbral más alto y se pierden más focos chicos; la vara de la noche no le sirve,
+# pero sin vara una falla del día no avisaría nunca. Se cuenta por pasada porque por fecha otra pasada del mismo día tapa la
+# pérdida (5 de las 12 del 1-sep al 25-dic). DE DÓNDE SALEN: 21 de 25 pasadas publicadas en MODIS, 70 de 75 en VIIRS 375 y 54
+# de 57 en VIIRS 750 en ese tramo. Con estos límites y 15 pasadas el azar avisaría 7,8, 1,5 y 0,7 % de las veces, y una caída a
+# la mitad se vería en más de 9 de 10; ninguna de las 16 semanas habría avisado. LÍMITE: son pocas alertas y casi todas de
+# Chillán en erupción. Bajo 15 pasadas no se juzga, y se dice. El mínimo se mira antes de descontar las aceptadas, como de noche.
+# Único lugar de estos números: la salida, latest.json y el issue los toman de aquí.
+RECALL_DIA_MIN = {"MODIS": 70.0, "VIIRS375": 80.0, "VIIRS750": 80.0}
+MIN_N_DIA = 15
+
+
+def _txt_descuento(k):
+    return f"{k or 'ninguna'} descontada{'s' if k > 1 else ''} por pérdida ya aceptada"
+
+
+def aviso_recall_dia(alertas, pasadas_pub, coords, win, incluir=None):
+    """(bloque para latest.json, flags, avisos de cobertura) del recall de día por pasada pareada (paridad_por_pasada).
+
+    Una pasada sin record nuestro no es pérdida, pero tampoco puede dar un verde: si contarlas como perdidas cruzaría el límite,
+    o si no miramos ninguna, el audit queda DEGRADADO (el criterio de aviso_tabla_noche)."""
+    par = paridad_por_pasada(pasadas_mirova_con_vrp(alertas, coords, win), pasadas_pub, coords, incluir=incluir,
+                             preferir_publicada=True)
+    por, flags, avisos = {}, [], []
+    for s in SENSORS:
+        c, lim = par["por_sensor"][s]["dia"], RECALL_DIA_MIN[s]
+        n, ok, sin = c["n_pasadas"], c["publicadas"], c["pasadas_sin_record"]
+        k = sum(_pasada_aceptada(p["volcano"], s, datetime.fromisoformat(p["fecha_utc"]), p["vrp_mirova_mw"])
+                for p in par["perdidas"] if p["sensor"] == s and p["luz"] == "dia")
+        m = n - k
+        pct, motivo = (100.0 * ok / m if m else None), None
+        if n >= MIN_N_DIA and m and pct < lim:
+            estado = "avisa"
+            flags.append(f"recall {s} {pct:.1f}% < banda {lim}% (de día, {ok} de {m} pasadas; {_txt_descuento(k)})")
+        elif sin and (n == 0 or (n + sin >= MIN_N_DIA and 100.0 * ok / (m + sin) < lim)):
+            estado, motivo = "no_interpretable", f"{sin} pasadas de día con alerta de MIROVA sin record nuestro, contra {n} con record"
+            avisos.append(f"recall de día {s} sin interpretar: {motivo}")
+        elif n < MIN_N_DIA:
+            estado, motivo = "sin_juzgar", f"publicamos {ok} de {n} pasadas de día con alerta de MIROVA, bajo el mínimo de {MIN_N_DIA}"
+        elif not m:
+            estado, motivo = "sin_juzgar", f"las {n} pasadas de día con alerta de MIROVA son pérdidas ya aceptadas"
+        else:
+            estado = "en_banda"
+        por[s] = {"n_pasadas": n, "publicadas": ok, "descontadas": k, "pasadas_sin_record": sin,
+                  "recall_pct": None if pct is None else round(pct, 1), "limite_pct": lim, "minimo": MIN_N_DIA,
+                  "estado": estado, "motivo": motivo}
+    return ({"nota": "pasadas de día, desde el último cese de cada sensor; decide: bajo limite_pct hay flag",
+             "por_sensor": por}, flags, avisos)
+
+
+def lineas_recall_dia(b):
+    """Líneas de la salida del workflow."""
+    if "error" in b:
+        return [f"  no se calculó: {b['error']}"]
+    txt = {"avisa": "AVISA", "en_banda": "en banda", "sin_juzgar": "SIN JUZGAR", "no_interpretable": "SIN INTERPRETAR"}
+    return [f"  {s}: publicamos {c['publicadas']} de {c['n_pasadas']}, "
+            + (f"{_txt_descuento(c['descontadas'])}, " if c["descontadas"] else "") + f"{c['pasadas_sin_record']} sin record; límite {c['limite_pct']}%: {txt[c['estado']]}" + (f" ({c['motivo']})" if c["motivo"] else "")
+            for s, c in b["por_sensor"].items()]
+
+
+def lista_sin_juzgar(recall, por_plataforma, dia):
+    """Todo lo que esta corrida NO juzgó, con su cuenta y su motivo (S238).
+
+    POR QUÉ: un sensor con pocas alertas no levanta flags, y un VERDE se leería como «en banda» cuando es «no se midió» (A87).
+    `por_plataforma` = sensores_sin_juzgar, que ya trae el motivo cuando es un cese o un cambio de detector."""
+    out = []
+    for s in SENSORS:
+        n = recall[s]["n_noches"]
+        if n < MIN_N_RECALL:
+            aviso = (por_plataforma.get(s) or {}).get("aviso") or (
+                f"{s} sin juzgar de noche: {n} noches con alerta de MIROVA, bajo el mínimo de {MIN_N_RECALL}; eso no es estar en banda")
+            out.append({"luz": "noche", "sensor": s, "n": n, "minimo": MIN_N_RECALL, "aviso": aviso})
+    for s, c in (dia.get("por_sensor") or {}).items():
+        if c["estado"] == "sin_juzgar":
+            out.append({"luz": "dia", "sensor": s, "n": c["n_pasadas"], "minimo": c["minimo"],
+                        "aviso": f"{s} sin juzgar de día: {c['motivo']}; eso no es estar en banda"})
+    return out
+
+
+def _corto_sin_juzgar(x):
+    return f"{x['sensor']} de {'día' if x['luz'] == 'dia' else 'noche'} ({x['n']} de {x['minimo']})"
+
+
 def linea_recall_por_pasada(det, s, rp):
     """Línea de la salida del workflow con el recall por pasada. Un sensor sin pasadas dice «sin dato», no «None%»."""
     pct = lambda v: "sin dato" if v is None else f"{v}%"  # noqa: E731
@@ -1821,7 +1925,7 @@ def recall_por_luz(alertas, records_por_volcan, coords, win, frontera, via_modis
     POR QUÉ (S238, R16FAD-104 de la ronda 16 de Codex, aprobado por Nicolás el 2026-12-25): de día el Sol reflejado obliga a un
     umbral mucho más alto que de noche; son dos problemas físicos. Por fecha UTC un acierto de noche tapaba la alerta diurna
     perdida, y las pérdidas de día podían sacar de banda a la noche. RECALL_MIN es de la noche (se calibró en S119, cuando
-    no se procesaba el día) y juzga la noche; el día se informa y no decide hasta que se apruebe su límite."""
+    no se procesaba el día) y juzga la noche; el día por fecha sólo informa, y lo juzga aviso_recall_dia por pasada."""
     out = {}
     for z in LUCES:
         al = [a for a in alertas if _luz(coords.get(a["volcano"]), a["fecha_utc"]) == z]
@@ -1895,7 +1999,7 @@ def flags_de_evaluacion(ev):
     para publicación (A115: no inventar un umbral). La publicación la protege la lista nominal de
     alertas protegidas (flags_protegidas)."""
     flags = []
-    recall, luz = recall_que_decide(ev), "de noche, " if ev.get("recall_por_luz") else ""
+    recall, de_noche = recall_que_decide(ev), bool(ev.get("recall_por_luz"))
     for s in SENSORS:
         r = recall[s]
         # S238: la banda juzga sin las pérdidas aceptadas. El mínimo se mira ANTES de descontar: si no, aceptar una noche
@@ -1904,8 +2008,10 @@ def flags_de_evaluacion(ev):
         pct = r["recall_crater_sin_aceptadas_pct"] if k else r["recall_crater_pct"]
         if r["n_noches"] >= MIN_N_RECALL and pct is not None and pct < RECALL_MIN[s]:
             det = (ev.get("detector_por_sensor") or {}).get(s, ev["detector"])
-            flags.append(f"recall {s} {pct}% < banda {RECALL_MIN[s]}% ({luz}n={r['n_noches'] - k}, detector {det}"
-                         + (f"; {texto_descontadas(k)}" if k else "") + ")")
+            m = r["n_noches"] - k
+            cuenta = f"de noche, {round(pct * m / 100)} de {m} noches" if de_noche else f"n={m}"
+            flags.append(f"recall {s} {pct}% < banda {RECALL_MIN[s]}% ({cuenta}, detector {det}"
+                         + (f"; {_txt_descuento(k)}" if de_noche else f"; {texto_descontadas(k)}" if k else "") + ")")
     for k, m in ev["magnitud_publicada_by_vol_sensor"].items():
         vol, s = k.split("|")
         v = evaluar_ratio_mediano(vol, m["ratio_mediano"], m["n_noches"], sensor=s)
@@ -2123,6 +2229,8 @@ def linea_historial(out, cobertura_pct, gt_stale_dias):
             "recall": {s: out["recall"][s]["recall_crater_pct"] for s in SENSORS},
             "recall_por_luz": {z: {s: r[s]["recall_crater_pct"] for s in SENSORS}   # S238
                                for z, r in (out.get("recall_por_luz") or {}).items()},
+            "sin_juzgar": [_corto_sin_juzgar(x) for x in out.get("sin_juzgar") or []],   # S238
+            "recall_dia": {s: ((out.get("recall_dia") or {}).get("por_sensor") or {}).get(s, {}).get("recall_pct") for s in SENSORS},
             # S175: el recall por pasada, al lado (None en las líneas de un audit que no lo calculaba).
             "recall_por_pasada": {s: ((out.get("recall_por_pasada") or {}).get("por_sensor") or {}).get(s, {})
                                   .get("recall_pasada_pct") for s in SENSORS},
@@ -2260,6 +2368,17 @@ def main():
         tabla_noche = {"error": f"{type(e).__name__}: {str(e)[:300]}"}
         avisos_tabla = [f"no se pudo calcular la paridad pasada a pasada contra la tabla: {tabla_noche['error']}"]
 
+    # S238: el día decide con su límite, desde el último cese de cada sensor. Si la cuenta se cae, no puede salir verde.
+    try:
+        recall_dia, flags_dia, avisos_dia = aviso_recall_dia(
+            alertas_d9, nuestros["pasadas_pub"], coords, win,
+            incluir=lambda v, b, f: _del_vigente(v, b, f) and not es_aparte(b, f, desde_plat))
+        flags.extend(flags_dia)
+    except Exception as e:  # noqa: BLE001
+        recall_dia = {"error": f"{type(e).__name__}: {str(e)[:300]}"}
+        avisos_dia = [f"no se pudo calcular el recall de día: {recall_dia['error']}"]
+    no_juzgado = lista_sin_juzgar(recall_que_decide(ev), sin_juzgar, recall_dia)
+
     # --- S124: cobertura de la ventana, ANTES de interpretar los flags ---
     # S150 (D-02): dias con DATOS (no con deteccion) y la cola sin datos al final de la ventana.
     cob = cobertura_de_ventana(nuestros["dias_con_datos"], win, today)
@@ -2297,7 +2416,9 @@ def main():
         cobertura_avisos.extend(avisos_protegidas_sin_record(protegidas, vigente, via_modis))
     # S216 (verificador de #1254, D2): el día de VIIRS encendido sin records diurnos es una ceguera, no un verde.
     cobertura_avisos.extend(avisos_dia_viirs_sin_records(records_por_volcan, win, today, coords))
+    cobertura_avisos.extend(avisos_dia_modis_sin_records(records_por_volcan, win, today, coords))   # S238
     cobertura_avisos.extend(avisos_tabla)   # S237
+    cobertura_avisos.extend(avisos_dia)   # S238
     if error_luz:
         cobertura_avisos.append(f"no se pudo separar el recall por luz (noche y día); juzgó la cuenta junta: {error_luz}")
 
@@ -2358,7 +2479,9 @@ def main():
                      "records de su detector, flags sólo del vigente, D-9 SN, magnitud publicada por volcán "
                      "y sensor, alertas protegidas (lectura A) nominales"),
         "recall": ev["recall"],
-        "recall_por_luz": ev["recall_por_luz"],   # S238: la noche decide la banda; el día informa
+        "recall_por_luz": ev["recall_por_luz"],   # S238: la noche decide la banda; el día, recall_dia
+        "recall_dia": recall_dia,   # S238: decide flags (RECALL_DIA_MIN)
+        "sin_juzgar": no_juzgado,   # S238: lo que no se midió, con su cuenta y su motivo; no está en banda
         # S175 (hallazgos 304, 308, V2-02): al lado del recall por noche; informa, no decide flags.
         "recall_por_pasada": ev["recall_por_pasada"],
         "paridad_tabla_noche": tabla_noche,   # S237: decide flags (PERDIDAS_MAX_TABLA_NOCHE)
@@ -2451,10 +2574,13 @@ def main():
         for s in SENSORS:
             r = por_s[s]
             k = r.get("noches_descontadas")
-            uso = "no decide" if z == "dia" else f"decide, banda {RECALL_MIN[s]}%"
+            uso = "no decide; el día se juzga por pasada" if z == "dia" else f"decide, banda {RECALL_MIN[s]}%"
             print(f"RECALL POR FECHA, {z.replace('dia', 'día')} ({uso}) {s}: {r['recall_crater_pct']}% (n={r['n_noches']})"
                   + (f"; {'' if z == 'dia' else f'BANDA DE RECALL {s}: '}{texto_descontadas(k)}; sin ellas, {r['recall_crater_sin_aceptadas_pct']}% "
                      f"(con ellas, {r['recall_crater_pct']}%)" if k else ""))
+    print(f"RECALL DE DÍA, POR PASADA (decide, al menos {MIN_N_DIA} pasadas):")
+    for linea in lineas_recall_dia(recall_dia):
+        print(linea)
     print("PÉRDIDAS PASADA A PASADA, TABLA SOLA, DE NOCHE (decide, S237):")
     for linea in lineas_aviso_tabla_noche(tabla_noche):
         print(linea)
@@ -2489,14 +2615,15 @@ def main():
         print(f"DETECTOR: {a}")
     for av in cobertura_avisos:
         print(f"COBERTURA: {av}")
-    for v in sin_juzgar.values():
-        print(f"SIN JUZGAR: {v['aviso']}")
+    for x in no_juzgado:
+        print(f"SIN JUZGAR: {x['aviso']}")
     # S177 (VPR970-02): lo que la regla «la tabla decide» le quitó a una alerta sólo OCR se ve en el log del run.
     for s_ocr, c_ocr in ocr_descartadas.items():
         if c_ocr["sin_alerta_en_tabla"]:
             print(f"OCR DESCARTADO CON TABLA SIN ALERTA: {s_ocr} {c_ocr['sin_alerta_en_tabla']} filas, "
                   f"{c_ocr['protegidas_sin_alerta_en_tabla']} protegidas")
-    print(f"VEREDICTO: {out['verdict']}" + (f" — {len(flags)} flags" if flags else ""))
+    print(f"VEREDICTO: {out['verdict']}" + (f", {len(flags)} flags" if flags else "")
+          + (f"; sin juzgar: {', '.join(map(_corto_sin_juzgar, no_juzgado))}" if no_juzgado else ""))
     for fl in flags:
         print("  ⚠", fl)
     vd9 = out["variantes_d9"]

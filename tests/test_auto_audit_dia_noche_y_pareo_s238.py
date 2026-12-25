@@ -81,7 +81,7 @@ def test_las_perdidas_de_dia_no_avisan_y_las_de_noche_si():
     assert de_dia["dia"]["MODIS"]["recall_crater_pct"] == 0.0 and aa.flags_de_evaluacion(_ev(de_dia)) == []
     de_noche = _luz([_al(f"{f} {h}") for f in fs for h in (NOCHE, DIA)],
                     {V: [_rec(f"{f} {NOCHE}", 3.0 * (i > 0)) for i, f in enumerate(fs)] + [_rec(f"{f} {DIA}", 3.0) for f in fs]})
-    assert aa.flags_de_evaluacion(_ev(de_noche)) == ["recall MODIS 93.8% < banda 95.0% (de noche, n=16, detector VIA_MODIS)"]
+    assert aa.flags_de_evaluacion(_ev(de_noche)) == ["recall MODIS 93.8% < banda 95.0% (de noche, 15 de 16 noches, detector VIA_MODIS; ninguna descontada por pérdida ya aceptada)"]
 
 
 def test_el_descuento_de_aceptadas_va_por_luz():
@@ -213,4 +213,4 @@ def test_main_mira_la_noche_en_sin_juzgar_historial_y_paridad(correr, monkeypatc
     _, hist = correr()
     assert visto["r"] is fijo and visto["k"]["de_noche"] is True
     assert hist[-1]["noches_descontadas"] == {s: 1 for s in aa.SENSORS}
-    assert sorted(llamadas) == [False, True, True]   # la que avisa no prefiere; las dos que informan, sí
+    assert sorted(llamadas) == [False, True, True, True]   # sólo la de la tabla de noche (S237) no prefiere
