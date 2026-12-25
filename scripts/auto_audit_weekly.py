@@ -920,12 +920,33 @@ def lineas_paridad_por_pasada(p):
     return out
 
 
-def recall_por_sensor(mir, vistos, ours, sensores, vols):
+def noches_aceptadas(alertas, coords, win):
+    """{(volcán, sensor, fecha)} de la ventana en que TODAS las pasadas de alerta de MIROVA son pérdidas aceptadas.
+
+    La tabla y el OCR de una misma pasada son una sola alerta (pasadas_mirova_con_vrp, ±TOL_PASADA_S). Si MIROVA la relee
+    con más potencia que la aceptada, deja de valer (perdida_aceptada_vigente)."""
+    por_noche = defaultdict(list)
+    for (vol, b), pasadas in pasadas_mirova_con_vrp(alertas, coords, win).items():
+        claves = [k for k in PERDIDAS_ACEPTADAS if k[:2] == (vol, b)]
+        for t, vrp, _ in pasadas:
+            por_noche[(vol, b, t.strftime("%Y-%m-%d"))].append(any(
+                abs((datetime.fromisoformat(k[2]) - t.replace(second=0)).total_seconds()) <= TOL_PASADA_S
+                and perdida_aceptada_vigente(k, vrp) for k in claves))
+    return {k for k, v in por_noche.items() if all(v)}
+
+
+def recall_por_sensor(mir, vistos, ours, sensores, vols, aceptadas=frozenset()):
     """Recall sobre noches con alerta de MIROVA EN QUE TENEMOS ALGUN RECORD. Las noches sin ningun record
-    nuestro del mismo sensor (apagon, gránulo no bajado) se informan aparte: no miramos != no vimos."""
+    nuestro del mismo sensor (apagon, gránulo no bajado) se informan aparte: no miramos != no vimos.
+
+    S238 (aprobado por Nicolás el 2026-12-25): `aceptadas` = noches_aceptadas. POR QUÉ: con 15 noches, una sola perdida saca de
+    banda a MODIS, y si ya se juzgó y aceptó el aviso vuelve cada semana sin decir nada nuevo. Se descuentan sólo las que
+    CUENTAN COMO PERDIDAS: quitar una noche acertada en otra pasada bajaría el recall solo (medido en S237: VIIRS 750 del
+    2026-11-02, un aviso falso). Las cifras de siempre no cambian; el descuento va en claves aparte, que existen sólo si
+    hay algo que descontar. Prueba: tests/test_auto_audit_banda_sin_aceptadas_s238.py"""
     out = {}
     for s in sensores:
-        n = c = d = sin_datos = 0
+        n = c = d = sin_datos = descontadas = 0
         for (vol, b, fecha) in mir:
             if b != s or vol not in vols:
                 continue
@@ -935,10 +956,18 @@ def recall_por_sensor(mir, vistos, ours, sensores, vols):
             n += 1
             o = ours.get((vol, b, fecha))
             c += bool(o and o["crater"]); d += bool(o and o["dash"])
+            descontadas += (vol, b, fecha) in aceptadas and not (o and o["crater"])
         out[s] = {"n_noches": n, "noches_sin_datos": sin_datos,
                   "recall_crater_pct": round(c / n * 100, 1) if n else None,
                   "recall_dash_pct": round(d / n * 100, 1) if n else None}
+        if descontadas:
+            out[s]["noches_descontadas"] = descontadas
+            out[s]["recall_crater_sin_aceptadas_pct"] = round(c / (n - descontadas) * 100, 1) if n > descontadas else None
     return out
+
+
+def texto_descontadas(k):
+    return f"{k} noche{'s' if k > 1 else ''} descontada{'s' if k > 1 else ''} por pérdida ya aceptada"
 
 
 # --- S156 (arreglos 2 y 3 de docs/AUDIT_S155.md §5): un detector a la vez ---
@@ -1573,7 +1602,8 @@ def _mediana(xs):
     return round(statistics.median(xs), 3)
 
 
-def evaluar_detector(mir, ours, vistos, detector, frontera, via_modis=None, piso=None, pasadas=None, por_sensor=None):
+def evaluar_detector(mir, ours, vistos, detector, frontera, via_modis=None, piso=None, pasadas=None, por_sensor=None,
+                     aceptadas=frozenset()):
     """Recall y magnitud sobre las noches de MIROVA de UN detector (S172: por sensor, con la frontera de la vía).
 
     S185: `por_sensor` = {sensor: detector} (el `detector_por_sensor` de evaluacion_vigente) evalúa de una vez las noches
@@ -1586,7 +1616,7 @@ def evaluar_detector(mir, ours, vistos, detector, frontera, via_modis=None, piso
     mir_d = {k: v for k, v in mir.items()
              if k[0] in VOLS and detector_de_noche(k[2], frontera, k[1], via_modis)
              == (por_sensor.get(k[1], detector) if por_sensor else detector)}
-    recall = recall_por_sensor(mir_d, vistos, ours, SENSORS, set(VOLS))
+    recall = recall_por_sensor(mir_d, vistos, ours, SENSORS, set(VOLS), aceptadas)
     por_vol, por_vs, pasadas_vs, por_npix = (defaultdict(list) for _ in range(4))
     n_piso = defaultdict(int)
     for (vol, s, fecha), mvrp in mir_d.items():
@@ -1809,11 +1839,14 @@ def flags_de_evaluacion(ev):
     flags = []
     for s in SENSORS:
         r = ev["recall"][s]
-        if r["n_noches"] >= MIN_N_RECALL and r["recall_crater_pct"] is not None \
-                and r["recall_crater_pct"] < RECALL_MIN[s]:
+        # S238: la banda juzga sin las pérdidas aceptadas. El mínimo se mira ANTES de descontar: si no, aceptar una noche
+        # dejaría 14 y callaría una pérdida nueva.
+        k = r.get("noches_descontadas", 0)
+        pct = r["recall_crater_sin_aceptadas_pct"] if k else r["recall_crater_pct"]
+        if r["n_noches"] >= MIN_N_RECALL and pct is not None and pct < RECALL_MIN[s]:
             det = (ev.get("detector_por_sensor") or {}).get(s, ev["detector"])
-            flags.append(f"recall {s} {r['recall_crater_pct']}% < banda {RECALL_MIN[s]}% "
-                         f"(n={r['n_noches']}, detector {det})")
+            flags.append(f"recall {s} {pct}% < banda {RECALL_MIN[s]}% (n={r['n_noches'] - k}, detector {det}"
+                         + (f"; {texto_descontadas(k)}" if k else "") + ")")
     for k, m in ev["magnitud_publicada_by_vol_sensor"].items():
         vol, s = k.split("|")
         v = evaluar_ratio_mediano(vol, m["ratio_mediano"], m["n_noches"], sensor=s)
@@ -2086,7 +2119,8 @@ def main():
     # 3. Recall y magnitud, un detector a la vez. Sólo el vigente decide flags (S172: en MODIS, la vía).
     dets_via = tuple(d for s, d in VIA_POR_SENSOR.items() if s in abiertas)
     dets = ("C0", "K") + dets_via
-    por_detector = {det: evaluar_detector(mir, ours, vistos, det, frontera, via_modis=via_modis, piso=piso,
+    aceptadas = noches_aceptadas(alertas_d9, coords, win)   # S238: la banda de recall no cuenta lo ya aceptado
+    por_detector = {det: evaluar_detector(mir, ours, vistos, det, frontera, via_modis=via_modis, piso=piso, aceptadas=aceptadas,
                                           pasadas=pasadas) for det in dets
                     if (det == vigente and any(s not in abiertas for s in SENSORS)) or det in dets_via
                     or any(detector_de_noche(k[2], frontera, k[1], via_modis) == det for k in mir)}
@@ -2331,6 +2365,11 @@ def main():
             print(f"  [{det}] {s:<9} recall crater {r['recall_crater_pct']}% "
                   f"publicación {r['recall_dash_pct']}% (n={r['n_noches']})")
             print(linea_recall_por_pasada(det, s, e["recall_por_pasada"]["por_sensor"][s]))
+    for s in SENSORS:
+        k = ev["recall"][s].get("noches_descontadas")
+        if k:
+            print(f"BANDA DE RECALL {s}: {texto_descontadas(k)}; sin ellas, {ev['recall'][s]['recall_crater_sin_aceptadas_pct']}% "
+                  f"(con ellas, {ev['recall'][s]['recall_crater_pct']}%)")
     print("PÉRDIDAS PASADA A PASADA, TABLA SOLA, DE NOCHE (decide, S237):")
     for linea in lineas_aviso_tabla_noche(tabla_noche):
         print(linea)
