@@ -284,6 +284,14 @@
     return { min: a, max: b, marcas };
   }
   function puntosEnVista(panel, t0, t1) { return panel.puntos.filter(p => p.t >= t0 && p.t <= t1); }
+  // Lo que dice un panel sin puntos a la vista. Con calor lejano o débil en la cumbre en la banda, no puede decir «sin calor».
+  function textoQuieto(def, panel, t0, t1) {
+    if (panel.desde === null) return "sin datos";
+    if (!def.banda) return "sin puntos en este período";
+    const e = new Set(panel.dias.filter(x => x.d >= diaDe(t0) && x.d < t1).map(x => x.e));
+    if (!e.size) return "sin datos en este período";
+    return e.has("lejos") || e.has("cumbre") ? "sin potencia publicada en este período" : "sin calor detectado en este período";
+  }
   // Eje vertical de un panel. Los paneles de VRP (nuestros y de MIROVA) comparten escala: `valoresMw` son los de todos.
   function ejeY(def, pts, valoresMw, log, tarjeta) {
     if (def.eje === "mw") return Object.assign(tarjeta.ejeY(valoresMw, log), { log });
@@ -335,7 +343,7 @@
   }
 
   const api = { DIA, SENSOR, ESTADOS, PRIORIDAD, diaDe, msUtc, fecha, num, panelVrp, conNubes, panelMirova, panelTemperatura, calorNoPublicado, esNube, panelNhi,
-    panelNoche, panelNubes, lectura, marcasX, ejeLineal, ejeY, puntosEnVista, catalogo, filasTabla, S2, LANDSAT, LUZ };
+    panelNoche, panelNubes, lectura, marcasX, ejeLineal, ejeY, puntosEnVista, textoQuieto, catalogo, filasTabla, S2, LANDSAT, LUZ };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
   raiz.SeriesVolcan = api;
 })(typeof window !== "undefined" ? window : globalThis);

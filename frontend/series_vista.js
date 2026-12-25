@@ -176,7 +176,7 @@
       if (a + 14 < x1 - IZQ) { c.fillStyle = "#16213e"; c.fillRect((IZQ + x1 - a) / 2 - 5, alto / 2 - 10, a + 10, 20); c.fillStyle = "#b8c7d8"; c.textAlign = "center"; c.fillText(txt, (IZQ + x1) / 2, alto / 2); }
     }
     if (quieto) {
-      const x0 = p.desde === null ? IZQ : Math.max(IZQ, X(p.desde, w)), txt = p.desde === null ? "sin datos" : def.banda ? "sin calor detectado en este período" : "sin puntos en este período";
+      const x0 = p.desde === null ? IZQ : Math.max(IZQ, X(p.desde, w)), txt = S.textoQuieto(def, p, est.t0, est.t1);
       if (der - x0 > c.measureText(txt).width + 10) { c.fillStyle = "#b8c7d8"; c.textAlign = "left"; c.fillText(txt, x0 + 5, alto / 2); }
     }
     const ancho = (der - IZQ) * DIA / (est.t1 - est.t0), r = pts.length > 350 ? 2.2 : pts.length > 120 ? 3 : 4;

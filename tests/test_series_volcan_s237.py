@@ -283,6 +283,13 @@ def test_lectura_de_una_fecha():
                  "sin serie|la serie empieza el 1 oct 2026", "todavía sin dato|", "sin alerta leída|"]
 
 
+def test_un_panel_sin_puntos_no_niega_el_calor_lejano():
+    r = _js(PREP + "const T = f => Date.parse('2026-10-' + f + 'T00:00:00Z'), q = (a, b, banda = true) => S.textoQuieto({banda}, p, T(a), T(b));"
+            "sal([q('01', '03'), q('10', '12'), q('20', '22'), q('01', '03', false), S.textoQuieto({banda: true}, {desde: null, dias: []}, 0, 1)]);")
+    assert r == ["sin calor detectado en este período", "sin potencia publicada en este período", "sin datos en este período",
+                 "sin puntos en este período", "sin datos"]
+
+
 def test_los_paneles_en_mw_comparten_escala():
     r = _js("const e = l => S.ejeY({eje: 'mw'}, [{v: 1}], [1, 800], l, TarjetaGrafico); sal([e(true).max, e(false).max, S.ejeY({eje: 'ha'}, [{v: 2}], [800], true, TarjetaGrafico).max]);")
     assert r[0] >= 800 and r[1] >= 800 and r[2] < 5
