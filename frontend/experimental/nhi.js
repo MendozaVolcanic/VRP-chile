@@ -95,7 +95,7 @@ function pintarHueco(d, h) {
 async function pintarMosaico() {
   const m = $("mosaico"); m.innerHTML = "";
   // Lo más nuevo arriba. Las pasadas sin medición (S237) van en su fecha, salvo que se pidan sólo tomas con píxeles NHI.
-  const lista = [...estado.visibles, ...($("chk-solo-nhi").checked ? [] : estado.huecosVisibles)]
+  const lista = $("sel-recortes").value === "mes" ? NHIX.unaPorMes(estado.visibles) : [...estado.visibles, ...($("chk-solo-nhi").checked ? [] : estado.huecosVisibles)]
     .map((v) => [v.x || Date.parse(v.fecha_utc), v]).sort((a, b) => b[0] - a[0]).map((v) => v[1]);
   if (!lista.length) { m.innerHTML = '<div class="vacio">Sin tomas en este período.</div>'; return; }
   for (const t of lista) {
@@ -121,6 +121,9 @@ function detalleVariante(t) {
     : `Variante de laboratorio: ${esLandsat(t) ? "no aplica a Landsat" : "todavía sin calcular en esta toma"}<br>`;
 }
 
+// S239: incrustado, el detalle se centra en el marco, que puede quedar a medias bajo el borde de la ventana: se lleva a la vista.
+function aLaVista() { if (new URLSearchParams(location.search).has("incrustado") && window.frameElement) window.frameElement.scrollIntoView({ block: "start" }); }
+
 let turnoToma = 0, turnoArea = 0;   // S235: sólo la última petición pinta
 async function abrir(i) {
   if (!Number.isInteger(i) || i < 0 || i >= estado.tomas.length) return;
@@ -138,7 +141,7 @@ async function abrir(i) {
     Píxeles NHI en el área: <b>${t.n_total}</b> de ${t.n_pix_area} (alta ${t.n_alta}, media-baja ${t.n_media_baja}, extrema ${t.n_extrema}) = ${ha(t.n_total)} ha<br>
     ${detalleVariante(t)}Área tapada por nube o nieve (${(t.banda_brillo || "B5 705 nm").startsWith("QA") ? "máscara QA_PIXEL de USGS" : (t.banda_brillo || "B5 705 nm") + " brillante"}): ${t.frac_area_brillante != null ? Math.round(100 * t.frac_area_brillante) + " %" : "sin dato"}<br>
     Radiancia sumada: ${esLandsat(t) ? "B6" : "B11"} ${t.suma_b1600.toFixed(0)} · ${esLandsat(t) ? "B7" : "B12"} ${t.suma_b2200.toFixed(0)} W m⁻² sr⁻¹ µm⁻¹${t.href_l2a_corregido ? "<br>Ruta del catálogo corregida al bucket L1C." : ""}`;
-  $("modal").style.display = "flex";
+  $("modal").style.display = "flex"; aLaVista();
   marcarFecha(Date.parse(t.fecha_utc));
 }
 
@@ -150,7 +153,7 @@ function abrirHueco(h) {
   estado.sel = estado.tomas.filter((t) => fecha(t) <= h.fecha).length - 0.5;
   $("m-det").innerHTML = `<b>${h.fecha}</b> · ${h.plataforma}<br><b>Sin medición:</b> ${h.texto}.<br>
     El satélite pasó, pero esa toma no dice si había calor o no.`;
-  $("modal").style.display = "flex";
+  $("modal").style.display = "flex"; aLaVista();
   marcarFecha(h.x);
 }
 
@@ -285,6 +288,7 @@ function filtrar() {
   estado.huecosVisibles = estado.huecos.filter((h) => (estado.sensor === "ambos" || h.landsat === (estado.sensor === "landsat")) && h.x >= estado.rango[0]);
   const conNhi = estado.visibles.filter((t) => t.n_total > 0).length;
   $("tit-mosaico").textContent = `Recortes por fecha (${estado.visibles.length} tomas, ${conNhi} con píxeles NHI${estado.huecosVisibles.length ? `; además, ${estado.huecosVisibles.length} sin medición` : ""})`;
+  if ($("sel-recortes").value === "mes") $("tit-mosaico").textContent = "Un recorte por mes: la toma con más superficie caliente de cada uno";
   pintarNotaVariante(); pintarMosaico(); pintarGraficos();
 }
 
@@ -322,6 +326,14 @@ async function iniciar() {
   try {
     const ind = await json(`${BASE}indice.json`);
     const sel = $("sel-area");
+    // S239: dentro de series.html (?incrustado=1) la página muestra sólo el volcán elegido allá, un recorte por mes y los
+    // últimos dos años. La explicación larga queda en la página completa del Laboratorio.
+    if (new URLSearchParams(location.search).has("incrustado")) {
+      const a = ind.areas.find((x) => x.id === NHIX.areaPedida(location.search, ind.areas));
+      ind.areas = ind.areas.filter((x) => a && x.volcan === a.volcan);
+      document.body.classList.add("incrustado"); document.body.classList.toggle("una-area", ind.areas.length === 1);
+      $("sel-recortes").value = "mes"; $("sel-periodo").value = "730";
+    }
     for (const a of ind.areas) nombres[a.id] = a.nombre;
     for (const a of ind.areas) sel.insertAdjacentHTML("beforeend", `<option value="${a.id}">${a.nombre} (${a.n_tomas} tomas, ${NHIX.textoFrescura(a, Date.now())})</option>`);
     const pedida = NHIX.areaPedida(location.search, ind.areas), sinArea = NHIX.volcanSinArea(location.search, ind.areas);
@@ -329,6 +341,7 @@ async function iniciar() {
     $("chk-variante").onchange = (e) => { estado.variante = e.target.checked ? "junto_a_calor" : null; filtrar(); };
     sel.onchange = () => cargarArea(sel.value);
     $("sel-periodo").onchange = filtrar; $("chk-solo-nhi").onchange = filtrar;
+    $("sel-recortes").onchange = filtrar;
     // Al mirar Landsat (solo o junto a Sentinel-2) el eje pasa a hectáreas; se puede volver a píxeles a mano.
     $("sel-sensor").onchange = (e) => { estado.sensor = e.target.value; estado.unidad = estado.sensor === "s2" ? "px" : "ha";
       $("sel-unidad").value = estado.unidad; filtrar(); };

@@ -26,6 +26,18 @@
   // Conteos que se muestran de una toma: los de la variante encendida si la toma la tiene; si no, los de v1.5.
   function conteos(t, vid) { return (vid && t.variantes && t.variantes[vid]) || t; }
 
+  // S239 POR QUÉ: con cientos de recortes no se ve de un vistazo cómo cambió el foco. Uno por mes deja leer la forma y el
+  // tamaño en el tiempo. Se elige la toma con más superficie caliente del mes (una nube tapa el foco, no lo agranda), y entre
+  // iguales la menos tapada. Va en área y no en píxeles: uno de Landsat cubre 2,25 de Sentinel-2; es el máximo del mes, no su promedio, y la página lo dice. Van de la más antigua a la más nueva.
+  function unaPorMes(tomas) {
+    const mes = new Map(), area = (t) => t.n_total * (t.pixel_m || 20) ** 2, tapada = (t) => (t.frac_area_brillante != null ? t.frac_area_brillante : (t.nubes_escena_pct || 0) / 100);
+    for (const t of tomas) {
+      const k = t.fecha_utc.slice(0, 7), m = mes.get(k);
+      if (!m || area(t) > area(m) || (area(t) === area(m) && tapada(t) < tapada(m))) mes.set(k, t);
+    }
+    return [...mes.values()].sort((a, b) => (a.fecha_utc < b.fecha_utc ? -1 : 1));
+  }
+
   // El recorte de la variante existe sólo si se ve distinto del de v1.5 (campo png).
   function sufijoRecorte(t, vid) { return vid && t.variantes && t.variantes[vid] && t.variantes[vid].png ? `__${vid}` : ""; }
 
@@ -82,6 +94,6 @@
     return [...huecos.values()].sort((a, b) => a.x - b.x);
   }
 
-  const api = { areaPedida, volcanSinArea, textoFrescura, conteos, sufijoRecorte, pasosSinPunto, DIAS_SIN_REINTENTO, DIAS_VENTANA };
+  const api = { areaPedida, volcanSinArea, textoFrescura, conteos, unaPorMes, sufijoRecorte, pasosSinPunto, DIAS_SIN_REINTENTO, DIAS_VENTANA };
   if (typeof module !== "undefined") module.exports = api; else raiz.NHIX = api;
 })(typeof window !== "undefined" ? window : globalThis);

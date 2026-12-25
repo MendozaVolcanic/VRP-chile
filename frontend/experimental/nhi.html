@@ -45,6 +45,11 @@
     #modal .det { font-size:.8rem; color:var(--muted); margin-top:8px; line-height:1.5; }
     #nota-variante { background:#3a2a10; border-left:4px solid #ff9f43; padding:9px 22px; font-size:.8rem; line-height:1.45; color:#ffe3c2; }
     #nota-variante[hidden] { display:none; }
+    /* S239: dentro de la pestaña «Cráter por fecha» de series.html, que ya pone el título, el volcán y cómo leerlo */
+    .incrustado header, .incrustado .aviso, .incrustado .solo-lab, .una-area .de-area { display:none; }
+    .incrustado main { padding:10px 0; } .incrustado .controles { padding:8px 0; background:none; }
+    .incrustado #mosaico { grid-template-columns:repeat(5,minmax(0,1fr)); }
+    @media (max-width: 600px) { .incrustado #mosaico { grid-template-columns:repeat(3,minmax(0,1fr)); } }
     .vacio { color:var(--muted); font-size:.85rem; padding:20px; }
   </style>
 </head>
@@ -57,16 +62,17 @@
     2019; NHI Tool v1.5, Genzano et al. 2020); no entra al VRP ni a las alertas. <a href="./">Volver al Laboratorio</a></div>
 </header>
 <div class="controles">
-  <label>Área <select id="sel-area"></select></label>
+  <label class="de-area">Área <select id="sel-area"></select></label>
   <label>Desde <select id="sel-periodo">
     <option value="0">toda la serie</option><option value="730">2 años</option><option value="365">1 año</option>
     <option value="90">90 días</option></select></label>
   <label>Satélite <select id="sel-sensor"><option value="s2">Sentinel-2 (20 m)</option>
     <option value="landsat">Landsat 8/9 (30 m)</option><option value="ambos">los dos</option></select></label>
   <label>Unidad <select id="sel-unidad"><option value="px">píxeles</option><option value="ha">hectáreas</option></select></label>
+  <label>Recortes <select id="sel-recortes"><option value="todos">todos</option><option value="mes">uno por mes</option></select></label>
   <label><input type="checkbox" id="chk-solo-nhi"> sólo tomas con píxeles NHI</label>
   <label><input type="checkbox" id="chk-sin-pintar"> imagen sin pintar</label>
-  <label title="Se compara con el NHI Tool v1.5 en las mismas tomas de Sentinel-2. Apagada, el visor muestra v1.5">
+  <label class="solo-lab" title="Se compara con el NHI Tool v1.5 en las mismas tomas de Sentinel-2. Apagada, el visor muestra v1.5">
     <input type="checkbox" id="chk-variante"> variante «junto a calor» (de laboratorio)</label>
   <span id="estado" style="color:var(--muted)"></span>
 </div>

@@ -11,6 +11,12 @@ button, select, input { background: var(--card); color: var(--text); border: 1px
 button { cursor: pointer; } button:hover { border-color: var(--cyan); } button[aria-pressed="true"] { background: #2374c4; border-color: #5aa9ee; }
 :focus-visible { outline: 2px solid var(--cyan); outline-offset: 1px; }
 input[type=date] { color-scheme: dark; }
+/* S239: pestañas «Series de tiempo» y «Cráter por fecha»; en la segunda queda sólo el selector de volcán y el visor */
+.pestanas { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+.pestanas button { border-radius: 6px 6px 0 0; border-bottom: 0; } 
+main.en-crater > :not(#aviso-carga):not(h1):not(.pestanas):not(.barra):not(#crater), main.en-crater > .barra > :not(.vol) { display: none; }
+#crater .nota { margin: 10px 0 6px; } #crater .etiqueta { margin: 0 4px 0 0; }
+#crater-visor { width: 100%; height: calc(100vh - 60px); min-height: 560px; border: 0; } #crater-visor[hidden] { display: none; }
 .barra { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
 .grupo { display: flex; gap: 4px; align-items: center; }
 .elegir { position: relative; } .elegir summary { cursor: pointer; border: 1px solid #2b4d78; border-radius: 4px; padding: 5px 9px; background: var(--card); min-height: 32px; }
