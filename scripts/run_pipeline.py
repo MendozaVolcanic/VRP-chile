@@ -443,7 +443,48 @@ def _sin_record(volcano: dict, date: datetime, platform: str, l1b: Path, n_antes
     if len(fetch.incidencias_de_cobertura()) > n_antes:
         return
     fetch.registrar_incidencia("sin_record", volcano["name"], date.strftime("%Y-%m-%d"), platform,
-                               f"{l1b.name}: el procesador no devolvió record")
+                               f"{l1b.name}: el procesador no devolvió record", pasada=_minuto_de_archivo(l1b))
+
+
+# S237 (auditoría de Codex, ronda 18, R18-A-01 y R18-A-03; aprobado por Nicolás el 2026-12-24).
+_NO_PROCESA: dict = {}
+
+
+def _anotar_no_procesa(volcano: dict, date: datetime, nighttime_only: bool) -> None:
+    """Las pasadas que el catálogo ofreció ese día y que el perfil deja fuera a propósito: las diurnas donde el día no se
+    procesa y las de un sensor apagado.
+
+    POR QUÉ: scripts/cobertura_publicada.py compara lo ofrecido con lo que dejó record para que ninguna pasada
+    desaparezca callada. Una imagen de día que la sombra no mira no es una pérdida: sin esto serían unas 2.100 por
+    corrida y taparían la que importa. Se llama dentro del corte de fecha del barrido, así que usa su misma regla.
+    Es sólo una anotación: si falla, avisa y no corta la corrida (las diurnas saldrían «sin explicación», a la vista)."""
+    try:
+        _no_procesa_del_dia(volcano, date, nighttime_only)
+    except Exception as e:
+        print(f"  AVISO: no se pudo anotar qué pasadas no se procesan {volcano['name']}: {type(e).__name__}: {e}")
+
+
+def _no_procesa_del_dia(volcano: dict, date: datetime, nighttime_only: bool) -> None:
+    fecha = date.strftime("%Y-%m-%d")
+    for b in fetch.busquedas_de_cobertura():
+        plat = b["plataforma"]
+        if (b["volcan"], b["fecha"]) != (volcano["name"], fecha):
+            continue
+        apagado = not (vrp_profile.SENSOR_MODIS if "MODIS" in plat else
+                       vrp_profile.SENSOR_VIIRS_750 if plat.endswith("_750") else vrp_profile.SENSOR_VIIRS_375)
+        de_noche = diurno.aplica_filtro_nocturno(nighttime_only, plat)
+        _NO_PROCESA[(volcano["name"], fecha, plat)] = [
+            m for m in b.get("ofrecidas") or [] if apagado or (de_noche and not is_nighttime(
+                volcano["lat"], volcano["lon"], datetime.strptime(m, "%Y-%m-%d %H:%M")))]
+
+
+def _busquedas_de_la_corrida() -> list:
+    """Las búsquedas de la corrida, con `no_procesa` donde se sabe (ver _anotar_no_procesa)."""
+    out = []
+    for b in fetch.busquedas_de_cobertura():
+        fuera = _NO_PROCESA.get((b["volcan"], b["fecha"], b["plataforma"]))
+        out.append(b if fuera is None else {**b, "no_procesa": fuera})
+    return out
 
 
 def _crater_sin_dato(volcano: dict, date: datetime, platform: str):
@@ -689,7 +730,7 @@ def _cobertura_de_un_corte(volcan: str, fecha: str, args) -> None:
         con_falla = {f["plataforma"] for f in fallas if f["volcan"] == volcan and f["fecha"] == fecha}
         # `ofrecidas` vacía en el día cortado: que el catálogo ofreciera una pasada pendiente no es haberla medido.
         busquedas = [b if (b["volcan"], b["fecha"]) != (volcan, fecha) else {**b, "ofrecidas": []}
-                     for b in fetch.busquedas_de_cobertura()
+                     for b in _busquedas_de_la_corrida()
                      if (b["volcan"], b["fecha"]) != (volcan, fecha) or b["plataforma"] in con_falla]
         print(f"Corrida cortada en {volcan} {fecha}: se escribe la cobertura de lo que alcanzó a hacer.")
         informar_cobertura(fallas, ruta_json=args.cobertura_json, plataformas=fetch.cobertura_por_plataforma(),
@@ -888,6 +929,7 @@ def main():
                 try:
                     process_date(volcano, date, nighttime_only=nighttime_only,
                                  skip_noaa20=args.skip_noaa20, overwrite=args.overwrite)
+                    _anotar_no_procesa(volcano, date, nighttime_only)   # S237
                 except BaseException:   # S235: el error sigue su camino; sólo se deja escrito qué no se midió
                     _cobertura_de_un_corte(volcano["name"], date.strftime("%Y-%m-%d"), args)
                     raise
@@ -901,7 +943,7 @@ def main():
                                 estricto=args.estricto_cobertura,
                                 plataformas=fetch.cobertura_por_plataforma(),
                                 incidencias=fetch.incidencias_de_cobertura(),
-                                busquedas=fetch.busquedas_de_cobertura())
+                                busquedas=_busquedas_de_la_corrida())
     print("\nDone.")
     sys.exit(codigo)
 
