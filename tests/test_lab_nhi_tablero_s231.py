@@ -297,6 +297,8 @@ def test_workflow_solo_agrega_data_laboratorio_nhi_y_vigila_lo_escrito():
         commit = next(i for i, r in enumerate(runs) if "git commit" in r)
         assert guardia < commit, f"{nombre}: la guardia de escritura va antes del commit"
     for r in _runs(wf["jobs"]["serie"]) + _runs(wf["jobs"]["indice"]):
+        # S238: el único `git reset` permitido vuelve al commit propio antes de reintentar; `--keep` se niega si perdería algo.
+        r = r.replace('git reset -q --keep "$PROPIO" && git rebase -X theirs --onto FETCH_HEAD "$PROPIO^"', "")
         for prohibido in ("git rm", "git checkout --", "git reset", "data/mirova_equivalent/*", "pipeline/"):
             assert prohibido not in r, prohibido
 
