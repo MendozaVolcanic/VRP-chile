@@ -265,7 +265,7 @@ def process_date(volcano: dict, date: datetime, nighttime_only: bool = True,
                         )
                         if not result:
                             _modis_sin_record(l1b, _anotar)  # S175 (153)
-                            _sin_record(volcano, date, platform, l1b, _n_inc)  # S190 (H07)
+                            _sin_record(volcano, date, platform, l1b, _n_inc, geo)  # S190 (H07)
                         if result:
                             _MINIATURAS.recoger(volcano["name"], result)  # S184: antes del store, que no la ve
                             store.append_record(volcano["name"], result,
@@ -315,7 +315,7 @@ def process_date(volcano: dict, date: datetime, nighttime_only: bool = True,
                             lava_lake_magmatic=volcano.get("lava_lake_magmatic", False),
                         )
                         if not result:
-                            _sin_record(volcano, date, platform, l1b, _n_inc)  # S190 (H07)
+                            _sin_record(volcano, date, platform, l1b, _n_inc, geo)  # S190 (H07)
                         if result:
                             _MINIATURAS.recoger(volcano["name"], result)  # S184: antes del store, que no la ve
                             store.append_record(volcano["name"], result,
@@ -367,7 +367,7 @@ def process_date(volcano: dict, date: datetime, nighttime_only: bool = True,
                             local_kernel_bg_compatible=volcano.get("local_kernel_bg", False),
                         )
                         if not result:
-                            _sin_record(volcano, date, platform, l1b, _n_inc)  # S190 (H07)
+                            _sin_record(volcano, date, platform, l1b, _n_inc, geo)  # S190 (H07)
                         if result:
                             _MINIATURAS.recoger(volcano["name"], result)  # S184: antes del store, que no la ve
                             store.append_record(volcano["name"], result,
@@ -435,15 +435,18 @@ def _error_procesamiento(volcano: dict, date: datetime, platform: str, l1b: Path
                                f"{l1b.name}: {type(e).__name__}: {e}", pasada=_minuto_de_archivo(l1b))
 
 
-def _sin_record(volcano: dict, date: datetime, platform: str, l1b: Path, n_antes: int) -> None:
+def _sin_record(volcano: dict, date: datetime, platform: str, l1b: Path, n_antes: int, geo: Path) -> None:
     """S190 (H07): el procesador devolvió None y no registró ninguna incidencia propia mientras corría (por eso
     `n_antes`, el número de incidencias antes de llamarlo: si ya anotó, por ejemplo `crater_sin_dato`, no se repite).
     Con la vía «código MIROVA» es sobre todo el descarte de borde (171-01) o el volcán fuera del gránulo, ambos
-    legítimos: va SIN JUICIO, no cuenta en modo estricto, y sólo impide que la cobertura diga «completa»."""
+    legítimos: va SIN JUICIO, no cuenta en modo estricto, y sólo impide que la cobertura diga «completa».
+    S237: `geometria` dice si el satélite pasó de lado («borde») u «otro» (scripts/borde_pasada.py)."""
     if len(fetch.incidencias_de_cobertura()) > n_antes:
         return
+    from scripts import borde_pasada   # aquí y no arriba: los arneses que copian este archivo no dependen de él
     fetch.registrar_incidencia("sin_record", volcano["name"], date.strftime("%Y-%m-%d"), platform,
-                               f"{l1b.name}: el procesador no devolvió record", pasada=_minuto_de_archivo(l1b))
+                               f"{l1b.name}: el procesador no devolvió record", pasada=_minuto_de_archivo(l1b),
+                               geometria=borde_pasada.motivo(volcano, platform, l1b, geo))
 
 
 # S237 (auditoría de Codex, ronda 18, R18-A-01 y R18-A-03; aprobado por Nicolás el 2026-12-24).
