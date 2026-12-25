@@ -35,6 +35,16 @@ tiene alguna real_volc; si no, «agua» si la mitad o más de sus publicadas es 
 alguna; si no, «aislada»; «sin_publicadas» si no tiene ninguna. Nevado de Longaví queda fijo en «incendio_lejano»: esa
 clase salió de imagen óptica (incendios de verano a 18-31 km), que este guion no puede mirar.
 
+Marca de despertar (S238, R16FAD-103), aparte de la clase, que no cambia:
+  calor_repetido = con esta pasada hay DESPERTAR["noches"] noches distintas dentro de DESPERTAR["dias"] días con
+                 DESPERTAR["mw_repetido"] MW o más a 1 km o menos. Mira sólo hacia atrás: lo que se sabía en esa pasada.
+  calor_fuerte = la pasada publica DESPERTAR["mw_fuerte"] MW o más.
+POR QUÉ: la clase no mira la potencia, así que un volcán que despierta seguía «sin confirmar». Un foco que crece vuelve al
+mismo punto; un artefacto dura una pasada. El mínimo sale de los 11 volcanes con MIROVA: 0,5 MW dejaba fuera a los de calor
+bajo y constante (Lastarria llega una noche de 514; Copahue, una de 31). Con 0,1 MW en 3 noches de 7 días se marcan 10 de los
+11 (falta Llaima: 12 noches sueltas en 22 meses) y 1 noche de los 42 preliminares. No excluye el agua: un lago de cráter también
+puede calentarse, y la marca «sobre agua» va al lado. Medición: s238\\desp_medir.py, fuera del repo.
+
 Sólo pasadas nocturnas (S238, R16FAD-105): una pasada de día (diurno.js, la regla del tablero) no recibe marca, no cuenta
 como otra pasada de la noche ni entra a las tasas por cenit. POR QUÉ: los criterios de arriba se midieron de noche; de día
 el sol reflejado calienta la escena y el tablero muestra esas detecciones aparte, con su propio aviso.
@@ -85,6 +95,8 @@ AGUA_FUENTE_MED = 0.5
 CENIT_BORDE = 55.0
 RADIO_REPLICA_KM = 2.0
 RADIO_BANDA_I_KM = 2.0
+# S238: los números de la marca de despertar, sólo aquí; el tablero los lee del JSON (criterio_despertar).
+DESPERTAR = {"mw_repetido": 0.1, "noches": 3, "dias": 7, "mw_fuerte": 10.0, "vigente_dias": 30}
 CLASE_FIJA = {"NevadoDeLongavi": ("incendio_lejano", "imagen óptica de la auditoría S230: incendios de verano a 18-31 km")}
 
 
@@ -239,6 +251,36 @@ def clase_volcan(clases, nombre):
     return "aislada"
 
 
+# ---------- marca de despertar (S238) ----------
+def despertar(filas):
+    """Por cada publicada de UN volcán, en el orden recibido: {calor_repetido, calor_fuerte} (ver la cabecera)."""
+    dia = [datetime.strptime(f["noche"], "%Y-%m-%d").toordinal() for f in filas]
+    out = []
+    for i, f in enumerate(filas):
+        junto = []
+        if f["pub_crater"] >= DESPERTAR["mw_repetido"]:
+            junto = [j for j, g in enumerate(filas) if g["pub_crater"] >= DESPERTAR["mw_repetido"]
+                     and 0 <= dia[i] - dia[j] < DESPERTAR["dias"] and g["datetime_utc"] <= f["datetime_utc"]
+                     and hav(f["lat"], f["lon"], g["lat"], g["lon"]) <= RADIO_FUENTE_KM]
+        noches = len({dia[j] for j in junto})
+        out.append({"calor_repetido": {"noches": noches, "desde": min(filas[j]["datetime_utc"] for j in junto),
+                                       "vrp_max": round(max(filas[j]["pub_crater"] for j in junto), 4)}
+                    if noches >= DESPERTAR["noches"] else None,
+                    "calor_fuerte": f["pub_crater"] >= DESPERTAR["mw_fuerte"]})
+    return out
+
+
+def resumen_despertar(filas, marcas, ahora):
+    """Lo último de cada marca en el volcán. «vigente» si pasó hace DESPERTAR["vigente_dias"] días o menos: la tarjeta habla
+    de ahora, y una marca de hace meses se leería como un despertar en curso. En el globo y en el JSON queda siempre."""
+    limite = (ahora - timedelta(days=DESPERTAR["vigente_dias"])).strftime("%Y-%m-%d %H:%M")
+    ultimo = lambda k: max(((f, m) for f, m in zip(filas, marcas) if m[k]), key=lambda x: x[0]["datetime_utc"], default=None)
+    r, u = ultimo("calor_repetido"), ultimo("calor_fuerte")
+    return {"repetido": r and dict(r[1]["calor_repetido"], hasta=r[0]["datetime_utc"], vigente=r[0]["datetime_utc"] >= limite),
+            "fuerte": u and {"datetime_utc": u[0]["datetime_utc"], "sensor": u[0]["sensor"],
+                             "vrp_mw": round(u[0]["pub_crater"], 4), "vigente": u[0]["datetime_utc"] >= limite}}
+
+
 # ---------- réplica (a04) y banda I (a07) ----------
 def _detecta_cerca(r, lat, lon, radio):
     return any(p.get("lat") is not None and p.get("lon") is not None and hav(lat, lon, p["lat"], p["lon"]) <= radio
@@ -343,21 +385,26 @@ def armar(data: Path, frontend: Path):
             "vrp_mw": round(f["pub_crater"], 4),
         }
         por_v.setdefault(v, []).append(f)
+    ahora = datetime.now(timezone.utc).replace(tzinfo=None)
     vol = {}
     for v in prel:
         fs = por_v.get(v["name"], [])
+        desp = despertar(fs)
+        for f, m in zip(fs, desp):
+            det[f"{v['name']}|{f['datetime_utc']}|{f['sensor']}"].update(m)
         clases = [f["clase"] for f in fs]
         conteo = {c: clases.count(c) for c in sorted(set(clases))}
         e = {"clase": clase_volcan(clases, v["name"]), "n_publicadas": len(fs), "por_clase": conteo,
              "ultima_publicada": max((f["datetime_utc"] for f in fs), default=None),
              "primer_record": min((k[0] for k in todos[v["name"]]), default=None),
              "fuente_max_noches": max((f["fuente_noches"] for f in fs), default=None),
-             "umbral_nulo": (round(umbral_nulo(len(fs), len(prel)), 3) if fs else None)}
+             "umbral_nulo": (round(umbral_nulo(len(fs), len(prel)), 3) if fs else None),
+             "despertar": resumen_despertar(fs, desp, ahora)}
         if v["name"] in CLASE_FIJA:
             e["clase_calculada"] = clase_volcan(clases, "")
             e["clase_fija_por"] = CLASE_FIJA[v["name"]][1]
         vol[v["name"]] = e
-    return {"calculado_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M"),
+    return {"calculado_utc": ahora.strftime("%Y-%m-%d %H:%M"), "criterio_despertar": DESPERTAR,
             "origen": "auditoría S230 (2026-12-20), scripts/build_marcas_preliminares.py",
             "n_preliminares": len(prel), "volcanes": vol, "detecciones": det}
 
