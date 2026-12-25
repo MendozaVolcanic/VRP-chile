@@ -82,7 +82,7 @@ métricas ven. Por tema:
   10.263 records antiguos que cambiarían de clase. (V16-B-701, SOSPECHA) `archivo.html` dibuja el círculo en el cráter,
   no en el centro de la grilla.
 - **El archivo y la vigilancia del sitio** (R16FAD-107, 108, 109; V16-C-701). (108, gravedad 2) la revisión del sitio
-  servido no pedía `data/archivo/*.json` ni `data/marcas_preliminares.json`: servidos vacíos, quedaba en verde. **Arreglado en
+  servido no pedía `data/archivo/*.json` ni `marcas_preliminares.json` (se arma al desplegar): servidos vacíos, quedaba en verde. **Arreglado en
   #1393** (mergeado el 2026-12-21). (V16-C-701, gravedad 2) la revisión arma su lista desde el artefacto, así que un archivo que no se
   generó (los pasos terminan en `|| echo ::warning::`) no se detecta. (109, gravedad 2) si falta o se rompe la sombra (o la
   historia) de un preliminar, el volcán sale del archivo con código 0 y sin aviso; hoy no pasa; `build_serie_json.py` tiene
@@ -111,7 +111,7 @@ Gravedad del verificador; entre paréntesis, la de Codex. Líneas de la base `6c
 
 | ID | Qué | Gravedad | Estado | Dónde |
 |---|---|---|---|---|
-| R16FAD-101 | el rótulo visible de cada preliminar sale de una tabla fija y no de la clase recalculada; hoy discrepan 8 de 42 | 3 (4) | [2026-12-24, S237: CERRADO en #1405 (f0b71076c, d638b6808, 4b55fddcf), mergeado el 2026-12-22: la tarjeta y el globo leen la clase de `data/marcas_preliminares.json` y la tabla fija queda de respaldo] VIGENTE; decisión 1 | `frontend/evaluacion_preliminares.js:21`; `scripts/build_marcas_preliminares.py:335` |
+| R16FAD-101 | el rótulo visible de cada preliminar sale de una tabla fija y no de la clase recalculada; hoy discrepan 8 de 42 | 3 (4) | [2026-12-24, S237: CERRADO en #1405 (f0b71076c, d638b6808, 4b55fddcf), mergeado el 2026-12-22: la tarjeta y el globo leen la clase de `marcas_preliminares.json` (se arma al desplegar) y la tabla fija queda de respaldo] VIGENTE; decisión 1 | `frontend/evaluacion_preliminares.js:21`; `scripts/build_marcas_preliminares.py:335` |
 | R16FAD-103 | la potencia y su crecimiento no entran a la clasificación de un preliminar | 3 (3) | [2026-12-24, S237: sigue VIGENTE] VIGENTE; decisión 2 | `scripts/build_marcas_preliminares.py:185`, `:206` |
 | R16FAD-102 | «sin réplica» no distingue falta de observación de observación negativa | 2 (3) | [2026-12-24, S237: sigue VIGENTE] VIGENTE; decisión 3 | `scripts/build_marcas_preliminares.py:243` |
 | R16FAD-105 | el predicado de las marcas no aplica los filtros de validez, visibilidad, artefacto ni día del tablero | 2 (3) | [2026-12-24, S237: sigue VIGENTE] VIGENTE; decisión 4 | `scripts/marcas_preliminares_predicado.js:83` |
@@ -137,7 +137,7 @@ estimaciones del tamaño del cambio, no mediciones.
 
 | # | Decisión | Recomendación | Propuesta | Responsable, costo, límite y revisión |
 |---|---|---|---|---|
-| 1 | R16FAD-101 (con V16-A-702) | arreglar con prueba | que el rótulo visible use la clase del volcán que publica `data/marcas_preliminares.json` y caiga a la tabla fija sólo si el JSON no carga; y que un volcán sin detecciones publicadas diga eso y no «detecciones sueltas». Alternativa: dejar la tabla como foto fechada y escribir la fecha en el rótulo | sesión del loop; sólo display (`evaluacion_preliminares.js`, más la prueba de #1379); hoy cambiaría Mocho-Choshuenco y los 7 sin publicadas; ver en el tablero real |
+| 1 | R16FAD-101 (con V16-A-702) | arreglar con prueba | que el rótulo visible use la clase del volcán que publica `marcas_preliminares.json` (se arma al desplegar) y caiga a la tabla fija sólo si el JSON no carga; y que un volcán sin detecciones publicadas diga eso y no «detecciones sueltas». Alternativa: dejar la tabla como foto fechada y escribir la fecha en el rótulo | sesión del loop; sólo display (`evaluacion_preliminares.js`, más la prueba de #1379); hoy cambiaría Mocho-Choshuenco y los 7 sin publicadas; ver en el tablero real |
 | 2 | R16FAD-103 y V16-A-701 | decidir el criterio | que una fuente que crece (por ejemplo, potencia de la última noche varias veces la mediana previa, o sobre 1 MW) no pueda quedar «fuente dudosa» o «aislada» sin una marca que lo diga; y revisar si la regla de nadir contra borde debe exigir el triple cuando la fuente se ve en todos los cenit. El umbral lo fija Nicolás; medir antes cuántas de las 629 cambian | sesión del loop, tras la decisión; sólo rotulado; es el riesgo más directo para un preliminar que despierte |
 | 3 | R16FAD-102 | arreglar con prueba | separar en el JSON «sin otra pasada válida» de «otra pasada sin calor» y que el tablero diga «sin réplica» sólo en el segundo caso (el primero, «sin otra pasada esa noche») | sesión del loop; pocas líneas en `build_marcas_preliminares.py` y en `evaluacion_preliminares.js`; hoy no cambia ninguna de las 599 |
 | 4 | R16FAD-105 | arreglar con prueba | que el predicado de las marcas llame los mismos filtros que el tablero (validez, visibilidad, artefacto, día) o que el despliegue falle si la extracción no los encuentra; agregar el mutante «ocultar todo con `isThermalArtifact`» a los controles C+ y C- | sesión del loop; `marcas_preliminares_predicado.js` y su prueba; hoy 0 diferencias; latente si la sombra empieza a procesar de día |
