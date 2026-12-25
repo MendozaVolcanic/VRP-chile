@@ -9,7 +9,7 @@ const COL = { media: "#e6c200", alta: "#e8371b", extrema: "#9b1fa8", total: "#d0
 // nm sobre 70, el filtro de nube y nieve del propio NHI Tool; Landsat: nube, cirro o nieve en QA_PIXEL de USGS) o, en
 // tomas sin ese dato, la escena más de 50 % nublada.
 const NUBE_PCT = 50, FRAC_705 = 0.5;
-const estado = { serie: null, area: null, todas: [], tomas: [], visibles: [], rango: [0, 0], sel: -1, sinPintar: false, graficos: {},
+const estado = { serie: null, area: null, todas: [], tomas: [], visibles: [], huecos: [], huecosVisibles: [], rango: [0, 0], sel: -1, sinPintar: false, graficos: {},
                  sensor: "s2", unidad: "px", variante: null };   // variante: null es el NHI Tool v1.5
 const $ = (id) => document.getElementById(id);
 
@@ -86,12 +86,21 @@ function urlRecorte(t, sinPintar) {
   return `${BASE}${estado.area}/recortes/${t.id}${img ? "_img" : sinPintar ? "" : NHIX.sufijoRecorte(t, estado.variante)}.png`;
 }
 
+function pintarHueco(d, h) {
+  d.className = "ficha sinmedir";
+  d.insertAdjacentHTML("beforeend", `<div class="f">${h.fecha} · ${h.plataforma}</div><div class="n"><b>sin medición</b>: ${h.texto}</div>`);
+  d.onclick = () => abrirHueco(h);
+}
+
 async function pintarMosaico() {
   const m = $("mosaico"); m.innerHTML = "";
-  const lista = estado.visibles.slice().reverse();          // lo más nuevo arriba
+  // Lo más nuevo arriba. Las pasadas sin medición (S237) van en su fecha, salvo que se pidan sólo tomas con píxeles NHI.
+  const lista = [...estado.visibles, ...($("chk-solo-nhi").checked ? [] : estado.huecosVisibles)]
+    .map((v) => [v.x || Date.parse(v.fecha_utc), v]).sort((a, b) => b[0] - a[0]).map((v) => v[1]);
   if (!lista.length) { m.innerHTML = '<div class="vacio">Sin tomas en este período.</div>'; return; }
   for (const t of lista) {
     const d = document.createElement("div");
+    if (estado.huecos.includes(t)) { pintarHueco(d, t); m.appendChild(d); continue; }
     d.className = "ficha" + (esLandsat(t) ? " landsat" : "") + (esNube(t) ? " nube" : "") + (estado.tomas.indexOf(t) === estado.sel ? " sel" : "");
     const cv = document.createElement("canvas"), n = NHIX.conteos(t, estado.variante);
     d.appendChild(cv);
@@ -114,7 +123,7 @@ function detalleVariante(t) {
 
 let turnoToma = 0, turnoArea = 0;   // S235: sólo la última petición pinta
 async function abrir(i) {
-  if (i < 0 || i >= estado.tomas.length) return;
+  if (!Number.isInteger(i) || i < 0 || i >= estado.tomas.length) return;
   estado.sel = i;
   const t = estado.tomas[i], cv = $("m-canvas"), url = urlRecorte(t, estado.sinPintar), mio = ++turnoToma;
   let img = null;
@@ -130,12 +139,24 @@ async function abrir(i) {
     ${detalleVariante(t)}Área tapada por nube o nieve (${(t.banda_brillo || "B5 705 nm").startsWith("QA") ? "máscara QA_PIXEL de USGS" : (t.banda_brillo || "B5 705 nm") + " brillante"}): ${t.frac_area_brillante != null ? Math.round(100 * t.frac_area_brillante) + " %" : "sin dato"}<br>
     Radiancia sumada: ${esLandsat(t) ? "B6" : "B11"} ${t.suma_b1600.toFixed(0)} · ${esLandsat(t) ? "B7" : "B12"} ${t.suma_b2200.toFixed(0)} W m⁻² sr⁻¹ µm⁻¹${t.href_l2a_corregido ? "<br>Ruta del catálogo corregida al bucket L1C." : ""}`;
   $("modal").style.display = "flex";
-  marcarFecha(t);
+  marcarFecha(Date.parse(t.fecha_utc));
 }
 
-function marcarFecha(t) {
+// S237. Detalle de una pasada sin medición: sin imagen ni cifras. `sel` queda a medio camino entre la toma anterior y la
+// siguiente, para que las flechas sigan andando desde ahí.
+function abrirHueco(h) {
+  turnoToma++;
+  const cv = $("m-canvas"); cv.width = cv.height = 0;
+  estado.sel = estado.tomas.filter((t) => fecha(t) <= h.fecha).length - 0.5;
+  $("m-det").innerHTML = `<b>${h.fecha}</b> · ${h.plataforma}<br><b>Sin medición:</b> ${h.texto}.<br>
+    El satélite pasó, pero esa toma no dice si había calor o no.`;
+  $("modal").style.display = "flex";
+  marcarFecha(h.x);
+}
+
+function marcarFecha(x) {
   for (const g of Object.values(estado.graficos)) {
-    g.options.plugins.lineaFecha = { x: Date.parse(t.fecha_utc) };
+    g.options.plugins.lineaFecha = { x };
     g.update("none");
   }
 }
@@ -160,7 +181,8 @@ function grafico(id, datasets, opcionesY, logY) {
       onClick: (ev, els, ch) => {
         const x = ch.scales.x.getValueForPixel(ev.x); let mejor = -1, d = Infinity;
         estado.tomas.forEach((t, i) => { const dd = Math.abs(Date.parse(t.fecha_utc) - x); if (dd < d) { d = dd; mejor = i; } });
-        abrir(mejor);
+        const hueco = estado.huecosVisibles.find((h) => Math.abs(h.x - x) < d && estado.huecosVisibles.every((o) => Math.abs(h.x - x) <= Math.abs(o.x - x)));
+        if (hueco) abrirHueco(hueco); else abrir(mejor);
       },
       scales: { x: { type: "time", min: x0, max: x1, time: { tooltipFormat: "dd-MM-yyyy HH:mm", displayFormats: { day: "dd-MM-yy", week: "dd-MM-yy", month: "MM-yyyy", quarter: "MM-yyyy" } }, ticks: { color: "#8fa3ba" }, grid: { color: "#22344c" } },
                 y: Object.assign({ type: logY ? "logarithmic" : "linear", ticks: { color: "#8fa3ba" }, grid: { color: "#22344c" } }, opcionesY) },
@@ -219,6 +241,8 @@ function pintarGraficos() {
     ...porSensor("extrema", "n_extrema", COL.extrema),
     ...porSensor("total", "n_total", COL.total),
     ...lineaVariante(),
+    ...(estado.huecosVisibles.length ? [linea("sin medición", estado.huecosVisibles.map((h) => ({ x: h.x, y: 0 })),
+      "#ff8fd0", { showLine: false, pointStyle: "rectRot", pointRadius: 4 })] : []),
     linea("no observable (cero con el área tapada por nube o nieve)", nubes, "#777", { showLine: false, pointStyle: "crossRot", pointRadius: 3 }),
     linea("cero con parte del área tapada", parciales, "#c9a26b", { showLine: false, pointStyle: "triangle", pointRadius: 3 }),
   ], { min: 0, suggestedMax: techo });
@@ -253,11 +277,13 @@ function filtrar() {
   // S235 (ronda 18, V18-B2-702 y B-08) POR QUÉ el eje de los tres gráficos va del inicio del período hasta HOY: antes iba de
   // la primera a la última toma visible, y el VRP nocturno posterior quedaba fuera sin aviso (en Planchón-Peteroa, con
   // «sólo tomas con píxeles NHI», un año entero). «90 días» son los últimos 90 días, no los 90 previos a la última toma.
-  const hoy = Date.now(), inicio = estado.todas.length ? Date.parse(estado.todas[0].fecha_utc) : hoy - 90 * 864e5;
+  const hoy = Date.now(), primera = [...estado.todas.slice(0, 1).map((t) => Date.parse(t.fecha_utc)), ...estado.huecos.slice(0, 1).map((h) => h.x)];
+  const inicio = primera.length ? Math.min(...primera) : hoy - 90 * 864e5;
   estado.rango = [dias ? hoy - dias * 864e5 : inicio, hoy];
   estado.visibles = estado.tomas.filter((t) => Date.parse(t.fecha_utc) >= estado.rango[0] && (!solo || t.n_total > 0));
+  estado.huecosVisibles = estado.huecos.filter((h) => (estado.sensor === "ambos" || h.landsat === (estado.sensor === "landsat")) && h.x >= estado.rango[0]);
   const conNhi = estado.visibles.filter((t) => t.n_total > 0).length;
-  $("tit-mosaico").textContent = `Recortes por fecha (${estado.visibles.length} tomas, ${conNhi} con píxeles NHI)`;
+  $("tit-mosaico").textContent = `Recortes por fecha (${estado.visibles.length} tomas, ${conNhi} con píxeles NHI${estado.huecosVisibles.length ? `; además, ${estado.huecosVisibles.length} sin medición` : ""})`;
   pintarNotaVariante(); pintarMosaico(); pintarGraficos();
 }
 
@@ -281,6 +307,7 @@ async function cargarArea(id) {
   turnoToma++; $("modal").style.display = "none";   // el detalle del área anterior ni queda abierto ni llega tarde
   estado.area = id; estado.serie = serie;
   estado.todas = (estado.serie.tomas || []).slice().sort((a, b) => a.fecha_utc.localeCompare(b.fecha_utc));
+  estado.huecos = NHIX.pasosSinPunto(serie, Date.now());
   estado.sel = -1;
   // S235 (B-08): la frescura va por satélite; con una sola fecha, uno al día escondía que el otro dejó de llegar.
   const resumen = (nombre, tomas) => `${tomas.length} tomas ${nombre} (${NHIX.textoFrescura({ ultima: (tomas[tomas.length - 1] || {}).fecha_utc }, Date.now())})`;
@@ -308,13 +335,14 @@ async function iniciar() {
     $("chk-sin-pintar").onchange = (e) => { estado.sinPintar = e.target.checked; pintarMosaico(); };
     $("m-cerrar").onclick = () => { $("modal").style.display = "none"; };
     $("modal").onclick = (e) => { if (e.target.id === "modal") $("modal").style.display = "none"; };
-    $("m-ant").onclick = () => abrir(estado.sel - 1); $("m-sig").onclick = () => abrir(estado.sel + 1);
+    const anterior = () => abrir(Math.ceil(estado.sel - 1)), siguiente = () => abrir(Math.floor(estado.sel + 1));
+    $("m-ant").onclick = anterior; $("m-sig").onclick = siguiente;
     $("m-pintar").onclick = () => { estado.sinPintar = !estado.sinPintar; $("chk-sin-pintar").checked = estado.sinPintar; abrir(estado.sel); pintarMosaico(); };
     document.addEventListener("keydown", (e) => {
       if ($("modal").style.display !== "flex") return;
       if (e.key === "Escape") $("modal").style.display = "none";
-      if (e.key === "ArrowLeft") abrir(estado.sel - 1);
-      if (e.key === "ArrowRight") abrir(estado.sel + 1);
+      if (e.key === "ArrowLeft") anterior();
+      if (e.key === "ArrowRight") siguiente();
     });
     await cargarArea(sel.value);
     // textContent, no innerHTML: el nombre viene de la dirección.
