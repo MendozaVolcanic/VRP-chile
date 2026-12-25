@@ -155,6 +155,12 @@ def test_solo_se_quita_la_pasada_que_midio_el_vecino(tmp_path):
     assert _claves(d) == [(P, D, [otra])]
 
 
+def test_el_vecino_no_tapa_una_busqueda_que_nunca_respondio(tmp_path):
+    """Verificador de #1442: medir una pasada no contesta la búsqueda del día, que pudo tener otras."""
+    d = _vig(tmp_path, no_medidas=[_falla(motivo="busqueda_fallida")], records=[_rec(D + " 07:00")])
+    assert _claves(d) == [(P, D, [])] and "búsqueda" in d["perdidas"][0]["motivo"]
+
+
 def test_busqueda_caida_o_falla_sin_minuto_avisan(tmp_path):
     assert _claves(_vig(tmp_path, no_medidas=[_falla((), motivo="busqueda_fallida")])) == [(P, D, [])]
     assert _claves(_vig(tmp_path, no_medidas=[_falla((None,))])) == [(P, D, [None])]

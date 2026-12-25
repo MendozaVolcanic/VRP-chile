@@ -287,12 +287,13 @@ def perdidas_de_los_11(dir_datos, dir_cobertura, volcan, ahora, horas=HORAS_PERD
         juntas = {}
         for p in grupo:
             quedan = [m for m in p["pasadas"] if not m or not medida_por_el_vecino(p["plataforma"], m, medidas)]
-            if p["pasadas"] and not quedan:
+            if p["pasadas"] and not quedan and p["motivo"] != "busqueda_fallida":
                 continue
             j = juntas.setdefault((p["fecha"], p["plataforma"]), {**p, "pasadas": [], "motivo": []})
             j["pasadas"] = sorted({*j["pasadas"], *quedan}, key=str)
             j["desde_utc"] = min(j["desde_utc"], p["desde_utc"])
-            j["motivo"] += [m for m in [p["motivo"].replace("pasadas_no_medidas", "no se pudo bajar o procesar")]
+            j["motivo"] += [m for m in [p["motivo"].replace("pasadas_no_medidas", "no se pudo bajar o procesar")
+                                        .replace("busqueda_fallida", "la búsqueda en NASA no respondió")]
                             if m not in j["motivo"]]
         out.append([{**j, "motivo": "; ".join(j["motivo"])} for j in juntas.values()])
     return tuple(out)
