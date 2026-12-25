@@ -101,6 +101,20 @@ def test_sin_snpp_despues_del_cese_es_solo_informativo():
     assert [c["plataforma"] for c in v["ceses_confirmados"]] == ["Suomi NPP"]
 
 
+@pytest.mark.parametrize("ultimo,pendiente", [("2026-12-01 13:10", []), ("2026-12-01 16:00", ["Terra"]),
+                                              ("2026-12-02 03:00", ["Terra"])])
+def test_sigue_entregando_solo_con_records_posteriores_al_cese(ultimo, pendiente):
+    # S238 (ronda 17 de Codex, V16-A1-701). POR QUÉ: las últimas pasadas de Terra (13:10 del 1-dic) siguen tres días en la
+    # ventana de 72 h, y la nota decía que el satélite «sigue entregando» después de su cese de las 16:00.
+    ahora = datetime(2026, 12, 2, 12, 1, tzinfo=timezone.utc)
+    regs = _sinteticos(ahora, quitar=SNPP + ("MODIS_TERRA",)) + [("MODIS_TERRA", vp._utc(ultimo))]
+    v = vp.evaluar(regs, ahora, _ceses())
+    assert [c["plataforma"] for c in v["ceses_pendientes"]] == pendiente
+    assert ("sigue entregando" in vp.informe(v)) == bool(pendiente)
+    assert v["alarmas"] == [] and v["estado"] == "ok"
+    assert [c["plataforma"] for c in v["ceses_confirmados"]] == ["Suomi NPP"]
+
+
 def test_snpp_muerto_y_ademas_noaa21_muerto_despues_del_cese_alarma_por_noaa21():
     ahora = datetime(2026, 11, 6, 12, 0, tzinfo=timezone.utc)
     regs = _sinteticos(ahora, quitar=SNPP + ("VIIRS_NOAA21", "VIIRS_NOAA21_750"), quitar_desde=CESE)

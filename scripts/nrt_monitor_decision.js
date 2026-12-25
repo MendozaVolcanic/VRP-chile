@@ -52,6 +52,19 @@ function decidir(runs, ahoraMs, maxHoras) {
   return { accion: 'nada', motivo: `${fallas} de 3 corridas recientes fallaron`, usadas };
 }
 
+// S238 (ronda 17 de Codex, V16-A2-702; aprobado por Nicolas el 2026-12-25). Lo que el issue dice de las fallas sale de la
+// misma lista que decide. POR QUE: una corrida startup_failure es un flujo invalido, sin trabajos: no se midio ninguna
+// pasada. La alerta salia, pero el texto contaba aparte solo failure y timed_out y decia «las ultimas 0 corridas
+// fallaron». Prueba: tests/test_monitor_corrida_invalida_r17_s238.py.
+function describirFallas(runs) {
+  const fallas = (runs || []).filter((r) => CONCLUSION_FALLA.has(r.conclusion));
+  const noParten = fallas.filter((r) => r.conclusion === 'startup_failure').length;
+  const nota = noParten === 0 ? '' : `\n\n**${noParten} de ellas no ${noParten === 1 ? 'partió' : 'partieron'}** ` +
+    '(`startup_failure`): GitHub no arrancó ningún trabajo, casi siempre porque `.github/workflows/nrt.yml` quedó ' +
+    'inválido. Revisa primero el último cambio de ese archivo.';
+  return { n: fallas.length, texto: fallas.map((r) => `- [${r.created_at}](${r.html_url}): ${r.conclusion}`).join('\n') + nota };
+}
+
 // S169 (P3-09 de experiments/_s169/audit_patrones/f3/INFORME_F3.md, en loop/activo). Vigilancia de la sombra
 // «codigo MIROVA» (.github/workflows/sombra-codigo-mirova.yml, cron diario 15:00 UTC), probada en
 // tests/test_monitor_sombra_s169.py y llamada desde nrt-monitor.yml.
@@ -425,7 +438,7 @@ async function vigilarCadencia(github, owner, repo, vigilados, ahoraMs, log = ()
   return { sinDato };
 }
 
-module.exports = { decidir, decidirSombra, esCorridaDiaria, SOMBRA_DESDE, decidirAusencia, desdeConAlta, SOMBRA_34_DESDE,
+module.exports = { decidir, describirFallas, decidirSombra, esCorridaDiaria, SOMBRA_DESDE, decidirAusencia, desdeConAlta, SOMBRA_34_DESDE,
   decidirSombra34, contarTrabajos,
   VIGILANCIA_34_DESDE, decidirDisparador, decidirCadencia, tituloCadencia, vigilarCadencia, VIGILADOS_CADENCIA,
   VIGILADOS_DEL_MONITOR };
