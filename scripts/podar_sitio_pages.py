@@ -65,10 +65,10 @@ def paginas(sitio: Path) -> list:
 def publicados(sitio: Path) -> set:
     """Volcanes que el tablero lee de data/mirova_equivalent/: los marcados `hasMirova: true` en volcanes.js."""
     f = sitio / "volcanes.js"
-    texto = re.sub(r"(?m)//.*$", "", f.read_text(encoding="utf-8")) if f.is_file() else ""   # sin comentarios
+    texto = re.sub(r"(?m)(?<!:)//.*$", "", f.read_text(encoding="utf-8")) if f.is_file() else ""   # sin comentarios
     nombres = CON_MIROVA.findall(texto)
     # Cada marca tiene que haber dado un nombre: una entrada escrita de otra forma se perdería sin aviso.
-    return set(nombres) if len(nombres) == len(re.findall(r"\bhasMirova:\s*true\b", texto)) else set()
+    return set(nombres) if len(nombres) == len(re.findall(r"(?<!\.)\bhasMirova\b(?!:\s*false\b)", texto)) else set()
 
 
 def sobrantes(sitio: Path):

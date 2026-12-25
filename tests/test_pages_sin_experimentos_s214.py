@@ -174,6 +174,11 @@ def test_el_tamano_cuenta_los_volcanes_sacados(tmp_path):
     assert antes - despues == 200
 
 
+def test_una_direccion_web_en_la_entrada_no_esconde_la_marca(tmp_path):
+    s = _sitio_volcanes(tmp_path, js=VOLCANES_JS.replace('display: "Láscar"', 'url: "https://ejemplo.cl"'))
+    assert podar.main([str(s)]) == 0 and _quedan(s) == ["Copahue.json", "Lascar.json"]
+
+
 def test_medir_no_saca_volcanes(tmp_path):
     s = _sitio_volcanes(tmp_path)
     assert podar.main([str(s), "--medir"]) == 0 and len(_quedan(s)) == 4
@@ -189,6 +194,7 @@ def test_si_la_lista_no_se_entiende_no_saca_ninguno_y_avisa(tmp_path, capsys):
     """Un volcanes.js con otra forma no puede vaciar la carpeta que lee el tablero, ni frenar la publicación."""
     for js in ("const VOLCANOES_ALL = [];", VOLCANES_JS.replace('name: "Lascar"', 'name: "Otro"'),
                # Verificador de #1436 (H8): una entrada que la expresión no calza se perdía sin aviso.
+               *[VOLCANES_JS.replace("hasMirova: true, vent", m + ", vent") for m in ("hasMirova : true", '"hasMirova": true', "hasMirova: !0")],
                VOLCANES_JS.replace('display: "Láscar"', 'links: { a: 1 }'), VOLCANES_JS.replace('name: "Lascar"', "name: 'Lascar'"),
                VOLCANES_JS.replace('name: "Lascar", display: "Láscar", hasMirova: true', 'hasMirova: true, name: "Lascar"')):
         s = _sitio_volcanes(tmp_path / str(abs(hash(js))), js=js)
