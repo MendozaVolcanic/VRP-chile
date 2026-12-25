@@ -33,7 +33,7 @@ ONCE = ("Isluga", "Lascar", "Lastarria", "Tupungatito", "PlanchonPeteroa", "Neva
         "Villarrica", "PuyehueCordonCaulle", "Chaiten")
 
 CAMPOS = ("datetime_utc", "sensor", "vrp_mw", "vrp_mir_mw", "vrp_vent_mw", "distance_class", "final_hotspot_dist_km",
-          "via_codigo_mirova", "vrp_exceeds_sanity_cap", "f5_core_vrp_mw", "t_max_k", "triggered_test1",
+          "via_codigo_mirova", "vrp_exceeds_sanity_cap", "f5_core_vrp_mw", "t_max_k", "t_bg_k", "triggered_test1",
           "discarded_reason", "n_anomalous_pixels")
 CUMULO = ("vrp_mw", "centroid_dist_km", "centroid_lat", "centroid_lon", "n_pixels")
 DIAG = ("motivo_vacio", "px_mir_hueco_crater", "px_saturados_crater", "crater_sin_posicion", "px_saturados_al_techo",

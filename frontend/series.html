@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VRP Chile: todas las series de un volcán</title>
+  <!-- S237. FICHA (Resolución CPLT N°372): página de presentación. No detecta, no clasifica ni cambia ningún valor
+       publicado. POR QUÉ: las series de un volcán (VRP, MIROVA, NHI, temperatura, luz nocturna, nubes) vivían en páginas
+       distintas y no se podía ver qué pasó en todas el mismo día. Qué se muestra: series.js; el dibujo: series_vista.js; el
+       VRP publicado: vrp_publicado.js (copia de mosaico.html). Prueba: tests/test_series_volcan_s237.py -->
+  <link rel="stylesheet" href="series.css">
+</head>
+<body>
+<header>
+  <div class="logo">VRP <span>Chile</span> · todas las series de un volcán</div>
+  <nav><a id="principal" href="index.html">Vista principal</a> <a href="mosaico.html">Mosaico</a> <a href="comparacion.html">Comparación</a></nav>
+</header><!-- credito-mirova --><div class="credito-mirova" style="padding:6px 20px;border-bottom:1px solid #1a3a5c;background:#0a1320;color:#b8c7d6;font-size:0.82rem;line-height:1.5;">Basado en el método <a href="https://www.mirovaweb.it/" target="_blank" rel="noopener" style="color:#4fc3f7;">MIROVA</a> (Coppola et al.), Universidad de Turín. Este tablero no es de MIROVA ni está afiliado a ella. <details style="display:inline-block;"><summary style="cursor:pointer;">Ver estos volcanes en MIROVA</summary><a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=355030" target="_blank" rel="noopener" style="color:#4fc3f7;">Isluga</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=355100" target="_blank" rel="noopener" style="color:#4fc3f7;">Láscar</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=355120" target="_blank" rel="noopener" style="color:#4fc3f7;">Lastarria</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357010" target="_blank" rel="noopener" style="color:#4fc3f7;">Tupungatito</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357040" target="_blank" rel="noopener" style="color:#4fc3f7;">Planchón-Peteroa</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357070" target="_blank" rel="noopener" style="color:#4fc3f7;">Nevados de Chillán</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357090" target="_blank" rel="noopener" style="color:#4fc3f7;">Copahue</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357110" target="_blank" rel="noopener" style="color:#4fc3f7;">Llaima</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357120" target="_blank" rel="noopener" style="color:#4fc3f7;">Villarrica</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357150" target="_blank" rel="noopener" style="color:#4fc3f7;">Puyehue-Cordón Caulle</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=358041" target="_blank" rel="noopener" style="color:#4fc3f7;">Chaitén</a></details></div><!-- /credito-mirova -->
+<main>
+  <h1 id="nombre">Leyendo…</h1>
+  <div class="barra" role="toolbar" aria-label="Volcán y período">
+    <label class="vol">Volcán <select id="volcan"></select></label>
+    <div class="grupo" aria-label="Período">
+      <button type="button" data-dias="30">1 mes</button><button type="button" data-dias="90">3 meses</button><button type="button" data-dias="180">6 meses</button><button type="button" data-dias="365">1 año</button><button type="button" data-dias="0">Todo</button>
+    </div>
+    <div class="grupo fechas"><input type="date" id="desde" aria-label="Desde"> a <input type="date" id="hasta" aria-label="Hasta"></div>
+    <div class="grupo"><button type="button" id="antes" aria-label="Correr hacia atrás" title="Correr hacia atrás">«</button><button type="button" id="menos" aria-label="Alejar" title="Alejar">−</button><button type="button" id="mas" aria-label="Acercar" title="Acercar">+</button><button type="button" id="despues" aria-label="Correr hacia adelante" title="Correr hacia adelante">»</button></div>
+    <button type="button" id="escala">VRP: escala logarítmica</button>
+    <details class="elegir"><summary id="cuantos">Paneles</summary><div id="lista-paneles"></div></details>
+  </div>
+  <div class="cursor-barra"><button type="button" id="dia-antes" aria-label="Día anterior">◀</button><b id="fecha" aria-live="polite"></b><button type="button" id="dia-despues" aria-label="Día siguiente">▶</button><button type="button" id="soltar" hidden>Soltar</button></div>
+  <div class="leyenda">
+    <span>Banda bajo cada gráfico, un día por celda:</span>
+    <span><canvas data-estado="calor"></canvas>con calor</span>
+    <span><canvas data-estado="nada"></canvas>se miró, sin calor detectado</span>
+    <span title="Nube de 80 % o más según un modelo meteorológico en todas las pasadas de la noche; en NHI y luz nocturna, medida en la propia imagen"><canvas data-estado="cubierto"></canvas>cubierto</span>
+    <span title="El modelo de nubes que usa esta página cubre sólo el último año"><canvas data-estado="sin_nube"></canvas>se miró sin detectar calor, nube sin dato</span>
+    <span><canvas data-estado="fallo"></canvas>no se midió</span>
+    <span><canvas data-estado="sin_pasada"></canvas>sin pasada guardada</span>
+  </div>
+  <p id="notas" class="nota falla"></p>
+  <div id="paneles"></div>
+  <details id="tabla"><summary>Ver los datos en una tabla</summary><p class="nota"><span id="tabla-nota"></span> <button type="button" id="csv">Bajar CSV</button></p><div id="tabla-caja"></div></details>
+  <section class="pie">
+    <h2>Lo que este volcán no tiene</h2><ul id="faltan"></ul>
+    <h2>Cómo leerlo</h2>
+    <p>Arrastra sobre un gráfico para acercar ese período. Un clic deja fija la fecha; con las flechas del teclado pasas de un día a otro.
+      El VRP es el mismo de la tarjeta del volcán: sólo pasadas de noche y calor en la cumbre. Las pasadas de día están en la vista principal.
+      Las fechas son UTC: la noche chilena cae en la fecha de su mañana, igual que la toma de Sentinel-2 o Landsat de ese día.</p>
+  </section>
+</main>
+<script src="volcanes.js"></script>
+<script src="periodo.js"></script>
+<script src="cambio_detector.js"></script>
+<script src="diurno.js"></script>
+<script src="crater_no_medido.js"></script>
+<script src="etiqueta_sensor.js"></script>
+<script src="tarjeta_grafico.js"></script>
+<script src="cobertura.js"></script>
+<script src="nubes.js"></script>
+<script src="experimental/nhi_extra.js"></script>
+<script src="vrp_publicado.js"></script>
+<script src="series.js"></script>
+<script src="series_vista.js"></script>
+</body>
+</html>
