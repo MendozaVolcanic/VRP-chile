@@ -33,15 +33,13 @@
   async function cargarVrp(turno, v) {
     const defs = est.defs.filter(d => d.datos === "vrp");
     const archivo = "data/serie/" + v.name + ".json";
-    let doc, sombra = null;
+    let doc;
     const pSombra = v.hasMirova ? null : leer(SOMBRA + v.name + ".json").catch(() => null);
-    try { doc = await leer(RAIZ + archivo); sombra = pSombra && await pSombra; } catch (e) { return fallo(turno, defs, archivo)(e); }
+    try { doc = await leer(RAIZ + archivo); } catch (e) { return fallo(turno, defs, archivo)(e); }
     if (turno !== est.turno) return;
     let recs = doc.records || [];
-    // Como la tarjeta del mosaico: la serie del despliegue más la sombra recién leída; en un choque gana la sombra.
-    if (sombra && Array.isArray(sombra.records)) recs = TarjetaGrafico.unir(recs, sombra.records);
-    if (!v.hasMirova) VrpPublicado.derivarClaseSombra(recs);
-    DiurnoTablero.marcar(recs, v.lat, v.lon);
+    const preparar = () => { if (!v.hasMirova) VrpPublicado.derivarClaseSombra(recs); DiurnoTablero.marcar(recs, v.lat, v.lon); };
+    preparar();
     const m = { vrp: r => VrpPublicado.eqVrpDisplay(r, v.inner_radius_km), familia: TarjetaGrafico.familia, crater: CraterNoMedido, nombre: EtiquetaSensor.nombre };
     let faltas = [], nube = null;
     const armar = () => guardar(turno, defs, d => {
@@ -52,6 +50,13 @@
       return p;
     });
     armar();
+    // Como la tarjeta del mosaico: la serie del despliegue más la sombra recién leída; en un choque gana la sombra. Llega
+    // de otro servidor y puede tardar: mientras tanto se ve la del despliegue.
+    if (pSombra) pSombra.then(s => {
+      if (turno !== est.turno) return;
+      if (!s || !Array.isArray(s.records)) { est.notas.sombra = "No se pudo leer lo más reciente de este volcán: puede faltar la última pasada."; return pintar(); }
+      recs = TarjetaGrafico.unir(recs, s.records); preparar(); armar();
+    });
     CoberturaTablero.cargar(v.name, RAIZ).then(c => {
       if (turno !== est.turno) return;
       if (c.estado === "ok") faltas = c.datos.no_medidas; else est.notas.cobertura = "No se pudo leer qué pasadas quedaron sin medir (" + c.motivo + "): algunas pueden aparecer como «sin pasada guardada».";
