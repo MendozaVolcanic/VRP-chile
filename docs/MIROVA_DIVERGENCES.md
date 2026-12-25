@@ -2284,6 +2284,19 @@ Evidencia: `docs/S126_CLOUDMASK_RESULTADO.md` (veredicto) y
 
 ## D15 — `Distancia_km` de MIROVA está CUANTIZADO a celdas de su grilla — **HALLAZGO** S124
 
+> ⚠️ **S238 (2026-12-25, A113): la celda de referencia ya se conoce.** Contradice, más abajo, «su POSICIÓN queda
+> indeterminada» y cierra el «Frente restante». MIROVA mide desde la misma celda entera de su grilla en todos los
+> volcanes: **(25, 25) en MODIS, (67, 66) en VIIRS 375 y (33, 33) en VIIRS 750** (fila y columna desde cero, fila 0 al
+> norte), y publica la distancia a su celda alertada **más lejana**, no a la más caliente. En 553 pares de la misma pasada con
+> potencia igual (3 % o menos), calza a menos de 0,02 km en 539; ajustada con la mitad, acierta en 259 de los 269 de la otra
+> mitad; y donde las dos lecturas difieren, la más lejana calza en 316 de 328 y la más caliente en 3.
+> **Para qué sirve:** la distancia dice qué celda alertó MIROVA, y con eso se explica una potencia distinta (`docs/SINTOMAS.md` §1).
+> **Límites:** supone que a igual potencia las celdas son las mismas; dos celdas pueden quedar a la misma distancia (A107); no
+> hay pares suficientes en Copahue ni Llaima, y en MODIS sólo en Nevados de Chillán. **Diferencia con lo nuestro, sin medir
+> su costo:** la clase cumbre o lejana se mide desde (X0, Y0), posición (66,33; 66,67) en VIIRS 375 y (32,67; 33,33) en VIIRS 750:
+> a unos 0,35 km de la celda de MIROVA. En MODIS coinciden. Evidencia: `experiments/_s238_potencia/INFORME.md` §1. Texto de
+> abajo conservado.
+
 **Origen.** Encargo: aclarar desde qué punto miden las distancias
 de MIROVA. Yo había **asumido** que medían desde la coordenada GVP.
 Auditar en vez de asumir dio algo mejor que la respuesta buscada.
@@ -2354,6 +2367,8 @@ los TIF de `../mirova-tif-archive` están georreferenciados (EPSG:4326). De
   requiere trabajar en UTM (pendiente menor).
 - El KMZ es solo un PNG georreferenciado (GroundOverlay), mismo extent, sin
   vectores: no agrega sobre el TIF.
+
+> ⚠️ **S238: respondido; ver la marca del inicio de D15.** Texto conservado.
 
 **Frente restante (menor) — la celda de referencia exacta del Distancia_km.** La
 pregunta *"¿dónde caen sus bordes de celda?"* es respondible con los datos que

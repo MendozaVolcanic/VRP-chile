@@ -85,6 +85,13 @@ atrás cuando se aplique el reproceso histórico con K (marca S157 de `docs/MISS
   dilatado de los alertados, sin recortar ΔL a cero, y publica la suma de todos los alertados. El brazo de D25 (media de
   los vecinos no alertados) no es ese fondo. Y fuera de la cumbre MIROVA exige un dNTI del doble que nosotros (0,02).
 
+- S238 (`experiments/_s238_potencia/INFORME.md`, con la vía): **una pasada con más del doble o menos de la mitad que MIROVA, para
+  cualquiera de los dos lados.** Son 17 de 1.142 pares desde el 2026-09-01 (1,5 %); 16 tienen cuatro celdas alertadas o menos y 8 son de
+  Cordón Caulle. Se estudiaron ocho: lo que mejor calza en seis es que MIROVA y la vía suman distinto número de celdas,
+  casi siempre al borde del umbral (probado en uno, probable en cinco); dos MODIS de Chillán (7 y 29-nov) quedan sin explicar. Con
+  dos celdas, perder una cambia la potencia 1,3 a 2,9 veces. No es el cenit ni la saturación. **Cómo mirarlo:** la distancia
+  que publica MIROVA dice qué celda alertó (marca S238 de D15); comparar con nuestras celdas antes de buscar una palanca.
+
 **Abierto**: D25 (fondo = mediana del anillo, no media de vecinos; pre-registro sobre K en PR #871, borrador,
 espera sello); D17 como hipótesis competidora de la curva angular (tarea 1.36, rama `loop/activo`: sólo si después
 de D25 queda dependencia con el cenit); D32; D33 (encendido); D24.
@@ -100,6 +107,8 @@ de D25 queda dependencia con el cenit); D32; D33 (encendido); D24.
 - El tope de 5 MW (D9, A23) recorta por arriba y no está medido que lo recortado sea artefacto. AUDIT_S150 lo listó
   en MODIS en erupción, pero en las 105 pasadas pareadas de Chillán no recortó ninguna
   (`experiments/_s155_audit/frente_5/INFORME.md`).
+- El producto NRT como causa general (S238): al llegar el Standard cambian de celdas 14 de 59 pares MODIS y casi ninguno en
+  VIIRS, y el Standard queda más cerca de MIROVA en 14 de los 20 casos.
 
 ## 2. Sobre-publicación (publicamos donde MIROVA miró y no vio nada)
 
