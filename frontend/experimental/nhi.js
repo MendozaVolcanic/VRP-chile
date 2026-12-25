@@ -186,7 +186,8 @@ function grafico(id, datasets, opcionesY, logY) {
       },
       scales: { x: { type: "time", min: x0, max: x1, time: { tooltipFormat: "dd-MM-yyyy HH:mm", displayFormats: { day: "dd-MM-yy", week: "dd-MM-yy", month: "MM-yyyy", quarter: "MM-yyyy" } }, ticks: { color: "#8fa3ba" }, grid: { color: "#22344c" } },
                 y: Object.assign({ type: logY ? "logarithmic" : "linear", ticks: { color: "#8fa3ba" }, grid: { color: "#22344c" } }, opcionesY) },
-      plugins: { legend: { labels: { color: "#cfd8e3", boxWidth: 10, font: { size: 10 } } }, lineaFecha: {} },
+      plugins: { legend: { labels: { color: "#cfd8e3", boxWidth: 10, font: { size: 10 } } }, lineaFecha: {},
+                 tooltip: { callbacks: { label: (c) => c.raw.globo, title: (v) => (v.length ? v[0].raw.dia : undefined) } } },
     },
     plugins: [pluginLinea],
   });
@@ -241,7 +242,7 @@ function pintarGraficos() {
     ...porSensor("extrema", "n_extrema", COL.extrema),
     ...porSensor("total", "n_total", COL.total),
     ...lineaVariante(),
-    ...(estado.huecosVisibles.length ? [linea("sin medición", estado.huecosVisibles.map((h) => ({ x: h.x, y: 0 })),
+    ...(estado.huecosVisibles.length ? [linea("sin medición", estado.huecosVisibles.map((h) => ({ x: h.x, y: 0, globo: `sin medición: ${h.plataforma}`, dia: h.fecha })),
       "#ff8fd0", { showLine: false, pointStyle: "rectRot", pointRadius: 4 })] : []),
     linea("no observable (cero con el área tapada por nube o nieve)", nubes, "#777", { showLine: false, pointStyle: "crossRot", pointRadius: 3 }),
     linea("cero con parte del área tapada", parciales, "#c9a26b", { showLine: false, pointStyle: "triangle", pointRadius: 3 }),

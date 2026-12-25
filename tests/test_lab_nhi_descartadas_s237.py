@@ -130,6 +130,35 @@ def test_la_version_landsat_que_no_se_leyo_por_repetida_dice_cual_quedo(tmp_path
     assert "toda el área" in h["texto"], "manda la causa de la versión que se leyó"
 
 
+def test_la_causa_de_un_area_no_se_pierde_porque_la_toma_sirvio_en_otra(tmp_path, monkeypatch):
+    """T1 completo en a1 e incompleto en a2: al rehacer, la búsqueda lo da por repetido (a1 lo tiene) y a2 conserva su causa."""
+    from swir import laboratorio_nhi as lab
+    base = {**_fila(T1), "fecha_utc": "2026-12-01T14:30:00Z", "plataforma": "landsat-9", "categoria": "T1", "sensor": "L9"}
+    monkeypatch.setattr(lab, "buscar_landsat", lambda *a: [{"id_escena": T1, "entity_id": T1, "fecha": "20261201", "categoria": "T1"}])
+    monkeypatch.setattr(lab, "procesar_toma_con_reintentos", lambda e, ar, c, k, cl=None: {a["id"]: {**base, "area_completa": a["id"] == "a1"} for a in ar})
+    for _ in range(2):
+        lab.correr_grupo([_area("a1"), _area("a2")], "2026-11-01", "2026-12-20", raiz=tmp_path, sensores=("landsat",), cliente=object(), rehacer=True)
+    s = json.loads((tmp_path / "data/laboratorio_nhi/a2/serie.json").read_text(encoding="utf-8"))
+    assert s["tomas_descartadas"][T1]["causa"] == "area_incompleta"
+
+
+def test_lo_leido_hoy_manda_sobre_la_causa_anterior():
+    from swir import laboratorio_nhi as lab
+    s = {"tomas": [], "tomas_descartadas": {ID: {"causa": "fuera_de_ventana"}}}
+    lab.actualizar_descartadas(s, {ID: {"causa": "area_incompleta", "pct_area_con_dato": 50}})
+    assert s["tomas_descartadas"][ID]["causa"] == "area_incompleta"
+
+
+def test_visor_repetida_cuya_pasada_no_esta_no_dice_que_es_antigua():
+    (h,) = _huecos({"tomas": [], "tomas_descartadas": {T1: {"causa": "repetida"}}, "ids_vistos": [T1]})
+    assert "24-dic" not in h["texto"] and "no se leyó para esta área" in h["texto"]
+
+
+def test_visor_la_repetida_no_tapa_la_causa_de_la_que_se_leyo():
+    (h,) = _huecos({"tomas": [], "tomas_descartadas": {RT: {"causa": "repetida"}, T1: {"causa": "fuera_de_ventana"}}})
+    assert "fuera de lo que se leyó" in h["texto"]
+
+
 def test_una_serie_vieja_sin_los_campos_se_sigue_leyendo(tmp_path, monkeypatch):
     d = tmp_path / "data/laboratorio_nhi/prueba"; d.mkdir(parents=True)
     (d / "serie.json").write_text(json.dumps({"esquema": "lab-nhi-v1", "tomas": [_fila(ID)], "ids_vistos": [ID, ID1], "vrp": {}}), encoding="utf-8")
@@ -215,15 +244,20 @@ def test_visor_landsat():
     assert (h["fecha"], h["plataforma"], h["landsat"]) == ("2026-12-01", "Landsat 9", True)
 
 
-@pytest.mark.parametrize("ultima,sigue", [("2026-12-24T11:00:00Z", True), ("2026-12-22T11:00:00Z", True), ("2026-12-10T11:00:00Z", False)])
-def test_visor_dice_si_se_sigue_intentando(ultima, sigue):
-    (h,) = _huecos({"tomas": [], "tomas_fallidas": {ID: {**FALLA, "ultima_utc": ultima}}})
+@pytest.mark.parametrize("toma,ultima,sigue", [
+    ("S2A_19HBS_20261220_0_L1C", "2026-12-24T11:00:00Z", True), ("S2A_19HBS_20261220_0_L1C", "2026-12-22T11:00:00Z", True),
+    ("S2A_19HBS_20261211_0_L1C", "2026-12-14T11:00:00Z", False),
+    (ID, "2026-12-24T11:00:00Z", False),                                     # carga histórica: la diaria no mira tan atrás
+    ("S2A_19HBS_20261204_0_L1C", "2026-12-24T11:00:00Z", False), (T1, "2026-12-24T11:00:00Z", True),   # 15 y 30 días
+    (T1.replace("20261201", "20261120"), "2026-12-24T11:00:00Z", False)])
+def test_visor_dice_si_se_sigue_intentando(toma, ultima, sigue):
+    (h,) = _huecos({"tomas": [], "tomas_fallidas": {toma: {**FALLA, "ultima_utc": ultima}}})
     assert ("se vuelve a intentar" in h["texto"]) is sigue and ("ya no se intenta" in h["texto"]) is not sigue
 
 
 def test_el_plazo_de_reintento_del_visor_es_el_de_la_compuerta():
     from swir import frescura_nhi as fr
-    assert _node("return X.DIAS_SIN_REINTENTO;") == fr.DIAS_SIN_REINTENTO
+    assert _node("return [X.DIAS_SIN_REINTENTO, X.DIAS_VENTANA];") == [fr.DIAS_SIN_REINTENTO, {"s2": fr.DIAS_VENTANA_S2, "landsat": fr.DIAS_VENTANA_LANDSAT}]
 
 
 @pytest.mark.parametrize("error,palabras", [
@@ -233,6 +267,13 @@ def test_el_plazo_de_reintento_del_visor_es_el_de_la_compuerta():
     ("RuntimeError('M2M download-request: HTTP 500')", "falló la conexión con el servidor"),
     ("ConnectTimeout('timed out')", "falló la conexión con el servidor"),
     ("URLError(gaierror(11001, 'getaddrinfo failed'))", "falló la conexión con el servidor"),
+    ("<HTTPError 404: 'Not Found'>", "no está en el servidor"),
+    ("<HTTPError 503: 'Service Unavailable'>", "falló la conexión con el servidor"),
+    ("<HTTPError 403: 'Forbidden'>", "no autorizó la descarga"),
+    ("RasterioIOError('HTTP response code: 404')", "no está en el servidor"),
+    ("RasterioIOError('HTTP response code: 503')", "falló la conexión con el servidor"),
+    ("RuntimeError('M2M download-options: HTTP 403 (AUTH)')", "no autorizó la descarga"),
+    ("RasterioIOError('CURL error: Could not resolve host: sentinel-s2-l1c')", "falló la conexión con el servidor"),
     ("RasterioIOError('Read failed. See previous exception for details.')", "error de lectura"),
     ("KeyError('<img src=x>')", "error de lectura"),
     (None, "error de lectura")])
@@ -285,6 +326,30 @@ def test_pagina_clic_en_el_dia_sin_medicion_no_abre_otra_toma():
     assert "2026-12-03" in r[2] and "2026-12-10" in r[3]
 
 
+def test_pagina_clic_elige_la_pasada_sin_medicion_mas_cercana():
+    r = _pagina('series.b.tomas = [toma("b2", "2026-12-20T14:00:00Z", 0, 0)]; await elegir("b"); els["sel-sensor"].onchange({ target: { value: "ambos" } }); const g = graficos["g-pix"], out = [];'
+                'for (const f of ["2026-12-01T10:00:00Z", "2026-12-07T10:00:00Z", "2026-12-19T14:00:00Z"]) { g.options.onClick({ x: 0 }, [], { scales: { x: { getValueForPixel: () => Date.parse(f) } } }); await dormir(5); out.push(els["m-det"]._h); } return out;')
+    assert "2026-12-01" in r[0] and "2026-12-07" in r[1] and "2026-12-20" in r[2] and "Sin medición" not in r[2]
+
+
+def test_pagina_anterior_incluye_la_toma_de_otro_satelite_del_mismo_dia():
+    r = _pagina('series.b.tomas.push(toma("b3", "2026-12-07T15:00:00Z", 1, 0)); series.b.tomas[2].plataforma = "sentinel-2b"; await elegir("b");'
+                'els["mosaico"].hijos.find((d) => d.className.includes("sinmedir")).onclick(); els["m-ant"].onclick(); await dormir(5); return els["m-det"]._h;')
+    assert "2026-12-07 15:00" in r
+
+
+def test_pagina_al_cambiar_de_area_cambian_las_marcas():
+    r = _pagina('const b = marca(); await elegir("a"); const a = marca(); return [b.length, a.length, fichas().some((f) => f.includes("sin medición"))];')
+    assert r == [1, 0, False]
+
+
+def test_pagina_el_globo_del_rombo_no_dice_cero():
+    r = _pagina('const g = graficos["g-pix"], d = g.data.datasets.find((x) => x.label === "sin medición"), f = g.options.plugins.tooltip.callbacks.label;'
+                't = g.options.plugins.tooltip.callbacks.title;'
+                'return [f({ raw: d.data[0] }), f({ raw: { x: 1, y: 0 } }) === undefined, t([{ raw: d.data[0] }]), t([{ raw: { x: 1 } }]) === undefined, t([]) === undefined];')
+    assert r == ["sin medición: Sentinel-2A", True, "2026-12-07", True, True], "sólo el día: la hora de esa toma no se conoce"
+
+
 def test_pagina_solo_huecos_en_el_periodo_no_dice_que_no_hubo_tomas():
     r = _pagina('series.b.tomas = []; await elegir("b"); return [els["mosaico"]._h, fichas().length];')
     assert r == ["", 1]
@@ -293,6 +358,7 @@ def test_pagina_solo_huecos_en_el_periodo_no_dice_que_no_hubo_tomas():
 def test_la_pagina_explica_la_marca():
     html = " ".join((EXP / "nhi.html").read_text(encoding="utf-8").split())
     assert "sin medición" in html and "no quiere decir que el volcán estuviera en calma" in html
+    assert "«sólo tomas con píxeles NHI»" in html and "antes de la carga" in html, "un día sin nada tiene más causas que «no hubo pasada»"
 
 
 def test_las_series_publicadas_se_leen():

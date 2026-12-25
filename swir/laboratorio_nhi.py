@@ -585,7 +585,9 @@ def actualizar_descartadas(serie, causas):
     inventa: el visor las reconoce porque están en ids_vistos y su pasada no está en la serie."""
     quedan = {(t["fecha_utc"][:10], t["plataforma"]): t["id"] for t in serie["tomas"]}
     ids = set(quedan.values())
-    d = {**serie.get("tomas_descartadas", {}), **causas}
+    d = dict(serie.get("tomas_descartadas", {}))
+    # En un grupo, una toma puede darse por repetida porque otra área la tiene: no borra la causa propia de ésta.
+    d.update({i: c for i, c in causas.items() if c["causa"] != "repetida" or i not in d})
     serie["tomas_descartadas"] = {i: {"causa": "repetida", "queda": quedan[paso_de_id(i)]} if paso_de_id(i) in quedan else d[i]
                                   for i in sorted(d) if i not in ids}
 
