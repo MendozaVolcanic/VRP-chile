@@ -57,8 +57,8 @@ record (`sin_record` con motivo «otro» o «sin_explicacion»). POR QUÉ no se 
   - una pasada ya medida con el gránulo vecino: NASA corta la órbita en archivos de 5 o 6 minutos y el volcán puede quedar
     en la juntura. Vale un record de la misma plataforma a 10 minutos o menos. En 750 m se exige además el record de 375 m
     de ese vecino: 750 m no pide un píxel a menos de 5 km del cráter, y su vecino puede haber visto sólo la ladera.
-Un vecino que no alcanzó a medir la escena, o que tiene el cráter en su orilla (`crater_sin_posicion`), no cuenta. Tampoco avisa por `sin_juicio`, anotadas antes de que existiera el
-motivo. Insumo malo es aviso, no silencio: cobertura ausente, ilegible, sin la lista `sin_record` o sin cambios en más de
+Un vecino que no alcanzó a medir la escena, o que tiene el cráter en su orilla (`crater_sin_posicion`), no cuenta. Las `sin_juicio`, anotadas antes de que existiera el motivo, esperan 8
+días: en ese plazo las vuelve a leer el NRT o el barrido del domingo y reciben el suyo; si no, avisan. Insumo malo es aviso, no silencio: cobertura ausente, ilegible, sin la lista `sin_record` o sin cambios en más de
 48 h (cada día cierra un día, así que cambia siempre: el mayor hueco de diciembre fue de 22 h), records ilegibles o matriz
 vacía. No mira días sin VIIRS ni si el NRT corre: eso lo vigilan otros flujos. Prueba: tests/test_aviso_11_s237.py.
 
@@ -214,7 +214,8 @@ def pasadas_perdidas(dir_cobertura, volcan, ahora, horas=HORAS_PERDIDA):
 
 HORAS_CONGELADA = 48        # ver el docstring, LOS 11 CON MIROVA
 MINUTOS_VECINO = 10
-MOTIVO_SIN_RECORD = {"otro": "se bajó y no dejó record", "sin_explicacion": "NASA la ofreció y no quedó rastro"}
+MOTIVO_SIN_RECORD = {"otro": "se bajó y no dejó record", "sin_explicacion": "NASA la ofreció y no quedó rastro",
+                     "sin_juicio": "no dejó record y sigue sin saber por qué"}
 # Con cualquier otro motivo_vacio la escena no se midió (pipeline/mirova_v750_codigo.py); el reflejo solar sí se miró.
 VECINO_MEDIDO = (None, "sunglint")
 
@@ -266,11 +267,11 @@ def perdidas_de_los_11(dir_datos, dir_cobertura, volcan, ahora, horas=HORAS_PERD
             if len(con_hora) < len(p["pasadas"]) or not p["pasadas"]:
                 grupos[n].append({**p, "pasadas": [m for m in p["pasadas"] if m not in horas_p]})
         for x in cob["sin_record"]:
-            if x["motivo"] in ("borde", "sin_juicio"):
-                continue
             t, desde = _minuto(x["minuto"]), _utc(x["desde_utc"])
             if desde is None:
                 return malo("cobertura con `desde_utc` ilegible")
+            if x["motivo"] == "borde" or (x["motivo"] == "sin_juicio" and ahora - desde <= timedelta(days=DIAS_VENTANA)):
+                continue
             grupos[_destino(t.date(), desde, ahora, horas)].append(
                 {"volcano": volcan, "plataforma": x["plataforma"], "fecha": t.date().isoformat(), "pasadas": [x["minuto"]],
                  "desde_utc": x["desde_utc"], "motivo": MOTIVO_SIN_RECORD.get(x["motivo"], x["motivo"])})

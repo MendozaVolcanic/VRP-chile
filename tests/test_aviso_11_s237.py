@@ -74,10 +74,17 @@ def test_mas_de_30_h_sin_medir_avisa_y_menos_no(tmp_path, k):
     assert d["veredicto"] == "OK" and _claves(d, "recientes") == [(P, D, [M])]
 
 
-@pytest.mark.parametrize("motivo", ["borde", "sin_juicio"])
-def test_el_satelite_paso_de_lado_no_avisa(tmp_path, motivo):
-    d = _vig(tmp_path, sin_record=[_sin(motivo)])
+@pytest.mark.parametrize("motivo,horas", [("borde", 40), ("borde", 500), ("sin_juicio", 40), ("sin_juicio", 191)])
+def test_el_satelite_paso_de_lado_no_avisa(tmp_path, motivo, horas):
+    d = _vig(tmp_path, sin_record=[_sin(motivo, horas)])
     assert d["veredicto"] == "OK" and d["recientes"] == []
+
+
+def test_una_sin_juicio_que_nadie_volvio_a_leer_en_8_dias_avisa(tmp_path):
+    """El 2026-12-25 había 34, y 7 ya salían de los 8 días del NRT: las relee el barrido del domingo o avisan."""
+    d = _vig(tmp_path, sin_record=[_sin("sin_juicio", 193)])
+    assert _claves(d) == [(P, D, [M])] and "sin saber por qué" in d["perdidas"][0]["motivo"]
+    assert _vig(tmp_path, sin_record=[_sin("sin_juicio", 193)], records=[_rec(D + " 07:00")])["veredicto"] == "OK"
 
 
 def test_un_motivo_desconocido_avisa(tmp_path):
