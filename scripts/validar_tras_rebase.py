@@ -19,9 +19,13 @@ Siempre parte del commit propio original, así que un reintento da lo mismo sin 
 remoto cambia entre esta comprobación y el push, git rechaza el push y el flujo repite todo.
 No juzga valores ni cambia detecciones.
 
+S238: data/cobertura/<volcán>.json (qué pasadas no se pudieron medir) se une igual, por contenido, con las reglas de
+scripts/unir_cobertura.py. Si ese archivo no se puede leer o unir, avisa y sube el propio: una lista de lo no medido nunca
+detiene pasadas ya medidas (la misma regla del paso que la escribe, continue-on-error).
+
 Uso, justo después de `git pull --rebase -X theirs origin main`:
     python scripts/validar_tras_rebase.py <commit propio antes del rebase>
-Prueba: tests/test_dos_escritores_s236.py
+Pruebas: tests/test_dos_escritores_s236.py y tests/test_escrituras_cobertura_s238.py
 """
 from __future__ import annotations
 
@@ -31,7 +35,11 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import unir_cobertura  # noqa: E402
+
 RECORDS = re.compile(r"data/(mirova_equivalent|experimental|mirova|sombra_34)/[^/]+\.json")
+COBERTURA = re.compile(r"data/cobertura/[^/]+\.json")
 
 
 def _git(*args) -> bytes:
@@ -78,14 +86,40 @@ def perdidas(base, propio, remoto, final) -> set:
     return ((r - f) - (b - p)) | ((p - f) - (b - r))
 
 
-def revisar(ruta: str, propio: str, remoto: str) -> bool:
-    """Deja `ruta` lista en el índice si hubo que rehacerla. True = hay que rehacer el commit."""
+def _cobertura(ruta: str, blobs: tuple) -> bytes:
+    """data/cobertura con las marcas de los dos. `blobs`: la versión de partida, la propia y la del otro."""
+    volcan, crudo = Path(ruta).stem, _git("cat-file", "blob", blobs[1]) if blobs[1] else b""
+    versiones = []
+    for quien, blob in zip(("de partida", "propia", "publicada"), blobs):
+        try:
+            d = json.loads(_git("cat-file", "blob", blob)) if blob else {}
+            if not isinstance(d, dict):
+                raise ValueError("no es un objeto")
+        except ValueError as e:
+            print(f"::warning::{volcan}: la versión {quien} de {ruta} no se puede leer ({e}); se sigue sin ella")
+            d = {}
+        versiones.append(d)
+    try:
+        total = unir_cobertura.unir(*versiones)
+    except (ValueError, KeyError, TypeError, AttributeError) as e:
+        print(f"::warning::{volcan}: no se pudo unir {ruta} ({type(e).__name__}: {e}); queda la versión propia")
+        return crudo
+    print(f"{volcan}: otro proceso cambió {ruta} mientras tanto; se unen las marcas de los dos")
+    return (json.dumps(total, ensure_ascii=False, indent=1) + "\n").encode("utf-8")   # formato de cobertura_publicada.py
+
+
+def revisar(ruta: str, propio: str, remoto: str) -> tuple | None:
+    """(ruta, contenido) si hay que rehacer el archivo; contenido None = se borra. None = quedó bien."""
     volcan = Path(ruta).stem
     b_base, b_propio, b_remoto, b_head = (_blob(x, ruta) for x in (propio + "^", propio, remoto, "HEAD"))
     if b_remoto in (b_base, b_propio):             # nadie más lo tocó (o dejó lo mismo): sube el propio, sin leerlo
         if b_head == b_propio:
-            return False
+            return None
         nuevo = _git("cat-file", "blob", b_propio) if b_propio else None
+    elif COBERTURA.fullmatch(ruta):
+        nuevo = _cobertura(ruta, (b_base, b_propio, b_remoto))
+        if b_head and _git("cat-file", "blob", b_head) == nuevo:
+            return None
     else:
         base, mio, otro = _leer(b_base), _leer(b_propio), _leer(b_remoto)
         records = unir(base["records"], mio["records"], otro["records"])
@@ -96,19 +130,23 @@ def revisar(ruta: str, propio: str, remoto: str) -> bool:
         print(f"{volcan}: otro proceso cambió {ruta} mientras tanto; se conservan sus pasadas ({ajenas} que aquí no estaban)")
         try:
             if _leer(b_head)["records"] == records:
-                return False
+                return None
         except ValueError:
             pass                                   # la mezcla de texto dejó un JSON ilegible: se rehace
         total = {**otro, **mio, "records": records, "updated": max(str(otro.get("updated", "")), str(mio.get("updated", "")))}
         nuevo = json.dumps(total, indent=2).encode("utf-8")   # el formato de pipeline/store.py::_save
+    return ruta, nuevo
+
+
+def rehacer(ruta: str, nuevo: bytes | None) -> None:
+    """Deja `ruta` en el índice con ese contenido."""
     if nuevo is None:
         _git("rm", "-q", "--cached", "--ignore-unmatch", "--", ruta)
         Path(ruta).unlink(missing_ok=True)
     else:
         Path(ruta).write_bytes(nuevo)
         _git("add", "--", ruta)
-    print(f"{volcan}: {ruta} se rehízo por pasada, no por texto")
-    return True
+    print(f"{Path(ruta).stem}: {ruta} se rehízo por contenido, no por texto")
 
 
 def main(propio: str) -> int:
@@ -116,11 +154,16 @@ def main(propio: str) -> int:
     try:
         remoto = _git("rev-parse", "FETCH_HEAD").decode().strip()     # la punta que acaba de bajar `git pull`
         rutas = [x for x in _git("diff", "--name-only", propio + "^", propio).decode("utf-8").splitlines()
-                 if RECORDS.fullmatch(x)]
-        rehacer = False
+                 if RECORDS.fullmatch(x) or COBERTURA.fullmatch(x)]
+        # Primero se revisan todos y recién después se escribe: si uno no se puede asegurar, no queda otro a medias en el
+        # índice, que trabaría el rebase del intento siguiente (S238).
+        cambios = []
         for ruta in rutas:
-            rehacer |= revisar(ruta, propio, remoto)
-        if rehacer:
+            cambios.append(revisar(ruta, propio, remoto))
+        cambios = [c for c in cambios if c]
+        for ruta, nuevo in cambios:
+            rehacer(ruta, nuevo)
+        if cambios:
             # Si el rebase dejó vacío el commit propio, HEAD es el commit del otro: ése no se modifica, se agrega uno.
             vacio = _git("rev-parse", "HEAD").decode().strip() == remoto
             _git("commit", "-q", *(["-C", propio] if vacio else ["--amend", "--no-edit"]), "--allow-empty")

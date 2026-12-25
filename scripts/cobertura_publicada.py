@@ -62,14 +62,18 @@ PASADA OFRECIDA SIN RECORD (S237, auditoría de Codex, ronda 18, R18-A-01 y R18-
 píxeles encima, y no queda record. No es una noche tranquila ni una falla: nadie pudo mirar. Esa pasada desaparecía sin
 minuto, y una pasada buena perdida por un defecto nuestro se habría visto igual. Ahora `sin_record` guarda cada pasada que
 el catálogo ofreció y que no tiene record, con su minuto, plataforma, motivo y la primera hora en que faltó:
-  - sin_juicio: el procesador la leyó y no devolvió record (casi siempre el borde de la franja, sin comprobarlo aquí);
+  - borde: el procesador la leyó y la geometría prueba que no cubre el volcán (scripts/borde_pasada.py). No es una
+    pérdida: si después falla su descarga, no vuelve a `no_medidas` ni reabre el día;
+  - otro: el procesador la leyó, no devolvió record y no se pudo probar que sea de borde;
   - sin_explicacion: se ofreció y nadie dice por qué no está. Es lo que delataría una pérdida nuestra.
+  - sin_juicio: anotada antes de que existiera el motivo por geometría; se va sola a los 30 días.
 No entran las que el perfil no procesa a propósito (`no_procesa`: de día en la sombra) ni las que ya van en `no_medidas`.
 Es una lista APARTE porque `no_medidas` es lo que el tablero pinta como «sin medir»: medido en la historia hasta el
 2026-12-25, dejar ahí las pendientes hasta que hubiera record habría mostrado de más 201 pasadas en los 11. Una pendiente
 que se vuelve a bajar y no deja record sale de `no_medidas`, como siempre, y pasa a esta lista con su primera hora; si
 falla de nuevo, vuelve a `no_medidas` con esa misma hora. `primera_hora` ({plataforma: {minuto: hora}}) guarda la de cada
-pasada de `no_medidas`, porque su `desde_utc` es del día entero. Prueba: tests/test_pasadas_sin_record_s237.py.
+pasada de `no_medidas`, porque su `desde_utc` es del día entero. Pruebas: tests/test_pasadas_sin_record_s237.py y
+tests/test_borde_pasada_s237.py.
 
 Sólo biblioteca estándar. Uso (nrt.yml y barrido-huecos.yml):
 
@@ -204,8 +208,12 @@ def pasadas_sin_record(anteriores: dict, antes: dict, no_medidas: list, cobertur
     # publicada en `no_medidas` y no se le inventa una segunda causa a ninguna.
     dudosas = {(it["fecha"], it["plataforma"]) for it in no_medidas
                if any(not p.get("minuto") for p in it.get("pasadas") or [])}
-    motivos = {(i.get("plataforma"), i["pasada"]): "sin_juicio" for i in cobertura.get("incidencias") or []
-               if i.get("tipo") == "sin_record" and i.get("volcan") == volcan and i.get("pasada")}
+    # NASA entrega a veces la misma pasada en dos archivos; si no coinciden, manda la duda.
+    motivos: dict = {}
+    for i in cobertura.get("incidencias") or []:
+        if i.get("tipo") == "sin_record" and i.get("volcan") == volcan and i.get("pasada"):
+            k = (i.get("plataforma"), i["pasada"])
+            motivos[k] = "borde" if i.get("geometria") == "borde" and motivos.get(k) != "otro" else "otro"
     fuera = {(b.get("plataforma"), m) for b in cobertura.get("busquedas") or [] if b.get("volcan") == volcan
              for m in b.get("no_procesa") or []}
 
@@ -245,6 +253,14 @@ def actualizar(estado: dict | None, cobertura: dict, volcan: str, ahora: datetim
     obs = observaciones(cobertura, volcan)
     antes = _pasadas_de(pendientes.values(), estado.get("primera_hora"))
     anteriores = {(x["plataforma"], x["minuto"]): x for x in estado.get("sin_record") or []}   # S237
+    # S237 POR QUÉ: que el satélite pase de lado no cambia al volver a bajar el archivo. Las nueve pasadas que en diciembre
+    # de 2026 quedaron más de 30 h «no medidas» se habían descartado una semana antes, y falló la segunda descarga.
+    # Si sólo falló eso y el catálogo no la ofreció, la corrida se cortó: no midió el día y tampoco lo puede cerrar.
+    for (fecha, plat), o in list(obs.items()):
+        de_borde = {p["minuto"] for p in o["pasadas"] if (anteriores.get((plat, p.get("minuto"))) or {}).get("motivo") == "borde"}
+        o["pasadas"] = [p for p in o["pasadas"] if p.get("minuto") not in de_borde]
+        if o["busqueda_ok"] and not o["pasadas"] and not de_borde <= (o["ofrecidas"] or set()):
+            del obs[(fecha, plat)]
     for (fecha, plat), o in sorted(obs.items()):
         # S210 (auditoría de Codex, ronda 9, R9FW-103; acta de la ronda 9, decisión 4). POR QUÉ un día cerrado deja
         # pasar las pasadas: el cierre existe para que una caída de CMR no vuelva a marcar los días ya medidos, no para

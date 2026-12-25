@@ -52,22 +52,50 @@
   const AVISO_FIJO = {
     NevadoDeLongavi: { corto: "Las lejanas de verano son incendios forestales", largo: "Las detecciones lejanas de verano de este volcán, a 18 a 31 km de la cumbre, son incendios forestales (frentes de fuego y humo en Sentinel-2), no calor volcánico." },
   };
-  function avisoFijoDe(v) { return v && v.fuente === "sombra_34" && AVISO_FIJO[v.name] ? AVISO_FIJO[v.name] : null; }
+  // S238: marca de despertar (R16FAD-103), aparte de la clase. POR QUÉ: la clase no mira la potencia, y un volcán que
+  // despierta seguía «sin confirmar». La calcula scripts/build_marcas_preliminares.py; los números del criterio vienen en
+  // el JSON (criterio_despertar), así que aquí no se escriben. Va en la misma línea de avisos de la tarjeta, sólo si es
+  // reciente («vigente»), y en el globo de cada pasada marcada. Prueba: tests/test_despertar_preliminares_s238.py
+  const SIN_CONFIRMAR = "Marca automática, sin confirmar";
+  const num = x => String(Math.round(x * 100) / 100).replace(".", ",");
+  const txtRepetido = (r, hasta) => "Calor que se repite: " + r.noches + " noches del " + r.desde.slice(0, 10) + " al " + hasta.slice(0, 10) + " (UTC), hasta " + num(r.vrp_max) + " MW";
+  const txtFuerte = (mw, dt) => "Calor fuerte: " + num(mw) + " MW el " + dt + " UTC";
+  function largoDespertar(c, rep, fue) {
+    return [rep ? "Al menos " + c.noches + " noches en " + c.dias + " días con " + num(c.mw_repetido) + " MW o más en el mismo punto (" + num(c.radio_km) + " km o menos): un foco que despierta vuelve al mismo lugar, pero también una laguna tibia." : "",
+      fue ? "Una sola pasada con " + num(c.mw_fuerte) + " MW o más: puede ser una erupción, un incendio o un artefacto." : "",
+      "Es una marca automática para ir a mirar; nadie la ha confirmado y no cambia la evaluación del volcán."].filter(Boolean).join(" ");
+  }
+  function despertarDe(v, J) {
+    const d = J && J.criterio_despertar && J.volcanes && J.volcanes[v.name] ? J.volcanes[v.name].despertar : null;
+    if (!d) return null;
+    const rep = d.repetido && d.repetido.vigente ? d.repetido : null, fue = d.fuerte && d.fuerte.vigente ? d.fuerte : null;
+    if (!rep && !fue) return null;
+    return { corto: [rep ? txtRepetido(rep, rep.hasta) : "", fue ? txtFuerte(fue.vrp_mw, fue.datetime_utc) : "", SIN_CONFIRMAR].filter(Boolean).join(". "),
+             largo: largoDespertar(J.criterio_despertar, rep, fue) };
+  }
+  // Los avisos de la tarjeta (index y mosaico): el fijo del volcán y la marca de despertar, juntos si están los dos.
+  function avisoFijoDe(v) {
+    if (!v || v.fuente !== "sombra_34") return null;
+    const a = [despertarDe(v, api.marcas), AVISO_FIJO[v.name]].filter(Boolean);
+    return a.length ? { corto: a.map(x => x.corto).join(". "), largo: a.map(x => x.largo).join(" ") } : null;
+  }
   // S230 (fase 2): marca «sin réplica» por detección. POR QUÉ: un foco real dura horas y se repite en otra pasada de la
   // misma noche; un artefacto (borde del barrido, ruido) dura una pasada. De las 36 publicadas de 1 MW o más en los
   // preliminares, sólo una se repite. El cálculo lo hace al desplegar scripts/build_marcas_preliminares.py
-  // (data/marcas_preliminares.json, clave «volcán|datetime_utc|sensor»: ninguna otra pasada válida de la noche con
+  // (data/marcas_preliminares.json, clave «volcán|datetime_utc|sensor»: hubo otra pasada válida de la noche y ninguna con
   // detección a 2 km o menos, sin contar la otra banda del mismo paso); aquí sólo se lee, para tener un solo criterio.
+  // S238 (R16FAD-102, aprobado por Nicolás el 2026-12-25): si no hubo otra pasada válida nadie más miró, y eso no hace
+  // dudar de la detección; lleva su propia marca, «sin otra pasada esa noche» (sin_otra_pasada).
   // Si el archivo no carga, o la pasada es más nueva que el despliegue, no se marca nada. Sólo display.
   // Prueba: tests/test_preliminares_sin_replica_s230.py
-  const TXT_SIN_REPLICA = { corto: "sin réplica", largo: "Ninguna otra pasada de esa noche ve calor a 2 km o menos. Un foco real suele durar horas y repetirse; una detección de una sola pasada puede ser un artefacto." };
+  const TXT_SIN_REPLICA = { corto: "sin réplica", largo: "Hubo al menos otra pasada válida esa noche y ninguna ve calor a 2 km o menos. Un foco real suele durar horas y repetirse; una detección de una sola pasada puede ser un artefacto." };
   function claveDeteccion(nombre, r) { return nombre + "|" + r.datetime_utc + "|" + r.sensor; }
   function sinReplica(J, v, r) {
     if (!J || !J.detecciones || !v || v.fuente !== "sombra_34" || !r) return false;
     const m = J.detecciones[claveDeteccion(v.name, r)];
     return !!m && m.sin_replica === true;
   }
-  // S231 (aprobado por Nicolás el 2026-12-21): las cuatro marcas por detección que publica el guion. POR QUÉ cada una:
+  // S231 (aprobado por Nicolás el 2026-12-21; S238, cinco): las marcas por detección que publica el guion. POR QUÉ cada una:
   // agua, el lago queda de noche más tibio que la roca vecina; borde, con el satélite mirando muy de lado el píxel es
   // grande y ruidoso, y una detección de un solo píxel ahí no se distingue del ruido; sin réplica, ver arriba; VIIRS 750
   // sin la banda de 375 m, la banda más fina del mismo paso no ve calor ahí, firma de un artefacto de la banda M (51 de
@@ -76,16 +104,23 @@
     agua: { corto: "sobre agua", largo: "El píxel más caliente cae sobre agua, o el punto que se repite está mayormente sobre agua: de noche el agua queda más tibia que la roca vecina y puede ser lo que el detector marca. No descarta calor volcánico." },
     borde: { corto: "borde del barrido, un píxel", largo: "El satélite miraba muy de lado (55° o más desde la vertical) y la detección es un solo píxel que no cae sobre agua ni pertenece a un punto que se repita más noches de las que daría el azar; en el borde del barrido el píxel es más grande y ruidoso que bajo el satélite." },
     sin_replica: TXT_SIN_REPLICA,
+    sin_otra_pasada: { corto: "sin otra pasada esa noche", largo: "No hay otra pasada válida de este volcán esa noche entre las procesadas hasta ahora: no se puede saber si el calor se repite. No es una señal a favor ni en contra." },
     v750_sin_banda_i: { corto: "VIIRS 750 sin respaldo de la banda de 375 m", largo: "La banda de 375 m del mismo paso, más fina, no detecta calor a 2 km o menos: puede ser un artefacto de la banda de 750 m." },
   };
   function marcasDeteccion(J, v, r) {
     if (!J || !J.detecciones || !v || v.fuente !== "sombra_34" || !r) return [];
     const m = J.detecciones[claveDeteccion(v.name, r)];
     if (!m) return [];
-    return ["agua", "borde", "sin_replica", "v750_sin_banda_i"].filter(k => m[k] === true).map(k => Object.assign({ clave: k }, TXT_MARCA[k]));
+    return ["agua", "borde", "sin_replica", "sin_otra_pasada", "v750_sin_banda_i"].filter(k => m[k] === true).map(k => Object.assign({ clave: k }, TXT_MARCA[k]));
   }
-  function htmlMarcas(J, v, r) {   // una línea por marca para los globos de los mapas; textos fijos de este módulo
-    return marcasDeteccion(J, v, r).map(x => '<span style="color:#ffb347" title="' + x.largo + '">' + x.corto.charAt(0).toUpperCase() + x.corto.slice(1) + "</span><br>").join("");
+  function htmlDespertar(J, v, r) {
+    const m = J && J.criterio_despertar && J.detecciones && v && v.fuente === "sombra_34" && r ? J.detecciones[claveDeteccion(v.name, r)] : null;
+    if (!m || !(m.calor_repetido || m.calor_fuerte)) return "";
+    const t = [m.calor_repetido ? txtRepetido(m.calor_repetido, r.datetime_utc) : "", m.calor_fuerte ? txtFuerte(m.vrp_mw, r.datetime_utc) : "", SIN_CONFIRMAR];
+    return '<span style="color:#ff7043" title="' + largoDespertar(J.criterio_despertar, m.calor_repetido, m.calor_fuerte) + '">⚠ ' + t.filter(Boolean).join(". ") + "</span><br>";
+  }
+  function htmlMarcas(J, v, r) {   // una línea por marca para los globos de los mapas; textos de este módulo
+    return htmlDespertar(J, v, r) + marcasDeteccion(J, v, r).map(x => '<span style="color:#ffb347" title="' + x.largo + '">' + x.corto.charAt(0).toUpperCase() + x.corto.slice(1) + "</span><br>").join("");
   }
   let promesa = null;
   function cargarMarcas(url) {   // una sola vez; null si falla (404, red, JSON inválido), sin lanzar
