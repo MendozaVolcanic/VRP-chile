@@ -17,7 +17,7 @@
 (function (raiz) {
   "use strict";
 
-  const ROTULO = "provisorio (NRT)";
+  const ROTULO = "provisorio";   // S239: qué es (dato NRT) va en el globo
   const TITULO = "Pasada procesada con el dato rápido de NASA (NRT). Cuando NASA publica la versión definitiva " +
     "(Standard), horas o días después, esta pasada se reemplaza por esa versión y su potencia puede cambiar unos " +
     "puntos, por ejemplo por una posición más precisa de los píxeles. Esta marca no cambia el valor ni el nivel: sólo avisa.";

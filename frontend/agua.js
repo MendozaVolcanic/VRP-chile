@@ -209,7 +209,7 @@
       "lago (en la mediana, el 80 % de su celda es agua), que se repite en 29 noches y no cambia con el ángulo de visión " +
       "del sensor, como una superficie extensa y no un foco chico; ASTER (2000 a 2017) no vio un rasgo térmico ahí.",
   };
-  const AVISO_FIJO = "calor de lago: la fuente fija de este volcán está sobre agua (no volcánica)";
+  const AVISO_FIJO = "calor de lago, no volcánico";
 
   // {texto, title} para la tarjeta del volcán, o null si no está en la lista.
   function avisoFijo(volcan) {

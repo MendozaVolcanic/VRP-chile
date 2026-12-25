@@ -839,7 +839,7 @@
       </table>
     </div>
   </div>
-  <div class="orden-tarjetas"><label for="orden-tarjetas">Ordenar volcanes</label> <select id="orden-tarjetas"><option value="ns">Norte a sur</option><option value="sn">Sur a norte</option><option value="mirova">Comparables con MIROVA primero</option><option value="vrp">Mayor VRP ahora</option><option value="solo34">Sólo los preliminares sin MIROVA</option><option value="solo11">Sólo los 11 con MIROVA</option></select> <span id="aviso-nuevos" hidden></span><!-- S222: tarjetas con dato nuevo (pintarAvisoNuevos) --> <span class="orden-nota">Los 11 con referencia de MIROVA se actualizan cada hora; los otros <span class="n-preliminares">42</span>, una vez al día y sin MIROVA con qué comparar.</span></div><div class="volcano-grid" id="volcano-grid"></div><!-- S180: selector en la misma línea (guard G8) --><details class="grilla-34" id="grilla-34"><summary>Otros volcanes (preliminares, sin referencia de MIROVA)</summary><div class="volcano-grid volcano-grid-34" id="volcano-grid-34"></div></details><!-- S205: los 32 preliminares, plegados (frontend/grilla_preliminares.js); misma línea por G8 -->
+  <div class="orden-tarjetas"><label for="orden-tarjetas">Ordenar volcanes</label> <select id="orden-tarjetas"><option value="ns">Norte a sur</option><option value="sn">Sur a norte</option><option value="mirova">Comparables con MIROVA primero</option><option value="vrp">Mayor VRP ahora</option><option value="solo34">Sólo los preliminares sin MIROVA</option><option value="solo11">Sólo los 11 con MIROVA</option></select> <span id="aviso-nuevos" hidden></span><!-- S222: tarjetas con dato nuevo (pintarAvisoNuevos) --> <span class="orden-nota">Horas de Chile. Barras: máximo de cada día. Los 11 con referencia de MIROVA se actualizan cada hora; los otros <span class="n-preliminares">42</span>, una vez al día.</span></div><div class="volcano-grid" id="volcano-grid"></div><!-- S180: selector en la misma línea (guard G8) --><details class="grilla-34" id="grilla-34"><summary>Otros volcanes (preliminares, sin referencia de MIROVA)</summary><div class="volcano-grid volcano-grid-34" id="volcano-grid-34"></div></details><!-- S205: los 32 preliminares, plegados (frontend/grilla_preliminares.js); misma línea por G8 -->
   <div id="detail"></div>
 </main>
 
@@ -2397,8 +2397,8 @@ function avisoCumbreTarjeta(clase, v, records, det, innerKm) {
     r => r._diurna !== true && isValidDetection(r) && isSensorVisible(r) && !isThermalArtifact(r, innerKm), parseUtcMs);
   if (!lc || (det && det.rec !== lc.rec && det.ts >= lc.t)) return null;
   const host = el("div", clase);
-  host.textContent = "◉ Pasada lejana del " + fmtLocalCL(lc.rec.datetime_utc) + ": " + CumbreTablero.textoCumbre(lc.m);   // S215 (A-315): hora de Chile como el resto de la tarjeta (S100); la UTC va en el title
-  host.title = "Pasada " + lc.rec.datetime_utc.slice(0, 16) + " UTC. " + CumbreTablero.tituloCumbre(lc.m, lc.rec, v.inner_radius_km);
+  host.textContent = "◉ calor en la cumbre, sin potencia publicada · " + horaTarjeta(lc.rec.datetime_utc);   // S215 (A-315): hora de Chile (S100); la UTC, los píxeles y su distancia van en el title
+  host.title = "Pasada lejana del " + lc.rec.datetime_utc.slice(0, 16) + " UTC: " + CumbreTablero.textoCumbre(lc.m) + ". " + CumbreTablero.tituloCumbre(lc.m, lc.rec, v.inner_radius_km);
   return host;
 }
 
@@ -2461,7 +2461,7 @@ function avisoCraterTarjeta(clase, records, det) {
     r => isSensorVisible(r), parseUtcMs);
   if (!lc || (det && det.rec !== lc.rec && det.ts > lc.t)) return null;
   const host = el("div", clase);
-  host.textContent = CraterNoMedido.SIMBOLO + " " + CraterNoMedido.rotuloPasada(lc.rec) + fmtLocalCL(lc.rec.datetime_utc.slice(0, 16)) + ", " +   // A-315: hora de Chile como el resto de la tarjeta; la UTC va en el title
+  host.textContent = CraterNoMedido.SIMBOLO + " " + CraterNoMedido.rotuloPasada(lc.rec) + horaTarjeta(lc.rec.datetime_utc.slice(0, 16)) + ", " +   // A-315: hora de Chile como el resto de la tarjeta; la UTC va en el title
     (nombreSensor(lc.rec.sensor) || "sensor sin dato") + ": " + CraterNoMedido.textoCrater(lc.m);
   host.title = CraterNoMedido.rotuloPasada(lc.rec) + lc.rec.datetime_utc.slice(0, 16) + " UTC. " + CraterNoMedido.tituloCrater(lc.m);
   host._rec = lc.rec;   // S222: la pasada del aviso, para que la línea del máximo de día no repita su saturación
@@ -2765,6 +2765,9 @@ function fmtLocalCL(s) {
     hour: "2-digit", minute: "2-digit", hour12: false,
   }).replace(",", "") + " (Chile)";
 }
+// S239 (pedido por Nicolás el 2026-12-25) POR QUÉ: «(Chile)» se repetía en cada tarjeta. En tarjetas y barra la hora va
+// sola; que es de Chile se dice una vez, junto a «Ordenar volcanes», y la UTC sigue en el globo. Prueba: tests/test_textos_tarjetas_s239.py
+function horaTarjeta(s) { return fmtLocalCL(s).replace(" (Chile)", ""); }
 
 // S131 A1: semáforo del encabezado alimentado por datos. Guarda la peor frescura de los
 // Tier A vista durante buildCards() y la refleja en el punto + texto del header.
@@ -3014,9 +3017,9 @@ function dibujarMiniGrafico(canvas, puntos, maxMW) {
 // también. Ahora la hora absoluta de la última pasada va en el pie junto a la relativa, sólo cuando la tarjeta no tiene
 // detección (con detección, la hora de arriba es la de esa detección). Tabla antes y después por estado:
 // experiments/_s222_index_tarjetas/TEXTOS_ANTES_DESPUES.md. Prueba: tests/test_index_tarjetas_s222.py
-function textoMonitorTarjeta(fresh, lastTime, hayDeteccion) {
-  return fresh.txt + (!hayDeteccion && lastTime ? ", " + fmtLocalCL(lastTime) : "");
-}
+// S239: la hora absoluta pasó al globo: «hace 9 h» ya dice si el dato está al día.
+function textoMonitorTarjeta(fresh) { return fresh.txt; }
+function tituloMonitorTarjeta(lastTime) { return lastTime ? "Última pasada: " + fmtLocalCL(lastTime) + ". " : ""; }
 // POR QUÉ «próxima pasada: de noche». En el hueco diurno normal (pasó la mediana de los huecos nocturnos del volcán y no
 // su percentil 90) el texto era «sin pasadas nocturnas hasta la noche», que no dice nada. Lo útil para el turno es que el
 // silencio es el esperado y cuándo vuelve a haber dato. El porqué largo sigue en el globo (title).
@@ -3029,7 +3032,7 @@ function textoProximaPasada(prox, ultDia) {
 // POR QUÉ: sin barras el rótulo decía «sin detecciones · 30 d», que se leía como el rótulo «Sin anomalía» repetido. Es
 // el pie del minigráfico: dice qué mostraría (máximo diario del período) y que no hay ninguno.
 function rotuloMiniGrafico(nPuntos, rotuloPeriodo) {
-  return "máx. diario · " + rotuloPeriodo + (nPuntos > 0 ? "" : ": ninguno");
+  return nPuntos > 0 ? "" : "sin detecciones · " + rotuloPeriodo;   // S239: qué son las barras se dice una vez, arriba
 }
 
 // ─── S222: recuadro rojo de dato nuevo en las tarjetas (frontend/aviso_nuevo.js) ───────────────────────────────────
@@ -3199,13 +3202,13 @@ function buildCards() {
       nameDiv.appendChild(tag);
       const ev = typeof EvaluacionPreliminares !== "undefined" ? EvaluacionPreliminares.evaluacionDe(v, EvaluacionPreliminares.marcas) : null;   // S230: qué es lo publicado aquí, según la auditoría (sólo display)
       if (ev) { const e = el("div", "vc-evaluacion vc-ev-" + ev.clase); e.textContent = ev.corto; e.title = ev.largo; nameDiv.appendChild(e); }
-      const av = typeof EvaluacionPreliminares !== "undefined" ? EvaluacionPreliminares.avisoFijoDe(v) : null;   // S231: lo que el recálculo no ve (Longaví: incendios)
+      const av = typeof EvaluacionPreliminares !== "undefined" && !ev ? EvaluacionPreliminares.avisoFijoDe(v) : null;   // S231: lo que el recálculo no ve (Longaví: incendios)
       if (av) { const a = el("div", "vc-aviso-fijo"); a.textContent = "⚠ " + av.corto; a.title = av.largo; nameDiv.appendChild(a); }
     }
     const badge = el("span", "alert-badge " + level.cls);
     // S180: «Sin datos» sólo si no hay pasadas; con pasadas y sin anomalía publicada en 48 h, decirlo así (con los 34 ya
     // en la página, casi todos estaban procesados y la tarjeta decía «sin datos»). Mismo nivel y color: sólo cambia el rótulo.
-    badge.textContent = rotuloVolcan(level, d.records, v.name); badge.classList.toggle("rotulo-nube", badge.textContent.includes("cubierto"));   // S236   // S192: el criterio de S180, compartido con la barra y mosaico
+    badge.textContent = rotuloVolcan(level, d.records, v.name); badge.classList.toggle("rotulo-nube", /^Nublado/.test(badge.textContent));   // S236   // S192: el criterio de S180, compartido con la barra y mosaico
     // S131 A2/A3: la tarjeta clasifica la ÚLTIMA pasada; el detalle, el máximo del período.
     badge.title = vrp > 0 ? "Nivel de la ÚLTIMA detección (ventana 48 h). La página del volcán muestra el máximo del período, que puede ser mayor."
                           : "Sin detección en las últimas 48 h. " + (lastTime ? "La última pasada medida va en el pie." : "Sin pasadas en este tablero.") + (vrp > 0 ? "" : " " + tituloNube(d.records, v.name));   // S222: «sin detección en 48 h» salió de la tarjeta; queda aquí
@@ -3238,7 +3241,7 @@ function buildCards() {
     const act = el("div", "vc-actual");
     if (det) {
       const b = el("b"); b.textContent = ETIQUETA_SENSOR[sensorGroup(det.sensor)] || nombreSensor(det.sensor) || "·";
-      act.append(b, document.createTextNode(" · " + fmtLocalCL(det.datetime_utc)));   ponerProvisorio(act, "vc-provisorio", det.rec);   // S219: la detección de la tarjeta, sin su Standard
+      act.append(b, document.createTextNode(" · " + horaTarjeta(det.datetime_utc)));   ponerProvisorio(act, "vc-provisorio", det.rec);   // S219: la detección de la tarjeta, sin su Standard
       act.title = "Última detección: " + det.datetime_utc.slice(0, 16) + " UTC, " + nombreSensor(det.sensor) +
                   ". Distancia, contraste térmico y comparación con MIROVA, en la página del volcán.";
     }   // S222: sin detección, la última pasada (antes aquí, «última pasada 13-dic 05:50 (Chile)») va una vez, en el pie
@@ -3248,7 +3251,7 @@ function buildCards() {
       ? ultimoPixelEnCumbre(d.records.filter(r => isSensorVisible(r)), v, Date.now() - 48 * 3600000) : null;
     const pcEl = pixCumbre ? el("div", "vc-pixel-cumbre") : null;
     if (pixCumbre) {
-      pcEl.textContent = textoPixelEnCumbre(pixCumbre) + " · " + fmtLocalCL(pixCumbre.r.datetime_utc);
+      pcEl.textContent = textoPixelEnCumbre(pixCumbre) + " · " + horaTarjeta(pixCumbre.r.datetime_utc);
       pcEl.title = "Pasada " + pixCumbre.r.datetime_utc.slice(0, 16) + " UTC, " + nombreSensor(pixCumbre.r.sensor) + ": un píxel alertado cae a " +
         pixCumbre.pixel_km.toFixed(2) + " km del volcán, pero el centroide del cúmulo está a " +
         (pixCumbre.centroide_km != null ? pixCumbre.centroide_km.toFixed(1) + " km" : "una distancia sin dato") +
@@ -3265,21 +3268,21 @@ function buildCards() {
     if (v.hasMirova) trackHeaderFreshness(fresh); else if (grid34 && esPreliminar(v) && fresh.cls !== "mon-fresh") n34Atraso++;   // S207 (R7FT-110)
     const mon = el("div", "vc-monitor " + fresh.cls);
     const mdot = el("span", "vc-mon-dot"); mdot.textContent = "●";
-    const mtxt = el("span", "vc-mon-txt"); mtxt.textContent = " " + textoMonitorTarjeta(fresh, lastTime, !!det);   // S222
-    mon.title = "Frescura del MONITOREO: última pasada satelital NOCTURNA procesada (haya o no detección térmica). Verde = procesado recientemente; ámbar = falta data reciente (host NRT LANCE intermitente); rojo = sin pasadas." +
+    const mtxt = el("span", "vc-mon-txt"); mtxt.textContent = " " + textoMonitorTarjeta(fresh);   // S222
+    mon.title = tituloMonitorTarjeta(lastTime) + "Frescura del MONITOREO: última pasada satelital NOCTURNA procesada (haya o no detección térmica). Verde = procesado recientemente; ámbar = falta data reciente (host NRT LANCE intermitente); rojo = sin pasadas." +
       " Las pasadas de día no cuentan.";   // S225: la próxima pasada salió de la tarjeta
     mon.append(mdot, mtxt);
 
     card.appendChild(hdr);
-    // S222: la línea del dato nuevo con su botón «visto», que apaga el recuadro sin abrir el volcán.
+    // S222: el botón que apaga el recuadro sin abrir el volcán. S239: sin la frase «dato nuevo», que repetía el parpadeo; el
+    // lector de pantalla, que no ve el recuadro, la recibe en el rótulo del botón.
     if (nuevo) {
       const fila = el("div", "vc-dato-nuevo");
-      fila.title = "Llegó una pasada con anomalía que este navegador no había visto (se apaga sola a las 12 h).";
-      const t = el("span"); t.textContent = "● dato nuevo";
-      const visto = el("button", "vc-visto"); visto.type = "button"; visto.textContent = "visto";
-      visto.title = "Dar por vista la pasada nueva: apaga el recuadro rojo de esta tarjeta.";
+      const visto = el("button", "vc-visto"); visto.type = "button"; visto.textContent = "✓";
+      visto.title = "Dato nuevo: llegó una pasada con anomalía que este navegador no había visto. Clic para darla por vista y apagar el recuadro rojo (se apaga solo a las 12 h).";
+      visto.setAttribute("aria-label", "Dato nuevo en " + v.display + ": dar por visto");
       visto.addEventListener("click", (ev) => { ev.stopPropagation(); marcarVistoTarjeta(v.name); quitarRecuadro(v.name); pintarAvisoNuevos(); });
-      fila.append(t, visto);
+      fila.append(visto);
       card.appendChild(fila);
     }
     if (compacta) { if (vrp > 0) card.append(vrpEl, vrpSub); }
@@ -3522,7 +3525,7 @@ function renderDetail() {
   // encabezado decía «Sin datos» a un volcán con pasadas medidas, y la tarjeta de al lado «Sin anomalía». La pasada que
   // cuenta es la del sensor y el período que se miran: «Sin anomalía» sólo si ESA vista tiene una pasada de las últimas 48 h.
   _pintarRotuloDetalle = () => {   // S236: también al llegar la nube, sin redibujar el detalle (el mapa que la persona movió se queda)
-    badge.textContent = rotuloVolcan(level, filtered, v.name, d.records) + " · máx " + Periodo.rotuloCorto(currentPeriodo); badge.classList.toggle("rotulo-nube", badge.textContent.includes("cubierto"));
+    badge.textContent = rotuloVolcan(level, filtered, v.name, d.records) + " · máx " + Periodo.rotuloCorto(currentPeriodo); badge.classList.toggle("rotulo-nube", /^Nublado/.test(badge.textContent));
     badge.title = "Nivel del MÁXIMO del período (" + Periodo.rotulo(currentPeriodo) + "). La tarjeta muestra la última detección publicada (48 h), que puede ser de una pasada anterior a la última." + (level.key === "nd" ? " " + tituloNube(d.records, v.name) : "");   // S192 (F5-114): antes decía «la última pasada»
   };
   _pintarRotuloDetalle();
@@ -5561,7 +5564,7 @@ function buildAlertSummary() {
     const l = el("span", "ab-label");
     const nombre = el("b"); nombre.textContent = v.display;
     l.append(nombre, document.createElement("br"),
-             document.createTextNode((ETIQUETA_SENSOR[sensorGroup(det.sensor)] || nombreSensor(det.sensor)) + " · " + fmtLocalCL(det.datetime_utc)));
+             document.createTextNode((ETIQUETA_SENSOR[sensorGroup(det.sensor)] || nombreSensor(det.sensor)) + " · " + horaTarjeta(det.datetime_utc)));
     ponerProvisorio(l, "marca-provisorio", det.rec);   // S219: la detección sin su Standard, como en la tarjeta y la tabla
     const EP = typeof EvaluacionPreliminares !== "undefined" ? EvaluacionPreliminares : null;   // S230 (fase 2): sólo rotula; el orden es el de ultimasDeteccionesBarra
     const sinRep = !!EP && EP.sinReplica(EP.marcas, v, det);
