@@ -36,6 +36,7 @@
     .ficha .f { font-size:.68rem; color:var(--muted); margin-top:3px; }
     .ficha .n { font-size:.72rem; }
     .ficha.nube { opacity:.55; }
+    .ficha.sinmedir { border:1px dashed #ff8fd0; padding:8px 5px; }
     .ficha.landsat { border-color:#2f6f8f; }
     .graf { position:relative; height:230px; margin-bottom:10px; }
     #modal { position:fixed; inset:0; background:rgba(0,0,0,.82); display:none; align-items:center; justify-content:center; z-index:9; }
@@ -84,6 +85,12 @@
     nube o pluma sobre el cráter es «no observable», no «frío». El visor marca «nube o nieve» cuando el cero tiene la
     mitad o más del área tapada; con menos muestra el conteo y, al lado, cuánto estaba tapado (por ejemplo,
     «0 px · 40 % tapado»): ese cero tampoco descarta calor bajo la parte tapada. Se comparan tendencias.<br>
+    <b>Días sin punto.</b> Un día vacío no quiere decir que el volcán estuviera en calma. Si el satélite pasó pero la toma
+    no sirvió, el visor pone «sin medición» y la causa (la escena no cubría toda el área, o el archivo no se pudo leer),
+    con un rombo rosado en (a). Un día sin
+    punto ni rombo puede ser un día sin pasada, una toma que todavía no llega al catálogo o que no se alcanzó a buscar, una fecha de
+    antes de la carga de ese satélite en esta área, o una toma en cero que «sólo tomas con píxeles NHI» esconde. Desde el 2026-12-24 se guarda la causa
+    de cada toma descartada; de las anteriores sólo se sabe que se revisaron.<br>
     <b>Landsat 8/9</b> (OLI, mismas longitudes de onda, mismo índice con las reglas de Landsat del NHI Tool) agrega
     tomas en días sin Sentinel-2, pero con píxel de 30 m: cada píxel cubre 2,25 veces el área de uno de 20 m, así que la
     misma fuente da menos píxeles y más mezclados con roca fría; una fuente de pocos metros que en 20 m pasa el umbral

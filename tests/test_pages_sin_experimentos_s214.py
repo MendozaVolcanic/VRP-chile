@@ -136,3 +136,95 @@ def test_control_sitio_sano_sale_0(tmp_path):
                           "data/_f70_a/x.json": "{}"})
     assert podar.main([str(s)]) == 0
     assert not (s / "data/_f70_a").exists()
+
+
+# ── S237 (decisión 6 de S236, aprobada por Nicolás el 2026-12-24): los 34 JSON de abril del detector anterior ──────────
+# POR QUÉ: data/mirova_equivalent/ guarda, además de los 11 con MIROVA, una semana de abril de 2026 de otros 34 volcanes,
+# medida con el detector de entonces. Ninguna página los lee (los preliminares salen de la sombra), pero quien baje el
+# archivo por su dirección creería que es el estado del volcán. Salen del sitio y se quedan en el repositorio.
+
+VOLCANES_JS = """const VOLCANOES_ALL = [
+  { name: "Lascar", display: "Láscar", hasMirova: true, vent_lat: -23 },  { name: "Socompa", display: "Socompa" },
+  { name: "Antuco", display: "Antuco", radius_km: 10 },  { name: "Copahue", inner_radius_km: 4, hasMirova: true },
+  { name: "Osorno", hasMirova: false },
+];"""
+
+
+def _sitio_volcanes(tmp_path, js=VOLCANES_JS, **otros):
+    d = {"index.html": "", "volcanes.js": js, "data/mirova/Antuco.json": "{}", "data/experimental/Antuco.json": "{}"}
+    d.update({f"data/mirova_equivalent/{v}.json": "x" * 100 for v in ("Lascar", "Antuco", "Copahue", "Osorno")})
+    return _sitio(tmp_path, {**d, **otros})
+
+
+def _quedan(s):
+    return sorted(p.name for p in (s / "data/mirova_equivalent").iterdir())
+
+
+def test_saca_los_volcanes_que_no_publican_desde_esa_carpeta(tmp_path, capsys):
+    s = _sitio_volcanes(tmp_path)
+    assert podar.main([str(s)]) == 0
+    assert _quedan(s) == ["Copahue.json", "Lascar.json"]
+    assert (s / "data/mirova/Antuco.json").exists() and (s / "data/experimental/Antuco.json").exists(), "sólo esa carpeta"
+    out = capsys.readouterr().out
+    assert "2 (Antuco, Osorno)" in out and "::warning::" not in out
+
+
+def test_el_tamano_cuenta_los_volcanes_sacados(tmp_path):
+    _, _, antes, despues = podar.podar(_sitio_volcanes(tmp_path))
+    assert antes - despues == 200
+
+
+def test_una_direccion_web_en_la_entrada_no_esconde_la_marca(tmp_path):
+    s = _sitio_volcanes(tmp_path, js=VOLCANES_JS.replace('display: "Láscar"', 'url: "https://ejemplo.cl"'))
+    assert podar.main([str(s)]) == 0 and _quedan(s) == ["Copahue.json", "Lascar.json"]
+
+
+def test_medir_no_saca_volcanes(tmp_path):
+    s = _sitio_volcanes(tmp_path)
+    assert podar.main([str(s), "--medir"]) == 0 and len(_quedan(s)) == 4
+
+
+def test_un_volcan_que_una_pagina_pide_por_su_nombre_se_queda(tmp_path):
+    s = _sitio_volcanes(tmp_path, **{"otra.html": 'fetch("data/mirova_equivalent/Antuco.json")'})
+    podar.podar(s)
+    assert _quedan(s) == ["Antuco.json", "Copahue.json", "Lascar.json"]
+
+
+def test_si_la_lista_no_se_entiende_no_saca_ninguno_y_avisa(tmp_path, capsys):
+    """Un volcanes.js con otra forma no puede vaciar la carpeta que lee el tablero, ni frenar la publicación."""
+    for js in ("const VOLCANOES_ALL = [];", VOLCANES_JS.replace('name: "Lascar"', 'name: "Otro"'),
+               # Verificador de #1436 (H8): una entrada que la expresión no calza se perdía sin aviso.
+               *[VOLCANES_JS.replace("hasMirova: true, vent", m + ", vent") for m in ("hasMirova : true", '"hasMirova": true', "hasMirova: !0")],
+               VOLCANES_JS.replace('display: "Láscar"', 'links: { a: 1 }'), VOLCANES_JS.replace('name: "Lascar"', "name: 'Lascar'"),
+               VOLCANES_JS.replace('name: "Lascar", display: "Láscar", hasMirova: true', 'hasMirova: true, name: "Lascar"')):
+        s = _sitio_volcanes(tmp_path / str(abs(hash(js))), js=js)
+        assert podar.main([str(s)]) == 0 and len(_quedan(s)) == 4
+        assert "::warning::" in capsys.readouterr().out
+
+
+def _listas_del_frontend():
+    """Los volcanes que cada página pide a data/mirova_equivalent, leídos de su lista."""
+    beyond = (ROOT / "frontend/experimental/beyond-mirova.html").read_text(encoding="utf-8")
+    diario = (ROOT / "frontend/diario.html").read_text(encoding="utf-8")
+    bloque = lambda t, ini: t[t.index(ini):t.index("];", t.index(ini))]
+    nombres = lambda t: set(re.findall(r'name:\s*"(\w+)"', t))
+    return nombres(bloque(beyond, "const TIER_A = [")), nombres(bloque(diario, "const TIER_A = ["))
+
+
+def test_control_paginas_reales_todas_las_que_leen_la_carpeta_quedan_con_su_archivo():
+    publican = podar.publicados(ROOT / "frontend")
+    assert len(publican) == 11
+    for lista in _listas_del_frontend():
+        assert len(lista) >= 11 and lista == publican
+
+
+def test_control_el_repositorio_conserva_los_34():
+    """Se sacan del sitio, no del repositorio."""
+    enteros = {p.stem for p in (ROOT / "data/mirova_equivalent").glob("*.json")}
+    assert podar.publicados(ROOT / "frontend") <= enteros
+    assert len(enteros - podar.publicados(ROOT / "frontend")) == 34
+
+
+def test_la_poda_corre_antes_de_armar_los_recientes():
+    run = _paso_prepare()
+    assert run.index("podar_sitio_pages.py _site") < run.index("build_recent_json.py")
