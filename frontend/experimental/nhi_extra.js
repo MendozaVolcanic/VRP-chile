@@ -27,13 +27,13 @@
   function conteos(t, vid) { return (vid && t.variantes && t.variantes[vid]) || t; }
 
   // S239 POR QUÉ: con cientos de recortes no se ve de un vistazo cómo cambió el foco. Uno por mes deja leer la forma y el
-  // tamaño en el tiempo. Se elige la toma con más píxeles calientes del mes (una nube tapa el foco, no lo agranda), y entre
-  // iguales la menos tapada; es el máximo del mes, no su promedio, y la página lo dice. Van de la más antigua a la más nueva.
+  // tamaño en el tiempo. Se elige la toma con más superficie caliente del mes (una nube tapa el foco, no lo agranda), y entre
+  // iguales la menos tapada. Va en área y no en píxeles: uno de Landsat cubre 2,25 de Sentinel-2; es el máximo del mes, no su promedio, y la página lo dice. Van de la más antigua a la más nueva.
   function unaPorMes(tomas) {
-    const mes = new Map(), tapada = (t) => (t.frac_area_brillante != null ? t.frac_area_brillante : (t.nubes_escena_pct || 0) / 100);
+    const mes = new Map(), area = (t) => t.n_total * (t.pixel_m || 20) ** 2, tapada = (t) => (t.frac_area_brillante != null ? t.frac_area_brillante : (t.nubes_escena_pct || 0) / 100);
     for (const t of tomas) {
       const k = t.fecha_utc.slice(0, 7), m = mes.get(k);
-      if (!m || t.n_total > m.n_total || (t.n_total === m.n_total && tapada(t) < tapada(m))) mes.set(k, t);
+      if (!m || area(t) > area(m) || (area(t) === area(m) && tapada(t) < tapada(m))) mes.set(k, t);
     }
     return [...mes.values()].sort((a, b) => (a.fecha_utc < b.fecha_utc ? -1 : 1));
   }

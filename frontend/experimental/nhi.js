@@ -121,6 +121,9 @@ function detalleVariante(t) {
     : `Variante de laboratorio: ${esLandsat(t) ? "no aplica a Landsat" : "todavía sin calcular en esta toma"}<br>`;
 }
 
+// S239: incrustado, el detalle se centra en el marco, que puede quedar a medias bajo el borde de la ventana: se lleva a la vista.
+function aLaVista() { if (new URLSearchParams(location.search).has("incrustado") && window.frameElement) window.frameElement.scrollIntoView({ block: "start" }); }
+
 let turnoToma = 0, turnoArea = 0;   // S235: sólo la última petición pinta
 async function abrir(i) {
   if (!Number.isInteger(i) || i < 0 || i >= estado.tomas.length) return;
@@ -138,7 +141,7 @@ async function abrir(i) {
     Píxeles NHI en el área: <b>${t.n_total}</b> de ${t.n_pix_area} (alta ${t.n_alta}, media-baja ${t.n_media_baja}, extrema ${t.n_extrema}) = ${ha(t.n_total)} ha<br>
     ${detalleVariante(t)}Área tapada por nube o nieve (${(t.banda_brillo || "B5 705 nm").startsWith("QA") ? "máscara QA_PIXEL de USGS" : (t.banda_brillo || "B5 705 nm") + " brillante"}): ${t.frac_area_brillante != null ? Math.round(100 * t.frac_area_brillante) + " %" : "sin dato"}<br>
     Radiancia sumada: ${esLandsat(t) ? "B6" : "B11"} ${t.suma_b1600.toFixed(0)} · ${esLandsat(t) ? "B7" : "B12"} ${t.suma_b2200.toFixed(0)} W m⁻² sr⁻¹ µm⁻¹${t.href_l2a_corregido ? "<br>Ruta del catálogo corregida al bucket L1C." : ""}`;
-  $("modal").style.display = "flex";
+  $("modal").style.display = "flex"; aLaVista();
   marcarFecha(Date.parse(t.fecha_utc));
 }
 
@@ -150,7 +153,7 @@ function abrirHueco(h) {
   estado.sel = estado.tomas.filter((t) => fecha(t) <= h.fecha).length - 0.5;
   $("m-det").innerHTML = `<b>${h.fecha}</b> · ${h.plataforma}<br><b>Sin medición:</b> ${h.texto}.<br>
     El satélite pasó, pero esa toma no dice si había calor o no.`;
-  $("modal").style.display = "flex";
+  $("modal").style.display = "flex"; aLaVista();
   marcarFecha(h.x);
 }
 
@@ -285,7 +288,7 @@ function filtrar() {
   estado.huecosVisibles = estado.huecos.filter((h) => (estado.sensor === "ambos" || h.landsat === (estado.sensor === "landsat")) && h.x >= estado.rango[0]);
   const conNhi = estado.visibles.filter((t) => t.n_total > 0).length;
   $("tit-mosaico").textContent = `Recortes por fecha (${estado.visibles.length} tomas, ${conNhi} con píxeles NHI${estado.huecosVisibles.length ? `; además, ${estado.huecosVisibles.length} sin medición` : ""})`;
-  if ($("sel-recortes").value === "mes") $("tit-mosaico").textContent = "Un recorte por mes: la toma con más píxeles calientes de cada uno";
+  if ($("sel-recortes").value === "mes") $("tit-mosaico").textContent = "Un recorte por mes: la toma con más superficie caliente de cada uno";
   pintarNotaVariante(); pintarMosaico(); pintarGraficos();
 }
 

@@ -329,12 +329,14 @@
   function pintarVista() {
     const c = est.crater, area = est.areas.find(a => a.volcan === est.v.name), marco = $("crater-visor"), falta = $("crater-falta");
     $("contenido").className = c ? "en-crater" : ""; $("crater").hidden = !c;
-    $("tab-series").setAttribute("aria-selected", String(!c)); $("tab-crater").setAttribute("aria-selected", String(c));
+    $("tab-series").setAttribute("aria-pressed", String(!c)); $("tab-crater").setAttribute("aria-pressed", String(c));
     if (!c) { if (est.sinArmar) { est.sinArmar = false; armarPaneles(); } else pintar(); return; }
     marco.hidden = !area; falta.hidden = !!area;
     if (area) {
       const url = "experimental/nhi.html?incrustado=1&area=" + encodeURIComponent(area.id);
-      if (marco.dataset.area !== area.id) { marco.dataset.area = area.id; marco.src = url; }
+      // POR QUÉ replace y no src: cambiar src agrega un paso al historial, y con «Atrás» el marco volvía al volcán anterior bajo
+      // el título del nuevo.
+      if (marco.dataset.area !== area.id) { marco.dataset.area = area.id; if (marco.contentWindow) marco.contentWindow.location.replace(url); else marco.src = url; }
       $("crater-completa").href = "experimental/nhi.html?area=" + encodeURIComponent(area.id);
       return;
     }
@@ -402,6 +404,10 @@
     for (const c of document.querySelectorAll("[data-estado]")) { const k = 2; c.width = 16 * k; c.height = ALTO_BANDA * k; const x = c.getContext("2d"); x.scale(k, k); dibujarEstado(x, c.dataset.estado, 0, 0, 16, null); }
     sel.addEventListener("change", () => abrirVolcan(sel.value));
     $("tab-series").addEventListener("click", () => verCrater(false)); $("tab-crater").addEventListener("click", () => verCrater(true));
+    $("crater-completa").addEventListener("click", () => {   // con varias áreas, la que se está mirando en el marco
+      const w = $("crater-visor").contentWindow, a = !$("crater-visor").hidden && w && new URLSearchParams(w.location.search).get("area");
+      if (a) $("crater-completa").href = "experimental/nhi.html?area=" + encodeURIComponent(a);
+    });
     for (const b of document.querySelectorAll("[data-dias]")) b.addEventListener("click", () => fijarPeriodo({ dias: +b.dataset.dias }));
     const rango = () => { const a = Periodo.fechaValida($("desde").value), b = Periodo.fechaValida($("hasta").value); if (a && b && a >= PRIMER_DIA && a <= b) fijarPeriodo({ desde: a, hasta: b }); };
     $("desde").addEventListener("change", rango); $("hasta").addEventListener("change", rango);

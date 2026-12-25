@@ -34,6 +34,24 @@ def test_entre_ceros_se_muestra_el_menos_tapado_y_un_mes_todo_nublado_no_desapar
     assert _mes(sin_area) == ["y"]
 
 
+def test_el_mayor_del_mes_va_en_area_y_no_en_pixeles():
+    s2, landsat = dict(_t("s2", "2026-01-05", 8), pixel_m=20), dict(_t("l", "2026-01-20", 5), pixel_m=30)   # 0,32 contra 0,45 ha
+    assert _mes([s2, landsat]) == ["l"] and _mes([landsat, s2]) == ["l"]
+
+
+def test_cambiar_de_volcan_no_deja_pasos_en_el_historial_del_marco():
+    # Con src, «Atrás» devolvía el marco a Láscar mientras el título decía Villarrica.
+    r = P._pagina("""
+      const red = (u, s) => u.includes('indice.json') ? {areas: [{id: 'l', nombre: 'Láscar, x', volcan: 'Lascar'}, {id: 'v', nombre: 'Villarrica, x', volcan: 'Villarrica'}]} : base(u, s);
+      const p = pagina('?volcano=Lascar&vista=crater', red, async () => null), v = [];
+      p.document.getElementById('crater-visor').contentWindow = {location: {replace: u => v.push(u), search: '?incrustado=1&area=otra'}}; await espera(150);
+      p.ids.volcan.value = 'Villarrica'; p.ids.volcan.oye.change(); await espera(50);
+      p.ids['crater-completa'].oye.click();
+      process.stdout.write(JSON.stringify([v, p.ids['crater-visor'].src || null, p.ids['crater-completa'].href]), () => process.exit(0));""")
+    assert r[0] == ["experimental/nhi.html?incrustado=1&area=l", "experimental/nhi.html?incrustado=1&area=v"] and r[1] is None
+    assert r[2] == "experimental/nhi.html?area=otra"
+
+
 def _visor(busqueda, prueba):
     previo = V.ARNES
     V.ARNES = previo.replace('search: "?area=a"', 'search: "%s"' % busqueda).replace(

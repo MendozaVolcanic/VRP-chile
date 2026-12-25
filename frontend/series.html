@@ -18,8 +18,8 @@
 <main id="contenido">
   <p id="aviso-carga" class="falla"></p>
   <h1 id="nombre">Leyendo…</h1>
-  <div class="pestanas" role="tablist" aria-label="Vistas del volcán">
-    <button type="button" role="tab" id="tab-series" aria-controls="paneles">Series de tiempo</button><button type="button" role="tab" id="tab-crater" aria-controls="crater">Cráter por fecha</button>
+  <div class="pestanas" role="group" aria-label="Vistas del volcán">
+    <button type="button" id="tab-series">Series de tiempo</button><button type="button" id="tab-crater">Cráter por fecha</button>
   </div>
   <div class="barra" role="toolbar" aria-label="Volcán y período">
     <label class="vol">Volcán <select id="volcan"></select></label>
@@ -48,9 +48,9 @@
   <p id="notas" class="nota falla"></p>
   <div id="paneles"></div>
   <details id="tabla"><summary>Ver los datos en una tabla</summary><p class="nota"><span id="tabla-nota"></span> <button type="button" id="csv">Bajar CSV</button></p><div id="tabla-caja"></div></details>
-  <section id="crater" role="tabpanel" aria-labelledby="tab-crater" hidden>
-    <p class="nota">Cómo cambia la superficie caliente del cráter, vista de día con Sentinel-2 (píxel de 20 m): un recorte por mes y, al lado, los
-      píxeles calientes, su radiancia y el VRP de noche. <span class="etiqueta">Laboratorio</span> No es MIROVA ni entra al VRP o a las alertas.
+  <section id="crater" aria-label="Cráter por fecha" hidden>
+    <p class="nota">Cómo cambia la superficie caliente del cráter (en Cordón Caulle, también de sus campos geotermales), vista de día con Sentinel-2
+      o Landsat: un recorte por mes, los píxeles calientes, su radiancia y el VRP de noche. <span class="etiqueta">Laboratorio</span> No es MIROVA ni entra al VRP o a las alertas.
       Un cero con nube o nieve no quiere decir que esté frío. <a id="crater-completa" href="experimental/nhi.html">Página completa y cómo leerlo</a></p>
     <p id="crater-falta" class="nota" hidden></p>
     <iframe id="crater-visor" title="Recortes del cráter por fecha y sus gráficos" hidden></iframe>
