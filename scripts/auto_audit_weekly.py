@@ -719,26 +719,24 @@ def recall_por_pasada(mir, pasadas_mir, pasadas_nuestras, vistos, sensores, vols
     denominador que el recall por noche (noches con algún record nuestro) y cuenta las que aciertan en alguna
     pasada de MIROVA: es lo que `n_misma_pasada` de estratificar_magnitud NO mide (hallazgo 312).
     `pasadas_mir`: {(volcán, sensor): ['YYYY-MM-DD HH:MM:SS', ...]} (pasadas_mirova); `pasadas_nuestras`:
-    {(volcán, sensor): [('YYYY-MM-DD HH:MM', dash), ...]} (nuestros_por_noche)."""
+    {(volcán, sensor): [('YYYY-MM-DD HH:MM', dash), ...]} (nuestros_por_noche).
+    S238 (B-03 de la ronda 17 de Codex, aprobado por Nicolás el 2026-12-25): cada record se usa una vez. POR QUÉ: un record es
+    una foto; no puede dar por vistas dos pasadas de MIROVA. Entre dos records de la pasada manda el que publica."""
     nuestras = {k: sorted((datetime.fromisoformat(t[:16]), d) for t, d in v) for k, v in pasadas_nuestras.items()}
     cont = defaultdict(lambda: defaultdict(int))
     for (vol, b), instantes in pasadas_mir.items():
         if b not in sensores or vol not in vols:
             continue
         lista = nuestras.get((vol, b), [])
-        ts = [t for t, _ in lista]
+        par = dict(parear_uno_a_uno([_seg(datetime.fromisoformat(t[:19])) for t in instantes], [_seg(t) for t, _ in lista],
+                                    TOL_PASADA_S, preferir=[d for _, d in lista]))
         acierto_noche = {}
-        for t_txt in instantes:
+        for i, t_txt in enumerate(instantes):
             fecha = t_txt[:10]
             if (vol, b, fecha) not in mir:
                 continue
-            t = datetime.fromisoformat(t_txt[:19])
-            i = bisect.bisect_left(ts, t - timedelta(seconds=TOL_PASADA_S))
-            cand = []
-            while i < len(ts) and ts[i] <= t + timedelta(seconds=TOL_PASADA_S):
-                cand.append(lista[i][1])
-                i += 1
-            acierto = any(cand)
+            cand = i in par
+            acierto = cand and bool(lista[par[i]][1])
             for k in (b, f"{vol}|{b}"):
                 if cand:
                     cont[k]["n_pasadas"] += 1
@@ -804,9 +802,14 @@ def pasadas_mirova(alertas, coords, win):
 LUCES = ("noche", "dia")
 
 
-def parear_uno_a_uno(a, b, tol_s):
+def _seg(t):
+    return (t - datetime(2000, 1, 1)).total_seconds()
+
+
+def parear_uno_a_uno(a, b, tol_s, preferir=None):
     """Pares (i, j) de dos listas de instantes en segundos a `tol_s` o menos, cada elemento en un solo par: el mayor
-    número de pares y, entre esos, el de menor diferencia total. Tomar primero el más cercano puede perder un par."""
+    número de pares y, entre esos, el de menor diferencia total. Tomar primero el más cercano puede perder un par.
+    `preferir` (S238, una marca por elemento de `b`): antes de la diferencia de tiempo gana el pareo con más marcados."""
     puntos = sorted([(t, 0, i) for i, t in enumerate(a)] + [(t, 1, j) for j, t in enumerate(b)])
     grupos, pares = [], []
     for k, p in enumerate(puntos):
@@ -814,16 +817,17 @@ def parear_uno_a_uno(a, b, tol_s):
             grupos.append(([], []))
         grupos[-1][p[1]].append((p[0], p[2]))
     for ga, gb in grupos:   # grupos chicos: las pasadas de un sensor están a decenas de minutos
-        mejor = [[(0, 0.0, ())] * (len(gb) + 1) for _ in range(len(ga) + 1)]
+        mejor = [[(0, 0, 0.0, ())] * (len(gb) + 1) for _ in range(len(ga) + 1)]
         for i in range(1, len(ga) + 1):
             for j in range(1, len(gb) + 1):
                 opciones = [mejor[i - 1][j], mejor[i][j - 1]]
                 d = abs(ga[i - 1][0] - gb[j - 1][0])
                 if d <= tol_s:
-                    n, costo, previos = mejor[i - 1][j - 1]
-                    opciones.append((n + 1, costo - d, previos + ((ga[i - 1][1], gb[j - 1][1]),)))
-                mejor[i][j] = max(opciones, key=lambda o: o[:2])
-        pares.extend(mejor[-1][-1][2])
+                    n, marcados, costo, previos = mejor[i - 1][j - 1]
+                    marcados += bool(preferir and preferir[gb[j - 1][1]])
+                    opciones.append((n + 1, marcados, costo - d, previos + ((ga[i - 1][1], gb[j - 1][1]),)))
+                mejor[i][j] = max(opciones, key=lambda o: o[:3])
+        pares.extend(mejor[-1][-1][3])
     return pares
 
 
@@ -845,24 +849,25 @@ def pasadas_mirova_con_vrp(alertas, coords, win):
     return out
 
 
-def paridad_por_pasada(pasadas_mir, pasadas_pub, coords, incluir=None):
+def paridad_por_pasada(pasadas_mir, pasadas_pub, coords, incluir=None, preferir_publicada=False):
     """Recall y razón de potencia por pasada pareada, por sensor y por volcán, con día y noche aparte.
 
     `pasadas_mir`: pasadas_mirova_con_vrp; `pasadas_pub`: {(volcán, sensor): [('YYYY-MM-DD HH:MM', publica, MW), ...]}
     (nuestros_por_noche). `incluir(volcán, sensor, fecha)` recorta las pasadas de MIROVA que se cuentan, después de parear.
     Sin record nuestro a ±TOL_PASADA_S la pasada va aparte: es «no miramos», no «no vimos» (S150). La razón usa sólo
-    pasadas que publicamos, con VRP de MIROVA conocido (el piso del OCR se cuenta aparte, decisión 9 de S175)."""
+    pasadas que publicamos, con VRP de MIROVA conocido (el piso del OCR se cuenta aparte, decisión 9 de S175).
+    `preferir_publicada` (S238): entre dos records de la pasada, el que publica. Sólo en la cuenta que informa: el aviso de
+    aviso_tabla_noche decide con el pareo que se aprobó."""
     def nuevo():
         return {"n_pasadas": 0, "pasadas_sin_record": 0, "publicadas": 0, "razones_vrp_piso": 0, "razones": []}
     cont = defaultdict(nuevo)
     perdidas = []
-    seg = lambda t: (t - datetime(2000, 1, 1)).total_seconds()  # noqa: E731
     for (vol, b), pas in sorted(pasadas_mir.items()):
         if b not in SENSORS or vol not in VOLS or vol not in coords:
             continue
         nuestras = pasadas_pub.get((vol, b), [])
-        par = dict(parear_uno_a_uno([seg(p[0]) for p in pas],
-                                    [seg(datetime.fromisoformat(x[0][:16])) for x in nuestras], TOL_PASADA_S))
+        par = dict(parear_uno_a_uno([_seg(p[0]) for p in pas], [_seg(datetime.fromisoformat(x[0][:16])) for x in nuestras],
+                                    TOL_PASADA_S, preferir=[x[1] for x in nuestras] if preferir_publicada else None))
         for i, (t, vrp, techo) in enumerate(pas):
             if incluir and not incluir(vol, b, t.strftime("%Y-%m-%d")):
                 continue
@@ -1499,6 +1504,15 @@ def _pasada_propia_descartada(b, latlon, fecha):
     return es_pasada_diurna_descartada(b, latlon[0], latlon[1], dt)
 
 
+def _bajo_tope_o_marcado(vrp, rec):
+    """¿El tablero publica esta potencia? Sobre CAP sólo con `vrp_exceeds_sanity_cap` (mirovaEqVrp, S214).
+
+    POR QUÉ (S238, B-06 de la ronda 17 de Codex, aprobado por Nicolás el 2026-12-25): una erupción grande puede pasar de
+    50.000 MW; store.py la conserva con la marca y el tablero la publica. La auditoría la botaba siempre: salía de la
+    magnitud y contaba como pérdida justo la noche más importante. Sin la marca sigue siendo un número imposible."""
+    return 0 < vrp and (vrp <= CAP or rec.get("vrp_exceeds_sanity_cap") is True)
+
+
 def nuestros_por_noche(records_por_volcan, win, frontera, via_modis=None):
     """Records por noche con los criterios cráter/dash del eje 2 de S119, cada noche SÓLO con los de su
     detector. Los demás se cuentan en `fuera_de_detector` (p. ej. «sin_marca en noche K»; S172: «K en noche
@@ -1548,10 +1562,10 @@ def nuestros_por_noche(records_por_volcan, win, frontera, via_modis=None):
             cdist = pc.get("centroid_dist_km")
             dclass = rec.get("distance_class")
             # S175: cada pasada nuestra con su criterio dash, para el recall por pasada (recall_por_pasada).
-            pasadas[(vol, b)].append((dt[:16], bool((0 < vrp <= CAP) and cdist is not None
+            pasadas[(vol, b)].append((dt[:16], bool(_bajo_tope_o_marcado(vrp, rec) and cdist is not None
                                                     and cdist <= INNER[vol] and (not dclass or dclass == "summit"))))
             pasadas_pub[(vol, b)].append((*pasadas[(vol, b)][-1], None))
-            if (0 < vrp <= CAP) and (cdist is not None and cdist <= INNER[vol]):
+            if _bajo_tope_o_marcado(vrp, rec) and (cdist is not None and cdist <= INNER[vol]):
                 ours[key]["crater"].append(vrp)
                 if not dclass or dclass == "summit":
                     ours[key]["dash"].append(vrp)
@@ -1788,6 +1802,45 @@ def agregar_estratos(out, mir, ours, frontera, vigente, recs_falsas, instantes_m
         falsas["por_cenit"] = falsas_por_cenit(recs_falsas, frontera, vigente, via_modis=via_modis, via=via)
 
 
+def _luz(latlon, fecha):
+    """'dia' si el Sol está sobre el horizonte del volcán. Sin coordenadas o con fecha ilegible, 'noche' (donde se contaba)."""
+    try:
+        dt = datetime.fromisoformat((fecha or "")[:19].strip()).replace(tzinfo=timezone.utc)
+    except ValueError:
+        return "noche"
+    return "dia" if latlon and _solar_elevation(latlon[0], latlon[1], dt) > 0 else "noche"
+
+
+def recall_por_luz(alertas, records_por_volcan, coords, win, frontera, via_modis, desde_plat, vigente):
+    """{'noche': recall_por_sensor, 'dia': recall_por_sensor}: la cuenta de siempre, hecha aparte con las alertas y los
+    records de cada luz, del detector vigente de cada sensor y con sus propias pérdidas aceptadas.
+
+    POR QUÉ (S238, R16FAD-104 de la ronda 16 de Codex, aprobado por Nicolás el 2026-12-25): de día el Sol reflejado obliga a un
+    umbral mucho más alto que de noche; son dos problemas físicos. Por fecha UTC un acierto de noche tapaba la alerta diurna
+    perdida, y las pérdidas de día podían sacar de banda a la noche. RECALL_MIN es de la noche (se calibró en S119, cuando
+    no se procesaba el día) y juzga la noche; el día se informa y no decide hasta que se apruebe su límite."""
+    out = {}
+    for z in LUCES:
+        al = [a for a in alertas if _luz(coords.get(a["volcano"]), a["fecha_utc"]) == z]
+        recs = {v: [r for r in rs if _luz(coords.get(v), r.get("datetime_utc")) == z] for v, rs in records_por_volcan.items()}
+        mir, _ = partir_por_plataformas(noches_mirova(al, coords, win)[0], desde_plat)
+        mir = {k: v for k, v in mir.items()
+               if detector_de_noche(k[2], frontera, k[1], via_modis) == detector_vigente_de(k[1], vigente, via_modis)}
+        n = nuestros_por_noche(recs, win, frontera, via_modis=via_modis)
+        try:
+            aceptadas = noches_aceptadas(al, coords, win)
+        except Exception as e:  # noqa: BLE001  (igual que en main: sin descuento sale un aviso de más, no una semana sin auditar)
+            aceptadas = frozenset()
+            print(f"::warning::no se pudieron descontar las pérdidas aceptadas de {z}: {type(e).__name__}: {str(e)[:200]}")
+        out[z] = recall_por_sensor(mir, n["vistos"], n["ours"], SENSORS, set(VOLS), aceptadas)
+    return out
+
+
+def recall_que_decide(ev):
+    """El recall que juzga la banda: el de noche (S238) o, si no se pudo calcular por luz, el de siempre."""
+    return (ev.get("recall_por_luz") or {}).get("noche") or ev["recall"]
+
+
 def evaluacion_vigente(por_detector, vigente, via_modis=None):
     """S172: la evaluación que decide los flags. Sin la vía, la del vigente tal cual (lo de S156). Con la vía, cada sensor
     toma la de su detector (recall y magnitud publicada; `detector_por_sensor` dice de quién es cada uno). Las magnitudes
@@ -1839,15 +1892,16 @@ def flags_de_evaluacion(ev):
     para publicación (A115: no inventar un umbral). La publicación la protege la lista nominal de
     alertas protegidas (flags_protegidas)."""
     flags = []
+    recall, luz = recall_que_decide(ev), "de noche, " if ev.get("recall_por_luz") else ""
     for s in SENSORS:
-        r = ev["recall"][s]
+        r = recall[s]
         # S238: la banda juzga sin las pérdidas aceptadas. El mínimo se mira ANTES de descontar: si no, aceptar una noche
         # dejaría 14 y callaría una pérdida nueva.
         k = r.get("noches_descontadas", 0)
         pct = r["recall_crater_sin_aceptadas_pct"] if k else r["recall_crater_pct"]
         if r["n_noches"] >= MIN_N_RECALL and pct is not None and pct < RECALL_MIN[s]:
             det = (ev.get("detector_por_sensor") or {}).get(s, ev["detector"])
-            flags.append(f"recall {s} {pct}% < banda {RECALL_MIN[s]}% (n={r['n_noches'] - k}, detector {det}"
+            flags.append(f"recall {s} {pct}% < banda {RECALL_MIN[s]}% ({luz}n={r['n_noches'] - k}, detector {det}"
                          + (f"; {texto_descontadas(k)}" if k else "") + ")")
     for k, m in ev["magnitud_publicada_by_vol_sensor"].items():
         vol, s = k.split("|")
@@ -2063,6 +2117,8 @@ def linea_historial(out, cobertura_pct, gt_stale_dias):
             "plataformas_juzga_desde": (out.get("plataformas") or {}).get("juzga_desde"),
             "cobertura_pct": cobertura_pct, "gt_stale_dias": gt_stale_dias,
             "recall": {s: out["recall"][s]["recall_crater_pct"] for s in SENSORS},
+            "recall_por_luz": {z: {s: r[s]["recall_crater_pct"] for s in SENSORS}   # S238
+                               for z, r in (out.get("recall_por_luz") or {}).items()},
             # S175: el recall por pasada, al lado (None en las líneas de un audit que no lo calculaba).
             "recall_por_pasada": {s: ((out.get("recall_por_pasada") or {}).get("por_sensor") or {}).get(s, {})
                                   .get("recall_pasada_pct") for s in SENSORS},
@@ -2143,9 +2199,17 @@ def main():
          if detector_de_noche(k[2], frontera, k[1], via_modis) == detector_vigente_de(k[1], vigente, via_modis)},
         vistos, ours, SENSORS, set(VOLS))
 
+    # S238: noche y día aparte. Si la cuenta se cae, decide la de siempre y el veredicto queda DEGRADADO.
+    # `ev` puede ser el mismo objeto de por_detector (sin la vía): se copia para no colarle la clave.
+    ev, error_luz = dict(ev), None
+    try:
+        ev["recall_por_luz"] = recall_por_luz(alertas_d9, records_por_volcan, coords, win, frontera, via_modis, desde_plat, vigente)
+    except Exception as e:  # noqa: BLE001
+        ev["recall_por_luz"], error_luz = None, f"{type(e).__name__}: {str(e)[:200]}"
+
     # 4. Flags contra bandas
     flags = flags_de_evaluacion(ev)
-    sin_juzgar = sensores_sin_juzgar(ev["recall"], desde_plat, ceses, mir_aparte, via_modis=via_modis)
+    sin_juzgar = sensores_sin_juzgar(recall_que_decide(ev), desde_plat, ceses, mir_aparte, via_modis=via_modis)
     if integrity["parse_errors"]:
         flags.append(f"integridad: {len(integrity['parse_errors'])} JSON con parse error")
     if integrity["duplicates_total"]:
@@ -2229,6 +2293,8 @@ def main():
     # S216 (verificador de #1254, D2): el día de VIIRS encendido sin records diurnos es una ceguera, no un verde.
     cobertura_avisos.extend(avisos_dia_viirs_sin_records(records_por_volcan, win, today, coords))
     cobertura_avisos.extend(avisos_tabla)   # S237
+    if error_luz:
+        cobertura_avisos.append(f"no se pudo separar el recall por luz (noche y día); juzgó la cuenta junta: {error_luz}")
 
     cobertura = {
         "cobertura_propia_pct": cobertura_pct,
@@ -2287,6 +2353,7 @@ def main():
                      "records de su detector, flags sólo del vigente, D-9 SN, magnitud publicada por volcán "
                      "y sensor, alertas protegidas (lectura A) nominales"),
         "recall": ev["recall"],
+        "recall_por_luz": ev["recall_por_luz"],   # S238: la noche decide la banda; el día informa
         # S175 (hallazgos 304, 308, V2-02): al lado del recall por noche; informa, no decide flags.
         "recall_por_pasada": ev["recall_por_pasada"],
         "paridad_tabla_noche": tabla_noche,   # S237: decide flags (PERDIDAS_MAX_TABLA_NOCHE)
@@ -2346,9 +2413,9 @@ def main():
                      f"{TOL_PASADA_S} s o menos, cada record una vez, D-9 {REGLA_MINIMAS}; razón = MW nuestros / MW de MIROVA; "
                      "informa, no decide; lo que decide es paridad_tabla_noche (tabla sola, de noche, S237)"),
             "decide": {"recall": False, "magnitud": False},
-            "ventana": paridad_por_pasada(pas_vrp, nuestros["pasadas_pub"], coords, incluir=_del_vigente),
+            "ventana": paridad_por_pasada(pas_vrp, nuestros["pasadas_pub"], coords, incluir=_del_vigente, preferir_publicada=True),
             "desde_cese": paridad_por_pasada(
-                pas_vrp, nuestros["pasadas_pub"], coords,
+                pas_vrp, nuestros["pasadas_pub"], coords, preferir_publicada=True,
                 incluir=lambda v, b, f: _del_vigente(v, b, f) and not es_aparte(b, f, desde_plat))}
         lineas_pasada = lineas_paridad_por_pasada(out["paridad_por_pasada"]["ventana"])
     except Exception as e:  # noqa: BLE001
@@ -2375,11 +2442,14 @@ def main():
             print(f"  [{det}] {s:<9} recall crater {r['recall_crater_pct']}% "
                   f"publicación {r['recall_dash_pct']}% (n={r['n_noches']})")
             print(linea_recall_por_pasada(det, s, e["recall_por_pasada"]["por_sensor"][s]))
-    for s in SENSORS:
-        k = ev["recall"][s].get("noches_descontadas")
-        if k:
-            print(f"BANDA DE RECALL {s}: {texto_descontadas(k)}; sin ellas, {ev['recall'][s]['recall_crater_sin_aceptadas_pct']}% "
-                  f"(con ellas, {ev['recall'][s]['recall_crater_pct']}%)")
+    for z, por_s in (ev["recall_por_luz"] or {"noche y día juntos": ev["recall"]}).items():
+        for s in SENSORS:
+            r = por_s[s]
+            k = r.get("noches_descontadas")
+            uso = "no decide" if z == "dia" else f"decide, banda {RECALL_MIN[s]}%"
+            print(f"RECALL POR FECHA, {z.replace('dia', 'día')} ({uso}) {s}: {r['recall_crater_pct']}% (n={r['n_noches']})"
+                  + (f"; {'' if z == 'dia' else f'BANDA DE RECALL {s}: '}{texto_descontadas(k)}; sin ellas, {r['recall_crater_sin_aceptadas_pct']}% "
+                     f"(con ellas, {r['recall_crater_pct']}%)" if k else ""))
     print("PÉRDIDAS PASADA A PASADA, TABLA SOLA, DE NOCHE (decide, S237):")
     for linea in lineas_aviso_tabla_noche(tabla_noche):
         print(linea)
