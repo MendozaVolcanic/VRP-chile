@@ -100,13 +100,13 @@ def test_tarjeta_detalle_mapa_y_mosaico_dicen_cubierto(paginas):
 
 def test_bajo_80_por_ciento_sigue_el_rotulo_de_siempre(paginas):
     for texto in (paginas["nublado"]["porVolcan"]["Villarrica"], paginas["mosaico"]["porVolcan"]["Villarrica"]):
-        assert "Sin anomalía" in texto and "cubierto" not in texto, texto
+        assert "Sin anomalía" in texto and "Nublado" not in texto, texto
 
 
 def test_sin_respuesta_del_modelo_nada_cambia(paginas):
     c = paginas["sin_api"]
     for texto in (c["porVolcan"]["Llaima"], c["detalle"][:400], mapa._popup(c, "Llaima"), paginas["mosaico_sin_api"]["porVolcan"]["Llaima"]):
-        assert "Sin anomalía" in texto and "cubierto" not in texto, texto
+        assert "Sin anomalía" in texto and "Nublado" not in texto, texto
 
 
 def test_el_detalle_abierto_cambia_junto_con_la_tarjeta_sin_redibujarse(paginas):
@@ -120,13 +120,13 @@ def test_el_detalle_abierto_cambia_junto_con_la_tarjeta_sin_redibujarse(paginas)
 def test_la_vista_de_un_sensor_no_contradice_a_la_tarjeta(paginas):
     """VIIRS tapado hace 6 h y MODIS despejado hace 30 h: hubo una pasada que sí pudo ver el cráter."""
     c = paginas["un_sensor"]
-    assert "Sin anomalía" in c["porVolcan"]["Llaima"] and "Sin anomalía" in c["detalle"][:400] and "cubierto" not in c["detalle"][:400]
+    assert "Sin anomalía" in c["porVolcan"]["Llaima"] and "Sin anomalía" in c["detalle"][:400] and "Nublado" not in c["detalle"][:400]
 
 
 def test_una_deteccion_y_una_escena_sin_datos_conservan_su_rotulo(paginas):
     d, s = paginas["deteccion"]["porVolcan"]["Llaima"], paginas["vacia"]["porVolcan"]["Llaima"]
-    assert "Muy Bajo" in d and "cubierto" not in d, d
-    assert "Sin datos" in s and "cubierto" not in s, s
+    assert "Muy Bajo" in d and "Nublado" not in d, d
+    assert "Sin datos" in s and "Nublado" not in s, s
 
 
 def _modulo(cuerpo):

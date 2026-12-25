@@ -78,8 +78,8 @@ console.log(JSON.stringify([null, m(true), m(false)].map(x => A.avisoTarjeta(f, 
     assert sin["texto"] == sobre["texto"] == "💧 calor de lago, no volcánico"
     assert fuera["texto"] == "💧 calor de lago conocido, pero esta detección no cae sobre agua"
     assert "100 %" in sobre["title"] and "38 de las 39" in sobre["title"], "lo que salió de la vista queda en el globo"
-    for src in (IDX, MOS):
-        assert "AguaTablero.avisoTarjeta(" in src
+    assert "fija ? AguaTablero.avisoTarjeta(fija, m)" in IDX and "host.textContent = t.texto" in IDX
+    assert "const t = AguaTablero.avisoTarjeta(fijaAgua, m); ag.textContent = t.texto; ag.title = t.title;" in MOS
 
 
 @necesita_node
@@ -134,6 +134,17 @@ def test_credito_a_mirova_en_todas_las_vistas(pagina):
     franja = html[html.index('<div class="credito-mirova"'):]
     assert re.match(r'<div class="credito-mirova"[^>]*>Basado en el método <a href="https://www\.mirovaweb\.it/"[^>]*>MIROVA</a> '
                     r"\(Coppola et al\.\), Universidad de Turín\. Este tablero no es de MIROVA ni está afiliado a ella\.", franja), franja[:300]
+
+
+def test_botones_de_la_tarjeta_del_mosaico():
+    # El período propio encendido cambia el gráfico: se ve siempre. Sin puntero (celular) se ven todos.
+    css = (FRONT / "tarjetas_mosaico.css").read_text(encoding="utf-8")
+    regla = re.search(r"@media \(hover: hover\) and \(pointer: fine\) \{([\s\S]*?)\n\}", css).group(1)
+    assert ".mini-card .mc-al-pasar:not(.activo) { opacity: 0;" in regla and css.count("opacity: 0;") == 1
+    assert ".mini-card:hover .mc-al-pasar, .mini-card:focus-within .mc-al-pasar { opacity: 1; }" in regla
+    # El ✓ del dato nuevo va en la primera línea y ésta le deja su lugar: más abajo tapaba la hora de la detección.
+    top = int(re.search(r"\.mc-dato-nuevo \{ position: absolute; top: (\d+)px", MOS).group(1))
+    assert top <= 8 and ".mini-card.dato-nuevo .mc-header { padding-right: 32px; }" in MOS
 
 
 def test_el_tope_del_minigrafico_no_pisa_lo_de_arriba():

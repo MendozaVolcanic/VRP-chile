@@ -95,7 +95,7 @@ main { padding: 12px 24px 32px; max-width: 1600px; margin: 0 auto; }
   50%      { border-color: #ff6b6b; box-shadow: 0 0 22px rgba(255,45,45,.95), inset 0 0 10px rgba(255,45,45,.4); }
 }
 @media (prefers-reduced-motion: reduce) { .mini-card.dato-nuevo { animation: none; box-shadow: 0 0 14px rgba(255,45,45,.8); } }
-.mc-dato-nuevo { position: absolute; top: 34px; right: 10px; z-index: 2; }   /* S239: sólo el botón ✓ */
+.mc-dato-nuevo { position: absolute; top: 6px; right: 8px; z-index: 2; } .mini-card.dato-nuevo .mc-header { padding-right: 32px; } @media (pointer: coarse) { .mc-dato-nuevo .mc-visto { min-width: 40px; min-height: 40px; } .mini-card.dato-nuevo .mc-header { padding-right: 46px; min-height: 38px; } }   /* S239: sólo el botón ✓, en la primera línea y con su lugar reservado: más abajo tapaba la hora o «provisorio» */
 .mc-visto, .btn-aviso {
   background: rgba(255,45,45,0.12); color: #ffb3b3; border: 1px solid #ff2d2d; border-radius: 4px;
   font: inherit; font-size: 0.66rem; padding: 1px 8px; cursor: pointer;
@@ -1509,7 +1509,7 @@ function renderMosaico() {
     ]);
     if (esPreliminar(v)) metrics.appendChild(el("div", { className: "mc-preliminar", textContent: "Preliminar", title: ROTULO_PRELIMINAR + ". " + TXT_PRELIMINAR   /* S239 */ }));
     const ev = esPreliminar(v) && typeof EvaluacionPreliminares !== "undefined" ? EvaluacionPreliminares.evaluacionDe(v, EvaluacionPreliminares.marcas) : null;   // S230: qué es lo publicado aquí, según la auditoría (sólo display)
-    if (ev && !EvaluacionPreliminares.enTarjeta(v, ev)) header.firstChild.firstChild.title = ev.corto + ": " + ev.largo;   // S239: ya lo dice otra línea de la tarjeta
+    if (ev && !EvaluacionPreliminares.enTarjeta(v, ev)) header.firstChild.firstChild.firstChild.title = ev.corto + ": " + ev.largo + " Clic para abrir la página del volcán.";   // S239: ya lo dice otra línea de la tarjeta
     else if (ev) metrics.appendChild(el("div", { className: "mc-evaluacion mc-ev-" + ev.clase, textContent: ev.corto, title: ev.largo }));
     const av = esPreliminar(v) && typeof EvaluacionPreliminares !== "undefined" ? EvaluacionPreliminares.avisoFijoDe(v, ev) : null;   // S231: lo que el recálculo no ve (Longaví: incendios)
     if (av) metrics.appendChild(el("div", { className: "mc-aviso-fijo", textContent: "⚠ " + av.corto, title: av.largo }));

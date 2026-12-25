@@ -3667,7 +3667,7 @@ function renderDetail() {
     // S239: en palabras. Se cuentan las alertas (sin RUTINA ni NULO, que son pasadas sin calor), que es lo que dice la frase.
     const nAlertas = mFiltered.filter(m => !/^(NULO|RUTINA)$/i.test(String(m.clasificacion || m.Clasificacion || m["Clasificacion Mirova"] || "")) && parseFloat(m.VRP_MW ?? m.vrp_mw ?? 0) > 0).length;
     banner.textContent = "Pocas alertas de MIROVA en el período (" + nAlertas + "): estas cuentas dicen poco.";
-    banner.title = "Pocas alertas no quiere decir que MIROVA no haya mirado: en un volcán quieto revisa cientos de pasadas sin alertar.";
+    banner.title = "Pocas alertas puede ser que MIROVA miró sin ver calor, o que no tenemos sus pasadas de este período: la cuenta sola no lo distingue.";
     propias.appendChild(banner);   // S180: va con las métricas a las que advierte, en la sección plegada
   }
 

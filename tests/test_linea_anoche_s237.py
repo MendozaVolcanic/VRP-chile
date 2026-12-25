@@ -128,7 +128,8 @@ def test_dice_quien_tuvo_calor_quien_estuvo_cubierto_y_quien_no_se_miro(p, pagin
         assert "Láscar" not in f and _lista(c, "Con detección").startswith("Con detección: Láscar 0.56 MW"), f
     else:
         assert "con detección: Láscar 0.56 MW" in f and not [t for t in c["linea"]["listas"] if t.startswith("Con detección")], f
-    assert "Copahue" not in f and "Tupungatito" not in f, "calor de otra noche o de día"
+    quienes = f if pagina == "mosaico" else _lista(c, "Con detección")   # S239: donde esta página nombra a los que tuvieron calor
+    assert "Copahue" not in quienes and "Tupungatito" not in quienes, "calor de otra noche o de día"
     assert "3 no se pudieron mirar" in f and "1 aún sin procesar" in f, f
     assert "47 cubiertos (nube según modelo)" in f and "1 sin anomalía (1 con pasadas sin medir)" in f, f
     assert not c["linea"]["oculta"]
