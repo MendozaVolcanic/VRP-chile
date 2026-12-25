@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-25T01:06:20Z",
+ "generated_utc": "2026-12-25T03:14:58Z",
  "sensor": "VIIRS750",
  "regla": "experiments/_s176_v375e_adopcion/REGLA_REVERSION_V375E_BORRADOR.md §4",
  "encendido_utc": "2026-11-11 13:39:30",
@@ -81,22 +81,7 @@
  "protegidas_sin_record_produccion": [],
  "espera_sin_record_h": 24,
  "protegidas_calladas_por_k_de_produccion": [],
- "protegidas_sin_publicar_sin_aviso": [
-  {
-   "volcano": "NevadosDeChillan",
-   "sensor": "VIIRS750",
-   "fecha_utc": "2026-11-18 18:42",
-   "instante_utc": "2026-11-18 18:42:01",
-   "vrp_mirova_mw": 3.36,
-   "protegida": true,
-   "minima": false,
-   "referencia_sospechosa": false,
-   "prod_pub": false,
-   "guardia_pub": null,
-   "prod_via": true,
-   "prod_caida_k": null
-  }
- ],
+ "protegidas_sin_publicar_sin_aviso": [],
  "sobrepublicacion": {
   "k": 1,
   "n": 1027,
@@ -151,7 +136,34 @@
   "n_pasadas": 59,
   "protegidas_que_la_guardia_publica_y_prod_calla": []
  },
- "juzgadas": [],
+ "juzgadas": [
+  {
+   "volcano": "NevadosDeChillan",
+   "sensor": "VIIRS750",
+   "fecha_utc": "2026-11-18 18:42",
+   "instante_utc": "2026-11-18 18:42:01",
+   "vrp_mirova_mw": 3.36,
+   "protegida": true,
+   "minima": false,
+   "referencia_sospechosa": false,
+   "prod_pub": false,
+   "guardia_pub": null,
+   "prod_via": true,
+   "prod_caida_k": null,
+   "juicio": {
+    "volcano": "NevadosDeChillan",
+    "sensor": "VIIRS750",
+    "fecha_utc": "2026-11-18 18:42",
+    "motivo_audit": "alerta diurna de MIROVA (3,36 MW) que la vía no reproduce, con NTI y ETI a 1,000 y 0,936 de su umbral diurno; causa desconocida; límite aceptado (D39), issues #1399 y #1402",
+    "vrp_mirova_mw": 3.36,
+    "protegida": true,
+    "decision": "límite aceptado, causa desconocida (pasada diurna): no revertir ni cambiar el detector",
+    "quien": "aprobado por Nicolás el 2026-12-24",
+    "fecha_decision": "2026-12-24",
+    "evidencia": "docs/MIROVA_DIVERGENCES.md, D39; diagnóstico S231 en los comentarios de #1399: fila de la tabla latest.php 3,36 MW, ningún píxel alertado por la vía"
+   }
+  }
+ ],
  "caidas_a_k": [],
  "protegidas_sin_publicar_produccion": [
   {

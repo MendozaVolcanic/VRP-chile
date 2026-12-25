@@ -151,7 +151,7 @@ VOLCANES_JS = """const VOLCANOES_ALL = [
 
 
 def _sitio_volcanes(tmp_path, js=VOLCANES_JS, **otros):
-    d = {"index.html": "", "volcanes.js": js, "data/mirova/Antuco.json": "{}", "data/experimental/Antuco.json": "{}"}
+    d = {"index.html": "", "volcanes.js": js, "data/mirova/Antuco.json": "{}", "data/experimental_v2/Antuco.json": "{}"}
     d.update({f"data/mirova_equivalent/{v}.json": "x" * 100 for v in ("Lascar", "Antuco", "Copahue", "Osorno")})
     return _sitio(tmp_path, {**d, **otros})
 
@@ -164,7 +164,7 @@ def test_saca_los_volcanes_que_no_publican_desde_esa_carpeta(tmp_path, capsys):
     s = _sitio_volcanes(tmp_path)
     assert podar.main([str(s)]) == 0
     assert _quedan(s) == ["Copahue.json", "Lascar.json"]
-    assert (s / "data/mirova/Antuco.json").exists() and (s / "data/experimental/Antuco.json").exists(), "sólo esa carpeta"
+    assert (s / "data/mirova/Antuco.json").exists() and (s / "data/experimental_v2/Antuco.json").exists(), "sólo esa carpeta"
     out = capsys.readouterr().out
     assert "2 (Antuco, Osorno)" in out and "::warning::" not in out
 
@@ -228,3 +228,55 @@ def test_control_el_repositorio_conserva_los_34():
 def test_la_poda_corre_antes_de_armar_los_recientes():
     run = _paso_prepare()
     assert run.index("podar_sitio_pages.py _site") < run.index("build_recent_json.py")
+
+# ── S237 (aprobado por Nicolás el 2026-12-25): data/experimental/, la serie vieja del laboratorio ──────────────────────
+# POR QUÉ: son 84 MB de la configuración anterior a S124. El laboratorio lee data/experimental_v2/ y sólo nombra la vieja
+# en un texto, así que publicarla ocupa el sitio y ofrece una serie que ya no representa nada.
+
+LAB = ('fetchJSON(BASE_PATH + "data/experimental_v2/" + v.name + ".json");  // data/experimental/ es la vieja\n'
+       '"la serie anterior quedó en <code>data/experimental/</code>"')
+
+
+def _sitio_lab(tmp_path, **otros):
+    return _sitio(tmp_path, {"index.html": "", "experimental/index.html": LAB, "data/experimental/Lascar.json": "x" * 700,
+                             "data/experimental_v2/Lascar.json": "{}", "data/experimental_ndc_focus/x.json": "{}", **otros})
+
+
+def test_saca_la_serie_vieja_del_laboratorio_y_nada_mas(tmp_path, capsys):
+    s = _sitio_lab(tmp_path)
+    assert podar.main([str(s)]) == 0
+    assert not (s / "data/experimental").exists()
+    assert (s / "data/experimental_v2/Lascar.json").exists() and (s / "data/experimental_ndc_focus/x.json").exists()
+    assert (s / "experimental/index.html").exists(), "la página del laboratorio no es la carpeta de datos"
+    out = capsys.readouterr().out
+    assert "Series retiradas sacadas del sitio: experimental" in out and "::warning::" not in out
+
+
+def test_la_serie_vieja_cuenta_en_el_tamano_y_medir_no_la_borra(tmp_path):
+    s = _sitio_lab(tmp_path)
+    _, _, antes, despues = podar.podar(s, medir=True)
+    assert antes - despues == 700 and (s / "data/experimental/Lascar.json").exists()
+
+
+def test_si_una_pagina_vuelve_a_pedir_la_serie_vieja_se_queda_y_avisa(tmp_path, capsys):
+    formas = ['fetch("data/experimental/" + v + ".json")', "fetch('data/experimental/' + v)", "fetch(`data/experimental/${v}.json`)",
+              'fetch("data/experimental/Lascar.json")', 'const D = "data/experimental"; fetch(D + "/x.json")']
+    for i, f in enumerate(formas):
+        s = _sitio_lab(tmp_path / str(i), **{"nueva.js": f})
+        assert podar.main([str(s)]) == 0 and (s / "data/experimental/Lascar.json").exists(), f
+        assert "::warning::" in capsys.readouterr().out, f
+
+
+def test_control_ninguna_pagina_real_pide_la_serie_vieja():
+    assert podar.retiradas_que_se_piden(ROOT / "frontend") == set()
+
+
+def test_el_laboratorio_dice_que_la_serie_vieja_no_se_publica():
+    html = (ROOT / "frontend/experimental/index.html").read_text(encoding="utf-8")
+    i = html.index("la serie anterior ")
+    assert "sólo en el repositorio" in html[i:i + 200], html[i:i + 200]
+
+
+def test_un_commit_solo_de_la_serie_vieja_no_dispara_el_deploy():
+    paths = yaml.safe_load(WF.read_text(encoding="utf-8"))["on"]["push"]["paths"]
+    assert "!data/experimental/**" in paths and paths.index("!data/experimental/**") > paths.index("data/**")
