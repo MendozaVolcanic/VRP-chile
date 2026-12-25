@@ -36,6 +36,8 @@ name: Deploy GitHub Pages
       # S214 (decisión 11 del acta S213): los experimentos data/_*/ tampoco van al sitio (scripts/podar_sitio_pages.py);
       # un commit que sólo toca uno no dispara el deploy. Prueba: tests/test_pages_sin_experimentos_s214.py.
       - "!data/_*/**"
+      # S237: ni la serie vieja del laboratorio, que tampoco va al sitio (podar_sitio_pages.py).
+      - "!data/experimental/**"
       - "imagenes/**"
       - "01_05_2026_registro_vrp_consolidado.csv"
       - "latest_consolidado.csv"
@@ -106,14 +108,16 @@ jobs:
           # dashboard queda vacío. Los _recent (~27 MB total) se sirven en la carga
           # inicial; la historia completa se baja bajo demanda (>90 días). NO toca
           # los JSON completos del repo ni el pipeline — solo el artefacto publicado.
-          python scripts/build_recent_json.py --data-dir _site/data/mirova_equivalent
+          # S238 (V16-A3-703): si un volcán no se pudo leer, el guion sale con 1; el sitio se publica igual con los demás
+          # y vigilancia-pages.yml abre el issue, porque exige el reciente de los 11 en el artefacto.
+          python scripts/build_recent_json.py --data-dir _site/data/mirova_equivalent || echo "::warning::no se armaron todos los JSON recientes (data/mirova_equivalent/*_recent.json)"
           # S229: toda la historia de cada volcán con sólo lo que dibuja la tarjeta del mosaico (27 MB los 53, 1,8 MB
           # comprimidos), para 6 meses y «Todo». Lee data/ del repo, no _site (la sombra y la historia ya salieron de
           # ahí). Si falla, el sitio se publica igual: la tarjeta dice que no pudo leer la historia y muestra lo reciente.
           python scripts/build_serie_json.py --data data --salida _site/data/serie || echo "::warning::no se armaron todas las series livianas del mosaico (data/serie)"
           # S230: las pasadas con potencia de los 53 en las columnas del archivo de MIROVA (OSF v2.5), para archivo.html.
           # Lee data/ del repo, como la serie. Si falla, el sitio se publica igual y la página dice que no pudo leer.
-          python scripts/build_archivo_json.py --data data --volcanes volcanoes.yaml --salida _site/data/archivo || echo "::warning::no se armó el archivo de detecciones (data/archivo)"
+          python scripts/build_archivo_json.py --data data --volcanes volcanoes.yaml --salida _site/data/archivo || echo "::warning::no se armó completo el archivo de detecciones (data/archivo)"
           # S230: qué es cada detección publicada de los volcanes preliminares (agua, borde del barrido, sin réplica,
           # VIIRS 750 sin la banda I) y la clase de cada volcán, con los criterios de la auditoría S230 recalculados en
           # cada despliegue. Lee data/ y frontend/ del repo (corre el predicado del tablero en node). Sólo rotula: no

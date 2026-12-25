@@ -219,6 +219,11 @@
     if (!ns.length || ns.some(n => n === null || n < UMBRAL_CUBIERTO)) return null;
     return { n: ns.length, min: Math.min(...ns) };
   }
+  // S237 (anoche.js): hay nubosidad del modelo para todas esas pasadas. Sin ella, «Sin anomalía» no sabe si hubo nube.
+  function hayDato(nombre, pasadas) {
+    const serie = _mem && _mem.series.get(nombre);
+    return (pasadas || []).every(f => nubeEn(serie, Date.parse(String(f).slice(0, 16).replace(" ", "T") + "Z")) !== null);
+  }
   function rotulo(base, nombre, pasadas, ahoraMs) {
     return base === "Sin anomalía" && cubiertoEn48(nombre, pasadas, ahoraMs) ? TEXTO_CUBIERTO : base;
   }
@@ -325,7 +330,7 @@
     return d;
   }
 
-  const NubesTablero = { TEXTO_CUBIERTO, cubiertoEn48, rotulo, tituloCubierto, alLlegar, urlAnio, cargarAnio, noches, franjaPlugin, lineaGlobo, leyendaFranja, ALTO_FRANJA, COLOR, UMBRAL_DESPEJADO, UMBRAL_CUBIERTO, ATRIBUCION, CLASES, clase, urlConsulta, parsear, nubeEn, horaDe,
+  const NubesTablero = { TEXTO_CUBIERTO, cubiertoEn48, hayDato, rotulo, tituloCubierto, alLlegar, urlAnio, cargarAnio, noches, franjaPlugin, lineaGlobo, leyendaFranja, ALTO_FRANJA, COLOR, UMBRAL_DESPEJADO, UMBRAL_CUBIERTO, ATRIBUCION, CLASES, clase, urlConsulta, parsear, nubeEn, horaDe,
                          cargar, linea, pintar, _reiniciar };
   if (typeof module !== "undefined" && module.exports) module.exports = NubesTablero;
   else raiz.NubesTablero = NubesTablero;

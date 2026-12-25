@@ -37,7 +37,7 @@ jobs:
             // S150 (auditoria S150, A-2): sin filtro por evento (el cron externo despacha
             // workflow_dispatch) y pidiendo mas de 3, porque la API puede devolverlas desordenadas o
             // viejas; la funcion ordena, toma las 3 mas nuevas y se niega a decidir si son viejas.
-            const { decidir } = require(`${process.env.GITHUB_WORKSPACE}/scripts/nrt_monitor_decision.js`);
+            const { decidir, describirFallas } = require(`${process.env.GITHUB_WORKSPACE}/scripts/nrt_monitor_decision.js`);
             const { data } = await github.rest.actions.listWorkflowRuns({
               owner: context.repo.owner,
               repo: context.repo.repo,
@@ -67,9 +67,9 @@ jobs:
             });
             const abierto = existing.data.find(i => i.title === TITLE);
 
-            const failures = runs.filter(r => r.conclusion === 'failure' || r.conclusion === 'timed_out');
+            const fallas = describirFallas(runs);
             if (d.accion !== 'alerta') {
-              console.log(`Solo ${failures.length}/${runs.length} fallaron — sin alerta.`);
+              console.log(`Solo ${fallas.n}/${runs.length} fallaron: sin alerta.`);
               // S123: señal de RECUPERACIÓN. Si las 3 últimas salieron verdes y
               // quedó un issue abierto, cerrarlo. Sin esto el issue queda en rojo
               // para siempre y deja de significar algo: #336 lleva abierto desde
@@ -105,7 +105,7 @@ jobs:
               // caída de julio fueron 58 comentarios sobre un incidente ya
               // reportado. El estado queda igual de visible en el cuerpo del issue.
               const cuerpo = 'Estado al ' + new Date().toISOString() + ' — las últimas corridas siguen fallando:\n\n' +
-                failures.map(r => `- [${r.created_at}](${r.html_url}): ${r.conclusion}`).join('\n') +
+                fallas.texto +
                 '\n\n(Este cuerpo se refresca en cada chequeo sin notificar. El escalonamiento ' +
                 'por antigüedad del dato lo lleva `nrt-healthcheck.yml`.)';
               await github.rest.issues.update({
@@ -119,8 +119,8 @@ jobs:
             }
 
             const body = '**Alerta automática del NRT monitor**.\n\n' +
-              `Las últimas ${failures.length} corridas del cron \`nrt.yml\` fallaron:\n\n` +
-              failures.map(r => `- [${r.created_at}](${r.html_url}): ${r.conclusion}`).join('\n') +
+              `Las últimas ${fallas.n} corridas del cron \`nrt.yml\` fallaron:\n\n` +
+              fallas.texto +
               '\n\nVerificar:\n' +
               '1. ¿Cambió algo en el último merge a `main`?\n' +
               '2. ¿NASA Earthdata (CMR / LANCE) está caído? (https://lance.modaps.eosdis.nasa.gov/)\n' +
