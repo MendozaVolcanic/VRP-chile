@@ -330,7 +330,7 @@ def test_todo_flujo_que_escribe_estos_archivos_une_antes_de_subir():
         if not sucio.search(run) or "-X theirs" not in re.sub(r"(?m)^\s*#.*$", "", run):
             continue
         vistos.add(nombre.split(":")[0])
-        if not re.search(r'git pull --rebase -X theirs origin main && python scripts/validar_tras_rebase\.py "\$PROPIO" && git push', run):
+        if not re.search(r'git fetch --no-tags --depth=1 origin main && \{ \[ "\$\(git rev-parse FETCH_HEAD\)" != "\$SUBI" \] \|\| exit 0; \} && git reset -q --keep "\$PROPIO" && git rebase -X theirs --onto FETCH_HEAD "\$PROPIO\^" && python scripts/validar_tras_rebase\.py "\$PROPIO" && SUBI=\$\(git rev-parse HEAD\) && git push', run):
             mal.append(nombre)
     assert not mal, mal
     assert vistos >= {"nrt.yml", "barrido-huecos.yml", "barrido-nrt-standard.yml", "sombra-34.yml", "backfill-tier-a.yml",

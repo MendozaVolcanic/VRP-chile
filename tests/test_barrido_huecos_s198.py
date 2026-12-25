@@ -253,7 +253,7 @@ def test_workflow_commitea_solo_el_json_del_volcan_con_grupo_propio_y_reintento(
     # S199 (F6-112): también las pasadas no medidas del volcán (data/cobertura/), que el barrido resuelve o confirma.
     assert re.findall(r'git add "([^"]+)"', commit["run"]) == ["data/mirova_equivalent/${{ matrix.volcano }}.json",
                                                               "data/cobertura/${{ matrix.volcano }}.json"]
-    assert "for attempt in 1 2 3 4 5" in commit["run"] and "pull --rebase" in commit["run"]
+    assert "for attempt in 1 2 3 4 5" in commit["run"] and "git rebase -X theirs --onto FETCH_HEAD" in commit["run"]
     grupo = d["concurrency"]["group"]
     assert grupo != "push-main" and d["concurrency"]["cancel-in-progress"] is False
     otros = {(yaml.safe_load(p.read_text(encoding="utf-8")).get("concurrency") or {}).get("group")

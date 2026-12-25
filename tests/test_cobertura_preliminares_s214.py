@@ -231,8 +231,8 @@ def test_workflow_publica_con_el_script_y_sube_cada_archivo():
     assert len(escrita) == 1 and len(leida) == 1 and escrita == leida, (escrita, leida)
     # M6 y M7 del mismo verificador: el commit corre aunque el script falle en un volcán, y el rebase no se traba.
     assert pasos["Commit de la cobertura"]["if"] == "${{ !cancelled() && steps.bajar.outcome == 'success' }}"
-    assert "git pull --rebase -X theirs origin main" in commit
-    assert "git pull --rebase" in commit and "for attempt in" in commit   # G4: reintento propio
+    assert "git fetch --no-tags --depth=1 origin main" in commit   # S238: sólo la punta
+    assert "git rebase -X theirs --onto FETCH_HEAD" in commit and "for attempt in" in commit   # G4: reintento propio
     assert "data/sombra_34" not in commit and "mirova_equivalent" not in commit
 
 

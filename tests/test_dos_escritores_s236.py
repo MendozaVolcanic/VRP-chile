@@ -301,8 +301,8 @@ def test_si_la_union_falla_la_guarda_no_deja_subir(juguete):
 def test_toda_ruta_valida_entre_el_rebase_y_el_push():
     for via in RUTAS:
         t = _guion(via)
-        assert re.search(r'git pull --rebase -X theirs origin main && python scripts/validar_tras_rebase\.py "\$PROPIO" '
-                         r"&& git push( origin HEAD:main)? && exit 0", t), via
+        assert re.search(r'git fetch --no-tags --depth=1 origin main && \{ \[ "\$\(git rev-parse FETCH_HEAD\)" != "\$SUBI" \] \|\| exit 0; \} && git reset -q --keep "\$PROPIO" && git rebase -X theirs --onto FETCH_HEAD "\$PROPIO\^" && python scripts/validar_tras_rebase\.py "\$PROPIO" '
+                         r"&& SUBI=\$\(git rev-parse HEAD\) && git push( origin HEAD:main)? && exit 0", t), via
         assert t.index("git commit") < t.index("PROPIO=$(git rev-parse HEAD)") < t.index("for attempt in"), via
 
 

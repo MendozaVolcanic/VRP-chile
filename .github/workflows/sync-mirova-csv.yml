@@ -143,7 +143,7 @@ jobs:
           for attempt in 1 2 3 4 5; do
             if [ "$attempt" -gt 1 ]; then
               sleep $((attempt * 10))
-              git fetch origin main || continue
+              git fetch --no-tags --depth=1 origin main || continue   # S238: sólo la punta, no la historia
               git reset --hard origin/main
               bash scripts/sync_mirova_csv.sh || exit 1
             fi

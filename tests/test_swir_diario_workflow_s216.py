@@ -146,4 +146,4 @@ def test_semantica_del_flujo_no_solo_el_texto():
     for nombre in ("Sentinel-2 L1C (sin credencial)", "Exigir credenciales USGS", "Landsat 8/9 (USGS M2M)"):
         assert _paso(nombre).get("continue-on-error") is True, nombre
     commit = _paso("Commit de data/swir")["run"]
-    assert "git pull --rebase" in commit and "git rebase --abort" in commit
+    assert "git rebase -X theirs --onto FETCH_HEAD" in commit and "git rebase --abort" in commit

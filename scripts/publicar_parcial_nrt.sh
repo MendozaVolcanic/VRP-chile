@@ -22,9 +22,11 @@ git diff --staged --quiet && { echo "Nada nuevo antes de la falla en $VOLCAN"; e
 git commit -q -m "NRT update $VOLCAN $(date -u '+%Y-%m-%d %H:%M UTC') (parcial, la corrida fallo despues)" || exit 1
 # S236 (A-09): validar_parcial_nrt.py comparó con lo que había al partir; si otro proceso subió este volcán después, se
 # vuelve a comprobar contra la punta remota tras cada rebase (en un rebase, -X theirs hace ganar al commit propio).
-PROPIO=$(git rev-parse HEAD)
+PROPIO=$(git rev-parse HEAD); SUBI=
 for attempt in 1 2 3 4 5 6 7 8; do
-  git pull --rebase -X theirs origin main && python scripts/validar_tras_rebase.py "$PROPIO" && git push origin HEAD:main && exit 0
+  # S238: sólo la punta de main (un merge ajeno bajaba 1 GB de historia), y encima el commit propio. SUBI: si la punta
+  # es lo que ya se intentó subir, la subida llegó aunque respondiera error.
+  git fetch --no-tags --depth=1 origin main && { [ "$(git rev-parse FETCH_HEAD)" != "$SUBI" ] || exit 0; } && git reset -q --keep "$PROPIO" && git rebase -X theirs --onto FETCH_HEAD "$PROPIO^" && python scripts/validar_tras_rebase.py "$PROPIO" && SUBI=$(git rev-parse HEAD) && git push origin HEAD:main && exit 0
   git rebase --abort 2>/dev/null
   sleep $((attempt * 5 + RANDOM % 16))
 done
