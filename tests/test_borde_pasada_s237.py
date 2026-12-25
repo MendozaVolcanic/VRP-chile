@@ -320,6 +320,22 @@ def test_una_pasada_de_borde_que_despues_no_se_puede_bajar_no_vuelve_a_no_medida
     assert [p["minuto"] for p in g["no_medidas"][0]["pasadas"]] == [M] and g["no_medidas"][0]["desde_utc"] == T1
 
 
+@pytest.mark.parametrize("orden", [("borde", "otro"), ("otro", "borde")])
+def test_si_dos_archivos_de_la_misma_pasada_no_coinciden_manda_la_duda(orden):
+    """NASA entrega la misma pasada en dos archivos (el rápido y el definitivo): 10 de las 34 del NRT del 2026-12-25."""
+    c = _cob(T1, orden[0])
+    c["incidencias"] += _cob(T1, orden[1])["incidencias"]
+    assert _motivos(_act(None, c)) == [(M, "otro", T1)]
+    c["incidencias"] = _cob(T1, "borde")["incidencias"] * 2
+    assert _motivos(_act(None, c)) == [(M, "borde", T1)]
+
+
+def test_una_sin_juicio_recibe_su_motivo_al_volver_a_leerse():
+    e = {"sin_record": [{"minuto": M, "plataforma": P, "motivo": "sin_juicio", "desde_utc": T1}]}
+    assert _motivos(_act(e, _cob(T2, "borde"))) == [(M, "borde", T1)]
+    assert _motivos(_act(e, _cob(T2, "otro"))) == [(M, "otro", T1)]
+
+
 def test_la_pendiente_que_resulta_de_borde_sale_de_no_medidas():
     e = _act(_act(None, _cob(T1, falla=True)), _cob(T2, "borde"))
     assert e["no_medidas"] == [] and _motivos(e) == [(M, "borde", T1)]
