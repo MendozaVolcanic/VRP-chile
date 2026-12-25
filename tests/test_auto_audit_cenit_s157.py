@@ -347,6 +347,10 @@ def test_no_regresion_contra_el_codigo_de_main_previo(tmp_path, monkeypatch):
     assert "error" not in despues.pop("variantes_d9")
     # S235: la paridad por pasada pareada es posterior al commit base; sólo informa.
     assert "error" not in despues.pop("paridad_por_pasada")
+    # S237: el aviso de la tabla sola, de noche, sí decide; con este insumo no levanta nada y lo demás queda idéntico.
+    assert {c["estado"] for c in despues.pop("paridad_tabla_noche")["por_sensor"].values()} <= {"en_banda", "sin_juzgar"}
+    for h in hist_d:
+        h.pop("perdidas_tabla_noche")
     # S177: el conteo informativo de la regla de la tabla; el insumo no descarta ninguna fila.
     assert despues["cobertura"].pop("ocr_descartadas_por_tabla") == {}
     assert _sin_claves_nuevas(_sin_claves_s166(despues)) == antes

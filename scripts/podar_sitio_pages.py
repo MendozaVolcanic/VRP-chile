@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Saca del sitio de GitHub Pages las carpetas de experimentos de data/ (S214, decisión 11 del acta S213, C-504).
+"""Saca del sitio de GitHub Pages lo de data/ que ninguna página lee: las carpetas de experimentos (S214, decisión 11 del acta S213, C-504).
 
 POR QUÉ. El sitio publicado tiene un techo de 1 GB y la auditoría S213 lo midió en 0,85 GB sin comprimir, con 520 MB
 de carpetas de experimentos `data/_*/` (A/B de sesiones cerradas, el reproceso K histórico de 159 MB) que ningún
@@ -10,7 +10,16 @@ REGLA. Del árbol del sitio (`_site/`, ya armado por pages-deploy.yml) se borra 
 página del sitio nombre. Las que una página nombra (`data/_s99_test1_eq16/`, que lee
 frontend/experimental/beyond-mirova.html) se quedan, para no romper ninguna página. La lista no se escribe a mano: se
 lee de los archivos del propio sitio (html y js), así que una página nueva que lea un experimento lo conserva sola.
-Las carpetas sin guion bajo (mirova_equivalent, mirova, experimental_v2, cobertura, ...) no se tocan.
+Las carpetas sin guion bajo (mirova, experimental_v2, cobertura, ...) no se tocan, porque son las que lee el tablero, con una
+excepción:
+
+VOLCANES SIN PUBLICACIÓN PROPIA (S237, decisión 6 de S236, aprobada por Nicolás el 2026-12-24). data/mirova_equivalent/
+guarda, además de los 11 con MIROVA, una semana de abril de 2026 de otros 34 volcanes, medida con el detector de entonces.
+El tablero muestra a esos volcanes desde la sombra diaria, así que ninguna página lee esos archivos, pero quien los bajara
+por su dirección creería ver el estado del volcán. Del sitio sale todo `<volcán>.json` de esa carpeta que no esté marcado
+`hasMirova: true` en volcanes.js (la misma marca con que el tablero elige la carpeta) y que ninguna página pida por su
+nombre. En el repositorio se quedan. Si la lista no se puede leer, o nombra un volcán sin archivo, no se saca ninguno y se
+avisa: publicar de más no daña, y dejar al tablero sin un volcán sí.
 
 Imprime el tamaño del sitio antes y después, para volver a medir (se vuelve a medir en 3 meses).
 
@@ -27,6 +36,9 @@ import sys
 from pathlib import Path
 
 PATRON = re.compile(r"data/(_[A-Za-z0-9_\-]+)")
+CARPETA_11 = "mirova_equivalent"
+CON_MIROVA = re.compile(r'\{[^{}]*?\bname:\s*"(\w+)"[^{}]*?\bhasMirova:\s*true\b[^{}]*\}')
+PEDIDO = re.compile(r"data/" + CARPETA_11 + r"/(\w+?)(?:_recent)?\.json")
 
 
 def tamano(p: Path) -> int:
@@ -48,6 +60,29 @@ def paginas(sitio: Path) -> list:
     """Archivos html y js del sitio fuera de data/: de ellos sale la lista de lo que se lee."""
     return [f for f in sitio.rglob("*") if f.is_file() and f.suffix in (".html", ".js")
             and "data" not in f.relative_to(sitio).parts[:1]]
+
+
+def publicados(sitio: Path) -> set:
+    """Volcanes que el tablero lee de data/mirova_equivalent/: los marcados `hasMirova: true` en volcanes.js."""
+    f = sitio / "volcanes.js"
+    texto = re.sub(r"(?m)(?<!:)//.*$", "", f.read_text(encoding="utf-8")) if f.is_file() else ""   # sin comentarios
+    nombres = CON_MIROVA.findall(texto)
+    # Cada marca tiene que haber dado un nombre: una entrada escrita de otra forma se perdería sin aviso.
+    return set(nombres) if len(nombres) == len(re.findall(r"(?<!\.)\bhasMirova\b(?!:\s*false\b)", texto)) else set()
+
+
+def sobrantes(sitio: Path):
+    """(archivos de data/mirova_equivalent/ que ninguna página lee, aviso o None). Con aviso, la lista va vacía."""
+    archivos = {p.stem: p for p in sorted((sitio / "data" / CARPETA_11).glob("*.json"))}
+    if not archivos:
+        return [], None
+    lee = publicados(sitio)
+    if not lee or lee - set(archivos):
+        return [], (f"no se sacó ningún volcán de data/{CARPETA_11}: " + (f"volcanes.js nombra sin archivo a "
+                    f"{', '.join(sorted(lee - set(archivos)))}" if lee else "no se leyó la lista de volcanes.js"))
+    for p in paginas(sitio):
+        lee |= set(PEDIDO.findall(p.read_text(encoding="utf-8", errors="ignore")))
+    return [p for v, p in archivos.items() if v not in lee], None
 
 
 def podar(sitio: Path, medir: bool = False):
@@ -74,6 +109,10 @@ def podar(sitio: Path, medir: bool = False):
         borradas.append(p.name)
         if not medir:
             shutil.rmtree(p)
+    for p in sobrantes(sitio)[0]:
+        liberado += tamano(p)
+        if not medir:
+            p.unlink()
     return borradas, conservadas, antes, antes - liberado
 
 
@@ -86,6 +125,9 @@ def main(argv=None):
     if not (sitio / "data").is_dir():
         print(f"::error::{sitio}/data no existe: el sitio no se armó")
         return 2
+    fuera, aviso = sobrantes(sitio)
+    if aviso:
+        print(f"::warning::{aviso}")
     try:
         borradas, conservadas, antes, despues = podar(sitio, a.medir)
     except RuntimeError as e:
@@ -95,6 +137,8 @@ def main(argv=None):
     print(f"Experimentos data/_*/ {'que se sacarían' if a.medir else 'sacados'} del sitio: {len(borradas)} "
           f"({', '.join(borradas) or 'ninguno'})")
     print(f"Conservados porque una página los lee: {', '.join(conservadas) or 'ninguno'}")
+    print(f"Volcanes que el tablero no lee de data/{CARPETA_11}, {'que se sacarían' if a.medir else 'sacados'} del sitio: "
+          f"{len(fuera)} ({', '.join(p.stem for p in fuera) or 'ninguno'})")
     print(f"Tamaño del sitio sin comprimir: antes {mb(antes)}, después {mb(despues)} (techo de GitHub Pages: 1 GB)")
     return 0
 
