@@ -187,8 +187,11 @@ def test_un_volcan_que_una_pagina_pide_por_su_nombre_se_queda(tmp_path):
 
 def test_si_la_lista_no_se_entiende_no_saca_ninguno_y_avisa(tmp_path, capsys):
     """Un volcanes.js con otra forma no puede vaciar la carpeta que lee el tablero, ni frenar la publicación."""
-    for js in ("const VOLCANOES_ALL = [];", VOLCANES_JS.replace('name: "Lascar"', 'name: "Otro"')):
-        s = _sitio_volcanes(tmp_path / str(len(js)), js=js)
+    for js in ("const VOLCANOES_ALL = [];", VOLCANES_JS.replace('name: "Lascar"', 'name: "Otro"'),
+               # Verificador de #1436 (H8): una entrada que la expresión no calza se perdía sin aviso.
+               VOLCANES_JS.replace('display: "Láscar"', 'links: { a: 1 }'), VOLCANES_JS.replace('name: "Lascar"', "name: 'Lascar'"),
+               VOLCANES_JS.replace('name: "Lascar", display: "Láscar", hasMirova: true', 'hasMirova: true, name: "Lascar"')):
+        s = _sitio_volcanes(tmp_path / str(abs(hash(js))), js=js)
         assert podar.main([str(s)]) == 0 and len(_quedan(s)) == 4
         assert "::warning::" in capsys.readouterr().out
 
