@@ -57,14 +57,14 @@ def _franja(fam, dist_km):
     return tuple(np.meshgrid(lon, g["centro_lat"] + y / KM_GRADO))[::-1]
 
 
-def _contados(fam, n):
-    """Un píxel sobre el centro, n - 1 a unos 20 km y el resto lejos: sólo cambia cuántos hay a menos de 45 km."""
+def _contados(fam, n, km=20):
+    """Un píxel sobre el centro, n - 1 a unos `km` y el resto lejos: sólo cambia cuántos hay a menos de 45 km."""
     g = _grilla(fam)
     lat, lon = np.full((20, 20), g["centro_lat"] + 1.5), np.full((20, 20), g["centro_lon"])
     ang = np.linspace(0, 2 * np.pi, n - 1, endpoint=False)
     lat.flat[0] = g["centro_lat"]
-    lat.flat[1:n] = g["centro_lat"] + 20 / KM_GRADO * np.sin(ang)
-    lon.flat[1:n] = g["centro_lon"] + 20 / KM_GRADO * np.cos(ang)
+    lat.flat[1:n] = g["centro_lat"] + km / KM_GRADO * np.sin(ang)
+    lon.flat[1:n] = g["centro_lon"] + km / (KM_GRADO * np.cos(np.radians(g["centro_lat"]))) * np.cos(ang)
     return lat, lon
 
 
@@ -88,14 +88,53 @@ CASOS = [(f, "franja", d, b) for f, d, b in (
     ("MODIS", -10, False), ("MODIS", 4.9, False), ("MODIS", 5.1, True), ("MODIS", 60, True),
     ("VIIRS375", -10, False), ("VIIRS375", 4.9, False), ("VIIRS375", 5.1, True), ("VIIRS375", 60, True),
     ("VIIRS750", -10, False), ("VIIRS750", 5.1, False), ("VIIRS750", 30, False), ("VIIRS750", 60, True))] + [
-    (f, "contados", n, n < 100) for f in PLATAFORMA for n in (99, 100)]
+    (f, "contados", n, n < 100) for f in PLATAFORMA for n in (99, 100)] + [(f, "a 44,9 km", 100, False) for f in PLATAFORMA]
 
 
 @pytest.mark.parametrize("fam,forma,x,borde", CASOS)
 def test_dice_borde_donde_la_via_devuelve_nada_y_solo_ahi(monkeypatch, fam, forma, x, borde):
-    lat, lon = (_franja if forma == "franja" else _contados)(fam, x)
+    lat, lon = _franja(fam, x) if forma == "franja" else _contados(fam, x, 44.9 if "44" in forma else 20)
     assert _la_via_descarta(fam, lat, lon) is borde, "la prueba no reproduce el caso"
-    assert _motivo(monkeypatch, fam, lat, lon) == ("borde" if borde else "otro")
+    assert bp.no_cubre(lat, lon, _grilla(fam), fam) is borde
+    if forma == "franja":                                 # las otras formas no son una franja: sólo cuentan píxeles
+        assert _motivo(monkeypatch, fam, lat, lon) == ("borde" if borde else "otro")
+
+
+def _corrida(fam, costado_km, largo_km, giro=0.0, volteada=False):
+    """Una franja con su orilla a costado_km y su última línea a largo_km antes del volcán, girada como la órbita."""
+    g, paso = _grilla(fam), max(via.FAMILIAS[fam]["paso_m"], 750.0) / 1000
+    x, y = np.meshgrid(np.arange(costado_km, costado_km + 60, paso), np.arange(largo_km, largo_km + 75, paso))
+    c, s = np.cos(np.radians(giro)), np.sin(np.radians(giro))
+    lat = g["centro_lat"] + (s * x + c * y) / KM_GRADO
+    lon = g["centro_lon"] + (c * x - s * y) / (KM_GRADO * np.cos(np.radians(g["centro_lat"])))
+    return (lat[::-1, ::-1], lon[::-1, ::-1]) if volteada else (lat, lon)
+
+
+@pytest.mark.parametrize("volteada", [False, True])
+@pytest.mark.parametrize("giro", [0.0, 13.0, -13.0])
+@pytest.mark.parametrize("fam", list(PLATAFORMA))
+@pytest.mark.parametrize("costado,largo,esperado", [
+    (50, -35, "borde"),          # de lado
+    (50, 20, "borde"),           # más allá de la esquina, pero igual fuera de la franja aunque siguiera
+    (-30, 50, "otro"),           # justo delante: el archivo pudo llegar cortado y la siguiente línea lo cubriría
+    (2, 50, "otro")])            # en la orilla, pero dentro de lo que la vía mide
+def test_un_archivo_cortado_antes_del_volcan_no_es_borde(monkeypatch, fam, giro, volteada, costado, largo, esperado):
+    """Verificador de #1441: un gránulo trunco no trae huecos; le faltan líneas. «Borde» es sólo pasar de lado."""
+    lat, lon = _corrida(fam, costado, largo, giro, volteada)
+    assert _la_via_descarta(fam, lat, lon) is True
+    assert _motivo(monkeypatch, fam, lat, lon) == esperado
+
+
+@pytest.mark.parametrize("filas,esperado", [(2030, True), (2020, False)])
+def test_la_forma_del_modis_se_compara_con_su_l1b(monkeypatch, filas, esperado):
+    import types
+    class SD:
+        def __init__(self, *a): pass
+        def select(self, n): return types.SimpleNamespace(info=lambda: (n, 3, [16, 2030, 1354], 0, 0))
+        def end(self): pass
+    monkeypatch.setitem(sys.modules, "pyhdf", types.ModuleType("pyhdf"))
+    monkeypatch.setitem(sys.modules, "pyhdf.SD", types.SimpleNamespace(SD=SD, SDC=types.SimpleNamespace(READ=1)))
+    assert bp._misma_forma_modis(Path("x.hdf"), np.empty((filas, 1354))) is esperado
 
 
 # ── ante la duda, «otro»: el control es siempre una franja que sin la duda daría «borde» ────────────────────────────

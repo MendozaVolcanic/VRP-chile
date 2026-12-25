@@ -8,7 +8,7 @@
 # Datos entrada : Archivo de geolocalizacion de NASA ya bajado; grillas_mirova.yaml. SIN datos personales.
 # Variables     : latitud y longitud de los pixeles; distancia al centro de la grilla.
 # Limitaciones  : No cambia ninguna deteccion ni ningun valor publicado: solo explica una ausencia. Un granulo con
-#                 algun pixel sin posicion sale «otro» aunque sea de borde (puede avisar de mas, nunca de menos).
+#                 algun pixel sin posicion, o que termina antes del volcan, sale «otro» aunque no haya perdida.
 # Refs/datos    : pipeline/mirova_v750_codigo.py::calcular_vrp_granulo. Entrenamiento: No aplica (sin ML).
 #                 Ficha: docs/FICHA_SDA_VRP_CHILE.md
 # ════════════════════════════════════════════════════════════════════
@@ -19,7 +19,9 @@ POR QUÉ. El satélite barre una franja y a veces el volcán queda en la orilla:
 no es una pérdida. Si desapareciera una pasada que sí cubría el volcán, por un defecto nuestro, desde fuera se vería
 igual. La geometría las separa. El error grave es llamar «borde» a una pérdida real, porque «borde» no avisa nunca; por
 eso sale «otro» si la vía no estaba encendida, el volcán no tiene grilla, el archivo no se puede leer, a algún píxel le
-falta la posición (el hueco pudo caer sobre el volcán) o pasa cualquier otra cosa.
+falta la posición (el hueco pudo caer sobre el volcán) o pasa cualquier otra cosa. También si el volcán queda más allá de
+la primera o la última línea y no al costado: un archivo que llegó cortado se ve igual, y esa pasada sí se perdió. Si el
+volcán estaba en la juntura, lo mide el gránulo vecino, y de eso se ocupa el aviso (vigilar_sombra_34.py).
 
 ES UNA COPIA de la regla de la vía, que devuelve «nada» sin decir por qué (A102). La prueba
 tests/test_borde_pasada_s237.py llama a la función real en los dos sentidos: donde ella devuelve «nada», esto dice
@@ -51,6 +53,37 @@ def no_cubre(lat, lon, grilla: dict, fam: str) -> bool:
     d = d[d < via.RADIO_RECORTE_KM]
     tope = via.FAMILIAS[fam]["dist_max_centro_km"]
     return d.size < MIN_PIXELES or (tope is not None and bool(d.min() > tope))
+
+
+# Líneas por barrido (detectores en el sentido del vuelo): los barridos vecinos se solapan, así que se comparan líneas del
+# mismo detector.
+LINEAS_BARRIDO = {"MODIS": 10, "VIIRS375": 32, "VIIRS750": 16}
+
+
+def paso_de_lado(lat, lon, grilla: dict, fam: str) -> bool:
+    """¿El volcán queda al costado de la franja, y no delante o detrás de lo que trae el archivo?"""
+    from pipeline import mirova_v750_codigo as via
+    n, m = lat.shape
+    s, c = LINEAS_BARRIDO[fam], 10
+    if n <= 2 * s or m <= 2 * c:
+        return False
+    # Plano local en km, con el volcán en el origen.
+    x = (lon - grilla["centro_lon"]) * (GRADO_KM * np.cos(np.radians(grilla["centro_lat"])))
+    y = (lat - grilla["centro_lat"]) * GRADO_KM
+    i, j = np.unravel_index(int(np.argmin(x * x + y * y)), x.shape)
+    if 2 < j < m - 3:
+        return False                 # el más cercano no está en la orilla de la franja
+    if s <= i < n - s:
+        return True
+    # En la primera o la última pasada del barredor: si la órbita siguiera, ¿a qué distancia pasaría la orilla?
+    en = lambda a, b: np.array([float(x[a, b]), float(y[a, b])])
+    p = en(i, j)
+    vuelo = p - en(i + s if i < s else i - s, j)
+    afuera = p - en(i, j + c if j < c else j - c)
+    vuelo = vuelo / np.linalg.norm(vuelo)
+    afuera = afuera - vuelo * float(afuera @ vuelo)
+    costado = float(-p @ afuera) / float(np.linalg.norm(afuera))
+    return costado > (via.FAMILIAS[fam]["dist_max_centro_km"] or via.RADIO_RECORTE_KM)
 
 
 def _posiciones(fam: str, geo):
@@ -96,7 +129,7 @@ def motivo(volcano: dict, plataforma: str, l1b, geo) -> str:
         lat, lon = _posiciones(fam, geo)
         if fam == "MODIS" and not _misma_forma_modis(l1b, lat):
             return "otro"
-        return "borde" if no_cubre(lat, lon, grilla, fam) else "otro"
+        return "borde" if no_cubre(lat, lon, grilla, fam) and paso_de_lado(lat, lon, grilla, fam) else "otro"
     except Exception as e:   # sin poder comprobarlo no se dice «borde»; tampoco se bota la corrida por un rótulo
         print(f"  AVISO: no se pudo comprobar la geometría de {getattr(l1b, 'name', l1b)}: {type(e).__name__}: {e}")
         return "otro"
