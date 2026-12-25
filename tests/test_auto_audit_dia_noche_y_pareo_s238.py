@@ -139,7 +139,7 @@ def test_la_paridad_que_informa_prefiere_la_publicada_y_la_que_avisa_no_cambia()
 
 
 # ── B-06: el record sobre 50.000 MW que el tablero publica marcado ──
-@pytest.mark.parametrize("marca,entra", [(True, True), (False, False), (None, False)])
+@pytest.mark.parametrize("marca,entra", [(True, True), (False, False), (None, False), ("true", False), (1, False)])
 def test_record_sobre_el_tope_entra_solo_con_la_marca(marca, entra):
     f = "2026-11-10 " + NOCHE
     extra = {} if marca is None else {"vrp_exceeds_sanity_cap": marca}
@@ -167,3 +167,49 @@ def test_si_la_cuenta_por_luz_falla_decide_la_de_siempre_y_queda_degradado(corre
     out, _ = correr()
     assert out["recall_por_luz"] is None
     assert any("por luz" in a and "a propósito" in a for a in out["cobertura"]["avisos"])
+
+
+# ── Casos que pidió el verificador limpio ──
+def test_el_borde_del_dia_es_el_horizonte():
+    """Con el Sol bajo el horizonte ya no hay reflejo que confunda: el crepúsculo es noche."""
+    c = aa._coords_por_volcan()[V]
+    t0 = datetime(2026, 11, 10, 8, 0)
+    elev = {t0 + timedelta(minutes=m): aa._solar_elevation(*c, (t0 + timedelta(minutes=m)).replace(tzinfo=aa.timezone.utc))
+            for m in range(0, 180, 2)}
+    crepusculo = next(t for t, e in elev.items() if -4 < e < -1)
+    amanecido = next(t for t, e in elev.items() if e > 0.2)
+    assert aa._luz(c, crepusculo.strftime("%Y-%m-%d %H:%M")) == "noche"
+    assert aa._luz(c, amanecido.strftime("%Y-%m-%d %H:%M")) == "dia"
+
+
+def test_cada_luz_se_juzga_desde_el_cese():
+    al = [_al(f"2026-11-{d} {NOCHE}") for d in (10, 20)]
+    recs = {V: [_rec(f"2026-11-{d} {NOCHE}", 3.0) for d in (10, 20)]}
+    r = aa.recall_por_luz(al, recs, aa._coords_por_volcan(), WIN, "2026-09-18", VIA, {"MODIS": "2026-11-15"}, "K")
+    assert r["noche"]["MODIS"]["n_noches"] == 1
+
+
+def test_sin_juzgar_nombra_el_cese_cuando_la_via_ya_corria():
+    ceses = [{"plataforma": "Terra", "sensores": ["MODIS"], "primer_dia_sin": "2026-12-02"}]
+    rec = {s: {"n_noches": 12 if s == "MODIS" else 40} for s in aa.SENSORS}
+    sj = aa.sensores_sin_juzgar(rec, {"MODIS": "2026-12-02"}, ceses, {}, via_modis={"MODIS": "2025-02-15"}, de_noche=True)
+    assert "desde el cese de Terra" in sj["MODIS"]["aviso"] and "12 noches con alerta nocturna" in sj["MODIS"]["aviso"]
+    assert "cambio de detector" not in sj["MODIS"]["aviso"]
+    # control: si la vía llegó después del cese, la causa sigue siendo el cambio de detector
+    sj = aa.sensores_sin_juzgar(rec, {"MODIS": "2026-12-02"}, ceses, {}, via_modis={"MODIS": "2026-12-10"})
+    assert "cambio de detector" in sj["MODIS"]["aviso"]
+
+
+def test_main_mira_la_noche_en_sin_juzgar_historial_y_paridad(correr, monkeypatch):  # noqa: F811
+    """La junta tiene n de sobra y un descuento; la noche no. Tiene que mandar la noche en las dos salidas."""
+    visto, llamadas = {}, []
+    real_sj, real_p = aa.sensores_sin_juzgar, aa.paridad_por_pasada
+    monkeypatch.setattr(aa, "sensores_sin_juzgar", lambda r, *a, **k: visto.update(r=r, k=k) or real_sj(r, *a, **k))
+    monkeypatch.setattr(aa, "paridad_por_pasada", lambda *a, **k: llamadas.append(k.get("preferir_publicada", False)) or real_p(*a, **k))
+    fijo = {s: {"n_noches": 3, "noches_sin_datos": 0, "recall_crater_pct": 100.0, "recall_dash_pct": 100.0} for s in aa.SENSORS}
+    dia = {s: dict(c, noches_descontadas=2, recall_crater_sin_aceptadas_pct=100.0) for s, c in fijo.items()}
+    monkeypatch.setattr(aa, "recall_por_luz", lambda *a, **k: {"noche": fijo, "dia": dia})
+    _, hist = correr()
+    assert visto["r"] is fijo and visto["k"]["de_noche"] is True
+    assert "noches_descontadas" not in hist[-1]
+    assert sorted(llamadas) == [False, True, True]   # la que avisa no prefiere; las dos que informan, sí

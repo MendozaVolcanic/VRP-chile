@@ -11,14 +11,15 @@ semanal con ventana rodante → data/audit_continuous/latest.json. El workflow
 audit-weekly.yml lo corre por cron y abre un issue si algo sale de banda.
 
 Criterios (idénticos a S119, regla S91 — no re-derivar):
-  - CRÁTER: pc.vrp_mw>0 AND pc.centroid_dist_km<=inner AND vrp<=50000 (A10).
+  - CRÁTER: pc.vrp_mw>0 AND pc.centroid_dist_km<=inner AND vrp<=50000 (A10), o más si trae
+    `vrp_exceeds_sanity_cap` (S238: el tablero lo publica).
   - DASHBOARD: CRÁTER AND distance_class in {summit, None}.
   - Recall por bucket de sensor sobre noches ALERTA del loader canónico (A11).
   - Magnitud: mediana per-vol de max(dash)/max(MIROVA VRP) por noche común.
 
 Bandas (referencia S119 − margen 5pp; magnitud: banda de la mediana [0.7, 1.4], S124):
   - recall crater VIIRS375 >= 93.4 (ref 98.4), VIIRS750 >= 79.5 (ref 84.5),
-    MODIS >= 95.0 (ref 100) — solo si n_noches >= MIN_N_RECALL.
+    MODIS >= 95.0 (ref 100), solo si n_noches >= MIN_N_RECALL. S238: cuentan sólo las pasadas de noche; el día se informa.
   - magnitud: mediana de un volcán y sensor fuera de banda con n>=5 → flag, sin
     excepción por volcán (S215, R5FCD-107: ver el comentario junto a RATIO_BAND_MEDIAN).
     [SUPERADO en S215 por R5FCD-107 y en S124 por la banda de la mediana, texto
@@ -1245,7 +1246,7 @@ def partir_por_plataformas(mir, desde):
     return juzgadas, aparte
 
 
-def sensores_sin_juzgar(recall, desde, ceses, mir_aparte, via_modis=None):
+def sensores_sin_juzgar(recall, desde, ceses, mir_aparte, via_modis=None, de_noche=False):
     """{sensor: estado} de los sensores que perdieron una plataforma y, desde el cese, no juntan MIN_N_RECALL
     noches con alerta. S173: también MODIS desde el cambio de detector a la vía «código MIROVA» (`via_modis`).
 
@@ -1254,8 +1255,8 @@ def sensores_sin_juzgar(recall, desde, ceses, mir_aparte, via_modis=None):
     Mientras tanto sus flags de recall no pueden dispararse y, sin aviso, los flags vigentes desaparecen del
     informe (11 a 6 en la simulación del 2026-11-09): se leería «se arregló» cuando es «no se midió» (A87).
     Un sensor sin juzgar no es un sensor en banda. No degrada el veredicto: se informa en latest.json, en la
-    consola y en el cuerpo del issue."""
-    estado = {}
+    consola y en el cuerpo del issue. `de_noche` (S238): `recall` cuenta sólo pasadas nocturnas, y el aviso lo dice."""
+    estado, que = {}, "alerta nocturna" if de_noche else "alerta"
     for s in SENSORS:
         d = desde.get(s)
         n = (recall.get(s) or {}).get("n_noches", 0)
@@ -1263,7 +1264,7 @@ def sensores_sin_juzgar(recall, desde, ceses, mir_aparte, via_modis=None):
             continue
         plats = sorted({c["plataforma"] for c in ceses if s in c["sensores"] and c["primer_dia_sin"] == d})
         n_aparte = sum(1 for k in mir_aparte if k[1] == s)
-        aviso = (f"{s} sin juzgar: {n} noches con alerta de MIROVA desde el cese de {', '.join(plats)} (se juzga "
+        aviso = (f"{s} sin juzgar: {n} noches con {que} de MIROVA desde el cese de {', '.join(plats)} (se juzga "
                  f"desde {d}), bajo el mínimo de {MIN_N_RECALL}; su recall no puede dar flag y eso no es estar en "
                  f"banda. Lo anterior al cese ({n_aparte} noches) está en plataformas.aparte y no decide")
         estado[s] = {"juzga_desde": d, "plataformas": plats, "n_noches": n, "minimo": MIN_N_RECALL,
@@ -1275,9 +1276,11 @@ def sensores_sin_juzgar(recall, desde, ceses, mir_aparte, via_modis=None):
         n_via = (recall.get(s_via) or {}).get("n_noches", 0)
         if n_via >= MIN_N_RECALL:
             continue
+        if s_via in estado and desde[s_via] > f:
+            continue   # S238: la vía ya corría cuando cesó la plataforma; la causa es el cese, y ya quedó dicha arriba
         det = VIA_POR_SENSOR[s_via]
         d = max(f, desde.get(s_via) or "")
-        aviso = (f"{s_via} sin juzgar: {n_via} noches con alerta de MIROVA desde el cambio de detector a la vía "
+        aviso = (f"{s_via} sin juzgar: {n_via} noches con {que} de MIROVA desde el cambio de detector a la vía "
                  f"«código MIROVA» ({det}, se juzga desde {d}), bajo el mínimo de {MIN_N_RECALL}; su recall no "
                  f"puede dar flag y eso no es estar en banda. Las noches anteriores son de otro detector, están en "
                  f"por_detector y no deciden")
@@ -2110,7 +2113,8 @@ def linea_historial(out, cobertura_pct, gt_stale_dias):
     falsas = out.get("falsas_publicaciones") or {}
     por_sensor = falsas.get("por_sensor") or {}
     # S238: sólo en las semanas con descuento, para que un recall bajo la banda sin aviso se explique solo.
-    descontadas = {s: out["recall"][s]["noches_descontadas"] for s in SENSORS if out["recall"][s].get("noches_descontadas")}
+    decide = recall_que_decide(out)   # las que descontó la banda, que juzga la noche
+    descontadas = {s: decide[s]["noches_descontadas"] for s in SENSORS if decide[s].get("noches_descontadas")}
     return {**({"noches_descontadas": descontadas} if descontadas else {}), "date": out["generated_utc"][:10], "verdict": out["verdict"],
             "detector": out.get("detector"),
             # S161: una línea con VIIRS juzgado desde un cese no se compara con una sin ese recorte.
@@ -2209,7 +2213,8 @@ def main():
 
     # 4. Flags contra bandas
     flags = flags_de_evaluacion(ev)
-    sin_juzgar = sensores_sin_juzgar(recall_que_decide(ev), desde_plat, ceses, mir_aparte, via_modis=via_modis)
+    sin_juzgar = sensores_sin_juzgar(recall_que_decide(ev), desde_plat, ceses, mir_aparte, via_modis=via_modis,
+                                     de_noche=bool(ev["recall_por_luz"]))
     if integrity["parse_errors"]:
         flags.append(f"integridad: {len(integrity['parse_errors'])} JSON con parse error")
     if integrity["duplicates_total"]:
