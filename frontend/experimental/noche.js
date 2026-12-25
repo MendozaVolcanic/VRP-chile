@@ -74,6 +74,25 @@ function textos(f, t, porId, estado) {
     : v.length ? `La más cercana es ${v[0]}. Sirve de contexto, no para confirmar este aviso.` : "") + " El aviso sigue en pie." + tarde };
 }
 
+// Qué escena se usó y por qué. USGS corta el recorrido del satélite en filas y el volcán puede quedar en dos vecinas, con el
+// mismo cráter en la misma pasada: si una no sirve, se mira la otra (S238). La causa se dice en palabras corrientes y nunca
+// se copia el texto del error.
+const fila = (id) => +id.slice(13, 16), version = (id) => (id.endsWith("_RT") ? "preliminar" : "definitiva");
+const falla = (c) => (/^llegó incompleta/.test(c) ? "llegó incompleta" : /RATE_LIMIT|límite de USGS/i.test(c) ? "quedó sin leer porque USGS limitó las descargas"
+  : /USGS no entregó/.test(c) ? "no fue entregada por USGS" : "no se pudo leer");
+function escena(f, t, pendientes) {
+  const malas = (t ? t.en_lugar_de || [] : (pendientes || []).filter((p) => p.fecha === f.noche).map((p) => ({ id: p.id, causa: p.motivo }))).slice();
+  if (!t && f.respuesta !== "sin_leer") return null;
+  if (t && f.respuesta === "sin_datos") malas.push({ id: t.id, causa: "llegó incompleta" });
+  const ids = malas.map((m) => m.id).concat(t ? t.id : []), mezcla = new Set(ids.map(version)).size > 1;
+  const nombre = (id) => `la fila ${fila(id)}${mezcla ? ` (versión ${version(id)})` : ""}`;
+  const partes = malas.map((m) => `la de ${nombre(m.id)} ${falla(m.causa)}`);
+  const lista = partes.length > 1 ? `${partes.slice(0, -1).join(", ")} y ${partes[partes.length - 1]}` : partes[0];
+  if (!t || f.respuesta === "sin_datos") return `Esa noche quedó sin medir${lista ? `: ${lista.replace("la de", "la escena de")}` : ""}.`;
+  return lista ? `Se usó la escena de ${nombre(t.id)}, porque ${lista}. Son de la misma pasada del satélite e incluyen el cráter.`
+    : `Se usó la escena de ${nombre(t.id)}, la elegida de esa noche.`;
+}
+
 // Dos causas distintas de una ficha vieja: USGS no tiene tomas nuevas, o nosotros no pudimos mirar.
 function frescura(serie, estado, ahora) {
   const out = [], rev = estado.revisado_utc;
@@ -143,12 +162,12 @@ function contexto(datos, f) {
 }
 
 function pintar(datos, f) {
-  const t = f.toma ? datos.porId[f.toma] : null, av = f.aviso, x = textos(f, t, datos.porId, datos.estado), c = contexto(datos, f);
+  const t = f.toma ? datos.porId[f.toma] : null, av = f.aviso, x = textos(f, t, datos.porId, datos.estado), c = contexto(datos, f), usada = escena(f, t, datos.serie.pendientes);
   const img = t && t.estado !== "sin_datos", png = (s) => `${BASE}recortes/${t.id}${s}.png`;
   const conToma = !t && datos.serie.fichas.filter((q) => q.aviso && q.toma && q.noche < f.noche).pop();
   document.getElementById("ficha").innerHTML = `
 <div class="cab"><span><b>Villarrica</b>, ${av ? "aviso" : "noche"} del ${fechaLarga(f.noche)}</span><span class="rotulo">Laboratorio. No es MIROVA ni una alerta</span></div>
-<div class="resp">${icono(x.titulo === "Todavía sin respuesta" ? "sin_leer" : f.respuesta, 34)}<div><h2>${x.titulo}</h2><p>${x.texto}</p>
+<div class="resp">${icono(x.titulo === "Todavía sin respuesta" ? "sin_leer" : f.respuesta, 34)}<div><h2>${x.titulo}</h2><p>${x.texto}</p>${usada ? `<p class="usada">${usada}</p>` : ""}
 ${conToma ? `<button data-ir="${conToma.noche}">Ver el aviso anterior con toma: ${fechaLarga(conToma.noche)}</button>` : ""}</div></div>
 <div class="cue"><div>${img ? `<div class="img"><img src="${png("")}" alt="Imagen nocturna de onda corta, 2 km alrededor del cráter: ${NOM[t.estado]}">${mapa(t)}</div>
 <div class="esc"></div><div class="escn"><span>0,01</span><span>brillo en 2,2 µm (W/m²/sr/µm)</span><span>30 o más</span></div>
@@ -166,7 +185,7 @@ ${av && av.mw < 1 ? `<p class="pie" style="margin-bottom:14px">Aviso de menos de
 <div class="serie"><h3>Contexto: 90 días</h3><div class="ley"><span><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="4" fill="${AVISO}"/></svg>VRP más alto de la noche</span>${c.vistos.map((s) => `<span>${icono(s)}${NOM[s]}</span>`).join("")}</div>
 <div class="sc"><div>${c.svg}</div></div><div id="tip"></div>
 <details><summary>Ver las tomas en tabla</summary><div class="tabla"><table><tr><th>Toma (UTC)</th><th>Qué se vio</th></tr>${c.tomas.map((q) => `<tr><td>${q.t.replace(" UTC", "")}</td><td>${NOM[q.e]}</td></tr>`).join("")}</table></div></details>
-${t ? `<details><summary>Datos técnicos</summary>Escena ${t.id}. Banda B7, 2,2 µm. Hay luz si el cráter supera 0,1 W/m²/sr/µm y también a los 21 círculos de control del cono; está en el cráter si además es lo más brillante en 5 km.${t.v != null ? ` Máximo en el cráter: ${coma(t.v, 3)}; en los controles: ${coma(t.control, 3)}.` : ""} ${controles(t)} Despejado: el terreno se enfría 5 °C o más por km y la cumbre no está más de 5 °C bajo lo esperado.</details>` : ""}</div>`;
+${t ? `<details><summary>Datos técnicos</summary>Escena ${t.id}. USGS corta el recorrido del satélite en filas; el volcán puede quedar en dos vecinas. Banda B7, 2,2 µm. Hay luz si el cráter supera 0,1 W/m²/sr/µm y también a los 21 círculos de control del cono; está en el cráter si además es lo más brillante en 5 km.${t.v != null ? ` Máximo en el cráter: ${coma(t.v, 3)}; en los controles: ${coma(t.control, 3)}.` : ""} ${controles(t)} Despejado: el terreno se enfría 5 °C o más por km y la cumbre no está más de 5 °C bajo lo esperado.</details>` : ""}</div>`;
   const z = document.querySelector(".serie"), tip = document.getElementById("tip"), sc = document.querySelector(".sc");
   sc.scrollLeft = c.x * sc.scrollWidth - sc.clientWidth * 0.6;
   z.querySelectorAll(".h").forEach((e) => {
@@ -229,5 +248,5 @@ Fuentes: Landsat 8 and 9 data courtesy of the U.S. Geological Survey; VRP de VRP
     $("ficha").innerHTML = `<div class="resp"><p>No se pudieron leer los datos de la ficha (${String(e.message).replace(/</g, "")}). Eso no dice nada sobre el volcán.</p></div>`;
   }
 }
-if (typeof module !== "undefined") module.exports = { textos, frescura, ventana, diferencia, sensor, controles, NOM };
+if (typeof module !== "undefined") module.exports = { textos, escena, frescura, ventana, diferencia, sensor, controles, NOM };
 else iniciar();

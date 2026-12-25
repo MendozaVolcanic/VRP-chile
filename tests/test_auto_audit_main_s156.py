@@ -94,6 +94,7 @@ def correr(monkeypatch, tmp_path):
         # se prueba en tests/test_perfil_dia_viirs_s216.py. Sin esto, desde el 2026-12-11 (fin de la gracia) estas
         # pruebas verían ese aviso con la fecha real.
         monkeypatch.setattr(aa, "avisos_dia_viirs_sin_records", lambda *a, **k: [])
+        monkeypatch.setattr(aa, "avisos_dia_modis_sin_records", lambda *a, **k: [])   # S238: lo mismo para MODIS
         monkeypatch.setattr(aa, "_csv_ultima_fecha", lambda p: HOY.isoformat())
         monkeypatch.setattr(aa, "OUTDIR", str(tmp_path))
         # S161: este escenario usa la fecha real y records de Suomi NPP; sin fijar la lista de ceses, desde

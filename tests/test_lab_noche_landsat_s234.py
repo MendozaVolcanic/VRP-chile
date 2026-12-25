@@ -771,6 +771,69 @@ def test_una_toma_sin_leer_no_se_anuncia_como_falta_de_tomas():
     assert len(r) == 1 and "no hemos podido leer" in r[0] and "21 de diciembre" in r[0] and "faltan las tomas" not in r[0]
 
 
+# ── S238: la ficha dice qué escena se usó y por qué, en palabras corrientes ──
+# POR QUÉ. Una misma noche puede tener dos escenas vecinas con el mismo cráter. Quien lee tiene que saber cuál se miró; y si
+# ninguna sirvió, que esa noche no se midió, que no es lo mismo que un cráter apagado.
+def _frase(f, t=None, pend=()):
+    return _js(f"M.escena({json.dumps(f)}, {json.dumps(t)}, {json.dumps(list(pend))})")
+
+
+@node
+def test_escena_la_elegida():
+    t = _toma(N1D, "2026-11-27T03:25:10Z")
+    assert _frase({"noche": "2026-11-27", "respuesta": "luz", "toma": N1D}, t) == "Se usó la escena de la fila 157, la elegida de esa noche."
+    js = _pagina()[1]
+    assert 'usada = escena(f, t, datos.serie.pendientes)' in js and '<p class="usada">${usada}</p>' in js, "la página la muestra"
+
+
+@node
+@pytest.mark.parametrize("causa,dicho", [
+    ("no se pudo leer B7 (RasterioIOError)", "no se pudo leer"), ("TimeoutError", "no se pudo leer"), ("<b>x</b>", "no se pudo leer"),
+    (N1D + ": USGS no entregó ['b7']", "no fue entregada por USGS"),
+    ("M2M download-options: RATE_LIMIT_USER_AUTH", "quedó sin leer porque USGS limitó las descargas"),
+    ("corrida detenida por el límite de USGS", "quedó sin leer porque USGS limitó las descargas"),
+    ("llegó incompleta (crater, controles)", "llegó incompleta")])
+def test_escena_la_otra_y_la_causa_en_palabras(causa, dicho):
+    t = {**_toma(N1V, "2026-11-27T03:25:10Z"), "en_lugar_de": [{"id": N1D, "causa": causa}]}
+    r = _frase({"noche": "2026-11-27", "respuesta": "luz", "toma": N1V}, t)
+    assert r == (f"Se usó la escena de la fila 158, porque la de la fila 157 {dicho}. "
+                 "Son de la misma pasada del satélite e incluyen el cráter.")
+
+
+@node
+def test_escena_preliminar_y_definitiva_se_distinguen():
+    t = {**_toma(N1, "2026-11-27T03:25:10Z", cat="RT"),
+         "en_lugar_de": [{"id": N1D, "causa": "TimeoutError"}, {"id": N1V, "causa": "llegó incompleta (corona)"}]}
+    r = _frase({"noche": "2026-11-27", "respuesta": "luz", "toma": N1}, t)
+    assert r.startswith("Se usó la escena de la fila 157 (versión preliminar), porque la de la fila 157 (versión definitiva) no se pudo "
+                        "leer y la de la fila 158 (versión definitiva) llegó incompleta.")
+
+
+@node
+def test_escena_ninguna_es_no_medido():
+    pend = [{"id": N1D, "fecha": "2026-11-27", "motivo": "TimeoutError"}, {"id": N1V, "fecha": "2026-11-27", "motivo": "TimeoutError"},
+            {"id": N2, "fecha": "2026-11-26", "motivo": "TimeoutError"}]
+    r = _frase({"noche": "2026-11-27", "respuesta": "sin_leer", "toma": None}, None, pend)
+    assert r == "Esa noche quedó sin medir: la escena de la fila 157 no se pudo leer y la de la fila 158 no se pudo leer."
+    t = {**_toma(N1V, "2026-11-27T03:25:10Z", "sin_datos"), "faltan": ["controles"], "n_controles": 20,
+         "en_lugar_de": [{"id": N1D, "causa": "TimeoutError"}]}
+    r = _frase({"noche": "2026-11-27", "respuesta": "sin_datos", "toma": N1V}, t)
+    assert r == "Esa noche quedó sin medir: la escena de la fila 157 no se pudo leer y la de la fila 158 llegó incompleta."
+
+
+@node
+def test_escena_sin_toma_no_dice_nada_y_la_serie_publicada_tiene_frase():
+    assert _frase({"noche": "2026-11-27", "respuesta": "sin_toma", "toma": None}, None, []) is None
+    ruta = RAIZ / nl.SALIDA / "serie.json"
+    if not ruta.exists():
+        pytest.skip("sin la serie en este árbol")
+    malas = _js(f"""(() => {{ const s = JSON.parse(require('fs').readFileSync({json.dumps(str(ruta))}, 'utf8'));
+      const p = Object.fromEntries(s.tomas.map((t) => [t.id, t]));
+      return s.fichas.filter((f) => {{ const r = M.escena(f, f.toma ? p[f.toma] : null, s.pendientes);
+        return f.respuesta === 'sin_toma' ? r !== null : !/^(Se usó la escena|Esa noche quedó sin medir)/.test(r) || /undefined|NaN|null/.test(r); }}).map((f) => f.noche); }})()""")
+    assert malas == []
+
+
 @node
 def test_aviso_reciente_dice_que_la_toma_puede_llegar_despues():
     f, _ = _ficha("sin_toma", toma=False); b = {"b": {"id": "b", "fecha_utc": "2026-11-24T03:25:10Z"}}
