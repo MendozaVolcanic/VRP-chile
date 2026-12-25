@@ -105,11 +105,11 @@ def main() -> int:
             continue
         try:
             doc = json.loads(jf.read_text(encoding="utf-8"))
-        except (ValueError, OSError) as e:   # ValueError: JSON cortado o texto mal codificado
+            recent = filter_recent(doc, cutoff)
+        except (ValueError, TypeError, AttributeError, OSError) as e:   # JSON cortado, mal codificado o con otra forma
             print(f"  skip {jf.name}: {e}", file=sys.stderr)
             saltados.append(jf.name)
             continue
-        recent = filter_recent(doc, cutoff)
         out_path = jf.with_name(f"{jf.stem}_recent.json")
         out_path.write_text(json.dumps(recent, ensure_ascii=False, separators=(",", ":")),
                             encoding="utf-8")

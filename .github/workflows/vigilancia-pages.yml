@@ -139,11 +139,11 @@ jobs:
                 fi
               fi
               LISTA=$(python3 -c 'import json,sys; r=json.load(open(sys.argv[1],encoding="utf-8")); print("\n".join("- `%s`: %s (mal en %d de %d pasadas)" % (p["archivo"], p["detalle"], p["pasadas_mal"], r["intentos"]) for p in r["problemas"]))' "$RUNNER_TEMP/resultado.json")
-              CUERPO="**Alerta automatica del sitio publicado.** Tras el despliegue $URL_DESPLIEGUE (verde), el sitio tiene mal o le faltan estos archivos, revisados despues de que vencio la cache del CDN (11 minutos) y sin dos pasadas limpias seguidas:
+              CUERPO="**Alerta automatica del sitio publicado.** Tras el despliegue $URL_DESPLIEGUE (verde), el sitio tiene mal o le faltan estos archivos, revisados despues de que vencio la cache del CDN (11 minutos). Los mal servidos no lograron dos pasadas limpias seguidas; los que «no están en el artefacto» no se armaron:
 
           $LISTA
 
-          Los .js, .html y .css de primer nivel deben ser identicos al artefacto; los JSON del tablero no pueden llegar vacios, con error ni con un largo distinto del artefacto. Si dice «no está en el artefacto», Pages no tiene la culpa: el despliegue no logro armar ese archivo; el motivo esta en los avisos de su paso «Prepare Pages artifact». Un redespliegue no lo arreglo el 2026-12-13 (cambio que salia vacio): antes de redesplegar, mirar el estado de GitHub Pages (https://www.githubstatus.com).
+          Los .js, .html y .css de primer nivel deben ser identicos al artefacto; los JSON del tablero no pueden llegar vacios, con error ni con un largo distinto del artefacto. En los que dicen «no está en el artefacto», Pages no tiene la culpa: el despliegue no logro armar ese archivo; el motivo esta en los avisos de su paso «Prepare Pages artifact». Un redespliegue no lo arreglo el 2026-12-13 (cambio que salia vacio): antes de redesplegar, mirar el estado de GitHub Pages (https://www.githubstatus.com).
 
           Revision: $URL_REVISION. Generado por .github/workflows/vigilancia-pages.yml (scripts/vigilar_pages_servido.py)."
               if [ -n "$N" ]; then

@@ -124,8 +124,10 @@ def volcanes_del_tablero(texto):
     if not fuera:
         return {}
     fuera = set(re.findall(r'"(\w+)"', fuera.group(1)))
-    return {m.group(1): bool(re.search(r"\bhasMirova:\s*true\b", m.group(0)))
-            for m in re.finditer(r'\{\s*name:\s*"(\w+)"[^{}]*\}', texto) if m.group(1) not in fuera}
+    entradas = list(re.finditer(r'\{\s*name:\s*"(\w+)"[^{}]*\}', texto))
+    if len(entradas) != len(re.findall(r"\bname:", texto)):   # una entrada escrita de otra forma se perdería sin aviso
+        return {}
+    return {m.group(1): bool(re.search(r"\bhasMirova:\s*true\b", m.group(0))) for m in entradas if m.group(1) not in fuera}
 
 
 def exigidos(volcanes):

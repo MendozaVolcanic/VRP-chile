@@ -83,13 +83,18 @@ def _romper(d, que):
         (d / "historia_34" / "Osorno.json").write_text("", encoding="utf-8")
     elif que == "sombra con otra forma":
         (d / "sombra_34" / "Osorno.json").write_text('{"records": null}', encoding="utf-8")
+    elif que == "sombra vacia":
+        (d / "sombra_34" / "Osorno.json").write_text('{"records": []}', encoding="utf-8")
+    elif que == "sombra con pasadas que no son objetos":
+        (d / "sombra_34" / "Osorno.json").write_text('{"records": [3]}', encoding="utf-8")
     elif que == "sombra con texto mal codificado":
         (d / "sombra_34" / "Osorno.json").write_bytes(b'{"records": [{"x": "\xff"}]}')
     else:
         (d / "sombra_34" / "Osorno.json").unlink()
 
 
-ROTURAS = ["sombra ilegible", "historia ilegible", "sombra ausente", "sombra con otra forma", "sombra con texto mal codificado"]
+ROTURAS = ["sombra ilegible", "historia ilegible", "sombra ausente", "sombra con otra forma", "sombra con texto mal codificado",
+           "sombra vacia", "sombra con pasadas que no son objetos"]
 
 
 @pytest.mark.parametrize("que", ROTURAS)
@@ -113,6 +118,29 @@ def test_preliminar_ilegible_hace_avisar_a_la_serie(tmp_path, que, capsys):
     assert "Osorno" in capsys.readouterr().err
 
 
+def test_una_potencia_ilegible_no_tumba_a_los_demas(tmp_path):
+    d = _arbol(tmp_path)
+    (d / "sombra_34" / "Osorno.json").write_text(json.dumps({"records": [dict(_r(), vrp_mw="mucho")]}), encoding="utf-8")
+    rc, ind, _ = _archivo(tmp_path, d)
+    assert rc == 2 and ind["Osorno"]["sin_dato"] is True and ind["Antuco"]["n"] == 1
+
+
+def test_la_pagina_no_deja_a_la_vista_el_volcan_anterior():
+    html = (RAIZ / "frontend" / "archivo.html").read_text(encoding="utf-8")
+    f = re.search(r"async function filasDe\(nombre\) \{.*?\n\}", html, re.S).group(0)
+    a = re.search(r"async function actualizar\(\) \{.*?\n\}", html, re.S).group(0)
+    js = '''const el = {}, $ = id => el[id] = el[id] || {value: "", textContent: ""}, cache = {}, BASE_PATH = "", limpias = [];
+const indice = [{name: "Longavi", display: "Nevado de Longaví", sin_dato: true}], leer = async () => { throw new Error("se pidió igual"); };
+let actual = [1], turno = 0, rotos = 0; const viejo = () => ({destroy() { rotos++; }, remove() { rotos++; }});
+let g1 = viejo(), g2 = viejo(), capa = viejo(); const tabla = (id, c, f) => limpias.push([id, c.length, f.length]);
+''' + f + "\n" + a + '''
+$("volcan").value = "Longavi"; $("leyMapa").textContent = "vieja";
+actualizar().then(() => console.log(JSON.stringify([el.estado.textContent, rotos, actual.length, el.leyMapa.textContent, limpias])));'''
+    estado, rotos, n, ley, limpias = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, encoding="utf-8", check=True).stdout)
+    assert estado.startswith("Sin dato de Nevado de Longaví") and "minutos" not in estado
+    assert (rotos, n, ley, limpias) == (3, 0, "", [["test", 0, 0], ["tfilas", 0, 0]])
+
+
 def test_la_pagina_del_archivo_muestra_sin_dato():
     html = (RAIZ / "frontend" / "archivo.html").read_text(encoding="utf-8")
     assert re.search(r'v\.sin_dato \? " · sin dato"', html), "el selector no puede decir «null filas»"
@@ -125,9 +153,10 @@ def test_recientes_avisa_si_salta_un_volcan(tmp_path):
     cmd = [sys.executable, str(RAIZ / "scripts" / "build_recent_json.py"), "--data-dir", str(tmp_path), "--now", "2026-12-25"]
     assert subprocess.run(cmd, capture_output=True).returncode == 0
     (tmp_path / "Copahue.json").write_text("{cortado", encoding="utf-8")
+    (tmp_path / "Isluga.json").write_text('{"records": null}', encoding="utf-8")
     (tmp_path / "Llaima.json").write_bytes(b'{"records": [{"x": "\xff"}]}')
     r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
-    assert r.returncode == 1 and "Copahue" in r.stderr and "Llaima" in r.stderr
+    assert r.returncode == 1 and "Copahue" in r.stderr and "Llaima" in r.stderr and "Isluga" in r.stderr
     assert (tmp_path / "Lascar_recent.json").exists(), "los legibles se escriben igual"
 
 
@@ -199,8 +228,17 @@ def test_lo_que_el_despliegue_no_armo_queda_mal(tmp_path, monkeypatch, falta):
     assert "no está en el artefacto" in p["detalle"] and p["pasadas_mal"] == r["intentos"]
 
 
-def test_lista_de_volcanes_ilegible_no_es_verde(tmp_path, monkeypatch):
-    rc, r = _revisar(tmp_path, monkeypatch, _sitio(volcanes=b"const OTRA = [];\n"))
+def test_lo_que_falta_se_dice_aunque_otro_archivo_se_sirva_mal(tmp_path):
+    falta = [{"archivo": "data/archivo/Osorno.json", "detalle": V.FALTA}]
+    m = {"index.html": V.huella(b"a"), "periodo.js": V.huella(b"b")}
+    r = V.vigilar(m, lambda *_: {"status": 500, "error": None}, intentos=2, espera_s=0, dormir=lambda _: None, log=lambda *_: None, faltan=falta)
+    assert r["estado"] == "mal" and [p["archivo"] for p in r["problemas"]] == ["data/archivo/Osorno.json", "index.html", "periodo.js"]
+
+
+@pytest.mark.parametrize("volcanes", [b"const OTRA = [];\n", VOLCANES_JS.replace(b"hasMirova: true", b"hasMirova: 1"),
+                                      VOLCANES_JS.replace(b'{ name: "Osorno"', b"{ name: 'Osorno'")])
+def test_lista_de_volcanes_ilegible_no_es_verde(tmp_path, monkeypatch, volcanes):
+    rc, r = _revisar(tmp_path, monkeypatch, _sitio(volcanes=volcanes))
     assert rc == 1 and any(p["archivo"] == "volcanes.js" for p in r["problemas"])
 
 

@@ -130,18 +130,16 @@ def main(argv=None) -> int:
     for v, rutas in fuentes.items():
         try:
             recs = leer_volcan(rutas)
-            if not recs and v in ONCE:
-                raise ValueError("sin records")
-        except (ValueError, OSError) as e:   # ValueError: JSON cortado, texto mal codificado u otra forma
+            recs = sorted((r for r in recs if r.get("datetime_utc") and (r.get("vrp_mw") or 0) > 0),
+                          key=lambda r: (r["datetime_utc"], r.get("sensor") or ""))
+            volc = catalogo.get(v, {"name": v})
+            pre = v not in ONCE
+            filas = [fila(r, volc, pre, i + 1) for i, r in enumerate(recs)]
+        except (ValueError, TypeError, KeyError, AttributeError, OSError) as e:   # JSON cortado, mal codificado o con otra forma
             print(f"  {v}: no se pudo leer ({e})", file=sys.stderr)
             indice.append({"name": v, "display": catalogo.get(v, {}).get("display_name") or v, "preliminar": v not in ONCE,
                            "n": None, "desde": None, "hasta": None, "sin_dato": True})
             continue
-        recs = sorted((r for r in recs if isinstance(r, dict) and r.get("datetime_utc") and (r.get("vrp_mw") or 0) > 0),
-                      key=lambda r: (r["datetime_utc"], r.get("sensor") or ""))
-        volc = catalogo.get(v, {"name": v})
-        pre = v not in ONCE
-        filas = [fila(r, volc, pre, i + 1) for i, r in enumerate(recs)]
         diurnas += [f[1] for f in filas if f[3] == 1][:1]   # la primera diurna con potencia de este volcán (filas en orden)
         doc = {"volcano": v, "display": volc.get("display_name") or v, "preliminar": pre, "columnas": COLUMNAS, "filas": filas}
         txt = json.dumps(doc, ensure_ascii=False, separators=(",", ":"))

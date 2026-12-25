@@ -78,8 +78,8 @@ def leer(ruta: Path) -> list:
         return []
     doc = json.loads(ruta.read_text(encoding="utf-8"))
     recs = doc.get("records", []) if isinstance(doc, dict) else doc
-    if not isinstance(recs, list):
-        raise ValueError(f"{ruta.name}: records no es una lista")
+    if not isinstance(recs, list) or not all(isinstance(r, dict) for r in recs):
+        raise ValueError(f"{ruta.name}: records no es una lista de pasadas")
     return recs
 
 
@@ -99,11 +99,13 @@ def fuentes_de(data: Path) -> dict:
 
 
 def leer_volcan(rutas) -> list:
-    """Records de un volcán. POR QUÉ falla si no está la última ruta (la serie viva): con sólo la historia, el volcán se
+    """Records de un volcán. POR QUÉ falla si la última ruta (la serie viva) no está o no trae pasadas: con sólo la historia, el volcán se
     vería tranquilo desde que ella termina. Sin historia es normal: los preliminares nuevos no la tienen."""
     if not rutas[-1].is_file():
         raise FileNotFoundError(f"no está {rutas[-1].name} en {rutas[-1].parent.name}")
     partes = [leer(p) for p in rutas]
+    if not partes[-1]:
+        raise ValueError(f"{rutas[-1].parent.name}/{rutas[-1].name} no trae pasadas")
     return partes[0] if len(partes) == 1 else unir(*partes)
 
 
