@@ -57,6 +57,15 @@ def test_el_orden_de_entrada_no_importa_y_una_pasada_posterior_no_cuenta():
     assert [bool(x) for x in _rep([c, a, b])] == [True, False, False]
 
 
+def test_el_umbral_es_el_aprobado_y_el_radio_sale_de_ahi(monkeypatch):
+    # aprobado por Nicolás el 2026-12-25: cambiarlo pide otra decisión
+    assert {k: v for k, v in M.DESPERTAR.items() if k != "vigente_dias"} == {
+        "mw_repetido": 0.1, "noches": 3, "dias": 7, "radio_km": 1.0, "mw_fuerte": 10.0}
+    fs = [_f("2026-03-02 05:00"), _f("2026-03-05 05:00", dlat=1.2), _f("2026-03-08 05:00")]
+    monkeypatch.setattr(M, "DESPERTAR", dict(M.DESPERTAR, radio_km=1.5))
+    assert _rep(fs)[2]["noches"] == 3
+
+
 def test_calor_fuerte_es_una_sola_pasada():
     assert [d["calor_fuerte"] for d in M.despertar([_f("2026-03-02 05:00", 9.99), _f("2026-06-02 05:00", 10.0)])] == [False, True]
 
@@ -67,6 +76,7 @@ def test_resumen_del_volcan_y_vigencia():
     r = M.resumen_despertar(fs, ds, datetime(2026, 3, 20))
     assert r["repetido"] == {"noches": 3, "desde": "2026-03-02 05:00", "hasta": "2026-03-08 06:00", "vrp_max": 12.0, "vigente": True}
     assert r["fuerte"] == {"datetime_utc": "2026-03-05 05:00", "sensor": "VIIRS_NOAA20", "vrp_mw": 12.0, "vigente": True}
+    assert M.resumen_despertar(fs, ds, datetime(2026, 4, 7, 6))["repetido"]["vigente"] is True, "30 días justos"
     v = M.resumen_despertar(fs, ds, datetime(2026, 4, 5))
     assert (v["repetido"]["vigente"], v["fuerte"]["vigente"]) == (True, False), "30 días desde cada pasada"
     assert M.resumen_despertar([], [], datetime(2026, 4, 5)) == {"repetido": None, "fuerte": None}

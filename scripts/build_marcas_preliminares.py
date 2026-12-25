@@ -95,8 +95,9 @@ AGUA_FUENTE_MED = 0.5
 CENIT_BORDE = 55.0
 RADIO_REPLICA_KM = 2.0
 RADIO_BANDA_I_KM = 2.0
-# S238: los números de la marca de despertar, sólo aquí; el tablero los lee del JSON (criterio_despertar). PROPUESTOS: el
-# umbral y los 30 días están por confirmar.
+# S238: los números de la marca de despertar, sólo aquí; el tablero los lee del JSON (criterio_despertar). El
+# umbral (0,1 MW en 3 noches de 7 días a 1 km, o 10 MW en una pasada), aprobado por Nicolás el 2026-12-25. Los 30 días que
+# el aviso queda en la tarjeta son PROPUESTOS, por confirmar.
 DESPERTAR = {"mw_repetido": 0.1, "noches": 3, "dias": 7, "radio_km": 1.0, "mw_fuerte": 10.0, "vigente_dias": 30}
 CLASE_FIJA = {"NevadoDeLongavi": ("incendio_lejano", "imagen óptica de la auditoría S230: incendios de verano a 18-31 km")}
 
