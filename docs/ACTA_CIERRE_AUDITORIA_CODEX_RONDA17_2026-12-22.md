@@ -1,6 +1,7 @@
 # Acta de la auditoría externa con Codex, ronda 17
 
-**Propuesta el 2026-12-22; el acta completa no tiene decisión tomada.** Escrita por S231 a partir de los pases ciegos y las
+**Aprobada por Nicolás el 2026-12-25 con sus recomendaciones** [antes: «Propuesta el 2026-12-22; el acta completa no
+tiene decisión tomada»]. Escrita por S231 a partir de los pases ciegos y las
 confrontaciones de Codex de los frentes A y B, de la corrida sin encargo de las 11:02 y de los veredictos de seis
 verificadores Claude de contexto limpio, y subida al repo por S237 el 2026-12-24. Nicolás decide cada fila de la tabla «Acta»;
 hasta su sí, los hallazgos abiertos figuran como VIGENTES en `docs/ESTADO_HALLAZGOS_CODEX.md`, donde llevan el prefijo de la
@@ -169,7 +170,7 @@ Los verificadores de A numeraron sus hallazgos con el prefijo V16 del encargo he
 
 ## Acta
 
-Propuesta el 2026-12-22. [2026-12-24, S237: la 1 se aprobó el 2026-12-23 y quedó hecha en #1411; la 2 ya estaba mergeada (#1406); de la 3, #1420 calcula la paridad por pasada sin decidir, y que el aviso la use quedó aprobado por Nicolás el 2026-12-24: lo hace #1437, de noche. Las demás siguen sin decisión.] Sólo R17-03 toca `pipeline/store.py` (A45, sólo propuesta). Ninguna otra
+Propuesta el 2026-12-22. [2026-12-24, S237: la 1 se aprobó el 2026-12-23 y quedó hecha en #1411; la 2 ya estaba mergeada (#1406); de la 3, #1420 calcula la paridad por pasada sin decidir, y que el aviso la use quedó aprobado por Nicolás el 2026-12-24: lo hace #1437, de noche. Las demás siguen sin decisión.] [2026-12-25, S238: aprobada con sus recomendaciones; R17-03 queda sólo como propuesta, porque tocar `pipeline/store.py` pide un permiso aparte (A45). El estado de cada hallazgo desde hoy está en `docs/ESTADO_HALLAZGOS_CODEX.md`.] Sólo R17-03 toca `pipeline/store.py` (A45, sólo propuesta). Ninguna otra
 decisión cambia la detección ni un VRP publicado: la 1 cambia **cuándo** llega lo publicado; las 3 a 5 cambian cifras de la
 auditoría semanal y del panel de métricas, no de producción. Cada arreglo va en su PR con prueba que falla antes y
 verificador limpio. Los costos son estimaciones del tamaño del cambio, no mediciones.
