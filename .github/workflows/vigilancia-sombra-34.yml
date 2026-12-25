@@ -73,17 +73,30 @@ jobs:
           RUN="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           VEREDICTO=$(python -c "import json; print(json.load(open('$RUNNER_TEMP/veredicto.json'))['veredicto'])" 2>/dev/null || echo "SIN_VEREDICTO")
           echo "veredicto: $VEREDICTO (outcome $OUTCOME)"
+          # S236 (V18-A3-702): el detalle se recorta; GitHub rechaza un cuerpo demasiado largo y el aviso se perderia
+          detalle() { python -c "print(open('$RUNNER_TEMP/detalle.txt', encoding='utf-8').read()[:55000])"; }
           case "$VEREDICTO" in
-            OK)
-              # S235: sin pasadas perdidas ni volcanes ciegos, el issue de perdidas se cierra solo
-              PERD=$(gh issue list --state open --limit 200 --json number,title --jq '[.[] | select(.title | startswith("Sombra de los 34: pasadas perdidas"))][0].number // empty')
-              if [ -n "$PERD" ]; then gh issue close "$PERD" --comment "$(printf 'Las pasadas pendientes se midieron o salieron de la ventana de 8 dias de la sombra; si salieron, el detalle las nombra y siguen como no medidas en el tablero:\n\n```\n%s\n```\n\nRun: %s' "$(cat "$RUNNER_TEMP/detalle.txt")" "$RUN")"; fi
-              echo "sin issue" ;;
+            OK|PERDIDA) ;;
             ESPERA) echo "sin issue" ;;
-            PERDIDA)
-              abrir "Sombra de los 34: pasadas perdidas" "$(printf 'A la sombra de los 34 le faltan medidas desde hace mas de 30 h (una pasada que no se pudo bajar o procesar, o un dia sin VIIRS):\n\n```\n%s\n```\n\nEl tablero las muestra como «no medido». Revisar el log del volcan en sombra-34.yml y, si el archivo ya baja, despachar ese volcan a mano. Run: %s' "$(cat "$RUNNER_TEMP/detalle.txt")" "$RUN")" ;;
             CIEGA)
-              abrir "Sombra de los 34: vigilancia ciega" "$(printf 'La sombra de los 34 (sombra-34.yml, data/sombra_34/) no tiene datos frescos de la via:\n\n```\n%s\n```\n\nUna vigilancia ciega no da error, da VERDE: por eso este issue. Revisar las corridas de sombra-34.yml (cron, token, jobs rojos) y scripts/revisar_sombra.py en el job del volcan. Run: %s' "$(cat "$RUNNER_TEMP/detalle.txt")" "$RUN")" ;;
+              abrir "Sombra de los 34: vigilancia ciega" "$(printf 'La sombra de los 34 (sombra-34.yml, data/sombra_34/) no tiene datos frescos de la via:\n\n```\n%s\n```\n\nUna vigilancia ciega no da error, da VERDE: por eso este issue. Revisar las corridas de sombra-34.yml (cron, token, jobs rojos) y scripts/revisar_sombra.py en el job del volcan. Run: %s' "$(detalle)" "$RUN")" ;;
             *)
               abrir "Sombra de los 34: la vigilancia fallo" "$(printf 'scripts/vigilar_sombra_34.py no dejo veredicto (run %s). Mientras no corra, nadie sabe si la sombra de los 34 produce datos.' "$RUN")" ;;
+          esac
+          # S236: el issue de pasadas perdidas va aparte del veredicto (un volcan ciego no tapa las perdidas de otro).
+          # Se refresca el cuerpo, se comenta solo lo nuevo y se cierra al medirse o a los 30 dias.
+          case "$VEREDICTO" in
+            OK|PERDIDA|CIEGA)
+              PERD=$(gh issue list --state open --limit 200 --json number,title --jq '[.[] | select(.title | startswith("Sombra de los 34: pasadas perdidas"))][0].number // empty')
+              if [ -n "$PERD" ]; then gh issue view "$PERD" --json body --jq .body > "$RUNNER_TEMP/previo.md"; fi
+              ACCION=$(python scripts/vigilar_sombra_34.py --aviso "$RUNNER_TEMP/veredicto.json" --run "$RUN" --salida-aviso "$RUNNER_TEMP" ${PERD:+--previo "$RUNNER_TEMP/previo.md"})
+              echo "issue de pasadas perdidas: $ACCION ${PERD:+#$PERD}"
+              case "$ACCION" in
+                crear) gh issue create --title "Sombra de los 34: pasadas perdidas: $(date -u +%F)" --body-file "$RUNNER_TEMP/cuerpo.md" ;;
+                refrescar)
+                  # primero el comentario: si falla, el estado guardado en el cuerpo no avanza y manana se repite
+                  if [ -f "$RUNNER_TEMP/comentario.md" ]; then gh issue comment "$PERD" --body "$(cat "$RUNNER_TEMP/comentario.md")"; fi
+                  gh issue edit "$PERD" --body-file "$RUNNER_TEMP/cuerpo.md" ;;
+                cerrar) gh issue close "$PERD" --comment "$(cat "$RUNNER_TEMP/comentario.md")" ;;
+              esac ;;
           esac
