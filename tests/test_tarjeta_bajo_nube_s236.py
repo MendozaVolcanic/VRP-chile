@@ -4,7 +4,7 @@ POR QUÉ. El infrarrojo no atraviesa las nubes. El 2026-12-24 Copahue, Llaima, V
 con 100 % de nube, según el modelo, en todas sus pasadas: el turno podía leer calma donde no se pudo ver el cráter.
 
 QUÉ EXIGE. Con nube de 80 % o más en TODAS las pasadas nocturnas de 48 h que midieron el cráter, la tarjeta, el detalle,
-el mapa y el mosaico dicen «Sin detección, cubierto (nube según modelo)». Con una sola pasada menos tapada, sin dato del
+el mapa y el mosaico dicen «Nublado, sin detección». Con una sola pasada menos tapada, sin dato del
 modelo en alguna, sin respuesta de Open-Meteo o con una detección, el rótulo de siempre. Corre las páginas reales con el
 arnés de test_tablero_falla_de_carga_r4fef.py.
 """
@@ -18,7 +18,7 @@ import test_tablero_falla_de_carga_r4fef as arnes
 import test_tablero_sin_datos_detalle_mapa_s214 as mapa
 
 pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="el tablero se prueba con node")
-CUBIERTO = "Sin detección, cubierto (nube según modelo)"
+CUBIERTO = "Nublado, sin detección"
 
 # Open-Meteo sintético: `nubes` trae un valor por volcán, o una lista por horas desde el 21-nov a las 00 UTC.
 CUERPO = "  if (/data\\/mirova\\/[^/?]+\\.json/.test(u)) return JSON.stringify({ records: [] });\n"

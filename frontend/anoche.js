@@ -61,7 +61,7 @@
         const k = o.noMidio ? recs.filter(o.noMidio).length : 0;   // otra pasada sí lo midió; ésta pudo perder un foco chico
         r.sinAnomalia.push({ v, sinNube: !!(o.sinNube && o.sinNube(v, recs)), hueco: k, nota: k ? "cráter no medido en " + plural(k, "pasada", "pasadas") : "" });
       }
-      else if (/cubierto/.test(rotulo)) r.cubiertos.push({ v });
+      else if (/^Nublado/.test(rotulo)) r.cubiertos.push({ v });
       // Sin ninguna pasada y con el archivo escrito antes de que terminara la noche: todavía no le toca (los preliminares
       // se procesan una vez al día, cerca de las 13 UTC). No es lo mismo que haber buscado y no encontrar pasada.
       else if (!recs.length && !(Date.parse(d.updated || "") >= n.fin)) r.porProcesar.push({ v });

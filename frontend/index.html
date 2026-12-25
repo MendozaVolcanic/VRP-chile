@@ -5544,7 +5544,7 @@ function buildAlertSummary() {
   // S225: una casilla por volcán con detección nocturna de 48 h, de mayor a menor VRP (ultimasDeteccionesBarra). La
   // detección es la de su tarjeta: mismo toggle «incluir lejanas» (Bug 14) y mismo radio de cráter (S33).
   const lista = ultimasDeteccionesBarra(VOLCANOES, v => latestDetection((allData[v.name] || {}).records || [], includeFarDistance, v.inner_radius_km ?? 10));
-  const lbl = el("span", "summary-label"); lbl.textContent = "Últimas detecciones (noche, 48 h):";
+  const lbl = el("span", "summary-label"); lbl.textContent = "Últimas detecciones (noche, 48 h, hora de Chile):";
   lbl.title = "Última detección nocturna de cada volcán en las últimas 48 h, la misma de su tarjeta, de mayor a menor VRP. " +
     "Un volcán que no aparece no tuvo detección nocturna en esa ventana: puede estar tranquilo, nublado o sin pasadas; " +
     "su tarjeta dice cuál. Las pasadas de día van en la página del volcán y en la revisión por fecha.";
