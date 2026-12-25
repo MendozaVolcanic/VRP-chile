@@ -156,6 +156,28 @@ def test_una_erupcion_en_curso_al_encenderlo_no_avisa(mundo):
     assert mundo.gh.avisos == [] and any("Villarrica" in x for x in r["sin_avisar"])
 
 
+@pytest.mark.parametrize("marca", ["sin_issue", "marca_borrada"])
+def test_una_actividad_que_no_para_no_avisa_cuando_la_ventana_deja_atras_su_inicio(mundo, marca):
+    """Chillán, activo desde antes del encendido: a los 60 días su inicio sale de lo que se lee y la primera pasada que queda no es
+    una novedad. Tampoco si se borró la marca de su issue (verificador de #1443, N1)."""
+    mundo.recs[V] += [_rec(_t(d), 30.0) for d in range(0, 80, 3)]
+    if marca == "marca_borrada":
+        t = _t(79).strftime("%Y-%m-%d %H:%M")
+        mundo.gh.crear(f"PRUEBA, aviso al turno: Villarrica, 30 MW (VIIRS 375 m, {t} UTC)", "editado a mano", at.ETIQUETA)
+    antes = len(mundo.gh.avisos)
+    for dias in (0, 1, 2, 5):
+        mundo.ahora = AHORA + timedelta(days=dias)
+        mundo.recs[V].append(_rec(mundo.ahora - timedelta(hours=6), 30.0))
+        mundo.correr(encendido=_t(90))
+    assert len(mundo.gh.avisos) == antes
+
+
+def test_una_novedad_al_octavo_dia_de_la_ventana_si_avisa(mundo):
+    mundo.recs[V].append(_rec(_t(52), 2.4))
+    mundo.correr(encendido=_t(90))
+    assert len(mundo.gh.avisos) == 1
+
+
 def test_dos_volcanes_dos_correos(mundo):
     mundo.recs[V].append(_rec(_t(0), 2.5))
     mundo.recs["Lascar"].append(_rec(_t(0), 4.0, "VIIRS_NOAA21_750"))
@@ -261,7 +283,8 @@ def test_una_pasada_que_llega_tarde_avisa_y_lo_dice(mundo):
     ([_fila(_t(0), 0.0, "RUTINA")], "miró esa pasada y no publicó"),
     ([_fila(_t(0), 3.0, "FALSO_POSITIVO")], "lejos del cráter"),
     ([_fila(_t(0), 2.0, "ALERTA_SIN_GEOMETRIA_OCR", source="OCR")], "sin distancia"),
-    ([_fila(_t(0), 2.2, b="MODIS")], "pendiente")])
+    ([_fila(_t(0), 2.2, b="MODIS")], "pendiente"),
+    ([_fila(_t(0) + timedelta(minutes=50), 2.2)], "pendiente")])      # la pasada siguiente del otro satélite
 def test_mirova_en_la_misma_pasada_y_sensor(mundo, filas, dice):
     mundo.recs[V].append(_rec(_t(0), 2.4))
     mundo.filas = filas
@@ -355,7 +378,7 @@ def test_dos_novedades_y_falla_la_segunda_se_reintenta(mundo):
     mundo.recs[V] += [_rec(_t(9), 2.4), _rec(_t(0), 3.3)]
     mundo.gh.falla_crear = lambda t: "3,3 MW" in t
     r = mundo.correr(encendido=_t(20))
-    assert r["codigo"] == 1 and "FALLA" in r["resumen"] and len(mundo.gh.avisos) == 1
+    assert r["codigo"] == 1 and "FALLA" in r["resumen"] and len(mundo.gh.avisos) == len(r["avisados"]) == 1
     mundo.gh.falla_crear = lambda t: False
     assert mundo.correr(encendido=_t(20))["codigo"] == 0
     assert ["2,4 MW" in mundo.gh.avisos[0]["title"], "3,3 MW" in mundo.gh.avisos[1]["title"], len(mundo.gh.avisos)] == [True, True, 2]
@@ -429,12 +452,17 @@ def test_un_segundo_volcan_sin_datos_se_dice_con_un_comentario(mundo):
     mundo.recs["Lascar"] = None
     mundo.correr()
     mundo.correr()
+    mundo.gh.falla_editar = lambda n: True
+    mundo.recs["Isluga"] = None
+    for _ in range(3):              # si no se pudo corregir el issue, no comenta lo mismo en cada corrida (N2)
+        assert mundo.correr()["codigo"] == 1
     assert [t for q, t in mundo.gh.log if q == "comentar"] == [f"También sin datos al día: Láscar. {at.NO_CALMA}"]
 
 
 @pytest.mark.parametrize("malo,ciego", [
     ({"datetime_utc": "2026-10-30 6:00"}, False), ({"datetime_utc": "2026-12-20 6:00"}, True), ({"datetime_utc": None}, True),
-    ({"datetime_utc": "2026-12-20 06:00", "sensor": "VIIRS_NOAA20", "primary_cluster": [1]}, True), (None, True)])
+    ({"datetime_utc": "2026-12-20 06:00", "sensor": "VIIRS_NOAA20", "primary_cluster": [1]}, True), (None, True),
+    ({"datetime_utc": "2026-12-20 06:00", "sensor": "VIIRS_NOAA20", "anomaly_pixels": [1]}, True)])
 def test_records_raros_no_tumban_la_corrida(mundo, malo, ciego):
     mundo.recs[V].append(malo)
     r = mundo.correr()

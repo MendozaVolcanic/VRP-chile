@@ -132,8 +132,9 @@ def leer_volcan(ruta, desde, ahora):
             continue
         if b is None or t < desde or t > ahora + FUTURO:
             continue
-        pc = r.get("primary_cluster")
-        if not (pc is None or isinstance(pc, dict)) or not _finito({k: r.get(k) for k in bp.CAMPOS_JS}):
+        pc, px = r.get("primary_cluster"), r.get("anomaly_pixels") or []
+        raro = not (pc is None or isinstance(pc, dict)) or not (isinstance(px, list) and all(isinstance(x, dict) for x in px))
+        if raro or not _finito({k: r.get(k) for k in bp.CAMPOS_JS}):
             ilegibles += t >= ahora - timedelta(hours=MAX_H[b])   # uno viejo ya no esconde nada nuevo
             continue
         buenos.append(r)
@@ -298,6 +299,11 @@ def correr(gh, ahora, data=None, filas=None, en_seco=False, encendido=ENCENDIDO)
     for v in VOLCANES:
         visto = max((_dt(m["ultimo"]) for _, m, _ in previos.get(v, [])), default=None)
         nuevas, ultimo = novedades(sobre[v], visto)
+        # Lo que pasó antes de la ventana no se leyó. Si nada visto antes lo cubre, la primera pasada de los primeros días de la
+        # ventana puede ser la continuación de una actividad de meses: no se puede decir que sea nueva.
+        inicio = ahora - timedelta(days=VENTANA_DIAS)
+        if visto is None or visto < inicio:
+            nuevas = [p for p in nuevas if (p["t"].date() - inicio.date()).days > DIAS_SILENCIO]
         for p in nuevas:
             texto = f"{nom[v]} {_mw(p['mw'])} MW {NOMBRE_SENSOR[p['b']]} {p['t']:%Y-%m-%d %H:%M} UTC"
             if visto is None and p["t"] < encendido:
@@ -371,9 +377,9 @@ def _issue_sin_datos(gh, ciegos, problemas, nom):
     if texto == antes:
         return
     nuevos = [nom[v] for v in ciegos if f"**{nom[v]}:**" not in antes]
+    gh.editar(abiertos[0]["number"], texto)      # primero: si falla, el comentario se repetiría en cada corrida
     if nuevos:                     # editar no manda correo: un volcán más sin datos se dice con un comentario
         gh.comentar(abiertos[0]["number"], f"También sin datos al día: {', '.join(nuevos)}. {NO_CALMA}")
-    gh.editar(abiertos[0]["number"], texto)
 
 
 # ------------------------------------------------------------------ GitHub y línea de comandos
