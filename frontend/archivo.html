@@ -60,13 +60,13 @@
 </header><!-- credito-mirova --><div class="credito-mirova" style="padding:6px 20px;border-bottom:1px solid #1a3a5c;background:#0a1320;color:#b8c7d6;font-size:0.82rem;line-height:1.5;">Basado en el método <a href="https://www.mirovaweb.it/" target="_blank" rel="noopener" style="color:#4fc3f7;">MIROVA</a> (Coppola et al.), Universidad de Turín. Este tablero no es de MIROVA ni está afiliado a ella. <details style="display:inline-block;"><summary style="cursor:pointer;">Ver estos volcanes en MIROVA</summary><a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=355030" target="_blank" rel="noopener" style="color:#4fc3f7;">Isluga</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=355100" target="_blank" rel="noopener" style="color:#4fc3f7;">Láscar</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=355120" target="_blank" rel="noopener" style="color:#4fc3f7;">Lastarria</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357010" target="_blank" rel="noopener" style="color:#4fc3f7;">Tupungatito</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357040" target="_blank" rel="noopener" style="color:#4fc3f7;">Planchón-Peteroa</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357070" target="_blank" rel="noopener" style="color:#4fc3f7;">Nevados de Chillán</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357090" target="_blank" rel="noopener" style="color:#4fc3f7;">Copahue</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357110" target="_blank" rel="noopener" style="color:#4fc3f7;">Llaima</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357120" target="_blank" rel="noopener" style="color:#4fc3f7;">Villarrica</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357150" target="_blank" rel="noopener" style="color:#4fc3f7;">Puyehue-Cordón Caulle</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=358041" target="_blank" rel="noopener" style="color:#4fc3f7;">Chaitén</a></details></div><!-- /credito-mirova -->
 
 <div class="aviso">
-  <b>Estos datos no son de MIROVA.</b> MIROVA publica su archivo histórico (OSF v2.5) hasta el 2025-12-31. Esta página
-  ofrece la misma consulta con las detecciones de <b>VRP Chile</b>, la réplica que corre el código operacional de MIROVA,
-  desde el <span id="desdeArchivo">(leyendo…)</span> en adelante, en las mismas columnas del archivo de MIROVA (más cinco nuestras al final).
-  Los <b><span id="nPrelim">(leyendo…)</span> volcanes preliminares</b> están <b>sin referencia de MIROVA</b>: nadie ha comparado aún sus detecciones con
-  una fuente independiente. Diferencias con el archivo de MIROVA: <span id="fraseDiurna">(leyendo las pasadas diurnas…)</span>; el satélite 5 es NOAA-21, que su archivo no tiene; la clase volcánica sale
+  <b>Estos datos no son de MIROVA:</b> son detecciones de <b>VRP Chile</b> desde el <span id="desdeArchivo">(leyendo…)</span>.
+  Los <b><span id="nPrelim">(leyendo…)</span> volcanes preliminares</b> están <b>sin referencia de MIROVA</b>.
+  <!-- S239: el resto, plegado; en celular ocupaba casi toda la primera pantalla. -->
+  <details><summary>Diferencias con el archivo de MIROVA</summary>MIROVA publica su archivo histórico (OSF v2.5) hasta el 2025-12-31. Esta
+  página ofrece la misma consulta con la réplica que corre su código operacional, en las mismas columnas (más cinco nuestras al final). Nadie ha comparado aún las detecciones de los preliminares con una fuente independiente. Diferencias: <span id="fraseDiurna">(leyendo las pasadas diurnas…)</span>; el satélite 5 es NOAA-21, que su archivo no tiene; la clase volcánica sale
   del radio interior (cumbre o lejana) y en los preliminares de un radio de 5 km (columna Clase_derivada); la columna origen_dist_clase dice si ese radio se midió desde el centro de la grilla de MIROVA; MIROVA no publicó
-  su regla de clase. Detalle de cada columna en <code>scripts/build_archivo_json.py</code> del repositorio.
+  su regla de clase. Detalle de cada columna en <code>scripts/build_archivo_json.py</code> del repositorio.</details>
 </div>
 
 <main>
@@ -111,9 +111,8 @@
       </div>
       <p id="estado">Cargando…</p>
       <div class="grafico"><canvas id="g1"></canvas></div>
-      <p class="leyenda">Agregación: el máximo diario es la mayor VRP del día; la media semanal, la de todas las pasadas de lunes a
-        domingo; la mensual, la de las medias semanales que empiezan en el mes. La energía acumulada suma el máximo de cada día
-        × 86.400 s (la misma cuenta del archivo de MIROVA, comprobada contra su explorador).</p>
+      <!-- S239: sólo la explicación de la agregación elegida (LEY_AGG) -->
+      <p class="leyenda" id="leyAgg"></p>
     </section>
     <div class="fila2">
       <section class="panel"><h3>Mapa</h3>
@@ -121,7 +120,7 @@
         <div id="mapa"></div>
         <p class="leyenda" id="leyMapa"></p></section>
       <section class="panel"><h3>Energía acumulada (J)</h3><div class="grafico bajo"><canvas id="g2"></canvas></div>
-        <p class="leyenda">Es una aproximación: suma el máximo de cada día como si durara 24 horas; no integra entre pasadas, y un día sin detección suma 0 (las columnas semanal y mensual del CSV agregado usan medias de calendario). Sumar máximos diarios es la convención del archivo de MIROVA.</p></section>
+        <p class="leyenda">Es una aproximación: suma el máximo de cada día como si durara 24 horas; no integra entre pasadas, y un día sin detección suma 0 (las columnas semanal y mensual del CSV agregado usan medias de calendario). Sumar el máximo de cada día × 86.400 s es la cuenta del archivo de MIROVA, comprobada contra su explorador.</p></section>
     </div>
     <div class="fila2">
       <section class="panel"><h3>Estadísticas</h3><div class="tabla"><table id="test"></table></div></section>
@@ -280,7 +279,11 @@ function tabla(id, cab, filas) {
 const fmt = x => typeof x === "number" ? (Number.isInteger(x) ? String(x) : x.toPrecision(5)) : x;
 
 let actual = [], turno = 0;
+// S239: qué es cada agregación, sólo la elegida.
+const LEY_AGG = { ninguna: "", diaria: "Máximo diario: la mayor VRP del día.", semanal: "Media semanal: la de todas las pasadas de lunes a domingo.",
+  mensual: "Media mensual: la de las medias semanales que empiezan en el mes." };
 async function actualizar() {
+  $("leyAgg").textContent = LEY_AGG[$("agg").value] || "";
   const mio = ++turno;   // una respuesta lenta de una consulta anterior no pisa a la nueva
   const nombres = [$("volcan").value, $("volcan2").value].filter((x, i, a) => x && a.indexOf(x) === i);
   $("estado").textContent = "Cargando…";

@@ -172,7 +172,7 @@ process.stdout.write(JSON.stringify([
     assert "punto del catálogo" in vieja and "anterior al cambio de caja" in vieja and "Las Sopas" in vieja
     assert "cráter de 2011" in nueva and "no el punto del catálogo" in nueva and "El Azufral" in nueva
     assert "anterior al cambio de caja" not in nueva
-    assert lascar.startswith("La cruz es el punto del catálogo") and "Cordón Caulle" not in lascar
+    assert lascar == "La cruz es el centro de la caja, no necesariamente el cráter activo." and "Cordón Caulle" not in lascar
     assert "centro propio" in propia
     assert sin.startswith("La cruz es el punto del catálogo")
 

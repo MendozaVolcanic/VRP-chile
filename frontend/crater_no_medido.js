@@ -142,12 +142,12 @@
   // S223 (parte 7, opción 3 aprobada por Nicolás el 2026-12-13): el rótulo visible de una pasada con muestras al tope de
   // escala es uno solo en todas las vistas. Ya dice que el sensor saturó, así que no lleva «MIR saturada en N píxeles»
   // delante; el número de píxeles va al globo.
-  const ROTULO_TOPE = "sensor saturado: cifra con el tope de escala, como MIROVA; no es una medición y puede quedar " +
-    "sobre o bajo el calor real";
+  // S239 (aprobado por Nicolás el 2026-12-25): más corto; que la cifra usa el tope de escala, como MIROVA, y puede quedar sobre
+  // o bajo el calor real lo dice el globo (tituloTope).
+  const ROTULO_TOPE = "sensor saturado: la cifra no es una medición";
   const SAT_MINIMO = "la potencia puede ser mayor";
   function consecuenciaSat(conTecho, sinTecho) {
-    if (conTecho && sinTecho) return "sensor saturado: cifra con el tope de escala, como MIROVA, en una pasada (no es " +
-      "una medición) y un mínimo en otra";
+    if (conTecho && sinTecho) return "sensor saturado: la cifra no es una medición en una pasada y es un mínimo en otra";
     return conTecho ? ROTULO_TOPE : (sinTecho ? SAT_MINIMO : "");
   }
 

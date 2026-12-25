@@ -99,7 +99,7 @@ def test_bloque_se_abre_con_datos_atrasados():
 process.stdout.write(JSON.stringify({
   atraso: G.debeAbrir(0, "ns", null, 32), sin: G.debeAbrir(0, "ns", null, 0), viejo: G.debeAbrir(0, "ns", null),
   cerrado_a_mano: G.debeAbrir(0, "ns", false, 32),
-  titulo: G.detalleTitulo("Preliminar", 0, 32), titulo0: G.detalleTitulo("Preliminar", 0, 0),
+  titulo: G.detalleTitulo(0, 32), titulo0: G.detalleTitulo(0, 0),
 }));"""
     r = _node(js)
     assert r["atraso"] is True and r["sin"] is False and r["viejo"] is False, r
@@ -134,7 +134,7 @@ def test_control_sombra_al_dia(pagina):
     assert c["tarjetas"] == 53 and c["porGrilla"] == [11, 42]
     assert "Sin anomalía" in c["porVolcan"]["Antuco"], c["porVolcan"]["Antuco"]
     assert c["abierto34"] is False
-    assert c["semaforo"] == "Sistema Operativo"
+    assert c["semaforo"] == "Datos al día"
 
 
 def test_sombra_detenida_se_ve_sin_abrir_nada(pagina):
@@ -145,7 +145,7 @@ def test_sombra_detenida_se_ve_sin_abrir_nada(pagina):
     assert "Sin anomalía" not in antuco and "Sin datos" in antuco, antuco
     assert "sin pasadas hace 6 d" in antuco, antuco
     assert c["abierto34"] is True
-    assert c["semaforo"] != "Sistema Operativo", c["semaforo"]
+    assert c["semaforo"] != "Datos al día", c["semaforo"]
     assert "42" in c["semaforo"], c["semaforo"]   # S212: 42 preliminares con la etapa 1 de los 87
     # Los 11 siguen al día: su tarjeta no cambia.
     assert "Sin anomalía" in c["porVolcan"]["Llaima"], c["porVolcan"]["Llaima"]

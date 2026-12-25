@@ -196,7 +196,7 @@ def test_la_tarjeta_no_toma_el_color_del_nivel_y_hay_recuadro():
     assert reglas and not any(re.search(r"border(-width)?\s*:|border-\w+-width", r) for r in reglas), reglas
     assert re.search(r"@media \(prefers-reduced-motion: reduce\)\s*\{[^}]*\.volcano-card\.dato-nuevo", css)
     assert "AvisoNuevo.pendiente(_estadoAvisos, v.name" in bc and '" dato-nuevo"' in bc
-    assert '"● dato nuevo"' in bc and '"visto"' in bc and "stopPropagation" in bc
+    assert '"● dato nuevo"' not in bc and '"✓"' in bc and 'setAttribute("aria-label", "Dato nuevo en "' in bc and "stopPropagation" in bc
     assert 'card.id = "tarjeta-" + v.name' in bc
     assert "marcarVistoTarjeta(v.name)" in bc, "abrir el volcán es haberlo visto"
     assert 'id="aviso-nuevos"' in src
@@ -230,21 +230,23 @@ def test_textos_sin_repeticion():
     assert 'hasta la noche"' not in src, "«sin pasadas nocturnas hasta la noche» no decía nada"
     assert 'vrpEl.textContent = vrp > 0 ? vrp.toFixed(2) : "·"' not in bc, "sin el «·» suelto bajo el rótulo"
     o = _node("const DiurnoTablero = {SIMBOLO: '☀'};\n" + "\n".join(_fuente(src, f) for f in (
-        "fmtLocalCL", "textoMonitorTarjeta", "textoProximaPasada", "rotuloMiniGrafico")) + """
+        "fmtLocalCL", "textoMonitorTarjeta", "tituloMonitorTarjeta", "textoProximaPasada", "rotuloMiniGrafico")) + """
 const fresh = {cls: 'mon-fresh', txt: 'última pasada hace 5 h'};   // S225: sin el prefijo de antes
 process.stdout.write(JSON.stringify({
   sinDet: textoMonitorTarjeta(fresh, '2025-12-13 08:50', false),
   conDet: textoMonitorTarjeta(fresh, '2025-12-13 08:50', true),
+  titulo: tituloMonitorTarjeta('2025-12-13 08:50'), atraso: textoMonitorTarjeta({cls: 'mon-lagging', txt: 'datos atrasados · última pasada hace 2 d'}),
   sinDatos: textoMonitorTarjeta({cls: 'mon-none', txt: 'sin datos en este tablero'}, null, false),
   hueco: textoProximaPasada({estado: 'hueco_diurno'}, true), huecoSinDia: textoProximaPasada({estado: 'hueco_diurno'}, false),
   vencida: textoProximaPasada({estado: 'vencida', transcurridoH: 30, toleranciaH: 20}, false),
   conBarras: rotuloMiniGrafico(3, '30 d'), sinBarras: rotuloMiniGrafico(0, '30 d')}));""")
-    assert o["sinDet"] == "última pasada hace 5 h, 13-dic 05:50 (Chile)", o
-    assert o["conDet"] == "última pasada hace 5 h", "con detección la hora de la tarjeta es la de ella"
+    # S239: al día, sólo el tiempo; qué es se dice una vez arriba y la hora va en el globo. El atraso, completo.
+    assert o["sinDet"] == o["conDet"] == "hace 5 h", o
+    assert o["titulo"] == "Última pasada: 13-dic 05:50 (Chile). " and o["atraso"] == "datos atrasados · última pasada hace 2 d", o
     assert o["sinDatos"] == "sin datos en este tablero"
     assert o["hueco"] == o["huecoSinDia"] == " · próxima pasada: de noche"
     assert o["vencida"] == " · pasada vencida hace 10 h"
-    assert o["conBarras"] == "máx. diario · 30 d" and o["sinBarras"] == "máx. diario · 30 d: ninguno"
+    assert o["conBarras"] == "" and o["sinBarras"] == "ninguna detección en 30 d"
 
 
 def test_la_pasada_de_dia_no_se_repite_en_el_pie():

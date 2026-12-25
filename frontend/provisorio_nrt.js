@@ -28,10 +28,10 @@
     return v !== "" && v !== "standard";
   }
 
-  // Conteo para una vista sin lista de pasadas (diario.html): «N detecciones provisorias (NRT)».
+  // Conteo para una vista sin lista de pasadas (diario.html): «N provisorias»; que es el dato NRT va en el globo (S239).
   function textoConteo(n) {
     if (!n) return "";
-    return n === 1 ? "1 detección provisoria (NRT)" : n + " detecciones provisorias (NRT)";
+    return n === 1 ? "1 provisoria" : n + " provisorias";
   }
 
   function tituloConteo(n) {

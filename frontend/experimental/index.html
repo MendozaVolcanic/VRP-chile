@@ -237,10 +237,9 @@
 <body>
 
 <div style="background:#b71c1c;color:#fff;padding:6px 24px;text-align:center;font-size:0.9rem;font-weight:600;letter-spacing:0.5px;">
-  ⚠ MODO LABORATORIO: NO OPERACIONAL.
-  Esta página usa umbrales experimentales y puede contener falsos positivos.
-  Para uso operacional ir al <a href="../" style="color:#fff;text-decoration:underline;">dashboard principal</a>.
-  · Vista <a href="beyond-mirova.html" style="color:#ffd54f;text-decoration:underline;">Vistas experimentales propias</a> (zonas geo · fidelidad · Eq.16)
+  ⚠ LABORATORIO, no operacional: puede haber falsos positivos.
+  Para el turno, usa la <a href="../" style="color:#fff;text-decoration:underline;">vista principal</a>.
+  <br><a href="beyond-mirova.html" style="color:#ffd54f;text-decoration:underline;">Vistas experimentales propias</a> (zonas geo · fidelidad · Eq.16)
   <!-- S220 (D-H): el radio del edificio por volcán se fija aquí, en el Laboratorio; nunca en las vistas operacionales. -->
   · <a href="radios.html" style="color:#ffd54f;text-decoration:underline;">Radio del edificio por volcán</a> (fijarlo sobre el mapa)
   · <a href="sectores.html" style="color:#ffd54f;text-decoration:underline;">Calor nocturno por sector</a> (cráter, geotermia, agua, vegetación)
@@ -250,7 +249,7 @@
   · <a href="noche.html" style="color:#ffd54f;text-decoration:underline;">Segunda mirada nocturna, Villarrica</a> (¿el calor del aviso está en el cráter?)
   <!-- S196 (decisión D-B de Nicolás, 2026-11-23): la sombra C0 que muestra esta página se retiró; sin este aviso el
        reloj y «Sistema Operativo» de la cabecera harían pasar por vigente una serie que ya no se actualiza. -->
-  <br><span id="aviso-congelado">SERIE CONGELADA: el detector anterior (sombra C0) dejó de correr el 2026-11-23; los datos llegan hasta su última corrida y no se actualizan.</span>
+  <br><span title="El detector anterior (sombra C0) dejó de correr ese día; los datos llegan hasta su última corrida." id="aviso-congelado">SERIE CONGELADA: no se actualiza desde el 2026-11-23.</span>
 </div>
 
 <header>
@@ -259,16 +258,14 @@
     <div class="header-sub">Perfil experimental · MODIS + VIIRS · NASA Earthdata</div>
   </div>
   <div class="header-right">
-    <div class="status-label" style="color:var(--muted);">
-      <div class="status-dot" style="background:var(--muted);box-shadow:none;animation:none;"></div>
-      Serie congelada <!-- S223: la serie dejó de correr el 2026-11-23 (aviso de arriba); «Sistema Operativo» con punto verde la hacía pasar por vigente -->
-    </div>
+    <!-- S239: sin «Serie congelada» aquí, que repetía la franja roja de arriba. S223: tampoco «Sistema Operativo» con punto verde,
+         que hacía pasar por vigente una serie que dejó de correr el 2026-11-23. -->
     <span id="utc-clock"></span>
     <span id="updated-label"></span>
   </div>
 </header>
 
-<div class="alert-summary" id="alert-summary"></div>
+<!-- S239 (aprobado por Nicolás el 2026-12-25): sin la barra «Estado actual»: una serie congelada no tiene estado actual. -->
 
 <div class="controls">
   <div>
@@ -568,7 +565,7 @@ function buildCards() {
     nameDiv.append(nm, rg);
     const badge = el("span", "alert-badge " + level.cls);
     badge.textContent = level.label;
-    hdr.append(nameDiv, badge);
+    hdr.append(nameDiv); if (!d.loadFailed) hdr.append(badge);   // S239: la falla de lectura se dice una vez, en textoTarjeta
 
     // VRP
     const vrpEl = el("div", "vc-vrp");
@@ -586,7 +583,7 @@ function buildCards() {
 
     // Last update
     const time = el("div", "vc-time");
-    time.textContent = lastTime ? "Último: " + lastTime.slice(0, 16) + " UTC" : "Sin datos";
+    time.textContent = lastTime ? "Último: " + lastTime.slice(0, 16) + " UTC" : d.loadFailed ? "" : "Sin datos";
 
     card.append(hdr, vrpEl, vrpSub, pills, time);
     grid.appendChild(card);
@@ -1175,45 +1172,6 @@ function updateClock() {
 }
 
 // ── Alert summary bar ────────────────────────────────────────────────────────
-function buildAlertSummary() {
-  const bar = document.getElementById("alert-summary");
-  while (bar.firstChild) bar.removeChild(bar.firstChild);
-
-  const counts = { high: 0, mod: 0, low: 0, vlow: 0, nd: 0 };
-  for (const v of VOLCANOES) {
-    const d = allData[v.name] || { records: [] };
-    const vrp = latestVRP(d.records);
-    const lv = getLevel(vrp);
-    if (lv.key === "high" || lv.key === "vhigh") counts.high++;
-    else if (lv.key === "mod") counts.mod++;
-    else if (lv.key === "low") counts.low++;
-    else if (lv.key === "vlow") counts.vlow++;
-    else counts.nd++;
-  }
-
-  const lbl = el("span", "summary-label"); lbl.textContent = "Estado actual:";
-  bar.appendChild(lbl);
-
-  [
-    ["ab-high", counts.high, ">100 MW", "Alto"],
-    ["ab-mod",  counts.mod,  "10 a 100 MW", "Moderado"],
-    ["ab-low",  counts.low,  "1 a 10 MW", "Bajo"],
-    ["ab-vlow", counts.vlow, "<1 MW", "Muy Bajo"],
-    ["ab-nd",   counts.nd,   "", "Sin datos"],
-  ].forEach(([cls, count, range, label]) => {
-    const box = el("div", "alert-box " + cls);
-    const c = el("span", "ab-count"); c.textContent = count;
-    const l = el("span", "ab-label");
-    l.textContent = label;
-    if (range) {
-      l.appendChild(document.createElement("br"));
-      l.appendChild(document.createTextNode(range));
-    }
-    box.append(c, l);
-    bar.appendChild(box);
-  });
-}
-
 // ── Overview map ─────────────────────────────────────────────────────────────
 let overviewMap = null;
 let overviewMarkers = [];
@@ -1346,7 +1304,6 @@ async function init() {
   await Promise.all(VOLCANOES.map(v => loadVolcano(v)));
   reportDataAvailability();
 
-  buildAlertSummary();
   buildCards();
   buildOverviewMap();
   buildNRTTable();
@@ -1356,7 +1313,6 @@ async function init() {
   setInterval(async () => {
     await Promise.all(VOLCANOES.map(v => loadVolcano(v)));
     reportDataAvailability();   // S235 (V18-B2-703): el aviso también se pone al día
-    buildAlertSummary();
     buildCards();
     buildOverviewMap();
     buildNRTTable();

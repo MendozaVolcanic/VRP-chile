@@ -89,11 +89,11 @@ def test_si_un_script_falta_la_pagina_lo_dice(pagina, ident):
           + m.group(1) +
           "const o = ident => (et.textContent + '|' + punto.className + '|' + grid.textContent);"
           "f({}); const recurso = o(); f({message: 'VOLCANOES is not defined'}); const caido = o();"
-          "et.textContent = 'Sistema Operativo'; punto.className = 'status-dot mon-fresh'; grid.children = [1]; grid.textContent = 'x';"
+          "et.textContent = 'Datos al día'; punto.className = 'status-dot mon-fresh'; grid.children = [1]; grid.textContent = 'x';"
           "f({message: 'otro'}); process.stdout.write(JSON.stringify([recurso, caido, o()]));")
     recurso, caido, sano = _node(js)
     assert recurso == "Cargando datos|status-dot|"            # una imagen que no llega no es una caída
     assert "No se pudo cargar el tablero" in caido
     if ident:
         assert "mon-stale" in caido
-    assert sano == "Sistema Operativo|status-dot mon-fresh|x"  # con la página ya pintada no se toca
+    assert sano == "Datos al día|status-dot mon-fresh|x"  # con la página ya pintada no se toca

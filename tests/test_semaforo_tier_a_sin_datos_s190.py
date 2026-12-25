@@ -24,7 +24,7 @@ HTML = RAIZ / "frontend" / "index.html"
 pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="el tablero se prueba con node")
 
 DOM_FALSO = """
-const _dot = {className: "status-dot"}, _txt = {textContent: "Sistema Operativo", title: ""};
+const _dot = {className: "status-dot"}, _txt = {textContent: "Datos al día", title: ""};
 const document = {querySelector: (s) => s === ".status-dot" ? _dot : null,
                   getElementById: (i) => i === "status-text" ? _txt : null};
 """
@@ -48,13 +48,13 @@ def semaforo(clases):
 
 def test_un_tier_a_sin_datos_no_deja_sistema_operativo():
     dot, txt = semaforo(["mon-fresh"] * 10 + ["mon-none"])
-    assert txt != "Sistema Operativo", (dot, txt)
+    assert txt != "Datos al día", (dot, txt)
     assert "mon-none" in dot
 
 
 def test_once_tier_a_sin_datos_no_deja_sistema_operativo():
     dot, txt = semaforo(["mon-none"] * 11)
-    assert txt != "Sistema Operativo", (dot, txt)
+    assert txt != "Datos al día", (dot, txt)
 
 
 def test_sin_datos_pesa_mas_que_sin_pasadas_recientes():
@@ -65,7 +65,7 @@ def test_sin_datos_pesa_mas_que_sin_pasadas_recientes():
 
 
 def test_control_once_al_dia_es_sistema_operativo():
-    assert semaforo(["mon-fresh"] * 11) == ["status-dot mon-fresh", "Sistema Operativo"]
+    assert semaforo(["mon-fresh"] * 11) == ["status-dot mon-fresh", "Datos al día"]
 
 
 def test_control_uno_viejo_es_sin_pasadas_recientes():

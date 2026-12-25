@@ -49,7 +49,7 @@ def _funcion_js(txt, cabecera):
 def _aviso_lejana(dt_utc):
     html = INDEX.read_text(encoding="utf-8")
     js = "\n".join([
-        _funcion_js(html, "function fmtLocalCL("),
+        _funcion_js(html, "function fmtLocalCL("), _funcion_js(html, "function horaTarjeta("),
         _funcion_js(html, "function avisoCumbreTarjeta("),
         """
         const el = (tag, clase) => ({ tag, className: clase, textContent: "", title: "" });
@@ -76,7 +76,7 @@ def test_pasada_lejana_en_hora_de_chile_como_el_resto_de_la_tarjeta():
     out = _aviso_lejana("2026-12-06 05:42")
     # Diciembre: Chile continental en horario de verano, UTC-3 (lo calcula la zona America/Santiago, no un offset fijo).
     assert "UTC" not in out["texto"], out
-    assert "(Chile)" in out["texto"] and "02:42" in out["texto"], out
+    assert "02:42" in out["texto"], out   # S239: sin «(Chile)», que se dice una vez en la página
     assert "calor en la cumbre" in out["texto"], out
     # La hora UTC no se pierde: queda en el texto de ayuda, como en las demás líneas de la tarjeta.
     assert "2026-12-06 05:42 UTC" in out["ayuda"] and "detalle de la cumbre" in out["ayuda"], out
@@ -85,4 +85,4 @@ def test_pasada_lejana_en_hora_de_chile_como_el_resto_de_la_tarjeta():
 def test_invierno_usa_el_otro_desfase():
     # Julio: horario de invierno, UTC-4. Si alguien fija un offset a mano, una de las dos pruebas cae.
     out = _aviso_lejana("2026-07-10 05:42")
-    assert "01:42" in out["texto"] and "(Chile)" in out["texto"], out
+    assert "01:42" in out["texto"], out

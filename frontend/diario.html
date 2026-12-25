@@ -97,9 +97,7 @@ footer a:hover { text-decoration: underline; }
 <div id="audit-bar">
   <div>
     <strong>VRP CHILE</strong>
-    <span class="status-badge" style="margin-left: 10px;">📊 Revisión por fecha</span>
-    <span style="margin-left: 14px; color: var(--muted); font-size: 0.92em;">
-      detector «código MIROVA» (traducción del código operacional de MIROVA) <!-- S223: decía «Driver A + Driver B Phase 1 (Coppola 2016a Tabla 1)», de S33; producción es la vía desde noviembre de 2026 (D34, D36) -->
+    <span hidden><!-- S239: el detector va en el globo del título. S223: decía «Driver A + Driver B Phase 1 (Coppola 2016a Tabla 1)», de S33; producción es la vía desde noviembre de 2026 (D34, D36) -->
     </span>
   </div>
   <div>
@@ -123,9 +121,9 @@ footer a:hover { text-decoration: underline; }
 </div>
 
 <header>
-  <h1>Revisión por fecha: VRP de los 11 volcanes con MIROVA</h1>   <!-- S225: la sección «Vista diaria» pasó a llamarse «Revisión por fecha»; el archivo sigue siendo diario.html para no romper enlaces -->
-  <div class="sub">Nuestro VRP comparado con el de MIROVA. Símbolos de MIROVA: ▲ de su tabla publicada · ◇ leído de su imagen · ✕ leído de su imagen con distancia desconocida (era de otra pasada) · ☀ pasada de día, puede incluir reflejo solar. Nuestras pasadas de día (MODIS y VIIRS) van aparte, con ☀ · <span id="periodo-rotulo">ventana 90d</span></div>
-  <div class="ts-note">⏰ Todas las horas en UTC · botón ⛶ para ampliar una tarjeta</div>
+  <h1 title="Detector: la traducción del código operacional de MIROVA («código MIROVA»)">Revisión por fecha: VRP de los 11 volcanes con MIROVA</h1>   <!-- S225: la sección «Vista diaria» pasó a llamarse «Revisión por fecha»; el archivo sigue siendo diario.html para no romper enlaces -->
+  <div class="sub">MIROVA: ▲ de su tabla · ◇ leído de su imagen · ✕ leído de su imagen, distancia desconocida · ☀ de día, puede incluir reflejo solar<span id="clave-cese"></span><span id="periodo-rotulo" hidden>ventana 90d</span></div>
+  <div class="ts-note">⏰ Horas en UTC</div>
 </header><!-- credito-mirova --><div class="credito-mirova" style="padding:6px 20px;border-bottom:1px solid #1a3a5c;background:#0a1320;color:#b8c7d6;font-size:0.82rem;line-height:1.5;">Basado en el método <a href="https://www.mirovaweb.it/" target="_blank" rel="noopener" style="color:#4fc3f7;">MIROVA</a> (Coppola et al.), Universidad de Turín. Este tablero no es de MIROVA ni está afiliado a ella. <details style="display:inline-block;"><summary style="cursor:pointer;">Ver estos volcanes en MIROVA</summary><a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=355030" target="_blank" rel="noopener" style="color:#4fc3f7;">Isluga</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=355100" target="_blank" rel="noopener" style="color:#4fc3f7;">Láscar</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=355120" target="_blank" rel="noopener" style="color:#4fc3f7;">Lastarria</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357010" target="_blank" rel="noopener" style="color:#4fc3f7;">Tupungatito</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357040" target="_blank" rel="noopener" style="color:#4fc3f7;">Planchón-Peteroa</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357070" target="_blank" rel="noopener" style="color:#4fc3f7;">Nevados de Chillán</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357090" target="_blank" rel="noopener" style="color:#4fc3f7;">Copahue</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357110" target="_blank" rel="noopener" style="color:#4fc3f7;">Llaima</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357120" target="_blank" rel="noopener" style="color:#4fc3f7;">Villarrica</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357150" target="_blank" rel="noopener" style="color:#4fc3f7;">Puyehue-Cordón Caulle</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=358041" target="_blank" rel="noopener" style="color:#4fc3f7;">Chaitén</a></details></div><!-- /credito-mirova -->
 
 <!-- S205: UNA leyenda para los 11 gráficos, armada desde sus series (frontend/leyenda_comun.js). POR QUÉ: la de cada
@@ -559,7 +557,7 @@ async function loadMirovaRef(volc) {
 // README.md: 40 de 94 pasadas protegidas diurnas con magnitud desproporcionada). Mismo dibujo que index.html:
 // rayos dorados, disco del color del sensor (lleno = tabla, hueco = OCR), X dentro = distancia desconocida.
 const MIROVA_DIA_TXT = "pasada diurna: puede incluir reflejo solar";
-const MIROVA_DIA_LABEL = "☀ MIROVA pasada diurna (ref.)";   // S205: también lo usa el orden de la leyenda común
+const MIROVA_DIA_LABEL = "☀ MIROVA de día";   // S205: también lo usa el orden de la leyenda común
 const MIROVA_DIA_RAYOS = "#ffc400";
 const _iconosSol = new Map();
 function mirovaIconoSol(color, hueco, sinGeo) {
@@ -675,7 +673,7 @@ function buildDatasets(jsonData, mirovaForVolc, volcanoName) {
   for (const b of ["MODIS", "VIIRS750", "VIIRS375"]) {
     if (mBuckets[b].length === 0) continue;
     ds.push({
-      label: `MIROVA ${MIROVA_SENSOR_LABEL[b]} (ref.)`, type: "line",
+      label: `MIROVA ${MIROVA_SENSOR_LABEL[b]}`, type: "line",
       data: aggregateDailyMax(mBuckets[b], r => r.vrp),
       borderColor: SENSOR_COLOR[b], backgroundColor: "transparent",
       borderWidth: 2, borderDash: [5, 3], pointRadius: mirovaPointRadius(3.5), pointStyle: mirovaPointStyle,
@@ -760,7 +758,7 @@ function textoMaxDiaDiario(maxDia) {
 // (conLeyenda) la conserva, porque ahí sobra espacio y se lee sin subir. Si el módulo no cargó, cada gráfico vuelve a
 // mostrar la suya: la explicación de los colores nunca se pierde.
 const ORDEN_LEYENDA = ["MODIS", "VIIRS750", "VIIRS375"].map(b => SENSOR_LABEL[b])
-  .concat(["MODIS", "VIIRS750", "VIIRS375"].map(b => `MIROVA ${MIROVA_SENSOR_LABEL[b]} (ref.)`))
+  .concat(["MODIS", "VIIRS750", "VIIRS375"].map(b => `MIROVA ${MIROVA_SENSOR_LABEL[b]}`))
   .concat([MIROVA_DIA_LABEL, (typeof DiurnoTablero !== "undefined" ? DiurnoTablero.SIMBOLO : "☀") + " VRP Chile pasada diurna"]);
 let ocultasLeyenda = new Set();
 function refrescarLeyendaComun() {
@@ -786,6 +784,7 @@ function chartConfig(datasets, marcasCnm, conLeyenda) {
       interaction: { mode: "indexMasSol", intersect: false },  // S151: "index" + el sol bajo el cursor
       plugins: {
         craterNoMedido: { marcas: marcasCnm || [] },   // R3F5-101
+        cesePlataformas: { sinRotulo: !conLeyenda },   // S239: en la grilla, la frase va una vez en el subtítulo (clave-cese); en el gráfico ampliado, el rótulo
         legend: { display: !!conLeyenda || typeof LeyendaComun === "undefined", labels: { color: "#93a6ba", font: { size: 10 } } },   // S205
         tooltip: { callbacks: {
           title: (items) => items[0].parsed.x ?
@@ -1025,9 +1024,8 @@ function renderCard(volc, jsonData, mirovaForVolc) {
   }
   if (stats.crater_no_medido) {   // S194: esta vista no tiene lista de pasadas; el detalle está en la página del volcán
     const sN = el("span", "crater-no-medido");
-    sN.textContent = " (" + CraterNoMedido.SIMBOLO + " " + stats.crater_no_medido + (stats.crater_no_medido === 1 ? " pasada" : " pasadas") +
-      (stats.crater_no_medido_dia ? ", " + stats.crater_no_medido_dia + " de día," : "") +   // S216 (R8FV-110)
-      " con el cráter sin medir entero o la MIR saturada)";
+    sN.textContent = " (" + CraterNoMedido.SIMBOLO + " " + stats.crater_no_medido + (stats.crater_no_medido === 1 ? " pasada" : " pasadas") + " con el cráter sin medir o saturado" +
+      (stats.crater_no_medido_dia ? ", " + stats.crater_no_medido_dia + " de día" : "") + ")";   // S216 (R8FV-110); S239: la explicación, en el globo
     sN.title = "Pasadas del período (de noche o de día) en que el infrarrojo medio (MIR, la banda que ve el calor) llegó sin dato " +
       "sobre el cráter, el barrido que lo cruza llegó sin posición, o la MIR llegó saturada. Sin dato, la pasada puede salir " +
       "«sin anomalía» o con sólo una parte de la potencia aunque haya un foco: no es lo mismo que un cráter frío. Saturada, " +
@@ -1071,7 +1069,7 @@ function renderCard(volc, jsonData, mirovaForVolc) {
     "ventana (columna Distancia_km del CSV, medida desde la coordenada nominal del cráter, " +
     "no desde un centroide variable). Confirma que MIROVA ubica la anomalía en la cumbre; " +
     "un valor que crece en el tiempo señala posible actividad de flanco.";
-  sD.appendChild(document.createTextNode("MIROVA dist: "));
+  sD.appendChild(document.createTextNode("distancia según MIROVA: "));
   const bD = el("b");
   bD.textContent = stats.mirova_dist_med != null ? stats.mirova_dist_med.toFixed(2) + " km" : "·";
   sD.appendChild(bD);
@@ -1238,6 +1236,8 @@ function initPeriodo() {
     }
   }
   document.getElementById("periodo-rotulo").textContent = Periodo.rotulo(PERIODO);
+  const cc = document.getElementById("clave-cese");   // S239
+  if (cc && typeof CesePlataformas !== "undefined") cc.textContent = " · " + CesePlataformas.textoClave();
   sel.addEventListener("change", () => {
     if (sel.value === "rango") { caja.hidden = false; inD.value = inD.value || new Date().toISOString().slice(0, 10); inH.value = inH.value || inD.value; ir({ desde: inD.value, hasta: inH.value }); }
     else ir({ dias: parseInt(sel.value, 10) });

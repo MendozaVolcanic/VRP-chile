@@ -55,11 +55,9 @@
 </head>
 <body>
 <header>
-  <h1>Laboratorio: superficie caliente con Sentinel-2 y Landsat 8/9 (índice NHI, píxel de 20 y 30 m)</h1>
-  <div class="sub">Píxeles calientes por intensidad dentro de un área sobre el foco caliente de cada volcán (lago de lava, cráter
-    activo, domo o campo geotermal; el radio de cada una va con su fuente al pie de los gráficos), su radiancia SWIR y el VRP
-    nocturno del mismo volcán. <b>Laboratorio. No es MIROVA ni el VRP:</b> el índice NHI es de CNR-IMAA (Marchese et al.
-    2019; NHI Tool v1.5, Genzano et al. 2020); no entra al VRP ni a las alertas. <a href="./">Volver al Laboratorio</a></div>
+  <h1>Superficie caliente con Sentinel-2 y Landsat (índice NHI)</h1>
+  <div class="sub"><b>Laboratorio. No es MIROVA ni el VRP</b>, y no entra a las alertas. Índice NHI de CNR-IMAA (Marchese et al. 2019;
+    Genzano et al. 2020). <a href="./">Volver</a></div>
 </header>
 <div class="controles">
   <label class="de-area">Área <select id="sel-area"></select></label>
@@ -79,7 +77,12 @@
 <div id="nota-variante" hidden></div>
 <main>
   <div class="aviso">
-    <b>Cómo leerlo.</b> Sentinel-2 mira de día en el infrarrojo de onda corta (1,6 y 2,2 µm) con píxeles de 20 m: un lago
+    Un cero con nube o nieve no quiere decir que esté frío, y un día sin punto no quiere decir calma.
+    <!-- S239 (aprobado por Nicolás el 2026-12-25): la explicación, plegada; los recortes son lo primero que se busca. -->
+    <details><summary>Cómo leerlo</summary>
+    Cada área es un círculo sobre el foco caliente del volcán (lago de lava, cráter activo, domo o campo geotermal); su radio y la
+    fuente del radio van al pie de los gráficos. Los recortes son falso color 2,2-1,6-0,86 µm (B12-B11-B8A; en Landsat B7-B6-B5).
+    Sentinel-2 mira de día en el infrarrojo de onda corta (1,6 y 2,2 µm) con píxeles de 20 m: un lago
     de lava o un respiradero incandescente de pocas decenas de metros emite ahí más que la luz solar que refleja la roca.
     El índice NHI (NHI Tool v1.5; Genzano et al. 2020, Remote Sensing 12:3232) los separa en tres intensidades:
     <span style="color:var(--media)">media-baja</span> (2,2 µm supera a 1,6 µm),
@@ -108,12 +111,13 @@
     Caulle desde 2025. En Villarrica, Chillán, Trahuilco y Los Venados falta una pasada porque la escena no trae datos en toda el
     área. En Planchón-Peteroa, Chaitén, Isluga y Tupungatito la historia Landsat cargada empieza en enero de 2026; la de
     Sentinel-2, en enero de 2025.
+    </details>
   </div>
   <div class="rejilla">
     <div class="panel">
       <h2 id="tit-mosaico">Recortes por fecha</h2>
       <div class="leyenda"><span><i style="background:var(--media)"></i>media-baja</span><span><i style="background:var(--alta)"></i>alta</span>
-        <span><i style="background:var(--extrema)"></i>extrema</span><span>círculo: área contada · barra: 100 m · fondo: falso color 2,2-1,6-0,86 µm (B12-B11-B8A; en Landsat B7-B6-B5) · borde azul y rótulo: Landsat</span></div>
+        <span><i style="background:var(--extrema)"></i>extrema</span><span>círculo: área contada · barra: 100 m · borde azul: Landsat</span></div>
       <div id="mosaico"></div>
     </div>
     <div class="panel">

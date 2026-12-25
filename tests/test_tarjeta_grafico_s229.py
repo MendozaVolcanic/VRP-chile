@@ -219,8 +219,8 @@ def test_encabezado_en_dos_lineas():
     """Nombre, región y última pasada comparten la primera línea; valor, nivel, sensor y hora la segunda; la leyenda va en
     la fila de los botones. Antes eran seis filas antes del gráfico."""
     r, g = M._fuente(M.MOS, "renderMosaico"), M._fuente(M.MOS, "armarGrafico")
-    assert 'metrics.appendChild(el("div", { className: "mc-actual"' in r and "header.insertBefore(monRow, header.lastChild)" in r
-    assert 'metrics.appendChild(el("div", { className: "mc-preliminar", textContent: ROTULO_PRELIMINAR' in r
+    assert 'metrics.appendChild(el("div", { className: "mc-actual"' in r and "header.appendChild(monRow)" in r
+    assert 'metrics.appendChild(el("div", { className: "mc-preliminar", textContent: "Preliminar"' in r
     assert "periodos.concat(leyenda, der)" in g
 
 

@@ -60,7 +60,7 @@ class ChartF { constructor(ctx, cfg) { Object.assign(this, cfg); } destroy() {} 
 globalThis.Chart = ChartF;
 let charts = {}, detailSensor = "COMB", includeFarDistance = false, _fullHistoryLoaded = true, currentVolcano = null;
 const allData = {}, BASE_PATH = "", LEVELS = [{ max: 0 }, { max: 1, label: "a" }, { max: Infinity, label: "b" }];
-const sensorVisible = { MODIS: true, VIIRS375: true, VIIRS750: true };
+const sensorVisible = { MODIS: true, VIIRS375: true, VIIRS750: true }; const TXT_NIVELES = "";
 const ETIQUETA_SENSOR = { MODIS: "MODIS", VIIRS375: "VIIRS 375", VIIRS750: "VIIRS 750" };
 const DiurnoTablero = { SIMBOLO: "\\u2600", RAYOS: "#ffc400", iconoSol: () => "sol", TEXTO: "" };
 const nombreSensor = s => s, parseUtcMs = s => Date.parse(s.replace(" ", "T") + "Z"), getLevel = v => ({ key: "nd", label: "x" });
@@ -132,7 +132,7 @@ b[1].oyentes.click();
 const orden = sec.children.map(c => c.className);
 detailSensor = "MODIS";
 console.log(JSON.stringify({ b: b.map(x => [x.attrs["data-clave"], x.attrs["aria-pressed"], x.querySelector(".vg-filtro-txt").textContent]), clics, orden,
-  nota: sec.querySelector(".vg-filtros-nota").textContent, soloModis: filtrosGrafico().map(f => f.clave),
+  nota: sec.querySelector(".vg-filtros-nota").textContent, soloModis: filtrosGrafico().map(f => f.clave), modisApagado: (sensorVisible.MODIS = false, filtrosGrafico().map(f => f.clave)),
   tres: VistaGrafico.textoApagados(["MODIS", "VIIRS 750", "VIIRS 375"].map(r => ({ clave: r, rotulo: r, encendido: false }))),
   sinNota: VistaGrafico.textoApagados([{ clave: "MODIS", encendido: true }]), dia: VistaGrafico.textoApagados([{ clave: "DIA", encendido: false }]) }));""",
               tmp_path)
@@ -142,7 +142,7 @@ console.log(JSON.stringify({ b: b.map(x => [x.attrs["data-clave"], x.attrs["aria
     assert o["orden"][1] == "vg-filtros"   # entre la cabecera y el gráfico
     assert "VIIRS 375" in o["nota"] and "VRE" in o["nota"] and "siguen contando" in o["nota"]
     assert o["tres"].startswith("Apagado: MODIS, VIIRS 750 y VIIRS 375. ")
-    assert o["soloModis"] == ["MODIS", "DIA"]
+    assert o["soloModis"] == ["DIA"] and o["modisApagado"] == ["MODIS", "DIA"]   # S239: el sensor de la pestaña, sólo si está apagado
     assert o["sinNota"] == "" and o["dia"] == "Las pasadas de día no se dibujan."
 
 

@@ -62,15 +62,15 @@ console.log(JSON.stringify({
   quieto: G.debeAbrir(0, "ns", null), conAnom: G.debeAbrir(2, "ns", null), solo34: G.debeAbrir(0, "solo34", false),
   cerradoAMano: G.debeAbrir(3, "vrp", false), abiertoAMano: G.debeAbrir(0, "sn", true),
   oculto11: G.debeOcultar("solo11", 32), visible: G.debeOcultar("ns", 32), vacio: G.debeOcultar("ns", 0),
-  titulo: G.titulo(32), det0: G.detalleTitulo("Preliminar · paridad no medida", 0), det2: G.detalleTitulo("P", 2) }));
+  titulo: G.titulo(32), det0: G.detalleTitulo(0), det2: G.detalleTitulo(2) }));
 """
     o = _node(js)
     assert o["quieto"] is False and o["conAnom"] is True and o["solo34"] is True
     assert o["cerradoAMano"] is False and o["abiertoAMano"] is True
     assert o["oculto11"] is True and o["visible"] is False and o["vacio"] is True
     assert o["titulo"] == "Otros 32 volcanes (preliminares, sin referencia de MIROVA)"
-    assert o["det0"] == "Preliminar · paridad no medida · se actualizan una vez al día · ninguno con anomalía en las últimas 48 h"
-    assert o["det2"] == "P · se actualizan una vez al día · 2 con anomalía en las últimas 48 h"
+    assert o["det0"] == "Ninguno con anomalía en las últimas 48 h"
+    assert o["det2"] == "2 con anomalía en las últimas 48 h"
 
 
 @necesita_node
@@ -88,7 +88,7 @@ function mk(tag) {
 global.document = { createElement: mk }; global.window = global;
 new Function("module", require("fs").readFileSync(""" + json.dumps(str(MODULO)) + r""", "utf8"))(undefined);
 const bloque = mk("details"); const sum = mk("summary"); sum.textContent = "viejo"; bloque.appendChild(sum);
-const o = { n: 32, orden: "ns", rotulo: "Preliminar · paridad no medida", ayuda: "texto largo" };
+const o = { n: 32, orden: "ns", ayuda: "texto largo" };
 const out = {};
 GrillaPreliminares.ajustar(bloque, Object.assign({ conAnomalia: 0 }, o));
 out.quieto = [bloque.open, bloque.hidden, sum.children.map(c => c.textContent), sum.children[1].title];
@@ -107,7 +107,7 @@ console.log(JSON.stringify(out));
 """
     o = _node(js)
     assert o["quieto"] == [False, False, ["Otros 32 volcanes (preliminares, sin referencia de MIROVA)",
-                                          "Preliminar · paridad no medida · se actualizan una vez al día · ninguno con anomalía en las últimas 48 h"],
+                                          "Ninguno con anomalía en las últimas 48 h"],
                            "texto largo"]
     assert o["conAnom"] is True
     assert o["vuelveACerrar"] is False
@@ -130,7 +130,7 @@ def test_la_pagina_cablea_el_bloque():
     # misma cuenta que «Estado actual»: el vrp de la última detección nocturna de 48 h (latestDetection)
     assert "const det = latestDetection(d.records, includeFarDistance, innerKm);" in bc
     assert "if (grid34 && esPreliminar(v)) { if (vrp > 0) n34Anom++; GrillaPreliminares.compactar(card, vrp > 0); }" in bc
-    assert "GrillaPreliminares.ajustar(document.getElementById(\"grilla-34\"), { n: VOLCANOES.filter(esPreliminar).length, conAnomalia: n34Anom, atrasados: n34Atraso, orden: ordenTarjetas, rotulo: ROTULO_PRELIMINAR" in bc   # S207: R7FT-110
+    assert "GrillaPreliminares.ajustar(document.getElementById(\"grilla-34\"), { n: VOLCANOES.filter(esPreliminar).length, conAnomalia: n34Anom, atrasados: n34Atraso, orden: ordenTarjetas, ayuda: TXT_PRELIMINAR" in bc   # S207: R7FT-110
     css = (FRONT / "vista_volcan.css").read_text(encoding="utf-8")
     regla = re.search(r"\.vc-compacta \.vc-region, \.vc-compacta \.vc-sombra,(.*?)\{ display: none; \}", css, re.S)
     assert regla, "falta la regla que oculta las líneas repetidas"

@@ -226,9 +226,18 @@
     };
   }
 
+  // S239 (aprobado por Nicolás el 2026-12-25): la línea única de la tarjeta en un volcán con calor de lago conocido. POR QUÉ:
+  // que la detección caiga sobre el lago es lo de siempre; lo que hay que mirar es que NO caiga. `fija` es avisoFijo(volcan)
+  // y `m`, aguaDePasada de la última detección: null si no se pudo medir, y entonces no se afirma nada de la pasada.
+  function avisoTarjeta(fija, m) {
+    if (!m) return fija;
+    if (!m.sobreAgua) return { texto: "💧 calor de lago conocido, pero esta detección no cae sobre agua", title: tituloAgua(m) + " " + fija.title };
+    return { texto: fija.texto, title: tituloAgua(m) + " " + fija.title };
+  }
+
   const AguaTablero = {
     UMBRAL_CELDA, FUENTE, ESTILO_CAPA, COLOR_AGUA, ladoCeldaKm, fraccionAgua, pixelPico, aguaDePasada,
-    textoAgua, tituloAgua, cargarCapa, capaEnCache, FUENTE_FIJA_AGUA, avisoFijo,
+    textoAgua, tituloAgua, cargarCapa, capaEnCache, FUENTE_FIJA_AGUA, avisoFijo, avisoTarjeta,
   };
 
   if (typeof module !== "undefined" && module.exports) module.exports = AguaTablero;

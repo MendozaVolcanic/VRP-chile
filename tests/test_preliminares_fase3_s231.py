@@ -107,7 +107,7 @@ def test_aviso_fijo_solo_en_longavi():
 
 def test_paginas_pasan_las_marcas_repintan_y_avisan():
     for s in (IDX, MOS):
-        assert "EvaluacionPreliminares.avisoFijoDe(v)" in s
+        assert "EvaluacionPreliminares.avisoFijoDe(v, ev)" in s   # S239: con la clase a la vista no repite los incendios
     assert IDX.count("EvaluacionPreliminares.evaluacionDe(v, EvaluacionPreliminares.marcas)") == 2   # tarjeta y globo
     assert "EvaluacionPreliminares.evaluacionDe(v)" not in IDX and "EvaluacionPreliminares.evaluacionDe(v)" not in MOS
     assert MOS.count("EvaluacionPreliminares.evaluacionDe(v, EvaluacionPreliminares.marcas)") == 1

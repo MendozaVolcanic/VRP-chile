@@ -129,8 +129,7 @@ CHILLAN_TECHO = {"sensor": "VIIRS_NOAA21", "datetime_utc": "2026-12-03 19:42", "
                                             px_saturados_radio_km=3.447)}
 # S223 (parte 7 de #1337, opción 3 aprobada por Nicolás el 2026-12-13): a la vista, el rótulo del tope de escala solo; el
 # número de píxeles, el mínimo con el valor del archivo y los topes van al globo (tests/test_tablero_saturada_tope_s223.py).
-TEXTO_TECHO = ("sensor saturado: cifra con el tope de escala, como MIROVA; no es una medición y puede quedar sobre o bajo "
-               "el calor real")
+TEXTO_TECHO = ("sensor saturado: la cifra no es una medición")
 
 
 def _sin_techo(r):
@@ -185,7 +184,7 @@ def test_saturada_con_techo_en_las_vistas():
     o = _node("process.stdout.write(JSON.stringify([C.consecuenciaSat(true, false), C.consecuenciaSat(false, true), "
               "C.consecuenciaSat(true, true), C.consecuenciaSat(false, false)]));")
     assert o[0] == TEXTO_TECHO and o[1] == "la potencia puede ser mayor"
-    assert "tope de escala" in o[2] and "mínimo" in o[2] and o[3] == ""
+    assert "no es una medición" in o[2] and "mínimo" in o[2] and o[3] == ""
 
 
 def test_records_reales():
@@ -249,7 +248,7 @@ def _previo_index():
             "function isSensorVisible(r) { return !r.oculto; }\n"
             "function parseUtcMs(s) { return Date.parse(s.replace(' ', 'T') + ':00Z'); }\n"
             + _fuente(src, "marcaCraterNoMedido") + "\n" + _fuente(src, "avisoCraterTarjeta") + "\n"
-            + _fuente(src, "fmtLocalCL") + "\n" + _fuente(src, "nombreSensor") + "\n")   # S220: nombreSensor; S215 (A-315): la tarjeta escribe la hora de Chile con fmtLocalCL
+            + _fuente(src, "fmtLocalCL") + "\n" + _fuente(src, "horaTarjeta") + "\n" + _fuente(src, "nombreSensor") + "\n")   # S220: nombreSensor; S215 (A-315): la tarjeta escribe la hora de Chile con fmtLocalCL
 
 
 def test_marca_de_index_en_la_pasada_y_no_en_su_control():
@@ -284,7 +283,7 @@ process.stdout.write(JSON.stringify([
               {"marcado": _rec(px_mir_invalido_crater=2, px_mir_hueco_crater=2), "limpio": _rec()},
               previo=_previo_index())
     # S215 (A-315): la hora de la tarjeta va en hora de Chile (fmtLocalCL); la UTC queda en el title.
-    assert re.fullmatch(r"⊘ Pasada del \d\d-\w+\.? \d\d:\d\d \(Chile\), VIIRS NOAA-20 750 m: cráter no medido: MIR sin dato en 2 píxeles", o[0]), o[0]
+    assert re.fullmatch(r"⊘ Pasada del \d\d-\w+\.? \d\d:\d\d, VIIRS NOAA-20 750 m: cráter no medido: MIR sin dato en 2 píxeles", o[0]), o[0]
     assert " UTC" not in o[0]
     assert o[1] == o[0]
     assert o[2] is None and o[3] is None and o[4] is None and o[5] is None
