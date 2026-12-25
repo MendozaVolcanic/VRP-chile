@@ -69,7 +69,7 @@ jobs:
 
             const fallas = describirFallas(runs);
             if (d.accion !== 'alerta') {
-              console.log(`Solo ${fallas.n}/${runs.length} fallaron — sin alerta.`);
+              console.log(`Solo ${fallas.n}/${runs.length} fallaron: sin alerta.`);
               // S123: señal de RECUPERACIÓN. Si las 3 últimas salieron verdes y
               // quedó un issue abierto, cerrarlo. Sin esto el issue queda en rojo
               // para siempre y deja de significar algo: #336 lleva abierto desde
