@@ -164,8 +164,10 @@ jobs:
           git add "data/sombra_34/${{ matrix.volcano }}.json" 2>/dev/null
           git diff --staged --quiet && { echo "Sin cambios para ${{ matrix.volcano }}"; exit 0; }
           git commit -m "Sombra 34 ${{ matrix.volcano }} $(date -u '+%Y-%m-%d %H:%M UTC')"
+          # S238: si un barrido subió este volcán mientras tanto, se conservan sus pasadas y las propias (como nrt.yml).
+          PROPIO=$(git rev-parse HEAD)
           for attempt in 1 2 3 4 5; do
-            git pull --rebase -X theirs origin main && git push && exit 0
+            git pull --rebase -X theirs origin main && python scripts/validar_tras_rebase.py "$PROPIO" && git push && exit 0
             echo "push attempt $attempt failed, sleeping $((attempt * 10))s"
             git rebase --abort 2>/dev/null
             sleep $((attempt * 10))

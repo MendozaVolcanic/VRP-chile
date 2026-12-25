@@ -82,8 +82,10 @@ jobs:
           git add "data/mirova_equivalent/${{ matrix.volcano }}.json" 2>/dev/null
           git diff --staged --quiet && { echo "sin cambios para ${{ matrix.volcano }}"; exit 0; }
           git commit -m "data(geometry): ${{ matrix.volcano }} $VRP_START..$VRP_END (S122)"
+          # S238: si otro proceso subió este volcán mientras tanto, se conservan sus pasadas y las propias (como nrt.yml).
+          PROPIO=$(git rev-parse HEAD)
           for attempt in 1 2 3 4 5; do
-            git pull --rebase -X theirs origin main && git push && exit 0
+            git pull --rebase -X theirs origin main && python scripts/validar_tras_rebase.py "$PROPIO" && git push && exit 0
             git rebase --abort 2>/dev/null
             sleep $((attempt * 10))
           done
