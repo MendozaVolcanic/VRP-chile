@@ -332,6 +332,11 @@ const VIGILADOS_CADENCIA = [
   // S236: corre al terminar la auditoria semanal y con cron de respaldo; la misma ventana que ella.
   { wf: 'controles-datos.yml', maxHoras: 192, eventos: ['workflow_run', 'schedule', 'workflow_dispatch'],
     que: 'los controles semanales de los datos publicados (records imposibles o incoherentes)' },
+  // S237: el aviso al turno (prueba). POR QUE: si deja de correr, un volcan que se activa no manda correo y el silencio se
+  // lee como calma. Corre al terminar cada NRT (una vez por hora) y con cron de respaldo. 5 h: el mayor hueco entre
+  // corridas del NRT desde el 2026-12-09 fue de menos de 3 h, mas dos horas de cola.
+  { wf: 'aviso-turno.yml', maxHoras: 5, eventos: ['workflow_run', 'schedule', 'workflow_dispatch'],
+    que: 'el aviso al turno, en prueba (volcan que supera 2 MW tras 7 dias)' },
 ];
 // vigilancia-cadencia.yml no tiene cron: la dispara workflow_run al terminar cada corrida de nrt.yml (unas 24 al dia).
 // Si alguien renombra nrt.yml, el workflow_run deja de llegar sin aviso; por eso la vigila nrt-monitor.yml. 3 h: una

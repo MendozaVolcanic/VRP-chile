@@ -1,0 +1,88 @@
+name: Aviso al turno (prueba)
+
+# S237, aprobado por Nicolas el 2026-12-25. Primera etapa: el correo es el que GitHub manda por un issue nuevo a quien sigue
+# el repositorio. No agrega destinatarios. No es una alerta oficial.
+# POR QUE: un volcan que pasa de 2 MW tras una semana sin hacerlo es una novedad, y hoy solo se ve si alguien mira el
+# tablero. scripts/aviso_turno.py abre UN issue por novedad, no lo repite y dice de que volcanes no hay datos.
+# SOLO ESCRIBE ISSUES (contents: read): no commitea, no cambia la deteccion ni el tablero. Correr dos veces no hace dano: lo
+# avisado se lee de los propios issues, y el grupo de concurrencia impide dos corridas a la vez.
+# DISPARO: al terminar cada NRT (una vez por hora), verde o rojo: si el NRT cayo, hay que decir que faltan datos. Cron de
+# respaldo. Que corra lo mira vigilancia-cadencia.yml (VIGILADOS_CADENCIA en scripts/nrt_monitor_decision.js, 5 h).
+# A43: "on" entre comillas (Norway Problem de YAML 1.1).
+"on":
+  workflow_run:
+    workflows: ["NRT VRP Pipeline (both profiles)"]
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: "47 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      en_seco:
+        description: "Solo mostrar que avisaria, sin escribir issues"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: aviso-turno
+  cancel-in-progress: false
+
+jobs:
+  aviso:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          sparse-checkout: |
+            scripts
+            pipeline
+            frontend
+            data/mirova_equivalent
+            data/mirova_reference
+            experiments/_s151_prereg_fk_11
+            experiments/_s171_modd_adopcion
+            experiments/_s176_v375e_adopcion
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias (version fija)
+        run: pip install pyyaml==6.0.3
+
+      - name: Etiquetas
+        run: |
+          gh label create aviso-turno --force --color D93F0B --description "Aviso al turno, en prueba: volcán que supera 2 MW tras 7 días"
+          gh label create aviso-turno-sin-datos --force --color FBCA04 --description "El aviso al turno no puede mirar algún volcán"
+
+      - name: Aviso
+        env:
+          EN_SECO: ${{ github.event_name == 'workflow_dispatch' && inputs.en_seco && '--en-seco' || '' }}
+        run: |
+          set -o pipefail
+          python scripts/aviso_turno.py $EN_SECO | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Cerrar el aviso de guion caido
+        run: |
+          T="PRUEBA, aviso al turno: el guion no terminó"
+          N=$(gh issue list --state open --limit 500 --json number,title --jq "[.[] | select(.title == \"$T\")][0].number // empty")
+          [ -z "$N" ] || gh issue close "$N" --comment "El aviso al turno volvió a terminar bien. Se cierra solo."
+
+      # Si algo de arriba cae, nadie miro los volcanes: se dice con un solo issue abierto.
+      - name: Decir que el aviso no termino
+        if: failure()
+        run: |
+          T="PRUEBA, aviso al turno: el guion no terminó"
+          C="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          N=$(gh issue list --state open --limit 500 --json number,title --jq "[.[] | select(.title == \"$T\")][0].number // empty")
+          if [ -n "$N" ]; then echo "ya esta abierto el #$N"; exit 0; fi
+          gh issue create --title "$T" --body "$(printf 'El aviso al turno (en prueba) cayó en la corrida %s y no se sabe si algún volcán superó el umbral: que no lleguen correos no significa calma. Es una falla del guion o de GitHub, no una alerta. Se cierra solo cuando vuelva a terminar bien.' "$C")"
