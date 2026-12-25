@@ -6,6 +6,7 @@ aceptó (Chillán 2026-12-06 21:20, de día), el aviso vuelve cada semana sin de
 cuenta como perdida y TODAS sus alertas de MIROVA están aceptadas: sacar una noche acertada en otra pasada bajaría el recall solo.
 Una pérdida nueva sigue avisando, y el n mínimo (15) se mira antes de descontar para que el descuento no pueda callarla.
 """
+import json
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -104,6 +105,14 @@ def test_si_todo_lo_perdido_y_visto_es_aceptado_no_divide_por_cero():
     assert r["recall_crater_sin_aceptadas_pct"] is None and flags == []
 
 
+def test_se_descuenta_por_crater_y_no_por_publicado():
+    """La banda juzga «cráter»: una noche con calor en el cráter que el tablero no publicó cuenta como acertada y no se saca."""
+    k = (CH, "MODIS", "2026-12-06")
+    ours = {k: {"crater": [2.0], "dash": []}}
+    r = aa.recall_por_sensor({k: 8.14}, {k}, ours, aa.SENSORS, set(aa.VOLS), {k})["MODIS"]
+    assert r["recall_crater_pct"] == 100.0 and "noches_descontadas" not in r
+
+
 # ------------------------------------------------------------------ de punta a punta
 from tests.test_auto_audit_main_s156 import correr  # noqa: E402,F401
 
@@ -128,3 +137,27 @@ def test_main_lo_aplica_y_lo_imprime(correr, monkeypatch, capsys):  # noqa: F811
     aa.main()
     despues = capsys.readouterr().out
     assert "< banda 95.0%" not in despues and "VIIRS375: 1 noche descontada por pérdida ya aceptada" in despues
+    d = json.loads((Path(aa.OUTDIR) / "latest.json").read_text(encoding="utf-8"))
+    # el control de D-9 compara el recall de siempre: el descuento no lo puede dar por roto (verificador de #1447)
+    assert d["variantes_d9"]["control"]["decidida_reproduce_recall"] is True
+    h = [json.loads(x) for x in (Path(aa.OUTDIR) / "history.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert h[-1]["noches_descontadas"] == {"VIIRS375": 1} and "noches_descontadas" not in h[-2]
+    assert h[-1]["recall"] == h[-2]["recall"]
+
+
+def test_una_alerta_minima_la_misma_noche_no_impide_el_descuento(correr, monkeypatch, capsys):  # noqa: F811
+    """main() pasa las alertas con D-9: una de 0,04 MW no es alerta y no puede dejar sin descontar la noche aceptada."""
+    vistas = []
+    monkeypatch.setattr(aa, "noches_aceptadas", lambda al, *a: vistas.append(al) or set())
+    correr()
+    assert vistas and all(a["vrp_mw"] > 0.05 for a in vistas[0])
+
+
+def test_si_el_descuento_falla_la_auditoria_sigue_sin_descontar(correr, monkeypatch, capsys):  # noqa: F811
+    """Una fecha ilegible en la tabla no puede dejar la semana sin latest.json; sin descuento hay más avisos, no menos."""
+    def rota(*a, **k):
+        raise ValueError("a propósito")
+    monkeypatch.setattr(aa, "noches_aceptadas", rota)
+    out, _ = correr()
+    assert out["recall"]["VIIRS375"]["n_noches"] == 16
+    assert "::warning::no se pudieron descontar las pérdidas aceptadas: ValueError" in capsys.readouterr().out

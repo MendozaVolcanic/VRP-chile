@@ -321,6 +321,8 @@ def variantes_d9_audit(alertas, filas_ref, coords, win, desde_plat, frontera, vi
         return _tres(fv[nombre]) == _tres(publicado)
 
     falsas = falsas if isinstance(falsas, dict) else {}
+    # S238: el control compara las cifras de siempre; las claves del descuento de aceptadas no son parte de D-9.
+    recall = {s: {k: v for k, v in r.items() if k in rv[VARIANTE_DECIDIDA][s]} for s, r in recall.items()}
     return {
         "variante_decidida": VARIANTE_DECIDIDA,
         "nota": ("D-9 (docs/MISSION.md, regla 5): las cinco lecturas, sin flag ni cambio del veredicto; recall por noche "
@@ -2053,7 +2055,9 @@ def linea_historial(out, cobertura_pct, gt_stale_dias):
     # mezcla de C0 y K (F3-02), y no se comparan con las nuevas.
     falsas = out.get("falsas_publicaciones") or {}
     por_sensor = falsas.get("por_sensor") or {}
-    return {"date": out["generated_utc"][:10], "verdict": out["verdict"],
+    # S238: sólo en las semanas con descuento, para que un recall bajo la banda sin aviso se explique solo.
+    descontadas = {s: out["recall"][s]["noches_descontadas"] for s in SENSORS if out["recall"][s].get("noches_descontadas")}
+    return {**({"noches_descontadas": descontadas} if descontadas else {}), "date": out["generated_utc"][:10], "verdict": out["verdict"],
             "detector": out.get("detector"),
             # S161: una línea con VIIRS juzgado desde un cese no se compara con una sin ese recorte.
             "plataformas_juzga_desde": (out.get("plataformas") or {}).get("juzga_desde"),
@@ -2119,7 +2123,13 @@ def main():
     # 3. Recall y magnitud, un detector a la vez. Sólo el vigente decide flags (S172: en MODIS, la vía).
     dets_via = tuple(d for s, d in VIA_POR_SENSOR.items() if s in abiertas)
     dets = ("C0", "K") + dets_via
-    aceptadas = noches_aceptadas(alertas_d9, coords, win)   # S238: la banda de recall no cuenta lo ya aceptado
+    # S238: la banda de recall no cuenta lo ya aceptado. Si no se puede calcular (p. ej. una fecha ilegible en la tabla), no se
+    # descuenta nada: sale algún aviso de más y la semana no se queda sin auditoría.
+    try:
+        aceptadas = noches_aceptadas(alertas_d9, coords, win)
+    except Exception as e:  # noqa: BLE001
+        aceptadas = frozenset()
+        print(f"::warning::no se pudieron descontar las pérdidas aceptadas: {type(e).__name__}: {str(e)[:200]}")
     por_detector = {det: evaluar_detector(mir, ours, vistos, det, frontera, via_modis=via_modis, piso=piso, aceptadas=aceptadas,
                                           pasadas=pasadas) for det in dets
                     if (det == vigente and any(s not in abiertas for s in SENSORS)) or det in dets_via
