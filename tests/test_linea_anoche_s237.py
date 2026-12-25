@@ -38,6 +38,7 @@ CON_LINEA = """  {
     if (caso.luego) { estado.nubes = caso.luego; estado.ahora += 31 * 60000;
       P.intervalos.find(x => x.ms === 31 * 60 * 1000).f(); await flush(); out.despues = linea(); }
     if (caso.sondeo) { estado.ahora = Date.parse(caso.sondeo); await P.intervalos.find(x => x.ms === 5 * 60 * 1000).f(); await flush(); out.despues = linea(); }
+    if (caso.apagar) { P.ev('alternarSeries("' + caso.apagar + '")'); await flush(); out.despues = linea(); }
     if (caso.lejanas) { P.ev('includeFarDistance = true; buildCards();'); await flush(); out.despues = linea(); }
   }
 """ + FIN
@@ -56,6 +57,10 @@ def _correr(casos):
 
 
 CALOR = {"vrp_mw": 0.56, "n_anomalous_pixels": 1, "distance_class": "summit", "primary_cluster": {"vrp_mw": 0.56, "n_pixels": 1, "centroid_dist_km": 0.5}}
+# Pasada lejana con otro píxel alertado en la cumbre de Lastarria (radio 3 km): la tarjeta lo avisa.
+CUMBRE = dict(CALOR, distance_class="far", primary_cluster={"vrp_mw": 0.56, "n_pixels": 1, "centroid_dist_km": 15},
+              via_codigo_mirova=True, anomaly_pixels=[{"lat": -25.168, "lon": -68.507, "vrp_mw": 0.1, "dist_km": 0.1}])
+HUECO = {"diag_codigo_mirova": {"px_mir_hueco_crater": 2}}
 LEJOS = dict(CALOR, distance_class="far", primary_cluster={"vrp_mw": 0.56, "n_pixels": 1, "centroid_dist_km": 15})
 VACIA = {"diag_codigo_mirova": {"motivo_vacio": "escena_invalida"}}
 V20 = "VIIRS_NOAA20"
@@ -88,6 +93,12 @@ def p():
         "solo_la_noche": arnes._index(nubes={"otros": [90, 5, 5]}, luego={"otros": [90, 5, 95]},
                                       por={n: [[V20, 30, {}], [V20, 8, {}]] for n in _nombres()}),
         "cambia_la_noche": arnes._index(sondeo="2026-11-26T11:01:00Z"),
+        "cumbre": arnes._index(nubes={"otros": 95}, por={"Lastarria": [[V20, 8, CUMBRE]]}), "cumbre_mos": dict(mos, nubes={"otros": 95}, por={"Lastarria": [[V20, 8, CUMBRE]]}),
+        "hueco": arnes._index(nubes={"otros": 5}, por={"Llaima": [[V20, 8, HUECO], ["MODIS_AQUA", 9, {}]]}),
+        "sensor": arnes._index(por={"Lascar": [[V20, 8, CALOR]]}, apagar="VIIRS375"),
+        "tarde": arnes._index(por={n: [["MODIS_AQUA", 18, {}]] for n in _nombres()}, act={n: 5 for n in _nombres()}),
+        "busqueda": arnes._index(cobertura={"Villarrica": [{"fecha": f, "plataforma": "VIIRS_NOAA21", "motivo": "busqueda_fallida"}
+                                                           for f in ("2026-11-24", "2026-11-25")]}),
         "lejana": arnes._index(por={"Lascar": [[V20, 8, LEJOS]]}, lejanas=True),
         "cobertura_ilegible": arnes._index(fallas=[{"patron": r"cobertura/Villarrica\.json", "modo": "cortado"}]),
     })
@@ -160,6 +171,41 @@ def test_a_las_11_utc_cambia_la_noche_aunque_no_lleguen_datos(p):
     c = p["cambia_la_noche"]
     assert "(24 al 25 nov)" in c["linea"]["frase"] and "(25 al 26 nov)" in c["despues"]["frase"], c["despues"]["frase"]
     assert "53 aún sin procesar" in c["despues"]["frase"], c["despues"]["frase"]
+
+
+@pytest.mark.parametrize("caso", ["cumbre", "cumbre_mos"])
+def test_calor_en_la_cumbre_de_una_pasada_lejana_no_es_calma(p, caso):
+    """Verificador de #1435 (H1): Lastarria, 24-dic, salía «Sin anomalía» y su tarjeta avisaba calor en la cumbre."""
+    c = p[caso]
+    assert "1 con calor en la cumbre en una pasada lejana, sin detección publicada" in c["linea"]["frase"], c["linea"]["frase"]
+    assert "Lastarria" in _lista(c, "Calor en la cumbre") and not [t for t in c["linea"]["listas"] if t.startswith(("Sin", "Cub")) and "Lastarria" in t]
+
+
+def test_una_pasada_que_no_midio_el_crater_se_dice(p):
+    c = p["hueco"]
+    assert "1 con una pasada que no midió el cráter" in c["linea"]["frase"], c["linea"]["frase"]
+    assert "Llaima (cráter no medido en 1 pasada)" in _lista(c, "Sin anomalía")
+
+
+def test_nombra_el_filtro_que_cambia_la_cuenta(p):
+    s, l = p["sensor"], p["lejana"]
+    assert "VIIRS 375m apagado" not in s["linea"]["frase"] and "Láscar" in s["linea"]["frase"]
+    assert "Láscar" not in s["despues"]["frase"] and "VIIRS 375m apagado en la leyenda" in s["despues"]["frase"], s["despues"]["frase"]
+    assert "lejanas" not in l["linea"]["frase"] and "Incluye detecciones lejanas" in l["despues"]["frase"], l["despues"]["frase"]
+
+
+def test_sin_ninguna_pasada_medida_no_dice_cero_detecciones(p):
+    f = p["cambia_la_noche"]["despues"]["frase"]
+    assert "con detección" not in f and "ningún volcán con pasadas medidas todavía" in f, f
+
+
+def test_la_pasada_de_la_tarde_no_cuenta_como_noche_procesada(p):
+    """MODIS de las 20 UTC (17 h de Chile) cae en la ventana, pero es de día."""
+    assert "53 aún sin procesar" in p["tarde"]["linea"]["frase"], p["tarde"]["linea"]["frase"]
+
+
+def test_la_busqueda_caida_de_la_vispera_no_suma(p):
+    assert "Villarrica (1 satélite sin medir (NASA no respondió))" in _lista(p["busqueda"], "Sin anomalía")
 
 
 def test_cobertura_ilegible_se_dice(p):

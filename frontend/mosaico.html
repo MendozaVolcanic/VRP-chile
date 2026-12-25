@@ -1424,6 +1424,8 @@ function pintarAnoche() {
   AnocheTablero.pintar(document.getElementById("anoche"), { volcanes: volcanesVisibles(), datosDe: v => allData[v.name], ahoraMs: Date.now(),
     detDe: (v, recs) => ({ vrp: latestVRP(recs, v.inner_radius_km).max }),
     rotuloDe: (vrp, recs, v) => rotuloVolcan(getLevel(vrp), recs, v.name),
+    cumbreDe: (v, recs) => typeof CumbreTablero !== "undefined" && !!CumbreTablero.ultimaLejanaConCumbre(recs, v.inner_radius_km, -Infinity, isValidDetection, parseUtcMs),
+    noMidio: r => typeof CraterNoMedido !== "undefined" && !(r.diag_codigo_mirova && r.diag_codigo_mirova.motivo_vacio) && CraterNoMedido.esNoMedido(CraterNoMedido.craterNoMedido(r)),
     sinNube: (v, recs) => typeof NubesTablero === "undefined" || !NubesTablero.hayDato(v.name, pasadasQueMidieron(recs)),
     cobertura: typeof CoberturaTablero === "undefined" ? null : CoberturaTablero, mw: x => fmtVRP(x) + " MW" });
 }

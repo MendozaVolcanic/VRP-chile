@@ -3139,6 +3139,9 @@ function pintarAnoche() {
   AnocheTablero.pintar(document.getElementById("anoche"), { volcanes: VOLCANOES, datosDe: v => allData[v.name], ahoraMs: Date.now(),
     detDe: (v, recs) => latestDetection(recs, includeFarDistance, v.inner_radius_km ?? 10),
     rotuloDe: (vrp, recs, v) => rotuloVolcan(getLevel(vrp), recs, v.name),
+    cumbreDe: (v, recs) => typeof CumbreTablero !== "undefined" && !!CumbreTablero.ultimaLejanaConCumbre(recs, v.inner_radius_km, -Infinity, r => isValidDetection(r) && isSensorVisible(r) && !isThermalArtifact(r, v.inner_radius_km ?? 10), parseUtcMs),
+    noMidio: r => typeof CraterNoMedido !== "undefined" && !(r.diag_codigo_mirova && r.diag_codigo_mirova.motivo_vacio) && CraterNoMedido.esNoMedido(CraterNoMedido.craterNoMedido(r)),
+    filtro: [SENSORS.filter(s => !sensorVisible[s.key]).map(s => s.label + " apagado en la leyenda: no cuenta.").join(" "), includeFarDistance ? "Incluye detecciones lejanas." : ""].filter(Boolean).join(" "),
     sinNube: (v, recs) => typeof NubesTablero === "undefined" || !NubesTablero.hayDato(v.name, pasadasQueMidieron(recs)),
     cobertura: typeof CoberturaTablero === "undefined" ? null : CoberturaTablero, mw: x => x.toFixed(2) + (esValorCensurado(x) ? " MW (tope)" : " MW") });
 }
