@@ -146,6 +146,9 @@ async function leer(url) {
   return r.json();
 }
 async function filasDe(nombre) {
+  // S238 (R16FAD-109): un volcán ilegible al desplegar se dice, no se muestra como volcán sin detecciones.
+  if ((indice || []).some(v => v.name === nombre && v.sin_dato)) throw Object.assign(new Error("Sin dato de " + indice.find(v => v.name === nombre).display +
+    ": el último despliegue no pudo leer sus detecciones; no significa que no las haya."), { sinDato: true });
   if (!cache[nombre]) {
     const d = await leer(BASE_PATH + "data/archivo/" + encodeURIComponent(nombre) + ".json");
     d.objetos = d.filas.map(f => Object.fromEntries(d.columnas.map((c, i) => [c, f[i]])));
@@ -167,7 +170,7 @@ function llenarSelectores() {
     if (id === "volcan2") s.add(new Option("Ninguno", ""));
     for (const [nom, vs] of grupos) {
       const g = document.createElement("optgroup"); g.label = nom;
-      for (const v of vs) g.appendChild(new Option(etiqueta(v) + " · " + v.n + " filas", v.name));
+      for (const v of vs) g.appendChild(new Option(etiqueta(v) + (v.sin_dato ? " · sin dato" : " · " + v.n + " filas"), v.name));
       s.appendChild(g);
     }
   }
@@ -302,7 +305,10 @@ async function actualizar() {
   } catch (e) {
     if (mio !== turno) return;
     actual = [];
-    $("estado").textContent = "No se pudo leer el archivo (" + e.message + "). Vuelve a intentarlo en unos minutos.";
+    $("estado").textContent = e.sinDato ? e.message : "No se pudo leer el archivo (" + e.message + "). Vuelve a intentarlo en unos minutos.";
+    // S238: sin esto quedaban a la vista el gráfico, el mapa y las tablas del volcán anterior.
+    if (g1) g1.destroy(); if (g2) g2.destroy(); if (capa) capa.remove();
+    g1 = g2 = capa = null; $("leyMapa").textContent = ""; tabla("test", [], []); tabla("tfilas", [], []);
   }
 }
 function bajar(texto, nombre) {
