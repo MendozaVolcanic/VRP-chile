@@ -33,7 +33,7 @@ ONCE = ("Isluga", "Lascar", "Lastarria", "Tupungatito", "PlanchonPeteroa", "Neva
         "Villarrica", "PuyehueCordonCaulle", "Chaiten")
 
 CAMPOS = ("datetime_utc", "sensor", "vrp_mw", "vrp_mir_mw", "vrp_vent_mw", "distance_class", "final_hotspot_dist_km",
-          "via_codigo_mirova", "vrp_exceeds_sanity_cap", "f5_core_vrp_mw", "t_max_k", "triggered_test1",
+          "via_codigo_mirova", "vrp_exceeds_sanity_cap", "f5_core_vrp_mw", "t_max_k", "t_bg_k", "triggered_test1",
           "discarded_reason", "n_anomalous_pixels")
 CUMULO = ("vrp_mw", "centroid_dist_km", "centroid_lat", "centroid_lon", "n_pixels")
 DIAG = ("motivo_vacio", "px_mir_hueco_crater", "px_saturados_crater", "crater_sin_posicion", "px_saturados_al_techo",
@@ -69,7 +69,22 @@ def liviano(r: dict) -> dict:
     # El recorte al núcleo (f5CoreMagnitude) sólo mira los píxeles en un record anterior a la vía y sin la cifra guardada.
     if r.get("via_codigo_mirova") is not True and not isinstance(r.get("f5_core_vrp_mw"), (int, float)) and r.get("anomaly_pixels"):
         out["anomaly_pixels"] = [{k: p[k] for k in PIXEL if k in p} for p in r["anomaly_pixels"]]
+    c = cumbre_km(r)
+    if c is not None:
+        out["cumbre_km"] = c
     return out
+
+
+def cumbre_km(r: dict):
+    """Distancia del píxel alertado más cercano a la cumbre en una pasada lejana de la vía; None si no aplica (S237).
+
+    POR QUÉ. Si el foco más fuerte está lejos, la potencia no se publica, pero puede haber calor más débil en el cráter
+    (frontend/cumbre.js). La vista de series lo dice esa noche, y los píxeles no caben en la serie liviana.
+    """
+    if r.get("via_codigo_mirova") is not True or r.get("distance_class") == "summit":
+        return None
+    d = [p.get("dist_clase_km") if p.get("dist_clase_km") is not None else p.get("dist_km") for p in r.get("anomaly_pixels") or []]
+    return min((x for x in d if x is not None), default=None)
 
 
 def leer(ruta: Path) -> list:
