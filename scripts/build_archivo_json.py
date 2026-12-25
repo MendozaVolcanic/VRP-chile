@@ -44,7 +44,10 @@ data/sombra_34/, unidos por (datetime_utc, sensor) con la sombra encima. Sólo p
 Corre en pages-deploy.yml. Uso: python scripts/build_archivo_json.py --data data --volcanes volcanoes.yaml --salida _site/data/archivo
 indice.json trae además primera_diurna: la primera pasada diurna con potencia, que el aviso de la página muestra
 (escrita a mano quedó vieja cuando entró el día histórico, #1378).
-Salida: 0 bien; 2 si no escribió ningún volcán o faltó alguno de los 11.
+Un volcán que no se pudo leer (también un preliminar) queda en indice.json con sin_dato = true y sin archivo propio.
+POR QUÉ (S238, R16FAD-109, aprobado por Nicolás el 2026-12-25): antes salía de la lista sin aviso, y un volcán que no
+aparece se lee como uno sin detecciones.
+Salida: 0 bien; 2 si algún volcán quedó sin dato (los demás se escriben igual).
 Prueba: tests/test_archivo_s230.py
 """
 from __future__ import annotations
@@ -63,7 +66,7 @@ if hasattr(sys.stdout, "reconfigure"):
 _s = importlib.util.spec_from_file_location("serie_s229", Path(__file__).with_name("build_serie_json.py"))
 _S = importlib.util.module_from_spec(_s)
 _s.loader.exec_module(_S)
-ONCE, leer, unir = _S.ONCE, _S.leer, _S.unir
+ONCE, fuentes_de, leer_volcan = _S.ONCE, _S.fuentes_de, _S.leer_volcan
 
 COLUMNAS = ["id", "timeUTC", "IDvolc", "Dayflag", "Satellite", "Resolution", "SatZen", "SatAzi", "Npix", "Tot_Lmir_hot",
             "Tot_Lmir_bk", "VRP", "LAT", "LON", "Max_Dist", "Volc_Name", "Volc_LAT", "Volc_LON", "class",
@@ -137,28 +140,21 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     a.salida.mkdir(parents=True, exist_ok=True)
     catalogo = {v["name"]: v for v in yaml.safe_load(a.volcanes.read_text(encoding="utf-8"))["volcanoes"]}
-    fuentes = {v: (a.data / "mirova_equivalent" / f"{v}.json",) for v in ONCE}
-    for p in sorted((a.data / "sombra_34").glob("*.json")):
-        if p.stem not in fuentes:
-            fuentes[p.stem] = (a.data / "historia_34" / p.name, p)
-    indice, faltan, total, diurnas = [], [], 0, []
+    fuentes = fuentes_de(a.data)
+    indice, total, diurnas = [], 0, []
     for v, rutas in fuentes.items():
         try:
-            partes = [leer(p) for p in rutas]
-        except (json.JSONDecodeError, OSError) as e:
+            recs = leer_volcan(rutas)
+            recs = sorted((r for r in recs if r.get("datetime_utc") and (r.get("vrp_mw") or 0) > 0),
+                          key=lambda r: (r["datetime_utc"], r.get("sensor") or ""))
+            volc = catalogo.get(v, {"name": v})
+            pre = v not in ONCE
+            filas = [fila(r, volc, pre, i + 1) for i, r in enumerate(recs)]
+        except (ValueError, TypeError, KeyError, AttributeError, OSError) as e:   # JSON cortado, mal codificado o con otra forma
             print(f"  {v}: no se pudo leer ({e})", file=sys.stderr)
-            faltan.append(v)
+            indice.append({"name": v, "display": catalogo.get(v, {}).get("display_name") or v, "preliminar": v not in ONCE,
+                           "n": None, "desde": None, "hasta": None, "sin_dato": True})
             continue
-        recs = partes[0] if len(partes) == 1 else unir(*partes)
-        if not recs and v in ONCE:
-            print(f"  {v}: sin records", file=sys.stderr)
-            faltan.append(v)
-            continue
-        recs = sorted((r for r in recs if isinstance(r, dict) and r.get("datetime_utc") and (r.get("vrp_mw") or 0) > 0),
-                      key=lambda r: (r["datetime_utc"], r.get("sensor") or ""))
-        volc = catalogo.get(v, {"name": v})
-        pre = v not in ONCE
-        filas = [fila(r, volc, pre, i + 1) for i, r in enumerate(recs)]
         diurnas += [f[1] for f in filas if f[3] == 1][:1]   # la primera diurna con potencia de este volcán (filas en orden)
         doc = {"volcano": v, "display": volc.get("display_name") or v, "preliminar": pre, "centro_clase": centro_clase(recs),
                "columnas": COLUMNAS, "filas": filas}
@@ -169,8 +165,9 @@ def main(argv=None) -> int:
                        "desde": filas[0][1] if filas else None, "hasta": filas[-1][1] if filas else None})
     (a.salida / "indice.json").write_text(json.dumps({"columnas": COLUMNAS, "primera_diurna": min(diurnas) if diurnas else None, "volcanes": indice}, ensure_ascii=False),
                                           encoding="utf-8")
-    print(f"archivo: {len(indice)} de {len(fuentes)} volcanes, {sum(x['n'] for x in indice)} filas, {total / 1048576:.1f} MB")
-    return 2 if not indice or any(v in ONCE for v in faltan) else 0
+    con = [x for x in indice if not x.get("sin_dato")]
+    print(f"archivo: {len(con)} de {len(fuentes)} volcanes, {sum(x['n'] for x in con)} filas, {total / 1048576:.1f} MB")
+    return 0 if len(con) == len(fuentes) else 2
 
 
 if __name__ == "__main__":
