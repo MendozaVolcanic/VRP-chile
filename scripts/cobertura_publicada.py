@@ -208,8 +208,12 @@ def pasadas_sin_record(anteriores: dict, antes: dict, no_medidas: list, cobertur
     # publicada en `no_medidas` y no se le inventa una segunda causa a ninguna.
     dudosas = {(it["fecha"], it["plataforma"]) for it in no_medidas
                if any(not p.get("minuto") for p in it.get("pasadas") or [])}
-    motivos = {(i.get("plataforma"), i["pasada"]): "borde" if i.get("geometria") == "borde" else "otro" for i in cobertura.get("incidencias") or []
-               if i.get("tipo") == "sin_record" and i.get("volcan") == volcan and i.get("pasada")}
+    # NASA entrega a veces la misma pasada en dos archivos; si no coinciden, manda la duda.
+    motivos: dict = {}
+    for i in cobertura.get("incidencias") or []:
+        if i.get("tipo") == "sin_record" and i.get("volcan") == volcan and i.get("pasada"):
+            k = (i.get("plataforma"), i["pasada"])
+            motivos[k] = "borde" if i.get("geometria") == "borde" and motivos.get(k) != "otro" else "otro"
     fuera = {(b.get("plataforma"), m) for b in cobertura.get("busquedas") or [] if b.get("volcan") == volcan
              for m in b.get("no_procesa") or []}
 
