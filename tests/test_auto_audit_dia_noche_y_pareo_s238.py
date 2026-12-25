@@ -201,15 +201,16 @@ def test_sin_juzgar_nombra_el_cese_cuando_la_via_ya_corria():
 
 
 def test_main_mira_la_noche_en_sin_juzgar_historial_y_paridad(correr, monkeypatch):  # noqa: F811
-    """La junta tiene n de sobra y un descuento; la noche no. Tiene que mandar la noche en las dos salidas."""
+    """La noche tiene 3 fechas y un descuento propio; la junta, 16 y ninguno. Tiene que mandar la noche en las dos salidas."""
     visto, llamadas = {}, []
     real_sj, real_p = aa.sensores_sin_juzgar, aa.paridad_por_pasada
     monkeypatch.setattr(aa, "sensores_sin_juzgar", lambda r, *a, **k: visto.update(r=r, k=k) or real_sj(r, *a, **k))
     monkeypatch.setattr(aa, "paridad_por_pasada", lambda *a, **k: llamadas.append(k.get("preferir_publicada", False)) or real_p(*a, **k))
-    fijo = {s: {"n_noches": 3, "noches_sin_datos": 0, "recall_crater_pct": 100.0, "recall_dash_pct": 100.0} for s in aa.SENSORS}
-    dia = {s: dict(c, noches_descontadas=2, recall_crater_sin_aceptadas_pct=100.0) for s, c in fijo.items()}
+    fijo = {s: {"n_noches": 3, "noches_sin_datos": 0, "recall_crater_pct": 100.0, "recall_dash_pct": 100.0,
+                "noches_descontadas": 1, "recall_crater_sin_aceptadas_pct": 100.0} for s in aa.SENSORS}
+    dia = {s: dict(c, noches_descontadas=2) for s, c in fijo.items()}
     monkeypatch.setattr(aa, "recall_por_luz", lambda *a, **k: {"noche": fijo, "dia": dia})
     _, hist = correr()
     assert visto["r"] is fijo and visto["k"]["de_noche"] is True
-    assert "noches_descontadas" not in hist[-1]
+    assert hist[-1]["noches_descontadas"] == {s: 1 for s in aa.SENSORS}
     assert sorted(llamadas) == [False, True, True]   # la que avisa no prefiere; las dos que informan, sí
