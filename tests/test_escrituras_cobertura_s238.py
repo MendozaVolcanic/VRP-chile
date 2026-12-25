@@ -124,10 +124,11 @@ def test_sin_record_y_primera_hora_se_conservan(choque, orden):
 
 
 @con_bash
-@pytest.mark.parametrize("rota", ["propia no, remota sí", "ninguna base"])
+@pytest.mark.parametrize("rota", ["propia no, remota sí", "ninguna base", "se lee y no se puede unir"])
 def test_una_cobertura_ilegible_no_bloquea_las_pasadas(choque, rota):
     mala = '{"volcan": "Lascar", "no_medidas": ['
-    base, otro = (_cob(), mala) if rota.startswith("propia") else (mala, _cob([BARRIDO]))
+    base, otro = {"propia no, remota sí": (_cob(), mala), "ninguna base": (mala, _cob([BARRIDO])),
+                  "se lee y no se puede unir": (_cob(), _cob(cerrados=["no es un objeto"]))}[rota]
     j, r, d = choque("nrt", base, otro, _cob([NRT]), records=(RECS[:57], RECS[:58], RECS[:57] + [RECS[58]]))
     assert r.returncode == 0, r.stdout + r.stderr
     assert j.publicado() == RECS[:59]
@@ -208,6 +209,12 @@ def test_pasada_de_borde_no_vuelve_a_no_medida_y_otra_si(u):
     assert d["no_medidas"] == [] and d["primera_hora"] == {} and d["sin_record"] == [_sr(m, AQUA, "borde", h)]
     d = _dos(u, vacia, falla, _cob(primera_hora={}, sin_record=[_sr(m, AQUA, "sin_explicacion", h)]))
     assert d["no_medidas"] == falla["no_medidas"] and d["sin_record"] == [] and d["primera_hora"] == {AQUA: {m: h}}
+
+
+def test_primera_hora_de_la_misma_pasada_es_la_mas_antigua(u):
+    a, b = (_cob([_falla("2026-12-05", AQUA, "07:40")], primera_hora={AQUA: {"2026-12-05 07:40": h}}, sin_record=[])
+            for h in ("2026-12-08T00:00:00Z", "2026-12-06T00:00:00Z"))
+    assert _dos(u, _cob(primera_hora={}, sin_record=[]), a, b)["primera_hora"] == b["primera_hora"]
 
 
 def test_motivo_explicado_gana_y_queda_la_primera_hora(u):
