@@ -21,7 +21,7 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
 <script id="guardia-carga">/* S235: si un .js del tablero no llega, la página se detenía en «Cargando» sin decirlo; al terminar bien, la carga reescribe este texto. Prueba: tests/test_tablero_presentacion_s235.py */ window.addEventListener("error", e => { if (!e.message) return; const t = document.getElementById("status-text") || document.getElementById("updated-label"), g = document.getElementById("grid"), m = "No se pudo cargar el tablero; recarga la página"; if (t && /Cargando/.test(t.textContent)) { t.textContent = m; if (t.previousElementSibling) t.previousElementSibling.className = "status-dot mon-stale"; } else if (!t && g && !g.children.length) g.textContent = m; });</script> <script src="volcanes.js"></script><!-- S221: lista de volcanes de index.html (los 53 activos) --> <script src="evaluacion_preliminares.js"></script><!-- S230: evaluación por volcán preliminar (sólo display) --> <script src="periodo.js"></script><script src="descargas.js"></script><script src="tarjeta_grafico.js"></script><!-- S229: ejes, franjas y rótulos de las tarjetas; CSV por tarjeta --><!-- S153: período (noche o rango) común a las tres vistas --> <script src="diurno.js"></script><!-- S193: qué pasada nuestra es diurna (MODIS de día) y su sol; misma línea por G8 --> <script src="etiqueta_sensor.js"></script><!-- S220: nombre del sensor con satélite y resolución (sólo display); misma línea por G8 -->
-<script src="cambio_detector.js"></script><!-- S153: marca de la fecha de adopción del detector K (aviso y línea vertical) --> <script>if (typeof CambioDetector === "undefined") console.error("VRP Chile: no cargó cambio_detector.js; los filtros de cirrus y campo difuso ocultan también los records de la vía «código MIROVA» (regla anterior a S173)");</script><!-- S173 S1 (VPR944-02): la exención de la vía cae a la regla anterior si el módulo no carga; esto lo dice en consola. Misma línea por el guard G8 --> <script src="cese_plataformas.js"></script><!-- S159: aviso del cese de Suomi NPP (NASA, 2026-11-02 13:00 UTC) y línea vertical; en la misma línea para no correr las citas archivo:línea del CLAUDE.md (guard G8) --> <script src="agua.js"></script><!-- S193: marca «píxel más caliente sobre agua» (sólo display); misma línea por G8 --> <script src="cumbre.js"></script><!-- S194: marca «también hay calor en la cumbre» (sólo display); misma línea por G8 --> <script src="crater_no_medido.js"></script><!-- S194: marca «cráter no medido» (MIR perdida o saturada sobre el cráter; sólo display); misma línea por G8 --> <script src="cobertura.js"></script><!-- S199 (F6-112): pasadas no medidas (data/cobertura/; sólo display); misma línea por G8 --> <script src="provisorio_nrt.js"></script><!-- S219: marca «provisorio (NRT)» en la detección sin su Standard (sólo display); misma línea por G8 --> <script>if (typeof ProvisorioNrt === "undefined") console.warn("VRP Chile: no cargó provisorio_nrt.js; las pasadas NRT se ven sin el rótulo «provisorio (NRT)»");</script> <script src="azufral.js"></script><!-- S220: aviso «la potencia puede incluir el campo geotermal El Azufral» en Cordón Caulle (sólo display); misma línea por G8 --> <script>if (typeof AzufralTablero === "undefined") console.warn("VRP Chile: no cargó azufral.js; las pasadas de Cordón Caulle se ven sin el aviso del campo geotermal El Azufral");</script> <script src="aviso_nuevo.js"></script><!-- S222: recuadro de dato nuevo y sonido (sólo display); misma línea por G8 --> <script src="nubes.js"></script><!-- S222: nubosidad del modelo (Open-Meteo) en las tarjetas (sólo display); misma línea por G8 --> <script>if (typeof AvisoNuevo === "undefined") console.warn("VRP Chile: no cargó aviso_nuevo.js; el mosaico no marca las pasadas nuevas ni suena");</script>
+<script src="cambio_detector.js"></script><!-- S153: marca de la fecha de adopción del detector K (aviso y línea vertical) --> <script>if (typeof CambioDetector === "undefined") console.error("VRP Chile: no cargó cambio_detector.js; los filtros de cirrus y campo difuso ocultan también los records de la vía «código MIROVA» (regla anterior a S173)");</script><!-- S173 S1 (VPR944-02): la exención de la vía cae a la regla anterior si el módulo no carga; esto lo dice en consola. Misma línea por el guard G8 --> <script src="cese_plataformas.js"></script><!-- S159: aviso del cese de Suomi NPP (NASA, 2026-11-02 13:00 UTC) y línea vertical; en la misma línea para no correr las citas archivo:línea del CLAUDE.md (guard G8) --> <script src="agua.js"></script><!-- S193: marca «píxel más caliente sobre agua» (sólo display); misma línea por G8 --> <script src="cumbre.js"></script><!-- S194: marca «también hay calor en la cumbre» (sólo display); misma línea por G8 --> <script src="crater_no_medido.js"></script><!-- S194: marca «cráter no medido» (MIR perdida o saturada sobre el cráter; sólo display); misma línea por G8 --> <script src="cobertura.js"></script><!-- S199 (F6-112): pasadas no medidas (data/cobertura/; sólo display); misma línea por G8 --> <script src="provisorio_nrt.js"></script><!-- S219: marca «provisorio (NRT)» en la detección sin su Standard (sólo display); misma línea por G8 --> <script>if (typeof ProvisorioNrt === "undefined") console.warn("VRP Chile: no cargó provisorio_nrt.js; las pasadas NRT se ven sin el rótulo «provisorio (NRT)»");</script> <script src="azufral.js"></script><!-- S220: aviso «la potencia puede incluir el campo geotermal El Azufral» en Cordón Caulle (sólo display); misma línea por G8 --> <script>if (typeof AzufralTablero === "undefined") console.warn("VRP Chile: no cargó azufral.js; las pasadas de Cordón Caulle se ven sin el aviso del campo geotermal El Azufral");</script> <script src="aviso_nuevo.js"></script><!-- S222: recuadro de dato nuevo y sonido (sólo display); misma línea por G8 --> <script src="nubes.js"></script><script src="anoche.js"></script><!-- S222: nubosidad del modelo (Open-Meteo) en las tarjetas (sólo display); misma línea por G8 --> <script>if (typeof AvisoNuevo === "undefined") console.warn("VRP Chile: no cargó aviso_nuevo.js; el mosaico no marca las pasadas nuevas ni suena");</script>
 <style>
 :root {
   --bg: #1a1a2e; --surface: #16213e; --card: #0f3460;
@@ -176,7 +176,7 @@ footer a:hover { text-decoration: underline; }
   header { flex-direction: column; align-items: flex-start; }
   .header-right { margin-left: 0; width: 100%; }
 }
-</style><link rel="stylesheet" href="tarjetas_mosaico.css" /><link rel="stylesheet" href="celular_mosaico.css" /><!-- S213: celular (sólo @media; escritorio no cambia); misma línea para no correr ninguna línea -->
+</style><link rel="stylesheet" href="tarjetas_mosaico.css" /><link rel="stylesheet" href="celular_mosaico.css" /><link rel="stylesheet" href="anoche.css" /><!-- S213: celular (sólo @media; escritorio no cambia); misma línea para no correr ninguna línea -->
 </head>
 <body>
 
@@ -232,6 +232,7 @@ footer a:hover { text-decoration: underline; }
   <span id="foco-estado"></span>
 </div>
 
+<div class="linea-anoche" id="anoche" hidden></div><!-- S237: anoche.js -->
 <div class="intro">
   Un volcán por tarjeta. El número es la última detección nocturna de las últimas 48 h, con su sensor
   y su hora de Chile al lado; el gráfico muestra cada pasada nocturna con calor en <span id="periodo-rotulo">los últimos 30 días</span>.
@@ -1416,6 +1417,18 @@ function initBarraTarjetas() {
 // ─── Render mosaico ──────────────────────────────────────────────────────────
 // S221: los 11 con MIROVA en #mosaico y los preliminares en su sección (#mosaico-34), oculta con ?volcanes=11. Un
 // preliminar cuya sombra todavía no se leyó no se pinta (la nota de la sección dice que se están cargando).
+// S237 (aprobado por Nicolás el 2026-12-24): línea «Anoche» (anoche.js). Decide con las funciones de la tarjeta de esta página, sobre
+// las pasadas de la última noche. Se repinta con las tarjetas y cada vez que llega la nubosidad del modelo.
+function pintarAnoche() {
+  if (typeof AnocheTablero === "undefined") return;
+  AnocheTablero.pintar(document.getElementById("anoche"), { volcanes: volcanesVisibles(), datosDe: v => allData[v.name], ahoraMs: Date.now(),
+    detDe: (v, recs) => ({ vrp: latestVRP(recs, v.inner_radius_km).max }),
+    rotuloDe: (vrp, recs, v) => rotuloVolcan(getLevel(vrp), recs, v.name),
+    cumbreDe: (v, recs) => typeof CumbreTablero !== "undefined" && !!CumbreTablero.ultimaLejanaConCumbre(recs, v.inner_radius_km, -Infinity, isValidDetection, parseUtcMs),
+    noMidio: r => typeof CraterNoMedido !== "undefined" && !(r.diag_codigo_mirova && r.diag_codigo_mirova.motivo_vacio) && CraterNoMedido.esNoMedido(CraterNoMedido.craterNoMedido(r)),
+    sinNube: (v, recs) => typeof NubesTablero === "undefined" || !NubesTablero.hayDato(v.name, pasadasQueMidieron(recs)),
+    cobertura: typeof CoberturaTablero === "undefined" ? null : CoberturaTablero, mw: x => fmtVRP(x) + " MW" });
+}
 function renderMosaico() {
   const grid = document.getElementById("mosaico");
   const grid34 = document.getElementById("mosaico-34");
@@ -1571,6 +1584,7 @@ function renderMosaico() {
   }
   pintarAvisoNuevos();      // S222
   pintarResumenFrescura();  // S222
+  pintarAnoche();           // S237
   dibujarPorTandas();       // S229: con las tarjetas ya en la página
   if (_ampliada) _ampliada.g.dibujar();   // S229: el refresco de 15 min también llega a la vista ampliada
 }
