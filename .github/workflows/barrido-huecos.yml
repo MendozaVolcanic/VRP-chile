@@ -130,8 +130,10 @@ jobs:
           git add "data/cobertura/${{ matrix.volcano }}.json" 2>/dev/null   # S199 (F6-112)
           git diff --staged --quiet && { echo "Sin pasadas nuevas para ${{ matrix.volcano }}"; exit 0; }
           git commit -m "Barrido de huecos ${{ matrix.volcano }} $(date -u '+%Y-%m-%d %H:%M UTC')"
+          # S236 (A-09): si otro proceso subió este volcán mientras tanto, se conservan sus pasadas y las propias.
+          PROPIO=$(git rev-parse HEAD)
           for attempt in 1 2 3 4 5; do
-            git pull --rebase -X theirs origin main && git push && exit 0
+            git pull --rebase -X theirs origin main && python scripts/validar_tras_rebase.py "$PROPIO" && git push && exit 0
             echo "push attempt $attempt failed, sleeping $((attempt * 10))s"
             git rebase --abort 2>/dev/null
             sleep $((attempt * 10))
@@ -247,8 +249,10 @@ jobs:
           git add "data/cobertura/${{ matrix.volcano }}.json" 2>/dev/null   # H1 del verificador de #1215
           git diff --staged --quiet && { echo "Sin pasadas nuevas para ${{ matrix.volcano }}"; exit 0; }
           git commit -m "Barrido de huecos sombra ${{ matrix.volcano }} $(date -u '+%Y-%m-%d %H:%M UTC')"
+          # S236 (A-09): si otro proceso subió este volcán mientras tanto, se conservan sus pasadas y las propias.
+          PROPIO=$(git rev-parse HEAD)
           for attempt in 1 2 3 4 5; do
-            git pull --rebase -X theirs origin main && git push && exit 0
+            git pull --rebase -X theirs origin main && python scripts/validar_tras_rebase.py "$PROPIO" && git push && exit 0
             echo "push attempt $attempt failed, sleeping $((attempt * 10))s"
             git rebase --abort 2>/dev/null
             sleep $((attempt * 10))

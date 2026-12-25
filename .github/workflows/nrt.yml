@@ -417,10 +417,13 @@ jobs:
         # cualquier modificación incidental → conflicts en rebase concurrente.
         # Fix: add SOLO el archivo del volcán de este job, así diferentes
         # matrix-jobs nunca tocan los mismos archivos. El rebase queda
-        # libre de conflicts. Si rebase falla por otra razón (e.g. branch
-        # protection), -X theirs auto-resuelve aceptando lo del remoto
-        # (NRT files de otros volcanes ganan; nuestro volcano es el cambio
-        # nuevo a aplicar encima).
+        # libre de conflicts.
+        # S236 (A-09 y V18-A2-701, ronda 18 de Codex; aprobado por Nicolás el 2026-12-24): si otro proceso (barrido,
+        # reproceso, push a mano) cambió el MISMO volcán, con `pull --rebase -X theirs` gana el commit PROPIO en cada
+        # tramo en conflicto, no el remoto: en un rebase, «theirs» es el commit que se vuelve a aplicar. Así se perdía
+        # en silencio una pasada ajena pegada a la nuestra. scripts/validar_tras_rebase.py lo corrige antes del push:
+        # une por pasada (datetime_utc, sensor) y, si no puede asegurar que estén todas, no se sube y queda rojo.
+        # Prueba: tests/test_dos_escritores_s236.py.
         run: |
           set +e  # No abortar en errores intermedios — manejamos exit codes
           git config user.name  "vrp-bot"
@@ -439,10 +442,11 @@ jobs:
           git diff --staged --quiet && { echo "No changes to commit for ${{ matrix.volcano }}"; exit 0; }
           git commit -m "NRT update ${{ matrix.volcano }} $(date -u '+%Y-%m-%d %H:%M UTC')"
           # S211: con 11 trabajos que terminan casi juntos los choques crecen: 8 intentos y espera con azar (eran 5 y fija).
+          PROPIO=$(git rev-parse HEAD)
           for attempt in 1 2 3 4 5 6 7 8; do
-            # -X theirs: en caso de conflict, aceptar el remoto (otros jobs)
-            # y aplicar nuestro cambio del volcán encima.
-            git pull --rebase -X theirs origin main && git push && exit 0
+            # -X theirs: en un conflicto gana el commit propio, para que el rebase no se quede pegado. Lo que eso le
+            # quite a otro escritor del mismo volcán lo repone validar_tras_rebase.py antes del push (S236).
+            git pull --rebase -X theirs origin main && python scripts/validar_tras_rebase.py "$PROPIO" && git push && exit 0
             echo "push attempt $attempt failed, sleeping $((attempt * 5))s a $((attempt * 5 + 15))s"
             # Si rebase falla a mitad, abortarlo antes del próximo intento
             git rebase --abort 2>/dev/null
