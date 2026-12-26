@@ -174,7 +174,7 @@ Para cada ruta citada en el campo `instrumento` de la prueba: si existe directam
 - **H-A09**:
   - `experiments/_s126_piso/`: EXISTE
 - **H-15**:
-  - `reproc-s121-d12-modis-ab.yml`: EXISTE (resuelto en `.github/workflows/reproc-s121-d12-modis-ab.yml`)
+  - `reproc-s121-d12-modis-ab.yml`: EXISTE (resuelto en `.github/workflows/_archive/reproc-s121-d12-modis-ab.yml`)
   - `experiments/_s121_d12_ab/`: EXISTE
 - **H-14**:
   - `experiments/_s124_f70/`: EXISTE
@@ -185,7 +185,7 @@ Para cada ruta citada en el campo `instrumento` de la prueba: si existe directam
 - **H-12**:
   - `experiments/_s126_corona/01_veredicto.py`: EXISTE
 - **H-11**:
-  - `reproc-s129-ab-fondos.yml`: EXISTE (resuelto en `.github/workflows/reproc-s129-ab-fondos.yml`)
+  - `reproc-s129-ab-fondos.yml`: EXISTE (resuelto en `.github/workflows/_archive/reproc-s129-ab-fondos.yml`)
   - `experiments/_s129_ab_fondos/`: EXISTE
 - **H-28**:
   - `02_radio_de_suma.py`: EXISTE (resuelto en `experiments/_s129_suma/02_radio_de_suma.py`)
@@ -196,7 +196,7 @@ Para cada ruta citada en el campo `instrumento` de la prueba: si existe directam
   - `experiments/_s132/ab_distance_class_modis.json`: EXISTE
 - **H-08**:
   - `experiments/_s133/analizar_ab_area.py`: EXISTE
-  - `reproc-s133-area-ab.yml`: EXISTE (resuelto en `.github/workflows/reproc-s133-area-ab.yml`)
+  - `reproc-s133-area-ab.yml`: EXISTE (resuelto en `.github/workflows/_archive/reproc-s133-area-ab.yml`)
   - `resultado_ab_area.json`: EXISTE (resuelto en `experiments/_s133/resultado_ab_area.json`)
 - **H-09**:
   - `experiments/_s133/analizar_ab_b22.py`: EXISTE
@@ -205,7 +205,7 @@ Para cada ruta citada en el campo `instrumento` de la prueba: si existe directam
 - **H-05**:
   - `RESULTADO_FINAL.md`: EXISTE (resuelto en `experiments/_s135_ab_d1d2/RESULTADO_FINAL.md`)
   - `experiments/_s135_ab_d1d2/evaluar_ab.py`: EXISTE
-  - `reproc-s135-ab-d1d2.yml`: EXISTE (resuelto en `.github/workflows/reproc-s135-ab-d1d2.yml`)
+  - `reproc-s135-ab-d1d2.yml`: EXISTE (resuelto en `.github/workflows/_archive/reproc-s135-ab-d1d2.yml`)
 - **H-37**:
   - `experiments/_s136/FILTRO_INTENSIDAD_DESCARTADO.md`: EXISTE
   - `piso_mirova.py`: EXISTE (resuelto en `experiments/_s136/piso_mirova.py`)
@@ -214,12 +214,12 @@ Para cada ruta citada en el campo `instrumento` de la prueba: si existe directam
   - `experiments/_s136/probe_3brazos.py`: EXISTE
 - **H-42**:
   - `experiments/_s136/VEREDICTO_CONECTIVA.md`: EXISTE
-  - `probe-s146-bateria-apendice.yml`: EXISTE (resuelto en `.github/workflows/probe-s146-bateria-apendice.yml`)
+  - `probe-s146-bateria-apendice.yml`: EXISTE (resuelto en `.github/workflows/_archive/probe-s146-bateria-apendice.yml`)
   - `experiments/_s146_bateria/`: EXISTE
 - **H-07**:
   - `experiments/`: EXISTE
 - **H-04**:
-  - `reproc-s143-ab-d22d25.yml`: EXISTE (resuelto en `.github/workflows/reproc-s143-ab-d22d25.yml`)
+  - `reproc-s143-ab-d22d25.yml`: EXISTE (resuelto en `.github/workflows/_archive/reproc-s143-ab-d22d25.yml`)
   - `experiments/_s143_evaluador/`: EXISTE
 - **H-06**:
   - `experiments/_s144_keep_peak_direccion/verificadores/`: EXISTE
