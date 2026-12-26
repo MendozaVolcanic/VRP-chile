@@ -71,6 +71,15 @@ def test_orden_cronologico_y_sin_claves_repetidas(tmp_path):
     assert fechas == sorted(fechas) and len(s["records"]) == 3
 
 
+def test_una_historia_rehecha_no_recibe_pasadas_de_su_tanda_vieja(tmp_path):
+    """S240: la historia de San Pedro se rehízo en S216 con el centro vigente del volcán (1,5 km al SE). Su archivo de la
+    tanda 2 sigue en la unión con el centro anterior: aplicarlo al publicar otra tanda sumaba 2 pasadas viejas."""
+    u = _union(tmp_path, "SanPedro", [_r("2025-09-05 06:42")])
+    _union(tmp_path, "Calbuco", [_r("2025-03-01 05:00")])
+    inf = A.aplicar(u, tmp_path / "hist", aplicar=True)
+    assert list(inf) == ["Calbuco"] and [f.name for f in (tmp_path / "hist").iterdir()] == ["Calbuco.json"]
+
+
 def test_un_volcan_inactivo_no_se_escribe_aunque_este_en_la_union(tmp_path, monkeypatch):
     """S190, D1 1a: Putana y OlcaParuma salieron (`active: false`) pero sus .json.gz siguen en la unión de las tandas
     1 y 2. Una tanda siguiente no debe reponer su historia: el aplicador los salta y escribe a los demás."""
