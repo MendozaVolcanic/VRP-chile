@@ -261,7 +261,7 @@ PENDIENTE NO CUBIERTO A FONDO: no audité individualmente los ~85 subdirectorios
 | `data/mirova_equivalent_path_d_covalidation_v1/` | 12 | — | Mismo D9 abierto — variante de co-validación, parte de la misma familia de intentos aún no cerrados. |
 | `imagenes/` | 9.9 | — | Publicado en vivo por .github/workflows/pages-deploy.yml (`cp -r imagenes _site/imagenes`), trigger en push a imagenes/**. |
 | `data/archive/` | 4.8 | — | docs/DATA_SUBDIRS_INVENTORY_S80.md lo marca "NO TOCAR" (backup histórico). Sin referencia de código activa encontrada, pero tamaño trivial → conservador. |
-| `data/backups_pre_scanfix/` | 4.6 | — | Fixture before/after real, leído por scripts/validate_lascar_vs_mirova.py (data/backups_pre_scanfix/Lascar_pre_scanfix.json). Solo uso local (no GH Actions) pero referencia genuina y tamaño trivial. |
+| `data/backups_pre_scanfix/` | 4.6 | — | Fixture before/after real, leído por `validate_lascar_vs_mirova.py` (de `scripts/`, retirado en S241; está en el tag `pre-s241-archivos-sin-uso`) (data/backups_pre_scanfix/Lascar_pre_scanfix.json). Solo uso local (no GH Actions) pero referencia genuina y tamaño trivial. |
 | `data/_s99_test1_eq16/` | 1.6 | — | Target vivo de .github/workflows/reproc-s120-eq16-villarrica.yml (`--profile _s99_test1_eq16`); también consumido por frontend/experimental/beyond-mirova.html. |
 | `data/mirova/` | 0.5 | — | Ground truth MIROVA por volcán. .github/workflows/sync-mirova-csv.yml lo regenera en vivo desde el CSV; frontend/index.html, mosaico.html y experimental/index.html hacen fetchJSON directo de data/mirova/<vol>.json. |
 | `pipeline/profiles/_archive/` | 0.5 | — | 89 archivos, 538 KB — referencia histórica de flags/A-B, costo trivial, no aporta a bloat. |

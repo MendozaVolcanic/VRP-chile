@@ -74,7 +74,7 @@ git checkout pre-s77-f46-vrp-tir-fix -- pipeline/process_viirs.py pipeline/profi
 
 ## Health check NRT post-S77
 
-`scripts/nrt_health_check_s77.py` corre en ~5 s sobre `data/mirova_equivalent/`:
+`nrt_health_check_s77.py` (de `scripts/`, retirado en S241; está en el tag `pre-s241-archivos-sin-uso`) corre en ~5 s sobre `data/mirova_equivalent/`:
 
 ```text
 Volcan                  n_total  n_win  rescued  F46susp  max_vrp  status
@@ -164,7 +164,7 @@ colorMaps + 2 filtros + 2 push en `buildDatasets`.
    para que los ~400 records VRP + 143 vrp_tir espurios se corrijan en
    los JSONs históricos. NRT cron solo afecta records nuevos.
 3. **F31 A5 piloto local** — `scripts/run_pilot_a5_s76.bat` (4-8 h)
-   sobre 3 candidatos. Después `scripts/analyze_pilot_a5_results.py`
+   sobre 3 candidatos. Después `analyze_pilot_a5_results.py` (de `scripts/`, retirado en S241; está en el tag `pre-s241-archivos-sin-uso`)
    genera verdict vs Aguilera 2021 PP (7-59 MW).
 4. **Re-audit recall/precision post-reproc** —
    `experiments/139_recall_precision_s76/audit.py` debe ver NdC recall
