@@ -248,7 +248,7 @@ persistente, no sigue la carga del día.
 - **CÓMO REPRODUCIRLO**
   `gh run view 34802878455 --log | grep "process (Lascar)" | grep "VRP profile="`
   muestra las dos cabeceras con sus horas. Y
-  `python -c "import json;d=json.load(open('data/experimental/Villarrica.json'));print(d['records'][-1]['datetime_utc'])"`
+  `python -c "import json;d=json.load(open('Villarrica.json'));print(d['records'][-1]['datetime_utc'])"` (corrido sobre `data/experimental/`, carpeta archivada en S241; está en el tag `pre-s241-datos-archivados`)
   devuelve `2026-08-25 06:12`.
 - **CONFIANZA** CONFIRMADO.
 - **GRAVEDAD 2** No tuerce ninguna alerta por sí solo, pero es la palanca más grande y más

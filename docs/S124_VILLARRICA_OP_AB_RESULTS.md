@@ -2,7 +2,7 @@
 
 **Run**: [32926830945](https://github.com/MendozaVolcanic/VRP-chile/actions/runs/32926830945)
 (4 trozos en paralelo, 1 h 48 min) · Ventana **2026-04-01 .. 2026-08-24** ·
-Data: `data/_s124_villarrica_op_ab/Villarrica.json` ·
+Data: `Villarrica.json` de `data/_s124_villarrica_op_ab/` (carpeta archivada en S241; está en el tag `pre-s241-datos-archivados`) ·
 Análisis reproducible: `experiments/_s124_villarrica_op_ab/analyze_ab.py`
 
 > Números generados por script, no transcritos (regla S91). Criterios de cruce

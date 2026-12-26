@@ -44,7 +44,7 @@ por proximidad al vent y elige el primero como `primary_cluster`.
 ### 2.2 `cluster_pixels_geographic()` — helper, NO usado en NRT
 
 - Operación: union-find por haversine, threshold `max_dist_km=1.5` (default).
-- Solo se usa en `scripts/add_primary_cluster_vrp.py` (ad-hoc post-procesamiento).
+- Solo se usa en `add_primary_cluster_vrp.py` (de `scripts/`, retirado en S241; está en el tag `pre-s241-archivos-sin-uso`) (ad-hoc post-procesamiento).
 - **No interviene en pipeline NRT** → fuera de scope del bug Caviahue.
 
 ### 2.3 Conclusión auditoría connectivity

@@ -1,6 +1,6 @@
 # Foco Nicanor (NdC): junio → 26-ago-2026, releído con el filtro solar
 
-Data: `data/experimental_ndc_focus/NevadosDeChillan.json` (505 records,
+Data: `NevadosDeChillan.json` de `data/experimental_ndc_focus/` (carpeta archivada en S241; está en el tag `pre-s241-datos-archivados`) (505 records,
 2026-05-01 .. 2026-08-24, run 32885279059) · Perfil: `experimental_ndc_focus`
 (VIIRS375, piso 0.005 MW, **no operacional**).
 

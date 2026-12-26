@@ -2,7 +2,7 @@
 rebuild_mirova_from_consolidado.py — Regenerate any data/mirova/<Volcano>.json
 from the authoritative text-scraped CSV (registro_vrp_consolidado.csv).
 
-Generalisation of rebuild_mirova_lascar.py (kept for history). Use this for
+Generalisation of rebuild_mirova_lascar.py (retirado en S241; en la historia de git). Use this for
 any new volcano before trusting it as a validation reference.
 
 Usage:

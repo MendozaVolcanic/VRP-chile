@@ -121,7 +121,7 @@ el script lo marca DISTINTO):
 - **SCRIPT:SALIDA**: último commit remoto de `data/experimental/<vol>.json` para los 11 Tier A:
   **2026-08-25** entre 15:14 y 15:59 UTC (`gh api .../commits?path=...`). `curl -sI` a
   `https://mendozavolcanic.github.io/VRP-chile/experimental/index.html` y a
-  `.../data/experimental/Llaima.json` dan 200 con `Last-Modified` de hoy 17:03 (se redepliegan, pero el
+  `.../data/experimental/` con `Llaima.json` (carpeta archivada en S241; está en el tag `pre-s241-datos-archivados`) dan 200 con `Last-Modified` de hoy 17:03 (se redepliegan, pero el
   contenido es el de agosto). `nrt.yml:200`: el paso experimental sólo corre con despacho manual
   `profile=experimental`; `nrt.yml:195-196`: escribe en `data/experimental_v2/`, que "nunca se commitea".
   El workflow se sigue llamando "NRT VRP Pipeline (both profiles)" (`nrt.yml:1`).

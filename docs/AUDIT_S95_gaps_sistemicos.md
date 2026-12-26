@@ -171,7 +171,7 @@ Consumidores de `anomaly_pixels` y su exposición al gap (verificado en código)
 | `f5_variants.py`, `f5_magnitude_candidates.py` | suma/poda VRP por píxel ÷ MIROVA | **FALSO** (Tupun/Villarrica → 0×). **Re-correr tras reproc** |
 | `viirs_magnitude_diag.py` | report-foco = max píxel | **FALSO** (`return None` en Test1, sesga) |
 | `tupungatito_spatial.py` | píxeles dentro de 2 km del cráter | **FALSO/sesgado** si el top-record es Test1 |
-| `scripts/generate_villarrica_pruebas.py`, `compare_tif_mirova_vs_ours.py` | TIF/KMZ + R2 pixel-level | **FALSO** si se corrió en Villarrica/Tupun |
+| `generate_villarrica_pruebas.py`, `compare_tif_mirova_vs_ours.py` (de `scripts/`, retirados en S241; están en el tag `pre-s241-archivos-sin-uso`) | TIF/KMZ + R2 pixel-level | **FALSO** si se corrió en Villarrica/Tupun |
 | **`per_sensor_metrics.py`, `spatial_audit.py`** | recall/precisión por sensor (usan `sensor`/`pc`, NO la lista) | **SIN IMPACTO** → **los números headline S94 (VIIRS750 83-87%, etc.) NO están contaminados** |
 | `frontend` mapa Leaflet | dibuja píxeles; fallback a hotspot/vent si vacío | degradado, no vacío: records Test1 mostraban 1 marcador (vent) en vez de la nube de píxeles. La magnitud/distancia (de `pc`) estaba bien |
 | `pipeline/store.py` | filtro pixel H8 / cluster_pixels | sin impacto (consume lo que su propio path produce) |

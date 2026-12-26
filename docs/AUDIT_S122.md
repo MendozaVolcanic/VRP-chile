@@ -160,7 +160,7 @@ está en `.gitignore` (una línea gratis); `audit-weekly.yml:13` declara `conten
 workflow — revisar si lo necesita.
 
 ## Higiene menor
-`scripts/compact_anomaly_pixels.py:24-27` apunta a directorios purgados en S121 → no-op silencioso ·
+`compact_anomaly_pixels.py:24-27` (de `scripts/`, retirado en S241; está en el tag `pre-s241-archivos-sin-uso`) apunta a directorios purgados en S121 → no-op silencioso ·
 52 de 117 ramas remotas ya mergeadas sin borrar · TIF trackeados en `Pruebas/` y `kmz/` pese a estar
 ignorados · workflow fantasma `reproc-f28-pp-saturation.yml` registrado pero sin archivo.
 
