@@ -588,7 +588,7 @@ Ejecución sistemática del catálogo de divergencias (`docs/MIROVA_DIVERGENCES_
 
 > ⚠️ **Verificado en S146** (`docs/AUDIT_S146.md` §2 y verificador **V-05**, por dos caminos: el
 > flag leído de `pipeline.profile` y el trazado del consumo en los tres procesadores).
-> `ENABLE_UNSUITABLE_FILTERS_267_273` vale **True** (default de `profile.py:713`, puesto en el
+> `ENABLE_UNSUITABLE_FILTERS_267_273` vale **True** (default de `profile.py:710`, puesto en el
 > commit `d58f7a46f`, S72 F2.3.a; la clave no está escrita en `mirova_equivalent.yaml`, así que
 > manda el default, A89). Los **tres** procesadores lo consumen en las **dos** ramas, y las dos
 > ramas están encendidas (`ENABLE_DNTI_CONTEXTUAL_PATH`, `ENABLE_FIRST_PASS_TESTS_2_AND_3`):
@@ -3270,13 +3270,13 @@ su sustrato son 11 pasadas de rescate con 0 alertas de MIROVA, así que no hay n
 > calor volcánico. Ningún A/B nocturno mide estas pérdidas; si entran o no al criterio es decisión de
 > Nicolás. El texto de abajo se conserva por historia.
 
-`_select_thresholds` (`process_modis.py:433-456`), `ENABLE_DAYTIME_MODIS = False`, `run_pipeline.py:203-213`, `store.py:217-228`. El paper procesa pasadas diurnas y advierte que ahí están la mayoría de sus falsas alertas (p. 16-17; A76). MIROVA publica detecciones diurnas de MODIS que el operador no verá acá. Gravedad 2 (recall de día; riesgo de falsos positivos si se activara). No se propone cambiar.
+`_select_thresholds` (`process_modis.py:433-456`), `ENABLE_DAYTIME_MODIS = False`, `run_pipeline.py:203-213`, `store.py:216-227`. El paper procesa pasadas diurnas y advierte que ahí están la mayoría de sus falsas alertas (p. 16-17; A76). MIROVA publica detecciones diurnas de MODIS que el operador no verá acá. Gravedad 2 (recall de día; riesgo de falsos positivos si se activara). No se propone cambiar.
 
 ---
 
 ## D28: El bow tie de MODIS no se trata en ningún paso del perfil operacional. **ABIERTA, parte de D17 (registrada S138 como paso propio)** S138
 
-El paper (p. 3) corrige el solapamiento de barridos antes de remuestrear; el código no tiene el paso (`process_modis.py:524-537` sin regrid; `ENABLE_UTM_REGRID = False`, leído de `thresholds:`, `profile.py:606`). Consecuencia junto con D17: los 8 vecinos son píxeles nativos de tamaño variable y la magnitud usa un área que no es la del píxel (S131). Gravedad 3 dentro de D17.
+El paper (p. 3) corrige el solapamiento de barridos antes de remuestrear; el código no tiene el paso (`process_modis.py:524-537` sin regrid; `ENABLE_UTM_REGRID = False`, leído de `thresholds:`, `profile.py:603`). Consecuencia junto con D17: los 8 vecinos son píxeles nativos de tamaño variable y la magnitud usa un área que no es la del píxel (S131). Gravedad 3 dentro de D17.
 
 **S141, tres textos del grupo, páginas renderizadas** (`docs/audit_s141/lectura/VERIFICADOR_LECTORES.md` V-05): los píxeles duplicados por bow tie se **identifican y eliminan** sobre el gránulo original, antes del remuestreo; ninguno dice que se promedien. Coppola et al. 2013 (JVGR 249, p. 46, Apéndice 2, último párrafo de la columna izquierda: «removal of the bow-tie effect and resampling into an equal area projection with 1 km pixel size»); Coppola et al. 2023 (Front. Earth Sci. 11:1240107, p. 3, §2.1: «pixels affected by bow-tie distortions are identified and removed», citando Coppola et al. 2010); Aveni et al. 2023 (Remote Sens. 15, 2528, p. 8, §3.2: «Consistently with the MIROVA algorithm», citando su referencia [82]). Tensión de fuentes sobre el método exacto (Coppola 2010 contra la ref. [82] de Aveni 2023, que un lector identificó como Liu et al. 2008 sólo desde la capa de texto: SOSPECHA). La pregunta abierta se reduce a «¿qué método exacto?».
 
@@ -3593,7 +3593,7 @@ sobreestimar un 72 % (1,719). Es la misma compensación entre volcanes que la re
 El déficit de Láscar e Isluga hay que buscarlo en el **fondo** (D25) o en la detección.
 
 **Tres cosas que hay que saber antes de intentar el A/B:**
-1. **El camino ya está andado**: `ENABLE_SUM_VRP_REPORTING` existe desde S37 y persiste
+1. **[2026-12-26, S240: ya no vale. La suma opcional de `store.py` se retiró (R17-03): la vía suma todos los alertados en el detector y no guarda potencia por píxel. Tag `pre-s240-suma-por-pixel`.]** **El camino ya está andado**: `ENABLE_SUM_VRP_REPORTING` existe desde S37 y persiste
    `vrp_mw_sum_active`. No hay que escribir el cálculo, sólo encender y reprocesar.
 2. **Pero suma una lista truncada**: `anomaly_pixels` es un top 100 por VRP en los dos
    procesadores. Inmaterial en la población de hoy (mediana de la razón suma sobre escena 1,0000,

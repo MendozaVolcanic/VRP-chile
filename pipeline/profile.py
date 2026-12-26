@@ -408,16 +408,14 @@ TEST1_INTERMEDIATE_BG_MIN_PIXELS: int = int(
 ENABLE_EXCLUDE_ZONES: bool = bool(_p.get("enable_exclude_zones", True))
 
 # S37 H_D8_5 — algoritmo MIROVA literal (Coppola 2016a SP 426.5).
-# Tres flags coordinados que activan el clon literal:
+# Dos flags coordinados (eran tres) que activan el clon literal:
 #   1. enable_eti_quadratic_scene: regresión cuadrática scene-wide
 #      (NTI_bk = a·NTI²_app + b·NTI_app + c, eqs 4-5 paper) +
 #      first pass Tests 2 ∧ 3 sobre dNTI/dETI contextuales.
 #   2. enable_second_pass_adjacent: tras first pass, re-correr el cómputo
 #      excluyendo active pixels (líneas 347-356 paper). Recapture pixels
 #      marginales que el first pass perdió por contaminación de vecinos.
-#   3. enable_sum_vrp_reporting: store.py reporta vrp_mw_sum_active y
-#      hotspot_dist_km_furthest (cluster-agnostic). MIROVA no selecciona
-#      cluster — suma TODOS los active pixels (eq 8). Resuelve D8.
+#   3. (retirado en S240, R17-03) la suma píxel por píxel de store.py: producción no la usaba y con la vía habría dado 0 MW.
 # Default OFF en mirova_equivalent. Activar solo en _h_d8_5_full.yaml para A/B.
 ENABLE_ETI_QUADRATIC_SCENE: bool = bool(_p.get("enable_eti_quadratic_scene", False))
 ENABLE_SECOND_PASS_ADJACENT: bool = bool(_p.get("enable_second_pass_adjacent", False))
@@ -426,7 +424,6 @@ ENABLE_SECOND_PASS_ADJACENT: bool = bool(_p.get("enable_second_pass_adjacent", F
 # activo vacío en 2.295 de 3.164 records summit de VIIRS 375 m y sin restricción de
 # vecindad. Flag OFF: el flip se decide por A/B (docs/PREREGISTRO_AB_D1_D2_S135.md).
 ENABLE_SECOND_PASS_CONDITIONED: bool = bool(_p.get("enable_second_pass_conditioned", False))
-ENABLE_SUM_VRP_REPORTING: bool = bool(_p.get("enable_sum_vrp_reporting", False))
 
 # C2 multiplicadores σ contextual para Tests 2 (dNTI) y 3 (dETI), por ROI.
 # Coppola 2016a Tabla 1 noche: 5σ summit (ROI1) / 10σ scene (ROI2).
