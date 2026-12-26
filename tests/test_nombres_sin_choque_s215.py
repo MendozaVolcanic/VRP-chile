@@ -27,7 +27,7 @@ import yaml
 
 REPO = Path(__file__).resolve().parents[1]
 RENOMBRES = {"YateHornopiren": "Yate", "CorcovadoYanteles": "Corcovado"}
-VISTAS = ("frontend/volcanes.js", "frontend/experimental/index.html")   # S221: la lista de index.html está en volcanes.js
+VISTAS = ("frontend/volcanes.js", "frontend/experimental/serie-detenida.html")   # S221: la lista de index.html está en volcanes.js
 ENTRADA = re.compile(r'\{ name: "(\w+)",\s*display: "([^"]+)"')
 
 

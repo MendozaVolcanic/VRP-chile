@@ -20,7 +20,7 @@ LISTAS = [
     ("volcanes.js", "const VOLCANOES_ALL = ["),   # S221: la lista de index.html y mosaico.html (antes, una en cada una)
     ("diario.html", "const TIER_A = ["),
     # S215 (s215-lab): el Laboratorio (frontend/experimental/index.html) tenía el mismo par Lonquimay antes de Tolhuaca.
-    ("experimental/index.html", "const VOLCANOES = ["),
+    ("experimental/serie-detenida.html", "const VOLCANOES = ["),
 ]
 RE_VOLCAN = re.compile(r'name:\s*"(\w+)".*?\blat:\s*(-?\d+(?:\.\d+)?)')
 

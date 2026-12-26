@@ -150,7 +150,7 @@ def test_frontend_el_ocr_diurno_solo_llega_al_dibujo():
     cuerpo_stats = dia.split("function computeStats(", 1)[1].split("\nfunction ", 1)[0]
     assert not _usos(cuerpo_stats, "diaOcr") and not re.search(r"\.dia\b", cuerpo_stats)
     # las demas vistas no lo leen
-    for f in ("mosaico.html", "comparacion.html", "experimental/index.html"):
+    for f in ("mosaico.html", "comparacion.html", "experimental/serie-detenida.html"):
         p = ROOT / "frontend" / f
         if p.exists():
             assert not _usos(p.read_text(encoding="utf-8"), "records_dia_ocr"), f

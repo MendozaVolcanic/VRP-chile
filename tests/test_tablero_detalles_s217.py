@@ -82,7 +82,7 @@ def _node(js, datos=None):
 SIGNO_PREGUNTA = re.compile(r'(?:\?\?|\?|:)\s*"\?"(?!\s*\+)')
 
 
-@pytest.mark.parametrize("vista", ["index.html", "experimental/index.html"])
+@pytest.mark.parametrize("vista", ["index.html", "experimental/serie-detenida.html"])
 def test_ningun_valor_sin_dato_sale_con_signo_de_pregunta(vista):
     src = (FRONT / vista).read_text(encoding="utf-8")
     malos = [src.count("\n", 0, m.start()) + 1 for m in SIGNO_PREGUNTA.finditer(src)]
