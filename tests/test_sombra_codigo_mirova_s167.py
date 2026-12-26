@@ -35,7 +35,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 PERFIL = "sombra_codigo_mirova"
-WF = ROOT / ".github" / "workflows" / "sombra-codigo-mirova.yml"
+WF = ROOT / ".github" / "workflows" / "_archive" / "sombra-codigo-mirova.yml"   # S241: retirada; se conserva como molde
 NRT = ROOT / ".github" / "workflows" / "nrt.yml"
 VIAS = {"ENABLE_V750_CODIGO_MIROVA", "ENABLE_V375_CODIGO_MIROVA", "ENABLE_MODIS_CODIGO_MIROVA"}
 MXD03 = {"ENABLE_MODIS_GEO_MXD03", "ENABLE_MODIS_CRATER_SIN_DATO", "ENABLE_MODIS_DIST_DESDE_CRATER"}

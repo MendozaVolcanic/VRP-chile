@@ -12,9 +12,12 @@ name: Laboratorio, píxeles calientes NHI de Sentinel-2 y Landsat (serie diaria)
 # historia (desde 2022 en Villarrica) se carga una vez en local; este flujo sólo agrega las tomas de los últimos días.
 #
 # DISPARO (el cron de GitHub entrega cerca del 22 % de los disparos programados del repo, auditoría S219):
-# - Principal: workflow_run al terminar la sombra «código MIROVA» de los 11, que cron-job.org despacha cada día a las
-#   11:40 UTC. Sentinel-2 pasa sobre Chile hacia las 14:30 UTC y el L1C llega horas después: la toma de un día entra al
+# - Principal: workflow_run al terminar la sombra de los preliminares (sombra-34.yml), que cron-job.org despacha cada día
+#   a las 11:01 UTC (S241: antes, la sombra de los 11, retirada). Sentinel-2 pasa sobre Chile hacia las 14:30 UTC y el L1C llega horas después: la toma de un día entra al
 #   día siguiente; la ventana de 15 días recoge las que lleguen tarde.
+# - Sólo la corrida DIARIA de esa sombra: un despacho parcial (un volcán, fechas o medir; la carga de historia lanzó 12 el
+#   2026-12-25) lleva PARCIAL en el título y aquí se salta, en un grupo de concurrencia aparte para que no desplace a
+#   una corrida de verdad que esté en espera.
 # - Respaldo: cron propio a las 15:23 UTC (minuto que no usa ningún otro cron del repo) y despacho a mano.
 # Correr dos veces el mismo día no hace daño: las tomas ya procesadas se saltan por id; sin cambios, no hay commit.
 #
@@ -35,7 +38,7 @@ name: Laboratorio, píxeles calientes NHI de Sentinel-2 y Landsat (serie diaria)
 # A43: "on" entre comillas (Norway Problem de YAML 1.1).
 "on":
   workflow_run:
-    workflows: ["Sombra codigo MIROVA (vias V750, V375 y MODIS, 11 Tier A)"]
+    workflows: ["Sombra de los 34 (vias codigo MIROVA, volcanes fuera del NRT)"]
     types: [completed]
     branches: [main]
   schedule:
@@ -52,11 +55,12 @@ permissions:
   issues: write
 
 concurrency:
-  group: laboratorio-nhi
+  group: laboratorio-nhi${{ github.event_name == 'workflow_run' && contains(github.event.workflow_run.display_title, 'PARCIAL') && '-parcial' || '' }}
   cancel-in-progress: false
 
 jobs:
   lista:
+    if: ${{ github.event_name != 'workflow_run' || !contains(github.event.workflow_run.display_title, 'PARCIAL') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:
@@ -161,9 +165,10 @@ jobs:
       - name: Frescura (una corrida verde exige tomas recientes)
         run: python -m swir.frescura_nhi --volcan "$VOLCAN"
 
+  # S241: `lista` saltada (despacho parcial de la sombra) salta todo; sin esto, `!cancelled()` los correría igual.
   indice:
-    needs: serie
-    if: ${{ !cancelled() }}
+    needs: [lista, serie]
+    if: ${{ !cancelled() && needs.lista.result != 'skipped' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -211,8 +216,8 @@ jobs:
   # grupo de concurrencia de este flujo, las tomas nocturnas se piden siempre después de las diurnas. Corre aunque `serie`
   # termine en rojo. Sin tomas nocturnas nuevas NO falla (USGS no siempre las programa): eso lo avisa la página.
   noche:
-    needs: serie
-    if: ${{ !cancelled() }}
+    needs: [lista, serie]
+    if: ${{ !cancelled() && needs.lista.result != 'skipped' }}
     runs-on: ubuntu-24.04
     # 20: en 30 días hay hasta 8 tomas nocturnas y cada una tarda unos 15 s; el margen cubre los reintentos. A15.
     timeout-minutes: 20

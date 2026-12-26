@@ -551,7 +551,7 @@ def test_png_de_paleta_conserva_tamaño_y_se_ve_igual():
 def test_flujo_noche_despues_de_la_serie_y_solo_su_carpeta():
     wf = yaml.safe_load(WF.read_text(encoding="utf-8")); j = wf["jobs"]["noche"]
     # POR QUÉ: la cuenta de USGS M2M es una sola; dos cargas a la vez dan RATE_LIMIT_USER_AUTH (S231).
-    assert j["needs"] == "serie" and j["if"].replace(" ", "") == "${{!cancelled()}}"
+    assert "serie" in j["needs"] and j["if"].replace(" ", "") == "${{!cancelled()&&needs.lista.result!='skipped'}}"   # S241
     assert "noche" in wf["jobs"]["aviso"]["needs"]
     pasos = j["steps"]; runs = [str(p.get("run", "")) for p in pasos]
     adds = [l.strip() for r in runs for l in r.splitlines() if l.strip().startswith("git add")]

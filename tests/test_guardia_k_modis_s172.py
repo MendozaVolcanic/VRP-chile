@@ -32,7 +32,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 PERFIL = "guardia_k_modis"
 WF = ROOT / ".github" / "workflows" / "guardia-k-modis.yml"
 NRT = ROOT / ".github" / "workflows" / "nrt.yml"
-SOMBRA_WF = ROOT / ".github" / "workflows" / "sombra-codigo-mirova.yml"
+SOMBRA_WF = ROOT / ".github" / "workflows" / "_archive" / "sombra-codigo-mirova.yml"   # S241: retirada; se conserva como molde
 
 
 def _resuelto(perfil):
