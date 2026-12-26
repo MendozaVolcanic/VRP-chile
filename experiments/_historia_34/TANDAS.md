@@ -162,3 +162,28 @@ La lista del sistema son los 43 de la RNVV (decisión de Nicolás, 2026-11-17 ~0
 `data/sombra_34/`, los sacó de la matriz de `sombra-34.yml` y del tablero. Sus `.json.gz` siguen en `union/`, pero
 `aplicar_historia_34.py` ya no los escribe (`INACTIVOS`). Respaldo de los cuatro JSON borrados:
 `D:/vrp-trabajo/temporales/s189/respaldo_d1_rnvv/` (fuera del repo). Desde aquí las tandas cubren 32 volcanes.
+
+## Los 10 de la etapa 1 de los 87 (tandas 8 y 9)
+
+Piloto (run 51818906018, 2026-12-25; Lautaro y Osorno, 2025-03-01 a 2025-03-31): el código de hoy reproduce lo publicado
+en Osorno, 354 de 354 records iguales salvo campos de diagnóstico nuevos y fechas de proceso. Lautaro, 421 records y 31
+noches, todo de la vía. No se aplica: sólo mide.
+
+## Tanda 8 (Socompa, Maipo, Fui, PuntiagudoCordonCenizos, Hornopiren; 2025-02-15 a 2026-11-02)
+
+Números de `C:\vrp-trabajo\temporales\s240\ver8.py` y del informe `union/informe_tanda8.json`.
+
+| campo | valor |
+|---|---|
+| run | 51823305836 (main `1feae5154`), despachado 2026-12-25 17:39 UTC |
+| trozos | 165 de 165 en verde, todos con intento 1 |
+| runner | 72,6 h (165 jobs `reproc`, 26,4 min por trozo en promedio, máximo 37,3); pared 17:39 a 06:06 UTC |
+| unión | 626 días por volcán, 0 huecos, todas las marcas `:true`, 0 claves repetidas. Socompa 5.659 records, Maipo 6.402, Fui 7.007, PuntiagudoCordonCenizos 7.160, Hornopiren 7.331 |
+| escenas no medidas | 123, 114, 90, 80 y 62, en el mismo orden |
+| pasadas con potencia | 314, 190, 57, 45 y 42, a cualquier distancia del centro; la mayor, 6,94 MW en Socompa a 25,1 km (2026-04-26 04:42, VIIRS 375) |
+| ensayo del aplicador | 33.559 nuevos (los cinco), 0 tras el corte; 31 activos de las tandas 1 a 7 dan 0 nuevos |
+| hallazgo | el ensayo daba 2 pasadas nuevas en SanPedro: su historia se rehízo en S216 con el centro vigente y la unión de la tanda 2 conserva la versión anterior. El aplicador ahora la salta (`REPROCESADOS`) |
+| se aplica | tras el merge del PR de esta unión, con tag `pre-historia-34-tanda8` |
+
+Copia local: `D:/claude/vrp-chile/vrp-trabajo/temporales/historia_34/tanda8/` (fuera del repo). Tanda 9 (ApagadoHualaihue,
+Yanteles, Lautaro, Reclus, MonteBurney): run 51823334139.

@@ -33,6 +33,11 @@ import yaml  # noqa: E402
 INACTIVOS = frozenset(v["name"] for v in yaml.safe_load((RAIZ / "volcanoes.yaml").read_text(encoding="utf-8"))["volcanoes"]
                       if not v.get("active", True))
 
+# S240: volcanes cuya historia publicada se rehízo después de su tanda. San Pedro se recalculó en S216 (ec27de5b7) con el
+# centro vigente del volcán, 1,5 km al SE del que usó la tanda 2. POR QUÉ se saltan: la unión conserva la versión vieja y
+# aplicarla al publicar otra tanda sumaba 2 pasadas medidas con el centro anterior (2025-09-05 y 2025-12-02, 06:42 UTC).
+REPROCESADOS = frozenset({"SanPedro"})
+
 PERFIL = "_s172_retro_paquete"
 CORTE = "2026-11-03 00:00"   # primer día de data/sombra_34 (scripts/ventana_sombra.py no devuelve nada antes)
 UNION = RAIZ / "experiments" / "_historia_34" / "union"
@@ -58,6 +63,9 @@ def aplicar(union: Path, destino: Path, aplicar: bool) -> dict:
         v = gz.name[:-len(".json.gz")]
         if v in INACTIVOS:
             print(f"SALTADO: {v} tiene active: false en volcanoes.yaml (D1, 2026-11-17)", file=sys.stderr)
+            continue
+        if v in REPROCESADOS:
+            print(f"SALTADO: {v}, su historia publicada se rehízo después de esta unión (S216)", file=sys.stderr)
             continue
         if v not in LOS_34:
             raise Rehusado(f"REHUSADO: {v} no es de los 34")
