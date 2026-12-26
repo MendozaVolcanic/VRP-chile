@@ -62,6 +62,16 @@ jobs:
           echo "Corrida de la sombra: $RID"
           gh api --paginate "repos/${{ github.repository }}/actions/runs/$RID/jobs?per_page=100" \
             --jq '.jobs[] | {name, steps: [.steps[] | {name, conclusion}]}' > jobs.jsonl
+          # S241: el respaldo de la tarde repite solo los volcanes que fallaron; si no repitio ninguno no deja artefactos. Se
+          # vuelve a publicar la cobertura de la diaria (no cambia nada si ya estaba) para que el verde de esta corrida
+          # diga siempre que hay cobertura publicada: la vigilancia de cadencia cuenta los verdes.
+          if [ "$(python scripts/repetir_sombra_34.py --medidos jobs.jsonl)" = "0" ]; then
+            RID=$(gh run list -R "${{ github.repository }}" --workflow sombra-34.yml --branch main --event workflow_dispatch --status completed --limit 50 --json databaseId,displayTitle -q '[.[] | select(.displayTitle | contains("PARCIAL") | not)][0].databaseId // empty')
+            case "$RID" in ''|*[!0-9]*) echo "::error::la corrida no midio ningun volcan y no encontre la diaria"; exit 1;; esac
+            echo "La corrida no midio ningun volcan: uso la diaria $RID"
+            gh api --paginate "repos/${{ github.repository }}/actions/runs/$RID/jobs?per_page=100" \
+              --jq '.jobs[] | {name, steps: [.steps[] | {name, conclusion}]}' > jobs.jsonl
+          fi
           mkdir -p artefactos
           gh run download "$RID" -R "${{ github.repository }}" --pattern 'sombra34-*' --dir artefactos || { echo "::error::la corrida $RID no dejo artefactos que bajar: no hay cobertura que publicar (S235)"; exit 1; }
 

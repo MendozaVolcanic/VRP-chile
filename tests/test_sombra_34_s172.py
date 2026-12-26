@@ -332,6 +332,9 @@ def test_workflow_es_el_molde_paso_a_paso_salvo_lo_declarado():
         assert a[clave] == b[clave], clave
     assert a["strategy"]["fail-fast"] == b["strategy"]["fail-fast"]
     assert len(a["steps"]) == len(b["steps"])
+    # S241: el filtro de volcán mira además si la diaria de hoy ya lo midió (tests/test_repetir_sombra_34_s241.py)
+    a["steps"] = [dict(p, env=dict(p["env"])) if p.get("id") == "plan" else p for p in a["steps"]]
+    assert "needs.plan.outputs.listos" in next(p for p in a["steps"] if p.get("id") == "plan")["env"].pop("YA_MEDIDO")
     for pa, pb in zip(a["steps"], b["steps"]):
         assert _normalizar(pa.get("name")) == _normalizar(pb.get("name"))
         resto_a = {k: v for k, v in pa.items() if k not in ("run", "name")}
