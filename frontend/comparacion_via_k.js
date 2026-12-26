@@ -241,7 +241,7 @@
     const m = st.d.meta;
     const edadH = (Date.now() - Date.parse(m.generado_utc)) / 3600000;
     const avisos = (m.avisos || []).slice();
-    if (edadH > 48) avisos.push(`Este cálculo tiene ${Math.round(edadH / 24)} días: el refresco diario no está corriendo (workflow «Comparacion via, K y MIROVA»).`);
+    if (edadH > 48) avisos.push(`Este cálculo tiene ${Math.round(edadH / 24)} días: el refresco diario no está corriendo.`);
     $("vk-avisos").innerHTML = avisos.map(a => `<div class="vk-aviso">⚠️ ${esc(a)}</div>`).join("");
     $("vk-estado").textContent = `Calculado el ${m.generado_utc.slice(0, 16).replace("T", " ")} UTC · última pasada en la tabla de MIROVA: ${(m.ultima_fila_tabla_mirova || "sin dato").slice(0, 16)} · última noche del detector anterior: ${m.guardia_hasta || "sin dato"} · el detector en uso entró: MODIS ${m.adopcion.MODIS}, VIIRS ${m.adopcion.VIIRS375}.`;
   }

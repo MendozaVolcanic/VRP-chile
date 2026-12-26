@@ -95,9 +95,9 @@ def test_con_fecha_el_aviso_aparece_despues_del_header_y_dice_lo_que_debe():
     """
     txt, hijos, ident = node(js)
     # S155: el aviso nombra la fecha de observación de los datos (frontera) y, aparte, la de producción.
-    assert txt.startswith("Los datos con fecha de observación desde el 19 oct 2026 son de un detector anterior (sin el Test 1 "
-                          "integrado; ver ficha SDA) y los anteriores, del detector C0; la réplica corre ese detector en producción "
-                          "desde el 19 oct 2026 14:05 UTC. Las series que crucen el 19 oct 2026 mezclan dos detectores")
+    assert txt.startswith("Los datos con fecha de observación desde el 19 oct 2026 son del segundo detector (sin el Test 1 "
+                          "integrado; ver ficha SDA) y los de antes, del primero; el segundo entró en producción "
+                          "el 19 oct 2026 14:05 UTC. Las series que crucen el 19 oct 2026 mezclan dos detectores")
     assert "Ficha SDA" in txt
     assert hijos == ["header", "div"] and ident == "aviso-cambio-detector"
 
