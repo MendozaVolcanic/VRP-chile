@@ -184,6 +184,25 @@ Números de `C:\vrp-trabajo\temporales\s240\ver8.py` y del informe `union/inform
 | ensayo del aplicador | 33.559 nuevos (los cinco), 0 tras el corte; 31 activos de las tandas 1 a 7 dan 0 nuevos |
 | hallazgo | el ensayo daba 2 pasadas nuevas en SanPedro: su historia se rehízo en S216 con el centro vigente y la unión de la tanda 2 conserva la versión anterior. El aplicador ahora la salta (`REPROCESADOS`) |
 | se aplica | tras el merge del PR de esta unión, con tag `pre-historia-34-tanda8` |
+| aplicada | 2026-12-26 06:45 UTC: run 51910779720 de `aplicar-reemplazo.yml`, commit `78849b3db` en main |
 
-Copia local: `D:/claude/vrp-chile/vrp-trabajo/temporales/historia_34/tanda8/` (fuera del repo). Tanda 9 (ApagadoHualaihue,
-Yanteles, Lautaro, Reclus, MonteBurney): run 51823334139.
+Copia local: `D:/claude/vrp-chile/vrp-trabajo/temporales/historia_34/tanda8/` (fuera del repo).
+
+## Tanda 9 (ApagadoHualaihue, Yanteles, Lautaro, Reclus, MonteBurney; 2025-02-15 a 2026-11-02)
+
+Números de `C:\vrp-trabajo\temporales\s240\ver8.py` (salida en `C:\vrp-trabajo\temporales\s242\ver9.txt`) y del informe
+`union/informe_tanda9.json`.
+
+| campo | valor |
+|---|---|
+| run | 51823334139 (main `1feae5154`), despachado 2026-12-25 17:39 UTC |
+| trozos | 165 de 165 en verde, todos con intento 1 |
+| runner | 90,2 h (165 jobs `reproc`, 32,8 min por trozo en promedio, máximo 66,3); terminó 2026-12-26 21:37 UTC |
+| unión | 626 días por volcán, 0 huecos, todas las marcas `:true`, 0 claves repetidas. ApagadoHualaihue 7.322 records, Yanteles 7.443, Lautaro 8.514, Reclus 8.978, MonteBurney 9.411 |
+| escenas no medidas | 85, 99, 127, 141 y 183, en el mismo orden |
+| pasadas con potencia | 41, 36, 22, 6 y 22, a cualquier distancia del centro; la mayor, 4,61 MW en ApagadoHualaihue a 16,8 km (2026-08-22 05:30, VIIRS 750) |
+| ensayo del aplicador | con `data/historia_34/` presente: 41.668 nuevos (los cinco), 0 tras el corte; 36 volcanes de las tandas 1 a 8 dan 0 nuevos |
+| se aplica | tras el merge del PR de esta unión, con tag `pre-historia-34-tanda9` |
+
+Copia local: `D:/claude/vrp-chile/vrp-trabajo/temporales/historia_34/tanda9/` (fuera del repo). Con la tanda 9 los 10
+volcanes de la etapa 1 de los 87 tienen historia desde el 2025-02-15.
