@@ -2015,14 +2015,14 @@ function rotuloPasadaSinPublicar(r) {
       "del gránulo, o nubes muy frías; el registro no dice si el cráter tenía dato). MIROVA tampoco la mide. No dice nada " +
       "de la actividad y no cuenta como «última pasada»."
     : sinDato === "fondo no estimado"
-    ? "La vía «código MIROVA» no midió esta pasada MODIS: los píxeles calientes quedaron junto a un hueco de datos (borde " +
+    ? "El detector no midió esta pasada MODIS: los píxeles calientes quedaron junto a un hueco de datos (borde " +
       "de la franja o del gránulo) y no hubo suelo vecino para restar, así que su potencia sería la radiancia entera del " +
       "píxel. MIROVA no publica pasadas MODIS sin fondo. No dice nada de la actividad y no cuenta como «última pasada»."
     : sinDato === "sin ángulo"
-    ? "La vía «código MIROVA» no midió esta pasada: el gránulo no trajo un ángulo válido del sol o del satélite, así que " +
+    ? "El detector no midió esta pasada: el gránulo no trajo un ángulo válido del sol o del satélite, así que " +
       "no se pudo saber si era de noche ni cuánto reflejo solar había. No dice nada de la actividad y no cuenta como " +
       "«última pasada»."
-    : "La vía «código MIROVA» dejó esta escena sin medir (" +(r.diag_codigo_mirova.motivo_vacio || "motivo sin dato") + "). " +
+    : "El detector dejó esta escena sin medir (" +(r.diag_codigo_mirova.motivo_vacio || "motivo sin dato") + "). " +
       "No dice nada de la actividad y no cuenta como «última pasada»." };
   // S216 (Codex R8FV-110; Nicolás, 2026-12-09: rótulo, sin cambiar potencia ni detección). Sin la MIR sobre el cráter (o
   // con el barrido sin posición) la vía rellena el foco con vecinos fríos y la pasada sale 0 MW: no es «sin anomalía».
@@ -2165,29 +2165,30 @@ function proximaPasadaEsperada(records) {
 // pasadas sueltas la dejaría siempre alta, porque una noche tiene varias y las más débiles bajan la vara.
 function anomaliaRelativa(records, det, innerKm) {
   if (!det || !(det.vrp > 0)) return null;
-  const noche = t => Math.floor((t - 18 * 3600000) / 86400000), esta = noche(det.ts), porNoche = new Map();
+  const noche = t => Math.floor((t - 18 * 3600000) / 86400000), esta = noche(det.ts), porNoche = new Map(); let primera = esta;
   for (const r of records) {
     const n = noche(parseUtcMs(r.datetime_utc));
     if (!(n >= esta - 90 && n < esta) || r._diurna === true) continue;
+    if (n < primera) primera = n;   // un preliminar puede tener cargados menos de 90 días
     if (!isValidDetection(r) || !isSensorVisible(r)) continue;
     if (isThermalArtifact(r, innerKm)) continue;
     const v = mirovaEqVrpDisplay(r, innerKm, includeFarDistance);
     if (v > 0 && !(porNoche.get(n) >= v)) porNoche.set(n, v);
   }
   const base = [...porNoche.values()].sort((a, b) => a - b);
-  if (base.length < 10) return { pocas: true, n: base.length };      // sin historia suficiente no se afirma nada
+  if (base.length < 10) return { pocas: true, n: base.length, dias: esta - primera };      // sin historia suficiente no se afirma nada
   const menores = base.filter(v => v < det.vrp).length;
   const pct = Math.round(100 * menores / base.length), k = base.length >> 1;
   const mediana = base.length % 2 ? base[k] : (base[k - 1] + base[k]) / 2;
-  return { pct, mediana, n: base.length, esLaMayor: menores === base.length, veces: mediana > 0 ? det.vrp / mediana : null };
+  return { pct, mediana, n: base.length, dias: esta - primera, bajas: base.filter(v => v <= det.vrp).length <= base.length / 10, esLaMayor: menores === base.length, veces: mediana > 0 ? det.vrp / mediana : null };
 }
 // La respuesta a «¿es normal para este volcán?», en una frase, al comienzo de su página.
 function fraseNormal(det, ar) {
   if (!det || !(det.vrp > 0)) return "";
   const mw = x => (x >= 10 ? x.toFixed(0) : x.toFixed(2)).replace(".", ",") + " MW", cual = "La última noche con calor llegó a " + mw(det.vrp) + ". ";
-  if (!ar || ar.pocas) return cual + "Hay muy pocas noches con calor en los 90 días previos para saber si es normal aquí.";
-  return cual + (ar.esLaMayor ? "Es la más alta de los últimos 90 días" : ar.pct >= 90 ? "Es más alta que el " + ar.pct + " % de sus noches con calor de los 90 días previos"
-    : ar.pct <= 10 ? "Es de las más bajas de los últimos 90 días" : "Está dentro de lo habitual en los últimos 90 días") +
+  if (!ar || ar.pocas) return cual + "Hay muy pocas noches con calor en los " + (ar ? ar.dias : 90) + " días previos para saber si es normal aquí.";
+  return cual + (ar.esLaMayor ? "Es la más alta de los últimos " + ar.dias + " días" : ar.pct >= 90 ? "Es más alta que el " + ar.pct + " % de sus noches con calor de los " + ar.dias + " días previos"
+    : ar.bajas ? "Es de las más bajas de los últimos " + ar.dias + " días" : "Está dentro de lo habitual en los últimos " + ar.dias + " días") +
     ": lo típico aquí son " + mw(ar.mediana) + " (" + ar.n + " noches con calor).";
 }
 
@@ -4217,7 +4218,7 @@ function renderDetail() {
     L.circle([v.lat, v.lon], {
       radius: v.radius_km * 1000, color: "#7a8fa6", weight: 1,
       fillColor: "#7a8fa6", fillOpacity: 0.05, dashArray: "5,5",
-    }).bindTooltip(v.fuente === "sombra_34" ? `Grilla de la vía «código MIROVA», unos 51 × 51 km (radio ${v.radius_km} km)` : `Scene ${v.radius_km} km (grilla MIROVA UTM 51×51)`, { sticky: true })
+    }).bindTooltip(v.fuente === "sombra_34" ? `Grilla del detector, unos 51 × 51 km (radio ${v.radius_km} km)` : `Scene ${v.radius_km} km (grilla MIROVA UTM 51×51)`, { sticky: true })
       .addTo(sceneLayer);
 
     // S14 → S77: inner radius MIROVA oficial — clasificación visual summit/far.
@@ -4584,7 +4585,7 @@ function renderDetail() {
           (pm.n ? pm.n + " píxel" + (pm.n === 1 ? "" : "es") + " alertado" + (pm.n === 1 ? "" : "s") +
                   (pm.recortado ? " (se dibujan " + TOPE_PIXELES_MEDIDOS + ")" : "") +
                   (pm.nCumulo != null && pm.nCumulo !== pm.n ? "; el cúmulo publicado cuenta " + pm.nCumulo : "") + "." +   // S239: casi siempre es el mismo número
-                  (pm.via ? "" : " Pasada del detector anterior (K): son los píxeles anómalos que guardó, no sólo los del cúmulo.") +
+                  (pm.via ? "" : " Pasada del detector anterior: son los píxeles anómalos que guardó, no sólo los del cúmulo.") +
                   notaAgua(r)
                 : "esta pasada no guardó píxeles.") +
           " Toca una fila de «Últimas pasadas» para ver otra.";
@@ -5430,7 +5431,7 @@ function armarEvolucion(host, v, d, innerKm, plugExtra) {
   // S241 (A4). POR QUÉ: con la nube encima de todas las pasadas de 48 h, «sin anomalía» se lee como calma y nadie vio el
   // cráter; la tarjeta ya decía «Nublado». Mismo criterio que la tarjeta (NubesTablero.cubiertoEn48). Se repinta al llegar la nube.
   _pintarNubeUltima = () => {
-    if (ult.clave !== "nd" || !ultima || ultima.p.estado !== "nada" || typeof NubesTablero === "undefined" ||
+    if (ult.clave !== "nd" || !ultima || ultima.p.estado !== "nada" || ultima.p.dia || !(Date.now() - ultima.p.t <= 48 * 3600000) || typeof NubesTablero === "undefined" ||
         !NubesTablero.cubiertoEn48(v.name, pasadasQueMidieron(d.records), Date.now())) return;
     caja.textContent = ult.texto.replace(" · sin anomalía", " · sin detección, con el cielo cubierto según el modelo: no dice si hay calor");
     caja.title = tituloNube(d.records, v.name);

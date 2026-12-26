@@ -35,7 +35,7 @@ const det={vrp:%s,ts:T},ar=anomaliaRelativa(R,det,5);console.log(JSON.stringify(
 def test_compara_noche_con_noche():
     o = _frase([10, 12, 14] * 5, 101.8)
     assert o["ar"]["n"] == 15 and o["ar"]["mediana"] == 12 and o["ar"]["esLaMayor"]
-    assert "102 MW" in o["t"] and "la más alta de los últimos 90 días" in o["t"] and "12 MW (15 noches con calor)" in o["t"]
+    assert "102 MW" in o["t"] and "la más alta de los últimos 15 días" in o["t"] and "12 MW (15 noches con calor)" in o["t"]
     assert "dentro de lo habitual" in _frase([10, 12, 14] * 5, 12.5)["t"]
     assert "de las más bajas" in _frase([10, 12, 14] * 5, 1)["t"]
 
@@ -54,3 +54,21 @@ def test_lugar_en_la_pagina():
     r = IDX[IDX.index("function renderDetail("):]
     assert 0 < r.index('n.id = "es-normal"') < r.index('el("div", "sensor-tabs")')
     assert 'addStat("Energía emitida' not in IDX and 'el("div", "vc-energia")' in r
+
+
+def test_los_dias_son_los_que_hay_y_la_mediana_par_promedia():
+    o = _frase([10, 20] * 6, 15)
+    assert o["ar"]["dias"] == 12 and o["ar"]["mediana"] == 15 and "últimos 12 días" in o["t"]
+    assert "dentro de lo habitual" in _frase([10] * 12, 10)["t"], "un empate no es «de las más bajas»"
+
+
+@pytest.mark.parametrize("p,espera", [({"estado": "nada", "dia": False, "h": 5}, True), ({"estado": "nada", "dia": True, "h": 5}, False),
+                                      ({"estado": "nada", "dia": False, "h": 60}, False), ({"estado": "fuera", "dia": False, "h": 5}, False)])
+def test_cubierto_solo_para_una_pasada_de_noche_reciente_sin_deteccion(p, espera):
+    i = IDX.index("  _pintarNubeUltima = () => {")
+    js = ("let _pintarNubeUltima; const caja={},v={name:'X'},d={records:[]},ult={clave:'nd',texto:'U · sin anomalía'},pasadasQueMidieron=x=>x,tituloNube=()=>'';"
+          "const NubesTablero={cubiertoEn48:()=>({n:1})},P=" + json.dumps(p) + ",ultima={p:{...P,t:Date.now()-P.h*36e5}};"
+          + IDX[i:IDX.index("  _pintarNubeUltima();", i)] + "_pintarNubeUltima();console.log(JSON.stringify(caja.textContent||null));")
+    r = subprocess.run(["node", "-e", js], capture_output=True, text=True, encoding="utf-8", timeout=60)
+    assert r.returncode == 0, r.stderr
+    assert ("cielo cubierto" in (json.loads(r.stdout) or "")) is espera
