@@ -39,7 +39,7 @@ sys.path.insert(0, str(ROOT))
 
 from pipeline import process_modis as pm  # noqa: E402
 
-WF = ROOT / ".github" / "workflows" / "guardia-k-modis.yml"
+WF = ROOT / ".github" / "workflows" / "_archive" / "guardia-k-modis.yml"
 CLAT, CLON = -36.86, -71.38
 N = 61
 SPAN_KM = 30.0

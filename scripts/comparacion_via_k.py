@@ -27,6 +27,9 @@ cosa (alertas protegidas que la vía calla y K publica); esto mide el parecido c
 detectores. Se compara noche-satélite por noche-satélite y sólo donde los dos tienen record: una diferencia de cobertura no
 es una diferencia de detección (se informa aparte, como «sin par»).
 
+S241 (aprobado por Nicolás el 2026-12-26). La guardia K se apagó: la comparación de los dos detectores queda cerrada en su
+última noche y la ventana «hoy» sigue cada día con producción contra MIROVA, sin K.
+
 FUENTES DE K. Antes de la adopción de cada sensor (MODIS 2026-11-02, VIIRS 2026-11-11), la historia de K del tag
 pre-s180-reemplazo-historia, evaluada una vez con `--construir-cache-k` (el tag pesa 176 MB y no se baja cada día en
 Actions). Desde la adopción, la guardia (data/guardia_k_modis, data/guardia_k_viirs).
@@ -104,12 +107,21 @@ def _dia_antes(fecha):
     return (datetime.strptime(fecha, "%Y-%m-%d") - timedelta(days=1)).strftime("%Y-%m-%d")
 
 
-def ventanas(hoy):
+def ventanas(hoy, fin_k=None):
     """Las ventanas de la página, por sensor: (inicio, fin) en fecha UTC. V183-03: la historia llega hasta el día antes
     de la adopción de cada sensor y la adopción parte ese día, así cada día cae en una ventana y con una sola fuente de K
-    (historia del tag antes, guardia desde), la misma que usa la franja."""
+    (historia del tag antes, guardia desde), la misma que usa la franja.
+    S241 (aprobado por Nicolás el 2026-12-26): la guardia K se apagó. `fin_k` = {sensor: última noche con K}; ahí termina la
+    comparación de los dos detectores. POR QUÉ: con el final en «hoy» la página diría que compara hasta hoy algo que ya no
+    se mide. Lo de hoy lo cuenta la ventana «hoy» (`ventana_hoy`), sólo con la vía."""
+    fin = {b: min(hoy, (fin_k or {}).get(b) or hoy) for b in SENSORES}
     return {"historia": {b: (INICIO, _dia_antes(ADOPCION[b])) for b in SENSORES},
-            "adopcion": {b: (ADOPCION[b], hoy) for b in SENSORES}}
+            "adopcion": {b: (ADOPCION[b], fin[b]) for b in SENSORES}}
+
+
+def ventana_hoy(hoy):
+    """S241: producción contra MIROVA, de noche, desde que rige la vía en cada sensor hasta hoy. Sin K."""
+    return {b: (ADOPCION[b], hoy) for b in SENSORES}
 
 
 def _sin_comentarios_js(src):
@@ -412,7 +424,7 @@ def filas_ref_de_franja(filas, coords, dia):
 
 
 def comparar_dia(via, b):
-    """Franja diurna: sólo la vía contra MIROVA (no hay K de día). `via`: {(volcán, satélite, instante): pasada}."""
+    """Sólo la vía contra MIROVA: la franja diurna (no hay K de día) y, S241, la ventana nocturna «hoy». `via`: {(volcán, satélite, instante): pasada}."""
     pv = [via[x] for x in sorted(via) if via[x]["b"] == b]
     res = {"n_pasadas": len(pv), "via": metricas(agregar_noches(pv), pv),
            "etiquetas": dict(collections.Counter(p["lab"] for p in pv)), "por_volcan": {}}
@@ -563,7 +575,8 @@ def main(argv=None):
     guardia = ([p for p in evaluar(a.guardia_modis, coords, inner, total) if p["b"] == "MODIS"]
                + [p for p in evaluar(a.guardia_viirs, coords, inner, total) if p["b"] != "MODIS"])
     hist, meta_cache = cargar_cache_k(a.cache_k)
-    vents = ventanas(a.hoy)
+    fin_k = {b: max((p["noche"] for p in guardia if p["b"] == b), default=None) for b in SENSORES}
+    vents, vent_hoy = ventanas(a.hoy, fin_k), ventana_hoy(a.hoy)
 
     # S196: cada franja se cuenta aparte (docstring, «NOCHE Y DÍA»). La guardia y el caché de K son sólo nocturnos (la
     # guardia no procesa de día; el caché se construyó con el filtro nocturno), pero se filtran igual: si un día la
@@ -581,6 +594,8 @@ def main(argv=None):
             for b, (ini, fin) in por_b.items():
                 k_l = h_l if vent == "historia" else g_l
                 resultados[f"{nombre}|{vent}|{b}"] = comparar(_indice(v_l, b, ini, fin), _indice(k_l, b, ini, fin), b)
+        for b, (ini, fin) in vent_hoy.items():
+            resultados[f"{nombre}|hoy|{b}"] = comparar_dia(_indice(v_l, b, ini, fin), b)
         series[nombre] = (v_l, serie_k(h_l, g_l))
         if dia_desde:
             idx_d = bp.indexar_referencia(filas_ref_de_franja(fil, coords, True), coords, (dia_desde, a.hoy),
@@ -594,7 +609,7 @@ def main(argv=None):
     guardia_hasta = max((p["noche"] for p in guardia), default=None)
     salida = {"meta": {"generado_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"), "hoy": a.hoy,
                        "sha_index_html": sha, "sha_predicado": sha_pred, "referencia": proc, "regla_minimas": MODO_MINIMAS, "adopcion": ADOPCION,
-                       "ventanas": vents, "ultima_fila_tabla_mirova": ult_tabla, "guardia_hasta": guardia_hasta,
+                       "ventanas": {"hoy": vent_hoy, **vents}, "ultima_fila_tabla_mirova": ult_tabla, "guardia_hasta": guardia_hasta,
                        "via_escenas_sin_medir_fuera": len(via_todas) - len(via),
                        "franjas": {"regla": "día si la elevación solar sobre el volcán es mayor que 0 "
                                             "(pipeline/store.py::_solar_elevation); de día sólo " + ", ".join(SENSORES_DIA),
@@ -610,7 +625,7 @@ def main(argv=None):
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(json.dumps(salida, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     for clave in sorted(resultados):
-        if clave.startswith("tabla|dia|"):
+        if clave.startswith(("tabla|dia|", "tabla|hoy|")):
             r = resultados[clave]
             print(f"{clave:28s} pasadas {r['n_pasadas']:5d} | vía rec {r['via']['recall']} prec {r['via']['precision']} "
                   f"prot -{r['via']['protegidas_perdidas']} de {r['via']['protegidas']} | etiquetas {r['etiquetas']}")

@@ -95,7 +95,7 @@ def test_el_titulo_del_despliegue_dice_verde():
 # ── (2) los vigilantes que nadie miraba ──────────────────────────────────────────────────────────────────────────
 
 NUEVOS = ("pages-deploy.yml", "vigilancia-pages.yml", "reproc-watchdog.yml", "vigilar-osf-mirova.yml",
-          "audit-weekly.yml", "vigilancia-guardia-modis.yml", "vigilancia-guardia-viirs.yml")
+          "audit-weekly.yml", "aviso-protegidas.yml")   # S241: por las dos vigilancias de la guardia K
 
 
 def test_los_vigilantes_sin_vigilante_entran_a_la_lista():
@@ -109,7 +109,7 @@ def test_los_vigilantes_sin_vigilante_entran_a_la_lista():
 def test_eventos_de_cada_nuevo_son_los_de_su_disparo():
     v = vigilados()
     assert set(v["vigilancia-pages.yml"]["eventos"]) == {"workflow_run", "workflow_dispatch"}
-    for wf in ("vigilancia-guardia-modis.yml", "vigilancia-guardia-viirs.yml"):
+    for wf in ("aviso-protegidas.yml",):
         assert set(v[wf]["eventos"]) == {"workflow_run", "schedule", "workflow_dispatch"}, wf
     for wf in ("reproc-watchdog.yml", "vigilar-osf-mirova.yml", "audit-weekly.yml"):
         assert v[wf].get("eventos") in (None, ["schedule", "workflow_dispatch"]), wf

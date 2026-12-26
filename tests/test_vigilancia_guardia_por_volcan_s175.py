@@ -32,7 +32,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import scripts.vigilancia_guardia_modis as vg  # noqa: E402
 
-WORKFLOW = ROOT / ".github" / "workflows" / "vigilancia-guardia-modis.yml"
+WORKFLOW = ROOT / ".github" / "workflows" / "_archive" / "vigilancia-guardia-modis.yml"
 ENC = "2026-11-05 22:10:00"
 NOCHE = lambda *a: False  # noqa: E731
 VOLS_CASO = ["NevadosDeChillan", "Lascar"]

@@ -165,7 +165,7 @@ def test_c1_101_el_texto_dice_si_produccion_no_tiene_record():
 
 def test_c1_101_los_workflows_distinguen_sin_record_de_sin_publicar():
     for wf in ("vigilancia-guardia-modis.yml", "vigilancia-guardia-viirs.yml"):
-        texto = (ROOT / ".github" / "workflows" / wf).read_text(encoding="utf-8")
+        texto = (ROOT / ".github" / "workflows" / "_archive" / wf).read_text(encoding="utf-8")
         bloque = texto[texto.index("> /tmp/sin_aviso.txt"):]
         bloque = bloque[:bloque.index("PY\n")]
         assert "no tiene record de la pasada" in bloque and "no la publica" in bloque, wf

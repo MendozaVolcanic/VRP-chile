@@ -3,17 +3,21 @@ name: Comparacion via, K y MIROVA (diaria)
 # S183 (aprobado por Nicolas el 2026-11-14, con refresco diario; plan
 # docs/superpowers/plans/2026-11-14-comparacion-via-k-mirova.md).
 # POR QUE: la pestana «Via, K y MIROVA» de frontend/comparacion.html muestra cuanto se parecen a MIROVA el detector de
-# produccion (la via «codigo MIROVA») y K (la guardia). Desde la adopcion, K sale de la guardia, que corre una vez al dia:
-# esta comparacion corre despues de la ultima vigilancia de las guardias (VIIRS, 22:55) para leer la guardia del dia.
+# produccion (la via «codigo MIROVA») y K (la guardia).
+# S241 (aprobado por Nicolas el 2026-12-26): la guardia K se apago. La comparacion con K queda cerrada en su ultima noche y
+# la pagina sigue mostrando, cada dia, produccion contra MIROVA. Corre tras la corrida diaria de los preliminares
+# (sombra-34.yml, despachada a las 11:01 UTC), cuando la noche de los 11 ya esta procesada; un despacho parcial de esa
+# sombra (PARCIAL en el titulo) se salta, en un grupo aparte.
 # No abre issues ni decide nada: si falla, el job queda rojo y la pagina muestra la fecha del ultimo calculo.
 # A43: "on" quoted (Norway Problem YAML 1.1).
 "on":
   workflow_dispatch:
   workflow_run:
-    workflows: ["Vigilancia de la guardia K de VIIRS"]
+    workflows: ["Sombra de los 34 (vias codigo MIROVA, volcanes fuera del NRT)"]
     types: [completed]
-  # Respaldo por si el workflow_run no llega (renombre, desactivacion). 23:25 UTC: despues de las vigilancias de las
-  # guardias (22:45 y 22:55), en un minuto que no usa ningun otro cron.
+    branches: [main]
+  # Respaldo por si el workflow_run no llega (renombre, desactivacion). 23:25 UTC: un minuto que no usa ningun
+  # otro cron.
   schedule:
     - cron: "25 23 * * *"
 
@@ -22,11 +26,12 @@ permissions:
 
 concurrency:
   # Grupo propio; el push lleva su bucle de reintento (contrato G4: grupo push-main O reintento, no ambos).
-  group: comparacion-via-k
+  group: comparacion-via-k${{ github.event_name == 'workflow_run' && contains(github.event.workflow_run.display_title, 'PARCIAL') && '-parcial' || '' }}
   cancel-in-progress: false
 
 jobs:
   comparar:
+    if: ${{ github.event_name != 'workflow_run' || !contains(github.event.workflow_run.display_title, 'PARCIAL') }}
     runs-on: ubuntu-24.04  # fijado como el NRT
     timeout-minutes: 30
     steps:

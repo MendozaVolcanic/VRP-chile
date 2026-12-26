@@ -52,7 +52,7 @@ LEER_VS, LEER_VG, LEER_VV = vs.leer_juzgadas, vg.leer_juzgadas, vv.leer_juzgadas
 
 PCC = ("PuyehueCordonCaulle", "VIIRS750", "2026-10-10 05:54")
 CHAITEN = ("Chaiten", "MODIS", "2026-11-19 02:30")
-WF = ROOT / ".github" / "workflows"
+WF = ROOT / ".github" / "workflows" / "_archive"
 
 
 def _fila(volcano, sensor, fecha, vrp, protegida=True, motivo="x #1"):

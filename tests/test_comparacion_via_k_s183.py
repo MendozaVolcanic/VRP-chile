@@ -302,6 +302,18 @@ def test_ventanas_cubren_cada_dia_con_una_sola_fuente_de_k():
                      "VIIRS750": ("2026-11-11", "2026-11-14")}}
 
 
+def test_s241_la_comparacion_con_k_termina_en_su_ultima_noche_y_hoy_sigue_sin_k():
+    """La guardia K se apagó: comparar «hasta hoy» con K sería mentir, y dejar de contar la producción de hoy también."""
+    fin = {"MODIS": "2026-12-26", "VIIRS375": "2026-12-25", "VIIRS750": None}
+    v = cv.ventanas("2027-01-15", fin)
+    assert v["adopcion"] == {"MODIS": ("2026-11-02", "2026-12-26"), "VIIRS375": ("2026-11-11", "2026-12-25"),
+                             "VIIRS750": ("2026-11-11", "2027-01-15")}
+    assert v["historia"] == cv.ventanas("2027-01-15")["historia"], "la historia no cambia"
+    assert cv.ventanas("2026-12-20", fin)["adopcion"]["MODIS"][1] == "2026-12-20", "nunca después de hoy"
+    assert cv.ventana_hoy("2027-01-15") == {"MODIS": ("2026-11-02", "2027-01-15"), "VIIRS375": ("2026-11-11", "2027-01-15"),
+                                            "VIIRS750": ("2026-11-11", "2027-01-15")}
+
+
 def test_cociente_es_mediana_y_no_media():
     pas = [_p(dt="2026-05-01 03:00", disp=0.5, vrp_mirova=1.0), _p(dt="2026-05-02 03:00", disp=0.5, vrp_mirova=1.0),
            _p(dt="2026-05-03 03:00", disp=2.0, vrp_mirova=1.0)]
@@ -418,6 +430,8 @@ def test_punta_a_punta_via_acierta_y_k_calla(tmp_path):
                     "--cache-k", str(cache), "--cons", str(cons), "--ocr", str(ocr), "--hoy", "2027-01-10",
                     "--sin-capas-historicas", "--out", str(out)]) == 0
     d = json.loads(out.read_text(encoding="utf-8"))
+    h = d["resultados"]["tabla|hoy|MODIS"]                                  # S241: la vía sola, hasta hoy
+    assert "k" not in h and h["via"]["TP"] >= 1 and set(d["meta"]["ventanas"]) == {"hoy", "historia", "adopcion"}
     r = d["resultados"]["tabla|adopcion|MODIS"]
     assert (r["via"]["TP"], r["k"]["FN"], r["via"]["protegidas"], r["k"]["protegidas_perdidas"]) == (1, 1, 1, 1)
     campos = d["noches"]["campos"]

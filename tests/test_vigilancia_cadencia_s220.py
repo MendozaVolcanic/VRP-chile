@@ -47,7 +47,7 @@ VIGILADOS = TRES + ("barrido-nrt-standard.yml",)
 # S223 (auditoría de vigilantes): también el despliegue del sitio y los vigilantes que nadie miraba (pruebas propias en
 # tests/test_vigilancia_cadencia_vigilantes_s223.py).
 VIGILADOS = VIGILADOS + ("pages-deploy.yml", "vigilancia-pages.yml", "reproc-watchdog.yml", "vigilar-osf-mirova.yml",
-                         "audit-weekly.yml", "vigilancia-guardia-modis.yml", "vigilancia-guardia-viirs.yml")
+                         "audit-weekly.yml", "aviso-protegidas.yml")   # S241
 # S231: la serie diaria del laboratorio NHI (pruebas propias en tests/test_vigilancia_laboratorio_nhi_s231.py).
 VIGILADOS = VIGILADOS + ("laboratorio-nhi.yml",)
 VIGILADOS = VIGILADOS + ("cobertura-sombra-34.yml",)      # S235: el insumo de la alarma de pasadas perdidas
@@ -200,8 +200,7 @@ def test_nulo_cadencia_sana_tres_dias_no_alerta_nunca():
         "pages-deploy.yml": [corrida(f"{d}T{h:02d}:25:00Z") for d in dias for h in range(24)],
         "vigilancia-pages.yml": [corrida(f"{d}T{h:02d}:45:00Z", "workflow_run") for d in dias for h in range(24)],
         "reproc-watchdog.yml": [corrida(f"{d}T20:20:00Z", "schedule") for d in dias],
-        "vigilancia-guardia-modis.yml": [corrida(f"{d}T03:45:00Z", "schedule") for d in dias],
-        "vigilancia-guardia-viirs.yml": [corrida(f"{d}T03:52:00Z", "workflow_run") for d in dias],
+        "aviso-protegidas.yml": [corrida(f"{d}T12:10:00Z", "workflow_run") for d in dias],      # S241
         "vigilar-osf-mirova.yml": [corrida("2026-12-03T12:34:00Z", "schedule"), corrida("2026-12-10T00:53:00Z", "schedule")],
         "audit-weekly.yml": [corrida("2026-11-30T22:05:00Z", "schedule"), corrida("2026-12-07T22:35:00Z", "schedule")],
         # S231: tras la sombra de las 11:40 UTC, por workflow_run.
@@ -307,8 +306,7 @@ SANOS = {
     "reproc-watchdog.yml": [corrida("2026-12-11T03:32:00Z", "schedule")],
     "vigilar-osf-mirova.yml": [corrida("2026-12-10T00:53:07Z", "schedule")],
     "audit-weekly.yml": [corrida("2026-12-07T22:35:24Z", "schedule")],
-    "vigilancia-guardia-modis.yml": [corrida("2026-12-11T09:45:50Z", "schedule")],
-    "vigilancia-guardia-viirs.yml": [corrida("2026-12-11T09:52:16Z", "workflow_run")],
+    "aviso-protegidas.yml": [corrida("2026-12-11T12:10:00Z", "workflow_run")],
     "laboratorio-nhi.yml": [corrida("2026-12-11T12:10:00Z", "workflow_run")],
     "cobertura-sombra-34.yml": [corrida("2026-12-11T12:02:00Z", "workflow_run")],
     "barrido-huecos.yml": [corrida("2026-12-07T02:04:44Z", "schedule")],

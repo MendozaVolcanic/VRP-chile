@@ -109,8 +109,7 @@ Si se mergea antes, o si un trabajo se apaga después, estos son los issues que 
 | `Cadencia: pages-deploy.yml sin corrida verde en 4 h` | (S223) el sitio publicado no tuvo ningún despliegue VERDE en 4 h; una corrida roja no cuenta, porque deja el tablero con los datos de la última vez | termina un despliegue verde |
 | `Cadencia: vigilancia-pages.yml sin corrida en 5 h` | (S223) la revisión del sitio servido no terminó en 5 h (corre tras cada despliegue verde; los del bot la piden con un job propio) | termina una revisión |
 | `Cadencia: reproc-watchdog.yml sin corrida en 30 h` | (S223) el vigilante de reprocesos no corrió en 30 h (cron de GitHub cada hora; en 30 días llegó unas 2,5 veces al día) | termina una corrida del vigilante |
-| `Cadencia: vigilancia-guardia-modis.yml sin corrida en 32 h` | (S223) la vigilancia de la guardia K de MODIS no corrió en 32 h | termina una corrida de esa vigilancia |
-| `Cadencia: vigilancia-guardia-viirs.yml sin corrida en 32 h` | (S223) lo mismo para VIIRS | termina una corrida de esa vigilancia |
+| `Cadencia: aviso-protegidas.yml sin corrida en 32 h` | (S241) el aviso diario de alertas de MIROVA de 1 MW o más que no publicamos no corrió en 32 h; reemplaza a las vigilancias de la guardia K, retiradas | termina una corrida de ese aviso |
 | `Cadencia: vigilar-osf-mirova.yml sin corrida en 216 h` | (S223) la vigilancia semanal del OSF de MIROVA no corrió en 9 días | termina una corrida |
 | `Cadencia: audit-weekly.yml sin corrida en 192 h` | (S223) la auditoría semanal de paridad no corrió en 8 días | termina una corrida |
 | `Cadencia: controles-datos.yml sin corrida en 192 h` | (S236) los controles semanales de los datos publicados no corrieron en 8 días: nadie recalcula si los records son coherentes | termina una corrida, tras la auditoría semanal, por su cron o a mano |

@@ -32,8 +32,8 @@ NOCHE = lambda *a: False  # noqa: E731
 VENTANA = ("2026-10-25", "2026-12-31")
 VOLS_CASO = ["NevadosDeChillan", "Lascar"]
 SENS = {"VIIRS375": "VIIRS_NOAA20", "VIIRS750": "VIIRS_NOAA20_750"}
-WF = ROOT / ".github" / "workflows" / "vigilancia-guardia-viirs.yml"
-GUARDIA_WF = ROOT / ".github" / "workflows" / "guardia-k-viirs.yml"
+WF = ROOT / ".github" / "workflows" / "_archive" / "vigilancia-guardia-viirs.yml"
+GUARDIA_WF = ROOT / ".github" / "workflows" / "_archive" / "guardia-k-viirs.yml"
 COTAS = {"muy_bajo": 2, "sobrepublicacion": 3}
 
 
