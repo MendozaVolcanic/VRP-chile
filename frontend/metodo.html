@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VRP Chile: método y cómo citar</title>
+<!-- S241 (aprobado por Nicolás el 2026-12-26). POR QUÉ: el sitio no decía qué es el VRP ni cómo citarlo. Los porcentajes son los de
+     README.es.md, la única tabla de la página; tests/test_metodo_s241.py exige que coincidan con ella y con CITATION.cff. -->
+<style>
+:root{--bg:#1a1a2e;--sup:#16213e;--bor:#27466b;--tx:#e6ecf5;--mu:#a3b4c9;--av:#4fc3f7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 'Segoe UI',system-ui,sans-serif}
+a{color:var(--av);overflow-wrap:anywhere}a:focus-visible{outline:2px solid var(--av);outline-offset:2px}
+header{padding:13px 20px;background:#0d1b2a}
+header h1{margin:0;font-size:20px;line-height:1.3}
+main{max-width:760px;margin:0 auto;padding:8px 20px 32px}
+h2{font-size:18px;margin:26px 0 6px}
+p{margin:0 0 10px}ul{margin:0 0 10px;padding-left:20px}li{margin:0 0 6px}
+table{width:100%;border-collapse:collapse;margin:0 0 8px;font-size:15px}
+caption{text-align:left;color:var(--mu);font-size:14px;padding-bottom:6px}
+th,td{text-align:left;vertical-align:top;padding:7px 8px 7px 0;border-bottom:1px solid var(--bor)}
+.nota{color:var(--mu);font-size:14px}
+.cita{background:var(--sup);border:1px solid var(--bor);border-radius:6px;padding:10px 14px;margin:0 0 10px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header>
+  <h1>Método y cómo citar</h1>
+  <a href="index.html">Volver a la vista principal</a>
+</header><!-- credito-mirova --><div class="credito-mirova" style="padding:6px 20px;border-bottom:1px solid #1a3a5c;background:#0a1320;color:#b8c7d6;font-size:0.82rem;line-height:1.5;">Basado en el método <a href="https://www.mirovaweb.it/" target="_blank" rel="noopener" style="color:#4fc3f7;">MIROVA</a> (Coppola et al.), Universidad de Turín. Este tablero no es de MIROVA ni está afiliado a ella. <details style="display:inline-block;"><summary style="cursor:pointer;">Ver estos volcanes en MIROVA</summary><a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=355030" target="_blank" rel="noopener" style="color:#4fc3f7;">Isluga</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=355100" target="_blank" rel="noopener" style="color:#4fc3f7;">Láscar</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=355120" target="_blank" rel="noopener" style="color:#4fc3f7;">Lastarria</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357010" target="_blank" rel="noopener" style="color:#4fc3f7;">Tupungatito</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357040" target="_blank" rel="noopener" style="color:#4fc3f7;">Planchón-Peteroa</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357070" target="_blank" rel="noopener" style="color:#4fc3f7;">Nevados de Chillán</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357090" target="_blank" rel="noopener" style="color:#4fc3f7;">Copahue</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357110" target="_blank" rel="noopener" style="color:#4fc3f7;">Llaima</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357120" target="_blank" rel="noopener" style="color:#4fc3f7;">Villarrica</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357150" target="_blank" rel="noopener" style="color:#4fc3f7;">Puyehue-Cordón Caulle</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=358041" target="_blank" rel="noopener" style="color:#4fc3f7;">Chaitén</a></details></div><!-- /credito-mirova -->
+<main>
+  <h2>Qué mide</h2>
+  <p>La potencia radiada volcánica (VRP, por su sigla en inglés), en megawatts: cuánto calor emite hacia el espacio la superficie caliente del volcán.</p>
+  <p>Como referencia, entre el 1 y el 26 de diciembre de 2026 el valor más alto de una noche típica con calor fue de unos 23 MW en Nevados de Chillán y de unos 0,3 MW en Isluga y en Láscar.</p>
+
+  <h2>Cómo se decide que hay calor</h2>
+  <p>Una superficie muy caliente brilla en el infrarrojo medio mucho más que el terreno que la rodea. Los satélites Aqua, NOAA-20 y NOAA-21 miden ese brillo de día y de noche, en píxeles de 375 m, 750 m y 1 km.</p>
+  <p>El programa marca un píxel si su brillo en el infrarrojo medio es muy alto comparado con el térmico, o si resalta con claridad sobre sus vecinos. Después suma lo que los píxeles marcados emiten por sobre el fondo y lo convierte a megawatts.</p>
+
+  <h2>De quién es el método</h2>
+  <p>De <a href="https://www.mirovaweb.it/">MIROVA</a>, creado por Diego Coppola y colaboradores en la Universidad de Turín. En VIIRS de 750 m usamos el código que ellos publicaron, traducido a otro lenguaje. Para VIIRS de 375 m y MODIS no hay código publicado: esa adaptación es nuestra, y sus errores también. MIROVA no ha revisado este sistema.</p>
+
+  <h2>Cuánto creerle</h2>
+  <table>
+    <caption>Alertas de MIROVA cercanas al cráter que también publicamos, en los 11 volcanes que ambos seguimos. Pasadas del 22 de octubre al 21 de diciembre de 2026.</caption>
+    <thead><tr><th scope="col">Sensor</th><th scope="col">De noche</th><th scope="col">De día</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">VIIRS 375 m</th><td>98,6 % de 424 pasadas</td><td>96,4 % de 55 pasadas</td></tr>
+      <tr><th scope="row">VIIRS 750 m</th><td>98,1 % de 156 pasadas</td><td>95,8 % de 48 pasadas</td></tr>
+      <tr><th scope="row">MODIS</th><td>97,2 % de 71 pasadas</td><td>80,0 % de 20 pasadas</td></tr>
+    </tbody>
+  </table>
+  <p class="nota">Fuente única de estos porcentajes: la tabla del <a href="https://github.com/MendozaVolcanic/VRP-chile/blob/main/README.es.md#cuánto-coincide-con-mirova">README del repositorio</a>. Una alerta de MIROVA de 0,05 MW o menos cuenta como «sin calor». Otras vistas del sitio usan otras fechas y por eso dan cifras algo distintas.</p>
+  <ul>
+    <li>De día es menos seguro: el sol reflejado en nubes, nieve o salares puede confundirse con calor.</li>
+    <li>Los volcanes preliminares no tienen con qué compararse, porque no tenemos valores de MIROVA para ellos.</li>
+    <li>Coincidir con MIROVA no prueba que el calor sea del volcán: puede ser un incendio u otra fuente.</li>
+  </ul>
+
+  <h2>Qué no ve</h2>
+  <ul>
+    <li>Lo que tapa una nube.</li>
+    <li>Las explosiones de ceniza, gas o vapor sin material incandescente a la vista.</li>
+    <li>Los focos muy chicos, que se diluyen dentro del píxel.</li>
+  </ul>
+  <p><b>Sin detección no significa volcán tranquilo.</b> Esto apoya la vigilancia y no es una alerta oficial.</p>
+
+  <h2>Cómo citar</h2>
+  <p>Primero MIROVA, su método y su código:</p>
+  <div class="cita">Coppola, D., Laiolo, M., Cigolini, C., Delle Donne, D. y Ripepe, M. (2016). Enhanced volcanic hot-spot detection using MODIS IR data: results from the MIROVA system. Geological Society, London, Special Publications, 426, 181-205. <a href="https://doi.org/10.1144/SP426.5">https://doi.org/10.1144/SP426.5</a></div>
+  <div class="cita">Campus, A., Laiolo, M., Massimetti, F. y Coppola, D. (2022). The Transition from MODIS to VIIRS for Global Volcano Thermal Monitoring. Sensors, 22(5), 1713. <a href="https://doi.org/10.3390/s22051713">https://doi.org/10.3390/s22051713</a></div>
+  <div class="cita">Coppola, D. (2026). MIROVA Algorithm for hotspot detection and VRP calculation (versión 1.0.0). OSF. <a href="https://doi.org/10.17605/OSF.IO/ZM62W">https://doi.org/10.17605/OSF.IO/ZM62W</a></div>
+  <p>Después, este sistema, con la fecha en que bajaste los datos:</p>
+  <div class="cita">Mendoza, N. VRP Chile: monitoreo de la potencia radiada volcánica (VRP) de los volcanes chilenos con MODIS y VIIRS. OVDAS, SERNAGEOMIN. <a href="https://github.com/MendozaVolcanic/VRP-chile">https://github.com/MendozaVolcanic/VRP-chile</a>. Datos descargados el [fecha].</div>
+  <p class="nota">Nuestros datos y documentos tienen licencia CC BY 4.0, y nuestro código, AGPL-3.0-or-later. Las tablas e imágenes de MIROVA no son nuestras y siguen <a href="https://www.mirovaweb.it/NRT/credits.php">sus condiciones</a>. Detalle y otras fuentes: <a href="https://github.com/MendozaVolcanic/VRP-chile/blob/main/NOTICE">NOTICE</a> y <a href="https://github.com/MendozaVolcanic/VRP-chile/blob/main/CITATION.cff">CITATION.cff</a>.</p>
+
+  <h2>Para saber más</h2>
+  <p><a href="comparacion.html">Comparación con MIROVA, día a día</a> · <a href="https://github.com/MendozaVolcanic/VRP-chile/blob/main/docs/FICHA_SDA_VRP_CHILE.md">Ficha de transparencia algorítmica</a> · <a href="https://github.com/MendozaVolcanic/VRP-chile">Código y datos</a></p>
+</main>
+</body>
+</html>

@@ -128,7 +128,7 @@ def test_la_linea_punteada_queda_explicada():
     assert "sinRotuloCese: !ampliada && !TARJETAS.foco" in MOS, "en foco la clave no se ve: ahí el rótulo sigue en el gráfico"
 
 
-@pytest.mark.parametrize("pagina", ["index", "mosaico", "diario", "comparacion", "archivo", "series", "swir"])
+@pytest.mark.parametrize("pagina", ["index", "mosaico", "diario", "comparacion", "archivo", "series", "swir", "metodo"])
 def test_credito_a_mirova_en_todas_las_vistas(pagina):
     html = (FRONT / (pagina + ".html")).read_text(encoding="utf-8")
     franja = html[html.index('<div class="credito-mirova"'):]
