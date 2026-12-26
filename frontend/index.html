@@ -3776,6 +3776,7 @@ function renderDetail() {
   csvAllBtn.textContent = "\u2B73 CSV de toda la serie, todos los sensores";
   // S241 (A1). POR QUÉ: d.records es lo que está cargado, y al abrir la página son unos 100 días: el botón prometía toda la
   // serie y entregaba un trozo. Ahora la lee completa antes de armar el archivo. Prueba: tests/test_csv_toda_la_serie_s241.py
+  csvAllBtn.dataset.serieCompleta = v.name; pintarBotonSerie(csvAllBtn);   // S242: si la página se redibujó mientras bajaba, el botón nuevo sigue diciendo en qué va
   csvAllBtn.addEventListener("click", () => exportarSerieCompleta(v, csvAllBtn));
   actionRow.appendChild(csvAllBtn);
   // S180: se agrega más abajo, bajo la tabla de pasadas (es lo que se baja).
@@ -6416,18 +6417,29 @@ function nombreCsvVolcan(volcano, records) {
   return volcano.name + "_VRP_" + (f.length ? f[0] + "_a_" + f[f.length - 1] : "sin_pasadas") + ".csv";
 }
 // Si falta una parte de la serie no se baja nada y el botón lo dice: un archivo cortado se citaría como completo.
+// S242. POR QUÉ el estado va por volcán y no en el botón: la página se redibuja sola mientras se baja la serie, el botón que se
+// tocó desaparece y con él se perdía el aviso de falla: quien esperaba el archivo no sabía que no iba a llegar.
+const SERIE_BAJADA = {};
+function pintarBotonSerie(boton) {
+  const e = SERIE_BAJADA[boton.dataset.serieCompleta] || {}, rotulo = boton.dataset.rotulo || (boton.dataset.rotulo = boton.textContent);
+  boton.disabled = !!e.bajando;
+  boton.textContent = e.bajando ? "Bajando la serie completa…" : e.falla ? "No se pudo leer la serie completa. Toca para reintentar" : rotulo;
+  boton.title = e.falla || "";
+}
 async function exportarSerieCompleta(volcano, boton) {
-  const rotulo = boton.dataset.rotulo || (boton.dataset.rotulo = boton.textContent);
-  boton.disabled = true; boton.textContent = "Bajando la serie completa…";
+  const poner = e => {
+    SERIE_BAJADA[volcano.name] = e;
+    for (const b of new Set([boton, ...document.querySelectorAll("[data-serie-completa]")])) if (b.dataset.serieCompleta === volcano.name) pintarBotonSerie(b);
+  };
+  if ((SERIE_BAJADA[volcano.name] || {}).bajando) return;
+  poner({ bajando: true });
   let falla = "";
   try {
     const { records, faltas } = await leerSerieCompleta(volcano);
     if (faltas.length || !records.length) falla = faltas.join("; ") || "sin pasadas";
     else exportCSV(volcano, records);
   } catch (e) { falla = String(e && e.message || e); }
-  boton.disabled = false;
-  boton.textContent = falla ? "No se pudo leer la serie completa. Toca para reintentar" : rotulo;
-  boton.title = falla;
+  poner({ falla });
 }
 
 // ── S228: un CSV con todas las pasadas de todos los volcanes (frontend/descarga_todo.js) ──

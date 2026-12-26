@@ -18,7 +18,7 @@
   // pre-s180-reemplazo-historia. Desde la adopción: K de la guardia. Cada día cae en una sola ventana.
   // S241 (aprobado por Nicolás el 2026-12-26): K se apagó. «Producción hoy» es sólo la vía contra MIROVA y sigue cada día;
   // las otras dos quedan cerradas en la última noche que corrió K.
-  const VENTS = [["hoy", "Producción hoy"], ["adopcion", "Vía y K, desde la adopción hasta que K se apagó"], ["historia", "Vía y K, desde marzo hasta la adopción"]];
+  const VENTS = [["hoy", "Producción hoy"], ["adopcion", "En uso y anterior, desde el cambio hasta que el anterior se apagó"], ["historia", "En uso y anterior, desde marzo hasta el cambio"]];
   const sinK = () => st.vent === "hoy";
   const COLOR = { via: "#66bb6a", k: "#ffb74d", mir: "#ef5350", gris: "#7a8fa6" };
   const st = { ref: "tabla", vent: "hoy", vol: "NevadosDeChillan", sens: "MODIS", soloProt: false, d: null };   // S223 y S241: abre en «Producción hoy». POR QUÉ: quien mira la página de turno necesita primero cómo anda hoy el detector de producción; la historia de marzo a noviembre queda a un clic
@@ -68,7 +68,7 @@
   // S241: tarjeta de una franja con la vía sola (de día, y la ventana «hoy» de noche).
   function tarjetaVia(titulo, tramo, v, falsas) {
     return `<div class="card vk-card"><h3>${titulo} <span class="vk-n">${tramo}</span></h3>
-      <table><tr><th></th><th style="color:${COLOR.via}">vía</th></tr>
+      <table><tr><th></th><th style="color:${COLOR.via}">en uso</th></tr>
       <tr><td>Alertas de MIROVA publicadas (recall)</td><td>${pct(v.recall)}</td></tr>
       <tr><td>&nbsp;&nbsp;aciertos / silencios</td><td>${v.TP} / ${v.FN}</td></tr>
       <tr><td>Precisión</td><td>${pct(v.precision)}</td></tr>
@@ -90,7 +90,7 @@
       }
       cont.insertAdjacentHTML("beforeend", `<div class="card vk-card"><h3>${nom}
         <span class="vk-n">${rg ? rg[0] + " a " + rg[1] : ""} · ${r.n_pasadas_pareadas} pasadas de los dos</span></h3>
-        <table><tr><th></th><th style="color:${COLOR.via}">vía</th><th style="color:${COLOR.k}">K</th></tr>
+        <table><tr><th></th><th style="color:${COLOR.via}">en uso</th><th style="color:${COLOR.k}">anterior</th></tr>
         ${fila("Alertas de MIROVA publicadas (recall)", pct(v.recall), pct(k.recall), v.recall, k.recall)}
         ${fila("&nbsp;&nbsp;aciertos / silencios", v.TP + " / " + v.FN, k.TP + " / " + k.FN)}
         ${fila("Precisión", pct(v.precision), pct(k.precision), v.precision, k.precision)}
@@ -98,8 +98,8 @@
         ${fila("Protegidas (1 MW o más) perdidas", v.protegidas_perdidas + " de " + v.protegidas, k.protegidas_perdidas + " de " + k.protegidas, -v.protegidas_perdidas, -k.protegidas_perdidas)}
         ${fila("VRP nuestro / MIROVA (mediana; 1 = igual)", num(v.mediana_cociente), num(k.mediana_cociente), lejania(v.mediana_cociente), lejania(k.mediana_cociente))}
         </table>${r.sin_par_via.pos || r.sin_par_k.pos ? `<div class="vk-n">Fuera de la cuenta, alertas de MIROVA en pasadas
-        que sólo un detector tiene: ${r.sin_par_via.pos} sólo en la vía (publica ${r.sin_par_via.pos_publica}),
-        ${r.sin_par_k.pos} sólo en K (publica ${r.sin_par_k.pos_publica}).</div>` : ""}</div>`);
+        que sólo un detector tiene: ${r.sin_par_via.pos} sólo en el que está en uso (publica ${r.sin_par_via.pos_publica}),
+        ${r.sin_par_k.pos} sólo en el anterior (publica ${r.sin_par_k.pos_publica}).</div>` : ""}</div>`);
     });
   }
 
@@ -125,7 +125,7 @@
     const svg = $("vk-franja");
     if (!rg) { svg.innerHTML = ""; $("vk-franja-nota").textContent = "Esta ventana no tiene ese sensor."; return; }
     const t0 = Date.parse(rg[0] + "T00:00:00Z"), t1 = Date.parse(rg[1] + "T00:00:00Z") + 86400000;
-    const W = 900, H = sinK() ? 112 : 160, x0 = 70, x1 = W - 10, filas = [["MIROVA", 34], ["vía", 82], ["K", 130]].slice(0, sinK() ? 2 : 3);
+    const W = 900, H = sinK() ? 112 : 160, x0 = 70, x1 = W - 10, filas = [["MIROVA", 34], ["en uso", 82], ["anterior", 130]].slice(0, sinK() ? 2 : 3);
     const X = d => x0 + (x1 - x0) * (Date.parse(d + "T12:00:00Z") - t0) / (t1 - t0);
     let g = filas.map(([n, y]) => `<text x="4" y="${y + 4}" class="vk-et">${n}</text><line x1="${x0}" x2="${x1}" y1="${y}" y2="${y}" class="vk-eje"/>`).join("");
     const meses = [];
@@ -143,8 +143,8 @@
     sel.forEach(n => {
       const x = X(n.noche).toFixed(1), l = lab(n), pr = prot(n);
       const tip = `${n.noche} ${n.sat}: MIROVA ${l === "pos" ? "alerta " + num(n.vrp_mirova) + " MW" : l === "neg" ? "miró y no vio nada" : "sin juicio"}; `
-        + `vía ${n.via_pub == null ? "sin record" : n.via_pub ? "publica " + num(n.via_vrp) + " MW" : "calla"} (${lugar(n.via_dc, n.via_dmc)}); `
-        + (sinK() ? "" : `K ${n.k_pub == null ? "sin record" : n.k_pub ? "publica " + num(n.k_vrp) + " MW" : "calla"} (${lugar(n.k_dc, n.k_dmc)}${n.k_fuente ? ", " + n.k_fuente : ""})`);
+        + `detector en uso ${n.via_pub == null ? "sin record" : n.via_pub ? "publica " + num(n.via_vrp) + " MW" : "calla"} (${lugar(n.via_dc, n.via_dmc)}); `
+        + (sinK() ? "" : `anterior ${n.k_pub == null ? "sin record" : n.k_pub ? "publica " + num(n.k_vrp) + " MW" : "calla"} (${lugar(n.k_dc, n.k_dmc)}${n.k_fuente ? ", " + n.k_fuente : ""})`);
       const ym = 34 + dy(n);
       if (l === "pos") { nAl++; g += `<circle cx="${x}" cy="${ym}" r="${pr ? 5 : 3}" fill="${COLOR.mir}"><title>${esc(tip)}</title></circle>`; }
       else if (l === "neg") g += `<circle cx="${x}" cy="${ym}" r="2.5" fill="none" stroke="${COLOR.gris}"><title>${esc(tip)}</title></circle>`;
@@ -159,13 +159,13 @@
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
     svg.innerHTML = g;
     $("vk-franja-nota").textContent = sel.length
-      ? `${nAl} noches-satélite con alerta de MIROVA; silencios: vía ${nSilV}${sinK() ? "" : ", K " + nSilK}. Dentro de cada fila, un renglón por satélite (de arriba abajo: ${sats.join(", ")}). Pasa el puntero sobre un punto para ver el detalle.`
+      ? `${nAl} noches-satélite con alerta de MIROVA; silencios: detector en uso ${nSilV}${sinK() ? "" : ", anterior " + nSilK}. Dentro de cada fila, un renglón por satélite (de arriba abajo: ${sats.join(", ")}). Pasa el puntero sobre un punto para ver el detalle.`
       : "Sin noches con alerta de MIROVA ni publicaciones en esta ventana.";
   }
 
   function pintarDesacuerdos() {
     if (sinK()) {   // S241: sin K no hay desacuerdo que listar; se dice, no se deja la tabla vacía
-      $("vk-disc-nota").textContent = `K dejó de correr el ${st.d.meta.guardia_hasta || "26 de diciembre de 2026"}. Para ver en qué noches no coincidían, elige arriba una de las ventanas «Vía y K».`;
+      $("vk-disc-nota").textContent = `El detector anterior dejó de correr el ${st.d.meta.guardia_hasta || "26 de diciembre de 2026"}. Para ver en qué noches no coincidían, elige arriba una de las ventanas «En uso y anterior».`;
       $("vk-disc").innerHTML = "";
       return;
     }
@@ -181,15 +181,15 @@
     });
     filas.sort((a, b) => a[1].noche < b[1].noche ? 1 : a[1].noche > b[1].noche ? -1 : 0);
     const MAX = 300;
-    $("vk-disc-nota").textContent = `${filas.length} noches-satélite en que la vía y K no coinciden` + (filas.length > MAX ? ` (se muestran las ${MAX} más recientes).` : ".");
-    $("vk-disc").innerHTML = filas.length ? "<tr><th>Noche</th><th>Volcán</th><th>Satélite</th><th>MIROVA</th><th>vía</th><th>K</th><th>¿Quién coincide?</th></tr>" +
+    $("vk-disc-nota").textContent = `${filas.length} noches-satélite en que los dos detectores no coinciden` + (filas.length > MAX ? ` (se muestran las ${MAX} más recientes).` : ".");
+    $("vk-disc").innerHTML = filas.length ? "<tr><th>Noche</th><th>Volcán</th><th>Satélite</th><th>MIROVA</th><th>En uso</th><th>Anterior</th><th>¿Quién coincide?</th></tr>" +
       filas.slice(0, MAX).map(([nom, n, l]) => {
-        const acierta = l === "pos" ? (n.via_pub ? "vía" : "K") : (n.via_pub ? "K" : "vía");
+        const acierta = l === "pos" ? (n.via_pub ? "en uso" : "anterior") : (n.via_pub ? "anterior" : "en uso");
         return `<tr><td>${n.noche}</td><td>${esc(NOMBRE_VOL[n.vol] || n.vol)}</td><td>${esc(n.sat)}</td>
         <td>${l === "pos" ? alerta(n.vrp_mirova, prot(n)) : "miró y no vio nada"}</td>
         <td class="${n.via_pub ? "vk-si" : "vk-no"}">${n.via_pub ? "publica " + num(n.via_vrp) + " MW" : "calla"} · ${lugar(n.via_dc, n.via_dmc)}</td>
         <td class="${n.k_pub ? "vk-si" : "vk-no"}">${n.k_pub ? "publica " + num(n.k_vrp) + " MW" : "calla"} · ${lugar(n.k_dc, n.k_dmc)}</td>
-        <td style="color:${acierta === "vía" ? COLOR.via : COLOR.k}">${acierta}</td></tr>`;
+        <td style="color:${acierta === "en uso" ? COLOR.via : COLOR.k}">${acierta}</td></tr>`;
       }).join("") : "<tr><td class='vk-n'>Ninguna en esta ventana y referencia.</td></tr>";
   }
 
@@ -219,22 +219,22 @@
       return;
     }
     const v = r.via;
-    $("vk-dia-nota").textContent = `Desde ${fr.dia_desde} hasta ${st.d.meta.hoy}: ${r.n_pasadas} pasadas MODIS diurnas de la vía; `
+    $("vk-dia-nota").textContent = `Desde ${fr.dia_desde} hasta ${st.d.meta.hoy}: ${r.n_pasadas} pasadas MODIS diurnas; `
       + `${v.TP + v.FN + v.FP + v.TN} días-satélite juzgados contra MIROVA (los demás, MIROVA no listó la pasada o vio calor fuera del volcán).`;
-    cont.insertAdjacentHTML("beforeend", tarjetaVia("MODIS de día", `${fr.dia_desde} a ${st.d.meta.hoy} · sólo la vía`, v, "días tranquilos"));
+    cont.insertAdjacentHTML("beforeend", tarjetaVia("MODIS de día", `${fr.dia_desde} a ${st.d.meta.hoy} · detector en uso`, v, "días tranquilos"));
     const lb = n => st.ref === "tabla" ? n.lab_tabla : n.lab_comb;
     const pr = n => !!(st.ref === "tabla" ? n.prot_tabla : n.prot_comb);
     const filas = DIAS.filter(n => lb(n) === "pos" || n.via_pub === 1)
       .sort((a, b) => a.dia < b.dia ? 1 : a.dia > b.dia ? -1 : 0);
-    $("vk-dia").innerHTML = filas.length ? "<tr><th>Día</th><th>Volcán</th><th>Satélite</th><th>Hora UTC</th><th>MIROVA</th><th>vía</th><th>¿Coinciden?</th></tr>" +
+    $("vk-dia").innerHTML = filas.length ? "<tr><th>Día</th><th>Volcán</th><th>Satélite</th><th>Hora UTC</th><th>MIROVA</th><th>VRP Chile</th><th>¿Coinciden?</th></tr>" +
       filas.map(n => {
         const l = lb(n);
         const mir = l === "pos" ? alerta(n.vrp_mirova, pr(n)) : l === "neg" ? "miró y no vio nada" : "sin juicio";
-        const ok = l === "pos" ? (n.via_pub ? "sí" : "no: la vía calla") : l === "neg" ? (n.via_pub ? "no: falsa alarma" : "sí") : "sin juicio";
+        const ok = l === "pos" ? (n.via_pub ? "sí" : "no: no publicamos") : l === "neg" ? (n.via_pub ? "no: falsa alarma" : "sí") : "sin juicio";
         return `<tr><td>${n.dia}</td><td>${esc(NOMBRE_VOL[n.vol] || n.vol)}</td><td>${esc(n.sat)}</td><td>${esc((n.horas || []).join(", "))}</td>
         <td>${mir}</td><td class="${n.via_pub ? "vk-si" : "vk-no"}">${n.via_pub ? "publica " + num(n.via_vrp) + " MW" : "calla"} · ${lugar(n.via_dc, n.via_dmc)}</td>
         <td>${ok}</td></tr>`;
-      }).join("") : "<tr><td class='vk-n'>Ningún día-satélite con alerta de MIROVA ni publicación de la vía.</td></tr>";
+      }).join("") : "<tr><td class='vk-n'>Ningún día-satélite con alerta de MIROVA ni publicación nuestra.</td></tr>";
   }
 
   function pintarEstado() {
@@ -243,7 +243,7 @@
     const avisos = (m.avisos || []).slice();
     if (edadH > 48) avisos.push(`Este cálculo tiene ${Math.round(edadH / 24)} días: el refresco diario no está corriendo (workflow «Comparacion via, K y MIROVA»).`);
     $("vk-avisos").innerHTML = avisos.map(a => `<div class="vk-aviso">⚠️ ${esc(a)}</div>`).join("");
-    $("vk-estado").textContent = `Calculado el ${m.generado_utc.slice(0, 16).replace("T", " ")} UTC · última pasada en la tabla de MIROVA: ${(m.ultima_fila_tabla_mirova || "sin dato").slice(0, 16)} · última noche con K: ${m.guardia_hasta || "sin dato"} · adopción de la vía: MODIS ${m.adopcion.MODIS}, VIIRS ${m.adopcion.VIIRS375}.`;
+    $("vk-estado").textContent = `Calculado el ${m.generado_utc.slice(0, 16).replace("T", " ")} UTC · última pasada en la tabla de MIROVA: ${(m.ultima_fila_tabla_mirova || "sin dato").slice(0, 16)} · última noche del detector anterior: ${m.guardia_hasta || "sin dato"} · el detector en uso entró: MODIS ${m.adopcion.MODIS}, VIIRS ${m.adopcion.VIIRS375}.`;
   }
 
   function pintar() {

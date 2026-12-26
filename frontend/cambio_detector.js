@@ -75,9 +75,9 @@
     const dia = diaLegible(desde);
     if (dia == null) return null;
     const prod = fechaLegible(produccion);
-    return "Los datos con fecha de observación desde el " + dia + " son del detector K (sin el Test 1 integrado; " +
+    return "Los datos con fecha de observación desde el " + dia + " son de un detector anterior (sin el Test 1 integrado; " +
       "ver ficha SDA) y los anteriores, del detector C0" +
-      (prod == null ? "" : "; la réplica corre K en producción desde el " + prod + " UTC") + ". " +
+      (prod == null ? "" : "; la réplica corre ese detector desde el " + prod + " UTC") + ". " +
       "Las series que crucen el " + dia + " mezclan dos detectores: un cambio en esa fecha no es un cambio del volcán.";
   }
 
@@ -132,7 +132,7 @@
         if (ctx.setLineDash) ctx.setLineDash([]);
         ctx.fillStyle = COLOR;
         ctx.font = "10px sans-serif";
-        ctx.fillText("detector K", px + 3, area.top + 10);
+        ctx.fillText("detector anterior", px + 3, area.top + 10);
         ctx.restore();
         return true;
       },
@@ -162,25 +162,25 @@
   const VIAS = {
     MODIS: {
       color: "#ff8c00", fondo: "rgba(255,140,0,0.08)", idAviso: "aviso-cambio-via-modis", idPlugin: "cambioViaModis",
-      rotulo: "MODIS: vía MIROVA", rotuloK: "MODIS: vuelve a K", dy: 34, serie: /^MODIS/,
-      texto: dia => "Desde el " + dia + " la serie de MODIS viene de la vía «código MIROVA» (el detector que MIROVA publicó " +
-        "en su código), que reemplazó al detector K en MODIS; VIIRS no cambia. Desde esa fecha la magnitud de MODIS " +
-        "sube y aparecen alertas que K callaba: un escalón en la serie de MODIS en esa fecha es un cambio del detector, " +
+      rotulo: "MODIS: detector en uso", rotuloK: "MODIS: vuelve al anterior", dy: 34, serie: /^MODIS/,
+      texto: dia => "Desde el " + dia + " la serie de MODIS viene del detector en uso (el que MIROVA publicó " +
+        "en su código), que reemplazó al anterior en MODIS; VIIRS no cambia. Desde esa fecha la magnitud de MODIS " +
+        "sube y aparecen alertas que el anterior callaba: un escalón en la serie de MODIS en esa fecha es un cambio del detector, " +
         "no del volcán. En Nevados de Chillán ese escalón no quiere decir que la erupción crece.",
     },
     VIIRS375: {
       color: "#e91e63", fondo: "rgba(233,30,99,0.08)", idAviso: "aviso-cambio-via-v375", idPlugin: "cambioViaV375",
-      rotulo: "VIIRS 375: vía MIROVA", rotuloK: "VIIRS 375: vuelve a K", dy: 46, serie: /^VIIRS\b.*375/,
-      texto: dia => "Desde el " + dia + " la serie de VIIRS 375 viene de la vía «código MIROVA» (el detector que MIROVA " +
-        "publicó en su código), que reemplazó al detector K en VIIRS 375. Desde esa fecha la magnitud de VIIRS 375 sube " +
-        "cerca del doble, porque K publicaba el núcleo del cúmulo y la vía suma todos los píxeles alertados: un escalón en " +
+      rotulo: "VIIRS 375: detector en uso", rotuloK: "VIIRS 375: vuelve al anterior", dy: 46, serie: /^VIIRS\b.*375/,
+      texto: dia => "Desde el " + dia + " la serie de VIIRS 375 viene del detector en uso (el que MIROVA " +
+        "publicó en su código), que reemplazó al anterior en VIIRS 375. Desde esa fecha la magnitud de VIIRS 375 sube " +
+        "cerca del doble, porque el anterior publicaba el núcleo del cúmulo y éste suma todos los píxeles alertados: un escalón en " +
         "esa fecha es un cambio del detector y no quiere decir que el volcán crezca.",
     },
     VIIRS750: {
       color: "#00bcd4", fondo: "rgba(0,188,212,0.08)", idAviso: "aviso-cambio-via-v750", idPlugin: "cambioViaV750",
-      rotulo: "VIIRS 750: vía MIROVA", rotuloK: "VIIRS 750: vuelve a K", dy: 58, serie: /^VIIRS\b.*750/,
-      texto: dia => "Desde el " + dia + " la serie de VIIRS 750 viene de la vía «código MIROVA» (el detector que MIROVA " +
-        "publicó en su código), que reemplazó al detector K en VIIRS 750. Desde esa fecha la magnitud de VIIRS 750 sube " +
+      rotulo: "VIIRS 750: detector en uso", rotuloK: "VIIRS 750: vuelve al anterior", dy: 58, serie: /^VIIRS\b.*750/,
+      texto: dia => "Desde el " + dia + " la serie de VIIRS 750 viene del detector en uso (el que MIROVA " +
+        "publicó en su código), que reemplazó al anterior en VIIRS 750. Desde esa fecha la magnitud de VIIRS 750 sube " +
         "cerca del doble: un escalón en esa fecha es un cambio del detector, no del volcán.",
     },
   };

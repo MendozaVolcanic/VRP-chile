@@ -16,17 +16,18 @@ IDX = (Path(__file__).resolve().parents[1] / "frontend" / "index.html").read_tex
 pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="se prueba con node")
 
 
-def _correr(leer):
+def _correr(leer, final=None):
     a = IDX.index("function nombreCsvVolcan(")
     codigo = IDX[a:IDX.index("// ── S228: un CSV con todas las pasadas", a)]
     js = codigo + """
-const bajadas = [], b = { textContent: "CSV de toda la serie", dataset: {}, title: "" };
+const boton = n => ({ textContent: "CSV de toda la serie", dataset: { serieCompleta: n }, title: "" });
+const bajadas = [], b = boton("X"), enPagina = [b], document = { querySelectorAll: () => enPagina };
 const exportCSV = (v, r) => bajadas.push(nombreCsvVolcan(v, r) + ":" + r.length);
 let leerSerieCompleta = async () => { """ + leer + """ };
-(async () => { await exportarSerieCompleta({ name: "X" }, b); const uno = b.textContent;
+""" + (final or """(async () => { await exportarSerieCompleta({ name: "X" }, b); const uno = b.textContent;
   leerSerieCompleta = async () => ({ records: [{ datetime_utc: "2026-01-01 05:00" }], faltas: [] });
   await exportarSerieCompleta({ name: "X" }, b);
-  console.log(JSON.stringify({ bajadas, uno, dos: b.textContent, off: b.disabled, vacio: nombreCsvVolcan({ name: "X" }, []) })); })();"""
+  console.log(JSON.stringify({ bajadas, uno, dos: b.textContent, off: b.disabled, vacio: nombreCsvVolcan({ name: "X" }, []) })); })();""")
     r = subprocess.run(["node", "-e", js], capture_output=True, text=True, encoding="utf-8", timeout=60)
     assert r.returncode == 0, r.stderr
     return json.loads(r.stdout)
@@ -49,3 +50,15 @@ def test_serie_cortada_no_se_baja_y_se_puede_reintentar(leer):
     o = _correr(leer)
     assert len(o["bajadas"]) == 1 and "No se pudo leer la serie completa" in o["uno"] and o["off"] is False
     assert o["dos"] == "CSV de toda la serie"
+
+
+def test_si_la_pagina_se_redibuja_mientras_baja_el_aviso_no_se_pierde():
+    """S242: el botón tocado desaparece al redibujar; el nuevo dice «bajando» y después la falla, y el de otro volcán no se entera."""
+    o = _correr('await new Promise(r => setTimeout(r, 20)); throw new Error("red");', """(async () => {
+  const p = exportarSerieCompleta({ name: "X" }, b), nuevo = boton("X"), otro = boton("Y");
+  pintarBotonSerie(nuevo); pintarBotonSerie(otro); enPagina.splice(0, 1, nuevo, otro);
+  const durante = [nuevo.textContent, nuevo.disabled]; await exportarSerieCompleta({ name: "X" }, nuevo);   // segundo toque: no repite
+  await p; console.log(JSON.stringify({ durante, fin: nuevo.textContent, off: nuevo.disabled, title: nuevo.title, otro: otro.textContent })); })();""")
+    assert o["durante"] == ["Bajando la serie completa…", True]
+    assert "No se pudo leer la serie completa" in o["fin"] and o["off"] is False and o["title"] == "red"
+    assert o["otro"] == "CSV de toda la serie"
