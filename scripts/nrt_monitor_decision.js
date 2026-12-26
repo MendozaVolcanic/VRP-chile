@@ -68,6 +68,8 @@ function describirFallas(runs) {
 // S169 (P3-09 de experiments/_s169/audit_patrones/f3/INFORME_F3.md, en loop/activo). Vigilancia de la sombra
 // «codigo MIROVA» (.github/workflows/sombra-codigo-mirova.yml, cron diario 15:00 UTC), probada en
 // tests/test_monitor_sombra_s169.py y llamada desde nrt-monitor.yml.
+// S241 (aprobado por Nicolas el 2026-12-26): esa sombra se retiro y nrt-monitor.yml ya no la mira. decidirSombra sigue viva:
+// es la regla de ausencia que usan decidirAusencia y decidirSombra34 para la sombra de los preliminares.
 //
 // POR QUE: nadie miraba ese workflow. Un job rojo dejaba una X en Actions y un cron que no llega (workflow
 // desactivado, evento `schedule` perdido como el 2026-08-27) no deja nada; sobre esas noches se decide si la via
@@ -322,15 +324,14 @@ const VIGILADOS_CADENCIA = [
     que: 'la revision del sitio publicado contra lo desplegado (archivos vacios o distintos)' },
   // Cron de GitHub cada hora: en 30 dias llego 76 veces (unas 2,5 al dia), con huecos de hasta 26,7 h. 30 h.
   { wf: 'reproc-watchdog.yml', maxHoras: 30, que: 'el vigilante de reprocesos (corridas fallidas o colgadas)' },
-  // Tras cada guardia (workflow_run) y su cron de respaldo diario: huecos de hasta 29,8 h. 32 h.
-  { wf: 'vigilancia-guardia-modis.yml', maxHoras: 32, eventos: ['workflow_run', 'schedule', 'workflow_dispatch'],
-    que: 'la vigilancia de la guardia K de MODIS (alerta protegida sin publicar)' },
-  { wf: 'vigilancia-guardia-viirs.yml', maxHoras: 32, eventos: ['workflow_run', 'schedule', 'workflow_dispatch'],
-    que: 'la vigilancia de la guardia K de VIIRS (alerta protegida sin publicar)' },
-  // S231: la serie diaria del laboratorio NHI (laboratorio-nhi.yml). POR QUE: corre tras la sombra (workflow_run) con
+  // S241 (aprobado por Nicolas el 2026-12-26): reemplaza a las dos vigilancias de la guardia K, retiradas. Corre tras la
+  // corrida diaria de los preliminares (despachada a las 11:01 UTC) y con un cron de respaldo. 32 h: un dia mas 8 h.
+  { wf: 'aviso-protegidas.yml', maxHoras: 32, eventos: ['workflow_run', 'schedule', 'workflow_dispatch'],
+    que: 'el aviso diario de alertas de MIROVA de 1 MW o mas que no publicamos' },
+  // S231: la serie diaria del laboratorio NHI (laboratorio-nhi.yml). POR QUE: corre tras la sombra de los preliminares (S241) con
   // un cron de respaldo; si deja de correr, el visor se congela sin aviso (es laboratorio, el tablero operacional no
-  // depende de ella). 36 h: la sombra que la dispara tuvo un hueco maximo de 31,5 h entre corridas terminadas en main
-  // (65 corridas desde el 2026-10-30, medido en S231), mas 4 h de margen. Una corrida roja cuenta: su falla abre su
+  // depende de ella). 36 h: la sombra que la dispara tuvo un hueco maximo de 32,0 h entre corridas diarias terminadas en
+  // main (61 corridas desde el 2026-11-20, medido en S241), mas 4 h de margen. Una corrida roja cuenta: su falla abre su
   // propio issue («Laboratorio NHI: la serie diaria fallo»), incluida la de frescura (datos viejos con corrida verde).
   { wf: 'laboratorio-nhi.yml', maxHoras: 36, eventos: ['workflow_run', 'schedule', 'workflow_dispatch'],
     que: 'la serie diaria del laboratorio NHI (Sentinel-2 y Landsat por volcan; no toca el tablero operacional)' },
@@ -396,7 +397,7 @@ async function vigilarCadencia(github, owner, repo, vigilados, ahoraMs, log = ()
   for (const v of vigilados) {
     let runs;
     try {
-      runs = (await github.rest.actions.listWorkflowRuns({ owner, repo, workflow_id: v.wf, per_page: 30 }))
+      runs = (await github.rest.actions.listWorkflowRuns({ owner, repo, workflow_id: v.wf, per_page: 100 }))
         .data.workflow_runs || [];
     } catch (e) {
       sinDato.push(`${v.wf}: ${e.message}`);

@@ -10,7 +10,7 @@
     agua: { corto: "Lo del cráter es un lago", largo: "Casi todas las detecciones de cráter caen sobre agua (lago): de noche el agua queda más tibia que la roca vecina y el detector la marca. No es calor volcánico." },
     incendio_lejano: { corto: "Lejanas: incendios", largo: "Las detecciones lejanas de verano, a 18 a 31 km de la cumbre, son incendios forestales (frentes de fuego y humo en Sentinel-2). Las de cráter no tienen respaldo." },
     fuente_dudosa: { corto: "Fuente repetida, sin confirmar", largo: "Hay un punto que se repite, pero se ve igual o más cuando el satélite mira de lado, que es más propio de un artefacto que de un foco. Falta confirmarlo en terreno." },
-    aislada: { corto: "Detecciones sueltas", largo: "Lo publicado aquí son detecciones aisladas o de borde de barrido: no se repiten en otra pasada de la noche ni dejan rastro en la imagen de día. No se distinguen del ruido del detector." },
+    aislada: { corto: "Aisladas, pueden ser ruido", largo: "Lo publicado aquí son detecciones aisladas o de borde de barrido: no se repiten en otra pasada de la noche ni dejan rastro en la imagen de día. No se distinguen del ruido del detector." },
   };
   // S231 (verificador de #1405): los textos de arriba describen la foto de S230 (cifras, meses, imagen de Sentinel-2).
   // Cuando la clase viene del recálculo, el texto dice sólo el criterio con que el guion la decide
@@ -98,7 +98,7 @@
   // dudar de la detección; lleva su propia marca, «sin otra pasada esa noche» (sin_otra_pasada).
   // Si el archivo no carga, o la pasada es más nueva que el despliegue, no se marca nada. Sólo display.
   // Prueba: tests/test_preliminares_sin_replica_s230.py
-  const TXT_SIN_REPLICA = { corto: "sin réplica", largo: "Hubo al menos otra pasada válida esa noche y ninguna ve calor a 2 km o menos. Un foco real suele durar horas y repetirse; una detección de una sola pasada puede ser un artefacto." };
+  const TXT_SIN_REPLICA = { corto: "no se repitió esa noche"   /* S241 (A4): «réplica» es, en el resto del sitio, la copia de MIROVA */, largo: "Hubo al menos otra pasada válida esa noche y ninguna ve calor a 2 km o menos. Un foco real suele durar horas y repetirse; una detección de una sola pasada puede ser un artefacto." };
   function claveDeteccion(nombre, r) { return nombre + "|" + r.datetime_utc + "|" + r.sensor; }
   function sinReplica(J, v, r) {
     if (!J || !J.detecciones || !v || v.fuente !== "sombra_34" || !r) return false;

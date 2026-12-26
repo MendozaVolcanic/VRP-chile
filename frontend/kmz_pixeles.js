@@ -123,7 +123,7 @@
     out.push("<name>" + xml("VRP Chile, " + nombreV + ", píxeles alertados") + "</name>");
     out.push("<description>" + xml(
       "Un polígono por píxel alertado de cada pasada, los mismos que dibuja la capa «Píxeles medidos» del tablero de VRP " +
-      "Chile. Cada píxel de la vía «código MIROVA» es una celda de la grilla UTM fija de MIROVA del volcán (1000 m MODIS, " +
+      "Chile. Cada píxel del detector es una celda de la grilla UTM fija de MIROVA del volcán (1000 m MODIS, " +
       "750 m VIIRS banda M, 375 m VIIRS banda I). El VRP es el de la pasada que muestra el tablero (en la vía, la suma de " +
       "sus píxeles alertados); el registro " +
       "no guarda el VRP de cada píxel. La distancia de cada píxel se mide desde el cráter de referencia (el vent del " +

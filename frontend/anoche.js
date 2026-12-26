@@ -1,7 +1,7 @@
 // anoche.js (S237, aprobado por Nicolás el 2026-12-24). Línea «Anoche» arriba de index.html y mosaico.html: qué volcanes
 // tuvieron calor la última noche, cuáles tapó la nube, cuáles no se pudieron mirar y cuáles se miraron sin ver nada.
 //
-// POR QUÉ. Quien llega al turno pregunta qué pasó anoche, y la tarjeta responde otra cosa: su última detección de 48 h. El
+// POR QUÉ. Quien llega al turno pregunta qué pasó anoche, y la tarjeta responde otra cosa: su última noche con calor en 48 h. El
 // 2026-12-24 Nevados de Chillán mostraba 10,21 MW del 23 y las pasadas de esa noche, todas bajo 100 % de nube, no vieron
 // nada (auditoría del tablero S235, T3). Una noche sin calor tiene tres causas que no significan lo mismo: el satélite
 // miró y no había, la nube tapó el cráter, o no hubo pasada que lo midiera. Sumarlas haría leer calma donde nadie miró.
@@ -75,7 +75,7 @@
     "Mismo criterio que las tarjetas, pero ellas miran 48 h: una tarjeta puede mostrar calor de la noche anterior o de una pasada más nueva. " +
     "«Calor en la cumbre» es una pasada lejana: su potencia quedó ubicada fuera del cráter, pero tuvo píxeles alertados en la cumbre. " +
     "«Cubierto» es la nubosidad de un modelo meteorológico (80 % o más en todas las pasadas de la noche), no una observación del cráter. " +
-    "El valor es la última detección de la noche, no la mayor. Sin detección no quiere decir que el volcán esté tranquilo. Puede cambiar mientras llegan pasadas atrasadas.";
+    "El valor es la mayor detección de la noche. Sin detección no quiere decir que el volcán esté tranquilo. Puede cambiar mientras llegan pasadas atrasadas.";
 
   function nombres(r, mw) { return r.detecciones.map(x => x.v.display + " " + mw(x.vrp) + (x.v.fuente === "sombra_34" ? " (preliminar)" : "")).join(", "); }
 

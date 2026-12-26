@@ -63,7 +63,7 @@ def test_hora_corta_es_la_de_chile_y_se_dice_una_vez():
 console.log(JSON.stringify([horaTarjeta("2026-12-25 05:24"), fmtLocalCL("2026-12-25 05:24"), horaTarjeta("2026-07-10 05:00")]));""")
         assert o == ["25-dic 02:24", "25-dic 02:24 (Chile)", "10-jul 01:00"], o
     assert re.search(r'class="orden-nota">Horas de Chile\. ● última pasada de noche', IDX)
-    assert "(noche, 48 h, hora de Chile)" in IDX, "la barra va sobre una tabla en UTC"
+    assert "(la mayor de la noche, 48 h, hora de Chile)" in IDX, "la barra va sobre una tabla en UTC"
     assert "hora de Chile. ● última pasada de noche" in MOS and 'id="foco-horas"' in MOS, "en foco no se ve la nota de arriba"
     assert "Horas de Chile" in (FRONT / "miniaturas.js").read_text(encoding="utf-8")
     assert "Horas en UTC" in (FRONT / "diario.html").read_text(encoding="utf-8")
@@ -128,7 +128,7 @@ def test_la_linea_punteada_queda_explicada():
     assert "sinRotuloCese: !ampliada && !TARJETAS.foco" in MOS, "en foco la clave no se ve: ahí el rótulo sigue en el gráfico"
 
 
-@pytest.mark.parametrize("pagina", ["index", "mosaico", "diario", "comparacion", "archivo", "series", "swir"])
+@pytest.mark.parametrize("pagina", ["index", "mosaico", "diario", "comparacion", "archivo", "series", "swir", "metodo"])
 def test_credito_a_mirova_en_todas_las_vistas(pagina):
     html = (FRONT / (pagina + ".html")).read_text(encoding="utf-8")
     franja = html[html.index('<div class="credito-mirova"'):]

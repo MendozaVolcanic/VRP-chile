@@ -58,8 +58,8 @@
 <body>
 <header>
   <h1>VRP Chile: comparación con MIROVA</h1>
-  <div style="margin-top:6px;"><small>Pasada por pasada, cuánto se parecen a MIROVA la vía «código MIROVA» (producción) y K (la guardia). Se recalcula cada día.</small>
-  &nbsp; <a class="back" href="index.html">← Vista principal</a></div>
+  <div style="margin-top:6px;"><small>Pasada por pasada, cuánto se parecen a MIROVA la vía «código MIROVA» (producción) y K, el detector anterior, que se apagó en diciembre de 2026. Se recalcula cada día.</small>
+  &nbsp; <a class="back" href="index.html">← Vista principal</a> &nbsp; <a class="back" href="metodo.html">Método y cómo citar</a></div>
 </header><!-- credito-mirova --><div class="credito-mirova" style="padding:6px 20px;border-bottom:1px solid #1a3a5c;background:#0a1320;color:#b8c7d6;font-size:0.82rem;line-height:1.5;">Basado en el método <a href="https://www.mirovaweb.it/" target="_blank" rel="noopener" style="color:#4fc3f7;">MIROVA</a> (Coppola et al.), Universidad de Turín. Este tablero no es de MIROVA ni está afiliado a ella. <details style="display:inline-block;"><summary style="cursor:pointer;">Ver estos volcanes en MIROVA</summary><a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=355030" target="_blank" rel="noopener" style="color:#4fc3f7;">Isluga</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=355100" target="_blank" rel="noopener" style="color:#4fc3f7;">Láscar</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=355120" target="_blank" rel="noopener" style="color:#4fc3f7;">Lastarria</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357010" target="_blank" rel="noopener" style="color:#4fc3f7;">Tupungatito</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357040" target="_blank" rel="noopener" style="color:#4fc3f7;">Planchón-Peteroa</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357070" target="_blank" rel="noopener" style="color:#4fc3f7;">Nevados de Chillán</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357090" target="_blank" rel="noopener" style="color:#4fc3f7;">Copahue</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357110" target="_blank" rel="noopener" style="color:#4fc3f7;">Llaima</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357120" target="_blank" rel="noopener" style="color:#4fc3f7;">Villarrica</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357150" target="_blank" rel="noopener" style="color:#4fc3f7;">Puyehue-Cordón Caulle</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=358041" target="_blank" rel="noopener" style="color:#4fc3f7;">Chaitén</a></details></div><!-- /credito-mirova -->
 
 <!-- S205: queda sólo esta pestaña (las 1 a 3, previews de S115, se retiraron). La barra se conserva como rótulo de la
@@ -70,12 +70,12 @@
 
 <!-- S183: pestaña «Vía, K y MIROVA» (lógica en comparacion_via_k.js; datos de scripts/comparacion_via_k.py) -->
 <section class="pane active" id="pane-viak">
-  <div class="explain">Vía: el detector en uso. K: el anterior, que sigue como control. Silencio: MIROVA alertó y no publicamos, lo
+  <div class="explain">Vía: el detector en uso. K: el anterior, ya apagado. Silencio: MIROVA alertó y no publicamos, lo
   más grave. Falsa alarma: publicamos y MIROVA no vio nada. Protegida: alerta de 1 MW o más (en negrita en las tablas).
   <details><summary>Cómo leerlo</summary>Cada noche, cada satélite que pasa sobre un volcán es una pregunta: ¿hay calor anómalo en el
   cráter? MIROVA da su respuesta y nosotros la nuestra con dos detectores: la <b style="color:#66bb6a">vía «código
   MIROVA»</b> (en producción) y <b style="color:#ffb74d">K</b>
-  (el detector anterior, que sigue corriendo aparte como guardia). Sólo cuentan las pasadas que <b>los dos</b> procesaron,
+  (el detector anterior, apagado en diciembre de 2026). En las ventanas «Vía y K» sólo cuentan las pasadas que <b>los dos</b> procesaron,
   juzgadas con el mismo criterio del tablero. <b>Acierto</b>: MIROVA alertó y publicamos. <b>Silencio</b>: MIROVA alertó y
   no publicamos, lo más grave. <b>Falsa alarma</b>: MIROVA miró y no vio nada, y publicamos. Las alertas de 1 MW o más son
   las <b>protegidas</b>: no se puede perder ninguna. Las noches en que MIROVA no miró o vio calor fuera del volcán no se
@@ -88,7 +88,7 @@
   <!-- S196 (E3 de docs/CAMINO_INDEPENDENCIA_MIROVA.md): la franja diurna de MODIS, aparte de la nocturna. -->
   <h2 class="vk-h2">☀ MODIS de día</h2>
   <div class="explain">De día la luz del sol reflejada en nubes, salares o nieve se suma al calor, así que estas pasadas se cuentan aparte de
-  la noche. Por ahora sólo MODIS; K no procesa de día. Las ventanas de arriba no se aplican aquí.</div>
+  la noche. Por ahora sólo MODIS; K nunca procesó de día. Las ventanas de arriba no se aplican aquí.</div>
   <div class="stat" id="vk-dia-nota"></div>
   <div class="vk-cards" id="vk-dia-cards"></div>
   <div class="vk-scroll"><table class="vk-disc" id="vk-dia" data-descarga="MODIS_de_dia"></table></div>

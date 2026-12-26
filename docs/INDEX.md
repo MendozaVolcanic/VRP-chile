@@ -1,29 +1,34 @@
-# ÍNDICE MAESTRO DE DOCS — VRP Chile
-> Creado S105 (AUDIT_S105 acción P1). Clasifica SIN mover (limpieza física pospuesta).
-> Regla: al crear un doc nuevo, agregarlo acá. Al cerrar un frente, mover su entrada a HISTÓRICO.
->
-> **Puesto al día S123 (2026-08-09)** tras 18 sesiones sin mantención: este índice declaraba
-> AUDIT_S105 como "última auditoría vigente" mientras existían 6 auditorías integrales
-> posteriores, y ~25 docs S106-S123 no figuraban. Si vas a agregar un doc, agregá también
-> su fila acá **en la misma sesión** — la regla de arriba es vieja, lo que falló es cumplirla.
->
-> **S133**: volvió a fallar. Los seis docs de `s133/` y los dos de `s132/` se agregaron sólo
-> al revisar si se había cruzado contra los propios documentos del proyecto.
-> Escribir el doc y no indexarlo es la forma habitual del olvido: el doc existe, pero para
-> una sesión fría no existe.
+# Índice de documentos de VRP Chile
 
-## CANÓNICOS (fuente de verdad — leer estos primero)
+**Entra por [`README.es.md`](../README.es.md)** (o [`README.md`](../README.md), en inglés): dice qué es el sistema, cuánto coincide con MIROVA y
+cómo se corre. Después, los demás de esta tabla, según lo que busques.
+
+## Canónicos: lo que rige hoy
+
+Son siete. Si otro documento los contradice, valen éstos.
+
+| Documento | Qué responde |
+|---|---|
+| [`README.es.md`](../README.es.md) | Qué es, qué cubre, cuánto coincide con MIROVA y cómo citarlo. Es la única entrada |
+| [`GUIA_CARPETAS.md`](GUIA_CARPETAS.md) | Qué hay en cada carpeta del repositorio |
+| [`MISSION.md`](MISSION.md) | Qué se busca y las tres preguntas antes de tocar la detección |
+| [`MIROVA_DIVERGENCES.md`](MIROVA_DIVERGENCES.md) | En qué nos diferenciamos de MIROVA; el estado de cada diferencia va en su encabezado |
+| [`SINTOMAS.md`](SINTOMAS.md) | Qué está medido y qué cerrado para cada problema conocido. Se lee antes de proponer un cambio |
+| [`FICHA_SDA_VRP_CHILE.md`](FICHA_SDA_VRP_CHILE.md) | Ficha pública de transparencia algorítmica (Resolución CPLT N°372) e historial de versiones |
+| [`CLAUDE.md`](../CLAUDE.md) | Reglas de trabajo para quien modifica el proyecto, y dónde está el último traspaso |
+
+Un documento nuevo se anota más abajo, en la misma sesión en que se escribe. A esta tabla entra sólo si reemplaza a uno de los siete.
+
+## Evidencia: auditorías, resultados y guías
+
+Cada fila vale para su fecha: dice qué se midió entonces, no lo que rige hoy. Ningún archivo se movió al reordenar este índice (S241). Las rutas
+son relativas a `docs/`, salvo donde se indica.
 
 | Doc | Qué es | Desde |
 |---|---|---|
-| GUIA_CARPETAS.md | Qué contiene cada carpeta del repositorio, en inglés y español | S232 |
 | archivo/README_HASTA_S231.md | Portada del repositorio hasta S231, histórica (STATUS de la sesión 6 y monitor.bat están en tasks/_archive_s80/) | S232 |
-| MISSION.md | Misión vinculante: clon literal MIROVA, 3 preguntas | S22 |
-| MIROVA_DIVERGENCES.md | Catálogo vivo de divergencias vs MIROVA | S71+ |
-| **FICHA_SDA_VRP_CHILE.md** | **Ficha de transparencia algorítmica ante el CPLT (Resolución 372), documento público: cómo funciona el detector de producción (desde S186 la vía «código MIROVA» en los tres sensores, descrita al inicio de «Funcionamiento/lógica»), sesgos y el historial de versiones. La versión se numera al mergear (regla de CLAUDE.md, #1009)** | S110 |
 | **CLAUDE_HISTORIA.md** | **Copia íntegra del CLAUDE.md largo al commit `80aafc49e` con todas las marcas A113; el CLAUDE.md de la raíz es la versión operativa corta y remite acá con «(historia: …)». Leerlo antes de reabrir un frente cerrado o citar un número** | S173 |
 | **S158_CODIGO_MIROVA_VS_VRP_CHILE.md** | **El código operacional de MIROVA para VIIRS 750 (OSF zm62w) comparado punto por punto con lo que corría en S158 (K). Desde S186 ese código es la producción en los tres sensores (D34); lo que la vía decide fuera de él está en D36 de MIROVA_DIVERGENCES.md** | S158 |
-| **SINTOMAS.md** | **Índice por síntoma (magnitud baja, sobre-publicación, posición corrida, recall, A/B inerte, run verde sin datos): qué está medido, qué sigue abierto, qué no reabrir, con punteros a D-n, A-n y documentos. Leerlo antes de proponer una palanca; se actualiza en el mismo PR en que cambia una divergencia (A113)** | **S157** |
 | **AUDIT_S218_LECTURA_INSUMOS.md** | **Auditoría S218 de la lectura de insumos (tras la saturación de I04 de S217): lo que leemos de MODIS, VIIRS 375, VIIRS 750, Sentinel-2 y Landsat contra la documentación oficial y contra una segunda fuente (SDR de NOAA, producto de fuego de NASA), píxel a píxel. 5 frentes y 3 verificadores limpios; 60 hallazgos, 14 verificados, 0 refutados. Lectura de producción sana en MODIS, VIIRS 750 y SWIR; el techo de #1279 no es cota inferior (#1282); saturación escondida en V375 y banda 7 de Landsat doblada, confirmadas en parte; guardia K con lecturas sesgadas; 44 records MODIS quedaron NRT. Plan e informes fuera del repo, en `D:\vrp-trabajo\temporales\s218\`** | **S218** |
 | **AUDIT_S175.md** | **Auditoría S175 sobre el sistema corriendo después de la S160: 5 frentes con verificador de otro modelo (la vía MODIS «código MIROVA» en producción, VIIRS 375 contra MIROVA por volcán y por cenit, la identidad del pareo con MIROVA, decisiones y cierres S160 a S174, pendientes de S160). ⚠️ S175 VX (marca A113; el texto anterior decía que los aciertos «son la misma anomalía» y que la distancia del OCR «no sirve de vara», ver su §11.2): con la distancia de la tabla los aciertos no chocan en radio con nuestros píxeles, pero la identidad del foco no está medida (nulo 93 %); el recall por noche acepta otra pasada, la distancia del OCR discrepa de la tabla en el 19 % de las pasadas con ambas y el truncado del VRP es del OCR; un token mal pegado deja el NRT verde sin datos; la vigilancia de la guardia MODIS es ciega por volcán. Plan en `PLAN_AUDITORIA_S175.md`; informes en `experiments/_s175_audit/`** | **S175** |
 | S175_AUDITORIA_RESULTADOS.md | Traspaso de la sesión de la auditoría S175: estado, PR en borrador, pendientes y qué repetir (con marcas A113 de lo cambiado después) | S175 |
@@ -299,3 +304,18 @@
 - VILLARRICA_VIIRS375_OVERDETECTION.md — ¿resuelto o frente latente (A68)?
 - superpowers/plans/2026-05-30-daytime-modis-detection.md — daytime MODIS flag-OFF, A/B pendiente
 - superpowers/specs/2026-05-30-daytime-modis-detection-design.md — ídem, frente pausado no cerrado
+
+## Notas de mantención anteriores a S241
+
+> Creado S105 (AUDIT_S105 acción P1). Clasifica SIN mover (limpieza física pospuesta).
+> Regla: al crear un doc nuevo, agregarlo acá. Al cerrar un frente, mover su entrada a HISTÓRICO.
+>
+> **Puesto al día S123 (2026-08-09)** tras 18 sesiones sin mantención: este índice declaraba
+> AUDIT_S105 como "última auditoría vigente" mientras existían 6 auditorías integrales
+> posteriores, y ~25 docs S106-S123 no figuraban. Si vas a agregar un doc, agrega también
+> su fila acá **en la misma sesión**, la regla de arriba es vieja, lo que falló es cumplirla.
+>
+> **S133**: volvió a fallar. Los seis docs de `s133/` y los dos de `s132/` se agregaron sólo
+> al revisar si se había cruzado contra los propios documentos del proyecto.
+> Escribir el doc y no indexarlo es la forma habitual del olvido: el doc existe, pero para
+> una sesión fría no existe.

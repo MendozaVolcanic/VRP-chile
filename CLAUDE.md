@@ -23,7 +23,7 @@ de arranque desde S151 viven en `loop/activo` (`git ls-tree --name-only origin/l
 ```bash
 cd "C:/Users/nmend/OneDrive/Escritorio/claude/Volcanologia/VRP Chile"
 git fetch origin --prune && git pull --ff-only
-ls tasks/BLOQUE_ARRANQUE_S*.md | sort -V | tail -1
+git ls-tree --name-only origin/loop/activo tasks/ | grep -E 'BLOQUE_ARRANQUE_S[0-9]+\.md$' | sort -V | tail -1   # leerlo: git show origin/loop/activo:<esa ruta>
 ls docs/AUDIT_S*.md | sort -V | tail -1
 cat docs/MIROVA_DIVERGENCES.md
 ```

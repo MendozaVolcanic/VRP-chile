@@ -174,5 +174,5 @@ def test_los_globos_del_mapa_general_dicen_preliminar(pagina):
         deteccion = [x for x in globos if "VRP (tablero)" in x]
         assert volcan and deteccion, (display, globos)
         for x in volcan + deteccion:
-            assert ("Preliminar · paridad no medida" in x) is espera, x
+            assert ("Preliminar, sin referencia de MIROVA" in x) is espera, x
             assert "0.50" in x, x   # la potencia no cambia

@@ -7,11 +7,15 @@ name: Laboratorio, calor nocturno por sector (serie diaria)
 # experiments/_s194_areas/particion.py) y no toca la deteccion, data/mirova_equivalent/ ni ningun valor publicado.
 #
 # DISPARO (el cron de GitHub entrega cerca del 22 % de los disparos programados del repo, auditoria S219):
-# - Principal: workflow_run al terminar la sombra «codigo MIROVA» de los 11 (sombra-codigo-mirova.yml), que cron-job.org
-#   despacha cada dia a las 11:40 UTC (bloque S217; vigilada por nrt-monitor.yml con esCorridaDiaria). A esa hora el NRT
-#   ya proceso las pasadas nocturnas de la noche (despachos hh:10, ultima pasada nocturna hacia las 08 UTC + latencia de
-#   NASA). Asi no hace falta un trabajo nuevo en cron-job.org. Si alguien renombra la sombra (su `name`), el workflow_run
-#   deja de llegar sin aviso: lo vigila tests/test_sectores_por_campo_s223.py.
+# - Principal: workflow_run al terminar la sombra de los preliminares (sombra-34.yml), que cron-job.org despacha cada dia
+#   a las 11:01 UTC y termina entre las 11:55 y las 13:00 (vigilada por nrt-monitor.yml). S241: antes colgaba de la
+#   sombra de los 11, retirada. POR QUE esa hora sirve: la ultima pasada nocturna de los 11 es la de Aqua, cerca de las
+#   09 UTC, y el NRT ya la proceso; medido del 2026-12-10 al 12-26, al terminar esta sombra faltaba en
+#   data/mirova_equivalent/ una de 1242 pasadas nocturnas (la misma que faltaba al terminar la de los 11). Si alguien renombra la sombra (su `name`), el workflow_run deja
+#   de llegar sin aviso: lo vigila tests/test_sectores_por_campo_s223.py.
+# - Solo la corrida DIARIA de esa sombra: un despacho parcial (un volcan, fechas o medir; la carga de historia lanzo 12 el
+#   2026-12-25) lleva PARCIAL en el titulo y aqui se salta, en un grupo de concurrencia aparte para que no desplace a
+#   una corrida de verdad que este en espera.
 # - Respaldo: cron propio a las 14:37 UTC (minuto que no usa ningun otro cron del repo) y despacho a mano.
 # Correr dos veces el mismo dia no hace dano: si series.json no cambio, no hay commit.
 #
@@ -27,7 +31,7 @@ name: Laboratorio, calor nocturno por sector (serie diaria)
 # A43: "on" entre comillas (Norway Problem de YAML 1.1).
 "on":
   workflow_run:
-    workflows: ["Sombra codigo MIROVA (vias V750, V375 y MODIS, 11 Tier A)"]
+    workflows: ["Sombra de los 34 (vias codigo MIROVA, volcanes fuera del NRT)"]
     types: [completed]
     branches: [main]
   schedule:
@@ -38,11 +42,12 @@ permissions:
   contents: write
 
 concurrency:
-  group: sectores-laboratorio
+  group: sectores-laboratorio${{ github.event_name == 'workflow_run' && contains(github.event.workflow_run.display_title, 'PARCIAL') && '-parcial' || '' }}
   cancel-in-progress: false
 
 jobs:
   serie:
+    if: ${{ github.event_name != 'workflow_run' || !contains(github.event.workflow_run.display_title, 'PARCIAL') }}
     runs-on: ubuntu-24.04
     # 30: 11 pedidos ERA5 de hasta 60 s (ERA5_TIMEOUT_S) si Open-Meteo se cuelga, mas unos 5 min de serie y pruebas.
     timeout-minutes: 30

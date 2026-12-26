@@ -150,12 +150,12 @@ def test_workflow_diario_cuelga_de_la_sombra_y_publica_series_json():
     txt = WF.read_text(encoding="utf-8")
     wf = yaml.safe_load(txt)
     assert "on" in wf, "A43: \"on\" entre comillas"
-    sombra = yaml.safe_load((RAIZ / ".github" / "workflows" / "sombra-codigo-mirova.yml").read_text(encoding="utf-8"))
+    sombra = yaml.safe_load((RAIZ / ".github" / "workflows" / "sombra-34.yml").read_text(encoding="utf-8"))
     # POR QUÉ: workflow_run nombra al workflow por su `name`; si alguien lo renombra, la serie deja de rehacerse sin aviso.
     assert wf["on"]["workflow_run"]["workflows"] == [sombra["name"]]
     assert "schedule" in wf["on"] and "workflow_dispatch" in wf["on"]
     assert wf["permissions"] == {"contents": "write"}
-    assert wf["concurrency"]["group"] != "push-main"
+    assert wf["concurrency"]["group"].startswith("sectores-laboratorio")
     assert "--bajar-era5" in txt and "frontend/experimental/areas/series.json" in txt
     paso = next(s for j in wf["jobs"].values() for s in j["steps"] if "sparse-checkout" in (s.get("with") or {}))
     rutas = set(paso["with"]["sparse-checkout"].split())

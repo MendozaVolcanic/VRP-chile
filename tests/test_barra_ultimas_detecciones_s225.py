@@ -89,9 +89,9 @@ def test_barra_vacia_sin_ninguna_deteccion(tmp_path):
 
 def test_barra_dice_lo_que_resume_y_no_cuenta_volcanes_sin_nada():
     barra = _fuente(IDX, "buildAlertSummary")
-    assert '"Últimas detecciones (noche, 48 h, hora de Chile):"' in barra
+    assert '"Últimas detecciones (la mayor de la noche, 48 h, hora de Chile):"' in barra
     assert '"Sin detecciones nocturnas en las últimas 48 h"' in barra
-    assert re.search(r"\bultimasDeteccionesBarra\(VOLCANOES,\s*v => latestDetection\(", barra), "no usa la detección de la tarjeta"
+    assert re.search(r"\bultimasDeteccionesBarra\(VOLCANOES,\s*v => deteccionTitular\(", barra), "no usa la detección de la tarjeta"
     assert "ab-prelim" in barra and "horaTarjeta(det.datetime_utc)" in barra and "v.display" in barra
     assert 'ponerProvisorio(l, "marca-provisorio", det.rec)' in barra, "la barra no marca el dato provisorio (S219)"
     for viejo in ('"Sin anomalía"', '"Sin datos"', "paridad no medida", "Preliminares con anomalía", "Estado actual"):
@@ -149,7 +149,7 @@ def test_encabezados_sin_el_desglose_y_entrada_del_mosaico_llana():
     intro_vista = re.sub(r"<!--[\s\S]*?-->", "", intro)
     for jerga in ("Mirova-v1", "summit-only", "inner_radius_km", "MIROVA-equivalente"):
         assert jerga not in intro_vista, jerga
-    assert "última detección de noche en 48 h, hora de Chile" in intro_vista and "cada pasada nocturna" in intro_vista
+    assert "mayor detección de la última noche con calor, en 48 h, hora de Chile" in intro_vista and "cada pasada nocturna" in intro_vista
     assert 'id="periodo-rotulo"' in intro_vista, "initPeriodo escribe el período en ese span"
 
 

@@ -140,7 +140,7 @@ def test_todo_flujo_programado_trae_solo_la_punta():
             vistos += 1
             assert FORMA in bucle, f.name
         assert t.count(FORMA) == t.count("PROPIO=$(git rev-parse HEAD); SUBI=\n") == len(re.findall(r"&& SUBI=\$\(git rev-parse HEAD\) && git push( origin HEAD:main)? && exit 0", t)), f.name
-    assert vistos == 22, vistos
+    assert vistos == 18, vistos   # S241: 22 menos la sombra de los 11, la guardia K y sus vigilancias, más el aviso de protegidas
 
 
 def test_el_sync_de_mirova_trae_solo_la_punta():

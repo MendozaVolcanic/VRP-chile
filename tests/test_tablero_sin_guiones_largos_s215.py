@@ -48,7 +48,7 @@ def _archivos():
 def test_la_cobertura_incluye_laboratorio_css_y_json():
     # Si la lista de archivos perdiera una carpeta o una extensión, la prueba de arriba pasaría sin mirarla.
     nombres = {f.relative_to(FRONT).as_posix() for f in _archivos()}
-    for esperado in ("index.html", "experimental/index.html", "experimental/beyond-mirova.html",
+    for esperado in ("index.html", "experimental/index.html", "experimental/serie-detenida.html", "experimental/beyond-mirova.html",
                      "vista_volcan.css", "celular_index.css", "mirova_imgs_index.json",
                      "agua/Calbuco.geojson"):
         assert esperado in nombres, esperado
@@ -65,7 +65,7 @@ def test_ningun_guion_largo_ni_medio_en_texto_visible():
 
 def test_las_tres_vistas_usan_el_mismo_marcador_de_celda_vacia():
     # La raya de celda vacía pasó a «·» en index, diario y mosaico; ninguna usa otro marcador suelto en su lugar.
-    for nombre in ("index.html", "diario.html", "mosaico.html", "experimental/index.html"):
+    for nombre in ("index.html", "diario.html", "mosaico.html", "experimental/serie-detenida.html"):
         lits = [t for _, t, tipo in tvf.textos(FRONT / nombre) if tipo == "js"]
         assert "·" in lits, nombre + ": sin el marcador «·» de celda vacía"
         for otro in ("-", "s/d", "n/d", "N/A", "--"):
@@ -74,7 +74,7 @@ def test_las_tres_vistas_usan_el_mismo_marcador_de_celda_vacia():
 
 def test_el_nombre_de_puyehue_es_el_mismo_en_las_tres_vistas():
     # S221: index.html y mosaico.html toman el nombre de la lista compartida, frontend/volcanes.js
-    for nombre in ("volcanes.js", "diario.html", "experimental/index.html"):
+    for nombre in ("volcanes.js", "diario.html", "experimental/serie-detenida.html"):
         assert "Puyehue-Cordón Caulle" in (FRONT / nombre).read_text(encoding="utf-8"), nombre
 
 

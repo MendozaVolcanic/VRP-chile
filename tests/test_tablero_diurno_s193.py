@@ -261,7 +261,7 @@ def test_index_las_cifras_y_barras_del_periodo_son_nocturnas():
     # S225 (tarjeta simple): la detección diurna salió de la tarjeta (está en la página del volcán y en la revisión por
     # fecha); la tarjeta lee sólo la nocturna.
     assert "latestDetection(d.records, includeFarDistance, innerKm, true)" not in cards
-    assert "latestDetection(d.records, includeFarDistance, innerKm)" in cards
+    assert "deteccionTitular(d.records, includeFarDistance, innerKm)" in cards
 
 
 # ── (g): diario ─────────────────────────────────────────────────────────────────────────────────────────────────────

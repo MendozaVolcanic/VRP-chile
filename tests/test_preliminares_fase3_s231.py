@@ -63,7 +63,7 @@ def test_clase_del_json_y_caida_a_la_tabla_fija():
         "const f = (v, K) => { const e = E.evaluacionDe(v, K); return e && [e.clase, e.corto, /2026-12-21 02:50/.test(e.largo)]; };"
         "process.stdout.write(JSON.stringify([f(P('MochoChoshuenco'), J), f(P('MochoChoshuenco'), null), f(P('Taapaca'), J),"
         " f(P('Antuco'), J), f(P('Callaqui'), J), f({name: 'Lascar'}, J)]));")
-    assert out[0] == ["aislada", "Detecciones sueltas", True]          # recalculada
+    assert out[0] == ["aislada", "Aisladas, pueden ser ruido", True]          # recalculada
     assert out[1] == ["fuente_dudosa", "Fuente repetida, sin confirmar", False]   # sin archivo: la foto de S230
     assert out[2][0] == "sin_publicadas" and out[2][1] == "Sin detecciones publicadas" and out[2][2]
     assert out[3][0] == "aislada" and out[3][2] is False               # clase desconocida: tabla fija

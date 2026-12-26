@@ -619,7 +619,7 @@ def avisos_via(flag, encendido, prod, vols=None, sensor=SENSOR):
         return [f"no se pudo leer {FLAGS_VIA[sensor]} de pipeline.profile: no se sabe si la vía está encendida"]
     if flag and encendido is None:
         return [f"el flag de la vía de {e} está encendido en producción y no hay ningún record {e} de la vía: la "
-                "vía no está escribiendo (o cae siempre a K) y guardia y producción son lo mismo"]
+                "vía no está escribiendo (o cae siempre a K): se publica con el detector anterior"]
     if not (flag and encendido):
         return []
     av = []
@@ -635,7 +635,7 @@ def avisos_via(flag, encendido, prod, vols=None, sensor=SENSOR):
             hasta = (f"la vía sólo hasta el {ultima_via}" if ultima_via
                      else "ningún record suyo desde el encendido es de la vía")  # VPR959-04: nunca un None en la issue
             av.append(f"producción de {v} escribe {e} hasta el {ultima} y {hasta}: en {v} la vía dejó de correr (o "
-                      "cae a K) y lo que se compara con la guardia es K contra K")
+                      "cae a K): ahí se publica con el detector anterior")
     return av
 
 

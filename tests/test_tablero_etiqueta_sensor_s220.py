@@ -47,7 +47,7 @@ import test_tablero_evolucion_como_mirova_s184 as E  # noqa: E402
 RAIZ = Path(__file__).resolve().parents[1]
 FRONT = RAIZ / "frontend"
 MODULO = FRONT / "etiqueta_sensor.js"
-PAGINAS = ["index.html", "diario.html", "mosaico.html", "experimental/index.html", "experimental/beyond-mirova.html"]
+PAGINAS = ["index.html", "diario.html", "mosaico.html", "experimental/serie-detenida.html", "experimental/beyond-mirova.html"]
 GUALLATIRI = RAIZ / "data" / "sombra_34" / "Guallatiri.json"
 # Campos del record real que usa el tooltip (data/sombra_34/Guallatiri.json, origin/main 042a916c0).
 REC_GUALLATIRI = {
@@ -261,6 +261,8 @@ INTERNAS = {"sensorGroup", "ourSensorBucket", "mirovaSensorBucket", "mirovaBucke
             "grupoSensor"}   # S220 (#1310): azufral.js agrupa la clave para elegir el radio del aviso de El Azufral; no se muestra
 # Lecturas que no son ninguna de las clases automáticas, una por una con su motivo. (archivo, fragmento de la línea).
 EXPLICITAS = [
+    ("mayor_noche.js", 'const s = String(det.rec.sensor || "");',
+     "S241: la clave cruda sólo sirve para buscar la otra banda de la misma pasada; el texto dice «VIIRS 375 m» o «VIIRS 750 m»"),
     ("tif_pasada.js", 'return m && r.sensor ? volcan + "_" + m[1]',
      "S240: nombre del GeoTIFF en vrp-chile-geotiff, que lleva la clave cruda; no se muestra en el botón"),
     ("miniaturas.js", 'return KmzPixeles.nombreArchivo(label, entrada.sensor, entrada.datetime_utc, "png");',

@@ -25,8 +25,8 @@ import scripts.vigilancia_guardia_viirs as vgv  # noqa: E402
 
 REGLA_MODD = ROOT / "experiments" / "_s171_modd_adopcion" / "REGLA_REVERSION_MODD_BORRADOR.md"
 REGLA_VIIRS = ROOT / "experiments" / "_s176_v375e_adopcion" / "REGLA_REVERSION_V375E_BORRADOR.md"
-WF_MODIS = ROOT / ".github" / "workflows" / "vigilancia-guardia-modis.yml"
-WF_VIIRS = ROOT / ".github" / "workflows" / "vigilancia-guardia-viirs.yml"
+WF_MODIS = ROOT / ".github" / "workflows" / "_archive" / "vigilancia-guardia-modis.yml"
+WF_VIIRS = ROOT / ".github" / "workflows" / "_archive" / "vigilancia-guardia-viirs.yml"
 
 CANDIDATA = {"volcano": "NevadosDeChillan", "fecha_utc": "2026-11-21 06:00", "vrp_mirova_mw": 3.2}
 

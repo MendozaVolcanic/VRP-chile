@@ -109,12 +109,11 @@ Si se mergea antes, o si un trabajo se apaga después, estos son los issues que 
 | `Cadencia: pages-deploy.yml sin corrida verde en 4 h` | (S223) el sitio publicado no tuvo ningún despliegue VERDE en 4 h; una corrida roja no cuenta, porque deja el tablero con los datos de la última vez | termina un despliegue verde |
 | `Cadencia: vigilancia-pages.yml sin corrida en 5 h` | (S223) la revisión del sitio servido no terminó en 5 h (corre tras cada despliegue verde; los del bot la piden con un job propio) | termina una revisión |
 | `Cadencia: reproc-watchdog.yml sin corrida en 30 h` | (S223) el vigilante de reprocesos no corrió en 30 h (cron de GitHub cada hora; en 30 días llegó unas 2,5 veces al día) | termina una corrida del vigilante |
-| `Cadencia: vigilancia-guardia-modis.yml sin corrida en 32 h` | (S223) la vigilancia de la guardia K de MODIS no corrió en 32 h | termina una corrida de esa vigilancia |
-| `Cadencia: vigilancia-guardia-viirs.yml sin corrida en 32 h` | (S223) lo mismo para VIIRS | termina una corrida de esa vigilancia |
+| `Cadencia: aviso-protegidas.yml sin corrida en 32 h` | (S241) el aviso diario de alertas de MIROVA de 1 MW o más que no publicamos no corrió en 32 h; reemplaza a las vigilancias de la guardia K, retiradas | termina una corrida de ese aviso |
 | `Cadencia: vigilar-osf-mirova.yml sin corrida en 216 h` | (S223) la vigilancia semanal del OSF de MIROVA no corrió en 9 días | termina una corrida |
 | `Cadencia: audit-weekly.yml sin corrida en 192 h` | (S223) la auditoría semanal de paridad no corrió en 8 días | termina una corrida |
 | `Cadencia: controles-datos.yml sin corrida en 192 h` | (S236) los controles semanales de los datos publicados no corrieron en 8 días: nadie recalcula si los records son coherentes | termina una corrida, tras la auditoría semanal, por su cron o a mano |
-| `Cadencia: laboratorio-nhi.yml sin corrida en 36 h` | (S231) la serie diaria del laboratorio NHI (Sentinel-2 y Landsat, no toca el tablero operacional) no corrió en 36 h; corre tras la sombra de las 11:40 UTC, con cron de respaldo a las 15:23 UTC | termina una corrida, verde o roja (una roja abre su propio issue) |
+| `Cadencia: laboratorio-nhi.yml sin corrida en 36 h` | (S231) la serie diaria del laboratorio NHI (Sentinel-2 y Landsat, no toca el tablero operacional) no corrió en 36 h; corre tras la sombra de los preliminares (11:01 UTC; S241), con cron de respaldo a las 15:23 UTC | termina una corrida, verde o roja (una roja abre su propio issue) |
 | `Cadencia: cobertura-sombra-34.yml sin corrida verde en 36 h` | (S235) la publicación de las pasadas no medidas de la sombra de los 34 no terminó verde en 36 h; sin ella la alarma de pasadas perdidas queda ciega | termina una corrida verde |
 | `Cadencia: vigilancia-cadencia.yml sin corrida en 3 h` | la abre `nrt-monitor.yml` si la vigilancia misma no corrió en 3 h (por ejemplo, si alguien renombró `nrt.yml`) | la vigilancia vuelve a correr al terminar una corrida del NRT |
 
@@ -173,6 +172,12 @@ hasta 19,5 h después; con el de S220, la regla pasa a alerta a las 2,5 h siempr
 tardar 7,5 h después. Eso supone que el monitor corre a su hora. Si muere todo cron-job.org (cuenta o token), el
 monitor también vuelve al cron de GitHub; entonces el primer aviso lo da la vigilancia de cadencia al terminar la
 siguiente corrida del NRT por cron de GitHub, que ve al monitor sin corrida en 8 h.
+
+### Un trabajo que sobra: la sombra de los 11 (S241)
+
+`sombra-codigo-mirova.yml` se retiró (aprobado por Nicolás el 2026-12-26). Su trabajo de las 11:40 UTC en cron-job.org ya
+no hace falta y sólo tú puedes borrarlo. Mientras exista no hace daño: el despacho corre unos segundos, sin credenciales,
+y termina verde. Después de borrarlo, el archivo del repositorio también se puede borrar.
 
 ## 7. El header `X-GitHub-Api-Version` tiene fecha de término
 

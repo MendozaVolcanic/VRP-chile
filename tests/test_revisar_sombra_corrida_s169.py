@@ -29,7 +29,7 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-WF = ROOT / ".github" / "workflows" / "sombra-codigo-mirova.yml"
+WF = ROOT / ".github" / "workflows" / "_archive" / "sombra-codigo-mirova.yml"   # S241: retirada; se conserva como molde
 VOLCAN = "Lascar"
 SENSORES = {"MODIS": "MODIS_AQUA", "VIIRS750": "VIIRS_NOAA20_750", "VIIRS375": "VIIRS_NOAA20"}
 PLATAFORMAS = ["MODIS_TERRA", "MODIS_AQUA", "VIIRS_SNPP", "VIIRS_NOAA20", "VIIRS_NOAA21",

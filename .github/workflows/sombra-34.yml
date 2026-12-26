@@ -32,6 +32,13 @@ run-name: >-
 # carga de GitHub en el minuto 0.
 # Costo: ~34 jobs de ~15 a 17 min, unos 550 a 600 min de runner por dia (repo publico, sin tope propio de minutos).
 #
+# UNA VEZ AL DIA (S241, aprobado por Nicolas el 2026-12-26): la corrida diaria completa es la que despacha cron-job.org a
+# las 11:01 UTC. El cron de GitHub (13:07, llega entre las 17 y las 23 UTC) queda de respaldo: el trabajo `plan` mira si la
+# diaria termino y el cron repite solo los volcanes que fallaron; si no llego, o no se puede saber, corre los 42. POR QUE:
+# la segunda corrida completa releia todo para hallar el 1,5 % de las pasadas, y la del dia siguiente las recoge igual
+# (busca 8 dias hacia atras). Que se atrasa: una pasada que NASA publica despues de las 11 UTC se ve al dia siguiente, en
+# vez de esa tarde. scripts/repetir_sombra_34.py; prueba en tests/test_repetir_sombra_34_s241.py.
+#
 # ARRANQUE: igual que la sombra de los 11, scripts/ventana_sombra.py no devuelve ventana antes del 2026-11-03 (Suomi
 # NPP cesa el 2026-11-02 13:00 UTC: otro regimen) y cada job sale en segundos. Encender esto es el merge, que decide
 # Nicolas (A45).
@@ -68,7 +75,29 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # S241: que volcanes puede saltar el respaldo. Si este trabajo falla, `listos` queda vacio y se miden todos.
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      listos: ${{ steps.listos.outputs.listos }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: scripts/repetir_sombra_34.py
+          sparse-checkout-cone-mode: false
+      - name: Volcanes que la diaria de hoy ya midio
+        id: listos
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/repetir_sombra_34.py | tee -a "$GITHUB_OUTPUT"
+
   process:
+    needs: plan
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04  # fijado como el NRT (ubuntu-latest migra a 26.04 desde el 2026-10-19)
     timeout-minutes: 100
     permissions:
@@ -92,7 +121,11 @@ jobs:
         id: plan
         env:
           DISPATCH_VOLCANO: ${{ github.event.inputs.volcano }}
+          YA_MEDIDO: ${{ contains(fromJson(needs.plan.outputs.listos || '[]'), matrix.volcano) }}
         run: |
+          if [ "$YA_MEDIDO" = "true" ]; then
+            echo "correr=false" >> "$GITHUB_OUTPUT"; echo "Salto ${{ matrix.volcano }}: la corrida diaria de hoy ya lo midio"; exit 0
+          fi
           if [ -n "$DISPATCH_VOLCANO" ] && [ "$DISPATCH_VOLCANO" != "${{ matrix.volcano }}" ]; then
             echo "correr=false" >> "$GITHUB_OUTPUT"; echo "Salto ${{ matrix.volcano }} (filtro $DISPATCH_VOLCANO)"; exit 0
           fi

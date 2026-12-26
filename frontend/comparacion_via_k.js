@@ -1,6 +1,6 @@
 // S183: pestaña «Vía, K y MIROVA» de comparacion.html.
 // POR QUÉ (tarea del 2026-11-14): ver, sin abrir scripts, si la vía «código MIROVA» (producción) se parece más a MIROVA que K
-// (el detector anterior, hoy de guardia). La página NO recalcula nada: lee data/audit_continuous/comparacion_via_k.json,
+// (el detector anterior, que corrió de guardia hasta S241). La página NO recalcula nada: lee data/audit_continuous/comparacion_via_k.json,
 // que escribe scripts/comparacion_via_k.py una vez al día con el predicado del tablero. Las métricas se juzgan por
 // noche-satélite y sólo en pasadas que los dos detectores procesaron.
 // Guard: tests/test_comparacion_via_k_s183.py (los campos que lee esta página existen en la salida del script).
@@ -16,9 +16,12 @@
   const REFS = [["tabla", "Tabla de MIROVA (lo más creíble)"], ["combinado", "Tabla más lectura de imagen (OCR)"]];
   // Historia: desde marzo de 2026 hasta el día antes de la adopción de cada sensor, K del estado guardado en el tag
   // pre-s180-reemplazo-historia. Desde la adopción: K de la guardia. Cada día cae en una sola ventana.
-  const VENTS = [["historia", "Historia: desde marzo hasta la adopción"], ["adopcion", "Desde la adopción"]];
+  // S241 (aprobado por Nicolás el 2026-12-26): K se apagó. «Producción hoy» es sólo la vía contra MIROVA y sigue cada día;
+  // las otras dos quedan cerradas en la última noche que corrió K.
+  const VENTS = [["hoy", "Producción hoy"], ["adopcion", "Vía y K, desde la adopción hasta que K se apagó"], ["historia", "Vía y K, desde marzo hasta la adopción"]];
+  const sinK = () => st.vent === "hoy";
   const COLOR = { via: "#66bb6a", k: "#ffb74d", mir: "#ef5350", gris: "#7a8fa6" };
-  const st = { ref: "tabla", vent: "adopcion", vol: "NevadosDeChillan", sens: "MODIS", soloProt: false, d: null };   // S223: abre en «Desde la adopción». POR QUÉ: quien mira la página de turno necesita primero cómo anda hoy el detector de producción; la historia de marzo a noviembre queda a un clic
+  const st = { ref: "tabla", vent: "hoy", vol: "NevadosDeChillan", sens: "MODIS", soloProt: false, d: null };   // S223 y S241: abre en «Producción hoy». POR QUÉ: quien mira la página de turno necesita primero cómo anda hoy el detector de producción; la historia de marzo a noviembre queda a un clic
   const $ = id => document.getElementById(id);
   const pct = x => x == null ? "sin dato" : (100 * x).toFixed(1).replace(".", ",") + " %";
   // S239: la alerta de 1 MW o más (protegida) va en negrita; los MW están escritos, la palabra se repetía en cada fila.
@@ -62,12 +65,29 @@
   }
   const lejania = q => q == null ? null : -Math.abs(Math.log(q));
 
+  // S241: tarjeta de una franja con la vía sola (de día, y la ventana «hoy» de noche).
+  function tarjetaVia(titulo, tramo, v, falsas) {
+    return `<div class="card vk-card"><h3>${titulo} <span class="vk-n">${tramo}</span></h3>
+      <table><tr><th></th><th style="color:${COLOR.via}">vía</th></tr>
+      <tr><td>Alertas de MIROVA publicadas (recall)</td><td>${pct(v.recall)}</td></tr>
+      <tr><td>&nbsp;&nbsp;aciertos / silencios</td><td>${v.TP} / ${v.FN}</td></tr>
+      <tr><td>Precisión</td><td>${pct(v.precision)}</td></tr>
+      <tr><td>&nbsp;&nbsp;falsas alarmas en ${falsas}</td><td>${v.FP} de ${v.FP + v.TN}</td></tr>
+      <tr><td>Protegidas (1 MW o más) perdidas</td><td>${v.protegidas_perdidas} de ${v.protegidas}</td></tr>
+      <tr><td>VRP nuestro / MIROVA (mediana; 1 = igual)</td><td>${num(v.mediana_cociente)}</td></tr>
+      </table></div>`;
+  }
+
   function pintarTarjetas() {
     const cont = $("vk-cards"); cont.innerHTML = "";
     SENS.forEach(([b, nom]) => {
       const r = st.d.resultados[`${st.ref}|${st.vent}|${b}`];
       if (!r) return;
       const v = r.via, k = r.k, rg = rango(b);
+      if (sinK()) {
+        cont.insertAdjacentHTML("beforeend", tarjetaVia(nom, `${rg ? rg[0] + " a " + rg[1] : ""} · ${r.n_pasadas} pasadas`, v, "noches tranquilas"));
+        return;
+      }
       cont.insertAdjacentHTML("beforeend", `<div class="card vk-card"><h3>${nom}
         <span class="vk-n">${rg ? rg[0] + " a " + rg[1] : ""} · ${r.n_pasadas_pareadas} pasadas de los dos</span></h3>
         <table><tr><th></th><th style="color:${COLOR.via}">vía</th><th style="color:${COLOR.k}">K</th></tr>
@@ -92,7 +112,7 @@
         const p = r && r.por_volcan && r.por_volcan[vol];
         if (!p) { h += "<td class='vk-n'>sin pasadas</td>"; return; }
         const c = m => `${m.TP} de ${m.TP + m.FN} · ${m.FP}`;
-        h += `<td><span style="color:${COLOR.via}">${c(p.via)}</span><br><span style="color:${COLOR.k}">${c(p.k)}</span></td>`;
+        h += `<td><span style="color:${COLOR.via}">${c(p.via)}</span>${p.k ? `<br><span style="color:${COLOR.k}">${c(p.k)}</span>` : ""}</td>`;
       });
       h += "</tr>";
     });
@@ -105,7 +125,7 @@
     const svg = $("vk-franja");
     if (!rg) { svg.innerHTML = ""; $("vk-franja-nota").textContent = "Esta ventana no tiene ese sensor."; return; }
     const t0 = Date.parse(rg[0] + "T00:00:00Z"), t1 = Date.parse(rg[1] + "T00:00:00Z") + 86400000;
-    const W = 900, H = 160, x0 = 70, x1 = W - 10, filas = [["MIROVA", 34], ["vía", 82], ["K", 130]];
+    const W = 900, H = sinK() ? 112 : 160, x0 = 70, x1 = W - 10, filas = [["MIROVA", 34], ["vía", 82], ["K", 130]].slice(0, sinK() ? 2 : 3);
     const X = d => x0 + (x1 - x0) * (Date.parse(d + "T12:00:00Z") - t0) / (t1 - t0);
     let g = filas.map(([n, y]) => `<text x="4" y="${y + 4}" class="vk-et">${n}</text><line x1="${x0}" x2="${x1}" y1="${y}" y2="${y}" class="vk-eje"/>`).join("");
     const meses = [];
@@ -124,11 +144,11 @@
       const x = X(n.noche).toFixed(1), l = lab(n), pr = prot(n);
       const tip = `${n.noche} ${n.sat}: MIROVA ${l === "pos" ? "alerta " + num(n.vrp_mirova) + " MW" : l === "neg" ? "miró y no vio nada" : "sin juicio"}; `
         + `vía ${n.via_pub == null ? "sin record" : n.via_pub ? "publica " + num(n.via_vrp) + " MW" : "calla"} (${lugar(n.via_dc, n.via_dmc)}); `
-        + `K ${n.k_pub == null ? "sin record" : n.k_pub ? "publica " + num(n.k_vrp) + " MW" : "calla"} (${lugar(n.k_dc, n.k_dmc)}${n.k_fuente ? ", " + n.k_fuente : ""})`;
+        + (sinK() ? "" : `K ${n.k_pub == null ? "sin record" : n.k_pub ? "publica " + num(n.k_vrp) + " MW" : "calla"} (${lugar(n.k_dc, n.k_dmc)}${n.k_fuente ? ", " + n.k_fuente : ""})`);
       const ym = 34 + dy(n);
       if (l === "pos") { nAl++; g += `<circle cx="${x}" cy="${ym}" r="${pr ? 5 : 3}" fill="${COLOR.mir}"><title>${esc(tip)}</title></circle>`; }
       else if (l === "neg") g += `<circle cx="${x}" cy="${ym}" r="2.5" fill="none" stroke="${COLOR.gris}"><title>${esc(tip)}</title></circle>`;
-      [["via_pub", 82 + dy(n), COLOR.via], ["k_pub", 130 + dy(n), COLOR.k]].forEach(([c, y, col]) => {
+      [["via_pub", 82 + dy(n), COLOR.via], ["k_pub", 130 + dy(n), COLOR.k]].slice(0, sinK() ? 1 : 2).forEach(([c, y, col]) => {
         if (n[c] === 1) g += `<circle cx="${x}" cy="${y}" r="3.5" fill="${col}"><title>${esc(tip)}</title></circle>`;
         else if (n[c] === 0 && l === "pos") {
           if (c === "via_pub") nSilV++; else nSilK++;
@@ -139,11 +159,16 @@
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
     svg.innerHTML = g;
     $("vk-franja-nota").textContent = sel.length
-      ? `${nAl} noches-satélite con alerta de MIROVA; silencios: vía ${nSilV}, K ${nSilK}. Dentro de cada fila, un renglón por satélite (de arriba abajo: ${sats.join(", ")}). Pasa el puntero sobre un punto para ver el detalle.`
+      ? `${nAl} noches-satélite con alerta de MIROVA; silencios: vía ${nSilV}${sinK() ? "" : ", K " + nSilK}. Dentro de cada fila, un renglón por satélite (de arriba abajo: ${sats.join(", ")}). Pasa el puntero sobre un punto para ver el detalle.`
       : "Sin noches con alerta de MIROVA ni publicaciones en esta ventana.";
   }
 
   function pintarDesacuerdos() {
+    if (sinK()) {   // S241: sin K no hay desacuerdo que listar; se dice, no se deja la tabla vacía
+      $("vk-disc-nota").textContent = `K dejó de correr el ${st.d.meta.guardia_hasta || "26 de diciembre de 2026"}. Para ver en qué noches no coincidían, elige arriba una de las ventanas «Vía y K».`;
+      $("vk-disc").innerHTML = "";
+      return;
+    }
     const filas = [];
     SENS.forEach(([b, nom]) => {
       const rg = rango(b); if (!rg) return;
@@ -196,16 +221,7 @@
     const v = r.via;
     $("vk-dia-nota").textContent = `Desde ${fr.dia_desde} hasta ${st.d.meta.hoy}: ${r.n_pasadas} pasadas MODIS diurnas de la vía; `
       + `${v.TP + v.FN + v.FP + v.TN} días-satélite juzgados contra MIROVA (los demás, MIROVA no listó la pasada o vio calor fuera del volcán).`;
-    cont.insertAdjacentHTML("beforeend", `<div class="card vk-card"><h3>MODIS de día
-      <span class="vk-n">${fr.dia_desde} a ${st.d.meta.hoy} · sólo la vía</span></h3>
-      <table><tr><th></th><th style="color:${COLOR.via}">vía</th></tr>
-      <tr><td>Alertas de MIROVA publicadas (recall)</td><td>${pct(v.recall)}</td></tr>
-      <tr><td>&nbsp;&nbsp;aciertos / silencios</td><td>${v.TP} / ${v.FN}</td></tr>
-      <tr><td>Precisión</td><td>${pct(v.precision)}</td></tr>
-      <tr><td>&nbsp;&nbsp;falsas alarmas en días tranquilos</td><td>${v.FP} de ${v.FP + v.TN}</td></tr>
-      <tr><td>Protegidas (1 MW o más) perdidas</td><td>${v.protegidas_perdidas} de ${v.protegidas}</td></tr>
-      <tr><td>VRP nuestro / MIROVA (mediana; 1 = igual)</td><td>${num(v.mediana_cociente)}</td></tr>
-      </table></div>`);
+    cont.insertAdjacentHTML("beforeend", tarjetaVia("MODIS de día", `${fr.dia_desde} a ${st.d.meta.hoy} · sólo la vía`, v, "días tranquilos"));
     const lb = n => st.ref === "tabla" ? n.lab_tabla : n.lab_comb;
     const pr = n => !!(st.ref === "tabla" ? n.prot_tabla : n.prot_comb);
     const filas = DIAS.filter(n => lb(n) === "pos" || n.via_pub === 1)
@@ -227,7 +243,7 @@
     const avisos = (m.avisos || []).slice();
     if (edadH > 48) avisos.push(`Este cálculo tiene ${Math.round(edadH / 24)} días: el refresco diario no está corriendo (workflow «Comparacion via, K y MIROVA»).`);
     $("vk-avisos").innerHTML = avisos.map(a => `<div class="vk-aviso">⚠️ ${esc(a)}</div>`).join("");
-    $("vk-estado").textContent = `Calculado el ${m.generado_utc.slice(0, 16).replace("T", " ")} UTC · última pasada en la tabla de MIROVA: ${(m.ultima_fila_tabla_mirova || "sin dato").slice(0, 16)} · guardia K hasta: ${m.guardia_hasta || "sin dato"} · adopción de la vía: MODIS ${m.adopcion.MODIS}, VIIRS ${m.adopcion.VIIRS375}.`;
+    $("vk-estado").textContent = `Calculado el ${m.generado_utc.slice(0, 16).replace("T", " ")} UTC · última pasada en la tabla de MIROVA: ${(m.ultima_fila_tabla_mirova || "sin dato").slice(0, 16)} · última noche con K: ${m.guardia_hasta || "sin dato"} · adopción de la vía: MODIS ${m.adopcion.MODIS}, VIIRS ${m.adopcion.VIIRS375}.`;
   }
 
   function pintar() {
@@ -250,6 +266,9 @@
     } catch (e) {
       $("vk-avisos").innerHTML = `<div class="vk-aviso">⚠️ No pude leer ${esc(URL_JSON)} (${esc(e.message)}).</div>`;
       return;
+    }
+    if (!(st.d.meta.ventanas || {}).hoy) {   // cálculo anterior a S241: hasta el próximo refresco sólo hay ventanas con K
+      VENTS.shift(); st.vent = "adopcion";
     }
     prepararNoches(st.d);
     prepararDias(st.d);

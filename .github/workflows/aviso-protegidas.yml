@@ -1,0 +1,107 @@
+name: Aviso diario, MIROVA alerto y no publicamos
+
+# S241 (aprobado por Nicolas el 2026-12-26). Reemplaza a las cuatro corridas de la guardia K (guardia-k-modis.yml,
+# guardia-k-viirs.yml y sus vigilancias, en _archive/).
+# POR QUE: que MIROVA vea un crater caliente (1 MW o mas) y el tablero no lo muestre es la falla mas grave para quien esta
+# de turno, y tiene que saberse el mismo dia. Ese aviso salia de la vigilancia de la guardia, pero no necesita al detector
+# anterior: scripts/aviso_protegidas.py compara solo produccion con MIROVA, con el mismo criterio de antes, en los tres
+# sensores. No baja nada de NASA. No cambia ningun dato publicado: abre un issue.
+#
+# DISPARO (el cron de GitHub entrega cerca del 22 % de los disparos programados del repo, auditoria S219):
+# - Principal: workflow_run al terminar la corrida diaria de los preliminares (sombra-34.yml), que cron-job.org despacha a
+#   las 11:01 UTC. A esa hora el NRT ya proceso la noche de los 11 y MIROVA ya la publico: el aviso llega cerca del
+#   mediodia UTC, y no hacia la medianoche como con la guardia. Un despacho parcial de esa sombra (PARCIAL en el titulo)
+#   se salta, en un grupo de concurrencia aparte.
+# - Respaldo: cron a las 22:45 UTC, que ademas alcanza las pasadas de dia. Correr dos veces no hace dano: si el issue
+#   esta abierto, se comenta.
+# A este flujo lo vigila vigilancia-cadencia.yml (VIGILADOS_CADENCIA en scripts/nrt_monitor_decision.js, 32 h).
+# Prueba: tests/test_aviso_protegidas_s241.py. A43: "on" entre comillas.
+"on":
+  workflow_run:
+    workflows: ["Sombra de los 34 (vias codigo MIROVA, volcanes fuera del NRT)"]
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: "45 22 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  # Grupo propio; el push lleva su bucle de reintento (contrato G4: grupo push-main O reintento, no ambos).
+  group: aviso-protegidas${{ github.event_name == 'workflow_run' && contains(github.event.workflow_run.display_title, 'PARCIAL') && '-parcial' || '' }}
+  cancel-in-progress: false
+
+jobs:
+  avisar:
+    if: ${{ github.event_name != 'workflow_run' || !contains(github.event.workflow_run.display_title, 'PARCIAL') }}
+    runs-on: ubuntu-24.04  # fijado como el NRT
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Install deps
+        run: pip install pyyaml
+
+      # La referencia fresca va a una carpeta temporal: una alerta de anoche tiene que poder avisar hoy, y el snapshot del
+      # repo solo lo refresca el auto-audit semanal.
+      - name: Referencia fresca de MIROVA (Mirova-v1)
+        run: |
+          mkdir -p "$RUNNER_TEMP/ref"
+          curl -fsSL -o "$RUNNER_TEMP/ref/registro_vrp_consolidado.csv" \
+            https://raw.githubusercontent.com/MendozaVolcanic/Mirova-v1/main/monitoreo_satelital/registro_vrp_consolidado.csv
+          curl -fsSL -o "$RUNNER_TEMP/ref/registro_vrp_ocr.csv" \
+            https://raw.githubusercontent.com/MendozaVolcanic/Mirova-v1/main/monitoreo_satelital/registro_vrp_ocr.csv
+
+      - name: Comparar produccion con MIROVA
+        id: comparar
+        run: |
+          python scripts/aviso_protegidas.py --cons "$RUNNER_TEMP/ref/registro_vrp_consolidado.csv" \
+            --ocr "$RUNNER_TEMP/ref/registro_vrp_ocr.csv"
+
+      # Antes del commit a proposito: si el push falla, el aviso ya salio.
+      - name: Abrir o comentar los issues
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: python scripts/aviso_protegidas.py --abrir-issues
+
+      # Un aviso que no corre no da error, da silencio: si la comparacion o los issues caen, se dice con otro issue.
+      - name: Falla en voz alta
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          T="Aviso contra MIROVA: el flujo fallo"
+          C="La corrida $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID de aviso-protegidas.yml no termino. Mientras no corra, nadie avisa cada dia si MIROVA publico una alerta de 1 MW o mas que el tablero no muestra."
+          N=$(T="$T" gh issue list --state open --limit 200 --json number,title --jq '[.[] | select(.title | startswith(env.T))][0].number // empty')
+          if [ -z "$N" ]; then gh issue create --title "$T: $(date -u +%F)" --body "$C"; else gh issue comment "$N" --body "$C"; fi
+
+      - name: Commit results
+        if: always() && steps.comparar.outcome == 'success'
+        run: |
+          set +e
+          git config user.name  "vrp-bot"
+          git config user.email "vrp-bot@github-actions"
+          git add data/audit_continuous/aviso_protegidas_latest.json data/audit_continuous/aviso_protegidas_history.jsonl
+          git diff --staged --quiet && { echo "no changes"; exit 0; }
+          git commit -m "aviso(auto): alertas de MIROVA de 1 MW o mas contra produccion (S241)"
+          PROPIO=$(git rev-parse HEAD); SUBI=
+          for attempt in 1 2 3 4 5; do
+            # S238: sólo la punta de main (un merge ajeno bajaba 1 GB de historia), y encima el commit propio. SUBI: si la punta
+            # es lo que ya se intentó subir, la subida llegó aunque respondiera error.
+            git fetch --no-tags --depth=1 origin main && { [ "$(git rev-parse FETCH_HEAD)" != "$SUBI" ] || exit 0; } && git reset -q --keep "$PROPIO" && git rebase -X theirs --onto FETCH_HEAD "$PROPIO^" && SUBI=$(git rev-parse HEAD) && git push && exit 0
+            echo "push attempt $attempt failed"
+            git rebase --abort 2>/dev/null
+            sleep $((attempt * 10))
+          done
+          echo "all push attempts failed"; exit 1
