@@ -1,5 +1,6 @@
 # SESSION_INDEX_CONSOLIDATED_S80 — Mapa canónico VRP Chile
 
+> **S241: ya no es lo primero que se lee.** Llega hasta la sesión 80 y queda como historia; se entra por `README.es.md` y `docs/INDEX.md`. El texto original sigue igual:
 > Documento ancla. **Leer primero al entrar al proyecto en cualquier sesión nueva.**
 > Reemplaza a `docs/SESSION_INDEX.md` previo. Recopila S1–S80 con
 > respaldo cruzado de git log, PRs mergeados, drifts cerrados, hipótesis,
