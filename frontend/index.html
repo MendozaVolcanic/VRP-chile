@@ -3746,7 +3746,9 @@ function renderDetail() {
 
   const csvAllBtn = el("button", "action-btn");
   csvAllBtn.textContent = "\u2B73 CSV de toda la serie, todos los sensores";
-  csvAllBtn.addEventListener("click", () => exportCSV(v, d.records));
+  // S241 (A1). POR QUÉ: d.records es lo que está cargado, y al abrir la página son unos 100 días: el botón prometía toda la
+  // serie y entregaba un trozo. Ahora la lee completa antes de armar el archivo. Prueba: tests/test_csv_toda_la_serie_s241.py
+  csvAllBtn.addEventListener("click", () => exportarSerieCompleta(v, csvAllBtn));
   actionRow.appendChild(csvAllBtn);
   // S180: se agrega más abajo, bajo la tabla de pasadas (es lo que se baja).
 
@@ -6363,11 +6365,31 @@ function exportCSV(volcano, records) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = volcano.name + "_VRP_" + new Date().toISOString().slice(0,10) + ".csv";
+  a.download = nombreCsvVolcan(volcano, records);
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
+}
+
+// El nombre dice de qué fecha a qué fecha son las pasadas: dos descargas de distinto largo no pueden llamarse igual (S241).
+function nombreCsvVolcan(volcano, records) {
+  const f = records.map(r => String(r.datetime_utc || "").slice(0, 10)).filter(Boolean).sort();
+  return volcano.name + "_VRP_" + (f.length ? f[0] + "_a_" + f[f.length - 1] : "sin_pasadas") + ".csv";
+}
+// Si falta una parte de la serie no se baja nada y el botón lo dice: un archivo cortado se citaría como completo.
+async function exportarSerieCompleta(volcano, boton) {
+  const rotulo = boton.dataset.rotulo || (boton.dataset.rotulo = boton.textContent);
+  boton.disabled = true; boton.textContent = "Bajando la serie completa…";
+  let falla = "";
+  try {
+    const { records, faltas } = await leerSerieCompleta(volcano);
+    if (faltas.length || !records.length) falla = faltas.join("; ") || "sin pasadas";
+    else exportCSV(volcano, records);
+  } catch (e) { falla = String(e && e.message || e); }
+  boton.disabled = false;
+  boton.textContent = falla ? "No se pudo leer la serie completa. Toca para reintentar" : rotulo;
+  boton.title = falla;
 }
 
 // ── S228: un CSV con todas las pasadas de todos los volcanes (frontend/descarga_todo.js) ──
