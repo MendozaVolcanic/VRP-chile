@@ -11,7 +11,7 @@
 //
 // LA OTRA BANDA. VIIRS mira con 375 y con 750 m en el mismo instante. Si la otra banda queda en otro nivel y con menos de
 // la mitad de la potencia, se dice. No significa siempre lo mismo: el 2026-12-26 el dato original de NASA mostró el
-// foco caliente en ocho bandas de 750 m, y las de onda corta respaldan la potencia de la de 750 (D38). Por eso el texto da el otro valor sin decidir cuál
+// foco caliente en ocho bandas de 750 m, y las de onda corta respaldan el orden de magnitud de la de 750 (D38). Por eso el texto da el otro valor sin decidir cuál
 // es el bueno. Si la otra banda no vio nada en el cráter, no hay respaldo y se pide cautela.
 //
 // Sólo display: no cambia ninguna detección, valor ni umbral. Prueba: tests/test_mayor_de_la_noche_s241.py

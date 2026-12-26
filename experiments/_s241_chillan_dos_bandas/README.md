@@ -1,6 +1,6 @@
 # Nevados de Chillán, 2026-12-26 06:06 UTC: dos bandas de VIIRS, 101,8 y 10,4 MW
 
-Pregunta: ¿el valor de 750 m es una lectura falsa? Respuesta: no. El calor es real, la onda corta respalda la magnitud de 750 m y las dos bandas de 3,7 um (M12 e I4) quedan bajas. Resumen en `docs/MIROVA_DIVERGENCES.md`, D38.
+Pregunta: ¿el valor de 750 m es una lectura falsa? Respuesta: no. El calor es real, la onda corta respalda el orden de magnitud de 750 m y las dos bandas de 3,7 um (M12 e I4) quedan bajas. Resumen en `docs/MIROVA_DIVERGENCES.md`, D38.
 
 - `bajar.py`: baja el SDR y la geolocalización de NOAA-20 desde el archivo público de NOAA (sin clave; guarda unos 90 días).
 - `leer.py`: píxeles originales alrededor del cráter en M8, M10 a M16, I4 e I5, con sus banderas.
