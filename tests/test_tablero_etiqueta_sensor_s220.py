@@ -47,7 +47,7 @@ import test_tablero_evolucion_como_mirova_s184 as E  # noqa: E402
 RAIZ = Path(__file__).resolve().parents[1]
 FRONT = RAIZ / "frontend"
 MODULO = FRONT / "etiqueta_sensor.js"
-PAGINAS = ["index.html", "diario.html", "mosaico.html", "experimental/index.html", "experimental/beyond-mirova.html"]
+PAGINAS = ["index.html", "diario.html", "mosaico.html", "experimental/serie-detenida.html", "experimental/beyond-mirova.html"]
 GUALLATIRI = RAIZ / "data" / "sombra_34" / "Guallatiri.json"
 # Campos del record real que usa el tooltip (data/sombra_34/Guallatiri.json, origin/main 042a916c0).
 REC_GUALLATIRI = {

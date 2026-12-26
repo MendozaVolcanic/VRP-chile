@@ -80,6 +80,6 @@ def test_r4_vigilancia_sombra_sigue_mientras_las_guardias_la_importen():
 
 
 def test_r5_la_pestana_laboratorio_avisa_que_la_serie_esta_congelada():
-    html = (RAIZ / "frontend" / "experimental" / "index.html").read_text(encoding="utf-8")
+    html = (RAIZ / "frontend" / "experimental" / "serie-detenida.html").read_text(encoding="utf-8")
     assert "data/experimental_v2/" in html, "control: la pestaña ya no lee la sombra; actualizar R5"
     assert re.search(r'id="aviso-congelado">SERIE CONGELADA', html)

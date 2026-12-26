@@ -272,7 +272,7 @@ def test_control_ninguna_pagina_real_pide_la_serie_vieja():
 
 
 def test_el_laboratorio_dice_que_la_serie_vieja_no_se_publica():
-    html = (ROOT / "frontend/experimental/index.html").read_text(encoding="utf-8")
+    html = (ROOT / "frontend/experimental/serie-detenida.html").read_text(encoding="utf-8")
     i = html.index("la serie anterior ")
     assert "sólo en el repositorio" in html[i:i + 200], html[i:i + 200]
 

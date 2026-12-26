@@ -164,7 +164,7 @@ def test_la_radiancia_tambien_marca_lo_no_observable():
 
 
 def _portal(prueba):
-    html = (EXP / "index.html").read_text(encoding="utf-8")
+    html = (EXP / "serie-detenida.html").read_text(encoding="utf-8")
     funciones = "".join(html[html.index(ini):html.index("\n}\n", html.index(ini)) + 3]
                         for ini in ("async function fetchJSON(", "async function loadVolcano(", "function latestVRP(", "function textoTarjeta("))
     if not shutil.which("node"):
@@ -190,7 +190,7 @@ def test_un_json_cortado_del_portal_cuenta_como_falla_de_carga():
 
 
 def test_el_refresco_del_portal_pone_al_dia_el_aviso():
-    html = (EXP / "index.html").read_text(encoding="utf-8")
+    html = (EXP / "serie-detenida.html").read_text(encoding="utf-8")
     assert "reportDataAvailability();" in html[html.index("setInterval(async () => {\n    await Promise.all(VOLCANOES"):][:300]
 
 
