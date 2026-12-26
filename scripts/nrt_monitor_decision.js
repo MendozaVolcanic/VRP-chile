@@ -324,11 +324,10 @@ const VIGILADOS_CADENCIA = [
     que: 'la revision del sitio publicado contra lo desplegado (archivos vacios o distintos)' },
   // Cron de GitHub cada hora: en 30 dias llego 76 veces (unas 2,5 al dia), con huecos de hasta 26,7 h. 30 h.
   { wf: 'reproc-watchdog.yml', maxHoras: 30, que: 'el vigilante de reprocesos (corridas fallidas o colgadas)' },
-  // Tras cada guardia (workflow_run) y su cron de respaldo diario: huecos de hasta 29,8 h. 32 h.
-  { wf: 'vigilancia-guardia-modis.yml', maxHoras: 32, eventos: ['workflow_run', 'schedule', 'workflow_dispatch'],
-    que: 'la vigilancia de la guardia K de MODIS (alerta protegida sin publicar)' },
-  { wf: 'vigilancia-guardia-viirs.yml', maxHoras: 32, eventos: ['workflow_run', 'schedule', 'workflow_dispatch'],
-    que: 'la vigilancia de la guardia K de VIIRS (alerta protegida sin publicar)' },
+  // S241 (aprobado por Nicolas el 2026-12-26): reemplaza a las dos vigilancias de la guardia K, retiradas. Corre tras la
+  // corrida diaria de los preliminares (despachada a las 11:01 UTC) y con un cron de respaldo. 32 h: un dia mas 8 h.
+  { wf: 'aviso-protegidas.yml', maxHoras: 32, eventos: ['workflow_run', 'schedule', 'workflow_dispatch'],
+    que: 'el aviso diario de alertas de MIROVA de 1 MW o mas que no publicamos' },
   // S231: la serie diaria del laboratorio NHI (laboratorio-nhi.yml). POR QUE: corre tras la sombra de los preliminares (S241) con
   // un cron de respaldo; si deja de correr, el visor se congela sin aviso (es laboratorio, el tablero operacional no
   // depende de ella). 36 h: la sombra que la dispara tuvo un hueco maximo de 32,0 h entre corridas diarias terminadas en

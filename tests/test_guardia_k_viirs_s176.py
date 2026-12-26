@@ -24,9 +24,9 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 PERFIL = "guardia_k_viirs"
-WF = ROOT / ".github" / "workflows" / "guardia-k-viirs.yml"
+WF = ROOT / ".github" / "workflows" / "_archive" / "guardia-k-viirs.yml"
 NRT = ROOT / ".github" / "workflows" / "nrt.yml"
-GUARDIA_MODIS_WF = ROOT / ".github" / "workflows" / "guardia-k-modis.yml"
+GUARDIA_MODIS_WF = ROOT / ".github" / "workflows" / "_archive" / "guardia-k-modis.yml"
 
 
 def _resuelto(perfil):

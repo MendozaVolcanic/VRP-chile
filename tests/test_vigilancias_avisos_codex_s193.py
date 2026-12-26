@@ -41,8 +41,8 @@ from test_vigilancia_guardia_por_volcan_s175 import (  # noqa: E402,F401  (fixtu
 from test_vigilancia_sombra_s156 import _caso_pcc, insumos  # noqa: E402,F401  (fixture `insumos` de S156)
 
 ENC = "2026-11-05 22:10:00"
-WF_MODIS = ROOT / ".github" / "workflows" / "vigilancia-guardia-modis.yml"
-WF_VIIRS = ROOT / ".github" / "workflows" / "vigilancia-guardia-viirs.yml"
+WF_MODIS = ROOT / ".github" / "workflows" / "_archive" / "vigilancia-guardia-modis.yml"
+WF_VIIRS = ROOT / ".github" / "workflows" / "_archive" / "vigilancia-guardia-viirs.yml"
 WF_SOMBRA = ROOT / ".github" / "workflows" / "vigilancia-sombra.yml"
 
 

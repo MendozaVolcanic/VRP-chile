@@ -365,8 +365,8 @@ def test_el_archivo_de_juzgadas_nace_vacio_con_su_esquema_y_se_lee():
 
 
 def test_el_workflow_escucha_a_la_guardia_y_abre_issues_con_su_prefijo():
-    wf = yaml.safe_load((ROOT / ".github/workflows/vigilancia-guardia-modis.yml").read_text(encoding="utf-8"))
-    guardia = yaml.safe_load((ROOT / ".github/workflows/guardia-k-modis.yml").read_text(encoding="utf-8"))
+    wf = yaml.safe_load((ROOT / ".github/workflows/_archive/vigilancia-guardia-modis.yml").read_text(encoding="utf-8"))
+    guardia = yaml.safe_load((ROOT / ".github/workflows/_archive/guardia-k-modis.yml").read_text(encoding="utf-8"))
     assert "on" in wf and True not in wf
     assert wf["on"]["workflow_run"]["workflows"] == [guardia["name"]]
     assert wf["on"].get("schedule") and "workflow_dispatch" in wf["on"]

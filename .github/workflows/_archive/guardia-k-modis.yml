@@ -1,5 +1,11 @@
 name: Guardia K de MODIS (11 Tier A)
 
+# RETIRADO (S241, 2026-12-26, aprobado por Nicolas el 2026-12-26, tambien antes del 2027-03-02 que se habia fijado para
+# MODIS). GitHub no ejecuta nada de _archive/. POR QUE: la guardia corria el detector anterior (K) para avisar si el de hoy
+# callaba una alerta fuerte que K viera. Vio 57, 83 y 76 alertas de 1 MW o mas (MODIS, VIIRS 375 y 750), mas que las 29
+# que pedia la regla, y no hubo ningun caso. El aviso «MIROVA alerto y nosotros no» sigue cada dia sin K: aviso-protegidas.yml.
+# Los datos (data/guardia_k_modis/, data/guardia_k_viirs/), los perfiles y los guiones se conservan.
+
 # S172 (regla experiments/_s171_modd_adopcion/REGLA_REVERSION_MODD_BORRADOR.md §3; en S172 vivía sólo en la rama loop/activo; en main desde el PR B #934; diseño
 # docs/superpowers/specs/2026-11-01-encendido-modd-design.md, decisión 2; tag defensivo pre-s171-adopcion-modd).
 # POR QUE: Nicolas decidio (2026-10-31) encender la via «codigo MIROVA» en MODIS sin esperar la sombra de 28 noches,
