@@ -22,7 +22,7 @@ const Miniaturas = (() => {
   // primeros y los otros tres caían a «Sin anomalía», que afirma una medición negativa; una escena sin radiancia, con el
   // cráter sin contraste que comparar o una pasada MODIS sin fondo no dicen nada del volcán. [rótulo corto, explicación].
   const MOTIVOS = {
-    escena_invalida: ["escena inválida", "La vía «código MIROVA» no midió esta escena: la mitad o más de la grilla " +
+    escena_invalida: ["escena inválida", "El detector no midió esta escena: la mitad o más de la grilla " +
       "quedó sin dato útil (borde de la franja o del gránulo, o nubes muy frías). MIROVA tampoco la mide."],
     sunglint: ["reflejo solar", "La pasada no se pudo medir: el reflejo del sol sobre la escena la anula (corte de 12° " +
       "del código de MIROVA)."],
@@ -153,7 +153,7 @@ const Miniaturas = (() => {
     if (motivo) {
       const m = MOTIVOS[motivo];
       return { tipo: "no_medida", texto: "No medida: " + (m ? m[0] : String(motivo).replace(/_/g, " ")),
-               title: (m ? m[1] : "La vía «código MIROVA» dejó esta escena sin medir (" + motivo + ").") + COLA_NO_MEDIDA,
+               title: (m ? m[1] : "El detector dejó esta escena sin medir (" + motivo + ").") + COLA_NO_MEDIDA,
                vrp: 0, avisos: [] };
     }
     const sinDato = { tipo: "sin_dato", texto: "Sin dato del tablero", vrp: 0, avisos: [],
