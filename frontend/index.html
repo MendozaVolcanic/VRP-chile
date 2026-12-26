@@ -2189,7 +2189,7 @@ function fraseNormal(det, ar) {
   if (!ar || ar.pocas) return cual + (ar && ar.dias > 1 ? "Hay muy pocas noches con calor en los " + ar.dias + " días previos" : "Todavía no hay historia") + " para saber si es normal aquí.";
   return cual + (ar.esLaMayor ? "Es la más alta de los últimos " + ar.dias + " días" : ar.pct >= 90 ? "Es más alta que el " + ar.pct + " % de sus noches con calor de los " + ar.dias + " días previos"
     : ar.bajas ? "Es de las más bajas de los últimos " + ar.dias + " días" : "Está dentro de lo habitual en los últimos " + ar.dias + " días") +
-    ": lo típico aquí son " + mw(ar.mediana) + " (" + ar.n + " noches con calor).";
+    ": lo más común aquí son " + mw(ar.mediana) + " (" + ar.n + " noches con calor).";
 }
 
 // S180 (Nicolás, 2026-11-12): los 34 volcanes sin MIROVA en la página principal. Sus datos los escribe sombra-34.yml

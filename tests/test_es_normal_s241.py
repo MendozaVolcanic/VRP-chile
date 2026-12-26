@@ -47,7 +47,7 @@ def test_no_entran_la_noche_en_curso_ni_el_dia_ni_lo_viejo():
 
 def test_pocas_noches_no_afirma_nada():
     t = _frase([10] * 9, 20)["t"]
-    assert "muy pocas noches" in t and "lo típico" not in t
+    assert "muy pocas noches" in t and "lo más común" not in t
 
 
 def test_lugar_en_la_pagina():
