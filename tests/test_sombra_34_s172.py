@@ -307,7 +307,7 @@ def test_workflow_commitea_solo_su_carpeta_con_reintento_y_revisa():
     assert 'scripts/revisar_sombra.py --json "data/sombra_34/${{ matrix.volcano }}.json"' in rev
 
 
-MOLDE = ROOT / ".github" / "workflows" / "sombra-codigo-mirova.yml"
+MOLDE = ROOT / ".github" / "workflows" / "_archive" / "sombra-codigo-mirova.yml"   # S241: retirada; se conserva como molde
 
 
 def _normalizar(x):

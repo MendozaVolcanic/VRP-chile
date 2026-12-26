@@ -40,7 +40,7 @@ def _decidir(runs, ahora, v):
 
 def test_laboratorio_nhi_vigilado_con_sus_tres_disparos():
     v = _v()
-    # 36 h: la sombra que la dispara tuvo un hueco máximo de 31,5 h entre corridas terminadas en main
+    # 36 h: la sombra que la dispara tuvo un hueco máximo de 32,0 h (S241, la de los preliminares) entre corridas terminadas en main
     # (65 corridas desde el 2026-10-30, medido en S231), más 4 h de margen (plan S231, Tarea 8).
     assert v["maxHoras"] == 36
     assert set(v["eventos"]) == {"workflow_run", "schedule", "workflow_dispatch"}

@@ -10,9 +10,12 @@ en las últimas 26 h, se abre (o se refresca) un issue; con una verde se cierra.
 
 Las dos preguntas del instrumento: si la decisión no mirara la edad, test_verde_vieja_alerta fallaría; si alertara
 siempre, test_verde_reciente_no_alerta fallaría; si node no corriera, el subprocess cae en rojo, no en verde.
+
+S241 (aprobado por Nicolás el 2026-12-26): esa sombra se retiró y nrt-monitor.yml ya no la mira (lo vigila
+tests/test_retiro_sombra_11_s241.py). Estas pruebas siguen: decidirSombra es la regla de ausencia de la sombra de los
+preliminares (decidirAusencia y decidirSombra34 la llaman).
 """
 import json
-import re
 import subprocess
 import sys
 from pathlib import Path
@@ -21,7 +24,6 @@ import yaml
 
 RAIZ = Path(__file__).resolve().parents[1]
 JS = RAIZ / "scripts" / "nrt_monitor_decision.js"
-SOMBRA = RAIZ / ".github" / "workflows" / "sombra-codigo-mirova.yml"
 MONITOR = RAIZ / ".github" / "workflows" / "nrt-monitor.yml"
 sys.path.insert(0, str(RAIZ))
 
@@ -78,20 +80,6 @@ def test_la_verde_mas_nueva_manda_aunque_la_api_desordene():
     assert d["accion"] == "ok" and d["ultima_verde"]["created_at"] == "2026-11-05T15:00:00Z", d
 
 
-def test_nrt_monitor_vigila_el_workflow_de_la_sombra():
-    d = yaml.safe_load(MONITOR.read_text(encoding="utf-8"))
-    assert "on" in d and True not in d, "'on' entre comillas (A43)"
-    pasos = d["jobs"]["check"]["steps"]
-    sombra = [s for s in pasos if "sombra-codigo-mirova.yml" in str((s.get("with") or {}).get("script", ""))]
-    assert len(sombra) == 1, "nrt-monitor no tiene un paso que mire la sombra"
-    script = sombra[0]["with"]["script"]
-    assert "decidirSombra" in script and "issues.create" in script and "state: 'closed'" in script
-    assert sombra[0].get("if", "").startswith("always()"), "un paso previo en rojo no debe apagar la vigilancia"
-    # el checkout ralo del monitor tiene que traer el módulo que define la decisión
-    checkout = next(s for s in pasos if str(s.get("uses", "")).startswith("actions/checkout"))
-    assert "scripts/nrt_monitor_decision.js" in checkout["with"]["sparse-checkout"]
-
-
 def test_vv04_la_corrida_de_hoy_en_curso_es_pendiente():
     """GitHub retrasa el cron del minuto 0: a las 18:30 la de hoy puede seguir corriendo. No se alerta ni se cierra."""
     verde_ayer = corrida("2026-11-04T15:00:00Z", "success")
@@ -118,15 +106,6 @@ def test_vr2_05_frontera_de_6_h_exactas_ya_alerta():
     assert decidir([en_curso, verde_vieja], "2026-11-05T18:29:59Z")["accion"] == "pendiente"
 
 
-def test_vv04_el_monitor_no_abre_ni_cierra_con_pendiente():
-    d = yaml.safe_load(MONITOR.read_text(encoding="utf-8"))
-    script = next(s for s in d["jobs"]["check"]["steps"]
-                  if "sombra-codigo-mirova.yml" in str((s.get("with") or {}).get("script", "")))["with"]["script"]
-    corte = script.index("const TITLE")
-    assert re.search(r"if \(d\.accion === 'inactivo' \|\| d\.accion === 'pendiente'\) return;", script[:corte]), (
-        "con «pendiente» el paso tiene que salir antes de tocar el issue")
-
-
 def test_r_nrt_monitor_tiene_permiso_de_issues_y_de_actions():
     """Sin issues: write el paso cae con 403 el 2026-11-03; sin actions: read no puede listar las corridas."""
     d = yaml.safe_load(MONITOR.read_text(encoding="utf-8"))
@@ -135,10 +114,3 @@ def test_r_nrt_monitor_tiene_permiso_de_issues_y_de_actions():
     permisos.update(job.get("permissions") or {})
     assert permisos.get("issues") == "write", permisos
     assert permisos.get("actions") in ("read", "write"), permisos
-
-
-def test_la_cadencia_del_cron_cuenta_la_sombra_una_vez_al_dia():
-    from scripts.medir_cadencia_cron import ESPERADO_POR_DIA
-    wf = yaml.safe_load(SOMBRA.read_text(encoding="utf-8"))
-    assert wf["on"]["schedule"] == [{"cron": "0 15 * * *"}]
-    assert ESPERADO_POR_DIA.get(wf["name"]) == 1, (wf["name"], ESPERADO_POR_DIA)

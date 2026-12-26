@@ -170,7 +170,7 @@ def test_el_motivo_no_dice_programada():
 
 
 # ------------------------------------------------------------------------- el contrato con los workflows (run-name)
-@pytest.mark.parametrize("archivo,nombre", [("sombra-34.yml", NOMBRE_34), ("sombra-codigo-mirova.yml", NOMBRE_11)])
+@pytest.mark.parametrize("archivo,nombre", [("sombra-34.yml", NOMBRE_34)])
 def test_run_name_marca_el_despacho_parcial(archivo, nombre):
     """La rama completa del `run-name` es, letra por letra, el `name` del workflow (si no, el despacho de cron-job.org
     deja de contar); la parcial es distinta; y el `run-name` mira cada input del despacho (uno nuevo sin marcar podría
@@ -204,7 +204,7 @@ def test_la_vigilancia_de_los_34_no_tiene_inputs():
 def test_los_issues_de_las_sombras_nombran_al_disparador_externo():
     pasos = yaml.safe_load(MONITOR.read_text(encoding="utf-8"))["jobs"]["check"]["steps"]
     scripts = [str((p.get("with") or {}).get("script", "")) for p in pasos]
-    for clave in ("decidirSombra(", "decidirAusencia("):
+    for clave in ("decidirSombra34(",):   # S241: el paso de la sombra de los 11 se retiró
         s = next(x for x in scripts if clave in x)
         assert "cron-job.org" in s, clave
         assert "no entrego el evento `schedule`?" not in s and "no entrego el evento `schedule`, o" not in s, clave
@@ -215,7 +215,7 @@ def test_el_monitor_pega_el_nombre_del_workflow_antes_de_decidir():
     a cada corrida antes de llamar a la decisión."""
     pasos = yaml.safe_load(MONITOR.read_text(encoding="utf-8"))["jobs"]["check"]["steps"]
     scripts = [str((p.get("with") or {}).get("script", "")) for p in pasos]
-    for clave in ("decidirSombra(", "decidirAusencia("):
+    for clave in ("decidirSombra34(",):   # S241: el paso de la sombra de los 11 se retiró
         s = next(x for x in scripts if clave in x)
         i_get, i_map, i_dec = s.find("getWorkflow("), s.find("nombre_workflow:"), s.find(clave)
         assert -1 < i_get < i_map < i_dec, (clave, i_get, i_map, i_dec)

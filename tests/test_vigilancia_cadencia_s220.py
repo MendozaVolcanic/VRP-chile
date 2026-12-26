@@ -204,7 +204,7 @@ def test_nulo_cadencia_sana_tres_dias_no_alerta_nunca():
         "vigilancia-guardia-viirs.yml": [corrida(f"{d}T03:52:00Z", "workflow_run") for d in dias],
         "vigilar-osf-mirova.yml": [corrida("2026-12-03T12:34:00Z", "schedule"), corrida("2026-12-10T00:53:00Z", "schedule")],
         "audit-weekly.yml": [corrida("2026-11-30T22:05:00Z", "schedule"), corrida("2026-12-07T22:35:00Z", "schedule")],
-        # S231: tras la sombra de las 11:40 UTC, por workflow_run.
+        # S231: tras la sombra de los preliminares (S241), por workflow_run.
         "laboratorio-nhi.yml": [corrida(f"{d}T12:10:00Z", "workflow_run") for d in dias],
         "cobertura-sombra-34.yml": [corrida(f"{d}T12:02:00Z", "workflow_run") for d in dias],   # S235
         "barrido-huecos.yml": [corrida("2026-12-07T02:04:44Z", "schedule")],                    # S235

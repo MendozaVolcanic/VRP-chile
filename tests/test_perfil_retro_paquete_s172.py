@@ -133,7 +133,7 @@ def test_la_carpeta_no_la_lee_el_tablero_ni_el_lector_de_la_sombra():
     """Ningún archivo del sitio (frontend/), de los workflows que publican, del revisor de la sombra ni del lector de
     V375-E nombra la carpeta. Se busca el prefijo `_s172_retro` para cubrir las dos (paquete y K)."""
     vigilados = list((ROOT / "frontend").rglob("*.html")) + list((ROOT / "frontend").rglob("*.js"))
-    vigilados += [ROOT / ".github" / "workflows" / n for n in ("pages-deploy.yml", "nrt.yml", "sombra-codigo-mirova.yml",
+    vigilados += [ROOT / ".github" / "workflows" / n for n in ("pages-deploy.yml", "nrt.yml",
                                                                "sombra-34.yml")]
     vigilados += [ROOT / "scripts" / "revisar_sombra.py", ROOT / "scripts" / "banco_paridad.py"]
     vigilados += list((ROOT / "experiments" / "_s168").rglob("*.py"))
