@@ -415,7 +415,7 @@ ENABLE_EXCLUDE_ZONES: bool = bool(_p.get("enable_exclude_zones", True))
 #   2. enable_second_pass_adjacent: tras first pass, re-correr el cómputo
 #      excluyendo active pixels (líneas 347-356 paper). Recapture pixels
 #      marginales que el first pass perdió por contaminación de vecinos.
-#   3. (retirado en S240, R17-03) la suma píxel por píxel de store.py: nadie la leía y con la vía habría dado 0 MW.
+#   3. (retirado en S240, R17-03) la suma píxel por píxel de store.py: producción no la usaba y con la vía habría dado 0 MW.
 # Default OFF en mirova_equivalent. Activar solo en _h_d8_5_full.yaml para A/B.
 ENABLE_ETI_QUADRATIC_SCENE: bool = bool(_p.get("enable_eti_quadratic_scene", False))
 ENABLE_SECOND_PASS_ADJACENT: bool = bool(_p.get("enable_second_pass_adjacent", False))

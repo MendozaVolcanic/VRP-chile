@@ -3,7 +3,8 @@
 
 POR QUÉ. La potencia de una pasada se calcula una sola vez, en el detector: la suma de todos los píxeles alertados. La
 suma opcional de store.py (S37, apagada en producción) la rehacía desde la lista de píxeles, y la vía «código MIROVA» no
-guarda potencia por píxel: encendida, habría escrito 0 MW en una pasada con calor. Nadie leía ese campo. Retirada con
+guarda potencia por píxel: encendida, habría escrito 0 MW en una pasada con calor. Ese campo sólo lo leían dos guiones de un
+experimento viejo (experiments/84 y 85), con respaldo a vrp_mw. Retirada con
 aprobación de Nicolás el 2026-12-26 (A45, tag pre-s240-suma-por-pixel).
 
 QUÉ FIJA: un record positivo de la vía conserva su potencia y no gana un campo en 0, aunque algún perfil vuelva a pedir
