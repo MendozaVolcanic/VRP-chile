@@ -41,7 +41,7 @@ Fuente: MIROVA, Universidad de Turín. Se usa sólo para comparar, según [sus c
 | `tasks/` | Working notes. `_archive_s80/` keeps the first status log and an old monitor | Notas de trabajo. `_archive_s80/` guarda el primer registro de estado y un monitor antiguo |
 | `reports/`, `Pruebas/output/` | Early reports and tests, from 2026 | Informes y pruebas iniciales, de 2026 |
 | [`docs/archivo/`](archivo/) | The previous README | El README anterior |
-| Other `data/_*` folders | Old trials | Ensayos antiguos |
+| Other `data/_*` folders | Old trials. Most were archived in a tag: [`DATOS_ARCHIVADOS.md`](DATOS_ARCHIVADOS.md) | Ensayos antiguos. La mayoría quedó archivada en un tag: [`DATOS_ARCHIVADOS.md`](DATOS_ARCHIVADOS.md) |
 
 Some old documents call the goal a "literal clone" of MIROVA. It is internal shorthand for following the published method closely; it does not mean the project is MIROVA or replaces it.
 Algunos documentos antiguos llaman «clon literal» al objetivo. Es una forma interna de decir que se sigue de cerca el método publicado; no significa que el proyecto sea MIROVA ni que lo reemplace.
