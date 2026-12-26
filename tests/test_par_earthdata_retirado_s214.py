@@ -97,8 +97,12 @@ def test_control_hay_workflows_con_token():
     """Control: si el filtro dejara de ver pasos con token, las pruebas de abajo pasarían sin mirar nada."""
     pasos = list(_pasos_con_token())
     nombres = {w for w, *_ in pasos}
-    assert "nrt.yml" in nombres and "reproc-chunked.yml" in nombres, sorted(nombres)
-    assert len(nombres) >= 40, len(nombres)
+    # S241: el piso era 40 y contaba sobre todo flujos de estudios cerrados, que se retiraron (quedaron 30). Un piso
+    # así obliga a tocarlo en cada retiro. Lo que el filtro no puede dejar de ver son los que corren solos o publican.
+    vivos = {"nrt.yml", "sombra-34.yml", "barrido-huecos.yml", "barrido-nrt-standard.yml", "backfill-tier-a.yml",
+             "reproc-chunked.yml", "reproc-historia-via.yml"}
+    assert vivos <= nombres, sorted(vivos - nombres)
+    assert len(nombres) >= 15, len(nombres)
 
 
 def test_control_el_patron_ve_el_par():

@@ -61,6 +61,22 @@ Audit S73 F2.8 confirmó que estos workflows ya cumplieron su propósito (featur
 | reproc-mirova-literal-extend.yml | histórico | Mirova-literal extend | Completado |
 | reproc-villarrica-refs.yml | histórico | Villarrica refs scrape | Completado |
 
+## Lista archivada S241 (7 archivos, 2026-12-26)
+
+Estudios cerrados que todavía cita el registro de pruebas (`docs/LIBRO_DE_PRUEBAS.md`), otro flujo o la lista de corridas
+juzgadas. Otros 16 flujos sin ninguna cita se borraron ese día; están en el tag `pre-s241-archivos-sin-uso`. Los perfiles
+que usaban los tres primeros también salieron: para repetir el estudio hay que partir de ese tag.
+
+| Workflow | Qué comparaba |
+|---|---|
+| reproc-s121-d12-modis-ab.yml | Ancla del cúmulo en MODIS (D12) |
+| reproc-s129-ab-fondos.yml | Tres formas de estimar el fondo |
+| reproc-s133-area-ab.yml | Área de píxel fija contra área medida |
+| reproc-s135-ab-d1d2.yml | Kernel de vecinos (D1) y D2 |
+| probe-s146-bateria-apendice.yml | Batería sobre los casos del apéndice |
+| reproc-s143-ab-d22d25.yml | D22 y D25 |
+| reproc-s151-ab-caja.yml | Caja de detección (D18); molde de `reproc-s151-ab-diurno.yml` |
+
 ## Cómo restaurar uno si se necesita
 
 ```bash
