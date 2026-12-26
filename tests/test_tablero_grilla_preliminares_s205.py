@@ -127,8 +127,8 @@ def test_la_pagina_cablea_el_bloque():
     bc = _fuente(src, "buildCards")
     assert 'const gridDe = v => (grid34 && esPreliminar(v) ? grid34 : grid);' in bc
     assert bc.count("gridDe(v).appendChild(card);") == 2 and "grid.appendChild(card)" not in bc
-    # misma cuenta que «Estado actual»: el vrp de la última detección nocturna de 48 h (latestDetection)
-    assert "const det = latestDetection(d.records, includeFarDistance, innerKm);" in bc
+    # misma cuenta que «Estado actual»: el vrp de la tarjeta (deteccionTitular, S241)
+    assert "const det = deteccionTitular(d.records, includeFarDistance, innerKm);" in bc
     assert "if (grid34 && esPreliminar(v)) { if (vrp > 0) n34Anom++; GrillaPreliminares.compactar(card, vrp > 0); }" in bc
     assert "GrillaPreliminares.ajustar(document.getElementById(\"grilla-34\"), { n: VOLCANOES.filter(esPreliminar).length, conAnomalia: n34Anom, atrasados: n34Atraso, orden: ordenTarjetas, ayuda: TXT_PRELIMINAR" in bc   # S207: R7FT-110
     css = (FRONT / "vista_volcan.css").read_text(encoding="utf-8")

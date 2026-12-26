@@ -4023,6 +4023,17 @@ marca, y su techo es otro (Reported Range 605,77): no se cambia. MODIS no tiene 
 22 es un DN de bandera (65533) y el lector cae a la banda 21 (la doble saturación es D24). La historia publicada se
 reprocesa después del merge, con decisión aparte.
 
+**La banda de 375 m también se queda corta sin marcar saturación (S241, 2026-12-26; nada cambia en el código).** El 2026-12-26
+a las 06:06 UTC, en Nevados de Chillán, VIIRS 750 dio 101,755 MW (MIROVA 101,81) y VIIRS 375, del mismo satélite y minuto,
+10,431. Se sospechó una lectura falsa de M13 y el dato original (SDR de NOAA-20) la descarta: el mismo píxel está caliente en
+ocho bandas (M8, M10 y M11 con brillo muy sobre su entorno, M12 347 K, M13 361 K, M14 a M16 sobre su entorno). La que se
+queda corta es I4: suma 0,29 del exceso de M12, que mira en casi la misma longitud de onda, sin ninguna bandera de calidad. No es un caso
+suelto: en Chillán, desde el 2026-09-15, de noche y con 5 MW o más en VIIRS 750, la mediana de VIIRS 375 sobre VIIRS 750 de la misma pasada
+es 0,45 con el satélite cerca de la vertical (cenit bajo 36,6 grados, 60 pasadas), 0,78 entre 36,6 y 53 (36) y 1,15 más de lado (50). HIPÓTESIS,
+sin probar: cerca de la vertical VIIRS promedia a bordo tres muestras por píxel (dos más afuera, una en el borde), y una
+muestra saturada queda diluida en el promedio sin encender el bit 4, así que la corrección de arriba no la ve. El tablero
+lo avisa al lado del valor (`frontend/mayor_noche.js`); no se cambia ninguna potencia. Guiones: `experiments/_s241_chillan_dos_bandas/`.
+
 ## D39: Alertas diurnas de MIROVA que la vía no reproduce: seis VIIRS de Nevados de Chillán y cinco MODIS. **LÍMITE ACEPTADO, causa desconocida (aprobado por Nicolás el 2026-12-24; nada cambia en el código)** S231/S232/S234/S237
 
 **Qué es, en lenguaje de geólogo.** De día el Sol se refleja en roca, nieve y nube, y en 4 µm ese brillo se parece al calor.

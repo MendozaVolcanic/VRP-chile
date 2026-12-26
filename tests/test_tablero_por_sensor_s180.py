@@ -232,7 +232,7 @@ def test_lo_que_salio_de_la_tarjeta_sigue_en_la_pagina_del_volcan():
         assert f'"{cls}' not in tarjeta, f"{cls} sigue en la tarjeta"
         assert f'"{cls}' in plegado, f"{cls} se perdió: no está en filasUltimaLectura"
     assert "filasUltimaLectura(v, d)" in _cuerpo(src, "renderDetail")
-    for f in ("datosMiniGrafico(", "monitoringFreshness(", "latestDetection("):
+    for f in ("datosMiniGrafico(", "monitoringFreshness(", "deteccionTitular("):
         assert f in tarjeta, f
 
 

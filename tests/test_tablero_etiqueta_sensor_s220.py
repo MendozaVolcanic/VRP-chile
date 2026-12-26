@@ -261,6 +261,8 @@ INTERNAS = {"sensorGroup", "ourSensorBucket", "mirovaSensorBucket", "mirovaBucke
             "grupoSensor"}   # S220 (#1310): azufral.js agrupa la clave para elegir el radio del aviso de El Azufral; no se muestra
 # Lecturas que no son ninguna de las clases automáticas, una por una con su motivo. (archivo, fragmento de la línea).
 EXPLICITAS = [
+    ("mayor_noche.js", 'const s = String(det.rec.sensor || "");',
+     "S241: la clave cruda sólo sirve para buscar la otra banda de la misma pasada; el texto dice «VIIRS 375 m» o «VIIRS 750 m»"),
     ("tif_pasada.js", 'return m && r.sensor ? volcan + "_" + m[1]',
      "S240: nombre del GeoTIFF en vrp-chile-geotiff, que lleva la clave cruda; no se muestra en el botón"),
     ("miniaturas.js", 'return KmzPixeles.nombreArchivo(label, entrada.sensor, entrada.datetime_utc, "png");',

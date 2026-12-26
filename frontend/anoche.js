@@ -75,7 +75,7 @@
     "Mismo criterio que las tarjetas, pero ellas miran 48 h: una tarjeta puede mostrar calor de la noche anterior o de una pasada más nueva. " +
     "«Calor en la cumbre» es una pasada lejana: su potencia quedó ubicada fuera del cráter, pero tuvo píxeles alertados en la cumbre. " +
     "«Cubierto» es la nubosidad de un modelo meteorológico (80 % o más en todas las pasadas de la noche), no una observación del cráter. " +
-    "El valor es la última detección de la noche, no la mayor. Sin detección no quiere decir que el volcán esté tranquilo. Puede cambiar mientras llegan pasadas atrasadas.";
+    "El valor es la mayor detección de la noche. Sin detección no quiere decir que el volcán esté tranquilo. Puede cambiar mientras llegan pasadas atrasadas.";
 
   function nombres(r, mw) { return r.detecciones.map(x => x.v.display + " " + mw(x.vrp) + (x.v.fuente === "sombra_34" ? " (preliminar)" : "")).join(", "); }
 
