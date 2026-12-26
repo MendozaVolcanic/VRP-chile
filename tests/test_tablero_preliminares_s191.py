@@ -81,6 +81,6 @@ def test_la_pagina_usa_el_rotulo_en_barra_tarjeta_detalle_y_tabla():
     assert re.search(r"\besPreliminar\(det\.volcano\)", tabla), "la tabla no marca las filas de los 34"
     assert re.search(r'tag\.textContent = ROTULO_PRELIMINAR\b', SRC), "la tarjeta no usa el rótulo"
     assert "sin MIROVA · 1 vez al día" not in SRC, "quedó el rótulo viejo de la tarjeta"
-    assert "paridad con MIROVA no medida" in _fuente(SRC, "renderDetail"), "el detalle no lo dice"
+    assert "sin referencia de MIROVA con que compararlo" in _fuente(SRC, "renderDetail"), "el detalle no lo dice"
     m = re.search(r'^const ROTULO_PRELIMINAR = "([^"]+)";', SRC, re.M)
-    assert m and "Preliminar" in m.group(1) and "paridad no medida" in m.group(1)
+    assert m and "Preliminar" in m.group(1) and "sin referencia de MIROVA" in m.group(1)

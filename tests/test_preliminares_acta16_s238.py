@@ -67,7 +67,7 @@ def test_el_tablero_rotula_distinto_cada_caso():
           "console.log(JSON.stringify(['a', 'b', 'c'].map(t => { const r = {datetime_utc: t, sensor: 'S'};"
           " return [E.sinReplica(J, v, r), E.marcasDeteccion(J, v, r).map(x => x.corto), E.htmlMarcas(J, v, r)]; })));")
     a, b, c = json.loads(subprocess.run([NODE, "-e", js], capture_output=True, text=True, encoding="utf-8", check=True).stdout)
-    assert a[:2] == [True, ["sin réplica"]]
+    assert a[:2] == [True, ["no se repitió esa noche"]]
     assert b[:2] == [False, ["sin otra pasada esa noche"]]
     assert "Sin otra pasada esa noche" in b[2] and "réplica" not in b[2]
     assert c == [False, [], ""]

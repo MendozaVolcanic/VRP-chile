@@ -194,7 +194,7 @@ footer a:hover { text-decoration: underline; }
     <span id="resumen-frescura" hidden></span>
     <button type="button" id="btn-sonido" class="nav-link ctrl-sonido">🔈 Activar sonido</button>
     <div class="nav-links">
-      <a href="index.html" class="nav-link" id="link-index">🏠 Detallado</a>
+      <a href="index.html" class="nav-link" id="link-index">🏠 Vista principal</a>
       <a href="diario.html" class="nav-link" id="link-diario">📊 Revisión por fecha</a> <a href="series.html" class="nav-link" id="link-series" title="Todas las series de tiempo de un volcán, una sobre otra: VRP, MIROVA, temperatura, NHI, luz nocturna y nubes">📈 Series por volcán</a> <a href="archivo.html" class="nav-link" id="link-archivo" title="Todas las detecciones guardadas, con filtros, gráficos, mapa y descargas, en el formato del archivo de MIROVA">📁 Archivo</a>
       <!-- S221: los 53 activos o sólo los 11 con MIROVA (también ?volcanes=11 en la URL, para capturar esa vista) -->
       <select id="volcanes-sel" class="nav-link" style="background:transparent;color:inherit;font:inherit;" aria-label="Volcanes del mosaico">
@@ -286,7 +286,7 @@ const TIER_A = VOLCANOES.filter(v => v.hasMirova);
 const PRELIMINARES = VOLCANOES.filter(v => v.fuente === "sombra_34");
 // Como en index.html: la sombra se lee del repo público, porque pages-deploy.yml la saca del sitio (techo de 1 GB).
 const SOMBRA_34_BASE = "https://raw.githubusercontent.com/MendozaVolcanic/VRP-chile/main/data/sombra_34/";
-const ROTULO_PRELIMINAR = "Preliminar · paridad no medida";   // el de index.html (S191); la prueba exige que sea igual
+const ROTULO_PRELIMINAR = "Preliminar, sin referencia de MIROVA";   // el de index.html (S191); la prueba exige que sea igual
 const TXT_PRELIMINAR = "Volcán fuera del NRT horario: lo procesa una vez al día la sombra de los " + PRELIMINARES.length +
   " preliminares con la misma vía «código MIROVA» que los " + TIER_A.length + ". MIROVA no publica este volcán, así que " +
   "su paridad no está medida, y su calor todavía no tiene revisión experta (puede ser fumarola, lago tibio o campo " +

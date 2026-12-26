@@ -459,7 +459,7 @@
         <li><b>Focos incandescentes muy pequeños.</b> Un píxel VIIRS mide 375 m de lado y
         uno de MODIS 1 km. Un domo naciente o una fumarola de pocas decenas de metros se
         diluye en el promedio del píxel. Para eso el canal correcto es el SWIR de alta
-        resolución (Sentinel-2 a 20 m, Landsat a 30 m), que este sistema no usa.</li>
+        resolución (Sentinel-2 a 20 m, Landsat a 30 m), que este sitio muestra aparte (botón «Capa SWIR») y no entra en el VRP.</li>
         <li><b>El día.</b> De día el canal MIR suma reflejo solar (nubes, nieve, salares), y aun así MIROVA mira de día.
         MODIS y VIIRS se procesan también de día en los 11 volcanes con MIROVA (MODIS desde noviembre de 2026 y VIIRS desde diciembre de 2026: al encender cada uno, el NRT procesó también los 7 días anteriores; en los <span class="n-preliminares">42</span> preliminares, sólo de noche): esas pasadas se
         marcan con ☀ y van aparte de la serie nocturna, porque una detección diurna puede ser
@@ -589,8 +589,8 @@
       volcanes con MIROVA, desde el 15 de febrero de 2025, por su reproceso con esa misma vía: la serie completa
       viene de un solo detector, sin escalón por cambio de método, y por eso el gráfico ya no marca una fecha de
       cambio de detector. Los <span class="n-preliminares">42</span> volcanes activos sin MIROVA (32 de la lista original, Olca-Paruma y Putana salieron de la red, más 10 del ranking de riesgo 2023 de SERNAGEOMIN desde diciembre de 2026) se procesan una vez al
-      día con la misma vía desde el 3 de noviembre y aparecen en el tablero como preliminares, marcados «Preliminar ·
-      paridad no medida»: MIROVA no los publica, así que no hay con qué medir su paridad, y en la barra
+      día con la misma vía desde el 3 de noviembre y aparecen en el tablero como preliminares, marcados
+      «Preliminar»: MIROVA no los publica, así que no hay con qué medir su paridad, y en la barra
       «Últimas detecciones» su casilla lleva el borde punteado.</p>
       <div id="about-desempeno">Cargando la última auditoría semanal…</div>
     </div>
@@ -655,8 +655,8 @@
   // POR QUÉ por sensor: la auditoría juzga cada sensor con SU detector (`detector.vigente_por_sensor`); si una
   // auditoría vieja todavía juzgó un sensor con el detector anterior, el modal lo dice en vez de esconderlo.
   const ETIQUETA_DETECTOR_ACERCA = {
-    VIA_MODIS: "vía «código MIROVA»", VIA_V375: "vía «código MIROVA»", VIA_V750: "vía «código MIROVA»",
-    K: "detector anterior (K)",
+    VIA_MODIS: "detector en uso", VIA_V375: "detector en uso", VIA_V750: "detector en uso",   // S241 (A4): un solo nombre
+    K: "detector anterior",
   };
   const SENSORES_ACERCA = [["MODIS", "MODIS (1 km)"], ["VIIRS375", "VIIRS 375 m"], ["VIIRS750", "VIIRS 750 m"]];
   function escAcerca(s) {
@@ -2010,7 +2010,7 @@ function rotuloPasadaSinPublicar(r) {
     ? "La pasada no se pudo medir: el reflejo del sol sobre la escena la anula (corte de 12° del código de MIROVA). " +
       "No dice nada de la actividad del volcán y no cuenta como «última pasada»."
     : sinDato === "escena sin datos"
-    ? "La vía «código MIROVA» no midió esta escena: la mitad o más de la grilla quedó sin dato útil (borde de la franja o " +
+    ? "El detector no midió esta escena: la mitad o más de la grilla quedó sin dato útil (borde de la franja o " +
       "del gránulo, o nubes muy frías; el registro no dice si el cráter tenía dato). MIROVA tampoco la mide. No dice nada " +
       "de la actividad y no cuenta como «última pasada»."
     : sinDato === "fondo no estimado"
@@ -2077,7 +2077,7 @@ function rotuloVolcan(level, records, nombre, todas) {
   const base = rotuloNivel(level, lastEventTime(records), lastEventTime(records, true));
   return typeof NubesTablero === "undefined" ? base : NubesTablero.rotulo(base, nombre, pasadasQueMidieron(todas || records), Date.now());
 }
-let _pintarRotuloDetalle = null;   // el rótulo del detalle abierto
+let _pintarNubeUltima = null, _pintarRotuloDetalle = null;   // el rótulo del detalle abierto
 function tituloNube(records, nombre) { return typeof NubesTablero === "undefined" ? "" : NubesTablero.tituloCubierto(nombre, pasadasQueMidieron(records), Date.now()); }
 
 // S193: la última pasada DIURNA medida (MODIS de día), para decirla junto a la frescura sin mezclarla con ella.
@@ -2209,7 +2209,7 @@ const RADIO_CUMBRE_SOMBRA_KM = 5;   // D5: el de la antigua preliminar_34.js; la
 // marcados aparte de los 11 (desde S225, con el borde punteado en la barra «Últimas detecciones»), para que un punto en
 // un volcán nuevo no se lea con el mismo peso que en Láscar. Sólo presentación: ningún record, valor ni detección cambia.
 // Guard: tests/test_tablero_preliminares_s191.py
-const ROTULO_PRELIMINAR = "Preliminar · paridad no medida"; const N_PRELIMINARES = VOLCANOES.filter(esPreliminar).length;   // S215 (A-305, F-810): la cifra de preliminares se cuenta, no se escribe a mano (eran 34 en el texto y 42 en VOLCANOES)
+const ROTULO_PRELIMINAR = "Preliminar, sin referencia de MIROVA"; const N_PRELIMINARES = VOLCANOES.filter(esPreliminar).length;   // S215 (A-305, F-810): la cifra de preliminares se cuenta, no se escribe a mano (eran 34 en el texto y 42 en VOLCANOES)
 const TXT_PRELIMINAR = "Volcán fuera del NRT horario: lo procesa una vez al día la sombra de los " + N_PRELIMINARES + " preliminares con la misma vía " +
   "«código MIROVA» que los 11. MIROVA no publica este volcán, así que su paridad no está medida, y su calor todavía " +
   "no tiene revisión experta (puede ser fumarola, lago tibio o campo geotermal). Cumbre: 5 km desde las coordenadas " +
@@ -3561,7 +3561,7 @@ function renderDetail() {
   const sub = el("div", "detail-sub"); sub.textContent = v.region + (v.hasMirova ? "" : v.fuente === "sombra_34"
     ? " · Preliminar: MIROVA no publica este volcán"
     : " · sin serie publicada en este tablero");
-  if (esPreliminar(v)) sub.title = "Preliminar: paridad con MIROVA no medida. " + TXT_PRELIMINAR;   // S239: el detalle del proceso, en el globo
+  if (esPreliminar(v)) sub.title = "Preliminar: sin referencia de MIROVA con que compararlo. " + TXT_PRELIMINAR;   // S239: el detalle del proceso, en el globo
   tWrap.append(dt, sub);
   { const na = typeof AzufralTablero !== "undefined" ? AzufralTablero.notaFicha(v.name) : null; if (na) { const n = el("div", "sensor-nota"); n.textContent = na.texto; n.title = na.title; n.style.color = AzufralTablero.COLOR; tWrap.appendChild(n); } }   // S220: la potencia de Cordón Caulle puede incluir El Azufral (frontend/azufral.js; sólo display)
   if (esPreliminar(v) && typeof Historia34 !== "undefined") {   // S205: «cargando historia…» o la falla (vacío no se ve)
@@ -3656,7 +3656,7 @@ function renderDetail() {
   // mostrando no es una medición sino un valor censurado — se rotula como tal.
   addStat("VRP máximo", maxVrp > 0 ? maxVrp.toFixed(2) + (esValorCensurado(maxVrp) ? " *" : "") : "·",
           esValorCensurado(maxVrp) ? "MW (tope, no medido)" : "MW",
-          level.key !== "nd" ? "var(--green)" : null,
+          { vlow: "var(--green)", low: "var(--yellow)", mod: "var(--orange)", high: "var(--red)", vhigh: "var(--red)" }[level.key] || null,   // S241 (A4): el color de su nivel, no siempre verde
           esValorCensurado(maxVrp) ? TXT_VALOR_CENSURADO : null);
   addStat("VRP promedio", meanVrp > 0 ? meanVrp.toFixed(2) : "·", "MW (pasadas con detección)");
   { const e = el("div", "vc-energia"); e.textContent = "Energía emitida en el período (VRE): " + (vre_gj > 0 ? vre_gj.toFixed(1) + " GJ" : "sin detecciones");   // S241 (A3): estaba en la primera fila; el turno no la usa
@@ -5426,6 +5426,15 @@ function armarEvolucion(host, v, d, innerKm, plugExtra) {
   const ultima = ultimaPasadaEvol(datos.pasadas, includeFarDistance);
   const ult = textoUltimaPasadaEvol(ultima, ahora, includeFarDistance, ultimaConCalorEvol(datos.pasadas, includeFarDistance));
   const caja = el("div", "evol-ultima evol-ultima-" + ult.clave); caja.textContent = ult.texto;
+  // S241 (A4). POR QUÉ: con la nube encima de todas las pasadas de 48 h, «sin anomalía» se lee como calma y nadie vio el
+  // cráter; la tarjeta ya decía «Nublado». Mismo criterio que la tarjeta (NubesTablero.cubiertoEn48). Se repinta al llegar la nube.
+  _pintarNubeUltima = () => {
+    if (ult.clave !== "nd" || !ultima || ultima.p.estado !== "nada" || typeof NubesTablero === "undefined" ||
+        !NubesTablero.cubiertoEn48(v.name, pasadasQueMidieron(d.records), Date.now())) return;
+    caja.textContent = ult.texto.replace(" · sin anomalía", " · sin detección, con el cielo cubierto según el modelo: no dice si hay calor");
+    caja.title = tituloNube(d.records, v.name);
+  };
+  _pintarNubeUltima();
   // S205 POR QUÉ: las dos notas y el cenit son para leer una vez, no en cada turno; van plegados bajo el gráfico.
   const leer = el("details", "evol-leer"); leer.open = evolLeerAbierto; leer.addEventListener("toggle", () => { evolLeerAbierto = leer.open; });
   const leerSum = el("summary"); leerSum.textContent = "¿Cómo leer este gráfico?"; leer.append(leerSum, nota, claves, cenitInfo);
@@ -5633,7 +5642,7 @@ function buildAlertSummary() {
     box.append(c, l);
     box.title = v.display + ": " + level.label + ", " + det.vrp.toFixed(2) + " MW, " + nombreSensor(det.sensor) + ", " +
       det.datetime_utc.slice(0, 16) + " UTC." + (esValorCensurado(det.vrp) ? " " + TXT_VALOR_CENSURADO : "") +
-      (preliminar ? " " + ROTULO_PRELIMINAR + ": " + TXT_PRELIMINAR : "") + (sinRep ? " Sin réplica: " + EP.TXT_SIN_REPLICA.largo : "") + " Clic para abrir el volcán.";
+      (preliminar ? " " + ROTULO_PRELIMINAR + ": " + TXT_PRELIMINAR : "") + (sinRep ? " No se repitió esa noche: " + EP.TXT_SIN_REPLICA.largo : "") + " Clic para abrir el volcán.";
     box.addEventListener("click", () => {   // como la tarjeta: abrir el volcán es haberlo visto
       marcarVistoTarjeta(v.name);
       currentVolcano = v;
@@ -6283,7 +6292,7 @@ async function iniciarTablero() {
     const ahora = VOLCANOES.filter(v => tituloNube((allData[v.name] || {}).records, v.name)).map(v => v.name).join();
     if (ahora === cubiertos) { pintarAnoche(); return; }   // S237: la noche puede cambiar aunque ninguna tarjeta cambie
     cubiertos = ahora; buildCards(); buildOverviewMap();
-    if (_pintarRotuloDetalle) _pintarRotuloDetalle();
+    if (_pintarRotuloDetalle) _pintarRotuloDetalle(); if (_pintarNubeUltima) _pintarNubeUltima();
   }); };
   pedirNubes(); setInterval(pedirNubes, 31 * 60 * 1000);   // la respuesta vale media hora (nubes.js)
 
