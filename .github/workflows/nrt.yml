@@ -133,8 +133,24 @@ jobs:
         # se encolan en `push-main`; sin esto una corrida encolada parte de un commit anterior al push de la que la
         # precedió, reprocesa pasadas ya subidas y el rebase deja dos copias (Copahue 2026-11-18, VIIRS 750 06:18 y
         # 06:24; runs 44278853697 y 44282845368). Guard: tests/test_nrt_checkout_rama_s190.py.
+        # S241 (aprobado por Nicolás el 2026-12-26): sólo las carpetas que este flujo lee o escribe. POR QUÉ: cada hora los 11
+        # trabajos bajaban 381 MB (65 a 92 s) antes de mirar la primera pasada del satélite, y usan unos 15. En modo cono entran
+        # también los archivos sueltos de la raíz (volcanoes.yaml, constraints-produccion.txt). OJO: lo que no se pide aquí, para
+        # un paso «no existe», sin error a la vista: si un paso o un guion lee una carpeta nueva, agrégala. Lo exige
+        # tests/test_nrt_checkout_parcial_s241.py. Las tres últimas van sólo en despachos a mano: el inventario de alertas
+        # perdidas (overwrite) lee docs/ y frontend/; el perfil experimental, su propia serie.
         with:
           ref: ${{ github.ref }}
+          sparse-checkout: |
+            pipeline
+            scripts
+            data/cobertura
+            data/miniaturas
+            data/mirova
+            data/mirova_equivalent
+            ${{ github.event.inputs.overwrite == 'true' && 'docs' || '' }}
+            ${{ github.event.inputs.overwrite == 'true' && 'frontend' || '' }}
+            ${{ github.event.inputs.profile == 'experimental' && 'data/experimental_v2' || '' }}
 
       - name: Set up Python
         if: steps.filter.outputs.skip != 'true'
@@ -221,8 +237,8 @@ jobs:
       - name: Run VRP pipeline — experimental profile
         # S141 (Fase 0 T8a, decisión Nicolás 2026-09-14): FUERA DEL CRON. Ocupaba casi la mitad
         # del job (Láscar 14-sep: 19 de 38 min a las 09:34 UTC, 19 de 40 a las 16:09) y su salida,
-        # data/experimental_v2/, nunca se commitea: el paso de commit sólo agrega
-        # data/experimental/. Queda sólo por despacho manual con profile=experimental; `both`
+        # data/experimental_v2/, nunca se commitea: el paso de commit no la agrega. (S241: agregaba
+        # data/experimental/, que ningún perfil de este flujo escribe desde agosto; se quitó.) Queda sólo por despacho manual con profile=experimental; `both`
         # y el cron ya no lo corren. El nombre del workflow no se cambia porque
         # tests/test_cadencia_cron_s133.py mide la puntualidad del cron por ese nombre.
         # Tag defensivo: pre-s141-t8a-experimental.
@@ -433,7 +449,6 @@ jobs:
           # NO stagea NADA si UNO falta → data fresca descartada en silencio.
           # Un add por archivo aísla el que falte.
           git add "data/mirova_equivalent/${{ matrix.volcano }}.json" 2>/dev/null
-          git add "data/experimental/${{ matrix.volcano }}.json" 2>/dev/null
           git add "data/mirova/${{ matrix.volcano }}.json" 2>/dev/null
           # S184: la carpeta de miniaturas del volcan, con -A para que entren los PNG que salieron de las 10.
           git add -A -- "data/miniaturas/${{ matrix.volcano }}" 2>/dev/null
