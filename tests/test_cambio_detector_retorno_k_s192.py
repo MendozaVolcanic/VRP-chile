@@ -58,7 +58,7 @@ def test_la_via_seguida_de_k_dibuja_la_vuelta_a_k():
     r, textos, cambios = _dibuja([[vm("2026-11-10 07:20"), vm("2026-11-12 07:20"), km("2026-11-14 07:20"),
                                    km("2026-11-15 07:20")]])
     assert r is True
-    assert textos == ["MODIS: vuelve a K"]
+    assert textos == ["MODIS: vuelve al anterior"]
     assert cambios == [{"utc": "2026-11-14T07:20:00.000Z", "hacia": "K"}]
 
 
@@ -66,13 +66,13 @@ def test_k_via_k_via_marca_los_tres_cambios_en_orden():
     recs = [km("2026-10-05 07:20"), vm("2026-10-20 07:20"), km("2026-11-05 07:20"), vm("2026-11-25 07:20")]
     r, textos, cambios = _dibuja([recs])
     assert r is True
-    assert textos == ["MODIS: vía MIROVA", "MODIS: vuelve a K", "MODIS: vía MIROVA"]
+    assert textos == ["MODIS: detector en uso", "MODIS: vuelve al anterior", "MODIS: detector en uso"]
     assert [c["hacia"] for c in cambios] == ["via", "K", "via"]
 
 
 def test_k_seguido_de_la_via_sigue_igual():
     r, textos, cambios = _dibuja([[km("2026-11-01 07:20"), vm("2026-11-02 07:20")]])
-    assert r is True and textos == ["MODIS: vía MIROVA"]
+    assert r is True and textos == ["MODIS: detector en uso"]
     assert cambios == [{"utc": "2026-11-02T07:20:00.000Z", "hacia": "via"}]
 
 
@@ -102,7 +102,7 @@ def test_los_volcanes_de_un_mismo_revert_dan_una_sola_linea():
     a = [vm("2026-11-10 07:20"), km("2026-11-14 07:20")]
     b = [vm("2026-11-10 03:00"), km("2026-11-17 03:00")]
     r, textos, cambios = _dibuja([a, b])
-    assert textos == ["MODIS: vuelve a K"]
+    assert textos == ["MODIS: vuelve al anterior"]
     assert cambios == [{"utc": "2026-11-14T07:20:00.000Z", "hacia": "K"}]
     _, _, cambios_al_reves = _dibuja([b, a])
     assert cambios_al_reves == cambios, "el orden en que llegan los volcanes no cambia la marca"
@@ -111,7 +111,7 @@ def test_los_volcanes_de_un_mismo_revert_dan_una_sola_linea():
 def test_cada_sensor_marca_solo_su_serie():
     recs = [_r("VIIRS_NOAA20", "2026-11-10 05:00", True), _r("VIIRS_NOAA20", "2026-11-14 05:00", None)]
     r, textos, _ = _dibuja([recs], familia="VIIRS375", etiqueta="VIIRS 375m")
-    assert r is True and textos == ["VIIRS 375: vuelve a K"]
+    assert r is True and textos == ["VIIRS 375: vuelve al anterior"]
     r, textos, cambios = _dibuja([recs], familia="VIIRS750", etiqueta="VIIRS 750m")
     assert r is False and textos == [] and cambios == []
     r, textos, _ = _dibuja([recs], familia="VIIRS375", etiqueta="MODIS (1km)")

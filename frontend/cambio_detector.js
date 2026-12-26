@@ -77,7 +77,7 @@
     const prod = fechaLegible(produccion);
     return "Los datos con fecha de observación desde el " + dia + " son de un detector anterior (sin el Test 1 integrado; " +
       "ver ficha SDA) y los anteriores, del detector C0" +
-      (prod == null ? "" : "; la réplica corre ese detector desde el " + prod + " UTC") + ". " +
+      (prod == null ? "" : "; la réplica corre ese detector en producción desde el " + prod + " UTC") + ". " +
       "Las series que crucen el " + dia + " mezclan dos detectores: un cambio en esa fecha no es un cambio del volcán.";
   }
 

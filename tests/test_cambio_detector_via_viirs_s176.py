@@ -69,7 +69,7 @@ def test_notar_guarda_cada_familia_sin_aviso_de_texto():
     assert d375 == "2026-11-03T05:00:00.000Z", "se corrige a la fecha más temprana de todos los volcanes"
     assert d750 == "2026-11-06T05:00:00.000Z" and dm is None
     assert nuevos == 0 and hay == [False, False, False], "la vía ya no inserta aviso de texto (S178)"
-    assert "3 nov 2026" in t375 and "VIIRS 375" in t375 and "vía «código MIROVA»" in t375
+    assert "3 nov 2026" in t375 and "VIIRS 375" in t375 and "viene del detector en uso" in t375
     assert "6 nov 2026" in t750 and "VIIRS 750" in t750
     for t in (t375, t750):
         assert chr(0x2014) not in t and chr(0x2013) not in t     # sin guiones largos ni medios (regla del usuario)
@@ -112,8 +112,8 @@ def test_la_linea_de_cada_viirs_va_solo_en_su_serie():
     assert _dibuja("VIIRS375", [None])[0] is True, "mosaico: una sola serie sin rótulo que suma los tres sensores"
     assert _dibuja("VIIRS375", ["VIIRS 375m"], ocultos=[0])[0] is False, "oculta en la leyenda"
     assert _dibuja("VIIRS375", ["MIROVA VIIRS (ref.)"])[0] is False, "la referencia de MIROVA no es nuestra serie"
-    assert _dibuja("VIIRS375", ["VIIRS 375m"])[1] == ["VIIRS 375: vía MIROVA"]
-    assert _dibuja("VIIRS750", ["VIIRS 750m"])[1] == ["VIIRS 750: vía MIROVA"]
+    assert _dibuja("VIIRS375", ["VIIRS 375m"])[1] == ["VIIRS 375: detector en uso"]
+    assert _dibuja("VIIRS750", ["VIIRS 750m"])[1] == ["VIIRS 750: detector en uso"]
 
 
 def test_modis_sigue_igual():
