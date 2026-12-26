@@ -4027,7 +4027,7 @@ reprocesa después del merge, con decisión aparte.
 a las 06:06 UTC, en Nevados de Chillán, VIIRS 750 dio 101,755 MW (MIROVA 101,81) y VIIRS 375, del mismo satélite y minuto,
 10,431. Se sospechó una lectura falsa de M13. El dato original (SDR de NOAA-20) muestra el mismo píxel caliente en
 ocho bandas (M8, M10 y M11 con brillo muy sobre su entorno, M12 347 K, M13 361 K, M14 a M16 sobre su entorno): el calor es real.
-La magnitud también tiene respaldo independiente: un foco ajustado sólo con las bandas de onda corta (M8, M10 y M11) predice en M13 un exceso
+El orden de magnitud también tiene respaldo independiente (no la cifra exacta: es una extrapolación con una sola temperatura): un foco ajustado sólo con las bandas de onda corta (M8, M10 y M11) predice en M13 un exceso
 de 4,1 a 5,9, y M13 midió 6,3 (W m-2 sr-1 um-1). Las que quedan bajas, sin ninguna bandera de calidad, son las dos bandas de 3,7 um: la misma
 predicción es 4,5 a 6,5, M12 midió 2,7 e I4 (la de VIIRS 375) 0,8. No es un caso
 suelto: en Chillán, desde el 2026-09-15, de noche y con 5 MW o más en VIIRS 750, la mediana de VIIRS 375 sobre VIIRS 750 de la misma pasada
