@@ -14,7 +14,7 @@
 #      vecinos. Coppola 2016a líneas 347-356 — el cluster crece orgánicamente
 #      recapturando pixels marginales opacados por el primer pass.
 #
-#   3. enable_sum_vrp_reporting: en vez de reportar primary_cluster.vrp_mw,
+#   3. (retirado de store.py en S240, R17-03) suma por píxel: en vez de reportar primary_cluster.vrp_mw,
 #      reportar `Σ RP_pix` sobre TODOS los active pixels de la escena (paper
 #      eq 8). MIROVA NO selecciona cluster. Distance reportada = vent →
 #      pixel active MÁS LEJANO (paper líneas 510-513), NO centroide de cluster.
@@ -98,7 +98,6 @@ paths:
   # H_D8_5 — tres flags nuevos (ver cabecera).
   enable_eti_quadratic_scene: true
   enable_second_pass_adjacent: true
-  enable_sum_vrp_reporting: true
 
 sensors:
   modis: true
