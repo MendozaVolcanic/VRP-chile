@@ -1,7 +1,7 @@
 // anoche.js (S237, aprobado por Nicolás el 2026-12-24). Línea «Anoche» arriba de index.html y mosaico.html: qué volcanes
 // tuvieron calor la última noche, cuáles tapó la nube, cuáles no se pudieron mirar y cuáles se miraron sin ver nada.
 //
-// POR QUÉ. Quien llega al turno pregunta qué pasó anoche, y la tarjeta responde otra cosa: su última detección de 48 h. El
+// POR QUÉ. Quien llega al turno pregunta qué pasó anoche, y la tarjeta responde otra cosa: su última noche con calor en 48 h. El
 // 2026-12-24 Nevados de Chillán mostraba 10,21 MW del 23 y las pasadas de esa noche, todas bajo 100 % de nube, no vieron
 // nada (auditoría del tablero S235, T3). Una noche sin calor tiene tres causas que no significan lo mismo: el satélite
 // miró y no había, la nube tapó el cráter, o no hubo pasada que lo midiera. Sumarlas haría leer calma donde nadie miró.

@@ -4,15 +4,15 @@
 // POR QUÉ. El calor que ve el satélite cambia de una pasada a otra: el foco se abre o se tapa, y el ángulo de vista
 // cambia cuánto se alcanza a ver. La madrugada del 2026-12-26 Nevados de Chillán dio 101,8 MW a las 03:06 y 12,2 a las
 // 05:50 (hora de Chile), y la portada decía sólo 12,2, «Moderado». Quien llega al turno necesita saber lo más fuerte que
-// pasó esa noche, y también cómo iba al final. En 90 días la última quedó en otro nivel que la mayor en 37 de 423 noches.
+// pasó esa noche, y también cómo iba al final. En 90 días, en 34 de 419 noches con calor la última quedó en otro nivel que la mayor.
 //
 // QUÉ NOCHE. La de la última detección (18 a 18 UTC, como anoche.js), no el máximo de 48 h: un valor de anteanoche no
 // puede tapar lo de anoche.
 //
 // LA OTRA BANDA. VIIRS mira con 375 y con 750 m en el mismo instante. Si la otra banda queda en otro nivel y con menos de
 // la mitad de la potencia, se dice. No significa siempre lo mismo: el 2026-12-26 el dato original de NASA mostró el
-// foco caliente en ocho bandas de 750 m, y la que se quedó corta fue la de 375. Por eso el texto da el otro valor sin decidir cuál
-// es el bueno. Si la otra banda no vio nada, no hay respaldo y se pide cautela.
+// foco caliente en ocho bandas de 750 m, y las de onda corta respaldan la potencia de la de 750 (D38). Por eso el texto da el otro valor sin decidir cuál
+// es el bueno. Si la otra banda no vio nada en el cráter, no hay respaldo y se pide cautela.
 //
 // Sólo display: no cambia ninguna detección, valor ni umbral. Prueba: tests/test_mayor_de_la_noche_s241.py
 (function (raiz) {
@@ -46,9 +46,9 @@
   function textoOtraBanda(b, mw) {
     return b.vrp > 0 ? { texto: b.nombre + ": " + mw(b.vrp) + " en esa pasada", cautela: false,
       titulo: "Las dos bandas de VIIRS miraron el volcán en el mismo instante y no dan la misma potencia. " + (b.nombre === "VIIRS 375 m"
-        ? "Con un foco muy caliente, la de 375 m suele quedarse corta." : "La de 750 m mezcla más terreno en cada píxel.") + " MIROVA publica las dos por separado." }
-      : { texto: b.nombre + " no vio calor en esa pasada", cautela: true,
-      titulo: "Las dos bandas de VIIRS miraron el volcán en el mismo instante y sólo una vio calor: el valor no tiene ese respaldo. Míralo con cautela." };
+        ? "En Nevados de Chillán es frecuente que la de 375 m dé menos cuando el satélite pasa casi por encima." : "La de 750 m mezcla más terreno en cada píxel.") + " MIROVA publica las dos por separado." }
+      : { texto: b.nombre + " no vio calor en el cráter en esa pasada", cautela: true,
+      titulo: "Las dos bandas de VIIRS miraron el volcán en el mismo instante y sólo una vio calor en el cráter: el valor no tiene ese respaldo. Míralo con cautela." };
   }
   const M = { titular, otraBanda, textoOtraBanda, noche };
   if (typeof module !== "undefined" && module.exports) module.exports = M;

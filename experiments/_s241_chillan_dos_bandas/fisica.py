@@ -16,3 +16,7 @@ for a,b in (('SVM08','SVM10'),('SVM10','SVM11'),('SVM11','SVM12'),('SVM12','SVM1
   f=lambda T:B(W[a],T)/B(W[b],T)-e[a]/e[b]
   try:T=brentq(f,300,2500);A=771*820*e[b]/B(W[b],T);print(a,b,'T',round(T),'K area m2',round(A,1))
   except Exception as x:print(a,b,x)
+# ¿La magnitud de M13 calza con lo que predicen las bandas de onda corta (independientes de M12, M13 e I4)?
+for a,b in (('SVM08','SVM10'),('SVM10','SVM11')):
+  T=brentq(lambda T:B(W[a],T)/B(W[b],T)-e[a]/e[b],300,2500); f=e[b]/B(W[b],T)
+  print('desde',a,b,round(T),'K predice:',{x:round(f*B(W[x],T),2) for x in ('SVM12','SVI04','SVM13')},'medido:',{x:round(float(e[x]),2) for x in ('SVM12','SVI04','SVM13')})
