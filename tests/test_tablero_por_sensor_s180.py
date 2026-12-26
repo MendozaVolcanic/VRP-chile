@@ -228,9 +228,10 @@ def test_lo_que_salio_de_la_tarjeta_sigue_en_la_pagina_del_volcan():
     tarjeta, plegado = _cuerpo(src, "buildCards"), _cuerpo(src, "filasUltimaLectura")
     # S215 (PR #1224): la fila «¿MIROVA publicó?» se arma en filaMirovaTarjeta, que filasUltimaLectura llama.
     plegado += _cuerpo(src, "filaMirovaTarjeta") if "filaMirovaTarjeta(det)" in plegado else ""
-    for cls in ("vc-thermal", "vc-anom", "vc-mirova", "vc-corr", "vc-distance"):
+    for cls in ("vc-thermal", "vc-mirova", "vc-corr", "vc-distance"):
         assert f'"{cls}' not in tarjeta, f"{cls} sigue en la tarjeta"
         assert f'"{cls}' in plegado, f"{cls} se perdió: no está en filasUltimaLectura"
+    assert '"vc-anom' not in tarjeta and '"vc-anom' in _cuerpo(src, "renderDetail")   # S241 (A3): al comienzo de la página del volcán
     assert "filasUltimaLectura(v, d)" in _cuerpo(src, "renderDetail")
     for f in ("datosMiniGrafico(", "monitoringFreshness(", "deteccionTitular("):
         assert f in tarjeta, f

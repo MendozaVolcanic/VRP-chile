@@ -117,7 +117,7 @@
        competir con el número de magnitud, que sigue siendo el titular. */
     .vc-thermal { font-size: 0.68rem; color: #8fa6bd; margin-top: 5px; font-variant-numeric: tabular-nums; }
     .vc-anom { font-size: 0.68rem; color: #8fa6bd; margin-top: 4px; }
-    .vc-anom.is-alto { color: var(--orange); font-weight: 600; }
+    .vc-anom.is-alto { color: var(--orange); font-weight: 600; }  #es-normal { font-size: 0.9rem; margin: 2px 0 10px; color: var(--text); } #es-normal.is-alto { color: var(--orange); } .vc-energia { font-size: 0.68rem; color: #8fa6bd; margin-top: 4px; }
     .vc-mirova { font-size: 0.68rem; margin-top: 4px; } .vc-falla-carga { font-size: 0.68rem; margin-top: 4px; color: #ff6b6b; font-weight: 600; cursor: help; }  /* R4FEF-109: archivo sin leer; misma línea por G8 */
     .vc-mirova.is-conf { color: #6fd08c; }
     .vc-mirova.is-solo { color: #7d8ea0; }
@@ -2160,24 +2160,34 @@ function proximaPasadaEsperada(records) {
 // Para vigilancia lo segundo importa mucho más que lo primero. Se compara la última
 // detección contra el percentil de las detecciones del mismo volcán en los 90 días
 // previos: es su propia historia, no la de otro edificio.
+// S241 (A3): se compara la mayor de esta noche con la mayor de cada noche anterior. Comparar una mayor contra todas las
+// pasadas sueltas la dejaría siempre alta, porque una noche tiene varias y las más débiles bajan la vara.
 function anomaliaRelativa(records, det, innerKm) {
   if (!det || !(det.vrp > 0)) return null;
-  const desde = det.ts - 90 * 86400000;
-  const base = [];
+  const noche = t => Math.floor((t - 18 * 3600000) / 86400000), esta = noche(det.ts), porNoche = new Map();
   for (const r of records) {
-    const t = parseUtcMs(r.datetime_utc);
-    if (!(t >= desde && t < det.ts)) continue;
+    const n = noche(parseUtcMs(r.datetime_utc));
+    if (!(n >= esta - 90 && n < esta) || r._diurna === true) continue;
     if (!isValidDetection(r) || !isSensorVisible(r)) continue;
     if (isThermalArtifact(r, innerKm)) continue;
     const v = mirovaEqVrpDisplay(r, innerKm, includeFarDistance);
-    if (v > 0) base.push(v);
+    if (v > 0 && !(porNoche.get(n) >= v)) porNoche.set(n, v);
   }
-  if (base.length < 10) return null;      // sin historia suficiente no se afirma nada
-  base.sort((a, b) => a - b);
+  const base = [...porNoche.values()].sort((a, b) => a - b);
+  if (base.length < 10) return { pocas: true, n: base.length };      // sin historia suficiente no se afirma nada
   const menores = base.filter(v => v < det.vrp).length;
-  const pct = Math.round(100 * menores / base.length);
-  const mediana = base[Math.floor(base.length / 2)];
-  return { pct, mediana, n: base.length, veces: mediana > 0 ? det.vrp / mediana : null };
+  const pct = Math.round(100 * menores / base.length), k = base.length >> 1;
+  const mediana = base.length % 2 ? base[k] : (base[k - 1] + base[k]) / 2;
+  return { pct, mediana, n: base.length, esLaMayor: menores === base.length, veces: mediana > 0 ? det.vrp / mediana : null };
+}
+// La respuesta a «¿es normal para este volcán?», en una frase, al comienzo de su página.
+function fraseNormal(det, ar) {
+  if (!det || !(det.vrp > 0)) return "";
+  const mw = x => (x >= 10 ? x.toFixed(0) : x.toFixed(2)).replace(".", ",") + " MW", cual = "La última noche con calor llegó a " + mw(det.vrp) + ". ";
+  if (!ar || ar.pocas) return cual + "Hay muy pocas noches con calor en los 90 días previos para saber si es normal aquí.";
+  return cual + (ar.esLaMayor ? "Es la más alta de los últimos 90 días" : ar.pct >= 90 ? "Es más alta que el " + ar.pct + " % de sus noches con calor de los 90 días previos"
+    : ar.pct <= 10 ? "Es de las más bajas de los últimos 90 días" : "Está dentro de lo habitual en los últimos 90 días") +
+    ": lo típico aquí son " + mw(ar.mediana) + " (" + ar.n + " noches con calor).";
 }
 
 // S180 (Nicolás, 2026-11-12): los 34 volcanes sin MIROVA en la página principal. Sus datos los escribe sombra-34.yml
@@ -3436,20 +3446,6 @@ function filasUltimaLectura(v, d) {
   // detecciones sin MIROVA son anomalías físicamente reales que ellos no publican (A54).
   if (det) box.appendChild(filaMirovaTarjeta(det));   // S215 (A-302): tres estados (filaMirovaTarjeta)
 
-  // S132 R12: anomalía relativa a la línea de base del propio volcán.
-  const ar = anomaliaRelativa(d.records, det, innerKm);
-  if (ar) {
-    const anom = el("div", "vc-anom" + (ar.pct >= 90 ? " is-alto" : ""));
-    anom.textContent = "percentil " + ar.pct + " de su propia base 90 d"
-                     + (ar.veces ? " · " + ar.veces.toFixed(1) + "× su mediana" : "");
-    anom.title = "Compara esta lectura contra las " + ar.n + " detecciones del MISMO volcán "
-               + "en los 90 días previos (mediana " + ar.mediana.toFixed(2) + " MW). El nivel "
-               + "absoluto de MIROVA compara todos los volcanes con la misma vara y deja en "
-               + "«Muy Bajo» tanto a uno que lleva un año quieto como a uno que acaba de "
-               + "multiplicar por diez lo habitual; para vigilancia lo segundo importa más.";
-    box.appendChild(anom);
-  }
-
   // S137 D5: corroboración acumulada, sólo para los Tier A (los 34 restantes no tienen referencia de MIROVA).
   if (v.hasMirova) {
     const cm = corroboracionMirova(d, 90);
@@ -3581,6 +3577,11 @@ function renderDetail() {
   }
   dh.append(tWrap, badge, links);
   dp.appendChild(dh);
+  // S241 (A3, aprobado por Nicolás el 2026-12-26; antes S132 R12, plegado al final). POR QUÉ aquí: es la segunda pregunta de
+  // cualquier turno. El nivel de MIROVA mide a todos los volcanes con la misma vara; esto compara al volcán consigo mismo.
+  { const det = deteccionTitular(d.records, includeFarDistance, innerKm), ar = anomaliaRelativa(d.records, det, innerKm), t = fraseNormal(det, ar);
+    if (t) { const n = el("div", "vc-anom" + (ar && !ar.pocas && ar.pct >= 90 ? " is-alto" : "")); n.id = "es-normal"; n.textContent = t;
+      n.title = "Compara la mayor detección de esa noche con la mayor de cada noche con calor de los 90 días previos, en este mismo volcán y con los sensores encendidos en la leyenda. Las noches sin calor no cuentan."; dp.appendChild(n); } }
 
   // S180: una pestaña por sensor, como MIROVA (MODIS, VIIRS 375, VIIRS 750, Combinado). Cada sensor es una sola
   // serie aunque lo lleven varios satélites: el satélite queda en el detalle de cada pasada. El número entre
@@ -3658,7 +3659,8 @@ function renderDetail() {
           level.key !== "nd" ? "var(--green)" : null,
           esValorCensurado(maxVrp) ? TXT_VALOR_CENSURADO : null);
   addStat("VRP promedio", meanVrp > 0 ? meanVrp.toFixed(2) : "·", "MW (pasadas con detección)");
-  addStat("Energía emitida (VRE)", vre_gj > 0 ? vre_gj.toFixed(1) : "·", "GJ", vre_gj > 0 ? "var(--cyan)" : null);
+  { const e = el("div", "vc-energia"); e.textContent = "Energía emitida en el período (VRE): " + (vre_gj > 0 ? vre_gj.toFixed(1) + " GJ" : "sin detecciones");   // S241 (A3): estaba en la primera fila; el turno no la usa
+    e.title = "Suma de la potencia de cada pasada de noche con detección por 6 horas: es el último punto de la curva «VRE acumulada»."; propias.appendChild(e); }
   // S239: una sola caja y con el mismo universo. Antes «45» era de la noche y «361», al lado, sumaba las pasadas de día.
   addStat("Pasadas de noche con detección", allVrp.length + " de " + filteredNoche.length, "");
   dp.appendChild(sr);
