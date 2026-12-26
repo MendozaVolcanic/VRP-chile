@@ -236,8 +236,8 @@ footer a:hover { text-decoration: underline; }
 <div class="intro">
   Número: mayor detección de la última noche con calor, en 48 h, hora de Chile. ● última pasada de noche.
   <!-- S239 (aprobado por Nicolás el 2026-12-25): el resto, plegado; el color y la forma ya están en la clave y en cada leyenda. -->
-  <details><summary>Cómo leer las tarjetas</summary>Un volcán por tarjeta, con el sensor y la hora de su última detección al lado
-  del número. El gráfico muestra cada pasada nocturna con calor en <span id="periodo-rotulo">los últimos 30 días</span>. El color
+  <details><summary>Cómo leer las tarjetas</summary>Un volcán por tarjeta, con el sensor y la hora de esa detección al lado del
+  número, y la última de la noche si es otra. El gráfico muestra cada pasada nocturna con calor en <span id="periodo-rotulo">los últimos 30 días</span>. El color
   del punto es la distancia (rojo a menos de 5 km del volcán, gris más lejos) y la forma, el sensor. Un clic en el nombre o en el
   valor abre el volcán; un clic en la leyenda apaga o enciende un sensor en esa tarjeta. Los botones de período y el CSV de cada
   tarjeta aparecen al pasar el puntero.</details>
@@ -611,8 +611,8 @@ function isSummitDetection(r) {
 // nombre).
 // S193: `diurnas` elige el turno, como latestDetection de index.html: por defecto la última NOCTURNA (valor y nivel de la
 // tarjeta, igual que antes de la rama diurna de MODIS); con true, la última diurna, que la tarjeta dice aparte con ☀.
-function latestVRP(records, innerKm, diurnas = false) {
-  const cutoff = Date.now() - 48 * 3600000;
+function latestVRP(records, innerKm, diurnas = false, desdeMs = Date.now() - 48 * 3600000) {   // S241: desdeMs, para mirar la noche entera (titularVRP)
+  const cutoff = desdeMs;
   let best = null;
   for (const r of records) {
     const t = parseUtcMs(r.datetime_utc);
@@ -636,7 +636,8 @@ function latestVRP(records, innerKm, diurnas = false) {
 // MAYOR detección de la noche de la última, con la última al lado (mayor_noche.js dice por qué).
 function titularVRP(records, innerKm) {
   const u = latestVRP(records, innerKm);
-  return typeof MayorNoche === "undefined" ? u : MayorNoche.titular(u, records, r => { const d = latestVRP([r], innerKm); return d.max > 0 ? d : null; }, {
+  return typeof MayorNoche === "undefined" ? u : MayorNoche.titular(u, records, r => { const d = latestVRP([r], innerKm, false, -Infinity);   // sin el corte de 48 h: partiría la noche
+    return d.max > 0 ? d : null; }, {
     parse: parseUtcMs, vrp: d => d.max, nivel: x => getLevel(x).key, noMidio: r => !!(r.diag_codigo_mirova && r.diag_codigo_mirova.motivo_vacio) });
 }
 function lineasDeNoche(det) {

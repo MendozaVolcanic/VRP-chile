@@ -63,3 +63,30 @@ def test_las_vistas_usan_el_modulo():
     assert IDX.count("latestDetection((allData") == 0 and MOS.count("latestVRP((allData") == 0
     assert IDX.count("lineasDeNoche(det, ") == 3 and MOS.count("lineasDeNoche(titular)") == 1
     assert "no la mayor" not in (F / "anoche.js").read_text(encoding="utf-8")
+
+
+def _funcion(src, nombre):
+    i = src.index("function " + nombre + "(")
+    return src[i:src.index("\n}\n", i) + 3]
+
+
+@pytest.mark.parametrize("pagina", ["index", "mosaico"])
+def test_la_noche_no_se_parte_a_las_48_h_y_un_sensor_apagado_no_es_sin_calor(pagina):
+    """Corre las funciones reales de cada página a las 47 h de la última pasada: la mayor ya cumplió más de 48 h."""
+    recs = [{"datetime_utc": t, "sensor": s, "v": v} for t, s, v in CHILLAN]
+    comun = "globalThis.MayorNoche=require(" + json.dumps(str(F / "mayor_noche.js")) + "); const R=" + json.dumps(recs) + """;
+Date.now=()=>Date.UTC(2026,11,28,7,50); let apagado='';
+const parseUtcMs=t=>Date.parse(t.replace(' ','T')+'Z'),isSummitDetection=()=>true,isValidDetection=()=>true,isThermalArtifact=()=>false,esAnclaHonesta=()=>false;
+const isSensorVisible=r=>r.sensor!==apagado,mirovaEqVrpDisplay=r=>r.v,eqVrpDisplay=r=>r.v,getLevel=x=>({key:x<=0?'nd':x<1?'vlow':x<10?'low':x<100?'mod':'high'});
+"""
+    if pagina == "index":
+        js = comun + _funcion(IDX, "latestDetection") + _funcion(IDX, "deteccionTitular") + """
+const a=deteccionTitular(R,false,5); apagado='VIIRS_NOAA20'; const b=deteccionTitular(R,false,5);
+console.log(JSON.stringify([a.vrp,a.ultima&&a.ultima.vrp,a.otraBanda,b.vrp,b.otraBanda]));"""
+        espera = [101.8, 12.2, {"nombre": "VIIRS 375 m", "vrp": 10.4}, 101.8, None]
+    else:
+        js = comun + _funcion(MOS, "latestVRP") + _funcion(MOS, "titularVRP") + "const a=titularVRP(R,5);console.log(JSON.stringify([a.max,a.ultima&&a.ultima.max,a.otraBanda]));"
+        espera = [101.8, 12.2, {"nombre": "VIIRS 375 m", "vrp": 10.4}]
+    r = subprocess.run(["node", "-e", js], capture_output=True, text=True, encoding="utf-8", timeout=60)
+    assert r.returncode == 0, r.stderr
+    assert json.loads(r.stdout) == espera

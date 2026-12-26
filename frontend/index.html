@@ -1858,7 +1858,7 @@ function pixelesDelMarcador(r, v) {
       }] : []))));
 }
 
-function latestDetection(records, includeFar = false, innerKm = 10, diurnas = false) {
+function latestDetection(records, includeFar = false, innerKm = 10, diurnas = false, desdeMs = Date.now() - 48 * 3600000) {   // S241: desdeMs, para mirar la noche entera (deteccionTitular)
   // S193: `diurnas` elige el turno. Por defecto sólo pasadas NOCTURNAS: la tarjeta, la barra de alertas, el mapa general
   // y el orden siguen diciendo lo mismo que antes de la rama diurna de MODIS, y una detección de día (puede ser reflejo
   // solar) no titula sin marca. Con `diurnas = true` devuelve la última diurna, que la tarjeta muestra aparte con ☀.
@@ -1874,7 +1874,7 @@ function latestDetection(records, includeFar = false, innerKm = 10, diurnas = fa
   // Conserva las mismas guardas que antes: summit (salvo includeFar),
   // isValidDetection (H3 S77), isSensorVisible (F30 Bug 9 S74), y la validación
   // pc.centroid_dist_km vs innerKm dentro de mirovaEqVrp (S33).
-  const cutoff = Date.now() - 48 * 3600000;
+  const cutoff = desdeMs;
   let best = null;
   for (const r of records) {
     const ts = parseUtcMs(r.datetime_utc);
@@ -1924,8 +1924,9 @@ function latestDetection(records, includeFar = false, innerKm = 10, diurnas = fa
 // noche de la última, con la última al lado (mayor_noche.js dice por qué). latestDetection sigue siendo la última.
 function deteccionTitular(records, includeFar = false, innerKm = 10) {
   const u = latestDetection(records, includeFar, innerKm);
-  return typeof MayorNoche === "undefined" ? u : MayorNoche.titular(u, records, r => latestDetection([r], includeFar, innerKm), {
-    parse: parseUtcMs, vrp: d => d.vrp, nivel: x => getLevel(x).key, noMidio: r => !!(r.diag_codigo_mirova && r.diag_codigo_mirova.motivo_vacio) });
+  return typeof MayorNoche === "undefined" ? u : MayorNoche.titular(u, records, r => latestDetection([r], includeFar, innerKm, false, -Infinity), {   // sin el corte de 48 h: partiría la noche
+    parse: parseUtcMs, vrp: d => d.vrp, nivel: x => getLevel(x).key,
+    noMidio: r => !isSensorVisible(r) || !!(r.diag_codigo_mirova && r.diag_codigo_mirova.motivo_vacio) });   // apagado en la leyenda no es «no vio calor»
 }
 // Líneas chicas bajo el número: la última de la noche, si no es la mayor, y la otra banda, si no la respalda.
 function lineasDeNoche(det, clase) {
@@ -3415,12 +3416,12 @@ function filasUltimaLectura(v, d) {
     // construcción: el ancla ES el cráter, no una medición.
     const distTxt = textoDistTarjeta(det);   // S216: con la clase desde el centro de MIROVA, esa distancia y la del cráter aparte
     s.textContent = " " + distTxt + (det.npx != null ? " · " + det.npx + " px" : "");
-    dcRow.title = "Posición de la última detección respecto del cráter: para detecciones por integral (Test 1) es el ancla del cráter, no un centroide; para clústeres es la distancia del punto reportado al cráter. Extensión en píxeles.";
+    dcRow.title = "Posición de esta detección respecto del cráter: para detecciones por integral (Test 1) es el ancla del cráter, no un centroide; para clústeres es la distancia del punto reportado al cráter. Extensión en píxeles.";
     dcRow.append(ic, s);
     box.appendChild(dcRow);
   }
 
-  // S132 R5: contraste térmico de la última detección: cuánto más caliente está el píxel que su entorno. Un ΔT de
+  // S132 R5: contraste térmico de esta detección: cuánto más caliente está el píxel que su entorno. Un ΔT de
   // pocos kelvin sobre un volcán nevado es señal sub-umbral o ruido de nieve; decenas de kelvin es material caliente.
   if (det && det.tMax != null && det.tBg != null) {
     const dT = det.tMax - det.tBg;
