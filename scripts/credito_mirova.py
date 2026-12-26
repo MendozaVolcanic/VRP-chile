@@ -11,7 +11,7 @@ import re
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent / "frontend"
-VISTAS = ("index", "mosaico", "diario", "comparacion", "archivo", "swir")
+VISTAS = ("index", "mosaico", "diario", "comparacion", "archivo", "swir", "metodo")
 # Números GVP, los mismos de MIROVA_VOLCANO_ID en frontend/index.html.
 VOLCANES = (("Isluga", 355030), ("Láscar", 355100), ("Lastarria", 355120), ("Tupungatito", 357010),
             ("Planchón-Peteroa", 357040), ("Nevados de Chillán", 357070), ("Copahue", 357090), ("Llaima", 357110),
