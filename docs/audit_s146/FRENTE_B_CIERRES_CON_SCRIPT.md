@@ -104,7 +104,7 @@ PuyehueCordonCaulle    21     0.75*     0.64      0.64         --
 ```
 
 Pero `04_tabla_brazos.py:38` filtra `Sensor == "VIIRS375"` y la línea 59 descarta MODIS y VIIRS 750,
-aunque los brazos sí procesaron los tres sensores (conté en `data/_f70_a/Lascar.json`: MODIS 116,
+aunque los brazos sí procesaron los tres sensores (conté en `Lascar.json` de `data/_f70_a/` (carpeta archivada en S241; está en el tag `pre-s241-datos-archivados`): MODIS 116,
 VIIRS 217, VIIRS 750 212). La ventana es de 61 días de invierno (l. 18) y dos volcanes tienen n de
 1 y 2. La grilla además se centró en el punto equivocado (D17, mismo catálogo) y no se trató el bow
 tie de MODIS, que es justo el sensor cuyo remuestreo describe el paper.

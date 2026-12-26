@@ -273,7 +273,7 @@ Hitos del OCR verificados:
      2026-03-28; su `registro_vrp_ocr.csv` tiene 6 filas etiquetadas ALERTA que el remoto ya
      reclasificó a FALSO_POSITIVO_OCR; su `registro_Peteroa.csv` (1 fila) no existe en el remoto. Pero
      es la única copia con las notas OCR sin mojibake (H203) y contiene 177 filas del consolidado que el
-     remoto perdió (H201). `scripts/rebuild_mirova_lascar.py:45` de VRP Chile apunta a este archivo por
+     remoto perdió (H201). `rebuild_mirova_lascar.py:45` (de `scripts/`, retirado en S241; está en el tag `pre-s241-archivos-sin-uso`) de VRP Chile apunta a este archivo por
      ruta absoluta; está marcado legacy y nadie lo llama.
   2. `Mirova-v1-codigo`: HEAD `f6a8139` del 2026-09-13, código al día, sin `monitoreo_satelital/`.
   3. VRP Chile `data/mirova_reference/registro_vrp_ocr.csv`: congelado 2026-03-28 (LEEME lo declara,
