@@ -26,7 +26,7 @@ sí. Se leyeron todas.
   `comparacion.json` lo redondea a 1,0). La serie completa sigue en «pasa», ahora con todas las noches y sin la selección de S232.
 
 ### ¿Se repite cada año la subida lenta de Chillán?
-**No se repite**, según un criterio escrito y sellado antes de lanzar la tanda 2 (`estacion/CRITERIO_ESTACION.md`, huellas en `estacion/SELLO.sha256`). Se
+**No se repitió en los dos años comparables, en 2025 por poco**, según un criterio escrito y sellado antes de lanzar la tanda 2 (`estacion/CRITERIO_ESTACION.md`, huellas en `estacion/SELLO.sha256`). Se
 compara la mediana del cráter sobre su entorno entre mayo y septiembre con la de enero a mediados de marzo.
 
 | Año | Noches (temprano, tarde) | Temprano | Tarde | Subida (intervalo de 90 %) | Juicio |
@@ -37,13 +37,13 @@ compara la mediana del cráter sobre su entorno entre mayo y septiembre con la d
 | 2026 | 13 y 16 | 5,4 °C | 13,0 °C | 7,6 °C (5,4 a 8,5) | referencia |
 
 **Qué se puede decir:** en 2026 el cráter se puso más tibio de noche desde mayo, meses antes de la lava de octubre, y en 2023 no pasó algo así.
-Entre enero y septiembre hubo 14 noches despejadas con 12 °C o más sobre el entorno en 2026, contra una en 2023, una en 2024 y ninguna en 2025 (este
-conteo se hizo después de ver los datos).
+Entre enero y septiembre hubo 14 noches despejadas con 12 °C o más sobre el entorno en 2026, contra una en 2023, una en 2024 y ninguna en 2025. Este
+conteo se hizo después de ver los datos, y 2024 no es comparable: no tiene noches de junio a noviembre.
 
 **Qué no se puede afirmar:**
 - Que la subida fuera del volcán. Los controles también subieron en 2026, 1,1 °C, y lo mismo en 2023; pudo influir otra nieve u otro invierno.
 - Que sirva para anticipar una erupción: es un solo caso, y se notó mirando hacia atrás.
-- Que 2025 sea firme: al quitar una noche a la vez, en 11 de 29 casos el juicio pasaría a «no se puede decir», y con él la conclusión general.
+- Que 2025 sea firme: al quitar una noche a la vez, en 9 a 16 de 29 casos (según el azar del remuestreo) el juicio pasaría a «no se puede decir», y con él la conclusión general.
 - Que nunca se repita: son dos años comparables. Las ventanas se eligieron mirando 2026, lo que favorece que 2026 parezca distinto.
 
 **La lava de Chillán se ve igual:** el 18 de octubre de 2026 el cráter estaba 90 °C sobre los controles, que esa noche estaban a 1,5 °C de su entorno. También
