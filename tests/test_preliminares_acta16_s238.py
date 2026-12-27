@@ -234,7 +234,7 @@ def test_el_aviso_cuenta_bien_las_columnas_propias():
 
 # ---------- decisión 9 ----------
 def test_el_panel_de_energia_dice_que_suma_maximos_diarios():
-    panel = re.search(r"<h3>Energía acumulada \(J\)</h3>.*?</section>", HTML, re.S).group(0)
+    panel = re.search(r"<h3>Energía acumulada</h3>.*?</section>", HTML, re.S).group(0)
     assert "suma el máximo de cada día" in panel and "no integra" in panel
 
 
