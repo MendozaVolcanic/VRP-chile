@@ -161,6 +161,7 @@ def _js_tooltip(src):
     Contra origin/main no hay módulo ni nombreSensor: el tooltip se arma igual con lo que la página tiene y la aserción
     muestra el texto que se ve hoy. Que las páginas carguen el módulo y definan nombreSensor lo exige la prueba (3)."""
     cab = ("const CambioDetector = require(%s);\n" % json.dumps(str(E.CAMBIO)) +
+           "const Periodo = require(%s);\n" % json.dumps(str(FRONT / "periodo.js")) +   # S242: líneas de tiempo
            "const EtiquetaSensor = (() => { try { return require(%s); } catch (e) { return undefined; } })();\n"
            % json.dumps(str(MODULO)))
     funcs = [f for f in E.FUNCIONES if f != "nombreSensor"]

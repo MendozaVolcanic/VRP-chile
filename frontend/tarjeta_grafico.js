@@ -57,12 +57,14 @@
     return { min: 0, max: Number((n * s).toPrecision(6)), marcas: Array.from({ length: n + 1 }, (_, i) => Number((i * s).toPrecision(6))) };
   }
 
-  // Eje X: marcas repartidas entre t0 y t1, con el día de Chile; sobre 200 días, mes y año.
-  function ejeX(t0, t1, n) {
+  // Eje X: marcas repartidas entre t0 y t1, con el día de Chile; sobre 200 días, mes y año. S242: `marcas` son los instantes
+  // de Periodo.marcasEje, para que cada fecha quede sobre una línea de la rejilla; el mes se lee doce horas después porque la
+  // línea va a las 00:00 UTC del día 1, que en Chile es todavía el mes anterior.
+  function ejeX(t0, t1, n, marcas) {
     const largo = t1 - t0 > 200 * DIA_MS;
     const f = new Intl.DateTimeFormat("es-CL", { timeZone: "America/Santiago", day: "numeric", month: "numeric", year: "numeric" });
-    return Array.from({ length: n + 1 }, (_, i) => {
-      const t = t0 + (t1 - t0) * i / n, p = f.formatToParts(new Date(t)), g = k => +p.find(x => x.type === k).value;
+    return (marcas || Array.from({ length: n + 1 }, (_, i) => t0 + (t1 - t0) * i / n)).map(t => {
+      const p = f.formatToParts(new Date(marcas && largo ? t + DIA_MS / 2 : t)), g = k => +p.find(x => x.type === k).value;
       return { value: t, label: largo ? MESES[g("month") - 1] + " " + String(g("year")).slice(2) : g("day") + " " + MESES[g("month") - 1] };
     });
   }

@@ -145,10 +145,46 @@
     return u === "hour" || u === "minute" ? dia + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") : dia;
   }
 
+  // S242: líneas verticales de tiempo de los gráficos. POR QUÉ: sin ellas no se puede decir a ojo qué noche fue un punto ni
+  // cuántas noches seguidas van con calor. Van a las 00:00 UTC, las 20 o 21 h de Chile: cada franja entre dos líneas es una
+  // noche entera, la unidad de este archivo; a la medianoche de Chile partirían la noche en dos. Con más de 45 días va una por
+  // semana, y con más de 200, una por mes: una por día se vuelve un achurado que tapa los puntos. En ms UTC, dentro de [t0, t1].
+  function rejilla(t0, t1) {
+    const dias = (t1 - t0) / DIA_MS, out = [];
+    if (!(dias > 0)) return out;
+    if (dias > 200) {
+      const d = new Date(t0);
+      for (let m = 0, t; (t = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + m, 1)) <= t1; m++) if (t >= t0) out.push(t);
+    } else for (let t = Math.ceil(t0 / DIA_MS) * DIA_MS, paso = (dias > 45 ? 7 : 1) * DIA_MS; t <= t1; t += paso) out.push(t);
+    return out;
+  }
+  // Fechas del eje de un gráfico: hasta `n` más la primera, siempre sobre una línea de la rejilla.
+  function marcasEje(t0, t1, n) {
+    const r = rejilla(t0, t1), paso = Math.max(1, Math.ceil((r.length - 1) / n));
+    return r.filter((_, i) => i % paso === 0);
+  }
+  // Rótulo de una de esas fechas, en el día de quien mira; con más de 200 días, el mes que empieza en la línea (las 00:00 UTC
+  // del día 1 son todavía el mes anterior en Chile).
+  function rotuloEje(ms, largo) {
+    const porMes = largo > 200 * DIA_MS;
+    return marcaFecha.call({ _unit: porMes ? "month" : "day" }, porMes ? ms + DIA_MS / 2 : ms);
+  }
+  // Plugin de Chart.js: las dibuja finas, detrás de los puntos.
+  const rejillaPlugin = {
+    id: "rejillaTiempo",
+    beforeDatasetsDraw(c) {
+      const a = c.chartArea, x = c.scales && c.scales.x;
+      if (!a || !x || !(x.max > x.min)) return;
+      const ctx = c.ctx; ctx.save(); ctx.strokeStyle = "rgba(200,215,235,0.10)"; ctx.lineWidth = 1; ctx.beginPath();
+      for (const t of rejilla(x.min, x.max)) { const px = Math.round(x.getPixelForValue(t)) + 0.5; ctx.moveTo(px, a.top); ctx.lineTo(px, a.bottom); }
+      ctx.stroke(); ctx.restore();
+    },
+  };
+
   function noche(f) { return { desde: f, hasta: f }; }
 
   const Periodo = { desdeURL, aURL, esRango, esPorDefecto, intervalo, filtrar, necesitaHistoria, rotulo,
-                    rotuloCorto, desplazar, fechaDeX, marcaFecha, noche, fechaValida, DIAS_LIVIANOS };
+                    rotuloCorto, desplazar, fechaDeX, marcaFecha, rejilla, marcasEje, rotuloEje, rejillaPlugin, noche, fechaValida, DIAS_LIVIANOS };
   if (typeof module !== "undefined" && module.exports) module.exports = Periodo;
   else raiz.Periodo = Periodo;
 })(typeof window !== "undefined" ? window : this);

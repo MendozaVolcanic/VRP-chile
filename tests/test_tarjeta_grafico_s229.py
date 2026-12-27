@@ -104,8 +104,9 @@ def test_grafico_con_ejes_forma_por_sensor_y_color_por_distancia():
     o = _grafico("{log: false}")
     assert o["y"] == [2, 9, 4] and o["formas"] == ["rect", "triangle", "circle"], o
     assert o["colores"] == ["#f44336", "#f44336", "#cfd8dc"] and o["ejes"] == [True, True] and o["tipo"] == "linear"
-    assert o["plugins"] == ["tarjetaGrafico"] and o["rayas"]
-    assert o["fechas"][0] == "15 nov" and o["fechas"][-1] == "16 dic" and len(o["fechas"]) == 5, o["fechas"]
+    assert o["plugins"] == ["tarjetaGrafico", "rejillaTiempo"] and o["rayas"]
+    # S242: cada fecha sobre una línea de la rejilla (una por noche), cada ocho noches
+    assert o["fechas"] == ["15 nov", "23 nov", "1 dic", "9 dic"], o["fechas"]
     ahora = 1797422400000   # 2026-12-16 12:00 UTC, el reloj de _grafico
     assert ahora < o["xmax"] < ahora + 86400000, "el eje termina ahora, no al final del día"
 
