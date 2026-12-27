@@ -114,3 +114,19 @@ body.foco .mini-card > .mc-chart-wrap, body.foco .mini-card > .mc-no-data { disp
 .aviso-colores button { flex: none; font: inherit; cursor: pointer; background: transparent; color: var(--text); border: 1px solid #4fc3f7; border-radius: 4px; padding: 3px 10px; }
 @media (max-width: 600px) { .aviso-colores { margin: 8px 10px; flex-wrap: wrap; } .aviso-colores button { min-height: 36px; } }
 body.foco .aviso-colores { margin: 3px 8px 0; padding: 2px 10px; font-size: 0.72rem; }
+/* S244: el mapa de la tarjeta (mapa_mosaico.js), en el lugar del gráfico. La foto va oscurecida para que se lean los puntos. */
+.mc-mapa { display: none; position: relative; overflow: hidden; height: 290px; margin-top: 4px; background: #101a30; border-radius: 6px; cursor: default; flex: 1 1 auto; }
+body.vista-mapa .mc-mapa { display: block; } body.vista-mapa .mc-chart-wrap { display: none; }
+#nota-mapa { display: none; } body.vista-mapa #nota-mapa { display: block; margin-top: 6px; } #nota-mapa a { color: var(--cyan); }
+body.vista-mapa #grupo-escala, body.vista-mapa #clave-tarjetas .clave-grafico { display: none; } #clave-tarjetas .clave-grafico { display: contents; }
+.mc-mapa svg { position: absolute; inset: 0; display: block; }
+.mm-fondo { position: absolute; inset: 0; filter: brightness(.62) saturate(.8); } .mm-fondo img { position: absolute; display: block; }
+.mm-anillo { fill: none; stroke: #fff; stroke-opacity: .6; stroke-dasharray: 3 4; }
+.mm-txt { font: 600 11px 'Segoe UI', sans-serif; fill: #fff; stroke: #0b1220; stroke-width: 3px; paint-order: stroke; } .mm-vacio { text-anchor: middle; font-size: 12px; }
+.mm-pixel { fill-opacity: .14; stroke-dasharray: 4 3; stroke-width: 1.3; } .mm-pto { fill-opacity: .72; stroke: #0b1220; } .mm-marca { stroke: #fff; stroke-width: 2; }
+.mm-cruz-borde { stroke: #0b1220; stroke-width: 5; pointer-events: none; } .mm-cruz { stroke: #fff; stroke-width: 2.2; pointer-events: none; }
+.mm-guia { stroke-width: 1.4; pointer-events: none; } .mm-caja { fill: #080e1c; fill-opacity: .92; } .mm-rot { font: 600 11px 'Segoe UI', sans-serif; fill: #fff; }
+.mm-credito { font: 10px 'Segoe UI', sans-serif; fill: #e0e6f0; stroke: #0b1220; stroke-width: 2px; paint-order: stroke; text-anchor: middle; } .mm-escala { stroke: #fff; stroke-width: 3; }
+.mm-globo { position: absolute; z-index: 3; pointer-events: none; white-space: pre-line; background: #080e1c; border: 1px solid #58a6ff; border-radius: 4px; padding: 4px 8px; font-size: .74rem; line-height: 1.35; max-width: 240px; } .mm-globo[hidden] { display: none; }
+#tarjeta-ampliada .mc-mapa { height: auto; }
+body.foco.vista-mapa .mini-card > .mc-mapa { display: block; grid-area: gra; height: auto; margin: 0; } body.foco.vista-mapa .mini-card > .mc-chart-wrap { display: none; }
