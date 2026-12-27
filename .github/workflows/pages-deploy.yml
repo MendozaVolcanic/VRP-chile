@@ -33,6 +33,8 @@ name: Deploy GitHub Pages
       # La historia de los 34 con la via (plan docs/superpowers/plans/2026-11-13-historia-34-volcanos-via.md) tampoco:
       # el tablero la lee desde el repo y pesa entre 340 y 475 MB (revisor de S185 sobre el PR #1012).
       - "!data/historia_34/**"
+      # S242: ni los años anteriores al 2025-02-15: el tablero los lee desde el repo, uno por clic (frontend/historia_atras.js).
+      - "!data/historia_atras/**"
       # S214 (decisión 11 del acta S213): los experimentos data/_*/ tampoco van al sitio (scripts/podar_sitio_pages.py);
       # un commit que sólo toca uno no dispara el deploy. Prueba: tests/test_pages_sin_experimentos_s214.py.
       - "!data/_*/**"
@@ -89,6 +91,8 @@ jobs:
           rm -rf _site/data/sombra_34 _site/data/sombra_codigo_mirova _site/data/guardia_k_modis _site/data/guardia_k_viirs
           # La historia de los 34 con la via tampoco: se lee desde el repo y pesa entre 340 y 475 MB (S185, PR #1012).
           rm -rf _site/data/historia_34
+          # S242: ni los años anteriores, por lo mismo (un volcán crece cerca de 1 MB por año).
+          rm -rf _site/data/historia_atras
           # S214 (decisión 11 del acta S213, C-504, aprobada por Nicolás el 2026-12-07): los experimentos data/_*/ (A/B de
           # sesiones cerradas, ~520 MB) no van al sitio; se conservan sólo los que una página del sitio nombra (hoy
           # la del A/B del Test 1 de S99, que lee experimental/beyond-mirova.html; no se nombra aquí porque las guardias
