@@ -154,3 +154,18 @@ def test_encenderse_basta_aunque_la_senal_tipica_quepa_en_el_ruido():
     c = r.normal(0, 1, (30, 8))
     v = tl.veredicto(tomas(np.r_[r.normal(0, 1, 25), [60] * 5], c))
     assert not v["se_veria_apagarse"] and v["se_vio_encenderse"] and v["sirve"] == "si"
+
+
+def test_villarrica_sin_las_noches_del_ultimo_anio_queda_en_reserva():
+    """Las noches que hay se eligieron por estar frías: mientras falten las otras, el juicio de 12 meses no se afirma."""
+    s = {"area": {"id": "villarrica_crater"}, "hasta": "2026-12-27", "noches_sin_bajar": ["2026-05-01"],
+         "veredicto": {p: {"dia": {"sirve": "no"}, "noche": {"sirve": "si"}} for p in ("12_meses", "toda")}}
+    s["reservas"] = tl.reservas(s)
+    assert tl.lectura(s, "12_meses", "noche") == "no_se_puede_decir"
+    assert tl.lectura(s, "toda", "noche") == "si" and tl.lectura(s, "12_meses", "dia") == "no"
+    assert s["veredicto"]["12_meses"]["noche"]["sirve"] == "si"      # el resultado del criterio sellado queda a la vista
+
+
+@pytest.mark.parametrize("area,faltan", [("villarrica_crater", ["2025-12-01"]), ("villarrica_crater", []), ("chillan_crater", ["2026-05-01"])])
+def test_la_reserva_se_levanta_al_completar_el_anio_y_es_solo_de_villarrica(area, faltan):
+    assert tl.reservas({"area": {"id": area}, "hasta": "2026-12-27", "noches_sin_bajar": faltan}) == {}

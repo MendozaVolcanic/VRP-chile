@@ -196,6 +196,24 @@ def veredicto(tomas):
     return v
 
 
+def reservas(serie):
+    """Juicios que el criterio da pero que no se afirman, con su motivo.
+
+    POR QUÉ: las noches de Villarrica que hay se eligieron en S232 por tener calor o por estar frías según MIROVA. En el último
+    año son sólo frías y son justo el mínimo de tomas: quitar una cambia el resultado. Se levanta al bajar las que faltan."""
+    anio = (dt.date.fromisoformat(serie["hasta"]) - dt.timedelta(days=364)).isoformat()
+    if serie["area"]["id"] == "villarrica_crater" and any(d >= anio for d in serie["noches_sin_bajar"]):
+        return {"12_meses": {"noche": "las noches leídas se eligieron por estar frías y faltan las demás"}}
+    return {}
+
+
+def lectura(serie, periodo, momento):
+    """Lo que se le dice a quien mira: el veredicto, salvo que tenga una reserva."""
+    if serie.get("reservas", {}).get(periodo, {}).get(momento):
+        return "no_se_puede_decir"
+    return serie["veredicto"][periodo][momento]["sirve"]
+
+
 def juzgar(tomas, desde, hasta):
     """Los dos juicios de la serie: el último año (hasta un año antes de `hasta`) y todo desde `desde`, de día y de noche."""
     anio = (dt.date.fromisoformat(hasta) - dt.timedelta(days=364)).isoformat()

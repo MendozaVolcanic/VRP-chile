@@ -6,7 +6,9 @@ h = (F / "nhi.html").read_text(encoding="utf-8")
 js = (F / "nhi.js").read_text(encoding="utf-8").replace('"../data/laboratorio_nhi/"', '"https://mendozavolcanic.github.io/VRP-chile/data/laboratorio_nhi/"')
 assert "github.io" in js and js.rstrip().endswith("iniciar();")
 js = js.rstrip()[:-len("iniciar();")]
+C = json.loads((RAIZ / "data/laboratorio_termico/comparacion.json").read_text(encoding="utf-8"))
 s = {i: json.loads((RAIZ / f"data/laboratorio_termico/{i}/serie.json").read_text(encoding="utf-8")) for i in IDS}
+for i in IDS: s[i]["comparacion"] = C[i]
 panel = (Path(__file__).parent / "termico_panel.js").read_text(encoding="utf-8").replace('"use strict";\n', "", 1)
 blo = f"<script>{(F / 'nhi_extra.js').read_text(encoding='utf-8')}</script>\n<script>window.TERMICO={json.dumps(s, ensure_ascii=False)};</script>\n<script>{js}\n{panel}\niniciar();</script>"
 a = '<script src="nhi_extra.js"></script>\n<script src="nhi.js"></script>'

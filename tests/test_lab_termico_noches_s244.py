@@ -100,6 +100,15 @@ def test_se_detiene_por_tiempo_y_dice_cuantas_quedan(serie, geo):
     assert r["leidas"] == 1 and r["quedan"] == 2 and r["codigo"] == 1
 
 
+def test_la_reserva_de_villarrica_se_levanta_al_no_faltar_noches(serie, geo):
+    serie["area"] = {**serie["area"], "id": "villarrica_crater"}
+    serie["noches_sin_bajar"] = ["2026-01-07", "2026-01-15"]
+    correr(serie, geo, [esc(A)], lambda e: (tb(geo), "2026-01-07T03:19:00Z"))
+    assert serie["reservas"]["12_meses"]["noche"]
+    correr(serie, geo, [esc(B)], lambda e: (tb(geo), "2026-01-15T03:19:00Z"))
+    assert serie["reservas"] == {}
+
+
 def test_lo_mas_nuevo_primero(serie, geo):
     orden = []
     correr(serie, geo, [esc(A), esc(B), esc(C)], lambda e: orden.append(e["fecha"]) or (tb(geo), "2026-01-15T03:19:00Z"))

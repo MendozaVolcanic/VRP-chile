@@ -27,7 +27,7 @@ from pathlib import Path
 import numpy as np
 
 from swir.recorte import sin_url
-from swir.termico_landsat import Geometria, juzgar, medir, texto_serie, una_por_paso
+from swir.termico_landsat import Geometria, juzgar, medir, reservas, texto_serie, una_por_paso
 
 RAIZ = Path(__file__).resolve().parent.parent
 AREAS = ("chillan_crater", "villarrica_crater")      # Láscar no tiene tomas nocturnas desde 2020
@@ -118,6 +118,7 @@ def correr(serie, geo, escenas, leer, max_s=MAX_MIN * 60, reloj=time.monotonic, 
             hechos += 1
     serie["tomas"].sort(key=lambda t: t["fecha_utc"])
     serie["veredicto"] = juzgar(serie["tomas"], serie["desde"], serie["hasta"])
+    serie["reservas"] = reservas(serie)      # se levanta sola cuando ya no falta ninguna noche del último año
     quedan = len(grupos) - hechos
     return {"leidas": leidas, "fallas": fallas, "quedan": quedan, "codigo": int(bool(fallas or quedan))}
 
