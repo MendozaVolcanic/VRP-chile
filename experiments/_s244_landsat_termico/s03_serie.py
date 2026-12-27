@@ -3,8 +3,9 @@ Noche: Villarrica, recortes de nivel 1 de S232 (USGS M2M); Chillán, datos publi
 from comun import *
 import base64, json, glob, requests, concurrent.futures as cf
 from swir.lector_landsat import temperatura_brillo
-from swir.termico_landsat import medir, radiancia_trad, una_por_paso, veredicto
-S232 = Path("C:/vrp-trabajo/temporales/s232/alta_resolucion/landsat_noche/recortes")
+from swir.termico_landsat import medir, radiancia_trad, reservas, una_por_paso, veredicto
+# Recortes nocturnos de S232 (.npz con b10, tr y hora). Sin la variable corta aquí: no se rehace la serie sin sus noches.
+S232 = Path(os.environ["S232_RECORTES"])
 MESES12 = "2025-12-28"
 def dia(i, geo):
     out = []
@@ -63,6 +64,7 @@ def uno(i):
     s = dict(esquema="lab-termico-v1", area={k: a[k] for k in ("id", "volcan", "nombre", "lat", "lon", "radio_m")}, desde=DESDE, hasta=HASTA,
              controles_m=[[round(x - geo.cx), round(y - geo.cy), round(float(geo.z[k].mean()))] for (x, y), k in zip(geo.controles, geo.discos)],
              altura_crater_m=round(float(geo.z[geo.crater].mean())), veredicto=v, noches_sin_bajar=sin, dias_sin_leer=falta, tomas=tomas)
+    s["reservas"] = reservas(s)
     d = RAIZ / "data/laboratorio_termico" / i; d.mkdir(parents=True, exist_ok=True)
     (d / "serie.json").write_text(json.dumps(s, ensure_ascii=False, separators=(",", ":"), allow_nan=False).replace('{"id":"L', '\n{"id":"L'), encoding="utf-8", newline="\n")
     r = [f"== {i}: {len(tomas)} tomas, días sin leer {falta}, noches sin bajar {len(sin)} (últimos 12 meses {sum(x >= MESES12 for x in sin)})"]

@@ -18,6 +18,7 @@ un suelo tibio. El costo es que el sol, la nieve y la altura mueven la temperatu
 lleva ocho controles medidos igual que el cráter."""
 from __future__ import annotations
 
+import datetime as dt
 import math
 
 import numpy as np
@@ -192,3 +193,21 @@ def veredicto(tomas):
     v["se_vio_encenderse"] = bool(senal.max() - np.median(senal) > 3 * ruido)
     v["sirve"] = "si" if not v["control_se_mueve_igual"] and (v["se_veria_apagarse"] or v["se_vio_encenderse"]) else "no"
     return v
+
+
+def reservas(serie):
+    """Juicios que el criterio da pero que no se afirman, con su motivo.
+
+    POR QUÉ: las noches de Villarrica que hay se eligieron en S232 por tener calor o por estar frías según MIROVA. En el último
+    año son sólo frías y son justo el mínimo de tomas: quitar una cambia el resultado. Se levanta al bajar las que faltan."""
+    anio = (dt.date.fromisoformat(serie["hasta"]) - dt.timedelta(days=364)).isoformat()
+    if serie["area"]["id"] == "villarrica_crater" and any(d >= anio for d in serie["noches_sin_bajar"]):
+        return {"12_meses": {"noche": "las noches leídas se eligieron por estar frías y faltan las demás"}}
+    return {}
+
+
+def lectura(serie, periodo, momento):
+    """Lo que se le dice a quien mira: el veredicto, salvo que tenga una reserva."""
+    if serie.get("reservas", {}).get(periodo, {}).get(momento):
+        return "no_se_puede_decir"
+    return serie["veredicto"][periodo][momento]["sirve"]

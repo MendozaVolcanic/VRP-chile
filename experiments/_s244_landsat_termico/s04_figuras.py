@@ -3,9 +3,11 @@ from comun import *
 import json, datetime as dt, matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt, matplotlib.dates as md
 D = lambda s: dt.datetime.fromisoformat(s[:19].rstrip("Z"))
+from swir.termico_landsat import lectura
+C = json.loads((RAIZ / "data/laboratorio_termico/comparacion.json").read_text(encoding="utf-8"))
 for i in IDS:
     s = json.loads((RAIZ / f"data/laboratorio_termico/{i}/serie.json").read_text(encoding="utf-8"))
-    fig, ax = plt.subplots(2, 1, figsize=(11, 7.2), sharex=True, facecolor="#fcfcfb")
+    fig, ax = plt.subplots(2, 1, figsize=(11, 7.6), sharex=True, facecolor="#fcfcfb")
     for a, d, n in ((ax[0], False, "De noche"), (ax[1], True, "De día")):
         t = [x for x in s["tomas"] if x["dia"] == d and x["despejada"] and x["util"]]
         a.set_facecolor("#fcfcfb"); a.axhline(0, color="#b9b8b2", lw=.8); a.grid(axis="y", color="#e8e7e3", lw=.7); a.set_axisbelow(True)
@@ -23,8 +25,12 @@ for i in IDS:
         if sin:
             y0 = a.get_ylim()[0]; a.plot(sin, [y0] * len(sin), "|", color="#7a5cc4", ms=9, label="noche con toma, sin bajar (no dice nada del calor)", clip_on=False)
         k = "dia" if d else "noche"; c1 = lambda n: f"{n:.1f}".replace(".", ",")
-        def juicio(v): return {"si": f"sirve para cambios mayores que {c1(v.get('ruido', 0))} °C", "no": "no sirve para afirmar cambios", "no_se_puede_decir": "no se puede decir"}[v["sirve"]] + f" ({v['n']} despejadas)"
-        a.set_title(n + (f"\nDesde 09-2022: {juicio(s['veredicto']['toda'][k])}. Últimos 12 meses: {juicio(s['veredicto']['12_meses'][k])}" if x else ""), loc="left", fontsize=10, color="#0b0b0b")
+        def juicio(p):
+            v = s["veredicto"][p][k]
+            return {"si": f"pasa el criterio, controles ±{c1(v.get('ruido', 0))} °C", "no": "no pasa el criterio", "no_se_puede_decir": "no se puede decir"}[lectura(s, p, k)] + f" ({v['n']} despejadas)"
+        q = C[i].get(k, {}).get("en_calma", {}).get("cambio_hasta_9_dias", {})
+        propio = f"\nEn calma, el cráter solo ya cambia hasta {c1(q['p95'])} °C entre tomas vecinas (19 de cada 20; {q['pares']} pares{', muy pocos' if q['pares'] < 10 else ''})" if q.get("pares") else ""
+        a.set_title(n + (f"\nDesde 09-2022: {juicio('toda')}. Últimos 12 meses: {juicio('12_meses')}{propio}" if x else ""), loc="left", fontsize=10, color="#0b0b0b")
         a.set_ylabel("°C sobre el entorno" if x else "", color="#52514e"); a.tick_params(colors="#52514e", length=0)
         if x: a.legend(loc="upper left", bbox_to_anchor=(0, 1.0), fontsize=8.5, frameon=False, ncol=2)
         lo, hi = a.get_ylim(); a.set_ylim(lo, hi + .24 * (hi - lo))

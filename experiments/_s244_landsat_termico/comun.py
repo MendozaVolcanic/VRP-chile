@@ -1,12 +1,13 @@
 """Áreas, rutas y grilla de los tres volcanes. El centro y el radio salen de config/laboratorio_nhi.yaml."""
-import os, sys
+import os, sys, tempfile
 from pathlib import Path
 import numpy as np, yaml
 from pyproj import Transformer
 RAIZ = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(RAIZ))
 from swir.termico_landsat import Geometria
-TMP = Path(os.environ.get("S244_TMP", "C:/vrp-trabajo/temporales/s244/landsat"))
+# Lo bajado y lo intermedio van fuera del repo: S244_TMP, o una carpeta temporal del sistema.
+TMP = Path(os.environ.get("S244_TMP") or Path(tempfile.gettempdir()) / "termico_landsat"); TMP.mkdir(parents=True, exist_ok=True)
 IDS = ("lascar_crater", "chillan_crater", "villarrica_crater")
 AREAS = {a["id"]: a for a in yaml.safe_load((RAIZ / "config/laboratorio_nhi.yaml").read_text(encoding="utf-8"))["areas"] if a["id"] in IDS}
 EPSG = {"lascar_crater": 32619, "chillan_crater": 32619, "villarrica_crater": 32618}
