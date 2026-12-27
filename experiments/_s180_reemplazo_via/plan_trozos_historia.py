@@ -31,7 +31,10 @@ sys.path.insert(0, str(RAIZ / "experiments" / "_s172_retro_paquete"))
 import plan_trozos as PT  # noqa: E402
 
 PERFIL_VIA = "_s172_retro_paquete"
-INICIO_SERIE = "2025-02-15"   # inicio de la serie publicada de los 11 Tier A (#883)
+# S242 (aprobado por Nicolás el 2026-12-27): la historia retrocede un año por vuelta. POR QUÉ el piso es éste: la primera
+# noche de MODIS Terra en el archivo público de MIROVA para Chile es del 2000-02-25; antes no hay nada que medir. Con el
+# piso anterior (2025-02-15, inicio de la serie publicada) el planificador saltaba a Tupungatito sin error.
+PRIMER_DIA_MODIS = "2000-02-25"
 
 
 _GRILLAS = RAIZ / "pipeline" / "grillas_mirova.yaml"
@@ -48,7 +51,7 @@ def planificar(perfil, volcanes_txt, ventanas_txt, max_dias=20, max_dias_chillan
     pedidos = {v.strip() for v in volcanes_txt.split(",") if v.strip()}
     grupo = LOS_34 if pedidos and pedidos <= set(LOS_34) else PT.TIER_A
     previo_ini, previo_tier = PT.INICIO_TUPUNGATITO, PT.TIER_A
-    PT.INICIO_TUPUNGATITO, PT.TIER_A = INICIO_SERIE, grupo
+    PT.INICIO_TUPUNGATITO, PT.TIER_A = PRIMER_DIA_MODIS, grupo
     try:
         return PT.planificar(perfil, volcanes_txt, ventanas_txt, max_dias, max_dias_chillan)
     finally:
