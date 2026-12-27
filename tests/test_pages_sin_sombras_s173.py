@@ -40,7 +40,8 @@ def carpetas_de_sombras():
 # historia_34 (plan docs/superpowers/plans/2026-11-13-historia-34-volcanos-via.md): la historia de los 34 con la vía,
 # unos 10 MB por volcán y entre 340 y 475 MB los 34, que pasarían el techo de 1 GB del sitio. La encontró el revisor
 # de S185 sobre el PR #1012: el plan decía «no está en Pages» y el yml la copiaba.
-CARPETAS_DEL_REPO = ("historia_34",)
+# historia_atras (S242): los años anteriores al 2025-02-15, uno por archivo comprimido; crecen con cada vuelta.
+CARPETAS_DEL_REPO = ("historia_34", "historia_atras")
 
 
 def carpetas_fuera_de_pages():

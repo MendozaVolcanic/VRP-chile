@@ -82,6 +82,7 @@ existe y cómo se usa; acá va sólo para qué sirve.
 
 | Archivo | Para qué |
 |---|---|
+| `armar_historia_atras.py` | Une los trozos de los años anteriores a 2025-02-15 en un archivo por volcán y año. |
 | `inventario_alertas_reemplazo.py` | Antes de reemplazar historia: qué alertas se perderían. |
 | `reemplazar_ventana_reproceso.py` | Reemplaza una ventana de la serie publicada. |
 | `verify_reproc.py` | Revisión rápida después de un reproceso. |

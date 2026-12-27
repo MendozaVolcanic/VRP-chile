@@ -18,7 +18,7 @@
   "use strict";
 
   const FIJAS = ["corto", "medio", "largo"];
-  const VENTANAS = FIJAS.concat("barras");
+  const VENTANAS = FIJAS.concat("atras", "barras");   // S242: «atras» sólo existe si se bajó un año anterior (historia_atras.js)
   const POR_DEFECTO = "corto";
   const DIA_MS = 86400000;
 
@@ -41,13 +41,20 @@
   function opciones(evol, rotuloCorto) {
     const e = evol || [];
     return FIJAS.map((clave, i) => ({ clave, rotulo: rotuloDias(e[i] && e[i].dias), dias: e[i] ? e[i].dias : null }))
+      .concat(e[3] ? { clave: "atras", rotulo: e[3].rotulo, dias: e[3].dias } : [])
       .concat({ clave: "barras", rotulo: rotuloBarras(rotuloCorto), dias: null });
+  }
+
+  // S242: la ventana de años anteriores no existe en un volcán al que no se le bajó ninguno: ahí se ve el año.
+  function vigente(ventana, ops) {
+    const v = normalizar(ventana);
+    return v === "atras" && !(ops || []).some(o => o.clave === v) ? "largo" : v;
   }
 
   // Desde cuándo muestra datos la ventana visible (para saber si hace falta la historia de un volcán de los 32).
   // `inicioPeriodoMs` es el comienzo del período elegido; las ventanas fijas cuentan hacia atrás desde ahora.
   function desdeMs(ventana, ops, ahoraMs, inicioPeriodoMs) {
-    const o = (ops || []).find(x => x.clave === normalizar(ventana));
+    const o = (ops || []).find(x => x.clave === vigente(ventana, ops));
     if (!o || o.dias == null) return inicioPeriodoMs;
     return ahoraMs - o.dias * DIA_MS;
   }
@@ -156,22 +163,22 @@
   function montar(dp, o) {
     if (!dp || !o || !o.evolHost) return null;
     const ops = opciones(o.evol, o.rotuloPeriodo);
-    const sec = nodo("section", "vista-grafico");
-    sec.setAttribute("data-ventana", ventana);
+    const sec = nodo("section", "vista-grafico"), visible = vigente(ventana, ops);
+    sec.setAttribute("data-ventana", visible);
     const cab = nodo("div", "vg-cab");
     cab.appendChild(nodo("h4", "vg-titulo", "Evolución de la potencia radiada (VRP)"));
     const sel = nodo("div", "vg-ventanas");
     sel.setAttribute("role", "group");
     sel.setAttribute("aria-label", "Ventana de tiempo del gráfico");
     for (const op of ops) {
-      const b = nodo("button", "chart-tab vg-ventana" + (op.clave === ventana ? " active" : ""), op.rotulo);
+      const b = nodo("button", "chart-tab vg-ventana" + (op.clave === visible ? " active" : ""), op.rotulo);
       b.type = "button";
       b.setAttribute("data-clave", op.clave);
       b.title = op.clave === "barras"
         ? "Máximo diario del período elegido arriba, con sus pestañas (lineal, log, distancia, energía)"
         : "Una marca por pasada en su hora real, como los gráficos por volcán de MIROVA (no cambia con el período)";
       b.addEventListener("click", () => {
-        if (ventana === op.clave) return;
+        if (sec.getAttribute("data-ventana") === op.clave) return;
         fijarVentana(sec, op.clave);
         if (typeof o.alCambiar === "function") o.alCambiar(ventana);
       });
@@ -204,5 +211,5 @@
 
   const api = { VENTANAS, POR_DEFECTO, normalizar, rotuloDias, rotuloBarras, opciones, desdeMs, tieneBoton, textoApagados };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
-  raiz.VistaGrafico = Object.assign(api, { montar, ventana: () => ventana });
+  raiz.VistaGrafico = Object.assign(api, { montar, ventana: () => ventana, elegir: v => { ventana = normalizar(v); } });
 })(typeof window !== "undefined" ? window : this);
