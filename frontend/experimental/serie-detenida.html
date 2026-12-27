@@ -12,7 +12,7 @@
     :root {
       --bg: #1a1a2e; --surface: #16213e; --card: #0f3460;
       --border: #1a3a5c; --text: #e0e6f0; --muted: #7a8fa6;
-      --green: #00d084; --yellow: #ffc107; --orange: #ff7043; --red: #f44336;
+      --green: #00d084; --yellow: #ffc107; --orange: #ff7043; --red: #f44336; --niv-vlow: #dbe4ee; --niv-low: #4fdc62; --niv-mod: #ffdc00; --niv-high: #ff9a3d; --niv-vhigh: #ff8278; --niv-nd: var(--muted); --niv-vlow-t: #dbe4ee; --niv-low-t: #2ecc40; --niv-mod-t: #ffdc00; --niv-high-t: #ff851b; --niv-vhigh-t: #ff4136; /* S243: colores de nivel, los de MIROVA (texto, y con -t trazo y relleno); --green, --yellow, --orange y --red son de otros avisos */
       --blue: #2196f3; --cyan: #00bcd4; --purple: #9c27b0;
       --modis: #ff8c00; --v375: #e91e63; --v750: #00bcd4; --vent: #7c4dff;
     }
@@ -81,10 +81,10 @@
       font-size: 0.60rem; font-weight: 700; padding: 2px 7px; border-radius: 10px;
       white-space: nowrap; text-transform: uppercase; letter-spacing: 0.5px;
     }
-    .badge-vlow  { background: rgba(0,208,132,0.15); color: var(--green); border: 1px solid var(--green); }
-    .badge-low   { background: rgba(255,193,7,0.15);  color: var(--yellow); border: 1px solid var(--yellow); }
-    .badge-mod   { background: rgba(255,112,67,0.15); color: var(--orange); border: 1px solid var(--orange); }
-    .badge-high  { background: rgba(244,67,54,0.15);  color: var(--red);    border: 1px solid var(--red); }
+    .badge-vlow  { background: rgba(219,228,238,0.15); color: var(--niv-vlow); border: 1px solid var(--niv-vlow-t); }
+    .badge-low   { background: rgba(46,204,64,0.15);  color: var(--niv-low); border: 1px solid var(--niv-low-t); }
+    .badge-mod   { background: rgba(255,220,0,0.15); color: var(--niv-mod); border: 1px solid var(--niv-mod-t); }
+    .badge-high  { background: rgba(255,133,27,0.15);  color: var(--niv-high);    border: 1px solid var(--niv-high-t); } .badge-vhigh { background: rgba(255,65,54,0.15); color: var(--niv-vhigh); border: 1px solid var(--niv-vhigh-t); }
     .badge-none  { background: rgba(122,143,166,0.1); color: var(--muted);  border: 1px solid var(--border); }
     .vc-vrp { font-size: 1.3rem; font-weight: 700; margin-top: 4px; }
     .vc-vrp-sub { font-size: 0.65rem; color: var(--muted); }
@@ -122,10 +122,10 @@
     .energy-bands span { font-size: 0.68rem; color: var(--muted); margin-right: 6px; }
     .band { padding: 3px 10px; border-radius: 3px; font-size: 0.68rem; font-weight: 600; }
     .band-nd   { background: rgba(122,143,166,0.15); color: var(--muted); }
-    .band-vlow { background: rgba(0,208,132,0.15);   color: var(--green); }
-    .band-low  { background: rgba(255,193,7,0.15);   color: var(--yellow); }
-    .band-mod  { background: rgba(255,112,67,0.15);  color: var(--orange); }
-    .band-high { background: rgba(244,67,54,0.15);   color: var(--red); }
+    .band-vlow { background: rgba(219,228,238,0.15);   color: var(--niv-vlow); }
+    .band-low  { background: rgba(46,204,64,0.15);   color: var(--niv-low); }
+    .band-mod  { background: rgba(255,220,0,0.15);  color: var(--niv-mod); }
+    .band-high { background: rgba(255,133,27,0.15);   color: var(--niv-high); } .band-vhigh { background: rgba(255,65,54,0.15); color: var(--niv-vhigh); }
 
     /* ── Chart ── */
     .chart-wrapper { position: relative; height: 340px; }
@@ -161,14 +161,14 @@
     }
     .alert-box .ab-count { font-size: 1.1rem; font-weight: 700; }
     .alert-box .ab-label { font-size: 0.65rem; color: var(--muted); line-height: 1.2; }
-    .alert-box.ab-high  { border-color: var(--red); }
-    .alert-box.ab-high .ab-count { color: var(--red); }
-    .alert-box.ab-mod   { border-color: var(--orange); }
-    .alert-box.ab-mod .ab-count { color: var(--orange); }
-    .alert-box.ab-low   { border-color: var(--yellow); }
-    .alert-box.ab-low .ab-count { color: var(--yellow); }
-    .alert-box.ab-vlow  { border-color: var(--green); }
-    .alert-box.ab-vlow .ab-count { color: var(--green); }
+    .alert-box.ab-high  { border-color: var(--niv-high-t); } .alert-box.ab-vhigh { border-color: var(--niv-vhigh-t); }
+    .alert-box.ab-high .ab-count { color: var(--niv-high); } .alert-box.ab-vhigh .ab-count { color: var(--niv-vhigh); }
+    .alert-box.ab-mod   { border-color: var(--niv-mod-t); }
+    .alert-box.ab-mod .ab-count { color: var(--niv-mod); }
+    .alert-box.ab-low   { border-color: var(--niv-low-t); }
+    .alert-box.ab-low .ab-count { color: var(--niv-low); }
+    .alert-box.ab-vlow  { border-color: var(--niv-vlow-t); }
+    .alert-box.ab-vlow .ab-count { color: var(--niv-vlow); }
     .alert-box.ab-nd .ab-count { color: var(--muted); }
 
     /* ── Overview map ── */
@@ -363,7 +363,7 @@ const LEVELS = [
   { key: "low",  label: "Bajo",        max: 10,   cls: "badge-low",   cardCls: "alert-low"  },
   { key: "mod",  label: "Moderado",    max: 100,  cls: "badge-mod",   cardCls: "alert-mod"  },
   { key: "high", label: "Alto",        max: 1000, cls: "badge-high",  cardCls: "alert-high" },
-  { key: "vhigh",label: "Muy Alto",   max: Infinity, cls: "badge-high", cardCls: "alert-high" },
+  { key: "vhigh",label: "Muy Alto",   max: Infinity, cls: "badge-vhigh", cardCls: "alert-high" },
 ];
 
 function getLevel(vrp) {
@@ -563,9 +563,7 @@ function buildCards() {
 
     // VRP
     const vrpEl = el("div", "vc-vrp");
-    vrpEl.style.color = vrp > 0 ? (level.key === "vlow" ? "var(--green)" :
-                                   level.key === "low"  ? "var(--yellow)" :
-                                   level.key === "mod"  ? "var(--orange)" : "var(--red)") : "var(--muted)";
+    vrpEl.style.color = "var(--niv-" + level.key + ")";   // S243: el color de MIROVA de su nivel
     vrpEl.textContent = vrp > 0 ? vrp.toFixed(2) : "·";
     const vrpSub = el("div", "vc-vrp-sub"); vrpSub.textContent = textoTarjeta(d, vrp);
 
@@ -625,7 +623,7 @@ function renderDetail() {
   [
     ["band-nd","Sin datos"], ["band-vlow","<1 MW Muy Bajo"],
     ["band-low","1 a 10 MW Bajo"], ["band-mod","10 a 100 MW Moderado"],
-    ["band-high",">100 MW Alto"]
+    ["band-high","100 a 1000 MW Alto"], ["band-vhigh","1000 MW o más Muy Alto"]
   ].forEach(([cls, txt]) => {
     const b = el("span", "band " + cls); b.textContent = txt; eb.appendChild(b);
   });
@@ -651,7 +649,7 @@ function renderDetail() {
     if (v_mw > 0) vre_gj += v_mw * DT_HOURS * 3.6; // MW * h * 3.6 = GJ
   }
 
-  addStat("Max VRP", maxVrp > 0 ? maxVrp.toFixed(2) : "·", "MW", level.key !== "nd" ? "var(--green)" : null);
+  addStat("Max VRP", maxVrp > 0 ? maxVrp.toFixed(2) : "·", "MW", level.key !== "nd" ? "var(--niv-" + level.key + ")" : null);
   addStat("Promedio activo", meanVrp > 0 ? meanVrp.toFixed(2) : "·", "MW (>0)");
   addStat("VRE acumulada", vre_gj > 0 ? vre_gj.toFixed(1) : "·", "GJ", vre_gj > 0 ? "var(--cyan)" : null);
   addStat("Detecciones", String(allVrp.length), "pasadas");   // S223: «granules» en inglés, como en index.html
@@ -752,7 +750,7 @@ function renderDetail() {
       ].forEach((val, i) => {
         const td = el("td");
         td.textContent = val;
-        if (i === 2) { td.className = "vrp-cell"; td.style.color = "var(--" + (lv.key === "vlow" ? "green" : lv.key === "low" ? "yellow" : lv.key === "mod" ? "orange" : "red") + ")"; }
+        if (i === 2) { td.className = "vrp-cell"; td.style.color = "var(--niv-" + lv.key + ")"; }
         if (i === 1) td.style.color = "var(--muted)";
         row.appendChild(td);
       });
@@ -1185,7 +1183,7 @@ function buildOverviewMap() {
   overviewMarkers.forEach(m => overviewMap.removeLayer(m));
   overviewMarkers = [];
 
-  const alertColors = { nd: "#7a8fa6", vlow: "#00d084", low: "#ffc107", mod: "#ff7043", high: "#f44336", vhigh: "#f44336" };
+  const alertColors = { nd: "#7a8fa6", vlow: "#dbe4ee", low: "#2ecc40", mod: "#ffdc00", high: "#ff851b", vhigh: "#ff4136" };
 
   VOLCANOES.forEach(v => {
     const d = allData[v.name] || { records: [] };
@@ -1259,7 +1257,7 @@ function buildNRTTable() {
     const tdVolc = el("td"); tdVolc.textContent = det.volcano.display; tdVolc.style.fontWeight = "600";
     const tdVrp = el("td"); tdVrp.textContent = det.vrp.toFixed(3);
     tdVrp.style.fontWeight = "700";
-    tdVrp.style.color = "var(--" + (lv.key === "vlow" ? "green" : lv.key === "low" ? "yellow" : lv.key === "mod" ? "orange" : lv.key === "nd" ? "muted" : "red") + ")";
+    tdVrp.style.color = "var(--niv-" + lv.key + ")";
     const tdSensor = el("td"); tdSensor.textContent = nombreSensor(det.record.sensor); tdSensor.style.color = "var(--muted)";
 
     row.append(tdDate, tdVolc, tdVrp, tdSensor);

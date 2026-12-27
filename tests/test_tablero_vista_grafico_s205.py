@@ -168,7 +168,7 @@ def test_la_pagina_cablea_el_panel():
     i_grid, i_montar = rd.index("dp.appendChild(chartsGrid);"), rd.index("VistaGrafico.montar(dp, { evolHost, tabs, chartsGrid, notaBarras,")   # S226: la nota de barras ya no es de MIROVA
     assert i_grid < i_montar < rd.index("dp.appendChild(mapaHost);")
     ae = _fuente(src, "armarEvolucion")
-    assert "host.append(hdr, caja, grid, leer);" in ae
+    assert "host.append(hdr, caja, grid);" in ae and ae.index("host.append(hdr, caja, grid);") < ae.index("EvolLectura.clave(") < ae.index("host.append(leer);")   # S242: la clave de las pasadas, entre el gráfico y lo plegado
     assert "leer.append(leerSum, nota, claves, cenitInfo);" in ae
     assert 'leerSum.textContent = "¿Cómo leer este gráfico?"' in ae
     assert '"chart-panel evol-panel evol-panel-" + EVOL_CLASES[i]' in ae

@@ -116,10 +116,15 @@
   }
 
   function ejeLog(valores) {
-    let min = LOG_MIN_MW;
+    let min = LOG_MIN_MW, max = 100;   // S242: el mismo techo de partida que ejeLogEvol de index.html
     for (const v of valores) if (v > 0 && v < min) min = Math.pow(10, Math.floor(Math.log10(v)));
-    return { min, max: LOG_MAX_MW };
+    for (const v of valores) while (v > 0.9 * max && max < LOG_MAX_MW) max *= 10;
+    return { min, max };
   }
+
+  // S242: el adaptador de fechas de Chart.js sólo trae inglés («Mar 1»).
+  const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+  function fechaEje(ms) { const d = new Date(ms); return d.getDate() + " " + MESES[d.getMonth()]; }
 
   // ── Desde aquí, sólo navegador ──────────────────────────────────────────────────────────────────────────────────
   const clasesPlugin = {
@@ -138,8 +143,8 @@
         if (!(hi > lo)) continue;
         const pLo = y.getPixelForValue(lo), pHi = y.getPixelForValue(hi);
         if (Math.abs(pLo - pHi) < 11) continue;
-        ctx.fillStyle = "rgba(200,212,228,0.7)"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
-        ctx.fillText(c.rotulo, a.left + 4, (pLo + pHi) / 2);
+        ctx.fillStyle = "#c3cfdd"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+        ctx.fillText(c.rotulo.replace(" (MIROVA)", ""), a.right + 6, (pLo + pHi) / 2);   // S242: fuera de los datos
       }
       ctx.restore();
     },
@@ -192,6 +197,7 @@
         plugins: [clasesPlugin],
         options: {
           responsive: true, maintainAspectRatio: false, animation: false,
+          layout: { padding: { right: 60 } },
           interaction: { mode: "nearest", intersect: true },
           plugins: {
             legend: { labels: { color: "#93a6ba", font: { size: 11 }, boxWidth: 10, padding: 10, usePointStyle: true } },
@@ -211,10 +217,11 @@
           },
           scales: {
             x: { type: "time", min: xmin, max: ahora + 0.02 * (ahora - xmin), time: { minUnit: "day", tooltipFormat: "yyyy-MM-dd" },
-                 grid: { color: "rgba(26,58,92,0.6)" }, ticks: { color: "#93a6ba", font: { size: 10 }, maxRotation: 0, autoSkip: true, maxTicksLimit: 8 } },
+                 grid: { color: "rgba(26,58,92,0.6)" }, ticks: { color: "#93a6ba", font: { size: 10 }, maxRotation: 0, autoSkip: true, maxTicksLimit: 8,
+                 callback: ms => fechaEje(ms) } },
             y: { type: "logarithmic", min: eje.min, max: eje.max, grid: { color: "rgba(26,58,92,0.45)" },
                  ticks: { color: "#93a6ba", font: { size: 10 },
-                          callback: val => { const e = Math.log10(val); return Math.abs(e - Math.round(e)) < 1e-9 ? String(val) : null; } },
+                          callback: val => { const e = Math.log10(val); return Math.abs(e - Math.round(e)) < 1e-9 ? String(val).replace(".", ",") : null; } },
                  title: { display: true, text: "VRP (MW)", color: "#93a6ba", font: { size: 10 } } },
           },
         },
@@ -240,7 +247,7 @@
     }).catch(() => { $("ct-nota").textContent = "No se pudo leer " + urlJson + "."; });
   }
 
-  const api = { SERIES, SENSORES, VOLCANES, CLASES, filas, desdeUrl, datasets, ejeLog, inicioNoches, rotuloVentana, ejeXMin, nota };
+  const api = { SERIES, SENSORES, VOLCANES, CLASES, filas, desdeUrl, datasets, ejeLog, fechaEje, inicioNoches, rotuloVentana, ejeXMin, nota };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
   raiz.ComparacionTiempo = Object.assign(api, { montar });
   // Se monta solo si la página tiene el gráfico (comparacion.html define BASE_PATH antes de cargar este módulo).

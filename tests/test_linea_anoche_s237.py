@@ -125,9 +125,9 @@ def test_dice_quien_tuvo_calor_quien_estuvo_cubierto_y_quien_no_se_miro(p, pagin
     assert f.startswith("Anoche (24 al 25 nov): 1 de 53 volcanes con detección"), f
     # S239: en index los nombres abren «Ver cuáles», porque las casillas de abajo ya los muestran; en el mosaico siguen en la frase
     if pagina == "index":
-        assert "Láscar" not in f and _lista(c, "Con detección").startswith("Con detección: Láscar 0.56 MW"), f
+        assert "Láscar" not in f and _lista(c, "Con detección").startswith("Con detección: Láscar 0,56 MW"), f
     else:
-        assert "con detección: Láscar 0.56 MW" in f and not [t for t in c["linea"]["listas"] if t.startswith("Con detección")], f
+        assert "con detección: Láscar 0,56 MW" in f and not [t for t in c["linea"]["listas"] if t.startswith("Con detección")], f
     quienes = f if pagina == "mosaico" else _lista(c, "Con detección")   # S239: donde esta página nombra a los que tuvieron calor
     assert "Copahue" not in quienes and "Tupungatito" not in quienes, "calor de otra noche o de día"
     assert "3 no se pudieron mirar" in f and "1 aún sin procesar" in f, f
@@ -171,7 +171,7 @@ def test_se_repinta_cuando_llega_otra_nube(p):
 def test_sigue_el_boton_de_lejanas(p):
     c = p["lejana"]
     assert "0 de 53 volcanes con detección" in c["linea"]["frase"] and "1 de 53 volcanes con detección" in c["despues"]["frase"], c["despues"]["frase"]
-    assert any(t.startswith("Con detección: Láscar 0.56 MW") for t in c["despues"]["listas"]), c["despues"]["listas"]
+    assert any(t.startswith("Con detección: Láscar 0,56 MW") for t in c["despues"]["listas"]), c["despues"]["listas"]
 
 
 def test_a_las_11_utc_cambia_la_noche_aunque_no_lleguen_datos(p):

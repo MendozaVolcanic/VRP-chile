@@ -185,6 +185,8 @@
 
   const Periodo = { desdeURL, aURL, esRango, esPorDefecto, intervalo, filtrar, necesitaHistoria, rotulo,
                     rotuloCorto, desplazar, fechaDeX, marcaFecha, rejilla, marcasEje, rotuloEje, rejillaPlugin, noche, fechaValida, DIAS_LIVIANOS };
+  // S242: los ejes de Chart.js escriben el decimal con el idioma del navegador; en uno en inglés salía 0.5 junto a textos con 0,5.
+  if (raiz && raiz.Chart && raiz.Chart.defaults) raiz.Chart.defaults.locale = "es-CL";
   if (typeof module !== "undefined" && module.exports) module.exports = Periodo;
   else raiz.Periodo = Periodo;
 })(typeof window !== "undefined" ? window : this);
