@@ -102,7 +102,8 @@ def _const(src, nombre):
 def _js(src=None):
     src = src if src is not None else INDEX.read_text(encoding="utf-8")
     cab = ("const CambioDetector = require(%s);\n" % json.dumps(str(CAMBIO)) +
-           "const EtiquetaSensor = require(%s);\n" % json.dumps(str(ETIQUETA)))
+           "const EtiquetaSensor = require(%s);\n" % json.dumps(str(ETIQUETA)) +
+           "const Periodo = require(%s);\n" % json.dumps(str(RAIZ / "frontend" / "periodo.js")))   # S242: líneas de tiempo
     return cab + "\n".join(_const(src, c) for c in CONSTANTES) + "\n" + "\n".join(_fuente(src, f) for f in FUNCIONES)
 
 

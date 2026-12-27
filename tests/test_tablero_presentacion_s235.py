@@ -61,10 +61,10 @@ def test_todos_los_ejes_de_fecha_a_la_vista_usan_la_marca():
         ejes = [m.start() for m in re.finditer(r"""type:\s*["']time["']""", texto)]
         assert ejes, nombre
         for i in ejes:
-            trozo = texto[i:i + 420]
+            trozo = texto[i:i + 620]
             if re.search(r"display:\s*false", trozo[:160]):
                 continue   # el minigráfico no muestra su eje
-            assert re.search(r"callback\(ms\) \{ return Periodo\.marcaFecha\.call\(this, ms\)", trozo), (nombre, trozo[:120])
+            assert re.search(r"callback\(ms\) \{ return Periodo\.(marcaFecha\.call\(this, ms\)|rotuloEje\(ms, )", trozo), (nombre, trozo[:120])
     assert 'src="periodo.js"' in _leer("archivo.html")
 
 

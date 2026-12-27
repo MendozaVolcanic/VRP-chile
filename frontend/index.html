@@ -5282,8 +5282,10 @@ const lineasEvolPlugin = {
       const px = x.getPixelForValue(o.ahoraMs);
       ctx.strokeStyle = "rgba(224,230,240,0.75)"; ctx.setLineDash([2, 3]);
       ctx.beginPath(); ctx.moveTo(px, a.top); ctx.lineTo(px, a.bottom); ctx.stroke();
-      ctx.fillStyle = "rgba(224,230,240,0.85)"; ctx.textAlign = "right"; ctx.textBaseline = "top";
-      ctx.fillText("ahora", px - 3, a.top + 2);
+      ctx.textAlign = "right"; ctx.textBaseline = "top";
+      const an = ctx.measureText("ahora").width; ctx.fillStyle = "rgba(15,52,96,0.9)";   // S242: sobre las marcas de arriba no se leía
+      ctx.fillRect(px - an - 5, a.top + 1, an + 4, 12);
+      ctx.fillStyle = "rgba(224,230,240,0.95)"; ctx.fillText("ahora", px - 3, a.top + 2);
     }
     ctx.restore();
   },
@@ -5471,7 +5473,8 @@ function armarEvolucion(host, v, d, innerKm, plugExtra) {
     charts["evol-" + i] = new Chart(cv.getContext("2d"), {
       type: "scatter",
       data: { datasets: datasetsEvol(pts, evolModo, includeFarDistance, dist ? ejeY.max : null, ultima && deVista(ultima.p) ? ultima.p : null) },
-      plugins: [palitosEvolPlugin, lineasEvolPlugin].concat(typeof NubesTablero !== "undefined" ? [NubesTablero.franjaPlugin] : []),
+      plugins: [Periodo.rejillaPlugin, palitosEvolPlugin, lineasEvolPlugin].concat(   // S242: una línea por noche, semana o mes
+        typeof NubesTablero !== "undefined" ? [NubesTablero.franjaPlugin] : []),
       options: {
         responsive: true, maintainAspectRatio: false, animation: false,
         layout: { padding: { bottom: typeof NubesTablero !== "undefined" ? NubesTablero.ALTO_FRANJA : 0 } },   // S227: lugar de la franja de nubes
@@ -5526,7 +5529,9 @@ function armarEvolucion(host, v, d, innerKm, plugExtra) {
         scales: {
           x: { type: "time", min: ejeX.min, max: ejeX.max,
                time: { minUnit: "day", tooltipFormat: "yyyy-MM-dd HH:mm" },
-               grid: { color: "rgba(26,58,92,0.6)" }, ticks: { color: "#93a6ba", font: { size: 10 }, maxRotation: 0, autoSkip: true, maxTicksLimit: 7, callback(ms) { return Periodo.marcaFecha.call(this, ms); } } },
+               // S242: la fecha va sobre la línea donde parte su noche (00:00 UTC), no tres o cuatro horas al lado.
+               afterBuildTicks: e => { const m = Periodo.marcasEje(ejeX.min, ejeX.max, 7); if (m.length) e.ticks = m.map(value => ({ value })); },
+               grid: { color: "rgba(200,215,235,0.22)" }, ticks: { color: "#93a6ba", font: { size: 10 }, maxRotation: 0, autoSkip: true, callback(ms) { return Periodo.rotuloEje(ms, ejeX.max - ejeX.min); } } },
           y: { type: yScale.type, min: yScale.min, max: yScale.max,
                grid: { color: "rgba(26,58,92,0.45)" },
                ticks: { color: "#93a6ba", font: { size: 10 },
