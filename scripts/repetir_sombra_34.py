@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # ════════════════════════════════════════════════════════════════════
 # FICHA SDA · repetir_sombra_34.py · SDA: VRP Chile (clon MIROVA) · ID: VRP-CL
-# Objetivo      : Que la corrida de respaldo de los volcanes preliminares repita sólo los que fallaron ese día.
+# Objetivo      : Que la corrida de respaldo de los volcanes preliminares repita sólo los que fallaron o quedaron incompletos ese día.
 # Lógica        : Busca la corrida diaria completa de sombra-34.yml despachada en las últimas 20 h y devuelve los volcanes
-#                 cuyo trabajo terminó bien, para que el respaldo los salte. Sin esa corrida, o si algo no se puede leer,
+#                 cuyo trabajo terminó bien y bajó todo, para que el respaldo los salte. Sin esa corrida, o si algo no se puede leer,
 #                 no salta ninguno.
 # Modelo/método : Regla fija sobre el historial de GitHub Actions. NO es caja negra (punto 5.5 Res.372).
 # Datos entrada : API de Actions del repo. SIN datos personales. No cambia ninguna detección ni valor publicado.
@@ -21,6 +21,11 @@ respaldo: si la de la mañana no llegó, corre completa; si llegó, repite los v
 
 POR QUÉ sólo exime una corrida DESPACHADA y completa. Una corrida del cron que no repite nada termina verde en todos sus
 trabajos; si contara, el cron del día siguiente se creería eximido y, con el despacho externo caído, nadie mediría nada.
+
+POR QUÉ no basta que el trabajo termine verde (S243, aprobado por Nicolás el 2026-12-27). Si NASA deja de responder mientras se
+lee la noche de hoy, el trabajo salta esas descargas y termina verde: es lo correcto en la corrida de cada hora, que vuelve
+en un rato, pero aquí dejaba al volcán sin su noche hasta el día siguiente. El 2026-12-27 pasó en cuatro volcanes. El
+trabajo lo deja escrito en una anotación («Cobertura incompleta»), y con ella el respaldo lo repite.
 
 LADO SEGURO. Ante cualquier duda (API caída, sin corrida, corrida a medio terminar) la lista sale vacía y corren los 42.
 
@@ -40,6 +45,7 @@ WORKFLOW = "sombra-34.yml"
 # alcanzan las 07:00 del otro día y nunca llegan a la diaria del día anterior.
 HORAS = 20
 PASO_MEDIR = "Run VRP pipeline, perfil sombra_34"
+INCOMPLETA = "Cobertura incompleta"   # título de la anotación que escribe scripts/run_pipeline.py
 JOB = re.compile(r"^process \(([A-Za-z0-9]+)\)$")
 
 
@@ -58,6 +64,13 @@ def terminados(jobs):
     return sorted(m.group(1) for j in jobs if (m := JOB.match(j.get("name") or "")) and j.get("conclusion") == "success")
 
 
+def incompletos(jobs, repo, api):
+    """Volcanes con el trabajo verde que no pudieron buscar o bajar todo, según las anotaciones del propio trabajo."""
+    return sorted(m.group(1) for j in jobs if (m := JOB.match(j.get("name") or "")) and j.get("conclusion") == "success"
+                  and any((a.get("title") or "").startswith(INCOMPLETA)
+                          for a in api(f"repos/{repo}/check-runs/{j['id']}/annotations?per_page=100")))
+
+
 def _api(ruta):
     r = subprocess.run(["gh", "api", ruta], capture_output=True, text=True, encoding="utf-8", timeout=60)
     if r.returncode:
@@ -74,8 +87,11 @@ def listos(evento, repo, nombre, ahora, api=_api):
                    ["workflow_runs"], nombre, ahora)
         if r is None:
             return [], f"no hay corrida diaria despachada en las últimas {HORAS} h: el respaldo mide todos"
-        ok = terminados(api(f"repos/{repo}/actions/runs/{r['id']}/jobs?filter=latest&per_page=100")["jobs"])
-        return ok, f"la diaria de {r['created_at']} terminó bien en {len(ok)} volcanes: se saltan y se repite el resto"
+        jobs = api(f"repos/{repo}/actions/runs/{r['id']}/jobs?filter=latest&per_page=100")["jobs"]
+        faltos = incompletos(jobs, repo, api)
+        ok = [v for v in terminados(jobs) if v not in faltos]
+        return ok, (f"la diaria de {r['created_at']} terminó bien en {len(ok)} volcanes: se saltan y se repite el resto"
+                    + (f"; verdes pero incompletos: {', '.join(faltos)}" if faltos else ""))
     except (RuntimeError, OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError) as e:
         return [], f"no se pudo leer el historial ({type(e).__name__}: {e}): el respaldo mide todos"
 
