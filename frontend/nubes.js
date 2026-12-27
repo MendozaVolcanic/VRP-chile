@@ -100,7 +100,7 @@
   }
 
   // ── caché y consulta ─────────────────────────────────────────────────────────────────────────────────────────────
-  let _mem = null, _pend = null, _fallaHasta = 0;
+  let _mem = null, _pend = null, _fallaHasta = 0;   // _fallaHasta > 0: ya se preguntó y falló
   function _reiniciar() { _mem = null; _pend = null; _fallaHasta = 0; for (const k of Object.keys(_anio)) delete _anio[k]; }
 
   function aMapa(guardado) {
@@ -152,6 +152,8 @@
         }
         _mem = { url, t: ahora, series };
         if (almacen) guardarAlmacen(almacen, url, ahora, series);
+        // S245: si la página ya dijo «nube sin dato» y la respuesta llega por la consulta de otra parte, se corrige ahora.
+        if (_avisada === "falla" && _alVolver) { _avisada = series; Promise.resolve().then(_alVolver); }
         return series;
       });
     _pend = { url, p };
@@ -224,22 +226,41 @@
     const serie = _mem && _mem.series.get(nombre);
     return (pasadas || []).every(f => nubeEn(serie, Date.parse(String(f).slice(0, 16).replace(" ", "T") + "Z")) !== null);
   }
-  function rotulo(base, nombre, pasadas, ahoraMs) {
-    return base === "Sin anomalía" && cubiertoEn48(nombre, pasadas, ahoraMs) ? TEXTO_CUBIERTO : base;
+  // S245 (Codex, ronda 19, B-04). POR QUÉ: sin dato de nube no se sabe si el satélite pudo ver el cráter, y la tarjeta se
+  // veía igual que con el cielo despejado. Se dice sólo si ninguna otra pasada de 48 h tuvo menos nube que el umbral: con
+  // una así ya hubo oportunidad de ver calor. Mientras la primera respuesta no llega, nada. {n, de} o null.
+  const TEXTO_SIN_DATO = "Sin anomalía, nube sin dato";
+  function faltaEn48(nombre, pasadas, ahoraMs) {
+    if (!_mem && !_fallaHasta) return null;
+    const serie = _mem && _mem.series.get(nombre);
+    const ns = (pasadas || []).map(f => Date.parse(String(f).slice(0, 16).replace(" ", "T") + "Z"))
+      .filter(t => t <= ahoraMs && ahoraMs - t <= 48 * H).map(t => nubeEn(serie, t));
+    const n = ns.filter(x => x === null).length;
+    return !n || ns.some(x => x !== null && x < UMBRAL_CUBIERTO) ? null : { n, de: ns.length };
   }
+  function rotulo(base, nombre, pasadas, ahoraMs) {
+    if (base !== "Sin anomalía") return base;
+    return cubiertoEn48(nombre, pasadas, ahoraMs) ? TEXTO_CUBIERTO : faltaEn48(nombre, pasadas, ahoraMs) ? TEXTO_SIN_DATO : base;
+  }
+  // S245 (B-03): el globo del mapa no tiene texto al pasar el puntero; la reserva va a la vista, bajo el rótulo.
+  function htmlReserva(texto) { return texto === TEXTO_CUBIERTO ? "<br><small>Nube según un modelo, no una observación</small>" : ""; }
   function tituloCubierto(nombre, pasadas, ahoraMs) {
-    const c = cubiertoEn48(nombre, pasadas, ahoraMs);
+    const c = cubiertoEn48(nombre, pasadas, ahoraMs), f = c ? null : faltaEn48(nombre, pasadas, ahoraMs);
+    if (f) return "Falta el dato de nube " + (f.de === 1 ? "de la única pasada nocturna" : f.n === f.de ? "de las " + f.de + " pasadas nocturnas" : "de " + f.n + " de las " + f.de + " pasadas nocturnas") +
+      " de las últimas 48 h: no se sabe si el satélite pudo ver el cráter. La nube la da un modelo meteorológico (" + ATRIBUCION + ").";
     return !c ? "" : (c.n === 1 ? "La única pasada nocturna" : "Las " + c.n + " pasadas nocturnas") + " de las últimas 48 h " +
       (c.n === 1 ? "tuvo" : "tuvieron") + " " + pct(c.min) + (c.min < 99.5 ? " o más" : "") + " de nube a esa hora, según un modelo meteorológico regional (" + ATRIBUCION +
       "; cubierto desde " + UMBRAL_CUBIERTO + " %). El infrarrojo no atraviesa las nubes: que no haya detección no dice que el volcán esté " +
       "tranquilo. Es un modelo, no una observación del cráter: puede haber estado despejado.";
   }
   // Pide la nubosidad de los volcanes de la página y llama a `redibujar` una vez por respuesta nueva. Si no llega, nada cambia.
-  let _avisada = null;
+  let _avisada = null, _alVolver = null;
   function alLlegar(volcanes, redibujar, o) {
+    _alVolver = redibujar;
     return cargar((volcanes || []).map(v => ({ nombre: v.name, lat: v.lat, lon: v.lon })), o).then(series => {
-      if (!series || series === _avisada) return;
-      _avisada = series;
+      const v = series || (_mem ? null : "falla");   // S245: sin ninguna respuesta también se redibuja, una vez, para decirlo
+      if (!v || v === _avisada) return;
+      _avisada = v;
       redibujar();
     });
   }
@@ -330,7 +351,7 @@
     return d;
   }
 
-  const NubesTablero = { TEXTO_CUBIERTO, cubiertoEn48, hayDato, rotulo, tituloCubierto, alLlegar, urlAnio, cargarAnio, noches, franjaPlugin, lineaGlobo, leyendaFranja, ALTO_FRANJA, COLOR, UMBRAL_DESPEJADO, UMBRAL_CUBIERTO, ATRIBUCION, CLASES, clase, urlConsulta, parsear, nubeEn, horaDe,
+  const NubesTablero = { TEXTO_CUBIERTO, TEXTO_SIN_DATO, cubiertoEn48, faltaEn48, hayDato, rotulo, htmlReserva, tituloCubierto, alLlegar, urlAnio, cargarAnio, noches, franjaPlugin, lineaGlobo, leyendaFranja, ALTO_FRANJA, COLOR, UMBRAL_DESPEJADO, UMBRAL_CUBIERTO, ATRIBUCION, CLASES, clase, urlConsulta, parsear, nubeEn, horaDe,
                          cargar, linea, pintar, _reiniciar };
   if (typeof module !== "undefined" && module.exports) module.exports = NubesTablero;
   else raiz.NubesTablero = NubesTablero;

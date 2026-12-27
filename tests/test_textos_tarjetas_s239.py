@@ -50,10 +50,10 @@ const ahora = Date.parse("2026-12-25T15:00:00Z"), v = {name: "Llaima", display: 
 const con = rotulo => { const r = A.resumir({ volcanes: [v], ahoraMs: ahora, detDe: () => null, rotuloDe: () => rotulo,
   datosDe: () => ({ records: [{ datetime_utc: "2026-12-25 06:00" }], updated: "2026-12-25T12:00:00Z" }) });
   return [r.cubiertos.length, r.noMirados.length, r.sinAnomalia.length]; };
-console.log(JSON.stringify([con(N.TEXTO_CUBIERTO), con("Sin anomalía"), con("Un rótulo nuevo")]));""")
-    assert o == [[1, 0, 0], [0, 0, 1], [0, 1, 0]], "un volcán nublado no es uno que no se miró, ni uno en calma"
+console.log(JSON.stringify([con(N.TEXTO_CUBIERTO), con(N.TEXTO_SIN_DATO), con("Sin anomalía"), con("Un rótulo nuevo")]));""")
+    assert o == [[1, 0, 0], [0, 0, 1], [0, 0, 1], [0, 1, 0]], "un volcán nublado no es uno que no se miró, ni uno en calma"
     for src in (IDX, MOS):
-        assert "rotulo-nube" not in src or '/^Nublado/.test(badge.textContent)' in src
+        assert "rotulo-nube" not in src or src.count('/nub/i.test(badge.textContent)') == 2   # S245: también «nube sin dato», igual de largo
 
 
 @necesita_node

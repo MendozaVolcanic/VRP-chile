@@ -28,6 +28,8 @@ def serie():
     s = json.loads((RAIZ / "data/laboratorio_termico/chillan_crater/serie.json").read_text(encoding="utf-8"))
     s["noches_sin_bajar"] = ["2026-01-07", "2026-01-14", "2026-01-15"]
     s["tomas"] = [t for t in s["tomas"] if t["dia"] or t["fecha_utc"] >= "2026-09"]
+    # El juicio se rehace aquí: el guardado cuenta las noches que esta prueba saca, y cambia cada vez que se baja una tanda.
+    s["veredicto"] = tn.juzgar(s["tomas"], s["desde"], s["hasta"])
     return s
 
 
