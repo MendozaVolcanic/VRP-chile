@@ -203,7 +203,7 @@
                   const p = c.raw || {};
                   if (c.dataset.mirova) return [" " + c.dataset.label + ": " + num(p.y) + " MW" + (p.protegida ? " (protegida)" : ""),
                     "  VRP Chile esa noche: " + (p.viaPublica ? "publicó" : "no publicó")];
-                  return [" " + c.dataset.label + ": " + num(p.y) + " MW (VRP Chile, vía en producción)",
+                  return [" " + c.dataset.label + ": " + num(p.y) + " MW (VRP Chile)",
                     "  " + (p.dc === "summit" ? "en el cráter" : "fuera del cráter") + (p.dmc != null ? ", " + num(p.dmc) + " km del centro de la grilla de MIROVA" : "")];
                 },
               },

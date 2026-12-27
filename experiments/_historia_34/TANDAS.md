@@ -203,6 +203,7 @@ Números de `C:\vrp-trabajo\temporales\s240\ver8.py` (salida en `C:\vrp-trabajo\
 | pasadas con potencia | 41, 36, 22, 6 y 22, a cualquier distancia del centro; la mayor, 4,61 MW en ApagadoHualaihue a 16,8 km (2026-08-22 05:30, VIIRS 750) |
 | ensayo del aplicador | con `data/historia_34/` presente: 41.668 nuevos (los cinco), 0 tras el corte; 36 volcanes de las tandas 1 a 8 dan 0 nuevos |
 | se aplica | tras el merge del PR de esta unión, con tag `pre-historia-34-tanda9` |
+| aplicada | 2026-12-26 23:56 UTC: run 52027859213 de `aplicar-reemplazo.yml`, commit `81c76eb31` en main |
 
 Copia local: `D:/claude/vrp-chile/vrp-trabajo/temporales/historia_34/tanda9/` (fuera del repo). Con la tanda 9 los 10
 volcanes de la etapa 1 de los 87 tienen historia desde el 2025-02-15.

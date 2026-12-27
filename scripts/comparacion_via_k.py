@@ -360,8 +360,8 @@ def avisos_cache(meta_cache, sha_actual):
     s = meta_cache.get("sha_predicado")
     if s == sha_actual:
         return []
-    return [f"El criterio de publicación del tablero cambió desde que se evaluó la historia de K (predicado {s} en el "
-            f"caché, {sha_actual} hoy): la columna K de la historia usa el criterio anterior. Reconstruir el caché con "
+    return [f"El criterio de publicación del tablero cambió desde que se evaluó la historia del detector anterior (predicado {s} en el "
+            f"caché, {sha_actual} hoy): la columna «anterior» de esa historia usa el criterio anterior. Reconstruir el caché con "
             f"--construir-cache-k."]
 
 

@@ -3,7 +3,7 @@
 //
 // POR QUÉ (aprobado por Nicolás el 2026-12-15, S228). El tablero sólo dejaba bajar un volcán a la vez; comparar volcanes
 // en una planilla obligaba a repetir la descarga 53 veces y a pegar los archivos.
-// CÓMO, y por qué así. Son unos 630 MB de JSON abiertos (35 MB comprimidos, medido el 2026-12-15): cargarlos juntos
+// CÓMO, y por qué así. Son unos 630 MB de JSON abiertos (35 MB comprimidos, medido el 2026-12-15; 44 MB el 2026-12-27, con la historia de los 42 preliminares): cargarlos juntos
 // agota la memoria de la pestaña. Se lee UN volcán, se convierte en texto por bloques cortos que le devuelven el control al
 // navegador, el texto pasa a un Blob (que el navegador puede guardar fuera de la memoria de la página) y los records se
 // sueltan antes de leer el siguiente. Hacerlo en el navegador y no en un workflow evita una segunda copia, en Python, de
@@ -81,8 +81,8 @@
     caja.id = "descarga-todo";
     caja.appendChild(nodo("summary", null, "⭳ Descargar todos los datos (CSV)"));
     caja.appendChild(nodo("p", null, "Un solo archivo con todas las pasadas publicadas en el repositorio: " +
-      (o.volcanes.length - nPrel) + " volcanes con referencia de MIROVA y " + nPrel + " preliminares, desde febrero de 2025 (los " +
-      "preliminares sin historia procesada, desde que entraron). Baja unos 35 MB y arma un CSV de unos 55 MB (medido " +
+      (o.volcanes.length - nPrel) + " volcanes con referencia de MIROVA y " + nPrel + " preliminares, desde febrero " +
+      "de 2025. Baja unos 44 MB y arma un CSV de unos 72 MB (medido " +
       "en diciembre de 2026); toma desde un minuto, según la conexión. Puedes seguir usando el tablero, sin cerrar esta pestaña."));
     caja.appendChild(nodo("p", null, "Cómo distinguir cada fila: «serie» dice referencia_mirova o preliminar; «turno», dia " +
       "(puede incluir reflejo solar) o noche; «publicada», si la anomalía está en el cráter y el tablero la cuenta; " +

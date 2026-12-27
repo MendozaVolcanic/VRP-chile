@@ -58,24 +58,24 @@
 <body>
 <header>
   <h1>VRP Chile: comparación con MIROVA</h1>
-  <div style="margin-top:6px;"><small>Pasada por pasada, cuánto se parecen a MIROVA la vía «código MIROVA» (producción) y K, el detector anterior, que se apagó en diciembre de 2026. Se recalcula cada día.</small>
+  <div style="margin-top:6px;"><small>Pasada por pasada, cuánto se parecen a MIROVA el detector en uso y el anterior, que se apagó en diciembre de 2026. Se recalcula cada día.</small>
   &nbsp; <a class="back" href="index.html">← Vista principal</a> &nbsp; <a class="back" href="metodo.html">Método y cómo citar</a></div>
 </header><!-- credito-mirova --><div class="credito-mirova" style="padding:6px 20px;border-bottom:1px solid #1a3a5c;background:#0a1320;color:#b8c7d6;font-size:0.82rem;line-height:1.5;">Basado en el método <a href="https://www.mirovaweb.it/" target="_blank" rel="noopener" style="color:#4fc3f7;">MIROVA</a> (Coppola et al.), Universidad de Turín. Este tablero no es de MIROVA ni está afiliado a ella. <details style="display:inline-block;"><summary style="cursor:pointer;">Ver estos volcanes en MIROVA</summary><a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=355030" target="_blank" rel="noopener" style="color:#4fc3f7;">Isluga</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=355100" target="_blank" rel="noopener" style="color:#4fc3f7;">Láscar</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=355120" target="_blank" rel="noopener" style="color:#4fc3f7;">Lastarria</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357010" target="_blank" rel="noopener" style="color:#4fc3f7;">Tupungatito</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357040" target="_blank" rel="noopener" style="color:#4fc3f7;">Planchón-Peteroa</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357070" target="_blank" rel="noopener" style="color:#4fc3f7;">Nevados de Chillán</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357090" target="_blank" rel="noopener" style="color:#4fc3f7;">Copahue</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357110" target="_blank" rel="noopener" style="color:#4fc3f7;">Llaima</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357120" target="_blank" rel="noopener" style="color:#4fc3f7;">Villarrica</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=357150" target="_blank" rel="noopener" style="color:#4fc3f7;">Puyehue-Cordón Caulle</a> · <a href="https://www.mirovaweb.it/NRT/volcanoDetails_MIR.php?volcano_id=358041" target="_blank" rel="noopener" style="color:#4fc3f7;">Chaitén</a></details></div><!-- /credito-mirova -->
 
 <!-- S205: queda sólo esta pestaña (las 1 a 3, previews de S115, se retiraron). La barra se conserva como rótulo de la
      vista y para que una pestaña nueva se agregue sin rehacer el diseño; el botón no necesita manejador. -->
 <nav class="tabs" style="display:none"><!-- S239: con una sola pestaña no hay nada que elegir -->
-  <button class="tab-btn active" data-tab="viak">Vía, K y MIROVA</button>
+  <button class="tab-btn active" data-tab="viak">Detector en uso, anterior y MIROVA</button>
 </nav>
 
 <!-- S183: pestaña «Vía, K y MIROVA» (lógica en comparacion_via_k.js; datos de scripts/comparacion_via_k.py) -->
 <section class="pane active" id="pane-viak">
-  <div class="explain">Vía: el detector en uso. K: el anterior, ya apagado. Silencio: MIROVA alertó y no publicamos, lo
+  <div class="explain">Silencio: MIROVA alertó y no publicamos, lo
   más grave. Falsa alarma: publicamos y MIROVA no vio nada. Protegida: alerta de 1 MW o más (en negrita en las tablas).
   <details><summary>Cómo leerlo</summary>Cada noche, cada satélite que pasa sobre un volcán es una pregunta: ¿hay calor anómalo en el
-  cráter? MIROVA da su respuesta y nosotros la nuestra con dos detectores: la <b style="color:#66bb6a">vía «código
-  MIROVA»</b> (en producción) y <b style="color:#ffb74d">K</b>
-  (el detector anterior, apagado en diciembre de 2026). En las ventanas «Vía y K» sólo cuentan las pasadas que <b>los dos</b> procesaron,
+  cráter? MIROVA da su respuesta y nosotros la nuestra con dos detectores: el <b style="color:#66bb6a">detector
+  en uso</b>, que sigue el código que publicó MIROVA, y el <b style="color:#ffb74d">anterior</b>,
+  apagado en diciembre de 2026. En las ventanas «En uso y anterior» sólo cuentan las pasadas que <b>los dos</b> procesaron,
   juzgadas con el mismo criterio del tablero. <b>Acierto</b>: MIROVA alertó y publicamos. <b>Silencio</b>: MIROVA alertó y
   no publicamos, lo más grave. <b>Falsa alarma</b>: MIROVA miró y no vio nada, y publicamos. Las alertas de 1 MW o más son
   las <b>protegidas</b>: no se puede perder ninguna. Las noches en que MIROVA no miró o vio calor fuera del volcán no se
@@ -88,12 +88,12 @@
   <!-- S196 (E3 de docs/CAMINO_INDEPENDENCIA_MIROVA.md): la franja diurna de MODIS, aparte de la nocturna. -->
   <h2 class="vk-h2">☀ MODIS de día</h2>
   <div class="explain">De día la luz del sol reflejada en nubes, salares o nieve se suma al calor, así que estas pasadas se cuentan aparte de
-  la noche. Por ahora sólo MODIS; K nunca procesó de día. Las ventanas de arriba no se aplican aquí.</div>
+  la noche. Por ahora sólo MODIS; el detector anterior nunca procesó de día. Las ventanas de arriba no se aplican aquí.</div>
   <div class="stat" id="vk-dia-nota"></div>
   <div class="vk-cards" id="vk-dia-cards"></div>
   <div class="vk-scroll"><table class="vk-disc" id="vk-dia" data-descarga="MODIS_de_dia"></table></div>
   <h2 class="vk-h2">Volcán por volcán (noche)</h2>
-  <div class="explain">Verde: vía. Naranjo: K. En cada celda, alertas de MIROVA publicadas (de cuántas) y, después del
+  <div class="explain">Verde: detector en uso. Naranjo: el anterior. En cada celda, alertas de MIROVA publicadas (de cuántas) y, después del
   punto, falsas alarmas.</div>
   <div class="vk-scroll"><table class="vk-grid" id="vk-grid" data-descarga="volcan_por_volcan"></table></div>
   <!-- S226 (aprobado por Nicolás el 2026-12-14): la comparación en el tiempo que antes estaba en el gráfico de la página
@@ -104,7 +104,7 @@
   máximo de la noche, desde marzo de 2026.
   <details><summary>Cómo leerlo</summary>Aquí va sólo de noche. El color es el del sensor; la escala es logarítmica, con las clases del gráfico de cada
   volcán. Cada pasada con su hora, de día y de noche, está en la página del volcán. El símbolo no distingue el valor de la tabla
-  de MIROVA del leído de su imagen (OCR): eso lo elige el selector de referencia. Sólo cuenta lo que publicó la vía (producción),
+  de MIROVA del leído de su imagen (OCR): eso lo elige el selector de referencia. Sólo cuenta lo que publicó el detector en uso,
   juzgado con el mismo criterio del tablero. Pasa el puntero sobre una marca para ver la noche, el satélite y qué hizo el
   otro.</details></div>
   <div class="controls"><label>Volcán:</label><select id="ct-vol"></select><label>Sensor:</label><select id="ct-sens"></select>
@@ -117,15 +117,15 @@
   miró y no vio nada. Abajo, cada detector: punto = publicó; cruz roja = calló una alerta de MIROVA. Sólo se dibujan las
   noches con alerta de MIROVA o con alguna publicación nuestra.</div>
   <div class="controls"><label>Volcán:</label><select id="vk-vol"></select><label>Sensor:</label><select id="vk-sens"></select></div>
-  <svg id="vk-franja" role="img" aria-label="Franja por noche: MIROVA, vía y K"></svg>
+  <svg id="vk-franja" role="img" aria-label="Franja por noche: MIROVA, detector en uso y anterior"></svg>
   <div class="stat" id="vk-franja-nota"></div>
-  <h2 class="vk-h2">Noches en que la vía y K no coinciden</h2>
+  <h2 class="vk-h2">Noches en que los dos detectores no coinciden</h2>
   <div class="explain">La lista para revisar una por una. «Lejos» es la distancia de nuestro foco más fuerte al centro de la
-  grilla de MIROVA. Si la vía calla una alerta con su foco lejos y su VRP parecido al de MIROVA, MIROVA probablemente midió
+  grilla de MIROVA. Si el detector en uso calla una alerta con su foco lejos y su VRP parecido al de MIROVA, MIROVA probablemente midió
   ese foco lejano.</div>
   <div class="controls"><label><input type="checkbox" id="vk-solo-prot"> Sólo alertas protegidas</label></div>
   <div class="stat" id="vk-disc-nota"></div>
-  <div class="vk-scroll"><table class="vk-disc" id="vk-disc" data-descarga="noches_via_vs_K"></table></div>
+  <div class="vk-scroll"><table class="vk-disc" id="vk-disc" data-descarga="noches_en_uso_vs_anterior"></table></div>
 </section>
 
 <script>

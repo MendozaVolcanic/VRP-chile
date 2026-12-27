@@ -75,7 +75,7 @@ def test_notar_records_guarda_la_menor_de_todos_los_volcanes_sin_aviso_de_texto(
     a, b, c, desde, nuevos, hay_aviso, txt = node(js)
     assert a == "2026-11-06T07:20:00.000Z" and b == c == desde == "2026-11-04T03:10:00.000Z"
     assert nuevos == 0 and hay_aviso is False, "la vía ya no inserta aviso de texto (S178)"
-    assert "4 nov 2026" in txt and "MODIS" in txt and "vía «código MIROVA»" in txt
+    assert "4 nov 2026" in txt and "MODIS" in txt and "viene del detector en uso" in txt
     assert chr(0x2014) not in txt and chr(0x2013) not in txt   # sin guiones largos ni medios (regla del usuario)
 
 
@@ -113,7 +113,7 @@ def test_la_linea_va_solo_en_las_series_de_modis():
     assert _dibuja(["MIROVA MODIS (ref.)"])[0] is False, "la referencia de MIROVA no es nuestra serie de MODIS"
     assert _dibuja(["MODIS (1km)", "VIIRS 375m"], ocultos=[0])[0] is False, "MODIS oculto en la leyenda"
     r, textos = _dibuja(["MODIS (1km)"])
-    assert textos == ["MODIS: vía MIROVA"]
+    assert textos == ["MODIS: detector en uso"]
 
 
 def test_camino_del_navegador_registra_el_plugin_de_modis_y_no_pone_aviso(tmp_path):

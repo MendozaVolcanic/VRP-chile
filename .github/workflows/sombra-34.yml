@@ -134,6 +134,17 @@ jobs:
       - name: Checkout repository
         if: steps.plan.outputs.correr == 'true'
         uses: actions/checkout@v5
+        # S242: solo las carpetas que este flujo lee o escribe, el mismo cambio que nrt.yml en S241. POR QUE: cada uno de los 42
+        # trabajos bajaba el repositorio entero antes de mirar la primera pasada del satelite. En modo cono entran tambien los
+        # archivos sueltos de la raiz (volcanoes.yaml, constraints-produccion.txt). OJO: lo que no se pide aqui «no existe» para un
+        # paso, sin error a la vista. _s172_sombra34 trae vecinos.yaml, con que revisar_sombra.py separa el calor del vecino.
+        # Prueba: tests/test_sombra_34_checkout_parcial_s242.py.
+        with:
+          sparse-checkout: |
+            pipeline
+            scripts
+            data/sombra_34
+            experiments/_s172_sombra34
 
       - name: Set up Python
         if: steps.plan.outputs.correr == 'true'
