@@ -147,7 +147,7 @@ def test_con_deteccion_popup_y_detalle_conservan_el_nivel(pagina):
     c = pagina["llaima_deteccion"]
     assert "Muy Bajo" in c["porVolcan"]["Llaima"], c["porVolcan"]["Llaima"]   # control: la tarjeta ve la detección
     p = _popup(c, "Llaima")
-    assert "Muy Bajo" in p and "0.50 MW" in p and "Sin anomalía" not in p, p
+    assert "Muy Bajo" in p and "0,50 MW" in p and "Sin anomalía" not in p, p
     enc = _encabezado(c["detalle"])
     assert "Muy Bajo · máx" in enc and "Sin anomalía" not in enc, enc
 
@@ -175,4 +175,4 @@ def test_los_globos_del_mapa_general_dicen_preliminar(pagina):
         assert volcan and deteccion, (display, globos)
         for x in volcan + deteccion:
             assert ("Preliminar, sin referencia de MIROVA" in x) is espera, x
-            assert "0.50" in x, x   # la potencia no cambia
+            assert "0,50" in x, x   # la potencia no cambia

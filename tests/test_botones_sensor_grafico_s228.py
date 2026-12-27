@@ -37,6 +37,7 @@ CARGAR_VISTA = ("new Function('module', require('fs').readFileSync(" + json.dump
 
 def _node(js, tmp_path):
     f = tmp_path / "p.js"
+    js = "const Periodo = require(" + json.dumps(str(FRONT / "periodo.js")) + ");\n" + js   # S242: líneas de tiempo
     f.write_text(js, encoding="utf-8")
     r = subprocess.run(["node", str(f)], capture_output=True, text=True, encoding="utf-8", timeout=60)
     assert r.returncode == 0, r.stderr

@@ -60,11 +60,11 @@ def test_franjas_con_los_cortes_y_nombres_de_los_niveles():
 
 
 def test_maxima_y_ultima():
-    o = _tg("[TarjetaGrafico.rotulos([{t: 1, v: 3, dist: 0.5}, {t: 2, v: 9, dist: null}, {t: 3, v: 1, dist: 6.04}], v => v.toFixed(1)).map(r => r.texto),"
-            " TarjetaGrafico.rotulos([{t: 1, v: 3, dist: 0.5}], v => v.toFixed(1)).map(r => r.texto), TarjetaGrafico.rotulos([], null)]")
+    o = _tg("[TarjetaGrafico.rotulos([{t: 1, v: 3, dist: 0.5}, {t: 2, v: 9, dist: null}, {t: 3, v: 1, dist: 6.04}], v => v.toFixed(1).replace('.', ',')).map(r => r.texto),"
+            " TarjetaGrafico.rotulos([{t: 1, v: 3, dist: 0.5}], v => v.toFixed(1).replace('.', ',')).map(r => r.texto), TarjetaGrafico.rotulos([], null)]")
     empate = _tg("TarjetaGrafico.maximaYUltima([{t: 1, v: 9}, {t: 2, v: 9}, {t: 3, v: 1}]).max.t")
     assert empate == 2, "con dos máximas iguales, la más nueva"
-    assert o == [["MÁX.: 9.0 MW", "ÚLTIMA: 1.0 MW · 6.0 km"], ["MÁX. Y ÚLTIMA: 3.0 MW · 0.5 km"], []]
+    assert o == [["MÁX.: 9,0 MW", "ÚLTIMA: 1,0 MW · 6,0 km"], ["MÁX. Y ÚLTIMA: 3,0 MW · 0,5 km"], []]
 
 
 def test_los_rotulos_no_se_pisan_ni_se_salen():
@@ -79,7 +79,7 @@ def test_los_rotulos_no_se_pisan_ni_se_salen():
     assert o == []
 
 
-RENDER = ("buildSparklineData", "renderSparkline", "marcasSparkline", "colorPuntoDistancia", "parseUtcMs", "fmtVRP", "nombreSensor")
+RENDER = ("buildSparklineData", "renderSparkline", "marcasSparkline", "colorPuntoSensor", "parseUtcMs", "fmtVRP", "nombreSensor")
 
 
 def _grafico(opc, con_modulo=True):
@@ -100,12 +100,13 @@ process.stdout.write(JSON.stringify({y: p.data.map(d => d.y), xmax: ex.max, xmin
     return M._node(js)
 
 
-def test_grafico_con_ejes_forma_por_sensor_y_color_por_distancia():
+def test_grafico_con_ejes_forma_y_color_por_sensor():
     o = _grafico("{log: false}")
     assert o["y"] == [2, 9, 4] and o["formas"] == ["rect", "triangle", "circle"], o
-    assert o["colores"] == ["#f44336", "#f44336", "#cfd8dc"] and o["ejes"] == [True, True] and o["tipo"] == "linear"
-    assert o["plugins"] == ["tarjetaGrafico"] and o["rayas"]
-    assert o["fechas"][0] == "15 nov" and o["fechas"][-1] == "16 dic" and len(o["fechas"]) == 5, o["fechas"]
+    assert o["colores"] == ["#e91e63", "#ff8c00", "#00bcd4"] and o["ejes"] == [True, True] and o["tipo"] == "linear"
+    assert o["plugins"] == ["tarjetaGrafico", "rejillaTiempo"] and o["rayas"]
+    # S242: cada fecha sobre una línea de la rejilla (una por noche), cada ocho noches
+    assert o["fechas"] == ["15 nov", "23 nov", "1 dic", "9 dic"], o["fechas"]
     ahora = 1797422400000   # 2026-12-16 12:00 UTC, el reloj de _grafico
     assert ahora < o["xmax"] < ahora + 86400000, "el eje termina ahora, no al final del día"
 

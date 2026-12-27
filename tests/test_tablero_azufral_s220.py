@@ -199,7 +199,7 @@ def test_la_marca_viaja_con_la_pasada_publicada_del_grafico():
               "function sensorGroup() { return 'VIIRS375'; }\nfunction isThermalArtifact() { return false; }\n"
               "function mirovaEqVrpDisplay(r) { return r.vrp_mw || 0; }\nfunction escenaSinDato() { return null; }\n"
               "function isValidDetection() { return true; }\nfunction distanciaClaseDePasada() { return 1; }\n"
-              "function origenClaseDePasada() { return 'crater'; }\n" + _fuente(src, "todasPasadasEvol") + "\n")
+              "function origenClaseDePasada() { return 'crater'; }\nfunction distanciaDePasada() { return 1; }\n" + _fuente(src, "todasPasadasEvol") + "\n")
     o = _node(previo + """
 const a = todasPasadasEvol(DATOS, 20, 'PuyehueCordonCaulle'), b = todasPasadasEvol(DATOS, 20);
 process.stdout.write(JSON.stringify([a.map(p => p.azu ? p.azu.n : null), b.map(p => p.azu || null)]));""",

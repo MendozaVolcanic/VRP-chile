@@ -102,7 +102,7 @@ def test_popup_de_pixel_sin_temperatura_dice_punto_medio():
     m = re.search(r"const tempC = \(bt\) => [^\n]*;", html)
     assert m, "no está la función de temperatura del popup"
     out = _node(m.group(0) + "\nprocess.stdout.write(JSON.stringify([tempC(null), tempC(300)]));")
-    assert out == ["·", "26.9°C"], out
+    assert out == ["·", "26,9°C"], out
 
 
 # ── (2) aviso nocturno por volcán ───────────────────────────────────────────────────────────────────────────────────

@@ -165,14 +165,14 @@ process.stdout.write(JSON.stringify({
     # 11-20 (fuera del período), ni el 12-10 limpio
     assert o["marcas"] == [["2026-12-03", False, True]]
     assert o["sol"][0] == "☀ de día: 117 MW (pasada diurna: puede incluir reflejo solar) · ⊘ " + TECHO
-    assert o["sol"][1].startswith("☀ de día: 32.3 MW") and o["sol"][1].endswith(TECHO)
-    assert o["sol"][2] == "☀ de día: 5.0 MW (pasada diurna: puede incluir reflejo solar)"   # control sin aviso
-    assert o["sol"][3] == "☀ de día: 39.6 MW (pasada diurna: puede incluir reflejo solar) · ⊘ otra pasada de día " \
-                          "(21.5 MW): " + TECHO
+    assert o["sol"][1].startswith("☀ de día: 32,3 MW") and o["sol"][1].endswith(TECHO)
+    assert o["sol"][2] == "☀ de día: 5,0 MW (pasada diurna: puede incluir reflejo solar)"   # control sin aviso
+    assert o["sol"][3] == "☀ de día: 39,6 MW (pasada diurna: puede incluir reflejo solar) · ⊘ otra pasada de día " \
+                          "(21,5 MW): " + TECHO
     # la barra nocturna habla de su pasada: el 12-03 saturó también de noche (1 píxel); la noche del 12-09 no saturó,
     # aunque la pasada de día de ese día sí (control: la saturación de día no se le atribuye a la barra nocturna)
-    assert o["noche"][0] == "VRP: 38.3 MW · ⊘ " + TECHO
-    assert o["noche"][1] == "VRP: 12.3 MW"
+    assert o["noche"][0] == "VRP: 38,3 MW · ⊘ " + TECHO
+    assert o["noche"][1] == "VRP: 12,3 MW"
     # el máximo de día del período es 116,736: no el de 900 (fuera del período) ni el de 500 (0 para la vista)
     t = o["tarjeta"]
     assert t["texto"].startswith("☀ máx. de día del período: 117 MW · ")
@@ -180,7 +180,7 @@ process.stdout.write(JSON.stringify({
     assert t["texto"].endswith(" · ⊘ " + TECHO)
     assert "2026-12-03 19:42 UTC" in t["title"] and "VIIRS NOAA-21 375 m" in t["title"] and "tope de la escala" in t["title"]
     c = o["control"]
-    assert c["texto"].startswith("☀ máx. de día del período: 39.6 MW · ") and "saturada" not in c["texto"]
+    assert c["texto"].startswith("☀ máx. de día del período: 39,6 MW · ") and "saturada" not in c["texto"]
     assert "saturad" not in c["title"]
     assert o["nada"] is None                              # sólo la noche: sin línea de día
 
@@ -228,14 +228,14 @@ process.stdout.write(JSON.stringify({
   tarjeta: textoMaxDiaMosaico(s.maxDia).texto, diario: textoMaxDiaDiario(st.max_dia).texto}));""",
               dict(PERIODO, recs=[limpia, s30, s10, sin_techo]),
               previo=_previo_mosaico() + "\n".join(_fuente(src, f) for f in ("applyS38Filter", "computeStats",
-                                                                                 "marcasCnmDiario", "textoMaxDiaDiario"))
+                                                                                 "marcasCnmDiario", "mwDiario", "textoMaxDiaDiario"))
               + "\nfunction enPeriodo() { return true; }\n")
-    assert o["sol"][0] == "☀ de día: 50.0 MW (pasada diurna: puede incluir reflejo solar) · ⊘ otra pasada de día " \
-                          "(30.0 MW): " + TECHO
-    assert o["sol"][1] == "☀ de día: 70.0 MW (pasada diurna: puede incluir reflejo solar)"
+    assert o["sol"][0] == "☀ de día: 50,0 MW (pasada diurna: puede incluir reflejo solar) · ⊘ otra pasada de día " \
+                          "(30,0 MW): " + TECHO
+    assert o["sol"][1] == "☀ de día: 70,0 MW (pasada diurna: puede incluir reflejo solar)"
     assert o["marcas"] == [] and o["marcasDiario"] == ["2026-12-07"]   # S225: la del mosaico es sólo de noche; el diario sigue
-    assert o["tarjeta"].startswith("☀ máx. de día del período: 70.0 MW · ") and "⊘" not in o["tarjeta"]
-    assert o["diario"] == "☀ máx. de día: 70.00 MW"
+    assert o["tarjeta"].startswith("☀ máx. de día del período: 70,0 MW · ") and "⊘" not in o["tarjeta"]
+    assert o["diario"] == "☀ máx. de día: 70,00 MW"
 
 
 def _previo_diario():
@@ -243,7 +243,7 @@ def _previo_diario():
     return ("const T0 = Date.parse(DATOS.t0), T1 = Date.parse(DATOS.t1);\n"
             "function enPeriodo(t) { return Number.isFinite(t) && t >= T0 && t <= T1; }\n"
             "function eqVrpDisplay(r) { return r._y || 0; }\n"
-            + "\n".join(_fuente(src, f) for f in ("applyS38Filter", "computeStats", "marcasCnmDiario", "textoMaxDiaDiario",
+            + "\n".join(_fuente(src, f) for f in ("applyS38Filter", "computeStats", "marcasCnmDiario", "mwDiario", "textoMaxDiaDiario",
                                                   "nombreSensor"))
             + "\n")
 
@@ -271,11 +271,11 @@ process.stdout.write(JSON.stringify({
     assert o["marcas"] == [{"x": "2026-11-26", "noMedido": False, "sat": True},
                            {"x": "2026-12-03", "noMedido": False, "sat": True},
                            {"x": "2026-12-09", "noMedido": False, "sat": True}]
-    assert o["max"]["texto"] == "☀ máx. de día: 116.74 MW · ⊘ " + TECHO
+    assert o["max"]["texto"] == "☀ máx. de día: 116,74 MW · ⊘ " + TECHO
     assert "2026-12-03 19:42 UTC" in o["max"]["title"] and "VIIRS NOAA-21 375 m" in o["max"]["title"]
-    assert o["ctrl"]["texto"] == "☀ máx. de día: 39.57 MW" and "saturad" not in o["ctrl"]["title"]
+    assert o["ctrl"]["texto"] == "☀ máx. de día: 39,57 MW" and "saturad" not in o["ctrl"]["title"]
     # la máxima de día con el cráter sin medir (sin saturación): su número, sin aviso nuevo
-    assert o["hueco"]["texto"] == "☀ máx. de día: 300.00 MW" and "cráter" not in o["hueco"]["title"]
+    assert o["hueco"]["texto"] == "☀ máx. de día: 300,00 MW" and "cráter" not in o["hueco"]["title"]
     assert o["sinDia"] is None and o["nada"] is None
 
 

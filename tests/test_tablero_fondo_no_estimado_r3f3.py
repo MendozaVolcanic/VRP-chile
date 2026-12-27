@@ -168,7 +168,7 @@ def _previo_index():
              "function getLevel(v) { return v > 0 ? {key: 'low', label: 'Bajo'} : {key: 'nd', label: 'Sin dato'}; }\n"
              "const ETIQUETA_SENSOR = {VIIRS375: 'VIIRS 375 m'};\n"
              "function textoCenitEvol() { return ''; }\nfunction esOblicuaEvol() { return false; }\n"
-             "function haceEvol() { return 'hace 1 h'; }\nfunction mwEvol(x) { return x.toFixed(2); }\n"
+             "function haceEvol() { return 'hace 1 h'; }\nfunction mwEvol(x) { return x.toFixed(2).replace('.', ','); }\n"
              "const EVOL_EXTREMO_MW = 10000;\n")
     return stubs + "\n".join([_const(src, "EVOL_MISMA_PASADA_MS"), _const(src, "EVOL_PRIORIDAD_ESTADO")]) + "\n" + "\n".join(
         _fuente(src, f) for f in ("todasPasadasEvol", "vrpPublicadoEvol", "ultimaPasadaEvol", "textoUltimaPasadaEvol",
@@ -187,7 +187,7 @@ process.stdout.write(JSON.stringify({a: a && [a.textContent, a.className, a.titl
                       "marca-crater-no-medido", True]
     assert o["b"] is None
     assert o["ev"]["fne"] == [{"n": 2, "total": 5, "inferido": False}]
-    assert "Bajo, 4.00 MW · ⊘ fondo no estimado en 2 de 5 alertados" in o["ev"]["recuadro"]
+    assert "Bajo, 4,00 MW · ⊘ fondo no estimado en 2 de 5 alertados" in o["ev"]["recuadro"]
     assert o["evControl"]["fne"] == [None] and "⊘" not in o["evControl"]["recuadro"]
 
 
@@ -202,7 +202,7 @@ def test_index_usa_la_marca_en_todos_los_lugares():
 def _previo_mosaico():
     src = (FRONT / "mosaico.html").read_text(encoding="utf-8")
     return ("const Periodo = {intervalo: () => [Date.parse(DATOS.t0), Date.parse(DATOS.t1)]};\nconst PERIODO = null;\n"
-            "function eqVrpDisplay(r) { return r._y || 0; }\nfunction fmtVRP(v) { return String(v); }\n"
+            "function eqVrpDisplay(r) { return r._y || 0; }\nfunction fmtVRP(v) { return String(v).replace('.', ','); }\n"
             + _fuente(src, "buildSparklineData") + "\n" + _fuente(src, "etiquetaDiaSparkline") + "\n")
 
 
@@ -215,8 +215,8 @@ process.stdout.write(JSON.stringify([et('2026-11-20'), et('2026-11-21')]));""",
               {"t0": "2026-11-20T00:00:00Z", "t1": "2026-11-21T12:00:00Z",
                "recs": [_rec(dt="2026-11-20 05:00", y=3.5, alertados_sin_fondo=1), _rec(dt="2026-11-21 05:00", y=3.5)]},
               previo=_previo_mosaico())
-    assert o[0] == "VRP: 3.5 MW · ⊘ fondo no estimado en una pasada: la potencia puede estar sobreestimada"
-    assert o[1] == "VRP: 3.5 MW"
+    assert o[0] == "VRP: 3,5 MW · ⊘ fondo no estimado en una pasada: la potencia puede estar sobreestimada"
+    assert o[1] == "VRP: 3,5 MW"
     mos = (FRONT / "mosaico.html").read_text(encoding="utf-8")
     assert "CraterNoMedido.fondoNoEstimado(latestRec)" in mos and "CraterNoMedido.textoFondo(" in mos
 

@@ -161,6 +161,7 @@ def _js_tooltip(src):
     Contra origin/main no hay módulo ni nombreSensor: el tooltip se arma igual con lo que la página tiene y la aserción
     muestra el texto que se ve hoy. Que las páginas carguen el módulo y definan nombreSensor lo exige la prueba (3)."""
     cab = ("const CambioDetector = require(%s);\n" % json.dumps(str(E.CAMBIO)) +
+           "const Periodo = require(%s);\n" % json.dumps(str(FRONT / "periodo.js")) +   # S242: líneas de tiempo
            "const EtiquetaSensor = (() => { try { return require(%s); } catch (e) { return undefined; } })();\n"
            % json.dumps(str(MODULO)))
     funcs = [f for f in E.FUNCIONES if f != "nombreSensor"]
@@ -178,11 +179,11 @@ def test_tooltip_del_caso_real_dice_satelite_y_resolucion(tmp_path):
               "\n(async () => {\n" + TOOLTIP + "\n})().catch(e => { console.error(e.stack); process.exit(1); });")
     o = _correr(_js_tooltip(src) + "\n" + E.ARNES.replace('Date.parse("2026-11-14T12:00:00Z")',
                                                            'Date.parse("2026-11-20T12:00:00Z")') + cuerpo, tmp_path)
-    assert o["VIIRS_NOAA20"][0] == " VIIRS NOAA-20 375 m: 0.024 MW", o["VIIRS_NOAA20"]
-    assert o["VIIRS_NOAA20"][1].startswith("  distancia 1.0 km") and o["VIIRS_NOAA20"][1].endswith("en el cráter"), o
+    assert o["VIIRS_NOAA20"][0] == " VIIRS NOAA-20 375 m: 0,024 MW", o["VIIRS_NOAA20"]
+    assert o["VIIRS_NOAA20"][1].startswith("  distancia 1,0 km") and o["VIIRS_NOAA20"][1].endswith("en el cráter"), o
     assert o["VIIRS_NOAA20"][2] == "  cenit 5°, azimut -74°", o["VIIRS_NOAA20"]
-    assert o["VIIRS_NOAA20_750"][0] == " VIIRS NOAA-20 750 m: 0.024 MW", o["VIIRS_NOAA20_750"]
-    assert o["MODIS_AQUA"][0] == " MODIS Aqua 1 km: 0.024 MW", o["MODIS_AQUA"]
+    assert o["VIIRS_NOAA20_750"][0] == " VIIRS NOAA-20 750 m: 0,024 MW", o["VIIRS_NOAA20_750"]
+    assert o["MODIS_AQUA"][0] == " MODIS Aqua 1 km: 0,024 MW", o["MODIS_AQUA"]
 
 
 # ── (3) Las páginas cargan el módulo ─────────────────────────────────────────────────────────────────────────────────
