@@ -1,0 +1,100 @@
+name: Laboratorio, noches de Landsat que faltan en la serie térmica (a mano)
+
+# S244. Baja las noches de Landsat 8/9 que faltan en data/laboratorio_termico/ (Nevados de Chillán y Villarrica) y las mide con
+# swir/termico_noches.py. SÓLO A MANO: no tiene cron ni lo dispara otro flujo.
+# POR QUE: de noche no hay sol y el cráter resalta solo; USGS sólo entrega esas tomas por su API, con la cuenta del proyecto.
+# RESULTADO: no escribe en el repo. Deja las series como archivo de la corrida («termico-noches»); entran por PR.
+# CREDENCIALES: USGS_USERNAME y USGS_M2M_TOKEN, sólo en el paso que baja (fila 7 de REGISTRO_CREDENCIALES). Ninguna de NASA.
+# TURNO: la cuenta de USGS es una sola. Comparte grupo de concurrencia con laboratorio-nhi.yml, así que nunca corren juntos (el
+# que llega segundo espera; si llega un tercero, el que esperaba se cancela y hay que relanzarlo). Con swir-diario.yml, que tiene
+# otro grupo, se protege con el primer paso: no parte si está corriendo ni cerca de sus horas (04:40 y cerca de 11 UTC). No cubre
+# a Landsat-v1 ni a Chillan-Landsat-Termico, que usan la misma cuenta desde otros repos.
+# COLOR: rojo si alguna noche no se pudo leer o no alcanzó el tiempo; lo leído se sube igual. Para seguir, relanzar con `previa` = número
+# de esa corrida: lo ya bajado no se vuelve a pedir.
+# TANDAS: primero el último año (118 noches, los valores por defecto); después 2022-09-01 a 2024-12-31 y 2025-01-01 a 2025-12-27,
+# cada una con `previa`. En Villarrica entran TODAS las que faltan, también las intermedias que S232 omitió.
+# VIGILANCIA: no va en VIGILADOS_CADENCIA (scripts/nrt_monitor_decision.js); esa regla alerta por ausencia y éste es manual.
+"on":
+  workflow_dispatch:
+    inputs:
+      desde:
+        description: "Primera noche (AAAA-MM-DD)"
+        required: true
+        default: "2025-12-28"
+      hasta:
+        description: "Última noche (AAAA-MM-DD)"
+        required: true
+        default: "2026-12-27"
+      previa:
+        description: "Número de la corrida anterior, para seguir desde lo que ya bajó (vacío: desde main)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: laboratorio-nhi
+  cancel-in-progress: false
+
+jobs:
+  noches:
+    runs-on: ubuntu-24.04
+    # 90: el guion se detiene solo a los 60 minutos y queda margen para instalar, probar y subir. A15. Una toma nocturna tarda
+    # unos 15 s (laboratorio-nhi.yml): 118 noches son cerca de media hora.
+    timeout-minutes: 90
+    steps:
+      - name: Turno, que nadie más del repo use la cuenta de USGS
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          h=$(date -u +%-H)
+          if [ "$h" -ge 3 ] && [ "$h" -lt 13 ]; then
+            echo "::error::son las $h UTC: entre las 03 y las 13 corre swir-diario; relanzar después"; exit 1
+          fi
+          for estado in in_progress queued; do
+            n=$(gh api "repos/$REPO/actions/workflows/swir-diario.yml/runs?status=$estado" --jq '.total_count')
+            if [ "$n" -ne 0 ]; then echo "::error::swir-diario está $estado; relanzar después"; exit 1; fi
+          done
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          sparse-checkout: |
+            .github/workflows
+            swir
+            config
+            data/laboratorio_termico
+            tests
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencias (versiones fijas)
+        run: pip install -r swir/requirements-swir.txt pytest==9.0.3
+      - name: Pruebas antes de usar la cuenta
+        run: python -m pytest --noconftest -p no:cacheprovider -q tests/test_lab_termico_landsat_s244.py tests/test_lab_termico_noches_s244.py
+      - name: Seguir desde una corrida anterior
+        if: ${{ github.event.inputs.previa != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: termico-noches
+          run-id: ${{ github.event.inputs.previa }}
+          github-token: ${{ github.token }}
+          path: data/laboratorio_termico
+      - name: Bajar y medir las noches que faltan
+        env:
+          USGS_USERNAME: ${{ secrets.USGS_USERNAME }}
+          USGS_M2M_TOKEN: ${{ secrets.USGS_M2M_TOKEN }}
+          DESDE: ${{ github.event.inputs.desde }}
+          HASTA: ${{ github.event.inputs.hasta }}
+        run: python -m swir.termico_noches --desde "$DESDE" --hasta "$HASTA"
+      - name: Subir las series
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: termico-noches
+          path: data/laboratorio_termico
+          if-no-files-found: error
+          retention-days: 30
