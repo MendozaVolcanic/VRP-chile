@@ -3,7 +3,7 @@ Noche: Villarrica, recortes de nivel 1 de S232 (USGS M2M); Chillán, datos publi
 from comun import *
 import base64, json, glob, requests, concurrent.futures as cf
 from swir.lector_landsat import temperatura_brillo
-from swir.termico_landsat import medir, radiancia_trad, una_por_paso, veredicto
+from swir.termico_landsat import juzgar, medir, radiancia_trad, texto_serie, una_por_paso
 S232 = Path("C:/vrp-trabajo/temporales/s232/alta_resolucion/landsat_noche/recortes")
 MESES12 = "2025-12-28"
 def dia(i, geo):
@@ -51,6 +51,9 @@ def noches_catalogo(i):
 def uno(i):
     geo = geometria(i)
     n = noche_villarrica(geo) if i[0] == "v" else noche_chillan(geo) if i[0] == "c" else []
+    # Las noches que bajó el flujo termico-noches.yml sólo viven en la serie: rehacerla no las borra.
+    f = RAIZ / "data/laboratorio_termico" / i / "serie.json"; leida = {t["id"] for t in n}
+    n += [t for t in (json.loads(f.read_text(encoding="utf-8"))["tomas"] if f.exists() else []) if not t["dia"] and t["id"] not in leida]
     tomas = sorted(dia(i, geo) + n, key=lambda t: t["fecha_utc"])
     llave = lambda k: (k.split("_")[0], k.split("_")[3])
     hay = {llave(t["id"]) for t in n}
@@ -58,13 +61,12 @@ def uno(i):
     sin = [f"{s[:4]}-{s[4:6]}-{s[6:]}" for s in (k.split("_")[3] for k in noches_catalogo(i) if llave(k) not in hay)]
     falta = [e['t'][:10] for e in una_por_paso(json.loads((TMP / f"stac_{i}.json").read_text())) if not (TMP / "dia" / i / f"{e['id']}.npz").exists()]
     a = AREAS[i]
-    v = {p: {d: veredicto([t for t in tomas if t["dia"] == (d == "dia") and t["fecha_utc"] >= x]) for d in ("dia", "noche")}
-         for p, x in (("12_meses", MESES12), ("toda", DESDE))}
+    v = juzgar(tomas, DESDE, HASTA)
     s = dict(esquema="lab-termico-v1", area={k: a[k] for k in ("id", "volcan", "nombre", "lat", "lon", "radio_m")}, desde=DESDE, hasta=HASTA,
              controles_m=[[round(x - geo.cx), round(y - geo.cy), round(float(geo.z[k].mean()))] for (x, y), k in zip(geo.controles, geo.discos)],
              altura_crater_m=round(float(geo.z[geo.crater].mean())), veredicto=v, noches_sin_bajar=sin, dias_sin_leer=falta, tomas=tomas)
     d = RAIZ / "data/laboratorio_termico" / i; d.mkdir(parents=True, exist_ok=True)
-    (d / "serie.json").write_text(json.dumps(s, ensure_ascii=False, separators=(",", ":"), allow_nan=False).replace('{"id":"L', '\n{"id":"L'), encoding="utf-8", newline="\n")
+    (d / "serie.json").write_text(texto_serie(s), encoding="utf-8", newline="\n")
     r = [f"== {i}: {len(tomas)} tomas, días sin leer {falta}, noches sin bajar {len(sin)} (últimos 12 meses {sum(x >= MESES12 for x in sin)})"]
     for p in v:
         for q in v[p]: r.append(f"  {p} {q}: total {sum(t['dia'] == (q == 'dia') and t['fecha_utc'] >= (MESES12 if p[0] == '1' else DESDE) for t in tomas)} {v[p][q]}")

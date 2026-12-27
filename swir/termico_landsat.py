@@ -18,6 +18,8 @@ un suelo tibio. El costo es que el sol, la nieve y la altura mueven la temperatu
 lleva ocho controles medidos igual que el cráter."""
 from __future__ import annotations
 
+import datetime as dt
+import json
 import math
 
 import numpy as np
@@ -192,3 +194,15 @@ def veredicto(tomas):
     v["se_vio_encenderse"] = bool(senal.max() - np.median(senal) > 3 * ruido)
     v["sirve"] = "si" if not v["control_se_mueve_igual"] and (v["se_veria_apagarse"] or v["se_vio_encenderse"]) else "no"
     return v
+
+
+def juzgar(tomas, desde, hasta):
+    """Los dos juicios de la serie: el último año (hasta un año antes de `hasta`) y todo desde `desde`, de día y de noche."""
+    anio = (dt.date.fromisoformat(hasta) - dt.timedelta(days=364)).isoformat()
+    return {p: {d: veredicto([t for t in tomas if t["dia"] == (d == "dia") and t["fecha_utc"] >= x]) for d in ("dia", "noche")}
+            for p, x in (("12_meses", anio), ("toda", desde))}
+
+
+def texto_serie(serie):
+    """JSON de la serie, una toma por línea para que los cambios se puedan leer. Un NaN falla aquí, antes de escribir."""
+    return json.dumps(serie, ensure_ascii=False, separators=(",", ":"), allow_nan=False).replace('{"id":"L', '\n{"id":"L')

@@ -37,10 +37,11 @@ Nevados de Chillán 291 (61 de los últimos 12 meses, enero a agosto de 2026) y 
 el año). En Chillán no cambiarían el veredicto de noche por sí solas, pero darían la línea base previa a la lava. En Villarrica **sí podrían
 cambiar el de 12 meses**: tiene justo 10 tomas despejadas y los controles están cerca del límite (0,44 contra 0,5).
 
-**Propuesta, sin construir ni despachar.** Un flujo manual (`workflow_dispatch`), un solo trabajo, con los secretos `USGS_USERNAME` y
-`USGS_M2M_TOKEN` que ya usan `swir-diario.yml` y `laboratorio-nhi.yml`; mismo grupo de concurrencia que `laboratorio-nhi` y fuera de
-las horas de `swir-diario`, para no abrir dos sesiones; una sesión M2M, sólo la banda 10 y el MTL por ventana, se detiene ante
-`RATE_LIMIT` y se puede reanudar. Las 118 noches de los últimos 12 meses tardarían a lo más 1 a 1,5 horas al ritmo de S232.
+**Flujo para bajarlas: `.github/workflows/termico-noches.yml`** (`swir/termico_noches.py`), sólo a mano, una sesión de USGS y una carga a
+la vez. No escribe en el repo: deja las series como archivo de la corrida y entran por PR. Tandas: desde 2025-12-28 (118 noches),
+2025-01-01 a 2025-12-27 (137) y 2022-09-01 a 2024-12-31 (195), cada una con `previa` igual al número de la corrida anterior. A
+unos 15 segundos por toma, cada tanda cabe en su tope de 60 minutos. En Villarrica entran todas las que faltan, para corregir la
+selección no pareja. Se juzgan con el mismo `CRITERIO.md`; si el veredicto de Villarrica cambia, se dice.
 
 ## Datos y fuentes
 - Día: Landsat C2 nivel 2, banda ST_TRAD, desde Planetary Computer, sin cuenta. Factor 0,001 y relleno -9999: USGS, «Landsat 8-9
