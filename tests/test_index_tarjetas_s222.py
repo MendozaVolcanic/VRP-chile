@@ -292,6 +292,6 @@ def test_minigrafico_de_barras_coloreado_por_su_nivel():
     assert "colorBarraNivel(" in dm and "level.key" not in dm, "el color no depende de la última detección de 48 h"
     assert "dibujarMiniGrafico(canvas, puntos, eje.maxMW)" in _fuente(src, "buildCards")   # S225: con el tope rotulado
     o = _node("""const LEVELS = [{ key: "nd", max: 0 }, { key: "vlow", max: 1 }, { key: "low", max: 10 }, { key: "mod", max: 100 },
-  { key: "high", max: 1000 }, { key: "vhigh", max: Infinity }];\n""" + _fuente(src, "getLevel") + "\n" + _fuente(src, "colorBarraNivel") + """
-process.stdout.write(JSON.stringify([0.3, 5, 50, 500].map(colorBarraNivel)));""")
-    assert o == ["rgba(76,175,80,0.85)", "rgba(255,193,7,0.85)", "rgba(255,152,0,0.85)", "rgba(244,67,54,0.85)"], o
+  { key: "high", max: 1000 }, { key: "vhigh", max: Infinity }];\n""" + _fuente(src, "getLevel") + "\n" + re.search(r"^const COLOR_NIVEL = .*$", src, re.M).group(0) + "\n" + _fuente(src, "colorBarraNivel") + """
+process.stdout.write(JSON.stringify([0.3, 5, 50, 500, 5000].map(colorBarraNivel)));""")
+    assert o == ["#dbe4eed9", "#2ecc40d9", "#ffdc00d9", "#ff851bd9", "#ff4136d9"], o   # S243: los de MIROVA

@@ -642,9 +642,9 @@ console.log(JSON.stringify({
 """
     o = _node(tmp_path, cuerpo, pts)
     con = {d["label"]: d for d in o["con"]}
-    assert con["VIIRS 375m"]["forma"] == ["circle", "circle"]
+    assert con["VIIRS 375m"]["forma"] == ["rect", "rect"]                        # S243: en log la forma es el sensor
     assert con["VIIRS 375m"]["relleno"] == ["#e91e63", "rgba(0,0,0,0)"]          # la de 55° va hueca
-    assert con["Fuera del cráter: no publicada"]["forma"] == ["rect"]
+    assert con["Fuera del cráter: no publicada"]["forma"] == ["circle"]          # VIIRS 750, en gris
     assert con["★ Última pasada"]["n"] == 1 and con["★ Última pasada"]["forma"] == ["star"]
     assert not any(d["label"].startswith("★") for d in o["sinAnomalia"] + o["fueraVentana"] + o["mismaHora"])
     assert any(d["label"].startswith("★") for d in o["dist"])

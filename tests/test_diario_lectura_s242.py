@@ -57,9 +57,10 @@ def test_simbolos_del_dia(tmp_path):
 const muchos = Array.from({ length: 30 }, () => 5), S = () => "SOL";
 const ds = [noche([1]), sol([5]), sol(muchos, { diurnaPropia: true }), sol(muchos)]; D.vestir(ds, () => S); D.vestir(ds, () => S);
 const q = (d, raw) => [d.pointStyle({ raw }), d.pointBackgroundColor({ raw })];
-console.log(JSON.stringify({ pocos: q(ds[1], { y: 5 }), borde: q(ds[1], { y: 1, real: 5 }), propio: q(ds[2], { y: 5 }), mirova: q(ds[3], { y: 5 }),
+console.log(JSON.stringify({ pocos: q(ds[1], { y: 5 }), borde: q(ds[1], { y: 1, real: 5 }), propio: q(ds[2], { y: 5 }), bordePropio: q(ds[2], { y: 1, real: 5 }), mirova: q(ds[3], { y: 5 }),
   orden: [ds[1].order, ds[2].order], intacta: Object.keys(ds[0]) }));""")
-    assert o["pocos"][0] == "SOL" and o["borde"] == ["triangle", "#ffc400"]
+    assert o["pocos"][0] == "SOL" and o["borde"][0] == "triangle" and o["borde"][1] != "#ffc400"   # hueco: es de MIROVA
+    assert o["bordePropio"] == ["triangle", "#ffc400"]
     assert o["propio"] == ["circle", "#ffc400"] and o["mirova"][0] == "circle" and o["mirova"][1] != "#ffc400"
     assert o["orden"] == [None, 9] and o["intacta"] == ["data"]
 

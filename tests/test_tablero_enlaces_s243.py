@@ -124,6 +124,7 @@ const p = d => etiquetaPasadaSparkline({ v: 1, dist: 0.398, desde: d, rec: { dat
 process.stdout.write(JSON.stringify([p("del cráter"), p("del volcán")]));""")
     assert "a 0,4 km del cráter" in o[0] and "del volcán" not in o[0] and "a 0,4 km del volcán" in o[1], o
     assert 'const desde = esPreliminar(v) ? "del volcán" : "del cráter"' in _f(MOS, "armarGrafico")
+    assert "for (const p of datos.pasadas) p.desde = desde;" in _f(MOS, "armarGrafico")
     T = json.dumps(str(FRONT / "tarjeta_grafico.js"))
     r = _node("const T = require(" + T + """);
 const p = { t: 1, v: 2, dist: 0.398, desde: "del cráter" }, q = { t: 2, v: 1, dist: 3, desde: "del cráter" };
@@ -172,12 +173,13 @@ const Historia34 = { primerRecordMs: r => (r.length ? 1000 * 86400000 : Infinity
 const Periodo = { intervalo: () => [t0, Infinity] };
 """ + _f(IDX, "notaSinHistoria") + """
 const S = { name: "S", fuente: "sombra_34" }, L = { name: "L" }, R = [1], out = {};
-out.todo = notaSinHistoria(S, R); out.once = notaSinHistoria(L, R); out.vacio = notaSinHistoria(S, []);
-estado = "cargando"; out.cargando = notaSinHistoria(S, R);
+out.todo = notaSinHistoria(S, R, true); out.sinBarras = notaSinHistoria(S, R, false); out.once = notaSinHistoria(L, R); out.vacio = notaSinHistoria(S, []);
+estado = "cargando"; out.cargando = notaSinHistoria(S, R, true);
 estado = "lista"; out.lista = notaSinHistoria(S, R); estado = "sin_historia"; out.nada = notaSinHistoria(S, R);
 estado = null; t0 = 1001 * 86400000; out.mes = notaSinHistoria(S, R);
 process.stdout.write(JSON.stringify(out));""")
-    assert o["todo"] == "sólo desde el 3 nov; lo anterior, al abrir el volcán" == o["cargando"], o
+    assert o["todo"] == "Gráfico sólo desde el 3 nov; lo anterior, al abrir el volcán" == o["cargando"], o
+    assert o["sinBarras"] == "Sin detecciones desde el 3 nov; lo anterior, al abrir el volcán", o
     assert not any(o[k] for k in ("once", "vacio", "lista", "nada", "mes")), o
     b = _f(IDX, "buildCards")
     assert b.count("avisoHistoria()") == 2, "con barras y sin ellas"

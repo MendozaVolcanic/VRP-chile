@@ -227,13 +227,13 @@ def test_r4fb_105_la_tarjeta_lleva_las_marcas_de_crater_y_fondo():
     assert out[0]["estado"] == "cnm" and out[0]["vrp"] == "Cráter no medido", out[0]
     assert "No se pudo medir el cráter" in out[0]["title"]
     # potencia con MIR saturada: VRP y la marca de que puede ser mayor
-    assert out[1]["vrp"] == "VRP = 25.8 MW"
+    assert out[1]["vrp"] == "VRP = 25,8 MW"
     assert any("MIR saturada en 3 píxeles" in m for m in out[1]["marcas"]), out[1]
     # potencia con alertados sin fondo
-    assert out[2]["vrp"] == "VRP = 4.20 MW"
+    assert out[2]["vrp"] == "VRP = 4,20 MW"
     assert any("fondo no estimado en 2 de 5 alertados" in m for m in out[2]["marcas"]), out[2]
     # control: record limpio, sin marca
-    assert out[3]["vrp"] == "VRP = 1.50 MW" and out[3]["marcas"] == []
+    assert out[3]["vrp"] == "VRP = 1,50 MW" and out[3]["marcas"] == []
 
 
 def test_lejana_con_calor_en_la_cumbre_lleva_la_marca_de_cumbre_js():

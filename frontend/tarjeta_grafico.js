@@ -5,9 +5,8 @@
 // de la actividad, no cuánta potencia ni qué día. El tablero Mirova-v1, que el turno ya usa, trae ejes, escala lineal o
 // logarítmica, una forma por sensor, franjas de nivel y los rótulos de la máxima y de la última. Este módulo da eso a las
 // tarjetas, con dos diferencias a propósito:
-//   - el color del punto sigue siendo la distancia al volcán (rojo a menos de 5 km), y la forma dice el sensor;
-//   - las franjas usan los colores de los niveles de VRP Chile (la etiqueta «Muy bajo» es verde), para que el fondo y la
-//     etiqueta de la misma tarjeta no se contradigan.
+//   - el color y la forma del punto dicen el sensor, como en la página del volcán (S243; antes el color era la distancia);
+//   - las franjas usan los colores de nivel del tablero, que desde S243 son los de MIROVA (aprobado por Nicolás el 2026-12-27).
 // En logarítmica todas las tarjetas comparten el eje (0,005 a 150 MW), así se comparan de un vistazo; sólo se estira si
 // un volcán se sale. El cero no existe en esa escala: una pasada sin calor no lleva punto en ninguna de las dos.
 // Prueba: tests/test_tarjeta_grafico_s229.py
@@ -19,14 +18,15 @@
   const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
   // Mismos cortes que LEVELS de las vistas (la prueba exige que coincidan); el color, el de la etiqueta de cada nivel.
   const NIVELES = [
-    { desde: 0, hasta: 1, rotulo: "Muy bajo", rgb: "0,208,132" },
-    { desde: 1, hasta: 10, rotulo: "Bajo", rgb: "255,193,7" },
-    { desde: 10, hasta: 100, rotulo: "Moderado", rgb: "255,112,67" },
-    { desde: 100, hasta: 1000, rotulo: "Alto", rgb: "244,67,54" },
-    { desde: 1000, hasta: Infinity, rotulo: "Muy alto", rgb: "200,0,60" },
+    { desde: 0, hasta: 1, clave: "vlow", rotulo: "Muy bajo", rgb: "219,228,238" },
+    { desde: 1, hasta: 10, clave: "low", rotulo: "Bajo", rgb: "46,204,64" },
+    { desde: 10, hasta: 100, clave: "mod", rotulo: "Moderado", rgb: "255,220,0" },
+    { desde: 100, hasta: 1000, clave: "high", rotulo: "Alto", rgb: "255,133,27" },
+    { desde: 1000, hasta: Infinity, clave: "vhigh", rotulo: "Muy alto", rgb: "255,65,54" },
   ];
   const FAMILIAS = ["VIIRS 375", "VIIRS 750", "MODIS"];
   const FORMA = { "VIIRS 375": "rect", "VIIRS 750": "circle", "MODIS": "triangle" };
+  const COLOR = { "VIIRS 375": "#e91e63", "VIIRS 750": "#00bcd4", "MODIS": "#ff8c00" };   // los de EVOL_SERIES de index.html
   const LOG_MIN = 0.005, LOG_MAX = 150;
 
   function familia(sensor) {
@@ -164,7 +164,8 @@
       if (!a || !y || !o || !o.pasadas) return;
       const ctx = c.ctx; ctx.save();
       for (const n of NIVELES) {
-        if (n.desde >= y.max || n.hasta <= y.min) continue;
+        // «Muy bajo» va sin franja, como en la página del volcán (S243): en blanco apagaba los puntos de casi todas las tarjetas.
+        if (n.desde === 0 || n.desde >= y.max || n.hasta <= y.min) continue;
         const arriba = y.getPixelForValue(Math.min(n.hasta, y.max)), abajo = y.getPixelForValue(Math.max(n.desde, y.min));
         ctx.fillStyle = "rgba(" + n.rgb + ",0.12)"; ctx.fillRect(a.left, arriba, a.right - a.left, abajo - arriba);
       }
@@ -190,14 +191,14 @@
     },
   };
 
-  // Símbolo de la leyenda, con la misma forma del gráfico.
+  // Símbolo de la leyenda, con la misma forma y color del gráfico.
   function iconoForma(fam) {
     const s = { "VIIRS 375": '<rect x="1" y="1" width="8" height="8"/>', "VIIRS 750": '<circle cx="5" cy="5" r="4"/>',
                 "MODIS": '<path d="M5 0.5L10 9.5H0z"/>' }[fam] || "";
-    return '<svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true">' + s + "</svg>";
+    return '<svg width="10" height="10" viewBox="0 0 10 10" fill="' + (COLOR[fam] || "currentColor") + '" aria-hidden="true">' + s + "</svg>";
   }
 
-  const TarjetaGrafico = { NIVELES, FAMILIAS, FORMA, familia, familiaDe, ejeY, ejeX, maximaYUltima, rotulos, unir, filasCsv, lugarRotulo, dibujarRotulos, plugin, iconoForma };
+  const TarjetaGrafico = { NIVELES, FAMILIAS, FORMA, COLOR, familia, familiaDe, ejeY, ejeX, maximaYUltima, rotulos, unir, filasCsv, lugarRotulo, dibujarRotulos, plugin, iconoForma };
   if (typeof module !== "undefined" && module.exports) module.exports = TarjetaGrafico;
   else raiz.TarjetaGrafico = TarjetaGrafico;
 })(typeof window !== "undefined" ? window : this);
