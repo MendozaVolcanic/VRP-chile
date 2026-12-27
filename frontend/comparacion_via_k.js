@@ -26,7 +26,7 @@
   const pct = x => x == null ? "sin dato" : (100 * x).toFixed(1).replace(".", ",") + " %";
   // S239: la alerta de 1 MW o más (protegida) va en negrita; los MW están escritos, la palabra se repetía en cada fila.
   const alerta = (x, prot) => { const t = "alerta " + num(x) + " MW"; return prot ? `<b title="Protegida: 1 MW o más">${t}</b>` : t; };
-  const num = x => x == null ? "sin dato" : Number(x).toFixed(2).replace(".", ",");
+  const num = x => x == null ? "sin dato" : x > 0 && x < 0.005 ? "&lt;0,01" : Number(x).toFixed(2).replace(".", ",");
   const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const lugar = (dc, km) => dc == null ? "sin foco" : (dc === "summit" ? "cumbre" : "lejos") + (km == null ? "" : " a " + num(km) + " km");
 

@@ -98,7 +98,7 @@ def _previo_index():
             + "function isThermalArtifact() { return false; }\nfunction isSensorVisible() { return true; }\n"
             + "function mirovaEqVrpDisplay(r) { return r.vrp_mw; }\n"
             + "function fmtLocalCL(s) { return String(s).slice(0, 16) + ' (Chile)'; }\n"
-            + "\n".join(_fuente(src, f) for f in ("sensorGroup", "nombreSensor", "lineaMaxDiaTarjeta")) + "\n")
+            + "\n".join(_fuente(src, f) for f in ("sensorGroup", "nombreSensor", "mwEvol", "lineaMaxDiaTarjeta")) + "\n")
 
 
 def test_modulo_comparte_la_linea_del_maximo_de_dia():

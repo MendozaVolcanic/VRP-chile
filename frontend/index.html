@@ -1930,7 +1930,7 @@ function deteccionTitular(records, includeFar = false, innerKm = 10) {
 }
 // Líneas chicas bajo el número: la última de la noche, si no es la mayor, y la otra banda, si no la respalda.
 function lineasDeNoche(det, clase) {
-  const out = [], mw = x => x.toFixed(2).replace(".", ",") + (esValorCensurado(x) ? " MW (tope)" : " MW");
+  const out = [], mw = x => mwEvol(x) + (esValorCensurado(x) ? " MW (tope)" : " MW");
   if (!det) return out;
   if (det.ultima) {
     const e = el("div", clase + "-ultima"); e.textContent = "última: " + mw(det.ultima.vrp) + " · " + horaTarjeta(det.ultima.datetime_utc);
@@ -2185,7 +2185,7 @@ function anomaliaRelativa(records, det, innerKm) {
 // La respuesta a «¿es normal para este volcán?», en una frase, al comienzo de su página.
 function fraseNormal(det, ar) {
   if (!det || !(det.vrp > 0)) return "";
-  const mw = x => (x >= 10 ? x.toFixed(0).replace(".", ",") : x.toFixed(2).replace(".", ",")).replace(".", ",") + " MW", cual = "La última noche con calor llegó a " + mw(det.vrp) + ". ";
+  const mw = x => (x >= 10 ? x.toFixed(0).replace(".", ",") : mwEvol(x)) + " MW", cual = "La última noche con calor llegó a " + mw(det.vrp) + ". ";
   if (!ar || ar.pocas) return cual + (ar && ar.dias > 1 ? "Hay muy pocas noches con calor en los " + ar.dias + " días previos" : "Todavía no hay historia") + " para saber si es normal aquí.";
   return cual + (ar.esLaMayor ? "Es la más alta de los últimos " + ar.dias + " días" : ar.pct >= 90 ? "Es más alta que el " + ar.pct + " % de sus noches con calor de los " + ar.dias + " días previos"
     : ar.bajas ? "Es de las más bajas de los últimos " + ar.dias + " días" : "Está dentro de lo habitual en los últimos " + ar.dias + " días") +
@@ -2978,7 +2978,7 @@ function lineaMaxDiaTarjeta(records, innerKm, recCifra, recAviso) {
   const maxDia = DiurnoTablero.maximoDiurno(Periodo.filtrar(records, currentPeriodo).filter(isSensorVisible), eqVrp);
   return DiurnoTablero.lineaMaximoDiurno(maxDia, { recCifra, recAviso, breve: true,
     cnm: typeof CraterNoMedido !== "undefined" ? CraterNoMedido : null,
-    rotulo: "máx. de día · " + Periodo.rotuloCorto(currentPeriodo), mw: v => v.toFixed(2).replace(".", ","), hora: fmtLocalCL,
+    rotulo: "máx. de día · " + Periodo.rotuloCorto(currentPeriodo), mw: mwEvol, hora: fmtLocalCL,
     fecha: s => fmtLocalCL(s).split(" ")[0],   // el día en Chile («03-dic»); la hora y el sensor, en el globo
     sensorCorto: s => ETIQUETA_SENSOR[sensorGroup(s)] || nombreSensor(s), sensorLargo: nombreSensor });
 }
@@ -3035,7 +3035,7 @@ function dibujarMiniGrafico(canvas, puntos, maxMW) {
       responsive: true, maintainAspectRatio: false, animation: false,
       plugins: Object.assign(sinMarcas, { tooltip: { displayColors: false, callbacks: {
         title: items => items[0] ? String(items[0].raw.x) : "",
-        label: ctx => "máx. " + ctx.parsed.y.toFixed(2).replace(".", ",") + " MW" } } }),
+        label: ctx => "máx. " + mwEvol(ctx.parsed.y) + " MW" } } }),
       scales: {
         x: { type: "time", min: t0, max: t1, time: { unit: "day" }, display: false, grid: { display: false } },
         y: { display: false, beginAtZero: true, max: maxMW, grid: { display: false } },   // S225: el tope que rotula la tarjeta
@@ -3067,6 +3067,15 @@ function textoProximaPasada(prox, ultDia) {
 // el pie del minigráfico: dice qué mostraría (máximo diario del período) y que no hay ninguno.
 function rotuloMiniGrafico(nPuntos, rotuloPeriodo) {
   return nPuntos > 0 ? "" : "ninguna detección en " + rotuloPeriodo;   // S239: qué son las barras se dice una vez, arriba. Con el sujeto: sola, bajo «hace 9 h», «ninguna en 30 d» se leería como ninguna pasada
+}
+
+// S243. POR QUÉ: la historia de un preliminar pesa unos 14 MB y se baja sólo al abrirlo, así que con «Todo» su tarjeta dibuja
+// sólo la sombra diaria; sin decirlo, el vacío de antes se leía como un año tranquilo. "" si el gráfico está completo.
+function notaSinHistoria(v, records) {
+  if (!esPreliminar(v) || typeof Historia34 === "undefined") return "";
+  const primero = Historia34.primerRecordMs(records), estado = Historia34.estado(v.name);
+  if (estado === "lista" || estado === "sin_historia" || !Historia34.necesita(Periodo.intervalo(currentPeriodo, Date.now())[0], primero - 86400000)) return "";
+  return "sólo desde el " + diaCortoCL(primero) + "; lo anterior, al abrir el volcán";
 }
 
 // ─── S222: recuadro rojo de dato nuevo en las tarjetas (frontend/aviso_nuevo.js) ───────────────────────────────────
@@ -3181,7 +3190,7 @@ function pintarAnoche() {
     filtro: [SENSORS.filter(s => !sensorVisible[s.key]).map(s => s.label + " apagado en la leyenda: no cuenta.").join(" "), includeFarDistance ? "Incluye detecciones lejanas." : ""].filter(Boolean).join(" "),
     sinNube: (v, recs) => typeof NubesTablero === "undefined" || !NubesTablero.hayDato(v.name, pasadasQueMidieron(recs)),
     nombresAparte: true,   // S239: los volcanes y sus MW están en las casillas de abajo; la lista va en «Ver cuáles»
-    cobertura: typeof CoberturaTablero === "undefined" ? null : CoberturaTablero, mw: x => x.toFixed(2).replace(".", ",") + (esValorCensurado(x) ? " MW (tope)" : " MW") });
+    cobertura: typeof CoberturaTablero === "undefined" ? null : CoberturaTablero, mw: x => mwEvol(x) + (esValorCensurado(x) ? " MW (tope)" : " MW") });
 }
 function buildCards() {
   _headerWorst = null; _atraso34 = 0;
@@ -3262,7 +3271,7 @@ function buildCards() {
                                    level.key === "low"  ? "var(--yellow)" :
                                    level.key === "mod"  ? "var(--orange)" : "var(--red)") : "var(--muted)";
     // S222: sin detección no hay número ni subtítulo («·» y «sin detección en 48 h» repetían el rótulo «Sin anomalía»).
-    vrpEl.textContent = vrp > 0 ? vrp.toFixed(2).replace(".", ",") : "";
+    vrpEl.textContent = vrp > 0 ? mwEvol(vrp) : "";
     const vrpSub = el("div", "vc-vrp-sub"); vrpSub.textContent = vrp > 0 ? "MW" : "";
     // S132 R8: marcar el tope como valor censurado en vez de mostrarlo como medición.
     if (esValorCensurado(vrp)) {
@@ -3358,9 +3367,10 @@ function buildCards() {
     if (d.records && d.records.length) {
       const puntos = datosMiniGrafico(d.records, innerKm);
       const lbl = el("div", "vc-spark-lbl");
+      const avisoHistoria = () => { const t = notaSinHistoria(v, d.records); if (t) { const n = el("div", "vc-sin-historia"); n.textContent = "Gráfico " + t; card.appendChild(n); } };   // S243
       if (!puntos.length) {   // sin barras que dibujar: decirlo en vez de dejar un recuadro vacío
         lbl.textContent = rotuloMiniGrafico(0, Periodo.rotuloCorto(currentPeriodo));   // S222
-        card.appendChild(lbl);
+        card.appendChild(lbl); avisoHistoria();
         gridDe(v).appendChild(card);
         return;
       }
@@ -3376,7 +3386,7 @@ function buildCards() {
       const pie = el("div", "vc-spark-eje");
       const ini = el("span"); ini.textContent = eje.desde; const fin = el("span"); fin.textContent = eje.hasta;
       pie.append(ini, fin);
-      card.append(wrap, pie);
+      card.append(wrap, pie); avisoHistoria();
       requestAnimationFrame(() => {
         if (!canvas.isConnected) return;   // otra llamada a buildCards ya reemplazó esta tarjeta
         _miniGraficos.push(dibujarMiniGrafico(canvas, puntos, eje.maxMW));   // S222: cada barra con el color de su nivel
@@ -3657,11 +3667,11 @@ function renderDetail() {
   // S132 R8: si el máximo del período es exactamente el tope del path D, lo que se está
   // mostrando no es una medición sino un valor censurado — se rotula como tal.
   _maxCajaVolcan = maxVrp;
-  addStat("VRP máximo", maxVrp > 0 ? maxVrp.toFixed(2).replace(".", ",") + (esValorCensurado(maxVrp) ? " *" : "") : "·",
+  addStat("VRP máximo", maxVrp > 0 ? mwEvol(maxVrp) + (esValorCensurado(maxVrp) ? " *" : "") : "·",
           esValorCensurado(maxVrp) ? "MW (tope, no medido)" : "MW",
           { vlow: "var(--green)", low: "var(--yellow)", mod: "var(--orange)", high: "var(--red)", vhigh: "var(--red)" }[level.key] || null,   // S241 (A4): el color de su nivel, no siempre verde
           esValorCensurado(maxVrp) ? TXT_VALOR_CENSURADO : null);
-  addStat("VRP promedio", meanVrp > 0 ? meanVrp.toFixed(2).replace(".", ",") : "·", "MW (pasadas con detección)");
+  addStat("VRP promedio", meanVrp > 0 ? mwEvol(meanVrp) : "·", "MW (pasadas con detección)");
   { const e = el("div", "vc-energia"); e.textContent = "Energía emitida en el período (VRE): " + (vre_gj > 0 ? vre_gj.toFixed(1).replace(".", ",") + " GJ" : "sin detecciones");   // S241 (A3): estaba en la primera fila; el turno no la usa
     e.title = "Suma de la potencia de cada pasada de noche con detección por 6 horas: es el último punto de la curva «VRE acumulada»."; propias.appendChild(e); }
   // S239: una sola caja y con el mismo universo. Antes «45» era de la noche y «361», al lado, sumaba las pasadas de día.
@@ -3892,7 +3902,8 @@ function renderDetail() {
     {label: "Sensor"},
     {label: "Zona"},
     {label: "VRP (MW)", title: "VRP MIROVA-equiv: del cluster contiguo principal (Coppola 2016a). Comparable directo con CSV consolidado MIROVA NRT. Fallback a suma indistinta para records pre-S27."},
-    {label: "Dist. cráter (km)", title: "Distancia de la pasada al cráter (A3). En las pasadas desde el cambio de origen (decisión 6, 2026-12) cumbre o lejana se decide midiendo desde el centro de la grilla de MIROVA, no desde el cráter: esta distancia no se compara con el radio de la cumbre."},   // S216
+    v.fuente === "sombra_34" ? {label: "Dist. volcán (km)", title: "Distancia de la pasada a las coordenadas del volcán, las mismas que deciden cumbre o lejana (5 km)."} :
+    {label: "Dist. cráter (km)", title: "Distancia de la pasada al cráter (A3). Cumbre o lejana se decide midiendo desde el centro de la grilla de MIROVA, no desde el cráter: esta distancia no se compara con el radio de la cumbre."},   // S216
     {label: "T max (°C)"},
     {label: "T fondo (°C)"},
     {label: "Píxeles", title: "Cluster principal / total detectados. Cluster = región contigua ~1km."},
@@ -4049,7 +4060,7 @@ function renderDetail() {
               .setContent(
                 `<b>${nombreSensor(r.sensor)}</b><br>${r.datetime_utc} UTC<br>` + (typeof ProvisorioNrt !== "undefined" ? ProvisorioNrt.htmlPopup(r) : "") +
                 `VRP: ${(vrp ?? 0).toFixed(3).replace(".", ",")} MW<br>` +
-                (dist != null ? `Distancia al cráter: ${dist.toFixed(2).replace(".", ",")} km<br>` : "") +
+                (dist != null ? `Distancia al ${v.fuente === "sombra_34" ? "volcán" : "cráter"}: ${dist.toFixed(2).replace(".", ",")} km<br>` : "") +
                 `<small>(sin marker en el mapa: registro filtrado de la vista actual)</small>`
               )
               .openOn(window._mapRefs.map);
@@ -4181,8 +4192,11 @@ function renderDetail() {
 
   // Initialize Leaflet map after DOM is ready
   setTimeout(async () => {
-    const mapaEl = document.getElementById("hotspot-map");
-    if (!mapaEl) return;
+    // S243. POR QUÉ el recuadro de ESTE dibujo y no el que tenga el id: si la historia llega entre un dibujo y su temporizador,
+    // buscarlo por id le daba al mapa viejo (sin historia) el recuadro del nuevo, y el nuevo lo encontraba ocupado: el
+    // volcán abierto por enlace decía «3 detecciones» arriba y «0 pasadas» en el mapa. Un dibujo reemplazado no hace mapa.
+    const mapaEl = mapDiv;
+    if (!mapaEl.isConnected) return;
     // S193: la capa de agua del volcán (frontend/agua.js) se pide antes de dibujar, para que marcadores y píxeles lleven
     // su marca. Si no carga, el mapa queda como antes. Si mientras tanto se redibujó el detalle, este mapa ya no se usa.
     const capaAgua = typeof AguaTablero === "undefined" ? null : await AguaTablero.cargarCapa(v.name);
@@ -4506,7 +4520,7 @@ function renderDetail() {
             : '') +
           (multiPixel ? `<b>Este pixel:</b> ${Number.isFinite(px.vrp_mw) ? px.vrp_mw.toFixed(4).replace(".", ",") + " MW" : "sin dato de VRP por pixel"} (pixel #${pxIdx+1})<br>` : '') +
           `BT max: ${tempC(px.bt_k)}<br>` +
-          `Distancia al cráter: ${px.dist_km != null ? px.dist_km.toFixed(2).replace(".", ",") + " km" + (ventOnly && px.real_coord ? " (del vent)" : "") : (ventOnly ? "vent (legacy)" : "·")}` +
+          `Distancia al ${v.fuente === "sombra_34" ? "volcán" : "cráter"}: ${px.dist_km != null ? px.dist_km.toFixed(2).replace(".", ",") + " km" + (ventOnly && px.real_coord ? " (del vent)" : "") : (ventOnly ? "vent (legacy)" : "·")}` +
           popupAgua + popupCumbre + popupCrater + popupFondo + popupAzufral
         );
         // S12: registrar SOLO el marker primario (pxIdx===0) para el
@@ -4575,7 +4589,7 @@ function renderDetail() {
           .bindPopup("<b>Píxel medido</b><br>" + r.datetime_utc + " UTC · " + nombreSensor(r.sensor) + "<br>" + (typeof ProvisorioNrt !== "undefined" ? ProvisorioNrt.htmlPopup(r) : "") +
                      "Temperatura de brillo: " + k2cMed(px.bt_k) + "<br>" +
                      (Number.isFinite(px.bt_k) && fondoMedidoK(r) != null ? "Contraste contra el fondo: " + (px.bt_k - r.t_bg_k).toFixed(1).replace(".", ",") + " K<br>" : "") +
-                     "Distancia al volcán: " + (Number.isFinite(px.dist_km) ? px.dist_km.toFixed(2).replace(".", ",") + " km" : "sin dato") +
+                     "Distancia al " + (v.fuente === "sombra_34" ? "volcán" : "cráter") + ": " + (Number.isFinite(px.dist_km) ? px.dist_km.toFixed(2).replace(".", ",") + " km" : "sin dato") +
                      (Number.isFinite(px.vrp_mw) ? "<br>VRP del píxel: " + px.vrp_mw.toFixed(3).replace(".", ",") + " MW" : "") +
                      (fa != null ? "<br>" + (enAgua ? "💧 " : "") + "Agua en la celda: " + Math.round(fa * 100) + " %" : ""))
           .addTo(medidosLayer);
@@ -4786,7 +4800,7 @@ function renderDetail() {
     document.querySelector(".charts-grid").classList.add("dual");
 
     if (mode === 1) { // Distance vs Time
-      secT.textContent = "Distancia al crater vs Tiempo";
+      secT.textContent = "Distancia al " + (v.fuente === "sombra_34" ? "volcán" : "cráter") + " en el tiempo";
       const distData = buildDistanceData();
       // S180: un color por sensor, como en el gráfico de VRP.
       const sensorColors = {
@@ -4817,7 +4831,7 @@ function renderDetail() {
                 title: items => items[0] ? distData[items[0].dataIndex]?.x || "" : "",
                 label: item => {
                   const p = distData[item.dataIndex];
-                  return p ? [nombreSensor(p.sensor), "Dist: " + p.y.toFixed(1).replace(".", ",") + " km", "VRP: " + p.vrp.toFixed(3).replace(".", ",") + " MW"]
+                  return p ? [nombreSensor(p.sensor), "A " + p.y.toFixed(1).replace(".", ",") + " km del " + (v.fuente === "sombra_34" ? "volcán" : "cráter"), "VRP: " + p.vrp.toFixed(3).replace(".", ",") + " MW"]
                                .concat(p.dia ? [DiurnoTablero.SIMBOLO + " " + DiurnoTablero.TEXTO] : []).concat(lineasProvisorio(p.prov)) : [];
                 }
               }
@@ -4926,7 +4940,7 @@ function distanciaDePasada(r) {
 
 // S216 (decisión 6 del acta S213; re-verificación de #1251, R1 a R4). POR QUÉ: desde el cambio de origen la vía decide
 // cumbre o lejana midiendo desde el centro de la grilla de MIROVA (el record lo dice en origen_dist_clase); la historia
-// publicada de los 11 se reclasificó desde ese centro el 2026-12-21 (S231, experiments/_s231_clase); un record sin ese campo (la sombra de los 34) mide desde el cráter. Regla: todo lo que se
+// publicada de los 11 se reclasificó desde ese centro el 2026-12-21 (S231, experiments/_s231_clase); un record sin ese campo (los preliminares) mide desde las coordenadas del volcán. Regla: todo lo que se
 // compara con el radio de la cumbre (gráfico de distancia, su filtro, el círculo del mapa, la tarjeta) usa el origen de
 // la clase de CADA pasada y dice cuál es; lo rotulado «del cráter» mide desde el cráter. Nunca un número de un origen con
 // el juicio del otro. Prueba: tests/test_tablero_origen_clase_s216.py
@@ -4934,7 +4948,7 @@ const ORIGEN_CENTRO_MIROVA = "centro_grilla_x0y0";
 function origenClaseDePasada(r) {
   const pc = r && r.primary_cluster;
   return r && r.origen_dist_clase === ORIGEN_CENTRO_MIROVA && pc && typeof pc.centroid_dist_km === "number" &&
-    Number.isFinite(pc.centroid_dist_km) ? "centro" : "crater";
+    Number.isFinite(pc.centroid_dist_km) ? "centro" : r && r._clase_derivada ? "volcan" : "crater";   // S243: «volcan», los preliminares (derivarClaseSombra)
 }
 // La distancia que decide la clase de la pasada: desde el centro de MIROVA o desde el cráter, según el record.
 function distanciaClaseDePasada(r) {
@@ -4942,12 +4956,13 @@ function distanciaClaseDePasada(r) {
 }
 function rotuloDistOrigen(d, origen) {
   if (typeof d !== "number" || !Number.isFinite(d)) return "sin dato";
-  return d.toFixed(1).replace(".", ",") + (origen === "centro" ? " km del centro de MIROVA" : " km del cráter");
+  return d.toFixed(1).replace(".", ",") + (origen === "centro" ? " km del centro de MIROVA" : origen === "volcan" ? " km del volcán" : " km del cráter");
 }
 // Tarjeta de la última detección: el ícono ◉/○ es la clase, así que la distancia que va con él es la de la clase; la del
 // cráter, entre paréntesis.
 function textoDistTarjeta(det) {
   const r = det && det.rec;
+  if (origenClaseDePasada(r) === "volcan") return rotuloDistOrigen(det.dist, "volcan");
   if (origenClaseDePasada(r) !== "centro") return det.dist < 0.05 ? "en el cráter (ancla)" : det.dist.toFixed(1).replace(".", ",") + " km del cráter";
   return rotuloDistOrigen(r.primary_cluster.centroid_dist_km, "centro") +
     (det.dist != null ? " (" + det.dist.toFixed(1).replace(".", ",") + " km del cráter)" : "");
@@ -5006,7 +5021,7 @@ function todasPasadasEvol(records, innerKm, volcan) {   // S220: volcan (opciona
     if (y > 0) {
       const enCrater = mirovaEqVrpDisplay(r, innerKm, false) > 0;
       if (volcan && typeof AzufralTablero !== "undefined") { const azu = AzufralTablero.azufralEnPasada(r, volcan); if (azu) p.azu = azu; }   // S220: la potencia puede incluir El Azufral (tooltip)
-      out.push(Object.assign(p, { estado: enCrater ? "crater" : "fuera", y, enCrater, dist: distanciaClaseDePasada(r), origenDist: origenClaseDePasada(r) }));   // S216: la distancia que se compara con el radio es la de la clase
+      out.push(Object.assign(p, { estado: enCrater ? "crater" : "fuera", y, enCrater, dist: distanciaClaseDePasada(r), origenDist: origenClaseDePasada(r), distCrater: distanciaDePasada(r) }));   // S216: la distancia que se compara con el radio es la de la clase
       continue;
     }
     const sinDato = escenaSinDato(r);
@@ -5157,7 +5172,9 @@ function ultimaConCalorEvol(pasadas, includeFar) {
   }
   return null;
 }
-function mwEvol(x) { return x.toFixed(2).replace(".", ","); }
+// S243: calor detectado nunca se escribe «0,00». POR QUÉ: 0,004 MW es poco, pero la pasada sí lo vio; con dos decimales se leía
+// como que no hubo nada. Es el ayudante de toda potencia con dos decimales de esta página; el CSV lleva el valor completo.
+function mwEvol(x) { return x > 0 && x < 0.005 ? "<0,01" : x.toFixed(2).replace(".", ","); }
 function haceEvol(ms, ahoraMs) {
   const min = Math.max(0, Math.round((ahoraMs - ms) / 60000));
   if (min < 60) return "hace " + min + " min";
@@ -5422,8 +5439,9 @@ function armarEvolucion(host, v, d, innerKm, plugExtra) {
     " de tu computador; el detalle de cada pasada, en UTC." + TXT_NIVELES;
   // S216 (decisión 6): si el volcán ya tiene pasadas clasificadas desde el centro de MIROVA, decir desde dónde se mide.
   if ((d.records || []).some(r => origenClaseDePasada(r) === "centro")) nota.textContent += " La distancia de cada pasada " +
-    "se mide desde el mismo punto que decide cumbre o lejana: el centro de la grilla de MIROVA desde diciembre de 2026; " +
-    "antes, el cráter.";
+    "se mide desde el mismo punto que decide cumbre o lejana: el centro de la grilla de MIROVA.";
+  // S243: los preliminares no traen ese origen; su clase y sus distancias salen de las coordenadas del volcán.
+  else if (v.fuente === "sombra_34") nota.textContent += " La distancia de cada pasada se mide desde las coordenadas del volcán.";
   // S184 tanda 2: qué dicen las formas, el relleno y las marcas de arriba, y por qué importa el cenit.
   const claves = el("div", "evol-nota");
   claves.textContent = "● cráter · ■ fuera · marcador hueco = pasada oblicua (cenit sobre " + EVOL_CENIT_OBLICUO + "°) · ★ última " +
@@ -5545,7 +5563,8 @@ function armarEvolucion(host, v, d, innerKm, plugExtra) {
                 if (!p) return [" " + ctx.dataset.label + ": " + (ctx.parsed.y != null ? ctx.parsed.y.toFixed(3).replace(".", ",") + " MW" : "sin dato")];
                 const fuera = rotuloFueraEvol(includeFarDistance);
                 return [" " + nombreSensor(p.sensor) + ": " + p.y.toFixed(3).replace(".", ",") + " MW",
-                        "  distancia " + (p.dist != null ? rotuloDistOrigen(p.dist, p.origenDist) + (ctx.raw.recortada ? " (fuera del eje)" : "") : "sin dato") + " · " +
+                        "  distancia " + (p.dist != null ? rotuloDistOrigen(p.dist, p.origenDist) +
+                        (p.origenDist === "centro" && p.distCrater != null ? " (" + p.distCrater.toFixed(1).replace(".", ",") + " km del cráter)" : "") + (ctx.raw.recortada ? " (fuera del eje)" : "") : "sin dato") + " · " +
                         (p.enCrater ? "en el cráter" : fuera.charAt(0).toLowerCase() + fuera.slice(1))]
                   .concat(textoCenitEvol(p.zen, p.azi) ? ["  " + textoCenitEvol(p.zen, p.azi) +
                           (esOblicuaEvol(p.zen) ? " · mirada oblicua: una fuente chica puede no verse o verse menor" : "")] : [])
@@ -5568,7 +5587,7 @@ function armarEvolucion(host, v, d, innerKm, plugExtra) {
                grid: { color: "rgba(26,58,92,0.45)" },
                ticks: { color: "#93a6ba", font: { size: 10 },
                         callback: yScale.type === "logarithmic" ? (val => { const e = Math.log10(val); return Math.abs(e - Math.round(e)) < 1e-9 ? String(val).replace(".", ",") : null; }) : undefined },
-               title: { display: true, text: yScale.title, color: "#93a6ba", font: { size: 10 } } },
+               title: { display: true, text: dist ? "Distancia al " + (v.fuente === "sombra_34" ? "volcán" : "centro de MIROVA") + " (km)" : yScale.title, color: "#93a6ba", font: { size: 10 } } },
         },
       },
     });
@@ -5667,7 +5686,7 @@ function buildAlertSummary() {
     const level = getLevel(det.vrp);
     const cls = level.key === "vhigh" || level.key === "high" ? "ab-high" : level.key === "mod" ? "ab-mod" : level.key === "low" ? "ab-low" : "ab-vlow";
     const box = el("div", "alert-box ab-det " + cls + (preliminar ? " ab-prelim" : ""));
-    const c = el("span", "ab-count"); c.textContent = det.vrp.toFixed(2).replace(".", ",");
+    const c = el("span", "ab-count"); c.textContent = mwEvol(det.vrp);
     const u = el("span", "ab-unit"); u.textContent = esValorCensurado(det.vrp) ? " MW (tope)" : " MW";
     c.appendChild(u);
     const l = el("span", "ab-label");
@@ -5680,7 +5699,7 @@ function buildAlertSummary() {
     if (sinRep) { const s = el("span", "ab-sin-replica"); s.textContent = EP.TXT_SIN_REPLICA.corto; s.title = EP.TXT_SIN_REPLICA.largo; l.append(document.createElement("br"), s); }
     l.append(...lineasDeNoche(det, "ab"));   // S241
     box.append(c, l);
-    box.title = v.display + ": " + level.label + ", " + det.vrp.toFixed(2).replace(".", ",") + " MW, " + nombreSensor(det.sensor) + ", " +
+    box.title = v.display + ": " + level.label + ", " + mwEvol(det.vrp) + " MW, " + nombreSensor(det.sensor) + ", " +
       det.datetime_utc.slice(0, 16) + " UTC." + (esValorCensurado(det.vrp) ? " " + TXT_VALOR_CENSURADO : "") +
       (preliminar ? " " + ROTULO_PRELIMINAR + ": " + TXT_PRELIMINAR : "") + (sinRep ? " No se repitió esa noche: " + EP.TXT_SIN_REPLICA.largo : "") + " Clic para abrir el volcán.";
     box.addEventListener("click", () => {   // como la tarjeta: abrir el volcán es haberlo visto
@@ -5875,7 +5894,7 @@ function buildOverviewMap() {
     // datos» a 47 de 53 volcanes con una pasada medida en 48 h. Sólo cambia el rótulo; color y tamaño siguen al nivel.
     marker.bindPopup(
       "<b>" + v.display + "</b>" + globoPreliminar(v) + "<br>" +
-      rotuloVolcan(lv, d.records, v.name) + (vrp > 0 ? ", " + vrp.toFixed(2).replace(".", ",") + " MW" : "") + "<br>" +
+      rotuloVolcan(lv, d.records, v.name) + (vrp > 0 ? ", " + mwEvol(vrp).replace("<", "&lt;") + " MW" : "") + "<br>" +
       "<small>" + v.region + "</small>" + dcLine
     );
 

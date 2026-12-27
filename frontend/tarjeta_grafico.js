@@ -85,9 +85,10 @@
   function rotulos(pasadas, fmt, numero) {
     const m = maximaYUltima(pasadas);
     if (!m) return [];
-    const txt = p => fmt(p.v) + " MW" + (p.dist == null ? "" : " · " + p.dist.toFixed(1).replace(".", ",") + " km");
+    const km = p => (p.dist == null ? "" : " · " + p.dist.toFixed(1).replace(".", ",") + " km" + (p.desde ? " " + p.desde : ""));   // S243: desde dónde se mide
+    const txt = p => fmt(p.v) + " MW" + km(p);
     const arriba = !!numero && numero.t === m.ult.t && numero.v === m.ult.v;
-    const txtUlt = titulo => (arriba ? titulo + (m.ult.dist == null ? "" : " · " + m.ult.dist.toFixed(1).replace(".", ",") + " km") : titulo + ": " + txt(m.ult));
+    const txtUlt = titulo => (arriba ? titulo + km(m.ult) : titulo + ": " + txt(m.ult));
     if (m.max === m.ult) return [{ p: m.max, texto: txtUlt("MÁX. Y ÚLTIMA"), color: "#58a6ff" }];
     return [{ p: m.max, texto: "MÁX.: " + txt(m.max), color: "#58a6ff" }, { p: m.ult, texto: txtUlt("ÚLTIMA"), color: "#f0883e" }];
   }
@@ -184,7 +185,7 @@
       // máxima o la última no se escriban encima; antes sólo pagaban un costo por ir arriba y a veces lo rozaban.
       const raizG = typeof window !== "undefined" ? window : globalThis;
       const ceses = raizG.CesePlataformas && raizG.CesePlataformas.cajasRotulos ? raizG.CesePlataformas.cajasRotulos(c) : [];
-      dibujarRotulos(c, rotulos(o.pasadas, o.fmt || (v => v.toFixed(2).replace(".", ",")), o.numero), o.pasadas.map(p => [x.getPixelForValue(p.t), y.getPixelForValue(p.v)]), ceses);
+      dibujarRotulos(c, rotulos(o.pasadas, o.fmt || (v => v > 0 && v < 0.005 ? "<0,01" : v.toFixed(2).replace(".", ",")), o.numero), o.pasadas.map(p => [x.getPixelForValue(p.t), y.getPixelForValue(p.v)]), ceses);
       ctx.restore();
     },
   };

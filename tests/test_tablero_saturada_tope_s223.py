@@ -206,7 +206,7 @@ def test_tarjeta_de_index_sin_la_cifra_del_archivo():
               + "function isThermalArtifact() { return false; }\nfunction isSensorVisible() { return true; }\n"
               + "function mirovaEqVrpDisplay(r) { return r.vrp_mw; }\n"
               + "function fmtLocalCL(s) { return String(s).slice(0, 16) + ' (Chile)'; }\n"
-              + "\n".join(_fuente(src, f) for f in ("sensorGroup", "nombreSensor", "lineaMaxDiaTarjeta")) + "\n")
+              + "\n".join(_fuente(src, f) for f in ("sensorGroup", "nombreSensor", "mwEvol", "lineaMaxDiaTarjeta")) + "\n")
     o = _node(previo + "process.stdout.write(JSON.stringify(lineaMaxDiaTarjeta(DATOS, 5, null, null)));", [REAL])
     assert o["texto"] == "☀ máx. de día · 30 d: 116,74 MW el 2026-12-03 · ⊘ " + ROTULO
     assert "al menos 43,66 MW" in o["title"] and "MIROVA publicó 113,55 MW" in o["title"]
@@ -219,7 +219,7 @@ def test_mosaico_y_diario_sin_la_cifra_del_archivo_ni_la_de_mirova():
               + "function esValorCensurado() { return false; }\n"
               + "\n".join(_fuente(mos, f) for f in ("fmtVRP", "fmtLocalCL", "horaTarjeta", "etiquetaSensorMosaico", "nombreSensor",
                                                     "textoMaxDiaMosaico"))
-              + "\n" + _fuente(dia, "textoMaxDiaDiario").replace("nombreSensor(", "EtiquetaSensor.nombre(") + "\n")
+              + "\n" + _fuente(dia, "mwDiario") + "\n" + _fuente(dia, "textoMaxDiaDiario").replace("nombreSensor(", "EtiquetaSensor.nombre(") + "\n")
     rec = SIN_MIROVA   # mosaico y diario no emparejan la referencia: el record no trae _mirova_vrp_mw
     o = _node(previo + """
 const m = textoMaxDiaMosaico({rec: DATOS, v: DATOS.vrp_mw}, null, null);

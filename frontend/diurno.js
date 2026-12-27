@@ -169,7 +169,7 @@
     const mc = C ? C.craterNoMedido(r) : null;
     const st = mc && r !== o.recAviso ? C.saturadaAlTecho(mc) : null;
     if (r === o.recCifra && !st) return null;
-    const mw = o.mw || (v => v.toFixed(2).replace(".", ","));
+    const mw = o.mw || (v => v > 0 && v < 0.005 ? "<0,01" : v.toFixed(2).replace(".", ","));
     const nombre = (f, s) => (f ? f(s) : s) || "sensor sin dato";
     const sCorto = nombre(o.sensorCorto, r.sensor), sLargo = nombre(o.sensorLargo, r.sensor);   // la vista traduce la clave
     const aviso = !st ? "" : " · " + C.SIMBOLO + " " + C.textoCrater(st);

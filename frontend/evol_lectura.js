@@ -34,7 +34,7 @@
     const m = TG.maximaYUltima(deNoche);
     if (!m) return [];
     const mw = v => v.toFixed(2);
-    const cifra = (q, yaEsta) => (yaEsta ? "" : " " + mw(q.v).replace(".", ",") + " MW") + (o.censurado && o.censurado(q.v) ? " (tope)" : "") +
+    const cifra = (q, yaEsta) => (yaEsta ? "" : " " + (q.v < 0.005 ? "<0,01" : mw(q.v).replace(".", ",")) + " MW") + (o.censurado && o.censurado(q.v) ? " (tope)" : "") +
       (q.p.cnm && o.aviso ? " " + o.aviso : "");
     const enCaja = o.maxCaja > 0 && mw(o.maxCaja) === mw(m.max.v), enRecuadro = m.ult.t === o.tCaja;
     if (m.max === m.ult) return [{ p: m.max, texto: "MÁX. Y ÚLTIMA DE NOCHE" + cifra(m.max, enCaja || enRecuadro), color: "#58a6ff" }];
