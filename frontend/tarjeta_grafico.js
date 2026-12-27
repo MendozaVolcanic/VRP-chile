@@ -5,9 +5,8 @@
 // de la actividad, no cuánta potencia ni qué día. El tablero Mirova-v1, que el turno ya usa, trae ejes, escala lineal o
 // logarítmica, una forma por sensor, franjas de nivel y los rótulos de la máxima y de la última. Este módulo da eso a las
 // tarjetas, con dos diferencias a propósito:
-//   - el color del punto sigue siendo la distancia al volcán (rojo a menos de 5 km), y la forma dice el sensor;
-//   - las franjas usan los colores de los niveles de VRP Chile (la etiqueta «Muy bajo» es verde), para que el fondo y la
-//     etiqueta de la misma tarjeta no se contradigan.
+//   - el color y la forma del punto dicen el sensor, como en la página del volcán (S243; antes el color era la distancia);
+//   - las franjas usan los colores de nivel del tablero, que desde S243 son los de MIROVA (aprobado por Nicolás el 2026-12-27).
 // En logarítmica todas las tarjetas comparten el eje (0,005 a 150 MW), así se comparan de un vistazo; sólo se estira si
 // un volcán se sale. El cero no existe en esa escala: una pasada sin calor no lleva punto en ninguna de las dos.
 // Prueba: tests/test_tarjeta_grafico_s229.py
@@ -19,14 +18,15 @@
   const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
   // Mismos cortes que LEVELS de las vistas (la prueba exige que coincidan); el color, el de la etiqueta de cada nivel.
   const NIVELES = [
-    { desde: 0, hasta: 1, rotulo: "Muy bajo", rgb: "0,208,132" },
-    { desde: 1, hasta: 10, rotulo: "Bajo", rgb: "255,193,7" },
-    { desde: 10, hasta: 100, rotulo: "Moderado", rgb: "255,112,67" },
-    { desde: 100, hasta: 1000, rotulo: "Alto", rgb: "244,67,54" },
-    { desde: 1000, hasta: Infinity, rotulo: "Muy alto", rgb: "200,0,60" },
+    { desde: 0, hasta: 1, clave: "vlow", rotulo: "Muy bajo", rgb: "219,228,238" },
+    { desde: 1, hasta: 10, clave: "low", rotulo: "Bajo", rgb: "46,204,64" },
+    { desde: 10, hasta: 100, clave: "mod", rotulo: "Moderado", rgb: "255,220,0" },
+    { desde: 100, hasta: 1000, clave: "high", rotulo: "Alto", rgb: "255,133,27" },
+    { desde: 1000, hasta: Infinity, clave: "vhigh", rotulo: "Muy alto", rgb: "255,65,54" },
   ];
   const FAMILIAS = ["VIIRS 375", "VIIRS 750", "MODIS"];
   const FORMA = { "VIIRS 375": "rect", "VIIRS 750": "circle", "MODIS": "triangle" };
+  const COLOR = { "VIIRS 375": "#e91e63", "VIIRS 750": "#00bcd4", "MODIS": "#ff8c00" };   // los de EVOL_SERIES de index.html
   const LOG_MIN = 0.005, LOG_MAX = 150;
 
   function familia(sensor) {
@@ -85,9 +85,9 @@
   function rotulos(pasadas, fmt, numero) {
     const m = maximaYUltima(pasadas);
     if (!m) return [];
-    const txt = p => fmt(p.v) + " MW" + (p.dist == null ? "" : " · " + p.dist.toFixed(1) + " km");
+    const txt = p => fmt(p.v) + " MW" + (p.dist == null ? "" : " · " + p.dist.toFixed(1).replace(".", ",") + " km");
     const arriba = !!numero && numero.t === m.ult.t && numero.v === m.ult.v;
-    const txtUlt = titulo => (arriba ? titulo + (m.ult.dist == null ? "" : " · " + m.ult.dist.toFixed(1) + " km") : titulo + ": " + txt(m.ult));
+    const txtUlt = titulo => (arriba ? titulo + (m.ult.dist == null ? "" : " · " + m.ult.dist.toFixed(1).replace(".", ",") + " km") : titulo + ": " + txt(m.ult));
     if (m.max === m.ult) return [{ p: m.max, texto: txtUlt("MÁX. Y ÚLTIMA"), color: "#58a6ff" }];
     return [{ p: m.max, texto: "MÁX.: " + txt(m.max), color: "#58a6ff" }, { p: m.ult, texto: txtUlt("ÚLTIMA"), color: "#f0883e" }];
   }
@@ -120,6 +120,41 @@
     return mejor ? [mejor[1], mejor[2]] : null;
   }
 
+  // Dibuja `lista` ({p: {t, v}, texto, color}) como cajas con flecha, sin pisar `ocupadas0` ([x, y, ancho, alto]) y tapando
+  // lo menos posible de `puntos`. S242: función aparte, la usa también la evolución de la página del volcán (evol_lectura.js).
+  function dibujarRotulos(c, lista, puntos, ocupadas0) {
+    const a = c.chartArea, x = c.scales.x, y = c.scales.y, ctx = c.ctx; ctx.save();
+    const alto = a.bottom - a.top < 150 ? 10 : 11, h = alto + 7;
+    ctx.font = "600 " + alto + "px 'Segoe UI', sans-serif"; ctx.textBaseline = "middle"; ctx.textAlign = "left";
+    // Ubica todos los rótulos partiendo de las cajas ocupadas `base`; devuelve [{r, px, py, w, X, Y}] de los que caben.
+    const ubicar = base => {
+      const ocupadas = base.slice(), res = [];
+      for (const r of lista) {
+        const px = x.getPixelForValue(r.p.t), py = y.getPixelForValue(r.p.v), w = ctx.measureText(r.texto).width + 10;
+        const lugar = lugarRotulo(px, py, w, h, a, puntos, ocupadas);
+        if (!lugar) continue;
+        ocupadas.push([lugar[0], lugar[1], w, h]); res.push({ r, px, py, w, X: lugar[0], Y: lugar[1] });
+      }
+      return res;
+    };
+    // S230 (verificador de #1375): si esquivando el cese cabe un rótulo menos (tarjeta baja), se ubican como antes:
+    // un rótulo que roza «sin Terra» es mejor que una máxima sin rótulo.
+    let ubicados = ubicar(ocupadas0);
+    if (ocupadas0.length) { const sinCese = ubicar([]); if (sinCese.length > ubicados.length) ubicados = sinCese; }
+    for (const { r, px, py, w, X, Y } of ubicados) {
+      const bx = Math.min(Math.max(px, X + 6), X + w - 6), by = Y > py ? Y : Y + h;
+      const an = Math.atan2(py - by, px - bx), ex = px - 6 * Math.cos(an), ey = py - 6 * Math.sin(an);
+      ctx.strokeStyle = ctx.fillStyle = "#fff"; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(ex, ey); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex - 6 * Math.cos(an - 0.5), ey - 6 * Math.sin(an - 0.5));
+      ctx.lineTo(ex - 6 * Math.cos(an + 0.5), ey - 6 * Math.sin(an + 0.5)); ctx.fill();
+      ctx.fillStyle = "rgba(8,14,28,0.9)"; ctx.strokeStyle = r.color;
+      ctx.fillRect(X, Y, w, h); ctx.strokeRect(X, Y, w, h);
+      ctx.fillStyle = "#fff"; ctx.fillText(r.texto, X + 5, Y + h / 2 + 0.5);
+    }
+    ctx.restore();
+  }
+
   // Plugin de Chart.js; opciones en options.plugins.tarjetaGrafico: {pasadas, fmt, vacio, numero}.
   const plugin = {
     id: "tarjetaGrafico",
@@ -128,7 +163,8 @@
       if (!a || !y || !o || !o.pasadas) return;
       const ctx = c.ctx; ctx.save();
       for (const n of NIVELES) {
-        if (n.desde >= y.max || n.hasta <= y.min) continue;
+        // «Muy bajo» va sin franja, como en la página del volcán (S243): en blanco apagaba los puntos de casi todas las tarjetas.
+        if (n.desde === 0 || n.desde >= y.max || n.hasta <= y.min) continue;
         const arriba = y.getPixelForValue(Math.min(n.hasta, y.max)), abajo = y.getPixelForValue(Math.max(n.desde, y.min));
         ctx.fillStyle = "rgba(" + n.rgb + ",0.12)"; ctx.fillRect(a.left, arriba, a.right - a.left, abajo - arriba);
       }
@@ -149,47 +185,19 @@
       // máxima o la última no se escriban encima; antes sólo pagaban un costo por ir arriba y a veces lo rozaban.
       const raizG = typeof window !== "undefined" ? window : globalThis;
       const ceses = raizG.CesePlataformas && raizG.CesePlataformas.cajasRotulos ? raizG.CesePlataformas.cajasRotulos(c) : [];
-      const alto = a.bottom - a.top < 150 ? 10 : 11, h = alto + 7, cajas = ceses.slice();
-      const puntos = o.pasadas.map(p => [x.getPixelForValue(p.t), y.getPixelForValue(p.v)]);
-      ctx.font = "600 " + alto + "px 'Segoe UI', sans-serif"; ctx.textBaseline = "middle"; ctx.textAlign = "left";
-      // Ubica todos los rótulos partiendo de las cajas ocupadas `base`; devuelve [{r, px, py, w, X, Y}] de los que caben.
-      const ubicar = base => {
-        const ocupadas = base.slice(), res = [];
-        for (const r of rotulos(o.pasadas, o.fmt || (v => v.toFixed(2)), o.numero)) {
-          const px = x.getPixelForValue(r.p.t), py = y.getPixelForValue(r.p.v), w = ctx.measureText(r.texto).width + 10;
-          const lugar = lugarRotulo(px, py, w, h, a, puntos, ocupadas);
-          if (!lugar) continue;
-          ocupadas.push([lugar[0], lugar[1], w, h]); res.push({ r, px, py, w, X: lugar[0], Y: lugar[1] });
-        }
-        return res;
-      };
-      // S230 (verificador de #1375): si esquivando el cese cabe un rótulo menos (tarjeta baja), se ubican como antes:
-      // un rótulo que roza «sin Terra» es mejor que una máxima sin rótulo.
-      let ubicados = ubicar(cajas);
-      if (ceses.length) { const sinCese = ubicar([]); if (sinCese.length > ubicados.length) ubicados = sinCese; }
-      for (const { r, px, py, w, X, Y } of ubicados) {
-        const bx = Math.min(Math.max(px, X + 6), X + w - 6), by = Y > py ? Y : Y + h;
-        const an = Math.atan2(py - by, px - bx), ex = px - 6 * Math.cos(an), ey = py - 6 * Math.sin(an);
-        ctx.strokeStyle = ctx.fillStyle = "#fff"; ctx.lineWidth = 1.2;
-        ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(ex, ey); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex - 6 * Math.cos(an - 0.5), ey - 6 * Math.sin(an - 0.5));
-        ctx.lineTo(ex - 6 * Math.cos(an + 0.5), ey - 6 * Math.sin(an + 0.5)); ctx.fill();
-        ctx.fillStyle = "rgba(8,14,28,0.9)"; ctx.strokeStyle = r.color;
-        ctx.fillRect(X, Y, w, h); ctx.strokeRect(X, Y, w, h);
-        ctx.fillStyle = "#fff"; ctx.fillText(r.texto, X + 5, Y + h / 2 + 0.5);
-      }
+      dibujarRotulos(c, rotulos(o.pasadas, o.fmt || (v => v.toFixed(2).replace(".", ",")), o.numero), o.pasadas.map(p => [x.getPixelForValue(p.t), y.getPixelForValue(p.v)]), ceses);
       ctx.restore();
     },
   };
 
-  // Símbolo de la leyenda, con la misma forma del gráfico.
+  // Símbolo de la leyenda, con la misma forma y color del gráfico.
   function iconoForma(fam) {
     const s = { "VIIRS 375": '<rect x="1" y="1" width="8" height="8"/>', "VIIRS 750": '<circle cx="5" cy="5" r="4"/>',
                 "MODIS": '<path d="M5 0.5L10 9.5H0z"/>' }[fam] || "";
-    return '<svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true">' + s + "</svg>";
+    return '<svg width="10" height="10" viewBox="0 0 10 10" fill="' + (COLOR[fam] || "currentColor") + '" aria-hidden="true">' + s + "</svg>";
   }
 
-  const TarjetaGrafico = { NIVELES, FAMILIAS, FORMA, familia, familiaDe, ejeY, ejeX, maximaYUltima, rotulos, unir, filasCsv, lugarRotulo, plugin, iconoForma };
+  const TarjetaGrafico = { NIVELES, FAMILIAS, FORMA, COLOR, familia, familiaDe, ejeY, ejeX, maximaYUltima, rotulos, unir, filasCsv, lugarRotulo, dibujarRotulos, plugin, iconoForma };
   if (typeof module !== "undefined" && module.exports) module.exports = TarjetaGrafico;
   else raiz.TarjetaGrafico = TarjetaGrafico;
 })(typeof window !== "undefined" ? window : this);

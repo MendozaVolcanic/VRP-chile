@@ -169,7 +169,7 @@ const Miniaturas = (() => {
     const avisoCrater = cnm ? { texto: C.SIMBOLO + " " + C.textoCrater(cnm), title: C.tituloCrater(cnm) } : null;
     const avisoFondo = fondo ? { texto: C.SIMBOLO + " " + C.textoFondo(fondo), title: C.tituloFondo(fondo) } : null;
     if (vrp > 0) {
-      return { tipo: "con", texto: `VRP = ${vrp >= 10 ? vrp.toFixed(1) : vrp.toFixed(2)} MW`, title: "", vrp,
+      return { tipo: "con", texto: `VRP = ${(vrp >= 10 ? vrp.toFixed(1) : vrp.toFixed(2)).replace(".", ",")} MW`, title: "", vrp,
                avisos: [avisoCrater, avisoFondo].filter(Boolean) };
     }
     if (cnm && C.esNoMedido(cnm)) {
@@ -401,11 +401,11 @@ const Miniaturas = (() => {
       .mini-con .mini-fecha, .mini-con .mini-vrp { color: var(--red, #f44336); font-weight: 600; }
       .mini-marco { border: 3px solid var(--border, #3a4a5c); aspect-ratio: 1 / 1; background: #10161d;
         display: flex; align-items: center; justify-content: center; }
-      .mini-tarjeta[data-nivel="vlow"] .mini-marco { border-color: var(--green, #00d084); }
-      .mini-tarjeta[data-nivel="low"] .mini-marco { border-color: var(--yellow, #ffc107); }
-      .mini-tarjeta[data-nivel="mod"] .mini-marco { border-color: var(--orange, #ff7043); }
-      .mini-tarjeta[data-nivel="high"] .mini-marco { border-color: var(--red, #f44336); }
-      .mini-tarjeta[data-nivel="vhigh"] .mini-marco { border-color: var(--red, #f44336); }
+      .mini-tarjeta[data-nivel="vlow"] .mini-marco { border-color: var(--niv-vlow-t, #dbe4ee); }
+      .mini-tarjeta[data-nivel="low"] .mini-marco { border-color: var(--niv-low-t, #2ecc40); }
+      .mini-tarjeta[data-nivel="mod"] .mini-marco { border-color: var(--niv-mod-t, #ffdc00); }
+      .mini-tarjeta[data-nivel="high"] .mini-marco { border-color: var(--niv-high-t, #ff851b); }
+      .mini-tarjeta[data-nivel="vhigh"] .mini-marco { border-color: var(--niv-vhigh-t, #ff4136); }
       .mini-canvas { width: 100%; height: 100%; image-rendering: pixelated; display: block; }
       .mini-vacia { color: var(--muted, #7a8fa6); padding: 6px; font-size: .72rem; }
       .mini-pie { margin-top: 3px; line-height: 1.3; }

@@ -20,13 +20,13 @@
 -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
-<script id="guardia-carga">/* S235: si un .js del tablero no llega, la página se detenía en «Cargando» sin decirlo; al terminar bien, la carga reescribe este texto. Prueba: tests/test_tablero_presentacion_s235.py */ window.addEventListener("error", e => { if (!e.message) return; const t = document.getElementById("status-text") || document.getElementById("updated-label"), g = document.getElementById("grid"), m = "No se pudo cargar el tablero; recarga la página"; if (t && /Cargando/.test(t.textContent)) { t.textContent = m; if (t.previousElementSibling) t.previousElementSibling.className = "status-dot mon-stale"; } else if (!t && g && !g.children.length) g.textContent = m; });</script> <script src="volcanes.js"></script><!-- S221: lista de volcanes de index.html (los 53 activos) --> <script src="evaluacion_preliminares.js"></script><!-- S230: evaluación por volcán preliminar (sólo display) --> <script src="periodo.js"></script><script src="descargas.js"></script><script src="tarjeta_grafico.js"></script><!-- S229: ejes, franjas y rótulos de las tarjetas; CSV por tarjeta --><!-- S153: período (noche o rango) común a las tres vistas --> <script src="diurno.js"></script><!-- S193: qué pasada nuestra es diurna (MODIS de día) y su sol; misma línea por G8 --> <script src="etiqueta_sensor.js"></script><!-- S220: nombre del sensor con satélite y resolución (sólo display); misma línea por G8 -->
+<script id="guardia-carga">/* S235: si un .js del tablero no llega, la página se detenía en «Cargando» sin decirlo; al terminar bien, la carga reescribe este texto. Prueba: tests/test_tablero_presentacion_s235.py */ window.addEventListener("error", e => { if (!e.message) return; const t = document.getElementById("status-text") || document.getElementById("updated-label"), g = document.getElementById("grid"), m = "No se pudo cargar el tablero; recarga la página"; if (t && /Cargando/.test(t.textContent)) { t.textContent = m; if (t.previousElementSibling) t.previousElementSibling.className = "status-dot mon-stale"; } else if (!t && g && !g.children.length) g.textContent = m; });</script> <script src="volcanes.js"></script><!-- S221: lista de volcanes de index.html (los 53 activos) --> <script src="evaluacion_preliminares.js"></script><!-- S230: evaluación por volcán preliminar (sólo display) --> <script src="periodo.js"></script><script src="descargas.js"></script><script src="tarjeta_grafico.js"></script><script src="clave_niveles.js"></script><!-- S229: ejes, franjas y rótulos de las tarjetas; CSV por tarjeta --><!-- S153: período (noche o rango) común a las tres vistas --> <script src="diurno.js"></script><!-- S193: qué pasada nuestra es diurna (MODIS de día) y su sol; misma línea por G8 --> <script src="etiqueta_sensor.js"></script><!-- S220: nombre del sensor con satélite y resolución (sólo display); misma línea por G8 -->
 <script src="cambio_detector.js"></script><!-- S153: marca de la fecha de adopción del detector K (aviso y línea vertical) --> <script>if (typeof CambioDetector === "undefined") console.error("VRP Chile: no cargó cambio_detector.js; los filtros de cirrus y campo difuso ocultan también los records de la vía «código MIROVA» (regla anterior a S173)");</script><!-- S173 S1 (VPR944-02): la exención de la vía cae a la regla anterior si el módulo no carga; esto lo dice en consola. Misma línea por el guard G8 --> <script src="cese_plataformas.js"></script><!-- S159: aviso del cese de Suomi NPP (NASA, 2026-11-02 13:00 UTC) y línea vertical; en la misma línea para no correr las citas archivo:línea del CLAUDE.md (guard G8) --> <script src="agua.js"></script><!-- S193: marca «píxel más caliente sobre agua» (sólo display); misma línea por G8 --> <script src="cumbre.js"></script><!-- S194: marca «también hay calor en la cumbre» (sólo display); misma línea por G8 --> <script src="crater_no_medido.js"></script><!-- S194: marca «cráter no medido» (MIR perdida o saturada sobre el cráter; sólo display); misma línea por G8 --> <script src="cobertura.js"></script><!-- S199 (F6-112): pasadas no medidas (data/cobertura/; sólo display); misma línea por G8 --> <script src="provisorio_nrt.js"></script><!-- S219: marca «provisorio (NRT)» en la detección sin su Standard (sólo display); misma línea por G8 --> <script>if (typeof ProvisorioNrt === "undefined") console.warn("VRP Chile: no cargó provisorio_nrt.js; las pasadas NRT se ven sin el rótulo «provisorio (NRT)»");</script> <script src="azufral.js"></script><!-- S220: aviso «la potencia puede incluir el campo geotermal El Azufral» en Cordón Caulle (sólo display); misma línea por G8 --> <script>if (typeof AzufralTablero === "undefined") console.warn("VRP Chile: no cargó azufral.js; las pasadas de Cordón Caulle se ven sin el aviso del campo geotermal El Azufral");</script> <script src="aviso_nuevo.js"></script><!-- S222: recuadro de dato nuevo y sonido (sólo display); misma línea por G8 --> <script src="nubes.js"></script><script src="anoche.js"></script> <script src="mayor_noche.js"></script><!-- S222: nubosidad del modelo (Open-Meteo) en las tarjetas (sólo display); misma línea por G8 --> <script>if (typeof AvisoNuevo === "undefined") console.warn("VRP Chile: no cargó aviso_nuevo.js; el mosaico no marca las pasadas nuevas ni suena");</script>
 <style>
 :root {
   --bg: #1a1a2e; --surface: #16213e; --card: #0f3460;
   --border: #1a3a5c; --text: #e0e6f0; --muted: #93a6ba;
-  --green: #00d084; --yellow: #ffc107; --orange: #ff7043; --red: #f44336;
+  --green: #00d084; --yellow: #ffc107; --orange: #ff7043; --red: #f44336; --niv-vlow: #dbe4ee; --niv-low: #4fdc62; --niv-mod: #ffdc00; --niv-high: #ff9a3d; --niv-vhigh: #ff8278; --niv-nd: var(--muted); --niv-vlow-t: #dbe4ee; --niv-low-t: #2ecc40; --niv-mod-t: #ffdc00; --niv-high-t: #ff851b; --niv-vhigh-t: #ff4136; /* S243: colores de nivel, los de MIROVA (texto, y con -t trazo y relleno); --green, --yellow, --orange y --red son de otros avisos */
   --blue: #2196f3; --cyan: #00bcd4; --purple: #9c27b0;
   --modis: #ff8c00; --v375: #e91e63; --v750: #00bcd4;
 }
@@ -129,22 +129,22 @@ main { padding: 12px 24px 32px; max-width: 1600px; margin: 0 auto; }
 
 .mc-metrics { display: flex; gap: 14px; align-items: baseline; margin: 2px 0 6px; }
 .mc-vrp { font-size: 1.4rem; font-weight: 700; line-height: 1; }
-.mc-vrp.lvl-vlow  { color: var(--green); }
-.mc-vrp.lvl-low   { color: var(--yellow); }
-.mc-vrp.lvl-mod   { color: var(--orange); }
-.mc-vrp.lvl-high  { color: var(--red); }
-.mc-vrp.lvl-vhigh { color: var(--red); }
+.mc-vrp.lvl-vlow  { color: var(--niv-vlow); }
+.mc-vrp.lvl-low   { color: var(--niv-low); }
+.mc-vrp.lvl-mod   { color: var(--niv-mod); }
+.mc-vrp.lvl-high  { color: var(--niv-high); }
+.mc-vrp.lvl-vhigh { color: var(--niv-vhigh); }
 .mc-vrp.lvl-nd    { color: var(--muted); }
 .mc-vrp-unit { font-size: 0.62rem; color: var(--muted); margin-left: 3px; }
 .mc-level {
   font-size: 0.62rem; font-weight: 700; padding: 2px 7px; border-radius: 10px;
   text-transform: uppercase; letter-spacing: 0.5px;
 }
-.lvl-badge-vlow  { background: rgba(0,208,132,0.15);  color: var(--green);  border: 1px solid var(--green); }
-.lvl-badge-low   { background: rgba(255,193,7,0.15);  color: var(--yellow); border: 1px solid var(--yellow); }
-.lvl-badge-mod   { background: rgba(255,112,67,0.15); color: var(--orange); border: 1px solid var(--orange); }
-.lvl-badge-high  { background: rgba(244,67,54,0.15); color: var(--red);    border: 1px solid var(--red); }
-.lvl-badge-vhigh { background: rgba(244,67,54,0.25); color: var(--red);    border: 1px solid var(--red); }
+.lvl-badge-vlow  { background: rgba(219,228,238,0.15);  color: var(--niv-vlow);  border: 1px solid var(--niv-vlow-t); }
+.lvl-badge-low   { background: rgba(46,204,64,0.15);  color: var(--niv-low); border: 1px solid var(--niv-low-t); }
+.lvl-badge-mod   { background: rgba(255,220,0,0.15); color: var(--niv-mod); border: 1px solid var(--niv-mod-t); }
+.lvl-badge-high  { background: rgba(255,133,27,0.15); color: var(--niv-high);    border: 1px solid var(--niv-high-t); }
+.lvl-badge-vhigh { background: rgba(255,65,54,0.15); color: var(--niv-vhigh); border: 1px solid var(--niv-vhigh-t); }
 .lvl-badge-nd    { background: rgba(122,143,166,0.1); color: var(--muted); border: 1px solid var(--border); }
 
 .mc-chart-wrap { position: relative; }   /* S229: alto, controles y leyenda en tarjetas_mosaico.css */
@@ -238,7 +238,7 @@ footer a:hover { text-decoration: underline; }
   <!-- S239 (aprobado por Nicolás el 2026-12-25): el resto, plegado; el color y la forma ya están en la clave y en cada leyenda. -->
   <details><summary>Cómo leer las tarjetas</summary>Un volcán por tarjeta, con el sensor y la hora de esa detección al lado del
   número, y la última de la noche si es otra. El gráfico muestra cada pasada nocturna con calor en <span id="periodo-rotulo">los últimos 30 días</span>. El color
-  del punto es la distancia (rojo a menos de 5 km del volcán, gris más lejos) y la forma, el sensor. Un clic en el nombre o en el
+  y la forma del punto dicen el sensor, igual que en la página del volcán. Un clic en el nombre o en el
   valor abre el volcán; un clic en la leyenda apaga o enciende un sensor en esa tarjeta. Los botones de período y el CSV de cada
   tarjeta aparecen al pasar el puntero.</details>
   <!-- S225: texto llano en lugar del de S78 («al estilo Mirova-v1», cluster summit-only, inner_radius_km), que no
@@ -880,11 +880,11 @@ function fmtVRP(v) {
   if (!v || v <= 0) return "·";
   // S132 R8: el tope del path D se marca con asterisco para que no se lea como medición.
   if (esValorCensurado(v)) return "5,0*";
-  if (v < 1) return v.toFixed(2);
-  if (v < 10) return v.toFixed(1);
-  if (v < 100) return v.toFixed(1);
+  if (v < 1) return v.toFixed(2).replace(".", ",");
+  if (v < 10) return v.toFixed(1).replace(".", ",");
+  if (v < 100) return v.toFixed(1).replace(".", ",");
   if (v < 1000) return Math.round(v).toString();
-  return (v / 1000).toFixed(1) + "k";
+  return (v / 1000).toFixed(1).replace(".", ",") + "k";
 }
 
 // S217 (decisión 9 del bloque S216; A-315 de la auditoría S213): una sola convención de hora entre las vistas, la de la
@@ -912,7 +912,7 @@ function fmtRelativeTime(iso) {
   const ageMin = (Date.now() - t) / 60000;
   if (ageMin < 60) return Math.round(ageMin) + " min";
   const ageH = ageMin / 60;
-  if (ageH < 48) return ageH.toFixed(1) + " h";
+  if (ageH < 48) return ageH.toFixed(1).replace(".", ",") + " h";
   return Math.round(ageH / 24) + " d";
 }
 
@@ -1047,25 +1047,21 @@ function buildSparklineData(records, innerKm, periodo = PERIODO) {
            satDia, diaM, diaSatOtra, maxDia, satArchivo, pasadas };
 }
 
-// S222: color del punto por la distancia del píxel más radiante al volcán, como los gráficos por volcán de MIROVA (rojo
-// a menos de 5 km, negro a 5 km o más). POR QUÉ gris claro en vez de negro: el fondo de la tarjeta es azul oscuro
-// (#16213e) y un punto negro no se ve; #cfd8dc se lee bien y no se confunde con el rojo. Sin distancia, el gris apagado
-// de «sin dato» del tablero. Sólo display: la potencia y la clase cumbre o lejana no cambian (los puntos son los mismos
-// valores que antes iban en barras, así que un punto gris sólo aparece en un volcán con radio de cumbre mayor que 5 km,
-// como Cordón Caulle o Tupungatito).
-function colorPuntoDistancia(d) {
-  if (d == null || !Number.isFinite(d)) return "#7a8fa6";
-  return d < 5 ? "#f44336" : "#cfd8dc";
+// S243 (aprobado por Nicolás el 2026-12-27): el color del punto es el del sensor, como en la página del volcán. POR QUÉ: era la
+// distancia (rojo a menos de 5 km, como los gráficos de MIROVA), pero esta página sólo dibuja lo publicado en la cumbre, así
+// que casi todo salía rojo y el color no decía nada. Ahora se ve si el calor lo ven los tres sensores o uno solo, y el rojo
+// queda para el nivel más alto y el dato nuevo. La distancia sigue en los rótulos y en el globo. Sólo display.
+function colorPuntoSensor(p) {
+  return typeof TarjetaGrafico !== "undefined" && p ? TarjetaGrafico.COLOR[TarjetaGrafico.familiaDe(p)] : "#7a8fa6";
 }
 
 // S222: globo del punto de una pasada: su hora UTC y sensor, el texto de siempre del minigráfico con la saturación de esa
-// pasada (S223: el rótulo del tope de escala y el mínimo con el valor del archivo) y la distancia que fija el color.
+// pasada (S223: el rótulo del tope de escala y el mínimo con el valor del archivo) y la distancia.
 function etiquetaPasadaSparkline(p) {
   if (!p) return "";
   const r = p.rec || {};
   const sensor = nombreSensor(r.sensor);
-  const dist = p.dist == null ? "distancia sin dato" : "a " + p.dist.toFixed(1) + " km del volcán (" +
-    (p.dist < 5 ? "rojo: a menos de 5 km" : "gris: a 5 km o más") + ")";
+  const dist = p.dist == null ? "distancia sin dato" : "a " + p.dist.toFixed(1).replace(".", ",") + " km del volcán";
   return String(r.datetime_utc || "").slice(0, 16) + " UTC" + (sensor ? ", " + sensor : "") + " · " +
     etiquetaDiaSparkline(p.v, true, false, p.sat, p.sinFondo, p.archivo) + " · " + dist;
 }
@@ -1183,7 +1179,7 @@ function renderSparkline(canvas, sparkData, level, opciones) {
   // S222 (aprobado por Nicolás el 2026-12-13): puntos, uno por pasada nocturna con potencia, en vez de una barra con el
   // máximo de cada día. POR QUÉ: las pasadas son irregulares (de 0 a 4 con calor por noche, con noches nubladas en
   // blanco) y una barra por día sugiere una continuidad que no hay; el punto muestra cada medición en su hora, como el
-  // palito por pasada de los gráficos de MIROVA. El color es la distancia (colorPuntoDistancia), no el nivel de 48 h:
+  // palito por pasada de los gráficos de MIROVA. El color es el sensor (colorPuntoSensor), no el nivel de 48 h:
   // antes todo el gráfico pasaba a gris cuando vencía la ventana de la tarjeta. Los valores son los mismos de antes
   // (eqVrpDisplay, la cadena vrpTablero → mirovaEqVrpDisplay → mirovaEqVrp). `level` queda en la firma, sin uso.
   const maxV = Math.max(0, ...sparkData.values.filter(v => v != null));
@@ -1216,11 +1212,11 @@ function renderSparkline(canvas, sparkData, level, opciones) {
         showLine: false, pointStyle: "line", pointRadius: 4, pointHoverRadius: 4, borderWidth: 2,
         borderColor: "rgba(122,143,166,0.6)", backgroundColor: "rgba(122,143,166,0.6)",
       }, {
-        // S222: una pasada nocturna con potencia por punto, coloreada por distancia.
+        // S222: una pasada nocturna con potencia por punto, con el color y la forma de su sensor.
         pasada: true, data: pasadas.map(p => ({ x: p.t, y: p.v })),
         showLine: false, pointRadius: radio, pointHoverRadius: radio + 2, borderWidth: pasadas.length > 400 ? 0.4 : 0.8, pointBorderColor: "#0a1224",
         pointStyle: (c) => (TG && pasadas[c.dataIndex] ? TG.FORMA[TG.familiaDe(pasadas[c.dataIndex])] : "circle"),
-        pointBackgroundColor: (c) => colorPuntoDistancia(pasadas[c.dataIndex] ? pasadas[c.dataIndex].dist : null),
+        pointBackgroundColor: (c) => colorPuntoSensor(pasadas[c.dataIndex]),
       }],   // S225: sin los soles de día (tarjeta simple: lo diurno está en la página del volcán y en la revisión por fecha)
     },
     options: {
@@ -1279,7 +1275,7 @@ function renderSparkline(canvas, sparkData, level, opciones) {
           border: { color: "#7a8fa6" },
           afterFit: (e) => { e.width = 46; },   // el mismo ancho en todas: las fechas de las tarjetas quedan alineadas
           afterBuildTicks: (e) => { if (ejeY.marcas) e.ticks = ejeY.marcas.map(value => ({ value })); },
-          ticks: { color: "#b8c7d8", font: { size: 10 }, autoSkip: false, callback: v => String(Number(Number(v).toPrecision(3))) },
+          ticks: { color: "#b8c7d8", font: { size: 10 }, autoSkip: false, callback: v => String(Number(Number(v).toPrecision(3))).replace(".", ",") },
         },
       },
     },
@@ -1409,12 +1405,12 @@ function claveRayasCrater() {
     '<span><i class="raya" style="background:' + c + '"></i>una pasada no midió el cráter</span>' +
     '<span><i class="raya hueca" style="border-color:' + c + '"></i>sensor saturado en el cráter</span>';
 }
+// S243: el aviso del cambio de colores; se revisa cada 15 min para que una pantalla abierta por días lo retire al vencer.
+function avisarColores() { if (typeof ClaveNiveles !== "undefined") ClaveNiveles.avisar(document, ClaveNiveles.almacen(), Date.now()); }
 function initBarraTarjetas() {
+  avisarColores(); setInterval(avisarColores, 15 * 60 * 1000);   // S243
   if (typeof TarjetaGrafico !== "undefined") {
-    document.getElementById("clave-tarjetas").innerHTML = "<b>Nivel</b>" + TarjetaGrafico.NIVELES.map(n =>
-      '<span><i style="background:rgba(' + n.rgb + ',0.6)"></i>' + n.rotulo + "</span>").join("") + "<b>Distancia</b>" +
-      '<span><i class="redondo" style="background:' + colorPuntoDistancia(0) + '"></i>a menos de 5 km</span><span><i class="redondo" style="background:' +
-      colorPuntoDistancia(5) + '"></i>5 km o más</span>' + claveRayasCrater() +
+    document.getElementById("clave-tarjetas").innerHTML = (typeof ClaveNiveles !== "undefined" ? ClaveNiveles.html(LEVELS) : "") + claveRayasCrater() +   // S243
       (typeof CesePlataformas !== "undefined" ? "<span>" + CesePlataformas.textoClave() + "</span>" : "");   // S239
     document.getElementById("formas-foco").innerHTML = TarjetaGrafico.FAMILIAS.map(f => "<span>" + TarjetaGrafico.iconoForma(f) + f + "</span>").join("");
   }

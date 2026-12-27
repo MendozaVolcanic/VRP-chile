@@ -108,7 +108,7 @@
     return { valor, publicada };
   }
 
-  function mw(v) { return (v < 1 ? v.toFixed(3) : v.toFixed(2)) + " MW"; }
+  function mw(v) { return (v < 1 ? v.toFixed(3).replace(".", ",") : v.toFixed(2).replace(".", ",")) + " MW"; }
 
   // S223 (parte 7): el mínimo seguro en pocas palabras, para el globo del minigráfico del mosaico, que junta las pasadas
   // de un día y no lleva el globo entero (tituloTope). Antes (S221) la cifra del archivo iba a la vista junto a la

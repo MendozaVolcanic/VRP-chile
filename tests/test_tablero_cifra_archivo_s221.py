@@ -53,7 +53,7 @@ pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="las vistas
 # S223: a la vista, el mismo rótulo con o sin la cifra del archivo; la cifra va al globo.
 ROTULO = ("sensor saturado: la cifra no es una medición")
 CON_CIFRA = CON_CERO = CON_NULL = SIN_CIFRA = ROTULO
-MINIMO_20 = "sólo se sabe que el calor fue al menos 20.00 MW (con el valor del archivo, lo que el sensor alcanzó a contar)"
+MINIMO_20 = "sólo se sabe que el calor fue al menos 20,00 MW (con el valor del archivo, lo que el sensor alcanzó a contar)"
 
 
 def _volcan(nombre):
@@ -149,7 +149,7 @@ def test_el_aviso_lleva_las_dos_cifras():
     assert o["real"]["texto"] == CON_CIFRA
     assert o["real"]["alTecho"] == CON_CIFRA                    # saturadaAlTecho conserva la cifra
     t = o["real"]["title"]
-    assert "116.74 MW" in t and "al menos 43.66 MW" in t
+    assert "116,74 MW" in t and "al menos 43,66 MW" in t
     assert "calza con la suya" in t and "MIROVA" in t and "no es una medición" in t
     assert "alcanzó a contar" in t and "mínimo seguro" in t
     assert "43.66" not in o["real"]["texto"]                     # S223: la cifra del archivo ya no va a la vista
@@ -181,7 +181,7 @@ def test_sin_cifra_donde_publicada_no_seria_la_que_se_ve():
         assert "valor del archivo" not in o[k]["texto"] and "al menos" not in o[k]["title"], k
     # sin vrp_mw: el rótulo y, en el globo, la cifra del archivo, sin inventar la publicada
     assert o["sinVrp"]["texto"] == ROTULO
-    assert "al menos 43.66 MW" in o["sinVrp"]["title"] and "La cifra mostrada usa" in o["sinVrp"]["title"]
+    assert "al menos 43,66 MW" in o["sinVrp"]["title"] and "La cifra mostrada usa" in o["sinVrp"]["title"]
 
 
 def _previo_mosaico():
@@ -208,9 +208,9 @@ process.stdout.write(JSON.stringify({
     assert o["sol"].endswith(" · ⊘ " + CON_CIFRA)
     assert o["solCtrl"].endswith(" · ⊘ " + SIN_CIFRA)            # control: sin el campo, el de antes
     assert o["tarjeta"]["texto"].endswith(" · ⊘ " + CON_CIFRA)
-    assert "43.66 MW" in o["tarjeta"]["title"]
+    assert "43,66 MW" in o["tarjeta"]["title"]
     assert o["aviso"]["texto"].endswith(": " + CON_CIFRA)
-    assert "43.66 MW" in o["aviso"]["title"]
+    assert "43,66 MW" in o["aviso"]["title"]
 
 
 def _previo_diario():
@@ -227,10 +227,10 @@ def test_diario_maximo_de_dia():
 const t = (k) => textoMaxDiaDiario(computeStats({records: DATOS[k]}, [], 'NevadosDeChillan').max_dia);
 process.stdout.write(JSON.stringify({real: t('recs'), cero: t('cero'), ctrl: t('ctrl')}));""",
               dict(PERIODO, recs=[NOCHE, REAL], cero=[NOCHE, CERO], ctrl=[NOCHE, IGUAL]), previo=_previo_diario())
-    assert o["real"]["texto"] == "☀ máx. de día: 116.74 MW · ⊘ " + CON_CIFRA
-    assert "43.66 MW" in o["real"]["title"]
-    assert o["cero"]["texto"] == "☀ máx. de día: 116.74 MW · ⊘ " + CON_CERO
-    assert o["ctrl"]["texto"] == "☀ máx. de día: 116.74 MW · ⊘ " + SIN_CIFRA
+    assert o["real"]["texto"] == "☀ máx. de día: 116,74 MW · ⊘ " + CON_CIFRA
+    assert "43,66 MW" in o["real"]["title"]
+    assert o["cero"]["texto"] == "☀ máx. de día: 116,74 MW · ⊘ " + CON_CERO
+    assert o["ctrl"]["texto"] == "☀ máx. de día: 116,74 MW · ⊘ " + SIN_CIFRA
 
 
 def test_textos_nuevos_sin_guion_largo_ni_voseo():
@@ -250,17 +250,17 @@ const i = s.labels.findIndex(x => x.toISOString().slice(0, 10) === '2026-12-03')
 const t = etiquetaSolSparkline(s.dia[i], s.diaM[i], s.diaSatOtra[i]);
 const n = etiquetaDiaSparkline(s.values[i], s.observado[i], s.noMedido[i], s.sat[i], s.sinFondo[i], s.satArchivo[i]);
 const n0 = etiquetaDiaSparkline(s.values[i], s.observado[i], s.noMedido[i], s.sat[i], s.sinFondo[i], null);
-process.stdout.write(JSON.stringify({t, l: lineasGloboSparkline(t), corto: lineasGloboSparkline('VRP: 2.3 MW'), n, n0}));""",
+process.stdout.write(JSON.stringify({t, l: lineasGloboSparkline(t), corto: lineasGloboSparkline('VRP: 2,3 MW'), n, n0}));""",
               dict(PERIODO, recs=[NOCHE_ARCH, REAL]),
               previo=_previo_mosaico() + _fuente(src, "lineasGloboSparkline") + _fuente(src, "etiquetaDiaSparkline") + "\n")
     assert len(o["l"]) > 2 and all(len(x) <= 48 for x in o["l"])
     assert " ".join(o["l"]) == o["t"]                            # el mismo texto, sólo partido entre palabras
     assert o["t"].endswith(" · ⊘ " + ROTULO)                    # S223: el sol, el rótulo (la cifra va al globo entero)
-    assert o["corto"] == ["VRP: 2.3 MW"]
+    assert o["corto"] == ["VRP: 2,3 MW"]
     # la barra nocturna dice el rótulo y, en su globo, el mínimo de su pasada saturada (sintético: la de noche del 12-03
     # con 20,0 MW); el globo de la barra es la única explicación que tiene, así que lleva el mínimo
-    assert o["n"] == "VRP: 38.3 MW · ⊘ " + ROTULO + "; " + MINIMO_20
-    assert o["n0"] == "VRP: 38.3 MW · ⊘ " + ROTULO                 # sin la cifra, sólo el rótulo
+    assert o["n"] == "VRP: 38,3 MW · ⊘ " + ROTULO + "; " + MINIMO_20
+    assert o["n0"] == "VRP: 38,3 MW · ⊘ " + ROTULO                 # sin la cifra, sólo el rótulo
     # el globo usa el partidor para el sol y para la barra nocturna
     assert "return lineasGloboSparkline(etiquetaSolSparkline(ctx.parsed.y," in src
     assert "return lineasGloboSparkline(etiquetaDiaSparkline(sparkData.values[ctx.dataIndex]," in src
