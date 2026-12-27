@@ -3073,8 +3073,9 @@ function rotuloMiniGrafico(nPuntos, rotuloPeriodo) {
 function notaSinHistoria(v, records, hayBarras) {
   if (!esPreliminar(v) || typeof Historia34 === "undefined") return "";
   const primero = Historia34.primerRecordMs(records), estado = Historia34.estado(v.name);
-  if (estado === "lista" || estado === "sin_historia" || !Historia34.necesita(Periodo.intervalo(currentPeriodo, Date.now())[0], primero - 86400000)) return "";
-  return (hayBarras ? "Gráfico sólo desde el " : "Sin detecciones desde el ") + diaCortoCL(primero) + "; lo anterior, al abrir el volcán";
+  // La historia publicada parte el 2025-02-15: si los records ya llegan ahí (se unió y salió de memoria), no falta nada.
+  if (estado === "lista" || estado === "sin_historia" || primero < Date.UTC(2025, 1, 18) || !Historia34.necesita(Periodo.intervalo(currentPeriodo, Date.now())[0], primero - 86400000)) return "";
+  return (hayBarras ? "Gráfico sólo desde el " : "Sin detecciones desde el ") + diaCortoCL(primero) + "; lo anterior, en la página del volcán";
 }
 
 // ─── S222: recuadro rojo de dato nuevo en las tarjetas (frontend/aviso_nuevo.js) ───────────────────────────────────

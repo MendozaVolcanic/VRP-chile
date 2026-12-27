@@ -154,7 +154,7 @@ process.stdout.write(JSON.stringify(fuera));""")
     vk = _t("comparacion_via_k.js")
     num = re.search(r"const num = x => .*;", vk).group(0)
     o = _node(num + "\nprocess.stdout.write(JSON.stringify([num(null), num(0), num(0.004), num(0.87)]));")
-    assert o == ["sin dato", "0,00", "&lt;0,01", "0,87"], o
+    assert o == ["sin dato", "0,00", "<0,01", "0,87"], o
 
 
 def test_h6_ningun_vrp_de_la_portada_queda_sin_el_ayudante():
@@ -169,19 +169,26 @@ def test_h7_la_tarjeta_preliminar_dice_que_le_falta_la_historia():
     o = _node("""
 const esPreliminar = v => v.fuente === "sombra_34", diaCortoCL = () => "3 nov";
 let estado = null, t0 = -Infinity, currentPeriodo = {};
-const Historia34 = { primerRecordMs: r => (r.length ? 1000 * 86400000 : Infinity), necesita: (d, p) => Number.isFinite(p) && d < p, estado: () => estado };
+const Historia34 = { primerRecordMs: r => (r.length ? r[0] : Infinity), necesita: (d, p) => Number.isFinite(p) && d < p, estado: () => estado };
 const Periodo = { intervalo: () => [t0, Infinity] };
 """ + _f(IDX, "notaSinHistoria") + """
-const S = { name: "S", fuente: "sombra_34" }, L = { name: "L" }, R = [1], out = {};
+const S = { name: "S", fuente: "sombra_34" }, L = { name: "L" }, R = [Date.UTC(2026, 10, 3)], out = {};
 out.todo = notaSinHistoria(S, R, true); out.sinBarras = notaSinHistoria(S, R, false); out.once = notaSinHistoria(L, R); out.vacio = notaSinHistoria(S, []);
 estado = "cargando"; out.cargando = notaSinHistoria(S, R, true);
 estado = "lista"; out.lista = notaSinHistoria(S, R); estado = "sin_historia"; out.nada = notaSinHistoria(S, R);
-estado = null; t0 = 1001 * 86400000; out.mes = notaSinHistoria(S, R);
+estado = null; out.unida = notaSinHistoria(S, [Date.UTC(2025, 1, 15)]); t0 = Date.UTC(2026, 10, 4); out.mes = notaSinHistoria(S, R);
 process.stdout.write(JSON.stringify(out));""")
-    assert o["todo"] == "Gráfico sólo desde el 3 nov; lo anterior, al abrir el volcán" == o["cargando"], o
-    assert o["sinBarras"] == "Sin detecciones desde el 3 nov; lo anterior, al abrir el volcán", o
-    assert not any(o[k] for k in ("once", "vacio", "lista", "nada", "mes")), o
+    assert o["todo"] == "Gráfico sólo desde el 3 nov; lo anterior, en la página del volcán" == o["cargando"], o
+    assert o["sinBarras"] == "Sin detecciones desde el 3 nov; lo anterior, en la página del volcán", o
+    assert not any(o[k] for k in ("once", "vacio", "lista", "nada", "mes", "unida")), o
     b = _f(IDX, "buildCards")
     assert b.count("avisoHistoria()") == 2, "con barras y sin ellas"
     css = _t("vista_volcan.css")
     assert "vc-sin-historia" in b and not re.search(r"vc-sin-historia[^{]*\{[^}]*display:\s*none", css)
+
+
+def test_comparacion_y_archivo_escriben_el_menor_que_una_sola_vez():
+    """El globo de la comparación pasa por esc(): si num() ya venía escapado se leía «&lt;0,01» (S243)."""
+    t = _t("comparacion_via_k.js")
+    assert "&lt;0,01" not in t and '"<0,01"' in t
+    assert 'r.VRP < 5000 ? "<0,01"' in _t("archivo.html")
