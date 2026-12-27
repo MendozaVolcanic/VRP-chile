@@ -360,9 +360,11 @@ def avisos_cache(meta_cache, sha_actual):
     s = meta_cache.get("sha_predicado")
     if s == sha_actual:
         return []
-    return [f"El criterio de publicación del tablero cambió desde que se evaluó la historia del detector anterior (predicado {s} en el "
-            f"caché, {sha_actual} hoy): la columna «anterior» de esa historia usa el criterio anterior. Reconstruir el caché con "
-            f"--construir-cache-k."]
+    # S243: lo lee cualquiera en comparacion.html, así que va sin códigos (están en meta.cache_k y meta.sha_predicado). Arreglo:
+    # --construir-cache-k con los JSON del tag. El criterio puede cambiar sin mover la columna (el 2026-12-27, 0 de 29.063).
+    fecha = str(meta_cache.get("generado_utc") or "")[:10]
+    return [f"La historia del detector anterior se calculó {"el " + fecha if fecha else "hace un tiempo"}. Después cambió el código que decide qué se publica y falta "
+            f"repetir ese cálculo: la columna «anterior» podría variar. La de hoy no se ve afectada."]
 
 
 def etiquetar(pasadas, ref):

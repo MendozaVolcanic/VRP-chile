@@ -134,8 +134,10 @@ def test_serie_k_historia_antes_de_la_adopcion_y_guardia_desde():
 
 def test_aviso_si_el_predicado_cambio_desde_el_cache():
     assert cv.avisos_cache({"sha_predicado": "aaa"}, "aaa") == []
-    (a,) = cv.avisos_cache({"sha_predicado": "aaa"}, "bbb")
-    assert "aaa" in a and "bbb" in a
+    (a,) = cv.avisos_cache({"sha_predicado": "aaa", "generado_utc": "2026-12-13T20:19:56+00:00"}, "bbb")
+    assert "2026-12-13" in a and "falta repetir ese cálculo" in a
+    assert "aaa" not in a and "bbb" not in a and "--" not in a        # S243: lo lee el público, sin códigos ni opciones
+    assert "hace un tiempo" in cv.avisos_cache({}, "bbb")[0]
 
 
 def test_sha_del_predicado_ignora_texto_fuera_de_las_funciones():
