@@ -57,7 +57,7 @@
       // Con el archivo sin leer (aunque se conserve la lectura anterior) no se sabe qué pasó esa noche.
       if (d.falla && d.falla.propio) { r.noMirados.push({ v, motivo: "no se pudo leer su archivo" }); continue; }
       const rotulo = o.rotuloDe(0, recs, v);
-      if (rotulo === "Sin anomalía") {
+      if (/^Sin anomalía/.test(rotulo)) {   // S245: también «Sin anomalía, nube sin dato»
         const k = o.noMidio ? recs.filter(o.noMidio).length : 0;   // otra pasada sí lo midió; ésta pudo perder un foco chico
         r.sinAnomalia.push({ v, sinNube: !!(o.sinNube && o.sinNube(v, recs)), hueco: k, nota: k ? "cráter no medido en " + plural(k, "pasada", "pasadas") : "" });
       }
