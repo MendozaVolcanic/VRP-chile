@@ -246,7 +246,7 @@ def _previo_sparkline(src):
             "function eqVrpDisplay(r) { return r._y || 0; }\nfunction esValorCensurado() { return false; }\n"
             "function parseUtcMs(s) { return Date.parse(String(s).replace(' ', 'T') + 'Z'); }\n"
             + "\n".join(_fuente(src, f) for f in ("fmtVRP", "buildSparklineData", "etiquetaDiaSparkline",
-                                                  "colorPuntoDistancia", "etiquetaPasadaSparkline", "nombreSensor")) + "\n")
+                                                  "colorPuntoSensor", "etiquetaPasadaSparkline", "nombreSensor")) + "\n")
 
 
 def _r(dt, y, dist, **extra):
@@ -265,15 +265,13 @@ Date.now = () => Date.parse(DATOS.t1);
 const s = buildSparklineData(DATOS.recs, 5);
 const i = s.labels.findIndex(x => x.toISOString().slice(0, 10) === '2025-12-10');
 process.stdout.write(JSON.stringify({p: s.pasadas.map(p => [p.t, p.v, p.dist]), dia10: s.values[i],
-  colores: [colorPuntoDistancia(0.8), colorPuntoDistancia(4.99), colorPuntoDistancia(5), colorPuntoDistancia(6.3),
-            colorPuntoDistancia(null)]}));""", dict(PER, recs=recs))
+  sinModulo: colorPuntoSensor(s.pasadas[0])}));""", dict(PER, recs=recs))
     ms = lambda t: int(__import__("datetime").datetime.strptime(t, "%Y-%m-%d %H:%M").replace(
         tzinfo=__import__("datetime").timezone.utc).timestamp() * 1000)
     assert o["p"] == [[ms("2025-12-10 03:00"), 2.5, 0.8], [ms("2025-12-10 06:00"), 1.2, 6.3],
                       [ms("2025-12-12 05:00"), 0.7, None]], "sólo nocturnas con potencia, con su hora y distancia"
     assert o["dia10"] == 2.5, "el máximo diario sigue igual (globo del día)"
-    rojo, gris, sin = "#f44336", "#cfd8dc", "#7a8fa6"
-    assert o["colores"] == [rojo, rojo, gris, gris, sin], o["colores"]
+    assert o["sinModulo"] == "#7a8fa6", "sin tarjeta_grafico.js el punto sigue ahí, en gris"
 
 
 def test_el_minigrafico_ya_no_es_de_barras_y_colorea_cada_punto():
@@ -294,7 +292,8 @@ process.stdout.write(JSON.stringify({tipo: cfg.type, tipos: ds.map(d => d.type |
   colores, etq}));""", dict(PER, recs=recs))
     assert o["tipo"] != "bar" and "bar" not in o["tipos"], o
     assert [p[1] for p in o["xy"]] == [2.5, 1.2]
-    assert o["colores"] == ["#f44336", "#cfd8dc"], o
+    assert o["colores"] == ["#7a8fa6"] * 2, o   # S243: el color es el del sensor (test_tarjeta_grafico_s229.py); aquí el módulo no carga
+    assert "rojo" not in " ".join(o["etq"]) and "gris" not in " ".join(o["etq"]), o["etq"]
     etq = " ".join(o["etq"]) if isinstance(o["etq"], list) else o["etq"]
     assert "2025-12-10 03:00 UTC" in etq and "VRP: 2,5 MW" in etq and "0,8 km" in etq, etq
 

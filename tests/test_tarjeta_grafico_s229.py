@@ -79,7 +79,7 @@ def test_los_rotulos_no_se_pisan_ni_se_salen():
     assert o == []
 
 
-RENDER = ("buildSparklineData", "renderSparkline", "marcasSparkline", "colorPuntoDistancia", "parseUtcMs", "fmtVRP", "nombreSensor")
+RENDER = ("buildSparklineData", "renderSparkline", "marcasSparkline", "colorPuntoSensor", "parseUtcMs", "fmtVRP", "nombreSensor")
 
 
 def _grafico(opc, con_modulo=True):
@@ -100,10 +100,10 @@ process.stdout.write(JSON.stringify({y: p.data.map(d => d.y), xmax: ex.max, xmin
     return M._node(js)
 
 
-def test_grafico_con_ejes_forma_por_sensor_y_color_por_distancia():
+def test_grafico_con_ejes_forma_y_color_por_sensor():
     o = _grafico("{log: false}")
     assert o["y"] == [2, 9, 4] and o["formas"] == ["rect", "triangle", "circle"], o
-    assert o["colores"] == ["#f44336", "#f44336", "#cfd8dc"] and o["ejes"] == [True, True] and o["tipo"] == "linear"
+    assert o["colores"] == ["#e91e63", "#ff8c00", "#00bcd4"] and o["ejes"] == [True, True] and o["tipo"] == "linear"
     assert o["plugins"] == ["tarjetaGrafico", "rejillaTiempo"] and o["rayas"]
     # S242: cada fecha sobre una línea de la rejilla (una por noche), cada ocho noches
     assert o["fechas"] == ["15 nov", "23 nov", "1 dic", "9 dic"], o["fechas"]
