@@ -46,8 +46,8 @@ def test_la_serie_larga_cae_por_el_centroide_y_sin_posicion_no_se_inventa():
     a, b, c = _n("[MM.lugar({primary_cluster: {centroid_lat: -23.35874, centroid_lon: -67.73255}}, MM.centro(V)),"
                  " MM.lugar({final_hotspot_lat: -23.35874, final_hotspot_lon: -67.73255}, MM.centro(V)), MM.lugar({final_hotspot_lat: null, primary_cluster: {}}, MM.centro(V))]")
     assert a == b and c is None
-    o = _n("(() => { const A = MM.armar([P(1, 2, 'MODIS_AQUA', null, null), P(2, 1, 'MODIS_AQUA', -23.36, -67.73)], V, 400, 290, TG); return [A.puntos.length, A.sinLugar, A.max.p.t]; })()")
-    assert o == [1, 1, 2], "la máxima se marca entre las que tienen posición, y la que falta se cuenta"
+    o = _n("(() => { const A = MM.armar([P(1, 2, 'MODIS_AQUA', null, null), P(2, 1, 'MODIS_AQUA', -23.36, -67.73)], V, 400, 290, TG); return [A.puntos.length, A.sinLugar, A.max, A.ult.p.t, MM.svg(A, 400, 290, O).includes('MÁX')]; })()")
+    assert o == [1, 1, None, 2, False], "si la máxima no trae posición, no se marca otra en su lugar"
 
 
 def test_la_serie_larga_lleva_el_centroide():
@@ -120,9 +120,62 @@ def test_la_pagina_usa_las_pasadas_del_grafico_y_recuerda_la_vista():
 
 def test_el_mapa_dice_sus_limites_y_da_credito_al_fondo():
     nota = re.search(r'<div id="nota-mapa">([\s\S]*?)</div>', M.MOS).group(1)
-    for x in ("375 m", "cualquier parte", "de archivo", "Nicanor", "preliminares"):
+    for x in ("375 m", "cualquier parte", "centro de los píxeles", "un solo recuadro", "de archivo", "Nicanor", "preliminares"):
         assert x in nota, x
     js = (FRONT / "mapa_mosaico.js").read_text(encoding="utf-8")
     fuentes = re.search(r"Sources: ([^'\"]+)", js).group(1).strip()
     assert "Fondo: Esri" in _n("MM.svg(MM.armar([], V, 400, 290, TG), 400, 290, O)"), "en foco la nota no se ve: el crédito va en el mapa"
     assert fuentes in (FRONT / "index.html").read_text(encoding="utf-8"), "el mismo crédito que la página del volcán"
+
+
+def test_el_norte_va_arriba_y_el_este_a_la_derecha_en_el_dibujo():
+    s = _n("MM.svg(MM.armar([P(1, 9, 'VIIRS_NOAA20_750', -23.36293 + 0.5 / 110.95, -67.731416 + 1 / (111.32 * Math.cos(23.36293 * Math.PI / 180)))], V, 400, 320, TG), 400, 320, O)")
+    x, y = map(float, re.search(r'<circle cx="([\d.]+)" cy="([\d.]+)" r="[\d.]+" class="mm-pto"', s).groups())
+    assert abs(x - (200 + 100)) < 0.2 and abs(y - (160 - 50)) < 0.2, (x, y)   # 100 px por km
+
+
+def test_la_maxima_lleva_el_terreno_de_todos_sus_pixeles():
+    o = _n("""(() => { const p = P(1, 102, 'VIIRS_NOAA20_750', -23.363, -67.7314);
+      p.rec.anomaly_pixels = [[-23.363, -67.7314], [-23.3698, -67.7314], [-23.363, -67.7387]].map(([lat, lon]) => ({lat, lon})); p.rec.n_anomalous_pixels = 3; p.dist = 0.71;
+      const A = MM.armar([p], V, 400, 290, TG), q = P(1, 5, 'MODIS_AQUA', -23.363, -67.7314); q.rec.primary_cluster = {n_pixels: 9};
+      const B = MM.armar([q], V, 400, 290, TG), n = s => s.split('mm-pixel').length - 1;
+      return [n(MM.svg(A, 400, 290, O)), MM.textoPunto(A, 0, O), n(MM.svg(B, 400, 290, O)), MM.textoPunto(B, 0, O)]; })()""")
+    assert o[0] == 3 and o[2] == 1
+    assert o[1] == "h1 · VIIRS 750\n102,00 MW a 0,7 km del cráter\ncentro de 3 píxeles alertados", "la distancia es la publicada"
+    assert "centro de 9 píxeles alertados" in o[3]
+
+
+PINTAR = """
+const hechos = {}, img = {addEventListener(t, f) { hechos[t] = f; }, remove() { hechos.quitada = true; }}, globo = {style: {}, hidden: true, offsetWidth: 80, offsetHeight: 40};
+const caja = {clientWidth: 300, clientHeight: 60, querySelector: () => globo, querySelectorAll: () => [img], getBoundingClientRect: () => ({left: 0, top: 0})};
+const muchas = Array.from({length: 900}, (_, i) => P(i, 1 + i / 1000, 'VIIRS_NOAA20', -23.363 + (i % 30) * 1e-4, -67.7314));
+MM.pintar(caja, muchas, V, O);
+"""
+
+
+def test_pintar_a_la_medida_con_todas_las_pasadas_y_globo_de_la_tocada():
+    o = M._node(CAB + PINTAR + """
+const toca = i => caja.onpointermove({clientX: 10, clientY: 10, target: {getAttribute: () => i}});
+toca('7'); const a = [globo.hidden, globo.textContent.split(' ')[0]]; toca(null); const b = globo.hidden; hechos.error();
+process.stdout.write(JSON.stringify([caja.innerHTML.includes('<svg width="300" height="60"'), caja.innerHTML.split('mm-pto').length - 1, a, b, hechos.quitada]));""")
+    assert o == [True, 900, [False, "h7"], True, True]
+
+
+def test_si_la_caja_cambia_de_alto_se_vuelve_a_dibujar():
+    o = M._node(CAB + """let avisar, veces = 0, fuera = false; globalThis.ResizeObserver = class { constructor(f) { avisar = f; } observe() {} disconnect() { fuera = true; } };
+globalThis.setTimeout = f => f(); globalThis.clearTimeout = () => {};""" + PINTAR + """
+const dejar = MM.vigilar(caja, () => { veces++; MM.pintar(caja, muchas, V, O); });
+avisar(); const quieta = veces; caja.clientHeight = 200; avisar(); avisar(); const alto = veces; caja.clientHeight = 0; avisar(); dejar();
+process.stdout.write(JSON.stringify([quieta, alto, veces, fuera, caja.innerHTML.includes('height="200"')]));""")
+    assert o == [0, 1, 1, True, True], "sólo cuando cambia, una vez, y nunca con la tarjeta oculta"
+    f = M._fuente(M.MOS, "armarGrafico")
+    assert "g.dejarDeMirar = MapaMosaico.vigilar(mapa, () => { if (TARJETAS.mapa) g.dibujar(); });" in f
+    assert "if (g.dejarDeMirar) g.dejarDeMirar();" in M._linea(M.MOS, "function soltar(g)")
+    assert f.index("{ g.chart.destroy(); g.chart = null; }") < f.index("MapaMosaico.pintar(")
+
+
+def test_la_vista_cambia_lo_que_se_ve():
+    css = (FRONT / "tarjetas_mosaico.css").read_text(encoding="utf-8")
+    assert "body.vista-mapa .mc-mapa { display: block; } body.vista-mapa .mc-chart-wrap { display: none; }" in css
+    assert re.search(r"^\.mc-mapa \{ display: none;", css, re.M)
+    assert 'document.body.classList.toggle("vista-mapa", TARJETAS.mapa);' in M._fuente(M.MOS, "pintarBarraTarjetas")

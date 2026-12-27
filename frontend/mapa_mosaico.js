@@ -5,11 +5,11 @@
 // dónde: un foco que se mueve dentro de la cumbre, o dos focos a la vez, se ven iguales. El mapa responde eso sin abrir
 // volcán por volcán.
 // CUIDADOS:
-//   - La posición de una pasada es el centro de un cúmulo de píxeles de 375 m a 1 km: el calor puede estar en cualquier parte
-//     de ese terreno. Por eso la máxima y la última llevan un recuadro con el tamaño del píxel, a escala.
+//   - La posición de una pasada es el centro de un grupo de píxeles de 375 m a 1 km: el calor puede estar en cualquier parte
+//     de ese terreno. Por eso la máxima y la última llevan recuadros con el terreno de cada píxel alertado, a escala. La
+//     serie larga no guarda los píxeles: ahí va uno solo, y el globo dice cuántos eran.
 //   - Las distancias se miden desde la cruz, que es el punto de final_hotspot_dist_km (el cráter en los 11, las coordenadas
-//     del volcán en los preliminares). La distancia se calcula de la posición dibujada: así el texto y el dibujo no se
-//     contradicen en las pasadas de noviembre de 2026 de unos preliminares cuya coordenada se corrigió después.
+//     del volcán en los preliminares). El globo dice la distancia publicada, la misma del gráfico.
 //   - El fondo es una foto de archivo, no de esa noche, y puede no llegar: el mapa se lee igual sin ella.
 //   - Son imágenes sueltas con carga diferida y no 53 mapas Leaflet: sólo se bajan las tarjetas que se miran.
 // Prueba: tests/test_mapa_mosaico_s244.py
@@ -72,8 +72,19 @@
   function armar(pasadas, v, w, h, TG) {
     const c = centro(v), puntos = [];
     for (const p of pasadas || []) { const l = lugar(p.rec, c); if (l) puntos.push(Object.assign({ p, fam: TG.familiaDe(p) }, l)); }
-    const m = TG.maximaYUltima(puntos.map(q => q.p)), de = p => puntos.find(q => q.p === p);
-    return { c, puntos, sinLugar: (pasadas || []).length - puntos.length, max: m ? de(m.max) : null, ult: m ? de(m.ult) : null, medio: medioAlto(puntos, w, h) };
+    // La máxima y la última son las de TODAS las pasadas: si una no trae posición no se marca otra en su lugar.
+    const m = TG.maximaYUltima(pasadas || []), de = p => puntos.find(q => q.p === p) || null;
+    return { c, puntos, sinLugar: (pasadas || []).length - puntos.length, unica: !!m && m.max === m.ult, max: m ? de(m.max) : null, ult: m ? de(m.ult) : null, medio: medioAlto(puntos, w, h) };
+  }
+
+  // Terreno de la pasada: el lugar de cada píxel alertado (su potencia es la suma de todos), o el centro si no vienen.
+  function pixeles(q, c) {
+    const l = ((q.p.rec && q.p.rec.anomaly_pixels) || []).map(x => lugar({ final_hotspot_lat: x.lat, final_hotspot_lon: x.lon }, c)).filter(Boolean);
+    return l.length ? l : [q];
+  }
+  function cuantosPixeles(rec) {
+    const n = Number(rec && rec.n_anomalous_pixels), pc = Number(rec && rec.primary_cluster && rec.primary_cluster.n_pixels);
+    return n > 0 ? n : pc > 0 ? pc : 1;
   }
 
   function svg(A, w, h, o) {
@@ -81,14 +92,14 @@
     let s = "";
     for (let r = 1; r <= Math.min(A.medio, 40); r += A.medio > 12 ? 5 : A.medio > 4 ? 2 : 1)
       s += '<circle class="mm-anillo" cx="' + cx + '" cy="' + cy + '" r="' + num(r * k) + '"/><text class="mm-txt" x="' + num(cx + r * k * 0.707 + 3) + '" y="' + num(cy + r * k * 0.707 + 10) + '">' + r + " km</text>";
-    const marcas = !A.max ? [] : A.max === A.ult ? [[A.max, "MÁX. Y ÚLTIMA", AZUL]] : [[A.max, "MÁX.", AZUL], [A.ult, "ÚLTIMA", NARANJA]];
+    const marcas = (A.unica ? [[A.max, "MÁX. Y ÚLTIMA", AZUL, 0]] : [[A.max, "MÁX.", AZUL, 0], [A.ult, "ÚLTIMA", NARANJA, 1]]).filter(m => m[0]);
     for (const [q, , col] of marcas) {
       const l = PIXEL_KM[q.fam] * k;
-      s += '<rect class="mm-pixel" x="' + num(X(q) - l / 2) + '" y="' + num(Y(q) - l / 2) + '" width="' + num(l) + '" height="' + num(l) + '" fill="' + col + '" stroke="' + col + '"/>';
+      for (const t of pixeles(q, A.c)) s += '<rect class="mm-pixel" x="' + num(X(t) - l / 2) + '" y="' + num(Y(t) - l / 2) + '" width="' + num(l) + '" height="' + num(l) + '" fill="' + col + '" stroke="' + col + '"/>';
     }
     A.puntos.forEach((q, i) => { s += forma(q.fam, X(q), Y(q), 4, 'class="mm-pto" fill="' + TG.COLOR[q.fam] + '" data-i="' + i + '"'); });
     s += '<path class="mm-cruz-borde" d="M' + cx + " " + (cy - 8) + "V" + (cy + 8) + "M" + (cx - 8) + " " + cy + "H" + (cx + 8) + '"/><path class="mm-cruz" d="M' + cx + " " + (cy - 8) + "V" + (cy + 8) + "M" + (cx - 8) + " " + cy + "H" + (cx + 8) + '"/>';
-    marcas.forEach(([q, t, col], j) => {
+    marcas.forEach(([q, t, col, j]) => {
       const txt = t + ": " + o.fmt(q.p.v) + " MW", an = txt.length * 6.7 + 12, x = j ? w - an - 5 : 5;
       s += '<path class="mm-guia" stroke="' + col + '" d="M' + num(x + an / 2) + " 24L" + num(X(q)) + " " + num(Y(q) - 7) + '"/>' +
         forma(q.fam, X(q), Y(q), 5.5, 'class="mm-marca" fill="' + TG.COLOR[q.fam] + '" data-i="' + A.puntos.indexOf(q) + '"') +
@@ -103,12 +114,13 @@
     const q = A.puntos[i];
     if (!q) return "";
     const n = A.puntos.filter(x => Math.abs(x.e - q.e) < 0.01 && Math.abs(x.n - q.n) < 0.01).length;
-    return o.hora(q.p) + " · " + q.fam + "\n" + o.fmt(q.p.v) + " MW a " + coma(q.km) + " km " + o.desde + (n > 1 ? "\n" + n + " pasadas en este mismo punto" : "");
+    const px = cuantosPixeles(q.p.rec);
+    return o.hora(q.p) + " · " + q.fam + "\n" + o.fmt(q.p.v) + " MW a " + coma(q.p.dist == null ? q.km : q.p.dist) + " km " + o.desde + (px > 1 ? "\ncentro de " + px + " píxeles alertados" : "") + (n > 1 ? "\n" + n + " pasadas en este mismo punto" : "");
   }
 
   // Pinta el mapa en `caja` (vacía o con uno anterior). o: {TG, fmt, hora, desde, vacio}. Devuelve lo dibujado.
   function pintar(caja, pasadas, v, o) {
-    const w = Math.max(200, caja.clientWidth || 400), h = Math.max(120, caja.clientHeight || 280), A = armar(pasadas, v, w, h, o.TG);
+    const w = caja.clientWidth || 400, h = caja.clientHeight || 290, A = armar(pasadas, v, w, h, o.TG);
     const imgs = fondo(A.c, A.medio, w, h).map(t => '<img loading="lazy" decoding="async" alt="" src="' + t.url + '" style="left:' + num(t.x) + "px;top:" + num(t.y) + "px;width:" + num(t.w + 0.6) + "px;height:" + num(t.h + 0.6) + 'px">').join("");
     caja.innerHTML = '<div class="mm-fondo">' + imgs + '</div><svg width="' + w + '" height="' + h + '" role="img" aria-label="Mapa de ' + A.puntos.length + " pasadas nocturnas con calor de " + esc(v.display) + '">' + svg(A, w, h, o) + '</svg><div class="mm-globo" hidden></div>';
     const globo = caja.querySelector(".mm-globo");
@@ -121,11 +133,25 @@
       globo.style.left = Math.max(2, Math.min(x + 12, w - globo.offsetWidth - 2)) + "px";
       globo.style.top = (y + 14 + globo.offsetHeight > h ? Math.max(2, y - globo.offsetHeight - 10) : y + 14) + "px";
     };
+    caja._medida = w + "x" + h;
     caja.onpointermove = ver; caja.onclick = ver; caja.onpointerleave = () => { globo.hidden = true; };
     return A;
   }
 
-  const api = { PIXEL_KM, FONDO, CREDITO, MEDIO_KM, centro, lugar, medioAlto, fondo, armar, svg, textoPunto, pintar };
+  // Vuelve a dibujar cuando la caja cambia de tamaño, por lo que sea: ventana, pantalla completa, foco o un aviso que aparece.
+  // Devuelve la función que deja de mirar.
+  function vigilar(caja, redibujar) {
+    if (typeof ResizeObserver === "undefined") return () => {};
+    let espera = null;
+    const ro = new ResizeObserver(() => {
+      if (!caja.clientWidth || !caja.clientHeight || !caja._medida || caja._medida === caja.clientWidth + "x" + caja.clientHeight) return;
+      clearTimeout(espera); espera = setTimeout(redibujar, 120);
+    });
+    ro.observe(caja);
+    return () => { clearTimeout(espera); ro.disconnect(); };
+  }
+
+  const api = { PIXEL_KM, FONDO, CREDITO, MEDIO_KM, centro, lugar, medioAlto, fondo, armar, pixeles, cuantosPixeles, svg, textoPunto, pintar, vigilar };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else raiz.MapaMosaico = api;
 })(typeof window !== "undefined" ? window : this);
