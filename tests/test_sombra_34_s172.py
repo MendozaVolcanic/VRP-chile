@@ -335,6 +335,10 @@ def test_workflow_es_el_molde_paso_a_paso_salvo_lo_declarado():
     # S241: el filtro de volcán mira además si la diaria de hoy ya lo midió (tests/test_repetir_sombra_34_s241.py)
     a["steps"] = [dict(p, env=dict(p["env"])) if p.get("id") == "plan" else p for p in a["steps"]]
     assert "needs.plan.outputs.listos" in next(p for p in a["steps"] if p.get("id") == "plan")["env"].pop("YA_MEDIDO")
+    # S242: la copia trae sólo las carpetas que se usan (tests/test_sombra_34_checkout_parcial_s242.py); nada más cambia ahí
+    copia = [n for n, p in enumerate(a["steps"]) if str(p.get("uses", "")).startswith("actions/checkout@")]
+    assert len(copia) == 1 and set(a["steps"][copia[0]]["with"]) == {"sparse-checkout"}
+    a["steps"][copia[0]] = {k: v for k, v in a["steps"][copia[0]].items() if k != "with"}
     for pa, pb in zip(a["steps"], b["steps"]):
         assert _normalizar(pa.get("name")) == _normalizar(pb.get("name"))
         resto_a = {k: v for k, v in pa.items() if k not in ("run", "name")}
