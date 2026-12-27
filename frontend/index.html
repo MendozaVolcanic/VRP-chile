@@ -3254,7 +3254,7 @@ function buildCards() {
     const badge = el("span", "alert-badge " + level.cls);
     // S180: «Sin datos» sólo si no hay pasadas; con pasadas y sin anomalía publicada en 48 h, decirlo así (con los 34 ya
     // en la página, casi todos estaban procesados y la tarjeta decía «sin datos»). Mismo nivel y color: sólo cambia el rótulo.
-    badge.textContent = rotuloVolcan(level, d.records, v.name); badge.classList.toggle("rotulo-nube", /^Nublado/.test(badge.textContent));   // S236   // S192: el criterio de S180, compartido con la barra y mosaico
+    badge.textContent = rotuloVolcan(level, d.records, v.name); badge.classList.toggle("rotulo-nube", /nub/i.test(badge.textContent));   // S236   // S192: el criterio de S180, compartido con la barra y mosaico
     // S131 A2/A3: la tarjeta clasifica la ÚLTIMA pasada; el detalle, el máximo del período.
     badge.title = vrp > 0 ? "Nivel de la MAYOR detección de la última noche con calor (ventana 48 h). La página del volcán muestra el máximo del período, que puede ser mayor."
                           : "Sin detección en las últimas 48 h. " + (lastTime ? "La última pasada medida va en el pie." : "Sin pasadas en este tablero.") + (vrp > 0 ? "" : " " + tituloNube(d.records, v.name));   // S222: «sin detección en 48 h» salió de la tarjeta; queda aquí
@@ -3567,7 +3567,7 @@ function renderDetail() {
   // cuenta es la del sensor y el período que se miran: «Sin anomalía» sólo si ESA vista tiene una pasada de las últimas 48 h.
   _pintarRotuloDetalle = () => {   // S236: también al llegar la nube, sin redibujar el detalle (el mapa que la persona movió se queda)
     badge.textContent = rotuloVolcan(level, filtered, v.name, d.records) + (level.key === "nd" ? "" : " · máx " + Periodo.rotuloCorto(currentPeriodo));   // S239: sin nivel no hay máximo que fechar
-    badge.classList.toggle("rotulo-nube", /^Nublado/.test(badge.textContent));
+    badge.classList.toggle("rotulo-nube", /nub/i.test(badge.textContent));
     badge.title = "Nivel del MÁXIMO del período (" + Periodo.rotulo(currentPeriodo) + "). La tarjeta muestra la mayor detección de la última noche con calor (48 h), que puede ser de una pasada anterior a la última." + (level.key === "nd" ? " " + tituloNube(d.records, v.name) : "");   // S192 (F5-114): antes decía «la última pasada»
   };
   _pintarRotuloDetalle();
@@ -5510,9 +5510,11 @@ function armarEvolucion(host, v, d, innerKm, plugExtra) {
   // S241 (A4). POR QUÉ: con la nube encima de todas las pasadas de 48 h, «sin anomalía» se lee como calma y nadie vio el
   // cráter; la tarjeta ya decía «Nublado». Mismo criterio que la tarjeta (NubesTablero.cubiertoEn48). Se repinta al llegar la nube.
   _pintarNubeUltima = () => {
-    if (ult.clave !== "nd" || !ultima || ultima.p.estado !== "nada" || ultima.p.dia || !(Date.now() - ultima.p.t <= 48 * 3600000) || typeof NubesTablero === "undefined" ||
-        !NubesTablero.cubiertoEn48(v.name, pasadasQueMidieron(d.records), Date.now())) return;
-    caja.textContent = ult.texto.replace(" · sin anomalía", " · sin detección, con el cielo cubierto según el modelo: no dice si hay calor");
+    caja.textContent = ult.texto; caja.title = "";   // S245: si la nube cambió, se parte del texto sin ella
+    if (ult.clave !== "nd" || !ultima || ultima.p.estado !== "nada" || ultima.p.dia || !(Date.now() - ultima.p.t <= 48 * 3600000) || typeof NubesTablero === "undefined") return;
+    const cubierto = NubesTablero.cubiertoEn48(v.name, pasadasQueMidieron(d.records), Date.now());
+    if (!cubierto && !NubesTablero.faltaEn48(v.name, pasadasQueMidieron(d.records), Date.now())) return;
+    caja.textContent = ult.texto.replace(" · sin anomalía", cubierto ? " · sin detección, con el cielo cubierto según el modelo: no dice si hay calor" : " · sin anomalía, falta el dato de nube");
     caja.title = tituloNube(d.records, v.name);
   };
   _pintarNubeUltima();
@@ -5943,7 +5945,7 @@ function buildOverviewMap() {
     // datos» a 47 de 53 volcanes con una pasada medida en 48 h. Sólo cambia el rótulo; color y tamaño siguen al nivel.
     marker.bindPopup(
       "<b>" + v.display + "</b>" + globoPreliminar(v) + "<br>" +
-      rotuloVolcan(lv, d.records, v.name) + (vrp > 0 ? ", " + mwEvol(vrp).replace("<", "&lt;") + " MW" : "") + "<br>" +
+      rotuloVolcan(lv, d.records, v.name) + (vrp > 0 ? ", " + mwEvol(vrp).replace("<", "&lt;") + " MW" : "") + (typeof NubesTablero === "undefined" ? "" : NubesTablero.htmlReserva(NubesTablero.rotulo(vrp > 0 ? "" : "Sin anomalía", v.name, pasadasQueMidieron(d.records), Date.now()))) + "<br>" +
       "<small>" + v.region + "</small>" + dcLine
     );
 
@@ -6402,7 +6404,7 @@ async function iniciarTablero() {
   // mapa general cierra el globo abierto al rehacerse).
   let cubiertos = "";
   const pedirNubes = () => { if (typeof NubesTablero !== "undefined") NubesTablero.alLlegar(VOLCANOES, () => {
-    const ahora = VOLCANOES.filter(v => tituloNube((allData[v.name] || {}).records, v.name)).map(v => v.name).join();
+    const ahora = VOLCANOES.map(v => [v.name, NubesTablero.rotulo("Sin anomalía", v.name, pasadasQueMidieron((allData[v.name] || {}).records), Date.now())]).filter(x => x[1] !== "Sin anomalía").join();   // S245: con el rótulo, porque también se pasa de «Nublado» a «nube sin dato»
     if (ahora === cubiertos) { pintarAnoche(); return; }   // S237: la noche puede cambiar aunque ninguna tarjeta cambie
     cubiertos = ahora; buildCards(); buildOverviewMap();
     if (_pintarRotuloDetalle) _pintarRotuloDetalle(); if (_pintarNubeUltima) _pintarNubeUltima();
