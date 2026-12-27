@@ -31,10 +31,11 @@
     ], {});
     const g = estado.graficos[id]; g.options.plugins.legend.labels.filter = (l) => l.text !== ""; g.update("none");
   }
-  // POR QUÉ dos cifras: el ruido de los controles dice cuánto se mueve el terreno; el cráter, aun en calma, se mueve más.
+  // POR QUÉ dos cifras: el ruido de los controles dice cuánto se mueve el terreno; el cráter se mueve por su cuenta aun sin calor
+  // publicado. Las tomas sin ningún dato de VRP se cuentan aparte: no prueban calma.
   function cifras(s, m) {
-    const n = m === "noche" ? "De noche" : "De día", q = ((s.comparacion[m] || {}).en_calma || {}).cambio_hasta_9_dias || {};
-    return q.pares ? `${n}: ruido de los controles ${coma(s.veredicto.toda[m].ruido)} °C; en calma, el cráter solo ya cambia hasta ${coma(q.p95)} °C entre tomas vecinas (${q.pares} pares${q.pares < 10 ? ", muy pocos" : ""}). ` : "";
+    const n = m === "noche" ? "De noche" : "De día", g = s.comparacion[m] || {}, c = g.calma_o_sin_dato || {}, q = c.cambio_hasta_9_dias || {};
+    return q.pares ? `${n}: ruido de los controles ${coma(s.veredicto.toda[m].ruido)} °C; sin VRP publicado de 1 MW o más, el cráter solo ya cambia hasta ${coma(q.p95)} °C entre tomas vecinas (${q.pares} pares; ${g.sin_dato_de_vrp.tomas} de ${c.tomas} tomas sin dato de VRP). ` : "";
   }
   const antes = pintarGraficos;
   pintarGraficos = function () {

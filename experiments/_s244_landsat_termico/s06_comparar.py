@@ -4,7 +4,9 @@ nevados de Villarrica y la comparación con el VRP. Escribe data/laboratorio_ter
 VRP de una toma: el mayor MW de las tres listas de data/laboratorio_nhi/<área>/serie.json (vrp_chile, mirova_tabla y mirova_osf) en la
 misma fecha UTC de la toma; para una toma de día, también en la fecha siguiente (la noche que viene). Sin fila publicada cuenta como 0, que
 no es lo mismo que haber medido 0: por eso se da también la correlación sólo entre tomas con VRP publicado.
-En calma: ningún VRP de 1 MW o más a 3 días o menos. Se define con el VRP y no con la serie térmica, para no elegir lo que se mide."""
+En calma medida: hay VRP publicado a 3 días o menos y todo es menor que 1 MW. Sin dato: no hay ninguna fila a 3 días o menos; no se sabe si había
+calma (Nevados de Chillán no está en el archivo histórico de MIROVA). Se define con el VRP y no con la serie térmica, para no elegir lo que
+se mide."""
 from comun import *
 import copy, datetime as dt, json, subprocess
 from swir import termico_landsat as tl
@@ -36,10 +38,12 @@ for i in IDS:
         ts = [t for t in s["tomas"] if t["dia"] == (m == "dia") and t["util"] and t["despejada"]]
         if not ts: continue
         w = [en(t, (0, 1) if m == "dia" else (0,)) for t in ts]; x = [t["senal"] for t in ts]
-        calma = [t for t in ts if (en(t, range(-3, 4)) or 0) < 1]
+        cerca = [en(t, range(-3, 4)) for t in ts]
+        calma, vacio = [t for t, q in zip(ts, cerca) if q is not None and q < 1], [t for t, q in zip(ts, cerca) if q is None]
+        juntas = [t for t, q in zip(ts, cerca) if q is None or q < 1]
         sal[i][m] = {"cambio_entre_tomas": {"noches_seguidas" if m == "noche" else "hasta_9_dias": cambios(ts, 1 if m == "noche" else 9)},
-            "en_calma": {"tomas": len(calma), **({"senal_p5": round(float(np.percentile([t["senal"] for t in calma], 5)), 1), "senal_mediana": round(float(np.median([t["senal"] for t in calma])), 1),
-                         "senal_p95": round(float(np.percentile([t["senal"] for t in calma], 95)), 1)} if calma else {}), "cambio_hasta_9_dias": cambios(calma, 9)},
+            "calma_medida": {"tomas": len(calma), "cambio_hasta_9_dias": cambios(calma, 9)}, "sin_dato_de_vrp": {"tomas": len(vacio)},
+            "calma_o_sin_dato": {"tomas": len(juntas), "cambio_hasta_9_dias": cambios(juntas, 9)},
             "rho_vrp": rho(x, [q or 0 for q in w]), "n_vrp": len(ts), "rho_vrp_solo_publicado": rho([a for a, q in zip(x, w) if q], [q for q in w if q]), "n_publicado": sum(bool(q) for q in w),
             "firmeza": {"12_meses": firmeza([t for t in ts if t["fecha_utc"] >= "2025-12-28"]), "toda": firmeza(ts)}}
         if i[0] == "v":

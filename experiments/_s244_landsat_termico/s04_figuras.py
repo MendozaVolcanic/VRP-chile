@@ -28,8 +28,10 @@ for i in IDS:
         def juicio(p):
             v = s["veredicto"][p][k]
             return {"si": f"pasa el criterio, controles ±{c1(v.get('ruido', 0))} °C", "no": "no pasa el criterio", "no_se_puede_decir": "no se puede decir"}[lectura(s, p, k)] + f" ({v['n']} despejadas)"
-        q = C[i].get(k, {}).get("en_calma", {}).get("cambio_hasta_9_dias", {})
-        propio = f"\nEn calma, el cráter solo ya cambia hasta {c1(q['p95'])} °C entre tomas vecinas (19 de cada 20; {q['pares']} pares{', muy pocos' if q['pares'] < 10 else ''})" if q.get("pares") else ""
+        # POR QUÉ se cuentan los sin dato: que no haya VRP publicado no prueba que hubiera calma.
+        g = C[i].get(k, {}); q = g.get("calma_o_sin_dato", {}).get("cambio_hasta_9_dias", {})
+        propio = (f"\nSin VRP publicado de 1 MW o más, el cráter solo ya cambia hasta {c1(q['p95'])} °C entre tomas vecinas ({q['pares']} pares; "
+                  f"{g['sin_dato_de_vrp']['tomas']} de {g['calma_o_sin_dato']['tomas']} tomas sin dato de VRP)") if q.get("pares") else ""
         a.set_title(n + (f"\nDesde 09-2022: {juicio('toda')}. Últimos 12 meses: {juicio('12_meses')}{propio}" if x else ""), loc="left", fontsize=10, color="#0b0b0b")
         a.set_ylabel("°C sobre el entorno" if x else "", color="#52514e"); a.tick_params(colors="#52514e", length=0)
         if x: a.legend(loc="upper left", bbox_to_anchor=(0, 1.0), fontsize=8.5, frameon=False, ncol=2)
