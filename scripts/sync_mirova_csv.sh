@@ -23,13 +23,24 @@ salida() { echo "$1" >> "${GITHUB_OUTPUT:-/dev/null}"; }
 # S213 (C-510 de la auditoría integral): cada curl lleva tope. Sin él, un servidor que acepta la conexión y no
 # responde cuelga el job, y como el workflow comparte `group: push-main` con el NRT, el push del NRT queda en cola
 # hasta el tope de 6 h de GitHub. Los dos CSV pesan 10 MB y 0,7 MB y bajan en segundos; 90 s es holgura, no
-# expectativa. Sin `--retry`: el bucle de push del workflow ya vuelve a correr este script hasta 4 veces.
-# Test: tests/test_sync_mirova_disparo_s213.py.
+# expectativa. Test: tests/test_sync_mirova_disparo_s213.py.
+# S243: con reintento acotado. Antes no lo tenía porque «el bucle de push ya vuelve a correr este script», pero ese
+# bucle sólo corre si la descarga salió bien: del 2026-12-24 al 26 cinco corridas quedaron rojas al primer error 503 de
+# GitHub. Hasta 5 reintentos cada 10 s y ninguno después de los 60 s (`--retry-max-time`): una caída larga suelta
+# push-main pronto y una conexión colgada (90 s) no se repite. `--retry-all-errors` cubre también el archivo cortado.
+# Test: tests/test_sync_comparacion_sectores_vigilados_s243.py.
 
 # --- Consolidado (antes: pasos "Download fresh CSV" y "Check if changed") ---
-curl -fsSL --connect-timeout 20 --max-time 90 \
+curl -fsSL --connect-timeout 20 --max-time 90 --retry 5 --retry-all-errors --retry-delay 10 --retry-max-time 60 \
   "https://raw.githubusercontent.com/MendozaVolcanic/Mirova-v1/main/monitoreo_satelital/registro_vrp_consolidado.csv" \
   -o latest_consolidado.csv.new || { echo "::error::no se pudo bajar el consolidado desde Mirova-v1"; exit 1; }
+# S243: una página de error servida con código 200 no es la tabla de MIROVA. Se mira sólo la cabecera y que haya filas:
+# que falten llaves se avisa más abajo y no se rechaza (S160).
+if [ "$(wc -l < latest_consolidado.csv.new)" -lt 2 ] || ! head -1 latest_consolidado.csv.new | grep -q "Fecha_Satelite_UTC"; then
+  echo "::error::consolidado inválido: sin la cabecera esperada o sin filas; sigue la copia vigente"
+  rm -f latest_consolidado.csv.new
+  exit 1
+fi
 
 if cmp -s latest_consolidado.csv latest_consolidado.csv.new; then
   echo "CSV sin cambios, skip commit"
@@ -58,7 +69,7 @@ salida "changed=$changed"
 OCR=data/mirova_reference/mirova_v1_snapshot/registro_vrp_ocr.csv
 URL=https://raw.githubusercontent.com/MendozaVolcanic/Mirova-v1/main/monitoreo_satelital/registro_vrp_ocr.csv
 ocr_changed=false; bad=false
-if ! curl -fsSL --connect-timeout 20 --max-time 90 "$URL" -o "$OCR.new"; then
+if ! curl -fsSL --connect-timeout 20 --max-time 90 --retry 5 --retry-all-errors --retry-delay 10 --retry-max-time 60 "$URL" -o "$OCR.new"; then
   echo "::error::no se pudo bajar el OCR desde Mirova-v1"
   bad=true
 else

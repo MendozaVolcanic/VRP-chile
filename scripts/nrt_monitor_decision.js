@@ -346,6 +346,17 @@ const VIGILADOS_CADENCIA = [
   // S236: corre al terminar la auditoria semanal y con cron de respaldo; la misma ventana que ella.
   { wf: 'controles-datos.yml', maxHoras: 192, eventos: ['workflow_run', 'schedule', 'workflow_dispatch'],
     que: 'los controles semanales de los datos publicados (records imposibles o incoherentes)' },
+  // S243 (auditoria de flujos, B4). POR QUE: si se detienen, el tablero dice «sin publicacion de MIROVA» donde si la hubo
+  // o una pagina queda congelada, y nadie avisaba. Solo cuenta la verde: ninguno abre un issue propio al fallar.
+  // Huecos entre verdes en main, medidos el 2026-12-27 con `gh run list`: sync 3,5 h (424 corridas desde el 12-13; ya con el
+  // NRT despachado cada hora); comparacion 30,4 h (128 desde el 11-14); sectores 23,5 h (40 desde el 12-14). Los dos
+  // ultimos cuelgan de la sombra de los preliminares, que llego a 32,0 h: 36 h, como laboratorio-nhi.yml.
+  { wf: 'sync-mirova-csv.yml', maxHoras: 6, eventos: ['workflow_run', 'schedule', 'workflow_dispatch'],
+    conclusiones: ['success'], que: 'la copia de la tabla de MIROVA que muestra el tablero (tras cada NRT)' },
+  { wf: 'comparacion-via-k.yml', maxHoras: 36, eventos: ['workflow_run', 'schedule', 'workflow_dispatch'],
+    conclusiones: ['success'], que: 'la comparacion diaria de produccion contra MIROVA (frontend/comparacion.html)' },
+  { wf: 'sectores-laboratorio.yml', maxHoras: 36, eventos: ['workflow_run', 'schedule', 'workflow_dispatch'],
+    conclusiones: ['success'], que: 'la serie diaria de calor nocturno por sector (laboratorio)' },
 ];
 // vigilancia-cadencia.yml no tiene cron: la dispara workflow_run al terminar cada corrida de nrt.yml (unas 24 al dia).
 // Si alguien renombra nrt.yml, el workflow_run deja de llegar sin aviso; por eso la vigila nrt-monitor.yml. 3 h: una
