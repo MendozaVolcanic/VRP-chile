@@ -117,3 +117,13 @@ def test_rehusa_un_volcan_que_no_es_de_ningun_grupo():
     PH = _ph()
     with pytest.raises(SystemExit):
         PH.planificar(PH.PERFIL_VIA, "Calbuco,Etna", "2025-03-01:2025-03-31")
+
+
+def test_tupungatito_tambien_retrocede_antes_de_2025():
+    """S242 (aprobado por Nicolás el 2026-12-27: un año más de historia por vuelta). POR QUÉ: el inicio de la serie publicada
+    recortaba sólo a Tupungatito, con un aviso y sin error: el despacho de 2024 salió con diez volcanes de once."""
+    PH = _ph()
+    jobs, saltados = PH.planificar(PH.PERFIL_VIA, TODOS, "2024-01-01:2025-02-14")
+    assert saltados == [] and {j["vol"] for j in jobs} == set(TODOS.split(","))
+    assert all(sum(j["dias"] for j in jobs if j["vol"] == v) == 411 for v in TODOS.split(","))
+    assert len(jobs) <= PT.MAX_JOBS and PT.INICIO_TUPUNGATITO == "2026-02-23"
