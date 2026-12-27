@@ -23,7 +23,8 @@
   const PLAZO_MS = 60000;           // hasta las cabeceras, como leerJSON de index.html; la bajada sigue sin plazo
   const MAX_VOLCANES = 2;           // un año son 1.000 a 4.000 records completos: se guardan los de los últimos 2 volcanes
   const DIA_MS = 86400000;
-  const HUECO_DIAS = 3;             // con un solo satélite hay pasada casi cada noche: 3 días sin ninguna es falta de datos
+  const HUECO_DIAS = 2.5;           // dos noches seguidas sin ninguna pasada: con un solo satélite hay una casi cada noche. S244: el
+  // 31-jul y el 1-ago de 2024 (2,86 días entre pasadas; archivos dañados en NASA) no se marcaban con 3 y parecían calma
   const NOMBRES = { TERRA: "Terra", AQUA: "Aqua", SNPP: "Suomi NPP", NOAA20: "NOAA-20", NOAA21: "NOAA-21" };
 
   const clave = r => (r.datetime_utc || r.dt) + "|" + r.sensor;

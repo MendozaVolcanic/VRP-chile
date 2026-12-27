@@ -110,13 +110,13 @@ const hoy = ["MODIS_AQUA", "VIIRS_NOAA20", "VIIRS_NOAA20_750", "VIIRS_NOAA21"].m
 const h = H.satelitesDeHoy(hoy), a = (anio, ...satelites) => ({ anio, satelites });
 console.log(JSON.stringify({
  u: H.unir([r("2025-01-02 01:00", "A", "v"), r("2024-01-01 01:00", "A", "v")], [r("2025-01-02 01:00", "A", "n"), r("2025-01-02 01:00", "B", "n")]).map(x => x.datetime_utc + x.sensor + x.f),
- g: H.huecos([{ t: 0 }, { t: 3 * D }, { t: 6 * D + 1 }, { t: 7 * D }]), h,
+ g: H.huecos([{ t: 0 }, { t: 1.95 * D }, { t: 4.81 * D }, { t: 5.7 * D }]).map(x => x.map(t => +(t / D).toFixed(2))), h,
  uno: H.textoSatelites([a(2015, "AQUA", "SNPP", "TERRA")], h),
  grupo: H.textoSatelites([a(2013, "AQUA", "SNPP", "TERRA"), a(2012, "AQUA", "SNPP", "TERRA"), a(2011, "AQUA", "TERRA"), a(2010)], h),
  mismos: H.textoSatelites([a(2024, "AQUA", "NOAA20", "NOAA21", "SNPP", "TERRA")], h), sinHoy: H.textoSatelites([a(2015, "AQUA")], []),
  menos: H.textoSatelites([a(2019, "NOAA20", "SNPP")], h) }));""")
     assert o["u"] == ["2024-01-01 01:00Av", "2025-01-02 01:00An", "2025-01-02 01:00Bn"]   # en un choque gana lo cargado
-    assert o["g"] == [[3 * 86400000, 6 * 86400000 + 1]]
+    assert o["g"] == [[1.95, 4.81]]   # dos noches sin datos (31-jul y 1-ago de 2024: 2,86 días); una sola, no
     assert sorted(o["h"]) == ["AQUA", "NOAA20", "NOAA21"]
     cola = " Una noche en blanco ahí dice menos."
     # tres satélites, como hoy, pero un solo VIIRS: también avisa
