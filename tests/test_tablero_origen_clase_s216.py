@@ -133,8 +133,8 @@ const D = JSON.parse(require('fs').readFileSync(0, 'utf8'));
 process.stdout.write(JSON.stringify(D.map(r => [distanciaDePasada(r), distanciaClaseDePasada(r), origenClaseDePasada(r),
   rotuloDistOrigen(distanciaClaseDePasada(r), origenClaseDePasada(r))])));"""
     nuevo, viejo = _node(js, [NUEVO, VIEJO])
-    assert nuevo == [3.7, 8.5, "centro", "8.5 km del centro de MIROVA"], nuevo
-    assert viejo == [12.0, 12.0, "crater", "12.0 km del cráter"], viejo
+    assert nuevo == [3.7, 8.5, "centro", "8,5 km del centro de MIROVA"], nuevo
+    assert viejo == [12.0, 12.0, "crater", "12,0 km del cráter"], viejo
 
 
 def test_r3_circulo_del_mapa_en_el_origen_de_la_clase():
@@ -170,8 +170,8 @@ def test_r3_tarjeta_de_la_ultima_deteccion():
 const D = JSON.parse(require('fs').readFileSync(0, 'utf8'));
 process.stdout.write(JSON.stringify(D.map(r => textoDistTarjeta({ dist: r.final_hotspot_dist_km, rec: r }))));"""
     nuevo, viejo = _node(js, [NUEVO, VIEJO])
-    assert nuevo == "8.5 km del centro de MIROVA (3.7 km del cráter)", nuevo
-    assert viejo == "12.0 km del cráter", viejo
+    assert nuevo == "8,5 km del centro de MIROVA (3,7 km del cráter)", nuevo
+    assert viejo == "12,0 km del cráter", viejo
 
 
 def test_a3_columna_de_distancia_de_ultimas_pasadas_dice_que_mide_desde_el_crater():

@@ -296,7 +296,7 @@ process.stdout.write(JSON.stringify({tipo: cfg.type, tipos: ds.map(d => d.type |
     assert [p[1] for p in o["xy"]] == [2.5, 1.2]
     assert o["colores"] == ["#f44336", "#cfd8dc"], o
     etq = " ".join(o["etq"]) if isinstance(o["etq"], list) else o["etq"]
-    assert "2025-12-10 03:00 UTC" in etq and "VRP: 2.5 MW" in etq and "0.8 km" in etq, etq
+    assert "2025-12-10 03:00 UTC" in etq and "VRP: 2,5 MW" in etq and "0,8 km" in etq, etq
 
 
 def test_el_globo_de_la_pasada_dice_la_saturacion_y_el_minimo():
@@ -314,7 +314,7 @@ def test_el_globo_de_la_pasada_dice_la_saturacion_y_el_minimo():
 Date.now = () => Date.parse(DATOS.t1);
 const s = buildSparklineData(DATOS.recs, 5);
 process.stdout.write(JSON.stringify(etiquetaPasadaSparkline(s.pasadas[0])));""", dict(PER, recs=[rec]))
-    assert "sensor saturado: la cifra no es una medición" in o and "al menos 20.00 MW" in o, o
+    assert "sensor saturado: la cifra no es una medición" in o and "al menos 20,00 MW" in o, o
 
 
 # ── (5) cableado ───────────────────────────────────────────────────────────────────────────────────────────────────

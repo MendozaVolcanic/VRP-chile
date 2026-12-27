@@ -187,7 +187,7 @@ process.stdout.write(JSON.stringify({a: a && [a.textContent, a.className, a.titl
                       "marca-crater-no-medido", True]
     assert o["b"] is None
     assert o["ev"]["fne"] == [{"n": 2, "total": 5, "inferido": False}]
-    assert "Bajo, 4.00 MW · ⊘ fondo no estimado en 2 de 5 alertados" in o["ev"]["recuadro"]
+    assert "Bajo, 4,00 MW · ⊘ fondo no estimado en 2 de 5 alertados" in o["ev"]["recuadro"]
     assert o["evControl"]["fne"] == [None] and "⊘" not in o["evControl"]["recuadro"]
 
 
@@ -215,8 +215,8 @@ process.stdout.write(JSON.stringify([et('2026-11-20'), et('2026-11-21')]));""",
               {"t0": "2026-11-20T00:00:00Z", "t1": "2026-11-21T12:00:00Z",
                "recs": [_rec(dt="2026-11-20 05:00", y=3.5, alertados_sin_fondo=1), _rec(dt="2026-11-21 05:00", y=3.5)]},
               previo=_previo_mosaico())
-    assert o[0] == "VRP: 3.5 MW · ⊘ fondo no estimado en una pasada: la potencia puede estar sobreestimada"
-    assert o[1] == "VRP: 3.5 MW"
+    assert o[0] == "VRP: 3,5 MW · ⊘ fondo no estimado en una pasada: la potencia puede estar sobreestimada"
+    assert o[1] == "VRP: 3,5 MW"
     mos = (FRONT / "mosaico.html").read_text(encoding="utf-8")
     assert "CraterNoMedido.fondoNoEstimado(latestRec)" in mos and "CraterNoMedido.textoFondo(" in mos
 

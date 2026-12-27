@@ -119,7 +119,7 @@
         <div class="modo"><button id="mPuntos" class="on" type="button">Puntos</button> <button id="mGrilla" type="button">Grilla</button></div>
         <div id="mapa"></div>
         <p class="leyenda" id="leyMapa"></p></section>
-      <section class="panel"><h3>Energía acumulada (J)</h3><div class="grafico bajo"><canvas id="g2"></canvas></div>
+      <section class="panel"><h3>Energía acumulada</h3><div class="grafico bajo"><canvas id="g2"></canvas></div>
         <p class="leyenda">Es una aproximación: suma el máximo de cada día como si durara 24 horas; no integra entre pasadas, y un día sin detección suma 0 (las columnas semanal y mensual del CSV agregado usan medias de calendario). Sumar el máximo de cada día × 86.400 s es la cuenta del archivo de MIROVA, comprobada contra su explorador.</p></section>
     </div>
     <div class="fila2">
@@ -204,6 +204,12 @@ function serie(filas, p, agg) {
   return Object.keys(por).sort().map(d => ({ x: Date.parse(d + "T00:00:00Z"), y: por[d] }));
 }
 
+// S242: joules con prefijo (30 TJ) en vez de 3.0e+13. Sólo el eje; los CSV siguen en J.
+function energia(j) {
+  if (!j) return "0";
+  const p = [[1e15, "PJ"], [1e12, "TJ"], [1e9, "GJ"], [1e6, "MJ"], [1e3, "kJ"]].find(x => Math.abs(j) >= x[0]) || [1, "J"];
+  return String(Number((j / p[0]).toPrecision(3))).replace(".", ",") + " " + p[1];
+}
 function dibujar(sets) {
   const p = $("param").value, tipo = $("tipo").value;
   // LAT y LON son negativas en Chile: no caben en escala logarítmica y no se agregan (sólo el valor de cada pasada)
@@ -218,14 +224,14 @@ function dibujar(sets) {
   }));
   if (g1) g1.destroy();
   g1 = new Chart($("g1"), { data: { datasets: ds }, options: { animation: false, maintainAspectRatio: false, parsing: false,
-    scales: { x: { type: "time", time: { tooltipFormat: "yyyy-MM-dd HH:mm" }, ticks: { color: "#7a8fa6", callback(ms) { return Periodo.marcaFecha.call(this, ms); } } },
+    scales: { x: { type: "time", time: { tooltipFormat: "yyyy-MM-dd HH:mm" }, ticks: { color: "#7a8fa6", maxRotation: 0, maxTicksLimit: 8, callback(ms) { return Periodo.marcaFecha.call(this, ms); } } },
               y: { type: esc === "log" ? "logarithmic" : "linear", title: { display: true, text: UNIDAD[p], color: "#7a8fa6" }, ticks: { color: "#7a8fa6" } } },
     plugins: { legend: { labels: { color: "#e0e6f0" } } } } });
   if (g2) g2.destroy();
   g2 = new Chart($("g2"), { type: "line", data: { datasets: sets.map((s, i) => ({ label: s.nombre, borderColor: COLORES[i], pointRadius: 0, borderWidth: 1.5,
       data: R.agregar(s.filas).filter(a => a.cum_energy_daily_J !== "").map(a => ({ x: Date.parse(a.date + "T00:00:00Z"), y: a.cum_energy_daily_J })) })) },
     options: { animation: false, maintainAspectRatio: false, parsing: false,
-      scales: { x: { type: "time", ticks: { color: "#7a8fa6", callback(ms) { return Periodo.marcaFecha.call(this, ms); } } }, y: { ticks: { color: "#7a8fa6", callback: v => Number(v).toExponential(1) } } }, plugins: { legend: { labels: { color: "#e0e6f0" } } } } });
+      scales: { x: { type: "time", ticks: { color: "#7a8fa6", maxRotation: 0, maxTicksLimit: 8, callback(ms) { return Periodo.marcaFecha.call(this, ms); } } }, y: { ticks: { color: "#7a8fa6", callback: v => energia(v) } } }, plugins: { legend: { labels: { color: "#e0e6f0" } } } } });
 }
 
 // Nombre del sensor para leer (etiqueta_sensor.js, el de las otras páginas); sin el módulo, la clave tal cual.
@@ -254,7 +260,7 @@ function dibujarMapa(sets) {
   const filas = sets[0].filas.filter(r => r.LAT !== "" && r.LON !== "");
   if (modoMapa === "puntos") {
     for (const r of filas) L.circleMarker([r.LAT, r.LON], { radius: 4, weight: 0, fillOpacity: .8, fillColor: colorVrp(r.VRP / 1e6) })
-      .bindTooltip(r.timeUTC + " UTC · " + (r.VRP / 1e6).toFixed(2) + " MW · " + nombreSensor(r.Sensor)).addTo(capa);
+      .bindTooltip(r.timeUTC + " UTC · " + (r.VRP / 1e6).toFixed(2).replace(".", ",") + " MW · " + nombreSensor(r.Sensor)).addTo(capa);
     $("leyMapa").textContent = "Píxel alertado más caliente de cada pasada, por VRP en MW: " + CLASES_VRP.map(c => c[2]).join(", ") +
       " (verde a morado). " + leyCirculo;
   } else {

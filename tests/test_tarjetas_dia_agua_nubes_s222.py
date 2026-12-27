@@ -121,18 +121,18 @@ process.stdout.write(JSON.stringify({ t,
     # S223 (parte 7 de #1337, opción 3 aprobada por Nicolás el 2026-12-13): a la vista, la cifra publicada con el rótulo
     # del tope de escala; la cifra del archivo (el mínimo seguro) pasa al globo
     rotulo = ("sensor saturado: la cifra no es una medición")
-    assert t["texto"] == "☀ máx. de día · 30 d: 116.74 MW el 2026-12-03 · ⊘ " + rotulo
+    assert t["texto"] == "☀ máx. de día · 30 d: 116,74 MW el 2026-12-03 · ⊘ " + rotulo
     assert "43.66" not in t["texto"] and "valor del archivo" not in t["texto"]
-    assert "tope de la escala" in t["title"] and "al menos 43.66 MW" in t["title"] and "reflejo solar" in t["title"]
+    assert "tope de la escala" in t["title"] and "al menos 43,66 MW" in t["title"] and "reflejo solar" in t["title"]
     assert "2026-12-03 19:42 UTC, VIIRS NOAA-21 375 m" in t["title"]
     # el control limpio no lleva aviso; sin pasadas de día, nada
-    assert o["limpio"]["texto"] == "☀ máx. de día · 30 d: 4.97 MW el 2026-12-10"
+    assert o["limpio"]["texto"] == "☀ máx. de día · 30 d: 4,97 MW el 2026-12-10"
     assert o["sinDia"] is None
     # sin repetir: la pasada limpia ya está en la línea ☀ de 48 h -> nada; saturada y ya arriba -> sólo el aviso
     assert o["mismaLimpia"] is None
     assert "116.74" not in o["mismaSat"]["texto"].split("·")[0] and o["mismaSat"]["texto"].endswith(rotulo)
     # el aviso de saturación ya lo da la tarjeta -> la cifra sí, el aviso no; las dos ya están -> nada
-    assert "116.74 MW" in o["avisoYa"]["texto"] and "43.66" not in o["avisoYa"]["texto"]
+    assert "116,74 MW" in o["avisoYa"]["texto"] and "43.66" not in o["avisoYa"]["texto"]
     assert o["ambas"] is None
 
 

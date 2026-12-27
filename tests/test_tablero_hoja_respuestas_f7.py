@@ -189,8 +189,8 @@ def test_f7_304_tooltip_dice_sin_distancia():
     rec = {"datetime_utc": "2026-05-01 05:00", "sensor": "VIIRS_SNPP"}
     got = _node(_JS_DIST, [[rec, [_alerta(None)]], [rec, [_alerta(0.0)]], [rec, [_alerta(3.456)]], [rec, []]])
     assert got[0] == [True, None, "sin distancia"]
-    assert got[1] == [True, 0, "0.00 km"]          # control: un 0 medido se muestra como 0
-    assert got[2] == [True, 3.456, "3.46 km"]
+    assert got[1] == [True, 0, "0,00 km"]          # control: un 0 medido se muestra como 0
+    assert got[2] == [True, 3.456, "3,46 km"]
     assert got[3] == [False, None, None]           # sin confirmacion no hay texto de distancia
 
 

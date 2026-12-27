@@ -59,6 +59,15 @@
   .detail-panel { padding: 12px 10px; border-radius: 10px; }
   .vista-grafico { padding: 8px 6px; }
   .vista-grafico .evol-panel { padding: 4px; }
+  /* S242: siete filas de botones empujaban el gráfico fuera de la primera pantalla; con menos margen y letra quedan en
+     cinco. Si se agrega un botón, baja de línea: no se corta. */
+  .vg-cab { gap: 6px; }
+  .vg-titulo { flex-basis: 100%; }
+  .vg-ventanas, .vg-filtros, .evol-modos { gap: 4px; }
+  .vista-grafico .vg-ventana, .vista-grafico .evol-modos .chart-tab { padding: 5px 8px; font-size: 0.72rem; }
+  .vg-filtros-rotulo { display: none; }   /* el grupo lleva su nombre para el lector de pantalla */
+  .vista-grafico .vg-filtro { padding: 3px 7px; font-size: 0.72rem; gap: 4px; }
+  .vista-grafico .vg-cab > a, .vista-grafico .vg-ampliar { padding: 5px 7px !important; font-size: 0.7rem !important; margin-left: 0 !important; }
   .nrt-table-container { padding: 10px; }
 
   /* Mapa general: el mapa y la tabla de últimas detecciones juntos llenaban más de una pantalla */

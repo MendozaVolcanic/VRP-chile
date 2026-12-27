@@ -131,13 +131,13 @@ def test_visible_es_el_rotulo_sin_la_cifra_del_archivo():
 def test_globo_dice_pixeles_minimo_tope_y_mirova():
     t = _modulo()["real"]["title"]
     assert "se saturó en 2 píxeles del cráter" in t
-    assert "al menos 43.66 MW" in t and "valor que guarda el archivo" in t and "mínimo seguro" in t
-    assert "La cifra mostrada, 116.74 MW," in t and "tope de la escala" in t
+    assert "al menos 43,66 MW" in t and "valor que guarda el archivo" in t and "mínimo seguro" in t
+    assert "La cifra mostrada, 116,74 MW," in t and "tope de la escala" in t
     assert "no es una medición y puede quedar sobre o bajo el calor real" in t
-    assert "MIROVA publicó 113.55 MW para esta pasada" in t
-    assert t.index("al menos 43.66 MW") < t.index("La cifra mostrada")   # primero lo seguro
+    assert "MIROVA publicó 113,55 MW para esta pasada" in t
+    assert t.index("al menos 43,66 MW") < t.index("La cifra mostrada")   # primero lo seguro
     u = _modulo()["uno"]["title"]
-    assert "se saturó en 1 píxel del cráter" in u and "al menos 20.00 MW" in u and "ese píxel" in u
+    assert "se saturó en 1 píxel del cráter" in u and "al menos 20,00 MW" in u and "ese píxel" in u
 
 
 def test_globo_explica_los_topes_de_los_sensores_con_cifras_del_catalogo():
@@ -151,7 +151,7 @@ def test_mirova_solo_si_la_vista_la_trae_emparejada():
     o = _modulo()
     assert "MIROVA publicó" not in o["sinMirova"]["title"]
     assert "MIROVA publicó" not in o["noConf"]["title"]          # sin confirmación no se usa la cifra
-    assert "MIROVA publicó 113.55 MW" in o["real"]["stTitle"]   # saturadaAlTecho la conserva
+    assert "MIROVA publicó 113,55 MW" in o["real"]["stTitle"]   # saturadaAlTecho la conserva
 
 
 # ── (2) cero, null y sin el campo ────────────────────────────────────────────────────────────────────────────────
@@ -208,8 +208,8 @@ def test_tarjeta_de_index_sin_la_cifra_del_archivo():
               + "function fmtLocalCL(s) { return String(s).slice(0, 16) + ' (Chile)'; }\n"
               + "\n".join(_fuente(src, f) for f in ("sensorGroup", "nombreSensor", "lineaMaxDiaTarjeta")) + "\n")
     o = _node(previo + "process.stdout.write(JSON.stringify(lineaMaxDiaTarjeta(DATOS, 5, null, null)));", [REAL])
-    assert o["texto"] == "☀ máx. de día · 30 d: 116.74 MW el 2026-12-03 · ⊘ " + ROTULO
-    assert "al menos 43.66 MW" in o["title"] and "MIROVA publicó 113.55 MW" in o["title"]
+    assert o["texto"] == "☀ máx. de día · 30 d: 116,74 MW el 2026-12-03 · ⊘ " + ROTULO
+    assert "al menos 43,66 MW" in o["title"] and "MIROVA publicó 113,55 MW" in o["title"]
     assert "reflejo solar" in o["title"]
 
 
@@ -226,9 +226,9 @@ const m = textoMaxDiaMosaico({rec: DATOS, v: DATOS.vrp_mw}, null, null);
 const d = textoMaxDiaDiario({rec: DATOS, v: DATOS.vrp_mw});
 process.stdout.write(JSON.stringify({m, d}));""", rec)
     assert o["m"]["texto"].endswith(" · ⊘ " + ROTULO) and "43.66" not in o["m"]["texto"]
-    assert o["d"]["texto"] == "☀ máx. de día: 116.74 MW · ⊘ " + ROTULO
+    assert o["d"]["texto"] == "☀ máx. de día: 116,74 MW · ⊘ " + ROTULO
     for x in (o["m"], o["d"]):
-        assert "al menos 43.66 MW" in x["title"] and "MIROVA publicó" not in x["title"]
+        assert "al menos 43,66 MW" in x["title"] and "MIROVA publicó" not in x["title"]
     # el minigráfico: la barra nocturna dice el rótulo y, en su globo, el mínimo
     assert "CraterNoMedido.textoMinimo(" in mos
 

@@ -114,10 +114,10 @@ def test_niveles_en_palabras_son_los_de_levels():
 @necesita_node
 def test_ultima_calla_sus_mw_solo_si_son_los_del_numero_grande():
     o = _node(_req("tarjeta_grafico.js", "T") + """
-const p = [{t: 1, v: 9, dist: 2}, {t: 3, v: 1, dist: 0.34}], f = x => x.toFixed(1), r = (q, n) => T.rotulos(q, f, n).map(x => x.texto);
+const p = [{t: 1, v: 9, dist: 2}, {t: 3, v: 1, dist: 0.34}], f = x => x.toFixed(1).replace(".", ","), r = (q, n) => T.rotulos(q, f, n).map(x => x.texto);
 console.log(JSON.stringify([r(p, {t: 3, v: 1}), r(p, {t: 5, v: 1}), r(p, null), r([p[1]], {t: 3, v: 1}), r(p, {t: 3, v: 2})]));""")
-    completo = ["MÁX.: 9.0 MW · 2.0 km", "ÚLTIMA: 1.0 MW · 0.3 km"]
-    assert o == [[completo[0], "ÚLTIMA · 0.3 km"], completo, completo, ["MÁX. Y ÚLTIMA · 0.3 km"], completo]
+    completo = ["MÁX.: 9,0 MW · 2,0 km", "ÚLTIMA: 1,0 MW · 0,3 km"]
+    assert o == [[completo[0], "ÚLTIMA · 0,3 km"], completo, completo, ["MÁX. Y ÚLTIMA · 0,3 km"], completo]
 
 
 @necesita_node

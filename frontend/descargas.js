@@ -22,6 +22,10 @@
   }
 
   // Un valor CSV: entre comillas si lleva coma, comillas o salto (RFC 4180, comillas internas dobladas).
+  // S242: la página escribe 0,31 y el CSV sigue con 0.31, como siempre: una planilla o un script que ya lo lee no se rompe.
+  // Sólo la celda que es un número (con el * del tope, si lo lleva); un texto con una coma no se toca.
+  function numeroCsv(s) { return /^-?\d+,\d+(\s*\*)?$/.test(s) ? s.replace(",", ".") : s; }
+
   function campoCsv(v) {
     const s = String(v == null ? "" : v);
     return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
@@ -47,7 +51,7 @@
       if (!celdas.length) continue;
       const fila = [];
       for (const c of celdas) {
-        fila.push(textoCelda(c.innerText));
+        fila.push(numeroCsv(textoCelda(c.innerText)));
         for (let k = 1; k < (c.colSpan || 1); k++) fila.push("");   // una celda que ocupa varias columnas no corre las demás
       }
       filas.push(fila);
@@ -165,7 +169,7 @@
 
   function armarTodo() { armarNrt(); armarPasadas(); armarMarcadas(); }
 
-  const api = { textoCelda, campoCsv, filasACsv, nombreArchivo };
+  const api = { textoCelda, numeroCsv, campoCsv, filasACsv, nombreArchivo };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
   raiz.Descargas = Object.assign(api, { armarTodo, bajar });
   // Las tablas se redibujan al cambiar de volcán, sensor o período: se vuelve a armar cuando el DOM cambia.

@@ -157,9 +157,9 @@ def test_el_pixel_sin_vrp_no_produce_nan_ni_un_cero_inventado():
 
 
 @pytest.mark.parametrize("energia, texto, radio", [
-    (0.1234, "0.1234 MW (pixel #2)", 4),
-    (40.0, "40.0000 MW (pixel #2)", 4 + 1.6020599913279623 * 5),
-    (0, "0.0000 MW (pixel #2)", 4),  # un 0 que viene en el dato es un dato, no «sin dato»
+    (0.1234, "0,1234 MW (pixel #2)", 4),
+    (40.0, "40,0000 MW (pixel #2)", 4 + 1.6020599913279623 * 5),
+    (0, "0,0000 MW (pixel #2)", 4),  # un 0 que viene en el dato es un dato, no «sin dato»
 ])
 def test_el_pixel_con_vrp_se_muestra_como_siempre(energia, texto, radio):
     salida = correr([record("2026-11-02 07:30", [pixel(0, vrp_mw=energia)])])

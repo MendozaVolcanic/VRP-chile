@@ -880,11 +880,11 @@ function fmtVRP(v) {
   if (!v || v <= 0) return "·";
   // S132 R8: el tope del path D se marca con asterisco para que no se lea como medición.
   if (esValorCensurado(v)) return "5,0*";
-  if (v < 1) return v.toFixed(2);
-  if (v < 10) return v.toFixed(1);
-  if (v < 100) return v.toFixed(1);
+  if (v < 1) return v.toFixed(2).replace(".", ",");
+  if (v < 10) return v.toFixed(1).replace(".", ",");
+  if (v < 100) return v.toFixed(1).replace(".", ",");
   if (v < 1000) return Math.round(v).toString();
-  return (v / 1000).toFixed(1) + "k";
+  return (v / 1000).toFixed(1).replace(".", ",") + "k";
 }
 
 // S217 (decisión 9 del bloque S216; A-315 de la auditoría S213): una sola convención de hora entre las vistas, la de la
@@ -912,7 +912,7 @@ function fmtRelativeTime(iso) {
   const ageMin = (Date.now() - t) / 60000;
   if (ageMin < 60) return Math.round(ageMin) + " min";
   const ageH = ageMin / 60;
-  if (ageH < 48) return ageH.toFixed(1) + " h";
+  if (ageH < 48) return ageH.toFixed(1).replace(".", ",") + " h";
   return Math.round(ageH / 24) + " d";
 }
 
@@ -1064,7 +1064,7 @@ function etiquetaPasadaSparkline(p) {
   if (!p) return "";
   const r = p.rec || {};
   const sensor = nombreSensor(r.sensor);
-  const dist = p.dist == null ? "distancia sin dato" : "a " + p.dist.toFixed(1) + " km del volcán (" +
+  const dist = p.dist == null ? "distancia sin dato" : "a " + p.dist.toFixed(1).replace(".", ",") + " km del volcán (" +
     (p.dist < 5 ? "rojo: a menos de 5 km" : "gris: a 5 km o más") + ")";
   return String(r.datetime_utc || "").slice(0, 16) + " UTC" + (sensor ? ", " + sensor : "") + " · " +
     etiquetaDiaSparkline(p.v, true, false, p.sat, p.sinFondo, p.archivo) + " · " + dist;
@@ -1279,7 +1279,7 @@ function renderSparkline(canvas, sparkData, level, opciones) {
           border: { color: "#7a8fa6" },
           afterFit: (e) => { e.width = 46; },   // el mismo ancho en todas: las fechas de las tarjetas quedan alineadas
           afterBuildTicks: (e) => { if (ejeY.marcas) e.ticks = ejeY.marcas.map(value => ({ value })); },
-          ticks: { color: "#b8c7d8", font: { size: 10 }, autoSkip: false, callback: v => String(Number(Number(v).toPrecision(3))) },
+          ticks: { color: "#b8c7d8", font: { size: 10 }, autoSkip: false, callback: v => String(Number(Number(v).toPrecision(3))).replace(".", ",") },
         },
       },
     },

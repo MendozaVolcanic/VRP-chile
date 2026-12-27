@@ -60,11 +60,11 @@ def test_franjas_con_los_cortes_y_nombres_de_los_niveles():
 
 
 def test_maxima_y_ultima():
-    o = _tg("[TarjetaGrafico.rotulos([{t: 1, v: 3, dist: 0.5}, {t: 2, v: 9, dist: null}, {t: 3, v: 1, dist: 6.04}], v => v.toFixed(1)).map(r => r.texto),"
-            " TarjetaGrafico.rotulos([{t: 1, v: 3, dist: 0.5}], v => v.toFixed(1)).map(r => r.texto), TarjetaGrafico.rotulos([], null)]")
+    o = _tg("[TarjetaGrafico.rotulos([{t: 1, v: 3, dist: 0.5}, {t: 2, v: 9, dist: null}, {t: 3, v: 1, dist: 6.04}], v => v.toFixed(1).replace('.', ',')).map(r => r.texto),"
+            " TarjetaGrafico.rotulos([{t: 1, v: 3, dist: 0.5}], v => v.toFixed(1).replace('.', ',')).map(r => r.texto), TarjetaGrafico.rotulos([], null)]")
     empate = _tg("TarjetaGrafico.maximaYUltima([{t: 1, v: 9}, {t: 2, v: 9}, {t: 3, v: 1}]).max.t")
     assert empate == 2, "con dos máximas iguales, la más nueva"
-    assert o == [["MÁX.: 9.0 MW", "ÚLTIMA: 1.0 MW · 6.0 km"], ["MÁX. Y ÚLTIMA: 3.0 MW · 0.5 km"], []]
+    assert o == [["MÁX.: 9,0 MW", "ÚLTIMA: 1,0 MW · 6,0 km"], ["MÁX. Y ÚLTIMA: 3,0 MW · 0,5 km"], []]
 
 
 def test_los_rotulos_no_se_pisan_ni_se_salen():
