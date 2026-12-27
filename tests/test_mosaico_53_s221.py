@@ -231,7 +231,7 @@ def test_las_secciones_y_el_valor_de_un_preliminar():
     assert o["todos"]["nSombra"] == 42 and o["once"]["nSombra"] == 0             # ni baja la sombra si no se ve
     assert o["once"]["secOculta"] is True and o["todos"]["secOculta"] is False   # ni muestra el título de la sección
     sp = o["seccion"]["porVolcan"]["San Pedro"]
-    assert "1.4" in sp and "Sin anomalía" not in sp, sp                          # la tarjeta publica el cúmulo de la cumbre
+    assert "1,4" in sp and "Sin anomalía" not in sp, sp                          # la tarjeta publica el cúmulo de la cumbre
     assert "Preliminar" in sp and "paridad" not in sp                            # S239: el resto, en el globo
     assert 'title: ROTULO_PRELIMINAR + ". " + TXT_PRELIMINAR' in _fuente(MOS, "renderMosaico")
     assert "Sin anomalía" in o["seccion"]["porVolcan"]["Taapaca"]                # control: el arnés sin calor
