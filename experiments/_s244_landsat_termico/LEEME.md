@@ -23,7 +23,7 @@ cráter varía por su cuenta, y eso no lo mide el ruido de los controles.
   controles tendieron a subir y bajar con él, aunque mucho menos (casi todas las noches entre 0 y 3,5 °C). Esa subida lenta no se
   puede atribuir al volcán con esta serie.
 - **Villarrica pasó de «no se puede decir» a «pasa»**, con todas las noches del año y no sólo las elegidas por frías. El resultado se
-  mantiene al quitar cualquier noche y en todos los remuestreos.
+  mantiene al quitar cualquier noche y en 996 de 1000 remuestreos (semilla 0; `comparacion.json` lo redondea a 1,0).
 
 **La lava de Chillán se ve igual:** el 18 de octubre el cráter estaba 90 °C sobre los controles, que esa noche estaban a 1,5 °C de su entorno. Es una
 lectura posterior y no cambia el veredicto: el criterio mira si suben y bajan juntos, no cuánto.
@@ -43,12 +43,12 @@ publicado a 3 días o menos y todo es menor que 1 MW. **Sin dato:** no hay ningu
 Nevados de Chillán no está en el archivo histórico de MIROVA: por eso casi todas sus tomas de día quedan sin dato. Donde hay calma medida
 suficiente, el cráter cambia más que el ruido de los controles, también de noche.
 
-Con el volcán activo varía mucho más de una noche a la siguiente: en Villarrica, mediana 5,4 °C y hasta 47 (38 pares, todas las
-noches despejadas); en Chillán con lava, 14 y 15 °C en 2 de los 3 pares de octubre y noviembre. Un solo salto de ese tamaño no es una
-tendencia.
+Con el volcán activo varía mucho más de una noche a la siguiente. En Villarrica, entre 2022 y 2024, la mediana fue 13,0 °C y el máximo 47,3
+(22 pares de noches despejadas seguidas); en 2025 y 2026, 2,6 y 10,9 °C (16 pares). En Chillán con lava, 14 y 15 °C en 2 de los 3 pares de
+octubre y noviembre. Un solo salto de ese tamaño no es una tendencia.
 
-- **De noche el cráter resalta.** Sin sol, el terreno queda parejo: en Chillán superó a los ocho controles en las 44 noches despejadas y en
-  Villarrica, en el 95 %. Que resalte no basta para afirmar que cambió.
+- **De noche el cráter resalta.** Sin sol, el terreno queda parejo: en los últimos 12 meses, en Chillán superó a los ocho controles en las 44
+  noches despejadas y en Villarrica, en 39 de 42 (93 %; desde 2022, en 119 de 125). Que resalte no basta para afirmar que cambió.
 - **De día mandan el sol y la nieve.** La serie larga de Láscar separa dos períodos calientes (noviembre de 2022 a enero de 2023 y
   marzo de 2025 a mayo de 2026) de dos años en que el cráter casi no resaltó. Con un solo año no se podría afirmar.
 - **La máscara de nubes de USGS bota la lava.** En Chillán, las tomas de día del 17 de octubre al 18 de noviembre de 2026 (22 a 89 °C en el
@@ -78,7 +78,7 @@ que no es haber medido 0; por eso va también sólo con tomas que tienen VRP. Gu
 - **Villarrica, controles:** no hay terreno sin calor a la altura del cráter (2829 m); están entre 2112 y 2278 m. A fines del verano
   (27 tomas de febrero y marzo) los controles 1, 2, 3, 4 y 8 tienen 84 a 100 % de nieve y el cráter, nada. Con los menos nevados (5, 6 y 7: 38, 23
   y 7 %) los resultados del criterio no cambian; el ruido de día sube de 9,4 a 10,3 °C y la señal mediana baja de 21,1 a 16,7 °C.
-- **Chillán, noche:** sólo hay noches de 2026 y un solo episodio de lava. Al remuestrear, el criterio pasa en 19 %. Una noche (3 de mayo) tiene los
+- **Chillán, noche:** sólo hay noches de 2026 y un solo episodio de lava. Al remuestrear, el criterio pasa en cerca de 20 % de los casos. Una noche (3 de mayo) tiene los
   controles 8,5 °C bajo su entorno y se deja como está.
 - Temperatura de brillo, píxel nativo de 100 m: un foco chico se ve más tibio de lo que es. No es potencia.
 - Cuatro pasadas de día de 2022 no se pudieron leer (`dias_sin_leer`). Una noche sin bajar no es una noche sin calor.
