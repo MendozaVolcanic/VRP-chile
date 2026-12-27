@@ -228,7 +228,7 @@ process.stdout.write(JSON.stringify({
   tarjeta: textoMaxDiaMosaico(s.maxDia).texto, diario: textoMaxDiaDiario(st.max_dia).texto}));""",
               dict(PERIODO, recs=[limpia, s30, s10, sin_techo]),
               previo=_previo_mosaico() + "\n".join(_fuente(src, f) for f in ("applyS38Filter", "computeStats",
-                                                                                 "marcasCnmDiario", "textoMaxDiaDiario"))
+                                                                                 "marcasCnmDiario", "mwDiario", "textoMaxDiaDiario"))
               + "\nfunction enPeriodo() { return true; }\n")
     assert o["sol"][0] == "☀ de día: 50,0 MW (pasada diurna: puede incluir reflejo solar) · ⊘ otra pasada de día " \
                           "(30,0 MW): " + TECHO
@@ -243,7 +243,7 @@ def _previo_diario():
     return ("const T0 = Date.parse(DATOS.t0), T1 = Date.parse(DATOS.t1);\n"
             "function enPeriodo(t) { return Number.isFinite(t) && t >= T0 && t <= T1; }\n"
             "function eqVrpDisplay(r) { return r._y || 0; }\n"
-            + "\n".join(_fuente(src, f) for f in ("applyS38Filter", "computeStats", "marcasCnmDiario", "textoMaxDiaDiario",
+            + "\n".join(_fuente(src, f) for f in ("applyS38Filter", "computeStats", "marcasCnmDiario", "mwDiario", "textoMaxDiaDiario",
                                                   "nombreSensor"))
             + "\n")
 

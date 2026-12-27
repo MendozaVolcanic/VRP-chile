@@ -218,7 +218,7 @@ def _previo_diario():
     return ("const T0 = Date.parse(DATOS.t0), T1 = Date.parse(DATOS.t1);\n"
             "function enPeriodo(t) { return Number.isFinite(t) && t >= T0 && t <= T1; }\n"
             "function eqVrpDisplay(r) { return r._y || 0; }\n"
-            + "\n".join(_fuente(src, f) for f in ("applyS38Filter", "computeStats", "textoMaxDiaDiario", "nombreSensor"))
+            + "\n".join(_fuente(src, f) for f in ("applyS38Filter", "computeStats", "mwDiario", "textoMaxDiaDiario", "nombreSensor"))
             + "\n")
 
 

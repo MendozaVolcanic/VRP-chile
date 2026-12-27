@@ -7,6 +7,7 @@ con todas las pasadas; (2) la noche en curso, el día y lo anterior a 90 días n
 afirma nada; (4) la frase va antes de las pestañas y la energía emitida baja al plegado.
 """
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -20,7 +21,7 @@ pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="se prueba 
 def _frase(base, vrp, extra=()):
     """base: MW de cada noche anterior. extra: (días antes, hora UTC, MW, de día)."""
     i = IDX.index("function anomaliaRelativa(")
-    codigo = IDX[i:IDX.index("\n}\n", IDX.index("function fraseNormal("))] + "\n}\n"
+    codigo = re.search(r"function mwEvol[^\n]*\n", IDX).group(0) + IDX[i:IDX.index("\n}\n", IDX.index("function fraseNormal("))] + "\n}\n"
     js = """const includeFarDistance=false,isValidDetection=()=>true,isSensorVisible=()=>true,isThermalArtifact=()=>false,mirovaEqVrpDisplay=r=>r.v,parseUtcMs=s=>s;
 """ + codigo + """
 const D=864e5,T=Date.UTC(2026,11,26,6),B=%s,X=%s,R=[];

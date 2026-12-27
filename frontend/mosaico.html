@@ -880,6 +880,7 @@ function fmtVRP(v) {
   if (!v || v <= 0) return "·";
   // S132 R8: el tope del path D se marca con asterisco para que no se lea como medición.
   if (esValorCensurado(v)) return "5,0*";
+  if (v < 0.005) return "<0,01";   // S243: calor detectado nunca se escribe «0,00»
   if (v < 1) return v.toFixed(2).replace(".", ",");
   if (v < 10) return v.toFixed(1).replace(".", ",");
   if (v < 100) return v.toFixed(1).replace(".", ",");
@@ -1061,7 +1062,7 @@ function etiquetaPasadaSparkline(p) {
   if (!p) return "";
   const r = p.rec || {};
   const sensor = nombreSensor(r.sensor);
-  const dist = p.dist == null ? "distancia sin dato" : "a " + p.dist.toFixed(1).replace(".", ",") + " km del volcán";
+  const dist = p.dist == null ? "distancia sin dato" : "a " + p.dist.toFixed(1).replace(".", ",") + " km " + (p.desde || "del cráter");
   return String(r.datetime_utc || "").slice(0, 16) + " UTC" + (sensor ? ", " + sensor : "") + " · " +
     etiquetaDiaSparkline(p.v, true, false, p.sat, p.sinFondo, p.archivo) + " · " + dist;
 }
@@ -1331,11 +1332,18 @@ function armarGrafico(v, ampliada, alAmpliar) {
     const periodo = periodoDe(v.name), ocultos = TARJETAS.ocultos[v.name] || (TARJETAS.ocultos[v.name] = new Set());
     for (const b of periodos) b.classList.toggle("activo", !Periodo.esRango(periodo) && b._dias === periodo.dias);
     let s = series[v.name];
-    if (necesitaSerie(v, periodo) && (!s || (s.estado === "falla" && Date.now() >= s.reintentarMs))) { cargarSerie(v).then(() => g.dibujar()); s = series[v.name]; }
+    // S243. POR QUÉ también con la historia «cargando»: la tarjeta se rehace mientras baja (llegan los preliminares, las
+    // marcas), y la que la pidió ya no está. La nueva se anota a la misma espera, una vez, o queda en «Cargando la historia…».
+    if (necesitaSerie(v, periodo) && (!s || (s.estado === "falla" && Date.now() >= s.reintentarMs) || (s.estado === "cargando" && g.espera !== s))) {
+      const llega = cargarSerie(v); s = g.espera = series[v.name]; llega.then(() => g.dibujar());
+    }
     const falta = necesitaSerie(v, periodo) && s && s.estado !== "lista";
     nota.textContent = !falta ? "" : s.estado === "cargando" ? "Cargando la historia…"
       : "⚠ No se pudo leer la historia (" + s.falla + "): se muestra sólo lo reciente. Se reintenta al redibujar, pasado un minuto.";
     const datos = buildSparklineData(recordsDeTarjeta(v), v.inner_radius_km, periodo);
+    // S243: desde dónde se mide final_hotspot_dist_km: el cráter en los 11, las coordenadas del volcán en los preliminares.
+    const desde = esPreliminar(v) ? "del volcán" : "del cráter";
+    for (const p of datos.pasadas) p.desde = desde;
     if (TG) {
       const hay = TG.FAMILIAS.filter(f => datos.pasadas.some(p => TG.familiaDe(p) === f));
       leyenda.replaceChildren(...hay.map(f => {

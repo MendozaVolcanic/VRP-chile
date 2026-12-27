@@ -734,6 +734,9 @@ function marcasCnmDiario(jsonData, volcanoName) {
   return [...porDia.values()].sort((a, b) => (a.x < b.x ? -1 : a.x > b.x ? 1 : 0));
 }
 
+// S243: calor detectado nunca se escribe «0,00» (como mwEvol de index.html).
+function mwDiario(x) { return x > 0 && x < 0.005 ? "<0,01" : x.toFixed(2).replace(".", ","); }
+
 // S220 (auditoría S219, F3-301): el máximo de las pasadas de día del período, con su número (el gráfico lo dibuja como
 // un sol, sin número salvo al pasar el mouse, y «Max VRP» es de la noche). Si esa pasada tiene la MIR saturada, el aviso
 // de las otras vistas (CraterNoMedido.textoCrater): Chillán 2026-12-03 19:42 publica 116,736 MW con el techo del sensor.
@@ -745,7 +748,7 @@ function textoMaxDiaDiario(maxDia) {
   const r = maxDia.rec, dt = String(r.datetime_utc).slice(0, 16);
   const m = typeof CraterNoMedido !== "undefined" ? CraterNoMedido.saturadaAlTecho(CraterNoMedido.craterNoMedido(r)) : null;
   return {
-    texto: DiurnoTablero.SIMBOLO + " máx. de día: " + maxDia.v.toFixed(2).replace(".", ",") + " MW" +
+    texto: DiurnoTablero.SIMBOLO + " máx. de día: " + mwDiario(maxDia.v) + " MW" +
       (m ? " · " + CraterNoMedido.SIMBOLO + " " + CraterNoMedido.textoCrater(m) : ""),
     title: "Máximo de las pasadas de día del período: " + dt + " UTC, " + (nombreSensor(r.sensor) || "sensor sin dato") + ". " +
       "De día la lectura puede incluir reflejo solar, así que no entra en «Máx. VRP» ni en la mediana, que son de la noche." +
@@ -791,7 +794,7 @@ function chartConfig(datasets, marcasCnm, conLeyenda) {
         tooltip: { callbacks: {
           title: (items) => items[0].parsed.x ?
             new Date(items[0].parsed.x).toISOString().slice(0,10) : "",
-          label: (item) => [`${item.dataset.label}: ${(item.raw && item.raw.real != null ? item.raw.real : item.parsed.y).toFixed(2).replace(".", ",")} MW${mirovaSufijoSinGeo(item)}`].concat(mirovaLineasDia(item))
+          label: (item) => [`${item.dataset.label}: ${mwDiario(item.raw && item.raw.real != null ? item.raw.real : item.parsed.y)} MW${mirovaSufijoSinGeo(item)}`].concat(mirovaLineasDia(item))
         }}
       },
       scales: {
@@ -829,7 +832,7 @@ function computeStats(jsonData, mirovaForVolc, volcanoName) {
   });
   const ourMaxVrp = detRecs.reduce((a, r) => Math.max(a, eqVrpDisplay(r, volcanoName)), 0);
   // S102 #5: mediana del máximo DIARIO (robusta a un valor máximo aislado, p.ej. un
-  // residuo path D MODIS capado a 5.00 MW que el "Max VRP" sí toma). Da el nivel
+  // residuo path D MODIS capado a 5,00 MW que el "Max VRP" sí toma). Da el nivel
   // térmico habitual de la ventana, comparable con la lectura de MIROVA.
   const dailyMax = new Map();
   for (const r of detRecs) {
@@ -1083,9 +1086,9 @@ function renderCard(volc, jsonData, mirovaForVolc) {
   const _censurado = esValorCensurado(stats.max_us);
   s3.title = _censurado ? TXT_VALOR_CENSURADO
     : "Máximo diario del período. Puede estar dominado por un valor máximo aislado " +
-      "(p. ej. un residuo path D MODIS capado a 5.00 MW). La mediana da el nivel habitual.";
+      "(p. ej. un residuo path D MODIS capado a 5,00 MW). La mediana da el nivel habitual.";
   s3.appendChild(document.createTextNode("Máx. VRP: "));
-  const b3 = el("b"); b3.textContent = stats.max_us > 0 ? stats.max_us.toFixed(2).replace(".", ",") : "·";
+  const b3 = el("b"); b3.textContent = stats.max_us > 0 ? mwDiario(stats.max_us) : "·";
   if (_censurado) b3.style.color = "var(--orange, #e8a33d)";
   s3.appendChild(b3);
   // S132 R8: decirlo en la pantalla, no sólo en el tooltip — el tooltip ya existía y
@@ -1108,7 +1111,7 @@ function renderCard(volc, jsonData, mirovaForVolc) {
   s4.title = "Mediana del máximo diario en la ventana: nivel térmico habitual, " +
     "robusto a un valor máximo aislado. Más comparable con la lectura de MIROVA.";
   s4.appendChild(document.createTextNode("mediana: "));
-  const b4 = el("b"); b4.textContent = stats.median_us > 0 ? stats.median_us.toFixed(2).replace(".", ",") : "·";
+  const b4 = el("b"); b4.textContent = stats.median_us > 0 ? mwDiario(stats.median_us) : "·";
   s4.appendChild(b4);
   s4.appendChild(document.createTextNode(" MW"));
   stRow.appendChild(s4);

@@ -169,7 +169,7 @@ const Miniaturas = (() => {
     const avisoCrater = cnm ? { texto: C.SIMBOLO + " " + C.textoCrater(cnm), title: C.tituloCrater(cnm) } : null;
     const avisoFondo = fondo ? { texto: C.SIMBOLO + " " + C.textoFondo(fondo), title: C.tituloFondo(fondo) } : null;
     if (vrp > 0) {
-      return { tipo: "con", texto: `VRP = ${(vrp >= 10 ? vrp.toFixed(1) : vrp.toFixed(2)).replace(".", ",")} MW`, title: "", vrp,
+      return { tipo: "con", texto: `VRP = ${(vrp >= 10 ? vrp.toFixed(1) : vrp < 0.005 ? "<0.01" : vrp.toFixed(2)).replace(".", ",")} MW`, title: "", vrp,
                avisos: [avisoCrater, avisoFondo].filter(Boolean) };
     }
     if (cnm && C.esNoMedido(cnm)) {
