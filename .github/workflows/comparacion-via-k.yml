@@ -8,7 +8,8 @@ name: Comparacion via, K y MIROVA (diaria)
 # la pagina sigue mostrando, cada dia, produccion contra MIROVA. Corre tras la corrida diaria de los preliminares
 # (sombra-34.yml, despachada a las 11:01 UTC), cuando la noche de los 11 ya esta procesada; un despacho parcial de esa
 # sombra (PARCIAL en el titulo) se salta, en un grupo aparte.
-# No abre issues ni decide nada: si falla, el job queda rojo y la pagina muestra la fecha del ultimo calculo.
+# No abre issues ni decide nada: si falla, el job queda rojo y la pagina muestra la fecha del ultimo calculo. S243: si pasa
+# 36 h sin una corrida verde, avisa vigilancia-cadencia.yml (VIGILADOS_CADENCIA en scripts/nrt_monitor_decision.js).
 # A43: "on" quoted (Norway Problem YAML 1.1).
 "on":
   workflow_dispatch:
@@ -47,13 +48,18 @@ jobs:
         run: pip install pyyaml
 
       # Referencia fresca: el snapshot del repo solo lo refresca el auto-audit semanal.
+      # S243: reintento acotado (5 cada 10 s, ninguno despues de 60 s), el mismo de scripts/sync_mirova_csv.sh. POR QUE: el
+      # 2026-12-26 un error 503 pasajero boto la corrida. Y una pagina de error servida con codigo 200 no pasa por tabla.
       - name: Referencia fresca de MIROVA (Mirova-v1)
         run: |
           mkdir -p "$RUNNER_TEMP/ref"
-          curl -fsSL -o "$RUNNER_TEMP/ref/registro_vrp_consolidado.csv" \
-            https://raw.githubusercontent.com/MendozaVolcanic/Mirova-v1/main/monitoreo_satelital/registro_vrp_consolidado.csv
-          curl -fsSL -o "$RUNNER_TEMP/ref/registro_vrp_ocr.csv" \
-            https://raw.githubusercontent.com/MendozaVolcanic/Mirova-v1/main/monitoreo_satelital/registro_vrp_ocr.csv
+          for f in registro_vrp_consolidado.csv registro_vrp_ocr.csv; do
+            curl -fsSL --connect-timeout 20 --max-time 90 --retry 5 --retry-all-errors --retry-delay 10 --retry-max-time 60 \
+              -o "$RUNNER_TEMP/ref/$f" "https://raw.githubusercontent.com/MendozaVolcanic/Mirova-v1/main/monitoreo_satelital/$f"
+            if [ "$(wc -l < "$RUNNER_TEMP/ref/$f")" -lt 2 ] || ! head -1 "$RUNNER_TEMP/ref/$f" | grep -q "Fecha_Satelite_UTC"; then
+              echo "::error::$f no es la tabla de MIROVA (sin la cabecera esperada o sin filas)"; exit 1
+            fi
+          done
 
       - name: Comparacion
         run: |
