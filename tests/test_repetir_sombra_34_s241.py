@@ -31,17 +31,44 @@ def corrida(creada="2026-12-25T11:01:12Z", **kw):
 
 
 def trabajo(v, c="success"):
-    return {"name": f"process ({v})", "conclusion": c}
+    return {"id": v, "name": f"process ({v})", "conclusion": c}
 
 
-def api(runs, jobs):
-    return lambda ruta: {"jobs": jobs} if "/jobs" in ruta else {"workflow_runs": runs}
+def api(runs, jobs, avisos=None):
+    """`avisos`: volcán -> títulos de las anotaciones de su trabajo."""
+    def _r(ruta):
+        if "/annotations" in ruta:
+            return [{"title": t} for t in (avisos or {}).get(ruta.split("check-runs/")[1].split("/")[0], ["Node.js 20"])]
+        return {"jobs": jobs} if "/jobs" in ruta else {"workflow_runs": runs}
+    return _r
 
 
 def test_repite_solo_los_que_fallaron_en_la_diaria():
     jobs = [trabajo("Antuco"), trabajo("MacaCay", "failure"), trabajo("Fui", "cancelled"), trabajo("Osorno", None),
             {"name": "plan", "conclusion": "success"}]
     assert R.listos("schedule", "o/r", NOMBRE, AHORA, api([corrida()], jobs))[0] == ["Antuco"]
+
+
+def test_repite_tambien_al_que_termino_verde_sin_bajar_todo():
+    """S243: el 2026-12-27 NASA no respondió a tres trabajos; quedaron verdes sin la noche y el respaldo los saltaba."""
+    jobs = [trabajo("Antuco"), trabajo("Fui")]
+    a = api([corrida()], jobs, {"Fui": ["Host de descarga NASA caido", "Cobertura incompleta Fui"]})
+    ok, motivo = R.listos("schedule", "o/r", NOMBRE, AHORA, a)
+    assert ok == ["Antuco"] and "Fui" in motivo
+
+
+def test_si_no_se_pueden_leer_las_anotaciones_se_miden_todos():
+    base = api([corrida()], [trabajo("Antuco")])
+
+    def rota(ruta):
+        if "/annotations" in ruta:
+            raise RuntimeError("403")
+        return base(ruta)
+    assert R.listos("schedule", "o/r", NOMBRE, AHORA, rota)[0] == []
+
+
+def test_el_titulo_que_busca_es_el_que_escribe_el_pipeline():
+    assert f"::warning title={R.INCOMPLETA} {{volcan}}::" in (RAIZ / "scripts" / "run_pipeline.py").read_text(encoding="utf-8")
 
 
 def test_un_despacho_nunca_salta_a_nadie():
@@ -83,7 +110,7 @@ def test_el_flujo_conecta_la_lista_con_el_filtro_y_no_depende_de_ella():
     d = yaml.safe_load(WF.read_text(encoding="utf-8"))
     p = d["jobs"]["process"]
     assert p["needs"] == "plan" and p["if"].replace(" ", "") == "${{!cancelled()}}", "si `plan` cae, se mide igual"
-    assert d["jobs"]["plan"]["permissions"] == {"actions": "read", "contents": "read"}
+    assert d["jobs"]["plan"]["permissions"] == {"actions": "read", "checks": "read", "contents": "read"}
     filtro = next(s for s in p["steps"] if s.get("id") == "plan")
     assert filtro["env"]["YA_MEDIDO"] == "${{ contains(fromJson(needs.plan.outputs.listos || '[]'), matrix.volcano) }}"
     assert len(d["on"]["schedule"]) == 1, "el respaldo sigue existiendo"
