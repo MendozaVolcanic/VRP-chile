@@ -56,6 +56,32 @@ def test_cuando_se_nombra_la_otra_banda(mayor, otra, no_midio, espera):
     assert (None if t["banda"] is None else "cautela" if t["txt"]["cautela"] else "nombra") == espera
 
 
+# Codex ronda 19 (V19-B1-701): Láscar, 2025-12-22 05:24. La otra banda vio píxeles calientes junto al cráter, pero su foco
+# mayor quedó a más de 20 km: no publica en la cumbre y la tarjeta decía «no vio calor en el cráter», que era falso.
+OTRA_CON_CUMBRE = {"datetime_utc": "2026-12-26 05:12", "sensor": "VIIRS_NOAA21", "v": 0, "via_codigo_mirova": True, "distance_class": "far",
+                   "anomaly_pixels": [{"dist_km": 21.0}, {"dist_km": 0.56}]}
+
+
+@pytest.mark.parametrize("pagina", ["index", "mosaico"])
+@pytest.mark.parametrize("cerca,cautela", [(0.56, False), (9.0, True)])
+def test_si_la_otra_banda_vio_calor_en_la_cumbre_no_se_dice_que_no(pagina, cerca, cautela):
+    otra = dict(OTRA_CON_CUMBRE, anomaly_pixels=[{"dist_km": 21.0}, {"dist_km": cerca}])
+    recs = [{"datetime_utc": "2026-12-26 05:12", "sensor": "VIIRS_NOAA21_750", "v": 22.7, "distance_class": "summit"}, otra]
+    src, fs = (IDX, ("latestDetection", "deteccionTitular")) if pagina == "index" else (MOS, ("latestVRP", "titularVRP"))
+    js = "globalThis.MayorNoche=require(" + json.dumps(str(F / "mayor_noche.js")) + ");globalThis.CumbreTablero=require(" + json.dumps(str(F / "cumbre.js")) + "); const R=" + json.dumps(recs) + """;
+Date.now=()=>Date.UTC(2026,11,26,12);
+const parseUtcMs=t=>Date.parse(t.replace(' ','T')+'Z'),isSummitDetection=r=>r.distance_class==='summit',isValidDetection=()=>true,isThermalArtifact=()=>false,esAnclaHonesta=()=>false;
+const isSensorVisible=()=>true,mirovaEqVrpDisplay=r=>r.v,eqVrpDisplay=r=>r.v,getLevel=x=>({key:x<=0?'nd':x<1?'vlow':x<10?'low':x<100?'mod':'high'});
+""" + "".join(_funcion(src, f) for f in fs) + ("const a=deteccionTitular(R,false,5);" if pagina == "index" else "const a=titularVRP(R,5);") + """
+console.log(JSON.stringify(MayorNoche.textoOtraBanda(a.otraBanda,x=>x+' MW')));"""
+    r = subprocess.run(["node", "-e", js], capture_output=True, text=True, encoding="utf-8", timeout=60)
+    assert r.returncode == 0, r.stderr
+    t = json.loads(r.stdout)
+    assert t["cautela"] is cautela and ("no vio calor" in t["texto"]) is cautela, t
+    if not cautela:
+        assert t["texto"] == "VIIRS 375 m también vio calor en la cumbre; su foco mayor está lejos" and "no dice cuánto" in t["titulo"]
+
+
 def test_las_vistas_usan_el_modulo():
     for txt in (IDX, MOS):
         assert '<script src="mayor_noche.js"></script>' in txt

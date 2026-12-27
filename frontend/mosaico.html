@@ -648,7 +648,8 @@ function titularVRP(records, innerKm) {
   const u = latestVRP(records, innerKm);
   return typeof MayorNoche === "undefined" ? u : MayorNoche.titular(u, records, r => { const d = latestVRP([r], innerKm, false, -Infinity);   // sin el corte de 48 h: partiría la noche
     return d.max > 0 ? d : null; }, {
-    parse: parseUtcMs, vrp: d => d.max, nivel: x => getLevel(x).key, noMidio: r => !!(r.diag_codigo_mirova && r.diag_codigo_mirova.motivo_vacio) });
+    parse: parseUtcMs, vrp: d => d.max, nivel: x => getLevel(x).key, noMidio: r => !!(r.diag_codigo_mirova && r.diag_codigo_mirova.motivo_vacio),
+    enCumbre: r => typeof CumbreTablero !== "undefined" && !!CumbreTablero.calorEnCumbre(r, innerKm) });   // S244
 }
 function lineasDeNoche(det) {
   const out = [], mw = x => fmtVRP(x) + " MW";
