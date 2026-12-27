@@ -5574,7 +5574,7 @@ function armarEvolucion(host, v, d, innerKm, plugExtra) {
         interaction: { mode: "nearest", intersect: true },
         plugins: { ...plugExtra,
           evolLectura: dist ? {} : { ahoraMs: ahora, incluirLejanas: includeFarDistance, maxCaja: typeof _maxCajaVolcan === "undefined" ? 0 : _maxCajaVolcan, tCaja: conCalor ? conCalor.p.t : null,   // S242
-                                     fecha: ms => Periodo.rotuloEje(ms, 0), censurado: typeof esValorCensurado === "undefined" ? null : esValorCensurado, aviso: typeof CraterNoMedido !== "undefined" ? CraterNoMedido.SIMBOLO : "" },
+                                     fecha: ms => Periodo.rotuloEje(ms, 0) + (esAtras ? " " + new Date(ms).getFullYear() : ""), censurado: typeof esValorCensurado === "undefined" ? null : esValorCensurado, aviso: typeof CraterNoMedido !== "undefined" ? CraterNoMedido.SIMBOLO : "" },
           lineasEvol: { clases: dist ? null : clasesGraficoEvol(LEVELS), radioKm: dist ? innerKm : null, ahoraMs: ahora,
                         sinDatosHastaMs: sinDatosHasta, marcas: marcasEvol(enVentanaEvol(dib.pasadas, ahora, w.dias)),
                         huecos: esAtras && publicadoCompleto ? HistoriaAtras.huecos(hastaAtras) : null,

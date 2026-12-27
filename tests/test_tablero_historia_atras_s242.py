@@ -174,3 +174,9 @@ def test_sin_guiones_largos():
     for f in (MODULO, RAIZ / "scripts" / "armar_historia_atras.py", FRONT / "vista_volcan.css"):
         t = f.read_text(encoding="utf-8")
         assert "\u2014" not in t and "\u2013" not in t, f.name
+
+
+def test_el_rotulo_de_la_maxima_dice_el_ano_en_la_ventana_larga():
+    """En tres años de gráfico, «2 feb» no dice de cuál (S243)."""
+    src = (Path(__file__).resolve().parents[1] / "frontend" / "index.html").read_text(encoding="utf-8")
+    assert 'Periodo.rotuloEje(ms, 0) + (esAtras ? " " + new Date(ms).getFullYear() : "")' in src
