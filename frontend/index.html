@@ -5567,7 +5567,7 @@ function armarEvolucion(host, v, d, innerKm, plugExtra) {
           y: { type: yScale.type, min: yScale.min, max: yScale.max,
                grid: { color: "rgba(26,58,92,0.45)" },
                ticks: { color: "#93a6ba", font: { size: 10 },
-                        callback: yScale.type === "logarithmic" ? (val => { const e = Math.log10(val); return Math.abs(e - Math.round(e)) < 1e-9 ? String(val).replace(".", ",") : null; }) : undefined },
+                        callback: yScale.type === "logarithmic" ? (val => { const e = Math.log10(val); return Math.abs(e - Math.round(e)) < 1e-9 ? String(val).replace(".", ",") : null; }) : (val => Number(val).toLocaleString("es-CL", { maximumFractionDigits: 4, useGrouping: false })) },
                title: { display: true, text: yScale.title, color: "#93a6ba", font: { size: 10 } } },
         },
       },

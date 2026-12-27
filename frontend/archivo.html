@@ -282,7 +282,8 @@ function tabla(id, cab, filas) {
   const h = t.insertRow(); for (const c of cab) { const th = document.createElement("th"); th.textContent = c; h.appendChild(th); }
   for (const f of filas) { const tr = t.insertRow(); for (const c of f) tr.insertCell().textContent = c === "" || c == null ? "" : String(c); }
 }
-const fmt = x => typeof x === "number" ? (Number.isInteger(x) ? String(x) : x.toPrecision(5)) : x;
+// Sólo en pantalla: los CSV salen de R (archivo.js) y siguen con punto. El segundo caso son los «12 (3.45%)».
+const fmt = x => typeof x === "number" ? (Number.isInteger(x) ? String(x) : x.toPrecision(5).replace(".", ",")) : /^\d+ \(\d+\.\d+%\)$/.test(x) ? x.replace(".", ",") : x;
 
 let actual = [], turno = 0;
 // S239: qué es cada agregación, sólo la elegida.

@@ -42,7 +42,7 @@
       d.pointStyle = c => (enBorde(c) ? "triangle" : chico ? "circle" : sol(c));
       d.pointRadius = c => (enBorde(c) ? 5 : chico ? 2.3 : 8);
       d.pointHoverRadius = c => (enBorde(c) ? 7 : chico ? 5 : 9);
-      d.pointBackgroundColor = c => (enBorde(c) || d.diurnaPropia ? AMBAR : "rgba(0,0,0,0)");
+      d.pointBackgroundColor = () => (d.diurnaPropia ? AMBAR : "rgba(0,0,0,0)");
       d.pointBorderColor = AMBAR; d.pointBorderWidth = 1; d.clip = 8;
       if (chico) d.order = 9;   // detrás de barras y triángulos
     }

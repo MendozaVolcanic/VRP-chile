@@ -81,6 +81,19 @@ console.log(JSON.stringify(sal));""")
     assert o[1][0] == [20]
 
 
+def test_ampliado_dice_la_cifra_que_tapa(tmp_path):
+    """Con «Ampliar» la caja y el recuadro quedan tapados: el rótulo tiene que traer la cifra (S243)."""
+    o = _js(tmp_path, P + """
+const G = globalThis, sal = []; G.TarjetaGrafico = Object.assign({}, TG, { dibujarRotulos: (c, l) => sal.push(l.map(r => r.texto)) });
+const eje = { min: 0, max: 100, getPixelForValue: v => v }; let amp = false;
+const c = { canvas: { closest: s => (s === ".vg-ampliado" && amp ? {} : null) }, chartArea: { top: 0 }, scales: { x: eje, y: eje },
+  data: { datasets: [{ data: [p(10, 5), p(20, 1)].map(q => ({ p: q })) }] }, isDatasetVisible: () => true };
+const op = o({ maxCaja: 5, tCaja: 20 }); E.plugin.afterDatasetsDraw(c, {}, op); amp = true; E.plugin.afterDatasetsDraw(c, {}, op);
+console.log(JSON.stringify(sal));""")
+    assert o[0] == ["MÁX. DE NOCHE · d10", "ÚLTIMA DE NOCHE"]
+    assert o[1] == ["MÁX. DE NOCHE 5,00 MW · d10", "ÚLTIMA DE NOCHE 1,00 MW"]
+
+
 def test_estilo_por_ventana(tmp_path):
     e = _js(tmp_path, "console.log(JSON.stringify([30, 45, 90, 365].map(E.estilo)));")
     assert e[0] == e[1] == {"palito": 1, "radio": 2.8, "solChico": False}

@@ -54,7 +54,9 @@
       const pts = [...juntos];
       const ceses = raiz.CesePlataformas && raiz.CesePlataformas.cajasRotulos ? raiz.CesePlataformas.cajasRotulos(c) : [];
       const ahora = o.ahoraMs != null ? [[x.getPixelForValue(o.ahoraMs) - 38, a.top, 38, 14]] : [];
-      TG.dibujarRotulos(c, rotulos(TG, pts, o), pts.map(p => [x.getPixelForValue(p.t), y.getPixelForValue(p.y)]), ceses.concat(ahora));
+      // «Ampliar» tapa la caja y el recuadro donde está escrita la cifra: ahí el rótulo la dice.
+      const sola = c.canvas && c.canvas.closest && c.canvas.closest(".vg-ampliado");
+      TG.dibujarRotulos(c, rotulos(TG, pts, sola ? Object.assign({}, o, { maxCaja: 0, tCaja: null }) : o), pts.map(p => [x.getPixelForValue(p.t), y.getPixelForValue(p.y)]), ceses.concat(ahora));
     },
   };
 
