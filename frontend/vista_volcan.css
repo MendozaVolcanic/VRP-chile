@@ -141,6 +141,16 @@
 .vista-grafico[data-ventana="medio"] .evol-panel-largo,
 .vista-grafico[data-ventana="largo"] .evol-panel-medio,
 .vista-grafico[data-ventana="largo"] .evol-panel-corto { display: none; }
+/* S242: la ventana de años anteriores (historia_atras.js) y sus notas; la franja de nubes sólo cubre el último año */
+.vista-grafico:not([data-ventana="atras"]) .evol-panel-atras,
+.vista-grafico[data-ventana="atras"] .evol-panel:not(.evol-panel-atras),
+.vista-grafico[data-ventana="atras"] .evol-nubes { display: none; }
+.vista-grafico:not([data-ventana="atras"]) .ha-solo-atras { display: none; }
+.vista-grafico[data-ventana="barras"] .ha-solo-atras.ha-en-periodo { display: block; }
+.ha-nota { font-size: 0.76rem; color: #9aa; line-height: 1.35; margin: 0 0 6px; }
+.ha-falla { color: var(--yellow); }
+.ha-boton { border-style: dashed; }
+.ha-boton:disabled { opacity: 0.7; cursor: default; }
 .evol-nubes { font-size: 0.72rem; color: #93a6ba; margin: 6px 2px 0; display: flex; flex-wrap: wrap; gap: 4px 12px; cursor: help; }
 .evol-nubes i { display: inline-block; width: 12px; height: 8px; margin-right: 5px; border-radius: 1px; }
 .vista-grafico[data-ventana="barras"] .evol-nubes { display: none; }
