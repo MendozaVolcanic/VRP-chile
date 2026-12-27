@@ -290,16 +290,16 @@ console.log(JSON.stringify({ vacio: ejeLogEvol([]), debil: ejeLogEvol([0.003, 5]
   cero: ejeLogEvol([0, -1]), d25: ejeDistEvol(25), dsin: ejeDistEvol(null) }));
 """
     o = _node(tmp_path, cuerpo)
-    assert o["vacio"] == {"min": 0.01, "max": 100000}
+    assert o["vacio"] == {"min": 0.01, "max": 100}              # S242: 100 MW de partida; sube si el volcán lo pasa
     x = _node(tmp_path, "console.log(JSON.stringify([ejeXEvol(1000 * 86400000, 30), inicioDatosEvol(NaN, 0, 1), "
               "inicioDatosEvol(10 * 86400000, 40 * 86400000, 365), inicioDatosEvol(10 * 86400000, 40 * 86400000, 30), "
               "inicioDatosEvol(10.5 * 86400000, 40 * 86400000, 30)]));")
     assert x[0] == {"min": 970 * 86400000, "max": 1000 * 86400000 + 0.6 * 86400000}
     # la ventana de 365 días empieza mucho antes que los datos: se avisa; la de 30 días está cubierta (día de tolerancia)
     assert x[1] is None and x[2] == 10 * 86400000 and x[3] is None and x[4] is None
-    assert o["debil"] == {"min": 0.001, "max": 100000}       # lo débil de VIIRS 375 no queda bajo el eje
-    assert o["normal"] == {"min": 0.01, "max": 100000}
-    assert o["cero"] == {"min": 0.01, "max": 100000}
+    assert o["debil"] == {"min": 0.001, "max": 100}       # lo débil de VIIRS 375 no queda bajo el eje
+    assert o["normal"] == {"min": 0.01, "max": 100}
+    assert o["cero"] == {"min": 0.01, "max": 100}
     # distancia: eje fijo, como MIROVA (lo que pasa de 25 km se recorta en datasetsEvol, con triángulo)
     assert o["d25"] == {"min": 0, "max": 25} and o["dsin"] == {"min": 0, "max": 25}
 

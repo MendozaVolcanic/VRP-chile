@@ -7,7 +7,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" /> <link rel="stylesheet" href="vista_volcan.css" /><!-- S180: tarjeta mínima y pestañas por sensor; en la misma línea para no correr las citas archivo:línea (guard G8) -->
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script> <script src="tarjeta_grafico.js"></script> <script src="evol_lectura.js"></script><!-- S242: rótulos de máxima y última y filas de pasadas de la evolución (sólo display); misma línea por G8 -->
   <script id="guardia-carga">/* S235: si un .js del tablero no llega, la página se detenía en «Cargando» sin decirlo; al terminar bien, la carga reescribe este texto. Prueba: tests/test_tablero_presentacion_s235.py */ window.addEventListener("error", e => { if (!e.message) return; const t = document.getElementById("status-text") || document.getElementById("updated-label"), g = document.getElementById("grid"), m = "No se pudo cargar el tablero; recarga la página"; if (t && /Cargando/.test(t.textContent)) { t.textContent = m; if (t.previousElementSibling) t.previousElementSibling.className = "status-dot mon-stale"; } else if (!t && g && !g.children.length) g.textContent = m; });</script> <script src="periodo.js"></script><!-- S153: período (noche o rango) común a las tres vistas --> <script src="diurno.js"></script><!-- S193: qué pasada nuestra es diurna (MODIS de día) y su sol; misma línea por G8 --> <script src="etiqueta_sensor.js"></script><!-- S220: nombre del sensor con satélite y resolución (sólo display); misma línea por G8 -->
 <script src="volcanes.js"></script><!-- S221: lista de volcanes, compartida con mosaico.html --> <script src="cambio_detector.js"></script><!-- S153: marca de la fecha de adopción del detector K (aviso y línea vertical) --> <script>if (typeof CambioDetector === "undefined") console.error("VRP Chile: no cargó cambio_detector.js; los filtros de cirrus y campo difuso ocultan también los records de la vía «código MIROVA» (regla anterior a S173)");</script><!-- S173 S1 (VPR944-02): la exención de la vía cae a la regla anterior si el módulo no carga; esto lo dice en consola. Misma línea por el guard G8 --> <script src="cese_plataformas.js"></script><!-- S159: aviso del cese de Suomi NPP (NASA, 2026-11-02 13:00 UTC) y línea vertical; en la misma línea para no correr las citas archivo:línea del CLAUDE.md (guard G8) --> <script src="agua.js"></script><!-- S193: capa de cuerpos de agua y marca «píxel más caliente sobre agua» (sólo display); misma línea por G8 --> <script src="cumbre.js"></script><!-- S194: marca «también hay calor en la cumbre» (sólo display); misma línea por G8 --> <script src="crater_no_medido.js"></script><!-- S194: marca «cráter no medido» (MIR perdida o saturada sobre el cráter; sólo display); misma línea por G8 --> <script src="miniaturas.js"></script><!-- S184: panel «Últimas 10 pasadas» (miniaturas por pasada); misma línea por el guard G8 --> <script src="cobertura.js"></script><!-- S199 (F6-112): pasadas no medidas (data/cobertura/; sólo display); misma línea por G8 --> <script src="descargas.js"></script><!-- S205: botones de descarga CSV de las tablas tal como se ven (sólo display); misma línea por G8 --> <script src="descarga_todo.js"></script><!-- S228: un CSV con todas las pasadas de todos los volcanes (sólo display); misma línea por G8 --> <script src="kmz_pixeles.js"></script> <script src="tif_pasada.js"></script> <script src="mayor_noche.js"></script><!-- S209: KMZ de los píxeles alertados para Google Earth (sólo display); misma línea por G8 --> <script src="esquinas_grillas.js"></script><!-- S226: esquinas de la grilla de MIROVA para poner las miniaturas en Google Earth (generado por scripts/generar_esquinas_grillas.py; sólo display); misma línea por G8 --> <script src="vista_grafico.js"></script><!-- S205: un solo panel de evolución con selector de ventana y «Ampliar» (sólo display); misma línea por G8 --> <script src="tabla_pasadas.js"></script><!-- S205: «Mostrar 20 más» al pie de «Últimas pasadas» (sólo display); misma línea por G8 --> <script src="grilla_preliminares.js"></script><!-- S205: los 32 preliminares en un bloque plegable con tarjetas compactas (sólo display); misma línea por G8 --> <script src="historia_34.js"></script><!-- S205: historia de los 32 a pedido (data/historia_34/, sólo display); misma línea por G8 --> <script src="provisorio_nrt.js"></script><!-- S219: marca «provisorio (NRT)» en las pasadas sin su Standard (sólo display); misma línea por G8 --> <script>if (typeof ProvisorioNrt === "undefined") console.warn("VRP Chile: no cargó provisorio_nrt.js; las pasadas NRT se ven sin el rótulo «provisorio (NRT)»");</script> <script src="azufral.js"></script><!-- S220: aviso «la potencia puede incluir el campo geotermal El Azufral» en Cordón Caulle (sólo display); misma línea por G8 --> <script>if (typeof AzufralTablero === "undefined") console.warn("VRP Chile: no cargó azufral.js; las pasadas de Cordón Caulle se ven sin el aviso del campo geotermal El Azufral");</script> <script src="aviso_nuevo.js"></script><!-- S222: recuadro de dato nuevo en las tarjetas (sólo display); misma línea por G8 --> <script src="nubes.js"></script><script src="anoche.js"></script><!-- S222: nubosidad del modelo (Open-Meteo) en las tarjetas (sólo display); misma línea por G8 --> <script>if (typeof AvisoNuevo === "undefined") console.warn("VRP Chile: no cargó aviso_nuevo.js; las tarjetas no marcan las pasadas nuevas");</script> <script src="evaluacion_preliminares.js"></script><!-- S230: evaluación por volcán preliminar de la auditoría S230 (sólo display); misma línea por G8 -->
   <style>
@@ -3656,6 +3656,7 @@ function renderDetail() {
 
   // S132 R8: si el máximo del período es exactamente el tope del path D, lo que se está
   // mostrando no es una medición sino un valor censurado — se rotula como tal.
+  _maxCajaVolcan = maxVrp;
   addStat("VRP máximo", maxVrp > 0 ? maxVrp.toFixed(2) + (esValorCensurado(maxVrp) ? " *" : "") : "·",
           esValorCensurado(maxVrp) ? "MW (tope, no medido)" : "MW",
           { vlow: "var(--green)", low: "var(--yellow)", mod: "var(--orange)", high: "var(--red)", vhigh: "var(--red)" }[level.key] || null,   // S241 (A4): el color de su nivel, no siempre verde
@@ -4898,7 +4899,8 @@ const EVOL_PANELES = ["evol-0", "evol-1", "evol-2"];   // una clave por ventana 
 const EVOL_CLASES = ["corto", "medio", "largo"];
 const EVOL_GRIS = "#8a94a3";
 const EVOL_LOG_MIN_MW = 0.01;   // 10^4 W: un decenio bajo el piso de MIROVA (10^5 W) para no esconder lo débil de VIIRS 375
-const EVOL_LOG_MAX_MW = 1e5;    // 10^11 W, el techo de MIROVA
+const EVOL_LOG_MAX_MW = 1e5;    // 10^11 W, el techo de MIROVA; tope del eje sólo si el volcán llega (ejeLogEvol)
+let _maxCajaVolcan = 0;           // S242: la cifra de la caja «VRP máximo», para no repetirla en el rótulo del gráfico
 const EVOL_SERIES = [   // rótulos que busca cambio_detector.js (/^MODIS/, /^VIIRS\b.*375/, /^VIIRS\b.*750/), como buildDatasets
   { grupo: "MODIS",    label: "MODIS",      color: "#ff8c00", bucketMirova: "MODIS" },
   { grupo: "VIIRS750", label: "VIIRS 750m", color: "#00bcd4", bucketMirova: "VIIRS" },
@@ -5040,10 +5042,14 @@ function clasesEscalaEvol(levels) {
   for (const l of levels.slice(1)) { out.push({ desde, hasta: l.max, rotulo: l.label }); desde = l.max; }
   return out;
 }
+// S242 (aprobado por Nicolás el 2026-12-27). POR QUÉ: con el techo fijo de MIROVA (100.000 MW) un volcán de 1 MW ocupaba el
+// tercio de abajo y no se veía si una noche fue distinta de otra. Parte en 100 MW para todos, así se comparan, y sube de a un
+// nivel sólo si una pasada pasa del 90 % del techo.
 function ejeLogEvol(valores) {
-  let min = EVOL_LOG_MIN_MW;
+  let min = EVOL_LOG_MIN_MW, max = 100;
   for (const v of valores) if (v > 0 && v < min) min = Math.pow(10, Math.floor(Math.log10(v)));
-  return { min, max: EVOL_LOG_MAX_MW };
+  for (const v of valores) while (v > 0.9 * max && max < EVOL_LOG_MAX_MW) max *= 10;
+  return { min, max };
 }
 // Eje fijo de distancia: de 0 al radio de la grilla (25 km), como MIROVA. Lo que cae más lejos (las esquinas de la grilla
 // de 51 km llegan a unos 36 km) se dibuja en el borde de arriba con un triángulo, y el tooltip da su distancia real.
@@ -5218,7 +5224,7 @@ const palitosEvolPlugin = {
     const ctx = chart.ctx; ctx.save(); ctx.lineWidth = 1;
     chart.data.datasets.forEach((ds, i) => {
       if (!ds.palitos || !chart.isDatasetVisible(i)) return;
-      ctx.strokeStyle = ds.borderColor; ctx.beginPath();
+      ctx.strokeStyle = ds.borderColor; ctx.globalAlpha = ds.opacidadPalito == null ? 1 : ds.opacidadPalito; ctx.beginPath();   // S242
       for (const e of chart.getDatasetMeta(i).data) {
         if (!e || !Number.isFinite(e.x) || !Number.isFinite(e.y) || e.x < a.left || e.x > a.right) continue;
         ctx.moveTo(e.x, a.bottom); ctx.lineTo(e.x, Math.max(e.y, a.top));
@@ -5245,23 +5251,33 @@ const lineasEvolPlugin = {
       }
     }
     const hLinea = (py, color) => { ctx.strokeStyle = color; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(a.left, py); ctx.lineTo(a.right, py); ctx.stroke(); };
-    // S184 tanda 2: marcas arriba de las pasadas sin palito (ver marcasEvol), una raya de 5 px por pasada, en dos filas para
-    // que no se pisen (verificador): arriba lo que no se pudo medir, abajo lo que se midió y no tiene palito.
+    // S184 tanda 2: una raya por pasada sin palito (ver marcasEvol), en dos filas para que no se pisen. S242: iban al techo del
+    // gráfico, sin nombre y encima de los puntos a 25 km; ahora van con nombre bajo las fechas, junto a la franja de nubes.
+    const EL = typeof EvolLectura !== "undefined" ? EvolLectura : null;
     for (const m of o.marcas || []) {
       if (m.t < x.min || m.t > x.max) continue;
       ctx.fillStyle = EVOL_COLOR_MARCA[m.estado] || "#888";
-      ctx.fillRect(x.getPixelForValue(m.t) - 0.75, a.top + EVOL_FILA_MARCA[m.estado] * 6, 1.5, 5);
+      if (EL) ctx.fillRect(x.getPixelForValue(m.t) - 0.75, chart.height - EL.FILAS[EVOL_FILA_MARCA[m.estado]].desdeAbajo, 1.5, EL.ALTO_FILA);
+      else ctx.fillRect(x.getPixelForValue(m.t) - 0.75, a.top + EVOL_FILA_MARCA[m.estado] * 6, 1.5, 5);
+    }
+    if (EL && o.marcas) {
+      ctx.fillStyle = "#93a6ba"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      for (const f of EL.FILAS) ctx.fillText(f.rotulo, a.left - 4, chart.height - f.desdeAbajo + EL.ALTO_FILA / 2);
     }
     for (const c of o.clases || []) {
-      // S184 tanda 2: cada línea con el color de MIROVA (clasesGraficoEvol); sin color, el gris de antes
-      if (c.desde > y.min && c.desde < y.max) hLinea(y.getPixelForValue(c.desde), c.color ? c.color + "b0" : "rgba(150,165,185,0.45)");
       const lo = Math.max(c.desde, y.min), hi = Math.min(c.hasta, y.max);
       if (!(hi > lo)) continue;
       const pLo = y.getPixelForValue(lo), pHi = y.getPixelForValue(hi);
+      // S242: el nivel es una franja tenue con el color de MIROVA (clasesGraficoEvol), no una línea sobre los puntos; «Muy
+      // bajo» no lleva color. Una barra llena al costado la une con su nombre.
+      if (c.color) {
+        ctx.fillStyle = c.color + "1f"; ctx.fillRect(a.left, pHi, a.right - a.left, pLo - pHi);
+        ctx.fillStyle = c.color; ctx.fillRect(a.right + 2, pHi, 3, pLo - pHi);
+      }
       if (Math.abs(pLo - pHi) < 11) continue;
-      // a la izquierda: a la derecha están los datos recientes y la línea de «ahora»
-      ctx.fillStyle = "rgba(200,212,228,0.7)"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
-      ctx.fillText(c.rotulo, a.left + 4, (pLo + pHi) / 2);
+      // S242: fuera del área, a la derecha: adentro chocaba con los primeros palitos
+      ctx.fillStyle = "#c3cfdd"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+      ctx.fillText(c.rotulo.replace(" (MIROVA)", ""), a.right + 9, (pLo + pHi) / 2);
     }
     // Límite de detección del sensor, después de las clases para que la línea verde de 1 MW no lo tape (MODIS). >= y.min:
     // en VIIRS 375 el límite (0,01 MW) suele ser el piso del eje; se dibuja igual, con el rótulo encima.
@@ -5332,7 +5348,8 @@ function datosEvol(o) {
 
 // Datasets de un panel. `pts` ya viene acotado al sensor de la pestaña, a los sensores prendidos y a la ventana. En
 // distancia, lo que pasa del techo del eje (`distMax`) queda en el borde con un triángulo.
-function datasetsEvol(pts, modo, includeFar, distMax, ultima) {
+function datasetsEvol(pts, modo, includeFar, distMax, ultima, dias) {
+  const est = typeof EvolLectura !== "undefined" ? EvolLectura.estilo(dias || 0) : { palito: 1, radio: 2.8, solChico: false };   // S242: según el largo de la ventana
   const ds = [];
   const dist = modo === "dist";
   const tope = distMax || 25;
@@ -5348,20 +5365,26 @@ function datasetsEvol(pts, modo, includeFar, distMax, ultima) {
     const enC = pts.filter(p => p.grupo === s.grupo && p.enCrater && !p.dia && (!dist || p.dist != null));
     if (enC.length) ds.push({ label: s.label, type: "scatter", data: enC.map(aDato), borderColor: s.color, backgroundColor: s.color,
                               pointBackgroundColor: relleno(s.color), pointBorderColor: s.color, pointBorderWidth: 1.4,
-                              pointStyle: forma("circle"), pointRadius: 2.8, pointHoverRadius: 5, pointHitRadius: 6, palitos: !dist, order: 2 });
+                              pointStyle: forma("circle"), pointRadius: est.radio, pointHoverRadius: 5, pointHitRadius: 6, palitos: !dist,
+                              opacidadPalito: est.palito, order: 2 });
   }
   const fuera = pts.filter(p => !p.enCrater && !p.dia && (!dist || p.dist != null));
   if (fuera.length) ds.push({ label: rotuloFueraEvol(includeFar), claveLeyenda: "fuera", type: "scatter", data: fuera.map(aDato), fueraCrater: true,
                               borderColor: EVOL_GRIS, backgroundColor: EVOL_GRIS + "99", pointBackgroundColor: relleno(EVOL_GRIS + "99"),
-                              pointBorderColor: EVOL_GRIS, pointBorderWidth: 1.4, pointStyle: forma("rect"), pointRadius: 2.6,
-                              pointHoverRadius: 5, pointHitRadius: 6, palitos: !dist, order: 3 });
+                              pointBorderColor: EVOL_GRIS, pointBorderWidth: 1.4, pointStyle: forma("rect"), pointRadius: Math.min(2.6, est.radio),
+                              pointHoverRadius: 5, pointHitRadius: 6, palitos: !dist, opacidadPalito: est.palito, order: 3 });
   const deDia = pts.filter(p => p.dia && (!dist || p.dist != null));
   if (deDia.length) {
     const colorDia = p => (p.enCrater ? ((EVOL_SERIES.find(s => s.grupo === p.grupo) || {}).color || "#ffffff") : EVOL_GRIS);
     ds.push({ label: DiurnoTablero.SIMBOLO + " Pasada diurna", claveLeyenda: "diurna", type: "scatter", data: deDia.map(aDato),
               borderColor: DiurnoTablero.RAYOS, backgroundColor: DiurnoTablero.RAYOS,
-              pointStyle: c => (c.raw && c.raw.p ? DiurnoTablero.iconoSol(colorDia(c.raw.p)) : "rect"),
-              pointRadius: 7, pointHoverRadius: 9, pointHitRadius: 6, palitos: !dist, order: 1 });
+              // S242: en ventanas largas cientos de soles tapaban la noche, que es lo que se publica: pasan a un punto ámbar
+              // detrás de los demás (gris por dentro si está fuera del cráter); el sensor queda en el globo.
+              pointStyle: est.solChico ? forma("circle") : (c => (c.raw && c.raw.p ? DiurnoTablero.iconoSol(colorDia(c.raw.p)) : "rect")),
+              pointBackgroundColor: c => (est.solChico && c.raw && c.raw.p && !c.raw.p.enCrater ? EVOL_GRIS : DiurnoTablero.RAYOS + "8c"),
+              pointBorderColor: DiurnoTablero.RAYOS, pointBorderWidth: 0.8,
+              pointRadius: est.solChico ? 2.2 : 7, pointHoverRadius: est.solChico ? 5 : 9, pointHitRadius: 6, palitos: !dist,
+              opacidadPalito: est.palito * 0.6, order: est.solChico ? 9 : 1 });
   }
   // Estrella en la última pasada, como MIROVA, sólo si tuvo anomalía dibujable y cae en la ventana.
   if (ultima && ultima.y > 0 && (!dist || ultima.dist != null) && pts.some(p => p.t === ultima.t)) {
@@ -5404,11 +5427,12 @@ function armarEvolucion(host, v, d, innerKm, plugExtra) {
   // S184 tanda 2: qué dicen las formas, el relleno y las marcas de arriba, y por qué importa el cenit.
   const claves = el("div", "evol-nota");
   claves.textContent = "● cráter · ■ fuera · marcador hueco = pasada oblicua (cenit sobre " + EVOL_CENIT_OBLICUO + "°) · ★ última " +
-    "pasada. Rayas arriba, fila de arriba = no se pudo medir: blanca, escena sin datos (borde de la franja o nubes muy " +
+    "pasada. En 3 meses y 1 año las pasadas de día van como puntos ámbar chicos, detrás de las de noche. Bajo las fechas, fila " +
+    "«no midió»: blanca, escena sin datos (borde de la franja o nubes muy " +
     "frías); amarilla, reflejo solar; naranja, cráter no medido (el infrarrojo medio llegó sin dato o saturado sobre el " +
     "cráter, o el barrido que lo cruza vino sin posición: si tiene palito, la potencia puede ser mayor; con la MIR " +
     "saturada y el tope de escala del sensor, como MIROVA, no es una medición y puede quedar sobre o bajo el calor " +
-    "real). Fila de abajo = " +
+    "real). Fila «sin calor»: " +
     "se midió y no hay palito: gris, sin anomalía; celeste, anomalía no publicada (artefacto o descartada).";
   const cenitInfo = el("details", "evol-cenit");
   cenitInfo.open = evolCenitAbierto;   // se redibuja al llegar la historia o al cambiar de pestaña: que no se cierre solo
@@ -5443,7 +5467,10 @@ function armarEvolucion(host, v, d, innerKm, plugExtra) {
   // S205 POR QUÉ: las dos notas y el cenit son para leer una vez, no en cada turno; van plegados bajo el gráfico.
   const leer = el("details", "evol-leer"); leer.open = evolLeerAbierto; leer.addEventListener("toggle", () => { evolLeerAbierto = leer.open; });
   const leerSum = el("summary"); leerSum.textContent = "¿Cómo leer este gráfico?"; leer.append(leerSum, nota, claves, cenitInfo);
-  host.append(hdr, caja, grid, leer);
+  host.append(hdr, caja, grid);
+  if (typeof EvolLectura !== "undefined") host.append(EvolLectura.clave(document, EVOL_COLOR_MARCA));   // S242
+  host.append(leer);
+  const conCalor = ultimaConCalorEvol(datos.pasadas, includeFarDistance);   // S242: su hora y su cifra ya van en el recuadro
   const dist = evolModo === "dist";
   const ventanas = ventanasEvol(detailSensor);
   // El mismo eje Y en los tres paneles (el largo contiene a los otros): se comparan de un vistazo, como en MIROVA.
@@ -5472,14 +5499,19 @@ function armarEvolucion(host, v, d, innerKm, plugExtra) {
     const ejeX = ejeXEvol(ahora, w.dias);
     charts["evol-" + i] = new Chart(cv.getContext("2d"), {
       type: "scatter",
-      data: { datasets: datasetsEvol(pts, evolModo, includeFarDistance, dist ? ejeY.max : null, ultima && deVista(ultima.p) ? ultima.p : null) },
+      data: { datasets: datasetsEvol(pts, evolModo, includeFarDistance, dist ? ejeY.max : null, ultima && deVista(ultima.p) ? ultima.p : null, w.dias) },
       plugins: [Periodo.rejillaPlugin, palitosEvolPlugin, lineasEvolPlugin].concat(   // S242: una línea por noche, semana o mes
-        typeof NubesTablero !== "undefined" ? [NubesTablero.franjaPlugin] : []),
+        typeof NubesTablero !== "undefined" ? [NubesTablero.franjaPlugin] : [], typeof EvolLectura !== "undefined" ? [EvolLectura.plugin] : []),
       options: {
         responsive: true, maintainAspectRatio: false, animation: false,
-        layout: { padding: { bottom: typeof NubesTablero !== "undefined" ? NubesTablero.ALTO_FRANJA : 0 } },   // S227: lugar de la franja de nubes
+        clip: dist ? 6 : undefined,   // S242: lo que está justo en 25 km no sale cortado a la mitad
+        // S227: lugar de la franja de nubes; S242: y de las dos filas de pasadas, y a la derecha los nombres de nivel
+        layout: { padding: { bottom: typeof EvolLectura !== "undefined" ? EvolLectura.MARGEN_ABAJO : typeof NubesTablero !== "undefined" ? NubesTablero.ALTO_FRANJA : 0,
+                             right: dist || typeof EvolLectura === "undefined" ? 0 : EvolLectura.MARGEN_NIVELES } },
         interaction: { mode: "nearest", intersect: true },
         plugins: { ...plugExtra,
+          evolLectura: dist ? {} : { ahoraMs: ahora, incluirLejanas: includeFarDistance, maxCaja: typeof _maxCajaVolcan === "undefined" ? 0 : _maxCajaVolcan, tCaja: conCalor ? conCalor.p.t : null,   // S242
+                                     fecha: ms => Periodo.rotuloEje(ms, 0), censurado: typeof esValorCensurado === "undefined" ? null : esValorCensurado, aviso: typeof CraterNoMedido !== "undefined" ? CraterNoMedido.SIMBOLO : "" },
           lineasEvol: { clases: dist ? null : clasesGraficoEvol(LEVELS), radioKm: dist ? innerKm : null, ahoraMs: ahora,
                         sinDatosHastaMs: sinDatosHasta, marcas: marcasEvol(enVentanaEvol(dibujo.pasadas, ahora, w.dias)),
                         limiteMw: !dist && detailSensor !== "COMB" ? EVOL_LIMITE_DETECCION_MW[detailSensor] : null },
@@ -6495,9 +6527,12 @@ document.addEventListener("DOMContentLoaded", init);
   .evol-modos { display: flex; flex-wrap: wrap; gap: 6px; }
   .evol-nota { font-size: 0.75rem; color: #9aa; margin: 4px 0 8px; line-height: 1.35; }
   .evol-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 12px; }
-  .evol-panel { min-width: 0; padding: 10px 12px; }
+  .evol-panel { min-width: 0; padding: 10px 12px; background: #16213e; }   /* S242: el fondo de las tarjetas del mosaico; sobre el azul el magenta de VIIRS 375 no llegaba a 3:1 */
+  .evol-pasadas { font-size: 0.72rem; color: #93a6ba; margin: 4px 2px 0; display: flex; flex-wrap: wrap; gap: 4px 12px; cursor: help; }   /* S242 */
+  .evol-pasadas i { display: inline-block; width: 12px; height: 8px; margin-right: 5px; border-radius: 1px; }
+  .vista-grafico[data-ventana="barras"] .evol-pasadas { display: none; }
   .evol-panel h5 { font-size: 0.75rem; font-weight: 600; margin: 0 0 6px; color: var(--text); }
-  .evol-panel .chart-wrapper { height: 250px; }
+  .evol-panel .chart-wrapper { height: 300px; }
   /* S184 tanda 2: recuadro de la última pasada, con el color de su clase como el «Thermal anomaly» de MIROVA */
   .evol-ultima { margin: 6px 0 4px; padding: 6px 10px; border-left: 4px solid var(--muted); border-radius: 4px;
     background: rgba(122,143,166,0.10); font-size: 0.8rem; color: var(--text); line-height: 1.35; }
@@ -6508,7 +6543,7 @@ document.addEventListener("DOMContentLoaded", init);
   .evol-cenit { margin: 0 0 8px; font-size: 0.75rem; color: #9aa; }
   .evol-cenit summary { cursor: pointer; color: var(--text); }
   .cenit-oblicuo { color: var(--orange); }
-  @media (max-width: 600px) { .evol-panel .chart-wrapper { height: 220px; } .evol-panel { padding: 8px; } }
+  @media (max-width: 600px) { .evol-panel .chart-wrapper { height: 280px; } .evol-panel { padding: 8px; } }
 </style>
 </body>
 </html>

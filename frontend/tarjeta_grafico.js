@@ -120,6 +120,41 @@
     return mejor ? [mejor[1], mejor[2]] : null;
   }
 
+  // Dibuja `lista` ({p: {t, v}, texto, color}) como cajas con flecha, sin pisar `ocupadas0` ([x, y, ancho, alto]) y tapando
+  // lo menos posible de `puntos`. S242: función aparte, la usa también la evolución de la página del volcán (evol_lectura.js).
+  function dibujarRotulos(c, lista, puntos, ocupadas0) {
+    const a = c.chartArea, x = c.scales.x, y = c.scales.y, ctx = c.ctx; ctx.save();
+    const alto = a.bottom - a.top < 150 ? 10 : 11, h = alto + 7;
+    ctx.font = "600 " + alto + "px 'Segoe UI', sans-serif"; ctx.textBaseline = "middle"; ctx.textAlign = "left";
+    // Ubica todos los rótulos partiendo de las cajas ocupadas `base`; devuelve [{r, px, py, w, X, Y}] de los que caben.
+    const ubicar = base => {
+      const ocupadas = base.slice(), res = [];
+      for (const r of lista) {
+        const px = x.getPixelForValue(r.p.t), py = y.getPixelForValue(r.p.v), w = ctx.measureText(r.texto).width + 10;
+        const lugar = lugarRotulo(px, py, w, h, a, puntos, ocupadas);
+        if (!lugar) continue;
+        ocupadas.push([lugar[0], lugar[1], w, h]); res.push({ r, px, py, w, X: lugar[0], Y: lugar[1] });
+      }
+      return res;
+    };
+    // S230 (verificador de #1375): si esquivando el cese cabe un rótulo menos (tarjeta baja), se ubican como antes:
+    // un rótulo que roza «sin Terra» es mejor que una máxima sin rótulo.
+    let ubicados = ubicar(ocupadas0);
+    if (ocupadas0.length) { const sinCese = ubicar([]); if (sinCese.length > ubicados.length) ubicados = sinCese; }
+    for (const { r, px, py, w, X, Y } of ubicados) {
+      const bx = Math.min(Math.max(px, X + 6), X + w - 6), by = Y > py ? Y : Y + h;
+      const an = Math.atan2(py - by, px - bx), ex = px - 6 * Math.cos(an), ey = py - 6 * Math.sin(an);
+      ctx.strokeStyle = ctx.fillStyle = "#fff"; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(ex, ey); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex - 6 * Math.cos(an - 0.5), ey - 6 * Math.sin(an - 0.5));
+      ctx.lineTo(ex - 6 * Math.cos(an + 0.5), ey - 6 * Math.sin(an + 0.5)); ctx.fill();
+      ctx.fillStyle = "rgba(8,14,28,0.9)"; ctx.strokeStyle = r.color;
+      ctx.fillRect(X, Y, w, h); ctx.strokeRect(X, Y, w, h);
+      ctx.fillStyle = "#fff"; ctx.fillText(r.texto, X + 5, Y + h / 2 + 0.5);
+    }
+    ctx.restore();
+  }
+
   // Plugin de Chart.js; opciones en options.plugins.tarjetaGrafico: {pasadas, fmt, vacio, numero}.
   const plugin = {
     id: "tarjetaGrafico",
@@ -149,35 +184,7 @@
       // máxima o la última no se escriban encima; antes sólo pagaban un costo por ir arriba y a veces lo rozaban.
       const raizG = typeof window !== "undefined" ? window : globalThis;
       const ceses = raizG.CesePlataformas && raizG.CesePlataformas.cajasRotulos ? raizG.CesePlataformas.cajasRotulos(c) : [];
-      const alto = a.bottom - a.top < 150 ? 10 : 11, h = alto + 7, cajas = ceses.slice();
-      const puntos = o.pasadas.map(p => [x.getPixelForValue(p.t), y.getPixelForValue(p.v)]);
-      ctx.font = "600 " + alto + "px 'Segoe UI', sans-serif"; ctx.textBaseline = "middle"; ctx.textAlign = "left";
-      // Ubica todos los rótulos partiendo de las cajas ocupadas `base`; devuelve [{r, px, py, w, X, Y}] de los que caben.
-      const ubicar = base => {
-        const ocupadas = base.slice(), res = [];
-        for (const r of rotulos(o.pasadas, o.fmt || (v => v.toFixed(2)), o.numero)) {
-          const px = x.getPixelForValue(r.p.t), py = y.getPixelForValue(r.p.v), w = ctx.measureText(r.texto).width + 10;
-          const lugar = lugarRotulo(px, py, w, h, a, puntos, ocupadas);
-          if (!lugar) continue;
-          ocupadas.push([lugar[0], lugar[1], w, h]); res.push({ r, px, py, w, X: lugar[0], Y: lugar[1] });
-        }
-        return res;
-      };
-      // S230 (verificador de #1375): si esquivando el cese cabe un rótulo menos (tarjeta baja), se ubican como antes:
-      // un rótulo que roza «sin Terra» es mejor que una máxima sin rótulo.
-      let ubicados = ubicar(cajas);
-      if (ceses.length) { const sinCese = ubicar([]); if (sinCese.length > ubicados.length) ubicados = sinCese; }
-      for (const { r, px, py, w, X, Y } of ubicados) {
-        const bx = Math.min(Math.max(px, X + 6), X + w - 6), by = Y > py ? Y : Y + h;
-        const an = Math.atan2(py - by, px - bx), ex = px - 6 * Math.cos(an), ey = py - 6 * Math.sin(an);
-        ctx.strokeStyle = ctx.fillStyle = "#fff"; ctx.lineWidth = 1.2;
-        ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(ex, ey); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex - 6 * Math.cos(an - 0.5), ey - 6 * Math.sin(an - 0.5));
-        ctx.lineTo(ex - 6 * Math.cos(an + 0.5), ey - 6 * Math.sin(an + 0.5)); ctx.fill();
-        ctx.fillStyle = "rgba(8,14,28,0.9)"; ctx.strokeStyle = r.color;
-        ctx.fillRect(X, Y, w, h); ctx.strokeRect(X, Y, w, h);
-        ctx.fillStyle = "#fff"; ctx.fillText(r.texto, X + 5, Y + h / 2 + 0.5);
-      }
+      dibujarRotulos(c, rotulos(o.pasadas, o.fmt || (v => v.toFixed(2)), o.numero), o.pasadas.map(p => [x.getPixelForValue(p.t), y.getPixelForValue(p.v)]), ceses);
       ctx.restore();
     },
   };
@@ -189,7 +196,7 @@
     return '<svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true">' + s + "</svg>";
   }
 
-  const TarjetaGrafico = { NIVELES, FAMILIAS, FORMA, familia, familiaDe, ejeY, ejeX, maximaYUltima, rotulos, unir, filasCsv, lugarRotulo, plugin, iconoForma };
+  const TarjetaGrafico = { NIVELES, FAMILIAS, FORMA, familia, familiaDe, ejeY, ejeX, maximaYUltima, rotulos, unir, filasCsv, lugarRotulo, dibujarRotulos, plugin, iconoForma };
   if (typeof module !== "undefined" && module.exports) module.exports = TarjetaGrafico;
   else raiz.TarjetaGrafico = TarjetaGrafico;
 })(typeof window !== "undefined" ? window : this);
