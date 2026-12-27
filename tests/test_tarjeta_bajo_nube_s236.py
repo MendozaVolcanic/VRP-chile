@@ -39,7 +39,7 @@ CON_NUBES = CUERPO + """  if (/api\\.open-meteo\\.com/.test(u) && estado.nubes) 
 FIN = "  return out;\n}\n(async () => {"
 CON_LUEGO = """  if (caso.luego) {
     const panel = P.doc.getElementById('detail'), nodo = panel.children[0];
-    const foto = () => { leer(); return { tarjeta: out.porVolcan.Llaima, detalle: panel.textContent.slice(0, 400), mismo: panel.children[0] === nodo }; };
+    const foto = () => { leer(); return { tarjeta: out.porVolcan.Llaima, detalle: panel.textContent.slice(0, 1500), mismo: panel.children[0] === nodo }; };
     out.f1 = foto();
     estado.nubes = caso.luego; estado.ahora += 31 * 60000;
     P.intervalos.find(x => x.ms === 31 * 60 * 1000).f(); await flush(); out.f2 = foto();
@@ -119,6 +119,9 @@ def test_despejado_y_sin_dato_no_se_ven_igual(paginas):
     assert SIN_DATO not in paginas["nublado"]["porVolcan"]["Villarrica"]
     f1, f2 = paginas["se_corta"]["f1"], paginas["se_corta"]["f2"]
     assert SIN_DATO in f1["tarjeta"] and SIN_DATO in f1["detalle"]
+    for c in (f1["detalle"], paginas["sin_api"]["detalle"]):   # también el recuadro de la última pasada
+        assert "sin anomalía, falta el dato de nube" in c
+    assert "falta el dato de nube" not in f2["detalle"]
     assert SIN_DATO not in f2["tarjeta"] + f2["detalle"] and "Sin anomalía" in f2["tarjeta"]
 
 
@@ -202,6 +205,18 @@ def test_avisa_una_sola_vez_por_respuesta_nueva():
   const tres = n; await N.alLlegar(V, () => n++, { fetch: async () => { throw new Error('red'); }, ahora: 1e12 + 60000 });
   process.stdout.write(JSON.stringify([uno, dos, tres, n]));""")
     assert o == [1, 2, 3, 3]
+
+
+def test_si_el_modelo_vuelve_por_otra_consulta_tambien_se_redibuja():
+    """S245 (verificador de #1502). Una tarjeta rearmada consulta sola; el rótulo «nube sin dato» no puede quedar 31 minutos más."""
+    o = _modulo("""
+  let n = 0; const V = [{ name: 'X', lat: 1, lon: 2 }], P = [{ nombre: 'X', lat: 1, lon: 2 }];
+  const bien = async () => ({ ok: true, json: async () => ({ latitude: 1, longitude: 2, hourly: { time: ['2026-12-24T00:00'], cloud_cover: [90] } }) });
+  await N.alLlegar(V, () => n++, { fetch: async () => { throw new Error('red'); }, ahora: 1e12 }); const uno = n;
+  await N.cargar(P, { fetch: bien, ahora: 1e12 + 11 * 60000 }); await new Promise(r => setTimeout(r, 5)); const dos = n;
+  await N.alLlegar(V, () => n++, { fetch: bien, ahora: 1e12 + 12 * 60000 });
+  process.stdout.write(JSON.stringify([uno, dos, n]));""")
+    assert o == [1, 2, 2]
 
 
 def test_el_mosaico_se_redibuja_cuando_llega_la_nube():

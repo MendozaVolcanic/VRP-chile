@@ -5510,9 +5510,11 @@ function armarEvolucion(host, v, d, innerKm, plugExtra) {
   // S241 (A4). POR QUÉ: con la nube encima de todas las pasadas de 48 h, «sin anomalía» se lee como calma y nadie vio el
   // cráter; la tarjeta ya decía «Nublado». Mismo criterio que la tarjeta (NubesTablero.cubiertoEn48). Se repinta al llegar la nube.
   _pintarNubeUltima = () => {
-    if (ult.clave !== "nd" || !ultima || ultima.p.estado !== "nada" || ultima.p.dia || !(Date.now() - ultima.p.t <= 48 * 3600000) || typeof NubesTablero === "undefined" ||
-        !NubesTablero.cubiertoEn48(v.name, pasadasQueMidieron(d.records), Date.now())) return;
-    caja.textContent = ult.texto.replace(" · sin anomalía", " · sin detección, con el cielo cubierto según el modelo: no dice si hay calor");
+    caja.textContent = ult.texto; caja.title = "";   // S245: si la nube cambió, se parte del texto sin ella
+    if (ult.clave !== "nd" || !ultima || ultima.p.estado !== "nada" || ultima.p.dia || !(Date.now() - ultima.p.t <= 48 * 3600000) || typeof NubesTablero === "undefined") return;
+    const cubierto = NubesTablero.cubiertoEn48(v.name, pasadasQueMidieron(d.records), Date.now());
+    if (!cubierto && !NubesTablero.faltaEn48(v.name, pasadasQueMidieron(d.records), Date.now())) return;
+    caja.textContent = ult.texto.replace(" · sin anomalía", cubierto ? " · sin detección, con el cielo cubierto según el modelo: no dice si hay calor" : " · sin anomalía, falta el dato de nube");
     caja.title = tituloNube(d.records, v.name);
   };
   _pintarNubeUltima();

@@ -152,6 +152,8 @@
         }
         _mem = { url, t: ahora, series };
         if (almacen) guardarAlmacen(almacen, url, ahora, series);
+        // S245: si la página ya dijo «nube sin dato» y la respuesta llega por la consulta de otra parte, se corrige ahora.
+        if (_avisada === "falla" && _alVolver) { _avisada = series; Promise.resolve().then(_alVolver); }
         return series;
       });
     _pend = { url, p };
@@ -252,8 +254,9 @@
       "tranquilo. Es un modelo, no una observación del cráter: puede haber estado despejado.";
   }
   // Pide la nubosidad de los volcanes de la página y llama a `redibujar` una vez por respuesta nueva. Si no llega, nada cambia.
-  let _avisada = null;
+  let _avisada = null, _alVolver = null;
   function alLlegar(volcanes, redibujar, o) {
+    _alVolver = redibujar;
     return cargar((volcanes || []).map(v => ({ nombre: v.name, lat: v.lat, lon: v.lon })), o).then(series => {
       const v = series || (_mem ? null : "falla");   // S245: sin ninguna respuesta también se redibuja, una vez, para decirlo
       if (!v || v === _avisada) return;
@@ -348,7 +351,7 @@
     return d;
   }
 
-  const NubesTablero = { TEXTO_CUBIERTO, TEXTO_SIN_DATO, cubiertoEn48, hayDato, rotulo, htmlReserva, tituloCubierto, alLlegar, urlAnio, cargarAnio, noches, franjaPlugin, lineaGlobo, leyendaFranja, ALTO_FRANJA, COLOR, UMBRAL_DESPEJADO, UMBRAL_CUBIERTO, ATRIBUCION, CLASES, clase, urlConsulta, parsear, nubeEn, horaDe,
+  const NubesTablero = { TEXTO_CUBIERTO, TEXTO_SIN_DATO, cubiertoEn48, faltaEn48, hayDato, rotulo, htmlReserva, tituloCubierto, alLlegar, urlAnio, cargarAnio, noches, franjaPlugin, lineaGlobo, leyendaFranja, ALTO_FRANJA, COLOR, UMBRAL_DESPEJADO, UMBRAL_CUBIERTO, ATRIBUCION, CLASES, clase, urlConsulta, parsear, nubeEn, horaDe,
                          cargar, linea, pintar, _reiniciar };
   if (typeof module !== "undefined" && module.exports) module.exports = NubesTablero;
   else raiz.NubesTablero = NubesTablero;
