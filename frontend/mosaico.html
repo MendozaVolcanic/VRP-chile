@@ -20,7 +20,7 @@
 -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
-<script id="guardia-carga">/* S235: si un .js del tablero no llega, la página se detenía en «Cargando» sin decirlo; al terminar bien, la carga reescribe este texto. Prueba: tests/test_tablero_presentacion_s235.py */ window.addEventListener("error", e => { if (!e.message) return; const t = document.getElementById("status-text") || document.getElementById("updated-label"), g = document.getElementById("grid"), m = "No se pudo cargar el tablero; recarga la página"; if (t && /Cargando/.test(t.textContent)) { t.textContent = m; if (t.previousElementSibling) t.previousElementSibling.className = "status-dot mon-stale"; } else if (!t && g && !g.children.length) g.textContent = m; });</script> <script src="volcanes.js"></script><!-- S221: lista de volcanes de index.html (los 53 activos) --> <script src="evaluacion_preliminares.js"></script><!-- S230: evaluación por volcán preliminar (sólo display) --> <script src="periodo.js"></script><script src="descargas.js"></script><script src="tarjeta_grafico.js"></script><script src="clave_niveles.js"></script><!-- S229: ejes, franjas y rótulos de las tarjetas; CSV por tarjeta --><!-- S153: período (noche o rango) común a las tres vistas --> <script src="diurno.js"></script><!-- S193: qué pasada nuestra es diurna (MODIS de día) y su sol; misma línea por G8 --> <script src="etiqueta_sensor.js"></script><!-- S220: nombre del sensor con satélite y resolución (sólo display); misma línea por G8 -->
+<script id="guardia-carga">/* S235: si un .js del tablero no llega, la página se detenía en «Cargando» sin decirlo; al terminar bien, la carga reescribe este texto. Prueba: tests/test_tablero_presentacion_s235.py */ window.addEventListener("error", e => { if (!e.message) return; const t = document.getElementById("status-text") || document.getElementById("updated-label"), g = document.getElementById("grid"), m = "No se pudo cargar el tablero; recarga la página"; if (t && /Cargando/.test(t.textContent)) { t.textContent = m; if (t.previousElementSibling) t.previousElementSibling.className = "status-dot mon-stale"; } else if (!t && g && !g.children.length) g.textContent = m; });</script> <script src="volcanes.js"></script><!-- S221: lista de volcanes de index.html (los 53 activos) --> <script src="evaluacion_preliminares.js"></script><!-- S230: evaluación por volcán preliminar (sólo display) --> <script src="periodo.js"></script><script src="descargas.js"></script><script src="tarjeta_grafico.js"></script><script src="mapa_mosaico.js"></script><script src="clave_niveles.js"></script><!-- S229: ejes, franjas y rótulos de las tarjetas; CSV por tarjeta --><!-- S153: período (noche o rango) común a las tres vistas --> <script src="diurno.js"></script><!-- S193: qué pasada nuestra es diurna (MODIS de día) y su sol; misma línea por G8 --> <script src="etiqueta_sensor.js"></script><!-- S220: nombre del sensor con satélite y resolución (sólo display); misma línea por G8 -->
 <script src="cambio_detector.js"></script><!-- S153: marca de la fecha de adopción del detector K (aviso y línea vertical) --> <script>if (typeof CambioDetector === "undefined") console.error("VRP Chile: no cargó cambio_detector.js; los filtros de cirrus y campo difuso ocultan también los records de la vía «código MIROVA» (regla anterior a S173)");</script><!-- S173 S1 (VPR944-02): la exención de la vía cae a la regla anterior si el módulo no carga; esto lo dice en consola. Misma línea por el guard G8 --> <script src="cese_plataformas.js"></script><!-- S159: aviso del cese de Suomi NPP (NASA, 2026-11-02 13:00 UTC) y línea vertical; en la misma línea para no correr las citas archivo:línea del CLAUDE.md (guard G8) --> <script src="agua.js"></script><!-- S193: marca «píxel más caliente sobre agua» (sólo display); misma línea por G8 --> <script src="cumbre.js"></script><!-- S194: marca «también hay calor en la cumbre» (sólo display); misma línea por G8 --> <script src="crater_no_medido.js"></script><!-- S194: marca «cráter no medido» (MIR perdida o saturada sobre el cráter; sólo display); misma línea por G8 --> <script src="cobertura.js"></script><!-- S199 (F6-112): pasadas no medidas (data/cobertura/; sólo display); misma línea por G8 --> <script src="provisorio_nrt.js"></script><!-- S219: marca «provisorio (NRT)» en la detección sin su Standard (sólo display); misma línea por G8 --> <script>if (typeof ProvisorioNrt === "undefined") console.warn("VRP Chile: no cargó provisorio_nrt.js; las pasadas NRT se ven sin el rótulo «provisorio (NRT)»");</script> <script src="azufral.js"></script><!-- S220: aviso «la potencia puede incluir el campo geotermal El Azufral» en Cordón Caulle (sólo display); misma línea por G8 --> <script>if (typeof AzufralTablero === "undefined") console.warn("VRP Chile: no cargó azufral.js; las pasadas de Cordón Caulle se ven sin el aviso del campo geotermal El Azufral");</script> <script src="aviso_nuevo.js"></script><!-- S222: recuadro de dato nuevo y sonido (sólo display); misma línea por G8 --> <script src="nubes.js"></script><script src="anoche.js"></script> <script src="mayor_noche.js"></script><!-- S222: nubosidad del modelo (Open-Meteo) en las tarjetas (sólo display); misma línea por G8 --> <script>if (typeof AvisoNuevo === "undefined") console.warn("VRP Chile: no cargó aviso_nuevo.js; el mosaico no marca las pasadas nuevas ni suena");</script>
 <style>
 :root {
@@ -211,7 +211,11 @@ footer a:hover { text-decoration: underline; }
 
 <!-- S229 (maqueta aprobada por Nicolás el 2026-12-16): controles de todas las tarjetas, como los del tablero Mirova-v1 -->
 <div id="barra-tarjetas" role="toolbar" aria-label="Gráficos de las tarjetas">
-  <span class="grupo">Escala
+  <!-- S244 (aprobado por Nicolás el 2026-12-27): el gráfico de cada tarjeta o el mapa con las mismas pasadas -->
+  <span class="grupo" id="grupo-vista">Vista
+    <button type="button" class="btn-tarjeta" data-vista="tarjetas" title="Cuánto calor y cuándo">Tarjetas</button>
+    <button type="button" class="btn-tarjeta" data-vista="mapa" title="Dónde estuvo el calor de esas mismas pasadas">Mapa</button></span>
+  <span class="grupo" id="grupo-escala">Escala
     <button type="button" class="btn-tarjeta" data-escala="lineal">Lineal</button>
     <button type="button" class="btn-tarjeta" data-escala="log" title="La misma escala de 0.005 a 150 MW en todas las tarjetas, para compararlas">Logarítmica</button></span>
   <span class="grupo" id="periodo-botones">Período
@@ -241,6 +245,12 @@ footer a:hover { text-decoration: underline; }
   y la forma del punto dicen el sensor, igual que en la página del volcán. Un clic en el nombre o en el
   valor abre el volcán; un clic en la leyenda apaga o enciende un sensor en esa tarjeta. Los botones de período y el CSV de cada
   tarjeta aparecen al pasar el puntero.</details>
+  <div id="nota-mapa">Mapa: cada punto es una pasada nocturna con calor y marca el centro del grupo de píxeles que el satélite vio caliente, no
+  el lugar exacto de la fuente. En la máxima y en la última, los recuadros punteados son el terreno de todos sus píxeles calientes, visto desde arriba (375 m,
+  750 m o 1 km cada uno; hacia el borde de la pasada son más grandes): el calor puede estar en cualquier parte de ellos. En las pasadas
+  antiguas va un solo recuadro; al tocar un punto se lee cuántos píxeles eran y si hubo otros aparte. La cruz es el punto desde donde se mide la distancia: el cráter en los
+  volcanes con MIROVA (en Nevados de Chillán, el del catálogo, al norte del cráter Nicanor) y las coordenadas del volcán en los
+  preliminares. La foto de fondo es de archivo, no de esa noche. <span id="credito-mapa"></span></div>
   <!-- S225: texto llano en lugar del de S78 («al estilo Mirova-v1», cluster summit-only, inner_radius_km), que no
   describía la tarjeta simple. S192 (F5-114): el número no es «la última pasada de 48 h» sino la última detección. -->
 </div>
@@ -638,7 +648,8 @@ function titularVRP(records, innerKm) {
   const u = latestVRP(records, innerKm);
   return typeof MayorNoche === "undefined" ? u : MayorNoche.titular(u, records, r => { const d = latestVRP([r], innerKm, false, -Infinity);   // sin el corte de 48 h: partiría la noche
     return d.max > 0 ? d : null; }, {
-    parse: parseUtcMs, vrp: d => d.max, nivel: x => getLevel(x).key, noMidio: r => !!(r.diag_codigo_mirova && r.diag_codigo_mirova.motivo_vacio) });
+    parse: parseUtcMs, vrp: d => d.max, nivel: x => getLevel(x).key, noMidio: r => !!(r.diag_codigo_mirova && r.diag_codigo_mirova.motivo_vacio),
+    enCumbre: r => typeof CumbreTablero !== "undefined" && !!CumbreTablero.calorEnCumbre(r, innerKm) });   // S244
 }
 function lineasDeNoche(det) {
   const out = [], mw = x => fmtVRP(x) + " MW";
@@ -712,7 +723,7 @@ function initPeriodo() {
 // ─── S229: estado de las tarjetas y su historia ──────────────────────────────────────────────────────────────────────
 // Escala y foco se recuerdan en el navegador (la pantalla de la sala recarga y tiene que volver igual); el período propio
 // de una tarjeta y los sensores apagados en ella duran lo que la página abierta.
-const TARJETAS = { log: preferencia("vrp_mosaico_escala") === "log", foco: preferencia("vrp_mosaico_foco") === "si", propio: {}, ocultos: {} };
+const TARJETAS = { log: preferencia("vrp_mosaico_escala") === "log", foco: preferencia("vrp_mosaico_foco") === "si", mapa: preferencia("vrp_mosaico_vista") === "mapa", propio: {}, ocultos: {} };
 function preferencia(clave) { try { return localStorage.getItem(clave); } catch (e) { return null; } }
 function guardarPreferencia(clave, valor) { try { localStorage.setItem(clave, valor); } catch (e) {} }
 function periodoDe(nombre) { return TARJETAS.propio[nombre] || PERIODO; }
@@ -1296,7 +1307,7 @@ function dibujarPorTandas() {
   const seguir = () => { if (mia !== _tanda) return; for (const g of cola.splice(0, 4)) g.dibujar(); if (cola.length) requestAnimationFrame(seguir); };
   if (cola.length) requestAnimationFrame(seguir);
 }
-function soltar(g) { g.suelto = true; if (g.chart) g.chart.destroy(); g.chart = null; }
+function soltar(g) { g.suelto = true; if (g.medida) g.medida.soltar(); if (g.chart) g.chart.destroy(); g.chart = null; }
 function soltarGraficos() { _graficos.forEach(soltar); _graficos = []; }
 // S239: la detección del número grande de la tarjeta, para no repetir sus MW en el rótulo «ÚLTIMA» del gráfico.
 function numeroDeTarjeta(v) {
@@ -1323,10 +1334,12 @@ function armarGrafico(v, ampliada, alAmpliar) {
   const der = el("span", { className: "der" }, [csv, boton(ampliada ? "✕" : "⛶", ampliada ? "Cerrar (también con Esc)" : "Ampliar el gráfico", alAmpliar)]);
   const leyenda = el("div", { className: "mc-ley" });
   const canvas = el("canvas"), wrap = el("div", { className: "mc-chart-wrap" }, [canvas]), nota = el("div", { className: "mc-nota-serie" });
-  g.partes = [el("div", { className: "mc-ctl" }, periodos.concat(leyenda, der)), wrap, nota];
+  const mapa = el("div", { className: "mc-mapa" });   // S244: en el lugar del gráfico con la vista Mapa
+  g.partes = [el("div", { className: "mc-ctl" }, periodos.concat(leyenda, der)), wrap, nota, mapa];
   // El clic se corta aquí y no con closest() en la tarjeta: la leyenda se rehace en su propio clic, el botón tocado ya no
   // está en la tarjeta cuando el evento sube, y la página saltaba al volcán.
   for (const p of g.partes) p.addEventListener("click", ev => ev.stopPropagation());
+  if (typeof MapaMosaico !== "undefined") g.medida = MapaMosaico.vigilar(mapa, () => { if (TARJETAS.mapa) g.dibujar(); });
   g.dibujar = () => {
     if (g.suelto) return;   // la tarjeta ya no está (la historia llegó tarde)
     const periodo = periodoDe(v.name), ocultos = TARJETAS.ocultos[v.name] || (TARJETAS.ocultos[v.name] = new Set());
@@ -1356,7 +1369,14 @@ function armarGrafico(v, ampliada, alAmpliar) {
     pasadas = datos.pasadas.filter(p => !TG || !ocultos.has(TG.familiaDe(p)));
     const vacio = falta && s.estado === "cargando" ? "" : datos.pasadas.length ? "Los sensores con calor están apagados"
       : datos.observado.some(Boolean) ? "Sin calor detectado de noche en este período" : "Sin pasadas nocturnas medidas en este período";
-    if (g.chart) g.chart.destroy();
+    if (g.chart) { g.chart.destroy(); g.chart = null; }
+    // S244: la vista Mapa pone en el terreno las mismas `pasadas` del gráfico (período, sensores encendidos y potencia iguales).
+    if (TARJETAS.mapa && TG && typeof MapaMosaico !== "undefined") {
+      const m = MapaMosaico.pintar(mapa, pasadas, v, { TG, fmt: fmtVRP, hora: p => horaTarjeta(p.rec.datetime_utc), desde, vacio });
+      if (m.sinLugar) nota.textContent += (nota.textContent ? " " : "") + m.sinLugar + (m.sinLugar === 1 ? " pasada sin posición, fuera" : " pasadas sin posición, fuera") + " del mapa.";
+      g.medida.revisar(); return;
+    }
+    mapa.replaceChildren(); mapa._medida = null;
     g.chart = renderSparkline(canvas, datos, null, { log: TARJETAS.log, ocultos, ampliada, vacio, numero: ampliada ? null : numeroDeTarjeta(v), sinRotuloCese: !ampliada && !TARJETAS.foco });
   };
   return g;
@@ -1385,6 +1405,8 @@ function cerrarAmpliada() {
 // S229: escala, foco, pantalla completa y clave de colores de la barra.
 function pintarBarraTarjetas() {
   for (const b of document.querySelectorAll("#barra-tarjetas [data-escala]")) b.classList.toggle("activo", (b.dataset.escala === "log") === TARJETAS.log);
+  for (const b of document.querySelectorAll("#barra-tarjetas [data-vista]")) { const si = (b.dataset.vista === "mapa") === TARJETAS.mapa; b.classList.toggle("activo", si); b.setAttribute("aria-pressed", String(si)); }
+  document.body.classList.toggle("vista-mapa", TARJETAS.mapa);
   const f = document.getElementById("btn-foco");
   f.classList.toggle("activo", TARJETAS.foco); f.textContent = TARJETAS.foco ? "🎯 Salir de foco" : "🎯 Foco";
   document.body.classList.toggle("foco", TARJETAS.foco);
@@ -1418,13 +1440,19 @@ function avisarColores() { if (typeof ClaveNiveles !== "undefined") ClaveNiveles
 function initBarraTarjetas() {
   avisarColores(); setInterval(avisarColores, 15 * 60 * 1000);   // S243
   if (typeof TarjetaGrafico !== "undefined") {
-    document.getElementById("clave-tarjetas").innerHTML = (typeof ClaveNiveles !== "undefined" ? ClaveNiveles.html(LEVELS) : "") + claveRayasCrater() +   // S243
-      (typeof CesePlataformas !== "undefined" ? "<span>" + CesePlataformas.textoClave() + "</span>" : "");   // S239
+    document.getElementById("clave-tarjetas").innerHTML = (typeof ClaveNiveles !== "undefined" ? ClaveNiveles.html(LEVELS) : "") + "<span class=\"clave-grafico\">" + claveRayasCrater() +   // S243; S244: lo del gráfico no sale con el mapa
+      (typeof CesePlataformas !== "undefined" ? "<span>" + CesePlataformas.textoClave() + "</span>" : "") + "</span>";   // S239
     document.getElementById("formas-foco").innerHTML = TarjetaGrafico.FAMILIAS.map(f => "<span>" + TarjetaGrafico.iconoForma(f) + f + "</span>").join("");
   }
   for (const b of document.querySelectorAll("#barra-tarjetas [data-escala]")) b.addEventListener("click", () => {
     TARJETAS.log = b.dataset.escala === "log"; guardarPreferencia("vrp_mosaico_escala", b.dataset.escala);
     pintarBarraTarjetas(); dibujarPorTandas();
+  });
+  if (typeof MapaMosaico === "undefined") { TARJETAS.mapa = false; document.getElementById("grupo-vista").hidden = true; }   // S244: sin el módulo, el gráfico de siempre
+  else document.getElementById("credito-mapa").innerHTML = MapaMosaico.CREDITO + ".";
+  for (const b of document.querySelectorAll("#barra-tarjetas [data-vista]")) b.addEventListener("click", () => {
+    TARJETAS.mapa = b.dataset.vista === "mapa"; guardarPreferencia("vrp_mosaico_vista", b.dataset.vista);
+    pintarBarraTarjetas(); dibujarPorTandas(); if (_ampliada) _ampliada.g.dibujar();
   });
   document.getElementById("btn-foco").addEventListener("click", () => fijarFoco(!TARJETAS.foco));
   const pantalla = document.getElementById("btn-pantalla");

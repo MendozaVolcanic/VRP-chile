@@ -13,6 +13,8 @@
 // la mitad de la potencia, se dice. No significa siempre lo mismo: el 2026-12-26 el dato original de NASA mostró el
 // foco caliente en ocho bandas de 750 m, y las de onda corta respaldan el orden de magnitud de la de 750 (D38). Por eso el texto da el otro valor sin decidir cuál
 // es el bueno. Si la otra banda no vio nada en el cráter, no hay respaldo y se pide cautela.
+// S244 (Codex ronda 19, V19-B1-701): no publicar en la cumbre no es no ver calor ahí. Si el foco mayor de la otra banda está
+// lejos pero también alertó píxeles en la cumbre (cumbre.js), sí hay respaldo: se dice eso y no se pide cautela.
 //
 // Sólo display: no cambia ninguna detección, valor ni umbral. Prueba: tests/test_mayor_de_la_noche_s241.py
 (function (raiz) {
@@ -21,7 +23,7 @@
   const noche = t => Math.floor((t - HORA_BORDE * H) / DIA);
 
   // ultima: lo que devuelve la función de la página, con su record en `rec`. detDe(record) -> lo mismo para un solo record, o null.
-  // o: { parse(texto) -> ms, vrp(det) -> MW, nivel(MW) -> clave del nivel, noMidio(record) -> true si no midió }
+  // o: { parse(texto) -> ms, vrp(det) -> MW, nivel(MW) -> clave del nivel, noMidio(record) -> true si no midió, enCumbre(record) -> true si alertó en la cumbre }
   function titular(ultima, records, detDe, o) {
     if (!ultima || !ultima.rec) return ultima;
     const n = noche(o.parse(ultima.rec.datetime_utc));
@@ -41,12 +43,14 @@
     if (!r || (o.noMidio && o.noMidio(r))) return null;
     const d = detDe(r), v = d ? o.vrp(d) : 0, m = o.vrp(det);
     if (!(v < m / 2) || (o.nivel(v) === o.nivel(m)) || (v === 0 && m < 1)) return null;   // bajo 1 MW la banda de 750 m muchas veces no alcanza a verlo
-    return { nombre: otro.endsWith("_750") ? "VIIRS 750 m" : "VIIRS 375 m", vrp: v };
+    return { nombre: otro.endsWith("_750") ? "VIIRS 750 m" : "VIIRS 375 m", vrp: v, enCumbre: (v === 0 && !!o.enCumbre && !!o.enCumbre(r)) || undefined };
   }
   function textoOtraBanda(b, mw) {
     return b.vrp > 0 ? { texto: b.nombre + ": " + mw(b.vrp) + " en esa pasada", cautela: false,
       titulo: "Las dos bandas de VIIRS miraron el volcán en el mismo instante y no dan la misma potencia. " + (b.nombre === "VIIRS 375 m"
         ? "En Nevados de Chillán es frecuente que la de 375 m dé menos cuando el satélite pasa casi por encima." : "La de 750 m mezcla más terreno en cada píxel.") + " MIROVA publica las dos por separado." }
+      : b.enCumbre ? { texto: b.nombre + " también vio calor en la cumbre; su foco mayor está lejos", cautela: false,
+      titulo: "Las dos bandas de VIIRS miraron el volcán en el mismo instante y las dos alertaron píxeles dentro del radio de la cumbre. La potencia de esta se ubica en su foco más fuerte, que está lejos: respalda que hubo calor en la cumbre, pero no dice cuánto." }
       : { texto: b.nombre + " no vio calor en el cráter en esa pasada", cautela: true,
       titulo: "Las dos bandas de VIIRS miraron el volcán en el mismo instante y sólo una vio calor en el cráter: el valor no tiene ese respaldo. Míralo con cautela." };
   }
