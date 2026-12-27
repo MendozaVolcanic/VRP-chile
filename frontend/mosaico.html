@@ -245,10 +245,10 @@ footer a:hover { text-decoration: underline; }
   y la forma del punto dicen el sensor, igual que en la página del volcán. Un clic en el nombre o en el
   valor abre el volcán; un clic en la leyenda apaga o enciende un sensor en esa tarjeta. Los botones de período y el CSV de cada
   tarjeta aparecen al pasar el puntero.</details>
-  <div id="nota-mapa">Mapa: cada punto es una pasada nocturna con calor y marca el centro de los píxeles que el satélite vio calientes, no el
-  lugar exacto de la fuente. En la máxima y en la última, los recuadros punteados son el terreno de esos píxeles vistos desde arriba (375 m,
-  750 m o 1 km cada uno; hacia el borde de la pasada son más grandes): el calor puede estar en cualquier parte de ellos. En períodos largos
-  va un solo recuadro, y al tocar el punto se lee cuántos píxeles eran. La cruz es el punto desde donde se mide la distancia: el cráter en los
+  <div id="nota-mapa">Mapa: cada punto es una pasada nocturna con calor y marca el centro del grupo de píxeles que el satélite vio caliente, no
+  el lugar exacto de la fuente. En la máxima y en la última, los recuadros punteados son el terreno de esos píxeles vistos desde arriba (375 m,
+  750 m o 1 km cada uno; hacia el borde de la pasada son más grandes): el calor puede estar en cualquier parte de ellos. En las pasadas
+  antiguas va un solo recuadro; al tocar un punto se lee cuántos píxeles eran y si hubo otros aparte. La cruz es el punto desde donde se mide la distancia: el cráter en los
   volcanes con MIROVA (en Nevados de Chillán, el del catálogo, al norte del cráter Nicanor) y las coordenadas del volcán en los
   preliminares. La foto de fondo es de archivo, no de esa noche. <span id="credito-mapa"></span></div>
   <!-- S225: texto llano en lugar del de S78 («al estilo Mirova-v1», cluster summit-only, inner_radius_km), que no
@@ -1306,7 +1306,7 @@ function dibujarPorTandas() {
   const seguir = () => { if (mia !== _tanda) return; for (const g of cola.splice(0, 4)) g.dibujar(); if (cola.length) requestAnimationFrame(seguir); };
   if (cola.length) requestAnimationFrame(seguir);
 }
-function soltar(g) { g.suelto = true; if (g.dejarDeMirar) g.dejarDeMirar(); if (g.chart) g.chart.destroy(); g.chart = null; }
+function soltar(g) { g.suelto = true; if (g.medida) g.medida.soltar(); if (g.chart) g.chart.destroy(); g.chart = null; }
 function soltarGraficos() { _graficos.forEach(soltar); _graficos = []; }
 // S239: la detección del número grande de la tarjeta, para no repetir sus MW en el rótulo «ÚLTIMA» del gráfico.
 function numeroDeTarjeta(v) {
@@ -1338,7 +1338,7 @@ function armarGrafico(v, ampliada, alAmpliar) {
   // El clic se corta aquí y no con closest() en la tarjeta: la leyenda se rehace en su propio clic, el botón tocado ya no
   // está en la tarjeta cuando el evento sube, y la página saltaba al volcán.
   for (const p of g.partes) p.addEventListener("click", ev => ev.stopPropagation());
-  if (typeof MapaMosaico !== "undefined") g.dejarDeMirar = MapaMosaico.vigilar(mapa, () => { if (TARJETAS.mapa) g.dibujar(); });
+  if (typeof MapaMosaico !== "undefined") g.medida = MapaMosaico.vigilar(mapa, () => { if (TARJETAS.mapa) g.dibujar(); });
   g.dibujar = () => {
     if (g.suelto) return;   // la tarjeta ya no está (la historia llegó tarde)
     const periodo = periodoDe(v.name), ocultos = TARJETAS.ocultos[v.name] || (TARJETAS.ocultos[v.name] = new Set());
@@ -1373,7 +1373,7 @@ function armarGrafico(v, ampliada, alAmpliar) {
     if (TARJETAS.mapa && TG && typeof MapaMosaico !== "undefined") {
       const m = MapaMosaico.pintar(mapa, pasadas, v, { TG, fmt: fmtVRP, hora: p => horaTarjeta(p.rec.datetime_utc), desde, vacio });
       if (m.sinLugar) nota.textContent += (nota.textContent ? " " : "") + m.sinLugar + (m.sinLugar === 1 ? " pasada sin posición, fuera" : " pasadas sin posición, fuera") + " del mapa.";
-      return;
+      g.medida.revisar(); return;
     }
     mapa.replaceChildren(); mapa._medida = null;
     g.chart = renderSparkline(canvas, datos, null, { log: TARJETAS.log, ocultos, ampliada, vacio, numero: ampliada ? null : numeroDeTarjeta(v), sinRotuloCese: !ampliada && !TARJETAS.foco });

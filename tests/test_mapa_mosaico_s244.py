@@ -120,7 +120,7 @@ def test_la_pagina_usa_las_pasadas_del_grafico_y_recuerda_la_vista():
 
 def test_el_mapa_dice_sus_limites_y_da_credito_al_fondo():
     nota = re.search(r'<div id="nota-mapa">([\s\S]*?)</div>', M.MOS).group(1)
-    for x in ("375 m", "cualquier parte", "centro de los píxeles", "un solo recuadro", "de archivo", "Nicanor", "preliminares"):
+    for x in ("375 m", "cualquier parte", "centro del grupo de píxeles", "un solo recuadro", "de archivo", "Nicanor", "preliminares"):
         assert x in nota, x
     js = (FRONT / "mapa_mosaico.js").read_text(encoding="utf-8")
     fuentes = re.search(r"Sources: ([^'\"]+)", js).group(1).strip()
@@ -136,13 +136,13 @@ def test_el_norte_va_arriba_y_el_este_a_la_derecha_en_el_dibujo():
 
 def test_la_maxima_lleva_el_terreno_de_todos_sus_pixeles():
     o = _n("""(() => { const p = P(1, 102, 'VIIRS_NOAA20_750', -23.363, -67.7314);
-      p.rec.anomaly_pixels = [[-23.363, -67.7314], [-23.3698, -67.7314], [-23.363, -67.7387]].map(([lat, lon]) => ({lat, lon})); p.rec.n_anomalous_pixels = 3; p.dist = 0.71;
+      p.rec.anomaly_pixels = [[-23.363, -67.7314], [-23.3698, -67.7314], [-23.363, -67.7387]].map(([lat, lon]) => ({lat, lon})); p.rec.n_anomalous_pixels = 3; p.rec.primary_cluster = {n_pixels: 2}; p.dist = 0.71;
       const A = MM.armar([p], V, 400, 290, TG), q = P(1, 5, 'MODIS_AQUA', -23.363, -67.7314); q.rec.primary_cluster = {n_pixels: 9};
       const B = MM.armar([q], V, 400, 290, TG), n = s => s.split('mm-pixel').length - 1;
       return [n(MM.svg(A, 400, 290, O)), MM.textoPunto(A, 0, O), n(MM.svg(B, 400, 290, O)), MM.textoPunto(B, 0, O)]; })()""")
     assert o[0] == 3 and o[2] == 1
-    assert o[1] == "h1 · VIIRS 750\n102,00 MW a 0,7 km del cráter\ncentro de 3 píxeles alertados", "la distancia es la publicada"
-    assert "centro de 9 píxeles alertados" in o[3]
+    assert o[1] == "h1 · VIIRS 750\n102,00 MW a 0,7 km del cráter\ncentro de un grupo de 2 píxeles\n1 píxel caliente más, aparte", "la distancia es la publicada"
+    assert o[3].endswith("centro de un grupo de 9 píxeles")
 
 
 PINTAR = """
@@ -164,13 +164,15 @@ process.stdout.write(JSON.stringify([caja.innerHTML.includes('<svg width="300" h
 def test_si_la_caja_cambia_de_alto_se_vuelve_a_dibujar():
     o = M._node(CAB + """let avisar, veces = 0, fuera = false; globalThis.ResizeObserver = class { constructor(f) { avisar = f; } observe() {} disconnect() { fuera = true; } };
 globalThis.setTimeout = f => f(); globalThis.clearTimeout = () => {};""" + PINTAR + """
-const dejar = MM.vigilar(caja, () => { veces++; MM.pintar(caja, muchas, V, O); });
-avisar(); const quieta = veces; caja.clientHeight = 200; avisar(); avisar(); const alto = veces; caja.clientHeight = 0; avisar(); dejar();
-process.stdout.write(JSON.stringify([quieta, alto, veces, fuera, caja.innerHTML.includes('height="200"')]));""")
-    assert o == [0, 1, 1, True, True], "sólo cuando cambia, una vez, y nunca con la tarjeta oculta"
+const med = MM.vigilar(caja, () => { veces++; MM.pintar(caja, muchas, V, O); });
+avisar(); const quieta = veces; caja.clientHeight = 200; avisar(); avisar(); const alto = veces; caja.clientHeight = 0; avisar(); const oculta = veces;
+caja.clientHeight = 290; med.revisar(); med.revisar(); med.soltar();
+process.stdout.write(JSON.stringify([quieta, alto, oculta, veces, fuera, caja.innerHTML.includes('height="290"')]));""")
+    assert o == [0, 1, 1, 2, True, True], "sólo cuando cambia, una vez, nunca oculta, y también si el navegador no avisó"
     f = M._fuente(M.MOS, "armarGrafico")
-    assert "g.dejarDeMirar = MapaMosaico.vigilar(mapa, () => { if (TARJETAS.mapa) g.dibujar(); });" in f
-    assert "if (g.dejarDeMirar) g.dejarDeMirar();" in M._linea(M.MOS, "function soltar(g)")
+    assert "g.medida = MapaMosaico.vigilar(mapa, () => { if (TARJETAS.mapa) g.dibujar(); });" in f
+    assert "if (g.medida) g.medida.soltar();" in M._linea(M.MOS, "function soltar(g)")
+    assert "g.medida.revisar(); return;" in f
     assert f.index("{ g.chart.destroy(); g.chart = null; }") < f.index("MapaMosaico.pintar(")
 
 
@@ -179,3 +181,9 @@ def test_la_vista_cambia_lo_que_se_ve():
     assert "body.vista-mapa .mc-mapa { display: block; } body.vista-mapa .mc-chart-wrap { display: none; }" in css
     assert re.search(r"^\.mc-mapa \{ display: none;", css, re.M)
     assert 'document.body.classList.toggle("vista-mapa", TARJETAS.mapa);' in M._fuente(M.MOS, "pintarBarraTarjetas")
+
+
+def test_un_pixel_que_no_cabe_se_dice():
+    s = _n("""(() => { const p = P(1, 2, 'VIIRS_NOAA20', -23.363, -67.7314); p.rec.anomaly_pixels = [{lat: -23.363, lon: -67.7314}, {lat: -23.533, lon: -67.7314}];
+      return MM.svg(MM.armar([p], V, 400, 290, TG), 400, 290, O); })()""")
+    assert s.count("mm-pixel") == 1 and "1 píxel fuera del mapa" in s

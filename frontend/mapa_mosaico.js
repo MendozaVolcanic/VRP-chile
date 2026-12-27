@@ -82,9 +82,11 @@
     const l = ((q.p.rec && q.p.rec.anomaly_pixels) || []).map(x => lugar({ final_hotspot_lat: x.lat, final_hotspot_lon: x.lon }, c)).filter(Boolean);
     return l.length ? l : [q];
   }
+  // {grupo, aparte}: el punto es el centro del grupo principal; la potencia suma también los píxeles que quedaron aparte.
   function cuantosPixeles(rec) {
-    const n = Number(rec && rec.n_anomalous_pixels), pc = Number(rec && rec.primary_cluster && rec.primary_cluster.n_pixels);
-    return n > 0 ? n : pc > 0 ? pc : 1;
+    const n = Number(rec && rec.n_anomalous_pixels) || 0, pc = Number(rec && rec.primary_cluster && rec.primary_cluster.n_pixels) || 0;
+    const grupo = pc > 0 ? pc : Math.max(1, n);
+    return { grupo, aparte: Math.max(0, n - grupo) };
   }
 
   function svg(A, w, h, o) {
@@ -93,9 +95,10 @@
     for (let r = 1; r <= Math.min(A.medio, 40); r += A.medio > 12 ? 5 : A.medio > 4 ? 2 : 1)
       s += '<circle class="mm-anillo" cx="' + cx + '" cy="' + cy + '" r="' + num(r * k) + '"/><text class="mm-txt" x="' + num(cx + r * k * 0.707 + 3) + '" y="' + num(cy + r * k * 0.707 + 10) + '">' + r + " km</text>";
     const marcas = (A.unica ? [[A.max, "MÁX. Y ÚLTIMA", AZUL, 0]] : [[A.max, "MÁX.", AZUL, 0], [A.ult, "ÚLTIMA", NARANJA, 1]]).filter(m => m[0]);
-    for (const [q, , col] of marcas) {
+    const fuera = [0, 0];   // píxeles de la máxima y de la última que no caben: se dicen, sin alejar el mapa entero por uno a 19 km
+    for (const [q, , col, j] of marcas) {
       const l = PIXEL_KM[q.fam] * k;
-      for (const t of pixeles(q, A.c)) s += '<rect class="mm-pixel" x="' + num(X(t) - l / 2) + '" y="' + num(Y(t) - l / 2) + '" width="' + num(l) + '" height="' + num(l) + '" fill="' + col + '" stroke="' + col + '"/>';
+      for (const t of pixeles(q, A.c)) if (Math.abs(t.e) * k > cx || Math.abs(t.n) * k > cy) fuera[j]++; else s += '<rect class="mm-pixel" x="' + num(X(t) - l / 2) + '" y="' + num(Y(t) - l / 2) + '" width="' + num(l) + '" height="' + num(l) + '" fill="' + col + '" stroke="' + col + '"/>';
     }
     A.puntos.forEach((q, i) => { s += forma(q.fam, X(q), Y(q), 4, 'class="mm-pto" fill="' + TG.COLOR[q.fam] + '" data-i="' + i + '"'); });
     s += '<path class="mm-cruz-borde" d="M' + cx + " " + (cy - 8) + "V" + (cy + 8) + "M" + (cx - 8) + " " + cy + "H" + (cx + 8) + '"/><path class="mm-cruz" d="M' + cx + " " + (cy - 8) + "V" + (cy + 8) + "M" + (cx - 8) + " " + cy + "H" + (cx + 8) + '"/>';
@@ -103,7 +106,8 @@
       const txt = t + ": " + o.fmt(q.p.v) + " MW", an = txt.length * 6.7 + 12, x = j ? w - an - 5 : 5;
       s += '<path class="mm-guia" stroke="' + col + '" d="M' + num(x + an / 2) + " 24L" + num(X(q)) + " " + num(Y(q) - 7) + '"/>' +
         forma(q.fam, X(q), Y(q), 5.5, 'class="mm-marca" fill="' + TG.COLOR[q.fam] + '" data-i="' + A.puntos.indexOf(q) + '"') +
-        '<rect class="mm-caja" x="' + num(x) + '" y="5" width="' + num(an) + '" height="19" stroke="' + col + '"/><text class="mm-rot" x="' + num(x + 6) + '" y="18.5">' + esc(txt) + "</text>";
+        '<rect class="mm-caja" x="' + num(x) + '" y="5" width="' + num(an) + '" height="19" stroke="' + col + '"/><text class="mm-rot" x="' + num(x + 6) + '" y="18.5">' + esc(txt) + "</text>" +
+        (fuera[j] ? '<text class="mm-txt mm-fuera" text-anchor="' + (j ? "end" : "start") + '" x="' + (j ? w - 6 : 6) + '" y="37">' + (fuera[j] === 1 ? "1 píxel" : fuera[j] + " píxeles") + " fuera del mapa</text>" : "");
     });
     if (!A.puntos.length && o.vacio) s += '<text class="mm-txt mm-vacio" x="' + cx + '" y="' + (cy - 22) + '">' + esc(o.vacio) + "</text>";
     return s + '<path class="mm-escala" d="M8 ' + (h - 8) + "h" + num(k) + '"/><text class="mm-txt" x="8" y="' + (h - 13) + '">1 km</text><text class="mm-txt" x="' + (w - 26) + '" y="' + (h - 8) + '">N ↑</text><text class="mm-credito" x="' + cx + '" y="' + (h - 5) + '">Fondo: Esri</text>';
@@ -115,7 +119,7 @@
     if (!q) return "";
     const n = A.puntos.filter(x => Math.abs(x.e - q.e) < 0.01 && Math.abs(x.n - q.n) < 0.01).length;
     const px = cuantosPixeles(q.p.rec);
-    return o.hora(q.p) + " · " + q.fam + "\n" + o.fmt(q.p.v) + " MW a " + coma(q.p.dist == null ? q.km : q.p.dist) + " km " + o.desde + (px > 1 ? "\ncentro de " + px + " píxeles alertados" : "") + (n > 1 ? "\n" + n + " pasadas en este mismo punto" : "");
+    return o.hora(q.p) + " · " + q.fam + "\n" + o.fmt(q.p.v) + " MW a " + coma(q.p.dist == null ? q.km : q.p.dist) + " km " + o.desde + (px.grupo > 1 ? "\ncentro de un grupo de " + px.grupo + " píxeles" : "") + (px.aparte ? "\n" + (px.aparte === 1 ? "1 píxel caliente más" : px.aparte + " píxeles calientes más") + ", aparte" : "") + (n > 1 ? "\n" + n + " pasadas en este mismo punto" : "");
   }
 
   // Pinta el mapa en `caja` (vacía o con uno anterior). o: {TG, fmt, hora, desde, vacio}. Devuelve lo dibujado.
@@ -139,16 +143,15 @@
   }
 
   // Vuelve a dibujar cuando la caja cambia de tamaño, por lo que sea: ventana, pantalla completa, foco o un aviso que aparece.
-  // Devuelve la función que deja de mirar.
+  // `revisar` se llama después de cada dibujo: si el alto cambió y volvió entre dos cuadros (una tarjeta vecina que muestra
+  // «Cargando la historia…»), el navegador no avisa y el dibujo quedaría con la medida vieja.
   function vigilar(caja, redibujar) {
-    if (typeof ResizeObserver === "undefined") return () => {};
     let espera = null;
-    const ro = new ResizeObserver(() => {
-      if (!caja.clientWidth || !caja.clientHeight || !caja._medida || caja._medida === caja.clientWidth + "x" + caja.clientHeight) return;
-      clearTimeout(espera); espera = setTimeout(redibujar, 120);
-    });
-    ro.observe(caja);
-    return () => { clearTimeout(espera); ro.disconnect(); };
+    const mal = () => !!(caja.clientWidth && caja.clientHeight && caja._medida && caja._medida !== caja.clientWidth + "x" + caja.clientHeight);
+    const revisar = () => { clearTimeout(espera); espera = setTimeout(() => { if (mal()) redibujar(); }, 150); };
+    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => { if (mal()) revisar(); });
+    if (ro) ro.observe(caja);
+    return { revisar, soltar() { clearTimeout(espera); if (ro) ro.disconnect(); } };
   }
 
   const api = { PIXEL_KM, FONDO, CREDITO, MEDIO_KM, centro, lugar, medioAlto, fondo, armar, pixeles, cuantosPixeles, svg, textoPunto, pintar, vigilar };
