@@ -48,6 +48,25 @@
     return out;
   }
 
+  // S245 POR QUÉ: la franja de esas noches es angosta y sin nombre no se entendía. La clave la nombra con sus fechas, que no
+  // están escritas en ninguna otra parte. Son los días UTC enteros entre la última pasada de antes y la primera de después.
+  const COLOR_HUECO = "rgba(179,157,219,0.55)";   // lila: ningún sensor, nivel ni marca de pasada lo usa
+  const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+  function textoHuecos(hs) {
+    const dia = ms => { const d = new Date(ms); return { t: d.getUTCDate() + " " + MESES[d.getUTCMonth()], a: " " + d.getUTCFullYear() }; };
+    return (hs || []).map(([t0, t1]) => {
+      const n0 = Math.floor(t0 / DIA_MS) + 1, n1 = Math.floor(t1 / DIA_MS) - 1, a = dia(n0 * DIA_MS), b = dia(n1 * DIA_MS);
+      return n1 <= n0 ? a.t + a.a : a.t + (a.a === b.a ? "" : a.a) + (n1 === n0 + 1 ? " y " : " a ") + b.t + b.a;
+    }).join("; ");
+  }
+  // Agrega la franja a la clave de las pasadas; se ve sólo en la ventana de los años anteriores (vista_volcan.css).
+  function claveHuecos(clave, hs) {
+    if (!clave || !hs.length) return;
+    const s = document.createElement("span"), i = document.createElement("i");
+    s.className = "ha-solo-atras"; i.style.background = COLOR_HUECO;
+    s.append(i, "noches sin datos de ninguna pasada: " + textoHuecos(hs)); clave.appendChild(s);
+  }
+
   // Los satélites con pasadas en los últimos 10 días que hay del volcán: los de «hoy».
   function satelitesDeHoy(records) {
     let ult = "";
@@ -176,7 +195,7 @@
     nota(h.estado === "fallo" ? "ha-falla" : h.anios.length ? soloAtras : "", textoEstado(v.name));
   }
 
-  const api = { BASE, CORTE, unir, huecos, satelitesDeHoy, textoSatelites, pedir, ventana, siguientes, textoEstado, montar,
+  const api = { BASE, CORTE, COLOR_HUECO, unir, huecos, textoHuecos, claveHuecos, satelitesDeHoy, textoSatelites, pedir, ventana, siguientes, textoEstado, montar,
     records: n => de(n).anios.flatMap(a => a.records),
     pasadas: n => de(n).anios.flatMap(a => a.pasadas),
     estado: n => de(n).estado };

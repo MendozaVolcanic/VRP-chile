@@ -5289,11 +5289,11 @@ const lineasEvolPlugin = {
       }
     }
     // S242: tramos sin ninguna pasada dentro de los años anteriores. Sin la sombra se leerían como un volcán tranquilo.
+    // S245 POR QUÉ 4 px como mínimo y un color propio: en tres años, dos noches miden 3 px en escritorio y menos de 1 en
+    // celular, y no se notaban. Va detrás de los datos; qué es y de qué fechas lo dice la clave (HistoriaAtras.claveHuecos).
     for (const [t0, t1] of o.huecos || []) {
-      const p0 = x.getPixelForValue(t0), p1 = x.getPixelForValue(t1);
-      ctx.fillStyle = "rgba(122,143,166,0.12)"; ctx.fillRect(p0, a.top, p1 - p0, a.bottom - a.top);
-      if (p1 - p0 > 46) { ctx.fillStyle = "rgba(200,212,228,0.6)"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.fillText("sin datos", (p0 + p1) / 2, (a.top + a.bottom) / 2); }
+      const p0 = x.getPixelForValue(t0), p1 = x.getPixelForValue(t1), ancho = Math.max(p1 - p0, 4);
+      ctx.fillStyle = HistoriaAtras.COLOR_HUECO; ctx.fillRect((p0 + p1 - ancho) / 2, a.top, ancho, a.bottom - a.top);
     }
     const hLinea = (py, color) => { ctx.strokeStyle = color; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(a.left, py); ctx.lineTo(a.right, py); ctx.stroke(); };
     // S184 tanda 2: una raya por pasada sin palito (ver marcasEvol), en dos filas para que no se pisen. S242: iban al techo del
@@ -5536,6 +5536,8 @@ function armarEvolucion(host, v, d, innerKm, plugExtra) {
   const publicadoCompleto = v.fuente === "sombra_34"
     ? typeof Historia34 !== "undefined" && ["lista", "sin_historia"].includes(Historia34.estado(v.name))
     : hist.estado === "lista" || hist.estado === "no_hace_falta";
+  const huecosAtras = hastaAtras.length && publicadoCompleto ? HistoriaAtras.huecos(hastaAtras) : [];
+  if (huecosAtras.length) HistoriaAtras.claveHuecos(host.querySelector(".evol-pasadas"), huecosAtras);   // S245
   const largo = enVentanaEvol(dibujo.todos, ahora, ventanas[iLargo].dias);
   let serieNubes = null;   // S227: nubosidad del modelo, llega después (frontend/nubes.js); la leen el globo y la franja
   const ejeY = dist ? ejeDistEvol(v.radius_km || 25)
@@ -5580,7 +5582,7 @@ function armarEvolucion(host, v, d, innerKm, plugExtra) {
                                      fecha: ms => Periodo.rotuloEje(ms, 0) + (esAtras ? " " + new Date(ms).getFullYear() : ""), censurado: typeof esValorCensurado === "undefined" ? null : esValorCensurado, aviso: typeof CraterNoMedido !== "undefined" ? CraterNoMedido.SIMBOLO : "" },
           lineasEvol: { clases: dist ? null : clasesGraficoEvol(LEVELS), radioKm: dist ? innerKm : null, ahoraMs: ahora,
                         sinDatosHastaMs: sinDatosHasta, marcas: marcasEvol(enVentanaEvol(dib.pasadas, ahora, w.dias)),
-                        huecos: esAtras && publicadoCompleto ? HistoriaAtras.huecos(hastaAtras) : null,
+                        huecos: esAtras ? huecosAtras : null,
                         limiteMw: !dist && detailSensor !== "COMB" ? EVOL_LIMITE_DETECCION_MW[detailSensor] : null },
           // Leyenda en los dos paneles (el largo puede tener series que el corto no) y apagar una serie la apaga en ambos.
           // S184 tanda 2: el cuadrito de la leyenda va lleno aunque el primer punto sea hueco (oblicuo).
@@ -6276,7 +6278,7 @@ async function iniciarTablero() {
   // S42: filtro post-S38 removido — reproc completo 30d ya aplicó modelo
   // nuevo a TODOS los records. El botón #btn-post-s38 ya no existe en HTML.
   // sessionStorage del flag se limpia para no causar confusión futura.
-  sessionStorage.removeItem("vrp_post_s38_only");
+  try { sessionStorage.removeItem("vrp_post_s38_only"); } catch (e) {}   // S245: bloqueado, lanzaba y la portada quedaba sin tarjetas
 
   // S18: toggle "Solo cráter" vs "Incluir lejanas". Default = solo summit.
   // Cambia buildCards, overview map, chart y tabla del detalle.
