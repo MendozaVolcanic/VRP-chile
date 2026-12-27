@@ -144,7 +144,8 @@
   function textoEstado(n) {
     const h = de(n);
     if (h.estado === "fallo") return "No se pudo bajar " + lista(siguientes(n).slice().reverse()) + ": " + h.falla + ". Puedes reintentar.";
-    return h.estado === "fin" ? "No hay años anteriores." : null;
+    // «Publicados»: el satélite pasó también antes; lo que falta es que esos años se procesen, y se van sumando.
+    return h.estado === "fin" ? "Por ahora no hay datos publicados anteriores a " + (h.desde == null ? "febrero de 2025" : h.desde) + "." : null;
   }
 
   // El botón va junto a las ventanas del gráfico, y las notas, bajo la cabecera del panel. o = lo de pedir() y

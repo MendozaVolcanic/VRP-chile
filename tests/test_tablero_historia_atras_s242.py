@@ -70,7 +70,7 @@ await H.pedir(v, o); out.p4 = PED.length; out.est = est; console.log(JSON.string
     assert o["recs"] == [["2025-02-14 05:00", True, True], ["2024-03-01 05:00", True, True]]   # nada desde el corte
     assert o["pas"] == 2
     assert o["p2"] == ["V/2023"] and o["v2"] == "Desde 2023"  # un año vacío no detiene el control
-    assert o["p3"] == ["V/2022"] and o["fin"] == ["fin", "No hay años anteriores.", "Desde 2023"]
+    assert o["p3"] == ["V/2022"] and o["fin"] == ["fin", "Por ahora no hay datos publicados anteriores a 2023.", "Desde 2023"]
     assert o["p4"] == 4                                       # apagado: no vuelve a pedir
     assert o["est"] == ["bajando", "lista", "bajando", "lista", "bajando", "fin"]
 
