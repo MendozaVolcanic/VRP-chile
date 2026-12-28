@@ -89,11 +89,11 @@ def test_unir_trozos_lee_lo_separado_y_solo_entran_los_dias_completos(tmp_path):
 
 def test_gana_el_ultimo_intento_en_que_el_dia_salio_completo(tmp_path):
     run = tmp_path / "run1"
-    _trabajo(run, 1, "2026-04-01", "2026-04-02", 1, {"Calbuco": {"2026-04-01": C, "2026-04-02": I}})
-    _trabajo(run, 1, "2026-04-01", "2026-04-02", 2, {"Calbuco": {"2026-04-01": I, "2026-04-02": C}})
-    assert ST.separar([run], tmp_path / "sep", PERFIL, "Calbuco", "2026-04-01:2026-04-02") == {}
+    _trabajo(run, 1, "2026-04-01", "2026-04-03", 1, {"Calbuco": {"2026-04-01": C, "2026-04-02": I, "2026-04-03": C}})
+    _trabajo(run, 1, "2026-04-01", "2026-04-03", 2, {"Calbuco": {"2026-04-01": I, "2026-04-02": C, "2026-04-03": C}})
+    assert ST.separar([run], tmp_path / "sep", PERFIL, "Calbuco", "2026-04-01:2026-04-03") == {}
     r = UT.unir([tmp_path / "sep"])[0]["Calbuco"]["records"]
-    assert [(x["datetime_utc"][:10], x["intento"]) for x in r] == [("2026-04-01", 1), ("2026-04-02", 2)]
+    assert [(x["datetime_utc"][:10], x["intento"]) for x in r] == [("2026-04-01", 1), ("2026-04-02", 2), ("2026-04-03", 2)]
 
 
 def test_un_trabajo_que_murio_sin_dejar_nada_sale_como_faltante(tmp_path):
@@ -126,6 +126,16 @@ def test_lo_que_falta_se_puede_relanzar_con_el_mismo_reparto():
     jobs = PC.planificar(PERFIL, vols, vent, 3)
     pedidos = {(v, d) for j in jobs for v in j["vols"].split(",") for t in j["tramos"].split() for d in UT._dias(*t.split(":"))}
     assert pedidos == {(v, d) for v, ds in faltan.items() for d in ds}
+
+
+def test_el_comparador_del_piloto_ve_un_campo_distinto_y_una_pasada_que_falta():
+    import comparar_piloto as CP
+    r = {"datetime_utc": "2026-04-01 05:30", "sensor": "X", "vrp_mw": 1.0, "processed_utc": "a", "d": {"x": [1.0, 2.0]}}
+    otra_hora = {**r, "processed_utc": "b"}
+    assert CP.comparar([r], [otra_hora]) == {"iguales": 1, "distintas": {}, "solo_a": [], "solo_b": []}
+    c = CP.comparar([r], [{**otra_hora, "d": {"x": [1.0, 2.5]}}])
+    assert c["iguales"] == 0 and c["distintas"] == {"2026-04-01 05:30 X": {"d.x[1]": (2.0, 2.5)}}
+    assert CP.comparar([r], [])["solo_a"] == ["2026-04-01 05:30 X"]
 
 
 # ── flujo ─────────────────────────────────────────────────────────────────────────────────────────────────────────

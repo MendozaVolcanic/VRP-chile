@@ -234,6 +234,17 @@ def test_una_busqueda_caida_marca_sus_dias_y_deja_bien_a_los_demas(nasa):
     assert "busqueda" in " ".join(res["volcanes"]["Llaima"][D1]["motivos"])
 
 
+def test_la_ventana_de_busqueda_se_apaga_solo_para_el_volcan_que_fallo(nasa):
+    """Apagada para todos, cada volcán pasaría a consultar el catálogo día por día por la mala racha de uno."""
+    e = RC.EstadoPorVolcan(fetch)
+    visto = {}
+    for v in ("a", "b", "c", "a", "d", "e"):
+        with e.de(v):
+            visto.setdefault(v, []).append(fetch._VENTANA_APAGADA)
+            fetch._VENTANA_APAGADA = fetch._VENTANA_APAGADA or v in "acd"
+    assert visto == {"a": [False, True], "b": [False], "c": [False], "d": [False], "e": [True]}   # al tercero, para todos
+
+
 def test_una_imagen_que_no_baja_toca_solo_su_dia_y_no_se_reintenta_por_cada_volcan(nasa):
     mala = next(g.nombre for c, g, _ in nasa.catalogo if c == "VNP02MOD")
     nasa.caidas.add(mala)
