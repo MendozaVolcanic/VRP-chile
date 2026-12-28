@@ -107,8 +107,9 @@ def test_por_el_camino_real_el_record_no_cambia_y_la_grilla_es_la_del_remuestreo
     assert np.array_equal(mini0.pop("u8"), mini1.pop("u8")) and mini0 == mini1
     cfg = MV.FAMILIAS[familia]
     g = MV.grilla_del_volcan(v["name"], paso_m=cfg["paso_m"], clave_roi=cfg["clave_roi"])
-    espera = MV.remuestrear_grilla(la, lo, rad[cfg["bandas"][0]], rad[cfg["bandas"][1]], g,
-                                   en_grados=familia != "MODIS")   # S248: producción traza VIIRS en grados
+    if familia == "MODIS":   # S248: producción quita antes las filas que repiten el barrido anterior
+        la = np.where(MV.filas_repetidas_modis(la), np.nan, la)
+    espera = MV.remuestrear_grilla(la, lo, rad[cfg["bandas"][0]], rad[cfg["bandas"][1]], g, en_grados=True)
     np.testing.assert_array_equal(mir, espera[0])
     np.testing.assert_array_equal(tir, espera[1])
 
