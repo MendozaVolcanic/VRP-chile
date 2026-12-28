@@ -38,6 +38,12 @@ for clave in mios:
                     raise RuntimeError(f"sin {p} ({len(gs)} en CMR)")
                 r[p[3:]] = fs[0]
             d = PM.read_modis_l1b(r["021KM"])
+            # banda 32 (12 micrones, D20: el NTI de los papers la usa y nosotros la 31): fila 11 de EV_1KM_Emissive
+            from pyhdf.SD import SD, SDC
+            em = SD(str(r["021KM"]), SDC.READ).select("EV_1KM_Emissive")
+            at, dn = em.attributes(), em[11].astype(np.float64)
+            assert at["band_names"].split(",")[10:12] == ["31", "32"], at["band_names"]
+            b32 = np.where(dn > 32767, np.nan, (dn - at["radiance_offsets"][11]) * at["radiance_scales"][11])
             lat, lon, ang = leer_geo_mxd03(r["03"])
             for o in por[clave]:
                 c = FAMILIAS["MODIS"]
@@ -46,7 +52,7 @@ for clave in mios:
                 f, col = np.nonzero(np.isfinite(dist) & (dist < 60))
                 w = (slice(f.min(), f.max() + 1), slice(col.min(), col.max() + 1))
                 np.savez_compressed(out / f"n_{o['id']:04d}.npz", lat_mxd03=lat[w], lon_mxd03=lon[w],
-                                    b21=np.asarray(d["band21"])[w], b22=np.asarray(d["band22"])[w], b31=np.asarray(d["band31"])[w],
+                                    b21=np.asarray(d["band21"])[w], b22=np.asarray(d["band22"])[w], b31=np.asarray(d["band31"])[w], b32=b32[w],
                                     linea=np.broadcast_to(np.arange(f.min(), f.max() + 1)[:, None], lat[w].shape),
                                     archivo=r["021KM"].name, **{a: v[w] for a, v in ang.items()})
         print("ok", clave, len(por[clave]), flush=True)
