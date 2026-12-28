@@ -92,7 +92,7 @@ dato; al sitio llega algunos minutos después.
 | 5 | Dueño institucional | Corre en una cuenta personal de GitHub y con un servicio externo que lo despierta | Acordar un responsable y un respaldo antes de apagar el scraper |
 | 6 | Los 42 volcanes preliminares | MIROVA no los tiene en la tabla que usamos: no hay con qué comparar | Mostrarlos como preliminares, sin usarlos para decidir solos |
 | 7 | Erupción grande | Lo más alto comparado aquí son unos 114 MW | Decirlo en el procedimiento y comparar a mano el primer evento mayor |
-| 8 | Cráter tapado por un foco lejano | El turno puede no enterarse de que el cráter también está tibio | Agregar en el tablero una nota «también hay calor en el cráter», sin cambiar la clase ni la potencia. Necesita el sí del dueño |
+| 8 | Cráter tapado por un foco lejano | El turno puede no fijarse en que el cráter también está tibio | Ya está en el tablero desde noviembre: la marca «también hay calor en la cumbre». Falta sólo contarlo en el procedimiento del turno |
 | 9 | Formato de salida | El tablero baja CSV con otras columnas que el scraper | Si OVDAS lee el CSV del scraper con un programa, publicar uno con las mismas columnas |
 
 Cifras recalculadas desde los datos crudos por un verificador que no vio este análisis: coinciden, salvo un denominador (6.260 en vez de 6.269 pasadas MODIS de noche). Lo de los
