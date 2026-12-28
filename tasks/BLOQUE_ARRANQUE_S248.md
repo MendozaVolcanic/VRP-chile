@@ -65,6 +65,9 @@ Ya tiene el texto y el gráfico para su grupo: `s247\paridad_mirova_noche.png`.
   triangulaciones al azar. Sin explicar: V375 sobre 50 MW y las 14 pasadas que publicamos con MIROVA en 0 (están en la prueba grande).
 - CONFIRMADO por un agente, sin verificador: `anterior` gana en 157 de 157 miniaturas nocturnas sobre 35 grados; los GeoTIFF de Terra dan 94 % de celdas idénticas con la regla por latitud y 15 % con la nuestra.
 - CONFIRMADO: MODIS de noche da 1,22 sobre 50 grados (n 27) y entre 0,97 y 1,04 bajo eso; VIIRS da 1,00 en todo ángulo.
+- Frente de Fable TERMINADO (`f4_mirada\INFORME.md`), sin verificador. MODIS de noche contra el archivo público de MIROVA de 2025: con las mismas celdas, la radiancia caliente coincide en 121 de 174 pasadas y el fondo sólo en 16 de esas 121
+  (VIIRS 375: 970 de 1.125). Prueba que decide: rehacer 120 a 255 grillas MODIS de 2025 y buscar la regla que reproduce `Tot_Lmir_bk`, eligiendo en meses impares y juzgando en pares. Aqua rápida difiere de la definitiva en 25 de 39 noches y 7 de 11 días.
+  Su diferencia entre SNPP y NOAA-20 se midió con los triángulos en metros: repetirla con grados.
 - SOSPECHA: de día MODIS conserva la otra copia (2 pasadas). MODIS usa otro fondo (media del anillo). La banda 32 en vez de la 31 (D20). V375 sobre 50 MW da 1,23 (n 5).
 - Con datos de NOAA corregidos, 4 pasadas V750 oblicuas empeoran con grados: mirarlas en la prueba grande.
 
