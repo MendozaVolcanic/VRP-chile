@@ -3263,7 +3263,8 @@ function buildCards() {
     badge.textContent = rotuloVolcan(level, d.records, v.name); badge.classList.toggle("rotulo-nube", /nub|actualizar/i.test(badge.textContent));   // S236   // S192: el criterio de S180, compartido con la barra y mosaico
     // S131 A2/A3: la tarjeta clasifica la ÚLTIMA pasada; el detalle, el máximo del período.
     badge.title = vrp > 0 ? "Nivel de la MAYOR detección de la última noche con calor (ventana 48 h). La página del volcán muestra el máximo del período, que puede ser mayor."
-                          : (sinActualizar(v.name) ? "" : "Sin detección en las últimas 48 h. ") + (lastTime ? "La última pasada medida va en el pie." : "Sin pasadas en este tablero.") + (vrp > 0 ? "" : " " + tituloNube(d.records, v.name));   // S222: «sin detección en 48 h» salió de la tarjeta; queda aquí
+                          : d.falla && d.falla.propio ? tituloNube(d.records, v.name) || "Sus datos no se pudieron leer: no se sabe si hubo calor."   // S245
+                          : "Sin detección en las últimas 48 h. " + (lastTime ? "La última pasada medida va en el pie." : "Sin pasadas en este tablero.") + (vrp > 0 ? "" : " " + tituloNube(d.records, v.name));   // S222: «sin detección en 48 h» salió de la tarjeta; queda aquí
     // S222 parte 5 (aprobado por Nicolás el 2026-12-13): en las tarjetas completas el rótulo de nivel va en la línea del
     // número, a la derecha («0.16 MW  MUY BAJO»), y sin detección ocupa esa línea; antes tenía una fila propia bajo el
     // nombre (#1332). POR QUÉ: una fila menos por tarjeta, y número y nivel se leen juntos. En las compactas de los

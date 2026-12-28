@@ -56,8 +56,11 @@ def test_con_la_relectura_fallida_no_se_afirma_calma(p):
 @con_node
 def test_el_globo_de_la_tarjeta_tampoco_dice_que_no_hubo_deteccion():
     i = noche.IDX.index("badge.title = vrp > 0 ?")
-    linea = noche.IDX[i:noche.IDX.index("\n", noche.IDX.index("\n", i) + 1)]
-    assert '(sinActualizar(v.name) ? "" : "Sin detección en las últimas 48 h. ")' in linea
+    exp = noche.IDX[i + len("badge.title = "):noche.IDX.index("\n", noche.IDX.index('"Sin detección en las últimas 48 h. " +', i))]
+    o = nube._modulo("const v={name:'X'},lastTime=null; const f=(vrp,d,previa)=>{const tituloNube=()=>previa; return " + exp.split(";   //")[0] + """;};
+process.stdout.write(JSON.stringify([f(0,{falla:{propio:'HTTP 500'}},'Es lo anterior.'),f(0,{falla:{propio:'HTTP 500'}},''),f(0,{falla:{propio:null}},''),f(0,{falla:null},''),f(2,{falla:{propio:'HTTP 500'}},'')]));""")
+    assert o[0] == "Es lo anterior." and o[1] == "Sus datos no se pudieron leer: no se sabe si hubo calor."
+    assert all(x.startswith("Sin detección en las últimas 48 h. Sin pasadas") for x in o[2:4]) and o[4].startswith("Nivel de la MAYOR")
 
 
 @con_node
