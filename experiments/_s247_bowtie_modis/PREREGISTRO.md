@@ -21,7 +21,7 @@ Todas las pasadas MODIS de los 11 volcanes con alerta en la tabla de MIROVA, de 
 
 - `anterior`: se quita del barrido lo que el anterior ya cubrió.
 - `siguiente`: se quita lo que el siguiente cubre.
-- `central`: de cada par de barridos que se pisan se conserva la copia del detector más cercano al centro de su barrido. Es
+- `central`: la franja común se corta por la mitad y cada barrido conserva su lado, sin quitar nunca las dos copias. Es
   la poda simétrica que VIIRS hace a bordo.
 
 Se corre el código de producción (`calcular_vrp_granulo`) con los mismos ángulos de la pasada; sólo cambia qué píxeles entran.

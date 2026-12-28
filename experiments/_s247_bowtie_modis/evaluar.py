@@ -43,7 +43,8 @@ def quitar(lat, lon, linea, epsg):
             hi, lo = np.nanmax(u[f], 0), np.nanmin(u[g], 0)
             corte, pisa = (hi + lo) / 2, hi > lo
             q["central"][f] |= pisa & (u[f] > corte)
-            q["central"][g] |= pisa & (u[g] <= corte)
+            # del siguiente sólo sale lo que el anterior todavía cubre: quitar las dos copias abriría un hueco (S162, método B)
+            q["central"][g] |= pisa & (u[g] <= np.nanmax(np.where(u[f] > corte, np.nan, u[f]), 0))
     return q
 
 
