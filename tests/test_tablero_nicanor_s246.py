@@ -26,6 +26,7 @@ FRONT = RAIZ / "frontend"
 _m = importlib.util.spec_from_file_location("mosaico_s221_para_s246", RAIZ / "tests" / "test_mosaico_53_s221.py")
 M = importlib.util.module_from_spec(_m)
 _m.loader.exec_module(M)
+VOLC = (FRONT / "volcanes.js").read_text(encoding="utf-8")
 REAL = Path(os.environ.get("VRP_CHILLAN_JSON", "C:/vrp-trabajo/temporales/s246/cmp/data/mirova_equivalent/NevadosDeChillan.json"))
 CAB = "".join("const %s = require(%s);\n" % (n, json.dumps(str(FRONT / f))) for n, f in (
     ("VO", "volcanes.js"), ("CU", "cumbre.js"), ("MM", "mapa_mosaico.js"), ("TG", "tarjeta_grafico.js"),
@@ -89,6 +90,13 @@ def test_todos_los_puntos_de_carga_la_llaman():
         assert len(cargas) == n
         for i in cargas:
             assert "if (v.crater_activo) medirDesdeCraterActivo(" in lineas[i], lineas[i][:120]
+
+
+def test_el_despliegue_sigue_leyendo_la_lista():
+    # podar_sitio_pages.py y vigilar_pages_servido.py leen volcanes.js como texto: con llaves anidadas no reconocen la lista.
+    ini = VOLC.index("const VOLCANOES_ALL = [")
+    entrada = next(x for x in VOLC[ini:].split("\n") if 'name: "NevadosDeChillan"' in x)
+    assert entrada.count("{") == 1 and "crater_lat: -36.8673" in entrada and VOLC.count("-36.8673") == 1
 
 
 def _idx(*nombres):

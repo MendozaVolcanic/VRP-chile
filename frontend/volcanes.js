@@ -36,7 +36,7 @@ const VOLCANOES_ALL = [
   { name: "CerroAzulQuizapu",     display: "Cerro Azul-Quizapu",     region: "Maule",         lat: -35.653, lon: -70.761, radius_km: 10 },
   { name: "LagunaDelMaule",       display: "Laguna del Maule",       region: "Maule",         lat: -36.056836, lon: -70.501398, radius_km: 15 },   // S183: las de volcanoes.yaml (antes a 8,2 km)
   { name: "NevadoDeLongavi",      display: "Nevado de Longaví",      region: "Maule",         lat: -36.193, lon: -71.161, radius_km: 10 },
-  { name: "NevadosDeChillan",     display: "Nevados de Chillán",     region: "Ñuble",         lat: -36.863, lon: -71.377, radius_km: 25, inner_radius_km: 5, vent_radius_km: 2, hasMirova: true,  vent_lat: -36.863, vent_lon: -71.377, crater_activo: { nombre: "cráter Nicanor", lat: -36.8673, lon: -71.3776 } },   // S246: sólo para mostrar «km del cráter» (medirDesdeCraterActivo, abajo)
+  { name: "NevadosDeChillan",     display: "Nevados de Chillán",     region: "Ñuble",         lat: -36.863, lon: -71.377, radius_km: 25, inner_radius_km: 5, vent_radius_km: 2, hasMirova: true,  vent_lat: -36.863, vent_lon: -71.377, crater_nombre: "cráter Nicanor", crater_lat: -36.8673, crater_lon: -71.3776 },   // S246: sólo para mostrar «km del cráter» (medirDesdeCraterActivo, abajo)
   { name: "Antuco",               display: "Antuco",                 region: "Biobío",        lat: -37.406, lon: -71.349, radius_km: 10 },
   { name: "Copahue",              display: "Copahue",                region: "Biobío",        lat: -37.856, lon: -71.183, radius_km: 25, inner_radius_km: 4, vent_radius_km: 2, hasMirova: true,  vent_lat: -37.856, vent_lon: -71.183 },
   { name: "Callaqui",             display: "Callaqui",               region: "Biobío",        lat: -37.930, lon: -71.450, radius_km: 10 },
@@ -70,6 +70,7 @@ const VOLCANOES_ALL = [
 // data/mirova_equivalent (NRT cada hora); los demás, data/sombra_34 (vía «código MIROVA», diaria), sin referencia de MIROVA,
 // cumbre de 5 km (D5) y grilla de unos 51 km. S190, D1 opción 1a (Nicolás, 2026-11-17): la lista son los 43 de la RNVV;
 // Olca-Paruma y Putana (active: false en volcanoes.yaml) no se muestran y quedan en VOLCANOES_ALL por si D1 cambia.
+for (const v of VOLCANOES_ALL) if (v.crater_nombre) v.crater_activo = { nombre: v.crater_nombre, lat: v.crater_lat, lon: v.crater_lon };   // S246: plano en la lista porque el despliegue la lee como texto, sin llaves anidadas (podar_sitio_pages.py, vigilar_pages_servido.py)
 const VOLCANOES = VOLCANOES_ALL.filter(v => !["OlcaParuma", "Putana"].includes(v.name)).map(v => v.hasMirova ? v : Object.assign({}, v, { fuente: "sombra_34", inner_radius_km: 5, radius_km: 25 }));
 
 // S246 (aprobado por Nicolás el 2026-12-28): «km del cráter» medido desde el cráter activo, en el volcán que lo trae (`crater_activo`).
