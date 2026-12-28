@@ -16,7 +16,7 @@ S247 coordinó el 28-dic de 13:22 a 15:30 UTC y cerró por contexto. Bitácora c
 | **MODIS: fondo** | el fondo del `.m` no es el de MIROVA en MODIS (agente Fable, sin terminar) | `s247\f4_mirada\NOTA.md` |
 | Prueba grande VIIRS (1.232 pasadas) | corriendo en GitHub | run 52324850508 |
 | Recortes MODIS (216 pasadas) | corriendo en GitHub | run 52324957630 |
-| Grupo a de 2024 (12 volcanes) | quedaban 2 tramos, 0 rojos | run 52168601576 |
+| Grupo a de 2024 (12 volcanes) | **terminado y bajado**, 252 de 252, sin rojos (`historia_atras\2024_a`); sin publicar | run 52168601576 |
 
 ## b. Cola, en orden
 
@@ -37,6 +37,7 @@ S247 coordinó el 28-dic de 13:22 a 15:30 UTC y cerró por contexto. Bitácora c
 ## c. Aprobado por Nicolás
 
 - 2026-12-28: dejar programado en GitHub el reproceso de la historia durante la semana. S247 lo dejó hecho y después lo pausó: lo que se procese con los triángulos en metros habría que rehacerlo.
+- 2026-12-28: **mantener la cola en pausa** hasta decidir el cambio del detector.
 - 2026-12-28: investigar la paridad de día con agentes y sesiones en paralelo, incluido Fable (`tasks/S247_PLAN_PARIDAD_DIA.md`).
 - 2026-12-28: publicar el archivo para OVDAS (hecho).
 - Siguen las aprobaciones de la sección c del bloque S247. A45 rige: ningún cambio del detector sin su sí.
@@ -46,7 +47,7 @@ S247 coordinó el 28-dic de 13:22 a 15:30 UTC y cerró por contexto. Bitácora c
 | # | Pregunta | Recomendación | Desde |
 |---|---|---|---|
 | 1 | Cambiar los triángulos a grados en el detector | Sí, si la prueba grande cumple y el verificador confirma | 28-dic |
-| 2 | Mantener la cola en pausa hasta decidir lo anterior | Sí: son horas, y evita rehacer hasta 9 días de proceso | 28-dic |
+| 2 | Mantener la cola en pausa hasta decidir lo anterior | **RESUELTA: aprobado el 2026-12-28** | 28-dic |
 | 3 | Publicar ya el grupo a de 2024 o recalcularlo | Esperar la decisión 1 | 28-dic |
 | 4 | Captura de la tabla de OVDAS: base, columnas, si guardan ceros, hora UTC o de Chile | Una captura basta | 28-dic |
 | 5 | PC de OVDAS siempre encendido, con internet y permiso de escritura | La clave la ponen ellos, nunca en el repo | 28-dic |
