@@ -44,3 +44,17 @@ Medida: valor absoluto del logaritmo de nuestra potencia sobre la de MIROVA, por
 Si no CUMPLE, D28 queda descartada como causa de la dispersión y no se prueba otra variante con esta cohorte.
 
 Adenda, antes de tener recortes: se suman 5 pasadas MODIS diurnas de marzo a agosto (D39, S234). Sólo informan.
+
+## Adenda 2 (2026-12-28 15:12 UTC, antes de tener recortes y sin haber visto ninguna potencia)
+
+La imagen que publica MIROVA ya dijo cuál es su método, sin mirar potencias (`C:\vrp-trabajo\temporales\s247\f2_imagen\INFORME.md`): de noche
+conserva la copia del barrido anterior en 157 de 157 pasadas sobre 35 grados, y triangula en grados de latitud y longitud. Sus GeoTIFF de Terra dan 94 % de
+celdas idénticas con esa regla y 15 % con la nuestra. Por eso la elección en la mitad A ya no hace falta.
+
+- **Brazo principal de noche, `mirova_noche`:** por columna se borra del barrido toda fila cuya latitud no pasa la última del barrido anterior, y se triangula
+  en grados. Se juzga contra `hoy` en TODAS las pasadas nocturnas de 0,5 MW o más sobre 35 grados, con los umbrales de la regla 2 y el veto de la regla 3.
+- **Predicción de día, escrita antes:** gana `mirova_dia`, la regla en espejo (conserva la copia del barrido siguiente), también en grados. Se informa la mediana
+  de |ln(razón)| de `hoy`, `mirova_noche` y `mirova_dia`, y cuántas alertas recupera y cuántas enciende cada uno. No basta para adoptar: el método de día lo
+  tiene que decir primero la imagen, con esos mismos recortes.
+- **Informa:** `grados` (sin quitar nada) contra `hoy`, bajo 35 grados. Y la banda 32 en vez de la 31 (D20), con y sin lo anterior, de día.
+- La regla original de las mitades se corre igual y se informa.

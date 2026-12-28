@@ -14,10 +14,44 @@ AQUI = Path(__file__).resolve().parent
 RAIZ = AQUI.parents[1]
 os.environ["VRP_PROFILE"] = "mirova_equivalent"
 sys.path.insert(0, str(RAIZ))
+import pipeline.mirova_v750_codigo as MV  # noqa: E402
 from pipeline.mirova_v750_codigo import calcular_vrp_granulo, grilla_del_volcan, FAMILIAS  # noqa: E402
 from pipeline.process_modis import merge_mir_bands  # noqa: E402
 
 METODOS = ("todos", "anterior", "siguiente", "central")
+# adenda 2: nombre -> (qué se quita, triangular en grados, banda TIR)
+BRAZOS = {"hoy": ("todos", False, "b31"), "grados": ("todos", True, "b31"), "mirova_noche": ("lat_anterior", True, "b31"),
+          "mirova_dia": ("lat_siguiente", True, "b31"), "hoy_b32": ("todos", False, "b32"), "mirova_noche_b32": ("lat_anterior", True, "b32"),
+          "mirova_dia_b32": ("lat_siguiente", True, "b32")}
+_UTM = MV.remuestrear_grilla
+
+
+def remuestrear_grados(lat, lon, mir, tir, grilla, radio_km=MV.RADIO_RECORTE_KM):
+    """Como remuestrear_grilla, con el Delaunay sobre (lon, lat): así arma MIROVA sus triángulos (frente 2, GeoTIFF de Terra)."""
+    from pyproj import Transformer
+    from scipy.interpolate import griddata
+    n, paso = int(grilla["n"]), float(grilla["paso"])
+    sel = np.isfinite(lat) & (MV._haversine(lat, lon, grilla["centro_lat"], grilla["centro_lon"]) < radio_km)
+    X, Y = np.meshgrid(grilla["ul_x"] + paso * (np.arange(n) + 0.5), grilla["ul_y"] - paso * (np.arange(n) + 0.5))
+    LO, LA = Transformer.from_crs(f"EPSG:{grilla['epsg']}", "EPSG:4326", always_xy=True).transform(X, Y)
+    out = []
+    for v in (mir, tir):
+        ok = sel & np.isfinite(v)
+        out.append(griddata(np.column_stack([lon[ok], lat[ok]]), v[ok], (LO, LA), method="linear"))
+    return tuple(out)
+
+
+def quitar_por_latitud(lat, linea):
+    """Regla que reproduce los GeoTIFF: la fila sale si su latitud no pasa la última del barrido anterior; y su espejo."""
+    b = linea[:, 0] // 10
+    F = {s: np.nonzero(b == s)[0] for s in np.unique(b)}
+    ss = sorted(F)
+    L = lat * np.sign(np.nanmedian(np.diff([np.nanmean(lat[F[s]]) for s in ss if len(F[s]) == 10])))
+    a, d = np.zeros(L.shape, bool), np.zeros(L.shape, bool)
+    for s, t in zip(ss, ss[1:]):
+        a[F[t]] = L[F[t]] <= np.nanmax(L[F[s]], 0)
+        d[F[s]] = L[F[s]] >= np.nanmin(L[F[t]], 0)
+    return {"lat_anterior": a, "lat_siguiente": d}
 
 
 def quitar(lat, lon, linea, epsg):
@@ -63,7 +97,37 @@ def correr(args):
                                  volc["inner_radius_km"], o["sensor"], grilla=g, familia="MODIS")
         out[m] = {"mw": (r or {}).get("vrp_mw") or 0.0, "clase": (r or {}).get("distance_class"), "quita": float(q[m].mean()),
                   "npix": (r or {}).get("n_anomalous_pixels")}
+    q.update(quitar_por_latitud(z["lat_mxd03"], z["linea"]))
+    for b, (m, grados, tir) in BRAZOS.items():
+        MV.remuestrear_grilla = remuestrear_grados if grados else _UTM
+        r = MV.calcular_vrp_granulo({"MIR": rad["MIR"], "TIR": z[tir]}, np.where(q[m], np.nan, z["lat_mxd03"]), z["lon_mxd03"], ang, o["volcan"],
+                                    volc["vent_lat"], volc["vent_lon"], volc["inner_radius_km"], o["sensor"], grilla=g, familia="MODIS") or {}
+        out[b] = {"mw": r.get("vrp_mw") or 0.0, "clase": r.get("distance_class"), "npix": r.get("n_anomalous_pixels"),
+                  "margen": ((r.get("diag_codigo_mirova") or {}).get("s1") or {}).get("celda_decisiva")}
+    MV.remuestrear_grilla = _UTM
     return o["id"], out
+
+
+def juzgar(R, objs, e):
+    """Adenda 2."""
+    S = [i for i in R if objs[i]["luz"] == "noche" and objs[i]["mirova_mw"] >= 0.5 and objs[i]["z"] > 35]
+    el = "mirova_noche"
+    mt, me = (st.median(e(i, m) for i in S) for m in ("hoy", el))
+    g, p = sum(e(i, el) < e(i, "hoy") - 1e-9 for i in S), sum(e(i, el) > e(i, "hoy") + 1e-9 for i in S)
+    r50 = {m: round(st.median(R[i][m]["mw"] / objs[i]["mirova_mw"] for i in S if objs[i]["z"] > 50), 3) for m in ("hoy", el)}
+    pierde = [i for i in R if objs[i]["luz"] == "noche" and objs[i]["mirova_mw"] >= 1 and objs[i]["pub"] and not (R[i][el]["mw"] > 0 and R[i][el]["clase"] == "summit")]
+    ok = me <= 0.75 * mt and g > p and signos(g, p) < 0.05 and 0.9 <= r50[el] <= 1.1 and not pierde
+    print(f"ADENDA 2, NOCHE n {len(S)}: |ln| {mt:.4f} -> {me:.4f} | gana {g} pierde {p} p {signos(g, p):.2g} | sobre 50 {r50} | perdidas {pierde} |", "CUMPLE" if ok else "NO CUMPLE")
+    for luz in ("noche", "dia"):
+        for lo, hi in ((0, 35), (35, 90)):
+            T = [i for i in R if objs[i]["luz"] == luz and objs[i]["mirova_mw"] >= 0.5 and objs[i]["pub"] and lo <= objs[i]["z"] < hi]
+            print("INFORMA", luz, f"{lo}-{hi} n {len(T)}")
+            for m in BRAZOS if T else ():
+                x = [R[i][m]["mw"] / objs[i]["mirova_mw"] for i in T if R[i][m]["mw"] > 0]
+                print(f"   {m:18s} razón {st.median(x):.3f} |ln| {st.median(e(i, m) for i in T):.3f} dentro de 10 % {sum(.9 <= v <= 1.1 for v in x) / len(T):.2f} vistas {len(x)}")
+        for t, f in (("MIROVA alerta y callamos", lambda i: objs[i]["mirova_mw"] > 0 and not objs[i]["pub"]), ("MIROVA 0 y publicamos", lambda i: objs[i]["mirova_mw"] == 0)):
+            T = [i for i in R if objs[i]["luz"] == luz and f(i)]
+            print("INFORMA", luz, t, {m: f"{sum(R[i][m]['mw'] > 0 for i in T)} de {len(T)}" for m in BRAZOS})
 
 
 def signos(g, p):
@@ -93,6 +157,7 @@ def main():
         return
     (AQUI / "resultado.json").write_text(json.dumps(R, indent=0), encoding="utf-8")
     e = lambda i, m: abs(math.log(max(R[i][m]["mw"], 0.01) / objs[i]["mirova_mw"]))   # noqa: E731
+    juzgar(R, objs, e)
     base = [i for i in R if objs[i]["luz"] == "noche" and objs[i]["mirova_mw"] >= 0.5]
     par = lambda i: int(objs[i]["hora_utc"][8:10]) % 2 == 0   # noqa: E731
     A, B = [i for i in base if objs[i]["z"] > 35 and not par(i)], [i for i in base if objs[i]["z"] > 35 and par(i)]
