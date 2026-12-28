@@ -28,7 +28,7 @@
 const fs = require('fs'), path = require('path'), vm = require('vm'), zlib = require('zlib'), crypto = require('crypto');
 const [DAT, FE, OUT] = process.argv.slice(2, 5).map(p => path.resolve(p));
 const DIAS_RECIENTE = 60;   // NASA reemplaza lo provisorio en días; 60 deja margen si el programa estuvo detenido
-const COLUMNAS = ['volcan', 'sensor', 'satelite', 'hora_utc', 'vrp_mw', 'distancia_km', 'ubicacion', 'turno', 'version', 'actualizado_utc'];
+const COLUMNAS = ['volcan', 'sensor', 'satelite', 'hora_utc', 'vrp_mw', 'distancia_km', 'ubicacion', 'turno', 'version', 'aviso', 'actualizado_utc'];
 const UBICACION = { crater: 'cumbre', fuera: 'lejana', nada: 'sin_deteccion', no_publicada: 'sin_deteccion',
                     no_medido: 'sin_medir', sin_datos: 'sin_medir', reflejo: 'sin_medir' };
 const SATELITE = { TERRA: 'Terra', AQUA: 'Aqua', SNPP: 'Suomi NPP', NOAA20: 'NOAA-20', NOAA21: 'NOAA-21' };
@@ -71,6 +71,12 @@ function sensorYSatelite(s) {   // «VIIRS_SNPP» a secas es el de 375 m: escrit
   if (!SATELITE[sat] || !['MODIS', 'VIIRS'].includes(familia)) throw new Error('sensor desconocido: ' + s);
   return [familia === 'MODIS' ? 'MODIS' : v750 ? 'VIIRS750' : 'VIIRS375', SATELITE[sat]];
 }
+// POR QUÉ `aviso`: con el sensor saturado, con parte del cráter sin medir o sin fondo que restar, la cifra no es una medición
+// limpia. El tablero lo marca en esas pasadas (crater_no_medido.js); sin la marca, la base la guardaría como cualquier otra.
+function avisoDe(p) {
+  const c = p.cnm || {};
+  return [c.nSat ? 'saturado' : '', c.nMir || c.sinPosicion ? 'crater_incompleto' : '', p.fne ? 'fondo_no_estimado' : ''].filter(Boolean).join(' ');
+}
 function filasDe(v, records) {
   const porClave = new Map(records.map(r => [r.datetime_utc + '|' + r.sensor, r]));
   if (porClave.size !== records.length) throw new Error('pasadas repetidas');
@@ -82,7 +88,8 @@ function filasDe(v, records) {
     const calor = ubicacion === 'cumbre' || ubicacion === 'lejana';
     return [v.name, ...sensorYSatelite(p.sensor), hora(p.dt), calor ? p.y : ubicacion === 'sin_medir' ? '' : 0,
             calor && p.distCrater != null ? p.distCrater : '', ubicacion, p.dia ? 'dia' : 'noche',
-            Provisorio.esProvisorio(r) ? 'provisoria' : r.product_version ? 'definitiva' : '', hora(r.processed_utc)];
+            Provisorio.esProvisorio(r) ? 'provisoria' : r.product_version ? 'definitiva' : '',
+            ubicacion === 'sin_medir' ? '' : avisoDe(p), hora(r.processed_utc)];
   });
 }
 
@@ -131,14 +138,17 @@ const GRUPOS = { vrp: V.VOLCANOES.filter(v => !preliminar(v)), preliminares: V.V
 if (!GRUPOS.vrp.length || !GRUPOS.preliminares.length) throw new Error('volcanes.js sin alguno de los dos grupos');
 fs.mkdirSync(OUT, { recursive: true });
 const ahora = new Date(), desde = hora(new Date(ahora - DIAS_RECIENTE * 86400000).toISOString().slice(0, 16));
-const estado = { generado_utc: hora(ahora.toISOString().slice(0, 19)), columnas: COLUMNAS, archivos: {}, volcanes: {}, sin_dato: [] };
+const estado = { generado_utc: hora(ahora.toISOString().slice(0, 19)), columnas: COLUMNAS, ultima_pasada_utc: {}, archivos: {}, volcanes: {}, sin_dato: [] };
 for (const [grupo, volcanes] of Object.entries(GRUPOS)) {
   const partes = { reciente: [], historia: [] };
+  estado.ultima_pasada_utc[grupo] = '';
   for (const v of volcanes) {
     try {
       const filas = filasDe(v, leerVolcan(v));
       for (const f of filas) { const l = f.join(',') + '\n'; partes.historia.push(l); if (f[3] >= desde) partes.reciente.push(l); }
-      estado.volcanes[v.name] = { nombre: v.display, preliminar: preliminar(v), primera_pasada_utc: filas[0][3], ultima_pasada_utc: filas[filas.length - 1][3],
+      const ultima = filas[filas.length - 1][3];
+      if (ultima > estado.ultima_pasada_utc[grupo]) estado.ultima_pasada_utc[grupo] = ultima;
+      estado.volcanes[v.name] = { nombre: v.display, preliminar: preliminar(v), primera_pasada_utc: filas[0][3], ultima_pasada_utc: ultima,
         radio_cumbre_km: v.inner_radius_km, distancia_desde: v.crater_activo ? v.crater_activo.nombre : preliminar(v) ? 'punto del catálogo' : 'cráter',
         distancia_lat: (v.crater_activo || {}).lat ?? v.vent_lat ?? v.lat, distancia_lon: (v.crater_activo || {}).lon ?? v.vent_lon ?? v.lon };
     } catch (e) {

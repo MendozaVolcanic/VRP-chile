@@ -27,6 +27,7 @@ Columnas
   ubicacion        cumbre, lejana, sin_deteccion o sin_medir
   turno            dia o noche, según si el Sol estaba sobre el horizonte
   version          provisoria (dato rápido de NASA) o definitiva
+  aviso            vacío si la cifra es normal; si no, saturado, crater_incompleto o fondo_no_estimado
   actualizado_utc  cuándo se calculó esta fila
 
 Texto UTF-8, separado por comas, con punto decimal.
@@ -40,7 +41,11 @@ Cómo leerlo
 4. sin_medir: la pasada existió pero no se pudo medir. vrp_mw va VACÍO. No reemplazarlo por 0: parecería un volcán
    tranquilo.
 5. Las nubes tapan el calor y no quedan marcadas: un 0 no asegura que el volcán esté frío.
-6. De día el reflejo del Sol y el suelo caliente estorban. Hay pasadas de
+6. aviso con texto: la cifra no es una medición limpia. saturado: el sensor llegó a su tope y el calor real puede ser
+   otro. crater_incompleto: faltó medir parte del cráter y el calor real puede ser mayor. fondo_no_estimado: no hubo
+   suelo frío que restar y la cifra puede estar alta. Puede traer más de uno, separados por un espacio.
+7. Si una pasada no aparece en el archivo, no se sabe qué hubo: tampoco es un 0.
+8. De día el reflejo del Sol y el suelo caliente estorban. Hay pasadas de
    día sólo en los 11, desde el 2026-09-01.
 
 
@@ -48,12 +53,16 @@ Cómo cargarlo en una base
 -------------------------
 - La clave de una fila es volcan + sensor + satelite + hora_utc. No se repite dentro de un archivo.
 - Una pasada vuelve a venir cuando NASA publica su versión definitiva o cuando se reprocesa: trae la misma clave y otro
-  actualizado_utc, y su potencia puede cambiar. Hay que actualizar la fila que ya está, no agregar otra.
+  actualizado_utc, y su potencia puede cambiar. Hay que actualizar la fila que ya está, no agregar otra. Conviene
+  comparar todas las columnas: la distancia o la ubicación pueden corregirse sin que cambie actualizado_utc.
 - La primera vez, cargar vrp_historia.csv. Después, leer vrp_reciente.csv cada 15 minutos o más. Conviene volver a
-  cargar la historia una vez por semana, porque a veces se reprocesan fechas de más de 60 días.
+  cargar la historia una vez al día, de madrugada, porque a veces se reprocesan fechas de más de 60 días.
 - Antes de cargar, comprobar que el sha256 del archivo bajado sea el de estado.json. Si no coincide, el sitio se estaba
   actualizando: esperar unos minutos y bajar los dos de nuevo.
-- Si generado_utc tiene más de 6 horas, el sitio está detenido: avisar, y no leer la falta de filas nuevas como calma.
+- Mirar dos horas en estado.json, porque se detienen por separado. generado_utc: con más de 6 horas, el sitio no se está
+  actualizando. ultima_pasada_utc de vrp: con más de 18 horas, no están llegando pasadas nuevas (lo normal es un hueco
+  de hasta 11 horas, más la demora de NASA). La de los preliminares se procesa una vez al día: el límite son 48 horas.
+  En esos casos hay que avisar, y no leer la falta de filas nuevas como calma.
 - Si un volcán aparece en la lista sin_dato de estado.json, esa vez no se pudo leer. No borrar lo que ya está en la base.
 
 
@@ -62,6 +71,7 @@ Desde dónde se mide la distancia
 Desde el cráter en los 11, y desde el punto del catálogo en los preliminares. En Nevados de Chillán se mide desde el
 cráter Nicanor, donde está la erupción. Las coordenadas de cada punto están en estado.json.
 
-Cumbre o lejana se decide como en el tablero, contra el centro de la grilla de MIROVA cuando la pasada lo trae. Ese
-centro puede estar a cientos de metros del cráter; por eso una fila puede decir cumbre con una distancia algo mayor que
-el radio. Vale lo que dice ubicacion.
+Cumbre o lejana se decide como en el tablero, contra el centro de la grilla de MIROVA cuando la pasada lo trae, y no
+contra el cráter. En Puyehue-Cordón Caulle y Tupungatito los dos puntos están a varios kilómetros. Por eso unas pocas
+filas dicen cumbre con una distancia mayor que el radio, y otras dicen lejana con una menor. No hay que recalcular la
+ubicación desde distancia_km: vale lo que dice ubicacion.

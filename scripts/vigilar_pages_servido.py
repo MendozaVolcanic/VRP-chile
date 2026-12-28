@@ -147,7 +147,16 @@ def exigidos(volcanes):
 
 def faltantes(ruta_tar, manifiesto):
     """[{archivo, detalle}] de lo exigido que no viene en el artefacto."""
-    texto = ""
+    texto, sin_leer = "", []
+    if "data/ovdas/estado.json" in manifiesto:   # S247: los CSV salen igual si un volcán no se pudo leer, y sin esto nadie lo nota
+        with tarfile.open(ruta_tar, "r") as t:
+            for miembro in t:
+                if miembro.isfile() and miembro.name in ("data/ovdas/estado.json", "./data/ovdas/estado.json"):
+                    try:
+                        sin_leer = json.loads(t.extractfile(miembro).read()).get("sin_dato") or []
+                    except (ValueError, AttributeError):
+                        sin_leer = ["estado.json ilegible"]
+                    break
     if "volcanes.js" in manifiesto:
         with tarfile.open(ruta_tar, "r") as t:
             for miembro in t:
@@ -156,6 +165,8 @@ def faltantes(ruta_tar, manifiesto):
                     break
     volcanes = volcanes_del_tablero(texto)
     out = [{"archivo": n, "detalle": FALTA} for n in exigidos(volcanes) if n not in manifiesto]
+    if sin_leer:
+        out.append({"archivo": "data/ovdas/estado.json", "detalle": "la base de OVDAS queda sin: " + ", ".join(map(str, sin_leer))})
     if not any(volcanes.values()) or all(volcanes.values()):
         out.append({"archivo": "volcanes.js", "detalle": "no se pudo leer la lista de volcanes del tablero: no se sabe qué archivos exigir"})
     return out

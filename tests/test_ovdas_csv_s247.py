@@ -13,10 +13,12 @@ import csv
 import datetime as dt
 import gzip
 import hashlib
+import importlib.util
 import json
 import re
 import shutil
 import subprocess
+import tarfile
 from pathlib import Path
 
 import pytest
@@ -74,6 +76,29 @@ def test_cada_estado_va_a_su_ubicacion_y_lo_no_medido_queda_vacio(tmp_path):
     assert f[0]["hora_utc"] == f"{HOY} 06:00:00" and f[0]["actualizado_utc"] == f"{HOY} 09:00:01"
 
 
+def test_la_cifra_que_no_es_una_medicion_limpia_lleva_aviso(tmp_path):
+    d = lambda **k: {"diag_codigo_mirova": k}   # noqa: E731
+    _, sal = _armar(tmp_path, {("mirova_equivalent", "Villarrica"): [
+        _r("06:00"), _r("06:10", **d(px_saturados_crater=2)), _r("06:20", **d(px_mir_hueco_crater=1)),
+        _r("06:30", **d(px_saturados_crater=1, px_mir_hueco_crater=1)), _r("06:40", 0, **d(px_mir_hueco_crater=1))]})
+    f = _leer(sal, "vrp_reciente.csv", "Villarrica")
+    assert [(x["ubicacion"], x["aviso"]) for x in f] == [("cumbre", ""), ("cumbre", "saturado"), ("cumbre", "crater_incompleto"),
+                                                         ("cumbre", "saturado crater_incompleto"), ("sin_medir", "")]
+
+
+@pytest.mark.parametrize("sin_dato,avisos", [([], 0), (["Copahue"], 1)])
+def test_la_vigilancia_avisa_si_un_volcan_quedo_sin_leer(tmp_path, sin_dato, avisos):
+    s = importlib.util.spec_from_file_location("vig_s247", RAIZ / "scripts" / "vigilar_pages_servido.py")
+    m = importlib.util.module_from_spec(s)
+    s.loader.exec_module(m)
+    e = tmp_path / "estado.json"
+    e.write_text(json.dumps({"sin_dato": sin_dato}), encoding="utf-8")
+    with tarfile.open(tmp_path / "a.tar", "w") as t:
+        t.add(e, "./data/ovdas/estado.json")
+    out = [x for x in m.faltantes(tmp_path / "a.tar", m.manifiesto_desde_tar(tmp_path / "a.tar")) if "base de OVDAS queda sin" in x["detalle"]]
+    assert len(out) == avisos and all("Copahue" in x["detalle"] for x in out)
+
+
 def test_dia_y_noche(tmp_path):
     _, sal = _armar(tmp_path, {("mirova_equivalent", "Lascar"): [_r("06:00"), _r("17:30")]})
     assert [x["turno"] for x in _leer(sal, "vrp_reciente.csv", "Lascar")] == ["noche", "dia"]
@@ -122,7 +147,7 @@ def test_un_volcan_ilegible_se_nombra_y_los_demas_salen(tmp_path):
 def test_estado_trae_la_huella_y_las_filas_de_cada_archivo(tmp_path):
     _, sal = _armar(tmp_path, {})
     e = json.loads((sal / "estado.json").read_text(encoding="utf-8"))
-    assert len(e["archivos"]) == 4
+    assert len(e["archivos"]) == 4 and e["ultima_pasada_utc"] == {g: f"{HOY} 06:00:00" for g in ("vrp", "preliminares")}
     for n, a in e["archivos"].items():
         b = (sal / n).read_bytes()
         assert (a["bytes"], a["sha256"], a["filas"]) == (len(b), hashlib.sha256(b).hexdigest(), b.count(b"\n") - 1)
