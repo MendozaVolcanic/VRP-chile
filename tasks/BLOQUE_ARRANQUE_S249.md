@@ -19,7 +19,7 @@ S248 coordinó el 28-dic de 16:16 a 19:10 UTC y cerró por contexto. Bitácora c
 
 ### a.1 Estado del PR 1526 al cerrar
 
-PENDIENTE_1526
+**MERGEADO** el 2026-12-28T19:15:17Z (`9255fc0bb`), main en v1.448. Con él entraron MODIS, las tarjetas y Aqua. **Nada de esto se ha visto todavía en producción**: ni un record nuevo ni las tarjetas en el sitio. Es el punto 1 de la cola.
 
 ## b. Cola, en orden
 
