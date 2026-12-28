@@ -410,7 +410,7 @@ function pasadasQueMidieron(records) { return (records || []).filter(r => lastEv
 // S245 (Codex, ronda 19, B-10 y V19-B2-702). POR QUÉ: si el archivo del volcán no se pudo volver a leer, lo que hay es la
 // lectura anterior, y «Sin anomalía» afirma calma con datos viejos. Sólo cambia el rótulo; una detección ya leída se queda.
 const NO_SE_ACTUALIZO = "No se pudo actualizar";
-function sinActualizar(nombre) { const f = (allData[nombre] || {}).falla; return !!(f && f.propio); }
+function sinActualizar(nombre) { const f = (allData[nombre] || {}).falla; return !!(f && f.propio && f.propioConservado); }
 function rotuloVolcan(level, records, nombre) {
   const base = rotuloNivel(level, lastEventTime(records), lastEventTime(records, true));
   if (base === "Sin anomalía" && sinActualizar(nombre)) return NO_SE_ACTUALIZO;
@@ -653,7 +653,8 @@ function titularVRP(records, innerKm) {
   const u = latestVRP(records, innerKm);
   return typeof MayorNoche === "undefined" ? u : MayorNoche.titular(u, records, r => { const d = latestVRP([r], innerKm, false, -Infinity);   // sin el corte de 48 h: partiría la noche
     return d.max > 0 ? d : null; }, {
-    parse: parseUtcMs, vrp: d => d.max, nivel: x => getLevel(x).key, noMidio: r => !!(r.diag_codigo_mirova && r.diag_codigo_mirova.motivo_vacio) || (typeof CraterNoMedido !== "undefined" && CraterNoMedido.esNoMedido(CraterNoMedido.craterNoMedido(r))),   // S245 (B-01), igual que index
+    parse: parseUtcMs, vrp: d => d.max, nivel: x => getLevel(x).key, noMidio: r => !!(r.diag_codigo_mirova && r.diag_codigo_mirova.motivo_vacio),
+    hueco: r => typeof CraterNoMedido !== "undefined" && CraterNoMedido.esNoMedido(CraterNoMedido.craterNoMedido(r)),   // S245 (B-01), igual que index
     enCumbre: r => typeof CumbreTablero !== "undefined" && !!CumbreTablero.calorEnCumbre(r, innerKm) });   // S244
 }
 function lineasDeNoche(det) {

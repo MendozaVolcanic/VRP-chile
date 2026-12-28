@@ -45,12 +45,19 @@ def p():
 @con_node
 def test_con_la_relectura_fallida_no_se_afirma_calma(p):
     c = p["calma"]
-    for t in (c["tras_falla"]["porVolcan"]["Llaima"], c["pop_falla"], c["det_falla"].split("sin anomalía")[0]):
+    for t in (c["tras_falla"]["porVolcan"]["Llaima"], c["pop_falla"], c["det_falla"]):
         assert NO_PUDO in t and "Sin anomalía" not in t and "Nublado" not in t and "Nube según" not in t, t
     assert "no se pudo releer sus datos (JSON ilegible" in c["pop_falla"]
     assert NO_PUDO not in c["tras_falla"]["porVolcan"]["Villarrica"]
     for t in (c["tras_sana"]["porVolcan"]["Llaima"], c["pop_sana"], c["det_sana"]):
         assert NO_PUDO not in t and "no se pudo releer" not in t and "Nublado" in t, t
+
+
+@con_node
+def test_el_globo_de_la_tarjeta_tampoco_dice_que_no_hubo_deteccion():
+    i = noche.IDX.index("badge.title = vrp > 0 ?")
+    linea = noche.IDX[i:noche.IDX.index("\n", noche.IDX.index("\n", i) + 1)]
+    assert '(sinActualizar(v.name) ? "" : "Sin detección en las últimas 48 h. ")' in linea
 
 
 @con_node
@@ -65,12 +72,12 @@ def test_una_deteccion_se_conserva_y_el_mapa_y_anoche_avisan(p):
 def test_el_rotulo_y_su_globo_en_las_dos_paginas(pagina):
     src = noche.IDX if pagina == "index" else noche.MOS
     ini = src.index('const NO_SE_ACTUALIZO = ')
-    o = nube._modulo("""const allData={A:{falla:{propio:'HTTP 500'}},B:{falla:{propio:null,mirova:'HTTP 500'}},C:{falla:null}}; let base='Sin anomalía';
+    o = nube._modulo("""const allData={A:{falla:{propio:'HTTP 500',propioConservado:true}},P:{falla:{propio:'HTTP 500',propioConservado:false}},B:{falla:{propio:null,mirova:'HTTP 500'}},C:{falla:null}}; let base='Sin anomalía';
 const lastEventTime=()=>null, rotuloNivel=()=>base, pasadasQueMidieron=x=>x;
 """ + src[ini:src.index("\n}\n", src.index("function rotuloVolcan(", ini)) + 3] + src[(i := src.index("function tituloNube(")):src.index("\n", i)] + """
-const f=()=>['A','B','C','Z'].map(n=>[rotuloVolcan({},[],n),tituloNube([],n)!=='']); const calma=f(); base='Bajo'; process.stdout.write(JSON.stringify([calma,f().map(x=>x[0])]));""")
+const f=()=>['A','B','C','P','Z'].map(n=>[rotuloVolcan({},[],n),tituloNube([],n)!=='']); const calma=f(); base='Bajo'; process.stdout.write(JSON.stringify([calma,f().map(x=>x[0])]));""")
     si, no = [NO_PUDO, True], ["Sin anomalía", False]
-    assert o == [[si, no, no, no], ["Bajo"] * 4]
+    assert o == [[si, no, no, no, no], ["Bajo"] * 5]   # P: falló la primera carga, no hay lectura anterior que citar
 
 
 def _anoche(falla, aparte):
@@ -95,9 +102,9 @@ def test_anoche_dice_que_la_deteccion_es_de_la_lectura_anterior(aparte):
 @pytest.mark.parametrize("pagina", ["index", "mosaico"])
 @pytest.mark.parametrize("diag,resta", [({}, True), ({"px_mir_hueco_crater": 2}, False), ({"crater_sin_posicion": True}, False),
                                         ({"px_saturados_crater": 1}, True)])
-def test_una_banda_que_no_midio_el_crater_no_resta_respaldo(pagina, diag, resta):
+def test_una_banda_que_no_midio_el_crater_no_resta_respaldo(pagina, diag, resta, v=0):
     t = "2026-12-26 05:12"
-    recs = [{"datetime_utc": t, "sensor": "VIIRS_NOAA21_750", "v": 22.7}, {"datetime_utc": t, "sensor": "VIIRS_NOAA21", "v": 0, "diag_codigo_mirova": diag}]
+    recs = [{"datetime_utc": t, "sensor": "VIIRS_NOAA21_750", "v": 22.7}, {"datetime_utc": t, "sensor": "VIIRS_NOAA21", "v": v, "diag_codigo_mirova": diag}]
     src, fs = (noche.IDX, ("latestDetection", "deteccionTitular")) if pagina == "index" else (noche.MOS, ("latestVRP", "titularVRP"))
     js = "".join("globalThis." + n + "=require(" + json.dumps(str(noche.F / a)) + ");" for n, a in (("MayorNoche", "mayor_noche.js"), ("CraterNoMedido", "crater_no_medido.js")))
     o = nube._modulo(js + "const R=" + json.dumps(recs) + """; Date.now=()=>Date.UTC(2026,11,26,12);
@@ -105,6 +112,12 @@ const parseUtcMs=t=>Date.parse(t.replace(' ','T')+'Z'),isSummitDetection=()=>tru
 const isSensorVisible=()=>true,mirovaEqVrpDisplay=r=>r.v,eqVrpDisplay=r=>r.v,getLevel=x=>({key:x<=0?'nd':x<1?'vlow':x<10?'low':x<100?'mod':'high'});
 """ + "".join(noche._funcion(src, f) for f in fs) + "const a=" + ("deteccionTitular(R,false,5)" if pagina == "index" else "titularVRP(R,5)") + ";process.stdout.write(JSON.stringify([!!a.otraBanda]));")
     assert o == [resta]
+
+
+@con_node
+@pytest.mark.parametrize("pagina", ["index", "mosaico"])
+def test_si_la_banda_con_hueco_igual_vio_calor_se_dice(pagina):
+    test_una_banda_que_no_midio_el_crater_no_resta_respaldo(pagina, {"px_mir_hueco_crater": 2}, True, v=1.5)
 
 
 def test_las_marcas_tampoco_cuentan_una_mirada_con_hueco():

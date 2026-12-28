@@ -23,7 +23,8 @@
   const noche = t => Math.floor((t - HORA_BORDE * H) / DIA);
 
   // ultima: lo que devuelve la función de la página, con su record en `rec`. detDe(record) -> lo mismo para un solo record, o null.
-  // o: { parse(texto) -> ms, vrp(det) -> MW, nivel(MW) -> clave del nivel, noMidio(record) -> true si no midió, enCumbre(record) -> true si alertó en la cumbre }
+  // o: { parse(texto) -> ms, vrp(det) -> MW, nivel(MW) -> clave del nivel, noMidio(record) -> true si no midió, enCumbre(record) -> true si alertó en la cumbre,
+  //      hueco(record) -> true si le faltó parte del cráter: puede decir que vio calor, no que no lo vio (S245, Codex B-01) }
   function titular(ultima, records, detDe, o) {
     if (!ultima || !ultima.rec) return ultima;
     const n = noche(o.parse(ultima.rec.datetime_utc));
@@ -42,8 +43,10 @@
     const r = records.find(x => x.sensor === otro && x.datetime_utc === det.rec.datetime_utc);
     if (!r || (o.noMidio && o.noMidio(r))) return null;
     const d = detDe(r), v = d ? o.vrp(d) : 0, m = o.vrp(det);
+    const enCumbre = v === 0 && !!o.enCumbre && !!o.enCumbre(r);
+    if (v === 0 && !enCumbre && o.hueco && o.hueco(r)) return null;
     if (!(v < m / 2) || (o.nivel(v) === o.nivel(m)) || (v === 0 && m < 1)) return null;   // bajo 1 MW la banda de 750 m muchas veces no alcanza a verlo
-    return { nombre: otro.endsWith("_750") ? "VIIRS 750 m" : "VIIRS 375 m", vrp: v, enCumbre: (v === 0 && !!o.enCumbre && !!o.enCumbre(r)) || undefined };
+    return { nombre: otro.endsWith("_750") ? "VIIRS 750 m" : "VIIRS 375 m", vrp: v, enCumbre: enCumbre || undefined };
   }
   function textoOtraBanda(b, mw) {
     return b.vrp > 0 ? { texto: b.nombre + ": " + mw(b.vrp) + " en esa pasada", cautela: false,
