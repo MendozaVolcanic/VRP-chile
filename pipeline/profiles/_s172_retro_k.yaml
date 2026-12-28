@@ -23,6 +23,9 @@ thresholds:
   enable_v375_saturadas_al_techo: false
   # S248: igual que _s172_retro_paquete, del que solo difiere en las tres vias; con las vias apagadas no tiene efecto.
   enable_viirs_triangulos_en_grados: true
+  # S248: MODIS sin filas repetidas, en grados y con el fondo de las vecinas (D41; tag pre-s248-modis). Va igual que el de arriba.
+  # Lo vigila tests/test_modis_filas_grados_fondo_s248.py.
+  enable_modis_filas_grados_fondo: true
   # S216 (decision 6): perfil de reproceso historico o brazo ya medido; no hereda el origen nuevo de la clase
   # (solo hacia adelante, A117). Lo vigila tests/test_via_clase_desde_centro_grilla_s216.py.
   enable_via_clase_desde_centro_grilla: false

@@ -237,7 +237,7 @@ footer a:hover { text-decoration: underline; }
     <button type="button" class="btn-tarjeta" id="btn-pantalla">Pantalla completa</button></span>
   <span id="clave-tarjetas"></span>
   <span id="formas-foco"></span>
-  <span id="foco-horas" title="Las horas de los avisos y las fechas de los gráficos van en hora de Chile">Horas de Chile</span> <span id="foco-estado"></span>
+  <span id="foco-horas" title="Las horas de los avisos y las fechas de los gráficos van en hora de Chile; la potencia, en megawatts (MW)">Horas de Chile · MW</span> <span id="foco-estado"></span>
 </div>
 
 <div class="linea-anoche" id="anoche" hidden></div><!-- S237: anoche.js -->
@@ -1217,7 +1217,7 @@ function renderSparkline(canvas, sparkData, level, opciones) {
   // El eje empieza y termina donde el período (los bins son días UTC enteros; el último es el día en curso).
   const t0 = n ? +sparkData.labels[0] : 0, t1 = n ? Math.min(Date.now(), +sparkData.labels[n - 1] + DIA) : 0;
   const letra = opc.letra || 12;   // S246: ejes y rótulos se leen de lejos
-  const radio = (pasadas.length > 400 && !opc.ampliada ? 2.6 : 4.4) + (opc.ampliada ? 1 : 0);
+  const radio = opc.ampliada ? 5.4 : pasadas.length > 400 ? 3 : 5.2;   // S248: más grandes, con el espacio que dejaron los márgenes
   // S242: una línea por noche (por semana o por mes en ventanas largas) y las fechas del eje sobre una de ellas.
   const marcasX = TG && n ? TG.ejeX(t0, t1, 0, Periodo.marcasEje(t0, t1, opc.ampliada ? 8 : 4)) : [];
   return new Chart(canvas, {
@@ -1246,11 +1246,11 @@ function renderSparkline(canvas, sparkData, level, opciones) {
       responsive: true,
       maintainAspectRatio: false,
       animation: false,
-      layout: { padding: { right: 8, top: 2 } },
+      layout: { padding: { right: opc.ampliada ? 8 : 2, top: 2 } },
       plugins: {
         legend: { display: false },
         tarjetaGrafico: { pasadas, fmt: fmtVRP, vacio: opc.vacio || "", numero: opc.numero || null, letra },
-        cesePlataformas: { sinRotulo: !!opc.sinRotuloCese },   // S239: qué es la línea punteada lo dice la clave de arriba, que en foco no se ve
+        cesePlataformas: { sinRotulo: !!opc.sinRotuloCese, letra: letra - 2 },   // S239: qué es la línea punteada lo dice la clave de arriba, que en foco no se ve
         craterNoMedido: { marcas: marcasSparkline(sparkData) },   // R3F5-101; S220: también la pasada de día saturada
         tooltip: {
           enabled: true,
@@ -1282,7 +1282,7 @@ function renderSparkline(canvas, sparkData, level, opciones) {
           min: n ? t0 : undefined,
           max: n ? t1 + Math.max(DIA / 4, (t1 - t0) * 0.012) : undefined,   // aire: el último punto no queda pegado al borde
           display: !!TG,
-          grid: { color: "rgba(255,255,255,0.2)" },
+          grid: { color: "rgba(255,255,255,0.2)", tickLength: 4 },
           border: { color: "#7a8fa6" },
           afterBuildTicks: (e) => { if (TG && n) e.ticks = marcasX.map(m => ({ value: m.value })); },
           ticks: { color: "#b8c7d8", font: { size: letra }, maxRotation: 0, autoSkip: false,
@@ -1293,10 +1293,10 @@ function renderSparkline(canvas, sparkData, level, opciones) {
           display: !!TG,
           min: ejeY.min,
           max: ejeY.max,
-          title: { display: true, text: "MW", color: "#b8c7d8", font: { size: letra } },
-          grid: { color: "rgba(255,255,255,0.11)" },
+          title: { display: !!opc.ampliada, text: "MW", color: "#b8c7d8", font: { size: letra } },
+          grid: { color: "rgba(255,255,255,0.11)", tickLength: 4 },
           border: { color: "#7a8fa6" },
-          afterFit: (e) => { e.width = 54; },   // el mismo ancho en todas: las fechas de las tarjetas quedan alineadas
+          afterFit: (e) => { e.width = opc.ampliada ? 54 : Math.max(letra * 2.6, e.width); },   // el mismo ancho en todas: las fechas quedan alineadas. S248: sin el rótulo «MW» (la unidad va junto a la cifra, en los rótulos y en la barra), sólo lo que pide el número más largo
           afterBuildTicks: (e) => { if (ejeY.marcas) e.ticks = ejeY.marcas.map(value => ({ value })); },
           ticks: { color: "#b8c7d8", font: { size: letra }, autoSkip: false, callback: v => String(Number(Number(v).toPrecision(3))).replace(".", ",") },
         },
@@ -1391,7 +1391,7 @@ function armarGrafico(v, ampliada, alAmpliar) {
       g.medida.revisar(); return;
     }
     mapa.replaceChildren(); mapa._medida = null;
-    g.chart = renderSparkline(canvas, datos, null, { log: TARJETAS.log, ocultos, ampliada, vacio, numero: ampliada ? null : numeroDeTarjeta(v), sinRotuloCese: !ampliada && !TARJETAS.foco, letra: wrap.clientWidth < 400 ? 11 : ampliada || TARJETAS.foco ? 13 : 12 });
+    g.chart = renderSparkline(canvas, datos, null, { log: TARJETAS.log, ocultos, ampliada, vacio, numero: ampliada ? null : numeroDeTarjeta(v), sinRotuloCese: !ampliada && !TARJETAS.foco, letra: ampliada ? 13 : wrap.clientWidth < 400 || wrap.clientHeight < 230 ? 12 : TARJETAS.foco ? 14 : 13 });
   };
   return g;
 }

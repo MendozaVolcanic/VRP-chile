@@ -20,11 +20,12 @@
 #formas-foco span { display: inline-flex; align-items: center; gap: 4px; }
 #foco-estado { display: none; align-items: center; gap: 10px; margin-left: auto; flex-wrap: wrap; }
 
-.mosaico { grid-template-columns: repeat(auto-fill, minmax(min(440px, 100%), 1fr)); gap: 10px; }
+.mosaico { grid-template-columns: repeat(auto-fill, minmax(min(455px, 100%), 1fr)); gap: 6px; }
+main { padding: 6px 6px 32px; }
 .mini-card { min-width: 0; }
 /* Encabezado en dos líneas (antes cinco o seis): nombre, región y última pasada; valor, nivel, sensor y hora. Lo que no
    cabe pasa a la línea siguiente, nunca se corta. */
-.mini-card { padding: 9px 12px 8px; min-height: 0; }
+.mini-card { padding: 5px 6px 3px; min-height: 0; border-left-width: 1px; border-radius: 7px; }   /* S248: los márgenes no informan; ese ancho y ese alto son del gráfico */
 .mc-header { align-items: baseline; gap: 4px 10px; margin-bottom: 3px; }
 .mc-header > div:first-child { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; flex: 1 1 auto; min-width: 0; }
 .mc-header .mc-region, .mc-metrics .mc-preliminar { margin-top: 0; }
@@ -36,8 +37,8 @@
 .mc-metrics > .mc-provisorio { margin-top: 0; }
 .mc-name a { color: inherit; text-decoration: none; }
 .mc-name a:hover { text-decoration: underline; }
-.mc-ctl { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; font-size: 0.68rem; margin-top: 5px; cursor: default; }
-.mc-ctl .btn-tarjeta { padding: 1px 7px; }
+.mc-ctl { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; font-size: 0.68rem; margin-top: 3px; cursor: default; }
+.mc-ctl .btn-tarjeta { padding: 1px 6px; }
 /* S239: período y CSV de cada tarjeta, al pasar el puntero o con el teclado; donde no hay puntero (celular), siempre. Guardan su
    lugar (opacity y no display) para que la tarjeta no salte. Un período propio encendido se ve siempre: cambia el gráfico. */
 @media (hover: hover) and (pointer: fine) {
@@ -47,10 +48,10 @@
 .intro details { display: inline; } .intro summary { cursor: pointer; color: #4fc3f7; display: inline-block; margin-left: 6px; }
 #foco-horas { display: none; } body.foco #foco-horas { display: inline; color: var(--muted); }
 .mc-ctl .der { margin-left: auto; display: flex; gap: 3px; }
-.mc-ley { display: flex; gap: 10px; margin-left: 10px; }
+.mc-ley { display: flex; gap: 8px; margin-left: 4px; }
 .mc-ley button { font: inherit; background: none; border: none; padding: 0; color: var(--text); display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
 .mc-ley button.apagado { opacity: 0.45; text-decoration: line-through; }
-.mc-chart-wrap { flex: 1 1 auto; height: 235px; min-height: 0; margin-top: 2px; border-top: none; cursor: default; }
+.mc-chart-wrap { flex: 1 1 auto; height: 250px; min-height: 0; margin-top: 2px; border-top: none; cursor: default; }
 .mc-nota-serie { font-size: 0.66rem; color: #ffd97a; }
 .mc-nota-serie:empty { display: none; }
 
@@ -66,31 +67,29 @@
 /* Modo foco: los 11 en una pantalla, para la sala. Los avisos de la tarjeta no se quitan: quedan en una línea. */
 body.foco { height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
 body.foco header, body.foco footer, body.foco .intro, body.foco #clave-tarjetas, body.foco .seccion-titulo, body.foco .seccion-nota { display: none; }
-body.foco #barra-tarjetas { padding: 2px 8px; font-size: 0.7rem; gap: 3px 10px; } body.foco #barra-tarjetas .btn-tarjeta, body.foco #barra-tarjetas .ctrl-sonido { padding: 1px 7px; }
+body.foco #barra-tarjetas { padding: 2px 8px; font-size: 0.7rem; gap: 3px 8px; } body.foco #barra-tarjetas .btn-tarjeta, body.foco #barra-tarjetas .ctrl-sonido { padding: 1px 5px; }   /* S248: una sola línea en 1920 px, también con los preliminares */
 body.foco .credito-mirova { padding: 1px 10px !important; font-size: 0.66rem !important; line-height: 1.25 !important; }
 body.foco #formas-foco, body.foco #foco-estado { display: inline-flex; }
-body.foco main { flex: 1; min-height: 0; max-width: none; width: 100%; padding: 3px; }
-body.foco .mosaico { height: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 4px; }
+body.foco main { flex: 1; min-height: 0; max-width: none; width: 100%; padding: 2px; }
+body.foco .mosaico { height: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 3px; }
 body.foco.foco-scroll { height: auto; min-height: 100vh; overflow: visible; }
 body.foco.foco-scroll .mosaico { height: auto; grid-auto-rows: 270px; }
 body.foco.foco-scroll .seccion-preliminares { margin-top: 0; }
 body.foco.foco-scroll #mosaico { display: none; }
 body.foco .mini-card {
-  min-height: 0; padding: 4px 6px 2px; display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  min-height: 0; padding: 1px 2px 0; display: grid; grid-template-columns: minmax(0, max-content) 1fr;   /* S248: primero el nombre completo; lo que no cabe a su lado baja de línea */
   grid-template-rows: auto auto minmax(0, 1fr); grid-template-areas: "cab val" "avi avi" "gra gra";
 }
 body.foco .mini-card:hover { transform: none; }
 body.foco .mini-card > * { display: none; }
-body.foco .mini-card > .mc-header { display: block; grid-area: cab; margin: 0; }
+body.foco .mini-card > .mc-header { display: block; grid-area: cab; margin: 0; padding-left: 4px; align-self: center; }
 body.foco .mini-card :is(.mc-zone, .mc-region, .mc-monitor, .mc-actual, .mc-provisorio, .mc-ultima, .mc-ley) { display: none; }   /* S246: la última ya va rotulada en el gráfico, y su línea dejaba sin ancho al nombre */
 /* «Preliminar · paridad no medida» se ve también en foco: cambia cómo leer el valor. */
-body.foco .mini-card.preliminar { position: relative; }
-body.foco .mini-card.preliminar > .mc-metrics { padding-bottom: 13px; }
-body.foco .mini-card .mc-preliminar { position: absolute; left: 8px; top: 23px; margin: 0; white-space: nowrap; }
-body.foco .mini-card .mc-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 1.2rem; }
-body.foco .mini-card > .mc-metrics { display: flex; grid-area: val; margin: 0; gap: 5px; white-space: nowrap; }
-body.foco .mini-card .mc-vrp { font-size: 1.6rem; } body.foco .mini-card .mc-vrp-unit { font-size: 0.85rem; } body.foco .mini-card .mc-level { font-size: 0.78rem; } body.foco .mini-card .mc-evaluacion { font-size: 0.74rem; } body.foco .mini-card > .mc-avisos > * { font-size: 0.8rem; }
-body.foco .mini-card > .mc-avisos { display: block; grid-area: avi; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; }
+body.foco .mini-card .mc-preliminar { margin: 0; }
+body.foco .mini-card .mc-name { font-size: 1.3rem; line-height: 1.05; }
+body.foco .mini-card > .mc-metrics { display: flex; grid-area: val; margin: 0; padding: 1px 3px 1px 6px; gap: 0 5px; white-space: nowrap; line-height: 1; align-items: center; justify-content: flex-end; }
+body.foco .mini-card .mc-vrp { font-size: 1.75rem; } body.foco .mini-card .mc-vrp-unit { font-size: 0.85rem; } body.foco .mini-card .mc-level { font-size: 0.78rem; } body.foco .mini-card .mc-evaluacion { font-size: 0.74rem; } body.foco .mini-card > .mc-avisos > * { font-size: 0.8rem; }
+body.foco .mini-card > .mc-avisos { display: block; grid-area: avi; padding: 0 4px; max-height: 2.4em; overflow: hidden; line-height: 1.2; }
 body.foco .mini-card > .mc-avisos > * { display: inline; margin: 0 8px 0 0 !important; }
 body.foco .mini-card > .mc-avisos > *:empty { display: none; }
 /* S246: los controles de la tarjeta van encima del gráfico y sólo al pasar el puntero (con pantalla táctil, siempre): el período está en la barra. */
@@ -103,6 +102,13 @@ body.foco .mini-card > .mc-chart-wrap, body.foco .mini-card > .mc-no-data { disp
   #barra-tarjetas { position: static; padding: 7px 12px; }
   body.foco { height: auto; overflow: visible; }
   body.foco .mosaico { height: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 250px; }
+}
+/* S248: en pantalla táctil los controles se ven siempre y tapaban los rótulos: van en su propia fila, y la tarjeta crece lo mismo */
+@media (max-width: 900px) and (pointer: coarse) {
+  body.foco .mosaico { grid-auto-rows: 290px; }
+  body.foco .mini-card { grid-template-rows: auto auto auto minmax(0, 1fr); grid-template-areas: "cab val" "avi avi" "ctl ctl" "gra gra"; }
+  body.foco .mini-card .mc-name { line-height: 1.25; }
+  body.foco .mini-card > .mc-ctl { grid-area: ctl; justify-self: stretch; margin-top: 3px; background: none; }
 }
 /* Pantallas táctiles: botones de las tarjetas de al menos 36 px */
 @media (max-width: 1100px) and (pointer: coarse) {
@@ -129,7 +135,6 @@ body.vista-mapa #grupo-escala, body.vista-mapa #clave-tarjetas .clave-grafico { 
 body.foco.vista-mapa .mini-card > .mc-mapa { display: block; grid-area: gra; height: auto; margin: 0; } body.foco.vista-mapa .mini-card > .mc-chart-wrap { display: none; }
 /* S246: pantallas por tandas; la de los preliminares ocupa el alto que tenía la de los 11 */
 body.foco.tanda-preliminares #mosaico, body.foco.tanda-preliminares .mc-preliminar { display: none !important; }
-body.foco.tanda-preliminares .mini-card.preliminar > .mc-metrics { padding-bottom: 0; }
 body.foco.tanda-preliminares .seccion-preliminares { height: 100%; margin: 0; }
 #rota-estado { color: var(--muted); white-space: nowrap; }
 /* S246: letras más grandes también fuera del foco */
@@ -141,7 +146,7 @@ body.foco.tanda-preliminares .seccion-preliminares { height: 100%; margin: 0; }
   body.foco:not(.foco-scroll) .mini-card:nth-child(4n+1):nth-last-child(3), body.foco:not(.foco-scroll) .mini-card:nth-child(4n+1):nth-last-child(3) ~ .mini-card { grid-column: span 4; }
   body.foco:not(.foco-scroll) .mini-card:nth-child(4n+1):nth-last-child(2), body.foco:not(.foco-scroll) .mini-card:nth-child(4n+1):nth-last-child(2) ~ .mini-card { grid-column: span 6; }
 }
-@media (min-width: 901px) and (max-width: 1600px) { body.foco .mini-card .mc-name { font-size: 0.98rem; } body.foco .mini-card .mc-vrp { font-size: 1.3rem; } body.foco .mini-card .mc-vrp-unit { font-size: 0.7rem; } body.foco .mini-card .mc-level { font-size: 0.62rem; padding: 2px 5px; } }   /* S246: el nombre completo, también en un notebook */
+@media (min-width: 901px) and (max-width: 1600px) { body.foco .mini-card .mc-name { font-size: 1.05rem; } body.foco .mini-card .mc-vrp { font-size: 1.4rem; } body.foco .mini-card .mc-vrp-unit { font-size: 0.7rem; } body.foco .mini-card .mc-level { font-size: 0.62rem; padding: 2px 5px; } }   /* S246: el nombre completo, también en un notebook */
 /* S246: acercar, alejar y volver al encuadre automático; el mapa se arrastra con el mouse */
 .mc-mapa { cursor: grab; } .mc-mapa:active { cursor: grabbing; }
 .mm-zoom { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); z-index: 2; display: flex; flex-direction: column; gap: 3px; }

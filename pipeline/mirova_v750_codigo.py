@@ -7,7 +7,7 @@
 #                 ⚠️ S190 (F1M-113): APAGADA es el valor por defecto de profile.py; producción (mirova_equivalent)
 #                 la ENCIENDE en los tres: MODIS desde S172 (v1.18), VIIRS 375 y 750 desde el 2026-11-11 (#974, #983).
 # Lógica        : (1) remuestreo lineal del gránulo a la grilla UTM de MIROVA del volcán (regla GEO, S159), con los
-#                 triángulos en grados en VIIRS y en metros en MODIS (S248, D40);
+#                 triángulos en grados y, en MODIS, sin las filas que repiten el barrido anterior (S248, D40, D41);
 #                 (2) MIROVA_VIIRS750_hotspot_detection.m: NTI absoluto (K1 -0,7) + dos pasadas contextuales
 #                 de NTI y ETI con umbral max(mu + s*sd, piso) por región; (3) MIROVA_VIIRS750_VRP.m: fondo por
 #                 interpolación lineal bajo un halo dilatado, sin recorte, sumado sobre TODOS los alertados. De día (dayflag 1) el .m cambia a sus umbrales diurnos (NTI absoluto -0,5, s = 15 y pisos 0,02; l. 177-199).
@@ -410,6 +410,12 @@ def _viirs_en_grados():
     """El flag enable_viirs_triangulos_en_grados del perfil activo (S248; lo que se publica lo enciende)."""
     from . import profile as _perfil
     return bool(getattr(_perfil, "ENABLE_VIIRS_TRIANGULOS_EN_GRADOS", False))
+
+
+def _modis_filas_grados_fondo():
+    """El flag enable_modis_filas_grados_fondo del perfil activo (S248; lo que se publica lo enciende)."""
+    from . import profile as _perfil
+    return bool(getattr(_perfil, "ENABLE_MODIS_FILAS_GRADOS_FONDO", False))
 
 
 def saturadas_al_techo(rad_mir, saturado, techo=TECHO_I04_W):
@@ -832,25 +838,76 @@ def _fillmissing2_lineal(A):
     return B
 
 
-def vrp_mirova(m13, mascara, coef=COEF_VRP_V750):
+def fondo_de_vecinas(m, mascara):
+    """Fondo de cada alertada: la media de sus vecinas NO alertadas y con dato. Grilla con NaN fuera de las alertadas.
+
+    POR QUÉ (S248, sólo MODIS, aprobado por Nicolás el 2026-12-28): es el suelo que habría en la celda si no hubiera foco. Coppola et al.
+    (2016, Ec. 6) lo define como la media de los píxeles que rodean al activo, sin decir la ventana. Se despejó del archivo
+    público de MIROVA, que trae el fondo de cada pasada: 3 x 3 centrada en cada celda, y 5 x 5 o 7 x 7 con más de 4 o más de 30
+    alertadas, los mismos cortes de MIROVA_VIIRS750_VRP.m (l. 68-74). Da el fondo de MIROVA a 0,5 % en 96 % de las pasadas de
+    los meses de juicio de 2025 contra 17 % del halo interpolado (experiments/_s248_fondo_modis). Límites: la ventana de 7 no
+    tiene ninguna pasada que la compruebe (el máximo visto son 18 celdas); si una alertada no tiene vecina libre se agranda la
+    ventana hasta hallarla, decisión nuestra que ninguna pasada medida ha usado."""
+    m = np.asarray(m, float)
+    al = np.asarray(mascara, bool)
+    n = int(al.sum())
+    radio = 1 if n <= 4 else (2 if n <= 30 else 3)
+    libre = ~al & np.isfinite(m)
+    out = np.full(m.shape, np.nan)
+    if not libre.any():
+        return out
+    for f, c in np.argwhere(al):
+        for r in range(radio, max(m.shape)):
+            w = (slice(max(f - r, 0), f + r + 1), slice(max(c - r, 0), c + r + 1))
+            if libre[w].any():
+                out[f, c] = m[w][libre[w]].mean()
+                break
+    return out
+
+
+def filas_repetidas_modis(lat, linea0=0):
+    """Máscara de los píxeles que repiten suelo ya visto por el barrido anterior. linea0: línea del gránulo de la fila 0.
+
+    POR QUÉ (S248, D28): MODIS barre con diez detectores; al mirar de lado cada barrido ve una franja más ancha y pisa a los
+    vecinos, y el mismo suelo sale dos veces. MIROVA borra esas filas antes de pasar a su grilla (Coppola et al. 2016). Sus
+    GeoTIFF dicen cuál copia queda: columna por columna sale toda fila cuya latitud no pasa la última del barrido anterior, en
+    el sentido en que avanza el satélite (94 % de celdas idénticas en Terra sobre 35 grados contra 15 % sin quitarlas)."""
+    lat = np.asarray(lat, float)
+    b = (np.arange(lat.shape[0]) + int(linea0)) // 10
+    filas = [np.nonzero(b == s)[0] for s in np.unique(b)]
+    q = np.zeros(lat.shape, bool)
+    centro = [np.nanmean(lat[f]) for f in filas if len(f) == 10 and np.isfinite(lat[f]).any()]
+    if len(centro) < 2:
+        return q
+    L = lat * np.sign(np.nanmedian(np.diff(centro)))
+    with np.errstate(invalid="ignore"):
+        for f, g in zip(filas, filas[1:]):
+            q[g] = L[g] <= np.fmax.reduce(L[f], axis=0)
+    return q
+
+
+def vrp_mirova(m13, mascara, coef=COEF_VRP_V750, fondo_vecinas=False):
     """MIROVA_VIIRS750_VRP.m: VRP de la UNIÓN de los alertados con el fondo del código.
 
     POR QUÉ: la magnitud de MIROVA es la radiancia de todos los alertados menos el fondo que el .m interpola por
     debajo de ellos tras sacar un halo de 3, 5 o 7 celdas (según cuántos haya), SIN recortar a cero y sumando todos:
     con este fondo el oráculo da la magnitud de MIROVA al centésimo (S159 N-2: 0,999), y el fondo del anillo de K
-    da 0,458 (V750-C)."""
+    da 0,458 (V750-C). fondo_vecinas (S248, sólo MODIS): el fondo de fondo_de_vecinas en vez del halo interpolado."""
     from scipy.ndimage import binary_dilation
     m13 = np.asarray(m13, float)
     mascara = np.asarray(mascara, bool)
     npix = int(mascara.sum())                                        # l. 61
     if npix == 0:                                                    # l. 50-52
         return {"VRP_MW": np.nan, "npix": 0, "L_hot": np.nan, "L_bk": np.nan, "deltaL": np.nan, "n_sin_fondo": 0}
-    enm = m13.copy()
-    enm[mascara] = np.nan                                            # l. 64-65
-    k = 3 if npix <= 4 else (5 if npix <= 30 else 7)                 # l. 68-74
-    excl = binary_dilation(np.isnan(enm), structure=np.ones((k, k), bool))   # l. 76-77
-    enm[excl] = np.nan                                               # l. 78
-    fondo = _fillmissing2_lineal(enm)                                # l. 81
+    if fondo_vecinas:
+        fondo = fondo_de_vecinas(m13, mascara)
+    else:
+        enm = m13.copy()
+        enm[mascara] = np.nan                                        # l. 64-65
+        k = 3 if npix <= 4 else (5 if npix <= 30 else 7)             # l. 68-74
+        excl = binary_dilation(np.isnan(enm), structure=np.ones((k, k), bool))   # l. 76-77
+        enm[excl] = np.nan                                           # l. 78
+        fondo = _fillmissing2_lineal(enm)                            # l. 81
     L_hot = float(np.nansum(m13[mascara]))                           # l. 83
     L_bk = float(np.nansum(fondo[mascara]))                          # l. 84
     dL = L_hot - L_bk                                                # l. 85
@@ -1039,20 +1096,24 @@ def procesar_grilla(m13g, m15g, grilla, box, dayflag, sunglint, pos_crater, inne
     lam = cfg["lam_mir"]
     mascara, d = detectar_mirova(m13g, m15g, box, dayflag, sunglint, devolver_diag=True, lam_mir=lam,
                                  lam_tir=cfg["lam_tir"], zona_a=zona_a, s_a=s_a, piso_a=piso_a)
-    v = vrp_mirova(m13g, mascara, coef=coef)
+    fondo_vecinas = familia == "MODIS" and _modis_filas_grados_fondo()
+    v = vrp_mirova(m13g, mascara, coef=coef, fondo_vecinas=fondo_vecinas)
+    # S248: con el fondo de las vecinas casi siempre hay alguna y «sin fondo» no se vería. La decisión de abajo (S192) es
+    # sobre la alertada pegada a un hueco de datos, y eso lo sigue diciendo el halo del .m.
+    n_junto_hueco = vrp_mirova(m13g, mascara, coef=coef)["n_sin_fondo"] if fondo_vecinas else v["n_sin_fondo"]
     # POR QUÉ (S192, F4-101 y F2-108; decisión de Nicolás del 2026-11-20, opción a): si NINGÚN alertado tiene fondo, el
     # .m publica la radiancia entera de los píxeles como si fuera exceso. En MODIS MIROVA no tiene ninguna detección
     # con fondo 0 en 262.455 del OSF v2.5 (ese fondo 0 nace de correr aquí el código de VIIRS 750, D36) y el único caso
     # cotejable fue un falso positivo nuestro: la escena es no medida (0 MW, sin píxeles, motivo propio). En VIIRS el
     # OSF sí publica con fondo 0 (501 en 375 y 464 en 750): se conserva la cifra y queda la marca alertados_sin_fondo.
-    sin_fondo_modis = familia == "MODIS" and v["npix"] > 0 and v["n_sin_fondo"] == v["npix"]
+    sin_fondo_modis = familia == "MODIS" and v["npix"] > 0 and n_junto_hueco == v["npix"]
     celda_c = (int(round(pos_crater[0])), int(round(pos_crater[1])))
     paso_km = float(grilla.get("paso", PASO_V750_M)) / 1000.0
     rec = {"sensor": sensor, "triggered_test1": False, "vrp_vent_mw": 0.0, "via_codigo_mirova": True,
            "n_anomalous_pixels": 0 if sin_fondo_modis else int(v["npix"]), "diag_codigo_mirova": {
                "motivo_vacio": "fondo_no_estimado" if sin_fondo_modis else d.get("motivo"), "n_abs": d.get("n_abs"),
                "n_p1": d.get("n_p1"), "n_p2": d.get("n_p2"), "L_hot": v["L_hot"] if v["npix"] else None,
-               "L_bk": v["L_bk"] if v["npix"] else None, "alertados_sin_fondo": v["n_sin_fondo"] if v["npix"] else None,
+               "L_bk": v["L_bk"] if v["npix"] else None, "alertados_sin_fondo": n_junto_hueco if v["npix"] else None,
                "roi": grilla.get("roi") if roi is None else roi, "s1": diag_s1(d, celda_c)}}
     # POR QUÉ (S193, F3-107 y F3-V201 de la auditoría Codex ronda 2): una escena puede pasar el corte de media grilla
     # (l. 163-167 del .m) con el hueco justo sobre el cráter: escaneos sin dato, nube fría bajo 200 K en la banda
@@ -1281,7 +1342,7 @@ def dato_faltante_crater(rad, lat, lon, b_mir, b_tir, vent_lat, vent_lon, paso_m
 
 
 def calcular_vrp_granulo(rad, lat, lon, angulos, nombre_volcan, vent_lat, vent_lon, inner_km, sensor,
-                         grilla=None, tipo_roi=None, familia="VIIRS750"):
+                         grilla=None, tipo_roi=None, familia="VIIRS750", linea0=0):
     """Del gránulo (radiancia y geolocalización ya leídas) al record, para un volcán con grilla de MIROVA.
 
     Devuelve None si el volcán no tiene grilla en grillas_mirova.yaml (el llamador decide qué hacer: la vía no
@@ -1290,7 +1351,9 @@ def calcular_vrp_granulo(rad, lat, lon, angulos, nombre_volcan, vent_lat, vent_l
     banda tiene menos de MIN_PX_TRIANGULAR píxeles con radiancia válida, devuelve la escena vacía con motivo_vacio
     «sin_radiancia_valida» (S192). Si falta, no es finito o está fuera de rango alguno de los cuatro ángulos de
     observación, devuelve la escena vacía con motivo_vacio «angulo_ausente» (S199). familia: "VIIRS750" (rad con M13 y M15), "MODIS" (rad
-    con MIR y TIR, ver leer_radiancia_modis) o "VIIRS375" (rad con I04 e I05; la caja es siempre caja_v375)."""
+    con MIR y TIR, ver leer_radiancia_modis) o "VIIRS375" (rad con I04 e I05; la caja es siempre caja_v375).
+    linea0 (S248, sólo MODIS): línea del gránulo a que corresponde la fila 0, para saber dónde parte cada barrido de diez; 0 con
+    el gránulo entero, que es lo que pasa producción."""
     cfg = FAMILIAS[familia]
     g = grilla or grilla_del_volcan(nombre_volcan, paso_m=cfg["paso_m"], clave_roi=cfg["clave_roi"])
     if g is None:
@@ -1352,14 +1415,22 @@ def calcular_vrp_granulo(rad, lat, lon, angulos, nombre_volcan, vent_lat, vent_l
     # una excepción que deja la pasada sin record y el job en rojo. Desde tres puntos el camino es el de siempre.
     n_rad = {k: int((sel & np.isfinite(np.asarray(rad[b], float))).sum()) for k, b in (("mir", b_mir), ("tir", b_tir))}
     sin_radiancia = min(n_rad.values()) < MIN_PX_TRIANGULAR
-    # POR QUÉ sólo VIIRS (S248, aprobado por Nicolás el 2026-12-28, tag pre-s248-triangulos): en MODIS la prueba que juntó los grados con
-    # quitar las filas repetidas no cumplió su regla; ver remuestrear_grilla y D40 en docs/MIROVA_DIVERGENCES.md.
-    en_grados = familia != "MODIS" and _viirs_en_grados()
+    # POR QUÉ un flag por familia (S248, aprobado por Nicolás el 2026-12-28, tags pre-s248-triangulos y pre-s248-modis): VIIRS sólo necesita los
+    # grados (borrarle filas lo aleja de MIROVA; el satélite ya las recorta a bordo). MODIS necesita además quitar las filas
+    # repetidas y el fondo de las vecinas (procesar_grilla): las tres juntas, porque por separado casi no mejoran. Ver
+    # remuestrear_grilla y D28, D40 y D41 en docs/MIROVA_DIVERGENCES.md.
+    modis_mirova = familia == "MODIS" and _modis_filas_grados_fondo()
+    en_grados = modis_mirova or (familia != "MODIS" and _viirs_en_grados())
+    lat_r = lat
+    if modis_mirova:
+        k0, k1 = np.flatnonzero(sel.any(axis=0))[[0, -1]]
+        lat_r = lat.copy()
+        lat_r[:, k0:k1 + 1][filas_repetidas_modis(lat[:, k0:k1 + 1], linea0)] = np.nan   # sólo para interpolar: sin posición no entran
     if sin_radiancia:
         m13g = np.full((g["n"], g["n"]), np.nan)
         m15g = m13g.copy()
     else:
-        m13g, m15g = remuestrear_grilla(lat, lon, rad[b_mir], rad[b_tir], g, en_grados=en_grados)
+        m13g, m15g = remuestrear_grilla(lat_r, lon, rad[b_mir], rad[b_tir], g, en_grados=en_grados)
     pos = posicion_de(g, vent_lat, vent_lon)
     # POR QUÉ (S193, F2-V303): diag_codigo_mirova.roi debe nombrar la caja que el detector usó. Antes decía la de la
     # grilla: «def» en todos los records V375 de la vía (28.930 en data/mirova_equivalent y 1.621 en sombra_34 en main
@@ -1400,6 +1471,8 @@ def calcular_vrp_granulo(rad, lat, lon, angulos, nombre_volcan, vent_lat, vent_l
                                       "celdas_sin_dato": int(np.isnan(m13g).sum())})
     if en_grados:
         rec["diag_codigo_mirova"]["triangulos"] = "grados"   # el record dice con qué trazado se midió: la historia mezcla los dos
+    if modis_mirova:
+        rec["diag_codigo_mirova"].update({"filas_repetidas": True, "fondo": "vecinas"})   # quitadas; y con qué fondo se midió
     filas, cols = np.flatnonzero(sel.any(axis=1)), np.flatnonzero(sel.any(axis=0))
     ventana = (slice(filas[0], filas[-1] + 1), slice(cols[0], cols[-1] + 1))
     # S217: con el flag, el marcador de saturación cubre la caja C13 del cráter (su media diagonal) y el record dice

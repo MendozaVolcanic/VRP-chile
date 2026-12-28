@@ -62,7 +62,9 @@ def test_el_record_viejo_es_el_de_partida():
     assert R.es_objetivo(viejo)
 
 
-def test_viejo_transformado_es_lo_que_escribe_hoy_la_via():
+def test_viejo_transformado_es_lo_que_escribe_hoy_la_via(monkeypatch):
+    from pipeline import profile as perfil
+    monkeypatch.setattr(perfil, "ENABLE_MODIS_FILAS_GRADOS_FONDO", False)   # S248: el record viejo es del fondo de antes
     viejo = _dato("pre_s192_3933.json")
     hoy = _hoy(3933)
     # las claves que el código viejo no producía: sólo la marca nueva del diagnóstico

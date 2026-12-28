@@ -952,6 +952,12 @@ ENABLE_V375_SATURADAS_AL_TECHO: bool = bool(_t.get("enable_v375_saturadas_al_tec
 # La lee pipeline/mirova_v750_codigo.py (calcular_vrp_granulo). En `_t`.
 ENABLE_VIIRS_TRIANGULOS_EN_GRADOS: bool = bool(_t.get("enable_viirs_triangulos_en_grados", False))
 
+# S248: MODIS se mide como MIROVA: sin las filas que repiten el barrido anterior, con los triángulos en grados y restando a
+# cada celda alertada la media de sus vecinas no alertadas. POR QUÉ: así lo dicen los GeoTIFF y el archivo público de MIROVA
+# (D28, D40, D41); van juntas porque por separado casi no mejoran. Aprobado por Nicolás el 2026-12-28 (A45, tag
+# pre-s248-modis). Con False la vía de MODIS es bit a bit la de antes. La lee pipeline/mirova_v750_codigo.py. En `_t`.
+ENABLE_MODIS_FILAS_GRADOS_FONDO: bool = bool(_t.get("enable_modis_filas_grados_fondo", False))
+
 # --- Sensor activation ---
 _s = _cfg["sensors"]
 SENSOR_MODIS: bool = bool(_s.get("modis", True))

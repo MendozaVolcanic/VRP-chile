@@ -3274,7 +3274,9 @@ su sustrato son 11 pasadas de rescate con 0 alertas de MIROVA, así que no hay n
 
 ---
 
-## D28: El bow tie de MODIS no se trata en ningún paso del perfil operacional. **ABIERTA, parte de D17 (registrada S138 como paso propio)** S138
+## D28: El bow tie de MODIS no se trata en ningún paso del perfil operacional. **CORREGIDA en la vía hacia adelante (S248, D41; historia publicada aún con las filas repetidas). En la guardia K sigue ABIERTA, parte de D17 (registrada S138 como paso propio)** S138/S248
+
+> **S248 (2026-12-28).** La vía de MODIS borra las filas repetidas antes de interpolar, con la regla que reproduce los GeoTIFF de MIROVA (D41). Lo que sigue describe el estado previo y la guardia.
 
 El paper (p. 3) corrige el solapamiento de barridos antes de remuestrear; el código no tiene el paso (`process_modis.py:524-537` sin regrid; `ENABLE_UTM_REGRID = False`, leído de `thresholds:`, `profile.py:603`). Consecuencia junto con D17: los 8 vecinos son píxeles nativos de tamaño variable y la magnitud usa un área que no es la del píxel (S131). Gravedad 3 dentro de D17.
 
@@ -4092,7 +4094,7 @@ nocturna de Chaitén del 19 de noviembre son otras, ya anotadas en `experiments/
 **Evidencia (fuera del repo).** `C:\vrp-trabajo\temporales\s231\chillan_4_diurnas\INFORME.md`, `C:\vrp-trabajo\temporales\s232\chillan\INFORME.md`
 (corrige a S231: la geolocalización no es la causa) y `C:\vrp-trabajo\temporales\s234\modis_diurno\INFORME.md`, los tres con verificador limpio.
 
-## D40: Los triángulos de la interpolación: MIROVA los traza en grados y la vía los trazaba en metros. **CORREGIDA en VIIRS hacia adelante (S248, aprobado por Nicolás el 2026-12-28; historia publicada aún en metros). MODIS: ABIERTA** S247/S248
+## D40: Los triángulos de la interpolación: MIROVA los traza en grados y la vía los trazaba en metros. **CORREGIDA en VIIRS hacia adelante (S248, aprobado por Nicolás el 2026-12-28; historia publicada aún en metros). MODIS: CORREGIDA con D41** S247/S248
 
 **Qué es, en lenguaje de geólogo.** Los píxeles del satélite no caen justo en las celdas de la grilla. Para saber cuánto calor le toca a
 cada celda se unen los píxeles vecinos en triángulos y se interpola dentro de cada uno. A 37 grados sur un grado de longitud mide 20 %
@@ -4120,7 +4122,53 @@ Entre lo que no decide, se enciende una pasada lejana con MIROVA en 0 (Láscar, 
 todavía no dan la cifra exacta. Al cambiar, una de cada cinco potencias se mueve más de 10 %: **hasta rehacer la historia, la serie VIIRS mezcla
 los dos trazados**, con el corte en el día del cambio.
 
-**MODIS.** Sus GeoTIFF también dicen grados, y que MIROVA quita las filas repetidas (D28). La prueba de las dos cosas juntas no cumplió su
-regla (216 recortes, run 52324957630: mejora 29 pasadas de noche y empeora 25), así que no se adoptó nada. Se investiga si el fondo que restamos tapa la mejora.
+**MODIS.** Sus GeoTIFF también dicen grados, y que MIROVA quita las filas repetidas (D28). Las dos cosas solas no cumplieron su regla (216
+recortes, run 52324957630: de noche mejora 29 pasadas y empeora 25). Faltaba el fondo: con él sí, ver D41.
 
 **Evidencia.** `experiments/_s247_triangulacion/` y `experiments/_s247_bowtie_modis/`; prueba `tests/test_viirs_triangulos_en_grados_s248.py`.
+
+## D41: El fondo que se resta en MODIS: MIROVA usa la media de las vecinas de cada celda; la vía usaba el halo interpolado de VIIRS 750. **CORREGIDA hacia adelante junto con D28 y D40 (S248, aprobado por Nicolás el 2026-12-28; historia publicada aún con el método anterior)** S248
+
+**Qué es, en lenguaje de geólogo.** La potencia es el calor que sobra: lo que emite la celda del foco menos lo que emitiría el suelo si no
+hubiera foco. Ese suelo hay que estimarlo con lo que hay al lado. La vía heredó para MODIS la receta que MIROVA publicó para VIIRS 750 (vaciar
+un halo alrededor del foco e interpolar por debajo). MIROVA en MODIS hace algo más simple: a cada celda alertada le resta la media de sus
+vecinas no alertadas. De noche el suelo casi no emite en 4 micrones y la diferencia es chica; de día emite varias veces más y pesa.
+
+**Cómo se supo.** El archivo público de MIROVA trae, pasada por pasada, el número de celdas, su radiancia y el fondo. Armando la grilla sin
+filas repetidas (D28) y con triángulos en grados (D40), en Terra la radiancia caliente sale idéntica en 95 % de las pasadas de los meses
+impares, y entonces el fondo se puede despejar. Se probaron 90 reglas en los meses impares de 2025 y la elegida se juzgó en los pares.
+
+| Meses pares de 2025, noche (82 pasadas con la misma radiancia caliente) | Fondo de MIROVA a 0,5 % |
+|---|---|
+| Halo interpolado (antes) | 17 % |
+| Vecinas en 3 x 3, fijada antes de abrir los pares | 84 % |
+| Vecinas en 3 x 3, 5 x 5 con más de 4 alertadas, 7 x 7 con más de 30 | 96 % |
+
+La ampliación a 5 y 7 se agregó al ver que la de 3 fallaba en los pares con 5 o más celdas; la sostienen 2 pasadas impares y 10 de 10 pares.
+
+**Las tres piezas en 2026, sin ajustar nada** (`experiments/_s248_fondo_modis/final.txt`; alertas de la tabla de MIROVA con su cifra, a 1 % o 0,01 MW):
+
+| | Antes | Con las tres |
+|---|---|---|
+| Terra, noche (66) | 12 % | 88 % |
+| Terra, día (12) | 0 % | 83 % |
+| Aqua, noche (104) | 7 % | 34 % |
+| Aqua, día (20) | 0 % | 15 % |
+
+Ninguna alerta que se mostraba se pierde y aparecen 6; de 14 pasadas publicadas con MIROVA en 0 quedan 7. En 715 pasadas sin alerta de
+MIROVA (411 de noche, 304 de día) no se enciende ninguna nueva. Un verificador independiente lo rehízo desde los recortes y confirmó lo central.
+
+**Qué cambió.** `enable_modis_filas_grados_fondo`, en los mismos perfiles que D40. El record lo dice en `diag_codigo_mirova` (`triangulos`,
+`fondo`, `filas_repetidas`). Vuelta atrás: el flag en false (tag `pre-s248-modis`).
+
+**Límites.** (i) Aqua calza menos. Sus GeoTIFF son nuestra misma imagen corrida de 5 a 100 m a lo largo de la órbita: al deshacer ese
+corrimiento las celdas idénticas pasan de 9 a 95 % (mediana de 13 pasadas nocturnas; en Terra el corrimiento típico es menor que 1 m). La
+radiancia es la misma y cambia la posición del satélite: MIROVA usa la versión rápida de NASA, que la estima, y nosotros la reemplazamos por
+la definitiva. Con regla escrita antes (`experiments/_s248_aqua_rapida/`), de 10 alertas del 21 al 27 de diciembre la rápida da la cifra de MIROVA
+en 8 y la definitiva en 1; en 128 pares la radiancia es idéntica y la posición difiere 32 m en la mediana, hasta 248. Desde el 2026-12-28 (aprobado por Nicolás) Aqua se publica con la rápida y la definitiva queda en `standard_alternativo`; la
+historia no se puede recuperar, porque NASA borra las rápidas. (ii) De día, tres pasadas de Aqua
+en Nevados de Chillán quedan más lejos que antes (17-oct 20:50, 8-nov 21:40 y 3-dic 21:05). (iii) La ventana de 7 no tiene ninguna
+pasada que la compruebe: el máximo visto son 18 celdas. (iv) Si una alertada no tiene vecina libre, se agranda la ventana hasta hallarla; es
+decisión nuestra y ninguna pasada medida la ha usado. Si todas las alertadas quedan pegadas a un hueco de datos, la pasada sigue contando como no medida (S192). (v) Casi toda la evidencia de 2025 es de Láscar.
+
+**Evidencia.** `experiments/_s248_fondo_modis/` y `experiments/_s248_modis_completo/`, con el informe del verificador; prueba `tests/test_modis_filas_grados_fondo_s248.py`.

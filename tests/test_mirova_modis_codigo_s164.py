@@ -213,7 +213,8 @@ def test_las_fixtures_ejercen_lo_que_dicen():
 
 
 # ------------------------------------------------------------------------------------------------ 4. Láscar P1b
-def test_lascar_2026_04_25_0735_da_1_1124_mw():
+def test_lascar_2026_04_25_0735_da_1_1124_mw(monkeypatch):
+    monkeypatch.setattr("pipeline.profile.ENABLE_MODIS_FILAS_GRADOS_FONDO", False)   # S248: la cifra es del fondo de antes
     p, mir, tir, g, box, mask, _d = _via_sobre_grilla(1611)
     assert (p["vol"], p["dt"], p["lab"]) == ("Lascar", "2026-04-25 07:35", "protegida")
     v = MV.vrp_mirova(mir, mask, coef=MODIS["coef"])
@@ -230,8 +231,9 @@ def test_lascar_2026_04_25_0735_da_1_1124_mw():
     assert rec["distance_class"] == "summit"
 
 
-def test_procesar_grilla_usa_la_longitud_de_onda_del_sensor():
+def test_procesar_grilla_usa_la_longitud_de_onda_del_sensor(monkeypatch):
     """t_max_k sale de la radiancia MIR con la λ de MODIS (3,959 um), no con la de M13 (4,05 um)."""
+    monkeypatch.setattr("pipeline.profile.ENABLE_MODIS_FILAS_GRADOS_FONDO", False)   # S248: la cifra es del fondo de antes
     p, mir, tir, g, box, mask, _d = _via_sobre_grilla(3392)
     vl = _yaml_volcan(p["vol"])
     rec = MV.procesar_grilla(mir, tir, g, box, p["dayflag"], p["sunglint"], MV.posicion_de(g, vl["lat"], vl["lon"]),

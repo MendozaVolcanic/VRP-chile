@@ -33,7 +33,7 @@ from pipeline import store
 
 
 def r(ver="nrt", vrp=5.0, via=True, motivo=None):
-    return dict(datetime_utc="2026-11-03 08:05", sensor="MODIS_AQUA", product_version=ver,
+    return dict(datetime_utc="2026-11-03 08:05", sensor="MODIS_TERRA", product_version=ver,   # S248: Aqua ya no pasa a la definitiva
                 granule=ver + ".hdf", via_codigo_mirova=via, n_anomalous_pixels=3 if vrp else 0,
                 vrp_mw=vrp, distance_class="summit" if vrp else None, hotspot_dist_km=0.5,
                 diag_codigo_mirova=dict(motivo_vacio=motivo),
@@ -88,7 +88,7 @@ def test_overwrite_manda(app):
 def test_identidad_conserva_otro_sensor(app):
     app(r())
     otro = r()
-    otro["sensor"] = "MODIS_TERRA"
+    otro["sensor"] = "MODIS_AQUA"
     assert len(app(otro)) == 2
 
 

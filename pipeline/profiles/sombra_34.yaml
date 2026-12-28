@@ -46,6 +46,9 @@ thresholds:
   # S248: VIIRS traza los triangulos de la interpolacion en grados, como MIROVA (aprobado por Nicolas el 2026-12-28, A45, tag
   # pre-s248-triangulos). Lo vigila tests/test_viirs_triangulos_en_grados_s248.py.
   enable_viirs_triangulos_en_grados: true
+  # S248: MODIS sin filas repetidas, en grados y con el fondo de las vecinas (D41; tag pre-s248-modis). Va igual que el de arriba.
+  # Lo vigila tests/test_modis_filas_grados_fondo_s248.py.
+  enable_modis_filas_grados_fondo: true
   enable_v750_codigo_mirova: true
   enable_v375_codigo_mirova: true
   enable_modis_codigo_mirova: true
