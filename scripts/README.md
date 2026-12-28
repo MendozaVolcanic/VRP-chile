@@ -36,6 +36,7 @@ existe y cómo se usa; acá va sólo para qué sirve.
 | `build_serie_json.py` | Serie completa liviana para el mosaico. |
 | `build_archivo_json.py` | Archivo de detecciones de `frontend/archivo.html`. |
 | `cola_historia.py` | Decide qué reproceso de la historia parte después (`cola-historia.yml`). |
+| `build_ovdas_csv.js` | Los CSV para la base de OVDAS (`data/ovdas/` del sitio), con las reglas del tablero; `ovdas_leeme.txt` es su explicación. |
 | `build_marcas_preliminares.py` | Marcas y clase de los volcanes preliminares. |
 | `marcas_preliminares_predicado.js` | La regla del tablero que usa el anterior. |
 | `podar_sitio_pages.py` | Saca del sitio las carpetas de `data/` que ninguna página lee. |

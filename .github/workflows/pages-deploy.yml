@@ -128,6 +128,10 @@ jobs:
           # cambia ninguna detección. Si falla, el sitio se publica igual y el tablero usa su tabla fija.
           # Prueba: tests/test_marcas_preliminares_s230.py.
           python scripts/build_marcas_preliminares.py --data data --frontend frontend --salida _site/data/marcas_preliminares.json || echo "::warning::no se armaron las marcas de los preliminares (data/marcas_preliminares.json)"
+          # S247 (aprobado por Nicolás el 2026-12-28): los CSV que lee el programa que llena la base de OVDAS. Lee data/ y
+          # frontend/ del repo y corre las reglas del tablero en node. Si un volcán no se pudo leer, los demás salen igual y
+          # estado.json lo nombra; si no se arma nada, vigilancia-pages.yml abre el issue. Prueba: tests/test_ovdas_csv_s247.py.
+          node scripts/build_ovdas_csv.js data frontend _site/data/ovdas || echo "::warning::no se armaron completos los archivos para la base de OVDAS (data/ovdas)"
           # S33: copiar CSV consolidado MIROVA NRT para que diario.html pueda
           # mostrar la curva de referencia MIROVA en el chart timeline.
           # S73 (dehardcode): copiar latest_consolidado.csv (alias al CSV más
