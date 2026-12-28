@@ -7,6 +7,7 @@
 # Modelo/método : Regla deterministica de geometria. Sin aprendizaje automatico.
 # Datos entrada : Archivo de geolocalizacion de NASA ya bajado; grillas_mirova.yaml. SIN datos personales.
 # Variables     : latitud y longitud de los pixeles; distancia al centro de la grilla.
+#                 S245: en los preliminares, tambien las posiciones del archivo anterior y del siguiente (geo_vecina.py).
 # Limitaciones  : No cambia ninguna deteccion ni ningun valor publicado: solo explica una ausencia. Un granulo con
 #                 algun pixel sin posicion, o que termina antes del volcan, sale «otro» aunque no haya perdida.
 # Refs/datos    : pipeline/mirova_v750_codigo.py::calcular_vrp_granulo. Entrenamiento: No aplica (sin ML).
@@ -22,6 +23,14 @@ eso sale «otro» si la vía no estaba encendida, el volcán no tiene grilla, el
 falta la posición (el hueco pudo caer sobre el volcán) o pasa cualquier otra cosa. También si el archivo
 no trae los barridos que pasan a la altura del volcán: pudo llegar cortado, y esa pasada sí se perdió. Si el
 volcán estaba en la juntura, lo mide el gránulo vecino, y de eso se ocupa el aviso (vigilar_sombra_34.py).
+
+EN LA JUNTURA Y DE LADO A LA VEZ (S245, decisión 1 del acta de la ronda 19; aprobado por Nicolás el 2026-12-27). POR QUÉ:
+NASA corta la órbita en archivos; si el corte cae a la altura del volcán, a cada archivo le faltan los barridos de un lado y
+ninguno prueba solo que el satélite pasó de lado. Nadie puede medir esa pasada, y avisaba. Ahora, y sólo si el archivo propio
+no cubre el volcán y no alcanza para probarlo, se le pegan los barridos vecinos del archivo anterior y del siguiente y se
+hace la misma pregunta al conjunto: que ningún píxel de los tres lo cubra y que los barridos de su altura estén completos y
+seguidos. Si falta un vecino, no se puede leer o hay un hueco en la juntura, no se sabe y sale «otro», que avisa. Los 11 con
+MIROVA siguen con la regla de antes (run_pipeline.py no les pasa vecinos). Prueba: tests/test_borde_archivo_vecino_s245.py.
 
 ES UNA COPIA de la regla de la vía, que devuelve «nada» sin decir por qué (A102). La prueba
 tests/test_borde_pasada_s237.py llama a la función real en los dos sentidos: donde ella devuelve «nada», esto dice
@@ -56,6 +65,7 @@ def no_cubre(lat, lon, grilla: dict, fam: str) -> bool:
 
 
 LINEAS_BARRIDO = {"MODIS": 10, "VIIRS375": 32, "VIIRS750": 16}   # detectores en el sentido del vuelo
+BARRIDOS_VECINO = 40     # los más cercanos a la juntura: unos 400 km, de sobra para los 45 km de la vía
 PASO_MAX_KM = 15.0        # entre barridos seguidos el satélite avanza 10 km (MODIS) o 12 (VIIRS); más es un barrido ausente
 
 
@@ -122,8 +132,25 @@ def _misma_forma_modis(l1b, lat) -> bool:
         sd.end()
 
 
-def motivo(volcano: dict, plataforma: str, l1b, geo) -> str:
-    """«borde» si la geometría prueba que el gránulo no cubre el volcán; «otro» en cualquier otro caso."""
+def _con_vecinos(fam: str, lat, lon, rutas):
+    """(lat, lon) del archivo con los barridos de la juntura del anterior y del siguiente, en orden de paso."""
+    antes, despues = rutas                       # exactamente dos
+    n = BARRIDOS_VECINO * LINEAS_BARRIDO[fam]
+    trozos = []
+    for ruta, q in ((antes, slice(-n, None)), (despues, slice(0, n))):
+        if ruta is None:
+            raise ValueError("falta la geolocalización de un archivo vecino")
+        la, lo = _posiciones(fam, ruta)
+        if len(la) % LINEAS_BARRIDO[fam] or la.shape != lo.shape:
+            raise ValueError("archivo vecino incompleto")
+        trozos.append((la[q].copy(), lo[q].copy()))      # copia: en 375 m el archivo entero ocupa 330 MB
+    (la0, lo0), (la1, lo1) = trozos
+    return np.concatenate([la0, lat, la1]), np.concatenate([lo0, lon, lo1])
+
+
+def motivo(volcano: dict, plataforma: str, l1b, geo, vecinos=None) -> str:
+    """«borde» si la geometría prueba que el gránulo no cubre el volcán; «otro» en cualquier otro caso. `vecinos`: función
+    que devuelve las rutas de geolocalización del archivo anterior y del siguiente; sólo se llama si hacen falta."""
     try:
         from pipeline import mirova_v750_codigo as via
         from pipeline import profile
@@ -139,6 +166,13 @@ def motivo(volcano: dict, plataforma: str, l1b, geo) -> str:
         lat, lon = _posiciones(fam, geo)
         if fam == "MODIS" and not _misma_forma_modis(l1b, lat):
             return "otro"
+        if not no_cubre(lat, lon, grilla, fam):
+            return "otro"
+        if paso_de_lado(lat, lon, grilla, fam):
+            return "borde"
+        if vecinos is None or len(lat) % LINEAS_BARRIDO[fam]:
+            return "otro"
+        lat, lon = _con_vecinos(fam, lat, lon, vecinos())
         return "borde" if no_cubre(lat, lon, grilla, fam) and paso_de_lado(lat, lon, grilla, fam) else "otro"
     except Exception as e:   # sin poder comprobarlo no se dice «borde»; tampoco se bota la corrida por un rótulo
         print(f"  AVISO: no se pudo comprobar la geometría de {getattr(l1b, 'name', l1b)}: {type(e).__name__}: {e}")

@@ -46,7 +46,7 @@ def _armar(tmp_path, entradas=None, dias=None, ahora=AHORA):
                          for s in ("MODIS_AQUA", "VIIRS_NOAA20", "VIIRS_NOAA20_750")]
             d += timedelta(days=1)
         (datos / f"{v}.json").write_text(json.dumps({"records": regs}), encoding="utf-8")
-        (cob / f"{v}.json").write_text(json.dumps({"no_medidas": (entradas or {}).get(v, [])}), encoding="utf-8")
+        (cob / f"{v}.json").write_text(json.dumps({"no_medidas": (entradas or {}).get(v, []), "sin_record": []}), encoding="utf-8")
     return datos, cob
 
 
@@ -135,7 +135,7 @@ def test_no_se_cierra_con_una_entrada_reciente_pendiente(tmp_path):
 def test_se_cierra_al_medirse(tmp_path):
     previo = _aviso(tmp_path, entradas=E1)["cuerpo"]
     a = _aviso(tmp_path, previo)
-    assert a["accion"] == "cerrar" and "Medidas desde el aviso anterior: 1" in a["comentario"]
+    assert a["accion"] == "cerrar" and "Medidas, o de borde, desde el aviso anterior: 1" in a["comentario"]
     assert "sin medir para siempre: 0" in a["comentario"]
 
 
@@ -281,7 +281,7 @@ def test_una_pasada_sin_minuto_no_tumba_la_vigilancia(tmp_path, capsys):
     """cobertura_publicada publica `minuto: null` cuando la falla es agregada (sin_geolocalizacion, «N de M L1B»)."""
     datos, cob = _armar(tmp_path, entradas=E1)
     e = E1["Hudson"][0]
-    (cob / "Hudson.json").write_text(json.dumps({"no_medidas": [{**e, "pasadas": [{"minuto": None, "etapa": "x"}]}]}),
+    (cob / "Hudson.json").write_text(json.dumps({"no_medidas": [{**e, "pasadas": [{"minuto": None, "etapa": "x"}]}], "sin_record": []}),
                                      encoding="utf-8")
     wf = tmp_path / "m.yml"
     wf.write_text(json.dumps({"jobs": {"process": {"strategy": {"matrix": {"volcano": list(VOLC)}}}}}), encoding="utf-8")
@@ -305,4 +305,4 @@ def test_dos_dias_ciegos_seguidos_no_cierran_ni_olvidan(tmp_path):
 def test_medida_en_su_dia_30_se_dice_medida(tmp_path):
     previo = _aviso(tmp_path, entradas={"Hudson": [_entrada("2026-11-23", 500)]})["cuerpo"]
     a = _aviso(tmp_path, previo)
-    assert a["accion"] == "cerrar" and "Medidas desde el aviso anterior: 1" in a["comentario"]
+    assert a["accion"] == "cerrar" and "Medidas, o de borde, desde el aviso anterior: 1" in a["comentario"]
