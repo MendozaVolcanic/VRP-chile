@@ -36,7 +36,7 @@ const VOLCANOES_ALL = [
   { name: "CerroAzulQuizapu",     display: "Cerro Azul-Quizapu",     region: "Maule",         lat: -35.653, lon: -70.761, radius_km: 10 },
   { name: "LagunaDelMaule",       display: "Laguna del Maule",       region: "Maule",         lat: -36.056836, lon: -70.501398, radius_km: 15 },   // S183: las de volcanoes.yaml (antes a 8,2 km)
   { name: "NevadoDeLongavi",      display: "Nevado de Longaví",      region: "Maule",         lat: -36.193, lon: -71.161, radius_km: 10 },
-  { name: "NevadosDeChillan",     display: "Nevados de Chillán",     region: "Ñuble",         lat: -36.863, lon: -71.377, radius_km: 25, inner_radius_km: 5, vent_radius_km: 2, hasMirova: true,  vent_lat: -36.863, vent_lon: -71.377, crater_activo: { nombre: "cráter Nicanor", lat: -36.8673, lon: -71.3776 } },   // S246: sólo para mostrar «km del cráter» (medirDesdeCraterActivo, abajo)
+  { name: "NevadosDeChillan",     display: "Nevados de Chillán",     region: "Ñuble",         lat: -36.863, lon: -71.377, radius_km: 25, inner_radius_km: 5, vent_radius_km: 2, hasMirova: true,  vent_lat: -36.863, vent_lon: -71.377 },   // S246: sólo para mostrar «km del cráter» (medirDesdeCraterActivo, abajo)
   { name: "Antuco",               display: "Antuco",                 region: "Biobío",        lat: -37.406, lon: -71.349, radius_km: 10 },
   { name: "Copahue",              display: "Copahue",                region: "Biobío",        lat: -37.856, lon: -71.183, radius_km: 25, inner_radius_km: 4, vent_radius_km: 2, hasMirova: true,  vent_lat: -37.856, vent_lon: -71.183 },
   { name: "Callaqui",             display: "Callaqui",               region: "Biobío",        lat: -37.930, lon: -71.450, radius_km: 10 },
@@ -81,6 +81,9 @@ const VOLCANOES = VOLCANOES_ALL.filter(v => !["OlcaParuma", "Putana"].includes(v
 // primary_cluster y el dist_clase_km de cada píxel (si falta, se guarda ahí la distancia de antes, que era la que decidía).
 // `_dist_guardada` conserva los valores del archivo, para el CSV y para la clase; `_crater` es el nombre para los rótulos.
 // Prueba: tests/test_tablero_nicanor_s246.py
+// Va fuera de la entrada del volcán: podar_sitio_pages.py y vigilar_pages_servido.py leen esa lista y no aceptan llaves anidadas.
+const CRATER_ACTIVO = { NevadosDeChillan: { nombre: "cráter Nicanor", lat: -36.8673, lon: -71.3776 } };
+for (const v of VOLCANOES_ALL) if (CRATER_ACTIVO[v.name]) v.crater_activo = CRATER_ACTIVO[v.name];
 function kmEntre(lat1, lon1, lat2, lon2) {   // plano local del elipsoide WGS84: a 25 km difiere unos metros de la grilla UTM en que mide el pipeline
   const f = (lat1 + lat2) / 2 * Math.PI / 180;
   return Math.hypot((lat2 - lat1) * (111.13295 - 0.55982 * Math.cos(2 * f)), (lon2 - lon1) * (111.41288 * Math.cos(f) - 0.0935 * Math.cos(3 * f)));
