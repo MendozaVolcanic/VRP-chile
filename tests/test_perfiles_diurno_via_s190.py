@@ -65,8 +65,10 @@ def test_control_es_produccion_y_diurno_difiere_solo_en_los_dos_flags_del_dia():
     # ⚠️ S217 (A113; A45 de Nicolás del 2026-12-10, tag pre-s217-saturacion-v375): producción lleva las I04 saturadas de
     # VIIRS 375 al techo del sensor; este brazo ya medido lo declara apagado, así que también difiere ahí. Texto
     # anterior: el mismo conjunto sin "ENABLE_V375_SATURADAS_AL_TECHO".
+    # S248 (A45 del 2026-12-28): producción traza los triángulos de VIIRS en grados; este brazo ya medido, en metros.
     assert _distintos(prod, c) == {"PROFILE_NAME", "DATA_SUBDIR", "ENABLE_DAYTIME_MODIS", "ENABLE_DAYTIME_VIIRS",
-                                   "ENABLE_VIA_CLASE_DESDE_CENTRO_GRILLA", "ENABLE_V375_SATURADAS_AL_TECHO"}, \
+                                   "ENABLE_VIA_CLASE_DESDE_CENTRO_GRILLA", "ENABLE_V375_SATURADAS_AL_TECHO",
+                                   "ENABLE_VIIRS_TRIANGULOS_EN_GRADOS"}, \
         sorted(_distintos(prod, c))
     assert (prod["ENABLE_V375_SATURADAS_AL_TECHO"], c["ENABLE_V375_SATURADAS_AL_TECHO"]) == ("True", "False")
     assert (prod["ENABLE_VIA_CLASE_DESDE_CENTRO_GRILLA"], c["ENABLE_VIA_CLASE_DESDE_CENTRO_GRILLA"]) == ("True", "False")

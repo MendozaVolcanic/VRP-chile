@@ -46,7 +46,7 @@ def celdas_de(grilla, lat, lon):
     return np.floor((grilla["ul_y"] - y) / paso).astype(int), np.floor((x - grilla["ul_x"]) / paso).astype(int)
 
 
-def vecino(lat, lon, m13, m15, grilla, radio_km=RADIO_RECORTE_KM):
+def vecino(lat, lon, m13, m15, grilla, radio_km=RADIO_RECORTE_KM, en_grados=False):   # S248: misma firma; no lo usa
     from scipy.interpolate import griddata
     sel, x, y = _xy_recortados(lat, lon, grilla, radio_km)
     X, Y = _centros(grilla)
@@ -57,7 +57,7 @@ def vecino(lat, lon, m13, m15, grilla, radio_km=RADIO_RECORTE_KM):
     return tuple(out)
 
 
-def promedio(lat, lon, m13, m15, grilla, radio_km=RADIO_RECORTE_KM):
+def promedio(lat, lon, m13, m15, grilla, radio_km=RADIO_RECORTE_KM, en_grados=False):   # S248: misma firma; no lo usa
     from scipy.interpolate import griddata
     sel, x, y = _xy_recortados(lat, lon, grilla, radio_km)
     n, paso = int(grilla["n"]), float(grilla["paso"])

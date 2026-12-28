@@ -946,6 +946,12 @@ ENABLE_VIA_CLASE_DESDE_CENTRO_GRILLA: bool = bool(_t.get("enable_via_clase_desde
 # bit la de antes. La lee pipeline/mirova_v750_codigo.py (calcular_vrp_granulo); sólo VIIRS 375. En `_t`.
 ENABLE_V375_SATURADAS_AL_TECHO: bool = bool(_t.get("enable_v375_saturadas_al_techo", False))
 
+# S248: en VIIRS 375 y 750 los triángulos de la interpolación se trazan en grados, como MIROVA, y no en metros UTM. POR
+# QUÉ: unen píxeles distintos y en un foco chico cambian el calor de la celda del cráter (remuestrear_grilla). Aprobado
+# por Nicolás el 2026-12-28 (A45, tag pre-s248-triangulos). Con False la vía es bit a bit la de antes. MODIS no lo usa.
+# La lee pipeline/mirova_v750_codigo.py (calcular_vrp_granulo). En `_t`.
+ENABLE_VIIRS_TRIANGULOS_EN_GRADOS: bool = bool(_t.get("enable_viirs_triangulos_en_grados", False))
+
 # --- Sensor activation ---
 _s = _cfg["sensors"]
 SENSOR_MODIS: bool = bool(_s.get("modis", True))

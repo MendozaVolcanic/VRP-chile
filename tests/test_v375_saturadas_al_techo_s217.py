@@ -56,6 +56,8 @@ MIROVA_MW = 113.55          # tabla de MIROVA, Nevados de Chillán VIIRS375 2026
 
 def _flag(monkeypatch, valor):
     monkeypatch.setattr(PERFIL, FLAG, valor, raising=False)
+    # S248: las cifras de referencia de esta prueba se publicaron con los triángulos en metros; aquí se vigila el techo
+    monkeypatch.setattr(PERFIL, "ENABLE_VIIRS_TRIANGULOS_EN_GRADOS", False)
 
 
 # ------------------------------------------------------------------------------------------- recorte real como L1B
