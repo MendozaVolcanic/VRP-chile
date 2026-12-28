@@ -51,7 +51,7 @@ def l1b_real(tmp_path_factory):
 
 
 def _correr(monkeypatch, l1b, geo, flag, familia="VIIRS375"):
-    monkeypatch.setattr(PERFIL, S217.FLAG, flag, raising=False)
+    S217._flag(monkeypatch, flag)   # apaga también los triángulos en grados (S248): el dorado es de antes
     return _json(S217._correr(l1b, geo, familia=familia))
 
 
@@ -90,7 +90,7 @@ def test_el_campo_es_lo_unico_que_cambia(l1b_real, monkeypatch):
     import generar_dorado as GD  # noqa: E402  (tests/datos_s220_valor_archivo, en sys.path arriba)
     dorado = json.loads((DATOS / "dorado_base_fd3b48482.json").read_text(encoding="utf-8"))
     monkeypatch.setattr(MV, "GENERAR_MINIATURA", True)
-    monkeypatch.setattr(PERFIL, S217.FLAG, True, raising=False)
+    S217._flag(monkeypatch, True)
     rec = GD.normalizar(S217._correr(*l1b_real, familia="VIIRS375"))
     assert rec["diag_codigo_mirova"].pop(CLAVE) == pytest.approx(S217.PUBLICADO["vrp_mw"], abs=0.01)
     u8 = {}
@@ -140,7 +140,7 @@ def test_sin_quality_flags_no_aparece(l1b_real, monkeypatch):
     rad = MV.leer_radiancia_l1b(l1b, bandas=("I04", "I05"))
     rad = {k: v for k, v in rad.items() if k in ("I04", "I05")}
     lat, lon, ang = MV.leer_geo_l1b(geo)
-    monkeypatch.setattr(PERFIL, S217.FLAG, True, raising=False)
+    S217._flag(monkeypatch, True)
     rec = MV.calcular_vrp_granulo(rad, lat, lon, ang, S217.VOLC, S217.V_LAT, S217.V_LON, S217.INNER, "VIIRS_NOAA21",
                                   familia="VIIRS375")
     assert CLAVE not in rec["diag_codigo_mirova"]

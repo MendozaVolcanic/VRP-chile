@@ -6,7 +6,8 @@
 #                 S162; enable_modis_codigo_mirova, S164; enable_v375_codigo_mirova); apagados, no corre nada de aquí.
 #                 ⚠️ S190 (F1M-113): APAGADA es el valor por defecto de profile.py; producción (mirova_equivalent)
 #                 la ENCIENDE en los tres: MODIS desde S172 (v1.18), VIIRS 375 y 750 desde el 2026-11-11 (#974, #983).
-# Lógica        : (1) remuestreo lineal del gránulo a la grilla UTM de MIROVA del volcán (regla GEO, S159);
+# Lógica        : (1) remuestreo lineal del gránulo a la grilla UTM de MIROVA del volcán (regla GEO, S159), con los
+#                 triángulos en grados en VIIRS y en metros en MODIS (S248, D40);
 #                 (2) MIROVA_VIIRS750_hotspot_detection.m: NTI absoluto (K1 -0,7) + dos pasadas contextuales
 #                 de NTI y ETI con umbral max(mu + s*sd, piso) por región; (3) MIROVA_VIIRS750_VRP.m: fondo por
 #                 interpolación lineal bajo un halo dilatado, sin recorte, sumado sobre TODOS los alertados. De día (dayflag 1) el .m cambia a sus umbrales diurnos (NTI absoluto -0,5, s = 15 y pisos 0,02; l. 177-199).
@@ -325,12 +326,18 @@ def _haversine(lat, lon, lat0, lon0):
         return 6371.0 * 2 * np.arcsin(np.sqrt(np.clip(a, 0, 1)))
 
 
-def remuestrear_grilla(lat, lon, m13, m15, grilla, radio_km=RADIO_RECORTE_KM):
+def remuestrear_grilla(lat, lon, m13, m15, grilla, radio_km=RADIO_RECORTE_KM, en_grados=False):
     """Interpolación LINEAL de M13 y M15 a los centros de celda de la grilla (fila 0 = norte).
 
     POR QUÉ: es la pieza que, según V750-C, calla las cumbres tibias de un píxel: el promedio lineal reparte el calor
     de un píxel aislado entre las celdas vecinas. Se recortan antes los píxeles a menos de radio_km del centro de la
-    grilla (como probe_n.grillar) para que la triangulación sea la misma."""
+    grilla (como probe_n.grillar) para que la triangulación sea la misma.
+
+    en_grados (S248): los triángulos se trazan sobre (longitud, latitud) y no sobre metros UTM. POR QUÉ: a 37 grados sur un
+    grado de longitud mide 20 % menos que uno de latitud, así que los dos trazados unen píxeles distintos, y con un foco
+    chico eso cambia cuánto calor recibe la celda del cráter. MIROVA los traza en grados: sus GeoTIFF dan celdas idénticas
+    así, y en 1.232 pasadas VIIRS la potencia calza con la suya en 70 a 96 % de las alertas contra 45 a 50 % en metros
+    (rama s247-probe-bowtie, experiments/_s247_triangulacion). Los centros de celda son los mismos."""
     from pyproj import Transformer
     from scipy.interpolate import griddata
     n = int(grilla.get("n", n_celdas(PASO_V750_M)))
@@ -343,8 +350,12 @@ def remuestrear_grilla(lat, lon, m13, m15, grilla, radio_km=RADIO_RECORTE_KM):
     with np.errstate(invalid="ignore"):
         sel = np.isfinite(lat) & (6371.0 * 2 * np.arcsin(np.sqrt(np.clip(a, 0, 1))) < radio_km)
     t = Transformer.from_crs("EPSG:4326", f"EPSG:{grilla['epsg']}", always_xy=True)
-    x, y = t.transform(lon[sel], lat[sel])
     X, Y = np.meshgrid(grilla["ul_x"] + paso * (np.arange(n) + 0.5), grilla["ul_y"] - paso * (np.arange(n) + 0.5))
+    if en_grados:
+        x, y = lon[sel], lat[sel]
+        X, Y = t.transform(X, Y, direction="INVERSE")
+    else:
+        x, y = t.transform(lon[sel], lat[sel])
     out = []
     for v in (np.asarray(m13, float)[sel], np.asarray(m15, float)[sel]):
         ok = np.isfinite(v)
@@ -393,6 +404,12 @@ def _saturadas_al_techo_activo():
     """El flag enable_v375_saturadas_al_techo del perfil activo (S217; producción lo enciende)."""
     from . import profile as _perfil
     return bool(getattr(_perfil, "ENABLE_V375_SATURADAS_AL_TECHO", False))
+
+
+def _viirs_en_grados():
+    """El flag enable_viirs_triangulos_en_grados del perfil activo (S248; lo que se publica lo enciende)."""
+    from . import profile as _perfil
+    return bool(getattr(_perfil, "ENABLE_VIIRS_TRIANGULOS_EN_GRADOS", False))
 
 
 def saturadas_al_techo(rad_mir, saturado, techo=TECHO_I04_W):
@@ -1335,11 +1352,14 @@ def calcular_vrp_granulo(rad, lat, lon, angulos, nombre_volcan, vent_lat, vent_l
     # una excepción que deja la pasada sin record y el job en rojo. Desde tres puntos el camino es el de siempre.
     n_rad = {k: int((sel & np.isfinite(np.asarray(rad[b], float))).sum()) for k, b in (("mir", b_mir), ("tir", b_tir))}
     sin_radiancia = min(n_rad.values()) < MIN_PX_TRIANGULAR
+    # POR QUÉ sólo VIIRS (S248, aprobado por Nicolás el 2026-12-28, tag pre-s248-triangulos): en MODIS la prueba que juntó los grados con
+    # quitar las filas repetidas no cumplió su regla; ver remuestrear_grilla y D40 en docs/MIROVA_DIVERGENCES.md.
+    en_grados = familia != "MODIS" and _viirs_en_grados()
     if sin_radiancia:
         m13g = np.full((g["n"], g["n"]), np.nan)
         m15g = m13g.copy()
     else:
-        m13g, m15g = remuestrear_grilla(lat, lon, rad[b_mir], rad[b_tir], g)
+        m13g, m15g = remuestrear_grilla(lat, lon, rad[b_mir], rad[b_tir], g, en_grados=en_grados)
     pos = posicion_de(g, vent_lat, vent_lon)
     # POR QUÉ (S193, F2-V303): diag_codigo_mirova.roi debe nombrar la caja que el detector usó. Antes decía la de la
     # grilla: «def» en todos los records V375 de la vía (28.930 en data/mirova_equivalent y 1.621 en sombra_34 en main
@@ -1378,6 +1398,8 @@ def calcular_vrp_granulo(rad, lat, lon, angulos, nombre_volcan, vent_lat, vent_l
     # perdido dentro del gránulo no aparece aquí; para eso están las marcas de dato_faltante_crater (S190, F1M-V201).
     rec["diag_codigo_mirova"].update({"dayflag": dayflag, "sunglint": None if angulos_invalidos else round(sg, 2),
                                       "celdas_sin_dato": int(np.isnan(m13g).sum())})
+    if en_grados:
+        rec["diag_codigo_mirova"]["triangulos"] = "grados"   # el record dice con qué trazado se midió: la historia mezcla los dos
     filas, cols = np.flatnonzero(sel.any(axis=1)), np.flatnonzero(sel.any(axis=0))
     ventana = (slice(filas[0], filas[-1] + 1), slice(cols[0], cols[-1] + 1))
     # S217: con el flag, el marcador de saturación cubre la caja C13 del cráter (su media diagonal) y el record dice
@@ -1403,7 +1425,7 @@ def calcular_vrp_granulo(rad, lat, lon, angulos, nombre_volcan, vent_lat, vent_l
         vrp_archivo = 0.0
         if not sin_radiancia:
             try:
-                m13a, m15a = remuestrear_grilla(lat, lon, mir_archivo, rad[b_tir], g)
+                m13a, m15a = remuestrear_grilla(lat, lon, mir_archivo, rad[b_tir], g, en_grados=en_grados)
                 vrp_archivo = procesar_grilla(m13a, m15a, g, box, dayflag, sg, pos, inner_km, sensor, familia=familia,
                                               roi=roi_usada, zona_a=zona_a, s_a=s_a,
                                               piso_a=piso_zona_a(nombre_volcan), pos_clase=pos_clase)["vrp_mw"]

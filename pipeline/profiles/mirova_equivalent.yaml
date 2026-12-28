@@ -197,6 +197,9 @@ thresholds:
   # Nicolas lo autorizo (A45, 2026-12-10, tag pre-s217-saturacion-v375). Laboratorio, sombras y brazos de reproceso ya
   # medidos lo declaran en false. Prueba: tests/test_v375_saturadas_al_techo_s217.py.
   enable_v375_saturadas_al_techo: true
+  # S248: VIIRS traza los triangulos de la interpolacion en grados, como MIROVA (aprobado por Nicolas el 2026-12-28, A45, tag
+  # pre-s248-triangulos). Lo vigila tests/test_viirs_triangulos_en_grados_s248.py.
+  enable_viirs_triangulos_en_grados: true
 
 # --- Background annulus geometry (km) ---
 background:

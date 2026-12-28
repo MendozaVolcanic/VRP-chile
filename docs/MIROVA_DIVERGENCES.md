@@ -4037,7 +4037,11 @@ muestra saturada queda diluida en el promedio sin encender el bit 4, así que la
 doble ganancia y rango mucho mayor, no quede baja. Sólo se midió en Chillán. El tablero
 lo avisa al lado del valor (`frontend/mayor_noche.js`); no se cambia ninguna potencia. Guiones: `experiments/_s241_chillan_dos_bandas/`.
 
-## D39: Alertas diurnas de MIROVA que la vía no reproduce: seis VIIRS de Nevados de Chillán y cinco MODIS. **LÍMITE ACEPTADO, causa desconocida (aprobado por Nicolás el 2026-12-24; nada cambia en el código)** S231/S232/S234/S237
+## D39: Alertas diurnas de MIROVA que la vía no reproduce: seis VIIRS de Nevados de Chillán y cinco MODIS. **VIIRS: CAUSA HALLADA Y CORREGIDA hacia adelante (S248, D40). MODIS: límite aceptado, causa desconocida (aprobado por Nicolás el 2026-12-24)** S231/S232/S234/S237/S248
+
+> **Actualización S248 (2026-12-28).** Las seis VIIRS tienen causa: MIROVA traza los triángulos de la interpolación en grados y nosotros en
+> metros (D40). Con grados aparecen las seis con la potencia de MIROVA. Lo que sigue sobre VIIRS se conserva como se escribió; lo que
+> dice de «causa desconocida» y de que la decisión «no se puede comprobar» ya no vale para ellas. Las cinco MODIS siguen igual.
 
 **Qué es, en lenguaje de geólogo.** De día el Sol se refleja en roca, nieve y nube, y en 4 µm ese brillo se parece al calor.
 Por eso de día no basta con que un píxel esté más brillante que su entorno: tiene que superarlo por mucho (15 desviaciones del
@@ -4087,3 +4091,36 @@ nocturna de Chaitén del 19 de noviembre son otras, ya anotadas en `experiments/
 
 **Evidencia (fuera del repo).** `C:\vrp-trabajo\temporales\s231\chillan_4_diurnas\INFORME.md`, `C:\vrp-trabajo\temporales\s232\chillan\INFORME.md`
 (corrige a S231: la geolocalización no es la causa) y `C:\vrp-trabajo\temporales\s234\modis_diurno\INFORME.md`, los tres con verificador limpio.
+
+## D40: Los triángulos de la interpolación: MIROVA los traza en grados y la vía los trazaba en metros. **CORREGIDA en VIIRS hacia adelante (S248, aprobado por Nicolás el 2026-12-28; historia publicada aún en metros). MODIS: ABIERTA** S247/S248
+
+**Qué es, en lenguaje de geólogo.** Los píxeles del satélite no caen justo en las celdas de la grilla. Para saber cuánto calor le toca a
+cada celda se unen los píxeles vecinos en triángulos y se interpola dentro de cada uno. A 37 grados sur un grado de longitud mide 20 %
+menos que uno de latitud: trazados en grados, los triángulos unen píxeles distintos que trazados en metros. En un terreno parejo da
+igual; con un foco chico cambia cuánto calor recibe la celda del cráter, y de día, cuando el foco está justo en el umbral, decide si hay alerta.
+
+**Cómo se supo.** Los GeoTIFF que publica MIROVA dan celdas idénticas a las nuestras sólo con grados. Después se midió con una regla
+escrita antes de tener datos: 1.232 pasadas VIIRS de los 11 volcanes principales, run 52324850508, sin contar las ya vistas.
+
+| Alertas con la cifra de MIROVA (a 1 % o 0,01 MW) | En metros | En grados | Estirado al revés (control) |
+|---|---|---|---|
+| Día, VIIRS 375 (46) | 45,7 % | 69,6 % | 19,6 % |
+| Día, VIIRS 750 (28) | 50,0 % | 89,3 % | 32,1 % |
+| Noche, VIIRS 375 (332) | 45,2 % | 88,6 % | 32,5 % |
+| Noche, VIIRS 750 (308) | 45,5 % | 95,8 % | 25,0 % |
+
+No se pierde ninguna alerta de 1 MW o más y bajan las que publicamos con MIROVA en 0. Un verificador independiente recalculó 400 pasadas
+sin diferencias y probó otros estiramientos: el mejor calce cae justo en grados.
+
+**Qué cambió.** `enable_viirs_triangulos_en_grados`, encendido en `mirova_equivalent`, en `sombra_34` y en el perfil que rehace la historia. El
+record lo dice en `diag_codigo_mirova.triangulos`. Un record sin esa clave se midió en metros. Vuelta atrás: el flag en false (tag `pre-s248-triangulos`).
+
+**Límites.** De día casi toda la evidencia es de Nevados de Chillán. Los volcanes fuera de los 11 no se midieron contra MIROVA, que no los publica.
+Entre lo que no decide, se enciende una pasada lejana con MIROVA en 0 (Láscar, 10-sep 18:18, 0,78 MW). En VIIRS 375 de día 3 de cada 10 alertas
+todavía no dan la cifra exacta. Al cambiar, una de cada cinco potencias se mueve más de 10 %: **hasta rehacer la historia, la serie VIIRS mezcla
+los dos trazados**, con el corte en el día del cambio.
+
+**MODIS.** Sus GeoTIFF también dicen grados, y que MIROVA quita las filas repetidas (D28). La prueba de las dos cosas juntas no cumplió su
+regla (216 recortes, run 52324957630: mejora 29 pasadas de noche y empeora 25), así que no se adoptó nada. Se investiga si el fondo que restamos tapa la mejora.
+
+**Evidencia.** `experiments/_s247_triangulacion/` y `experiments/_s247_bowtie_modis/`; prueba `tests/test_viirs_triangulos_en_grados_s248.py`.
