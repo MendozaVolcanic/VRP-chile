@@ -17,6 +17,9 @@ thresholds:
   # S248: VIIRS traza los triangulos en grados, igual que produccion: el laboratorio se compara con ella pasada a pasada y
   # con la zona apagada tiene que dar el mismo record. Lo medido antes del 2026-12-28 se hizo en metros y no se repite igual.
   enable_viirs_triangulos_en_grados: true
+  # S248: MODIS sin filas repetidas, en grados y con el fondo de las vecinas (D41; tag pre-s248-modis). Va igual que el de arriba.
+  # Lo vigila tests/test_modis_filas_grados_fondo_s248.py.
+  enable_modis_filas_grados_fondo: true
   enable_lab_zona_a: true
 
 paths:

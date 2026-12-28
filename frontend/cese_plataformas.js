@@ -117,16 +117,20 @@
     const area = chart.chartArea;
     if (!isFinite(px) || !area) return null;
     const ctx = chart.ctx;
+    const letra = letraDe(chart);
     ctx.save();
-    ctx.font = "10px sans-serif";
+    ctx.font = letra + "px sans-serif";
     // S229: si el rótulo no cabe a la derecha va a la izquierda de su línea, y cada cese en su renglón. En un gráfico angosto
     // con un año o más, los dos ceses de noviembre y diciembre de 2026 quedan pegados al borde y se escribían encima.
-    const txt = "sin " + plataforma, ancho = ctx.measureText ? ctx.measureText(txt).width : 0;
+    const txt = "sin " + plataforma, mide = s => (ctx.measureText ? ctx.measureText(s).width : 0), ancho = mide(txt);
+    // S248: con letra más grande, si el rótulo del cese anterior llega hasta esta línea, éste baja un renglón.
+    const previo = letra !== LETRA && renglon ? CESES[renglon - 1] : null, tp = previo ? ms(previo.utc) : null;
+    const choca = tp != null && tp >= x.min && x.getPixelForValue(tp) + 6 + mide("sin " + previo.plataforma) > px;
     ctx.restore();
     const cabe = px + 3 + ancho <= area.right || !(area.right > area.left);
-    const xTexto = cabe ? px + 3 : px - 3, yTexto = area.top + 22 + (cabe ? 0 : 11 * (renglon || 0));
-    // Línea base alfabética con letra de 10 px: el texto ocupa unos 10 px sobre yTexto y 3 bajo ella.
-    const caja = [cabe ? xTexto : xTexto - ancho, yTexto - 10, ancho, 13];
+    const xTexto = cabe ? px + 3 : px - 3, yTexto = area.top + 12 + letra + (cabe && !choca ? 0 : (letra + 1) * (renglon || 0));
+    // Línea base alfabética: con letra de 10 px el texto ocupa unos 10 px sobre yTexto y 3 bajo ella.
+    const caja = [cabe ? xTexto : xTexto - ancho, yTexto - letra, ancho, letra + 3];
     return { px, area, txt, cabe, xTexto, yTexto, caja };
   }
 
@@ -135,6 +139,12 @@
   function sinRotulo(chart) {
     const o = chart && chart.options && chart.options.plugins && chart.options.plugins.cesePlataformas;
     return !!(o && o.sinRotulo);
+  }
+  // S248: la letra del rótulo la puede fijar la página (las tarjetas del mosaico se leen de lejos); si no, 10 px.
+  const LETRA = 10;
+  function letraDe(chart) {
+    const o = chart && chart.options && chart.options.plugins && chart.options.plugins.cesePlataformas;
+    return (o && o.letra) || LETRA;
   }
   // La frase de esa clave, con los satélites y fechas de CESES (no escritos a mano).
   function textoClave() {
@@ -157,7 +167,7 @@
     ctx.stroke();
     if (ctx.setLineDash) ctx.setLineDash([]);
     ctx.fillStyle = COLOR;
-    ctx.font = "10px sans-serif";
+    ctx.font = letraDe(chart) + "px sans-serif";
     ctx.textAlign = g.cabe ? "left" : "right";
     if (!sinRotulo(chart)) ctx.fillText(g.txt, g.xTexto, g.yTexto);
     ctx.restore();
