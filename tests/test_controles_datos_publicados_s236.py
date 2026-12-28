@@ -130,7 +130,7 @@ def _sin_minimo_mensual(monkeypatch, request):
         monkeypatch.setattr(cd, "meses_pobres", lambda *a: [])
 
 
-def _archivo(tmp_path, recs, volcan="Lascar", conocidos=frozenset()):
+def _archivo(tmp_path, recs, volcan="Lascar", conocidos={}):
     f = tmp_path / "Lascar.json"
     f.write_text(json.dumps({"volcano": volcan, "records": recs}), encoding="utf-8")
     return cd.revisar_archivo(("mirova_equivalent", str(f), V, AHORA, CESES, conocidos))
@@ -195,9 +195,29 @@ def test_un_archivo_sano_no_da_nada(tmp_path):
 def test_la_lista_de_conocidos_excusa_solo_ese_record(tmp_path):
     r = sembrar({"sensor_zenith_deg": 75.0})
     clave = ("mirova_equivalent", "angulo_imposible", "Lascar", "VIIRS_NOAA20", "2026-12-20 05:42")
-    _, _, _, nuevos, explicados, usados = _archivo(tmp_path, [r], conocidos={clave})
+    _, _, _, nuevos, explicados, usados = _archivo(tmp_path, [r], conocidos={clave: {"sensor_zenith_deg": 75.0}})
     assert nuevos == [] and explicados == {"angulo_imposible: lista": 1} and usados == {clave}
-    assert _archivo(tmp_path, [{**_otro(), "sensor_zenith_deg": 75.0}], conocidos={clave})[3] != []
+    assert _archivo(tmp_path, [{**_otro(), "sensor_zenith_deg": 75.0}], conocidos={clave: {"sensor_zenith_deg": 75.0}})[3] != []
+
+
+def test_un_caso_conocido_que_cambia_de_valores_vuelve_a_avisar(tmp_path):
+    """S245 (R19-A-07): lo revisado fue una inclinación de 75 grados; con 250, sin ángulo o con otro defecto es algo nuevo."""
+    clave = ("mirova_equivalent", "angulo_imposible", "Lascar", "VIIRS_NOAA20", "2026-12-20 05:42")
+    con = {clave: {"sensor_zenith_deg": 75.0, "solar_azimuth_deg": 150.0}}
+    f = lambda **c: [x[1] for x in _archivo(tmp_path, [sembrar({"sensor_zenith_deg": 75.0, **c})], conocidos=con)[3]]
+    assert f() == [], "control: el mismo caso sigue excusado"
+    assert f(processed_utc="2026-12-22T09:00:00Z") == [], "volver a escribirlo igual no avisa"
+    assert f(sensor_zenith_deg=250.0) == f(sensor_zenith_deg=None) == f(solar_azimuth_deg=None) == ["angulo_imposible"]
+    assert f(solar_zenith_deg=100.0) == ["sol_fuera_de_efemerides"], "el ángulo excusado no tapa el Sol"
+    assert f(**{D: {"dayflag": 1}}) == ["dia_y_noche_cambiados"]
+
+
+@pytest.mark.parametrize("grupo", [{"campos": [], "casos": [["Lascar", "S", "h"]]}, {"campos": ["vrp_mw"], "casos": [["Lascar", "S", "h"]]}])
+def test_un_caso_conocido_sin_valores_no_se_acepta(tmp_path, grupo):
+    f = tmp_path / "c.json"
+    f.write_text(json.dumps({"grupos": [{"carpeta": "sombra_34", "control": "x", **grupo}]}), encoding="utf-8")
+    with pytest.raises(ValueError, match="sin los valores"):
+        cd.leer_conocidos(f)
 
 
 def _arbol(tmp_path, recs, minimos, monkeypatch):
@@ -226,6 +246,13 @@ def test_ceses_lista_y_configuracion_reales():
     grupos = json.loads((RAIZ / "config/controles_datos_conocidos.json").read_text(encoding="utf-8"))["grupos"]
     assert all(len(g["motivo"]) > 30 and g["casos"] and g["carpeta"] in cd.CARPETAS for g in grupos)
     assert sum(v["replica"] for v in VS.values()) == 11
+    con = cd.leer_conocidos(RAIZ / "config/controles_datos_conocidos.json")
+    assert con and len(con) == sum(len(g["casos"]) for g in grupos)
+    # Fijan lo que mira su control: sin uno de estos campos, un defecto en él volvería a quedar tapado.
+    mira = {"angulo_imposible": {"sensor_zenith_deg", "solar_zenith_deg", "sensor_azimuth_deg", "solar_azimuth_deg"},
+            "alerta_sin_potencia_o_al_reves": {"vrp_mw", "n_anomalous_pixels"},
+            "distancia_no_calza_con_la_posicion": {"final_hotspot_lat", "final_hotspot_lon", "final_hotspot_dist_km"}}
+    assert all(set(g["campos"]) >= mira[g["control"]] for g in grupos), "un control nuevo en la lista se declara aquí"
 
 
 def test_el_flujo_solo_lee_y_esta_vigilado():

@@ -24,7 +24,10 @@ LO QUE TIENE CAUSA CONOCIDA no se avisa pero se cuenta (`explicados`), y viene d
 - `fondo_cero`: no se pudo estimar el fondo; la potencia es la radiancia entera del píxel.
 Una causa que se repite mucho en un volcán deja de excusar (TOPE_CAUSA): un fondo en 0 aislado es D36, en decenas de
 pasadas es una falla nueva.
-- `lista`: caso puntual ya revisado, en config/controles_datos_conocidos.json, con su motivo.
+- `lista`: caso puntual ya revisado, en config/controles_datos_conocidos.json, con su motivo y los valores que se
+  revisaron. S245 (R19-A-07, aprobado por Nicolás el 2026-12-27): sólo excusa mientras el record diga esos mismos valores.
+  POR QUÉ: lo que se aceptó fue una medida (el satélite inclinado a 72 grados), no la pasada; si un reproceso la reescribe
+  con un ángulo de 250, es otro defecto y antes quedaba tapado.
 
 Salida: 0 sin defectos nuevos, 1 hay defectos nuevos, 2 sin dato (faltan carpetas o records: un control que no miró
 nada no puede decir que todo está bien).
@@ -134,7 +137,8 @@ def controlar(r, v, ahora, ceses):
     ang = [r.get(k) for k in ("sensor_zenith_deg", "solar_zenith_deg", "sensor_azimuth_deg", "solar_azimuth_deg")]
     if None in ang or not (0 <= ang[0] <= CENIT_MAX and 0 <= ang[1] <= 180 and all(-180.01 <= a <= 360 for a in ang[2:])):
         malos.append("angulo_imposible")
-    else:
+    # S245 (R19-A-07): el Sol se revisa aunque falle otro ángulo; si no, un ángulo excusado tapaba una hora o un día cambiados.
+    if isinstance(ang[1], (int, float)) and 0 <= ang[1] <= 180:
         mal("sol_fuera_de_efemerides", abs(ang[1] - cenit_solar(t, v["lat"], v["lon"])) > 2)
         mal("dia_y_noche_cambiados", d.get("dayflag") is not None and (d["dayflag"] == 1) != (ang[1] < 90))
     s, vacio = d.get("sunglint"), d.get("motivo_vacio")
@@ -210,7 +214,7 @@ def revisar_archivo(args):
     def anotar(codigo, r):
         c = causa(r, codigo)
         clave = (corpus, codigo, volcan, str(r.get("sensor")), str(r.get("datetime_utc")))
-        if c is None and clave in conocidos:
+        if c is None and clave in conocidos and all(k in r and r[k] == x for k, x in conocidos[clave].items()):
             c = "lista"; usados.add(clave)
         if c is None:
             nuevos.append(clave)
@@ -290,7 +294,7 @@ def revisar(raiz, ahora, conocidos, procesos=4):
             sin_dato.append(f"{corpus}/{volcan}: sin records")
     return {"generado_utc": ahora.strftime("%Y-%m-%dT%H:%M:%SZ"), "records": dict(n), "nuevos": sorted(nuevos),
             "explicados": dict(sorted(explicados.items())), "sin_dato": sin_dato,
-            "conocidos_que_ya_no_salen": sorted(conocidos - usados)}
+            "conocidos_que_ya_no_salen": sorted(set(conocidos) - usados)}
 
 
 def resumen(res):
@@ -307,13 +311,19 @@ def resumen(res):
         lin.append("Si las distancias fallan en todo un volcán, mirar primero si cambió su cráter en volcanoes.yaml: lo ya publicado mide desde el punto anterior.")
     lin.append("Con causa conocida (no se avisan): " + ("; ".join(f"{k} {v}" for k, v in res["explicados"].items()) or "ninguno") + ".")
     if res["conocidos_que_ya_no_salen"]:
-        lin.append(f"De la lista de casos conocidos, {len(res['conocidos_que_ya_no_salen'])} ya no aparecen: se pueden quitar.")
+        lin.append(f"De la lista de casos conocidos, {len(res['conocidos_que_ya_no_salen'])} ya no aparecen con los valores revisados: se pueden quitar (si cambiaron, el defecto sale arriba como nuevo).")
     return "\n".join(lin)
 
 
 def leer_conocidos(ruta):
-    return {(g["carpeta"], g["control"], c[0], c[1], c[2])
-            for g in json.loads(Path(ruta).read_text(encoding="utf-8"))["grupos"] for c in g["casos"]}
+    """{(carpeta, control, volcán, sensor, pasada): {campo: valor revisado}}. Un caso sin sus valores no se acepta."""
+    out = {}
+    for g in json.loads(Path(ruta).read_text(encoding="utf-8"))["grupos"]:
+        for c in g["casos"]:
+            if not g["campos"] or len(c) != 3 + len(g["campos"]):
+                raise ValueError(f"caso conocido sin los valores que se revisaron: {g['carpeta']}, {g['control']}, {c}")
+            out[(g["carpeta"], g["control"], *c[:3])] = dict(zip(g["campos"], c[3:]))
+    return out
 
 
 def main(argv=None):

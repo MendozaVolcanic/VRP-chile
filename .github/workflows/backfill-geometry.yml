@@ -45,6 +45,11 @@ jobs:
         volcano: ${{ github.event.inputs.volcano == 'all' && fromJSON('["Lascar","Lastarria","Isluga","Llaima","Villarrica","Chaiten","Tupungatito","Copahue","PlanchonPeteroa","PuyehueCordonCaulle","NevadosDeChillan"]') || fromJSON(format('["{0}"]', github.event.inputs.volcano)) }}
     steps:
       - uses: actions/checkout@v5
+        # S245 (V19-A1-702, aprobado por Nicolás el 2026-12-27): la punta de la rama al partir el trabajo, no el commit del
+        # despacho, como nrt.yml. POR QUÉ: este flujo espera en la fila del NRT; partiendo de una versión vieja no ve las
+        # pasadas que el NRT subió mientras tanto. Prueba: tests/test_nrt_checkout_rama_s190.py.
+        with:
+          ref: ${{ github.ref }}
       - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
