@@ -88,7 +88,7 @@ def test_overwrite_manda(app):
 def test_identidad_conserva_otro_sensor(app):
     app(r())
     otro = r()
-    otro["sensor"] = "MODIS_TERRA"
+    otro["sensor"] = "MODIS_AQUA"
     assert len(app(otro)) == 2
 
 
