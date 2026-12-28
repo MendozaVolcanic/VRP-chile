@@ -1,0 +1,36 @@
+# FICHA SDA (Resolución CPLT N°372). Perfil de REPROCESO de la historia de los 11 volcanes principales, no de producción.
+# POR QUÉ (S249; reproceso aprobado por Nicolás el 2026-12-28, plan tasks/S248_PLAN_HISTORIA.md): desde el 2026-12-28 la
+# serie viva reparte el calor entre celdas y resta el fondo como MIROVA, y la historia quedó con el método anterior. En el
+# gráfico eso se ve como un escalón que no es del volcán. Este perfil recalcula la historia con el MISMO detector que
+# publica hoy, de día y de noche, y con las saturadas al techo: hereda todo de `mirova_equivalent` y cambia sólo la
+# carpeta. `_s172_retro_paquete` no sirve para los 11 porque apaga el día, el techo y la clase desde el centro.
+# Los interruptores van escritos con el valor de producción (A117): si producción cambia uno, este perfil no lo sigue en
+# silencio y tests/test_historia_s249.py cae, porque exige que los dos sean iguales salvo la carpeta. El reemplazo exige
+# además el commit del código (experiments/_s249_historia/aplicar_historia.py).
+extends: mirova_equivalent
+profile: _s172_retro_s248
+description: >
+  Reproceso de la historia de los 11 con el detector vigente, en carpeta propia.
+
+thresholds:
+  enable_v750_codigo_mirova: true
+  enable_v375_codigo_mirova: true
+  enable_modis_codigo_mirova: true
+  enable_viirs_triangulos_en_grados: true
+  enable_modis_filas_grados_fondo: true
+  enable_v375_saturadas_al_techo: true
+  enable_via_clase_desde_centro_grilla: true
+  enable_modis_geo_mxd03: false
+  enable_modis_crater_sin_dato: false
+  enable_modis_dist_desde_crater: false
+
+paths:
+  enable_daytime_modis: true
+  enable_daytime_viirs: true
+  enable_test1_path: false
+  enable_tests_23_prose_branch: true
+
+enable_modis_b22_primary: true
+
+output:
+  data_subdir: _s172_retro_s248
