@@ -35,7 +35,7 @@ const area = (n) => ({ nombre: n, forma: "circulo", radio_m: 100, tesela: "T", l
 const series = { a: { area: area("Volcán A"), tomas: [toma("a1", "2026-12-01T14:00:00Z", 0, 0), toma("a2", "2026-12-05T14:00:00Z", 0, 0.49),
                       toma("a3", "2026-12-09T14:00:00Z", 0, 0.5), toma("a4", "2026-12-12T14:00:00Z", 3, 0.2)] },
                  b: { area: area("Volcán B"), tomas: [toma("b1", "2026-12-03T14:00:00Z", 5, 0)] } };
-series.a.vrp = { vrp_chile: [["2026-12-02 05:00", 0.4], ["2026-12-23 06:00", 9.2]] };
+series.a.vrp = { vrp_chile: [["2026-12-02 05:00", 0.4, "VIIRS_SNPP", "summit"], ["2026-12-23 06:00", 9.2, "VIIRS_SNPP", "summit"]] };
 const AHORA = Date.parse("2026-12-24T12:00:00Z");
 class Reloj extends Date { constructor(...a) { super(...(a.length ? a : [AHORA])); } static now() { return AHORA; } }
 const red = { falla: {}, espera: {}, cuerpo: {}, img: {}, imgEspera: {} };

@@ -29,13 +29,24 @@
   // S239 POR QUÉ: con cientos de recortes no se ve de un vistazo cómo cambió el foco. Uno por mes deja leer la forma y el
   // tamaño en el tiempo. Se elige la toma con más superficie caliente del mes (una nube tapa el foco, no lo agranda), y entre
   // iguales la menos tapada. Va en área y no en píxeles: uno de Landsat cubre 2,25 de Sentinel-2; es el máximo del mes, no su promedio, y la página lo dice. Van de la más antigua a la más nueva.
-  function unaPorMes(tomas) {
+  // S245 (ronda 19 de Codex, B-08) POR QUÉ los huecos: un mes en que el satélite pasó y no se pudo medir desaparecía, como si no
+  // hubiera pasado. Las pasadas sin medir se muestran sólo en los meses que no tienen ninguna toma.
+  function unaPorMes(tomas, huecos) {
     const mes = new Map(), area = (t) => t.n_total * (t.pixel_m || 20) ** 2, tapada = (t) => (t.frac_area_brillante != null ? t.frac_area_brillante : (t.nubes_escena_pct || 0) / 100);
     for (const t of tomas) {
       const k = t.fecha_utc.slice(0, 7), m = mes.get(k);
       if (!m || area(t) > area(m) || (area(t) === area(m) && tapada(t) < tapada(m))) mes.set(k, t);
     }
-    return [...mes.values()].sort((a, b) => (a.fecha_utc < b.fecha_utc ? -1 : 1));
+    const dia = (v) => v.fecha_utc || v.fecha;
+    return [...mes.values(), ...(huecos || []).filter((h) => !mes.has(h.fecha.slice(0, 7)))].sort((a, b) => (dia(a) < dia(b) ? -1 : 1));
+  }
+
+  // S245 (ronda 19 de Codex, B-08 y V19-B2-701). Mosaico vacío: «Sin tomas» sólo si no hubo ninguna; una toma leída sin píxeles
+  // NHI y una pasada que no se pudo medir son otra cosa.
+  function textoVacio(leidas, sinMedir) {
+    if (leidas === 1) return "La única toma leída en este período no tiene píxeles NHI.";
+    if (leidas) return `Ninguna de las ${leidas} tomas leídas en este período tiene píxeles NHI.`;
+    return sinMedir ? "El satélite pasó, pero ninguna toma de este período se pudo medir." : "Sin tomas en este período.";
   }
 
   // El recorte de la variante existe sólo si se ve distinto del de v1.5 (campo png).
@@ -94,6 +105,6 @@
     return [...huecos.values()].sort((a, b) => a.x - b.x);
   }
 
-  const api = { areaPedida, volcanSinArea, textoFrescura, conteos, unaPorMes, sufijoRecorte, pasosSinPunto, DIAS_SIN_REINTENTO, DIAS_VENTANA };
+  const api = { areaPedida, volcanSinArea, textoFrescura, conteos, unaPorMes, textoVacio, sufijoRecorte, pasosSinPunto, DIAS_SIN_REINTENTO, DIAS_VENTANA };
   if (typeof module !== "undefined") module.exports = api; else raiz.NHIX = api;
 })(typeof window !== "undefined" ? window : globalThis);
