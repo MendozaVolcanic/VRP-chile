@@ -59,7 +59,7 @@ def test_todas_caben_y_la_escala_minima_es_comun():
     o = _n("""[[0.3, 0.1], [3, 9], [-14, 2], [0, -6], [0, 8]].map(([e, n]) => { const c = MM.centro(V), w = 400, h = 290;
       const A = MM.armar([P(1, 1, 'VIIRS_NOAA20', c[0] + n / 110.95, c[1] + e / (111.32 * Math.cos(c[0] * Math.PI / 180)))], V, w, h, TG), k = h / 2 / A.medio, q = A.puntos[0];
       return [A.medio, w / 2 + q.e * k, h / 2 - q.n * k]; })""")
-    assert o[0][0] == 1.6
+    assert o[0][0] == 1
     for medio, x, y in o:
         assert 5 < x < 395 and 24 < y < 285, (medio, x, y)   # bajo las cajas de los rótulos (24 px)
 
@@ -131,7 +131,7 @@ def test_el_mapa_dice_sus_limites_y_da_credito_al_fondo():
 def test_el_norte_va_arriba_y_el_este_a_la_derecha_en_el_dibujo():
     s = _n("MM.svg(MM.armar([P(1, 9, 'VIIRS_NOAA20_750', -23.36293 + 0.5 / 110.95, -67.731416 + 1 / (111.32 * Math.cos(23.36293 * Math.PI / 180)))], V, 400, 320, TG), 400, 320, O)")
     x, y = map(float, re.search(r'<circle cx="([\d.]+)" cy="([\d.]+)" r="[\d.]+" class="mm-pto"', s).groups())
-    assert abs(x - (200 + 100)) < 0.2 and abs(y - (160 - 50)) < 0.2, (x, y)   # 100 px por km
+    assert abs(x - (200 + 160)) < 0.2 and abs(y - (160 - 80)) < 0.2, (x, y)   # S246: 160 px por km
 
 
 def test_la_maxima_lleva_el_terreno_de_todos_sus_pixeles():

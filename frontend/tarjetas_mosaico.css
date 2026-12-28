@@ -142,3 +142,8 @@ body.foco.tanda-preliminares .seccion-preliminares { height: 100%; margin: 0; }
   body.foco:not(.foco-scroll) .mini-card:nth-child(4n+1):nth-last-child(2), body.foco:not(.foco-scroll) .mini-card:nth-child(4n+1):nth-last-child(2) ~ .mini-card { grid-column: span 6; }
 }
 @media (min-width: 901px) and (max-width: 1600px) { body.foco .mini-card .mc-name { font-size: 0.98rem; } body.foco .mini-card .mc-vrp { font-size: 1.3rem; } body.foco .mini-card .mc-vrp-unit { font-size: 0.7rem; } body.foco .mini-card .mc-level { font-size: 0.62rem; padding: 2px 5px; } }   /* S246: el nombre completo, también en un notebook */
+/* S246: acercar, alejar y volver al encuadre automático; el mapa se arrastra con el mouse */
+.mc-mapa { cursor: grab; } .mc-mapa:active { cursor: grabbing; }
+.mm-zoom { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); z-index: 2; display: flex; flex-direction: column; gap: 3px; }
+.mm-zoom button { width: 26px; height: 26px; font: 700 16px 'Segoe UI', sans-serif; line-height: 1; cursor: pointer; background: rgba(8,14,28,.82); color: #fff; border: 1px solid #5b87b5; border-radius: 4px; padding: 0; }
+.mm-zoom button:hover, .mm-zoom button:focus-visible { background: #1f6feb; } @media (pointer: coarse) { .mm-zoom button { width: 38px; height: 38px; } }
