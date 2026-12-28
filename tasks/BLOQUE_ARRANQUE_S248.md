@@ -24,8 +24,7 @@ S247 coordinó el 28-dic de 13:22 a 15:30 UTC y cerró por contexto. Bitácora c
    - VIIRS: `python experiments/_s247_triangulacion/evaluar.py CARPETA`. Usar el commit `c187af8e5`: el que se disparó (`f5c8e6ebc`) trae la lista `ya_vistas.json` incompleta. Los artifacts `rec-*` pesan; bajar sólo los `res-*`.
    - MODIS: `python experiments/_s247_bowtie_modis/evaluar.py CARPETA --controles`, y sólo si pasan, sin `--controles`. Antes de mirar potencias de día, correr la imagen: `f2_imagen\png.py` con la predicción `siguiente`.
    - Los dos preregistros están sellados: no cambiar la regla. Lo del fondo MODIS es otra hipótesis y pide su propio criterio antes de medir.
-2. **Leer el informe de Fable** (`f4_mirada\INFORME.md`; si no está, `NOTA.md`): dice que en MODIS el fondo calza en 13 % de las pasadas contra 86 % en VIIRS 375, y que Aqua NRT difiere del Standard en 25 de 39 noches. `f3_viirs` quedó
-   haciendo un control con triangulaciones al azar.
+2. **Leer el informe de Fable** (`f4_mirada\INFORME.md`; si no está, `NOTA.md`): dice que en MODIS el fondo calza en 13 % de las pasadas contra 86 % en VIIRS 375, y que Aqua NRT difiere del Standard en 25 de 39 noches. `f3_viirs` ya terminó.
 3. **Si VIIRS cumple:** verificador limpio en otro modelo, tag `pre-s248-triangulos`, el sí de Nicolás (A45), y el cambio en `remuestrear_grilla` detrás de un flag con prueba antes. Después, decidir el reproceso de lo publicado: cambia
    potencias de toda la serie. Ojo con la prueba que compara el port con Octave y MATLAB, y con las grillas de la sombra y la guardia.
 4. **Grupo a de 2024:** `s247\bajar_cola.sh` lo baja (relanzar una sola copia: sólo baja, no despacha). Armar y revisar como dice la sección b.4 de `tasks/BLOQUE_ARRANQUE_S247.md`, comparar con `s247\cmp_grupo.py`. **Antes de publicarlo, decidir
@@ -62,6 +61,8 @@ Ya tiene el texto y el gráfico para su grupo: `s247\paridad_mirova_noche.png`.
 
 - CONFIRMADO en 20 recortes de Chillán de día: con grados aparecen 6 de 6 alertas perdidas, siguen calladas 8 de 8, y 19 de 20 dan la cifra de MIROVA (diferencias de 0,01 MW, una de 0,06). La otra (17-oct 17:42) queda a 0,14 % del umbral. Dos agentes
   llegaron a lo mismo por separado. El estiramiento contrario no recupera las dos alertas probadas.
+- CONFIRMADO por un agente, sin verificador (`f3_viirs`, terminado): en un GeoTIFF de MIROVA (Villarrica 19-sep, V750) 99,4 % de las celdas son iguales con grados y 59,3 % con metros. En 26 alertas calzan 21 con grados, 9 con metros y a lo más 15 con 32
+  triangulaciones al azar. Sin explicar: V375 sobre 50 MW y las 14 pasadas que publicamos con MIROVA en 0 (están en la prueba grande).
 - CONFIRMADO por un agente, sin verificador: `anterior` gana en 157 de 157 miniaturas nocturnas sobre 35 grados; los GeoTIFF de Terra dan 94 % de celdas idénticas con la regla por latitud y 15 % con la nuestra.
 - CONFIRMADO: MODIS de noche da 1,22 sobre 50 grados (n 27) y entre 0,97 y 1,04 bajo eso; VIIRS da 1,00 en todo ángulo.
 - SOSPECHA: de día MODIS conserva la otra copia (2 pasadas). MODIS usa otro fondo (media del anillo). La banda 32 en vez de la 31 (D20). V375 sobre 50 MW da 1,23 (n 5).
