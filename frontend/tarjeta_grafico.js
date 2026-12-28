@@ -130,9 +130,9 @@
     const alto = a.bottom - a.top < 150 ? 10 : pl.letra || 11, h = alto + 7;
     ctx.font = "600 " + alto + "px 'Segoe UI', sans-serif"; ctx.textBaseline = "middle"; ctx.textAlign = "left";
     // Ubica todos los rótulos partiendo de las cajas ocupadas `base`; devuelve [{r, px, py, w, X, Y}] de los que caben.
-    const ubicar = base => {
+    const ubicar = (base, orden = lista) => {
       const ocupadas = base.slice(), res = [];
-      for (const r of lista) {
+      for (const r of orden) {
         const px = x.getPixelForValue(r.p.t), py = y.getPixelForValue(r.p.v), w = ctx.measureText(r.texto).width + 10;
         const lugar = lugarRotulo(px, py, w, h, a, puntos, ocupadas);
         if (!lugar) continue;
@@ -144,14 +144,26 @@
     // un rótulo que roza «sin Terra» es mejor que una máxima sin rótulo.
     let ubicados = ubicar(ocupadas0);
     if (ocupadas0.length) { const sinCese = ubicar([]); if (sinCese.length > ubicados.length) ubicados = sinCese; }
-    for (const { r, px, py, w, X, Y } of ubicados) {
-      const bx = Math.min(Math.max(px, X + 6), X + w - 6), by = Y > py ? Y : Y + h;
-      const an = Math.atan2(py - by, px - bx), ex = px - 6 * Math.cos(an), ey = py - 6 * Math.sin(an);
-      ctx.strokeStyle = ctx.fillStyle = "#fff"; ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(ex, ey); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex - 6 * Math.cos(an - 0.5), ey - 6 * Math.sin(an - 0.5));
-      ctx.lineTo(ex - 6 * Math.cos(an + 0.5), ey - 6 * Math.sin(an + 0.5)); ctx.fill();
-      ctx.fillStyle = "rgba(8,14,28,0.9)"; ctx.strokeStyle = r.color;
+    // S248 (sólo el mosaico): en un gráfico bajo, la caja que va primero puede dejar sin lugar a la otra, o la otra queda sobre
+    // su punto. Se prueba también en el orden inverso y se deja el que muestra más rótulos y tapa menos puntos rotulados.
+    if (pl.letra && lista.length > 1) {
+      const falta = u => 10 * (lista.length - u.length) + lista.filter(r => { const px = x.getPixelForValue(r.p.t), py = y.getPixelForValue(r.p.v);
+        return u.some(b => px > b.X && px < b.X + b.w && py > b.Y && py < b.Y + h); }).length;
+      if (falta(ubicados)) for (const base of [ocupadas0, []]) { const otro = ubicar(base, lista.slice().reverse()); if (falta(otro) < falta(ubicados)) ubicados = otro; }
+    }
+    // S248: en el mosaico van primero las flechas y encima las cajas, para que una flecha larga no tache el texto de la otra.
+    const partes = pl.letra ? ["flecha", "caja"] : ["todo"];
+    for (const parte of partes) for (const { r, px, py, w, X, Y } of ubicados) {
+      if (parte !== "caja") {
+        const bx = Math.min(Math.max(px, X + 6), X + w - 6), by = Y > py ? Y : Y + h;
+        const an = Math.atan2(py - by, px - bx), ex = px - 6 * Math.cos(an), ey = py - 6 * Math.sin(an);
+        ctx.strokeStyle = ctx.fillStyle = "#fff"; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(ex, ey); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex - 6 * Math.cos(an - 0.5), ey - 6 * Math.sin(an - 0.5));
+        ctx.lineTo(ex - 6 * Math.cos(an + 0.5), ey - 6 * Math.sin(an + 0.5)); ctx.fill();
+      }
+      if (parte === "flecha") continue;
+      ctx.lineWidth = 1.2; ctx.fillStyle = "rgba(8,14,28,0.9)"; ctx.strokeStyle = r.color;
       ctx.fillRect(X, Y, w, h); ctx.strokeRect(X, Y, w, h);
       ctx.fillStyle = "#fff"; ctx.fillText(r.texto, X + 5, Y + h / 2 + 0.5);
     }
@@ -188,7 +200,10 @@
       // máxima o la última no se escriban encima; antes sólo pagaban un costo por ir arriba y a veces lo rozaban.
       const raizG = typeof window !== "undefined" ? window : globalThis;
       const ceses = raizG.CesePlataformas && raizG.CesePlataformas.cajasRotulos ? raizG.CesePlataformas.cajasRotulos(c) : [];
-      dibujarRotulos(c, rotulos(o.pasadas, o.fmt || (v => v > 0 && v < 0.005 ? "<0,01" : v.toFixed(2).replace(".", ",")), o.numero), o.pasadas.map(p => [x.getPixelForValue(p.t), y.getPixelForValue(p.v)]), ceses);
+      const lista = rotulos(o.pasadas, o.fmt || (v => v > 0 && v < 0.005 ? "<0,01" : v.toFixed(2).replace(".", ",")), o.numero);
+      // S248: los puntos rotulados pesan más que el resto: la caja de la última no debe tapar el punto de la máxima, ni al revés.
+      const pts = o.pasadas.concat(...lista.map(r => Array(5).fill(r.p)));
+      dibujarRotulos(c, lista, pts.map(p => [x.getPixelForValue(p.t), y.getPixelForValue(p.v)]), ceses);
       ctx.restore();
     },
   };
