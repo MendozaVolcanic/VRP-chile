@@ -5,7 +5,7 @@ S245 coordinó del 2026-12-27 19:25 al 2026-12-28 02:40 UTC y cerró por context
 
 ## a. Todo en una pantalla
 
-| Qué | Estado (02:35 UTC del 28-dic) | Evidencia |
+| Qué | Estado (02:35 UTC del 28-dic; disco, 02:55) | Evidencia |
 |---|---|---|
 | main | ficha v1.437, NRT verde 02:10 | `601ddaa13` |
 | Nubes: el mapa dice que es un modelo, la tarjeta avisa si falta el dato | **hecho**, visto en el sitio | PR 1502, v1.429 |
@@ -16,7 +16,7 @@ S245 coordinó del 2026-12-27 19:25 al 2026-12-28 02:40 UTC y cerró por context
 | Las 8 recomendaciones de la ronda 19 | **aplicadas**: «No se pudo actualizar», visor NHI en gris, sombra desde la punta de main, aviso de preliminares | PR 1507 a 1511, v1.434 a v1.437 |
 | Estreno del barrido de huecos | **en cola** en GitHub, run 52210141418 | ver b.2 |
 | Preliminares 2024, grupo a (12 volcanes) | corriendo: 80 de 252 tramos, 0 rojos; termina hacia las 17 UTC del 28-dic | run 52168601576 |
-| Disco | C: 12 GB (bajó 11 en 7 horas, no es de VRP), D: 22 GB | la cadena se detiene bajo 3 |
+| Disco | C: 14 GB (bajó 11 en 7 horas, no es de VRP), D: 26 GB | la cadena se detiene bajo 3 |
 
 **Al cerrar, S245 detuvo la cadena de la historia en el PC**; el run del grupo a sigue solo en GitHub.
 
@@ -34,11 +34,16 @@ S245 coordinó del 2026-12-27 19:25 al 2026-12-28 02:40 UTC y cerró por context
 7. Próximo control semanal: abrirá un issue por 4 defectos reales en `historia_34` (ángulo de Aqua el 28-may 05:45 en Lautaro, MonteBurney y Reclus; día y noche en MonteBurney el 4-ago 21:25). Son anteriores a S245.
 8. Menores nuevos: `diario.html` usa `sessionStorage` sin `try` (817, 1186, 1197 y 1202); el visor NHI dibuja la tabla de MIROVA sin separar lo lejano (1.143 filas); una pasada ya «borde» puede volver a «otro» si falla bajar un archivo
    vecino (aviso de más, no de menos); esa descarga no tiene plazo propio; `cobertura-sombra-34.yml` no fija la rama.
-9. De arrastre, abiertos: día histórico del 16-ene al 31-ago sin publicar (única copia en `s231\diahist_antes_sep`, **no borrar**); plantilla para otro observatorio y titular del código; correos a USGS y GitHub, que manda el
+9. **Aviso diario desde 0,5 MW** y **propuesta medida del Nicanor** (sección c), en paralelo con la espera del grupo a.
+10. De arrastre, abiertos: día histórico del 16-ene al 31-ago sin publicar (única copia en `s231\diahist_antes_sep`, **no borrar**); plantilla para otro observatorio y titular del código; correos a USGS y GitHub, que manda el
    dueño; NRT con un merge en medio, sin ver en vivo; no se marcan los días de 2024 en que faltó un solo satélite; `archivo.html` usa su propia paleta; el aviso de 1 MW calla hasta 7 días si la tabla de MIROVA se detiene.
 
 ## c. Aprobado por Nicolás
 
+- **2026-12-28: las recomendaciones de la sección d de este bloque.** (1) Nevados de Chillán desde el Nicanor: preparar la propuesta **medida** (cuántas distancias y clases publicadas cambian) y mostrársela antes de publicar nada. (2) Construir
+  el aviso diario cuando publicamos 0,5 MW o más donde MIROVA miró y calló; base: `s245\sobrepub.py` y `scripts/aviso_protegidas.py`. (3) Espacio: **hecho por S245**.
+- 2026-12-28: hace falta liberar espacio. S245 quitó 15 worktrees (1,5 GB en C:) y borró 3.683 archivos intermedios del congreso (4,3 GB en D:; inventario en `D:\claude\vrp-chile\vrp-trabajo\temporales\CONGRESO_BORRADO_2026-12-28.csv`).
+  Quedan las finales y las 15 que editó el dueño. Para seguir: tabla con ruta, tamaño y copia de los temporales de VRP, y pedir su sí.
 - 2026-12-27: las ocho recomendaciones del acta de la ronda 19.
 - 2026-12-27: publicar la historia de 2024 cuando esté revisada (vale para los preliminares de esa vuelta); retroceder un año por vuelta en los 53.
 - 2026-12-27: los cambios del mosaico no van a Mirova-v1; su PR 35 no se mergea (no volver a ofrecerlo).
@@ -49,10 +54,7 @@ S245 coordinó del 2026-12-27 19:25 al 2026-12-28 02:40 UTC y cerró por context
 
 | # | Pregunta | Recomendación | Desde |
 |---|---|---|---|
-| 1 | Nevados de Chillán: ¿medir la distancia desde el cráter Nicanor, unos 400 m al sur del punto del catálogo? | Sí, con propuesta medida antes: mueve distancias publicadas | 27-dic |
-| 2 | ¿Aviso diario si publicamos 0,5 MW o más donde MIROVA miró y calló? | Sí: en 90 noches no habría sonado ninguna vez, así que delataría una falla nuestra sin molestar | 28-dic |
-| 3 | Borrar capturas y versiones intermedias del congreso en D: (cerca de 5,6 GB, irreversible) | Sí, por la lista de S1 Workspace | 27-dic |
-| 4 | Si la presentación traía otros gráficos además de la lámina de Villarrica | Pedirle la imagen | 25-dic |
+| 1 | Si la presentación traía otros gráficos además de la lámina de Villarrica | Pedirle la imagen | 25-dic |
 
 Sólo él puede: revocar el token de GitHub de `settings.json` (sigue ahí, medido el 28-dic), borrar en cron-job.org el despacho de la sombra de los 11 e iniciar sesión en Google Earth Engine.
 
@@ -82,8 +84,7 @@ Qué trabó: cortes de DNS del PC (20:53 y 21:41 UTC) y unos 20 minutos de CI po
 
 Primer nivel, no anidada (`detach_session("self")`). Única que mergea, con `s241\subir_y_mergear.sh PR RAMA WORKTREE` y el sha en `s238\headN`. Ficha con `s236\ficha.py` y su fila en `s238\fila_X.txt`. Agentes con
 `s241\REGLAS_AGENTES.md` y `s241\wt.sh NOMBRE`; verificador limpio en otro modelo. A45, A47, `git add` por archivo, horas con `date -u`, parar bajo 3 GB en C: o D:. Repo público: sin citas del dueño ni de contactos. Español de
-Chile con tú, sin guiones largos ni medios, sin la palabra vetada p-i-c-o. Worktrees limpios, subidos y ya en main, se pueden quitar con el sí del dueño: los nueve `s245-*` (1,5 GB; `s245-r19-avisos` pesa 877 MB), `s244-*` y
-`s242-graficos`. No tocar: `s228-diahist` ni los 12 archivos sin seguimiento de la raíz.
+Chile con tú, sin guiones largos ni medios, sin la palabra vetada p-i-c-o. Quedan los worktrees `s228-diahist`, `s242-historia-atras` y `mirova-v1-etiquetas`. No tocar: `s228-diahist` ni los 12 archivos sin seguimiento de la raíz.
 
 ## i. Prompt para retomar
 
