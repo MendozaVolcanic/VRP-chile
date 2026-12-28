@@ -13,7 +13,7 @@ REGLAS, y por qué:
 - Sólo records con fecha de pasada dentro de la ventana del trozo: fuera de ella el trozo arrastra lo que el pipeline
   vio en los bordes, y dos trozos vecinos escribirían la misma pasada.
 - Una clave (datetime_utc, sensor) repetida entre trozos se rehúsa: dos records por pasada, o ventanas solapadas.
-- Todo record debe venir del perfil `_s172_retro_paquete` (el brazo de la vía; A117, A118).
+- Todo record debe venir del perfil pedido (`_s172_retro_paquete` por defecto, el brazo de la vía; A117, A118).
 - Informe por volcán: días cubiertos, huecos de calendario (un trozo que falta es un hueco, y el reemplazo apartaría
   como «sin par» pasadas que en verdad no se reprocesaron), intentos usados y conteos por familia y por marca.
 
@@ -34,6 +34,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 PERFIL = "_s172_retro_paquete"
+PERFILES = (PERFIL, "_s172_retro_s248")   # S249: el segundo es el detector vigente completo, sólo para los 11
 PAT = re.compile(r"^trozo-(?P<v>[A-Za-z]+)-(?P<i>\d+)-(?P<a>\d{4}-\d\d-\d\d)_(?P<b>\d{4}-\d\d-\d\d)-intento-(?P<n>\d+)$")
 
 
@@ -70,8 +71,10 @@ def trozos_de(dirs: list[Path]) -> dict:
     return out
 
 
-def unir(dirs: list[Path]) -> tuple[dict, dict]:
-    """Devuelve ({volcan: store}, informe)."""
+def unir(dirs: list[Path], perfil: str = PERFIL) -> tuple[dict, dict]:
+    """Devuelve ({volcan: store}, informe). Todos los records tienen que venir de `perfil`: no se mezclan dos."""
+    if perfil not in PERFILES:
+        raise Rehusado(f"REHUSADO: {perfil!r} no es un perfil de reproceso de la vía")
     tz = trozos_de(dirs)
     recs = defaultdict(dict)
     ventanas = defaultdict(list)
@@ -85,9 +88,9 @@ def unir(dirs: list[Path]) -> tuple[dict, dict]:
             if not (a <= (r.get("datetime_utc") or "")[:10] <= b):
                 fuera[v] += 1
                 continue
-            perfil = (r.get("regimen") or {}).get("perfil")
-            if perfil != PERFIL:
-                raise Rehusado(f"REHUSADO: record {r.get('datetime_utc')} {r.get('sensor')} de {v} viene de {perfil!r}")
+            suyo = (r.get("regimen") or {}).get("perfil")
+            if suyo != perfil:
+                raise Rehusado(f"REHUSADO: record {r.get('datetime_utc')} {r.get('sensor')} de {v} viene de {suyo!r}")
             k = (r.get("datetime_utc"), r.get("sensor"))
             if k in recs[v]:
                 raise Rehusado(f"REHUSADO: clave repetida entre trozos en {v}: {k}")
@@ -95,7 +98,7 @@ def unir(dirs: list[Path]) -> tuple[dict, dict]:
     stores, informe = {}, {"volcanes": {}}
     for v in sorted(recs.keys() | ventanas.keys()):
         lista = sorted(recs[v].values(), key=lambda r: (r.get("datetime_utc", ""), r.get("sensor", "")))
-        stores[v] = {"volcano": v, "perfil": PERFIL, "records": lista}
+        stores[v] = {"volcano": v, "perfil": perfil, "records": lista}
         dias = sorted({d for a, b, _, _ in ventanas[v] for d in _dias(a, b)})
         huecos = sorted(set(_dias(dias[0], dias[-1])) - set(dias)) if dias else []
         marcas = Counter()
@@ -124,10 +127,11 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--salida", required=True, help="carpeta de <Volcan>.json.gz")
     ap.add_argument("--informe", required=True)
+    ap.add_argument("--perfil", default=PERFIL, choices=PERFILES)
     ap.add_argument("runs", nargs="+")
     a = ap.parse_args(argv)
     try:
-        stores, inf = unir([Path(x) for x in a.runs])
+        stores, inf = unir([Path(x) for x in a.runs], a.perfil)
     except Rehusado as e:
         print(e, file=sys.stderr)
         return 2

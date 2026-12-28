@@ -31,6 +31,10 @@ sys.path.insert(0, str(RAIZ / "experiments" / "_s172_retro_paquete"))
 import plan_trozos as PT  # noqa: E402
 
 PERFIL_VIA = "_s172_retro_paquete"
+# S249 (reproceso aprobado por Nicolás el 2026-12-28, plan tasks/S248_PLAN_HISTORIA.md). POR QUÉ un segundo perfil: la historia
+# de los 11 se rehace con el detector vigente completo, día y techo incluidos, y `_s172_retro_paquete` los tiene apagados.
+# Es sólo de los 11: en los 42 no se publica el día.
+PERFIL_11_VIGENTE = "_s172_retro_s248"
 # S242 (aprobado por Nicolás el 2026-12-27): la historia retrocede un año por vuelta. POR QUÉ el piso es éste: la primera
 # noche de MODIS Terra en el archivo público de MIROVA para Chile es del 2000-02-25; antes no hay nada que medir. Con el
 # piso anterior (2025-02-15, inicio de la serie publicada) el planificador saltaba a Tupungatito sin error.
@@ -44,12 +48,13 @@ LOS_34 = tuple(v for v in yaml.safe_load(_GRILLAS.read_text(encoding="utf-8"))["
 
 
 def planificar(perfil, volcanes_txt, ventanas_txt, max_dias=20, max_dias_chillan=10):
-    if perfil.strip() != PERFIL_VIA:
-        raise PT.Rehusado(f"REHUSADO: este despacho es sólo del brazo de la vía ({PERFIL_VIA}), no de {perfil!r}")
+    if perfil.strip() not in (PERFIL_VIA, PERFIL_11_VIGENTE):
+        raise PT.Rehusado(f"REHUSADO: este despacho es sólo del brazo de la vía ({PERFIL_VIA} o {PERFIL_11_VIGENTE}), "
+                          f"no de {perfil!r}")
     # Un despacho es de los 11 o de los 34: si la lista es toda de los 34 se planifica contra los 34; si mezcla, se
     # planifica contra los 11 y el sellado rehúsa el primer volcán de los 34 (no hace falta otra regla).
     pedidos = {v.strip() for v in volcanes_txt.split(",") if v.strip()}
-    grupo = LOS_34 if pedidos and pedidos <= set(LOS_34) else PT.TIER_A
+    grupo = LOS_34 if perfil.strip() == PERFIL_VIA and pedidos and pedidos <= set(LOS_34) else PT.TIER_A
     previo_ini, previo_tier = PT.INICIO_TUPUNGATITO, PT.TIER_A
     PT.INICIO_TUPUNGATITO, PT.TIER_A = PRIMER_DIA_MODIS, grupo
     try:
