@@ -49,6 +49,17 @@ Un día sin record no tiene marca en el tablero: queda sólo en el issue. Si alg
 pendientes, la corrida siguiente abre otro.
 Una cobertura ausente o ilegible también es PERDIDA: quien no puede leer su insumo no puede decir OK.
 
+LA PASADA QUE NASA OFRECIÓ Y NO DEJÓ RECORD (S245; ronda 19 de Codex, R19-A-01 y V19-A1-701; aprobado por Nicolás el
+2026-12-27). Los preliminares usan desde hoy la misma regla que los 11 (párrafo siguiente): también cuenta la lista
+`sin_record`, y no avisa la de borde ni la que midió el gránulo vecino. POR QUÉ: el satélite pasó, NASA publicó la imagen
+y aquí no quedó nada; nadie sabe si había calor. Antes sólo se miraba `no_medidas`, y una pasada ya avisada que al volver
+a bajarla no dejaba record salía de esa lista y el issue se cerraba diciendo «medida». Dos diferencias con los 11: una
+cobertura sin cambios no avisa aquí (la sombra mide una vez al día y que se publique lo vigila vigilancia-cadencia.yml), y
+con los records ilegibles lo anotado sigue faltando, sin vecino que lo excuse (el volcán ya sale como ciego). Medido el
+2026-12-28, tras el barrido del domingo: 105 pasadas en `sin_record`, 86 de borde, 18 medidas por el vecino y 1 que avisaría
+al cumplir 30 h (Michinmahuida, Aqua 2026-12-16 09:10: orilla de la franja y juntura de dos archivos a la vez). Prueba:
+tests/test_aviso_preliminares_ofrecidas_s245.py.
+
 LOS 11 CON MIROVA (S237, --grupo 11; aprobado por Nicolás el 2026-12-25). El mismo aviso para los volcanes de nrt.yml:
 una pasada que lleva más de 30 h sin medirse. Cuenta lo que está en `no_medidas` y también lo que NASA ofreció y no dejó
 record (`sin_record` con motivo «otro» o «sin_explicacion»). POR QUÉ no se repite la regla de la sombra tal cual: en los
@@ -212,7 +223,7 @@ def pasadas_perdidas(dir_cobertura, volcan, ahora, horas=HORAS_PERDIDA):
         return malo(f"cobertura ilegible ({type(e).__name__})")
 
 
-HORAS_CONGELADA = 48        # ver el docstring, LOS 11 CON MIROVA
+HORAS_CONGELADA = 48        # sólo para los 11: ver el docstring
 MINUTOS_VECINO = 10
 MOTIVO_SIN_RECORD = {"otro": "se bajó y no dejó record", "sin_explicacion": "NASA la ofreció y no quedó rastro",
                      "sin_juicio": "no dejó record y sigue sin saber por qué"}
@@ -241,8 +252,9 @@ def medida_por_el_vecino(plataforma, minuto, medidas):
     return any(abs(t - x) <= timedelta(minutes=MINUTOS_VECINO) and x in de_375 for x in medidas.get(plataforma, ()))
 
 
-def perdidas_de_los_11(dir_datos, dir_cobertura, volcan, ahora, horas=HORAS_PERDIDA):
-    """(perdidas, vencidas, recientes) de un volcán del NRT, una entrada por día y plataforma (ver el docstring)."""
+def perdidas_del_volcan(dir_datos, dir_cobertura, volcan, ahora, horas=HORAS_PERDIDA, los_11=False):
+    """(perdidas, vencidas, recientes) de un volcán, una entrada por día y plataforma: lo que no se pudo bajar o procesar y lo
+    que NASA ofreció y no dejó record (ver el docstring). `los_11`: además exige cobertura al día y records legibles."""
     malo = lambda m: ([{"volcano": volcan, "plataforma": None, "fecha": None, "pasadas": [], "desde_utc": None, "motivo": m}], [], [])
     grupos = pasadas_perdidas(dir_cobertura, volcan, ahora, horas)
     if any(p["plataforma"] is None for p in grupos[0]):
@@ -252,7 +264,7 @@ def perdidas_de_los_11(dir_datos, dir_cobertura, volcan, ahora, horas=HORAS_PERD
         if not isinstance(cob.get("sin_record"), list):
             return malo("cobertura sin la lista `sin_record`")
         al_dia = _utc(cob.get("actualizado_utc"))
-        if al_dia is None or ahora - al_dia > timedelta(hours=HORAS_CONGELADA):
+        if los_11 and (al_dia is None or ahora - al_dia > timedelta(hours=HORAS_CONGELADA)):
             return malo(f"cobertura sin cambios desde {cob.get('actualizado_utc')}")
         # `desde_utc` de no_medidas es del día entero; `primera_hora`, de cada pasada (cobertura_publicada.py).
         propias, grupos = grupos, ([], [], [])
@@ -279,10 +291,12 @@ def perdidas_de_los_11(dir_datos, dir_cobertura, volcan, ahora, horas=HORAS_PERD
         return malo(f"cobertura ilegible ({type(e).__name__})")
     try:
         medidas = _pasadas_medidas(Path(dir_datos) / f"{volcan}.json")
-        if not medidas:
+        if not medidas and los_11:
             return malo("archivo de records vacío")
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
-        return malo(f"records ilegibles ({type(e).__name__})")
+        if los_11:
+            return malo(f"records ilegibles ({type(e).__name__})")
+        medidas = {}      # el volcán ya sale como ciego; sin records no hay vecino que excuse nada
     out = []
     for grupo in grupos:
         juntas = {}
@@ -304,7 +318,7 @@ def vigilar_11(dir_datos, volcanes, ahora, dir_cobertura):
     out = {"grupo": "11", "ahora": ahora.strftime("%Y-%m-%dT%H:%M:%SZ"), "n_volcanes": len(volcanes), "ciegos": [],
            "perdidas": [], "vencidas": [], "recientes": [], "sin_comprobar": []}
     for v in volcanes:
-        for clave, xs in zip(("perdidas", "vencidas", "recientes"), perdidas_de_los_11(dir_datos, dir_cobertura, v, ahora)):
+        for clave, xs in zip(("perdidas", "vencidas", "recientes"), perdidas_del_volcan(dir_datos, dir_cobertura, v, ahora, los_11=True)):
             out[clave] += xs
     if not volcanes:
         out["perdidas"].append({"volcano": "los 11", "plataforma": None, "fecha": None, "pasadas": [], "desde_utc": None,
@@ -345,7 +359,7 @@ def vigilar(dir_datos, volcanes, ahora, horas=48, alta=None, dir_cobertura=None)
                     mudas.append(f)
         if dir_cobertura is not None:
             # también para un volcán ciego: lo que ya estaba anotado como no medido sigue sin medir
-            perdidas, vencidas, recientes = pasadas_perdidas(dir_cobertura, v, ahora)
+            perdidas, vencidas, recientes = perdidas_del_volcan(dir_datos, dir_cobertura, v, ahora)
             out["perdidas"] += perdidas
             out["vencidas"] += vencidas
             out["recientes"] += recientes
@@ -442,21 +456,20 @@ def componer_aviso(d, previo, abierto, run):
     cuerpo = _armar_texto(
         ("A los 11 volcanes con MIROVA les faltan medidas: pasadas que NASA ofreció, que cubrían el volcán o no se pudo "
          f"probar que no, y que llevan más de {HORAS_PERDIDA} h sin medirse" if los_11 else
-         "A la sombra de los 34 le faltan medidas: una pasada que no se pudo bajar o procesar (más de "
-         f"{HORAS_PERDIDA} h así), o un día sin VIIRS") + ". Este texto se reescribe en cada vigilancia; el issue se cierra al "
+         "A la sombra de los 34 le faltan medidas: una pasada que NASA ofreció, que cubría el volcán o no se pudo probar que "
+         f"no, y que lleva más de {HORAS_PERDIDA} h sin medirse, o un día sin VIIRS") + ". Este texto se reescribe en cada vigilancia; el issue se cierra al "
         f"medirse todo o al cumplir {DIAS_SEGUIMIENTO} días. Última: {d['ahora']}. Run: {run}",
         [("Pérdidas nuevas", lin(nuevas, pend)),
          ("Quedaron sin medir para siempre", lin(siempre, {})),
          ("Siguen pendientes", lin(siguen, pend)),
          ("Sin poder comprobar (vigilancia ciega)", lin(sorted(dudosas), dudosas)),
          (f"Con menos de {HORAS_PERDIDA} h, todavía sin alarma", lin(sorted(rec), rec, info_rec))],
-        ("\nEl tablero muestra como «no medido» sólo las que no se pudieron bajar o procesar." if los_11 else
-         "\nEl tablero muestra las pasadas como «no medido».") + f"\n<!-- estado-vigilancia:{estado} -->", run)
+        f"\nEl tablero muestra como «no medido» sólo las que no se pudieron bajar o procesar.\n<!-- estado-vigilancia:{estado} -->", run)
     comentario = None
     if accion == "cerrar":
         comentario = _armar_texto(
             f"Se cierra: no queda nada sin medir dentro de los {DIAS_SEGUIMIENTO} días. Run: {run}",
-            [("Medidas, o de borde, desde el aviso anterior" if los_11 else "Medidas desde el aviso anterior", lin(sorted(medidas), antes)),
+            [("Medidas, o de borde, desde el aviso anterior", lin(sorted(medidas), antes)),
              ("Salieron de los 30 días y quedan sin medir para siempre", lin(siempre, antes))], "", run)
     elif accion == "refrescar" and (nuevas or vencidas):
         comentario = _armar_texto(

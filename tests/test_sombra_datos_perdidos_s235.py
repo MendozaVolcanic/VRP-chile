@@ -153,7 +153,7 @@ def _cobertura(d, volcan, horas, fecha="2026-12-22", motivo="pasadas_no_medidas"
     e = {"fecha": fecha, "plataforma": plataforma, "motivo": motivo, "desde_utc": (AHORA - timedelta(hours=horas)).strftime(FMT)}
     if motivo == "pasadas_no_medidas":
         e["pasadas"] = [{"minuto": fecha + " 07:12", "etapa": "descarga"}]
-    (d / f"{volcan}.json").write_text(json.dumps({"volcan": volcan, "no_medidas": [e]}), encoding="utf-8")
+    (d / f"{volcan}.json").write_text(json.dumps({"volcan": volcan, "no_medidas": [e], "sin_record": []}), encoding="utf-8")
 
 
 def _armar(tmp_path, volcanes=("Hudson", "Lanin")):
@@ -164,7 +164,7 @@ def _armar(tmp_path, volcanes=("Hudson", "Lanin")):
         regs = [{"via_codigo_mirova": True, "regimen": {"perfil": "sombra_34"}, "sensor": s, "datetime_utc": t}
                 for s in ("MODIS_AQUA", "VIIRS_NOAA20", "VIIRS_NOAA20_750")]
         (datos / f"{v}.json").write_text(json.dumps({"records": regs}), encoding="utf-8")
-        (cob / f"{v}.json").write_text(json.dumps({"volcan": v, "no_medidas": []}), encoding="utf-8")
+        (cob / f"{v}.json").write_text(json.dumps({"volcan": v, "no_medidas": [], "sin_record": []}), encoding="utf-8")
     return datos, cob
 
 
@@ -202,7 +202,7 @@ def test_perdida_vieja_se_avisa_mientras_algo_la_puede_medir(tmp_path):
     assert _vigilar(datos, cob)["veredicto"] == "OK"
 
 
-@pytest.mark.parametrize("contenido", [None, "{", "[]", '{"no_medidas": 3}', '{"no_medidas": [{"fecha": "2026-12-22"}]}'])
+@pytest.mark.parametrize("contenido", [None, "{", "[]", '{"no_medidas": 3}', '{"no_medidas": []}', '{"no_medidas": [{"fecha": "2026-12-22"}]}'])
 def test_cobertura_ausente_o_ilegible_avisa(tmp_path, contenido):
     """Un vigilante que no puede leer su insumo no puede decir OK."""
     datos, cob = _armar(tmp_path)
