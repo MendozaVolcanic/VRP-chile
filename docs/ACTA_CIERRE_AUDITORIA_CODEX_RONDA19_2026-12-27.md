@@ -1,6 +1,6 @@
 # Acta de la auditoría externa con Codex, ronda 19
 
-**Propuesta el 2026-12-27, sin decisión tomada.** Sale de los pases ciegos y las confrontaciones de Codex de los frentes A y B y de los veredictos de seis verificadores Claude de contexto limpio. Nicolás decide cada fila de la tabla «Acta»; hasta su sí, los hallazgos abiertos figuran como ABIERTOS. Los números llevan el prefijo de la ronda fuera de este documento (R19-A-01 es el A-01 de esta acta). El estado de cada hallazgo se comprobó contra `main` `62e648b28` (2026-12-27).
+**[2026-12-27, S245: aprobada por Nicolás el 2026-12-27 con las ocho recomendaciones. El estado al día de cada hallazgo está en `docs/ESTADO_HALLAZGOS_CODEX.md`, «Ronda 19»; lo que sigue es el texto con que se propuso.]** **Propuesta el 2026-12-27, sin decisión tomada.** Sale de los pases ciegos y las confrontaciones de Codex de los frentes A y B y de los veredictos de seis verificadores Claude de contexto limpio. Nicolás decide cada fila de la tabla «Acta»; hasta su sí, los hallazgos abiertos figuran como ABIERTOS. Los números llevan el prefijo de la ronda fuera de este documento (R19-A-01 es el A-01 de esta acta). El estado de cada hallazgo se comprobó contra `main` `62e648b28` (2026-12-27).
 
 ## Por qué existe este documento
 
