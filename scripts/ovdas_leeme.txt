@@ -25,7 +25,7 @@ Columnas
   vrp_mw           potencia radiada, en megawatts
   distancia_km     distancia del calor al cráter; vacía si no hubo calor
   ubicacion        cumbre, lejana, sin_deteccion o sin_medir
-  turno            dia o noche, según si el Sol estaba sobre el horizonte
+  turno            dia o noche, según un cálculo aproximado de si el Sol estaba sobre el horizonte
   version          provisoria (dato rápido de NASA) o definitiva
   aviso            vacío si la cifra es normal; si no, saturado, crater_incompleto o fondo_no_estimado
   actualizado_utc  cuándo se calculó esta fila
@@ -42,8 +42,8 @@ Cómo leerlo
    tranquilo.
 5. Las nubes tapan el calor y no quedan marcadas: un 0 no asegura que el volcán esté frío.
 6. aviso con texto: la cifra no es una medición limpia. saturado: el sensor llegó a su tope y el calor real puede ser
-   otro. crater_incompleto: faltó medir parte del cráter y el calor real puede ser mayor. fondo_no_estimado: no hubo
-   suelo frío que restar y la cifra puede estar alta. Puede traer más de uno, separados por un espacio.
+   otro. crater_incompleto: faltó medir parte del cráter y el calor real puede ser mayor. fondo_no_estimado: junto
+   al calor faltaban datos, no hubo suelo vecino que restar y la cifra puede estar alta. Puede traer más de uno, separados por un espacio.
 7. Si una pasada no aparece en el archivo, no se sabe qué hubo: tampoco es un 0.
 8. De día el reflejo del Sol y el suelo caliente estorban. Hay pasadas de
    día sólo en los 11, desde el 2026-09-01.
