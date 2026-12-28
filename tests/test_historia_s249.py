@@ -278,4 +278,142 @@ def test_la_vuelta_atras_repone_la_ventana_y_deja_lo_que_escribio_el_nrt(tmp_pat
     actual["records"].insert(2, nrt)
     vuelto, inf = A.restaurar(actual, previo, "2026-09-01", "2026-09-30")
     assert vuelto["records"] == [previo["records"][0], nrt, previo["records"][1]]
-    assert inf == {"repuestos": 1, "quitados": 1}
+    assert inf["repuestos"] == 1 and inf["quitados"] == 1
+
+
+# ---------------------------------------------------------------- hallazgos del verificador limpio (S249)
+BIEN = {"huecos": [], "desde": "2026-09-01", "hasta": "2026-09-30"}
+
+
+@pytest.mark.parametrize("campo", [
+    {"primary_cluster": {"vrp_mw": 0.09}}, {"distance_class": "far"}, {"n_anomalous_pixels": 7},
+    {"final_hotspot_dist_km": 3.0}, {"final_hotspot_lat": -23.0}, {"product_version": "nrt"}])
+def test_el_informe_lista_todo_cambio_que_el_tablero_muestra(campo):
+    p = pub(T1, V375, 1.0, product_version="nrt") if "product_version" in campo else pub(T1, V375, 1.0)
+    if "product_version" in campo:
+        campo = {"product_version": "standard"}
+    _, inf = correr([p], [rec(T1, V375, 1.0, **campo)])
+    assert len(inf["cambios"]) == 1
+    assert correr([pub(T1, V375, 1.0)], [rec(T1, V375, 1.0)])[1]["cambios"] == []
+
+
+def test_el_informe_lista_que_una_pasada_pasa_a_no_medida():
+    _, inf = correr([pub(T1, V375)], [rec(T1, V375, motivo="sunglint")])
+    assert inf["cambios"][0]["motivo_despues"] == "sunglint"
+
+
+@pytest.mark.parametrize("mal", [dict(sha="c" * 40), dict(via_codigo_mirova=False), dict(perfil="otro"), dict(nuevo=False),
+                                 dict(version="standard")])
+def test_las_rapidas_se_validan_como_la_union(mal):
+    with pytest.raises(A.Rehusado):
+        A.validar_rapidas([rec(T1, AQUA, 1.0, **{"version": "nrt", **mal})], "Lascar", {SHA})
+    A.validar_rapidas([rec(T1, AQUA, 1.0, version="nrt")], "Lascar", {SHA})
+
+
+def test_sin_archivo_de_rapidas_se_rehusa_salvo_que_se_pida(tmp_path):
+    args, datos = _montar(tmp_path, {"Lascar": [pub(T1, V375)]}, {"Lascar": [rec(T1, V375)]})
+    (tmp_path / "union" / "rapidas_aqua.json.gz").unlink()
+    assert A.main(args + ["--aplicar"]) == 2
+    assert A.main(args + ["--aplicar", "--sin-rapidas"]) == 0
+
+
+def test_una_pasada_agregada_tambien_usa_su_rapida():
+    s, inf = correr([], [rec(T1, AQUA, 2.0)], [rec(T1, AQUA, 3.0, version="nrt")])
+    assert s["records"][0]["vrp_mw"] == 3.0 and s["records"][0]["standard_alternativo"]["vrp_mw"] == 2.0
+    assert inf["agregados_claves"] == [[T1, AQUA, 3.0]] and inf["rapidas_sin_pasada_publicada"] == []
+
+
+def test_una_rapida_sin_pasada_en_ningun_lado_se_lista():
+    s, inf = correr([], [], [rec(T1, AQUA, 3.0, version="nrt")])
+    assert s["records"] == [] and inf["rapidas_sin_pasada_publicada"] == [[T1, AQUA]]
+
+
+def test_el_alternativo_sale_solo_de_una_definitiva_medida():
+    for n in (rec(T1, AQUA, 2.0, version="nrt"), rec(T1, AQUA, motivo="escena_invalida")):
+        s, _ = correr([pub(T1, AQUA, 1.0)], [n], [rec(T1, AQUA, 3.0, version="nrt")])
+        assert s["records"][0]["vrp_mw"] == 3.0 and "standard_alternativo" not in s["records"][0]
+
+
+def test_una_alerta_sin_diagnostico_tambien_se_protege():
+    p = pub(T1, V375, 1.0)
+    del p["diag_codigo_mirova"]
+    s, inf = correr([p], [rec(T1, V375, motivo="sunglint")])
+    assert s["records"] == [p] and len(inf["alerta_conservada_por_no_medida"]) == 1
+
+
+def test_lo_que_no_estaba_medido_se_reemplaza():
+    """Una alerta exige píxeles y potencia; un record sin medir no protege nada, tampoco una rápida de Aqua sin medir."""
+    sin_px = pub(T1, V375, 1.0, n_anomalous_pixels=0)
+    sin_mw = pub(T2, V375, 0.0, n_anomalous_pixels=2)
+    assert correr([sin_px, sin_mw], [rec(T1, V375, motivo="x"), rec(T2, V375, motivo="x")])[1]["reemplazados"] == 2
+    assert correr([pub(T1, V375, 1.0, motivo="x")], [rec(T1, V375, motivo="y")])[1]["reemplazados"] == 1
+    assert correr([pub(T1, AQUA, version="nrt", motivo="x")], [rec(T1, AQUA, 2.0)])[1]["reemplazados"] == 1
+
+
+def test_las_rapidas_fuera_de_la_ventana_no_entran():
+    s, inf = correr([], [], [rec("2026-10-05 05:00", AQUA, 3.0, version="nrt")])
+    assert s["records"] == [] and inf["rapidas_sin_pasada_publicada"] == []
+
+
+def test_un_agregado_sin_marca_no_entra_y_los_dias_nuevos_son_solo_los_nuevos():
+    s, inf = correr([pub(T1, V375)], [rec(T1, V375), rec("2026-09-05 06:00", V375), rec(T2, V375, nuevo=False, motivo="x")])
+    assert len(s["records"]) == 2 and inf["sin_marca"] == [[T2, V375, 0.0]] and inf["dias_nuevos"] == []
+
+
+def test_la_hora_con_t_es_la_misma_pasada():
+    p = pub("2026-09-05T05:00:00Z", V375, 1.0)
+    assert correr([p], [rec(T1, V375, 2.0)])[1]["reemplazados"] == 1
+
+
+def test_rehusa_un_json_de_otro_volcan(tmp_path):
+    with pytest.raises(A.Rehusado):
+        A.validar_union(store(rec(T1, V375)), BIEN, "Copahue", "2026-09-01", "2026-09-30", {SHA})
+    args, datos = _montar(tmp_path, {"Lascar": [pub(T1, V375)]}, {"Lascar": [rec(T1, V375)]})
+    s = json.loads((datos / "Lascar.json").read_text())
+    (datos / "Lascar.json").write_text(json.dumps(dict(s, volcano="Copahue")))
+    assert A.main(args + ["--aplicar"]) == 2
+
+
+def test_el_tope_de_sin_par_suma_entre_volcanes(tmp_path):
+    p = [pub(T1, V375), pub(T2, V375)]
+    args, _ = _montar(tmp_path, {"Copahue": p, "Lascar": p}, {"Copahue": [rec(T1, V375)], "Lascar": [rec(T1, V375)]})
+    args[args.index("--max-sin-par") + 1] = "1"
+    assert A.main(args) == 2
+    args[args.index("--max-sin-par") + 1] = "2"
+    assert A.main(args) == 0
+
+
+@pytest.mark.parametrize("campo,valor", [("--desde", "2026-9-01"), ("--hasta", "2026-08-01"), ("--desde", "2027-01-01")])
+def test_rehusa_una_ventana_mal_escrita_o_vacia(tmp_path, campo, valor):
+    args, _ = _montar(tmp_path, {"Lascar": [pub(T1, V375)]}, {"Lascar": [rec(T1, V375)]})
+    args[args.index(campo) + 1] = valor
+    assert A.main(args) == 2
+
+
+def _vuelta(tmp, args, datos, previo, *extra):
+    (tmp / "previo").mkdir(exist_ok=True)
+    (tmp / "previo" / "Lascar.json").write_text(json.dumps(previo))
+    return A.main(["--datos", str(datos), "--restaurar-desde", str(tmp / "previo"), "--desde", "2026-09-01", "--hasta",
+                   "2026-09-30", "--volcanes", "Lascar", "--informe", str(tmp / "v.json"), "--aplicar", *extra])
+
+
+def test_la_vuelta_atras_completa_deja_los_mismos_bytes_y_tiene_tope(tmp_path):
+    args, datos = _montar(tmp_path, {"Lascar": [pub(T1, V375, 1.0)]}, {"Lascar": [rec(T1, V375, 2.0), rec(T2, V375)]})
+    antes = _leer(datos)
+    previo = json.loads(antes["Lascar.json"])
+    args[args.index("--max-agregados") + 1] = "1"
+    assert A.main(args + ["--aplicar"]) == 0
+    puesto = _leer(datos)
+    assert _vuelta(tmp_path, args, datos, dict(previo, volcano="Copahue")) == 2      # serie previa de otro volcán
+    assert _vuelta(tmp_path, args, datos, previo) == 2                               # quitaría 1 y el tope es 0
+    assert _leer(datos) == puesto
+    assert _vuelta(tmp_path, args, datos, previo, "--max-quitados", "1") == 0
+    assert _leer(datos) == antes
+
+
+def test_la_vuelta_atras_respeta_la_ventana_y_dice_lo_que_deja_del_nrt():
+    previo = store(pub(T1, V375, 1.0))
+    fuera = rec("2026-10-05 05:00", V375, 9.0)
+    nrt = pub(T1, V375, 4.0, nuevo=True)
+    vuelto, inf = A.restaurar(store(nrt, fuera), previo, "2026-09-01", "2026-09-30")
+    assert vuelto["records"] == [nrt, fuera] and inf["del_nrt_sin_tocar"] == [[T1, V375, 4.0]]

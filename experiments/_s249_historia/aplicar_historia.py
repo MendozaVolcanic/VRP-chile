@@ -39,6 +39,7 @@ import json
 import os
 import sys
 from collections import Counter
+from datetime import date
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
@@ -111,11 +112,37 @@ def validar_union(union, inf_v, volcan, desde, hasta, shas) -> None:
         raise Rehusado(f"REHUSADO: la unión de {volcan} cubre {inf_v.get('desde')}..{inf_v.get('hasta')}, no {desde}..{hasta}")
 
 
+def validar_rapidas(rapidas, volcan, shas) -> None:
+    """Las rápidas rescatadas entran a la serie igual que la unión: se les exige lo mismo (verificador S249)."""
+    for r in rapidas:
+        reg = r.get("regimen") or {}
+        if reg.get("perfil") != PERFIL or reg.get("codigo_sha") not in shas or r.get("via_codigo_mirova") is not True \
+                or r.get("sensor") != "MODIS_AQUA" or r.get("product_version") != "nrt" or (medida(r) and not metodo_nuevo(r)):
+            raise Rehusado(f"REHUSADO: la rápida {volcan} {clave(r)} no es de Aqua medida con {PERFIL} en un código aceptado")
+
+
+# POR QUÉ esta lista: es lo que el tablero muestra o usa para decidir si publica. Un cambio aquí que no se liste es un cambio
+# que Nicolás no vería al aprobar (verificador S249: el valor del tablero cambiaba sin aparecer en el informe).
+def visible(r) -> dict:
+    pc = r.get("primary_cluster") or {}
+    return {"vrp": r.get("vrp_mw"), "tablero": pc.get("vrp_mw"), "n": r.get("n_anomalous_pixels"),
+            "clase": r.get("distance_class"), "lat": r.get("final_hotspot_lat"), "lon": r.get("final_hotspot_lon"),
+            "dist_km": r.get("final_hotspot_dist_km"), "dist_cumulo_km": pc.get("centroid_dist_km"),
+            "motivo": _diag(r).get("motivo_vacio"), "version": r.get("product_version")}
+
+
 def _al_lado(definitiva) -> dict:
     """Los mismos campos que escribe pipeline/store.py al conservar la rápida."""
     alt = {k: definitiva.get(k) for k in CAMPOS_ALTERNATIVO}
     alt["vrp_tablero_mw"] = (definitiva.get("primary_cluster") or {}).get("vrp_mw")
     return alt
+
+
+def _con_su_definitiva(rapida, definitiva):
+    m = copy.deepcopy(rapida)
+    if definitiva is not None and medida(definitiva) and definitiva.get("product_version") == "standard":
+        m["standard_alternativo"] = _al_lado(definitiva)
+    return m
 
 
 def reemplazar(publicado, union, rapidas, desde, hasta):
@@ -151,7 +178,7 @@ def reemplazar(publicado, union, rapidas, desde, hasta):
             motivo = "sin_par"
         elif not metodo_nuevo(cand):
             motivo = "sin_marca"
-        elif alerta(r) and medida(r) and not medida(cand):
+        elif alerta(r) and not _diag(r).get("motivo_vacio") and not medida(cand):
             motivo, fila = "alerta_conservada_por_no_medida", fila + [_diag(cand).get("motivo_vacio")]
         elif not usa_rapida and k[1] == "MODIS_AQUA" and r.get("product_version") == "nrt" and medida(r) \
                 and cand.get("product_version") != "nrt":
@@ -162,11 +189,8 @@ def reemplazar(publicado, union, rapidas, desde, hasta):
             listas[motivo].append(fila)
             salida.append(copy.deepcopy(r))
             continue
-        m = copy.deepcopy(cand)
-        if usa_rapida:
-            n["con_rapida_rescatada"] += 1
-            if nuevo is not None and medida(nuevo) and nuevo.get("product_version") == "standard":
-                m["standard_alternativo"] = _al_lado(nuevo)
+        m = _con_su_definitiva(cand, nuevo) if usa_rapida else copy.deepcopy(cand)
+        n["con_rapida_rescatada"] += usa_rapida
         # POR QUÉ: dice cuándo se publicó por primera vez la pasada; al que no lo tenía no se le inventa (S150)
         if r.get("first_processed_utc"):
             m["first_processed_utc"] = r["first_processed_utc"]
@@ -174,16 +198,16 @@ def reemplazar(publicado, union, rapidas, desde, hasta):
             m.pop("first_processed_utc", None)
         salida.append(m)
         n["reemplazados"] += 1
-        a, b = r.get("vrp_mw") or 0, m.get("vrp_mw") or 0
-        if alerta(r) != alerta(m) or a != b or r.get("distance_class") != m.get("distance_class") or medida(r) != medida(m):
-            listas["cambios"].append({
-                "clave": list(k), "vrp_antes": r.get("vrp_mw"), "vrp_despues": m.get("vrp_mw"),
-                "n_antes": r.get("n_anomalous_pixels"), "n_despues": m.get("n_anomalous_pixels"),
-                "clase_antes": r.get("distance_class"), "clase_despues": m.get("distance_class"),
-                "motivo_antes": _diag(r).get("motivo_vacio"), "motivo_despues": _diag(m).get("motivo_vacio"),
-                "version_despues": m.get("product_version")})
+        antes, despues = visible(r), visible(m)
+        dif = [x for x in antes if antes[x] != despues[x]]
+        if dif:
+            listas["cambios"].append({"clave": list(k), "cambia": dif, **{f"{x}_antes": antes[x] for x in antes},
+                                      **{f"{x}_despues": despues[x] for x in despues}})
     for k in sorted(nuevos):
-        r = nuevos[k]
+        r, rap = nuevos[k], rescate.pop(k, None)
+        if rap is not None and medida(rap) and metodo_nuevo(rap):
+            r = _con_su_definitiva(rap, r)
+            n["con_rapida_rescatada"] += 1
         if not metodo_nuevo(r):
             listas["sin_marca"].append([*k, r.get("vrp_mw")])
             continue
@@ -203,29 +227,55 @@ def reemplazar(publicado, union, rapidas, desde, hasta):
 
 
 def restaurar(actual, previo, desde, hasta):
-    """Repone la ventana desde la serie previa: sólo los records que puso este reproceso; los agregados se quitan."""
+    """Repone la ventana desde la serie previa: sólo los records que puso este reproceso; los agregados se quitan. Lo que el
+    NRT reescribió después no se toca, y se lista porque queda con el método nuevo."""
+    if actual.get("volcano") != previo.get("volcano"):
+        raise Rehusado(f"REHUSADO: la serie previa es de {previo.get('volcano')!r} y la actual de {actual.get('volcano')!r}")
     antes = _indice(previo["records"], "la serie previa")
-    out, n = [], Counter(repuestos=0, quitados=0)
+    out, inf = [], {"repuestos": 0, "quitados": 0, "quitados_claves": [], "del_nrt_sin_tocar": []}
     for r in actual["records"]:
-        if desde <= dia(r) <= hasta and (r.get("regimen") or {}).get("perfil") == PERFIL:
-            v = antes.get(clave(r))
-            n["repuestos" if v is not None else "quitados"] += 1
-            if v is None:
-                continue
-            r = v
+        if desde <= dia(r) <= hasta:
+            k = clave(r)
+            if (r.get("regimen") or {}).get("perfil") == PERFIL:
+                v = antes.get(k)
+                inf["repuestos" if v is not None else "quitados"] += 1
+                if v is None:
+                    inf["quitados_claves"].append([*k, r.get("vrp_mw")])
+                    continue
+                r = v
+            elif k in antes and antes[k] != r:
+                inf["del_nrt_sin_tocar"].append([*k, r.get("vrp_mw")])
         out.append(copy.deepcopy(r))
-    return dict({k: v for k, v in actual.items() if k != "records"}, records=out), dict(n)
+    return dict({k: v for k, v in actual.items() if k != "records"}, records=out), inf
 
 
 def _gz(p: Path):
     return json.loads(gzip.decompress(p.read_bytes()))
 
 
-def _escribir(ruta: Path, store) -> None:
-    """Mismo formato que pipeline/store.py (indent 2, ASCII) y fin de línea de Unix también en Windows: el diff es sólo del dato."""
-    tmp = ruta.with_name(ruta.name + ".tmp")
-    tmp.write_bytes(json.dumps(store, indent=2).encode("ascii"))
-    os.replace(tmp, ruta)
+def _escribir(datos: Path, stores: dict) -> None:
+    """Mismo formato que pipeline/store.py (indent 2, ASCII), con fin de línea de Unix también en Windows: el diff es sólo del
+    dato. Primero se escriben todos los temporales y después se cambian: un error a mitad no deja la serie con dos métodos."""
+    tmps = []
+    try:
+        for v, store in stores.items():
+            tmp = datos / f"{v}.json.tmp"
+            tmps.append((tmp, datos / f"{v}.json"))
+            tmp.write_bytes(json.dumps(store, indent=2).encode("ascii"))
+        for tmp, ruta in tmps:
+            os.replace(tmp, ruta)
+    finally:
+        for tmp, _ in tmps:
+            tmp.unlink(missing_ok=True)
+
+
+def _ventana(desde, hasta) -> None:
+    try:
+        bien = date.fromisoformat(desde).isoformat() == desde and date.fromisoformat(hasta).isoformat() == hasta and desde <= hasta
+    except ValueError:
+        bien = False
+    if not bien:
+        raise Rehusado(f"REHUSADO: ventana mal escrita: {desde!r} a {hasta!r} (AAAA-MM-DD)")
 
 
 def main(argv=None) -> int:
@@ -240,6 +290,8 @@ def main(argv=None) -> int:
     ap.add_argument("--codigo-sha", default="")
     ap.add_argument("--max-sin-par", type=int, default=0, help="pasadas publicadas sin reproceso que se toleran, en total")
     ap.add_argument("--max-agregados", type=int, default=0)
+    ap.add_argument("--sin-rapidas", action="store_true", help="la ventana no tiene rápidas de Aqua rescatadas")
+    ap.add_argument("--max-quitados", type=int, default=0, help="vuelta atrás: pasadas agregadas que se pueden quitar")
     ap.add_argument("--restaurar-desde", help="carpeta con la serie previa: vuelta atrás de la ventana")
     ap.add_argument("--informe", required=True)
     ap.add_argument("--aplicar", action="store_true")
@@ -247,13 +299,17 @@ def main(argv=None) -> int:
     datos, vols = Path(a.datos), [v for v in a.volcanes.split(",") if v]
     inf = {"desde": a.desde, "hasta": a.hasta, "aplicado": False, "volcanes": {}}
     nuevos, codigo = {}, 0
+    shas = set(x for x in a.codigo_sha.split(",") if x)
     try:
+        _ventana(a.desde, a.hasta)
         if not a.restaurar_desde:
             if not a.union or not a.codigo_sha:
                 raise Rehusado("REHUSADO: faltan --union y --codigo-sha")
             u = Path(a.union)
             inf_u = json.loads((u / "informe_union.json").read_text(encoding="utf-8"))["volcanes"]
-            rap = _gz(u / "rapidas_aqua.json.gz")["volcanes"] if (u / "rapidas_aqua.json.gz").exists() else {}
+            if a.sin_rapidas == (u / "rapidas_aqua.json.gz").exists():
+                raise Rehusado("REHUSADO: las rápidas de Aqua se entregan en la unión o se declara --sin-rapidas, una de las dos")
+            rap = {} if a.sin_rapidas else _gz(u / "rapidas_aqua.json.gz")["volcanes"]
         for v in vols:
             publicado = json.loads((datos / f"{v}.json").read_text(encoding="utf-8"))
             if publicado.get("volcano") != v:
@@ -263,17 +319,23 @@ def main(argv=None) -> int:
                 nuevos[v], inf["volcanes"][v] = restaurar(publicado, previo, a.desde, a.hasta)
                 continue
             union = _gz(u / f"{v}.json.gz")
-            validar_union(union, inf_u.get(v) or {}, v, a.desde, a.hasta, set(a.codigo_sha.split(",")))
+            validar_union(union, inf_u.get(v) or {}, v, a.desde, a.hasta, shas)
+            validar_rapidas(rap.get(v, []), v, shas)
             nuevos[v], inf["volcanes"][v] = reemplazar(publicado, union, rap.get(v, []), a.desde, a.hasta)
-        if not a.restaurar_desde:
+            if not inf["volcanes"][v]["en_ventana"]:
+                raise Rehusado(f"REHUSADO: {v} no tiene nada publicado en la ventana")
+        if a.restaurar_desde:
+            quita = sum(i["quitados"] for i in inf["volcanes"].values())
+            if quita > a.max_quitados:
+                raise Rehusado(f"REHUSADO: la vuelta atrás quitaría {quita} pasadas, tope {a.max_quitados}")
+        else:
             tot = {x: sum(len(i[x]) for i in inf["volcanes"].values()) for x in ("sin_par", "agregados_claves")}
             if tot["sin_par"] > a.max_sin_par:
                 raise Rehusado(f"REHUSADO: {tot['sin_par']} pasadas sin par, tope {a.max_sin_par}")
             if tot["agregados_claves"] > a.max_agregados:
                 raise Rehusado(f"REHUSADO: {tot['agregados_claves']} pasadas agregadas, tope {a.max_agregados}")
         if a.aplicar:
-            for v, s in nuevos.items():
-                _escribir(datos / f"{v}.json", s)
+            _escribir(datos, nuevos)
             inf["aplicado"] = True
     except Rehusado as e:
         print(e, "; no se escribe nada", file=sys.stderr)
