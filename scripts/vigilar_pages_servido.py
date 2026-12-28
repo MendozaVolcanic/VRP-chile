@@ -82,8 +82,10 @@ import zlib
 EXTENSIONES = (".js", ".html", ".css")
 HOLGURA_POSTERIOR_S = 60
 CARPETAS_JSON = ("data/mirova_equivalent", "data/mirova", "data/alerts", "data/cobertura", "data/serie", "data/archivo")
+# S247: los lee el programa que llena la base de OVDAS; si faltan, la base se queda sin pasadas nuevas y nadie lo nota.
+OVDAS = tuple("data/ovdas/" + n for n in ("estado.json", "vrp_reciente.csv", "vrp_historia.csv", "preliminares_reciente.csv", "preliminares_historia.csv"))
 JSON_SUELTOS = ("data/marcas_preliminares.json", "data/audit_continuous/latest.json",
-                "data/audit_continuous/comparacion_via_k.json", "data/laboratorio_nhi/indice.json")
+                "data/audit_continuous/comparacion_via_k.json", "data/laboratorio_nhi/indice.json") + OVDAS
 SERIE_LABORATORIO = re.compile(r"data/laboratorio_\w+/[^/]+/(serie|estado)\.json|experimental/.+\.(json|geojson)")
 FALTA = "no está en el artefacto: el despliegue no lo armó (ver los avisos de su paso «Prepare Pages artifact»)"
 AGENTE = "vrp-chile-vigilancia-pages"
@@ -138,7 +140,7 @@ def volcanes_del_tablero(texto):
 
 def exigidos(volcanes):
     """Lo que pages-deploy.yml arma y una página lee: tiene que estar en el artefacto."""
-    return (["data/marcas_preliminares.json", "data/archivo/indice.json"] +
+    return (["data/marcas_preliminares.json", "data/archivo/indice.json"] + list(OVDAS) +
             ["data/%s/%s.json" % (c, v) for v in volcanes for c in ("archivo", "serie")] +
             ["data/mirova_equivalent/%s_recent.json" % v for v, mirova in volcanes.items() if mirova])
 
