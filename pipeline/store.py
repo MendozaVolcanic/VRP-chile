@@ -739,14 +739,24 @@ def append_record(volcano_name: str, record: dict,
         _voltea_alerta = (_nrt_medido and not _motivo_nuevo
                           and (_es_alerta(existing), _publica_en_crater(existing, inner_radius_km))
                           != (_es_alerta(record), _publica_en_crater(record, inner_radius_km)))
-        is_upgrade = es_nrt_a_standard and not _borra_alerta_medida and not _baja_de_via and not _voltea_alerta
+        # S248 (A45 aprobado por Nicolás el 2026-12-28, tag pre-s248-aqua). POR QUÉ: en Aqua la rápida y la definitiva traen la
+        # misma radiancia y otra posición del satélite (32 m en la mediana, hasta 248), y eso reparte distinto el calor entre
+        # las celdas. MIROVA publica la rápida: de 10 alertas de diciembre da su cifra en 8 y la definitiva en 1
+        # (experiments/_s248_aqua_rapida). Se conserva la rápida medida y la definitiva queda en `standard_alternativo`. En
+        # Terra y VIIRS las dos versiones dan lo mismo y se sigue pasando a la definitiva. Sólo sirve hacia adelante: NASA borra
+        # las rápidas a los pocos días. Guard: tests/test_store_aqua_conserva_rapida_s248.py
+        _aqua_rapida = (key[1] == "MODIS_AQUA" and existing.get("via_codigo_mirova") is True and _nrt_medido
+                        and not _motivo_nuevo)
+        _queda_al_lado = _voltea_alerta or _aqua_rapida
+        is_upgrade = es_nrt_a_standard and not _borra_alerta_medida and not _baja_de_via and not _queda_al_lado
         if es_nrt_a_standard and not is_upgrade and not overwrite:
             causa = ("escena no medida (%s) sobre una alerta medida" % _motivo_nuevo if _borra_alerta_medida
                      else "bajaría de la vía a K (via_codigo_mirova=%r)" % record.get("via_codigo_mirova")
-                     if _baja_de_via else ("daría vuelta la alerta del NRT o su publicación en el cráter, y el NRT es "
+                     if _baja_de_via else "Aqua se publica con la versión rápida, como MIROVA; queda en standard_alternativo"
+                     if not _voltea_alerta else ("daría vuelta la alerta del NRT o su publicación en el cráter, y el NRT es "
                                            "lo que MIROVA publica; queda en standard_alternativo"))
             print(f"  STORE upgrade NRT->standard REHUSADO, {causa}: {key[0]} {key[1]}")
-            if _voltea_alerta and not _borra_alerta_medida and not _baja_de_via:
+            if _queda_al_lado and not _borra_alerta_medida and not _baja_de_via:
                 # Sin processed_utc: cambia en cada corrida y reescribiría el JSON (un commit de datos) cada 2 h.
                 alternativo = {k: record.get(k) for k in ("product_version", "granule", "vrp_mw", "n_anomalous_pixels",
                                                          "via_codigo_mirova", "distance_class",

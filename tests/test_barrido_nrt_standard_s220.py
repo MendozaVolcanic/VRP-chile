@@ -321,6 +321,11 @@ def _record_de(l1b: Path) -> dict:
 
 
 def test_punta_a_punta_solo_cambia_el_nrt_viejo(monkeypatch, tmp_path):
+    """⚠️ S248: en Aqua «cambia» es recibir la definitiva al lado (standard_alternativo); la publicada sigue siendo la rápida."""
+    _punta_a_punta(monkeypatch, tmp_path)
+
+
+def _punta_a_punta(monkeypatch, tmp_path):
     """Store real en una carpeta temporal. NASA ofrece el Standard de TODAS las pasadas del 23-nov; el barrido cambia
     sólo el record NRT viejo. El Standard de las 21:15 (ya Standard) no se baja ni se reescribe, y el record de otra
     fecha queda idéntico."""
@@ -352,7 +357,8 @@ def test_punta_a_punta_solo_cambia_el_nrt_viejo(monkeypatch, tmp_path):
     por_clave = {(r["sensor"], r["datetime_utc"]): r for r in despues}
     assert len(despues) == 3
     nuevo = por_clave[("MODIS_AQUA", "2026-11-23 07:40")]
-    assert nuevo["product_version"] == "standard" and nuevo["granule"] == STD_0740
+    assert nuevo["product_version"] == "nrt" and nuevo["granule"] == NRT_0740
+    assert nuevo["standard_alternativo"]["granule"] == STD_0740
     assert nuevo["first_processed_utc"] == "2026-11-23T09:30:00Z"
     assert por_clave[("MODIS_AQUA", "2026-11-23 21:15")] == antes[1]
     assert por_clave[("MODIS_AQUA", "2026-11-24 07:20")] == antes[2]

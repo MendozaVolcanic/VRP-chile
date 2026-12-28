@@ -38,7 +38,7 @@ def r(ver="nrt", vrp=5.0, dist=0.5, clase="auto", inner=5.0, motivo=None):
     """Record mínimo de la vía. clase="auto": la del procesador (summit si dist <= inner); None: sin clase (sombra)."""
     if clase == "auto":
         clase = ("summit" if dist <= inner else "far") if vrp else None
-    return dict(datetime_utc="2026-11-08 08:00", sensor="MODIS_AQUA", product_version=ver,
+    return dict(datetime_utc="2026-11-08 08:00", sensor="MODIS_TERRA", product_version=ver,   # S248: Aqua ya no pasa a la definitiva
                 granule=ver + ".hdf", via_codigo_mirova=True, n_anomalous_pixels=3 if vrp else 0,
                 vrp_mw=vrp, distance_class=clase, hotspot_dist_km=dist, final_hotspot_dist_km=dist,
                 final_hotspot_source="codigo_mirova", diag_codigo_mirova=dict(motivo_vacio=motivo),

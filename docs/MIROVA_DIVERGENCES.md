@@ -4165,7 +4165,8 @@ MIROVA (411 de noche, 304 de día) no se enciende ninguna nueva. Un verificador 
 corrimiento las celdas idénticas pasan de 9 a 95 % (mediana de 13 pasadas nocturnas; en Terra el corrimiento típico es menor que 1 m). La
 radiancia es la misma y cambia la posición del satélite: MIROVA usa la versión rápida de NASA, que la estima, y nosotros la reemplazamos por
 la definitiva. Con regla escrita antes (`experiments/_s248_aqua_rapida/`), de 10 alertas del 21 al 27 de diciembre la rápida da la cifra de MIROVA
-en 8 y la definitiva en 1; en 128 pares la radiancia es idéntica y la posición difiere 32 m en la mediana, hasta 248. No se cambió nada: cuál publicar está por decidir. (ii) De día, tres pasadas de Aqua
+en 8 y la definitiva en 1; en 128 pares la radiancia es idéntica y la posición difiere 32 m en la mediana, hasta 248. Desde el 2026-12-28 (aprobado por Nicolás) Aqua se publica con la rápida y la definitiva queda en `standard_alternativo`; la
+historia no se puede recuperar, porque NASA borra las rápidas. (ii) De día, tres pasadas de Aqua
 en Nevados de Chillán quedan más lejos que antes (17-oct 20:50, 8-nov 21:40 y 3-dic 21:05). (iii) La ventana de 7 no tiene ninguna
 pasada que la compruebe: el máximo visto son 18 celdas. (iv) Si una alertada no tiene vecina libre, se agranda la ventana hasta hallarla; es
 decisión nuestra y ninguna pasada medida la ha usado. Si todas las alertadas quedan pegadas a un hueco de datos, la pasada sigue contando como no medida (S192). (v) Casi toda la evidencia de 2025 es de Láscar.
