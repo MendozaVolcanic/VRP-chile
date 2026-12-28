@@ -60,6 +60,18 @@ todas las que no mostramos las medimos con la misma potencia, pero lejos del cr�
 
 **Lo que MIROVA no lista no se puede juzgar.** Publicamos pasadas de 1 MW o más que no están en su tabla ni en su imagen: 107 de noche y 21 de día. No cuentan como acierto ni como error.
 
+**Chillán de día, los 23 desacuerdos uno por uno** (8 que nos faltan y 15 que publicamos con MIROVA en 0; `chillan_dia.py`):
+
+- **Umbral: es lo que explica casi todo.** 19 de los 23 quedan entre 0,75 y 1,35 veces lo que se exige para alertar. Donde los dos coincidimos en alertar, la mediana es 1,5; donde los dos
+  callamos, 0,14. Son focos chicos junto al borde, y una diferencia mínima los pasa a un lado u otro. Como hay casos en los dos sentidos, mover el umbral cambiaría unos por otros.
+- **Reflejo del Sol: descartado.** El ángulo de reflejo va de 23 a 130 grados, siempre lejos de los 12 grados en que un espejo de agua o nube engaña.
+- **Versión rápida o definitiva de NASA: explica uno.** El 28 de noviembre a las 21:10 callamos en vivo, igual que MIROVA, y la alerta de 16,4 MW nació con la definitiva. En las otras pasadas
+  MODIS revisadas (29 y 30 de noviembre, 6, 16 y 19 de diciembre) las dos versiones dicen lo mismo sobre si hay alerta. Del 13 de noviembre no se guardó la versión rápida.
+
+**Las 5 alertas nocturnas que sólo trae el OCR (28 de septiembre al 3 de octubre): no son pérdidas.** En la imagen de MIROVA el punto brillante está lejos del cráter, donde lo ubicamos
+nosotros, y con la misma potencia: Tupungatito 28 y 29 de septiembre, Isluga 28 de septiembre y 3 de octubre, Láscar 1 de octubre. La distancia del OCR era de otra pasada. En las de Isluga y
+Láscar había además calor débil en el cráter.
+
 **Distancia.** De noche, la diferencia mediana con MIROVA es menor que 0,6 km en todos los volcanes salvo Chillán, donde llega a 1,7 km en MODIS. MIROVA publica
 la celda caliente más lejana y nosotros el centro del foco: miden cosas distintas, y no hay que corregirlo.
 
