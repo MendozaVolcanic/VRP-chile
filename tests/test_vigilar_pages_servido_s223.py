@@ -102,11 +102,12 @@ def test_manifiesto_toma_primer_nivel_completo_y_json_del_tablero_por_largo(tmp_
         "./data/cobertura/resumen.json": LASCAR,
         "./data/_c0_residuales/x.json": LASCAR,
         "./data/mirova_equivalent/sub/y.json": LASCAR,
-        "./experimental/index.html": b"<html></html>",
+        "./otra/index.html": b"<html></html>",
+        "./experimental/index.html": b"<html></html>",   # S245: el laboratorio también se revisa
         "./latest_consolidado.csv": b"a,b\n",
     })
     m = V.manifiesto_desde_tar(ruta)
-    assert sorted(m) == sorted(["index.html", "periodo.js", "estilo.css", JSON_LASCAR, "data/mirova/Lascar.json",
+    assert sorted(m) == sorted(["index.html", "periodo.js", "estilo.css", "experimental/index.html", JSON_LASCAR, "data/mirova/Lascar.json",
                                 "data/alerts/latest.json", "data/cobertura/resumen.json"])
     assert m["periodo.js"] == {"bytes": len(PERIODO), "sha256": hashlib.sha256(PERIODO).hexdigest(),
                                "tipo": "completo"}

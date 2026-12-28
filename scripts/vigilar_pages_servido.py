@@ -10,7 +10,7 @@ tablero), y el mismo archivo con el mismo ETag llegó completo a las 19:31 y vac
 fue inconsistente. Un despliegue verde no prueba que el sitio sirva bien.
 
 QUÉ SE MIRA.
-- Cada .js, .html y .css de primer nivel del artefacto: se baja entero y tiene que ser idéntico (SHA-256).
+- Cada .js, .html y .css de primer nivel del artefacto (y de experimental/, S245): se baja entero y tiene que ser idéntico (SHA-256).
 - Cada .json de las carpetas que lee el tablero (data/mirova_equivalent, data/mirova, data/alerts, data/cobertura, data/serie,
   data/archivo), la serie de cada área del laboratorio NHI (data/laboratorio_nhi) y los JSON sueltos que lee
   (data/marcas_preliminares.json; S238, V16-A3-702: también latest.json y comparacion_via_k.json de
@@ -33,6 +33,12 @@ QUÉ SE MIRA.
   `Last-Modified` al desplegar (medido en 64 cabeceras: 10:19:35 a 10:20:03 con el job `deploy` terminado a las
   10:20:09 del 2026-12-22; el tar del artefacto traía 10:18:49). La holgura de 60 s cubre una réplica que sincronice
   tarde; un despliegue siguiente no puede quedar dentro porque antes construye unos 2 minutos.
+- S245 (R19-B-09, aprobado por Nicolás el 2026-12-27): el laboratorio, experimental/ entero (páginas y guiones por contenido, sus
+  JSON por largo) y lo que lee de data/: la serie de cada área del NHI y del térmico, y la serie y el estado de la ficha
+  nocturna. POR QUÉ: si el sitio sirve vacío noche.js, la ficha queda en «Cargando la ficha.» y quien la abre no sabe si el
+  volcán estuvo quieto o si la página se rompió; antes nadie recibía aviso. Fuera: los recortes PNG (más de 10.000, uno por
+  toma; el que falta se ve en su cuadro) y data/experimental_v2 (serie detenida). Prueba:
+  tests/test_vigilar_pages_laboratorio_s245.py.
 - S238 (V16-C-701, aprobado por Nicolás el 2026-12-25): lo que el despliegue TENÍA que armar y no está en el artefacto
   (las marcas, el índice del archivo, y el archivo, la serie y el reciente de cada volcán). POR QUÉ: esos pasos avisan y
   siguen, para no dejar al sitio sin publicar; como la lista de arriba sale del artefacto, lo que no se armó no se
@@ -78,7 +84,7 @@ HOLGURA_POSTERIOR_S = 60
 CARPETAS_JSON = ("data/mirova_equivalent", "data/mirova", "data/alerts", "data/cobertura", "data/serie", "data/archivo")
 JSON_SUELTOS = ("data/marcas_preliminares.json", "data/audit_continuous/latest.json",
                 "data/audit_continuous/comparacion_via_k.json", "data/laboratorio_nhi/indice.json")
-SERIE_LABORATORIO = re.compile(r"data/laboratorio_nhi/[^/]+/serie\.json")
+SERIE_LABORATORIO = re.compile(r"data/laboratorio_\w+/[^/]+/(serie|estado)\.json|experimental/.+\.(json|geojson)")
 FALTA = "no está en el artefacto: el despliegue no lo armó (ver los avisos de su paso «Prepare Pages artifact»)"
 AGENTE = "vrp-chile-vigilancia-pages"
 
@@ -90,7 +96,7 @@ def huella(datos, tipo="completo"):
 
 
 def _tipo(nombre, carpetas_json):
-    if "/" not in nombre and nombre.endswith(EXTENSIONES):
+    if ("/" not in nombre or nombre.startswith("experimental/")) and nombre.endswith(EXTENSIONES):
         return "completo"
     if nombre in JSON_SUELTOS or SERIE_LABORATORIO.fullmatch(nombre):
         return "no_vacio"
@@ -331,7 +337,7 @@ def main(argv=None):
         manifiesto, faltan = {}, []
         print("no pude leer el artefacto: %s" % e, flush=True)
     completos = sum(v["tipo"] == "completo" for v in manifiesto.values())
-    print("a revisar: %d de primer nivel (contenido) y %d JSON del tablero (largo)" % (
+    print("a revisar: %d de primer nivel y del laboratorio (contenido) y %d JSON (largo)" % (
         completos, len(manifiesto) - completos), flush=True)
     hasta = _epoch(a.desplegado_hasta)
     print("fin del despliegue revisado: %s" % (a.desplegado_hasta or "sin dato (se compara el largo de todo)"), flush=True)

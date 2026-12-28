@@ -6,7 +6,12 @@ las 09:45 (run 44278853697), que subió a las 10:30 las pasadas VIIRS 750 de las
 partió del commit `abd7b0205` (09:57), sin esas pasadas, las procesó otra vez y el rebase del push dejó las dos copias
 en `data/mirova_equivalent/Copahue.json` (P4 de `tests/test_guard_regla_c_s134.py` en rojo). Con `ref: ${{ github.ref }}`
 el checkout baja la punta de la rama cuando arranca el trabajo, después del push de la corrida anterior.
+
+S245 (V19-A1-702 de la ronda 19 de Codex; aprobado por Nicolás el 2026-12-27): lo mismo para todo trabajo que une sus pasadas
+con las de otro antes de subir. La sombra de los preliminares y los dos rellenos a mano no lo tenían: la corrida del 25-dic
+19:15 UTC partió para Lautaro de un archivo con 108 pasadas menos que las ya publicadas.
 """
+import glob
 import os
 
 import yaml
@@ -37,3 +42,26 @@ def test_nrt_checkout_baja_la_punta_de_la_rama():
     assert ref == "${{ github.ref }}", (
         "el checkout del NRT debe bajar la punta de la rama al arrancar (ref: ${{ github.ref }}), "
         "no el SHA del despacho; sin eso una corrida encolada reprocesa pasadas ya subidas y las duplica")
+
+
+# Une coberturas, no records, y corre una vez al terminar la sombra. Tiene el mismo hueco; anotado en S245, sin decidir.
+PENDIENTES = {"cobertura-sombra-34.yml:publicar"}
+
+
+def test_todo_trabajo_que_une_pasadas_parte_de_la_punta():
+    vistos, mal = set(), set()
+    for ruta in glob.glob(os.path.join(ROOT, ".github", "workflows", "*.yml")):
+        with open(ruta, encoding="utf-8") as f:
+            wf = yaml.safe_load(f)
+        for nombre, job in wf["jobs"].items():
+            pasos = job.get("steps", [])
+            if not any("validar_tras_rebase.py" in (p.get("run") or "") for p in pasos):
+                continue
+            clave = f"{os.path.basename(ruta)}:{nombre}"
+            vistos.add(clave)
+            refs = [(p.get("with") or {}).get("ref") for p in pasos if str(p.get("uses", "")).startswith("actions/checkout@")]
+            if not refs or set(refs) != {"${{ github.ref }}"}:
+                mal.add(clave)
+    assert vistos >= {"nrt.yml:process", "sombra-34.yml:process", "backfill-tier-a.yml:backfill",
+                      "backfill-geometry.yml:geometry", "barrido-huecos.yml:sombra", "barrido-nrt-standard.yml:reprocesar"}
+    assert mal == PENDIENTES, "parten del commit del despacho (o ya no, y sobran en PENDIENTES)"

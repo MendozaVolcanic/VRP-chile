@@ -429,6 +429,9 @@ def cenit_solar(t_utc: dt.datetime, lat, lon):
     return float(np.degrees(np.arccos(np.sin(la) * np.sin(decl) + np.cos(la) * np.cos(decl) * np.cos(ha))))
 
 
+# POR QUÉ la clase (S245, ronda 19 de Codex, B-15): el satélite mira 25 km alrededor y lo más caliente de una pasada puede ser
+# un salar o un incendio lejos del cráter. Va la clase que ya publica el record (distance_class: summit o far), sin
+# recalcularla, para que el visor no dibuje ese calor como si fuera del volcán. Un record sin clase queda en None.
 def vrp_vrp_chile(volcan, raiz=RAIZ):
     ruta = raiz / "data" / "mirova_equivalent" / f"{volcan}.json"
     if not ruta.exists():
@@ -439,8 +442,8 @@ def vrp_vrp_chile(volcan, raiz=RAIZ):
         mw = r.get("vrp_mw") or 0.0
         z = r.get("solar_zenith_deg")
         if mw > 0 and z is not None and z > 90:
-            out.append([r["datetime_utc"], round(float(mw), 4), r.get("sensor")])
-    return sorted(out)
+            out.append([r["datetime_utc"], round(float(mw), 4), r.get("sensor"), r.get("distance_class")])
+    return sorted(out, key=lambda f: f[:3])     # la clase no ordena: puede ser None
 
 
 # POR QUÉ: latest_consolidado.csv (scraper de mirovaweb.it) escribe tres volcanes con otro nombre que volcanoes.yaml
@@ -725,7 +728,7 @@ def cerrar_serie(area, serie, carpeta, errores, raiz=RAIZ, osf=None):
             "sentinel2": "Sentinel-2 L1C (ESA Copernicus), Earth Search de Element84, sin credencial",
             "landsat": "Landsat 8/9 OLI Collection 2 nivel 1 (USGS), API M2M de USGS",
             "metodo": "NHI Tool v1.5, Genzano et al. 2020, Remote Sensing 12:3232",
-            "vrp_chile": "data/mirova_equivalent (vía código MIROVA), noche, VRP > 0",
+            "vrp_chile": "data/mirova_equivalent (vía código MIROVA), noche, VRP > 0; cada fila: fecha, MW, sensor y distance_class",
             "mirova_tabla": "latest_consolidado.csv (scraper de mirovaweb.it), noche, VRP > 0",
             "mirova_osf": "MIROVA Global VRP Database v2.5, doi 10.17605/OSF.IO/ZM62W, CC BY 4.0; noche, VRP > 0",
         },

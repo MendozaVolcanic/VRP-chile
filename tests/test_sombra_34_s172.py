@@ -337,7 +337,7 @@ def test_workflow_es_el_molde_paso_a_paso_salvo_lo_declarado():
     assert "needs.plan.outputs.listos" in next(p for p in a["steps"] if p.get("id") == "plan")["env"].pop("YA_MEDIDO")
     # S242: la copia trae sólo las carpetas que se usan (tests/test_sombra_34_checkout_parcial_s242.py); nada más cambia ahí
     copia = [n for n, p in enumerate(a["steps"]) if str(p.get("uses", "")).startswith("actions/checkout@")]
-    assert len(copia) == 1 and set(a["steps"][copia[0]]["with"]) == {"sparse-checkout"}
+    assert len(copia) == 1 and set(a["steps"][copia[0]]["with"]) == {"ref", "sparse-checkout"}   # S245: la punta de main (test_nrt_checkout_rama_s190.py)
     a["steps"][copia[0]] = {k: v for k, v in a["steps"][copia[0]].items() if k != "with"}
     for pa, pb in zip(a["steps"], b["steps"]):
         assert _normalizar(pa.get("name")) == _normalizar(pb.get("name"))
@@ -465,7 +465,7 @@ def _correr_vigilancia(tmp_path, ahora, viejo=None, script_roto=False):
                 json.dumps({"records": _records(rancio if es_viejo else fresco)}), encoding="utf-8")
     (repo / "data" / "cobertura").mkdir()   # S235: la vigilancia también lee las pasadas no medidas
     for n in _matriz(WF):
-        (repo / "data" / "cobertura" / f"{n}.json").write_text('{"no_medidas": []}', encoding="utf-8")
+        (repo / "data" / "cobertura" / f"{n}.json").write_text('{"no_medidas": [], "sin_record": []}', encoding="utf-8")
     bin_ = tmp_path / "bin"
     bin_.mkdir()
     (bin_ / "gh").write_text(_GH_FALSO, encoding="utf-8", newline="\n")

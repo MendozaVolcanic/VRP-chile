@@ -112,6 +112,14 @@ def valida(r: dict) -> bool:
     return not ((r.get("diag_codigo_mirova") or {}).get("motivo_vacio"))
 
 
+def midio_crater(r: dict) -> bool:
+    """POR QUÉ (S245, Codex ronda 19, B-01): con un hueco de radiancia sobre el cráter, o con el cráter sin posición en el
+    barrido, no haber visto calor no es una segunda mirada. Mismo criterio que esNoMedido de frontend/crater_no_medido.js.
+    No entra en `valida`, que también cuenta las pasadas del denominador de la auditoría S230."""
+    d = r.get("diag_codigo_mirova") or {}
+    return valida(r) and not (d.get("px_mir_hueco_crater") or 0) > 0 and d.get("crater_sin_posicion") is not True
+
+
 @lru_cache(maxsize=None)
 def noche_de(dt: str) -> str:
     return (datetime.strptime(dt[:16], "%Y-%m-%d %H:%M") - timedelta(hours=12)).date().isoformat()
@@ -304,7 +312,7 @@ def sin_replica(lat, lon, rec, recs_volcan):
             continue
         if noche_de(r["datetime_utc"]) != noche or not valida(r):
             continue
-        otra = True
+        otra = otra or midio_crater(r)
         if not (((r.get("primary_cluster") or {}).get("vrp_mw") or 0) > 0):
             continue
         if _detecta_cerca(r, lat, lon, RADIO_REPLICA_KM):
@@ -317,6 +325,8 @@ def v750_sin_banda_i(lat, lon, dt, sensor, indice):
         return None
     ri = indice.get((dt, sensor[:-4]))
     if ri is None or not valida(ri):
+        return None
+    if not midio_crater(ri) and not _detecta_cerca(ri, lat, lon, RADIO_BANDA_I_KM):
         return None
     return not _detecta_cerca(ri, lat, lon, RADIO_BANDA_I_KM)
 

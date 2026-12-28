@@ -50,7 +50,7 @@
       r.total++;
       const recs = (d.records || []).filter(x => { const t = ms(x.datetime_utc); return x._diurna !== true && t >= n.desde && t < n.hasta; });
       const det = o.detDe(v, recs);
-      if (det && det.vrp > 0) { r.detecciones.push({ v, vrp: det.vrp }); continue; }
+      if (det && det.vrp > 0) { r.detecciones.push({ v, vrp: det.vrp, viejo: !!(d.falla && d.falla.propio) }); continue; }   // viejo, S245 (B-14): de la lectura anterior, porque la nueva falló
       // La potencia de esa pasada quedó en otro lugar, pero hubo píxeles alertados en la cumbre: no es una noche en calma,
       // tampoco si el modelo da nube.
       if (o.cumbreDe && o.cumbreDe(v, recs)) { r.cumbre.push({ v }); continue; }
@@ -77,7 +77,7 @@
     "«Cubierto» es la nubosidad de un modelo meteorológico (80 % o más en todas las pasadas de la noche), no una observación del cráter. " +
     "El valor es la mayor detección de la noche. Sin detección no quiere decir que el volcán esté tranquilo. Puede cambiar mientras llegan pasadas atrasadas.";
 
-  function nombres(r, mw) { return r.detecciones.map(x => x.v.display + " " + mw(x.vrp) + (x.v.fuente === "sombra_34" ? " (preliminar)" : "")).join(", "); }
+  function nombres(r, mw) { return r.detecciones.map(x => x.v.display + " " + mw(x.vrp) + (x.v.fuente === "sombra_34" ? " (preliminar)" : "") + (x.viejo ? " (sin actualizar)" : "")).join(", "); }
 
   // cob: Map nombre -> texto del aviso de cobertura de esa noche (vacío o ausente: nada que decir)
   // filtro: lo que la persona apagó o encendió y cambia la cuenta (sensores, lejanas), o ""
@@ -96,7 +96,8 @@
     }
     if (r.cargando) p.push("cargando " + r.cargando + " más");
     const medidos = r.total - r.noMirados.length - r.porProcesar.length;   // con 0, «0 con detección» se leería como calma
-    return "Anoche (" + rotuloNoche(r.noche) + "): " + (!medidos ? "ningún volcán con pasadas medidas todavía" : r.detecciones.length + " de " + plural(r.total, "volcán", "volcanes") + " con detección" +
+    const viejos = r.detecciones.filter(x => x.viejo).length;   // con los nombres en la frase, va junto a cada uno
+    return "Anoche (" + rotuloNoche(r.noche) + "): " + (!medidos ? "ningún volcán con pasadas medidas todavía" : r.detecciones.length + " de " + plural(r.total, "volcán", "volcanes") + " con detección" + (aparte && viejos ? " (" + viejos + " sin actualizar)" : "") +
       (r.detecciones.length && !aparte ? ": " + nombres(r, mw) : "")) +
       (p.length ? ". El resto: " + p.join(", ") : "") + "." + (filtro ? " " + filtro : "");
   }

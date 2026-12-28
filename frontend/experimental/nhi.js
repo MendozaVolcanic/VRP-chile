@@ -95,9 +95,13 @@ function pintarHueco(d, h) {
 async function pintarMosaico() {
   const m = $("mosaico"); m.innerHTML = "";
   // Lo más nuevo arriba. Las pasadas sin medición (S237) van en su fecha, salvo que se pidan sólo tomas con píxeles NHI.
-  const lista = $("sel-recortes").value === "mes" ? NHIX.unaPorMes(estado.visibles) : [...estado.visibles, ...($("chk-solo-nhi").checked ? [] : estado.huecosVisibles)]
+  const huecos = $("chk-solo-nhi").checked ? [] : estado.huecosVisibles;
+  const lista = $("sel-recortes").value === "mes" ? NHIX.unaPorMes(estado.visibles, huecos) : [...estado.visibles, ...huecos]
     .map((v) => [v.x || Date.parse(v.fecha_utc), v]).sort((a, b) => b[0] - a[0]).map((v) => v[1]);
-  if (!lista.length) { m.innerHTML = '<div class="vacio">Sin tomas en este período.</div>'; return; }
+  if (!lista.length) {
+    const leidas = estado.tomas.filter((t) => Date.parse(t.fecha_utc) >= estado.rango[0]).length;
+    m.innerHTML = `<div class="vacio">${NHIX.textoVacio(leidas, estado.huecosVisibles.length)}</div>`; return;
+  }
   for (const t of lista) {
     const d = document.createElement("div");
     if (estado.huecos.includes(t)) { pintarHueco(d, t); m.appendChild(d); continue; }
@@ -189,7 +193,7 @@ function grafico(id, datasets, opcionesY, logY) {
       },
       scales: { x: { type: "time", min: x0, max: x1, time: { tooltipFormat: "dd-MM-yyyy HH:mm", displayFormats: { day: "dd-MM-yy", week: "dd-MM-yy", month: "MM-yyyy", quarter: "MM-yyyy" } }, ticks: { color: "#8fa3ba" }, grid: { color: "#22344c" } },
                 y: Object.assign({ type: logY ? "logarithmic" : "linear", ticks: { color: "#8fa3ba" }, grid: { color: "#22344c" } }, opcionesY) },
-      plugins: { legend: { labels: { color: "#cfd8e3", boxWidth: 10, font: { size: 10 } } }, lineaFecha: {},
+      plugins: { legend: { labels: { color: "#cfd8e3", boxWidth: 10, font: { size: 10 }, usePointStyle: id === "g-vrp" } }, lineaFecha: {},
                  tooltip: { callbacks: { label: (c) => c.raw.globo, title: (v) => (v.length ? v[0].raw.dia : undefined) } } },
     },
     plugins: [pluginLinea],
@@ -259,8 +263,15 @@ function pintarGraficos() {
   const v = estado.serie.vrp || {}, x0 = new Date(estado.rango[0]).toISOString().slice(0, 10);
   const pts = (arr) => (arr || []).filter((r) => r[0] >= x0).map((r) => ({ x: Date.parse(r[0].replace(" ", "T") + "Z"), y: Math.max(r[1], 0.01) }));
   const puntos = (label, arr, color, estilo) => linea(label, pts(arr), color, { showLine: false, pointRadius: 2.2, pointStyle: estilo || "circle" });
+  // S245 (ronda 19 de Codex, B-15) POR QUÉ: lo más caliente de una pasada puede estar a kilómetros del cráter (un salar, un
+  // incendio) y el gráfico lo dibujaba como calor del volcán. Se separa con la clase publicada en el record (cuarto dato de la
+  // fila), con el gris hueco y el rótulo del tablero principal; la leyenda de (c) muestra la forma del punto, porque MIROVA va en otro gris. Una serie guardada antes de S245 no trae la clase: se dice.
+  const hueco = (label, arr, color) => { const d = puntos(label, arr, color); return d.data.length ? [{ ...d, pointBackgroundColor: "transparent", pointBorderColor: color }] : []; };
+  const propios = v.vrp_chile || [], CLASES = ["summit", "far"];
   grafico("g-vrp", [
-    puntos("VRP Chile (vía código MIROVA)", v.vrp_chile, "#ff7a45"),
+    ...(propios.some((r) => r[3] === "summit") ? [puntos("VRP Chile, en el cráter (vía código MIROVA)", propios.filter((r) => r[3] === "summit"), "#ff7a45")] : []),
+    ...hueco("VRP Chile, fuera del cráter: no publicada", propios.filter((r) => r[3] === "far"), "#8a94a3"),
+    ...hueco("VRP Chile, sin dato de si fue en el cráter", propios.filter((r) => !CLASES.includes(r[3])), "#ff7a45"),
     puntos("MIROVA, tabla del sitio (2026)", v.mirova_tabla, "#9aa4ad", "crossRot"),
     puntos("MIROVA, archivo OSF v2.5 (hasta 2025)", v.mirova_osf, "#11a5c9"),
   ], {}, true);

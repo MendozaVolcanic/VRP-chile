@@ -140,7 +140,12 @@ jobs:
         # archivos sueltos de la raiz (volcanoes.yaml, constraints-produccion.txt). OJO: lo que no se pide aqui «no existe» para un
         # paso, sin error a la vista. _s172_sombra34 trae vecinos.yaml, con que revisar_sombra.py separa el calor del vecino.
         # Prueba: tests/test_sombra_34_checkout_parcial_s242.py.
+        # S245 (V19-A1-702, aprobado por Nicolas el 2026-12-27): `ref` baja la punta de la rama al partir el trabajo, no el
+        # commit del despacho, como nrt.yml. POR QUE: las corridas esperan en fila; la que partia de una version vieja no veia
+        # lo que acababa de medir la anterior (Lautaro, 25-dic: 108 pasadas de menos, repuestas al subir). Prueba:
+        # tests/test_nrt_checkout_rama_s190.py. `github.sha` y el codigo_sha de los records siguen siendo los del despacho.
         with:
+          ref: ${{ github.ref }}
           sparse-checkout: |
             pipeline
             scripts
