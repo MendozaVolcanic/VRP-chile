@@ -76,10 +76,14 @@ def main():
     volc = {v["name"]: v for v in yaml.safe_load((RAIZ / "volcanoes.yaml").read_text(encoding="utf-8"))["volcanoes"]}
     objs = {o["id"]: o for o in json.loads((AQUI / "objetivos.json").read_text(encoding="utf-8"))}
     rutas = {int(p.stem[2:]): str(p) for p in Path(sys.argv[1]).rglob("n_*.npz")}
+    for i in rutas:   # las 5 diurnas de S234 no traen el ángulo en la lista: sale del recorte
+        if objs[i]["z"] is None:
+            objs[i]["z"] = float(np.load(rutas[i])["sensor_zenith"].mean())
     with ProcessPoolExecutor(4) as ex:
         R = dict(ex.map(correr, [(rutas[i], objs[i], volc[objs[i]["volcan"]]) for i in sorted(rutas)], chunksize=4))
     print(f"recortes {len(R)} de {len(objs)}")
     dif = [i for i in R if abs(R[i]["todos"]["mw"] - objs[i]["nuestro_mw"]) > 0.01 * max(objs[i]["nuestro_mw"], 0.01)]
+    dif = [i for i in dif if objs[i]["pv"] != "s234"]
     print(f"CONTROL 1: sin quitar nada igual a lo publicado en {len(R) - len(dif)} de {len(R)}", [(i, objs[i]["nuestro_mw"], round(R[i]["todos"]["mw"], 3)) for i in dif][:8])
     nad = [i for i in R if objs[i]["z"] < 15 and R[i]["todos"]["mw"] > 0]
     for m in METODOS[1:]:

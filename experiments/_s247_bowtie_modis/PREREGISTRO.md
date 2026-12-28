@@ -42,3 +42,5 @@ Medida: valor absoluto del logaritmo de nuestra potencia sobre la de MIROVA, por
 4. Bajo 35 grados informa y no decide. El día informa y no decide: son 27 alertas y casi todas de un volcán.
 
 Si no CUMPLE, D28 queda descartada como causa de la dispersión y no se prueba otra variante con esta cohorte.
+
+Adenda, antes de tener recortes: se suman 5 pasadas MODIS diurnas de marzo a agosto (D39, S234). Sólo informan.
