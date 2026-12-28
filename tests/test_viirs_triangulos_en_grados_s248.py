@@ -64,6 +64,8 @@ def test_apagado_es_el_de_antes(caso, monkeypatch):
 
 
 def test_modis_no_cambia(monkeypatch):
+    """MODIS traza en grados con su propio interruptor (tests/test_modis_filas_grados_fondo_s248.py); éste no lo toca."""
+    monkeypatch.setattr(PERFIL, "ENABLE_MODIS_FILAS_GRADOS_FONDO", False, raising=False)
     recs = []
     for on in (True, False):
         monkeypatch.setattr(PERFIL, FLAG, on, raising=False)
