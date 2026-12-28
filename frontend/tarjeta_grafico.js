@@ -101,7 +101,8 @@
 
   // Filas del CSV de una tarjeta: las pasadas nocturnas con calor que muestra el gráfico, una por fila.
   function filasCsv(pasadas, volcan, serie, nombreSensor) {
-    return [["volcan", "serie", "fecha_utc", "sensor", "vrp_mw", "distancia_km"]].concat((pasadas || []).map(p =>
+    const nicanor = (pasadas || []).some(p => p.rec && p.rec._crater);   // S246: esa distancia no es la del archivo guardado; la columna dice desde dónde mide
+    return [["volcan", "serie", "fecha_utc", "sensor", "vrp_mw", nicanor ? "dist_crater_nicanor_km" : "distancia_km"]].concat((pasadas || []).map(p =>
       [volcan, serie, new Date(p.t).toISOString().slice(0, 16).replace("T", " "), nombreSensor(p.rec && p.rec.sensor), p.v, p.dist == null ? "" : p.dist]));
   }
 

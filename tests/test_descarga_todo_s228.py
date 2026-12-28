@@ -202,6 +202,6 @@ def test_cableado():
     con = [i for i, l in enumerate(lineas) if 'src="descarga_todo.js"' in l]
     assert con == [i for i, l in enumerate(lineas) if 'src="descargas.js"' in l] and len(con) == 1
     i = IDX.index("function exportCSV(")
-    assert "COLUMNAS_CSV" in IDX[i:i + 300] and "valoresCsv(r)" in IDX[i:i + 300]
+    assert "COLUMNAS_CSV" in IDX[i:i + 420] and "valoresCsv(r)" in IDX[i:i + 420]
     js = (FRONT / "descarga_todo.js").read_text(encoding="utf-8")
     assert "\u2014" not in js and "\u2013" not in js

@@ -36,7 +36,7 @@ const VOLCANOES_ALL = [
   { name: "CerroAzulQuizapu",     display: "Cerro Azul-Quizapu",     region: "Maule",         lat: -35.653, lon: -70.761, radius_km: 10 },
   { name: "LagunaDelMaule",       display: "Laguna del Maule",       region: "Maule",         lat: -36.056836, lon: -70.501398, radius_km: 15 },   // S183: las de volcanoes.yaml (antes a 8,2 km)
   { name: "NevadoDeLongavi",      display: "Nevado de Longaví",      region: "Maule",         lat: -36.193, lon: -71.161, radius_km: 10 },
-  { name: "NevadosDeChillan",     display: "Nevados de Chillán",     region: "Ñuble",         lat: -36.863, lon: -71.377, radius_km: 25, inner_radius_km: 5, vent_radius_km: 2, hasMirova: true,  vent_lat: -36.863, vent_lon: -71.377 },
+  { name: "NevadosDeChillan",     display: "Nevados de Chillán",     region: "Ñuble",         lat: -36.863, lon: -71.377, radius_km: 25, inner_radius_km: 5, vent_radius_km: 2, hasMirova: true,  vent_lat: -36.863, vent_lon: -71.377, crater_activo: { nombre: "cráter Nicanor", lat: -36.8673, lon: -71.3776 } },   // S246: sólo para mostrar «km del cráter» (medirDesdeCraterActivo, abajo)
   { name: "Antuco",               display: "Antuco",                 region: "Biobío",        lat: -37.406, lon: -71.349, radius_km: 10 },
   { name: "Copahue",              display: "Copahue",                region: "Biobío",        lat: -37.856, lon: -71.183, radius_km: 25, inner_radius_km: 4, vent_radius_km: 2, hasMirova: true,  vent_lat: -37.856, vent_lon: -71.183 },
   { name: "Callaqui",             display: "Callaqui",               region: "Biobío",        lat: -37.930, lon: -71.450, radius_km: 10 },
@@ -72,4 +72,40 @@ const VOLCANOES_ALL = [
 // Olca-Paruma y Putana (active: false en volcanoes.yaml) no se muestran y quedan en VOLCANOES_ALL por si D1 cambia.
 const VOLCANOES = VOLCANOES_ALL.filter(v => !["OlcaParuma", "Putana"].includes(v.name)).map(v => v.hasMirova ? v : Object.assign({}, v, { fuente: "sombra_34", inner_radius_km: 5, radius_km: 25 }));
 
-if (typeof module !== "undefined" && module.exports) module.exports = { VOLCANOES_ALL, VOLCANOES };
+// S246 (aprobado por Nicolás el 2026-12-28): «km del cráter» medido desde el cráter activo, en el volcán que lo trae (`crater_activo`).
+// POR QUÉ. En Nevados de Chillán el calor de la erupción sale del entorno del cráter Nicanor, y las distancias guardadas miden
+// desde el punto del catálogo, 480 m al norte: el tablero decía «a 0,5 km del cráter» de un foco puesto sobre el cráter. La
+// coordenada es la de Eiden y otros (2025), cráter de la actividad efusiva, con unos 75 m de incertidumbre (el radio del cráter).
+// No basta con mover vent_lat/vent_lon: en el pipeline ese punto centra también la caja sensible de VIIRS 375.
+// SÓLO DISPLAY. Cambia en memoria las distancias que se muestran. Lo que decide cumbre o lejana no se toca: distance_class,
+// primary_cluster y el dist_clase_km de cada píxel (si falta, se guarda ahí la distancia de antes, que era la que decidía).
+// `_dist_guardada` conserva los valores del archivo, para el CSV y para la clase; `_crater` es el nombre para los rótulos.
+// Prueba: tests/test_tablero_nicanor_s246.py
+function kmEntre(lat1, lon1, lat2, lon2) {   // plano local del elipsoide WGS84: a 25 km difiere unos metros de la grilla UTM en que mide el pipeline
+  const f = (lat1 + lat2) / 2 * Math.PI / 180;
+  return Math.hypot((lat2 - lat1) * (111.13295 - 0.55982 * Math.cos(2 * f)), (lon2 - lon1) * (111.41288 * Math.cos(f) - 0.0935 * Math.cos(3 * f)));
+}
+function medirDesdeCraterActivo(records, v) {
+  const c = v && v.crater_activo;
+  if (!c) return;
+  const km = (lat, lon) => (Number.isFinite(lat) && Number.isFinite(lon) ? Math.round(kmEntre(c.lat, c.lon, lat, lon) * 1000) / 1000 : null);
+  for (const r of records || []) {
+    if (!r || r._dist_guardada) continue;   // una sola vez por record: las vistas vuelven a pasar los mismos
+    const pc = r.primary_cluster || {}, hayFinal = r.final_hotspot_lat != null;
+    const nuevas = {   // la serie liviana no trae final_hotspot_lat: ahí el centroide del cúmulo es el mismo punto
+      final_hotspot_dist_km: km(hayFinal ? r.final_hotspot_lat : pc.centroid_lat, hayFinal ? r.final_hotspot_lon : pc.centroid_lon),
+      hotspot_dist_km: km(r.hotspot_lat, r.hotspot_lon) };
+    const guardada = {};
+    for (const k in nuevas) if (r[k] != null && nuevas[k] != null) { guardada[k] = r[k]; r[k] = nuevas[k]; }
+    if (!Object.keys(guardada).length) continue;
+    r._dist_guardada = guardada; r._crater = c.nombre;
+    for (const p of r.anomaly_pixels || []) {
+      const d = p && p.dist_km != null ? km(p.lat, p.lon) : null;
+      if (d == null) continue;
+      if (p.dist_clase_km == null) p.dist_clase_km = p.dist_km;
+      p.dist_km = d;
+    }
+  }
+}
+
+if (typeof module !== "undefined" && module.exports) module.exports = { VOLCANOES_ALL, VOLCANOES, medirDesdeCraterActivo };

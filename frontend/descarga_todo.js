@@ -88,7 +88,9 @@
       "(puede incluir reflejo solar) o noche; «publicada», si la anomalía está en el cráter y el tablero la cuenta; " +
       "«vrp_publicado_mw» es la potencia que publica el tablero (0 si la pasada no se publica) y " +
       "«vrp_incluyendo_lejanas_mw» suma la que cae fuera del cráter; las dos van vacías si no se pudo medir. «estado» dice " +
-      "por qué una pasada no se publica: fuera (del cráter), no_publicada (artefacto o descartada), nada, sin_datos, reflejo o no_medido. Horas en " +
+      "por qué una pasada no se publica: fuera (del cráter), no_publicada (artefacto o descartada), nada, sin_datos, reflejo o no_medido. En Nevados de Chillán, " +
+      "«final_hotspot_dist_km» y «hotspot_dist_km» miden desde el punto del catálogo, como en el archivo guardado; la " +
+      "distancia que muestra el tablero, desde el cráter Nicanor, va en «dist_crater_nicanor_km». Horas en " +
       "UTC, separador coma y punto decimal: en un Excel en español ábrelo con Datos > Desde texto/CSV."));
     const fila = nodo("div", "descarga-todo-fila");
     const bajar = nodo("button", "scale-btn descarga-btn", "Preparar y descargar"), parar = nodo("button", "scale-btn descarga-btn", "Cancelar");
