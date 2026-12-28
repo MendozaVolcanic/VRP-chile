@@ -57,7 +57,8 @@ a bajarla no dejaba record salía de esa lista y el issue se cerraba diciendo «
 cobertura sin cambios no avisa aquí (la sombra mide una vez al día y que se publique lo vigila vigilancia-cadencia.yml), y
 con los records ilegibles lo anotado sigue faltando, sin vecino que lo excuse (el volcán ya sale como ciego). Medido el
 2026-12-28, tras el barrido del domingo: 105 pasadas en `sin_record`, 86 de borde, 18 medidas por el vecino y 1 que avisaría
-al cumplir 30 h (Michinmahuida, Aqua 2026-12-16 09:10: orilla de la franja y juntura de dos archivos a la vez). Prueba:
+al cumplir 30 h (Michinmahuida, Aqua 2026-12-16 09:10: orilla de la franja y juntura de dos archivos a la vez). Por esa
+clase de pasada, en los preliminares scripts/borde_pasada.py mira también el archivo anterior y el siguiente. Prueba:
 tests/test_aviso_preliminares_ofrecidas_s245.py.
 
 LOS 11 CON MIROVA (S237, --grupo 11; aprobado por Nicolás el 2026-12-25). El mismo aviso para los volcanes de nrt.yml:

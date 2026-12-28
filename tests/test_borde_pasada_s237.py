@@ -274,7 +274,7 @@ def test_la_corrida_anota_el_motivo_con_su_geolocalizacion(monkeypatch, tmp_path
     monkeypatch.setattr(getattr(rp, proc), "calculate_vrp", lambda *a, **k: None)
     monkeypatch.setattr(rp, "TMP_DIR", tmp_path / "tmp")
     vistos = []
-    monkeypatch.setattr(bp, "motivo", lambda v, p, a, g: vistos.append((v["name"], p, a.name, g.name)) or "borde")
+    monkeypatch.setattr(bp, "motivo", lambda v, p, a, g, vecinos=None: vistos.append((v["name"], p, a.name, g.name)) or "borde")
     rp.process_date(VOLCAN, datetime(2026, 12, 18))
     i, = [x for x in fetch.incidencias_de_cobertura() if x["tipo"] == "sin_record"]
     assert vistos == [("Villarrica", plat, l1b, geo)]

@@ -440,13 +440,16 @@ def _sin_record(volcano: dict, date: datetime, platform: str, l1b: Path, n_antes
     `n_antes`, el número de incidencias antes de llamarlo: si ya anotó, por ejemplo `crater_sin_dato`, no se repite).
     Con la vía «código MIROVA» es sobre todo el descarte de borde (171-01) o el volcán fuera del gránulo, ambos
     legítimos: va SIN JUICIO, no cuenta en modo estricto, y sólo impide que la cobertura diga «completa».
-    S237: `geometria` dice si el satélite pasó de lado («borde») u «otro» (scripts/borde_pasada.py)."""
+    S237: `geometria` dice si el satélite pasó de lado («borde») u «otro» (scripts/borde_pasada.py). S245: en los volcanes
+    sin MIROVA puede mirar además el archivo anterior y el siguiente; en los 11 no, para no atrasar el NRT de cada hora."""
     if len(fetch.incidencias_de_cobertura()) > n_antes:
         return
-    from scripts import borde_pasada   # aquí y no arriba: los arneses que copian este archivo no dependen de él
+    from scripts import borde_pasada, geo_vecina   # aquí y no arriba: los arneses que copian este archivo no dependen de ellos
+    minuto = _minuto_de_archivo(l1b)
+    vecinos = None if volcano.get("mirova_monitored") else lambda: geo_vecina.bajar(platform, minuto, Path(geo).parent / "vecinos")
     fetch.registrar_incidencia("sin_record", volcano["name"], date.strftime("%Y-%m-%d"), platform,
                                f"{l1b.name}: el procesador no devolvió record", pasada=_minuto_de_archivo(l1b),
-                               geometria=borde_pasada.motivo(volcano, platform, l1b, geo))
+                               geometria=borde_pasada.motivo(volcano, platform, l1b, geo, vecinos))
 
 
 # S237 (auditoría de Codex, ronda 18, R18-A-01 y R18-A-03; aprobado por Nicolás el 2026-12-24).

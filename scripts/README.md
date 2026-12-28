@@ -9,6 +9,7 @@ existe y cómo se usa; acá va sólo para qué sirve.
 |---|---|
 | `run_pipeline.py` | Entrada del pipeline: el NRT, las sombras, los barridos y los reprocesos a mano (`--profile`, `--volcano`, `--start`, `--end`). |
 | `borde_pasada.py` | Por qué una pasada no dejó registro (el volcán cayó en el borde de la franja). |
+| `geo_vecina.py` | Baja las posiciones del archivo anterior y del siguiente, para `borde_pasada.py`. |
 | `corte_dia_barrido.py` | Hasta qué fecha el barrido de huecos procesa también el día. |
 | `cobertura_publicada.py` | Escribe en `data/cobertura/` las pasadas que no se pudieron medir. |
 | `cobertura_sombra_34.py` | Lo mismo para los volcanes preliminares. |
