@@ -2,15 +2,18 @@
 # -*- coding: utf-8 -*-
 # ════════════════════════════════════════════════════════════════════
 # FICHA SDA · aviso_protegidas.py · SDA: VRP Chile (clon MIROVA) · ID: VRP-CL
-# Objetivo      : Avisar cada día si MIROVA publicó una alerta de 1 MW o más en uno de los 11 volcanes y el tablero no.
+# Objetivo      : Avisar cada día si MIROVA publicó una alerta de 1 MW o más en uno de los 11 volcanes y el tablero no; y,
+#                 desde S246, si el tablero publica 0,5 MW o más en una pasada que MIROVA miró sin ver nada.
 # Lógica        : Para cada pasada con alerta de MIROVA busca nuestro record del mismo volcán y sensor (±120 s) y mira si
-#                 el tablero lo publica, con el predicado del propio tablero. Abre un issue; no cambia ningún dato.
+#                 el tablero lo publica, con el predicado del propio tablero. Al revés, para cada pasada que publicamos con
+#                 0,5 MW o más mira si MIROVA la listó en 0. Abre un issue; no cambia ningún dato.
 # Modelo/método : Comparación determinista. NO es caja negra (punto 5.5 Res.372).
 # Datos entrada : Records JSON de data/mirova_equivalent; registros públicos de MIROVA (Mirova-v1); pasadas ya juzgadas.
 #                 SIN datos personales.
 # Variables     : Alerta protegida (1 MW o más, lectura A), pareo de 120 s, espera de 24 h si falta el record.
-# Limitaciones  : Sólo ve lo que MIROVA alerta: un volcán que MIROVA no mira, o que calla, no da aviso aquí. Las alertas
-#                 de menos de 1 MW las cuenta la auditoría semanal.
+# Limitaciones  : Sólo ve las pasadas que MIROVA lista: si MIROVA no listó la pasada, no hay con qué comparar y no avisa. Un 0
+#                 de MIROVA puede ser una escena que no pudo medir. Las alertas de menos de 1 MW que nos faltan las cuenta la
+#                 auditoría semanal.
 # Refs/datos    : criterio de scripts/vigilancia_guardia_modis.py (S193, S194), retirada en S241. Entrenamiento: No aplica
 #                 (sin ML). Ficha: docs/FICHA_SDA_VRP_CHILE.md.
 # ════════════════════════════════════════════════════════════════════
@@ -30,6 +33,12 @@ vieja). Las pasadas juzgadas se leen de los mismos dos archivos (scripts/perdida
 VIGILANCIA CIEGA. Un aviso que no puede mirar no da error, da silencio. Por eso avisa también si la tabla de MIROVA está
 detenida (global, por sensor o por volcán), si producción no escribe un volcán y sensor, o si producción volvió a escribir
 con el detector anterior (la vía no corrió).
+
+LO CONTRARIO: PUBLICAMOS DE MÁS (S246; aprobado por Nicolás el 2026-12-28). Un cráter que el tablero muestra caliente y MIROVA
+frío en la misma pasada es calor real que MIROVA no alertó, o un reflejo o una nube que nos engañó. `de_mas` avisa si
+publicamos 0,5 MW o más en una pasada que MIROVA listó en 0, y ese día MIROVA no alertó ni vio calor lejano en ese sensor.
+Medido antes de encenderlo: 4 pasadas de noche del 1-mar al 27-dic de 2026 y 2 de día desde el 1-sep. Cada pasada avisa una
+sola vez (`avisadas`), porque aquí no hay nada pendiente que juzgar: es para mirarla ese día.
 
 Salida: data/audit_continuous/aviso_protegidas_latest.json y una línea en aviso_protegidas_history.jsonl.
 Uso: python scripts/aviso_protegidas.py --cons C.csv --ocr O.csv     (calcula y guarda)
@@ -60,6 +69,9 @@ JUZGADAS = {"MODIS": pa.JUZGADAS_GUARDIA_MODIS, "VIIRS375": pa.JUZGADAS_GUARDIA_
 LATEST = os.path.join(aa.OUTDIR, "aviso_protegidas_latest.json")
 HISTORY = os.path.join(aa.OUTDIR, "aviso_protegidas_history.jsonl")
 PREFIJO = "MIROVA alertó y no publicamos"
+PREFIJO_DE_MAS = "Publicamos calor donde MIROVA no vio nada"
+UMBRAL_DE_MAS_MW = 0.5
+DIAS_DE_MAS = 3          # MIROVA puede listar la pasada un día después; más atrás ya no es un aviso del día
 
 
 def sin_publicar(pasadas, ahora, juzgadas):
@@ -69,6 +81,39 @@ def sin_publicar(pasadas, ahora, juzgadas):
     return [p for p in pasadas if p["protegida"]
             and (p["prod_pub"] is False or (p["prod_pub"] is None and p["instante_utc"] <= limite))
             and not vs.juzgada(p, juzgadas)]
+
+
+def de_mas(filas, prod, hoy):
+    """Pasadas que el tablero publica con UMBRAL_DE_MAS_MW o más y que MIROVA listó en 0, en los últimos DIAS_DE_MAS días.
+
+    POR QUÉ el negativo limpio del banco (`neg_limpio`) y no cualquier 0: si MIROVA alertó en otra pasada del mismo sensor ese
+    día, el cráter está caliente y la diferencia es de una nube o del ángulo, no una sorpresa. Una alerta de MIROVA de 0,05 MW
+    o menos en VIIRS 375 cuenta como 0 (D-9). Si MIROVA no listó la pasada, no se sabe qué vio: no avisa."""
+    import banco_paridad as bp  # noqa: E402
+    win = ((date.fromisoformat(hoy) - timedelta(days=DIAS_DE_MAS)).isoformat(), hoy)
+    recs = [dict(r) for r in prod if win[0] <= r["noche"] <= win[1] and r["pub"]
+            and (r.get("disp") or 0) >= UMBRAL_DE_MAS_MW]
+    if not recs:
+        return []
+    por_vb, noche_sensor, noche_volcan, _ = bp.indexar_referencia(filas, aa._coords_por_volcan(), win,
+                                                                  regla_minimas=aa.REGLA_MINIMAS)
+    bp.etiquetar(recs, por_vb, noche_sensor, noche_volcan)
+    return [{"volcano": r["vol"], "sensor": r["b"], "satelite": r["sensor"], "fecha_utc": r["dt"].strftime("%Y-%m-%d %H:%M"),
+             "vrp_mw": round(r["disp"], 3), "luz": r["luz"], "dist_km": r.get("d_mc")}
+            for r in sorted(recs, key=lambda r: (r["dt"], r["vol"], r["b"])) if r["lab"] == "neg_limpio"]
+
+
+def _clave_de_mas(p):
+    return f"{p['volcano']}|{p['satelite']}|{p['fecha_utc']}"
+
+
+def avisadas_antes():
+    """Las claves que ya salieron en un issue. Sin archivo, o roto, ninguna: repetir un aviso es mejor que perderlo."""
+    try:
+        with open(LATEST, encoding="utf-8") as fh:
+            return list((json.load(fh).get("de_mas") or {}).get("avisadas") or [])
+    except (OSError, ValueError, AttributeError):
+        return []
 
 
 def cargar(win, encs):
@@ -111,6 +156,10 @@ def evaluar(hoy, ahora):
     filas, prod = cargar((min(ini.values()), hoy), encs)
     diurna = vs._diurna_por_defecto()
     out = {"generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "hoy": hoy, "sensores": {}}
+    pasadas_de_mas = de_mas(filas, prod, hoy)
+    vigentes = {_clave_de_mas(p) for p in pasadas_de_mas}
+    out["de_mas"] = {"umbral_mw": UMBRAL_DE_MAS_MW, "dias": DIAS_DE_MAS, "pasadas": pasadas_de_mas,
+                     "avisadas": [k for k in avisadas_antes() if k in vigentes]}
     for b in SENSORES:
         win, saltadas = (ini[b], hoy), []
         # la guardia retirada entra vacía: `sombra_pub` queda en None y se quita
@@ -154,6 +203,22 @@ def issues(out):
                         f"Estas entradas de `{ruta}` están mal escritas y no se aceptan (esas pasadas vuelven a avisar):\n\n"
                         + "\n".join(f"- {a}" for a in d["juzgadas_saltadas"])
                         + "\n\nCorregir o borrar cada entrada, con una sola anotación por pasada."))
+    dm = out.get("de_mas") or {}
+    nuevas = [p for p in dm.get("pasadas", []) if _clave_de_mas(p) not in dm.get("avisadas", [])]
+    if nuevas:
+        def num(x):
+            return f"{x:.2f}".rstrip("0").rstrip(".").replace(".", ",")
+        lista = "\n".join(
+            f"- {p['volcano']} {vg.ETIQUETAS[p['sensor']]} {p['fecha_utc']} UTC ({p['satelite']}, de {'día' if p['luz'] == 'dia' else 'noche'}): "
+            f"publicamos {num(p['vrp_mw'])} MW" + (f" a {num(p['dist_km'])} km del centro de la grilla de MIROVA" if p["dist_km"] is not None else "")
+            for p in nuevas)
+        res.append((PREFIJO_DE_MAS,
+                    f"El tablero publica {num(UMBRAL_DE_MAS_MW)} MW o más en estas pasadas. MIROVA las miró y las listó en 0, y ese día no "
+                    f"alertó en ese sensor:\n\n{lista}\n\n"
+                    "Qué hacer: comparar nuestra imagen con la imagen de MIROVA de esa pasada. Puede ser calor real que MIROVA no "
+                    "alertó, una nube que tapó el cráter en su lectura, o un reflejo del Sol si es de día. Un 0 de MIROVA también "
+                    "puede ser una escena que no pudo medir. Cada pasada avisa una sola vez; si ya se miró, cerrar este issue.\n"
+                    "Detalle: data/audit_continuous/aviso_protegidas_latest.json (de_mas)."))
     return res
 
 
@@ -191,6 +256,12 @@ def main(argv=None):
         with open(LATEST, encoding="utf-8") as fh:
             out = json.load(fh)
         abrir_issues(issues(out), out["hoy"])
+        dm = out.get("de_mas") or {}
+        claves = [_clave_de_mas(p) for p in dm.get("pasadas", [])]
+        if claves != dm.get("avisadas", []):        # recién con el issue afuera: si gh falla, la próxima corrida lo reintenta
+            out["de_mas"]["avisadas"] = claves
+            with open(LATEST, "w", encoding="utf-8", newline="\n") as fh:
+                json.dump(out, fh, indent=1, ensure_ascii=False)
         return
     aa.CONS, aa.OCR = a.cons or aa.CONS, a.ocr or aa.OCR
     ya = datetime.now(timezone.utc)
@@ -201,7 +272,7 @@ def main(argv=None):
         json.dump(out, fh, indent=1, ensure_ascii=False)
     linea = {"date": hoy, **{b: {"veredicto": d["veredicto"], "protegidas": d["n_protegidas"],
                                  "sin_publicar": len(d["sin_publicar"]), "avisos": len(d["avisos"])}
-                             for b, d in out["sensores"].items()}}
+                             for b, d in out["sensores"].items()}, "de_mas": len(out["de_mas"]["pasadas"])}
     with open(HISTORY, "a", encoding="utf-8", newline="\n") as fh:
         fh.write(json.dumps(linea, ensure_ascii=False) + "\n")
     for b, d in out["sensores"].items():
@@ -212,6 +283,9 @@ def main(argv=None):
                   f"{vg.estado_produccion(p)}")
         for x in d["avisos"] + d["juzgadas_saltadas"]:
             print("  AVISO:", x)
+    print(f"Publicado de más ({UMBRAL_DE_MAS_MW} MW o más y MIROVA en 0, {DIAS_DE_MAS} días): {len(out['de_mas']['pasadas'])}")
+    for p in out["de_mas"]["pasadas"]:
+        print(f"  DE MÁS: {p['volcano']} {p['satelite']} {p['fecha_utc']} UTC, {p['vrp_mw']} MW")
 
 
 if __name__ == "__main__":

@@ -7,6 +7,9 @@ name: Aviso diario, MIROVA alerto y no publicamos
 # anterior: scripts/aviso_protegidas.py compara solo produccion con MIROVA, con el mismo criterio de antes, en los tres
 # sensores. No baja nada de NASA. No cambia ningun dato publicado: abre un issue.
 #
+# S246 (aprobado por Nicolas el 2026-12-28): el mismo flujo avisa tambien lo contrario, publicamos 0,5 MW o mas en una pasada
+# que MIROVA miro sin ver nada (de_mas en el script), una sola vez por pasada.
+#
 # DISPARO (el cron de GitHub entrega cerca del 22 % de los disparos programados del repo, auditoria S219):
 # - Principal: workflow_run al terminar la corrida diaria de los preliminares (sombra-34.yml), que cron-job.org despacha a
 #   las 11:01 UTC. A esa hora el NRT ya proceso la noche de los 11 y MIROVA ya la publico: el aviso llega cerca del
@@ -15,7 +18,7 @@ name: Aviso diario, MIROVA alerto y no publicamos
 # - Respaldo: cron a las 22:45 UTC, que ademas alcanza las pasadas de dia. Correr dos veces no hace dano: si el issue
 #   esta abierto, se comenta.
 # A este flujo lo vigila vigilancia-cadencia.yml (VIGILADOS_CADENCIA en scripts/nrt_monitor_decision.js, 32 h).
-# Prueba: tests/test_aviso_protegidas_s241.py. A43: "on" entre comillas.
+# Pruebas: tests/test_aviso_protegidas_s241.py y tests/test_aviso_de_mas_s246.py. A43: "on" entre comillas.
 "on":
   workflow_run:
     workflows: ["Sombra de los 34 (vias codigo MIROVA, volcanes fuera del NRT)"]
