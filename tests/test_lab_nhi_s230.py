@@ -218,11 +218,11 @@ def test_cenit_solar_noche_y_dia_en_villarrica():
 def test_vrp_vrp_chile_solo_noche_y_positivo(tmp_path):
     from swir import laboratorio_nhi as lab
     d = tmp_path / "data" / "mirova_equivalent"; d.mkdir(parents=True)
-    recs = [{"datetime_utc": "2025-03-01 05:42", "vrp_mw": 1.5, "solar_zenith_deg": 120, "sensor": "VIIRS_SNPP"},
+    recs = [{"datetime_utc": "2025-03-01 05:42", "vrp_mw": 1.5, "solar_zenith_deg": 120, "sensor": "VIIRS_SNPP", "distance_class": "summit"},
             {"datetime_utc": "2025-03-01 18:42", "vrp_mw": 2.5, "solar_zenith_deg": 40, "sensor": "VIIRS_SNPP"},
             {"datetime_utc": "2025-03-02 05:42", "vrp_mw": 0.0, "solar_zenith_deg": 120, "sensor": "VIIRS_SNPP"}]
     (d / "Villarrica.json").write_text(json.dumps({"records": recs}), encoding="utf-8")
-    assert lab.vrp_vrp_chile("Villarrica", tmp_path) == [["2025-03-01 05:42", 1.5, "VIIRS_SNPP"]]
+    assert lab.vrp_vrp_chile("Villarrica", tmp_path) == [["2025-03-01 05:42", 1.5, "VIIRS_SNPP", "summit"]]
 
 
 def test_config_areas_completas():

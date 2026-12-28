@@ -53,7 +53,7 @@ const con = rotulo => { const r = A.resumir({ volcanes: [v], ahoraMs: ahora, det
 console.log(JSON.stringify([con(N.TEXTO_CUBIERTO), con(N.TEXTO_SIN_DATO), con("Sin anomalía"), con("Un rótulo nuevo")]));""")
     assert o == [[1, 0, 0], [0, 0, 1], [0, 0, 1], [0, 1, 0]], "un volcán nublado no es uno que no se miró, ni uno en calma"
     for src in (IDX, MOS):
-        assert "rotulo-nube" not in src or src.count('/nub/i.test(badge.textContent)') == 2   # S245: también «nube sin dato», igual de largo
+        assert "rotulo-nube" not in src or src.count('/nub|actualizar/i.test(badge.textContent)') == 2   # S245: también «nube sin dato», igual de largo
 
 
 @necesita_node
