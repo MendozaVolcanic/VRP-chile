@@ -13,6 +13,7 @@ conservan, y todo funciona aunque todavía no existan. (4) Una cobertura ilegibl
 """
 from __future__ import annotations
 
+import ast
 import importlib.util
 import itertools
 import json
@@ -319,6 +320,99 @@ def test_los_archivos_publicados_pasan_sin_cambiar_un_byte(u):
 
 
 # ── los flujos ──
+# Lo que sube algo al repositorio sin unir pasadas, y qué agrega. Todo lo demás tiene que unir antes de subir.
+SUBEN_OTRA_COSA = {
+    "aplicar-reemplazo.yml:aplicar": "reemplazo completo a mano, rehecho sobre main en cada intento, con su inventario de alertas",
+    "audit-weekly.yml:audit": "data/audit_continuous", "aviso-protegidas.yml:avisar": "data/audit_continuous",
+    "comparacion-via-k.yml:comparar": "data/audit_continuous", "vigilancia-sombra.yml:vigilar": "data/audit_continuous",
+    "experimental-diario.yml:process": "data/experimental_v2, que nadie más escribe; sólo a mano",
+    "laboratorio-nhi.yml:serie": "data/laboratorio_nhi", "laboratorio-nhi.yml:indice": "data/laboratorio_nhi",
+    "laboratorio-nhi.yml:noche": "data/laboratorio_noche", "swir-diario.yml:swir": "data/swir",
+    "sectores-laboratorio.yml:serie": "frontend/experimental/areas",
+    "sync-mirova-csv.yml:sync": "las tablas de MIROVA, rehechas sobre main en cada intento",
+    "reproc-chunked.yml:merge": "a mano; relee main y une con merge_chunk_stores.py en cada intento",
+    "reproc-s120-eq16-villarrica.yml:reproc": "carpeta de un experimento", "reproc-s124-ndc-focus.yml:reproc": "carpeta de un experimento",
+    "reproc-s124-villarrica-op-ab.yml:merge": "carpeta de un experimento",
+    "reproc-s146-ab-sin-test1.yml:recolectar": "rama propia", "reproc-s151-ab-diurno.yml:recolectar": "rama propia",
+    "reproc-s190-ab-diurno-via.yml:recolectar": "rama propia", "reproc-s195-lab-barrido.yml:recolectar": "rama propia",
+    "reproc-s196-lab-piso.yml:recolectar": "rama propia",
+}
+# «git push» escrito en un paso, en un guion o como lista de argumentos de Python o JavaScript.
+SUBE = re.compile(r"""\bgit\b["'\s,\[\]]+(?:-[\w-]+[=\s"',]+(?:[^\s"',-][^\s"',]*["',\s]+)?)*push\b""")
+CON_UNION = re.compile(r'git rebase -X theirs --onto FETCH_HEAD "\$PROPIO\^" && python scripts/validar_tras_rebase\.py "\$PROPIO" && SUBI=\$\(git rev-parse HEAD\) && git push')
+_sin_comentarios = lambda t: re.sub(r"(?m)^\s*(#|//).*$", "", t)
+
+
+def censo(raiz):
+    """({quién sube uniendo pasadas}, {quién sube sin unir}, {acciones de terceros}) de los flujos y guiones de `raiz`."""
+    unen, otros, terceros = set(), set(), set()
+    for f in sorted((raiz / ".github/workflows").glob("*.y*ml")):
+        for j, d in yaml.safe_load(f.read_text(encoding="utf-8"))["jobs"].items():
+            for p in [d, *d.get("steps", [])]:
+                if "uses" in p and not p["uses"].startswith("actions/"):
+                    terceros.add(f"{f.name}:{j}: {p['uses']}")
+                run = _sin_comentarios(p.get("run") or "")
+                if SUBE.search(run):
+                    (unen if CON_UNION.search(run) and len(SUBE.findall(run)) == 1 else otros).add(f"{f.name}:{j}")
+    for f in sorted(p for c in ("scripts", "swir", "pipeline") for p in (raiz / c).rglob("*") if p.suffix in (".sh", ".py", ".js")):
+        t = f.read_text(encoding="utf-8")
+        if f.suffix == ".py":            # sólo código: un docstring que nombra el comando no sube nada
+            t = "\n".join(ast.unparse(n) for n in _llamadas(ast.parse(t)))
+        t = _sin_comentarios(t)
+        if SUBE.search(t):
+            (unen if CON_UNION.search(t) else otros).add(f.relative_to(raiz).as_posix())
+    return unen, otros, terceros
+
+
+def _llamadas(arbol):
+    return [n for n in ast.walk(arbol) if isinstance(n, (ast.Call, ast.List, ast.Tuple))]
+
+
+def test_nada_nuevo_sube_al_repositorio_sin_unir_pasadas_o_declararse():
+    """S245 (R19-A-12, aprobado por Nicolás el 2026-12-27). POR QUÉ: la prueba de abajo reconoce a un escritor por cómo pide la
+    mezcla; escrito de otra forma, un proceso nuevo podía borrar la pasada que otro acababa de subir y nada fallaba. Aquí se
+    mira lo que ninguno puede evitar, subir: todo el que sube une las pasadas o está declarado arriba con lo que escribe."""
+    unen, otros, terceros = censo(ROOT)
+    assert unen == {"nrt.yml:process", "barrido-huecos.yml:process", "barrido-huecos.yml:sombra", "barrido-nrt-standard.yml:reprocesar",
+                    "sombra-34.yml:process", "backfill-tier-a.yml:backfill", "backfill-geometry.yml:geometry",
+                    "cobertura-sombra-34.yml:publicar", "scripts/publicar_parcial_nrt.sh"}
+    assert otros == set(SUBEN_OTRA_COSA), "si escribe records tiene que unir (validar_tras_rebase.py); si no, declararlo arriba"
+    assert not terceros, "una acción de terceros puede subir por su cuenta"
+    # y lo declarado sigue siendo verdad: sólo éstos agregan una carpeta de pasadas, o una que no se sabe cuál es
+    toca = re.compile(r"git add[^\n;]*(data/(mirova_equivalent|mirova|sombra_34|cobertura)\b(?!_)|data/[\"']?\$|\s-A data\b|\s\.(\s|$)|--all|-A\s*$)")
+    agregan = set()
+    for clave in SUBEN_OTRA_COSA:
+        flujo, trabajo = clave.split(":")
+        pasos = yaml.safe_load((WF / flujo).read_text(encoding="utf-8"))["jobs"][trabajo]["steps"]
+        if any(toca.search(_sin_comentarios(p.get("run") or "").replace("\\\n", " ")) for p in pasos):
+            agregan.add(clave)
+    assert agregan == {"aplicar-reemplazo.yml:aplicar", "sync-mirova-csv.yml:sync", "reproc-chunked.yml:merge"}
+
+
+VIEJO = 'git add "data/sombra_34/X.json"; git commit -m x; git pull --rebase -X theirs origin main && git push'
+
+
+@pytest.mark.parametrize("ruta, texto", [
+    ("f.yml", VIEJO), ("f.yml", VIEJO.replace("-X theirs", "-Xtheirs")), ("f.yml", VIEJO.replace("-X theirs", "--strategy-option=theirs")),
+    ("f.yml", VIEJO.replace("-X theirs", "-s recursive -Xtheirs")), ("f.yml", VIEJO.replace('"data/sombra_34/X.json"', "-A data")),
+    ("f.yml", VIEJO.replace("data/sombra_34", "$CARPETA")), ("f.yml", "git commit -am x; git -C . push origin HEAD:main"),
+    ("f.yml", "for i in 1 2; do git push && break; git pull; done"),
+    ("s.sh", VIEJO), ("s.py", 'import subprocess\nsubprocess.run(["git", "push", "origin"], check=True)\n'),
+    ("s.py", 'import os\nos.system("git -C x push")\n'), ("s.js", "execSync('git push')")])
+def test_el_censo_ve_un_escritor_nuevo_escrito_de_otra_forma(tmp_path, ruta, texto):
+    carpeta = tmp_path / (".github/workflows" if ruta == "f.yml" else "scripts")
+    carpeta.mkdir(parents=True)
+    (carpeta / ruta).write_text(yaml.safe_dump({"jobs": {"j": {"steps": [{"run": texto}]}}}) if ruta == "f.yml" else texto, encoding="utf-8")
+    assert censo(tmp_path) == (set(), {"f.yml:j" if ruta == "f.yml" else "scripts/" + ruta}, set())
+
+
+def test_el_censo_no_ve_lo_que_no_sube(tmp_path):
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "scripts/s.py").write_text('"""Antes de git push."""\n# git push\nprint(1)\n', encoding="utf-8")
+    (tmp_path / "scripts/s.sh").write_text("# git push\ngit fetch origin\n", encoding="utf-8")
+    assert censo(tmp_path) == (set(), set(), set())
+
+
 def test_todo_flujo_que_escribe_estos_archivos_une_antes_de_subir():
     """Mira qué agrega cada flujo, no una lista de nombres: uno nuevo que olvide la unión falla aquí."""
     sucio = re.compile(r"git add[^\n]*data/(mirova_equivalent|experimental|mirova|sombra_34|cobertura|\$\{\{ matrix\.carpeta \}\})/")

@@ -1,41 +1,45 @@
 {
- "_que_es": "Casos puntuales ya revisados que scripts/controles_datos_publicados.py cuenta pero no avisa. Cada caso es [volcán, sensor, pasada UTC]. Agregar uno exige haber encontrado su causa.",
+ "_que_es": "Casos puntuales ya revisados que scripts/controles_datos_publicados.py cuenta pero no avisa. Cada caso es [volcán, sensor, pasada UTC] y el valor revisado de cada uno de los «campos» de su grupo: si el record cambia, deja de excusarse. Agregar uno exige haber encontrado su causa.",
  "grupos": [
   {"carpeta": "historia_34", "control": "angulo_imposible",
+   "campos": ["sensor_zenith_deg", "solar_zenith_deg", "sensor_azimuth_deg", "solar_azimuth_deg"],
    "motivo": "Terra, 2026-08-01 03:00 UTC: el satélite miraba inclinado, con cenit de 66 a 76 grados (auditoría S235, AD-01). Los records dicen 0 MW. Que fuera una maniobra es un supuesto.",
    "casos": [
-    ["Antuco", "MODIS_TERRA", "2026-08-01 03:00"],
-    ["CerroAzulQuizapu", "MODIS_TERRA", "2026-08-01 03:00"],
-    ["DescabezadoGrande", "MODIS_TERRA", "2026-08-01 03:00"],
-    ["LagunaDelMaule", "MODIS_TERRA", "2026-08-01 03:00"],
-    ["NevadoDeLongavi", "MODIS_TERRA", "2026-08-01 03:00"],
-    ["Tinguiririca", "MODIS_TERRA", "2026-08-01 03:00"]
+    ["Antuco", "MODIS_TERRA", "2026-08-01 03:00", 72.29, 149.37, -110.94, -121.77],
+    ["CerroAzulQuizapu", "MODIS_TERRA", "2026-08-01 03:00", 74.71, 150.77, -111.12, -120.12],
+    ["DescabezadoGrande", "MODIS_TERRA", "2026-08-01 03:00", 74.74, 150.8, -110.71, -119.98],
+    ["LagunaDelMaule", "MODIS_TERRA", "2026-08-01 03:00", 74.8, 150.75, -111.3, -121.1],
+    ["NevadoDeLongavi", "MODIS_TERRA", "2026-08-01 03:00", 73.69, 150.21, -110.49, -120.38],
+    ["Tinguiririca", "MODIS_TERRA", "2026-08-01 03:00", 75.89, 151.49, -110.71, -119.35]
    ]},
   {"carpeta": "mirova_equivalent", "control": "angulo_imposible",
+   "campos": ["sensor_zenith_deg", "solar_zenith_deg", "sensor_azimuth_deg", "solar_azimuth_deg"],
    "motivo": "Terra, 2026-08-01 03:00 UTC: el satélite miraba inclinado, con cenit de 66 a 76 grados (auditoría S235, AD-01). Los records dicen 0 MW. Que fuera una maniobra es un supuesto.",
    "casos": [
-    ["Copahue", "MODIS_TERRA", "2026-08-01 03:00"],
-    ["NevadosDeChillan", "MODIS_TERRA", "2026-08-01 03:00"],
-    ["PlanchonPeteroa", "MODIS_TERRA", "2026-08-01 03:00"]
+    ["Copahue", "MODIS_TERRA", "2026-08-01 03:00", 72.25, 149.25, -110.58, -122.67],
+    ["NevadosDeChillan", "MODIS_TERRA", "2026-08-01 03:00", 72.77, 149.68, -111.05, -121.06],
+    ["PlanchonPeteroa", "MODIS_TERRA", "2026-08-01 03:00", 75.3, 151.13, -110.77, -119.72]
    ]},
   {"carpeta": "sombra_34", "control": "alerta_sin_potencia_o_al_reves",
+   "campos": ["vrp_mw", "n_anomalous_pixels"],
    "motivo": "El foco y el fondo quedaron con la misma radiancia y la potencia redondea a 0 MW (auditoría S235, AD-04).",
    "casos": [
-    ["NevadoDeLongavi", "VIIRS_NOAA21", "2026-11-15 04:42"]
+    ["NevadoDeLongavi", "VIIRS_NOAA21", "2026-11-15 04:42", 0, 1]
    ]},
   {"carpeta": "sombra_34", "control": "distancia_no_calza_con_la_posicion",
+   "campos": ["final_hotspot_lat", "final_hotspot_lon", "final_hotspot_dist_km"],
    "motivo": "Distancia medida desde el punto antiguo del catálogo, antes de corregirlo el 2026-11-17 (S190; auditoría S235, AD-08).",
    "casos": [
-    ["AntillancaCasablanca", "VIIRS_NOAA20", "2026-11-03 06:00"],
-    ["AntillancaCasablanca", "VIIRS_NOAA21", "2026-11-08 05:12"],
-    ["MacaCay", "VIIRS_NOAA20_750", "2026-11-15 05:36"],
-    ["Mentolat", "VIIRS_NOAA21", "2026-11-16 04:24"],
-    ["Michinmahuida", "VIIRS_NOAA21", "2026-11-10 06:18"],
-    ["SanPedro", "VIIRS_NOAA20", "2026-11-10 05:24"],
-    ["SanPedro", "VIIRS_NOAA20", "2026-11-14 05:54"],
-    ["SanPedro", "VIIRS_NOAA20", "2026-11-15 05:30"],
-    ["SanPedro", "VIIRS_NOAA21", "2026-11-04 06:24"],
-    ["SanPedro", "VIIRS_NOAA21", "2026-11-09 04:48"]
+    ["AntillancaCasablanca", "VIIRS_NOAA20", "2026-11-03 06:00", -40.81662, -72.16875, 5.416],
+    ["AntillancaCasablanca", "VIIRS_NOAA21", "2026-11-08 05:12", -40.74605, -71.87716, 23.201],
+    ["MacaCay", "VIIRS_NOAA20_750", "2026-11-15 05:36", -45.12209, -73.17388, 3.202],
+    ["Mentolat", "VIIRS_NOAA21", "2026-11-16 04:24", -44.68885, -73.0636, 2.465],
+    ["Michinmahuida", "VIIRS_NOAA21", "2026-11-10 06:18", -42.7781, -72.41146, 2.684],
+    ["SanPedro", "VIIRS_NOAA20", "2026-11-10 05:24", -21.97017, -68.35483, 11.018],
+    ["SanPedro", "VIIRS_NOAA20", "2026-11-14 05:54", -22.02065, -68.27466, 20.246],
+    ["SanPedro", "VIIRS_NOAA20", "2026-11-15 05:30", -21.82491, -68.47159, 9.587],
+    ["SanPedro", "VIIRS_NOAA21", "2026-11-04 06:24", -21.90387, -68.29704, 10.96],
+    ["SanPedro", "VIIRS_NOAA21", "2026-11-09 04:48", -21.97722, -68.42744, 11.128]
    ]}
  ]
 }
