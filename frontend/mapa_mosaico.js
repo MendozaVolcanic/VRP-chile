@@ -15,7 +15,7 @@
 // Prueba: tests/test_mapa_mosaico_s244.py
 (function (raiz) {
   "use strict";
-  const KM_LAT = 110.95, KM_LON = 111.32, RAD = Math.PI / 180, MEDIO_KM = 1.6;   // medio alto mínimo: la misma escala en casi todas
+  const KM_LAT = 110.95, KM_LON = 111.32, RAD = Math.PI / 180, MEDIO_KM = 1, MEDIO_MIN = 0.25, MEDIO_MAX = 45;   // medio alto mínimo del encuadre solo, y límites de los botones
   const PIXEL_KM = { "VIIRS 375": 0.375, "VIIRS 750": 0.75, "MODIS": 1 };
   const FONDO = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/";   // el de la página del volcán
   const CREDITO = 'Fondo: Powered by <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a> | Sources: Esri, Vantor, Earthstar Geographics, and the GIS User Community';
@@ -37,11 +37,18 @@
     return { e, n, km: Math.hypot(e, n) };
   }
 
-  // Medio alto del mapa en km: el mínimo, o lo que haga falta para que entren todas (con aire para los rótulos de arriba).
+  // Medio alto del mapa en km: el mínimo, o lo que haga falta para que entren (con aire para los rótulos de arriba).
+  // S246 (aprobado por Nicolás el 2026-12-28): 9 de cada 10 pasadas, y todas si son 10 o menos. POR QUÉ: una sola a 10 km alejaba el
+  // mapa entero (Tupungatito) y no se veía dónde se concentra el calor. Lo que queda afuera se dice en el mapa.
   function medioAlto(puntos, w, h) {
-    let m = MEDIO_KM;
-    for (const p of puntos) m = Math.max(m, p.n > 0 ? p.n * 1.45 : -p.n * 1.15, Math.abs(p.e) * 1.12 * h / w);
-    return m;
+    const l = puntos.map(p => Math.max(p.n > 0 ? p.n * 1.45 : -p.n * 1.15, Math.abs(p.e) * 1.12 * h / w)).sort((a, b) => a - b);
+    return l.length ? Math.max(MEDIO_KM, l[Math.ceil(0.9 * (l.length - 1))]) : MEDIO_KM;
+  }
+
+  // Encuadre que dejó una persona en este volcán: {m: medio alto, e, n: centro en km desde la cruz}; null si no hay o no sirve.
+  function vistaValida(x) {
+    if (!x || ![x.m, x.e, x.n].every(Number.isFinite) || Math.abs(x.e) > 60 || Math.abs(x.n) > 60) return null;
+    return { m: Math.min(MEDIO_MAX, Math.max(MEDIO_MIN, x.m)), e: x.e, n: x.n };
   }
 
   // Imágenes del fondo que cubren el mapa: [{url, x, y, w, h}] en píxeles, con el nivel de detalle que toca a la pantalla.
@@ -70,12 +77,12 @@
   }
 
   // Qué se dibuja: {puntos, sinLugar, max, ult, medio}. `max` y `ult` son las del gráfico (TarjetaGrafico.maximaYUltima).
-  function armar(pasadas, v, w, h, TG) {
+  function armar(pasadas, v, w, h, TG, vista) {
     const c = centro(v), puntos = [];
     for (const p of pasadas || []) { const l = lugar(p.rec, c); if (l) puntos.push(Object.assign({ p, fam: TG.familiaDe(p) }, l)); }
     // La máxima y la última son las de TODAS las pasadas: si una no trae posición no se marca otra en su lugar.
     const m = TG.maximaYUltima(pasadas || []), de = p => puntos.find(q => q.p === p) || null;
-    return { c, puntos, sinLugar: (pasadas || []).length - puntos.length, unica: !!m && m.max === m.ult, max: m ? de(m.max) : null, ult: m ? de(m.ult) : null, medio: medioAlto(puntos, w, h) };
+    return { c, puntos, sinLugar: (pasadas || []).length - puntos.length, unica: !!m && m.max === m.ult, max: m ? de(m.max) : null, ult: m ? de(m.ult) : null, medio: vista ? vista.m : medioAlto(puntos, w, h), e: vista ? vista.e : 0, n: vista ? vista.n : 0 };
   }
 
   // Terreno de la pasada: el lugar de cada píxel alertado (su potencia es la suma de todos), o el centro si no vienen.
@@ -91,15 +98,16 @@
   }
 
   function svg(A, w, h, o) {
-    const k = h / 2 / A.medio, cx = w / 2, cy = h / 2, X = q => cx + q.e * k, Y = q => cy - q.n * k, TG = o.TG;
+    const k = h / 2 / A.medio, cx = w / 2 - (A.e || 0) * k, cy = h / 2 + (A.n || 0) * k, X = q => cx + q.e * k, Y = q => cy - q.n * k, TG = o.TG;   // (cx, cy): la cruz
+    const lejos = A.medio + Math.hypot(A.e || 0, A.n || 0), paso = A.medio > 12 ? 5 : A.medio > 4 ? 2 : A.medio > 1.3 ? 1 : 0.5, regla = [1, 0.5, 0.2, 0.1].find(x => x * k < w / 3) || 0.1, cifra = x => String(x).replace(".", ",");
     let s = "";
-    for (let r = 1; r <= Math.min(A.medio, 40); r += A.medio > 12 ? 5 : A.medio > 4 ? 2 : 1)
-      s += '<circle class="mm-anillo" cx="' + cx + '" cy="' + cy + '" r="' + num(r * k) + '"/><text class="mm-txt" x="' + num(cx + r * k * 0.707 + 3) + '" y="' + num(cy + r * k * 0.707 + 10) + '">' + r + " km</text>";
+    for (let r = paso === 0.5 ? 0.5 : 1; r <= Math.min(lejos, 40); r += paso)
+      s += '<circle class="mm-anillo" cx="' + cx + '" cy="' + cy + '" r="' + num(r * k) + '"/><text class="mm-txt" x="' + num(cx + r * k * 0.707 + 3) + '" y="' + num(cy + r * k * 0.707 + 10) + '">' + cifra(r) + " km</text>";
     const marcas = (A.unica ? [[A.max, "MÁX. Y ÚLTIMA", AZUL, 0]] : [[A.max, "MÁX.", AZUL, 0], [A.ult, "ÚLTIMA", NARANJA, 1]]).filter(m => m[0]);
     const fuera = [0, 0];   // píxeles de la máxima y de la última que no caben: se dicen, sin alejar el mapa entero por uno a 19 km
     for (const [q, , col, j] of marcas) {
       const l = PIXEL_KM[q.fam] * k;
-      for (const t of pixeles(q, A.c)) if (Math.abs(t.e) * k > cx || Math.abs(t.n) * k > cy) fuera[j]++; else s += '<rect class="mm-pixel" x="' + num(X(t) - l / 2) + '" y="' + num(Y(t) - l / 2) + '" width="' + num(l) + '" height="' + num(l) + '" fill="' + col + '" stroke="' + col + '"/>';
+      for (const t of pixeles(q, A.c)) if (X(t) < 0 || X(t) > w || Y(t) < 0 || Y(t) > h) fuera[j]++; else s += '<rect class="mm-pixel" x="' + num(X(t) - l / 2) + '" y="' + num(Y(t) - l / 2) + '" width="' + num(l) + '" height="' + num(l) + '" fill="' + col + '" stroke="' + col + '"/>';
     }
     A.puntos.forEach((q, i) => { s += forma(q.fam, X(q), Y(q), 4, 'class="mm-pto" fill="' + TG.COLOR[q.fam] + '" data-i="' + i + '"'); });
     s += '<path class="mm-cruz-borde" d="M' + cx + " " + (cy - 8) + "V" + (cy + 8) + "M" + (cx - 8) + " " + cy + "H" + (cx + 8) + '"/><path class="mm-cruz" d="M' + cx + " " + (cy - 8) + "V" + (cy + 8) + "M" + (cx - 8) + " " + cy + "H" + (cx + 8) + '"/>';
@@ -110,8 +118,8 @@
         '<rect class="mm-caja" x="' + num(x) + '" y="5" width="' + num(an) + '" height="19" stroke="' + col + '"/><text class="mm-rot" x="' + num(x + 6) + '" y="18.5">' + esc(txt) + "</text>" +
         (fuera[j] ? '<text class="mm-txt mm-fuera" text-anchor="' + (j ? "end" : "start") + '" x="' + (j ? w - 6 : 6) + '" y="37">' + (fuera[j] === 1 ? "1 píxel" : fuera[j] + " píxeles") + " fuera del mapa</text>" : "");
     });
-    if (!A.puntos.length && o.vacio) s += '<text class="mm-txt mm-vacio" x="' + cx + '" y="' + (cy - 22) + '">' + esc(o.vacio) + "</text>";
-    return s + '<path class="mm-escala" d="M8 ' + (h - 8) + "h" + num(k) + '"/><text class="mm-txt" x="8" y="' + (h - 13) + '">1 km</text><text class="mm-txt" x="' + (w - 26) + '" y="' + (h - 8) + '">N ↑</text><text class="mm-credito" x="' + cx + '" y="' + (h - 5) + '">Fondo: Esri</text>';
+    if (!A.puntos.length && o.vacio) s += '<text class="mm-txt mm-vacio" x="' + w / 2 + '" y="' + (h / 2 - 22) + '">' + esc(o.vacio) + "</text>";
+    return s + '<path class="mm-escala" d="M8 ' + (h - 8) + "h" + num(regla * k) + '"/><text class="mm-txt" x="8" y="' + (h - 13) + '">' + cifra(regla) + ' km</text><text class="mm-txt" x="' + (w - 26) + '" y="' + (h - 8) + '">N ↑</text><text class="mm-credito" x="' + w / 2 + '" y="' + (h - 5) + '">Fondo: Esri</text>';
   }
 
   // Globo: la pasada tocada, desde dónde se mide, y cuántas comparten ese punto (las posiciones caen en una grilla).
@@ -123,11 +131,38 @@
     return o.hora(q.p) + " · " + q.fam + "\n" + o.fmt(q.p.v) + " MW a " + coma(q.p.dist == null ? q.km : q.p.dist) + " km " + o.desde + (px.grupo > 1 ? "\ncentro de un grupo de " + px.grupo + " píxeles" : "") + (px.aparte ? "\n" + (px.aparte === 1 ? "1 píxel caliente más" : px.aparte + " píxeles calientes más") + ", aparte" : "") + (n > 1 ? "\n" + n + " pasadas en este mismo punto" : "");
   }
 
-  // Pinta el mapa en `caja` (vacía o con uno anterior). o: {TG, fmt, hora, desde, vacio}. Devuelve lo dibujado.
+  // Los botones y el arrastre cambian el encuadre y lo avisan con o.guardar(vista | null); quien llama lo guarda y redibuja.
+  // Se arrastra sólo con el mouse: con el dedo, el mapa trabaría el desplazamiento de la página (ahí están los botones).
+  function controles(caja, A, w, h, o) {
+    const actual = () => ({ m: A.medio, e: A.e, n: A.n }), k = h / 2 / A.medio;
+    const caj = caja.querySelector(".mm-zoom");
+    caj.onclick = ev => {
+      const b = ev.target.closest && ev.target.closest("button"); if (!b) return;
+      ev.stopPropagation();
+      const x = actual(), z = b.dataset.z;
+      if (z === "auto") return o.guardar(null);
+      x.m = z === "mas" ? x.m / 1.5 : x.m * 1.5; o.guardar(vistaValida(x));
+    };
+    caja.onpointerdown = ev => {
+      if (ev.pointerType !== "mouse" || ev.button !== 0 || (ev.target.closest && ev.target.closest(".mm-zoom"))) return;
+      const x0 = ev.clientX, y0 = ev.clientY, mueve = [caja.querySelector(".mm-fondo"), caja.querySelector("svg")]; let dx = 0, dy = 0;
+      const mv = e => { dx = e.clientX - x0; dy = e.clientY - y0; for (const m of mueve) m.style.transform = "translate(" + dx + "px," + dy + "px)"; };
+      const fin = () => {
+        raiz.removeEventListener("pointermove", mv); raiz.removeEventListener("pointerup", fin); raiz.removeEventListener("pointercancel", fin);
+        if (Math.hypot(dx, dy) < 4) { for (const m of mueve) m.style.transform = ""; return; }   // fue un clic
+        const x = actual(); x.e -= dx / k; x.n += dy / k; o.guardar(vistaValida(x) || actual());
+      };
+      raiz.addEventListener("pointermove", mv); raiz.addEventListener("pointerup", fin); raiz.addEventListener("pointercancel", fin); ev.preventDefault();
+    };
+  }
+
+  // Pinta el mapa en `caja` (vacía o con uno anterior). o: {TG, fmt, hora, desde, vacio, vista, guardar}. Devuelve lo dibujado.
   function pintar(caja, pasadas, v, o) {
-    const w = caja.clientWidth || 400, h = caja.clientHeight || 290, A = armar(pasadas, v, w, h, o.TG);
-    const imgs = fondo(A.c, A.medio, w, h).map(t => '<img loading="lazy" decoding="async" alt="" src="' + t.url + '" style="left:' + num(t.x) + "px;top:" + num(t.y) + "px;width:" + num(t.w + 0.6) + "px;height:" + num(t.h + 0.6) + 'px">').join("");
-    caja.innerHTML = '<div class="mm-fondo">' + imgs + '</div><svg width="' + w + '" height="' + h + '" role="img" aria-label="Mapa de ' + A.puntos.length + " pasadas nocturnas con calor de " + esc(v.display) + '">' + svg(A, w, h, o) + '</svg><div class="mm-globo" hidden></div>';
+    const w = caja.clientWidth || 400, h = caja.clientHeight || 290, vista = vistaValida(o.vista), A = armar(pasadas, v, w, h, o.TG, vista), centroVista = [A.c[0] + A.n / KM_LAT, A.c[1] + A.e / (KM_LON * Math.cos(A.c[0] * RAD))];
+    const imgs = fondo(centroVista, A.medio, w, h).map(t => '<img loading="lazy" decoding="async" alt="" src="' + t.url + '" style="left:' + num(t.x) + "px;top:" + num(t.y) + "px;width:" + num(t.w + 0.6) + "px;height:" + num(t.h + 0.6) + 'px">').join("");
+    caja.innerHTML = '<div class="mm-fondo">' + imgs + '</div><svg width="' + w + '" height="' + h + '" role="img" aria-label="Mapa de ' + A.puntos.length + " pasadas nocturnas con calor de " + esc(v.display) + '">' + svg(A, w, h, o) + '</svg><div class="mm-globo" hidden></div>' + (!o.guardar ? "" : '<div class="mm-zoom"><button type="button" data-z="mas" title="Acercar" aria-label="Acercar">+</button><button type="button" data-z="menos" title="Alejar" aria-label="Alejar">\u2212</button>' +
+      (vista ? '<button type="button" data-z="auto" title="Volver al encuadre automático" aria-label="Volver al encuadre automático">⟲</button>' : "") + "</div>");
+    if (o.guardar) controles(caja, A, w, h, o);
     const globo = caja.querySelector(".mm-globo");
     for (const im of caja.querySelectorAll("img")) im.addEventListener("error", () => im.remove());
     const ver = ev => {
@@ -155,7 +190,7 @@
     return { revisar, soltar() { clearTimeout(espera); if (ro) ro.disconnect(); } };
   }
 
-  const api = { PIXEL_KM, FONDO, CREDITO, MEDIO_KM, centro, lugar, medioAlto, fondo, armar, pixeles, cuantosPixeles, svg, textoPunto, pintar, vigilar };
+  const api = { PIXEL_KM, FONDO, CREDITO, MEDIO_KM, centro, lugar, medioAlto, vistaValida, controles, fondo, armar, pixeles, cuantosPixeles, svg, textoPunto, pintar, vigilar };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else raiz.MapaMosaico = api;
 })(typeof window !== "undefined" ? window : this);
