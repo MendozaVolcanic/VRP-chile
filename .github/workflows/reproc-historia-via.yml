@@ -10,6 +10,9 @@ name: Reproc de la historia con la via (despacho aparte del reemplazo S180, sin 
 # EARTHDATA_TOKEN, pyproj comprobado, C-via por trozo, artifacts de 30 dias, sin push): lo vigila
 # tests/test_reproc_historia_via_s180.py, que exige que los dos jobs sean iguales.
 # No cambia nada de lo que publica produccion.
+# S247: el titulo dice que paso de la cola es (scripts/cola_historia.py lo busca por ese titulo).
+run-name: ${{ inputs.paso && format('Historia {0}', inputs.paso) || 'Reproc de la historia con la via' }}
+
 "on":
   workflow_dispatch:
     inputs:
@@ -29,6 +32,10 @@ name: Reproc de la historia con la via (despacho aparte del reemplazo S180, sin 
       max_days_chillan:
         description: "Dias por trozo de Nevados de Chillan (pre-registro §10.2: 10)"
         default: "10"
+        required: false
+      paso:
+        description: "Paso de la cola (lo pone cola-historia.yml; a mano, vacio)"
+        default: ""
         required: false
 
 permissions:
