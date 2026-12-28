@@ -329,7 +329,8 @@ def test_cableado_carga_linea_base_y_refresco_puede_sonar():
     assert "AvisoNuevo.guardar(" in _fuente(src, "guardarAvisos")
     assert 'id="btn-sonido"' in src and 'id="aviso-nuevos"' in src
     rm = _fuente(src, "renderMosaico")
-    assert "AvisoNuevo.reconocer(" in rm and "stopPropagation" in rm, "acuse con clic en la tarjeta o en «visto»"
+    assert "AvisoNuevo.reconocer(" in rm and "if (nuevo) marcarVisto();" in rm, "abrir el volcán es haberlo visto"
+    assert '"✓"' not in rm and "visto todo" in _fuente(src, "pintarAvisoNuevos"), "S246: sin botón en la tarjeta; queda el de la barra"
 
 
 # ── (6) verificador de #1329: localStorage bloqueado o lleno ───────────────────────────────────────────────────────

@@ -178,6 +178,6 @@ def test_a3_columna_de_distancia_de_ultimas_pasadas_dice_que_mide_desde_el_crate
     """La tabla «Últimas pasadas» muestra en esa columna distanciaDePasada (siempre desde el cráter): el encabezado lo
     dice (A3), para no leerlo contra el radio de la cumbre, que en las pasadas nuevas se mide desde el centro de MIROVA."""
     src = (FRONT / "index.html").read_text(encoding="utf-8")
-    assert '{label: "Dist. cráter (km)", title: ' in src
+    assert ' : "Dist. cráter (km)", title: ' in src   # S246: en Nevados de Chillán, «Dist. cráter Nicanor (km)»
     for f in list(FRONT.glob("*.html")) + list(FRONT.glob("*.js")):
         assert '"Dist (km)"' not in f.read_text(encoding="utf-8"), f.name

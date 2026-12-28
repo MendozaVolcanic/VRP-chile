@@ -196,8 +196,8 @@ const Miniaturas = (() => {
         const dCentro = rec && rec.origen_dist_clase === "centro_grilla_x0y0" && pcf ? km(pcf.centroid_dist_km) : null;
         const donde = dCentro
           ? ", con el foco más radiante a " + dCentro + " del centro de la grilla de MIROVA" + (dist ? " (" + dist +
-            " del cráter)" : "") + ", fuera del radio de la cumbre" + (radio ? " (" + radio + " medidos desde ese centro)" : "")
-          : (dist ? ", con el foco más radiante a " + dist + " del cráter" : "") + ", fuera del radio del cráter" +
+            " del " + (fuente._crater || "cráter") + ")" : "") + ", fuera del radio de la cumbre" + (radio ? " (" + radio + " medidos desde ese centro)" : "")
+          : (dist ? ", con el foco más radiante a " + dist + " del " + (fuente._crater || "cráter") : "") + ", fuera del radio del cráter" +
             (radio ? " (" + radio + ")" : "");
         return { tipo: "lejana", texto: "Anomalía lejana" + (dCentro ? ", " + dCentro + " del centro de MIROVA" : (dist ? ", " + dist : "")),
           vrp: 0, avisos,

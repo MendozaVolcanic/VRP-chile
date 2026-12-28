@@ -5,7 +5,7 @@ volcán ya usaba los de MIROVA, así que la misma página se contradecía. Se fi
 (1) una sola tabla de colores, igual en las hojas de estilo, en los gráficos, en el mapa y en las miniaturas;
 (2) ninguna regla de nivel usa las variables de otros avisos (frescura, preliminar), que conservan su valor;
 (3) el texto con color de nivel se lee: contraste de 4,5 o más sobre cada fondo en que aparece;
-(4) la clave sale de los cortes de cada página y el aviso del cambio se retira solo en su fecha;
+(4) la clave sale de los cortes de cada página; el aviso del cambio se retiró en S246;
 (5) color y forma por sensor iguales en el mosaico y en la página del volcán; en distancia, la forma dice dónde.
 """
 import json
@@ -141,40 +141,15 @@ def test_clave_a_la_vista_en_portada_volcan_y_mosaico():
     assert "ClaveNiveles.nodo(document, LEVELS)" in s184._fuente(idx, "armarEvolucion")
     assert "ClaveNiveles.html(LEVELS)" in mos
     for s in (idx, mos):
-        assert s.count('<script src="clave_niveles.js"></script>') == 1 and "ClaveNiveles.avisar(document" in s
+        assert s.count('<script src="clave_niveles.js"></script>') == 1
     assert "main > .clave-niveles { order: 1;" in (FRONT / "celular_index.css").read_text(encoding="utf-8")
 
 
-AVISO = """
-const C = %s;
-const nodos = [];
-const mk = t => ({ t, hijos: [], style: {}, textContent: "", append(...x) { this.hijos.push(...x); }, setAttribute() {}, addEventListener(e, f) { this.clic = f; },
-  remove() { nodos.splice(nodos.indexOf(this), 1); } });
-const doc = { createElement: mk, getElementById: id => nodos.find(n => n.id === id) || null,
-  querySelector: () => ({ after: n => nodos.push(n) }), body: { prepend: n => nodos.push(n) } };
-const mem = {}, st = { getItem: k => mem[k] || null, setItem: (k, v) => { mem[k] = v; } };
-const roto = { getItem() { throw new Error("x"); }, setItem() { throw new Error("x"); } };
-const T = s => Date.parse(s), n = () => nodos.length, out = [];
-C.avisar(doc, st, T("2027-01-28T02:59:00Z")); out.push(n()); C.avisar(doc, st, T("2027-01-10T00:00:00Z")); out.push(n());
-const a = nodos[0]; out.push(a.hijos.map(h => h.textContent).join("|"));
-C.avisar(doc, st, T("2027-01-28T03:00:00Z")); out.push(n());
-C.avisar(doc, st, T("2027-01-10T00:00:00Z")); nodos[0].hijos.find(h => h.t === "button").clic(); out.push(n());
-C.avisar(doc, st, T("2027-01-10T00:00:00Z")); out.push(n());
-for (const k of Object.keys(require.cache)) delete require.cache[k];   // otra carga de la página
-const D = %s;
-D.avisar(doc, roto, T("2027-01-10T00:00:00Z")); out.push(n()); nodos[0].hijos.find(h => h.t === "button").clic();
-D.avisar(doc, roto, T("2027-01-10T00:00:00Z")); out.push(n());
-process.stdout.write(JSON.stringify(out));
-"""
-
-
-def test_aviso_del_cambio_con_fecha_de_termino():
-    o = _node(AVISO % (_mod("clave_niveles.js"), _mod("clave_niveles.js")))
-    assert o[:2] == [1, 1], "se ve hasta el 27 de enero en Chile y no se duplica"
-    assert "colores de MIROVA" in o[2] and "no cambiaron" in o[2] and "27 de enero" in o[2] and "Entendido" in o[2]
-    assert o[3] == 0, "una página abierta lo retira al vencer"
-    assert o[4:6] == [0, 0], "con «Entendido» no vuelve"
-    assert o[6:] == [1, 0], "sin almacén se ve, y se puede cerrar"
+def test_el_aviso_del_cambio_ya_no_sale():
+    """S246 (aprobado por Nicolás el 2026-12-28): se retiró antes de su fecha; la clave queda."""
+    for f in list(FRONT.glob("*.html")) + list(FRONT.glob("*.js")) + list(FRONT.glob("*.css")):
+        t = f.read_text(encoding="utf-8")
+        assert "Cambiaron los colores" not in t and "aviso-colores" not in t and "ClaveNiveles.avisar" not in t, f.name
 
 
 def test_color_y_forma_del_sensor_iguales_en_mosaico_y_volcan(tmp_path):

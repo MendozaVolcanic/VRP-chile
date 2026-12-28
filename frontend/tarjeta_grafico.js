@@ -101,7 +101,8 @@
 
   // Filas del CSV de una tarjeta: las pasadas nocturnas con calor que muestra el gráfico, una por fila.
   function filasCsv(pasadas, volcan, serie, nombreSensor) {
-    return [["volcan", "serie", "fecha_utc", "sensor", "vrp_mw", "distancia_km"]].concat((pasadas || []).map(p =>
+    const nicanor = (pasadas || []).some(p => p.rec && p.rec._crater);   // S246: esa distancia no es la del archivo guardado; la columna dice desde dónde mide
+    return [["volcan", "serie", "fecha_utc", "sensor", "vrp_mw", nicanor ? "dist_crater_nicanor_km" : "distancia_km"]].concat((pasadas || []).map(p =>
       [volcan, serie, new Date(p.t).toISOString().slice(0, 16).replace("T", " "), nombreSensor(p.rec && p.rec.sensor), p.v, p.dist == null ? "" : p.dist]));
   }
 
@@ -125,7 +126,8 @@
   // lo menos posible de `puntos`. S242: función aparte, la usa también la evolución de la página del volcán (evol_lectura.js).
   function dibujarRotulos(c, lista, puntos, ocupadas0) {
     const a = c.chartArea, x = c.scales.x, y = c.scales.y, ctx = c.ctx; ctx.save();
-    const alto = a.bottom - a.top < 150 ? 10 : 11, h = alto + 7;
+    const pl = ((c.options || {}).plugins || {}).tarjetaGrafico || {};   // S246: la letra la fija el mosaico; las otras vistas, como antes
+    const alto = a.bottom - a.top < 150 ? 10 : pl.letra || 11, h = alto + 7;
     ctx.font = "600 " + alto + "px 'Segoe UI', sans-serif"; ctx.textBaseline = "middle"; ctx.textAlign = "left";
     // Ubica todos los rótulos partiendo de las cajas ocupadas `base`; devuelve [{r, px, py, w, X, Y}] de los que caben.
     const ubicar = base => {
@@ -177,7 +179,7 @@
       const ctx = c.ctx; ctx.save();
       if (!o.pasadas.length) {
         if (o.vacio) {
-          ctx.fillStyle = "#b8c7d8"; ctx.font = "12px 'Segoe UI', sans-serif"; ctx.textAlign = "center";
+          ctx.fillStyle = "#b8c7d8"; ctx.font = ((o.letra || 11) + 1) + "px 'Segoe UI', sans-serif"; ctx.textAlign = "center";
           ctx.fillText(o.vacio, (a.left + a.right) / 2, (a.top + a.bottom) / 2);
         }
         ctx.restore(); return;

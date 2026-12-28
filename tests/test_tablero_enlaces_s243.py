@@ -114,7 +114,7 @@ def test_h5_el_globo_de_la_evolucion_da_las_dos_distancias():
     """«7,9 km del centro de MIROVA · en el cráter», sola, parece una contradicción."""
     assert "distCrater: distanciaDePasada(r)" in IDX
     g = IDX[IDX.index('"  distancia " + (p.dist != null'):][:420]
-    assert 'p.origenDist === "centro" && p.distCrater != null' in g and "km del cráter)" in g
+    assert 'p.origenDist === "centro" && p.distCrater != null' in g and '" km del " + (p.crater || "cráter") + ")"' in g   # S246: «cráter Nicanor» en Chillán
 
 
 def test_h5_el_mosaico_dice_crater_o_volcan():
@@ -123,7 +123,7 @@ def test_h5_el_mosaico_dice_crater_o_volcan():
 const p = d => etiquetaPasadaSparkline({ v: 1, dist: 0.398, desde: d, rec: { datetime_utc: "2026-12-23 05:24" } });
 process.stdout.write(JSON.stringify([p("del cráter"), p("del volcán")]));""")
     assert "a 0,4 km del cráter" in o[0] and "del volcán" not in o[0] and "a 0,4 km del volcán" in o[1], o
-    assert 'const desde = esPreliminar(v) ? "del volcán" : "del cráter"' in _f(MOS, "armarGrafico")
+    assert 'const desde = esPreliminar(v) ? "del volcán" : v.crater_activo ? "del " + v.crater_activo.nombre : "del cráter";' in _f(MOS, "armarGrafico")
     assert "for (const p of datos.pasadas) p.desde = desde;" in _f(MOS, "armarGrafico")
     T = json.dumps(str(FRONT / "tarjeta_grafico.js"))
     r = _node("const T = require(" + T + """);

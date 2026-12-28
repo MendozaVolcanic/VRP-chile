@@ -196,7 +196,7 @@ def test_la_tarjeta_no_toma_el_color_del_nivel_y_hay_recuadro():
     assert reglas and not any(re.search(r"border(-width)?\s*:|border-\w+-width", r) for r in reglas), reglas
     assert re.search(r"@media \(prefers-reduced-motion: reduce\)\s*\{[^}]*\.volcano-card\.dato-nuevo", css)
     assert "AvisoNuevo.pendiente(_estadoAvisos, v.name" in bc and '" dato-nuevo"' in bc
-    assert '"● dato nuevo"' not in bc and '"✓"' in bc and 'setAttribute("aria-label", "Dato nuevo en "' in bc and "stopPropagation" in bc
+    assert '"● dato nuevo"' not in bc and '"✓"' not in bc and 'card.title = "Dato nuevo: ' in bc   # S246: sin botón ✓
     assert 'card.id = "tarjeta-" + v.name' in bc
     assert "marcarVistoTarjeta(v.name)" in bc, "abrir el volcán es haberlo visto"
     assert 'id="aviso-nuevos"' in src
