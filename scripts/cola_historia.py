@@ -116,6 +116,13 @@ def avisar(texto: str) -> None:
         gh("issue", "create", "--title", ASUNTO, "--body", texto + "\n\nLas reglas de la cola están en scripts/cola_historia.py.")
 
 
+def avisar_sin_caer(texto: str) -> None:
+    try:
+        avisar(texto)
+    except (RuntimeError, ValueError, OSError, subprocess.TimeoutExpired) as e:
+        print(f"::error::No se pudo escribir el aviso: {e}")
+
+
 def esperar_que_aparezca(paso: str) -> None:
     """La corrida despachada tarda unos segundos en salir en la lista; hasta entonces otra cola la despacharía de nuevo."""
     for _ in range(12):
@@ -138,8 +145,8 @@ def main(argv=None) -> int:
         if en_seco:
             print("\n".join(avisos))
             return 0
-        for a in avisos:
-            avisar(a)
+        for a in avisos:   # que no se pueda escribir un aviso no detiene el trabajo: se reintenta en la próxima hora
+            avisar_sin_caer(a)
         if accion == "detener":
             avisar(f"La cola está DETENIDA. {que}")
             return 1
@@ -154,11 +161,8 @@ def main(argv=None) -> int:
             gh("run", "rerun", str(que), "--failed")
     except (RuntimeError, ValueError, OSError, subprocess.TimeoutExpired) as e:
         print(f"::error::Cola de la historia: {e}")
-        if not en_seco:
-            try:
-                avisar(f"La cola no pudo avanzar: {e}")
-            except (RuntimeError, ValueError, OSError, subprocess.TimeoutExpired) as e2:
-                print(f"::error::Tampoco se pudo escribir el aviso: {e2}")
+        if not en_seco:   # el detalle va sólo al registro: trae números que cambian y se comentaría cada hora
+            avisar_sin_caer("La cola no pudo avanzar por un error de GitHub. El detalle está en su última corrida en rojo.")
         return 1
     return 0
 

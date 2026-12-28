@@ -115,6 +115,19 @@ def test_una_detencion_llega_al_issue(monkeypatch):
     assert C.main(["--en-seco"]) == 0 and len(avisos) == 1
 
 
+def test_si_no_se_puede_avisar_igual_se_despacha(monkeypatch):
+    hechas = []
+
+    def gh(*a):
+        hechas.append(a[:2])
+        if a[0] == "issue":
+            raise RuntimeError("403")
+        return "t1\tsuccess\nt2\tsuccess\nt3\tfailure" if a[0] == "api" else json.dumps([_run(52168601576, concl="failure", intento=2)])
+    monkeypatch.setattr(C, "gh", gh)
+    monkeypatch.setattr(C, "esperar_que_aparezca", lambda p: None)
+    assert C.main([]) == 0 and ("issue", "list") in hechas and hechas[-1] == ("workflow", "run")
+
+
 def test_un_despacho_no_se_reintenta_y_una_lectura_si(monkeypatch):
     n = []
 
