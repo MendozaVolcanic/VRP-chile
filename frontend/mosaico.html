@@ -253,7 +253,7 @@ footer a:hover { text-decoration: underline; }
   el lugar exacto de la fuente. En la máxima y en la última, los recuadros punteados son el terreno de todos sus píxeles calientes, visto desde arriba (375 m,
   750 m o 1 km cada uno; hacia el borde de la pasada son más grandes): el calor puede estar en cualquier parte de ellos. En las pasadas
   antiguas va un solo recuadro; al tocar un punto se lee cuántos píxeles eran y si hubo otros aparte. La cruz es el punto desde donde se mide la distancia: el cráter en los
-  volcanes con MIROVA (en Nevados de Chillán, el del catálogo, al norte del cráter Nicanor) y las coordenadas del volcán en los
+  volcanes con MIROVA (en Nevados de Chillán, el Nicanor) y las coordenadas del volcán en los
   preliminares. La foto de fondo es de archivo, no de esa noche. <span id="credito-mapa"></span></div>
   <!-- S225: texto llano en lugar del de S78 («al estilo Mirova-v1», cluster summit-only, inner_radius_km), que no
   describía la tarjeta simple. S192 (F5-114): el número no es «la última pasada de 48 h» sino la última detección. -->
@@ -762,7 +762,7 @@ async function cargarSerie(v) {
       if (!l.datos || !Array.isArray(l.datos.records)) throw new Error(l.falla || "datos con forma inesperada");
       const recs = l.datos.records;
       if (esPreliminar(v)) derivarClaseSombra(recs);
-      if (window.DiurnoTablero) DiurnoTablero.marcar(recs, v.lat, v.lon);
+      if (v.crater_activo) medirDesdeCraterActivo(recs, v); if (window.DiurnoTablero) DiurnoTablero.marcar(recs, v.lat, v.lon);
       Object.assign(nueva, { estado: "lista", records: recs });
     } catch (e) { Object.assign(nueva, { estado: "falla", falla: e.message, reintentarMs: Date.now() + 60000 }); }
   })();
@@ -825,7 +825,7 @@ async function loadVolcano(v) {
     if (sombra) derivarClaseSombra(allData[v.name].records);   // S221: como index.html, la sombra no trae distance_class
     if (window.CambioDetector) CambioDetector.notarRecords(allData[v.name].records); // S172: marca de la vía de MODIS desde los datos
     // S193: `_diurna` en cada record (frontend/diurno.js, la regla de store.py), como en index.html.
-    if (window.DiurnoTablero) DiurnoTablero.marcar(allData[v.name].records, v.lat, v.lon);
+    if (v.crater_activo) medirDesdeCraterActivo(allData[v.name].records, v); if (window.DiurnoTablero) DiurnoTablero.marcar(allData[v.name].records, v.lat, v.lon);
   } catch (e) {   // R4FEF-109: un archivo que se lee pero trae algo inesperado tampoco apaga el resto del mosaico
     console.error("VRP Chile: no se pudieron preparar los datos de " + v.name, e);
     allData[v.name] = { records: [], mirovaRecords: [], updated: null,
@@ -1048,7 +1048,7 @@ function buildSparklineData(records, innerKm, periodo = PERIODO) {
     if (!vacia && v > 0 && typeof CraterNoMedido !== "undefined" && CraterNoMedido.fondoNoEstimado(r)) sinFondo[idx] = true;   // R3F3-V101
     // S222: la pasada nocturna con potencia, para su punto del minigráfico (uno por pasada, como el palito por pasada de
     // MIROVA). El valor es el mismo eqVrpDisplay de la barra de antes; la distancia es la del tablero
-    // (final_hotspot_dist_km, desde las coordenadas del volcán) y la saturación, la de esa pasada, para su globo.
+    // (final_hotspot_dist_km, desde el cráter o las coordenadas del volcán) y la saturación, la de esa pasada, para su globo.
     if (v > 0) pasadas.push({ t, v, rec: r, dist: Number.isFinite(r.final_hotspot_dist_km) ? r.final_hotspot_dist_km : null,
       sat: mc && mc.nSat > 0 ? { techo: !!mc.alTecho, minimo: !mc.alTecho } : false, archivo: mc && mc.archivo ? { v, c: mc.archivo } : null,
       sinFondo: !vacia && typeof CraterNoMedido !== "undefined" && !!CraterNoMedido.fondoNoEstimado(r) });
@@ -1366,7 +1366,7 @@ function armarGrafico(v, ampliada, alAmpliar) {
       : "⚠ No se pudo leer la historia (" + s.falla + "): se muestra sólo lo reciente. Se reintenta al redibujar, pasado un minuto.";
     const datos = buildSparklineData(recordsDeTarjeta(v), v.inner_radius_km, periodo);
     // S243: desde dónde se mide final_hotspot_dist_km: el cráter en los 11, las coordenadas del volcán en los preliminares.
-    const desde = esPreliminar(v) ? "del volcán" : "del cráter";
+    const desde = esPreliminar(v) ? "del volcán" : v.crater_activo ? "del " + v.crater_activo.nombre : "del cráter";   // S246: crater_activo
     for (const p of datos.pasadas) p.desde = desde;
     if (TG) {
       const hay = TG.FAMILIAS.filter(f => datos.pasadas.some(p => TG.familiaDe(p) === f));

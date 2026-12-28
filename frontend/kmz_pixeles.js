@@ -116,6 +116,9 @@
     const v = (opciones && opciones.volcan) || {};
     const nombreV = String(v.label || v.name || "volcán").replace(/[–—]/g, "-");   // sin guiones medios ni largos
     const lon0 = meridianoCentral(zonaUtm(Number(v.lon)));
+    // S246: el punto desde el que mide px.dist_km: el cráter activo si el volcán lo trae (volcanes.js), si no el vent del pipeline.
+    const vent = v.crater_activo ? { lat: v.crater_activo.lat, lon: v.crater_activo.lon } : { lat: v.vent_lat, lon: v.vent_lon };
+    const crater = v.crater_activo ? v.crater_activo.nombre : "cráter de referencia";
     const out = [];
     out.push('<?xml version="1.0" encoding="UTF-8"?>');
     out.push('<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2">');
@@ -126,8 +129,8 @@
       "Chile. Cada píxel del detector es una celda de la grilla UTM fija de MIROVA del volcán (1000 m MODIS, " +
       "750 m VIIRS banda M, 375 m VIIRS banda I). El VRP es el de la pasada que muestra el tablero (en la vía, la suma de " +
       "sus píxeles alertados); el registro " +
-      "no guarda el VRP de cada píxel. La distancia de cada píxel se mide desde el cráter de referencia (el vent del " +
-      "volcán, marcado), que puede no coincidir con el centro del volcán en el tablero. Color: temperatura de brillo " +
+      "no guarda el VRP de cada píxel. La distancia de cada píxel se mide desde el " + crater + " (" + (v.crater_activo ? "" : "el vent del " +
+      "volcán, ") + "marcado), que puede no coincidir con el centro del volcán en el tablero. Color: temperatura de brillo " +
       "en el infrarrojo medio. Generado " + ((opciones && opciones.generado) || "") + "." +
       // S226: lo que el armador del KMZ quiera avisar (por ejemplo, pasadas marcadas que quedaron fuera).
       ((opciones && opciones.nota) ? " " + opciones.nota : "")) + "</description>");
@@ -143,16 +146,16 @@
     const punto = (nombre, descr, lat, lon) => out.push('<Placemark><name>' + xml(nombre) + "</name><styleUrl>#crater</styleUrl>" +
       "<description>" + xml(descr) + "</description><Point><coordinates>" + lon + "," + lat + ",0</coordinates></Point></Placemark>");
     const hayCentro = Number.isFinite(Number(v.lat)) && Number.isFinite(Number(v.lon));
-    const hayVent = Number.isFinite(Number(v.vent_lat)) && Number.isFinite(Number(v.vent_lon)) &&
-      (!hayCentro || Math.abs(Number(v.vent_lat) - Number(v.lat)) > 1e-4 || Math.abs(Number(v.vent_lon) - Number(v.lon)) > 1e-4);
+    const hayVent = Number.isFinite(Number(vent.lat)) && Number.isFinite(Number(vent.lon)) &&
+      (!hayCentro || Math.abs(Number(vent.lat) - Number(v.lat)) > 1e-4 || Math.abs(Number(vent.lon) - Number(v.lon)) > 1e-4);
     if (hayCentro) {
-      punto(nombreV, hayVent ? "Centro del volcán en el tablero. La distancia de los píxeles NO se mide desde aquí, sino desde el cráter de referencia."
+      punto(nombreV, hayVent ? "Centro del volcán en el tablero. La distancia de los píxeles NO se mide desde aquí, sino desde el " + crater + "."
                              : "Centro del volcán en el tablero; la distancia de los píxeles se mide desde el cráter de referencia, que es este punto.",
             Number(v.lat), Number(v.lon));
     }
     if (hayVent) {
-      punto(nombreV + ", cráter de referencia", "Punto desde el que se mide la distancia de cada píxel (vent del volcán en el pipeline).",
-            Number(v.vent_lat), Number(v.vent_lon));
+      punto(nombreV + ", " + crater, "Punto desde el que se mide la distancia de cada píxel" + (v.crater_activo ? "." : " (vent del volcán en el pipeline)."),
+            Number(vent.lat), Number(vent.lon));
     }
     for (const p of pasadas || []) {
       const r = p.record || {};
@@ -213,7 +216,7 @@
         const descr = "Píxel alertado " + (i + 1) + " de " + nTotal + ". " + (r.datetime_utc || "") + " UTC, " +
           nombreSensor(r.sensor) + ". Temperatura de brillo " + (Number.isFinite(px.bt_k) ? num(px.bt_k - 273.15, 1) + " °C" : "sin dato") +
           ", a " + (Number.isFinite(px.dist_km) ? num(px.dist_km, 2) + " km" : "distancia sin dato") +
-          " del cráter de referencia." + (r._diurna === true ? " Pasada de día: puede incluir reflejo solar." : "") +
+          " del " + crater + "." + (r._diurna === true ? " Pasada de día: puede incluir reflejo solar." : "") +
           " VRP de la pasada en el tablero: " + num(vrp, 3) + " MW; la pasada tiene " + nTotal +
           " píxel" + (nTotal === 1 ? "" : "es") + " alertado" + (nTotal === 1 ? "" : "s") + "." +
           (via ? "" : " Detector anterior (K): cuadro de tamaño nominal, no la celda real.");

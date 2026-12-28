@@ -72,18 +72,19 @@
   function tituloCumbre(m, r, innerKm) {
     if (!m) return "";
     const pc = (r && r.primary_cluster) || {};
+    const crater = (r && r._crater) || "cráter";   // S246: «cráter Nicanor» si la distancia mide desde ahí (volcanes.js)
     const lejos = r && r.final_hotspot_dist_km != null ? r.final_hotspot_dist_km : pc.centroid_dist_km;
     // S216 (R1): con origen nuevo, el «por eso lejos» va con la distancia desde el centro (la que decide) y la del cráter
     // entre paréntesis y rotulada; nunca un número de un origen con el juicio del otro.
     const dondeCumulo = m.origenCentro && pc.centroid_dist_km != null
       ? "a " + fmtKm(Number(pc.centroid_dist_km)) + " km del centro de la grilla de MIROVA" +
-        (lejos != null ? " (" + fmtKm(Number(lejos)) + " km del cráter)" : "")
-      : (lejos != null ? "a " + fmtKm(Number(lejos)) + " km del cráter" : "lejos del cráter");
+        (lejos != null ? " (" + fmtKm(Number(lejos)) + " km del " + crater + ")" : "")
+      : (lejos != null ? "a " + fmtKm(Number(lejos)) + " km del " + crater : "lejos del " + crater);
     const radio = m.origenCentro
       ? " dentro del radio de la cumbre (" + fmtKm(innerKm) + " km medidos desde ese centro, el mismo origen que decide " +
         "cumbre o lejana), el más cercano a " + fmtKm(m.dMinClaseKm) + " km de ese centro (" + fmtKm(m.dMinKm) +
-        " km del cráter)"
-      : " dentro del radio de la cumbre (" + fmtKm(innerKm) + " km), el más cercano a " + fmtKm(m.dMinKm) + " km del cráter";
+        " km del " + crater + ")"
+      : " dentro del radio de la cumbre (" + fmtKm(innerKm) + " km), el más cercano a " + fmtKm(m.dMinKm) + " km del " + crater;
     return "El cúmulo más radiante de esta pasada está " + dondeCumulo +
       " y por eso el tablero la ubica lejos, pero " + (m.n === 1 ? "1 píxel alertado cae" : m.n + " píxeles alertados caen") +
       radio +

@@ -9,7 +9,7 @@
 //     de ese terreno. Por eso la máxima y la última llevan recuadros con el terreno de cada píxel alertado, a escala. La
 //     serie larga no guarda los píxeles: ahí va uno solo, y el globo dice cuántos eran.
 //   - Las distancias se miden desde la cruz, que es el punto de final_hotspot_dist_km (el cráter en los 11, las coordenadas
-//     del volcán en los preliminares). El globo dice la distancia publicada, la misma del gráfico.
+//     del volcán en los preliminares; en Nevados de Chillán, el Nicanor: `crater_activo` de volcanes.js, S246). El globo dice la distancia publicada, la misma del gráfico.
 //   - El fondo es una foto de archivo, no de esa noche, y puede no llegar: el mapa se lee igual sin ella.
 //   - Son imágenes sueltas con carga diferida y no 53 mapas Leaflet: sólo se bajan las tarjetas que se miran.
 // Prueba: tests/test_mapa_mosaico_s244.py
@@ -23,6 +23,7 @@
 
   function centro(v) {
     const n = x => x != null && Number.isFinite(Number(x));
+    if (v.crater_activo) return [v.crater_activo.lat, v.crater_activo.lon];   // S246: la cruz, donde se mide la distancia
     return n(v.vent_lat) && n(v.vent_lon) && v.fuente !== "sombra_34" ? [Number(v.vent_lat), Number(v.vent_lon)] : [Number(v.lat), Number(v.lon)];
   }
 
