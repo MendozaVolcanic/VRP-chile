@@ -137,9 +137,11 @@ def _sync(tmp_path, servidor):
 def _comparacion(tmp_path, servidor):
     (tmp_path / "arbol").mkdir()
     pasos = yaml.safe_load((WFS / "comparacion-via-k.yml").read_text(encoding="utf-8"))["jobs"]["comparar"]["steps"]
-    paso = [p["run"] for p in pasos if "curl" in p.get("run", "")]
-    assert len(paso) == 1
-    return _bash(tmp_path, servidor, paso[0], {"RUNNER_TEMP": tmp_path.as_posix()})
+    # S246: la descarga del flujo vive en scripts/bajar_tabla_mirova.sh (la usa también el aviso diario).
+    paso = [p["run"] for p in pasos if "bajar_tabla_mirova.sh" in p.get("run", "")]
+    assert paso == ['bash scripts/bajar_tabla_mirova.sh "$RUNNER_TEMP/ref"']
+    guion = (RAIZ / "scripts" / "bajar_tabla_mirova.sh").read_text(encoding="utf-8")
+    return _bash(tmp_path, servidor, f'set -- "{(tmp_path / "ref").as_posix()}"\n' + guion, {"GH_TOKEN": ""})
 
 
 CONS, OCR = "registro_vrp_consolidado.csv", "registro_vrp_ocr.csv"
@@ -179,16 +181,17 @@ def test_comparacion_se_repone_de_una_falla_pasajera(tmp_path, servidor, falla):
 @con_curl
 @pytest.mark.parametrize("cual,falla", [(CONS, "503"), (CONS, "html"), (OCR, "cortado"), (OCR, "html")])
 def test_comparacion_no_sigue_con_un_archivo_malo(tmp_path, servidor, cual, falla):
-    servidor.modos = {cual: [falla]}
+    api = cual + "?ref=main"                     # S246: la segunda vía, la API de GitHub, también mala
+    servidor.modos = {cual: [falla], api: [falla]}
     r = _comparacion(tmp_path, servidor)
     assert r.returncode != 0, r.stdout + r.stderr
-    assert servidor.pedidos[cual] == (1 if falla == "html" else 6), "reintento acotado"
+    assert servidor.pedidos[cual] == servidor.pedidos[api] == (1 if falla == "html" else 6), "reintento acotado"
 
 
 def test_todo_curl_lleva_tope_por_intento_y_tope_total():
     """Sin tope, un servidor que acepta y no responde cuelga la corrida (y sync retiene el turno de subida del NRT)."""
-    # sync baja cada CSV con su curl; la comparación, los dos en un bucle.
-    for ruta, cuantos in ((RAIZ / "scripts" / "sync_mirova_csv.sh", 2), (WFS / "comparacion-via-k.yml", 1)):
+    # sync baja cada CSV con su curl; la comparación y el aviso, por dos vías en un bucle.
+    for ruta, cuantos in ((RAIZ / "scripts" / "sync_mirova_csv.sh", 2), (RAIZ / "scripts" / "bajar_tabla_mirova.sh", 2)):
         lineas = [l for l in ruta.read_text(encoding="utf-8").splitlines()
                   if "curl -" in l and not l.lstrip().startswith("#")]
         assert len(lineas) == cuantos, lineas

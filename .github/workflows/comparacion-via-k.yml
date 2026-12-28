@@ -48,18 +48,11 @@ jobs:
         run: pip install pyyaml
 
       # Referencia fresca: el snapshot del repo solo lo refresca el auto-audit semanal.
-      # S243: reintento acotado (5 cada 10 s, ninguno despues de 60 s), el mismo de scripts/sync_mirova_csv.sh. POR QUE: el
-      # 2026-12-26 un error 503 pasajero boto la corrida. Y una pagina de error servida con codigo 200 no pasa por tabla.
+      # S246: con reintento y con la API de GitHub de respaldo (scripts/bajar_tabla_mirova.sh), tras los 503 del 2026-12-26 y 28.
       - name: Referencia fresca de MIROVA (Mirova-v1)
-        run: |
-          mkdir -p "$RUNNER_TEMP/ref"
-          for f in registro_vrp_consolidado.csv registro_vrp_ocr.csv; do
-            curl -fsSL --connect-timeout 20 --max-time 90 --retry 5 --retry-all-errors --retry-delay 10 --retry-max-time 60 \
-              -o "$RUNNER_TEMP/ref/$f" "https://raw.githubusercontent.com/MendozaVolcanic/Mirova-v1/main/monitoreo_satelital/$f"
-            if [ "$(wc -l < "$RUNNER_TEMP/ref/$f")" -lt 2 ] || ! head -1 "$RUNNER_TEMP/ref/$f" | grep -q "Fecha_Satelite_UTC"; then
-              echo "::error::$f no es la tabla de MIROVA (sin la cabecera esperada o sin filas)"; exit 1
-            fi
-          done
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/bajar_tabla_mirova.sh "$RUNNER_TEMP/ref"
 
       - name: Comparacion
         run: |
