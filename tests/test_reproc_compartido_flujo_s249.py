@@ -1,0 +1,166 @@
+# -*- coding: utf-8 -*-
+"""S249: el reparto, la unión y el flujo del reproceso que comparte imágenes (.github/workflows/reproc-compartido.yml).
+
+POR QUÉ. Un trabajo trae ahora muchos volcanes y puede traer días buenos y malos a la vez. Lo que se une a la historia son
+sólo los días completos; los demás tienen que salir en una lista, también los de un trabajo que murió sin dejar nada."""
+import json
+import re
+import sys
+from pathlib import Path
+
+import pytest
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+for p in ("_s249_compartida", "_s180_reemplazo_via"):
+    sys.path.insert(0, str(ROOT / "experiments" / p))
+import plan_compartido as PC  # noqa: E402
+import plan_trozos as PT  # noqa: E402
+import separar_trozos as ST  # noqa: E402
+import unir_trozos as UT  # noqa: E402
+
+PERFIL = "_s172_retro_paquete"
+WF = ROOT / ".github" / "workflows" / "reproc-compartido.yml"
+
+
+# ── reparto ───────────────────────────────────────────────────────────────────────────────────────────────────────
+def test_reparte_por_dias_con_todos_los_volcanes_en_cada_trabajo():
+    jobs = PC.planificar(PERFIL, "Calbuco,Osorno,Hudson", "2026-04-01:2026-04-07", 3)
+    assert [(j["start"], j["end"]) for j in jobs] == [("2026-04-01", "2026-04-03"), ("2026-04-04", "2026-04-06"),
+                                                      ("2026-04-07", "2026-04-07")]
+    assert {j["vols"] for j in jobs} == {"Calbuco,Osorno,Hudson"} and [j["idx"] for j in jobs] == [1, 2, 3]
+    assert {j["minimo"] for j in jobs} == {"1.0"}
+
+
+def test_chillan_y_tupungatito_van_con_los_demas():
+    """El reparto por volcán les da trozos propios; aquí tienen que caer en las mismas ventanas o no comparten imagen."""
+    jobs = PC.planificar(PERFIL, ",".join(PT.TIER_A), "2025-03-01:2025-03-06", 3)
+    assert len(jobs) == 2 and all(len(j["vols"].split(",")) == 11 and j["minimo"] == "0.90" for j in jobs)
+
+
+def test_relanza_dias_distintos_para_volcanes_distintos():
+    jobs = PC.planificar(PERFIL, "Calbuco,Osorno", "Calbuco@2026-04-01:2026-04-01,Osorno@2026-04-05:2026-04-05", 3)
+    assert [(j["vols"], j["tramos"]) for j in jobs] == [("Calbuco", "2026-04-01:2026-04-01"), ("Osorno", "2026-04-05:2026-04-05")]
+
+
+def test_la_etapa_de_los_42_cabe_en_una_matriz_y_el_tope_sigue_vigente():
+    vols = ",".join(PC.PH.LOS_34)
+    assert len(PC.planificar(PERFIL, vols, "2025-02-15:2025-12-31,2026-01-01:2026-01-31", 3)) <= 256
+    tope = PT.MAX_JOBS
+    with pytest.raises(SystemExit):
+        PC.planificar(PERFIL, "Calbuco", "2024-01-01:2025-12-31", 1)
+    assert PT.MAX_JOBS == tope == 256
+
+
+def test_rehusa_lo_mismo_que_el_reparto_de_hoy():
+    for perfil, vols in (("mirova_equivalent", "Lascar"), (PERFIL, "Calbuco,Lascar"), (PERFIL, "Etna")):
+        with pytest.raises(SystemExit):
+            PC.planificar(perfil, vols, "2026-04-01:2026-04-02", 3)
+
+
+# ── unión ─────────────────────────────────────────────────────────────────────────────────────────────────────────
+def _trabajo(base, idx, a, b, intento, estados, perfil=PERFIL):
+    """Un archivo de la corrida: resumen.json y un JSON por volcán con un record por día (también los incompletos)."""
+    d = Path(base) / f"compartido-{idx}-{a}_{b}-intento-{intento}"
+    d.mkdir(parents=True)
+    res = {"perfil": perfil, "terminado": True, "volcanes": {
+        v: {dia: {"estado": e, "motivos": [] if e == "completo" else ["x"]} for dia, e in ds.items()} for v, ds in estados.items()}}
+    (d / "resumen.json").write_text(json.dumps(res), encoding="utf-8")
+    for v, ds in estados.items():
+        (d / f"{v}.json").write_text(json.dumps({"volcano": v, "updated": "", "records": [
+            {"datetime_utc": f"{dia} 05:30", "sensor": "VIIRS_SNPP_750", "intento": intento, "regimen": {"perfil": perfil},
+             "via_codigo_mirova": True} for dia, e in ds.items() if e != "sin_intentar"]}), encoding="utf-8")
+
+
+C, I = "completo", "incompleto"
+
+
+def test_unir_trozos_lee_lo_separado_y_solo_entran_los_dias_completos(tmp_path):
+    run = tmp_path / "run1"
+    _trabajo(run, 1, "2026-04-01", "2026-04-03", 1, {"Calbuco": {"2026-04-01": C, "2026-04-02": I, "2026-04-03": C},
+                                                    "Osorno": {"2026-04-01": C, "2026-04-02": C, "2026-04-03": C}})
+    faltan = ST.separar([run], tmp_path / "sep", PERFIL, "Calbuco,Osorno", "2026-04-01:2026-04-03")
+    assert faltan == {"Calbuco": ["2026-04-02"]}
+    stores, inf = UT.unir([tmp_path / "sep"])
+    assert [r["datetime_utc"][:10] for r in stores["Calbuco"]["records"]] == ["2026-04-01", "2026-04-03"]
+    assert len(stores["Osorno"]["records"]) == 3
+    assert inf["volcanes"]["Calbuco"]["huecos"] == ["2026-04-02"] and inf["volcanes"]["Osorno"]["trozos"] == 1
+
+
+def test_gana_el_ultimo_intento_en_que_el_dia_salio_completo(tmp_path):
+    run = tmp_path / "run1"
+    _trabajo(run, 1, "2026-04-01", "2026-04-02", 1, {"Calbuco": {"2026-04-01": C, "2026-04-02": I}})
+    _trabajo(run, 1, "2026-04-01", "2026-04-02", 2, {"Calbuco": {"2026-04-01": I, "2026-04-02": C}})
+    assert ST.separar([run], tmp_path / "sep", PERFIL, "Calbuco", "2026-04-01:2026-04-02") == {}
+    r = UT.unir([tmp_path / "sep"])[0]["Calbuco"]["records"]
+    assert [(x["datetime_utc"][:10], x["intento"]) for x in r] == [("2026-04-01", 1), ("2026-04-02", 2)]
+
+
+def test_un_trabajo_que_murio_sin_dejar_nada_sale_como_faltante(tmp_path):
+    run = tmp_path / "run1"
+    _trabajo(run, 1, "2026-04-01", "2026-04-01", 1, {"Calbuco": {"2026-04-01": C}})
+    assert ST.separar([run], tmp_path / "sep", PERFIL, "Calbuco,Osorno", "2026-04-01:2026-04-02") == {
+        "Calbuco": ["2026-04-02"], "Osorno": ["2026-04-01", "2026-04-02"]}
+
+
+def test_rehusa_el_mismo_dia_completo_en_dos_corridas_y_un_perfil_ajeno(tmp_path):
+    for r in ("run1", "run2"):
+        _trabajo(tmp_path / r, 1, "2026-04-01", "2026-04-01", 1, {"Calbuco": {"2026-04-01": C}})
+    with pytest.raises(ST.Rehusado, match="dos corridas"):
+        ST.separar([tmp_path / "run1", tmp_path / "run2"], tmp_path / "s", PERFIL, "Calbuco", "2026-04-01:2026-04-01")
+    with pytest.raises(ST.Rehusado, match="perfil"):
+        ST.separar([tmp_path / "run1"], tmp_path / "s2", "_s172_retro_s248", "Calbuco", "2026-04-01:2026-04-01")
+
+
+def test_rehusa_una_carpeta_de_salida_con_contenido(tmp_path):
+    _trabajo(tmp_path / "run1", 1, "2026-04-01", "2026-04-01", 1, {"Calbuco": {"2026-04-01": C}})
+    (tmp_path / "sep").mkdir()
+    (tmp_path / "sep" / "viejo").mkdir()
+    with pytest.raises(ST.Rehusado, match="vacía"):
+        ST.separar([tmp_path / "run1"], tmp_path / "sep", PERFIL, "Calbuco", "2026-04-01:2026-04-01")
+
+
+def test_lo_que_falta_se_puede_relanzar_con_el_mismo_reparto():
+    faltan = {"Calbuco": ["2026-04-02", "2026-04-03", "2026-04-09"], "Osorno": ["2026-04-02"]}
+    vols, vent = ST.para_relanzar(faltan)
+    jobs = PC.planificar(PERFIL, vols, vent, 3)
+    pedidos = {(v, d) for j in jobs for v in j["vols"].split(",") for t in j["tramos"].split() for d in UT._dias(*t.split(":"))}
+    assert pedidos == {(v, d) for v, ds in faltan.items() for d in ds}
+
+
+# ── flujo ─────────────────────────────────────────────────────────────────────────────────────────────────────────
+def _pasos():
+    return yaml.safe_load(WF.read_text(encoding="utf-8"))["jobs"]["reproc"]["steps"]
+
+
+def _i(texto):
+    return next(i for i, p in enumerate(_pasos()) if texto in json.dumps(p, ensure_ascii=False))
+
+
+def test_solo_a_pedido_sin_permiso_de_escritura_y_sin_push():
+    d = yaml.safe_load(WF.read_text(encoding="utf-8"))
+    assert list(d["on"]) == ["workflow_dispatch"] and d["permissions"] == {"contents": "read"}
+    assert not re.search(r"git (push|commit)", WF.read_text(encoding="utf-8"))
+    assert d["jobs"]["reproc"]["strategy"]["max-parallel"] <= 6 and d["jobs"]["reproc"]["strategy"]["fail-fast"] is False
+
+
+def test_nada_se_sube_sin_haber_tachado_el_token_en_todo_lo_que_se_sube():
+    pasos = _pasos()
+    tachar, subidas = _i("tachar_secreto_log.py"), [i for i, p in enumerate(pasos) if "upload-artifact" in p.get("uses", "")]
+    assert len(subidas) == 2 and min(subidas) > tachar
+    assert all("steps.tachar.outcome == 'success'" in pasos[i]["if"] for i in subidas)
+    for archivo in ("pipeline.log", "cobertura/*.json", "resumen.json"):
+        assert archivo in pasos[tachar]["run"], archivo
+
+
+def test_un_trabajo_en_rojo_igual_entrega_sus_dias_completos_con_el_resumen():
+    p = _pasos()[_i("compartido-${{")]
+    assert "always()" in p["if"]
+    junta = _pasos()[_i("mkdir -p entrega")]["run"]
+    assert "resumen.json" in junta and "always()" in _pasos()[_i("mkdir -p entrega")]["if"]
+
+
+def test_la_orden_corre_con_corte_propio_antes_que_el_del_paso():
+    p = _pasos()[_i("scripts/reproc_compartido.py")]
+    minutos = int(re.search(r"--minutos-max (\d+)", p["run"]).group(1))
+    assert minutos + 10 <= p["timeout-minutes"] and "set -o pipefail" in p["run"] and '-z "$EARTHDATA_TOKEN"' in p["run"]
