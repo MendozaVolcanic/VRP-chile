@@ -72,6 +72,15 @@
     if (!json || !nombres || !nombres.length) return null;
     const lista = Array.isArray(json) ? json : [json];
     if (lista.length !== nombres.length) return null;
+    // S245 (Codex, ronda 19, B-05). POR QUÉ: cada respuesta trae el número del punto pedido (location_id; el primero va sin él). Si
+    // llegaran en otro orden, un volcán tomaría la nube de otro. Sin número en ninguna vale el orden; repetido, no se adivina.
+    const conId = lista.some(x => x && Number.isInteger(x.location_id));
+    if (conId) {
+      const orden = [];
+      for (const x of lista) orden[x && Number.isInteger(x.location_id) ? x.location_id : 0] = x;
+      for (let i = 0; i < nombres.length; i++) if (!orden[i]) return null;
+      lista.splice(0, lista.length, ...orden.slice(0, nombres.length));
+    }
     const out = new Map();
     for (let i = 0; i < lista.length; i++) {
       const x = lista[i], h = x && x.hourly;
