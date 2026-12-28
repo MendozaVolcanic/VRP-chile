@@ -125,7 +125,8 @@
   // lo menos posible de `puntos`. S242: función aparte, la usa también la evolución de la página del volcán (evol_lectura.js).
   function dibujarRotulos(c, lista, puntos, ocupadas0) {
     const a = c.chartArea, x = c.scales.x, y = c.scales.y, ctx = c.ctx; ctx.save();
-    const alto = a.bottom - a.top < 150 ? 10 : 11, h = alto + 7;
+    const pl = ((c.options || {}).plugins || {}).tarjetaGrafico || {};   // S246: la letra la fija el mosaico; las otras vistas, como antes
+    const alto = a.bottom - a.top < 150 ? 10 : pl.letra || 11, h = alto + 7;
     ctx.font = "600 " + alto + "px 'Segoe UI', sans-serif"; ctx.textBaseline = "middle"; ctx.textAlign = "left";
     // Ubica todos los rótulos partiendo de las cajas ocupadas `base`; devuelve [{r, px, py, w, X, Y}] de los que caben.
     const ubicar = base => {
@@ -177,7 +178,7 @@
       const ctx = c.ctx; ctx.save();
       if (!o.pasadas.length) {
         if (o.vacio) {
-          ctx.fillStyle = "#b8c7d8"; ctx.font = "12px 'Segoe UI', sans-serif"; ctx.textAlign = "center";
+          ctx.fillStyle = "#b8c7d8"; ctx.font = ((o.letra || 11) + 1) + "px 'Segoe UI', sans-serif"; ctx.textAlign = "center";
           ctx.fillText(o.vacio, (a.left + a.right) / 2, (a.top + a.bottom) / 2);
         }
         ctx.restore(); return;

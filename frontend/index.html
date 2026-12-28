@@ -3139,7 +3139,7 @@ function quitarRecuadro(nombre) {
   const t = document.getElementById("tarjeta-" + nombre);
   if (!t) return;
   t.classList.remove("dato-nuevo");
-  const f = t.querySelector(".vc-dato-nuevo"); if (f) f.remove();
+  t.removeAttribute("title");
 }
 // Junto a «Ordenar volcanes»: qué tarjetas tienen dato nuevo, con enlace a cada una. POR QUÉ: los preliminares van en un
 // bloque plegable que puede estar cerrado; el enlace lo abre y lleva a la tarjeta.
@@ -3325,17 +3325,8 @@ function buildCards() {
     mon.append(mdot, mtxt);
 
     card.appendChild(hdr);
-    // S222: el botón que apaga el recuadro sin abrir el volcán. S239: sin la frase «dato nuevo», que repetía el parpadeo; el
-    // lector de pantalla, que no ve el recuadro, la recibe en el rótulo del botón.
-    if (nuevo) {
-      const fila = el("div", "vc-dato-nuevo");
-      const visto = el("button", "vc-visto"); visto.type = "button"; visto.textContent = "✓";
-      visto.title = "Dato nuevo: llegó una pasada con anomalía que este navegador no había visto. Clic para darla por vista y apagar el recuadro rojo (se apaga solo a las 12 h).";
-      visto.setAttribute("aria-label", "Dato nuevo en " + v.display + ": dar por visto");
-      visto.addEventListener("click", (ev) => { ev.stopPropagation(); marcarVistoTarjeta(v.name); quitarRecuadro(v.name); pintarAvisoNuevos(); });
-      fila.append(visto);
-      card.appendChild(fila);
-    }
+    // S246 (aprobado por Nicolás el 2026-12-28): sin botón ✓. El recuadro se apaga al abrir el volcán, con «visto todo» o a las 12 h.
+    if (nuevo) card.title = "Dato nuevo: llegó una pasada con anomalía que este navegador no había visto";
     if (compacta) { if (vrp > 0) card.append(vrpEl, vrpSub); }
     else {   // S222 parte 5: número, unidad y rótulo en una sola línea (sin detección, el rótulo solo)
       const filaValor = el("div", "vc-fila-valor");
@@ -6210,10 +6201,8 @@ async function iniciarTablero() {
   buildLegend(); pintarConteoPreliminares(document, N_PRELIMINARES);   // S215 (A-305): cifra de preliminares
   updateClock();
   setInterval(updateClock, 1000);
-  if (typeof ClaveNiveles !== "undefined") {   // S243: clave de los colores de nivel en la portada y aviso de que cambiaron (se retira solo al vencer)
+  if (typeof ClaveNiveles !== "undefined") {   // S243: clave de los colores de nivel en la portada
     ClaveNiveles.pintar(document.getElementById("clave-niveles"), LEVELS);
-    const avisar = () => ClaveNiveles.avisar(document, ClaveNiveles.almacen(), Date.now());
-    avisar(); setInterval(avisar, 15 * 60 * 1000);
   }
 
   // Days

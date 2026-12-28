@@ -142,9 +142,8 @@ def test_botones_de_la_tarjeta_del_mosaico():
     regla = re.search(r"@media \(hover: hover\) and \(pointer: fine\) \{([\s\S]*?)\n\}", css).group(1)
     assert ".mini-card .mc-al-pasar:not(.activo) { opacity: 0;" in regla and css.count("opacity: 0;") == 1
     assert ".mini-card:hover .mc-al-pasar, .mini-card:focus-within .mc-al-pasar { opacity: 1; }" in regla
-    # El ✓ del dato nuevo va en la primera línea y ésta le deja su lugar: más abajo tapaba la hora de la detección.
-    top = int(re.search(r"\.mc-dato-nuevo \{ position: absolute; top: (\d+)px", MOS).group(1))
-    assert top <= 8 and ".mini-card.dato-nuevo .mc-header { padding-right: 32px; }" in MOS
+    # S246: en foco van encima del gráfico, y sin el puntero sólo se ve un período propio encendido.
+    assert "body.foco .mini-card:not(:hover):not(:focus-within) > .mc-ctl > :not(.activo.propio) { display: none; }" in css
 
 
 def test_el_tope_del_minigrafico_no_pisa_lo_de_arriba():
