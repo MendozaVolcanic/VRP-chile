@@ -1,0 +1,38 @@
+name: Cola del reproceso de la historia
+
+# POR QUE EXISTE (S247, aprobado por Nicolas el 2026-12-28). La historia de los 53 volcanes retrocede un ano por vuelta y
+# cada vuelta son unas 80 horas de GitHub. El paso siguiente lo pedia una cadena en un computador, que un reinicio cortaba.
+# Aqui se revisa al terminar cada NRT, que un servicio externo dispara cada hora: si no hay un reproceso corriendo, parte
+# el que sigue. Las reglas y la lista de pasos estan en scripts/cola_historia.py. No publica nada.
+# Sin cron a proposito: el de GitHub se dispara 3 de cada 24 veces, y el NRT ya tiene quien avise si se detiene.
+# Pausar: desactivar este flujo en Actions. Prueba: tests/test_cola_historia_s247.py
+"on":
+  workflow_run:
+    workflows: ["NRT VRP Pipeline (both profiles)"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      en_seco:
+        description: "Sólo decir qué haría"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: cola-historia
+  cancel-in-progress: false
+
+jobs:
+  avanzar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Despachar el paso siguiente si no hay un reproceso corriendo
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: python3 scripts/cola_historia.py ${{ inputs.en_seco && '--en-seco' || '' }}
