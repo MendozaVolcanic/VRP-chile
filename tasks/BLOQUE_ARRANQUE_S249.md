@@ -35,6 +35,9 @@ PENDIENTE_1526
 7. Programa que llena la base de OVDAS: espera los datos de la sección c.
 8. Siguen abiertos, sin cambios, los puntos 6, 7 y 8 de la sección b de `tasks/BLOQUE_ARRANQUE_S247.md` (4 defectos conocidos del control semanal, menores y de arrastre), y que `preliminares` y `vrp` de OVDAS lean también `historia_atras`.
 
+9. **Encargo de «S1 Workspace»** (`local_b3b2ea9c-970e-4615-a494-0d16b0a395c7`), en una pausa: revisar qué sesiones se pueden archivar y qué archivos sobran, siguiendo `C:\Users\nmend\OneDrive\Escritorio\claude\LIMPIEZA_2026-12-28\INSTRUCCIONES.md`.
+   Se entrega `VRP.md` en esa carpeta, partiendo del inventario de S243. Sólo revisión: no borrar, mover ni archivar nada. No necesita respuesta.
+
 ## c. Aprobado y decisiones que espera el dueño
 
 **Aprobado por Nicolás el 2026-12-28:** VIIRS en grados; MODIS con las tres piezas; Aqua con la rápida; tarjetas más apretadas; cola en pausa; seguir la investigación con sesiones en paralelo; **rehacer la historia por etapas con lo recomendado en el plan**,
