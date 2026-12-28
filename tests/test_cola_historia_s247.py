@@ -32,7 +32,7 @@ def _run(i, titulo="x", concl="success", intento=1, status="completed"):
 
 
 def _d(runs, jobs=()):
-    return C.decidir(runs, lambda i: list(jobs), PASOS)
+    return C.decidir(runs, lambda i: [(f"t{n}", c) for n, c in enumerate(jobs)], PASOS)[:2]
 
 
 def test_espera_si_hay_cualquier_reproceso_vivo():
@@ -49,7 +49,8 @@ def test_avanza_en_orden_y_termina():
 
 def test_los_rojos_se_relanzan_una_vez_y_despues_sigue():
     assert _d([_run(7, concl="failure")]) == ("relanzar", 7)
-    assert _d([_run(7, concl="failure", intento=2)], ["success"] * 9 + ["failure"]) == ("despachar", PASOS[1])
+    r = C.decidir([_run(7, concl="failure", intento=2)], lambda i: [("a", "success"), ("b", "success"), ("reproc (Fui, 3)", "failure")], PASOS)
+    assert r[:2] == ("despachar", PASOS[1]) and len(r[2]) == 1 and "reproc (Fui, 3)" in r[2][0] and "corrida 7" in r[2][0]
 
 
 @pytest.mark.parametrize("jobs", [[], ["failure"], ["success", "failure"], ["success", "skipped", "failure"]])
@@ -73,16 +74,59 @@ def test_main_llama_a_github_solo_cuando_toca(monkeypatch, runs, llamada):
 
     def gh(*a):
         hechas.append(a)
-        return json.dumps(runs)
+        return "[]" if a[0] == "issue" else json.dumps(runs)
     monkeypatch.setattr(C, "gh", gh)
+    monkeypatch.setattr(C, "esperar_que_aparezca", lambda p: None)
     assert C.main([]) == (0 if runs else 1)
-    assert [list(a[:2]) for a in hechas[1:]] == ([llamada] if llamada else [])
+    assert [list(a[:2]) for a in hechas[1:] if a[0] != "issue"] == ([llamada] if llamada else [])
+    assert any(a[:2] == ("issue", "create") for a in hechas) == (not runs)
     hechas.clear()
     C.main(["--en-seco"])
     assert len(hechas) == 1
     if llamada == ["workflow", "run"]:
         C.main([])
         assert "paso=2024_b" in hechas[-1] and "main" in hechas[-1]
+
+
+def test_el_aviso_se_escribe_una_sola_vez(monkeypatch):
+    issues, hechas = [], []
+
+    def gh(*a):
+        if a[1] == "list":
+            return json.dumps(issues)
+        hechas.append(a[1])
+        return ""
+    monkeypatch.setattr(C, "gh", gh)
+    C.avisar("uno")
+    issues.append({"number": 5, "title": C.ASUNTO, "state": "OPEN", "body": "uno\n", "comments": []})
+    C.avisar("uno")
+    C.avisar("dos")
+    issues[0].update(state="CLOSED", comments=[{"body": "dos"}])
+    C.avisar("dos")
+    C.avisar("tres")
+    assert hechas == ["create", "comment", "create"]
+
+
+def test_una_detencion_llega_al_issue(monkeypatch):
+    avisos = []
+    monkeypatch.setattr(C, "gh", lambda *a: json.dumps([_run(52168601576, concl="cancelled")]))
+    monkeypatch.setattr(C, "avisar", avisos.append)
+    assert C.main([]) == 1 and len(avisos) == 1 and "DETENIDA" in avisos[0]
+    assert C.main(["--en-seco"]) == 0 and len(avisos) == 1
+
+
+def test_un_despacho_no_se_reintenta_y_una_lectura_si(monkeypatch):
+    n = []
+
+    class P:
+        returncode, stdout, stderr = 1, "", "502"
+    monkeypatch.setattr(C.subprocess, "run", lambda *a, **k: n.append(1) or P)
+    monkeypatch.setattr(C.time, "sleep", lambda s: None)
+    for args, veces in ((("workflow", "run", "x"), 1), (("run", "rerun", "7"), 1), (("run", "list"), 3)):
+        n.clear()
+        with pytest.raises(RuntimeError):
+            C.gh(*args)
+        assert len(n) == veces
 
 
 def test_cada_anio_cubre_los_53_sin_repetir():
