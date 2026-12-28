@@ -70,6 +70,7 @@ LATEST = os.path.join(aa.OUTDIR, "aviso_protegidas_latest.json")
 HISTORY = os.path.join(aa.OUTDIR, "aviso_protegidas_history.jsonl")
 PREFIJO = "MIROVA alertó y no publicamos"
 PREFIJO_DE_MAS = "Publicamos calor donde MIROVA no vio nada"
+PREFIJO_DE_MAS_CIEGO = "Aviso de calor publicado de más ciego"
 UMBRAL_DE_MAS_MW = 0.5
 DIAS_DE_MAS = 3          # MIROVA puede listar la pasada un día después; más atrás ya no es un aviso del día
 
@@ -156,10 +157,14 @@ def evaluar(hoy, ahora):
     filas, prod = cargar((min(ini.values()), hoy), encs)
     diurna = vs._diurna_por_defecto()
     out = {"generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "hoy": hoy, "sensores": {}}
-    pasadas_de_mas = de_mas(filas, prod, hoy)
-    vigentes = {_clave_de_mas(p) for p in pasadas_de_mas}
+    antes, falla = avisadas_antes(), None
+    try:
+        pasadas_de_mas = de_mas(filas, prod, hoy)
+    except Exception as ex:  # noqa: BLE001  (POR QUÉ: este aviso no puede botar el principal, el de alertas que nos faltan)
+        pasadas_de_mas, falla = [], f"{type(ex).__name__}: {ex}"
+    vigentes = set(antes) if falla else {_clave_de_mas(p) for p in pasadas_de_mas}
     out["de_mas"] = {"umbral_mw": UMBRAL_DE_MAS_MW, "dias": DIAS_DE_MAS, "pasadas": pasadas_de_mas,
-                     "avisadas": [k for k in avisadas_antes() if k in vigentes]}
+                     "avisadas": [k for k in antes if k in vigentes], "falla": falla}
     for b in SENSORES:
         win, saltadas = (ini[b], hoy), []
         # la guardia retirada entra vacía: `sombra_pub` queda en None y se quita
@@ -204,6 +209,9 @@ def issues(out):
                         + "\n".join(f"- {a}" for a in d["juzgadas_saltadas"])
                         + "\n\nCorregir o borrar cada entrada, con una sola anotación por pasada."))
     dm = out.get("de_mas") or {}
+    if dm.get("falla"):
+        res.append((PREFIJO_DE_MAS_CIEGO, f"No se pudo revisar si publicamos calor donde MIROVA no vio nada ({dm['falla']}). El "
+                    "aviso de alertas de MIROVA que nos faltan sí corrió."))
     nuevas = [p for p in dm.get("pasadas", []) if _clave_de_mas(p) not in dm.get("avisadas", [])]
     if nuevas:
         def num(x):
@@ -213,8 +221,8 @@ def issues(out):
             f"publicamos {num(p['vrp_mw'])} MW" + (f" a {num(p['dist_km'])} km del centro de la grilla de MIROVA" if p["dist_km"] is not None else "")
             for p in nuevas)
         res.append((PREFIJO_DE_MAS,
-                    f"El tablero publica {num(UMBRAL_DE_MAS_MW)} MW o más en estas pasadas. MIROVA las miró y las listó en 0, y ese día no "
-                    f"alertó en ese sensor:\n\n{lista}\n\n"
+                    f"El tablero publica {num(UMBRAL_DE_MAS_MW)} MW o más en estas pasadas. MIROVA las miró y las listó en 0, y hasta "
+                    f"la hora de este aviso no había alertado ese día en ese sensor:\n\n{lista}\n\n"
                     "Qué hacer: comparar nuestra imagen con la imagen de MIROVA de esa pasada. Puede ser calor real que MIROVA no "
                     "alertó, una nube que tapó el cráter en su lectura, o un reflejo del Sol si es de día. Un 0 de MIROVA también "
                     "puede ser una escena que no pudo medir. Cada pasada avisa una sola vez; si ya se miró, cerrar este issue.\n"
@@ -258,7 +266,7 @@ def main(argv=None):
         abrir_issues(issues(out), out["hoy"])
         dm = out.get("de_mas") or {}
         claves = [_clave_de_mas(p) for p in dm.get("pasadas", [])]
-        if claves != dm.get("avisadas", []):        # recién con el issue afuera: si gh falla, la próxima corrida lo reintenta
+        if not dm.get("falla") and claves != dm.get("avisadas", []):        # recién con el issue afuera: si gh falla, la próxima corrida lo reintenta
             out["de_mas"]["avisadas"] = claves
             with open(LATEST, "w", encoding="utf-8", newline="\n") as fh:
                 json.dump(out, fh, indent=1, ensure_ascii=False)

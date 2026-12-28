@@ -85,7 +85,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           T="Aviso contra MIROVA: el flujo fallo"
-          C="La corrida $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID de aviso-protegidas.yml no termino. Mientras no corra, nadie avisa cada dia si MIROVA publico una alerta de 1 MW o mas que el tablero no muestra."
+          C="La corrida $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID de aviso-protegidas.yml no termino. Mientras no corra, nadie avisa cada dia si MIROVA publico una alerta de 1 MW o mas que el tablero no muestra, ni si el tablero publico calor donde MIROVA no vio nada."
           N=$(T="$T" gh issue list --state open --limit 200 --json number,title --jq '[.[] | select(.title | startswith(env.T))][0].number // empty')
           if [ -z "$N" ]; then gh issue create --title "$T: $(date -u +%F)" --body "$C"; else gh issue comment "$N" --body "$C"; fi
 
@@ -97,7 +97,7 @@ jobs:
           git config user.email "vrp-bot@github-actions"
           git add data/audit_continuous/aviso_protegidas_latest.json data/audit_continuous/aviso_protegidas_history.jsonl
           git diff --staged --quiet && { echo "no changes"; exit 0; }
-          git commit -m "aviso(auto): alertas de MIROVA de 1 MW o mas contra produccion (S241)"
+          git commit -m "aviso(auto): lo que falta y lo que sobra contra MIROVA (S241, S246)"
           PROPIO=$(git rev-parse HEAD); SUBI=
           for attempt in 1 2 3 4 5; do
             # S238: sólo la punta de main (un merge ajeno bajaba 1 GB de historia), y encima el commit propio. SUBI: si la punta

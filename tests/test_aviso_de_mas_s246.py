@@ -149,6 +149,20 @@ def test_b2_un_latest_anterior_sin_la_clave_o_roto_no_bota_el_aviso(mundo, tmp_p
     assert mundo["llamadas"] == [[ap.PREFIJO_DE_MAS]] * 2
 
 
+def test_b4_si_la_regla_nueva_se_cae_el_aviso_principal_sale_igual(mundo, monkeypatch):
+    corrida()
+    buena = ap.de_mas
+    monkeypatch.setattr(ap, "de_mas", lambda *a: 1 / 0)
+    mundo["filas"][:] = [fila(tipo="ALERTA_TERMICA", mw=3.0)]
+    mundo["prod"][0].update(pub=0, disp=0)
+    corrida()
+    assert ap.PREFIJO_DE_MAS_CIEGO in mundo["cuerpos"] and f"{ap.PREFIJO}: VIIRS 375" in mundo["cuerpos"]
+    monkeypatch.setattr(ap, "de_mas", buena)
+    mundo["filas"][:], mundo["prod"][:] = [fila()], [record(0.8)]
+    corrida()
+    assert mundo["llamadas"] == [[ap.PREFIJO_DE_MAS], [], []], "la caída no borra lo ya avisado"
+
+
 # ── B4 ──
 def test_b4_el_aviso_anterior_no_cambia(mundo):
     mundo["filas"][:] = [fila(tipo="ALERTA_TERMICA", mw=3.0)]
