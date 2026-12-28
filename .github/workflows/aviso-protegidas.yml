@@ -56,13 +56,11 @@ jobs:
 
       # La referencia fresca va a una carpeta temporal: una alerta de anoche tiene que poder avisar hoy, y el snapshot del
       # repo solo lo refresca el auto-audit semanal.
+      # S246: con reintento y con la API de GitHub de respaldo (scripts/bajar_tabla_mirova.sh), tras un 503 el 2026-12-28.
       - name: Referencia fresca de MIROVA (Mirova-v1)
-        run: |
-          mkdir -p "$RUNNER_TEMP/ref"
-          curl -fsSL -o "$RUNNER_TEMP/ref/registro_vrp_consolidado.csv" \
-            https://raw.githubusercontent.com/MendozaVolcanic/Mirova-v1/main/monitoreo_satelital/registro_vrp_consolidado.csv
-          curl -fsSL -o "$RUNNER_TEMP/ref/registro_vrp_ocr.csv" \
-            https://raw.githubusercontent.com/MendozaVolcanic/Mirova-v1/main/monitoreo_satelital/registro_vrp_ocr.csv
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/bajar_tabla_mirova.sh "$RUNNER_TEMP/ref"
 
       - name: Comparar produccion con MIROVA
         id: comparar
