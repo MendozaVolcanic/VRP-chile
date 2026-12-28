@@ -156,7 +156,7 @@ def reemplazar(publicado, union, rapidas, desde, hasta):
             raise Rehusado(f"REHUSADO: {k} no es una rápida de Aqua medida con {PERFIL}")
     n = Counter()
     listas = {x: [] for x in ("sin_par", "sin_marca", "alerta_conservada_por_no_medida", "aqua_rapida_conservada",
-                              "version_menor", "agregados_claves", "cambios")}
+                              "version_menor", "agregados_claves", "cambios", "rapidas_sin_usar")}
     salida, dias_antes = [], set()
     for r in publicado["records"]:
         if not en(r):
@@ -167,6 +167,8 @@ def reemplazar(publicado, union, rapidas, desde, hasta):
         k = clave(r)
         nuevo, rap = nuevos.pop(k, None), rescate.pop(k, None)
         fila = [*k, r.get("vrp_mw")]
+        if rap is not None and (metodo_nuevo(r) or not medida(rap)):
+            listas["rapidas_sin_usar"].append([*k, _diag(rap).get("motivo_vacio") or "la pasada ya trae el método nuevo"])
         if metodo_nuevo(r):
             n["ya_con_metodo_nuevo"] += 1
             salida.append(copy.deepcopy(r))

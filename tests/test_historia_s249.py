@@ -417,3 +417,40 @@ def test_la_vuelta_atras_respeta_la_ventana_y_dice_lo_que_deja_del_nrt():
     nrt = pub(T1, V375, 4.0, nuevo=True)
     vuelto, inf = A.restaurar(store(nrt, fuera), previo, "2026-09-01", "2026-09-30")
     assert vuelto["records"] == [nrt, fuera] and inf["del_nrt_sin_tocar"] == [[T1, V375, 4.0]]
+
+
+# ---------------------------------------------------------------- segunda vuelta del verificador: mutaciones que sobrevivían
+def test_el_guion_valida_las_rapidas_que_recibe(tmp_path):
+    args, _ = _montar(tmp_path, {"Lascar": [pub(T1, AQUA)]}, {"Lascar": [rec(T1, AQUA)]},
+                      [rec(T1, AQUA, 1.0, version="nrt", sha="c" * 40)])
+    assert A.main(args) == 2
+
+
+def test_una_rapida_sin_medir_no_entra_ni_en_una_agregada_y_se_lista():
+    mala = rec(T1, AQUA, version="nrt", motivo="sunglint")
+    assert correr([], [rec(T1, AQUA, 2.0)], [mala])[0]["records"][0]["vrp_mw"] == 2.0
+    assert correr([pub(T1, AQUA)], [rec(T1, AQUA, 2.0)], [mala])[1]["rapidas_sin_usar"] == [[T1, AQUA, "sunglint"]]
+    assert len(correr([pub(T1, AQUA, nuevo=True)], [], [rec(T1, AQUA, 1.0, version="nrt")])[1]["rapidas_sin_usar"]) == 1
+
+
+def test_rehusa_un_volcan_sin_nada_publicado_en_la_ventana(tmp_path):
+    args, _ = _montar(tmp_path, {"Lascar": [pub("2026-10-05 05:00", V375)]}, {"Lascar": []})
+    assert A.main(args) == 2
+
+
+def test_restaurar_rehusa_la_serie_de_otro_volcan():
+    with pytest.raises(A.Rehusado):
+        A.restaurar(store(), dict(store(), volcano="Copahue"), "2026-09-01", "2026-09-30")
+
+
+def test_el_informe_mira_la_distancia_del_cumulo():
+    a, b = ({"vrp_mw": 1.0, "centroid_dist_km": x} for x in (1.0, 6.0))
+    _, inf = correr([pub(T1, V375, 1.0, primary_cluster=a)], [rec(T1, V375, 1.0, primary_cluster=b)])
+    assert inf["cambios"][0]["cambia"] == ["dist_cumulo_km"]
+
+
+def test_un_error_al_escribir_no_deja_la_serie_a_medias(tmp_path):
+    (tmp_path / "A.json").write_text("viejo")
+    with pytest.raises(TypeError):
+        A._escribir(tmp_path, {"A": {"x": 1}, "B": {"x": object()}})
+    assert (tmp_path / "A.json").read_text() == "viejo" and [p.name for p in tmp_path.iterdir()] == ["A.json"]
