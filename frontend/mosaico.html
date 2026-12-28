@@ -1310,6 +1310,8 @@ function renderSparkline(canvas, sparkData, level, opciones) {
 // de la esquina. dibujar() rehace sólo este gráfico: pide la historia si el período empieza antes de lo leído y, mientras
 // llega, muestra lo que hay y lo dice.
 let _graficos = [], _ampliada = null;
+let _vistas = {};   // S246: {volcán: encuadre del mapa que dejó una persona}
+try { const x = JSON.parse(preferencia("vrp_mosaico_vistas") || "{}"); if (x && typeof x === "object" && !Array.isArray(x)) _vistas = x; } catch (e) { /* guardado ilegible: encuadre automático */ }
 // Los 53 gráficos de una vez bloquean la página unos 2 s: van de a 4 por cuadro, en el orden de la grilla, y la primera
 // pantalla sale enseguida. Un cambio a mitad de camino (otra escala, otro orden) parte de nuevo.
 let _tanda = 0;
@@ -1383,7 +1385,8 @@ function armarGrafico(v, ampliada, alAmpliar) {
     if (g.chart) { g.chart.destroy(); g.chart = null; }
     // S244: la vista Mapa pone en el terreno las mismas `pasadas` del gráfico (período, sensores encendidos y potencia iguales).
     if (TARJETAS.mapa && TG && typeof MapaMosaico !== "undefined") {
-      const m = MapaMosaico.pintar(mapa, pasadas, v, { TG, fmt: fmtVRP, hora: p => horaTarjeta(p.rec.datetime_utc), desde, vacio });
+      const m = MapaMosaico.pintar(mapa, pasadas, v, { TG, fmt: fmtVRP, hora: p => horaTarjeta(p.rec.datetime_utc), desde, vacio, vista: _vistas[v.name],
+        guardar: x => { if (x) _vistas[v.name] = x; else delete _vistas[v.name]; guardarPreferencia("vrp_mosaico_vistas", JSON.stringify(_vistas)); g.dibujar(); const t = _graficos.find(q => q.nombre === v.name); if (ampliada && t) t.dibujar(); } });   // S246: el encuadre queda guardado en este navegador
       if (m.sinLugar) nota.textContent += (nota.textContent ? " " : "") + m.sinLugar + (m.sinLugar === 1 ? " pasada sin posición, fuera" : " pasadas sin posición, fuera") + " del mapa.";
       g.medida.revisar(); return;
     }
@@ -1452,7 +1455,7 @@ function initRotacion() {
   for (const ev of ["pointermove", "keydown", "wheel", "touchstart"]) document.addEventListener(ev, () => { _usoMs = Date.now(); }, { passive: true });
   const n = () => porTandas() ? tandasDeVolcanes(() => 0).length : 0;
   const mostrar = faltan => {
-    const t = porTandas() ? (document.body.classList.contains("tanda-preliminares") ? "Preliminares, sin MIROVA · pantalla " : "Pantalla ") + (Math.min(TARJETAS.tanda, n() - 1) + 1) + " de " + n() : "";
+    const t = porTandas() ? (document.body.classList.contains("tanda-preliminares") ? "Preliminares · pantalla " : "Pantalla ") + (Math.min(TARJETAS.tanda, n() - 1) + 1) + " de " + n() : "";
     estado.textContent = [t, faltan == null ? "en pausa" : "cambia en " + faltan + " s"].filter(Boolean).join(" · ");
   };
   const reloj = RotacionMosaico.reloj({
