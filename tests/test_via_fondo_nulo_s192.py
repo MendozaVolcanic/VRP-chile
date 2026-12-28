@@ -23,6 +23,7 @@ sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(REPO / "tests"))
 
 from pipeline import mirova_v750_codigo as MV  # noqa: E402
+from pipeline import profile as PERFIL  # noqa: E402
 import test_mirova_modis_codigo_s164 as T164  # noqa: E402
 
 MODIS = MV.FAMILIAS["MODIS"]
@@ -72,8 +73,9 @@ def test_viirs_sin_fondo_conserva_la_cifra_y_la_marca():
     assert rec["t_bg_k"] is None
 
 
-def test_modis_con_fondo_no_cambia():
-    """Láscar 2026-04-25 07:35 MODIS Aqua (protegida, 1,112 MW): con fondo, nada cambia."""
+def test_modis_con_fondo_no_cambia(monkeypatch):
+    """Láscar 2026-04-25 07:35 MODIS Aqua (protegida, 1,112 MW): con fondo, nada cambia. (S248: con el fondo de antes; la cifra es de entonces.)"""
+    monkeypatch.setattr(PERFIL, "ENABLE_MODIS_FILAS_GRADOS_FONDO", False)
     _p, _mir, _mask, rec = _rec(1611, "MODIS", "MODIS_AQUA")
     dg = rec["diag_codigo_mirova"]
     assert dg["motivo_vacio"] is None
@@ -129,6 +131,7 @@ def test_fondo_parcial_no_es_escena_no_medida(familia, monkeypatch):
     """Si al menos un alertado tiene fondo, la escena SÍ se midió en los dos sensores: se publica (con el .m) y la marca
     dice cuántos quedaron sin fondo. Sólo «ninguno con fondo» es no medida en MODIS."""
     m13, mascara, g = _grilla_parcial()
+    monkeypatch.setattr(PERFIL, "ENABLE_MODIS_FILAS_GRADOS_FONDO", False)   # S248: aquí se compara con el .m literal
     monkeypatch.setattr(MV, "detectar_mirova", lambda *a, **k: (mascara.copy(), {"motivo": None}))
     monkeypatch.setattr(MV, "latlon_de", lambda grilla, f, c: (-40.0 - f * 0.01, -72.0 + c * 0.01))
     rec = MV.procesar_grilla(m13, m13, g, None, 0, 90.0, (10.0, 10.0), 5.0, "SENSOR", familia=familia)
