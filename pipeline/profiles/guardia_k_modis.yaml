@@ -30,6 +30,14 @@ thresholds:
   # (tests/test_guard_pyproj_vias_s172.py): se declara apagada. Separada de la de VIIRS 750 (B2, tras la de MODIS)
   # por la linea de MODIS (hallazgo 208). Lo vigila tests/test_guard_v375_codigo_mirova_encendido_s177.py.
   enable_v375_codigo_mirova: false
+  # S251: producción enciende en MODIS y VIIRS 375 las reglas de MIROVA sobre el borde de la escena (D48 y D49); esta
+  # guardia sigue en K, que no las usa, y queda fija (A117). Lo vigila
+  # tests/test_encender_recorte_s251.py.
+  enable_modis_recorte_cuadro: false
+  enable_v375_recorte_cuadro: false
+  enable_v750_recorte_cuadro: false
+  enable_modis_sin_corte_media_escena: false
+  enable_modis_fondo_nulo_por_vecinas: false
   enable_modis_codigo_mirova: false
   # S177 B2: el PR B2 enciende la via «codigo MIROVA» en VIIRS 750 de la replica. Esta guardia es K pura y no corre
   # VIIRS (sensors), pero si la heredara contaria como perfil con via y su workflow pediria pyproj

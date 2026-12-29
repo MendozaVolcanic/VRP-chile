@@ -13,6 +13,14 @@ description: >
   Reproceso de la historia de los 11 con el detector vigente, en carpeta propia.
 
 thresholds:
+  # S251: producción enciende en MODIS y VIIRS 375 las reglas de MIROVA sobre el borde de la escena (D48 y D49); este
+  # reproceso rehace la historia con un método anterior y queda fijo (A117). Lo vigila
+  # tests/test_encender_recorte_s251.py.
+  enable_modis_recorte_cuadro: false
+  enable_v375_recorte_cuadro: false
+  enable_v750_recorte_cuadro: false
+  enable_modis_sin_corte_media_escena: false
+  enable_modis_fondo_nulo_por_vecinas: false
   enable_v750_codigo_mirova: true
   enable_v375_codigo_mirova: true
   enable_modis_codigo_mirova: true

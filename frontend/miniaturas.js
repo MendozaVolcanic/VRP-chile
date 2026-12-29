@@ -21,16 +21,17 @@ const Miniaturas = (() => {
   // (diag_codigo_mirova.motivo_vacio, pipeline/mirova_v750_codigo.py). POR QUÉ: antes sólo se reconocían los dos
   // primeros y los otros tres caían a «Sin anomalía», que afirma una medición negativa; una escena sin radiancia, con el
   // cráter sin contraste que comparar o una pasada MODIS sin fondo no dicen nada del volcán. [rótulo corto, explicación].
+  // S251: los de escena inválida y fondo no estimado dependen del sensor y de la regla con que se midió: los escribe
+  // CraterNoMedido.porQueNoMedida, igual que en la tabla de pasadas. Los de aquí quedan por si ese archivo no cargó.
   const MOTIVOS = {
     escena_invalida: ["escena inválida", "El detector no midió esta escena: la mitad o más de la grilla " +
-      "quedó sin dato útil (borde de la franja o del gránulo, o nubes muy frías). MIROVA tampoco la mide."],
+      "quedó sin dato útil (borde de la franja o del gránulo, o nubes muy frías)."],
     sunglint: ["reflejo solar", "La pasada no se pudo medir: el reflejo del sol sobre la escena la anula (corte de 12° " +
       "del código de MIROVA)."],
     fondo_no_estimado: ["fondo no estimado", "La vía no midió esta pasada MODIS: los píxeles calientes quedaron junto a " +
-      "un hueco de datos y no hubo suelo vecino para restar, así que su potencia sería la radiancia entera del píxel. " +
-      "MIROVA no publica pasadas MODIS sin fondo."],
-    crater_no_evaluado: ["cráter no evaluable", "La escena pasó el corte de media grilla, pero en el 7 x 7 del cráter no " +
-      "quedó ninguna celda con contraste que comparar (escaneos sin dato o nube muy fría justo encima) y no hubo " +
+      "un hueco de datos."],
+    crater_no_evaluado: ["cráter no evaluable", "Una parte de la escena se vio, pero en el 7 x 7 del cráter no quedó " +
+      "ninguna celda con contraste que comparar (borde de la franja, escaneos sin dato o nube muy fría justo encima) y no hubo " +
       "alertados en ninguna parte: el cráter no se miró. El código de MIROVA deja ese VRP indefinido."],
     sin_radiancia_valida: ["sin radiancia válida", "La grilla del volcán quedó sin ninguna radiancia válida que " +
       "interpolar: no hubo medición."],
@@ -151,9 +152,9 @@ const Miniaturas = (() => {
     const diag = rec && rec.diag_codigo_mirova && typeof rec.diag_codigo_mirova === "object" ? rec.diag_codigo_mirova : null;
     const motivo = (diag && diag.motivo_vacio) || entrada.motivo_vacio || null;
     if (motivo) {
-      const m = MOTIVOS[motivo];
+      const m = MOTIVOS[motivo], C = CNM(), propio = C && C.porQueNoMedida ? C.porQueNoMedida(motivo, rec || entrada) : null;
       return { tipo: "no_medida", texto: "No medida: " + (m ? m[0] : String(motivo).replace(/_/g, " ")),
-               title: (m ? m[1] : "El detector dejó esta escena sin medir (" + motivo + ").") + COLA_NO_MEDIDA,
+               title: (propio || (m ? m[1] : "El detector dejó esta escena sin medir (" + motivo + ").")) + COLA_NO_MEDIDA,
                vrp: 0, avisos: [] };
     }
     const sinDato = { tipo: "sin_dato", texto: "Sin dato del tablero", vrp: 0, avisos: [],
