@@ -32,8 +32,10 @@ import scripts.recortes_via as RV  # noqa: E402
 import test_mirova_modis_codigo_s164 as T164  # noqa: E402
 import test_reglas_mirova_s250 as T  # noqa: E402
 
-RECORTE, MEDIA, VECINAS = "ENABLE_RECORTE_CUADRO_GRILLA", "ENABLE_MODIS_SIN_CORTE_MEDIA_ESCENA", "ENABLE_MODIS_FONDO_NULO_POR_VECINAS"
+RECORTE, MEDIA, VECINAS = "recorte", "ENABLE_MODIS_SIN_CORTE_MEDIA_ESCENA", "ENABLE_MODIS_FONDO_NULO_POR_VECINAS"
 TRES = (RECORTE, MEDIA, VECINAS)
+POR_SENSOR = {"MODIS": "ENABLE_MODIS_RECORTE_CUADRO", "VIIRS375": "ENABLE_V375_RECORTE_CUADRO", "VIIRS750": "ENABLE_V750_RECORTE_CUADRO"}
+CINCO = (*POR_SENSOR.values(), MEDIA, VECINAS)      # RECORTE es «los tres sensores a la vez»; en el perfil va un interruptor por sensor
 MARCAS = {RECORTE: "recorte_cuadro_grilla", MEDIA: "modis_sin_corte_media_escena", VECINAS: "modis_fondo_nulo_por_vecinas"}
 NUEVO, S250 = "_s172_retro_s251", "_s172_retro_s250"
 FAMILIAS = ("VIIRS750", "VIIRS375", "MODIS")
@@ -47,13 +49,13 @@ CASOS = {"isluga_12sep_terra": ("Isluga", "MODIS__MOD021KM.A2026255.1325", 2.477
 
 @pytest.fixture(autouse=True)
 def _apagadas(monkeypatch):
-    for k, v in {**T.APAGADO, **dict.fromkeys(TRES, False)}.items():
+    for k, v in {**T.APAGADO, **dict.fromkeys(CINCO, False)}.items():
         monkeypatch.setattr(PERFIL, k, v)
 
 
 def poner(mp, *claves):
-    for k in TRES:
-        mp.setattr(PERFIL, k, k in claves)
+    for k in CINCO:
+        mp.setattr(PERFIL, k, k in claves or (RECORTE in claves and k in POR_SENSOR.values()))
 
 
 def diag(r):
@@ -440,7 +442,7 @@ def _umbrales(perfil, mp):
 
 
 def test_solo_el_perfil_nuevo_las_enciende(monkeypatch):
-    con = {n for n in PERFIL.VALID_PROFILES if any(getattr(RG.de_thresholds(_umbrales(n, monkeypatch)), k) for k in TRES)}
+    con = {n for n in PERFIL.VALID_PROFILES if any(getattr(RG.de_thresholds(_umbrales(n, monkeypatch)), k) for k in CINCO)}
     assert con == {NUEVO}
 
 
@@ -451,18 +453,19 @@ def _constantes(perfil):
     return json.loads(s.stdout.split("@@")[1])
 
 
-def test_el_perfil_nuevo_es_el_de_s250_mas_las_tres():
-    """A89: comparado como lo lee el código, no como está escrito."""
+def test_el_perfil_nuevo_es_el_de_s250_mas_las_tres_sin_el_recorte_en_viirs_750():
+    """A89: comparado como lo lee el código, no como está escrito. VIIRS 750 no lleva el recorte: su prueba sellada NO CUMPLE."""
+    encendidos = set(CINCO) - {POR_SENSOR["VIIRS750"]}
     a, b = _constantes(S250), _constantes(NUEVO)
-    assert {k for k in a.keys() | b.keys() if a.get(k) != b.get(k)} == {"PROFILE_NAME", "DATA_SUBDIR", *TRES}   # VALID_PROFILES es un set: su texto cambia de orden
-    assert all((a[k], b[k]) == ("False", "True") for k in TRES) and b["DATA_SUBDIR"] == repr(NUEVO)
+    assert {k for k in a.keys() | b.keys() if a.get(k) != b.get(k)} == {"PROFILE_NAME", "DATA_SUBDIR", *encendidos}   # VALID_PROFILES es un set: su texto cambia de orden
+    assert all((a[k], b[k]) == ("False", str(k in encendidos)) for k in CINCO) and b["DATA_SUBDIR"] == repr(NUEVO)
 
 
 def test_el_perfil_nuevo_escribe_cada_interruptor():
     """A117: escrito y no heredado, para que un cambio en producción no lo mueva en silencio."""
     import yaml
     t = {p: yaml.safe_load((REPO / "pipeline" / "profiles" / f"{p}.yaml").read_text(encoding="utf-8"))["thresholds"] for p in (S250, NUEVO)}
-    assert set(t[NUEVO]) == set(t[S250]) | {RG.CLAVES[k] for k in TRES} and set(RG.CLAVES.values()) <= set(t[NUEVO])
+    assert set(t[NUEVO]) == set(t[S250]) | {RG.CLAVES[k] for k in CINCO} and set(RG.CLAVES.values()) <= set(t[NUEVO])
 
 
 SHA = "a" * 40
@@ -479,8 +482,7 @@ def _rec(perfil, volcan="Lascar", sensor="MODIS_TERRA", quitar=None, vrp=1.0):
 BIEN = {"desde": "2026-09-01", "hasta": "2026-09-30", "huecos": []}
 
 
-@pytest.mark.parametrize("sensor,marcas", [("MODIS_TERRA", sorted(MARCAS.values())), ("VIIRS_NOAA21", [MARCAS[RECORTE]]),
-                                           ("VIIRS_NOAA21_750", [MARCAS[RECORTE]])])
+@pytest.mark.parametrize("sensor,marcas", [("MODIS_TERRA", sorted(MARCAS.values())), ("VIIRS_NOAA21", [MARCAS[RECORTE]])])
 def test_el_reemplazo_de_la_historia_exige_cada_regla(sensor, marcas):
     def validar(r):
         A.validar_union({"volcano": "Lascar", "records": [r]}, BIEN, "Lascar", "2026-09-01", "2026-09-30", {SHA}, perfil=NUEVO)
@@ -490,6 +492,39 @@ def test_el_reemplazo_de_la_historia_exige_cada_regla(sensor, marcas):
         assert m in _rec(NUEVO, sensor=sensor)["diag_codigo_mirova"]["reglas_mirova"]
         with pytest.raises(A.Rehusado, match="sin la marca"):
             validar(_rec(NUEVO, sensor=sensor, quitar=m))
+
+
+@pytest.mark.parametrize("familia", FAMILIAS)
+def test_cada_interruptor_del_recorte_rige_solo_en_su_sensor(monkeypatch, familia):
+    """POR QUÉ por sensor: la prueba sellada lo aprueba en unos y no en otro; encenderlo en uno no puede tocar a los demás."""
+    antes = {f: T.correr(f) for f in FAMILIAS}
+    poner(monkeypatch, POR_SENSOR[familia])
+    for f in FAMILIAS:
+        r = T.correr(f)
+        if f == familia:
+            assert diag(r)["reglas_mirova"] == [MARCAS[RECORTE]] and diag(r)["celdas_sin_dato"] > diag(antes[f])["celdas_sin_dato"]
+        else:
+            _igual(r, antes[f], f)
+
+
+def _con_el_perfil(mp, perfil):
+    f = RG.de_thresholds(_umbrales(perfil, mp))
+    for k in RG.CLAVES:
+        mp.setattr(PERFIL, k, getattr(f, k))
+
+
+def test_en_viirs_750_el_perfil_nuevo_mide_lo_mismo_que_el_de_s250(monkeypatch):
+    """La pasada real que el recorte sí cambiaría (1,198 a 1,356 MW): con el perfil nuevo el record tiene que ser idéntico, y con el
+    recorte encendido en VIIRS 750, distinto; sin ese control la igualdad no diría nada."""
+    r = {}
+    for p in (S250, NUEVO):
+        _con_el_perfil(monkeypatch, p)
+        r[p] = real("isluga_19sep_noaa21_750")
+        assert r[p]["vrp_mw"] == 1.198 and MARCAS[RECORTE] not in diag(r[p])["reglas_mirova"]
+        assert RG.vigentes(PERFIL, "VIIRS750", "Isluga", 0) == A.RG.vigentes(A.flags_de(p), "VIIRS750", "Isluga", 0) == ["viirs_fondo_desde_sur"]
+    assert repr(r[NUEVO]) == repr(r[S250])
+    monkeypatch.setattr(PERFIL, POR_SENSOR["VIIRS750"], True)
+    assert real("isluga_19sep_noaa21_750")["vrp_mw"] == 1.356
 
 
 def test_lo_medido_con_s250_se_reemplaza_y_al_reves_se_rehusa():

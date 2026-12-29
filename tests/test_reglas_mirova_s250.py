@@ -28,7 +28,8 @@ APAGADO = {"ENABLE_V375_TECHO_367K": False, "ENABLE_V375_CAJA_CENTRO": False, "E
            "ENABLE_V375_SIN_CORTE_REFLEJO": False, "ENABLE_VIIRS_FONDO_DESDE_SUR": False, "MODIS_BANDA32_NOCHE": "apagada", "MODIS_BANDA32_DIA": "apagada",
            "ENABLE_MODIS_CAJA_PROPIA": False, "ENABLE_MODIS_SIN_CORTE_REFLEJO": False}
 # S251: las tres de la orilla de la grilla tienen su propia prueba (tests/test_recorte_cuadro_s251.py); aquí van apagadas
-DE_S251 = dict.fromkeys(("ENABLE_RECORTE_CUADRO_GRILLA", "ENABLE_MODIS_SIN_CORTE_MEDIA_ESCENA", "ENABLE_MODIS_FONDO_NULO_POR_VECINAS"), False)
+DE_S251 = dict.fromkeys(("ENABLE_MODIS_RECORTE_CUADRO", "ENABLE_V375_RECORTE_CUADRO", "ENABLE_V750_RECORTE_CUADRO",
+                         "ENABLE_MODIS_SIN_CORTE_MEDIA_ESCENA", "ENABLE_MODIS_FONDO_NULO_POR_VECINAS"), False)
 TODO = {k: ("paper" if "BANDA32" in k else True) for k in APAGADO}
 NOCHE, DIA, REFLEJO = (120.0, 90.0), (40.0, 90.0), (20.0, 180.0)   # cenit y azimut del Sol; REFLEJO da 0 grados
 

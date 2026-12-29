@@ -4300,7 +4300,7 @@ CONFIRMADO. Con menos de cuatro celdas no cambia nada.
 
 **Qué se preparó.** `enable_viirs_fondo_desde_sur`, marca `viirs_fondo_desde_sur`, para VIIRS 375 y 750. MODIS no la usa: su fondo es la media de las vecinas (D41).
 
-## D48: Qué suelo entra a la interpolación: MIROVA bota los píxeles que caen fuera del cuadro de su grilla; la vía usa todo lo que hay a menos de 45 km. **EN PRUEBA, APAGADA EN PRODUCCIÓN (S251)** S251
+## D48: Qué suelo entra a la interpolación: MIROVA bota los píxeles que caen fuera del cuadro de su grilla; la vía usa todo lo que hay a menos de 45 km. **APAGADA EN PRODUCCIÓN (S251). Prueba sellada: SIN DAÑO en MODIS y VIIRS 375; NO CUMPLE en VIIRS 750** S251
 
 **Qué es.** Para pasar la imagen a la grilla del volcán se trazan triángulos entre los píxeles del satélite. En el marco de la grilla, y más cuando MODIS mira muy de
 lado con píxeles de varios kilómetros, el valor de una celda sale en parte de suelo que está afuera. MIROVA bota antes todo píxel fuera del cuadro de latitud y longitud
@@ -4328,15 +4328,27 @@ la distancia (465 a 464), y **sola** deja sin medir tres alertas de 1 MW o más 
 regla del fondo no estimable (S192) y una por la de la media escena. Sin esas dos, Terra da 414 de 517 en cifra, sin pérdidas y sin encender ninguna de 3.510. Midió con S192 apagada
 del todo, no con la condición por vecinas de D49. **No se puede adoptar sola.** Ninguno de sus 12 rivales la iguala en la cifra de Terra ni de VIIRS 750. No revisó las pasadas donde VIIRS 375 gana 18: ese resultado no tiene segunda lectura.
 
-**Prueba sellada.** `tasks/S251_PREREG_D48.md` (rama `loop/activo`), sobre las pasadas del 2026-10-07 al 2026-12-28, junto con D49. **No leída** al escribir esto.
+**Prueba sellada, leída el 2026-12-29 (S251).** `tasks/S251_PREREG_D48.md` (rama `loop/activo`): D48 y D49 juntas contra las reglas de S250, 15.005 pasadas del
+2026-10-07 al 2026-12-28. Decide sólo lo que nadie había mirado.
+
+| Sensor | Veredicto | Con calor en MIROVA: dan la cifra antes y después | Gana | Pierde | Enciende con MIROVA en 0 | Apaga falsas |
+|---|---|---|---|---|---|---|
+| Terra | SIN DAÑO | 0 pasadas con calor | 0 | 0 | 0 de 564 | 0 |
+| VIIRS 375 | SIN DAÑO | 421 y 421 de 421 | 0 | 0 | 0 de 2.963 | 1 |
+| VIIRS 750 | **NO CUMPLE** | 38 y 38 de 39 | 0 | 0 | **1 de 3.752** | 1 |
+
+- **VIIRS 750 NO CUMPLE.** Enciende Láscar 2026-12-14 17:18 (NOAA-20) con 5,161 MW, y MIROVA publicó 0. La regla sellada pedía ninguna. **En VIIRS 750 el recorte queda apagado**, también en el
+  perfil de reproceso.
+- SIN DAÑO no es CUMPLE: en Terra y VIIRS 375 la prueba no mostró ninguna ganancia en pasadas nuevas. En Terra no había ninguna con calor, así que ahí sólo dice que no enciende de más.
+- En las pasadas que ya se habían mirado gana 9 y no pierde ninguna. No apaga ninguna de 1 MW o más en ningún satélite.
 
 **Límites.** Nació mirando cinco casos. En Aqua y Suomi NPP el efecto es casi nulo. En los volcanes sin MIROVA la regla regiría igual si se enciende, sin que nadie la haya medido ahí. Un foco
 VIIRS pegado al marco puede quedar sin fondo y publicar su radiancia entera, como hace MIROVA; el record lo cuenta en `alertados_sin_fondo`. `celdas_sin_dato` cuenta además las del marco
 vacío, y la miniatura las dibuja como sin dato.
 
-**Qué se preparó.** `enable_recorte_cuadro_grilla`, marca `recorte_cuadro_grilla`, en los tres sensores y en las tres interpolaciones (la principal, la temperatura aparente con la banda 31 de
+**Qué se preparó.** Un interruptor por sensor: `enable_modis_recorte_cuadro`, `enable_v375_recorte_cuadro` y `enable_v750_recorte_cuadro`, con la misma marca `recorte_cuadro_grilla`. Rige en las tres interpolaciones (la principal, la temperatura aparente con la banda 31 de
 MODIS y la cifra con el valor del archivo de VIIRS 375). No cambian el píxel más cercano al centro, los ángulos, el mínimo de 100 píxeles ni las filas repetidas de MODIS (D28). Si dentro del
-cuadro no alcanza para un triángulo, la pasada queda sin medir. Perfil de reproceso: `_s172_retro_s251`; ningún otro la enciende. Prueba: `tests/test_recorte_cuadro_s251.py`.
+cuadro no alcanza para un triángulo, la pasada queda sin medir. Perfil de reproceso: `_s172_retro_s251`, con MODIS y VIIRS 375 encendidos y VIIRS 750 apagado; ningún otro la enciende. Prueba: `tests/test_recorte_cuadro_s251.py`.
 
 ## D49: MODIS con la mitad de la escena vacía, y el foco junto a un hueco: MIROVA mide las dos; la vía las deja sin medir. **EN PRUEBA, APAGADA EN PRODUCCIÓN (S251; revisa la regla de fondo no estimable de D36)** S192/S251
 
@@ -4357,7 +4369,7 @@ S192 vigente da no medida, la regla nueva 0,387 MW en la cumbre, y apagar S192 d
 metros, filas repetidas) y no se guardaron los píxeles: si con D28, D40, D45 y D48 la celda sigue alertando es SIN DATO. Está a 6 celdas de la mitad vacía, así que las dos reglas de esta
 entrada la tocan. Hay que bajarla de nuevo antes de adoptar.
 
-**Prueba sellada.** La misma de D48. **No leída** al escribir esto.
+**Prueba sellada.** La misma de D48, leída junto con ella: en Terra SIN DAÑO, 0 de 564 quietas nuevas encendidas y ninguna pasada nueva con calor que la ponga a prueba.
 
 **Qué se preparó.** `enable_modis_sin_corte_media_escena` (marca `modis_sin_corte_media_escena`) y `enable_modis_fondo_nulo_por_vecinas` (marca `modis_fondo_nulo_por_vecinas`; sólo con el fondo de
 las vecinas, D41). Una escena sin ningún dato sigue sin medirse, y con el cráter en el hueco y sin alertas queda `crater_no_evaluado`: nunca sale como noche tranquila. `alertados_sin_fondo` cuenta

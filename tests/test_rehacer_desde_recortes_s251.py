@@ -84,7 +84,7 @@ P1, P2 = ("2026-09-12 13:25", "MODIS_TERRA"), ("2026-09-19 05:42", "VIIRS_NOAA21
 
 
 # ------------------------------------------------------------------------------------------------ mide lo mismo que la vía
-@pytest.mark.parametrize("perfil,mw", [(S250, (2.477, 1.198)), (NUEVO, (2.079, 1.356))])
+@pytest.mark.parametrize("perfil,mw", [(S250, (2.477, 1.198)), (NUEVO, (2.079, 1.198))])
 def test_da_el_record_de_la_via_con_el_perfil_pedido(trozo, tmp_path, con_perfil, perfil, mw):
     con_perfil(perfil)
     codigo, d, res, recs = correr(trozo, tmp_path, perfil)
@@ -145,7 +145,7 @@ def test_un_recorte_que_falta_deja_el_dia_incompleto(trozo, tmp_path, con_perfil
     codigo, _, res, recs = correr(trozo, tmp_path)
     dia = res["volcanes"]["Isluga"][D1]
     assert codigo == 3 and dia["estado"] == "incompleto" and "no está el recorte" in dia["motivos"][0] and P1 not in recs
-    assert res["volcanes"]["Isluga"][D2]["estado"] == "completo" and recs[P2]["vrp_mw"] == 1.356
+    assert res["volcanes"]["Isluga"][D2]["estado"] == "completo" and recs[P2]["vrp_mw"] == 1.198
 
 
 def test_un_recorte_que_no_se_lee_deja_el_dia_incompleto(trozo, tmp_path, con_perfil):
@@ -209,8 +209,9 @@ def test_el_separador_de_trozos_lo_acepta_y_deja_fuera_lo_incompleto(trozo, tmp_
     assert faltan == {"Isluga": [D1]} and [p.name for p in out.iterdir()] == [f"trozo-Isluga-2-{D2}_{D2}-intento-1"]
 
 
-def test_una_medicion_con_margen_no_se_puede_tomar_por_un_reproceso(trozo, tmp_path, con_perfil):
+def test_una_medicion_con_margen_no_se_puede_tomar_por_un_reproceso(trozo, tmp_path, con_perfil, monkeypatch):
     con_perfil(NUEVO)
+    monkeypatch.setattr(PERFIL, "ENABLE_V750_RECORTE_CUADRO", True)      # la pasada que el margen mueve es de VIIRS 750
     codigo, d, res, recs = correr(trozo, tmp_path, margen=0.002)
     assert codigo == 0 and res["medicion"]["margen_cuadro_grados"] == 0.002 and "NO es un reproceso" in res["medicion"]["aviso"]
     assert recs[P2]["vrp_mw"] != 1.356, "el margen tiene que hacer algo"

@@ -47,7 +47,9 @@ CLAVES = {
     "MODIS_BANDA32_DIA": "modis_banda32_dia",
     "ENABLE_MODIS_CAJA_PROPIA": "enable_modis_caja_propia",
     "ENABLE_MODIS_SIN_CORTE_REFLEJO": "enable_modis_sin_corte_reflejo",
-    "ENABLE_RECORTE_CUADRO_GRILLA": "enable_recorte_cuadro_grilla",
+    "ENABLE_MODIS_RECORTE_CUADRO": "enable_modis_recorte_cuadro",
+    "ENABLE_V375_RECORTE_CUADRO": "enable_v375_recorte_cuadro",
+    "ENABLE_V750_RECORTE_CUADRO": "enable_v750_recorte_cuadro",
     "ENABLE_MODIS_SIN_CORTE_MEDIA_ESCENA": "enable_modis_sin_corte_media_escena",
     "ENABLE_MODIS_FONDO_NULO_POR_VECINAS": "enable_modis_fondo_nulo_por_vecinas",
     "ENABLE_MODIS_FILAS_GRADOS_FONDO": "enable_modis_filas_grados_fondo",   # no es de S251: sin él no hay fondo de vecinas que mirar
@@ -146,7 +148,8 @@ def vigentes(p, familia, volcan, dayflag) -> list[str]:
             out.append("modis_sin_corte_media_escena")
         if p.ENABLE_MODIS_FONDO_NULO_POR_VECINAS and p.ENABLE_MODIS_FILAS_GRADOS_FONDO:
             out.append("modis_fondo_nulo_por_vecinas")
-    # S251 (D48). En los tres sensores y siempre que esté encendida: es sobre qué suelo entra, antes de mirar bandas o luz.
-    if familia in ("VIIRS375", "VIIRS750", "MODIS") and p.ENABLE_RECORTE_CUADRO_GRILLA:
+    # S251 (D48). De día y de noche: es sobre qué suelo entra, antes de mirar bandas o luz. POR QUÉ un interruptor por sensor: su
+    # prueba sellada dio SIN DAÑO en MODIS y VIIRS 375 y NO CUMPLE en VIIRS 750, donde enciende una pasada que MIROVA deja en 0.
+    if {"MODIS": p.ENABLE_MODIS_RECORTE_CUADRO, "VIIRS375": p.ENABLE_V375_RECORTE_CUADRO, "VIIRS750": p.ENABLE_V750_RECORTE_CUADRO}.get(familia):
         out.append("recorte_cuadro_grilla")
     return sorted(out)

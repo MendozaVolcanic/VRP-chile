@@ -341,7 +341,8 @@ def main(argv=None) -> int:
         ap.error(f"el perfil cargado es {profile.PROFILE_NAME}")
     if not (profile.ENABLE_V750_CODIGO_MIROVA and profile.ENABLE_V375_CODIGO_MIROVA and profile.ENABLE_MODIS_CODIGO_MIROVA):
         ap.error(f"{a.profile} no mide los tres sensores con la vía: el recorte sólo trae lo que usa la vía")
-    if a.margen_cuadro is not None and not (np.isfinite(a.margen_cuadro) and a.margen_cuadro != 0 and profile.ENABLE_RECORTE_CUADRO_GRILLA):
+    if a.margen_cuadro is not None and not (np.isfinite(a.margen_cuadro) and a.margen_cuadro != 0 and
+                                             (profile.ENABLE_MODIS_RECORTE_CUADRO or profile.ENABLE_V375_RECORTE_CUADRO or profile.ENABLE_V750_RECORTE_CUADRO)):
         ap.error("--margen-cuadro pide un número distinto de cero y un perfil con el recorte al cuadro encendido")
     os.environ.setdefault("OMP_NUM_THREADS", "1")       # los procesos hijos: el paralelo es por volcán
     if not arbol_limpio():
