@@ -302,7 +302,7 @@ const PRELIMINARES = VOLCANOES.filter(v => v.fuente === "sombra_34");
 const SOMBRA_34_BASE = "https://raw.githubusercontent.com/MendozaVolcanic/VRP-chile/main/data/sombra_34/";
 const ROTULO_PRELIMINAR = "Preliminar, sin referencia de MIROVA";   // el de index.html (S191); la prueba exige que sea igual
 const TXT_PRELIMINAR = "Volcán fuera del NRT horario: lo procesa una vez al día la sombra de los " + PRELIMINARES.length +
-  " preliminares con el detector de los " + TIER_A.length + ", sólo de noche; sus pasadas antiguas se midieron sin los últimos ajustes. MIROVA no publica este volcán, así que " +
+  " preliminares con el detector de los " + TIER_A.length + ", sólo de noche, y sus pasadas antiguas se midieron sin los últimos ajustes. MIROVA no publica este volcán, así que " +
   "su paridad no está medida, y su calor todavía no tiene revisión experta (puede ser fumarola, lago tibio o campo " +
   "geotermal). Cumbre: 5 km desde las coordenadas del volcán.";
 function esPreliminar(v) { return !!v && v.fuente === "sombra_34"; }
@@ -1197,7 +1197,7 @@ function avisoCraterMosaico(records, latestRec, latestTs) {
 // rótulos de la máxima y la última los pone frontend/tarjeta_grafico.js; si ese archivo no cargó, el gráfico sale como
 // antes, sin ejes, en vez de dejar la tarjeta vacía (el 2026-12-13 Pages sirvió varios .js en 0 bytes).
 function renderSparkline(canvas, sparkData, level, opciones) {
-  const opc = opciones || {}, apagadas = opc.preliminar ? { cambioReglas: false } : {};   // S250: los preliminares siguen con el método anterior
+  const opc = opciones || {}, apagadas = opc.preliminar ? { cambioReglas: false } : {};   // S251: los preliminares cambiaron otro día que los 11; no se les dibuja la marca
   const TG = typeof TarjetaGrafico !== "undefined" ? TarjetaGrafico : null;
   // S222 (aprobado por Nicolás el 2026-12-13): puntos, uno por pasada nocturna con potencia, en vez de una barra con el
   // máximo de cada día. POR QUÉ: las pasadas son irregulares (de 0 a 4 con calor por noche, con noches nubladas en

@@ -3962,7 +3962,7 @@ MIROVA en 750 sí anula). Medir con un mes de día de VIIRS (hasta ~2027-01-09):
 alerta MIROVA, a qué distancia, con qué ángulo, y si alguna cae dentro del radio interno. Si aparece una en la cumbre,
 va a Nicolás el mismo día.
 
-## D38: El L1B de NASA no guarda la muestra I04 saturada en el techo; la vía la llevaba con ese valor y subestimaba la VRP de los focos que saturan. **CORREGIDA detrás de flag (registrada S217, 2026-12-10; `enable_v375_saturadas_al_techo`, encendido sólo en producción; la historia publicada no se reprocesa en el mismo PR)** S217
+## D38: El L1B de NASA no guarda la muestra I04 saturada en el techo; la vía la llevaba con ese valor y subestimaba la VRP de los focos que saturan. **CORREGIDA detrás de flag (registrada S217, 2026-12-10; `enable_v375_saturadas_al_techo`, encendido en producción y, desde S251, en `sombra_34`; la historia publicada no se reprocesa en el mismo PR)** S217
 
 > ⚠️ **S250 (A113): el valor cambió.** Producción lleva la saturada a la radiancia de 367 K (4,54325), no a 4,65933: es lo que da la cifra de MIROVA (D42).
 > Lo de abajo describe la regla anterior, con la que sigue medida la historia hasta que se reemplace.
@@ -4010,7 +4010,7 @@ y qué hace con el bit es SIN DATO. En la práctica su cifra es la del techo.
 Medición de las pasadas recientes de los 11 Tier A: ver el cuerpo del PR y `experiments/_s217_saturacion_v375/`.
 
 **Qué cambia.** Con `enable_v375_saturadas_al_techo` (producción `true`; profile.py, laboratorio, sombras y brazos de
-reproceso ya medidos, `false`) las muestras I04 con el bit 4 y radiancia finita entran al remuestreo con
+reproceso ya medidos, `false`; `sombra_34`, `true` desde S251) las muestras I04 con el bit 4 y radiancia finita entran al remuestreo con
 `TECHO_I04_W = 4.65933` (`saturadas_al_techo`, `calcular_vrp_granulo`). El marcador `px_saturados_crater` pasa a
 contar en la media diagonal de la caja C13 del cráter (3,447 km) y no a 0,75 km, que no veía tres noches de Chillán con
 la saturada a 0,83 a 0,90 km; el record agrega `px_saturados_al_techo` y `px_saturados_radio_km`. Sin el flag, la vía
@@ -4281,7 +4281,7 @@ historia; `aplicar_historia.py` exige la misma lista. Prueba: `tests/test_reglas
 `experiments/_s250_reglas/`. Tag `pre-s250-reglas-mirova`.
 
 **Qué perfil las lleva (S250).** Producción, el laboratorio y sus brazos (si no, verían menos que ella en el borde del cráter) y `_s172_retro_s250`.
-Quedan fijos con el método anterior las dos guardias K y `experimental` (no corren la vía), `sombra_34`, los demás `_s172_retro_*` y los brazos S190. Los
+Quedan fijos con el método anterior las dos guardias K y `experimental` (no corren la vía), `sombra_34` (sólo hasta S251: desde ahí las lleva, ver D43), los demás `_s172_retro_*` y los brazos S190. Los
 brazos viejos que extienden producción sin declararlo las heredan y no corren, como en D38. Lo fija `tests/test_encender_viirs_s250.py`.
 **La mezcla mientras dura.** El tablero traza la línea «VIIRS y MODIS: cambio de método» en la primera pasada que trae las reglas, y se borra sola cuando la historia las trae.
 En los primeros días, una pasada guardada antes pasa al método nuevo cuando llega su versión definitiva, salvo que eso dé vuelta la alerta: entonces se conserva la
