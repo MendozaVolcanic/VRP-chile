@@ -104,7 +104,7 @@ jobs:
           VRP_PROFILE="$PERFIL" python -c "import pipeline.profile as p; v = (p.ENABLE_V750_CODIGO_MIROVA, p.ENABLE_V375_CODIGO_MIROVA, p.ENABLE_MODIS_CODIGO_MIROVA); assert v == (True,) * 3, v; assert not (p.ENABLE_MODIS_GEO_MXD03 or p.ENABLE_MODIS_CRATER_SIN_DATO or p.ENABLE_MODIS_DIST_DESDE_CRATER); print('perfil', p.PROFILE_NAME, '| vias', v)"
           # Se detiene solo a los 155 minutos: asi alcanza a entregar los dias que si termino.
           python scripts/reproc_compartido.py --profile "$PERFIL" --volcanes "$VOLS" --tramos "$TRAMOS" --minimo "$MINIMO" \
-            --minutos-max 155 --resumen resumen.json --cobertura-dir cobertura 2>&1 | tee pipeline.log
+            --minutos-max 155 --resumen resumen.json --cobertura-dir cobertura --recortes-dir recortes 2>&1 | tee pipeline.log
       - name: Tachar el token en todo lo que se sube
         id: tachar
         if: always() && steps.correr.outcome != 'skipped'
@@ -141,3 +141,14 @@ jobs:
           path: entrega/
           if-no-files-found: error
           retention-days: 30
+      - name: Guardar los recortes de cada pasada
+        # S250: con ellos la proxima regla se aplica a la historia sin bajar otra vez la imagen (scripts/recortes_via.py).
+        # Son datos de NASA recortados, sin credenciales. Que falten no invalida lo reprocesado.
+        if: always() && steps.tachar.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: recortes-${{ matrix.job.idx }}-${{ matrix.job.start }}_${{ matrix.job.end }}-intento-${{ github.run_attempt }}
+          path: recortes/
+          if-no-files-found: warn
+          compression-level: 0
+          retention-days: 90

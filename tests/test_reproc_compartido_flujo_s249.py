@@ -178,7 +178,10 @@ def test_solo_a_pedido_sin_permiso_de_escritura_y_sin_push():
 def test_nada_se_sube_sin_haber_tachado_el_token_en_todo_lo_que_se_sube():
     pasos = _pasos()
     tachar, subidas = _i("tachar_secreto_log.py"), [i for i, p in enumerate(pasos) if "upload-artifact" in p.get("uses", "")]
-    assert len(subidas) == 2 and min(subidas) > tachar
+    # tres: el log, lo reprocesado y los recortes. Los recortes no se tachan porque sólo traen números de la imagen de NASA
+    # (tests/test_recortes_via_s250.py lo exige); los demás sí llevan texto.
+    assert len(subidas) == 3 and min(subidas) > tachar
+    assert [pasos[i]["with"]["path"].split()[0] for i in subidas] == ["pipeline.log", "entrega/", "recortes/"]
     assert all("steps.tachar.outcome == 'success'" in pasos[i]["if"] for i in subidas)
     for archivo in ("pipeline.log", "cobertura/*.json", "resumen.json", 'data/"${{ github.event.inputs.profile }}"/*.json'):
         assert archivo in pasos[tachar]["run"], archivo

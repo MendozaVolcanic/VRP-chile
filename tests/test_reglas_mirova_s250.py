@@ -103,7 +103,7 @@ def test_viirs_750_no_cambia_con_todo_encendido_salvo_el_fondo(monkeypatch, sol)
     ("VIIRS375", "PuyehueCordonCaulle", NOCHE, ["v375_caja_2500m_r-4000_-250_5000_8750", "v375_techo_367k", "viirs_fondo_desde_sur"]),
     ("VIIRS375", "Chaiten", NOCHE, ["v375_caja_3500m", "v375_techo_367k", "viirs_fondo_desde_sur"]),
     ("VIIRS375", "Tupungatito", NOCHE, ["v375_techo_367k", "viirs_fondo_desde_sur"]),
-    ("MODIS", "Chaiten", NOCHE, ["modis_banda32_paper", "modis_caja_3500m"]),
+    ("MODIS", "Chaiten", NOCHE, ["modis_banda32_paper"]),
     ("MODIS", "Copahue", DIA, ["modis_banda32_paper", "modis_caja_3500m", "modis_sin_corte_reflejo"]),
     ("MODIS", "Villarrica", NOCHE, ["modis_banda32_paper"])])
 def test_el_record_dice_con_que_reglas_se_midio(monkeypatch, familia, volcan, sol, esperada):
@@ -187,7 +187,7 @@ def test_que_caja_toca_a_cada_volcan(monkeypatch):
     poner(monkeypatch, ENABLE_V375_CAJA_7KM=True, ENABLE_V375_CAJA_CAULLE=True, ENABLE_MODIS_CAJA_PROPIA=True)
     assert {v for v in once if _box("VIIRS375", v) is not None and _lados(_box("VIIRS375", v))[4] == 324} == {"Chaiten", "Copahue"}
     assert _lados(_box("VIIRS375", "Chaiten"))[:4] == (58, 75, 58, 75)
-    assert {v: _lados(_box("MODIS", v)) for v in V if _box("MODIS", v) is not None} == {v: (22, 28, 22, 28, 49) for v in ("Chaiten", "Copahue")}
+    assert {v: _lados(_box("MODIS", v)) for v in V if _box("MODIS", v) is not None} == {v: (22, 28, 22, 28, 49) for v in ("Copahue",)}
     assert _box("VIIRS375", "Tupungatito") is None and all(_box("VIIRS750", v) is None for v in V)
 
 
@@ -526,10 +526,10 @@ def test_las_reglas_de_modis_las_tiene_solo_el_perfil_de_reproceso_nuevo(monkeyp
     assert con == {"_s172_retro_s250"}
 
 
-def test_el_perfil_nuevo_enciende_lo_que_cumplio_su_prueba_y_modis_provisorio(monkeypatch):
+def test_el_perfil_nuevo_enciende_lo_que_cumplio_su_prueba__sellada(monkeypatch):
     """Fuera quedan el reflejo (lo decide el dueño) y la caja de 7 km de VIIRS 375 (su prueba sellada quedó SIN DATO)."""
     f = _de("_s172_retro_s250", monkeypatch)
-    assert {k: getattr(f, k) for k in APAGADO} == dict(TODO, ENABLE_V375_CAJA_7KM=False, ENABLE_V375_SIN_CORTE_REFLEJO=False,
+    assert {k: getattr(f, k) for k in APAGADO} == dict(TODO, ENABLE_V375_CAJA_7KM=False, MODIS_BANDA32_NOCHE="hibrida", MODIS_BANDA32_DIA="hibrida", ENABLE_V375_SIN_CORTE_REFLEJO=False,
                                                     ENABLE_MODIS_SIN_CORTE_REFLEJO=False)
 
 
