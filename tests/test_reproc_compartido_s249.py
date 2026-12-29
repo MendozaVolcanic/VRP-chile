@@ -383,6 +383,19 @@ def test_el_ensayo_no_cuenta_como_bajada_buena(nasa, http):
     assert _estados(res)["Villarrica"] == {D1: "sin_intentar", D2: "sin_intentar"}
 
 
+def test_una_imagen_que_no_se_puede_borrar_no_bota_el_trabajo(nasa, monkeypatch):
+    """Un lector que falló puede dejar tomado el archivo (HDF4 cortado en Windows). Borrar es sólo por disco."""
+    real = Path.unlink
+
+    def tomado(p, *a, **k):
+        if "02MOD" in p.name:
+            raise PermissionError(13, "archivo en uso")
+        return real(p, *a, **k)
+    monkeypatch.setattr(Path, "unlink", tomado)
+    codigo, res = _compartido(nasa)
+    assert codigo == 0 and res["terminado"] is True
+
+
 def test_medir_el_disco_no_tapa_el_error_de_la_bajada(nasa):
     def download(granulos, local_path):
         Path(local_path).rmdir()                                           # la carpeta desaparece y además falla la bajada

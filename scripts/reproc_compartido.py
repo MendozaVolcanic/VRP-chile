@@ -75,7 +75,7 @@ class Compartidas:
     def nuevo_dia(self) -> None:
         for p in self.carpeta.glob("*") if self.carpeta.exists() else ():
             if p.is_file():
-                p.unlink()
+                self._borrar(p)
         self.pendientes, self._malas, self._busquedas = defaultdict(set), {}, {}
 
     def __getattr__(self, nombre):
@@ -94,6 +94,14 @@ class Compartidas:
                 self._medir()
         rutas = [self.carpeta / _nombre(g) for g in granulos]
         return [p for p in rutas if p.exists()]
+
+    @staticmethod
+    def _borrar(p: Path) -> None:
+        """Borrar es sólo por disco: si un lector que falló dejó tomado el archivo, se avisa y el trabajo sigue."""
+        try:
+            p.unlink(missing_ok=True)
+        except OSError as e:
+            print(f"  AVISO: no se pudo borrar {p.name}: {type(e).__name__}")
 
     def _medir(self) -> None:
         """Sólo informa el disco usado: corre también cuando la bajada falló y no puede cambiar ese error por uno propio (un
@@ -169,7 +177,7 @@ class Compartidas:
         for n, quienes in self.pendientes.items():
             quienes.discard(volcan)
             if not quienes and not _es_posicion(n):
-                (self.carpeta / n).unlink(missing_ok=True)
+                self._borrar(self.carpeta / n)
 
     def cuenta(self) -> dict:
         return {"bajadas": sum(self.bajadas.values()), "usos": self.usos,
