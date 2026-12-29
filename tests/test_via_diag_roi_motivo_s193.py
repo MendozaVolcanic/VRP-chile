@@ -31,6 +31,7 @@ import numpy as np
 import pytest
 
 from pipeline import mirova_v750_codigo as MV
+from test_v375_saturadas_al_techo_s217 import con_banda32  # noqa: E402  (S250: producción pide la banda 32)
 
 VOLC = "Villarrica"
 V_LAT, V_LON = -39.42, -71.93          # volcanoes.yaml, Villarrica
@@ -64,7 +65,7 @@ def _granulo(familia, semilla=193):
 
 def _roi(familia, **kw):
     rad, lat, lon, ang = _granulo(familia)
-    rec = MV.calcular_vrp_granulo(rad, lat, lon, ang, VOLC, V_LAT, V_LON, INNER_KM, SENSOR[familia],
+    rec = MV.calcular_vrp_granulo(con_banda32(rad), lat, lon, ang, VOLC, V_LAT, V_LON, INNER_KM, SENSOR[familia],
                                   familia=familia, **kw)
     assert rec is not None, "el gránulo sintético no dio record (error de armado)"
     return rec["diag_codigo_mirova"]["roi"]

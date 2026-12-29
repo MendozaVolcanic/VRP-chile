@@ -27,6 +27,7 @@ import numpy as np
 import pytest
 
 from pipeline import mirova_v750_codigo as MV
+from test_v375_saturadas_al_techo_s217 import con_banda32  # noqa: E402  (S250: producción pide la banda 32)
 
 VOLC = "Villarrica"
 V_LAT, V_LON = -39.42, -71.93          # volcanoes.yaml, Villarrica (volcan_por_coordenadas exige igualdad)
@@ -94,7 +95,7 @@ def _l1b(tmp_path, gr, marcas, nombre="l1b.nc", con_qf=True, dn_bowtie_mir=None)
 
 def _correr(ruta, gr, familia):
     rad = MV.leer_radiancia_l1b(ruta, bandas=(gr["b_mir"], gr["b_tir"]))
-    rec = MV.calcular_vrp_granulo(rad, gr["lat"], gr["lon"], gr["ang"], VOLC, V_LAT, V_LON, INNER_KM,
+    rec = MV.calcular_vrp_granulo(con_banda32(rad), gr["lat"], gr["lon"], gr["ang"], VOLC, V_LAT, V_LON, INNER_KM,
                                   SENSOR[familia], familia=familia)
     assert rec is not None, "el gránulo sintético no dio record (error de armado)"
     return rec, rad
@@ -157,7 +158,7 @@ def test_lo_publicado_no_cambia(tmp_path, familia):
     gr = _granulo(familia)
     rec, rad = _correr(_l1b(tmp_path, gr, _fila_bowtie(gr, gr["c"] + 1)), gr, familia)
     rad = {k: v for k, v in rad.items() if not k.startswith("bowtie_")}
-    rec_sin = MV.calcular_vrp_granulo(rad, gr["lat"], gr["lon"], gr["ang"], VOLC, V_LAT, V_LON, INNER_KM,
+    rec_sin = MV.calcular_vrp_granulo(con_banda32(rad), gr["lat"], gr["lon"], gr["ang"], VOLC, V_LAT, V_LON, INNER_KM,
                                       SENSOR[familia], familia=familia)
     assert _sin(rec) == _sin(rec_sin)
 
@@ -176,7 +177,7 @@ def test_modis_sin_bowtie():
     gr = _granulo("MODIS")
     c = gr["c"]
     gr["rad"][gr["b_mir"]][c, c] = np.nan
-    rec = MV.calcular_vrp_granulo(gr["rad"], gr["lat"], gr["lon"], gr["ang"], VOLC, V_LAT, V_LON, INNER_KM,
+    rec = MV.calcular_vrp_granulo(con_banda32(gr["rad"]), gr["lat"], gr["lon"], gr["ang"], VOLC, V_LAT, V_LON, INNER_KM,
                                   SENSOR["MODIS"], familia="MODIS")
     d = _d(rec)
     assert "px_bowtie_crater" in d and d["px_bowtie_crater"] is None

@@ -25,6 +25,7 @@ sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(REPO / "tests"))
 import pipeline.mirova_v750_codigo as MV  # noqa: E402
 import pipeline.profile as PERFIL  # noqa: E402
+from test_v375_saturadas_al_techo_s217 import con_banda32  # noqa: E402  (S250: producción pide la banda 32)
 
 FLAG = "ENABLE_VIIRS_TRIANGULOS_EN_GRADOS"
 DATOS = REPO / "tests" / "datos_s248_triangulos"
@@ -43,7 +44,7 @@ def _correr(caso, familia=None, sensor=None):
     if familia == "MODIS":
         b = MV.FAMILIAS[fam]["bandas"]
         rad = dict(zip(MV.FAMILIAS["MODIS"]["bandas"], (rad[b[0]], rad[b[1]])))
-    return MV.calcular_vrp_granulo(rad, z["lat"], z["lon"], ang, volcan, v["vent_lat"], v["vent_lon"], v["inner_radius_km"],
+    return MV.calcular_vrp_granulo(con_banda32(rad), z["lat"], z["lon"], ang, volcan, v["vent_lat"], v["vent_lon"], v["inner_radius_km"],
                                    sensor or sen, familia=familia or fam)
 
 

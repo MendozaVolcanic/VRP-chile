@@ -60,6 +60,15 @@ REGLAS_VIIRS_S250 = ("ENABLE_V375_TECHO_367K", "ENABLE_V375_CAJA_CENTRO", "ENABL
                      "ENABLE_V375_PISO_DIA_004", "ENABLE_VIIRS_FONDO_DESDE_SUR")
 
 
+def con_banda32(rad):
+    """La escena de MODIS de una prueba, con la banda 32 que producción pide desde S250 (D45): la misma temperatura y los mismos
+    huecos que la 31, en su longitud de onda. Una escena de VIIRS sale igual."""
+    if "TIR" not in rad or "TIR32" in rad:
+        return rad
+    t = MV.radiancia_a_temperatura(np.array(rad["TIR"], float), MV.LAMBDA_MODIS_B31)
+    return {**rad, "TIR32": MV.temperatura_a_radiancia(t, MV.LAMBDA_MODIS_B32)}
+
+
 def sin_reglas_s250(monkeypatch):
     for k in REGLAS_VIIRS_S250:
         monkeypatch.setattr(PERFIL, k, False)

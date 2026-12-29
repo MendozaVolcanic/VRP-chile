@@ -35,6 +35,7 @@ import numpy as np
 import pytest
 
 from pipeline import mirova_v750_codigo as MV
+from test_v375_saturadas_al_techo_s217 import con_banda32  # noqa: E402  (S250: producción pide la banda 32)
 
 VOLC = "Villarrica"
 V_LAT, V_LON = -39.42, -71.93          # volcanoes.yaml, Villarrica (volcan_por_coordenadas exige igualdad)
@@ -80,7 +81,7 @@ def _granulo(familia, semilla=190):
 
 
 def _correr(gr, familia):
-    return MV.calcular_vrp_granulo(gr["rad"], gr["lat"], gr["lon"], gr["ang"], VOLC, V_LAT, V_LON, INNER_KM,
+    return MV.calcular_vrp_granulo(con_banda32(gr["rad"]), gr["lat"], gr["lon"], gr["ang"], VOLC, V_LAT, V_LON, INNER_KM,
                                    SENSOR[familia], familia=familia)
 
 
@@ -293,7 +294,7 @@ def _l1b(tmp_path, gr, qf_mir=None, nombre="l1b.nc"):
 
 def _correr_l1b(ruta, gr, familia):
     rad = MV.leer_radiancia_l1b(ruta, bandas=(gr["b_mir"], gr["b_tir"]))
-    return MV.calcular_vrp_granulo(rad, gr["lat"], gr["lon"], gr["ang"], VOLC, V_LAT, V_LON, INNER_KM,
+    return MV.calcular_vrp_granulo(con_banda32(rad), gr["lat"], gr["lon"], gr["ang"], VOLC, V_LAT, V_LON, INNER_KM,
                                    SENSOR[familia], familia=familia), rad
 
 
