@@ -44,8 +44,8 @@ def test_nrt_checkout_baja_la_punta_de_la_rama():
         "no el SHA del despacho; sin eso una corrida encolada reprocesa pasadas ya subidas y las duplica")
 
 
-# Une coberturas, no records, y corre una vez al terminar la sombra. Tiene el mismo hueco; anotado en S245, sin decidir.
-PENDIENTES = {"cobertura-sombra-34.yml:publicar"}
+# Une coberturas, no records. S249: nombra `main` (como los otros flujos que solo publican en main), no la rama del evento.
+CON_MAIN_A_LA_VISTA = {"cobertura-sombra-34.yml:publicar"}
 
 
 def test_todo_trabajo_que_une_pasadas_parte_de_la_punta():
@@ -60,8 +60,10 @@ def test_todo_trabajo_que_une_pasadas_parte_de_la_punta():
             clave = f"{os.path.basename(ruta)}:{nombre}"
             vistos.add(clave)
             refs = [(p.get("with") or {}).get("ref") for p in pasos if str(p.get("uses", "")).startswith("actions/checkout@")]
-            if not refs or set(refs) != {"${{ github.ref }}"}:
+            esperada = "main" if clave in CON_MAIN_A_LA_VISTA else "${{ github.ref }}"
+            if not refs or set(refs) != {esperada}:
                 mal.add(clave)
     assert vistos >= {"nrt.yml:process", "sombra-34.yml:process", "backfill-tier-a.yml:backfill",
-                      "backfill-geometry.yml:geometry", "barrido-huecos.yml:sombra", "barrido-nrt-standard.yml:reprocesar"}
-    assert mal == PENDIENTES, "parten del commit del despacho (o ya no, y sobran en PENDIENTES)"
+                      "backfill-geometry.yml:geometry", "barrido-huecos.yml:sombra", "barrido-nrt-standard.yml:reprocesar"
+                      } | CON_MAIN_A_LA_VISTA
+    assert not mal, "parten del commit del despacho"
