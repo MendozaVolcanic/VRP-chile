@@ -295,7 +295,7 @@ def test_las_vistas_apagan_la_linea_en_los_preliminares():
     assert "opc.preliminar ? { cambioReglas: false } : {}" in mos and "{ preliminar: esPreliminar(v), log: TARJETAS.log," in mos
     assert "...apagadas, legend:" in mos
     for t in (idx, mos):
-        assert "sólo de noche; sus pasadas antiguas se midieron sin los últimos ajustes. MIROVA no" in t and "mismo detector que los" not in t
+        assert "sólo de noche, y sus pasadas antiguas se midieron sin los últimos ajustes. MIROVA no" in t and "mismo detector que los" not in t
 
 
 SATURADA = {"vrp_mw": 113.55, "distance_class": "summit",
