@@ -29,12 +29,13 @@ from .miniaturas import familia_de_sensor
 VOLCANES = frozenset({"Isluga", "Lascar", "Lastarria", "Tupungatito", "PlanchonPeteroa", "NevadosDeChillan", "Copahue",
                       "Llaima", "Villarrica", "PuyehueCordonCaulle", "Chaiten"})
 _BANDAS_L1B = {"VIIRS375": ("I04", "I05"), "VIIRS750": ("M13", "M15"), "MODIS": ("B22 (B21 donde B22 satura)", "B31")}
+_BANDA_32 = {"banda_tir": "B32", "lambda_tir_um": MV.LAMBDA_MODIS_B32}   # S250: la que entró al NTI con modis_banda32_*
 _CAMPOS_RECORD = ("datetime_utc", "sensor", "granule", "product_version", "vrp_mw", "distance_class",
                   "sensor_zenith_deg", "solar_zenith_deg")
 _CAMPOS_DIAG = ("motivo_vacio", "dayflag", "celdas_sin_dato", "px_saturados_al_techo")
 
 
-def _meta(volcan, familia, rec):
+def _meta(volcan, familia, rec, mini):
     cfg = MV.FAMILIAS[familia]
     g = MV.grilla_del_volcan(volcan, paso_m=cfg["paso_m"], clave_roi=cfg["clave_roi"])
     diag = rec.get("diag_codigo_mirova") or {}
@@ -42,6 +43,8 @@ def _meta(volcan, familia, rec):
          "paso_m": g["paso"], "n": g["n"], "banda_mir": _BANDAS_L1B[familia][0], "banda_tir": _BANDAS_L1B[familia][1],
          "lambda_mir_um": cfg["lam_mir"], "lambda_tir_um": cfg["lam_tir"],
          "codigo_sha": (rec.get("regimen") or {}).get("codigo_sha")}
+    if mini.get("banda_tir") == "B32":
+        m.update(_BANDA_32)
     m.update({k: rec.get(k) for k in _CAMPOS_RECORD})
     m.update({k: diag.get(k) for k in _CAMPOS_DIAG})
     return m
@@ -72,6 +75,6 @@ def exportar(volcan, recolector, records, destino):
         ruta.parent.mkdir(parents=True, exist_ok=True)
         np.savez_compressed(ruta, mir=mir.astype(np.float32), tir=tir.astype(np.float32), nti=nti.astype(np.float32),
                             alertado=alertado,
-                            meta=json.dumps(_meta(volcan, familia_de_sensor(llave[1]), rec), ensure_ascii=False))
+                            meta=json.dumps(_meta(volcan, familia_de_sensor(llave[1]), rec, mini), ensure_ascii=False))
         rutas.append(ruta)
     return rutas

@@ -24,6 +24,7 @@ import plan_trozos_historia as PH  # noqa: E402
 import unir_trozos as U  # noqa: E402
 
 NUEVO = "_s172_retro_s248"
+S250 = "_s172_retro_s250"
 SHA = "a" * 40
 T1, T2 = "2026-09-05 05:00", "2026-09-06 05:00"
 V375, AQUA = "VIIRS_NOAA20", "MODIS_AQUA"
@@ -53,6 +54,28 @@ def test_planifica_la_etapa_1_con_los_11_y_sin_huecos():
     assert saltados == [] and {j["vol"] for j in jobs} == set(PT.TIER_A)
     assert all(sum(j["dias"] for j in jobs if j["vol"] == v) == 118 for v in PT.TIER_A)
     assert {j["esperado"] for j in jobs} == {"via"} and len(jobs) <= PT.MAX_JOBS
+
+
+REGLAS_S250 = {"ENABLE_V375_TECHO_367K", "ENABLE_V375_CAJA_CENTRO", "ENABLE_V375_CAJA_CAULLE",
+               "ENABLE_V375_DIA_20_15", "ENABLE_V375_PISO_DIA_004", "MODIS_BANDA32_NOCHE", "ENABLE_VIIRS_FONDO_DESDE_SUR",
+               "MODIS_BANDA32_DIA", "ENABLE_MODIS_CAJA_PROPIA"}
+
+
+def test_el_perfil_de_s250_es_el_de_s248_mas_las_reglas_nuevas():
+    v, n = _constantes(NUEVO), _constantes(S250)
+    assert {k for k in v.keys() | n.keys() if v.get(k) != n.get(k)} == {"PROFILE_NAME", "DATA_SUBDIR"} | REGLAS_S250
+    assert n["DATA_SUBDIR"] == repr(S250)
+
+
+def test_el_perfil_de_s250_se_planifica_y_se_une_como_el_vigente(tmp_path):
+    assert PH.planificar(S250, ONCE, VENT_E1) == PH.planificar(NUEVO, ONCE, VENT_E1)
+    with pytest.raises(SystemExit):
+        PH.planificar(S250, "Calbuco", "2026-09-01:2026-09-10")
+    _trozo(tmp_path / "r", [rec250(T1, V375)])
+    s, _ = U.unir([tmp_path / "r"], perfil=S250)
+    assert s["Lascar"]["perfil"] == S250 and marca(s["Lascar"]["records"][0]) == M375      # la marca pasa por el unidor
+    with pytest.raises(U.Rehusado):
+        U.unir([tmp_path / "r"], perfil=NUEVO)
 
 
 def test_el_perfil_con_dia_no_corre_en_los_42():
@@ -454,3 +477,116 @@ def test_un_error_al_escribir_no_deja_la_serie_a_medias(tmp_path):
     with pytest.raises(TypeError):
         A._escribir(tmp_path, {"A": {"x": 1}, "B": {"x": object()}})
     assert (tmp_path / "A.json").read_text() == "viejo" and [p.name for p in tmp_path.iterdir()] == ["A.json"]
+
+
+# ---------------------------------------------------------------- S250: la marca de las reglas nuevas
+# POR QUÉ: desde el 28-dic el vivo escribe con los triángulos y el fondo nuevos. Con sólo esas dos marcas, sus records de
+# VIIRS 375 y MODIS pasarían por «ya al día» frente a un reproceso que además trae otra caja, otro techo y otra banda.
+M375 = ["v375_caja_2500m", "v375_techo_367k", "viirs_fondo_desde_sur"]
+M750 = ["viirs_fondo_desde_sur"]
+DIA = ["v375_dia_20_15", "v375_piso_dia_004"]
+
+
+def marca(r):
+    return r["diag_codigo_mirova"].get("reglas_mirova")
+
+
+def con_marca(r, reglas, dayflag=0):
+    r["diag_codigo_mirova"]["dayflag"] = dayflag
+    if reglas:
+        r["diag_codigo_mirova"]["reglas_mirova"] = reglas
+    return r
+
+
+def rec250(dt, sensor, vrp=0.0, reglas=None, dayflag=0, **kw):
+    if reglas is None:
+        reglas = {V375: M375, "VIIRS_NOAA20_750": M750, AQUA: ["modis_banda32_paper"]}.get(sensor, [])
+    return con_marca(rec(dt, sensor, vrp, **{"perfil": S250, **kw}), reglas, dayflag)
+
+
+def correr250(publicados, nuevos, rapidas=()):
+    return A.reemplazar(store(*publicados), store(*nuevos), list(rapidas), "2026-09-01", "2026-09-30", perfil=S250)
+
+
+@pytest.mark.parametrize("sensor", [V375, AQUA])
+def test_lo_que_escribio_el_vivo_desde_el_28_dic_no_pasa_por_al_dia(sensor):
+    p = con_marca(pub(T1, sensor, 1.0, nuevo=True), [])
+    s, inf = correr250([p], [rec250(T1, sensor, 1.4)])
+    assert inf["ya_con_metodo_nuevo"] == 0 and inf["reemplazados"] == 1 and s["records"][0]["vrp_mw"] == 1.4
+    assert correr([p], [rec(T1, sensor, 1.4)])[1]["ya_con_metodo_nuevo"] == 1        # frente al perfil anterior sí
+
+
+def test_viirs_750_se_rehace_por_el_fondo_y_despues_ya_esta_al_dia():
+    p = con_marca(pub(T1, "VIIRS_NOAA20_750", 1.0, nuevo=True), [])
+    assert correr250([p], [rec250(T1, "VIIRS_NOAA20_750", 1.4)])[1]["reemplazados"] == 1
+    p = con_marca(p, M750)
+    assert correr250([p], [rec250(T1, "VIIRS_NOAA20_750", 1.4)])[1]["ya_con_metodo_nuevo"] == 1
+
+
+def test_con_las_mismas_reglas_ya_esta_al_dia():
+    p = con_marca(pub(T1, V375, 1.0, nuevo=True), M375)
+    s, inf = correr250([p], [rec250(T1, V375, 1.4)])
+    assert s["records"] == [p] and inf["ya_con_metodo_nuevo"] == 1
+
+
+@pytest.mark.parametrize("reglas,dayflag", [
+    ([], 0), (["v375_techo_367k"], 0), (["v375_caja_3000m", "v375_techo_367k"], 0), (sorted(M375 + DIA), 0),
+    (M375, 1), (sorted(M375 + DIA + ["v375_sin_corte_reflejo"]), 1)])
+def test_rehusa_una_union_medida_con_otras_reglas(reglas, dayflag):
+    with pytest.raises(A.Rehusado):
+        A.validar_union(store(rec250(T1, V375, 1.0, reglas=reglas, dayflag=dayflag)), BIEN, "Lascar", "2026-09-01", "2026-09-30",
+                        {SHA}, perfil=S250)
+
+
+@pytest.mark.parametrize("volcan,sensor,dayflag,reglas", [
+    ("Lascar", V375, 0, M375), ("Lascar", V375, 1, sorted(M375 + DIA)),
+    ("PuyehueCordonCaulle", V375, 0, ["v375_caja_2500m_r-4000_-250_5000_8750", "v375_techo_367k", "viirs_fondo_desde_sur"]), ("Tupungatito", V375, 0, ["v375_techo_367k", "viirs_fondo_desde_sur"]), ("Copahue", AQUA, 0, ["modis_banda32_paper", "modis_caja_3500m"])])
+def test_acepta_la_marca_que_corresponde_a_cada_volcan_y_luz(volcan, sensor, dayflag, reglas):
+    u = dict(store(rec250(T1, sensor, 1.0, reglas=reglas, dayflag=dayflag)), volcano=volcan)
+    A.validar_union(u, BIEN, volcan, "2026-09-01", "2026-09-30", {SHA}, perfil=S250)
+    s, inf = A.reemplazar(dict(store(pub(T1, sensor, 0.5, nuevo=True)), volcano=volcan), u, [], "2026-09-01", "2026-09-30",
+                          perfil=S250)
+    assert inf["reemplazados"] == 1 and inf["quedan_con_metodo_anterior"] == 0
+
+
+def test_una_rapida_medida_con_la_banda_31_no_entra_con_el_perfil_nuevo():
+    with pytest.raises(A.Rehusado):
+        A.validar_rapidas([rec250(T1, AQUA, 1.0, reglas=[], version="nrt")], "Lascar", {SHA}, perfil=S250)
+    A.validar_rapidas([rec250(T1, AQUA, 1.0, version="nrt")], "Lascar", {SHA}, perfil=S250)
+
+
+def test_la_corrida_completa_pide_decir_el_perfil(tmp_path):
+    args, datos = _montar(tmp_path, {"Lascar": [pub(T1, V375, 1.0, nuevo=True)]}, {"Lascar": [rec250(T1, V375, 1.5)]})
+    assert A.main(args + ["--aplicar"]) == 2                         # la unión es de otro perfil que el de siempre
+    assert A.main(args + ["--aplicar", "--perfil", S250]) == 0
+    una = _leer(datos)
+    assert json.loads(una["Lascar.json"])["records"][0]["vrp_mw"] == 1.5
+    assert json.loads((tmp_path / "informe.json").read_text(encoding="utf-8"))["perfil"] == S250
+    assert A.main(args + ["--aplicar", "--perfil", S250]) == 0 and _leer(datos) == una
+
+
+def test_la_vuelta_atras_repone_tambien_lo_del_perfil_nuevo():
+    previo = store(pub(T1, V375, 1.0))
+    actual, _ = correr250(previo["records"], [rec250(T1, V375, 2.0)])
+    assert A.restaurar(actual, previo, "2026-09-01", "2026-09-30")[0]["records"] == previo["records"]
+
+
+def test_leer_el_perfil_no_deja_cambiado_el_entorno(monkeypatch):
+    monkeypatch.setenv("VRP_PROFILE", "sombra_34")
+    A.flags_de.cache_clear()
+    A.flags_de(S250)
+    assert os.environ["VRP_PROFILE"] == "sombra_34"
+
+
+def test_un_reproceso_con_menos_reglas_no_pisa_lo_medido_con_mas():
+    """Si producción adopta una regla, volver a correr el perfil anterior la quitaría de la historia sin aviso."""
+    p = con_marca(pub(T1, V375, 3.0, nuevo=True), M375)
+    with pytest.raises(A.Rehusado, match="no trae"):
+        correr([p], [rec(T1, V375, 5.0)])
+    s, _ = correr([dict(p, datetime_utc="2026-10-05 05:00"), pub(T1, V375, 3.0)], [rec(T1, V375, 5.0)])   # fuera de la ventana no molesta
+    assert len(s["records"]) == 2
+
+
+def test_el_informe_cuenta_lo_que_queda_con_el_metodo_anterior():
+    _, inf = correr([pub(T1, V375, 3.0), pub(T2, V375, 3.0)], [rec(T1, V375, 5.0)])
+    assert inf["quedan_con_metodo_anterior"] == 1

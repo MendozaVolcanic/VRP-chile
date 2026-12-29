@@ -2856,7 +2856,7 @@ D11) y A82 quedó rebajada también **por la vía espectral**: el «irreducible�
 agotados» valen sólo bajo banda 21 primaria y compuerta de 3 K (D21 y D22, abiertas). La frase de
 arriba no se tocó entonces; se conserva y se marca ahora.
 
-## D20: ⚠️ **S214 (A113, VE-01 de la auditoría S213): vigente también en producción. La vía MODIS calcula el NTI con la banda 31 (la hereda; ver la marca S214 del inicio del catálogo); estado: HALLAZGO chico y no medido (marca S146). El cálculo de S128 y S146 se hizo contra los umbrales de K (C1 = 0,003, marca S146); contra los umbrales de la vía es SIN DATO: la auditoría S213 no lo midió** · El NTI de MODIS se calcula con la banda 31 (11,03 µm); Coppola 2016a y Wright 2002 usan la banda 32 (12,02 µm): **HALLAZGO, despreciable (cuantificado S128), registrado S135** ⚠️ **«despreciable» rebajado S146 a «chico y no medido»**
+## D20: ⚠️ **S214 (A113, VE-01 de la auditoría S213): vigente también en producción. La vía MODIS calcula el NTI con la banda 31 (la hereda; ver la marca S214 del inicio del catálogo); estado: HALLAZGO chico y no medido (marca S146). El cálculo de S128 y S146 se hizo contra los umbrales de K (C1 = 0,003, marca S146); contra los umbrales de la vía es SIN DATO: la auditoría S213 no lo midió** · El NTI de MODIS se calcula con la banda 31 (11,03 µm); Coppola 2016a y Wright 2002 usan la banda 32 (12,02 µm): **HALLAZGO, despreciable (cuantificado S128), registrado S135** ⚠️ **«despreciable» rebajado S146 a «chico y no medido»** · ⚠️ **S250: medido contra las cifras de MIROVA, ver D45 (en prueba, apagada en producción)**
 
 > ⚠️ **S146** (`docs/AUDIT_S146.md` §3, verificador **V-11**, cálculo de Planck propio e
 > independiente). El cálculo de S128 se reproduce exacto (el corrimiento del NTI entre las dos
@@ -3929,7 +3929,7 @@ el efecto no se ha medido.
 **Estado.** ⚠️ **S190:** costo de los puntos 1, 2, 3 y 6 y del escalón medido en `experiments/_s190_d36/INFORME.md` (veredictos: punto 6, no adoptar la Tabla 1, pre-registro «medir más»; escalón, no implementar y medir en el primer evento oblicuo grande; puntos 1 a 3, sin alertas perdidas atribuibles). Ningún cambio de producción. Texto anterior: ABIERTA, documental. Lo siguiente es medir el costo de los puntos 1, 2 y 6 antes de proponer un cambio
 (A116; bloque de arranque S186, §b.6).
 
-## D37: MIROVA VIIRS 375 alerta de día en pasadas que el corte de reflejo solar de 12° anula; la vía las anula. **ABIERTA, documental (registrada S217, 2026-12-10; nada cambia en el código)** S216/S217
+## D37: MIROVA VIIRS 375 alerta de día en pasadas que el corte de reflejo solar de 12° anula; la vía las anula. **ABIERTA, documental (registrada S217, 2026-12-10; nada cambia en el código)** S216/S217 · ⚠️ **S250: ampliada a MODIS y con interruptor, ver D46 (apagada en producción)**
 
 **Qué es, en lenguaje de geólogo.** De día, el Sol puede reflejarse como en un espejo sobre agua, hielo o la cima de
 una nube, y el sensor ve ese brillo en 4 µm como si fuera calor. El código de MIROVA para VIIRS 750 (OSF zm62w, D34)
@@ -4172,3 +4172,103 @@ pasada que la compruebe: el máximo visto son 18 celdas. (iv) Si una alertada no
 decisión nuestra y ninguna pasada medida la ha usado. Si todas las alertadas quedan pegadas a un hueco de datos, la pasada sigue contando como no medida (S192). (v) Casi toda la evidencia de 2025 es de Láscar.
 
 **Evidencia.** `experiments/_s248_fondo_modis/` y `experiments/_s248_modis_completo/`, con el informe del verificador; prueba `tests/test_modis_filas_grados_fondo_s248.py`.
+
+## D42: La muestra saturada de VIIRS 375: MIROVA la lleva a la radiancia de 367 K; la vía, al máximo de escala de NASA. **EN PRUEBA, APAGADA EN PRODUCCIÓN (S250)** S249/S250
+
+**Qué es, en lenguaje de geólogo.** Un foco de lava llena el canal de 3,74 micrones y el sensor deja de medir: el valor de esa muestra se pone a
+mano. La vía pone 4,65933, el máximo de escala de la guía de NASA (D38). Despejando el valor desde la cifra de MIROVA, casi todas las pasadas dan
+4,543: la radiancia de un cuerpo negro a 367 K con las constantes de Planck de MIROVA (4,54325). Con eso calzan 28 de 30 pasadas saturadas; hoy, 3.
+
+**Qué se preparó.** `enable_v375_techo_367k`; rige sólo con `enable_v375_saturadas_al_techo`. Marca `v375_techo_367k`. Sigue sin ser una medición ni
+una cota, igual que el valor de hoy.
+
+**Prueba sellada, leída el 2026-12-29 (S250), en pasadas que no se habían usado.** CUMPLE: de 10 alertas con muestras saturadas calzaban 1 y calzan 10. En 2024 y 2025, SIN DATO: hay
+dos (run 52431964326).
+
+**Límites.** La primera saturada de las pasadas estudiadas es del 25-oct-2026. En su archivo hasta 2025 hay celdas solas con 4,6593: MIROVA pudo usar otro
+techo antes, y para 2025 falta probarlo.
+
+## D43: La caja sensible: MIROVA usa otra en VIIRS 375, y una más grande o doble en Chaitén, Copahue y Cordón Caulle. **EN PRUEBA, APAGADA EN PRODUCCIÓN (S250)** S249/S250
+
+**Qué es.** Cerca del cráter el detector acepta contrastes chicos; fuera de esa caja exige varias veces más. El lugar donde caen las alertas débiles de
+MIROVA dibuja su caja.
+
+- **VIIRS 375:** 14 x 14 celdas centradas en (X0, Y0), filas y columnas 60 a 73 de 134: la caja de 7 x 7 de VIIRS 750 en los mismos metros. La vía usa
+  13 x 13 en el cráter. En ocho volcanes acierta 346 de 348 pasadas de noche (hoy 334). En Tupungatito la del cráter funciona y sigue.
+- **VIIRS 375, Chaitén y Copahue:** 7 km de lado (centros de -3,5 a +3,5 km), porque el foco no está al centro. En Copahue no hay ningún caso previo en
+  este sensor: la idea viene de MODIS. Es la más débil.
+- **VIIRS 375, Cordón Caulle:** el cuadro central de 5 km más un rectángulo en el cráter de 2011 (x de -4000 a -250 m, y de +5000 a +8750 m). El
+  borde norte no se distingue entre 8000 y 8750.
+- **MODIS:** 7 x 7 en Chaitén y Copahue en vez de 5 x 5. En su archivo, 7 de 239 y 20 de 120 alertas de una celda caen justo a tres celdas del centro, y en
+  Láscar, Villarrica y Chillán ninguna. Con 7 x 7 salen tres pasadas con la cifra exacta. En todos los volcanes a la vez rompe 11 pasadas.
+
+**Prueba sellada, leída el 2026-12-29 (S250), en pasadas que no se habían usado.** La de 14 x 14 CUMPLE: gana 32 y no pierde ninguna, y da las mismas celdas y la misma radiancia que
+el archivo de MIROVA en 381 de 383 alertas del borde de 2022 a 2025 (hoy 349; run 52456163582). La de Cordón Caulle CUMPLE: 11 a 0 en 2026 y 6 a 0 en 2024 y
+2025, sin encender ninguna de 336 noches quietas (run 52447691138). La de 7 km de VIIRS 375 queda SIN DATO: ninguna pasada la distingue, y no se usa.
+
+Una sola medida da las tres cajas de siempre: 2,5 km alrededor de (X0, Y0) son 5 x 5 celdas en MODIS, 7 x 7 en VIIRS 750 y 14 x 14 en VIIRS 375.
+
+**Qué se preparó.** `enable_v375_caja_centro`, `enable_v375_caja_7km`, `enable_v375_caja_caulle` y `enable_modis_caja_propia`, independientes. La geometría
+está en metros en `cajas_sensibles` de `pipeline/grillas_mirova.yaml`, por sensor, interruptor y volcán: dar una caja a un volcán no toca código. La marca la
+lleva escrita (`v375_caja_2500m`, `v375_caja_3500m`, `v375_caja_2500m_r-4000_-250_5000_8750`, `modis_caja_3500m`): si la caja cambia, el record viejo no pasa
+por al día. VIIRS 750 no la usa: su caja sigue saliendo de `roi_v750`.
+
+**Límites.** En los volcanes fuera de los 11 la de 14 x 14 rige por omisión si se enciende, sin haberse medido: MIROVA no los publica. En MODIS no se
+distingue un cuadrado de 7 de un círculo de unos 4 km.
+
+## D44: El umbral de día en VIIRS 375: MIROVA exige 20 desviaciones lejos del cráter y 15 cerca; la vía, 15 en todas partes. Y un contraste mínimo de 0,04, no de 0,02. **EN PRUEBA, APAGADA EN PRODUCCIÓN (S250)** S249/S250
+
+**Qué es.** De día el suelo asoleado es desparejo y lejos del cráter esas manchas parecen focos. Con 20 fuera de la caja sensible las diurnas que calzan suben
+de 61 a 64 de 69 y las encendidas de más bajan de 10 a 2 de 71. Además hay un contraste mínimo fijo: en una tarde despejada y pareja la desviación es chica y
+manda él. Con 0,02 vemos celdas que MIROVA no cuenta; con 0,04, en NTI y ETI, cerca y lejos, se explican varias tardes de Nevados de Chillán. Con las dos reglas
+y las cajas de D43 calzan 392 de 396 alertas de las pasadas donde se buscaron (sin el mínimo ni las cajas propias, 382).
+
+**Prueba sellada, leída el 2026-12-29 (S250), en pasadas que no se habían usado.** Las 20 y 15 CUMPLEN: ganan 240 y pierden 1, y las tardes quietas encendidas bajan de 33 a 4 de 587
+(run 52431964326). El mínimo de 0,04 CUMPLE: gana 24 y no pierde ninguna; hace falta también lejos del cráter (run 52447691138). Con todo puesto, dan la cifra
+de MIROVA 340 de 362 alertas de día (hoy 77). De 2024 y 2025 no se puede juzgar: el archivo casi no trae alertas de día.
+
+**Qué se preparó.** `enable_v375_dia_20_15` y `enable_v375_piso_dia_004`, marcas `v375_dia_20_15` y `v375_piso_dia_004` (sólo en pasadas de día). **Límites.**
+SOSPECHA fuerte: las 20 y 15 las sostienen 11 pasadas, y el mínimo salió después de unas 300 variantes, siempre mirando las mismas pasadas; cada una tiene su
+prueba sellada en otras. No se aplica a MODIS ni a VIIRS 750.
+
+## D45: El NTI de MODIS con la banda 32. **EN PRUEBA, APAGADA EN PRODUCCIÓN (S250; mide lo que D20 dejó sin medir)** S249/S250
+
+**Qué es.** El detector compara el brillo en 4 micrones con el térmico. El paper de MIROVA usa el de 12 micrones (banda 32); la vía, el de 11 (banda 31).
+En un foco débil la diferencia decide si la celda pasa el umbral. En Terra de noche, donde la imagen ya es la de MIROVA, las pasadas de 2026 con su cifra
+suben de 58 a 63 de 66 con la híbrida.
+
+**Qué se preparó.** `modis_banda32_noche` y `modis_banda32_dia`, por separado, con tres valores: `apagada`; `hibrida` (NTI con la 32 y temperatura aparente
+con la 31, la que mejor reproduce) y `paper` (32 en todo). Marcas `modis_banda32_hibrida` y `modis_banda32_paper`. Si el lector no entrega la banda, es
+error; si el gránulo la trae vacía, la escena es no medida. Nunca se cae a la 31. La miniatura y el GeoTIFF muestran la banda que se usó.
+
+**Límites.** Se eligió mirando esas pasadas. En Aqua y de día el efecto es chico y parejo, y pierde tres alertas al borde del umbral (una de 2,78 MW). Los
+recortes de Aqua rápida rescatados del 21 al 28-dic-2026 no guardaron la banda 32: con ella encendida no se pueden medir tal como están.
+
+## D46: El corte por reflejo solar: MIROVA sólo anula la pasada en VIIRS 750; la vía, en los tres sensores. **EN PRUEBA PARA CÁLCULO, APAGADA EN PRODUCCIÓN (S250; amplía D37)** S249/S250
+
+**Qué es.** El Sol reflejado en un salar o una nube brilla en 4 micrones como si fuera calor. En el archivo público de MIROVA, bajo 12 grados hay 0 de 17.430
+detecciones diurnas en VIIRS 750, pero 1.000 en MODIS y 123 en VIIRS 375. En MODIS, dos pasadas de Láscar sin el corte dan su cifra al centésimo.
+En VIIRS 375, medidas el 2026-12-29 sin el corte y con las reglas D42 a D44, las siete alertas de noviembre y diciembre de 2026 con reflejo bajo 12 grados dan la
+cifra y la distancia de MIROVA (de 0,77 a 15,34 MW, todas a más de 10 km del centro).
+
+**Qué se preparó.** `enable_modis_sin_corte_reflejo` y `enable_v375_sin_corte_reflejo`, dos interruptores; VIIRS 750 no cambia con ninguno. Marcas
+`modis_sin_corte_reflejo` y `v375_sin_corte_reflejo`, sólo de día. **Límites.** Las 16 alertas de 2026 que se igualarían son reflejos lejanos (5,8 a 32,6 km):
+es sólo para cálculo, y publicarlas lo decide Nicolás. Un ángulo ausente sigue siendo escena no medida.
+
+**De D42 a D46, en común.** Aplica las reglas `pipeline/mirova_v750_codigo.py` según `pipeline/reglas_mirova.py`; el record las lista en
+`diag_codigo_mirova.reglas_mirova` y con todas apagadas es el de antes byte a byte. El perfil `_s172_retro_s250` enciende D42 a D45 para rehacer la
+historia; `aplicar_historia.py` exige la misma lista. Prueba: `tests/test_reglas_mirova_s250.py`; igualdad con los números congelados de la prueba sellada, sobre recortes reales:
+`experiments/_s250_reglas/`. Tag `pre-s250-reglas-mirova`.
+
+## D47: MIROVA arma su grilla con la fila 1 al sur y la vía con la fila 1 al norte: cambia el fondo bajo los focos de varias celdas en VIIRS. **EN PRUEBA, APAGADA EN PRODUCCIÓN (S250; confirma la sospecha 4 de D36)** S185/S250
+
+**Qué es.** Para restar el fondo, MIROVA tapa el foco y sus vecinas y rellena el hueco con lo que hay alrededor. Con un foco de cuatro celdas o más el hueco es un cuadrado
+grande y hay más de una forma igual de válida de trazar los triángulos que lo rellenan. MATLAB elige según el orden de las filas. S185 dejó anotado que la matriz de MIROVA
+podía ir de sur a norte; aquí se midió. La detección no cambia: son las mismas celdas.
+
+**Evidencia.** VIIRS 375, alertas con cuatro celdas o más: dan la cifra de MIROVA al redondeo 71 de 76 (hoy 67) en las diurnas y en los volcanes con caja propia, y 76 de 90
+(hoy 57) en un grupo cargado a las que fallaban. Contra el archivo público, el fondo calza a 0,02 % en 19 de 19 (hoy 17). La predicción se escribió antes de mirar VIIRS 750:
+en 386 alertas gana 32 y no pierde ninguna; con cuatro celdas o más dan la cifra 160 de 161 (hoy 150). Voltear las columnas o girar la grilla no mejora.
+CONFIRMADO. Con menos de cuatro celdas no cambia nada.
+
+**Qué se preparó.** `enable_viirs_fondo_desde_sur`, marca `viirs_fondo_desde_sur`, para VIIRS 375 y 750. MODIS no la usa: su fondo es la media de las vecinas (D41).

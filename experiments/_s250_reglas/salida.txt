@@ -1,0 +1,60 @@
+comparar_congelado.py, 2026-12-29. Congelados: ramas s249-prueba-v375, s249-prueba-modis y s250-prueba-v375b. Código anterior: origin/main e81ae24c4.
+«Iguales»: las mismas celdas alertadas y la potencia a 0,001 MW. «Distintas»: pasadas en que el brazo da otra cosa que el de referencia.
+
+1. REGLAS ENCENDIDAS contra reglas.py y reglas_b.py congelados
+
+MODIS (una de cada tres de las 797)
+pasadas: 266 {'día': 120, 'saturadas': 0, 'borde (cenit > 55)': 37, 'reflejo < 12': 8, 'Caulle': 4, 'Tupungatito': 4, 'Chaitén o Copahue': 13} | fuera de la franja: 0
+a7     iguales 266 de 266; distintas de hoy: 10 []
+h7     iguales 266 de 266; distintas de hoy: 22 []
+p7     iguales 266 de 266; distintas de hoy: 21 []
+a5     iguales 266 de 266; distintas de hoy: 0 []
+h5     iguales 266 de 266; distintas de hoy: 13 []
+p5     iguales 266 de 266; distintas de hoy: 13 []
+sr_a   iguales 8 de 8; distintas de hoy: 1 []
+sr_h   iguales 8 de 8; distintas de hoy: 1 []
+sr_p   iguales 8 de 8; distintas de hoy: 1 []
+
+VIIRS 375, las 17 pasadas de las 655 que la caja de 14 x 14 mueve
+pasadas: 17 {'día': 0, 'saturadas': 0, 'borde (cenit > 55)': 12, 'reflejo < 12': 0, 'Caulle': 0, 'Tupungatito': 0, 'Chaitén o Copahue': 1} | fuera de la franja: 0
+hoy    iguales 17 de 17; distintas de hoy: 0 []
+techo  iguales 17 de 17; distintas de hoy: 0 []
+caja   iguales 17 de 17; distintas de hoy: 17 []
+dia    iguales 17 de 17; distintas de hoy: 0 []
+tres   iguales 17 de 17; distintas de hoy: 17 []
+
+VIIRS 375, piso de día y cajas de Chaitén, Copahue y Caulle, puestas sobre las tres primeras (todas las pasadas que alguna regla mueve, todas las de esos volcanes y una muestra del resto)
+pasadas: 264 {'día': 91, 'saturadas': 30, 'borde (cenit > 55)': 110, 'reflejo < 12': 0, 'Caulle': 57, 'Tupungatito': 10, 'Chaitén o Copahue': 54} | fuera de la franja: 0
+hoy    iguales 264 de 264; distintas de tres: 60 []
+tres   iguales 264 de 264; distintas de tres: 0 []
+piso   iguales 264 de 264; distintas de tres: 6 []
+cajas  iguales 264 de 264; distintas de tres: 10 []
+todo   iguales 264 de 264; distintas de tres: 16 []
+
+Con la primera versión del código (cajas en celdas, antes del piso): VIIRS 375, 156 pasadas, techo, caja, dia y tres por separado
+pasadas: 156 {'día': 64, 'saturadas': 30, 'borde (cenit > 55)': 63, 'reflejo < 12': 0, 'Caulle': 30, 'Tupungatito': 30, 'Chaitén o Copahue': 0} | fuera de la franja: 0
+hoy    iguales 156 de 156; distintas de hoy: 0 []
+techo  iguales 156 de 156; distintas de hoy: 30 []
+caja   iguales 156 de 156; distintas de hoy: 0 []
+dia    iguales 156 de 156; distintas de hoy: 7 []
+tres   iguales 156 de 156; distintas de hoy: 35 []
+
+Ídem, MODIS, otras 266 pasadas
+pasadas: 266 {'día': 122, 'saturadas': 0, 'borde (cenit > 55)': 50, 'reflejo < 12': 6, 'Caulle': 4, 'Tupungatito': 6, 'Chaitén o Copahue': 13} | fuera de la franja: 0
+a7     iguales 266 de 266; distintas de hoy: 5 []
+h7     iguales 266 de 266; distintas de hoy: 16 []
+p7     iguales 266 de 266; distintas de hoy: 18 []
+a5     iguales 266 de 266; distintas de hoy: 0 []
+h5     iguales 266 de 266; distintas de hoy: 11 []
+p5     iguales 266 de 266; distintas de hoy: 13 []
+sr_a   iguales 6 de 6; distintas de hoy: 3 []
+sr_h   iguales 6 de 6; distintas de hoy: 3 []
+sr_p   iguales 6 de 6; distintas de hoy: 3 []
+
+2. TODO APAGADO contra el código anterior (record completo más miniatura y grilla)
+modis
+records idénticos byte a byte: 399 de 399 []
+v750
+records idénticos byte a byte: 145 de 145 []
+v375
+records idénticos byte a byte: 78 de 78 []

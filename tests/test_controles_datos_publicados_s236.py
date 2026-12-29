@@ -103,6 +103,14 @@ def test_cada_control_ve_su_defecto_y_no_tiene_excusa(codigo, cambio):
     assert codigo in codigos(r) and cd.causa(r, codigo) is None
 
 
+@pytest.mark.parametrize("reglas,avisa", [
+    (None, True), (["v375_techo_367k"], True), (["v375_sin_corte_reflejo"], False), (["modis_sin_corte_reflejo"], False)])
+def test_una_pasada_con_reflejo_medida_a_proposito_no_es_un_defecto(reglas, avisa):
+    """S250: sin el corte de reflejo el detector corre igual, y el record lo dice en reglas_mirova."""
+    r = sembrar({D: {"dayflag": 1, "sunglint": 5.0, "reglas_mirova": reglas}})
+    assert ("reflejo_solar_mal_declarado" in codigos(r)) is avisa
+
+
 def test_hay_siembra_para_todos_los_controles():
     import re
     fuente = (RAIZ / "scripts" / "controles_datos_publicados.py").read_text(encoding="utf-8")

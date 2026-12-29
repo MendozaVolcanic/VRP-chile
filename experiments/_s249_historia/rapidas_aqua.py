@@ -6,7 +6,9 @@ POR QUÉ. MIROVA publica Aqua con la versión rápida de NASA, que trae otra pos
 60 km son lo único que queda de esas pasadas: se miden con el mismo detector y pasan por el mismo almacén que el NRT.
 CONTROL: los recortes de la versión definitiva se miden igual y se guardan aparte, para compararlos campo por campo con el
 reproceso, que parte del archivo entero de NASA (comparar_definitivas.py). Si no fueran iguales, el recorte no serviría.
-No baja nada. Uso: python rapidas_aqua.py CARPETA_RECORTES SALIDA_RAPIDAS.json.gz SALIDA_DEFINITIVAS.json.gz
+BANDA 32 (S250): los recortes del 21 al 28-dic se guardaron sin ella. Con un perfil que la pide, el guion se detiene: medirlos
+con la 31 daría records que dicen una regla y traen la cifra de otra.
+No baja nada. Uso: python rapidas_aqua.py CARPETA_RECORTES SALIDA_RAPIDAS.json.gz SALIDA_DEFINITIVAS.json.gz [PERFIL]
 """
 import gzip
 import json
@@ -19,7 +21,7 @@ from datetime import datetime
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
-os.environ["VRP_PROFILE"] = "_s172_retro_s248"
+os.environ["VRP_PROFILE"] = sys.argv[4] if len(sys.argv) > 4 else "_s172_retro_s248"
 sys.path.insert(0, str(RAIZ))
 PAT = re.compile(r"a_(\w+?)_A(\d{7})\.(\d{4})_(rapida|definitiva)\.npz$")
 
@@ -48,7 +50,8 @@ def un_volcan(trabajo):
                 if pv != {"rapida": "nrt", "definitiva": "standard"}[version]:
                     raise SystemExit(f"ALTO: {f} dice {version} y su archivo es {nombre}")
                 r = MV.calcular_vrp_granulo(
-                    {"MIR": merge_mir_bands(z["b21"], z["b22"], True), "TIR": z["b31"]}, z["lat_mxd03"], z["lon_mxd03"],
+                    {"MIR": merge_mir_bands(z["b21"], z["b22"], True), "TIR": z["b31"], **({"TIR32": z["b32"]} if "b32" in z.files else {})},
+                    z["lat_mxd03"], z["lon_mxd03"],
                     {k: z[k] for k in ("sensor_zenith", "sensor_azimuth", "solar_zenith", "solar_azimuth")}, volcan,
                     o["vent_lat"], o["vent_lon"], o["inner_radius_km"], "MODIS_AQUA", familia="MODIS",
                     linea0=int(z["linea"][0, 0]))

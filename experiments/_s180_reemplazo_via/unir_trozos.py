@@ -34,7 +34,8 @@ from datetime import date, timedelta
 from pathlib import Path
 
 PERFIL = "_s172_retro_paquete"
-PERFILES = (PERFIL, "_s172_retro_s248")   # S249: el segundo es el detector vigente completo, sólo para los 11
+# S249: el segundo es el detector vigente completo, sólo para los 11. S250: el tercero le suma las reglas de MIROVA en prueba.
+PERFILES = (PERFIL, "_s172_retro_s248", "_s172_retro_s250")
 PAT = re.compile(r"^trozo-(?P<v>[A-Za-z]+)-(?P<i>\d+)-(?P<a>\d{4}-\d\d-\d\d)_(?P<b>\d{4}-\d\d-\d\d)-intento-(?P<n>\d+)$")
 
 

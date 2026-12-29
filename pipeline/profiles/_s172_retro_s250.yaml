@@ -1,0 +1,47 @@
+# FICHA SDA (Resolución CPLT N°372). Perfil de REPROCESO de la historia de los 11 volcanes principales, no de producción.
+# POR QUÉ (S250): es _s172_retro_s248 más las reglas de MIROVA que faltaban en VIIRS 375 y MODIS (D42 a D46). Se deja listo
+# antes de que las juzgue la prueba sellada en pasadas no vistas: lo que ella no adopte se apaga aquí ANTES de despachar. La
+# banda 32 va «paper» de noche y de día en forma PROVISORIA. El reflejo solar queda apagado: publicarlo lo decide Nicolás.
+# Los interruptores van escritos (A117): si producción cambia uno, este perfil no lo sigue en silencio y
+# tests/test_historia_s249.py cae. Cada record dice con qué reglas se midió (diag_codigo_mirova.reglas_mirova) y
+# experiments/_s249_historia/aplicar_historia.py --perfil _s172_retro_s250 exige que sean las de este archivo.
+extends: mirova_equivalent
+profile: _s172_retro_s250
+description: >
+  Reproceso de la historia de los 11 con el detector vigente y las reglas de MIROVA de S250, en carpeta propia.
+
+thresholds:
+  enable_v750_codigo_mirova: true
+  enable_v375_codigo_mirova: true
+  enable_modis_codigo_mirova: true
+  enable_viirs_triangulos_en_grados: true
+  enable_modis_filas_grados_fondo: true
+  enable_v375_saturadas_al_techo: true
+  enable_via_clase_desde_centro_grilla: true
+  enable_modis_geo_mxd03: false
+  enable_modis_crater_sin_dato: false
+  enable_modis_dist_desde_crater: false
+  # S250, las reglas en prueba
+  enable_v375_techo_367k: true
+  enable_v375_caja_centro: true
+  enable_v375_caja_7km: false     # su prueba quedó SIN DATO (run 52447691138): rige la central de 2,5 km
+  enable_v375_caja_caulle: true
+  enable_v375_dia_20_15: true
+  enable_v375_piso_dia_004: true
+  enable_v375_sin_corte_reflejo: false
+  enable_viirs_fondo_desde_sur: true
+  modis_banda32_noche: paper      # provisorio
+  modis_banda32_dia: paper        # provisorio
+  enable_modis_caja_propia: true
+  enable_modis_sin_corte_reflejo: false
+
+paths:
+  enable_daytime_modis: true
+  enable_daytime_viirs: true
+  enable_test1_path: false
+  enable_tests_23_prose_branch: true
+
+enable_modis_b22_primary: true
+
+output:
+  data_subdir: _s172_retro_s250
