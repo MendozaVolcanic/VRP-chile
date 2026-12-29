@@ -1802,7 +1802,7 @@ function celdaMirovaTabla(rec) {
   const tdMir = el("td");
   const conf = !!rec._mirova_confirmed;
   const pendRef = !conf && !!rec._mirova_pendiente, sinFila = !conf && !pendRef && !!rec._mirova_sin_fila;
-  tdMir.textContent = conf ? "▲" : pendRef ? "…" : sinFila ? "s/d" : "·";
+  tdMir.textContent = conf ? "▲" : pendRef ? "…" : "·";
   tdMir.style.color = conf ? "#6fd08c" : "var(--muted)";
   tdMir.style.textAlign = "center";
   tdMir.title = conf
