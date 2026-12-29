@@ -242,7 +242,7 @@ def _via(records: list, minimo: float) -> list[str]:
 
 
 def correr(nombres, dias, resumen, cobertura_dir, minimo: float = 1.0, minutos_max: float | None = None,
-           nocturno: bool = True) -> int:
+           nocturno: bool = True, recortes_dir: str | None = None) -> int:
     from scripts import run_pipeline as rp
     fetch, store = rp.fetch, rp.store
     todos = {v["name"]: v for v in rp.load_volcanoes()}
@@ -318,7 +318,9 @@ def correr(nombres, dias, resumen, cobertura_dir, minimo: float = 1.0, minutos_m
 
     escribir()
     fetch.auth()   # si no se puede entrar, se sabe ahora y no después de esperarlo por cada volcán
-    with imagenes.puestas():
+    from scripts.recortes_via import guardando
+    # S250: lo que recibe el detector queda guardado, para medir de nuevo sin bajar la imagen; no cambia la medición
+    with imagenes.puestas(), (guardando(recortes_dir) if recortes_dir else contextlib.nullcontext()) as recortes:
         terminado = all(un_dia(f, d) for f, d in zip(dias, textos))
         imagenes.nuevo_dia()
 
@@ -335,6 +337,8 @@ def correr(nombres, dias, resumen, cobertura_dir, minimo: float = 1.0, minutos_m
     malos = {f"{n} {d}": x for n, ds in estado.items() for d, x in ds.items() if x["estado"] != "completo"}
     for k, x in malos.items():
         print(f"  {x['estado']}: {k} | {'; '.join(x['motivos'])[:160]}")
+    if recortes_dir:
+        print(f"\nRecortes: {dict(recortes)}")
     print(f"\nImágenes: {imagenes.cuenta()}\nVolcán-día completos: {len(estado) * len(dias) - len(malos)} de "
           f"{len(estado) * len(dias)}")
     if malos:
@@ -351,6 +355,7 @@ def main(argv=None) -> int:
     ap.add_argument("--cobertura-dir", required=True)
     ap.add_argument("--minimo", type=float, default=1.0, help="C-vía mínima por volcán, día y sensor")
     ap.add_argument("--minutos-max", type=float, default=None, help="se detiene solo y deja escrito lo que faltó")
+    ap.add_argument("--recortes-dir", default=None, help="deja aquí el recorte de cada pasada, para medir de nuevo sin NASA")
     a = ap.parse_args(argv)
     if not a.profile.startswith(PREFIJO):
         ap.error(f"el perfil {a.profile!r} no empieza por {PREFIJO!r}")
@@ -363,7 +368,8 @@ def main(argv=None) -> int:
                    date_range(*(datetime.strptime(x, "%Y-%m-%d") for x in t.split(":")))})
     volcanes = [v.strip() for v in a.volcanes.split(",") if v.strip()]
     try:
-        return correr(volcanes, dias, a.resumen, a.cobertura_dir, minimo=a.minimo, minutos_max=a.minutos_max)
+        return correr(volcanes, dias, a.resumen, a.cobertura_dir, minimo=a.minimo, minutos_max=a.minutos_max,
+                      recortes_dir=a.recortes_dir)
     except ValueError as e:
         ap.error(str(e))
 
