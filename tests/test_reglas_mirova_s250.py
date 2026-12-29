@@ -525,9 +525,11 @@ def test_solo_el_perfil_de_reproceso_nuevo_tiene_reglas(monkeypatch):
     assert con == {"_s172_retro_s250"}
 
 
-def test_el_perfil_nuevo_enciende_todas_menos_el_reflejo(monkeypatch):
+def test_el_perfil_nuevo_enciende_lo_que_cumplio_su_prueba_y_modis_provisorio(monkeypatch):
+    """Fuera quedan el reflejo (lo decide el dueño) y la caja de 7 km de VIIRS 375 (su prueba sellada quedó SIN DATO)."""
     f = _de("_s172_retro_s250", monkeypatch)
-    assert {k: getattr(f, k) for k in APAGADO} == dict(TODO, ENABLE_V375_SIN_CORTE_REFLEJO=False, ENABLE_MODIS_SIN_CORTE_REFLEJO=False)
+    assert {k: getattr(f, k) for k in APAGADO} == dict(TODO, ENABLE_V375_CAJA_7KM=False, ENABLE_V375_SIN_CORTE_REFLEJO=False,
+                                                    ENABLE_MODIS_SIN_CORTE_REFLEJO=False)
 
 
 @pytest.mark.parametrize("perfil", ["mirova_equivalent", "_s172_retro_s248", "_s172_retro_s250"])

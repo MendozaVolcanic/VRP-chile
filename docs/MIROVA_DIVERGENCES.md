@@ -4182,6 +4182,9 @@ mano. La vía pone 4,65933, el máximo de escala de la guía de NASA (D38). Desp
 **Qué se preparó.** `enable_v375_techo_367k`; rige sólo con `enable_v375_saturadas_al_techo`. Marca `v375_techo_367k`. Sigue sin ser una medición ni
 una cota, igual que el valor de hoy.
 
+**Prueba sellada, leída el 2026-12-29 (S250), en pasadas que no se habían usado.** CUMPLE: de 10 alertas con muestras saturadas calzaban 1 y calzan 10. En 2024 y 2025, SIN DATO: hay
+dos (run 52431964326).
+
 **Límites.** La primera saturada de las pasadas estudiadas es del 25-oct-2026. En su archivo hasta 2025 hay celdas solas con 4,6593: MIROVA pudo usar otro
 techo antes, y para 2025 falta probarlo.
 
@@ -4199,6 +4202,10 @@ MIROVA dibuja su caja.
 - **MODIS:** 7 x 7 en Chaitén y Copahue en vez de 5 x 5. En su archivo, 7 de 239 y 20 de 120 alertas de una celda caen justo a tres celdas del centro, y en
   Láscar, Villarrica y Chillán ninguna. Con 7 x 7 salen tres pasadas con la cifra exacta. En todos los volcanes a la vez rompe 11 pasadas.
 
+**Prueba sellada, leída el 2026-12-29 (S250), en pasadas que no se habían usado.** La de 14 x 14 CUMPLE: gana 32 y no pierde ninguna, y da las mismas celdas y la misma radiancia que
+el archivo de MIROVA en 381 de 383 alertas del borde de 2022 a 2025 (hoy 349; run 52456163582). La de Cordón Caulle CUMPLE: 11 a 0 en 2026 y 6 a 0 en 2024 y
+2025, sin encender ninguna de 336 noches quietas (run 52447691138). La de 7 km de VIIRS 375 queda SIN DATO: ninguna pasada la distingue, y no se usa.
+
 Una sola medida da las tres cajas de siempre: 2,5 km alrededor de (X0, Y0) son 5 x 5 celdas en MODIS, 7 x 7 en VIIRS 750 y 14 x 14 en VIIRS 375.
 
 **Qué se preparó.** `enable_v375_caja_centro`, `enable_v375_caja_7km`, `enable_v375_caja_caulle` y `enable_modis_caja_propia`, independientes. La geometría
@@ -4215,6 +4222,10 @@ distingue un cuadrado de 7 de un círculo de unos 4 km.
 de 61 a 64 de 69 y las encendidas de más bajan de 10 a 2 de 71. Además hay un contraste mínimo fijo: en una tarde despejada y pareja la desviación es chica y
 manda él. Con 0,02 vemos celdas que MIROVA no cuenta; con 0,04, en NTI y ETI, cerca y lejos, se explican varias tardes de Nevados de Chillán. Con las dos reglas
 y las cajas de D43 calzan 392 de 396 alertas de las pasadas donde se buscaron (sin el mínimo ni las cajas propias, 382).
+
+**Prueba sellada, leída el 2026-12-29 (S250), en pasadas que no se habían usado.** Las 20 y 15 CUMPLEN: ganan 240 y pierden 1, y las tardes quietas encendidas bajan de 33 a 4 de 587
+(run 52431964326). El mínimo de 0,04 CUMPLE: gana 24 y no pierde ninguna; hace falta también lejos del cráter (run 52447691138). Con todo puesto, dan la cifra
+de MIROVA 340 de 362 alertas de día (hoy 77). De 2024 y 2025 no se puede juzgar: el archivo casi no trae alertas de día.
 
 **Qué se preparó.** `enable_v375_dia_20_15` y `enable_v375_piso_dia_004`, marcas `v375_dia_20_15` y `v375_piso_dia_004` (sólo en pasadas de día). **Límites.**
 SOSPECHA fuerte: las 20 y 15 las sostienen 11 pasadas, y el mínimo salió después de unas 300 variantes, siempre mirando las mismas pasadas; cada una tiene su
@@ -4237,6 +4248,8 @@ recortes de Aqua rápida rescatados del 21 al 28-dic-2026 no guardaron la banda 
 
 **Qué es.** El Sol reflejado en un salar o una nube brilla en 4 micrones como si fuera calor. En el archivo público de MIROVA, bajo 12 grados hay 0 de 17.430
 detecciones diurnas en VIIRS 750, pero 1.000 en MODIS y 123 en VIIRS 375. En MODIS, dos pasadas de Láscar sin el corte dan su cifra al centésimo.
+En VIIRS 375, medidas el 2026-12-29 sin el corte y con las reglas D42 a D44, las siete alertas de noviembre y diciembre de 2026 con reflejo bajo 12 grados dan la
+cifra y la distancia de MIROVA (de 0,77 a 15,34 MW, todas a más de 10 km del centro).
 
 **Qué se preparó.** `enable_modis_sin_corte_reflejo` y `enable_v375_sin_corte_reflejo`, dos interruptores; VIIRS 750 no cambia con ninguno. Marcas
 `modis_sin_corte_reflejo` y `v375_sin_corte_reflejo`, sólo de día. **Límites.** Las 16 alertas de 2026 que se igualarían son reflejos lejanos (5,8 a 32,6 km):
