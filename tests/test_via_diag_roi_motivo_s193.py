@@ -70,8 +70,12 @@ def _roi(familia, **kw):
     return rec["diag_codigo_mirova"]["roi"]
 
 
-def test_viirs375_dice_la_caja_c13_en_el_crater():
-    """(1) VIIRS 375 usa siempre caja_v375 (C13 en el cráter dentro de la ROI1 física): el diagnóstico lo dice."""
+def test_viirs375_dice_la_caja_que_uso(monkeypatch):
+    """(1) El diagnóstico dice la caja con que se midió. S250 (D43): producción usa la de 2,5 km en (X0, Y0); sin ella, y en los
+    volcanes sin MIROVA, sigue caja_v375 (C13 en el cráter dentro de la ROI1 física)."""
+    import pipeline.profile as PERFIL
+    assert _roi("VIIRS375") == "caja_2500m"
+    monkeypatch.setattr(PERFIL, "ENABLE_V375_CAJA_CENTRO", False)
     assert _roi("VIIRS375") == "c13_crater"
 
 

@@ -77,7 +77,10 @@ def test_el_perfil_difiere_de_produccion_solo_en_las_tres_vias_y_la_carpeta():
     assert distintas == (VIAS - PROD_ENCENDIDAS) | {"DATA_SUBDIR", "PROFILE_NAME", "ENABLE_DAYTIME_MODIS",
                                                     "ENABLE_DAYTIME_VIIRS",
                                                     "ENABLE_VIA_CLASE_DESDE_CENTRO_GRILLA",
-                                                    "ENABLE_V375_SATURADAS_AL_TECHO"}, sorted(distintas)
+                                                    "ENABLE_V375_SATURADAS_AL_TECHO",
+                                                    # S250: producción enciende seis reglas de MIROVA en VIIRS (D42, D43, D44 y D47) y este perfil las declara apagadas.
+                                                    "ENABLE_V375_TECHO_367K", "ENABLE_V375_CAJA_CENTRO", "ENABLE_V375_CAJA_CAULLE",
+                                                    "ENABLE_V375_DIA_20_15", "ENABLE_V375_PISO_DIA_004", "ENABLE_VIIRS_FONDO_DESDE_SUR"}, sorted(distintas)
     assert (prod["ENABLE_V375_SATURADAS_AL_TECHO"], sombra["ENABLE_V375_SATURADAS_AL_TECHO"]) == ("True", "False")
     assert (prod["ENABLE_VIA_CLASE_DESDE_CENTRO_GRILLA"], sombra["ENABLE_VIA_CLASE_DESDE_CENTRO_GRILLA"]) == ("True", "False")
     assert (prod["ENABLE_DAYTIME_MODIS"], sombra["ENABLE_DAYTIME_MODIS"]) == ("True", "False")

@@ -149,6 +149,14 @@ def test_la_definitiva_trae_el_metodo_nuevo_a_una_pasada_ya_guardada(guardar):
     assert r["vrp_mw"] == 2.5 and reglas(r) == NUEVAS and r["product_version"] == "standard"
 
 
+def test_una_pasada_real_saturada_da_la_cifra_de_mirova(tmp_path, monkeypatch):
+    """Nevados de Chillán, 2026-12-03 19:42 UTC, con el perfil de producción tal cual. MIROVA publicó 113,55 MW."""
+    rec = S217._correr(*S217._l1b_real(tmp_path))
+    assert rec["vrp_mw"] == pytest.approx(S217.MIROVA_MW, abs=0.01) and reglas(rec) == NUEVAS
+    monkeypatch.setattr(PERFIL, "ENABLE_V375_TECHO_367K", False)
+    assert abs(S217._correr(*S217._l1b_real(tmp_path))["vrp_mw"] - S217.MIROVA_MW) > 2, "control: con el tope de la escala no la da"
+
+
 def test_repetir_la_misma_version_no_reescribe_lo_guardado(guardar):
     for version in ("nrt", "standard"):
         r = guardar(rec(3.0, version), rec(2.5, version, NUEVAS))[0]

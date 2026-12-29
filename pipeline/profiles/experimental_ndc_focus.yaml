@@ -27,14 +27,6 @@ description: >
   Foco del crater Nicanor (NdC), v2: deteccion IDENTICA a la replica, solo el
   umbral mas bajo (0.005 MW). El recorte espacial vive en el analisis.
 thresholds:
-  # S250: producción enciende en VIIRS seis reglas de MIROVA que cumplieron su prueba (D42, D43, D44 y D47); este perfil
-  # es el detector anterior congelado, que no las usa, y queda fijo (A117). Lo vigila tests/test_encender_viirs_s250.py.
-  enable_v375_techo_367k: false
-  enable_v375_caja_centro: false
-  enable_v375_caja_caulle: false
-  enable_v375_dia_20_15: false
-  enable_v375_piso_dia_004: false
-  enable_viirs_fondo_desde_sur: false
   # S177 B1: el PR B1 enciende la via «codigo MIROVA» en VIIRS 375 de la replica. Este perfil congela la produccion de
   # antes de K y corre VIIRS 375 de Chillan desde nrt.yml: si heredara la via dejaria de ser lo que dice ser (A117). Se
   # declara apagada, separada de la de VIIRS 750 (B2, tras la de MODIS) por lineas existentes (hallazgo 208). Lo
@@ -60,6 +52,14 @@ thresholds:
   # significado no dependa de la replica (A117). Separada de la de VIIRS 375 (B1) por lineas existentes (hallazgo
   # 208). Lo vigila tests/test_guard_v750_codigo_mirova_encendido_s177.py.
   enable_v750_codigo_mirova: false
+  # S250: producción enciende en VIIRS seis reglas de MIROVA que cumplieron su prueba (D42, D43, D44 y D47); este perfil
+  # es el detector anterior congelado, que no las usa, y queda fijo (A117). Lo vigila tests/test_encender_viirs_s250.py.
+  enable_v375_techo_367k: false
+  enable_v375_caja_centro: false
+  enable_v375_caja_caulle: false
+  enable_v375_dia_20_15: false
+  enable_v375_piso_dia_004: false
+  enable_viirs_fondo_desde_sur: false
 sensors:
   modis: false
   viirs_375: true

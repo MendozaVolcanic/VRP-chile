@@ -190,6 +190,8 @@ def test_granulo_sano_record_identico_al_de_antes(familia, monkeypatch):
     monkeypatch.setattr(_perfil, "ENABLE_V375_SATURADAS_AL_TECHO", False, raising=False)
     # S248: el dorado se grabó con los triángulos de VIIRS en metros
     monkeypatch.setattr(_perfil, "ENABLE_VIIRS_TRIANGULOS_EN_GRADOS", False)
+    from test_v375_saturadas_al_techo_s217 import sin_reglas_s250
+    sin_reglas_s250(monkeypatch)   # S250: y sin las reglas de VIIRS que producción enciende
     monkeypatch.setattr(_perfil, "ENABLE_MODIS_FILAS_GRADOS_FONDO", False)
     esperado = json.loads(GOLDEN.read_text(encoding="utf-8"))[familia]
     rec = _sin_claves_nuevas(_correr(_granulo(familia), familia))
