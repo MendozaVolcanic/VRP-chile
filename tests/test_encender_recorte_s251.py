@@ -1,0 +1,378 @@
+# -*- coding: utf-8 -*-
+"""S251: producción mide el borde de la escena como MIROVA (D48 y D49), y el tablero y los controles lo saben.
+
+EL FENÓMENO. En el marco del cuadro el valor de una celda sale en parte de suelo que está afuera; MIROVA lo bota antes. Y MODIS, mirando
+muy de lado, ve a veces menos de la mitad de la escena: MIROVA la mide igual. En producción eso vale para MODIS y VIIRS 375; VIIRS 750
+sigue igual porque su prueba sellada NO CUMPLE.
+
+QUÉ VIGILA. (1) Qué perfiles llevan las cuatro reglas, escrito y no heredado (A117). (2) VIIRS 750 mide lo mismo. (3) Una pasada con
+más de la mitad vacía no sale como error, y tampoco como noche tranquila si el cráter quedó fuera de lo que se vio. (4) El tablero
+marca este segundo escalón sin perder el primero, y sus globos no afirman la regla vieja. Los nulos llevan un control que da distinto.
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+RAIZ = Path(__file__).resolve().parents[1]
+for _d in (RAIZ, RAIZ / "scripts", RAIZ / "tests"):
+    sys.path.insert(0, str(_d))
+import banco_paridad as bp  # noqa: E402
+import comparacion_via_k as cvk  # noqa: E402
+import controles_datos_publicados as cd  # noqa: E402
+import pipeline.profile as PERFIL  # noqa: E402
+import pipeline.reglas_mirova as RG  # noqa: E402
+import scripts.auto_audit_weekly as aa  # noqa: E402
+import scripts.build_serie_json as serie  # noqa: E402
+import test_encender_viirs_s250 as S250  # noqa: E402
+import test_recorte_cuadro_s251 as S251  # noqa: E402
+from test_cambio_detector_s153 import HAY_NODE, node  # noqa: E402
+
+FRONT = RAIZ / "frontend"
+CUATRO = ("enable_modis_recorte_cuadro", "enable_v375_recorte_cuadro", "enable_modis_sin_corte_media_escena",
+          "enable_modis_fondo_nulo_por_vecinas")
+V750 = "enable_v750_recorte_cuadro"
+CINCO = (*CUATRO, V750)
+PROD, HISTORIA, ANTERIOR = "mirova_equivalent", "_s172_retro_s251", "_s172_retro_s250"
+# los que no siguen a producción: escriben las cinco en false. El laboratorio también: nadie midió ahí estas reglas.
+FIJOS = (*S250.FIJOS, *sorted(S250.LAB), ANTERIOR, "_s172_retro_prelim_s251")
+MARCAS = set(S251.MARCAS.values())
+con_node = pytest.mark.skipif(not HAY_NODE, reason="el módulo se prueba con node")
+
+
+# ------------------------------------------------------------------------------------------------ 1. perfiles
+def constantes(perfil):
+    codigo = ("import json, pipeline.profile as p; f = lambda v: sorted(map(str, v)) if isinstance(v, (set, frozenset)) else repr(v); "
+              "print('@@' + json.dumps({k: f(v) for k, v in vars(p).items() if k.isupper()}))")
+    r = subprocess.run([sys.executable, "-c", codigo], cwd=RAIZ, env=dict(os.environ, VRP_PROFILE=perfil), capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr[-2000:]
+    return json.loads(r.stdout.split("@@")[1])
+
+
+def distintas(a, b):
+    a, b = constantes(a), constantes(b)
+    return {k for k in a.keys() | b.keys() if a.get(k) != b.get(k)}
+
+
+def test_produccion_mide_con_las_mismas_reglas_que_el_reproceso_de_la_historia():
+    """Comparado como lo lee el código (A89). Si difirieran en algo más, la historia rehecha dejaría un escalón propio."""
+    assert distintas(PROD, HISTORIA) == {"PROFILE_NAME", "DATA_SUBDIR"}
+    assert distintas(PROD, ANTERIOR) == {"PROFILE_NAME", "DATA_SUBDIR"} | {k.upper() for k in CUATRO}, "control: sí ve las cuatro"
+
+
+def test_produccion_escribe_las_cinco_y_viirs_750_queda_apagado():
+    t = S250.escrito(PROD)
+    assert {k: t.get(k) for k in CINCO} == {**dict.fromkeys(CUATRO, True), V750: False}
+
+
+@pytest.mark.parametrize("perfil", FIJOS)
+def test_los_perfiles_fijos_lo_escriben_apagado(perfil):
+    assert {k: S250.escrito(perfil).get(k) for k in CINCO} == dict.fromkeys(CINCO, False)
+
+
+def test_solo_las_llevan_produccion_su_historia_y_los_brazos_antiguos_que_la_extienden(monkeypatch):
+    """Los brazos antiguos (los de S217) heredan todo de producción desde siempre y nadie los corre. Uno nuevo tiene que entrar aquí."""
+    con = set()
+    for n in sorted(PERFIL.VALID_PROFILES):
+        t = S250.umbrales(n, monkeypatch)
+        puestas = {k for k in CINCO if t.get(k)}
+        assert puestas in (set(), set(CUATRO)), (n, puestas)
+        if puestas and t.get("enable_v375_codigo_mirova"):
+            con.add(n)
+    assert con == S250.S217.PERFILES_CON_TECHO_Y_VIA_375 - set(FIJOS) and {PROD, HISTORIA} <= con
+
+
+@pytest.mark.parametrize("familia,suma", [("MODIS", MARCAS), ("VIIRS375", {"recorte_cuadro_grilla"}), ("VIIRS750", set())])
+def test_que_agrega_en_cada_sensor(monkeypatch, familia, suma):
+    for v in S250.GRILLAS:
+        for dia in (0, 1):
+            a, b = (set(S250.vigentes(p, monkeypatch, v, familia, dia)) for p in (ANTERIOR, PROD))
+            assert b - a == suma and a <= b, (v, dia)
+
+
+# ------------------------------------------------------------------------------------------------ 2. pasadas reales
+@pytest.fixture
+def como(monkeypatch):
+    return lambda perfil: S251._con_el_perfil(monkeypatch, perfil)
+
+
+def test_viirs_750_no_cambia_y_las_pasadas_del_borde_dan_la_cifra_de_mirova(como):
+    como(ANTERIOR)
+    antes = {c: S251.real(c) for c in S251.CASOS}
+    como(PROD)
+    hoy = {c: S251.real(c) for c in S251.CASOS}
+    v750 = "isluga_19sep_noaa21_750"
+    assert repr(hoy.pop(v750)) == repr(antes[v750])
+    for c, r in hoy.items():
+        assert abs(r["vrp_mw"] - S251.CASOS[c][4]) <= 0.01, c
+    assert antes["copahue_2022_terra"]["vrp_mw"] == 0.0 and antes["isluga_12sep_terra"]["vrp_mw"] != hoy["isluga_12sep_terra"]["vrp_mw"], "control"
+
+
+def test_caulle_16mar_con_los_pixeles_nativos_no_vuelve(como, monkeypatch):
+    """La pasada que originó la regla de S192 (MIROVA la dejó en 0; recorte de la imagen de NASA). La quitó el método de S248: con el de
+    marzo la alertada reaparece, así que el 0 de hoy no es que la prueba no vea nada."""
+    ruta, = (RAIZ / "tests" / "datos_s251_encender" / "PuyehueCordonCaulle").glob("MODIS__MOD021KM.A2026075.0310*.npz")
+    def r():
+        return S251.RV.medir(ruta, S251.T.V["PuyehueCordonCaulle"], "MODIS_TERRA")
+    for perfil in (ANTERIOR, PROD):
+        como(perfil)
+        x = r()
+        assert (x["vrp_mw"], x["n_anomalous_pixels"], x["diag_codigo_mirova"]["motivo_vacio"]) == (0.0, 0, None), perfil
+    como("_s172_retro_paquete")
+    monkeypatch.setattr(PERFIL, "ENABLE_MODIS_FILAS_GRADOS_FONDO", False)
+    d = r()["diag_codigo_mirova"]
+    assert d["motivo_vacio"] == "fondo_no_estimado" and d["alertados_sin_fondo"] == 1
+
+
+# ------------------------------------------------------------------------------------------------ 3. media escena: ni error ni calma
+def test_copahue_con_la_mitad_vacia_pasa_los_controles_de_lo_publicado(como):
+    """54 % de la escena vacía y 59,9 MW: la potencia, los pases y el fondo calzan entre sí."""
+    como(PROD)
+    r = S251.real("copahue_2022_terra")
+    v = cd.volcanes(RAIZ)["Copahue"]
+    # la pasada es de 2022 y los controles miran desde 2025: misma hora y día del año, para que el Sol calce
+    r.update(sensor="MODIS_TERRA", datetime_utc="2026-04-17 03:10", granule="MOD021KM.A2026107.0310.061.2026107120000.hdf",
+             product_version="standard", processed_utc="2026-04-18T00:00:00Z", regimen={"perfil": PROD})
+    malos = set(cd.controlar(r, v, cd.datetime(2026, 12, 30), {}))
+    assert r["diag_codigo_mirova"]["celdas_sin_dato"] > 51 * 51 / 2 and r["vrp_mw"] > 59
+    assert malos == set(), malos
+    assert "potencia_distinta_a_sus_radiancias" in cd.controlar(dict(r, vrp_mw=50.0), v, cd.datetime(2026, 12, 30), {}), "control"
+
+
+def media_escena(hasta_km, sin_posicion=True, foco=False):
+    """Terra que ve sólo hasta `hasta_km` al este del centro, medida con lo de producción; como en la orilla real, sin posición tampoco."""
+    rad, la, lo, ang = S251._media(foco=foco, hasta_km=hasta_km)
+    if sin_posicion:
+        nada = ~np.isfinite(rad["MIR"])
+        la, lo = np.where(nada, np.nan, la), np.where(nada, np.nan, lo)
+    r = S251.T.correr("MODIS", gr=(rad, la, lo, ang))
+    return dict(r, sensor="MODIS_TERRA", datetime_utc="2026-11-13 03:10")
+
+
+def test_sin_el_crater_a_la_vista_no_cuenta_como_noche_tranquila(como, monkeypatch, tmp_path):
+    """La orilla pasa a 2 km del cráter: quedan celdas del 7 x 7 con dato, así que el record no lleva motivo, y el cráter no se vio."""
+    como(PROD)
+    ciega, vista = media_escena(-2.0), media_escena(3.5)
+    for r in (ciega, vista):
+        d = r["diag_codigo_mirova"]
+        assert d["motivo_vacio"] is None and r["vrp_mw"] == 0.0 and r["n_anomalous_pixels"] == 0
+    assert ciega["diag_codigo_mirova"]["crater_sin_posicion"] and not vista["diag_codigo_mirova"]["crater_sin_posicion"]
+    assert ciega["diag_codigo_mirova"]["celdas_sin_dato"] >= 1300
+    assert bp.es_escena_invalida(ciega) and not bp.es_escena_invalida(vista)
+
+    vista["datetime_utc"] = "2026-11-13 05:20"
+    for vol in bp.VOLS:
+        (tmp_path / f"{vol}.json").write_text(json.dumps({"records": [ciega, vista] if vol == "Villarrica" else []}), encoding="utf-8")
+    assert cvk.escenas_sin_medir(tmp_path) == {("Villarrica", "MODIS_TERRA", "2026-11-13 03:10")}
+
+
+@con_node
+def test_el_banco_y_la_auditoria_semanal_la_dejan_fuera(como, tmp_path):
+    como(PROD)
+    ciega, vista = media_escena(-2.0), dict(media_escena(3.5), datetime_utc="2026-11-13 05:20")
+    for vol in bp.VOLS:
+        (tmp_path / f"{vol}.json").write_text(json.dumps({"records": [ciega, vista] if vol == "Villarrica" else []}), encoding="utf-8")
+    recs = bp.cargar_nuestros(bp._coords_por_volcan(), bp.inner_desde_html(), ("2026-11-13", "2026-11-13"), data=tmp_path,
+                              excluir_escenas_invalidas=True)
+    assert [r["dt"].hour for r in recs] == [5]
+
+
+REC = {"sensor": "MODIS_TERRA", "vrp_mw": 0.0, "n_anomalous_pixels": 0, "via_codigo_mirova": True}
+D = {"motivo_vacio": None, "celdas_sin_dato": 1400, "crater_sin_posicion": True, "px_mir_hueco_crater": 0, "reglas_mirova": sorted(MARCAS)}
+
+
+@pytest.mark.parametrize("cambio,diag,fuera", [
+    ({}, {}, True), ({}, {"crater_sin_posicion": False, "px_mir_hueco_crater": 3}, True),
+    ({}, {"crater_sin_posicion": False}, False),                                 # más de la mitad vacía, con el cráter a la vista
+    ({}, {"celdas_sin_dato": 1299}, False),                                      # como siempre: sólo lo que antes salía por media escena
+    ({}, {"reglas_mirova": ["modis_banda32_hibrida"]}, False), ({}, {"reglas_mirova": None}, False),
+    ({"vrp_mw": 2.0, "n_anomalous_pixels": 1}, {}, False)])                      # vio calor: es una medición
+def test_cuando_una_media_escena_no_cuenta(cambio, diag, fuera):
+    assert bp.es_escena_invalida({**REC, **cambio, "diag_codigo_mirova": {**D, **diag}}) is fuera
+
+
+def test_la_auditoria_semanal_usa_la_regla_del_banco():
+    import inspect
+    assert "from banco_paridad import es_escena_invalida" in inspect.getsource(aa)
+
+
+# ------------------------------------------------------------------------------------------------ 4. tablero: la línea
+REQ = S250.REQ
+S250_MARCA, MODIS, V375, V7 = ["viirs_fondo_desde_sur"], "MODIS_AQUA", "VIIRS_NOAA21", "VIIRS_NOAA20_750"
+BORDE = {MODIS: sorted(MARCAS), V375: ["recorte_cuadro_grilla"], V7: []}
+DE_250 = "VIIRS y MODIS: cambio de método"
+DE_251 = ["VIIRS 375 y MODIS: ya no usan suelo de fuera del cuadro", "MODIS: mide aunque falte media imagen"]
+
+
+def r(dt, nivel, sensor, proc=None):
+    """nivel 0: sin reglas; 1: las de S250; 2: además las del borde, en los sensores que las llevan."""
+    reglas = (S250_MARCA if nivel else []) + (BORDE[sensor] if nivel == 2 else [])
+    return {"datetime_utc": f"2026-12-{dt} 05:00", "sensor": sensor, "via_codigo_mirova": True, "processed_utc": proc,
+            "diag_codigo_mirova": {"motivo_vacio": None, **({"reglas_mirova": reglas} if reglas else {})}}
+
+
+def serie_de(*pasos, sensores=(MODIS, V375, V7)):
+    return [r(dt, nivel, s) for s in sensores for dt, nivel in pasos]
+
+
+def dibujar(*volcanes, etiqueta=None, ancho=None):
+    """[textos, cambios por sensor]; ancho: cuánto mide cada letra, para probar el rótulo corto."""
+    js = REQ + "const d = docFalso();" + "".join(f"M.notarRecords({json.dumps(v)}, d);" for v in volcanes) + f"""
+    const c = chartFalso("time", Date.parse("2026-12-01T00:00:00Z"), Date.parse("2027-01-31T00:00:00Z"));
+    c.data = {{ datasets: {json.dumps([{"label": etiqueta}] if etiqueta else [{}])} }};
+    if ({json.dumps(ancho)}) c.ctx.measureText = t => ({{ width: t.length * {json.dumps(ancho)} }});
+    M.crearPluginReglas().afterDatasetsDraw(c);
+    const o = {{}}; for (const f of ["MODIS", "VIIRS375", "VIIRS750"]) o[f] = M.cambiosReglas(f).map(x => x.utc.slice(8, 10) + " " + x.hacia);
+    process.stdout.write(JSON.stringify([c.trazos.filter(x => x[0] === "fillText").map(x => x[1]), o]));"""
+    return node(js)
+
+
+@con_node
+def test_sin_reglas_o_con_las_mismas_en_toda_la_serie_no_hay_linea():
+    for nivel in (0, 1, 2):
+        assert dibujar(serie_de(("10", nivel), ("28", nivel)))[0] == []
+
+
+@con_node
+def test_con_lo_de_s250_sale_solo_la_primera():
+    textos, o = dibujar(serie_de(("10", 0), ("28", 1), ("29", 1)))
+    assert textos == [DE_250] and o == {k: ["28 nuevas"] for k in o}
+
+
+@con_node
+def test_el_segundo_escalon_se_suma_al_primero_y_dice_que_cambia_y_donde():
+    """Un día de diferencia: no se funden en una, porque cambian cosas distintas."""
+    textos, o = dibujar(serie_de(("10", 0), ("28", 1), ("29", 2), ("30", 2)))
+    assert textos == [DE_250, *DE_251]
+    assert o == {"MODIS": ["28 nuevas", "29 borde"], "VIIRS375": ["28 nuevas", "29 borde"], "VIIRS750": ["28 nuevas"]}
+
+
+@con_node
+def test_con_la_historia_rehecha_con_s250_queda_solo_el_segundo():
+    assert dibujar(serie_de(("10", 1), ("29", 2)))[0] == DE_251
+    assert dibujar(serie_de(("10", 2), ("29", 2)))[0] == []
+
+
+@con_node
+def test_si_la_serie_salta_de_una_vez_se_dicen_los_dos():
+    textos, o = dibujar(serie_de(("10", 0), ("29", 2)))
+    assert textos == [DE_250, *DE_251] and o["VIIRS750"] == ["29 nuevas"]
+
+
+@con_node
+def test_mezcla_de_volcanes_una_linea_por_escalon():
+    """Uno ya rehecho, uno con lo de S250, uno que salta de una vez y uno sin pasada nueva: la línea va en la primera de cada escalón."""
+    textos, o = dibujar(serie_de(("10", 2), ("29", 2)), serie_de(("10", 0), ("27", 1), ("30", 2)), serie_de(("10", 0), ("29", 2)),
+                        serie_de(("10", 0), ("28", 0)))
+    assert textos == [DE_250, *DE_251] and o["MODIS"] == ["27 nuevas", "29 borde"] and o["VIIRS750"] == ["27 nuevas"]
+
+
+@con_node
+def test_cada_grafico_habla_solo_de_su_sensor():
+    v = serie_de(("10", 1), ("29", 2))
+    assert dibujar(v, etiqueta="VIIRS 375m")[0] == ["VIIRS 375: ya no usa suelo de fuera del cuadro"]
+    assert dibujar(v, etiqueta="MODIS (1km)")[0] == ["MODIS: ya no usa suelo de fuera del cuadro", DE_251[1]]
+    assert dibujar(v, etiqueta="VIIRS 750m")[0] == []
+
+
+@con_node
+def test_si_se_revierte_lo_del_borde_se_dice():
+    v = [dict(x, processed_utc=x["datetime_utc"]) for x in serie_de(("10", 1), ("20", 2), ("30", 1))]
+    assert dibujar(v)[0] == [*DE_251, "VIIRS 375 y MODIS: vuelve el borde anterior"]
+
+
+@con_node
+def test_una_pasada_nueva_procesada_antes_del_cambio_no_es_una_vuelta_atras():
+    """La del 27 se midió de nuevo con su versión definitiva, ya con las reglas; la del 28 se había medido antes de encenderlas."""
+    v = [r("10", 1, MODIS, "2026-12-10T08:00:00Z"), r("27", 2, MODIS, "2026-12-30T08:00:00Z"), r("28", 1, MODIS, "2026-12-28T08:00:00Z")]
+    assert dibujar(v)[0] == ["MODIS: ya no usa suelo de fuera del cuadro", DE_251[1]]
+    v[2]["processed_utc"] = "2026-12-31T08:00:00Z"
+    assert dibujar(v)[0][-1] == "MODIS: vuelve el borde anterior", "control"
+
+
+@con_node
+def test_si_el_texto_no_cabe_va_el_corto():
+    v = serie_de(("10", 1), ("29", 2))
+    assert dibujar(v, ancho=1)[0] == DE_251
+    assert dibujar(v, ancho=5)[0] == ["VIIRS 375 y MODIS: nuevo borde"]
+
+
+@con_node
+def test_las_marcas_que_mira_el_tablero_son_las_que_produccion_agrega(monkeypatch):
+    (m,) = node(REQ + "process.stdout.write(JSON.stringify([M.MARCAS_BORDE]));")
+    suma = set()
+    for f in S250.FAMILIAS:
+        suma |= set(S250.vigentes(PROD, monkeypatch, "Lascar", f, 0)) - set(S250.vigentes(ANTERIOR, monkeypatch, "Lascar", f, 0))
+    assert sorted(m) == sorted(suma) == sorted(MARCAS)
+
+
+def test_acerca_de_explica_la_linea_y_no_dice_que_la_serie_es_de_un_solo_metodo():
+    t = " ".join((FRONT / "index.html").read_text(encoding="utf-8").split())
+    assert "sin escalón por cambio de método" not in t
+    assert "una línea gris" in t and "suelo de fuera del cuadro" in t
+
+
+# ------------------------------------------------------------------------------------------------ 5. tablero: los globos
+def globos(sensor, motivo, reglas):
+    e = {"sensor": sensor, "datetime_utc": "2026-12-30 03:10", "motivo_vacio": motivo, "vrp_mw": 0}
+    rec = {**e, "diag_codigo_mirova": {"motivo_vacio": motivo, "reglas_mirova": reglas}}
+    js = f"""const CraterNoMedido = require({json.dumps(str(FRONT / 'crater_no_medido.js'))});
+    const leer = f => require("fs").readFileSync({json.dumps(str(FRONT))} + "/" + f, "utf8"), idx = leer("index.html").replace(/\\r/g, "");
+    const funcion = n => {{ const i = idx.indexOf("\\nfunction " + n + "("); return idx.slice(i, idx.indexOf("\\n}}\\n", i) + 3); }};
+    const [Miniaturas, rotuloPasadaSinPublicar] = new Function("CraterNoMedido", leer("miniaturas.js") + funcion("escenaSinDato") +
+      funcion("rotuloPasadaSinPublicar") + "; return [Miniaturas, rotuloPasadaSinPublicar];")(CraterNoMedido);
+    const rec = {json.dumps(rec)}, e = {json.dumps(e)};
+    process.stdout.write(JSON.stringify([Miniaturas._estado(e, {{ recordDe: () => rec }}).title, rotuloPasadaSinPublicar(rec).title, Miniaturas._estado(e, {{}}).title]));"""
+    return node(js)
+
+
+TODAS = sorted(MARCAS)
+
+
+@con_node
+def test_escena_invalida_en_modis_no_dice_que_mirova_tampoco_la_mide():
+    for t in globos("MODIS_TERRA", "escena_invalida", ["modis_banda32_hibrida"])[:2]:
+        assert "la mitad o más" in t and "MIROVA tampoco" not in t and "MIROVA sí mide" in t
+    for t in globos("MODIS_TERRA", "escena_invalida", TODAS)[:2]:
+        assert "ninguna celda" in t and "la mitad o más" not in t and "MIROVA tampoco" not in t
+    for t in globos("VIIRS_NOAA20", "escena_invalida", ["recorte_cuadro_grilla"]):
+        assert "la mitad o más" in t and "MIROVA tampoco la mide" in t, "control: en VIIRS la regla sigue"
+
+
+@con_node
+def test_crater_no_evaluable_no_nombra_un_corte_que_ya_no_existe():
+    for sensor in ("MODIS_TERRA", "VIIRS_NOAA20"):
+        t = globos(sensor, "crater_no_evaluado", TODAS)[0]
+        assert "media grilla" not in t and "el cráter no se miró" in t and "borde de la franja" in t
+
+
+@con_node
+def test_fondo_no_estimado_en_modis_dice_que_paso_con_cada_regla():
+    viejo, nuevo = globos("MODIS_TERRA", "fondo_no_estimado", ["modis_banda32_hibrida"]), globos("MODIS_TERRA", "fondo_no_estimado", TODAS)
+    for t in viejo[:2]:
+        assert "no hubo suelo vecino" not in t and "MIROVA mide algunas" in t
+    for t in nuevo[:2]:
+        assert "no hubo suelo vecino" in t and "MIROVA mide algunas" not in t
+
+
+@con_node
+def test_en_modis_un_foco_junto_a_un_hueco_no_se_suma_con_fondo_cero():
+    """Desde S248 MODIS resta la media de las vecinas: el aviso «puede estar sobreestimada» sería falso. En VIIRS sigue valiendo."""
+    base = {"via_codigo_mirova": True, "vrp_mw": 3.0, "n_anomalous_pixels": 3,
+            "diag_codigo_mirova": {"motivo_vacio": None, "alertados_sin_fondo": 1, "L_bk": 0.3}}
+    m = {**base, "sensor": "MODIS_TERRA", "diag_codigo_mirova": {**base["diag_codigo_mirova"], "fondo": "vecinas"}}
+    casos = [m, {**base, "sensor": "MODIS_TERRA"}, {**base, "sensor": "VIIRS_NOAA20"}, serie.liviano(m)]
+    o = node(f"""const C = require({json.dumps(str(FRONT / 'crater_no_medido.js'))});
+    process.stdout.write(JSON.stringify({json.dumps(casos)}.map(r => C.fondoNoEstimado(r))));""")
+    assert o[0] is None and o[3] is None and o[1]["n"] == o[2]["n"] == 1
+
+
+def test_lo_nuevo_del_tablero_no_lleva_guiones_largos():
+    for f in ("cambio_detector.js", "miniaturas.js", "crater_no_medido.js"):
+        t = (FRONT / f).read_text(encoding="utf-8")
+        assert not re.search("[\u2013\u2014]", t), f

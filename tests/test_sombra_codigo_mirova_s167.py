@@ -81,7 +81,10 @@ def test_el_perfil_difiere_de_produccion_solo_en_las_tres_vias_y_la_carpeta():
                                                     # S250: producción enciende nueve reglas de MIROVA (D42 a D45 y D47) y este perfil las declara apagadas.
                                                     "ENABLE_V375_TECHO_367K", "ENABLE_V375_CAJA_CENTRO", "ENABLE_V375_CAJA_CAULLE",
                                                     "ENABLE_V375_DIA_20_15", "ENABLE_V375_PISO_DIA_004", "ENABLE_VIIRS_FONDO_DESDE_SUR",
-                                                    "MODIS_BANDA32_NOCHE", "MODIS_BANDA32_DIA", "ENABLE_MODIS_CAJA_PROPIA"}, sorted(distintas)
+                                                    "MODIS_BANDA32_NOCHE", "MODIS_BANDA32_DIA", "ENABLE_MODIS_CAJA_PROPIA",
+                                                    # S251: y las cuatro del borde de la escena (D48 y D49).
+                                                    "ENABLE_MODIS_RECORTE_CUADRO", "ENABLE_V375_RECORTE_CUADRO",
+                                                    "ENABLE_MODIS_SIN_CORTE_MEDIA_ESCENA", "ENABLE_MODIS_FONDO_NULO_POR_VECINAS"}, sorted(distintas)
     assert (prod["ENABLE_V375_SATURADAS_AL_TECHO"], sombra["ENABLE_V375_SATURADAS_AL_TECHO"]) == ("True", "False")
     assert (prod["ENABLE_VIA_CLASE_DESDE_CENTRO_GRILLA"], sombra["ENABLE_VIA_CLASE_DESDE_CENTRO_GRILLA"]) == ("True", "False")
     assert (prod["ENABLE_DAYTIME_MODIS"], sombra["ENABLE_DAYTIME_MODIS"]) == ("True", "False")

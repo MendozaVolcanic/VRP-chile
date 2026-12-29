@@ -10,6 +10,14 @@ description: >
   Prueba de los 42 volcanes preliminares: el detector de sombra_34 más las reglas de MIROVA de S250, de noche, en carpeta propia.
 
 thresholds:
+  # S251: producción enciende en MODIS y VIIRS 375 las reglas de MIROVA sobre el borde de la escena (D48 y D49); la
+  # prueba de los 42 se leyó sin ellas y queda como se midió (A117). Lo vigila
+  # tests/test_encender_recorte_s251.py.
+  enable_modis_recorte_cuadro: false
+  enable_v375_recorte_cuadro: false
+  enable_v750_recorte_cuadro: false
+  enable_modis_sin_corte_media_escena: false
+  enable_modis_fondo_nulo_por_vecinas: false
   enable_v750_codigo_mirova: true
   enable_v375_codigo_mirova: true
   enable_modis_codigo_mirova: true

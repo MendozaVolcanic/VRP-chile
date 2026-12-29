@@ -37,6 +37,14 @@ description: >
   y MODIS encendidas, en carpeta propia; el tablero la publica desde la ficha v1.26.
 
 thresholds:
+  # S251: producción enciende en MODIS y VIIRS 375 las reglas de MIROVA sobre el borde de la escena (D48 y D49); aquí
+  # no: MIROVA no vigila estos volcanes y nadie las midió en ellos (A117). Lo vigila
+  # tests/test_encender_recorte_s251.py.
+  enable_modis_recorte_cuadro: false
+  enable_v375_recorte_cuadro: false
+  enable_v750_recorte_cuadro: false
+  enable_modis_sin_corte_media_escena: false
+  enable_modis_fondo_nulo_por_vecinas: false
   # S250: producción enciende nueve reglas de MIROVA que cumplieron su prueba (D42 a D45 y D47); aquí
   # no. POR QUÉ: MIROVA no vigila estos volcanes, así que la caja no se pudo medir en ellos, y su historia de dos años está con el
   # método anterior: encenderlas pondría un escalón sin saber si acerca o aleja (A117). Lo vigila tests/test_encender_viirs_s250.py.

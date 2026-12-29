@@ -27,6 +27,14 @@ description: >
   Foco del crater Nicanor (NdC), v2: deteccion IDENTICA a la replica, solo el
   umbral mas bajo (0.005 MW). El recorte espacial vive en el analisis.
 thresholds:
+  # S251: producción enciende en MODIS y VIIRS 375 las reglas de MIROVA sobre el borde de la escena (D48 y D49); este
+  # perfil es el detector anterior congelado, que no las usa, y queda fijo (A117). Lo vigila
+  # tests/test_encender_recorte_s251.py.
+  enable_modis_recorte_cuadro: false
+  enable_v375_recorte_cuadro: false
+  enable_v750_recorte_cuadro: false
+  enable_modis_sin_corte_media_escena: false
+  enable_modis_fondo_nulo_por_vecinas: false
   # S177 B1: el PR B1 enciende la via «codigo MIROVA» en VIIRS 375 de la replica. Este perfil congela la produccion de
   # antes de K y corre VIIRS 375 de Chillan desde nrt.yml: si heredara la via dejaria de ser lo que dice ser (A117). Se
   # declara apagada, separada de la de VIIRS 750 (B2, tras la de MODIS) por lineas existentes (hallazgo 208). Lo

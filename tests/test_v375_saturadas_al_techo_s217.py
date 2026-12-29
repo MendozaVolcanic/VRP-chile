@@ -75,6 +75,14 @@ def sin_reglas_s250(monkeypatch):
     for k in ("MODIS_BANDA32_NOCHE", "MODIS_BANDA32_DIA"):
         monkeypatch.setattr(PERFIL, k, "apagada")
     monkeypatch.setattr(PERFIL, "ENABLE_MODIS_CAJA_PROPIA", False)
+    sin_reglas_s251(monkeypatch)
+
+
+def sin_reglas_s251(monkeypatch):
+    """Las cuatro del borde de la escena (D48 y D49), que producción enciende desde S251; las vigila tests/test_encender_recorte_s251.py."""
+    for k in ("ENABLE_MODIS_RECORTE_CUADRO", "ENABLE_V375_RECORTE_CUADRO", "ENABLE_MODIS_SIN_CORTE_MEDIA_ESCENA",
+              "ENABLE_MODIS_FONDO_NULO_POR_VECINAS"):
+        monkeypatch.setattr(PERFIL, k, False)
 
 
 def _flag(monkeypatch, valor):
@@ -310,7 +318,7 @@ PERFILES_CON_TECHO_Y_VIA_375 = frozenset({
     "mirova_equivalent",
     "_s172_retro_s248",   # S249: rehace la historia de los 11 con el detector vigente completo
     "_s172_retro_s250",   # S250: el mismo más las reglas de MIROVA en prueba (D42 a D46)
-    "_s172_retro_s251",   # S251: el de S250 más las tres de la orilla de la grilla (D48 y D49)
+    "_s172_retro_s251",   # S251: el de S250 más las del borde de la escena (D48 y D49); el que mide como producción
     "_s172_retro_prelim_s251",   # S251: los 42 preliminares con esas reglas, sólo para medir
     "_f70_a", "_f70_b", "_s124_kernelbg_ab", "_s124_villarrica_op_ab", "_s125_cloudmask_off", "_s125_cloudmask_on",
     "_s125_mag_a", "_s125_mag_b", "_s125_mag_c", "_s125_mag_control", "_s125_viirs_e", "_s125_viirs_f",

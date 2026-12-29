@@ -134,7 +134,8 @@ def test_hueco_de_escaneo_sobre_el_crater_queda_marcado(familia):
     gr["lon"][filas] = np.nan
     d = _diag(_correr(gr, familia))
     assert d.get("crater_sin_posicion") is True
-    assert d.get("celdas_sin_dato") == 0          # el campo de siempre no lo ve: por eso hace falta la marca
+    # el campo de siempre no lo ve: por eso hace falta la marca. S251: con el recorte al cuadro el marco queda vacío también sin hueco
+    assert d.get("celdas_sin_dato") == _diag(_correr(_granulo(familia), familia))["celdas_sin_dato"]
 
 
 # ------------------------------------------------------------------------------------------ (b) y (c) píxel perdido
