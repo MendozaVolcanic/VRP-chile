@@ -4266,9 +4266,10 @@ historia; `aplicar_historia.py` exige la misma lista. Prueba: `tests/test_reglas
 grande y hay más de una forma igual de válida de trazar los triángulos que lo rellenan. MATLAB elige según el orden de las filas. S185 dejó anotado que la matriz de MIROVA
 podía ir de sur a norte; aquí se midió. La detección no cambia: son las mismas celdas.
 
-**Evidencia.** VIIRS 375, alertas con cuatro celdas o más: dan la cifra de MIROVA al redondeo 71 de 76 (hoy 67) en las diurnas y en los volcanes con caja propia, y 76 de 90
-(hoy 57) en un grupo cargado a las que fallaban. Contra el archivo público, el fondo calza a 0,02 % en 19 de 19 (hoy 17). La predicción se escribió antes de mirar VIIRS 750:
-en 386 alertas gana 32 y no pierde ninguna; con cuatro celdas o más dan la cifra 160 de 161 (hoy 150). Voltear las columnas o girar la grilla no mejora.
+**Evidencia.** Se cuenta la cifra de MIROVA al redondeo (0,005 MW). La predicción se escribió antes de mirar VIIRS 750: de 386 alertas la dan 369 (hoy 337), gana 32
+y no pierde ninguna. En 419 alertas de VIIRS 375 que no se usaron para hallarla, 387 (hoy 353), gana 34 y no pierde ninguna (verificador independiente, 2026-12-29).
+A 1 % el efecto es menor: con cuatro celdas o más, en VIIRS 750, 160 de 161 (hoy 150). Contra el archivo público, el fondo calza a 0,02 % en 19 de 19 (hoy 17).
+Voltear las columnas, girar la grilla, promediar las dos diagonales o cambiar el halo no se acerca.
 CONFIRMADO. Con menos de cuatro celdas no cambia nada.
 
 **Qué se preparó.** `enable_viirs_fondo_desde_sur`, marca `viirs_fondo_desde_sur`, para VIIRS 375 y 750. MODIS no la usa: su fondo es la media de las vecinas (D41).
