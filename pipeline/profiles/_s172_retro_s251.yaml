@@ -1,0 +1,54 @@
+# FICHA SDA (Resolución CPLT N°372). Perfil de REPROCESO de la historia de los 11 volcanes principales, no de producción.
+# POR QUÉ (S251): es _s172_retro_s250 más tres reglas sobre la orilla de la grilla (D48 y D49 en docs/MIROVA_DIVERGENCES.md), EN
+# PRUEBA y apagadas en producción. Sirve para rehacer pasadas desde los recortes guardados (scripts/rehacer_desde_recortes.py).
+# Leída la prueba sellada, el recorte queda en MODIS y VIIRS 375 (SIN DAÑO) y no en VIIRS 750 (NO CUMPLE), cuyos records salen
+# iguales a los de _s172_retro_s250. Aplicarlo a la historia pide la aprobación de Nicolás (A45).
+# Los interruptores van escritos (A117): si producción cambia uno, este perfil no lo sigue en silencio y
+# tests/test_recorte_cuadro_s251.py cae. Cada record dice con qué reglas se midió (diag_codigo_mirova.reglas_mirova) y
+# experiments/_s249_historia/aplicar_historia.py --perfil _s172_retro_s251 exige que sean las de este archivo.
+extends: mirova_equivalent
+profile: _s172_retro_s251
+description: >
+  Reproceso de la historia de los 11 con el detector vigente y las reglas de MIROVA de S250 y S251, en carpeta propia.
+
+thresholds:
+  enable_v750_codigo_mirova: true
+  enable_v375_codigo_mirova: true
+  enable_modis_codigo_mirova: true
+  enable_viirs_triangulos_en_grados: true
+  enable_modis_filas_grados_fondo: true
+  enable_v375_saturadas_al_techo: true
+  enable_via_clase_desde_centro_grilla: true
+  enable_modis_geo_mxd03: false
+  enable_modis_crater_sin_dato: false
+  enable_modis_dist_desde_crater: false
+  # S250, las reglas de MIROVA que cumplieron su prueba
+  enable_v375_techo_367k: true
+  enable_v375_caja_centro: true
+  enable_v375_caja_7km: false     # su prueba quedó SIN DATO (run 52447691138): rige la central de 2,5 km
+  enable_v375_caja_caulle: true
+  enable_v375_dia_20_15: true
+  enable_v375_piso_dia_004: true
+  enable_v375_sin_corte_reflejo: false
+  enable_viirs_fondo_desde_sur: true
+  modis_banda32_noche: hibrida    # run 52463650024: saca 4 aciertos netos a la del paper
+  modis_banda32_dia: hibrida
+  enable_modis_caja_propia: true
+  enable_modis_sin_corte_reflejo: false
+  # S251, las reglas en prueba. Van juntas: el recorte solo deja sin medir focos MODIS que MIROVA mide
+  enable_modis_recorte_cuadro: true             # antes de interpolar, sólo los píxeles dentro del cuadro de la grilla (D48)
+  enable_v375_recorte_cuadro: true
+  enable_v750_recorte_cuadro: false             # su prueba sellada NO CUMPLE: enciende Láscar 2026-12-14 17:18, que MIROVA deja en 0
+  enable_modis_sin_corte_media_escena: true     # MODIS se mide aunque la mitad de la grilla esté sin dato (D49)
+  enable_modis_fondo_nulo_por_vecinas: true     # foco junto a un hueco: no medido sólo si no tiene ninguna vecina con dato (D49)
+
+paths:
+  enable_daytime_modis: true
+  enable_daytime_viirs: true
+  enable_test1_path: false
+  enable_tests_23_prose_branch: true
+
+enable_modis_b22_primary: true
+
+output:
+  data_subdir: _s172_retro_s251

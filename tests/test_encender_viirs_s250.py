@@ -19,6 +19,7 @@ import yaml
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ))
 sys.path.insert(0, str(RAIZ / "tests"))
+sys.path.insert(0, str(RAIZ / "experiments" / "_s180_reemplazo_via"))
 import pipeline.profile as PERFIL  # noqa: E402
 import pipeline.reglas_mirova as RG  # noqa: E402
 import test_v375_saturadas_al_techo_s217 as S217  # noqa: E402
@@ -32,7 +33,7 @@ ENCENDIDAS = {k: "hibrida" if "banda32" in k else True for k in NUEVE}
 SIN = {k: "apagada" if "banda32" in k else False for k in NUEVE}
 APAGADAS = ("enable_v375_caja_7km", "enable_v375_sin_corte_reflejo", "enable_modis_sin_corte_reflejo")
 LAB = {"laboratorio"} | {p.stem for p in (RAIZ / "pipeline" / "profiles").glob("_s19[56]_lab_*.yaml")}
-FIJOS = ("guardia_k_modis", "guardia_k_viirs", "experimental", "experimental_lowT", "experimental_ndc_focus", "sombra_34",
+FIJOS = ("guardia_k_modis", "guardia_k_viirs", "experimental", "experimental_lowT", "experimental_ndc_focus",
          "sombra_codigo_mirova", "_s172_retro_k", "_s172_retro_paquete", "_s172_retro_s248", "_s190_ab_diurno_via_control",
          "_s190_ab_diurno_via_on")
 VOLCANES = {v["name"]: v for v in yaml.safe_load((RAIZ / "volcanoes.yaml").read_text(encoding="utf-8"))["volcanoes"]}
@@ -103,13 +104,18 @@ def test_el_laboratorio_tiene_la_caja_de_produccion_en_cada_volcan(monkeypatch):
 
 
 # ------------------------------------------------------------------------------------------------ 3. los que no tienen MIROVA
-def test_los_volcanes_sin_mirova_siguen_con_el_metodo_anterior(monkeypatch):
-    t = umbrales("sombra_34", monkeypatch)
-    assert not t["enable_v375_saturadas_al_techo"]
-    for v in GRILLAS:
-        for fam in FAMILIAS:
-            for dia in (0, 1):
-                assert vigentes("sombra_34", monkeypatch, v, fam, dia) == [], (v, fam, dia)
+def test_los_volcanes_sin_mirova_llevan_las_reglas_generales(monkeypatch):
+    """S251: los 42 miden con las reglas de los 11 que valen en cualquier volcán. Ninguna hecha para un volcán los toca, y siguen sólo de noche."""
+    import plan_trozos_historia as PH
+    assert {k: escrito("sombra_34").get(k) for k in NUEVE} == ENCENDIDAS and escrito("sombra_34")["enable_v375_saturadas_al_techo"] is True
+    assert len(PH.LOS_34) >= 42
+    for v in PH.LOS_34:
+        assert vigentes("sombra_34", monkeypatch, v, "VIIRS375", 0) == ["v375_caja_2500m", "v375_techo_367k", "viirs_fondo_desde_sur"], v
+        assert vigentes("sombra_34", monkeypatch, v, "VIIRS750", 0) == ["viirs_fondo_desde_sur"], v
+        assert vigentes("sombra_34", monkeypatch, v, "MODIS", 0) == ["modis_banda32_hibrida"], v
+    monkeypatch.setenv("VRP_PROFILE", "sombra_34")
+    p = PERFIL._load_profile()["paths"]
+    assert p["enable_daytime_viirs"] is False and p["enable_daytime_modis"] is False
 
 
 # ------------------------------------------------------------------------------------------------ 4. lo ya guardado
@@ -271,13 +277,25 @@ def test_el_indice_de_miniaturas_dice_la_banda_termica(tmp_path):
     assert bandas() == {"g0": "sin clave", "g1": "B32"}
 
 
+@con_node
+def test_el_cambio_de_los_42_no_marca_los_graficos_de_los_11():
+    """Las marcas son comunes a todos los volcanes. Los 42 cambian después: sin esto, los gráficos de los 11 mostrarían una segunda línea
+    en una fecha en que a ellos no les cambió nada."""
+    once = [r("2026-12-20 05:00"), r("2026-12-30 05:00", True)]
+    otros = [r("2026-12-21 05:00"), r("2027-01-25 05:00", True)]
+    assert len(dibujar(once + otros)[1]) == 1 and dibujar(otros)[0] is True          # control: por sí solos sí marcan
+    for x in otros:
+        x["regimen"] = {"perfil": "sombra_34"}
+    assert dibujar(once + otros) == dibujar(once) and dibujar(otros)[0] is False
+
+
 def test_las_vistas_apagan_la_linea_en_los_preliminares():
     idx, mos = ((FRONT / n).read_text(encoding="utf-8") for n in ("index.html", "mosaico.html"))
     assert idx.count("cambioReglas: false") == 2                       # preliminares y minigráfico
     assert "opc.preliminar ? { cambioReglas: false } : {}" in mos and "{ preliminar: esPreliminar(v), log: TARJETAS.log," in mos
     assert "...apagadas, legend:" in mos
     for t in (idx, mos):
-        assert "sin sus últimos ajustes. MIROVA no" in t and "mismo detector que los" not in t
+        assert "sólo de noche, y sus pasadas antiguas se midieron sin los últimos ajustes. MIROVA no" in t and "mismo detector que los" not in t
 
 
 SATURADA = {"vrp_mw": 113.55, "distance_class": "summit",

@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-"""S251: perfil de prueba para medir los 42 volcanes preliminares con las reglas de MIROVA de S250, sin tocar lo que se publica.
+"""S251: perfil de prueba para medir los 42 volcanes preliminares con las reglas de MIROVA de S250, y desde su lectura, el que se publica.
 
 EL FENÓMENO. MIROVA no publica esos 42 volcanes, así que no hay cifra con qué comprobar ahí las reglas que mejoraron a los 11. La prueba
 (rama s251-prueba-preliminares) los mide de noche con y sin ellas. Para eso hace falta un perfil que las lleve y que no pueda escribir
 en la carpeta publicada.
 
-QUÉ VIGILA. (1) El perfil de prueba es el de los 42 más esas reglas, y nada más. (2) Qué reglas rigen de verdad en los 42: ninguna
-hecha para un volcán. (3) El reproceso lo acepta sólo en los 42. (4) Lo publicado sigue sin las reglas."""
+QUÉ VIGILA. (1) El perfil de prueba y el de los 42 son iguales salvo nombre y carpeta. (2) Qué reglas rigen de verdad en los 42: ninguna
+hecha para un volcán. (3) El reproceso lo acepta sólo en los 42. (4) Lo que se probó es lo que se publica."""
 import json
 import os
 import subprocess
@@ -45,9 +45,12 @@ def vigentes(perfil, mp, volcan, familia, dia):
     return RG.vigentes(RG.de_thresholds(PERFIL._load_profile()["thresholds"]), familia, volcan, dia)
 
 
-def test_el_perfil_de_prueba_es_el_de_los_42_mas_las_reglas():
+def test_el_perfil_con_que_se_probo_es_el_que_se_publica():
+    """Lo que juzgó la prueba (runs 52568130440 y 52572812979) es, constante por constante, lo que corren los 42."""
     a, b = constantes(HOY), constantes(PRUEBA)
-    assert {k for k in a.keys() | b.keys() if a.get(k) != b.get(k)} == REGLAS | {"PROFILE_NAME", "DATA_SUBDIR"}
+    assert {k for k in a.keys() | b.keys() if a.get(k) != b.get(k)} == {"PROFILE_NAME", "DATA_SUBDIR"}
+    v = constantes("sombra_codigo_mirova")      # control: contra la sombra retirada, que quedó fija, se ven las reglas
+    assert {k for k in v.keys() | b.keys() if v.get(k) != b.get(k)} == REGLAS | {"PROFILE_NAME", "DATA_SUBDIR"}
     assert b["DATA_SUBDIR"] == repr(PRUEBA)
     assert b["ENABLE_DAYTIME_VIIRS"] == b["ENABLE_DAYTIME_MODIS"] == "False"      # en los 42 no se publica el día
 
@@ -62,8 +65,7 @@ def test_en_los_42_rigen_solo_las_reglas_generales(monkeypatch):
     assert vigentes(PRUEBA, monkeypatch, "Copahue", "MODIS", 0) != espera["MODIS"]
 
 
-def test_lo_publicado_de_los_42_sigue_sin_las_reglas(monkeypatch):
-    assert all(vigentes(HOY, monkeypatch, v, f, d) == [] for v in PH.LOS_34 for f in FAMILIAS for d in (0, 1))
+def test_el_flujo_de_los_42_corre_su_perfil_y_no_el_de_prueba():
     flujo = yaml.safe_load((RAIZ / ".github" / "workflows" / "sombra-34.yml").read_text(encoding="utf-8"))
     assert PRUEBA not in json.dumps(flujo, default=str) and "--profile sombra_34" in json.dumps(flujo, default=str)
 

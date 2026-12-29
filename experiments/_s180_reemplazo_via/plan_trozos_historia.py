@@ -35,7 +35,7 @@ PERFIL_VIA = "_s172_retro_paquete"
 # de los 11 se rehace con el detector vigente completo, día y techo incluidos, y `_s172_retro_paquete` los tiene apagados.
 # Es sólo de los 11: en los 42 no se publica el día.
 PERFIL_11_VIGENTE = "_s172_retro_s248"
-PERFILES_11 = (PERFIL_11_VIGENTE, "_s172_retro_s250")   # S250: el segundo suma las reglas de MIROVA en prueba (D42 a D46)
+PERFILES_11 = (PERFIL_11_VIGENTE, "_s172_retro_s250", "_s172_retro_s251")   # S250: el segundo suma las reglas de MIROVA en prueba (D42 a D46); S251: el tercero, D48 y D49
 PERFIL_42_PRUEBA = "_s172_retro_prelim_s251"   # S251: los 42 con las reglas de S250, sólo para medir; el reemplazo no lo acepta
 # S242 (aprobado por Nicolás el 2026-12-27): la historia retrocede un año por vuelta. POR QUÉ el piso es éste: la primera
 # noche de MODIS Terra en el archivo público de MIROVA para Chile es del 2000-02-25; antes no hay nada que medir. Con el

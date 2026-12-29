@@ -988,6 +988,21 @@ MODIS_BANDA32_DIA: str = _variante_b32(_t, "modis_banda32_dia")
 ENABLE_MODIS_CAJA_PROPIA: bool = bool(_t.get("enable_modis_caja_propia", False))
 ENABLE_MODIS_SIN_CORTE_REFLEJO: bool = bool(_t.get("enable_modis_sin_corte_reflejo", False))
 
+# S251, tres reglas más sobre la orilla de la grilla (D48 y D49), EN PRUEBA y apagadas en producción; sólo las enciende el perfil de
+# reproceso _s172_retro_s251. POR QUÉ: MIROVA bota el suelo de afuera de su grilla antes de interpolar; con eso la vía recupera
+# 34 alertas y no enciende ninguna pasada quieta de 7.823 (la prueba sellada en pasadas nuevas: D48). Van juntas: el
+# recorte solo deja sin medir focos MODIS que MIROVA mide. Con todas apagadas la vía es bit a bit la de antes. En `_t`.
+#   *_RECORTE_CUADRO           por sensor: entran sólo los píxeles dentro del cuadro de los centros de celda. Prueba sellada: SIN
+#                              DAÑO en MODIS y VIIRS 375, NO CUMPLE en VIIRS 750 (el perfil de reproceso lo deja apagado ahí)
+#   SIN_CORTE_MEDIA_ESCENA     MODIS no se descarta por tener la mitad o más de la grilla sin dato
+#   FONDO_NULO_POR_VECINAS     MODIS: «fondo no estimado» sólo si ninguna alertada tiene una vecina libre con dato (con
+#                              FILAS_GRADOS_FONDO, que es la que toma el fondo de las vecinas)
+ENABLE_MODIS_RECORTE_CUADRO: bool = bool(_t.get("enable_modis_recorte_cuadro", False))
+ENABLE_V375_RECORTE_CUADRO: bool = bool(_t.get("enable_v375_recorte_cuadro", False))
+ENABLE_V750_RECORTE_CUADRO: bool = bool(_t.get("enable_v750_recorte_cuadro", False))
+ENABLE_MODIS_SIN_CORTE_MEDIA_ESCENA: bool = bool(_t.get("enable_modis_sin_corte_media_escena", False))
+ENABLE_MODIS_FONDO_NULO_POR_VECINAS: bool = bool(_t.get("enable_modis_fondo_nulo_por_vecinas", False))
+
 # --- Sensor activation ---
 _s = _cfg["sensors"]
 SENSOR_MODIS: bool = bool(_s.get("modis", True))
