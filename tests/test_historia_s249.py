@@ -42,11 +42,15 @@ def _constantes(perfil):
     return json.loads([x for x in r.stdout.splitlines() if x.startswith("@@")][0][2:])
 
 
-def test_el_perfil_es_produccion_salvo_nombre_y_carpeta():
-    p, n = _constantes("mirova_equivalent"), _constantes(NUEVO)
-    distintas = {k for k in p.keys() | n.keys() if p.get(k) != n.get(k)}
-    assert distintas == {"PROFILE_NAME", "DATA_SUBDIR"}
-    assert n["DATA_SUBDIR"] == repr(NUEVO)
+def test_el_perfil_nuevo_es_produccion_salvo_carpeta_y_las_reglas_de_modis():
+    """S250: producción enciende las reglas de VIIRS y el perfil que rehace la historia tiene que ser el de S250. Las de MODIS son
+    provisorias hasta su prueba: lo que ella no adopte se apaga en el perfil antes de correr. El de S248 queda como el método anterior."""
+    p, n, v = _constantes("mirova_equivalent"), _constantes(S250), _constantes(NUEVO)
+    dif = lambda a, b: {k for k in a.keys() | b.keys() if a.get(k) != b.get(k)}
+    modis = {"MODIS_BANDA32_NOCHE", "MODIS_BANDA32_DIA", "ENABLE_MODIS_CAJA_PROPIA"}
+    assert dif(p, n) == {"PROFILE_NAME", "DATA_SUBDIR"} | modis
+    assert dif(p, v) == {"PROFILE_NAME", "DATA_SUBDIR"} | (REGLAS_S250 - modis)
+    assert v["DATA_SUBDIR"] == repr(NUEVO)
 
 
 def test_planifica_la_etapa_1_con_los_11_y_sin_huecos():

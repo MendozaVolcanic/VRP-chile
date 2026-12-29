@@ -515,12 +515,13 @@ def _de(nombre, mp):
     return RG.de_thresholds(PERFIL._load_profile()["thresholds"])
 
 
-def test_solo_el_perfil_de_reproceso_nuevo_tiene_reglas(monkeypatch):
-    """Cuando producción encienda una, esta prueba cae: cada perfil que la herede tiene que declararse a propósito (A117)."""
+def test_las_reglas_de_modis_las_tiene_solo_el_perfil_de_reproceso_nuevo(monkeypatch):
+    """Cuando producción encienda una, esta prueba cae: cada perfil que la herede tiene que declararse a propósito (A117). Las de
+    VIIRS ya están en producción: qué perfil las lleva lo fija tests/test_encender_viirs_s250.py."""
     con = set()
     for n in PERFIL.VALID_PROFILES:
         f = _de(n, monkeypatch)
-        if any(RG.vigentes(f, fam, v, d) for fam in ("VIIRS375", "MODIS") for v in ("Lascar", "Copahue", "PuyehueCordonCaulle") for d in (0, 1)):
+        if any(RG.vigentes(f, fam, v, d) for fam in ("MODIS",) for v in ("Lascar", "Copahue", "PuyehueCordonCaulle") for d in (0, 1)):
             con.add(n)
     assert con == {"_s172_retro_s250"}
 

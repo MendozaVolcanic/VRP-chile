@@ -3964,6 +3964,9 @@ va a Nicolás el mismo día.
 
 ## D38: El L1B de NASA no guarda la muestra I04 saturada en el techo; la vía la llevaba con ese valor y subestimaba la VRP de los focos que saturan. **CORREGIDA detrás de flag (registrada S217, 2026-12-10; `enable_v375_saturadas_al_techo`, encendido sólo en producción; la historia publicada no se reprocesa en el mismo PR)** S217
 
+> ⚠️ **S250 (A113): el valor cambió.** Producción lleva la saturada a la radiancia de 367 K (4,54325), no a 4,65933: es lo que da la cifra de MIROVA (D42).
+> Lo de abajo describe la regla anterior, con la que sigue medida la historia hasta que se reemplace.
+
 > ⚠️ **S224 (2026-12-14, A113): dos cosas que el título y los «Límites» daban por pendientes ya ocurrieron.**
 > (i) **La historia publicada se reprocesó (ficha v1.241, PR #1284, 2026-12-10):** las 32 pasadas VIIRS 375 de la
 > historia de los 11 Tier A (desde 2025-02-15) con alguna muestra I04 saturada en el recorte de 45 km se reprocesaron
@@ -4173,7 +4176,7 @@ decisión nuestra y ninguna pasada medida la ha usado. Si todas las alertadas qu
 
 **Evidencia.** `experiments/_s248_fondo_modis/` y `experiments/_s248_modis_completo/`, con el informe del verificador; prueba `tests/test_modis_filas_grados_fondo_s248.py`.
 
-## D42: La muestra saturada de VIIRS 375: MIROVA la lleva a la radiancia de 367 K; la vía, al máximo de escala de NASA. **EN PRUEBA, APAGADA EN PRODUCCIÓN (S250)** S249/S250
+## D42: La muestra saturada de VIIRS 375: MIROVA la lleva a la radiancia de 367 K; la vía, al máximo de escala de NASA. **ENCENDIDA EN PRODUCCIÓN (S250), sólo hacia adelante: la historia sigue con la anterior hasta que se reemplace** S249/S250
 
 **Qué es, en lenguaje de geólogo.** Un foco de lava llena el canal de 3,74 micrones y el sensor deja de medir: el valor de esa muestra se pone a
 mano. La vía pone 4,65933, el máximo de escala de la guía de NASA (D38). Despejando el valor desde la cifra de MIROVA, casi todas las pasadas dan
@@ -4188,10 +4191,12 @@ dos (run 52431964326).
 **Límites.** La primera saturada de las pasadas estudiadas es del 25-oct-2026. En su archivo hasta 2025 hay celdas solas con 4,6593: MIROVA pudo usar otro
 techo antes, y para 2025 falta probarlo.
 
-## D43: La caja sensible: MIROVA usa otra en VIIRS 375, y una más grande o doble en Chaitén, Copahue y Cordón Caulle. **EN PRUEBA, APAGADA EN PRODUCCIÓN (S250)** S249/S250
+## D43: La caja sensible: MIROVA usa otra en VIIRS 375, y una más grande o doble en Chaitén, Copahue y Cordón Caulle. **ENCENDIDAS EN PRODUCCIÓN la de 2,5 km y la de Cordón Caulle, en VIIRS 375 y sólo hacia adelante; APAGADAS la de 7 km y la de MODIS (S250)** S249/S250
 
 **Qué es.** Cerca del cráter el detector acepta contrastes chicos; fuera de esa caja exige varias veces más. El lugar donde caen las alertas débiles de
 MIROVA dibuja su caja.
+
+⚠️ Desde que se encendieron, donde D42, D43, D44 y D47 dicen «hoy» o «la vía usa» hablan del método anterior.
 
 - **VIIRS 375:** 14 x 14 celdas centradas en (X0, Y0), filas y columnas 60 a 73 de 134: la caja de 7 x 7 de VIIRS 750 en los mismos metros. La vía usa
   13 x 13 en el cráter. En ocho volcanes acierta 346 de 348 pasadas de noche (hoy 334). En Tupungatito la del cráter funciona y sigue.
@@ -4213,10 +4218,11 @@ está en metros en `cajas_sensibles` de `pipeline/grillas_mirova.yaml`, por sens
 lleva escrita (`v375_caja_2500m`, `v375_caja_3500m`, `v375_caja_2500m_r-4000_-250_5000_8750`, `modis_caja_3500m`): si la caja cambia, el record viejo no pasa
 por al día. VIIRS 750 no la usa: su caja sigue saliendo de `roi_v750`.
 
-**Límites.** En los volcanes fuera de los 11 la de 14 x 14 rige por omisión si se enciende, sin haberse medido: MIROVA no los publica. En MODIS no se
+**Límites.** En los volcanes fuera de los 11 la de 14 x 14 regiría por omisión, sin haberse medido (MIROVA no los publica): por eso
+`sombra_34` declara apagadas las seis reglas y sigue con el método anterior. En MODIS no se
 distingue un cuadrado de 7 de un círculo de unos 4 km.
 
-## D44: El umbral de día en VIIRS 375: MIROVA exige 20 desviaciones lejos del cráter y 15 cerca; la vía, 15 en todas partes. Y un contraste mínimo de 0,04, no de 0,02. **EN PRUEBA, APAGADA EN PRODUCCIÓN (S250)** S249/S250
+## D44: El umbral de día en VIIRS 375: MIROVA exige 20 desviaciones lejos del cráter y 15 cerca; la vía, 15 en todas partes. Y un contraste mínimo de 0,04, no de 0,02. **ENCENDIDA EN PRODUCCIÓN (S250), sólo hacia adelante: la historia sigue con la anterior hasta que se reemplace** S249/S250
 
 **Qué es.** De día el suelo asoleado es desparejo y lejos del cráter esas manchas parecen focos. Con 20 fuera de la caja sensible las diurnas que calzan suben
 de 61 a 64 de 69 y las encendidas de más bajan de 10 a 2 de 71. Además hay un contraste mínimo fijo: en una tarde despejada y pareja la desviación es chica y
@@ -4260,7 +4266,14 @@ es sólo para cálculo, y publicarlas lo decide Nicolás. Un ángulo ausente sig
 historia; `aplicar_historia.py` exige la misma lista. Prueba: `tests/test_reglas_mirova_s250.py`; igualdad con los números congelados de la prueba sellada, sobre recortes reales:
 `experiments/_s250_reglas/`. Tag `pre-s250-reglas-mirova`.
 
-## D47: MIROVA arma su grilla con la fila 1 al sur y la vía con la fila 1 al norte: cambia el fondo bajo los focos de varias celdas en VIIRS. **EN PRUEBA, APAGADA EN PRODUCCIÓN (S250; confirma la sospecha 4 de D36)** S185/S250
+**Qué perfil las lleva (S250).** Producción, el laboratorio y sus brazos (si no, verían menos que ella en el borde del cráter) y `_s172_retro_s250`, que suma las
+de MODIS. Quedan fijos con el método anterior las dos guardias K y `experimental` (no corren la vía), `sombra_34`, los demás `_s172_retro_*` y los brazos S190. Los
+brazos viejos que extienden producción sin declararlo las heredan y no corren, como en D38. Lo fija `tests/test_encender_viirs_s250.py`.
+**La mezcla mientras dura.** El tablero traza la línea «VIIRS: cambio de método» en la primera pasada que trae las reglas, y se borra sola cuando la historia las trae.
+En los primeros días, una pasada guardada antes pasa al método nuevo cuando llega su versión definitiva, salvo que eso dé vuelta la alerta: entonces se conserva la
+primera (R8FU-103) y la definitiva queda en `standard_alternativo`. Una tarde encendida de más con el método anterior no se apaga así: la corrige el reemplazo de la historia.
+
+## D47: MIROVA arma su grilla con la fila 1 al sur y la vía con la fila 1 al norte: cambia el fondo bajo los focos de varias celdas en VIIRS. **ENCENDIDA EN PRODUCCIÓN, sólo hacia adelante (S250; confirma la sospecha 4 de D36)** S185/S250
 
 **Qué es.** Para restar el fondo, MIROVA tapa el foco y sus vecinas y rellena el hueco con lo que hay alrededor. Con un foco de cuatro celdas o más el hueco es un cuadrado
 grande y hay más de una forma igual de válida de trazar los triángulos que lo rellenan. MATLAB elige según el orden de las filas. S185 dejó anotado que la matriz de MIROVA

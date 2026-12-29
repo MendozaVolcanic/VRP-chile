@@ -67,6 +67,7 @@
       d.px_saturados_al_techo > 0;
     if (!(nMir || nSat || sinPosicion)) return null;
     const m = { nMir, nSat, sinPosicion, alTecho };
+    if (alTecho && Array.isArray(d.reglas_mirova) && d.reglas_mirova.includes("v375_techo_367k")) m.a367 = true;   // S250 (D42)
     const archivo = nSat && alTecho ? cifraArchivo(r) : null;
     if (archivo) m.archivo = archivo;
     const mir = nSat && alTecho ? cifraMirova(r) : null;
@@ -156,14 +157,15 @@
   // cuenta saturada del archivo (unos 357 K) y la escala informada por NASA (4,65933), D38; M13, Reported Range 605,77 y
   // sin saturar en los records V750 que traen la marca, D38; MODIS, banda 22 principal y 21 de ganancia baja (unos
   // 500 K) donde la 22 satura, D21, y las dos saturadas dejan el píxel sin dato, D24; el ejemplo de la convención,
-  // Chillán 2026-12-09 19:30 con 32,303 MW nuestra y 31,57 de MIROVA, D38.
+  // Chillán 2026-12-09 19:30 con 32,303 MW nuestra y 31,57 de MIROVA, D38. S250 (D42): MIROVA la lleva a la radiancia de 367 K,
+  // 4,54325, no al tope de la escala; el record medido así lo dice en reglas_mirova y el globo cambia con él (a367).
   const TOPES = "Saturar es llegar al tope de lo que el detector puede contar, y cada canal tiene el suyo: el I4 de " +
-    "VIIRS 375 m guarda la muestra saturada en unos 357 K, bajo el tope de su escala (4,65933 W m-2 sr-1 µm-1), que es " +
-    "el valor con que entra aquí; el M13 de VIIRS 750 m tiene una escala informada hasta 605,77 y no saturó en los " +
+    "VIIRS 375 m guarda la muestra saturada en unos 357 K, bajo el tope de su escala (4,65933 W m-2 sr-1 µm-1), y " +
+    "aquí entra con el brillo de un cuerpo a 367 K (4,543) o, en las pasadas sin rehacer, con ese tope; el M13 de VIIRS 750 m tiene una escala informada hasta 605,77 y no saturó en los " +
     "records medidos; en MODIS, donde la banda 22 satura entra la banda 21, de ganancia baja, que llega a unos 500 K, " +
     "y si las dos saturan el píxel queda sin dato. Por eso la cifra de una pasada saturada es una convención: depende " +
-    "de cuántas muestras saturan, del ángulo de visión y del fondo, y no calza exacta con la de MIROVA (Nevados de " +
-    "Chillán, 2026-12-09 19:30: 32,30 MW la nuestra y 31,57 la de MIROVA).";
+    "de cuántas muestras saturan, del ángulo de visión, del fondo y del valor elegido (Nevados de " +
+    "Chillán, 2026-12-09 19:30: 32,30 MW con el tope de la escala y 31,57 la de MIROVA).";
 
   // S223 (parte 7): globo de la pasada con muestras al tope de escala. Primero lo seguro (que saturó, en cuántos píxeles,
   // y el mínimo con el valor del archivo), después qué es la cifra mostrada, lo que publicó MIROVA si la vista lo
@@ -183,7 +185,8 @@
           : "Con el valor que guarda el archivo, lo que el sensor alcanzó a contar antes de saturar, la pasada queda sin " +
             "alerta; en " + esos + " ese valor es un mínimo, así que eso no dice que no haya calor.";
     const mostrada = "La cifra mostrada" + (a && a.publicada !== null ? ", " + mw(a.publicada) + "," : "") + " usa en " +
-      esos + " el tope de la escala del canal en vez del valor del archivo, como MIROVA en la práctica (así nuestra cifra calza con la suya): no es " +
+      esos + (m.a367 ? " el brillo de un cuerpo a 367 K en vez del valor del archivo, el que reproduce la cifra de MIROVA: no es "
+                     : " el tope de la escala del canal en vez del valor del archivo, que da una cifra cercana a la de MIROVA: no es ") +
       "una medición y puede quedar sobre o bajo el calor real.";
     const mir = m.mirova != null ? " MIROVA publicó " + mw(m.mirova) + " para esta pasada." : "";
     return "El sensor se saturó en " + (uno ? "1 píxel" : m.nSat + " píxeles") + " del cráter: el canal I4 (3,74 µm) " +
@@ -235,6 +238,7 @@
   function saturadaAlTecho(m) {
     if (!(m && m.nSat > 0 && m.alTecho)) return null;
     const st = { nMir: 0, sinPosicion: false, nSat: m.nSat, alTecho: true };
+    if (m.a367) st.a367 = true;   // S250
     if (m.archivo) st.archivo = m.archivo;   // S221: la cifra con el valor del archivo va con el aviso (S223: en el globo)
     if (m.mirova != null) st.mirova = m.mirova;   // S223: y la de MIROVA, si la vista la emparejó
     return st;
