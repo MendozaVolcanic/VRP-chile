@@ -11,7 +11,7 @@ Bitácora con horas: `C:\vrp-trabajo\temporales\s251\NOTA_VIVA.md`. **Verificar 
 | Etapa 1, 1-sep a 28-dic | completa, 119 días por 11 volcanes | runs 52479162580 y 52565548182 |
 | Regla del borde (D48, D49, S192) | en código, apagada; prueba sellada leída | PR 1538 (ed9e619e5 o posterior), `s251\juez_AB.txt` y `juez_AC.txt` |
 | Encenderla en MODIS y VIIRS 375 | PR en preparación por la lateral constantes, apilado sobre s251-recorte | |
-| Las reglas en los 42 | PR 1539, ficha v1.457 puesta, e0f59c6a3, CI y verificador corriendo | `s251\verif_1539\INFORME.md` |
+| Las reglas en los 42 | PR 1539, ficha v1.457 puesta, verificador dice que sí; el CI falló por dos textos, corregidos, y corre de nuevo; la cadena de S251 lo mergea sola si sale verde | `s251\verif_1539\INFORME.md` |
 | Etapa 2, enero a agosto de 2026 | corriendo desde 18:43 UTC, unas 17 horas | run 52588700314 |
 
 ## b. Aprobado por Nicolás el 2026-12-29 (cada cosa con su condición)
