@@ -10,7 +10,8 @@
 # Modelo/método : Comparación determinista. NO es caja negra (punto 5.5 Res.372).
 # Datos entrada : Records JSON de data/mirova_equivalent; registros públicos de MIROVA (Mirova-v1); pasadas ya juzgadas.
 #                 SIN datos personales.
-# Variables     : Alerta protegida (1 MW o más, lectura A), pareo de 120 s, espera de 24 h si falta el record.
+# Variables     : Alerta protegida (1 MW o más, lectura A), pareo de 120 s, espera de 24 h si falta el record, tabla de
+#                 MIROVA sin filas de un sensor hoy ni ayer.
 # Limitaciones  : Sólo ve las pasadas que MIROVA lista: si MIROVA no listó la pasada, no hay con qué comparar y no avisa. Un 0
 #                 de MIROVA puede ser una escena que no pudo medir. Las alertas de menos de 1 MW que nos faltan las cuenta la
 #                 auditoría semanal.
@@ -32,7 +33,8 @@ vieja). Las pasadas juzgadas se leen de los mismos dos archivos (scripts/perdida
 
 VIGILANCIA CIEGA. Un aviso que no puede mirar no da error, da silencio. Por eso avisa también si la tabla de MIROVA está
 detenida (global, por sensor o por volcán), si producción no escribe un volcán y sensor, o si producción volvió a escribir
-con el detector anterior (la vía no corrió).
+con el detector anterior (la vía no corrió). S249: y si la tabla de MIROVA no trae filas de un sensor ni de hoy ni de ayer,
+sin esperar los 7 días de la auditoría.
 
 LO CONTRARIO: PUBLICAMOS DE MÁS (S246; aprobado por Nicolás el 2026-12-28). Un cráter que el tablero muestra caliente y MIROVA
 frío en la misma pasada es calor real que MIROVA no alertó, o un reflejo o una nube que nos engañó. `de_mas` avisa si
@@ -73,6 +75,9 @@ PREFIJO_DE_MAS = "Publicamos calor donde MIROVA no vio nada"
 PREFIJO_DE_MAS_CIEGO = "Aviso de calor publicado de más ciego"
 UMBRAL_DE_MAS_MW = 0.5
 DIAS_DE_MAS = 3          # MIROVA puede listar la pasada un día después; más atrás ya no es un aviso del día
+# Días sin filas de un sensor que todavía son normales: 1 (ayer). En la referencia de 2026, del 10-ene al 28-dic, faltó un
+# día entero una sola vez (MODIS, 8-dic).
+DIAS_TABLA_SIN_FILAS = 1
 
 
 def sin_publicar(pasadas, ahora, juzgadas):
@@ -115,6 +120,18 @@ def avisadas_antes():
             return list((json.load(fh).get("de_mas") or {}).get("avisadas") or [])
     except (OSError, ValueError, AttributeError):
         return []
+
+
+def avisos_tabla_detenida(filas, hoy, sensor):
+    """POR QUÉ: MIROVA anota una fila por pasada de cada volcán, vea calor o no. Si la tabla se detiene, no hay alertas que
+    comparar y el aviso salía VERDE, igual que en un día tranquilo, hasta los 7 días de `avisos_referencia`. Pasados esos
+    7 días habla ese aviso; sin ninguna fila del sensor, `avisos_referencia_modis`."""
+    ultima = max((f["fecha_utc"][:10] for f in filas
+                  if f.get("sensor_bucket") == sensor and (f.get("fecha_utc") or "")[:4].isdigit()), default=None)
+    if ultima and DIAS_TABLA_SIN_FILAS < (date.fromisoformat(hoy) - date.fromisoformat(ultima)).days <= aa.MAX_GT_STALE_DAYS:
+        return [f"No se pudo comparar lo reciente: la tabla de MIROVA no trae pasadas de {vg.ETIQUETAS[sensor]} desde el "
+                f"{ultima}. Es la tabla o el scraper de Mirova-v1, no los volcanes"]
+    return []
 
 
 def cargar(win, encs):
@@ -174,6 +191,7 @@ def evaluar(hoy, ahora):
         enc, flag = encs[b]["encendido_utc"], vg.flag_produccion_encendido(b)
         propios = [r for r in prod if r["b"] == b and win[0] <= r["noche"]]
         avisos = (vs.avisos_referencia(filas, hoy) or vg.avisos_referencia_modis(filas, hoy, sensor=b))
+        avisos += avisos_tabla_detenida(filas, hoy, b)
         avisos += vs._avisos_frescura(propios, hoy, "producción", "nrt.yml", sensores=[b])
         avisos += vg.avisos_via(flag, enc, propios, sensor=b) + vg.avisos_caidas(flag, enc, propios, hoy, sensor=b)
         faltan = sin_publicar(pasadas, ahora, juzgadas)

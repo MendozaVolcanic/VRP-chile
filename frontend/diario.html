@@ -814,7 +814,7 @@ function chartConfig(datasets, marcasCnm, conLeyenda) {
 // S42: applyS38Filter neutralizado. Tras reproc completo 30d todos los
 // records vienen del modelo S42. Mantenemos función como passthrough para
 // no romper call sites. sessionStorage limpiado.
-sessionStorage.removeItem("vrp_post_s38_only");
+try { sessionStorage.removeItem("vrp_post_s38_only"); } catch (e) {}
 function applyS38Filter(records) {
   return records || [];
 }
@@ -1183,7 +1183,8 @@ document.getElementById("btn-close-modal").addEventListener("click", closeModal)
 // S36: toggle "Solo cráter" vs "Incluir lejanas" — clon literal MIROVA
 // reporta clusters far (cierre S33+ documentó esto via TIF público).
 // State persistido en sessionStorage para sobrevivir reload.
-const savedToggle = sessionStorage.getItem("diario_include_far");
+// S249: con el almacenamiento bloqueado, solo nombrar sessionStorage lanza un error y el resto de la página no corría.
+const savedToggle = (() => { try { return sessionStorage.getItem("diario_include_far"); } catch (e) { return null; } })();
 if (savedToggle === "true") {
   includeFarDistance = true;
   // Aplicar visualmente al inicializar (waitfor DOM)
@@ -1194,12 +1195,12 @@ if (savedToggle === "true") {
 }
 document.getElementById("btn-summit-only").addEventListener("click", () => {
   if (!includeFarDistance) return;
-  sessionStorage.setItem("diario_include_far", "false");
+  try { sessionStorage.setItem("diario_include_far", "false"); } catch (e) {}
   location.reload();
 });
 document.getElementById("btn-include-far").addEventListener("click", () => {
   if (includeFarDistance) return;
-  sessionStorage.setItem("diario_include_far", "true");
+  try { sessionStorage.setItem("diario_include_far", "true"); } catch (e) {}
   location.reload();
 });
 

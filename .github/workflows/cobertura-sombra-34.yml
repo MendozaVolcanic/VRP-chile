@@ -40,6 +40,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
+        with:
+          ref: main   # este flujo solo publica en main; sin nombrarla, toma la rama y el commit del evento
 
       - name: Set up Python
         uses: actions/setup-python@v6
