@@ -152,7 +152,8 @@ def test_saturada_con_techo_no_dice_minimo():
     assert "se saturó en 1 píxel del cráter" in largo_h and "usa en ese píxel el tope" in largo_h
     # S223 (verificador de la parte 7): qué hace MIROVA con el bit es SIN DATO (D38); el texto dice que su cifra calza en la
     # práctica, no que se sepa su método
-    assert "como MIROVA en la práctica (así nuestra cifra calza con la suya)" in largo_t and "cuyas cifras reproduce" not in largo_t
+    assert "que da una cifra cercana a la de MIROVA" in largo_t   # S250 (D42): con 4,65933 no era la suya
+    assert "calza con la suya" not in largo_t and "cuyas cifras reproduce" not in largo_t
     assert "tope de la escala del canal" in largo_t
     assert m_t == {"nMir": 0, "nSat": 2, "sinPosicion": False, "alTecho": True}
     assert m_s == {"nMir": 0, "nSat": 2, "sinPosicion": False, "alTecho": False}
@@ -173,11 +174,11 @@ def test_saturada_con_techo_en_las_vistas():
     dia = (FRONT / "diario.html").read_text(encoding="utf-8")
     assert "la potencia de esos píxeles es un mínimo" not in dia
     # el texto entero del title del conteo (verificador de #1292: cambiar la condición no caía)
-    assert ('"el detector llegó a su cuenta máxima: si la pasada se procesó con el tope de escala del sensor, como MIROVA, " +\n'
+    assert ('"el detector llegó a su cuenta máxima: si la pasada se procesó con un valor fijo en su lugar, como MIROVA, " +\n'
             '      "la cifra de esos píxeles no es una medición y puede quedar sobre o bajo el calor real; si no, es un mínimo.') \
-        in dia.replace("\r\n", "\n")   # S223: tope de escala, como el rótulo
+        in dia.replace("\r\n", "\n")   # S250 (D42): el valor es el de 367 K, no el tope
     idx = (FRONT / "index.html").read_text(encoding="utf-8")
-    assert "tope de escala del sensor" in idx
+    assert "un valor fijo en su lugar, como MIROVA, no es una medición" in idx
     mos = (FRONT / "mosaico.html").read_text(encoding="utf-8")
     assert '"MIR saturada en el cráter: la potencia puede ser mayor"' not in mos
     assert "CraterNoMedido.consecuenciaSat(" in mos

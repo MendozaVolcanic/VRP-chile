@@ -35,6 +35,13 @@ KM_GRADO = 6371.0 * np.pi / 180
 
 
 @pytest.fixture(autouse=True)
+def _sin_reglas_s250(monkeypatch):
+    """S250: producción lleva reglas nuevas; lo que se prueba es la geometría."""
+    from test_v375_saturadas_al_techo_s217 import sin_reglas_s250
+    sin_reglas_s250(monkeypatch)
+
+
+@pytest.fixture(autouse=True)
 def _via_encendida(monkeypatch):
     for f in ("ENABLE_MODIS_CODIGO_MIROVA", "ENABLE_V375_CODIGO_MIROVA", "ENABLE_V750_CODIGO_MIROVA"):
         monkeypatch.setattr(profile, f, True)

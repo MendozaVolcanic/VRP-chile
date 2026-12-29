@@ -25,6 +25,13 @@ from pipeline import miniaturas as MINI  # noqa: E402
 
 
 # ----------------------------------------------------------------------------------------- utilidades de prueba
+@pytest.fixture(autouse=True)
+def _sin_reglas_s250(monkeypatch):
+    """S250: producción lleva reglas nuevas; la escena de MODIS no trae la banda 32; la imagen con ella la prueban tests/test_reglas_mirova_s250.py y tests/test_encender_viirs_s250.py."""
+    from test_v375_saturadas_al_techo_s217 import sin_reglas_s250
+    sin_reglas_s250(monkeypatch)
+
+
 def _decodificar_png_gris(datos):
     """Decodificador mínimo de PNG gris de 8 bits (los cinco filtros), para no depender de Pillow en la prueba."""
     assert datos[:8] == b"\x89PNG\r\n\x1a\n"

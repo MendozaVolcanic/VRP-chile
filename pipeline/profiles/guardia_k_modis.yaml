@@ -49,6 +49,17 @@ thresholds:
   # Si el MxD03 falta o no calza, K usa la interpolada y el record lo dice en `geo_fuente`.
   # Lo vigila tests/test_guardia_k_lectura_s219.py.
   enable_modis_geo_mxd03: true
+  # S250: producción enciende nueve reglas de MIROVA que cumplieron su prueba (D42 a D45 y D47); esta guardia sigue
+  # en K, que no las usa, y queda fija (A117). Lo vigila tests/test_encender_viirs_s250.py.
+  enable_v375_techo_367k: false
+  enable_v375_caja_centro: false
+  enable_v375_caja_caulle: false
+  enable_v375_dia_20_15: false
+  enable_v375_piso_dia_004: false
+  enable_viirs_fondo_desde_sur: false
+  modis_banda32_noche: apagada
+  modis_banda32_dia: apagada
+  enable_modis_caja_propia: false
 
 paths:
   # S193: producción abre el día de MODIS (A/B #813, decisión de Nicolás del 2026-11-21); este perfil

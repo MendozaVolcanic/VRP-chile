@@ -52,7 +52,11 @@ DIFERENCIAS_DECLARADAS = {"ENABLE_TEST1_PATH", "ENABLE_TESTS_23_PROSE_BRANCH", "
                           "ENABLE_MODIS_CODIGO_MIROVA", "ENABLE_V375_CODIGO_MIROVA", "ENABLE_V750_CODIGO_MIROVA",
                           "ENABLE_DAYTIME_MODIS",
                           # ⚠️ S216 (A113; D-10, #813, decisión de Nicolás del 2026-12-09): lo mismo con el día de VIIRS.
-                          "ENABLE_DAYTIME_VIIRS"}
+                          "ENABLE_DAYTIME_VIIRS",
+                          # S250: producción enciende nueve reglas de MIROVA (D42 a D45 y D47) y este perfil las declara apagadas.
+                          "ENABLE_V375_TECHO_367K", "ENABLE_V375_CAJA_CENTRO", "ENABLE_V375_CAJA_CAULLE",
+                          "ENABLE_V375_DIA_20_15", "ENABLE_V375_PISO_DIA_004", "ENABLE_VIIRS_FONDO_DESDE_SUR",
+                          "MODIS_BANDA32_NOCHE", "MODIS_BANDA32_DIA", "ENABLE_MODIS_CAJA_PROPIA"}
 
 
 def test_el_laboratorio_difiere_de_produccion_solo_en_lo_declarado():

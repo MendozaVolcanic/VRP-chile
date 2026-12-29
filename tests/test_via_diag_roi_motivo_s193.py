@@ -31,6 +31,7 @@ import numpy as np
 import pytest
 
 from pipeline import mirova_v750_codigo as MV
+from test_v375_saturadas_al_techo_s217 import con_banda32  # noqa: E402  (S250: producción pide la banda 32)
 
 VOLC = "Villarrica"
 V_LAT, V_LON = -39.42, -71.93          # volcanoes.yaml, Villarrica
@@ -64,14 +65,18 @@ def _granulo(familia, semilla=193):
 
 def _roi(familia, **kw):
     rad, lat, lon, ang = _granulo(familia)
-    rec = MV.calcular_vrp_granulo(rad, lat, lon, ang, VOLC, V_LAT, V_LON, INNER_KM, SENSOR[familia],
+    rec = MV.calcular_vrp_granulo(con_banda32(rad), lat, lon, ang, VOLC, V_LAT, V_LON, INNER_KM, SENSOR[familia],
                                   familia=familia, **kw)
     assert rec is not None, "el gránulo sintético no dio record (error de armado)"
     return rec["diag_codigo_mirova"]["roi"]
 
 
-def test_viirs375_dice_la_caja_c13_en_el_crater():
-    """(1) VIIRS 375 usa siempre caja_v375 (C13 en el cráter dentro de la ROI1 física): el diagnóstico lo dice."""
+def test_viirs375_dice_la_caja_que_uso(monkeypatch):
+    """(1) El diagnóstico dice la caja con que se midió. S250 (D43): producción usa la de 2,5 km en (X0, Y0); sin ella, y en los
+    volcanes sin MIROVA, sigue caja_v375 (C13 en el cráter dentro de la ROI1 física)."""
+    import pipeline.profile as PERFIL
+    assert _roi("VIIRS375") == "caja_2500m"
+    monkeypatch.setattr(PERFIL, "ENABLE_V375_CAJA_CENTRO", False)
     assert _roi("VIIRS375") == "c13_crater"
 
 

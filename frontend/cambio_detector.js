@@ -202,6 +202,36 @@
   const FUSION_MS = 10 * 86400000;
   const cambiosVia = { MODIS: [], VIIRS375: [], VIIRS750: [] };   // [{utc, hacia: "via" | "K"}], en orden de fecha
 
+  // ── S250: las reglas de MIROVA que se agregaron a la vía (D42, D43, D44 y D47).
+  //
+  // POR QUÉ: desde que se encienden, la tarde deja de mostrar focos lejanos que no eran del volcán y cambia la potencia de las
+  // pasadas saturadas y de los focos grandes; en MODIS (D43 y D45) se ven focos débiles que antes no pasaban. La historia sigue con el método anterior hasta que se reemplace: sin marca, ese
+  // escalón se lee como que el volcán bajó. Sale de los DATOS (diag_codigo_mirova.reglas_mirova) y se borra sola cuando la
+  // historia trae las mismas reglas. La línea dice qué sensores cambian; si es en los mismos días, va una sola. No se marca cada ida y
+  // vuelta: en los primeros días las pasadas cuya versión definitiva llegó después ya traen las reglas y sus vecinas no.
+  // Las vistas la apagan en los volcanes preliminares, que siguen con el método anterior. Prueba: tests/test_encender_viirs_s250.py.
+  const COLOR_REGLAS = "#b0bec5";
+  const cambiosReglas = { VIIRS375: [], VIIRS750: [], MODIS: [] };   // [{utc, hacia: "nuevas" | "anteriores"}]
+
+  // Entrada: la primera pasada con reglas que tiene antes una sin ellas. Salida (si se revierten): la primera sin reglas después
+  // de la última con ellas. Una escena no medida o que cayó a K no dice nada del método.
+  function reglasEnRecords(records, familia) {
+    const con = [], sin = [];
+    for (const r of records || []) {
+      if (!r || familiaSensor(r.sensor) !== familia || !esViaCodigoMirova(r)) continue;
+      const d = r.diag_codigo_mirova, t = isoDeRecord(r.datetime_utc);
+      if (t == null || !d || typeof d !== "object" || d.motivo_vacio) continue;
+      (Array.isArray(d.reglas_mirova) && d.reglas_mirova.length ? con : sin).push(t);
+    }
+    if (!con.length || !sin.length) return [];
+    const menor = a => a.reduce((x, y) => Math.min(x, y)), iso = t => new Date(t).toISOString(), out = [];
+    const antes = menor(sin), entran = con.filter(t => t > antes);
+    if (entran.length) out.push({ utc: iso(menor(entran)), hacia: "nuevas" });
+    const ultima = con.reduce((x, y) => Math.max(x, y)), salen = sin.filter(t => t > ultima);
+    if (salen.length) out.push({ utc: iso(menor(salen)), hacia: "anteriores" });
+    return out;
+  }
+
   function isoDeRecord(dt) {
     const s = String(dt || "").trim().replace(" ", "T");
     if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(s)) return null;
@@ -271,8 +301,8 @@
   }
 
   // Agrega un cambio a los de todos los volcanes (fusión de arriba). Devuelve true si cambió algo que redibujar.
-  function sumarCambio(familia, c) {
-    const lista = cambiosVia[familia];
+  function sumarCambio(familia, c, listas) {
+    const lista = (listas || cambiosVia)[familia];
     const t = Date.parse(c.utc);
     const cerca = lista.find(x => x.hacia === c.hacia && Math.abs(Date.parse(x.utc) - t) <= FUSION_MS);
     if (cerca) {
@@ -352,6 +382,7 @@
       // S192: los cambios en las dos direcciones; son los que dibuja crearPluginVia.
       cambiosEnRecords(records, familia).forEach(c => { if (sumarCambio(familia, c)) cambio = true; });
     });
+    Object.keys(cambiosReglas).forEach(f => reglasEnRecords(records, f).forEach(c => { if (sumarCambio(f, c, cambiosReglas)) cambio = true; }));   // S250
     if (cambio) {
       const C = typeof raiz !== "undefined" ? raiz.Chart : null;
       if (C && C.instances) Object.values(C.instances).forEach(c => { if (c && c.draw) c.draw(); });
@@ -409,12 +440,55 @@
     };
   }
 
+  function sensoresDe(fam) {
+    const v = fam.filter(f => f !== "MODIS");
+    return [v.length === 2 ? "VIIRS" : v.length ? v[0].replace("VIIRS", "VIIRS ") : "", fam.includes("MODIS") ? "MODIS" : ""].filter(Boolean).join(" y ");
+  }
+
+  function crearPluginReglas() {
+    return {
+      id: "cambioReglas",
+      afterDatasetsDraw(chart) {
+        const x = chart && chart.scales ? chart.scales.x : null, area = chart && chart.chartArea;
+        if (!x || x.type !== "time" || !area) return false;
+        const grupos = [];   // cambios de los sensores que muestra el gráfico; los de los mismos días van juntos
+        for (const f of Object.keys(cambiosReglas)) {
+          if (!muestraSensor(chart, f)) continue;
+          for (const c of cambiosReglas[f]) {
+            const t = msDelCambio(c.utc), g = grupos.find(q => q.hacia === c.hacia && Math.abs(q.t - t) <= FUSION_MS);
+            if (g) { g.t = Math.min(g.t, t); g.fam.push(f); } else grupos.push({ hacia: c.hacia, t, fam: [f] });
+          }
+        }
+        let n = 0;
+        for (const c of grupos) {
+          const px = x.getPixelForValue(c.t);
+          if (c.t < x.min || c.t > x.max || !isFinite(px)) continue;
+          const ctx = chart.ctx;
+          ctx.save();
+          ctx.strokeStyle = ctx.fillStyle = COLOR_REGLAS;
+          ctx.lineWidth = 1.2;
+          if (ctx.setLineDash) ctx.setLineDash(c.hacia === "nuevas" ? [6, 3] : [2, 3]);
+          ctx.beginPath(); ctx.moveTo(px, area.top); ctx.lineTo(px, area.bottom); ctx.stroke();
+          if (ctx.setLineDash) ctx.setLineDash([]);
+          ctx.font = "10px sans-serif";
+          // cerca del borde derecho el rótulo va a la izquierda de la línea: el cambio reciente queda siempre ahí
+          const derecha = px > (area.left + area.right) / 2;
+          ctx.textAlign = derecha ? "right" : "left";
+          ctx.fillText(sensoresDe(c.fam) + (c.hacia === "nuevas" ? ": cambio de método" : ": vuelve el método anterior"), px + (derecha ? -3 : 3), area.top + 22 + 12 * n++);
+          ctx.restore();
+        }
+        return n > 0;
+      },
+    };
+  }
+
   function crearPluginViaModis() { return crearPluginVia("MODIS"); }
 
   const CambioDetector = { CAMBIO_DETECTOR_UTC, DATOS_K_DESDE_UTC, textoAviso, insertarAviso, crearPlugin, fechaLegible,
     primeraViaModis, primeraVia, esViaCodigoMirova, notarRecords, textoAvisoModis, textoAvisoVia, insertarAvisoModis,
     insertarAvisoVia, crearPluginViaModis, crearPluginVia, familiaSensor,
     viaModisDesde: () => desdeVia.MODIS, viaDesde: familia => desdeVia[familia], hayDatosAntesDeK: () => hayDatosAntesDeK,
+    reglasEnRecords, crearPluginReglas, cambiosReglas: familia => (cambiosReglas[familia] || []).map(c => ({ utc: c.utc, hacia: c.hacia })),
     cambiosEnRecords, cambiosDetector: familia => (cambiosVia[familia] || []).map(c => ({ utc: c.utc, hacia: c.hacia })) };
 
   if (typeof module !== "undefined" && module.exports) {
@@ -430,6 +504,7 @@
     }
     // S172: los plugins de la vía se registran siempre; no dibujan nada hasta que notarRecords encuentre la vía.
     if (raiz.Chart && raiz.Chart.register) Object.keys(VIAS).forEach(f => raiz.Chart.register(crearPluginVia(f)));
+    if (raiz.Chart && raiz.Chart.register) raiz.Chart.register(crearPluginReglas());   // S250
     // S178: el aviso de K ya no se pone al cargar; lo pone notarRecords cuando ve un record anterior a la frontera.
   }
 })(typeof window !== "undefined" ? window : this);

@@ -178,7 +178,11 @@ def test_los_demas_volcanes_y_sensores_reciben_la_caja_de_main(monkeypatch, fami
     """La caja que llega al detector, en los 55 volcanes, es byte a byte la que entregaba main fc2ceba20 (huellas en
     tests/datos_s221_cajas_main.json, sacadas corriendo la vía de main sobre esta misma pasada sintética; script
     generar_cajas_main.py en la descripción del PR), salvo Copahue en VIIRS 750, que tiene que ser distinta. No usa
-    caja_roi para calcular lo esperado: un cambio de la función en otra rama de la caja también saldría aquí."""
+    caja_roi para calcular lo esperado: un cambio de la función en otra rama de la caja también saldría aquí. S250: producción
+    pone encima, en VIIRS 375 y en MODIS (Copahue), la caja de MIROVA (D43); aquí se mide la de abajo, la que siguen usando los volcanes sin MIROVA. La
+    nueva la fijan tests/test_reglas_mirova_s250.py y tests/test_encender_viirs_s250.py."""
+    from test_v375_saturadas_al_techo_s217 import sin_reglas_s250
+    sin_reglas_s250(monkeypatch)
     main = json.loads(HUELLAS.read_text(encoding="utf-8"))["cajas"]
     distintas, iguales_copahue = [], None
     for nombre, v in _volcanes().items():

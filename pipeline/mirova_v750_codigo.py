@@ -58,10 +58,10 @@
 #                 sin la marca el record es el del flag apagado). Sólo VIIRS 375. S220: con alguna muestra al techo en el
 #                 recorte, diag_codigo_mirova.vrp_mw_valor_archivo guarda el vrp_mw del mismo detector con la I04 del
 #                 archivo (sólo diagnóstico; vrp_mw sigue siendo el del techo; null si esa corrida falla).
-#                 Reglas de MIROVA en prueba (S250, D42 a D46; APAGADAS en producción): techo de 367 K, caja sensible propia y
+#                 Reglas de MIROVA agregadas en S250 (D42 a D47; cuáles rigen, en el perfil): techo de 367 K, caja sensible propia y
 #                 umbral de día 20 y 15 en VIIRS 375; banda 32 en el NTI y caja propia en MODIS; sin corte de reflejo en los
 #                 dos. Cuáles rigen lo dice pipeline/reglas_mirova.py y quedan en diag_codigo_mirova.reglas_mirova; con todas
-#                 apagadas el record es el de antes byte a byte y la clave no existe. VIIRS 750 no usa ninguna.
+#                 apagadas el record es el de antes byte a byte y la clave no existe. VIIRS 750 sólo usa la del fondo (D47).
 # Limitaciones  : S217/S218: el techo NO es una cota inferior ni una medición: es el valor con que el SDR de NOAA marca
 #                 la muestra saturada; la única cota segura es la radiancia del archivo (lo que el detector alcanzó a
 #                 contar). Se usa porque reproduce la cifra de MIROVA (vara de producción, A115). Qué hace MIROVA con la saturada no está en su código publicado: el techo es lo que reproduce su cifra
@@ -276,7 +276,7 @@ def temperatura_a_radiancia(T, lam_um):
     return M / 3.14
 
 
-# S250 (D42, en prueba): el techo que despeja la cifra de MIROVA en 28 de 30 pasadas saturadas: la radiancia de un cuerpo negro
+# S250 (D42): el techo que despeja la cifra de MIROVA en 28 de 30 pasadas saturadas: la radiancia de un cuerpo negro
 # a 367 K en 3,74 um con la Planck de arriba, 4,54325. No es una medición ni una cota, igual que TECHO_I04_W.
 TECHO_I04_367K_W = float(temperatura_a_radiancia(367.0, LAMBDA_I4))
 
@@ -548,7 +548,7 @@ def caja_v375(grilla, vent_lat, vent_lon, lado_sensible=13, half_roi1_m=HALF_ROI
 
 
 def con_caja(box, grilla, caja):
-    """BOX con la región sensible de `caja` (S250, D43, en prueba) en vez de la que traía; las zonas 0 y 1 quedan igual.
+    """BOX con la región sensible de `caja` (S250, D43) en vez de la que traía; las zonas 0 y 1 quedan igual.
 
     POR QUÉ en metros desde (X0, Y0) y no en celdas: así una sola medida, 2,5 km, da las cajas de los tres sensores, que es como
     parece estar hecha la de MIROVA. caja: semiancho_m y rectangulo_m de cajas_sensibles en grillas_mirova.yaml, donde está
@@ -688,7 +688,7 @@ def detectar_mirova(m13, m15, box, dayflag, sunglint, devolver_diag=False, lam_m
     piso_a (S196): el piso de la zona A (ver _pasada_contextual), con las mismas reglas: sólo de noche y sólo con
     zona_a.
 
-    Los cuatro que siguen son de S250 (en prueba); con su valor por omisión el detector es el .m.
+    Los cuatro que siguen son de S250; con su valor por omisión el detector es el .m.
     corte_reflejo: grados bajo los que el reflejo del Sol anula la escena; None, no la anula (D46). Un reflejo no finito la
     anula siempre: no se sabe con qué luz se vio.
     s_dia: (lejos, cerca), las desviaciones de día fuera y dentro de la región sensible, en vez de 15 y 15 (D44). POR QUÉ
@@ -1143,7 +1143,7 @@ def procesar_grilla(m13g, m15g, grilla, box, dayflag, sunglint, pos_crater, inne
     centroide al cráter queda en primary_cluster.centroid_dist_vent_km, cada píxel trae además dist_clase_km (desde el
     origen de la clase) y el record dice origen_dist_clase. Lo que el tablero rotula «del cráter» sigue midiendo desde
     el cráter: final_hotspot_dist_km, hotspot_dist_km y el dist_km de cada píxel. Sin pos_clase, el record de antes.
-    reglas (S250, en prueba): argumentos de detectar_mirova que cambian las reglas nuevas (lam_tir, corte_reflejo, s_dia,
+    reglas (S250): argumentos de detectar_mirova que cambian las reglas nuevas (lam_tir, corte_reflejo, s_dia,
     piso_dia, aparente); None, los de siempre. fondo_desde_sur (S250, D47): ver vrp_mirova."""
     cfg = FAMILIAS[familia]
     coef = cfg["coef"] if coef is None else coef
@@ -1442,7 +1442,7 @@ def calcular_vrp_granulo(rad, lat, lon, angulos, nombre_volcan, vent_lat, vent_l
         dayflag = 0 if geom["solar_zenith"] > 90 else 1
         sg = sunglint_deg(geom["sensor_zenith"], geom["solar_zenith"], geom["sensor_azimuth"], geom["solar_azimuth"])
     b_mir, b_tir = cfg["bandas"]
-    # S250 (D42 a D46, en prueba, apagadas en producción): qué reglas nuevas rigen para esta pasada. La lista decide lo que se
+    # S250 (D42 a D47): qué reglas nuevas rigen para esta pasada. La lista decide lo que se
     # aplica y es la que queda en el record, así la marca no puede decir otra cosa que lo hecho.
     from . import profile as _perfil
     reglas = RG.vigentes(_perfil, familia, nombre_volcan, dayflag)
@@ -1528,7 +1528,7 @@ def calcular_vrp_granulo(rad, lat, lon, angulos, nombre_volcan, vent_lat, vent_l
         box = caja_roi(roi_usada, n=g["n"], celda_crater=celda, inner_km=inner_km,
                        lado_sensible=cfg["lado_sensible"], lado_anillo=cfg["lado_anillo"], paso_m=g["paso"],
                        pos_centro=posicion_centro_grilla(g))
-    propia = RG.caja(_perfil, familia, nombre_volcan)   # S250 (D43, en prueba): None en producción
+    propia = RG.caja(_perfil, familia, nombre_volcan)   # S250 (D43): None si ninguna caja propia rige
     if propia:
         box, roi_usada = con_caja(box, g, propia), RG.nombre_caja(propia)
     # S195: la zona A del laboratorio; en producción s_zona_a es None y la llamada es la de siempre.

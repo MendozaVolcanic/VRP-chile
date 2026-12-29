@@ -38,6 +38,9 @@ _CAMPOS_RECORD = ("datetime_utc", "sensor", "granule", "product_version", "vrp_m
                   "final_hotspot_dist_km", "via_codigo_mirova")
 _CAMPOS_DIAG = ("motivo_vacio", "celdas_sin_dato", "dayflag", "sunglint")
 _CAMPOS_MINI = ("n", "escala_nti", "alertadas", "nti_p2", "nti_p98")
+# S250 (D45): la banda térmica con que se hizo la imagen, cuando no es la de siempre (B32 en MODIS). POR QUÉ: el gris de la
+# misma escena cambia con la banda, y sin decirlo dos imágenes seguidas de MODIS parecerían un cambio del terreno.
+_CAMPO_BANDA = "banda_tir"
 
 
 def familia_de_sensor(sensor):
@@ -162,10 +165,12 @@ class Recolector:
                 if mini is not None and gran == r.get("granule"):
                     _escribir_si_cambia(carpeta / nombre, png_gris(mini["u8"]))
                     e.update({k: mini.get(k) for k in _CAMPOS_MINI})
+                    e.update({_CAMPO_BANDA: mini[_CAMPO_BANDA]} if mini.get(_CAMPO_BANDA) else {})
                     e.update({"archivo": nombre, "sin_imagen": None})
                 elif (ant and ant.get("archivo") and ant.get("granule") == r.get("granule")
                       and (carpeta / ant["archivo"]).exists()):
                     e.update({k: ant.get(k) for k in _CAMPOS_MINI})
+                    e.update({_CAMPO_BANDA: ant[_CAMPO_BANDA]} if ant.get(_CAMPO_BANDA) else {})
                     e.update({"archivo": ant["archivo"], "sin_imagen": None})
                 else:
                     e.update({k: None for k in _CAMPOS_MINI})

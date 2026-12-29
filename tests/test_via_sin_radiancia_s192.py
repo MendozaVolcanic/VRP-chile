@@ -31,6 +31,7 @@ import numpy as np
 import pytest
 
 from pipeline import mirova_v750_codigo as MV
+from test_v375_saturadas_al_techo_s217 import con_banda32  # noqa: E402  (S250: producción pide la banda 32)
 
 VOLC = "Villarrica"
 V_LAT, V_LON = -39.42, -71.93          # volcanoes.yaml, Villarrica (volcan_por_coordenadas exige igualdad)
@@ -62,7 +63,7 @@ def _granulo(familia, semilla=192):
 
 
 def _correr(gr, familia):
-    return MV.calcular_vrp_granulo(gr["rad"], gr["lat"], gr["lon"], gr["ang"], VOLC, V_LAT, V_LON, INNER_KM,
+    return MV.calcular_vrp_granulo(con_banda32(gr["rad"]), gr["lat"], gr["lon"], gr["ang"], VOLC, V_LAT, V_LON, INNER_KM,
                                    SENSOR[familia], familia=familia)
 
 
@@ -161,7 +162,7 @@ def _real(nombre):
     ang = {"sensor_zenith": np.full(lat.shape, 60.0), "solar_zenith": np.full(lat.shape, 120.0),
            "sensor_azimuth": np.full(lat.shape, -100.0), "solar_azimuth": np.full(lat.shape, 50.0)}
     vl, vo = VOLCANES_REALES[nombre]
-    return MV.calcular_vrp_granulo({"MIR": z["MIR"].astype(float), "TIR": z["TIR"].astype(float)}, lat, lon, ang,
+    return MV.calcular_vrp_granulo(con_banda32({"MIR": z["MIR"].astype(float), "TIR": z["TIR"].astype(float)}), lat, lon, ang,
                                    nombre, vl, vo, 5.0, "MODIS_TERRA", familia="MODIS")
 
 

@@ -68,7 +68,11 @@ def test_control_es_produccion_y_diurno_difiere_solo_en_los_dos_flags_del_dia():
     # S248 (A45 del 2026-12-28): producción traza los triángulos de VIIRS en grados; este brazo ya medido, en metros.
     assert _distintos(prod, c) == {"PROFILE_NAME", "DATA_SUBDIR", "ENABLE_DAYTIME_MODIS", "ENABLE_DAYTIME_VIIRS",
                                    "ENABLE_VIA_CLASE_DESDE_CENTRO_GRILLA", "ENABLE_V375_SATURADAS_AL_TECHO",
-                                   "ENABLE_VIIRS_TRIANGULOS_EN_GRADOS", "ENABLE_MODIS_FILAS_GRADOS_FONDO"}, \
+                                   "ENABLE_VIIRS_TRIANGULOS_EN_GRADOS", "ENABLE_MODIS_FILAS_GRADOS_FONDO",
+                                   # S250: producción enciende nueve reglas de MIROVA (D42 a D45 y D47) y este perfil las declara apagadas.
+                                   "ENABLE_V375_TECHO_367K", "ENABLE_V375_CAJA_CENTRO", "ENABLE_V375_CAJA_CAULLE",
+                                   "ENABLE_V375_DIA_20_15", "ENABLE_V375_PISO_DIA_004", "ENABLE_VIIRS_FONDO_DESDE_SUR",
+                                   "MODIS_BANDA32_NOCHE", "MODIS_BANDA32_DIA", "ENABLE_MODIS_CAJA_PROPIA"}, \
         sorted(_distintos(prod, c))
     assert (prod["ENABLE_V375_SATURADAS_AL_TECHO"], c["ENABLE_V375_SATURADAS_AL_TECHO"]) == ("True", "False")
     assert (prod["ENABLE_VIA_CLASE_DESDE_CENTRO_GRILLA"], c["ENABLE_VIA_CLASE_DESDE_CENTRO_GRILLA"]) == ("True", "False")

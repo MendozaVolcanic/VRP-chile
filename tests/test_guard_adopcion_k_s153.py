@@ -60,7 +60,11 @@ def test_el_laboratorio_difiere_de_produccion_exactamente_en_k():
     # declara apagado (no se midió de día), así que también difieren en ese flag. Texto original: sin ENABLE_DAYTIME_MODIS.
     # ⚠️ S216 (A113; D-10, #813, decisión de Nicolás del 2026-12-09): lo mismo con el día de VIIRS.
     assert difieren == set(K) | {"ENABLE_MODIS_CODIGO_MIROVA", "ENABLE_V375_CODIGO_MIROVA",
-                                 "ENABLE_V750_CODIGO_MIROVA", "ENABLE_DAYTIME_MODIS", "ENABLE_DAYTIME_VIIRS"}, difieren
+                                 "ENABLE_V750_CODIGO_MIROVA", "ENABLE_DAYTIME_MODIS", "ENABLE_DAYTIME_VIIRS",
+                                 # S250: producción enciende nueve reglas de MIROVA (D42 a D45 y D47) y este perfil las declara apagadas.
+                                 "ENABLE_V375_TECHO_367K", "ENABLE_V375_CAJA_CENTRO", "ENABLE_V375_CAJA_CAULLE",
+                                 "ENABLE_V375_DIA_20_15", "ENABLE_V375_PISO_DIA_004", "ENABLE_VIIRS_FONDO_DESDE_SUR",
+                                 "MODIS_BANDA32_NOCHE", "MODIS_BANDA32_DIA", "ENABLE_MODIS_CAJA_PROPIA"}, difieren
     assert (lab["ENABLE_DAYTIME_MODIS"], prod["ENABLE_DAYTIME_MODIS"]) == ("False", "True")
     assert (lab["ENABLE_MODIS_CODIGO_MIROVA"], prod["ENABLE_MODIS_CODIGO_MIROVA"]) == ("False", "True")
     assert (lab["ENABLE_V375_CODIGO_MIROVA"], prod["ENABLE_V375_CODIGO_MIROVA"]) == ("False", "True")

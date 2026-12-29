@@ -203,19 +203,23 @@ thresholds:
   # S248: MODIS sin filas repetidas, en grados y con el fondo de las vecinas (D41; tag pre-s248-modis). Va igual que el de arriba.
   # Lo vigila tests/test_modis_filas_grados_fondo_s248.py.
   enable_modis_filas_grados_fondo: true
-  # S250: reglas de MIROVA en prueba, todas apagadas (D42 a D46; tag pre-s250-reglas-mirova). Las juzga una prueba sellada en
-  # pasadas no vistas; encender cualquiera exige A45. Lo vigila tests/test_reglas_mirova_s250.py.
-  enable_v375_techo_367k: false          # la I04 saturada con la radiancia de 367 K (4,54325) en vez de 4,65933
-  enable_v375_caja_centro: false         # caja sensible de 2,5 km en (X0, Y0) (14 x 14), de grillas_mirova.yaml
+  # S250: reglas de MIROVA que faltaban (D42 a D47; tag pre-s250-reglas-mirova). ENCENDIDAS nueve: ocho cumplieron su
+  # prueba sellada en pasadas que no se habían usado y la del fondo, una predicción escrita antes y un verificador independiente.
+  # POR QUÉ: de día el suelo asoleado lejos del cráter pasaba por calor en VIIRS 375, en los focos saturados o grandes la cifra no
+  # era la de MIROVA, y en MODIS un foco débil quedaba bajo el umbral por comparar con otra banda térmica. Siguen apagadas la caja
+  # de 7 km de VIIRS 375 (ninguna pasada la distinguió) y las del reflejo solar (publicarlas lo decide Nicolás). Cada perfil
+  # derivado declara las nueve (A117). Cambiar cualquiera exige A45. Lo vigilan tests/test_encender_viirs_s250.py y tests/test_reglas_mirova_s250.py.
+  enable_v375_techo_367k: true           # la I04 saturada con la radiancia de 367 K (4,54325) en vez de 4,65933
+  enable_v375_caja_centro: true          # caja sensible de 2,5 km en (X0, Y0) (14 x 14), de grillas_mirova.yaml
   enable_v375_caja_7km: false            # 3,5 km en Chaiten y Copahue
-  enable_v375_caja_caulle: false         # la central mas el crater de 2011
-  enable_v375_dia_20_15: false           # de dia, 20 desviaciones lejos y 15 cerca
-  enable_v375_piso_dia_004: false        # de dia, contraste minimo 0,04 y no 0,02
+  enable_v375_caja_caulle: true          # la central mas el crater de 2011
+  enable_v375_dia_20_15: true            # de dia, 20 desviaciones lejos y 15 cerca
+  enable_v375_piso_dia_004: true         # de dia, contraste minimo 0,04 y no 0,02
   enable_v375_sin_corte_reflejo: false   # no anular la pasada por reflejo solar
-  enable_viirs_fondo_desde_sur: false    # VIIRS 375 y 750: relleno del fondo con la fila 1 al sur (D47)
-  modis_banda32_noche: apagada           # NTI con la banda 32: apagada, hibrida o paper
-  modis_banda32_dia: apagada
-  enable_modis_caja_propia: false        # caja sensible 7 x 7 en Chaiten y Copahue
+  enable_viirs_fondo_desde_sur: true     # VIIRS 375 y 750: relleno del fondo con la fila 1 al sur (D47)
+  modis_banda32_noche: hibrida           # NTI con la banda 32: apagada, hibrida o paper
+  modis_banda32_dia: hibrida
+  enable_modis_caja_propia: true         # caja sensible 7 x 7 en Copahue
   enable_modis_sin_corte_reflejo: false
 
 # --- Background annulus geometry (km) ---

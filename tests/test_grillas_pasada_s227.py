@@ -24,6 +24,13 @@ PASOS = {"VIIRS375": 375.0, "VIIRS750": 750.0, "MODIS": 1000.0}
 SENSORES = {"VIIRS375": "VIIRS_NOAA20", "VIIRS750": "VIIRS_NOAA20_750", "MODIS": "MODIS_AQUA"}
 
 
+@pytest.fixture(autouse=True)
+def _sin_reglas_s250(monkeypatch):
+    """S250: producción lleva reglas nuevas; la escena de MODIS no trae la banda 32; la grilla con ella la prueba tests/test_reglas_mirova_s250.py."""
+    from test_v375_saturadas_al_techo_s217 import sin_reglas_s250
+    sin_reglas_s250(monkeypatch)
+
+
 def _escena(familia):
     n = MV.n_celdas(PASOS[familia])
     rng = np.random.default_rng(7)

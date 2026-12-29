@@ -958,8 +958,9 @@ ENABLE_VIIRS_TRIANGULOS_EN_GRADOS: bool = bool(_t.get("enable_viirs_triangulos_e
 # pre-s248-modis). Con False la vía de MODIS es bit a bit la de antes. La lee pipeline/mirova_v750_codigo.py. En `_t`.
 ENABLE_MODIS_FILAS_GRADOS_FONDO: bool = bool(_t.get("enable_modis_filas_grados_fondo", False))
 
-# S250, reglas de MIROVA que faltaban en la vía, cada una aparte y TODAS APAGADAS hasta que las juzgue la prueba sellada
-# (D42 a D46; tag pre-s250-reglas-mirova). POR QUÉ: con ellas la vía da la cifra de MIROVA en 382 de 396 alertas VIIRS 375 de
+# S250, reglas de MIROVA que faltaban en la vía, cada una con su interruptor (D42 a D47; tag pre-s250-reglas-mirova). Cuáles
+# rigen en producción lo dice pipeline/profiles/mirova_equivalent.yaml: las que cumplieron su prueba.
+# POR QUÉ: con ellas la vía da la cifra de MIROVA en 382 de 396 alertas VIIRS 375 de
 # NOAA-20 y 21 (hoy 343) y en más pasadas MODIS de noche, pero se hallaron mirando esas mismas pasadas. Las aplica y las
 # escribe en el record pipeline/mirova_v750_codigo.py (diag_codigo_mirova.reglas_mirova) según pipeline/reglas_mirova.py.
 # Con todas apagadas la vía es bit a bit la de antes. VIIRS 750 sólo usa la del fondo. En `_t`.

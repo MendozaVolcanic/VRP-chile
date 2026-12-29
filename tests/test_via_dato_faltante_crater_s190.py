@@ -35,6 +35,7 @@ import numpy as np
 import pytest
 
 from pipeline import mirova_v750_codigo as MV
+from test_v375_saturadas_al_techo_s217 import con_banda32  # noqa: E402  (S250: producción pide la banda 32)
 
 VOLC = "Villarrica"
 V_LAT, V_LON = -39.42, -71.93          # volcanoes.yaml, Villarrica (volcan_por_coordenadas exige igualdad)
@@ -80,7 +81,7 @@ def _granulo(familia, semilla=190):
 
 
 def _correr(gr, familia):
-    return MV.calcular_vrp_granulo(gr["rad"], gr["lat"], gr["lon"], gr["ang"], VOLC, V_LAT, V_LON, INNER_KM,
+    return MV.calcular_vrp_granulo(con_banda32(gr["rad"]), gr["lat"], gr["lon"], gr["ang"], VOLC, V_LAT, V_LON, INNER_KM,
                                    SENSOR[familia], familia=familia)
 
 
@@ -190,6 +191,8 @@ def test_granulo_sano_record_identico_al_de_antes(familia, monkeypatch):
     monkeypatch.setattr(_perfil, "ENABLE_V375_SATURADAS_AL_TECHO", False, raising=False)
     # S248: el dorado se grabó con los triángulos de VIIRS en metros
     monkeypatch.setattr(_perfil, "ENABLE_VIIRS_TRIANGULOS_EN_GRADOS", False)
+    from test_v375_saturadas_al_techo_s217 import sin_reglas_s250
+    sin_reglas_s250(monkeypatch)   # S250: y sin las reglas de VIIRS que producción enciende
     monkeypatch.setattr(_perfil, "ENABLE_MODIS_FILAS_GRADOS_FONDO", False)
     esperado = json.loads(GOLDEN.read_text(encoding="utf-8"))[familia]
     rec = _sin_claves_nuevas(_correr(_granulo(familia), familia))
@@ -291,7 +294,7 @@ def _l1b(tmp_path, gr, qf_mir=None, nombre="l1b.nc"):
 
 def _correr_l1b(ruta, gr, familia):
     rad = MV.leer_radiancia_l1b(ruta, bandas=(gr["b_mir"], gr["b_tir"]))
-    return MV.calcular_vrp_granulo(rad, gr["lat"], gr["lon"], gr["ang"], VOLC, V_LAT, V_LON, INNER_KM,
+    return MV.calcular_vrp_granulo(con_banda32(rad), gr["lat"], gr["lon"], gr["ang"], VOLC, V_LAT, V_LON, INNER_KM,
                                    SENSOR[familia], familia=familia), rad
 
 

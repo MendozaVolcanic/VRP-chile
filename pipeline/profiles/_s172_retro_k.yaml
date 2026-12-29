@@ -18,6 +18,17 @@ description: >
   Control K-gemelo de la retrospectiva del paquete (vías apagadas), en carpeta propia.
 
 thresholds:
+  # S250: producción enciende nueve reglas de MIROVA que cumplieron su prueba (D42 a D45 y D47); este
+  # reproceso rehace la historia con el método anterior y queda fijo (A117). Lo vigila tests/test_encender_viirs_s250.py.
+  enable_v375_techo_367k: false
+  enable_v375_caja_centro: false
+  enable_v375_caja_caulle: false
+  enable_v375_dia_20_15: false
+  enable_v375_piso_dia_004: false
+  enable_viirs_fondo_desde_sur: false
+  modis_banda32_noche: apagada
+  modis_banda32_dia: apagada
+  enable_modis_caja_propia: false
   # S217: la via de produccion lleva las I04 saturadas al techo del sensor; este perfil no (solo mirova_equivalent lo
   # enciende, A118). Lo vigila tests/test_v375_saturadas_al_techo_s217.py.
   enable_v375_saturadas_al_techo: false

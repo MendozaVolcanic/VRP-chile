@@ -47,6 +47,18 @@ description: >
   extensión MEJ-5 (zona A más sensible) encendida con s = 3 y piso 0,0025 (S203, paso 4).
 
 thresholds:
+  # S250: producción enciende nueve reglas de MIROVA que cumplieron su prueba (D42 a D45 y D47); el
+  # laboratorio las sigue. POR QUÉ: con la caja anterior sería más ciego que producción justo en el borde del cráter. El techo y las
+  # tres de día no tienen efecto aquí mientras siga sin saturadas al techo y sólo de noche. Lo vigila tests/test_encender_viirs_s250.py.
+  enable_v375_techo_367k: true
+  enable_v375_caja_centro: true
+  enable_v375_caja_caulle: true
+  enable_v375_dia_20_15: true
+  enable_v375_piso_dia_004: true
+  enable_viirs_fondo_desde_sur: true
+  modis_banda32_noche: hibrida
+  modis_banda32_dia: hibrida
+  enable_modis_caja_propia: true
   # S217: la via de produccion lleva las I04 saturadas al techo del sensor; este perfil no (solo mirova_equivalent lo
   # enciende, A118). Lo vigila tests/test_v375_saturadas_al_techo_s217.py.
   enable_v375_saturadas_al_techo: false

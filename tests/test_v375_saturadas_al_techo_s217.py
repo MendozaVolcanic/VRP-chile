@@ -54,7 +54,31 @@ CON_TECHO = {"vrp_mw": 116.736, "n": 21}
 MIROVA_MW = 113.55          # tabla de MIROVA, Nevados de Chillán VIIRS375 2026-12-03 19:42 (Mirova-v1)
 
 
+# S250: producción enciende nueve reglas de MIROVA (D42 a D45 y D47). Lo que se grabó antes de ellas se mide sin ellas; lo
+# nuevo lo vigilan tests/test_encender_viirs_s250.py y tests/test_reglas_mirova_s250.py.
+REGLAS_VIIRS_S250 = ("ENABLE_V375_TECHO_367K", "ENABLE_V375_CAJA_CENTRO", "ENABLE_V375_CAJA_CAULLE", "ENABLE_V375_DIA_20_15",
+                     "ENABLE_V375_PISO_DIA_004", "ENABLE_VIIRS_FONDO_DESDE_SUR")
+
+
+def con_banda32(rad):
+    """La escena de MODIS de una prueba, con la banda 32 que producción pide desde S250 (D45): la misma temperatura y los mismos
+    huecos que la 31, en su longitud de onda. Una escena de VIIRS sale igual."""
+    if "TIR" not in rad or "TIR32" in rad:
+        return rad
+    t = MV.radiancia_a_temperatura(np.array(rad["TIR"], float), MV.LAMBDA_MODIS_B31)
+    return {**rad, "TIR32": MV.temperatura_a_radiancia(t, MV.LAMBDA_MODIS_B32)}
+
+
+def sin_reglas_s250(monkeypatch):
+    for k in REGLAS_VIIRS_S250:
+        monkeypatch.setattr(PERFIL, k, False)
+    for k in ("MODIS_BANDA32_NOCHE", "MODIS_BANDA32_DIA"):
+        monkeypatch.setattr(PERFIL, k, "apagada")
+    monkeypatch.setattr(PERFIL, "ENABLE_MODIS_CAJA_PROPIA", False)
+
+
 def _flag(monkeypatch, valor):
+    sin_reglas_s250(monkeypatch)
     monkeypatch.setattr(PERFIL, FLAG, valor, raising=False)
     # S248: las cifras de referencia de esta prueba se publicaron con los triángulos en metros; aquí se vigila el techo
     monkeypatch.setattr(PERFIL, "ENABLE_VIIRS_TRIANGULOS_EN_GRADOS", False)

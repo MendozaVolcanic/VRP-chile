@@ -489,18 +489,18 @@
       <ul style="margin:8px 0 0 0;padding-left:20px;">
         <li><b>VIIRS 375 m, canal I4 (3,74 µm).</b> El archivo de NASA guarda la muestra saturada con la cuenta saturada,
         unos 357 K, bajo el tope de la escala que informa NASA (4,65933 W m-2 sr-1 µm-1). La potencia calculada con el
-        valor del archivo es el único mínimo seguro. La cifra publicada usa en esas muestras el tope de la escala, como
-        MIROVA, porque así reproduce sus cifras: no es una medición y puede quedar sobre o bajo el calor real.</li>
+        valor del archivo es el único mínimo seguro. La cifra publicada usa en esas muestras el brillo de un cuerpo a 367 K (4,543), el valor
+        que reproduce las cifras de MIROVA; las pasadas sin rehacer, el tope de la escala. No es una medición: puede quedar sobre o bajo el calor real.</li>
         <li><b>VIIRS 750 m, canal M13.</b> Su escala informada llega a 605,77 y no saturó en ninguno de los records
         medidos: no se le cambia nada.</li>
         <li><b>MODIS 1 km.</b> La banda 22 es la principal; donde satura entra la banda 21, de ganancia baja, que llega a
         unos 500 K. Si las dos saturan, el píxel queda sin dato y la pasada se marca «cráter no medido».</li>
       </ul>
       <p style="margin:8px 0 0 0;">Por eso la cifra de una pasada saturada es una <b>convención</b>: depende de cuántas
-      muestras saturan, del ángulo de visión (a cenit alto un píxel mide hasta 9 veces el de nadir) y del fondo, y no
-      calza exacta con la de MIROVA. Ejemplos de Nevados de Chillán: el 2026-12-03 a las 19:42 UTC la cifra publicada es
-      116,74 MW, MIROVA publicó 113,55 y con el valor del archivo da 43,66; el 2026-12-09 a las 19:30 UTC, 32,30 MW la
-      nuestra contra 31,57 la de MIROVA. El tablero muestra la cifra publicada con el rótulo «⊘ sensor saturado» y, al
+      muestras saturan, del ángulo de visión (a cenit alto un píxel mide hasta 9 veces el de nadir), del fondo y del
+      valor elegido. Ejemplos de Nevados de Chillán: el 2026-12-03 a las 19:42 UTC MIROVA publicó 113,55 MW; con el brillo
+      de 367 K da 113,55, con el tope de la escala 116,74 y con el valor del archivo, 43,66. El 2026-12-09 a las 19:30 UTC, 31,57 MW la de MIROVA y
+      32,30 con el tope de la escala. El tablero muestra la cifra publicada con el rótulo «⊘ sensor saturado» y, al
       pasar el mouse, el mínimo con el valor del archivo y, en la página principal, lo que publicó MIROVA para esa
       pasada.</p>
     </div>
@@ -2219,8 +2219,8 @@ const RADIO_CUMBRE_SOMBRA_KM = 5;   // D5: el de la antigua preliminar_34.js; la
 // un volcán nuevo no se lea con el mismo peso que en Láscar. Sólo presentación: ningún record, valor ni detección cambia.
 // Guard: tests/test_tablero_preliminares_s191.py
 const ROTULO_PRELIMINAR = "Preliminar, sin referencia de MIROVA"; const N_PRELIMINARES = VOLCANOES.filter(esPreliminar).length;   // S215 (A-305, F-810): la cifra de preliminares se cuenta, no se escribe a mano (eran 34 en el texto y 42 en VOLCANOES)
-const TXT_PRELIMINAR = "Volcán fuera del NRT horario: lo procesa una vez al día la sombra de los " + N_PRELIMINARES + " preliminares con el mismo " +
-  "detector que los 11. MIROVA no publica este volcán, así que su paridad no está medida, y su calor todavía " +
+const TXT_PRELIMINAR = "Volcán fuera del NRT horario: lo procesa una vez al día la sombra de los " + N_PRELIMINARES + " preliminares con el " +
+  "detector de los 11, sin sus últimos ajustes. MIROVA no publica este volcán, así que su paridad no está medida, y su calor todavía " +
   "no tiene revisión experta (puede ser fumarola, lago tibio o campo geotermal). Cumbre: 5 km desde las coordenadas " +
   "del volcán. Por eso su casilla en la barra «Últimas detecciones» lleva el borde punteado.";
 function esPreliminar(v) { return !!v && v.fuente === "sombra_34"; } function globoPreliminar(v) { const ev = esPreliminar(v) && typeof EvaluacionPreliminares !== "undefined" ? EvaluacionPreliminares.evaluacionDe(v, EvaluacionPreliminares.marcas) : null; return esPreliminar(v) ? "<br><em>" + ROTULO_PRELIMINAR + "</em>" + (ev ? "<br><em>" + ev.corto + "</em>" : "") : ""; }   /* R5FB-106 (S228): bajo el nombre en los globos del mapa general, donde un preliminar lleva el mismo símbolo que los 11 */ function pintarConteoPreliminares(raiz, n) { for (const e of raiz.querySelectorAll(".n-preliminares")) e.textContent = String(n); }   // S215: cada span .n-preliminares (nota de orden, «Qué no ve», «Acerca de») muestra la cuenta de VOLCANOES
@@ -3032,7 +3032,7 @@ function ejeMiniGrafico(maxV, t0, t1) {
 function dibujarMiniGrafico(canvas, puntos, maxMW) {
   const [t0, t1] = intervaloMiniGrafico();
   const sinMarcas = { cesePlataformas: false, cambioDetector: false, cambioViaModis: false, cambioViaV375: false,
-                      cambioViaV750: false, legend: { display: false } };
+                      cambioViaV750: false, cambioReglas: false, legend: { display: false } };
   return new Chart(canvas.getContext("2d"), {
     type: "bar",
     data: { datasets: [{ label: "máximo diario", data: puntos, backgroundColor: puntos.map(p => colorBarraNivel(p.y)), borderWidth: 0,
@@ -3800,7 +3800,7 @@ function renderDetail() {
   // S180: las líneas «K desde» y «vía desde» marcan el cambio de detector de los 11; los 34 nunca corrieron otra cosa que
   // la vía (desde el 2026-11-03), así que en sus gráficos esas líneas caerían fuera de sus datos y confundirían.
   const sinLineasDeVia = v.fuente === "sombra_34"
-    ? { cambioDetector: false, cambioViaModis: false, cambioViaV375: false, cambioViaV750: false } : {};
+    ? { cambioDetector: false, cambioViaModis: false, cambioViaV375: false, cambioViaV750: false, cambioReglas: false } : {};
   // S184: último mes y último año fijos, un palito por pasada y color por distancia, como los PNG de MIROVA (va antes del
   // gráfico del período, que sigue igual). Sólo display: ver armarEvolucion.
   const evolHost = el("div", "evol");
@@ -5482,7 +5482,7 @@ function armarEvolucion(host, v, d, innerKm, plugExtra) {
     "«no midió»: blanca, escena sin datos (borde de la franja o nubes muy " +
     "frías); amarilla, reflejo solar; naranja, cráter no medido (el infrarrojo medio llegó sin dato o saturado sobre el " +
     "cráter, o el barrido que lo cruza vino sin posición: si tiene palito, la potencia puede ser mayor; con la MIR " +
-    "saturada y el tope de escala del sensor, como MIROVA, no es una medición y puede quedar sobre o bajo el calor " +
+    "saturada y un valor fijo en su lugar, como MIROVA, no es una medición y puede quedar sobre o bajo el calor " +
     "real). Fila «sin calor»: " +
     "se midió y no hay palito: gris, sin anomalía; celeste, anomalía no publicada (artefacto o descartada).";
   const cenitInfo = el("details", "evol-cenit");
