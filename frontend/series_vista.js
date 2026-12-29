@@ -50,7 +50,7 @@
     try { doc = await leer(RAIZ + archivo); } catch (e) { return fallo(turno, defs, archivo)(e); }
     if (turno !== est.turno) return;
     let recs = doc.records || [];
-    const preparar = () => { if (!v.hasMirova) VrpPublicado.derivarClaseSombra(recs); DiurnoTablero.marcar(recs, v.lat, v.lon); };
+    const preparar = () => { if (!v.hasMirova) VrpPublicado.derivarClaseSombra(recs); else PasadaPartida.ocultar(recs); DiurnoTablero.marcar(recs, v.lat, v.lon); };
     preparar();
     const m = { radio: v.inner_radius_km, esDia: f => DiurnoTablero.esDiurna(f, v.lat, v.lon), vrp: r => VrpPublicado.eqVrpDisplay(r, v.inner_radius_km), familia: TarjetaGrafico.familia, crater: CraterNoMedido, nombre: EtiquetaSensor.nombre };
     let faltas = [];

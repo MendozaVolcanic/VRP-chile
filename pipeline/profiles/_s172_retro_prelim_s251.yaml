@@ -1,0 +1,52 @@
+# FICHA SDA (Resolución CPLT N°372). Perfil de PRUEBA de los 42 volcanes preliminares, no de producción: nada publicado lo usa.
+# POR QUÉ (S251): los 11 volcanes con MIROVA miden con nueve reglas que faltaban (D42 a D45 y D47). En los 42 MIROVA no publica, así
+# que antes de decidir si las llevan hay que medirlos con y sin ellas. Es sombra_34 más esas reglas y la muestra saturada al techo
+# (sin la cual la de 367 K no actúa), sólo de noche y en carpeta propia. Rigen las generales: la caja de 2,5 km, el techo, el
+# fondo desde el sur y la banda 32. Las cajas de Copahue y Cordón Caulle no tocan a los 42, y las dos de día no actúan de noche.
+# El reproceso lo acepta sólo en los 42 y el reemplazo de la historia no lo acepta. Lo vigila tests/test_perfil_preliminares_s251.py.
+extends: mirova_equivalent
+profile: _s172_retro_prelim_s251
+description: >
+  Prueba de los 42 volcanes preliminares: el detector de sombra_34 más las reglas de MIROVA de S250, de noche, en carpeta propia.
+
+thresholds:
+  enable_v750_codigo_mirova: true
+  enable_v375_codigo_mirova: true
+  enable_modis_codigo_mirova: true
+  enable_viirs_triangulos_en_grados: true
+  enable_modis_filas_grados_fondo: true
+  enable_via_clase_desde_centro_grilla: false
+  enable_modis_geo_mxd03: false
+  enable_modis_crater_sin_dato: false
+  enable_modis_dist_desde_crater: false
+  # lo que cambia respecto de sombra_34
+  enable_v375_saturadas_al_techo: true
+  enable_v375_techo_367k: true
+  enable_v375_caja_centro: true
+  enable_v375_caja_caulle: true
+  enable_v375_dia_20_15: true
+  enable_v375_piso_dia_004: true
+  enable_viirs_fondo_desde_sur: true
+  modis_banda32_noche: hibrida
+  modis_banda32_dia: hibrida
+  enable_modis_caja_propia: true
+  # las que no cumplieron su prueba o las decide el dueño
+  enable_v375_caja_7km: false
+  enable_v375_sin_corte_reflejo: false
+  enable_modis_sin_corte_reflejo: false
+
+paths:
+  enable_daytime_modis: false
+  enable_daytime_viirs: false
+  enable_test1_path: false
+  enable_tests_23_prose_branch: true
+
+sensors:
+  modis: true
+  viirs_375: true
+  viirs_750: true
+
+enable_modis_b22_primary: true
+
+output:
+  data_subdir: _s172_retro_prelim_s251

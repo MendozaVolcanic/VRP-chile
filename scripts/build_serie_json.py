@@ -38,7 +38,7 @@ CAMPOS = ("datetime_utc", "sensor", "vrp_mw", "vrp_mir_mw", "vrp_vent_mw", "dist
           "discarded_reason", "n_anomalous_pixels")
 CUMULO = ("vrp_mw", "centroid_dist_km", "centroid_lat", "centroid_lon", "n_pixels")
 DIAG = ("motivo_vacio", "px_mir_hueco_crater", "px_saturados_crater", "crater_sin_posicion", "px_saturados_al_techo",
-        "vrp_mw_valor_archivo", "alertados_sin_fondo", "L_bk")
+        "vrp_mw_valor_archivo", "alertados_sin_fondo", "L_bk", "celdas_sin_dato")
 PIXEL = ("lat", "lon", "vrp_mw", "bt_k")
 
 
@@ -60,6 +60,9 @@ def liviano(r: dict) -> dict:
         out = {"datetime_utc": r.get("datetime_utc"), "sensor": r.get("sensor"), "vrp_mw": 0}
         if dg and dg.get("motivo_vacio"):
             out["diag_codigo_mirova"] = {"motivo_vacio": dg["motivo_vacio"]}
+        # S251: sin esto el mosaico no sabría cuál de dos archivos de una pasada es el más completo (pasada_partida.js)
+        elif dg and dg.get("celdas_sin_dato"):
+            out["diag_codigo_mirova"] = {"celdas_sin_dato": dg["celdas_sin_dato"]}
         return out
     out = {k: r[k] for k in CAMPOS if k in r}
     pc = r.get("primary_cluster")

@@ -343,7 +343,7 @@ function pagina(url, red, nubes) {
   const fetch = async u => { pedidos.push(u); const r = await red(u, sup); if (!r) throw new Error('x'); return r === 404 ? {ok: false, status: 404} : {ok: true, json: async () => r}; };
   Object.assign(w, {window: w, document, fetch, history: {replaceState(a, b, u) { urls.push(u); }}, URLSearchParams, URL, AbortController, setTimeout, clearTimeout, console, Intl, Date});
   const c = vm.createContext(w);
-  for (const f of ['volcanes', 'periodo', 'cambio_detector', 'diurno', 'crater_no_medido', 'etiqueta_sensor', 'tarjeta_grafico', 'cobertura', 'nubes', 'experimental/nhi_extra', 'vrp_publicado', 'series'])
+  for (const f of ['volcanes', 'periodo', 'cambio_detector', 'diurno', 'pasada_partida', 'crater_no_medido', 'etiqueta_sensor', 'tarjeta_grafico', 'cobertura', 'nubes', 'experimental/nhi_extra', 'vrp_publicado', 'series'])
     vm.runInContext(fs.readFileSync(path.join(FRONT, f + '.js'), 'utf8'), c);
   w.document = document;
   if (nubes) w.NubesTablero.cargarAnio = nubes;

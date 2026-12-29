@@ -67,7 +67,7 @@ const H = require(%s), Descargas = D;
 const Historia34 = H, SOMBRA_34_BASE = "S/", BASE_PATH = "", PLAZO_HISTORIA_MS = 1, allData = {};
 const esPreliminar = v => v.fuente === "sombra_34", origenClaseDePasada = () => "crater";
 const derivadas = []; const derivarClaseSombra = rs => derivadas.push(rs.length);
-const enrichWithMirovaConfirmation = () => {}, DiurnoTablero = { marcar: rs => rs.forEach(r => { r._diurna = r.datetime_utc.includes(" 18:"); }) };
+const enrichWithMirovaConfirmation = () => {}, PasadaPartida = { marcar() {} }, DiurnoTablero = { marcar: rs => rs.forEach(r => { r._diurna = r.datetime_utc.includes(" 18:"); }) };
 const todasPasadasEvol = ([r]) => [{ estado: r.e, y: r.y }];
 const pedidos = []; let RESP = {};
 const leerJSON = async u => { pedidos.push(u); const a = RESP[u]; return Array.isArray(a) ? a.shift() : a || { datos: null, falla: "HTTP 404" }; };
@@ -125,8 +125,8 @@ const prel = { name: "Osorno", display: "Osorno", fuente: "sombra_34" }, once = 
 console.log(JSON.stringify({ prel: await uno(prel), once: await uno(once), todo: R.map(r => filaDeTodo(prel, r)), c: COLUMNAS_TODO }));""")
     for cual, marca in (("prel", "si"), ("once", "no")):
         filas = list(csv.reader(io.StringIO(o[cual].lstrip("\ufeff"), newline="")))
-        assert filas[0][-3:] == ["pasada_diurna", "motivo_vacio", "preliminar"]
-        assert [f[-2:] for f in filas[1:]] == [["escena_invalida", marca], ["", marca], ["", marca]]
+        assert filas[0][-3:] == ["motivo_vacio", "pasada_parcial", "preliminar"]
+        assert [f[-3:] for f in filas[1:]] == [["escena_invalida", "no", marca], ["", "no", marca], ["", "no", marca]]
         assert all(len(f) == len(filas[0]) for f in filas)
     i = o["c"].index("motivo_vacio")
     assert [f[i] or "" for f in o["todo"]] == ["escena_invalida", "", ""] and {f[o["c"].index("serie")] for f in o["todo"]} == {"preliminar"}
