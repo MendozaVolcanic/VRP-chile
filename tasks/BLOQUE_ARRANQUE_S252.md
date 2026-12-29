@@ -9,7 +9,7 @@ Bitácora con horas: `C:\vrp-trabajo\temporales\s251\NOTA_VIVA.md`. **Verificar 
 | Nueve reglas de MIROVA en los 11, en vivo | mergeado, v1.454, desde el NRT de las 13:10 UTC del 29-dic | PR 1534, merge feeb467a3; tag `pre-s251-encender-reglas` |
 | Pasada partida y rótulo de MIROVA | mergeado y visto en el sitio, v1.456 | PR 1537 (incluye 1536) |
 | Etapa 1, 1-sep a 28-dic | completa, 119 días por 11 volcanes | runs 52479162580 y 52565548182 |
-| Regla del borde (D48, D49, S192) | en código, apagada; prueba sellada leída | PR 1538 (ed9e619e5 o posterior), `s251\juez_AB.txt` y `juez_AC.txt` |
+| Regla del borde (D48, D49, S192) | en código, apagada; prueba sellada leída | PR 1538 (c3441037a o posterior; la CI se cortaba a los 30 minutos y la lateral subió el tope a 45 en `tests.yml`), `s251\juez_AB.txt` y `juez_AC.txt` |
 | Encenderla en MODIS y VIIRS 375 | PR en preparación por la lateral constantes, apilado sobre s251-recorte | |
 | Las reglas en los 42 | PR 1539, ficha v1.457 puesta, verificador dice que sí; el CI falló por dos textos, corregidos, y corre de nuevo; la cadena de S251 lo mergea sola si sale verde | `s251\verif_1539\INFORME.md` |
 | Etapa 2, enero a agosto de 2026 | corriendo desde 18:43 UTC, unas 17 horas | run 52588700314 |
@@ -19,6 +19,8 @@ Bitácora con horas: `C:\vrp-trabajo\temporales\s251\NOTA_VIVA.md`. **Verificar 
 1. **PR 1539:** mergear con el CI verde. S251 agregó un verificador: si halla algo de gravedad 3 o más, se le cuenta antes.
 2. **Encender el recorte en MODIS y VIIRS 375:** si el verificador del 1538 dice que sí (`s251\verif_1538\INFORME.md`, agente en Fable) y el CI está verde. VIIRS 750 NO: encendió Láscar 14-dic 17:18.
 3. **Reemplazar la historia de septiembre a diciembre de los 11 por la recalculada:** con respaldo previo, y después de encender 2.
+
+**Corriendo dentro de S251 al abrir S252** (no archivarla hasta que terminen): la cadena que mergea el 1539 con el CI verde y el verificador en Fable del 1538. Los dos dejan su resultado en disco o en GitHub.
 
 ## c. Cola, en orden
 
