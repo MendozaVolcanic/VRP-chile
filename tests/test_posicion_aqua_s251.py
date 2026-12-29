@@ -32,11 +32,11 @@ def focos(la, lo, frp, t=T0):
     return P.Focos(np.full(n, t, "datetime64[s]"), np.asarray(la, float), np.asarray(lo, float), np.asarray(frp, float))
 
 
-def pasada_simulada(n=12, avance=1174.0, barrido=4.0, semilla=1, ruido=0.0):
+def pasada_simulada(n=12, avance=1174.0, barrido=4.0, semilla=1, ruido=0.0, sube=False):
     """Focos definitivos al azar en Sudamérica y los mismos corridos como si la órbita rápida fuera adelantada (de noche)."""
     a = np.random.default_rng(semilla)
     la, lo, frp = a.uniform(-30, 5, n), a.uniform(-70, -55, n), np.round(np.linspace(5, 90, n), 1)
-    e, s = P.ejes_trayectoria(la, sube=False)
+    e, s = P.ejes_trayectoria(la, sube=sube)
     m = np.stack([avance + a.normal(0, ruido, n), barrido + a.normal(0, ruido, n)])
     de, dn = m[0] * e[0] + m[1] * s[0], m[0] * e[1] + m[1] * s[1]
     return focos(la + dn / P.M_POR_GRADO, lo + de / P.M_POR_GRADO / np.cos(np.radians(la)), frp), focos(la, lo, frp)
@@ -48,6 +48,20 @@ def test_recupera_el_corrimiento_aunque_pase_de_un_pixel(avance):
     c = P.corrimiento(T0, *pasada_simulada(avance=avance, n=40))
     # con 11 km el rumbo cambia un poco entre los dos puntos
     assert c["trayectoria_m"] == pytest.approx(avance, abs=0.5) and c["barrido_m"] == pytest.approx(4.0, abs=2.0) and c["focos"] == 40
+
+
+def test_de_dia_el_satelite_va_hacia_el_norte():
+    t = np.datetime64("2024-01-01T19:30")
+    r, d = (f._replace(t=np.full(len(f.t), t)) for f in pasada_simulada(avance=207.0, sube=True))
+    assert P.corrimiento(t, r, d)["trayectoria_m"] == pytest.approx(207.0, abs=0.5)
+    assert np.median(r.lat - d.lat) > 0                    # adelantada, de día, es más al norte
+
+
+def test_la_potencia_parecida_no_basta_y_el_minuto_cuenta():
+    rap, dfn = pasada_simulada(n=5)
+    casi = P.Focos(*(np.r_[x, y] for x, y in zip(dfn, focos(dfn.lat + .003, dfn.lon, dfn.frp + .1))))
+    otro = P.Focos(*(np.r_[x, y] for x, y in zip(dfn, focos(dfn.lat + .003, dfn.lon, dfn.frp, T0 + np.timedelta64(6, "m")))))
+    assert P.corrimiento(T0, rap, casi)["focos"] == P.corrimiento(T0, rap, otro)["focos"] == 5
 
 
 def test_un_foco_vecino_de_otra_potencia_no_engana():
@@ -84,7 +98,8 @@ def test_focos_que_no_concuerdan_no_dan_corrimiento():
 def test_la_pasada_de_al_lado_no_aporta():
     """La siguiente órbita cruza Sudamérica unos 99 minutos después, con otro corrimiento."""
     rap, dfn = pasada_simulada()
-    assert P.corrimiento(T0 + np.timedelta64(99, "m"), rap, dfn)["focos"] == 0
+    for m in (99, -99, 20):
+        assert P.corrimiento(T0 + np.timedelta64(m, "m"), rap, dfn)["focos"] == 0
 
 
 def test_el_barrido_de_pocos_focos_ruidosos_pesa_poco():
@@ -183,7 +198,7 @@ def test_sin_focos_queda_la_definitiva_y_lo_dice(trozo, tmp_path, monkeypatch):
     _, base, _ = correr(trozo, tmp_path, monkeypatch, en="base")
     codigo, r, res = correr(trozo, tmp_path, monkeypatch, focos_aqua=(FOCOS[0], vacio))
     m = r["diag_codigo_mirova"].pop("posicion_aqua")
-    assert codigo == 0 and m["origen"] == "definitiva" and "0 focos" in m["motivo"]
+    assert codigo == 0 and m["origen"] == "definitiva" and "0 focos" in m["motivo"] and "no trae" in m["motivo"]
     assert res["desde_recortes"]["posicion_aqua"]["pasadas"] == {"definitiva": 1}
     sin_hora = lambda x: {k: v for k, v in x.items() if not k.endswith("processed_utc")}  # noqa: E731
     assert sin_hora(r) == sin_hora(base)
@@ -199,6 +214,34 @@ def test_un_granulo_que_ya_es_rapido_no_se_corre_dos_veces(posicion):
     d = {"lat": np.zeros((2, 2)), "lon": np.zeros((2, 2))}
     la, lo, m = posicion.corregir("Villarrica", "MYD021KM.A2024001.0555.061.2024001095259.NRT.hdf", d)
     assert la is d["lat"] and m == {"origen": "rapida"}
+
+
+def test_sobre_lo_comprobado_el_record_dice_aproximada(posicion, monkeypatch):
+    z = np.load(DATOS / "par_tupungatito.npz")
+    d = {k: z[k] for k in z.files}
+    for m, origen in ((1174.0, "rapida_reconstruida"), (-1174.0, "rapida_reconstruida"), (-3000.0, "rapida_aproximada"), (14368.0, "rapida_aproximada")):
+        monkeypatch.setattr(P, "corrimiento", lambda *a: {"focos": 9, "trayectoria_m": m, "barrido_m": 0.0, "dispersion_m": 2.0})
+        assert posicion.corregir("Tupungatito", G, d)[2]["origen"] == origen
+
+
+def test_la_marca_de_aqua_no_pasa_a_la_pasada_siguiente(posicion):
+    class Art:
+        def leer(self, volcan, granulo):
+            with np.load(next((DATOS / "recortes" / "Villarrica").glob("*.npz"))) as z:
+                return {k: z[k] for k in z.files}
+    b, terra = R.Borde(Art(), "Villarrica", {}, posicion), G.replace("MYD", "MOD")
+    b._geo = {"a": G, "t": terra}
+    b.posicion("a")
+    assert b._marca["origen"] == "rapida_reconstruida"
+    b.posicion("t")
+    assert b._marca is None and set(b.posiciones) == {G}
+
+
+def test_un_archivo_rapido_no_sirve_de_definitivo(tmp_path):
+    a = tmp_path / "f.csv"
+    a.write_text("latitude,longitude,acq_date,acq_time,satellite,version,frp\n-1,-60,2026-12-01,0600,A,6.1NRT,5\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="rápida"):
+        P.leer_focos(a)
 
 
 def test_lee_las_tres_tablas_y_solo_aqua(tmp_path):

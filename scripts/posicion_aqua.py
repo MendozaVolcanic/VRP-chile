@@ -5,7 +5,8 @@
 #                 el corrimiento de toda la pasada; se le suma a la posición definitiva y se apoya el rayo de nuevo en el relieve.
 # Modelo/método : Mediana de diferencias y geometría. Sin aprendizaje automático. No detecta ni mide calor.
 # Datos entrada : Focos MODIS de INPE (Brasil) y de FIRMS o MYD14 (NASA), públicos; relieve público. SIN datos personales.
-# Limitaciones  : Sin 3 focos que concuerden queda la posición definitiva, y el record lo dice. Sólo reprocesos: el NRT no lo usa.
+# Limitaciones  : Sin 3 focos que concuerden queda la posición definitiva, y el record lo dice. Sobre 1,2 km es aproximada, y también
+#                 lo dice. Sólo reprocesos: el NRT no lo usa.
 # Refs/datos    : tests/test_posicion_aqua_s251.py; experiments/_s251_aqua_posicion/. Ficha: docs/FICHA_SDA_VRP_CHILE.md
 # ════════════════════════════════════════════════════════════════════
 """S251: la posición rápida de Aqua, reconstruida.
@@ -32,7 +33,8 @@ MUNDO = 65536                       # puntos de lado del mosaico de relieve (zoo
 INCLINACION = np.radians(98.2)      # de la órbita de Aqua
 VENTANA_S = 16 * 60                 # media pasada sobre Sudamérica; la órbita vecina está a unos 99 minutos
 MINUTOS_PAREJA_S = 125              # INPE y FIRMS dan la hora al minuto
-RADIO_M = 20000.0                   # en 2024 y 2025 la mediana mensual va de 82 a 701 m, y hubo días de octubre de 2024 con 11,6 km
+RADIO_M = 20000.0                   # en 2024 y 2025 la mediana mensual va de 82 a 725 m y el máximo es 14,4 km (13-feb-2025)
+COMPROBADO_M = 1200.0               # la alerta más corrida que se comprobó contra MIROVA tenía 1.174 m
 TOL_FRP = 0.051                     # las dos tablas redondean la potencia a 0,1 MW
 MIN_FOCOS, MAX_DISPERSION_M = 3, 15.0      # regla sellada en S251 antes de medir una cifra
 SIGMA_BARRIDO_M = 6.0               # a lo ancho la órbita se mueve poco: 13 m a lo más en las 25 pasadas con verdad conocida
@@ -58,6 +60,8 @@ def leer_focos(ruta) -> Focos:
         d, cols = d[d.satelite.str.contains("AQUA")], ("lat", "lon", "frp")
         t = d.data_hora_gmt
     elif "acq_date" in d:
+        if d.get("version", d.acq_date).str.contains("NRT").any():
+            raise ValueError(f"{ruta}: trae focos de la versión rápida; el corrimiento saldría 0")
         d, cols = d[d.satellite.isin(["Aqua", "A"])], ("latitude", "longitude", "frp")
         h = d.acq_time.str.zfill(4)
         t = d.acq_date + "T" + h.str[:2] + ":" + h.str[2:]
@@ -96,12 +100,13 @@ def corrimiento(t, rapida: Focos, definitiva: Focos) -> dict:
     pares = np.array([p for p in pares if usos[p[1]] == 1], float).reshape(-1, 4)
     n = len(pares)
     if n < MIN_FOCOS:
-        return {"focos": n, "motivo": f"{n} focos pareados; hacen falta {MIN_FOCOS}"}
+        return {"focos": n, "motivo": f"{n} focos pareados; hacen falta {MIN_FOCOS}" + (
+            " (la tabla definitiva no trae ningún foco de esta pasada)" if len(a.t) and not len(b.t) else "")}
     (we, wn), (se, sn) = ejes_trayectoria(a.lat[pares[:, 0].astype(int)], sube=t.astype(datetime).hour >= 12)
     al, ac = pares[:, 2] * we + pares[:, 3] * wn, pares[:, 2] * se + pares[:, 3] * sn
     m, disp = np.median(al), float(np.median(abs(al - np.median(al))))
     if disp > MAX_DISPERSION_M:
-        return {"focos": n, "motivo": f"los {n} focos no concuerdan: dispersión de {disp:.0f} m"}
+        return {"focos": n, "motivo": f"los {n} focos no concuerdan: dispersión de {disp:.1f} m"}
     # POR QUÉ el barrido se encoge hacia cero: ahí cada foco trae el error del relieve bajo él, que en cordillera pasa de 50 m, y la
     # órbita se mueve pocos metros. Pesa lo medido según cuántos focos hay y cuánto concuerdan.
     b_, db = np.median(ac), 1.4826 * np.median(abs(ac - np.median(ac))) + 1.0
@@ -172,4 +177,8 @@ class PosicionAqua:
         c = corrimiento(datetime.strptime(".".join(granulo.split(".")[1:3]), "A%Y%j.%H%M"), self.rapida, self.definitiva)
         if "motivo" in c:
             return d["lat"], d["lon"], {"origen": "definitiva", **c}
-        return (*mover(d, volcan, c), {"origen": "rapida_reconstruida", **c})
+        # POR QUÉ dos nombres: con más de un kilómetro la órbita rápida ya no es la definitiva corrida en bloque. El corrimiento crece
+        # mientras avanza la pasada y el rumbo cambia hacia los lados: quedan errores de 20 a 200 m que la dispersión no muestra. Sigue
+        # siendo mucho mejor que la definitiva, que está a kilómetros, pero nadie debe leerla como una cifra comprobada.
+        origen = "rapida_reconstruida" if abs(c["trayectoria_m"]) <= COMPROBADO_M else "rapida_aproximada"
+        return (*mover(d, volcan, c), {"origen": origen, **c})

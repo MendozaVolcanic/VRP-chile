@@ -27,7 +27,8 @@ record del original tiene su recorte, si ninguno falló y si todos salieron de l
 recorte no se guardó no deja rastro en el artefacto, y sin comparar parecería una noche con menos satélites.
 
 --focos-aqua RAPIDA DEFINITIVA corrige la posición de Aqua con los focos de incendio (S251, scripts/posicion_aqua.py). Cada record de
-Aqua dice en diag_codigo_mirova.posicion_aqua si se midió con la rápida reconstruida o con la definitiva, y por qué.
+Aqua dice en diag_codigo_mirova.posicion_aqua si se midió con la rápida reconstruida, con una aproximada
+(corrimiento de más de 1,2 km, sin comprobar) o con la definitiva, y por qué.
 
 --margen-cuadro GRADOS es un instrumento de medición: agranda el cuadro del recorte (D48) para comprobar que el borde está donde
 dice la regla. Lo que sale NO es un reproceso: cambia el nombre de la carpeta, el perfil del resumen y de cada record, la marca de
