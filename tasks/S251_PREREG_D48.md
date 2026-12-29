@@ -12,3 +12,5 @@ Escrita 2026-12-29T14:42Z, antes de calcular nada con las reglas nuevas en los t
 3. No deja en 0 ninguna pasada en que MIROVA publica 1 MW o más y A la ve, en ningún satélite, Aqua y Suomi incluidos.
 **Controles.** A tiene que repetir lo que entregó el recálculo en GitHub, record por record. Un brazo con el cuadro agrandado 0,002 grados tiene que ganar menos que B: si gana lo mismo, no se está midiendo el borde exacto.
 **Si no cumple en un sensor,** ese sensor queda sin la regla y se busca la causa antes de cualquier ajuste. No se cambia esta regla después de ver los datos.
+
+**Adenda 2026-12-29T15:13Z, todavía sin medir nada.** La lateral constantes miró 2.399 pasadas sueltas del 7-oct al 28-dic, de muestras anteriores (en 1.452 ya midió el recorte). Todas salen del veredicto y se informan aparte: lista `ya_miradas.json`, sha256 216a974e5224a99be576b2fffaa8b135f3933259e2914414d21cb7c69cb7c83b. El trozo 8 no lo bajó esa lateral sino la de Suomi NPP; sigue fuera del veredicto, que es lo más estricto.
