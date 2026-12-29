@@ -25,6 +25,10 @@ name: Reproc de la historia compartiendo imagenes (a pedido, sin push)
         description: "Dias por trabajo"
         default: "3"
         required: false
+      corridas_muertas:
+        description: "Corridas que GitHub dejo en cola sin trabajos (numeros con coma); se comprueba antes de ignorarlas"
+        default: ""
+        required: false
 
 permissions:
   contents: read
@@ -49,7 +53,8 @@ jobs:
       - name: Rehusarse si hay otro reproceso de la historia
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python experiments/_s249_compartida/otra_corrida.py "$GITHUB_REPOSITORY"
+          MUERTAS: ${{ github.event.inputs.corridas_muertas }}
+        run: python experiments/_s249_compartida/otra_corrida.py "$GITHUB_REPOSITORY" "$MUERTAS"
       - name: Install deps del plan
         run: pip install --quiet pyyaml -c constraints-produccion.txt
       - name: Guardas y reparto

@@ -6,15 +6,29 @@ bajadas y lo que se pierde puede ser la noche que se está vigilando. Si no se p
 lo mismo que saber que no hay otro.
 LÍMITE: mira sólo al partir. Si reproc-historia-via.yml se despacha después, ese flujo no mira éste y corren juntos.
 
-Uso: python experiments/_s249_compartida/otra_corrida.py <dueño/repo>   Salida: 0 libre; 1 ocupado o sin respuesta."""
+MUERTAS (S250): GitHub puede dejar una corrida «en cola» para siempre, sin trabajos y sin dejar cancelarla. Se nombran a mano por su
+número, y aquí se comprueba que de verdad no tengan ningún trabajo y lleven más de 20 minutos así; si no, cuentan como ocupado.
+Uso: python experiments/_s249_compartida/otra_corrida.py <dueño/repo> [ID,ID]   Salida: 0 libre; 1 ocupado o sin respuesta."""
 import json
 import subprocess
 import sys
+from datetime import datetime, timezone
 
 OTROS = ("reproc-historia-via.yml", "reproc-retro-paquete.yml")
 
 
-def main(repo: str, ejecutar=subprocess.check_output) -> int:
+MINUTOS_MUERTA = 20
+
+
+def _muerta(repo: str, corrida: int, ejecutar) -> bool:
+    d = json.loads(ejecutar(["gh", "api", f"repos/{repo}/actions/runs/{corrida}"], text=True))
+    n = json.loads(ejecutar(["gh", "api", f"repos/{repo}/actions/runs/{corrida}/jobs"], text=True))["total_count"]
+    edad = datetime.now(timezone.utc) - datetime.fromisoformat(d["created_at"].replace("Z", "+00:00"))
+    return d["status"] == "queued" and n == 0 and edad.total_seconds() > MINUTOS_MUERTA * 60
+
+
+def main(repo: str, muertas: str = "", ejecutar=subprocess.check_output) -> int:
+    nombradas = {int(x) for x in muertas.split(",") if x.strip()}
     for flujo in OTROS:
         try:
             corridas = json.loads(ejecutar(["gh", "run", "list", "-R", repo, "--workflow", flujo, "--limit", "50",
@@ -23,6 +37,11 @@ def main(repo: str, ejecutar=subprocess.check_output) -> int:
             print(f"::error::no se pudo consultar si {flujo} está corriendo ({type(e).__name__}); no se parte")
             return 1
         activas = [c["databaseId"] for c in corridas if c["status"] != "completed"]
+        try:
+            activas = [i for i in activas if not (i in nombradas and _muerta(repo, i, ejecutar))]
+        except (subprocess.CalledProcessError, OSError, ValueError, KeyError) as e:
+            print(f"::error::no se pudo comprobar si {sorted(nombradas)} están muertas ({type(e).__name__}); no se parte")
+            return 1
         if activas:
             print(f"::error::{flujo} tiene corridas activas o en cola: {activas}. Esperar a que terminen")
             return 1
@@ -33,4 +52,4 @@ def main(repo: str, ejecutar=subprocess.check_output) -> int:
 if __name__ == "__main__":
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    raise SystemExit(main(sys.argv[1]))
+    raise SystemExit(main(*sys.argv[1:3]))

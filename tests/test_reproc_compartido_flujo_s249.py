@@ -237,3 +237,31 @@ def test_la_orden_corre_con_corte_propio_antes_que_el_del_paso():
     p = _pasos()[_i("scripts/reproc_compartido.py")]
     minutos = int(re.search(r"--minutos-max (\d+)", p["run"]).group(1))
     assert minutos + 10 <= p["timeout-minutes"] and "set -o pipefail" in p["run"] and '-z "$EARTHDATA_TOKEN"' in p["run"]
+
+
+@pytest.mark.parametrize("nombradas,estado,trabajos,minutos,codigo", [
+    ("7", "queued", 0, 60, 0), ("7,9", "queued", 0, 60, 0),
+    ("", "queued", 0, 60, 1), ("9", "queued", 0, 60, 1),                    # hay que nombrarla
+    ("7", "queued", 2, 60, 1), ("7", "in_progress", 0, 60, 1), ("7", "queued", 0, 5, 1)])
+def test_una_corrida_muerta_se_ignora_solo_si_se_nombra_y_de_verdad_lo_esta(nombradas, estado, trabajos, minutos, codigo):
+    """S250: GitHub dejó una corrida en cola sin trabajos que no se podía cancelar, y bloqueaba todo recálculo."""
+    from datetime import datetime, timedelta, timezone
+
+    import otra_corrida as OC
+    creada = (datetime.now(timezone.utc) - timedelta(minutes=minutos)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    def gh(cmd, text):
+        if cmd[1] == "run":
+            return json.dumps([{"databaseId": 7, "status": estado}] if "reproc-historia-via.yml" in cmd else [])
+        return json.dumps({"total_count": trabajos} if cmd[2].endswith("/jobs") else {"status": estado, "created_at": creada})
+    assert OC.main("a/b", nombradas, ejecutar=gh) == codigo
+
+
+def test_si_no_se_puede_comprobar_que_esta_muerta_no_se_parte():
+    import otra_corrida as OC
+
+    def gh(cmd, text):
+        if cmd[1] == "run":
+            return json.dumps([{"databaseId": 7, "status": "queued"}])
+        raise OC.subprocess.CalledProcessError(1, cmd)
+    assert OC.main("a/b", "7", ejecutar=gh) == 1
