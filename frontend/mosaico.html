@@ -302,7 +302,7 @@ const PRELIMINARES = VOLCANOES.filter(v => v.fuente === "sombra_34");
 const SOMBRA_34_BASE = "https://raw.githubusercontent.com/MendozaVolcanic/VRP-chile/main/data/sombra_34/";
 const ROTULO_PRELIMINAR = "Preliminar, sin referencia de MIROVA";   // el de index.html (S191); la prueba exige que sea igual
 const TXT_PRELIMINAR = "Volcán fuera del NRT horario: lo procesa una vez al día la sombra de los " + PRELIMINARES.length +
-  " preliminares con el detector de los " + TIER_A.length + ", sin sus últimos ajustes. MIROVA no publica este volcán, así que " +
+  " preliminares con el detector de los " + TIER_A.length + ", sólo de noche; sus pasadas antiguas se midieron sin los últimos ajustes. MIROVA no publica este volcán, así que " +
   "su paridad no está medida, y su calor todavía no tiene revisión experta (puede ser fumarola, lago tibio o campo " +
   "geotermal). Cumbre: 5 km desde las coordenadas del volcán.";
 function esPreliminar(v) { return !!v && v.fuente === "sombra_34"; }

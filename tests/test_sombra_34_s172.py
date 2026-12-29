@@ -59,13 +59,6 @@ GRILLAS_MAIN_LEN_B4, GRILLAS_MAIN_SHA256_B4 = 3907, "b1ad85fb7b0a4585e1c7ead8c54
 GRILLAS_MAIN_LEN_S172, GRILLAS_MAIN_SHA256_S172 = 3805, "da755f3e7fc70bfec052bee7a35bcecc6a685e9f3b3c3b5a2c61c5e398c42636"
 
 
-@pytest.fixture(autouse=True)
-def _sin_reglas_s250(monkeypatch):
-    """S250: producción lleva reglas nuevas; los volcanes sin MIROVA se miden sin ellas (pipeline/profiles/sombra_34.yaml)."""
-    from test_v375_saturadas_al_techo_s217 import sin_reglas_s250
-    sin_reglas_s250(monkeypatch)
-
-
 def _volcanes():
     return yaml.safe_load((ROOT / "volcanoes.yaml").read_text(encoding="utf-8"))["volcanoes"]
 
@@ -194,7 +187,8 @@ def _granulo_sintetico(lat0, lon0, familia, t_foco=600.0, n=81, span=0.3):
     rad = {b_mir: MV.temperatura_a_radiancia(tm, cfg["lam_mir"]), b_tir: MV.temperatura_a_radiancia(tt, cfg["lam_tir"])}
     ang = {k: np.full(LA.shape, val) for k, val in (("solar_zenith", 120.0), ("sensor_zenith", 10.0),
                                                      ("solar_azimuth", 0.0), ("sensor_azimuth", 90.0))}
-    return rad, LA, LO, ang
+    from test_v375_saturadas_al_techo_s217 import con_banda32
+    return con_banda32(rad), LA, LO, ang     # S251: MODIS pide la banda 32 también en los 42 (D45)
 
 
 @pytest.mark.parametrize("i", range(32))   # S190, D1 1a: 34 menos Putana y OlcaParuma
@@ -245,14 +239,16 @@ def test_el_perfil_resuelve_las_tres_vias_sin_mxd03_y_su_carpeta():
 
 
 def test_el_perfil_es_el_detector_de_la_sombra_de_los_11():
-    """Mismo detector: todas las constantes resueltas iguales a sombra_codigo_mirova salvo nombre y carpeta.
+    """Mismo detector: todas las constantes resueltas iguales a sombra_codigo_mirova salvo nombre, carpeta y, desde S251, las reglas de
+    MIROVA que los 42 llevan y la sombra retirada no (la lista exacta la fija tests/test_perfil_preliminares_s251.py).
     VALID_PROFILES (la lista de perfiles del directorio, un conjunto cuyo orden de impresión cambia entre procesos)
     no es del perfil y se excluye."""
     a, b = _constantes("sombra_34"), _constantes("sombra_codigo_mirova")
     for c in (a, b):
         c.pop("VALID_PROFILES")
     distintas = sorted(k for k in set(a) | set(b) if a.get(k) != b.get(k))
-    assert distintas == ["DATA_SUBDIR", "PROFILE_NAME"], distintas
+    from test_perfil_preliminares_s251 import REGLAS
+    assert distintas == sorted(REGLAS | {"DATA_SUBDIR", "PROFILE_NAME"}), distintas
 
 
 # --------------------------------------------------------------------------------------------- 4. el workflow
