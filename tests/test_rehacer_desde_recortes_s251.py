@@ -164,6 +164,20 @@ def test_una_pasada_del_original_que_aqui_no_sale_deja_el_dia_incompleto(trozo, 
     assert d["estado"] == "incompleto" and "MODIS_TERRA 2026-09-12 13:25" in d["motivos"][0]
 
 
+def test_una_imagen_que_no_cubre_el_volcan_no_hace_leer_posiciones_ni_pedir_la_vecina(trozo, tmp_path, con_perfil, monkeypatch):
+    """La vía la descarta sin record, igual que en el original: el día sigue completo. Averiguar por qué relee el archivo, que aquí
+    está vacío, y en los volcanes sin MIROVA le pide a NASA el de al lado."""
+    from scripts import borde_pasada
+    con_perfil(NUEVO)
+    real = MV.calcular_vrp_granulo
+    monkeypatch.setattr(MV, "calcular_vrp_granulo", lambda *a, **k: None if k.get("familia") == "MODIS" else real(*a, **k))
+    monkeypatch.setattr(borde_pasada, "motivo", lambda *a, **k: (_ for _ in ()).throw(AssertionError("releyó las posiciones")))
+    shutil.copy(next((trozo[0] / "Isluga").glob("MODIS__*")), trozo[0] / "Isluga" / f"MODIS__{TERRA.replace('A2026255', 'A2026262')}.npz")
+    escribir(trozo[1], {D2: ("completo", [])}, [("2026-09-19 05:42", "VIIRS_NOAA21_750", N21)])
+    codigo, _, res, _ = correr(trozo, tmp_path)
+    assert codigo == 0 and res["volcanes"]["Isluga"][D2] == {"estado": "completo", "motivos": []}
+
+
 @pytest.mark.parametrize("estado", ["incompleto", "sin_intentar"])
 def test_lo_que_el_original_no_completo_sigue_sin_completar_con_su_motivo(trozo, tmp_path, con_perfil, estado):
     con_perfil(NUEVO)
