@@ -524,8 +524,6 @@ def test_con_las_mismas_reglas_ya_esta_al_dia():
     p = con_marca(pub(T1, V375, 1.0, nuevo=True), M375)
     s, inf = correr250([p], [rec250(T1, V375, 1.4)])
     assert s["records"] == [p] and inf["ya_con_metodo_nuevo"] == 1
-    # y al revés: un record con reglas de más tampoco es del perfil anterior
-    assert correr([p], [rec(T1, V375, 1.4)])[1]["reemplazados"] == 1
 
 
 @pytest.mark.parametrize("reglas,dayflag", [
@@ -575,3 +573,17 @@ def test_leer_el_perfil_no_deja_cambiado_el_entorno(monkeypatch):
     A.flags_de.cache_clear()
     A.flags_de(S250)
     assert os.environ["VRP_PROFILE"] == "sombra_34"
+
+
+def test_un_reproceso_con_menos_reglas_no_pisa_lo_medido_con_mas():
+    """Si producción adopta una regla, volver a correr el perfil anterior la quitaría de la historia sin aviso."""
+    p = con_marca(pub(T1, V375, 3.0, nuevo=True), M375)
+    with pytest.raises(A.Rehusado, match="no trae"):
+        correr([p], [rec(T1, V375, 5.0)])
+    s, _ = correr([dict(p, datetime_utc="2026-10-05 05:00"), pub(T1, V375, 3.0)], [rec(T1, V375, 5.0)])   # fuera de la ventana no molesta
+    assert len(s["records"]) == 2
+
+
+def test_el_informe_cuenta_lo_que_queda_con_el_metodo_anterior():
+    _, inf = correr([pub(T1, V375, 3.0), pub(T2, V375, 3.0)], [rec(T1, V375, 5.0)])
+    assert inf["quedan_con_metodo_anterior"] == 1

@@ -101,6 +101,13 @@ def metodo_nuevo(r, volcan, perfil=PERFIL) -> bool:
         and (d.get("reglas_mirova") or []) == RG.vigentes(flags_de(perfil), familia, volcan, d.get("dayflag"))
 
 
+def reglas_ajenas(r, volcan, perfil=PERFIL) -> list:
+    """Las reglas con que se midió lo publicado y que `perfil` no trae: ese record es de un método posterior."""
+    s = str(r.get("sensor"))
+    familia = "MODIS" if s.startswith("MODIS") else "VIIRS750" if s.endswith("_750") else "VIIRS375"
+    return sorted(set(_diag(r).get("reglas_mirova") or []) - set(RG.vigentes(flags_de(perfil), familia, volcan, _diag(r).get("dayflag"))))
+
+
 def medida(r) -> bool:
     return bool(_diag(r)) and not _diag(r).get("motivo_vacio")
 
@@ -192,6 +199,9 @@ def reemplazar(publicado, union, rapidas, desde, hasta, perfil=PERFIL):
         n["en_ventana"] += 1
         dias_antes.add(dia(r))
         k = clave(r)
+        ajenas = reglas_ajenas(r, publicado["volcano"], perfil)
+        if ajenas:   # POR QUÉ: un reproceso con menos reglas devolvería la serie a un método anterior sin que nadie lo note
+            raise Rehusado(f"REHUSADO: {publicado['volcano']} {k} ya está publicada con reglas que {perfil} no trae: {ajenas}")
         nuevo, rap = nuevos.pop(k, None), rescate.pop(k, None)
         fila = [*k, r.get("vrp_mw")]
         if rap is not None and (nuevo_metodo(r) or not medida(rap)):
