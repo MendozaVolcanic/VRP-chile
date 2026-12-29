@@ -68,22 +68,62 @@ def test_todo_bien_deja_la_tabla_y_ningun_archivo_de_nasa(tmp_path):
     assert TOKEN not in (tmp_path / "s" / "resumen.json").read_text(encoding="utf-8")
 
 
-@pytest.mark.parametrize("mala", (Resp(401), Resp(403), Resp(429), Resp(302, destino="https://urs.earthdata.nasa.gov/oauth/authorize?x"),
-                                  Resp(cuerpo=b"<!DOCTYPE html><html>Login")))
-def test_al_primer_rechazo_no_pide_nada_mas(tmp_path, mala):
-    s = Sesion(lambda url, v: mala if N[G2] in url else Resp(cuerpo=F.HDF4))
+OTRO, NUBE = "https://archivos.ejemplo.net/firmado", "https://data.laadsdaac.earthdatacloud.nasa.gov/a.hdf"
+RECHAZOS = {"401": Resp(401), "403": Resp(403), "429": Resp(429), "400": Resp(400), "pagina": Resp(cuerpo=b"<!DOCTYPE html><html>Login"),
+            "json": Resp(cuerpo=b'{"error": "denied"}'), "bom": Resp(cuerpo=b"\xef\xbb\xbf<html>"), "texto": Resp(cuerpo=b"Access denied"),
+            "ingreso": Resp(302, destino="https://urs.earthdata.nasa.gov/oauth/authorize?x"), "ingreso relativo": Resp(302, destino="/oauth/login?x")}
+
+
+@pytest.mark.parametrize("desvio", (None, OTRO, NUBE))
+@pytest.mark.parametrize("cual", RECHAZOS)
+def test_al_primer_rechazo_no_pide_nada_mas(tmp_path, cual, desvio):
+    """También cuando el rechazo llega después de un desvío, y cuando no se entiende la respuesta."""
+    def nasa(url, v):
+        if N[G2] in url:
+            return Resp(302, destino=desvio) if desvio else RECHAZOS[cual]
+        return RECHAZOS[cual] if url == desvio else Resp(cuerpo=F.HDF4)
+    s = Sesion(nasa)
     c, res, filas, _ = correr(tmp_path, s)
     assert c == 2 and "rechaz" in res["corte"]
-    assert len(archivos(s)) == 2 and len(filas) == 1             # el bueno se entrega; el rechazado se pidió una sola vez
+    assert len(archivos(s)) == 2 + (desvio == NUBE) and len(filas) == 1      # el bueno se entrega; el rechazado se pidió una vez
     assert res["granulos"][G2]["estado"] == res["granulos"][G3]["estado"] == "sin_intentar"
 
 
-def test_el_permiso_no_viaja_a_otro_servidor(tmp_path):
-    otro = "https://archivos.ejemplo.net/firmado"
-    s = Sesion(lambda url, v: Resp(cuerpo=F.HDF4) if url == otro else Resp(302, destino=otro))
+def test_el_permiso_viaja_solo_a_los_servidores_de_nasa(tmp_path):
+    """LAADS puede desviar a su nube, que también lo pide, y ésta a un servidor de archivos con dirección firmada."""
+    s = Sesion(lambda url, v: Resp(cuerpo=F.HDF4) if url == OTRO else Resp(302, destino=OTRO if url == NUBE else NUBE))
     assert correr(tmp_path, s, [G1])[0] == 0
-    assert {u: a for u, a in s.pedidos}[otro] is None
-    assert all(a is None or u.startswith("https://ladsweb.modaps.eosdis.nasa.gov/") for u, a in s.pedidos)
+    p = dict(s.pedidos)
+    assert p[OTRO] is None and p[NUBE] == "Bearer " + TOKEN
+    s = Sesion(lambda url, v: Resp(302, destino=NUBE.replace("https", "http")) if N[G1] in url else Resp(cuerpo=F.HDF4))
+    correr(tmp_path / "b", s, [G1])
+    assert dict(s.pedidos)[NUBE.replace("https", "http")] is None              # sin cifrar no va
+
+
+def test_desvios_en_circulo_se_cortan(tmp_path):
+    s = Sesion(lambda url, v: Resp(302, destino=NUBE))
+    assert correr(tmp_path, s, [G1, G2])[0] == 2 and len(s.pedidos) == 1 + 4
+
+
+def test_lo_bajado_queda_escrito_a_medio_camino(tmp_path, monkeypatch):
+    lista = [f"A2026307.{h:02d}00" for h in range(24)]
+    monkeypatch.setitem(globals(), "N", {g: f"MYD14.{g}.061.2026308101112.hdf" for g in lista})
+
+    def nasa(url, v):
+        if ".2100." in url:
+            raise KeyboardInterrupt                                      # cancelaron el trabajo
+        return Resp(cuerpo=F.HDF4)
+    with pytest.raises(KeyboardInterrupt):
+        correr(tmp_path, Sesion(nasa), lista)
+    res = json.loads((tmp_path / "s" / "resumen.json").read_text(encoding="utf-8"))
+    assert res["listos"] == 20 and res["granulos"][lista[-1]]["estado"] == "sin_intentar"
+
+
+def test_las_fallas_sueltas_no_se_suman(tmp_path):
+    """Cinco fallas repartidas en la noche no son una caída de NASA."""
+    s = Sesion(lambda url, v: Resp(404) if N[G2] not in url else Resp(cuerpo=F.HDF4))
+    c, res, _, esperas = correr(tmp_path, s, max_fallas=2)
+    assert c == 3 and res["corte"] is None and max(esperas) > 10 * min(esperas) - 1
 
 
 def test_un_error_pasajero_se_reintenta_y_uno_porfiado_queda_como_falta(tmp_path):
@@ -134,7 +174,7 @@ def test_lee_los_focos_y_su_hora(monkeypatch):
             pass
 
         def datasets(self):
-            return datos
+            return {k: (("n",), (len(v),), 5, 0) for k, v in datos.items()}
 
         def select(self, k):
             import numpy as np
@@ -149,6 +189,8 @@ def test_lee_los_focos_y_su_hora(monkeypatch):
     a, b = F.leer_focos("x", G1)
     assert (a["lat"], a["frp_mw"], a["hora_utc"], a["granulo"]) == ("-10.12346", "12.346", "2026-11-03T08:02:29", "MYD14." + G1)
     assert b["hora_utc"] == "2026-11-03T08:00:00"
+    datos["FP_latitude"] = []
+    assert F.leer_focos("x", G1) == []
     datos.pop("FP_latitude")
     assert F.leer_focos("x", G1) == []
 
@@ -157,6 +199,13 @@ def test_sin_permiso_no_pide_nada(monkeypatch, tmp_path):
     monkeypatch.setenv("EARTHDATA_TOKEN", " ")
     monkeypatch.setattr(requests, "Session", lambda: pytest.fail("abrió una sesión"))
     assert F.main(["--lista", str(LISTA), "--salida", str(tmp_path)]) == 1
+
+
+def test_nunca_usa_usuario_y_clave_guardados(monkeypatch, tmp_path):
+    vistas = []
+    monkeypatch.setenv("EARTHDATA_TOKEN", TOKEN)
+    monkeypatch.setattr(F, "bajar", lambda lista, salida, token, sesion, pausa: vistas.append((len(lista), sesion.trust_env)) or 0)
+    assert F.main(["--lista", str(LISTA), "--salida", str(tmp_path), "--max", "3"]) == 0 and vistas == [(3, False)]
 
 
 def test_la_lista_es_valida_y_parte_por_lo_que_mas_sirve():

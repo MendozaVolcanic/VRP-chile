@@ -30,10 +30,11 @@ import tempfile
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import urljoin, urlparse
 
 BASE = "https://ladsweb.modaps.eosdis.nasa.gov/archive/allData/61/MYD14"
-SERVIDOR = urlparse(BASE).netloc
+# Los dos que entregan los archivos definitivos de LAADS (pipeline/fetch.py); el segundo es la nube a la que el primero puede desviar.
+SERVIDORES = ("ladsweb.modaps.eosdis.nasa.gov", "data.laadsdaac.earthdatacloud.nasa.gov")
 PAT = re.compile(r"^A(\d{4})(\d{3})\.(\d{4})$")
 BARRIDO_S = 1.4771                  # lo que demora una vuelta del espejo: diez líneas
 CAMPOS = ("granulo", "hora_utc", "lat", "lon", "frp_mw", "confianza", "linea", "muestra")
@@ -57,24 +58,26 @@ def leer_lista(ruta) -> list[str]:
 
 
 def pedir(sesion, url, token=None):
-    """Un GET. Con permiso no sigue desvíos a otro servidor: así el permiso no sale de NASA y una página de ingreso es un rechazo."""
+    """Un GET. El permiso va sólo a SERVIDORES de NASA. Se reintenta lo que es claramente pasajero (sin conexión, 408 o 5xx) y lo que
+    no está (404) queda como falta; TODO lo demás es un rechazo: ante una respuesta que no se entiende, no insistir con el permiso."""
     import requests
-    try:
-        r = sesion.get(url, headers={"Authorization": f"Bearer {token}"} if token else {}, timeout=(15, 90), allow_redirects=False)
-    except requests.RequestException as e:
-        raise NoDisponible(type(e).__name__) from None      # sin el texto: puede traer la dirección completa
-    if r.status_code in (401, 403) or r.is_redirect and "urs.earthdata" in r.headers.get("Location", ""):
-        raise Rechazo(f"HTTP {r.status_code}")
-    if r.status_code == 429:
-        raise Rechazo("HTTP 429: demasiadas peticiones")
-    if r.is_redirect:                                        # a un servidor de archivos con dirección firmada: va sin el permiso
+    for _ in range(4):                                       # NASA puede desviar de un servidor suyo a otro y de ahí a uno de archivos
+        propio = urlparse(url).scheme == "https" and urlparse(url).netloc in SERVIDORES
         try:
-            r = sesion.get(r.headers["Location"], timeout=(15, 90), allow_redirects=False)
+            r = sesion.get(url, headers={"Authorization": f"Bearer {token}"} if token and propio else {}, timeout=(15, 90), allow_redirects=False)
         except requests.RequestException as e:
-            raise NoDisponible(type(e).__name__) from None
-    if r.status_code != 200:
-        raise NoDisponible(f"HTTP {r.status_code}")
-    return r.content
+            raise NoDisponible(type(e).__name__) from None   # sin el texto: puede traer la dirección completa
+        if r.is_redirect:
+            url = urljoin(url, r.headers["Location"])
+            if "urs.earthdata" in url or re.search(r"/(login|oauth)", urlparse(url).path):
+                raise Rechazo("desvío a la pantalla de ingreso")
+            continue
+        if r.status_code in (404, 408) or r.status_code >= 500:
+            raise NoDisponible(f"HTTP {r.status_code}")
+        if r.status_code != 200:
+            raise Rechazo(f"HTTP {r.status_code}")
+        return r.content
+    raise Rechazo("demasiados desvíos")
 
 
 def nombre_del_dia(sesion, granulo, listados, buscar) -> str:
@@ -92,7 +95,8 @@ def leer_focos(ruta, granulo) -> list[dict]:
     from pyhdf.SD import SD, SDC
     h = SD(str(ruta), SDC.READ)
     try:
-        if "FP_latitude" not in h.datasets():               # NASA no escribe las tablas cuando no hay focos
+        tablas = h.datasets()
+        if "FP_latitude" not in tablas or 0 in tablas["FP_latitude"][1]:     # sin focos: no están o vienen vacías
             return []
         d = {k: h.select(k)[:].ravel() for k in ("FP_latitude", "FP_longitude", "FP_power", "FP_confidence", "FP_line", "FP_sample")}
     finally:
@@ -117,6 +121,20 @@ def bajar(lista, salida, token, sesion, pausa=2.0, intentos=3, max_fallas=5, dor
             except NoDisponible as e:
                 err = e
         raise err
+    def escribir() -> int:
+        """La tabla y el resumen con lo que hay. También a medio camino: si cancelan el trabajo no se pide todo de nuevo."""
+        todos = {}
+        for g in lista:
+            todos[g] = estado.get(g, {"estado": "sin_intentar"})
+        with gzip.open(salida / "focos_myd14.csv.gz", "wt", encoding="utf-8", newline="") as f:
+            w = csv.DictWriter(f, CAMPOS, lineterminator="\n")
+            w.writeheader()
+            w.writerows(filas)
+        listos = sum(e["estado"] == "listo" for e in todos.values())
+        (salida / "resumen.json").write_text(json.dumps({
+            "hecho_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "producto": "MYD14 061", "pedidos": len(lista), "listos": listos,
+            "focos": len(filas), "corte": corte, "granulos": todos}, ensure_ascii=False, indent=1), encoding="utf-8")
+        return listos
     t0 = reloj()
     for g in lista:
         if reloj() - t0 > minutos_max * 60:                 # GitHub mata el trabajo a los 100: antes hay que entregar
@@ -128,8 +146,7 @@ def bajar(lista, salida, token, sesion, pausa=2.0, intentos=3, max_fallas=5, dor
             anio, dia, _ = PAT.match(g).groups()
             b = con_reintento(f"{BASE}/{anio}/{dia}/{n}", token)
             if b[:4] != HDF4:
-                # una página web donde debía venir un archivo es la pantalla de ingreso
-                raise Rechazo("llegó una página en vez del archivo") if b.lstrip()[:1] == b"<" else NoDisponible("archivo dañado")
+                raise Rechazo("llegó otra cosa en vez del archivo")      # la pantalla de ingreso o un aviso de permiso
             with tempfile.TemporaryDirectory() as tmp:
                 f = Path(tmp) / n
                 f.write_bytes(b)
@@ -140,6 +157,8 @@ def bajar(lista, salida, token, sesion, pausa=2.0, intentos=3, max_fallas=5, dor
             filas += x
             estado[g] = {"estado": "listo", "archivo": n, "sha256": hashlib.sha256(b).hexdigest(), "bytes": len(b), "focos": len(x)}
             seguidas = 0
+            if len(estado) % 20 == 0:
+                escribir()
             print(f"{n}: {len(x)} focos", flush=True)
         except Rechazo as e:
             corte = f"NASA rechazó el permiso ({e})"
@@ -152,16 +171,7 @@ def bajar(lista, salida, token, sesion, pausa=2.0, intentos=3, max_fallas=5, dor
         if corte:
             print(f"::error::se detiene: {corte}", flush=True)
             break
-    for g in lista:
-        estado.setdefault(g, {"estado": "sin_intentar"})
-    with gzip.open(salida / "focos_myd14.csv.gz", "wt", encoding="utf-8", newline="") as f:
-        w = csv.DictWriter(f, CAMPOS, lineterminator="\n")
-        w.writeheader()
-        w.writerows(filas)
-    listos = sum(e["estado"] == "listo" for e in estado.values())
-    (salida / "resumen.json").write_text(json.dumps({
-        "hecho_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "producto": "MYD14 061", "pedidos": len(lista), "listos": listos,
-        "focos": len(filas), "corte": corte, "granulos": estado}, ensure_ascii=False, indent=1), encoding="utf-8")
+    listos = escribir()
     print(f"{listos} de {len(lista)} archivos, {len(filas)} focos")
     return 2 if corte and corte.startswith("NASA") else 0 if listos == len(lista) else 3
 
