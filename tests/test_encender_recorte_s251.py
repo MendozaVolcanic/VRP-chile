@@ -209,23 +209,56 @@ def test_sin_el_crater_a_la_vista_no_cuenta_como_noche_tranquila(como, monkeypat
         assert d["motivo_vacio"] is None and r["vrp_mw"] == 0.0 and r["n_anomalous_pixels"] == 0
     assert ciega["diag_codigo_mirova"]["crater_sin_posicion"] and not vista["diag_codigo_mirova"]["crater_sin_posicion"]
     assert ciega["diag_codigo_mirova"]["celdas_sin_dato"] >= 1300
-    assert bp.es_escena_invalida(ciega) and not bp.es_escena_invalida(vista)
+    assert bp.media_escena_ciega(ciega) and not bp.media_escena_ciega(vista) and not bp.es_escena_invalida(ciega)
 
-    vista["datetime_utc"] = "2026-11-13 05:20"
+
+def _banco(tmp_path, records, filas):
+    """Las pasadas de Villarrica etiquetadas por el banco como lo hace el auto-audit, y como las carga la comparación vía y K."""
     for vol in bp.VOLS:
-        (tmp_path / f"{vol}.json").write_text(json.dumps({"records": [ciega, vista] if vol == "Villarrica" else []}), encoding="utf-8")
-    assert cvk.escenas_sin_medir(tmp_path) == {("Villarrica", "MODIS_TERRA", "2026-11-13 03:10")}
+        (tmp_path / f"{vol}.json").write_text(json.dumps({"records": records if vol == "Villarrica" else []}), encoding="utf-8")
+    dias = sorted(r["datetime_utc"][:10] for r in records)
+    coords, inner, v = bp._coords_por_volcan(), bp.inner_desde_html(), (dias[0], dias[-1])
+    out = []
+    for recs in (bp.cargar_nuestros(coords, inner, v, data=tmp_path, excluir_escenas_invalidas=True), cvk.evaluar(tmp_path, coords, inner, v)):
+        bp.etiquetar(recs, *bp.indexar_referencia(filas, coords, v)[:3])
+        out.append({r["dt"].strftime("%H:%M"): r for r in recs})
+    assert cvk.escenas_sin_medir(tmp_path) == set()
+    return out
+
+
+def _fila(hora, tipo, mw):
+    return {"volcano": "Villarrica", "sensor_bucket": "MODIS", "fecha_utc": hora, "source": "CONS", "tipo": tipo, "vrp_mw": mw, "dist_km": 0.0}
 
 
 @con_node
-def test_el_banco_y_la_auditoria_semanal_la_dejan_fuera(como, tmp_path):
+def test_la_que_no_vio_el_crater_no_es_un_negativo_y_la_que_lo_vio_si(como, tmp_path):
     como(PROD)
-    ciega, vista = media_escena(-2.0), dict(media_escena(3.5), datetime_utc="2026-11-13 05:20")
-    for vol in bp.VOLS:
-        (tmp_path / f"{vol}.json").write_text(json.dumps({"records": [ciega, vista] if vol == "Villarrica" else []}), encoding="utf-8")
-    recs = bp.cargar_nuestros(bp._coords_por_volcan(), bp.inner_desde_html(), ("2026-11-13", "2026-11-13"), data=tmp_path,
-                              excluir_escenas_invalidas=True)
-    assert [r["dt"].hour for r in recs] == [5]
+    records = [media_escena(-2.0), dict(media_escena(3.5), datetime_utc="2026-11-13 05:20")]
+    for por_hora in _banco(tmp_path, records, [_fila(f"2026-11-13 {h}:00", "RUTINA", 0.0) for h in ("03:10", "05:20")]):
+        assert {h: (r["lab"], r["rutina_pasada"], r["neg_estricto"]) for h, r in por_hora.items()} == {
+            "03:10": ("sin_info", False, False), "05:20": ("neg_limpio", True, True)}
+
+
+# Villarrica 2026-09-25 08:05 Aqua, con las reglas del borde: MIROVA publicó 0,9 MW (ALERTA_TERMICA) y la vía 0, con 1.306 de 2.601 celdas vacías.
+VILLARRICA = {"sensor": "MODIS_AQUA", "datetime_utc": "2026-09-25 08:05", "vrp_mw": 0.0, "n_anomalous_pixels": 0, "via_codigo_mirova": True,
+              "primary_cluster": None, "distance_class": None, "anomaly_pixels": [], "diag_codigo_mirova": {
+                  "motivo_vacio": None, "celdas_sin_dato": 1306, "crater_sin_posicion": True, "reglas_mirova": sorted(MARCAS)}}
+
+
+@con_node
+def test_una_alerta_de_mirova_en_una_pasada_ciega_sigue_siendo_una_perdida(tmp_path):
+    """POR QUÉ: sacarla de la cuenta escondería que MIROVA vio calor y nosotros no."""
+    assert bp.media_escena_ciega(VILLARRICA), "control: es de las que no vieron el cráter"
+    filas = [_fila("2026-09-25 08:05:00", "ALERTA_TERMICA", 0.9)]
+    for por_hora in _banco(tmp_path, [VILLARRICA], filas):
+        assert (por_hora["08:05"]["lab"], bool(por_hora["08:05"]["pub"])) == ("pos", False)
+    recs = {"Villarrica": [VILLARRICA]}
+    n = aa.nuestros_por_noche(recs, ("2026-09-25", "2026-09-25"), aa.leer_frontera_k(), via_modis=aa.frontera_via_modis(recs))
+    noche = ("Villarrica", "MODIS", "2026-09-25")
+    assert n["fuera_de_detector"] == {}
+    assert n["pasadas"][("Villarrica", "MODIS")] == [("2026-09-25 08:05", False)] and noche in n["vistos"]
+    r = aa.recall_por_sensor({noche: 0.9}, n["vistos"], n["ours"], ["MODIS"], {"Villarrica"})["MODIS"]
+    assert (r["n_noches"], r["noches_sin_datos"], r["recall_dash_pct"]) == (1, 0, 0.0)
 
 
 REC = {"sensor": "MODIS_TERRA", "vrp_mw": 0.0, "n_anomalous_pixels": 0, "via_codigo_mirova": True}
@@ -235,11 +268,12 @@ D = {"motivo_vacio": None, "celdas_sin_dato": 1400, "crater_sin_posicion": True,
 @pytest.mark.parametrize("cambio,diag,fuera", [
     ({}, {}, True), ({}, {"crater_sin_posicion": False, "px_mir_hueco_crater": 3}, True),
     ({}, {"crater_sin_posicion": False}, False),                                 # más de la mitad vacía, con el cráter a la vista
-    ({}, {"celdas_sin_dato": 1299}, False),                                      # como siempre: sólo lo que antes salía por media escena
+    ({}, {"celdas_sin_dato": 1299}, False),                                      # menos de la mitad vacía: como siempre
     ({}, {"reglas_mirova": ["modis_banda32_hibrida"]}, False), ({}, {"reglas_mirova": None}, False),
     ({"vrp_mw": 2.0, "n_anomalous_pixels": 1}, {}, False)])                      # vio calor: es una medición
 def test_cuando_una_media_escena_no_cuenta(cambio, diag, fuera):
-    assert bp.es_escena_invalida({**REC, **cambio, "diag_codigo_mirova": {**D, **diag}}) is fuera
+    r = {**REC, **cambio, "diag_codigo_mirova": {**D, **diag}}
+    assert bp.media_escena_ciega(r) is fuera and not bp.es_escena_invalida(r)
 
 
 def test_la_auditoria_semanal_usa_la_regla_del_banco():

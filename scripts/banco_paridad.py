@@ -321,8 +321,8 @@ def es_escena_invalida(r):
     En el codigo de MIROVA esa escena queda NaN; su tabla a veces lista la pasada con VRP 0 (246 de las 768 escenas
     invalidas nocturnas de los 11 Tier A del 2026-03-01 al 2026-11-14), y no se sabe si esa fila es una medicion o el
     NaN escrito como 0 (SIN DATO). Por eso no cuentan como negativo acertado ni como perdida. Misma regla que el
-    tablero (#1005) y la comparacion via/K (#1006). S251: y la media escena de MODIS que no vio el crater (media_escena_ciega)."""
-    return bool((r.get("diag_codigo_mirova") or {}).get("motivo_vacio")) or media_escena_ciega(r)
+    tablero (#1005) y la comparacion via/K (#1006)."""
+    return bool((r.get("diag_codigo_mirova") or {}).get("motivo_vacio"))
 
 
 MEDIA_GRILLA_MODIS = 51 * 51 // 2      # el corte de media escena del .m (l. 163-167), en celdas
@@ -331,18 +331,20 @@ MEDIA_GRILLA_MODIS = 51 * 51 // 2      # el corte de media escena del .m (l. 163
 def media_escena_ciega(r):
     """S251 (D49): pasada MODIS con la mitad o mas de la grilla vacia, sin alertados y sin el crater entero a la vista.
 
-    POR QUE. Desde que MODIS se mide aunque falte media imagen, esas pasadas ya no llevan motivo_vacio. Si vieron calor son una
-    medicion; si vieron el crater y no habia calor, una noche tranquila. Pero la orilla de la franja pasa muchas veces justo
-    por el volcan: quedan a la vista unas celdas de al lado y el crater no. Contarla como negativo acertado diria que se miro
-    y no habia nada. En la etapa 1 rehecha (1-sep a 28-dic-2026) son 28 de las 31 que pasaron a medirse. Las marcas son las del
-    tablero (crater_no_medido.js, esNoMedido). Solo toca lo que antes salia por media escena: lo demas se cuenta como siempre."""
+    POR QUE. Desde que MODIS se mide aunque falte media imagen, esas pasadas ya no llevan motivo_vacio. Pero la orilla de la franja
+    pasa muchas veces justo por el volcan: quedan a la vista unas celdas de al lado y el crater no. Contarla como negativo
+    acertado diria que se miro y no habia nada. Por eso NO cuenta como negativo, y nada mas: si MIROVA alerto en esa pasada
+    sigue siendo una perdida (Villarrica 2026-09-25 08:05 Aqua, 0,9 MW contra 0). Es distinto de una escena con motivo_vacio,
+    que sale entera. En la etapa 1 rehecha (1-sep a 28-dic-2026) son 37: 28 salian como escena invalida y 9 ya se median, porque el
+    recorte al cuadro (D48) vacia celdas del marco y las pasa de la mitad. Las marcas son las del tablero (crater_no_medido.js,
+    esNoMedido)."""
     d = r.get("diag_codigo_mirova") or {}
     return ("modis_sin_corte_media_escena" in (d.get("reglas_mirova") or []) and not r.get("n_anomalous_pixels")
             and (d.get("celdas_sin_dato") or 0) >= MEDIA_GRILLA_MODIS
             and (d.get("crater_sin_posicion") is True or (d.get("px_mir_hueco_crater") or 0) > 0))
 
 
-def cargar_nuestros(coords, inner, ventana, data=None, excluir_escenas_invalidas=False):
+def cargar_nuestros(coords, inner, ventana, data=None, excluir_escenas_invalidas=False, marcar_ciegas=None):
     """`data`: carpeta de los JSON (por defecto la de produccion). S156: la vigilancia de la sombra la usa
     con data/experimental_v2 para aplicar el MISMO predicado del tablero a los records del laboratorio.
 
@@ -352,7 +354,11 @@ def cargar_nuestros(coords, inner, ventana, data=None, excluir_escenas_invalidas
     banco (`main`) y el auto-audit. El valor por defecto (False) deja igual a los demas llamadores, en particular a las
     vigilancias de la guardia y de la sombra: su regla sellada pre-autoriza revertir cuando produccion «calla» en una
     protegida, y para el operador una escena vacia es silencio; sacarla la pasaria de «calla» a «sin record» (de
-    reversion a investigar). Ese cambio no se hace aqui."""
+    reversion a investigar). Ese cambio no se hace aqui.
+
+    `marcar_ciegas` (S251): anota `ciega` (media_escena_ciega) para que `etiquetar` no la cuente como negativo. Por defecto, igual
+    que `excluir_escenas_invalidas`, por la misma razon: los demas llamadores no cambian."""
+    marcar_ciegas = excluir_escenas_invalidas if marcar_ciegas is None else marcar_ciegas
     recs, casos = [], []
     mc = centros_mirova()
     for vol in VOLS:
@@ -373,7 +379,7 @@ def cargar_nuestros(coords, inner, ventana, data=None, excluir_escenas_invalidas
                 continue
             pc = r.get("primary_cluster") or {}
             recs.append({"vol": vol, "b": b, "dt": dt, "noche": dt.strftime("%Y-%m-%d"), "luz": luz_de(lat, lon, dt),
-                         "dc": r.get("distance_class"), "pc_vrp": pc.get("vrp_mw"),
+                         "ciega": bool(marcar_ciegas) and media_escena_ciega(r), "dc": r.get("distance_class"), "pc_vrp": pc.get("vrp_mw"),
                          "pc_dist": pc.get("centroid_dist_km"), "z": r.get("sensor_zenith_deg"),
                          # S156: aditivo. El codigo que escribio el record (marca de S151): el auto-audit
                          # separa con esto los detectores C0 y K (AUDIT_S155 F3-02). Ninguna etiqueta lo usa.
@@ -442,6 +448,10 @@ def etiquetar(recs, por_vb, noche_sensor, noche_volcan):
             r["lab"] = "sin_geometria"
         else:
             r["lab"] = "sin_info"
+        if r.get("ciega"):      # S251: no vio el crater; solo deja de ser negativo, una alerta de MIROVA sigue contando
+            r["rutina_pasada"] = r["neg_estricto"] = False
+            if r["lab"] == "neg_limpio":
+                r["lab"] = "sin_info"
 
 
 def alertas_sin_record(por_vb, recs):

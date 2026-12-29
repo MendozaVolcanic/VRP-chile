@@ -4379,9 +4379,11 @@ junto a un hueco y con suelo al lado sí se publicaría: la regla nueva no disti
 las vecinas, D41). Una escena sin ningún dato sigue sin medirse, y con el cráter en el hueco y sin alertas queda `crater_no_evaluado`: nunca sale como noche tranquila. `alertados_sin_fondo` cuenta
 con el mismo criterio que decide. Perfil y prueba, los de D48.
 
-**Media escena sin ver el cráter (S251).** En la etapa 1 rehecha con estas reglas (11 volcanes, 1-sep a 28-dic-2026) 31 pasadas MODIS que salían `escena_invalida` pasan a medirse, todas con 0 MW, y en 28 la
-orilla de la franja pasa por el cráter: hay celdas del 7 x 7 a la vista, así que no llevan motivo, pero el cráter no se vio entero. El tablero ya las rotula «cráter no medido»; el banco de paridad, la
-auditoría semanal y la comparación vía y K las dejan fuera (`media_escena_ciega` en `scripts/banco_paridad.py`), para no contarlas como noche tranquila.
+**Media escena sin ver el cráter (S251).** En la etapa 1 rehecha con estas reglas (11 volcanes, 1-sep a 28-dic-2026), 37 pasadas MODIS sin calor nuestro tienen la mitad o más de la grilla
+vacía y no vieron el cráter entero. 28 salían antes como `escena_invalida` (otras 3 también pasan a medirse, con el cráter a la vista). Las otras 9 ya se medían: 8 siguen medidas al recalcular con las
+reglas de S250, y el recorte (D48) vacía celdas del marco y las pasa de la mitad. El tablero las rotula «cráter no medido». El banco de paridad, la auditoría semanal y la comparación vía y K no las
+cuentan como noche tranquila (`media_escena_ciega` en `scripts/banco_paridad.py`), pero si MIROVA alertó en esa pasada sigue contando como pérdida: Villarrica 2026-09-25 08:05 Aqua, 0,9 MW en
+MIROVA y 0 en la vía.
 
 **Resuelto en el PR que las enciende (S251):** los globos dicen la regla con que se midió cada pasada, la línea del gráfico marca este segundo escalón aparte del primero y los perfiles fijos las declaran apagadas. Antes decía:
 **De D48 y D49, si se encienden.** El globo de «cráter no evaluable» del tablero dice que la escena pasó el corte de media grilla, y en MODIS dejaría de ser cierto. La línea «cambio de método»
