@@ -935,13 +935,15 @@ def filas_repetidas_modis(lat, linea0=0):
     return q
 
 
-def vrp_mirova(m13, mascara, coef=COEF_VRP_V750, fondo_vecinas=False):
+def vrp_mirova(m13, mascara, coef=COEF_VRP_V750, fondo_vecinas=False, desde_sur=False):
     """MIROVA_VIIRS750_VRP.m: VRP de la UNIÓN de los alertados con el fondo del código.
 
     POR QUÉ: la magnitud de MIROVA es la radiancia de todos los alertados menos el fondo que el .m interpola por
     debajo de ellos tras sacar un halo de 3, 5 o 7 celdas (según cuántos haya), SIN recortar a cero y sumando todos:
     con este fondo el oráculo da la magnitud de MIROVA al centésimo (S159 N-2: 0,999), y el fondo del anillo de K
-    da 0,458 (V750-C). fondo_vecinas (S248, sólo MODIS): el fondo de fondo_de_vecinas en vez del halo interpolado."""
+    da 0,458 (V750-C). fondo_vecinas (S248, sólo MODIS): el fondo de fondo_de_vecinas en vez del halo interpolado.
+    desde_sur (S250, D47): rellena con la fila 1 al sur. POR QUÉ: bajo un foco de varias celdas el hueco es un cuadrado y dos
+    diagonales sirven igual para interpolar; MATLAB elige según el orden de las filas, y MIROVA arma su matriz de sur a norte."""
     from scipy.ndimage import binary_dilation
     m13 = np.asarray(m13, float)
     mascara = np.asarray(mascara, bool)
@@ -956,7 +958,7 @@ def vrp_mirova(m13, mascara, coef=COEF_VRP_V750, fondo_vecinas=False):
         k = 3 if npix <= 4 else (5 if npix <= 30 else 7)             # l. 68-74
         excl = binary_dilation(np.isnan(enm), structure=np.ones((k, k), bool))   # l. 76-77
         enm[excl] = np.nan                                           # l. 78
-        fondo = _fillmissing2_lineal(enm)                            # l. 81
+        fondo = _fillmissing2_lineal(enm[::-1])[::-1] if desde_sur else _fillmissing2_lineal(enm)   # l. 81
     L_hot = float(np.nansum(m13[mascara]))                           # l. 83
     L_bk = float(np.nansum(fondo[mascara]))                          # l. 84
     dL = L_hot - L_bk                                                # l. 85
@@ -1125,7 +1127,8 @@ def mascara_zona_a(box, pos_crater, paso_m, inner_km):
 
 
 def procesar_grilla(m13g, m15g, grilla, box, dayflag, sunglint, pos_crater, inner_km, sensor,
-                    coef=None, familia="VIIRS750", roi=None, zona_a=None, s_a=None, piso_a=None, pos_clase=None, reglas=None):
+                    coef=None, familia="VIIRS750", roi=None, zona_a=None, s_a=None, piso_a=None, pos_clase=None, reglas=None,
+                    fondo_desde_sur=False):
     """Detección + VRP + record (esquema de hoy) sobre una grilla ya remuestreada.
 
     Record: vrp_mw = primary_cluster.vrp_mw = VRP de la UNIÓN de los alertados (lo que publica MIROVA, D32);
@@ -1141,14 +1144,14 @@ def procesar_grilla(m13g, m15g, grilla, box, dayflag, sunglint, pos_crater, inne
     origen de la clase) y el record dice origen_dist_clase. Lo que el tablero rotula «del cráter» sigue midiendo desde
     el cráter: final_hotspot_dist_km, hotspot_dist_km y el dist_km de cada píxel. Sin pos_clase, el record de antes.
     reglas (S250, en prueba): argumentos de detectar_mirova que cambian las reglas nuevas (lam_tir, corte_reflejo, s_dia,
-    piso_dia, aparente); None, los de siempre."""
+    piso_dia, aparente); None, los de siempre. fondo_desde_sur (S250, D47): ver vrp_mirova."""
     cfg = FAMILIAS[familia]
     coef = cfg["coef"] if coef is None else coef
     lam = cfg["lam_mir"]
     mascara, d = detectar_mirova(m13g, m15g, box, dayflag, sunglint, devolver_diag=True, lam_mir=lam,
                                  **{"lam_tir": cfg["lam_tir"], **(reglas or {})}, zona_a=zona_a, s_a=s_a, piso_a=piso_a)
     fondo_vecinas = familia == "MODIS" and _modis_filas_grados_fondo()
-    v = vrp_mirova(m13g, mascara, coef=coef, fondo_vecinas=fondo_vecinas)
+    v = vrp_mirova(m13g, mascara, coef=coef, fondo_vecinas=fondo_vecinas, desde_sur=fondo_desde_sur)
     # S248: con el fondo de las vecinas casi siempre hay alguna y «sin fondo» no se vería. La decisión de abajo (S192) es
     # sobre la alertada pegada a un hueco de datos, y eso lo sigue diciendo el halo del .m.
     n_junto_hueco = vrp_mirova(m13g, mascara, coef=coef)["n_sin_fondo"] if fondo_vecinas else v["n_sin_fondo"]
@@ -1443,7 +1446,7 @@ def calcular_vrp_granulo(rad, lat, lon, angulos, nombre_volcan, vent_lat, vent_l
     # aplica y es la que queda en el record, así la marca no puede decir otra cosa que lo hecho.
     from . import profile as _perfil
     reglas = RG.vigentes(_perfil, familia, nombre_volcan, dayflag)
-    al_detector = {}
+    al_detector, desde_sur = {}, "viirs_fondo_desde_sur" in reglas
     if RG.sin_corte_reflejo(_perfil, familia, dayflag):
         al_detector["corte_reflejo"] = None
     if "v375_dia_20_15" in reglas:
@@ -1536,7 +1539,8 @@ def calcular_vrp_granulo(rad, lat, lon, angulos, nombre_volcan, vent_lat, vent_l
     # sombra) no hay círculo de MIROVA que copiar y el tablero arma la clase con la distancia al cráter. La caja de detección, la zona A y el diagnóstico s1 siguen en el cráter.
     pos_clase = posicion_centro_grilla(g) if inner_km is not None and _clase_desde_centro_grilla() else None
     rec = procesar_grilla(m13g, m15g, g, box, dayflag, sg, pos, inner_km, sensor, familia=familia, roi=roi_usada,
-                          zona_a=zona_a, s_a=s_a, piso_a=piso_zona_a(nombre_volcan), pos_clase=pos_clase, reglas=al_detector)
+                          zona_a=zona_a, s_a=s_a, piso_a=piso_zona_a(nombre_volcan), pos_clase=pos_clase, reglas=al_detector,
+                          fondo_desde_sur=desde_sur)
     if angulos_invalidos:
         # el detector devolvió la escena vacía por el reflejo NaN; el motivo se reemplaza porque la causa es otra (S199).
         # Si además no hubo radiancia, el bloque siguiente pone ese motivo (no había nada que medir) y la lista queda.
@@ -1589,7 +1593,7 @@ def calcular_vrp_granulo(rad, lat, lon, angulos, nombre_volcan, vent_lat, vent_l
                 vrp_archivo = procesar_grilla(m13a, m15a, g, box, dayflag, sg, pos, inner_km, sensor, familia=familia,
                                               roi=roi_usada, zona_a=zona_a, s_a=s_a,
                                               piso_a=piso_zona_a(nombre_volcan), pos_clase=pos_clase,
-                                              reglas=al_detector)["vrp_mw"]
+                                              reglas=al_detector, fondo_desde_sur=desde_sur)["vrp_mw"]
             except Exception as e:  # noqa: BLE001
                 print(f"  [vrp_mw_valor_archivo] {nombre_volcan}: la corrida con la I04 del archivo falló "
                       f"({type(e).__name__}: {e}); el campo queda en null", flush=True)

@@ -4246,3 +4246,16 @@ es sólo para cálculo, y publicarlas lo decide Nicolás. Un ángulo ausente sig
 `diag_codigo_mirova.reglas_mirova` y con todas apagadas es el de antes byte a byte. El perfil `_s172_retro_s250` enciende D42 a D45 para rehacer la
 historia; `aplicar_historia.py` exige la misma lista. Prueba: `tests/test_reglas_mirova_s250.py`; igualdad con los números congelados de la prueba sellada, sobre recortes reales:
 `experiments/_s250_reglas/`. Tag `pre-s250-reglas-mirova`.
+
+## D47: MIROVA arma su grilla con la fila 1 al sur y la vía con la fila 1 al norte: cambia el fondo bajo los focos de varias celdas en VIIRS. **EN PRUEBA, APAGADA EN PRODUCCIÓN (S250; confirma la sospecha 4 de D36)** S185/S250
+
+**Qué es.** Para restar el fondo, MIROVA tapa el foco y sus vecinas y rellena el hueco con lo que hay alrededor. Con un foco de cuatro celdas o más el hueco es un cuadrado
+grande y hay más de una forma igual de válida de trazar los triángulos que lo rellenan. MATLAB elige según el orden de las filas. S185 dejó anotado que la matriz de MIROVA
+podía ir de sur a norte; aquí se midió. La detección no cambia: son las mismas celdas.
+
+**Evidencia.** VIIRS 375, alertas con cuatro celdas o más: dan la cifra de MIROVA al redondeo 71 de 76 (hoy 67) en las diurnas y en los volcanes con caja propia, y 76 de 90
+(hoy 57) en un grupo cargado a las que fallaban. Contra el archivo público, el fondo calza a 0,02 % en 19 de 19 (hoy 17). La predicción se escribió antes de mirar VIIRS 750:
+en 386 alertas gana 32 y no pierde ninguna; con cuatro celdas o más dan la cifra 160 de 161 (hoy 150). Voltear las columnas o girar la grilla no mejora.
+CONFIRMADO. Con menos de cuatro celdas no cambia nada.
+
+**Qué se preparó.** `enable_viirs_fondo_desde_sur`, marca `viirs_fondo_desde_sur`, para VIIRS 375 y 750. MODIS no la usa: su fondo es la media de las vecinas (D41).

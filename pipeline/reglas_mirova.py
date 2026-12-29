@@ -1,6 +1,6 @@
 # ════════════════════════════════════════════════════════════════════
 # FICHA SDA · reglas_mirova.py · SDA: VRP Chile (clon MIROVA) · ID: VRP-CL
-# Objetivo      : Decir qué reglas de MIROVA agregadas en S250 rigen para una pasada (VIIRS 375 y MODIS) y con qué
+# Objetivo      : Decir qué reglas de MIROVA agregadas en S250 rigen para una pasada (los tres sensores) y con qué
 #                 nombre quedan escritas en su record. EN PRUEBA: apagadas en producción; las enciende sólo el perfil de
 #                 reproceso _s172_retro_s250.
 # Lógica        : lee los interruptores del perfil y las cajas de pipeline/grillas_mirova.yaml (cajas_sensibles). La vía
@@ -10,7 +10,7 @@
 # Datos entrada : Perfil activo y grillas_mirova.yaml. SIN datos personales.
 # Limitaciones  : Las reglas se hallaron mirando pasadas de 2025 y 2026; su adopción depende de una prueba sellada en
 #                 pasadas no vistas. En Cordón Caulle el borde norte del rectángulo no se distingue entre 8000 y 8750 m.
-# Refs/datos    : D42 a D46 en docs/MIROVA_DIVERGENCES.md; tests/test_reglas_mirova_s250.py. Ficha:
+# Refs/datos    : D42 a D47 en docs/MIROVA_DIVERGENCES.md; tests/test_reglas_mirova_s250.py. Ficha:
 #                 docs/FICHA_SDA_VRP_CHILE.md
 # ════════════════════════════════════════════════════════════════════
 """Reglas de MIROVA de S250: interruptores, cajas y la marca que dejan en el record.
@@ -41,6 +41,7 @@ CLAVES = {
     "ENABLE_V375_DIA_20_15": "enable_v375_dia_20_15",
     "ENABLE_V375_PISO_DIA_004": "enable_v375_piso_dia_004",
     "ENABLE_V375_SIN_CORTE_REFLEJO": "enable_v375_sin_corte_reflejo",
+    "ENABLE_VIIRS_FONDO_DESDE_SUR": "enable_viirs_fondo_desde_sur",
     "MODIS_BANDA32_NOCHE": "modis_banda32_noche",
     "MODIS_BANDA32_DIA": "modis_banda32_dia",
     "ENABLE_MODIS_CAJA_PROPIA": "enable_modis_caja_propia",
@@ -119,6 +120,8 @@ def vigentes(p, familia, volcan, dayflag) -> list[str]:
     out, c = [], caja(p, familia, volcan)
     if c:
         out.append(("modis_" if familia == "MODIS" else "v375_") + nombre_caja(c))
+    if familia in ("VIIRS375", "VIIRS750") and p.ENABLE_VIIRS_FONDO_DESDE_SUR:
+        out.append("viirs_fondo_desde_sur")
     if familia == "VIIRS375":
         if p.ENABLE_V375_SATURADAS_AL_TECHO and p.ENABLE_V375_TECHO_367K:
             out.append("v375_techo_367k")

@@ -962,7 +962,7 @@ ENABLE_MODIS_FILAS_GRADOS_FONDO: bool = bool(_t.get("enable_modis_filas_grados_f
 # (D42 a D46; tag pre-s250-reglas-mirova). POR QUÉ: con ellas la vía da la cifra de MIROVA en 382 de 396 alertas VIIRS 375 de
 # NOAA-20 y 21 (hoy 343) y en más pasadas MODIS de noche, pero se hallaron mirando esas mismas pasadas. Las aplica y las
 # escribe en el record pipeline/mirova_v750_codigo.py (diag_codigo_mirova.reglas_mirova) según pipeline/reglas_mirova.py.
-# Con todas apagadas la vía es bit a bit la de antes. VIIRS 750 no usa ninguna. En `_t`.
+# Con todas apagadas la vía es bit a bit la de antes. VIIRS 750 sólo usa la del fondo. En `_t`.
 #   TECHO_367K        la I04 saturada entra con la radiancia de 367 K y no con 4,65933 (sólo con SATURADAS_AL_TECHO)
 #   CAJA_*            caja sensible de grillas_mirova.yaml (cajas_sensibles): CENTRO, 2,5 km alrededor de (X0, Y0) en todos menos
 #                     Cordón Caulle y Tupungatito; 7KM, 3,5 km en Chaitén y Copahue; CAULLE, la suya; MODIS_CAJA_PROPIA, 3,5 km
@@ -970,6 +970,7 @@ ENABLE_MODIS_FILAS_GRADOS_FONDO: bool = bool(_t.get("enable_modis_filas_grados_f
 #   DIA_20_15         de día, 20 desviaciones fuera de la caja sensible y 15 dentro
 #   PISO_DIA_004      de día, contraste mínimo de 0,04 y no de 0,02, cerca y lejos
 #   BANDA32           NTI con la banda 32: apagada, hibrida (temperatura aparente con la 31) o paper (32 en todo)
+#   FONDO_DESDE_SUR   VIIRS 375 y 750: el fondo se rellena con la fila 1 al sur, como arma MIROVA su matriz (D47)
 #   SIN_CORTE_REFLEJO no anular la pasada por reflejo solar; publicarlo lo decide Nicolás
 from .reglas_mirova import variante_b32 as _variante_b32  # noqa: E402
 
@@ -980,6 +981,7 @@ ENABLE_V375_CAJA_CAULLE: bool = bool(_t.get("enable_v375_caja_caulle", False))
 ENABLE_V375_DIA_20_15: bool = bool(_t.get("enable_v375_dia_20_15", False))
 ENABLE_V375_PISO_DIA_004: bool = bool(_t.get("enable_v375_piso_dia_004", False))
 ENABLE_V375_SIN_CORTE_REFLEJO: bool = bool(_t.get("enable_v375_sin_corte_reflejo", False))
+ENABLE_VIIRS_FONDO_DESDE_SUR: bool = bool(_t.get("enable_viirs_fondo_desde_sur", False))
 MODIS_BANDA32_NOCHE: str = _variante_b32(_t, "modis_banda32_noche")
 MODIS_BANDA32_DIA: str = _variante_b32(_t, "modis_banda32_dia")
 ENABLE_MODIS_CAJA_PROPIA: bool = bool(_t.get("enable_modis_caja_propia", False))

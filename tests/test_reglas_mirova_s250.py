@@ -25,7 +25,7 @@ import pipeline.reglas_mirova as RG  # noqa: E402
 V = {v["name"]: v for v in yaml.safe_load((REPO / "volcanoes.yaml").read_text(encoding="utf-8"))["volcanoes"]}
 APAGADO = {"ENABLE_V375_TECHO_367K": False, "ENABLE_V375_CAJA_CENTRO": False, "ENABLE_V375_CAJA_7KM": False,
            "ENABLE_V375_CAJA_CAULLE": False, "ENABLE_V375_DIA_20_15": False, "ENABLE_V375_PISO_DIA_004": False,
-           "ENABLE_V375_SIN_CORTE_REFLEJO": False, "MODIS_BANDA32_NOCHE": "apagada", "MODIS_BANDA32_DIA": "apagada",
+           "ENABLE_V375_SIN_CORTE_REFLEJO": False, "ENABLE_VIIRS_FONDO_DESDE_SUR": False, "MODIS_BANDA32_NOCHE": "apagada", "MODIS_BANDA32_DIA": "apagada",
            "ENABLE_MODIS_CAJA_PROPIA": False, "ENABLE_MODIS_SIN_CORTE_REFLEJO": False}
 TODO = {k: ("paper" if "BANDA32" in k else True) for k in APAGADO}
 NOCHE, DIA, REFLEJO = (120.0, 90.0), (40.0, 90.0), (20.0, 180.0)   # cenit y azimut del Sol; REFLEJO da 0 grados
@@ -90,18 +90,19 @@ def test_apagadas_no_dejan_ninguna_marca(familia, sol):
 
 
 @pytest.mark.parametrize("sol", [NOCHE, DIA, REFLEJO], ids=["noche", "dia", "reflejo"])
-def test_viirs_750_no_cambia_con_todo_encendido(monkeypatch, sol):
+def test_viirs_750_no_cambia_con_todo_encendido_salvo_el_fondo(monkeypatch, sol):
     a = repr(correr("VIIRS750", sol=sol))
-    poner(monkeypatch, **TODO)
+    poner(monkeypatch, **{**TODO, "ENABLE_VIIRS_FONDO_DESDE_SUR": False})
     assert repr(correr("VIIRS750", sol=sol)) == a
 
 
 @pytest.mark.parametrize("familia,volcan,sol,esperada", [
-    ("VIIRS375", "Lascar", NOCHE, ["v375_caja_2500m", "v375_techo_367k"]),
-    ("VIIRS375", "Lascar", DIA, ["v375_caja_2500m", "v375_dia_20_15", "v375_piso_dia_004", "v375_sin_corte_reflejo", "v375_techo_367k"]),
-    ("VIIRS375", "PuyehueCordonCaulle", NOCHE, ["v375_caja_2500m_r-4000_-250_5000_8750", "v375_techo_367k"]),
-    ("VIIRS375", "Chaiten", NOCHE, ["v375_caja_3500m", "v375_techo_367k"]),
-    ("VIIRS375", "Tupungatito", NOCHE, ["v375_techo_367k"]),
+    ("VIIRS750", "Lascar", NOCHE, ["viirs_fondo_desde_sur"]),
+    ("VIIRS375", "Lascar", NOCHE, ["v375_caja_2500m", "v375_techo_367k", "viirs_fondo_desde_sur"]),
+    ("VIIRS375", "Lascar", DIA, ["v375_caja_2500m", "v375_dia_20_15", "v375_piso_dia_004", "v375_sin_corte_reflejo", "v375_techo_367k", "viirs_fondo_desde_sur"]),
+    ("VIIRS375", "PuyehueCordonCaulle", NOCHE, ["v375_caja_2500m_r-4000_-250_5000_8750", "v375_techo_367k", "viirs_fondo_desde_sur"]),
+    ("VIIRS375", "Chaiten", NOCHE, ["v375_caja_3500m", "v375_techo_367k", "viirs_fondo_desde_sur"]),
+    ("VIIRS375", "Tupungatito", NOCHE, ["v375_techo_367k", "viirs_fondo_desde_sur"]),
     ("MODIS", "Chaiten", NOCHE, ["modis_banda32_paper", "modis_caja_3500m"]),
     ("MODIS", "Copahue", DIA, ["modis_banda32_paper", "modis_caja_3500m", "modis_sin_corte_reflejo"]),
     ("MODIS", "Villarrica", NOCHE, ["modis_banda32_paper"])])
@@ -546,3 +547,45 @@ def test_las_claves_del_yaml_son_las_que_lee_el_codigo(perfil):
 def test_un_valor_desconocido_de_la_banda_32_es_error(malo):
     with pytest.raises(ValueError):
         RG.de_thresholds({"modis_banda32_noche": malo})
+
+
+# ------------------------------------------------------------------------------------------------ fondo desde el sur (D47)
+FOCO_5 = tuple((e, n, 330.0 + 5 * e + 8 * n) for e, n in ((0, 0), (1, 0), (2, 0), (0, 1), (1, 1), (2, 1), (2, 2)))
+
+
+def test_el_fondo_desde_el_sur_es_el_de_la_matriz_volteada():
+    r = np.random.default_rng(7)
+    a = 0.4 + r.normal(0, .02, (30, 30))
+    m = np.zeros(a.shape, bool)
+    m[12, 10:13] = m[13, 11:13] = True
+    norte, sur, volteada = MV.vrp_mirova(a, m), MV.vrp_mirova(a, m, desde_sur=True), MV.vrp_mirova(a[::-1], m[::-1])
+    assert sur["L_bk"] == pytest.approx(volteada["L_bk"], abs=1e-12) and sur["L_hot"] == norte["L_hot"]
+    assert abs(sur["L_bk"] - norte["L_bk"]) > 1e-4                       # el caso separa las dos: si no, no prueba nada
+
+
+def test_el_fondo_desde_el_sur_cambia_la_cifra_y_no_las_celdas(monkeypatch):
+    gr = granulo("VIIRS375", focos=tuple((e * .375, n * .375, t) for e, n, t in FOCO_5), ruido=1.5)
+    a = correr("VIIRS375", gr=gr)
+    poner(monkeypatch, ENABLE_VIIRS_FONDO_DESDE_SUR=True)
+    b = correr("VIIRS375", gr=gr)
+    assert a["n_anomalous_pixels"] == b["n_anomalous_pixels"] >= 4
+    assert a["vrp_mw"] != b["vrp_mw"] and b["vrp_mw"] == pytest.approx(a["vrp_mw"], rel=.05)
+    assert b["primary_cluster"]["vrp_mw"] == b["vrp_mw"]
+
+
+@pytest.mark.parametrize("familia,saturados,llamadas", [("VIIRS750", False, 1), ("VIIRS375", False, 1), ("VIIRS375", True, 2)])
+def test_el_fondo_desde_el_sur_llega_a_todas_las_sumas(monkeypatch, familia, saturados, llamadas):
+    """Con una saturada la cifra se calcula dos veces (la segunda con el valor del archivo): las dos con el mismo fondo."""
+    vistos, orig = [], MV.vrp_mirova
+    monkeypatch.setattr(MV, "vrp_mirova", lambda *a, **k: vistos.append(k.get("desde_sur", False)) or orig(*a, **k))
+    for v in (False, True):
+        vistos.clear()
+        poner(monkeypatch, ENABLE_VIIRS_FONDO_DESDE_SUR=v)
+        correr(familia, saturados=saturados)
+        assert vistos == [v] * llamadas
+
+
+def test_modis_no_usa_el_fondo_desde_el_sur(monkeypatch):
+    a = repr(correr("MODIS", focos=FOCO_5))
+    poner(monkeypatch, ENABLE_VIIRS_FONDO_DESDE_SUR=True)
+    assert repr(correr("MODIS", focos=FOCO_5)) == a

@@ -56,8 +56,8 @@ def test_planifica_la_etapa_1_con_los_11_y_sin_huecos():
     assert {j["esperado"] for j in jobs} == {"via"} and len(jobs) <= PT.MAX_JOBS
 
 
-REGLAS_S250 = {"ENABLE_V375_TECHO_367K", "ENABLE_V375_CAJA_CENTRO", "ENABLE_V375_CAJA_7KM", "ENABLE_V375_CAJA_CAULLE",
-               "ENABLE_V375_DIA_20_15", "ENABLE_V375_PISO_DIA_004", "MODIS_BANDA32_NOCHE",
+REGLAS_S250 = {"ENABLE_V375_TECHO_367K", "ENABLE_V375_CAJA_CENTRO", "ENABLE_V375_CAJA_CAULLE",
+               "ENABLE_V375_DIA_20_15", "ENABLE_V375_PISO_DIA_004", "MODIS_BANDA32_NOCHE", "ENABLE_VIIRS_FONDO_DESDE_SUR",
                "MODIS_BANDA32_DIA", "ENABLE_MODIS_CAJA_PROPIA"}
 
 
@@ -482,7 +482,8 @@ def test_un_error_al_escribir_no_deja_la_serie_a_medias(tmp_path):
 # ---------------------------------------------------------------- S250: la marca de las reglas nuevas
 # POR QUÉ: desde el 28-dic el vivo escribe con los triángulos y el fondo nuevos. Con sólo esas dos marcas, sus records de
 # VIIRS 375 y MODIS pasarían por «ya al día» frente a un reproceso que además trae otra caja, otro techo y otra banda.
-M375 = ["v375_caja_2500m", "v375_techo_367k"]
+M375 = ["v375_caja_2500m", "v375_techo_367k", "viirs_fondo_desde_sur"]
+M750 = ["viirs_fondo_desde_sur"]
 DIA = ["v375_dia_20_15", "v375_piso_dia_004"]
 
 
@@ -499,7 +500,7 @@ def con_marca(r, reglas, dayflag=0):
 
 def rec250(dt, sensor, vrp=0.0, reglas=None, dayflag=0, **kw):
     if reglas is None:
-        reglas = {V375: M375, AQUA: ["modis_banda32_paper"]}.get(sensor, [])
+        reglas = {V375: M375, "VIIRS_NOAA20_750": M750, AQUA: ["modis_banda32_paper"]}.get(sensor, [])
     return con_marca(rec(dt, sensor, vrp, **{"perfil": S250, **kw}), reglas, dayflag)
 
 
@@ -515,8 +516,10 @@ def test_lo_que_escribio_el_vivo_desde_el_28_dic_no_pasa_por_al_dia(sensor):
     assert correr([p], [rec(T1, sensor, 1.4)])[1]["ya_con_metodo_nuevo"] == 1        # frente al perfil anterior sí
 
 
-def test_viirs_750_no_tiene_reglas_nuevas_y_no_se_rehace():
+def test_viirs_750_se_rehace_por_el_fondo_y_despues_ya_esta_al_dia():
     p = con_marca(pub(T1, "VIIRS_NOAA20_750", 1.0, nuevo=True), [])
+    assert correr250([p], [rec250(T1, "VIIRS_NOAA20_750", 1.4)])[1]["reemplazados"] == 1
+    p = con_marca(p, M750)
     assert correr250([p], [rec250(T1, "VIIRS_NOAA20_750", 1.4)])[1]["ya_con_metodo_nuevo"] == 1
 
 
@@ -537,7 +540,7 @@ def test_rehusa_una_union_medida_con_otras_reglas(reglas, dayflag):
 
 @pytest.mark.parametrize("volcan,sensor,dayflag,reglas", [
     ("Lascar", V375, 0, M375), ("Lascar", V375, 1, sorted(M375 + DIA)),
-    ("PuyehueCordonCaulle", V375, 0, ["v375_caja_2500m_r-4000_-250_5000_8750", "v375_techo_367k"]), ("Tupungatito", V375, 0, ["v375_techo_367k"]), ("Copahue", AQUA, 0, ["modis_banda32_paper", "modis_caja_3500m"])])
+    ("PuyehueCordonCaulle", V375, 0, ["v375_caja_2500m_r-4000_-250_5000_8750", "v375_techo_367k", "viirs_fondo_desde_sur"]), ("Tupungatito", V375, 0, ["v375_techo_367k", "viirs_fondo_desde_sur"]), ("Copahue", AQUA, 0, ["modis_banda32_paper", "modis_caja_3500m"])])
 def test_acepta_la_marca_que_corresponde_a_cada_volcan_y_luz(volcan, sensor, dayflag, reglas):
     u = dict(store(rec250(T1, sensor, 1.0, reglas=reglas, dayflag=dayflag)), volcano=volcan)
     A.validar_union(u, BIEN, volcan, "2026-09-01", "2026-09-30", {SHA}, perfil=S250)
