@@ -1,0 +1,192 @@
+# ════════════════════════════════════════════════════════════════════
+# FICHA SDA · focos_myd14.py  ·  SDA: VRP Chile (clon MIROVA) · ID: VRP-CL
+# Objetivo      : Bajar de NASA la posición definitiva de los focos de incendio de Aqua, para rehacer la posición rápida de la historia.
+# Lógica        : Baja de a uno los archivos MYD14 de una lista, lee los focos y escribe una tabla. Borra cada archivo al leerlo.
+# Modelo/método : Lectura de datos. Sin aprendizaje automático. No detecta ni mide calor volcánico.
+# Datos entrada : MYD14 definitivo (NASA LAADS, colección 6.1). SIN datos personales.
+# Limitaciones  : Si NASA rechaza el permiso se detiene al primer rechazo y entrega lo que alcanzó, diciendo qué falta.
+# Refs/datos    : tests/test_focos_myd14_s251.py; experiments/_s251_aqua_myd14/. Ficha: docs/FICHA_SDA_VRP_CHILE.md
+# ════════════════════════════════════════════════════════════════════
+"""S251: tabla de focos definitivos de Aqua desde los MYD14 de NASA.
+
+POR QUÉ. La posición rápida con que MIROVA midió Aqua se recupera restando dos anotaciones del mismo incendio: la de la versión
+rápida (INPE la archiva) y la definitiva. Hasta 2025 la segunda está en los archivos públicos de FIRMS; la de 2026 todavía no, y sólo
+la trae el MYD14, que pide el permiso de NASA. Es el mismo permiso del monitoreo en vivo: por eso una bajada a la vez, con pausa, y
+un solo rechazo detiene todo. Insistir con el permiso rechazado bloquea la cuenta (A71).
+
+Uso: EARTHDATA_TOKEN=... python scripts/focos_myd14.py --lista granulos.txt --salida DIR [--max N] [--pausa 2]
+Salida: 0 todo; 3 falta algo; 2 NASA rechazó el permiso; 1 error de programa."""
+from __future__ import annotations
+
+import argparse
+import csv
+import gzip
+import hashlib
+import json
+import os
+import re
+import sys
+import tempfile
+import time
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from urllib.parse import urlparse
+
+BASE = "https://ladsweb.modaps.eosdis.nasa.gov/archive/allData/61/MYD14"
+SERVIDOR = urlparse(BASE).netloc
+PAT = re.compile(r"^A(\d{4})(\d{3})\.(\d{4})$")
+BARRIDO_S = 1.4771                  # lo que demora una vuelta del espejo: diez líneas
+CAMPOS = ("granulo", "hora_utc", "lat", "lon", "frp_mw", "confianza", "linea", "muestra")
+HDF4 = b"\x0e\x03\x13\x01"
+
+
+class Rechazo(Exception):
+    """NASA no aceptó el permiso. No se reintenta."""
+
+
+class NoDisponible(Exception):
+    """El servidor no entregó el archivo (caído, lento, cortado). Se reintenta un poco y se sigue."""
+
+
+def leer_lista(ruta) -> list[str]:
+    g = [x.strip() for x in Path(ruta).read_text(encoding="utf-8").splitlines() if x.strip() and not x.startswith("#")]
+    malos = [x for x in g if not PAT.match(x)]
+    if malos or not g:
+        raise ValueError(f"lista vacía o con nombres que no son AAAAAAA.HHMM: {malos[:3]}")
+    return list(dict.fromkeys(g))
+
+
+def pedir(sesion, url, token=None):
+    """Un GET. Con permiso no sigue desvíos a otro servidor: así el permiso no sale de NASA y una página de ingreso es un rechazo."""
+    import requests
+    try:
+        r = sesion.get(url, headers={"Authorization": f"Bearer {token}"} if token else {}, timeout=(15, 90), allow_redirects=False)
+    except requests.RequestException as e:
+        raise NoDisponible(type(e).__name__) from None      # sin el texto: puede traer la dirección completa
+    if r.status_code in (401, 403) or r.is_redirect and "urs.earthdata" in r.headers.get("Location", ""):
+        raise Rechazo(f"HTTP {r.status_code}")
+    if r.status_code == 429:
+        raise Rechazo("HTTP 429: demasiadas peticiones")
+    if r.is_redirect:                                        # a un servidor de archivos con dirección firmada: va sin el permiso
+        try:
+            r = sesion.get(r.headers["Location"], timeout=(15, 90), allow_redirects=False)
+        except requests.RequestException as e:
+            raise NoDisponible(type(e).__name__) from None
+    if r.status_code != 200:
+        raise NoDisponible(f"HTTP {r.status_code}")
+    return r.content
+
+
+def nombre_del_dia(sesion, granulo, listados, buscar) -> str:
+    """El nombre completo del archivo, con su fecha de proceso, desde el listado público del día. El más nuevo si hay dos."""
+    anio, dia, _ = PAT.match(granulo).groups()
+    if (anio, dia) not in listados:
+        listados[anio, dia] = buscar(f"{BASE}/{anio}/{dia}.csv").decode("utf-8", "replace")
+    n = sorted(set(re.findall(rf"^MYD14\.{re.escape(granulo)}\.061\.\d{{13}}\.hdf(?=,)", listados[anio, dia], re.M)))
+    if not n:
+        raise NoDisponible("no está en el listado del día")
+    return n[-1]
+
+
+def leer_focos(ruta, granulo) -> list[dict]:
+    from pyhdf.SD import SD, SDC
+    h = SD(str(ruta), SDC.READ)
+    try:
+        if "FP_latitude" not in h.datasets():               # NASA no escribe las tablas cuando no hay focos
+            return []
+        d = {k: h.select(k)[:].ravel() for k in ("FP_latitude", "FP_longitude", "FP_power", "FP_confidence", "FP_line", "FP_sample")}
+    finally:
+        h.end()
+    t0 = datetime.strptime(granulo, "A%Y%j.%H%M")
+    return [dict(zip(CAMPOS, (f"MYD14.{granulo}", (t0 + timedelta(seconds=int(ln) // 10 * BARRIDO_S)).strftime("%Y-%m-%dT%H:%M:%S"),
+                              f"{la:.5f}", f"{lo:.5f}", f"{p:.3f}", int(c), int(ln), int(s))))
+            for la, lo, p, c, ln, s in zip(*d.values())]
+
+
+def bajar(lista, salida, token, sesion, pausa=2.0, intentos=3, max_fallas=5, dormir=time.sleep, leer=leer_focos, minutos_max=85.0,
+          reloj=time.monotonic) -> int:
+    salida = Path(salida)
+    salida.mkdir(parents=True, exist_ok=True)
+    estado, filas, listados, corte, seguidas = {}, [], {}, None, 0
+
+    def con_reintento(url, permiso=None):
+        for i in range(intentos):
+            dormir(pausa * (1 if i == 0 else 10 * i))
+            try:
+                return pedir(sesion, url, permiso)
+            except NoDisponible as e:
+                err = e
+        raise err
+    t0 = reloj()
+    for g in lista:
+        if reloj() - t0 > minutos_max * 60:                 # GitHub mata el trabajo a los 100: antes hay que entregar
+            corte = f"se acabó el tiempo ({minutos_max:g} minutos)"
+            print(f"::error::se detiene: {corte}", flush=True)
+            break
+        try:
+            n = nombre_del_dia(sesion, g, listados, con_reintento)
+            anio, dia, _ = PAT.match(g).groups()
+            b = con_reintento(f"{BASE}/{anio}/{dia}/{n}", token)
+            if b[:4] != HDF4:
+                # una página web donde debía venir un archivo es la pantalla de ingreso
+                raise Rechazo("llegó una página en vez del archivo") if b.lstrip()[:1] == b"<" else NoDisponible("archivo dañado")
+            with tempfile.TemporaryDirectory() as tmp:
+                f = Path(tmp) / n
+                f.write_bytes(b)
+                try:
+                    x = leer(f, g)
+                except Exception as e:  # noqa: BLE001
+                    raise NoDisponible(f"no se pudo leer: {type(e).__name__}") from None
+            filas += x
+            estado[g] = {"estado": "listo", "archivo": n, "sha256": hashlib.sha256(b).hexdigest(), "bytes": len(b), "focos": len(x)}
+            seguidas = 0
+            print(f"{n}: {len(x)} focos", flush=True)
+        except Rechazo as e:
+            corte = f"NASA rechazó el permiso ({e})"
+        except NoDisponible as e:
+            estado[g] = {"estado": "falta", "motivo": str(e)}
+            seguidas += 1
+            print(f"FALTA {g}: {e}", flush=True)
+            if seguidas >= max_fallas:
+                corte = f"{seguidas} archivos seguidos sin entregar"
+        if corte:
+            print(f"::error::se detiene: {corte}", flush=True)
+            break
+    for g in lista:
+        estado.setdefault(g, {"estado": "sin_intentar"})
+    with gzip.open(salida / "focos_myd14.csv.gz", "wt", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, CAMPOS, lineterminator="\n")
+        w.writeheader()
+        w.writerows(filas)
+    listos = sum(e["estado"] == "listo" for e in estado.values())
+    (salida / "resumen.json").write_text(json.dumps({
+        "hecho_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "producto": "MYD14 061", "pedidos": len(lista), "listos": listos,
+        "focos": len(filas), "corte": corte, "granulos": estado}, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"{listos} de {len(lista)} archivos, {len(filas)} focos")
+    return 2 if corte and corte.startswith("NASA") else 0 if listos == len(lista) else 3
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--lista", required=True)
+    ap.add_argument("--salida", required=True)
+    ap.add_argument("--max", type=int, default=0, help="sólo los primeros N (0: todos)")
+    ap.add_argument("--pausa", type=float, default=2.0, help="segundos antes de cada petición")
+    a = ap.parse_args(argv)
+    token = (os.environ.get("EARTHDATA_TOKEN") or "").strip()
+    if not token:
+        print("::error::EARTHDATA_TOKEN vacío: no se pide nada a NASA")
+        return 1
+    if a.max < 0 or a.pausa < 1:
+        ap.error("--max no puede ser negativo y --pausa parte en 1 segundo")
+    lista = leer_lista(a.lista)
+    import requests
+    with requests.Session() as s:
+        s.trust_env = False                 # sin .netrc: nunca usuario y clave
+        return bajar(lista[:a.max or None], a.salida, token, s, a.pausa)
+
+
+if __name__ == "__main__":
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)
+    sys.exit(main())
