@@ -4343,7 +4343,8 @@ mínima (2 de 2). CONFIRMADO hasta 54 % vacía; qué límite usa MIROVA, si usa 
 
 **Evidencia del foco junto a un hueco.** S192 preguntaba si se puede interpolar por debajo del foco. Desde D41 el fondo de MODIS ya no se interpola: es la media de las vecinas. Con D48 el marco
 queda vacío y S192 callaría 6 focos en 739 pasadas, los 6 con la cifra de MIROVA. La regla nueva deja la pasada sin medir sólo si ninguna alertada tiene una celda libre y con dato en
-su ventana inicial (3 x 3, 5 x 5 o 7 x 7).
+su ventana inicial (3 x 3, 5 x 5 o 7 x 7). En 781 alertas MODIS con D48 encendida, S192 calla 6 y la regla nueva ninguna; medidas, las 6 dan la cifra de MIROVA a 1 % (la mayor,
+Llaima 2026-03-30 21:05 Aqua, 96,13 contra 96,05 MW). En toda esa muestra da lo mismo que apagar S192: ningún caso real muestra que calle algo.
 
 **Lo que la regla nueva NO evita.** El caso que originó S192, Cordón Caulle 2026-03-16 03:10 Terra (MIROVA la listó sin alerta), tiene una alertada con vecinas libres: sobre la grilla guardada,
 S192 vigente da no medida, la regla nueva 0,387 MW en la cumbre, y apagar S192 del todo da lo mismo. Con el fondo de entonces eran 2,535 MW. Esa grilla es de S164 (banda 31, triángulos en
