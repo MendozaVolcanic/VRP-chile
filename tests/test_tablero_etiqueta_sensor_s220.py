@@ -264,6 +264,8 @@ INTERNAS = {"sensorGroup", "ourSensorBucket", "mirovaSensorBucket", "mirovaBucke
 EXPLICITAS = [
     ("mayor_noche.js", 'const s = String(det.rec.sensor || "");',
      "S241: la clave cruda sólo sirve para buscar la otra banda de la misma pasada; el texto dice «VIIRS 375 m» o «VIIRS 750 m»"),
+    ("crater_no_medido.js", 'const modis = String((r && r.sensor) || "").indexOf("MODIS") === 0;',
+     "S251: la clave sólo dice si la pasada es de MODIS, para explicar con qué regla no se midió; el texto dice «MODIS»"),
     ("tif_pasada.js", 'return m && r.sensor ? volcan + "_" + m[1]',
      "S240: nombre del GeoTIFF en vrp-chile-geotiff, que lleva la clave cruda; no se muestra en el botón"),
     ("miniaturas.js", 'return KmzPixeles.nombreArchivo(label, entrada.sensor, entrada.datetime_utc, "png");',

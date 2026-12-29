@@ -587,8 +587,8 @@
       «código MIROVA», el código operacional que el grupo MIROVA publicó en OSF: MODIS desde el 2 de noviembre de
       2026 y VIIRS 375 y 750 desde el 11 de noviembre. El 12 de noviembre de 2026 se reemplazó la serie de los 11
       volcanes con MIROVA, desde el 15 de febrero de 2025, por su reproceso con esa misma vía: la serie completa
-      viene de un solo detector, sin escalón por cambio de método, y por eso el gráfico ya no marca una fecha de
-      cambio de detector. Los <span class="n-preliminares">42</span> volcanes activos sin MIROVA (32 de la lista original, Olca-Paruma y Putana salieron de la red, más 10 del ranking de riesgo 2023 de SERNAGEOMIN desde diciembre de 2026) se procesan una vez al
+      viene de un solo detector. Desde fines de diciembre de 2026 se le agregan reglas de MIROVA que faltaban; donde
+      empieza cada cambio el gráfico lleva una línea gris que dice qué sensores y qué cambia: el último, en MODIS y VIIRS 375, deja fuera de la cuenta el suelo de fuera del cuadro del volcán, y MODIS mide además pasadas en que falta más de media imagen. Los <span class="n-preliminares">42</span> volcanes activos sin MIROVA (32 de la lista original, Olca-Paruma y Putana salieron de la red, más 10 del ranking de riesgo 2023 de SERNAGEOMIN desde diciembre de 2026) se procesan una vez al
       día con la misma vía desde el 3 de noviembre y aparecen en el tablero como preliminares, marcados
       «Preliminar»: MIROVA no los publica, así que no hay con qué medir su paridad, y en la barra
       «Últimas detecciones» su casilla lleva el borde punteado.</p>
@@ -2001,7 +2001,7 @@ function isSensorVisible(r) {
 }
 
 // S183 (2026-11-14): una escena que no se pudo medir no es una pasada «sin anomalía». POR QUÉ. La vía «código MIROVA»
-// deja la escena vacía cuando la mitad o más de la grilla no tiene NTI útil (borde de la franja o del gránulo, o nubes a 200 K
+// deja la escena vacía cuando la mitad o más de la grilla (en MODIS toda, desde S251, D49) no tiene NTI útil (borde de la franja o del gránulo, o nubes a 200 K
 // o menos: l. 163-167 del .m de MIROVA) o por reflejo solar, y lo anota en `diag_codigo_mirova.motivo_vacio`. MIROVA no
 // la mide (NaN); nosotros la guardamos con 0 MW. Contada como pasada, una ausencia de observación se leía como volcán
 // tranquilo, en la tabla y en la frescura del monitoreo. Sólo cambia qué se muestra: esas escenas tienen 0 MW y ningún
@@ -2018,17 +2018,16 @@ function escenaSinDato(r) {
 // Rótulo de una fila de «Últimas pasadas» sin valor publicado (antes en línea dentro de renderDetail).
 function rotuloPasadaSinPublicar(r) {
   const sinDato = escenaSinDato(r);
+  const porQue = m => typeof CraterNoMedido !== "undefined" && CraterNoMedido.porQueNoMedida ? CraterNoMedido.porQueNoMedida(m, r) : null;   // S251: según sensor y regla
   if (sinDato) return { texto: sinDato, sinDato: true, title: sinDato === "reflejo solar"
     ? "La pasada no se pudo medir: el reflejo del sol sobre la escena la anula (corte de 12° del código de MIROVA). " +
       "No dice nada de la actividad del volcán y no cuenta como «última pasada»."
     : sinDato === "escena sin datos"
-    ? "El detector no midió esta escena: la mitad o más de la grilla quedó sin dato útil (borde de la franja o " +
-      "del gránulo, o nubes muy frías; el registro no dice si el cráter tenía dato). MIROVA tampoco la mide. No dice nada " +
-      "de la actividad y no cuenta como «última pasada»."
+    ? (porQue("escena_invalida") || "El detector no midió esta escena: la mitad o más de la grilla quedó sin dato útil; el registro no dice si el cráter tenía dato.") +
+      " No dice nada de la actividad y no cuenta como «última pasada»."
     : sinDato === "fondo no estimado"
-    ? "El detector no midió esta pasada MODIS: los píxeles calientes quedaron junto a un hueco de datos (borde " +
-      "de la franja o del gránulo) y no hubo suelo vecino para restar, así que su potencia sería la radiancia entera del " +
-      "píxel. MIROVA no publica pasadas MODIS sin fondo. No dice nada de la actividad y no cuenta como «última pasada»."
+    ? (porQue("fondo_no_estimado") || "El detector no midió esta pasada MODIS: los píxeles calientes quedaron junto a un hueco de datos.") +
+      " No dice nada de la actividad y no cuenta como «última pasada»."
     : sinDato === "sin ángulo"
     ? "El detector no midió esta pasada: el gránulo no trajo un ángulo válido del sol o del satélite, así que " +
       "no se pudo saber si era de noche ni cuánto reflejo solar había. No dice nada de la actividad y no cuenta como " +
