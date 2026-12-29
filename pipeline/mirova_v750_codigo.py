@@ -716,8 +716,7 @@ def detectar_mirova(m13, m15, box, dayflag, sunglint, devolver_diag=False, lam_m
     if aparente is not None:
         bt15 = radiancia_a_temperatura(np.array(aparente[0], float), aparente[1])
         with np.errstate(invalid="ignore"):
-            bt15[bt15 <= 200] = np.nan
-        m15[np.isnan(bt15)] = np.nan
+            bt15[bt15 <= 200] = np.nan   # su NTI esperado queda sin dato, como el de la nube fría del .m
     nti_roi = nti.copy()
     nti_roi[excl] = np.nan                                           # l. 170-171
 

@@ -8,7 +8,7 @@ LAS DOS PREGUNTAS. (1) ¿Dan igual? Celdas iguales y potencia a 0,001 MW en cada
 pasadas cada brazo difiere del de hoy: si fuera 0, la igualdad no probaría nada.
 
 Los recortes no están en git (C:/vrp-trabajo/temporales/s249/f375/rec y C:/vrp-trabajo/temporales/s248/{modis,m2025,mneg}).
-Uso: python comparar_congelado.py nuevo|congelado|anterior v375|v750|modis RAIZ_DEL_CODIGO SALIDA.json [TROZO N]
+Uso: python comparar_congelado.py nuevo|congelado|anterior v375|v750|modis RAIZ_DEL_CODIGO SALIDA.json [TROZO N]   (IDS=todas o IDS=3,18,...: otras pasadas VIIRS)
      python comparar_congelado.py comparar SALIDA_A.json SALIDA_B.json"""
 import glob
 import json
@@ -38,6 +38,8 @@ def pasadas(sensor):
         O = {o["id"]: o for o in json.load(open(OBJ_V, encoding="utf-8"))}
         R = {int(re.search(r"v_(\d+)", f)[1]): f for f in glob.glob(T + "s249/f375/rec/**/v_*.npz", recursive=True)}
         todas = [(str(i), R[i], O[i]["volcan"], O[i]["sensor"]) for i in sorted(R) if i in O and O[i]["banda"] == "VIIRS" + sensor[1:]]
+        if os.environ.get("IDS"):      # «todas» o una lista: la muestra de abajo no trae ninguna pasada que la caja de 14 mueva
+            return [p for p in todas if os.environ["IDS"] == "todas" or p[0] in os.environ["IDS"].split(",")]
         return muestra(todas) if sensor == "v375" else todas
     out = []
     for c, (rec, obj) in MOD.items():
