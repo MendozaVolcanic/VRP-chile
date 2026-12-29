@@ -65,6 +65,51 @@ def test_produccion_mide_con_las_mismas_reglas_que_el_reproceso_de_la_historia()
     assert distintas(PROD, ANTERIOR) == {"PROFILE_NAME", "DATA_SUBDIR"} | {k.upper() for k in CUATRO}, "control: sí ve las cuatro"
 
 
+# Lo único en que difieren, resueltas TODAS las constantes, y por qué. Una diferencia nueva hace caer la prueba.
+POR_QUE_DIFIEREN = {"PROFILE_NAME": "el nombre: el record dice con qué perfil se midió (regimen.perfil)",
+                    "DATA_SUBDIR": "la carpeta: el reproceso no puede escribir sobre lo publicado"}
+
+
+def medidas(perfil, *cambios):
+    r = subprocess.run([sys.executable, str(RAIZ / "tests" / "_medir_con_perfil.py"), *cambios], cwd=RAIZ,
+                       env=dict(os.environ, VRP_PROFILE=perfil, PYTHONIOENCODING="utf-8"), capture_output=True, text=True, encoding="utf-8")
+    assert r.returncode == 0, r.stderr[-2000:]
+    d = json.loads(r.stdout.split("@@")[1])
+    assert d["perfil"] == perfil
+    return d["records"]
+
+
+@pytest.fixture(scope="module")
+def de_produccion():
+    return medidas(PROD)
+
+
+def test_produccion_y_la_historia_dan_el_mismo_record_entero(de_produccion):
+    """POR QUÉ: de septiembre a diciembre la historia se recalculó con _s172_retro_s251. Si producción midiera distinto en algo, la serie
+    quedaría con dos métodos y un escalón que no es del volcán. Cada perfil se carga entero en su propio proceso y se compara todo
+    el record, reglas incluidas; ninguno nombra al perfil (eso lo agrega el almacén)."""
+    a, b = constantes(PROD), constantes(HISTORIA)
+    assert {k for k in a.keys() | b.keys() if a.get(k) != b.get(k)} == set(POR_QUE_DIFIEREN)
+    h = medidas(HISTORIA)
+    assert len(h) == 8 and PROD not in json.dumps(de_produccion) and HISTORIA not in json.dumps(h)
+    for k in h:
+        assert json.dumps(de_produccion[k]) == json.dumps(h[k]), k
+        assert de_produccion[k]["diag_codigo_mirova"]["reglas_mirova"] and h[k]["vrp_mw"] > 0, k     # no son dos escenas vacías
+    assert {k.split()[-1].split("__")[0] for k in h if k.startswith("real")} == {"MODIS", "VIIRS750"}, "y VIIRS 375 va en las sintéticas"
+
+
+@pytest.mark.parametrize("cambio,toca", [
+    ("ENABLE_MODIS_RECORTE_CUADRO=false", "real Isluga MODIS"), ("ENABLE_MODIS_SIN_CORTE_MEDIA_ESCENA=false", "real Copahue MODIS"),
+    ("ENABLE_V750_RECORTE_CUADRO=true", "real Isluga VIIRS750"), ("ENABLE_V375_RECORTE_CUADRO=false", "VIIRS375 noche"),
+    ("ENABLE_V375_DIA_20_15=false", "VIIRS375 dia")])
+def test_control_con_una_regla_cambiada_el_record_difiere(de_produccion, cambio, toca):
+    otro = medidas(HISTORIA, cambio)
+    distintos = [k for k in otro if json.dumps(otro[k]) != json.dumps(de_produccion[k])]
+    assert any(k.startswith(toca) for k in distintos), distintos
+    familia = toca.split()[-1] if toca.startswith("real") else "VIIRS375"
+    assert all(familia in k for k in distintos), distintos          # y sólo en el sensor de esa regla
+
+
 def test_produccion_escribe_las_cinco_y_viirs_750_queda_apagado():
     t = S250.escrito(PROD)
     assert {k: t.get(k) for k in CINCO} == {**dict.fromkeys(CUATRO, True), V750: False}
