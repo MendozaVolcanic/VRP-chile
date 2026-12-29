@@ -131,12 +131,7 @@ def test_g2_con_la_zona_apagada_el_record_es_el_de_produccion(records, familia):
     # S203: la zona apagada es hoy LAB_APAGADO (el laboratorio anterior); el laboratorio se encendió.
     """Igualdad exacta del JSON: mismo proceso, mismos datos, misma CPU. El almacén agrega después la procedencia
     con el nombre del perfil (pipeline/store.py), que es identidad declarada (G1), no resultado."""
-    lab, prod = (json.loads(json.dumps(records[p][familia])) for p in (LAB_APAGADO, "mirova_equivalent"))
-    if familia == "VIIRS375":
-        # S250: la marca dice qué reglas regían, y el valor de 367 K sólo rige donde las saturadas van al techo (producción sí, el
-        # laboratorio no, S217). Esta pasada no trae saturadas: la marca es lo único distinto.
-        prod["diag_codigo_mirova"]["reglas_mirova"].remove("v375_techo_367k")
-    assert lab == prod
+    assert records[LAB_APAGADO][familia] == records["mirova_equivalent"][familia]
 
 
 @pytest.mark.parametrize("familia", ("MODIS", "VIIRS750", "VIIRS375"))

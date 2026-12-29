@@ -39,6 +39,8 @@ from pipeline import mirova_v750_codigo as MV  # noqa: E402
 from pipeline import process_modis as PM  # noqa: E402
 from pipeline import process_viirs as PV  # noqa: E402
 from pipeline import process_viirs_mod as PVM  # noqa: E402
+from pipeline import profile as PERFIL  # noqa: E402
+from pipeline import reglas_mirova as RG  # noqa: E402
 
 V_LAT, V_LON = -39.42, -71.93      # volcanoes.yaml, Villarrica (volcan_por_coordenadas exige igualdad)
 INNER_KM = 5.0                      # volcanoes.yaml, inner_radius_km de Villarrica
@@ -116,6 +118,9 @@ def zona_independiente(familia):
     else:
         box = MV.caja_roi(g.get("roi", "def"), n=g["n"], celda_crater=MV.celda_de(g, V_LAT, V_LON), inner_km=INNER_KM,
                           lado_sensible=cfg["lado_sensible"], lado_anillo=cfg["lado_anillo"], paso_m=g["paso"])
+    propia = RG.caja(PERFIL, familia, nombre)   # S250 (D43): en VIIRS 375 producción y el laboratorio usan la caja de MIROVA
+    if propia:
+        box = MV.con_caja(box, g, propia)
     pos = MV.posicion_de(g, V_LAT, V_LON)
     out = []
     for f in range(1, g["n"] - 1):           # el .m deja fuera el borde de la grilla (l. 102-103)
@@ -131,8 +136,14 @@ def correr(familia, escena="calor"):
     MV.leer_radiancia_modis = lambda *_a, **_k: rad
     MV.leer_geo_l1b = lambda *_a, **_k: (lat, lon, ang)
     MV.leer_geo_mxd03 = lambda *_a, **_k: (lat, lon, ang)
-    return PROCESADOR[familia].calculate_vrp(Path(ARCHIVO[familia]), Path("geo_sintetico"), V_LAT, V_LON,
-                                             vent_lat=V_LAT, vent_lon=V_LON, inner_radius_km=INNER_KM)
+    rec = PROCESADOR[familia].calculate_vrp(Path(ARCHIVO[familia]), Path("geo_sintetico"), V_LAT, V_LON,
+                                            vent_lat=V_LAT, vent_lon=V_LON, inner_radius_km=INNER_KM)
+    # S250: la marca dice qué reglas regían. La del valor de 367 K rige en producción y no en el laboratorio, que no lleva las
+    # saturadas al techo (S217). La escena no trae saturadas, así que esa marca no es un resultado y se quita antes de comparar.
+    d = (rec or {}).get("diag_codigo_mirova") or {}
+    if "v375_techo_367k" in (d.get("reglas_mirova") or []):
+        d["reglas_mirova"] = [x for x in d["reglas_mirova"] if x != "v375_techo_367k"]
+    return rec
 
 
 if __name__ == "__main__":
