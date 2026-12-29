@@ -39,8 +39,9 @@ CUATRO = ("enable_modis_recorte_cuadro", "enable_v375_recorte_cuadro", "enable_m
 V750 = "enable_v750_recorte_cuadro"
 CINCO = (*CUATRO, V750)
 PROD, HISTORIA, ANTERIOR = "mirova_equivalent", "_s172_retro_s251", "_s172_retro_s250"
-# los que no siguen a producción: escriben las cinco en false. El laboratorio también: nadie midió ahí estas reglas.
-FIJOS = (*S250.FIJOS, *sorted(S250.LAB), ANTERIOR, "_s172_retro_prelim_s251")
+# los que no siguen a producción: escriben las cinco en false. El laboratorio y los preliminares (sombra_34, que sí lleva las de S250)
+# también: nadie midió ahí estas reglas.
+FIJOS = (*S250.FIJOS, *sorted(S250.LAB), ANTERIOR, "sombra_34", "_s172_retro_prelim_s251")
 MARCAS = set(S251.MARCAS.values())
 con_node = pytest.mark.skipif(not HAY_NODE, reason="el módulo se prueba con node")
 
