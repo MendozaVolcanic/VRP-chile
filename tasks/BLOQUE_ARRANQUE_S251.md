@@ -9,7 +9,7 @@ S250 partió el 29-dic 02:46 UTC. Bitácora con horas: `C:\vrp-trabajo\temporale
 | Pruebas selladas | leídas las cuatro | `s250\p375_eval.txt`, `p375b_eval.txt`, `pcaja_eval.txt`, `pmodis_eval.txt` |
 | Reglas en main, apagadas en producción | v1.452 y v1.453 | PR 1531 y 1533, D42 a D47 |
 | Encenderlas en producción | **PR 1534 en borrador, CI verde, verificador: se puede mergear** | el modo automático de la app bloqueó el merge: falta el sí expreso de Nicolás |
-| Etapa 1, 1-sep al 28-dic, con las reglas definitivas | **corriendo**, run 52479162580, tag `s250-historia-etapa1-b`, 21 trabajos | lento: 73 minutos sin terminar ninguno |
+| Etapa 1, 1-sep al 28-dic, con las reglas definitivas | **corriendo**, run 52479162580, tag `s250-historia-etapa1-b`, 21 trabajos | a las 11:36 UTC: 7 de 21 listos (3 en rojo), 6 corriendo; fin estimado hacia las 18 UTC |
 | Piloto de imágenes compartidas | igual al flujo de siempre en 121 de 121 | runs 52470516829 y 52477476561 |
 | Recortes de cada pasada | se guardan 90 días; misma cifra en 121 de 121 | `scripts/recortes_via.py` |
 
@@ -33,7 +33,7 @@ VIIRS 375 de día: dan la cifra de MIROVA 340 de 362 alertas (hoy 77). Techo y u
 ## c. Cola
 
 1. **Sí de Nicolás para el PR 1534.** Falta ponerle la ficha: v1.454 (la fila está en el cuerpo del PR) y dos párrafos viejos (línea 25, funcionamiento; línea 35, dice 4,65933). Tag previo antes de mergear. No mergear con el NRT corriendo.
-2. **Etapa 1.** Cada trabajo se corta solo a los 155 minutos: puede dejar días incompletos, que se relanzan. Al terminar:
+2. **Etapa 1.** Cada trabajo se corta solo a los 155 minutos: puede dejar días incompletos, que se relanzan con el mismo tag cuando termine la corrida (una sola a la vez). Un trabajo en rojo igual entrega sus días completos. Al terminar:
    `bash s250\procesar_e1.sh 52479162580` y `bash s250\procesar_e1b.sh 52479162580 1e586ef90f4019d2d03cb0e5ed3fa82ef3390fbd,SHA_LOCAL [MAX_SIN_PAR MAX_AGREGADOS]` (SHA_LOCAL es el HEAD del worktree `s250-recortes`, con que se miden las rápidas de Aqua). Trabaja en copia, `s250\e1\des`.
    Luego `experiments/_s249_historia/comparar_mirova.py --antes s250\e1\pub --despues s250\e1\des --tabla s250\e1\cons.csv --desde 2026-09-01 --hasta 2026-12-28 --autocontrol`. Regla: `REGLA_ETAPA1.md`.
    **Suomi NPP va en fila aparte:** no llega a 80 % y no tiene arreglo (sección d).
@@ -42,6 +42,8 @@ VIIRS 375 de día: dan la cifra de MIROVA 340 de 362 alertas (hoy 77). Techo y u
 5. `scripts/cola_historia.py:40` todavía usa el método anterior: cambiarlo antes de reanudar la cola (sigue pausada).
 6. La línea gris de cambio de método desaparece a los 100 días si no se reemplaza la historia, y `series.html` no la dibuja.
 7. **30-dic: lectura sellada de la demora de MODIS de día**, por un agente que no haya leído `s246\causas.txt`; no abrir antes `latencia_14dic_salida.txt` ni `latencia_salida.txt`.
+
+8. **Revisar el plan** (pedido de Nicolás, 2026-12-29): con las reglas nuevas, rehacer la cuenta de qué falta para la paridad por sensor, turno y volcán, con la etapa 1 a la vista, y decidir si toca otra auditoría (leer antes `GUIA_MAESTRA_AUDITORIAS.md`) o qué skill sirve. Candidatos: las encendidas y calladas que queden en la etapa 1, Aqua en vivo, y los métodos heredados de 750 que nunca se midieron aparte en MODIS y 375 (D36).
 
 ## d. Hallazgos
 
