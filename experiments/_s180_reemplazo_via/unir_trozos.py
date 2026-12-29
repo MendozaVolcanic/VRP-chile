@@ -35,7 +35,7 @@ from pathlib import Path
 
 PERFIL = "_s172_retro_paquete"
 # S249: el segundo es el detector vigente completo, sólo para los 11. S250: el tercero le suma las reglas de MIROVA en prueba.
-PERFILES = (PERFIL, "_s172_retro_s248", "_s172_retro_s250")
+PERFILES = (PERFIL, "_s172_retro_s248", "_s172_retro_s250", "_s172_retro_s251")   # S251: el cuarto agrega D48 y D49
 PAT = re.compile(r"^trozo-(?P<v>[A-Za-z]+)-(?P<i>\d+)-(?P<a>\d{4}-\d\d-\d\d)_(?P<b>\d{4}-\d\d-\d\d)-intento-(?P<n>\d+)$")
 
 

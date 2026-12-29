@@ -18,7 +18,8 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[1]
-for _d in (REPO, REPO / "tests", REPO / "experiments" / "_s249_compartida", REPO / "experiments" / "_s249_historia"):
+for _d in (REPO, REPO / "tests", REPO / "experiments" / "_s249_compartida", REPO / "experiments" / "_s249_historia",
+           REPO / "experiments" / "_s180_reemplazo_via"):
     sys.path.insert(0, str(_d))
 import aplicar_historia as A  # noqa: E402
 import pipeline.mirova_v750_codigo as MV  # noqa: E402
@@ -30,6 +31,7 @@ import scripts.rehacer_desde_recortes as R  # noqa: E402
 import scripts.run_pipeline as rp  # noqa: E402
 import separar_trozos as S  # noqa: E402
 import test_reglas_mirova_s250 as T  # noqa: E402
+import unir_trozos as U  # noqa: E402
 
 DATOS = REPO / "tests" / "datos_s251_recorte"
 NUEVO, S250 = "_s172_retro_s251", "_s172_retro_s250"
@@ -207,6 +209,39 @@ def test_el_separador_de_trozos_lo_acepta_y_deja_fuera_lo_incompleto(trozo, tmp_
     correr(trozo, tmp_path)
     faltan, out = _separar(tmp_path / "salida", tmp_path, NUEVO)
     assert faltan == {"Isluga": [D1]} and [p.name for p in out.iterdir()] == [f"trozo-Isluga-2-{D2}_{D2}-intento-1"]
+
+
+@pytest.mark.parametrize("perfil,mw", [(S250, 2.477), (NUEVO, 2.079)])
+def test_la_cadena_entera_rehacer_separar_unir_y_aplicar(trozo, tmp_path, con_perfil, perfil, mw):
+    """POR QUÉ entera y por la línea de comandos: cada paso tiene su propia lista de perfiles aceptados, y con uno que no conozca el
+    perfil la historia recalculada no se puede aplicar. Las pruebas de cada paso por separado no lo ven."""
+    con_perfil(perfil)
+    escribir(trozo[1], {D1: ("completo", [])}, [("2026-09-12 13:25", "MODIS_TERRA", TERRA)])      # un solo día: el reemplazo no acepta huecos
+    correr(trozo, tmp_path, perfil)
+    separado = tmp_path / "separado"
+    assert S.separar([tmp_path / "salida"], separado, perfil, "Isluga", f"{D1}:{D1}") == {}
+    union, datos, inf = tmp_path / "union", tmp_path / "datos", tmp_path / "aplicar.json"
+
+    def orden(guion, *a):
+        s = subprocess.run([sys.executable, str(REPO / "experiments" / guion), *map(str, a)], cwd=REPO, capture_output=True, text=True, encoding="utf-8",
+                           env=dict(os.environ, VRP_PROFILE="mirova_equivalent", PYTHONIOENCODING="utf-8"))
+        assert s.returncode == 0, s.stderr[-600:]
+    orden("_s180_reemplazo_via/unir_trozos.py", "--perfil", perfil, "--salida", union, "--informe", union / "informe_union.json", separado)
+    r, = [x for x in A._gz(union / "Isluga.json.gz")["records"] if x["sensor"] == P1[1]]
+    viejo = {k: v for k, v in r.items() if k != "diag_codigo_mirova"} | {
+        "vrp_mw": 9.9, "diag_codigo_mirova": {k: v for k, v in r["diag_codigo_mirova"].items() if k != "reglas_mirova"}}
+    datos.mkdir()
+    (datos / "Isluga.json").write_text(json.dumps({"volcano": "Isluga", "records": [viejo]}), encoding="utf-8")
+    orden("_s249_historia/aplicar_historia.py", "--datos", datos, "--union", union, "--desde", D1, "--hasta", D1, "--perfil", perfil,
+          "--volcanes", "Isluga", "--codigo-sha", r["regimen"]["codigo_sha"], "--sin-rapidas", "--informe", inf, "--aplicar")
+    assert json.loads(inf.read_text(encoding="utf-8"))["aplicado"] is True
+    publicado, = json.loads((datos / "Isluga.json").read_text(encoding="utf-8"))["records"]
+    assert publicado["vrp_mw"] == mw and publicado["diag_codigo_mirova"]["reglas_mirova"] == r["diag_codigo_mirova"]["reglas_mirova"]
+
+
+def test_todas_las_listas_de_la_cadena_conocen_el_perfil():
+    import plan_trozos_historia as PT
+    assert all(NUEVO in x for x in (PERFIL.VALID_PROFILES, U.PERFILES, A.PERFILES, PT.PERFILES_11))
 
 
 def test_una_medicion_con_margen_no_se_puede_tomar_por_un_reproceso(trozo, tmp_path, con_perfil, monkeypatch):
