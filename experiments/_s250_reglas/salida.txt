@@ -1,46 +1,55 @@
-comparar_congelado.py, 2026-12-29. Congelados: ramas s249-prueba-v375 y s249-prueba-modis. Código anterior: origin/main e81ae24c4.
-«Iguales»: las mismas celdas alertadas y la potencia a 0,001 MW. «Distintas»: pasadas en que el brazo da otra cosa que el método de hoy.
+comparar_congelado.py, 2026-12-29. Congelados: ramas s249-prueba-v375, s249-prueba-modis y s250-prueba-v375b. Código anterior: origin/main e81ae24c4.
+«Iguales»: las mismas celdas alertadas y la potencia a 0,001 MW. «Distintas»: pasadas en que el brazo da otra cosa que el de referencia.
 
-1. REGLAS ENCENDIDAS contra reglas.py congelado
+1. REGLAS ENCENDIDAS contra reglas.py y reglas_b.py congelados
+
 MODIS (una de cada tres de las 797)
 pasadas: 266 {'día': 120, 'saturadas': 0, 'borde (cenit > 55)': 37, 'reflejo < 12': 8, 'Caulle': 4, 'Tupungatito': 4, 'Chaitén o Copahue': 13} | fuera de la franja: 0
-a7     iguales 266 de 266; distintas del brazo de hoy: 10 []
-h7     iguales 266 de 266; distintas del brazo de hoy: 22 []
-p7     iguales 266 de 266; distintas del brazo de hoy: 21 []
-a5     iguales 266 de 266; distintas del brazo de hoy: 0 []
-h5     iguales 266 de 266; distintas del brazo de hoy: 13 []
-p5     iguales 266 de 266; distintas del brazo de hoy: 13 []
-sr_a   iguales 8 de 8; distintas del brazo de hoy: 1 []
-sr_h   iguales 8 de 8; distintas del brazo de hoy: 1 []
-sr_p   iguales 8 de 8; distintas del brazo de hoy: 1 []
+a7     iguales 266 de 266; distintas de hoy: 10 []
+h7     iguales 266 de 266; distintas de hoy: 22 []
+p7     iguales 266 de 266; distintas de hoy: 21 []
+a5     iguales 266 de 266; distintas de hoy: 0 []
+h5     iguales 266 de 266; distintas de hoy: 13 []
+p5     iguales 266 de 266; distintas de hoy: 13 []
+sr_a   iguales 8 de 8; distintas de hoy: 1 []
+sr_h   iguales 8 de 8; distintas de hoy: 1 []
+sr_p   iguales 8 de 8; distintas de hoy: 1 []
 
-MODIS, otra de cada tres (266 pasadas distintas de las de arriba)
-pasadas: 266 {'día': 122, 'saturadas': 0, 'borde (cenit > 55)': 50, 'reflejo < 12': 6, 'Caulle': 4, 'Tupungatito': 6, 'Chaitén o Copahue': 13} | fuera de la franja: 0
-a7     iguales 266 de 266; distintas del brazo de hoy: 5 []
-h7     iguales 266 de 266; distintas del brazo de hoy: 16 []
-p7     iguales 266 de 266; distintas del brazo de hoy: 18 []
-a5     iguales 266 de 266; distintas del brazo de hoy: 0 []
-h5     iguales 266 de 266; distintas del brazo de hoy: 11 []
-p5     iguales 266 de 266; distintas del brazo de hoy: 13 []
-sr_a   iguales 6 de 6; distintas del brazo de hoy: 3 []
-sr_h   iguales 6 de 6; distintas del brazo de hoy: 3 []
-sr_p   iguales 6 de 6; distintas del brazo de hoy: 3 []
-
-VIIRS 375, muestra (todas las saturadas y hasta 30 de cada caso)
-pasadas: 156 {'día': 64, 'saturadas': 30, 'borde (cenit > 55)': 63, 'reflejo < 12': 0, 'Caulle': 30, 'Tupungatito': 30, 'Chaitén o Copahue': 0} | fuera de la franja: 0
-hoy    iguales 156 de 156; distintas del brazo de hoy: 0 []
-techo  iguales 156 de 156; distintas del brazo de hoy: 30 []
-caja   iguales 156 de 156; distintas del brazo de hoy: 0 []
-dia    iguales 156 de 156; distintas del brazo de hoy: 7 []
-tres   iguales 156 de 156; distintas del brazo de hoy: 35 []
-
-VIIRS 375, las 17 de las 655 que la caja de 14 x 14 mueve (la muestra no traía ninguna)
+VIIRS 375, las 17 pasadas de las 655 que la caja de 14 x 14 mueve
 pasadas: 17 {'día': 0, 'saturadas': 0, 'borde (cenit > 55)': 12, 'reflejo < 12': 0, 'Caulle': 0, 'Tupungatito': 0, 'Chaitén o Copahue': 1} | fuera de la franja: 0
-hoy    iguales 17 de 17; distintas del brazo de hoy: 0 []
-techo  iguales 17 de 17; distintas del brazo de hoy: 0 []
-caja   iguales 17 de 17; distintas del brazo de hoy: 17 []
-dia    iguales 17 de 17; distintas del brazo de hoy: 0 []
-tres   iguales 17 de 17; distintas del brazo de hoy: 17 []
+hoy    iguales 17 de 17; distintas de hoy: 0 []
+techo  iguales 17 de 17; distintas de hoy: 0 []
+caja   iguales 17 de 17; distintas de hoy: 17 []
+dia    iguales 17 de 17; distintas de hoy: 0 []
+tres   iguales 17 de 17; distintas de hoy: 17 []
+
+VIIRS 375, piso de día y cajas de Chaitén, Copahue y Caulle, puestas sobre las tres primeras (todas las pasadas que alguna regla mueve, todas las de esos volcanes y una muestra del resto)
+pasadas: 264 {'día': 91, 'saturadas': 30, 'borde (cenit > 55)': 110, 'reflejo < 12': 0, 'Caulle': 57, 'Tupungatito': 10, 'Chaitén o Copahue': 54} | fuera de la franja: 0
+hoy    iguales 264 de 264; distintas de tres: 60 []
+tres   iguales 264 de 264; distintas de tres: 0 []
+piso   iguales 264 de 264; distintas de tres: 6 []
+cajas  iguales 264 de 264; distintas de tres: 10 []
+todo   iguales 264 de 264; distintas de tres: 16 []
+
+Con la primera versión del código (cajas en celdas, antes del piso): VIIRS 375, 156 pasadas, techo, caja, dia y tres por separado
+pasadas: 156 {'día': 64, 'saturadas': 30, 'borde (cenit > 55)': 63, 'reflejo < 12': 0, 'Caulle': 30, 'Tupungatito': 30, 'Chaitén o Copahue': 0} | fuera de la franja: 0
+hoy    iguales 156 de 156; distintas de hoy: 0 []
+techo  iguales 156 de 156; distintas de hoy: 30 []
+caja   iguales 156 de 156; distintas de hoy: 0 []
+dia    iguales 156 de 156; distintas de hoy: 7 []
+tres   iguales 156 de 156; distintas de hoy: 35 []
+
+Ídem, MODIS, otras 266 pasadas
+pasadas: 266 {'día': 122, 'saturadas': 0, 'borde (cenit > 55)': 50, 'reflejo < 12': 6, 'Caulle': 4, 'Tupungatito': 6, 'Chaitén o Copahue': 13} | fuera de la franja: 0
+a7     iguales 266 de 266; distintas de hoy: 5 []
+h7     iguales 266 de 266; distintas de hoy: 16 []
+p7     iguales 266 de 266; distintas de hoy: 18 []
+a5     iguales 266 de 266; distintas de hoy: 0 []
+h5     iguales 266 de 266; distintas de hoy: 11 []
+p5     iguales 266 de 266; distintas de hoy: 13 []
+sr_a   iguales 6 de 6; distintas de hoy: 3 []
+sr_h   iguales 6 de 6; distintas de hoy: 3 []
+sr_p   iguales 6 de 6; distintas de hoy: 3 []
 
 2. TODO APAGADO contra el código anterior (record completo más miniatura y grilla)
 modis
@@ -49,22 +58,3 @@ v750
 records idénticos byte a byte: 145 de 145 []
 v375
 records idénticos byte a byte: 78 de 78 []
-
-3. MUTACIONES (copia; tests de reglas y de historia). VIVE sólo el control y una línea que no hacía nada, ya quitada
-VIVE  control | 161 passed in 204.56s (0:03:24)
-muere techo no se aplica | FAILED tests/test_reglas_mirova_s250.py::test_la_saturada_entra_con_el_techo_nuevo_y_las_demas_no_cambian
-muere otro techo | FAILED tests/test_reglas_mirova_s250.py::test_el_techo_es_la_radiancia_de_367_kelvin_con_la_planck_de_mirova
-muere dia al reves | FAILED tests/test_reglas_mirova_s250.py::test_de_dia_veinte_desviaciones_lejos_y_quince_cerca
-muere caja una fila menos | FAILED tests/test_reglas_mirova_s250.py::test_la_caja_de_14_reemplaza_a_la_del_crater_y_guarda_el_resto
-muere variantes cambiadas | FAILED tests/test_reglas_mirova_s250.py::test_el_nti_usa_la_banda_32_y_la_temperatura_aparente_la_que_dice_la_variante[hib
-VIVE  nube fria de la aparente (equivalente: el NTI esperado ya es NaN) | 161 passed in 208.84s (0:03:28)
-muere lambda de la 31 para la 32 | FAILED tests/test_reglas_mirova_s250.py::test_el_nti_usa_la_banda_32_y_la_temperatura_aparente_la_que_dice_la_varia
-muere hueco mirado en la 31 | FAILED tests/test_reglas_mirova_s250.py::test_sin_la_banda_32_no_cae_en_silencio_a_la_31[hibrida]
-muere caja modis no aplica | FAILED tests/test_reglas_mirova_s250.py::test_modis_caja_de_7_ve_el_foco_debil_a_tres_celdas
-muere segunda corrida sin reglas | FAILED tests/test_reglas_mirova_s250.py::test_la_segunda_corrida_con_el_valor_del_archivo_usa_las_mismas_reglas
-muere radio de saturadas | FAILED tests/test_reglas_mirova_s250.py::test_el_marcador_de_saturadas_cubre_la_caja_que_se_uso
-muere reflejo NaN sin corte | FAILED tests/test_reglas_mirova_s250.py::test_sin_corte_un_angulo_ausente_sigue_sin_medirse
-muere sin corte tambien de noche | FAILED tests/test_reglas_mirova_s250.py::test_el_record_dice_con_que_reglas_se_midio[VIIRS375-Lascar-sol0-esperada0
-muere marca de dia de noche | FAILED tests/test_historia_s249.py::test_lo_que_escribio_el_vivo_desde_el_28_dic_no_pasa_por_al_dia[VIIRS_NOAA20]
-muere aplicador no mira la marca | FAILED tests/test_historia_s249.py::test_lo_que_escribio_el_vivo_desde_el_28_dic_no_pasa_por_al_dia[VIIRS_NOAA20]
-muere contiene en vez de igual | FAILED tests/test_historia_s249.py::test_con_las_mismas_reglas_ya_esta_al_dia

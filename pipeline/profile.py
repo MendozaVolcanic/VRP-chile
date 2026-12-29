@@ -964,15 +964,21 @@ ENABLE_MODIS_FILAS_GRADOS_FONDO: bool = bool(_t.get("enable_modis_filas_grados_f
 # escribe en el record pipeline/mirova_v750_codigo.py (diag_codigo_mirova.reglas_mirova) según pipeline/reglas_mirova.py.
 # Con todas apagadas la vía es bit a bit la de antes. VIIRS 750 no usa ninguna. En `_t`.
 #   TECHO_367K        la I04 saturada entra con la radiancia de 367 K y no con 4,65933 (sólo con SATURADAS_AL_TECHO)
-#   CAJA_PROPIA       caja sensible de grillas_mirova.yaml (cajas_sensibles)
+#   CAJA_*            caja sensible de grillas_mirova.yaml (cajas_sensibles): CENTRO, 2,5 km alrededor de (X0, Y0) en todos menos
+#                     Cordón Caulle y Tupungatito; 7KM, 3,5 km en Chaitén y Copahue; CAULLE, la suya; MODIS_CAJA_PROPIA, 3,5 km
+#                     en Chaitén y Copahue
 #   DIA_20_15         de día, 20 desviaciones fuera de la caja sensible y 15 dentro
+#   PISO_DIA_004      de día, contraste mínimo de 0,04 y no de 0,02, cerca y lejos
 #   BANDA32           NTI con la banda 32: apagada, hibrida (temperatura aparente con la 31) o paper (32 en todo)
 #   SIN_CORTE_REFLEJO no anular la pasada por reflejo solar; publicarlo lo decide Nicolás
 from .reglas_mirova import variante_b32 as _variante_b32  # noqa: E402
 
 ENABLE_V375_TECHO_367K: bool = bool(_t.get("enable_v375_techo_367k", False))
-ENABLE_V375_CAJA_PROPIA: bool = bool(_t.get("enable_v375_caja_propia", False))
+ENABLE_V375_CAJA_CENTRO: bool = bool(_t.get("enable_v375_caja_centro", False))
+ENABLE_V375_CAJA_7KM: bool = bool(_t.get("enable_v375_caja_7km", False))
+ENABLE_V375_CAJA_CAULLE: bool = bool(_t.get("enable_v375_caja_caulle", False))
 ENABLE_V375_DIA_20_15: bool = bool(_t.get("enable_v375_dia_20_15", False))
+ENABLE_V375_PISO_DIA_004: bool = bool(_t.get("enable_v375_piso_dia_004", False))
 ENABLE_V375_SIN_CORTE_REFLEJO: bool = bool(_t.get("enable_v375_sin_corte_reflejo", False))
 MODIS_BANDA32_NOCHE: str = _variante_b32(_t, "modis_banda32_noche")
 MODIS_BANDA32_DIA: str = _variante_b32(_t, "modis_banda32_dia")

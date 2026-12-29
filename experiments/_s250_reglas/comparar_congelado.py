@@ -9,6 +9,7 @@ pasadas cada brazo difiere del de hoy: si fuera 0, la igualdad no probaría nada
 
 Los recortes no están en git (C:/vrp-trabajo/temporales/s249/f375/rec y C:/vrp-trabajo/temporales/s248/{modis,m2025,mneg}).
 Uso: python comparar_congelado.py nuevo|congelado|anterior v375|v750|modis RAIZ_DEL_CODIGO SALIDA.json [TROZO N]   (IDS=todas o IDS=3,18,...: otras pasadas VIIRS)
+     python comparar_congelado.py nuevo_b v375 ...   (piso de día y cajas de tres volcanes; se compara con los res_viejos_*.json)
      python comparar_congelado.py comparar SALIDA_A.json SALIDA_B.json"""
 import glob
 import json
@@ -25,10 +26,15 @@ OBJ_V = W + "s248-triangulos/experiments/_s247_triangulacion/objetivos.json"
 MOD = {"26": (T + "s248/modis", W + "s247-probe-bowtie/experiments/_s247_bowtie_modis/objetivos.json"),
        "25": (T + "s248/m2025", W + "s248-modis/experiments/_s248_fondo_modis/objetivos.json"),
        "neg": (T + "s248/mneg", W + "s248-modis/experiments/_s248_modis_completo/objetivos.json")}
-APAG = dict(ENABLE_V375_TECHO_367K=False, ENABLE_V375_CAJA_PROPIA=False, ENABLE_V375_DIA_20_15=False, ENABLE_V375_SIN_CORTE_REFLEJO=False,
+BASE = os.environ.get("BASE")   # contra qué brazo se cuenta lo que mueve cada uno; por omisión, el de hoy
+APAG = dict(ENABLE_V375_TECHO_367K=False, ENABLE_V375_CAJA_CENTRO=False, ENABLE_V375_CAJA_7KM=False, ENABLE_V375_CAJA_CAULLE=False,
+            ENABLE_V375_DIA_20_15=False, ENABLE_V375_PISO_DIA_004=False, ENABLE_V375_SIN_CORTE_REFLEJO=False,
             MODIS_BANDA32_NOCHE="apagada", MODIS_BANDA32_DIA="apagada", ENABLE_MODIS_CAJA_PROPIA=False, ENABLE_MODIS_SIN_CORTE_REFLEJO=False)
-te, ca, di = dict(ENABLE_V375_TECHO_367K=True), dict(ENABLE_V375_CAJA_PROPIA=True), dict(ENABLE_V375_DIA_20_15=True)
+te, ca, di = dict(ENABLE_V375_TECHO_367K=True), dict(ENABLE_V375_CAJA_CENTRO=True), dict(ENABLE_V375_DIA_20_15=True)
 V375 = {"hoy": {}, "techo": te, "caja": ca, "dia": di, "tres": {**te, **ca, **di}}
+# Segunda prueba (reglas_b.py, rama s250-prueba-v375b): sus brazos llevan las tres de arriba puestas
+pi, pr = dict(ENABLE_V375_PISO_DIA_004=True), dict(ENABLE_V375_CAJA_7KM=True, ENABLE_V375_CAJA_CAULLE=True)
+V375B = {"hoy": {}, "tres": V375["tres"], "piso": {**V375["tres"], **pi}, "cajas": {**V375["tres"], **pr}, "todo": {**V375["tres"], **pi, **pr}}
 B = {"a": "apagada", "h": "hibrida", "p": "paper"}
 
 
@@ -130,12 +136,12 @@ def main():
         else:
             import pipeline.reglas_mirova as RG
             if sensor == "v375":
-                out[p[0]] = {b: corto(r) for b, r in una_nuestra(sensor, p, {b: {**APAG, **f} for b, f in V375.items()}).items()}
+                out[p[0]] = {b: corto(r) for b, r in una_nuestra(sensor, p, {b: {**APAG, **f} for b, f in (V375B if modo == "nuevo_b" else V375).items()}).items()}
                 continue
             nt = lambda b: dict(MODIS_BANDA32_NOCHE=B[b], MODIS_BANDA32_DIA=B[b])  # noqa: E731
             r = {}
             real = RG.cajas()
-            RG.cajas = lambda: {**real, "MODIS": {"por_defecto": 7}}   # los brazos de 7 miden la caja de 7 en todos los volcanes
+            RG.cajas = lambda: {**real, "MODIS": {"enable_modis_caja_propia": {"por_defecto": {"semiancho_m": 3500}}}}   # los brazos de 7 miden la caja de 7 en todos los volcanes
             r.update(una_nuestra(sensor, p, {f"{b}7": {**APAG, **nt(b), "ENABLE_MODIS_CAJA_PROPIA": True} for b in B}))
             RG.cajas = lambda: real                                    # y éstos, con las cajas de grillas_mirova.yaml
             r.update(una_nuestra(sensor, p, {f"{b}5": {**APAG, **nt(b)} for b in B}))
@@ -163,18 +169,18 @@ def comparar(ra, rb):
         tipos.update({"día": c["dia"], "saturadas": bool(c["sat"]), "borde (cenit > 55)": c["z"] > 55, "reflejo < 12": c["dia"] and c["sg"] < 12,
                       "Caulle": c["volcan"] == "PuyehueCordonCaulle", "Tupungatito": c["volcan"] == "Tupungatito",
                       "Chaitén o Copahue": c["volcan"] in ("Chaiten", "Copahue")})
-        hoy = c["b"]["hoy" if "hoy" in c["b"] else "a5"]
+        hoy = c["b"][BASE or ("hoy" if "hoy" in c["b"] else "a5")]
         for b in A[k]:
             if b not in c["b"]:
                 continue
             x, y = A[k][b], c["b"][b]
             n[b] += 1
-            mueve[b] += y != hoy
+            mueve[b] += (y["mw"], y["npix"]) != (hoy["mw"], hoy["npix"])
             if x is None or x["npix"] != y["npix"] or abs(x["mw"] - max(y["mw"], 0)) > 1e-3:
                 mal[b].append((k, x, y))
     print("pasadas:", len(C), dict(tipos), "| fuera de la franja:", n.pop("fuera de la franja", 0))
     for b in n:
-        print(f"{b:6s} iguales {n[b] - len(mal[b])} de {n[b]}; distintas del brazo de hoy: {mueve[b]}", mal[b][:4])
+        print(f"{b:6s} iguales {n[b] - len(mal[b])} de {n[b]}; distintas de {BASE or 'hoy'}: {mueve[b]}", mal[b][:4])
     return any(mal.values())
 
 

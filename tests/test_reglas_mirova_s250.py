@@ -23,7 +23,8 @@ import pipeline.profile as PERFIL  # noqa: E402
 import pipeline.reglas_mirova as RG  # noqa: E402
 
 V = {v["name"]: v for v in yaml.safe_load((REPO / "volcanoes.yaml").read_text(encoding="utf-8"))["volcanoes"]}
-APAGADO = {"ENABLE_V375_TECHO_367K": False, "ENABLE_V375_CAJA_PROPIA": False, "ENABLE_V375_DIA_20_15": False,
+APAGADO = {"ENABLE_V375_TECHO_367K": False, "ENABLE_V375_CAJA_CENTRO": False, "ENABLE_V375_CAJA_7KM": False,
+           "ENABLE_V375_CAJA_CAULLE": False, "ENABLE_V375_DIA_20_15": False, "ENABLE_V375_PISO_DIA_004": False,
            "ENABLE_V375_SIN_CORTE_REFLEJO": False, "MODIS_BANDA32_NOCHE": "apagada", "MODIS_BANDA32_DIA": "apagada",
            "ENABLE_MODIS_CAJA_PROPIA": False, "ENABLE_MODIS_SIN_CORTE_REFLEJO": False}
 TODO = {k: ("paper" if "BANDA32" in k else True) for k in APAGADO}
@@ -96,12 +97,13 @@ def test_viirs_750_no_cambia_con_todo_encendido(monkeypatch, sol):
 
 
 @pytest.mark.parametrize("familia,volcan,sol,esperada", [
-    ("VIIRS375", "Lascar", NOCHE, ["v375_caja_f60_c60_l14", "v375_techo_367k"]),
-    ("VIIRS375", "Lascar", DIA, ["v375_caja_f60_c60_l14", "v375_dia_20_15", "v375_sin_corte_reflejo", "v375_techo_367k"]),
-    ("VIIRS375", "PuyehueCordonCaulle", NOCHE, ["v375_techo_367k"]),
+    ("VIIRS375", "Lascar", NOCHE, ["v375_caja_2500m", "v375_techo_367k"]),
+    ("VIIRS375", "Lascar", DIA, ["v375_caja_2500m", "v375_dia_20_15", "v375_piso_dia_004", "v375_sin_corte_reflejo", "v375_techo_367k"]),
+    ("VIIRS375", "PuyehueCordonCaulle", NOCHE, ["v375_caja_2500m_r-4000_-250_5000_8750", "v375_techo_367k"]),
+    ("VIIRS375", "Chaiten", NOCHE, ["v375_caja_3500m", "v375_techo_367k"]),
     ("VIIRS375", "Tupungatito", NOCHE, ["v375_techo_367k"]),
-    ("MODIS", "Chaiten", NOCHE, ["modis_banda32_paper", "modis_caja_7"]),
-    ("MODIS", "Copahue", DIA, ["modis_banda32_paper", "modis_caja_7", "modis_sin_corte_reflejo"]),
+    ("MODIS", "Chaiten", NOCHE, ["modis_banda32_paper", "modis_caja_3500m"]),
+    ("MODIS", "Copahue", DIA, ["modis_banda32_paper", "modis_caja_3500m", "modis_sin_corte_reflejo"]),
     ("MODIS", "Villarrica", NOCHE, ["modis_banda32_paper"])])
 def test_el_record_dice_con_que_reglas_se_midio(monkeypatch, familia, volcan, sol, esperada):
     poner(monkeypatch, **TODO)
@@ -121,7 +123,8 @@ def test_la_marca_tambien_va_en_la_escena_no_medida(monkeypatch):
 def test_cada_interruptor_enciende_solo_su_regla(clave):
     from types import SimpleNamespace
     una = SimpleNamespace(ENABLE_V375_SATURADAS_AL_TECHO=True, **dict(APAGADO, **{clave: TODO[clave]}))
-    vistas = {x for f in ("VIIRS375", "VIIRS750", "MODIS") for d in (0, 1) for x in RG.vigentes(una, f, "Copahue", d)}
+    vistas = {x for f in ("VIIRS375", "VIIRS750", "MODIS") for d in (0, 1) for v in ("Copahue", "PuyehueCordonCaulle")
+              for x in RG.vigentes(una, f, v, d)}
     assert len(vistas) == 1, vistas
 
 
@@ -152,24 +155,56 @@ def test_sin_llevar_saturadas_al_techo_la_regla_no_rige_ni_se_marca(monkeypatch)
 
 
 # ------------------------------------------------------------------------------------------------ 2 y 5. cajas
-def test_cajas_declaradas_en_los_datos():
-    centrados = {"NevadosDeChillan", "Lascar", "Lastarria", "Copahue", "Isluga", "Villarrica", "PlanchonPeteroa", "Llaima",
-                 "Chaiten"}
-    assert {v for v in V if RG.caja_v375(v) == (60, 60, 14)} >= centrados
-    assert RG.caja_v375("PuyehueCordonCaulle") is None and RG.caja_v375("Tupungatito") is None
-    assert {v: RG.lado_modis(v) for v in V if RG.lado_modis(v)} == {"Chaiten": 7, "Copahue": 7}
+def _box(familia, volcan):
+    cfg = MV.FAMILIAS[familia]
+    g = MV.grilla_del_volcan(volcan, paso_m=cfg["paso_m"], clave_roi=cfg["clave_roi"])
+    c = RG.caja(PERFIL, familia, volcan)
+    return None if c is None else MV.con_caja(np.zeros((g["n"], g["n"])), g, c)
 
 
-def test_la_caja_de_14_reemplaza_a_la_del_crater_y_guarda_el_resto(monkeypatch):
+def _lados(b):
+    f, c = np.nonzero(b == 2)
+    return f.min(), f.max(), c.min(), c.max(), len(f)
+
+
+def test_un_solo_semiancho_da_las_tres_cajas_de_siempre():
+    """2,5 km alrededor de (X0, Y0): 5 x 5 en MODIS, 7 x 7 en VIIRS 750 (la del .m) y 14 x 14 en VIIRS 375."""
+    for familia, clave, lado, ini in (("MODIS", "roi_modis", 5, 23), ("VIIRS750", "roi_v750", 7, 30), ("VIIRS375", "roi_v375", 14, 60)):
+        g = MV.grilla_del_volcan("Lascar", paso_m=MV.FAMILIAS[familia]["paso_m"], clave_roi=clave)
+        b = MV.con_caja(np.zeros((g["n"], g["n"])), g, {"semiancho_m": 2500})
+        assert _lados(b) == (ini, ini + lado - 1, ini, ini + lado - 1, lado ** 2), familia
+
+
+def test_que_caja_toca_a_cada_volcan(monkeypatch):
+    dos = ("PuyehueCordonCaulle", "Tupungatito")
+    assert all(_box(f, v) is None for f in ("VIIRS375", "MODIS", "VIIRS750") for v in V)
+    poner(monkeypatch, ENABLE_V375_CAJA_CENTRO=True)
+    once = [v for v in V if V[v].get("mirova_monitored")]
+    assert len(once) == 11
+    for v in once:
+        assert _box("VIIRS375", v) is None if v in dos else _lados(_box("VIIRS375", v)) == (60, 73, 60, 73, 196), v
+    poner(monkeypatch, ENABLE_V375_CAJA_7KM=True, ENABLE_V375_CAJA_CAULLE=True, ENABLE_MODIS_CAJA_PROPIA=True)
+    assert {v for v in once if _box("VIIRS375", v) is not None and _lados(_box("VIIRS375", v))[4] == 324} == {"Chaiten", "Copahue"}
+    assert _lados(_box("VIIRS375", "Chaiten"))[:4] == (58, 75, 58, 75)
+    assert {v: _lados(_box("MODIS", v)) for v in V if _box("MODIS", v) is not None} == {v: (22, 28, 22, 28, 49) for v in ("Chaiten", "Copahue")}
+    assert _box("VIIRS375", "Tupungatito") is None and all(_box("VIIRS750", v) is None for v in V)
+
+
+def test_la_caja_de_caulle_es_la_central_mas_el_crater_de_2011(monkeypatch):
+    poner(monkeypatch, ENABLE_V375_CAJA_CAULLE=True)
+    b = _box("VIIRS375", "PuyehueCordonCaulle")
+    esp = np.zeros((134, 134))
+    esp[60:74, 60:74] = 2
+    esp[43:54, 56:67] = 2        # centros de y +8750 a +5000 m y de x -4000 a -250 m, los bordes incluidos
+    assert np.array_equal(b, esp)
+
+
+def test_la_caja_nueva_reemplaza_a_la_del_crater_y_guarda_el_resto():
     g = MV.grilla_del_volcan("Lascar", paso_m=375.0, clave_roi="roi_v375")
     v = V["Lascar"]
     hoy = MV.caja_v375(g, v["vent_lat"], v["vent_lon"])
-    b = MV.caja_v375(g, v["vent_lat"], v["vent_lon"], cuadro=(60, 60, 14))
-    f, c = np.nonzero(b == 2)
-    assert (f.min(), f.max(), c.min(), c.max(), len(f)) == (60, 73, 60, 73, 196)
-    assert np.array_equal(b > 0, hoy > 0)
-    # el centro del cuadro es (X0, Y0) a media celda
-    assert np.hypot(*(np.array([66.5, 66.5]) - MV.posicion_centro_grilla(g))) < 0.5
+    b = MV.con_caja(hoy, g, {"semiancho_m": 2500})
+    assert np.array_equal(b > 0, hoy > 0) and (b == 2).sum() == 196 and (hoy == 2).sum() == 169
 
 
 @pytest.mark.parametrize("fila,entra", [(60, True), (59, False)])
@@ -177,46 +212,52 @@ def test_un_foco_debil_en_el_borde_de_la_caja_de_14_solo_se_ve_dentro(monkeypatc
     """A 6 celdas del centro el umbral sensible lo ve; una celda más allá manda el de lejos."""
     norte = (66.33 - fila) * 0.375
     gr = granulo("VIIRS375", "Lascar", focos=((0, norte, 279.0),), ruido=0.02)
-    poner(monkeypatch, ENABLE_V375_CAJA_PROPIA=True)
+    poner(monkeypatch, ENABLE_V375_CAJA_CENTRO=True)
     r = correr("VIIRS375", "Lascar", gr=gr)
     zonas = {p["fila"] for p in r["anomaly_pixels"]}
     assert (fila in zonas) is entra, zonas
-    assert r["diag_codigo_mirova"]["roi"] == "caja_f60_c60_l14"
+    assert r["diag_codigo_mirova"]["roi"] == "caja_2500m"
 
 
 def test_una_caja_propia_se_pone_en_los_datos_sin_tocar_codigo(monkeypatch):
     datos = json.loads(json.dumps(RG.cajas()))
-    datos["VIIRS375"]["PuyehueCordonCaulle"] = [44, 56, 21]
+    datos["VIIRS375"]["enable_v375_caja_centro"]["Tupungatito"] = {"semiancho_m": 3000}
     monkeypatch.setattr(RG, "cajas", lambda: datos)
-    poner(monkeypatch, ENABLE_V375_CAJA_PROPIA=True)
-    r = correr("VIIRS375", "PuyehueCordonCaulle")
-    assert marca(r) == ["v375_caja_f44_c56_l21"] and r["diag_codigo_mirova"]["roi"] == "caja_f44_c56_l21"
+    poner(monkeypatch, ENABLE_V375_CAJA_CENTRO=True)
+    r = correr("VIIRS375", "Tupungatito")
+    assert marca(r) == ["v375_caja_3000m"] and r["diag_codigo_mirova"]["roi"] == "caja_3000m"
 
 
-@pytest.mark.parametrize("mala", [[60, 60], [60, 60, 0], [130, 60, 14], "c14", [60.5, 60, 14]])
+@pytest.mark.parametrize("mala", [2500, {}, {"semiancho_m": 0}, {"semiancho_m": "2500"}, {"semiancho_m": 2500, "lado": 3}, {"semiancho_m": 26000},
+                                  {"semiancho_m": 2500, "rectangulo_m": [1, 2, 3]}, {"semiancho_m": 2500, "rectangulo_m": [5, 1, 0, 9]}])
 def test_una_caja_mal_escrita_es_error(monkeypatch, mala):
-    monkeypatch.setattr(RG, "cajas", lambda: {"VIIRS375": {"por_defecto": mala}, "MODIS": {}})
+    monkeypatch.setattr(RG, "cajas", lambda: {"VIIRS375": {"enable_v375_caja_centro": {"por_defecto": mala}}})
+    poner(monkeypatch, ENABLE_V375_CAJA_CENTRO=True)
     with pytest.raises(ValueError):
-        RG.caja_v375("Lascar")
+        RG.caja(PERFIL, "VIIRS375", "Lascar")
 
 
-@pytest.mark.parametrize("malo", [6, 0, 53, "7"])
-def test_un_lado_de_modis_mal_escrito_es_error(monkeypatch, malo):
-    monkeypatch.setattr(RG, "cajas", lambda: {"VIIRS375": {}, "MODIS": {"Copahue": malo}})
-    with pytest.raises(ValueError):
-        RG.lado_modis("Copahue")
+def test_todo_interruptor_de_caja_de_los_datos_existe():
+    assert {c for d in RG.cajas().values() for c in d} == {"enable_v375_caja_centro", "enable_v375_caja_7km", "enable_v375_caja_caulle",
+                                                           "enable_modis_caja_propia"} <= set(RG.CLAVES.values())
 
 
 def test_el_marcador_de_saturadas_cubre_la_caja_que_se_uso(monkeypatch):
     """A118: el radio en que se cuentan las saturadas sigue a la caja; si no, una saturada dentro de ella no se contaría."""
     a = correr("VIIRS375", "Lascar", saturados=True)["diag_codigo_mirova"]["px_saturados_radio_km"]
     assert a == 3.447
-    poner(monkeypatch, ENABLE_V375_CAJA_PROPIA=True)
+    poner(monkeypatch, ENABLE_V375_CAJA_CENTRO=True, ENABLE_V375_CAJA_CAULLE=True)
     b = correr("VIIRS375", "Lascar", saturados=True)["diag_codigo_mirova"]["px_saturados_radio_km"]
     g = MV.grilla_del_volcan("Lascar", paso_m=375.0, clave_roi="roi_v375")
     p = MV.posicion_de(g, V["Lascar"]["vent_lat"], V["Lascar"]["vent_lon"])
     lejos = max(np.hypot(f - p[0], c - p[1]) for f in (59.5, 73.5) for c in (59.5, 73.5)) * 0.375
     assert b == pytest.approx(lejos, abs=1e-3) and b > 14 * 0.375 / 2 * 2 ** .5 - 0.01
+    # en Caulle el cráter está en el rectángulo y la esquina lejana es la del cuadro central
+    c = correr("VIIRS375", "PuyehueCordonCaulle", saturados=True)["diag_codigo_mirova"]["px_saturados_radio_km"]
+    g = MV.grilla_del_volcan("PuyehueCordonCaulle", paso_m=375.0, clave_roi="roi_v375")
+    p = MV.posicion_de(g, V["PuyehueCordonCaulle"]["vent_lat"], V["PuyehueCordonCaulle"]["vent_lon"])
+    esq = [(y, x) for ys, xs in (((59.5, 73.5), (59.5, 73.5)), ((42.5, 53.5), (55.5, 66.5))) for y in ys for x in xs]
+    assert c == pytest.approx(max(np.hypot(y - p[0], x - p[1]) for y, x in esq) * 0.375, abs=1e-3)
 
 
 def test_modis_caja_de_7_ve_el_foco_debil_a_tres_celdas(monkeypatch):
@@ -225,7 +266,7 @@ def test_modis_caja_de_7_ve_el_foco_debil_a_tres_celdas(monkeypatch):
     poner(monkeypatch, ENABLE_MODIS_CAJA_PROPIA=True)
     b = correr("MODIS", "Copahue", gr=gr)
     assert a["n_anomalous_pixels"] < b["n_anomalous_pixels"]
-    assert marca(b) == ["modis_caja_7"]
+    assert marca(b) == ["modis_caja_3500m"]
     assert repr(correr("MODIS", "Villarrica")) == repr(_con(monkeypatch, "MODIS", "Villarrica", ENABLE_MODIS_CAJA_PROPIA=False))
 
 
@@ -254,9 +295,23 @@ def test_de_dia_veinte_desviaciones_lejos_y_quince_cerca(monkeypatch):
     assert cd["u_nti"] == r["diag_codigo_mirova"]["s1"][f"pasada{cd['pase']}"][f"u_nti{2 if cd['zona'] == 2 else 1}"]
 
 
-def test_de_noche_y_en_modis_la_regla_del_dia_no_rige(monkeypatch):
+def test_de_dia_el_piso_es_004_cerca_y_lejos(monkeypatch):
+    k = dict(sol=DIA, focos=(), ruido=0.02)       # tarde pareja: mandan los pisos y no la desviación
+    a = _s1(correr("VIIRS375", **k))
+    poner(monkeypatch, ENABLE_V375_PISO_DIA_004=True)
+    b = _s1(correr("VIIRS375", **k))
+    for u in ("u_nti1", "u_nti2", "u_eti1", "u_eti2"):
+        assert (a[u], b[u]) == (0.02, 0.04), u
+    # con la escena despareja manda la desviación y el piso no se nota
+    k["ruido"] = 6.0
+    con = _s1(correr("VIIRS375", **k))
+    poner(monkeypatch, ENABLE_V375_PISO_DIA_004=False)
+    assert con == _s1(correr("VIIRS375", **k)) and con["u_nti2"] > 0.04
+
+
+def test_de_noche_y_en_modis_las_reglas_del_dia_no_rigen(monkeypatch):
     a = repr(correr("VIIRS375")), repr(correr("MODIS", sol=DIA))
-    poner(monkeypatch, ENABLE_V375_DIA_20_15=True)
+    poner(monkeypatch, ENABLE_V375_DIA_20_15=True, ENABLE_V375_PISO_DIA_004=True)
     assert (repr(correr("VIIRS375")), repr(correr("MODIS", sol=DIA))) == a
 
 
@@ -464,12 +519,12 @@ def test_solo_el_perfil_de_reproceso_nuevo_tiene_reglas(monkeypatch):
     con = set()
     for n in PERFIL.VALID_PROFILES:
         f = _de(n, monkeypatch)
-        if any(RG.vigentes(f, fam, v, d) for fam in ("VIIRS375", "MODIS") for v in ("Lascar", "Copahue") for d in (0, 1)):
+        if any(RG.vigentes(f, fam, v, d) for fam in ("VIIRS375", "MODIS") for v in ("Lascar", "Copahue", "PuyehueCordonCaulle") for d in (0, 1)):
             con.add(n)
     assert con == {"_s172_retro_s250"}
 
 
-def test_el_perfil_nuevo_enciende_de_la_1_a_la_5_y_deja_el_reflejo(monkeypatch):
+def test_el_perfil_nuevo_enciende_todas_menos_el_reflejo(monkeypatch):
     f = _de("_s172_retro_s250", monkeypatch)
     assert {k: getattr(f, k) for k in APAGADO} == dict(TODO, ENABLE_V375_SIN_CORTE_REFLEJO=False, ENABLE_MODIS_SIN_CORTE_REFLEJO=False)
 

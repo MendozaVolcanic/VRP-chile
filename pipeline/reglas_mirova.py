@@ -9,7 +9,7 @@
 # Modelo/método : Reglas deterministas, sin ML (punto 5.5 Res.372).
 # Datos entrada : Perfil activo y grillas_mirova.yaml. SIN datos personales.
 # Limitaciones  : Las reglas se hallaron mirando pasadas de 2025 y 2026; su adopción depende de una prueba sellada en
-#                 pasadas no vistas. Cajas de Cordón Caulle y Tupungatito en VIIRS 375: la de MIROVA no se conoce.
+#                 pasadas no vistas. En Cordón Caulle el borde norte del rectángulo no se distingue entre 8000 y 8750 m.
 # Refs/datos    : D42 a D46 en docs/MIROVA_DIVERGENCES.md; tests/test_reglas_mirova_s250.py. Ficha:
 #                 docs/FICHA_SDA_VRP_CHILE.md
 # ════════════════════════════════════════════════════════════════════
@@ -29,20 +29,24 @@ from types import SimpleNamespace
 
 _GRILLAS_YAML = Path(__file__).resolve().parent / "grillas_mirova.yaml"
 VARIANTES_B32 = ("apagada", "hibrida", "paper")
-N_V375, N_MODIS = 134, 51          # celdas por lado de cada grilla (regla GEO)
+MEDIA_GRILLA_M = 25000
 
 # Atributo de pipeline.profile -> clave de `thresholds:` en el perfil.
 CLAVES = {
     "ENABLE_V375_SATURADAS_AL_TECHO": "enable_v375_saturadas_al_techo",   # no es de S250: sin él no hay techo que elegir
     "ENABLE_V375_TECHO_367K": "enable_v375_techo_367k",
-    "ENABLE_V375_CAJA_PROPIA": "enable_v375_caja_propia",
+    "ENABLE_V375_CAJA_CENTRO": "enable_v375_caja_centro",
+    "ENABLE_V375_CAJA_7KM": "enable_v375_caja_7km",
+    "ENABLE_V375_CAJA_CAULLE": "enable_v375_caja_caulle",
     "ENABLE_V375_DIA_20_15": "enable_v375_dia_20_15",
+    "ENABLE_V375_PISO_DIA_004": "enable_v375_piso_dia_004",
     "ENABLE_V375_SIN_CORTE_REFLEJO": "enable_v375_sin_corte_reflejo",
     "MODIS_BANDA32_NOCHE": "modis_banda32_noche",
     "MODIS_BANDA32_DIA": "modis_banda32_dia",
     "ENABLE_MODIS_CAJA_PROPIA": "enable_modis_caja_propia",
     "ENABLE_MODIS_SIN_CORTE_REFLEJO": "enable_modis_sin_corte_reflejo",
 }
+_ATRIBUTO = {c: a for a, c in CLAVES.items()}
 
 
 def variante_b32(t: dict, clave: str) -> str:
@@ -60,43 +64,38 @@ def de_thresholds(t: dict) -> SimpleNamespace:
 
 @lru_cache(maxsize=1)
 def cajas() -> dict:
-    """La sección cajas_sensibles de grillas_mirova.yaml: {familia: {volcán o por_defecto: caja}}."""
+    """La sección cajas_sensibles de grillas_mirova.yaml: {familia: {interruptor: {volcán o por_defecto: caja}}}."""
     import yaml
     return yaml.safe_load(_GRILLAS_YAML.read_text(encoding="utf-8"))["cajas_sensibles"]
-
-
-def _de(familia, volcan):
-    d = cajas()[familia]
-    return d[volcan] if volcan in d else d.get("por_defecto")
 
 
 def _entero(x) -> bool:
     return isinstance(x, int) and not isinstance(x, bool)
 
 
-def caja_v375(volcan):
-    """(fila norte, columna oeste, lado) de la caja sensible de VIIRS 375, o None: la de siempre, 13 x 13 en el cráter."""
-    c = _de("VIIRS375", volcan)
-    if c is None:
-        return None
-    if not (isinstance(c, (list, tuple)) and len(c) == 3 and all(map(_entero, c)) and c[2] > 0 and min(c[:2]) >= 0
-            and max(c[:2]) + c[2] <= N_V375):
-        raise ValueError(f"cajas_sensibles.VIIRS375 de {volcan}: {c!r}; va [fila, columna, lado] dentro de {N_V375} x {N_V375}")
-    return tuple(c)
+def _validar(c, donde) -> dict:
+    r = c.get("rectangulo_m") if isinstance(c, dict) else None
+    if not (isinstance(c, dict) and set(c) <= {"semiancho_m", "rectangulo_m"} and _entero(c.get("semiancho_m"))
+            and 0 < c["semiancho_m"] < MEDIA_GRILLA_M
+            and (r is None or (isinstance(r, list) and len(r) == 4 and all(map(_entero, r)) and r[0] < r[1] and r[2] < r[3]
+                               and max(map(abs, r)) < MEDIA_GRILLA_M))):
+        raise ValueError(f"cajas_sensibles {donde}: {c!r}; va semiancho_m y, si hay, rectangulo_m [x oeste, x este, y sur, y norte], "
+                         "en metros enteros")
+    return c
 
 
-def lado_modis(volcan):
-    """Lado en celdas (impar) de la caja sensible de MODIS al centro de la grilla, o None: la de siempre, 5."""
-    x = _de("MODIS", volcan)
-    if x is None:
-        return None
-    if not (_entero(x) and 0 < x < N_MODIS and x % 2):
-        raise ValueError(f"cajas_sensibles.MODIS de {volcan}: {x!r}; va un lado impar menor que {N_MODIS}")
-    return x
+def caja(p, familia, volcan):
+    """La caja sensible propia de este volcán según los interruptores encendidos, en metros, o None: la de siempre."""
+    out = None
+    for clave, por_volcan in cajas().get(familia, {}).items():
+        if getattr(p, _ATRIBUTO[clave]):
+            c = por_volcan[volcan] if volcan in por_volcan else por_volcan.get("por_defecto")
+            out = _validar(c, f"{familia} {clave} {volcan}") if c is not None else out
+    return out
 
 
 def nombre_caja(c) -> str:
-    return "caja_f{}_c{}_l{}".format(*c)
+    return f"caja_{c['semiancho_m']}m" + "".join(f"_{'r' if i == 0 else ''}{x}" for i, x in enumerate(c.get("rectangulo_m") or []))
 
 
 def banda32(p, familia, dayflag):
@@ -117,21 +116,21 @@ def vigentes(p, familia, volcan, dayflag) -> list[str]:
     """Nombres, en orden, de las reglas de S250 que rigen para una pasada. p: pipeline.profile o lo que da de_thresholds.
 
     «Rige» no es «cambió la cifra»: una pasada sin saturadas medida con el techo nuevo lleva la marca igual."""
-    out = []
+    out, c = [], caja(p, familia, volcan)
+    if c:
+        out.append(("modis_" if familia == "MODIS" else "v375_") + nombre_caja(c))
     if familia == "VIIRS375":
         if p.ENABLE_V375_SATURADAS_AL_TECHO and p.ENABLE_V375_TECHO_367K:
             out.append("v375_techo_367k")
-        if p.ENABLE_V375_CAJA_PROPIA and caja_v375(volcan):
-            out.append("v375_" + nombre_caja(caja_v375(volcan)))
         if p.ENABLE_V375_DIA_20_15 and dayflag == 1:
             out.append("v375_dia_20_15")
+        if p.ENABLE_V375_PISO_DIA_004 and dayflag == 1:
+            out.append("v375_piso_dia_004")
         if sin_corte_reflejo(p, familia, dayflag):
             out.append("v375_sin_corte_reflejo")
     elif familia == "MODIS":
         if banda32(p, familia, dayflag):
             out.append(f"modis_banda32_{banda32(p, familia, dayflag)}")
-        if p.ENABLE_MODIS_CAJA_PROPIA and lado_modis(volcan):
-            out.append(f"modis_caja_{lado_modis(volcan)}")
         if sin_corte_reflejo(p, familia, dayflag):
             out.append("modis_sin_corte_reflejo")
     return sorted(out)

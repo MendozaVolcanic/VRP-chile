@@ -4185,30 +4185,40 @@ una cota, igual que el valor de hoy.
 **Límites.** La primera saturada de las pasadas estudiadas es del 25-oct-2026. En su archivo hasta 2025 hay celdas solas con 4,6593: MIROVA pudo usar otro
 techo antes, y para 2025 falta probarlo.
 
-## D43: La caja sensible: MIROVA usa otra en VIIRS 375, y en MODIS una más grande en Chaitén y Copahue. **EN PRUEBA, APAGADA EN PRODUCCIÓN (S250)** S249/S250
+## D43: La caja sensible: MIROVA usa otra en VIIRS 375, y una más grande o doble en Chaitén, Copahue y Cordón Caulle. **EN PRUEBA, APAGADA EN PRODUCCIÓN (S250)** S249/S250
 
 **Qué es.** Cerca del cráter el detector acepta contrastes chicos; fuera de esa caja exige varias veces más. El lugar donde caen las alertas débiles de
 MIROVA dibuja su caja.
 
 - **VIIRS 375:** 14 x 14 celdas centradas en (X0, Y0), filas y columnas 60 a 73 de 134: la caja de 7 x 7 de VIIRS 750 en los mismos metros. La vía usa
-  13 x 13 en el cráter. En ocho volcanes acierta 346 de 348 pasadas de noche (hoy 334). En Cordón Caulle la nuestra tampoco es la suya, pero no se
-  sabe cuál es; en Tupungatito la del cráter funciona: los dos siguen como hoy.
+  13 x 13 en el cráter. En ocho volcanes acierta 346 de 348 pasadas de noche (hoy 334). En Tupungatito la del cráter funciona y sigue.
+- **VIIRS 375, Chaitén y Copahue:** 7 km de lado (centros de -3,5 a +3,5 km), porque el foco no está al centro. En Copahue no hay ningún caso previo en
+  este sensor: la idea viene de MODIS. Es la más débil.
+- **VIIRS 375, Cordón Caulle:** el cuadro central de 5 km más un rectángulo en el cráter de 2011 (x de -4000 a -250 m, y de +5000 a +8750 m). El
+  borde norte no se distingue entre 8000 y 8750.
 - **MODIS:** 7 x 7 en Chaitén y Copahue en vez de 5 x 5. En su archivo, 7 de 239 y 20 de 120 alertas de una celda caen justo a tres celdas del centro, y en
   Láscar, Villarrica y Chillán ninguna. Con 7 x 7 salen tres pasadas con la cifra exacta. En todos los volcanes a la vez rompe 11 pasadas.
 
-**Qué se preparó.** `enable_v375_caja_propia` y `enable_modis_caja_propia`; las cajas están en `cajas_sensibles` de `pipeline/grillas_mirova.yaml`, y dar una
-a un volcán no toca código. La marca lleva la geometría (`v375_caja_f60_c60_l14`, `modis_caja_7`): si la caja cambia, el record viejo no pasa por al día.
+Una sola medida da las tres cajas de siempre: 2,5 km alrededor de (X0, Y0) son 5 x 5 celdas en MODIS, 7 x 7 en VIIRS 750 y 14 x 14 en VIIRS 375.
+
+**Qué se preparó.** `enable_v375_caja_centro`, `enable_v375_caja_7km`, `enable_v375_caja_caulle` y `enable_modis_caja_propia`, independientes. La geometría
+está en metros en `cajas_sensibles` de `pipeline/grillas_mirova.yaml`, por sensor, interruptor y volcán: dar una caja a un volcán no toca código. La marca la
+lleva escrita (`v375_caja_2500m`, `v375_caja_3500m`, `v375_caja_2500m_r-4000_-250_5000_8750`, `modis_caja_3500m`): si la caja cambia, el record viejo no pasa
+por al día. VIIRS 750 no la usa: su caja sigue saliendo de `roi_v750`.
 
 **Límites.** En los volcanes fuera de los 11 la de 14 x 14 rige por omisión si se enciende, sin haberse medido: MIROVA no los publica. En MODIS no se
 distingue un cuadrado de 7 de un círculo de unos 4 km.
 
-## D44: El umbral de día en VIIRS 375: MIROVA exige 20 desviaciones lejos del cráter y 15 cerca; la vía, 15 en todas partes. **EN PRUEBA, APAGADA EN PRODUCCIÓN (S250)** S249/S250
+## D44: El umbral de día en VIIRS 375: MIROVA exige 20 desviaciones lejos del cráter y 15 cerca; la vía, 15 en todas partes. Y un contraste mínimo de 0,04, no de 0,02. **EN PRUEBA, APAGADA EN PRODUCCIÓN (S250)** S249/S250
 
 **Qué es.** De día el suelo asoleado es desparejo y lejos del cráter esas manchas parecen focos. Con 20 fuera de la caja sensible las diurnas que calzan suben
-de 61 a 64 de 69 y las encendidas de más bajan de 10 a 2 de 71.
+de 61 a 64 de 69 y las encendidas de más bajan de 10 a 2 de 71. Además hay un contraste mínimo fijo: en una tarde despejada y pareja la desviación es chica y
+manda él. Con 0,02 vemos celdas que MIROVA no cuenta; con 0,04, en NTI y ETI, cerca y lejos, se explican varias tardes de Nevados de Chillán. Con las dos reglas
+y las cajas de D43 calzan 392 de 396 alertas de las pasadas donde se buscaron (sin el mínimo ni las cajas propias, 382).
 
-**Qué se preparó.** `enable_v375_dia_20_15`, marca `v375_dia_20_15` (sólo en pasadas de día). **Límites.** SOSPECHA fuerte: la sostienen 11 pasadas y se
-eligió mirando las mismas. No se aplica a MODIS ni a VIIRS 750.
+**Qué se preparó.** `enable_v375_dia_20_15` y `enable_v375_piso_dia_004`, marcas `v375_dia_20_15` y `v375_piso_dia_004` (sólo en pasadas de día). **Límites.**
+SOSPECHA fuerte: las 20 y 15 las sostienen 11 pasadas, y el mínimo salió después de unas 300 variantes, siempre mirando las mismas pasadas; cada una tiene su
+prueba sellada en otras. No se aplica a MODIS ni a VIIRS 750.
 
 ## D45: El NTI de MODIS con la banda 32. **EN PRUEBA, APAGADA EN PRODUCCIÓN (S250; mide lo que D20 dejó sin medir)** S249/S250
 

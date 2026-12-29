@@ -522,7 +522,7 @@ def caja_roi(tipo="def", n=None, celda_crater=None, inner_km=None, lado_sensible
     return b
 
 
-def caja_v375(grilla, vent_lat, vent_lon, lado_sensible=13, half_roi1_m=HALF_ROI1_V375_M, cuadro=None):
+def caja_v375(grilla, vent_lat, vent_lon, lado_sensible=13, half_roi1_m=HALF_ROI1_V375_M):
     """BOX de VIIRS 375 (S165, PD1 = C13 en todos los volcanes): 1 en la ROI1 física de S159 (las celdas cuyo centro
     está a ±half_roi1_m de X0, Y0 en las dos coordenadas), 2 en el cuadro de lado_sensible x lado_sensible celdas
     centrado en la celda cuyo centro es el más cercano al cráter (recortado al borde), 0 fuera.
@@ -531,10 +531,7 @@ def caja_v375(grilla, vent_lat, vent_lon, lado_sensible=13, half_roi1_m=HALF_ROI
     que la ROI1 de 42 x 42 no es un cuadro centrado en n // 2; y V375-C midió la caja con brazos.caja(..., "C13", ...),
     que elige la celda del cráter por el centro más cercano. Esta función reproduce esa caja celda por celda (prueba
     test_caja_de_375_es_la_del_brazo_c13_en_los_volcanes_con_grilla). La ROI1 no cambia la detección (las BOX 0 y 1
-    tienen los mismos umbrales en el .m), pero se conserva igual al port para que la comparación sea limpia.
-
-    cuadro (S250, D43, en prueba): (fila norte, columna oeste, lado) de la región sensible en vez de la C13 del cráter; sale de
-    cajas_sensibles en grillas_mirova.yaml."""
+    tienen los mismos umbrales en el .m), pero se conserva igual al port para que la comparación sea limpia."""
     from pyproj import Transformer
     n, paso = int(grilla["n"]), float(grilla["paso"])
     xs = grilla["ul_x"] + paso * (np.arange(n) + 0.5)
@@ -543,14 +540,28 @@ def caja_v375(grilla, vent_lat, vent_lon, lado_sensible=13, half_roi1_m=HALF_ROI
     en_x = np.abs(xs - grilla["x0"]) <= half_roi1_m
     en_y = np.abs(ys - grilla["y0"]) <= half_roi1_m
     b[np.ix_(en_y, en_x)] = 1
-    if cuadro is not None:
-        f, c, lado = cuadro
-        b[f:f + lado, c:c + lado] = 2
-        return b
     xc, yc = Transformer.from_crs("EPSG:4326", f"EPSG:{grilla['epsg']}", always_xy=True).transform(vent_lon, vent_lat)
     i0, j0 = int(np.argmin(np.abs(ys - yc))), int(np.argmin(np.abs(xs - xc)))
     h = (lado_sensible - 1) // 2
     b[max(i0 - h, 0):i0 + h + 1, max(j0 - h, 0):j0 + h + 1] = 2
+    return b
+
+
+def con_caja(box, grilla, caja):
+    """BOX con la región sensible de `caja` (S250, D43, en prueba) en vez de la que traía; las zonas 0 y 1 quedan igual.
+
+    POR QUÉ en metros desde (X0, Y0) y no en celdas: así una sola medida, 2,5 km, da las cajas de los tres sensores, que es como
+    parece estar hecha la de MIROVA. caja: semiancho_m y rectangulo_m de cajas_sensibles en grillas_mirova.yaml, donde está
+    escrito qué borde entra. El milímetro de holgura es por el redondeo de las coordenadas UTM."""
+    n, paso, e = int(grilla["n"]), float(grilla["paso"]), 1e-3
+    x = grilla["ul_x"] + paso * (np.arange(n) + 0.5) - grilla["x0"]
+    y = grilla["ul_y"] - paso * (np.arange(n) + 0.5) - grilla["y0"]
+    b = np.where(np.asarray(box) > 0, 1.0, 0.0)
+    h = caja["semiancho_m"]
+    b[np.ix_((y >= -h - e) & (y < h - e), (x >= -h - e) & (x < h - e))] = 2
+    if caja.get("rectangulo_m"):
+        x0, x1, y0, y1 = caja["rectangulo_m"]
+        b[np.ix_((y >= y0 - e) & (y <= y1 + e), (x >= x0 - e) & (x <= x1 + e))] = 2
     return b
 
 
@@ -663,7 +674,7 @@ def _pasada_contextual(nti_roi, bt15, m15, excl, m0, m1, m2, excluidos, s1, s2, 
 
 def detectar_mirova(m13, m15, box, dayflag, sunglint, devolver_diag=False, lam_mir=LAMBDA_M13,
                     lam_tir=LAMBDA_M15, zona_a=None, s_a=None, piso_a=None, corte_reflejo=12, s_dia=None,
-                    aparente=None):
+                    piso_dia=None, aparente=None):
     """MIROVA_VIIRS750_hotspot_detection.m. Devuelve la máscara booleana de alertados (o (máscara, diag)).
 
     POR QUÉ las piezas: el Test 1 (NTI > -0,7 de noche) es una alerta directa y además saca esas celdas del fondo
@@ -677,11 +688,13 @@ def detectar_mirova(m13, m15, box, dayflag, sunglint, devolver_diag=False, lam_m
     piso_a (S196): el piso de la zona A (ver _pasada_contextual), con las mismas reglas: sólo de noche y sólo con
     zona_a.
 
-    Los tres que siguen son de S250 (en prueba); con su valor por omisión el detector es el .m.
+    Los cuatro que siguen son de S250 (en prueba); con su valor por omisión el detector es el .m.
     corte_reflejo: grados bajo los que el reflejo del Sol anula la escena; None, no la anula (D46). Un reflejo no finito la
     anula siempre: no se sabe con qué luz se vio.
     s_dia: (lejos, cerca), las desviaciones de día fuera y dentro de la región sensible, en vez de 15 y 15 (D44). POR QUÉ
     distintas: de día el suelo asoleado es desparejo y lejos del cráter esas manchas no son del volcán.
+    piso_dia: el contraste mínimo de día, en NTI y ETI, dentro y fuera, en vez de 0,02 (D44). POR QUÉ: en una tarde despejada y
+    pareja la desviación es chica y manda este mínimo.
     aparente: (radiancia, lambda) de la banda que da la temperatura del suelo para el NTI esperado, si no es la misma m15 del
     NTI (D45, variante híbrida: NTI con la banda 32 de MODIS y temperatura con la 31)."""
     m13 = np.asarray(m13, float)
@@ -726,6 +739,8 @@ def detectar_mirova(m13, m15, box, dayflag, sunglint, devolver_diag=False, lam_m
         u_abs, s1, s2, n1, n2, e1, e2 = -0.5, 15, 15, 0.02, 0.02, 0.02, 0.02
         if s_dia is not None:
             s1, s2 = s_dia
+        if piso_dia is not None:
+            n1 = n2 = e1 = e2 = piso_dia
     if dayflag != 0 or s_a is None:                                  # S195: la zona A es sólo nocturna
         zona_a = None
     if zona_a is not None:
@@ -1126,7 +1141,7 @@ def procesar_grilla(m13g, m15g, grilla, box, dayflag, sunglint, pos_crater, inne
     origen de la clase) y el record dice origen_dist_clase. Lo que el tablero rotula «del cráter» sigue midiendo desde
     el cráter: final_hotspot_dist_km, hotspot_dist_km y el dist_km de cada píxel. Sin pos_clase, el record de antes.
     reglas (S250, en prueba): argumentos de detectar_mirova que cambian las reglas nuevas (lam_tir, corte_reflejo, s_dia,
-    aparente); None, los de siempre."""
+    piso_dia, aparente); None, los de siempre."""
     cfg = FAMILIAS[familia]
     coef = cfg["coef"] if coef is None else coef
     lam = cfg["lam_mir"]
@@ -1433,6 +1448,8 @@ def calcular_vrp_granulo(rad, lat, lon, angulos, nombre_volcan, vent_lat, vent_l
         al_detector["corte_reflejo"] = None
     if "v375_dia_20_15" in reglas:
         al_detector["s_dia"] = (20, 15)
+    if "v375_piso_dia_004" in reglas:
+        al_detector["piso_dia"] = 0.04
     # POR QUÉ la banda 32 (D45): el NTI compara el brillo en 4 micrones con el térmico; el paper de MIROVA usa el de 12 y la vía el
     # de 11. El suelo y la atmósfera brillan distinto en las dos y en un foco débil eso decide si la celda pasa el umbral.
     # Si quien llama no la pasó es un error de programa y se dice; si el gránulo la trae vacía, la escena es no medida. Nunca
@@ -1499,19 +1516,18 @@ def calcular_vrp_granulo(rad, lat, lon, angulos, nombre_volcan, vent_lat, vent_l
     # del 2026-11-21) aunque VIIRS 375 busca siempre en la C13 del cráter; y la de la grilla aunque se pasara tipo_roi.
     if cfg.get("roi1_half_m") is not None:
         # VIIRS 375: la caja de PD1 (C13 en el cráter dentro de la ROI1 física), igual en todos los volcanes
-        cuadro = RG.caja_v375(nombre_volcan) if _perfil.ENABLE_V375_CAJA_PROPIA else None   # S250 (D43)
-        box = caja_v375(g, vent_lat, vent_lon, lado_sensible=cfg["lado_sensible"], half_roi1_m=cfg["roi1_half_m"], cuadro=cuadro)
-        roi_usada = ROI_DIAG_V375 if cuadro is None else RG.nombre_caja(cuadro)
+        box = caja_v375(g, vent_lat, vent_lon, lado_sensible=cfg["lado_sensible"], half_roi1_m=cfg["roi1_half_m"])
+        roi_usada = ROI_DIAG_V375
     else:
         celda = celda_de(g, vent_lat, vent_lon)
         roi_usada = tipo_roi or g.get("roi", "def")
-        lado = RG.lado_modis(nombre_volcan) if familia == "MODIS" and _perfil.ENABLE_MODIS_CAJA_PROPIA else None   # S250 (D43)
         # S221: pos_centro sólo lo usa la caja circulo (Copahue en VIIRS 750); las demás lo ignoran.
         box = caja_roi(roi_usada, n=g["n"], celda_crater=celda, inner_km=inner_km,
-                       lado_sensible=lado or cfg["lado_sensible"], lado_anillo=cfg["lado_anillo"], paso_m=g["paso"],
+                       lado_sensible=cfg["lado_sensible"], lado_anillo=cfg["lado_anillo"], paso_m=g["paso"],
                        pos_centro=posicion_centro_grilla(g))
-        if lado:
-            roi_usada = f"{roi_usada}_l{lado}"
+    propia = RG.caja(_perfil, familia, nombre_volcan)   # S250 (D43, en prueba): None en producción
+    if propia:
+        box, roi_usada = con_caja(box, g, propia), RG.nombre_caja(propia)
     # S195: la zona A del laboratorio; en producción s_zona_a es None y la llamada es la de siempre.
     s_a = s_zona_a(nombre_volcan)
     zona_a = None if s_a is None else mascara_zona_a(box, pos, float(g["paso"]), inner_km)
@@ -1548,9 +1564,9 @@ def calcular_vrp_granulo(rad, lat, lon, angulos, nombre_volcan, vent_lat, vent_l
     radio_sat = None
     if sat_techo:
         radio_sat = round(cfg["lado_sensible"] * float(g["paso"]) / 2.0 * math.sqrt(2.0) / 1000.0, 3)
-        if cuadro is not None:   # S250: la caja propia no está centrada en el cráter; el radio llega a su esquina más lejana
-            esq = [(cuadro[0] + a * cuadro[2] - 0.5, cuadro[1] + b * cuadro[2] - 0.5) for a in (0, 1) for b in (0, 1)]
-            radio_sat = round(max(math.hypot(a - pos[0], b - pos[1]) for a, b in esq) * float(g["paso"]) / 1000.0, 3)
+        if propia:   # S250: la caja propia no está centrada en el cráter; el radio llega a su esquina más lejana
+            ff, cc = np.nonzero(box == 2)
+            radio_sat = round(float(np.hypot(np.abs(ff - pos[0]) + 0.5, np.abs(cc - pos[1]) + 0.5).max()) * float(g["paso"]) / 1000.0, 3)
     rec["diag_codigo_mirova"].update(dato_faltante_crater({**rad, b_tir: tir_diag}, lat, lon, b_mir, b_tir, vent_lat, vent_lon,
                                                           g["paso"], ventana=ventana, radio_saturados_km=radio_sat))
     if sat_techo:
