@@ -60,9 +60,13 @@ jobs:
       # dos veces o ninguna (S160). El audit lee el OCR commiteado, que el sync mantiene al día.
       # Prueba: tests/test_audit_weekly_no_escribe_ocr_s216.py.
       - name: Refresh ground truth MIROVA (A17)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # S249: con reintento y con la API de GitHub de respaldo (scripts/bajar_tabla_mirova.sh). El guion baja las dos
+        # tablas a una carpeta temporal y aquí se copia solo el consolidado: el OCR del snapshot es del sync (S216).
         run: |
-          curl -fsSL -o data/mirova_reference/mirova_v1_snapshot/registro_vrp_consolidado.csv \
-            https://raw.githubusercontent.com/MendozaVolcanic/Mirova-v1/main/monitoreo_satelital/registro_vrp_consolidado.csv
+          bash scripts/bajar_tabla_mirova.sh "$RUNNER_TEMP/ref"
+          cp "$RUNNER_TEMP/ref/registro_vrp_consolidado.csv" data/mirova_reference/mirova_v1_snapshot/
 
       # S150 (tarea 0.1 del loop): el consolidado de Mirova-v1 pierde filas en silencio y el snapshot
       # recien bajado hereda la perdida. Se regenera la union historica en la misma corrida para que

@@ -84,7 +84,8 @@ while [ $# -gt 0 ]; do
     *) shift;;
   esac
 done
-if [ -n "$out" ]; then mkdir -p "$(dirname "$out")"; echo "bajado,por,curl" > "$out"; else echo "bajado,por,curl"; fi
+tabla() { printf "bajado,por,curl,Fecha_Satelite_UTC\\n1,2,3,4\\n"; }
+if [ -n "$out" ]; then mkdir -p "$(dirname "$out")"; tabla > "$out"; else tabla; fi
 """
 
 
@@ -101,9 +102,12 @@ def test_el_refresco_del_audit_no_toca_el_ocr(tmp_path):
     ocr.parent.mkdir(parents=True)
     ocr.write_text("timestamp,Fecha_Satelite_UTC,Volcan\n", encoding="utf-8", newline="\n")
     antes = ocr.read_bytes()
+    # S249: la descarga vive en scripts/bajar_tabla_mirova.sh, que el paso llama desde la raíz del repo.
+    (tmp_path / "scripts").mkdir()
+    shutil.copy(RAIZ / "scripts" / "bajar_tabla_mirova.sh", tmp_path / "scripts")
     paso = tmp_path / "paso.sh"
     paso.write_text(pasos[0], encoding="utf-8", newline="\n")
-    env = dict(os.environ)
+    env = dict(os.environ, RUNNER_TEMP=(tmp_path / "temporal").as_posix())
     env["PATH"] = bin_.as_posix() + os.pathsep + env.get("PATH", "")
     r = subprocess.run(["bash", "-c", f'export PATH="{bin_.as_posix()}:$PATH"; bash -eu paso.sh'],
                        cwd=tmp_path, env=env, capture_output=True, text=True)
