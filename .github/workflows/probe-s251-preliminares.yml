@@ -1,0 +1,48 @@
+name: "Probe S251: reglas de MIROVA en volcanes ajenos (solo lectura)"
+# Rama de prueba, no se mergea. Diseño: experiments/_s251_prueba_preliminares/PREREGISTRO.md. No escribe en data/ ni hace push.
+# Se lanza a pedido subiendo la rama de disparo: git push origin s251-prueba-preliminares:s251-prueba-preliminares-disparo
+"on":
+  push:
+    branches: ["s251-prueba-preliminares-disparo"]
+permissions:
+  contents: read
+jobs:
+  correr:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        trozo: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - run: |
+          sudo apt-get install -y libhdf4-dev
+          pip install --quiet pyhdf earthaccess numpy h5py scipy pyyaml pyproj -c constraints-produccion.txt
+      - name: Correr
+        env:
+          EARTHDATA_TOKEN: ${{ secrets.EARTHDATA_TOKEN }}
+          VRP_PROFILE: _s172_retro_prelim_s251
+        run: |
+          set -o pipefail
+          if [ -z "$EARTHDATA_TOKEN" ]; then echo "EARTHDATA_TOKEN vacio (A71)"; exit 1; fi
+          mkdir -p out
+          python experiments/_s251_prueba_preliminares/correr.py ${{ matrix.trozo }} 4 out 2>&1 | tee out/log_${{ matrix.trozo }}.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: res-${{ matrix.trozo }}-${{ github.run_attempt }}
+          path: |
+            out/*.json
+            out/*.txt
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rec-${{ matrix.trozo }}-${{ github.run_attempt }}
+          path: out/rec/
+          retention-days: 90
