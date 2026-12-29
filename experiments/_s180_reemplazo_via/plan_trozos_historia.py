@@ -36,6 +36,7 @@ PERFIL_VIA = "_s172_retro_paquete"
 # Es sólo de los 11: en los 42 no se publica el día.
 PERFIL_11_VIGENTE = "_s172_retro_s248"
 PERFILES_11 = (PERFIL_11_VIGENTE, "_s172_retro_s250")   # S250: el segundo suma las reglas de MIROVA en prueba (D42 a D46)
+PERFIL_42_PRUEBA = "_s172_retro_prelim_s251"   # S251: los 42 con las reglas de S250, sólo para medir; el reemplazo no lo acepta
 # S242 (aprobado por Nicolás el 2026-12-27): la historia retrocede un año por vuelta. POR QUÉ el piso es éste: la primera
 # noche de MODIS Terra en el archivo público de MIROVA para Chile es del 2000-02-25; antes no hay nada que medir. Con el
 # piso anterior (2025-02-15, inicio de la serie publicada) el planificador saltaba a Tupungatito sin error.
@@ -49,13 +50,14 @@ LOS_34 = tuple(v for v in yaml.safe_load(_GRILLAS.read_text(encoding="utf-8"))["
 
 
 def planificar(perfil, volcanes_txt, ventanas_txt, max_dias=20, max_dias_chillan=10):
-    if perfil.strip() not in (PERFIL_VIA, *PERFILES_11):
-        raise PT.Rehusado(f"REHUSADO: este despacho es sólo del brazo de la vía ({' o '.join((PERFIL_VIA, *PERFILES_11))}), "
+    if perfil.strip() not in (PERFIL_VIA, PERFIL_42_PRUEBA, *PERFILES_11):
+        raise PT.Rehusado(f"REHUSADO: este despacho es sólo del brazo de la vía ({' o '.join((PERFIL_VIA, PERFIL_42_PRUEBA, *PERFILES_11))}), "
                           f"no de {perfil!r}")
     # Un despacho es de los 11 o de los 34: si la lista es toda de los 34 se planifica contra los 34; si mezcla, se
     # planifica contra los 11 y el sellado rehúsa el primer volcán de los 34 (no hace falta otra regla).
     pedidos = {v.strip() for v in volcanes_txt.split(",") if v.strip()}
-    grupo = LOS_34 if perfil.strip() == PERFIL_VIA and pedidos and pedidos <= set(LOS_34) else PT.TIER_A
+    de_los_34 = perfil.strip() == PERFIL_42_PRUEBA or (perfil.strip() == PERFIL_VIA and pedidos and pedidos <= set(LOS_34))
+    grupo = LOS_34 if de_los_34 else PT.TIER_A
     previo_ini, previo_tier = PT.INICIO_TUPUNGATITO, PT.TIER_A
     PT.INICIO_TUPUNGATITO, PT.TIER_A = PRIMER_DIA_MODIS, grupo
     try:

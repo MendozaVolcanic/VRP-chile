@@ -4224,6 +4224,12 @@ por al día. VIIRS 750 no la usa: su caja sigue saliendo de `roi_v750`.
 `sombra_34` declara apagadas las nueve reglas y sigue con el método anterior. En MODIS no se
 distingue un cuadrado de 7 de un círculo de unos 4 km.
 
+**S251 (2026-12-29): la caja de 2,5 km es general, comprobado en volcanes que no se usaron para hallarla.** En el archivo público de MIROVA, las 993 alertas nocturnas
+de VIIRS 375 de una sola celda y menos de 0,1 MW cerca del centro en Ubinas, Misti, Sabancaya, Cotopaxi, Tungurahua, Sangay y Reventador caen en las filas y columnas 60 a
+73, salvo una: 23 en la columna 60, 9 en la fila 73 y ninguna en la 59 ni la 74. La caja que usan hoy los 42 preliminares deja fuera esa columna y esa fila. En MODIS
+esos volcanes dibujan la de 5 x 5: la de 7 x 7 es de Copahue. Reproducir: `experiments/_s251_preliminares/caja_ajena.py`. Los 42 siguen sin las reglas; el perfil
+`_s172_retro_prelim_s251` sólo sirve para medirlos.
+
 ## D44: El umbral de día en VIIRS 375: MIROVA exige 20 desviaciones lejos del cráter y 15 cerca; la vía, 15 en todas partes. Y un contraste mínimo de 0,04, no de 0,02. **ENCENDIDA EN PRODUCCIÓN (S250), sólo hacia adelante: la historia sigue con la anterior hasta que se reemplace** S249/S250
 
 **Qué es.** De día el suelo asoleado es desparejo y lejos del cráter esas manchas parecen focos. Con 20 fuera de la caja sensible las diurnas que calzan suben
