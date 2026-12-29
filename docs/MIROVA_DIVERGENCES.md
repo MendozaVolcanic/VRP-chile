@@ -2789,7 +2789,7 @@ MIROVA corrobora más los `ctx_cluster` que los `test1_roi` dentro de cada volc�
 
 **Lo que MIROVA hace**: Coppola 2016a integra el ROI y publica el cúmulo; la posición «en el
 cráter» de una integral de ROI es una convención que el frontend declara
-(`frontend/index.html:1821-1827`, el comentario «S106 ancla honesta» sobre `pixelesDelMarcador`, cuya
+(`frontend/index.html:1830-1836`, el comentario «S106 ancla honesta» sobre `pixelesDelMarcador`, cuya
 lista de anclas vive hoy en `esAnclaHonesta`; `isHonestTest1` ya no existe. Era 2779-2784 cuando se escribió,
 remapeada por contenido en V31.1, A101; S190 la halló apuntando a otro código y la llevó al comentario). **La magnitud del píxel único no la cubre ninguna convención.**
 
@@ -4223,6 +4223,12 @@ por al día. VIIRS 750 no la usa: su caja sigue saliendo de `roi_v750`.
 **Límites.** En los volcanes fuera de los 11 la de 14 x 14 regiría por omisión, sin haberse medido (MIROVA no los publica): por eso
 `sombra_34` declara apagadas las nueve reglas y sigue con el método anterior. En MODIS no se
 distingue un cuadrado de 7 de un círculo de unos 4 km.
+
+**S251 (2026-12-29): la caja de 2,5 km es general, comprobado en volcanes que no se usaron para hallarla.** En el archivo público de MIROVA, las 993 alertas nocturnas
+de VIIRS 375 de una sola celda y menos de 0,1 MW cerca del centro en Ubinas, Misti, Sabancaya, Cotopaxi, Tungurahua, Sangay y Reventador caen en las filas y columnas 60 a
+73, salvo una: 23 en la columna 60, 9 en la fila 73 y ninguna en la 59 ni la 74. La caja que usan hoy los 42 preliminares deja fuera esa columna y esa fila. En MODIS
+esos volcanes dibujan la de 5 x 5: la de 7 x 7 es de Copahue. Reproducir: `experiments/_s251_preliminares/caja_ajena.py`. Los 42 siguen sin las reglas; el perfil
+`_s172_retro_prelim_s251` sólo sirve para medirlos.
 
 ## D44: El umbral de día en VIIRS 375: MIROVA exige 20 desviaciones lejos del cráter y 15 cerca; la vía, 15 en todas partes. Y un contraste mínimo de 0,04, no de 0,02. **ENCENDIDA EN PRODUCCIÓN (S250), sólo hacia adelante: la historia sigue con la anterior hasta que se reemplace** S249/S250
 

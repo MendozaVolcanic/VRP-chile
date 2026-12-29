@@ -66,7 +66,7 @@
 <script src="volcanes.js"></script>
 <script src="periodo.js"></script>
 <script src="cambio_detector.js"></script>
-<script src="diurno.js"></script>
+<script src="diurno.js"></script> <script src="pasada_partida.js"></script>
 <script src="crater_no_medido.js"></script>
 <script src="etiqueta_sensor.js"></script>
 <script src="tarjeta_grafico.js"></script>
@@ -79,7 +79,7 @@
 <script>
 // Si un módulo no llega, la página quedaría en «Leyendo…» para siempre: se dice qué faltó.
 (function () {
-  const falta = [["volcanes.js", typeof VOLCANOES], ["periodo.js", typeof Periodo], ["cambio_detector.js", typeof CambioDetector], ["diurno.js", typeof DiurnoTablero],
+  const falta = [["volcanes.js", typeof VOLCANOES], ["periodo.js", typeof Periodo], ["cambio_detector.js", typeof CambioDetector], ["diurno.js", typeof DiurnoTablero], ["pasada_partida.js", typeof PasadaPartida],
     ["crater_no_medido.js", typeof CraterNoMedido], ["etiqueta_sensor.js", typeof EtiquetaSensor], ["tarjeta_grafico.js", typeof TarjetaGrafico], ["cobertura.js", typeof CoberturaTablero],
     ["nubes.js", typeof NubesTablero], ["nhi_extra.js", typeof NHIX], ["vrp_publicado.js", typeof VrpPublicado], ["series.js", typeof SeriesVolcan], ["series_vista.js", typeof SeriesVista]]
     .filter(x => x[1] === "undefined").map(x => x[0]);
