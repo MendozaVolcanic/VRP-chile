@@ -408,6 +408,25 @@ def test_el_record_dice_cuales_rigieron(monkeypatch, familia, espera, sol):
     assert diag(T.correr(familia, sol=sol))["reglas_mirova"] == sorted(MARCAS[k] for k in espera)
 
 
+@pytest.mark.parametrize("familia", FAMILIAS)
+def test_en_un_volcan_sin_mirova_rigen_igual_si_se_encienden(monkeypatch, familia):
+    """Nadie las midió ahí (MIROVA no los publica): por eso sombra_34 no las enciende. Esto sólo dice que la vía no se cae."""
+    poner(monkeypatch, *TRES)
+    v = T.V["Calbuco"]
+    assert not v.get("mirova_monitored")
+    r = MV.calcular_vrp_granulo(*T.granulo(familia, "Calbuco"), "Calbuco", v["lat"], v["lon"], v.get("inner_radius_km"), "X", familia=familia)
+    assert r["vrp_mw"] > 0 and MARCAS[RECORTE] in diag(r)["reglas_mirova"]
+
+
+@pytest.mark.parametrize("familia", FAMILIAS)
+def test_la_miniatura_dibuja_el_marco_vacio_como_sin_dato(monkeypatch, familia):
+    monkeypatch.setattr(MV, "GENERAR_MINIATURA", True)
+    poner(monkeypatch, RECORTE)
+    r = T.correr(familia)
+    vacias = r["_miniatura"]["u8"] == 255
+    assert vacias.sum() == diag(r)["celdas_sin_dato"] > 0 and not vacias[4:-4, 4:-4].any()
+
+
 def test_sin_angulo_no_se_sabe_si_es_de_dia_y_la_marca_va_igual(monkeypatch):
     poner(monkeypatch, *TRES)
     rad, la, lo, ang = T.granulo("MODIS")
