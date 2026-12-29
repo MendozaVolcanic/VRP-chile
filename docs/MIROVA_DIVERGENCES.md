@@ -3819,7 +3819,7 @@ el efecto no se ha medido.
 |---|---|---|---|---|---|---|
 | 1 | Si el píxel del gránulo más cercano al **centro de la grilla** (no al cráter) está a más de 5 km, la pasada no deja record y tampoco cae a K | `FAMILIAS` (`dist_max_centro_km`), `calcular_vrp_granulo` | Sondas propias del censo (`experiments/_s159/n/probe_n.py`, `experiments/_s162_v375/probe_v375.py`); no está en el `.m` ni en el paper | VIIRS 375 y MODIS; VIIRS 750 no lo tiene | CONFIRMADO | ⚠️ **S190, costo medido (`experiments/_s190_d36/INFORME.md` §3):** de 2.197 alertas nocturnas de MIROVA del 2026-03-01 al 2026-11-16 (525 protegidas), 0 quedan sin pasada nuestra de la vía del mismo sensor a ±60 min; las 15 sin la misma pasada a 10 min (3 protegidas) son del 2026-03-10 al 03-12, a horas de Suomi NPP, un hueco de gránulos SNPP común a todos los perfiles y no este corte. En MODIS, 12 pasadas que la vía descartó (píxel más cercano a 6,9 a 19,9 km del centro) no dan alerta corriendo la vía sin el corte. Pruebas: quitar el corte, subirlo a 10 km o ignorarlo se atrapa; en VIIRS 375 sólo lo vigila la prueba de constantes; bajarlo a 2 km: bajarlo a 2 km no lo atrapa ninguna de las 16 pruebas que importan la vía (457 casos). Texto anterior: Costo SIN MEDIR. Del 2026-03-01 al 2026-11-10, las 596 pasadas que sólo procesó K (descartes de borde de la vía, sin separar este corte del punto 2) no tienen alerta de MIROVA. Asimetría: VIIRS 750 guarda la escena de borde como `escena_invalida` (1.566 de 30.064 records de los 11 Tier A) y VIIRS 375 la borra sin rastro (238 inválidas de 28.751); si el volcán cae en un hueco con la mayor parte de la grilla con dato, VIIRS 375 pierde una escena que el `.m` sí mediría (cuántas, SIN MEDIR). Caso: Villarrica MODIS_AQUA 2026-11-04 07:10 UTC, la guardia K escribió record y producción no |
 | 2 | Si quedan menos de 100 píxeles del gránulo a menos de 45 km del centro, la pasada no deja record | `calcular_vrp_granulo` | Sonda propia (`probe_n.py`, `grillar`) | Los tres | CONFIRMADO | ⚠️ **S190 (`experiments/_s190_d36/INFORME.md` §3):** en 330 pasadas MODIS del A/B el mínimo de píxeles a 45 km fue 396: el corte no actuó en la muestra. Pruebas: cambiar el mínimo a 1 o a 2000 no lo atrapa ninguna de las 16 pruebas que importan la vía (457 casos). Texto anterior: SIN MEDIR por separado del punto 1 |
-| 3 | Sólo se interpolan los píxeles a menos de 45 km del centro de la grilla (`RADIO_RECORTE_KM`) | `remuestrear_grilla` | `probe_n.py`, `grillar`; MIROVA no publicó su remuestreo (Coppola et al. 2026, p. 21) | Los tres | CONFIRMADO el hecho; lo de MIROVA, SIN DATO | ⚠️ **S190 (`experiments/_s190_d36/INFORME.md` §3):** la mutación de 45 a 30 km y la de 45 a 60 km ya se atrapan (`tests/test_mirova_modis_codigo_s164.py::test_remuestreo_es_el_del_probe_del_censo`). Bajar sólo el radio con que se cuenta la cobertura (45 a 20 km): no lo atrapa ninguna de las 16 pruebas que importan la vía (457 casos). Texto anterior: SIN MEDIR; probable nulo dentro de la grilla (sus esquinas están a 35,4 km del centro), pero ninguna prueba atrapa la mutación de 45 a 30 km (`experiments/_s164_modis_codigo/verificador/INFORME.md`) |
+| 3 | Sólo se interpolan los píxeles a menos de 45 km del centro de la grilla (`RADIO_RECORTE_KM`) | `remuestrear_grilla` | `probe_n.py`, `grillar`; MIROVA no publicó su remuestreo (Coppola et al. 2026, p. 21) | Los tres | CONFIRMADO el hecho; lo de MIROVA, SIN DATO | ⚠️ **S251: lo de MIROVA ya se midió: bota lo que cae fuera del cuadro de los centros de su grilla, ver D48 (en prueba, apagada).** ⚠️ **S190 (`experiments/_s190_d36/INFORME.md` §3):** la mutación de 45 a 30 km y la de 45 a 60 km ya se atrapan (`tests/test_mirova_modis_codigo_s164.py::test_remuestreo_es_el_del_probe_del_censo`). Bajar sólo el radio con que se cuenta la cobertura (45 a 20 km): no lo atrapa ninguna de las 16 pruebas que importan la vía (457 casos). Texto anterior: SIN MEDIR; probable nulo dentro de la grilla (sus esquinas están a 35,4 km del centro), pero ninguna prueba atrapa la mutación de 45 a 30 km (`experiments/_s164_modis_codigo/verificador/INFORME.md`) |
 | 4 | La matriz se arma con la fila 0 al norte | `remuestrear_grilla`, `celda_de`, `posicion_de` | Propia. `pipeline/grillas_mirova.yaml` dice que la grilla de MIROVA arma las filas de sur a norte, así que su matriz podría ir con la fila 1 al sur | Los tres | CONFIRMADO lo nuestro; que MIROVA vaya al revés, SOSPECHA | La detección no cambia (la máscara del ejemplo de OSF es idéntica volteada). El fondo sí, por el desempate de `fillmissing2`: ejemplo del Etna 9,890 contra 9,851 MW (-0,38 %); en 200 focos sintéticos cambia el 10 %, con un máximo de 0,44 %. La validación contra MATLAB (S163, 166 de 166) usó nuestras grillas y no prueba la orientación de MIROVA |
 | 5 | Tupungatito en VIIRS 750 usa la caja `sens`: todo el cuadro de 21 × 21 celdas con los umbrales sensibles | `pipeline/grillas_mirova.yaml` (`roi_v750: sens`), `caja_roi` | Lectura de V750-B, brazo B4c (`scripts/roi_v750b_a_grillas.py`, `experiments/_s162_v750b/`). El `.m` declara que la ROI se ajusta por volcán; la de MIROVA para Tupungatito es SIN DATO | VIIRS 750 | CONFIRMADO | Medido en V750-B; la caja `crater` de Cordón Caulle (#999) sí estaba declarada (ficha SDA v1.29) |
 | 6 | MODIS usa los números de VIIRS 750 del `.m`: Test 1 con NTI > -0,7 de noche y piso de dNTI fuera de la cumbre de 0,02, en vez de -0,8 y 0,01 de la Tabla 1 de Coppola et al. 2016a | `detectar_mirova` (umbrales fijos, los mismos para las tres familias) | El `.m` de VIIRS 750 (l. 177-199); no hay código de MIROVA para MODIS. D34 («Alcance») y `docs/S158_CODIGO_MIROVA_VS_VRP_CHILE.md` §5 ponen -0,8 y 0,01 para MODIS | MODIS (en VIIRS 375 también, declarado en la ficha v1.16) | CONFIRMADO | ⚠️ **S190, medido (`experiments/_s190_d36/INFORME.md` §1, A/B pre-registrado, run 44016042341, 330 pasadas nocturnas de los 11 Tier A desde el 2026-03-01):** sobre la grilla de la vía el piso de 0,02 decide el umbral fuera de la cumbre en 5.872 de 6.006 escenas, y K1 no actúa (0 de 6.006 con alertas absolutas). Con los números de la Tabla 1 (-0,8 y 0,01): 62 de 62 noches con alerta protegida de MIROVA igual que hoy; 0 de 162 negativas publicadas en los dos brazos; el valor publicado cambia en 9 de 330 pasadas, todas de Nevados de Chillán, siempre hacia arriba (23,5 MW sobre 936,2), casi todo por el piso (B2: 8 pasadas, 21,7 MW); la razón contra MIROVA en la misma pasada pasa de 1,013 a 1,027 (\|log\| 0,130 a 0,134; Chillán 0,108 a 0,145). Regla pre-registrada: «medir más» (cambia 5,8 % de las pasadas con alerta, el corte era 2 %). Recomendación posterior: no adoptar la Tabla 1; acercarse al paper no nos acerca a lo que MIROVA publica. ⚠️ S190 (A113, F4-117 y F4-119, verificadas): el A/B cambió sólo los números; la conectiva literal del paper («or», umbral = mín.) no se midió y no equivale al «max» del `.m`, así que «acercarse al paper» dice más de lo medido; A ya estaba sobre MIROVA en 8 de las 9 pasadas, no en 9. ⚠️ S191 (auditoría Codex ronda 2, F3-110, verificada): cota del «or» sin medir: con la Tabla 1 leída con «or», la celda decisiva sola alertaría en 63 de 5.866 escenas MODIS nocturnas que hoy salen vacías, contra 1 con `max` (cota inferior: mira sólo la celda decisiva del 7 × 7 del cráter con mu y sd guardados; las alertas reales pedirían los gránulos; `D:\codex-vrp\_salida\ronda2\f3b_verificacion\VEREDICTO.md`, fuera del repo). ⚠️ S193 (A113; auditoría Codex ronda 2, F9-V303 y F9-V304, verificadas): las 9 pasadas cuyo valor cambia son todas protegidas (MIROVA de 6,37 a 86,39 MW en la misma pasada), así que «igual que hoy» vale para la detección y no para el valor publicado, y en las protegidas la muestra estaba saturada (62 de 62 noches en los cuatro brazos); la exposición del «or» fuera de la cumbre: su umbral queda bajo el de la vía en 6.024 de 6.024 escenas nocturnas MODIS (mediana 0,00796 contra 0,02 o más); su efecto en alertas sigue sin medir (`D:\codex-vrp\_salida\ronda2\f9b_verificacion\instrumentos\inst1_d36_p1_salida.txt`, partes C y D, fuera del repo). Texto anterior: Efecto contra la Tabla 1 SIN MEDIR. En el sustrato de la era K (píxel nativo, 8 vecinos, `experiments/_s158_audit/f4/04_cota_k1_y_sustrato_minimos.out`), en MODIS μ + 10σ < 0,02 en 51,6 % de las escenas y < 0,01 en 7,4 %: en la mitad de las escenas manda el piso de 0,02. De 96 positivos MODIS de ese sustrato, 1 tenía NTI > -0,8 y ninguno > -0,7. Sobre la grilla de la vía no está medido |
@@ -3865,7 +3865,7 @@ el efecto no se ha medido.
   cordura de 50.000 MW del almacén también actúa sobre la vía. Medido en los 11 Tier A por el verificador de S186: 1
   VRP negativo (Nevados de Chillán MODIS_TERRA 2025-11-18 03:00, `primary_cluster.vrp_mw` -0,032 y `vrp_mw` 0; el
   informe de S185 decía 0) y 0 casos del tope (máximo 248,32 MW).
-- **Pasada válida sin alerta.** Se guarda con `vrp_mw` 0,0; el código de MIROVA devuelve NaN y su README pide no leerlo
+- **Pasada válida sin alerta.** ⚠️ **S251: en MODIS, MIROVA mide también con más de la mitad de la grilla vacía (hasta 54 % visto); la vía la deja sin medir, ver D49 (en prueba, apagada).** Se guarda con `vrp_mw` 0,0; el código de MIROVA devuelve NaN y su README pide no leerlo
   como emisión cero. Las escenas que la vía no pudo medir ya se separan (`motivo_vacio`, ficha SDA v1.27 y v1.30).
   ⚠️ **S191 (A113; auditoría Codex ronda 2, R2 y F3-V201, verificadas):** «ya se separan» vale sólo para dos motivos,
   `sunglint` y `escena_invalida`. Quedan como 0,0 MW con `motivo_vacio` nulo: (1) la escena válida con el cráter sin
@@ -3877,7 +3877,8 @@ el efecto no se ha medido.
   0 casos en 73.779 records de la vía (el instrumento sí la detecta en un caso sintético). También quedan sin motivo
   el frío local y el borde de la grilla; cuántas veces, SIN DATO (el record no los distingue). Texto anterior
   conservado arriba.
-- **Fondo no estimable (S192, decisión de Nicolás del 2026-11-20, opción a de F4-101; PR del fondo nulo, tag
+- ⚠️ **S251: la condición de este punto calla focos MODIS que MIROVA mide cuando la orilla queda vacía; la alternativa, y lo que no evita, en D49 (en prueba, apagada).**
+  **Fondo no estimable (S192, decisión de Nicolás del 2026-11-20, opción a de F4-101; PR del fondo nulo, tag
   `pre-s192-fondo-nulo`).** Si el alertado queda junto a un hueco de datos, el halo del `.m` se come los vecinos útiles,
   `fillmissing2` no extrapola y el fondo queda vacío; el `.m` lo suma como cero y el VRP es la radiancia entera del píxel.
   En `origin/main` `434c21a37`: 19 records de la vía de los 11 Tier A con `L_bk = 0` y VRP > 0 (MODIS 6, VIIRS 375 9,
@@ -4292,3 +4293,68 @@ Voltear las columnas, girar la grilla, promediar las dos diagonales o cambiar el
 CONFIRMADO. Con menos de cuatro celdas no cambia nada.
 
 **Qué se preparó.** `enable_viirs_fondo_desde_sur`, marca `viirs_fondo_desde_sur`, para VIIRS 375 y 750. MODIS no la usa: su fondo es la media de las vecinas (D41).
+
+## D48: Qué suelo entra a la interpolación: MIROVA bota los píxeles que caen fuera del cuadro de su grilla; la vía usa todo lo que hay a menos de 45 km. **EN PRUEBA, APAGADA EN PRODUCCIÓN (S251)** S251
+
+**Qué es.** Para pasar la imagen a la grilla del volcán se trazan triángulos entre los píxeles del satélite. En el marco de la grilla, y más cuando MODIS mira muy de
+lado con píxeles de varios kilómetros, el valor de una celda sale en parte de suelo que está afuera. MIROVA bota antes todo píxel fuera del cuadro de latitud y longitud
+de los **centros** de sus celdas, bordes incluidos y sin margen. Quedan celdas del marco sin dato o estiradas desde otros píxeles. Eso cambia el fondo de un foco pegado
+al marco y mueve un poco la dispersión de la escena, y con ella el umbral de todas las celdas.
+
+**Evidencia.** Se cuenta la cifra (1 % o 0,01 MW) y la distancia de MIROVA. «Hoy» es la vía con D42 a D47. La predicción se escribió antes de medir.
+
+| Sensor y turno | Alertas | Hoy | Con la regla | Gana | Pierde | Pasadas quietas | Encendidas |
+|---|---|---|---|---|---|---|---|
+| VIIRS 375 noche | 782 | 769 | 777 | 8 | 0 | 1.293 | 0 |
+| VIIRS 375 día | 335 | 322 | 332 | 10 | 0 | 988 | 0 |
+| VIIRS 750 noche | 30 | 29 | 30 | 1 | 0 | 940 | 0 |
+| VIIRS 750 día | 8 | 7 | 8 | 1 | 0 | 782 | 0 |
+| Terra noche, 2022 a 2026 | 377 | 369 | 372 | 4 | 1 | 2.447 | 0 |
+| Terra día, 2022 a 2026 | 64 | 18 | 24 | 6 | 0 | 1.373 | 0 |
+
+- El borde está clavado: en Isluga 2026-09-19 05:42 mover el lado sur 0,0002 grados (unos 20 metros) ya no da la cifra. En VIIRS 375, de 19 alertas que cambian dan la cifra
+  19 sin margen, 9 con 0,0002 grados y 1 con 0,0005.
+- La única perdida, Llaima 2024-02-15 02:10 Terra, la recupera D49.
+- El caso más grande: Isluga 2026-10-26 17:36, de 87,0 a 105,84 MW (MIROVA 105,85).
+
+**Qué dijo el verificador independiente (2026-12-29).** REFUTÓ la regla como estaba redactada: sube la cifra (Terra 402 a 408 de 517; VIIRS 750 de 10 a 12 de 12), pero no
+la distancia (465 a 464), y **sola** deja sin medir tres alertas de 1 MW o más (Llaima 2026-03-30 21:05 Aqua, 96 MW; Isluga 2026-09-12 13:25; Llaima 2024-02-15): dos por la
+regla del fondo no estimable (S192) y una por la de la media escena. Sin esas dos, Terra da 414 de 517 en cifra, sin pérdidas y sin encender ninguna de 3.510. Midió con S192 apagada
+del todo, no con la condición por vecinas de D49. **No se puede adoptar sola.** Ninguno de sus 12 rivales la iguala en la cifra de Terra ni de VIIRS 750. No revisó las pasadas donde VIIRS 375 gana 18: ese resultado no tiene segunda lectura.
+
+**Prueba sellada.** `tasks/S251_PREREG_D48.md` (rama `loop/activo`), sobre las pasadas del 2026-10-07 al 2026-12-28, junto con D49. **No leída** al escribir esto.
+
+**Límites.** Nació mirando cinco casos. En Aqua y Suomi NPP el efecto es casi nulo. En los volcanes sin MIROVA la regla regiría igual si se enciende, sin que nadie la haya medido ahí. Un foco
+VIIRS pegado al marco puede quedar sin fondo y publicar su radiancia entera, como hace MIROVA; el record lo cuenta en `alertados_sin_fondo`. `celdas_sin_dato` cuenta además las del marco
+vacío, y la miniatura las dibuja como sin dato.
+
+**Qué se preparó.** `enable_recorte_cuadro_grilla`, marca `recorte_cuadro_grilla`, en los tres sensores y en las tres interpolaciones (la principal, la temperatura aparente con la banda 31 de
+MODIS y la cifra con el valor del archivo de VIIRS 375). No cambian el píxel más cercano al centro, los ángulos, el mínimo de 100 píxeles ni las filas repetidas de MODIS (D28). Si dentro del
+cuadro no alcanza para un triángulo, la pasada queda sin medir. Perfil de reproceso: `_s172_retro_s251`; ningún otro la enciende. Prueba: `tests/test_recorte_cuadro_s251.py`.
+
+## D49: MODIS con la mitad de la escena vacía, y el foco junto a un hueco: MIROVA mide las dos; la vía las deja sin medir. **EN PRUEBA, APAGADA EN PRODUCCIÓN (S251; revisa la regla de fondo no estimable de D36)** S192/S251
+
+**Qué es.** En una pasada muy de lado la orilla de la imagen corta la grilla. Dos reglas dejan entonces la pasada sin medir. (1) La del `.m` de VIIRS 750: con la mitad o más de las celdas sin
+dato no se mide. (2) La nuestra de S192, sólo MODIS: si todas las alertadas están junto a un hueco no hay suelo que restar. MIROVA mide igual en MODIS.
+
+**Evidencia de la media escena.** Tres alertas Terra tienen más de la mitad sin dato y las tres salen exactas sin la regla: Copahue 2022-04-17 03:10 (54,4 % vacía; 59,949 contra 59,941 MW, 7
+celdas), Copahue 2025-06-02 03:25 (52,5 %; 1,650) y Llaima 2024-02-15 02:10 (52,1 %; 1,524). No enciende ninguna de 179 quietas (93 Terra, 86 Aqua). El verificador la CONFIRMÓ con muestra
+mínima (2 de 2). CONFIRMADO hasta 54 % vacía; qué límite usa MIROVA, si usa alguno, SIN DATO. En VIIRS 375 y 750 la regla de la mitad se queda: 85 pasadas sobre la mitad, todas con MIROVA en 0.
+
+**Evidencia del foco junto a un hueco.** S192 preguntaba si se puede interpolar por debajo del foco. Desde D41 el fondo de MODIS ya no se interpola: es la media de las vecinas. Con D48 el marco
+queda vacío y S192 callaría 6 focos en 739 pasadas, los 6 con la cifra de MIROVA. La regla nueva deja la pasada sin medir sólo si ninguna alertada tiene una celda libre y con dato en
+su ventana inicial (3 x 3, 5 x 5 o 7 x 7).
+
+**Lo que la regla nueva NO evita.** El caso que originó S192, Cordón Caulle 2026-03-16 03:10 Terra (MIROVA la listó sin alerta), tiene una alertada con vecinas libres: sobre la grilla guardada,
+S192 vigente da no medida, la regla nueva 0,387 MW en la cumbre, y apagar S192 del todo da lo mismo. Con el fondo de entonces eran 2,535 MW. Esa grilla es de S164 (banda 31, triángulos en
+metros, filas repetidas) y no se guardaron los píxeles: si con D28, D40, D45 y D48 la celda sigue alertando es SIN DATO. Está a 6 celdas de la mitad vacía, así que las dos reglas de esta
+entrada la tocan. Hay que bajarla de nuevo antes de adoptar.
+
+**Prueba sellada.** La misma de D48. **No leída** al escribir esto.
+
+**Qué se preparó.** `enable_modis_sin_corte_media_escena` (marca `modis_sin_corte_media_escena`) y `enable_modis_fondo_nulo_por_vecinas` (marca `modis_fondo_nulo_por_vecinas`; sólo con el fondo de
+las vecinas, D41). Una escena sin ningún dato sigue sin medirse, y con el cráter en el hueco y sin alertas queda `crater_no_evaluado`: nunca sale como noche tranquila. `alertados_sin_fondo` cuenta
+con el mismo criterio que decide. Perfil y prueba, los de D48.
+
+**De D48 y D49, si se encienden.** El globo de «cráter no evaluable» del tablero dice que la escena pasó el corte de media grilla, y en MODIS dejaría de ser cierto. La línea «cambio de método»
+del tablero sólo distingue pasadas con reglas y sin reglas: no marcaría este segundo escalón. Los perfiles fijos (guardias, sombra, laboratorio) tendrían que declararlas (A117).
