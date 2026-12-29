@@ -52,7 +52,7 @@ def recortar(rad, lat, lon, angulos, volcan, familia, linea0=0):
     f0, f1 = max(f.min() - MARGEN_FILAS, 0), f.max() + 1 + MARGEN_FILAS
     w = (slice(f0, f1), slice(c.min(), c.max() + 1))
     simple = lambda x: np.asarray(x)[w].astype("f4")  # noqa: E731
-    out = {"lat": simple(la), "lon": simple(lo), "linea0": np.int32(int(linea0) + f0)}
+    out = {"lat": simple(la), "lon": simple(lo), "linea0": np.int32(int(linea0) + f0), "col0": np.int32(c.min())}
     for k, v in rad.items():
         a = np.asarray(v) if v is not None else None
         if a is not None and a.shape == la.shape:

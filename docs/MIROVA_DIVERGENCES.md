@@ -4205,6 +4205,8 @@ MIROVA dibuja su caja.
 **Prueba sellada, leída el 2026-12-29 (S250), en pasadas que no se habían usado.** La de 14 x 14 CUMPLE: gana 32 y no pierde ninguna, y da las mismas celdas y la misma radiancia que
 el archivo de MIROVA en 381 de 383 alertas del borde de 2022 a 2025 (hoy 349; run 52456163582). La de Cordón Caulle CUMPLE: 11 a 0 en 2026 y 6 a 0 en 2024 y
 2025, sin encender ninguna de 336 noches quietas (run 52447691138). La de 7 km de VIIRS 375 queda SIN DATO: ninguna pasada la distingue, y no se usa.
+En MODIS (run 52463650024), Copahue CUMPLE: gana 50 y pierde 2, y ninguna de 370 noches quietas se enciende. Chaitén NO CUMPLE: gana 5 y no pierde, pero enciende una
+noche quieta de 359 (2026-04-15 01:25, 0,33 MW) y la regla pedía ninguna; sale de los datos. En los otros nueve no se usa: en Villarrica pierde 28.
 
 Una sola medida da las tres cajas de siempre: 2,5 km alrededor de (X0, Y0) son 5 x 5 celdas en MODIS, 7 x 7 en VIIRS 750 y 14 x 14 en VIIRS 375.
 
@@ -4241,7 +4243,11 @@ suben de 58 a 63 de 66 con la híbrida.
 con la 31, la que mejor reproduce) y `paper` (32 en todo). Marcas `modis_banda32_hibrida` y `modis_banda32_paper`. Si el lector no entrega la banda, es
 error; si el gránulo la trae vacía, la escena es no medida. Nunca se cae a la 31. La miniatura y el GeoTIFF muestran la banda que se usó.
 
-**Límites.** Se eligió mirando esas pasadas. En Aqua y de día el efecto es chico y parejo, y pierde tres alertas al borde del umbral (una de 2,78 MW). Los
+**Prueba sellada, leída el 2026-12-29 (S250, run 52463650024), en pasadas que no se habían usado.** CUMPLE de noche y de día. En 376 alertas
+de Terra de noche de 2022 a 2026 da la máscara o la cifra de MIROVA en 364 (hoy 346), gana 19 y pierde 1; no enciende ninguna de 3.394 noches quietas. Las dos
+variantes cumplen y queda la híbrida, que saca 4 aciertos netos a la del paper. De día gana 1 y no pierde. En 2024 y 2025 también CUMPLE.
+
+**Límites.** Se halló mirando otras pasadas. En Aqua y de día el efecto es chico y parejo, y pierde tres alertas al borde del umbral (una de 2,78 MW). Los
 recortes de Aqua rápida rescatados del 21 al 28-dic-2026 no guardaron la banda 32: con ella encendida no se pueden medir tal como están.
 
 ## D46: El corte por reflejo solar: MIROVA sólo anula la pasada en VIIRS 750; la vía, en los tres sensores. **EN PRUEBA PARA CÁLCULO, APAGADA EN PRODUCCIÓN (S250; amplía D37)** S249/S250

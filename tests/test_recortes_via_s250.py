@@ -49,7 +49,7 @@ def test_el_recorte_devuelve_el_mismo_record(tmp_path, monkeypatch, familia, sol
     assert f.name == f"{familia}__GRANULO.A2026.nc.npz"
     with np.load(f) as z:
         assert z["lat"].size < gr[1].size / 1.5                              # de verdad recorta
-        assert int(z["linea0"]) > 0
+        assert int(z["linea0"]) > 0 and np.array_equal(z["lat"][0], gr[1][int(z["linea0"]), int(z["col0"]):][:z["lat"].shape[1]])
         assert all(z[k].dtype.kind in "fib" for k in z.files)                # sólo números: se publica sin tachar
         if familia == "MODIS":
             assert "rad_TIR32" in z.files
