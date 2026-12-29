@@ -8,7 +8,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" /> <link rel="stylesheet" href="vista_volcan.css" /><!-- S180: tarjeta mínima y pestañas por sensor; en la misma línea para no correr las citas archivo:línea (guard G8) -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script> <script src="tarjeta_grafico.js"></script> <script src="evol_lectura.js"></script> <script src="clave_niveles.js"></script><!-- S242: rótulos de máxima y última y filas de pasadas de la evolución (sólo display); misma línea por G8 -->
-  <script id="guardia-carga">/* S235: si un .js del tablero no llega, la página se detenía en «Cargando» sin decirlo; al terminar bien, la carga reescribe este texto. Prueba: tests/test_tablero_presentacion_s235.py */ window.addEventListener("error", e => { if (!e.message) return; const t = document.getElementById("status-text") || document.getElementById("updated-label"), g = document.getElementById("grid"), m = "No se pudo cargar el tablero; recarga la página"; if (t && /Cargando/.test(t.textContent)) { t.textContent = m; if (t.previousElementSibling) t.previousElementSibling.className = "status-dot mon-stale"; } else if (!t && g && !g.children.length) g.textContent = m; });</script> <script src="periodo.js"></script><!-- S153: período (noche o rango) común a las tres vistas --> <script src="diurno.js"></script><!-- S193: qué pasada nuestra es diurna (MODIS de día) y su sol; misma línea por G8 --> <script src="etiqueta_sensor.js"></script><!-- S220: nombre del sensor con satélite y resolución (sólo display); misma línea por G8 -->
+  <script id="guardia-carga">/* S235: si un .js del tablero no llega, la página se detenía en «Cargando» sin decirlo; al terminar bien, la carga reescribe este texto. Prueba: tests/test_tablero_presentacion_s235.py */ window.addEventListener("error", e => { if (!e.message) return; const t = document.getElementById("status-text") || document.getElementById("updated-label"), g = document.getElementById("grid"), m = "No se pudo cargar el tablero; recarga la página"; if (t && /Cargando/.test(t.textContent)) { t.textContent = m; if (t.previousElementSibling) t.previousElementSibling.className = "status-dot mon-stale"; } else if (!t && g && !g.children.length) g.textContent = m; });</script> <script src="periodo.js"></script><!-- S153: período (noche o rango) común a las tres vistas --> <script src="diurno.js"></script> <script src="pasada_partida.js"></script><!-- S193: qué pasada nuestra es diurna (MODIS de día) y su sol; misma línea por G8 --> <script src="etiqueta_sensor.js"></script><!-- S220: nombre del sensor con satélite y resolución (sólo display); misma línea por G8 -->
 <script src="volcanes.js"></script><!-- S221: lista de volcanes, compartida con mosaico.html --> <script src="cambio_detector.js"></script><!-- S153: marca de la fecha de adopción del detector K (aviso y línea vertical) --> <script>if (typeof CambioDetector === "undefined") console.error("VRP Chile: no cargó cambio_detector.js; los filtros de cirrus y campo difuso ocultan también los records de la vía «código MIROVA» (regla anterior a S173)");</script><!-- S173 S1 (VPR944-02): la exención de la vía cae a la regla anterior si el módulo no carga; esto lo dice en consola. Misma línea por el guard G8 --> <script src="cese_plataformas.js"></script><!-- S159: aviso del cese de Suomi NPP (NASA, 2026-11-02 13:00 UTC) y línea vertical; en la misma línea para no correr las citas archivo:línea del CLAUDE.md (guard G8) --> <script src="agua.js"></script><!-- S193: capa de cuerpos de agua y marca «píxel más caliente sobre agua» (sólo display); misma línea por G8 --> <script src="cumbre.js"></script><!-- S194: marca «también hay calor en la cumbre» (sólo display); misma línea por G8 --> <script src="crater_no_medido.js"></script><!-- S194: marca «cráter no medido» (MIR perdida o saturada sobre el cráter; sólo display); misma línea por G8 --> <script src="miniaturas.js"></script><!-- S184: panel «Últimas 10 pasadas» (miniaturas por pasada); misma línea por el guard G8 --> <script src="cobertura.js"></script><!-- S199 (F6-112): pasadas no medidas (data/cobertura/; sólo display); misma línea por G8 --> <script src="descargas.js"></script><!-- S205: botones de descarga CSV de las tablas tal como se ven (sólo display); misma línea por G8 --> <script src="descarga_todo.js"></script><!-- S228: un CSV con todas las pasadas de todos los volcanes (sólo display); misma línea por G8 --> <script src="kmz_pixeles.js"></script> <script src="tif_pasada.js"></script> <script src="mayor_noche.js"></script><!-- S209: KMZ de los píxeles alertados para Google Earth (sólo display); misma línea por G8 --> <script src="esquinas_grillas.js"></script><!-- S226: esquinas de la grilla de MIROVA para poner las miniaturas en Google Earth (generado por scripts/generar_esquinas_grillas.py; sólo display); misma línea por G8 --> <script src="vista_grafico.js"></script><!-- S205: un solo panel de evolución con selector de ventana y «Ampliar» (sólo display); misma línea por G8 --> <script src="tabla_pasadas.js"></script><!-- S205: «Mostrar 20 más» al pie de «Últimas pasadas» (sólo display); misma línea por G8 --> <script src="grilla_preliminares.js"></script><!-- S205: los 32 preliminares en un bloque plegable con tarjetas compactas (sólo display); misma línea por G8 --> <script src="historia_34.js"></script> <script src="historia_atras.js"></script><!-- S242: años anteriores al 2025-02-15, uno por clic (data/historia_atras/, sólo display); misma línea por G8 --><!-- S205: historia de los 32 a pedido (data/historia_34/, sólo display); misma línea por G8 --> <script src="provisorio_nrt.js"></script><!-- S219: marca «provisorio (NRT)» en las pasadas sin su Standard (sólo display); misma línea por G8 --> <script>if (typeof ProvisorioNrt === "undefined") console.warn("VRP Chile: no cargó provisorio_nrt.js; las pasadas NRT se ven sin el rótulo «provisorio (NRT)»");</script> <script src="azufral.js"></script><!-- S220: aviso «la potencia puede incluir el campo geotermal El Azufral» en Cordón Caulle (sólo display); misma línea por G8 --> <script>if (typeof AzufralTablero === "undefined") console.warn("VRP Chile: no cargó azufral.js; las pasadas de Cordón Caulle se ven sin el aviso del campo geotermal El Azufral");</script> <script src="aviso_nuevo.js"></script><!-- S222: recuadro de dato nuevo en las tarjetas (sólo display); misma línea por G8 --> <script src="nubes.js"></script><script src="anoche.js"></script><!-- S222: nubosidad del modelo (Open-Meteo) en las tarjetas (sólo display); misma línea por G8 --> <script>if (typeof AvisoNuevo === "undefined") console.warn("VRP Chile: no cargó aviso_nuevo.js; las tarjetas no marcan las pasadas nuevas");</script> <script src="evaluacion_preliminares.js"></script><!-- S230: evaluación por volcán preliminar de la auditoría S230 (sólo display); misma línea por G8 -->
   <style>
     .rango-ctl { display:inline-flex; gap:4px; align-items:center; }
@@ -1146,7 +1146,7 @@ async function loadVolcano(v, opts = {}) {
                                             mirovaConservado: conservaMirova, hora } : null,
   };
   try {
-    if (sombra) derivarClaseSombra(allData[v.name].records);  // S180: la sombra de los 34 no trae distance_class (ver la función)
+    if (!sombra && window.PasadaPartida) PasadaPartida.ocultar(allData[v.name].records); if (sombra) derivarClaseSombra(allData[v.name].records);  // S180: la sombra de los 34 no trae distance_class (ver la función)
     // S89 #3: etiquetar mirova_confirmed por-record (cruce con CSV MIROVA, capa
     // de presentación). Idempotente; campos transitorios "_" no persistidos.
     enrichWithMirovaConfirmation(allData[v.name].records, allData[v.name].mirovaRecords); marcarReferenciaPendiente(allData[v.name].records, allData[v.name].mirovaRecords, allData[v.name].mirovaPasadas, allData[v.name].mirovaGenerado); if (window.CambioDetector) CambioDetector.notarRecords(allData[v.name].records); // S172: marca de la vía de MODIS desde los datos
@@ -1733,10 +1733,13 @@ function isValidDetection(r) {
 // las 09:16. Una pasada más de 2 min (MIROVA_PASADA_MS, la vara del banco) posterior al horizonte de su sensor queda
 // pendiente. Sin `pasadas_tabla` (JSON de antes de F7-301) el horizonte es `generated_at`; sin ninguno de los dos, o
 // sin ninguna fila de ese sensor, no se marca (queda el texto de siempre). Una confirmada nunca es pendiente.
+// S251. `_mirova_sin_fila`: la copia ya pasó de esa hora y no lista la pasada, ni con alerta ni sin ella. POR QUÉ: en 30 de
+// 596 pasadas publicadas entre el 15-nov y el 28-dic de 2026 MIROVA no la procesó, midió el archivo vecino de la misma pasada o
+// su tabla la saltó. Decir «sin publicación» afirmaba que la miró y no vio nada; no se sabe.
 // Sólo display: no cambia ninguna detección, nivel ni métrica. Prueba: tests/test_referencia_pendiente_s215.py.
 function marcarReferenciaPendiente(ourRecords, mirovaRecords, pasadasTabla, generadoUtc) {
-  const horizonte = { MODIS: null, VIIRS375: null, VIIRS750: null };
-  const subir = (b, t) => { if (b && Number.isFinite(t) && (horizonte[b] == null || t > horizonte[b])) horizonte[b] = t; };
+  const horizonte = { MODIS: null, VIIRS375: null, VIIRS750: null }, listadas = { MODIS: [], VIIRS375: [], VIIRS750: [] };
+  const subir = (b, t) => { if (!b || !Number.isFinite(t)) return; listadas[b].push(t); if (horizonte[b] == null || t > horizonte[b]) horizonte[b] = t; };
   const conTabla = !!pasadasTabla && typeof pasadasTabla === "object";
   if (conTabla) {
     for (const m of mirovaRecords || []) subir(mirovaSensorBucket(m.sensor || m.Sensor), parseUtcMs(m.datetime_utc));
@@ -1749,11 +1752,13 @@ function marcarReferenciaPendiente(ourRecords, mirovaRecords, pasadasTabla, gene
   }
   for (const r of ourRecords || []) {
     r._mirova_pendiente = false;
+    r._mirova_sin_fila = false;
     r._mirova_horizonte_ms = null;
     if (r._mirova_confirmed) continue;
     const b = ourSensorBucket(r.sensor), t = parseUtcMs(r.datetime_utc);
     if (!b || !Number.isFinite(t) || horizonte[b] == null) continue;
     if (t > horizonte[b] + MIROVA_PASADA_MS) { r._mirova_pendiente = true; r._mirova_horizonte_ms = horizonte[b]; }
+    else r._mirova_sin_fila = conTabla && !listadas[b].some(x => Math.abs(x - t) <= MIROVA_PASADA_MS);
   }
 }
 
@@ -1774,15 +1779,18 @@ function textoReferenciaPendiente(horizonteMs) {
 // aún no se sabe. POR QUÉ dos funciones aparte: la prueba corre esta misma lógica (tests/test_referencia_pendiente_s215.py)
 // y no busca subcadenas, que no veían invertir la condición. Sólo display.
 // Fila de la tarjeta (última lectura de filasUltimaLectura). `det` es el de latestDetection.
+const TXT_MIROVA_SIN_FILA = "No se sabe si MIROVA la miró: su tabla no la trae, ni con calor ni sin calor.";
 function filaMirovaTarjeta(det) {
   const mrow = el("div", "vc-mirova " + (det.mirova ? "is-conf" : "is-solo"));
   mrow.textContent = det.mirova ? "▲ MIROVA publicó en esta pasada"
                    : det.mirovaPendiente ? "la referencia de MIROVA aún no llega a esta pasada"
+                   : det.mirovaSinFila ? "MIROVA no lista esta pasada"
                                 : "sin publicación de MIROVA en esta pasada";
   mrow.title = det.mirova
     ? "MIROVA publicó una alerta térmica para este volcán en la misma pasada (universo CONS ∪ OCR)."
     : det.mirovaPendiente ? textoReferenciaPendiente(det.mirovaHorizonteMs)
-    : "Sin alerta de MIROVA a ±2 min de esta pasada, o sólo una de 0,05 MW o menos. La misma pasada pudo salir en el tramo vecino de la órbita: si hay otra fila del mismo satélite a 5 o 6 min, mírala. No significa que la detección sea falsa: "
+    : det.mirovaSinFila ? TXT_MIROVA_SIN_FILA
+    : "Sin alerta de MIROVA a ±2 min de esta pasada, o sólo una de 0,05 MW o menos. No significa que la detección sea falsa: "
     + "la mayoría de estos casos son anomalías térmicas reales por debajo del umbral que "
     + "MIROVA publica. Sí conviene mirarlos con el ΔT a la vista.";
   return mrow;
@@ -1793,8 +1801,8 @@ function filaMirovaTarjeta(det) {
 function celdaMirovaTabla(rec) {
   const tdMir = el("td");
   const conf = !!rec._mirova_confirmed;
-  const pendRef = !conf && !!rec._mirova_pendiente;
-  tdMir.textContent = conf ? "▲" : pendRef ? "…" : "·";
+  const pendRef = !conf && !!rec._mirova_pendiente, sinFila = !conf && !pendRef && !!rec._mirova_sin_fila;
+  tdMir.textContent = conf ? "▲" : pendRef ? "…" : sinFila ? "?" : "·";
   tdMir.style.color = conf ? "#6fd08c" : "var(--muted)";
   tdMir.style.textAlign = "center";
   tdMir.title = conf
@@ -1802,7 +1810,8 @@ function celdaMirovaTabla(rec) {
        + (rec._mirova_dist_km != null
           ? " (a " + textoDistanciaMirova(rec, 1) + " según ellos)" : " (" + textoDistanciaMirova(rec, 1) + ": MIROVA no la informó)") + ".")
     : pendRef ? textoReferenciaPendiente(rec._mirova_horizonte_ms)
-    : "Sin alerta de MIROVA a ±2 min de esta pasada, o sólo una de 0,05 MW o menos. La misma pasada pudo salir en el tramo vecino de la órbita: si hay otra fila del mismo satélite a 5 o 6 min, mírala. No la invalida: la mayoría de estos casos son "
+    : sinFila ? TXT_MIROVA_SIN_FILA
+    : "Sin alerta de MIROVA a ±2 min de esta pasada, o sólo una de 0,05 MW o menos. No la invalida: la mayoría de estos casos son "
       + "anomalías térmicas reales bajo el umbral que MIROVA publica.";
   return tdMir;
 }
@@ -1914,7 +1923,7 @@ function latestDetection(records, includeFar = false, innerKm = 10, diurnas = fa
                // S132 R3 — si MIROVA publicó algo en esa pasada (CONS ∪ OCR, A11).
                mirova: !!r._mirova_confirmed,
                // S215 (A-302): la copia de la referencia de MIROVA todavía no llega a esta pasada (marcarReferenciaPendiente).
-               mirovaPendiente: !!r._mirova_pendiente, mirovaHorizonteMs: r._mirova_horizonte_ms ?? null };
+               mirovaPendiente: !!r._mirova_pendiente, mirovaHorizonteMs: r._mirova_horizonte_ms ?? null, mirovaSinFila: !!r._mirova_sin_fila };
     }
   }
   return best;
@@ -3853,7 +3862,7 @@ function renderDetail() {
   if (panelGrafico && typeof HistoriaAtras !== "undefined") HistoriaAtras.montar(panelGrafico, v, {   // S242: «Ver un año antes»
     recordsHoy: d.records, enPeriodo: enPeriodo.some(r => r._atras),
     preparar: recs => {   // como loadVolcano deja los demás
-      if (v.fuente === "sombra_34") derivarClaseSombra(recs);
+      if (v.fuente === "sombra_34") derivarClaseSombra(recs); else if (window.PasadaPartida) PasadaPartida.ocultar(recs);
       enrichWithMirovaConfirmation(recs, d.mirovaRecords || []);
       marcarReferenciaPendiente(recs, d.mirovaRecords || [], d.mirovaPasadas || null, d.mirovaGenerado || null);
       if (v.crater_activo) medirDesdeCraterActivo(recs, v); if (window.DiurnoTablero) DiurnoTablero.marcar(recs, v.lat, v.lon);
@@ -5365,6 +5374,7 @@ function historiaEvol(v, innerKm) {
     h.promesa = fetchJSON(BASE_PATH + "data/mirova_equivalent/" + v.name + ".json").then(data => {
       const recs = data && data.records;
       if (!recs) { h.estado = "fallo"; h.reintentarMs = Date.now() + 60000; return; }
+      if (typeof PasadaPartida !== "undefined") PasadaPartida.ocultar(recs);   // S251: como loadVolcano
       // mismo enriquecimiento que loadVolcano: _mirova_confirmed exime de los filtros de artefacto
       enrichWithMirovaConfirmation(recs, (allData[v.name] || {}).mirovaRecords || []);
       marcarReferenciaPendiente(recs, (allData[v.name] || {}).mirovaRecords || [], (allData[v.name] || {}).mirovaPasadas || null, (allData[v.name] || {}).mirovaGenerado || null);   // S215 (A-302)
@@ -6481,7 +6491,7 @@ const COLUMNAS_CSV = (() => {
     "triggered_test1","n_test1_pixels","test1_k_observed",
     "primary_cluster_n_pixels","primary_cluster_vrp_mw","primary_cluster_dist_km","primary_cluster_dist_origen",
     "discarded_reason","granule",
-    "pasada_diurna", "motivo_vacio"   // S193: al final, para no correr las columnas de siempre; «si» = Sol sobre el horizonte (diurno.js). R5FB-105 (S228): por qué la vía no midió la escena; sin él, su 0 MW se lee como noche tranquila
+    "pasada_diurna", "motivo_vacio", "pasada_parcial"   // S193: al final, para no correr las columnas de siempre; «si» = Sol sobre el horizonte (diurno.js). R5FB-105 (S228): por qué la vía no midió la escena; sin él, su 0 MW se lee como noche tranquila
   ];
 })();
 function valoresCsv(r) {   // valores sin comillas: las pone Descargas.campoCsv al escribir, una sola vez
@@ -6504,7 +6514,8 @@ function valoresCsv(r) {   // valores sin comillas: las pone Descargas.campoCsv 
       primary_cluster_vrp_mw: pc.vrp_mw,
       primary_cluster_dist_km: pc.centroid_dist_km,
       primary_cluster_dist_origen: origenClaseDePasada(r),   // S216 (R4): «centro» (de MIROVA) o «crater»
-      pasada_diurna: r._diurna === true ? "si" : "no", motivo_vacio: r.diag_codigo_mirova ? r.diag_codigo_mirova.motivo_vacio : null,
+      pasada_diurna: r._diurna === true ? "si" : "no", pasada_parcial: r._pasada_parcial === true ? "si" : "no",   // S251: NASA la partió en dos archivos y éste es el menos completo (pasada_partida.js); el tablero muestra el otro
+      motivo_vacio: r.diag_codigo_mirova ? r.diag_codigo_mirova.motivo_vacio : null,
     };
     return COLUMNAS_CSV.map(h => flat[h]);
 }
@@ -6576,11 +6587,12 @@ async function leerSerieCompleta(v) {
     records = recs(s) || [];
     enrichWithMirovaConfirmation(records, (allData[v.name] || {}).mirovaRecords || []);   // como loadVolcano: exime de los filtros de artefacto
   }
-  if (v.crater_activo) medirDesdeCraterActivo(records, v); DiurnoTablero.marcar(records, v.lat, v.lon);
+  if (v.crater_activo) medirDesdeCraterActivo(records, v); DiurnoTablero.marcar(records, v.lat, v.lon); if (!esPreliminar(v)) PasadaPartida.marcar(records);
   return { records, faltas };
 }
 function filaDeTodo(v, r) {
-  const p = todasPasadasEvol([r], v.inner_radius_km ?? 10)[0] || { estado: "sin_fecha" };
+  // S251: el pedazo menos completo de una pasada va como «parcial» y sin cifra publicada: quien sume no la cuenta dos veces.
+  const p = r._pasada_parcial ? { estado: "parcial" } : todasPasadasEvol([r], v.inner_radius_km ?? 10)[0] || { estado: "sin_fecha" };
   // Dos potencias y no una: con una sola columna, quien la sumara contaba también el calor de fuera del cráter, que el
   // tablero no publica. La publicada vale 0 si la pasada se midió y no se publica; la otra es la que se ve con «Incluir
   // lejanas». Las dos van vacías, y no en 0, si no se pudo medir: un 0 se leería como un volcán tranquilo.
