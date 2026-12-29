@@ -246,6 +246,19 @@ def test_pixeles_en_una_sola_linea_no_botan_la_pasada(monkeypatch, familia):
     assert diag(r)["motivo_vacio"] == "escena_invalida" and r["vrp_mw"] == 0.0 and diag(r)["celdas_sin_dato"] == grilla(familia)["n"] ** 2
 
 
+@pytest.mark.parametrize("familia", FAMILIAS)
+def test_sin_el_recorte_el_error_de_trazado_sigue_saliendo(monkeypatch, familia):
+    """POR QUÉ: sin el recorte, píxeles que no forman ni un triángulo son un archivo dañado. Si el error se callara, la pasada quedaría
+    como no medida por la orilla y nadie iría a mirar el archivo."""
+    from scipy.spatial import QhullError
+    gr = T.granulo(familia)
+    fila = np.zeros(gr[1].shape, bool)
+    fila[45] = True
+    poner(monkeypatch)
+    with pytest.raises(QhullError):
+        T.correr(familia, gr=_solo(gr, fila))
+
+
 def test_los_que_se_cuentan_son_los_que_entran_al_trazado_tambien_sin_las_filas_repetidas(monkeypatch):
     gr = T.granulo("MODIS")
     den = _dentro("MODIS", gr)
