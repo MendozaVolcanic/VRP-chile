@@ -7,6 +7,8 @@ no bajó no es una noche tranquila: si entrara a la historia, taparía lo que ya
 
 REGLAS.
 - De cada volcán y día se usa el intento más alto en que salió completo.
+- Un trabajo con `resumen.json` ilegible, o un día completo cuyo record no está en el archivo del volcán (disco lleno al
+  copiar), cuenta como faltante; se avisa y se sigue con los demás.
 - El mismo volcán y día completo en dos corridas distintas se rehúsa, igual que en unir_trozos.py.
 - Lo que falta se mide contra lo PEDIDO (--volcanes y --ventanas, los del despacho), no contra lo que llegó: un trabajo que
   murió no deja archivo y no se notaría.
@@ -50,6 +52,31 @@ def _seguidos(dias) -> list[list[str]]:
     return out
 
 
+def _leer(d: Path) -> tuple[str, dict]:
+    """(perfil, {volcán: días completos con record en su archivo}) de un trabajo. Lo ilegible se avisa y no se usa."""
+    try:
+        res = json.loads((d / "resumen.json").read_text(encoding="utf-8"))
+        perfil = res["perfil"]
+        completos = {v: {dia for dia, x in dias.items() if x["estado"] == "completo"} for v, dias in res["volcanes"].items()}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+        print(f"AVISO: {d.name}: resumen.json no se puede leer ({type(e).__name__}); el trabajo cuenta como incompleto")
+        return "", {}
+    for v, dias in completos.items():
+        if not dias:
+            continue
+        try:
+            con_record = {r["datetime_utc"][:10] for r in json.loads((d / f"{v}.json").read_text(encoding="utf-8"))["records"]}
+        except (OSError, ValueError, KeyError, TypeError) as e:
+            print(f"AVISO: {d.name}: {v}.json no se puede leer ({type(e).__name__}); sus días cuentan como incompletos")
+            con_record = set()
+        if con_record and dias - con_record:
+            print(f"AVISO: {d.name}: {v} sin records en {sorted(dias - con_record)}, dados por completos en el resumen")
+        elif not con_record:
+            print(f"AVISO: {d.name}: {v} sin records en el archivo")
+        completos[v] = dias & con_record
+    return perfil, completos
+
+
 def separar(corridas, salida, perfil: str, volcanes: str, ventanas: str) -> dict:
     """Escribe <salida>/trozo-<V>-<i>-<a>_<b>-intento-<n>/<V>.json y devuelve {volcán: [días que faltan]}."""
     salida = Path(salida)
@@ -62,13 +89,11 @@ def separar(corridas, salida, perfil: str, volcanes: str, ventanas: str) -> dict
             m = PAT.match(d.name)
             if not m:
                 continue
-            res = json.loads((d / "resumen.json").read_text(encoding="utf-8"))
-            if res["perfil"] != perfil:
-                raise Rehusado(f"REHUSADO: {d.name} es del perfil {res['perfil']!r}")
-            for v, dias in res["volcanes"].items():
-                for dia, x in dias.items():
-                    if x["estado"] != "completo":
-                        continue
+            suyo, completos = _leer(d)
+            if suyo and suyo != perfil:
+                raise Rehusado(f"REHUSADO: {d.name} es del perfil {suyo!r}")
+            for v, dias in completos.items():
+                for dia in dias:
                     previo = mejor.get((v, dia))
                     if previo and previo[2] != corrida.name:
                         raise Rehusado(f"REHUSADO: {v} {dia} está completo en dos corridas ({previo[2]} y {corrida.name})")

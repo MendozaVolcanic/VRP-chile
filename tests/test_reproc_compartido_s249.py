@@ -16,6 +16,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+import requests
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -78,6 +79,7 @@ class Nasa:
         self.catalogo, self.centros = [], {}
         self.entregas, self.intentos = [], []
         self.caidas, self.danadas, self.rechaza, self.busqueda_caida = set(), set(), False, None
+        self.estado_http, self.cortes = None, 0        # código con que rechaza toda bajada; búsquedas VNP02MOD que no conectan
 
     def imagen(self, corto, ini, centro):
         t = datetime.strptime(ini, "%Y-%m-%d %H:%M")
@@ -93,6 +95,9 @@ class Nasa:
         o, s, e, n = bounding_box
         if self.busqueda_caida and s <= POS[self.busqueda_caida][0] <= n:
             raise RuntimeError("HTTP 500 del catálogo")
+        if short_name == "VNP02MOD" and self.cortes:
+            self.cortes -= 1
+            raise requests.exceptions.ConnectionError("el catálogo no responde")
         lo = datetime.strptime(temporal[0][:10], "%Y-%m-%d")
         hi = datetime.strptime(temporal[1][:10], "%Y-%m-%d") + timedelta(hours=23, minutes=59, seconds=59)
         return [g for c, g, (la, lx) in self.catalogo if c == short_name and g.ini <= hi and g.fin >= lo
@@ -104,6 +109,8 @@ class Nasa:
             self.intentos.append(g.nombre)
             if self.rechaza:
                 raise fetch.EarthdataCredentialError("EARTHDATA_CREDENTIAL_INVALID")
+            if self.estado_http:
+                raise RuntimeError(f"Download failed for https://x/{g.nombre}. Status code: {self.estado_http}")
             if g.nombre in self.caidas:
                 raise RuntimeError("Download failed: respuesta cortada")
             p = Path(local_path) / g.nombre
@@ -309,7 +316,7 @@ def test_se_detiene_solo_antes_de_que_lo_corte_el_reloj(nasa, monkeypatch):
     assert e["Lascar"][D1] == "completo"
 
 
-def test_sin_la_marca_de_la_via_el_volcan_entero_queda_incompleto(nasa, monkeypatch):
+def _llaima_sin_via(monkeypatch):
     real = store.append_record
 
     def sin_marca(v, r, **k):
@@ -317,6 +324,76 @@ def test_sin_la_marca_de_la_via_el_volcan_entero_queda_incompleto(nasa, monkeypa
             r = {**r, "via_codigo_mirova": "sin_grilla"}
         return real(v, r, **k)
     monkeypatch.setattr(store, "append_record", sin_marca)
+
+
+def test_en_cualquier_punto_en_que_muera_no_hay_un_dia_completo_sin_comprobar(nasa, monkeypatch):
+    """Si el runner corta el trabajo, lo último escrito en disco es lo que se sube. Se mira cada versión de resumen.json,
+    no sólo la final: ninguna puede dar por completo un día medido con el detector antiguo."""
+    _llaima_sin_via(monkeypatch)
+    versiones, reemplazar = [], RC.os.replace
+
+    def espia(a, b):
+        reemplazar(a, b)
+        if Path(b).name == "resumen.json":
+            versiones.append(json.loads(Path(b).read_text(encoding="utf-8")))
+    monkeypatch.setattr(RC.os, "replace", espia)
+    _compartido(nasa)
+    assert len(versiones) >= 7                                             # al partir y tras cada volcán y día
+    assert all("completo" not in _estados(r)["Llaima"].values() for r in versiones)
+    assert _estados(versiones[-2])["Villarrica"][D2] == "completo"          # control: lo bueno sí se rescata
+
+
+def test_disco_lleno_al_escribir_el_resumen_conserva_el_anterior(nasa, monkeypatch):
+    real, n = Path.write_text, [0]
+
+    def lleno(p, *a, **k):
+        if p.name.startswith("resumen.json"):
+            n[0] += 1
+            if n[0] == 3:
+                p.write_bytes(b"")
+                raise OSError(28, "No space left on device")
+        return real(p, *a, **k)
+    monkeypatch.setattr(Path, "write_text", lleno)
+    with pytest.raises(OSError):
+        _compartido(nasa)
+    res = json.loads((nasa.tmp / "resumen.json").read_text(encoding="utf-8"))
+    assert _estados(res)["Lascar"][D1] == "completo" and res["terminado"] is False
+
+
+@pytest.mark.parametrize("cortes,estado", [(1, "completo"), (2, "incompleto")])
+def test_una_busqueda_que_no_conecta_en_el_ensayo_se_vuelve_a_hacer_en_la_corrida(nasa, monkeypatch, cortes, estado):
+    """La lista vacía de una búsqueda fallida no se guarda: servida en la corrida, sería «no pasó ningún satélite» sin
+    falla anotada, o sea una noche sin mirar dada por completa. Si tampoco conecta en la corrida, el día queda incompleto."""
+    monkeypatch.setenv("VRP_BUSQUEDA_VENTANA", "0")
+    nasa.cortes = cortes
+    _, res = _compartido(nasa, dias=(D1,), volcanes=["Villarrica", "Llaima"])
+    for v in ("Villarrica", "Llaima"):
+        assert res["volcanes"][v][D1]["estado"] == estado
+        sensores = {r["sensor"] for r in _records(nasa.tmp / "compartido", v)}
+        assert ("VIIRS_SNPP_750" in sensores) == (estado == "completo")
+
+
+@pytest.mark.parametrize("http", [401, 403])
+def test_el_ensayo_no_cuenta_como_bajada_buena(nasa, http):
+    """fetch corta la corrida si NASA rechaza todo y nada bajó bien antes. El ensayo no baja nada: si contara, un permiso
+    vencido pasaría por fallas sueltas y el trabajo seguiría golpeando a NASA con él."""
+    nasa.estado_http = http
+    codigo, res = _compartido(nasa)
+    assert codigo == 1 and res["terminado"] is False
+    assert _estados(res)["Villarrica"] == {D1: "sin_intentar", D2: "sin_intentar"}
+
+
+def test_medir_el_disco_no_tapa_el_error_de_la_bajada(nasa):
+    def download(granulos, local_path):
+        Path(local_path).rmdir()                                           # la carpeta desaparece y además falla la bajada
+        raise RuntimeError("el error de verdad")
+    nasa.download = download
+    with pytest.raises(RuntimeError, match="el error de verdad"):
+        RC.Compartidas(fetch, nasa.tmp / "comun").download([nasa.catalogo[0][1]])
+
+
+def test_sin_la_marca_de_la_via_el_volcan_entero_queda_incompleto(nasa, monkeypatch):
+    _llaima_sin_via(monkeypatch)
     codigo, res = _compartido(nasa)
     assert codigo == 3 and set(_estados(res)["Llaima"].values()) == {"incompleto"}
     assert set(_estados(res)["Villarrica"].values()) == {"completo"}

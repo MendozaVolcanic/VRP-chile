@@ -25,7 +25,8 @@ CÓMO, sin copiar nada de la detección ni de la búsqueda:
      porque scripts/geo_vecina.py puede volver a pedirla.
 
 QUÉ QUEDA ESCRITO. `resumen.json` parte con todos los volcán-día en `sin_intentar` y cada uno pasa a `completo` sólo si no
-tuvo ninguna falla. POR QUÉ por día y no por trabajo: con la imagen compartida un archivo malo toca a muchos volcanes, y
+tuvo ninguna falla y sus records son de la vía. Todo se comprueba ANTES de escribirlo: si el runner corta el trabajo, lo
+último escrito es lo que se sube y se une. POR QUÉ por día y no por trabajo: con la imagen compartida un archivo malo toca a muchos volcanes, y
 botar el trabajo entero perdería cientos de noches buenas; aceptarlo entero publicaría una noche sin mirar como 0 MW. El
 unidor (experiments/_s249_compartida/separar_trozos.py) toma sólo los días completos y lista los demás.
 
@@ -37,6 +38,7 @@ import argparse
 import contextlib
 import copy
 import json
+import os
 import sys
 import time
 from collections import Counter, defaultdict
@@ -89,9 +91,15 @@ class Compartidas:
                 self._ea.download(faltan, local_path=str(self.carpeta), **k)
             finally:
                 self.bajadas.update(n for n in map(_nombre, faltan) if (self.carpeta / n).exists())
-                self.max_mb = max(self.max_mb, sum(p.stat().st_size for p in self.carpeta.iterdir() if p.is_file()) // 10**6)
+                self._medir()
         rutas = [self.carpeta / _nombre(g) for g in granulos]
         return [p for p in rutas if p.exists()]
+
+    def _medir(self) -> None:
+        """Sólo informa el disco usado: corre también cuando la bajada falló y no puede cambiar ese error por uno propio (un
+        temporal que desaparece mientras se mide)."""
+        with contextlib.suppress(OSError):
+            self.max_mb = max(self.max_mb, sum(p.stat().st_size for p in self.carpeta.iterdir() if p.is_file()) // 10**6)
 
     def bajar_par(self, granulos, destino):
         """POR QUÉ se recuerda la que falló: fetch ya gastó sus 4 intentos (casi 2 minutos). Repetirlos por cada volcán que
@@ -192,12 +200,12 @@ class EstadoPorVolcan:
                 self.apagada.add(volcan)
 
 
-def _motivos(fallas, incidencias, volcan: str, dia: str) -> list[str]:
-    """Lo que hoy hace salir en rojo a run_pipeline.py --estricto-cobertura, para este volcán y día."""
-    out = [f"{f['etapa']} {f['plataforma']} {f.get('pasada') or ''}: {f['motivo']}" for f in fallas
-           if (f["volcan"], f["fecha"]) == (volcan, dia)]
+def _motivos(fallas, incidencias) -> list[str]:
+    """Lo que hoy hace salir en rojo a run_pipeline.py --estricto-cobertura, de lo anotado mientras corría este volcán y
+    día (todo, aunque viniera sin rótulo: ante la duda, incompleto)."""
+    out = [f"{f['etapa']} {f['plataforma']} {f.get('pasada') or ''}: {f['motivo']}" for f in fallas]
     return out + [f"{i['tipo']} {i['plataforma'] or ''} {i.get('pasada') or ''}: {i['motivo']}" for i in incidencias
-                  if (i["volcan"], i["fecha"]) == (volcan, dia) and i["cuenta_estricto"]]
+                  if i["cuenta_estricto"]]
 
 
 def _sumar_plataformas(acumulado: dict, antes: dict, ahora: dict) -> None:
@@ -215,13 +223,13 @@ def _sin_ceros(plataformas: dict) -> dict:
     return {p: c for p, c in plataformas.items() if c["con_granulos"] or c["sin_granulos"] or c["retirada"]}
 
 
-def _via(volcan: str, records: list, minimo: float) -> list[str]:
-    """C-vía por volcán. POR QUÉ no por trabajo: con 42 volcanes juntos, uno entero medido con el detector antiguo quedaría
-    bajo el 10 % que se tolera en 2025."""
+def _via(records: list, minimo: float) -> list[str]:
+    """C-vía de un volcán y un día. POR QUÉ no por trabajo: con 42 volcanes juntos, uno entero medido con el detector
+    antiguo quedaría bajo el 10 % que se tolera en 2025. POR QUÉ no al final: un trabajo cortado antes dejaría días dados
+    por completos sin haberlo comprobado."""
     import controles_via as CV
     c = Counter((CV.sensor(r.get("sensor")), str(r.get("via_codigo_mirova"))) for r in records if CV.sensor(r.get("sensor")))
     codigo, lineas = CV.revisar(c, "via", minimo)
-    print(f"C-vía {volcan}: " + " | ".join(lineas))
     return [f"C-vía: {x}" for x in lineas if x.startswith("::error::")] if codigo else []
 
 
@@ -252,8 +260,11 @@ def correr(nombres, dias, resumen, cobertura_dir, minimo: float = 1.0, minutos_m
     def escribir():
         ruta = Path(resumen)
         ruta.parent.mkdir(parents=True, exist_ok=True)
-        ruta.write_text(json.dumps({"perfil": rp.vrp_profile.PROFILE_NAME, "terminado": terminado, "volcanes": estado,
+        # Se escribe aparte y se cambia de una vez: con el disco lleno queda el resumen anterior, no uno vacío.
+        nuevo = ruta.with_name(ruta.name + ".tmp")
+        nuevo.write_text(json.dumps({"perfil": rp.vrp_profile.PROFILE_NAME, "terminado": terminado, "volcanes": estado,
                                     "imagenes": imagenes.cuenta()}, ensure_ascii=False, indent=1), encoding="utf-8")
+        os.replace(nuevo, ruta)
 
     def un_dia(fecha, dia) -> bool:
         """False si hay que detener el trabajo."""
@@ -271,6 +282,7 @@ def correr(nombres, dias, resumen, cobertura_dir, minimo: float = 1.0, minutos_m
                 print(f"::warning::tiempo agotado antes de {nombre} {dia}: lo que falta queda sin intentar")
                 return False
             antes, error, seguir = copy.deepcopy(fetch._PLATAFORMAS), [], True
+            nf, ni = len(fetch._FALLAS), len(fetch._INCIDENCIAS)
             with por_volcan.de(nombre):
                 try:
                     rp.process_date(v, fecha, nighttime_only=nocturno, overwrite=True)
@@ -282,11 +294,13 @@ def correr(nombres, dias, resumen, cobertura_dir, minimo: float = 1.0, minutos_m
                     print(f"::error::{nombre} {dia}: {type(e).__name__}: {str(e)[:200]}")
                     error, hubo_error = [f"{type(e).__name__}: {str(e)[:150]}"], True
             _sumar_plataformas(plataformas[nombre], antes, fetch._PLATAFORMAS)
-            motivos = error + _motivos(fetch._FALLAS, fetch._INCIDENCIAS, nombre, dia)
+            motivos = error + _motivos(fetch._FALLAS[nf:], fetch._INCIDENCIAS[ni:])
+            del_dia = [r for r in store.get_records(nombre) if r["datetime_utc"][:10] == dia]
             # Cada noche pasan varios satélites sobre cada volcán: un día sin un solo record es un catálogo vacío o una
             # falla que nadie anotó, no una noche tranquila.
-            if not motivos and not any(r["datetime_utc"][:10] == dia for r in store.get_records(nombre)):
+            if not motivos and not del_dia:
                 motivos = ["ningún record en todo el día"]
+            motivos += _via(del_dia, minimo) if del_dia else []
             estado[nombre][dia] = {"estado": "incompleto" if motivos else "completo", "motivos": motivos}
             imagenes.termino(nombre)
             escribir()
@@ -309,10 +323,6 @@ def correr(nombres, dias, resumen, cobertura_dir, minimo: float = 1.0, minutos_m
         codigo = max(codigo, rp.informar_cobertura(suyas[0], ruta_json=str(Path(cobertura_dir) / f"cobertura_{n}.json"),
                                                    estricto=True, plataformas=_sin_ceros(plataformas[n]),
                                                    incidencias=suyas[1], busquedas=suyas[2]))
-        fuera = _via(n, store.get_records(n), minimo)
-        for x in estado[n].values() if fuera else ():
-            if x["estado"] == "completo":
-                x.update(estado="incompleto", motivos=fuera)
     escribir()
     malos = {f"{n} {d}": x for n, ds in estado.items() for d, x in ds.items() if x["estado"] != "completo"}
     for k, x in malos.items():
@@ -331,12 +341,11 @@ def main(argv=None) -> int:
     ap.add_argument("--tramos", required=True, help="AAAA-MM-DD:AAAA-MM-DD separados por espacio")
     ap.add_argument("--resumen", required=True)
     ap.add_argument("--cobertura-dir", required=True)
-    ap.add_argument("--minimo", type=float, default=1.0, help="C-vía mínima por volcán y sensor")
+    ap.add_argument("--minimo", type=float, default=1.0, help="C-vía mínima por volcán, día y sensor")
     ap.add_argument("--minutos-max", type=float, default=None, help="se detiene solo y deja escrito lo que faltó")
     a = ap.parse_args(argv)
     if not a.profile.startswith(PREFIJO):
         ap.error(f"el perfil {a.profile!r} no empieza por {PREFIJO!r}")
-    import os
     os.environ["VRP_PROFILE"] = a.profile        # pipeline/profile.py lo lee al importarse, dentro de correr()
     from pipeline import profile
     if profile.PROFILE_NAME != a.profile or profile.DATA_SUBDIR != a.profile:

@@ -103,6 +103,27 @@ def test_un_trabajo_que_murio_sin_dejar_nada_sale_como_faltante(tmp_path):
         "Calbuco": ["2026-04-02"], "Osorno": ["2026-04-01", "2026-04-02"]}
 
 
+@pytest.mark.parametrize("dano", ["", "{", "{}", "[]"])
+def test_un_resumen_ilegible_deja_ese_trabajo_incompleto_y_sigue_con_los_demas(tmp_path, capsys, dano):
+    run = tmp_path / "run1"
+    _trabajo(run, 1, "2026-04-01", "2026-04-01", 1, {"Calbuco": {"2026-04-01": C}})
+    _trabajo(run, 2, "2026-04-02", "2026-04-02", 1, {"Calbuco": {"2026-04-02": C}})
+    (run / "compartido-1-2026-04-01_2026-04-01-intento-1" / "resumen.json").write_text(dano, encoding="utf-8")
+    assert ST.separar([run], tmp_path / "sep", PERFIL, "Calbuco", "2026-04-01:2026-04-02") == {"Calbuco": ["2026-04-01"]}
+    assert "compartido-1-2026-04-01" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("dano", [None, "{", '{"volcano": "Calbuco", "records": []}'])
+def test_un_dia_completo_sin_sus_records_en_el_archivo_no_entra(tmp_path, capsys, dano):
+    """Disco lleno al copiar: el resumen llega y el archivo del volcán no, o llega cortado."""
+    run = tmp_path / "run1"
+    _trabajo(run, 1, "2026-04-01", "2026-04-01", 1, {"Calbuco": {"2026-04-01": C}, "Osorno": {"2026-04-01": C}})
+    f = run / "compartido-1-2026-04-01_2026-04-01-intento-1" / "Calbuco.json"
+    f.unlink() if dano is None else f.write_text(dano, encoding="utf-8")
+    assert ST.separar([run], tmp_path / "sep", PERFIL, "Calbuco,Osorno", "2026-04-01:2026-04-01") == {"Calbuco": ["2026-04-01"]}
+    assert "Calbuco" in capsys.readouterr().out
+
+
 def test_rehusa_el_mismo_dia_completo_en_dos_corridas_y_un_perfil_ajeno(tmp_path):
     for r in ("run1", "run2"):
         _trabajo(tmp_path / r, 1, "2026-04-01", "2026-04-01", 1, {"Calbuco": {"2026-04-01": C}})
@@ -159,7 +180,7 @@ def test_nada_se_sube_sin_haber_tachado_el_token_en_todo_lo_que_se_sube():
     tachar, subidas = _i("tachar_secreto_log.py"), [i for i, p in enumerate(pasos) if "upload-artifact" in p.get("uses", "")]
     assert len(subidas) == 2 and min(subidas) > tachar
     assert all("steps.tachar.outcome == 'success'" in pasos[i]["if"] for i in subidas)
-    for archivo in ("pipeline.log", "cobertura/*.json", "resumen.json"):
+    for archivo in ("pipeline.log", "cobertura/*.json", "resumen.json", 'data/"${{ github.event.inputs.profile }}"/*.json'):
         assert archivo in pasos[tachar]["run"], archivo
 
 
@@ -168,6 +189,45 @@ def test_un_trabajo_en_rojo_igual_entrega_sus_dias_completos_con_el_resumen():
     assert "always()" in p["if"]
     junta = _pasos()[_i("mkdir -p entrega")]["run"]
     assert "resumen.json" in junta and "always()" in _pasos()[_i("mkdir -p entrega")]["if"]
+
+
+def test_si_un_archivo_no_se_puede_juntar_el_paso_lo_dice():
+    junta = _pasos()[_i("mkdir -p entrega")]["run"]
+    assert "|| true" not in junta and "\\;" not in junta                    # find con \\; sale 0 aunque la copia falle
+
+
+def test_el_plan_se_rehusa_antes_de_repartir_si_hay_otro_reproceso():
+    d = yaml.safe_load(WF.read_text(encoding="utf-8"))
+    pasos = d["jobs"]["plan"]["steps"]
+    i = next(i for i, p in enumerate(pasos) if "otra_corrida.py" in p.get("run", ""))
+    assert i < next(i for i, p in enumerate(pasos) if p.get("id") == "split") and "if" not in pasos[i]
+    assert d["jobs"]["plan"]["permissions"] == {"contents": "read", "actions": "read"} and "GH_TOKEN" in pasos[i]["env"]
+    assert "${{" not in d["concurrency"]["group"]                           # tampoco dos de éste con perfiles distintos
+
+
+@pytest.mark.parametrize("estado,codigo", [("completed", 0), ("in_progress", 1), ("queued", 1), ("waiting", 1)])
+def test_otra_corrida_activa(estado, codigo):
+    import otra_corrida as OC
+    pedidos = []
+
+    def gh(cmd, **k):
+        pedidos.append(cmd)
+        return json.dumps([{"databaseId": 7, "status": "completed"}, {"databaseId": 8, "status": estado}])
+    assert OC.main("a/b", ejecutar=gh) == codigo
+    assert any("reproc-historia-via.yml" in c for c in pedidos)
+
+
+def test_si_no_se_puede_consultar_tambien_se_rehusa():
+    import otra_corrida as OC
+
+    def gh(cmd, **k):
+        raise OC.subprocess.CalledProcessError(1, cmd)
+    assert OC.main("a/b", ejecutar=gh) == 1
+
+
+def test_el_minimo_del_reparto_llega_a_la_orden():
+    p = _pasos()[_i("scripts/reproc_compartido.py")]
+    assert '--minimo "$MINIMO"' in p["run"] and p["env"]["MINIMO"] == "${{ matrix.job.minimo }}"
 
 
 def test_la_orden_corre_con_corte_propio_antes_que_el_del_paso():
