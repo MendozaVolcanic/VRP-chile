@@ -27,13 +27,15 @@ APAGADO = {"ENABLE_V375_TECHO_367K": False, "ENABLE_V375_CAJA_CENTRO": False, "E
            "ENABLE_V375_CAJA_CAULLE": False, "ENABLE_V375_DIA_20_15": False, "ENABLE_V375_PISO_DIA_004": False,
            "ENABLE_V375_SIN_CORTE_REFLEJO": False, "ENABLE_VIIRS_FONDO_DESDE_SUR": False, "MODIS_BANDA32_NOCHE": "apagada", "MODIS_BANDA32_DIA": "apagada",
            "ENABLE_MODIS_CAJA_PROPIA": False, "ENABLE_MODIS_SIN_CORTE_REFLEJO": False}
+# S251: las tres de la orilla de la grilla tienen su propia prueba (tests/test_recorte_cuadro_s251.py); aquí van apagadas
+DE_S251 = dict.fromkeys(("ENABLE_RECORTE_CUADRO_GRILLA", "ENABLE_MODIS_SIN_CORTE_MEDIA_ESCENA", "ENABLE_MODIS_FONDO_NULO_POR_VECINAS"), False)
 TODO = {k: ("paper" if "BANDA32" in k else True) for k in APAGADO}
 NOCHE, DIA, REFLEJO = (120.0, 90.0), (40.0, 90.0), (20.0, 180.0)   # cenit y azimut del Sol; REFLEJO da 0 grados
 
 
 @pytest.fixture(autouse=True)
 def _apagadas(monkeypatch):
-    for k, v in APAGADO.items():
+    for k, v in {**APAGADO, **DE_S251}.items():
         monkeypatch.setattr(PERFIL, k, v)
 
 
@@ -123,7 +125,7 @@ def test_la_marca_tambien_va_en_la_escena_no_medida(monkeypatch):
 @pytest.mark.parametrize("clave", sorted(APAGADO))
 def test_cada_interruptor_enciende_solo_su_regla(clave):
     from types import SimpleNamespace
-    una = SimpleNamespace(ENABLE_V375_SATURADAS_AL_TECHO=True, **dict(APAGADO, **{clave: TODO[clave]}))
+    una = SimpleNamespace(ENABLE_V375_SATURADAS_AL_TECHO=True, ENABLE_MODIS_FILAS_GRADOS_FONDO=True, **DE_S251, **dict(APAGADO, **{clave: TODO[clave]}))
     vistas = {x for f in ("VIIRS375", "VIIRS750", "MODIS") for d in (0, 1) for v in ("Copahue", "PuyehueCordonCaulle")
               for x in RG.vigentes(una, f, v, d)}
     assert len(vistas) == 1, vistas
@@ -533,9 +535,10 @@ def test_el_perfil_nuevo_enciende_lo_que_cumplio_su_prueba__sellada(monkeypatch)
                                                     ENABLE_MODIS_SIN_CORTE_REFLEJO=False)
 
 
-@pytest.mark.parametrize("perfil", ["mirova_equivalent", "_s172_retro_s248", "_s172_retro_s250"])
+@pytest.mark.parametrize("perfil", ["mirova_equivalent", "_s172_retro_s248", "_s172_retro_s250", "_s172_retro_s251"])
 def test_las_claves_del_yaml_son_las_que_lee_el_codigo(perfil):
-    """A89: el valor que resuelve pipeline.profile es el que arma de_thresholds, y las claves están escritas en el YAML."""
+    """A89: el valor que resuelve pipeline.profile es el que arma de_thresholds, y las claves están escritas en el YAML.
+    S251: las tres nuevas no están en los perfiles de antes (ahí valen apagadas); el que las lleva las escribe."""
     import subprocess
     codigo = ("import json, pipeline.profile as p, pipeline.reglas_mirova as r; f = r.de_thresholds(p._load_profile()['thresholds']); "
               "print('@@' + json.dumps([[k, getattr(p, k), getattr(f, k), c in p._t] for k, c in r.CLAVES.items()]))")
@@ -543,7 +546,8 @@ def test_las_claves_del_yaml_son_las_que_lee_el_codigo(perfil):
     assert s.returncode == 0, s.stderr
     filas = json.loads(s.stdout.split("@@")[1])
     assert set(APAGADO) <= {k for k, *_ in filas}
-    assert all(a == b and escrita for _, a, b, escrita in filas), filas
+    sin_escribir = set() if perfil == "_s172_retro_s251" else set(DE_S251)
+    assert all(a == b for _, a, b, _ in filas) and {k for k, *_, escrita in filas if not escrita} == sin_escribir, filas
 
 
 @pytest.mark.parametrize("malo", [True, "si", "banda32", None])

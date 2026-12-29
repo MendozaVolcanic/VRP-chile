@@ -310,6 +310,7 @@ PERFILES_CON_TECHO_Y_VIA_375 = frozenset({
     "mirova_equivalent",
     "_s172_retro_s248",   # S249: rehace la historia de los 11 con el detector vigente completo
     "_s172_retro_s250",   # S250: el mismo más las reglas de MIROVA en prueba (D42 a D46)
+    "_s172_retro_s251",   # S251: el de S250 más las tres de la orilla de la grilla (D48 y D49)
     "_f70_a", "_f70_b", "_s124_kernelbg_ab", "_s124_villarrica_op_ab", "_s125_cloudmask_off", "_s125_cloudmask_on",
     "_s125_mag_a", "_s125_mag_b", "_s125_mag_c", "_s125_mag_control", "_s125_viirs_e", "_s125_viirs_f",
     "_s125_viirs_g", "_s135_ab_a_control", "_s135_ab_b_nokeeppeak", "_s135_ab_c_cond", "_s135_ab_d_ambos",

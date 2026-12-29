@@ -988,6 +988,18 @@ MODIS_BANDA32_DIA: str = _variante_b32(_t, "modis_banda32_dia")
 ENABLE_MODIS_CAJA_PROPIA: bool = bool(_t.get("enable_modis_caja_propia", False))
 ENABLE_MODIS_SIN_CORTE_REFLEJO: bool = bool(_t.get("enable_modis_sin_corte_reflejo", False))
 
+# S251, tres reglas más sobre la orilla de la grilla (D48 y D49), EN PRUEBA y apagadas en producción; sólo las enciende el perfil de
+# reproceso _s172_retro_s251. POR QUÉ: MIROVA bota el suelo de afuera de su grilla antes de interpolar; con eso la vía recupera
+# 34 alertas y no enciende ninguna pasada quieta de 7.823, pero su prueba en pasadas no vistas está sin leer. Van juntas: el
+# recorte solo deja sin medir focos MODIS que MIROVA mide. Con todas apagadas la vía es bit a bit la de antes. En `_t`.
+#   RECORTE_CUADRO_GRILLA      los tres sensores: entran sólo los píxeles dentro del cuadro de los centros de celda
+#   SIN_CORTE_MEDIA_ESCENA     MODIS no se descarta por tener la mitad o más de la grilla sin dato
+#   FONDO_NULO_POR_VECINAS     MODIS: «fondo no estimado» sólo si ninguna alertada tiene una vecina libre con dato (con
+#                              FILAS_GRADOS_FONDO, que es la que toma el fondo de las vecinas)
+ENABLE_RECORTE_CUADRO_GRILLA: bool = bool(_t.get("enable_recorte_cuadro_grilla", False))
+ENABLE_MODIS_SIN_CORTE_MEDIA_ESCENA: bool = bool(_t.get("enable_modis_sin_corte_media_escena", False))
+ENABLE_MODIS_FONDO_NULO_POR_VECINAS: bool = bool(_t.get("enable_modis_fondo_nulo_por_vecinas", False))
+
 # --- Sensor activation ---
 _s = _cfg["sensors"]
 SENSOR_MODIS: bool = bool(_s.get("modis", True))

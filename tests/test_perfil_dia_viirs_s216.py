@@ -35,7 +35,7 @@ PRODUCCION = "mirova_equivalent"
 SIN_DIA = ("guardia_k_modis", "guardia_k_viirs", "experimental", "experimental_lowT", "experimental_ndc_focus",
            "sombra_34", "sombra_codigo_mirova", "laboratorio")
 # Brazos que declaran el día de VIIRS encendido a propósito (brazos diurnos de los A/B S151, S154 y S190).
-CON_DIA_VIIRS = {"_s172_retro_s248", "_s172_retro_s250", "_s151_ab_diurno_on", "_s154_ab_diurno_k_on", "_s190_ab_diurno_via_on"}
+CON_DIA_VIIRS = {"_s172_retro_s248", "_s172_retro_s250", "_s172_retro_s251", "_s151_ab_diurno_on", "_s154_ab_diurno_k_on", "_s190_ab_diurno_via_on"}
 
 _RESOLVER = """
 import importlib, json, os, sys

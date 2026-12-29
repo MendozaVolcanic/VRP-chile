@@ -52,7 +52,7 @@ from pipeline import profile as _perfil  # noqa: E402
 from pipeline import reglas_mirova as RG  # noqa: E402
 
 PERFIL = "_s172_retro_s248"
-PERFILES = (PERFIL, "_s172_retro_s250")   # S250: el segundo suma las reglas de MIROVA (D42 a D46)
+PERFILES = (PERFIL, "_s172_retro_s250", "_s172_retro_s251")   # S250: el segundo suma D42 a D47; S251: el tercero, D48 y D49 (en prueba)
 LOS_11 = ("Isluga", "Lascar", "Lastarria", "Tupungatito", "PlanchonPeteroa", "NevadosDeChillan", "Copahue", "Llaima",
           "Villarrica", "PuyehueCordonCaulle", "Chaiten")
 CAMPOS_ALTERNATIVO = ("product_version", "granule", "vrp_mw", "n_anomalous_pixels", "via_codigo_mirova", "distance_class",
