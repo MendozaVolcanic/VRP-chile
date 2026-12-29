@@ -58,7 +58,7 @@
 #                 sin la marca el record es el del flag apagado). Sólo VIIRS 375. S220: con alguna muestra al techo en el
 #                 recorte, diag_codigo_mirova.vrp_mw_valor_archivo guarda el vrp_mw del mismo detector con la I04 del
 #                 archivo (sólo diagnóstico; vrp_mw sigue siendo el del techo; null si esa corrida falla).
-#                 Reglas de MIROVA agregadas en S250 (D42 a D47; en producción, sólo las de VIIRS): techo de 367 K, caja sensible propia y
+#                 Reglas de MIROVA agregadas en S250 (D42 a D47; cuáles rigen, en el perfil): techo de 367 K, caja sensible propia y
 #                 umbral de día 20 y 15 en VIIRS 375; banda 32 en el NTI y caja propia en MODIS; sin corte de reflejo en los
 #                 dos. Cuáles rigen lo dice pipeline/reglas_mirova.py y quedan en diag_codigo_mirova.reglas_mirova; con todas
 #                 apagadas el record es el de antes byte a byte y la clave no existe. VIIRS 750 sólo usa la del fondo (D47).

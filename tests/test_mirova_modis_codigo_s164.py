@@ -48,6 +48,13 @@ PASADAS = {p["id"]: p for p in ESPERADO["pasadas"]}
 MODIS = MV.FAMILIAS["MODIS"]
 
 
+@pytest.fixture(autouse=True)
+def _sin_reglas_s250(monkeypatch):
+    """S250: producción lleva reglas nuevas; lo grabado aquí es la vía con la banda 31 y sin esas reglas."""
+    from test_v375_saturadas_al_techo_s217 import sin_reglas_s250
+    sin_reglas_s250(monkeypatch)
+
+
 def _flag(perfil):
     """Lee el flag como lo lee el código: importando pipeline.profile con el perfil elegido (A89)."""
     env = dict(os.environ, VRP_PROFILE=perfil, PYTHONIOENCODING="utf-8")

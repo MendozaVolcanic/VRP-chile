@@ -72,9 +72,10 @@ def test_la_guardia_difiere_de_produccion_solo_en_las_vias_los_sensores_y_la_car
     # lo declara apagado. Texto anterior: sin ENABLE_DAYTIME_VIIRS.
     permitidas = {"DATA_SUBDIR", "PROFILE_NAME", "SENSOR_MODIS", "ENABLE_V375_CODIGO_MIROVA",
                   "ENABLE_V750_CODIGO_MIROVA", "ENABLE_MODIS_CODIGO_MIROVA", "ENABLE_DAYTIME_MODIS", "ENABLE_DAYTIME_VIIRS",
-                  # S250: producción enciende seis reglas de MIROVA en VIIRS (D42, D43, D44 y D47) y este perfil las declara apagadas.
+                  # S250: producción enciende nueve reglas de MIROVA (D42 a D45 y D47) y este perfil las declara apagadas.
                   "ENABLE_V375_TECHO_367K", "ENABLE_V375_CAJA_CENTRO", "ENABLE_V375_CAJA_CAULLE",
-                  "ENABLE_V375_DIA_20_15", "ENABLE_V375_PISO_DIA_004", "ENABLE_VIIRS_FONDO_DESDE_SUR"}
+                  "ENABLE_V375_DIA_20_15", "ENABLE_V375_PISO_DIA_004", "ENABLE_VIIRS_FONDO_DESDE_SUR",
+                  "MODIS_BANDA32_NOCHE", "MODIS_BANDA32_DIA", "ENABLE_MODIS_CAJA_PROPIA"}
     assert distintas <= permitidas, sorted(distintas - permitidas)
     assert {"DATA_SUBDIR", "PROFILE_NAME", "SENSOR_MODIS"} <= distintas
 

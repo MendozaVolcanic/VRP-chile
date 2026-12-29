@@ -205,13 +205,13 @@
   // ── S250: las reglas de MIROVA que se agregaron a la vía (D42, D43, D44 y D47).
   //
   // POR QUÉ: desde que se encienden, la tarde deja de mostrar focos lejanos que no eran del volcán y cambia la potencia de las
-  // pasadas saturadas y de los focos grandes. La historia sigue con el método anterior hasta que se reemplace: sin marca, ese
+  // pasadas saturadas y de los focos grandes; en MODIS (D43 y D45) se ven focos débiles que antes no pasaban. La historia sigue con el método anterior hasta que se reemplace: sin marca, ese
   // escalón se lee como que el volcán bajó. Sale de los DATOS (diag_codigo_mirova.reglas_mirova) y se borra sola cuando la
-  // historia trae las mismas reglas. Una sola línea para los dos VIIRS, porque se encienden juntos. No se marca cada ida y
+  // historia trae las mismas reglas. La línea dice qué sensores cambian; si es en los mismos días, va una sola. No se marca cada ida y
   // vuelta: en los primeros días las pasadas cuya versión definitiva llegó después ya traen las reglas y sus vecinas no.
   // Las vistas la apagan en los volcanes preliminares, que siguen con el método anterior. Prueba: tests/test_encender_viirs_s250.py.
   const COLOR_REGLAS = "#b0bec5";
-  const cambiosReglas = { VIIRS375: [], VIIRS750: [] };   // [{utc, hacia: "nuevas" | "anteriores"}]
+  const cambiosReglas = { VIIRS375: [], VIIRS750: [], MODIS: [] };   // [{utc, hacia: "nuevas" | "anteriores"}]
 
   // Entrada: la primera pasada con reglas que tiene antes una sin ellas. Salida (si se revierten): la primera sin reglas después
   // de la última con ellas. Una escena no medida o que cayó a K no dice nada del método.
@@ -440,35 +440,44 @@
     };
   }
 
+  function sensoresDe(fam) {
+    const v = fam.filter(f => f !== "MODIS");
+    return [v.length === 2 ? "VIIRS" : v.length ? v[0].replace("VIIRS", "VIIRS ") : "", fam.includes("MODIS") ? "MODIS" : ""].filter(Boolean).join(" y ");
+  }
+
   function crearPluginReglas() {
     return {
       id: "cambioReglas",
       afterDatasetsDraw(chart) {
         const x = chart && chart.scales ? chart.scales.x : null, area = chart && chart.chartArea;
         if (!x || x.type !== "time" || !area) return false;
-        const vistos = new Set();
+        const grupos = [];   // cambios de los sensores que muestra el gráfico; los de los mismos días van juntos
         for (const f of Object.keys(cambiosReglas)) {
           if (!muestraSensor(chart, f)) continue;
           for (const c of cambiosReglas[f]) {
-            const t = msDelCambio(c.utc), px = x.getPixelForValue(t);
-            if (t < x.min || t > x.max || !isFinite(px) || vistos.has(c.hacia)) continue;
-            vistos.add(c.hacia);
-            const ctx = chart.ctx;
-            ctx.save();
-            ctx.strokeStyle = ctx.fillStyle = COLOR_REGLAS;
-            ctx.lineWidth = 1.2;
-            if (ctx.setLineDash) ctx.setLineDash(c.hacia === "nuevas" ? [6, 3] : [2, 3]);
-            ctx.beginPath(); ctx.moveTo(px, area.top); ctx.lineTo(px, area.bottom); ctx.stroke();
-            if (ctx.setLineDash) ctx.setLineDash([]);
-            ctx.font = "10px sans-serif";
-            // cerca del borde derecho el rótulo va a la izquierda de la línea: el cambio reciente queda siempre ahí
-            const derecha = px > (area.left + area.right) / 2;
-            ctx.textAlign = derecha ? "right" : "left";
-            ctx.fillText(c.hacia === "nuevas" ? "VIIRS: cambio de método" : "VIIRS: vuelve el método anterior", px + (derecha ? -3 : 3), area.top + 22);
-            ctx.restore();
+            const t = msDelCambio(c.utc), g = grupos.find(q => q.hacia === c.hacia && Math.abs(q.t - t) <= FUSION_MS);
+            if (g) { g.t = Math.min(g.t, t); g.fam.push(f); } else grupos.push({ hacia: c.hacia, t, fam: [f] });
           }
         }
-        return vistos.size > 0;
+        let n = 0;
+        for (const c of grupos) {
+          const px = x.getPixelForValue(c.t);
+          if (c.t < x.min || c.t > x.max || !isFinite(px)) continue;
+          const ctx = chart.ctx;
+          ctx.save();
+          ctx.strokeStyle = ctx.fillStyle = COLOR_REGLAS;
+          ctx.lineWidth = 1.2;
+          if (ctx.setLineDash) ctx.setLineDash(c.hacia === "nuevas" ? [6, 3] : [2, 3]);
+          ctx.beginPath(); ctx.moveTo(px, area.top); ctx.lineTo(px, area.bottom); ctx.stroke();
+          if (ctx.setLineDash) ctx.setLineDash([]);
+          ctx.font = "10px sans-serif";
+          // cerca del borde derecho el rótulo va a la izquierda de la línea: el cambio reciente queda siempre ahí
+          const derecha = px > (area.left + area.right) / 2;
+          ctx.textAlign = derecha ? "right" : "left";
+          ctx.fillText(sensoresDe(c.fam) + (c.hacia === "nuevas" ? ": cambio de método" : ": vuelve el método anterior"), px + (derecha ? -3 : 3), area.top + 22 + 12 * n++);
+          ctx.restore();
+        }
+        return n > 0;
       },
     };
   }

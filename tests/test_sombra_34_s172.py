@@ -59,6 +59,13 @@ GRILLAS_MAIN_LEN_B4, GRILLAS_MAIN_SHA256_B4 = 3907, "b1ad85fb7b0a4585e1c7ead8c54
 GRILLAS_MAIN_LEN_S172, GRILLAS_MAIN_SHA256_S172 = 3805, "da755f3e7fc70bfec052bee7a35bcecc6a685e9f3b3c3b5a2c61c5e398c42636"
 
 
+@pytest.fixture(autouse=True)
+def _sin_reglas_s250(monkeypatch):
+    """S250: producción lleva reglas nuevas; los volcanes sin MIROVA se miden sin ellas (pipeline/profiles/sombra_34.yaml)."""
+    from test_v375_saturadas_al_techo_s217 import sin_reglas_s250
+    sin_reglas_s250(monkeypatch)
+
+
 def _volcanes():
     return yaml.safe_load((ROOT / "volcanoes.yaml").read_text(encoding="utf-8"))["volcanoes"]
 

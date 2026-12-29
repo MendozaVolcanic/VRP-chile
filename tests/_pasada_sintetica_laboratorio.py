@@ -104,7 +104,10 @@ def granulo(familia, semilla=190, escena="calor"):
     ang = {"sensor_zenith": np.full((n, n), 20.0), "solar_zenith": np.full((n, n), 120.0),
            "sensor_azimuth": np.full((n, n), -100.0), "solar_azimuth": np.full((n, n), 50.0)}
     b_mir, b_tir = cfg["bandas"]
-    return {b_mir: mir, b_tir: tir}, lat, lon, ang
+    rad = {b_mir: mir, b_tir: tir}
+    if familia == "MODIS":   # S250 (D45): el NTI de MODIS usa la banda 32; la misma temperatura, en su longitud de onda
+        rad["TIR32"] = MV.temperatura_a_radiancia(MV.radiancia_a_temperatura(tir, cfg["lam_tir"]), MV.LAMBDA_MODIS_B32)
+    return rad, lat, lon, ang
 
 
 def zona_independiente(familia):

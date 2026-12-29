@@ -1,8 +1,8 @@
 # ════════════════════════════════════════════════════════════════════
 # FICHA SDA · reglas_mirova.py · SDA: VRP Chile (clon MIROVA) · ID: VRP-CL
 # Objetivo      : Decir qué reglas de MIROVA agregadas en S250 rigen para una pasada (los tres sensores) y con qué
-#                 nombre quedan escritas en su record. Producción enciende las seis de VIIRS que cumplieron su
-#                 prueba; las de MODIS, la caja de 7 km y las del reflejo solar siguen apagadas.
+#                 nombre quedan escritas en su record. Producción enciende las que cumplieron su prueba; la
+#                 caja de 7 km de VIIRS 375 y las del reflejo solar siguen apagadas.
 # Lógica        : lee los interruptores del perfil y las cajas de pipeline/grillas_mirova.yaml (cajas_sensibles). La vía
 #                 (mirova_v750_codigo.py) aplica lo que aquí rige y escribe la lista; el reemplazo de la historia
 #                 (experiments/_s249_historia/aplicar_historia.py) calcula la misma lista y la exige.

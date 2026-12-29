@@ -35,6 +35,13 @@ CASOS = [("m_202611131255", "NevadosDeChillan", 10.26, False),   # de día
          ("m_202503280235", "Lascar", None, True)]
 
 
+@pytest.fixture(autouse=True)
+def _sin_reglas_s250(monkeypatch):
+    """S250: producción lleva reglas nuevas; los recortes no traen la banda 32 y aquí se vigilan las filas y el fondo."""
+    from test_v375_saturadas_al_techo_s217 import sin_reglas_s250
+    sin_reglas_s250(monkeypatch)
+
+
 def _correr(caso):
     v = {x["name"]: x for x in yaml.safe_load((REPO / "volcanoes.yaml").read_text(encoding="utf-8"))["volcanoes"]}[caso[1]]
     z = np.load(DATOS / f"{caso[0]}.npz")

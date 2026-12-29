@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""S250: producción mide VIIRS con seis reglas de MIROVA que faltaban (D42, D43, D44 y D47), y todo lo demás lo sabe.
+"""S250: producción mide con nueve reglas de MIROVA que faltaban en VIIRS y MODIS (D42 a D45 y D47), y todo lo demás lo sabe.
 
 EL FENÓMENO. De día el suelo asoleado lejos del cráter pasaba por calor, y en los focos saturados o de varias celdas la cifra no
-era la de MIROVA. Encender las reglas cambia lo publicado sólo hacia adelante: por un tiempo la serie mezcla dos métodos.
+era la de MIROVA; en MODIS, un foco débil quedaba bajo el umbral por comparar con otra banda térmica. Encender las reglas cambia lo publicado sólo hacia adelante: por un tiempo la serie mezcla dos métodos.
 
 QUÉ VIGILA. (1) Qué perfiles llevan las reglas, declarado (A117). (2) El laboratorio no ve menos que producción cerca del cráter.
 (3) Los volcanes sin MIROVA no cambian. (4) Qué pasa con una pasada ya guardada cuando llega su versión definitiva. (5) El
@@ -25,9 +25,12 @@ import test_v375_saturadas_al_techo_s217 as S217  # noqa: E402
 from test_cambio_detector_s153 import HAY_NODE, node  # noqa: E402
 
 FRONT = RAIZ / "frontend"
-SEIS = ("enable_v375_techo_367k", "enable_v375_caja_centro", "enable_v375_caja_caulle", "enable_v375_dia_20_15",
-        "enable_v375_piso_dia_004", "enable_viirs_fondo_desde_sur")
-APAGADAS = ("enable_v375_caja_7km", "enable_v375_sin_corte_reflejo", "enable_modis_caja_propia", "enable_modis_sin_corte_reflejo")
+NUEVE = ("enable_v375_techo_367k", "enable_v375_caja_centro", "enable_v375_caja_caulle", "enable_v375_dia_20_15",
+        "enable_v375_piso_dia_004", "enable_viirs_fondo_desde_sur", "modis_banda32_noche", "modis_banda32_dia",
+        "enable_modis_caja_propia")
+ENCENDIDAS = {k: "hibrida" if "banda32" in k else True for k in NUEVE}
+SIN = {k: "apagada" if "banda32" in k else False for k in NUEVE}
+APAGADAS = ("enable_v375_caja_7km", "enable_v375_sin_corte_reflejo", "enable_modis_sin_corte_reflejo")
 LAB = {"laboratorio"} | {p.stem for p in (RAIZ / "pipeline" / "profiles").glob("_s19[56]_lab_*.yaml")}
 FIJOS = ("guardia_k_modis", "guardia_k_viirs", "experimental", "experimental_lowT", "experimental_ndc_focus", "sombra_34",
          "sombra_codigo_mirova", "_s172_retro_k", "_s172_retro_paquete", "_s172_retro_s248", "_s190_ab_diurno_via_control",
@@ -51,11 +54,10 @@ def vigentes(perfil, mp, volcan, familia, dia):
 
 
 # ------------------------------------------------------------------------------------------------ 1. perfiles
-def test_produccion_enciende_las_seis_y_ninguna_mas(monkeypatch):
+def test_produccion_enciende_las_nueve_y_ninguna_mas(monkeypatch):
     t = umbrales("mirova_equivalent", monkeypatch)
-    assert {k: t[k] for k in SEIS} == dict.fromkeys(SEIS, True)
+    assert {k: t[k] for k in NUEVE} == ENCENDIDAS
     assert {k: t[k] for k in APAGADAS} == dict.fromkeys(APAGADAS, False)
-    assert (t["modis_banda32_noche"], t["modis_banda32_dia"]) == ("apagada", "apagada")
 
 
 @pytest.mark.parametrize("volcan,familia,dia,espera", [
@@ -64,7 +66,8 @@ def test_produccion_enciende_las_seis_y_ninguna_mas(monkeypatch):
     ("Copahue", "VIIRS375", 0, ["v375_caja_2500m", "v375_techo_367k", "viirs_fondo_desde_sur"]),
     ("Tupungatito", "VIIRS375", 0, ["v375_techo_367k", "viirs_fondo_desde_sur"]),
     ("PuyehueCordonCaulle", "VIIRS375", 0, ["v375_caja_2500m_r-4000_-250_5000_8750", "v375_techo_367k", "viirs_fondo_desde_sur"]),
-    ("Lascar", "VIIRS750", 1, ["viirs_fondo_desde_sur"]), ("Copahue", "MODIS", 0, []), ("Copahue", "MODIS", 1, [])])
+    ("Lascar", "VIIRS750", 1, ["viirs_fondo_desde_sur"]), ("Copahue", "MODIS", 0, ["modis_banda32_hibrida", "modis_caja_3500m"]),
+    ("Chaiten", "MODIS", 0, ["modis_banda32_hibrida"]), ("Lascar", "MODIS", 1, ["modis_banda32_hibrida"])])
 def test_que_reglas_rigen_en_produccion(monkeypatch, volcan, familia, dia, espera):
     assert vigentes("mirova_equivalent", monkeypatch, volcan, familia, dia) == espera
 
@@ -72,7 +75,7 @@ def test_que_reglas_rigen_en_produccion(monkeypatch, volcan, familia, dia, esper
 @pytest.mark.parametrize("perfil", FIJOS)
 def test_los_fijos_lo_declaran_apagado(perfil):
     """Declarado en el archivo y no heredado: lo heredado hoy es encendido."""
-    assert {k: escrito(perfil).get(k) for k in SEIS} == dict.fromkeys(SEIS, False)
+    assert {k: escrito(perfil).get(k) for k in NUEVE} == SIN
 
 
 def test_los_que_llevan_las_reglas_con_la_via_son_los_declarados(monkeypatch):
@@ -80,8 +83,8 @@ def test_los_que_llevan_las_reglas_con_la_via_son_los_declarados(monkeypatch):
     con = set()
     for n in sorted(PERFIL.VALID_PROFILES):
         t = umbrales(n, monkeypatch)
-        puestas = {k for k in SEIS if t.get(k)}
-        assert puestas in (set(), set(SEIS)), (n, puestas)
+        puestas = {k for k in NUEVE if t.get(k) not in (None, False, "apagada")}
+        assert puestas in (set(), set(NUEVE)), (n, puestas)
         if puestas and t.get("enable_v375_codigo_mirova"):
             con.add(n)
     assert con == (S217.PERFILES_CON_TECHO_Y_VIA_375 - {"_s172_retro_s248"}) | LAB
@@ -92,7 +95,7 @@ def test_el_laboratorio_tiene_la_caja_de_produccion_en_cada_volcan(monkeypatch):
     """Con la caja anterior exigiría 10 desviaciones donde producción exige 5, fuera de su zona A y en Cordón Caulle, que no la tiene."""
     p, f = (RG.de_thresholds(umbrales(x, monkeypatch)) for x in ("mirova_equivalent", "_s172_retro_paquete"))
     for lab in sorted(LAB):
-        assert {k: escrito(lab).get(k) for k in SEIS} == dict.fromkeys(SEIS, True), lab
+        assert {k: escrito(lab).get(k) for k in NUEVE} == ENCENDIDAS, lab
         q = RG.de_thresholds(umbrales(lab, monkeypatch))
         for v in GRILLAS:
             assert [RG.caja(q, x, v) for x in FAMILIAS] == [RG.caja(p, x, v) for x in FAMILIAS], (lab, v)
@@ -175,14 +178,14 @@ def test_una_tarde_encendida_de_mas_no_se_apaga_sola_y_el_reemplazo_de_la_histor
     assert inf["reemplazados"] == 1 and s["records"][0]["vrp_mw"] == 0.0 and reglas(s["records"][0]) == NUEVAS
 
 
-def test_lo_que_escribe_produccion_en_viirs_ya_esta_al_dia_para_la_historia(monkeypatch):
+def test_lo_que_escribe_produccion_ya_esta_al_dia_para_la_historia(monkeypatch):
     """Si no, el reemplazo rehacería también lo nuevo, y el escalón pasaría a otra fecha."""
     for v in GRILLAS:
-        for fam in ("VIIRS375", "VIIRS750"):
+        for fam in FAMILIAS:
             for dia in (0, 1):
                 a, b = (vigentes(p, monkeypatch, v, fam, dia) for p in ("mirova_equivalent", "_s172_retro_s250"))
                 assert a == b and a, (v, fam, dia)
-    assert vigentes("mirova_equivalent", monkeypatch, "Lascar", "MODIS", 0) != vigentes("_s172_retro_s250", monkeypatch, "Lascar", "MODIS", 0)
+    assert vigentes("mirova_equivalent", monkeypatch, "Lascar", "MODIS", 0) != vigentes("_s172_retro_s248", monkeypatch, "Lascar", "MODIS", 0)
 
 
 # ------------------------------------------------------------------------------------------------ 5. tablero
@@ -232,13 +235,40 @@ def test_una_escena_sin_medir_o_de_k_no_dice_nada_del_metodo():
 @con_node
 def test_si_se_revierte_tambien_se_marca():
     v = [r("2026-12-20 05:00"), r("2026-12-30 05:00", True), r("2027-01-10 05:00"), r("2027-01-11 05:00")]
-    assert dibujar(v)[1] == [ENTRA, "VIIRS: vuelve el método anterior"]
+    assert dibujar(v)[1] == ["VIIRS 375: cambio de método", "VIIRS 375: vuelve el método anterior"]
 
 
 @con_node
-def test_la_linea_no_va_en_un_grafico_de_modis():
+def test_la_linea_dice_que_sensores_cambian_y_va_sola_si_es_en_los_mismos_dias():
     v = [r("2026-12-20 05:00"), r("2026-12-30 05:00", True)]
-    assert dibujar(v, etiqueta="MODIS (1km)")[0] is False and dibujar(v, etiqueta="VIIRS 375m")[0] is True
+    v += [dict(x, sensor="VIIRS_NOAA20_750") for x in v]
+    def modis(d):
+        return [r("2026-12-20 07:00", sensor="MODIS_AQUA"), r(d, True, sensor="MODIS_AQUA")]
+    assert dibujar(v + modis("2026-12-31 07:00"))[1] == ["VIIRS y MODIS: cambio de método"]
+    assert dibujar(v + modis("2027-01-20 07:00"))[1] == ["VIIRS: cambio de método", "MODIS: cambio de método"]
+    assert dibujar(v, etiqueta="MODIS (1km)")[0] is False
+    assert dibujar(v, etiqueta="VIIRS 375m")[1] == ["VIIRS 375: cambio de método"]
+    assert dibujar(v + modis("2026-12-31 07:00"), etiqueta="MODIS (1km)")[1] == ["MODIS: cambio de método"]
+
+
+def test_el_indice_de_miniaturas_dice_la_banda_termica(tmp_path):
+    """El gris de la misma escena cambia con la banda; las imágenes de antes y las de VIIRS no llevan la clave."""
+    import numpy as np
+    from pipeline.miniaturas import Recolector
+    recs, rc = [], Recolector()
+    for i, banda in enumerate((None, "B32")):
+        x = {"datetime_utc": f"2026-12-{28 + i} 05:00", "sensor": "MODIS_AQUA", "granule": f"g{i}", "via_codigo_mirova": True, "vrp_mw": 0.0}
+        rc.recoger("Lascar", dict(x, _miniatura={"u8": np.zeros((51, 51), np.uint8), "n": 51, "escala_nti": [0, 1], "alertadas": [],
+                                                  "nti_p2": 0, "nti_p98": 1, **({"banda_tir": banda} if banda else {})}))
+        recs.append(x)
+
+    def bandas():
+        ind = json.loads((tmp_path / "Lascar" / "indice.json").read_text(encoding="utf-8"))
+        return {e["granule"]: e.get("banda_tir", "sin clave") for e in ind["familias"]["MODIS"]}
+    rc.escribir_volcan("Lascar", recs, tmp_path)
+    assert bandas() == {"g0": "sin clave", "g1": "B32"}
+    Recolector().escribir_volcan("Lascar", recs, tmp_path)      # otra corrida, sin bajar nada: la conserva
+    assert bandas() == {"g0": "sin clave", "g1": "B32"}
 
 
 def test_las_vistas_apagan_la_linea_en_los_preliminares():
@@ -247,7 +277,7 @@ def test_las_vistas_apagan_la_linea_en_los_preliminares():
     assert "opc.preliminar ? { cambioReglas: false } : {}" in mos and "{ preliminar: esPreliminar(v), log: TARJETAS.log," in mos
     assert "...apagadas, legend:" in mos
     for t in (idx, mos):
-        assert "sin sus últimos ajustes para VIIRS" in t and "mismo detector que los" not in t
+        assert "sin sus últimos ajustes. MIROVA no" in t and "mismo detector que los" not in t
 
 
 SATURADA = {"vrp_mw": 113.55, "distance_class": "summit",
