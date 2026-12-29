@@ -209,7 +209,7 @@
   // escalón se lee como que el volcán bajó. Sale de los DATOS (diag_codigo_mirova.reglas_mirova) y se borra sola cuando la
   // historia trae las mismas reglas. La línea dice qué sensores cambian; si es en los mismos días, va una sola. No se marca cada ida y
   // vuelta: en los primeros días las pasadas cuya versión definitiva llegó después ya traen las reglas y sus vecinas no.
-  // Las vistas la apagan en los volcanes preliminares, que siguen con el método anterior. Prueba: tests/test_encender_viirs_s250.py.
+  // Las vistas la apagan en los volcanes preliminares. Prueba: tests/test_encender_viirs_s250.py.
   const COLOR_REGLAS = "#b0bec5";
   const cambiosReglas = { VIIRS375: [], VIIRS750: [], MODIS: [] };   // [{utc, hacia: "nuevas" | "anteriores"}]
 
@@ -219,6 +219,8 @@
     const con = [], sin = [];
     for (const r of records || []) {
       if (!r || familiaSensor(r.sensor) !== familia || !esViaCodigoMirova(r)) continue;
+      // S251: las marcas son de todos los volcanes a la vez. Los preliminares cambiaron después: su fecha no es la de los 11.
+      if (r.regimen && r.regimen.perfil === "sombra_34") continue;
       const d = r.diag_codigo_mirova, t = isoDeRecord(r.datetime_utc);
       if (t == null || !d || typeof d !== "object" || d.motivo_vacio) continue;
       (Array.isArray(d.reglas_mirova) && d.reglas_mirova.length ? con : sin).push(t);

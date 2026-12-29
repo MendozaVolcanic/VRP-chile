@@ -3963,7 +3963,7 @@ MIROVA en 750 sí anula). Medir con un mes de día de VIIRS (hasta ~2027-01-09):
 alerta MIROVA, a qué distancia, con qué ángulo, y si alguna cae dentro del radio interno. Si aparece una en la cumbre,
 va a Nicolás el mismo día.
 
-## D38: El L1B de NASA no guarda la muestra I04 saturada en el techo; la vía la llevaba con ese valor y subestimaba la VRP de los focos que saturan. **CORREGIDA detrás de flag (registrada S217, 2026-12-10; `enable_v375_saturadas_al_techo`, encendido sólo en producción; la historia publicada no se reprocesa en el mismo PR)** S217
+## D38: El L1B de NASA no guarda la muestra I04 saturada en el techo; la vía la llevaba con ese valor y subestimaba la VRP de los focos que saturan. **CORREGIDA detrás de flag (registrada S217, 2026-12-10; `enable_v375_saturadas_al_techo`, encendido en producción y, desde S251, en `sombra_34`; la historia publicada no se reprocesa en el mismo PR)** S217
 
 > ⚠️ **S250 (A113): el valor cambió.** Producción lleva la saturada a la radiancia de 367 K (4,54325), no a 4,65933: es lo que da la cifra de MIROVA (D42).
 > Lo de abajo describe la regla anterior, con la que sigue medida la historia hasta que se reemplace.
@@ -4011,7 +4011,7 @@ y qué hace con el bit es SIN DATO. En la práctica su cifra es la del techo.
 Medición de las pasadas recientes de los 11 Tier A: ver el cuerpo del PR y `experiments/_s217_saturacion_v375/`.
 
 **Qué cambia.** Con `enable_v375_saturadas_al_techo` (producción `true`; profile.py, laboratorio, sombras y brazos de
-reproceso ya medidos, `false`) las muestras I04 con el bit 4 y radiancia finita entran al remuestreo con
+reproceso ya medidos, `false`; `sombra_34`, `true` desde S251) las muestras I04 con el bit 4 y radiancia finita entran al remuestreo con
 `TECHO_I04_W = 4.65933` (`saturadas_al_techo`, `calcular_vrp_granulo`). El marcador `px_saturados_crater` pasa a
 contar en la media diagonal de la caja C13 del cráter (3,447 km) y no a 0,75 km, que no veía tres noches de Chillán con
 la saturada a 0,83 a 0,90 km; el record agrega `px_saturados_al_techo` y `px_saturados_radio_km`. Sin el flag, la vía
@@ -4221,15 +4221,17 @@ está en metros en `cajas_sensibles` de `pipeline/grillas_mirova.yaml`, por sens
 lleva escrita (`v375_caja_2500m`, `v375_caja_3500m`, `v375_caja_2500m_r-4000_-250_5000_8750`, `modis_caja_3500m`): si la caja cambia, el record viejo no pasa
 por al día. VIIRS 750 no la usa: su caja sigue saliendo de `roi_v750`.
 
-**Límites.** En los volcanes fuera de los 11 la de 14 x 14 regiría por omisión, sin haberse medido (MIROVA no los publica): por eso
-`sombra_34` declara apagadas las nueve reglas y sigue con el método anterior. En MODIS no se
+**Límites.** En los volcanes fuera de los 11 rige la de 14 x 14 por omisión; desde S251 los 42 preliminares la llevan (abajo). En MODIS no se
 distingue un cuadrado de 7 de un círculo de unos 4 km.
 
 **S251 (2026-12-29): la caja de 2,5 km es general, comprobado en volcanes que no se usaron para hallarla.** En el archivo público de MIROVA, las 993 alertas nocturnas
 de VIIRS 375 de una sola celda y menos de 0,1 MW cerca del centro en Ubinas, Misti, Sabancaya, Cotopaxi, Tungurahua, Sangay y Reventador caen en las filas y columnas 60 a
 73, salvo una: 23 en la columna 60, 9 en la fila 73 y ninguna en la 59 ni la 74. La caja que usan hoy los 42 preliminares deja fuera esa columna y esa fila. En MODIS
-esos volcanes dibujan la de 5 x 5: la de 7 x 7 es de Copahue. Reproducir: `experiments/_s251_preliminares/caja_ajena.py`. Los 42 siguen sin las reglas; el perfil
-`_s172_retro_prelim_s251` sólo sirve para medirlos.
+esos volcanes dibujan la de 5 x 5: la de 7 x 7 es de Copahue. Reproducir: `experiments/_s251_preliminares/caja_ajena.py`.
+
+**S251: las reglas generales también en los 42 preliminares (`sombra_34`), sólo hacia adelante y de noche.** Vale para D42, D43 (la caja de 2,5 km), D45 y D47; las de día (D44) van puestas y no actúan de noche.
+Prueba preregistrada en siete volcanes ajenos: la caja gana 16 y pierde 0, el fondo gana 16 y pierde 0, la banda 32 gana 5 y pierde 0 (SIN DATO, pedía 6). En los 42, cuatro noches y 1.255 pasadas: ninguna
+encendida nueva, apagada ni cifra distinta. Resultado: `experiments/_s251_preliminares/RESULTADO.md`. MIROVA no los publica: su paridad sigue sin medirse.
 
 ## D44: El umbral de día en VIIRS 375: MIROVA exige 20 desviaciones lejos del cráter y 15 cerca; la vía, 15 en todas partes. Y un contraste mínimo de 0,04, no de 0,02. **ENCENDIDA EN PRODUCCIÓN (S250), sólo hacia adelante: la historia sigue con la anterior hasta que se reemplace** S249/S250
 
@@ -4280,7 +4282,7 @@ historia; `aplicar_historia.py` exige la misma lista. Prueba: `tests/test_reglas
 `experiments/_s250_reglas/`. Tag `pre-s250-reglas-mirova`.
 
 **Qué perfil las lleva (S250).** Producción, el laboratorio y sus brazos (si no, verían menos que ella en el borde del cráter) y `_s172_retro_s250`.
-Quedan fijos con el método anterior las dos guardias K y `experimental` (no corren la vía), `sombra_34`, los demás `_s172_retro_*` y los brazos S190. Los
+Quedan fijos con el método anterior las dos guardias K y `experimental` (no corren la vía), `sombra_34` (sólo hasta S251: desde ahí las lleva, ver D43), los demás `_s172_retro_*` y los brazos S190. Los
 brazos viejos que extienden producción sin declararlo las heredan y no corren, como en D38. Lo fija `tests/test_encender_viirs_s250.py`.
 **La mezcla mientras dura.** El tablero traza la línea «VIIRS y MODIS: cambio de método» en la primera pasada que trae las reglas, y se borra sola cuando la historia las trae.
 En los primeros días, una pasada guardada antes pasa al método nuevo cuando llega su versión definitiva, salvo que eso dé vuelta la alerta: entonces se conserva la
