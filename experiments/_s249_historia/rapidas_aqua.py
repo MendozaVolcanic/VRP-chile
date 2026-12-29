@@ -6,9 +6,11 @@ POR QUÉ. MIROVA publica Aqua con la versión rápida de NASA, que trae otra pos
 60 km son lo único que queda de esas pasadas: se miden con el mismo detector y pasan por el mismo almacén que el NRT.
 CONTROL: los recortes de la versión definitiva se miden igual y se guardan aparte, para compararlos campo por campo con el
 reproceso, que parte del archivo entero de NASA (comparar_definitivas.py). Si no fueran iguales, el recorte no serviría.
-BANDA 32 (S250): los recortes del 21 al 28-dic se guardaron sin ella. Con un perfil que la pide, el guion se detiene: medirlos
-con la 31 daría records que dicen una regla y traen la cifra de otra.
-No baja nada. Uso: python rapidas_aqua.py CARPETA_RECORTES SALIDA_RAPIDAS.json.gz SALIDA_DEFINITIVAS.json.gz [PERFIL]
+BANDA 32 (S250): los recortes del 21 al 28-dic se guardaron sin ella. Se toma de la versión definitiva de la misma pasada, que el
+reproceso deja recortada (scripts/recortes_via.py). POR QUÉ vale: las dos versiones son la misma imagen, píxel por píxel, y lo que
+cambia es dónde cae cada píxel en el suelo; se comprueba con la banda 31, que está en las dos, y si no coincide el guion se
+detiene. Sin recorte de la definitiva también se detiene: medir con la 31 daría records que dicen una regla y traen otra.
+No baja nada. Uso: python rapidas_aqua.py CARPETA_RECORTES SALIDA_RAPIDAS.json.gz SALIDA_DEFINITIVAS.json.gz [PERFIL [RECORTES_DEL_REPROCESO]]
 """
 import gzip
 import json
@@ -23,7 +25,35 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[2]
 os.environ["VRP_PROFILE"] = sys.argv[4] if len(sys.argv) > 4 else "_s172_retro_s248"
 sys.path.insert(0, str(RAIZ))
+RECORTES = sys.argv[5] if len(sys.argv) > 5 else None
 PAT = re.compile(r"a_(\w+?)_A(\d{7})\.(\d{4})_(rapida|definitiva)\.npz$")
+
+
+def banda32(z, volcan, pasada, carpeta):
+    """La banda 32 en los píxeles del recorte rescatado z, desde el recorte de la definitiva. NaN donde ése no llega (más de 48 km)."""
+    import numpy as np
+    if "b32" in z.files:
+        return z["b32"]
+    c = sorted(Path(carpeta).rglob(f"{volcan}/MODIS__MYD021KM.A{pasada}.*.npz")) if carpeta else []
+    if not c:
+        return None
+    r = np.load(c[-1])
+    n, m = z["b31"].shape
+    F, C = int(z["linea"][0, 0]), int(z["col0"])
+    f0, c0 = int(r["linea0"]), int(r["col0"])
+    h, w = r["rad_TIR32"].shape
+    a = slice(max(F, f0), min(F + n, f0 + h)), slice(max(C, c0), min(C + m, c0 + w))
+    if a[0].start >= a[0].stop or a[1].start >= a[1].stop:
+        raise SystemExit(f"ALTO: {volcan} {pasada}: los dos recortes no se tocan")
+    en_z = slice(a[0].start - F, a[0].stop - F), slice(a[1].start - C, a[1].stop - C)
+    en_r = slice(a[0].start - f0, a[0].stop - f0), slice(a[1].start - c0, a[1].stop - c0)
+    x, y = z["b31"][en_z], r["rad_TIR"][en_r]
+    ok = np.isfinite(x) & np.isfinite(y)
+    if ok.sum() < 1000 or np.mean(np.abs(x[ok] - y[ok]) <= 1e-3 * np.abs(y[ok])) < 0.99:
+        raise SystemExit(f"ALTO: {volcan} {pasada}: la banda 31 de las dos versiones no es la misma imagen")
+    out = np.full((n, m), np.nan, "f4")
+    out[en_z] = r["rad_TIR32"][en_r]
+    return out
 
 
 def un_volcan(trabajo):
@@ -49,8 +79,9 @@ def un_volcan(trabajo):
                 pv = product_version_from_granule(nombre)
                 if pv != {"rapida": "nrt", "definitiva": "standard"}[version]:
                     raise SystemExit(f"ALTO: {f} dice {version} y su archivo es {nombre}")
+                b32 = banda32(z, volcan, f"{m[2]}.{m[3]}", RECORTES)
                 r = MV.calcular_vrp_granulo(
-                    {"MIR": merge_mir_bands(z["b21"], z["b22"], True), "TIR": z["b31"], **({"TIR32": z["b32"]} if "b32" in z.files else {})},
+                    {"MIR": merge_mir_bands(z["b21"], z["b22"], True), "TIR": z["b31"], **({} if b32 is None else {"TIR32": b32})},
                     z["lat_mxd03"], z["lon_mxd03"],
                     {k: z[k] for k in ("sensor_zenith", "sensor_azimuth", "solar_zenith", "solar_azimuth")}, volcan,
                     o["vent_lat"], o["vent_lon"], o["inner_radius_km"], "MODIS_AQUA", familia="MODIS",
