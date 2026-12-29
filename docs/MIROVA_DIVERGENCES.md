@@ -4170,7 +4170,9 @@ corrimiento las celdas idénticas pasan de 9 a 95 % (mediana de 13 pasadas noctu
 radiancia es la misma y cambia la posición del satélite: MIROVA usa la versión rápida de NASA, que la estima, y nosotros la reemplazamos por
 la definitiva. Con regla escrita antes (`experiments/_s248_aqua_rapida/`), de 10 alertas del 21 al 27 de diciembre la rápida da la cifra de MIROVA
 en 8 y la definitiva en 1; en 128 pares la radiancia es idéntica y la posición difiere 32 m en la mediana, hasta 248. Desde el 2026-12-28 (aprobado por Nicolás) Aqua se publica con la rápida y la definitiva queda en `standard_alternativo`; la
-historia no se puede recuperar, porque NASA borra las rápidas. (ii) De día, tres pasadas de Aqua
+historia no se puede bajar de nuevo, porque NASA borra las rápidas. **S251: sí se puede reconstruir** con los focos de incendio de INPE
+(rápida) menos los de FIRMS (definitiva): en 108 alertas de 2024 a febrero de 2025 la cifra sale en 100, contra 28, sin perder ninguna
+(`scripts/posicion_aqua.py`, apagado; `experiments/_s251_aqua_posicion/INFORME.md`). (ii) De día, tres pasadas de Aqua
 en Nevados de Chillán quedan más lejos que antes (17-oct 20:50, 8-nov 21:40 y 3-dic 21:05). (iii) La ventana de 7 no tiene ninguna
 pasada que la compruebe: el máximo visto son 18 celdas. (iv) Si una alertada no tiene vecina libre, se agranda la ventana hasta hallarla; es
 decisión nuestra y ninguna pasada medida la ha usado. Si todas las alertadas quedan pegadas a un hueco de datos, la pasada sigue contando como no medida (S192). (v) Casi toda la evidencia de 2025 es de Láscar.
