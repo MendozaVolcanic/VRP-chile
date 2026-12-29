@@ -321,8 +321,25 @@ def es_escena_invalida(r):
     En el codigo de MIROVA esa escena queda NaN; su tabla a veces lista la pasada con VRP 0 (246 de las 768 escenas
     invalidas nocturnas de los 11 Tier A del 2026-03-01 al 2026-11-14), y no se sabe si esa fila es una medicion o el
     NaN escrito como 0 (SIN DATO). Por eso no cuentan como negativo acertado ni como perdida. Misma regla que el
-    tablero (#1005) y la comparacion via/K (#1006)."""
-    return bool((r.get("diag_codigo_mirova") or {}).get("motivo_vacio"))
+    tablero (#1005) y la comparacion via/K (#1006). S251: y la media escena de MODIS que no vio el crater (media_escena_ciega)."""
+    return bool((r.get("diag_codigo_mirova") or {}).get("motivo_vacio")) or media_escena_ciega(r)
+
+
+MEDIA_GRILLA_MODIS = 51 * 51 // 2      # el corte de media escena del .m (l. 163-167), en celdas
+
+
+def media_escena_ciega(r):
+    """S251 (D49): pasada MODIS con la mitad o mas de la grilla vacia, sin alertados y sin el crater entero a la vista.
+
+    POR QUE. Desde que MODIS se mide aunque falte media imagen, esas pasadas ya no llevan motivo_vacio. Si vieron calor son una
+    medicion; si vieron el crater y no habia calor, una noche tranquila. Pero la orilla de la franja pasa muchas veces justo
+    por el volcan: quedan a la vista unas celdas de al lado y el crater no. Contarla como negativo acertado diria que se miro
+    y no habia nada. En la etapa 1 rehecha (1-sep a 28-dic-2026) son 28 de las 31 que pasaron a medirse. Las marcas son las del
+    tablero (crater_no_medido.js, esNoMedido). Solo toca lo que antes salia por media escena: lo demas se cuenta como siempre."""
+    d = r.get("diag_codigo_mirova") or {}
+    return ("modis_sin_corte_media_escena" in (d.get("reglas_mirova") or []) and not r.get("n_anomalous_pixels")
+            and (d.get("celdas_sin_dato") or 0) >= MEDIA_GRILLA_MODIS
+            and (d.get("crater_sin_posicion") is True or (d.get("px_mir_hueco_crater") or 0) > 0))
 
 
 def cargar_nuestros(coords, inner, ventana, data=None, excluir_escenas_invalidas=False):
