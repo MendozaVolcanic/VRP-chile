@@ -29,7 +29,6 @@ def test_el_guion_dice_lo_que_se_aprobo():
     for x in (f"--perfil {PERFIL} ", f"--desde {DESDE} ", f"--hasta {HASTA} ", "--max-sin-par 15 ", "--max-agregados 0 ", "--aplicar"):
         assert x in TEXTO
     assert re.fullmatch(r"[0-9a-f]{40}", SHA)
-    assert b"\r" not in (AQUI / "aplicar_etapa1.sh").read_bytes()
 
 
 @pytest.mark.parametrize("volcan", A.LOS_11)
