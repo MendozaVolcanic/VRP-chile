@@ -958,6 +958,27 @@ ENABLE_VIIRS_TRIANGULOS_EN_GRADOS: bool = bool(_t.get("enable_viirs_triangulos_e
 # pre-s248-modis). Con False la vía de MODIS es bit a bit la de antes. La lee pipeline/mirova_v750_codigo.py. En `_t`.
 ENABLE_MODIS_FILAS_GRADOS_FONDO: bool = bool(_t.get("enable_modis_filas_grados_fondo", False))
 
+# S250, reglas de MIROVA que faltaban en la vía, cada una aparte y TODAS APAGADAS hasta que las juzgue la prueba sellada
+# (D42 a D46; tag pre-s250-reglas-mirova). POR QUÉ: con ellas la vía da la cifra de MIROVA en 382 de 396 alertas VIIRS 375 de
+# NOAA-20 y 21 (hoy 343) y en más pasadas MODIS de noche, pero se hallaron mirando esas mismas pasadas. Las aplica y las
+# escribe en el record pipeline/mirova_v750_codigo.py (diag_codigo_mirova.reglas_mirova) según pipeline/reglas_mirova.py.
+# Con todas apagadas la vía es bit a bit la de antes. VIIRS 750 no usa ninguna. En `_t`.
+#   TECHO_367K        la I04 saturada entra con la radiancia de 367 K y no con 4,65933 (sólo con SATURADAS_AL_TECHO)
+#   CAJA_PROPIA       caja sensible de grillas_mirova.yaml (cajas_sensibles)
+#   DIA_20_15         de día, 20 desviaciones fuera de la caja sensible y 15 dentro
+#   BANDA32           NTI con la banda 32: apagada, hibrida (temperatura aparente con la 31) o paper (32 en todo)
+#   SIN_CORTE_REFLEJO no anular la pasada por reflejo solar; publicarlo lo decide Nicolás
+from .reglas_mirova import variante_b32 as _variante_b32  # noqa: E402
+
+ENABLE_V375_TECHO_367K: bool = bool(_t.get("enable_v375_techo_367k", False))
+ENABLE_V375_CAJA_PROPIA: bool = bool(_t.get("enable_v375_caja_propia", False))
+ENABLE_V375_DIA_20_15: bool = bool(_t.get("enable_v375_dia_20_15", False))
+ENABLE_V375_SIN_CORTE_REFLEJO: bool = bool(_t.get("enable_v375_sin_corte_reflejo", False))
+MODIS_BANDA32_NOCHE: str = _variante_b32(_t, "modis_banda32_noche")
+MODIS_BANDA32_DIA: str = _variante_b32(_t, "modis_banda32_dia")
+ENABLE_MODIS_CAJA_PROPIA: bool = bool(_t.get("enable_modis_caja_propia", False))
+ENABLE_MODIS_SIN_CORTE_REFLEJO: bool = bool(_t.get("enable_modis_sin_corte_reflejo", False))
+
 # --- Sensor activation ---
 _s = _cfg["sensors"]
 SENSOR_MODIS: bool = bool(_s.get("modis", True))

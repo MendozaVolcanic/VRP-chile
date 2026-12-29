@@ -12,8 +12,10 @@
 """Reemplaza una ventana de la historia publicada con el reproceso del detector vigente (S249, etapa 0 del plan S248).
 
 REGLAS, y por qué. Una pasada es (minuto, sensor).
-- MÉTODO NUEVO = `diag_codigo_mirova.triangulos` en «grados» y, en MODIS, además `fondo` en «vecinas». Lo publicado que ya lo
-  trae no se toca: lo escribió el NRT vigente. Eso también hace repetible el guion (el flujo lo corre hasta 5 veces).
+- MÉTODO NUEVO = `diag_codigo_mirova.triangulos` en «grados», en MODIS además `fondo` en «vecinas», y (S250) `reglas_mirova`
+  IGUAL a la lista que corresponde al perfil del reproceso para ese sensor, volcán y luz (pipeline/reglas_mirova.py, la misma
+  función que la escribe). Sin esto último lo que el vivo escribe desde el 2026-12-28 pasaría por ya medido con las reglas
+  nuevas. Igual y no «contiene»: una regla de más también es otro método. Lo publicado que ya lo trae no se toca: lo escribió el NRT vigente. Eso también hace repetible el guion (el flujo lo corre hasta 5 veces).
 - Sólo entra un record con el método nuevo. Una escena no medida sin la marca no entra; un record medido sin ella rehúsa todo,
   porque el reproceso habría corrido con otro código.
 - Una escena no medida (reflejo solar, sin ángulo, hueco) no borra una alerta medida: no dice que no haya calor (S209).
@@ -27,7 +29,7 @@ VUELTA ATRÁS: `--restaurar-desde DIR` (una copia de la serie en el tag previo) 
 el NRT. No sirve `git revert`: borraría las noches nuevas.
 
 Uso: python experiments/_s249_historia/aplicar_historia.py --union DIR --desde D --hasta D --codigo-sha SHA[,SHA] \
-        --max-sin-par 0 --max-agregados 0 --informe RUTA [--volcanes A,B] [--datos DIR] [--aplicar]
+        [--perfil _s172_retro_s250] --max-sin-par 0 --max-agregados 0 --informe RUTA [--volcanes A,B] [--datos DIR] [--aplicar]
 Prueba: tests/test_historia_s249.py.
 """
 from __future__ import annotations
@@ -40,10 +42,17 @@ import os
 import sys
 from collections import Counter
 from datetime import date
+from functools import lru_cache
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
+if str(RAIZ) not in sys.path:
+    sys.path.insert(0, str(RAIZ))
+from pipeline import profile as _perfil  # noqa: E402
+from pipeline import reglas_mirova as RG  # noqa: E402
+
 PERFIL = "_s172_retro_s248"
+PERFILES = (PERFIL, "_s172_retro_s250")   # S250: el segundo suma las reglas de MIROVA (D42 a D46)
 LOS_11 = ("Isluga", "Lascar", "Lastarria", "Tupungatito", "PlanchonPeteroa", "NevadosDeChillan", "Copahue", "Llaima",
           "Villarrica", "PuyehueCordonCaulle", "Chaiten")
 CAMPOS_ALTERNATIVO = ("product_version", "granule", "vrp_mw", "n_anomalous_pixels", "via_codigo_mirova", "distance_class",
@@ -71,9 +80,25 @@ def _diag(r) -> dict:
     return d if isinstance(d, dict) else {}
 
 
-def metodo_nuevo(r) -> bool:
-    d = _diag(r)
-    return d.get("triangulos") == "grados" and (not str(r.get("sensor")).startswith("MODIS") or d.get("fondo") == "vecinas")
+@lru_cache(maxsize=None)
+def flags_de(perfil):
+    """Los interruptores de las reglas nuevas en `perfil`, leídos con el cargador del pipeline (herencia incluida)."""
+    previo = os.environ.get("VRP_PROFILE")
+    os.environ["VRP_PROFILE"] = perfil
+    try:
+        return RG.de_thresholds(_perfil._load_profile()["thresholds"])
+    finally:
+        if previo is None:
+            del os.environ["VRP_PROFILE"]
+        else:
+            os.environ["VRP_PROFILE"] = previo
+
+
+def metodo_nuevo(r, volcan, perfil=PERFIL) -> bool:
+    d, s = _diag(r), str(r.get("sensor"))
+    familia = "MODIS" if s.startswith("MODIS") else "VIIRS750" if s.endswith("_750") else "VIIRS375"
+    return d.get("triangulos") == "grados" and (familia != "MODIS" or d.get("fondo") == "vecinas") \
+        and (d.get("reglas_mirova") or []) == RG.vigentes(flags_de(perfil), familia, volcan, d.get("dayflag"))
 
 
 def medida(r) -> bool:
@@ -94,31 +119,32 @@ def _indice(records, que) -> dict:
     return out
 
 
-def validar_union(union, inf_v, volcan, desde, hasta, shas) -> None:
+def validar_union(union, inf_v, volcan, desde, hasta, shas, perfil=PERFIL) -> None:
     """POR QUÉ antes de tocar nada: el perfil, el commit y la marca son la única prueba de con qué detector se midió."""
     if union.get("volcano") != volcan:
         raise Rehusado(f"REHUSADO: la unión de {volcan} dice ser de {union.get('volcano')!r}")
     for r in union.get("records", []):
         reg = r.get("regimen") or {}
-        if reg.get("perfil") != PERFIL or reg.get("codigo_sha") not in shas:
+        if reg.get("perfil") != perfil or reg.get("codigo_sha") not in shas:
             raise Rehusado(f"REHUSADO: {volcan} {clave(r)} viene de {reg.get('perfil')!r} en {reg.get('codigo_sha')!r}")
         if r.get("via_codigo_mirova") is not True:
             raise Rehusado(f"REHUSADO: {volcan} {clave(r)} no es de la vía")
-        if medida(r) and not metodo_nuevo(r):
-            raise Rehusado(f"REHUSADO: {volcan} {clave(r)} está medida sin la marca del método nuevo")
+        if medida(r) and not metodo_nuevo(r, volcan, perfil):
+            raise Rehusado(f"REHUSADO: {volcan} {clave(r)} está medida sin la marca del método de {perfil}; "
+                           f"trae las reglas {_diag(r).get('reglas_mirova') or []}")
     if inf_v.get("huecos"):
         raise Rehusado(f"REHUSADO: a la unión de {volcan} le faltan días: {inf_v['huecos'][:10]}")
     if not inf_v.get("desde") or inf_v["desde"] > desde or not inf_v.get("hasta") or inf_v["hasta"] < hasta:
         raise Rehusado(f"REHUSADO: la unión de {volcan} cubre {inf_v.get('desde')}..{inf_v.get('hasta')}, no {desde}..{hasta}")
 
 
-def validar_rapidas(rapidas, volcan, shas) -> None:
+def validar_rapidas(rapidas, volcan, shas, perfil=PERFIL) -> None:
     """Las rápidas rescatadas entran a la serie igual que la unión: se les exige lo mismo (verificador S249)."""
     for r in rapidas:
         reg = r.get("regimen") or {}
-        if reg.get("perfil") != PERFIL or reg.get("codigo_sha") not in shas or r.get("via_codigo_mirova") is not True \
-                or r.get("sensor") != "MODIS_AQUA" or r.get("product_version") != "nrt" or (medida(r) and not metodo_nuevo(r)):
-            raise Rehusado(f"REHUSADO: la rápida {volcan} {clave(r)} no es de Aqua medida con {PERFIL} en un código aceptado")
+        if reg.get("perfil") != perfil or reg.get("codigo_sha") not in shas or r.get("via_codigo_mirova") is not True \
+                or r.get("sensor") != "MODIS_AQUA" or r.get("product_version") != "nrt" or (medida(r) and not metodo_nuevo(r, volcan, perfil)):
+            raise Rehusado(f"REHUSADO: la rápida {volcan} {clave(r)} no es de Aqua medida con {perfil} en un código aceptado")
 
 
 # POR QUÉ esta lista: es lo que el tablero muestra o usa para decidir si publica. Un cambio aquí que no se liste es un cambio
@@ -145,15 +171,16 @@ def _con_su_definitiva(rapida, definitiva):
     return m
 
 
-def reemplazar(publicado, union, rapidas, desde, hasta):
+def reemplazar(publicado, union, rapidas, desde, hasta, perfil=PERFIL):
     """(store nuevo, informe). No modifica las entradas."""
     en = lambda r: desde <= dia(r) <= hasta  # noqa: E731
+    nuevo_metodo = lambda r: metodo_nuevo(r, publicado["volcano"], perfil)  # noqa: E731
     _indice(publicado["records"], "la serie publicada")
     nuevos = _indice([r for r in union.get("records", []) if en(r)], "la unión")
     rescate = _indice([r for r in rapidas if en(r)], "las rápidas")
     for k, r in rescate.items():
-        if k[1] != "MODIS_AQUA" or r.get("product_version") != "nrt" or (r.get("regimen") or {}).get("perfil") != PERFIL:
-            raise Rehusado(f"REHUSADO: {k} no es una rápida de Aqua medida con {PERFIL}")
+        if k[1] != "MODIS_AQUA" or r.get("product_version") != "nrt" or (r.get("regimen") or {}).get("perfil") != perfil:
+            raise Rehusado(f"REHUSADO: {k} no es una rápida de Aqua medida con {perfil}")
     n = Counter()
     listas = {x: [] for x in ("sin_par", "sin_marca", "alerta_conservada_por_no_medida", "aqua_rapida_conservada",
                               "version_menor", "agregados_claves", "cambios", "rapidas_sin_usar")}
@@ -167,18 +194,18 @@ def reemplazar(publicado, union, rapidas, desde, hasta):
         k = clave(r)
         nuevo, rap = nuevos.pop(k, None), rescate.pop(k, None)
         fila = [*k, r.get("vrp_mw")]
-        if rap is not None and (metodo_nuevo(r) or not medida(rap)):
+        if rap is not None and (nuevo_metodo(r) or not medida(rap)):
             listas["rapidas_sin_usar"].append([*k, _diag(rap).get("motivo_vacio") or "la pasada ya trae el método nuevo"])
-        if metodo_nuevo(r):
+        if nuevo_metodo(r):
             n["ya_con_metodo_nuevo"] += 1
             salida.append(copy.deepcopy(r))
             continue
-        usa_rapida = rap is not None and medida(rap) and metodo_nuevo(rap)
+        usa_rapida = rap is not None and medida(rap) and nuevo_metodo(rap)
         cand = rap if usa_rapida else nuevo
         motivo = None
         if cand is None:
             motivo = "sin_par"
-        elif not metodo_nuevo(cand):
+        elif not nuevo_metodo(cand):
             motivo = "sin_marca"
         elif alerta(r) and not _diag(r).get("motivo_vacio") and not medida(cand):
             motivo, fila = "alerta_conservada_por_no_medida", fila + [_diag(cand).get("motivo_vacio")]
@@ -207,10 +234,10 @@ def reemplazar(publicado, union, rapidas, desde, hasta):
                                       **{f"{x}_despues": despues[x] for x in despues}})
     for k in sorted(nuevos):
         r, rap = nuevos[k], rescate.pop(k, None)
-        if rap is not None and medida(rap) and metodo_nuevo(rap):
+        if rap is not None and medida(rap) and nuevo_metodo(rap):
             r = _con_su_definitiva(rap, r)
             n["con_rapida_rescatada"] += 1
-        if not metodo_nuevo(r):
+        if not nuevo_metodo(r):
             listas["sin_marca"].append([*k, r.get("vrp_mw")])
             continue
         salida.append(copy.deepcopy(r))
@@ -223,7 +250,7 @@ def reemplazar(publicado, union, rapidas, desde, hasta):
     informe.update(listas, agregados=len(listas["agregados_claves"]),
                    dias_nuevos=sorted({c[0][:10] for c in listas["agregados_claves"]} - dias_antes),
                    rapidas_sin_pasada_publicada=[list(k) for k in sorted(rescate)],
-                   quedan_con_metodo_anterior=sum(1 for r in salida if en(r) and not metodo_nuevo(r)),
+                   quedan_con_metodo_anterior=sum(1 for r in salida if en(r) and not nuevo_metodo(r)),
                    records_antes=len(publicado["records"]), records_despues=len(salida))
     return store, informe
 
@@ -238,7 +265,7 @@ def restaurar(actual, previo, desde, hasta):
     for r in actual["records"]:
         if desde <= dia(r) <= hasta:
             k = clave(r)
-            if (r.get("regimen") or {}).get("perfil") == PERFIL:
+            if (r.get("regimen") or {}).get("perfil") in PERFILES:
                 v = antes.get(k)
                 inf["repuestos" if v is not None else "quitados"] += 1
                 if v is None:
@@ -288,6 +315,7 @@ def main(argv=None) -> int:
     ap.add_argument("--union")
     ap.add_argument("--desde", required=True)
     ap.add_argument("--hasta", required=True)
+    ap.add_argument("--perfil", default=PERFIL, choices=PERFILES, help="con qué perfil se recalculó la unión")
     ap.add_argument("--volcanes", default=",".join(LOS_11))
     ap.add_argument("--codigo-sha", default="")
     ap.add_argument("--max-sin-par", type=int, default=0, help="pasadas publicadas sin reproceso que se toleran, en total")
@@ -299,7 +327,7 @@ def main(argv=None) -> int:
     ap.add_argument("--aplicar", action="store_true")
     a = ap.parse_args(argv)
     datos, vols = Path(a.datos), [v for v in a.volcanes.split(",") if v]
-    inf = {"desde": a.desde, "hasta": a.hasta, "aplicado": False, "volcanes": {}}
+    inf = {"perfil": a.perfil, "desde": a.desde, "hasta": a.hasta, "aplicado": False, "volcanes": {}}
     nuevos, codigo = {}, 0
     shas = set(x for x in a.codigo_sha.split(",") if x)
     try:
@@ -321,9 +349,9 @@ def main(argv=None) -> int:
                 nuevos[v], inf["volcanes"][v] = restaurar(publicado, previo, a.desde, a.hasta)
                 continue
             union = _gz(u / f"{v}.json.gz")
-            validar_union(union, inf_u.get(v) or {}, v, a.desde, a.hasta, shas)
-            validar_rapidas(rap.get(v, []), v, shas)
-            nuevos[v], inf["volcanes"][v] = reemplazar(publicado, union, rap.get(v, []), a.desde, a.hasta)
+            validar_union(union, inf_u.get(v) or {}, v, a.desde, a.hasta, shas, a.perfil)
+            validar_rapidas(rap.get(v, []), v, shas, a.perfil)
+            nuevos[v], inf["volcanes"][v] = reemplazar(publicado, union, rap.get(v, []), a.desde, a.hasta, a.perfil)
             if not inf["volcanes"][v]["en_ventana"]:
                 raise Rehusado(f"REHUSADO: {v} no tiene nada publicado en la ventana")
         if a.restaurar_desde:

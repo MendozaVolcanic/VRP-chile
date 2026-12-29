@@ -1816,3 +1816,25 @@ def _parse_datetime(filename: str) -> str:
         return dt.strftime("%Y-%m-%d %H:%M")
     except Exception:
         return "unknown"
+
+
+def leer_banda_emisiva(hdf_path, banda: str) -> np.ndarray:
+    """Radiancia (W m-2 sr-1 um-1) de una banda emisiva de 1 km del MOD021KM, elegida por su nombre («32»).
+
+    POR QUÉ aparte de read_modis_l1b (S250): sólo la pide la vía con la banda 32 encendida, y así el lector de siempre no cambia.
+    La cuenta es la misma, con el mismo corte de valores inválidos (DN > 32767, UserGuide C7 5.6);
+    tests/test_reglas_mirova_s250.py exige que den lo mismo en la banda 31. Se busca por nombre porque leer otra fila daría un
+    NTI verosímil y falso; si el archivo no la nombra, es error."""
+    sd = SD(str(hdf_path), SDC.READ)
+    sds = sd.select("EV_1KM_Emissive")
+    attrs = sds.attributes()
+    nombres = str(attrs.get("band_names", "")).split(",")
+    if banda not in nombres:
+        raise ValueError(f"{Path(hdf_path).name}: sin la banda {banda} en EV_1KM_Emissive ({nombres})")
+    i = nombres.index(banda)
+    dn = sds.get()[i].astype(np.float32)
+    rad = (dn - np.array(attrs["radiance_offsets"])[i]) * np.array(attrs["radiance_scales"])[i]
+    rad[dn > 32767] = np.nan
+    sds.endaccess()
+    sd.end()
+    return rad

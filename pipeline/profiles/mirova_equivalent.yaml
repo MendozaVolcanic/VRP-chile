@@ -203,6 +203,16 @@ thresholds:
   # S248: MODIS sin filas repetidas, en grados y con el fondo de las vecinas (D41; tag pre-s248-modis). Va igual que el de arriba.
   # Lo vigila tests/test_modis_filas_grados_fondo_s248.py.
   enable_modis_filas_grados_fondo: true
+  # S250: reglas de MIROVA en prueba, todas apagadas (D42 a D46; tag pre-s250-reglas-mirova). Las juzga una prueba sellada en
+  # pasadas no vistas; encender cualquiera exige A45. Lo vigila tests/test_reglas_mirova_s250.py.
+  enable_v375_techo_367k: false          # la I04 saturada con la radiancia de 367 K (4,54325) en vez de 4,65933
+  enable_v375_caja_propia: false         # caja sensible 14 x 14 en (X0, Y0), de grillas_mirova.yaml
+  enable_v375_dia_20_15: false           # de dia, 20 desviaciones lejos y 15 cerca
+  enable_v375_sin_corte_reflejo: false   # no anular la pasada por reflejo solar
+  modis_banda32_noche: apagada           # NTI con la banda 32: apagada, hibrida o paper
+  modis_banda32_dia: apagada
+  enable_modis_caja_propia: false        # caja sensible 7 x 7 en Chaiten y Copahue
+  enable_modis_sin_corte_reflejo: false
 
 # --- Background annulus geometry (km) ---
 background:

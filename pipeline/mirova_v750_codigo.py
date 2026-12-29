@@ -58,6 +58,10 @@
 #                 sin la marca el record es el del flag apagado). Sólo VIIRS 375. S220: con alguna muestra al techo en el
 #                 recorte, diag_codigo_mirova.vrp_mw_valor_archivo guarda el vrp_mw del mismo detector con la I04 del
 #                 archivo (sólo diagnóstico; vrp_mw sigue siendo el del techo; null si esa corrida falla).
+#                 Reglas de MIROVA en prueba (S250, D42 a D46; APAGADAS en producción): techo de 367 K, caja sensible propia y
+#                 umbral de día 20 y 15 en VIIRS 375; banda 32 en el NTI y caja propia en MODIS; sin corte de reflejo en los
+#                 dos. Cuáles rigen lo dice pipeline/reglas_mirova.py y quedan en diag_codigo_mirova.reglas_mirova; con todas
+#                 apagadas el record es el de antes byte a byte y la clave no existe. VIIRS 750 no usa ninguna.
 # Limitaciones  : S217/S218: el techo NO es una cota inferior ni una medición: es el valor con que el SDR de NOAA marca
 #                 la muestra saturada; la única cota segura es la radiancia del archivo (lo que el detector alcanzó a
 #                 contar). Se usa porque reproduce la cifra de MIROVA (vara de producción, A115). Qué hace MIROVA con la saturada no está en su código publicado: el techo es lo que reproduce su cifra
@@ -113,6 +117,8 @@ from pathlib import Path
 
 import numpy as np
 
+from . import reglas_mirova as RG
+
 # Constantes de Planck del código operacional (.m l. 410-412 y 430-432), NO las CODATA de pipeline/constants.py:
 # la vía tiene que reproducir los números de MIROVA, y MIROVA usa estas.
 _H = 6.6256e-34
@@ -129,6 +135,7 @@ COEF_VRP_V750 = 1.97e7 * 0.5625 / 1e6
 # vía hereda (verificador S164, V164-02).
 LAMBDA_MODIS_B22 = 3.959
 LAMBDA_MODIS_B31 = 11.03
+LAMBDA_MODIS_B32 = 12.02   # S250 (D45): la del NTI de Coppola et al. (2016) y Wright et al. (2002); sólo con modis_banda32_*
 COEF_VRP_MODIS = 1.89e7 * 1.0 / 1e6
 # VIIRS 375 (S165, V375-E): bandas I4 a 3,74 um e I5 a 11,45 um (pipeline/process_viirs.py, I04_LAMBDA y la inversión
 # de Planck de I05) y RP = 18,0 x A_pix x dL con A_pix = 0,140625 km² nadir fijo (CLAUDE.md «Reglas científicas», S14,
@@ -267,6 +274,11 @@ def temperatura_a_radiancia(T, lam_um):
     with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
         M = c1 / (lam ** 5 * (np.exp(c2 / (lam * T)) - 1)) * 1e-6
     return M / 3.14
+
+
+# S250 (D42, en prueba): el techo que despeja la cifra de MIROVA en 28 de 30 pasadas saturadas: la radiancia de un cuerpo negro
+# a 367 K en 3,74 um con la Planck de arriba, 4,54325. No es una medición ni una cota, igual que TECHO_I04_W.
+TECHO_I04_367K_W = float(temperatura_a_radiancia(367.0, LAMBDA_I4))
 
 
 # ---------------------------------------------------------------------------------------------------- grilla
@@ -510,7 +522,7 @@ def caja_roi(tipo="def", n=None, celda_crater=None, inner_km=None, lado_sensible
     return b
 
 
-def caja_v375(grilla, vent_lat, vent_lon, lado_sensible=13, half_roi1_m=HALF_ROI1_V375_M):
+def caja_v375(grilla, vent_lat, vent_lon, lado_sensible=13, half_roi1_m=HALF_ROI1_V375_M, cuadro=None):
     """BOX de VIIRS 375 (S165, PD1 = C13 en todos los volcanes): 1 en la ROI1 física de S159 (las celdas cuyo centro
     está a ±half_roi1_m de X0, Y0 en las dos coordenadas), 2 en el cuadro de lado_sensible x lado_sensible celdas
     centrado en la celda cuyo centro es el más cercano al cráter (recortado al borde), 0 fuera.
@@ -519,7 +531,10 @@ def caja_v375(grilla, vent_lat, vent_lon, lado_sensible=13, half_roi1_m=HALF_ROI
     que la ROI1 de 42 x 42 no es un cuadro centrado en n // 2; y V375-C midió la caja con brazos.caja(..., "C13", ...),
     que elige la celda del cráter por el centro más cercano. Esta función reproduce esa caja celda por celda (prueba
     test_caja_de_375_es_la_del_brazo_c13_en_los_volcanes_con_grilla). La ROI1 no cambia la detección (las BOX 0 y 1
-    tienen los mismos umbrales en el .m), pero se conserva igual al port para que la comparación sea limpia."""
+    tienen los mismos umbrales en el .m), pero se conserva igual al port para que la comparación sea limpia.
+
+    cuadro (S250, D43, en prueba): (fila norte, columna oeste, lado) de la región sensible en vez de la C13 del cráter; sale de
+    cajas_sensibles en grillas_mirova.yaml."""
     from pyproj import Transformer
     n, paso = int(grilla["n"]), float(grilla["paso"])
     xs = grilla["ul_x"] + paso * (np.arange(n) + 0.5)
@@ -528,6 +543,10 @@ def caja_v375(grilla, vent_lat, vent_lon, lado_sensible=13, half_roi1_m=HALF_ROI
     en_x = np.abs(xs - grilla["x0"]) <= half_roi1_m
     en_y = np.abs(ys - grilla["y0"]) <= half_roi1_m
     b[np.ix_(en_y, en_x)] = 1
+    if cuadro is not None:
+        f, c, lado = cuadro
+        b[f:f + lado, c:c + lado] = 2
+        return b
     xc, yc = Transformer.from_crs("EPSG:4326", f"EPSG:{grilla['epsg']}", always_xy=True).transform(vent_lon, vent_lat)
     i0, j0 = int(np.argmin(np.abs(ys - yc))), int(np.argmin(np.abs(xs - xc)))
     h = (lado_sensible - 1) // 2
@@ -643,7 +662,8 @@ def _pasada_contextual(nti_roi, bt15, m15, excl, m0, m1, m2, excluidos, s1, s2, 
 
 
 def detectar_mirova(m13, m15, box, dayflag, sunglint, devolver_diag=False, lam_mir=LAMBDA_M13,
-                    lam_tir=LAMBDA_M15, zona_a=None, s_a=None, piso_a=None):
+                    lam_tir=LAMBDA_M15, zona_a=None, s_a=None, piso_a=None, corte_reflejo=12, s_dia=None,
+                    aparente=None):
     """MIROVA_VIIRS750_hotspot_detection.m. Devuelve la máscara booleana de alertados (o (máscara, diag)).
 
     POR QUÉ las piezas: el Test 1 (NTI > -0,7 de noche) es una alerta directa y además saca esas celdas del fondo
@@ -655,7 +675,15 @@ def detectar_mirova(m13, m15, box, dayflag, sunglint, devolver_diag=False, lam_m
     zona_a, s_a (S195): zona A del perfil laboratorio (ver _pasada_contextual). Sólo de noche: de día el .m usa s = 15
     en las dos regiones y MIR sólo es nocturno, así que con dayflag 1 se ignora. Sin zona_a el detector es el .m.
     piso_a (S196): el piso de la zona A (ver _pasada_contextual), con las mismas reglas: sólo de noche y sólo con
-    zona_a."""
+    zona_a.
+
+    Los tres que siguen son de S250 (en prueba); con su valor por omisión el detector es el .m.
+    corte_reflejo: grados bajo los que el reflejo del Sol anula la escena; None, no la anula (D46). Un reflejo no finito la
+    anula siempre: no se sabe con qué luz se vio.
+    s_dia: (lejos, cerca), las desviaciones de día fuera y dentro de la región sensible, en vez de 15 y 15 (D44). POR QUÉ
+    distintas: de día el suelo asoleado es desparejo y lejos del cráter esas manchas no son del volcán.
+    aparente: (radiancia, lambda) de la banda que da la temperatura del suelo para el NTI esperado, si no es la misma m15 del
+    NTI (D45, variante híbrida: NTI con la banda 32 de MODIS y temperatura con la 31)."""
     m13 = np.asarray(m13, float)
     vacio = np.zeros(m13.shape, bool)
 
@@ -663,7 +691,7 @@ def detectar_mirova(m13, m15, box, dayflag, sunglint, devolver_diag=False, lam_m
         return (mask, d) if devolver_diag else mask
 
     d = {"motivo": None}
-    if not np.isfinite(sunglint) or sunglint < 12:                   # l. 87-89
+    if not np.isfinite(sunglint) or (corte_reflejo is not None and sunglint < corte_reflejo):   # l. 87-89
         d["motivo"] = "sunglint"
         return _salida(vacio, d)
     m15 = np.array(m15, float)
@@ -685,6 +713,11 @@ def detectar_mirova(m13, m15, box, dayflag, sunglint, devolver_diag=False, lam_m
     if nti.size == 0 or np.isnan(nti).sum() >= np.floor(nti.size / 2):   # l. 163-167
         d["motivo"] = "escena_invalida"
         return _salida(vacio, d)
+    if aparente is not None:
+        bt15 = radiancia_a_temperatura(np.array(aparente[0], float), aparente[1])
+        with np.errstate(invalid="ignore"):
+            bt15[bt15 <= 200] = np.nan
+        m15[np.isnan(bt15)] = np.nan
     nti_roi = nti.copy()
     nti_roi[excl] = np.nan                                           # l. 170-171
 
@@ -692,6 +725,8 @@ def detectar_mirova(m13, m15, box, dayflag, sunglint, devolver_diag=False, lam_m
         u_abs, s1, s2, n1, n2, e1, e2 = -0.7, 10, 5, 0.02, 0.003, 0.01, 0.003
     else:
         u_abs, s1, s2, n1, n2, e1, e2 = -0.5, 15, 15, 0.02, 0.02, 0.02, 0.02
+        if s_dia is not None:
+            s1, s2 = s_dia
     if dayflag != 0 or s_a is None:                                  # S195: la zona A es sólo nocturna
         zona_a = None
     if zona_a is not None:
@@ -1076,7 +1111,7 @@ def mascara_zona_a(box, pos_crater, paso_m, inner_km):
 
 
 def procesar_grilla(m13g, m15g, grilla, box, dayflag, sunglint, pos_crater, inner_km, sensor,
-                    coef=None, familia="VIIRS750", roi=None, zona_a=None, s_a=None, piso_a=None, pos_clase=None):
+                    coef=None, familia="VIIRS750", roi=None, zona_a=None, s_a=None, piso_a=None, pos_clase=None, reglas=None):
     """Detección + VRP + record (esquema de hoy) sobre una grilla ya remuestreada.
 
     Record: vrp_mw = primary_cluster.vrp_mw = VRP de la UNIÓN de los alertados (lo que publica MIROVA, D32);
@@ -1090,12 +1125,14 @@ def procesar_grilla(m13g, m15g, grilla, box, dayflag, sunglint, pos_crater, inne
     publica) se miden desde esa posición (el (X0, Y0) de la grilla, posicion_centro_grilla); la misma distancia del
     centroide al cráter queda en primary_cluster.centroid_dist_vent_km, cada píxel trae además dist_clase_km (desde el
     origen de la clase) y el record dice origen_dist_clase. Lo que el tablero rotula «del cráter» sigue midiendo desde
-    el cráter: final_hotspot_dist_km, hotspot_dist_km y el dist_km de cada píxel. Sin pos_clase, el record de antes."""
+    el cráter: final_hotspot_dist_km, hotspot_dist_km y el dist_km de cada píxel. Sin pos_clase, el record de antes.
+    reglas (S250, en prueba): argumentos de detectar_mirova que cambian las reglas nuevas (lam_tir, corte_reflejo, s_dia,
+    aparente); None, los de siempre."""
     cfg = FAMILIAS[familia]
     coef = cfg["coef"] if coef is None else coef
     lam = cfg["lam_mir"]
     mascara, d = detectar_mirova(m13g, m15g, box, dayflag, sunglint, devolver_diag=True, lam_mir=lam,
-                                 lam_tir=cfg["lam_tir"], zona_a=zona_a, s_a=s_a, piso_a=piso_a)
+                                 **{"lam_tir": cfg["lam_tir"], **(reglas or {})}, zona_a=zona_a, s_a=s_a, piso_a=piso_a)
     fondo_vecinas = familia == "MODIS" and _modis_filas_grados_fondo()
     v = vrp_mirova(m13g, mascara, coef=coef, fondo_vecinas=fondo_vecinas)
     # S248: con el fondo de las vecinas casi siempre hay alguna y «sin fondo» no se vería. La decisión de abajo (S192) es
@@ -1353,7 +1390,7 @@ def calcular_vrp_granulo(rad, lat, lon, angulos, nombre_volcan, vent_lat, vent_l
     observación, devuelve la escena vacía con motivo_vacio «angulo_ausente» (S199). familia: "VIIRS750" (rad con M13 y M15), "MODIS" (rad
     con MIR y TIR, ver leer_radiancia_modis) o "VIIRS375" (rad con I04 e I05; la caja es siempre caja_v375).
     linea0 (S248, sólo MODIS): línea del gránulo a que corresponde la fila 0, para saber dónde parte cada barrido de diez; 0 con
-    el gránulo entero, que es lo que pasa producción."""
+    el gránulo entero, que es lo que pasa producción. Con modis_banda32_* encendida (S250) rad trae además TIR32."""
     cfg = FAMILIAS[familia]
     g = grilla or grilla_del_volcan(nombre_volcan, paso_m=cfg["paso_m"], clave_roi=cfg["clave_roi"])
     if g is None:
@@ -1388,6 +1425,29 @@ def calcular_vrp_granulo(rad, lat, lon, angulos, nombre_volcan, vent_lat, vent_l
         dayflag = 0 if geom["solar_zenith"] > 90 else 1
         sg = sunglint_deg(geom["sensor_zenith"], geom["solar_zenith"], geom["sensor_azimuth"], geom["solar_azimuth"])
     b_mir, b_tir = cfg["bandas"]
+    # S250 (D42 a D46, en prueba, apagadas en producción): qué reglas nuevas rigen para esta pasada. La lista decide lo que se
+    # aplica y es la que queda en el record, así la marca no puede decir otra cosa que lo hecho.
+    from . import profile as _perfil
+    reglas = RG.vigentes(_perfil, familia, nombre_volcan, dayflag)
+    al_detector = {}
+    if RG.sin_corte_reflejo(_perfil, familia, dayflag):
+        al_detector["corte_reflejo"] = None
+    if "v375_dia_20_15" in reglas:
+        al_detector["s_dia"] = (20, 15)
+    # POR QUÉ la banda 32 (D45): el NTI compara el brillo en 4 micrones con el térmico; el paper de MIROVA usa el de 12 y la vía el
+    # de 11. El suelo y la atmósfera brillan distinto en las dos y en un foco débil eso decide si la celda pasa el umbral.
+    # Si quien llama no la pasó es un error de programa y se dice; si el gránulo la trae vacía, la escena es no medida. Nunca
+    # se cae a la 31: el record diría una regla y la cifra sería de otra.
+    b32 = RG.banda32(_perfil, familia, dayflag)
+    tir31, tir_diag = None, rad.get(b_tir)
+    if b32:
+        if rad.get("TIR32") is None:
+            raise ValueError(f"{nombre_volcan}: el perfil pide la banda 32 de MODIS y el lector no la entregó (TIR32)")
+        rad = dict(rad)
+        tir31, rad[b_tir] = rad[b_tir], np.asarray(rad["TIR32"], float)
+        al_detector["lam_tir"] = LAMBDA_MODIS_B32
+        # lo que cuenta como dato faltante: en la híbrida hacen falta las dos
+        tir_diag = np.where(np.isfinite(tir31), rad[b_tir], np.nan) if b32 == "hibrida" else rad[b_tir]
     # POR QUÉ (S217; A45 de Nicolás del 2026-12-10, tag pre-s217-saturacion-v375): una muestra I4 saturada vio un foco
     # más caliente de lo que el sensor puede contar, y el L1B de NASA la guarda bajo el techo (TECHO_I04_W). Con
     # enable_v375_saturadas_al_techo entra al remuestreo con el techo, como en el SDR de NOAA y como la ve MIROVA en la
@@ -1401,7 +1461,8 @@ def calcular_vrp_granulo(rad, lat, lon, angulos, nombre_volcan, vent_lat, vent_l
     if sat_techo:
         rad = dict(rad)
         mir_archivo = rad[b_mir]   # la I04 tal como la guarda el L1B, para vrp_mw_valor_archivo (S220)
-        rad[b_mir], _ = saturadas_al_techo(rad[b_mir], rad["saturado_mir"])
+        rad[b_mir], _ = saturadas_al_techo(rad[b_mir], rad["saturado_mir"],
+                                           TECHO_I04_367K_W if "v375_techo_367k" in reglas else TECHO_I04_W)
         n_al_techo = int((sel & np.asarray(rad["saturado_mir"], bool) & np.isfinite(rad[b_mir])).sum())
     # POR QUÉ (S192, run 44768057665): el filtro de arriba cuenta píxeles con POSICIÓN, pero remuestrear_grilla
     # interpola sólo los que además tienen RADIANCIA. La geolocalización sale de la órbita y la actitud y existe
@@ -1413,7 +1474,7 @@ def calcular_vrp_granulo(rad, lat, lon, angulos, nombre_volcan, vent_lat, vent_l
     # triangulación (cero: ValueError; uno o dos: QhullError). La escena no está medida: se guarda vacía (0 MW, sin
     # píxeles) con motivo propio, como las escenas con media grilla sin dato (escena_invalida, ficha v1.27), en vez de
     # una excepción que deja la pasada sin record y el job en rojo. Desde tres puntos el camino es el de siempre.
-    n_rad = {k: int((sel & np.isfinite(np.asarray(rad[b], float))).sum()) for k, b in (("mir", b_mir), ("tir", b_tir))}
+    n_rad = {k: int((sel & np.isfinite(np.asarray(b, float))).sum()) for k, b in (("mir", rad[b_mir]), ("tir", tir_diag))}
     sin_radiancia = min(n_rad.values()) < MIN_PX_TRIANGULAR
     # POR QUÉ un flag por familia (S248, aprobado por Nicolás el 2026-12-28, tags pre-s248-triangulos y pre-s248-modis): VIIRS sólo necesita los
     # grados (borrarle filas lo aleja de MIROVA; el satélite ya las recorta a bordo). MODIS necesita además quitar las filas
@@ -1431,21 +1492,27 @@ def calcular_vrp_granulo(rad, lat, lon, angulos, nombre_volcan, vent_lat, vent_l
         m15g = m13g.copy()
     else:
         m13g, m15g = remuestrear_grilla(lat_r, lon, rad[b_mir], rad[b_tir], g, en_grados=en_grados)
+        if b32 == "hibrida":
+            al_detector["aparente"] = (remuestrear_grilla(lat_r, lon, tir31, tir31, g, en_grados=en_grados)[0], LAMBDA_MODIS_B31)
     pos = posicion_de(g, vent_lat, vent_lon)
     # POR QUÉ (S193, F2-V303): diag_codigo_mirova.roi debe nombrar la caja que el detector usó. Antes decía la de la
     # grilla: «def» en todos los records V375 de la vía (28.930 en data/mirova_equivalent y 1.621 en sombra_34 en main
     # del 2026-11-21) aunque VIIRS 375 busca siempre en la C13 del cráter; y la de la grilla aunque se pasara tipo_roi.
     if cfg.get("roi1_half_m") is not None:
         # VIIRS 375: la caja de PD1 (C13 en el cráter dentro de la ROI1 física), igual en todos los volcanes
-        box = caja_v375(g, vent_lat, vent_lon, lado_sensible=cfg["lado_sensible"], half_roi1_m=cfg["roi1_half_m"])
-        roi_usada = ROI_DIAG_V375
+        cuadro = RG.caja_v375(nombre_volcan) if _perfil.ENABLE_V375_CAJA_PROPIA else None   # S250 (D43)
+        box = caja_v375(g, vent_lat, vent_lon, lado_sensible=cfg["lado_sensible"], half_roi1_m=cfg["roi1_half_m"], cuadro=cuadro)
+        roi_usada = ROI_DIAG_V375 if cuadro is None else RG.nombre_caja(cuadro)
     else:
         celda = celda_de(g, vent_lat, vent_lon)
         roi_usada = tipo_roi or g.get("roi", "def")
+        lado = RG.lado_modis(nombre_volcan) if familia == "MODIS" and _perfil.ENABLE_MODIS_CAJA_PROPIA else None   # S250 (D43)
         # S221: pos_centro sólo lo usa la caja circulo (Copahue en VIIRS 750); las demás lo ignoran.
         box = caja_roi(roi_usada, n=g["n"], celda_crater=celda, inner_km=inner_km,
-                       lado_sensible=cfg["lado_sensible"], lado_anillo=cfg["lado_anillo"], paso_m=g["paso"],
+                       lado_sensible=lado or cfg["lado_sensible"], lado_anillo=cfg["lado_anillo"], paso_m=g["paso"],
                        pos_centro=posicion_centro_grilla(g))
+        if lado:
+            roi_usada = f"{roi_usada}_l{lado}"
     # S195: la zona A del laboratorio; en producción s_zona_a es None y la llamada es la de siempre.
     s_a = s_zona_a(nombre_volcan)
     zona_a = None if s_a is None else mascara_zona_a(box, pos, float(g["paso"]), inner_km)
@@ -1454,7 +1521,7 @@ def calcular_vrp_granulo(rad, lat, lon, angulos, nombre_volcan, vent_lat, vent_l
     # sombra) no hay círculo de MIROVA que copiar y el tablero arma la clase con la distancia al cráter. La caja de detección, la zona A y el diagnóstico s1 siguen en el cráter.
     pos_clase = posicion_centro_grilla(g) if inner_km is not None and _clase_desde_centro_grilla() else None
     rec = procesar_grilla(m13g, m15g, g, box, dayflag, sg, pos, inner_km, sensor, familia=familia, roi=roi_usada,
-                          zona_a=zona_a, s_a=s_a, piso_a=piso_zona_a(nombre_volcan), pos_clase=pos_clase)
+                          zona_a=zona_a, s_a=s_a, piso_a=piso_zona_a(nombre_volcan), pos_clase=pos_clase, reglas=al_detector)
     if angulos_invalidos:
         # el detector devolvió la escena vacía por el reflejo NaN; el motivo se reemplaza porque la causa es otra (S199).
         # Si además no hubo radiancia, el bloque siguiente pone ese motivo (no había nada que medir) y la lista queda.
@@ -1469,6 +1536,8 @@ def calcular_vrp_granulo(rad, lat, lon, angulos, nombre_volcan, vent_lat, vent_l
     # perdido dentro del gránulo no aparece aquí; para eso están las marcas de dato_faltante_crater (S190, F1M-V201).
     rec["diag_codigo_mirova"].update({"dayflag": dayflag, "sunglint": None if angulos_invalidos else round(sg, 2),
                                       "celdas_sin_dato": int(np.isnan(m13g).sum())})
+    if reglas:
+        rec["diag_codigo_mirova"]["reglas_mirova"] = reglas   # S250: con qué reglas nuevas se midió; sin la clave, ninguna
     if en_grados:
         rec["diag_codigo_mirova"]["triangulos"] = "grados"   # el record dice con qué trazado se midió: la historia mezcla los dos
     if modis_mirova:
@@ -1480,7 +1549,10 @@ def calcular_vrp_granulo(rad, lat, lon, angulos, nombre_volcan, vent_lat, vent_l
     radio_sat = None
     if sat_techo:
         radio_sat = round(cfg["lado_sensible"] * float(g["paso"]) / 2.0 * math.sqrt(2.0) / 1000.0, 3)
-    rec["diag_codigo_mirova"].update(dato_faltante_crater(rad, lat, lon, b_mir, b_tir, vent_lat, vent_lon,
+        if cuadro is not None:   # S250: la caja propia no está centrada en el cráter; el radio llega a su esquina más lejana
+            esq = [(cuadro[0] + a * cuadro[2] - 0.5, cuadro[1] + b * cuadro[2] - 0.5) for a in (0, 1) for b in (0, 1)]
+            radio_sat = round(max(math.hypot(a - pos[0], b - pos[1]) for a, b in esq) * float(g["paso"]) / 1000.0, 3)
+    rec["diag_codigo_mirova"].update(dato_faltante_crater({**rad, b_tir: tir_diag}, lat, lon, b_mir, b_tir, vent_lat, vent_lon,
                                                           g["paso"], ventana=ventana, radio_saturados_km=radio_sat))
     if sat_techo:
         rec["diag_codigo_mirova"].update({"px_saturados_al_techo": n_al_techo, "px_saturados_radio_km": radio_sat})
@@ -1501,7 +1573,8 @@ def calcular_vrp_granulo(rad, lat, lon, angulos, nombre_volcan, vent_lat, vent_l
                 m13a, m15a = remuestrear_grilla(lat, lon, mir_archivo, rad[b_tir], g, en_grados=en_grados)
                 vrp_archivo = procesar_grilla(m13a, m15a, g, box, dayflag, sg, pos, inner_km, sensor, familia=familia,
                                               roi=roi_usada, zona_a=zona_a, s_a=s_a,
-                                              piso_a=piso_zona_a(nombre_volcan), pos_clase=pos_clase)["vrp_mw"]
+                                              piso_a=piso_zona_a(nombre_volcan), pos_clase=pos_clase,
+                                              reglas=al_detector)["vrp_mw"]
             except Exception as e:  # noqa: BLE001
                 print(f"  [vrp_mw_valor_archivo] {nombre_volcan}: la corrida con la I04 del archivo falló "
                       f"({type(e).__name__}: {e}); el campo queda en null", flush=True)
@@ -1514,36 +1587,38 @@ def calcular_vrp_granulo(rad, lat, lon, angulos, nombre_volcan, vent_lat, vent_l
         # S184: también en las pasadas sin anomalía, con sun glint o escena inválida (la grilla existe igual): son las
         # que el operador necesita ver. Los alertados son los del record, para que imagen y número digan lo mismo.
         rec["_miniatura"] = miniatura_nti(m13g, m15g, [[p["fila"], p["col"]] for p in rec["anomaly_pixels"]],
-                                          familia)
+                                          familia, **({"banda_tir": "B32"} if b32 else {}))
     return rec
 
 
-def escala_nti(familia):
+def escala_nti(familia, lam_tir=None):
     """(NTI negro, NTI blanco) de la miniatura: el NTI de un cuerpo negro a ESCALA_MINIATURA_T_K con las longitudes de
     onda de la familia, con la misma Planck del .m que usa la vía."""
     cfg = FAMILIAS[familia]
+    lam_tir = cfg["lam_tir"] if lam_tir is None else lam_tir
     out = []
     for T in ESCALA_MINIATURA_T_K:
         a = float(temperatura_a_radiancia(T, cfg["lam_mir"]))
-        b = float(temperatura_a_radiancia(T, cfg["lam_tir"]))
+        b = float(temperatura_a_radiancia(T, lam_tir))
         out.append((a - b) / (a + b))
     return tuple(out)
 
 
-def miniatura_nti(m13g, m15g, alertadas, familia):
+def miniatura_nti(m13g, m15g, alertadas, familia, banda_tir=None):
     """NTI de la grilla ENTERA cuantizado a uint8: 0 a 254 gris en la escala fija, 255 sin dato.
 
     POR QUÉ el NTI y no la temperatura del térmico: de noche el NTI correlaciona 0,97 (mediana, 298 escenas de V750)
     con la temperatura de M15, así que la nube fría sale oscura igual, y además el foco salta en blanco; es lo que
     muestra MIROVA. POR QUÉ recalcularlo y no usar el del detector: el del detector pone en NaN lo que queda fuera de
     la caja y el M15 frío (BT <= 200 K), y la miniatura tiene que mostrar la escena entera; aquí sólo es sin dato lo que
-    no tiene radiancia (fuera de la franja). Devuelve también los percentiles 2 y 98 del NTI para recalibrar la escala."""
+    no tiene radiancia (fuera de la franja). Devuelve también los percentiles 2 y 98 del NTI para recalibrar la escala.
+    banda_tir="B32" (S250): m15g es la banda 32 de MODIS; la escala usa su lambda y el resultado lo dice, para el GeoTIFF."""
     m13g = np.asarray(m13g, float)
     m15g = np.asarray(m15g, float)
     with np.errstate(invalid="ignore", divide="ignore"):
         nti = (m13g - m15g) / (m13g + m15g)
     ok = np.isfinite(nti)
-    lo, hi = escala_nti(familia)
+    lo, hi = escala_nti(familia, LAMBDA_MODIS_B32 if banda_tir == "B32" else None)
     with np.errstate(invalid="ignore"):
         q = np.round(np.clip((nti - lo) / (hi - lo), 0.0, 1.0) * 254.0)
     u8 = np.where(ok, q, 255).astype(np.uint8)
@@ -1552,6 +1627,8 @@ def miniatura_nti(m13g, m15g, alertadas, familia):
         p2, p98 = (round(float(x), 5) for x in np.percentile(nti[ok], (2, 98)))
     out = {"u8": u8, "n": int(u8.shape[0]), "escala_nti": [round(lo, 6), round(hi, 6)],
            "alertadas": [[int(f), int(c)] for f, c in alertadas], "nti_p2": p2, "nti_p98": p98}
+    if banda_tir:
+        out["banda_tir"] = banda_tir
     if GUARDAR_GRILLA:
         out["grilla"] = (m13g, m15g)
     return out
@@ -1567,11 +1644,16 @@ def leer_radiancia_modis(ruta):
     """MIR y TIR de MODIS en radiancia (W m-2 sr-1 um-1, float64), como el probe del censo MOD-D
     (experiments/_s159/portes/probe_portes.py::leer_modis): las bandas por el lector de producción (DN > 32767 a NaN,
     MODIS L1B C7 UserGuide 5.6) y la MIR fusionada con la banda 22 primaria y la 21 donde la 22 satura (Coppola 2016a,
-    la banda L21ok). POR QUÉ siempre B22 primaria y no el flag de producción: es la vía que midió el censo."""
-    from .process_modis import read_modis_l1b, merge_mir_bands
+    la banda L21ok). POR QUÉ siempre B22 primaria y no el flag de producción: es la vía que midió el censo. Con
+    modis_banda32_noche o _dia encendida en el perfil (S250) agrega TIR32, la banda 32."""
+    from . import profile as _perfil
+    from .process_modis import leer_banda_emisiva, read_modis_l1b, merge_mir_bands
     d = read_modis_l1b(ruta)
     b21, b22, b31 = (np.asarray(d[k], np.float64) for k in ("band21", "band22", "band31"))
-    return {"MIR": merge_mir_bands(b21, b22, True), "TIR": b31}
+    out = {"MIR": merge_mir_bands(b21, b22, True), "TIR": b31}
+    if {_perfil.MODIS_BANDA32_NOCHE, _perfil.MODIS_BANDA32_DIA} != {"apagada"}:
+        out["TIR32"] = np.asarray(leer_banda_emisiva(ruta, "32"), np.float64)
+    return out
 
 
 def leer_geo_mxd03(ruta):

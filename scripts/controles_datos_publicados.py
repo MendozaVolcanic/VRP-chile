@@ -142,8 +142,11 @@ def controlar(r, v, ahora, ceses):
         mal("sol_fuera_de_efemerides", abs(ang[1] - cenit_solar(t, v["lat"], v["lon"])) > 2)
         mal("dia_y_noche_cambiados", d.get("dayflag") is not None and (d["dayflag"] == 1) != (ang[1] < 90))
     s, vacio = d.get("sunglint"), d.get("motivo_vacio")
+    # S250: con la regla sin corte de reflejo (en prueba, D46) una pasada diurna bajo 12 grados se mide a propósito y lo dice.
+    sin_corte = any(str(x).endswith("_sin_corte_reflejo") for x in d.get("reglas_mirova") or [])
     if s is not None:
-        mal("reflejo_solar_mal_declarado", (vacio == "sunglint" and s >= 12) or (vacio is None and s < 12 and d.get("dayflag") == 1))
+        mal("reflejo_solar_mal_declarado", (vacio == "sunglint" and (s >= 12 or sin_corte))
+            or (vacio is None and s < 12 and d.get("dayflag") == 1 and not sin_corte))
     lat, lon, dist = (r.get("final_hotspot_" + k) for k in ("lat", "lon", "dist_km"))
     if None in (lat, lon, dist):
         mal("alerta_sin_posicion", n > 0)
