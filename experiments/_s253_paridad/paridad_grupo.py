@@ -94,6 +94,8 @@ sin_fila = [x for x in pares if x["m"] is None and x["val"] > 0]
 no_vistas = [(x["v"], x["sensor"], str(x["hora"]), x["m"][1]) for x in alertas if x["val"] == 0]
 cif = {"publicadas_con_calor_sin_fila_de_mirova": len(sin_fila), "publicadas_con_calor": sum(x["val"] > 0 for x in pares),
        "distintas": [(x["v"], str(x["hora"])[:16], x["m"][1]) for x in alertas if x not in iguales],
+       # Qué tan lejos están las de cifra distinta: diferencia respecto de MIROVA, en %, con signo (positivo: damos más).
+       "cruces_pct": sorted(round(100 * (x["val"] - x["m"][1]) / x["m"][1], 2) for x in vistas if x not in iguales),
        "no_vistas": no_vistas,
        # S252 contaba como iguales también las que dejamos en 0 con MIROVA en 0,01 MW o menos; aquí se listan.
        "iguales_solo_al_contar_nuestro_cero": [(x["v"], x["sensor"], str(x["hora"]), x["m"][1], x["guardado"]) for x in alertas
@@ -211,12 +213,20 @@ def paridad(archivo):
     ax.set_ylabel("VRP Chile (MW)", fontsize=14)
     ax.legend(frameon=False, loc="upper left")
     limpiar(ax)
+    # Las cruces por tramo de diferencia (con la cuenta hecha sobre las mismas pasadas que se dibujan).
+    d = [100 * abs(x["val"] - x["m"][1]) / x["m"][1] for x in no]
+    tramos = [("1 a 5 %", 1, 5), ("5 a 10 %", 5, 10), ("10 a 20 %", 10, 20), ("20 a 50 %", 20, 50), ("más de 50 %", 50, 1e9)]
+    cuenta = [sum(lo < v <= hi for v in d) for _, lo, hi in tramos]
+    assert sum(cuenta) == len(no) and min(d) > 1
+    ax.text(0.97, 0.035, "\n".join([f"Las {len(no)} cruces, según cuánto", "difieren de MIROVA:"]
+            + [f"{nom}:  {k}" for (nom, _, _), k in zip(tramos, cuenta)]), transform=ax.transAxes, ha="right", va="bottom",
+            fontsize=11.5, color=ROJO, linespacing=1.35, bbox={"facecolor": "white", "edgecolor": "#d0d0d0", "pad": 6})
     n = len(alertas)
     bloques = [(f"{co(len(vistas))} de {co(n)}", "alertas de MIROVA que también vemos"),
-               (f"{co(len(iguales))} de {co(n)}", "con la misma cifra (1 % o 0,01 MW)"),
+               (f"{co(len(iguales))} de {co(n)}", "con la misma cifra (difieren 1 % o menos,\no 0,01 MW en los valores muy chicos)"),
                (co(len(con_cero)), "pasadas en que mostramos calor\ny MIROVA marca 0")]
     for i, (num, txt) in enumerate(bloques):
-        y = 0.80 - i * 0.26
+        y = [0.80, 0.54, 0.25][i]
         fig.text(0.57, y, num, fontsize=34, color=AZUL if i < 2 else ROJO, weight="bold", va="top")
         fig.text(0.57, y - 0.11, txt, fontsize=15, color=GRIS, va="top", linespacing=1.3)
     fig.savefig(SAL / archivo, dpi=220)
