@@ -209,28 +209,47 @@
   // escalón se lee como que el volcán bajó. Sale de los DATOS (diag_codigo_mirova.reglas_mirova) y se borra sola cuando la
   // historia trae las mismas reglas. La línea dice qué sensores cambian; si es en los mismos días, va una sola. No se marca cada ida y
   // vuelta: en los primeros días las pasadas cuya versión definitiva llegó después ya traen las reglas y sus vecinas no.
-  // Las vistas la apagan en los volcanes preliminares. Prueba: tests/test_encender_viirs_s250.py.
+  // Las vistas la apagan en los volcanes preliminares. Pruebas: tests/test_encender_viirs_s250.py y tests/test_encender_recorte_s251.py.
   const COLOR_REGLAS = "#b0bec5";
-  const cambiosReglas = { VIIRS375: [], VIIRS750: [], MODIS: [] };   // [{utc, hacia: "nuevas" | "anteriores"}]
+  const cambiosReglas = { VIIRS375: [], VIIRS750: [], MODIS: [] };   // [{utc, hacia: "nuevas" | "anteriores" | "borde" | "sin_borde"}]
 
-  // Entrada: la primera pasada con reglas que tiene antes una sin ellas. Salida (si se revierten): la primera sin reglas después
-  // de la última con ellas. Una escena no medida o que cayó a K no dice nada del método.
+  // S251 (D48 y D49), el segundo escalón: en MODIS y VIIRS 375 ya no entra a la cuenta el suelo de fuera del cuadro del volcán, y
+  // MODIS mide también las pasadas en que falta más de la mitad de la imagen. POR QUÉ una línea aparte: cambia la potencia de
+  // los focos que están en la orilla y en MODIS aparecen pasadas que antes salían «no medidas»; fundida con la de S250 no se sabría
+  // qué cambió. VIIRS 750 no lo lleva. Estas marcas son las que producción agrega a las de S250 (tests/test_encender_recorte_s251.py).
+  const MARCAS_BORDE = ["modis_fondo_nulo_por_vecinas", "modis_sin_corte_media_escena", "recorte_cuadro_grilla"];
+  const ESCALONES = [
+    { entra: "nuevas", sale: "anteriores", tiene: reglas => reglas.length > 0 },
+    { entra: "borde", sale: "sin_borde", tiene: reglas => reglas.some(x => MARCAS_BORDE.includes(x)) },
+  ];
+
+  // Los cambios de un sensor en los records de un volcán, escalón por escalón.
   function reglasEnRecords(records, familia) {
+    return ESCALONES.flatMap(e => cambiosDeEscalon(records, familia, e));
+  }
+
+  // Entrada: la primera pasada con el escalón que tiene antes una sin él. Salida (si se revierte): la primera sin él después de la
+  // última con él. Una escena no medida o que cayó a K no dice nada del método. S251: una pasada sin él que se procesó antes que
+  // alguna con él no es una vuelta atrás: es una reciente que se midió antes del cambio, junto a otra más vieja vuelta a medir.
+  function cambiosDeEscalon(records, familia, escalon) {
     const con = [], sin = [];
+    let ultimoProceso = "";
     for (const r of records || []) {
       if (!r || familiaSensor(r.sensor) !== familia || !esViaCodigoMirova(r)) continue;
       // S251: las marcas son de todos los volcanes a la vez. Los preliminares cambiaron después: su fecha no es la de los 11.
       if (r.regimen && r.regimen.perfil === "sombra_34") continue;
       const d = r.diag_codigo_mirova, t = isoDeRecord(r.datetime_utc);
       if (t == null || !d || typeof d !== "object" || d.motivo_vacio) continue;
-      (Array.isArray(d.reglas_mirova) && d.reglas_mirova.length ? con : sin).push(t);
+      const lleva = escalon.tiene(Array.isArray(d.reglas_mirova) ? d.reglas_mirova : []), proceso = String(r.processed_utc || "");
+      if (lleva) { con.push(t); if (proceso > ultimoProceso) ultimoProceso = proceso; } else sin.push({ t, proceso });
     }
     if (!con.length || !sin.length) return [];
     const menor = a => a.reduce((x, y) => Math.min(x, y)), iso = t => new Date(t).toISOString(), out = [];
-    const antes = menor(sin), entran = con.filter(t => t > antes);
-    if (entran.length) out.push({ utc: iso(menor(entran)), hacia: "nuevas" });
-    const ultima = con.reduce((x, y) => Math.max(x, y)), salen = sin.filter(t => t > ultima);
-    if (salen.length) out.push({ utc: iso(menor(salen)), hacia: "anteriores" });
+    const antes = menor(sin.map(x => x.t)), entran = con.filter(t => t > antes);
+    if (entran.length) out.push({ utc: iso(menor(entran)), hacia: escalon.entra });
+    const ultima = con.reduce((x, y) => Math.max(x, y));
+    const salen = sin.filter(x => x.t > ultima && !(x.proceso && x.proceso < ultimoProceso)).map(x => x.t);
+    if (salen.length) out.push({ utc: iso(menor(salen)), hacia: escalon.sale });
     return out;
   }
 
@@ -447,6 +466,16 @@
     return [v.length === 2 ? "VIIRS" : v.length ? v[0].replace("VIIRS", "VIIRS ") : "", fam.includes("MODIS") ? "MODIS" : ""].filter(Boolean).join(" y ");
   }
 
+  // Qué dice la línea, en uno o dos renglones; el corto va cuando el largo no cabe en el gráfico (tarjetas angostas).
+  function rotuloReglas(hacia, fam) {
+    const s = sensoresDe(fam);
+    if (hacia === "nuevas") return { largo: [s + ": cambio de método"] };
+    if (hacia === "anteriores") return { largo: [s + ": vuelve el método anterior"] };
+    if (hacia === "sin_borde") return { largo: [s + ": vuelve el borde anterior"] };
+    return { largo: [s + (fam.length > 1 ? ": ya no usan" : ": ya no usa") + " suelo de fuera del cuadro"]
+      .concat(fam.includes("MODIS") ? ["MODIS: mide aunque falte media imagen"] : []), corto: [s + ": nuevo borde"] };
+  }
+
   function crearPluginReglas() {
     return {
       id: "cambioReglas",
@@ -461,7 +490,7 @@
             if (g) { g.t = Math.min(g.t, t); g.fam.push(f); } else grupos.push({ hacia: c.hacia, t, fam: [f] });
           }
         }
-        let n = 0;
+        let n = 0, previa = null;
         for (const c of grupos) {
           const px = x.getPixelForValue(c.t);
           if (c.t < x.min || c.t > x.max || !isFinite(px)) continue;
@@ -469,14 +498,21 @@
           ctx.save();
           ctx.strokeStyle = ctx.fillStyle = COLOR_REGLAS;
           ctx.lineWidth = 1.2;
-          if (ctx.setLineDash) ctx.setLineDash(c.hacia === "nuevas" ? [6, 3] : [2, 3]);
+          const entra = c.hacia === "nuevas" || c.hacia === "borde";
+          if (ctx.setLineDash) ctx.setLineDash(entra ? [6, 3] : [2, 3]);
           ctx.beginPath(); ctx.moveTo(px, area.top); ctx.lineTo(px, area.bottom); ctx.stroke();
           if (ctx.setLineDash) ctx.setLineDash([]);
           ctx.font = "10px sans-serif";
           // cerca del borde derecho el rótulo va a la izquierda de la línea: el cambio reciente queda siempre ahí
           const derecha = px > (area.left + area.right) / 2;
           ctx.textAlign = derecha ? "right" : "left";
-          ctx.fillText(sensoresDe(c.fam) + (c.hacia === "nuevas" ? ": cambio de método" : ": vuelve el método anterior"), px + (derecha ? -3 : 3), area.top + 22 + 12 * n++);
+          // S251: dos cambios con uno o dos días de diferencia dan dos líneas pegadas; el rótulo de la segunda parte de la primera, para
+          // que no la cruce.
+          const junto = previa !== null && derecha && px > previa && px - previa < 40 ? previa : px;
+          previa = junto;
+          const { largo, corto } = rotuloReglas(c.hacia, c.fam), hay = (derecha ? junto - area.left : area.right - px) - 3;
+          const ancho = s => { const m = ctx.measureText ? ctx.measureText(s) : null; return m && m.width > 0 ? m.width : 0; };
+          for (const s of corto && largo.some(x => ancho(x) > hay) ? corto : largo) ctx.fillText(s, junto + (derecha ? -3 : 3), area.top + 22 + 12 * n++);
           ctx.restore();
         }
         return n > 0;
@@ -490,7 +526,7 @@
     primeraViaModis, primeraVia, esViaCodigoMirova, notarRecords, textoAvisoModis, textoAvisoVia, insertarAvisoModis,
     insertarAvisoVia, crearPluginViaModis, crearPluginVia, familiaSensor,
     viaModisDesde: () => desdeVia.MODIS, viaDesde: familia => desdeVia[familia], hayDatosAntesDeK: () => hayDatosAntesDeK,
-    reglasEnRecords, crearPluginReglas, cambiosReglas: familia => (cambiosReglas[familia] || []).map(c => ({ utc: c.utc, hacia: c.hacia })),
+    MARCAS_BORDE, reglasEnRecords, crearPluginReglas, cambiosReglas: familia => (cambiosReglas[familia] || []).map(c => ({ utc: c.utc, hacia: c.hacia })),
     cambiosEnRecords, cambiosDetector: familia => (cambiosVia[familia] || []).map(c => ({ utc: c.utc, hacia: c.hacia })) };
 
   if (typeof module !== "undefined" && module.exports) {

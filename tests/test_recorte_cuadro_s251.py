@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""S251: tres reglas de MIROVA sobre lo que pasa en la orilla de la grilla, apagadas en producción (D48 y D49).
+"""S251: tres reglas de MIROVA sobre lo que pasa en la orilla de la grilla (D48 y D49). Quién las lleva: test_encender_recorte_s251.py.
 
 EL FENÓMENO. En el marco de la grilla el valor de una celda se saca, en parte, con suelo que está afuera. MIROVA bota ese suelo
 antes de interpolar; con eso cambia el fondo de un foco pegado al marco y, un poco, la dispersión de toda la escena. Al botarlo
@@ -92,9 +92,9 @@ def _igual(a, b, donde=""):
 
 
 @pytest.fixture
-def con_lo_de_produccion(monkeypatch):
-    """T apaga las reglas de S250 en cada prueba suya; aquí rigen las de producción, y así se congeló antes.json."""
-    monkeypatch.setenv("VRP_PROFILE", "mirova_equivalent")
+def con_lo_de_s250(monkeypatch):
+    """T apaga las reglas de S250 en cada prueba suya; aquí rigen las que producción tenía al congelar antes.json: las de S250."""
+    monkeypatch.setenv("VRP_PROFILE", S250)
     f = RG.de_thresholds(PERFIL._load_profile()["thresholds"])
     for k in RG.CLAVES:
         monkeypatch.setattr(PERFIL, k, getattr(f, k))
@@ -108,11 +108,11 @@ def test_estan_todos_los_casos_congelados():
 
 
 @pytest.mark.parametrize("nombre", list(ANTES))
-def test_apagadas_el_record_es_el_de_antes(con_lo_de_produccion, nombre):
+def test_apagadas_el_record_es_el_de_antes(con_lo_de_s250, nombre):
     _igual(json.loads(json.dumps(dict(CA.casos())[nombre]())), ANTES[nombre], nombre)
 
 
-def test_encendidas_si_cambian_los_records(con_lo_de_produccion, monkeypatch):
+def test_encendidas_si_cambian_los_records(con_lo_de_s250, monkeypatch):
     """Control de la prueba anterior: si los interruptores no hicieran nada, pasaría igual."""
     poner(monkeypatch, *TRES)
     for nombre, f in CA.casos():
@@ -246,6 +246,19 @@ def test_pixeles_en_una_sola_linea_no_botan_la_pasada(monkeypatch, familia):
     assert diag(r)["motivo_vacio"] == "escena_invalida" and r["vrp_mw"] == 0.0 and diag(r)["celdas_sin_dato"] == grilla(familia)["n"] ** 2
 
 
+@pytest.mark.parametrize("familia", FAMILIAS)
+def test_sin_el_recorte_el_error_de_trazado_sigue_saliendo(monkeypatch, familia):
+    """POR QUÉ: sin el recorte, píxeles que no forman ni un triángulo son un archivo dañado. Si el error se callara, la pasada quedaría
+    como no medida por la orilla y nadie iría a mirar el archivo."""
+    from scipy.spatial import QhullError
+    gr = T.granulo(familia)
+    fila = np.zeros(gr[1].shape, bool)
+    fila[45] = True
+    poner(monkeypatch)
+    with pytest.raises(QhullError):
+        T.correr(familia, gr=_solo(gr, fila))
+
+
 def test_los_que_se_cuentan_son_los_que_entran_al_trazado_tambien_sin_las_filas_repetidas(monkeypatch):
     gr = T.granulo("MODIS")
     den = _dentro("MODIS", gr)
@@ -361,8 +374,9 @@ def test_sin_el_fondo_de_las_vecinas_la_regla_no_rige_ni_se_marca(monkeypatch):
 
 
 def test_el_caso_que_origino_la_regla_de_s192_no_lo_evita_la_opcion_por_vecinas():
-    """Cordón Caulle 2026-03-16 03:10 Terra, sobre la grilla guardada (sin píxeles nativos ni banda 32: el recorte ahí es SIN DATO).
-    MIROVA la listó sin alerta. Con S192 vigente queda sin medir; la opción por vecinas la publica, igual que apagar S192."""
+    """Cordón Caulle 2026-03-16 03:10 Terra, sobre la grilla guardada, que es del método de S164. MIROVA la listó sin
+    alerta. Con S192 vigente queda sin medir; la opción por vecinas la publica, igual que apagar S192. Con los píxeles nativos y el método
+    de hoy la alertada no existe: test_caulle_16mar_con_los_pixeles_nativos_no_vuelve, en test_encender_recorte_s251.py."""
     p, mir, tir, g, box, mask, _ = T164._via_sobre_grilla(3933)
     v = T164._yaml_volcan(p["vol"])
     pos = MV.posicion_de(g, v["lat"], v["lon"])
@@ -377,7 +391,7 @@ def test_el_caso_que_origino_la_regla_de_s192_no_lo_evita_la_opcion_por_vecinas(
 
 # ------------------------------------------------------------------------------------------------ 6. pasadas reales
 @pytest.mark.parametrize("caso", CASOS)
-def test_las_pasadas_reales_dan_la_cifra_de_mirova(con_lo_de_produccion, monkeypatch, caso):
+def test_las_pasadas_reales_dan_la_cifra_de_mirova(con_lo_de_s250, monkeypatch, caso):
     _, _, hoy, nueva, mirova = CASOS[caso]
     assert real(caso)["vrp_mw"] == hoy
     poner(monkeypatch, *TRES)
@@ -385,7 +399,7 @@ def test_las_pasadas_reales_dan_la_cifra_de_mirova(con_lo_de_produccion, monkeyp
     assert r["vrp_mw"] == nueva and abs(nueva - mirova) <= 0.01 and diag(r)["motivo_vacio"] is None
 
 
-def test_ninguna_de_las_tres_sobra(con_lo_de_produccion, monkeypatch):
+def test_ninguna_de_las_tres_sobra(con_lo_de_s250, monkeypatch):
     """El recorte solo apaga Llaima (pasa de la mitad vacía) e Isluga (el marco vacío la deja junto a un hueco)."""
     poner(monkeypatch, RECORTE)
     assert diag(real("llaima_2024_terra"))["motivo_vacio"] == "escena_invalida"
@@ -441,9 +455,11 @@ def _umbrales(perfil, mp):
     return PERFIL._load_profile()["thresholds"]
 
 
-def test_solo_el_perfil_nuevo_las_enciende(monkeypatch):
-    con = {n for n in PERFIL.VALID_PROFILES if any(getattr(RG.de_thresholds(_umbrales(n, monkeypatch)), k) for k in CINCO)}
-    assert con == {NUEVO}
+def test_ningun_perfil_enciende_el_recorte_en_viirs_750(monkeypatch):
+    """Su prueba sellada NO CUMPLE. Qué perfiles llevan las otras cuatro lo fija tests/test_encender_recorte_s251.py."""
+    f = {n: RG.de_thresholds(_umbrales(n, monkeypatch)) for n in PERFIL.VALID_PROFILES}
+    assert {n for n in f if f[n].ENABLE_V750_RECORTE_CUADRO} == set()
+    assert f[NUEVO].ENABLE_V375_RECORTE_CUADRO, "control"
 
 
 def _constantes(perfil):

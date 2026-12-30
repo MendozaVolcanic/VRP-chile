@@ -328,14 +328,15 @@
   // su fondo no se puede estimar; en VIIRS la vía sigue al .m de MIROVA y lo suma con fondo 0: la potencia de ese píxel es
   // su radiancia entera, posiblemente inflada (D36, «Fondo no estimable»; en MODIS, si ninguno tiene fondo, la escena ya
   // es no medida con motivo_vacio «fondo_no_estimado» y no entra aquí). El record lo cuenta en alertados_sin_fondo (desde
-  // S192). Los records anteriores no traen la clave: en ellos L_bk = 0 con alertados dice que NINGUNO tuvo fondo (L_bk
+  // S192). S251: en MODIS, desde S248 (`fondo` en «vecinas»), al foco se le resta la media de las celdas libres más cercanas, nunca
+  // cero, aunque quede junto a un hueco: ahí no hay sobreestimación que avisar y no se marca. Los records anteriores no traen la clave: en ellos L_bk = 0 con alertados dice que NINGUNO tuvo fondo (L_bk
   // suma sólo los fondos que existen, np.nansum en vrp_mirova) y se cuentan todos; si sólo una parte quedó sin fondo, el
   // record viejo no lo dice (SIN DATO, no se marca). Medición y criterio idéntico en
   // experiments/_s199_r3f3_v101/medir_sin_fondo.py. Prueba: tests/test_tablero_fondo_no_estimado_r3f3.py
   // {n, total, inferido} si la potencia suma alertados sin fondo; null si no. total es null si el record no lo trae.
   function fondoNoEstimado(r) {
     const d = r && r.diag_codigo_mirova;
-    if (!d || typeof d !== "object" || d.motivo_vacio) return null;
+    if (!d || typeof d !== "object" || d.motivo_vacio || d.fondo === "vecinas") return null;
     const total = entero(r.n_anomalous_pixels);
     const conClave = Object.prototype.hasOwnProperty.call(d, "alertados_sin_fondo");
     const n = conClave ? entero(d.alertados_sin_fondo)
@@ -365,9 +366,32 @@
       " Esta marca no cambia la potencia publicada, ni el nivel, ni la clase: sólo avisa.";
   }
 
+  // S251 (D49): por qué el detector no midió una escena, en los dos casos en que MODIS cambió de regla. POR QUÉ aquí: lo dicen el panel
+  // de miniaturas y la tabla de pasadas, y con dos copias una se queda con la regla vieja. En MODIS MIROVA mide aunque falte
+  // más de la mitad de la imagen (se ha visto hasta 54 %), y la vía también desde que el record lleva la marca; en VIIRS los dos
+  // siguen dejando esa pasada sin medir. r: el record, o la entrada de la miniatura si el record no se cargó. Null en los demás motivos.
+  function porQueNoMedida(motivo, r) {
+    const d = (r && r.diag_codigo_mirova) || {}, reglas = Array.isArray(d.reglas_mirova) ? d.reglas_mirova : [];
+    const modis = String((r && r.sensor) || "").indexOf("MODIS") === 0;
+    const causas = "(borde de la franja o del gránulo, o nubes muy frías)";
+    if (motivo === "escena_invalida") {
+      if (modis && reglas.includes("modis_sin_corte_media_escena")) return "El detector no midió esta escena: ninguna celda de la grilla quedó con dato útil " + causas + ".";
+      return "El detector no midió esta escena: la mitad o más de la grilla quedó sin dato útil " + causas + "; el registro no dice si el cráter tenía dato. " +
+        (modis ? "MIROVA sí mide pasadas MODIS así (se ha visto hasta con 54 % vacía)."
+               : "MIROVA tampoco la mide.");
+    }
+    if (motivo === "fondo_no_estimado") {
+      if (reglas.includes("modis_fondo_nulo_por_vecinas")) return "El detector no midió esta pasada MODIS: los píxeles calientes quedaron junto a un hueco de datos " +
+        "(borde de la franja o del gránulo) y no hubo suelo vecino para restar, así que su potencia sería la radiancia entera del píxel.";
+      return "El detector no midió esta pasada MODIS: los píxeles calientes quedaron junto a un hueco de datos (borde de la franja o " +
+        "del gránulo), y con la regla que se usó eso basta para no medirla. MIROVA mide algunas de estas pasadas.";
+    }
+    return null;
+  }
+
   const api = { COLOR, SIMBOLO, craterNoMedido, consecuenciaSat, textoCrater, tituloCrater, ultimaPasadaNoMedida, rotuloPasada, esNoMedido, marcasGrafico,
                 saturadaAlTecho, cifraArchivo, cifraMirova, textoMinimo, ROTULO_TOPE, TOPES, lineasGlobo,
-                plugin, fondoK, fondoNoEstimado, textoFondo, tituloFondo };
+                plugin, fondoK, fondoNoEstimado, textoFondo, tituloFondo, porQueNoMedida };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else raiz.CraterNoMedido = api;
 })(typeof window !== "undefined" ? window : this);

@@ -61,6 +61,10 @@ def test_produccion_enciende_las_nueve_y_ninguna_mas(monkeypatch):
     assert {k: t[k] for k in APAGADAS} == dict.fromkeys(APAGADAS, False)
 
 
+BORDE = {"VIIRS375": ["recorte_cuadro_grilla"], "MODIS": ["modis_fondo_nulo_por_vecinas", "modis_sin_corte_media_escena", "recorte_cuadro_grilla"],
+         "VIIRS750": []}      # S251: las del borde de la escena, encendidas después; las vigila tests/test_encender_recorte_s251.py
+
+
 @pytest.mark.parametrize("volcan,familia,dia,espera", [
     ("Lascar", "VIIRS375", 0, ["v375_caja_2500m", "v375_techo_367k", "viirs_fondo_desde_sur"]),
     ("Lascar", "VIIRS375", 1, ["v375_caja_2500m", "v375_dia_20_15", "v375_piso_dia_004", "v375_techo_367k", "viirs_fondo_desde_sur"]),
@@ -70,7 +74,7 @@ def test_produccion_enciende_las_nueve_y_ninguna_mas(monkeypatch):
     ("Lascar", "VIIRS750", 1, ["viirs_fondo_desde_sur"]), ("Copahue", "MODIS", 0, ["modis_banda32_hibrida", "modis_caja_3500m"]),
     ("Chaiten", "MODIS", 0, ["modis_banda32_hibrida"]), ("Lascar", "MODIS", 1, ["modis_banda32_hibrida"])])
 def test_que_reglas_rigen_en_produccion(monkeypatch, volcan, familia, dia, espera):
-    assert vigentes("mirova_equivalent", monkeypatch, volcan, familia, dia) == espera
+    assert vigentes("mirova_equivalent", monkeypatch, volcan, familia, dia) == sorted(espera + BORDE[familia])
 
 
 @pytest.mark.parametrize("perfil", FIJOS)
@@ -161,7 +165,7 @@ def test_la_definitiva_trae_el_metodo_nuevo_a_una_pasada_ya_guardada(guardar):
 def test_una_pasada_real_saturada_da_la_cifra_de_mirova(tmp_path, monkeypatch):
     """Nevados de Chillán, 2026-12-03 19:42 UTC, con el perfil de producción tal cual. MIROVA publicó 113,55 MW."""
     rec = S217._correr(*S217._l1b_real(tmp_path))
-    assert rec["vrp_mw"] == pytest.approx(S217.MIROVA_MW, abs=0.01) and reglas(rec) == NUEVAS
+    assert rec["vrp_mw"] == pytest.approx(S217.MIROVA_MW, abs=0.01) and reglas(rec) == sorted(NUEVAS + BORDE["VIIRS375"])
     monkeypatch.setattr(PERFIL, "ENABLE_V375_TECHO_367K", False)
     assert abs(S217._correr(*S217._l1b_real(tmp_path))["vrp_mw"] - S217.MIROVA_MW) > 2, "control: con el tope de la escala no la da"
 
@@ -189,7 +193,7 @@ def test_lo_que_escribe_produccion_ya_esta_al_dia_para_la_historia(monkeypatch):
     for v in GRILLAS:
         for fam in FAMILIAS:
             for dia in (0, 1):
-                a, b = (vigentes(p, monkeypatch, v, fam, dia) for p in ("mirova_equivalent", "_s172_retro_s250"))
+                a, b = (vigentes(p, monkeypatch, v, fam, dia) for p in ("mirova_equivalent", "_s172_retro_s251"))   # S251: antes, el de S250
                 assert a == b and a, (v, fam, dia)
     assert vigentes("mirova_equivalent", monkeypatch, "Lascar", "MODIS", 0) != vigentes("_s172_retro_s248", monkeypatch, "Lascar", "MODIS", 0)
 

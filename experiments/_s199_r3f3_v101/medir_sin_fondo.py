@@ -12,7 +12,8 @@ tests/test_tablero_fondo_no_estimado_r3f3.py exige igualdad record por record):
   - con la clave alertados_sin_fondo (records desde S192): su valor si es > 0;
   - sin la clave (records anteriores a S192): record de la vía con alertados y L_bk = 0. L_bk suma sólo los fondos que
     existen (np.nansum, pipeline/mirova_v750_codigo.py, vrp_mirova), así que 0 con alertados dice que NINGUNO tuvo
-    fondo: se cuentan todos. Si sólo una parte quedó sin fondo, el record viejo no lo dice (SIN DATO, no se marca).
+    fondo: se cuentan todos. Si sólo una parte quedó sin fondo, el record viejo no lo dice (SIN DATO, no se marca);
+  - S251: nunca en MODIS con el fondo de las vecinas (desde S248): ahí al foco siempre se le resta suelo, no cero.
 
 Sólo lee. Universo: los 11 volcanes con MIROVA de data/mirova_equivalent/ y los de data/sombra_34/ que muestra el tablero
 (ver VOLCANOES en frontend/index.html). Uso: python medir_sin_fondo.py [raíz del repo]
@@ -49,7 +50,7 @@ def entero(x):
 def criterio(r):
     """Cuántos alertados del record quedaron sin fondo (0 si no se marca)."""
     d = r.get("diag_codigo_mirova")
-    if not isinstance(d, dict) or d.get("motivo_vacio"):
+    if not isinstance(d, dict) or d.get("motivo_vacio") or d.get("fondo") == "vecinas":
         return 0
     if "alertados_sin_fondo" in d:
         return entero(d["alertados_sin_fondo"])

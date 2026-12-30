@@ -239,6 +239,21 @@ def test_la_cadena_entera_rehacer_separar_unir_y_aplicar(trozo, tmp_path, con_pe
     assert publicado["vrp_mw"] == mw and publicado["diag_codigo_mirova"]["reglas_mirova"] == r["diag_codigo_mirova"]["reglas_mirova"]
 
 
+def test_sin_el_archivo_del_volcan_en_el_original_se_rehusa(trozo, tmp_path, con_perfil):
+    """POR QUÉ: con el archivo borrado y un recorte menos, el día salía completo con una pasada menos y nadie lo veía."""
+    con_perfil(NUEVO)
+    (trozo[1] / "Isluga.json").unlink()
+    next((trozo[0] / "Isluga").glob("MODIS__*")).unlink()
+    with pytest.raises(R.MalUso, match="Isluga.*falta su archivo"):
+        correr(trozo, tmp_path)
+    assert not (tmp_path / "salida").exists()
+    # un volcán sin ningún día completo no tenía nada que perder: sigue incompleto, con su motivo
+    escribir(trozo[1], {D1: ("incompleto", ["ningún record en todo el día"])}, [])
+    (trozo[1] / "Isluga.json").unlink()
+    codigo, _, res, _ = correr(trozo, tmp_path)
+    assert codigo == 3 and res["volcanes"]["Isluga"][D1]["estado"] == "incompleto"
+
+
 def test_todas_las_listas_de_la_cadena_conocen_el_perfil():
     import plan_trozos_historia as PT
     assert all(NUEVO in x for x in (PERFIL.VALID_PROFILES, U.PERFILES, A.PERFILES, PT.PERFILES_11))

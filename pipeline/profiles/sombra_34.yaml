@@ -38,6 +38,14 @@ description: >
   y MODIS encendidas, en carpeta propia; el tablero la publica desde la ficha v1.26.
 
 thresholds:
+  # S251: producción enciende en MODIS y VIIRS 375 las reglas de MIROVA sobre el borde de la escena (D48 y D49); aquí
+  # no: MIROVA no vigila estos volcanes y nadie las midió en ellos (A117). Lo vigila
+  # tests/test_encender_recorte_s251.py.
+  enable_modis_recorte_cuadro: false
+  enable_v375_recorte_cuadro: false
+  enable_v750_recorte_cuadro: false
+  enable_modis_sin_corte_media_escena: false
+  enable_modis_fondo_nulo_por_vecinas: false
   # S251: las reglas de MIROVA que llevan los 11 (D42 a D45 y D47). POR QUÉ aquí también: MIROVA no vigila estos volcanes, pero las
   # reglas dieron su cifra en siete volcanes suyos que no se usaron para hallarlas (Ubinas, Sabancaya y otros), y en cuatro noches de los
   # 42 no encendieron calor donde no había. Rigen las generales: la caja de 2,5 km, el techo, el fondo desde el sur y la banda 32. Las

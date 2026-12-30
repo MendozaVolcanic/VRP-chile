@@ -38,7 +38,8 @@ CAMPOS = ("datetime_utc", "sensor", "vrp_mw", "vrp_mir_mw", "vrp_vent_mw", "dist
           "discarded_reason", "n_anomalous_pixels")
 CUMULO = ("vrp_mw", "centroid_dist_km", "centroid_lat", "centroid_lon", "n_pixels")
 DIAG = ("motivo_vacio", "px_mir_hueco_crater", "px_saturados_crater", "crater_sin_posicion", "px_saturados_al_techo",
-        "vrp_mw_valor_archivo", "alertados_sin_fondo", "L_bk", "celdas_sin_dato")
+        "vrp_mw_valor_archivo", "alertados_sin_fondo", "L_bk", "celdas_sin_dato",
+        "fondo")   # S251: con fondo de vecinas (MODIS) no se avisa «fondo no estimado»
 PIXEL = ("lat", "lon", "vrp_mw", "bt_k")
 
 

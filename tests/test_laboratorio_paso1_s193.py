@@ -53,8 +53,12 @@ COD = ("import json, pipeline.profile as p; print('@@' + json.dumps({k: repr(get
 # ⚠️ S217 (A113; A45 de Nicolás del 2026-12-10, tag pre-s217-saturacion-v375): producción lleva las I04 saturadas de
 # VIIRS 375 al techo y el laboratorio (y sus brazos _s195_lab_* y _s196_lab_*) lo declara apagado: sin cambios en el
 # laboratorio salvo decisión explícita. Texto anterior: el mismo conjunto sin "ENABLE_V375_SATURADAS_AL_TECHO".
+# ⚠️ S251 (A113; D48 y D49): producción enciende cuatro reglas sobre el borde de la escena y el laboratorio las declara apagadas:
+# nadie las midió con su zona A. En una pasada MODIS con la mitad vacía ve menos que producción. Antes: sin esas cuatro.
 DIFERENCIAS_DECLARADAS = {"PROFILE_NAME", "DATA_SUBDIR", "LAB_ZONA_A", "ENABLE_DAYTIME_MODIS", "ENABLE_LAB_ZONA_A",
-                          "ENABLE_DAYTIME_VIIRS", "ENABLE_V375_SATURADAS_AL_TECHO"}
+                          "ENABLE_DAYTIME_VIIRS", "ENABLE_V375_SATURADAS_AL_TECHO",
+                          "ENABLE_MODIS_RECORTE_CUADRO", "ENABLE_V375_RECORTE_CUADRO", "ENABLE_MODIS_SIN_CORTE_MEDIA_ESCENA",
+                          "ENABLE_MODIS_FONDO_NULO_POR_VECINAS"}
 LAB_APAGADO = "_s196_lab_sinzona"   # S203: el laboratorio anterior (zona apagada), en otra carpeta
 LAB_ELEGIDO = "_s196_lab_p250"      # S203: el brazo que eligió la calibración; el laboratorio tiene que ser éste
 CLAVES_ZONA = re.compile(r"\b(?:enable_lab_zona_a|laboratorio_zona_a)\b")

@@ -44,11 +44,12 @@ def _constantes(perfil):
 
 def test_el_perfil_nuevo_es_produccion_salvo_nombre_y_carpeta():
     """S250: producción enciende las reglas que cumplieron su prueba, y la historia tiene que rehacerse con las mismas: si no, quedaría
-    un escalón. El perfil de S248 queda como el método anterior."""
-    p, n, v = _constantes("mirova_equivalent"), _constantes(S250), _constantes(NUEVO)
+    un escalón. El perfil de S248 queda como el método anterior. S251: lo mismo con las del borde de la escena (D48 y D49), y el que mide
+    como producción es _s172_retro_s251."""
+    p, n, v = _constantes("mirova_equivalent"), _constantes("_s172_retro_s251"), _constantes(NUEVO)
     dif = lambda a, b: {k for k in a.keys() | b.keys() if a.get(k) != b.get(k)}
     assert dif(p, n) == {"PROFILE_NAME", "DATA_SUBDIR"}
-    assert dif(p, v) == {"PROFILE_NAME", "DATA_SUBDIR"} | REGLAS_S250
+    assert dif(p, v) == {"PROFILE_NAME", "DATA_SUBDIR"} | REGLAS_S250 | REGLAS_S251
     assert v["DATA_SUBDIR"] == repr(NUEVO)
 
 
@@ -62,6 +63,8 @@ def test_planifica_la_etapa_1_con_los_11_y_sin_huecos():
 REGLAS_S250 = {"ENABLE_V375_TECHO_367K", "ENABLE_V375_CAJA_CENTRO", "ENABLE_V375_CAJA_CAULLE",
                "ENABLE_V375_DIA_20_15", "ENABLE_V375_PISO_DIA_004", "MODIS_BANDA32_NOCHE", "ENABLE_VIIRS_FONDO_DESDE_SUR",
                "MODIS_BANDA32_DIA", "ENABLE_MODIS_CAJA_PROPIA"}
+REGLAS_S251 = {"ENABLE_MODIS_RECORTE_CUADRO", "ENABLE_V375_RECORTE_CUADRO", "ENABLE_MODIS_SIN_CORTE_MEDIA_ESCENA",
+               "ENABLE_MODIS_FONDO_NULO_POR_VECINAS"}
 
 
 def test_el_perfil_de_s250_es_el_de_s248_mas_las_reglas_nuevas():

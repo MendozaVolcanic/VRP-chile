@@ -539,7 +539,7 @@ def test_el_perfil_nuevo_enciende_lo_que_cumplio_su_prueba__sellada(monkeypatch)
 @pytest.mark.parametrize("perfil", ["mirova_equivalent", "_s172_retro_s248", "_s172_retro_s250", "_s172_retro_s251"])
 def test_las_claves_del_yaml_son_las_que_lee_el_codigo(perfil):
     """A89: el valor que resuelve pipeline.profile es el que arma de_thresholds, y las claves están escritas en el YAML.
-    S251: las tres nuevas no están en los perfiles de antes (ahí valen apagadas); el que las lleva las escribe."""
+    S251: también las del borde de la escena, en producción y en cada perfil de reproceso (A117)."""
     import subprocess
     codigo = ("import json, pipeline.profile as p, pipeline.reglas_mirova as r; f = r.de_thresholds(p._load_profile()['thresholds']); "
               "print('@@' + json.dumps([[k, getattr(p, k), getattr(f, k), c in p._t] for k, c in r.CLAVES.items()]))")
@@ -547,8 +547,7 @@ def test_las_claves_del_yaml_son_las_que_lee_el_codigo(perfil):
     assert s.returncode == 0, s.stderr
     filas = json.loads(s.stdout.split("@@")[1])
     assert set(APAGADO) <= {k for k, *_ in filas}
-    sin_escribir = set() if perfil == "_s172_retro_s251" else set(DE_S251)
-    assert all(a == b for _, a, b, _ in filas) and {k for k, *_, escrita in filas if not escrita} == sin_escribir, filas
+    assert all(a == b for _, a, b, _ in filas) and {k for k, *_, escrita in filas if not escrita} == set(), filas
 
 
 @pytest.mark.parametrize("malo", [True, "si", "banda32", None])
