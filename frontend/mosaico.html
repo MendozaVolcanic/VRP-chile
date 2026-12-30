@@ -210,6 +210,8 @@ footer a:hover { text-decoration: underline; }
 
 <!-- S229 (maqueta aprobada por Nicolás el 2026-12-16): controles de todas las tarjetas, como los del tablero Mirova-v1 -->
 <div id="barra-tarjetas" role="toolbar" aria-label="Gráficos de las tarjetas">
+  <!-- S253: la portada, a mano también con la página bajada o en foco, donde la cabecera no se ve -->
+  <a href="index.html" class="nav-link" id="link-index-barra" title="Volver a la vista principal">🏠 Portada</a>
   <!-- S244 (aprobado por Nicolás el 2026-12-27): el gráfico de cada tarjeta o el mapa con las mismas pasadas -->
   <span class="grupo" id="grupo-vista">Vista
     <button type="button" class="btn-tarjeta" data-vista="tarjetas" title="Cuánto calor y cuándo">Tarjetas</button>
@@ -713,7 +715,7 @@ function pintarPeriodo() {
   if (rango) { document.getElementById("periodo-rango").hidden = false; inD.value = PERIODO.desde; inH.value = PERIODO.hasta; }
   document.getElementById("periodo-rotulo").textContent = rango || !PERIODO.dias ? Periodo.rotulo(PERIODO) : "los " + Periodo.rotulo(PERIODO);
   const q = rango ? Periodo.aURL(PERIODO, "", -1) : "";
-  document.getElementById("link-index").href = "index.html" + q;
+  document.getElementById("link-index").href = document.getElementById("link-index-barra").href = "index.html" + q;
   document.getElementById("link-diario").href = "diario.html" + q;
 }
 function initPeriodo() {
@@ -780,8 +782,9 @@ function _etiquetaActualizado() {
   if (!stamps.length) { el_.textContent = "Sin fecha de dato" + _sufijoFallas(); return; }
   const ultimo = stamps[stamps.length - 1];
   const horas = (Date.now() - parseUtcMs(ultimo)) / 36e5;
-  el_.textContent = "Dato al " + String(ultimo).slice(0, 16).replace("T", " ") + " UTC"
-    + (horas > 6 ? " · " + horas.toFixed(0) + " h de antigüedad" : "") + _sufijoFallas();
+  const problema = (horas > 6 ? " · " + horas.toFixed(0) + " h de antigüedad" : "") + _sufijoFallas();
+  // S253 (aprobado por Nicolás el 2026-12-30): al día y sin fallas no se escribe nada; con atraso o fallas, sí.
+  el_.textContent = problema ? "Dato al " + String(ultimo).slice(0, 16).replace("T", " ") + " UTC" + problema : "";
 }
 // R4FEF-109: si faltó un archivo, la cabecera lo dice (el aviso de cada volcán va en su tarjeta).
 function _sufijoFallas() {
@@ -1767,13 +1770,7 @@ function pintarAvisoNuevos() {
   caja.replaceChildren();
   caja.hidden = !lista.length;
   if (!lista.length) return;
-  caja.appendChild(el("span", { textContent: "● Dato nuevo:" }));
-  for (const n of lista) {
-    const v = vis.find(x => x.name === n);
-    const b = el("button", { type: "button", className: "ir-volcan", textContent: v ? v.display : n, title: "Ir a la tarjeta" });
-    b.addEventListener("click", () => { const t = document.getElementById("tarjeta-" + n); if (t) t.scrollIntoView({ behavior: "smooth", block: "center" }); });
-    caja.appendChild(b);
-  }
+  // S253 (aprobado por Nicolás el 2026-12-30): sin el rótulo ni la lista de volcanes, que repetían el parpadeo rojo.
   const todo = el("button", { type: "button", className: "btn-aviso", textContent: "visto todo", title: "Apagar el recuadro rojo de todas las tarjetas" });
   todo.addEventListener("click", () => {
     const e = AvisoNuevo.cargar(almacenAvisos(), _estadoAvisos);
