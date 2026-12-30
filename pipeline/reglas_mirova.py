@@ -2,7 +2,7 @@
 # FICHA SDA · reglas_mirova.py · SDA: VRP Chile (clon MIROVA) · ID: VRP-CL
 # Objetivo      : Decir qué reglas de MIROVA agregadas en S250 rigen para una pasada (los tres sensores) y con qué
 #                 nombre quedan escritas en su record. Producción enciende las que cumplieron su prueba; la
-#                 caja de 7 km de VIIRS 375 y las del reflejo solar siguen apagadas.
+#                 caja de 7 km de VIIRS 375, las del reflejo solar y, en VIIRS 750, el recorte al cuadro (D48) siguen apagadas.
 # Lógica        : lee los interruptores del perfil y las cajas de pipeline/grillas_mirova.yaml (cajas_sensibles). La vía
 #                 (mirova_v750_codigo.py) aplica lo que aquí rige y escribe la lista; el reemplazo de la historia
 #                 (experiments/_s249_historia/aplicar_historia.py) calcula la misma lista y la exige.
@@ -10,7 +10,9 @@
 # Datos entrada : Perfil activo y grillas_mirova.yaml. SIN datos personales.
 # Limitaciones  : Las reglas se hallaron mirando pasadas de 2025 y 2026; su adopción depende de una prueba sellada en
 #                 pasadas no vistas. En Cordón Caulle el borde norte del rectángulo no se distingue entre 8000 y 8750 m.
-# Refs/datos    : D42 a D47 en docs/MIROVA_DIVERGENCES.md; tests/test_reglas_mirova_s250.py. Ficha:
+#                 En los volcanes sin MIROVA las de S251 rigen igual si se encienden, sin que nadie las haya medido ahí.
+# Refs/datos    : D42 a D49 en docs/MIROVA_DIVERGENCES.md; tests/test_reglas_mirova_s250.py, test_recorte_cuadro_s251.py,
+#                 test_encender_recorte_s251.py. Ficha:
 #                 docs/FICHA_SDA_VRP_CHILE.md
 # ════════════════════════════════════════════════════════════════════
 """Reglas de MIROVA de S250: interruptores, cajas y la marca que dejan en el record.
@@ -46,6 +48,12 @@ CLAVES = {
     "MODIS_BANDA32_DIA": "modis_banda32_dia",
     "ENABLE_MODIS_CAJA_PROPIA": "enable_modis_caja_propia",
     "ENABLE_MODIS_SIN_CORTE_REFLEJO": "enable_modis_sin_corte_reflejo",
+    "ENABLE_MODIS_RECORTE_CUADRO": "enable_modis_recorte_cuadro",
+    "ENABLE_V375_RECORTE_CUADRO": "enable_v375_recorte_cuadro",
+    "ENABLE_V750_RECORTE_CUADRO": "enable_v750_recorte_cuadro",
+    "ENABLE_MODIS_SIN_CORTE_MEDIA_ESCENA": "enable_modis_sin_corte_media_escena",
+    "ENABLE_MODIS_FONDO_NULO_POR_VECINAS": "enable_modis_fondo_nulo_por_vecinas",
+    "ENABLE_MODIS_FILAS_GRADOS_FONDO": "enable_modis_filas_grados_fondo",   # no es de S251: sin él no hay fondo de vecinas que mirar
 }
 _ATRIBUTO = {c: a for a, c in CLAVES.items()}
 
@@ -114,7 +122,7 @@ def sin_corte_reflejo(p, familia, dayflag) -> bool:
 
 
 def vigentes(p, familia, volcan, dayflag) -> list[str]:
-    """Nombres, en orden, de las reglas de S250 que rigen para una pasada. p: pipeline.profile o lo que da de_thresholds.
+    """Nombres, en orden, de las reglas de S250 y S251 que rigen para una pasada. p: pipeline.profile o lo que da de_thresholds.
 
     «Rige» no es «cambió la cifra»: una pasada sin saturadas medida con el techo nuevo lleva la marca igual."""
     out, c = [], caja(p, familia, volcan)
@@ -136,4 +144,13 @@ def vigentes(p, familia, volcan, dayflag) -> list[str]:
             out.append(f"modis_banda32_{banda32(p, familia, dayflag)}")
         if sin_corte_reflejo(p, familia, dayflag):
             out.append("modis_sin_corte_reflejo")
+        # S251 (D49). Rigen en toda pasada MODIS, de día y de noche: qué celdas se vieron no depende de la luz.
+        if p.ENABLE_MODIS_SIN_CORTE_MEDIA_ESCENA:
+            out.append("modis_sin_corte_media_escena")
+        if p.ENABLE_MODIS_FONDO_NULO_POR_VECINAS and p.ENABLE_MODIS_FILAS_GRADOS_FONDO:
+            out.append("modis_fondo_nulo_por_vecinas")
+    # S251 (D48). De día y de noche: es sobre qué suelo entra, antes de mirar bandas o luz. POR QUÉ un interruptor por sensor: su
+    # prueba sellada dio SIN DAÑO en MODIS y VIIRS 375 y NO CUMPLE en VIIRS 750, donde enciende una pasada que MIROVA deja en 0.
+    if {"MODIS": p.ENABLE_MODIS_RECORTE_CUADRO, "VIIRS375": p.ENABLE_V375_RECORTE_CUADRO, "VIIRS750": p.ENABLE_V750_RECORTE_CUADRO}.get(familia):
+        out.append("recorte_cuadro_grilla")
     return sorted(out)

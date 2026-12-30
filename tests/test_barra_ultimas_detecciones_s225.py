@@ -149,7 +149,7 @@ def test_encabezados_sin_el_desglose_y_entrada_del_mosaico_llana():
     intro_vista = re.sub(r"<!--[\s\S]*?-->", "", intro)
     for jerga in ("Mirova-v1", "summit-only", "inner_radius_km", "MIROVA-equivalente"):
         assert jerga not in intro_vista, jerga
-    assert "mayor detección de la última noche con calor, en 48 h, hora de Chile" in intro_vista and "cada pasada nocturna" in intro_vista
+    assert "mayor detección de la última noche con calor, en 48 h, hora de Chile" in intro_vista and "de día y de noche" in intro_vista   # S253: el mosaico muestra día y noche
     assert 'id="periodo-rotulo"' in intro_vista, "initPeriodo escribe el período en ese span"
 
 

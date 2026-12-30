@@ -587,8 +587,8 @@
       «código MIROVA», el código operacional que el grupo MIROVA publicó en OSF: MODIS desde el 2 de noviembre de
       2026 y VIIRS 375 y 750 desde el 11 de noviembre. El 12 de noviembre de 2026 se reemplazó la serie de los 11
       volcanes con MIROVA, desde el 15 de febrero de 2025, por su reproceso con esa misma vía: la serie completa
-      viene de un solo detector, sin escalón por cambio de método, y por eso el gráfico ya no marca una fecha de
-      cambio de detector. Los <span class="n-preliminares">42</span> volcanes activos sin MIROVA (32 de la lista original, Olca-Paruma y Putana salieron de la red, más 10 del ranking de riesgo 2023 de SERNAGEOMIN desde diciembre de 2026) se procesan una vez al
+      viene de un solo detector. Desde fines de diciembre de 2026 se le agregan reglas de MIROVA que faltaban; donde
+      empieza cada cambio el gráfico lleva una línea gris que dice qué sensores y qué cambia: el último, en MODIS y VIIRS 375, deja fuera de la cuenta el suelo de fuera del cuadro del volcán, y MODIS mide además pasadas en que falta más de media imagen. Los <span class="n-preliminares">42</span> volcanes activos sin MIROVA (32 de la lista original, Olca-Paruma y Putana salieron de la red, más 10 del ranking de riesgo 2023 de SERNAGEOMIN desde diciembre de 2026) se procesan una vez al
       día con la misma vía desde el 3 de noviembre y aparecen en el tablero como preliminares, marcados
       «Preliminar»: MIROVA no los publica, así que no hay con qué medir su paridad, y en la barra
       «Últimas detecciones» su casilla lleva el borde punteado.</p>
@@ -2001,7 +2001,7 @@ function isSensorVisible(r) {
 }
 
 // S183 (2026-11-14): una escena que no se pudo medir no es una pasada «sin anomalía». POR QUÉ. La vía «código MIROVA»
-// deja la escena vacía cuando la mitad o más de la grilla no tiene NTI útil (borde de la franja o del gránulo, o nubes a 200 K
+// deja la escena vacía cuando la mitad o más de la grilla (en MODIS toda, desde S251, D49) no tiene NTI útil (borde de la franja o del gránulo, o nubes a 200 K
 // o menos: l. 163-167 del .m de MIROVA) o por reflejo solar, y lo anota en `diag_codigo_mirova.motivo_vacio`. MIROVA no
 // la mide (NaN); nosotros la guardamos con 0 MW. Contada como pasada, una ausencia de observación se leía como volcán
 // tranquilo, en la tabla y en la frescura del monitoreo. Sólo cambia qué se muestra: esas escenas tienen 0 MW y ningún
@@ -2018,17 +2018,16 @@ function escenaSinDato(r) {
 // Rótulo de una fila de «Últimas pasadas» sin valor publicado (antes en línea dentro de renderDetail).
 function rotuloPasadaSinPublicar(r) {
   const sinDato = escenaSinDato(r);
+  const porQue = m => typeof CraterNoMedido !== "undefined" && CraterNoMedido.porQueNoMedida ? CraterNoMedido.porQueNoMedida(m, r) : null;   // S251: según sensor y regla
   if (sinDato) return { texto: sinDato, sinDato: true, title: sinDato === "reflejo solar"
     ? "La pasada no se pudo medir: el reflejo del sol sobre la escena la anula (corte de 12° del código de MIROVA). " +
       "No dice nada de la actividad del volcán y no cuenta como «última pasada»."
     : sinDato === "escena sin datos"
-    ? "El detector no midió esta escena: la mitad o más de la grilla quedó sin dato útil (borde de la franja o " +
-      "del gránulo, o nubes muy frías; el registro no dice si el cráter tenía dato). MIROVA tampoco la mide. No dice nada " +
-      "de la actividad y no cuenta como «última pasada»."
+    ? (porQue("escena_invalida") || "El detector no midió esta escena: la mitad o más de la grilla quedó sin dato útil; el registro no dice si el cráter tenía dato.") +
+      " No dice nada de la actividad y no cuenta como «última pasada»."
     : sinDato === "fondo no estimado"
-    ? "El detector no midió esta pasada MODIS: los píxeles calientes quedaron junto a un hueco de datos (borde " +
-      "de la franja o del gránulo) y no hubo suelo vecino para restar, así que su potencia sería la radiancia entera del " +
-      "píxel. MIROVA no publica pasadas MODIS sin fondo. No dice nada de la actividad y no cuenta como «última pasada»."
+    ? (porQue("fondo_no_estimado") || "El detector no midió esta pasada MODIS: los píxeles calientes quedaron junto a un hueco de datos.") +
+      " No dice nada de la actividad y no cuenta como «última pasada»."
     : sinDato === "sin ángulo"
     ? "El detector no midió esta pasada: el gránulo no trajo un ángulo válido del sol o del satélite, así que " +
       "no se pudo saber si era de noche ni cuánto reflejo solar había. No dice nada de la actividad y no cuenta como " +
@@ -2229,7 +2228,7 @@ const RADIO_CUMBRE_SOMBRA_KM = 5;   // D5: el de la antigua preliminar_34.js; la
 // Guard: tests/test_tablero_preliminares_s191.py
 const ROTULO_PRELIMINAR = "Preliminar, sin referencia de MIROVA"; const N_PRELIMINARES = VOLCANOES.filter(esPreliminar).length;   // S215 (A-305, F-810): la cifra de preliminares se cuenta, no se escribe a mano (eran 34 en el texto y 42 en VOLCANOES)
 const TXT_PRELIMINAR = "Volcán fuera del NRT horario: lo procesa una vez al día la sombra de los " + N_PRELIMINARES + " preliminares con el " +
-  "detector de los 11, sin sus últimos ajustes. MIROVA no publica este volcán, así que su paridad no está medida, y su calor todavía " +
+  "detector de los 11, sólo de noche, y sus pasadas antiguas se midieron sin los últimos ajustes. MIROVA no publica este volcán, así que su paridad no está medida, y su calor todavía " +
   "no tiene revisión experta (puede ser fumarola, lago tibio o campo geotermal). Cumbre: 5 km desde las coordenadas " +
   "del volcán. Por eso su casilla en la barra «Últimas detecciones» lleva el borde punteado.";
 function esPreliminar(v) { return !!v && v.fuente === "sombra_34"; } function globoPreliminar(v) { const ev = esPreliminar(v) && typeof EvaluacionPreliminares !== "undefined" ? EvaluacionPreliminares.evaluacionDe(v, EvaluacionPreliminares.marcas) : null; return esPreliminar(v) ? "<br><em>" + ROTULO_PRELIMINAR + "</em>" + (ev ? "<br><em>" + ev.corto + "</em>" : "") : ""; }   /* R5FB-106 (S228): bajo el nombre en los globos del mapa general, donde un preliminar lleva el mismo símbolo que los 11 */ function pintarConteoPreliminares(raiz, n) { for (const e of raiz.querySelectorAll(".n-preliminares")) e.textContent = String(n); }   // S215: cada span .n-preliminares (nota de orden, «Qué no ve», «Acerca de») muestra la cuenta de VOLCANOES

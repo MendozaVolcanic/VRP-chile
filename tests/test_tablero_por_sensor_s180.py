@@ -156,10 +156,12 @@ GUARDA_TURNO_S193 = "if ((r._diurna === true) !== diurnas) continue;"
 
 @pytest.mark.parametrize("vista,nombre", [("index.html", "latestDetection"), ("mosaico.html", "latestVRP")])
 def test_la_ultima_deteccion_se_elige_igual(vista, nombre):
+    # S253: el mosaico cuenta día y noche, así que su guarda de turno sólo aparta la noche cuando se pide el día.
+    turno = "if (diurnas && r._diurna !== true) continue;" if vista == "mosaico.html" else GUARDA_TURNO_S193
     g0 = _guardas(_fuente_tag(vista), nombre)
     g1 = _guardas((RAIZ / "frontend" / vista).read_text(encoding="utf-8"), nombre)
-    assert g1.count(GUARDA_TURNO_S193) == 1, g1
-    g1 = [g for g in g1 if g != GUARDA_TURNO_S193]
+    assert g1.count(turno) == 1, g1
+    g1 = [g for g in g1 if g != turno]
     assert len(g0) >= 4 and g0 == g1, (g0, g1)
 
 

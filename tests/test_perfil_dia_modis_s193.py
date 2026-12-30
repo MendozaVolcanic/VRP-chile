@@ -81,7 +81,7 @@ print("@@" + json.dumps({
 
 
 # Brazos que declaran el día de MODIS encendido a propósito (el brazo diurno del A/B #813).
-CON_DIA = {"_s172_retro_s248", "_s172_retro_s250", "_s190_ab_diurno_via_on"}
+CON_DIA = {"_s172_retro_s248", "_s172_retro_s250", "_s172_retro_s251", "_s190_ab_diurno_via_on"}
 
 
 def _derivados():

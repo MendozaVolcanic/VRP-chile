@@ -160,7 +160,7 @@
   function pintar(caja, pasadas, v, o) {
     const w = caja.clientWidth || 400, h = caja.clientHeight || 290, vista = vistaValida(o.vista), A = armar(pasadas, v, w, h, o.TG, vista), centroVista = [A.c[0] + A.n / KM_LAT, A.c[1] + A.e / (KM_LON * Math.cos(A.c[0] * RAD))];
     const imgs = fondo(centroVista, A.medio, w, h).map(t => '<img loading="lazy" decoding="async" alt="" src="' + t.url + '" style="left:' + num(t.x) + "px;top:" + num(t.y) + "px;width:" + num(t.w + 0.6) + "px;height:" + num(t.h + 0.6) + 'px">').join("");
-    caja.innerHTML = '<div class="mm-fondo">' + imgs + '</div><svg width="' + w + '" height="' + h + '" role="img" aria-label="Mapa de ' + A.puntos.length + " pasadas nocturnas con calor de " + esc(v.display) + '">' + svg(A, w, h, o) + '</svg><div class="mm-globo" hidden></div>' + (!o.guardar ? "" : '<div class="mm-zoom"><button type="button" data-z="mas" title="Acercar" aria-label="Acercar">+</button><button type="button" data-z="menos" title="Alejar" aria-label="Alejar">\u2212</button>' +
+    caja.innerHTML = '<div class="mm-fondo">' + imgs + '</div><svg width="' + w + '" height="' + h + '" role="img" aria-label="Mapa de ' + A.puntos.length + " pasadas con calor de " + esc(v.display) + '">' + svg(A, w, h, o) + '</svg><div class="mm-globo" hidden></div>' + (!o.guardar ? "" : '<div class="mm-zoom"><button type="button" data-z="mas" title="Acercar" aria-label="Acercar">+</button><button type="button" data-z="menos" title="Alejar" aria-label="Alejar">\u2212</button>' +
       (vista ? '<button type="button" data-z="auto" title="Volver al encuadre automático" aria-label="Volver al encuadre automático">⟲</button>' : "") + "</div>");
     if (o.guardar) controles(caja, A, w, h, o);
     const globo = caja.querySelector(".mm-globo");

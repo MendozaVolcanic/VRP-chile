@@ -133,7 +133,17 @@ def zona_independiente(familia):
     return out
 
 
+def sin_reglas_del_borde():
+    """S251: producción mide el borde de la escena con cuatro reglas que el laboratorio declara apagadas (D48 y D49). Aquí se compara la
+    zona A; si el borde cambiara, la dispersión de la escena movería todos los umbrales y la igualdad no diría nada de la zona."""
+    for k in ("ENABLE_MODIS_RECORTE_CUADRO", "ENABLE_V375_RECORTE_CUADRO", "ENABLE_MODIS_SIN_CORTE_MEDIA_ESCENA",
+              "ENABLE_MODIS_FONDO_NULO_POR_VECINAS"):
+        assert hasattr(PERFIL, k), k
+        setattr(PERFIL, k, False)
+
+
 def correr(familia, escena="calor"):
+    sin_reglas_del_borde()
     rad, lat, lon, ang = granulo(familia, escena=escena)
     MV.leer_radiancia_l1b = lambda *_a, **_k: rad
     MV.leer_radiancia_modis = lambda *_a, **_k: rad
