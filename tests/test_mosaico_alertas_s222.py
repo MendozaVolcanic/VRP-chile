@@ -268,8 +268,8 @@ process.stdout.write(JSON.stringify({p: s.pasadas.map(p => [p.t, p.v, p.dist]), 
   sinModulo: colorPuntoSensor(s.pasadas[0])}));""", dict(PER, recs=recs))
     ms = lambda t: int(__import__("datetime").datetime.strptime(t, "%Y-%m-%d %H:%M").replace(
         tzinfo=__import__("datetime").timezone.utc).timestamp() * 1000)
-    assert o["p"] == [[ms("2025-12-10 03:00"), 2.5, 0.8], [ms("2025-12-10 06:00"), 1.2, 6.3],
-                      [ms("2025-12-12 05:00"), 0.7, None]], "sólo nocturnas con potencia, con su hora y distancia"
+    assert o["p"] == [[ms("2025-12-10 03:00"), 2.5, 0.8], [ms("2025-12-10 06:00"), 1.2, 6.3], [ms("2025-12-11 19:00"), 9.0, 0.4],   # S253: entra la de día
+                      [ms("2025-12-12 05:00"), 0.7, None]], "las de día y de noche con potencia, con su hora y distancia"
     assert o["dia10"] == 2.5, "el máximo diario sigue igual (globo del día)"
     assert o["sinModulo"] == "#7a8fa6", "sin tarjeta_grafico.js el punto sigue ahí, en gris"
 

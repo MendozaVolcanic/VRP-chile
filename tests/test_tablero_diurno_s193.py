@@ -200,7 +200,9 @@ const b = monitoringFreshness([{ datetime_utc: iso(50) }, { datetime_utc: iso(2)
 process.stdout.write(JSON.stringify({ a: a.cls, b: b.cls }));
 """
     out = _node(tmp_path, pagina, ["parseUtcMs", "monitoringFreshness"], cuerpo)
-    assert out == {"a": "mon-lagging", "b": "mon-fresh"}, out   # b: control sin marca
+    # S253: en el mosaico la pasada de día también cuenta para la frescura; en el diario, no.
+    a = "mon-fresh" if pagina == "mosaico.html" else "mon-lagging"
+    assert out == {"a": a, "b": "mon-fresh"}, out   # b: control sin marca
 
 
 def test_mosaico_ultima_pasada_y_ultima_detencion_por_turno(tmp_path):
@@ -218,7 +220,8 @@ process.stdout.write(JSON.stringify({ noche: latestVRP(R, 5).max, dia: latestVRP
   ult: lastEventTime(R) === R[0].datetime_utc, ultDia: ultimaPasadaDiurna(R) === R[1].datetime_utc }));
 """
     out = _node(tmp_path, "mosaico.html", ["parseUtcMs", "latestVRP", "lastEventTime", "ultimaPasadaDiurna"], cuerpo, previo)
-    assert out == {"noche": 2, "dia": 90, "sin": 90, "ult": True, "ultDia": True}, out
+    # S253: sin pedir sólo el día, el mosaico da la mayor y la última de día y de noche.
+    assert out == {"noche": 90, "dia": 90, "sin": 90, "ult": False, "ultDia": True}, out
 
 
 # ── (e): la tarjeta de index ────────────────────────────────────────────────────────────────────────────────────────

@@ -259,8 +259,9 @@ process.stdout.write(JSON.stringify({t, l: lineasGloboSparkline(t), corto: linea
     assert o["corto"] == ["VRP: 2,3 MW"]
     # la barra nocturna dice el rótulo y, en su globo, el mínimo de su pasada saturada (sintético: la de noche del 12-03
     # con 20,0 MW); el globo de la barra es la única explicación que tiene, así que lleva el mínimo
-    assert o["n"] == "VRP: 38,3 MW · ⊘ " + ROTULO + "; " + MINIMO_20
-    assert o["n0"] == "VRP: 38,3 MW · ⊘ " + ROTULO                 # sin la cifra, sólo el rótulo
+    # S253: el día entra en el máximo del día, así que manda la pasada de día (116,736 MW, al menos 43,66).
+    assert o["n"] == "VRP: 117 MW · ⊘ " + ROTULO + "; " + MINIMO_20.replace("20,00", "43,66")
+    assert o["n0"] == "VRP: 117 MW · ⊘ " + ROTULO                 # sin la cifra, sólo el rótulo
     # el globo usa el partidor para el sol y para la barra nocturna
     assert "return lineasGloboSparkline(etiquetaSolSparkline(ctx.parsed.y," in src
     assert "return lineasGloboSparkline(etiquetaDiaSparkline(sparkData.values[ctx.dataIndex]," in src
