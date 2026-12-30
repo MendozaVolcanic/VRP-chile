@@ -1187,6 +1187,10 @@ function avisoCraterMosaico(records, latestRec, latestTs) {
   const lnm = CraterNoMedido.ultimaPasadaNoMedida(records, Date.now() - 48 * 3600000, null, parseUtcMs);
   if (!lnm || (latestRec && latestRec !== lnm.rec && parseUtcMs(latestTs) > lnm.t)) return null;
   // S217: hora de Chile y el sensor tras una coma, igual que avisoCraterTarjeta de index.html; la UTC, en el title.
+  // S253 (aprobado por Nicolás el 2026-12-30): si sólo saturó (el cráter sí se midió), la tarjeta dice corto «dato saturado»;
+  // el sensor y el texto completo van en el globo. Un cráter no medido sigue con su texto entero.
+  if (!CraterNoMedido.esNoMedido(lnm.m)) return { rec: lnm.rec, texto: CraterNoMedido.SIMBOLO + " dato saturado · " + horaTarjeta(lnm.rec.datetime_utc.slice(0, 16)),
+    title: CraterNoMedido.rotuloPasada(lnm.rec) + lnm.rec.datetime_utc.slice(0, 16) + " UTC, " + (nombreSensor(lnm.rec.sensor) || "sensor sin dato") + ": " + CraterNoMedido.textoCrater(lnm.m) + ". " + CraterNoMedido.tituloCrater(lnm.m) };
   return { rec: lnm.rec, title: CraterNoMedido.rotuloPasada(lnm.rec) + lnm.rec.datetime_utc.slice(0, 16) + " UTC. " + CraterNoMedido.tituloCrater(lnm.m),
            texto: CraterNoMedido.SIMBOLO + " " + CraterNoMedido.rotuloPasada(lnm.rec) + horaTarjeta(lnm.rec.datetime_utc.slice(0, 16)) +
              ", " + (nombreSensor(lnm.rec.sensor) || "sensor sin dato") + ": " + CraterNoMedido.textoCrater(lnm.m) };
@@ -1196,7 +1200,8 @@ function avisoCraterMosaico(records, latestRec, latestTs) {
 // rótulos de la máxima y la última los pone frontend/tarjeta_grafico.js; si ese archivo no cargó, el gráfico sale como
 // antes, sin ejes, en vez de dejar la tarjeta vacía (el 2026-12-13 Pages sirvió varios .js en 0 bytes).
 function renderSparkline(canvas, sparkData, level, opciones) {
-  const opc = opciones || {}, apagadas = opc.preliminar ? { cambioReglas: false } : {};   // S251: los preliminares cambiaron otro día que los 11; no se les dibuja la marca
+  // S253 (aprobado por Nicolás el 2026-12-30): las tarjetas no dibujan las marcas de cambio de método (línea y rótulo); siguen en la página del volcán.
+  const opc = opciones || {}, apagadas = { cambioDetector: false, cambioViaModis: false, cambioViaV375: false, cambioViaV750: false, cambioReglas: false };
   const TG = typeof TarjetaGrafico !== "undefined" ? TarjetaGrafico : null;
   // S222 (aprobado por Nicolás el 2026-12-13): puntos, uno por pasada nocturna con potencia, en vez de una barra con el
   // máximo de cada día. POR QUÉ: las pasadas son irregulares (de 0 a 4 con calor por noche, con noches nubladas en

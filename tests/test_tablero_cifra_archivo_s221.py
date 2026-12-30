@@ -209,7 +209,8 @@ process.stdout.write(JSON.stringify({
     assert o["solCtrl"].endswith(" · ⊘ " + SIN_CIFRA)            # control: sin el campo, el de antes
     assert o["tarjeta"]["texto"].endswith(" · ⊘ " + CON_CIFRA)
     assert "43,66 MW" in o["tarjeta"]["title"]
-    assert o["aviso"]["texto"].endswith(": " + CON_CIFRA)
+    # S253: la tarjeta dice corto «dato saturado»; el texto completo pasó al globo.
+    assert o["aviso"]["texto"].startswith("⊘ dato saturado · ") and CON_CIFRA in o["aviso"]["title"]
     assert "43,66 MW" in o["aviso"]["title"]
 
 
