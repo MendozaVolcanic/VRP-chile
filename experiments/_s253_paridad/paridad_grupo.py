@@ -277,6 +277,69 @@ def falta(archivo):
     cif["que_falta_por_satelite"] = tabla
 
 
+NOMBRE = {"Isluga": "Isluga", "Lascar": "Láscar", "Lastarria": "Lastarria", "Tupungatito": "Tupungatito",
+          "PlanchonPeteroa": "Planchón-Peteroa", "NevadosDeChillan": "Nevados de Chillán", "Copahue": "Copahue",
+          "Llaima": "Llaima", "Villarrica": "Villarrica", "PuyehueCordonCaulle": "Cordón Caulle", "Chaiten": "Chaitén"}
+
+
+def dibujar_volcan(ax, v, tam):
+    """Cada alerta de MIROVA del volcán en su pasada (todos los sensores): la de MIROVA en círculo, la nuestra en punto."""
+    al = sorted((x for x in alertas if x["v"] == v), key=lambda x: x["hora"])
+    k = sum(x in iguales for x in al)
+    ax.set_title(f"{NOMBRE[v]}: misma cifra en {co(k)} de {co(len(al))}", fontsize=tam + 1, color=GRIS, weight="bold", loc="left")
+    if al:
+        t = [x["hora"] for x in al]
+        ax.scatter(t, [x["m"][1] for x in al], s=tam * 3.2, facecolors="none", edgecolors=ROJO, lw=1, label="MIROVA")
+        ax.scatter(t, [x["val"] for x in al], s=tam, color=AZUL, zorder=3, label="VRP Chile")
+        ax.set_ylim(min(0, -0.04 * max(x["m"][1] for x in al)), 1.12 * max(max(x["m"][1], x["val"]) for x in al))
+    else:
+        ax.text(0.5, 0.5, "sin alertas de MIROVA en el período", transform=ax.transAxes, ha="center", fontsize=tam, color=GRIS_CL)
+        ax.set_yticks([])
+    ax.set_xlim(INI - timedelta(days=3), FIN + timedelta(days=3))
+    ax.xaxis.set_major_locator(mdates.MonthLocator())
+    ax.xaxis.set_major_formatter(mticker.FuncFormatter(lambda x, _: MESES[mdates.num2date(x).month - 1]))
+    ax.yaxis.set_major_formatter(mticker.FuncFormatter(lambda x, _: f"{x:g}".replace(".", ",")))
+    ax.tick_params(labelsize=tam - 1)
+    limpiar(ax)
+    return k, len(al)
+
+
+def por_volcan():
+    pie = (f"Del {dm(INI)} al {dm(FIN)} de {FIN.year}. Cada círculo es una alerta de MIROVA; el punto es nuestro valor "
+           "para la misma pasada. Potencia en MW, cada volcán con su escala.")
+    fig, ejes = plt.subplots(4, 3, figsize=(16, 13))
+    suma = [0, 0]
+    for v, ax in zip(TIER_A, ejes.flat):
+        k, n = dibujar_volcan(ax, v, 10)
+        suma = [suma[0] + k, suma[1] + n]
+    assert suma == [len(iguales), len(alertas)]
+    libre = ejes.flat[11]
+    libre.axis("off")
+    h, lab = next(ax for ax in ejes.flat if ax.get_legend_handles_labels()[0]).get_legend_handles_labels()
+    libre.legend(h, lab, frameon=False, fontsize=14, loc="upper left", markerscale=2)
+    libre.text(0.02, 0.42, f"Los 11 volcanes:\nmisma cifra en {co(suma[0])} de {co(suma[1])}", transform=libre.transAxes,
+               fontsize=17, color=AZUL, weight="bold")
+    fig.suptitle("VRP Chile y MIROVA, volcán por volcán", fontsize=20, color=GRIS, weight="bold", x=0.05, ha="left")
+    fig.text(0.05, 0.012, pie, fontsize=12, color=GRIS)
+    fig.tight_layout(rect=(0.02, 0.03, 1, 0.95), h_pad=2)
+    fig.savefig(SAL / "por_volcan_los_11.png", dpi=170)
+    plt.close(fig)
+    (SAL / "por_volcan").mkdir(exist_ok=True)
+    for v in TIER_A:
+        fig, ax = plt.subplots(figsize=(11.83, 4.85))
+        dibujar_volcan(ax, v, 14)
+        ax.set_ylabel("VRP (MW)", fontsize=14)
+        if ax.get_legend_handles_labels()[0]:
+            ax.legend(frameon=False, fontsize=13, loc="upper left")
+        fig.text(0.5, 0.015, f"Del {dm(INI)} al {dm(FIN)} de {FIN.year}. Alertas de MIROVA y nuestro valor para la misma pasada.",
+                 ha="center", fontsize=11, color=GRIS_CL)
+        fig.tight_layout(rect=(0, 0.05, 1, 1))
+        fig.savefig(SAL / "por_volcan" / f"{v}.png", dpi=200)
+        plt.close(fig)
+    TXT.append(pie)
+
+
+por_volcan()
 paridad("paridad_11_volcanes.png")
 falta("lo_que_falta.png")
 serie("NevadosDeChillan", "Nevados de Chillán", "serie_chillan.png")
