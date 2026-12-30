@@ -241,13 +241,16 @@
       const d = r.diag_codigo_mirova, t = isoDeRecord(r.datetime_utc);
       if (t == null || !d || typeof d !== "object" || d.motivo_vacio) continue;
       const lleva = escalon.tiene(Array.isArray(d.reglas_mirova) ? d.reglas_mirova : []), proceso = String(r.processed_utc || "");
-      if (lleva) { con.push(t); if (proceso > ultimoProceso) ultimoProceso = proceso; } else sin.push({ t, proceso });
+      if (lleva) { con.push(t); if (proceso > ultimoProceso) ultimoProceso = proceso; } else sin.push({ t, proceso, cero: r.vrp_mw === 0 });
     }
     if (!con.length || !sin.length) return [];
     const menor = a => a.reduce((x, y) => Math.min(x, y)), iso = t => new Date(t).toISOString(), out = [];
-    const antes = menor(sin.map(x => x.t)), entran = con.filter(t => t > antes);
+    // S252. POR QUÉ: al rehacer la historia quedan pasadas sueltas que no se pudieron volver a medir. Sin potencia y con pasadas nuevas
+    // antes y después no cambian ninguna cifra: las de ambos lados se comparan, y una línea ahí afirmaría que no. Con potencia sí cuenta.
+    const primera = menor(con), ultima = con.reduce((x, y) => Math.max(x, y));
+    const viejas = sin.filter(x => !(x.cero && x.t > primera && x.t < ultima)).map(x => x.t);
+    const entran = viejas.length ? con.filter(t => t > menor(viejas)) : [];
     if (entran.length) out.push({ utc: iso(menor(entran)), hacia: escalon.entra });
-    const ultima = con.reduce((x, y) => Math.max(x, y));
     const salen = sin.filter(x => x.t > ultima && !(x.proceso && x.proceso < ultimoProceso)).map(x => x.t);
     if (salen.length) out.push({ utc: iso(menor(salen)), hacia: escalon.sale });
     return out;
