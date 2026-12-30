@@ -296,7 +296,8 @@ def test_el_cambio_de_los_42_no_marca_los_graficos_de_los_11():
 def test_las_vistas_apagan_la_linea_en_los_preliminares():
     idx, mos = ((FRONT / n).read_text(encoding="utf-8") for n in ("index.html", "mosaico.html"))
     assert idx.count("cambioReglas: false") == 2                       # preliminares y minigráfico
-    assert "opc.preliminar ? { cambioReglas: false } : {}" in mos and "{ preliminar: esPreliminar(v), log: TARJETAS.log," in mos
+    # S253: las tarjetas del mosaico no dibujan ninguna marca de cambio de método, preliminares incluidos.
+    assert "apagadas = { cambioDetector: false, cambioViaModis: false, cambioViaV375: false, cambioViaV750: false, cambioReglas: false }" in mos
     assert "...apagadas, legend:" in mos
     for t in (idx, mos):
         assert "sólo de noche, y sus pasadas antiguas se midieron sin los últimos ajustes. MIROVA no" in t and "mismo detector que los" not in t

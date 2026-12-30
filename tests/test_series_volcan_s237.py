@@ -70,7 +70,8 @@ def test_las_constantes_son_las_del_mosaico(c):
 def test_los_puntos_son_las_pasadas_del_grafico_de_la_tarjeta():
     # El gráfico de la tarjeta lo arma el propio mosaico.html (buildSparklineData) con los mismos records.
     recortados = [SERIE.liviano(r) for r in CASOS.CASOS]
-    tarjeta = sorted([p[0], p[1]] for p in CASOS._grafico(CASOS.CASOS)["pasadas"])
+    # S253: la tarjeta del mosaico suma la pasada de día (9,0); la página de series sigue siendo nocturna.
+    tarjeta = sorted([p[0], p[1]] for p in CASOS._grafico(CASOS.CASOS)["pasadas"] if p[1] != 9.0)
     serie = _js("const R = %s; DiurnoTablero.marcar(R, -36.86, -71.37);"
                 "sal(S.panelVrp(R, 'VIIRS 375', mod(5), []).puntos.concat(S.panelVrp(R, 'MODIS', mod(5), []).puntos,"
                 "S.panelVrp(R, 'VIIRS 750', mod(5), []).puntos).map(p => [p.t, p.v]));" % json.dumps(recortados))

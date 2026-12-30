@@ -242,14 +242,14 @@ footer a:hover { text-decoration: underline; }
 
 <div class="linea-anoche" id="anoche" hidden></div><!-- S237: anoche.js -->
 <div class="intro">
-  Número: mayor detección de la última noche con calor, en 48 h, hora de Chile. ● última pasada de noche.
+  Número: mayor detección de la última noche con calor, en 48 h, hora de Chile. ● última pasada.
   <!-- S239 (aprobado por Nicolás el 2026-12-25): el resto, plegado; el color y la forma ya están en la clave y en cada leyenda. -->
   <details><summary>Cómo leer las tarjetas</summary>Un volcán por tarjeta, con el sensor y la hora de esa detección al lado del
-  número, y la última de la noche si es otra. El gráfico muestra cada pasada nocturna con calor en <span id="periodo-rotulo">los últimos 30 días</span>. El color
+  número, y la última de la noche si es otra. El gráfico muestra cada pasada con calor, de día y de noche (de día puede haber reflejo solar), en <span id="periodo-rotulo">los últimos 30 días</span>. El color
   y la forma del punto dicen el sensor, igual que en la página del volcán. Un clic en el nombre o en el
   valor abre el volcán; un clic en la leyenda apaga o enciende un sensor en esa tarjeta. Los botones de período y el CSV de cada
   tarjeta aparecen al pasar el puntero.</details>
-  <div id="nota-mapa">Mapa: cada punto es una pasada nocturna con calor y marca el centro del grupo de píxeles que el satélite vio caliente, no
+  <div id="nota-mapa">Mapa: cada punto es una pasada con calor, de día o de noche, y marca el centro del grupo de píxeles que el satélite vio caliente, no
   el lugar exacto de la fuente. En la máxima y en la última, los recuadros punteados son el terreno de todos sus píxeles calientes, visto desde arriba (375 m,
   750 m o 1 km cada uno; hacia el borde de la pasada son más grandes): el calor puede estar en cualquier parte de ellos. En las pasadas
   antiguas va un solo recuadro; al tocar un punto se lee cuántos píxeles eran y si hubo otros aparte. La cruz es el punto desde donde se mide la distancia: el cráter en los
@@ -403,7 +403,7 @@ function lastEventTime(records, conCrater = false) {
   for (const r of records || []) {
     if (r && r.diag_codigo_mirova && r.diag_codigo_mirova.motivo_vacio) continue;
     if (conCrater && typeof CraterNoMedido !== "undefined" && CraterNoMedido.esNoMedido(CraterNoMedido.craterNoMedido(r))) continue;
-    if (r && r._diurna === true) continue;   // S193: la última pasada de la frescura es nocturna (espejo de index.html)
+    // S253 (aprobado por Nicolás el 2026-12-30): el mosaico y su mapa cuentan las pasadas de día y de noche, como MIROVA.
     if (!latest || r.datetime_utc > latest) latest = r.datetime_utc;
   }
   return latest;
@@ -636,7 +636,7 @@ function latestVRP(records, innerKm, diurnas = false, desdeMs = Date.now() - 48 
   for (const r of records) {
     const t = parseUtcMs(r.datetime_utc);
     if (!Number.isFinite(t) || t < cutoff) continue;
-    if ((r._diurna === true) !== diurnas) continue;
+    if (diurnas && r._diurna !== true) continue;   // S253: sin pedir sólo el día, entran día y noche
     if (!isSummitDetection(r)) continue;
     if (!isValidDetection(r)) continue;
     const v = eqVrpDisplay(r, innerKm);  // S92: excluir artefacto cirrus
@@ -949,7 +949,7 @@ function fmtRelativeTime(iso) {
 function monitoringFreshness(records, toleranciaH = 30) {
   let last = null;
   for (const r of records) {
-    if (r._diurna === true) continue;   // S193: la frescura se mide con las pasadas nocturnas (ver lastEventTime de index.html)
+    // S253: la frescura del mosaico cuenta también las pasadas de día.
     if ((!last || r.datetime_utc > last) && !(r.diag_codigo_mirova && r.diag_codigo_mirova.motivo_vacio)) last = r.datetime_utc;   // S183: una escena sin datos no es pasada (espejo de escenaSinDato de index)
   }
   if (!last) return { cls: "mon-none", txt: "sin datos en este tablero" };
@@ -1033,12 +1033,11 @@ function buildSparklineData(records, innerKm, periodo = PERIODO) {
     const v = eqVrpDisplay(r, innerKm);  // S92: excluir artefacto cirrus del sparkline
     const vacia = !!(r.diag_codigo_mirova && r.diag_codigo_mirova.motivo_vacio);
     const mc = !vacia && typeof CraterNoMedido !== "undefined" ? CraterNoMedido.craterNoMedido(r) : null;
-    // S194 (unión de #1086 y #1089): la pasada de día no cuenta como «observado», que es de las barras nocturnas.
+    // S253 (aprobado por Nicolás el 2026-12-30): el día entra igual que la noche.
     if (r._diurna === true) {
       const st = v > 0 && mc ? CraterNoMedido.saturadaAlTecho(mc) : null;   // S220 (F3-301)
       if (st) { satDia[idx] = true; if (!diaSatOtra[idx] || v > diaSatOtra[idx].v) diaSatOtra[idx] = { v, m: st }; }
       if (v > 0 && (dia[idx] == null || v > dia[idx])) { dia[idx] = v; diaM[idx] = st; }
-      continue;
     }
     if (!vacia) { if (mc && CraterNoMedido.esNoMedido(mc)) noMedido[idx] = true; else observado[idx] = true; }
     if (mc && mc.nSat > 0 && v > 0) {
@@ -1085,7 +1084,7 @@ function etiquetaPasadaSparkline(p) {
   const r = p.rec || {};
   const sensor = nombreSensor(r.sensor);
   const dist = p.dist == null ? "distancia sin dato" : "a " + p.dist.toFixed(1).replace(".", ",") + " km " + (p.desde || "del cráter");
-  return String(r.datetime_utc || "").slice(0, 16) + " UTC" + (sensor ? ", " + sensor : "") + " · " +
+  return String(r.datetime_utc || "").slice(0, 16) + " UTC" + (sensor ? ", " + sensor : "") + (r._diurna === true ? ", de día (puede incluir reflejo solar)" : "") + " · " +
     etiquetaDiaSparkline(p.v, true, false, p.sat, p.sinFondo, p.archivo) + " · " + dist;
 }
 
@@ -1188,6 +1187,10 @@ function avisoCraterMosaico(records, latestRec, latestTs) {
   const lnm = CraterNoMedido.ultimaPasadaNoMedida(records, Date.now() - 48 * 3600000, null, parseUtcMs);
   if (!lnm || (latestRec && latestRec !== lnm.rec && parseUtcMs(latestTs) > lnm.t)) return null;
   // S217: hora de Chile y el sensor tras una coma, igual que avisoCraterTarjeta de index.html; la UTC, en el title.
+  // S253 (aprobado por Nicolás el 2026-12-30): si sólo saturó (el cráter sí se midió), la tarjeta dice corto «dato saturado»;
+  // el sensor y el texto completo van en el globo. Un cráter no medido sigue con su texto entero.
+  if (!CraterNoMedido.esNoMedido(lnm.m)) return { rec: lnm.rec, texto: CraterNoMedido.SIMBOLO + " dato saturado · " + horaTarjeta(lnm.rec.datetime_utc.slice(0, 16)),
+    title: CraterNoMedido.rotuloPasada(lnm.rec) + lnm.rec.datetime_utc.slice(0, 16) + " UTC, " + (nombreSensor(lnm.rec.sensor) || "sensor sin dato") + ": " + CraterNoMedido.textoCrater(lnm.m) + ". " + CraterNoMedido.tituloCrater(lnm.m) };
   return { rec: lnm.rec, title: CraterNoMedido.rotuloPasada(lnm.rec) + lnm.rec.datetime_utc.slice(0, 16) + " UTC. " + CraterNoMedido.tituloCrater(lnm.m),
            texto: CraterNoMedido.SIMBOLO + " " + CraterNoMedido.rotuloPasada(lnm.rec) + horaTarjeta(lnm.rec.datetime_utc.slice(0, 16)) +
              ", " + (nombreSensor(lnm.rec.sensor) || "sensor sin dato") + ": " + CraterNoMedido.textoCrater(lnm.m) };
@@ -1197,7 +1200,8 @@ function avisoCraterMosaico(records, latestRec, latestTs) {
 // rótulos de la máxima y la última los pone frontend/tarjeta_grafico.js; si ese archivo no cargó, el gráfico sale como
 // antes, sin ejes, en vez de dejar la tarjeta vacía (el 2026-12-13 Pages sirvió varios .js en 0 bytes).
 function renderSparkline(canvas, sparkData, level, opciones) {
-  const opc = opciones || {}, apagadas = opc.preliminar ? { cambioReglas: false } : {};   // S251: los preliminares cambiaron otro día que los 11; no se les dibuja la marca
+  // S253 (aprobado por Nicolás el 2026-12-30): las tarjetas no dibujan las marcas de cambio de método (línea y rótulo); siguen en la página del volcán.
+  const opc = opciones || {}, apagadas = { cambioDetector: false, cambioViaModis: false, cambioViaV375: false, cambioViaV750: false, cambioReglas: false };
   const TG = typeof TarjetaGrafico !== "undefined" ? TarjetaGrafico : null;
   // S222 (aprobado por Nicolás el 2026-12-13): puntos, uno por pasada nocturna con potencia, en vez de una barra con el
   // máximo de cada día. POR QUÉ: las pasadas son irregulares (de 0 a 4 con calor por noche, con noches nubladas en
@@ -1340,7 +1344,7 @@ function armarGrafico(v, ampliada, alAmpliar) {
     const b = boton(texto, titulo + ", sólo en esta tarjeta", () => { TARJETAS.propio[v.name] = { dias }; g.dibujar(); });
     b._dias = dias; if (!ampliada) b.classList.add("mc-al-pasar"); return b;   // S239: el período ya está en la barra de arriba; en la grilla, al pasar el puntero
   });
-  const csv = boton("⭳ CSV", "Descargar las pasadas nocturnas con calor que muestra este gráfico", () => Descargas.bajar(
+  const csv = boton("⭳ CSV", "Descargar las pasadas con calor que muestra este gráfico", () => Descargas.bajar(
     Descargas.filasACsv(TG.filasCsv(pasadas, v.display, esPreliminar(v) ? "preliminar" : "publicada", nombreSensor)),
     Descargas.nombreArchivo([v.name, "tarjeta", Periodo.rotuloCorto(periodoDe(v.name))], new Date().toISOString().slice(0, 10))));
   if (!TG || typeof Descargas === "undefined") csv.hidden = true;
@@ -1382,7 +1386,7 @@ function armarGrafico(v, ampliada, alAmpliar) {
     }
     pasadas = datos.pasadas.filter(p => !TG || !ocultos.has(TG.familiaDe(p)));
     const vacio = falta && s.estado === "cargando" ? "" : datos.pasadas.length ? "Los sensores con calor están apagados"
-      : datos.observado.some(Boolean) ? "Sin calor detectado de noche en este período" : "Sin pasadas nocturnas medidas en este período";
+      : datos.observado.some(Boolean) ? "Sin calor detectado en este período" : "Sin pasadas medidas en este período";
     if (g.chart) { g.chart.destroy(); g.chart = null; }
     // S244: la vista Mapa pone en el terreno las mismas `pasadas` del gráfico (período, sensores encendidos y potencia iguales).
     if (TARJETAS.mapa && TG && typeof MapaMosaico !== "undefined") {
@@ -1623,7 +1627,7 @@ function renderMosaico() {
     // nocturno de un vistazo; los avisos que cambian cómo leer el valor (agua, cráter no medido, fondo) se quedan.
     // S229: en la misma línea del valor; el nombre, la región y la última pasada comparten la primera.
     if (latestTs) metrics.appendChild(el("div", { className: "mc-actual", title: "Mayor detección de la última noche con calor: " + String(latestTs).slice(0, 16) + " UTC, hace " + fmtRelativeTime(latestTs) + ", " + nombreSensor(latestSensor) + "." },
-                                      [el("b", { textContent: sensorTxt }), " · " + horaTarjeta(latestTs)]));
+                                      [el("b", { textContent: sensorTxt }), " · " + horaTarjeta(latestTs) + (latestRec && latestRec._diurna === true ? " · ☀ de día" : "")]));
     lineasDeNoche(titular).forEach(x => metrics.appendChild(x));   // S241
     ponerProvisorioTarjeta(metrics, latestRec, latestTs);   // S219: la detección de la tarjeta, sin su Standard
     // S229: los avisos que cambian cómo leer el valor van juntos; en modo foco quedan en una sola línea, no se quitan.
@@ -1655,7 +1659,7 @@ function renderMosaico() {
     // igual que la tarjeta de index.html), si es más nueva que la detección de la tarjeta. La regla «radiante» (D8') la
     // ubica en su cúmulo más radiante y la tarjeta no la muestra. Sólo avisa: no cambia el valor ni el nivel.
     const lc = typeof CumbreTablero === "undefined" ? null : CumbreTablero.ultimaLejanaConCumbre(records, v.inner_radius_km,
-      Date.now() - 48 * 3600000, r => r._diurna !== true && isValidDetection(r), parseUtcMs);   // nocturna, como la tarjeta
+      Date.now() - 48 * 3600000, r => isValidDetection(r), parseUtcMs);   // S253: de día y de noche, como la tarjeta
     if (lc && !(latestRec && latestRec !== lc.rec && parseUtcMs(latestTs) >= lc.t)) {
       avisos.appendChild(el("div", { className: "mc-calor-cumbre", title: "Pasada lejana del " + lc.rec.datetime_utc.slice(0, 16) + " UTC: " + CumbreTablero.textoCumbre(lc.m) + ". " + CumbreTablero.tituloCumbre(lc.m, lc.rec, v.inner_radius_km),
         textContent: "◉ calor en la cumbre, sin potencia publicada · " + horaTarjeta(lc.rec.datetime_utc) }));   // S217: hora de Chile; la UTC, en el title
@@ -1696,7 +1700,7 @@ function renderMosaico() {
     ]);
     monRow.title = "Frescura del MONITOREO: última pasada satelital procesada (haya o no detección). «hace…» = reciente; «⚠ datos atrasados» = la última pasada tiene más de " +
       (esPreliminar(v) ? 40 : 30) + " h (host NRT LANCE intermitente); «⚠ sin pasadas» = más de 72 h. La cabecera junta los volcanes atrasados.";   // S222: sin colores
-    monRow.title += " Se mide con las pasadas nocturnas: las pasadas de día no cuentan.";   // S225: la pasada de día salió del pie
+    monRow.title += " Cuenta las pasadas de día y de noche.";   // S253
     header.appendChild(monRow);   // S229: en la primera línea
 
     (esPreliminar(v) && grid34 ? grid34 : grid).appendChild(card);

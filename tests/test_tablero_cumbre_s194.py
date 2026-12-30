@@ -172,9 +172,9 @@ def test_las_tres_vistas_cargan_y_usan_el_modulo():
     assert "popupCumbre" in idx and "CumbreTablero.ultimaLejanaConCumbre(" in idx
     assert "CumbreTablero.ultimaLejanaConCumbre(" in (FRONT / "mosaico.html").read_text(encoding="utf-8")
     assert "CumbreTablero.calorEnCumbre(" in (FRONT / "diario.html").read_text(encoding="utf-8")
-    # Las tarjetas y el conteo del diario son de la noche, como sus cifras desde #1086 (de día puede ser reflejo solar)
+    # La tarjeta de index y el conteo del diario son de la noche (#1086). S253: el mosaico cuenta día y noche.
     assert re.search(r"r => r\._diurna !== true && isValidDetection\(r\) && isSensorVisible", idx)
-    assert re.search(r"r => r\._diurna !== true && isValidDetection\(r\), parseUtcMs",
+    assert re.search(r"48 \* 3600000, r => isValidDetection\(r\), parseUtcMs",
                      (FRONT / "mosaico.html").read_text(encoding="utf-8"))
     assert re.search(r"recs\.filter\(r => r\._diurna !== true && isValidDetection\(r\) && CumbreTablero\.calorEnCumbre",
                      (FRONT / "diario.html").read_text(encoding="utf-8"))
