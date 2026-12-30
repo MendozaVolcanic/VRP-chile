@@ -1,18 +1,47 @@
 {
  "volcan": "Reclus",
  "esquema": 1,
- "actualizado_utc": "2026-12-29T11:52:50Z",
+ "actualizado_utc": "2026-12-30T11:56:29Z",
  "ventana_dias": 30,
- "no_medidas": [],
+ "no_medidas": [
+  {
+   "fecha": "2026-12-30",
+   "plataforma": "VIIRS_NOAA20_750",
+   "motivo": "pasadas_no_medidas",
+   "pasadas": [
+    {
+     "minuto": "2026-12-30 06:36",
+     "etapa": "descarga"
+    }
+   ],
+   "desde_utc": "2026-12-30T11:54:46Z"
+  },
+  {
+   "fecha": "2026-12-30",
+   "plataforma": "VIIRS_NOAA20",
+   "motivo": "pasadas_no_medidas",
+   "pasadas": [
+    {
+     "minuto": "2026-12-30 06:36",
+     "etapa": "descarga"
+    }
+   ],
+   "desde_utc": "2026-12-30T11:54:34Z"
+  },
+  {
+   "fecha": "2026-12-30",
+   "plataforma": "MODIS_AQUA",
+   "motivo": "pasadas_no_medidas",
+   "pasadas": [
+    {
+     "minuto": "2026-12-30 08:10",
+     "etapa": "descarga"
+    }
+   ],
+   "desde_utc": "2026-12-30T11:53:57Z"
+  }
+ ],
  "dias_cerrados": {
-  "2026-11-29": [
-   "MODIS_AQUA",
-   "MODIS_TERRA",
-   "VIIRS_NOAA20",
-   "VIIRS_NOAA20_750",
-   "VIIRS_NOAA21",
-   "VIIRS_NOAA21_750"
-  ],
   "2026-11-30": [
    "MODIS_AQUA",
    "MODIS_TERRA",
@@ -217,6 +246,13 @@
    "VIIRS_NOAA20_750",
    "VIIRS_NOAA21",
    "VIIRS_NOAA21_750"
+  ],
+  "2026-12-29": [
+   "MODIS_AQUA",
+   "VIIRS_NOAA20",
+   "VIIRS_NOAA20_750",
+   "VIIRS_NOAA21",
+   "VIIRS_NOAA21_750"
   ]
  },
  "sin_pasada_nocturna": {
@@ -236,19 +272,23 @@
    "MODIS_AQUA"
   ]
  },
- "primera_hora": {},
+ "primera_hora": {
+  "MODIS_AQUA": {
+   "2026-12-30 08:10": "2026-12-30T11:53:57Z"
+  },
+  "VIIRS_NOAA20": {
+   "2026-12-30 06:36": "2026-12-30T11:54:34Z"
+  },
+  "VIIRS_NOAA20_750": {
+   "2026-12-30 06:36": "2026-12-30T11:54:46Z"
+  }
+ },
  "sin_record": [
   {
    "minuto": "2026-12-15 07:00",
    "plataforma": "VIIRS_NOAA21",
    "motivo": "borde",
    "desde_utc": "2026-12-28T00:32:54Z"
-  },
-  {
-   "minuto": "2026-11-29 07:00",
-   "plataforma": "VIIRS_NOAA21",
-   "motivo": "borde",
-   "desde_utc": "2026-12-28T00:32:44Z"
   }
  ]
 }
