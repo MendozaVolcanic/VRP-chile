@@ -1,0 +1,76 @@
+name: Focos definitivos de Aqua (a pedido, sin push)
+
+# S251. POR QUE: MIROVA midio la historia de Aqua con la posicion rapida de NASA, que ya no existe. Se recupera restando la
+# posicion de los mismos incendios en la version rapida (INPE, publica) y en la definitiva. La definitiva de 2026 solo esta en
+# los MYD14, que piden el permiso de NASA (scripts/focos_myd14.py). No mide nada ni cambia lo publicado: deja una tabla.
+# Baja de a un archivo, con pausa, y se detiene al primer rechazo: el permiso es el mismo del monitoreo en vivo.
+# Regla de juicio, escrita antes: experiments/_s251_aqua_myd14/PREREGISTRO.md. Pruebas: tests/test_focos_myd14_s251.py.
+
+"on":
+  workflow_dispatch:
+    inputs:
+      maximo:
+        description: "Cuantos archivos de la lista (0 = todos). Partir con 3 para probar"
+        default: "3"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: focos-myd14
+  cancel-in-progress: false
+
+jobs:
+  focos:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - name: Rehusarse si hay un reproceso de la historia
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python experiments/_s249_compartida/otra_corrida.py "$GITHUB_REPOSITORY" reproc-compartido.yml
+      - name: Install deps
+        run: |
+          pip install --upgrade pip -c constraints-produccion.txt
+          sudo apt-get install -y libhdf4-dev
+          pip install pyhdf numpy requests -c constraints-produccion.txt
+      - name: Bajar y leer los focos
+        id: bajar
+        env:
+          # Sin token no hay respaldo: el par usuario y clave esta vencido y bloquea la cuenta (A71).
+          EARTHDATA_TOKEN: ${{ secrets.EARTHDATA_TOKEN }}
+          MAXIMO: ${{ github.event.inputs.maximo }}
+        timeout-minutes: 100
+        run: |
+          set -o pipefail
+          if [ -z "$EARTHDATA_TOKEN" ]; then
+            echo "::error::EARTHDATA_TOKEN vacio. No se pide nada a NASA."
+            exit 1
+          fi
+          mkdir -p entrega
+          python scripts/focos_myd14.py --lista experiments/_s251_aqua_myd14/granulos.txt --salida entrega --max "$MAXIMO" 2>&1 | tee entrega/registro.log
+      - name: Tachar el permiso
+        id: tachar
+        if: always() && steps.bajar.outcome != 'skipped'
+        env:
+          EARTHDATA_TOKEN: ${{ secrets.EARTHDATA_TOKEN }}
+        run: |
+          if [ -z "$EARTHDATA_TOKEN" ]; then echo "::error::sin token no se puede tachar"; exit 1; fi
+          python scripts/tachar_secreto_log.py entrega/registro.log entrega/resumen.json
+      - name: Guardar la tabla
+        # Con always a proposito: si NASA corto, lo que alcanzo a bajar sirve y resumen.json dice que falta.
+        if: always() && steps.tachar.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: focos-myd14-intento-${{ github.run_attempt }}
+          path: entrega/
+          if-no-files-found: error
+          retention-days: 90
