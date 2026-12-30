@@ -163,7 +163,7 @@ def serie(vol, nombre, archivo):
     b1.set_xlim(INI - timedelta(days=2), FIN + timedelta(days=2))
     limpiar(b1)
     limpiar(b2)
-    pie = f"VIIRS 375 m, pasadas de día y de noche (la mayor de cada fecha UTC), del {dm(INI)} al {dm(FIN)} de {FIN.year}, método nuevo"
+    pie = f"VIIRS 375 m, pasadas de día y de noche (la mayor de cada fecha UTC), del {dm(INI)} al {dm(FIN)} de {FIN.year}"
     fig.text(0.5, 0.015, pie, ha="center", fontsize=11, color=GRIS_CL)
     fig.savefig(SAL / archivo, dpi=220)
     plt.close(fig)
@@ -189,13 +189,17 @@ def serie(vol, nombre, archivo):
 
 def paridad(archivo):
     fig = plt.figure(figsize=(11.83, 5.6))
-    ax = fig.add_axes([0.08, 0.14, 0.43, 0.82])
+    ax = fig.add_axes([0.08, 0.11, 0.43, 0.70])
+    fig.text(0.03, 0.945, f"11 volcanes, del 1 de septiembre al 28 de diciembre de {FIN.year}", fontsize=19, color=GRIS, weight="bold")
+    fig.text(0.03, 0.915, "Isluga, Láscar, Lastarria, Tupungatito, Planchón-Peteroa, Nevados de Chillán, Copahue, Llaima, "
+             "Villarrica,\nCordón Caulle y Chaitén. Cada punto es una pasada de satélite (MODIS y VIIRS).", fontsize=11, color=GRIS, va="top", linespacing=1.4)
+    assert (a.desde, a.hasta) == ("2026-09-01", "2026-12-28")
     lo, hi = 0.01, max(max(x["m"][1] for x in alertas), max(x["val"] for x in vistas)) * 1.5
     ax.plot([lo, hi], [lo, hi], color=GRIS_CL, lw=1)
     ig = [x for x in vistas if x in iguales]
     no = [x for x in vistas if x not in iguales]
-    ax.scatter([x["m"][1] for x in ig], [x["val"] for x in ig], s=14, color=AZUL, label="misma cifra")
-    ax.scatter([x["m"][1] for x in no], [x["val"] for x in no], s=22, color=ROJO, marker="x", label="cifra distinta")
+    ax.scatter([x["m"][1] for x in ig], [x["val"] for x in ig], s=14, color=AZUL, label=f"misma cifra ({co(len(ig))})")
+    ax.scatter([x["m"][1] for x in no], [x["val"] for x in no], s=22, color=ROJO, marker="x", label=f"cifra distinta ({co(len(no))})")
     ax.set_xscale("log")
     ax.set_yscale("log")
     ax.set_xlim(lo, hi)
@@ -212,19 +216,59 @@ def paridad(archivo):
                (f"{co(len(iguales))} de {co(n)}", "con la misma cifra (1 % o 0,01 MW)"),
                (co(len(con_cero)), "pasadas en que mostramos calor\ny MIROVA marca 0")]
     for i, (num, txt) in enumerate(bloques):
-        y = 0.89 - i * 0.24
+        y = 0.80 - i * 0.26
         fig.text(0.57, y, num, fontsize=34, color=AZUL if i < 2 else ROJO, weight="bold", va="top")
         fig.text(0.57, y - 0.11, txt, fontsize=15, color=GRIS, va="top", linespacing=1.3)
-    pie = (f"11 volcanes, MODIS y VIIRS, del {dm(INI)} al {dm(FIN)} de {FIN.year}.\n"
-           f"Además mostramos calor en {co(len(sin_fila))} pasadas\nque no están en la tabla de MIROVA.\n"
-           "Parte de estas fechas sirvió para hallar las reglas.")
-    fig.text(0.57, 0.035, pie, fontsize=11.5, color=GRIS_CL, linespacing=1.4)
     fig.savefig(SAL / archivo, dpi=220)
     plt.close(fig)
-    TXT.extend([pie] + [t for b in bloques for t in b])
+    TXT.extend([t for b in bloques for t in b])
+
+
+def falta(archivo):
+    dif = lambda x: abs(x["val"] - x["m"][1]) / x["m"][1]
+    orden = ["VIIRS NOAA-20 y 21", "MODIS Terra", "VIIRS Suomi NPP", "MODIS Aqua"]
+    fig = plt.figure(figsize=(11.83, 5.6))
+    fig.text(0.03, 0.945, "Lo que nos falta", fontsize=19, color=GRIS, weight="bold")
+    fig.text(0.03, 0.885, f"11 volcanes, del 1 de septiembre al 28 de diciembre de {FIN.year}", fontsize=12, color=GRIS)
+    ax = fig.add_axes([0.19, 0.11, 0.34, 0.58])
+    fig.text(0.03, 0.80, "Alertas de MIROVA según qué tan cerca quedamos", fontsize=13, color=GRIS)
+    partes = [("misma cifra", AZUL), ("hasta 10 % de diferencia", "#8FA9C9"), ("más de 10 %", ROJO), ("no la vemos", "#3A3A3A")]
+    tabla = {}
+    for i, g in enumerate(orden):
+        al = [x for x in alertas if grupo(x["sensor"]) == g]
+        ig = [x for x in al if x in iguales]
+        resto = [x for x in al if x["val"] > 0 and x not in iguales]
+        n = [len(ig), sum(dif(x) <= .10 for x in resto), sum(dif(x) > .10 for x in resto), sum(x["val"] == 0 for x in al)]
+        assert sum(n) == len(al)
+        tabla[g] = dict(zip([p[0] for p in partes], n))
+        izq = 0.0
+        for (nom, col), k in zip(partes, n):
+            ax.barh(i, 100 * k / len(al), left=izq, color=col, label=nom if i == 0 else None)
+            izq += 100 * k / len(al)
+        ax.text(102, i, f"{co(n[0])} de {co(len(al))}", va="center", fontsize=12, color=GRIS)
+    ax.set_yticks(range(len(orden)), orden, fontsize=12)
+    ax.invert_yaxis()
+    ax.set_xlim(0, 100)
+    ax.xaxis.set_major_formatter(mticker.FuncFormatter(lambda x, _: f"{x:g} %"))
+    ax.legend(frameon=False, fontsize=10, ncol=4, loc="lower left", bbox_to_anchor=(-0.45, 1.02), handlelength=1.2, columnspacing=1)
+    for s_ in ("top", "right"):
+        ax.spines[s_].set_visible(False)
+    bloques = [(co(len(alertas) - len(vistas)), "alertas de MIROVA que no vemos"),
+               (co(len(con_cero)), "pasadas con calor nuestro y MIROVA en 0"),
+               (co(len(sin_fila)), "pasadas con calor nuestro que no están en la\ntabla de MIROVA: no se pueden comparar"),
+               ("Ene a ago", "todavía sin recalcular")]
+    for i, (num, txt) in enumerate(bloques):
+        y = 0.82 - i * 0.205
+        fig.text(0.685, y, num, fontsize=24, color=ROJO, weight="bold", va="top")
+        fig.text(0.685, y - 0.08, txt, fontsize=12, color=GRIS, va="top", linespacing=1.3)
+    fig.savefig(SAL / archivo, dpi=220)
+    plt.close(fig)
+    TXT.extend([t for b in bloques for t in b] + [p[0] for p in partes])
+    cif["que_falta_por_satelite"] = tabla
 
 
 paridad("paridad_11_volcanes.png")
+falta("lo_que_falta.png")
 serie("NevadosDeChillan", "Nevados de Chillán", "serie_chillan.png")
 serie("Lascar", "Láscar", "serie_lascar.png")
 assert not any("\u2014" in t or "\u2013" in t for t in TXT)
