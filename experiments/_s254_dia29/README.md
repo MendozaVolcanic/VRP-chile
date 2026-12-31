@@ -6,6 +6,7 @@
 
 **Resultado del ensayo**
 
-- Control: 11 de 11 pasadas de Aqua medidas desde recorte dan lo mismo que el reproceso.
-- Cambia una cifra visible: Nevados de Chillán 2026-12-29 05:54 VIIRS NOAA-21 750, de 33,12 a 33,26 MW (MIROVA: 33,26).
+- Control: 11 de 11 pasadas de Aqua medidas desde recorte dan los mismos resultados que el reproceso (dos difieren por redondeo en el diagnóstico).
+- Cambia una cifra visible: Nevados de Chillán 2026-12-29 05:54 VIIRS NOAA-21 750, de 33,12 a 33,26 MW (MIROVA: 33,26). En esa misma pasada la temperatura de fondo pasa de 267,53 a 267,26 K.
 - Las 11 alertas de MIROVA de ese día dan su cifra, antes y después. Ninguna alerta se pierde ni se agrega.
+- Un verificador independiente repitió el ensayo: 70 records cambian, ninguno fuera del 29, y la vuelta atrás repone los archivos exactos.
