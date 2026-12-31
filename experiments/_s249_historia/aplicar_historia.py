@@ -50,6 +50,7 @@ if str(RAIZ) not in sys.path:
     sys.path.insert(0, str(RAIZ))
 from pipeline import profile as _perfil  # noqa: E402
 from pipeline import reglas_mirova as RG  # noqa: E402
+from pipeline.store import crater_ciego  # noqa: E402
 
 PERFIL = "_s172_retro_s248"
 PERFILES = (PERFIL, "_s172_retro_s250", "_s172_retro_s251")   # S250: el segundo suma D42 a D47; S251: el tercero, D48 y D49, y mide como producción
@@ -210,14 +211,14 @@ def reemplazar(publicado, union, rapidas, desde, hasta, perfil=PERFIL):
             n["ya_con_metodo_nuevo"] += 1
             salida.append(copy.deepcopy(r))
             continue
-        usa_rapida = rap is not None and medida(rap) and nuevo_metodo(rap)
+        usa_rapida = rap is not None and medida(rap) and not crater_ciego(rap) and nuevo_metodo(rap)
         cand = rap if usa_rapida else nuevo
         motivo = None
         if cand is None:
             motivo = "sin_par"
         elif not nuevo_metodo(cand):
             motivo = "sin_marca"
-        elif alerta(r) and not _diag(r).get("motivo_vacio") and not medida(cand):
+        elif alerta(r) and not _diag(r).get("motivo_vacio") and (not medida(cand) or crater_ciego(cand)):
             motivo, fila = "alerta_conservada_por_no_medida", fila + [_diag(cand).get("motivo_vacio")]
         elif not usa_rapida and k[1] == "MODIS_AQUA" and r.get("product_version") == "nrt" and medida(r) \
                 and cand.get("product_version") != "nrt":
@@ -244,7 +245,7 @@ def reemplazar(publicado, union, rapidas, desde, hasta, perfil=PERFIL):
                                       **{f"{x}_despues": despues[x] for x in despues}})
     for k in sorted(nuevos):
         r, rap = nuevos[k], rescate.pop(k, None)
-        if rap is not None and medida(rap) and nuevo_metodo(rap):
+        if rap is not None and medida(rap) and not crater_ciego(rap) and nuevo_metodo(rap):
             r = _con_su_definitiva(rap, r)
             n["con_rapida_rescatada"] += 1
         if not nuevo_metodo(r):
