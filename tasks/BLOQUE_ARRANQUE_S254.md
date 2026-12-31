@@ -24,6 +24,7 @@ Bitácora: `C:\vrp-trabajo\temporales\s253\NOTA_VIVA.md`. **Verificar antes de c
 ## c. Cola, en orden (Nicolás pidió el 30-dic seguir con todo lo pendiente)
 
 1. Mergear el 1546 (aprobado) con `--match-head-commit`, fuera de los minutos 05 a 14; mirar el mosaico: botón «Portada» en la barra fija, sin «Dato nuevo». El 1541 queda contenido: cerrarlo si GitHub no lo hace.
+1b. Mosaico, pedido el 30-dic: en modo foco y en la vista de mapa no se ven las simbologías (clave de niveles y de formas). Mirarlo en el navegador, proponer con vista previa y pedir el sí.
 2. 29-dic: unión y ensayo como `experiments/_s252_etapa1/` (y `C:\vrp-trabajo\temporales\s252\ensayo.sh`), verificador, mostrar diferencias, pedir el sí.
 3. Aqua: lanzar `focos-myd14.yml` con `maximo` 3, abrir `resumen.json`, y si los 3 dicen `listo`, con 0. Una corrida de NASA a la vez. Después `ENTREGA2.md` (`C:\vrp-trabajo\temporales\s251\aqua\`), juzgar con `experiments/_s251_aqua_myd14/PREREGISTRO.md`. Cambiar la base del 1540 a main, unir, ficha, CI.
 4. Etapa 2, enero a agosto (run 52588700314, 54 de 54; recortes vencen el 29-ene): antes de abrir, armar y sellar la lista de pasadas ya miradas; rehacer con `_s172_retro_s251` desde recortes (`scripts/rehacer_desde_recortes.py`); leer con `tasks/S251_PREREG_ETAPA2.md`. Reemplazar pide el sí.
