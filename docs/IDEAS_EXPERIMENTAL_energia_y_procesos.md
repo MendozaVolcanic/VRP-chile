@@ -175,6 +175,13 @@ había, marca la llegada de material caliente. **Se refuta** si la misma señal 
 sin cambios o no aparece en los episodios conocidos. **Datos:** archivo MIROVA 2012-2025 en Chillán; la regla (cuántas
 detecciones, en cuántos días) se fija con un período y se prueba en otro.
 
+### 3.5 Alta resolución: pruebas hechas el 2026-12-31 (`experiments/_s254_ideas/RESULTADOS.md`)
+
+- **[Medido]** Chillán a 20 m no mostró calor en los dos meses previos al domo de 2017; el primer píxel marcado es del
+  2018-01-01, después de VIIRS. Hubo un punto caliente aislado el 2017-01-06.
+- **[Medido]** En Tupungatito el térmico diurno de Landsat **no sirve**: todo el roquerío resalta frente al glaciar.
+- **Consecuencia para H8:** en este caso la alta resolución no adelantó a VIIRS; sirve para ubicar y confirmar.
+
 ## 4. Hipótesis y cómo refutarlas
 
 Los umbrales de decisión se fijan **antes** de mirar los resultados.
