@@ -1501,10 +1501,15 @@ function claveRayasCrater() {
     '<span><i class="raya" style="background:' + c + '"></i>una pasada no midió el cráter</span>' +
     '<span><i class="raya hueca" style="border-color:' + c + '"></i>sensor saturado en el cráter</span>';
 }
+// S254: los signos del mapa (mapa_mosaico.js) que ni la clave de colores ni las leyendas explican. Sólo display.
+function claveSignosMapa() {
+  return '<b>Mapa</b><span><b>+</b> punto desde donde se mide la distancia</span>' +
+    '<span><i class="cuadro"></i>terreno de los píxeles calientes (máxima y última)</span>';
+}
 function initBarraTarjetas() {
   if (typeof TarjetaGrafico !== "undefined") {
-    document.getElementById("clave-tarjetas").innerHTML = (typeof ClaveNiveles !== "undefined" ? ClaveNiveles.html(LEVELS) : "") + "<span class=\"clave-grafico\">" + claveRayasCrater() +   // S243; S244: lo del gráfico no sale con el mapa
-      (typeof CesePlataformas !== "undefined" ? "<span>" + CesePlataformas.textoClave() + "</span>" : "") + "</span>";   // S239
+    document.getElementById("clave-tarjetas").innerHTML = (typeof ClaveNiveles !== "undefined" ? ClaveNiveles.html(LEVELS) : "") + "<span class=\"clave-mapa\">" + claveSignosMapa() + "</span><span class=\"clave-grafico\">" + claveRayasCrater() +   // S243; S244: lo del gráfico no sale con el mapa
+      (typeof CesePlataformas !== "undefined" ? "<span class=\"clave-cese\">" + CesePlataformas.textoClave() + "</span>" : "") + "</span>";   // S239
     document.getElementById("formas-foco").innerHTML = TarjetaGrafico.FAMILIAS.map(f => "<span>" + TarjetaGrafico.iconoForma(f) + f + "</span>").join("");
   }
   for (const b of document.querySelectorAll("#barra-tarjetas [data-escala]")) b.addEventListener("click", () => {
