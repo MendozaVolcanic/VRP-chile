@@ -145,6 +145,36 @@ los tiempos; para eso falta leer Stevenson (1993), *Physical models of fumarolic
 **Importante:** de un dato térmico **no se despeja una profundidad**. Lo máximo es decir qué escenarios son
 compatibles, y se necesita sismicidad, deformación o gases para separarlos.
 
+### 3.4 Domos y procesos ya vistos con estos sensores (agregado 2026-12-31)
+
+- **[Publicado]** **Nevados de Chillán 2008**: una efusión dacítica de unos 1,4 millones de m³ pasó inadvertida y se
+  reconstruyó después con MODIS (inicio 17 de enero, fases de alza y baja, energía 6 ± 1,4 × 10¹³ J, densidad radiante
+  4,3 × 10⁷ J/m³) `[Coppola_2016_The_2008_silent_eruption, p. 1 y 6]`.
+- **[Publicado]** **Nevados de Chillán 2015-2020**: el domo apareció en superficie el 17 de diciembre de 2017, a tasas
+  muy bajas, y sin deformación asociada; las coladas de 2019 sí vinieron con inflación
+  `[Cardona_2021_Volcanic_activity_accompanying_the, p. 1 y 15]`.
+- **[Medido]** En el archivo MIROVA (de noche, VIIRS 375 m, hasta 5 km) no hay detecciones en octubre ni noviembre de
+  2017; aparecen el 5 de diciembre (0,27 MW) y el 14 (0,05 MW), 1,28 MW el 17, y desde el 20 son casi diarias. MODIS
+  marca por primera vez ese mes el 21 y sólo 3 veces. **Lectura:** se vio la salida del domo, con un aviso débil de
+  unos 12 días que habría sido difícil de distinguir del ruido (fuera de los 5 km hay 1 a 3 detecciones al mes). No
+  revisé la nubosidad.
+- **[Publicado]** **Láscar 2013-2021**: tres ciclos de unos 2,5 años en que el calor baja lentamente, ocurre una
+  explosión menor y el calor reaparece. Se interpreta como sellado y reapertura de la parte somera del conducto. Con
+  MODIS no se ve alza previa; con Sentinel-2 hubo un leve aumento de píxeles calientes días antes del evento de
+  noviembre de 2018 `[THESIS_MASSIMETTI, p. 144 y 145]`.
+- **[Publicado]** En Sabancaya, Shiveluch y Láscar, combinar MODIS y VIIRS con imágenes de 20 a 30 m permitió ubicar
+  dónde crece o cambia el domo `[THESIS_MASSIMETTI, p. 156]`.
+
+**Respuesta corta a «¿se puede ver un domo incipiente?»:** se puede ver **cuando el material caliente llega cerca de la
+superficie**, y para domos chicos hace falta VIIRS 375 m. No alcanza para anticiparlo por sí solo ni para saber que es un
+domo: un lago, una boca incandescente o una fumarola caliente dan la misma señal. Para decir «domo» hace falta una imagen
+(SWIR de 20 a 30 m, radar u óptico de alta resolución).
+
+**H8 [Hipótesis].** En nuestros volcanes, la aparición de detecciones VIIRS 375 m repetidas en el cráter, donde antes no
+había, marca la llegada de material caliente. **Se refuta** si la misma señal aparece con igual frecuencia en períodos
+sin cambios o no aparece en los episodios conocidos. **Datos:** archivo MIROVA 2012-2025 en Chillán; la regla (cuántas
+detecciones, en cuántos días) se fija con un período y se prueba en otro.
+
 ## 4. Hipótesis y cómo refutarlas
 
 Los umbrales de decisión se fijan **antes** de mirar los resultados.
@@ -202,8 +232,8 @@ el volcán entró más tarde al sistema: confirmarlo antes de hablar de "calma".
    cambia la energía al pasar de MODIS a VIIRS?, ¿qué decisión de alerta cambiaría si tuviéramos la respuesta?
 
 **Lo que le falta a la revisión.** Busqué en la Biblioteca local (586 archivos en la carpeta de PDF) con seis consultas y leí las
-páginas citadas; hice dos búsquedas en la web el 2026-12-30. No encontré en ese recorte un estudio de periodicidad
-sobre series largas de potencia ni uno que dé tiempos de respuesta térmica según la profundidad. Eso **no** significa
+páginas citadas; hice dos búsquedas en la web el 2026-12-30. En la segunda pasada (§3.4) apareció la ciclicidad de Láscar; no
+encontré un análisis espectral de series de potencia ni uno que dé tiempos de respuesta térmica según la profundidad. Eso **no** significa
 que no existan. Sin leer: Stevenson (1993) y el trabajo de Stromboli sobre cambios de régimen más allá de su
 introducción `[s00445-025-01932-y, p. 2]`.
 
