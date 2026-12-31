@@ -64,7 +64,7 @@ console.log(JSON.stringify([horaTarjeta("2026-12-25 05:24"), fmtLocalCL("2026-12
         assert o == ["25-dic 02:24", "25-dic 02:24 (Chile)", "10-jul 01:00"], o
     assert re.search(r'class="orden-nota">Horas de Chile\. ● última pasada de noche', IDX)
     assert "(la mayor de la noche, 48 h, hora de Chile)" in IDX, "la barra va sobre una tabla en UTC"
-    assert "hora de Chile. ● última pasada de noche" in MOS and 'id="foco-horas"' in MOS, "en foco no se ve la nota de arriba"
+    assert "hora de Chile. ● última pasada." in MOS and 'id="foco-horas"' in MOS, "en foco no se ve la nota de arriba"
     assert "Horas de Chile" in (FRONT / "miniaturas.js").read_text(encoding="utf-8")
     assert "Horas en UTC" in (FRONT / "diario.html").read_text(encoding="utf-8")
 

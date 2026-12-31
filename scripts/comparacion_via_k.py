@@ -301,7 +301,7 @@ def filtrar_records_k(records):
 
 def evaluar(data_dir, coords, inner, ventana):
     """Pasadas nocturnas de una carpeta con los 11 JSON, con lo que el tablero muestra (disp) y si publica (pub)."""
-    return bp.cargar_nuestros(coords, inner, ventana, data=data_dir)
+    return bp.cargar_nuestros(coords, inner, ventana, data=data_dir, marcar_ciegas=True)   # S251: bp.media_escena_ciega
 
 
 def escenas_sin_medir(data_dir):

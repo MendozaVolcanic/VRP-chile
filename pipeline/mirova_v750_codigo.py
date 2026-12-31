@@ -62,8 +62,8 @@
 #                 umbral de día 20 y 15 en VIIRS 375; banda 32 en el NTI y caja propia en MODIS; sin corte de reflejo en los
 #                 dos. Cuáles rigen lo dice pipeline/reglas_mirova.py y quedan en diag_codigo_mirova.reglas_mirova; con todas
 #                 apagadas el record es el de antes byte a byte y la clave no existe. VIIRS 750 sólo usa la del fondo (D47).
-#                 Reglas de S251, APAGADAS en producción (D48 y D49): antes de interpolar entran sólo los píxeles dentro del
-#                 cuadro de latitud y longitud de los centros de la grilla (los tres sensores); MODIS no se descarta por tener la
+#                 Reglas de S251 (D48 y D49; cuáles rigen, en el perfil): antes de interpolar entran sólo los píxeles dentro del
+#                 cuadro de latitud y longitud de los centros de la grilla (producción, en MODIS y VIIRS 375); MODIS no se descarta por tener la
 #                 mitad de la escena vacía; y en MODIS el foco junto a un hueco es no medido sólo si ninguna alertada tiene una
 #                 vecina libre con dato en su ventana.
 # Limitaciones  : S217/S218: el techo NO es una cota inferior ni una medición: es el valor con que el SDR de NOAA marca
@@ -380,7 +380,7 @@ def remuestrear_grilla(lat, lon, m13, m15, grilla, radio_km=RADIO_RECORTE_KM, en
     así, y en 1.232 pasadas VIIRS la potencia calza con la suya en 70 a 96 % de las alertas contra 45 a 50 % en metros
     (rama s247-probe-bowtie, experiments/_s247_triangulacion). Los centros de celda son los mismos.
 
-    recorte_cuadro (S251, D48; apagado en producción): de los píxeles a menos de radio_km entran sólo los que caen en
+    recorte_cuadro (S251, D48; producción lo enciende en MODIS y VIIRS 375): de los píxeles a menos de radio_km entran sólo los que caen en
     cuadro_grilla. POR QUÉ: en el marco de la grilla el valor de una celda depende de suelo que está afuera, y MIROVA lo bota
     antes de interpolar; eso cambia el fondo de un foco pegado al marco y la dispersión de la escena. Las celdas del marco que
     quedan fuera de los triángulos van sin dato. Si lo que queda no alcanza a formar un triángulo (menos de tres píxeles, o

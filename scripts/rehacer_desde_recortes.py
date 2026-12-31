@@ -287,6 +287,11 @@ def rehacer(perfil, recortes, original, salida, volcanes=None, procesos=1, marge
     pedidos = volcanes or list(res["volcanes"])
     if [v for v in pedidos if v not in res["volcanes"]]:
         raise MalUso(f"el original no tiene {[v for v in pedidos if v not in res['volcanes']]}")
+    # POR QUÉ: qué pasadas tenía cada día sale del JSON del original. Sin él, una que perdió su recorte no se echa de menos y el día
+    # quedaría completo con una alerta menos.
+    sin_json = [v for v in pedidos if any(d["estado"] == "completo" for d in res["volcanes"][v].values()) and not (original / f"{v}.json").exists()]
+    if sin_json:
+        raise MalUso(f"el resumen del original da días completos de {sin_json} y falta su archivo: no hay con qué saber qué pasadas tenía")
     nombre = original.name if margen is None else f"medicion-margen-{margen:g}-{original.name.removeprefix('compartido-')}"
     sellos = None
     if focos_aqua:

@@ -163,7 +163,8 @@ process.stdout.write(JSON.stringify({
     # es sólo de la noche: el 12-03 (saturó también de noche). Ya no el 11-26 ni el 12-09, cuya saturación es de día
     # (F3-301; la marca de día sigue en el diario, marcasCnmDiario); no el 12-05 (saturada en 0 para la vista), ni el
     # 11-20 (fuera del período), ni el 12-10 limpio
-    assert o["marcas"] == [["2026-12-03", False, True]]
+    # S253: el mosaico cuenta día y noche, así que también marca la saturación de las pasadas de día (11-26 y 12-09).
+    assert o["marcas"] == [["2026-11-26", False, True], ["2026-12-03", False, True], ["2026-12-09", False, True]]
     assert o["sol"][0] == "☀ de día: 117 MW (pasada diurna: puede incluir reflejo solar) · ⊘ " + TECHO
     assert o["sol"][1].startswith("☀ de día: 32,3 MW") and o["sol"][1].endswith(TECHO)
     assert o["sol"][2] == "☀ de día: 5,0 MW (pasada diurna: puede incluir reflejo solar)"   # control sin aviso
@@ -171,8 +172,8 @@ process.stdout.write(JSON.stringify({
                           "(21,5 MW): " + TECHO
     # la barra nocturna habla de su pasada: el 12-03 saturó también de noche (1 píxel); la noche del 12-09 no saturó,
     # aunque la pasada de día de ese día sí (control: la saturación de día no se le atribuye a la barra nocturna)
-    assert o["noche"][0] == "VRP: 38,3 MW · ⊘ " + TECHO
-    assert o["noche"][1] == "VRP: 12,3 MW"
+    assert o["noche"][0] == "VRP: 117 MW · ⊘ " + TECHO   # S253: el máximo del día es el de la pasada de día
+    assert o["noche"][1] == "VRP: 32,3 MW · ⊘ " + TECHO
     # el máximo de día del período es 116,736: no el de 900 (fuera del período) ni el de 500 (0 para la vista)
     t = o["tarjeta"]
     assert t["texto"].startswith("☀ máx. de día del período: 117 MW · ")
@@ -233,7 +234,7 @@ process.stdout.write(JSON.stringify({
     assert o["sol"][0] == "☀ de día: 50,0 MW (pasada diurna: puede incluir reflejo solar) · ⊘ otra pasada de día " \
                           "(30,0 MW): " + TECHO
     assert o["sol"][1] == "☀ de día: 70,0 MW (pasada diurna: puede incluir reflejo solar)"
-    assert o["marcas"] == [] and o["marcasDiario"] == ["2026-12-07"]   # S225: la del mosaico es sólo de noche; el diario sigue
+    assert o["marcas"] == ["2026-12-07", "2026-12-08"] and o["marcasDiario"] == ["2026-12-07"]   # S253: el mosaico marca también el día
     assert o["tarjeta"].startswith("☀ máx. de día del período: 70,0 MW · ") and "⊘" not in o["tarjeta"]
     assert o["diario"] == "☀ máx. de día: 70,00 MW"
 

@@ -221,6 +221,16 @@ thresholds:
   modis_banda32_dia: hibrida
   enable_modis_caja_propia: true         # caja sensible 7 x 7 en Copahue
   enable_modis_sin_corte_reflejo: false
+  # S251: el borde de la escena como lo mide MIROVA (D48 y D49; tag pre-s251-encender-recorte). POR QUÉ: en el marco del cuadro el
+  # valor de una celda salía en parte de suelo que está afuera, y una pasada MODIS muy de lado quedaba sin medir aunque el foco se
+  # viera. Van juntas: el recorte solo deja sin medir focos MODIS que MIROVA mide. Son las de _s172_retro_s251. Prueba sellada en
+  # pasadas nuevas: SIN DAÑO en Terra y VIIRS 375. En VIIRS 750 NO CUMPLE (enciende Láscar 2026-12-14 17:18, que MIROVA deja en 0) y
+  # queda apagado. Cambiar cualquiera exige A45. Lo vigilan tests/test_encender_recorte_s251.py y tests/test_recorte_cuadro_s251.py.
+  enable_modis_recorte_cuadro: true             # antes de interpolar, sólo los píxeles dentro del cuadro de la grilla (D48)
+  enable_v375_recorte_cuadro: true
+  enable_v750_recorte_cuadro: false             # NO CUMPLE su prueba sellada
+  enable_modis_sin_corte_media_escena: true     # MODIS se mide aunque la mitad de la grilla esté sin dato (D49)
+  enable_modis_fondo_nulo_por_vecinas: true     # foco junto a un hueco: no medido sólo si no tiene ninguna vecina con dato (D49)
 
 # --- Background annulus geometry (km) ---
 background:

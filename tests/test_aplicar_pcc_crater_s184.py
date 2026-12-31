@@ -172,7 +172,8 @@ def test_ensayo_sobre_los_datos_reales(tmp_path):
     # 2026-09-01 a 2026-11-25, todas del perfil `_s172_retro_s228dia`. Esas no tienen par por construcción, no por una
     # descarga fallida, que es lo que el tope de sin par vigila; el ensayo sobre los datos reales se hace sin ellas.
     src = json.loads((RAIZ / "data" / "mirova_equivalent" / f"{V}.json").read_text(encoding="utf-8"))
-    src["records"] = [r for r in src["records"] if (r.get("regimen") or {}).get("perfil") != "_s172_retro_s228dia"]
+    # S252: se reconocen por la hora y no por el perfil: el reemplazo de septiembre a diciembre pone el suyo en las de día y de noche.
+    src["records"] = [r for r in src["records"] if int(str(r["datetime_utc"])[11:13]) < 12]
     (tmp_path / f"{V}.json").write_text(json.dumps(src, indent=2), encoding="utf-8")
     inf = ap.correr(tmp_path, ap.UNION, ap.INFORME_UNION, None, 0.02, aplicar=False)
     assert inf["aplicado"] is False

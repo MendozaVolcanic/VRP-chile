@@ -118,13 +118,14 @@ def test_uno_o_dos_validos_da_escena_vacia(familia):
 @pytest.mark.parametrize("familia", FAMILIAS)
 def test_tres_validos_sigue_el_camino_de_siempre(familia):
     """Control del umbral: con tres puntos no colineales griddata corre y la grilla queda casi toda sin dato; la
-    escena sale `escena_invalida` por la regla de media escena del .m, como antes del cambio (sin marca nueva)."""
+    escena sale `escena_invalida` por la regla de media escena del .m, como antes del cambio (sin marca nueva). S251 (D49): MODIS ya
+    no lleva esa regla; como el cráter no se vio, sale `crater_no_evaluado`: sigue siendo no medida."""
     gr = _granulo(familia)
     _dejar_validos(gr, gr["b_mir"], 3)
     _dejar_validos(gr, gr["b_tir"], 3)
     rec = _correr(gr, familia)
     d = rec["diag_codigo_mirova"]
-    assert d.get("motivo_vacio") == "escena_invalida"
+    assert d.get("motivo_vacio") == ("crater_no_evaluado" if familia == "MODIS" else "escena_invalida") and rec["vrp_mw"] == 0.0
     assert "px_radiancia_valida" not in d
 
 

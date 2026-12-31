@@ -89,7 +89,7 @@ def test_el_mosaico_lee_lo_mismo_del_recorte_que_del_archivo_completo():
     completo, corto = _grafico(CASOS), _grafico([S.liviano(r) for r in CASOS])
     assert corto == completo
     v = [p[1] for p in completo["pasadas"]]
-    assert len(v) == 7 and 0.7 in v and 60000.0 in v, v      # los casos que importan llegan al gráfico
+    assert len(v) == 8 and 0.7 in v and 60000.0 in v and 9.0 in v, v   # S253: la de día (9,0) entra      # los casos que importan llegan al gráfico
     assert len(completo["marcas"]) == 3, completo["marcas"]
     assert completo["dia"].count(9.0) == 1
 

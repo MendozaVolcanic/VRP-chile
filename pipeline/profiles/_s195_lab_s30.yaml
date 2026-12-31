@@ -11,6 +11,14 @@ description: >
   Barrido de la zona A del laboratorio, brazo s = 3.0 (S195, paso 3 del plan S190).
 
 thresholds:
+  # S251: producción enciende en MODIS y VIIRS 375 las reglas de MIROVA sobre el borde de la escena (D48 y D49); el
+  # laboratorio no las lleva todavía: nadie las midió con su zona A. En una pasada MODIS con la mitad vacía ve menos que producción
+  # (A117). Lo vigila tests/test_encender_recorte_s251.py.
+  enable_modis_recorte_cuadro: false
+  enable_v375_recorte_cuadro: false
+  enable_v750_recorte_cuadro: false
+  enable_modis_sin_corte_media_escena: false
+  enable_modis_fondo_nulo_por_vecinas: false
   # S250: producción enciende nueve reglas de MIROVA que cumplieron su prueba (D42 a D45 y D47); el
   # laboratorio las sigue. POR QUÉ: con la caja anterior sería más ciego que producción justo en el borde del cráter. El techo y las
   # tres de día no tienen efecto aquí mientras siga sin saturadas al techo y sólo de noche. Lo vigila tests/test_encender_viirs_s250.py.

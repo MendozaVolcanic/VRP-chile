@@ -2,7 +2,7 @@
 # FICHA SDA · reglas_mirova.py · SDA: VRP Chile (clon MIROVA) · ID: VRP-CL
 # Objetivo      : Decir qué reglas de MIROVA agregadas en S250 rigen para una pasada (los tres sensores) y con qué
 #                 nombre quedan escritas en su record. Producción enciende las que cumplieron su prueba; la
-#                 caja de 7 km de VIIRS 375, las del reflejo solar y las tres de S251 (D48 y D49) siguen apagadas.
+#                 caja de 7 km de VIIRS 375, las del reflejo solar y, en VIIRS 750, el recorte al cuadro (D48) siguen apagadas.
 # Lógica        : lee los interruptores del perfil y las cajas de pipeline/grillas_mirova.yaml (cajas_sensibles). La vía
 #                 (mirova_v750_codigo.py) aplica lo que aquí rige y escribe la lista; el reemplazo de la historia
 #                 (experiments/_s249_historia/aplicar_historia.py) calcula la misma lista y la exige.
@@ -11,7 +11,8 @@
 # Limitaciones  : Las reglas se hallaron mirando pasadas de 2025 y 2026; su adopción depende de una prueba sellada en
 #                 pasadas no vistas. En Cordón Caulle el borde norte del rectángulo no se distingue entre 8000 y 8750 m.
 #                 En los volcanes sin MIROVA las de S251 rigen igual si se encienden, sin que nadie las haya medido ahí.
-# Refs/datos    : D42 a D49 en docs/MIROVA_DIVERGENCES.md; tests/test_reglas_mirova_s250.py, test_recorte_cuadro_s251.py. Ficha:
+# Refs/datos    : D42 a D49 en docs/MIROVA_DIVERGENCES.md; tests/test_reglas_mirova_s250.py, test_recorte_cuadro_s251.py,
+#                 test_encender_recorte_s251.py. Ficha:
 #                 docs/FICHA_SDA_VRP_CHILE.md
 # ════════════════════════════════════════════════════════════════════
 """Reglas de MIROVA de S250: interruptores, cajas y la marca que dejan en el record.
