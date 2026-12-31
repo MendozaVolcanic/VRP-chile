@@ -254,9 +254,9 @@ def test_index_las_cifras_y_barras_del_periodo_son_nocturnas():
     det = _fuente(src, "renderDetail")
     assert "const filteredNoche = filtered.filter(r => r._diurna !== true);" in det
     assert "const allVrp = filteredNoche.map(eqVrp)" in det
-    assert "for (const r of filteredNoche) {" in det                       # caja VRE
+    assert "Vre.porNoche(filteredNoche.filter(isSensorVisible)" in det        # VRE (S254: caja y curva, por noche)
     assert "const modis = filteredNoche.filter(" in det                    # barras
-    assert "const sorted = [...filteredNoche]" in det                      # curva VRE
+    assert "return nochesVre().map(" in det                                  # curva VRE
     assert "const ours = filteredNoche.filter(" not in det                 # S226: sin la pestaña de comparación
     assert det.count("DiurnoTablero.dataset(diaPropios)") == 1             # soles propios en el gráfico de VRP
     assert det.count("agregarMarcaDiurna(td, r)") == 2                     # las dos clases de fila de la tabla

@@ -8,7 +8,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" /> <link rel="stylesheet" href="vista_volcan.css" /><!-- S180: tarjeta mínima y pestañas por sensor; en la misma línea para no correr las citas archivo:línea (guard G8) -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script> <script src="tarjeta_grafico.js"></script> <script src="evol_lectura.js"></script> <script src="clave_niveles.js"></script><!-- S242: rótulos de máxima y última y filas de pasadas de la evolución (sólo display); misma línea por G8 -->
-  <script id="guardia-carga">/* S235: si un .js del tablero no llega, la página se detenía en «Cargando» sin decirlo; al terminar bien, la carga reescribe este texto. Prueba: tests/test_tablero_presentacion_s235.py */ window.addEventListener("error", e => { if (!e.message) return; const t = document.getElementById("status-text") || document.getElementById("updated-label"), g = document.getElementById("grid"), m = "No se pudo cargar el tablero; recarga la página"; if (t && /Cargando/.test(t.textContent)) { t.textContent = m; if (t.previousElementSibling) t.previousElementSibling.className = "status-dot mon-stale"; } else if (!t && g && !g.children.length) g.textContent = m; });</script> <script src="periodo.js"></script><!-- S153: período (noche o rango) común a las tres vistas --> <script src="diurno.js"></script> <script src="pasada_partida.js"></script><!-- S193: qué pasada nuestra es diurna (MODIS de día) y su sol; misma línea por G8 --> <script src="etiqueta_sensor.js"></script><!-- S220: nombre del sensor con satélite y resolución (sólo display); misma línea por G8 -->
+  <script id="guardia-carga">/* S235: si un .js del tablero no llega, la página se detenía en «Cargando» sin decirlo; al terminar bien, la carga reescribe este texto. Prueba: tests/test_tablero_presentacion_s235.py */ window.addEventListener("error", e => { if (!e.message) return; const t = document.getElementById("status-text") || document.getElementById("updated-label"), g = document.getElementById("grid"), m = "No se pudo cargar el tablero; recarga la página"; if (t && /Cargando/.test(t.textContent)) { t.textContent = m; if (t.previousElementSibling) t.previousElementSibling.className = "status-dot mon-stale"; } else if (!t && g && !g.children.length) g.textContent = m; });</script> <script src="periodo.js"></script><!-- S153: período (noche o rango) común a las tres vistas --> <script src="diurno.js"></script> <script src="pasada_partida.js"></script> <script src="vre.js"></script><!-- S193: qué pasada nuestra es diurna (MODIS de día) y su sol; misma línea por G8 --> <script src="etiqueta_sensor.js"></script><!-- S220: nombre del sensor con satélite y resolución (sólo display); misma línea por G8 -->
 <script src="volcanes.js"></script><!-- S221: lista de volcanes, compartida con mosaico.html --> <script src="cambio_detector.js"></script><!-- S153: marca de la fecha de adopción del detector K (aviso y línea vertical) --> <script>if (typeof CambioDetector === "undefined") console.error("VRP Chile: no cargó cambio_detector.js; los filtros de cirrus y campo difuso ocultan también los records de la vía «código MIROVA» (regla anterior a S173)");</script><!-- S173 S1 (VPR944-02): la exención de la vía cae a la regla anterior si el módulo no carga; esto lo dice en consola. Misma línea por el guard G8 --> <script src="cese_plataformas.js"></script><!-- S159: aviso del cese de Suomi NPP (NASA, 2026-11-02 13:00 UTC) y línea vertical; en la misma línea para no correr las citas archivo:línea del CLAUDE.md (guard G8) --> <script src="agua.js"></script><!-- S193: capa de cuerpos de agua y marca «píxel más caliente sobre agua» (sólo display); misma línea por G8 --> <script src="cumbre.js"></script><!-- S194: marca «también hay calor en la cumbre» (sólo display); misma línea por G8 --> <script src="crater_no_medido.js"></script><!-- S194: marca «cráter no medido» (MIR perdida o saturada sobre el cráter; sólo display); misma línea por G8 --> <script src="miniaturas.js"></script><!-- S184: panel «Últimas 10 pasadas» (miniaturas por pasada); misma línea por el guard G8 --> <script src="cobertura.js"></script><!-- S199 (F6-112): pasadas no medidas (data/cobertura/; sólo display); misma línea por G8 --> <script src="descargas.js"></script><!-- S205: botones de descarga CSV de las tablas tal como se ven (sólo display); misma línea por G8 --> <script src="descarga_todo.js"></script><!-- S228: un CSV con todas las pasadas de todos los volcanes (sólo display); misma línea por G8 --> <script src="kmz_pixeles.js"></script> <script src="tif_pasada.js"></script> <script src="zoom_serie.js"></script> <script src="mayor_noche.js"></script><!-- S209: KMZ de los píxeles alertados para Google Earth (sólo display); misma línea por G8 --> <script src="esquinas_grillas.js"></script><!-- S226: esquinas de la grilla de MIROVA para poner las miniaturas en Google Earth (generado por scripts/generar_esquinas_grillas.py; sólo display); misma línea por G8 --> <script src="vista_grafico.js"></script><!-- S205: un solo panel de evolución con selector de ventana y «Ampliar» (sólo display); misma línea por G8 --> <script src="tabla_pasadas.js"></script><!-- S205: «Mostrar 20 más» al pie de «Últimas pasadas» (sólo display); misma línea por G8 --> <script src="grilla_preliminares.js"></script><!-- S205: los 32 preliminares en un bloque plegable con tarjetas compactas (sólo display); misma línea por G8 --> <script src="historia_34.js"></script> <script src="historia_atras.js"></script><!-- S242: años anteriores al 2025-02-15, uno por clic (data/historia_atras/, sólo display); misma línea por G8 --><!-- S205: historia de los 32 a pedido (data/historia_34/, sólo display); misma línea por G8 --> <script src="provisorio_nrt.js"></script><!-- S219: marca «provisorio (NRT)» en las pasadas sin su Standard (sólo display); misma línea por G8 --> <script>if (typeof ProvisorioNrt === "undefined") console.warn("VRP Chile: no cargó provisorio_nrt.js; las pasadas NRT se ven sin el rótulo «provisorio (NRT)»");</script> <script src="azufral.js"></script><!-- S220: aviso «la potencia puede incluir el campo geotermal El Azufral» en Cordón Caulle (sólo display); misma línea por G8 --> <script>if (typeof AzufralTablero === "undefined") console.warn("VRP Chile: no cargó azufral.js; las pasadas de Cordón Caulle se ven sin el aviso del campo geotermal El Azufral");</script> <script src="aviso_nuevo.js"></script><!-- S222: recuadro de dato nuevo en las tarjetas (sólo display); misma línea por G8 --> <script src="nubes.js"></script><script src="anoche.js"></script><!-- S222: nubosidad del modelo (Open-Meteo) en las tarjetas (sólo display); misma línea por G8 --> <script>if (typeof AvisoNuevo === "undefined") console.warn("VRP Chile: no cargó aviso_nuevo.js; las tarjetas no marcan las pasadas nuevas");</script> <script src="alta_resolucion.js"></script><!-- S254: qué mostró la imagen de 20 m en la noche de cada alerta (sólo display); misma línea por G8 --> <script src="evaluacion_preliminares.js"></script><!-- S230: evaluación por volcán preliminar de la auditoría S230 (sólo display); misma línea por G8 -->
   <style>
     .rango-ctl { display:inline-flex; gap:4px; align-items:center; }
@@ -3655,23 +3655,12 @@ function renderDetail() {
     box.append(l, vEl, u);
     sr.appendChild(box);
   }
-  // VRE (Volcanic Radiated Energy) — cumulative integral of VRP
-  // VRE = sum(VRP_i * dt_i), each observation ~ 6h window (4 passes/day)
-  // S32 P2: usa mirovaEqVrp para alinear con el chart timeline (cluster
-  // contiguo summit-only). Con vrp_mw global la VRE quedaba inflada por
-  // anomalías térmicas no-volcánicas en el granule.
-  const DT_HOURS = 6;
-  let vre_gj = 0;
-  for (const r of filteredNoche) {   // S193: de la noche, como la curva (buildVREData)
-    // S130: mismos filtros que buildVREData (:2773). Alinear sólo el campo no
-    // alcanzaba — la curva respeta el toggle de sensores y el descarte del
-    // pipeline, y la caja no, así que al apagar un sensor volvían a discrepar.
-    // Con esto el último punto de la curva ES este número.
-    if (!isValidDetection(r)) continue;
-    if (!isSensorVisible(r)) continue;
-    const v_mw = eqVrp(r);
-    if (v_mw > 0) vre_gj += v_mw * DT_HOURS * 3.6; // MW * h * 3.6 = GJ
-  }
+  // VRE (energía radiada). S254: por noche y no por pasada (el porqué en vre.js). La caja y la curva «VRE acumulada» salen de
+  // esta misma función, con los mismos filtros (S130): de la noche (S193), sensores encendidos y la potencia que publica eqVrp.
+  // Una pasada medida sin detección válida vale 0 y entra en el promedio de su noche.
+  const nochesVre = () => Vre.porNoche(filteredNoche.filter(isSensorVisible), r => isValidDetection(r) ? eqVrp(r) : 0);
+  const vreNoches = nochesVre();
+  const vre_gj = vreNoches.length ? vreNoches[vreNoches.length - 1].acumulado : 0;
 
   // S132 R8: si el máximo del período es exactamente el tope del path D, lo que se está
   // mostrando no es una medición sino un valor censurado — se rotula como tal.
@@ -3682,7 +3671,7 @@ function renderDetail() {
           esValorCensurado(maxVrp) ? TXT_VALOR_CENSURADO : null);
   addStat("VRP promedio", meanVrp > 0 ? mwEvol(meanVrp) : "·", "MW (pasadas con detección)");
   { const e = el("div", "vc-energia"); e.textContent = "Energía emitida en el período (VRE): " + (vre_gj > 0 ? vre_gj.toFixed(1).replace(".", ",") + " GJ" : "sin detecciones");   // S241 (A3): estaba en la primera fila; el turno no la usa
-    e.title = "Suma de la potencia de cada pasada de noche con detección por 6 horas: es el último punto de la curva «VRE acumulada»."; propias.appendChild(e); }
+    e.title = "Cada noche vale el promedio de la potencia de sus pasadas medidas (las sin detección cuentan cero) por 24 horas; la cifra es la suma de las noches y el último punto de la curva «VRE acumulada». Las noches nubladas la dejan corta."; propias.appendChild(e); }
   // S239: una sola caja y con el mismo universo. Antes «45» era de la noche y «361», al lado, sumaba las pasadas de día.
   addStat("Pasadas de noche con detección", allVrp.length + " de " + filteredNoche.length, "");
   dp.appendChild(sr);
@@ -4747,29 +4736,8 @@ function renderDetail() {
 
   // ── VRE cumulative data ──
   function buildVREData() {
-    // S74 F30 Bug 9: VRE cumulativa respeta toggle (apagar VIIRS750 saca su
-    // aporte energético del integrado).
-    // H2 (S76 audit): no usar `vrp_mir_mw` como fallback — records descartados
-    // por el pipeline (`vrp_mw=0` + `discarded_reason`) NO deben contribuir
-    // a la energía radiativa cumulativa. Antes el fallback inflaba la
-    // integral con records que el operacional ya filtró.
-    const sorted = [...filteredNoche]   // S193: la energía acumulada es de la noche, como la caja «VRE acumulada»
-      .filter(isValidDetection)  // H3 (S77): helper global, evita drift de fallbacks
-      .filter(isSensorVisible)
-      .sort((a,b) => a.datetime_utc.localeCompare(b.datetime_utc));
-    let cumulative = 0;
-    return sorted.map(r => {
-      // S130 (decisión de Nicolás): era `r.vrp_mw`, la suma CRUDA de escena,
-      // mientras la caja de estadística "VRE acumulada" de esta misma pantalla
-      // usaba eqVrp (clúster summit). Los dos números decían "VRE" y diferían de
-      // 8× en Láscar a 220× en Nevados de Chillán (medido S129). El comentario de
-      // la caja (:1959) ya documentaba desde S32 por qué no usar el campo crudo
-      // —"con vrp_mw global la VRE quedaba inflada por anomalías térmicas
-      // no-volcánicas"—: S32 arregló la caja y dejó la curva. Ahora comparten campo.
-      const vrp = eqVrp(r);
-      cumulative += vrp * DT_HOURS * 3.6; // GJ
-      return { x: r.datetime_utc.slice(0,10), y: parseFloat(cumulative.toFixed(2)) };
-    });
+    // S254: un punto por noche, del mismo cálculo que la caja (nochesVre).
+    return nochesVre().map(n => ({ x: n.fecha, y: n.acumulado }));
   }
 
   function drawChart() {
