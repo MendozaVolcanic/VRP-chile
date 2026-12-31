@@ -77,6 +77,7 @@ def corr():
             b = f.stem
             pos.setdefault(b[14:], []).append((dt.datetime.strptime(b[:13], "%Y%m%d_%H%M"), f))
     (DISCO / "par").mkdir(parents=True, exist_ok=True)
+    W.mkdir(parents=True, exist_ok=True)
     out, causas = {}, {}
     for k, ruta in recortes().items():
         h, v = dt.datetime.strptime(k[:13], "%Y%m%d_%H%M"), k[14:]
