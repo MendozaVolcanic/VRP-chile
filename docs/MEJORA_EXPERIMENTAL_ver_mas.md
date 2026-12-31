@@ -16,7 +16,7 @@ pueden ser calor fumarólico débil y otras ruido del fondo. Por eso van aparte 
 
 ## Qué hay guardado
 
-`experiments/_s255_ver_mas/alertas_que_la_replica_no_marca_2026_ene_ago.json.gz`: los 77 registros completos, como
+En la carpeta `experiments/_s255_ver_mas/` hay un archivo comprimido con los 77 registros completos, como
 estaban publicados antes del reemplazo (todos en el cráter, 63 bajo 0,3 MW). En 71 la réplica no mide calor; en 6 lo
 mide, pero el grupo más intenso queda entre 7 y 24 km y pasa a calor lejano. Se regenera con `extraer.py`.
 
