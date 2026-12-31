@@ -35,3 +35,16 @@ def test_historia_rapida_ciega_no_desplaza_definitiva_con_alerta(monkeypatch):
     s,i=par(r("standard",0,"MODIS_AQUA"),[r("standard",5.,"MODIS_AQUA")],[r("nrt",0,"MODIS_AQUA",ciega=True)],monkeypatch=monkeypatch);assert s["records"][0]["vrp_mw"]==5.
 def test_historia_la_que_si_vio_en_0_reemplaza(monkeypatch):
     s,i=par(r("standard",5.),[r("standard",0)],monkeypatch=monkeypatch);assert s["records"][0]["vrp_mw"]==0
+
+
+def test_historia_una_rapida_ciega_publicada_cede_ante_la_definitiva_con_alerta(monkeypatch):
+    s, i = par(r("nrt", 0, "MODIS_AQUA", ciega=True), [r("standard", 5., "MODIS_AQUA")], monkeypatch=monkeypatch)
+    assert s["records"][0]["vrp_mw"] == 5.
+
+
+def test_crater_ciego_por_hueco_en_la_banda_y_no_por_escena_no_medida():
+    x = r(vrp=0)
+    x["diag_codigo_mirova"]["px_mir_hueco_crater"] = 3
+    assert store.crater_ciego(x)
+    x["diag_codigo_mirova"]["motivo_vacio"] = "sunglint"
+    assert not store.crater_ciego(x)

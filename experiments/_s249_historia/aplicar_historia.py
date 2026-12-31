@@ -220,7 +220,7 @@ def reemplazar(publicado, union, rapidas, desde, hasta, perfil=PERFIL):
             motivo = "sin_marca"
         elif alerta(r) and not _diag(r).get("motivo_vacio") and (not medida(cand) or crater_ciego(cand)):
             motivo, fila = "alerta_conservada_por_no_medida", fila + [_diag(cand).get("motivo_vacio")]
-        elif not usa_rapida and k[1] == "MODIS_AQUA" and r.get("product_version") == "nrt" and medida(r) \
+        elif not usa_rapida and k[1] == "MODIS_AQUA" and r.get("product_version") == "nrt" and medida(r) and not crater_ciego(r) \
                 and cand.get("product_version") != "nrt":
             motivo = "aqua_rapida_conservada"
         elif not usa_rapida and r.get("product_version") == "standard" and cand.get("product_version") != "standard":
