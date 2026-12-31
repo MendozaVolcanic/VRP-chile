@@ -1,6 +1,6 @@
 {
   "volcano": "Isluga",
-  "updated": "2026-12-30T23:12:03Z",
+  "updated": "2026-12-31T01:12:52Z",
   "records": [
     {
       "sensor": "MODIS_TERRA",
@@ -624910,27 +624910,27 @@
         "L_hot": null,
         "L_bk": null,
         "alertados_sin_fondo": null,
-        "roi": "c13_crater",
+        "roi": "caja_2500m",
         "s1": {
           "pasada1": {
-            "sd_nti": 0.001221,
-            "sd_eti": 0.001013,
+            "sd_nti": 0.00122,
+            "sd_eti": 0.001012,
             "mu_nti": -2e-06,
             "mu_eti": -1e-06,
             "u_nti1": 0.02,
-            "u_nti2": 0.006101,
-            "u_eti1": 0.010126,
-            "u_eti2": 0.005062
+            "u_nti2": 0.0061,
+            "u_eti1": 0.010122,
+            "u_eti2": 0.005061
           },
           "pasada2": {
-            "sd_nti": 0.001221,
-            "sd_eti": 0.001013,
+            "sd_nti": 0.00122,
+            "sd_eti": 0.001012,
             "mu_nti": -2e-06,
             "mu_eti": -1e-06,
             "u_nti1": 0.02,
-            "u_nti2": 0.006101,
-            "u_eti1": 0.010126,
-            "u_eti2": 0.005062
+            "u_nti2": 0.0061,
+            "u_eti1": 0.010122,
+            "u_eti2": 0.005061
           },
           "celda_decisiva": {
             "pase": 1,
@@ -624939,14 +624939,20 @@
             "col": 65,
             "c_nti": 0.00198,
             "c_eti": 0.001838,
-            "u_nti": 0.006101,
-            "u_eti": 0.005062,
-            "margen": 0.324567
+            "u_nti": 0.0061,
+            "u_eti": 0.005061,
+            "margen": 0.324653
           }
         },
         "dayflag": 0,
         "sunglint": 125.79,
-        "celdas_sin_dato": 0,
+        "celdas_sin_dato": 231,
+        "reglas_mirova": [
+          "recorte_cuadro_grilla",
+          "v375_caja_2500m",
+          "v375_techo_367k",
+          "viirs_fondo_desde_sur"
+        ],
         "triangulos": "grados",
         "crater_sin_posicion": false,
         "px_mir_invalido_crater": 4,
@@ -624955,7 +624961,7 @@
         "px_mir_hueco_crater": 0,
         "px_tir_hueco_crater": 0,
         "px_saturados_al_techo": 0,
-        "px_saturados_radio_km": 3.447
+        "px_saturados_radio_km": 3.801
       },
       "vrp_mw": 0,
       "primary_cluster": null,
@@ -624977,10 +624983,10 @@
       "granule": "VJ102IMG.A2026363.0506.021.2026363110625.nc",
       "product_version": "standard",
       "datetime_utc": "2026-12-29 05:06",
-      "processed_utc": "2026-12-29T11:16:01Z",
+      "processed_utc": "2026-12-30T23:40:41Z",
       "regimen": {
-        "perfil": "mirova_equivalent",
-        "codigo_sha": "8f18522a553a94fe1feba3e407cab2ebcb029cd1",
+        "perfil": "_s172_retro_s251",
+        "codigo_sha": "9be5c6ce2dbbf7c5982370511638233ec6250604",
         "origen": "actions"
       },
       "first_processed_utc": "2026-12-29T08:12:07Z"
@@ -625036,6 +625042,9 @@
         "dayflag": 0,
         "sunglint": 126.18,
         "celdas_sin_dato": 0,
+        "reglas_mirova": [
+          "viirs_fondo_desde_sur"
+        ],
         "triangulos": "grados",
         "crater_sin_posicion": false,
         "px_mir_invalido_crater": 4,
@@ -625064,10 +625073,10 @@
       "granule": "VJ102MOD.A2026363.0506.021.2026363110625.nc",
       "product_version": "standard",
       "datetime_utc": "2026-12-29 05:06",
-      "processed_utc": "2026-12-29T11:16:11Z",
+      "processed_utc": "2026-12-30T23:41:25Z",
       "regimen": {
-        "perfil": "mirova_equivalent",
-        "codigo_sha": "8f18522a553a94fe1feba3e407cab2ebcb029cd1",
+        "perfil": "_s172_retro_s251",
+        "codigo_sha": "9be5c6ce2dbbf7c5982370511638233ec6250604",
         "origen": "actions"
       },
       "first_processed_utc": "2026-12-29T08:12:20Z"
@@ -625086,14 +625095,14 @@
         "L_hot": null,
         "L_bk": null,
         "alertados_sin_fondo": null,
-        "roi": "c13_crater",
+        "roi": "caja_2500m",
         "s1": {
           "pasada1": {
             "sd_nti": 0.002332,
             "sd_eti": 0.000967,
             "mu_nti": 2e-06,
             "mu_eti": 0.0,
-            "u_nti1": 0.023321,
+            "u_nti1": 0.02332,
             "u_nti2": 0.011661,
             "u_eti1": 0.01,
             "u_eti2": 0.004835
@@ -625103,7 +625112,7 @@
             "sd_eti": 0.000967,
             "mu_nti": 2e-06,
             "mu_eti": 0.0,
-            "u_nti1": 0.023321,
+            "u_nti1": 0.02332,
             "u_nti2": 0.011661,
             "u_eti1": 0.01,
             "u_eti2": 0.004835
@@ -625117,12 +625126,18 @@
             "c_eti": 0.001492,
             "u_nti": 0.011661,
             "u_eti": 0.004835,
-            "margen": 0.308579
+            "margen": 0.308574
           }
         },
         "dayflag": 0,
         "sunglint": 129.12,
-        "celdas_sin_dato": 0,
+        "celdas_sin_dato": 198,
+        "reglas_mirova": [
+          "recorte_cuadro_grilla",
+          "v375_caja_2500m",
+          "v375_techo_367k",
+          "viirs_fondo_desde_sur"
+        ],
         "triangulos": "grados",
         "crater_sin_posicion": false,
         "px_mir_invalido_crater": 0,
@@ -625131,7 +625146,7 @@
         "px_mir_hueco_crater": 0,
         "px_tir_hueco_crater": 0,
         "px_saturados_al_techo": 0,
-        "px_saturados_radio_km": 3.447
+        "px_saturados_radio_km": 3.801
       },
       "vrp_mw": 0,
       "primary_cluster": null,
@@ -625153,10 +625168,10 @@
       "granule": "VJ202IMG.A2026363.0548.021.2026363113258.nc",
       "product_version": "standard",
       "datetime_utc": "2026-12-29 05:48",
-      "processed_utc": "2026-12-29T12:11:43Z",
+      "processed_utc": "2026-12-30T23:41:14Z",
       "regimen": {
-        "perfil": "mirova_equivalent",
-        "codigo_sha": "47616a83db41b37eb011417049ad5008b54132a7",
+        "perfil": "_s172_retro_s251",
+        "codigo_sha": "9be5c6ce2dbbf7c5982370511638233ec6250604",
         "origen": "actions"
       },
       "first_processed_utc": "2026-12-29T08:12:17Z"
@@ -625212,6 +625227,9 @@
         "dayflag": 0,
         "sunglint": 129.12,
         "celdas_sin_dato": 0,
+        "reglas_mirova": [
+          "viirs_fondo_desde_sur"
+        ],
         "triangulos": "grados",
         "crater_sin_posicion": false,
         "px_mir_invalido_crater": 0,
@@ -625240,10 +625258,10 @@
       "granule": "VJ202MOD.A2026363.0548.021.2026363113258.nc",
       "product_version": "standard",
       "datetime_utc": "2026-12-29 05:48",
-      "processed_utc": "2026-12-29T12:11:46Z",
+      "processed_utc": "2026-12-30T23:41:34Z",
       "regimen": {
-        "perfil": "mirova_equivalent",
-        "codigo_sha": "47616a83db41b37eb011417049ad5008b54132a7",
+        "perfil": "_s172_retro_s251",
+        "codigo_sha": "9be5c6ce2dbbf7c5982370511638233ec6250604",
         "origen": "actions"
       },
       "first_processed_utc": "2026-12-29T08:12:23Z"
@@ -625265,24 +625283,24 @@
         "roi": "caja_2500m",
         "s1": {
           "pasada1": {
-            "sd_nti": 0.000925,
-            "sd_eti": 0.000745,
+            "sd_nti": 0.000934,
+            "sd_eti": 0.000749,
             "mu_nti": 1e-06,
             "mu_eti": 0.0,
             "u_nti1": 0.02,
-            "u_nti2": 0.004624,
+            "u_nti2": 0.00467,
             "u_eti1": 0.01,
-            "u_eti2": 0.003724
+            "u_eti2": 0.003743
           },
           "pasada2": {
-            "sd_nti": 0.000925,
-            "sd_eti": 0.000745,
+            "sd_nti": 0.000934,
+            "sd_eti": 0.000749,
             "mu_nti": 1e-06,
             "mu_eti": 0.0,
             "u_nti1": 0.02,
-            "u_nti2": 0.004624,
+            "u_nti2": 0.00467,
             "u_eti1": 0.01,
-            "u_eti2": 0.003724
+            "u_eti2": 0.003743
           },
           "celda_decisiva": {
             "pase": 1,
@@ -625290,16 +625308,17 @@
             "fila": 64,
             "col": 65,
             "c_nti": 0.001491,
-            "c_eti": 0.001106,
-            "u_nti": 0.004624,
-            "u_eti": 0.003724,
-            "margen": 0.296898
+            "c_eti": 0.001105,
+            "u_nti": 0.00467,
+            "u_eti": 0.003743,
+            "margen": 0.29538
           }
         },
         "dayflag": 0,
         "sunglint": 73.62,
-        "celdas_sin_dato": 0,
+        "celdas_sin_dato": 182,
         "reglas_mirova": [
+          "recorte_cuadro_grilla",
           "v375_caja_2500m",
           "v375_techo_367k",
           "viirs_fondo_desde_sur"
@@ -625334,10 +625353,10 @@
       "granule": "VJ102IMG.A2026363.0648.021.2026363121951.nc",
       "product_version": "standard",
       "datetime_utc": "2026-12-29 06:48",
-      "processed_utc": "2026-12-29T13:11:58Z",
+      "processed_utc": "2026-12-30T23:40:50Z",
       "regimen": {
-        "perfil": "mirova_equivalent",
-        "codigo_sha": "cd0886d9a95ccd945e8b101c2647ef8193f4a3cc",
+        "perfil": "_s172_retro_s251",
+        "codigo_sha": "9be5c6ce2dbbf7c5982370511638233ec6250604",
         "origen": "actions"
       },
       "first_processed_utc": "2026-12-29T09:09:07Z"
@@ -625449,24 +625468,24 @@
         "roi": "caja_2500m",
         "s1": {
           "pasada1": {
-            "sd_nti": 0.00305,
-            "sd_eti": 0.003386,
-            "mu_nti": -1e-06,
-            "mu_eti": -3e-06,
-            "u_nti1": 0.061003,
-            "u_nti2": 0.045752,
-            "u_eti1": 0.067714,
-            "u_eti2": 0.050785
+            "sd_nti": 0.003056,
+            "sd_eti": 0.003391,
+            "mu_nti": 0.0,
+            "mu_eti": -2e-06,
+            "u_nti1": 0.061122,
+            "u_nti2": 0.045842,
+            "u_eti1": 0.067815,
+            "u_eti2": 0.050861
           },
           "pasada2": {
-            "sd_nti": 0.00305,
-            "sd_eti": 0.003386,
-            "mu_nti": -1e-06,
-            "mu_eti": -3e-06,
-            "u_nti1": 0.061003,
-            "u_nti2": 0.045752,
-            "u_eti1": 0.067714,
-            "u_eti2": 0.050785
+            "sd_nti": 0.003056,
+            "sd_eti": 0.003391,
+            "mu_nti": 0.0,
+            "mu_eti": -2e-06,
+            "u_nti1": 0.061122,
+            "u_nti2": 0.045842,
+            "u_eti1": 0.067815,
+            "u_eti2": 0.050861
           },
           "celda_decisiva": {
             "pase": 1,
@@ -625475,15 +625494,16 @@
             "col": 66,
             "c_nti": 0.012101,
             "c_eti": 0.010933,
-            "u_nti": 0.045752,
-            "u_eti": 0.050785,
-            "margen": 0.215291
+            "u_nti": 0.045842,
+            "u_eti": 0.050861,
+            "margen": 0.214949
           }
         },
         "dayflag": 1,
         "sunglint": 43.93,
-        "celdas_sin_dato": 0,
+        "celdas_sin_dato": 188,
         "reglas_mirova": [
+          "recorte_cuadro_grilla",
           "v375_caja_2500m",
           "v375_dia_20_15",
           "v375_piso_dia_004",
@@ -625520,10 +625540,10 @@
       "granule": "VJ102IMG.A2026363.1736.021.2026363224205.nc",
       "product_version": "standard",
       "datetime_utc": "2026-12-29 17:36",
-      "processed_utc": "2026-12-30T00:13:10Z",
+      "processed_utc": "2026-12-30T23:40:58Z",
       "regimen": {
-        "perfil": "mirova_equivalent",
-        "codigo_sha": "e6bbcf599b1c44326eb5addb4c9a66792117dbfb",
+        "perfil": "_s172_retro_s251",
+        "codigo_sha": "9be5c6ce2dbbf7c5982370511638233ec6250604",
         "origen": "actions"
       },
       "first_processed_utc": "2026-12-29T20:13:18Z"
@@ -626485,13 +626505,13 @@
       "sensor_azimuth_deg": 79.7,
       "solar_zenith_deg": 20.39,
       "solar_azimuth_deg": -105.02,
-      "granule": "VJ202IMG_NRT.A2026364.1800.021.2026364195733.nc",
-      "product_version": "nrt",
+      "granule": "VJ202IMG.A2026364.1800.021.2026365000505.nc",
+      "product_version": "standard",
       "datetime_utc": "2026-12-30 18:00",
-      "processed_utc": "2026-12-30T20:14:26Z",
+      "processed_utc": "2026-12-31T01:12:45Z",
       "regimen": {
         "perfil": "mirova_equivalent",
-        "codigo_sha": "cc0e0ebebf332968db26c8971dff7c03a050e02e",
+        "codigo_sha": "4400ef3c3040f8739cf76cf6349c6f7424eca1bb",
         "origen": "actions"
       },
       "first_processed_utc": "2026-12-30T20:14:26Z"
@@ -626545,13 +626565,13 @@
       "sensor_azimuth_deg": 79.65,
       "solar_zenith_deg": 20.39,
       "solar_azimuth_deg": -105.02,
-      "granule": "VJ202MOD_NRT.A2026364.1800.021.2026364195733.nc",
-      "product_version": "nrt",
+      "granule": "VJ202MOD.A2026364.1800.021.2026365000505.nc",
+      "product_version": "standard",
       "datetime_utc": "2026-12-30 18:00",
-      "processed_utc": "2026-12-30T20:14:31Z",
+      "processed_utc": "2026-12-31T01:12:52Z",
       "regimen": {
         "perfil": "mirova_equivalent",
-        "codigo_sha": "cc0e0ebebf332968db26c8971dff7c03a050e02e",
+        "codigo_sha": "4400ef3c3040f8739cf76cf6349c6f7424eca1bb",
         "origen": "actions"
       },
       "first_processed_utc": "2026-12-30T20:14:31Z"
@@ -626642,13 +626662,13 @@
       "sensor_azimuth_deg": -102.91,
       "solar_zenith_deg": 33.58,
       "solar_azimuth_deg": -103.22,
-      "granule": "VJ102IMG_NRT.A2026364.1900.021.2026364212933.nc",
-      "product_version": "nrt",
+      "granule": "VJ102IMG.A2026364.1900.021.2026365004158.nc",
+      "product_version": "standard",
       "datetime_utc": "2026-12-30 19:00",
-      "processed_utc": "2026-12-30T22:13:05Z",
+      "processed_utc": "2026-12-31T01:12:36Z",
       "regimen": {
         "perfil": "mirova_equivalent",
-        "codigo_sha": "c1aa85d2b87ac26d988dcc7267067b25f34b5015",
+        "codigo_sha": "4400ef3c3040f8739cf76cf6349c6f7424eca1bb",
         "origen": "actions"
       },
       "first_processed_utc": "2026-12-30T22:13:05Z"
@@ -626732,13 +626752,13 @@
       "sensor_azimuth_deg": -102.92,
       "solar_zenith_deg": 33.58,
       "solar_azimuth_deg": -103.22,
-      "granule": "VJ102MOD_NRT.A2026364.1900.021.2026364212933.nc",
-      "product_version": "nrt",
+      "granule": "VJ102MOD.A2026364.1900.021.2026365004158.nc",
+      "product_version": "standard",
       "datetime_utc": "2026-12-30 19:00",
-      "processed_utc": "2026-12-30T22:13:08Z",
+      "processed_utc": "2026-12-31T01:12:49Z",
       "regimen": {
         "perfil": "mirova_equivalent",
-        "codigo_sha": "c1aa85d2b87ac26d988dcc7267067b25f34b5015",
+        "codigo_sha": "4400ef3c3040f8739cf76cf6349c6f7424eca1bb",
         "origen": "actions"
       },
       "first_processed_utc": "2026-12-30T22:13:08Z"
