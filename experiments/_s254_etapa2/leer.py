@@ -66,7 +66,7 @@ def records(brazo):
     o = {}
     for f in glob.glob(str(T / brazo / "**" / "compartido-*" / "*.json"), recursive=True):
         p = Path(f)
-        if p.name != "resumen.json":
+        if p.name != "resumen.json" and "original" not in p.relative_to(T).as_posix():   # no la entrega filtrada de entrada
             for r in json.loads(p.read_text(encoding="utf-8"))["records"]:
                 if DESDE <= r["datetime_utc"][:10] <= HASTA:
                     o[p.stem, r["datetime_utc"], r["sensor"]] = r
