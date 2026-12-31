@@ -735,7 +735,7 @@ def append_record(volcano_name: str, record: dict,
         # Guard: tests/test_store_r11fy102_foco_crater_s213.py
         def _es_alerta(x):
             return bool(x.get("n_anomalous_pixels")) and (x.get("vrp_mw") or 0) > 0
-        _nrt_medido = not (existing.get("diag_codigo_mirova") or {}).get("motivo_vacio")
+        _nrt_medido = not (existing.get("diag_codigo_mirova") or {}).get("motivo_vacio") and not crater_ciego(existing)
         _voltea_alerta = (_nrt_medido and not _motivo_nuevo
                           and (_es_alerta(existing), _publica_en_crater(existing, inner_radius_km))
                           != (_es_alerta(record), _publica_en_crater(record, inner_radius_km)))
@@ -790,6 +790,13 @@ def append_record(volcano_name: str, record: dict,
 # Si cambia qué publica el tablero, esta función cambia con él (lo dice la tabla de vínculos del acta).
 # Guard: tests/test_store_r11fy102_foco_crater_s213.py (también compara este radio con los dos del tablero)
 RADIO_CUMBRE_SOMBRA_KM = 5.0
+
+
+def crater_ciego(r: dict) -> bool:
+    """0 MW sin haber visto el cráter entero y sin motivo_vacio: no dice que esté frío. Marcas de frontend/crater_no_medido.js (esNoMedido)."""
+    d = r.get("diag_codigo_mirova") or {}
+    return (not (bool(r.get("n_anomalous_pixels")) and (r.get("vrp_mw") or 0) > 0) and not d.get("motivo_vacio")
+            and (d.get("crater_sin_posicion") is True or (d.get("px_mir_hueco_crater") or 0) > 0))
 
 
 def _publica_en_crater(x: dict, inner_radius_km) -> bool:
