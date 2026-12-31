@@ -44,9 +44,23 @@ def test_si_la_ultima_es_la_mayor_no_se_repite():
     assert _titular([("2026-12-26 05:12", "VIIRS_NOAA21", 0)]) is None
 
 
-def test_la_noche_parte_a_las_18_utc():
-    assert _titular([("2026-06-25 22:30", "VIIRS_SNPP", 9), ("2026-06-26 06:00", "MODIS_AQUA", 1)])["vrp"] == 9
-    assert _titular([("2026-06-25 17:30", "VIIRS_SNPP", 9), ("2026-06-26 06:00", "MODIS_AQUA", 1)])["vrp"] == 1
+def test_en_la_manana_cuenta_la_tarde_de_ayer_y_no_la_anteanoche():
+    assert _titular([("2026-06-25 19:00", "VIIRS_SNPP", 9), ("2026-06-26 06:00", "MODIS_AQUA", 1)])["vrp"] == 9
+    assert _titular([("2026-06-25 06:00", "VIIRS_SNPP", 9), ("2026-06-26 06:00", "MODIS_AQUA", 1)])["vrp"] == 1
+    assert _titular([("2026-06-25 06:00", "VIIRS_SNPP", 9), ("2026-06-25 19:00", "VIIRS_SNPP", 2), ("2026-06-26 06:00", "MODIS_AQUA", 1)])["vrp"] == 2
+
+
+def test_en_la_tarde_cuenta_la_noche_y_el_dia_y_no_la_tarde_de_ayer():
+    assert _titular([("2026-06-26 06:00", "MODIS_AQUA", 9), ("2026-06-26 19:00", "VIIRS_SNPP", 1)])["vrp"] == 9
+    assert _titular([("2026-06-25 19:00", "VIIRS_SNPP", 9), ("2026-06-26 19:00", "MODIS_AQUA", 1)])["vrp"] == 1
+
+
+def test_una_tarde_no_se_parte_en_dos():
+    """S255 (Codex ronda 20, V20-B-701). Con el corte a las 18 UTC las pasadas de día quedaban repartidas y la tarjeta
+    callaba la mayor: Nevados de Chillán, 2026-12-02, mostraba 3,5 MW y había habido 14,4 unos 50 minutos antes."""
+    t = _titular([("2026-12-02 05:42", "VIIRS_NOAA20", 2.0), ("2026-12-02 17:36", "VIIRS_NOAA21_750", 14.4),
+                  ("2026-12-02 18:24", "VIIRS_NOAA20_750", 3.5)])
+    assert t["vrp"] == 14.4 and t["ultima"] == 3.5
 
 
 @pytest.mark.parametrize("mayor,otra,no_midio,espera", [
