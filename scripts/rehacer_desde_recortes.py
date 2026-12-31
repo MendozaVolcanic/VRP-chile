@@ -26,6 +26,10 @@ resumen.json, para experiments/_s249_compartida/separar_trozos.py. Un día es `c
 record del original tiene su recorte, si ninguno falló y si todos salieron de la vía. POR QUÉ contra el original: una pasada cuyo
 recorte no se guardó no deja rastro en el artefacto, y sin comparar parecería una noche con menos satélites.
 
+--focos-aqua RAPIDA DEFINITIVA corrige la posición de Aqua con los focos de incendio (S251, scripts/posicion_aqua.py). Cada record de
+Aqua dice en diag_codigo_mirova.posicion_aqua si se midió con la rápida reconstruida, con una aproximada
+(corrimiento de más de 1,2 km, sin comprobar) o con la definitiva, y por qué.
+
 --margen-cuadro GRADOS es un instrumento de medición: agranda el cuadro del recorte (D48) para comprobar que el borde está donde
 dice la regla. Lo que sale NO es un reproceso: cambia el nombre de la carpeta, el perfil del resumen y de cada record, la marca de
 la regla y el estado de los días («medicion»), así que ni el separador ni el reemplazo de la historia lo aceptan.
@@ -38,6 +42,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import hashlib
 import io
 import json
 import os
@@ -47,7 +52,7 @@ import sys
 import tempfile
 import time
 import zipfile
-from collections import defaultdict
+from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from datetime import datetime
 from pathlib import Path
@@ -119,8 +124,9 @@ def _doble(a):
 class Borde:
     """Lo que se pone en el lugar de NASA y de los lectores mientras se rehace un volcán."""
 
-    def __init__(self, artefacto: Artefacto, volcan: str, esperados: dict):
+    def __init__(self, artefacto: Artefacto, volcan: str, esperados: dict, aqua=None):
         self.art, self.volcan, self.esperados = artefacto, volcan, esperados
+        self.aqua, self._marca, self.posiciones = aqua, None, {}       # posicion_aqua.PosicionAqua, o nada
         self._ultimo, self._geo, self._linea0 = (None, None), {}, 0
 
     def _recorte(self, granulo):
@@ -148,9 +154,15 @@ class Borde:
         return {k[4:]: _doble(v) for k, v in self._recorte(Path(ruta).name).items() if k.startswith("rad_")}
 
     def posicion(self, ruta):
-        d = self._recorte(self._geo[Path(ruta).name])
+        granulo = self._geo[Path(ruta).name]
+        d = self._recorte(granulo)
         self._linea0 = int(d["linea0"])
-        return _doble(d["lat"]), _doble(d["lon"]), {k[4:]: _doble(v) for k, v in d.items() if k.startswith("ang_")}
+        la, lo = _doble(d["lat"]), _doble(d["lon"])
+        if self.aqua:
+            la, lo, self._marca = self.aqua.corregir(self.volcan, granulo, {**d, "lat": la, "lon": lo})
+            if self._marca:
+                self.posiciones[granulo] = self._marca["origen"]
+        return la, lo, {k[4:]: _doble(v) for k, v in d.items() if k.startswith("ang_")}
 
     @contextlib.contextmanager
     def puesto(self, rp, MV, margen, perfil_medicion):
@@ -159,6 +171,8 @@ class Borde:
 
         def con_linea(*a, **k):
             r = calcular(*a, **({**k, "linea0": self._linea0} if k.get("familia") == "MODIS" else k))
+            if self._marca and r is not None:
+                r["diag_codigo_mirova"]["posicion_aqua"] = dict(self._marca)
             if margen and r is not None:
                 d = r["diag_codigo_mirova"]
                 d["reglas_mirova"] = [f"{x}_margen_{margen:g}" if x == RECORTE else x for x in d["reglas_mirova"]]
@@ -193,7 +207,8 @@ def perfil_de(perfil: str, margen: float | None) -> str:
     return f"medicion_margen_{margen:g}_de_{perfil}" if margen else perfil
 
 
-def rehacer_volcan(nombre, perfil, recortes, original, dias, destino, registro, margen=None, minimo=1.0) -> tuple[str, dict, dict]:
+def rehacer_volcan(nombre, perfil, recortes, original, dias, destino, registro, margen=None, minimo=1.0,
+                   focos_aqua=None) -> tuple[str, dict, dict]:
     """(volcán, {día: {estado, motivos}}, cuentas). `dias`: los del resumen original. Corre en su propio proceso si hay varios."""
     os.environ["VRP_PROFILE"] = perfil                       # pipeline/profile.py lo lee al importarse
     import pipeline.mirova_v750_codigo as MV
@@ -213,7 +228,11 @@ def rehacer_volcan(nombre, perfil, recortes, original, dias, destino, registro, 
         return not rp.diurno.aplica_filtro_nocturno(True, r["sensor"]) or rp.is_nighttime(
             volcan["lat"], volcan["lon"], datetime.strptime(r["datetime_utc"], "%Y-%m-%d %H:%M"))
     estado, art = {}, Artefacto(recortes)
-    borde, sello = Borde(art, nombre, esperados), "medicion" if margen else "completo"
+    aqua = None
+    if focos_aqua:
+        from scripts.posicion_aqua import PosicionAqua
+        aqua = PosicionAqua(*focos_aqua)
+    borde, sello = Borde(art, nombre, esperados, aqua), "medicion" if margen else "completo"
     previa = store.DATA_DIR, rp.TMP_DIR
     Path(registro).mkdir(parents=True, exist_ok=True)
     fetch.limpiar_fallas()
@@ -246,7 +265,10 @@ def rehacer_volcan(nombre, perfil, recortes, original, dias, destino, registro, 
     finally:
         store.DATA_DIR, rp.TMP_DIR = previa
         art.cerrar()
-    return nombre, estado, {"recortes": len(art.de[nombre]), "segundos": round(time.monotonic() - t0, 1)}
+    cuentas = {"recortes": len(art.de[nombre]), "segundos": round(time.monotonic() - t0, 1)}
+    if aqua:
+        cuentas["posicion_aqua"] = dict(Counter(borde.posiciones.values()))
+    return nombre, estado, cuentas
 
 
 def arbol_limpio() -> bool:
@@ -255,7 +277,7 @@ def arbol_limpio() -> bool:
     return r.returncode == 0 and not r.stdout.strip()
 
 
-def rehacer(perfil, recortes, original, salida, volcanes=None, procesos=1, margen=None, minimo=1.0) -> int:
+def rehacer(perfil, recortes, original, salida, volcanes=None, procesos=1, margen=None, minimo=1.0, focos_aqua=None) -> int:
     original, salida, recortes = Path(original), Path(salida), Path(recortes)
     if not PAT_ORIGINAL.match(original.name):
         raise MalUso(f"{original.name!r} no es una entrega de reproc-compartido.yml (compartido-N-DESDE_HASTA-intento-K)")
@@ -271,6 +293,12 @@ def rehacer(perfil, recortes, original, salida, volcanes=None, procesos=1, marge
     if sin_json:
         raise MalUso(f"el resumen del original da días completos de {sin_json} y falta su archivo: no hay con qué saber qué pasadas tenía")
     nombre = original.name if margen is None else f"medicion-margen-{margen:g}-{original.name.removeprefix('compartido-')}"
+    sellos = None
+    if focos_aqua:
+        faltan = [str(p) for p in focos_aqua if not Path(p).is_file()]
+        if faltan:
+            raise MalUso(f"no existe {', '.join(faltan)}")
+        sellos = {k: hashlib.sha256(Path(p).read_bytes()).hexdigest() for k, p in zip(("rapida", "definitiva"), focos_aqua)}
     destino, registro = salida / nombre, salida / f"registro-{nombre}"
     if destino.exists():       # mezclaría dos corridas en un archivo
         raise MalUso(f"ya existe {destino}")
@@ -284,6 +312,9 @@ def rehacer(perfil, recortes, original, salida, volcanes=None, procesos=1, marge
                "imagenes": {"bajadas": 0, "usos": sum(c["recortes"] for c in cuentas.values()), "repetidas": [], "max_mb": 0},
                "desde_recortes": {"recortes": recortes.name, "original": original.name, "perfil_original": res["perfil"],
                                   "volcanes": cuentas, "segundos": round(time.monotonic() - t0, 1), "procesos": procesos}}
+        if sellos:
+            doc["desde_recortes"]["posicion_aqua"] = {
+                "sha256": sellos, "pasadas": dict(sum((Counter(c.get("posicion_aqua", {})) for c in cuentas.values()), Counter()))}
         if margen is not None:
             doc["medicion"] = {"margen_cuadro_grados": margen, "aviso": "instrumento de medición: NO es un reproceso y no se aplica"}
         nuevo.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -291,7 +322,7 @@ def rehacer(perfil, recortes, original, salida, volcanes=None, procesos=1, marge
 
     def tareas():
         for v in pedidos:
-            yield v, perfil, str(recortes), str(original), res["volcanes"][v], str(destino), str(registro), margen, minimo
+            yield v, perfil, str(recortes), str(original), res["volcanes"][v], str(destino), str(registro), margen, minimo, focos_aqua
 
     def anotar(v, hacer):
         nonlocal error
@@ -335,6 +366,8 @@ def main(argv=None) -> int:
     ap.add_argument("--procesos", type=int, default=1, help="en paralelo, por volcán")
     ap.add_argument("--minimo", type=float, default=1.0, help="C-vía mínima por volcán, día y sensor")
     ap.add_argument("--margen-cuadro", type=float, default=None, help="grados que se agranda el cuadro. MEDICIÓN: no sirve para aplicar")
+    ap.add_argument("--focos-aqua", nargs=2, metavar=("RAPIDA", "DEFINITIVA"), default=None,
+                    help="tablas de focos para rehacer la posición rápida de Aqua (scripts/posicion_aqua.py). Sin esto, la definitiva")
     a = ap.parse_args(argv)
     if not a.profile.startswith(PREFIJO):
         ap.error(f"el perfil {a.profile!r} no empieza por {PREFIJO!r}")
@@ -354,7 +387,7 @@ def main(argv=None) -> int:
         ap.error("hay cambios sin commit en pipeline, scripts o volcanoes.yaml: cada record diría un commit que no es el que lo midió")
     try:
         return rehacer(a.profile, a.recortes, a.original, a.salida, [v.strip() for v in a.volcanes.split(",") if v.strip()] or None,
-                       a.procesos, a.margen_cuadro, a.minimo)
+                       a.procesos, a.margen_cuadro, a.minimo, a.focos_aqua)
     except MalUso as e:
         ap.error(str(e))
 
