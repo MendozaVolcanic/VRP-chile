@@ -235,8 +235,9 @@ def test_las_secciones_y_el_valor_de_un_preliminar():
     assert "Preliminar" in sp and "paridad" not in sp                            # S239: el resto, en el globo
     assert 'title: ROTULO_PRELIMINAR + ". " + TXT_PRELIMINAR' in _fuente(MOS, "renderMosaico")
     assert "Sin anomalía" in o["seccion"]["porVolcan"]["Taapaca"]                # control: el arnés sin calor
-    # la cabecera dice la fecha de los 11 (1 h antes del reloj), no la de la sombra
-    assert "Dato al 2026-11-25 06:00 UTC" in o["todos"]["cabecera"], o["todos"]["cabecera"]
+    # S253: con el dato de los 11 al día (1 h) la cabecera no escribe la fecha; que sigue mirando sólo a los 11 lo fija
+    # test_avisos_y_refresco_solo_con_los_11.
+    assert "Dato al" not in o["todos"]["cabecera"], o["todos"]["cabecera"]
 
 
 def test_avisos_y_refresco_solo_con_los_11():
