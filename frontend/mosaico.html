@@ -244,7 +244,7 @@ footer a:hover { text-decoration: underline; }
 
 <div class="linea-anoche" id="anoche" hidden></div><!-- S237: anoche.js -->
 <div class="intro">
-  Número: mayor detección de la última noche con calor, en 48 h, hora de Chile. ● última pasada.
+  Número: mayor detección de la última noche con calor, en 48 h, hora de Chile; cuenta también el día de al lado. ● última pasada.
   <!-- S239 (aprobado por Nicolás el 2026-12-25): el resto, plegado; el color y la forma ya están en la clave y en cada leyenda. -->
   <details><summary>Cómo leer las tarjetas</summary>Un volcán por tarjeta, con el sensor y la hora de esa detección al lado del
   número, y la última de la noche si es otra. El gráfico muestra cada pasada con calor, de día y de noche (de día puede haber reflejo solar), en <span id="periodo-rotulo">los últimos 30 días</span>. El color
@@ -1634,7 +1634,7 @@ function renderMosaico() {
     // día del pie y las nubes: están en la página del volcán y en la revisión por fecha. POR QUÉ: la tarjeta es el estado
     // nocturno de un vistazo; los avisos que cambian cómo leer el valor (agua, cráter no medido, fondo) se quedan.
     // S229: en la misma línea del valor; el nombre, la región y la última pasada comparten la primera.
-    if (latestTs) metrics.appendChild(el("div", { className: "mc-actual", title: "Mayor detección de la última noche con calor: " + String(latestTs).slice(0, 16) + " UTC, hace " + fmtRelativeTime(latestTs) + ", " + nombreSensor(latestSensor) + "." },
+    if (latestTs) metrics.appendChild(el("div", { className: "mc-actual", title: "Mayor detección de la última noche con calor y del día de al lado: " + String(latestTs).slice(0, 16) + " UTC, hace " + fmtRelativeTime(latestTs) + ", " + nombreSensor(latestSensor) + "." },
                                       [el("b", { textContent: sensorTxt }), " · " + horaTarjeta(latestTs) + (latestRec && latestRec._diurna === true ? " · ☀ de día" : "")]));
     lineasDeNoche(titular).forEach(x => metrics.appendChild(x));   // S241
     ponerProvisorioTarjeta(metrics, latestRec, latestTs);   // S219: la detección de la tarjeta, sin su Standard

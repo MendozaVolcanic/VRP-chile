@@ -6,8 +6,11 @@
 // 05:50 (hora de Chile), y la portada decía sólo 12,2, «Moderado». Quien llega al turno necesita saber lo más fuerte que
 // pasó esa noche, y también cómo iba al final. En 90 días, en 34 de 419 noches con calor la última quedó en otro nivel que la mayor.
 //
-// QUÉ NOCHE. La de la última detección (18 a 18 UTC, como anoche.js), no el máximo de 48 h: un valor de anteanoche no
-// puede tapar lo de anoche.
+// QUÉ TRAMO. El de la última detección y el anterior, contando medios días (noche: de 23 a 11 UTC; día: de 11 a 23), no
+// el máximo de 48 h: un valor de anteanoche no puede tapar lo de anoche. En la mañana quedan la tarde de ayer y la noche;
+// en la tarde, la noche y el día. A las 11 y a las 23 UTC casi no pasan satélites, así que ningún grupo de pasadas se
+// parte. Hasta S255 el corte era uno solo, a las 18 UTC: desde que la tarjeta cuenta las pasadas de día partía la tarde
+// en dos y callaba la mayor (Codex V20-B-701: Chillán, 2026-12-02, 3,5 MW habiendo tenido 23,5 en la noche).
 //
 // LA OTRA BANDA. VIIRS mira con 375 y con 750 m en el mismo instante. Si la otra banda queda en otro nivel y con menos de
 // la mitad de la potencia, se dice. No significa siempre lo mismo: el 2026-12-26 el dato original de NASA mostró el
@@ -19,18 +22,20 @@
 // Sólo display: no cambia ninguna detección, valor ni umbral. Prueba: tests/test_mayor_de_la_noche_s241.py
 (function (raiz) {
   "use strict";
-  const H = 3600000, DIA = 24 * H, HORA_BORDE = 18;
-  const noche = t => Math.floor((t - HORA_BORDE * H) / DIA);
+  const H = 3600000, BORDE = 11 * H, MEDIO = 12 * H;
+  const mitad = t => Math.floor((t - BORDE) / MEDIO);
 
   // ultima: lo que devuelve la función de la página, con su record en `rec`. detDe(record) -> lo mismo para un solo record, o null.
   // o: { parse(texto) -> ms, vrp(det) -> MW, nivel(MW) -> clave del nivel, noMidio(record) -> true si no midió, enCumbre(record) -> true si alertó en la cumbre,
   //      hueco(record) -> true si le faltó parte del cráter: puede decir que vio calor, no que no lo vio (S245, Codex B-01) }
   function titular(ultima, records, detDe, o) {
     if (!ultima || !ultima.rec) return ultima;
-    const n = noche(o.parse(ultima.rec.datetime_utc));
+    const n = mitad(o.parse(ultima.rec.datetime_utc));
     let mayor = ultima;
     for (const r of records) {
-      if (r === ultima.rec || noche(o.parse(r.datetime_utc)) !== n) continue;
+      if (r === ultima.rec) continue;
+      const m = mitad(o.parse(r.datetime_utc));
+      if (m !== n && m !== n - 1) continue;
       const d = detDe(r);
       if (d && o.vrp(d) > o.vrp(mayor)) mayor = d;
     }
@@ -57,7 +62,7 @@
       : { texto: b.nombre + " no vio calor en el cráter en esa pasada", cautela: true,
       titulo: "Las dos bandas de VIIRS miraron el volcán en el mismo instante y sólo una vio calor en el cráter: el valor no tiene ese respaldo. Míralo con cautela." };
   }
-  const M = { titular, otraBanda, textoOtraBanda, noche };
+  const M = { titular, otraBanda, textoOtraBanda, mitad };
   if (typeof module !== "undefined" && module.exports) module.exports = M;
   else raiz.MayorNoche = M;
 })(typeof window !== "undefined" ? window : this);
