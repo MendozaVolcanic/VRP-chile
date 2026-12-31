@@ -1,0 +1,39 @@
+name: "S254: Aqua rapida del 29-dic (solo lectura)"
+# Rama de disparo, no se mergea. No escribe en data/ ni hace push.
+"on":
+  push:
+    branches: ["s254-aqua29-disparo"]
+permissions:
+  contents: read
+jobs:
+  recortar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        trozo: [0]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - run: |
+          sudo apt-get install -y libhdf4-dev
+          pip install --quiet pyhdf earthaccess numpy h5py scipy pyyaml pyproj
+      - name: Recortar
+        env:
+          EARTHDATA_TOKEN: ${{ secrets.EARTHDATA_TOKEN }}
+          VRP_PROFILE: mirova_equivalent
+        run: |
+          set -o pipefail
+          [ -n "$EARTHDATA_TOKEN" ] || { echo "EARTHDATA_TOKEN vacio (A71)"; exit 1; }
+          mkdir -p out
+          python experiments/_s254_dia29/recortar.py ${{ matrix.trozo }} 1 out 2>&1 | tee out/log_${{ matrix.trozo }}.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: aqua-${{ matrix.trozo }}-${{ github.run_attempt }}
+          path: out/
+          retention-days: 30
