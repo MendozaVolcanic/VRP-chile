@@ -64,7 +64,7 @@ def miradas():
 
 def records(brazo):
     o = {}
-    for f in glob.glob(str(T / brazo / "*" / "compartido-*" / "*.json")):
+    for f in glob.glob(str(T / brazo / "**" / "compartido-*" / "*.json"), recursive=True):
         p = Path(f)
         if p.name != "resumen.json":
             for r in json.loads(p.read_text(encoding="utf-8"))["records"]:
