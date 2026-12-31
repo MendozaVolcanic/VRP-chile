@@ -8,6 +8,7 @@ import gzip
 import json
 import re
 import sys
+from datetime import datetime
 from pathlib import Path
 
 import pytest
@@ -24,6 +25,7 @@ LISTA = REPO / "experiments" / "_s251_aqua_myd14" / "granulos.txt"
 G1, G2, G3 = "A2026307.0800", "A2026307.0805", "A2026308.0700"
 N = {g: f"MYD14.{g}.061.2026308101112.hdf" for g in (G1, G2, G3)}
 TOKEN = "secreto-de-prueba"
+BASE = "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/MYD14.061"
 
 
 class Resp:
@@ -41,10 +43,15 @@ class Sesion:
     def get(self, url, headers=None, timeout=None, allow_redirects=True):
         assert allow_redirects is False and timeout
         self.pedidos.append((url, (headers or {}).get("Authorization")))
-        if url.endswith(".csv"):
+        if url.startswith(F.CATALOGO):
             assert not headers
-            return Resp(cuerpo="".join(f"{n},2026-11-04 01:00,1,1,,,File,x\n" for g, n in N.items() if url.endswith(g[5:8] + ".csv")).encode())
+            dia = datetime.strptime(url.split("temporal=")[1][:10], "%Y-%m-%d").strftime("%j")
+            return Resp(cuerpo=catalogo(n for g, n in N.items() if g[5:8] == dia))
         return self.archivo(url, sum(u == url for u, _ in self.pedidos))
+
+
+def catalogo(nombres):
+    return json.dumps({"items": [{"umm": {"RelatedUrls": [{"Type": "GET DATA", "URL": f"{BASE}/{n}/{n}"}]}} for n in nombres]}).encode()
 
 
 def correr(tmp_path, sesion, lista=(G1, G2, G3), leer=lambda f, g: [dict.fromkeys(F.CAMPOS, 1) | {"granulo": f"MYD14.{g}"}], **k):
@@ -68,7 +75,7 @@ def test_todo_bien_deja_la_tabla_y_ningun_archivo_de_nasa(tmp_path):
     assert TOKEN not in (tmp_path / "s" / "resumen.json").read_text(encoding="utf-8")
 
 
-OTRO, NUBE = "https://archivos.ejemplo.net/firmado", "https://data.laadsdaac.earthdatacloud.nasa.gov/a.hdf"
+OTRO, NUBE = "https://archivos.ejemplo.net/firmado", "https://data.lpdaac.earthdatacloud.nasa.gov/a.hdf"
 RECHAZOS = {"401": Resp(401), "403": Resp(403), "429": Resp(429), "400": Resp(400), "pagina": Resp(cuerpo=b"<!DOCTYPE html><html>Login"),
             "json": Resp(cuerpo=b'{"error": "denied"}'), "bom": Resp(cuerpo=b"\xef\xbb\xbf<html>"), "texto": Resp(cuerpo=b"Access denied"),
             "ingreso": Resp(302, destino="https://urs.earthdata.nasa.gov/oauth/authorize?x"), "ingreso relativo": Resp(302, destino="/oauth/login?x")}
@@ -90,7 +97,7 @@ def test_al_primer_rechazo_no_pide_nada_mas(tmp_path, cual, desvio):
 
 
 def test_el_permiso_viaja_solo_a_los_servidores_de_nasa(tmp_path):
-    """LAADS puede desviar a su nube, que también lo pide, y ésta a un servidor de archivos con dirección firmada."""
+    """LP DAAC lo pide y desvía a un servidor de archivos con dirección firmada, que no lo recibe."""
     s = Sesion(lambda url, v: Resp(cuerpo=F.HDF4) if url == OTRO else Resp(302, destino=OTRO if url == NUBE else NUBE))
     assert correr(tmp_path, s, [G1])[0] == 0
     p = dict(s.pedidos)
@@ -158,9 +165,19 @@ def test_un_archivo_danado_no_pasa_por_un_granulo_sin_focos(tmp_path):
     assert c == 3 and res["granulos"][G1]["estado"] == "falta"
 
 
-def test_toma_la_version_mas_nueva_del_listado():
-    d = {("2026", "307"): f"MYD14.{G1}.061.2026308101112.hdf,a\nMYD14.{G1}.061.2026310000000.hdf,a\n"}
-    assert F.nombre_del_dia(None, G1, d, None).endswith("2026310000000.hdf")
+def test_toma_la_version_mas_nueva_del_catalogo():
+    d = {("2026", "307"): [f"{BASE}/x/MYD14.{G1}.061.{v}.hdf" for v in ("2026310000000", "2026308101112")]}
+    assert F.direccion(None, G1, d, None).endswith("2026310000000.hdf")
+
+
+def test_un_catalogo_que_responde_otra_cosa_es_falta_y_no_pide_el_archivo(tmp_path):
+    class S(Sesion):
+        def get(self, url, **k):
+            self.pedidos.append((url, None))
+            return Resp(cuerpo=b"<html>")
+    s = S()
+    c, res, _, _ = correr(tmp_path, s, [G1])
+    assert c == 3 and res["granulos"][G1]["estado"] == "falta" and not archivos(s)
 
 
 def test_lee_los_focos_y_su_hora(monkeypatch):
