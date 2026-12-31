@@ -56,7 +56,7 @@
       const ahora = o.ahoraMs != null ? [[x.getPixelForValue(o.ahoraMs) - 38, a.top, 38, 14]] : [];
       // «Ampliar» tapa la caja y el recuadro donde está escrita la cifra: ahí el rótulo la dice.
       const sola = c.canvas && c.canvas.closest && c.canvas.closest(".vg-ampliado");
-      TG.dibujarRotulos(c, rotulos(TG, pts, sola ? Object.assign({}, o, { maxCaja: 0, tCaja: null }) : o), pts.map(p => [x.getPixelForValue(p.t), y.getPixelForValue(p.y)]), ceses.concat(ahora));
+      TG.dibujarRotulos(c, rotulos(TG, pts, sola ? Object.assign({}, o, { maxCaja: 0, tCaja: null }) : o).map(r => (c.$zoomPrevio ? Object.assign({}, r, { texto: r.texto.replace(" DE NOCHE", " DE NOCHE DEL TRAMO") }) : r)), pts.map(p => [x.getPixelForValue(p.t), y.getPixelForValue(p.y)]), ceses.concat(ahora));
     },
   };
 

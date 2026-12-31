@@ -200,7 +200,8 @@
       // máxima o la última no se escriban encima; antes sólo pagaban un costo por ir arriba y a veces lo rozaban.
       const raizG = typeof window !== "undefined" ? window : globalThis;
       const ceses = raizG.CesePlataformas && raizG.CesePlataformas.cajasRotulos ? raizG.CesePlataformas.cajasRotulos(c) : [];
-      const lista = rotulos(o.pasadas, o.fmt || (v => v > 0 && v < 0.005 ? "<0,01" : v.toFixed(2).replace(".", ",")), o.numero);
+      const lista = rotulos(o.pasadas, o.fmt || (v => v > 0 && v < 0.005 ? "<0,01" : v.toFixed(2).replace(".", ",")), o.numero)
+        .map(r => (o.tramo ? Object.assign({}, r, { texto: r.texto.replace(/^(MÁX\. Y ÚLTIMA|MÁX\.|ÚLTIMA)/, "$1 DEL TRAMO") }) : r));   // S254: con zoom (zoom_serie.js) son las del tramo
       // S248: los puntos rotulados pesan más que el resto: la caja de la última no debe tapar el punto de la máxima, ni al revés.
       const pts = o.pasadas.concat(...lista.map(r => Array(5).fill(r.p)));
       dibujarRotulos(c, lista, pts.map(p => [x.getPixelForValue(p.t), y.getPixelForValue(p.v)]), ceses);
