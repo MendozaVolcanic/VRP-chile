@@ -182,6 +182,9 @@ detecciones, en cuántos días) se fija con un período y se prueba en otro.
 - **[Medido]** En Tupungatito el térmico diurno de Landsat **no sirve**: todo el roquerío resalta frente al glaciar.
 - **Consecuencia para H8:** en este caso la alta resolución no adelantó a VIIRS; sirve para ubicar y confirmar.
 
+**Utilidad para el monitoreo** (`experiments/_s254_ideas/RESULTADOS_UTILIDAD.md`): con 1 MW o más la alta resolución
+suele ubicar el calor en Chillán, Láscar y Villarrica; no adelantó a VIIRS en ninguna de seis reapariciones.
+
 ## 4. Hipótesis y cómo refutarlas
 
 Los umbrales de decisión se fijan **antes** de mirar los resultados.
