@@ -6,6 +6,7 @@ ni escribe en data/. Retomable: salta los trozos con LISTO.
 
 Uso: python lote.py 1 3 5 ...
 """
+import json
 import os
 import re
 import shutil
@@ -18,13 +19,28 @@ RAIZ = Path(__file__).resolve().parents[2]
 T = Path("C:/vrp-trabajo/temporales/s254/etapa2")
 D = Path("D:/claude/vrp-chile/vrp-trabajo/s254_etapa2/rec")
 RUN = "52588700314"
-GUARDAR = re.compile(r"^(VIIRS375__VNP02IMG|VIIRS750__)")
+GUARDAR = re.compile(r"^VIIRS375__VNP02IMG")        # condición A; de 750 sólo las pasadas que el brazo b750 cambia
 ENV = {**os.environ, "PYTHONIOENCODING": "utf-8", "OMP_NUM_THREADS": "1"}
 
 
 def corre(args, log):
     with open(log, "w", encoding="utf-8") as fh:
         return subprocess.run(args, cwd=RAIZ, env=ENV, stdout=fh, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL).returncode
+
+
+def cambiadas_750(n):
+    """{(volcán, archivo del recorte)} de las pasadas de 750 m que el recorte al cuadro mueve: se guardan para su control."""
+    def carga(brazo):
+        o = {}
+        for f in (T / brazo / n).glob("compartido-*/*.json"):
+            if f.name != "resumen.json":
+                for r in json.loads(f.read_text(encoding="utf-8"))["records"]:
+                    if r["sensor"].endswith("_750"):
+                        o[f.stem, r["datetime_utc"], r["sensor"]] = (r.get("vrp_mw"), r.get("n_anomalous_pixels"), r["granule"])
+        return o
+    a, b = carga("main"), carga("b750")
+    difiere = lambda x, y: x[1] != y[1] or abs((x[0] or 0) - (y[0] or 0)) > 0.002
+    return {(k[0], f"VIIRS750__{a[k][2]}.npz") for k in a if k in b and difiere(a[k], b[k])}
 
 
 def main(ids):
@@ -53,8 +69,9 @@ def main(ids):
             extra = ["--profile", "_s172_retro_s251"] if brazo == "main" else []
             codigos[brazo] = corre([sys.executable, guion, *extra, "--recortes", str(rec), "--original", str(orig),
                                     "--salida", str(salida), "--procesos", "2"], T / "log" / f"{brazo}{n}.txt")
+        cambiadas = cambiadas_750(n)
         for f in rec.rglob("*.npz"):
-            if GUARDAR.match(f.name):
+            if GUARDAR.match(f.name) or (f.parent.name, f.name) in cambiadas:
                 destino = D / n / f.parent.name / f.name
                 destino.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy(f, destino)
