@@ -378,6 +378,13 @@ const Miniaturas = (() => {
         });
         fila.appendChild(b);
       }
+      // S254: el GeoTIFF de ESTA pasada, donde se mira la imagen (antes sólo había botón junto al mapa). Sólo si ya está publicado.
+      if (opts.tifVolcan) TifPasada.lista(opts.tifVolcan).then(nombres => {
+        const e = TifPasada.estado(opts.tifVolcan, entrada, nombres);
+        if (e.tipo !== "archivo") return;
+        const a = nodo("a", "mini-png", "⭳ TIF"); a.href = e.href; a.rel = "noopener"; a.title = e.titulo;
+        fila.appendChild(a);
+      });
       pie.appendChild(fila);
     }
     t.appendChild(pie);

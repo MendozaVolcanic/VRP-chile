@@ -3,7 +3,7 @@
 # Objetivo      : Bajar de NASA la posición definitiva de los focos de incendio de Aqua, para rehacer la posición rápida de la historia.
 # Lógica        : Baja de a uno los archivos MYD14 de una lista, lee los focos y escribe una tabla. Borra cada archivo al leerlo.
 # Modelo/método : Lectura de datos. Sin aprendizaje automático. No detecta ni mide calor volcánico.
-# Datos entrada : MYD14 definitivo (NASA LAADS, colección 6.1). SIN datos personales.
+# Datos entrada : MYD14 definitivo (NASA LP DAAC, colección 6.1; la dirección la da el catálogo público CMR). SIN datos personales.
 # Limitaciones  : Si NASA rechaza el permiso se detiene al primer rechazo y entrega lo que alcanzó, diciendo qué falta.
 # Refs/datos    : tests/test_focos_myd14_s251.py; experiments/_s251_aqua_myd14/. Ficha: docs/FICHA_SDA_VRP_CHILE.md
 # ════════════════════════════════════════════════════════════════════
@@ -32,9 +32,11 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
 
-BASE = "https://ladsweb.modaps.eosdis.nasa.gov/archive/allData/61/MYD14"
-# Los dos que entregan los archivos definitivos de LAADS (pipeline/fetch.py); el segundo es la nube a la que el primero puede desviar.
-SERVIDORES = ("ladsweb.modaps.eosdis.nasa.gov", "data.laadsdaac.earthdatacloud.nasa.gov")
+# S254 POR QUÉ: MYD14 es un producto de LP DAAC. La primera corrida lo pidió a LAADS y NASA rechazó el permiso (2026-12-31); el
+# catálogo público de NASA (CMR, sin permiso) da la dirección de cada archivo.
+CATALOGO = "https://cmr.earthdata.nasa.gov/search/granules.umm_json?short_name=MYD14&version=061&provider=LPCLOUD&page_size=400"
+# El único que recibe el permiso; desvía a un servidor de archivos con dirección firmada, que va sin él.
+SERVIDORES = ("data.lpdaac.earthdatacloud.nasa.gov",)
 PAT = re.compile(r"^A(\d{4})(\d{3})\.(\d{4})$")
 BARRIDO_S = 1.4771                  # lo que demora una vuelta del espejo: diez líneas
 CAMPOS = ("granulo", "hora_utc", "lat", "lon", "frp_mw", "confianza", "linea", "muestra")
@@ -80,15 +82,21 @@ def pedir(sesion, url, token=None):
     raise Rechazo("demasiados desvíos")
 
 
-def nombre_del_dia(sesion, granulo, listados, buscar) -> str:
-    """El nombre completo del archivo, con su fecha de proceso, desde el listado público del día. El más nuevo si hay dos."""
+def direccion(sesion, granulo, listados, buscar) -> str:
+    """La dirección del archivo según el catálogo público del día. El más nuevo si hay dos."""
     anio, dia, _ = PAT.match(granulo).groups()
     if (anio, dia) not in listados:
-        listados[anio, dia] = buscar(f"{BASE}/{anio}/{dia}.csv").decode("utf-8", "replace")
-    n = sorted(set(re.findall(rf"^MYD14\.{re.escape(granulo)}\.061\.\d{{13}}\.hdf(?=,)", listados[anio, dia], re.M)))
+        f = datetime.strptime(anio + dia, "%Y%j").strftime("%Y-%m-%d")
+        try:
+            listados[anio, dia] = [u["URL"] for x in json.loads(buscar(f"{CATALOGO}&temporal={f}T00:00:00Z,{f}T23:59:59Z"))["items"]
+                                   for u in x["umm"].get("RelatedUrls", []) if u.get("Type") == "GET DATA"]
+        except (ValueError, KeyError, TypeError):
+            raise NoDisponible("el catálogo respondió otra cosa") from None
+    n = sorted((u.rsplit("/", 1)[1], u) for u in listados[anio, dia]
+               if re.fullmatch(rf"MYD14\.{re.escape(granulo)}\.061\.\d{{13}}\.hdf", u.rsplit("/", 1)[1]))
     if not n:
-        raise NoDisponible("no está en el listado del día")
-    return n[-1]
+        raise NoDisponible("no está en el catálogo del día")
+    return n[-1][1]
 
 
 def leer_focos(ruta, granulo) -> list[dict]:
@@ -142,9 +150,9 @@ def bajar(lista, salida, token, sesion, pausa=2.0, intentos=3, max_fallas=5, dor
             print(f"::error::se detiene: {corte}", flush=True)
             break
         try:
-            n = nombre_del_dia(sesion, g, listados, con_reintento)
-            anio, dia, _ = PAT.match(g).groups()
-            b = con_reintento(f"{BASE}/{anio}/{dia}/{n}", token)
+            url = direccion(sesion, g, listados, con_reintento)
+            n = url.rsplit("/", 1)[1]
+            b = con_reintento(url, token)
             if b[:4] != HDF4:
                 raise Rechazo("llegó otra cosa en vez del archivo")      # la pantalla de ingreso o un aviso de permiso
             with tempfile.TemporaryDirectory() as tmp:
