@@ -4731,7 +4731,7 @@ function renderDetail() {
   // ── VRE cumulative data ──
   function buildVREData() {
     // S254: un punto por noche, del mismo cálculo que la caja (nochesVre).
-    return nochesVre().map(n => ({ x: n.fecha, y: parseFloat(n.acumulado.toFixed(2)) }));
+    return nochesVre().map(n => ({ x: n.fecha, y: n.acumulado }));
   }
 
   function drawChart() {
