@@ -53,12 +53,13 @@ def main(ids):
         orig, = (T / "orig").glob(f"compartido-{n}-*")
         rec, t0 = T / "rec" / n, time.time()
         shutil.rmtree(rec, ignore_errors=True)
-        for intento in range(3):
+        for intento in range(8):      # con espera: un corte de red no debe saltarse los trozos que faltan
             rc = corre(["gh", "run", "download", RUN, "--repo", "MendozaVolcanic/VRP-chile",
                         "-n", orig.name.replace("compartido", "recortes"), "-D", str(rec)], T / "log" / f"bajar{n}.txt")
             if rc == 0:
                 break
             shutil.rmtree(rec, ignore_errors=True)
+            time.sleep(min(30 * 2 ** intento, 600))
         if rc:
             print(f"{n}: no bajó", flush=True)
             continue
