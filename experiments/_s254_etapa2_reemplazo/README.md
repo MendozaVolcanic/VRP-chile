@@ -13,10 +13,13 @@ que ya están publicadas. Dos guiones para `.github/workflows/aplicar-reemplazo.
   260 (antes 166). De día, MODIS 0 de 5 y VIIRS 19 de 23.
 - **Terra y Aqua no tienen ninguna alerta de MIROVA entre las pasadas no miradas antes:** para MODIS la prueba se apoya en pasadas ya usadas.
 - Suomi NPP aparte, de noche y sin mirar: VIIRS 375 da 15 de 23 (antes 12). La corrección con la posición de NOAA quedó SIN DATO y no entra.
+  Esa medición fue casi sólo de noche: no había posiciones de NOAA para las pasadas de día.
 - Publicamos con MIROVA en 0, de noche: de 53 a 22 pasadas.
 - Dejan de publicarse 77 alertas (una es alerta de MIROVA: Láscar 2026-04-23 08:00 Aqua, 0,19 MW). Aparecen 70 de noche y, con día, 43 más.
 - Entre las 77 hay tres de 1,10 a 1,34 MW sin fila de MIROVA (Llaima 9-feb, Cordón Caulle 9 y 24-ene).
 - El archivo más grande de un volcán pasa a 23 MB (noche) o 30 MB (con día).
+
+De las 77, 41 no tienen fila de MIROVA: la explicación dice qué cambió, no por qué.
 
 **Antes de aplicar**
 

@@ -106,6 +106,9 @@ def main():
         rc = corre(["scripts/inventario_alertas_reemplazo.py", "--antes", "origin/main", "--despues-dir", t / nombre, "--carpeta",
                     "data/mirova_equivalent", "--salida", t / nombre / "inventario.json"], e / "inventario.txt")
         inv = json.loads((t / nombre / "inventario.json").read_text(encoding="utf-8"))
+        # El repositorio es público: en las salidas quedan rutas relativas, no las de la máquina que armó el paquete.
+        for f in (e / "inventario.txt", e / "comparacion.txt"):
+            f.write_text(f.read_text(encoding="utf-8").replace(str(RAIZ) + "\\", "").replace(str(t) + "\\", ""), encoding="utf-8", newline="\n")
         print(nombre, "inventario rc", rc, "perdidas", len(inv["perdidas"]), "sin explicar", len(inv["sin_explicar"]), "nuevas",
               len(inv["nuevas"]), "| MB mayor archivo", max((datos / f"{v}.json").stat().st_size for v in A.LOS_11) // 10**6)
 
