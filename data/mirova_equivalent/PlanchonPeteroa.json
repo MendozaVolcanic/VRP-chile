@@ -1,6 +1,6 @@
 {
   "volcano": "PlanchonPeteroa",
-  "updated": "2026-12-31T07:11:58Z",
+  "updated": "2026-12-31T09:11:14Z",
   "records": [
     {
       "sensor": "MODIS_TERRA",
@@ -683350,6 +683350,222 @@
         "origen": "actions"
       },
       "first_processed_utc": "2026-12-31T07:11:58Z"
+    },
+    {
+      "sensor": "VIIRS_NOAA20",
+      "triggered_test1": false,
+      "vrp_vent_mw": 0.0,
+      "via_codigo_mirova": true,
+      "n_anomalous_pixels": 2,
+      "diag_codigo_mirova": {
+        "motivo_vacio": null,
+        "n_abs": 0,
+        "n_p1": 1,
+        "n_p2": 1,
+        "L_hot": 0.2597099697968871,
+        "L_bk": 0.20430682507266085,
+        "alertados_sin_fondo": 0,
+        "roi": "caja_2500m",
+        "s1": {
+          "pasada1": {
+            "sd_nti": 0.00108,
+            "sd_eti": 0.000478,
+            "mu_nti": 0.0,
+            "mu_eti": 0.0,
+            "u_nti1": 0.02,
+            "u_nti2": 0.005403,
+            "u_eti1": 0.01,
+            "u_eti2": 0.003
+          },
+          "pasada2": {
+            "sd_nti": 0.001078,
+            "sd_eti": 0.000474,
+            "mu_nti": 1e-06,
+            "mu_eti": 0.0,
+            "u_nti1": 0.02,
+            "u_nti2": 0.00539,
+            "u_eti1": 0.01,
+            "u_eti2": 0.003
+          },
+          "celda_decisiva": {
+            "pase": 1,
+            "zona": 2,
+            "fila": 71,
+            "col": 64,
+            "c_nti": 0.009551,
+            "c_eti": 0.007843,
+            "u_nti": 0.005403,
+            "u_eti": 0.003,
+            "margen": 1.767788
+          }
+        },
+        "dayflag": 0,
+        "sunglint": 93.69,
+        "celdas_sin_dato": 30,
+        "reglas_mirova": [
+          "recorte_cuadro_grilla",
+          "v375_caja_2500m",
+          "v375_techo_367k",
+          "viirs_fondo_desde_sur"
+        ],
+        "triangulos": "grados",
+        "crater_sin_posicion": false,
+        "px_mir_invalido_crater": 2,
+        "px_saturados_crater": 0,
+        "px_bowtie_crater": 2,
+        "px_mir_hueco_crater": 0,
+        "px_tir_hueco_crater": 0,
+        "px_saturados_al_techo": 0,
+        "px_saturados_radio_km": 5.482
+      },
+      "vrp_mw": 0.14,
+      "t_max_k": 275.59,
+      "distance_class": "summit",
+      "anomaly_pixels": [
+        {
+          "lat": -35.23864,
+          "lon": -70.57929,
+          "dist_km": 0.61,
+          "bt_k": 275.59,
+          "fila": 71,
+          "col": 64,
+          "dist_clase_km": 2.02
+        },
+        {
+          "lat": -35.24202,
+          "lon": -70.57936,
+          "dist_km": 0.56,
+          "bt_k": 272.47,
+          "fila": 72,
+          "col": 64,
+          "dist_clase_km": 2.35
+        }
+      ],
+      "t_bg_k": 269.48,
+      "primary_cluster": {
+        "vrp_mw": 0.14,
+        "n_pixels": 2,
+        "centroid_lat": -35.24033,
+        "centroid_lon": -70.57932,
+        "centroid_dist_km": 2.18,
+        "single_pixel_mode": false,
+        "centroid_dist_vent_km": 0.551,
+        "geo_class": "summit"
+      },
+      "hotspot_lat": -35.23864,
+      "hotspot_lon": -70.57929,
+      "hotspot_dist_km": 0.606,
+      "final_hotspot_lat": -35.24033,
+      "final_hotspot_lon": -70.57932,
+      "final_hotspot_dist_km": 0.551,
+      "final_hotspot_source": "codigo_mirova",
+      "origen_dist_clase": "centro_grilla_x0y0",
+      "origen_clase_lat": -35.22301,
+      "origen_clase_lon": -70.568,
+      "sensor_zenith_deg": 39.77,
+      "sensor_azimuth_deg": -82.58,
+      "solar_zenith_deg": 117.78,
+      "solar_azimuth_deg": 156.14,
+      "granule": "VJ102IMG_NRT.A2026365.0612.021.2026365081333.nc",
+      "product_version": "nrt",
+      "datetime_utc": "2026-12-31 06:12",
+      "processed_utc": "2026-12-31T09:11:12Z",
+      "regimen": {
+        "perfil": "mirova_equivalent",
+        "codigo_sha": "be9795cf4ddc23665d529f188991fb2c344e4221",
+        "origen": "actions"
+      },
+      "first_processed_utc": "2026-12-31T09:11:12Z"
+    },
+    {
+      "sensor": "VIIRS_NOAA20_750",
+      "triggered_test1": false,
+      "vrp_vent_mw": 0.0,
+      "via_codigo_mirova": true,
+      "n_anomalous_pixels": 0,
+      "diag_codigo_mirova": {
+        "motivo_vacio": null,
+        "n_abs": 0,
+        "n_p1": 0,
+        "n_p2": 0,
+        "L_hot": null,
+        "L_bk": null,
+        "alertados_sin_fondo": null,
+        "roi": "def",
+        "s1": {
+          "pasada1": {
+            "sd_nti": 0.001373,
+            "sd_eti": 0.000368,
+            "mu_nti": 3e-06,
+            "mu_eti": -0.0,
+            "u_nti1": 0.02,
+            "u_nti2": 0.006869,
+            "u_eti1": 0.01,
+            "u_eti2": 0.003
+          },
+          "pasada2": {
+            "sd_nti": 0.001373,
+            "sd_eti": 0.000368,
+            "mu_nti": 3e-06,
+            "mu_eti": -0.0,
+            "u_nti1": 0.02,
+            "u_nti2": 0.006869,
+            "u_eti1": 0.01,
+            "u_eti2": 0.003
+          },
+          "celda_decisiva": {
+            "pase": 1,
+            "zona": 2,
+            "fila": 35,
+            "col": 32,
+            "c_nti": 0.0039,
+            "c_eti": 0.002363,
+            "u_nti": 0.006869,
+            "u_eti": 0.003,
+            "margen": 0.567814
+          }
+        },
+        "dayflag": 0,
+        "sunglint": 93.72,
+        "celdas_sin_dato": 0,
+        "reglas_mirova": [
+          "viirs_fondo_desde_sur"
+        ],
+        "triangulos": "grados",
+        "crater_sin_posicion": false,
+        "px_mir_invalido_crater": 4,
+        "px_saturados_crater": 0,
+        "px_bowtie_crater": 4,
+        "px_mir_hueco_crater": 0,
+        "px_tir_hueco_crater": 0
+      },
+      "vrp_mw": 0,
+      "primary_cluster": null,
+      "t_bg_k": null,
+      "distance_class": null,
+      "anomaly_pixels": [],
+      "t_max_k": null,
+      "hotspot_lat": null,
+      "hotspot_lon": null,
+      "hotspot_dist_km": null,
+      "final_hotspot_lat": null,
+      "final_hotspot_lon": null,
+      "final_hotspot_dist_km": null,
+      "final_hotspot_source": null,
+      "sensor_zenith_deg": 39.75,
+      "sensor_azimuth_deg": -82.6,
+      "solar_zenith_deg": 117.78,
+      "solar_azimuth_deg": 156.15,
+      "granule": "VJ102MOD_NRT.A2026365.0612.021.2026365081333.nc",
+      "product_version": "nrt",
+      "datetime_utc": "2026-12-31 06:12",
+      "processed_utc": "2026-12-31T09:11:14Z",
+      "regimen": {
+        "perfil": "mirova_equivalent",
+        "codigo_sha": "be9795cf4ddc23665d529f188991fb2c344e4221",
+        "origen": "actions"
+      },
+      "first_processed_utc": "2026-12-31T09:11:14Z"
     }
   ]
 }
