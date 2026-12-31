@@ -186,7 +186,7 @@ def aplicar(max_sin_par, max_agregados):
     print("commits de los records:", shas)
     return corre("experiments/_s249_historia/aplicar_historia.py", "--perfil", PF, "--union", P / "U", "--desde", DESDE, "--hasta", HASTA,
                  "--codigo-sha", ",".join(shas), "--max-sin-par", max_sin_par, "--max-agregados", max_agregados, "--datos", P / "des",
-                 "--informe", P / "informe.json", "--aplicar", salida=P / "aplicar.txt")
+                 "--informe", P / "informe.json", "--sin-rapidas", "--aplicar", salida=P / "aplicar.txt")
 
 
 def cond_d(vista):
