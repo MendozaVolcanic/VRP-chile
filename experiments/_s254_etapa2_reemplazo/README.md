@@ -1,4 +1,4 @@
-# Reemplazo de enero a agosto de 2026 en los 11 volcanes (S254), PREPARADO Y SIN APLICAR
+# Reemplazo de enero a agosto de 2026 en los 11 volcanes (S254), APLICADO el 2026-12-31 (commit d46ef2222, tag previo pre-s255-etapa2)
 
 **Por qué.** Hasta el 31 de agosto lo publicado mide con el método anterior; desde septiembre, con las reglas de MIROVA.
 
@@ -21,7 +21,7 @@ que ya están publicadas. Dos guiones para `.github/workflows/aplicar-reemplazo.
 
 De las 77, 41 no tienen fila de MIROVA: la explicación dice qué cambió, no por qué.
 
-**Antes de aplicar**
+**Condiciones que se cumplieron antes de aplicar** (texto de cuando estaba pendiente)
 
 1. El dueño elige la variante y aprueba las 77 pérdidas: `alertas_perdidas_propuestas.json` va sin `aprobado_por` ni `fecha`. Con el sí,
    se llenan y se agregan a `docs/alertas_perdidas_explicadas.json` en el mismo PR. Sin eso el flujo se detiene.
