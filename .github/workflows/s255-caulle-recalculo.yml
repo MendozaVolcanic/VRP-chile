@@ -1,78 +1,14 @@
-name: S255, Cordon Caulle con la caja corregida (desde recortes, sin NASA)
-
-# Vive solo en la rama s255-caulle-recalculo y se borra al terminar. No usa el token de NASA ni escribe en main ni en data/.
-# POR QUE aqui: los recortes de 2026 estan guardados en GitHub (30 GB) y no hace falta bajarlos a ningun computador.
+name: S255, comprobar el paquete de Cordon Caulle (sin NASA, sin escribir)
 "on":
   push:
     branches: [s255-caulle-recalculo]
     paths: [".github/workflows/s255-caulle-recalculo.yml"]
-
 permissions:
   contents: read
-
-concurrency:
-  group: s255-caulle-recalculo
-  cancel-in-progress: false
-
 jobs:
-  medir:
+  comprobar:
     runs-on: ubuntu-24.04
-    permissions:
-      contents: read
-      actions: read
-    timeout-minutes: 120
-    strategy:
-      fail-fast: false
-      max-parallel: 4
-      matrix:
-        grupo: [0, 1, 2, 3, 4, 5, 6, 7]
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.11"
-      - name: Install deps
-        run: |
-          sudo apt-get install -y -qq libhdf4-dev
-          pip install --quiet pyhdf earthaccess numpy h5py scipy pyyaml pyproj -c constraints-produccion.txt
-      - name: Medir los trozos de este grupo
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GRUPO: ${{ matrix.grupo }}
-        run: |
-          set -euo pipefail
-          n=0
-          for run in 52588700314 52479162580 52565548182 52863309577; do
-            gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts?per_page=100" --jq '.artifacts[].name' | grep '^compartido-' | sort -V > lista.txt
-            while read -r nombre; do
-              n=$((n+1))
-              if [ $((n % 8)) -ne "$GRUPO" ]; then continue; fi
-              rm -rf "$RUNNER_TEMP/b"; mkdir -p "$RUNNER_TEMP/b/$nombre" "$RUNNER_TEMP/b/rec" "salida/$run"
-              gh run download "$run" -R "$GITHUB_REPOSITORY" -n "$nombre" -D "$RUNNER_TEMP/b/$nombre" < /dev/null
-              # las corridas de relleno no traen todos los volcanes: si falta un dia de Caulle, lo dice separar_trozos.py
-              if ! grep -q '"PuyehueCordonCaulle"' "$RUNNER_TEMP/b/$nombre/resumen.json"; then echo "$nombre no trae Caulle"; continue; fi
-              gh run download "$run" -R "$GITHUB_REPOSITORY" -n "${nombre/compartido/recortes}" -D "$RUNNER_TEMP/b/rec" < /dev/null
-              rc=0
-              python scripts/rehacer_desde_recortes.py --profile _s172_retro_s251 --recortes "$RUNNER_TEMP/b/rec" \
-                --original "$RUNNER_TEMP/b/$nombre" --salida "salida/$run" --volcanes PuyehueCordonCaulle < /dev/null || rc=$?
-              # 3 = algun dia incompleto: lo decide despues separar_trozos.py
-              if [ "$rc" -ne 0 ] && [ "$rc" -ne 3 ]; then echo "::error::$nombre salio con $rc"; exit 1; fi
-            done < lista.txt
-          done
-          find salida -maxdepth 2 | sort
-      - uses: actions/upload-artifact@v4
-        with:
-          name: medido-${{ matrix.grupo }}
-          path: salida/
-          if-no-files-found: error
-          retention-days: 30
-
-  armar:
-    needs: medir
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-    timeout-minutes: 60
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -80,23 +16,31 @@ jobs:
           python-version: "3.11"
       - run: |
           sudo apt-get install -y -qq libhdf4-dev
-          pip install --quiet -r requirements.txt
-      - uses: actions/download-artifact@v5
-        with:
-          pattern: medido-*
-          path: medido
-          merge-multiple: true
-      - name: Armar la union y ensayar sobre una copia de main
+          pip install --quiet -r requirements.txt pytest
+      - name: Aplicar el guion real sobre la serie de main de ahora y comparar
         run: |
           set -euo pipefail
           git fetch -q --depth 1 origin main:refs/remotes/origin/main
-          echo "main del ensayo: $(git rev-parse origin/main)"
-          python experiments/_s255_caulle_reemplazo/armar.py --medido medido --trabajo "$RUNNER_TEMP/t"
-      - name: Guardar el paquete en esta misma rama
-        run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add experiments/_s255_caulle_reemplazo
-          git commit -q -m "S255: union y ensayo del reemplazo de Cordon Caulle (VIIRS 375), armados en GitHub"
-          git push origin HEAD:s255-caulle-recalculo
+          git checkout -q origin/main -- data/mirova_equivalent docs/alertas_perdidas_explicadas.json
+          cp data/mirova_equivalent/PuyehueCordonCaulle.json /tmp/antes.json
+          bash experiments/_s255_caulle_reemplazo/aplicar_caulle.sh
+          cp data/mirova_equivalent/PuyehueCordonCaulle.json /tmp/una.json
+          bash experiments/_s255_caulle_reemplazo/aplicar_caulle.sh
+          cmp /tmp/una.json data/mirova_equivalent/PuyehueCordonCaulle.json && echo "REPETIBLE"
+          python - <<'P'
+          import json, collections
+          a, b = ({(r["datetime_utc"], r["sensor"]): r for r in json.load(open(f))["records"]} for f in ("/tmp/antes.json", "/tmp/una.json"))
+          assert list(a) == list(b)
+          peor, n = collections.defaultdict(float), 0
+          for k in a:
+              x, y = a[k].get("diag_codigo_mirova") or {}, b[k].get("diag_codigo_mirova") or {}
+              if k == ("2026-11-29 04:36", "VIIRS_NOAA20"): continue
+              for c in ("L_hot", "L_bk"):
+                  if x.get(c) != y.get(c):
+                      n += 1; peor[c] = max(peor[c], abs(x[c] - y[c]) / abs(x[c]))
+          print("DIFERENCIA RELATIVA MAXIMA", dict(peor), "en", n)
+          print("COLA con la caja anterior", sum(any("5000_8750" in m for m in (r.get("diag_codigo_mirova") or {}).get("reglas_mirova") or []) for r in b.values()),
+                "con alerta en la fila 43:", [k for k, r in b.items() if r["sensor"] in ("VIIRS_SNPP", "VIIRS_NOAA20", "VIIRS_NOAA21") for p in r.get("anomaly_pixels") or [] if p.get("fila") == 43 and 56 <= p["col"] <= 66])
+          P
+          python scripts/inventario_alertas_reemplazo.py --antes origin/main
+          python -m pytest -q tests/test_reemplazo_caulle_s255.py
