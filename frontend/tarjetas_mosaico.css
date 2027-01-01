@@ -92,6 +92,7 @@ body.foco .mini-card > .mc-header { display: block; grid-area: cab; margin: 0; p
 body.foco .mini-card :is(.mc-zone, .mc-region, .mc-monitor, .mc-actual, .mc-provisorio, .mc-ultima, .mc-ley) { display: none; }   /* S246: la última ya va rotulada en el gráfico, y su línea dejaba sin ancho al nombre */
 /* «Preliminar · paridad no medida» se ve también en foco: cambia cómo leer el valor. */
 body.foco .mini-card .mc-preliminar { margin: 0; }
+.mc-dia-foco { display: none; } body.foco .mini-card .mc-dia-foco { display: inline; font-size: 0.8rem; color: #ffc400; }   /* S255: la marca de día de la cifra, también en la sala */
 body.foco .mini-card .mc-name { font-size: 1.3rem; line-height: 1.05; }
 body.foco .mini-card > .mc-metrics { display: flex; grid-area: val; margin: 0; padding: 1px 3px 1px 6px; gap: 0 5px; white-space: nowrap; line-height: 1; align-items: center; justify-content: flex-end; }
 body.foco .mini-card .mc-vrp { font-size: 1.75rem; } body.foco .mini-card .mc-vrp-unit { font-size: 0.85rem; } body.foco .mini-card .mc-level { font-size: 0.78rem; } body.foco .mini-card .mc-evaluacion { font-size: 0.74rem; } body.foco .mini-card > .mc-avisos > * { font-size: 0.8rem; }

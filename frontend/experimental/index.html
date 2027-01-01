@@ -20,6 +20,13 @@ h2{font-size:15px;color:var(--mu);margin:22px 0 8px;font-weight:600}
 .vista h3{margin:0 0 4px;font-size:17px;line-height:1.35}
 .vista p{margin:4px 0}
 .dato{color:var(--mu);font-size:14px}.dato.atrasado{color:var(--av)}
+#ver-mas{margin-top:12px}
+.fila{display:flex;align-items:center;gap:8px;border-top:1px solid #22385a;font-size:14px}.fila>span:first-child{flex:0 0 158px}.fila .n{flex:0 0 22px;text-align:right;color:var(--mu)}
+.pista{position:relative;flex:1;min-width:0}.meses{border:0}.meses .pista{height:18px}.meses i{position:absolute;font-style:normal;font-size:12px;color:var(--mu)}
+.pt{display:inline-block;width:11px;height:11px;border-radius:50%;border:2px solid #6ec6ff;cursor:pointer}.pt.crater{background:#6ec6ff}
+.pista .pt{position:absolute;transform:translateX(-50%)}.pista .pt:hover{border-color:#fff}.clave .pt{cursor:default;vertical-align:-1px}.clave .lejos{margin-left:14px}
+.lista{overflow-x:auto;max-height:420px}.lista table{border-collapse:collapse;font-size:13px;white-space:nowrap}.lista :is(td,th){padding:3px 12px 3px 0;text-align:left}summary{cursor:pointer;color:var(--av)}
+@media(max-width:560px){.fila>span:first-child{flex-basis:104px;font-size:12px;line-height:1.2}.pista .pt{width:9px;height:9px}}
 .otras{padding-left:20px;margin:0}.otras li{margin:0 0 8px}
 </style>
 </head>
@@ -51,6 +58,13 @@ h2{font-size:15px;color:var(--mu);margin:22px 0 8px;font-weight:600}
     <p class="dato" id="dato-noche">Leyendo la fecha del último dato.</p>
   </article>
 
+  <h2>Lo que la réplica de MIROVA no marca</h2>
+  <section class="vista">
+    <p>Puntos apenas más tibios que su entorno, de enero a agosto de 2026. Antes se publicaban. Al rehacer esos meses con las reglas de MIROVA dejaron de marcarse, así que la vista principal ya no los muestra; en 6 de esas pasadas marca ahora otro calor, más lejos.</p>
+    <p><b>Hasta dónde creerle:</b> pueden ser calor débil de fumarolas o variación normal del suelo; no hay cómo distinguirlo aquí. Es una lista fija: no se actualiza, y un volcán sin puntos no quiere decir que esté frío.</p>
+    <div id="ver-mas">Leyendo la lista.</div>
+  </section>
+
   <h2>Herramienta</h2>
   <ul class="otras">
     <li><a href="radios.html">Radio del edificio por volcán</a>: para fijarlo sobre el mapa. Usa una foto fija del calor, no datos del día.</li>
@@ -63,5 +77,6 @@ h2{font-size:15px;color:var(--mu);margin:22px 0 8px;font-weight:600}
   </ul>
 </main>
 <script src="portada.js"></script>
+<script src="ver_mas.js"></script>
 </body>
 </html>
