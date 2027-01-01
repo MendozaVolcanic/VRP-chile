@@ -1636,6 +1636,8 @@ function renderMosaico() {
     // S229: en la misma línea del valor; el nombre, la región y la última pasada comparten la primera.
     if (latestTs) metrics.appendChild(el("div", { className: "mc-actual", title: "Mayor detección de la última noche con calor y del día de al lado: " + String(latestTs).slice(0, 16) + " UTC, hace " + fmtRelativeTime(latestTs) + ", " + nombreSensor(latestSensor) + "." },
                                       [el("b", { textContent: sensorTxt }), " · " + horaTarjeta(latestTs) + (latestRec && latestRec._diurna === true ? " · ☀ de día" : "")]));
+    // S255: el modo foco no muestra la línea de arriba; la marca va sola junto a la cifra, porque de día esos MW pueden traer sol reflejado.
+    if (latestTs && latestRec && latestRec._diurna === true) metrics.appendChild(el("span", { className: "mc-dia-foco", textContent: "☀ de día", title: "La cifra es de una pasada de día: puede incluir reflejo solar" }));
     lineasDeNoche(titular).forEach(x => metrics.appendChild(x));   // S241
     ponerProvisorioTarjeta(metrics, latestRec, latestTs);   // S219: la detección de la tarjeta, sin su Standard
     // S229: los avisos que cambian cómo leer el valor van juntos; en modo foco quedan en una sola línea, no se quitan.
