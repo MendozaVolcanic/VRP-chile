@@ -102,7 +102,9 @@ cajas_sensibles:
   VIIRS375:
     enable_v375_caja_centro: {por_defecto: {semiancho_m: 2500}, PuyehueCordonCaulle: null, Tupungatito: null}
     enable_v375_caja_7km: {Chaiten: {semiancho_m: 3500}, Copahue: {semiancho_m: 3500}}
-    enable_v375_caja_caulle: {PuyehueCordonCaulle: {semiancho_m: 2500, rectangulo_m: [-4000, -250, 5000, 8750]}}
+    # S255 (D43): el borde norte baja de 8750 a 8375 (sale la fila 43 de la grilla, queda la 44). POR QUÉ: el 2026-11-29 04:36 el calor del
+    # cráter de 2011 llega a ese borde, y con la fila 43 adentro una celda débil alertaba de más (0,891 MW; MIROVA 0,78).
+    enable_v375_caja_caulle: {PuyehueCordonCaulle: {semiancho_m: 2500, rectangulo_m: [-4000, -250, 5000, 8375]}}
   MODIS:
     # Chaiten salio de aqui (S250): en su prueba sellada gana 5 y no pierde, pero enciende una noche quieta y la regla pedia ninguna
     enable_modis_caja_propia: {Copahue: {semiancho_m: 3500}}

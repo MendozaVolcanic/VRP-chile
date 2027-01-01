@@ -103,7 +103,7 @@ def test_viirs_750_no_cambia_con_todo_encendido_salvo_el_fondo(monkeypatch, sol)
     ("VIIRS750", "Lascar", NOCHE, ["viirs_fondo_desde_sur"]),
     ("VIIRS375", "Lascar", NOCHE, ["v375_caja_2500m", "v375_techo_367k", "viirs_fondo_desde_sur"]),
     ("VIIRS375", "Lascar", DIA, ["v375_caja_2500m", "v375_dia_20_15", "v375_piso_dia_004", "v375_sin_corte_reflejo", "v375_techo_367k", "viirs_fondo_desde_sur"]),
-    ("VIIRS375", "PuyehueCordonCaulle", NOCHE, ["v375_caja_2500m_r-4000_-250_5000_8750", "v375_techo_367k", "viirs_fondo_desde_sur"]),
+    ("VIIRS375", "PuyehueCordonCaulle", NOCHE, ["v375_caja_2500m_r-4000_-250_5000_8375", "v375_techo_367k", "viirs_fondo_desde_sur"]),
     ("VIIRS375", "Chaiten", NOCHE, ["v375_caja_3500m", "v375_techo_367k", "viirs_fondo_desde_sur"]),
     ("VIIRS375", "Tupungatito", NOCHE, ["v375_techo_367k", "viirs_fondo_desde_sur"]),
     ("MODIS", "Chaiten", NOCHE, ["modis_banda32_paper"]),
@@ -199,7 +199,7 @@ def test_la_caja_de_caulle_es_la_central_mas_el_crater_de_2011(monkeypatch):
     b = _box("VIIRS375", "PuyehueCordonCaulle")
     esp = np.zeros((134, 134))
     esp[60:74, 60:74] = 2
-    esp[43:54, 56:67] = 2        # centros de y +8750 a +5000 m y de x -4000 a -250 m, los bordes incluidos
+    esp[44:54, 56:67] = 2        # centros de y +8375 (S255) a +5000 m y de x -4000 a -250 m, los bordes incluidos
     assert np.array_equal(b, esp)
 
 
@@ -260,7 +260,7 @@ def test_el_marcador_de_saturadas_cubre_la_caja_que_se_uso(monkeypatch):
     c = correr("VIIRS375", "PuyehueCordonCaulle", saturados=True)["diag_codigo_mirova"]["px_saturados_radio_km"]
     g = MV.grilla_del_volcan("PuyehueCordonCaulle", paso_m=375.0, clave_roi="roi_v375")
     p = MV.posicion_de(g, V["PuyehueCordonCaulle"]["vent_lat"], V["PuyehueCordonCaulle"]["vent_lon"])
-    esq = [(y, x) for ys, xs in (((59.5, 73.5), (59.5, 73.5)), ((42.5, 53.5), (55.5, 66.5))) for y in ys for x in xs]
+    esq = [(y, x) for ys, xs in (((59.5, 73.5), (59.5, 73.5)), ((43.5, 53.5), (55.5, 66.5))) for y in ys for x in xs]
     assert c == pytest.approx(max(np.hypot(y - p[0], x - p[1]) for y, x in esq) * 0.375, abs=1e-3)
 
 

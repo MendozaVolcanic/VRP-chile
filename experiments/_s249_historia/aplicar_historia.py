@@ -179,8 +179,14 @@ def _con_su_definitiva(rapida, definitiva):
     return m
 
 
-def reemplazar(publicado, union, rapidas, desde, hasta, perfil=PERFIL):
-    """(store nuevo, informe). No modifica las entradas."""
+def reemplazar(publicado, union, rapidas, desde, hasta, perfil=PERFIL, retiradas=()):
+    """(store nuevo, informe). No modifica las entradas.
+
+    retiradas (S255): reglas que se corrigieron y ya no rigen, por su nombre completo. POR QUÉ hay que nombrarlas: la marca no dice
+    cuál de dos reglas es la posterior. Sin nombrarla, lo medido con ella cuenta como de un método más nuevo y todo se rehúsa."""
+    vigentes = {x for f in ("MODIS", "VIIRS375", "VIIRS750") for d in (0, 1) for x in RG.vigentes(flags_de(perfil), f, publicado["volcano"], d)}
+    if vigentes & set(retiradas):
+        raise Rehusado(f"REHUSADO: {sorted(vigentes & set(retiradas))} rige en {perfil}: no se puede dar por retirada")
     en = lambda r: desde <= dia(r) <= hasta  # noqa: E731
     nuevo_metodo = lambda r: metodo_nuevo(r, publicado["volcano"], perfil)  # noqa: E731
     _indice(publicado["records"], "la serie publicada")
@@ -200,7 +206,7 @@ def reemplazar(publicado, union, rapidas, desde, hasta, perfil=PERFIL):
         n["en_ventana"] += 1
         dias_antes.add(dia(r))
         k = clave(r)
-        ajenas = reglas_ajenas(r, publicado["volcano"], perfil)
+        ajenas = [x for x in reglas_ajenas(r, publicado["volcano"], perfil) if x not in retiradas]
         if ajenas:   # POR QUÉ: un reproceso con menos reglas devolvería la serie a un método anterior sin que nadie lo note
             raise Rehusado(f"REHUSADO: {publicado['volcano']} {k} ya está publicada con reglas que {perfil} no trae: {ajenas}")
         nuevo, rap = nuevos.pop(k, None), rescate.pop(k, None)
@@ -329,6 +335,7 @@ def main(argv=None) -> int:
     ap.add_argument("--perfil", default=PERFIL, choices=PERFILES, help="con qué perfil se recalculó la unión")
     ap.add_argument("--volcanes", default=",".join(LOS_11))
     ap.add_argument("--codigo-sha", default="")
+    ap.add_argument("--reglas-retiradas", default="", help="reglas corregidas que lo publicado todavía trae, separadas por coma (S255)")
     ap.add_argument("--max-sin-par", type=int, default=0, help="pasadas publicadas sin reproceso que se toleran, en total")
     ap.add_argument("--max-agregados", type=int, default=0)
     ap.add_argument("--sin-rapidas", action="store_true", help="la ventana no tiene rápidas de Aqua rescatadas")
@@ -362,7 +369,8 @@ def main(argv=None) -> int:
             union = _gz(u / f"{v}.json.gz")
             validar_union(union, inf_u.get(v) or {}, v, a.desde, a.hasta, shas, a.perfil)
             validar_rapidas(rap.get(v, []), v, shas, a.perfil)
-            nuevos[v], inf["volcanes"][v] = reemplazar(publicado, union, rap.get(v, []), a.desde, a.hasta, a.perfil)
+            nuevos[v], inf["volcanes"][v] = reemplazar(publicado, union, rap.get(v, []), a.desde, a.hasta, a.perfil,
+                                                       tuple(x for x in a.reglas_retiradas.split(",") if x))
             if not inf["volcanes"][v]["en_ventana"]:
                 raise Rehusado(f"REHUSADO: {v} no tiene nada publicado en la ventana")
         if a.restaurar_desde:

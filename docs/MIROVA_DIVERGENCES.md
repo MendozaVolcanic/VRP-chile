@@ -4205,8 +4205,8 @@ MIROVA dibuja su caja.
   13 x 13 en el cráter. En ocho volcanes acierta 346 de 348 pasadas de noche (hoy 334). En Tupungatito la del cráter funciona y sigue.
 - **VIIRS 375, Chaitén y Copahue:** 7 km de lado (centros de -3,5 a +3,5 km), porque el foco no está al centro. En Copahue no hay ningún caso previo en
   este sensor: la idea viene de MODIS. Es la más débil.
-- **VIIRS 375, Cordón Caulle:** el cuadro central de 5 km más un rectángulo en el cráter de 2011 (x de -4000 a -250 m, y de +5000 a +8750 m). El
-  borde norte no se distingue entre 8000 y 8750.
+- **VIIRS 375, Cordón Caulle:** el cuadro central de 5 km más un rectángulo en el cráter de 2011 (x de -4000 a -250 m, y de +5000 a +8375 m). Hasta
+  S255 el borde norte era 8750 (abajo).
 - **MODIS:** 7 x 7 en Chaitén y Copahue en vez de 5 x 5. En su archivo, 7 de 239 y 20 de 120 alertas de una celda caen justo a tres celdas del centro, y en
   Láscar, Villarrica y Chillán ninguna. Con 7 x 7 salen tres pasadas con la cifra exacta. En todos los volcanes a la vez rompe 11 pasadas.
 
@@ -4220,7 +4220,7 @@ Una sola medida da las tres cajas de siempre: 2,5 km alrededor de (X0, Y0) son 5
 
 **Qué se preparó.** `enable_v375_caja_centro`, `enable_v375_caja_7km`, `enable_v375_caja_caulle` y `enable_modis_caja_propia`, independientes. La geometría
 está en metros en `cajas_sensibles` de `pipeline/grillas_mirova.yaml`, por sensor, interruptor y volcán: dar una caja a un volcán no toca código. La marca la
-lleva escrita (`v375_caja_2500m`, `v375_caja_3500m`, `v375_caja_2500m_r-4000_-250_5000_8750`, `modis_caja_3500m`): si la caja cambia, el record viejo no pasa
+lleva escrita (`v375_caja_2500m`, `v375_caja_3500m`, `v375_caja_2500m_r-4000_-250_5000_8375`, `modis_caja_3500m`): si la caja cambia, el record viejo no pasa
 por al día. VIIRS 750 no la usa: su caja sigue saliendo de `roi_v750`.
 
 **Límites.** En los volcanes fuera de los 11 rige la de 14 x 14 por omisión; desde S251 los 42 preliminares la llevan (abajo). En MODIS no se
@@ -4234,6 +4234,13 @@ esos volcanes dibujan la de 5 x 5: la de 7 x 7 es de Copahue. Reproducir: `exper
 **S251: las reglas generales también en los 42 preliminares (`sombra_34`), sólo hacia adelante y de noche.** Vale para D42, D43 (la caja de 2,5 km), D45 y D47; las de día (D44) van puestas y no actúan de noche.
 Prueba preregistrada en siete volcanes ajenos: la caja gana 16 y pierde 0, el fondo gana 16 y pierde 0, la banda 32 gana 5 y pierde 0 (SIN DATO, pedía 6). En los 42, cuatro noches y 1.255 pasadas: ninguna
 encendida nueva, apagada ni cifra distinta. Resultado: `experiments/_s251_preliminares/RESULTADO.md`. MIROVA no los publica: su paridad sigue sin medirse.
+
+**S255 (2027-01-01): en Cordón Caulle el borde norte baja de 8750 a 8375 m (aprobado por Nicolás el 2027-01-01).** El 2026-11-29 04:36 (NOAA-20) el calor del cráter de
+2011 llega al borde de la caja, y una celda débil de la fila 43 alertaba de más: 0,891 MW a 9,28 km. Sin esa fila salen 0,775 MW a 9,13 km, lo de MIROVA (0,78 a 9,13). En 549 pasadas
+de NOAA-20 y 21 calzan 548 (antes 547); quitar también la fila 44 rompe cuatro. En lo publicado de 2026, 3.085 pasadas de VIIRS 375 de los tres satélites, de día y de noche, es la
+única con una alerta en esa fila. En el archivo de MIROVA la fila 44 es la celda más lejana de 1.168 alertas, 22 de menos de 0,08 MW; la 43, de 7, ninguna tan débil.
+**Límite:** el borde lo fija una sola pasada, la misma que llevó a la hipótesis. Ninguna pasada independiente con imagen lo confirma ni lo niega: la caja exacta de MIROVA no está publicada.
+Prueba: `tests/test_caja_caulle_fila43_s255.py`. Lo medido con la caja anterior lleva `v375_caja_2500m_r-4000_-250_5000_8750` hasta que se reemplace.
 
 ## D44: El umbral de día en VIIRS 375: MIROVA exige 20 desviaciones lejos del cráter y 15 cerca; la vía, 15 en todas partes. Y un contraste mínimo de 0,04, no de 0,02. **ENCENDIDA EN PRODUCCIÓN (S250), sólo hacia adelante: la historia sigue con la anterior hasta que se reemplace** S249/S250
 
