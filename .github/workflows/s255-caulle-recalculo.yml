@@ -49,6 +49,8 @@ jobs:
               if [ $((n % 8)) -ne "$GRUPO" ]; then continue; fi
               rm -rf "$RUNNER_TEMP/b"; mkdir -p "$RUNNER_TEMP/b/$nombre" "$RUNNER_TEMP/b/rec" "salida/$run"
               gh run download "$run" -R "$GITHUB_REPOSITORY" -n "$nombre" -D "$RUNNER_TEMP/b/$nombre" < /dev/null
+              # las corridas de relleno no traen todos los volcanes: si falta un dia de Caulle, lo dice separar_trozos.py
+              if ! grep -q '"PuyehueCordonCaulle"' "$RUNNER_TEMP/b/$nombre/resumen.json"; then echo "$nombre no trae Caulle"; continue; fi
               gh run download "$run" -R "$GITHUB_REPOSITORY" -n "${nombre/compartido/recortes}" -D "$RUNNER_TEMP/b/rec" < /dev/null
               rc=0
               python scripts/rehacer_desde_recortes.py --profile _s172_retro_s251 --recortes "$RUNNER_TEMP/b/rec" \
