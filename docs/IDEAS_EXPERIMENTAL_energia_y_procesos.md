@@ -185,6 +185,10 @@ detecciones, en cuántos días) se fija con un período y se prueba en otro.
 **Utilidad para el monitoreo** (`experiments/_s254_ideas/RESULTADOS_UTILIDAD.md`): con 1 MW o más la alta resolución
 suele ubicar el calor en Chillán, Láscar y Villarrica; no adelantó a VIIRS en ninguna de seis reapariciones.
 
+**Propuesta pendiente: la imagen de 20 m junto a cada noche con alerta.** El código está en la rama `s254-alta-res`
+(PR #1553, cerrado sin mergear). No va en la vista principal, que se mantiene como réplica de MIROVA; si se retoma, va en
+otra página, y mostrando sólo cuando hay calor para que nunca parezca desmentir una alerta.
+
 ## 4. Hipótesis y cómo refutarlas
 
 Los umbrales de decisión se fijan **antes** de mirar los resultados.
