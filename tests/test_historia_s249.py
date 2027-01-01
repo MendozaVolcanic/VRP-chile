@@ -546,7 +546,7 @@ def test_rehusa_una_union_medida_con_otras_reglas(reglas, dayflag):
 
 @pytest.mark.parametrize("volcan,sensor,dayflag,reglas", [
     ("Lascar", V375, 0, M375), ("Lascar", V375, 1, sorted(M375 + DIA)),
-    ("PuyehueCordonCaulle", V375, 0, ["v375_caja_2500m_r-4000_-250_5000_8750", "v375_techo_367k", "viirs_fondo_desde_sur"]), ("Tupungatito", V375, 0, ["v375_techo_367k", "viirs_fondo_desde_sur"]), ("Copahue", AQUA, 0, ["modis_banda32_hibrida", "modis_caja_3500m"])])
+    ("PuyehueCordonCaulle", V375, 0, ["v375_caja_2500m_r-4000_-250_5000_8375", "v375_techo_367k", "viirs_fondo_desde_sur"]), ("Tupungatito", V375, 0, ["v375_techo_367k", "viirs_fondo_desde_sur"]), ("Copahue", AQUA, 0, ["modis_banda32_hibrida", "modis_caja_3500m"])])
 def test_acepta_la_marca_que_corresponde_a_cada_volcan_y_luz(volcan, sensor, dayflag, reglas):
     u = dict(store(rec250(T1, sensor, 1.0, reglas=reglas, dayflag=dayflag)), volcano=volcan)
     A.validar_union(u, BIEN, volcan, "2026-09-01", "2026-09-30", {SHA}, perfil=S250)

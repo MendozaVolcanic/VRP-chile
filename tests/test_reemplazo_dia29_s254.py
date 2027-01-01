@@ -11,12 +11,19 @@ import pytest
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "experiments" / "_s249_historia"))
+sys.path.insert(0, str(RAIZ / "tests"))
 import aplicar_historia as A  # noqa: E402
+import caja_caulle_hasta_s255 as CAJA  # noqa: E402
 
 AQUI = RAIZ / "experiments" / "_s254_dia29"
 TEXTO = (AQUI / "aplicar_dia29.sh").read_text(encoding="utf-8")
 PERFIL, DIA = "_s172_retro_s251", "2026-12-29"
 SHAS = set(re.search(r"--codigo-sha ([\w,]+)", TEXTO).group(1).split(","))
+
+
+@pytest.fixture(autouse=True)
+def _caja_de_su_fecha(monkeypatch):
+    CAJA.poner(monkeypatch, A.RG)
 
 
 def _gz(nombre):

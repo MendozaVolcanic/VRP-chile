@@ -70,7 +70,7 @@ BORDE = {"VIIRS375": ["recorte_cuadro_grilla"], "MODIS": ["modis_fondo_nulo_por_
     ("Lascar", "VIIRS375", 1, ["v375_caja_2500m", "v375_dia_20_15", "v375_piso_dia_004", "v375_techo_367k", "viirs_fondo_desde_sur"]),
     ("Copahue", "VIIRS375", 0, ["v375_caja_2500m", "v375_techo_367k", "viirs_fondo_desde_sur"]),
     ("Tupungatito", "VIIRS375", 0, ["v375_techo_367k", "viirs_fondo_desde_sur"]),
-    ("PuyehueCordonCaulle", "VIIRS375", 0, ["v375_caja_2500m_r-4000_-250_5000_8750", "v375_techo_367k", "viirs_fondo_desde_sur"]),
+    ("PuyehueCordonCaulle", "VIIRS375", 0, ["v375_caja_2500m_r-4000_-250_5000_8375", "v375_techo_367k", "viirs_fondo_desde_sur"]),
     ("Lascar", "VIIRS750", 1, ["viirs_fondo_desde_sur"]), ("Copahue", "MODIS", 0, ["modis_banda32_hibrida", "modis_caja_3500m"]),
     ("Chaiten", "MODIS", 0, ["modis_banda32_hibrida"]), ("Lascar", "MODIS", 1, ["modis_banda32_hibrida"])])
 def test_que_reglas_rigen_en_produccion(monkeypatch, volcan, familia, dia, espera):

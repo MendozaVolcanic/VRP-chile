@@ -13,11 +13,18 @@ import pytest
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "experiments" / "_s249_historia"))
+sys.path.insert(0, str(RAIZ / "tests"))
 import aplicar_historia as A  # noqa: E402
+import caja_caulle_hasta_s255 as CAJA  # noqa: E402
 
 AQUI = RAIZ / "experiments" / "_s254_etapa2_reemplazo"
 PERFIL, DESDE, HASTA = "_s172_retro_s251", "2026-01-01", "2026-08-31"
 VARIANTES = [("aplicar_etapa2.sh", "union"), ("aplicar_etapa2_noche.sh", "union_noche")]
+
+
+@pytest.fixture(autouse=True)
+def _caja_de_su_fecha(monkeypatch):
+    CAJA.poner(monkeypatch, A.RG)
 
 
 def _gz(ruta):

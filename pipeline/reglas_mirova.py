@@ -9,7 +9,7 @@
 # Modelo/método : Reglas deterministas, sin ML (punto 5.5 Res.372).
 # Datos entrada : Perfil activo y grillas_mirova.yaml. SIN datos personales.
 # Limitaciones  : Las reglas se hallaron mirando pasadas de 2025 y 2026; su adopción depende de una prueba sellada en
-#                 pasadas no vistas. En Cordón Caulle el borde norte del rectángulo no se distingue entre 8000 y 8750 m.
+#                 pasadas no vistas. En Cordón Caulle el borde norte del rectángulo (8375 m) lo fija una sola pasada (S255).
 #                 En los volcanes sin MIROVA las de S251 rigen igual si se encienden, sin que nadie las haya medido ahí.
 # Refs/datos    : D42 a D49 en docs/MIROVA_DIVERGENCES.md; tests/test_reglas_mirova_s250.py, test_recorte_cuadro_s251.py,
 #                 test_encender_recorte_s251.py. Ficha:
