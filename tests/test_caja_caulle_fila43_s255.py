@@ -91,3 +91,11 @@ def test_retirar_una_regla_no_abre_la_puerta_a_otra_ajena():
 def test_no_se_puede_retirar_una_regla_que_el_perfil_si_trae():
     with pytest.raises(A.Rehusado, match="5000_8375"):
         _reemplazar(_rec(VIEJA, 0.891), retiradas=(MARCA,))
+
+
+def test_un_paquete_medido_con_la_caja_anterior_ya_no_se_acepta():
+    """Aplicar otra vez los de S252 a S254 devolvería la fila 43: tienen que rehusarse."""
+    u = {"volcano": CAULLE, "records": [_rec(VIEJA, 0.891)]}
+    inf = {"desde": "2026-11-29", "hasta": "2026-11-29", "huecos": []}
+    with pytest.raises(A.Rehusado, match="5000_8750"):
+        A.validar_union(u, inf, CAULLE, "2026-11-29", "2026-11-29", {"a" * 40}, S251)

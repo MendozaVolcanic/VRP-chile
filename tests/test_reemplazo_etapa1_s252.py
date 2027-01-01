@@ -13,12 +13,19 @@ import pytest
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "experiments" / "_s249_historia"))
+sys.path.insert(0, str(RAIZ / "tests"))
 import aplicar_historia as A  # noqa: E402
+import caja_caulle_hasta_s255 as CAJA  # noqa: E402
 
 AQUI = RAIZ / "experiments" / "_s252_etapa1"
 TEXTO = (AQUI / "aplicar_etapa1.sh").read_text(encoding="utf-8")
 PERFIL, DESDE, HASTA = "_s172_retro_s251", "2026-09-01", "2026-12-28"
 SHA = re.search(r"--codigo-sha (\w+)", TEXTO).group(1)
+
+
+@pytest.fixture(autouse=True)
+def _caja_de_su_fecha(monkeypatch):
+    CAJA.poner(monkeypatch, A.RG)
 
 
 def _gz(nombre):
