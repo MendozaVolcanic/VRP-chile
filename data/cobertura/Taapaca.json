@@ -1,18 +1,87 @@
 {
  "volcan": "Taapaca",
  "esquema": 1,
- "actualizado_utc": "2026-12-31T11:53:10Z",
+ "actualizado_utc": "2027-01-01T11:55:32Z",
  "ventana_dias": 30,
- "no_medidas": [],
+ "no_medidas": [
+  {
+   "fecha": "2027-01-01",
+   "plataforma": "VIIRS_NOAA21_750",
+   "motivo": "pasadas_no_medidas",
+   "pasadas": [
+    {
+     "minuto": "2027-01-01 04:54",
+     "etapa": "descarga"
+    },
+    {
+     "minuto": "2027-01-01 06:30",
+     "etapa": "descarga"
+    },
+    {
+     "minuto": "2027-01-01 06:36",
+     "etapa": "descarga"
+    }
+   ],
+   "desde_utc": "2027-01-01T11:39:10Z"
+  },
+  {
+   "fecha": "2027-01-01",
+   "plataforma": "VIIRS_NOAA21",
+   "motivo": "pasadas_no_medidas",
+   "pasadas": [
+    {
+     "minuto": "2027-01-01 04:54",
+     "etapa": "descarga"
+    },
+    {
+     "minuto": "2027-01-01 06:30",
+     "etapa": "descarga"
+    },
+    {
+     "minuto": "2027-01-01 06:36",
+     "etapa": "descarga"
+    }
+   ],
+   "desde_utc": "2027-01-01T11:39:07Z"
+  },
+  {
+   "fecha": "2027-01-01",
+   "plataforma": "VIIRS_NOAA20_750",
+   "motivo": "pasadas_no_medidas",
+   "pasadas": [
+    {
+     "minuto": "2027-01-01 05:48",
+     "etapa": "descarga"
+    }
+   ],
+   "desde_utc": "2027-01-01T11:39:09Z"
+  },
+  {
+   "fecha": "2027-01-01",
+   "plataforma": "VIIRS_NOAA20",
+   "motivo": "pasadas_no_medidas",
+   "pasadas": [
+    {
+     "minuto": "2027-01-01 05:48",
+     "etapa": "descarga"
+    }
+   ],
+   "desde_utc": "2027-01-01T11:39:05Z"
+  },
+  {
+   "fecha": "2027-01-01",
+   "plataforma": "MODIS_AQUA",
+   "motivo": "pasadas_no_medidas",
+   "pasadas": [
+    {
+     "minuto": "2027-01-01 07:40",
+     "etapa": "descarga"
+    }
+   ],
+   "desde_utc": "2027-01-01T11:35:55Z"
+  }
+ ],
  "dias_cerrados": {
-  "2026-12-01": [
-   "MODIS_AQUA",
-   "MODIS_TERRA",
-   "VIIRS_NOAA20",
-   "VIIRS_NOAA20_750",
-   "VIIRS_NOAA21",
-   "VIIRS_NOAA21_750"
-  ],
   "2026-12-02": [
    "MODIS_AQUA",
    "VIIRS_NOAA20",
@@ -215,12 +284,16 @@
    "VIIRS_NOAA20_750",
    "VIIRS_NOAA21",
    "VIIRS_NOAA21_750"
+  ],
+  "2026-12-31": [
+   "MODIS_AQUA",
+   "VIIRS_NOAA20",
+   "VIIRS_NOAA20_750",
+   "VIIRS_NOAA21",
+   "VIIRS_NOAA21_750"
   ]
  },
  "sin_pasada_nocturna": {
-  "2026-12-01": [
-   "MODIS_TERRA"
-  ],
   "2026-12-04": [
    "MODIS_AQUA"
   ],
@@ -243,7 +316,27 @@
    "MODIS_AQUA"
   ]
  },
- "primera_hora": {},
+ "primera_hora": {
+  "MODIS_AQUA": {
+   "2027-01-01 07:40": "2027-01-01T11:35:55Z"
+  },
+  "VIIRS_NOAA20": {
+   "2027-01-01 05:48": "2027-01-01T11:39:05Z"
+  },
+  "VIIRS_NOAA20_750": {
+   "2027-01-01 05:48": "2027-01-01T11:39:09Z"
+  },
+  "VIIRS_NOAA21": {
+   "2027-01-01 04:54": "2027-01-01T11:39:07Z",
+   "2027-01-01 06:30": "2027-01-01T11:39:07Z",
+   "2027-01-01 06:36": "2027-01-01T11:39:07Z"
+  },
+  "VIIRS_NOAA21_750": {
+   "2027-01-01 04:54": "2027-01-01T11:39:10Z",
+   "2027-01-01 06:30": "2027-01-01T11:39:10Z",
+   "2027-01-01 06:36": "2027-01-01T11:39:10Z"
+  }
+ },
  "sin_record": [
   {
    "minuto": "2026-12-15 06:06",
@@ -256,12 +349,6 @@
    "plataforma": "VIIRS_NOAA21",
    "motivo": "borde",
    "desde_utc": "2026-12-28T00:29:51Z"
-  },
-  {
-   "minuto": "2026-12-01 00:35",
-   "plataforma": "MODIS_TERRA",
-   "motivo": "borde",
-   "desde_utc": "2026-12-28T00:29:44Z"
   }
  ]
 }
