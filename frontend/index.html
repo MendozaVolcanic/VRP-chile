@@ -3660,7 +3660,7 @@ function renderDetail() {
   // Una pasada medida sin detección válida vale 0 y entra en el promedio de su noche.
   const nochesVre = () => Vre.porNoche(filteredNoche.filter(isSensorVisible), r => isValidDetection(r) ? eqVrp(r) : 0);
   const vreNoches = nochesVre();
-  const vre_gj = vreNoches.length ? vreNoches[vreNoches.length - 1].acumulado : 0;
+  // S255: la cifra se escribe en Vre.texto, que avisa si suma más noches que días pedidos y cuántas pasadas saturadas trae.
 
   // S132 R8: si el máximo del período es exactamente el tope del path D, lo que se está
   // mostrando no es una medición sino un valor censurado — se rotula como tal.
@@ -3670,8 +3670,8 @@ function renderDetail() {
           level.key === "nd" ? null : "var(--niv-" + level.key + ")",   // S241 (A4): el color de su nivel, no siempre verde
           esValorCensurado(maxVrp) ? TXT_VALOR_CENSURADO : null);
   addStat("VRP promedio", meanVrp > 0 ? mwEvol(meanVrp) : "·", "MW (pasadas con detección)");
-  { const e = el("div", "vc-energia"); e.textContent = "Energía emitida en el período (VRE): " + (vre_gj > 0 ? vre_gj.toFixed(1).replace(".", ",") + " GJ" : "sin detecciones");   // S241 (A3): estaba en la primera fila; el turno no la usa
-    e.title = "Cada noche vale el promedio de la potencia de sus pasadas medidas (las sin detección cuentan cero) por 24 horas; la cifra es la suma de las noches y el último punto de la curva «VRE acumulada». Las noches nubladas la dejan corta."; propias.appendChild(e); }
+  { const e = el("div", "vc-energia"); e.textContent = "Energía emitida en el período (VRE): " + Vre.texto(vreNoches, currentPeriodo);   // S241 (A3): estaba en la primera fila; el turno no la usa
+    e.title = "Cada noche vale el promedio de la potencia de las pasadas que midieron el cráter (las sin detección cuentan cero) por 24 horas, aunque el período la corte: «últimas 24 h» puede sumar dos noches completas. La cifra es la suma de las noches y el último punto de la curva «VRE acumulada». Las noches nubladas la dejan corta, y la potencia de una pasada con el sensor saturado no es una medición: puede quedar sobre o bajo la real."; propias.appendChild(e); }
   // S239: una sola caja y con el mismo universo. Antes «45» era de la noche y «361», al lado, sumaba las pasadas de día.
   addStat("Pasadas de noche con detección", allVrp.length + " de " + filteredNoche.length, "");
   dp.appendChild(sr);
