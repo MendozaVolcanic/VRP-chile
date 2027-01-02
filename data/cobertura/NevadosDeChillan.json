@@ -1,9 +1,22 @@
 {
  "volcan": "NevadosDeChillan",
  "esquema": 1,
- "actualizado_utc": "2027-01-02T03:12:30Z",
+ "actualizado_utc": "2027-01-02T18:20:14Z",
  "ventana_dias": 30,
- "no_medidas": [],
+ "no_medidas": [
+  {
+   "fecha": "2027-01-01",
+   "plataforma": "MODIS_AQUA",
+   "motivo": "pasadas_no_medidas",
+   "pasadas": [
+    {
+     "minuto": "2027-01-01 21:20",
+     "etapa": "descarga"
+    }
+   ],
+   "desde_utc": "2027-01-01T23:12:19Z"
+  }
+ ],
  "dias_cerrados": {
   "2026-12-03": [
    "MODIS_AQUA",
@@ -233,14 +246,12 @@
    "MODIS_AQUA"
   ]
  },
- "primera_hora": {},
+ "primera_hora": {
+  "MODIS_AQUA": {
+   "2027-01-01 21:20": "2027-01-01T23:12:19Z"
+  }
+ },
  "sin_record": [
-  {
-   "minuto": "2027-01-01 21:20",
-   "plataforma": "MODIS_AQUA",
-   "motivo": "otro",
-   "desde_utc": "2027-01-01T23:12:19Z"
-  },
   {
    "minuto": "2027-01-01 19:54",
    "plataforma": "VIIRS_NOAA20",
